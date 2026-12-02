@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.LayerSplit
 import IPRADerivations.AnalyticNumberTheory.GRH.FactorBudget
+import IPRADerivations.Foundations.FiniteObservations.MetricKernel
 
 /-!
 # GRH in iPRA, step 50: the higher layers are small
@@ -21,7 +22,7 @@ Only primes `p ≤ s` contribute. For `p ≥ s + 1` and `j ≥ 1`, `p^{j+1} ≥ 
 (`Core/Pairing.lt_isqrt_succ_sq`), so every higher factor of `p` is `1` (`inner_hi_le_one`,
 `outer_hi_le_one`). For every `p`, each of the `b(x)` higher factors is at most `x^m` (exponent at most
 `m` by `degree_bound_closed`, `inner_hi_le`, `outer_hi_le`). The packet product over `p < x + 1` is
-then bounded by one induction that carries both `≤ C^N` and `≤ C^{s+1}` (`agg_prod_le_cut`).
+then bounded using exponent `min(N, s+1)` for every prefix of length `N` (`agg_prod_le_cut`).
 
 The binary-logarithm form (`higher_bits_le`): `b(H_m(x)) ≤ (b(x)+1)·m·b(x)·(s+1)`.
 -/
@@ -34,6 +35,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage (primeCode)
 open PacketLanguage RiemannIPRA
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Foundations.FiniteObservations.MetricKernel (meet meet_left meet_right meet_le_right)
 open LeanProofs.IPRA.Foundations.NegativeTranslation (CPRAAx qf_conservative)
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
@@ -81,52 +83,40 @@ theorem agg_prod_le_cut {name : String} (body : E (name :: ctx)) (w : Fin ctx.le
   subst hC
   let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
   let P : Fm PTm (k + 1) :=
-    le (aggAt .product body (var 0) ws) (pw (Syn.shift C) (var 0)) ⋏
-      le (aggAt .product body (var 0) ws) (pw (Syn.shift C) (Syn.shift S))
-  have hP : P.QF := ⟨le_QF _ _, le_QF _ _⟩
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, aggAt, pw, Fm.subst_and, subst_le, subst_cases_app, subst_ap2, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift]
-    exact .andI (le_congr (agg_zero_product body w).eqSymm (pw_zero C).eqSymm (le_refl _))
-      (le_congr (agg_zero_product body w).eqSymm (.eqRefl _) (pw_one_le hC1 S))
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Syn.shift N) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, aggAt, pw, Fm.subst_and, subst_le, subst_cases_app, subst_ap2, Syn.subst_var,
-      Syn.repl_zero, subst_repl_shift]
+    le (aggAt .product body (var 0) ws) (pw (Syn.shift C) (meet (var 0) (Syn.shift S)))
+  suffices hN : Γ ⊢[PRAAx] P.subst (Syn.inst N) by
+    simp only [P, ws, subst_aggAt, subst_le, pw, subst_ap2, meet, PTm.subst_monus,
+      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hN
+    exact le_trans hN (pw_le_pw_exp hC1 (meet_le_right N S))
+  refine qfIndUpTo N (le_QF _ _) ?_ ?_
+  · simp only [P, ws, subst_aggAt, subst_le, pw, subst_ap2, meet, PTm.subst_monus,
+      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+    have hp := (congrAp2 powF (meet_left (zero_le (Γ := Γ) S)) (.eqRefl C)).eqTrans (pw_zero C)
+    exact le_congr (agg_zero_product body w).eqSymm hp.eqSymm (le_refl _)
+  · simp only [P, ws, subst_aggAt, subst_le, pw, subst_ap2, meet, PTm.subst_monus,
+      Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     refine .impI ?_
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
     have ih : Δ ⊢[PRAAx] P := Prf.hyp1
-    have ih1 : Δ ⊢[PRAAx] le (aggAt .product body (var 0) ws) (pw (Syn.shift C) (var 0)) := Prf.andE₁ ih
-    have ih2 : Δ ⊢[PRAAx] le (aggAt .product body (var 0) ws) (pw (Syn.shift C) (Syn.shift S)) :=
-      Prf.andE₂ ih
-    have hC1s : Δ ⊢[PRAAx] le (succ zero) (Syn.shift C) := (Order.shift_one_le hC1).wk.wk
     have hs : Δ ⊢[PRAAx] aggAt .product body (succ (var 0)) ws ≐
         aggAt .product body (var 0) ws * bodyAt body (var 0) ws :=
       agg_prod_succ body (var 0) ws
     refine .orE (lt_or_le (var 0) (Syn.shift S)) ?_ ?_
-    · -- Below the cut: the factor is at most `C`.
+    · have hlt : (lt (var 0) (Syn.shift S) :: Δ) ⊢[PRAAx] lt (var 0) (Syn.shift S) := Prf.hyp0
       have hb : Δ ⊢[PRAAx] le (bodyAt body (var 0) ws) (Syn.shift C) :=
         hlo.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))
-      have hlt : (lt (var 0) (Syn.shift S) :: Δ) ⊢[PRAAx] lt (var 0) (Syn.shift S) := Prf.hyp0
-      have h1 : (lt (var 0) (Syn.shift S) :: Δ) ⊢[PRAAx]
-          le (aggAt .product body (succ (var 0)) ws) (pw (Syn.shift C) (succ (var 0))) :=
-        le_congr hs.wk.eqSymm (pw_succ _ _).eqSymm (Common.mul_le_mul ih1.wk hb.wk)
-      exact .andI h1 (le_trans h1 (pw_le_pw_exp hC1s.wk hlt))
-    · -- From the cut on: the factor is at most `1`.
-      have hb1 : (le (Syn.shift S) (var 0) :: Δ) ⊢[PRAAx] le (bodyAt body (var 0) ws) (succ zero) :=
+      have hp := congrAp2 powF (meet_left (le_of_lt hlt)) (.eqRefl (Syn.shift C))
+      have hp' := congrAp2 powF (meet_left hlt) (.eqRefl (Syn.shift C))
+      exact le_congr hs.wk.eqSymm ((pw_succ _ _).eqSymm.eqTrans hp'.eqSymm)
+        (Common.mul_le_mul (le_congr (.eqRefl _) hp ih.wk) hb.wk)
+    · have hle : (le (Syn.shift S) (var 0) :: Δ) ⊢[PRAAx] le (Syn.shift S) (var 0) := Prf.hyp0
+      have hb : (le (Syn.shift S) (var 0) :: Δ) ⊢[PRAAx] le (bodyAt body (var 0) ws) (succ zero) :=
         hhi.weaken (List.cons_subset_cons _ (List.cons_subset_cons _ (List.subset_cons_self _ _)))
-      have h1 : (le (Syn.shift S) (var 0) :: Δ) ⊢[PRAAx]
-          le (aggAt .product body (succ (var 0)) ws) (pw (Syn.shift C) (succ (var 0))) :=
-        le_congr hs.wk.eqSymm (pw_succ _ _).eqSymm
-          (le_trans (Common.mul_le_mul ih1.wk hb1) (Common.mul_le_mul (le_refl _) hC1s.wk))
-      have h2 : (le (Syn.shift S) (var 0) :: Δ) ⊢[PRAAx]
-          le (aggAt .product body (succ (var 0)) ws) (pw (Syn.shift C) (Syn.shift S)) :=
-        le_congr hs.wk.eqSymm (Common.mul_one_right _) (Common.mul_le_mul ih2.wk hb1)
-      exact .andI h1 h2
-  have h := qfIndAtMost (P := P) (le_refl N) hP base step
-  simp only [P, ws, aggAt, pw, Fm.subst_and, subst_le, subst_cases_app, subst_ap2, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] at h
-  exact Prf.andE₂ h
+      have hp := congrAp2 powF (meet_right hle) (.eqRefl (Syn.shift C))
+      have hp' := congrAp2 powF (meet_right (le_trans hle (le_succ_self _)))
+        (.eqRefl (Syn.shift C))
+      exact le_congr hs.wk.eqSymm ((Common.mul_one_right _).eqTrans hp'.eqSymm)
+        (Common.mul_le_mul (le_congr (.eqRefl _) hp ih.wk) hb)
 
 /-! ## The higher factors are at most `x^m` -/
 
@@ -142,30 +132,12 @@ theorem inner_hi_le (i : PTm k) (e : Fin 6 → PTm k) (hx : Γ ⊢[PRAAx] le (su
 theorem outer_hi_le (p : PTm k) (w : Fin 5 → PTm k) (hx : Γ ⊢[PRAAx] le (succ zero) (w 4))
     (h1 : w 1 = zero) (h2 : w 2 = zero) (h3 : w 3 = succ zero) :
     Γ ⊢[PRAAx] le (bodyAt outerHi p w) (pw (pw (w 4) (w 0)) (blog (w 4))) := by
-  have hC1 : Γ ⊢[PRAAx] le (succ zero) (pw (pw (w 4) (w 0)) (blog (w 4))) :=
-    pw_one_le (pw_one_le hx (w 0)) (blog (w 4))
-  refine le_congr (readOuterHi p w).eqSymm (.eqRefl _) ?_
-  refine .orE (zero_or_succ (ap1 primeCode p)) ?_ ?_
-  · -- `p` fails the prime test: the factor is `1`.
-    exact le_congr (ite_of_zero Prf.hyp0).eqSymm (.eqRefl _) hC1.wk
-  -- `p` passes the prime test: the factor is the product of the higher factors.
-  let Δ : List (Fm PTm k) := (ap1 primeCode p ≐ succ (pred (ap1 primeCode p))) :: Γ
-  have hq : Δ ⊢[PRAAx] ap1 primeCode p ≐ succ (pred (ap1 primeCode p)) := Prf.hyp0
-  have hpc : Δ ⊢[PRAAx] le (succ zero) (ap1 primeCode p) :=
-    le_congr (.eqRefl _) hq.eqSymm (Order.succ_le_succ (zero_le _))
-  have hpcs : Δ.map Fm.shift ⊢[PRAAx] le (succ zero) (ap1 primeCode (Syn.shift p)) := by
-    simpa only [Syn.shift, subst_ap1] using Order.shift_one_le hpc
-  have hf : (lt (var 0) (Syn.shift (blog (w 4))) :: Δ.map Fm.shift) ⊢[PRAAx]
-      le (bodyAt innerHi (var 0) (fun i => Syn.shift ((Fin.cases p w : Fin 6 → PTm k) i)))
-        (pw (Syn.shift (w 4)) (Syn.shift (w 0))) :=
-    inner_hi_le (var 0) (fun i => Syn.shift ((Fin.cases p w : Fin 6 → PTm k) i))
-      (Order.shift_one_le (hx.wk (ψ := ap1 primeCode p ≐ succ (pred (ap1 primeCode p))))).wk hpcs.wk
-      (by show Syn.shift (w 1) = zero; rw [h1]; simp [Syn.shift])
-      (by show Syn.shift (w 2) = zero; rw [h2]; simp [Syn.shift])
-      (by show Syn.shift (w 3) = succ zero; rw [h3]; simp [Syn.shift])
-  have hin := agg_prod_le (Γ := Δ) innerHi (Fin.cases p w) (blog (w 4)) (pw (w 4) (w 0))
-    (pw (Syn.shift (w 4)) (Syn.shift (w 0))) (by simp only [Syn.shift, pw, subst_ap2]) hf
-  exact le_congr (ite_of_succ hq).eqSymm (.eqRefl _) hin
+  refine le_congr (readOuterHi p w).eqSymm (.eqRefl _) (prime_power_product_le innerHi p w hx ?_)
+  intro Δ hx' hp'
+  exact inner_hi_le _ _ hx' hp'
+    (by show Syn.shift (w 1) = zero; simp [h1, Syn.shift])
+    (by show Syn.shift (w 2) = zero; simp [h2, Syn.shift])
+    (by show Syn.shift (w 3) = succ zero; simp [h3, Syn.shift])
 
 /-! ## Above the square root the higher factors are `1` -/
 
@@ -192,21 +164,14 @@ theorem inner_hi_le_one (i : PTm k) (e : Fin 6 → PTm k) (hp1 : Γ ⊢[PRAAx] l
 theorem outer_hi_le_one (p : PTm k) (w : Fin 5 → PTm k) (hp1 : Γ ⊢[PRAAx] le (succ zero) p)
     (hpx : Γ ⊢[PRAAx] lt (w 4) (p * p)) :
     Γ ⊢[PRAAx] le (bodyAt outerHi p w) (succ zero) := by
-  refine le_congr (readOuterHi p w).eqSymm (.eqRefl _) ?_
-  refine .orE (zero_or_succ (ap1 primeCode p)) ?_ ?_
-  · exact le_congr (ite_of_zero Prf.hyp0).eqSymm (.eqRefl _) (le_refl (succ zero))
-  let Δ : List (Fm PTm k) := (ap1 primeCode p ≐ succ (pred (ap1 primeCode p))) :: Γ
-  have hq : Δ ⊢[PRAAx] ap1 primeCode p ≐ succ (pred (ap1 primeCode p)) := Prf.hyp0
-  have hp1s : Δ.map Fm.shift ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
-    Order.shift_one_le (hp1.wk (ψ := ap1 primeCode p ≐ succ (pred (ap1 primeCode p))))
-  have hpxs : Δ.map Fm.shift ⊢[PRAAx] lt (Syn.shift (w 4)) (Syn.shift p * Syn.shift p) :=
-    shift_lt_mul (hpx.wk (ψ := ap1 primeCode p ≐ succ (pred (ap1 primeCode p))))
-  have hf : (lt (var 0) (Syn.shift (blog (w 4))) :: Δ.map Fm.shift) ⊢[PRAAx]
+  have hf : (lt (var 0) (Syn.shift (blog (w 4))) :: Γ.map Fm.shift) ⊢[PRAAx]
       le (bodyAt innerHi (var 0) (fun i => Syn.shift ((Fin.cases p w : Fin 6 → PTm k) i))) (succ zero) :=
-    (inner_hi_le_one (var 0) (fun i => Syn.shift ((Fin.cases p w : Fin 6 → PTm k) i)) hp1s hpxs).wk
-  have hin := agg_prod_le (Γ := Δ) innerHi (Fin.cases p w) (blog (w 4)) (succ zero) (succ zero)
+    (inner_hi_le_one (var 0) (fun i => Syn.shift ((Fin.cases p w : Fin 6 → PTm k) i))
+      (Order.shift_one_le hp1) (shift_lt_mul hpx)).wk
+  have hin := agg_prod_le (Γ := Γ) innerHi (Fin.cases p w) (blog (w 4)) (succ zero) (succ zero)
     (by show Syn.shift (succ zero : PTm k) = succ zero; simp [Syn.shift]) hf
-  exact le_congr (ite_of_succ hq).eqSymm (.eqRefl _) (le_congr (.eqRefl _) (pw_base_one _) hin)
+  exact le_congr (readOuterHi p w).eqSymm (.eqRefl _)
+    (ite_le (le_congr (.eqRefl _) (pw_base_one _) hin) (le_refl _))
 
 /-! ## The higher layers -/
 

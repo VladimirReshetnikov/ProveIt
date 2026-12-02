@@ -198,34 +198,40 @@ theorem inner_factor_le (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (
     exact le_congr (ite_of_succ (leBit_of_le hle)).eqSymm (.eqRefl _)
       (le_trans (pw_le_pw _ hp) (pw_le_pw_exp hx.wk hrd.wk))
 
+/-- Bound the product over powers of `p`, with factor `1` when the prime test fails. -/
+theorem prime_power_product_le (body : E ["j", "p", "d", "H", "u", "v", "x"])
+    (p : PTm k) (w : Fin 5 → PTm k) (hx : Γ ⊢[PRAAx] le (succ zero) (w 4))
+    (hfactor : ∀ {Δ : List (Fm PTm (k + 1))},
+      (Δ ⊢[PRAAx] le (succ zero) (Syn.shift (w 4))) →
+      (Δ ⊢[PRAAx] le (succ zero) (ap1 primeCode (Syn.shift p))) →
+      (Δ ⊢[PRAAx] le (bodyAt body (var 0) (fun i => Syn.shift ((Fin.cases p w : Fin 6 → PTm k) i)))
+        (pw (Syn.shift (w 4)) (Syn.shift (w 0))))) :
+    Γ ⊢[PRAAx] le (sg (ap1 primeCode p) * aggAt .product body (blog (w 4)) (Fin.cases p w) +
+      monus (succ zero) (ap1 primeCode p) * num 1) (pw (pw (w 4) (w 0)) (blog (w 4))) := by
+  refine .orE (zero_or_succ (ap1 primeCode p)) ?_ ?_
+  · exact le_congr (ite_of_zero Prf.hyp0).eqSymm (.eqRefl _)
+      (pw_one_le (pw_one_le hx.wk (w 0)) (blog (w 4)))
+  · let Δ : List (Fm PTm k) := (ap1 primeCode p ≐ succ (pred (ap1 primeCode p))) :: Γ
+    have hq : Δ ⊢[PRAAx] ap1 primeCode p ≐ succ (pred (ap1 primeCode p)) := Prf.hyp0
+    have hp : Δ ⊢[PRAAx] le (succ zero) (ap1 primeCode p) :=
+      le_congr (.eqRefl _) hq.eqSymm (Order.succ_le_succ (zero_le _))
+    have hps : Δ.map Fm.shift ⊢[PRAAx] le (succ zero) (ap1 primeCode (Syn.shift p)) := by
+      simpa only [Syn.shift, subst_ap1] using Order.shift_one_le hp
+    exact le_congr (ite_of_succ hq).eqSymm (.eqRefl _)
+      (agg_prod_le (Γ := Δ) body (Fin.cases p w) (blog (w 4)) (pw (w 4) (w 0))
+        (pw (Syn.shift (w 4)) (Syn.shift (w 0))) (by simp only [Syn.shift, pw, subst_ap2])
+        (hfactor (Order.shift_one_le (hx.weaken (List.subset_cons_self _ _))).wk hps.wk))
+
 theorem outer_factor_le (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (p : PTm k)
     (w : Fin 5 → PTm k) (hx : Γ ⊢[PRAAx] le (succ zero) (w 4))
     (h1 : w 1 = zero) (h2 : w 2 = zero) (h3 : w 3 = succ zero) :
     Γ ⊢[PRAAx] le (bodyAt outerBody p w) (pw (pw (w 4) (w 0)) (blog (w 4))) := by
-  have hC1 : Γ ⊢[PRAAx] le (succ zero) (pw (pw (w 4) (w 0)) (blog (w 4))) :=
-    pw_one_le (pw_one_le hx (w 0)) (blog (w 4))
-  refine le_congr (readOuter p w).eqSymm (.eqRefl _) ?_
-  refine .orE (zero_or_succ (ap1 primeCode p)) ?_ ?_
-  · -- `p` fails the prime test: the factor is `1`.
-    exact le_congr (ite_of_zero Prf.hyp0).eqSymm (.eqRefl _) hC1.wk
-  -- `p` passes the prime test: the factor is the product over its powers.
-  let Δ : List (Fm PTm k) := (ap1 primeCode p ≐ succ (pred (ap1 primeCode p))) :: Γ
-  have hq : Δ ⊢[PRAAx] ap1 primeCode p ≐ succ (pred (ap1 primeCode p)) := Prf.hyp0
-  have hpc : Δ ⊢[PRAAx] le (succ zero) (ap1 primeCode p) :=
-    le_congr (.eqRefl _) hq.eqSymm (Order.succ_le_succ (zero_le _))
-  have hpcs : Δ.map Fm.shift ⊢[PRAAx] le (succ zero) (ap1 primeCode (Syn.shift p)) := by
-    simpa only [Syn.shift, subst_ap1] using Order.shift_one_le hpc
-  have hf : (lt (var 0) (Syn.shift (blog (w 4))) :: Δ.map Fm.shift) ⊢[PRAAx]
-      le (bodyAt innerBody (var 0) (fun i => Syn.shift ((Fin.cases p w : Fin 6 → PTm k) i)))
-        (pw (Syn.shift (w 4)) (Syn.shift (w 0))) :=
-    inner_factor_le hdeg (var 0) (fun i => Syn.shift ((Fin.cases p w : Fin 6 → PTm k) i))
-      (Order.shift_one_le (hx.wk (ψ := ap1 primeCode p ≐ succ (pred (ap1 primeCode p))))).wk hpcs.wk
-      (by show Syn.shift (w 1) = zero; rw [h1]; simp [Syn.shift])
-      (by show Syn.shift (w 2) = zero; rw [h2]; simp [Syn.shift])
-      (by show Syn.shift (w 3) = succ zero; rw [h3]; simp [Syn.shift])
-  have hin := agg_prod_le (Γ := Δ) innerBody (Fin.cases p w) (blog (w 4)) (pw (w 4) (w 0))
-    (pw (Syn.shift (w 4)) (Syn.shift (w 0))) (by simp only [Syn.shift, pw, subst_ap2]) hf
-  exact le_congr (ite_of_succ hq).eqSymm (.eqRefl _) hin
+  refine le_congr (readOuter p w).eqSymm (.eqRefl _) (prime_power_product_le innerBody p w hx ?_)
+  intro Δ hx' hp'
+  exact inner_factor_le hdeg _ _ hx' hp'
+    (by show Syn.shift (w 1) = zero; simp [h1, Syn.shift])
+    (by show Syn.shift (w 2) = zero; simp [h2, Syn.shift])
+    (by show Syn.shift (w 3) = succ zero; simp [h3, Syn.shift])
 
 /-- `A_m(X) ≤ ((X^m)^{b(X)})^{X+1}`. -/
 theorem primeProduct_le (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (M X : PTm k)
