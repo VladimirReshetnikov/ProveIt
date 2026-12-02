@@ -27,7 +27,7 @@ def GRHOf (f : PR 5) : Fm PTm 0 :=
 def RHOf (f : PR 5) : Fm PTm 0 :=
   Fm.all (atom f PTm.zero PTm.zero PTm.zero (PTm.succ PTm.zero) (var 0))
 
-private theorem subst_atom {n m : Nat} (f : PR 5) (d H u v t : PTm n)
+theorem subst_atom {n m : Nat} (f : PR 5) (d H u v t : PTm n)
     (σ : Fin n → PTm m) :
     (atom f d H u v t).subst σ =
       atom f (subst σ d) (subst σ H) (subst σ u) (subst σ v) (subst σ t) := by

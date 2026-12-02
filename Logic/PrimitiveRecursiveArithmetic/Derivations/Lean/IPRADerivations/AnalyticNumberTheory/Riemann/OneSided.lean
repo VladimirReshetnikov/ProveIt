@@ -1,3 +1,4 @@
+import ConciseIPRA.Interpretation
 import IPRADerivations.AnalyticNumberTheory.Riemann.ZeroTest
 import IPRADerivations.AnalyticNumberTheory.Riemann.UniversalCriteria
 import IPRADerivations.AnalyticNumberTheory.Riemann.GridInterpolation
@@ -27,30 +28,19 @@ def matrix (upper : Bool) : PR 5 :=
 
 def statement (f : Family) (upper : Bool) : Fm PTm 0 := f.close (matrix upper)
 
-private def pairLaw {n} (z a b : PTm n) : Fm PTm n :=
-  Fm.iff (a ≐ zero) ((ZeroTest.selectAt z b a ≐ zero) ⋏ (ZeroTest.selectAt z a b ≐ zero))
+variable {n : Nat} {Γ : List (Fm PTm n)}
 
-variable {n m : Nat} {Γ : List (Fm PTm n)}
-
-@[simp] private theorem subLaw (σ : Fin n → PTm m) (z a b : PTm n) :
-    (pairLaw z a b).subst σ = pairLaw (subst σ z) (subst σ a) (subst σ b) := by
-  simp [pairLaw,Fm.iff]
-
-private theorem base (a : PTm n) : Prf PRAAx Γ (pairLaw zero a zero) := by
-  apply Prf.iffI
-  · exact Prf.impI (Prf.andI (ZeroTest.selectAt_zero _ _) (Prf.eqTrans (ZeroTest.selectAt_zero _ _) Prf.hyp0))
-  · exact Prf.impI (Prf.eqTrans (Prf.eqSymm (ZeroTest.selectAt_zero _ _)) (Prf.andE₂ Prf.hyp0))
-
-private theorem step (z a : PTm n) : Prf PRAAx Γ (pairLaw (succ z) a zero) := by
-  apply Prf.iffI
-  · exact Prf.impI (Prf.andI (Prf.eqTrans (ZeroTest.selectAt_succ _ _ _) Prf.hyp0) (ZeroTest.selectAt_succ _ _ _))
-  · exact Prf.impI (Prf.eqTrans (Prf.eqSymm (ZeroTest.selectAt_succ _ _ _)) (Prf.andE₁ Prf.hyp0))
-
-private theorem law (z a : PTm n) : Prf PRAAx Γ (pairLaw z a zero) := by
-  let P := pairLaw (var 0) (Syn.shift a) zero
-  simpa [P] using ZeroTest.byCases (Γ := Γ) P z
-    (by simpa [P] using base (Γ := Γ) a)
-    (fun t => by simpa [P] using step (Γ := Γ) t a)
+private theorem law (z a : PTm n) : Prf PRAAx Γ
+    (Fm.iff (a ≐ zero) ((ZeroTest.selectAt z zero a ≐ zero) ⋏ (ZeroTest.selectAt z a zero ≐ zero))) := by
+  apply Prf.orE (LeanProofs.IPRA.zero_or_succ z)
+  · exact Prf.iffI
+      (.impI (.andI (ZeroTest.selectAt_of_eq_zero _ _ .hyp1)
+        ((ZeroTest.selectAt_of_eq_zero _ _ .hyp1).eqTrans .hyp0)))
+      (.impI ((ZeroTest.selectAt_of_eq_zero _ _ .hyp1).eqSymm.eqTrans (.andE₂ .hyp0)))
+  · exact Prf.iffI
+      (.impI (.andI ((ZeroTest.selectAt_of_eq_succ _ _ .hyp1).eqTrans .hyp0)
+        (ZeroTest.selectAt_of_eq_succ _ _ .hyp1)))
+      (.impI ((ZeroTest.selectAt_of_eq_succ _ _ .hyp1).eqSymm.eqTrans (.andE₁ .hyp0)))
 
 private theorem upperAt (s : Fin 5 → PTm n) :
     Prf PRAAx Γ (app (matrix true) s ≐ ZeroTest.selectAt (app positivePart s) zero (app excess s)) := by
@@ -64,15 +54,9 @@ private theorem lowerAt (s : Fin 5 → PTm n) :
 
 private theorem atomPair (s : Fin 5 → PTm n) :
     Prf PRAAx [] (Fm.iff (app excess s ≐ zero)
-      ((app (matrix true) s ≐ zero) ⋏ (app (matrix false) s ≐ zero))) := by
-  apply Prf.iffI
-  · apply Prf.impI
-    have h := Prf.iffMp (law (app positivePart s) (app excess s)) (Prf.hyp0 (Γ := []))
-    exact Prf.andI (Prf.eqTrans (upperAt s) (Prf.andE₁ h)) (Prf.eqTrans (lowerAt s) (Prf.andE₂ h))
-  · apply Prf.impI
-    apply Prf.iffMpr (law (app positivePart s) (app excess s))
-    exact Prf.andI (Prf.eqTrans (Prf.eqSymm (upperAt s)) (Prf.andE₁ Prf.hyp0))
-      (Prf.eqTrans (Prf.eqSymm (lowerAt s)) (Prf.andE₂ Prf.hyp0))
+      ((app (matrix true) s ≐ zero) ⋏ (app (matrix false) s ≐ zero))) :=
+  (law _ _).iffTrans ((Prf.eqIff (upperAt s).eqSymm (.eqRefl _)).iffAnd
+    (Prf.eqIff (lowerAt s).eqSymm (.eqRefl _)))
 
 private theorem allPair {a u l : Fm PTm (n+1)}
     (h : Prf PRAAx [] (Fm.iff a (u ⋏ l))) :
@@ -128,14 +112,13 @@ theorem sideRead (p : Data) (t : Nat) (upper : Bool) :
     cases u <;> simp only [matrix, Bool.false_eq_true, if_false, if_true, selectRead, posRead, value_zeroR, n]
   rw [selected]
   change (if p.logP (2*n)-2*p.logP n = 0 then _ else _) = 0 ↔ _
-  rcases Nat.le_total (p.logP (2*n)) (2*p.logP n) with h | h
+  by_cases h : p.logP (2*n) ≤ 2*p.logP n
   · have hz := Nat.sub_eq_zero_of_le h
     cases upper <;> simp_all [sideSize,n]
-  · have hz := Nat.sub_eq_zero_of_le h
-    by_cases he : p.logP (2*n) = 2*p.logP n
-    · cases upper <;> simp_all [sideSize,n]
-    · have hn : p.logP (2*n)-2*p.logP n ≠ 0 := by omega
-      cases upper <;> simp_all [sideSize,n]
+  · have lt := Nat.lt_of_not_ge h
+    have hz := Nat.sub_eq_zero_of_le lt.le
+    have hn := Nat.ne_of_gt (Nat.sub_pos_of_lt lt)
+    cases upper <;> simp_all [sideSize,n]
 
 theorem reading (f : Family) (upper : Bool) :
     naturalTerms.Holds (statement f upper) Fin.elim0 ↔
@@ -197,18 +180,6 @@ def rotating (f : Family) (u : Bool) (g : Grid) : Fm PTm 0 :=
   let x := fieldTerms f
   .all (RHHierarchy.atom (matrix u) (x 0) (x 1) (x 2) (x 3) (timeTerm g))
 
-private theorem subAtom {m n : Nat} (σ : Fin n → PTm m) (k : PR 5) (a b c d t : PTm n) :
-    (RHHierarchy.atom k a b c d t).subst σ =
-      RHHierarchy.atom k (subst σ a) (subst σ b) (subst σ c) (subst σ d) (subst σ t) := by
-  simp only [RHHierarchy.atom, Fm.subst_eq, PTm.subst_app, PTm.subst_zero]
-  congr 2
-  funext i
-  refine Fin.cases rfl (fun i => Fin.cases rfl (fun i => Fin.cases rfl (fun i =>
-    Fin.cases rfl (fun _ => rfl) i) i) i) i
-
-private theorem justOpen {q} {Γ : List (Fm PTm q)} {A : Fm PTm (q+1)}
-    (t : PTm q) (h : Prf PRAAx Γ (.all A)) : Prf PRAAx Γ (A.subst (Syn.inst t)) := Prf.allE t h
-
 theorem to_rotating (f : Family) (u : Bool) (g : Grid) :
     Prf PRAAx [] (.imp (statement f u) (rotating f u g)) := by
   apply Prf.impI
@@ -218,16 +189,16 @@ theorem to_rotating (f : Family) (u : Bool) (g : Grid) :
   have start := Prf.shift (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := statement f u))
   cases f with
   | riemann =>
-    have h := justOpen t start
-    simpa [t,statement,Family.close,RHHierarchy.RHOf, Fm.shift, subAtom,
+    have h := Prf.allE t start
+    simpa [t,statement,Family.close,RHHierarchy.RHOf, Fm.shift, RHHierarchy.subst_atom,
       Fm.subst_all,Syn.up,Syn.inst,fieldTerms] using h
   | dirichlet =>
-    have h := justOpen t (justOpen (x 2) start)
-    simpa [x,t,statement,Family.close,RHHierarchy.GRHOf, Fm.shift, subAtom,
+    have h := Prf.allE t (Prf.allE (x 2) start)
+    simpa [x,t,statement,Family.close,RHHierarchy.GRHOf, Fm.shift, RHHierarchy.subst_atom,
       Fm.subst_all,Syn.up,Syn.inst,fieldTerms] using h
   | dedekind =>
-    have h := justOpen t (justOpen (x 7) (justOpen (x 5) (justOpen (x 3) (justOpen (x 2) start))))
-    simpa [x,t,statement,Family.close,RHHierarchy.ERHOf, Fm.shift, subAtom,
+    have h := Prf.allE t (Prf.allE (x 7) (Prf.allE (x 5) (Prf.allE (x 3) (Prf.allE (x 2) start))))
+    simpa [x,t,statement,Family.close,RHHierarchy.ERHOf, Fm.shift, RHHierarchy.subst_atom,
       Fm.subst_all,Syn.up,Syn.inst,fieldTerms] using h
 
 def valuationAt (p j : Nat) : Nat :=
@@ -263,10 +234,9 @@ theorem steps_read (j : Nat) : value steps (fun _ => j) = lengths j := by
   | zero => rfl
   | succ j ih => exact congrArg (·+(1+(j+1).log2)) ih
 
-private theorem run1 {ctx} (f : PR 1) (a : E ctx) (e) :
-    denote (call f [a]) e = value f (fun _ => denote a e) := by
-  apply congrArg (value f)
-  exact funext (Fin.cases rfl (fun i => i.elim0))
+private theorem squareOffset (j : Nat) : j*j+20*j+100 = (10+j)^2 := by
+  simp [Nat.pow_succ, Nat.add_mul, Nat.mul_add]
+  omega
 
 theorem grid_reading (g : Grid) (j : Nat) : value (offset g) (fun _ => j)+100 =
     match g with
@@ -277,14 +247,10 @@ theorem grid_reading (g : Grid) (j : Nat) : value (offset g) (fun _ => j)+100 =
   | all => rfl
   | squares =>
     simp only [offset,value_program,plus,times]
-    change j*j+20*j+100 = (10+j)^2
-    simp [Nat.pow_succ, Nat.add_mul, Nat.mul_add]
-    omega
+    exact squareOffset j
   | logSquares =>
-    simp only [offset,value_program,plus,times,run1,steps_read]
-    change lengths j*lengths j+20*lengths j+100 = (10+lengths j)^2
-    simp [Nat.pow_succ, Nat.add_mul, Nat.mul_add]
-    omega
+    simp only [offset,value_program,plus,times,ev_call1,steps_read]
+    exact squareOffset (lengths j)
 
 /-- The actual PR cutoff is the same square used in the interpolation estimates. -/
 theorem compiled_log_grid (j : Nat) :
