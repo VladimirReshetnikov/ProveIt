@@ -34,7 +34,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_zero pc_succ pc_step_
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialUpper (pri pri_pos pri_succ pri_le congrPri)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevPi (exp_le_of_pw_le cb_lower cb_le_pi)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (two_pos')
-open LeanProofs.IPRA.Topology.CollisionScales (lt_pw_two)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -130,17 +129,21 @@ theorem cheb_upper_gen' {L N : PTm n} (h : Γ ⊢[PRAAx] le (pw two L) N) :
 
 /-! ## The dyadic bound -/
 
+private theorem finish_window {K L R P Q T : PTm n}
+    (h : Γ ⊢[PRAAx] le (L * P) (L * Q + two * T)) (hq : Γ ⊢[PRAAx] le (L * Q) T)
+    (hK : Γ ⊢[PRAAx] le K (R * L)) : Γ ⊢[PRAAx] le (K * P) ((num 3 * R) * T) :=
+  le_trans (mul_le_mul_right P hK)
+    (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left R (le_trans h (add_le_add_right _ hq))))
+
 theorem even_fin {m P Q T : PTm n} (h : Γ ⊢[PRAAx] le (m * P) (m * Q + two * T))
     (hq : Γ ⊢[PRAAx] le (m * Q) T) : Γ ⊢[PRAAx] le ((two * m) * P) (num 6 * T) := by
-  have e1 := natEq (eq_add_of_le h); have e2 := natEq (eq_add_of_le hq)
-  refine le_of_eq_add (d := two * monus (m * Q + two * T) (m * P) + two * monus T (m * Q)) ?_
-  ipra_lc 2 * e1 + 2 * e2
+  exact le_congr (.eqRefl _) (by ipra_ring) (finish_window h hq (le_refl (two * m)))
 
 theorem odd_fin {m P Q T : PTm n} (h : Γ ⊢[PRAAx] le (succ m * P) (succ m * Q + two * T))
     (hq : Γ ⊢[PRAAx] le (succ m * Q) T) : Γ ⊢[PRAAx] le ((two * m + one) * P) (num 6 * T) := by
-  have e1 := natEq (eq_add_of_le h); have e2 := natEq (eq_add_of_le hq)
-  refine le_of_eq_add (d := two * monus (succ m * Q + two * T) (succ m * P) + two * monus T (succ m * Q) + P) ?_
-  ipra_lc 2 * e1 + 2 * e2
+  have hK : Γ ⊢[PRAAx] le (two * m + one) (two * succ m) :=
+    le_of_eq_add (d := one) (by ipra_ring)
+  exact le_congr (.eqRefl _) (by ipra_ring) (finish_window h hq hK)
 
 theorem dbl (m : PTm n) : Γ ⊢[PRAAx] two * m ≐ m + m := by ipra_ring
 
@@ -148,31 +151,28 @@ theorem odd_split (m : PTm n) : Γ ⊢[PRAAx] two * m + one ≐ succ m + m := by
 
 theorem odd_exp (m : PTm n) : Γ ⊢[PRAAx] m + succ m ≐ two * m + one := by ipra_ring
 
+/-- The prime window at `2^L` leaves at most `N` in its cutoff term when `L ≤ 2^M`. -/
+private theorem split_window {L M N : PTm n} (hL : Γ ⊢[PRAAx] le L (pw two M))
+    (hN : Γ ⊢[PRAAx] le (pw two (M + L)) N) :
+    Γ ⊢[PRAAx] le (L * pc N) (L * pw two L + two * N) ⋏ le (L * pw two L) N :=
+  .andI (cheb_upper_gen' (le_trans (PowerCleared.pw_le_exp two_pos' (le_add_left _ _)) hN))
+    (le_trans (mul_le_mul_right _ hL) (le_congr (pw_add _ _ _) (.eqRefl _) hN))
+
 /-- `K = 2m`: `(2m) π(2^{2m}) ≤ 6 · 2^{2m}`. -/
 theorem cheb_even (m : PTm n) :
     Γ ⊢[PRAAx] le ((two * m) * pc (pw two (two * m))) (num 6 * pw two (two * m)) := by
-  have hm : Γ ⊢[PRAAx] le m (two * m) := le_of_eq_add (d := m) (dbl m)
-  have hY : Γ ⊢[PRAAx] le (pw two m) (pw two (two * m)) := PowerCleared.pw_le_exp two_pos' hm
-  have g := cheb_upper_gen' hY
-  have lm : Γ ⊢[PRAAx] le m (pw two m) := le_of_lt (lt_pw_two m)
-  have sq : Γ ⊢[PRAAx] pw two m * pw two m ≐ pw two (two * m) :=
-    (pw_add two m m).eqSymm.eqTrans (congrAp2 powF (dbl m).eqSymm (.eqRefl _))
-  have hq : Γ ⊢[PRAAx] le (m * pw two m) (pw two (two * m)) :=
-    le_congr (.eqRefl _) sq (le_mul_mono lm (le_refl (pw two m)))
-  exact even_fin g hq
+  have hN : Γ ⊢[PRAAx] le (pw two (m + m)) (pw two (two * m)) :=
+    le_congr (congrAp2 powF (dbl m) (.eqRefl _)) (.eqRefl _) (le_refl _)
+  have h := split_window (le_of_lt (Valuation.lt_pw (le_refl two) m)) hN
+  exact even_fin (Prf.andE₁ h) (Prf.andE₂ h)
 
 /-- `K = 2m + 1`: `(2m + 1) π(2^{2m+1}) ≤ 6 · 2^{2m+1}`. -/
 theorem cheb_odd (m : PTm n) :
     Γ ⊢[PRAAx] le ((two * m + one) * pc (pw two (two * m + one))) (num 6 * pw two (two * m + one)) := by
-  have hm : Γ ⊢[PRAAx] le (succ m) (two * m + one) := le_of_eq_add (d := m) (odd_split m)
-  have hY : Γ ⊢[PRAAx] le (pw two (succ m)) (pw two (two * m + one)) := PowerCleared.pw_le_exp two_pos' hm
-  have g := cheb_upper_gen' hY
-  have lm : Γ ⊢[PRAAx] le (succ m) (pw two m) := lt_pw_two m
-  have sq : Γ ⊢[PRAAx] pw two m * pw two (succ m) ≐ pw two (two * m + one) :=
-    (pw_add two m (succ m)).eqSymm.eqTrans (congrAp2 powF (odd_exp m) (.eqRefl _))
-  have hq : Γ ⊢[PRAAx] le (succ m * pw two (succ m)) (pw two (two * m + one)) :=
-    le_congr (.eqRefl _) sq (le_mul_mono lm (le_refl (pw two (succ m))))
-  exact odd_fin g hq
+  have hN : Γ ⊢[PRAAx] le (pw two (m + succ m)) (pw two (two * m + one)) :=
+    le_congr (congrAp2 powF (odd_exp m).eqSymm (.eqRefl _)) (.eqRefl _) (le_refl _)
+  have h := split_window (Valuation.lt_pw (le_refl two) m) hN
+  exact odd_fin (Prf.andE₁ h) (Prf.andE₂ h)
 
 /-- **`an:chebyshev`, the upper bound**: `K π(2^K) ≤ 6 · 2^K` for every `K`. -/
 theorem cheb_dyadic_upper (K : PTm n) : Γ ⊢[PRAAx] le (K * pc (pw two K)) (num 6 * pw two K) := by
@@ -191,10 +191,8 @@ theorem cheb_dyadic_upper (K : PTm n) : Γ ⊢[PRAAx] le (K * pc (pw two K)) (nu
 theorem thirteen_alg {b h P Q N : PTm n} (g : Γ ⊢[PRAAx] le (h * P) (h * Q + two * N))
     (hq : Γ ⊢[PRAAx] le (h * Q) N) (hb3 : Γ ⊢[PRAAx] le b (num 3 * h)) :
     Γ ⊢[PRAAx] le (b * P) (num 13 * N) := by
-  have e1 := natEq (eq_add_of_le g); have e2 := natEq (eq_add_of_le hq); have e3 := natEq (eq_add_of_le hb3)
-  refine le_of_eq_add (d := num 4 * N + num 3 * monus (h * Q + two * N) (h * P) + num 3 * monus N (h * Q) +
-    monus (num 3 * h) b * P) ?_
-  ipra_lc 3 * e1 + 3 * e2 + 𝔞 P * e3
+  have h9 := finish_window g hq hb3
+  exact le_trans h9 (le_of_eq_add (d := num 4 * N) (by ipra_ring))
 
 /-- `b = 2h + r`, `r ≤ 1` and `b ≥ 2` give `b ≤ 3h`. -/
 theorem le_three_half {b h r : PTm n} (e : Γ ⊢[PRAAx] b ≐ two * h + r) (hr : Γ ⊢[PRAAx] le r one)
@@ -226,15 +224,9 @@ theorem cheb_upper_b {b N : PTm n} (hb : Γ ⊢[PRAAx] le two b) (hN : Γ ⊢[PR
     .orE (par_cases b) (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le one))
       (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl one))
   have hhb : Γ ⊢[PRAAx] le (half b + half b) b := le_of_eq_add e'
-  have hh : Γ ⊢[PRAAx] le (half b) b := le_trans (le_add_right _ _) hhb
-  have y1 : Γ ⊢[PRAAx] le (pw two (half b)) N := le_trans (PowerCleared.pw_le_exp two_pos' hh) hN
-  have g := cheb_upper_gen' y1
-  have lm : Γ ⊢[PRAAx] le (half b) (pw two (half b)) := le_of_lt (lt_pw_two (half b))
-  have sq : Γ ⊢[PRAAx] le (pw two (half b) * pw two (half b)) N :=
-    le_congr (pw_add two (half b) (half b)) (.eqRefl _) (le_trans (PowerCleared.pw_le_exp two_pos' hhb) hN)
-  have hq : Γ ⊢[PRAAx] le (half b * pw two (half b)) N :=
-    le_trans (le_mul_mono lm (le_refl (pw two (half b)))) sq
-  exact thirteen_alg g hq (le_three_half e hr hb)
+  have hN' := le_trans (PowerCleared.pw_le_exp two_pos' hhb) hN
+  have h := split_window (le_of_lt (Valuation.lt_pw (le_refl two) (half b))) hN'
+  exact thirteen_alg (Prf.andE₁ h) (Prf.andE₂ h) (le_three_half e hr hb)
 
 theorem two_half_le (N : PTm n) : Γ ⊢[PRAAx] le (two * half N) N := le_of_eq_add (half_par N)
 

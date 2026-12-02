@@ -227,63 +227,50 @@ theorem ih_at {N x m : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N x ≐ zero)
   rw [inst2_violB] at h
   exact h
 
+/-- For `N ≥ 3`, use the induction hypothesis at `m = ⌊(N + 1)/2⌋`. -/
+private theorem step_large {N x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N x ≐ zero)
+    (h3 : Γ ⊢[PRAAx] lt two N) (hr : Γ ⊢[PRAAx] le (par (succ N)) one) :
+    Γ ⊢[PRAAx] le (pri N) (pw two (two * N)) := by
+  let m := half (succ N)
+  have hp : Γ ⊢[PRAAx] succ N ≐ two * m + par (succ N) := half_par _
+  have hm2 : Γ ⊢[PRAAx] le two m := by
+    refine .orE (lt_or_le m two) ?_ Prf.hyp0
+    let Δ : List (Fm PTm n) := lt m two :: Γ
+    have hlt : Δ ⊢[PRAAx] lt m two := Prf.hyp0
+    have bad : Δ ⊢[PRAAx] le one zero := by
+      ipra_le sl (h3.wk : Δ ⊢[PRAAx] _) + 2 * sl hlt + sl (hr.wk : Δ ⊢[PRAAx] _)
+        with -natEq (hp.wk : Δ ⊢[PRAAx] _)
+    exact lt_zero_absurd _ bad
+  have hlo : Γ ⊢[PRAAx] le N (two * m) := by
+    ipra_le sl hr with -natEq hp
+  have hpri : Γ ⊢[PRAAx] le (pri N) (pri (two * m)) := by
+    refine .orE (lt_or_eq_of_le (le_of_eq_add hp)) ?_ ?_
+    · have e := le_antisymm hlo.wk (Order.le_of_lt_succ Prf.hyp0)
+      exact le_congr (.eqRefl _) (congrPri e) (le_refl _)
+    · exact le_congr (.eqRefl _) (congrPri Prf.hyp0.eqSymm) (pri_mono_succ N)
+  have em := two_eq hm2
+  have hE : Γ ⊢[PRAAx] le (two * m + two * succ (monus m two)) (two * N) := by
+    ipra_le 2 * 𝔞 (par (succ N)) with 2 * natEq hp + 2 * natEq em
+  have hsmall : Γ ⊢[PRAAx] lt m N := by
+    ipra_le 𝔞 (monus m two) + 𝔞 (par (succ N)) with natEq hp + natEq em
+  exact tail em hpri hE (ih_at hS hsmall)
+
 /-- The odd case `N + 1 = 2m`, `N ≥ 3`. -/
 theorem step_odd {N x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N x ≐ zero) (h3 : Γ ⊢[PRAAx] lt two N)
-    (pz : Γ ⊢[PRAAx] par (succ N) ≐ zero) : Γ ⊢[PRAAx] le (pri N) (pw two (two * N)) := by
-  have hp := natEq (half_par (Γ := Γ) (succ N)); have pzn := natEq pz
-  have m2 : Γ ⊢[PRAAx] le two (half (succ N)) := by
-    refine .orE (lt_or_le (half (succ N)) two) ?_ Prf.hyp0
-    have hlt : (lt (half (succ N)) two :: Γ) ⊢[PRAAx] lt (half (succ N)) two := Prf.hyp0
-    have h3' : (lt (half (succ N)) two :: Γ) ⊢[PRAAx] lt two N := h3.wk
-    have hp' := natEq (half_par (Γ := lt (half (succ N)) two :: Γ) (succ N))
-    have pz' := natEq (pz.wk (ψ := lt (half (succ N)) two))
-    have bad : (lt (half (succ N)) two :: Γ) ⊢[PRAAx] le two zero := by
-      ipra_le sl h3' + 2 * sl hlt with hp' + pz'
-    exact lt_zero_absurd _ bad
-  have em := two_eq m2
-  have emn := natEq em
-  have e2m : Γ ⊢[PRAAx] succ N ≐ two * half (succ N) := by
-    ipra_lc hp + pzn
-  have hN : Γ ⊢[PRAAx] le (pri N) (pri (two * half (succ N))) :=
-    le_congr (.eqRefl _) (congrPri e2m) (pri_mono_succ N)
-  have E : Γ ⊢[PRAAx] two * half (succ N) + two * succ (monus (half (succ N)) two) ≐ two * N := by
-    ipra_lc -2 * hp - 2 * pzn - 2 * emn
-  have hE := le_congr (.eqRefl _) E (le_refl _)
-  have mN : Γ ⊢[PRAAx] lt (half (succ N)) N := by
-    ipra_le 𝔞 (monus (half (succ N)) two) with hp + pzn + emn
-  exact tail em hN hE (ih_at hS mN)
+    (pz : Γ ⊢[PRAAx] par (succ N) ≐ zero) : Γ ⊢[PRAAx] le (pri N) (pw two (two * N)) :=
+  step_large hS h3 (le_congr pz.eqSymm (.eqRefl _) (zero_le one))
 
 /-- The even case `N = 2m`, `N ≥ 3`. -/
 theorem step_even {N x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N x ≐ zero) (h3 : Γ ⊢[PRAAx] lt two N)
-    (po : Γ ⊢[PRAAx] par (succ N) ≐ one) : Γ ⊢[PRAAx] le (pri N) (pw two (two * N)) := by
-  have hp := natEq (half_par (Γ := Γ) (succ N)); have pon := natEq po
-  have m2 : Γ ⊢[PRAAx] le two (half (succ N)) := by
-    refine .orE (lt_or_le (half (succ N)) two) ?_ Prf.hyp0
-    have hlt : (lt (half (succ N)) two :: Γ) ⊢[PRAAx] lt (half (succ N)) two := Prf.hyp0
-    have h3' : (lt (half (succ N)) two :: Γ) ⊢[PRAAx] lt two N := h3.wk
-    have hp' := natEq (half_par (Γ := lt (half (succ N)) two :: Γ) (succ N))
-    have po' := natEq (po.wk (ψ := lt (half (succ N)) two))
-    have bad : (lt (half (succ N)) two :: Γ) ⊢[PRAAx] le one zero := by
-      ipra_le sl h3' + 2 * sl hlt with hp' + po'
-    exact lt_zero_absurd _ bad
-  have em := two_eq m2
-  have emn := natEq em
-  have e2m : Γ ⊢[PRAAx] N ≐ two * half (succ N) := by
-    ipra_lc hp + pon
-  have hN : Γ ⊢[PRAAx] le (pri N) (pri (two * half (succ N))) :=
-    le_congr (.eqRefl _) (congrPri e2m) (le_refl (pri N))
-  have hE : Γ ⊢[PRAAx] le (two * half (succ N) + two * succ (monus (half (succ N)) two)) (two * N) := by
-    ipra_le 2 with 2 * hp + 2 * pon + 2 * emn
-  have mN : Γ ⊢[PRAAx] lt (half (succ N)) N := by
-    ipra_le 𝔞 (monus (half (succ N)) two) + 1 with hp + pon + emn
-  exact tail em hN hE (ih_at hS mN)
+    (po : Γ ⊢[PRAAx] par (succ N) ≐ one) : Γ ⊢[PRAAx] le (pri N) (pw two (two * N)) :=
+  step_large hS h3 (le_congr po.eqSymm (.eqRefl _) (le_refl one))
 
 theorem step {N x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N x ≐ zero) :
     Γ ⊢[PRAAx] le (pri N) (pw two (two * N)) := by
   refine .orE (lt_or_le two N) ?_ ?_
-  · refine .orE (par_cases (succ N)) ?_ ?_
-    · exact step_odd hS.wk.wk Prf.hyp1 Prf.hyp0
-    · exact step_even hS.wk.wk Prf.hyp1 Prf.hyp0
+  · refine step_large hS.wk Prf.hyp0 (.orE (par_cases (succ N)) ?_ ?_)
+    · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le one)
+    · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl one)
   · refine .orE (lt_or_eq_of_le (Prf.hyp0 (Γ := Γ) (φ := le N two))) ?_ ?_
     · refine .orE (lt_succ_cases (Prf.hyp0 (Γ := le N two :: Γ) (φ := lt N two))) ?_ ?_
       · refine .orE (lt_succ_cases (Prf.hyp0 (Γ := lt N two :: le N two :: Γ) (φ := lt N one))) ?_ ?_

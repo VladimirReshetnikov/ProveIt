@@ -150,17 +150,8 @@ theorem lcmu_one : Γ ⊢[PRAAx] lcmu (one : PTm n) ≐ one := by
 theorem upper_step {m x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF QB) m x ≐ zero) :
     Γ ⊢[PRAAx] le (lcmu m) (pw two (two * (two * m))) := by
   refine .orE (lt_or_le m two) ?_ ?_
-  · -- `m ≤ 1`
-    refine .orE (zero_or_succ m) ?_ ?_
-    · have h : ((m ≐ zero) :: lt m two :: Γ) ⊢[PRAAx] m ≐ zero := Prf.hyp0
-      refine le_congr ((congrAp2 LcmUpto.lcmuF h (.eqRefl _)).eqTrans lcmu_zero).eqSymm (.eqRefl _) ?_
-      exact one_le_pos (pw_pos' two_pos' _)
-    · have h : ((m ≐ succ (pred m)) :: lt m two :: Γ) ⊢[PRAAx] m ≐ succ (pred m) := Prf.hyp0
-      have l : ((m ≐ succ (pred m)) :: lt m two :: Γ) ⊢[PRAAx] le m one :=
-        Order.le_of_lt_succ Prf.hyp1
-      have m1 : ((m ≐ succ (pred m)) :: lt m two :: Γ) ⊢[PRAAx] m ≐ one := le_antisymm l (one_le_pos h)
-      refine le_congr ((congrAp2 LcmUpto.lcmuF m1 (.eqRefl _)).eqTrans lcmu_one).eqSymm (.eqRefl _) ?_
-      exact one_le_pos (pw_pos' two_pos' _)
+  · have h : (lt m two :: Γ) ⊢[PRAAx] le m one := Order.le_of_lt_succ Prf.hyp0
+    exact le_trans (le_congr (.eqRefl _) lcmu_one (lcmu_le h)) (one_le_pos (pw_pos' two_pos' _))
   · let C : List (Fm PTm n) := le two m :: Γ
     have h2 : C ⊢[PRAAx] le two m := Prf.hyp0
     have dvP : C ⊢[PRAAx] m ≐ two * quo m two + rem m two := GcdFiber.div_eq two_pos'
@@ -196,21 +187,15 @@ theorem lcmu_upper (x : PTm n) : Γ ⊢[PRAAx] le (lcmu x) (pw two (two * (two *
 
 /-- `2n + 1 ≤ 2^n` for `n ≥ 3`. -/
 theorem two_pow_ge {N : PTm n} (h : Γ ⊢[PRAAx] le (succ two) N) : Γ ⊢[PRAAx] le (succ (two * N)) (pw two N) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (succ (two * (succ two + var 0))) (pw two (succ two + var 0))) := by
-    ipra_qfind (trivial) [subst_le, subst_ap2]
-    · have p3 := natEq ((pw_succ (Γ := Γ) two (succ (succ zero))).eqTrans (congrMul ((pw_succ two (succ zero)).eqTrans
-        (congrMul ((pw_succ two zero).eqTrans (congrMul (pw_zero two) (.eqRefl _))) (.eqRefl _))) (.eqRefl _)))
-      exact le_of_eq_add (d := one) (by ipra_lc natEq (congrAp2 powF (add_zero (Γ := Γ) (succ two)) (.eqRefl two)) + p3)
-    · let D : List (Fm PTm (n + 1)) := le (succ (two * (succ two + var 0))) (pw two (succ two + var 0)) :: Γ.map Fm.shift
-      refine le_of_eq_add (d := monus (pw two (succ two + var 0)) (succ (two * (succ two + var 0))) +
-        monus (pw two (succ two + var 0)) (succ (two * (succ two + var 0))) + two * var 0 + succ (succ (succ two))) ?_
-      ipra_lc natEq ((congrAp2 powF (add_succ (Γ := D) (succ two) (var 0)) (.eqRefl two)).eqTrans (pw_succ two _)) +
-        2 * natEq (eq_add_of_le (Prf.hyp0 : D ⊢[PRAAx] _))
-  have i := Prf.allE (monus N (succ two)) hall
-  simp only [subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, Syn.subst_var, Syn.inst_zero,
-    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at i
-  have e := (eq_add_of_le h).eqSymm
-  exact lt_congr (congrMul (.eqRefl _) e) (congrAp2 powF e (.eqRefl _)) i
+  have e := eq_add_of_le (le_trans (le_succ_self two) h)
+  have hj := Common.one_le_monus_of_lt two N h
+  have hl : Γ ⊢[PRAAx] le (succ (two * N)) ((two * two) * succ (monus N two)) := by
+    refine le_of_eq_add (d := two * monus (monus N two) one + one) ?_
+    ipra_lc 2 * natEq (eq_add_of_le hj) - 2 * natEq e
+  refine le_trans hl (le_congr (.eqRefl _) ?_
+    (mul_le_mul_left (two * two) (Valuation.lt_pw (le_refl two) (monus N two))))
+  exact (congrMul (Common.pw_two two).eqSymm (.eqRefl _)).eqTrans
+    ((pw_add two two (monus N two)).eqSymm.eqTrans (congrAp2 powF e.eqSymm (.eqRefl _)))
 
 /-- `ψ(2n) ≥ n log 2` for `n ≥ 3`: `2^n ≤ lcm(1, …, 2n)`. -/
 theorem lcmu_lower2 {N : PTm n} (h : Γ ⊢[PRAAx] le (succ two) N) : Γ ⊢[PRAAx] le (pw two N) (lcmu (two * N)) := by
@@ -227,17 +212,10 @@ theorem lcmu_lower {x : PTm n} (h : Γ ⊢[PRAAx] le (succ (succ (succ (succ two
     Γ ⊢[PRAAx] le (pw two x) (lcmu x * (lcmu x * lcmu x)) := by
   have dvP : Γ ⊢[PRAAx] x ≐ two * quo x two + rem x two := GcdFiber.div_eq two_pos'
   have rl : Γ ⊢[PRAAx] le (rem x two) one := Order.le_of_lt_succ (Multiplicative.rem_lt' two_pos' x)
-  have dv := natEq dvP; have r1 := natEq (eq_add_of_le rl); have h6 := natEq (eq_add_of_le h)
-  -- `s = ⌊x/2⌋ ≥ 3`
-  have s3 : Γ ⊢[PRAAx] le (succ two) (quo x two) := by
-    refine .orE (lt_or_le (quo x two) (succ two)) ?_ Prf.hyp0
-    have l := natEq (eq_add_of_le ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0 :
-      (lt (quo x two) (succ two) :: Γ) ⊢[PRAAx] le (quo x two) two))
-    let C : List (Fm PTm n) := lt (quo x two) (succ two) :: Γ
-    have dv' := natEq (dvP.wk : C ⊢[PRAAx] _); have r1' := natEq (eq_add_of_le (rl.wk : C ⊢[PRAAx] _))
-    have h6' := natEq (eq_add_of_le (h.wk : C ⊢[PRAAx] _))
-    refine succ_ne_zero' (a := two * monus two (quo x two) + monus one (rem x two) + monus x (succ (succ (succ (succ two))))) _ ?_
-    ipra_lc -h6' + dv' - 2 * l - r1'
+  have dv := natEq dvP
+  have r1 := natEq (eq_add_of_le rl)
+  have s3 : Γ ⊢[PRAAx] le (succ two) (quo x two) :=
+    Division.le_quo_of_mul_le two_pos' (le_congr (by ipra_ring) (.eqRefl _) h)
   have l2 : Γ ⊢[PRAAx] le (two * quo x two) x := le_of_eq_add (d := rem x two) dvP
   have l3 : Γ ⊢[PRAAx] le x (quo x two + (quo x two + quo x two)) := by
     have e3 := natEq (eq_add_of_le s3)
