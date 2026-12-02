@@ -35,7 +35,6 @@ open LeanProofs.IPRA.Combinatorics.Catalan (cb cb_fact)
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (qB' qB'_at quo_small)
 open LeanProofs.IPRA.Combinatorics.LegendreFact (legendre_fact ltB inst2_ltB count_lt shift_le_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sum_ext)
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
@@ -79,25 +78,29 @@ theorem dvd_of_val_le {a b N : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (
     Γ ⊢[PRAAx] dvd a b :=
   (congrAp2 remF (reconstruct hb hlb).eqSymm (reconstruct ha hla).eqSymm).eqTrans (R_dvd h)
 
+private theorem dvd_of_all_val_le {a b : PTm n}
+    (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
+    (h : Γ ⊢[PRAAx] Fm.all (isP (var 0) ≐ one ⟶
+      le (val (var 0) (Syn.shift a)) (val (var 0) (Syn.shift b)))) :
+    Γ ⊢[PRAAx] dvd a b :=
+  dvd_of_val_le ha hb (Order.lt_succ_of_le (le_add_right a b)) (Order.lt_succ_of_le (le_add_left b a))
+    (.allI (.impI h.allOpen.wk))
+
 /-! ## Doubling a floor -/
+
+private theorem quo_two_bounds {q k : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
+    Γ ⊢[PRAAx] le (two * quo k q) (quo (two * k) q) ⋏ le (quo (two * k) q) (succ (two * quo k q)) := by
+  refine .andI (Division.le_quo_of_mul_le hq ?_) (Order.le_of_lt_succ (Division.quo_lt_of_lt_mul hq ?_))
+  · exact le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left two (Division.mul_quo_le hq))
+  · exact lt_congr (.eqRefl _) (by ipra_ring)
+      (Order.mul_lt_mul_left (Common.one_le_succ one) (Division.lt_mul_succ_quo hq))
 
 /-- `⌊2k/q⌋ = 2⌊k/q⌋` or `2⌊k/q⌋ + 1`. -/
 theorem quo_two {q k : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     Γ ⊢[PRAAx] (quo (two * k) q ≐ two * quo k q) ⋎ (quo (two * k) q ≐ succ (two * quo k q)) := by
-  have rl := Multiplicative.rem_lt' hq k
-  refine .orE (lt_or_le (two * rem k q) q) ?_ ?_
-  · have dv := natEq (GcdFiber.div_eq (j := k) (hq.wk : (lt (two * rem k q) q :: Γ) ⊢[PRAAx] _))
-    refine .orI₁ (Totient.quo_eq hq.wk (r := two * rem k q) ?_ Prf.hyp0)
-    ipra_lc 2 * dv
-  · let C : List (Fm PTm n) := le q (two * rem k q) :: Γ
-    have dv := natEq (GcdFiber.div_eq (j := k) (hq.wk : C ⊢[PRAAx] _))
-    have e1 := natEq ((eq_add_of_le rl.wk : C ⊢[PRAAx] q ≐ succ (rem k q) + monus q (succ (rem k q))))
-    have e2 := natEq ((eq_add_of_le Prf.hyp0 : C ⊢[PRAAx] two * rem k q ≐ q + monus (two * rem k q) q))
-    have hr : C ⊢[PRAAx] lt (monus (two * rem k q) q) q :=
-      le_of_eq_add (d := succ (monus q (succ (rem k q)) + monus q (succ (rem k q))))
-        (by ipra_lc 2 * e1 + e2)
-    refine .orI₂ (Totient.quo_eq hq.wk (r := monus (two * rem k q) q) ?_ hr)
-    ipra_lc 2 * dv + e2
+  have bounds := quo_two_bounds (k := k) hq
+  exact .orE (lt_or_eq_of_le (Prf.andE₁ bounds))
+    (.orI₂ (le_antisymm (Prf.andE₂ bounds).wk Prf.hyp0)) (.orI₁ Prf.hyp0.eqSymm)
 
 /-! ## Legendre's formula for `C(2k, k)` -/
 
@@ -113,14 +116,13 @@ theorem binom_val {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (k : PTm n) :
   have e1 := natEq (val_fact_factor hp (cb_fact k))
   have f2 := natEq (legendre_fact (Γ := Γ) hp (two * k))
   have f1 := natEq (legendre_fact (Γ := Γ) hp k)
-  have s1 := natEq (sum_succ' (Γ := Γ) qB' (two * k) (pairT p k))
-  have z1 := natEq ((qB'_at (Γ := Γ) (two * k) p k).eqTrans (qz hp2 (le_of_eq_add (d := k) (by ipra_ring))))
-  have s2 := natEq (sum_ext (Γ := Γ) qB' (B := k) (N := succ (two * k)) (x := pairT p k) (fun Δ a hs hl => by
-    rw [shift_pairT]
-    exact (qB'_at _ _ _).eqTrans (qz ((shift_le_two hp2).weaken hs) (le_of_lt hl)))
-    (Order.succ_le_succ (le_of_eq_add (d := k) (by ipra_ring))))
-  have s3 := natEq (sum_succ' (Γ := Γ) qB' k (pairT p k))
-  ipra_lc -e1 + f2 - 2 * f1 + 2 * (-s1 + s2 + s3 - z1 + natEq ((qB'_at (Γ := Γ) k p k).eqTrans (qz hp2 (le_refl k))))
+  have e : Γ ⊢[PRAAx] ap2 (sumF qB') (two * k) (pairT p k) ≐ ap2 (sumF qB') k (pairT p k) := by
+    refine (congrAp2 (sumF qB') (by ipra_ring) (.eqRefl _)).eqTrans ((sum_split qB' k k _).eqTrans ?_)
+    refine (congrAdd (.eqRefl _) (sum_zero_of_bounded _ _ _ (.allI (.impI ?_)))).eqTrans (add_zero _)
+    simp only [shift_pairT, inst2_offB]
+    refine (congrInst2 qB' (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans ?_
+    exact (qB'_at _ _ _).eqTrans (qz (shift_le_two hp2).wk (le_add_right _ _))
+  ipra_lc -e1 + f2 - 2 * f1 + 2 * natEq e
 
 /-! ## The upper valuation bound -/
 
@@ -175,10 +177,9 @@ theorem term_le {p k j : PTm n} (hp2 : Γ ⊢[PRAAx] le two p) (hI2 : Γ ⊢[PRA
     Γ ⊢[PRAAx] le (quo (two * k) (pw p (succ j))) (two * quo k (pw p (succ j)) + sg (monus (val p (lcmu (two * k))) j)) := by
   have qpos := pw_pos' (p_pos hp2) (succ j)
   refine .orE (lt_or_le j (val p (lcmu (two * k)))) ?_ ?_
-  · refine le_congr (.eqRefl _) (congrAdd (.eqRefl _) (sg_lt Prf.hyp0)).eqSymm ?_
-    exact .orE (quo_two qpos.wk)
-      (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_of_eq_add (d := one) (.eqRefl _)))
-      (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_of_eq_add (d := zero) (by ipra_ring)))
+  · exact le_congr (.eqRefl _)
+      ((succ_eq_add_one _).eqTrans (congrAdd (.eqRefl _) (sg_lt Prf.hyp0).eqSymm))
+      (Prf.andE₂ (quo_two_bounds qpos.wk))
   · have big : (le (val p (lcmu (two * k))) j :: Γ) ⊢[PRAAx] lt (two * k) (pw p (succ j)) :=
       le_trans hI2.wk (PowerCleared.pw_le_exp (p_pos hp2).wk (Order.succ_le_succ Prf.hyp0))
     exact le_congr (quo_small qpos.wk big).eqSymm (.eqRefl _) (zero_le _)
@@ -226,9 +227,7 @@ theorem central_dvd_lcm (k : PTm n) : Γ ⊢[PRAAx] dvd (cb k) (lcmu (two * k)) 
   have lpos := lcmu_pos (Γ := Γ) (two * k)
   have hs1 : Syn.shift (cb k) = cb (Syn.shift k) := by simp [Syn.shift]
   have hs2 : Syn.shift (lcmu (two * k)) = lcmu (two * Syn.shift k) := by simp [Syn.shift]
-  refine dvd_of_val_le (N := succ (cb k + lcmu (two * k))) cpos lpos
-    (Order.succ_le_succ (le_add_right _ _)) (Order.succ_le_succ (le_add_left _ _))
-    (.allI (.impI (.impI ?_)))
+  refine dvd_of_all_val_le cpos lpos (.allI (.impI ?_))
   rw [hs1, hs2]
   exact binom_val_le (prime_of_isP Prf.hyp0) _
 
@@ -274,42 +273,30 @@ theorem subst_vpF {m : ℕ} (E : PTm 2) (σ : Fin n → PTm m) (q x M : PTm n) :
 /-- `v_q(∏_{i<M} i^{[i prime] E(i)}) = [q prime] E(q) [q < M]` for a prime `q`. -/
 theorem val_PE {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (E : PTm 2) (M x : PTm n) :
     Γ ⊢[PRAAx] val q (ap2 (prodF (PE E)) M x) ≐ inst2 (XE E) q x * sg (monus M q) := by
-  have hq' : (Γ.map Fm.shift) ⊢[PRAAx] prime (Syn.shift q) := by simpa [Fm.shift, Syn.shift] using hq.shift
-  have hall : Γ ⊢[PRAAx] Fm.all (vpF E (Syn.shift q) (Syn.shift x) (var 0)) := by
-    ipra_qfind [subst_ap2, subst_inst2, subst_pairT]
-    · refine ((congrVal (.eqRefl _) (prod_zero _ _)).eqTrans (ValuationMul.val_one (prime_two hq))).eqTrans ?_
-      exact (mul_eq_zero_of_right ((congrSg (zero_monus _)).eqTrans sg_zero)).eqSymm
+  have hq' := Fermat.prime_shift hq
+  have hall : Γ ⊢[PRAAx] Fm.all (val (Syn.shift q) (ap2 (prodF (PE E)) (var 0) (Syn.shift x)) ≐
+      dS (XE E) (var 0) (Syn.shift q) (Syn.shift x)) := by
+    ipra_qfind [dS, subst_ap2, subst_pairT]
+    · exact ((congrVal (.eqRefl _) (prod_zero _ _)).eqTrans (ValuationMul.val_one (prime_two hq))).eqTrans
+        (sum_zero _ _).eqSymm
     · let D : List (Fm PTm (n + 1)) := (val (Syn.shift q) (ap2 (prodF (PE E)) (var 0) (Syn.shift x)) ≐
-        inst2 (XE E) (Syn.shift q) (Syn.shift x) * sg (monus (var 0) (Syn.shift q))) :: Γ.map Fm.shift
+        dS (XE E) (var 0) (Syn.shift q) (Syn.shift x)) :: Γ.map Fm.shift
       have hqD : D ⊢[PRAAx] prime (Syn.shift q) := hq'.wk
       have pv := Probability.ProductReplacement.prod_succ' (Γ := D) (PE E) (var 0) (Syn.shift x)
       rw [inst2_PE, inst2_XE] at pv
       have vm := (congrVal (.eqRefl _) pv).eqTrans (val_mul hqD (PE_pos _ _ _) (f_pos _ _))
       have vf := vf_at hqD (var 0) (inst2 E (var 0) (Syn.shift x))
-      have ih : D ⊢[PRAAx] _ := Prf.hyp0
-      rw [inst2_XE] at ih
-      refine vm.eqTrans ((congrAdd ih vf).eqTrans ?_)
-      rw [inst2_XE]
-      refine .orE (eq_or_ne (var 0) (Syn.shift q)) ?_ ?_
-      · have h : ((var 0 ≐ Syn.shift q) :: D) ⊢[PRAAx] var 0 ≐ Syn.shift q := Prf.hyp0
-        have s0 := sg_le (le_congr (.eqRefl _) h (le_refl _))
-        have s1 := sg_lt (Order.succ_le_succ (le_congr h (.eqRefl _) (le_refl _)))
-        have coeff := congrMul (congrIsP h) (congrInst2 E h (.eqRefl (Syn.shift x)))
-        refine (congrAdd (mul_eq_zero_of_right s0) (congrMul coeff (eqb_of_eq h))).eqTrans ?_
-        exact ((zero_add _).eqTrans (Common.mul_one_right _)).eqTrans
-          ((congrMul (.eqRefl _) s1).eqTrans (Common.mul_one_right _)).eqSymm
-      · have ne : (neg (var 0 ≐ Syn.shift q) :: D) ⊢[PRAAx] neg (var 0 ≐ Syn.shift q) := Prf.hyp0
-        have ss : (neg (var 0 ≐ Syn.shift q) :: D) ⊢[PRAAx]
-            sg (monus (var 0) (Syn.shift q)) ≐ sg (monus (succ (var 0)) (Syn.shift q)) := by
-          refine .orE (Order.lt_or_gt_of_ne (Order.ne_symm ne)) ?_ ?_
-          · exact (sg_lt Prf.hyp0).eqTrans (sg_lt (le_trans Prf.hyp0 (le_succ_self _))).eqSymm
-          · exact (sg_le (le_of_lt Prf.hyp0)).eqTrans (sg_le Prf.hyp0).eqSymm
-        exact (congrAdd (.eqRefl _) (mul_eq_zero_of_right (eqb_of_ne ne))).eqTrans
-          ((add_zero _).eqTrans (congrMul (.eqRefl _) ss))
-  have h2 := Prf.allE M hall
-  rw [subst_vpF] at h2
-  simp only [Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h2
-  exact h2
+      have eq : D ⊢[PRAAx] eqb (var 0) (Syn.shift q) ≐ eqb (Syn.shift q) (var 0) :=
+        congrMonus (.eqRefl _) (add_comm _ _)
+      refine vm.eqTrans ((congrAdd Prf.hyp0 (vf.eqTrans ((mul_comm _ _).eqTrans (congrMul eq (.eqRefl _))))).eqTrans ?_)
+      rw [← inst2_XE]
+      exact (dS_succ (XE E) _ _ _).eqSymm
+  have h : Γ ⊢[PRAAx] val q (ap2 (prodF (PE E)) M x) ≐ dS (XE E) M q x := by
+    simpa [dS, subst_ap2, subst_pairT] using Prf.allE M hall
+  refine h.eqTrans (.orE (lt_or_le q M) ?_ ?_)
+  · exact (sum_delta (XE E) Prf.hyp0).eqTrans
+      (((congrMul (.eqRefl _) (sg_lt Prf.hyp0)).eqTrans (Common.mul_one_right _)).eqSymm)
+  · exact (sum_delta_zero (XE E) Prf.hyp0).eqTrans (mul_eq_zero_of_right (sg_le Prf.hyp0)).eqSymm
 
 /-- `[k < i^{v_i(lcm(1, …, 2k))}]`, over `0 = i`, `1 = k`: the only power of `i` that can lie in
 `(k, 2k]` is `i^{v_i(lcm(1, …, 2k))}`, the largest one `≤ 2k`. -/
@@ -356,8 +343,7 @@ theorem low_pt {q k j V : PTm n} (hq2 : Γ ⊢[PRAAx] le two q) (ep : Γ ⊢[PRA
   · let C : List (Fm PTm n) := neg (pred V ≐ j) :: Γ
     have hj : C ⊢[PRAAx] neg (pred V ≐ j) := Prf.hyp0
     exact le_congr ((congrAdd (.eqRefl _) (eqb_of_ne hj)).eqTrans (add_zero _)).eqSymm (.eqRefl _)
-      (.orE (quo_two qj.wk) (le_congr (.eqRefl _) Prf.hyp0.eqSymm (le_refl _))
-        (le_congr (.eqRefl _) Prf.hyp0.eqSymm (le_succ_self _)))
+      (Prf.andE₁ (quo_two_bounds qj.wk))
 
 /-- `[k < q^e] ≤ v_q(C(2k, k))` for a prime `q ≤ 2k`, `e = v_q(lcm(1, …, 2k))`: at `j = e − 1` the
 term `⌊2k/q^e⌋ − 2⌊k/q^e⌋` is at least one. -/
@@ -421,28 +407,20 @@ theorem window_dvd (k : PTm n) : Γ ⊢[PRAAx] dvd (Pw k) (cb k) := by
   have cpos := BinomialThree.pos_of_one_le (Combinatorics.CentralBinomial.central_pos (Γ := Γ) k)
   have hs1 : Syn.shift (Pw k) = Pw (Syn.shift k) := by simp [Syn.shift]
   have hs2 : Syn.shift (cb k) = cb (Syn.shift k) := by simp [Syn.shift]
-  refine dvd_of_val_le (N := succ (Pw k + cb k)) Ppos cpos
-    (Order.succ_le_succ (le_add_right _ _)) (Order.succ_le_succ (le_add_left _ _))
-    (.allI (.impI (.impI ?_)))
+  refine dvd_of_all_val_le Ppos cpos (.allI (.impI ?_))
   rw [hs1, hs2]
-  let Q : List (Fm PTm (n + 1)) :=
-    (isP (var 0) ≐ one) :: lt (var 0) (Syn.shift (succ (Pw k + cb k))) :: Γ.map Fm.shift
+  let Q : List (Fm PTm (n + 1)) := (isP (var 0) ≐ one) :: Γ.map Fm.shift
   have h1 : Q ⊢[PRAAx] isP (var 0) ≐ one := Prf.hyp0
   have hv : Q ⊢[PRAAx] prime (var 0) := prime_of_isP h1
   have vp := val_PE hv cB (succ (two * Syn.shift k)) (Syn.shift k)
   rw [inst2_XE, inst2_cB] at vp
+  have read := vp.eqTrans (congrMul ((congrMul h1 (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _))
   refine .orE (lt_or_le (var 0) (succ (two * Syn.shift k))) ?_ ?_
-  · let Q1 : List (Fm PTm (n + 1)) := lt (var 0) (succ (two * Syn.shift k)) :: Q
-    have hl : Q1 ⊢[PRAAx] lt (var 0) (succ (two * Syn.shift k)) := Prf.hyp0
-    have hvk : Q1 ⊢[PRAAx] le (var 0) (two * Syn.shift k) := Order.le_of_lt_succ hl
-    have e : Q1 ⊢[PRAAx] val (var 0) (Pw (Syn.shift k)) ≐
-        sg (monus (pw (var 0) (val (var 0) (lcmu (two * Syn.shift k)))) (Syn.shift k)) :=
-      vp.wk.eqTrans ((congrMul (.eqRefl _) (sg_lt hl)).eqTrans ((EulerDomination.mul_one' _).eqTrans
-        ((congrMul h1.wk (.eqRefl _)).eqTrans (one_mul _))))
-    exact le_congr e.eqSymm (.eqRefl _) (binom_val_ge hv.wk hvk)
-  · let Q2 : List (Fm PTm (n + 1)) := le (succ (two * Syn.shift k)) (var 0) :: Q
-    have hl : Q2 ⊢[PRAAx] le (succ (two * Syn.shift k)) (var 0) := Prf.hyp0
-    exact le_congr (vp.wk.eqTrans (mul_eq_zero_of_right (sg_le hl))).eqSymm (.eqRefl _) (zero_le _)
+  · have hl : (lt (var 0) (succ (two * Syn.shift k)) :: Q) ⊢[PRAAx]
+        lt (var 0) (succ (two * Syn.shift k)) := Prf.hyp0
+    have ed := read.wk.eqTrans ((congrMul (.eqRefl _) (sg_lt hl)).eqTrans (Common.mul_one_right _))
+    exact le_congr ed.eqSymm (.eqRefl _) (binom_val_ge hv.wk (Order.le_of_lt_succ hl))
+  · exact le_congr (read.wk.eqTrans (mul_eq_zero_of_right (sg_le Prf.hyp0))).eqSymm (.eqRefl _) (zero_le _)
 
 /-- `thm:binomial-lcm`: `∏_{n < p^a ≤ 2n} p ∣ C(2n, n) ∣ lcm(1, …, 2n)`. -/
 theorem binomial_lcm (k : PTm n) : Γ ⊢[PRAAx] dvd (Pw k) (cb k) ⋏ dvd (cb k) (lcmu (two * k)) :=

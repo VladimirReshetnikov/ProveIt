@@ -184,13 +184,22 @@ private theorem dlt₀ (G : PTm 2) : ([] : List (Fm PTm 3)) ⊢[PRAAx] dltF G :=
   · exact .andI (.impI (lt_zero_absurd _ Prf.hyp0)) (.impI (sum_zero _ _))
   · exact dstep G (Prf.andE₁ Prf.hyp0) (Prf.andE₂ Prf.hyp0)
 
-/-- `∑_{j<N} [c = j] · G(j, x) = G(c, x)` for `c < N`. -/
-theorem sum_delta (G : PTm 2) {N c x : PTm n} (h : Γ ⊢[PRAAx] lt c N) :
-    Γ ⊢[PRAAx] ap2 (sumF (dB G)) N (pairT c x) ≐ inst2 G c x := by
+private theorem bounded_delta (G : PTm 2) (N c x : PTm n) :
+    Γ ⊢[PRAAx] (lt c N ⟶ (dS G N c x ≐ inst2 G c x)) ⋏ (le N c ⟶ (dS G N c x ≐ zero)) := by
   have i := inst (Γ := Γ) (dlt₀ G) (![N, c, x] : Fin 3 → PTm n)
   simp only [Fm.subst_and, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_le, subst_ap2, subst_pairT, subst_inst2,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at i
-  exact Prf.impE (Prf.andE₁ i) h
+  exact i
+
+/-- `∑_{j<N} [c = j] · G(j, x) = G(c, x)` for `c < N`. -/
+theorem sum_delta (G : PTm 2) {N c x : PTm n} (h : Γ ⊢[PRAAx] lt c N) :
+    Γ ⊢[PRAAx] ap2 (sumF (dB G)) N (pairT c x) ≐ inst2 G c x :=
+  Prf.impE (Prf.andE₁ (bounded_delta G N c x)) h
+
+/-- `∑_{j<N} [c = j] · G(j, x) = 0` for `N ≤ c`. -/
+theorem sum_delta_zero (G : PTm 2) {N c x : PTm n} (h : Γ ⊢[PRAAx] le N c) :
+    Γ ⊢[PRAAx] ap2 (sumF (dB G)) N (pairT c x) ≐ zero :=
+  Prf.impE (Prf.andE₂ (bounded_delta G N c x)) h
 
 end LeanProofs.IPRA
