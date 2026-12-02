@@ -28,7 +28,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.StageInduction
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt psi_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.StepAt (Pq stage_mono)
-open LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance (sN stage_advance p4_mono)
+open LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance (sN stage_advance p4_mono StageSizeBounds stage_index_le le_sN shift_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTThresholds (Dq Q3)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le cancel_pos)
@@ -120,13 +120,14 @@ theorem s_ge (j D : PTm n) : Γ ⊢[PRAAx] le (D + num 1600) (sT j D) := by
     · exact le_congr (.eqRefl _) (s_zero D).eqSymm (le_refl _)
     · let Δ : List (Fm PTm (n + 1)) := le (Syn.shift D + num 1600) (sT (var 0) (Syn.shift D)) :: Γ.map Fm.shift
       have ih : Δ ⊢[PRAAx] le (Syn.shift D + num 1600) (sT (var 0) (Syn.shift D)) := Prf.hyp0
-      have g : Δ ⊢[PRAAx] le (sT (var 0) (Syn.shift D)) (sN (Syn.shift D) (Aj (var 0) (Syn.shift D))
-          (sT (var 0) (Syn.shift D))) := le_trans (le_add_right _ _) (le_trans (le_two_mul _) (le_add_right _ _))
-      exact le_trans ih (le_congr (.eqRefl _) (s_succ _ _).eqSymm g)
+      exact le_trans ih (le_congr (.eqRefl _) (s_succ _ _).eqSymm (le_sN _ _ _))
   have h := Prf.allE j hall
   simp only [subst_le, PTm.subst_add, PTm.subst_num, subst_sT, Syn.subst_var, Syn.inst_zero,
     Syn.subst_inst_shift] at h
   exact h
+
+theorem one_le_sT (j D : PTm n) : Γ ⊢[PRAAx] le one (sT j D) :=
+  le_trans (by ipra_le 𝔞 D + 1599) (s_ge j D)
 
 /-- `1600 D ≤ 2^{D + 1600}`. -/
 theorem z_bound (D : PTm n) : Γ ⊢[PRAAx] le (num 1600 * D) (pw two (D + num 1600)) := by
@@ -157,24 +158,19 @@ ipra_subst lawS [Stage, LeanProofs.IPRA.Foundations.BoundedFormulas.subst_up_shi
 
 theorem stage_monoA {x Y D A A' K L : PTm n} (hA : Γ ⊢[PRAAx] le A A') (h : Γ ⊢[PRAAx] Stage x Y D A K L) :
     Γ ⊢[PRAAx] Stage x Y D A' K L := by
-  have hA' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift A) (Syn.shift A') := by simpa [Fm.shift, Syn.shift] using hA.shift
+  have hA' := Order.shift_le hA
   refine .allI (.impI (.impI ?_))
   exact le_trans (Prf.impE (Prf.impE h.allOpen.wk.wk Prf.hyp1) Prf.hyp0) (mul_le_mul_right _ hA'.wk.wk)
 
 /-- The base stage: `D|ψ(m) − Fm| ≤ 4D Fm` for all `m ≤ X` (`ψ(m) ≤ 4Fm`, con:global). -/
 theorem stage_base {X Y D K L : PTm n} (hK : Γ ⊢[PRAAx] le one K)
     (hP : Γ ⊢[PRAAx] le (K * pw two (two * (two * X))) L) : Γ ⊢[PRAAx] Stage X Y D (num 4 * D) K L := by
-  have hK' : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
+  have hK' := shift_one_le hK
   have hP' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * pw two (two * (two * Syn.shift X))) (Syn.shift L) := by
     simpa [Fm.shift, Syn.shift] using hP.shift
   refine .allI (.impI (.impI ?_))
   let Θ : List (Fm PTm (n + 1)) := le (Syn.shift Y) (var 0) :: lt (var 0) (Syn.shift (succ X)) :: Γ.map Fm.shift
-  have hmX : Θ ⊢[PRAAx] le (var 0) (Syn.shift X) := by
-    have a : Θ ⊢[PRAAx] lt (var 0) (succ (Syn.shift X)) := by
-      have a0 : Θ ⊢[PRAAx] lt (var 0) (Syn.shift (succ X)) := Prf.hyp1
-      rw [show Syn.shift (succ X) = succ (Syn.shift X) by simp [Syn.shift]] at a0
-      exact a0
-    exact Order.le_of_lt_succ a
+  have hmX : Θ ⊢[PRAAx] le (var 0) (Syn.shift X) := stage_index_le X
   have hPm : Θ ⊢[PRAAx] le (Syn.shift K * pw two (two * (two * var 0))) (Syn.shift L) :=
     le_trans (le_scale _ (p4_mono hmX)) hP'.wk.wk
   have ps := psi_le (Γ := Θ) (N := var 0) hK'.wk.wk hPm
@@ -198,26 +194,8 @@ theorem stages {p X K L : PTm n}
     (hNN : Γ ⊢[PRAAx] le (K * pw X X) L) (hF : Γ ⊢[PRAAx] le (two * X) (fact L))
     (h2K : Γ ⊢[PRAAx] le (two * (K * X)) (fact L)) (hF4 : Γ ⊢[PRAAx] le (num 4 * K + two) (fact L)) :
     Γ ⊢[PRAAx] Stage X (pw two (sT (Jst p) (Dq p))) (Dq p) (Aj (Jst p) (Dq p)) K L := by
-  have t7 : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
-  have t8 : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift X) := by simpa [Fm.shift, Syn.shift] using hX1.shift
-  have t9 : (Γ.map Fm.shift) ⊢[PRAAx] le (Q4 (Syn.shift X)) (Syn.shift K) := by
-    simpa [Fm.shift, Syn.shift] using hX4.shift
-  have t10 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * Q4 (Syn.shift X)) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hL4.shift
-  have t11 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * pw two (two * (two * Syn.shift X))) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hP.shift
-  have t12 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * Syn.shift X) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hKx.shift
-  have t13 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift X) (Syn.shift L) := by simpa [Fm.shift, Syn.shift] using hxL.shift
-  have t14 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift X) (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hxK.shift
-  have t15 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * pw (Syn.shift X) (Syn.shift X)) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hNN.shift
-  have t16 : (Γ.map Fm.shift) ⊢[PRAAx] le (two * Syn.shift X) (fact (Syn.shift L)) := by
-    simpa [Fm.shift, Syn.shift] using hF.shift
-  have t17 : (Γ.map Fm.shift) ⊢[PRAAx] le (two * (Syn.shift K * Syn.shift X)) (fact (Syn.shift L)) := by
-    simpa [Fm.shift, Syn.shift] using h2K.shift
-  have t18 : (Γ.map Fm.shift) ⊢[PRAAx] le (num 4 * Syn.shift K + two) (fact (Syn.shift L)) := by
-    simpa [Fm.shift, Syn.shift] using hF4.shift
+  have sizes : StageSizeBounds Γ X K L := ⟨hK, hX1, hX4, hL4, hP, hKx, hxL, hxK, hNN, hF, h2K, hF4⟩
+  have b := sizes.shift
   have e30 : Γ ⊢[PRAAx] Aj zero (Dq p) ≐ num 4 * Dq p :=
     (congrMonus (.eqRefl _) (by ipra_ring)).eqTrans (monus_zero _)
   have hD : Syn.shift (Dq p) = Dq (Syn.shift p) := by simp [Syn.shift, PTm.subst_num]
@@ -245,16 +223,16 @@ theorem stages {p X K L : PTm n}
           rw [hD, hJ] at h1
           exact Prf.impE h1 (le_trans (le_succ_self _) hj)
         have lf := level_facts hj
-        have p2 : Δ ⊢[PRAAx] (two : PTm (n + 1)) ≐ succ (pred two) := pos_of_one_le (le_succ_self one)
         have hsg := s_ge (Γ := Δ) (var 0) (Dq (Syn.shift p))
-        have hs0 : Δ ⊢[PRAAx] le one (sT (var 0) (Dq (Syn.shift p))) := le_trans (by ipra_le
-          1048576 * (𝔞 (Syn.shift p) + 1) ^ 3 + 1599) hsg
+        have hs0 := one_le_sT (Γ := Δ) (var 0) (Dq (Syn.shift p))
         have hD1 : Δ ⊢[PRAAx] le one (Dq (Syn.shift p)) := by
           ipra_le 1048576 * 𝔞 (Syn.shift p) ^ 3 + 3145728 * 𝔞 (Syn.shift p) ^ 2 + 3145728 * 𝔞 (Syn.shift p) + 1048575
         have adv := stage_advance hs0 (le_trans (le_add_right _ _) (Prf.andE₁ lf)) (Prf.andE₁ (Prf.andE₂ lf)) hD1
           (ap_bound (le_trans (le_add_left _ _) (Prf.andE₁ lf)) (Prf.andE₁ (Prf.andE₂ lf)))
-          (le_trans (z_bound _) (pw_le_exp p2 hsg)) t7.wk.wk t8.wk.wk t9.wk.wk t10.wk.wk t11.wk.wk t12.wk.wk
-          t13.wk.wk t14.wk.wk t15.wk.wk t16.wk.wk t17.wk.wk t18.wk.wk prev
+          (le_trans (z_bound _) (pw_le_exp Common.two_pos hsg))
+          b.mesh_pos.wk.wk b.ceiling_pos.wk.wk b.fourth_power_le_mesh.wk.wk b.mesh_fourth_power.wk.wk
+          b.mesh_exp.wk.wk b.mesh_ceiling.wk.wk b.ceiling_le_denominator.wk.wk b.ceiling_le_mesh.wk.wk
+          b.mesh_self_power.wk.wk b.twice_ceiling.wk.wk b.twice_mesh_ceiling.wk.wk b.denominator_bound.wk.wk prev
         have r : Δ ⊢[PRAAx] Stage (Syn.shift X) (pw two (sT (succ (var 0)) (Syn.shift (Dq p)))) (Syn.shift (Dq p))
             (Aj (succ (var 0)) (Syn.shift (Dq p))) (Syn.shift K) (Syn.shift L) := by
           rw [hD]

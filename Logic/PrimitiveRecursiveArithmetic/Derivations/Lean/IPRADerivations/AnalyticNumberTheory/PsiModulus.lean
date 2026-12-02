@@ -57,10 +57,7 @@ theorem aJ_le (p : PTm n) : Γ ⊢[PRAAx] le (Aj (Jst p) (Dq p)) (Amin p + two) 
 theorem psi_modulus {p x : PTm n} (hx : Γ ⊢[PRAAx] le (pw two (sT (Jst p) (Dq p))) x) :
     Γ ⊢[PRAAx] le (Dq p * absd (Psi wt x (pairT (Kx x) (fact (Lx x)))) (fact (Lx x) * x))
       (Aj (Jst p) (Dq p) * (fact (Lx x) * x)) := by
-  have p2 : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := pos_of_one_le (le_succ_self one)
-  have hs1 : Γ ⊢[PRAAx] le one (sT (Jst p) (Dq p)) :=
-    le_trans (by ipra_le 1048576 * (𝔞 p + 1) ^ 3 + 1599) (s_ge _ _)
-  have hx2 : Γ ⊢[PRAAx] le two x := le_trans (le_congr (pw_one two) (.eqRefl _) (pw_le_exp p2 hs1)) hx
+  have hx2 := StageAdvance.two_le_of_pow_bound (StageInduction.one_le_sT _ _) hx
   have hX1 : Γ ⊢[PRAAx] le one x := le_trans (le_succ_self one) hx2
   have hK : Γ ⊢[PRAAx] le one (Kx x) := by ipra_le 𝔞 x ^ 4 + 4 * 𝔞 x ^ 3 + 6 * 𝔞 x ^ 2 + 4 * 𝔞 x
   have hq16 : Γ ⊢[PRAAx] le (num 16) (Q4 x) := le_congr (by apply deriveNat; ipra_simps; norm_num) (.eqRefl _) (q4_mono hX1)
