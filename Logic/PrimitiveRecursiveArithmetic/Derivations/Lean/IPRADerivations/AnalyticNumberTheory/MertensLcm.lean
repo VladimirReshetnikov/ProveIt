@@ -76,7 +76,7 @@ theorem t_at (b w : PTm 2) (i N y : PTm n) :
 
 theorem step_alg {L LP LE S S' E Lw1 : PTm n} (h1 : Γ ⊢[PRAAx] L ≐ LP + LE) (h2 : Γ ⊢[PRAAx] LE ≐ E * Lw1)
     (ih : Γ ⊢[PRAAx] LP ≐ S) (h3 : Γ ⊢[PRAAx] S' ≐ S + E * Lw1) : Γ ⊢[PRAAx] L ≐ S' := by
-  ipra_lc natEq h1 + natEq h2 + natEq ih - natEq h3
+  exact (h1.eqTrans (congrAdd ih h2)).eqTrans h3.eqSymm
 
 /-- `L_w(∏_{i < K} (i+1)^{e_i}) = ∑_{i < K} e_i · L_w(i + 1)`. -/
 theorem lw_prod (b w : PTm 2) (N y K : PTm n) :
@@ -85,15 +85,14 @@ theorem lw_prod (b w : PTm 2) (N y K : PTm n) :
       ap2 (sumF (tB b w)) (var 0) (pairT (Syn.shift N) (Syn.shift y))) := by
     ipra_qfind (trivial) [subst_ap2, subst_pairT]
     · exact (congrLw w _ (prod_zero (pmB b) _)).eqTrans ((lw_one w _).eqTrans (sum_zero _ _).eqSymm)
-    · have ps := Foundations.MixedRadix.prod_succ' (Γ := (Lw w (ap2 (prodF (pmB b)) (var 0) (Syn.shift N))
-        (Syn.shift y) ≐ ap2 (sumF (tB b w)) (var 0) (pairT (Syn.shift N) (Syn.shift y))) :: Γ.map Fm.shift)
-        (pmB b) (var 0) (Syn.shift N)
-      rw [inst2_pm] at ps
-      have h1 := (congrLw w (Syn.shift y) ps).eqTrans
-        (lw_mul w (y := Syn.shift y) (Pp_pos b (var 0) (Syn.shift N)) (pw_pos' (succ_pos (var 0)) _))
-      exact step_alg h1 (lw_pow w (succ_pos (var 0)) (Bs b (quo (Syn.shift N) (succ (var 0))) zero) (Syn.shift y))
+    · refine step_alg ((congrLw w (Syn.shift y) ?_).eqTrans
+          (lw_mul w (y := Syn.shift y) (Pp_pos b (var 0) (Syn.shift N)) (pw_pos' (succ_pos (var 0)) _)))
+        (lw_pow w (succ_pos (var 0)) (Bs b (quo (Syn.shift N) (succ (var 0))) zero) (Syn.shift y))
         Prf.hyp0 ((sum_succ' (tB b w) (var 0) (pairT (Syn.shift N) (Syn.shift y))).eqTrans
           (congrAdd (.eqRefl _) (t_at b w (var 0) (Syn.shift N) (Syn.shift y))))
+      rw [← inst2_pm]
+      exact Foundations.MixedRadix.prod_succ' _ _ _
+
   have h2 := Prf.allE K hall
   simp only [Fm.subst_eq, subst_ap2, subst_pairT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
     ConciseIPRA.PTm.subst_succ] at h2
@@ -113,7 +112,7 @@ theorem Bs_aN (m y : PTm n) : Γ ⊢[PRAAx] Bs aNB m y ≐ Bs aNB m zero := by
 
 theorem row_alg {s L B B' : PTm n} (hs : Γ ⊢[PRAAx] s ≐ one) (hB : Γ ⊢[PRAAx] B ≐ B') :
     Γ ⊢[PRAAx] (s * L) * B ≐ B' * L := by
-  ipra_lc 𝔞 L * 𝔞 B * natEq hs + 𝔞 L * natEq hB
+  exact (congrMul ((congrMul hs (.eqRefl L)).eqTrans (one_mul L)) hB).eqTrans (mul_comm _ _)
 
 /-- `∑_{a ≤ N} [a ≥ 1] L_w(a) B_b(⌊N/a⌋) = ∑_{i < N} B_b(⌊N/(i+1)⌋) L_w(i + 1)` for a body `b` whose summatory
 function does not depend on the parameter. -/
