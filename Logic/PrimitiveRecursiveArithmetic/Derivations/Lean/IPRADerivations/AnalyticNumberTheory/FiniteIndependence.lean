@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.SievePeriod
+import IPRADerivations.Core.BlockSum
 
 /-!
 # Exact finite independence of divisibility events
@@ -33,7 +34,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb' zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB reindex_eq cM)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveRecursion (shift_cop)
-open LeanProofs.IPRA.AnalyticNumberTheory.SievePeriod (cop_period step_alg)
+open LeanProofs.IPRA.AnalyticNumberTheory.SievePeriod (cop_period step_alg totient_period totient_tail)
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 open LeanProofs.IPRA.Foundations.BoundedReflection (eqb_cases eq_of_eqb one_ne_zero)
@@ -64,18 +65,13 @@ abbrev tpF : Fm PTm 2 :=
   (var 1 ≐ succ (pred (var 1))) ⟶
     (ap2 (sumF totBody) (var 0 + var 1) (var 1) ≐ ap2 (sumF totBody) (var 0) (var 1) + phi (var 1))
 
-theorem tp_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] tpF := by
-  ipra_ind (⟨trivial, trivial⟩) [subst_ap2]
-  · exact .impI (tp_zero _)
-  · exact .impI (tp_succ Prf.hyp0 (.impE Prf.hyp1 Prf.hyp0))
-
 /-- `T(N + b; b) = T(N; b) + φ(b)` for `b ≥ 1`. -/
 theorem tot_period {b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (x : PTm n) :
-    Γ ⊢[PRAAx] Tot (x + b) b ≐ Tot x b + phi b := by
-  have i := inst (Γ := Γ) tp_open (![x, b] : Fin 2 → PTm n)
-  simp only [tpF, Fm.subst_imp, Fm.subst_eq, subst_ap2, PTm.subst_add, PTm.subst_pred, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, ConciseIPRA.PTm.subst_succ] at i
-  exact .impE i hb
+    Γ ⊢[PRAAx] Tot (x + b) b ≐ Tot x b + phi b :=
+  totient_period hb x
+
+theorem tp_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] tpF :=
+  .impI (tot_period Prf.hyp0 (var 0))
 
 alias mul_succ_alg := LeanProofs.IPRA.mul_succ
 
@@ -94,18 +90,19 @@ theorem tb_succ {c b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
 abbrev tbF : Fm PTm 2 :=
   (var 1 ≐ succ (pred (var 1))) ⟶ (ap2 (sumF totBody) (var 1 * var 0) (var 1) ≐ var 0 * phi (var 1))
 
-theorem tb_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] tbF := by
-  ipra_ind (⟨trivial, trivial⟩) [subst_ap2]
-  · exact .impI (tb_zero _)
-  · exact .impI (tb_succ Prf.hyp0 (.impE Prf.hyp1 Prf.hyp0))
-
 /-- `#{k < b c : gcd(k, b) = 1} = c φ(b)` for `b ≥ 1`. -/
 theorem tot_blocks {b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (c : PTm n) :
     Γ ⊢[PRAAx] Tot (b * c) b ≐ c * phi b := by
-  have i := inst (Γ := Γ) tb_open (![c, b] : Fin 2 → PTm n)
-  simp only [tbF, Fm.subst_imp, Fm.subst_eq, subst_ap2, PTm.subst_mul, PTm.subst_pred, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, ConciseIPRA.PTm.subst_succ] at i
-  exact .impE i hb
+  refine (congrAp2 (sumF totBody) (mul_comm b c) (.eqRefl _)).eqTrans ((BlockSum.block_sum totBody c b b).eqTrans ?_)
+  refine (sum_congr_bounded _ (var 1 : PTm 2) (pairT b b) (phi b) c (.allI (.impI ?_))).eqTrans
+    (sum_const_param c (phi b))
+  rw [shift_pairT]
+  refine (BlockSum.blk_at totBody _ _ _).eqTrans ((totient_tail (shift_pos hb).wk (mul_comm _ _) _).eqTrans ?_)
+  simp [inst2, phi, Syn.shift]
+  exact .eqRefl _
+
+theorem tb_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] tbF :=
+  .impI (tot_blocks Prf.hyp0 (var 0))
 
 /-! ## Multiples of `a` -/
 
