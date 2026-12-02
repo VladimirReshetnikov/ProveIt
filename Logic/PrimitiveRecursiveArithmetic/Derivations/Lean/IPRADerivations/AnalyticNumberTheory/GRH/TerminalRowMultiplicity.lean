@@ -273,7 +273,8 @@ def maskedRowWeightB (c w : PTm 2) : PTm 2 :=
   rowProduct w (choiceRows (var 1) (var 0)) (rowLength (var 1)) (sndT (sndT (var 1))) *
     sg (inst2 c (var 0) (var 1))
 
-private theorem masked_row_weight_at (c w : PTm 2) (y a : PTm n) :
+/-- Read the masked product at a particular ordered choice. -/
+theorem masked_row_weight_at (c w : PTm 2) (y a : PTm n) :
     inst2 (maskedRowWeightB c w) a y =
       rowProduct w (choiceRows y a) (rowLength y) (sndT (sndT y)) * sg (inst2 c a y) := by
   change Syn.subst ![a, y] (maskedRowWeightB c w) = _
