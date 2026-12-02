@@ -41,20 +41,31 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private def minorB : PTm 3 :=
   recode (cell (fstT (var 2)) (entry (sndT (var 2)) (var 0)) (var 1))
 
+/-- Select the indicated rows and the first `N` columns of the presented table. -/
+def rowSelectionTable (A P R N : PTm n) : PTm n := table minorB R N (pairT A P)
+
+ipra_subst rowSelectionTable [subst_table, subst_pairT]
+
 /-- The square cut with the indicated rows, taking the first `N` columns. -/
-def rowMinor (A P N : PTm n) : PTm n := table minorB N N (pairT A P)
+def rowMinor (A P N : PTm n) : PTm n := rowSelectionTable A P N N
 
-ipra_subst rowMinor [subst_table, subst_pairT]
+ipra_subst rowMinor [subst_rowSelectionTable]
 
-/-- A minor cell reads the actual selected row and column. -/
-theorem row_minor_at (A P : PTm n) {N i j : PTm n}
-    (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] cell (rowMinor A P N) i j ≐ recode (cell A (entry P i) j) := by
-  refine (table_lookup minorB N N (pairT A P) i j hi hj).eqTrans ?_
+/-- A selected cell reads the actual row and column of the presented table. -/
+theorem row_selection_at (A P : PTm n) {R N i j : PTm n}
+    (hi : Γ ⊢[PRAAx] lt i R) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] cell (rowSelectionTable A P R N) i j ≐ recode (cell A (entry P i) j) := by
+  refine (table_lookup minorB R N (pairT A P) i j hi hj).eqTrans ?_
   simp only [minorB, subst_recode, subst_cell, subst_entry, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons]
   exact recode_congr (cell_congr (fst_pair _ _) (entry_congr (snd_pair _ _) (.eqRefl _)) (.eqRefl _))
+
+/-- A minor cell reads the actual selected row and column. -/
+theorem row_minor_at (A P : PTm n) {N i j : PTm n}
+    (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] cell (rowMinor A P N) i j ≐ recode (cell A (entry P i) j) :=
+  row_selection_at A P hi hj
 
 /-- Selecting the same row at two positions makes the actual square minor vanish. -/
 theorem row_minor_zero_of_duplicate (A P : PTm n) {N i j : PTm n}
