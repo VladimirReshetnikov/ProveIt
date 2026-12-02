@@ -166,14 +166,7 @@ private theorem total_zero (f : Nat → Nat) (n : Nat) :
     total f n = 0 ↔ ∀ i < n, f i = 0 := by
   induction n with
   | zero => simp [total]
-  | succ n ih =>
-    rw [total, Nat.add_eq_zero_iff, ih]
-    constructor
-    · rintro ⟨h,h'⟩ i hi
-      by_cases he : i=n
-      · simpa [he] using h'
-      · exact h i (by omega)
-    · intro h; exact ⟨fun i hi => h i (by omega), h n (by omega)⟩
+  | succ n ih => rw [total, Nat.add_eq_zero_iff, ih, Nat.forall_lt_succ_right]
 
 theorem split_iff (d H u v p : Nat) : value polynomialSplit (packetArgs d H u v p) = 1 ↔
     ∀ j < d-1, ∀ a < p^(j+2), obstruction d H u v p j a = 0 := by
@@ -306,41 +299,31 @@ private theorem prod_ones (f : Nat → Nat) (n : Nat) (h : ∀ p < n, f p = 1) :
   | succ n ih => rw [prod, h n (by omega), ih (fun p hp => h p (by omega))]
 
 theorem large_modulus {m y : Nat} (h : y < m) : progB m y = 0 := by
-  unfold progB
-  rw [prod_ones (progressionFactor m) (y+1)]
-  · decide
-  · intro p hp
-    have hm : p < m := by omega
-    unfold progressionFactor; rw [Nat.mod_eq_of_lt hm]
-    by_cases hq : primeBit p = 1
-    · have hge := ((primeBit_iff p).mp hq).1
-      have hn : p ≠ 1 := by omega
-      simp [hn]
-    · simp [hq]
+  have noFactor (p : Nat) (hp : p < y+1) : progressionFactor m p = 1 := by
+    rw [progressionFactor, Nat.mod_eq_of_lt (show p < m by omega)]
+    apply if_neg
+    rintro ⟨hPrime, rfl⟩
+    exact (by decide : ¬ 2 ≤ 1) ((primeBit_iff 1).mp hPrime).1
+  rw [progB, prod_ones _ _ noFactor]
+  decide
 
 theorem large_modulus_gap {m n : Nat} (h : 2*n < m) : gap m n = 0 := by
   unfold gap
   rw [large_modulus h, large_modulus (show n < m by omega)]
   rfl
 
+private theorem max_sq_le (a b K : Nat) : (max a b)^2 ≤ K ↔ a^2 ≤ K ∧ b^2 ≤ K := by
+  rcases Nat.le_total a b with h | h
+  · rw [Nat.max_eq_right h]
+    exact ⟨fun hb => ⟨(Nat.pow_le_pow_left h _).trans hb, hb⟩, And.right⟩
+  · rw [Nat.max_eq_left h]
+    exact ⟨fun ha => ⟨ha, (Nat.pow_le_pow_left h _).trans ha⟩, And.left⟩
+
 private theorem peak_sq_le (f : Nat → Nat) (n K : Nat) :
     (peak f n)^2 ≤ K ↔ ∀ j < n, (f j)^2 ≤ K := by
   induction n with
   | zero => simp [peak]
-  | succ n ih =>
-    have hmax (a b : Nat) : (max a b)^2 ≤ K ↔ a^2 ≤ K ∧ b^2 ≤ K := by
-      rcases Nat.le_total a b with h | h
-      · rw [Nat.max_eq_right h]
-        exact ⟨fun hh => ⟨(Nat.pow_le_pow_left h _).trans hh,hh⟩,And.right⟩
-      · rw [Nat.max_eq_left h]
-        exact ⟨fun hh => ⟨hh,(Nat.pow_le_pow_left h _).trans hh⟩,And.left⟩
-    rw [peak,hmax,ih]
-    constructor
-    · rintro ⟨h,h'⟩ i hi
-      by_cases he : i=n
-      · simpa [he] using h'
-      · exact h i (by omega)
-    · intro h; exact ⟨fun i hi => h i (by omega), h n (by omega)⟩
+  | succ n ih => rw [peak, max_sq_le, ih, Nat.forall_lt_succ_right]
 
 /-- The unary maximum preserves the ordinary progression criterion by a purely
 finite argument for each cutoff. -/
@@ -496,38 +479,26 @@ theorem split_iff_coefficients (d H u v p : Nat) :
       irredBit p (j+2) a * divisorBit p (j+2) a d (reduction d H u v p) = 0 := by
   rw [split_iff]; simp only [obstruction,irred_reading,divisor_reading,reduction_reading]
 
+private theorem bit_nonzero (n : Nat) : bit n ≠ 0 ↔ n ≠ 0 := by
+  cases n <;> simp [bit]
+
 private theorem every_nonzero (f : Nat → Nat) (n : Nat) :
     every f n ≠ 0 ↔ ∀ i < n, f i ≠ 0 := by
   induction n with
-  | zero => simp [every,overRange]
+  | zero => simp [every, overRange]
   | succ n ih =>
     change every f n * bit (f n) ≠ 0 ↔ _
-    have hb : bit (f n) ≠ 0 ↔ f n ≠ 0 := by cases f n <;> simp [bit]
-    rw [Nat.mul_ne_zero_iff, hb, ih]
-    constructor
-    · rintro ⟨h,h'⟩ i hi
-      by_cases he : i=n
-      · simpa [he] using h'
-      · exact h i (by omega)
-    · intro h; exact ⟨fun i hi => h i (by omega),h n (by omega)⟩
+    rw [Nat.mul_ne_zero_iff, bit_nonzero, ih, Nat.forall_lt_succ_right]
 
 private theorem some_nonzero (f : Nat → Nat) (n : Nat) :
     someEntry f n ≠ 0 ↔ ∃ i < n, f i ≠ 0 := by
   induction n with
-  | zero => simp [someEntry,overRange]
+  | zero => simp [someEntry, overRange]
   | succ n ih =>
     change bit (someEntry f n + f n) ≠ 0 ↔ _
-    have hb (a b : Nat) : bit (a+b) ≠ 0 ↔ a≠0 ∨ b≠0 := by
-      cases a <;> cases b <;> simp [bit]
-    rw [hb,ih]
-    constructor
-    · rintro (⟨i,hi,h⟩ | hn)
-      · exact ⟨i,by omega,h⟩
-      · exact ⟨n,by omega,hn⟩
-    · rintro ⟨i,hi,h⟩
-      by_cases he : i=n
-      · exact Or.inr (he ▸ h)
-      · exact Or.inl ⟨i,by omega,h⟩
+    have add_nonzero (a b : Nat) : a+b ≠ 0 ↔ a ≠ 0 ∨ b ≠ 0 := by
+      cases a <;> cases b <;> simp
+    rw [bit_nonzero, add_nonzero, ih, Nat.exists_lt_succ_right]
 
 def productMatches (p e a h b w : Nat) : Prop := ∀ j < e+h+1,
     total (fun i => coeff p e a i * coeff p h b (j-i)) (j+1) % p = coeff p (e+h) w j
@@ -548,30 +519,16 @@ private theorem isDivisor_iff (p e a d w : Nat) :
   simp only [divisorBit,Nat.mul_ne_zero_iff,if_nonzero,some_nonzero,productMatches_iff,isDivisor]
 
 private theorem isIrred_iff (p e a : Nat) : irredBit p e a ≠ 0 ↔ isIrred p e a := by
-  have h (m g x y z : Nat) : divisorBit m g x y z=0 ↔ ¬isDivisor m g x y z := by
-    constructor
-    · intro hz h
-      exact (isDivisor_iff ..).mpr h hz
-    · intro hn
-      by_cases hh : divisorBit m g x y z=0
-      · exact hh
-      · exact False.elim (hn ((isDivisor_iff ..).mp hh))
-  simp only [irredBit,Nat.mul_ne_zero_iff,if_nonzero,every_nonzero,h,isIrred]
+  have h (m g x y z : Nat) : divisorBit m g x y z = 0 ↔ ¬isDivisor m g x y z := by
+    simpa only [Ne, Decidable.not_not] using not_congr (isDivisor_iff m g x y z)
+  simp only [irredBit, Nat.mul_ne_zero_iff, if_nonzero, every_nonzero, h, isIrred]
 
 theorem split_iff_no_irred_divisor (d H u v p : Nat) :
     value polynomialSplit (packetArgs d H u v p)=1 ↔
     ∀ j < d-1, ∀ a < p^(j+2), isIrred p (j+2) a →
       ¬isDivisor p (j+2) a d (reduction d H u v p) := by
-  rw [split_iff_coefficients]
-  constructor
-  · intro h j hj a ha hi hd
-    exact (Nat.mul_ne_zero ((isIrred_iff ..).mpr hi) ((isDivisor_iff ..).mpr hd)) (h j hj a ha)
-  · intro h j hj a ha
-    by_cases hi : irredBit p (j+2) a = 0
-    · simp [hi]
-    · have hn := h j hj a ha ((isIrred_iff ..).mp hi)
-      by_cases hd : divisorBit p (j+2) a d (reduction d H u v p)=0
-      · simp [hd]
-      · exact False.elim (hn ((isDivisor_iff ..).mp hd))
+  have product_zero (a b : Nat) : a * b = 0 ↔ a ≠ 0 → ¬ b ≠ 0 := by
+    rw [← not_and, ← Nat.mul_ne_zero_iff, Ne, Decidable.not_not]
+  simp only [split_iff_coefficients, ← isIrred_iff, ← isDivisor_iff, product_zero]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA.SplitPrimes
