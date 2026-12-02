@@ -83,7 +83,7 @@ theorem row_count {a F N : PTm n} (hN : Γ ⊢[PRAAx] le (quo F (succ a)) N) :
     Γ ⊢[PRAAx] ap2 (sumF IB) N (pairT a F) ≐ quo F (succ a) := by
   refine (sum_congr_bounded IB icB (pairT a F) (pairT zero (quo F (succ a))) N (.allI (.impI ?_))).eqTrans
     ((exact_count N zero _ hN).eqTrans (monus_zero _))
-  rw [show Syn.shift (pairT a F) = pairT (Syn.shift a) (Syn.shift F) by simp [Syn.shift],
+  rw [shift_pairT,
     show Syn.shift (pairT zero (quo F (succ a))) = pairT zero (quo (Syn.shift F) (succ (Syn.shift a))) by
       simp [Syn.shift]]
   exact (IB_at _ _ _).eqTrans ((ind_eq _ _ _).eqTrans (icB_at _ _ _).eqSymm)
@@ -133,8 +133,8 @@ theorem col_split {b m y : PTm n} (hb : Γ ⊢[PRAAx] lt b m) (hmy : Γ ⊢[PRAA
   refine full.eqSymm.eqTrans ((congrAp2 (sumF IB) ey (.eqRefl _)).eqTrans (sp.eqTrans (congrAdd ?_ ?_)))
   · -- the square `a < m` is full
     refine (sum_congr_bounded IB (one : PTm 2) (pairT b y) (pairT b y) m (.allI (.impI ?_))).eqTrans (sum_ones m _)
-    rw [show Syn.shift (pairT b y) = pairT (Syn.shift b) (Syn.shift y) by simp [Syn.shift],
-      show inst2 (one : PTm 2) (var 0 : PTm (n + 1)) (pairT (Syn.shift b) (Syn.shift y)) = one by simp [inst2]]
+    rw [shift_pairT, show inst2 (one : PTm 2) (var 0 : PTm (n + 1)) (pairT (Syn.shift b) (Syn.shift y)) = one by
+      simp [inst2]]
     refine (IB_at _ _ _).eqTrans (leI_one ?_)
     have ha : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
     have hmy' := Order.shift_le hmy
@@ -162,24 +162,19 @@ theorem hyperbola {y m : PTm n} (h1 : Γ ⊢[PRAAx] le (m * m) y) (h2 : Γ ⊢[P
   have hm : Γ ⊢[PRAAx] le m y := by
     refine .orE (zero_or_succ m) ?_ ?_
     · exact le_congr (Prf.hyp0 : ((m ≐ zero) :: Γ) ⊢[PRAAx] m ≐ zero).eqSymm (.eqRefl _) (zero_le _)
-    · let Δ : List (Fm PTm n) := (m ≐ succ (pred m)) :: Γ
-      have e := natEq (Prf.hyp0 : Δ ⊢[PRAAx] m ≐ succ (pred m))
-      have h1' : Δ ⊢[PRAAx] le (m * m) y := h1.wk
-      ipra_le sl h1' + 𝔞 m * 𝔞 (pred m) with (𝔞 m) * e
+    · have mPositive : ((m ≐ succ (pred m)) :: Γ) ⊢[PRAAx] le one m := Common.one_le_of_pos Prf.hyp0
+      exact le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left m mPositive)) h1.wk
   have ey : Γ ⊢[PRAAx] y ≐ m + monus y m := eq_add_of_le hm
   -- `S(y, y) = S(m, y) + Σ_{j < y − m} ⌊y/(m + j + 1)⌋ = S(m, y) + Σ_j Σ_{b < m} [·]`
   have sA : Γ ⊢[PRAAx] S y y ≐ S m y + ap2 (sumF (oB aH)) (monus y m) (pairT m (pairT m y)) := by
     refine (congrAp2 (sumF hB) ey (.eqRefl _)).eqTrans ((sum_split hB m (monus y m) y).eqTrans (congrAdd (.eqRefl _) ?_))
     refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [inst2_offB, inst2_h, show Syn.shift (pairT m y) = pairT (Syn.shift m) (Syn.shift y) by simp [Syn.shift],
-      show Syn.shift (pairT m (pairT m y)) = pairT (Syn.shift m) (pairT (Syn.shift m) (Syn.shift y)) by simp [Syn.shift]]
-    have h2' : (lt (var 0) (Syn.shift (monus y m)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (Syn.shift y) (succ (Syn.shift m) * succ (Syn.shift m)) := by
-      have h20 : Γ ⊢[PRAAx] le (succ y) (succ m * succ m) := h2
-      have s := h20.shift
-      simp only [Fm.shift, subst_le, PTm.subst_mul, ConciseIPRA.PTm.subst_succ] at s
-      exact s.wk
-    exact (congrAp2 quoF (snd_pair _ _) (congrSucc (congrAdd (fst_pair _ _) (.eqRefl _)))).eqTrans (row_eq _ _ _ h2')
+    simp only [shift_pairT]
+    have h2' : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift y) (succ (Syn.shift m) * succ (Syn.shift m)) := by
+      simpa [Syn.shift] using Order.shift_lt h2
+    refine (inst2_offB_pair hB _ _ _).eqTrans ?_
+    rw [inst2_h]
+    exact row_eq _ _ _ h2'.wk
   -- Fubini
   have fb := fubini (Γ := Γ) aH (monus y m) m (pairT m y)
   -- `S(m, y) = m² + Σ_{b < m} (column b)`
