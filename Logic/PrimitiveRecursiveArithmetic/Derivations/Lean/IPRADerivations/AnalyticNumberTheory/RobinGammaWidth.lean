@@ -20,11 +20,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaWidth
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma
-  (Lf Lv Pv sv Wv Nv nn dd n_eq Pt Qt Pf dB nB P_succ' P_zero' Q_succ dB_at nB_at)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz Un Ud Lz L_eq N_bridge)
+  (Pv sv Wv nn dd Pt Qt Pf P_zero')
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval
-  (nU dU Xm nU_eq s_sq An Ad An_zero An_succ Ad_zero Ad_succ)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaUpper (gloN gloD ghiN ghiD dd_congr nn_congr)
+  (nU dU s_sq An Ad An_zero An_succ Ad_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaUpper (gloN gloD ghiN ghiD increment_gap partial_sum_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval (c3)
 
 set_option autoImplicit false
@@ -49,14 +48,9 @@ theorem tw {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) (K : PTm n) :
     Γ ⊢[PRAAx] le (nn m K * dU m K * Zg K) (nU m K * dd m K * Zg K + num 9 * dd m K * dU m K) := by
   have nt := RobinLogWidth.name_tail (K := K) (p := one) (s_sq (Γ := Γ) m)
     (by ipra_le 2 * sl hm : Γ ⊢[PRAAx] le (c3 * one) (sv m))
-  have eL : Γ ⊢[PRAAx] Lv K (sv m) * Pv K (sv m) ≐ Dz K one (sv m) := congrMul (L_eq K (sv m) zero) (.eqRefl _)
-  have e1 : Γ ⊢[PRAAx] two * sv m * Dz K one (sv m) ≐ Nz K one (sv m) * Wv m + nn m K :=
-    ((congrMul (.eqRefl _) eL).eqSymm.eqTrans (n_eq m K)).eqTrans
-      (congrAdd (congrMul (N_bridge K (sv m)) (.eqRefl _)) (.eqRefl _))
-  have a := tw_alg (Z := Zg K) e1 (nU_eq m K) (by ipra_le sl nt)
-  have ed : Γ ⊢[PRAAx] dd m K ≐ Wv m * Dz K one (sv m) := congrMul (.eqRefl _) eL
-  exact le_congr (.eqRefl _) (congrAdd (congrMul (congrMul (.eqRefl _) ed.eqSymm) (.eqRefl _))
-    (congrMul (congrMul (.eqRefl _) ed.eqSymm) (.eqRefl _))) a
+  have gap := increment_gap (Γ := Γ) m K K
+  ipra_le 𝔞 (Wv m) * sl nt with
+    𝔞 (Zg K) * natEq gap.andE₁ + 9 * 𝔞 (dU m K) * natEq gap.andE₂
 
 /-! ## The accumulated difference -/
 
@@ -65,18 +59,11 @@ abbrev WF (t K : PTm n) : Fm PTm n :=
   le (Pt t (pairT one K) * Ad t K * Zg K) (An t K * Qt t (pairT one K) * Zg K + num 9 * t * Qt t (pairT one K) * Ad t K)
 
 theorem gw_step (t K : PTm n) (ih : Γ ⊢[PRAAx] WF t K) : Γ ⊢[PRAAx] WF (succ t) K := by
-  have e : Γ ⊢[PRAAx] one + t ≐ succ t := by ipra_ring
-  have hm : Γ ⊢[PRAAx] le one (succ t) := by ipra_le 𝔞 t
-  have tc := tw hm K
-  have eQ : Γ ⊢[PRAAx] Qt (succ t) (pairT one K) ≐ Qt t (pairT one K) * dd (succ t) K :=
-    (Q_succ t _).eqTrans (congrMul (.eqRefl _) ((dB_at t one K).eqTrans (dd_congr e K)))
-  have eP : Γ ⊢[PRAAx] Pt (succ t) (pairT one K) ≐
-      Pt t (pairT one K) * dd (succ t) K + nn (succ t) K * Qt t (pairT one K) :=
-    (P_succ' t _).eqTrans (congrAdd (congrMul (.eqRefl _) ((dB_at t one K).eqTrans (dd_congr e K)))
-      (congrMul ((nB_at t one K).eqTrans (nn_congr e K)) (.eqRefl _)))
-  refine le_congr (congrMul (congrMul eP (Ad_succ t K)) (.eqRefl _)).eqSymm
-    (congrAdd (congrMul (congrMul (An_succ t K) eQ) (.eqRefl _))
-      (congrMul (congrMul (.eqRefl _) eQ) (Ad_succ t K))).eqSymm ?_
+  have tc := tw (Common.one_le_succ (Γ := Γ) t) K
+  have next := partial_sum_succ (Γ := Γ) t K
+  refine le_congr (congrMul (congrMul next.andE₁ (Ad_succ t K)) (.eqRefl _)).eqSymm
+    (congrAdd (congrMul (congrMul (An_succ t K) next.andE₂) (.eqRefl _))
+      (congrMul (congrMul (.eqRefl _) next.andE₂) (Ad_succ t K))).eqSymm ?_
   ipra_le 𝔞 (dd (succ t) K * dU (succ t) K) * sl ih + 𝔞 (Qt t (pairT one K) * Ad t K) * sl tc
 
 theorem gw_all (t K : PTm n) : Γ ⊢[PRAAx] WF t K := by

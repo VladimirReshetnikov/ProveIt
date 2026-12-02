@@ -21,7 +21,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Pv)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz Un Ud Lz uniform_tail Dz_pos Ud_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval
   (eb loN loD hiN hiD Kp dt st Wt c3 c8 c3_sq c3_pos c8_pos st_sq st_pos Wt_pos z_third loD_pos hiD_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinThreePos (pw_lit)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinThreePos (one_le_of_pos)
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
@@ -60,29 +59,21 @@ theorem prec_bound (k e : PTm n) :
     Γ ⊢[PRAAx] le (num 9 * succ e * pw two k)
       (num 4 * succ (two * (k + e + succ (succ (succ (succ zero))))) *
         pw c3 (succ (two * (k + e + succ (succ (succ (succ zero))))))) := by
+  let K := k + e + succ (succ (succ (succ zero)))
   have h23 : Γ ⊢[PRAAx] le (two : PTm n) c3 := by ipra_le 1
-  have h1 := pw_le_pw (Γ := Γ) k h23
-  have h2 : Γ ⊢[PRAAx] le (succ e) (pw c3 e) := lt_pw h23 e
-  have hX := one_le_of_pos (pw_pos' (Γ := Γ) c3_pos k)
-  have hY := one_le_of_pos (pw_pos' (Γ := Γ) c3_pos e)
-  have hA : Γ ⊢[PRAAx] le one (succ (two * (k + e + succ (succ (succ (succ zero)))))) := by
-    ipra_le 𝔞 (two * (k + e + succ (succ (succ (succ zero)))))
-  have g := prec_gen h1 h2 hX hY hA
-  -- `3^{2K+1} = 3^k 3^k 3^e 3^e 3^9`
-  have ex : Γ ⊢[PRAAx] succ (two * (k + e + succ (succ (succ (succ zero))))) ≐ k + (k + (e + (e + num 9))) := by
-    ipra_ring
-  have e0 := natEq (congrAp2 powF ex (.eqRefl (c3 : PTm n)))
-  have e1 := natEq (pw_add (Γ := Γ) c3 k (k + (e + (e + num 9))))
-  have e2 := natEq (pw_add (Γ := Γ) c3 k (e + (e + num 9)))
-  have e3 := natEq (pw_add (Γ := Γ) c3 e (e + num 9))
-  have e4 := natEq (pw_add (Γ := Γ) c3 e (num 9))
-  have p9 := pw_lit (Γ := Γ) (c3 : PTm n) 9
-  have eT : Γ ⊢[PRAAx] pw c3 k * pw c3 k * pw c3 e * pw c3 e * num 19683 ≐
-      pw c3 (succ (two * (k + e + succ (succ (succ (succ zero)))))) := by
-    apply deriveNat; ipra_simps; rw [e0, e1, e2, e3, e4, p9]; ring
-  exact le_congr (.eqRefl _) (by
-    refine withEq eT fun f => ?_
-    apply deriveNat; ipra_simps; rw [← f]) g
+  have base := le_mul_mono (lt_pw h23 e) (pw_le_pw k h23)
+  have sum := natEq (pw_add (Γ := Γ) c3 k e)
+  have sumTwo := natEq (pw_add (Γ := Γ) c3 (k + e) two)
+  have nine : Γ ⊢[PRAAx] pw c3 (two : PTm n) ≐ num 9 := pw_numeral 3 2
+  have first : Γ ⊢[PRAAx] le (num 9 * succ e * pw two k) (pw c3 (k + e + two)) := by
+    ipra_le 9 * sl base with sumTwo + 𝔞 (pw c3 (k + e)) * natEq nine + 9 * sum
+  have hExp : Γ ⊢[PRAAx] le (k + e + two) (succ (two * K)) := by
+    dsimp [K]
+    ipra_le 𝔞 k + 𝔞 e + 7
+  have oneLeThree : Γ ⊢[PRAAx] le one (c3 : PTm n) := by ipra_le 2
+  refine le_trans first (le_trans (pw_le_pw_exp oneLeThree hExp) ?_)
+  change Γ ⊢[PRAAx] le (pw c3 (succ (two * K))) (num 4 * succ (two * K) * pw c3 (succ (two * K)))
+  ipra_le 𝔞 (pw c3 (succ (two * K))) * (3 + 4 * sl (Common.one_le_succ (two * K)))
 
 /-- The width of `LogI(q, k)`: `hi − lo ≤ 2^{-k}` at `K = k + e + 4`, cleared:
 `2^k hiN·loD ≤ 2^k loN·hiD + hiD·loD`. -/
