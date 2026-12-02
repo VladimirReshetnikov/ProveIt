@@ -1,5 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.GroupAlgebraSigned
-import IPRADerivations.AnalyticNumberTheory.GRH.GroupAlgebraAssoc
 
 /-!
 # GRH in iPRA, step 56: evaluation at a real character and the group certificate inequality
@@ -28,7 +27,7 @@ both sums of the products `gaEvB f w = f(c, fst z) · w(c, snd z)`.
 **Results.**
 
 1. `ga_weighted_mass`: `Σ_{c<q} (f ∗ g)(c) w(c, t) = Σ_{x<q} Σ_{y<q} f(x, u) g(y, v) w(x y mod q, t)`
-   (`q ≥ 1`), by the weighted push theorem `ga_push` from `GRH/GroupAlgebraAssoc`.
+   (`q ≥ 1`), by the weighted push theorem `ga_push` from `GRH/GroupAlgebra`.
    With a multiplicative weight the double sum factors
    (`ga_eval_sep`): `Σ_c (f ∗ g)(c) χ^±(c)` is a sum of two products of single evaluations;
 2. `ga_eval_mul_pos`, `ga_eval_mul_neg`: the evaluation of a signed product is the signed product of the
