@@ -96,17 +96,13 @@ theorem fenchel (g C : Nat) : g^2 ≤ C ↔ ∀ q : Nat, 2*q*g ≤ q*q+C := by
 
 def TwoSided (a b r : Nat) : Prop := a ≤ b+r ∧ b ≤ a+r
 
+private theorem delta_le (a b r : Nat) : delta a b ≤ r ↔ TwoSided a b r := by
+  unfold delta TwoSided
+  omega
+
 private theorem probe (a b q r : Nat) :
     2*q*delta a b ≤ r ↔ TwoSided (2*q*a) (2*q*b) r := by
-  rcases Nat.le_total a b with h | h
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
-    simp only [delta, Nat.add_sub_cancel_left, Nat.sub_eq_zero_of_le (Nat.le_add_right _ _),
-      Nat.zero_add, TwoSided, Nat.mul_add]
-    omega
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
-    simp only [delta, Nat.add_sub_cancel_left, Nat.sub_eq_zero_of_le (Nat.le_add_right _ _),
-      Nat.add_zero, TwoSided, Nat.mul_add]
-    omega
+  simpa only [delta, Nat.mul_add, Nat.mul_sub] using delta_le (2*q*a) (2*q*b) r
 
 def Data.dual (p : Data) : Prop := ∀ t q : Nat,
   TwoSided (2*q*p.logP (2*(t+100))) (2*(2*q*p.logP (t+100))) (q*q+p.cost (t+100))
@@ -148,12 +144,9 @@ theorem chain_iff (p : Data) : p.dual ↔ p.chain := by
     | zero => simp [doubleAt, Data.chainBudget, TwoSided]
     | succ k ih =>
       let x := doubleAt (t+100) k
-      have hx : 100 ≤ x := by
-        change 100 ≤ doubleAt (t+100) k
-        clear ih
-        induction k with
-        | zero => simp [doubleAt]
-        | succ k hk => simp only [doubleAt]; omega
+      have hx : 100 ≤ x := (Nat.le_add_left 100 t).trans (by
+        rw [show x = 2^k*(t+100) from doubleAt_eq _ _]
+        exact Nat.le_mul_of_pos_left _ (Nat.pow_pos (by decide)))
       have s := h (x-100) q
       rw [Nat.sub_add_cancel hx] at s
       obtain ⟨s₁,s₂⟩ := s
