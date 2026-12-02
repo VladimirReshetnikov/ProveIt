@@ -1,0 +1,328 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,graphicx}
+\usepackage{enumitem,xcolor,fancyhdr}
+\usepackage[numbers,square]{natbib}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={A sharp sqrt(2) law for tensor simulation},pdfauthor={Research note prepared for Vladimir Reshetnikov with OpenAI ChatGPT},pdfsubject={Optimal shared-label overhead, circuit comparison, and uniform binary witnesses},pdfkeywords={tensors, asymptotic spectrum, CAT(0), graph tensors, simulation}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathbb F}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\Ctilde}{\widetilde{\operatorname C}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\setlist{itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Sharp tensor simulation}
+\fancyhead[R]{\small Research note, 1 December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\title{A sharp $\sqrt{2}$ law for tensor simulation\\
+\large Optimal shared-label overhead, circuit comparison,\\
+and uniform binary witnesses}
+\author{Research note prepared for Vladimir Reshetnikov\\
+\small Mathematical development and proof review with OpenAI ChatGPT}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the stated Euclidean spectral geometry and exact extension
+theorems, we determine an optimal resource-simulation constant over every
+field. For $k$ parties the constant is
+$\lambda_k=\sqrt{2(k-1)/k}$. Every tensor of local dimensions at most
+$n$ has every large tensor power expressible as a subexponential number
+of local images of graph tensors whose per-party source dimensions are
+at most $n^{\lambda_k N+o(N)}$. No smaller coefficient works universally,
+even when arbitrary multipartite shared labels and geometric border
+sums are allowed. The key estimate is a sharp comparison between
+geometric-median capacity and fractional-matching capacity in a complete
+CAT(0) spectral space. A polynomial catalog makes the pointwise estimate
+simultaneous over the entire spectrum. A separate circuit argument
+improves the known all-order graph-to-general circuit comparison factor
+from $2(k-1)/k$ to its square root. Finally, one explicit zero-one tensor
+family realizes the entire Euclidean median profile, uniformly over
+fields and placements, and witnesses persistent exponential lower
+bounds for shared-label sums. The geometric expansion ingredients and
+the coefficient-type construction are credited to prior work; the
+claimed contributions are the sharp synthesis law and the stated
+tensor consequences.
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\newpage
+
+\section{Results, interpretation, and scope}
+\label{sec:overview}
+
+A tensor is a multidimensional array. A graph tensor supplies independent
+labels, each shared by exactly two indices. More general shared-label
+resources allow one label to appear at any chosen subset of indices.
+Local linear maps can process all labels incident at one index, and
+ordinary addition combines alternative resource constructions. We ask
+how much larger the source spaces must be to represent arbitrary tensor
+powers in this way.
+
+The answer has a simple exact coefficient:
+\begin{equation}
+                \lambda_k=\sqrt{\frac{2(k-1)}{k}}.
+ \label{eq:lambda}
+\end{equation}
+For $k=3$ it is $2/\sqrt3$, for $k=4$ it is $\sqrt{3/2}$, and as
+the number of indices increases it tends to $\sqrt2$. The coefficient
+multiplies the \emph{logarithm} of the local source dimension: the
+source size is $n^{\lambda_k N+o(N)}$, rather than
+$\lambda_k n^N$. The number of alternatives is $n^{o(N)}$.
+The budget concerns source spaces before any local compression.
+
+\subsection{What is established here}
+
+The main assertions, with complete proofs below, are:
+\begin{enumerate}
+\item At every spectral point, arbitrary-tensor capacity is at most
+$\lambda_k$ times graph-resource capacity, and this constant is sharp
+even if all multipartite shared labels are permitted
+(Theorem~\ref{thm:capacity}).
+\item The same coefficient is the \emph{exact worst-case asymptotic
+synthesis rate}, with exact local restrictions over the original field
+and a matching lower bound even for border sums
+(Theorem~\ref{thm:synthesis}). Theorem~\ref{thm:rate-formula} also
+gives an exact spectral formula for every individual tensor's rate,
+including equality of the exact and geometric-border rates and
+invariance under field extensions.
+\item If $\gamma_k$ and $\gamma_k^{\mathrm G}$ are the worst normalized
+asymptotic circuit exponents for arbitrary and graph tensors, then
+$\gamma_k\leq\lambda_k\gamma_k^{\mathrm G}$
+(Theorem~\ref{thm:circuit-comparison}). This comparison improves the
+factor in Zhou's Theorem~6.13; its sharpness for circuit exponents is
+not asserted.
+\item A single explicitly defined zero-one family has normalized
+Euclidean price converging uniformly to the median cost, including
+uniformity in the field (Theorem~\ref{thm:universal-profile}). Some
+fixed members require exponentially many shared-label alternatives
+under any source budget below the threshold
+(Theorem~\ref{thm:obstruction}).
+\end{enumerate}
+
+The synthesis theorem is an existence theorem about asymptotic
+restriction. It does not provide efficient algorithms for the required
+local maps, an effective modulus for the uniform-profile limit, or an
+optimal value for unrestricted arithmetic circuit exponents.
+
+\subsection{Sources and overlap removed}
+
+The starting point is the requested preprint, \emph{Euclidean geometry
+in the asymptotic spectrum of tensors}~\cite{OAI}. The repository survey
+covered ProveIt's theorem catalog, its \texttt{web} collection including
+the OpenAI tensor geometry material, and the existing asymptotic
+direct-sum package~\cite{ProveIt,ProveItWeb,ProveItSum}. Those existing
+direct-sum formulas are not restated as new results here.
+
+The targeted literature search also found Zhou's general theory
+\cite{Zhou}, which already identifies median and fractional-matching
+capacities and gives a qualitative real-tree criterion. Liu's
+three-tensor exponent $3\sqrt3/4$ and his three-party conversion to
+a matrix-multiplication resource are already known~\cite{Liu}, as is
+the asymmetric two-cut crossing frontier~\cite{Eriksson}. Neither is
+claimed as a new result. The Euclidean ball-expansion constant is
+classical~\cite{Grunbaum}; CAT(0) expansion has also been studied
+\cite{JoharinadJost}. Universal coefficient-type tensor constructions
+predate this work~\cite{KaskiMichalek}.
+
+The all-order exact synthesis rate, its robustness to all shared-label sources,
+the all-order circuit-factor improvement, and the full uniform
+geometric profile were not found in these inspected sources. This is
+a documented source comparison, not a certification of worldwide
+priority. The note accepts the source theorems as requested and proves
+the deductions made from them. It is a human-readable mathematical
+proof, not a claim of a completed Lean formalization.
+
+\section{Definitions and the imported spectral input}
+\label{sec:input}
+
+Let $k\geq2$, and let $\F$ be an arbitrary field. Tensors have one
+finite-dimensional vector space at each of the $k$ parties. Write
+$S\preceq T$ when a tensor product of one linear map per party takes
+$T$ to $S$. Products are Kronecker products, grouping corresponding
+parties. Direct sums place tensors in disjoint blocks at every party.
+We write $\N_0=\{0,1,2,\ldots\}$ and $[k]=\{1,\ldots,k\}$.
+
+For a nonempty subset $S\subseteq[k]$, let
+\[
+ \Delta_S(q)=\sum_{a=1}^{q}\bigotimes_{i\in S}e_a,
+\]
+with a one-dimensional factor at every unused party. Products of these
+diagonals are shared-label resources. Their local source dimension at
+party $i$ is the product of all $q$'s for labels whose subset contains
+$i$. A graph tensor is the special case $|S|=2$ for each factor.
+
+A normalized spectral point $F$ is a nonnegative invariant that is
+monotone under restriction, multiplicative under products, additive
+under direct sums, and satisfies $F(0)=0,F(1)=1$. In particular,
+$F(\Delta_{[k]}(q))=q$. Put
+\[
+ d_F(i,j)=\log_2F(\Delta_{\{i,j\}}(2)),\qquad
+ p_F(S)=\log_2F(\Delta_S(2)).
+\]
+Then $0\leq d_F(i,j)\leq1$, and arbitrary label dimensions obey
+$\log_2F(\Delta_S(q))=p_F(S)\log_2q$.
+
+For a nonnegative logarithmic budget $w=(w_i)$, define
+\begin{align}
+ \cC_F(w)&=\sup_{\substack{h\in\N,\ h\geq1\\0\ne T\\
+                   \dim(T)_i\leq\lfloor2^{hw_i}\rfloor}}
+                     \frac{\log_2F(T)}h,\label{eq:capacity-def}\\
+ \cG_F(w)&=\max_{\substack{a_{ij}\geq0\\
+                    \sum_{j\ne i}a_{ij}\leq w_i}}
+                       \sum_{i<j}a_{ij}d_F(i,j),\label{eq:graph-def}\\
+ \cB_F(w)&=\max_{\substack{a_S\geq0\ (|S|\geq2)\\
+                    \sum_{S\ni i}a_S\leq w_i}}
+                       \sum_{|S|\geq2}a_Sp_F(S).
+                       \label{eq:labels-def}
+\end{align}
+The last two expressions are finite linear programs. They equal the
+capacity definition restricted to graph and shared-label products,
+respectively: round $ha_{ij}$ or $ha_S$ down and use dimensions equal
+to the corresponding powers of two. Local maps cannot enlarge these
+capacities. Zero budgets can be omitted, with the corresponding
+one-dimensional tensor factors retained as spectators.
+
+The proof uses the following accepted inputs in their stated scope.
+\begin{enumerate}[label=\textbf{I\arabic*.}]
+\item \textbf{Spectral metric and exact star extension.}
+The wire pseudometric of each spectral point embeds in a complete
+geodesic CAT(0) spectral space. A star centered at $z$ gives the upper
+bound $\log_2F(T)\leq\sum_i(\log_2\dim(T)_i)d(z,x_i)$.
+The regularized star-capacity identity realizes the relevant infimum
+over compatible extensions. These are the exact-extension and curvature
+theorems in~\cite{OAI}; the general real-budget median formulation is
+\cite[Theorem~3.24]{Zhou}.
+\item \textbf{Euclidean spectral flats.}
+Over every field there are compatible prices $H$ on every real Hilbert
+space. A binary wire costs Euclidean distance, and a common label on
+sites $S$ costs $W(S)\log_2q$, where
+\[
+ W(S)=\sqrt{2\pi}\,\mathbb E\max_{x\in S}\ip{g}{x}.
+\]
+On a finite set $S$ of positive diameter,
+$H(T)=W(S)\log_2F_S(T)$ for a spectral point $F_S$.
+Transport obeys
+\[
+ |H(T;x)-H(T;y)|\leq
+       \sum_i(\log_2\dim(T)_i)\norm{x_i-y_i}.
+\]
+On a whole Euclidean flat the capacity equals the Euclidean weighted
+median. To justify equality, apply the star extension while preserving
+\emph{all} prices on the flat, then take a CAT(0) completion. The flat
+is closed and convex; nearest-point projection of the new center onto
+it cannot increase any terminal distance. The reverse bound comes from
+placing the center in the flat. Extending only the finite terminal
+set would not by itself justify this projection argument.
+\item \textbf{Strict spectral comparison.}
+If $F(A)<F(B)$ for every normalized spectral point on the same parties,
+then some positive integer $K$ satisfies
+$A^{\otimes m}\preceq\Delta_{[k]}(K)\otimes B^{\otimes m}$ for
+every $m\geq1$. This is the strict-comparison lemma in
+\texttt{build/prices.tex} of~\cite{OAI}.
+\item \textbf{Sums and algebraic closure.}
+At fixed sites, the price of a sum of $J$ tensors is at most the largest
+summand price plus the full-diagonal price times $\log_2J$.
+The same upper bounds hold on their Zariski closures over an
+algebraic closure, by the fixed-placement spectral-sublevel lemma
+in~\cite{OAI}.
+\item \textbf{Field transfer.}
+For a field extension, the joint values of normalized spectral points
+on any fixed finite family of tensors over the ground field are
+unchanged by scalar extension. This is the field-transfer lemma
+in~\cite{OAI}; it is used for the individual-tensor rate formula
+and its geometric-border version.
+\end{enumerate}
+The additional compiler statements used only for the circuit corollary
+are stated explicitly in Section~\ref{sec:circuits}.
+
+\input{sections/capacity}
+\input{sections/synthesis}
+\input{sections/circuits}
+\input{sections/universal}
+
+\section{Numerical illustration and verification record}
+\label{sec:verification}
+
+The exact expressions, rather than numerical optimization, establish
+the constants. The following table evaluates them for representative
+orders. The third column is the previous general-to-graph circuit
+comparison factor; its replacement is the second column. $W_k$ is
+the mean width of the side-one regular simplex. $\kappa_k$ is the
+unchanged-budget sum-obstruction exponent from~\eqref{eq:kappa}.
+\begin{table}[htbp]
+\centering\small
+\input{data/constants_table}
+\caption{Exact formulas evaluated numerically. Only $W_k$ and
+$\kappa_k$ require a one-dimensional Gaussian integral.}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/rates.pdf}
+\caption{The synthesis coefficient is sharp. The same coefficient
+improves the circuit comparison, whose sharpness is not asserted.
+The right panel shows the threshold $\kappa_k$: for every
+$\varepsilon>0$, some fixed tensor gives a lower exponent at least
+$\kappa_k-\varepsilon$ at source budget one.}
+\end{figure}
+
+The program \texttt{code/verify\_and\_plot.py} regenerates the table,
+figures, and verification record. It checks the ball-proof polynomial
+identity in exact rational arithmetic on 440 instances; verifies the
+regular-simplex Gram identities and fractional matching certificate
+for $2\leq k\leq32$; checks a small coefficient-type tensor over the
+integers and four finite fields; and enumerates three small graph
+catalogs. Gaussian integration reproduces $W_2=1$, $W_3=3/2$ and
+$\kappa_3=2/\sqrt3-1$. The numerical integration errors in the
+machine-readable table are quadrature estimates, not interval-certified
+bounds. These computations audit the formulas and implementation;
+the infinite and asymptotic assertions are proved in the text.
+
+The proof review specifically checked that source dimensions are
+counted before local maps, that the graph catalog is uniform over the
+spectrum, that the comparison multiplier is independent of the number
+of block repetitions, that nonproper CAT(0) spaces need no compactness
+assumption, and that the circuit proof avoids false submultiplicativity.
+The binary-family proof uses only fixed finite coefficient formats when
+taking ultraproducts.
+
+\section{What remains open}
+
+The exact coefficient for shared-label synthesis does not determine
+$\gamma_k$ or $\gamma_k^{\mathrm G}$ individually. It also does not
+show that their ratio can approach $\lambda_k$: the capacity witnesses
+and the hardest circuit formats need not coincide. Finding explicit
+effective local maps for the upper synthesis theorem is a separate
+algorithmic problem. The current use of spectral comparison provides
+existence but no useful bound on its integer $K$.
+
+The lower bound on the alternative count below the threshold is not
+claimed to be optimal. A complete tradeoff between local source
+dimension and number of alternatives would require further work.
+Finally, the explicit binary family's profile converges uniformly, but
+the proof supplies no computable rate from the assumed geometric input.
+These are limitations of the proved statements, not missing steps in
+the synthesis-rate equality.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

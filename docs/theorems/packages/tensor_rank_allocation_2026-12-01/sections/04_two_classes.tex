@@ -1,0 +1,115 @@
+\section{An exact allocation law for two classes of partial transposes}
+
+Fix $m\ge2$, positive rates $t_1=u,t_2=v,t_3,\ldots,t_m$, and
+dimensions $d_i=\lceil N^{t_i}\rceil$. A transversal cut is represented
+by $\epsilon\in\{\pm1\}^m$ modulo overall sign reversal; choose the
+representative with $\epsilon_1=1$. It defines the partial-transpose
+type $\Gamma_\epsilon$ on those factors with negative sign.
+Decompose
+\[
+ I_{\prod_i d_i}=\sum_{\epsilon_1=1} A_\epsilon^{\Gamma_\epsilon}.
+\]
+Split the $2^{m-1}$ types into the two equal-sized classes
+$\mathcal C_+=\{\epsilon:\epsilon_2=1\}$ and
+$\mathcal C_-=\{\epsilon:\epsilon_2=-1\}$. For fixed budgets
+$a,b\ge0$, impose
+\[
+ \operatorname{rank}A_\epsilon\le
+ \begin{cases}
+ N^{a+o(1)},&\epsilon\in\mathcal C_+,\\
+ N^{b+o(1)},&\epsilon\in\mathcal C_-.
+ \end{cases}
+\]
+The bounds apply separately to every type. As usual, exact zero
+terms may be omitted.
+
+\begin{theorem}[Two-class allocation theorem]\label{thm:two-classes}
+Put
+\[
+ Q=\sum_{i=3}^m t_i^2,\qquad S=u^2+v^2+Q,\qquad
+ T=\sqrt{(u+v)^2+Q}.
+\]
+Assuming Euclidean spectral prices and integral shifted crossing,
+the budgets $(a,b)$ are attainable over every field if and only if
+\[
+ \boxed{\quad a\ge T\quad\text{or}\quad b\ge T
+             \quad\text{or}\quad a^2+b^2\ge2S.\quad}
+\]
+The same statement holds for algebraic border decompositions.
+\end{theorem}
+
+\begin{proof}[Lower bound]
+Choose unit terminal directions $x_1,x_2$ with inner product
+$\rho\in[-1,1]$. Choose $x_3,\ldots,x_m$ mutually orthogonal and
+orthogonal to both $x_1$ and $x_2$. Every signed sum in the positive
+class has squared norm $S+2uv\rho$, and every signed sum in the
+negative class has squared norm $S-2uv\rho$.
+
+If $a<T$, $b<T$, and $a^2+b^2<2S$, then the interval
+\[
+ \max\left(-1,\frac{a^2-S}{2uv}\right)
+ <\rho<
+ \min\left(1,\frac{S-b^2}{2uv}\right)
+\]
+is nonempty. Choosing $\rho$ in it makes every permitted preferred
+rank exponent strictly smaller than its weighted signed-sum length,
+contradicting the Euclidean vector obstruction. The same strict
+price contradiction holds on the fixed-format Zariski closure.
+\end{proof}
+
+\begin{proof}[Upper bound]
+If $a\ge T$, omit all negative-class types. Group the first two
+identity wires into one wire of rate $u+v$ and recursively use
+balanced crossing with wires $3,\ldots,m$. At each fusion the
+squared preferred-rank rate increases by the square of the newly
+attached wire rate. Every resulting type lies in $\mathcal C_+$,
+and every preferred-rank exponent is $T$. The case $b\ge T$ is
+obtained by reversing one endpoint orientation before the same
+construction.
+
+It remains to treat $a,b<T$ and $a^2+b^2\ge2S$. First shrink
+budgets, if needed, to $a'\le a$, $b'\le b$ with
+$a'^2+b'^2=2S$ and $a',b'<T$. Since
+\[
+ 2S-T^2=(u-v)^2+Q\ge Q,
+\]
+both $a'^2$ and $b'^2$ are strictly larger than $Q$.
+Set
+\[
+ p=\sqrt{a'^2-Q}>0,\qquad q=\sqrt{b'^2-Q}>0.
+\]
+Then $p^2+q^2=2(u^2+v^2)$, so shifted crossing on the first two
+wires produces two rank-index factorizations with exponents $p,q$.
+Balanced-fuse each rank index successively with all remaining
+wires. On the positive class the final exponent is
+$\sqrt{p^2+Q}=a'$, and on the negative class it is
+$\sqrt{q^2+Q}=b'$. Every allowed orientation of the remaining
+wires occurs exactly once.
+
+There are finitely many fixed-rate fusions. Fixed positive padding
+surpluses, followed by coordinate restriction and a diagonal limit
+in the surpluses, yield prescribed dimensions and arbitrarily
+small final exponent slack. Integral factorizations prove the
+statement over every field, and exact constructions give the border
+upper bounds as well.
+\end{proof}
+
+\paragraph{A symmetric example with arbitrarily many factors.}
+If all $t_i=1$, then $S=m$ and $T=\sqrt{m+2}$. Thus
+\[
+ a\ge\sqrt{m+2}\quad\text{or}\quad
+ b\ge\sqrt{m+2}\quad\text{or}\quad a^2+b^2\ge2m
+\]
+is the complete exponent region. With all types present equally,
+the common exponent is $\sqrt m$. Forbidding either entire half
+of the partial-transpose types increases it exactly to
+$\sqrt{m+2}$. Consequently the polynomial loss is
+$N^{\sqrt{m+2}-\sqrt m+o(1)}$.
+
+The case $m=2$ is the known two-cut allocation theorem \cite{ProveIt}. For $m\ge3$
+the statement controls exponentially many types, grouped by a
+single relative-orientation constraint, and gives a complete
+asymmetric allocation between the two classes.
+
+
+% Research derivation; imported into the parent manuscript at its discretion.

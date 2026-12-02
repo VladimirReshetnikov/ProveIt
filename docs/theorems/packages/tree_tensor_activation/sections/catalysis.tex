@@ -1,0 +1,130 @@
+\section{Catalytic extraction}
+
+For a nonzero tensor $Y$, say that $d$ common labels can be extracted
+with a catalyst if there is a nonzero tensor $C$ on the same parties
+such that $Y\otimes C$ restricts to $\Delta_V(d)\otimes C$.
+The catalyst is returned exactly. Its dimensions may be arbitrarily
+large but finite.
+
+\begin{proposition}[A quantitative catalyst interval]\label{prop:catalyst-interval}
+Let $Y$ be any nonzero tensor with $c=\widetilde Q(Y)>1$. Then every
+integer $d<c$ can be extracted with a catalyst, and every catalytically
+extractable integer satisfies $d\le c$. Thus if $c$ is not an integer,
+the maximum catalytically extractable integer is exactly $\lfloor c\rfloor$.
+If $c$ is an integer, the maximum lies in $\{c-1,c\}$.
+\end{proposition}
+\begin{proof}
+The construction is the power-to-catalyst argument of~\cite[Theorem~10]{ChenEtAl}. If $d<c$, choose $N$ such that $Q(Y^{\otimes N})\ge d^N$. Set
+\[
+ C=\bigoplus_{k=0}^{N-1}
+       Y^{\otimes(N-1-k)}\otimes\Delta_V(d^k).
+\]
+Multiplying by $Y$ gives the same direct-sum blocks as multiplying by
+$\Delta_V(d)$, except that the first expression contains $Y^{\otimes N}$
+where the second contains $\Delta_V(d^N)$. Replace that block by the
+chosen restriction and reorder the blocks. This gives
+$Y\otimes C\ge\Delta_V(d)\otimes C$.
+
+Conversely, suppose such a restriction exists. Since $c>1$, some fixed
+power $Y^{\otimes K}$ restricts to a diagonal tensor large enough to
+produce $C$: every finite tensor has finite tensor rank, and
+$Q(Y^{\otimes K})$ is unbounded as $K$ grows. Starting with that seed
+and applying the catalytic restriction $L$ times gives
+$Y^{\otimes(K+L)}\ge\Delta_V(d^L)\otimes C\ge\Delta_V(d^L)$.
+The last restriction evaluates a nonzero coefficient of $C$ and
+rescales it to one. Taking $(K+L)$th roots and then $L\to\infty$ gives
+$c\ge d$.
+\end{proof}
+
+For the switches, the endpoint can also be settled. The following
+criterion isolates the extra argument needed.
+
+\begin{lemma}[Excluding an attained catalytic endpoint]
+\label{lem:catalytic-endpoint}
+Suppose $c=\widetilde Q(Y)>1$ and
+$\operatorname{PR}(Y^{\otimes N})/c^N\to0$ as $N\to\infty$.
+Then no fixed nonzero finite catalyst can extract exactly $c$ common
+labels from $Y$, when $c$ is an integer.
+\end{lemma}
+\begin{proof}
+Suppose $Y\otimes C\ge\Delta_V(c)\otimes C$. Repeat the restriction
+$N$ times, returning $C$ after each use. This gives
+$Y^{\otimes N}\otimes C\ge\Delta_V(c^N)\otimes C
+\ge\Delta_V(c^N)$, so
+\[
+ c^N\le\operatorname{PR}(Y^{\otimes N}\otimes C)
+ \le\operatorname{PR}(Y^{\otimes N})R(C).
+\]
+For the last inequality, expand $C$ as a sum of $R(C)$ completely
+decomposable tensors and multiply this expansion with a partition-rank
+decomposition of $Y^{\otimes N}$. Every resulting term still factors
+across the bipartition of the original term. Dividing by $c^N$ and
+letting $N\to\infty$ contradicts the hypothesis.
+\end{proof}
+
+\begin{corollary}[Exact catalytic subrank of every switch power]
+\label{cor:tree-catalytic-exact}
+Let $m\ge2$ and $q\ge2$. Put $c=mq^{1/m}$. For every $s\ge1$, the
+largest integer $d$ such that a nonzero finite catalyst $C$ permits
+$X_{T,q}^{\otimes s}\otimes C\ge\Delta_V(d)\otimes C$ is
+\[
+ Q_{\mathrm{cat}}(X_{T,q}^{\otimes s})=\lceil c^s\rceil-1.
+\]
+Equivalently, a positive integer $d$ is catalytically attainable if and
+only if $d^m<m^{sm}q^s$, a criterion involving integer arithmetic only.
+\end{corollary}
+\begin{proof}
+The finite-power identity and Theorem~\ref{thm:tree-prefactor} give
+$\operatorname{PR}(X_{T,q}^{\otimes sN})/(c^s)^N\to0$.
+The endpoint lemma and Proposition~\ref{prop:catalyst-interval} exclude
+every integer $d\ge c^s$ and construct a catalyst for every integer
+$d<c^s$. The largest such integer is $\lceil c^s\rceil-1$.
+\end{proof}
+
+The catalyst is always finite but can be large. This theorem concerns
+exact algebraic restriction with an exactly returned catalyst; it does
+not claim deterministic local-operation success probabilities or a
+size-efficient catalytic implementation.
+\subsection{How large must a near-optimal catalyst be?}
+In this subsection fix $X=X_{T,q}$, $Q_n=Q(X^{\otimes n})$, and
+$c=mq^{1/m}$, with $m,q\ge2$.
+
+The finitely many positive leading constants imply the existence of
+a constant $B=B_{m,q}<\infty$ such that, for every integer $n\ge1$,
+\[
+ Q_n\le B c^n n^{-\beta},\qquad \beta=(m-1)/2.
+\]
+The same constant works for every block size $s$ and every catalyst.
+
+\begin{proposition}[Catalyst rank versus distance from the boundary]
+If a nonzero finite tensor $K$ catalyzes
+$X^{\otimes s}\ge\Delta(D)$, put
+$\eta=\log(c^s/D)>0$, using natural logarithms. Then
+\[
+ \operatorname{R}(K)\ge
+ \frac{s^\beta}{B}\sup_{t\in\mathbb Z_{\ge1}}t^\beta e^{-\eta t}.
+\]
+If $\eta\le\beta/2$, this implies
+\[
+ \operatorname{R}(K)\ge
+ \frac{e^{-\beta}}{B}\left(\frac{s\beta}{2\eta}\right)^\beta.
+\]
+In particular, along sufficiently large positive multiples $s$ of
+$m$, every catalyst attaining the optimal integer
+$D=c^s-1$ has
+\[
+ \operatorname{R}(K)\ge b_{m,q}\,s^\beta c^{s\beta}
+\]
+for a constant $b_{m,q}>0$ independent of $s$ and $K$.
+\end{proposition}
+
+\begin{proof}
+Insert the finite upper bound for $Q_{st}$ in
+$D^t\le\operatorname{R}(K)Q_{st}$ and rearrange. For
+$\eta\le\beta/2$, take $t=\lfloor\beta/\eta\rfloor$, so that
+$t\ge\beta/(2\eta)$ and $e^{-\eta t}\ge e^{-\beta}$.
+When $D=c^s-1$, the inequality
+$-\log(1-c^{-s})\le2c^{-s}$ holds for all sufficiently large $s$.
+Substitution proves the last assertion, for example with
+$b_{m,q}=B^{-1}e^{-\beta}(\beta/4)^\beta$.
+\end{proof}

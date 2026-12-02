@@ -1,0 +1,345 @@
+\section{The exact cost of simulation by shared-label resources}
+\label{sec:synthesis}
+
+The capacity inequality holds at each spectral point, but the graph
+maximizing the right side may depend on that point. This section removes
+that dependence by a finite catalog, then turns spectral comparison into
+an exact statement about every sufficiently large tensor power.
+
+\begin{definition}[Source budget and synthesis rate]
+Fix a field $\F$, an integer $n\geq2$, and a nonzero $k$-tensor $T$
+of local dimensions at most $n$. A graph synthesis of rate $c\geq0$
+is a sequence of ordinary-sum identities
+\begin{equation}
+ T^{\otimes N}=\sum_{j=1}^{J_N}
+       (A_{1,N,j}\otimes\cdots\otimes A_{k,N,j})G_{N,j},
+ \qquad N\geq1,
+ \label{eq:synthesis}
+\end{equation}
+where $G_{N,j}$ is a product of independent pairwise diagonal tensors,
+the maps $A_{i,N,j}$ are linear over $\F$, and
+\begin{equation}
+ \log_n J_N=o(N),\qquad
+ \max_{i,j}\log_n\dim(G_{N,j})_i\leq cN+o(N).
+ \label{eq:synthesis-budget}
+\end{equation}
+The common $o(N)$ bound is uniform in the alternatives and the parties.
+Define $\beta_{\mathrm G}(T;n)$ as the infimum of such $c$.
+Define $\beta_{\mathrm H}(T;n)$ in the same way, allowing a resource
+to be a product of shared-label tensors on arbitrary subsets of the
+$k$ parties. In both definitions the budget is measured \emph{before}
+the local maps. In \emph{geometric border synthesis}, for each fixed
+$N$ require $T^{\otimes N}$ to lie in the Zariski closure, over an
+algebraic closure of $\F$, of the sums in~\eqref{eq:synthesis} with
+that prescribed number of alternatives and those prescribed source
+dimension bounds. The closures are taken separately at each $N$.
+Finally put
+\[
+ \beta_k^{\mathrm G}(\F)=\sup_{\substack{n\geq2\\
+                 0\ne T,\ \dim(T)_i\leq n}}\beta_{\mathrm G}(T;n),
+ \qquad
+ \beta_k^{\mathrm H}(\F)=\sup_{\substack{n\geq2\\
+                 0\ne T,\ \dim(T)_i\leq n}}\beta_{\mathrm H}(T;n).
+\]
+\end{definition}
+
+This is a statement about algebraic tensor restriction and addition.
+It does not impose a bound on the complexity of the local maps, or
+identify them with deterministic physical quantum operations. Allowing
+subexponentially many alternatives is part of the model.
+
+\begin{theorem}[Sharp universal synthesis law]
+\label{thm:synthesis}
+Over every field $\F$ and for every integer $k\geq2$,
+\begin{equation}
+ \boxed{\ \beta_k^{\mathrm G}(\F)
+       =\beta_k^{\mathrm H}(\F)
+       =\lambda_k=\sqrt{\frac{2(k-1)}k}\ }. 
+ \label{eq:main-synthesis}
+\end{equation}
+Every individual tensor has a graph synthesis satisfying
+\eqref{eq:synthesis-budget} with $c=\lambda_k$ itself.
+For every $c<\lambda_k$, some fixed finite tensor has no rate-$c$
+synthesis even with arbitrary shared-label resources. The lower
+obstruction remains valid for geometric border synthesis over an
+algebraic closure. The equality concerns the worst-case supremum;
+it does not assert that a finite tensor attains that supremum.
+\end{theorem}
+
+\subsection{One catalog works at every spectral point}
+
+Write $e=\binom{k}{2}$. For $L\in\N_0$, define
+\[
+ \mathcal A_L=\left\{b\in\N_0^e:
+            \sum_{j\ne i}b_{ij}\leq L\ (1\leq i\leq k)\right\}.
+\]
+Let $G(b)$ be the graph tensor with edge dimensions $2^{b_{ij}}$,
+and set
+\[
+       \mathcal U_L=\bigoplus_{b\in\mathcal A_L}G(b),
+       \qquad M_L=|\mathcal A_L|\leq(L+1)^e.
+\]
+Each branch has local dimensions at most $2^L$; the entire catalog
+has local dimensions at most $M_L2^L$.
+
+\begin{lemma}[Spectral coverage by a polynomial catalog]
+\label{lem:catalog}
+For every normalized spectral point $F$,
+\begin{equation}
+ \log_2 F(\mathcal U_L)
+       \geq L\cG_F(\mathbf1)-e.
+ \label{eq:catalog}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $a=(a_{ij})$ maximize the fractional matching objective
+$\sum_{i<j}a_{ij}d_F(i,j)$ subject to incident budgets one.
+Set $b_{ij}=\lfloor La_{ij}\rfloor$. Then $b\in\mathcal A_L$.
+Every normalized wire price is in $[0,1]$, so rounding loses at most
+$e$ from the objective. The spectral value of the catalog is the
+sum of the spectral values of its branches, hence at least the value
+of this one branch.
+\end{proof}
+
+\subsection{Strict comparison and slowly increasing blocks}
+
+\begin{proof}[Upper bound in Theorem~\ref{thm:synthesis}]
+Put $a=\log_2 n>0$. For any integer $h\geq1$, the definition of
+capacity gives
+\[
+ \log_2F(T^{\otimes h})
+       \leq ha\,\cC_F(\mathbf1)
+       \leq\lambda_kha\,\cG_F(\mathbf1).
+\]
+The first inequality also follows by using larger powers and rounding
+$ha$ upward in the integer-scale definition. Full diagonal tensors
+give $\cC_F(\mathbf1)\geq1$; therefore
+$\cG_F(\mathbf1)\geq1/\lambda_k$ by Theorem~\ref{thm:capacity}.
+
+For $c>\lambda_k$ take $L=\lceil cha\rceil$. Lemma~\ref{lem:catalog}
+then gives, simultaneously for all spectral points,
+\[
+ \log_2F(\mathcal U_L)-\log_2F(T^{\otimes h})
+       \geq\frac{(c-\lambda_k)ha}{\lambda_k}-e.
+\]
+For large enough $h$ this is strictly positive. The strict comparison
+lemma from the geometry preprint supplies an integer $K=K(c,h,T)$,
+independent of $m$, such that
+\begin{equation}
+        T^{\otimes hm}\preceq
+                 \Delta_{[k]}(K)\otimes\mathcal U_L^{\otimes m}
+                  \qquad(m\geq1).
+ \label{eq:fixed-block}
+\end{equation}
+Expanding the right side gives $K M_L^m$ graph branches. Every branch
+has local dimensions at most $2^{mL}$. Applying the local maps to a
+direct sum gives the ordinary sum of their branch images, so
+\eqref{eq:fixed-block} is already a synthesis identity.
+
+For completeness we obtain the boundary rate, rather than only rates
+strictly above it. Choose $c_s=\lambda_k+1/s$ and increasing integers
+$h_s\to\infty$ for which strict comparison applies and
+$\log_2M_{L_s}/h_s\to0$, where $L_s=\lceil c_sh_sa\rceil$.
+Let $K_s$ be the corresponding comparison integer. Choose increasing
+thresholds $N_s$ so large that, whenever $N\geq N_s$,
+\[
+             h_s/N\leq1/s,\qquad \log_2K_s/N\leq1/s.
+\]
+For $N_s\leq N<N_{s+1}$ write $N=h_sm+r$, $0\leq r<h_s$,
+and use the $s$-th block. The residual tensor $T^{\otimes r}$ has
+rank at most $n^{(k-1)r}$: expand a basis in its first $k-1$ legs.
+Tensoring these simple summands into the branch images is absorbed
+into the output local maps and uses no extra source dimension.
+The number of resulting alternatives obeys
+\[
+ \frac{\log_2J_N}{N}
+  \leq\frac{\log_2K_s}{N}
+       +\frac{\log_2M_{L_s}}{h_s}
+       +(k-1)a\frac{h_s}{N}\longrightarrow0.
+\]
+Every source branch satisfies
+\[
+ \frac{\log_n\dim(G_{N,j})_i}{N}
+       \leq\frac{L_s}{ah_s}\longrightarrow\lambda_k.
+\]
+The finitely many smaller $N$ can be handled by rank decompositions.
+This proves an exact synthesis at rate $\lambda_k$ for each tensor.
+Since pairwise resources are allowed among all shared labels, it
+proves both required upper bounds.
+\end{proof}
+
+\subsection{Regular simplices forbid any smaller universal rate}
+
+Use the side-one regular-simplex placement of Proposition~\ref{prop:simplex}.
+In its Euclidean price system write
+\[
+ C_k=\sqrt{\frac{k(k-1)}2},\qquad B_k=\frac{k}{2},\qquad
+ W_k=\sqrt\pi\,\mathbb E\max_{1\leq i\leq k}Z_i,
+\]
+where the $Z_i$ are independent standard normal variables. The exact
+capacity equals $C_k$; the capacity of all shared-label products equals
+$B_k$. The ordinary-sum price inequality is
+\begin{equation}
+ H\left(\sum_{j=1}^{J}V_j\right)
+       \leq\max_jH(V_j)+W_k\log_2J.
+ \label{eq:sum-premium}
+\end{equation}
+
+\begin{proof}[Lower bound in Theorem~\ref{thm:synthesis}]
+Given $\epsilon>0$, capacity supplies an integer $h\geq1$ and a
+nonzero tensor $T$ with local dimensions at most $n=2^h$ such that
+\[
+                         H(T)\geq h(C_k-\epsilon).
+\]
+This is now one fixed finite tensor. In a proposed rate-$c$ synthesis
+of its $N$-th power, every source branch has shared-label price at most
+$h(cN+o(N))B_k$. By multiplicativity, restriction monotonicity, and
+\eqref{eq:sum-premium},
+\[
+ Nh(C_k-\epsilon)
+    \leq NH(T)
+    \leq h(cN+o(N))B_k+W_k\log_2J_N.
+\]
+Dividing by $Nh$ and taking limits yields
+$c\geq(C_k-\epsilon)/B_k$.
+Thus the worst-case rate is at least $C_k/B_k=\lambda_k$.
+
+For the geometric border statement, choose the Euclidean price system
+first over an algebraic closure and restrict it to the ground field.
+It remains a compatible Euclidean system, so the same capacity
+argument produces $T$ over the ground field. The fixed-placement
+spectral-sublevel closure lemma extends the upper price bound to
+the Zariski closure of the family of sums. Hence the same lower
+inequality holds for border synthesis. This concludes the proof.
+\end{proof}
+
+\subsection{An exact variational formula for each tensor}
+
+The catalog argument also identifies the rate of an individual tensor.
+It is not necessary to take a worst-format supremum to obtain an exact
+statement.
+
+\begin{theorem}[Spectral formula for synthesis rates]
+\label{thm:rate-formula}
+For every nonzero tensor $T$ of local dimensions at most $n\geq2$,
+\begin{align}
+ \beta_{\mathrm G}(T;n)
+   &=\max_F\frac{\log_2 F(T)}
+                      {(\log_2 n)\cG_F(\mathbf1)},
+                         \label{eq:graph-rate-formula}\\
+ \beta_{\mathrm H}(T;n)
+   &=\max_F\frac{\log_2 F(T)}
+                      {(\log_2 n)\cB_F(\mathbf1)}.
+                         \label{eq:label-rate-formula}
+\end{align}
+The maxima range over the normalized spectrum over $\F$. The same
+formulas hold if geometric border sums are permitted, and both rates
+are unchanged by extending the ground field and extending $T$ by
+scalars.
+\end{theorem}
+
+\begin{proof}
+For any rate-$c$ graph synthesis and any fixed $F$, multiplicativity
+and the ordinary-sum inequality give
+\[
+ N\log_2F(T)\leq(cN+o(N))(\log_2n)\cG_F(\mathbf1)
+                      +\log_2J_N.
+\]
+The same argument uses $\cB_F$ for arbitrary shared labels. Division
+by $N$ proves that each rate is at least the stated supremum.
+
+Conversely, let $r$ be the graph supremum and take $c>r$. The proof
+of~\eqref{eq:fixed-block} applies with the inequality
+\[
+ \log_2F(T^{\otimes h})
+          \leq rh(\log_2n)\cG_F(\mathbf1)
+\]
+in place of the universal $\lambda_k$ bound. The comparison is
+uniformly strict for large $h$ because
+$\cG_F(\mathbf1)\geq1/\lambda_k$. The same slowly increasing
+blocks yield a rate-$r$ synthesis. For shared labels, use the catalog
+over all nonnegative integer hyperedge widths with each incident sum
+at most $L$. There are at most
+$(L+1)^{2^k-k-1}$ catalog branches. Rounding loses at most
+$2^k-k-1$, since $0\leq p_F(S)\leq1$, and
+$\cB_F(\mathbf1)\geq1$ from the full shared label. The identical
+strict-comparison and block argument proves the other upper bound.
+
+The spectrum is compact in the topology of evaluations. The numerator
+is continuous and the two capacities are continuous finite linear-
+program value functions of the finitely many prices $d_F(i,j)$ or
+$p_F(S)$. The uniform positive lower bounds on the denominators
+therefore turn each supremum into a maximum.
+
+For a field extension, the field-transfer lemma in~\cite{OAI} says
+that the possible joint spectral values on any fixed finite family of
+ground-field tensors are unchanged. Apply it to $T$ together with
+all the binary wires and shared labels. The maxima are consequently
+unchanged. Apply the same fact to an algebraic closure. The
+fixed-placement sublevel-closure theorem gives the spectral lower
+bound there for border sums; the exact constructions already prove
+the opposite bound. Thus exact and geometric-border rates agree.
+\end{proof}
+
+\section{Exponential obstruction at a smaller source budget}
+\label{sec:obstruction}
+
+The preceding argument yields a quantitative bound even when
+exponentially many alternatives are allowed.
+
+\begin{theorem}[A fixed tensor with a persistent sum obstruction]
+\label{thm:obstruction}
+Fix $k\geq3$, a field $\F$, $0\leq c<\lambda_k$, and
+$\epsilon>0$. There exist $n\geq2$ and a fixed nonzero tensor $T$
+of local dimensions at most $n$ such that any identities for its
+powers as sums of $J_N$ local images of shared-label resources with
+per-party source dimensions at most $n^{cN+o(N)}$ satisfy
+\begin{equation}
+ \liminf_{N\to\infty}\frac{\log_n J_N}{N}
+       \geq\frac{C_k-cB_k}{W_k}-\epsilon.
+ \label{eq:obstruction-rate}
+\end{equation}
+The same assertion holds for geometric border sums. The tensor may
+be chosen from the explicit binary family in
+Theorem~\ref{thm:universal-profile}.
+\end{theorem}
+\begin{proof}
+Choose a capacity witness with
+$H(T)/\log_2 n\geq C_k-\epsilon W_k$ and apply
+\eqref{eq:sum-premium}, without assuming $\log J_N=o(N)$.
+Rearrangement gives \eqref{eq:obstruction-rate}. The binary choice
+follows from the uniform profile theorem. The sublevel-closure
+argument is unchanged.
+\end{proof}
+
+At the unchanged source budget $c=1$, write
+\begin{equation}
+ \kappa_k=\frac{\sqrt{k(k-1)/2}-k/2}
+                   {\sqrt\pi\,\mathbb E\max_{i\leq k}Z_i}.
+ \label{eq:kappa}
+\end{equation}
+For every $\epsilon>0$ some fixed tensor requires
+$n^{(\kappa_k-\epsilon-o(1))N}$ alternatives for its $N$-th power.
+For three parties,
+\[
+                  \kappa_3=\frac2{\sqrt3}-1=0.154700538\ldots.
+\]
+The obstruction persists under taking tensor powers of a fixed array;
+it is therefore different from a parameter count for a newly generic
+tensor at each large dimension. It is a theorem about the restricted
+source-resource model specified above, not a lower bound for arbitrary
+arithmetic circuits.
+
+Standard normal tail estimates give
+$\mathbb E\max_{i\leq k}Z_i\sim\sqrt{2\ln k}$: the upper bound
+follows from the exponential moment inequality, and for the lower
+bound the probability of exceeding $(1-\delta)\sqrt{2\ln k}$ tends
+to one for each fixed $\delta>0$. The negative part of the maximum
+has bounded expectation. Consequently
+\[
+ \kappa_k\sim
+    \frac{\sqrt2-1}{2\sqrt{2\pi}}\,
+                       \frac{k}{\sqrt{\ln k}}.
+\]
+These asymptotics describe the proved lower exponent; no matching
+upper bound on the number of alternatives is claimed.

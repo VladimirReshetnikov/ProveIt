@@ -1,0 +1,285 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=0.93in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=2pt,topsep=4pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Spec}{\mathcal X_r(\F)}
+\newcommand{\res}{\preceq}
+\newcommand{\ares}{\lesssim}
+\newcommand{\coarse}{\mathcal C}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\diagten}{\Delta_r}
+\newcommand{\A}{A_r}
+\newcommand{\B}{B_r}
+\newcommand{\op}{\mathbin{\oplus}}
+\newcommand{\tens}{\mathbin{\otimes}}
+\newcommand{\EP}{\ensuremath{\mathsf{EP}}}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\cone}{cone}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\rank}{rank}
+\title{Coarsening-invisible obstructions to asymptotic tensor conversion\\[3pt]\large A determinantal construction, a nonpolyhedral order cone, and finite-test impossibility over every field}
+\author{Research note prepared with AI assistance}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the Euclidean spectral-price theorem of OpenAI (November 24, 2026). For every field and every tensor order $r\ge3$, we construct explicit tensors whose grouped tensors for every proper partition of the parties are locally isomorphic, but which are globally asymptotically incomparable. Arbitrarily large such antichains exist. More strongly, for any finite list of spectral points we exhibit two tensors passing all those comparisons, and locally isomorphic under every proper coarsening, for which the claimed asymptotic conversion is impossible even with arbitrary returned catalysts, subexponential diagonal overhead, and algebraic degeneration. The counterexamples are direct sums from a fixed finite alphabet of binary-wire graph tensors with constituent local dimensions at most $64$. Their proof exhibits a three-dimensional coarsening-invisible order cone with infinitely many exposed dual rays. An explicit three-party family has both global conversion rates at most $6/7+o(1)$ although every proper coarsening with at least two blocks converts at rate one. The argument uses the determinant of the matrix of wire evaluations, realized as the difference of two positive tensor expressions; squaring it permits arbitrary quadratic separation of the remaining continuous spectral coordinate. No subtraction of tensors over the ground field is required.
+\end{abstract}
+
+\section{Results and scope}
+Tensor restriction is a preorder describing local linear processing. The asymptotic spectrum turns such processing, even at exponential scale, into scalar comparisons. A natural question is whether these comparisons can be reduced to a finite set of spectral tests, or whether all proper groupings of the parties determine the full problem. The result here is a joint obstruction, within a finitely generated additive class of especially simple tensors.
+
+\begin{theorem}[Finite-test impossibility]\label{thm:main}
+Assume \EP\ (Theorem~\ref{thm:EP}). Fix a field $\F$, $r\ge3$, and any finite list $f_1,\ldots,f_m\in\Spec$. There are nonzero, concise, $r$-party tensors $S,T$ with the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item For every partition of $[r]$ into fewer than $r$ blocks, the grouped tensors are locally linearly isomorphic (in their grouped ambient spaces).
+\item $f_i(S)\le f_i(T)$ for every $i$, but a Euclidean spectral point $f_*$ satisfies $f_*(S)>f_*(T)$.
+\item $S\not\ares T$. In fact the conversion of $n$ copies of $T$ to $n$ copies of $S$, with a nonzero returned catalyst and diagonal overhead of size $b_n$, requires $b_n\ge(f_*(S)/f_*(T))^n$, even allowing algebraic degeneration.
+\item $S,T$ are direct sums of members of a finite alphabet depending only on $r$, each a product of at most $2r+2$ binary wires, with local dimension at most $64$ at every party. Multiplicities, not the alphabet, depend on the tests.
+\end{enumerate}
+\end{theorem}
+The inequality in (ii) can be made strict at every listed point where the determinantal difference below is nonzero. It is equality at all spectral points that factor through a proper grouping. The theorem concerns tests of the form $f(S)\le f(T)$ for fixed spectral points; it does not exclude other algorithms, adaptive tests, or a finite description using continuous parameters.
+
+\begin{theorem}[Large coarsening-equivalent antichains]\label{thm:antichain-intro}
+For each $r\ge3$ and $M\ge2$ there are $M$ concise tensors of one format, over every field, whose grouped tensors are all locally isomorphic for each proper partition, and whose full tensors are pairwise asymptotically incomparable, even with the assistance in Theorem~\ref{thm:main}(iii). For $r=3$ an explicit pair has format $27\times36\times27$ using only binary wires. A larger-alphabet wire family has global rates in both directions bounded above by $6/7+o(1)$, while its properly grouped two-party rates equal one.
+\end{theorem}
+
+The nonpolyhedral obstruction is proved in Section~\ref{sec:cone}; Section~\ref{sec:orderings} strengthens the antichain result to arbitrary finite rankings at selected Euclidean points. All new proofs are given below. The external input is taken as correct as requested; no independent verification of the upstream Euclidean-flat existence argument is asserted.
+
+\section{Preliminaries and imported theorem}\label{sec:prelim}
+Let $r\ge3$. An $r$-tensor is a finite tensor in $V_1\otimes\cdots\otimes V_r$ over $\F$. Write $S\res T$ if $S$ is the image of $T$ under one linear map per party. The direct sum $S\op T$ uses separate blocks at \emph{every} party; $ST$ or $S\tens T$ denotes the partywise Kronecker product. The scalar tensor $\one$ is the multiplicative unit. Let $\diagten(b)$ be the $r$-party diagonal with $b$ labels, equivalent to $b$ direct-sum copies of $\one$. We use the asymptotic preorder
+\[
+ S\ares T\quad\Longleftrightarrow\quad
+ S^{\otimes n}\res \diagten(b_n)\otimes T^{\otimes n}
+ \quad\text{for integers }b_n\ge1,\ \log b_n=o(n).
+\]
+A spectral point is a monotone semiring homomorphism $f$ from tensors modulo local restriction equivalence to $\R_{\ge0}$, with $f(\one)=1$. In particular $f(\diagten(b))=b$. Nonzero tensors satisfy $f(T)\ge1$ because a nonzero coefficient can be extracted locally. Strassen's duality identifies $S\ares T$ with $f(S)\le f(T)$ for all spectral points (see \cite{strassen,wz}); only the easy necessity is needed for the nonconversion claims. Write $S\sim T$ for mutual restriction. A tensor is concise if its support at each party spans its ambient factor, i.e., its one-versus-rest flattening has rank the dimension of that factor.
+
+For an unordered pair $i,j$ let $E_{ij}(q)$ denote a $q$-label wire, namely a rank-$q$ matrix identity on those two parties with a one-dimensional factor at all other parties. Put $E_{ii}(q)=\one$ as a convention, and $E_{ij}=E_{ij}(2)$. For any $f\in\Spec$,
+\begin{equation}\label{eq:bounds}
+ 1\le f(E_{ij})\le2,
+\end{equation}
+since the binary wire is a restriction of the full binary diagonal. A graph tensor is a product of wires (parallel edges allowed). Each local dimension is $q$ raised to its incident degree for uniform $q$.
+
+\begin{theorem}[Imported Euclidean prices, \EP]\label{thm:EP}
+For each field and each placement of $r$ distinct sites $x_i$ in real Euclidean space, there is a spectral point $f_x$ such that, with $W(x)$ the segment-normalized mean width of their convex hull,
+\begin{equation}\label{eq:EP}
+ f_x(E_{ij}(q))=q^{\|x_i-x_j\|/W(x)},\qquad
+ W(x)=\sqrt{2\pi}\,\mathbb E\max_i\langle g,x_i\rangle,
+\end{equation}
+where $g$ is a standard Gaussian in the ambient space. For three sites $W$ is half the triangle perimeter. These evaluations hold simultaneously for all wires and extend multiplicatively and additively to all tensor expressions.
+\end{theorem}
+This is the wire specialization of Theorem 1.1, \texttt{thm:main}, in OpenAI's \emph{Euclidean geometry in the asymptotic spectrum of tensors} \cite{openai}. We read the LaTeX statement rather than infer the normalization from an abstract. The theorem asserts existence over every field; its proof and the full generality of its Lean formalization are not assumed to be independently checked here. The catalog \cite{catalog} records the related mean-width and crossing results. No other novel upstream theorem is necessary.
+
+\section{A determinant invisible under every proper grouping}\label{sec:det}
+For a partition $\mathcal P$ of $[r]$, define $\coarse_{\mathcal P} T$ by tensoring together the local spaces within each block. This functor preserves restrictions and products, and preserves direct sums up to restriction equivalence: for a grouped block, the summands in which all original direct-sum block labels agree form the only support; the remaining mixed-label blocks can be discarded and reinserted by local linear maps. A wire whose ends lie in the same block becomes a nonzero vector local to that block and hence is equivalent to $\one$. Wires between two blocks remain wires.
+
+\begin{lemma}[From equivalence to isomorphism]\label{lem:iso}
+If $S\sim T$, their local support dimensions agree and they are isomorphic on their concise supports. If in addition the ambient dimensions agree, there is an invertible linear map on each ambient party taking one tensor to the other. If two concise $r$-tensors have equivalent grouped tensors for every proper partition, their full formats agree and their grouped tensors are locally isomorphic in every grouped ambient space.
+\end{lemma}
+\begin{proof}
+Every restriction maps the support of its source at each party onto a space containing the target support. If there is a reverse restriction, the ranks agree, so a restriction induces a bijection of the supports. It extends to an invertible linear map between equal-dimensional ambient spaces. For the last assertion, each singleton $i$ stays a singleton in a proper partition: merge two of the other parties, possible for $r\ge3$. Its flattening rank is its original local dimension for a concise tensor. Equality for all singletons gives equality of formats, hence of grouped ambient dimensions. The one-block case follows directly from nonzeroness and equal dimensions.
+\end{proof}
+
+Fix $q\ge2$. For $\pi\in S_r$ define the positive graph tensor
+\[
+ G_\pi(q)=\bigotimes_{i=1}^r E_{i,\pi(i)}(q),\qquad
+ A_r(q)=\bigoplus_{\pi\text{ even}}G_\pi(q),\quad
+ B_r(q)=\bigoplus_{\pi\text{ odd}}G_\pi(q).
+\]
+No sign is used in constructing either tensor. The sign merely selects the direct-sum list. A transposition produces two parallel wires; fixed points contribute nothing. A summand has at most $r$ wires and local incident degree at most two. Every graph tensor is concise; for $r\ge2$ a direct sum of concise tensors is concise by the block-diagonal form of each singleton flattening. For $r\ge3$, among permutations fixing a given party, exactly $(r-1)!/2$ have each parity, so both $A_r(q)$ and $B_r(q)$ have the same local dimension
+\begin{equation}\label{eq:dim}
+ d_r(q)=\frac{(r-1)!}{2}\bigl(1+(r-1)q^2\bigr).
+\end{equation}
+\begin{lemma}[Determinantal cancellation]\label{lem:det}
+For every proper partition $\mathcal P$, $\coarse_{\mathcal P}A_r(q)\sim\coarse_{\mathcal P}B_r(q)$. For every spectral point $f$,
+\begin{equation}\label{eq:det}
+ D_q(f):=f(A_r(q))-f(B_r(q))=\det M_q(f),\qquad
+ (M_q(f))_{ij}=\begin{cases}1&i=j,\\ f(E_{ij}(q))&i\ne j.\end{cases}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take two distinct parties $i,j$ lying in the same block, and let $\tau=(i\ j)$. The bijection $\pi\mapsto\pi\circ\tau$ reverses parity. It swaps the two targets of the outgoing edges at $i$ and $j$; after grouping those parties, the directed multiset of edges between blocks is unchanged. Edges internal to blocks are locally trivial, including any fixed points omitted before grouping. Thus the two grouped graph tensors are equivalent. Pair the summands by this involution and apply the direct-sum property of grouping. The evaluation identity is precisely the Leibniz expansion, by additivity and multiplicativity of $f$. The determinant is in $\R$, never in $\F$; in characteristic two the two positive direct-sum lists remain distinct lists.
+\end{proof}
+
+\section{A continuous family of nonzero determinants}\label{sec:family}
+From now on let $q=2$ unless otherwise specified, abbreviate $A=A_r(2)$, $B=B_r(2)$, and $D(f)=D_2(f)$. Write $E=E_{23}$ and $t(f)=f(E)$. For $R\ge1$ use the $r$ orthogonal coordinate vectors
+\[
+ x_1=R e_1,\qquad x_i=e_i\quad (2\le i\le r).
+\]
+Set $W_R=W(x)$, $u=2^{\sqrt2/W_R}$, $v=2^{\sqrt{R^2+1}/W_R}$. By \eqref{eq:EP}, $t(f_R)=u$ and $v\ge u>1$. The matrix in \eqref{eq:det} has the form
+\[
+ M=\begin{pmatrix}1&v\mathbf 1^{\mathsf T}\\ v\mathbf 1&(1-u)I_{r-1}+u J_{r-1}\end{pmatrix}.
+\]
+Here $\mathbf 1$ is the all-ones vector of length $r-1$ and $J_{r-1}$ the all-ones matrix. On the subspace with first coordinate zero and other coordinates summing to zero it acts by $1-u$. The remaining two-dimensional block has determinant $1+(r-2)u-(r-1)v^2$. Hence
+\begin{equation}\label{eq:blockdet}
+ D(f_R)=(1-u)^{r-2}\bigl(1+(r-2)u-(r-1)v^2\bigr)\ne0.
+\end{equation}
+Indeed $1+(r-2)u-(r-1)v^2\le 1+(r-2)u-(r-1)u^2=(1-u)(1+(r-1)u)<0$. Its sign is $(-1)^{r-1}$, independent of $R$ and the field.
+
+\begin{lemma}[An interval of wire evaluations]\label{lem:interval}
+The set of $t(f)$ attained by spectral points with $D(f)\ne0$ contains the interval $(1,t_0]$ where $t_0=2^{\sqrt2/W_1}>1$.
+\end{lemma}
+\begin{proof}
+By the Gaussian formula, $W_R$ is continuous in $R$: changing $R$ changes the maximum by at most $|R-R'|\,|g_1|$, an integrable bound. It tends to infinity since $W_R\ge\|x_1-x_2\|=\sqrt{R^2+1}$, either by the mean width formula for the two-point subset or by monotonicity of the maximum. Thus $u(R)$ is continuous, equals $t_0$ at one, and tends to one. The intermediate value theorem supplies each value in the asserted interval; \eqref{eq:blockdet} gives the nonzero determinant. No continuous choice of the spectral points themselves is required.
+\end{proof}
+
+\section{Polynomial separation and the proof of finite-test impossibility}\label{sec:poly}
+Define the positive tensors
+\[
+ L=A^{\otimes2}\op B^{\otimes2},\qquad N=(A\otimes B)\op(A\otimes B).
+\]
+Their coarsenings are equivalent since the coarsenings of $A,B$ are equivalent. At every spectral point,
+\begin{equation}\label{eq:square}
+ f(L)-f(N)=D(f)^2\ge0.
+\end{equation}
+For $P(X)=\sum_{j=0}^d c_jX^j\in\Z[X]$, let $P_+,P_-$ be the polynomials formed by the positive and negative coefficient parts. Interpret any polynomial with nonnegative integer coefficients at $E$ as a direct sum of the corresponding number of tensor powers of $E$ (zero polynomial gives the zero tensor). Define
+\begin{align}
+ U(P)&=L\otimes P_+(E)\op N\otimes P_-(E),\label{eq:U}\\
+ V(P)&=N\otimes P_+(E)\op L\otimes P_-(E).\label{eq:V}
+\end{align}
+If $P\ne0$, both tensors are nonzero and concise. Grouping distributes over products and sums up to equivalence, so $\coarse_{\mathcal P}U(P)\sim\coarse_{\mathcal P}V(P)$ for every proper partition. Lemma~\ref{lem:iso} upgrades this to local isomorphism. The key exact identity is
+\begin{equation}\label{eq:key}
+ f(U(P))-f(V(P))=D(f)^2P(t(f)).
+\end{equation}
+The construction implements signed real polynomials by differences of two evaluations, without performing subtraction in the ground field. Repeated direct-sum terms are disjoint blocks, not scalar multiples.
+
+\begin{lemma}[Border monotonicity]\label{lem:border}
+For a spectral point on tensors over an algebraically closed field, if $S$ lies in the Zariski closure of local restrictions of $T$ in a fixed target format, then $f(S)\le f(T)$.
+\end{lemma}
+\begin{proof}
+Let $\mathcal A$ denote the restrictions of $T$ in that format of ambient vector dimension $d$. For $n\ge1$, the polynomial map $Y\mapsto Y^{\otimes n}$ (with factors regrouped by party) has a linear span of image of dimension at most $\binom{n+d-1}{d-1}$ by the monomial expansion. The span of the images of $\mathcal A$ is closed and contains the image of its closure, as inverse images of linear subspaces under polynomial maps are closed. Express $S^{\otimes n}$ as an ordinary sum of at most that many scalar multiples of $Y_j^{\otimes n}$ with $Y_j\in\mathcal A$. An ordinary sum is a restriction of a direct sum, and nonzero scalar multiplication is invertible locally. Hence $f(S)^n\le\binom{n+d-1}{d-1} f(T)^n$. Take $n$th roots and let $n$ grow. This also reproduces the polynomial-sublevel argument in \cite[\texttt{lem:spectral-closure}]{openai}.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $t_i=t(f_i)$ for the finite list, with $t_i\in[1,2]$ by \eqref{eq:bounds}. Choose rational numbers $1<a<b<t_0$ such that $[a,b]$ contains none of the $t_i$. This is possible since $t_0>1$ and the list is finite. Write $a=A_0/B_0$ and $b=C_0/D_0$ with positive integer denominators. Choose
+\[
+ P(X)=(B_0X-A_0)(C_0-D_0X).
+\]
+It is an integer quadratic, negative at every $t_i$, positive on $(a,b)$. Set $S=U(P)$, $T=V(P)$. Equation~\eqref{eq:key} establishes the listed comparisons, strictly unless $D(f_i)=0$. Lemma~\ref{lem:interval} supplies a Euclidean point $f_*$ with $a<t(f_*)<b$ and $D(f_*)\ne0$. Thus $f_*(S)>f_*(T)$. The coarsening conclusion and equal formats follow from Lemma~\ref{lem:iso}.
+
+For any restriction
+\[
+ S^{\otimes n}\otimes C_n\res \diagten(b_n)\otimes T^{\otimes n}\otimes C_n,
+\]
+where $C_n$ is nonzero, apply $f_*$ and cancel $f_*(C_n)>0$. This yields $b_n\ge(f_*(S)/f_*(T))^n$. If only algebraic degeneration over $\overline{\F}$ is required, use the Euclidean point over $\overline{\F}$ at the same placement and Lemma~\ref{lem:border}. Its values on the positive wire expressions are exactly the same by \eqref{eq:EP}, even though it need not agree on the catalyst; cancellation still applies. This proves the exponential overhead claim.
+
+Finally, distribute products over sums. Each constituent of $L$ or $N$ is a product of two permutation graph tensors, hence has at most $2r$ binary wires and incident degree at most four at every party. Multiplying by $E^j$ for $0\le j\le2$ adds at most two edges and increases the degree by at most two. Each constituent local dimension is thus at most $2^6=64$. There are only finitely many such constituents for fixed $r$, independently of the coefficients of $P$ or the test list. This proves all assertions.
+\end{proof}
+
+\begin{remark}
+For any spectral point obtained by first grouping the parties into a proper partition with at least two blocks and then taking a spectral point there, $D(f)=0$ by Lemma~\ref{lem:det}. Indeed grouping respects the semiring up to equivalence. Thus not only all flattening ranks but all invariants of every proper grouped local-isomorphism type agree. This is stronger than a construction merely passing a finite list of flattening tests.
+\end{remark}
+
+\section{A nonpolyhedral three-dimensional order cone}\label{sec:cone}
+Consider the real coefficient vectors $p=(p_0,p_1,p_2)$ and the closed cone
+\begin{equation}\label{eq:cone}
+ \mathcal K^*=\{p: D(f)^2(p_0+p_1t(f)+p_2t(f)^2)\ge0\ \forall f\in\Spec\}.
+\end{equation}
+For integral $p\ne0$ the cone condition is equivalent, by \eqref{eq:key} and Strassen duality, to $V(P)\ares U(P)$. Thus this is a real extension of a three-dimensional slice of the asymptotic order via positive tensor pairs. Rational vectors can be cleared to integers without changing their sign comparisons. It is not a statement about a cone of tensors under ordinary vector addition.
+
+\begin{theorem}[Continuum of exposed rays]\label{thm:cone}
+The dual cone $\mathcal K$ of \eqref{eq:cone} has an exposed ray $\R_{\ge0}(1,s,s^2)$ for every $1<s\le t_0$. In particular neither $\mathcal K$ nor $\mathcal K^*$ is polyhedral. No finite system of linear inequalities in the three polynomial coefficients can describe \eqref{eq:cone}.
+\end{theorem}
+\begin{proof}
+Let $J=\overline{\{t(f):D(f)\ne0\}}\subseteq[1,2]$. It is compact and contains $(1,t_0]$ by Lemma~\ref{lem:interval}. The dual cone is the closed conic hull of the vectors $D(f)^2(1,t(f),t(f)^2)$. Since nonzero weights can be removed by positive rescaling, it is precisely
+\[
+ \mathcal K=\{\lambda z:\lambda\ge0,\ z\in\conv\{(1,t,t^2):t\in J\}\}.
+\]
+The convex hull is compact (in finite dimensions) and lies in $z_0=1$, so its cone is closed; this justifies the equality using the bipolar theorem. For a fixed $s\in J$, the functional $z\mapsto z_2-2sz_1+s^2z_0$ is nonnegative on $\mathcal K$. On the generators it equals $(t-s)^2$, vanishing only at $t=s$. A finite convex combination vanishes only when every positive-weight term vanishes. The zero face is therefore exactly the ray through $(1,s,s^2)$. A polyhedral cone has only finitely many exposed extreme rays (the cone here is pointed); polarity preserves polyhedrality. The assertion follows.
+\end{proof}
+This argument explains why the continuum cannot be replaced by a finite set of scalar tests: every interior moment-curve point provides its own quadratic supporting functional. It also makes clear why merely proving that the spectrum is infinite would be insufficient for the sharper restricted-class theorem.
+
+\section{Incomparability and explicit quantitative examples}\label{sec:anti}
+The determinant itself supplies a simpler pair with two opposing certificates. Use any $q\ge2$, let $A=A_r(q)$, $B=B_r(q)$, $E_a=E_{12}(q)$, $E_b=E_{23}(q)$, and put
+\begin{equation}\label{eq:pair}
+ X=A\otimes E_a\op B\otimes E_b,\qquad
+ Y=B\otimes E_a\op A\otimes E_b.
+\end{equation}
+The coarsenings agree up to isomorphism as above, and
+\begin{equation}\label{eq:pairdifference}
+ f(X)-f(Y)=D_q(f)(f(E_a)-f(E_b)).
+\end{equation}
+For the placement of Section~\ref{sec:family} with $R>1$, use $u=q^{\sqrt2/W_R}$ and $v=q^{\sqrt{R^2+1}/W_R}$ in the same determinant formula. It gives $D_q(f)\ne0$ and $v>u$. Relabel by swapping parties 1 and 3; the matrix in \eqref{eq:det} changes by simultaneous row and column permutation, so its determinant is unchanged, while $f(E_a)-f(E_b)$ changes sign. The two points witness strict nonconversion in opposite directions. Returned catalysts and degeneration cannot change this, by the argument of Theorem~\ref{thm:main}.
+
+For any $M\ge2$ set $Z_j=X^{\otimes j}\otimes Y^{\otimes(M-1-j)}$, $0\le j<M$. Their coarsenings are all equivalent, and their ambient formats coincide since $X,Y$ are concise of the same format. At the two opposing spectral points the evaluations of $Z_j$ are strictly increasing and strictly decreasing in $j$ respectively (or vice versa). Hence they form the required antichain.
+
+\subsection*{A concrete three-party pair and a constant rate gap}
+When $r=3$, $A=\one\op G\op G$ where $G=E_{12}(q)E_{13}(q)E_{23}(q)$, and $B=E_{12}(q)^2\op E_{13}(q)^2\op E_{23}(q)^2$. Both have local dimension $d=1+2q^2$. The pair \eqref{eq:pair} has format
+\[
+ ((q+1)d,\ 2qd,\ (q+1)d).
+\]
+At $q=2$ it is $27\times36\times27$; the preceding proof already gives both strict obstructions. The tensor entries in the natural wire-and-block basis are only zero or one, over all fields.
+
+For a rate estimate choose a nondegenerate triangle of side lengths $d_{12}=d_{13}=2$, $d_{23}=1$. Its mean width is $5/2$. Consequently, if $a=q^{4/5}$ and $b=q^{2/5}$, then
+\begin{align*}
+ f(A)&=1+2q^2, &f(B)&=2q^{8/5}+q^{4/5},\\
+ f(X)&=(1+2q^2)a+(2q^{8/5}+q^{4/5})b,\\
+ f(Y)&=(2q^{8/5}+q^{4/5})a+(1+2q^2)b.
+\end{align*}
+The determinant is positive: on putting $z=q^{2/5}>1$ the difference $f(A)-f(B)=1+2z^5-2z^4-z^2=(z-1)(2z^4-z-1)>0$. Interchanging labels 1 and 3 interchanges the values of $f(X)$ and $f(Y)$, since $A,B$ are permutation invariant. If $R(X\to Y)$ denotes the supremum of achievable output copies per input copy under asymptotic restriction with subexponential diagonal overhead (and even returned catalysts and border restrictions), the spectral test gives
+\[
+ R(X\to Y),\ R(Y\to X)\le\frac{\log f(Y)}{\log f(X)}
+ =\frac{12/5+o(1)}{14/5+o(1)}=\frac67+o(1)\quad(q\to\infty).
+\]
+For the first direction use the relabeled point, for the second the original point. The logarithms are positive. The grouped two-party tensors have equal ranks greater than one and are locally isomorphic, so both grouped rates are exactly one: use local isomorphism for the lower bound and the common nontrivial matrix rank for the upper bound. For the trivial one-block grouping the rate need not be one (nonzero vectors have no entanglement cost); throughout, a statement of grouped \emph{rates} refers to proper partitions with at least two blocks. Grouped isomorphism holds also for the one-block partition.
+
+For $q=32$ the same evaluation is entirely integral:
+\[
+ f(A)=2049,\quad f(B)=528,\quad f(X)=34896,\quad f(Y)=16644.
+\]
+Thus one obtains a concrete upper bound $\log(16644)/\log(34896)<1$ in both directions without an approximation to a real exponent. Taking $q=2^{5n}$ makes every displayed spectral value integral and realizes the asserted limiting rate bound. We claim an upper bound, not the actual optimum rate or its limit.
+
+\section{Arbitrary finite rankings within one coarsening class}\label{sec:orderings}
+A further application uses polynomial degrees larger than two; the $64$ constituent-dimension bound is only asserted for the quadratic theorem.
+\begin{theorem}[Finite ranking universality]\label{thm:ranking}
+Fix $r\ge3$, $k,M\ge1$. Select $k$ distinct $s_1,\ldots,s_k\in(1,t_0]$ and choose Euclidean spectral points $f_i$ with $t(f_i)=s_i$ and $D(f_i)\ne0$. For any prescribed strict total ordering of $M$ labels at each of the $k$ points, there are $M$ concise tensors $T_1,\ldots,T_M$, of the same format and all properly coarsening-isomorphic, whose evaluations have exactly those orderings. They can be constructed using binary wires and positive direct sums alone, with degree at most $k-1$ in the polynomial factor.
+\end{theorem}
+\begin{proof}
+For each label $j$, interpolate a real polynomial $Q_j$ of degree at most $k-1$ whose value $Q_j(s_i)$ is the rank of label $j$ in the prescribed ordering at point $i$ (larger rank means larger value). Approximate all the finitely many coefficients by rationals closely enough that each evaluation changes by less than $1/3$. This is possible by continuity of finitely many evaluations. Multiply all polynomials by the same positive common denominator to obtain integer polynomials $P_j$ preserving every strict ordering. If any $P_j=0$, add the same sufficiently large integer constant to all polynomials (which changes no comparison) so that none is zero. Define
+\[
+ T_j=U(P_j)\op\bigoplus_{\ell\ne j}V(P_\ell),\qquad T_0=\bigoplus_{\ell=1}^{M}V(P_\ell).
+\]
+Each coarsening is equivalent to that of $T_0$ by \eqref{eq:U}--\eqref{eq:V}, so they are mutually grouped-isomorphic. At $f_i$,
+\[
+ f_i(T_j)=f_i(T_0)+D(f_i)^2 P_j(s_i).
+\]
+The positive square is common across labels, giving the prescribed order. Conciseness and equality of formats follow as before. This proves the claim without requiring continuity of the whole spectrum.
+\end{proof}
+
+\section{Significance, limitations, and further research}
+The determinantal cancellation exploits a structure that tensor flattenings discard: once two parties are combined, outgoing endpoints can be exchanged without changing the grouped resource. The alternating sum measures the global obstruction to making such exchanges simultaneously. The squared determinant is nonnegative at \emph{every} spectral point, while Euclidean geometry supplies an interval where it is nonzero. Their combination lets a quadratic select any small open interval of wire evaluations. This proves a stronger negative result than merely showing that a given known collection of monotones is incomplete.
+
+The general theory already provides continuous families of spectral points and duality \cite{strassen,wz}; a very recent result of Vrana and Zuiddam proves path-connectedness of the complex tensor spectrum \cite{vz}. We do not claim discovery of continuity, nonflattening spectral points, or the general infinite-spectrum phenomenon. On complex tensors some separation statements may also follow from earlier quantum functionals. The specific additions developed here are the all-proper-coarsenings determinantal gadget, the uniform binary-wire constituent bound for failure of arbitrary finite spectral tests over every field, its explicit three-dimensional nonpolyhedral slice, and quantitative and ranking variants. The source inventory and targeted literature search did not establish whether these exact statements already exist. Priority and expert acceptance remain unverified; this is not a claimed resolution of a named open conjecture.
+
+The ProveIt index and its web catalog were inspected through GitHub, including family 379 and its Euclidean-price source. The existing simultaneous-crossing package addresses a different rank-cost optimization and not the coarsening construction. The survey was selective, not a review of every package or every one of the thousands of catalog entries. The archive includes a finite symbolic checker and a source log. The checker is not a proof of the external theorem or a formal verification of the new infinite statements. No completed Lean formalization is claimed.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item What is the exact set $J=\overline{\{f(E):D(f)\ne0\}}$ over each field? Can the quadratic cone be determined explicitly beyond its guaranteed Euclidean interval?
+\item What is the smallest number of positive binary-wire summands, or local format, admitting mutual incomparability with all proper coarsenings equal? The $27\times36\times27$ construction is not claimed minimal.
+\item Can the $6/7$ upper bound be improved, or matched by explicit global conversion protocols? Is there a uniform lower bound on global two-way conversion rates under equality of all proper coarsenings?
+\item Describe the ideal of graph-polynomial expressions killed by every party merge, its minimum-degree generators, and the nonzero spectral evaluations in its image. The determinant supplies one element, not an ideal classification.
+\item Can the argument be formalized in a tensor-semiring interface with the Euclidean-price theorem isolated as an axiom? Can the necessary interval and determinant be obtained independently over arbitrary fields?
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{openai} OpenAI. \emph{Euclidean geometry in the asymptotic spectrum of tensors}. November 24, 2026 edition. Theorem 1.1, Theorem 5.3, and the fixed-placement closure lemma. \href{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Manuscript and LaTeX sources}.
+\bibitem{catalog} V. Reshetnikov, ProveIt. \emph{Theorems catalog and web catalog}, accessed December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Catalog}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{OpenAI family 379}.
+\bibitem{strassen} V. Strassen. The asymptotic spectrum of tensors. \emph{J. Reine Angew. Math.} 384 (1988), 102--152.
+\bibitem{wz} A. Wigderson and J. Zuiddam. Asymptotic spectra: Theory, applications, and extensions. \emph{Bull. Amer. Math. Soc.} 63 (2026), 199--331. \href{https://doi.org/10.1090/bull/1880}{doi:10.1090/bull/1880}.
+\bibitem{vz} P. Vrana and J. Zuiddam. \emph{The asymptotic spectrum of tensors is connected}. November 2026. \href{https://arxiv.org/abs/2611.34664}{arXiv:2611.34664}.
+\end{thebibliography}
+\end{document}

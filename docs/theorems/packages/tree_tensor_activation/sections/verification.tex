@@ -1,0 +1,81 @@
+\section{Verification, dependencies, and precise limits}
+\label{sec:verification}
+
+\subsection{What the computations check}
+The accompanying \texttt{code/exact\_checks.py} is a standard-library-only
+Python program. It enumerates sparse input tensors and applies the
+separate local maps in the proof; it does not merely evaluate the formula
+that it is meant to check. Its recorded run verifies:
+\begin{itemize}[leftmargin=*]
+ \item 48 uniform examples on paths and stars, with $m=2,3,4$, $q=2,3$,
+ and powers $1,2,3,4$;
+ \item 9 examples with unequal mode dimensions and nontrivial multiplicities;
+ \item 8 pairs from Section~\ref{sec:same-flattenings}, for $q=1,2,3,4$
+ and powers $1,2$, checking all three matrix ranks over
+ $\mathbb Q,\mathbb F_2,\mathbb F_3,\mathbb F_5$;
+ \item the complete returned-catalyst tensor in the $q=4$, $d=3$ example,
+ and the exact power inequality and cyclic block identities for the
+ $q=2$, $s=2$, $d=7$ example.
+\end{itemize}
+The 57 tree-library restriction checks enumerate 87,268 nonzero input
+coefficients. Every retained output coefficient is exactly the integer
+one, and every retained output lies on the intended diagonal. The
+program records each case, including killed terms, in
+\texttt{data/checks.json}. These checks confirm explicit witnesses and
+arithmetic; the universal upper bounds are proved in the text.
+
+The figure script evaluates the exact multinomial formula in logarithmic
+floating-point arithmetic to avoid numerical overflow. Its outputs
+illustrate theorems and are not inputs to their proofs. The asymptotic
+constants, catalyst thresholds, and field independence are mathematical
+conclusions, not numerical conjectures.
+
+\subsection{A dependency ledger}
+\begin{center}
+\begin{tabular}{@{}p{.42\linewidth}p{.52\linewidth}@{}}
+\toprule
+Result & Imported input beyond elementary algebra and analysis\\
+\midrule
+Exact finite tree formula and entropy dual & Naslund's diagonal partition-rank lemma\\
+Periodic prefactor and strict catalytic ceiling & The exact formula; the classical telescoping catalyst construction is reproved\\
+Euclidean optimizer on paths & The accepted Euclidean-price theorem, Theorem 1.1\\
+Minimal edge spectrum on arbitrary trees & Classical Strassen subrank duality and compactness\\
+Explicit equal-flattening families & The exact formula and elementary matrix rank\\
+\bottomrule
+\end{tabular}
+\end{center}
+The proof of the entropy dual uses the Gibbs variational identity and
+first-order optimality on a compact simplex. The leading asymptotics
+use Stirling's formula and a summable dominating sequence. No conjectural
+number-theoretic, circuit-complexity, or matrix-multiplication exponent
+claim is needed.
+
+\subsection{Scope and questions left open}
+All direct sums are full direct sums at every original party. All powers
+group the copies belonging to the same party. All extraction and
+catalytic formulas concern exact local linear restrictions, and a
+catalyst is a nonzero finite tensor returned exactly. We do not assert
+the same finite formula or strict catalytic boundary for border
+restriction, approximate catalysts, or a catalyst whose returned state
+may change. Those are different questions.
+
+The exact finite formula holds on a common tree and is independent of
+its topology after its edges have been labeled. The same proof does not
+classify exact finite subrank for networks containing cycles. Nor does
+the minimal-spectrum theorem prescribe distances between nonadjacent
+vertices or characterize the entire spectrum above its minimal boundary.
+
+Historical priority remains a separate matter from the proofs. The audit
+compares the supplied repository snapshots and the closest literature
+located by targeted searches. It does not establish that no equivalent
+formulation exists elsewhere. No new Lean proof is supplied or claimed.
+The accompanying formalization note specifies the objects, imported
+lemmas, and proof obligations for a future formal verification.
+
+\paragraph{Further directions.}
+The sharp coefficient $c_{m,q,r}$ and the exact cyclic witness make two
+questions concrete: determine the smallest catalyst dimension at each
+attainable integer, and determine which mode-by-edge matrices have a
+vanishing prefactor at their optimal rate. The latter would extend the
+strict catalytic endpoint theorem beyond uniform single-edge switches.
+Neither question is used in the present results.

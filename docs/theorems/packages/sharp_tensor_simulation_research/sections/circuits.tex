@@ -1,0 +1,221 @@
+\section{A sharper comparison of circuit exponents}
+\label{sec:circuits}
+
+The operational simulation theorem has a consequence for arithmetic
+circuits. This consequence needs a separate argument: the local maps in
+an arbitrary sequence of simulations can have large finite circuit cost,
+and circuit complexity is not submultiplicative under Kronecker products.
+We use a fixed block before taking tensor powers, and exploit the fact
+that products of graph resources are again graph resources.
+
+Fix a field $\F$ and an order $k\geq2$. For a nonzero $k$-tensor $T$,
+let $\operatorname{C}_{\F}(T)$ be the division-free arithmetic circuit
+size of its coefficient polynomial, with one block of variables per
+tensor leg. Put
+\[
+ \widetilde{\operatorname{C}}_{\F}(T)
+   =\limsup_{N\to\infty}
+       \operatorname{C}_{\F}(T^{\otimes N})^{1/N}.
+\]
+Corresponding legs are grouped in every tensor power. Define
+\begin{align*}
+ \gamma_k(\F)
+  &=\sup_{\substack{n\in\N,\ n\geq2\\
+              0\ne T,\ \dim(T)_i\leq n}}
+         \log_n\widetilde{\operatorname{C}}_{\F}(T),\\
+ \gamma_k^{\mathrm G}(\F)
+  &=\sup_{\substack{n\in\N,\ n\geq2\\
+              G\text{ a graph tensor},\ \dim(G)_i\leq n}}
+         \log_n\widetilde{\operatorname{C}}_{\F}(G).
+\end{align*}
+The first supremum ranges over all nonzero coefficient tensors in the
+indicated formats, and the second allows arbitrary positive integer
+edge dimensions. These are Zhou's general-format and graph-format
+circuit exponents~\cite[Definition~3.25]{Zhou}.
+
+We retain the graph catalog notation from Lemma~\ref{lem:catalog}:
+\[
+ \mathcal A_L
+   =\left\{b\in\N_0^{\binom{k}{2}}:
+           \sum_{j\ne i}b_{ij}\leq L\text{ for every }i\right\},
+ \qquad
+ \mathcal U_L=\bigoplus_{b\in\mathcal A_L}G(b),
+ \qquad M_L=|\mathcal A_L|.
+\]
+Here $G(b)$ has edge dimensions $2^{b_{ij}}$, and
+$M_L\leq(L+1)^{\binom{k}{2}}$. Throughout this section $k$ and $\F$
+are fixed.
+
+\begin{lemma}[Uniform finite circuit bound for graph catalogs]
+\label{lem:uniform-graph-circuits}
+Writing $g=\gamma_k^{\mathrm G}(\F)$, we have
+\[
+ \limsup_{H\to\infty}\frac{1}{H}
+   \log_2\left(
+       \max_{b\in\mathcal A_H}\operatorname{C}_{\F}(G(b))
+   \right)\leq g,
+\]
+where $H$ tends to infinity through the positive integers.
+\end{lemma}
+
+\begin{proof}
+The graph in the maximum varies with $H$, so the assertion does not
+follow by simply applying the definition of $g$ to one fixed graph.
+Fix an integer $Q\geq1$. For $b\in\mathcal A_H$ define
+\[
+ a_{ij}=\left\lceil\frac{Qb_{ij}}{H}\right\rceil,
+ \qquad s=\left\lceil\frac{H}{Q}\right\rceil.
+\]
+There are finitely many possible vectors $a$, depending only on $Q$
+and $k$, and
+\[
+ \sum_{j\ne i}a_{ij}\leq Q+k-1,
+ \qquad b_{ij}\leq s a_{ij}.
+\]
+Consequently $G(b)$ is a coordinate restriction of $G(a)^{\otimes s}$:
+at each edge retain its first $2^{b_{ij}}$ labels and set the other
+incident input coordinates to zero. Coordinate restriction cannot
+increase ordinary circuit size.
+
+Every fixed $G(a)$ has local dimensions at most $2^{Q+k-1}$. Hence
+\[
+ \limsup_{s\to\infty}\frac1s
+    \log_2\operatorname{C}_{\F}(G(a)^{\otimes s})
+       \leq (Q+k-1)g.
+\]
+For any $\eta>0$, finiteness of the set of possible $a$ gives a common
+threshold after which all their logarithmic circuit sizes are at most
+$s((Q+k-1)g+\eta)$. Thus
+\[
+ \limsup_{H\to\infty}\frac1H
+   \log_2\max_{b\in\mathcal A_H}\operatorname{C}_{\F}(G(b))
+       \leq \frac{(Q+k-1)g+\eta}{Q}.
+\]
+First let $\eta\downarrow0$, and then let $Q\to\infty$.
+\end{proof}
+
+\begin{lemma}[Circuit cost of a catalog]
+\label{lem:catalog-circuits}
+For every positive integer $L$,
+\[
+ \widetilde{\operatorname{C}}_{\F}(\mathcal U_L)
+       \leq M_L\,2^{L\gamma_k^{\mathrm G}(\F)}.
+\]
+\end{lemma}
+
+\begin{proof}
+Expanding $\mathcal U_L^{\otimes N}$ gives $M_L^N$ direct-sum
+branches. Each branch is a graph tensor
+$G(b_1+\cdots+b_N)$ with $b_1+\cdots+b_N\in\mathcal A_{NL}$.
+The coefficient polynomial of a direct sum is the ordinary sum of
+its branch polynomials on disjoint blocks of variables. Computing
+these polynomials separately therefore gives
+\[
+ \operatorname{C}_{\F}(\mathcal U_L^{\otimes N})
+ \leq M_L^N\left(
+       1+\max_{b\in\mathcal A_{NL}}\operatorname{C}_{\F}(G(b))
+       \right).
+\]
+Apply Lemma~\ref{lem:uniform-graph-circuits}, take $N$-th roots and
+then the upper limit. This argument uses the closure of graph tensors
+under tensor products; it makes no claim of submultiplicativity for
+general circuit complexity.
+\end{proof}
+
+For the transfer from spectral comparison to circuits we use the
+following established facts. A tensor is \emph{concise} when each
+one-leg flattening has rank equal to that leg's dimension. If $S,T$
+are concise and $S$ is an asymptotic restriction of $T$, then
+\[
+ \widetilde{\operatorname{C}}_{\F}(S)
+      \leq\widetilde{\operatorname{C}}_{\F}(T).
+\]
+Moreover,
+$\widetilde{\operatorname{C}}_{\F}(T^{\otimes h})
+=\widetilde{\operatorname{C}}_{\F}(T)^h$.
+These are Zhou's Proposition~2.21(2) and Lemma~2.19.
+For a nonconcise tensor of local dimensions at most $n$, compression
+to a concise tensor $T_0$ and the fixed local-map compiler give
+\[
+ \widetilde{\operatorname{C}}_{\F}(T)
+    \leq\max\left(n,
+           \widetilde{\operatorname{C}}_{\F}(T_0)\right)
+ \qquad\text{\cite[Lemma~2.18]{Zhou}}.
+\]
+Graph tensors are concise. Direct sums of concise tensors are concise
+as well, since every one-leg flattening is a direct sum of full-row-rank
+matrices. Thus these comparison principles apply to $\mathcal U_L$.
+
+\begin{theorem}[Improved graph-to-general circuit comparison]
+\label{thm:circuit-comparison}
+For every field $\F$ and every integer $k\geq2$,
+\[
+ \gamma_k^{\mathrm G}(\F)
+   \leq\gamma_k(\F)
+   \leq\sqrt{\frac{2(k-1)}{k}}\,
+              \gamma_k^{\mathrm G}(\F).
+\]
+The upper coefficient improves the coefficient $2(k-1)/k$ in
+Zhou's Theorem~6.13~\cite{Zhou}. We do not assert that the improved
+coefficient is optimal for circuit exponents.
+\end{theorem}
+
+\begin{proof}
+Set $\lambda=\lambda_k=\sqrt{2(k-1)/k}$ and
+$g=\gamma_k^{\mathrm G}(\F)$. Fix a nonzero concise tensor $T$ whose
+local dimensions are at most an integer $n\geq2$. Put $a=\log_2 n$
+and choose $c>\lambda$. For positive integers $h$, let
+\[
+                  L_h=\lceil cha\rceil.
+\]
+At every normalized spectral point $F$, Theorem~\ref{thm:capacity}
+implies
+\[
+ \log_2F(T^{\otimes h})
+       \leq ha\,\cC_F(\mathbf1)
+       \leq\lambda ha\,\cG_F(\mathbf1).
+\]
+Full diagonal tensors show $\cC_F(\mathbf1)\geq1$, so the same
+capacity comparison gives $\cG_F(\mathbf1)\geq1/\lambda$ uniformly
+in $F$. The catalog estimate of Lemma~\ref{lem:catalog} gives
+\[
+ \log_2F(\mathcal U_{L_h})
+       \geq L_h\cG_F(\mathbf1)-\binom{k}{2}.
+\]
+It follows that $F(T^{\otimes h})<F(\mathcal U_{L_h})$ for every
+$F$ as soon as
+\[
+             \frac{(c-\lambda)ha}{\lambda}>\binom{k}{2}.
+\]
+Spectral comparison therefore makes $T^{\otimes h}$ an asymptotic
+restriction of $\mathcal U_{L_h}$. Both tensors are concise, so the
+preceding circuit comparison and Lemma~\ref{lem:catalog-circuits}
+give
+\[
+ \log_2\widetilde{\operatorname{C}}_{\F}(T)
+       \leq \frac{\log_2M_{L_h}+L_hg}{h}.
+\]
+Since $\log_2M_{L_h}=O_k(\log h)$, letting $h\to\infty$ yields
+$\log_n\widetilde{\operatorname{C}}_{\F}(T)\leq cg$.
+Now let $c\downarrow\lambda$.
+
+For an arbitrary $T$, compress to a concise $T_0$ and apply the
+fixed local-map compiler above. A single nontrivial edge, with all
+other legs trivial, shows $g\geq1$. Since $\lambda\geq1$, the
+additional input-dimension term $n$ is already covered by the same
+bound. Taking the supremum over formats and tensors proves the
+upper inequality. The lower inequality follows from inclusion of
+graph tensors among arbitrary tensors.
+\end{proof}
+
+\begin{remark}[Scope and low-order overlap]
+The theorem is a comparison of asymptotic exponents over fixed-order
+formats, not an effective procedure for finding optimal circuits.
+For $k=2$ its coefficient is one; as $k\to\infty$ it tends to
+$\sqrt2$, whereas the previous coefficient tends to two. At $k=3$,
+combining $\gamma_3^{\mathrm G}=9/8$ with the theorem gives
+$\gamma_3\leq3\sqrt3/4$. This numerical three-tensor bound was
+already obtained by Liu~\cite{Liu}; it is a consistency check and
+is not claimed as a new result here. The contribution is the
+all-order comparison and its graph-catalog proof.
+\end{remark}

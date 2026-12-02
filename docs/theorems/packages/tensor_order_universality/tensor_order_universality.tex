@@ -1,0 +1,337 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor,hyperref}
+\definecolor{navy}{RGB}{18,49,82}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Universal asymptotic tensor orders invisible under every proper grouping}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\D}{\Delta}
+\newcommand{\T}{\mathsf T}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\pre}{\succeq}
+\newcommand{\aspre}{\succeq_{\!\rm a}}
+\newcommand{\one}{\mathbf{1}}
+\title{\textbf{Universal asymptotic tensor orders invisible\protect\\ under every proper grouping}\vspace{0.3em}\\\large An application of Euclidean spectral prices}
+\author{Research note \textbullet\ AI-assisted derivation}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the Euclidean spectral-price theorem and strict spectral comparison of OpenAI's November 24, 2026 preprint, we construct, over every field and at every fixed tensor order $n\ge3$, a family of $2^m$ explicit zero--one tensors indexed by the subsets of $[m]$. All members become linearly isomorphic after \emph{every} proper grouping of their parties, yet the unassisted asymptotic conversion rate from $T_A$ to $T_B$ equals one precisely when $A\supseteq B$, and is otherwise strictly below one. No two distinct members admit exact equal-copy conversion, even with an arbitrary exactly returned catalyst. Thus every finite partially ordered set occurs in a single fiber of the proper-grouping invariants. Over $\C$, the tensors can additionally be normalized so that every proper grouping gives local-unitary equivalent pure states. The key is a polynomial vanishing under every merger of parties, combined with nonnegative interpolation polynomials and rational evaluations supplied by collinear Euclidean placements. We also give a general reduction of polynomial positivity on the spectral wire locus to rate-one conversion inside a common grouping fiber, explicit size and rate-gap certificates, and executable exact-arithmetic tests.
+\end{abstract}
+
+\section{Statement and significance}
+Tensor restriction is the algebraic model of stochastic local transformations of pure multipartite states. Flattenings are the two-party case of a general procedure: merge parties into blocks, and then allow an arbitrary linear map within each block. Such grouping loses information because originally separate parties can now cooperate. The strongest possible collection of lower-order tests uses \emph{all} proper set partitions, not merely bipartitions.
+
+The following theorem shows that the failure of these tests is not limited to a pair of counterexamples. It can realize the full order complexity of arbitrary finite posets.
+
+\begin{theorem}[Boolean-lattice universality]\label{thm:main}
+Let $\F$ be any field, $n\ge3$, and $m\ge1$. There are explicit nonzero $n$-tensors $T_A$, $A\subseteq[m]$, with entries in $\{0,1\}\subseteq\F$ in standard bases, having the following properties.
+\begin{enumerate}
+\item All have the same local dimensions and are concise, i.e., their one-party flattening ranks equal those dimensions. Every proper grouping $\pi$ of $[n]$ yields linearly isomorphic tensors $\pi(T_A)$ for all $A$.
+\item Write $\RR(U\to V)$ for the unassisted asymptotic rate defined below. Then
+\[
+  \RR(T_A\to T_B)=1\quad\Longleftrightarrow\quad A\supseteq B,
+\]
+while $\RR(T_A\to T_B)<1$ if $A\not\supseteq B$.
+\item For distinct $A,B$, any integer $a\ge1$, and any nonzero $n$-tensor $C$, there is no exact restriction
+\[
+     T_A^{\otimes a}\otimes C\ \pre\ T_B^{\otimes a}\otimes C.
+\]
+\item The strict rate obstructions in (2) survive arbitrary exactly returned catalysts, subexponential full-diagonal assistance, and geometric border restriction (also in combination).
+\end{enumerate}
+The claim uses the two cited results of \cite{euclid} as input; its remaining proof is given here. A single construction, with integer multiplicities and binary wires, works in all characteristics.
+\end{theorem}
+
+\begin{corollary}[Arbitrary finite posets]\label{cor:poset}
+At every fixed order $n\ge3$, every finite poset can be embedded in the rate-one asymptotic restriction order among tensors with isomorphic proper groupings. In particular there are arbitrarily large antichains of tensors with identical proper-grouping data and strict asymptotic rate loss in both directions.
+\end{corollary}
+
+\begin{corollary}[Quantum-state version]\label{cor:quantum}
+Over $\C$ the family can be chosen to consist of unit vectors such that, for every proper grouping $\pi$, the states $\pi(T_A)$ are related by local unitaries on the grouped parties. The SLOCC restriction and rate conclusions of Theorem~\ref{thm:main} are unchanged. Consequently all spectra of reduced density matrices of every bipartition are identical.
+\end{corollary}
+
+The result is about local-linear conversion rates, not deterministic LOCC rates or success probabilities. In particular, ``rate one'' allows a vanishing fractional loss in copy number; it does \emph{not} assert equal-copy restriction. This distinction is essential to the theorem.
+
+\section{Algebraic setup and source inputs}
+For $n$ fixed, tensors are considered up to local linear isomorphisms; adjoining unused dimensions is harmless for restriction. Write $U\pre V$ if independent linear maps on the $n$ factors take $U$ to $V$. Tensor products below are Kronecker products, grouping corresponding factors, and $\oplus$ is direct sum in every factor. Let $\one$ denote the nonzero scalar tensor on $n$ one-dimensional spaces. The diagonal of size $h$ is
+\[
+ \D_n(h)=\bigoplus_{j=1}^h\one=\sum_{j=1}^h e_j^{\otimes n}.
+\]
+The (unassisted) rate is
+\begin{equation}\label{eq:rate}
+ \RR(U\to V)=\sup\left\{\lim_{l\to\infty}\frac{b_l}{a_l}:\ a_l\to\infty,\ a_l,b_l\in\N,\ U^{\otimes a_l}\pre V^{\otimes b_l}\right\},
+\end{equation}
+where $b_l=0$ is allowed and $V^{\otimes0}=\one$. We use it only for tensors having one-party ranks at least two and nonzero scalar restriction. A spectral point $f$ is an additive, multiplicative, restriction-monotone map to $\R_{\ge0}$ normalized by $f(\one)=1$, $f(0)=0$. It has $f(\D_n(h))=h$ and $f(U)\ge1$ for nonzero $U$. For all spectral points with $f(V)>1$,
+\begin{equation}\label{eq:ratebound}
+ \RR(U\to V)\le \frac{\log f(U)}{\log f(V)}.
+\end{equation}
+Indeed a restriction of powers gives $f(U)^{a_l}\ge f(V)^{b_l}$.
+
+\paragraph{Source input E: Euclidean prices.}
+We use Theorem 1.1 of \cite{euclid} in its finite-dimensional form. For distinct sites $s_1,\ldots,s_n$ in a real Euclidean space, there is a spectral point $f_s$ over every field with
+\begin{equation}\label{eq:eucl}
+ f_s(E_{uv})=2^{\|s_u-s_v\|/W(s)},
+\end{equation}
+where $E_{uv}$ is the binary wire shared between parties $u,v$ (all other factors are one-dimensional), and $W(s)$ is the normalized mean width of the convex hull of the sites. For a line segment it is its length; for a planar triangle it is half its perimeter. The spectral point comes from dividing the price by $W(s)$ and exponentiating. All placements used here are in dimension one or two, even when $n$ grows. The full infinite-dimensional extension is not needed.
+
+\paragraph{Source input S: strict spectral comparison.}
+Lemma 2.2 of \cite{euclid} states the following form of Strassen's asymptotic comparison theorem. If $X,Y$ are nonzero $n$-tensors with $f(X)<f(Y)$ for all spectral points, then an integer $L\ge1$ exists with
+\begin{equation}\label{eq:strict}
+   \D_n(L)\otimes Y^{\otimes l}\pre X^{\otimes l}\qquad(l\ge1).
+\end{equation}
+Here $L$ is independent of $l$. It need not be effective for our proof. We derive the nonstrict implication needed below, avoiding any assumption of cancellation for exact restrictions.
+
+\begin{lemma}[Absorbing the assistance]\label{lem:dual}
+Suppose $U,V$ both restrict to $\D_n(2)$ and $f(U)\ge f(V)$ at every spectral point. Then $\RR(U\to V)\ge1$.
+\end{lemma}
+\begin{proof}
+Fix an integer $k\ge1$. Apply \eqref{eq:strict} to $X=V^{\otimes k}$ and $Y=\D_n(2)\otimes U^{\otimes k}$. At all spectral points $f(Y)=2f(U)^k>f(V)^k=f(X)$. Since $U\pre\D_n(2)$, we have $U^{\otimes(k+1)}\pre Y$. Also $U^{\otimes c}\pre\D_n(L)$ for $c=\lceil\log_2 L\rceil$. Therefore
+\[
+  U^{\otimes((k+1)l+c)}\pre V^{\otimes kl}\qquad(l\ge1).
+\]
+Letting $l\to\infty$ proves rate at least $k/(k+1)$, and taking the supremum over $k$ proves the claim. Equivalently, a diagonal choice of increasing $k,l$ attains ratios tending to one. No borrowed tensor remains in the protocol.
+\end{proof}
+
+\section{A polynomial calculus for independent wires}
+Let $\mathcal E=\binom{[n]}2$ and $N=|\mathcal E|=\binom n2$. Work in the ordinary polynomial ring $\Z[x_e:e\in\mathcal E]$. For an exponent vector $a\in\N^{\mathcal E}$ define
+\[
+  G_a=\bigotimes_{e\in\mathcal E} E_e^{\otimes a_e}.
+\]
+Empty products mean $\one$. If $p(x)=\sum_a c_a x^a$ has nonnegative integer coefficients and is nonzero, set
+\begin{equation}\label{eq:tensorpoly}
+  \T(p)=\bigoplus_a\bigoplus_{j=1}^{c_a}G_a.
+\end{equation}
+All coefficients of these tensors are zero or one. The integers $c_a$ are \emph{numbers of separate direct-sum blocks}, not scalar coefficients in $\F$; in particular no reduction modulo the characteristic is involved. The order of the blocks is immaterial. Put $w_e=f(E_e)$ for a spectral point $f$. Additivity and multiplicativity give the exact identity
+\begin{equation}\label{eq:eval}
+      f(\T(p))=p(w),\qquad 1\le w_e\le2.
+\end{equation}
+The inequalities follow from $\D_n(2)\pre E_e\pre\one$.
+
+\begin{lemma}[Local dimensions]\label{lem:dim}
+$\T(p)$ is concise, and its local dimension at vertex $v$ is $p(d^{(v)})$, where
+\[
+ d^{(v)}_{e}=\begin{cases}2&v\in e,\\1&v\notin e.\end{cases}
+\]
+\end{lemma}
+\begin{proof}
+The factor at $v$ of $G_a$ has basis indexed by the binary labels on all incident wire copies, of size $2^{\sum_{e\ni v}a_e}$. Each such basis label occurs in the tensor with a distinct collection of compatible labels in the remaining factors. The corresponding rows of the one-party flattening have nonempty pairwise disjoint support, so they are independent over any field. Direct sums add these dimensions and ranks, since the complementary parties distinguish the branch. Summing over all branches gives the formula.
+\end{proof}
+
+\subsection{Grouping as a polynomial substitution}
+Let $\pi$ be a partition of $[n]$ into $r$ nonempty blocks, and write $\pi(v)$ for the block of $v$. Grouping means replacing factors in the same block by their tensor product. For $r\ge2$ define a homomorphism of polynomial rings $\phi_\pi$ by
+\begin{equation}\label{eq:group}
+  x_{uv}\longmapsto
+  \begin{cases}
+     1&\pi(u)=\pi(v),\\
+     y_{\pi(u),\pi(v)}&\pi(u)\ne\pi(v),
+  \end{cases}
+\end{equation}
+with unordered block pairs as subscripts. For $r=1$ all variables map to one.
+
+\begin{lemma}[Grouping identity]\label{lem:group}
+For $r\ge2$, $\pi(\T(p))$ is mutually restrictable with the $r$-tensor $\T(\phi_\pi p)$ and, on its local supports, is linearly isomorphic to it. If $p,q$ have the same original local dimensions and $\phi_\pi p=\phi_\pi q$, then their grouped tensors are linearly isomorphic in the full grouped ambient spaces. The latter conclusion holds also when $r=1$.
+\end{lemma}
+\begin{proof}
+For a branch $G_a$, an internal wire after grouping becomes a single nonzero vector in a grouped local factor, so that factor may be removed and reinserted by a local projection and inclusion. All crossing wires between a pair of blocks combine into a wire bundle with exponent equal to the sum of the original exponents. Thus the reduced grouped branch is precisely the monomial tensor described by $\phi_\pi(x^a)$.
+
+When grouping a direct sum, the grouped space decomposes into subspaces indexed by tuples of the original branch labels. The tensor is supported only on tuples having the same branch label at every vertex, so only the diagonal branch subspaces of each block are needed. For $r\ge2$, the canonical grouped branches form a concise direct sum. Taking their local inclusions and projections proves the first assertion. The resulting tensor on local supports depends only on the polynomial $\phi_\pi p$, whose coefficients count identical reduced branches. Equality of local support tensors and equality of the full grouped dimensions (products of the original local dimensions) allow the support isomorphisms to extend to invertible maps of the whole spaces. For $r=1$ both tensors are nonzero vectors in spaces of the same dimension, hence linearly isomorphic.
+\end{proof}
+
+\section{An ideal invisible to all proper groupings}
+Define the signed polynomial
+\begin{equation}\label{eq:D}
+     D(x)=\prod_{e\in\mathcal E}(x_e-1).
+\end{equation}
+Two facts hold simultaneously:
+\begin{align}
+  \phi_\pi(D)&=0 &&\text{for every proper partition }\pi,\label{eq:annihilate}\\
+  D(w)&\ge0 &&\text{for every spectral wire vector }w.\label{eq:nonnegative}
+\end{align}
+The first is because some pair of vertices is merged, forcing its factor to zero; the second follows from $w_e\ge1$. Moreover $D(w)>0$ at the Euclidean point of any distinct placement. For every vertex $v$ there is an edge not incident to $v$ because $n\ge3$, so $D(d^{(v)})=0$ as well.
+
+For $P\in\Z[x_e]$ write $P=P^+-P^-$ by separating positive and negative coefficients, with $P^\pm$ nonnegative and disjoint monomial supports. This separation takes place in the integer polynomial ring, before any tensor is formed.
+
+\begin{proposition}[Positivity-to-conversion transfer]\label{prop:transfer}
+Let $h\in\Z[x_e]$ be arbitrary and $P=Dh$. Define $U=\T(2+P^+)$ and $V=\T(2+P^-)$. These tensors have identical local dimensions and isomorphic proper groupings. Moreover
+\[
+ \RR(U\to V)=1
+ \quad\Longleftrightarrow\quad
+ h(w)\ge0\ \text{for every spectral wire vector }w\text{ with all }w_e>1.
+\]
+If the inequality fails at one such vector then $\RR(U\to V)<1$. Both tensors contain $\D_n(2)$ as a restriction.
+\end{proposition}
+\begin{proof}
+The polynomial difference is $P=Dh$. Equations \eqref{eq:annihilate} and $D(d^{(v)})=0$, with Lemmas~\ref{lem:dim} and \ref{lem:group}, prove the grouping and dimension assertions. The constant summand 2 supplies the diagonal. At any spectral point $f$, $f(U)-f(V)=D(w)h(w)$. On the boundary where $D(w)=0$ the difference is zero regardless of $h$. In the interior $D(w)>0$ its sign is the sign of $h(w)$. Hence the stated positivity is equivalent to $f(U)\ge f(V)$ for all spectral points. Lemma~\ref{lem:dual} gives rate at least one in this case; the equal one-party flattening ranks, which are at least two, give rate at most one. Any strict violation gives a strict loss by \eqref{eq:ratebound}.
+\end{proof}
+
+Proposition~\ref{prop:transfer} is a general mechanism for placing spectral comparisons inside a single lower-order invariant fiber. It does not assert that positivity over the full spectral wire locus is decidable, nor that testing Euclidean configurations is sufficient for all polynomials.
+
+\section{Constructing a universal finite order}
+Fix $n\ge3$ and $m\ge1$. Use the distinguished edge $e_* = \{1,2\}$, and abbreviate $z=x_{12}$. Take $m$ distinct rational numbers in $(1,2)$:
+\[
+      r_i=1+\frac{i}{m+1},\qquad 1\le i\le m.
+\]
+Define integer polynomials
+\begin{equation}\label{eq:Pi}
+ P_i(x)=D(x)\prod_{\substack{1\le j\le m\\j\ne i}}
+             \big((m+1)z-(m+1+j)\big)^2.
+\end{equation}
+An empty product is one. For each $A\subseteq[m]$ set
+\begin{equation}\label{eq:pA}
+ p_A(x)=2+\sum_{i\in A}P_i^+(x)+\sum_{i\notin A}P_i^-(x),\qquad
+ T_A=\T(p_A).
+\end{equation}
+These are explicit nonnegative-coefficient polynomials. The difference satisfies
+\begin{equation}\label{eq:difference}
+   p_A-p_B=\sum_{i\in A\setminus B}P_i-\sum_{i\in B\setminus A}P_i.
+\end{equation}
+Every $P_i$ is a multiple of $D$ and has $P_i(w)\ge0$ at all spectral wire vectors. Thus Lemmas~\ref{lem:dim} and \ref{lem:group} immediately prove Theorem~\ref{thm:main}(1). The common dimensions are at least two, since each $p_A$ contains the constant two.
+
+\begin{lemma}[Independent rational witnesses]\label{lem:witness}
+For each $i\in[m]$ there exists a spectral point $f_i$ with rational wire vector $w^{(i)}$ such that
+\[
+   P_j(w^{(i)})=\begin{cases}c_i>0&j=i,\\0&j\ne i,\end{cases}
+   \qquad
+   c_i=D(w^{(i)})\big((i-1)!(m-i)!\big)^2.
+\]
+\end{lemma}
+\begin{proof}
+Choose positive rational numbers $s_v$ by
+\begin{align*}
+  s_1=1,\qquad s_2=r_i,\qquad s_3=2,\qquad
+  s_v=1+\frac{v-3}{(m+1)(n-2)}\quad(4\le v\le n).
+\end{align*}
+All are distinct: the extra values are strictly between 1 and $r_1$, and $r_i<2$. Place vertex $v$ at $\log_2 s_v$ on the real line. The convex hull is $[0,1]$, so its width is 1. By \eqref{eq:eucl},
+\begin{equation}\label{eq:rational}
+   w^{(i)}_{uv}=\frac{\max(s_u,s_v)}{\min(s_u,s_v)}\in\mathbb Q_{>1},
+   \qquad w^{(i)}_{12}=r_i.
+\end{equation}
+Every factor of $D(w^{(i)})$ is strictly positive. In \eqref{eq:Pi}, evaluation at $z=r_i$ turns the factor indexed by $j$ into $(i-j)^2$. For $P_j$ with $j\ne i$ the product contains the zero factor indexed by $i$. For $P_i$ all factors are nonzero and their product equals the stated squared factorials.
+\end{proof}
+
+An alternative genuinely planar witness uses a triangle with base length $t_i=\log_2 r_i\in(0,1)$ and two equal sides $1-t_i/2$. Its height is $\sqrt{1-t_i}$ and its half-perimeter is 1. Put the remaining sites at distinct points of the open base segment. The same normalization gives $w_{12}=r_i$, and all other edge values exceed one. Hence the proof is also valid using only noncollinear planar placements. The line version has the advantage that every wire evaluation is exactly rational, so no numerical integration is required.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(2)]
+If $A\supseteq B$, \eqref{eq:difference} is a sum of polynomials nonnegative on all spectral wire vectors. Thus $f(T_A)\ge f(T_B)$ at all spectral points. Each $T_A$ restricts to $\D_n(2)$, so Lemma~\ref{lem:dual} gives $\RR(T_A\to T_B)\ge1$. The equal one-party flattening ranks give the opposite bound, since flattening ranks are multiplicative and monotone. Hence the rate is one.
+
+If $A\not\supseteq B$, choose $i\in B\setminus A$. By \eqref{eq:difference} and Lemma~\ref{lem:witness},
+\begin{equation}\label{eq:delta}
+      f_i(T_B)-f_i(T_A)=c_i>0.
+\end{equation}
+Both evaluations are at least two. Equation \eqref{eq:ratebound} therefore yields
+\[\RR(T_A\to T_B)\le\frac{\log f_i(T_A)}{\log f_i(T_B)}<1.\]
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:poset}]
+For a finite poset $(Q,\le)$ with $m$ elements, identify its elements with $[m]$ and assign to $q$ the subset $A_q=\{p\in Q:p\le q\}$. Then $A_q\supseteq A_{q'}$ if and only if $q\ge q'$. Theorem~\ref{thm:main}(2) gives the order embedding. Taking all subsets of cardinality $\lfloor m/2\rfloor$ gives an antichain of size $\binom{m}{\lfloor m/2\rfloor}$.
+\end{proof}
+
+\section{Catalysts, exact powers, and border robustness}
+\begin{lemma}[Equal ranks force invertibility on supports]\label{lem:support}
+If nonzero tensors $U,V$ have the same one-party flattening ranks and $U\pre V$, then their tensors on local supports are linearly isomorphic, and in particular $f(U)=f(V)$ for every spectral point.
+\end{lemma}
+\begin{proof}
+The local support at party $v$ is the image of the flattening that contracts all other parties. Its dimension is the corresponding rank. If $L_v$ are the local maps for a restriction, the target support lies in $L_v(\supp_v U)$. Equal dimensions force $L_v$ to map $\supp_v U$ bijectively onto $\supp_v V$. Restricting the local maps to these spaces therefore gives an isomorphism, with inverse maps on supports. Inclusions and projections recover mutual restriction in the original spaces.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(3)]
+For distinct $A,B$, choose $i$ in their symmetric difference. Lemma~\ref{lem:witness} gives $f_i(T_A)\ne f_i(T_B)$. Suppose $T_A^{\otimes a}\otimes C\pre T_B^{\otimes a}\otimes C$. Both sides have the same one-party flattening ranks: these ranks multiply under Kronecker products, even if $C$ is not concise. Lemma~\ref{lem:support} forces equality of all spectral values. Since $C\ne0$, $f_i(C)\ge1$, so cancellation in the positive reals yields $f_i(T_A)^a=f_i(T_B)^a$, a contradiction.
+\end{proof}
+
+For rate obstructions, suppose a protocol uses $a$ source copies, $b$ target copies, a nonzero catalyst $C$ (allowed to depend arbitrarily on $a,b$) returned exactly, and an extra full diagonal of size $h$:
+\[
+  \D_n(h)\otimes T_A^{\otimes a}\otimes C
+          \pre T_B^{\otimes b}\otimes C.
+\]
+For any witness $f_i$ cancellation gives
+\begin{equation}\label{eq:assist}
+ \frac ba\le \frac{\log f_i(T_A)}{\log f_i(T_B)}
+              +\frac{\log h}{a\log f_i(T_B)}.
+\end{equation}
+If $\log h=o(a)$, the strict loss for $A\not\supseteq B$ persists. No hypothesis on the catalyst's rank, dimension, or growth rate was used.
+
+The same bound holds when the restriction is replaced by geometric border restriction: the target is in the Zariski closure of the local-map images of the source. To see this over any field, extend the tensors to its algebraic closure and use the Euclidean witness over that field, with the same explicit wire values. Lemma 2.1 of \cite{euclid} shows that spectral-price sublevels at a fixed placement are Zariski closed. For completeness, the argument for a spectral point is short: if $f(X)\le M$ on a set of tensors in a fixed $D_0$-dimensional ambient vector space, the span of their $l$-th powers contains the $l$-th power of every tensor in their Zariski closure (by the polynomial nature of the power map). A basis of that span needs at most $\binom{l+D_0-1}{D_0-1}$ members, as expansion in coordinate monomials shows. Any linear combination of these members is a restriction of their direct sum, hence its spectral value is at most their number times $M^l$. Taking $l$-th roots and letting $l\to\infty$ proves closure. Apply this to the set of local-map images of the source and then cancel the catalyst as before. This proves Theorem~\ref{thm:main}(4).
+
+This argument does not rule out border restriction in the inclusion direction at equal copy counts. The exact equal-copy impossibility in part (3) is deliberately distinguished from the border-rate obstruction.
+
+\section{Local-unitary equivalence after grouping}
+\begin{proof}[Proof of Corollary~\ref{cor:quantum}]
+Over $\C$ with the standard orthonormal bases, let $\widehat G_a=2^{-\sum_e a_e/2}G_a$. This is the tensor product of normalized binary Bell pairs and unit trivial factors, and is a unit vector. Replace every branch in $\T(p_A)$ by $\widehat G_a$. Distinct branches have orthogonal support spaces in each original party. Since $D(1,\ldots,1)=0$, all $p_A(1,\ldots,1)$ equal a common positive integer $M$. Normalize the whole direct sum by $M^{-1/2}$, so every branch has equal amplitude $M^{-1/2}$ and the state has norm one.
+
+Rescaling each branch by a nonzero scalar can be performed by an invertible block-diagonal map at one original party. Thus the new tensors are locally linearly isomorphic to the old ones, preserving all restriction and asymptotic rate statements.
+
+Now group by a proper partition. Every internal Bell pair becomes a normalized local vector. The remaining Bell pairs between two blocks can be identified by permutation of tensor factors with the normalized bundle specified by $\phi_\pi$. Equal grouped polynomials give a bijection of branches with equal crossing bundles, including multiplicities. For each block and each matched branch, a unitary on the branch support sends the normalized internal vectors to the corresponding normalized internal vectors and identifies the crossing wire spaces. These supports are orthogonal across branches. The maps therefore combine into a local isometry on the support of the grouped tensor and extend to a unitary on the full grouped spaces, which have equal dimensions. For the one-block partition, unit vectors of equal dimension are unitarily equivalent. The identical bipartition density spectra follow by taking two-block partitions and invariance under the two grouped unitaries.
+\end{proof}
+
+\section{Explicit bounds and reproducibility}
+\subsection{Local sizes and rational loss bounds}
+The $\ell_1$ coefficient norm of $D$ is $2^N$. The $\ell_1$ norm of each linear factor in \eqref{eq:Pi} is at most $3m+2$, hence
+\[
+   \|P_i\|_1\le 2^N(3m+2)^{2m-2}.
+\]
+Each monomial in $p_A$ has total exponent on the wires incident to a fixed vertex at most $n-1+2m-2$; only the distinguished edge can have extra degree above one. By Lemma~\ref{lem:dim} the common local dimensions satisfy
+\begin{equation}\label{eq:size}
+  d_v\le 2+m\,2^{N+n-1+2m-2}(3m+2)^{2m-2}.
+\end{equation}
+The number of graph branches is at most $2+m2^N(3m+2)^{2m-2}$. Both bounds are crude but explicit. For fixed $n$, the local dimensions are $\exp(O(m\log(m+1)))$ and the family size is $2^m$.
+
+Let $L_i=f_i(T_\varnothing)$ and $U_i=L_i+c_i$. From \eqref{eq:difference}, $f_i(T_A)$ is $U_i$ for $i\in A$ and $L_i$ otherwise. The values are rational by \eqref{eq:rational}, and $U_i>L_i\ge2$. If $i\in B\setminus A$, then
+\begin{equation}\label{eq:gap}
+ \RR(T_A\to T_B)\le\frac{\ln L_i}{\ln U_i}
+ \le 1-\frac{U_i-L_i}{U_i^2}<1.
+\end{equation}
+Indeed $\ln U_i-\ln L_i=\int_{L_i}^{U_i}dt/t\ge(U_i-L_i)/U_i$ and $\ln U_i\le U_i$. The weaker last bound is an exact rational certificate requiring no floating-point evaluation.
+
+\subsection{Worked example: three parties and two coordinates}
+Put $(x,y,z)=(x_{12},x_{13},x_{23})$. Then
+\[
+ D=(x-1)(y-1)(z-1),\qquad P_1=D(3x-5)^2,\qquad P_2=D(3x-4)^2.
+\]
+Each of the four tensors from \eqref{eq:pA} has 454 direct-sum branches and local dimensions $(1991,1991,1019)$. The two rational spectral wire vectors are $(4/3,2,3/2)$ and $(5/3,2,6/5)$. Their evaluations are as follows; the numbers are exact.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+ & $T_\varnothing$ & $T_{\{1\}}$ & $T_{\{2\}}$ & $T_{\{1,2\}}$ \\
+\midrule
+$f_1$ & $3812/3$ & $7625/6$ & $3812/3$ & $7625/6$ \\
+$f_2$ & $23921/15$ & $23921/15$ & $23923/15$ & $23923/15$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular $T_{\{1\}}$ and $T_{\{2\}}$ are incomparable at rate one. The rational rate losses guaranteed by \eqref{eq:gap} are at least $30/572309929$ from the first to the second, and $6/58140625$ in the reverse direction. The exact logarithmic bounds in \eqref{eq:gap} are stronger. These losses are small but strictly positive; taking tensor powers does not remove a fractional rate loss.
+
+\subsection{Verification artifacts}
+The accompanying standard-library Python program \texttt{verify.py} constructs signed polynomials as sparse integer dictionaries, enumerates set partitions, checks coarsening substitutions, evaluates every local dimension, verifies witness isolation using exact rational arithmetic, and compares all pairs of subset indices. The file \texttt{verification.json} contains successful checks for $3\le n\le5$, $1\le m\le3$. The file \texttt{example\_n3\_m2.json} gives the signed polynomial data, exact spectral values and rational rate-gap certificates for the example. The program tests finite algebraic claims, not the source spectral theorems or the universal mathematical argument. No Lean verification of this new note is claimed.
+
+\section{Relation to the sources and further questions}
+The primary input is the November 24, 2026 Euclidean geometry preprint \cite{euclid}, specifically Theorem 1.1 and Lemmas 2.1--2.2. Its introduction already explains why averaging log-flattening ranks does not produce an additive spectral point; our construction uses additivity to turn signed polynomial identities into strict order separations that survive \emph{all} proper groupings. The ProveIt main theorem index \cite{proveit}, its web catalog \cite{webcat}, and in particular family 379 \cite{family} were examined for relevant results and scope. The web catalog lists the tensor geometry theorem, its Lean coverage, and six companion manuscripts. The proof here does not require the claimed matrix-multiplication exponent, the companion sunflower result, or infinite-dimensional geometry. Nearby recent work by Vrana and Zuiddam on spectral connectedness \cite{connected} and Zhou on spectral geometry \cite{zhou} addresses the structure of spectral points and tensor complexity. We do not establish that no version of the present order-embedding result appears in other work; a targeted search did not identify it. This note is a proof of a proposed new consequence under the requested source assumptions, not a claim of verified historical priority.
+
+The construction suggests several questions. First, can one realize arbitrary finite posets with polynomial local dimensions, or with dramatically fewer branches than the present $\exp(O(m\log m))$ bound? Second, can one construct a smaller polynomial annihilator of the proper-merger substitutions that remains strictly positive at a rich set of spectral points? Third, what is the complexity of deciding the positivity condition of Proposition~\ref{prop:transfer}, and which other spectral loci allow exact interpolation? Fourth, can one bound the exact asymptotic rates of the incomparable pairs more sharply than the witness bounds? Finally, can the support argument and interpolation mechanism be adapted to resource theories with restricted local maps or to deterministic entanglement conversion? None of these extensions is presumed proved.
+
+\begin{thebibliography}{9}
+\bibitem{euclid} OpenAI. \emph{Euclidean geometry in the asymptotic spectrum of tensors}. November 24, 2026 edition. Theorem 1.1, Lemmas 2.1 and 2.2. \href{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Manuscript directory}; \href{https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex}{introduction source}; \href{https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/prices.tex}{price and comparison source}. Blob identifiers are recorded in \texttt{SOURCES.md}.
+\bibitem{proveit} V. Reshetnikov, \emph{ProveIt: Theorems}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{main theorem collection}, inspected 1 December 2026.
+\bibitem{webcat} V. Reshetnikov, \emph{ProveIt: Web theorem catalog}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web subdirectory}, snapshot 1 December 2026.
+\bibitem{family} ProveIt, \emph{OpenAI family 379: Euclidean tensor geometry and its applications to complexity and combinatorics}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{catalog directory}.
+\bibitem{connected} P. Vrana and J. Zuiddam, \emph{The asymptotic spectrum of tensors is connected}, \href{https://arxiv.org/abs/2611.34664}{arXiv:2611.34664}, November 2026. Related work; not used in proof.
+\bibitem{zhou} H. Zhou, \emph{Asymptotic spectral geometry and the complexity of tensors}, \href{https://arxiv.org/abs/2611.38525}{arXiv:2611.38525}, November 2026. Related work; not used in proof.
+\end{thebibliography}
+\end{document}

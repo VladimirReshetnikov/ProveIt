@@ -1,0 +1,262 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,array,longtable}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem,fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,breaklinks=true]{hyperref}
+\usepackage{xurl}
+\definecolor{ink}{HTML}{162D3C}
+\definecolor{teal}{HTML}{087F8C}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathbb F}
+\newcommand{\pr}{\operatorname{PR}}
+\newcommand{\rank}{\operatorname{rank}}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Exact tensor extraction on trees}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\hypersetup{pdftitle={Exact tensor extraction on trees: finite powers, spectral prices, and catalysis},pdfauthor={Prepared for Vladimir Reshetnikov with AI assistance}}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent{\small\scshape Mathematical research\hfill December 1, 2026}\par
+\vspace{15mm}
+\noindent{\Huge\bfseries\color{ink} Exact tensor extraction\\[4pt] on trees\par}
+\vspace{7mm}
+\noindent{\Large Finite powers, Euclidean spectral prices,\\[3pt]
+delayed activation, and the strict catalytic boundary\par}
+\vspace{9mm}
+\noindent{\small Prepared for Vladimir Reshetnikov with AI assistance\par}
+\vspace{10mm}
+\begin{abstract}
+We give an exact finite-power subrank formula for every finite direct
+sum of wire networks on a common tree, over every field. The formula
+also computes partition rank and has a matching restriction using only
+zero-one local maps. Its exponential rate is the value of an explicit
+entropy optimization, equivalently a convex minimization over edge
+weights. On a path, the minimizing weights are realized by a
+one-dimensional placement in the Euclidean asymptotic spectrum.
+
+For the direct sum $X$ of the $m$ single-edge $q$-dimensional wires,
+\[
+ Q(X^{\otimes n})=\sum_{k_1+\cdots+k_m=n}
+       \binom{n}{k_1,\ldots,k_m}q^{\min_i k_i},
+ \qquad \widetilde Q(X)=mq^{1/m}.
+\]
+No enhancement over the direct-sum labels occurs before copy $m$.
+We determine the positive leading constant in
+$Q(X^{\otimes n})\sim c_{m,q,n\bmod m}
+n^{-(m-1)/2}(mq^{1/m})^n$.
+This polynomial loss settles the exact catalytic endpoint:
+\[
+ Q_{\rm cat}(X^{\otimes s})=\lceil(mq^{1/m})^s\rceil-1
+ \qquad(m,q\ge2).
+\]
+We also exhibit two sparse three-party families with identical
+bipartition ranks at every power and an unbounded ratio of their
+exact asymptotic subranks.
+\end{abstract}
+
+\vfill
+\noindent\textbf{Status.} Complete mathematical deductions with explicit
+source dependencies and reproducible finite checks. The recent
+Euclidean-price theorem is accepted as requested. The finite tree
+formula and the strict catalytic result use classical partition
+rank, elementary algebra, and elementary asymptotic estimates. Historical priority and broader field
+significance remain subject to expert review; these results are not
+claimed to settle a prominent previously established conjecture.
+\end{titlepage}
+
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{The result and its significance}
+
+A tensor shared among several parties may contain labels that can be
+made identical at every party by applying a linear map at each party.
+The maximum number of such labels is its \emph{subrank}. In tensor
+notation, the target is the diagonal
+$\Delta_r(h)=\sum_{i=1}^h e_i^{\otimes r}$.
+Over $\mathbb C$, this is an unnormalized GHZ state, and the local-map
+model is the algebraic form of stochastic local conversion with
+nonzero success probability. We make no assertion about a uniform
+lower bound on that probability or about deterministic conversion.
+
+Consider a connected tree. One mode of the source may supply a wire
+on one edge, another mode a wire on another edge; more generally, each
+mode may be a whole wire network on that tree. A direct sum records the
+mode at \emph{every} party. Tensor powers contain all sequences of modes.
+The result below exactly measures how their common labels can be extracted.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=.93, every node/.style={font=\small}]
+\foreach \row in {0,1,2}{
+  \foreach \x in {0,1,2,3}{
+    \fill[ink] (1.45*\x,-.85*\row) circle (2pt);
+  }
+  \draw[gray!35] (0,-.85*\row)--(4.35,-.85*\row);
+}
+\draw[teal,line width=1.8pt] (0,0)--node[above]{$q$}(1.45,0);
+\draw[teal,line width=1.8pt] (1.45,-.85)--node[above]{$q$}(2.9,-.85);
+\draw[teal,line width=1.8pt] (2.9,-1.7)--node[above]{$q$}(4.35,-1.7);
+\node[left] at (-.2,0) {$W_1(q)$};
+\node[left] at (-.2,-.85) {$W_2(q)$};
+\node[left] at (-.2,-1.7) {$W_3(q)$};
+\node[right,align=left] at (5,-.85)
+ {$X=W_1(q)\oplus W_2(q)\oplus W_3(q)$\\[5pt]
+  Every party retains the mode label.};
+\end{tikzpicture}
+\caption{A three-edge example. Each summand has only one nontrivial
+ wire. The faint connections indicate the common tree, not additional
+ nontrivial wire resources in that summand.}
+\end{figure}
+
+The following features make the class useful.
+\begin{enumerate}[leftmargin=*]
+ \item \textbf{Every finite power is solved.} The result supplies an
+ exact upper bound and an explicit matching restriction, including in
+ positive characteristic. It is stronger than a regularized exponent.
+ \item \textbf{The spectral optimization has a concrete optimizer.}
+ For paths, the edge weights in the convex dual are the lengths between
+ consecutive points on a Euclidean line. This directly uses the
+ mean-width geometry of the specified OpenAI paper.
+ \item \textbf{A lower-order term decides catalysis.} The exponential
+ rate alone leaves an integer endpoint undecided. The explicit negative
+ power of $n$ proves that no finite exactly returned catalyst reaches it.
+ \item \textbf{Flattening data can miss an unbounded rate gap.}
+ The examples in Section~\ref{sec:same-flattenings} agree on all ordinary
+ bipartition ranks, including those of every tensor power, while both
+ their extraction rates and catalytic thresholds are computed exactly.
+\end{enumerate}
+
+\subsection{Source boundary and prior work}
+
+We examined the ProveIt theorem collection and its \texttt{web}
+subdirectory, including the Euclidean geometry family and the existing
+packages on asymptotic sums, partial-transpose rank, and simultaneous
+crossing laws~\cite{ProveIt}. Those results are not asserted as new here.
+The supplied Euclidean-price theorem~\cite{OAI2026Euclidean} assigns
+wire costs equal to Euclidean lengths and full shared-label cost equal
+to normalized mean width. We use it to identify the geometric optimizer.
+
+The principal classical input is Naslund's equality between the
+partition rank of a diagonal tensor and its dimension~\cite{Naslund2019}.
+Vrana and Christandl determine asymptotic GHZ extraction from products
+of graph and hypergraph shares by a minimum-cut rule~\cite{VranaChristandl}.
+The exact tree-block proof below is elementary; our mode selection is
+an all-party direct sum, and the finite-power formulas account for its
+mode multiplicities. General nonadditivity of subrank is already known
+\cite{DerksenMakamZuiddam}. We do not claim its discovery.
+
+The passage from a power conversion to an exact catalyst is the
+telescoping construction of Chen et al.~\cite[Theorem~10]{ChenEtAl}.
+We include the argument for completeness. The additional catalytic
+conclusion is the strict endpoint, derived from the sharp prefactor.
+Recent work on locally flagged \emph{classical mixtures} of Bell
+networks also studies activation~\cite{ShekharElkouss}; its resource and
+operation model differs from the pure direct-sum tensor studied here.
+The separate audit records the search scope. It supports a claim of
+new derivations relative to the inspected material, not a certification
+of historical priority.
+
+\input{sections/tree_law}
+\input{sections/asymptotics}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/activation_and_prefactor.pdf}
+\caption{Left: the exact rate for $m=4$, $q=16$ stays at the mode-label
+ baseline for the first three powers, then approaches the spectral
+ rate. Right: for $m=2$, $q=4$, multiplication by $\sqrt n$ reveals the
+ distinct leading constants on even and odd powers. Dashed lines show
+ the proved limits. The plots illustrate exact formulas and are not
+ used as proof.}
+\end{figure}
+
+\input{sections/catalysis}
+\input{sections/comparison}
+\input{sections/minimal_spectrum}
+\input{sections/verification}
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{OAI2026Euclidean}
+OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors},
+November 24, 2026, Theorem 1.1.
+Repository commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Pinned preprint source (GitHub)}.
+
+\bibitem{ProveIt}
+Vladimir Reshetnikov, \emph{ProveIt theorem collection}, including
+\texttt{docs/theorems/web}; inspected snapshot
+\texttt{6ee205ce2636c248ea890be0ad3e5148d2a14417}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/6ee205ce2636c248ea890be0ad3e5148d2a14417/docs/theorems}{Pinned theorem collection (GitHub)}.
+
+\bibitem{Naslund2019}
+Eric Naslund, \emph{The partition rank of a tensor and $k$-right corners
+in $\mathbb F_q^n$}, Journal of Combinatorial Theory, Series A 174
+(2020), 105190. Lemma 11 of arXiv v3.
+\url{https://arxiv.org/abs/1701.04475}.
+
+\bibitem{VranaChristandl}
+P\'eter Vrana and Matthias Christandl,
+\emph{Entanglement distillation from Greenberger--Horne--Zeilinger shares},
+Communications in Mathematical Physics 352 (2017), 621--627.
+\url{https://arxiv.org/abs/1603.03964}.
+
+\bibitem{ChenEtAl}
+Lin Chen, Eric Chitambar, Runyao Duan, Zhengfeng Ji, and Andreas Winter,
+\emph{Tensor rank and stochastic entanglement catalysis for multipartite
+pure states}, Physical Review Letters 105 (2010), 200501, Theorem 10.
+\url{https://arxiv.org/abs/1003.3059}.
+
+\bibitem{DerksenMakamZuiddam}
+Harm Derksen, Visu Makam, and Jeroen Zuiddam,
+\emph{Subrank and optimal reduction of scalar multiplications to generic
+tensors}, Journal of the London Mathematical Society 110 (2024), e12963.
+\url{https://doi.org/10.1112/jlms.12963}.
+
+\bibitem{ShekharElkouss}
+Shashank Shekhar and David Elkouss,
+\emph{An entanglement monotone for GHZ distillation}, arXiv:2611.37558
+(2026), Section 7.
+\url{https://arxiv.org/abs/2611.37558}.
+
+\bibitem{CVZ2018}
+Matthias Christandl, P\'eter Vrana, and Jeroen Zuiddam,
+\emph{Universal points in the asymptotic spectrum of tensors},
+Proceedings of STOC 2018, 289--296, Section 1.2.
+\url{https://doi.org/10.1145/3188745.3188766}.
+\url{https://ir.cwi.nl/pub/27873/27873.pdf}.
+
+\bibitem{VranaZuiddam2026}
+P\'eter Vrana and Jeroen Zuiddam, \emph{The asymptotic spectrum of tensors
+is connected}, arXiv:2611.34664v1 (2026), Theorem 6.8 and Corollary 6.15.
+\url{https://arxiv.org/html/2611.34664v1}.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\allowdisplaybreaks[2]
+\setlist{itemsep=2pt,topsep=4pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dd}{\mathrm{diam}}
+\newcommand{\res}{\preceq}
+\newcommand{\rt}{\mathcal R}
+\newcommand{\qlog}{\log_q}
+\newcommand{\cut}{\delta}
+\newcommand{\GHZ}{\Delta}
+\title{\textbf{Dimension hierarchies for tensor conversion}\\[4pt]\large Arbitrarily strong obstructions invisible to bounded coalitions and Euclidean tests, and exact wire-conversion rates}
+\author{Research note prepared with AI assistance}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the Euclidean spectral-price theorem of OpenAI's November 24, 2026 preprint, we construct explicit, characteristic-independent tensors whose comparison passes every grouping into at most $k$ parties (even by exact one-copy restriction), and every Euclidean spectral-price test in dimension at most $d$, yet whose full conversion rate is arbitrarily small. The obstruction survives arbitrary exact catalysts and subexponential diagonal assistance; it also survives geometric border restriction over every algebraic closure. We prove a strict consecutive-dimensional hierarchy: for every $d\ge1$ there is a pair on $d+2$ parties passing all $d$-dimensional prices and every proper grouping asymptotically, but failing a $(d+1)$-dimensional price. Separately, we give a finite-power rank formula and an entropy--min-cut duality for single-pair extraction from direct sums of graph tensors. A path example has exact full rate $s/m+\log_q\binom ms$, despite one-copy conversion after every grouping into at most $s+1$ parties. These are deductions under the requested upstream assumption, not an independent verification of that assumption. Priority in the research literature is not established.
+\end{abstract}
+
+\section{Setup and upstream input}
+Fix an arbitrary field $\F$ and a finite labelled party set $V$. A tensor is an element of $\bigotimes_{v\in V}U_v$ with finite-dimensional local spaces. We write $B\res A$ when $B=(\bigotimes_v L_v)A$ for local linear maps $L_v$; no communication or stochastic normalization is imposed. Tensor products group corresponding parties; direct sums $\oplus$ use separate blocks at \emph{every} party, even if a summand has a one-dimensional factor there. All tensors constructed below have coefficients in $\{0,1\}$ in their indicated bases. They are specified by finite graph data; explicit dense arrays are not needed.
+
+Write $E_{uv}(q)$ for the rank-$q$ identity tensor on $u,v$, padded by one-dimensional factors elsewhere, and $\GHZ_V(q)$ for the common-label tensor $\sum_{i=1}^q\bigotimes_{v\in V}e_i$. A partition $\pi$ of $V$ induces the grouping $A/\pi$ by taking the product of all spaces in each block. It preserves tensor products and direct sums up to mutually inverse restrictions (delete or insert unused zero blocks). Grouping a wire inside a block yields a nonzero local vector. Grouping $\GHZ_V(q)$ yields a tensor mutually restrictable with $\GHZ_\pi(q)$ when $|\pi|\ge2$. All nonzero tensors on one party are mutually restrictable.
+
+\begin{definition}[Conversion rate]
+For nonzero tensors $A,B$, with $B$ not mutually restrictable with a scalar, set
+\[
+\rt(A\to B)=\sup\{m/n:n\ge1,\ m\ge0,\ B^{\otimes m}\res A^{\otimes n}\}.
+\]
+This equals the limiting achievable rate over tensor powers: repeat a fixed restriction and discard any leftover source copies. The zeroth tensor power is the scalar unit. A catalytic restriction allows a nonzero tensor $C$ on the same party set, with $B^{\otimes m}\otimes C\res A^{\otimes n}\otimes C$. Diagonal assistance allows an extra $\GHZ_V(a_n)$ on the source with $\log a_n=o(n)$.
+\end{definition}
+
+\paragraph{Imported theorem (accepted, not reproved).}
+Theorem 1.1 of \cite{euclid}, and its shared-label law, give for any placement $x:V\to\R^D$ with image $S$ of positive diameter a compatible spectral price $H_x$ on the grouped tensors, normalized by $W(S)$, the segment-normalized mean width. In particular,
+\begin{align}
+H_x(E_{uv}(q))&=\|x_u-x_v\|\log_2q,\\
+H_x(\GHZ_V(q))&=W(S)\log_2q,\\
+F_x(T)&=2^{H_x(T)/W(S)}.
+\end{align}
+The evaluation $F_x$ preserves $0,1$, is monotone under restriction, additive under direct sum and multiplicative under tensor product. These properties remain true on the original party set by grouping. The Gaussian formula is
+\begin{equation}\label{eq:width}
+W(S)=\sqrt{2\pi}\,\E\max_{z\in S}\langle g,z\rangle,
+\end{equation}
+where $g$ is standard Gaussian in the ambient Euclidean space. In particular a line segment has width equal to its length. We use only finite-dimensional spaces. If all sites coincide, all nonzero prices are zero. The following arguments apply to \emph{every} compatible Euclidean system satisfying these identities, not just a specially selected system. No formula for arbitrary tensors is assumed.
+
+\begin{lemma}[Rate and catalyst certificate]\label{lem:rate}
+If $F$ is a spectral point and $F(B)>1$, then any exact catalytic restriction with diagonal assistance $\GHZ_V(a)$ obeys
+\[
+ m\log F(B)\le n\log F(A)+\log a.
+\]
+Consequently $\rt(A\to B)\le\log F(A)/\log F(B)$, also with arbitrary exactly returned catalysts and subexponential diagonal assistance in the limit.
+\end{lemma}
+\begin{proof}
+Every nonzero tensor restricts to a nonzero scalar, hence $F(C)\ge1$. Apply monotonicity and multiplicativity, use $F(\GHZ_V(a))=a$, and cancel $F(C)$. The same conclusion holds for grouped versions of $F$. Divide by $n\log F(B)$. No size bound on an exactly returned catalyst is needed.
+\end{proof}
+
+\begin{remark}[Geometric border version]\label{rem:border}
+For geometric border restriction (Zariski closure of local-map images over $\overline{\F}$), the same certificate holds using the Euclidean price over $\overline{\F}$, by \cite[Lemma 2.1]{euclid}. For completeness, on a fixed tensor format of dimension $D_0$, if each $U$ in a set has $F(U)\le b$, the span of the $U^{\otimes h}$ contains the $h$th powers of all points of its Zariski closure. This follows from the polynomial nature of the power map. Its dimension is at most $\binom{h+D_0-1}{D_0-1}$, by expansion in degree-$h$ monomials in the coordinates. Thus a closure point's $h$th power is a sum of at most that many scalar multiples of such powers. Ordinary addition is a restriction of direct sum, so $F(T)^h\le\binom{h+D_0-1}{D_0-1}b^h$. Taking roots and letting $h\to\infty$ proves the claim. The Euclidean evaluations of our integral graph and diagonal tensors are identical over all fields; no scalar-extension equality for arbitrary catalysts is required. We make no assertion about approximate norm-based or probabilistic transformations.
+\end{remark}
+
+\section{An unbounded gap invisible to two classes of tests}
+For $N=|V|$ put $M=\binom N2$ and define the universal one-wire alternative tensor
+\[
+ A_{N,q}=\bigoplus_{\{u,v\}\subseteq V} E_{uv}(q),\qquad
+ S=A_{N,q}^{\otimes c},\qquad T=\GHZ_V(q).
+\]
+For positive integers $q\ge2,c\ge1$, this is an explicit pair, with $S$ a product of $c$ independent alternative choices. It is crucial that the sum is a genuine block direct sum, not an ordinary sum on overlapping spaces. In particular, the branch label can be read locally by every party.
+
+\begin{lemma}[Width bounds]\label{lem:width}
+If $S_0\subset\R^d$ is a finite nonempty set of diameter $L$, then
+\[
+ W(S_0)\le \sqrt{\pi d/2}\,L\le\sqrt{2d}\,L.
+\]
+For the $2^D$ corners of the cube $[0,1/\sqrt D]^D$, the diameter is one and the width is exactly $\sqrt D$.
+\end{lemma}
+\begin{proof}
+By Gaussian symmetry, $W(S_0)=\sqrt{\pi/2}\,\E(\max_z g\cdot z-\min_z g\cdot z)$. The range is at most $L\|g\|$ and $\E\|g\|\le\sqrt{\E\|g\|^2}=\sqrt d$. Also $\pi<4$. On the cube, the maximum is $D^{-1/2}\sum_i(g_i)_+$, whose expectation is $\sqrt D/\sqrt{2\pi}$. Equation \eqref{eq:width} gives the stated width; opposite corners have distance one and no pair is farther apart.
+\end{proof}
+
+\begin{theorem}[Simultaneous blindness with arbitrary gap]\label{thm:main}
+For every $k\ge2$, $d\ge1$, and real $\varepsilon>0$, there are explicit nonzero tensors $S,T$ over every field on the same $N$ parties with these properties:
+\begin{enumerate}[label=(\roman*)]
+\item For every partition $\pi$ with at most $k$ blocks, $T/\pi\res S/\pi$ by one-copy local linear maps.
+\item For every placement in $\R^d$, including repeated sites, $H_x(T)\le H_x(S)$ for every compatible Euclidean price system. This includes every lower-dimensional placement.
+\item $\rt(S\to T)<\varepsilon$. Every exact catalytic protocol has $m/n<\varepsilon$; the same rate bound holds asymptotically with subexponential diagonal assistance and for geometric border restrictions as in Remark~\ref{rem:border}.
+\end{enumerate}
+One choice is
+\begin{equation}\label{eq:params}
+ c=\max\{k-1,\lceil\sqrt{2d}\rceil\},\quad
+ D>(2c/\varepsilon)^2,\quad 2^D>k,\quad
+ N=2^D,\quad b\in\mathbb N,\ b>2c/\varepsilon,\quad q=M^b.
+\end{equation}
+Use the tensors $S,T$ above. The rate upper bound is explicitly $c/b+c/\sqrt D$.
+\end{theorem}
+\begin{proof}
+(i) Suppose there are $h\le k$ blocks. If $h=1$ the tensors are nonzero vectors. Otherwise choose a representative vertex in each block, and a star on those representatives. Select its $h-1$ edge summands from $h-1$ of the $c$ factors of $A_{N,q}$. Discard all other factors by nonzero coordinate evaluation. After grouping, this provides a product of $q$-wires on a star spanning the $h$ blocks. A local map at its center sends $e_{i_1}\otimes\cdots\otimes e_{i_{h-1}}$ to $e_i$ if every $i_j=i$ and to zero otherwise; the leaf maps retain their labels. The result is $\GHZ_\pi(q)$, and local embeddings restore the original grouped target spaces. All maps can use only $0,1$ entries.
+
+(ii) Set $L=\dd(x(V))$ and $W=W(x(V))$. For $L=0$ there is nothing to prove. The maximum-distance pair occurs in the direct sum. Spectral additivity and multiplicativity give
+\begin{equation}\label{eq:exactF}
+ F_x(S)=\left(\sum_{u<v}q^{\|x_u-x_v\|/W}\right)^c,
+ \qquad F_x(T)=q.
+\end{equation}
+Thus $H_x(S)\ge cL\log_2 q$, while $H_x(T)=W\log_2 q\le cL\log_2q$ by Lemma~\ref{lem:width}.
+
+(iii) Place the $N$ parties at all corners of the normalized $D$-cube. Its width is $\sqrt D$, and all distances are at most one. By \eqref{eq:exactF},
+\begin{equation}\label{eq:cubegap}
+ \frac{\log F_x(S)}{\log F_x(T)}\le c\log_q M+\frac{c}{\sqrt D}=\frac cb+\frac{c}{\sqrt D}<\varepsilon.
+\end{equation}
+Lemma~\ref{lem:rate} and Remark~\ref{rem:border} now apply. The displayed bound is uniform in the catalyst and in the choice of field.
+\end{proof}
+
+\begin{corollary}[No fixed grouping order or dimension is complete]
+No fixed $k,d$ give a complete test for multipartite asymptotic restriction by combining all groupings into at most $k$ parties with all Euclidean spectral prices of dimension at most $d$. Indeed all such grouped pairs in Theorem~\ref{thm:main} have exact unit-rate transformations, and all such price inequalities point in the direction of unit-rate conversion, whereas the actual full conversion rate can be smaller than any prescribed positive number.
+\end{corollary}
+\begin{remark}
+Every source has at least one nonzero summand per edge; projecting each branch to a rank-one tensor gives $\GHZ_V(M)$ from $A_{N,q}$. Thus the full rate is positive, at least $c\log_q M=c/b$. The result is an arbitrarily large multiplicative separation in \emph{rate}, not a claim of zero extractability. The construction is not efficient in $d,k,1/\varepsilon$; $N$ is exponential in $D$ and $q$ can be enormous. The theorem concerns exact algebraic transformations, not normalized quantum states under deterministic LOCC.
+\end{remark}
+
+\section{A strict hierarchy at every consecutive dimension}
+The previous theorem permits a large detecting dimension. The next construction uses precisely $d+1$ dimensions and only $d+2$ parties.
+
+\begin{lemma}[Quantitative non-equilateral deficit]\label{lem:deficit}
+For $N=d+2$ labelled points in $\R^d$ of diameter $L$, let $M=\binom N2$. Then
+\[
+ \sum_{u<v}\|x_u-x_v\|\le \left(M-\frac1{2(N-1)}\right)L.
+\]
+Repeated sites are allowed.
+\end{lemma}
+\begin{proof}
+If $L=0$ the claim is immediate; otherwise scale to $L=1$. There is a nonzero vector $a\in\R^N$ with $\sum_i a_i=0$ and $\sum_i a_i x_i=0$, by affine dependence. Write $d_{ij}=\|x_i-x_j\|$. Expansion of the squares gives
+\[
+ \sum_{i<j}a_i a_j d_{ij}^2=-\left\|\sum_i a_i x_i\right\|^2=0,
+ \qquad \sum_{i<j}a_i a_j=-\tfrac12\|a\|_2^2.
+\]
+For $\eta=\max_{i<j}(1-d_{ij}^2)$, subtraction and the triangle inequality imply
+\[
+ \tfrac12\|a\|_2^2\le\eta\sum_{i<j}|a_i a_j|
+ \le\tfrac12\eta(N-1)\|a\|_2^2.
+\]
+The last bound is Cauchy--Schwarz on $\|a\|_1$. Thus some distance is at most $\sqrt{1-1/(N-1)}\le 1-1/(2(N-1))$, and every other distance is at most one. Rescaling proves the result.
+\end{proof}
+
+\begin{theorem}[Strict consecutive-dimensional hierarchy]\label{thm:strict}
+For every $d\ge1$ there is an explicit pair $S_d,T_d$ on $N=d+2$ parties such that all compatible Euclidean spectral-price inequalities $H_x(T_d)\le H_x(S_d)$ hold in dimension at most $d$, and for every proper grouping $\pi$ (fewer than $N$ blocks), the grouped target is obtainable from the grouped source at unit asymptotic rate. But a regular simplex placement in dimension $d+1$ certifies $\rt(S_d\to T_d)<1$, even with catalysts and subexponential diagonal assistance, and for geometric border restrictions.
+
+Specifically, take $M=\binom N2$, $\ell=2(N-1)$, $a=\ell M-1$, $q=M^N$, and
+\[
+ S_d=\bigoplus_{u<v} E_{uv}(q^a),\qquad
+ T_d=\bigotimes_{u<v} E_{uv}(q^\ell).
+\]
+\end{theorem}
+\begin{proof}
+For any positive-diameter placement with width $W$ and diameter $L$, exact evaluation gives
+\[
+ H_x(T_d)=\ell\log_2 q\sum_{u<v}\|x_u-x_v\|,
+ \qquad H_x(S_d)\ge aL\log_2 q.
+\]
+Lemma~\ref{lem:deficit} proves the comparison in $\R^d$; diameter zero is trivial. For the unit-edge regular simplex in $\R^{N-1}$ let its width be $W_*$. We have $W_*\le N-1$: the projection range of a set is at most the sum of absolute projected edge lengths of any spanning tree, and Gaussian integration in \eqref{eq:width} gives the sum of its edge lengths. All distances are one, so
+\[
+ F_x(T_d)=q^{\ell M/W_*},\qquad F_x(S_d)=M q^{a/W_*},\qquad
+ \frac{\log F_x(S_d)}{\log F_x(T_d)}
+ =1-\frac{1-W_*/N}{\ell M}\le1-\frac1{N\ell M}<1.
+\]
+We used $\log_q M=1/N$. Apply Lemma~\ref{lem:rate} and Remark~\ref{rem:border}.
+
+Finally, group into fewer than $N$ blocks. Let $C$ be the number of original edges crossing between blocks. If $C=0$, both grouped tensors are nonzero local vectors. Otherwise $1\le C\le M-1$, because some original pair is inside a block. In $C$ copies of $S_d/\pi$, select the summand corresponding to one distinct crossing original edge in each copy. This produces one $q^a$ wire per crossing edge. In $C$ copies of $T_d/\pi$, every such edge has dimension $q^{\ell C}$; within-block edges are local vectors. Since $\ell C\le\ell(M-1)\le a$, coordinate truncation on each wire, followed by insertion of the local vectors and rearrangement of factors, produces $(T_d/\pi)^{\otimes C}$. Hence the unit rate is achievable after every proper grouping.
+\end{proof}
+\begin{remark}
+The number of parties is minimal for a strict consecutive-dimensional hierarchy of Euclidean placement tests: any $N\le d+1$ points, in any Euclidean dimension, have affine span at most $d$. Their distance array and width can be realized in $\R^d$. For our graph and diagonal expressions their spectral evaluations are forced by that array. More generally, within a fixed compatible distance-invariant system of the kind in Theorem 1.1 of \cite{euclid}, every price at a placement of at most $d+1$ sites is already a price in dimension at most $d$. We do not claim that every possible spectral point on those parties must be Euclidean.
+\end{remark}
+
+\section{An exact solvable class: alternatives of graph tensors}
+The previous theorems give upper bounds rather than a formula for the general multipartite conversion rate. For a target consisting of a single wire, one can solve a broad family exactly, independently of the imported Euclidean theorem. This also explains why the path spectral certificate below is sharp.
+
+Let $G_1,\ldots,G_J$ be undirected multigraphs on the same finite set $V$. Edge multiplicities $w_{j,e}\in\mathbb Z_{\ge0}$ count parallel $q$-wires. Set
+\[
+ X_j=\bigotimes_{e=uv}E_{uv}(q^{w_{j,e}}),\qquad X=\bigoplus_{j=1}^J X_j.
+\]
+Fix distinct terminals $s,t$ and let $\mathcal C=\{U\subset V:s\in U,\ t\notin U\}$. Put $c_{j,U}=\sum_{e\in\cut U}w_{j,e}$, the integer capacity of that cut in $G_j$. Write $L_n$ for the largest integer $L$ such that $E_{st}(L)\res X^{\otimes n}$, using one-dimensional factors away from $s,t$.
+
+\begin{theorem}[Exact finite-power wire extraction]\label{thm:finite}
+For every field and every positive integer $n$,
+\begin{equation}\label{eq:finite}
+ L_n=\sum_{j_1,\ldots,j_n\in[J]}q^{\min_{U\in\mathcal C}\sum_{i=1}^n c_{j_i,U}}
+ =\sum_{\substack{n_1+\cdots+n_J=n\\n_j\ge0}}
+ \binom{n}{n_1,\ldots,n_J}\,q^{\min_U\sum_j n_j c_{j,U}}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+First consider one graph tensor with integer parallel-edge capacities. Its flattening rank across a cut is $q^{c_U}$: each crossing wire contributes rank $q$ and all within-side wires contribute rank one across the cut. Local maps cannot increase this rank, so a wire between $s,t$ has extractable dimension at most $q^{\min_U c_U}$. Conversely, the integral max-flow/min-cut theorem gives $\min_U c_U$ edge-disjoint paths from $s$ to $t$ in the parallel-edge multigraph. At each intermediate vertex pair the two indices on each path with the functional $e_i\otimes e_j\mapsto\mathbf 1_{i=j}$, fixing unused edge labels to $1$. Retain the path labels at $s,t$. The output is the product of that many independent $q$-wires, i.e. a wire of dimension $q^{\min_U c_U}$. This works without field-size or characteristic assumptions. The related common-base quantum max-flow/min-cut fact is classical \cite{qmf}; the explicit path proof suffices here.
+
+Next expand $X^{\otimes n}$ as a direct sum over words $\mathbf j=(j_1,\ldots,j_n)$; within each word the multiplicities add. For any proposed restriction to a wire, the output is a sum of matrices obtained by applying the maps separately to each word block. Matrix rank is subadditive, so the rank is at most the first sum in \eqref{eq:finite}. Conversely, each nonterminal party can implement the individually optimal path contractions independently on each of its word blocks, using a single block-defined linear functional. At both terminals choose disjoint output coordinate blocks for all words, with the corresponding terminal maps. The output matrix is the block direct sum of identity matrices of the optimal ranks. Its rank is their sum, establishing equality. Group words by multiplicity type to obtain the second expression.
+\end{proof}
+
+\begin{theorem}[Entropy--min-cut duality]\label{thm:entropy}
+Let $\mathcal P_J$ be the probability simplex and $\mathcal P_{\mathcal C}$ the simplex of distributions on terminal cuts. With $h_q(p)=-\sum_j p_j\log_q p_j$ (zero terms omitted), the limit $\lim_n n^{-1}\log_q L_n$ exists and equals the exact asymptotic conversion rate to $E_{st}(q)$. It has the two equivalent expressions
+\begin{align}
+ r&=\max_{p\in\mathcal P_J}\left[h_q(p)+\min_{U\in\mathcal C}\sum_j p_j c_{j,U}\right]\label{eq:primal}\\
+ &=\min_{\lambda\in\mathcal P_{\mathcal C}}
+ \log_q\left(\sum_{j=1}^J q^{\sum_U\lambda_U c_{j,U}}\right).\label{eq:dual}
+\end{align}
+If $J\ge2$, even arbitrarily large exactly returned catalysts cannot increase this rate.
+\end{theorem}
+\begin{proof}
+For a type $p_j=n_j/n$, the multinomial coefficient has logarithm $n h_q(p)+O_J(\log(n+1))$ in base $q$, uniformly in all types by factorial estimates (including zero counts). The cut exponent in \eqref{eq:finite} is exactly $n\min_U\sum_jp_j c_{j,U}$. There are at most $(n+1)^J$ types. The logarithm of their sum is between the maximum summand logarithm and that maximum plus $J\log_q(n+1)$. The mesh of rational types tends to zero and the objective is continuous on the compact simplex. This proves \eqref{eq:primal}, and truncating the extracted wire to dimension $q^{\lfloor\log_q L_n\rfloor}$ proves equality with the rate.
+
+For \eqref{eq:dual}, replace the minimum over cuts by a minimum over their probability mixtures, since the objective is affine in $\lambda$. The entropy term is concave in $p$, continuous also at the boundary, and the simplexes are compact convex sets. The finite-dimensional convex-concave minimax theorem exchanges maximum and minimum. For fixed $\lambda$ put $v_j=\sum_U\lambda_U c_{j,U}$ and $Z=\sum_j q^{v_j}$. Then $h_q(p)+\sum_jp_jv_j=\log_q Z-D_q(p\Vert (q^{v_j}/Z)_j)$, where the relative entropy is nonnegative by the log-sum inequality. Its maximum is $\log_q Z$, as required.
+
+To prove the catalytic claim for $J\ge2$, every nonzero graph branch can be restricted to the scalar unit, so $\GHZ_V(J)\res X$. Any fixed nonzero tensor $C$ of tensor rank $R_C$ is a restriction of $\GHZ_V(R_C)$, by its rank decomposition. Hence $C\res X^{\otimes p}$ for some finite $p$. If $E_{st}(q)^{\otimes m}\otimes C\res X^{\otimes n}\otimes C$, repeat this restriction $h$ times using the returned catalyst, supplied initially from $p$ extra copies of $X$. Discard $C$ at the end. This gives rate $hm/(hn+p)\to m/n$, so $m/n\le r$. This argument is valid separately for every catalyst, even if the catalyst chosen for different $n$ is different. Similarly a diagonal of subexponential rank can be generated from $o(n)$ extra copies of $X$. The exact rate formula does not require the imported Euclidean theorem; the Euclidean certificates in Sections 2 and 3 are distinct from this cut optimization.
+\end{proof}
+\begin{remark}[A necessary distinction]
+A distribution over cuts in \eqref{eq:dual} is an optimization variable for this special wire-extraction problem, not a spectral point on all tensors. In particular, a geometric average of flattening ranks need not preserve direct sums. We do not infer completeness of general cut mixtures for general tensor conversion.
+\end{remark}
+
+\section{Sharp rates for a bounded-grouping obstruction on paths}
+For integers $m\ge2$, $1\le s<m$, let $V=\{0,1,\ldots,m\}$ and $e_i=\{i-1,i\}$. Define
+\[
+ P=\bigoplus_{\substack{I\subseteq[m]\\|I|=s}}\bigotimes_{i\in I}E_{e_i}(q),\qquad B=E_{0m}(q),\qquad J=\binom ms.
+\]
+\begin{theorem}[Exact path hierarchy]\label{thm:path}
+Over every field, $B/\pi\res P/\pi$ for every partition into at most $s+1$ blocks, whereas
+\begin{equation}\label{eq:path}
+ \rt(P\to B)=\frac{s}{m}+\log_q\binom ms.
+\end{equation}
+This rate remains exact with arbitrary catalysts, subexponential diagonal assistance, or geometric border restrictions. In particular, for fixed $s$ the rate can be arbitrarily small as $m,q$ grow. Choosing $q=J^b$ gives rate $s/m+1/b$ exactly.
+\end{theorem}
+\begin{proof}
+If endpoints are in the same block, the target is a nonzero rank-one tensor on the grouped parties, a restriction of every nonzero source. Otherwise the quotient of the original path graph is connected. A simple path from the initial to the terminal block has at most $s$ edges, each represented by a distinct original edge. Choose a branch whose $s$ edges include them; truncate all unused wires to dimension one and contract the quotient path at internal blocks, leaving the endpoint labels. Insertion of local vectors gives the target.
+
+For the upper bound, place the parties at integer coordinates $0,1,\ldots,m$ on a line. Their width is $m$, and every branch costs $s\log_2 q$. Thus $F_x(P)=J q^{s/m}$ and $F_x(B)=q$. Lemma~\ref{lem:rate} gives \eqref{eq:path} as an upper bound, including catalysts and assistance; Remark~\ref{rem:border} gives the geometric border case.
+
+For the lower bound, take $n$ divisible by $J$. Retain only word blocks with exactly $n/J$ occurrences of each $s$-subset. Every original edge belongs to $\binom{m-1}{s-1}$ subsets, hence has total capacity $ns/m$ in each retained word. Every such block produces an endpoint wire of dimension $q^{ns/m}$ by path contraction. Use disjoint endpoint output blocks as in Theorem~\ref{thm:finite}. Their count is $n!/((n/J)!)^J$ with logarithm $n\log J-O_J(\log(n+1))$. Thus the rate tends to $s/m+\log_qJ$. The lower bound uses exact restrictions and so also works in the more permissive models.
+\end{proof}
+
+\paragraph{Concrete instance.} Let $m=4,s=1,q=4^8$. On five parties, every bipartition permits the target from the source in one copy, but the full asymptotic rate is exactly $1/4+1/8=3/8$. For fixed $s$, taking $m$ and $b$ to infinity yields no positive uniform guarantee from all $(s+1)$-block tests. This example and its exact rate can be proved without the Euclidean input via Theorem~\ref{thm:finite}; the input supplies a particularly simple additive spectral certificate, including the border result.
+
+\section{Scope, novelty, and further questions}
+The main conclusions are quantitative non-completeness of two restricted test families and a consecutive-dimensional obstruction with an optimal party count within the placement-test framework. They are not a new solution to matrix multiplication or a separation of computational complexity classes. The mathematical novelty sought here is in the explicit tensor pairs, quantifier order (all lower-dimensional placements and all indicated coarsenings), and quantitative rates. The underlying identities for single wires, shared labels, and spectral direct sums are imported, not claimed as new. The single-graph min-cut fact is standard; the exact summation over alternatives and its entropy dual are derived explicitly here.
+
+The source audit used the ProveIt theorem-package index and the \texttt{web} catalog, including OpenAI family 379 and its Lean-scope notes \cite{proveit,webcat,cat379}. It was targeted rather than a proof-by-proof search through all 150 package directories and 375 external result families. A limited literature search found related graph-tensor and quantum max-flow results \cite{graph,qmf}, but does not establish publication priority for the present statements. The arguments here are ordinary mathematical proofs, not newly machine-formalized Lean theorems. The supplied verification script checks finite combinatorial identities and selected parameter examples, not the upstream spectral theorem or the general analytic arguments.
+
+\begin{enumerate}
+\item What is the exact full conversion rate from $A_{N,q}^{\otimes c}$ to $\GHZ_V(q)$? The trivial branch-label lower bound and cube-price upper bound can be separated. Other Euclidean placements may yield sharper certificates.
+\item Can the dimension hierarchy be realized with bounded local dimension, or with source and target whose descriptions grow polynomially in the number of parties? In particular, optimize $N$ for prescribed $d,k,\varepsilon$.
+\item Characterize graph mixtures for which a minimizer in \eqref{eq:dual} arises from nested cuts on a line, or from a Euclidean placement. On a path the optimal uniform cut mixture is realized by a line.
+\item Extend the exact finite-power formula to multiple demanded pairs. The single-pair max-flow theorem does not settle simultaneous routing; tensor restrictions can exceed naive multicommodity routing, and direct-sum output block choices interact with multipartite rank.
+\item Investigate a formalization of the finite geometric deficit, block restrictions, and path rate, keeping the exact imported hypotheses explicit. Extend the separation to other meaningful entanglement monotones only with appropriate normalization and operational assumptions.
+\end{enumerate}
+
+\begin{thebibliography}{9}\small
+\bibitem{euclid} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, November 24, 2026 edition, Theorem 1.1 and Lemma 2.1. \href{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Manuscript directory}; \href{https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex}{intro.tex}; \href{https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/prices.tex}{prices.tex}.
+\bibitem{proveit} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/README.md}{Theorems: package index}, accessed December 1, 2026.
+\bibitem{webcat} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/README.md}{Web theorem catalog}, snapshot December 1, 2026.
+\bibitem{cat379} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{OpenAI family 379}, in particular 379.1 and \texttt{lean.md}.
+\bibitem{graph} M. Christandl, P. Vrana, J. Zuiddam, \emph{Asymptotic tensor rank of graph tensors: beyond matrix multiplication}, Comput. Complexity 28 (2019), \href{https://arxiv.org/abs/1609.07476}{arXiv:1609.07476}.
+\bibitem{qmf} S. X. Cui, M. H. Freedman, O. Sattath, R. Stong, G. Minton, \emph{Quantum max-flow/min-cut}, J. Math. Phys. 57 (2016), 062206. \href{https://arxiv.org/abs/1508.04644}{arXiv:1508.04644}.
+\end{thebibliography}
+\end{document}

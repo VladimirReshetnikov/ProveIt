@@ -1,0 +1,136 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\ifdefined\pdfmapfile
+\pdfmapfile{+lm.map}
+\pdfmapfile{+symbols.map}
+\pdfmapfile{+cm.map}
+\fi
+\usepackage[expansion=false]{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,array,longtable,enumitem}
+\usepackage{xcolor,fancyhdr}
+\usepackage[unicode,colorlinks=true,linkcolor=teal!65!black,citecolor=teal!65!black,urlcolor=blue!55!black,breaklinks=true]{hyperref}
+\definecolor{navy}{HTML}{18324A}
+\definecolor{teal}{HTML}{087E8B}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Tensor rank allocation and a Perron law}
+\fancyhead[R]{\small December 1, 2026}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\pos}[1]{(#1)_+}
+\hypersetup{pdftitle={Sharp allocation laws for partial-transpose rank},pdfauthor={Research prepared for Vladimir Reshetnikov with AI assistance},pdfsubject={New deductions from Euclidean spectral prices and integral crossing}}
+\title{\vspace{-1.5em}\color{navy}Sharp allocation laws for\\partial-transpose rank\\[.5em]\large Exact constrained frontiers, a Perron eigenvalue obstruction,\\and the limits of a two-stage construction}
+\author{Research prepared for Vladimir Reshetnikov with AI assistance}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+We determine two exact families of constrained partial-transpose rank
+exponents, assuming the Euclidean spectral-price and integral shifted-crossing
+theorems in the specified OpenAI manuscript. For an identity on factors of
+dimensions $N^{u+o(1)},N^{u+o(1)},N^{v+o(1)}$, forbid the ordinary type
+and bound the three singleton-type ranks by $N^{b+o(1)},N^{b+o(1)},N^{a+o(1)}$.
+The allocation is possible exactly when
+$a\ge2u+v$ or $(a-v)_+^2+b^2\ge4u^2+v^2$.
+Thus a whole interval of distinguished budgets has no benefit, followed by
+a curved tradeoff and an endpoint jump. For any fixed number of wires we
+also classify the complete allocation between two classes of transversal
+cuts. For three arbitrary unequal wire rates, the optimal Euclidean
+lower-bound certificate is the largest eigenvalue of a weighted triangle:
+$\rho^3-(a^2+b^2+c^2)\rho-2abc=0$.
+We prove a unique planar optimizer, an explicit dual identity, quantitative
+rigidity, and finite-dimensional rank bounds. An exact analysis of a
+specified two-stage fusion template exposes a strict remaining gap whenever
+the three rates are pairwise distinct. All rank bounds apply over every
+field and in the algebraic border model. Matching tensor decompositions
+are proved for the two allocation families; for arbitrary unequal rates,
+the Perron theorem is a sharp geometric lower bound, not a full solution
+of the tensor problem.
+\end{abstract}
+\vspace{.2em}
+\textbf{Status.} The source results are accepted as requested. The new
+arguments are complete mathematical deductions from explicitly stated
+inputs. A targeted source audit found no identical selected frontiers or
+Perron optimization; historical priority and an independent assessment of
+``breakthrough'' significance are not asserted. The proofs have not been
+formalized in Lean. Exact symbolic certificates and reproducible figures
+accompany the paper.
+\clearpage
+\tableofcontents
+\bigskip
+\input{sections/01_overview}
+\input{sections/02_foundations}
+\input{sections/03_three_types}
+\input{sections/04_two_classes}
+\input{sections/05_perron}
+\input{sections/06_examples_audit}
+\clearpage
+\begin{thebibliography}{10}
+\small\raggedright
+\bibitem{OpenAI}
+OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors},
+November 24, 2026 edition. Theorem labels \texttt{thm:main},
+\texttt{thm:crossing}, and \texttt{cor:crossing-sharp}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Pinned source and manuscript}.
+Repository revision \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+
+\bibitem{ProveIt}
+ProveIt research collection, \emph{Sharp partial-transpose rank tradeoffs},
+November 30, 2026. Prepared for Vladimir Reshetnikov with AI assistance.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/af989bd6904915ab589471681d9b4582812b452a/docs/theorems/packages/partial_transpose_rank/paper.tex}{Pinned full LaTeX source}.
+Especially \texttt{thm:ellipse}, \texttt{thm:weightedthree},
+\texttt{thm:two}, \texttt{cor:vector}, and \texttt{lem:hubs}.
+
+\bibitem{Sra}
+Suvrit Sra, \emph{Euclidean Tensor Prices and Sharp Multiquadratic
+Composition Bounds}, November 25, 2026, hexagon:2611.01066v1.
+\url{https://hexagonmath.org/pdf/2611.01066v1}.
+
+\bibitem{Peng}
+Xuyang Peng, \emph{Restricted partition rank of products of diagonal
+tensors}, November 30, 2026, hexagon:2611.01470v1.
+\url{https://hexagonmath.org/pdf/2611.01470v1}.
+
+\bibitem{Pokutta}
+Sebastian Pokutta, \emph{Exact-energy crossing decompositions and
+balanced fusion}, November 27, 2026.
+\url{https://lemmata.iol.berlin/energy-shell-crossings}.
+
+\bibitem{RossmanZhu}
+Benjamin Rossman and Davidson Zhu, \emph{Multi-Quadratic Sum-Of-Squares
+Lower Bounds Imply VNC$^1\ne$VNP}, ITCS 2026, LIPIcs 362, Article 113.
+\url{https://doi.org/10.4230/LIPIcs.ITCS.2026.113}.
+
+\bibitem{AMVW}
+Josh Alman, Mateusz Micha\l ek, and Virginia Vassilevska Williams,
+\emph{Upper and lower bounds for the universal asymptotic rank exponent},
+November 26, 2026, hexagon:2611.01211v1.
+\url{https://hexagonmath.org/pdf/2611.01211v1}.
+
+\bibitem{Liu}
+Yilin Liu, \emph{A uniform exponent bound for asymptotic tensor rank},
+November 24, 2026, hexagon:2611.00972v1.
+\url{https://hexagonmath.org/pdf/2611.00972v1}.
+
+\bibitem{Zhou}
+Huanyi Zhou, \emph{Asymptotic Spectral Geometry and the Complexity of
+Tensors}, November 28, 2026, arXiv:2611.38525v1.
+\url{https://arxiv.org/html/2611.38525v1}.
+\end{thebibliography}
+\end{document}

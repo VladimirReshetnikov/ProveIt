@@ -1,0 +1,258 @@
+\section{One binary family with a uniform geometric profile}
+\label{sec:universal}
+
+The sharp lower bound can also be witnessed by one explicitly specified
+family of tensors with entries in $\{0,1\}$.  The same integer arrays work
+over every field.  More strongly, their entire Euclidean price profiles
+converge to a geometric median, uniformly in the placement, the compatible
+price system, and the field.  The coefficient-type construction below is a
+variant of the composition-basis method of
+Kaski and Micha\l{}ek~\cite{KaskiMichalek}; the assertion proved here is its
+uniform geometric consequence.
+
+For a placement $x=(x_1,\ldots,x_k)$ in a real Hilbert space, put
+\[
+ M_k(x)=\min_z\sum_{i=1}^k\norm{x_i-z},
+ \qquad D(x)=\max_{i,j}\norm{x_i-x_j}.
+\]
+Throughout this section, a compatible Euclidean price system has the
+Euclidean wire prices and the mean-width diagonal normalization of the
+accepted geometry theorem.  It need not be a particular selected
+isometry-invariant system.
+
+\begin{theorem}[Uniform binary realization of the median profile]
+\label{thm:universal-profile}
+Fix $k\geq2$.  There is an explicit sequence $U_n^{(k)}$ of nonzero
+zero-one integer tensors with $k$ local dimensions at most $2^n$ such
+that, for every $\eta>0$, there is $n_0=n_0(k,\eta)$ for which
+\begin{equation}
+ 0\leq M_k(x)-\frac{H(U_n^{(k)};x)}{n}\leq\eta D(x)
+ \qquad(n\geq n_0).
+ \label{eq:universal-profile}
+\end{equation}
+The same $n_0$ works for every field, every real Hilbert space, every
+compatible Euclidean price system $H$ over that field, and every
+placement $x$.  The integer entries are interpreted in the chosen field.
+No effective bound for $n_0(k,\eta)$ is asserted.
+\end{theorem}
+
+Since $M_k(x)\geq D(x)$, the conclusion also gives uniform multiplicative
+convergence wherever the median is positive.  Coincident placements have
+both prices equal to zero.
+
+\subsection{A finite tensor that encodes all coefficient choices}
+
+Let $p\geq1$, $m\geq0$, $\Omega=[p]^k$, and $D=p^k$.  Write
+\[
+ \mathcal A_{D,m}=\{\alpha\in\N_0^\Omega:\textstyle\sum_\omega
+      \alpha_\omega=m\},
+ \qquad L_{D,m}=\binom{m+D-1}{D-1}.
+\]
+Define $C(p,m)$ with local dimensions
+\[
+            (p^mL_{D,m},p^m,\ldots,p^m).
+\]
+An index at the first party is a pair $(u_1,\alpha)$, where
+$u_1\in[p]^m$ and $\alpha\in\mathcal A_{D,m}$; the other indices are
+words $u_i\in[p]^m$.  Its entry is one exactly when
+\begin{equation}
+ \alpha_\omega
+   =\bigl|\{t\in[m]:(u_1(t),\ldots,u_k(t))=\omega\}\bigr|
+       \quad\text{for every }\omega\in\Omega.
+ \label{eq:universal-type}
+\end{equation}
+All other entries are zero.  Thus every tuple of words has exactly one
+permitted type label.  For $m=0$ the definition gives the unit tensor.
+
+\begin{lemma}[Coefficient-type domination]
+\label{lem:universal-domination}
+Over every field and for every tensor $T$ with local dimensions at most
+$p$, there is a local restriction from $C(p,m)$ to $T^{\otimes m}$.
+\end{lemma}
+
+\begin{proof}
+Pad $T$ to format $(p,\ldots,p)$ and denote its coefficients by
+$t_\omega$.  At the first party apply the linear map
+\[
+ e_{(u_1,\alpha)}\longmapsto
+       \left(\prod_{\omega\in\Omega}t_\omega^{\alpha_\omega}\right)e_{u_1},
+\]
+with the identity at every other party and the convention $0^0=1$.
+For a fixed tuple of words, the single surviving type in
+\eqref{eq:universal-type} supplies the coefficient
+$\prod_{t=1}^m t_{(u_1(t),\ldots,u_k(t))}$.
+This is exactly the corresponding coefficient of $T^{\otimes m}$.
+No division or interpolation is needed, so the argument includes finite
+fields and every characteristic.
+\end{proof}
+
+For $n\geq2$, set
+\[
+ h_n=\max\left\{1,\left\lfloor\frac{\log_2 n}{3k}\right\rfloor\right\},
+ \quad p_n=2^{h_n},\quad D_n=p_n^k,
+\]
+and let $m_n$ be the largest nonnegative integer satisfying
+\begin{equation}
+ h_nm_n+\left\lceil\log_2
+       \binom{m_n+D_n-1}{D_n-1}\right\rceil\leq n.
+ \label{eq:universal-budget}
+\end{equation}
+Take $U_n^{(k)}=C(p_n,m_n)$, with the unit for $n=1$.
+Condition~\eqref{eq:universal-budget} proves the claimed dimension bound.
+For large $n$, $D_n\leq n^{1/3}$, and
+\[
+ \log_2\binom{m+D_n-1}{D_n-1}
+       \leq D_n\log_2(n+D_n)\quad(0\leq m\leq n).
+\]
+Consequently
+\begin{equation}
+ h_n\longrightarrow\infty,
+ \qquad \frac{h_nm_n}{n}\longrightarrow1.
+ \label{eq:universal-budget-limit}
+\end{equation}
+Indeed, reserving $2D_n\log_2(n+D_n)+2$ bits before choosing
+$m=\lfloor(n-2D_n\log_2(n+D_n)-2)/h_n\rfloor$ gives a feasible
+nonnegative $m$ for all sufficiently large $n$, and the reserved amount
+is $o(n)$.
+
+For later use, if $T$ has local dimensions at most $2^j$ and
+$q_n=\lfloor h_n/j\rfloor$, Lemma~\ref{lem:universal-domination} gives
+\begin{equation}
+ T^{\otimes q_nm_n}\preceq U_n^{(k)},
+ \qquad \frac{j q_nm_n}{n}\longrightarrow1.
+ \label{eq:universal-fixed-format}
+\end{equation}
+Here $T^{\otimes q_n}$ is first padded into format $(p_n,\ldots,p_n)$.
+The restriction exists for every coefficient array $T$, not just one
+previously selected array.
+
+\subsection{Why the convergence is uniform, even in the field}
+
+We use the following closure fact.  Its proof involves only finite
+coefficient arrays and the ordinary algebraic definition of an
+ultraproduct of fields.
+
+\begin{lemma}[Ultraproduct of Euclidean price systems]
+\label{lem:universal-ultraproduct}
+Let $K_\ell$ be fields equipped with compatible Euclidean price systems
+$H_\ell$ on one fixed $\R^d$, and let $\mathcal U$ be a nonprincipal
+ultrafilter on $\N$.  The ultraproduct field
+$K=\prod_{\mathcal U}K_\ell$ carries a compatible Euclidean price
+system $H_*$ with the following property.  If a nonzero tensor $T$ of a
+fixed finite format over $K$ is represented coefficientwise by tensors
+$T_\ell$ over $K_\ell$, then
+\[
+                 H_*(T;x)=\lim_{\mathcal U}H_\ell(T_\ell;x).
+\]
+The representatives may be made nonzero outside an irrelevant
+$\mathcal U$-small set.
+\end{lemma}
+
+\begin{proof}
+For a fixed nonzero tensor format $(d_i)$, transport to the origin gives
+\[
+ 0\leq H_\ell(T_\ell;x)
+        \leq\sum_i(\log_2d_i)\norm{x_i}.
+\]
+Thus the stated real ultralimit exists.  Two representatives agree on a
+$\mathcal U$-large set simultaneously for the finitely many
+coefficients, so the definition is independent of representatives.
+Define the zero tensor to have price $-\infty$.
+
+A local restriction over $K$ is witnessed by finitely many matrices.
+Choose representatives of their entries.  The finitely many polynomial
+equations expressing the restriction hold over $K_\ell$ on a
+$\mathcal U$-large set.  Restriction monotonicity therefore passes to
+the limit.  Products, grouping coincident parties, trivial factors, and
+permutations pass to the limit in the same way.  On a fixed finite set
+$S$ of positive diameter, the scale is the fixed number $W(S)$.
+After exponentiation by this scale, direct-sum additivity and
+multiplicativity pass through real ultralimits.  This yields a spectral
+point on $S$, with compatibility on overlaps.  Wire and diagonal
+values have their prescribed Euclidean values at every $\ell$ and
+therefore in the limit.  Single-site nonzero tensors retain price zero.
+These are precisely the required price-system properties.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:universal-profile}]
+The geometric-median capacity identity gives the upper bound
+$H(U_n^{(k)};x)\leq nM_k(x)$ at every scale.
+Suppose the other bound fails for some $\eta>0$.  Choose
+$n_\ell\to\infty$, fields, systems, and placements with gaps larger
+than $\eta D(x)$.  Normalize the diameter to one and translate the
+first site to zero, rescaling the price system by the same positive
+factor.  The zero-diameter case cannot be a counterexample.
+
+Each affine span has dimension at most $k-1$.  Passing to a subsequence,
+this dimension is a fixed $d\geq1$.  Pull the systems back to $\R^d$
+by affine isometries.  The resulting configurations $x^{(\ell)}$ lie
+in the compact set
+\[
+ \{x\in(\R^d)^k:x_1=0,\ D(x)=1\}.
+\]
+Take an ultralimit $x^*$ of these configurations and form $K,H_*$ by
+Lemma~\ref{lem:universal-ultraproduct}.  The accepted capacity identity
+over the field $K$ supplies an integer $j\geq1$ and a nonzero tensor
+$T$ of local dimensions at most $2^j$ such that
+\[
+          \frac{H_*(T;x^*)}{j}>M_k(x^*)-\eta/2.
+\]
+Represent $T$ by arrays $T_\ell$ of that same format.  Applying
+\eqref{eq:universal-fixed-format} over each $K_\ell$ yields
+\[
+ \frac{H_\ell(U_{n_\ell}^{(k)};x^{(\ell)})}{n_\ell}
+ \geq
+ \frac{j\lfloor h_{n_\ell}/j\rfloor m_{n_\ell}}{n_\ell}
+       \frac{H_\ell(T_\ell;x^{(\ell)})}{j}.
+\]
+The first factor tends to one.  The relocation inequality, uniformly
+for this fixed format, bounds the change on replacing $x^{(\ell)}$
+by $x^*$ by $j\sum_i\norm{x_i^{(\ell)}-x_i^*}$, which tends to
+zero along the ultrafilter.  The ultralimit of the right side is
+therefore $H_*(T;x^*)/j$.  Continuity of the geometric median gives
+$M_k(x^{(\ell)})\to M_k(x^*)$ along the same ultrafilter.
+This contradicts the assumed gap greater than $\eta$.  The contradiction
+establishes uniformity with all the quantifiers in the theorem.
+\end{proof}
+
+\subsection{Explicit witnesses for the sharp overhead}
+
+Place the $k$ parties at the vertices of a regular simplex of side one.
+Its centroid minimizes the sum of distances by convexity and symmetry;
+each vertex is at distance $\sqrt{(k-1)/(2k)}$ from it.  Thus
+Theorem~\ref{thm:universal-profile} gives, uniformly over fields and
+compatible Euclidean price systems,
+\begin{equation}
+ \frac{H(U_n^{(k)};x)}n\longrightarrow
+                 \sqrt{\frac{k(k-1)}2}.
+ \label{eq:universal-simplex}
+\end{equation}
+
+For completeness, a shared label on $s$ vertices of this simplex has
+price per bit
+$W_s=\sqrt\pi\,\mathbb E\max_{i\leq s}Z_i$, for independent standard
+normal variables $Z_i$.  One has $W_2=1$ and $W_3=3/2$.  Moreover, with
+$\Phi$ the normal distribution function,
+\[
+ \mathbb E\max_{i\leq s+1}Z_i-\mathbb E\max_{i\leq s}Z_i
+       =\int_{\R}\Phi(t)^s(1-\Phi(t))\,dt.
+\]
+These increments decrease with $s$, so $W_s\leq s/2$ for every
+$s\geq2$.  A product of shared-label resources therefore has price at
+most half the sum of its local logarithmic dimension budgets.
+
+Consequently a resource with all $k$ local logarithmic budgets at most
+$cn$ has price at most $kcn/2$.  Local restriction cannot increase
+this price.  A sum of $L$ alternatives adds at most $W_k\log_2L$.
+Applied to powers of any fixed $U_n^{(k)}$, this shows that a synthesis
+with subexponentially many alternatives and per-party budget
+$cnN+o(N)$ must satisfy
+\[
+                 c\geq\frac{2H(U_n^{(k)};x)}{kn}.
+\]
+Letting $n\to\infty$ in \eqref{eq:universal-simplex} gives the sharp
+constant $\sqrt{2(k-1)/k}$.  Thus these explicit binary arrays approach
+the lower bound even when every shared-label tensor is allowed as a
+resource.  The construction specifies the entries and the finite
+restriction maps; it does not provide an effective convergence modulus
+or an efficient procedure for writing out the exponentially large arrays.

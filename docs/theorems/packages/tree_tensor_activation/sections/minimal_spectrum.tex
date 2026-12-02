@@ -1,0 +1,134 @@
+% Optional section. Additional imported input is explicitly stated.
+% Suggested bibliography key CVZ2018:
+% Christandl, Vrana, Zuiddam, Universal Points in the Asymptotic Spectrum
+% of Tensors, STOC 2018, doi:10.1145/3188745.3188766, pp. 289--296.
+% Primary PDF https://ir.cwi.nl/pub/27873/27873.pdf, Sec. 1.2, pp. 290--291.
+\section{The exact minimal spectrum on the edges of a tree}
+Fix a field $\mathbb F$ and a tree $T=(V,E)$ with
+$m=|E|\ge1$. All spectral points in this section are defined on
+\emph{all} finite-dimensional $V$-party tensors over $\mathbb F$;
+they preserve direct sums and tensor products, are monotone under
+local linear restriction, and take the value $d$ on the all-party
+diagonal $\Delta_V(d)$. Their values are not merely functions on the
+tree-generated subsemiring.
+
+For an edge $e=uv$, let $W_e(d)$ be a $d$-dimensional identity wire
+between $u$ and $v$, with a one-dimensional factor at every other
+party. For a spectral point $F$, set
+\[
+ \alpha_e(F)=\log_2F(W_e(2)),\qquad
+ \mathcal E_T=\{(\alpha_e(F))_{e\in E}:F\text{ is a spectral point}\}.
+\]
+The bounds $1\le W_e(2)\le\Delta_V(2)$ imply
+$0\le\alpha_e(F)\le1$. Moreover,
+\[
+ F(W_e(d))=d^{\alpha_e(F)}\qquad(d\in\mathbb Z_{\ge1}).
+\]
+To verify the last identity, use
+$W_e(a)\otimes W_e(b)\simeq W_e(ab)$ and
+$W_e(a)\le W_e(b)$ for $a\le b$, and compare powers $d^n$ with
+the adjacent powers of $2$ before taking $n$th roots.
+
+\paragraph{Additional classical input.}
+We use Strassen's subrank duality in its normalized tensor form:
+\[
+ \widetilde{\operatorname{Q}}(Z)
+       =\min_F F(Z).
+\]
+Here $F$ ranges over the global spectral points just defined, over
+the same field $\mathbb F$. This is classical and is not asserted as
+a new theorem. It is stated, over arbitrary fields, in
+Christandl--Vrana--Zuiddam~\cite{CVZ2018}, Section~1.2, as the subrank consequence of
+their Theorem~1.1. The application below uses tensors with subrank
+at least $2$ when $m\ge2$; for $m=1$ the claim is just matrix rank.
+We also use compactness of the spectrum in pointwise topology.
+It follows directly from the closed spectral axioms and the bounds
+$0\le F(Z)\le\operatorname{R}(Z)$ in every tensor coordinate.
+
+\begin{theorem}[Complete coordinatewise minimal boundary]\label{thm:minimal-spectrum}
+For every tree $T$ and every field,
+\[
+ \mathcal E_T\subseteq
+ \{\alpha\in[0,1]^E:\ \textstyle\sum_e\alpha_e\ge1\},
+ \qquad
+ \{\lambda\in[0,1]^E:\ \textstyle\sum_e\lambda_e=1\}
+       \subseteq\mathcal E_T.
+\]
+Consequently the coordinatewise minimal elements of $\mathcal E_T$
+are exactly the full edge simplex
+$\{\lambda\ge0:\sum_e\lambda_e=1\}$.
+\end{theorem}
+
+\begin{proof}
+The product $\bigotimes_{e\in E}W_e(2)$ restricts to
+$\Delta_V(2)$ by equating all incident edge labels at each vertex.
+Multiplicativity and monotonicity therefore give
+$\sum_e\alpha_e(F)\ge1$.
+
+First let $\lambda$ be a rational point of the edge simplex.
+Choose an integer $D\ge1$ such that every $D\lambda_e$ is an
+integer, and put
+\[
+ q=2^D,\qquad a_e=2^{D(1-\lambda_e)},\qquad
+ Z_\lambda=\bigoplus_{e\in E}a_e\cdot W_e(q).
+\]
+The multiplicities are positive integers. The exact tree subrank
+formula and its finite-dimensional variational limit give
+\[
+ \widetilde{\operatorname{Q}}(Z_\lambda)
+   =\min_{\gamma\ge0,\ \sum_e\gamma_e=1}
+        \sum_e a_e q^{\gamma_e}
+   =m2^D.
+\]
+Indeed, at $\gamma=\lambda$ each term equals $2^D$, while
+the arithmetic--geometric mean inequality shows that every point
+of the simplex has at least that sum.
+Subrank duality now supplies a global spectral point $F$ with
+$F(Z_\lambda)=m2^D$. Write $\alpha_e=\alpha_e(F)$. Additivity,
+the wire power rule, and the preceding necessary inequality give
+\[
+ \begin{split}
+ m2^D
+   &=2^D\sum_e2^{D(\alpha_e-\lambda_e)}\\
+   &\ge m2^D\,2^{D(\sum_e\alpha_e-1)/m}
+    \ge m2^D.
+ \end{split}
+\]
+Equality holds throughout. It forces $\sum_e\alpha_e=1$ and
+forces the positive quantities $2^{D(\alpha_e-\lambda_e)}$ to be
+equal. Their exponents sum to zero, so every exponent is zero:
+$\alpha=\lambda$.
+
+The finite-coordinate map $F\mapsto(\alpha_e(F))_{e\in E}$ is
+continuous, since each wire has spectral value in $[1,2]$.
+Its image $\mathcal E_T$ is therefore compact and closed.
+Rational simplex points are dense in the simplex, so every real
+simplex point is also attained.
+
+Every simplex point is coordinatewise minimal, since a smaller
+attainable vector would have sum less than $1$. Conversely, if
+$\alpha\in\mathcal E_T$ has $s=\sum_e\alpha_e>1$, the attained
+simplex point $\lambda=\alpha/s$ satisfies $\lambda\le\alpha$
+with at least one strict inequality. Thus $\alpha$ is not minimal.
+\end{proof}
+
+\paragraph{Relation to existing spectral constructions.}
+Over $\mathbb C$, existence of the simplex is also a consequence of
+Vrana--Zuiddam's noncrossing upper quantum functionals~\cite[Theorem~6.8
+and Corollary~6.15]{VranaZuiddam2026}: the edge-deletion cuts of a tree
+are pairwise noncrossing, and their weighted functional evaluates an
+edge wire of dimension $d$ as $d^{\lambda_e}$. We do not claim complex
+simplex existence as new. The proof above gives a uniform deduction
+over every field from the exact finite tree law and classical duality,
+and identifies the entire coordinatewise minimal boundary.
+
+\paragraph{Scope of the conclusion.}
+This theorem prescribes the simultaneous prices of every \emph{tree
+edge}, under one normalized global spectral point. It does not
+classify all attainable vectors above the minimal boundary, prescribe
+the distances of nonadjacent vertices, or assert that the whole
+weighted tree metric is a spectral metric. On a path, the Euclidean
+price theorem gives a geometric realization of the simplex by
+placing consecutive vertices on a line with gaps $\lambda_e$;
+the argument here shows that the same minimal edge simplex persists
+for every branching tree.

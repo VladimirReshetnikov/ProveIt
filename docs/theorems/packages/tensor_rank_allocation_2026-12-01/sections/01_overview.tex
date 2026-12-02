@@ -1,0 +1,118 @@
+\section{What is determined, and why it is additional}
+
+A matrix can become low rank after a specified rearrangement of its
+entries. Partial transpose is one particularly structured rearrangement:
+when row and column indices are tuples, it exchanges the row and column
+coordinates in selected positions. It does not mean transposing the
+whole matrix. The decomposition problem studied here asks how efficiently
+an identity matrix can be written as a sum of such rearranged low-rank
+matrices, with a separate allowance for each rearrangement.
+Section~\ref{sec:nf-model} gives the precise definition.
+The ranks are ordinary algebraic matrix ranks; no positivity constraint
+is imposed. This framework comes from partial-transpose rank
+\cite{RossmanZhu,Sra}.
+
+The existing unrestricted result fixes the smallest common exponent
+when every type is available \cite{Sra}. The ProveIt collection goes
+further: it determines the two-type rectangular frontier, a
+one-versus-three four-type frontier, and the common exponent when one
+three-factor type is missing \cite{ProveIt}. Those results leave an
+allocation question: what happens when an available type has a much
+smaller allowance than the others? The first two theorems below answer
+that question for two substantial families.
+
+\subsection{Result A: a useful type can have a whole useless range}
+
+Let $u,v>0$ be fixed. Take factor dimensions
+$d=\lceil N^u\rceil,d, e=\lceil N^v\rceil$ and write
+\[
+ I_{d^2e}=A_1^{\Gamma_1}+A_2^{\Gamma_2}+A_3^{\Gamma_3}.
+\]
+Here $\Gamma_i$ swaps the row and column coordinates in the $i$th
+factor. The fourth, ordinary type is absent. Give $A_3$ exponent
+allowance $a$, and each of $A_1,A_2$ allowance $b$.
+Theorem~\ref{thm:three-allocation} proves
+\[
+ \boxed{a\ge2u+v\quad\text{or}\quad
+        (a-v)_+^2+b^2\ge4u^2+v^2.}
+\]
+For example, with three equal dimensions, every allowance
+$0\le a\le1$ gives exactly the same optimum $b=\sqrt5$.
+The distinguished type becomes useful only once its exponent exceeds
+one. At $a=2$ the optimum is the earlier common bound $b=2$;
+at $a=5/2$ it is $b=\sqrt{11}/2$. As $a$ approaches three
+from below, $b$ approaches one. At three the identity can be put
+entirely into the distinguished type, so $b$ drops to zero.
+These are statements about fixed asymptotic exponent budgets;
+they do not assert an exact finite-size rank formula.
+
+\subsection{Result B: allocating between exponentially many types}
+
+For $m$ wires, there are $2^{m-1}$ distinct types after identifying
+a cut with its complement. Partition them according to whether the
+first two endpoint orientations agree. If their rates are $u,v$,
+let $Q$ be the sum of the squares of all remaining rates, and set
+\[
+ S=u^2+v^2+Q,\qquad T=\sqrt{(u+v)^2+Q}.
+\]
+Theorem~\ref{thm:two-classes} proves the complete region
+\[
+ \boxed{a\ge T\quad\text{or}\quad b\ge T
+                   \quad\text{or}\quad a^2+b^2\ge2S,}
+\]
+where each individual type in its class must meet that class's
+allowance. The number $m$ is arbitrary but fixed as $N\to\infty$.
+The balanced point and the single-class corners are consequences
+of earlier results. The complete asymmetric region is the additional
+classification.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/allocation_frontiers.pdf}
+\caption{Two exact allocation regions. Shading denotes attainable
+budgets. Open circles mark limiting boundary values that are superseded
+by the lower closed endpoint when one type or class can supply the whole
+identity. All curves represent exponent limits.}
+\label{fig:frontiers}
+\end{figure}
+
+\subsection{Result C: a weighted triangle controls unequal dimensions}
+
+For rates $a,b,c>0$ with only three singleton types allowed,
+Theorem~\ref{thm:perron} evaluates the best Euclidean certificate
+exactly. Its value $\rho$ is determined by
+\[
+ \rho^3-(a^2+b^2+c^2)\rho-2abc=0,\qquad
+ \rho>\sqrt{a^2+b^2+c^2}.
+\]
+This gives a lower bound for every tensor decomposition in the model.
+The geometric optimization itself is solved, including its unique
+planar optimizer and a positive dual certificate. It is not a claim
+of a matching tensor construction for all unequal rates.
+
+For example, for rates $(2,9,12)$ the lower exponent is exactly $16$.
+The best exponent supplied by the explicitly analyzed two-stage
+template is $1+\sqrt{226}\approx16.033296$. The paper proves
+that such a template attains the geometric bound if two rates coincide,
+and has a strict gap for three pairwise distinct rates. This identifies
+a precise limitation of that construction and a concrete remaining
+problem.
+
+\subsection{Proof architecture and assumptions}
+
+The lower and upper arguments meet on the same elementary geometric
+curves. The lower argument places the wire endpoints at Euclidean
+sites, applies the imported spectral price, and moves two factorization
+hubs slightly away from the origin. A low preferred rank cannot pay
+for the resulting geometric saving. The upper argument crosses two
+wires with an adjustable rank allocation and composes the integral
+factorizations through their rank indices.
+
+The central inputs are the Euclidean-price theorem and integral
+shifted-crossing theorem of the highlighted manuscript \cite{OpenAI}.
+The general signed-vector method, balanced fusion, and the nearby
+common-budget results are explicitly credited to
+\cite{ProveIt,Sra,Peng,Pokutta}. We give their short supporting arguments
+where needed so that the new deductions can be checked without
+reconstructing an unstated lemma. The assumed source theorems themselves
+are not reproved.

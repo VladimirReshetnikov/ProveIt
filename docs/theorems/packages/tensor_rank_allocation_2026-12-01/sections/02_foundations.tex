@@ -1,0 +1,245 @@
+\section{Identity tensors and allocated partial-transpose ranks}
+\label{sec:nf-model}
+
+All numbers of factors and all rates in this section are fixed as the
+size parameter tends to infinity. Over a field $\mathbb F$, write
+\[
+ \mathcal I(d_1,\ldots,d_m)
+   =\bigotimes_{i=1}^m\left(\sum_{j=1}^{d_i}e_j^{(i,+)}
+                                       \otimes e_j^{(i,-)}\right).
+\]
+Grouping all positive slots as matrix rows and all negative slots as
+matrix columns identifies this tensor with the identity matrix of
+order $\prod_i d_i$. A transversal cut chooses exactly one endpoint
+of every wire on each side. Represent it by
+$\epsilon\in\{\pm1\}^m$, modulo simultaneous reversal, with the
+convention $\epsilon_1=1$. Its row side consists of the slots
+$(i,\epsilon_i)$. Let $\Gamma_\epsilon$ exchange the two slots of
+each factor for which $\epsilon_i=-1$. Thus a tensor of rank $r$
+on this cut has the form $A^{\Gamma_\epsilon}$ with ordinary
+matrix rank $r$. No symmetry, positivity, or Hermitian assumption
+is made.
+
+For a set $\mathcal C$ of allowed cuts, the allocation problem is
+\[
+ \mathcal I(d_1,\ldots,d_m)
+   =\sum_{\epsilon\in\mathcal C}T_\epsilon,
+ \qquad \operatorname{rank}_\epsilon(T_\epsilon)
+                                  \le N^{a_\epsilon+o(1)},
+ \qquad d_i=\lceil N^{t_i}\rceil.
+\]
+An exponent vector is \emph{attainable} if, for every positive
+slack $\eta$, all sufficiently large integers $N$ admit such an
+identity with bounds $N^{a_\epsilon+\eta}$. The number of factors and all rates are fixed before $N$ varies. Zero pieces are allowed.
+For an absent cut there is no piece at all; it must not be silently
+replaced by a nonzero piece of exponent zero.
+
+The algebraic border model takes, at each fixed format and fixed
+integer allocation of ranks, the Zariski closure of the set of
+permitted sums over the algebraic closure of $\mathbb F$.
+It is distinct from approximation with a specified positive error.
+
+\subsection{Accepted inputs and what they supply}
+
+The Euclidean spectral-price theorem \cite[\texttt{thm:main}]{OpenAI} assigns a price $H(T)$ to a
+tensor with its slots placed at Euclidean sites. On a finite set
+$S$ of positive diameter,
+\[
+ H(T)=W(S)\log_2 F_S(T),
+\]
+where $F_S$ is a spectral point: it is multiplicative on tensor
+products, additive on direct sums, and monotone under local linear
+maps. The normalization $W(S)$ is mean width with a segment priced
+by its length. Prices are compatible with unused or coincident
+sites. A wire of dimension $d$ and Euclidean length $r$ has price
+$r\log_2d$. An ordinary sum satisfies
+\[
+ 2^{H(\sum_jT_j)/W(S)}\le\sum_j2^{H(T_j)/W(S)}.
+\]
+On a planar set, $W(S)$ is half the perimeter of its convex hull,
+including the segment case by continuity. This is an imported
+theorem, not a result established in this note.
+
+The integral shifted-crossing theorem is the second imported
+input \cite[\texttt{thm:crossing}]{OpenAI}. For positive wire rates $p,q$, any positive $c,d$ satisfying
+\[
+ c^2+d^2=2(p^2+q^2)
+\]
+can be obtained as the preferred ranks of a two-term crossing
+decomposition, up to arbitrarily small exponent slack. The two
+terms use the two transversal cuts. The theorem provides integral
+coefficient tensors and integral factorizations through their rank
+indices. A separate trivial operation places the entire target on
+one cut with exponent $p+q$ and omits the other cut.
+The endpoint allocations are treated by this operation or by limits
+with positive slack, not by assuming that the strict shifted
+crossing theorem directly includes zero output rates.
+
+\subsection{The vector obstruction, with its quantitative form}
+
+This method is prior work \cite{ProveIt,Peng}; it is reproduced here to make the deductions explicit.
+
+\begin{lemma}[Two-hub estimate]\label{lem:nf-hubs}
+Let $\ell_i=\log_2d_i$ and $L=\sum_i\ell_i>0$.
+Choose unit Euclidean vectors $x_i$ and place wire $i$ at
+$x_i,-x_i$. For a cut $\epsilon$, let
+\[
+ p_\epsilon=\left\|\sum_i\epsilon_i\ell_i x_i\right\|,
+ \quad a_\epsilon=\log_2\max(1,r_\epsilon),
+ \quad \delta_\epsilon=(p_\epsilon-a_\epsilon)_+.
+\]
+A tensor of preferred rank at most $r_\epsilon$ satisfies
+\[
+ H(T_\epsilon)\le 2L-\frac{\delta_\epsilon^2}{L}.
+\]
+Consequently every allowed-cut decomposition of the identity obeys
+\[
+ 1\le\sum_{\epsilon\in\mathcal C}
+ 2^{-\delta_\epsilon^2/(LW)},\qquad
+ W=W(\{x_i,-x_i:1\le i\le m\}).
+\]
+\end{lemma}
+
+\begin{proof}
+A rank factorization across a cut can be implemented with one hub
+on each side, a wire of dimension $r_\epsilon$ joining the hubs,
+and one full-dimensional wire from each terminal to its hub.
+Contracting the two coefficient tensors at the hubs realizes the
+given tensor. If $p_\epsilon=0$ or $\delta_\epsilon=0$, put both
+hubs at the origin. Otherwise set
+\[
+ z=\frac{\sum_i\epsilon_i\ell_i x_i}{p_\epsilon},
+ \qquad h=\frac{\delta_\epsilon}{L},
+\]
+and put the hubs at $hz,-hz$. For unit vectors $x,z$,
+\[
+ \|x-hz\|\le1-h\langle x,z\rangle+h^2/2,
+\]
+by $\sqrt{1+s}\le1+s/2$ for $s\ge-1$.
+The resulting network has price at most
+\[
+ 2\sum_i\ell_i\|\epsilon_i x_i-hz\|
+      +2h a_\epsilon
+ \le2L-2h(p_\epsilon-a_\epsilon)+Lh^2
+ =2L-\delta_\epsilon^2/L.
+\]
+The hubs lie inside the convex hull of the terminals, because
+$hz$ is a nonnegative combination of the $\epsilon_i x_i$ with
+coefficient sum $\delta_\epsilon/p_\epsilon\le1$, and the origin
+is in that hull. Thus adding all hubs does not change $W$.
+The target identity has price $2L$. Apply the spectral sum
+inequality and divide by $2^{2L/W}$. Zero pieces satisfy the same
+upper estimate and may be omitted.
+\end{proof}
+
+\begin{corollary}[Euclidean vector obstruction]
+\label{cor:nf-obstruction}
+For every attainable allocation and every choice of unit vectors
+$x_1,\ldots,x_m$, at least one allowed cut satisfies
+\[
+ a_\epsilon\ge
+ \left\|\sum_i\epsilon_i t_i x_i\right\|.
+\]
+\end{corollary}
+
+\begin{proof}
+If the reverse inequality were strict on every allowed cut, the
+finitely many gaps would all be at least a fixed positive multiple
+of $\log_2N$ for large $N$. In the preceding estimate,
+$L=O(\log N)$ and $W$ is fixed, so every summand on the right
+would tend to zero. This contradicts its lower bound of one.
+\end{proof}
+
+\subsection{Rank-index fusion and exact integer dimensions}
+
+\begin{lemma}[Integral fusion]\label{lem:nf-fusion}
+If a tensor has a rank-index factorization
+\[
+ U(x_C,x_{C^c})=\sum_{z=1}^r L_z(x_C)R_z(x_{C^c}),
+\]
+then tensoring it with an additional identity wire of dimension $d$
+and applying shifted crossing to the two wires of dimensions $r,d$
+gives the two cuts extending $C$. The corresponding preferred
+factorizations have the same sizes as in the two-wire crossing.
+Integral input factorizations produce integral output factorizations.
+\end{lemma}
+
+\begin{proof}
+Temporarily replace $U$ by an identity wire of dimension $r$.
+Apply crossing to this wire and the new dimension-$d$ wire.
+In every resulting left factor substitute the linear map
+$e_z\mapsto L_z$, and in every right factor substitute
+$e_z\mapsto R_z$. Each substitution acts entirely within one
+side of the resulting preferred cut, so it cannot increase that
+matrix rank. It uses only sums and products of integral entries.
+\end{proof}
+
+The balanced special case replaces the incoming rate $r$ by
+$\sqrt{r^2+t^2}$ when adjoining a wire of rate $t$. Repeating it
+gives the familiar common exponent $\sqrt{\sum_i t_i^2}$ for all
+transversal cuts. That balanced theorem is prior work \cite{Sra,Pokutta} and serves
+here only as a construction primitive.
+
+For completeness, the source crossing theorem initially supplies
+wire dimensions $2^{np+o(n)}$, $2^{nq+o(n)}$. To handle prescribed
+dimensions $\lceil N^p\rceil,\lceil N^q\rceil$, first replace the
+fixed rates $p,q$ by $p+\xi,q+\xi$ for a fixed $\xi>0$, and take
+$n=\lceil\log_2N\rceil$. The supplied dimensions eventually
+exceed the desired dimensions. Restrict their labels by coordinate
+projections. The identity target restricts correctly, and preferred
+rank indices do not grow. Output rates vary continuously with the
+fixed padding surpluses. For any fixed finite fusion tree choose
+all surpluses sufficiently small to meet a prescribed final slack,
+then take $N$ sufficiently large for every crossing in that tree.
+This order of quantifiers proves attainability for all large $N$.
+It does not substitute an $N$-dependent rate into a fixed-rate
+source theorem.
+
+\paragraph{A reproducible construction recipe.}
+The upper bounds below specify a finite tree of operations. At each
+node record the two incoming rates, the two outgoing rates, and the
+shift $\Delta=(c^2-d^2)/2$ in the source convention. Generate the
+source integral crossing factors for that node, pad and restrict
+the incoming indices, and substitute the child rank factors as in
+Lemma~\ref{lem:nf-fusion}. A trivial node tensors its incoming
+rank factors and retains just the designated cut. No division of
+coefficients is used. This describes actual integral factors of
+the claimed sizes; it is stronger than an existence assertion about
+their ranks, although constructing the enormous arrays is not
+asserted to be efficient in the parameter $\log N$.
+
+\subsection{Why the lower bounds survive algebraic degeneration}
+
+\begin{lemma}[Closed spectral sublevels]\label{lem:nf-closure}
+In a fixed finite tensor format over an algebraically closed field,
+if $F(U)\le B$ for every $U$ in a set $\mathcal A$, then the same
+bound holds on its Zariski closure.
+\end{lemma}
+
+\begin{proof}
+Let the number of scalar coordinates in the format be $D_0$ and
+let $T\in\overline{\mathcal A}$. For an integer $h\ge1$, every
+linear functional vanishing on all $U^{\otimes h}$ with
+$U\in\mathcal A$ gives a homogeneous polynomial of degree $h$
+vanishing on $\mathcal A$, hence on $T$. Therefore
+$T^{\otimes h}$ belongs to their linear span. Monomial expansion
+bounds this span's dimension by
+$\binom{h+D_0-1}{D_0-1}$. It follows that $T^{\otimes h}$ is a
+linear combination of at most that many such powers. Absorb scalar
+coefficients into a local linear map. Spectral multiplicativity and
+ordinary-sum subadditivity give
+\[
+ F(T)^h\le\binom{h+D_0-1}{D_0-1}B^h.
+\]
+Taking $h$th roots and then letting $h$ tend to infinity, with the
+format fixed, proves the claim.
+\end{proof}
+
+All two-hub upper bounds are uniform in the coefficient tensors at
+fixed format and rank allocation. The lemma therefore extends every
+strict price contradiction to the relevant border set. If integer
+allocations vary under a fixed rank bound there are only finitely
+many possibilities, and closure commutes with that finite union.
+The exact integral constructions already supply border upper bounds.
+
+

@@ -1,0 +1,174 @@
+\section{A complete three-type allocation law with two equal dimensions}
+
+Fix $u,v>0$ and let $d_N=\lceil N^u\rceil$ and
+$e_N=\lceil N^v\rceil$. On
+$V_N=\mathbb F^{d_N}\otimes\mathbb F^{d_N}\otimes\mathbb F^{e_N}$,
+consider
+\[
+ I_{d_N^2e_N}=A_1^{\Gamma_1}+A_2^{\Gamma_2}+A_3^{\Gamma_3}.
+\]
+The ordinary, untransposed type is forbidden. The third type is
+distinguished because its partial transpose acts on the factor of
+rate $v$. For budgets $a,b\ge0$, require
+\[
+ \operatorname{rank}A_3\le N^{a+o(1)},\qquad
+ \operatorname{rank}A_1,\operatorname{rank}A_2\le N^{b+o(1)}.
+\]
+Zero matrices are permitted. Attainability means that for every
+positive exponent slack such identities exist for all sufficiently
+large integers $N$.
+
+\begin{theorem}[Three-type asymmetric frontier]\label{thm:three-allocation}
+Assume the Euclidean spectral-price theorem and the integral shifted
+crossing theorem in the November 24, 2026 OpenAI manuscript. Over
+every field, the allocation $(a,b)$ is attainable if and only if
+\[
+ a\ge2u+v
+ \quad\hbox{or}\quad
+ (a-v)_+^2+b^2\ge4u^2+v^2.
+\]
+The same region holds for algebraic border decompositions over the
+algebraic closure of the field. Equivalently,
+\[
+ b_{\min}(a)=
+ \begin{cases}
+ \sqrt{4u^2+v^2},&0\le a\le v,\\
+ \sqrt{4u^2+v^2-(a-v)^2},&v<a<2u+v,\\
+ 0,&a\ge2u+v.
+ \end{cases}
+\]
+\end{theorem}
+
+\begin{proof}[Necessity]
+Write the target as three independent identity wires of rates
+$u,u,v$. For $0\le h\le2u$ choose weighted terminal directions
+\[
+ w_1=\left(\sqrt{u^2-h^2/4},-h/2\right),\quad
+ w_2=\left(-\sqrt{u^2-h^2/4},-h/2\right),\quad
+ w_3=(0,v).
+\]
+These have lengths $u,u,v$. Put the endpoints of wire $i$ at
+$\pm w_i/\lVert w_i\rVert$. The three permitted cut directions
+have weighted signed sums
+\[
+ w_1+w_2-w_3=(0,-h-v),
+\]
+and
+\[
+ -w_1+w_2+w_3,
+ \qquad w_1-w_2+w_3,
+\]
+whose respective lengths are
+\[
+ h+v,\qquad
+ \sqrt{4u^2+v^2-h^2},\qquad
+ \sqrt{4u^2+v^2-h^2}.
+\]
+The asymptotic vector obstruction says that at least one preferred
+rank exponent must be at least the corresponding length, for every
+$h$. Suppose $a<2u+v$ and
+$(a-v)_+^2+b^2<4u^2+v^2$. There exists $h\in[0,2u]$ with
+\[
+ h+v>a,\qquad \sqrt{4u^2+v^2-h^2}>b.
+\]
+Indeed, choose $h$ slightly larger than $(a-v)_+$; if $a<v$ one
+may take $h=0$, and if $a=v$ take a sufficiently small positive
+$h$. This contradicts the vector obstruction. The uniform spectral
+sublevel argument extends the contradiction to the fixed-format
+Zariski closure.
+\end{proof}
+
+\begin{proof}[Sufficiency]
+If $a\ge2u+v$, take $A_3=I_{d_N^2e_N}$ and $A_1=A_2=0$.
+Partial transposition fixes the identity.
+
+Suppose $0\le a\le v$. Omit $A_3$ as well. The remaining two cuts
+agree on the third wire and differ on the first two. Group the
+first two identity wires with opposite endpoint orientations into
+one wire of rate $2u$, leaving the third wire of rate $v$. The balanced crossing identity gives the
+two desired terms, each of exponent $\sqrt{4u^2+v^2}$.
+
+Finally suppose $v<a<2u+v$. Put
+\[
+ h=a-v\in(0,2u),\qquad k=\sqrt{4u^2-h^2}>0.
+\]
+The shifted crossing identity on the first two wires supplies two
+rank-index factorizations, of exponents $h$ and $k$, on their two
+transversal cuts. Tensor both terms with the third identity wire.
+Route the rate-$h$ branch entirely across the distinguished third
+cut: its preferred rank exponent is $h+v=a$. This branch produces
+no ordinary-type term. Fuse the rate-$k$ rank index with the third
+wire by balanced crossing. Its two output cuts are precisely the
+remaining permitted singleton partial-transpose types, and their
+rank exponents are
+\[
+ \sqrt{k^2+v^2}=\sqrt{4u^2+v^2-(a-v)^2}.
+\]
+All crossings have positive interior output exponents. The source
+identities and their rank factorizations are integral. Padding the
+fixed input rates by arbitrarily small positive amounts and then
+restricting coordinates yields the prescribed integer dimensions;
+continuity controls all exponent slack. This proves attainability
+over every field. Exact identities also give border upper bounds.
+\end{proof}
+
+\paragraph{Novelty relative to the repository.}
+The package \texttt{partial\_transpose\_rank} \cite{ProveIt} already proves the
+equal-budget diagonal intersection
+\[
+ a=b=\frac{v+\sqrt{v^2+8u^2}}{2}.
+\]
+The result above determines the entire allocation curve, including
+the plateau $a\le v$ and the jump from the limiting value $v$ to
+zero at $a=2u+v$. For $u=v=1$ it gives
+\[
+ b_{\min}(a)=\sqrt5\ (0\le a\le1),\qquad
+ b_{\min}(a)=\sqrt{5-(a-1)^2}\ (1<a<3),
+\]
+and $b_{\min}(a)=0$ for $a\ge3$.
+
+\subsection{An explicit finite-dimensional lower bound}
+
+Let $d,e\ge2$, $\ell=\log_2d$, $m=\log_2e$, and
+$L=2\ell+m$. Suppose
+\[
+ I_{d^2e}=A_1^{\Gamma_1}+A_2^{\Gamma_2}+A_3^{\Gamma_3}.
+\]
+Put
+\[
+ a=\log_2\max(1,\operatorname{rank}A_3),\qquad
+ b=\log_2\max(1,\operatorname{rank}A_1,
+                       \operatorname{rank}A_2).
+\]
+For $0\le h\le2\ell$ set
+\[
+ p=h+m,\qquad q=\sqrt{4\ell^2+m^2-h^2},\qquad
+ W_h=\frac h\ell+2\sqrt{2-\frac h\ell}.
+\]
+The corresponding six-terminal placement lies in the plane. Its
+normalized mean width equals half the convex-hull perimeter, hence
+is $W_h\le3$. The formula includes the degenerate endpoints by
+continuity. The two-hub spectral estimate gives
+\[
+ 1\le
+ 2^{-(p-a)_+^2/(LW_h)}
+ +2\,2^{-(q-b)_+^2/(LW_h)}.
+\]
+Consequently, with
+\[
+ D=\sqrt{3L\log_2 3},
+\]
+at every $h$ at least one of $a+D\ge p$ and $b+D\ge q$
+holds. Therefore every exact or border allocation satisfies
+\[
+ a+D\ge2\ell+m
+ \quad\hbox{or}\quad
+ (a+D-m)_+^2+(b+D)^2\ge4\ell^2+m^2.
+\]
+To verify the last implication, if $a+D<2\ell+m$, choose $h$
+strictly above $(a+D-m)_+$ and let it decrease to that endpoint.
+When $a+D<m$, $h=0$ already suffices. This is an explicit
+$O(\sqrt{\log N})$ error in logarithmic rank relative to the sharp
+asymptotic frontier. No analytic continuity of spectral points is
+needed for the border statement.
+

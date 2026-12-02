@@ -1,0 +1,88 @@
+% Independently audited sections. These use only standard AMS notation.
+% Assumptions: m>=2, q>=2, and the exact tree formula established earlier.
+\section{Sharp finite-power asymptotics}
+Fix integers $m\ge2$ and $q\ge2$. Let $X$ be the direct sum, at all
+$m+1$ parties, of the $m$ single-edge $q$-dimensional wire tensors on
+a fixed tree with $m$ edges. Write
+\[
+ Q_n=\operatorname{Q}(X^{\otimes n})
+     =\operatorname{PR}(X^{\otimes n})
+     =\sum_{k_1+\cdots+k_m=n}
+       \frac{n!}{k_1!\cdots k_m!}\,q^{\min_i k_i},
+ \qquad C=mq^{1/m}.
+\]
+For $L\ge0$, define
+\[
+ A_m(L)=\#\{(l_1,\ldots,l_m)\in\mathbb Z_{\ge0}^m:
+             l_1+\cdots+l_m=L,\ \min_i l_i=0\}.
+\]
+Stars and bars, followed by subtraction of the tuples all of whose
+coordinates are positive, gives
+\[
+ A_m(L)=\binom{L+m-1}{m-1}-\binom{L-1}{m-1},
+\]
+where the second term is zero when $L<m$. In particular $A_m(0)=1$.
+
+\begin{theorem}[Periodic leading constant]\label{thm:tree-prefactor}
+For every residue $r\in\{0,\ldots,m-1\}$, as $n\to\infty$ with
+$n\equiv r\pmod m$,
+\[
+ Q_n\sim c_{m,q,r}\,n^{-(m-1)/2}C^n,
+\]
+where the positive constant is
+\[
+ c_{m,q,r}
+ =\frac{m^{m/2}}{(2\pi)^{(m-1)/2}}q^{-r/m}
+   \sum_{s=0}^{\infty}q^{-s}A_m(ms+r).
+\]
+Consequently $Q_n/C^n\to0$, although $Q_n^{1/n}\to C$.
+\end{theorem}
+
+\begin{proof}
+Write $n=mt+r$. Classify the count vectors by their minimum
+$\min_i k_i=t-s$, where $0\le s\le t$, and put
+$l_i=k_i-(t-s)$. Then $l_i\ge0$, their minimum is zero, and
+$\sum_i l_i=ms+r$. Thus
+\[
+ \frac{n^{(m-1)/2}Q_n}{C^n}
+ =q^{-r/m}\sum_{s=0}^{t}q^{-s}
+    \sum_{\substack{l_i\ge0,\ \min_i l_i=0\\
+                     \sum_i l_i=ms+r}}
+ \frac{n^{(m-1)/2}}{m^n}
+ \frac{n!}{\prod_i(t-s+l_i)!}.
+\]
+For each fixed $s$ and each fixed tuple in its inner sum, write
+$t-s+l_i=n/m+z_i$, where $z_i=l_i-s-r/m$ and $\sum_i z_i=0$.
+Stirling's formula gives
+\[
+ \frac{n^{(m-1)/2}}{m^n}
+ \frac{n!}{\prod_i(n/m+z_i)!}
+ \longrightarrow
+ \frac{m^{m/2}}{(2\pi)^{(m-1)/2}}.
+\]
+There is a uniform bound for these normalized multinomial
+coefficients, over all count vectors and all sufficiently large $n$.
+Indeed, transferring one unit from a coordinate at least two larger
+than another increases the multinomial coefficient; hence its maximum
+occurs at a balanced tuple. Stirling's formula at that balanced tuple
+gives the required bound, uniformly over the finitely many residues.
+The number of inner terms is $A_m(ms+r)=O_m((s+1)^{m-1})$.
+The series $\sum_{s\ge0}q^{-s}(s+1)^{m-1}$ converges. Extend the
+summand by zero for $s>t$ and apply dominated convergence. This proves
+the asserted formula and all its consequences.
+\end{proof}
+
+For $m=2$ the constants simplify to
+\[
+ c_{2,q,0}=\sqrt{\frac2\pi}\frac{q+1}{q-1},
+ \qquad
+ c_{2,q,1}=\sqrt{\frac2\pi}\frac{2\sqrt q}{q-1}.
+\]
+They are different for every $q>1$: the even and odd powers have
+different leading constants. More generally, the displayed series
+is an elementary rational function of $q$, multiplied by $q^{-r/m}$
+and the universal factor $m^{m/2}(2\pi)^{-(m-1)/2}$, because
+$A_m(ms+r)$ is polynomial in $s$ apart from a possible term at $s=0$.
+The polynomial loss comes from the rarity of nearly balanced type
+counts; it is not visible in the regularized exponent alone.
+

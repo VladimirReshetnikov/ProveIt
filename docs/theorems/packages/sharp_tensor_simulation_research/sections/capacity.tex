@@ -1,0 +1,313 @@
+\section{A sharp finite-party capacity comparison}\label{sec:capacity}
+
+The geometric-median formula for tensor format capacity and the
+fractional-matching formula for graph format capacity are imported from
+\cite[Theorem~3.24]{Zhou}; their underlying extension principle is proved
+in~\cite{OAI}.  Our purpose here is to determine their sharp quantitative
+separation, including the effect of allowing shared labels of every arity.
+The proof uses the classical ball-expansion phenomenon.  Gr\"unbaum proved
+the sharp Euclidean expansion constant~\cite[Theorem~3]{Grunbaum}, and
+Joharinad and Jost proved the dimension-free $\sqrt2$ bound for complete
+CAT(0) spaces~\cite[Theorem~3.3]{JoharinadJost}.  We give the finite-family
+argument in full, so the precise dependence on the number of parties and
+all weighted-budget cases are explicit.
+
+\subsection{A finite-family ball-expansion inequality}
+
+Recall $\lambda_k=\sqrt{2(k-1)/k}$ from~\eqref{eq:lambda}.
+
+\begin{lemma}[Weighted expansion of finitely many balls]\label{lem:balls}
+Let $x_1,\ldots,x_k$ lie in a complete CAT(0) space $X$, and let
+$\rho_1,\ldots,\rho_k\ge0$ satisfy
+\[
+             d(x_i,x_j)\le\rho_i+\rho_j\qquad(i\ne j).
+\]
+There is a point $z\in X$ such that
+\[
+             d(z,x_i)\le\lambda_k\rho_i\qquad(1\le i\le k).
+\]
+The coefficient $\lambda_k$ cannot be decreased, even when $X$ is a
+Euclidean space.  If the points lie in a Euclidean space of dimension
+$d\ge1$, the coefficient can be replaced by
+$\lambda_{\min\{k,d+1\}}$.
+\end{lemma}
+
+\begin{proof}
+If some $\rho_i$ is zero, the point $z=x_i$ satisfies every inequality
+with coefficient one.  Assume henceforth that all radii are positive, and
+define
+\[
+ f_i(z)=\frac{d(z,x_i)^2}{\rho_i^2},\qquad
+ f(z)=\max_i f_i(z),\qquad c=\min_i\rho_i^{-2}>0.
+\]
+The CAT(0) squared-distance inequality implies
+\[
+ f([y,z]_s)\le(1-s)f(y)+sf(z)-c s(1-s)d(y,z)^2
+                 \qquad(0\le s\le1).
+\]
+In particular, $f$ attains its minimum.  Indeed, if $a=\inf f$ and
+$f(y),f(z)\le a+\varepsilon$, the midpoint inequality gives
+$d(y,z)^2\le4\varepsilon/c$.  A minimizing sequence is therefore Cauchy;
+completeness and continuity provide a minimizer $z_*$.  Write
+$t^2=f(z_*)$.
+
+We next obtain supporting weights without assuming that $X$ is locally
+compact.  The upper image
+\[
+ U=\{u\in\R^k:\text{some }z\in X\text{ satisfies }f_i(z)\le u_i
+                         \text{ for every }i\}
+\]
+is convex, by geodesic convexity of the $f_i$.  It is disjoint from the
+open convex set $V=\{v\in\R^k:v_i<t^2\text{ for every }i\}$.
+Separation of these two convex sets yields nonnegative weights
+$\theta_i$, with $\sum_i\theta_i=1$, such that
+\begin{equation}\label{eq:ball-support}
+               \sum_i\theta_i f_i(z)\ge t^2
+                         \qquad(z\in X).
+\end{equation}
+The separating normal is nonnegative because $U$ is upward closed;
+its supremum on $V$ is then $t^2\sum_i\theta_i$.  At $z_*$ every
+$f_i(z_*)\le t^2$, so equality holds in~\eqref{eq:ball-support}.
+Consequently $\theta_i>0$ only for active indices satisfying
+$d(z_*,x_i)=t\rho_i$.  This separation argument does not require $U$
+to be closed.
+
+Set
+\[
+ Z=\sum_i\frac{\theta_i}{\rho_i^2},\qquad
+ \alpha_i=\frac{\theta_i}{Z\rho_i^2},\qquad
+ E(z)=\sum_i\alpha_i d(z,x_i)^2.
+\]
+Thus $\sum_i\alpha_i=1$, and $z_*$ minimizes $E$.
+The CAT(0) variance inequality is
+\begin{equation}\label{eq:ball-variance}
+                    E(y)\ge E(z_*)+d(y,z_*)^2.
+\end{equation}
+For clarity, this follows directly by applying the squared-distance
+inequality to $E([z_*,y]_s)$, using its minimality at $z_*$, dividing
+by $s$, and letting $s\downarrow0$.  Averaging
+\eqref{eq:ball-variance} over $y=x_j$ with weights $\alpha_j$ gives
+\[
+             E(z_*)\le\sum_{i<j}\alpha_i\alpha_jd(x_i,x_j)^2.
+\]
+
+Let $m$ be the number of positive $\alpha_i$, and abbreviate
+\[
+ D=\sum_i\alpha_i\rho_i^2,\qquad
+ R=\sum_i\alpha_i\rho_i,\qquad
+ A=\sum_i\alpha_i^2\rho_i^2.
+\]
+If $m=1$, minimality of $E$ gives $z_*=x_i$ for its single active
+index; activity then implies $t=0$.  Otherwise $m\ge2$.  Activity,
+the variance estimate, and the pairwise hypotheses imply
+\begin{align*}
+ t^2D
+ &=E(z_*)\\
+ &\le\sum_{i<j}\alpha_i\alpha_jd(x_i,x_j)^2\\
+ &\le\sum_{i<j}\alpha_i\alpha_j(\rho_i+\rho_j)^2
+   =D+R^2-2A.
+\end{align*}
+Cauchy--Schwarz gives $A\ge R^2/m$ and $R^2\le D$.  Since
+$1-2/m\ge0$, it follows that
+\[
+ t^2D\le D+(1-2/m)R^2
+       \le(2-2/m)D\le(2-2/k)D.
+\]
+This proves the asserted coefficient.
+
+In Euclidean dimension $d$, the ordinary subgradient condition at the
+minimizer says that zero lies in the convex hull of the gradients of the
+active $f_i$.  Carath\'eodory's theorem permits supporting weights on at
+most $d+1$ of them.  The same calculation therefore gives the stated
+dimension refinement.  Finally, take the vertices of a regular
+$(k-1)$-simplex of side length one and set every $\rho_i=1/2$.
+Its circumradius is $\sqrt{(k-1)/(2k)}$, which is also its minimum
+enclosing radius.  The required expansion coefficient is exactly
+$\lambda_k$.  The same example with $d+1$ vertices gives sharpness
+of the Euclidean dimension bound.
+\end{proof}
+
+\subsection{Arbitrary tensors, graphs, and shared labels}
+
+Fix a compatible spectral price system $H$, sites
+$x=(x_1,\ldots,x_k)$ in a complete CAT(0) realization, and nonnegative
+local budgets $w=(w_1,\ldots,w_k)$.  Write $d_{ij}=d(x_i,x_j)$ and
+let $\delta(S)$ be the price of a binary common label on the sites
+indexed by $S\subseteq[k]$.  The imported format-capacity identity is
+\begin{equation}\label{eq:capacity-median}
+ \cC_H(x;w)=\inf_{z}\sum_{i=1}^k w_i d(z,x_i).
+\end{equation}
+Here $\cC_H$ is the supremum of $H(T;x)/h$ over nonzero tensors with
+local dimensions at most $\lfloor2^{hw_i}\rfloor$, at integer scales
+$h\ge1$.  The infimum in~\eqref{eq:capacity-median} is attained in
+the realization supplied by the imported theorem.
+
+The two structured capacities are the finite linear programs
+\begin{align}
+ \cG(x;w)
+ &=\max\left\{\sum_{i<j}a_{ij}d_{ij}:
+         a_{ij}\ge0,\ \sum_{j\ne i}a_{ij}\le w_i\right\},
+                  \label{eq:capacity-graph}\\
+ \cB_H(x;w)
+ &=\max\left\{\sum_{\substack{S\subseteq[k]\\|S|\ge2}}
+                    a_S\delta(S):
+         a_S\ge0,\ \sum_{S\ni i}a_S\le w_i\right\}.
+                  \label{eq:capacity-label}
+\end{align}
+The first uses pairwise wires.  The second allows independent common
+labels on arbitrary subsets of parties.  Its budget counts incident
+source dimensions \emph{before} applying site-local linear maps.
+More precisely, labels of sizes $q_S$ are admissible at scale $h$ when
+$\sum_{S\ni i}\log_2q_S\le hw_i$ for every $i$.  Their price is
+$\sum_S\delta(S)\log_2q_S$; local maps can only decrease it.
+Conversely, rounding an allocation down to
+$q_S=2^{\lfloor ha_S\rfloor}$ proves that the linear-program value is
+the asymptotic capacity of these resources, over every field.
+
+\begin{theorem}[Sharp capacity sandwich]\label{thm:capacity}
+For every $k\ge2$, every spectral price system over every field, and
+every nonnegative local budget vector,
+\begin{equation}\label{eq:capacity-sandwich}
+ \cG(x;w)\ \le\ \cB_H(x;w)\ \le\ \cC_H(x;w)
+       \ \le\ \lambda_k\cG(x;w)
+       \ \le\ \lambda_k\cB_H(x;w).
+\end{equation}
+The coefficient $\lambda_k$ is sharp for both structured capacities.
+For placements on a Euclidean flat of dimension $d\ge1$, replace it by
+$\lambda_{\min\{k,d+1\}}$; this bound is also sharp.
+\end{theorem}
+
+\begin{proof}
+Since a two-party common label is a wire, pair allocations are permitted
+in~\eqref{eq:capacity-label}, giving $\cG\le\cB_H$.
+A star of binary wires from any center $z$ supplies the binary common
+label on $S$.  Price monotonicity therefore gives
+\[
+                   \delta(S)\le\sum_{i\in S}d(z,x_i).
+\]
+For every feasible label allocation,
+\[
+ \sum_Sa_S\delta(S)
+ \le\sum_i\left(\sum_{S\ni i}a_S\right)d(z,x_i)
+ \le\sum_iw_i d(z,x_i).
+\]
+Taking the infimum in~\eqref{eq:capacity-median} proves
+$\cB_H\le\cC_H$.
+
+Linear-programming duality gives
+\begin{equation}\label{eq:capacity-radius-dual}
+ \cG(x;w)=
+ \min\left\{\sum_iw_i\rho_i:
+       \rho_i\ge0,\ \rho_i+\rho_j\ge d_{ij}\ (i\ne j)\right\}.
+\end{equation}
+Both programs are feasible, and the primal is bounded, so the dual
+optimum is attained, including when some budgets vanish.  Apply
+Lemma~\ref{lem:balls} to an optimal radius vector.  Its center satisfies
+\[
+ \cC_H(x;w)\le\sum_iw_i d(z,x_i)
+       \le\lambda_k\sum_iw_i\rho_i
+       =\lambda_k\cG(x;w).
+\]
+The final inequality follows from $\cG\le\cB_H$.
+On a Euclidean flat, use the dimension refinement of the ball lemma.
+Proposition~\ref{prop:simplex} below supplies sharpness, including when
+all shared-label arities are allowed.
+\end{proof}
+
+\begin{remark}
+Only sites with positive budgets need be retained.  Thus $\lambda_k$
+may be replaced by $\lambda_s$, where $s\ge2$ is their number; if
+$s\le1$, all three capacities vanish.  The theorem is a statement about
+capacity at one price system.  Converting it into a uniform synthesis
+statement or a circuit-complexity comparison requires a further
+argument: an optimizing graph allocation may depend on the spectral
+point.  The graph-catalog construction below supplies that argument.
+\end{remark}
+
+\subsection{A sharp example that survives every shared-label arity}
+
+For the rest of this subsection, use the Euclidean spectral prices of
+\cite{OAI}.  Their common-label price is the normalized Gaussian mean
+width
+\begin{equation}\label{eq:width-gaussian}
+ W(S)=\sqrt{2\pi}\,\mathbb E\max_{x\in S}\ip{G}{x},
+\end{equation}
+where $G$ is a standard Gaussian in any Euclidean space containing $S$.
+This normalization assigns a segment its length.
+
+\begin{proposition}[Regular-simplex capacities]\label{prop:simplex}
+For $k\ge2$, take the vertices of a regular $(k-1)$-simplex of side
+length one,
+\[
+ x_i=\frac{1}{\sqrt2}
+       \left(e_i-\frac1k\mathbf1\right)\in\R^k,
+                    \qquad 1\le i\le k,
+\]
+and give every party unit budget.  Then
+\begin{equation}\label{eq:simplex-capacities}
+ C_k:=\cC_H(x;\mathbf1)=\sqrt{\frac{k(k-1)}2},
+ \qquad
+ G_k:=\cG(x;\mathbf1)=\cB_H(x;\mathbf1)=:B_k=\frac{k}{2}.
+\end{equation}
+Consequently $C_k/G_k=C_k/B_k=\lambda_k$.
+If $Z_1,\ldots,Z_k$ are independent standard normal variables, the
+price of the common binary label on all parties is
+\begin{equation}\label{eq:simplex-width}
+                 W_k=\sqrt\pi\,
+                       \mathbb E\max_{1\le i\le k}Z_i.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Each vertex has norm $R_k=\sqrt{(k-1)/(2k)}$, and their sum is zero.
+The convex function $z\mapsto\sum_i\norm{z-x_i}$ has zero gradient
+at the origin.  Thus its minimum is $kR_k$, proving the first formula.
+Every edge has length one, and every feasible graph allocation has
+total edge weight at most $k/2$.  Equality is achieved by giving every
+edge weight $1/(k-1)$.  Hence $G_k=k/2$.
+
+It remains to show that labels shared among larger subsets do not
+improve this value.  For any $s$-vertex subset $S$, join its vertices
+in a cyclic order, counting a segment twice when $s=2$.  For every
+linear projection, twice its range on $S$ is at most the total
+variation along this closed polygon.  Since
+\[
+ \mathbb E\,\bigl|\ip{G}{v}\bigr|
+             =\sqrt{\frac2\pi}\,\norm{v}
+ \quad\hbox{and}\quad
+ \mathbb E\left(\max_{x\in S}\ip{G}{x}
+             -\min_{x\in S}\ip{G}{x}\right)
+             =2\mathbb E\max_{x\in S}\ip{G}{x},
+\]
+equation~\eqref{eq:width-gaussian} yields
+\begin{equation}\label{eq:width-cycle}
+                  W(S)\le\frac12
+                     \sum_{\text{cycle edges }uv}\norm{u-v}
+                         =\frac{s}{2}.
+\end{equation}
+Therefore every feasible allocation of arbitrary shared labels obeys
+\[
+ \sum_Sa_SW(S)
+       \le\frac12\sum_S|S|a_S
+       =\frac12\sum_i\sum_{S\ni i}a_S
+       \le\frac{k}{2}.
+\]
+Since pair resources already attain $k/2$, this proves $B_k=G_k$.
+
+Finally,
+\[
+ \ip{G}{x_i}=\frac{Z_i-\overline Z}{\sqrt2},\qquad
+                   \overline Z=\frac1k\sum_jZ_j.
+\]
+The common shift has expectation zero, so substituting in
+\eqref{eq:width-gaussian} gives~\eqref{eq:simplex-width}.
+\end{proof}
+
+\begin{remark}
+For $k=3$, $W_3=3/2$, $C_3=\sqrt3$, and $B_3=G_3=3/2$.
+The gap $2/\sqrt3$ for pair resources is already illustrated in
+\cite{Zhou}.  The sharp finite-party theorem, the persistence of its
+extremal gap after allowing every shared-label arity, and the synthesis
+and circuit consequences proved here are the extensions under study.
+\end{remark}
+

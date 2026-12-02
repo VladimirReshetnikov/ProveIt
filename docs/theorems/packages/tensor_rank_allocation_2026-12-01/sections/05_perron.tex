@@ -1,0 +1,236 @@
+% New derivation: optimal Euclidean obstruction for three unequal wires.
+% This is a section fragment for the parent manuscript, not a standalone paper.
+\section{An exact Perron law for the geometric obstruction}
+Let $a,b,c>0$, put $S=a^2+b^2+c^2$, and let $\rho$ be the unique
+positive root exceeding $\sqrt S$ of
+\[
+ f(z)=z^3-Sz-2abc=0.
+\]
+Equivalently, $\rho$ is the Perron root of
+\[
+ \begin{pmatrix}0&a&b\\a&0&c\\b&c&0\end{pmatrix}.
+\]
+The equivalence follows by expanding its characteristic polynomial;
+positivity and uniqueness also follow directly from
+$f(\sqrt S)<0$ and $f'(z)>0$ for $z\ge\sqrt S$.
+
+\begin{theorem}[Sharp Euclidean obstruction for three unequal wires]\label{thm:perron}
+For vectors $v_1,v_2,v_3$ of lengths $a,b,c$, respectively, define
+\[
+ p_1=\|-v_1+v_2+v_3\|,\quad
+ p_2=\|v_1-v_2+v_3\|,\quad
+ p_3=\|v_1+v_2-v_3\|.
+\]
+Then
+\[
+ \max_{v_i:\,\|v_i\|=a_i}\min\{p_1,p_2,p_3\}=\rho,
+ \qquad (a_1,a_2,a_3)=(a,b,c).
+\]
+The maximizing Gram matrix is unique. It has diagonal
+$(a^2,b^2,c^2)$ and every off-diagonal entry equal to $-q$, where
+$q>0$ is the unique solution of
+\[
+ 2q^3+Sq^2=a^2b^2c^2,
+ \qquad \rho^2=S+2q.
+\]
+It has rank two, so a planar placement suffices.
+\end{theorem}
+\begin{proof}
+The function on the left of the equation defining $q$ is strictly
+increasing from zero to infinity. Equivalently, $q$ is the unique root
+of
+\[
+ q\left(\frac1{a^2+q}+\frac1{b^2+q}+\frac1{c^2+q}\right)=1.
+\]
+Let $D_0=\operatorname{diag}(a^2+q,b^2+q,c^2+q)$ and set
+$G_*=D_0-q\mathbf1\mathbf1^{\mathsf T}$.
+Weighted Cauchy--Schwarz shows $G_*\succeq0$; the displayed equation
+shows its kernel is the span of the positive vector
+\[
+ h=(h_1,h_2,h_3),\qquad h_i=(a_i^2+q)^{-1}.
+\]
+As $D_0$ is positive definite and the perturbation has rank one,
+$G_*$ has rank two. A planar Gram realization has all three squared
+signed sums equal to $S+2q$. Set $r=\sqrt{S+2q}$. The equation for $q$
+gives $q^2r^2=a^2b^2c^2$, hence $qr=abc$ and
+$r^3-Sr=2qr=2abc$. Thus $r=\rho$.
+
+For the reverse inequality, put
+\[
+ D=h_1h_2+h_1h_3+h_2h_3,\qquad
+ \lambda_i=\frac12\left(1-\frac{h_jh_k}{D}\right),
+ \quad\{i,j,k\}=\{1,2,3\}.
+\]
+Every $\lambda_i$ is positive and their sum is one. For any competing
+Gram matrix $G\succeq0$ with the specified diagonal, direct expansion gives
+\[
+ \sum_i\lambda_i p_i^2
+ =S-\frac2D\sum_{j<k}h_jh_kG_{jk}
+ =S+\frac{\sum_i a_i^2h_i^2-h^{\mathsf T}Gh}{D}.
+\]
+Since $G_*h=0$, one has $\sum_i a_i^2h_i^2=2qD$. Consequently
+\[
+ \sum_i\lambda_i p_i^2=\rho^2-\frac{h^{\mathsf T}Gh}{D}
+ \le\rho^2.
+\]
+In particular $\min_i p_i\le\rho$. If the minimum equals $\rho$,
+strict positivity of all $\lambda_i$ forces $p_i^2=\rho^2$ for all
+$i$. Writing $B_i=G_{jk}$ for the opposite off-diagonal entry yields
+$p_i^2=S+4B_i-2\sum_j B_j$, so all $B_i$ coincide and equal $-q$.
+This proves uniqueness.
+\end{proof}
+
+\paragraph{Explicit coordinates.}
+The optimizing placement does not require a numerical eigendecomposition.
+Since $q<ab$, put $s=\sqrt{b^2-q^2/a^2}>0$ and take
+\[
+ v_1=(a,0),\qquad v_2=(-q/a,s),\qquad
+ v_3=\left(-q/a,-\frac{q(1+q/a^2)}s\right).
+\]
+The inequality $q<ab$ follows by evaluating
+$2x^3+Sx^2-a^2b^2c^2$ at $x=ab$, where its value is
+$a^2b^2(a+b)^2>0$.
+The displayed vectors have all pairwise inner products $-q$;
+the equation for $q$ gives $\|v_3\|^2=c^2$.
+
+\paragraph{Tensor consequence.}
+Accept the Euclidean-price and fixed-format closure inputs of the
+source. If the three wire dimensions satisfy
+$d_i=N^{a_i+o(1)}$, and the product of their identity tensors is a sum
+of three tensors of flattening ranks at most $N^{r+o(1)}$ on the three
+nonconstant sign cuts (the ordinary sign cut is forbidden), then
+\[
+ r\ge\rho.
+\]
+Indeed the optimizing Gram realization in the theorem, divided
+componentwise by $a_i$, gives unit terminal directions. At that
+placement every allowed cut has signed-sum length $\rho$.
+The asymptotic vector obstruction then gives the bound.
+This holds over every field and for prescribed algebraic border
+rank budgets. The theorem computes the optimum of this geometric
+lower-bound method; it does not assert that the lower bound is always
+attainable by tensor decompositions.
+
+\paragraph{Finite version.}
+For actual dimensions $d_i\ge2$, replace $a_i$ by $\log_2d_i$,
+let $\rho$ be the associated root, and put $A=a+b+c$.
+For any exact or prescribed-border three-cut decomposition with
+preferred ranks $r_i$, set $\ell_i=\log_2\max(1,r_i)$.
+The planar optimizing placement and the two-hub price estimate give
+\[
+ \sum_{i=1}^3
+ 2^{-(\rho-\ell_i)_+^2/(AW)}\ge1,
+ \qquad
+ W=W(\{\pm v_i/a_i:1\le i\le3\}).
+\]
+The positive kernel vector shows that the three unit terminal directions
+surround the origin, and their pairwise angles are obtuse. In the
+centrally symmetric hexagon of their positive and negative copies,
+each adjacent chord therefore joins $v_i/a_i$ to $-v_j/a_j$ for
+some $i\ne j$. Each such chord length occurs twice. Consequently
+\[
+ W=\sum_{i<j}\sqrt{2-\frac{2q}{a_i a_j}}\le3.
+\]
+For the last inequality, the six successive central angles of an
+inscribed hexagon sum to $2\pi$; Jensen's inequality for
+$2\sin(\theta/2)$ bounds its perimeter by $6$.
+In particular
+\[
+ \max_i\ell_i\ge\rho-\sqrt{3A\log_2 3}.
+\]
+The exact polygonal value of $W$ may replace $3$.
+
+\paragraph{Rigidity and quantitative stability.}
+For a competing placement suppose $p_i^2\ge\rho^2-\varepsilon$ for
+all $i$. The proof gives
+\[
+ h^{\mathsf T}Gh\le D\varepsilon,
+ \qquad
+ -\varepsilon\le p_i^2-\rho^2
+ \le\frac{1-\lambda_i}{\lambda_i}\varepsilon.
+\]
+Since
+$G_{jk}=S/2-(p_j^2+p_k^2)/4$, every off-diagonal entry differs from
+$-q$ by at most $\varepsilon/(2\lambda_{\min})$, where
+$\lambda_{\min}=\min_i\lambda_i$. Thus near-optimal geometric
+certificates have quantitatively close Gram matrices.
+
+\paragraph{The exact cost of a specified two-stage fusion template.}
+Fix the following rate template. First decompose the two wires of rates
+$a,b$ on their two crossing cuts, with preferred-rank exponents $h,k$.
+After adjoining the rate-$c$ wire, route the $h$-child entirely across
+one allowed cut and balanced-cross the $k$-child with that wire to
+produce the other two allowed cuts. Zero children are allowed.
+The resulting common exponent is bounded by
+\[
+ \max\{h+c,\sqrt{k^2+c^2}\}.
+\]
+The same formula gives the rate accounting when a child vanishes:
+its spurious contribution is at most the cost of the nonzero branch.
+For the curved part of the two-cut frontier, the optimal candidate is
+\[
+ R_c=\frac{c+\sqrt{c^2+4(a^2+b^2)}}2.
+\]
+Its first child has rate $R_c-c$ and its other child has squared rate
+$2(a^2+b^2)-(R_c-c)^2$. The first child can be placed entirely in one
+allowed cut; balanced crossing of the second child with the third wire
+produces the other two allowed cuts, each at rate $R_c$.
+The first shift is $\delta=-c(R_c-c)$, which lies strictly between
+$-(a^2+b^2)$ and zero. Thus the source crossing constraints always
+permit these rates, and this is a valid upper construction over every
+field. Its loss has the exact identity
+\[
+ f(R_c)=c(a-b)^2.
+\]
+Both $R_c$ and $\rho$ exceed $\sqrt S$, so $f$ is strictly increasing
+between them. Therefore $R_c\ge\rho$, with equality precisely when
+$a=b$. More quantitatively,
+\[
+ \frac{c(a-b)^2}{3R_c^2-S}
+ \le R_c-\rho
+ \le\frac{c(a-b)^2}{3\rho^2-S}.
+\]
+These follow from the mean-value theorem and monotonicity of $f'$.
+The analogous assertions hold after permuting the three rates.
+
+The first-stage frontier also has corners. In particular, omitting the
+$h$-child and retaining the entire first pair on the other cut gives
+\[
+ G_c=\sqrt{(a+b)^2+c^2}.
+\]
+This can improve $R_c$ when $c$ is large. The exact two-cut allocation
+law (Theorem~\ref{thm:two-classes} with $m=2$, already in
+\cite[\texttt{thm:two}]{ProveIt}) states that the allowed first-stage rates satisfy
+\[
+ h\ge a+b\quad\text{or}\quad k\ge a+b
+ \quad\text{or}\quad h^2+k^2\ge2(a^2+b^2).
+\]
+On the first two regions the minimum template costs are respectively
+$a+b+c$ and $G_c$. On the third region decreasing $h$ increases the
+least possible $\sqrt{k^2+c^2}$, while $h+c$ increases with $h$.
+Equating the two gives $h=R_c-c$ and the minimum $R_c$.
+Therefore the best common exponent certified by this specified
+two-stage rate template is exactly
+\[
+ \boxed{\min\{R_c,G_c\}.}
+\]
+One may also characterize the switch:
+\[
+ R_c\le G_c\quad\Longleftrightarrow\quad
+ c|a-b|\le2ab.
+\]
+Indeed $R_c^2-G_c^2=c(R_c-c)-2ab$, and
+$h=R_c-c$ is the positive solution of $h^2+ch=a^2+b^2$.
+Substitution of $h=2ab/c$ proves the equivalence.
+
+Finally,
+\[
+ f(G_c)=2ab(G_c-c)>0.
+\]
+Since $G_c>\sqrt S$, this gives $G_c>\rho$ for every positive
+triple. Consequently the best certified exponent over the three orders of
+this entire specified rate template is strictly larger than the geometric
+bound $\rho$ whenever $a,b,c$ are pairwise distinct. If two rates
+coincide, choosing them for the first crossing attains $\rho$.
+This is a limitation of the specified template, not an impossibility
+statement for more general tensor constructions.

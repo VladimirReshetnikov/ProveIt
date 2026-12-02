@@ -1,0 +1,792 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\ups}{\upsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\Xp}{X^{+}}
+\newcommand{\Xm}{X^{-}}
+\DeclareMathOperator{\Diag}{Diag}
+
+\title{Uncrossing wires with few cut types\\[2pt]
+\large Simultaneous pieces, a semidefinite bound and Hadamard families}
+\author{}
+\date{1 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The tensor product of $k$ wires of dimensions $2^{nt_i+o(n)}$ on $2k$ sites has full
+rank $2^{n(t_1+\dots+t_k)}$ across each of the $2^{k-1}$ cuts that separate the two
+ends of every wire, but it is a sum of $2^{k-1}$ tensors, one per cut, of rank
+$2^{n\norm{t}_2+o(n)}$ across their own cuts, and this is optimal (Sra, after OpenAI's
+Euclidean prices). In operator language: the identity of $(\F^d)^{\otimes k}$ is a sum
+of operators whose partial transposes have rank $d^{\sqrt k+o(1)}$. We ask which cut
+types are needed. For three wires all four are needed (a missing type costs
+$d^{2-\sqrt3}$). We show that for $k=2^m$ wires only $k$ of the $2^{k-1}$ types are
+needed, the rows of the Sylvester--Hadamard matrix, for arbitrary rates $t$, and that
+for equal rates fewer than $k$ types never suffice. The construction decomposes the
+wires into \emph{simultaneous pieces}, each small across two cuts at once, and chooses
+the cut of a piece only after seeing the pieces it is combined with. On the lower-bound
+side we put the vector obstruction in semidefinite form $\ups^2\ge\Phi$, show that
+$\Phi$ equals the unrestricted optimum exactly for families carrying a weighted
+orthogonal array of strength two, and show that no placement improves the bound within
+the two-centre method. For four equal wires we determine the exponent for 14 of the 15
+symmetry classes of families of cut types; with $m$ types the best exponent is
+$4/\sqrt{\min(m,4)}$. For the planar cuts of $k$ concurrent wires we find
+$\Phi=1/\sin^2(\pi/2k)$, attained for $k\le4$. Everything is conditional on two
+imported statements: Euclidean prices and simultaneous crossing.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{The problem}
+Fix a field $\F$. For sites $a\ne b$ let
+$E_{ab}(d)=\sum_{j=1}^{d}e_j\otimes e_j\in\F^d\otimes\F^d$ be the \emph{wire} of
+dimension $d$ between $a$ and $b$. Fix $2k$ distinct sites
+$\Xp_1,\Xm_1,\dots,\Xp_k,\Xm_k$, the \emph{terminals}, rates
+$t=(t_1,\dots,t_k)\in[0,\infty)^k$ and integers $d_i(n)\ge1$ with
+$\log_2d_i(n)=nt_i+o(n)$, and let
+\[
+   W_n=\bigotimes_{i=1}^{k}E_{\Xp_i\Xm_i}\bigl(d_i(n)\bigr)
+\]
+be the \emph{$k$-wire tensor}. A \emph{cut} $c$ is a partition of the terminals into
+two nonempty sides $L(c),R(c)$, and $\rk_c(T)$ is the rank of $T$ as a matrix between
+the indices on the two sides. The \emph{pattern} $\eps(c)\in\{1,0,-1\}^k$, defined up
+to a global sign, has $\eps_i(c)=+1$ if $\Xp_i\in L(c)$, $\Xm_i\in R(c)$, $\eps_i(c)=-1$
+if $\Xp_i\in R(c)$, $\Xm_i\in L(c)$, and $\eps_i(c)=0$ if both ends of wire $i$ lie on
+the same side. A cut is \emph{separating} if its pattern has no zero. There are
+$2^{k-1}$ separating cuts; we identify them with their patterns and call them
+\emph{cut types}. Across each of them $W_n$ has full rank $\prod_id_i(n)$.
+
+\begin{definition}\label{def:ach}
+Let $\cC$ be a family of cuts. A vector $\rho\in[0,\infty)^{\cC}$ is \emph{achievable}
+for $(\cC,t)$ if for all integers $d_i(n)\ge1$ with $\log_2d_i(n)\le nt_i+o(n)$ there
+are tensors $T^{(n)}_c$, $c\in\cC$, with $W_n=\sum_cT^{(n)}_c$ and
+$\log_2\rk_c(T^{(n)}_c)\le n\rho_c+o(n)$. The \emph{uncrossing exponent}
+$\ups(\cC,t)$ is the infimum of the $\rho\ge0$ for which $(\rho,\dots,\rho)$ is
+achievable.
+\end{definition}
+
+An operator on $\F^{d_1}\otimes\dots\otimes\F^{d_k}$ is a tensor on $2k$ sites, the row
+index $\Xp_i$ and the column index $\Xm_i$ of each factor; the identity is the $k$-wire
+tensor, and the rank across the separating cut with $\eps_i=-1$ exactly for
+$i\in\Gamma$ is the rank of the partial transpose on the factors in $\Gamma$. So
+$\ups$ is the exponent of the following problem: write the identity as
+$\sum_{\Gamma}A_\Gamma$, the sum over an allowed family of subsets $\Gamma$, and
+minimise $\max_\Gamma\rk A_\Gamma^{\Gamma}$.
+
+\subsection{What is known}
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item For two wires and both separating cuts, $\ups=\sqrt{t_1^2+t_2^2}$~\cite{EG}.
+\item For $k$ wires and all $2^{k-1}$ cut types, $\ups=\norm{t}_2$; for equal wires of
+dimension $d$ this is $d^{\sqrt k+o(1)}$ \cite{Sra}.
+\item If a family $\cC$ has a decomposition with exponents $\rho_c$, then for all unit
+vectors $u_1,\dots,u_k$ in a Hilbert space some $c\in\cC$ has
+$\rho_c\ge\norm{\sum_i\eps_i(c)t_iu_i}$ (\cite{Peng}, \cite{PT}; Theorem~\ref{thm:B}
+below).
+\item The complete two-wire trade-off region; three equal wires with one of the four
+types forbidden have exponent $2$ instead of $\sqrt3$; more generally rates $(u,u,v)$
+\cite{PT}.
+\item Two wires decompose into polynomially many pieces each of which has small rank
+across \emph{both} separating cuts simultaneously \cite{AnthropicETH,SC}
+(Theorem~\ref{thm:S} below).
+\end{itemize}
+In \cite{EG,Sra,PT} the constructions are built from two-term decompositions
+$T_++T_-$ of a pair of (virtual) wires. We call such constructions \emph{fusion
+schemes}. Their weakness for restricted families is that the two terms must both be
+processed further, also when only one of them can lead to an allowed cut.
+
+\subsection{Results}
+For a family $\cE$ of cut types write $v_\eps=(\eps_it_i)_i$ and
+\[
+  \Phi(\cE,t)=\max_{G}\ \min_{\eps\in\cE}\ v_\eps^{\mathsf T}Gv_\eps ,
+\]
+the maximum over real positive semidefinite $k\times k$ matrices $G$ with unit
+diagonal. The known obstruction reads $\ups(\cE,t)^2\ge\Phi(\cE,t)$
+(Proposition~\ref{prop:sdp}).
+
+For $k=2^m$ let $\cH_k$ be the family of the $k$ patterns
+$(1,r_1)\otimes(1,r_2)\otimes\dots\otimes(1,r_m)$, $r\in\{\pm1\}^m$, the rows of the
+Sylvester--Hadamard matrix. For $k=4$ these are $++++$, $+-+-$, $++--$, $+--+$.
+
+\begin{theorem}[Hadamard families]\label{thm:H}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+\item For $k=2^m$ and every $t\in[0,\infty)^k$, $\ups(\cH_k,t)=\norm{t}_2$: the $k$
+Sylvester types attain the optimum of all $2^{k-1}$ types.
+\item For every $k$ there is a family of at most $2^{\lceil\log_2k\rceil}<2k$ cut types
+with $\ups=\norm{t}_2$ for all $t$.
+\item For equal rates, a family with $\ups=\norm{t}_2$ has at least $k$ cut types.
+More precisely, any family of $m$ cut types has $\ups\ge\norm{t}_1/\sqrt m$.
+\end{enumerate}
+\end{theorem}
+
+For the identity of $(\F^d)^{\otimes4}$ this says that the partial transposes on
+$\emptyset$, $\{2,4\}$, $\{3,4\}$, $\{2,3\}$ suffice for rank $d^{2+o(1)}$, and that no
+three types do. For three factors all four types are needed \cite{PT}.
+
+\begin{theorem}[when is the lower bound the unrestricted one]\label{thm:OA}
+Let $t_i>0$ for all $i$ and let $\cE$ be a family of cut types.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+\item $\Phi(\cE,t)=\norm{t}_2^2$ if and only if there is a probability vector $\pi$ on
+$\cE$ with $\sum_\eps\pi_\eps\eps_i\eps_j=0$ for all $i\ne j$, that is, $\cE$ carries a
+weighted orthogonal array of strength two. Such a family has at least $k$ elements,
+and exactly $k$ only if its patterns are the rows of a Hadamard matrix.
+\item If $\cE$ consists of $m$ pairwise orthogonal patterns and all $t_i=\tau$, then
+$\Phi(\cE,t)=k^2\tau^2/m$, which equals the general bound $\norm{t}_1^2/m$.
+\item $\Phi(\cE_A\star\cE_B)=\Phi(\cE_A)+\Phi(\cE_B)$ and
+$\ups(\cE_A\star\cE_B)^2\le\ups(\cE_A)^2+\ups(\cE_B)^2$ for families on disjoint sets
+of wires, where $\cE_A\star\cE_B$ consists of the patterns $(\eps_A,\pm\eps_B)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[four equal wires]\label{thm:four}
+Let $k=4$ and $t=(\tau,\tau,\tau,\tau)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+\item The least uncrossing exponent of a family of $m$ cut types is
+$4\tau/\sqrt{\min(m,4)}$, for every $1\le m\le8$.
+\item Up to permutations of the wires and reversals of their orientation there are
+$15$ nonempty families of cut types. For $14$ of them $\ups^2=\Phi$, with the values
+in Table~\ref{tab:atlas}; for the remaining one
+$\tfrac12(1+\sqrt{13})\,\tau\le\ups\le4\tau/\sqrt3$, an interval of relative width
+$0.3\%$. Fusion schemes attain the exact value in $8$ of the $14$ classes.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[planar cuts]\label{thm:planar}
+Let $\cP_k$ consist of the $k$ cut types $(-,\dots,-,+,\dots,+)$, the cuts of $k$
+concurrent coplanar wires by lines through the common point, and let all $t_i=\tau$.
+Then $\Phi(\cP_k,t)=\tau^2/\sin^2(\pi/2k)$,
+\[
+   \frac{\tau}{\sin(\pi/2k)}\ \le\ \ups(\cP_k,t)\ \le\ \frac{\lceil k/4\rceil\,\tau}{\sin(\pi/8)},
+   \qquad\text{and}\quad \ups(\cP_k,t)=\frac{\tau}{\sin(\pi/2k)}\quad\text{for }k=2,3,4 .
+\]
+For $k$ divisible by $4$, $\ups(\cP_k,t)/(k\tau)$ lies between $2/\pi\approx0.6366$ and
+$1/(4\sin(\pi/8))\approx0.6533$.
+\end{theorem}
+
+Finally, Proposition~\ref{prop:limit} shows that the lower bound $\Phi$ is all that
+the two-centre argument of \cite{EG,Peng} can give, whatever the placement of the
+terminals: improving it requires a new estimate for the price of a tensor of small
+rank across a cut.
+
+\subsection{Status}
+The results are conditional on Theorems~\ref{thm:S} and~\ref{thm:P}, which are quoted
+and not proved here. Theorem~\ref{thm:B} and the statements listed in Section~1.2 are
+prior work; we reprove Theorem~\ref{thm:B} to keep the note self-contained. New, to
+our knowledge, are Theorems~\ref{thm:H}--\ref{thm:planar} (except the lower bound in
+\ref{thm:H}(i) and the classes of Table~\ref{tab:atlas} marked as known),
+Propositions~\ref{prop:limit} and~\ref{prop:sdp} in their general form, and the use of
+simultaneous pieces for more than two wires. We did not find these statements in
+\cite{EG,Sra,Peng,PT,SC}; this is not a claim of priority beyond those sources. The
+general problem is not solved: Section~\ref{sec:open} lists the smallest open cases.
+
+\section{Imported inputs}\label{sec:inputs}
+
+Tensors live on finite sets of sites; a tensor on a subset of the sites is extended by
+one-dimensional factors, and several indices at one site are grouped. $T$ is a
+\emph{restriction} of $N$, written $T\le N$, if $T$ is the image of $N$ under a tensor
+product of linear maps, one per site. For two wires on $X_+,X_-$ and $Y_+,Y_-$ write
+$\rk_+$ and $\rk_-$ for the ranks across $X_+Y_+\,|\,X_-Y_-$ and $X_+Y_-\,|\,X_-Y_+$.
+
+\begin{theorem}[simultaneous crossing {\cite{SC}}, after {\cite[App.~B]{AnthropicETH}}]\label{thm:S}
+Let $a,b>0$ and $d_n=2^{an+o(n)}$, $e_n=2^{bn+o(n)}$. For every $n$ there are
+$O(n^2)$ tensors $A_{n,j}$ and numbers $\lambda_{n,j}\in[-1,1]$ such that
+$E_{X_+X_-}(d_n)\otimes E_{Y_+Y_-}(e_n)=\sum_jA_{n,j}$ and, uniformly in $j$,
+\begin{align*}
+ \log_2\rk_+(A_{n,j})&\le n\sqrt{(a^2+b^2)(1+\lambda_{n,j})}+o(n),\\
+ \log_2\rk_-(A_{n,j})&\le n\sqrt{(a^2+b^2)(1-\lambda_{n,j})}+o(n).
+\end{align*}
+This holds over every field.
+\end{theorem}
+
+In \cite{SC} this is the theorem ``Finite simultaneous uncrossing'' together with the
+entropy estimate in the proof of its corollary ``A simultaneous rank disk'': the
+pieces $A_s$, $-S\le s\le S$, factor through states of energy at most $S+s$ on one cut
+and $S-s$ on the other, where $S=H+E$ is the sum of the energies of the two wires, and
+the number of states of energy at most $H$ is $2^{c\sqrt H(1+o(1))}$; then
+$\lambda=s/S$. Energies add and the logarithm of a dimension is the square root of an
+energy; this is the origin of every square root below. Summing the pieces with
+$\lambda\le\lambda_0$ and those with $\lambda>\lambda_0$ gives the two-term shifted
+crossing decomposition of~\cite{EG}.
+
+\begin{theorem}[Euclidean prices {\cite[Theorem~1.1 and Section~2]{EG}}]\label{thm:P}
+Let $K$ be a real Hilbert space. There is an assignment of a number $H(T;x)\ge0$ to
+every nonzero tensor $T$ over $\F$ whose sites are placed at points $x$ of $K$, with the
+following properties for every finite set $S'\subset K$ of positive diameter.
+\begin{enumerate}[label=\textup{(P\arabic*)},leftmargin=3em,itemsep=2pt]
+\item A wire of dimension $d$ between sites at $p,q\in K$ has price
+$\norm{p-q}\log_2d$.
+\item There are a constant $w(S')>0$ and a spectral point $F_{S'}$ on tensors with
+sites in $S'$, in the sense of Strassen~\cite{Str}, such that
+$H(T;x)=w(S')\log_2F_{S'}(T)$. Thus $F_{S'}$ is monotone under restriction,
+multiplicative under tensor product and additive under direct sum, and the price does
+not change when unused sites are added.
+\item For an algebraically closed field, if $H(U;x)\le B$ for all nonzero $U$ in a set
+of tensors of a fixed format, then the same holds on its Zariski closure.
+\end{enumerate}
+\end{theorem}
+
+Consequently, for tensors with sites in $S'$,
+\begin{equation}\label{eq:prod}
+  H(T_1\otimes\dots\otimes T_m)=\sum_jH(T_j),\qquad T\le N\ \Longrightarrow\ H(T)\le H(N),
+\end{equation}
+and, if the $T_j$ have the same format and $\sum_jT_j\ne0$,
+\begin{equation}\label{eq:sum}
+  H\Bigl(\sum_{j=1}^mT_j\Bigr)\ \le\ \max_jH(T_j)+w(S')\log_2m ,
+\end{equation}
+because the sum is the image of the direct sum under the addition maps at every site,
+so $F_{S'}(\sum_jT_j)\le\sum_jF_{S'}(T_j)$.
+
+\section{Pieces}\label{sec:pieces}
+
+\begin{lemma}[virtual wires]\label{lem:virtual}
+Let $T$ be a tensor on a set of sites with a cut $L\,|\,R$ and $\rk_{L|R}(T)\le a$, and
+let $T'$ be a tensor on disjoint sites with a cut $L'\,|\,R'$ and $\rk_{L'|R'}(T')\le b$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=2pt]
+\item \emph{Tie.} $\rk_{LL'|RR'}(T\otimes T')\le ab$ and $\rk_{LR'|RL'}(T\otimes T')\le ab$.
+\item \emph{Spectators.} If $T''=T''_1\otimes T''_2$ lives on further sites $Z_1\sqcup Z_2$,
+then $\rk_{LZ_1|RZ_2}(T\otimes T'')\le a$.
+\item \emph{Cross.} If $E_{PP'}(a)\otimes E_{QQ'}(b)=U_++U_-$ with
+$\rk_{PQ|P'Q'}(U_+)\le r_+$ and $\rk_{PQ'|P'Q}(U_-)\le r_-$, then
+$T\otimes T'=U'_++U'_-$ with $\rk_{LL'|RR'}(U'_+)\le r_+$ and $\rk_{LR'|RL'}(U'_-)\le r_-$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $T=\sum_{j\le a}A_j\otimes B_j$ with $A_j$ on $L$ and $B_j$ on $R$, and
+$T'=\sum_{l\le b}A'_l\otimes B'_l$. Then
+$T\otimes T'=\sum_{j,l}(A_j\otimes A'_l)\otimes(B_j\otimes B'_l)
+=\sum_{j,l}(A_j\otimes B'_l)\otimes(B_j\otimes A'_l)$, which is~(a), and
+$T\otimes T''=\sum_j(A_j\otimes T''_1)\otimes(B_j\otimes T''_2)$, which is~(b). For~(c),
+let $\alpha\colon\F^a\to V_L$, $\beta\colon\F^a\to V_R$ send $e_j$ to $A_j$, $B_j$, and
+define $\alpha',\beta'$ likewise. Then
+$T=(\alpha\otimes\beta)E_{PP'}(a)$ and $T'=(\alpha'\otimes\beta')E_{QQ'}(b)$, so
+$T\otimes T'=(\alpha\otimes\beta\otimes\alpha'\otimes\beta')(U_++U_-)$. The map
+$\alpha\otimes\alpha'$ acts on the side $PQ$ and $\beta\otimes\beta'$ on $P'Q'$, so the
+image of $U_+$ has rank at most $r_+$ across $LL'\,|\,RR'$. Similarly
+$\alpha\otimes\beta'$ and $\beta\otimes\alpha'$ act on the two sides of $PQ'\,|\,P'Q$.
+\end{proof}
+
+
+\begin{lemma}[uniform simultaneous crossing]\label{lem:sim}
+For all $M,\epsilon>0$ there are $n_0$ and $C$ such that the following holds for
+$n\ge n_0$. Let $T,T'$ be tensors on disjoint sets of sites with cuts $L\,|\,R$ and
+$L'\,|\,R'$, and let $q,q'\in[0,M]$ with
+\[
+ \log_2\rk_{L|R}(T)\le n(\sqrt q+\epsilon),\qquad \log_2\rk_{L'|R'}(T')\le n(\sqrt{q'}+\epsilon).
+\]
+Then $T\otimes T'=\sum_{l=1}^{N}R_l$ with $N\le Cn^2$, and there are
+$\lambda_l\in[-1,1]$ with
+\begin{align*}
+ \log_2\rk_{LL'|RR'}(R_l)&\le n\bigl(\sqrt{(q+q')(1+\lambda_l)}+7\epsilon\bigr),\\
+ \log_2\rk_{LR'|RL'}(R_l)&\le n\bigl(\sqrt{(q+q')(1-\lambda_l)}+7\epsilon\bigr).
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Let $\alpha$ be the least multiple of $\epsilon$ with $\alpha\ge\sqrt q+\epsilon$, and
+$\beta$ likewise for $q'$; so $\epsilon\le\alpha\le\sqrt q+2\epsilon$. There are finitely
+many possible pairs $(\alpha,\beta)$. For each of them apply Theorem~\ref{thm:S} to
+$d_n=\lceil2^{\alpha n}\rceil$, $e_n=\lceil2^{\beta n}\rceil$, and choose $n_0,C$ such
+that for $n\ge n_0$ all error terms are at most $\epsilon n$ and the number of pieces is
+at most $Cn^2$. Since $\rk_{L|R}(T)\le d_n$, the tensor $T$ is the image of
+$E_{PP'}(d_n)$ under a map $\alpha_T\otimes\beta_T$ with $\alpha_T$ landing in the
+indices of $L$ and $\beta_T$ in those of $R$; similarly for $T'$. Let $R_l$ be the image
+of $A_{n,l}$; by Lemma~\ref{lem:virtual}(c) its ranks across $LL'\,|\,RR'$ and
+$LR'\,|\,RL'$ are at most $\rk_+(A_{n,l})$ and $\rk_-(A_{n,l})$. Finally
+$\alpha^2+\beta^2\le q+q'+4\epsilon(\sqrt q+\sqrt{q'})+8\epsilon^2\le(\sqrt{q+q'}+4\epsilon)^2$,
+so $\sqrt{(\alpha^2+\beta^2)(1\pm\lambda)}\le\sqrt{(q+q')(1\pm\lambda)}+4\sqrt2\,\epsilon$.
+\end{proof}
+
+We describe decompositions by \emph{exponent data}. A \emph{piece} on a set $A$ of
+wires is a tensor on the terminals of $A$ together with one or two
+\emph{representations} $(\sigma,q)$: a pattern $\sigma\in\{\pm1\}^A$ and a number
+$q\ge0$ such that the rank of the piece across the cut $\sigma$ is at most
+$2^{n(\sqrt q+o(1))}$. A wire of rate $t_i$ is a piece with representation
+$(+,t_i^2)$. By Lemmas~\ref{lem:virtual} and~\ref{lem:sim}, from pieces on disjoint
+sets $A,B$ with chosen representations $(\sigma,q)$, $(\sigma',q')$ we obtain
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item \emph{tie}: one piece on $A\cup B$ with the representation
+$\bigl((\sigma,\sigma'),(\sqrt q+\sqrt{q'})^2\bigr)$, and likewise with
+$(\sigma,-\sigma')$;
+\item \emph{simultaneous crossing}: polynomially many pieces on $A\cup B$ summing to
+the product, the piece with parameter $\lambda\in[-1,1]$ having the two representations
+$\bigl((\sigma,\sigma'),(q+q')(1+\lambda)\bigr)$ and
+$\bigl((\sigma,-\sigma'),(q+q')(1-\lambda)\bigr)$.
+\end{itemize}
+A \emph{strategy} applies these operations a bounded number of times, starting from
+the $k$ wires; which representations are used, and which operation is applied, may
+depend on the parameters $\lambda$ of all pieces produced so far. Its \emph{value}
+for a family $\cE$ is the supremum, over all values of the parameters, of the least
+$q$ among the representations of the final piece whose pattern is in $\cE$.
+
+\begin{lemma}[evaluation]\label{lem:eval}
+If a strategy has value $v$ for $\cE$, then $(\sqrt v)_{\eps\in\cE}$ is achievable;
+in particular $\ups(\cE,t)\le\sqrt v$.
+\end{lemma}
+
+\begin{proof}
+Fix $\epsilon>0$. For large $n$ the wires have rank at most $2^{n(t_i+\epsilon)}$. Run
+the strategy with Lemma~\ref{lem:sim}; a tie adds the two errors, a simultaneous
+crossing multiplies the error by at most $7$, and the parameters $\lambda$ are those
+of the lemma. After the boundedly many steps every final piece has rank at most
+$2^{n(\sqrt v+C'\epsilon)}$ across some cut of $\cE$, and there are at most
+$(Cn^2)^{k}$ final pieces. Adding the pieces assigned to the same cut gives ranks at
+most $2^{n(\sqrt v+(C'+1)\epsilon)}$ for large $n$. Let $\epsilon\to0$ slowly.
+\end{proof}
+
+Assigning the pieces of a simultaneous crossing with $\lambda\le g\cdot2\sqrt{qq'}/(q+q')$
+to the first representation and the others to the second gives the two-term
+\emph{crossing with parameter $g\in[-1,1]$}: two pieces with data
+$q+q'\pm2g\sqrt{qq'}$. Strategies built from ties and two-term crossings are the
+fusion schemes of Section~1.2. With unit vectors $u_i$ and the choices
+$g=\ip{V}{u_i}/\norm{V}$ along the way they yield exponents
+$\norm{\sum_i\eps_it_iu_i}$ on all $2^{k-1}$ cut types; with orthonormal $u_i$ this is
+the construction of $\ups=\norm{t}_2$ in \cite{Sra}.
+
+\section{Hadamard families}\label{sec:hadamard}
+
+\begin{proof}[Proof of Theorem~\ref{thm:H}]
+(i) \emph{Upper bound.} Let $S=\norm{t}_2^2$ and number the wires $1,\dots,2^m$. A
+\emph{block of level $\ell$} is a set $\{(j-1)2^\ell+1,\dots,j2^\ell\}$. We describe a
+strategy with $m$ rounds. After round $\ell$ there is, for each block $b$ of level
+$\ell$, a piece $P_b$, and all these pieces use representations $(h_\ell,q_b)$ with
+the \emph{same} pattern
+$h_\ell=(1,r_\ell)\otimes\dots\otimes(1,r_1)$ on their blocks, where
+\begin{equation}\label{eq:inv}
+   \sum_{b}q_b\ \le\ S .
+\end{equation}
+For $\ell=0$ the pieces are the wires and $\sum_iq_i=S$. In round $\ell+1$ apply a
+simultaneous crossing to $P_b,P_{b'}$ for every pair of sibling blocks $b,b'$, using
+the representations $(h_\ell,q_b)$, $(h_\ell,q_{b'})$. This gives parameters
+$\lambda_{bb'}$ and pieces with representations
+$\bigl((h_\ell,h_\ell),(q_b+q_{b'})(1+\lambda_{bb'})\bigr)$ and
+$\bigl((h_\ell,-h_\ell),(q_b+q_{b'})(1-\lambda_{bb'})\bigr)$. Now choose
+$r_{\ell+1}\in\{\pm1\}$, the same for all pairs of siblings, such that
+\[
+     r_{\ell+1}\sum_{\{b,b'\}}(q_b+q_{b'})\lambda_{bb'}\ \le\ 0 ,
+\]
+and use for every pair the representation with pattern
+$(h_\ell,r_{\ell+1}h_\ell)=h_{\ell+1}$ and
+$q_{b\cup b'}=(q_b+q_{b'})(1+r_{\ell+1}\lambda_{bb'})$. Then
+$\sum q_{b\cup b'}=\sum_bq_b+r_{\ell+1}\sum(q_b+q_{b'})\lambda_{bb'}\le S$, so
+\eqref{eq:inv} persists. After round $m$ there is one piece, with pattern
+$h_m\in\cH_k$ and $q\le S$. The value of the strategy is at most $S$, and
+Lemma~\ref{lem:eval} gives $\ups(\cH_k,t)\le\sqrt S$.
+
+\emph{Lower bound.} Theorem~\ref{thm:B} with orthonormal $u_i$ gives
+$\ups(\cE,t)\ge\norm{t}_2$ for every family of cut types.
+
+(ii) Let $2^m\ge k$ and add $2^m-k$ wires of dimension one. This does not change
+$W_n$, and the patterns of $\cH_{2^m}$ restricted to the first $k$ wires form a family
+of at most $2^m$ cut types with $\ups=\norm{t}_2$ by (i).
+
+(iii) This is Proposition~\ref{prop:sdp}(c): if $\ups=\norm{t}_2=\sqrt k\,\tau$ then
+$k\tau/\sqrt m\le\sqrt k\,\tau$.
+\end{proof}
+
+The point of the proof is the order of the choices. The sign $r_{\ell+1}$ is chosen
+after all parameters of round $\ell+1$ are known, and it only has to be good on
+average over the blocks, because by Pythagoras the final exponent depends on the sum
+in~\eqref{eq:inv} alone. A fusion scheme must fix the split of each pair into two
+terms beforehand and then finds products of terms whose orientations do not match;
+for $\cH_4$ the best fusion scheme has exponent $\sqrt6\,\tau$ instead of $2\tau$
+(Table~\ref{tab:atlas}, class~9).
+
+\section{Lower bounds}\label{sec:lower}
+
+\begin{theorem}[vector obstruction {\cite{Peng,PT}}]\label{thm:B}
+Let $\cC$ be any family of cuts, let $\log_2d_i(n)\ge nt_i-o(n)$, and let
+$\rho\in[0,\infty)^{\cC}$. Suppose that for infinitely many $n$ the tensor $W_n$ is a
+sum $\sum_{c\in\cC}T_c$ with $\rk_c(T_c)\le2^{n\rho_c}$, or, over the algebraic closure
+of $\F$, a limit of such sums in the Zariski topology. Then for all unit vectors
+$u_1,\dots,u_k$ in a real Hilbert space there is $c\in\cC$ with
+$\rho_c\ge\norm{V_c}$, where $V_c=\sum_i\eps_i(c)t_iu_i$.
+\end{theorem}
+
+Since $\cC$ is finite, the conclusion also holds for every achievable $\rho$: apply
+the theorem to $\rho+\epsilon$ and let $\epsilon\downarrow0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+Suppose the conclusion fails for some unit vectors $u_1,\dots,u_k\in K$: then
+$V_c\ne0$ for all $c\in\cC$ and $\gamma:=\min_c(\norm{V_c}-\rho_c)>0$. For each cut fix which side is called $L(c)$;
+this fixes the signs of $\eps(c)$ and $V_c$. Put
+$\sigma=\sum_it_i$; if $\sigma=0$ there is nothing to prove. Let $R=1+\sigma/\gamma$,
+place the terminals at $\Xp_i=Ru_i$, $\Xm_i=-Ru_i$, and for each cut $c$ let
+$z_c=V_c/\norm{V_c}$, $p_c=z_c$, $q_c=-z_c$. Let $S'$ be the finite set of all these
+points, and use Theorem~\ref{thm:P} over $\F$, or over its algebraic closure in the
+border case.
+
+\emph{Price of the target.} By (P1) and~\eqref{eq:prod},
+$H(W_n)=2R\sum_i\log_2d_i(n)$.
+
+\emph{Price of a term.} Let $T_c\ne0$ have rank $r\le2^{n\rho_c}$ across $c$, and write
+$T_c=\sum_{j\le r}A_j\otimes B_j$ with $A_j$ on $L(c)$ and $B_j$ on $R(c)$. Consider the
+network
+\[
+ N_c=\bigotimes_{x\in L(c)}E_{x\,p_c}(d_x)\ \otimes\bigotimes_{x\in R(c)}E_{x\,q_c}(d_x)\ \otimes\ E_{p_cq_c}(r),
+\]
+where $d_x=d_i(n)$ for a terminal $x$ of wire $i$. Contracting the indices at $p_c$
+with the tensor $\sum_jA_j\otimes e_j^{*}$, and those at $q_c$ with
+$\sum_jB_j\otimes e_j^{*}$, are linear maps at the sites $p_c$, $q_c$ with
+one-dimensional image, and they turn $N_c$ into $T_c$. Hence $T_c\le N_c$ and, by
+(P1) and~\eqref{eq:prod},
+\[
+  H(T_c)\le\sum_{x\in L(c)}\norm{x-p_c}\log_2d_x+\sum_{x\in R(c)}\norm{x-q_c}\log_2d_x+2\log_2r .
+\]
+For $|\kappa|\le1$ we have
+$\sqrt{R^2-2R\kappa+1}\le R-\kappa+\frac{1}{2(R-1)}$: with $a=R-\kappa\ge R-1$ and
+$e=\frac1{2(R-1)}$, the square of the right side minus that of the left is
+$2ae+e^2-(1-\kappa^2)\ge e^2+\kappa^2\ge0$. If $\eps_i(c)=\pm1$, both terminals of wire
+$i$ are at distance $\sqrt{R^2-2R\eps_i\ip{u_i}{z_c}+1}$ from their centres; if
+$\eps_i(c)=0$, the two distances are $\sqrt{R^2\mp2R\ip{u_i}{z_c}+1}$. In all cases the
+two terminals of wire $i$ contribute at most
+$\bigl(2R-2\eps_i(c)\ip{u_i}{z_c}+\frac1{R-1}\bigr)\log_2d_i(n)$. Since
+$\sum_i\eps_i(c)t_i\ip{u_i}{z_c}=\norm{V_c}$ and $\log_2d_i(n)=nt_i+o(n)$ may be
+assumed (shrinking a wire is a restriction and only lowers the ranks),
+\[
+ H(T_c)\le H(W_n)-2n\norm{V_c}+\frac{n\sigma}{R-1}+2n\rho_c+o(n)
+ \le H(W_n)-n\gamma+o(n) .
+\]
+
+\emph{Comparison.} By~\eqref{eq:sum}, $H(W_n)\le\max_cH(T_c)+w(S')\log_2|\cC|$, hence
+$n\gamma\le o(n)+w(S')\log_2|\cC|$ for infinitely many $n$. The placement does not
+depend on $n$, so this is a contradiction. In the border case every nonzero sum
+$\sum_cT_c$ with the given rank bounds has price at most
+$\max_cH(N_c)+w(S')\log_2|\cC|$, and (P3) passes this bound to $W_n$.
+\end{proof}
+
+
+\begin{proposition}[limit of the method]\label{prop:limit}
+Let the terminals be placed at arbitrary points $x_i^{\pm}$ of a Hilbert space, let
+$u_i$ be the unit vector of $x_i^+-x_i^-$ (any unit vector if the two points coincide),
+and let $c$ be a cut with centres $p$ for $L(c)$ and $q$ for $R(c)$. Then
+\[
+ \sum_{x\in L(c)}t_x\norm{x-p}+\sum_{x\in R(c)}t_x\norm{x-q}+\rho_c\norm{p-q}
+ -\sum_it_i\norm{x_i^+-x_i^-}\ \ge\ \bigl(\rho_c-\norm{V_c(u)}\bigr)\norm{p-q},
+\]
+where $t_x=t_i$ for a terminal of wire $i$. Consequently, if $\rho$ satisfies the
+conclusion of Theorem~\ref{thm:B} for all unit vectors, then at every placement and for every
+choice of centres some term has a two-centre bound at least the price of the target.
+\end{proposition}
+
+\begin{proof}
+If $\eps_i(c)=1$ then
+$\norm{x_i^+-p}+\norm{x_i^--q}\ge\ip{u_i}{x_i^+-p}-\ip{u_i}{x_i^--q}
+=\norm{x_i^+-x_i^-}-\ip{u_i}{p-q}$. If $\eps_i(c)=-1$ the same computation with $p,q$
+exchanged gives $\norm{x_i^+-x_i^-}+\ip{u_i}{p-q}$, and if $\eps_i(c)=0$ the triangle
+inequality gives $\norm{x_i^+-x_i^-}$. Multiplying by $t_i$ and summing, the left side
+is at least $\rho_c\norm{p-q}-\ip{V_c(u)}{p-q}$.
+\end{proof}
+
+
+\begin{proposition}[semidefinite form]\label{prop:sdp}
+Let $\cC$ be a family of cuts, $v_c=(\eps_i(c)t_i)_i$, and let $\Phi(\cC,t)$ be defined
+as in Section~1.3 with $v_c$ in place of $v_\eps$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=2pt]
+\item $\ups(\cC,t)^2\ge\Phi(\cC,t)$; more precisely $(\rho,\dots,\rho)$ satisfies the
+conclusion of Theorem~\ref{thm:B} for all unit vectors if and only if
+$\rho^2\ge\Phi(\cC,t)$.
+\item With $\pi$ ranging over probability vectors on $\cC$ and
+$M_\pi=\sum_c\pi_cv_cv_c^{\mathsf T}$,
+\begin{equation}\label{eq:dual}
+ \Phi(\cC,t)=\min_{\pi}\ \max_{G}\ \ip{G}{M_\pi}
+ =\min_{\pi,y}\Bigl\{\sum_iy_i:\ \Diag(y)\succeq M_\pi\Bigr\}.
+\end{equation}
+\item For a family of $m$ cut types,
+$\Phi\ge\max\bigl(\norm{t}_2^2,\ \norm{t}_1^2/m\bigr)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Gram matrices of $k$ unit vectors are exactly the positive semidefinite matrices
+with unit diagonal, and $\norm{V_c}^2=v_c^{\mathsf T}Gv_c$. (b) The set of such $G$ and
+the simplex are compact and convex and $(G,\pi)\mapsto\ip{G}{M_\pi}$ is bilinear, so
+the minimax theorem gives the first equality. The second is semidefinite duality for
+$\max\{\ip{G}{M}:G\succeq0,\ G_{ii}=1\}$, which has no gap because $G=I$ is strictly
+feasible and so is the dual for large $y$. (c) $G=I$ gives $\Phi\ge\norm{t}_2^2$. Given
+$\pi$, pick $\eps^0$ with $\pi_{\eps^0}\ge1/m$ and let $G=\eps^0\eps^{0\mathsf T}$; then
+$\ip{G}{M_\pi}\ge\pi_{\eps^0}(\eps^{0\mathsf T}v_{\eps^0})^2=\pi_{\eps^0}\norm{t}_1^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:OA}]
+(i) If $\pi$ has the stated property then $M_\pi=\Diag(t_i^2)$, so $y_i=t_i^2$ is
+feasible in~\eqref{eq:dual} and $\Phi\le\norm{t}_2^2$; the reverse inequality is
+Proposition~\ref{prop:sdp}(c). Conversely let $\Phi=\norm{t}_2^2$ and take $\pi$
+optimal in~\eqref{eq:dual}. Then $\max_G\ip{G}{M_\pi}=\norm{t}_2^2=\ip{I}{M_\pi}$, so
+$G=I$ is a maximiser. For $i\ne j$ and $|\theta|\le1$ the matrix
+$I+\theta(e_ie_j^{\mathsf T}+e_je_i^{\mathsf T})$ is admissible and has value
+$\norm{t}_2^2+2\theta(M_\pi)_{ij}$; hence $(M_\pi)_{ij}=t_it_j\sum_\eps\pi_\eps\eps_i\eps_j=0$.
+For such $\pi$ the $k$ vectors $(\sqrt{\pi_\eps}\,\eps_i)_{\eps}$, $i=1,\dots,k$, are
+orthonormal in $\R^{\cE}$, so $|\cE|\ge k$. If $|\cE|=k$ the matrix with these columns is
+orthogonal, so its rows are orthonormal too: $k\pi_\eps=1$ and the patterns are
+pairwise orthogonal.
+
+(ii) For $\pi$ uniform, $M_\pi=\frac{\tau^2}{m}\sum_\eps\eps\eps^{\mathsf T}$ has the
+eigenvalue $k\tau^2/m$ on the span of the patterns and $0$ on its complement, so
+$\ip{G}{M_\pi}\le\frac{k\tau^2}{m}\operatorname{tr}G=k^2\tau^2/m$. The reverse inequality
+is Proposition~\ref{prop:sdp}(c).
+
+(iii) Let $G$ have diagonal blocks $G_A,G_B$ and write
+$\kappa_A(\eps_A)=v_{\eps_A}^{\mathsf T}G_Av_{\eps_A}$, likewise $\kappa_B$. The average of
+$v^{\mathsf T}Gv$ over the two patterns $(\eps_A,\pm\eps_B)$ is
+$\kappa_A(\eps_A)+\kappa_B(\eps_B)$, so the minimum over $\cE_A\star\cE_B$ is at most
+$\min\kappa_A+\min\kappa_B\le\Phi(\cE_A)+\Phi(\cE_B)$, with equality for
+$G=G_A\oplus G_B$ and optimal blocks. For the exponents, take decompositions of the two
+bundles with exponents at most $\rho_A,\rho_B$, expand the product and apply to each
+pair of terms the two-term crossing with $g=0$: all exponents are at most
+$\sqrt{\rho_A^2+\rho_B^2}$.
+\end{proof}
+
+\section{Four wires}\label{sec:four}
+
+Throughout this section $k=4$ and $\tau=1$; the general case follows by scaling.
+
+\begin{proposition}\label{prop:three}
+$\ups(\{++++,\,++--,\,+-+-\})=4/\sqrt3$.
+\end{proposition}
+
+\begin{proof}
+The lower bound is Theorem~\ref{thm:OA}(ii) with $m=3$. For the upper bound apply
+simultaneous crossings to wires $1,2$ and to wires $3,4$. This gives pieces with
+parameters $\lambda,\lambda'$ and representations $(++,2+s)$, $(+-,2-s)$ on the first
+pair and $(++,2+s')$, $(+-,2-s')$ on the second, where $s=2\lambda$, $s'=2\lambda'$.
+Option~1: use $++$ on both pairs and a simultaneous crossing; both resulting
+patterns $++++$ and $++--$ are allowed, and one of them has $q\le4+s+s'$. Option~2: use
+$+-$ on both pairs and tie them into the pattern $+-+-$, with
+$q=(\sqrt{2-s}+\sqrt{2-s'})^2\le2(4-s-s')$. With $c=s+s'$ the better option has
+$q\le\min(4+c,\,8-2c)\le16/3$. So the strategy has value at most $16/3$.
+\end{proof}
+
+\begin{proposition}\label{prop:five}
+$\ups(\{++++,\,+++-,\,++-+,\,++--,\,+-++\})=\sqrt{3+\sqrt5}$.
+\end{proposition}
+
+\begin{proof}
+\emph{Upper bound.} Start as in the previous proof. Option~1: use $++$ on the first
+pair and the cheaper representation of the second pair, then a simultaneous crossing;
+all four patterns $++\,\pm(+\pm)$ are allowed, and one of them has
+$q\le4+s-|s'|$. Option~2: use $+-$ on the first pair and $++$ on the second and tie
+them into $+-++$, with $q=(\sqrt{2-s}+\sqrt{2+s'})^2$. Put $a=\sqrt{2-s}$,
+$b=\sqrt{2+s'}$, $a_0=\tfrac12(\sqrt{10}-\sqrt2)$ and $v=3+\sqrt5$; then
+$a_0^2+\sqrt2a_0=2$ and $(a_0+\sqrt2)^2=6-a_0^2=v$. Suppose both options exceed $v$. If
+$s'\ge0$, i.e.\ $b\ge\sqrt2$, option~1 reads $8-a^2-b^2>v$, so $a^2<6-v=a_0^2$ and
+$b<\sqrt{8-v-a^2}$; as $a\mapsto a+\sqrt{8-v-a^2}$ is increasing on $[0,a_0]$ (there
+$\sqrt{8-v-a^2}\ge\sqrt2>a$) and equals $a_0+\sqrt2$ at $a_0$, we get
+$a+b<a_0+\sqrt2$, contradicting option~2. If $s'<0$, option~1 reads $4-a^2+b^2>v$ with
+$b<\sqrt2$, so again $a<a_0$ and $a+b<a_0+\sqrt2$. Hence the value is at most $v$.
+
+\emph{Lower bound.} Let $\gamma=\tfrac12\sqrt{1+\sqrt5}$, $\sigma=\sqrt{1-\gamma^2}$,
+$u_{1,2}=(\gamma,\pm\sigma,0)$ and $u_{3,4}=(0,\tfrac1{\sqrt2},\pm\tfrac1{\sqrt2})$. Then
+$u_1+u_2$, $u_3+u_4$, $u_3-u_4$ are orthogonal with squared norms $1+\sqrt5,2,2$, and
+$u_1-u_2=(0,a_0,0)$ is parallel to $u_3+u_4$. So $\norm{V_\eps}^2=v$ for the five
+patterns, and Theorem~\ref{thm:B} applies.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rllll}
+\toprule
+class & representative family & $\ups$ & $\approx$ & upper bound by\\
+\midrule
+1 & $++++$ & $4$ & 4.0000 & one term\\
+2 & $++++\ {+}{+}{+}-$ & $\sqrt{10}$ & 3.1623 & blocks $3+1$ \cite{Sra}\\
+3 & $++++\ {+}{+}{-}-$ & $2\sqrt2$ & 2.8284 & blocks $2+2$ \cite{Sra}\\
+4 & $++++\ {+}{+}{+}-\ {+}{+}{-}+$ & $1+\sqrt3$ & 2.7321 & fusion; \cite{PT}\\
+5 & $++++\ {+}{+}{-}-\ {+}{-}{+}-$ & $4/\sqrt3$ & 2.3094 & pieces, Prop.~\ref{prop:three}\\
+6 & $++++\ {+}{+}{+}-\ {+}{+}{-}+\ {+}{+}{-}-$ & $\sqrt6$ & 2.4495 & blocks $2+1+1$ \cite{Sra}\\
+7 & $++++\ {+}{+}{+}-\ {+}{+}{-}+\ {+}{-}{+}+$ & open & [2.3028, 2.3094] & contains class 5\\
+8 & $++++\ {+}{+}{+}-\ {+}{+}{-}+\ {+}{-}{+}-$ & $\sqrt{4+2\sqrt2}$ & 2.6131 & fusion, Thm.~\ref{thm:planar}\\
+9 & $++++\ {+}{+}{-}-\ {+}{-}{+}-\ {+}{-}{-}+$ & $2$ & 2.0000 & pieces, Thm.~\ref{thm:H}\\
+10 & class 6 and ${+}{-}{+}+$ & $\sqrt{3+\sqrt5}$ & 2.2882 & pieces, Prop.~\ref{prop:five}\\
+11 & $++++$ and the four patterns with one $-$ & $2$ & 2.0000 & contains class 9\\
+12 & class 10 and ${+}{-}{+}-$ & $\sqrt5$ & 2.2361 & Thm.~\ref{thm:OA}(iii)\\
+13 & class 11 and ${+}{+}{-}-$ & $2$ & 2.0000 & contains class 9\\
+14 & all but ${+}{-}{-}-$ & $2$ & 2.0000 & contains class 9\\
+15 & all eight & $2$ & 2.0000 & \cite{Sra}\\
+\bottomrule
+\end{tabular}
+\caption{The 15 classes of families of cut types of four wires of rate $1$, under
+permutations and reversals of the wires. ``Contains'' is meant up to symmetry. In every class except
+class~7 the exponent equals $\sqrt\Phi$. Classes $1$--$4$, $6$, $8$, $12$, $15$ are reached by fusion
+schemes; classes $5$, $9$, $10$, $11$, $13$, $14$ need simultaneous pieces (the best
+fusion schemes found have exponents $2.7321$, $2.4495$, $2.3761$, $2.3761$, $2.2361$,
+$2.1358$).}
+\label{tab:atlas}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:four}]
+(ii) The classification into $15$ classes is a finite enumeration
+(Section~\ref{sec:verif}). In each class the lower bound is $\sqrt\Phi$, certified as
+follows: classes $1,2,3,6,15$ by Theorem~\ref{thm:B} with $u_i$ equal inside blocks and
+orthogonal across blocks; classes $9,11,13,14$ by $G=I$; class $5$ by
+Theorem~\ref{thm:OA}(ii); class $10$ by Proposition~\ref{prop:five}; class $12$ by
+Theorem~\ref{thm:OA}(iii), being $\cE_3\star\{+\}$ for the three-wire family
+$\cE_3=\{+++,++-,+-+\}$ with $\Phi(\cE_3)=4$ \cite{PT}; class $8$ is $\cP_4$ up to
+symmetry, see Theorem~\ref{thm:planar}; class $4$ by the vectors $u_1=u_2=(1,0)$,
+$u_{3,4}=(\tfrac{w}{2},\pm\sqrt{1-w^2/4})$ with $w=\sqrt3-1$, for which the three
+squared norms are $(2+w)^2=8-w^2=(1+\sqrt3)^2$.
+
+Upper bounds. Classes $1,2,3,6,15$: tie the wires of each block and apply
+Theorem~\ref{thm:H}(i) or \cite{Sra} to the bundles. Class $4$: tie wires $1,2$ into a
+bundle with $q=4$; cross wires $3,4$ with $g=1-\sqrt3$, which gives data
+$2+2g=w^2$ on $++$ and $2-2g=2\sqrt3$ on $+-$; tie the first with the bundle,
+$(2+w)^2$, and cross the second with the bundle at $g=0$, $4+2\sqrt3$. Class $5$:
+Proposition~\ref{prop:three}. Class $8$: Theorem~\ref{thm:planar}. Class $9$ is
+$\cH_4$: Theorem~\ref{thm:H}. Class $10$: Proposition~\ref{prop:five}. Class $12$:
+Theorem~\ref{thm:OA}(iii) with $\ups(\cE_3)=2$ \cite{PT}. Classes $11$ and $13$ contain
+the family $\{-+++,+-++,++-+,+++-\}$, which is the image of $\cH_4$ under reversal of
+the first wire, and class $14$ contains $\cH_4$. Class $7$ contains the
+pairwise orthogonal patterns $+++-$, $++-+$, $+-++$, a copy of class $5$, whence
+$\ups\le4/\sqrt3$; its lower bound is the value $\Phi=\tfrac12(7+\sqrt{13})$ of the
+semidefinite program, which we certified numerically only.
+
+(i) Lower bound: Proposition~\ref{prop:sdp}(c). Upper bound: classes $1$, $3$, $5$,
+$9$ for $m=1,2,3,4$, and any family containing $\cH_4$ for $m\ge4$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_atlas.png}
+\caption{Theorem~\ref{thm:four}: the 15 classes of Table~\ref{tab:atlas}. Ticks: the
+lower bound $\sqrt\Phi$. Grey circles: the best decomposition found with two-term
+crossings and ties only. Blue dots: the exact exponent. For class~7 the triangle is the
+upper bound $4/\sqrt3$.}
+\label{fig:atlas}
+\end{figure}
+
+\section{Planar cuts}\label{sec:planar}
+
+\begin{proof}[Proof of Theorem~\ref{thm:planar}]
+Let $\tau=1$ and number the wires $0,\dots,k-1$, so that the planar patterns are
+$\eps^{(j)}=(-^{\,j},+^{\,k-j})$, $0\le j<k$. \emph{Lower bound.} With
+$u_l=(\cos\frac{l\pi}k,\sin\frac{l\pi}k)$ and $\omega=e^{i\pi/k}$, identifying the plane
+with $\mathbb C$,
+$V_{\eps^{(j)}}=\sum_{l=j}^{j+k-1}\omega^{l}=2\omega^j/(1-\omega)$ because
+$\omega^{l+k}=-\omega^l$; its modulus is $1/\sin(\pi/2k)$ for every $j$. Thus
+$\Phi(\cP_k)\ge1/\sin^2(\pi/2k)$. \emph{This is the value of $\Phi$.} Take $\pi$ uniform
+in~\eqref{eq:dual}; the matrix $M=\sum_j\eps^{(j)}\eps^{(j)\mathsf T}$ has entries
+$k-2|l-l'|$. For $\omega_m=e^{i\pi(2m+1)/k}$, $0\le m<k$, and the vector
+$x^{(m)}=(\omega_m^l)_l$ the same geometric sums give
+$\ip{\eps^{(j)}}{x^{(m)}}=2\omega_m^j/(1-\omega_m)$ and then
+$Mx^{(m)}=-4\omega_m(1-\omega_m)^{-2}x^{(m)}=\sin^{-2}\bigl(\tfrac{(2m+1)\pi}{2k}\bigr)x^{(m)}$.
+The largest eigenvalue of $M$ is $\lambda=1/\sin^2(\pi/2k)$, and
+$y=(\lambda/k,\dots,\lambda/k)$ is feasible in~\eqref{eq:dual} with $\sum_iy_i=\lambda$.
+
+\emph{Upper bounds.} $k=2$: \cite{EG}. $k=3$: cross wires $0,1$ with $g=\tfrac12$, data
+$3$ on $++$ and $1$ on $+-$; cross the first with wire $2$ at $g=0$ (patterns $+++$,
+$++-$, data $4$) and tie the second with wire $2$ into $+--$ (data $(1+1)^2=4$); this
+case is in \cite{PT}. $k=4$: cross wires $0,2$ with $g=0$, data $2$ on each
+orientation. In the branch where they agree, tie wire $1$ in the same orientation,
+data $(\sqrt2+1)^2$, and cross with wire $3$ at $g=0$: patterns $++++$, $+++-$, data
+$(\sqrt2+1)^2+1=4+2\sqrt2=1/\sin^2(\pi/8)$. In the other branch tie wire $3$ in the
+orientation of wire $2$ and cross with wire $1$ at $g=0$: patterns $++--$, $+---$, same
+data. These four patterns are those of $\cP_4$ up to sign. General $k$: group the
+wires into four consecutive bundles of at most $\lceil k/4\rceil$ wires; the planar
+cuts of the bundles are planar cuts of the wires, and achievability for larger rates
+implies achievability for smaller ones.
+\end{proof}
+
+In the schemes for $k=3,4$ every tie joins two parallel vectors of the configuration
+$u_l$ and every final crossing joins two orthogonal ones. An exhaustive search shows
+that for $5\le k\le8$ no fusion scheme on these directions has this property; whether
+simultaneous pieces close the gap for $k\ge5$ is open. Figure~\ref{fig:planar} compares
+the per-wire exponents.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.45\textwidth]{fig_planar.png}
+\caption{Rank exponent per wire for $k$ equal wires of rate $1$. Grey: one cut type.
+Blue: the lower bound $1/(k\sin(\pi/2k))$ for the $k$ planar types, with limit $2/\pi$;
+diamonds mark the values attained for $k\le4$, the triangle the best fusion scheme
+found for $k=5$. Orange: all $2^{k-1}$ types \cite{Sra}; by Theorem~\ref{thm:H} the
+same exponent needs only $k$ types when $k$ is a power of two.}
+\label{fig:planar}
+\end{figure}
+
+\section{Open cases}\label{sec:open}
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item Is $\ups(\cE,t)^2=\Phi(\cE,t)$ for every family of cut types? The smallest
+undecided instances are class~7 of Table~\ref{tab:atlas} and three types of three
+wires with pairwise different rates; for $t=(1,0.7,0.4)$ and the types $+++$, $++-$,
+$+-+$ we find $\sqrt\Phi=1.42895$ while the best strategy found has exponent
+$1.43693$. For three wires simultaneous pieces did not improve on fusion schemes.
+\item For equal rates and $k=2^j$, is the least exponent with $m\le k$ cut types equal
+to $k\tau/\sqrt m$? This holds for $k=4$, for $m$ a power of two (bundles and
+Theorem~\ref{thm:H}), and for $m=3$ when $4$ divides $k$ (bundles and
+Proposition~\ref{prop:three}); by Theorem~\ref{thm:OA}(ii) any $m$ rows of a Hadamard
+matrix have the right lower bound.
+\item What is the least number of cut types with $\ups=\norm{t}_2$ when $k$ is not a
+power of two? Theorems~\ref{thm:H} and~\ref{thm:OA} give between $k$ and
+$2^{\lceil\log_2k\rceil}$, and $4$ for $k=3$.
+\item The planar constant $\lim_k\ups(\cP_k)/(k\tau)\in[0.6366,0.6533]$.
+\end{enumerate}
+
+\section{Verification}\label{sec:verif}
+
+The package contains \texttt{uncross.py} (patterns, the semidefinite program with
+projected primal and dual points, a search over fusion schemes with independent
+replay, and a numerical solver for strategies with simultaneous pieces),
+\texttt{verify\_exact.py} (35 symbolic or high-precision checks) and
+\texttt{verify\_numeric.py} (41 checks). They check, among other things: the algebra in
+Propositions~\ref{prop:three} and~\ref{prop:five} and the vector certificates of
+Theorem~\ref{thm:four}; the eigenvalues of the planar matrix for $k\le12$;
+$\Phi(\cH_k,t)=\norm{t}_2^2$ for $k=2,4,8$ with random $t$, and that dropping any row
+raises $\Phi$; $\Phi=k^2/m$ for random sets of $m$ rows; the inequality of
+Proposition~\ref{prop:limit} on random placements; the classification of
+Table~\ref{tab:atlas}, where for every class the semidefinite value, the best fusion
+scheme, and a numerical estimate of the best strategy with simultaneous pieces are
+computed and compared with the proved value; and the values of the three explicit
+strategies by brute force over the adversarial parameters. These computations support
+the statements and found the strategies; the proofs do not depend on them, except that
+the lower end of the interval for class~7 is a numerical value. The scripts do not
+test Theorems~\ref{thm:S} and~\ref{thm:P}.
+
+\begin{thebibliography}{9}
+\bibitem{EG} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors},
+preprint, 24 November 2026,
+\url{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}.
+\bibitem{Sra} S.~Sra, \emph{Euclidean tensor prices and sharp multiquadratic composition
+bounds}, Hexagon 2611.01066v1, November 2026, \url{https://hexagonmath.org/2611.01066v1}.
+\bibitem{Peng} X.~Peng, \emph{Restricted partition rank of products of diagonal
+tensors}, Hexagon 2611.01470v1, November 2026, \url{https://hexagonmath.org/2611.01470v1}.
+\bibitem{PT} \emph{Sharp partial-transpose rank tradeoffs}, research note in the ProveIt
+repository, \texttt{docs/theorems/packages/partial\_transpose\_rank}, 30 November 2026,
+\url{https://github.com/VladimirReshetnikov/ProveIt}.
+\bibitem{SC} \emph{Simultaneous crossing decompositions over every field}, research
+note in the ProveIt repository,
+\texttt{docs/theorems/packages/simultaneous\_crossing\_law\_2026-11-30}.
+\bibitem{AnthropicETH} Anthropic, \emph{A $2^{o(n)}$ time algorithm for 3-SAT},
+Hexagon 2610.00577, 2026, Appendix~B, \url{https://hexagonmath.org/2610.00577}.
+\bibitem{Str} V.~Strassen, The asymptotic spectrum of tensors,
+\emph{J.\ Reine Angew.\ Math.}\ 384 (1988), 102--152.
+\end{thebibliography}
+
+\end{document}

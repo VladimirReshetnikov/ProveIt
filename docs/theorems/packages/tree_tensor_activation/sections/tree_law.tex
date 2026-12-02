@@ -1,0 +1,256 @@
+% Sections only; import into a document with amsmath, amssymb, amsthm.
+% Define theorem, lemma, corollary, proposition, definition environments.
+% Citation keys: Naslund2019; OAI2026Euclidean.
+
+\section{An exact finite-power law for direct sums of tree tensors}
+
+Let $\mathbb F$ be any field. All tensor restrictions in this section are
+products of linear maps, one at each party. Write $\Delta_V(h)$ for the
+order-$|V|$ diagonal tensor on $h$ symbols, and write $Q(Z)$ for the largest
+$h$ such that $Z$ restricts to $\Delta_V(h)$. Here $|V|\ge2$.
+The partition rank $\operatorname{PR}(Z)$ is the least number of summands
+needed to express $Z$ as a sum of tensors that factor across a nontrivial
+bipartition of $V$; the bipartition may differ between summands.
+Naslund's diagonal lemma~\cite[Lemma~11]{Naslund2019} says that
+\begin{equation}\label{eq:tree-diagonal-pr}
+ \operatorname{PR}(\Delta_V(h))=h
+\end{equation}
+over every field. Partition rank is subadditive and restriction-monotone.
+Consequently $Q(Z)\le\operatorname{PR}(Z)$.
+
+Fix a finite tree $T=(V,E)$ with $m=|E|\ge1$. For positive integers
+$b=(b_e)_{e\in E}$, let
+\begin{equation}\label{eq:tree-network}
+ G_T(b)=\bigotimes_{e=uv\in E}
+       \left(\sum_{i=1}^{b_e}e_i^{(u,e)}\otimes e_i^{(v,e)}\right),
+\end{equation}
+where factors belonging to the same vertex are grouped into one party.
+For each $j\in\{1,\ldots,s\}$, choose positive integers $a_j$ and
+$q_{je}$, and define the globally tagged direct sum
+\begin{equation}\label{eq:tree-library}
+ X=\bigoplus_{j=1}^s\bigoplus_{\alpha=1}^{a_j}G_T(q_j).
+\end{equation}
+Every party has the direct-sum label $(j,\alpha)$. Thus this is an ordinary
+tensor direct sum at every party, not an untagged sum in fixed local spaces.
+
+\begin{lemma}[One tree block]\label{lem:one-tree-block}
+For every positive integer vector $b$,
+\[
+ Q(G_T(b))=\operatorname{PR}(G_T(b))=\min_{e\in E}b_e.
+\]
+\end{lemma}
+\begin{proof}
+Put $h=\min_e b_e$. At vertex $v$, send a basis vector indexed by the
+incident edge labels $(i_e)_{e\ni v}$ to $e_i$ if every incident label
+equals the same $i\in\{1,\ldots,h\}$, and send it to zero otherwise.
+For a leaf this is simply projection to the first $h$ coordinates.
+Since the tree is connected, a surviving edge labeling is constant on
+the whole tree. The resulting tensor is exactly $\Delta_V(h)$, with
+coefficient one on every surviving diagonal entry. This proves $Q\ge h$
+without any restriction on the characteristic of $\mathbb F$.
+
+Choose an edge $e_0$ with $b_{e_0}=h$. Removing $e_0$ divides the vertices
+into two nonempty parts. Across this bipartition the tensor is a wire of
+dimension $h$ tensored with a nonzero tensor on each side. Its matrix
+flattening rank is therefore $h$. A rank-$h$ matrix decomposition is a
+partition-rank decomposition with $h$ terms. Hence
+$\operatorname{PR}\le h$, and \eqref{eq:tree-diagonal-pr} completes the
+chain of inequalities.
+\end{proof}
+
+\begin{theorem}[Exact powers of a tree library]\label{thm:tree-exact}
+For every integer $n\ge1$, put
+\begin{equation}\label{eq:tree-exact-value}
+ B_n=
+ \sum_{\substack{n_1,\ldots,n_s\ge0\\n_1+\cdots+n_s=n}}
+ \binom{n}{n_1,\ldots,n_s}
+ \left(\prod_{j=1}^s a_j^{n_j}\right)
+ \min_{e\in E}\prod_{j=1}^s q_{je}^{n_j}.
+\end{equation}
+Then
+\begin{equation}\label{eq:tree-exact-conclusion}
+ Q(X^{\otimes n})=\operatorname{PR}(X^{\otimes n})=B_n.
+\end{equation}
+The restriction witnessing $Q(X^{\otimes n})\ge B_n$ uses only matrices
+with entries zero and one, and uses no limiting operation.
+\end{theorem}
+\begin{proof}
+Distribute the tensor product over the direct sums in
+\eqref{eq:tree-library}. A sequence of modes $j_1,\ldots,j_n$, together
+with its $\alpha$ labels, gives a separate direct-sum block. In that
+block, the dimension on edge $e$ is
+$b_e=\prod_{t=1}^n q_{j_t e}$, since tensor products of wires multiply
+their dimensions. Lemma~\ref{lem:one-tree-block} identifies both the
+subrank and partition rank of this block as $\min_e b_e$.
+
+Apply the lemma's local diagonal restriction separately in each block,
+and give its output symbols a disjoint block label. Because the
+direct-sum label is present at every party, all these maps assemble into
+a single product of local linear maps. The result is a diagonal tensor
+whose dimension is the sum of the block minima. This proves a lower
+bound on $Q$ by that sum. Partition rank is subadditive, so the same sum
+is an upper bound on $\operatorname{PR}$. The inequality
+$Q\le\operatorname{PR}$ gives equality throughout.
+
+For a count vector $(n_1,\ldots,n_s)$, the number of corresponding blocks
+is $\binom n{n_1,\ldots,n_s}\prod_j a_j^{n_j}$, and their common
+minimum is the final factor in \eqref{eq:tree-exact-value}. Grouping
+the block sum by its count vectors gives $B_n$.
+\end{proof}
+
+\paragraph{Why this is an exact statement.}
+No additivity theorem for tensor subrank is assumed. In general subrank
+need not be additive. Here the direct-sum lower bound and the
+partition-rank upper bound coincide block by block. This coincidence,
+and its preservation under products of networks on a common tree,
+is the reason the finite formula is available.
+
+\section{Entropy and convex duality}
+
+Let $\Delta_s=\{p\in\mathbb R_{\ge0}^s:\sum_jp_j=1\}$, and use natural
+logarithms in this section. Set $H(p)=-\sum_jp_j\log p_j$, with
+$0\log0=0$. Define
+\begin{equation}\label{eq:tree-rate-primal}
+ \Phi=\max_{p\in\Delta_s}
+ \left[H(p)+\sum_jp_j\log a_j
+       +\min_{e\in E}\sum_jp_j\log q_{je}\right].
+\end{equation}
+
+\begin{theorem}[Exact asymptotic rate and dual formula]\label{thm:tree-rate}
+The asymptotic subrank of $X$ satisfies
+\begin{align}
+ \widetilde Q(X)
+ &=\lim_{n\to\infty}Q(X^{\otimes n})^{1/n}=e^\Phi\label{eq:tree-rate}\\
+ &=\min_{\lambda\in\Delta_E}
+       \sum_{j=1}^s a_j\prod_{e\in E}q_{je}^{\lambda_e}.
+       \label{eq:tree-rate-dual}
+\end{align}
+All extrema in these formulas are attained.
+\end{theorem}
+\begin{proof}
+For a type $p_j=n_j/n$, the multinomial coefficient obeys
+\[
+ (n+1)^{-s}e^{nH(p)}\le\binom n{n_1,\ldots,n_s}\le e^{nH(p)}.
+\]
+Thus a summand in \eqref{eq:tree-exact-value} has exponential rate equal
+to the bracket in \eqref{eq:tree-rate-primal}. There are at most
+$(n+1)^s$ types. The upper multinomial bound gives
+$B_n\le(n+1)^s e^{n\Phi}$. A sequence of rational types converging to
+an optimizer of the continuous bracket, together with the lower bound,
+gives $\liminf n^{-1}\log B_n\ge\Phi$. This proves
+\eqref{eq:tree-rate}. Continuity and compactness give attainment.
+
+Here is a direct proof of the dual identity. Set $c_{je}=\log q_{je}$ and
+\[
+ Z(\lambda)=\sum_j a_j\exp\left(\sum_e\lambda_e c_{je}\right),
+ \qquad\lambda\in\Delta_E.
+\]
+The Gibbs variational identity is
+\[
+ \log Z(\lambda)=\max_{p\in\Delta_s}
+ \left[H(p)+\sum_jp_j\log a_j+
+             \sum_e\lambda_e\sum_jp_jc_{je}\right].
+\]
+It follows either by the nonnegativity of relative entropy, or directly
+from the weighted arithmetic--geometric mean inequality.
+Taking a minimum over $\lambda$ on the right before the maximum gives
+the weak inequality $\Phi\le\min_\lambda\log Z(\lambda)$.
+
+Choose a minimizer $\lambda^*$ and set
+\[
+ p_j^*=
+ \frac{a_j\exp(\sum_e\lambda_e^*c_{je})}{Z(\lambda^*)},
+ \qquad g_e=\sum_jp_j^*c_{je},\qquad
+ \gamma=\sum_e\lambda_e^*g_e.
+\]
+The directional derivative of $\log Z$ at $\lambda^*$ toward a simplex
+vertex $e$ is $g_e-\gamma$. Minimality gives $g_e\ge\gamma$ for every
+$e$. Since $\gamma$ is a convex combination of the $g_e$, its minimum
+is exactly $\gamma$. The Gibbs identity evaluated at $p^*$ now yields
+\[
+ H(p^*)+\sum_jp_j^*\log a_j+\min_e g_e
+ =\log Z(\lambda^*).
+\]
+This proves the reverse inequality and hence
+\eqref{eq:tree-rate-dual}.
+\end{proof}
+
+\subsection{The Euclidean spectrum attains the answer on a path}
+
+Suppose the common tree is the path with edges
+$e_i=\{v_{i-1},v_i\}$, $1\le i\le m$. For any
+$\lambda\in\Delta_E$, place its vertices at
+\[
+ x_0=0,\qquad x_i=\sum_{h=1}^{i}\lambda_{e_h}\quad (1\le i\le m).
+\]
+The mean width of this collinear placement is one, and wire $e_i$ has
+length $\lambda_{e_i}$. The Euclidean-price theorem
+\cite[Theorem~1.1]{OAI2026Euclidean}, multiplicativity, and direct-sum
+additivity give a spectral point with
+\[
+ F_\lambda(X)=\sum_j a_j\prod_e q_{je}^{\lambda_e}=Z(\lambda).
+\]
+Zero gaps merely identify consecutive sites; the source theorem allows
+coincident placements and groups the factors at a common site.
+Its compatibility law and zero padding preserve the direct-sum formula.
+At a minimizing $\lambda^*$, this spectral point has
+$F_{\lambda^*}(X)=\widetilde Q(X)$. Thus the new convex dual is realized
+by a literal Euclidean placement on a line, and not only by an abstract
+separation argument. The exact finite theorem itself holds for every
+tree and does not need the Euclidean theorem as an assumption.
+
+\section{Delayed activation and a large gap from all flattenings}
+
+For a tree with $m$ edges and an integer $q\ge2$, define
+\begin{equation}\label{eq:tree-switch}
+ X_{T,q}=\bigoplus_{e\in E} W_e(q),
+\end{equation}
+where $W_e(q)$ is a $q$-dimensional wire on edge $e$, with a
+one-dimensional factor at every other vertex. Equivalently,
+$s=m$, $a_j=1$, and $q_{je}=q$ for $e=j$ and $1$ otherwise.
+
+\begin{corollary}[All powers and the first activation]\label{cor:tree-delay}
+For all $n\ge1$,
+\begin{equation}\label{eq:tree-switch-powers}
+ Q(X_{T,q}^{\otimes n})=
+ \sum_{n_1+\cdots+n_m=n}
+     \binom n{n_1,\ldots,n_m}q^{\min_i n_i}.
+\end{equation}
+In particular,
+\begin{align*}
+ Q(X_{T,q})&=m &&(m\ge2),\\
+ Q(X_{T,q}^{\otimes n})&=m^n &&(1\le n<m),\\
+ Q(X_{T,q}^{\otimes m})&=m^m+m!(q-1),\\
+ \widetilde Q(X_{T,q})&=m q^{1/m}.
+\end{align*}
+\end{corollary}
+\begin{proof}
+The finite formula is Theorem~\ref{thm:tree-exact}. If $n<m$, every
+count vector has a zero coordinate, so every minimum contributes one,
+and the multinomial theorem gives $m^n$. When $n=m$, only the type
+$(1,\ldots,1)$ has positive minimum; its multiplicity is $m!$, and its
+contribution changes from $m!$ to $m!q$. Finally,
+\eqref{eq:tree-rate-dual} becomes
+$\min_{\lambda\in\Delta_m}\sum_i q^{\lambda_i}$, which is
+$mq^{1/m}$ by arithmetic--geometric mean, attained at uniform $\lambda$.
+\end{proof}
+
+The delay is exact and can be arbitrarily long: for any prescribed
+$m\ge2$, the first $m-1$ tensor powers extract only the already present
+global direct-sum labels. At the $m$th power, networks containing every
+tree edge begin to contribute additional common labels.
+
+For a nontrivial cut $A\mid V\setminus A$, let $d_T(A)$ be the number
+of tree edges crossing it. Direct-sum additivity of matrix rank gives
+\begin{equation}\label{eq:tree-cut-rank}
+ R_A(X_{T,q})=m+(q-1)d_T(A).
+\end{equation}
+Every such cut has $d_T(A)\ge1$, and a cut made by deleting a tree edge
+has $d_T(A)=1$. Hence the minimum of all bipartition flattening ranks is
+$q+m-1$, whereas the exact asymptotic subrank is $mq^{1/m}$.
+For fixed $m\ge2$, their ratio is asymptotic to
+$q^{1-1/m}/m$ as $q\to\infty$ and is unbounded. For powers of one
+fixed tensor, the flattening bound $(q+m-1)^n$ exceeds the true
+asymptotic exponential rate by the factor
+$[(q+m-1)/(mq^{1/m})]^n$.
+

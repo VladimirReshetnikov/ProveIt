@@ -1,0 +1,103 @@
+\section{Two explicit tensors with identical flattening data}
+\label{sec:same-flattenings}
+
+The previous example compares subrank with all flattening upper bounds.
+One can also compare two explicit tensors for which \emph{every} such
+bound agrees, at every tensor power, while their exact extraction rates differ.
+
+Fix an integer $q\ge2$. Let $a_0,\ldots,a_q$ and $c_0,\ldots,c_q$
+be bases of the first and third spaces, and let
+$b_0,\ldots,b_{2q-1}$ be a basis of the middle space. Define
+\begin{align}
+ X_q&=\sum_{i=1}^q a_i\otimes b_{i-1}\otimes c_0
+       +\sum_{j=1}^q a_0\otimes b_{q+j-1}\otimes c_j,
+       \label{eq:sparse-X}\\
+ Y_q&=\sum_{i=0}^q a_i\otimes b_i\otimes c_i
+       +\sum_{j=1}^{q-1}a_0\otimes b_{q+j}\otimes c_j.
+       \label{eq:sparse-Y}
+\end{align}
+Both are tensors over an arbitrary field, with coefficients zero and one.
+The tensor $X_q$ is the two-edge instance of $X_{T,q}$, after relabeling
+the direct-sum coordinates.
+
+\begin{theorem}[A complete flattening profile does not determine the rate]
+\label{thm:identical-flattenings}
+For every integer $n\ge1$, the three nontrivial flattening ranks of
+both $X_q^{\otimes n}$ and $Y_q^{\otimes n}$ are
+\[
+ ((q+1)^n,(2q)^n,(q+1)^n).
+\]
+Nevertheless,
+\begin{align*}
+ Q(X_q^{\otimes n})
+   &=\sum_{k=0}^n\binom nk q^{\min(k,n-k)},&
+ \widetilde Q(X_q)&=2\sqrt q,\\
+ Q(Y_q^{\otimes n})&=(q+1)^n,&
+ \widetilde Q(Y_q)&=q+1.
+\end{align*}
+Moreover,
+\[
+ Q_{\rm cat}(X_q^{\otimes n})=\lceil(2\sqrt q)^n\rceil-1,
+ \qquad Q_{\rm cat}(Y_q^{\otimes n})=(q+1)^n.
+\]
+The ratio of the two asymptotic subranks tends to infinity as $q$ grows.
+\end{theorem}
+\begin{proof}
+The first and third flattenings of $X_q$ each have $q+1$ linearly
+independent nonzero rows. In its middle flattening, the $2q$ coefficient
+matrices are the distinct matrix units $a_i c_0^{\mathsf T}$ and
+$a_0 c_j^{\mathsf T}$, so that flattening has rank $2q$.
+For $Y_q$, projection of the middle space onto the span of
+$b_0,\ldots,b_q$ gives $\Delta_3(q+1)$. Hence the first and third
+flattenings have full rank $q+1$. Its $2q$ middle coefficient matrices
+consist of $q+1$ diagonal matrix units and $q-1$ distinct off-diagonal
+matrix units, and are independent. This proves the common profile.
+Matrix flattening rank multiplies under tensor powers, proving its
+asserted persistence for every $n$.
+
+The exact tree law gives the formulas for $X_q$. The displayed projection
+gives $Q(Y_q^{\otimes n})\ge(q+1)^n$; the first flattening gives the
+reverse inequality. The catalytic result for $X_q$ is
+Corollary~\ref{cor:tree-catalytic-exact}. For $Y_q$, any exactly returned
+nonzero catalyst cancels from the first flattening inequality, which
+gives the same upper bound $(q+1)^n$. Finally
+$(q+1)/(2\sqrt q)\to\infty$.
+\end{proof}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=.85\linewidth]{figures/same_flattenings.pdf}
+ \caption{Two sparse tensor families with the same full flattening profile
+ and different, exactly computed extraction rates. The assertion concerns
+ ordinary bipartition flattenings, not every possible linear flattening.}
+\end{figure}
+
+For example, at $q=16$ both tensors have flattening ranks $(17,32,17)$.
+Their asymptotic subranks are $8$ and $17$. The first tensor has ordinary
+subrank $2$ and catalytic subrank $7$; the second has subrank $17$ already
+without a catalyst. For powers of this fixed example the rate separation
+is exponential. The general phenomenon that flattenings do not classify
+multipartite tensors is well known. The content here is an explicit
+family with its entire finite-power and catalytic profiles determined.
+
+\subsection{A small explicit catalytic conversion}
+Take $q=4$ in the two-edge example. Then
+$Q(X_4)=2$, $Q(X_4^{\otimes2})=10$, and $\widetilde Q(X_4)=4$.
+Let $K=X_4\oplus\Delta_3(3)$. Since the exact tree restriction gives
+$X_4^{\otimes2}\ge\Delta_3(10)\ge\Delta_3(9)$,
+\[
+ X_4\otimes K
+ =X_4^{\otimes2}\oplus(X_4\otimes\Delta_3(3))
+ \ \ge\ \Delta_3(9)\oplus(\Delta_3(3)\otimes X_4)
+ \cong\Delta_3(3)\otimes K.
+\]
+Thus three labels are obtainable with the explicit catalyst $K$, whose
+local dimensions are $(8,11,8)$. Four labels cannot be obtained with
+\emph{any} finite exactly returned catalyst. This last impossibility
+uses the polynomial prefactor, rather than just the exponential rate.
+
+For $q=2$, a different small example is
+$Q(X_2^{\otimes2})=6$ and $Q_{\rm cat}(X_2^{\otimes2})=7$.
+The exact identity $Q(X_2^{\otimes10})=17106\ge7^5=16807$ gives the
+five-block catalyst from Proposition~\ref{prop:catalyst-interval} with
+$Y=X_2^{\otimes2}$ and $d=7$. The boundary value $8$ is impossible.
