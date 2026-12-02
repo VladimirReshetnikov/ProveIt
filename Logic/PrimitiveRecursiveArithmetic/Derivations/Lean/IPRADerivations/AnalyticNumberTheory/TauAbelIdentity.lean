@@ -12,15 +12,15 @@ Packet: `analytic-number-theory/pnt_ipra_constructive_2026-11-14`, `selberg.tex`
 
 * `tau_sum`: `Σ_{n≤N} τ(n) = D(N) = S(N, N)` (`ConvSummatory.conv_summatory` with `a = b = 𝟏`);
 * `tau_succ`: `D(N + 1) = D(N) + τ(N + 1)`;
-* `abel_tau`: `Σ_{n≤N} τ(n) u_n + A(N) = D(N) u_N` — the finite partial summation, by one QF induction.
+* `abel_tau`: `Σ_{n≤N} τ(n) u_n + A(N) = D(N) u_N` — the finite partial summation by telescoping the product.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.TauAbelIdentity
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U U_paired U_zero U_increment_mul)
-open LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel (As A_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U U_paired U_zero U_increment_mul delta_paired)
+open LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel (AB As inst2_AB)
 open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv cv_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (bS inst2_bS RB RB_at conv_summatory)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (sum_ones)
@@ -38,26 +38,18 @@ theorem inst2_one' (k y : PTm n) : inst2 (one : PTm 2) k y = one := by simp [ins
 
 /-- `Σ_{n≤N} τ(n) = D(N) = Σ_{i<N} ⌊N/(i+1)⌋`. -/
 theorem tau_sum (N y : PTm n) : Γ ⊢[PRAAx] ap2 (sumF (cvF one one)) (succ N) y ≐ S N N := by
-  have cs := conv_summatory (Γ := Γ) one one N y
-  have rg : Γ ⊢[PRAAx] succ N ≐ one + N := by ipra_ring
-  have sp := sum_split (Γ := Γ) (RB one one) one N (pairT N y)
-  have h0 : Γ ⊢[PRAAx] ap2 (sumF (RB one one)) one (pairT N y) ≐ zero := by
-    refine (sum_succ' _ _ _).eqTrans ((congrAdd (sum_zero _ _) (RB_at _ _ _ _ _)).eqTrans ?_)
-    exact (congrAdd (.eqRefl _) (zero_mul_l (zero_mul_l sg_zero _) _)).eqTrans (add_zero _)
-  have tl : Γ ⊢[PRAAx] ap2 (sumF (offB (RB one one))) N (pairT one (pairT N y)) ≐ S N N := by
+  have first : Γ ⊢[PRAAx] inst2 (RB one one) zero (pairT N y) ≐ zero :=
+    (RB_at _ _ _ _ _).eqTrans (zero_mul_l (zero_mul_l sg_zero _) _)
+  have tail : Γ ⊢[PRAAx] ap2 (sumF (shiftBody (RB one one))) N (pairT N y) ≐ S N N := by
     refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [inst2_offB, inst2_h, shift_pairT, shift_pairT]
-    have e1 : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-        fstT (pairT (Syn.shift (one : PTm n)) (pairT (Syn.shift N) (Syn.shift y))) + var 0 ≐ succ (var 0) :=
-      (congrAdd (fst_pair _ _) (.eqRefl _)).eqTrans (by
-        rw [show Syn.shift (one : PTm n) = one by simp [Syn.shift]]; ipra_ring)
-    refine (congrInst2 _ e1 (snd_pair _ _)).eqTrans ((RB_at _ _ _ _ _).eqTrans ?_)
+    rw [inst2_shiftBody, inst2_h, shift_pairT]
+    refine (RB_at _ _ _ _ _).eqTrans ?_
     rw [inst2_one']
     simp only [ConvSummatory.Bs, bS_one]
     refine (congrMul ((congrMul (sg_succ _) (.eqRefl _)).eqTrans (by ipra_ring))
       (sum_ones _ _)).eqTrans (one_mul _)
-  have e1 := natEq cs; have e2 := natEq (congrAp2 (Γ := Γ) (sumF (RB one one)) rg (.eqRefl (pairT N y)))
-  ipra_lc e1 + e2 + natEq sp + natEq h0 + natEq tl
+  exact (conv_summatory one one N y).eqTrans
+    ((sum_shift _ _ _).eqTrans ((congrAdd first tail).eqTrans (zero_add _)))
 
 /-- `D(N + 1) = D(N) + τ(N + 1)`. -/
 theorem tau_succ (N y : PTm n) : Γ ⊢[PRAAx] S (succ N) (succ N) ≐ S N N + conv one one (succ N) y := by
@@ -89,24 +81,44 @@ theorem ab_zero (K F : PTm n) : Γ ⊢[PRAAx] Ab zero K F := by
   ipra_lc natEq (sum_succ' (Γ := Γ) tuB zero (pairT K F)) + natEq (sum_zero (Γ := Γ) tuB (pairT K F)) + natEq t0 +
     natEq (sum_zero (Γ := Γ) TauLogAbel.AB (pairT K F)) - 𝔞 (U zero K F) * natEq (sum_zero (Γ := Γ) hB (zero : PTm n))
 
-theorem ab_step {N K F : PTm n} (ih : Γ ⊢[PRAAx] Ab N K F) : Γ ⊢[PRAAx] Ab (succ N) K F := by
+/-- The change in the product `D(N) u_N` is the sum of the two Abel summands. -/
+private theorem divisor_log_succ (N K F : PTm n) :
+    Γ ⊢[PRAAx] S (succ N) (succ N) * U (succ N) K F ≐
+      S N N * U N K F + (inst2 AB N (pairT K F) + inst2 tuB (succ N) (pairT K F)) := by
   have d := natEq (tau_succ (Γ := Γ) N (pairT K F))
   have key := U_increment_mul (Γ := Γ) N K F (S N N)
     ((congrAp2 (sumF hB) Prf.hyp0 Prf.hyp0).eqTrans (sum_zero _ _))
-  ipra_lc natEq (sum_succ' (Γ := Γ) tuB (succ N) (pairT K F)) + natEq (tuB_at (Γ := Γ) (succ N) K F) +
-    natEq (A_succ (Γ := Γ) N K F) + natEq ih - 𝔞 (U (succ N) K F) * d + natEq key
+  have increment : Γ ⊢[PRAAx] inst2 AB N (pairT K F) ≐
+      S N N * monus (S (K * succ N) F) (S (K * N) F) := by
+    rw [inst2_AB]
+    exact congrMul (.eqRefl _) (delta_paired N K F)
+  ipra_lc 𝔞 (U (succ N) K F) * d - natEq key - natEq increment - natEq (tuB_at (succ N) K F)
 
-/-- Variables `0 = N`, `1 = K`, `2 = F`. -/
-private abbrev abF : Fm PTm 3 := Ab (var 0) (var 1) (var 2)
+theorem ab_step {N K F : PTm n} (ih : Γ ⊢[PRAAx] Ab N K F) : Γ ⊢[PRAAx] Ab (succ N) K F := by
+  ipra_lc natEq (sum_succ' (Γ := Γ) tuB (succ N) (pairT K F)) +
+    natEq (sum_succ' (Γ := Γ) AB N (pairT K F)) + natEq ih - natEq (divisor_log_succ N K F)
 
-private theorem ab₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] abF := by
-  ipra_ind [subst_ap2, subst_pairT]
-  · exact ab_zero _ _
-  · exact ab_step Prf.hyp0
+private abbrev divisorLogBody : PTm 2 :=
+  S (var 0) (var 0) * U (var 0) (fstT (var 1)) (sndT (var 1))
+
+private theorem divisorLogBody_at (k K F : PTm n) :
+    Γ ⊢[PRAAx] inst2 divisorLogBody k (pairT K F) ≐ S k k * U k K F := by
+  rw [show inst2 divisorLogBody k (pairT K F) =
+    S k k * U k (fstT (pairT K F)) (sndT (pairT K F)) by simp [divisorLogBody, inst2]]
+  exact congrMul (.eqRefl _) (U_paired k K F)
 
 /-- The finite partial summation: `Σ_{n≤N} τ(n) u_n + A(N) = D(N) u_N`. -/
 theorem abel_tau (N K F : PTm n) : Γ ⊢[PRAAx] Ab N K F := by
-  have i := inst (Γ := Γ) ab₀ (![N, K, F] : Fin 3 → PTm n)
-  simpa using i
+  have step := sum_congr_bounded (Γ := Γ) (shiftBody divisorLogBody)
+    (addBody divisorLogBody (addBody AB (shiftBody tuB))) (pairT K F) (pairT K F) N (.allI (.impI (by
+      rw [shift_pairT, inst2_shiftBody, inst2_addBody, inst2_addBody, inst2_shiftBody]
+      exact (divisorLogBody_at _ _ _).eqTrans ((divisor_log_succ _ _ _).eqTrans
+        (congrAdd (divisorLogBody_at _ _ _).eqSymm (.eqRefl _))))))
+  have initial := (divisorLogBody_at (Γ := Γ) zero K F).eqTrans (mul_eq_zero_of_right (U_zero K F))
+  have termZero := (tuB_at (Γ := Γ) zero K F).eqTrans (mul_eq_zero_of_right (U_zero K F))
+  ipra_lc natEq (sum_shift_balance (Γ := Γ) divisorLogBody N (pairT K F)) -
+    natEq step - natEq (sum_add (Γ := Γ) divisorLogBody (addBody AB (shiftBody tuB)) N (pairT K F)) -
+    natEq (sum_add (Γ := Γ) AB (shiftBody tuB) N (pairT K F)) +
+    natEq (sum_shift (Γ := Γ) tuB N (pairT K F)) + natEq termZero - natEq initial + natEq (divisorLogBody_at N K F)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.TauAbelIdentity
