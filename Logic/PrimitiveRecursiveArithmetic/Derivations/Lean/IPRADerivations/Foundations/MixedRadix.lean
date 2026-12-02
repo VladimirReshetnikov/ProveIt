@@ -1,4 +1,4 @@
-import IPRADerivations.Core.SumSplit
+import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Probability.Independence
 
@@ -43,42 +43,9 @@ theorem prod_succ' (body : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] ap2 (prodF body) (succ N) x ≐ ap2 (prodF body) N x * inst2 body N x :=
   prod_succ body N x
 
-theorem psplit_base (f : PTm 2) (M x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (prodF f) (M + zero) x ≐ ap2 (prodF f) M x * ap2 (prodF (offB f)) zero (pairT M x) := by
-  have c := natEq (congrAp2 (prodF f) (add_zero (Γ := Γ) M) (.eqRefl x))
-  have z := natEq (prod_zero (Γ := Γ) (offB f) (pairT M x))
-  apply deriveNat; ipra_simps
-  rw [c, z]; ring
-
-theorem psplit_step (f : PTm 2) {M K x : PTm n}
-    (ih : Γ ⊢[PRAAx] ap2 (prodF f) (M + K) x ≐ ap2 (prodF f) M x * ap2 (prodF (offB f)) K (pairT M x)) :
-    Γ ⊢[PRAAx] ap2 (prodF f) (M + succ K) x ≐
-      ap2 (prodF f) M x * ap2 (prodF (offB f)) (succ K) (pairT M x) := by
-  have c := natEq (congrAp2 (prodF f) (add_succ (Γ := Γ) M K) (.eqRefl x))
-  have s := natEq (prod_succ' (Γ := Γ) f (M + K) x)
-  have s' := prod_succ' (Γ := Γ) (offB f) K (pairT M x)
-  rw [inst2_offB] at s'
-  have a' := natEq s'
-  have pt := natEq (congrInst2 f (congrAdd (fst_pair (Γ := Γ) M x) (.eqRefl K)) (snd_pair M x))
-  have i := natEq ih
-  apply deriveNat; ipra_simps
-  rw [c, s, i, a', pt]; ring
-
-/-- Variables: `0 = K` (induction), `1 = M`, `2 = x`. -/
-private abbrev psplitF (f : PTm 2) : Fm PTm 3 :=
-  ap2 (prodF f) (var 1 + var 0) (var 2) ≐
-    ap2 (prodF f) (var 1) (var 2) * ap2 (prodF (offB f)) (var 0) (pairT (var 1) (var 2))
-
-private theorem psplit₀ (f : PTm 2) : ([] : List (Fm PTm 3)) ⊢[PRAAx] psplitF f := by
-  ipra_ind [subst_ap2, subst_pairT]
-  · exact psplit_base f _ _
-  · exact psplit_step f Prf.hyp0
-
-/-- `∏_{i<M+K} f(i, x) = ∏_{i<M} f(i, x) · ∏_{i<K} f(M + i, x)`. -/
-theorem prod_split (f : PTm 2) (M K x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (prodF f) (M + K) x ≐ ap2 (prodF f) M x * ap2 (prodF (offB f)) K (pairT M x) := by
-  have h := inst (Γ := Γ) (psplit₀ f) (![K, M, x] : Fin 3 → PTm n)
-  simpa using h
+alias psplit_base := prod_split_base
+alias psplit_step := prod_split_step
+alias prod_split := prod_split_at
 
 /-! ## Codes -/
 

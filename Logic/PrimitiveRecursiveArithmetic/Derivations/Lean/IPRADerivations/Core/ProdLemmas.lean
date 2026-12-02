@@ -1,4 +1,4 @@
-import IPRADerivations.Core.SumLemmas
+import IPRADerivations.Core.SumSplit
 import IPRADerivations.Core.CommonLemmas
 
 /-!
@@ -8,6 +8,7 @@ Product counterparts of the sum tools of `Core/SumLemmas`, for `∏_{i<N} f(i, x
 
 * `prod_congr_bounded`: products agree when the bodies agree below the bound (the parameters may
   differ);
+* `prod_split_at`: split a bounded product at a cut point;
 * `prod_one`: `∏_{i<N} 1 = 1`;
 * `prod_const_of`: if `h(i, y) = C` for `i < N`, then `∏_{i<N} h(i, y) = C^N`;
 * `prod_pos_bounded`: a product of positive factors is positive;
@@ -54,6 +55,43 @@ theorem prod_congr_bounded (f g : PTm 2) (x y N : PTm n)
       refine .impI ((prod_succ f (var 0) _).eqTrans (.eqTrans ?_ (prod_succ g (var 0) _).eqSymm))
       exact congrMul Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)
   simpa [P] using atBound
+
+/-! ## Splitting a product -/
+
+theorem prod_split_base (f : PTm 2) (M x : PTm n) :
+    Γ ⊢[PRAAx] ap2 (prodF f) (M + zero) x ≐ ap2 (prodF f) M x * ap2 (prodF (offB f)) zero (pairT M x) :=
+  (congrAp2 (prodF f) (add_zero M) (.eqRefl x)).eqTrans
+    ((congrMul (.eqRefl _) (prod_zero (offB f) _)).eqTrans (Common.mul_one_right _)).eqSymm
+
+theorem prod_split_step (f : PTm 2) {M K x : PTm n}
+    (ih : Γ ⊢[PRAAx] ap2 (prodF f) (M + K) x ≐ ap2 (prodF f) M x * ap2 (prodF (offB f)) K (pairT M x)) :
+    Γ ⊢[PRAAx] ap2 (prodF f) (M + succ K) x ≐
+      ap2 (prodF f) M x * ap2 (prodF (offB f)) (succ K) (pairT M x) := by
+  have tail : Γ ⊢[PRAAx] ap2 (prodF (offB f)) (succ K) (pairT M x) ≐
+      ap2 (prodF (offB f)) K (pairT M x) * inst2 (offB f) K (pairT M x) :=
+    prod_succ (offB f) K (pairT M x)
+  rw [inst2_offB] at tail
+  have tail' := tail.eqTrans (congrMul (.eqRefl _)
+    (congrInst2 f (congrAdd (fst_pair M x) (.eqRefl K)) (snd_pair M x)))
+  exact (congrAp2 (prodF f) (add_succ M K) (.eqRefl x)).eqTrans
+    ((prod_succ f (M + K) x).eqTrans ((congrMul ih (.eqRefl _)).eqTrans
+      ((mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) tail'.eqSymm))))
+
+/-- Variables: `0 = K` (induction), `1 = M`, `2 = x`. -/
+private abbrev prodSplitF (f : PTm 2) : Fm PTm 3 :=
+  ap2 (prodF f) (var 1 + var 0) (var 2) ≐
+    ap2 (prodF f) (var 1) (var 2) * ap2 (prodF (offB f)) (var 0) (pairT (var 1) (var 2))
+
+private theorem prod_split₀ (f : PTm 2) : ([] : List (Fm PTm 3)) ⊢[PRAAx] prodSplitF f := by
+  ipra_ind [subst_ap2, subst_pairT]
+  · exact prod_split_base f _ _
+  · exact prod_split_step f Prf.hyp0
+
+/-- `∏_{i<M+K} f(i, x) = ∏_{i<M} f(i, x) · ∏_{i<K} f(M + i, x)`. -/
+theorem prod_split_at (f : PTm 2) (M K x : PTm n) :
+    Γ ⊢[PRAAx] ap2 (prodF f) (M + K) x ≐ ap2 (prodF f) M x * ap2 (prodF (offB f)) K (pairT M x) := by
+  have h := inst (Γ := Γ) (prod_split₀ f) (![K, M, x] : Fin 3 → PTm n)
+  simpa using h
 
 /-! ## Constant products -/
 

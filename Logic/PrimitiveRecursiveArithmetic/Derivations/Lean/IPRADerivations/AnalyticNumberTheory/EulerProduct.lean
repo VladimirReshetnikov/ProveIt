@@ -1,3 +1,4 @@
+import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.AnalyticNumberTheory.PhiEvenPow
 import IPRADerivations.Foundations.StrongInduction
 
@@ -73,19 +74,14 @@ theorem e_far {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
 
 theorem prod_extend (F : PTm 2) {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
     Γ ⊢[PRAAx] ap2 (prodF (pB F)) (succ m + k) m ≐ ap2 (prodF (pB F)) (succ m) m := by
-  have hall : Γ ⊢[PRAAx] Fm.all (ap2 (prodF (pB F)) (succ (Syn.shift m) + var 0) (Syn.shift m) ≐
-      ap2 (prodF (pB F)) (succ (Syn.shift m)) (Syn.shift m)) := by
-    ipra_qfind (trivial) [subst_ap2, Syn.subst_shift, Syn.repl_succ]
-    · exact congrAp2 (prodF (pB F)) (add_zero _) (.eqRefl _)
-    · refine (congrAp2 (prodF (pB F)) (add_succ _ _) (.eqRefl _)).eqTrans ((prod_succ _ _ _).eqTrans ?_)
-      refine (congrMul Prf.hyp0 ?_).eqTrans (mul_one' _)
-      change _ ⊢[PRAAx] inst2 (pB F) (succ (Syn.shift m) + var 0) (Syn.shift m) ≐ one
-      rw [inst2_pB]
-      exact (congrAp2 powF (e_far (shift_pos hm).wk _) (.eqRefl _)).eqTrans (pw_zero _)
-  have h := Prf.allE k hall
-  simp only [Fm.subst_eq, subst_ap2, PTm.subst_add, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_succ] at h
-  exact h
+  refine (prod_split_at (pB F) (succ m) k m).eqTrans
+    ((congrMul (.eqRefl _) ?_).eqTrans (mul_one' _))
+  refine (prod_const_of (offB (pB F)) k one (pairT (succ m) m) (.allI (.impI ?_))).eqTrans (pw_base_one _)
+  rw [inst2_offB, show Syn.shift (pairT (succ m) m) = pairT (succ (Syn.shift m)) (Syn.shift m) by simp [Syn.shift],
+    show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
+  refine (congrInst2 (pB F) (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans ?_
+  rw [inst2_pB]
+  exact (congrAp2 powF (e_far (shift_pos hm).wk _) (.eqRefl _)).eqTrans (pw_zero _)
 
 theorem inst3_sub2 (G : PTm 2) (j c x : PTm n) : inst3 (Syn.subst ![var 0, var 2] G) j c x = inst2 G j x :=
   inst3_ignore_parameter G j c x
