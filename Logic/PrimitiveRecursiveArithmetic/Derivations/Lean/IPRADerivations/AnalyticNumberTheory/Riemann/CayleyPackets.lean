@@ -63,22 +63,7 @@ def statement (f : Family) (side : Side) (mode : Precision) : Fm PTm 0 :=
 def binomial (n k : Nat) : Nat :=
   if k ≤ n then Taylor.fact n / (Taylor.fact k * Taylor.fact (n-k)) else 0
 
-private theorem factRead {ctx} (x : E ctx) (e) : denote (factE x) e = Taylor.fact (denote x e) := by
-  change value PrimeForms.factCode _ = _
-  unfold PrimeForms.factCode
-  rw [value_program]
-  change overRange 1 _ (denote x e) = _
-  simp only [Discrete.plus]
-  change overRange 1 (fun i a => a * (i+1)) (denote x e) = _
-  generalize denote x e = n
-  induction n with
-  | zero => rfl
-  | succ n ih => exact congrArg (fun y => y*(n+1)) ih
-
-theorem fact_eq (n : Nat) : Taylor.fact n = Nat.factorial n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [Taylor.fact, Nat.factorial_succ, ih, Nat.mul_comm]
+theorem fact_eq (n : Nat) : Taylor.fact n = Nat.factorial n := Taylor.fact_eq n
 
 theorem binomial_eq (n k : Nat) : binomial n k = n.choose k := by
   unfold binomial
@@ -93,15 +78,12 @@ private theorem readSum {ctx} (j : String) (n : E ctx) (s : E (j::ctx)) (e) :
     denote (sumTo j n s) e =
       overRange 0 (fun i a => a+denote s (Fin.cases i e)) (denote n e) := rfl
 
-private theorem rawFact {ctx} (a : E ctx) (e) :
-    denote (call PrimeForms.factCode [a]) e = Taylor.fact (denote a e) := factRead a e
-
 private theorem binomRead {ctx} (x k : E ctx) (e) :
     denote (chooseE x k) e = binomial (denote x e) (denote k e) := by
   change value PrimeForms.chooseCode _ = _
   unfold PrimeForms.chooseCode
   rw [value_program]
-  simp only [ev_ite, denote_divE, Discrete.times, rawFact, Discrete.minus,
+  simp only [ev_ite, denote_divE, Discrete.times, Taylor.denote_fact, Discrete.minus,
     ev_le, binomial]
   change (if (if denote k e ≤ denote x e then 1 else 0) = 0 then 0 else _) = _
   split <;> split <;> first | rfl | simp_all
@@ -109,14 +91,7 @@ private theorem binomRead {ctx} (x k : E ctx) (e) :
 private theorem sideRead {ctx} (b : Bool) (d H u v k N : E ctx) (e) :
     denote (call (Taylor.numerator b) [d,H,u,v,5,k,N]) e =
       Taylor.sumSide ⟨denote d e,denote H e,denote u e,denote v e⟩ b
-        5 (denote k e) (denote N e) := by
-  apply Eq.trans _ (Taylor.numerator_reading _ b 5 _ _)
-  change value (Taylor.numerator b) _ = value (Taylor.numerator b) _
-  congr 1
-  funext ⟨i, hi⟩
-  match i with
-  | 0 | 1 | 2 | 3 | 4 | 5 | 6 => rfl
-  | n+7 => omega
+        5 (denote k e) (denote N e) := Taylor.numerator_reading_env b _
 
 def natPart (p : Data) (neg : Bool) (t N : Nat) :=
   overRange 0 (fun i acc =>
@@ -132,7 +107,7 @@ private theorem partRead {ctx} (b : Bool) (d H u v t N : E ctx) (e) :
   unfold part
   rw [value_program]
   simp only [readSum,Discrete.times, Discrete.plus, Discrete.minus, Discrete.power,
-    binomRead, factRead, denote_divE, ev_ite, denote_modE, sideRead]
+    binomRead, factE,Taylor.denote_fact, denote_divE, ev_ite, denote_modE, sideRead]
   rfl
 
 def prec : Precision → Nat → Nat → Nat → Nat
@@ -157,7 +132,7 @@ theorem matrix_reading (side : Side) (mode : Precision) (p : Data) (t h b w : Na
     value (matrix side mode) (p.work t h b w) = 0 ↔ check side p t (prec mode p.degreeOffset t h) := by
   cases mode <;> cases side <;> unfold matrix <;> rw [value_program] <;>
     simp only [precisionE,radiusError,Discrete.plus,Discrete.minus,Discrete.times,Discrete.power,
-      factRead,partRead,bothZero,Nat.sub_eq_zero_iff_le] <;> rfl
+      factE,Taylor.denote_fact,partRead,bothZero,Nat.sub_eq_zero_iff_le] <;> rfl
 
 theorem statement_reading (f : Family) (side : Side) (mode : Precision) :
     naturalTerms.Holds (statement f side mode) Fin.elim0 ↔

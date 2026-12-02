@@ -1,3 +1,4 @@
+import ConciseIPRA.Interpretation
 import IPRADerivations.AnalyticNumberTheory.Riemann.Lagarias
 import IPRADerivations.AnalyticNumberTheory.Riemann.UniversalCriteria
 import Mathlib.Data.Nat.Factorial.Basic
@@ -23,10 +24,10 @@ private def add {ctx} (x y : Fraction ctx) : Fraction ctx :=
   (x.1*y.2+y.1*x.2, x.2*y.2)
 private def mul {ctx} (x y : Fraction ctx) : Fraction ctx :=
   (x.1*y.1, x.2*y.2)
-private def positiveDifference {ctx} (x y : Fraction ctx) : Fraction ctx :=
-  (x.1*y.2-y.1*x.2, x.2*y.2)
 private def positiveNumerator {ctx} (x y : Fraction ctx) : E ctx :=
   x.1*y.2-y.1*x.2
+private def positiveDifference {ctx} (x y : Fraction ctx) : Fraction ctx :=
+  (positiveNumerator x y, x.2*y.2)
 
 /-- For a/b ≥ 1, integrate 1/x from 1 to a/b on m equal panels,
 using left endpoints for the upper estimate and right endpoints for the lower. -/
@@ -65,6 +66,10 @@ def primeProduct (totient : Bool) : PR 1 := program ["y"] <|
 
 inductive Named where | robin | nicolas deriving DecidableEq
 
+def endpointSign (c : Named) (strict : Bool) := match c with
+  | .robin => !strict
+  | .nicolas => strict
+
 private abbrev ctx := ["s","j"]
 private def namedParts (c : Named) (upper : Bool) : Fraction ctx × Fraction ctx :=
   let m := v "j"+1
@@ -80,8 +85,7 @@ private def namedParts (c : Named) (upper : Bool) : Fraction ctx × Fraction ctx
 /-- Positive margin is a strict certificate. Positive excess refutes the weak
 comparison at that precision. The two use opposite enclosing endpoints. -/
 def margin (c : Named) (strict : Bool) : PR 2 := program ctx <|
-  let upper := match c with | .robin => !strict | .nicolas => strict
-  let (lhs,rhs) := namedParts c upper
+  let (lhs,rhs) := namedParts c (endpointSign c strict)
   if strict then positiveNumerator rhs lhs else positiveNumerator lhs rhs
 
 /-- The four-field adapter allows the existing first-success extractor to run
@@ -98,11 +102,8 @@ def firstCertificate (c : Named) : Fm PTm 0 :=
   .all (PacketAudit.earliestFailure (withParameters (margin c true)) outer)
 
 theorem strict_iff_first (c : Named) :
-    Prf PRAAx [] (Fm.iff (strictForm c) (firstCertificate c)) := by
-  have h := PacketAudit.failure_iff_first (withParameters (margin c true)) outer
-  apply Prf.iffI <;> apply Prf.impI <;> apply Prf.allI
-  · exact Prf.iffMp (Prf.ofNil h) (Prf.allOpen Prf.hyp0)
-  · exact Prf.iffMpr (Prf.ofNil h) (Prf.allOpen Prf.hyp0)
+    Prf PRAAx [] (Fm.iff (strictForm c) (firstCertificate c)) :=
+  Prf.iffAll (PacketAudit.failure_iff_first (withParameters (margin c true)) outer)
 
 private def pair {α : Type} (a b : α) : Fin 2 → α := Fin.cases a (fun _ => b)
 def universal (f : PR 2) : Fm PTm 0 :=
@@ -211,7 +212,7 @@ private theorem readExcess {c} (x y : Fraction c) (e) :
   simp only [readF,positiveNumerator,excessQ,Discrete.minus,Discrete.times]
 private theorem readDiff {c} (x y : Fraction c) (e) :
     readF (positiveDifference x y) e=diffQ (readF x e) (readF y e) := by
-  simp only [readF,positiveDifference,diffQ,excessQ,Discrete.minus,Discrete.times]
+  simp only [positiveDifference, readExcess, diffQ, readF, Discrete.times]
 
 private theorem readSum {c} (j : String) (n : E c) (s : E (j::c)) (e) :
     denote (sumTo j n s) e = overRange 0 (fun i a => a+denote s (Fin.cases i e)) (denote n e) := rfl
@@ -221,18 +222,8 @@ private theorem readMax {c} (a b : E c) (e) :
     denote (call maxR [a,b]) e = max (denote a e) (denote b e) := value_maxR _
 
 private theorem readFact {c} (x : E c) (e) :
-    denote (call Lagarias.factorial [x]) e = (denote x e).factorial := by
-  change value Lagarias.factorial _ = _
-  unfold Lagarias.factorial
-  rw [value_program]
-  simp only [readProd,Discrete.plus]
-  change overRange 1 (fun j a => a*(j+1)) (denote x e) = _
-  generalize denote x e = n
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [Nat.factorial_succ, Nat.mul_comm (n+1)]
-    exact congrArg (fun a => a*(n+1)) ih
+    denote (call Lagarias.factorial [x]) e = (denote x e).factorial :=
+  (Taylor.denote_fact x e).trans (Taylor.fact_eq _)
 
 private theorem readHarm {c} (x : E c) (e) :
     denote (call Lagarias.harmonicNumerator [x]) e = harmonicNum (denote x e) := by
@@ -287,14 +278,20 @@ private theorem readPrimeProd {c} (b : Bool) (y : E c) (e) :
   unfold primeProduct
   rw [value_program]
   unfold primorialNat
-  cases b <;> simp only [Bool.false_eq_true,if_false,if_true,readProd,Discrete.plus,readIte,readEq,readUnary,Discrete.minus] <;>
-    apply congrArg (fun f => overRange 1 f (denote y e+1)) <;> funext p a <;>
-      change a*(if (if SplitPrimes.primeBit p=1 then 1 else 0)=0 then 1 else _) = _ <;>
-      by_cases h : SplitPrimes.primeBit p=1 <;> simp [h] <;> exact Or.inl rfl
+  simp only [readProd, Discrete.plus, readIte, readEq, readUnary]
+  apply congrArg (fun f => overRange 1 f (denote y e+1))
+  funext p a
+  change a*(if (if SplitPrimes.primeBit p=1 then 1 else 0)=0 then 1 else _) = _
+  by_cases h : SplitPrimes.primeBit p = 1
+  · simp only [h, if_true, one_ne_zero, if_false]
+    cases b <;> simp only [Bool.false_eq_true, if_true, if_false, Discrete.minus] <;> rfl
+  · simp [h]
 
-def endpointSign (c : Named) (strict : Bool) := match c with
-  | .robin => !strict
-  | .nicolas => strict
+private theorem readNamedParts (c : Named) (upper : Bool) (s j : Nat) :
+    let parts := namedParts c upper
+    (readF parts.1 (pair s j), readF parts.2 (pair s j)) = nativeParts c upper s (j+1) := by
+  cases c <;> simp only [namedParts, nativeParts, readBound, readMk, readSigma, readPrimeProd,
+    Discrete.plus] <;> rfl
 
 def event (c : Named) (strict : Bool) (s m : Nat) : Prop :=
   let (lhs,rhs) := nativeParts c (endpointSign c strict) s m
@@ -308,9 +305,11 @@ private theorem excess_zero (x y : QPair) : excessQ x y = 0 ↔ leQ x y := by
 theorem margin_reading (c : Named) (strict : Bool) (s j : Nat) :
     (if strict then value (margin c strict) (pair s j) ≠ 0 else
       value (margin c strict) (pair s j) = 0) ↔ event c strict s (j+1) := by
-  cases c <;> cases strict <;> unfold margin <;> rw [value_program] <;>
-    simp only [Bool.false_eq_true,if_false,if_true,namedParts,readExcess,readBound,readMk,readSigma,readPrimeProd,
-      Discrete.plus,excess_zero,excess_pos] <;> rfl
+  have parts := readNamedParts c (endpointSign c strict) s j
+  cases strict <;> rw [margin, value_program] <;>
+    simp only [event, Bool.false_eq_true, if_false, if_true, readExcess, excess_zero, excess_pos]
+  · exact iff_of_eq (congrArg (fun p : QPair × QPair => leQ p.1 p.2) parts)
+  · exact iff_of_eq (congrArg (fun p : QPair × QPair => ltQ p.1 p.2) parts)
 
 theorem strict_endpoints (c : Named) : naturalTerms.Holds (strictForm c) Fin.elim0 ↔
     ∀ s, ∃ j, event c true s (j+1) := by
@@ -404,17 +403,15 @@ theorem nativeParts_den (c : Named) (upper : Bool) (s : Nat) {m : Nat} (hm : 0 <
 
 def rational (x : QPair) : ℚ := (x.1 : ℚ) / x.2
 
-theorem ltQ_rational (x y : QPair) (hx : 0 < x.2) (hy : 0 < y.2) :
-    ltQ x y ↔ rational x < rational y := by
-  unfold ltQ rational
-  rw [div_lt_div_iff₀ (by exact_mod_cast hx) (by exact_mod_cast hy)]
-  exact_mod_cast Iff.rfl
-
 theorem leQ_rational (x y : QPair) (hx : 0 < x.2) (hy : 0 < y.2) :
     leQ x y ↔ rational x ≤ rational y := by
   unfold leQ rational
   rw [div_le_div_iff₀ (by exact_mod_cast hx) (by exact_mod_cast hy)]
   exact_mod_cast Iff.rfl
+
+theorem ltQ_rational (x y : QPair) (hx : 0 < x.2) (hy : 0 < y.2) :
+    ltQ x y ↔ rational x < rational y := by
+  simpa only [ltQ, leQ, not_le] using not_congr (leQ_rational y x hy hx)
 
 theorem event_rational (c : Named) (strict : Bool) (s : Nat) {m : Nat} (hm : 0 < m) :
     event c strict s m ↔

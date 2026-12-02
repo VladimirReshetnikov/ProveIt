@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.Riemann.DiscreteSyntax
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeForms
+import Mathlib.Data.Nat.Factorial.Basic
 
 /-! Imported from the packet `analytic-number-theory/riemann_ipra_prime_criteria_2026-11-20`,
 `TaylorPackets.lean`: the namespace is placed under `LeanProofs.IPRA.AnalyticNumberTheory.Riemann`, the imports
@@ -60,15 +61,23 @@ def fact : Nat → Nat
   | 0 => 1
   | n+1 => fact n * (n+1)
 
-private theorem factValue (n : Nat) : value PrimeForms.factCode (fun _ => n) = fact n := by
+theorem denote_fact {ctx} (x : E ctx) (e) :
+    denote (call PrimeForms.factCode [x]) e = fact (denote x e) := by
+  change value PrimeForms.factCode _ = _
   unfold PrimeForms.factCode
   rw [value_program]
-  change overRange 1 _ _ = fact n
+  change overRange 1 _ (denote x e) = _
   simp only [Discrete.plus]
-  change overRange 1 (fun i a => a * (i+1)) n = fact n
+  change overRange 1 (fun i a => a * (i+1)) (denote x e) = _
+  generalize denote x e = n
   induction n with
   | zero => rfl
-  | succ n ih => exact congrArg (fun x => x*(n+1)) ih
+  | succ n ih => exact congrArg (fun a => a*(n+1)) ih
+
+theorem fact_eq (n : Nat) : fact n = Nat.factorial n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [fact, Nat.factorial_succ, ih, Nat.mul_comm]
 
 def logSum (n h : Nat) : Nat :=
   overRange 0 (fun i a => a + h*h/(h+i+1)) (h*(n-1))
@@ -91,13 +100,6 @@ def sumSide (p : Data) (negative : Bool) (c k N : Nat) : Nat :=
                 else p.logP (i+1) - p.logP i
     a + jump * logSum (i+1) N ^ k * ((fact N) / (i+1)) ^ c) N
 
-private theorem callFact {ctx} (x : E ctx) (e) :
-    denote (call PrimeForms.factCode [x]) e = fact (denote x e) := by
-  change value PrimeForms.factCode _ = _
-  convert factValue (denote x e) using 2
-  funext i
-  exact Fin.cases rfl (fun j => Fin.elim0 j) i
-
 private theorem callLogNum {ctx} (x h : E ctx) (e) :
     denote (call logNumerator [x,h]) e = logSum (denote x e) (denote h e) := by
   change value logNumerator _ = _
@@ -105,26 +107,21 @@ private theorem callLogNum {ctx} (x h : E ctx) (e) :
   funext i
   exact Fin.cases rfl (fun j => Fin.cases rfl (fun u => Fin.elim0 u) j) i
 
-theorem numerator_reading (p : Data) (negative : Bool) (c k N : Nat) :
-    value (numerator negative) (seven p c k N) = sumSide p negative c k N := by
+theorem numerator_reading_env (negative : Bool) (e : Fin 7 → Nat) :
+    value (numerator negative) e = sumSide ⟨e 0,e 1,e 2,e 3⟩ negative (e 4) (e 5) (e 6) := by
   cases negative <;> unfold numerator <;> rw [value_program] <;>
     change overRange 0 _ _ = _ <;>
-    simp only [Bool.false_eq_true, if_false, if_true, Discrete.times, Discrete.minus, Discrete.plus, Discrete.power,
-      Discrete.apply5, callLogNum, denote_divE, callFact] <;> rfl
+    simp only [Bool.false_eq_true, if_false, if_true, Discrete.times, Discrete.minus, Discrete.plus,
+      Discrete.power, Discrete.apply5, callLogNum, denote_divE, denote_fact] <;> rfl
 
-private theorem envSeven (e : Fin 7 → Nat) :
-    e = seven ⟨e 0,e 1,e 2,e 3⟩ (e 4) (e 5) (e 6) := by
-  funext ⟨i, hi⟩
-  match i with
-  | 0 | 1 | 2 | 3 | 4 | 5 | 6 => rfl
-  | n+7 => omega
+theorem numerator_reading (p : Data) (negative : Bool) (c k N : Nat) :
+    value (numerator negative) (seven p c k N) = sumSide p negative c k N :=
+  numerator_reading_env negative _
 
 private theorem callSide {ctx} (neg : Bool) (d H u v c k N : E ctx) (e) :
     denote (call (numerator neg) [d,H,u,v,c,k,N]) e =
       sumSide ⟨denote d e,denote H e,denote u e,denote v e⟩ neg
-        (denote c e) (denote k e) (denote N e) := by
-  change value (numerator neg) _ = _
-  exact (congrArg (value (numerator neg)) (envSeven _)).trans (numerator_reading _ neg _ _ _)
+        (denote c e) (denote k e) (denote N e) := numerator_reading_env neg _
 
 /-- Exact native integer inequality, with c and j supplied as actual indices. -/
 def check (p : Data) (c j k N : Nat) : Prop :=
@@ -151,7 +148,7 @@ theorem matrix_reading (mode : Schedule) (p : Data) (i j k t : Nat) :
     check p (mode.atCentre i) (mode.atIndex (mode.atCentre i) j) k (t+1) := by
   cases mode <;> unfold matrix <;> rw [value_program] <;>
     simp only [centre,index,Discrete.minus,Discrete.plus,Discrete.times,
-      Discrete.power,callFact,callSide,Nat.sub_eq_zero_iff_le] <;> rfl
+      Discrete.power,denote_fact,callSide,Nat.sub_eq_zero_iff_le] <;> rfl
 
 theorem statement_reading (family : Family) (mode : Schedule) :
     naturalTerms.Holds (statement family mode) Fin.elim0 ↔

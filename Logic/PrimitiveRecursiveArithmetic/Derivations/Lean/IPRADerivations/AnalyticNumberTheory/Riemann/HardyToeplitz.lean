@@ -92,33 +92,10 @@ theorem scheduled (family : Family) (mode : Test) (g : PR 1) : Prf PRAAx []
 
 /-! Arithmetic reading of the compiled bound, coefficients, convolutions and tests. -/
 
-private theorem factValue (e : Fin 1 → Nat) : value PrimeForms.factCode e = Taylor.fact (e 0) := by
-  unfold PrimeForms.factCode
-  rw [value_program]
-  change overRange 1 _ _ = _
-  simp only [Discrete.plus]
-  change overRange 1 (fun i a => a*(i+1)) (e 0) = _
-  generalize e 0 = n
-  induction n with
-  | zero => rfl
-  | succ n ih => exact congrArg (fun a => a*(n+1)) ih
-
-private theorem denFact {ctx} (a : E ctx) (e) :
-    denote (factE a) e = Taylor.fact (denote a e) := factValue _
-
-private theorem sideValue (neg : Bool) (e : Fin 7 → Nat) :
-    value (Taylor.numerator neg) e = Taylor.sumSide ⟨e 0,e 1,e 2,e 3⟩ neg (e 4) (e 5) (e 6) := by
-  apply Eq.trans _ (Taylor.numerator_reading ⟨e 0,e 1,e 2,e 3⟩ neg (e 4) (e 5) (e 6))
-  apply congrArg (value _)
-  funext ⟨i,h⟩
-  match i with
-  | 0 | 1 | 2 | 3 | 4 | 5 | 6 => rfl
-  | n+7 => omega
-
 private theorem denSide {ctx} (neg : Bool) (d h u v c k N : E ctx) (e) :
     denote (call (Taylor.numerator neg) [d,h,u,v,c,k,N]) e =
     Taylor.sumSide ⟨denote d e,denote h e,denote u e,denote v e⟩ neg
-      (denote c e) (denote k e) (denote N e) := sideValue neg _
+      (denote c e) (denote k e) (denote N e) := Taylor.numerator_reading_env neg _
 
 def coeff (p : Data) (neg : Bool) (i m N k : Nat) : Nat :=
   let c := 2^i+4
@@ -130,7 +107,7 @@ theorem coefficient_reading (neg : Bool) (e : Fin 8 → Nat) :
   unfold coefficient
   rw [value_program]
   simp only [pE, qE, centreE, Discrete.times, Discrete.power, Discrete.plus, Discrete.minus,
-    denote_divE, denFact, denSide]
+    denote_divE, factE,Taylor.denote_fact, denSide]
   rfl
 
 private theorem denCoeff {ctx} (neg : Bool) (d h u v i m N k : E ctx) (e) :
@@ -149,7 +126,7 @@ theorem budget_reading (e : Fin 5 → Nat) :
     value budget e = bound (e 0) (e 1) (e 2) (e 3) (e 4) := by
   unfold budget
   rw [value_program]
-  simp only [qE, centreE, Discrete.times, Discrete.power, Discrete.plus,denFact]
+  simp only [qE, centreE, Discrete.times, Discrete.power, Discrete.plus,factE,Taylor.denote_fact]
   rfl
 
 private theorem denBudget {ctx} (d h i m N : E ctx) (e) :
