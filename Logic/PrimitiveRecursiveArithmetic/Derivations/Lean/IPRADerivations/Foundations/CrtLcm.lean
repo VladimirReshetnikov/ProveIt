@@ -31,6 +31,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcm_pos val_lcm)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (val_gcd_le val_gcd_ge)
 open LeanProofs.IPRA.Foundations.CrtCoprime (mS mS_at m_pos)
 
+local notation "lcm" => AnalyticNumberTheory.TotientCorollaries.lcm
+
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 alias mul_one_r := Common.mul_one_right
@@ -117,10 +119,12 @@ theorem dist_dvd {A B C : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A)) (hB : 
   refine dvd_of_val_le ap bp la lb (.allI (.impI (.impI ?_)))
   have sA := shift_pos hA; have sB := shift_pos hB; have sC := shift_pos hC
   have s1 : Syn.shift (gcd (lcm A B) C) = gcd (lcm (Syn.shift A) (Syn.shift B)) (Syn.shift C) := by
-    simp only [Syn.shift, lcm, subst_ex2, subst_ap2, PTm.subst_mul, ConciseIPRA.PTm.subst_succ]
+    simp only [Syn.shift, AnalyticNumberTheory.TotientCorollaries.lcm, subst_ex2, subst_ap2,
+      PTm.subst_mul, ConciseIPRA.PTm.subst_succ]
   have s2 : Syn.shift (lcm (gcd A C) (gcd B C)) =
       lcm (gcd (Syn.shift A) (Syn.shift C)) (gcd (Syn.shift B) (Syn.shift C)) := by
-    simp only [Syn.shift, lcm, subst_ex2, subst_ap2, PTm.subst_mul, ConciseIPRA.PTm.subst_succ]
+    simp only [Syn.shift, AnalyticNumberTheory.TotientCorollaries.lcm, subst_ex2, subst_ap2,
+      PTm.subst_mul, ConciseIPRA.PTm.subst_succ]
   rw [s1, s2]
   exact dist_val (prime_of_isP Prf.hyp0) sA.wk.wk sB.wk.wk sC.wk.wk
 
@@ -150,8 +154,8 @@ theorem Lc_succ (K y : PTm n) : Γ ⊢[PRAAx] Lc mB (succ K) y ≐ lcm (Lc mB K 
   have e : Syn.subst ![K, ap2 (rec2 (succ zero) (stepB mB)) K y, y] (stepB mB) =
       lcm (Lc mB K y) (inst2 (mS mB) K y) := by
     rw [mS_at]
-    ipra_ind_simp [stepB, lcm, Lc, mS, subst_ap2, subst_ex2, sub02, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+    ipra_ind_simp [stepB, AnalyticNumberTheory.TotientCorollaries.lcm, Lc, mS, subst_ap2, subst_ex2,
+      sub02, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
   rw [e] at h; exact h
 
 theorem Lc_pos (K y : PTm n) : Γ ⊢[PRAAx] Lc mB K y ≐ succ (pred (Lc mB K y)) := by
