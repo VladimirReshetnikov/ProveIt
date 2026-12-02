@@ -137,40 +137,29 @@ theorem D_step (N : PTm n) :
 
 /-! ## The increment as a Möbius sum -/
 
+private theorem inc_factor (d N a b : PTm n)
+    (bound : Γ ⊢[PRAAx] sg d * a ≐ sg d * b) :
+    Γ ⊢[PRAAx] (sg d * a) * (eqb (rem (succ N) d) zero * (two * quo N d + one)) +
+      (sg d * eqb (rem (succ N) d) zero) * b ≐
+      two * (((sg d * eqb (rem (succ N) d) zero) * b) * quo (succ N) d) := by
+  let e := eqb (rem (succ N) d) zero
+  ipra_lc 𝔞 e * (2 * 𝔞 (quo N d) + 1) * natEq bound -
+    2 * 𝔞 (sg d) * 𝔞 b * (𝔞 e * natEq (quo_succ_readback N d) + natEq (eqb_sq (rem (succ N) d) zero))
+
 /-- `inc(d, N) + [d ∣ M] μ(d) = 2 [d ∣ M] μ(d) M/d` for `M = N + 1` and `d ≤ M`. -/
 theorem inc_pt {d N : PTm n} (h : Γ ⊢[PRAAx] lt d (succ (succ N))) :
     Γ ⊢[PRAAx] (inst2 IPB d N + inst2 PB d (succ N) ≐ two * inst2 MobiusInversion.QP d (succ N)) ⋏
       (inst2 INB d N + inst2 NB d (succ N) ≐ two * inst2 MobiusInversion.QN d (succ N)) := by
   rw [inst2_IP, inst2_IN, inst2_PB, inst2_NB, MobiusInversion.inst2_QP, MobiusInversion.inst2_QN]
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have h0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] d ≐ zero := Prf.hyp0
-    have z := natEq ((congrSg h0).eqTrans sg_zero)
-    refine .andI ?_ ?_ <;> (apply deriveNat; ipra_simps)
-    · linear_combination (𝔞 (eqb (sq (succ d) d) zero) * 𝔞 (eqb (rem (om (succ d) d) two) zero) *
-        (𝔞 (eqb (rem (succ N) d) zero) * (2 * 𝔞 (quo N d) + 1)) +
-        𝔞 (eqb (rem (succ N) d) zero) * 𝔞 (eqb (sq (succ (succ N)) d) zero) *
-          𝔞 (eqb (rem (om (succ (succ N)) d) two) zero) * (1 - 2 * 𝔞 (quo (succ N) d))) * z
-    · linear_combination (𝔞 (eqb (sq (succ d) d) zero) * 𝔞 (eqb (rem (om (succ d) d) two) one) *
-        (𝔞 (eqb (rem (succ N) d) zero) * (2 * 𝔞 (quo N d) + 1)) +
-        𝔞 (eqb (rem (succ N) d) zero) * 𝔞 (eqb (sq (succ (succ N)) d) zero) *
-          𝔞 (eqb (rem (om (succ (succ N)) d) two) one) * (1 - 2 * 𝔞 (quo (succ N) d))) * z
-  · let C : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
-    have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
-    have hdM : C ⊢[PRAAx] le (succ d) (succ (succ N)) := h.wk
-    have hdd : C ⊢[PRAAx] le (succ d) (succ d) := le_refl _
-    have b₁ := mu_bound hd hdM
-    have q := natEq (quo_succ (N := N) hd)
-    have e := natEq (eqb_sq (Γ := C) (rem (succ N) d) zero)
-    have m₁ := natEq (Prf.andE₁ b₁); have m₂ := natEq (Prf.andE₂ b₁)
-    refine .andI ?_ ?_ <;> (apply deriveNat; ipra_simps)
-    · linear_combination 𝔞 (sg d) * 𝔞 (eqb (rem (succ N) d) zero) * (1 - 2 * 𝔞 (quo (succ N) d)) * m₁ -
-        2 * 𝔞 (sg d) * 𝔞 (eqb (rem (succ N) d) zero) * 𝔞 (eqb (sq (succ d) d) zero) *
-          𝔞 (eqb (rem (om (succ d) d) two) zero) * q -
-        2 * 𝔞 (sg d) * 𝔞 (eqb (sq (succ d) d) zero) * 𝔞 (eqb (rem (om (succ d) d) two) zero) * e
-    · linear_combination 𝔞 (sg d) * 𝔞 (eqb (rem (succ N) d) zero) * (1 - 2 * 𝔞 (quo (succ N) d)) * m₂ -
-        2 * 𝔞 (sg d) * 𝔞 (eqb (rem (succ N) d) zero) * 𝔞 (eqb (sq (succ d) d) zero) *
-          𝔞 (eqb (rem (om (succ d) d) two) one) * q -
-        2 * 𝔞 (sg d) * 𝔞 (eqb (sq (succ d) d) zero) * 𝔞 (eqb (rem (om (succ d) d) two) one) * e
+  have bounds : Γ ⊢[PRAAx] (sg d * muP (succ d) d ≐ sg d * muP (succ (succ N)) d) ⋏
+      (sg d * muN (succ d) d ≐ sg d * muN (succ (succ N)) d) := by
+    refine .orE (zero_or_succ d) ?_ ?_
+    · have hz : ((d ≐ zero) :: Γ) ⊢[PRAAx] sg d ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
+      exact .andI ((zero_mul_l hz _).eqTrans (zero_mul_l hz _).eqSymm)
+        ((zero_mul_l hz _).eqTrans (zero_mul_l hz _).eqSymm)
+    · have e := mu_bound Prf.hyp0 h.wk
+      exact .andI (congrMul (.eqRefl _) e.andE₁.eqSymm) (congrMul (.eqRefl _) e.andE₂.eqSymm)
+  exact .andI (inc_factor d N _ _ bounds.andE₁) (inc_factor d N _ _ bounds.andE₂)
 
 /-- `PB` read at `N + 1`. -/
 def PBs : PTm 2 := Syn.subst ![var 0, succ (var 1)] PB
