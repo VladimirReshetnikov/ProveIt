@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ComplexQuarticEvaluator
+import IPRADerivations.AnalyticNumberTheory.GRH.ComplexPhaseMagnitude
 import IPRADerivations.AnalyticNumberTheory.GRH.RootWeightPrecision
 import IPRADerivations.Core.SumLemmas
 
@@ -105,17 +106,36 @@ theorem phase_bound_at {N i : PTm k} (p tpos tneg den : PTm k) (hi : Γ ⊢[PRAA
   exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ one _ one (le_refl one) (le_refl one)
     (le_congr (Common.mul_one_right _).eqSymm (Common.mul_one_right _).eqSymm budget) raw
 
-private theorem summand_root_error {N m b i : PTm k} (K r p a tpos tneg den : PTm k)
-    (hm : Γ ⊢[PRAAx] Primes.prime (qchP m)) (hb : Γ ⊢[PRAAx] le one b) (hi : Γ ⊢[PRAAx] lt i N) :
+private theorem summand_root_error {m b i C : PTm k} (K r p a tpos tneg den : PTm k)
+    (hm : Γ ⊢[PRAAx] Primes.prime (qchP m)) (hb : Γ ⊢[PRAAx] le one b)
+    (hphase : Γ ⊢[PRAAx] bounded (ComplexPhase.sample p (succ i) tpos tneg den) C one) :
     Γ ⊢[PRAAx] distanceBounded (summand (K+r) p m a b tpos tneg den (succ i))
-      (summand K p m a b tpos tneg den (succ i)) (radiusBudget N tpos tneg den) (unit K) := by
+      (summand K p m a b tpos tneg den (succ i)) C (unit K) := by
   let phase := ComplexPhase.sample p (succ i) tpos tneg den
   have hD := unit_positive (Γ := Γ) K
   have h := GaussianNameArithmetic.product_distance _ _ phase phase one zero (unit K)
-    (radiusBudget N tpos tneg den) one hD (weighted_class_precision K r a (succ i) hm hb)
+    C one hD (weighted_class_precision K r a (succ i) hm hb)
     (GaussianRationalPowerDifference.distance_refl_zero phase (unit K) hD)
-    (phase_bound_at p tpos tneg den hi) (weighted_class_bound K a b (succ i) hm)
+    hphase (weighted_class_bound K a b (succ i) hm)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) h
+
+private theorem prefix_root_error_of_phase {m b : PTm k} (N K r p a tpos tneg den C : PTm k)
+    (hm : Γ ⊢[PRAAx] Primes.prime (qchP m)) (hb : Γ ⊢[PRAAx] le one b)
+    (hphase : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
+      bounded (ComplexPhase.sample (Syn.shift p) (succ (var 0)) (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den))
+        (Syn.shift C) one) :
+    Γ ⊢[PRAAx] distanceBounded (finiteValue N (K+r) p m a b tpos tneg den)
+      (finiteValue N K p m a b tpos tneg den) (N*C) (unit K) := by
+  refine GaussianRationalRiemannRefinement.sum_distance body body N _ _ C (unit K) (unit_positive K) (.allI (.impI ?_))
+  have hm' := AnalyticNumberTheory.Fermat.prime_shift hm
+  rw [qch_shift_P] at hm'
+  have hD : Syn.shift (unit K) = unit (Syn.shift K) := by
+    simp only [Syn.shift, GaussianCoefficientNameBounds.subst_unit]
+  simp only [shift_data, hD]
+  have hK : Syn.shift (K+r) = Syn.shift K + Syn.shift r := by simp only [Syn.shift, PTm.subst_add]
+  rw [hK]
+  exact distance_congr (body_at _ _ _ _ _ _ _ _ _).eqSymm (body_at _ _ _ _ _ _ _ _ _).eqSymm
+    (.eqRefl _) (.eqRefl _) (summand_root_error _ _ _ _ _ _ _ hm'.wk (Order.shift_one_le hb).wk hphase)
 
 /-- With phase precision fixed, the full finite output changes by at most
 `N · radiusBudget / 2^K` as the root precision increases. -/
@@ -123,20 +143,27 @@ theorem prefix_root_error {m b : PTm k} (N K r p a tpos tneg den : PTm k)
     (hm : Γ ⊢[PRAAx] Primes.prime (qchP m)) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] distanceBounded (finiteValue N (K+r) p m a b tpos tneg den)
       (finiteValue N K p m a b tpos tneg den) (N * radiusBudget N tpos tneg den) (unit K) := by
-  refine GaussianRationalRiemannRefinement.sum_distance body body N _ _
-    (radiusBudget N tpos tneg den) (unit K) (unit_positive K) (.allI (.impI ?_))
-  have hm' := AnalyticNumberTheory.Fermat.prime_shift hm
-  rw [qch_shift_P] at hm'
+  apply prefix_root_error_of_phase N K r p a tpos tneg den _ hm hb
   have hC : Syn.shift (radiusBudget N tpos tneg den) =
       radiusBudget (Syn.shift N) (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den) := by
     simp only [Syn.shift, subst_radiusBudget]
-  have hD : Syn.shift (unit K) = unit (Syn.shift K) := by
-    simp only [Syn.shift, GaussianCoefficientNameBounds.subst_unit]
-  simp only [shift_data, hC, hD]
-  have hK : Syn.shift (K+r) = Syn.shift K + Syn.shift r := by simp only [Syn.shift, PTm.subst_add]
-  rw [hK]
-  exact distance_congr (body_at _ _ _ _ _ _ _ _ _).eqSymm (body_at _ _ _ _ _ _ _ _ _).eqSymm
-    (.eqRefl _) (.eqRefl _) (summand_root_error _ _ _ _ _ _ _ hm'.wk (Order.shift_one_le hb).wk Prf.hyp0)
+  rw [hC]
+  exact phase_bound_at _ _ _ _ Prf.hyp0
+
+/-- At a valid imaginary denominator, the literal complex prefix changes by at most
+`3N/2^K` when the root precision increases. This budget is independent of the phase input. -/
+theorem prefix_root_error_uniform {m b : PTm k} (N K r p a tpos tneg den : PTm k)
+    (hm : Γ ⊢[PRAAx] Primes.prime (qchP m)) (hb : Γ ⊢[PRAAx] le one b)
+    (hden : Γ ⊢[PRAAx] le one den) :
+    Γ ⊢[PRAAx] distanceBounded (finiteValue N (K+r) p m a b tpos tneg den)
+      (finiteValue N K p m a b tpos tneg den) (N * num 3) (unit K) := by
+  apply prefix_root_error_of_phase N K r p a tpos tneg den _ hm hb
+  have hd : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift den) :=
+    (Order.shift_one_le hden).wk
+  rw [show Syn.shift (num 3 : PTm k) = num 3 by simp [Syn.shift]]
+  exact ComplexPhaseMagnitude.sample_bound_three
+    (Syn.shift p) (succ (var 0)) (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den)
+    (.andI (Common.one_le_succ _) hd)
 
 /-- Joint refinement of the two precision inputs has budget
 `N / 2^p + N · radiusBudget / 2^K` at the supplied cutoff. -/
@@ -150,6 +177,17 @@ theorem prefix_joint_error {m b p q : PTm k} (N K r a tpos tneg den : PTm k)
     (GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ (unit_positive p) (unit_positive K)
       (prefix_phase_error N (K+r) a b tpos tneg den hm hpq)
       (prefix_root_error N K r p a tpos tneg den hm hb))
+
+/-- Increasing both precision inputs from `p` changes the finite prefix by at most `4N/2^p`. -/
+theorem prefix_diagonal_error {m b p q : PTm k} (N r a tpos tneg den : PTm k)
+    (hm : Γ ⊢[PRAAx] Primes.prime (qchP m)) (hb : Γ ⊢[PRAAx] le one b)
+    (hden : Γ ⊢[PRAAx] le one den) (hpq : Γ ⊢[PRAAx] le p q) :
+    Γ ⊢[PRAAx] distanceBounded (finiteValue N (p+r) q m a b tpos tneg den)
+      (finiteValue N p p m a b tpos tneg den) (N * num 4) (unit p) :=
+  distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _ (unit_positive p)
+      (prefix_phase_error N (p+r) a b tpos tneg den hm hpq)
+      (prefix_root_error_uniform N p r p a tpos tneg den hm hb hden))
 
 /-- Spend half of a requested tolerance on each input precision. -/
 theorem prefix_joint_requested {m b p q : PTm k} (N K r a tpos tneg den s : PTm k)
