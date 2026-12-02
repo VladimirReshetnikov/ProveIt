@@ -46,15 +46,15 @@ def Bb : PTm 2 :=
     ap2 (sumF totBody) (fstT (var 1)) (fstT (var 1))
 
 theorem inst2_Ab (d z : PTm n) : inst2 (Ab u) d z = sg d * eqb (rem d (fstT z)) zero * inst2 u d (sndT z) := by
-  have hf : Syn.subst ![d, z] (Syn.subst ![var 0, sndT (var 1)] u) = inst2 u d (sndT z) := by
-    simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+  have hf := PairedSum.inst2_sndB u d z
+  simp only [inst2, PairedSum.sndB] at hf
   simp only [inst2, Ab, PTm.subst_mul, hf]
   simp
 
 theorem inst2_Bb (e z : PTm n) :
     inst2 (Bb v) e z = eqb (rem e (fstT z)) zero * inst2 v e (sndT z) * phi (fstT z) := by
-  have hf : Syn.subst ![e, z] (Syn.subst ![var 0, sndT (var 1)] v) = inst2 v e (sndT z) := by
-    simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+  have hf := PairedSum.inst2_sndB v e z
+  simp only [inst2, PairedSum.sndB] at hf
   simp only [inst2, Bb, PTm.subst_mul, hf]
   simp
 
@@ -148,9 +148,8 @@ theorem Lpt {d e y Z : PTm n} (hd : Γ ⊢[PRAAx] lt d (succ Z)) :
 theorem ptE {d e y Z : PTm n} (hd : Γ ⊢[PRAAx] lt d (succ Z)) :
     Γ ⊢[PRAAx] inst2 (rowB (Lb u v)) e (pairT d y) ≐
       inst2 (oB (a1 u v)) e (pairT (succ Z) (pairT d y)) := by
-  rw [inst2_oB]
-  exact (row_pt (Lb u v) d e y).eqTrans ((Lpt u v hd).eqTrans
-    (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqSymm)
+  exact (row_pt (Lb u v) d e y).eqTrans
+    ((Lpt u v hd).eqTrans (oB_at (a1 u v) e (succ Z) (pairT d y)).eqSymm)
 
 /-- The row sums `Σ_{e<N} a1(e, r, ⟨d, y⟩)` as a body over `(d, r, ⟨N, y⟩)`. -/
 def a2 : PTm 3 := Syn.subst ![var 1, pairT (fstT (var 2)) (pairT (var 0) (sndT (var 2)))] (pB (a1 u v))
@@ -172,44 +171,29 @@ theorem ptR (r d N y : PTm n) :
 /-- One row: `Σ_{e<N} L(d, e) = Σ_{r ≤ Z} Σ_{e<N} A_d(r) B_e(r)` for `d ≤ Z`. -/
 theorem rowL {d N y Z : PTm n} (hd : Γ ⊢[PRAAx] lt d (succ Z)) :
     Γ ⊢[PRAAx] inst2 (oB (Lb u v)) d (pairT N y) ≐ inst2 (oB (a2 u v)) d (pairT (succ Z) (pairT N y)) := by
-  rw [inst2_oB, inst2_oB]
-  have hs : Syn.shift (succ Z) = succ (Syn.shift Z) := by simp [Syn.shift]
   have hd' : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift d) (succ (Syn.shift Z)) := by
     simpa [Fm.shift, Syn.shift] using hd.shift
-  have e1 : Γ ⊢[PRAAx] ap2 (sumF (rowB (Lb u v))) (fstT (pairT N y)) (pairT d (sndT (pairT N y))) ≐
-      ap2 (sumF (rowB (Lb u v))) N (pairT d y) :=
-    congrAp2 _ (fst_pair N y) (congrPairT (.eqRefl _) (snd_pair N y))
-  have e2 : Γ ⊢[PRAAx] ap2 (sumF (rowB (Lb u v))) N (pairT d y) ≐
-      ap2 (sumF (oB (a1 u v))) N (pairT (succ Z) (pairT d y)) := by
+  refine (oB_at (Lb u v) d N y).eqTrans ?_
+  refine .eqTrans ?_ (oB_at (a2 u v) d (succ Z) (pairT N y)).eqSymm
+  have readRows :
+      Γ ⊢[PRAAx] ap2 (sumF (rowB (Lb u v))) N (pairT d y) ≐
+        ap2 (sumF (oB (a1 u v))) N (pairT (succ Z) (pairT d y)) := by
     refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [hs]
+    simp only [shift_pairT, shift_succ'']
     exact ptE u v hd'.wk
-  have e3 := fubini (Γ := Γ) (a1 u v) N (succ Z) (pairT d y)
-  have e4 : Γ ⊢[PRAAx] ap2 (sumF (pB (a1 u v))) (succ Z) (pairT N (pairT d y)) ≐
-      ap2 (sumF (rowB (a2 u v))) (succ Z) (pairT d (pairT N y)) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact ptR u v _ _ _ _
-  have e5 : Γ ⊢[PRAAx] ap2 (sumF (rowB (a2 u v))) (fstT (pairT (succ Z) (pairT N y)))
-      (pairT d (sndT (pairT (succ Z) (pairT N y)))) ≐ ap2 (sumF (rowB (a2 u v))) (succ Z) (pairT d (pairT N y)) :=
-    congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))
-  exact e1.eqTrans (e2.eqTrans (e3.eqTrans (e4.eqTrans e5.eqSymm)))
+  refine readRows.eqTrans ((fubini (a1 u v) N (succ Z) (pairT d y)).eqTrans ?_)
+  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  simp only [shift_pairT]
+  exact ptR u v _ _ _ _
 
 /-- `eq:sieve-diagonal`, bilinear form: `Σ_{d ≤ Z} Σ_{e<N} [d ≥ 1] u_d v_e gcd(d, e) = Σ_{r ≤ Z} pB a2 (r)`. -/
 theorem diag (N y Z : PTm n) :
     Γ ⊢[PRAAx] dsum (Lb u v) (succ Z) N y ≐
       ap2 (sumF (pB (a2 u v))) (succ Z) (pairT (succ Z) (pairT N y)) := by
-  have hs : Syn.shift (succ Z) = succ (Syn.shift Z) := by simp [Syn.shift]
-  have e1 : Γ ⊢[PRAAx] dsum (Lb u v) (succ Z) N y ≐
-      ap2 (sumF (oB (a2 u v))) (succ Z) (pairT (succ Z) (pairT N y)) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [hs]
-    have hd : (lt (var 0) (succ (Syn.shift Z)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (succ (Syn.shift Z)) :=
-      Prf.hyp0
-    exact rowL u v hd
-  exact e1.eqTrans (fubini (a2 u v) (succ Z) (succ Z) (pairT N y))
+  refine .eqTrans ?_ (fubini (a2 u v) (succ Z) (succ Z) (pairT N y))
+  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  simp only [shift_pairT, shift_succ'']
+  exact rowL u v Prf.hyp0
 
 /-! ## The summands as products -/
 
@@ -220,34 +204,21 @@ theorem ptC (e r d y : PTm n) :
 theorem ptD (d r N y : PTm n) :
     Γ ⊢[PRAAx] inst2 (colB (a2 u v)) d (pairT r (pairT N y)) ≐ inst2 (oB (cb u v)) d (pairT N (pairT r y)) := by
   refine (col_pt (a2 u v) d r (pairT N y)).eqTrans ((a2_at u v d r N y).eqTrans ?_)
-  rw [inst2_pB, inst2_oB]
-  have e1 : Γ ⊢[PRAAx] ap2 (sumF (colB (a1 u v))) (fstT (pairT N (pairT d y)))
-      (pairT r (sndT (pairT N (pairT d y)))) ≐ ap2 (sumF (colB (a1 u v))) N (pairT r (pairT d y)) :=
-    congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))
-  have e2 : Γ ⊢[PRAAx] ap2 (sumF (colB (a1 u v))) N (pairT r (pairT d y)) ≐
-      ap2 (sumF (rowB (cb u v))) N (pairT d (pairT r y)) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact ptC u v _ _ _ _
-  have e3 : Γ ⊢[PRAAx] ap2 (sumF (rowB (cb u v))) (fstT (pairT N (pairT r y)))
-      (pairT d (sndT (pairT N (pairT r y)))) ≐ ap2 (sumF (rowB (cb u v))) N (pairT d (pairT r y)) :=
-    congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))
-  exact e1.eqTrans (e2.eqTrans e3.eqSymm)
+  refine (pB_at (a1 u v) r N (pairT d y)).eqTrans ?_
+  refine .eqTrans ?_ (oB_at (cb u v) d N (pairT r y)).eqSymm
+  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  simp only [shift_pairT]
+  exact ptC u v _ _ _ _
 
 /-- Each summand of `diag` is `(Σ_{d ≤ Z} [d ≥ 1][r ∣ d] u_d) · (Σ_{e<N} [r ∣ e] v_e φ(r))`. -/
 theorem diag_term (r N y Z : PTm n) :
     Γ ⊢[PRAAx] inst2 (pB (a2 u v)) r (pairT (succ Z) (pairT N y)) ≐
       ap2 (sumF (Ab u)) (succ Z) (pairT r y) * ap2 (sumF (Bb v)) N (pairT r y) := by
-  rw [inst2_pB]
-  have e1 : Γ ⊢[PRAAx] ap2 (sumF (colB (a2 u v))) (fstT (pairT (succ Z) (pairT N y)))
-      (pairT r (sndT (pairT (succ Z) (pairT N y)))) ≐ ap2 (sumF (colB (a2 u v))) (succ Z) (pairT r (pairT N y)) :=
-    congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))
-  have e2 : Γ ⊢[PRAAx] ap2 (sumF (colB (a2 u v))) (succ Z) (pairT r (pairT N y)) ≐
-      dsum (cb u v) (succ Z) N (pairT r y) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact ptD u v _ _ _ _
-  exact e1.eqTrans (e2.eqTrans (sum_mul_sum (Ab u) (Bb v) (succ Z) N (pairT r y)))
+  refine (pB_at (a2 u v) r (succ Z) (pairT N y)).eqTrans ?_
+  refine .eqTrans ?_ (sum_mul_sum (Ab u) (Bb v) (succ Z) N (pairT r y))
+  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  simp only [shift_pairT]
+  exact ptD u v _ _ _ _
 
 end Diagonal
 
