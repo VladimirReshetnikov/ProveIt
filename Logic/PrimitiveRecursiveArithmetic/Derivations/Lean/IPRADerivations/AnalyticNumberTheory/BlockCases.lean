@@ -27,12 +27,11 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.SummatoryCompose (hRB)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockSums (biB pzB fzB block_mean_upper block_mean_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockMass (mass_lower)
-open LeanProofs.IPRA.AnalyticNumberTheory.BlockDeficit (gzB gz_at term_at tw bv bv_in tw_cases OnBlock stg Pm Qm Bs'
+open LeanProofs.IPRA.AnalyticNumberTheory.BlockDeficit (gzB gz_at term_at TW tw_in tw_cases OnBlock stg Pm Qm Bs'
   case_lo_sum case_hi_sum)
 open LeanProofs.IPRA.AnalyticNumberTheory.ContractionMain (fq_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Signum (sg sg_succ)
 
 set_option autoImplicit false
 
@@ -58,35 +57,20 @@ theorem mass_interior {x a b K L w : PTm n} (hab : Γ ⊢[PRAAx] le a b) (hbx : 
 theorem block_mono {x D₁ D₂ E₁ E₂ A Ds K L : PTm n} (h1 : Γ ⊢[PRAAx] le D₁ E₁) (h2 : Γ ⊢[PRAAx] le E₂ D₂)
     (hE : Γ ⊢[PRAAx] le E₁ E₂) :
     Γ ⊢[PRAAx] le (Bs' gzB x E₁ E₂ A Ds K L) (Bs' gzB x D₁ D₂ A Ds K L) := by
-  have h1' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift D₁) (Syn.shift E₁) := by simpa [Fm.shift, Syn.shift] using h1.shift
-  have h2' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift E₂) (Syn.shift D₂) := by simpa [Fm.shift, Syn.shift] using h2.shift
-  have hE' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift E₁) (Syn.shift E₂) := by simpa [Fm.shift, Syn.shift] using hE.shift
   refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
   simp only [shift_pairT, shift_fact']
   refine le_congr (term_at _ _ _ _ _ _ _).eqSymm (term_at _ _ _ _ _ _ _).eqSymm ?_
-  refine le_congr (congrMul (.eqRefl _) (gz_at _ _ _ _ _ _ _)).eqSymm (congrMul (.eqRefl _) (gz_at _ _ _ _ _ _ _)).eqSymm ?_
-  refine tw_cases (d := var 0) hE'.wk _ ?_ ?_
-  · exact le_congr (zero_mul_l' Prf.hyp0 _).eqSymm (.eqRefl _) (zero_le _)
-  · have hlt : ((tw (var 0) (Syn.shift E₁) (Syn.shift E₂) ≐ one) :: le (var 0) (Syn.shift E₂) ::
-        lt (Syn.shift E₁) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (Syn.shift E₁) (var 0) := .hyp (by simp)
-    have hle : ((tw (var 0) (Syn.shift E₁) (Syn.shift E₂) ≐ one) :: le (var 0) (Syn.shift E₂) ::
-        lt (Syn.shift E₁) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        le (var 0) (Syn.shift E₂) := .hyp (by simp)
-    have hd : ((tw (var 0) (Syn.shift E₁) (Syn.shift E₂) ≐ one) :: le (var 0) (Syn.shift E₂) ::
-        lt (Syn.shift E₁) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        var 0 ≐ succ (pred (var 0)) :=
-      pos_of_one_le (le_trans (Order.succ_le_succ (zero_le _)) hlt)
-    have o := bv_in (lt_of_le_of_lt h1'.wk.wk.wk.wk hlt) (le_trans hle h2'.wk.wk.wk.wk)
-    have t : ((tw (var 0) (Syn.shift E₁) (Syn.shift E₂) ≐ one) :: le (var 0) (Syn.shift E₂) ::
-        lt (Syn.shift E₁) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        tw (var 0) (Syn.shift D₁) (Syn.shift D₂) ≐ one :=
-      (congrMul ((congrSg hd).eqTrans (sg_succ _)) o).eqTrans (by ipra_ring)
-    exact le_congr (congrMul Prf.hyp0 (.eqRefl _)).eqSymm (congrMul t (.eqRefl _)).eqSymm (le_refl _)
-where
-  zero_mul_l' {Δ : List (Fm PTm (n + 1))} {a : PTm (n + 1)} (h : Δ ⊢[PRAAx] a ≐ zero) (b : PTm (n + 1)) :
-      Δ ⊢[PRAAx] a * b ≐ zero :=
-    (congrMul h (.eqRefl _)).eqTrans (by ipra_ring)
+  refine le_congr (congrMul (.eqRefl _) (gz_at _ _ _ _ _ _ _)).eqSymm
+    (congrMul (.eqRefl _) (gz_at _ _ _ _ _ _ _)).eqSymm ?_
+  refine le_mul_mono ?_ (le_refl _)
+  refine tw_cases (d := var 0) (Order.shift_le hE).wk _ (Common.le_of_eq_zero Prf.hyp0) ?_
+  let Δ := (TW E₁ E₂ ≐ one) :: le (var 0) (Syn.shift E₂) :: lt (Syn.shift E₁) (var 0) ::
+    BlockDeficit.Ctx x Γ
+  have lower : Δ ⊢[PRAAx] lt (Syn.shift E₁) (var 0) := Prf.hyp1.wk
+  have upper : Δ ⊢[PRAAx] le (var 0) (Syn.shift E₂) := Prf.hyp1
+  have inside := tw_in (lt_of_le_of_lt (Order.shift_le h1).wk.wk.wk.wk lower)
+    (le_trans upper (Order.shift_le h2).wk.wk.wk.wk)
+  exact le_congr Prf.hyp0.eqSymm inside.eqSymm (le_refl one)
 
 section Halves
 

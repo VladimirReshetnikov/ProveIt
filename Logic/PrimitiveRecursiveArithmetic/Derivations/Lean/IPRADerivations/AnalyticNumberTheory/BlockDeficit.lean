@@ -26,7 +26,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.SummatoryCompose (hRB)
 open LeanProofs.IPRA.AnalyticNumberTheory.PointDeficit (dg def_lo def_hi def_mid)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockSums (Y biB pzB fzB bi_at pz_at fz_at ind0 ind1)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Signum (sg sg_succ)
+open LeanProofs.IPRA.Signum (sg)
 
 set_option autoImplicit false
 
@@ -93,6 +93,11 @@ theorem bv_in {d D₁ D₂ : PTm n} (h1 : Γ ⊢[PRAAx] lt D₁ d) (h2 : Γ ⊢[
 /-- The block weight `[d ≥ 1][D₁ < d ≤ D₂]`. -/
 abbrev tw (d D₁ D₂ : PTm n) : PTm n := sg d * bv d D₁ D₂
 
+theorem tw_in {d D₁ D₂ : PTm n} (h₁ : Γ ⊢[PRAAx] lt D₁ d) (h₂ : Γ ⊢[PRAAx] le d D₂) :
+    Γ ⊢[PRAAx] tw d D₁ D₂ ≐ one :=
+  (mul_eq_of_left_one (Common.sg_of_one_le (le_trans (Order.succ_le_succ (zero_le _)) h₁))).eqTrans
+    (bv_in h₁ h₂)
+
 theorem term_at (h : PTm 2) (d X D₁ D₂ w z : PTm n) :
     Γ ⊢[PRAAx] inst2 (hRB h biB) d (pairT X (BlockSums.Y D₁ D₂ w z)) ≐ tw d D₁ D₂ * inst2 h (quo X d) (BlockSums.Y D₁ D₂ w z) :=
   (hRB_at _ _ _ _ _).eqTrans (congrMul (congrMul (.eqRefl _) (bi_at _ _ _ _ _)) (.eqRefl _))
@@ -103,22 +108,9 @@ theorem tw_cases {d D₁ D₂ : PTm n} (h12 : Γ ⊢[PRAAx] le D₁ D₂) (φ : 
     (h1 : ((tw d D₁ D₂ ≐ one) :: (le d D₂) :: (lt D₁ d) :: Γ) ⊢[PRAAx] φ) : Γ ⊢[PRAAx] φ := by
   refine .orE (lt_or_le D₁ d) ?_ ?_
   · refine .orE (lt_or_le D₂ d) ?_ ?_
-    · have z := bv_above (h12.wk.wk) (Prf.hyp0 : ((lt D₂ d) :: (lt D₁ d) :: Γ) ⊢[PRAAx] lt D₂ d)
-      have t : ((lt D₂ d) :: (lt D₁ d) :: Γ) ⊢[PRAAx] tw d D₁ D₂ ≐ zero :=
-        (congrMul (.eqRefl _) z).eqTrans (by ipra_ring)
-      exact Prf.impE (Prf.impI h0).wk.wk t
-    · have hd : ((le d D₂) :: (lt D₁ d) :: Γ) ⊢[PRAAx] d ≐ succ (pred d) :=
-        LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep.pos_of_one_le
-          (le_trans (Order.succ_le_succ (zero_le _)) Prf.hyp1)
-      have o := bv_in (Prf.hyp1 : ((le d D₂) :: (lt D₁ d) :: Γ) ⊢[PRAAx] lt D₁ d) Prf.hyp0
-      have s := (congrSg hd).eqTrans (sg_succ _)
-      have t : ((le d D₂) :: (lt D₁ d) :: Γ) ⊢[PRAAx] tw d D₁ D₂ ≐ one :=
-        (congrMul s o).eqTrans (by ipra_ring)
-      exact Prf.impE (Prf.impI h1) t
-  · have z := bv_below h12.wk (Prf.hyp0 : ((le d D₁) :: Γ) ⊢[PRAAx] le d D₁)
-    have t : ((le d D₁) :: Γ) ⊢[PRAAx] tw d D₁ D₂ ≐ zero :=
-      (congrMul (.eqRefl _) z).eqTrans (by ipra_ring)
-    exact Prf.impE (Prf.impI h0).wk t
+    · exact .impE (Prf.impI h0).wk.wk (mul_eq_zero_of_right (bv_above h12.wk.wk Prf.hyp0))
+    · exact .impE (.impI h1) (tw_in Prf.hyp1 Prf.hyp0)
+  · exact .impE (Prf.impI h0).wk (mul_eq_zero_of_right (bv_below h12.wk Prf.hyp0))
 
 /-! ## The case sums -/
 
@@ -171,91 +163,58 @@ abbrev Bs' (h : PTm 2) (x D₁ D₂ A Ds K L : PTm n) : PTm n :=
 
 abbrev TW (D₁ D₂ : PTm n) : PTm (n + 1) := tw (var 0) (Syn.shift D₁) (Syn.shift D₂)
 
+local notation "W" => TW D₁ D₂
+local notation "P" => Pm x K L
+local notation "Q" => Qm x L
+local notation "G" => dg (Syn.shift A) (Syn.shift Ds) P Q
+
+/-- Extend a pointwise inequality from the block by multiplying both sides by its indicator. -/
+private theorem masked_le {φ : Fm PTm (n + 1)} {a b : PTm (n + 1)}
+    (h12 : Γ ⊢[PRAAx] le D₁ D₂) (hb : Γ ⊢[PRAAx] OnBlock x D₁ D₂ φ)
+    (bound : ∀ {Δ : List (Fm PTm (n + 1))}, (Δ ⊢[PRAAx] φ) → (Δ ⊢[PRAAx] le a b)) :
+    Ctx x Γ ⊢[PRAAx] le (W * a) (W * b) :=
+  tw_cases (Order.shift_le h12).wk _
+    (Common.le_of_eq_zero (mul_eq_zero_of_left Prf.hyp0))
+    (le_scale _ (bound (on_block hb (ψ := W ≐ one))))
+
+private theorem case_side_sum (lB rB : PTm 2) {lhs rhs : PTm (n + 1)}
+    (left : Ctx x Γ ⊢[PRAAx] inst2 (hRB lB biB) (var 0) (Ys x D₁ D₂ A Ds K L) ≐ W * lhs)
+    (right : Ctx x Γ ⊢[PRAAx] inst2 (hRB rB biB) (var 0) (Ys x D₁ D₂ A Ds K L) ≐ W * rhs)
+    (h : Ctx x Γ ⊢[PRAAx] le (W * (Syn.shift A * Q + Syn.shift Ds * lhs))
+      (W * (num 3 * G + Syn.shift Ds * rhs))) :
+    Γ ⊢[PRAAx] le (A * Bs' fzB x D₁ D₂ A Ds K L + Ds * Bs' lB x D₁ D₂ A Ds K L)
+      (num 3 * Bs' gzB x D₁ D₂ A Ds K L + Ds * Bs' rB x D₁ D₂ A Ds K L) := by
+  refine sum_le_two _ _ _ _ _ _ _ _ _ _ (.allI (.impI ?_))
+  simp only [shift_pairT, shift_fact', show Syn.shift (num 3 : PTm n) = num 3 by simp [Syn.shift, PTm.subst_num]]
+  refine le_congr (.eqTrans ?_ (congrAdd (congrMul (.eqRefl _) term_f.eqSymm) (congrMul (.eqRefl _) left.eqSymm)))
+    (.eqTrans ?_ (congrAdd (congrMul (.eqRefl _) term_g.eqSymm) (congrMul (.eqRefl _) right.eqSymm))) h
+  all_goals ipra_ring
+
 /-- Case 1: `A ΣQ + D ΣP ≤ 3 Σg + D ΣQ` on a block where `r ≤ a/2`. -/
 theorem case_lo_sum (h12 : Γ ⊢[PRAAx] le D₁ D₂)
     (hb : Γ ⊢[PRAAx] OnBlock x D₁ D₂ (stg x A Ds K L ⋏
       le (two * (Syn.shift Ds * monus (Pm x K L) (Qm x L))) (Syn.shift A * Qm x L))) :
     Γ ⊢[PRAAx] le (A * Bs' fzB x D₁ D₂ A Ds K L + Ds * Bs' pzB x D₁ D₂ A Ds K L)
-      (num 3 * Bs' gzB x D₁ D₂ A Ds K L + Ds * Bs' fzB x D₁ D₂ A Ds K L) := by
-  have h12' := LeanProofs.IPRA.Order.shift_le h12
-  refine sum_le_two _ _ _ _ _ _ _ _ _ _ (.allI (.impI ?_))
-  simp only [shift_pairT, shift_fact', show Syn.shift (num 3 : PTm n) = num 3 by simp [Syn.shift, PTm.subst_num]]
-  refine tw_cases (d := var 0) h12'.wk _ ?_ ?_
-  · have et := natEq (Prf.hyp0 : ((TW D₁ D₂ ≐ zero) :: Ctx x Γ) ⊢[PRAAx] _)
-    have ef := natEq (term_f (Δ := (TW D₁ D₂ ≐ zero) :: Ctx x Γ) (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    have ep := natEq (term_p (Δ := (TW D₁ D₂ ≐ zero) :: Ctx x Γ) (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    have eg := natEq (term_g (Δ := (TW D₁ D₂ ≐ zero) :: Ctx x Γ) (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    ipra_le 0 with 3 * eg + (𝔞 (Syn.shift Ds) - 𝔞 (Syn.shift A)) * ef - 𝔞 (Syn.shift Ds) * ep +
-      (3 * 𝔞 (dg (Syn.shift A) (Syn.shift Ds) (Pm x K L) (Qm x L)) + (𝔞 (Syn.shift Ds) - 𝔞 (Syn.shift A)) *
-        (𝔞 (fact (Syn.shift L)) * 𝔞 (quo (Syn.shift x) (var 0))) - 𝔞 (Syn.shift Ds) * 𝔞 (Pm x K L)) * et
-  · have hb' := on_block hb (ψ := TW D₁ D₂ ≐ one)
-    have dl := def_lo (Prf.andE₁ hb') (Prf.andE₂ hb')
-    have et := natEq (Prf.hyp0 : ((TW D₁ D₂ ≐ one) :: le (var 0) (Syn.shift D₂) ::
-      lt (Syn.shift D₁) (var 0) :: Ctx x Γ) ⊢[PRAAx] _)
-    have ef := natEq (term_f (Δ := (TW D₁ D₂ ≐ one) :: le (var 0) (Syn.shift D₂) :: lt (Syn.shift D₁) (var 0) :: Ctx x Γ)
-      (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    have ep := natEq (term_p (Δ := (TW D₁ D₂ ≐ one) :: le (var 0) (Syn.shift D₂) :: lt (Syn.shift D₁) (var 0) :: Ctx x Γ)
-      (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    have eg := natEq (term_g (Δ := (TW D₁ D₂ ≐ one) :: le (var 0) (Syn.shift D₂) :: lt (Syn.shift D₁) (var 0) :: Ctx x Γ)
-      (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    ipra_le sl dl with 3 * eg + (𝔞 (Syn.shift Ds) - 𝔞 (Syn.shift A)) * ef - 𝔞 (Syn.shift Ds) * ep +
-      (3 * 𝔞 (dg (Syn.shift A) (Syn.shift Ds) (Pm x K L) (Qm x L)) + (𝔞 (Syn.shift Ds) - 𝔞 (Syn.shift A)) *
-        (𝔞 (fact (Syn.shift L)) * 𝔞 (quo (Syn.shift x) (var 0))) - 𝔞 (Syn.shift Ds) * 𝔞 (Pm x K L)) * et
+      (num 3 * Bs' gzB x D₁ D₂ A Ds K L + Ds * Bs' fzB x D₁ D₂ A Ds K L) :=
+  case_side_sum pzB fzB term_p term_f (masked_le h12 hb (fun h => def_lo h.andE₁ h.andE₂))
 
 /-- Case 2: `A ΣQ + D ΣQ ≤ 3 Σg + D ΣP` on a block where `r ≥ −a/2`. -/
 theorem case_hi_sum (h12 : Γ ⊢[PRAAx] le D₁ D₂)
     (hb : Γ ⊢[PRAAx] OnBlock x D₁ D₂ (stg x A Ds K L ⋏
       le (two * (Syn.shift Ds * monus (Qm x L) (Pm x K L))) (Syn.shift A * Qm x L))) :
     Γ ⊢[PRAAx] le (A * Bs' fzB x D₁ D₂ A Ds K L + Ds * Bs' fzB x D₁ D₂ A Ds K L)
-      (num 3 * Bs' gzB x D₁ D₂ A Ds K L + Ds * Bs' pzB x D₁ D₂ A Ds K L) := by
-  have h12' := LeanProofs.IPRA.Order.shift_le h12
-  refine sum_le_two _ _ _ _ _ _ _ _ _ _ (.allI (.impI ?_))
-  simp only [shift_pairT, shift_fact', show Syn.shift (num 3 : PTm n) = num 3 by simp [Syn.shift, PTm.subst_num]]
-  refine tw_cases (d := var 0) h12'.wk _ ?_ ?_
-  · have et := natEq (Prf.hyp0 : ((TW D₁ D₂ ≐ zero) :: Ctx x Γ) ⊢[PRAAx] _)
-    have ef := natEq (term_f (Δ := (TW D₁ D₂ ≐ zero) :: Ctx x Γ) (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    have ep := natEq (term_p (Δ := (TW D₁ D₂ ≐ zero) :: Ctx x Γ) (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    have eg := natEq (term_g (Δ := (TW D₁ D₂ ≐ zero) :: Ctx x Γ) (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    ipra_le 0 with 3 * eg + 𝔞 (Syn.shift Ds) * ep - (𝔞 (Syn.shift A) + 𝔞 (Syn.shift Ds)) * ef +
-      (3 * 𝔞 (dg (Syn.shift A) (Syn.shift Ds) (Pm x K L) (Qm x L)) + 𝔞 (Syn.shift Ds) * 𝔞 (Pm x K L) -
-        (𝔞 (Syn.shift A) + 𝔞 (Syn.shift Ds)) * (𝔞 (fact (Syn.shift L)) * 𝔞 (quo (Syn.shift x) (var 0)))) * et
-  · have hb' := on_block hb (ψ := TW D₁ D₂ ≐ one)
-    have dh := def_hi (Prf.andE₁ hb') (Prf.andE₂ hb')
-    have et := natEq (Prf.hyp0 : ((TW D₁ D₂ ≐ one) :: le (var 0) (Syn.shift D₂) ::
-      lt (Syn.shift D₁) (var 0) :: Ctx x Γ) ⊢[PRAAx] _)
-    have ef := natEq (term_f (Δ := (TW D₁ D₂ ≐ one) :: le (var 0) (Syn.shift D₂) :: lt (Syn.shift D₁) (var 0) :: Ctx x Γ)
-      (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    have ep := natEq (term_p (Δ := (TW D₁ D₂ ≐ one) :: le (var 0) (Syn.shift D₂) :: lt (Syn.shift D₁) (var 0) :: Ctx x Γ)
-      (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    have eg := natEq (term_g (Δ := (TW D₁ D₂ ≐ one) :: le (var 0) (Syn.shift D₂) :: lt (Syn.shift D₁) (var 0) :: Ctx x Γ)
-      (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    ipra_le sl dh with 3 * eg + 𝔞 (Syn.shift Ds) * ep - (𝔞 (Syn.shift A) + 𝔞 (Syn.shift Ds)) * ef +
-      (3 * 𝔞 (dg (Syn.shift A) (Syn.shift Ds) (Pm x K L) (Qm x L)) + 𝔞 (Syn.shift Ds) * 𝔞 (Pm x K L) -
-        (𝔞 (Syn.shift A) + 𝔞 (Syn.shift Ds)) * (𝔞 (fact (Syn.shift L)) * 𝔞 (quo (Syn.shift x) (var 0)))) * et
+      (num 3 * Bs' gzB x D₁ D₂ A Ds K L + Ds * Bs' pzB x D₁ D₂ A Ds K L) :=
+  case_side_sum fzB pzB term_f term_p (masked_le h12 hb (fun h => def_hi h.andE₁ h.andE₂))
 
 /-- Case 3: `A ΣQ ≤ 2 Σg` on a block where `|r| ≤ a/2`. -/
 theorem case_mid_sum (h12 : Γ ⊢[PRAAx] le D₁ D₂)
     (hb : Γ ⊢[PRAAx] OnBlock x D₁ D₂ (le (two * (Syn.shift Ds * absd (Pm x K L) (Qm x L))) (Syn.shift A * Qm x L))) :
     Γ ⊢[PRAAx] le (A * Bs' fzB x D₁ D₂ A Ds K L) (two * Bs' gzB x D₁ D₂ A Ds K L) := by
-  have h12' := LeanProofs.IPRA.Order.shift_le h12
   refine sum_le_lin1 _ _ _ _ _ _ _ (.allI (.impI ?_))
   simp only [shift_pairT, shift_fact', show Syn.shift (two : PTm n) = two by simp [Syn.shift]]
-  refine tw_cases (d := var 0) h12'.wk _ ?_ ?_
-  · have et := natEq (Prf.hyp0 : ((TW D₁ D₂ ≐ zero) :: Ctx x Γ) ⊢[PRAAx] _)
-    have ef := natEq (term_f (Δ := (TW D₁ D₂ ≐ zero) :: Ctx x Γ) (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    have eg := natEq (term_g (Δ := (TW D₁ D₂ ≐ zero) :: Ctx x Γ) (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    ipra_le 0 with 2 * eg - 𝔞 (Syn.shift A) * ef +
-      (2 * 𝔞 (dg (Syn.shift A) (Syn.shift Ds) (Pm x K L) (Qm x L)) - 𝔞 (Syn.shift A) * (𝔞 (fact (Syn.shift L)) * 𝔞 (quo (Syn.shift x) (var 0)))) * et
-  · have hb' := on_block hb (ψ := TW D₁ D₂ ≐ one)
-    have dm := def_mid hb'
-    have et := natEq (Prf.hyp0 : ((TW D₁ D₂ ≐ one) :: le (var 0) (Syn.shift D₂) ::
-      lt (Syn.shift D₁) (var 0) :: Ctx x Γ) ⊢[PRAAx] _)
-    have ef := natEq (term_f (Δ := (TW D₁ D₂ ≐ one) :: le (var 0) (Syn.shift D₂) :: lt (Syn.shift D₁) (var 0) :: Ctx x Γ)
-      (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    have eg := natEq (term_g (Δ := (TW D₁ D₂ ≐ one) :: le (var 0) (Syn.shift D₂) :: lt (Syn.shift D₁) (var 0) :: Ctx x Γ)
-      (x := x) (D₁ := D₁) (D₂ := D₂) (A := A) (Ds := Ds) (K := K) (L := L))
-    ipra_le sl dm with 2 * eg - 𝔞 (Syn.shift A) * ef +
-      (2 * 𝔞 (dg (Syn.shift A) (Syn.shift Ds) (Pm x K L) (Qm x L)) - 𝔞 (Syn.shift A) * (𝔞 (fact (Syn.shift L)) * 𝔞 (quo (Syn.shift x) (var 0)))) * et
+  refine le_congr (.eqTrans ?_ (congrMul (.eqRefl _) term_f.eqSymm))
+    (.eqTrans ?_ (congrMul (.eqRefl _) term_g.eqSymm)) (masked_le h12 hb def_mid)
+  all_goals ipra_ring
 
 end Cases
 
