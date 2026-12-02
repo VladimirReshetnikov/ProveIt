@@ -45,39 +45,29 @@ abbrev S (N F : PTm n) : PTm n := ap2 (sumF hB) N F
 
 theorem pw2_pos (j : PTm n) : Γ ⊢[PRAAx] pw two j ≐ succ (pred (pw two j)) := pw_pos' two_pos' j
 
+theorem block (d F j : PTm n) (h : Γ ⊢[PRAAx] le d (pw two j)) :
+    Γ ⊢[PRAAx] le (S (pw two j) F + d * quo F (pw two (succ j))) (S (pw two j + d) F) := by
+  refine le_congr (.eqRefl _) (sum_split hB (pw two j) d F).eqSymm
+    (add_le_add (le_refl _) (uniform_bound_le_sum (offB hB) (.allI (.impI ?_))))
+  have shifted : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift d) (pw two (Syn.shift j)) := by
+    simpa [Syn.shift] using Order.shift_le h
+  rw [show Syn.shift (pairT (pw two j) F) = pairT (pw two (Syn.shift j)) (Syn.shift F) by simp [Syn.shift],
+    show Syn.shift (quo F (pw two (succ j))) = quo (Syn.shift F) (pw two (succ (Syn.shift j))) by simp [Syn.shift]]
+  refine le_congr (.eqRefl _) (inst2_offB_pair hB _ _ _).eqSymm ?_
+  rw [inst2_h]
+  refine quo_anti (Common.succ_pos _) ?_
+  have twice : (lt (var 0) (Syn.shift d) :: Γ.map Fm.shift) ⊢[PRAAx]
+      pw two (succ (Syn.shift j)) ≐ pw two (Syn.shift j) + pw two (Syn.shift j) :=
+    (pw_succ _ _).eqTrans (by ipra_ring)
+  exact le_congr (add_succ _ _) twice.eqSymm (add_le_add (le_refl _) (le_trans Prf.hyp0 shifted.wk))
+
+set_option linter.unusedVariables false in
 theorem block_step {d F j : PTm n}
     (ih : Γ ⊢[PRAAx] le d (pw two j) ⟶
       le (S (pw two j) F + d * quo F (pw two (succ j))) (S (pw two j + d) F))
     (h : Γ ⊢[PRAAx] le (succ d) (pw two j)) :
-    Γ ⊢[PRAAx] le (S (pw two j) F + succ d * quo F (pw two (succ j))) (S (pw two j + succ d) F) := by
-  have ihd := Prf.impE ih (le_trans (le_succ_self _) h)
-  have e : Γ ⊢[PRAAx] S (pw two j + succ d) F ≐ S (pw two j + d) F + quo F (succ (pw two j + d)) := by
-    refine (congrAp2 (sumF hB) (add_succ _ _) (.eqRefl _)).eqTrans ((sum_succ' hB _ _).eqTrans ?_)
-    rw [inst2_h]
-    exact .eqRefl _
-  have hle : Γ ⊢[PRAAx] le (succ (pw two j + d)) (pw two (succ j)) := by
-    refine le_of_eq_add (d := monus (pw two j) (succ d)) ?_
-    ipra_lc natEq (pw_succ two j) + natEq (eq_add_of_le h)
-  have hq := quo_anti (F := F) (Common.succ_pos _) hle
-  refine le_congr ?_ e.eqSymm (add_le_add ihd hq)
-  ipra_ring
-
-/-- Variables: `0 = d`, `1 = F`, `2 = j`. -/
-private abbrev blockF : Fm PTm 3 :=
-  le (var 0) (pw two (var 2)) ⟶
-    le (S (pw two (var 2)) (var 1) + var 0 * quo (var 1) (pw two (succ (var 2)))) (S (pw two (var 2) + var 0) (var 1))
-
-private theorem block₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] blockF := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
-  · refine .impI (le_congr ?_ (congrAp2 (sumF hB) (add_zero _) (.eqRefl _)).eqSymm (le_refl _))
-    ipra_ring
-  · exact .impI (block_step Prf.hyp1 Prf.hyp0)
-
-theorem block (d F j : PTm n) (h : Γ ⊢[PRAAx] le d (pw two j)) :
-    Γ ⊢[PRAAx] le (S (pw two j) F + d * quo F (pw two (succ j))) (S (pw two j + d) F) := by
-  have i := inst (Γ := Γ) block₀ (![d, F, j] : Fin 3 → PTm n)
-  simp at i
-  exact Prf.impE i h
+    Γ ⊢[PRAAx] le (S (pw two j) F + succ d * quo F (pw two (succ j))) (S (pw two j + succ d) F) :=
+  block (succ d) F j h
 
 /-! ## The dyadic induction -/
 
@@ -127,18 +117,8 @@ theorem harmonic_dyadic (t : PTm n) :
   have hp := pw2_pos (Γ := Γ) (two * t)
   have hd : Γ ⊢[PRAAx] dvd (pw two (two * t)) (fact (pw two (two * t))) :=
     dvd_congr_left hp.eqSymm (dvd_fact (d' := pred (pw two (two * t))) (le_congr hp (.eqRefl _) (le_refl _)))
-  have h2 := dyadic hd
-  refine .orE (lt_or_le (S (pw two (two * t)) (fact (pw two (two * t))))
-    ((one + t) * fact (pw two (two * t)))) ?_ Prf.hyp0
-  refine .botE _ ?_
-  have e₁ := natEq ((eq_add_of_le h2).wk (ψ := lt (S (pw two (two * t)) (fact (pw two (two * t))))
-    ((one + t) * fact (pw two (two * t)))))
-  have e₂ := natEq (eq_add_of_le (Prf.hyp0 : (lt (S (pw two (two * t)) (fact (pw two (two * t))))
-    ((one + t) * fact (pw two (two * t))) :: Γ) ⊢[PRAAx] _))
-  refine succ_ne_zero' _ (a := one + two * monus ((one + t) * fact (pw two (two * t)))
-    (succ (S (pw two (two * t)) (fact (pw two (two * t))))) + monus (two * S (pw two (two * t))
-      (fact (pw two (two * t)))) ((two + two * t) * fact (pw two (two * t)))) ?_
-  ipra_lc -e₁ - 2 * e₂
+  refine Common.mul_cancel_le (c := two) (le_succ_self one) ?_
+  exact le_congr (by ipra_ring) (.eqRefl _) (dyadic hd)
 
 /-- `lem:dyadic`, variable `0 = t`. -/
 abbrev dyadicFormula : Fm PTm 1 :=
