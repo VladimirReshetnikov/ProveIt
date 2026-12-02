@@ -76,20 +76,13 @@ theorem conv_gcd (f : PTm 2) {m P : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred 
   have hg : Γ ⊢[PRAAx] gcd m P ≐ succ (pred (gcd m P)) := gcd_pos hm
   have hgm : Γ ⊢[PRAAx] le (gcd m P) m := dvd_le' hg (Prf.andE₁ (gcd_dvd' hm)) hm
   have hgZ : Γ ⊢[PRAAx] le (succ (gcd m P)) (succ m) := Order.succ_le_succ hgm
-  have hg' := shift_pos hg
   have s1 : Γ ⊢[PRAAx] ap2 (sumF (cvB (wB f) one)) (succ m) (pairT m P) ≐
       ap2 (sumF (cvB f one)) (succ m) (pairT (gcd m P) P) := by
     refine sum_congr_bounded (cvB (wB f) one) (cvB f one) (pairT m P) (pairT (gcd m P) P) (succ m)
       (.allI (.impI ?_))
     rw [shift_pairT, shift_pairT, shift_gcd]
     exact term_pt f _ _ _
-  have s2 : Γ ⊢[PRAAx] ap2 (sumF (cvB f one)) (succ m) (pairT (gcd m P) P) ≐
-      ap2 (sumF (cvB f one)) (succ (gcd m P)) (pairT (gcd m P) P) := by
-    refine sum_ext (cvB f one) (fun Δ a hs hl => ?_) hgZ
-    rw [shift_pairT]
-    exact (cv_at f one a _ _).eqTrans
-      (zero_mul_l (mul_eq_zero_of_right (eqb_rem_big (hg'.weaken hs) hl)) _)
-  exact s1.eqTrans s2
+  exact s1.eqTrans (DirichletLeibniz.conv_cut f one hg hgZ)
 
 /-! ## The indicator of coprimality -/
 

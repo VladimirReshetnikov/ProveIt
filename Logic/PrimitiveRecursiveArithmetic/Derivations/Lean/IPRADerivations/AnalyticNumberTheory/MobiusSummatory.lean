@@ -69,13 +69,7 @@ theorem inst2_QN (d Z : PTm n) : inst2 (QN g) d Z =
 /-- `Σ_{e ≤ N} [e ∣ k] g(e, y) = (g * 𝟏)(k, y)` for `1 ≤ k ≤ N`. -/
 theorem inner_p {k N y : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hkN : Γ ⊢[PRAAx] le (succ k) (succ N)) :
     Γ ⊢[PRAAx] ap2 (sumF (EB g)) (succ N) (pairT k y) ≐ conv g one k y := by
-  have hk' := shift_pos hk
-  have cut : Γ ⊢[PRAAx] ap2 (sumF (EB g)) (succ N) (pairT k y) ≐ ap2 (sumF (EB g)) (succ k) (pairT k y) := by
-    refine sum_ext (EB g) (fun Δ a hs hl => ?_) hkN
-    rw [inst2_EB, shift_pairT]
-    refine zero_mul_l ((congrMul (.eqRefl _) ((congrEqb' (congrAp2 remF (fst_pair _ _) (.eqRefl _)) (.eqRefl _)).eqTrans
-      (eqb_rem_big (hk'.weaken hs) hl))).eqTrans (mul_zero _)) _
-  refine cut.eqTrans (sum_congr_bounded (EB g) (cvB g one) (pairT k y) (pairT k y) (succ k) (.allI (.impI ?_)))
+  refine (MobiusInversion.divisor_sum_cut (gZ g) hk hkN).eqTrans (sum_congr_bounded (EB g) (cvB g one) (pairT k y) (pairT k y) (succ k) (.allI (.impI ?_)))
   rw [inst2_EB, shift_pairT]
   refine .eqTrans ?_ (cv_at _ _ _ _ _).eqSymm
   rw [show inst2 (one : PTm 2) (quo (Syn.shift k) (var 0)) (Syn.shift y) = one by simp [inst2]]

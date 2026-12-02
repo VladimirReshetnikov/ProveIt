@@ -435,6 +435,25 @@ theorem eqb_rem_big {k a : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (h : 
   have r := Prf.andE₂ (Division.div_mod_of_lt ha h)
   exact (congrEqb' r (.eqRefl _)).eqTrans (eqb_zero_of_gt (Order.zero_lt_of_eq_succ hk))
 
+/-- A body with the divisor indicator for the dividend stored in the first component. -/
+abbrev divisorSumBody (f : PTm 2) : PTm 2 :=
+  (sg (var 0) * eqb (rem (fstT (var 1)) (var 0)) zero) * f
+
+theorem inst2_divisorSumBody (f : PTm 2) (a x : PTm n) :
+    inst2 (divisorSumBody f) a x = (sg a * eqb (rem (fstT x) a) zero) * inst2 f a x := by
+  simp [inst2]
+
+/-- A divisor sum at a positive dividend is unchanged by increasing the cutoff above it. -/
+theorem divisor_sum_cut (f : PTm 2) {k N y : PTm n}
+    (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hkN : Γ ⊢[PRAAx] le (succ k) (succ N)) :
+    Γ ⊢[PRAAx] ap2 (sumF (divisorSumBody f)) (succ N) (pairT k y) ≐
+      ap2 (sumF (divisorSumBody f)) (succ k) (pairT k y) := by
+  refine sum_ext _ (fun Δ a hs hl => ?_) hkN
+  rw [shift_pairT, inst2_divisorSumBody]
+  exact zero_mul_l (mul_eq_zero_of_right
+    ((congrEqb' (congrAp2 remF (fst_pair _ _) (.eqRefl _)) (.eqRefl _)).eqTrans
+      (eqb_rem_big ((shift_pos hk).weaken hs) hl))) _
+
 /-- `∑_{e ≤ N} [e ≥ 1][e ∣ k] φ(e) = k` for `1 ≤ k ≤ N`. -/
 theorem inner_sum {k N : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hkN : Γ ⊢[PRAAx] le (succ k) (succ N)) :
     Γ ⊢[PRAAx] ap2 (sumF innerB) (succ N) k ≐ k := by

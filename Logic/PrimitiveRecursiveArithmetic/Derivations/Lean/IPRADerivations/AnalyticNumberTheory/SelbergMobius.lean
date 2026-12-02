@@ -69,26 +69,32 @@ theorem inst2_QSN (d N : PTm n) : inst2 (QSN w) d N =
     ((sg d * eqb (rem N d) zero) * muN (succ N) d) * (Lw w (quo N d) zero * Lw w (quo N d) zero) := by
   simp [inst2, subst_ap2]
 
+/-- The divisor sum of the Selberg summand, for any encoding of its weight parameter. -/
+theorem inner_sq_read (f : PTm 2) {k N y : PTm n}
+    (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hkN : Γ ⊢[PRAAx] le (succ k) (succ N))
+    (read : (lt (var 0) (Syn.shift (succ k)) :: Γ.map Fm.shift) ⊢[PRAAx]
+      inst2 f (var 0) (pairT (Syn.shift k) (Syn.shift y)) ≐
+        Lw w (var 0) (Syn.shift y) * Lam w (var 0) (Syn.shift y) +
+          conv (lamF w) (lamF w) (var 0) (Syn.shift y)) :
+    Γ ⊢[PRAAx] ap2 (sumF (MobiusInversion.divisorSumBody f)) (succ N) (pairT k y) ≐ Lw w k y * Lw w k y := by
+  refine (MobiusInversion.divisor_sum_cut f hk hkN).eqTrans (.eqTrans ?_ (selberg_divisor w hk).eqSymm)
+  refine (sum_congr_bounded (MobiusInversion.divisorSumBody f)
+    (addBody (cvB (DwB w (lamF w)) one) (cvB (cvF (lamF w) (lamF w)) one))
+    (pairT k y) (pairT k y) (succ k) (.allI (.impI ?_))).eqTrans (sum_add _ _ _ _)
+  rw [inst2_addBody, shift_pairT, MobiusInversion.inst2_divisorSumBody]
+  refine .eqTrans ?_ (congrAdd (cv_at _ _ _ _ _) (cv_at _ _ _ _ _)).eqSymm
+  rw [inst2_DwB, inst2_lamF, inst2_cvF, show inst2 (one : PTm 2) (quo (Syn.shift k) (var 0)) (Syn.shift y) = one by
+    simp [inst2]]
+  refine (congrMul (congrMul (.eqRefl _) (congrEqb' (congrAp2 remF (fst_pair _ _) (.eqRefl _)) (.eqRefl _)))
+    read).eqTrans ?_
+  ipra_ring
+
 /-- `Σ_{e ≤ N} [e ∣ k] G(e) = L_w(k)²` for `1 ≤ k ≤ N`. -/
 theorem inner_sq {k N : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hkN : Γ ⊢[PRAAx] le (succ k) (succ N)) :
     Γ ⊢[PRAAx] ap2 (sumF (EB w)) (succ N) (pairT k zero) ≐ Lw w k zero * Lw w k zero := by
-  have hk' := shift_pos hk
-  have cut : Γ ⊢[PRAAx] ap2 (sumF (EB w)) (succ N) (pairT k zero) ≐ ap2 (sumF (EB w)) (succ k) (pairT k zero) := by
-    refine sum_ext (EB w) (fun Δ a hs hl => ?_) hkN
-    rw [inst2_EB, shift_pairT]
-    refine zero_mul_l ((congrMul (.eqRefl _) ((congrEqb' (congrAp2 remF (fst_pair _ _) (.eqRefl _)) (.eqRefl _)).eqTrans
-      (eqb_rem_big (hk'.weaken hs) hl))).eqTrans (mul_zero _)) _
-  refine cut.eqTrans (.eqTrans ?_ (selberg_divisor w hk).eqSymm)
-  refine (sum_congr_bounded (EB w) (addBody (cvB (DwB w (lamF w)) one) (cvB (cvF (lamF w) (lamF w)) one))
-    (pairT k zero) (pairT k zero) (succ k) (.allI (.impI ?_))).eqTrans (sum_add _ _ _ _)
-  rw [inst2_addBody, inst2_EB, shift_pairT]
-  refine .eqTrans ?_ (congrAdd (cv_at _ _ _ _ _) (cv_at _ _ _ _ _)).eqSymm
-  rw [inst2_DwB, inst2_lamF, inst2_cvF, show inst2 (one : PTm 2) (quo (Syn.shift k) (var 0)) (Syn.shift (zero : PTm n)) = one by
-    simp [inst2]]
-  refine (congrMul (congrMul (.eqRefl _) (congrEqb' (congrAp2 remF (fst_pair _ _) (.eqRefl _)) (.eqRefl _)))
-    (.eqRefl _)).eqTrans ?_
-  rw [show Syn.shift (zero : PTm n) = zero by simp [Syn.shift]]
-  ipra_ring
+  refine inner_sq_read w (GB w) hk hkN ?_
+  rw [inst2_GB, show Syn.shift (zero : PTm n) = zero by simp [Syn.shift]]
+  exact .eqRefl _
 
 /-- A row of the inversion for `G`: `[d ∣ N] μ^±(d) Σ_{e ∣ N/d} G(e) = [d ∣ N] μ^±(d) L_w(N/d)²`. -/
 theorem row_sq_mob {d N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :

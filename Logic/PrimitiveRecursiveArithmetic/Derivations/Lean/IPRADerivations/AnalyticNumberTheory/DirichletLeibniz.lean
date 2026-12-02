@@ -37,6 +37,13 @@ def cvB (f g : PTm 2) : PTm 2 := (sg (var 0) * eqb (rem (fstT (var 1)) (var 0)) 
 /-- The Dirichlet convolution `(f * g)(m) = ∑_{d ∣ m} f(d) g(m/d)`. -/
 abbrev conv (f g : PTm 2) (m y : PTm n) : PTm n := ap2 (sumF (cvB f g)) (succ m) (pairT m y)
 
+/-- A convolution sum may be cut at the dividend. -/
+theorem conv_cut (f g : PTm 2) {k N y : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k))
+    (hkN : Γ ⊢[PRAAx] le (succ k) (succ N)) :
+    Γ ⊢[PRAAx] ap2 (sumF (cvB f g)) (succ N) (pairT k y) ≐ conv f g k y :=
+  MobiusInversion.divisor_sum_cut
+    (Syn.subst ![var 0, sndT (var 1)] f * Syn.subst ![quo (fstT (var 1)) (var 0), sndT (var 1)] g) hk hkN
+
 /-- The weighted derivation `(D_w f)(d) = L_w(d) f(d)`, over `0 = d`, `1 = y`. -/
 def DwB (f : PTm 2) : PTm 2 := ap2 (sumF (ellB w)) (succ (var 0)) (pairT (var 0) (var 1)) * f
 

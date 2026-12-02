@@ -136,12 +136,8 @@ theorem coef {r s : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r)) (hs : Γ ⊢
 
 /-- For `1 ≤ r ≤ Z` the divisors `d` of `r` lie below `r + 1`: the range `d ≤ Z` may be cut. -/
 theorem cut (a : PTm 2) {r Z s : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r)) (hrZ : Γ ⊢[PRAAx] lt r (succ Z)) :
-    Γ ⊢[PRAAx] ap2 (sumF (cvB hS a)) (succ Z) (pairT r s) ≐ conv hS a r s := by
-  have hr' := shift_pos hr
-  refine sum_ext (cvB hS a) (fun Δ d hsub hl => ?_) hrZ
-  rw [shift_pairT]
-  refine (cv_at hS a d _ _).eqTrans ?_
-  exact zero_mul_l (mul_eq_zero_of_right (eqb_rem_big (hr'.weaken hsub) hl)) _
+    Γ ⊢[PRAAx] ap2 (sumF (cvB hS a)) (succ Z) (pairT r s) ≐ conv hS a r s :=
+  DirichletLeibniz.conv_cut hS a hr hrZ
 
 /-! ## The double sum -/
 

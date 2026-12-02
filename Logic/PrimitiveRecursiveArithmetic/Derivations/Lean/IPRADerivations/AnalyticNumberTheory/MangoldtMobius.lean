@@ -56,13 +56,7 @@ theorem inst2_RLN (d N : PTm n) : inst2 (RLN w) d N = ((sg d * eqb (rem N d) zer
 /-- `∑_{e ≤ N} [e ∣ k] Λ_w(e) = L_w(k)` for `1 ≤ k ≤ N`. -/
 theorem inner_lam {k N : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hkN : Γ ⊢[PRAAx] le (succ k) (succ N)) :
     Γ ⊢[PRAAx] ap2 (sumF (DB w)) (succ N) (pairT k zero) ≐ Lw w k zero := by
-  have hk' := shift_pos hk
-  have cut : Γ ⊢[PRAAx] ap2 (sumF (DB w)) (succ N) (pairT k zero) ≐ ap2 (sumF (DB w)) (succ k) (pairT k zero) := by
-    refine sum_ext (DB w) (fun Δ a hs hl => ?_) hkN
-    rw [shift_pairT]
-    refine (DB_at w _ _ _).eqTrans (zero_mul_l ?_ _)
-    exact mul_eq_zero_of_right (eqb_rem_big (hk'.weaken hs) hl)
-  exact cut.eqTrans (lambda_divsum w hk)
+  exact (MobiusInversion.divisor_sum_cut (ap2 (sumF (lamB w)) (succ (var 0)) (pairT (var 0) (sndT (var 1)))) hk hkN).eqTrans (lambda_divsum w hk)
 
 /-- A row of the inversion for `f = Λ_w`: `[d ∣ N] μ^±(d) ∑_{e ∣ N/d} Λ_w(e) = [d ∣ N] μ^±(d) L_w(N/d)`. -/
 theorem row_lam_mob {d N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :

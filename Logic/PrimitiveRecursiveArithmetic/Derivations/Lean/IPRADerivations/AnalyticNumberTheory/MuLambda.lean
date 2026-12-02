@@ -95,12 +95,8 @@ theorem inst2_fN (e N : PTm n) : inst2 (fN w) e N = muN (succ N) e * Lw w e zero
 /-- Cutting an inner divisor sum of `k ≤ N` at `k`. -/
 theorem iv_cut (f : PTm 2) {k N : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k))
     (hkN : Γ ⊢[PRAAx] le (succ k) (succ N)) :
-    Γ ⊢[PRAAx] ap2 (sumF (ivB f)) (succ N) (pairT k N) ≐ ap2 (sumF (ivB f)) (succ k) (pairT k N) := by
-  have hk' := shift_pos hk
-  refine sum_ext (ivB f) (fun Δ a hs hl => ?_) hkN
-  rw [shift_pairT]
-  refine (iv_at f _ _ _).eqTrans (zero_mul_l ?_ _)
-  exact mul_eq_zero_of_right (eqb_rem_big (hk'.weaken hs) hl)
+    Γ ⊢[PRAAx] ap2 (sumF (ivB f)) (succ N) (pairT k N) ≐ ap2 (sumF (ivB f)) (succ k) (pairT k N) :=
+  MobiusInversion.divisor_sum_cut (Syn.subst ![var 0, sndT (var 1)] f) hk hkN
 
 /-- Changing the Möbius bound from `N + 1` to `k + 1` for `e ≤ k ≤ N`. -/
 theorem rl_pt {e k N : PTm n} (he : Γ ⊢[PRAAx] le (succ e) (succ k)) (hkN : Γ ⊢[PRAAx] le (succ k) (succ N)) :
