@@ -96,10 +96,15 @@ theorem qo_col_at (c y p : PTm k) :
 
 /-! ## Roots below `h` -/
 
+private theorem qo_double (x : PTm k) : Γ ⊢[PRAAx] two * x ≐ x + x :=
+  (mul_comm two x).eqTrans ((mul_succ x one).eqTrans (congrAdd (Common.mul_one_right x) (.eqRefl x)))
+
 /-- `y < h` gives `y + 1 < p` for `p = 2h + 1`. -/
 theorem qo_succ_lt {y p : PTm k} (ep : Γ ⊢[PRAAx] p ≐ two * half p + one)
     (hy : Γ ⊢[PRAAx] lt y (half p)) : Γ ⊢[PRAAx] lt (succ y) p := by
-  have e : Γ ⊢[PRAAx] p ≐ succ (half p) + half p := by ipra_lc natEq ep
+  have e : Γ ⊢[PRAAx] p ≐ succ (half p) + half p :=
+    ep.eqTrans ((congrAdd (qo_double _) (.eqRefl _)).eqTrans
+      ((succ_eq_add_one _).eqSymm.eqTrans (succ_add _ _).eqSymm))
   have h1 : Γ ⊢[PRAAx] le (succ (succ y)) (succ (half p)) := Order.succ_le_succ hy
   exact le_trans h1 (le_of_eq_add e)
 
@@ -151,9 +156,8 @@ theorem qo_eq_of_sq {y y1 p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
 
 /-- Two equality bits agree when the equalities imply each other. -/
 theorem qo_eqb_iff {A B C D : PTm k} (h1 : ((A ≐ B) :: Γ) ⊢[PRAAx] C ≐ D)
-    (h2 : ((C ≐ D) :: Γ) ⊢[PRAAx] A ≐ B) : Γ ⊢[PRAAx] eqb A B ≐ eqb C D := by
-  refine Permutation.eqb_swap (.impI (.impI ?_)) (.impI h1)
-  exact .impE Prf.hyp1 (.impE (Prf.impI h2).wk.wk Prf.hyp0)
+    (h2 : ((C ≐ D) :: Γ) ⊢[PRAAx] A ≐ B) : Γ ⊢[PRAAx] eqb A B ≐ eqb C D :=
+  GcdFiber.eqb_iff (.impI h1) (.impI h2)
 
 /-- With the hit `(y₁ + 1)² ≡ c` below `h`: `[(y + 1)² ≡ c] = [y₁ = y]` for `y < h`. -/
 theorem qo_hit_eqb {y y1 c p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
@@ -210,16 +214,8 @@ theorem qo_root_of {x c p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : �
   have ep : Γ ⊢[PRAAx] p ≐ two * half p + one := odd_of hodd
   have hcc : Γ ⊢[PRAAx] rem c p ≐ c := AnalyticNumberTheory.ConvolutionAssoc.rem_small hc
   have hsq' : Γ ⊢[PRAAx] rem (x * x) p ≐ c := hsq.eqTrans hcc
-  -- `x ≠ 0`, since `c` is a unit
-  have hc1 : Γ ⊢[PRAAx] c ≐ succ (pred c) := AnalyticNumberTheory.Euler.pos_of_cop hp2 hu
-  have hx1 : Γ ⊢[PRAAx] x ≐ succ (pred x) := by
-    refine .orE (zero_or_succ x) ?_ Prf.hyp0
-    let Δ : List (Fm PTm k) := (x ≐ zero) :: Γ
-    have h0 : Δ ⊢[PRAAx] x ≐ zero := Prf.hyp0
-    have z : Δ ⊢[PRAAx] rem (x * x) p ≐ zero :=
-      (congrAp2 remF (mul_eq_zero_of_left h0) (.eqRefl p)).eqTrans (rem_zero p)
-    have e : Δ ⊢[PRAAx] c ≐ zero := hsq'.wk.eqSymm.eqTrans z
-    exact succ_ne_zero' _ (hc1.wk.eqSymm.eqTrans e)
+  have hunit := (DiophantineNumberTheory.QuarticStep.congrGcd hsq' (.eqRefl p)).eqTrans hu
+  have hx1 := AnalyticNumberTheory.Euler.pos_of_cop hp2 (qc_unit_right hp1 hunit)
   refine .orE (DiophantineNumberTheory.SquareResidues.half_cases ep (le_of_lt hx)) ?_ ?_
   · -- `x ≤ h`
     have h0 : (le x (half p) :: Γ) ⊢[PRAAx] le x (half p) := Prf.hyp0
@@ -244,32 +240,22 @@ theorem qo_root {c p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢
 theorem quad_hits {c p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one)
     (hc : Γ ⊢[PRAAx] lt c p) :
     Γ ⊢[PRAAx] inst2 quadP c p ≐ ap2 (sumF (rowB hitA)) (half p) (pairT c p) := by
-  refine .orE (Common.eqb_zero_or_one (gcd c p) (succ zero)) ?_ ?_
-  · -- not a unit
-    let Δ : List (Fm PTm k) := (eqb (gcd c p) (succ zero) ≐ zero) :: Γ
-    have u : Δ ⊢[PRAAx] eqb (gcd c p) (succ zero) ≐ zero := Prf.hyp0
-    have q : Δ ⊢[PRAAx] inst2 quadP c p ≐ zero := by
+  let positivePart := inst2 quadP c p
+  refine .orE (zero_or_succ positivePart) ?_ ?_
+  · exact Prf.hyp0.eqTrans (qo_sum_zero hp.wk hodd.wk hc.wk Prf.hyp0).eqSymm
+  · let Δ := (positivePart ≐ succ (pred positivePart)) :: Γ
+    have hpos : Δ ⊢[PRAAx] le one positivePart := Common.one_le_of_pos Prf.hyp0
+    have hunit : Δ ⊢[PRAAx] eqb (gcd c p) (succ zero) ≐ succ zero :=
+      le_antisymm (Common.eqb_le_one _ _) (le_trans hpos
+        (le_congr (.eqRefl _) (qc_quad_split c p) (le_add_right _ _)))
+    have read : Δ ⊢[PRAAx] positivePart ≐ rb p c := by
+      change Δ ⊢[PRAAx] inst2 quadP c p ≐ rb p c
       rw [inst2_quadP]
-      exact mul_eq_zero_of_left u
-    exact q.eqTrans (qo_sum_zero hp.wk hodd.wk hc.wk q).eqSymm
-  · refine .orE (qc_rb_cases p c).wk ?_ ?_
-    · -- a unit and a nonresidue
-      let Δ : List (Fm PTm k) := (rb p c ≐ zero) :: (eqb (gcd c p) (succ zero) ≐ one) :: Γ
-      have r : Δ ⊢[PRAAx] rb p c ≐ zero := Prf.hyp0
-      have q : Δ ⊢[PRAAx] inst2 quadP c p ≐ zero := by
-        rw [inst2_quadP]
-        exact mul_eq_zero_of_right r
-      exact q.eqTrans (qo_sum_zero hp.wk.wk hodd.wk.wk hc.wk.wk q).eqSymm
-    · -- a unit and a residue
-      let Δ : List (Fm PTm k) := (rb p c ≐ succ zero) :: (eqb (gcd c p) (succ zero) ≐ one) :: Γ
-      have r : Δ ⊢[PRAAx] rb p c ≐ succ zero := Prf.hyp0
-      have u : Δ ⊢[PRAAx] eqb (gcd c p) (succ zero) ≐ succ zero := Prf.hyp1
-      have q : Δ ⊢[PRAAx] inst2 quadP c p ≐ succ zero := by
-        rw [inst2_quadP]
-        exact (congrMul u r).eqTrans (one_mul (succ zero))
-      have s : Δ ⊢[PRAAx] ap2 (sumF (rowB hitA)) (half p) (pairT c p) ≐ succ zero :=
-        qo_root hp.wk.wk hodd.wk.wk hc.wk.wk (Common.eq_of_eqb u) r
-      exact q.eqTrans s.eqSymm
+      exact mul_eq_of_left_one hunit
+    have hrpos := le_congr (.eqRefl _) read hpos
+    have hr : Δ ⊢[PRAAx] rb p c ≐ succ zero :=
+      .orE (qc_rb_cases p c) (lt_zero_absurd _ (le_congr (.eqRefl _) Prf.hyp0 hrpos.wk)) Prf.hyp0
+    exact (read.eqTrans hr).eqTrans (qo_root hp.wk hodd.wk hc.wk (Common.eq_of_eqb hunit) hr).eqSymm
 
 /-! ## Step 2: the columns and the exchange -/
 
@@ -319,7 +305,8 @@ theorem quad_orth_neg {p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ
   have e3 : Γ ⊢[PRAAx] AnalyticNumberTheory.Totient.phi p + one ≐ p :=
     AnalyticNumberTheory.GoldbachPhi.phi_prime hp
   have e4 : Γ ⊢[PRAAx] p ≐ two * half p + one := odd_of hodd
-  ipra_lc natEq e1 - natEq e2 + natEq e3 + natEq e4
+  have phi := (add_right_cancel (e3.eqTrans e4)).eqTrans (qo_double (half p))
+  exact add_left_cancel ((congrAdd e2.eqSymm (.eqRefl _)).eqTrans (e1.eqTrans phi))
 
 /-- The signed reading: `Σ_{c<p} χ(c) = Σ χp − Σ χm = 0`, i.e. the two parts have equal sums. -/
 theorem quad_orth {p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one) :
