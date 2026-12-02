@@ -121,8 +121,7 @@ theorem psmul_low {p N c a w : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha 
   rw [shift_four smulProg p N c a]
   have hps : (le (Syn.shift w) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
       le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk.wk
-  exact (psmul_coef _ _ _ _ hps Prf.hyp1).eqTrans ((congrAp2 remF ((congrMul (.eqRefl _)
-    (coef_high_zero hps (shift_lt_pw ha).wk.wk Prf.hyp0)).eqTrans (mul_zero _)) (.eqRefl _)).eqTrans (rem_zero_left hps))
+  exact psmul_coef_zero hps Prf.hyp1 (coef_high_zero hps (shift_lt_pw ha).wk.wk Prf.hyp0)
 
 theorem pneg_low {p N a w : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha : Γ ⊢[PRAAx] lt a (pw p w))
     (hw : Γ ⊢[PRAAx] le w N) : Γ ⊢[PRAAx] lt (pneg p N a) (pw p w) :=
@@ -135,9 +134,8 @@ theorem padd_low {p N a b w : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha :
   rw [shf_padd]
   have hps : (le (Syn.shift w) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
       le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk.wk
-  exact (padd_coef _ _ _ _ hps Prf.hyp1).eqTrans ((congrAp2 remF ((congrAdd
-    (coef_high_zero hps (shift_lt_pw ha).wk.wk Prf.hyp0) (coef_high_zero hps (shift_lt_pw hb).wk.wk Prf.hyp0)).eqTrans (add_zero _))
-    (.eqRefl _)).eqTrans (rem_zero_left hps))
+  exact padd_coef_zero hps Prf.hyp1 (coef_high_zero hps (shift_lt_pw ha).wk.wk Prf.hyp0)
+    (coef_high_zero hps (shift_lt_pw hb).wk.wk Prf.hyp0)
 
 /-- Every remainder of a dividend below `p^{d+K}` lies below `p^d`. -/
 theorem rem_lt_low (p d K D A : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) (hA : Γ ⊢[PRAAx] lt A (pw p (d + K))) :
@@ -354,12 +352,8 @@ abbrev dvU (p e K D A B : PTm k) : PTm k := padd p (e + K) B (pneg p (e + K) (di
 /-- The coefficient of a difference is zero when both input coefficients are zero. -/
 theorem sub_coef_zero {p N B Q j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hj : Γ ⊢[PRAAx] lt j N)
     (hB : Γ ⊢[PRAAx] coef p B j ≐ zero) (hQ : Γ ⊢[PRAAx] coef p Q j ≐ zero) :
-    Γ ⊢[PRAAx] coef p (padd p N B (pneg p N Q)) j ≐ zero := by
-  have hq : Γ ⊢[PRAAx] coef p (pneg p N Q) j ≐ zero :=
-    (psmul_coef p N _ Q hp hj).eqTrans
-    ((congrAp2 remF ((congrMul (.eqRefl _) hQ).eqTrans (mul_zero _)) (.eqRefl _)).eqTrans (rem_zero_left hp))
-  exact (padd_coef _ _ _ _ hp hj).eqTrans
-    ((congrAp2 remF ((congrAdd hB hq).eqTrans (add_zero _)) (.eqRefl _)).eqTrans (rem_zero_left hp))
+    Γ ⊢[PRAAx] coef p (padd p N B (pneg p N Q)) j ≐ zero :=
+  padd_coef_zero hp hj hB (psmul_coef_zero hp hj hQ)
 
 /-- `B − Q` has no coefficient at or above `K`. -/
 theorem sub_high {p N K B Q j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hB : Γ ⊢[PRAAx] lt B (pw p K))

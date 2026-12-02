@@ -37,6 +37,20 @@ theorem zero_lt_pw {p : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (N : PTm k)
     Γ ⊢[PRAAx] lt zero (pw p N) :=
   pw_one_le hp N
 
+/-- A zero coefficient stays zero under scalar multiplication. -/
+theorem psmul_coef_zero {p N c a j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
+    (hj : Γ ⊢[PRAAx] lt j N) (ha : Γ ⊢[PRAAx] coef p a j ≐ zero) :
+    Γ ⊢[PRAAx] coef p (psmul p N c a) j ≐ zero :=
+  (psmul_coef p N c a hp hj).eqTrans
+    ((congrAp2 remF (mul_eq_zero_of_right ha) (.eqRefl _)).eqTrans (rem_zero_left hp))
+
+/-- A coefficient that is zero in both inputs is zero in their sum. -/
+theorem padd_coef_zero {p N a b j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
+    (hj : Γ ⊢[PRAAx] lt j N) (ha : Γ ⊢[PRAAx] coef p a j ≐ zero) (hb : Γ ⊢[PRAAx] coef p b j ≐ zero) :
+    Γ ⊢[PRAAx] coef p (padd p N a b) j ≐ zero :=
+  (padd_coef p N a b hp hj).eqTrans
+    ((congrAp2 remF ((add_eq_of_right_zero hb).eqTrans ha) (.eqRefl _)).eqTrans (rem_zero_left hp))
+
 /-! ## The sum -/
 
 section
@@ -99,15 +113,13 @@ theorem padd_neg (a : PTm k) : Γ ⊢[PRAAx] padd p N a (pneg p N a) ≐ zero :=
   -- `a_j + ((p − 1) a_j mod p) ≡ a_j + (p − 1) a_j = 0 + p a_j ≡ 0`.
   refine (rem_add_congr hM (.eqRefl _)
     (rem_eq_of_eq_rem hM (psmul_coef _ _ _ _ hps hj))).eqTrans ?_
+  let a₀ := coef (Syn.shift p) (Syn.shift a) (var 0)
   have hr : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      coef (Syn.shift p) (Syn.shift a) (var 0) + monus (Syn.shift p) (succ zero) * coef (Syn.shift p) (Syn.shift a) (var 0) ≐
-        zero + (succ zero + monus (Syn.shift p) (succ zero)) * coef (Syn.shift p) (Syn.shift a) (var 0) := by
-    ipra_ring
-  have hs : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      coef (Syn.shift p) (Syn.shift a) (var 0) + monus (Syn.shift p) (succ zero) * coef (Syn.shift p) (Syn.shift a) (var 0) ≐
-        zero + Syn.shift p * coef (Syn.shift p) (Syn.shift a) (var 0) :=
-    hr.eqTrans (congrAdd (.eqRefl _) (congrMul e.eqSymm (.eqRefl _)))
-  refine (congrAp2 remF hs (.eqRefl _)).eqTrans ((rem_add_mul' hM).eqTrans ((rem_zero_left hps).eqTrans ?_))
+      a₀ + monus (Syn.shift p) (succ zero) * a₀ ≐ Syn.shift p * a₀ :=
+    (congrAdd (one_mul a₀).eqSymm (.eqRefl _)).eqTrans
+      ((add_mul _ _ _).eqSymm.eqTrans (congrMul e.eqSymm (.eqRefl _)))
+  refine (congrAp2 remF (hr.eqTrans (zero_add _).eqSymm) (.eqRefl _)).eqTrans
+    ((rem_add_mul' hM).eqTrans ((rem_zero_left hps).eqTrans ?_))
   exact (coef_zero_word hps _).eqSymm
 
 end
