@@ -145,6 +145,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/GaussianEval`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/GaussianEval.lean) | Evaluation at a four-class character is multiplicative in Gaussian integers, with the ℓ¹ norm on real and imaginary parts. The rational residual test bounds the evaluated norm (`gauss_eval_mul`, `gauss_eval_le_norm`, `gauss_cert_test`). |
 | [`GRH/QuarticCharacter`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/QuarticCharacter.lean) | At a prime p = 4m + 1, the fourth roots of unity classify the residues a^m into the four indicator tables of a quartic character (`quartic_char`). |
 | [`GRH/QuarticOrthogonality`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/QuarticOrthogonality.lean) | Each quartic class has m elements at a prime p = 4m + 1. Both Gaussian components have mean zero (`quart_orth`, `quart_mean_re`, `quart_mean_im`). |
+| [`GRH/SievePrimeProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/SievePrimeProduct.lean) | Bounds the literal progression product by a power of two using the prime count in the finite sieve (`ap_prod_le_sieve_count`). |
 
 ## Obligations
 
@@ -152,7 +153,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 |---|---|---|
 | F0 | The arithmetic formula and closed sequent | **Checked.** The sentence is the library's `RiemannIPRA.GRH`. `readExcess` reads its matrix inside iPRA. |
 | F1 | Classical PRA to iPRA adapter | **Checked.** `grh_of_classical`, and the classical forms of every endpoint for its quantifier-free premises. |
-| E1 | The two signed integer inequalities at `n` and `2n` give the sentence | **Checked.** `grh_of_signed_bounds`, its floor-free form `grh_of_ratio_bounds`, and the elementary range `n ≤ 250000·(m+1)⁶` (under `degreeBound`). The ratio bounds for larger `n` are open. |
+| E1 | The two signed integer inequalities at `n` and `2n` give the sentence | **Checked.** `grh_of_signed_bounds`, its floor-free form `grh_of_ratio_bounds`, and the elementary range `n ≤ 250000·(m+1)⁶` (under `degreeBound`). The ratio bounds for larger `n` are open. The dyadic progression-product bound now uses the exact finite sieve count (`SievePrimeProduct`). The uniform bound on the full weighted product remains open. |
 | F2 | Factor count equals the exponent gcd; character identity | **Partly checked.** The compiled product, the prime and power tests and `rootDegree` are read inside iPRA. The exponent bound `degreeBound` is reduced to `factorBound` and then, through the coefficient word `residue_eq`, to `factorWordBound`, the finite-field count for `X^m − 1` over `F_p`. That count is now derived in the empty context (`factor_word_bound`), so the degree budget needed by the endpoint is checked at every layer. The exact identity `rootDegree = gcd(m, p^k − 1)` is checked for `k = 1` (`root_degree_one`) and open for `k ≥ 2`; the character identity is open. The direct route needs neither. |
 | F3 | Ordinary split primes imply the literal sentence | Not needed on the direct route. |
 | E0 | One-sided contour bound for the character sums | **Open** (paper proof in the report). |
