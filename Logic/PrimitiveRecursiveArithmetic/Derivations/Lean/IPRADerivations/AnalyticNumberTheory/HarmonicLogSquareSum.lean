@@ -48,8 +48,7 @@ theorem delta_paired (N K F : PTm n) :
   congrMonus (scaled_sum_paired (succ N) K F) (scaled_sum_paired N K F)
 
 theorem U_zero (K F : PTm n) : Γ ⊢[PRAAx] U zero K F ≐ zero :=
-  (congrMonus ((congrAp2 (sumF hB) (mul_zero K) (.eqRefl F)).eqTrans (sum_zero _ _)) (.eqRefl _)).eqTrans
-    (zero_monus _)
+  monus_eq_zero_of_left_zero ((congrAp2 (sumF hB) (mul_zero K) (.eqRefl F)).eqTrans (sum_zero _ _))
 
 /-- The first logarithm observation is zero. -/
 theorem U_one (K F : PTm n) : Γ ⊢[PRAAx] U (succ zero) K F ≐ zero :=
@@ -63,9 +62,9 @@ theorem S_le_scaled {N : PTm n} (K F : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
 /-- Above index zero, the adjacent harmonic increment is also the logarithm increment. -/
 theorem U_increment (N K F : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] U N K F + monus (S (K * succ N) F) (S (K * N) F) ≐ U (succ N) K F := by
-  have first := S_le_scaled K F hN
-  have next := S_le_scaled K F (le_trans hN (le_succ_self N))
-  ipra_lc natEq (eq_add_of_le next) - natEq (eq_add_of_le first) - natEq (HarmonicLogSum.scaled_step_eq N K F)
+  have fromAnchor := eq_add_of_le (S_le_scaled K F hN)
+  exact (Common.monus_of_eq ((HarmonicLogSum.scaled_step_eq N K F).eqTrans
+    ((congrAdd fromAnchor (.eqRefl _)).eqTrans (add_assoc _ _ _)))).eqSymm
 
 /-- Multiplying by a coefficient that vanishes at zero extends the increment law to that index. -/
 theorem U_increment_mul (N K F M : PTm n) (h0 : ((N ≐ zero) :: Γ) ⊢[PRAAx] M ≐ zero) :
@@ -105,14 +104,19 @@ abbrev J (k K L : PTm n) : Fm PTm n :=
 abbrev Hq (k K L N0 : PTm n) : Fm PTm n := le one K ⋏ (le (K * N0) L ⋏ le (succ k) N0)
 
 theorem j_zero (K L : PTm n) : Γ ⊢[PRAAx] J zero K L := by
-  have eu := natEq (U_one (Γ := Γ) K (fact L))
-  have eQs := natEq (Q_succ (Γ := Γ) zero K (fact L))
-  have eQ0 := natEq (sum_zero (Γ := Γ) QB (pairT K (fact L)))
-  have eS1 := natEq (Harmonic.S_at_one (Γ := Γ) (fact L))
-  refine .andI ?_ ?_
-  · ipra_le 2 * 𝔞 (fact L) * 𝔞 (fact L) with eQs + eQ0 + 𝔞 (fact L) * eu -
-      2 * 𝔞 (S (succ zero) (fact L)) * eu
-  · ipra_le 0 with -(eQs + eQ0) - 2 * 𝔞 (fact L) * eu - 2 * 𝔞 (fact L) * eS1
+  let F := fact L
+  have u0 := U_one (Γ := Γ) K F
+  have square0 : Γ ⊢[PRAAx] U one K F * U one K F ≐ zero := mul_eq_zero_of_left u0
+  have q0 := (Q_succ zero K F).eqTrans ((add_eq_of_right_zero square0).eqTrans (sum_zero QB _))
+  have vanishes : Γ ⊢[PRAAx] Qs one K F + two * (one * (F * U one K F)) ≐ zero :=
+    (add_eq_of_right_zero (mul_eq_zero_of_right (mul_eq_zero_of_right
+      (mul_eq_zero_of_right u0)))).eqTrans q0
+  refine .andI (le_congr vanishes.eqSymm (.eqRefl _) (zero_le _)) ?_
+  have left := (add_eq_of_left_zero (mul_eq_zero_of_right (a := one) square0)).eqTrans
+    (congrMul (.eqRefl two) (one_mul (F * F)))
+  have right := (add_eq_of_left_zero vanishes).eqTrans
+    (congrMul (.eqRefl two) (congrMul (.eqRefl F) (Harmonic.S_at_one F)))
+  exact le_congr left.eqSymm right.eqSymm (le_refl (two * (F * F)))
 
 theorem j_step {k K L N0 : PTm n} (h : Γ ⊢[PRAAx] Hq (succ k) K L N0) (ih : Γ ⊢[PRAAx] J k K L) :
     Γ ⊢[PRAAx] J (succ k) K L := by
@@ -124,11 +128,10 @@ theorem j_step {k K L N0 : PTm n} (h : Γ ⊢[PRAAx] Hq (succ k) K L N0) (ih : �
   have hNL := HarmonicLogSum.index_le_of_scaled_le hK hKL
   have inc := HarmonicLogSum.increment_lower hKp hKL
   have dl := HarmonicLogSum.increment_upper (succ k) (fact L) hKp
-  have step := natEq (U_increment (Γ := Γ) (succ k) K (fact L) (Common.one_le_succ k))
-  have f2 : Γ ⊢[PRAAx] le (U (succ k) K (fact L) + quo (fact L) (succ (succ k))) (U (succ (succ k)) K (fact L)) := by
-    ipra_le sl inc with step
-  have f3 : Γ ⊢[PRAAx] le (succ k * U (succ (succ k)) K (fact L)) (succ k * U (succ k) K (fact L) + fact L) := by
-    ipra_le sl dl with -(𝔞 k + 1) * step
+  have step := U_increment (Γ := Γ) (succ k) K (fact L) (Common.one_le_succ k)
+  have f2 := le_congr (.eqRefl _) step (add_le_add_left _ inc)
+  have scaledStep := (mul_add _ _ _).eqSymm.eqTrans (congrMul (.eqRefl (succ k)) step)
+  have f3 := le_congr scaledStep (.eqRefl _) (add_le_add_left _ dl)
   have eQ := natEq (Q_succ (Γ := Γ) (succ k) K (fact L))
   have eS := natEq (S_succ (Γ := Γ) (succ k) (fact L))
   have eF := natEq (fact_quo hNL)

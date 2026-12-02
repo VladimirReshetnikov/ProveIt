@@ -54,12 +54,15 @@ theorem scaled_step_eq (N K F : PTm n) :
 theorem increment_lower {K N L : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K))
     (hL : Γ ⊢[PRAAx] le (K * succ N) L) :
     Γ ⊢[PRAAx] le (quo (fact L) (succ N)) (monus (S (K * succ N) (fact L)) (S (K * N) (fact L))) := by
-  ipra_le sl (inc_lower hK hL) with natEq (scaled_step_eq N K (fact L))
+  exact le_of_add_le_add_right (le_congr (add_comm _ _)
+    ((scaled_step_eq N K (fact L)).eqTrans (add_comm _ _)) (inc_lower hK hL))
 
 /-- Multiplying an adjacent difference by its initial index gives at most `F`. -/
 theorem increment_upper {K : PTm n} (N F : PTm n) (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) :
     Γ ⊢[PRAAx] le (N * monus (S (K * succ N) F) (S (K * N) F)) F := by
-  ipra_le sl (delta_le N F hK) with 𝔞 N * natEq (scaled_step_eq N K F)
+  have split := (congrMul (.eqRefl N) (scaled_step_eq (Γ := Γ) N K F)).eqTrans (mul_add _ _ _)
+  exact le_of_add_le_add_right
+    (le_congr (split.eqTrans (add_comm _ _)) (add_comm _ _) (delta_le N F hK))
 
 /-! ## The sum `P(N) = Σ_{n≤N} S(Kn)` -/
 
@@ -83,9 +86,9 @@ abbrev I2 (N K L : PTm n) : Fm PTm n :=
 abbrev Hl (k K L N0 : PTm n) : Fm PTm n := le one K ⋏ (le (K * N0) L ⋏ le k N0)
 
 theorem i_zero (K L : PTm n) : Γ ⊢[PRAAx] I2 zero K L := by
-  have p0 := natEq (sum_zero (Γ := Γ) PB (pairT K (fact L)))
-  have s0 := natEq (sum_zero (Γ := Γ) hB (fact L))
-  exact .andI (by ipra_le 0 with -p0) (by ipra_le 0 with p0 - s0)
+  have p0 := (add_eq_of_right_zero (zero_mul (fact L))).eqTrans (sum_zero (Γ := Γ) PB (pairT K (fact L)))
+  exact .andI (le_congr (zero_mul _).eqSymm (.eqRefl _) (zero_le _))
+    (le_congr p0.eqSymm (.eqRefl _) (zero_le _))
 
 theorem i_step {k K L N0 : PTm n} (h : Γ ⊢[PRAAx] Hl (succ k) K L N0) (ih : Γ ⊢[PRAAx] I2 k K L) :
     Γ ⊢[PRAAx] I2 (succ k) K L := by

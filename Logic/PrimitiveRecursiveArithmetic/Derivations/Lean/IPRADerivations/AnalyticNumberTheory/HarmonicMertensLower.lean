@@ -45,9 +45,9 @@ theorem lw_lower {m M L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hM : Γ ⊢[PRAA
 /-- `n (λ_M(n+1) − λ_M(n)) ≤ 1`: `n S(M(n+1)) ≤ n S(Mn) + F`. -/
 theorem delta_le {M : PTm n} (nn F : PTm n) (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) :
     Γ ⊢[PRAAx] le (nn * S (M * succ nn) F) (nn * S (M * nn) F + F) := by
-  have next : Γ ⊢[PRAAx] nn + one ≐ succ nn := by ipra_ring
+  have next := (add_succ (Γ := Γ) nn zero).eqTrans (congrSucc (add_zero nn))
   have eq := congrAp2 (sumF hB) (congrMul (.eqRefl M) next) (.eqRefl F)
-  ipra_le sl (log_upper_scaled nn one F hM) with -𝔞 nn * natEq eq
+  exact le_congr (congrMul (.eqRefl nn) eq) (congrAdd (.eqRefl _) (one_mul F)) (log_upper_scaled nn one F hM)
 
 /-- `n λ_M(n) ≤ L_w(n!) + n + n²/M`. -/
 abbrev T (k M L : PTm n) : Fm PTm n :=
