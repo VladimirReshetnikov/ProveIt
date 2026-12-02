@@ -303,12 +303,22 @@ private def rowWeightB (w : PTm 2) : PTm 2 :=
 def rowProduct (w : PTm 2) (P N x : PTm n) : PTm n :=
   ap2 (prodF (rowWeightB w)) N (pairT P x)
 
+ipra_subst rowProduct [subst_ap2, subst_pairT]
+
 private theorem row_weight_at (w : PTm 2) (P x j : PTm n) :
     Γ ⊢[PRAAx] inst2 (rowWeightB w) j (pairT P x) ≐ inst2 w (entry P j) x := by
   change Γ ⊢[PRAAx] Syn.subst ![j, pairT P x] (rowWeightB w) ≐ _
   simp only [rowWeightB, subst_inst2, subst_entry, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   exact congrInst2 w (entry_congr (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)
+
+theorem row_product_zero (w : PTm 2) (P x : PTm n) : Γ ⊢[PRAAx] rowProduct w P zero x ≐ one :=
+  prod_zero (rowWeightB w) (pairT P x)
+
+theorem row_product_succ (w : PTm 2) (P N x : PTm n) :
+    Γ ⊢[PRAAx] rowProduct w P (succ N) x ≐ rowProduct w P N x * inst2 w (entry P N) x :=
+  (prod_succ (rowWeightB w) N (pairT P x)).eqTrans
+    (congrMul (.eqRefl _) (row_weight_at w P x N))
 
 /-- Split off the first row when the remaining rows agree with another sequence. -/
 theorem row_product_cons (w : PTm 2) (P Q N x r : PTm n)

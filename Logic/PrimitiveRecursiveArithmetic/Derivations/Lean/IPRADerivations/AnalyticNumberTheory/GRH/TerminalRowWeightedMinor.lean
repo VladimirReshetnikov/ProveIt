@@ -27,8 +27,9 @@ open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul canonical_unique)
 open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawDen raw_den_positive raw_represents)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr recode_represents)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
-open LeanProofs.IPRA.Analysis.GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteProduct (qprod)
+open LeanProofs.IPRA.Analysis.GaussianRationalNaturalScale
+  (naturalPoint subst_naturalPoint natural_point_one natural_point_mul)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiniteProduct (qprod subst_qprod product_zero product_succ)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianScalarColumnSelection (cell_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table subst_table table_lookup)
@@ -36,6 +37,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalRowIndependence (transpose subst_t
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (subst_digit)
 open LeanProofs.IPRA.Foundations.FiniteSetExponential (dg_lt)
+open TerminalRowOrdering (rowProduct subst_rowProduct row_product_zero row_product_succ)
 open TerminalRowMultiplicity (digitRows subst_digitRows digit_rows_at)
 open TerminalRowMinor (rowMinor subst_rowMinor row_minor_at)
 open TerminalRowWeightedGram (weightedAdjoint subst_weightedAdjoint weighted_adjoint_at)
@@ -65,6 +67,28 @@ theorem selected_weight_at (w : PTm 2) (P x j : PTm n) :
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   ipra_congr (naturalPoint (inst2 w (entry (var 0) (var 1)) (var 2)) : PTm 3)
     with [fst_pair P x, .eqRefl j, snd_pair P x] using [subst_naturalPoint, subst_inst2, subst_entry]
+
+private def weightFoldLaw (w : PTm 2) (P N x : PTm n) : Fm PTm n :=
+  qprod (selectedWeightBody w) N (pairT P x) ≐ naturalPoint (rowProduct w P N x)
+
+ipra_subst weightFoldLaw [subst_qprod, subst_pairT, subst_naturalPoint, subst_rowProduct]
+
+private theorem weight_fold_step (w : PTm 2) (P N x : PTm n) (h : Γ ⊢[PRAAx] weightFoldLaw w P N x) :
+    Γ ⊢[PRAAx] weightFoldLaw w P (succ N) x := by
+  refine (product_succ _ _ _).eqTrans ((qmul_congr h (selected_weight_at w P x N)).eqTrans
+    ((natural_point_mul _ _).eqTrans ?_))
+  ipra_congr (naturalPoint (var 0) : PTm 1) with [(row_product_succ w P N x).eqSymm] using [subst_naturalPoint]
+
+/-- The field-valued factor is the natural product used in the support bound. -/
+theorem weight_fold (w : PTm 2) (P N x : PTm n) :
+    Γ ⊢[PRAAx] qprod (selectedWeightBody w) N (pairT P x) ≐ naturalPoint (rowProduct w P N x) := by
+  have all : Γ ⊢[PRAAx] .all (weightFoldLaw w (Syn.shift P) (var 0) (Syn.shift x)) := by
+    ipra_qfind [subst_weightFoldLaw]
+    · refine (product_zero _ _).eqTrans (natural_point_one.eqSymm.eqTrans ?_)
+      ipra_congr (naturalPoint (var 0) : PTm 1) with [(row_product_zero w P x).eqSymm] using [subst_naturalPoint]
+    · exact weight_fold_step w _ _ _ Prf.hyp0
+  change Γ ⊢[PRAAx] weightFoldLaw w P N x
+  simpa only [subst_weightFoldLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE N
 
 private theorem point_recode (q : PTm n) : Γ ⊢[PRAAx] point (recode q) ≐ point q :=
   canonical_unique _ _ _ _ (point_canonical _) (point_canonical _) (raw_den_positive q)
