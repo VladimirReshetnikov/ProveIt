@@ -287,7 +287,7 @@ Stated in the paper but not proved there:
 >
 > time, and their number is at most $`p^{h(h+1)/2+hd}`$.
 
-**Theorem** (Pointwise stabilizers, including singular forms) · ``
+**Theorem** (Pointwise stabilizers, including singular forms)
 
 > Let $`\mathbb F_q`$ have odd cardinality, and let $`(V,B)`$ be an $`n`$\-dimensional symmetric bilinear space. Put $`R=\mathop{\mathrm{rad}}(B)`$ and $`d=\dim R`$. Let $`W\subseteq V`$ have codimension $`h`$, and define
 >
@@ -9637,7 +9637,7 @@ Imported inputs, stated below but not proved in the packet: Proposition (Importe
 >
 > In particular, $`I_+(c)=0`$ for $`c\le1/H`$ and $`I_-(c)=0`$ for $`c\ge1/H`$.
 
-**Theorem** (Escort thresholds and Gaussian endpoint windows) · ``
+**Theorem** (Escort thresholds and Gaussian endpoint windows)
 
 > For $`a\in\lbrace 0,1,2\rbrace`$ define
 >
@@ -10164,9 +10164,9 @@ Packet notes: [`README.md`](packages/rank_fluctuations_2026-12-01/README.md).
 >
 > For $`\ell=0`$ the distributions are exactly equal. Thus, if $`\ell`$ is fixed and $`m\to\infty`$, the limiting law is the finite quadratic law $`\nu_\ell`$. If $`\ell\to\infty`$ with fixed parity, the limit is the corresponding law in [thm:main].
 
-**Proposition** (Exact complement duality) · ``
+**Proposition** (Exact complement duality) · `prop:duality`
 
-> \label[proposition]prop:duality If $`\dim U=k`$, then
+> If $`\dim U=k`$, then
 >
 > ```math
 > S(U)=2^{k-m}S(U^\perp).
@@ -10174,9 +10174,9 @@ Packet notes: [`README.md`](packages/rank_fluctuations_2026-12-01/README.md).
 >
 > Consequently [eq:duality-main] holds, and the distributions of $`Z_{m,k}`$ and $`Z_{m,2m-k}`$ are identical.
 
-**Proposition** (Exact mean for the full subfield ensemble)
+**Proposition** (Exact mean for the full subfield ensemble) · `prop:mean`
 
-> \label[proposition]prop:mean With $`c=2m-k`$,
+> With $`c=2m-k`$,
 >
 > ```math
 > \mathbb E Z_{m,k}=-\frac{2^{k/2}+2^{c/2}}{2^m+1}.
@@ -10243,9 +10243,9 @@ Packet notes: [`README.md`](packages/rank_fluctuations_2026-12-01/README.md).
 >
 > The formulas include $`s=0`$ and $`t=0`$: in either case $`b_{d,+1}=1`$ and $`b_{d,-1}=0`$. For $`k=0`$, the unique subspace has $`S(U)=1`$ and $`R(U)=0`$; the right side of [eq:zero-count] is zero. For $`k=2m`$, the unique subspace has $`S(U)=2^m`$ and $`R(U)=(2^{2m}-2^m)/2`$.
 
-**Corollary** (Exact histogram and sampling)
+**Corollary** (Exact histogram and sampling) · `cor:census-algorithm`
 
-> \label[corollary]cor:census-algorithm Given $`m,k`$, the entire census in Theorem [thm:census] can be computed in time polynomial in $`m+1`$, using arbitrary-precision integer arithmetic. The histogram has $`O(m+1)`$ entries and can be sampled exactly in polynomial expected bit time using $`O(m^2+1)`$ expected fair random bits.
+> Given $`m,k`$, the entire census in Theorem [thm:census] can be computed in time polynomial in $`m+1`$, using arbitrary-precision integer arithmetic. The histogram has $`O(m+1)`$ entries and can be sampled exactly in polynomial expected bit time using $`O(m^2+1)`$ expected fair random bits.
 
 **Theorem** (Exact transverse-field model) · `thm:transverse`
 
@@ -10269,9 +10269,9 @@ Packet notes: [`README.md`](packages/rank_fluctuations_2026-12-01/README.md).
 >
 > For uniform $`M`$, the polynomial $`x^{\mathsf T}Mx`$ is uniform among all Boolean polynomials of degree at most two with zero constant term.
 
-**Proposition** (Exact finite quadratic distribution) · ``
+**Proposition** (Exact finite quadratic distribution) · `prop:finite-quadratic`
 
-> \label[proposition]prop:finite-quadratic For $`0\le d\le k`$ with $`d\equiv k\pmod2`$, put
+> For $`0\le d\le k`$ with $`d\equiv k\pmod2`$, put
 >
 > ```math
 > p_{k,d}
@@ -10296,9 +10296,9 @@ Packet notes: [`README.md`](packages/rank_fluctuations_2026-12-01/README.md).
 >
 > In particular, $`\mathbb E W_k=-2^{-k/2}`$.
 
-**Proposition** (The two limit distributions)
+**Proposition** (The two limit distributions) · `prop:parity-limits`
 
-> \label[proposition]prop:parity-limits As $`\ell\to\infty`$ with $`k\equiv\varepsilon\pmod2`$,
+> As $`\ell\to\infty`$ with $`k\equiv\varepsilon\pmod2`$,
 >
 > ```math
 > \mathcal L(Z(U))\longrightarrow\mu_\varepsilon
@@ -10307,9 +10307,9 @@ Packet notes: [`README.md`](packages/rank_fluctuations_2026-12-01/README.md).
 >
 > Also $`\mathcal L(W_k)\to\mu_\varepsilon`$ in total variation along $`k\equiv\varepsilon\pmod2`$. Here $`\mu_\varepsilon`$ is exactly the law in [eq:limit-atoms]–[eq:limit-zero]. Every fixed polynomial moment converges in both assertions.
 
-**Proposition** (Moment rates in the full Grassmannian) · ``
+**Proposition** (Moment rates in the full Grassmannian) · `prop:moment-rates`
 
-> \label[proposition]prop:moment-rates Let $`\ell=\min(k,2m-k)`$. For every fixed integer $`h\ge1`$,
+> Let $`\ell=\min(k,2m-k)`$. For every fixed integer $`h\ge1`$,
 >
 > ```math
 > \mathbb E Z(U)^{2h}
@@ -10371,9 +10371,9 @@ Packet notes: [`README.md`](packages/rank_fluctuations_2026-12-01/README.md).
 >
 > For $`n=0`$, the exceptional probability is zero.
 
-**Corollary** (Fixed-curve exact proportionality) · ``
+**Corollary** (Fixed-curve exact proportionality) · `cor:fixed-curve`
 
-> \label[corollary]cor:fixed-curve Fix an elliptic curve $`E/\mathbb Q`$. Let $`S_E`$ be its set of odd primes of bad reduction and put
+> Fix an elliptic curve $`E/\mathbb Q`$. Let $`S_E`$ be its set of odd primes of bad reduction and put
 >
 > ```math
 > M_E=3+2|S_E|.
@@ -10388,9 +10388,9 @@ Packet notes: [`README.md`](packages/rank_fluctuations_2026-12-01/README.md).
 >
 > For $`n=0`$, the exceptional probability is zero. The estimate is uniform in $`K`$ and $`n`$.
 
-**Proposition** (Necessary growth of bad reduction)
+**Proposition** (Necessary growth of bad reduction) · `prop:bad-prime-growth`
 
-> \label[proposition]prop:bad-prime-growth Suppose that an elliptic curve $`E/\mathbb Q`$ realizes the constituent-rank pattern
+> Suppose that an elliptic curve $`E/\mathbb Q`$ realizes the constituent-rank pattern
 >
 > ```math
 > q(x,y)=\sum_{i=1}^{m}x_i y_i
