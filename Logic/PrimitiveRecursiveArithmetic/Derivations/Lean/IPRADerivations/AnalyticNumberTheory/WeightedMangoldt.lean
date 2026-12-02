@@ -139,30 +139,21 @@ theorem jsum (j v : PTm n) : Γ ⊢[PRAAx] ap2 (sumF jB) v j ≐ sg j * eqb (mon
     exact eqb_of_ne (.impI (succ_ne_zero' _ (Prf.hyp0.eqSymm.eqTrans hz.wk)))
   · let C : List (Fm PTm n) := (j ≐ succ (pred j)) :: Γ
     have hj : C ⊢[PRAAx] j ≐ succ (pred j) := Prf.hyp0
-    have hs := (congrSg hj).eqTrans (sg_succ _)
-    refine .orE (lt_or_le (pred j) v) ?_ ?_
-    · let D : List (Fm PTm n) := lt (pred j) v :: C
-      have hl : D ⊢[PRAAx] lt (pred j) v := Prf.hyp0
-      have hshift : D.map Fm.shift ⊢[PRAAx] Syn.shift j ≐ succ (Syn.shift (pred j)) := by
-        simpa only [shift_succ''] using Order.shift_eq (hj.wk (ψ := lt (pred j) v))
-      refine (sum_congr_bounded jB (dB (one : PTm 2)) j (pairT (pred j) zero) v (.allI (.impI ?_))).eqTrans ?_
-      · rw [inst2_jB, inst2_dB, shift_pairT, one_inst]
-        exact (congrEqb' hshift.wk (.eqRefl _)).eqTrans ((eqb_succ_succ _ _).eqTrans
-          ((congrEqb' (fst_pair _ _).eqSymm (.eqRefl _)).eqTrans (Common.mul_one_right' _)))
-      · have hv : D ⊢[PRAAx] le j v := (congrMonus hj.wk (.eqRefl _)).eqTrans hl
-        refine (sum_delta (one : PTm 2) hl).eqTrans ?_
+    have hj' : C.map Fm.shift ⊢[PRAAx] Syn.shift j ≐ succ (Syn.shift (pred j)) := by
+      simpa only [shift_succ''] using Order.shift_eq hj
+    refine (sum_congr_bounded jB (dB (one : PTm 2)) j (pairT (pred j) zero) v (.allI (.impI ?_))).eqTrans ?_
+    · rw [inst2_jB, inst2_dB, shift_pairT, one_inst]
+      exact (congrEqb' hj'.wk (.eqRefl _)).eqTrans ((eqb_succ_succ _ _).eqTrans
+        ((congrEqb' (fst_pair _ _).eqSymm (.eqRefl _)).eqTrans (Common.mul_one_right' _)))
+    · have hs := (congrSg hj).eqTrans (sg_succ _)
+      refine .orE (lt_or_le (pred j) v) ?_ ?_
+      · have hv := le_congr hj.wk.eqSymm (.eqRefl v) Prf.hyp0
+        refine (sum_delta (one : PTm 2) Prf.hyp0).eqTrans ?_
         rw [one_inst]
         exact ((congrMul hs.wk (eqb_one_le hv)).eqTrans (one_mul _)).eqSymm
-    · let D : List (Fm PTm n) := le v (pred j) :: C
-      have hv : D ⊢[PRAAx] le v (pred j) := Prf.hyp0
-      have hshift : D.map Fm.shift ⊢[PRAAx] Syn.shift j ≐ succ (Syn.shift (pred j)) := by
-        simpa only [shift_succ''] using Order.shift_eq (hj.wk (ψ := le v (pred j)))
-      have hv' := Order.shift_le hv
-      have hzero := eqb_zero_lt (le_congr (.eqRefl _) hj.wk.eqSymm (Order.succ_le_succ hv))
-      refine (sum_zero_of_bounded jB j v (.allI (.impI ?_))).eqTrans (mul_eq_zero_of_right hzero).eqSymm
-      rw [inst2_jB]
-      refine eqb_of_ne (.impI ?_)
-      exact le_lt_absurd _ (le_congr (.eqRefl _) (succ_inj (hshift.wk.wk.eqSymm.eqTrans Prf.hyp0)) hv'.wk.wk) Prf.hyp1
+      · have hlt : (le v (pred j) :: C) ⊢[PRAAx] lt v j :=
+          le_congr (.eqRefl _) hj.wk.eqSymm (Order.succ_le_succ Prf.hyp0)
+        exact (sum_delta_zero (one : PTm 2) Prf.hyp0).eqTrans (mul_eq_zero_of_right (eqb_zero_lt hlt)).eqSymm
 
 /-! ## Counting the prime-power divisors -/
 
@@ -263,7 +254,7 @@ theorem col_one {p m k : PTm n} (hp : Γ ⊢[PRAAx] Primes.prime p) (hm : Γ ⊢
   refine (congrEqb' (.eqRefl _) (congrPw (Prf.fstE (snd_pair _ _))
     (congrSucc (fst_pair _ _)))).eqTrans ?_
   exact (eqb_comm' _ _).eqTrans ((congrEqb' (fst_pair _ _).eqSymm (.eqRefl _)).eqTrans
-    (by ipra_ring))
+    (Common.mul_one_right' _))
 
 /-- The number of divisors of `m ≥ 1` that are positive powers of the prime `p` is `v_p(m)`. -/
 theorem count_pp {p m : PTm n} (hp : Γ ⊢[PRAAx] Primes.prime p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
