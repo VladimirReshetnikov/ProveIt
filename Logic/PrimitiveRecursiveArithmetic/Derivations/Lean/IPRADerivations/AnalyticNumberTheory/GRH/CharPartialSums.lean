@@ -63,7 +63,7 @@ theorem cps_inst2_var1 (i x : PTm k) : inst2 (var 1 : PTm 2) i x = x := by simp 
 /-- `|a − b|` respects equations in both arguments. -/
 theorem cps_absd_congr {a a' b b' : PTm k} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] absd a b ≐ absd a' b' :=
-  congrAdd (congrMonus ha hb) (congrMonus hb ha)
+  AbsDiff.absd_congr ha hb
 
 /-- A sum of `N` terms each equal to `L` is `N · L`. -/
 theorem cps_sum_const (f : PTm 2) {N L x : PTm k}

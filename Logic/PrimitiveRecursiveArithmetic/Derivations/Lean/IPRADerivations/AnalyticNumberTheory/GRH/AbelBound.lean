@@ -51,7 +51,7 @@ variable {k : Nat} {Γ : List (Fm PTm k)}
 
 theorem abel_absd_congr {a a' b b' : PTm k} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] absd a b ≐ absd a' b' :=
-  congrAdd (congrMonus h₁ h₂) (congrMonus h₂ h₁)
+  AbsDiff.absd_congr h₁ h₂
 
 /-- `|A − B| ≤ K` gives `|A d − B d| ≤ K d`. -/
 theorem abel_absd_mul_le {A B d K : PTm k} (h : Γ ⊢[PRAAx] le (absd A B) K) :

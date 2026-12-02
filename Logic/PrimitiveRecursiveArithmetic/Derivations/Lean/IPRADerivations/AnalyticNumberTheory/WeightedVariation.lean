@@ -70,7 +70,7 @@ theorem qdec {k : PTm n} (x : PTm n) (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) :
 
 theorem absdC {m : ℕ} {Δ : List (Fm PTm m)} {a a' b b' : PTm m} (h₁ : Δ ⊢[PRAAx] a ≐ a') (h₂ : Δ ⊢[PRAAx] b ≐ b') :
     Δ ⊢[PRAAx] absd a b ≐ absd a' b' :=
-  congrAdd (congrMonus h₁ h₂) (congrMonus h₂ h₁)
+  AbsDiff.absd_congr h₁ h₂
 
 theorem zero_mul_l' {m : ℕ} {Δ : List (Fm PTm m)} {a b : PTm m} (h : Δ ⊢[PRAAx] le a b) (c : PTm m) :
     Δ ⊢[PRAAx] c * monus a b ≐ zero :=

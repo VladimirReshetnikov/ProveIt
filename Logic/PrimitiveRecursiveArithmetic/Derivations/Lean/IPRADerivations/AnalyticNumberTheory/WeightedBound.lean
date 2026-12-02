@@ -194,7 +194,7 @@ abbrev Cd (x : PTm n) (Γ : List (Fm PTm n)) : List (Fm PTm (n + 1)) :=
 
 theorem absd_congr {m : ℕ} {a a' b b' : PTm m} {Δ : List (Fm PTm m)} (h₁ : Δ ⊢[PRAAx] a ≐ a') (h₂ : Δ ⊢[PRAAx] b ≐ b') :
     Δ ⊢[PRAAx] absd a b ≐ absd a' b' :=
-  congrAdd (congrMonus h₁ h₂) (congrMonus h₂ h₁)
+  AbsDiff.absd_congr h₁ h₂
 
 /-! ## The error sums -/
 

@@ -141,7 +141,7 @@ theorem absd_sum_le (f g : PTm 2) (N y : PTm k) :
 
 theorem ga_absd_congr {a a' b b' : PTm k} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] absd a b ≐ absd a' b' :=
-  congrAdd (congrMonus h₁ h₂) (congrMonus h₂ h₁)
+  AbsDiff.absd_congr h₁ h₂
 
 /-- `|a − 0| = a`. -/
 theorem ga_absd_zero (a : PTm k) : Γ ⊢[PRAAx] absd a zero ≐ a :=
