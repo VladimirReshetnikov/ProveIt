@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.BrunElementary
 import IPRADerivations.DiophantineNumberTheory.KhinchinBlockScales
 import IPRADerivations.Foundations.BoundedReflection
 
@@ -36,28 +37,8 @@ def sqInv (m : PTm n) : Fm PTm n := le (succ m * succ m) (pw two m * pw two m)
 ipra_subst sqInv
 
 /-- `(m + 1)² ≤ 2^m 2^m`. -/
-theorem sq_le_pow (m : PTm n) : Γ ⊢[PRAAx] le (succ m * succ m) (pw two m * pw two m) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (sqInv (var 0)) := by
-    refine PRA.qfInd _ (le_QF _ _) ?_ ?_
-    · rw [subst_sqInv]
-      simp only [Syn.subst_var, Syn.inst_zero]
-      show Γ ⊢[PRAAx] le (succ zero * succ zero) (pw two zero * pw two zero)
-      have e := natEq (pw_zero (Γ := Γ) (two : PTm n))
-      ipra_le 0 with (𝔞 (pw two zero) + 1) * e
-    · rw [subst_sqInv]
-      simp only [Syn.subst_var, Syn.repl_zero]
-      let Δ : List (Fm PTm (n + 1)) := sqInv (var 0) :: List.map Fm.shift ([] : List (Fm PTm n))
-      show (sqInv (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (succ (var 0)) * succ (succ (var 0)))
-        (pw two (succ (var 0)) * pw two (succ (var 0)))
-      have ih : (sqInv (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (var 0) * succ (var 0))
-          (pw two (var 0) * pw two (var 0)) := Prf.hyp0
-      have e := natEq (pw_succ (Γ := sqInv (var 0) :: Γ.map Fm.shift) (two : PTm (n + 1)) (var 0))
-      ipra_le 4 * sl ih + 3 * 𝔞 (var 0) * 𝔞 (var 0) + 4 * 𝔞 (var 0)
-        with (𝔞 (pw two (succ (var 0))) + 2 * 𝔞 (pw two (var 0))) * e
-  have a := Prf.allE m hall
-  rw [subst_sqInv] at a
-  simp only [Syn.subst_var, Syn.inst_zero] at a
-  exact a
+theorem sq_le_pow (m : PTm n) : Γ ⊢[PRAAx] le (succ m * succ m) (pw two m * pw two m) :=
+  sq_le_sq (BrunElementary.succ_le_two_pow m)
 
 /-- `4 n² 2^n ≤ 2^{3n²}` for `n = m + 1`: the cleared form of `4 n² 2^{−3n²} ≤ 2^{−n}`. -/
 theorem theta_term (m : PTm n) :
@@ -71,10 +52,7 @@ theorem theta_term (m : PTm n) :
   -- `2^{3n} ≤ 2^{3n²}`
   have hle : Γ ⊢[PRAAx] le (num 3 * succ m) (num 3 * (succ m * succ m)) := by
     ipra_le 3 * 𝔞 m * 𝔞 m + 3 * 𝔞 m
-  have hz : Γ ⊢[PRAAx] zero + num 3 * succ m ≐ num 3 * succ m := by apply deriveNat; ipra_simps; try ring
-  have hz' : Γ ⊢[PRAAx] zero + num 3 * (succ m * succ m) ≐ num 3 * (succ m * succ m) := by
-    apply deriveNat; ipra_simps; try ring
-  have mono := le_congr (congrPw2 hz) (congrPw2 hz') (pw_mono2 (K0 := zero) hle)
+  have mono := pw_le_pw_exp (a := two) (le_succ_self one) hle
   ipra_le sl mono + 4 * 𝔞 (pw two (succ m)) * sl h1
     with e3 + (𝔞 (pw two (succ m)) * 𝔞 (pw two (succ m)) + 2 * 𝔞 (pw two (succ m)) * 𝔞 (pw two m)) * e1
 
@@ -105,18 +83,8 @@ theorem geo8_tail (J x : PTm n) : Γ ⊢[PRAAx] le (num 4 * ap2 (sumF g8B) J x) 
 /-! ## The complex `norm1` -/
 
 /-- `|x − y| ≤ x + y`. -/
-theorem dist_le_sum (x y : PTm n) : Γ ⊢[PRAAx] le (dist x y) (x + y) := by
-  refine .orE (le_total x y) ?_ ?_
-  · let Θ : List (Fm PTm n) := le x y :: Γ
-    have h : Θ ⊢[PRAAx] le x y := Prf.hyp0
-    have e1 := natEq (h : Θ ⊢[PRAAx] monus x y ≐ zero)
-    have e2 := natEq (eq_add_of_le h)
-    ipra_le 2 * 𝔞 x with e1 - e2
-  · let Θ : List (Fm PTm n) := le y x :: Γ
-    have h : Θ ⊢[PRAAx] le y x := Prf.hyp0
-    have e1 := natEq (h : Θ ⊢[PRAAx] monus y x ≐ zero)
-    have e2 := natEq (eq_add_of_le h)
-    ipra_le 2 * 𝔞 y with e1 - e2
+theorem dist_le_sum (x y : PTm n) : Γ ⊢[PRAAx] le (dist x y) (x + y) :=
+  Common.add_le_add (Common.monus_le_self x y) (Common.monus_le_self y x)
 
 /-- `norm1((a + bi)(c + di)) ≤ norm1(a + bi) norm1(c + di)`:
 `|ac − bd| + (ad + bc) ≤ (a + b)(c + d)`. -/
@@ -151,22 +119,8 @@ def ltPowInv (x : PTm n) : Fm PTm n := le x (pw two x)
 ipra_subst ltPowInv
 
 /-- `x ≤ 2^x`. -/
-theorem le_pow_self (x : PTm n) : Γ ⊢[PRAAx] le x (pw two x) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (ltPowInv (var 0)) := by
-    refine PRA.qfInd _ (le_QF _ _) ?_ ?_
-    · rw [subst_ltPowInv]; simp only [Syn.subst_var, Syn.inst_zero]
-      exact zero_le _
-    · rw [subst_ltPowInv]; simp only [Syn.subst_var, Syn.repl_zero]
-      let Δ : List (Fm PTm (n + 1)) := ltPowInv (var 0) :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] le (var 0) (pw two (var 0)) := Prf.hyp0
-      have hp := natEq (DiophantineNumberTheory.FLTMultiples.pw_pos (Γ := Δ) one (var 0))
-      have e := natEq (pw_succ (Γ := Δ) (two : PTm (n + 1)) (var 0))
-      show Δ ⊢[PRAAx] le (succ (var 0)) (pw two (succ (var 0)))
-      ipra_le sl ih + 𝔞 (pred (pw two (var 0))) with e + hp
-  have a := Prf.allE x hall
-  rw [subst_ltPowInv] at a
-  simp only [Syn.subst_var, Syn.inst_zero] at a
-  exact a
+theorem le_pow_self (x : PTm n) : Γ ⊢[PRAAx] le x (pw two x) :=
+  le_trans (le_succ_self x) (BrunElementary.succ_le_two_pow x)
 
 /-- `x ≤ 2^{λ(x)}` and `λ(x) ≤ x`. -/
 theorem clog_spec (x : PTm n) : Γ ⊢[PRAAx] le x (pw two (clog x)) ⋏ le (clog x) x := by

@@ -22,45 +22,33 @@ open_ipra exports
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔟" t:max => Groth.ι (IPRA.Q.mk _ t)
-
-theorem sq_base : Γ ⊢[PRAAx] le (succ (zero : PTm n) * succ zero) (pw two (two * zero)) := by
-  have c := natEq (congrAp2 powF (mul_zero (Γ := Γ) (two : PTm n)) (.eqRefl (two : PTm n)))
-  have pz := natEq (pw_zero (Γ := Γ) (two : PTm n))
-  ipra_le 0 using linear_combination c + pz
-
-theorem sq_step {t : PTm n} (ih : Γ ⊢[PRAAx] le (succ t * succ t) (pw two (two * t))) :
-    Γ ⊢[PRAAx] le (succ (succ t) * succ (succ t)) (pw two (two * succ t)) := by
-  have e₂ : Γ ⊢[PRAAx] two * succ t ≐ succ (succ (two * t)) := by
-    ipra_ring
-  have c := natEq (congrAp2 powF e₂ (.eqRefl (two : PTm n)))
-  have p₁ := natEq (pw_succ (Γ := Γ) two (succ (two * t)))
-  have p₂ := natEq (pw_succ (Γ := Γ) two (two * t))
-  ipra_le 4 * sl ih + 3 * 𝔟 t * 𝔟 t + 4 * 𝔟 t using linear_combination c + p₁ + 2 * p₂
-
-/-- Variables: `0 = t`. -/
-private abbrev sqF : Fm PTm 1 := le (succ (var 0) * succ (var 0)) (pw two (two * var 0))
-
-private theorem sq₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] sqF := by
-  refine ind _ (le_QF _ _) ?_ ?_
-  · have e : sqF.subst (Syn.inst zero) =
-        (le (succ zero * succ zero) (pw two (two * zero)) : Fm PTm 0) := by
-      simp
-    rw [e]
-    exact sq_base
-  · have e : sqF.subst (repl (succ (var 0))) =
-        (le (succ (succ (var 0)) * succ (succ (var 0))) (pw two (two * succ (var 0))) : Fm PTm 1) := by
-      simp
-    rw [e]
-    exact sq_step Prf.hyp0
+/-- The linear bound `t + 1 ≤ 2^t`, before squaring it for the Brun estimate. -/
+theorem succ_le_two_pow (t : PTm n) : Γ ⊢[PRAAx] le (succ t) (pw two t) := by
+  refine .orE (zero_or_succ t) ?_ ?_
+  · exact le_congr (congrSucc Prf.hyp0).eqSymm
+      ((congrAp2 powF Prf.hyp0 (.eqRefl _)).eqTrans (pw_zero two)).eqSymm (le_refl one)
+  · let p := pred t
+    let Δ := (t ≐ succ p) :: Γ
+    have ht : Δ ⊢[PRAAx] t ≐ succ p := Prf.hyp0
+    have h := pw_bernoulli_unit (Γ := Δ) one p
+    have e := natEq (congrAp2 powF ht (.eqRefl two))
+    ipra_le sl h with e - natEq ht + natEq (pw_base_one (Γ := Δ) (succ p)) + 𝔞 (succ p) * natEq (pw_base_one (Γ := Δ) p)
 
 /-- `lem:polynomial`: `(t + 1)² ≤ 2^{2t}`. -/
-theorem sq_le_pow (t : PTm n) : Γ ⊢[PRAAx] le (succ t * succ t) (pw two (two * t)) := by
-  have h := inst (Γ := Γ) sq₀ (![t] : Fin 1 → PTm n)
-  simpa using h
+theorem sq_le_pow (t : PTm n) : Γ ⊢[PRAAx] le (succ t * succ t) (pw two (two * t)) :=
+  le_congr (.eqRefl _)
+    ((congrAp2 powF (by ipra_ring) (.eqRefl _)).eqTrans (pw_add two t t)).eqSymm
+    (sq_le_sq (succ_le_two_pow t))
+
+theorem sq_base : Γ ⊢[PRAAx] le (succ (zero : PTm n) * succ zero) (pw two (two * zero)) :=
+  sq_le_pow zero
+
+theorem sq_step {t : PTm n} (_ih : Γ ⊢[PRAAx] le (succ t * succ t) (pw two (two * t))) :
+    Γ ⊢[PRAAx] le (succ (succ t) * succ (succ t)) (pw two (two * succ t)) :=
+  sq_le_pow (succ t)
 
 /-- `eq:telescope-step`, cleared: `j (j + 1) ≤ (j + 1)²`, so `1/(j + 1)² ≤ 1/(j (j + 1))`. -/
 theorem telescope_step (j : PTm n) : Γ ⊢[PRAAx] le (j * succ j) (succ j * succ j) := by
-  ipra_le 𝔟 j + 1
+  ipra_le 𝔞 j + 1
 
 end LeanProofs.IPRA.AnalyticNumberTheory.BrunElementary
