@@ -35,7 +35,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem val_pw_prime {q p : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hp : Γ ⊢[PRAAx] prime p) (j : PTm n) :
     Γ ⊢[PRAAx] val q (pw p j) ≐ j * eqb p q := by
   have hq2 := prime_two hq; have hp2 := prime_two hp
-  have qpos := ValuationMul.p_pos hq2; have ppos := ValuationMul.p_pos hp2
+  have ppos := ValuationMul.p_pos hp2
   refine .orE (eq_or_ne p q) ?_ ?_
   · let C : List (Fm PTm n) := (p ≐ q) :: Γ
     have e : C ⊢[PRAAx] p ≐ q := Prf.hyp0
@@ -43,21 +43,10 @@ theorem val_pw_prime {q p : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hp : Γ ⊢[PRA
     refine .eqTrans ?_ (congrMul (.eqRefl _) (eqb_of_eq e)).eqSymm
     ipra_ring
   · let C : List (Fm PTm n) := neg (p ≐ q) :: Γ
-    have z : C ⊢[PRAAx] val q (pw p j) ≐ zero := by
-      refine ValuationMul.val_unique hq2.wk (Valuation.pw_pos' ppos.wk j)
-        ((one_mul _).eqSymm.eqTrans (congrMul (pw_zero q).eqSymm (.eqRefl (pw p j)))) (.impI ?_)
-      let D : List (Fm PTm n) := dvd q (pw p j) :: C
-      have d1 : D ⊢[PRAAx] dvd q p := FactorVector.prime_dvd_pw hq.wk.wk Prf.hyp0
-      have eN := eq_of_dvd' qpos.wk.wk d1
-      have cpos := pos_of_eq_mul ppos.wk.wk eN
-      have vm := ValuationMul.val_mul hq.wk.wk qpos.wk.wk cpos
-      have vqq : D ⊢[PRAAx] val q q ≐ one := (val_pp hq.wk.wk hq.wk.wk).eqTrans (eqb_of_eq (.eqRefl _))
-      have nq : D ⊢[PRAAx] neg (q ≐ p) := Order.ne_symm Prf.hyp1
-      have vqp : D ⊢[PRAAx] val q p ≐ zero := (val_pp hq.wk.wk hp.wk.wk).eqTrans (eqb_of_ne nq)
-      have s : D ⊢[PRAAx] succ (val q (quo p q)) ≐ zero :=
-        (show D ⊢[PRAAx] succ (val q (quo p q)) ≐ one + val q (quo p q) by ipra_ring).eqTrans
-          ((congrAdd vqq.eqSymm (.eqRefl _)).eqTrans (vm.eqSymm.eqTrans ((ValuationMul.val_congr q eN).eqSymm.eqTrans vqp)))
-      exact succ_ne_zero' _ s
+    have z : C ⊢[PRAAx] val q (pw p j) ≐ zero :=
+      ValuationMul.val_zero_of_not_dvd hq2.wk (Valuation.pw_pos' ppos.wk j)
+        (.impI (.impE (not_dvd_prime hq.wk.wk hp.wk.wk (Order.ne_symm Prf.hyp1))
+          (FactorVector.prime_dvd_pw hq.wk.wk Prf.hyp0)))
     exact z.eqTrans (mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)).eqSymm
 
 /-- For primes `p, q` and `a ≥ 1`: `p^a` is a positive power of `q` exactly when `p = q`. -/

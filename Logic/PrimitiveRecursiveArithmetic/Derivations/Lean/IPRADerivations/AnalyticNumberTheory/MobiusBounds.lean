@@ -51,7 +51,7 @@ theorem val_big {q d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ �
     Γ ⊢[PRAAx] val q d ≐ zero := by
   have hq2 : Γ ⊢[PRAAx] le two q := le_trans (Order.succ_le_succ (one_le_of_pos hd)) h
   have hq1 : Γ ⊢[PRAAx] q ≐ succ (pred q) := pos_of_two hq2
-  refine val_unique hq2 hd (c := d) ((one_mul _).eqSymm.eqTrans (congrMul (pw_zero _).eqSymm (.eqRefl d))) ?_
+  refine ValuationMul.val_zero_of_not_dvd hq2 hd ?_
   exact .impI (le_lt_absurd _ (dvd_le' hq1.wk Prf.hyp0 hd.wk) h.wk)
 
 theorem om_tail {q d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] lt d q) :

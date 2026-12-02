@@ -101,8 +101,7 @@ alias sg_le1 := Common.sg_le_one
 theorem val_two_zero {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (h : Γ ⊢[PRAAx] lt two q) :
     Γ ⊢[PRAAx] val q two ≐ zero := by
   have hq2 := prime_two hq
-  refine val_unique hq2 two_pos' (c := two)
-    ((one_mul _).eqSymm.eqTrans (congrMul (pw_zero _).eqSymm (.eqRefl two))) ?_
+  refine ValuationMul.val_zero_of_not_dvd hq2 two_pos' ?_
   exact .impI (le_lt_absurd _ (dvd_le' (p_pos hq2).wk Prf.hyp0 two_pos') h.wk)
 
 /-- A prime `q` with `k + 1 < q ≤ 2k + 2` divides `C(2k + 1, k)`, for `k = j + 1`. -/

@@ -27,7 +27,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.FactorVector
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val val_dvd cof_eq cof_not_dvd pw_pos' isP isP_01
   prime_of_isP isP_of_prime lpf_congr prime_congr two_le_lpf lt_pw)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (p_pos val_unique not_dvd_one val_mul)
+open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (p_pos not_dvd_one val_mul val_zero_of_not_dvd)
 open LeanProofs.IPRA.Combinatorics.Binomial (quo_of_eq)
 open LeanProofs.IPRA.Probability.ProductReplacement (prod_succ')
 
@@ -171,7 +171,7 @@ theorem inv_case_one {N m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h1 
   have me := eq_of_dvd' Rp (Prf.andE₁ ih)
   have cp := pos_right hm me
   have vR : Γ ⊢[PRAAx] val N (R N m) ≐ zero :=
-    val_unique h2 Rp ((one_mul _).eqSymm.eqTrans (congrMul (pw_zero N).eqSymm (.eqRefl _))) nd
+    val_zero_of_not_dvd h2 Rp nd
   have vm : Γ ⊢[PRAAx] val N m ≐ val N (quo m (R N m)) :=
     (ValuationMul.val_congr N me).eqTrans ((val_mul hp Rp cp).eqTrans ((congrAdd vR (.eqRefl _)).eqTrans (zero_add _)))
   have ce := cof_eq (m := quo m (R N m)) h2
