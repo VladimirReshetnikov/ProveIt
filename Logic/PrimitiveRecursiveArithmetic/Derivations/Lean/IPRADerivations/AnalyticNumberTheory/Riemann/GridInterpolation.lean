@@ -115,14 +115,11 @@ theorem clock_return (a b c d h : Nat) : clock (returnTime a b c d h) = (a,b,c,d
 
 theorem increment_span (B : Nat → ℤ) (i h : Nat) (K : ℤ)
     (step : ∀ j < h, B (i+j+1)-B (i+j) ≤ K) : B (i+h)-B i ≤ (h:ℤ)*K := by
-  induction h with
-  | zero => simp
-  | succ h ih =>
-    have a := step h (by omega)
-    have b := ih (fun j hj => step j (by omega))
-    rw [Nat.add_succ]
-    push_cast
-    linarith
+  calc
+    _ = ∑ j ∈ Finset.range h, (B (i+j+1)-B (i+j)) := by
+      simpa only [Nat.add_zero, Nat.add_assoc] using (Finset.sum_range_sub (fun j => B (i+j)) h).symm
+    _ ≤ ∑ _j ∈ Finset.range h, K := Finset.sum_le_sum fun j hj => step j (Finset.mem_range.mp hj)
+    _ = _ := by simp [nsmul_eq_mul]
 
 /-- For n ≤ x=n+h, the upper comparison only needs a jump bound at 2n
 and monotonicity of B. All differences in this theorem are signed. -/

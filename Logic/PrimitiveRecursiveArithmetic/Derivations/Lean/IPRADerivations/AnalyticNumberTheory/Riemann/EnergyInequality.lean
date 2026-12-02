@@ -25,7 +25,7 @@ theorem weighted_cauchy {ι : Type*} (s : Finset ι) (w t μ : ι → ℚ)
   · exact fun i hi => mul_nonneg (hw i hi).le (sq_nonneg _)
   · intro i hi
     apply le_of_eq
-    field_simp [(hw i hi).ne']
+    rw [mul_pow, ← mul_assoc, div_mul_cancel₀ _ (hw i hi).ne']
 
 theorem recover {ι : Type*} (s : Finset ι) (w t μ : ι → ℚ) (M K : ℚ)
     (hw : ∀ i ∈ s, 0 < w i) (hm : ∑ i ∈ s, μ i * t i = M)
@@ -53,20 +53,20 @@ theorem power_transfer (M E K B : ℚ) (r : ℕ) (hK : 0 ≤ K)
 /-- Telescoping majorant for a tail of the reciprocal squares. -/
 theorem square_tail (b : ℚ) (hb : 0 < b) (n : ℕ) :
     ∑ i ∈ Finset.range n, 1 / (b + i + 1)^2 ≤ 1/b - 1/(b+n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hn : 0 ≤ (n : ℚ) := n.cast_nonneg
-    have hp : 0 < b+n := by linarith
-    have hq : 0 < b+n+1 := by linarith
-    have step : 1/(b+n+1)^2 ≤ 1/(b+n) - 1/(b+n+1) := by
+  calc
+    _ ≤ ∑ i ∈ Finset.range n, (1 / (b+i) - 1 / (b+i+1)) := by
+      refine Finset.sum_le_sum fun i _ => ?_
+      have hp : 0 < b+i := add_pos_of_pos_of_nonneg hb (Nat.cast_nonneg i)
+      have hq : 0 < b+i+1 := add_pos_of_pos_of_nonneg hp zero_le_one
       calc
-        _ ≤ 1/((b+n)*(b+n+1)) := by
-          apply (div_le_div_iff₀ (sq_pos_of_pos hq) (mul_pos hp hq)).2
-          nlinarith
-        _ = _ := by field_simp [hp.ne', hq.ne']; ring
-    rw [Finset.sum_range_succ, Nat.cast_succ, ← add_assoc]
-    linarith
+        _ ≤ 1 / ((b+i)*(b+i+1)) := by
+          rw [pow_two]
+          exact one_div_le_one_div_of_le (mul_pos hp hq)
+            (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) hq.le)
+        _ = _ := by rw [div_sub_div _ _ hp.ne' hq.ne', one_mul, mul_one, add_sub_cancel_left]
+    _ = _ := by
+      simpa only [Nat.cast_zero, add_zero, Nat.cast_succ, ← add_assoc] using
+        Finset.sum_range_sub' (fun i : ℕ => (1:ℚ) / (b+i)) n
 
 private theorem square_tail_le (b : ℚ) (hb : 0 < b) (n : ℕ) :
     ∑ i ∈ Finset.range n, 1 / (b + i + 1)^2 ≤ 1 / b :=
