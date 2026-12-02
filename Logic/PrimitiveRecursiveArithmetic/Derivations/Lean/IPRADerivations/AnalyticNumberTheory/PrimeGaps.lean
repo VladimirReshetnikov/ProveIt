@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PrimeGaps
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime dvd_fact fact_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_nonprime congrPc succ_le_succ pc_add_split isP_le_one)
+open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_nonprime congrPc succ_le_succ pc_add_split)
 open LeanProofs.IPRA.AnalyticNumberTheory.PiTheta (piB inst2_piB)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -86,10 +86,7 @@ theorem run_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] runF := .impI (pc_run Prf.h
 /-! ## The increments of the prime count -/
 
 /-- `π(u + j) ≤ π(u) + j`: with `PrimeRank.pc_mono`, `0 ≤ π(v) − π(u) ≤ v − u` for `u ≤ v`. -/
-theorem pc_lipschitz (u j : PTm n) : Γ ⊢[PRAAx] le (pc (u + j)) (pc u + j) := by
-  refine le_congr (pc_interval u j).eqSymm (congrAdd (.eqRefl _) (sum_one_body j zero)) ?_
-  refine add_le_add₂ (le_refl _) (sum_le_params _ _ _ _ _ (.allI (.impI ?_)))
-  rw [inst2_offB, inst2_piB, Mobius.one_inst]
-  exact isP_le_one _
+theorem pc_lipschitz (u j : PTm n) : Γ ⊢[PRAAx] le (pc (u + j)) (pc u + j) :=
+  PrimeRank.pc_lipschitz u j
 
 end LeanProofs.IPRA.AnalyticNumberTheory.PrimeGaps

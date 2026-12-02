@@ -97,6 +97,13 @@ theorem pc_add_split (u j : PTm n) :
     Γ ⊢[PRAAx] pc (u + j) ≐ pc u + ap2 (sumF (offB piB)) j (pairT (succ u) zero) :=
   (congrAp2 (sumF piB) (succ_add u j).eqSymm (.eqRefl _)).eqTrans (sum_split piB (succ u) j zero)
 
+/-- `π(u + j) ≤ π(u) + j`: with `pc_mono`, `0 ≤ π(v) − π(u) ≤ v − u` for `u ≤ v`. -/
+theorem pc_lipschitz (u j : PTm n) : Γ ⊢[PRAAx] le (pc (u + j)) (pc u + j) := by
+  refine le_congr (pc_add_split u j).eqSymm (congrAdd (.eqRefl _) (sum_one_body j zero)) ?_
+  refine add_le_add₂ (le_refl _) (sum_le_params _ _ _ _ _ (.allI (.impI ?_)))
+  rw [inst2_offB, inst2_piB, Mobius.one_inst]
+  exact isP_le_one _
+
 /-- `π` is nondecreasing. -/
 theorem pc_mono {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (pc a) (pc b) :=
   le_of_eq_add (PiTheta.split_at (g := piB) zero h)

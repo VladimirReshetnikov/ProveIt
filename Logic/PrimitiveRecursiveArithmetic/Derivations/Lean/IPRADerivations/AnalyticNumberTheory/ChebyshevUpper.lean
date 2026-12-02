@@ -30,7 +30,7 @@ The Proposition "Integer Chebyshev bounds" of `prime-counting-ipra` in its own f
 namespace LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevUpper
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_zero pc_add_split congrPc pc_mono)
+open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_zero pc_lipschitz congrPc pc_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialUpper (pri pri_pos pri_succ pri_le congrPri)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevPi (exp_le_of_pw_le cb_lower cb_le_pi pc_power_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (two_pos')
@@ -43,14 +43,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 abbrev pcLeF : Fm PTm 1 := le (pc (var 0)) (var 0)
 
 /-- `π(x) ≤ x`. -/
-theorem pc_le (x : PTm n) : Γ ⊢[PRAAx] le (pc x) x := by
-  have e := (congrPc (Γ := Γ) (zero_add x).eqSymm).eqTrans
-    ((pc_add_split zero x).eqTrans ((congrAdd pc_zero (.eqRefl _)).eqTrans (zero_add _)))
-  refine le_congr e.eqSymm (sum_one_body x zero)
-    (sum_le_params (offB PiTheta.piB) one (pairT (succ zero) zero) zero x (.allI (.impI ?_)))
-  rw [inst2_offB, PiTheta.inst2_piB]
-  simp only [inst2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-  exact PrimeRank.isP_le_one _
+theorem pc_le (x : PTm n) : Γ ⊢[PRAAx] le (pc x) x :=
+  le_congr (congrPc (zero_add x)) ((congrAdd pc_zero (.eqRefl _)).eqTrans (zero_add x))
+    (pc_lipschitz zero x)
 
 theorem pc_le_open : ([] : List (Fm PTm 1)) ⊢[PRAAx] pcLeF :=
   pc_le (var 0)
