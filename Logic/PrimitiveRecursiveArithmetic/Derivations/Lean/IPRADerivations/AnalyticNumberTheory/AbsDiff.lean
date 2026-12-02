@@ -48,18 +48,19 @@ theorem absd_congr {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ �
   congrAdd (congrMonus ha hb) (congrMonus hb ha)
 
 theorem absd_triangle (a b c : PTm n) : Γ ⊢[PRAAx] le (absd a c) (absd a b + absd b c) := by
-  have p := le_absd_l (Γ := Γ) a b; have q := le_absd_l (Γ := Γ) b c
-  have p' := le_absd_r (Γ := Γ) a b; have q' := le_absd_r (Γ := Γ) b c
-  exact absd_le (by ipra_le sl p + sl q) (by ipra_le sl p' + sl q')
-
-theorem absd_add (a b c d : PTm n) : Γ ⊢[PRAAx] le (absd (a + b) (c + d)) (absd a c + absd b d) := by
-  have p := le_absd_l (Γ := Γ) a c; have q := le_absd_l (Γ := Γ) b d
-  have p' := le_absd_r (Γ := Γ) a c; have q' := le_absd_r (Γ := Γ) b d
-  exact absd_le (by ipra_le sl p + sl q) (by ipra_le sl p' + sl q')
+  refine absd_le (le_trans (le_absd_l a b) ?_) (le_trans (le_absd_r b c) ?_)
+  · exact le_congr (.eqRefl _) ((add_right_comm _ _ _).eqTrans (add_assoc _ _ _))
+      (add_le_add_right _ (le_absd_l b c))
+  · exact le_congr (.eqRefl _) (add_assoc _ _ _) (add_le_add_right _ (le_absd_r a b))
 
 /-- Adding the same term to both arguments preserves the distance. -/
 theorem absd_shift_eq (a b e : PTm n) : Γ ⊢[PRAAx] absd (a + e) (b + e) ≐ absd a b :=
   congrAdd (monus_add_add a b e) (monus_add_add b a e)
+
+theorem absd_add (a b c d : PTm n) : Γ ⊢[PRAAx] le (absd (a + b) (c + d)) (absd a c + absd b d) :=
+  le_congr (.eqRefl _)
+    (congrAdd (absd_shift_eq a c b) ((absd_congr (add_comm _ _) (add_comm _ _)).eqTrans (absd_shift_eq b d c)))
+    (absd_triangle (a + b) (c + b) (c + d))
 
 theorem absd_shift (a b e : PTm n) : Γ ⊢[PRAAx] le (absd (a + e) (b + e)) (absd a b) :=
   le_congr (absd_shift_eq a b e).eqSymm (.eqRefl _) (le_refl _)

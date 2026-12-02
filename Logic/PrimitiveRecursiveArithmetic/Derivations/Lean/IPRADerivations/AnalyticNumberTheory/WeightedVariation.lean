@@ -24,7 +24,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h quo_anti)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
-open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_le le_absd_l le_absd_r absd_symm absd_triangle adB inst2_adB)
+open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_le absd_symm absd_triangle adB inst2_adB)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbelParts (agB upB dnB inst2_agB inst2_upB inst2_dnB inst2_g1 abel_parts)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (psiB qB inst2_psiB inst2_qB)
 open LeanProofs.IPRA.AnalyticNumberTheory.ComparisonEnvelope (harm_one_gap)
@@ -43,12 +43,16 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 alias quo_self_succ := SummatoryPhi.quo_lt_self
 
+/-- Varying one argument changes the distance by at most the distance between the arguments. -/
+private theorem absd_fixed_right (a b c : PTm n) :
+    Γ ⊢[PRAAx] le (absd (absd a b) (absd c b)) (absd a c) :=
+  absd_le
+    (le_congr (.eqRefl _) (add_comm _ _) (absd_triangle a c b))
+    (le_congr (.eqRefl _) ((add_comm _ _).eqTrans (congrAdd (.eqRefl _) (absd_symm c a))) (absd_triangle c a b))
+
 theorem absd_absd (a b c d : PTm n) : Γ ⊢[PRAAx] le (absd (absd a b) (absd c d)) (absd a c + absd b d) := by
-  have t1 := absd_triangle (Γ := Γ) a c b; have t2 := absd_triangle (Γ := Γ) c d b
-  have s1 := natEq (absd_symm (Γ := Γ) d b)
-  have t3 := absd_triangle (Γ := Γ) c a d; have t4 := absd_triangle (Γ := Γ) a b d
-  have s2 := natEq (absd_symm (Γ := Γ) c a)
-  exact absd_le (by ipra_le sl t1 + sl t2 with s1) (by ipra_le sl t3 + sl t4 with s2)
+  refine le_trans (absd_triangle (absd a b) (absd c b) (absd c d)) (Common.add_le_add (absd_fixed_right a b c) ?_)
+  exact le_congr (AbsDiff.absd_congr (absd_symm b c) (absd_symm d c)) (.eqRefl _) (absd_fixed_right b c d)
 
 theorem pure_dec {P Q P' Q' : PTm n} (hp : Γ ⊢[PRAAx] le P' P) (hq : Γ ⊢[PRAAx] le Q' Q) :
     Γ ⊢[PRAAx] le (absd (absd P Q) (absd P' Q')) (monus (P + Q) (P' + Q')) := by
