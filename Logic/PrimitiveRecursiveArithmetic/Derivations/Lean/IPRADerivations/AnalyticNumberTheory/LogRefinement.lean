@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.SumReindex
+import IPRADerivations.AnalyticNumberTheory.HarmonicUpper
 import IPRADerivations.Foundations.AuxiliaryEnvelope
 import IPRADerivations.Core.SumSplit
 import IPRADerivations.Core.OrderCertificates
@@ -33,6 +34,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.LogRefinement
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h quo_anti)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicUpper (tail_at tail_term_upper tail_sum_upper)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
@@ -65,9 +67,8 @@ theorem shift_eq {a b N : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
 abbrev blk (K c F : PTm n) : PTm n := ap2 (sumF (offB hB)) K (pairT (K * c) F)
 
 theorem inst2_blk (i K c F : PTm n) :
-    Γ ⊢[PRAAx] inst2 (offB hB) i (pairT (K * c) F) ≐ quo F (succ (K * c + i)) := by
-  rw [inst2_offB, inst2_h]
-  exact congrAp2 quoF (snd_pair _ _) (congrSucc (congrAdd (fst_pair _ _) (.eqRefl _)))
+    Γ ⊢[PRAAx] inst2 (offB hB) i (pairT (K * c) F) ≐ quo F (succ (K * c + i)) :=
+  tail_at i (K * c) F
 
 /-- `S(K(c + 1)) = S(Kc) + blk(c)`. -/
 theorem S_block (K c F : PTm n) : Γ ⊢[PRAAx] S (K * succ c) F ≐ S (K * c) F + blk K c F := by
@@ -78,23 +79,14 @@ theorem S_block (K c F : PTm n) : Γ ⊢[PRAAx] S (K * succ c) F ≐ S (K * c) F
 theorem blk_point_upper (i K c F : PTm n) :
     Γ ⊢[PRAAx] le (inst2 (offB hB) i (pairT (K * c) F)) (quo F (succ (K * c))) :=
   le_congr (inst2_blk i K c F).eqSymm (.eqRefl _)
-    (quo_anti (Common.succ_pos _) (by ipra_le 𝔞 i))
+    (tail_term_upper (K * c) i F)
 
 /-- `blk(c) ≤ ⌊F/c⌋` for `c ≥ 1`. -/
 theorem block_upper {K c F : PTm n} (hc : Γ ⊢[PRAAx] c ≐ succ (pred c)) :
     Γ ⊢[PRAAx] le (blk K c F) (quo F c) := by
-  have h1 : Γ ⊢[PRAAx] le (blk K c F) (K * quo F (succ (K * c))) := by
-    refine sum_le_const (offB hB) (.allI (.impI ?_))
-    rw [show Syn.shift (pairT (K * c) F) = pairT (Syn.shift K * Syn.shift c) (Syn.shift F) by simp [Syn.shift],
-      show Syn.shift (quo F (succ (K * c))) = quo (Syn.shift F) (succ (Syn.shift K * Syn.shift c)) by
-        simp [Syn.shift]]
-    exact blk_point_upper _ _ _ _
-  have dm := div_mod_at (Γ := Γ) (x := F) (y := succ (K * c)) (c := K * c) (.eqRefl _)
-  have e := natEq (Prf.andE₁ dm)
-  have h2 : Γ ⊢[PRAAx] le (K * quo F (succ (K * c))) (quo F c) := by
-    refine le_quo_of_mul_le hc ?_
-    ipra_le 𝔞 (quo F (succ (K * c))) + 𝔞 (rem F (succ (K * c))) with e
-  exact le_trans h1 h2
+  refine le_trans (tail_sum_upper (K * c) K F) (le_quo_of_mul_le hc ?_)
+  have mq := Division.mul_quo_le (Γ := Γ) (x := F) (.eqRefl (succ (K * c)))
+  ipra_le sl mq + 𝔞 (quo F (succ (K * c)))
 
 /-- A term of the block is at least `⌊F/(K(c + 1))⌋`. -/
 theorem blk_point_lower {i K c F u : PTm n} (hi : Γ ⊢[PRAAx] lt i K) (hu : Γ ⊢[PRAAx] quo F (K * succ c) ≐ u) :

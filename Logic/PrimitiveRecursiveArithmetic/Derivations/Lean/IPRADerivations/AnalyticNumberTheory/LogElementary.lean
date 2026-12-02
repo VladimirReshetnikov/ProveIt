@@ -24,7 +24,8 @@ Each tail term `⌊F/(c₀ + i + 1)⌋`, `i < T`, lies between `⌊F/(c₀ + T)�
 namespace LeanProofs.IPRA.AnalyticNumberTheory.LogElementary
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h quo_anti)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB quo_anti)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicUpper (tail_at tail_term_upper block_up)
 open LeanProofs.IPRA.AnalyticNumberTheory.LogRefinement (const_le_sum quo_mul pos_of_eq shift_eq)
 
 set_option autoImplicit false
@@ -32,9 +33,8 @@ set_option autoImplicit false
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The tail term: `⌊F/(c₀ + i + 1)⌋`. -/
-theorem off_at (i c0 F : PTm n) : Γ ⊢[PRAAx] inst2 (offB hB) i (pairT c0 F) ≐ quo F (succ (c0 + i)) := by
-  rw [inst2_offB, inst2_h]
-  exact congrAp2 quoF (snd_pair _ _) (congrSucc (congrAdd (fst_pair _ _) (.eqRefl _)))
+theorem off_at (i c0 F : PTm n) : Γ ⊢[PRAAx] inst2 (offB hB) i (pairT c0 F) ≐ quo F (succ (c0 + i)) :=
+  tail_at i c0 F
 
 /-- `F = (c₀ + T) u` and `i < T` give `u ≤ ⌊F/(c₀ + i + 1)⌋`. -/
 theorem term_ge {c0 T F u i : PTm n} (hF : Γ ⊢[PRAAx] F ≐ (c0 + T) * u) (hi : Γ ⊢[PRAAx] lt i T) :
@@ -47,12 +47,11 @@ theorem term_ge {c0 T F u i : PTm n} (hF : Γ ⊢[PRAAx] F ≐ (c0 + T) * u) (hi
 
 /-- `⌊F/(c₀ + i + 1)⌋ ≤ ⌊F/(c₀ + 1)⌋`. -/
 theorem term_le (c0 i F : PTm n) : Γ ⊢[PRAAx] le (quo F (succ (c0 + i))) (quo F (succ c0)) :=
-  quo_anti (congrSucc (pred_succ (Γ := Γ) c0).eqSymm) (by ipra_le 𝔞 i)
+  tail_term_upper c0 i F
 
 /-- `(c + 1) ⌊F/(c + 1)⌋ ≤ F`. -/
-theorem mul_quo_succ (c F : PTm n) : Γ ⊢[PRAAx] le (succ c * quo F (succ c)) F := by
-  have e := natEq (Prf.andE₁ (div_mod (Γ := Γ) F c))
-  ipra_le 𝔞 (rem F (succ c)) with e
+theorem mul_quo_succ (c F : PTm n) : Γ ⊢[PRAAx] le (succ c * quo F (succ c)) F :=
+  Division.mul_quo_le (.eqRefl (succ c))
 
 /-- `1 − x/y ≤ log(y/x)`: if `c₀ + T` divides `F`, then `H_{c₀+T} − H_{c₀} ≥ T/(c₀ + T)`, cleared. -/
 theorem log_lower (c0 T : PTm n) {F u : PTm n} (hF : Γ ⊢[PRAAx] F ≐ (c0 + T) * u) :
@@ -72,14 +71,9 @@ theorem log_lower (c0 T : PTm n) {F u : PTm n} (hF : Γ ⊢[PRAAx] F ≐ (c0 + T
 /-- `log(y/x) ≤ y/x − 1` on the harmonic mesh: `H_{c₀+T} − H_{c₀} ≤ T/(c₀ + 1)`, cleared, for every `F`. -/
 theorem log_upper (c0 T F : PTm n) :
     Γ ⊢[PRAAx] le (succ c0 * S (c0 + T) F) (succ c0 * S c0 F + T * F) := by
-  have es := natEq (sum_split (Γ := Γ) hB c0 T F)
-  have cu : Γ ⊢[PRAAx] le (ap2 (sumF (offB hB)) T (pairT c0 F)) (T * quo F (succ c0)) := by
-    refine sum_le_const (offB hB) (.allI (.impI ?_))
-    rw [show Syn.shift (pairT c0 F) = pairT (Syn.shift c0) (Syn.shift F) by simp [Syn.shift],
-      show Syn.shift (quo F (succ c0)) = quo (Syn.shift F) (succ (Syn.shift c0)) by simp [Syn.shift]]
-    exact le_congr (off_at _ _ _).eqSymm (.eqRefl _) (term_le _ _ _)
+  have tail : Γ ⊢[PRAAx] le (S (c0 + T) F) (S c0 F + T * quo F (succ c0)) := block_up T F c0
   have mq := mul_quo_succ (Γ := Γ) c0 F
-  ipra_le (𝔞 c0 + 1) * sl cu + 𝔞 T * sl mq with (𝔞 c0 + 1) * es
+  ipra_le (𝔞 c0 + 1) * sl tail + 𝔞 T * sl mq
 
 /-- The upper bound for a harmonic interval whose endpoints share a positive scale. -/
 theorem log_upper_scaled {K : PTm n} (a d F : PTm n) (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) :

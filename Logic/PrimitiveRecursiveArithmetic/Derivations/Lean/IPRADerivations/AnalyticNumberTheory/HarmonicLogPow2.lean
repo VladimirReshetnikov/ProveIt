@@ -9,47 +9,25 @@ rests on Chebyshev's `ψ(x) ≤ 4x log 2 ≤ 4x`; `ChebyshevBounds.lcmu_upper` g
 logarithm `λ_M(a/b) = H_{Ma} − H_{Mb}` (with `H_m = S(m, F)/F`) the passage needs `log 2 ≤ 1`:
 
 * `S_double`: `S(2K) ≤ S(K) + F`, i.e. `λ_K(2) = H_{2K} − H_K ≤ 1` at every mesh — from
-  `LogElementary.log_upper` (`H_{2K} − H_K ≤ K/(K+1)`);
-* `S_pow2`: `S(M 2^m) ≤ S(M) + m F`, i.e. `λ_M(2^m) ≤ m` — one QF induction on `m`.
+  the common tail estimate in `HarmonicUpper`;
+* `S_pow2`: `S(M 2^m) ≤ S(M) + m F`, i.e. `λ_M(2^m) ≤ m` — the scaled dyadic bound in `HarmonicUpper`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogPow2
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 
 set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `λ_K(2) ≤ 1`: `S(2K) ≤ S(K) + F`. -/
-theorem S_double (K F : PTm n) : Γ ⊢[PRAAx] le (S (K + K) F) (S K F + F) := by
-  have lu := log_upper (Γ := Γ) K K F
-  refine mul_le_cancel (d' := K) ?_
-  ipra_le sl lu + 𝔞 F
+theorem S_double (K F : PTm n) : Γ ⊢[PRAAx] le (S (K + K) F) (S K F + F) :=
+  HarmonicUpper.double_upper K F
 
 /-- `λ_M(2^m) ≤ m`: `S(M 2^m) ≤ S(M) + m F`. -/
-theorem S_pow2 (M F m : PTm n) : Γ ⊢[PRAAx] le (S (M * pw two m) F) (S M F + m * F) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (S (Syn.shift M * pw two (var 0)) (Syn.shift F))
-      (S (Syn.shift M) (Syn.shift F) + var 0 * Syn.shift F)) := by
-    ipra_qfind (le_QF _ _) [subst_le, subst_ap2]
-    · have e0 : Γ ⊢[PRAAx] M * pw two zero ≐ M := by
-        ipra_lc 𝔞 M * natEq (pw_zero (two : PTm n))
-      have e := natEq (congrAp2 (Γ := Γ) (sumF hB) e0 (.eqRefl F))
-      ipra_le 0 with e
-    · let Δ : List (Fm PTm (n + 1)) := le (S (Syn.shift M * pw two (var 0)) (Syn.shift F))
-          (S (Syn.shift M) (Syn.shift F) + var 0 * Syn.shift F) :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] le (S (Syn.shift M * pw two (var 0)) (Syn.shift F))
-          (S (Syn.shift M) (Syn.shift F) + var 0 * Syn.shift F) := Prf.hyp0
-      have sd := S_double (Γ := Δ) (Syn.shift M * pw two (var 0)) (Syn.shift F)
-      have ek : Δ ⊢[PRAAx] Syn.shift M * pw two (succ (var 0)) ≐
-          Syn.shift M * pw two (var 0) + Syn.shift M * pw two (var 0) := by
-        ipra_lc 𝔞 (Syn.shift M) * natEq (pw_succ (Γ := Δ) two (var 0))
-      have e := natEq (congrAp2 (Γ := Δ) (sumF hB) ek (.eqRefl (Syn.shift F)))
-      ipra_le sl ih + sl sd with e
-  have h := Prf.allE m hall
-  simp only [subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h
-  exact h
+theorem S_pow2 (M F m : PTm n) : Γ ⊢[PRAAx] le (S (M * pw two m) F) (S M F + m * F) :=
+  HarmonicUpper.scaled_dyadic M F m
 
 end LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogPow2
