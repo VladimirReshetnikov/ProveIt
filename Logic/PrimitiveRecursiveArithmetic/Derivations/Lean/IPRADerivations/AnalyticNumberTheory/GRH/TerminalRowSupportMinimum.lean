@@ -280,11 +280,15 @@ private abbrev binaryRadix : PTm 2 := two
 private theorem binary_at (i d : PTm n) : inst2 binaryRadix i d = two := by
   simp [binaryRadix, inst2]
 
-/-- Pack the original rows annihilating `l` into a single binary subset word. -/
-def kernelMask (A b N l : PTm n) : PTm n :=
-  MixedRadix.Cd binaryRadix kernelBody b (kernelData A N l)
+/-- Pack a primitive-recursive row body into a binary word. -/
+def packMask (body : PTm 2) (b x : PTm n) : PTm n :=
+  MixedRadix.Cd binaryRadix body b x
 
-ipra_subst kernelMask [MixedRadix.Cd, subst_ap2, subst_kernelData]
+ipra_subst packMask [MixedRadix.Cd, subst_ap2]
+
+/-- Every digit below the specified cutoff is binary. -/
+def binaryDigits (body : PTm 2) (b x : PTm n) : Fm PTm n := .all
+  (lt (var 0) (Syn.shift b) ⟶ lt (inst2 body (var 0) (Syn.shift x)) two)
 
 private theorem binary_places (d i : PTm n) :
     Γ ⊢[PRAAx] MixedRadix.Pl binaryRadix i d ≐ pw two i := by
@@ -292,31 +296,52 @@ private theorem binary_places (d i : PTm n) :
   simp [binaryRadix, inst2]
   exact .eqRefl _
 
-private theorem kernel_digit_bound (A b N l : PTm n) : Γ ⊢[PRAAx] .all
-    (lt (var 0) (Syn.shift b) ⟶ lt (inst2 kernelBody (var 0) (Syn.shift (kernelData A N l)))
-      (inst2 binaryRadix (var 0) (Syn.shift (kernelData A N l)))) := by
+/-- Packing binary digits yields a word below the exact enumeration cutoff. -/
+theorem pack_mask_bound (body : PTm 2) (b x : PTm n) (h : Γ ⊢[PRAAx] binaryDigits body b x) :
+    Γ ⊢[PRAAx] lt (packMask body b x) (pw two b) :=
+  lt_congr (.eqRefl _) (binary_places _ _) (MixedRadix.code_lt _ _ _ _
+    (by simpa only [binaryDigits, binary_at] using h))
+
+/-- Reading a bounded position recovers the original binary digit. -/
+theorem pack_mask_at (body : PTm 2) (b x i : PTm n) (h : Γ ⊢[PRAAx] binaryDigits body b x)
+    (hi : Γ ⊢[PRAAx] lt i b) :
+    Γ ⊢[PRAAx] retained (packMask body b x) i ≐ inst2 body i x := by
+  let t := monus b (succ i)
+  have hb : Γ ⊢[PRAAx] succ i + t ≐ b := (eq_add_of_le hi).eqSymm
+  have pack : Γ ⊢[PRAAx] packMask body (succ i + t) x ≐ packMask body b x :=
+    congrAp2 (sumF _) hb (.eqRefl _)
+  have digits : Γ ⊢[PRAAx] binaryDigits body (succ i + t) x := by
+    refine .allI (.impI ?_)
+    have span : Γ.map Fm.shift ⊢[PRAAx] Syn.shift (succ i + t) ≐ Syn.shift b := by
+      simpa only [Fm.shift, Fm.subst_eq, Syn.shift] using hb.shift
+    exact .impE h.allOpen.wk (lt_congr (.eqRefl _) span.wk Prf.hyp0)
+  have e := MixedRadix.decode (Γ := Γ) (r := binaryRadix) (d := body) (x := x) (i := i) (t := t)
+    (by simpa only [binaryDigits, binary_at] using digits)
+  rw [binary_at] at e
+  exact (congrAp2 remF (congrAp2 quoF pack (binary_places x i)) (.eqRefl _)).eqSymm.eqTrans e
+
+/-- Pack the original rows annihilating `l` into a single binary subset word. -/
+def kernelMask (A b N l : PTm n) : PTm n :=
+  packMask kernelBody b (kernelData A N l)
+
+ipra_subst kernelMask [subst_packMask, subst_kernelData]
+
+private theorem kernel_digit_bound (A b N l : PTm n) :
+    Γ ⊢[PRAAx] binaryDigits kernelBody b (kernelData A N l) := by
   refine .allI (.impI ?_)
-  simp only [Syn.shift, subst_kernelData, binary_at]
+  simp only [Syn.shift, subst_kernelData]
   exact lt_congr (kernel_body_at _ _ _ _).eqSymm (.eqRefl _)
     (Order.lt_succ_of_le (Common.eqb_le_one _ _))
 
 /-- The kernel mask is among the words searched by the minimum. -/
 theorem kernel_mask_bound (A b N l : PTm n) :
     Γ ⊢[PRAAx] lt (kernelMask A b N l) (pw two b) :=
-  lt_congr (.eqRefl _) (binary_places _ _) (MixedRadix.code_lt _ _ _ _ (kernel_digit_bound A b N l))
+  pack_mask_bound _ _ _ (kernel_digit_bound A b N l)
 
 /-- A bit of the concrete mask is exactly the test for vanishing on the null vector. -/
 theorem kernel_mask_at (A b N l i : PTm n) (hi : Γ ⊢[PRAAx] lt i b) :
-    Γ ⊢[PRAAx] retained (kernelMask A b N l) i ≐ eqb (rowDot A N l i) qzero := by
-  let t := monus b (succ i)
-  let d := kernelData A N l
-  have hb : Γ ⊢[PRAAx] succ i + t ≐ b := (eq_add_of_le hi).eqSymm
-  have pack : Γ ⊢[PRAAx] MixedRadix.Cd binaryRadix kernelBody (succ i + t) d ≐ kernelMask A b N l :=
-    congrAp2 (sumF _) hb (.eqRefl _)
-  have e := MixedRadix.decode (Γ := Γ) (kernel_digit_bound A (succ i + t) N l)
-  rw [binary_at] at e
-  exact (congrAp2 remF (congrAp2 quoF pack (binary_places d i)) (.eqRefl _)).eqSymm.eqTrans
-    (e.eqTrans (kernel_body_at _ _ _ _))
+    Γ ⊢[PRAAx] retained (kernelMask A b N l) i ≐ eqb (rowDot A N l i) qzero :=
+  (pack_mask_at _ _ _ _ (kernel_digit_bound A b N l) hi).eqTrans (kernel_body_at _ _ _ _)
 
 private theorem dot_eq_of_row_eq {A B N l i j : PTm n}
     (h : Γ ⊢[PRAAx] entry A i ≐ entry B j) :
