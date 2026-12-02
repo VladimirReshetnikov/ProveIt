@@ -2,6 +2,7 @@ import IPRADerivations.Core.SumOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.LinearRoots
 import IPRADerivations.AnalyticNumberTheory.GRH.FirstLayerRead
 import IPRADerivations.AnalyticNumberTheory.GRH.PrimeTest
+import IPRADerivations.AnalyticNumberTheory.RSA
 
 /-!
 # GRH in iPRA, step 46: the first-layer exponent is `gcd(m, p − 1)`
@@ -57,11 +58,6 @@ theorem subst_pmul {m : Nat} (σ : Fin k → PTm m) (p N a b : PTm k) :
       pmul (Syn.subst σ p) (Syn.subst σ N) (Syn.subst σ a) (Syn.subst σ b) :=
   subst_four σ mulProg p N a b
 
-theorem shf_rmod (p N d D A : PTm k) :
-    Syn.shift (rmod p N d D A) =
-      rmod (Syn.shift p) (Syn.shift N) (Syn.shift d) (Syn.shift D) (Syn.shift A) :=
-  subst_rmod _ p N d D A
-
 /-- A disjunction of two equations, moved into a context with one fresh variable. -/
 theorem shift_or_eq {a b c d : PTm k} (h : Γ ⊢[PRAAx] (a ≐ b) ⋎ (c ≐ d)) :
     Γ.map Fm.shift ⊢[PRAAx] (Syn.shift a ≐ Syn.shift b) ⋎ (Syn.shift c ≐ Syn.shift d) := by
@@ -72,10 +68,6 @@ theorem full_deg_congr {p d d' D : PTm k} (h : Γ ⊢[PRAAx] d ≐ d') :
     Γ ⊢[PRAAx] fullWord p d D ≐ fullWord p d' D := by
   show Γ ⊢[PRAAx] D + succ zero * pw p d ≐ D + succ zero * pw p d'
   exact congrAdd (.eqRefl D) (congrMul (.eqRefl _) (congrAp2 powF h (.eqRefl p)))
-
-/-- `X^0 = 1`. -/
-theorem xw_zero_eq (p : PTm k) : Γ ⊢[PRAAx] xw p zero ≐ succ zero :=
-  (zero_add _).eqTrans ((congrMul (.eqRefl _) (pw_zero p)).eqTrans (Common.mul_one_right _))
 
 /-- `S(d, w) = Σ_{a<p} divides(p, 1, a, d, w)`: the roots of the monic `(d, w)`. -/
 abbrev rootCount (p d w : PTm k) : PTm k := ap2 (sumF linB) p (pairT p (pairT d w))
@@ -127,25 +119,20 @@ private theorem cyclo_width {p N : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
     (hN : Γ ⊢[PRAAx] le (succ p) N) : Γ ⊢[PRAAx] le (succ (succ (monus p (succ zero)))) N :=
   le_congr (congrSucc (eq_succ_pred_word hp)) (.eqRefl _) hN
 
+theorem zero_of_dvd_lt {p r c : PTm k} (hM : Γ ⊢[PRAAx] p ≐ succ c) (hr : Γ ⊢[PRAAx] lt r p)
+    (h : Γ ⊢[PRAAx] rem r p ≐ zero) : Γ ⊢[PRAAx] r ≐ zero :=
+  (Prf.andE₂ (Division.div_mod_of_lt hM hr)).eqSymm.eqTrans h
+
 /-- Fermat for units: `0 < x < p` gives `x^{p−1} ≡ 1`. -/
 theorem fermat_root {p x : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hpr : Γ ⊢[PRAAx] Primes.prime p)
     (hx0 : Γ ⊢[PRAAx] neg (x ≐ zero)) (hxp : Γ ⊢[PRAAx] lt x p) :
     Γ ⊢[PRAAx] rem (pw x (monus p (succ zero))) p ≐ succ zero := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hM := Common.pos_of_one_le hp
-  have hinv := inv_unit hp2 hpr hx0 hxp
-  have hps := eq_succ_pred_word hp
-  -- `x^{p−1} · x = x^p ≡ x`.
-  have hf : Γ ⊢[PRAAx] rem (pw x (monus p (succ zero)) * x) p ≐ rem x p :=
-    (congrAp2 remF ((pw_succ x _).eqSymm.eqTrans (congrAp2 powF hps.eqSymm (.eqRefl x))) (.eqRefl p)).eqTrans
-      (AnalyticNumberTheory.Fermat.fermat_at hpr x)
-  -- Multiply by the inverse `y` of `x`: `x^{p−1} ≡ x^{p−1} (x y) = (x^{p−1} x) y ≡ x y ≡ 1`.
-  have h1 : Γ ⊢[PRAAx] rem (pw x (monus p (succ zero)) * (x * PowerResidue.inv x p)) p ≐
-      rem (pw x (monus p (succ zero)) * succ zero) p :=
-    rem_mul_congr hM (.eqRefl _) (hinv.eqTrans (rem_one_p hp2).eqSymm)
-  have h2 : Γ ⊢[PRAAx] rem (pw x (monus p (succ zero)) * (x * PowerResidue.inv x p)) p ≐ succ zero :=
-    (congrAp2 remF (mul_assoc _ _ _).eqSymm (.eqRefl p)).eqTrans ((rem_mul_congr hM hf (.eqRefl _)).eqTrans hinv)
-  exact (congrAp2 remF (Common.mul_one_right _).eqSymm (.eqRefl p)).eqTrans (h1.eqSymm.eqTrans h2)
+  have hp := le_trans le_one_two hp2
+  have hx : Γ ⊢[PRAAx] neg (dvd p x) :=
+    .impI (.impE hx0.wk (zero_of_dvd_lt (Common.pos_of_one_le hp).wk hxp.wk Prf.hyp0))
+  have ep := (congrPred (eq_succ_pred_word hp)).eqTrans (pred_succ _)
+  exact (congrAp2 remF (congrAp2 powF ep.eqSymm (.eqRefl x)) (.eqRefl p)).eqTrans
+    ((AnalyticNumberTheory.RSA.fermat_unit_at hpr hx).eqTrans (rem_one_p hp2))
 
 /-- `x^m ≡ 1` with `m ≥ 1` excludes `x = 0`. -/
 theorem unit_of_pw {p x m : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hm : Γ ⊢[PRAAx] le (succ zero) m)
@@ -312,45 +299,8 @@ theorem rmod_xw_mul {p N g D t : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     (hg1 : Γ ⊢[PRAAx] le (succ zero) g) (hD : Γ ⊢[PRAAx] lt D (pw p g)) (hgN : Γ ⊢[PRAAx] le g N)
     (hN : Γ ⊢[PRAAx] le (succ (succ (g * t))) N) (hc : Γ ⊢[PRAAx] rmod p N g D (xw p g) ≐ succ zero) :
     Γ ⊢[PRAAx] rmod p N g D (xw p (g * t)) ≐ succ zero := by
-  let P : Fm PTm (k + 1) :=
-    rmod (Syn.shift p) (Syn.shift N) (Syn.shift g) (Syn.shift D) (xw (Syn.shift p) (Syn.shift g * var 0)) ≐
-      succ zero
-  suffices h : Γ ⊢[PRAAx] P.subst (Syn.inst t) by
-    simpa only [P, Fm.subst_eq, subst_rmod, subst_xw, PTm.subst_mul, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h
-  refine qfIndUpTo t (P := P) trivial ?_ ?_
-  · simp only [P, Fm.subst_eq, subst_rmod, subst_xw, PTm.subst_mul, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    have h1 := lt_of_lt_of_le (hp2 : Γ ⊢[PRAAx] lt (succ zero) p) (le_base_pw hg1)
-    exact (rmod_congr_arg ((full_deg_congr (mul_zero g)).eqTrans (xw_zero_eq p))).eqTrans (rmod_low hp2 hD hgN h1)
-  · simp only [P, Fm.subst_eq, subst_rmod, subst_xw, PTm.subst_mul, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift t) :: P :: Γ.map Fm.shift
-    have hv : Δ ⊢[PRAAx] lt (var 0) (Syn.shift t) := Prf.hyp0
-    have hp2s : Δ ⊢[PRAAx] le (num 2) (Syn.shift p) := (shift_two_le hp2).wk.wk
-    have hps := le_trans le_one_two hp2s
-    have hDs := Order.shift_lt hD
-    rw [shf_pw] at hDs
-    have hNs : Δ ⊢[PRAAx] le (succ (succ (Syn.shift g * Syn.shift t))) (Syn.shift N) := by
-      simpa only [shift_succ'', shf_mul] using (Order.shift_le hN).wk.wk
-    have hcs := Order.shift_eq hc
-    rw [shf_rmod, shf_xw, shift_succ'', shf_zero] at hcs
-    have hmulN : Δ ⊢[PRAAx] le (succ (succ (Syn.shift g + Syn.shift g * var 0))) (Syn.shift N) := by
-      ipra_le sl hNs + 𝔞 (Syn.shift g) * sl hv
-    have huv : Δ ⊢[PRAAx] le (Syn.shift g + succ zero + succ (Syn.shift g * var 0)) (Syn.shift N) :=
-      le_congr (by ipra_ring) (.eqRefl _) hmulN
-    have hYN : Δ ⊢[PRAAx] le (succ (Syn.shift g * var 0)) (Syn.shift N) :=
-      le_trans (Order.succ_le_succ (le_add_left _ _)) (le_trans (le_succ_self _) hmulN)
-    have eg : Δ ⊢[PRAAx] succ (Syn.shift g) ≐ Syn.shift g + succ zero := by ipra_ring
-    have hX := lt_congr (.eqRefl _) (congrAp2 powF eg (.eqRefl _)) (full_lt hp2s (zero_lt_pw hps _))
-    have hY := full_lt hp2s (zero_lt_pw hps (Syn.shift g * var 0))
-    have hYN' := lt_of_lt_of_le hY (pw_le_pw_exp hps hYN)
-    refine (rmod_congr_arg ((full_deg_congr ((mul_succ _ _).eqTrans (add_comm _ _))).eqTrans
-      (xw_mul hp2s hmulN).eqSymm)).eqTrans ?_
-    refine (red_mul hp2s hDs.wk.wk (Order.shift_le hgN).wk.wk hX hY huv).eqTrans ?_
-    exact (rmod_congr_arg ((four_congr mulProg (.eqRefl _) (.eqRefl _) hcs.wk.wk (.eqRefl _)).eqTrans
-      (pmul_one_left _ _ _ hp2s hYN'))).eqTrans (Prf.hyp1 (φ := P))
+  exact (rmod_xw_pow hp2 hg1 hD hgN (le_succ_self _) hN hp2 hc).eqTrans
+    ((congrAp2 remF (pw_base_one t) (.eqRefl p)).eqTrans (rem_one_p hp2))
 
 /-- With `p − 1 = g t`: `X^{p−1} − 1 ≡ 0` modulo `X^g − 1`. -/
 theorem rmod_cyc_zero {p N g t : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hg1 : Γ ⊢[PRAAx] le (succ zero) g)
@@ -417,10 +367,6 @@ theorem cyc_cofactor {p N g t : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hg1 :
   exact (four_congr mulProg (.eqRefl _) (.eqRefl _) hQ.eqSymm (.eqRefl _)).eqTrans hQF
 
 /-! ## Steps 4b–4e: every `a ≥ 1` is a root of `X^g − 1` or of `J` -/
-
-theorem zero_of_dvd_lt {p r c : PTm k} (hM : Γ ⊢[PRAAx] p ≐ succ c) (hr : Γ ⊢[PRAAx] lt r p)
-    (h : Γ ⊢[PRAAx] rem r p ≐ zero) : Γ ⊢[PRAAx] r ≐ zero :=
-  (Prf.andE₂ (Division.div_mod_of_lt hM hr)).eqSymm.eqTrans h
 
 /-- Residue `0` modulo `X + a` gives the divisibility bit, in every degree `u` (in degree `0` the
 word is a nonzero constant, so the premise is contradictory). -/

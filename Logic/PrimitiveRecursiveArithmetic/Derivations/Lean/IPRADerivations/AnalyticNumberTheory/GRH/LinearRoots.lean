@@ -75,6 +75,15 @@ theorem shf_linW (p a : PTm k) : Syn.shift (linW p a) = linW (Syn.shift p) (Syn.
 theorem shf_rootOf (p a : PTm k) : Syn.shift (rootOf p a) = rootOf (Syn.shift p) (Syn.shift a) :=
   subst_rootOf _ p a
 
+theorem shf_rmod (p N d D A : PTm k) :
+    Syn.shift (rmod p N d D A) =
+      rmod (Syn.shift p) (Syn.shift N) (Syn.shift d) (Syn.shift D) (Syn.shift A) :=
+  subst_rmod _ p N d D A
+
+/-- `X^0 = 1`. -/
+theorem xw_zero_eq (p : PTm k) : Γ ⊢[PRAAx] xw p zero ≐ succ zero :=
+  (zero_add _).eqTrans ((congrMul (.eqRefl _) (pw_zero p)).eqTrans (Common.mul_one_right _))
+
 /-! ## Constants -/
 
 theorem pw_one_eq (p : PTm k) : Γ ⊢[PRAAx] pw p (succ zero) ≐ p := pw_one p
@@ -292,66 +301,97 @@ theorem xw_succ {p N n : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hN : Γ ⊢[
   have e : Γ ⊢[PRAAx] succ zero + n ≐ succ n := by ipra_ring
   exact (xw_mul_word hp2 (le_congr (congrSucc e).eqSymm (.eqRefl _) hN)).eqTrans (xw_degree_congr e)
 
+/-- When two monomials have constant residues, their product reduces to the scalar product. -/
+theorem rmod_xw_add_const {p N d D g n c r : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hD : Γ ⊢[PRAAx] lt D (pw p d)) (hdN : Γ ⊢[PRAAx] le d N)
+    (hdg : Γ ⊢[PRAAx] le d (succ g)) (hN : Γ ⊢[PRAAx] le (succ (succ (g + n))) N)
+    (hc : Γ ⊢[PRAAx] lt c p) (hr : Γ ⊢[PRAAx] lt r p)
+    (hg : Γ ⊢[PRAAx] rmod p N d D (xw p g) ≐ c)
+    (hn : Γ ⊢[PRAAx] rmod p N d D (xw p n) ≐ r) :
+    Γ ⊢[PRAAx] rmod p N d D (xw p (g + n)) ≐ rem (c * r) p := by
+  have hp := le_trans le_one_two hp2
+  have ed := eq_add_of_le hdg
+  have hX := lt_congr (.eqRefl _) (congrAp2 powF ed (.eqRefl p)) (full_lt hp2 (zero_lt_pw hp g))
+  have hY := full_lt hp2 (zero_lt_pw hp n)
+  have e : Γ ⊢[PRAAx] succ (succ (g + n)) ≐ succ g + succ n := by ipra_ring
+  have huv := le_congr (e.eqTrans (congrAdd ed (.eqRefl _))) (.eqRefl _) hN
+  have hYN := lt_of_lt_of_le hY (pw_le_pw_exp hp (le_trans (le_add_left _ _) huv))
+  refine (rmod_congr_arg (xw_mul_word hp2 (le_trans (le_succ_self _) hN)).eqSymm).eqTrans ?_
+  refine (red_mul hp2 hD hdN hX hY huv).eqTrans ?_
+  refine (rmod_congr_arg ((four_congr mulProg (.eqRefl _) (.eqRefl _) hg (.eqRefl _)).eqTrans
+    (pmul_const hp hc))).eqTrans ((red_smul hp2 hD hdN c hYN).eqTrans ?_)
+  exact (four_congr smulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) hn).eqTrans
+    (psmul_low_word hp hr (le_trans (Common.one_le_succ _) hN))
+
+private theorem rem_mul_pow_succ {p c t : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) :
+    Γ ⊢[PRAAx] rem (c * rem (pw c t) p) p ≐ rem (pw c (succ t)) p := by
+  have hp' := Common.pos_of_one_le hp
+  exact (rem_mul_congr hp' (.eqRefl _) (rem_rem' _ hp')).eqTrans
+    (congrAp2 remF ((mul_comm _ _).eqTrans (pw_succ _ _).eqSymm) (.eqRefl _))
+
+/-- If `X^g` reduces to a constant `c < p`, then `X^{g t}` reduces to `c^t rem p`. -/
+theorem rmod_xw_pow {p N d D g t c : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hd1 : Γ ⊢[PRAAx] le (succ zero) d) (hD : Γ ⊢[PRAAx] lt D (pw p d))
+    (hdN : Γ ⊢[PRAAx] le d N) (hdg : Γ ⊢[PRAAx] le d (succ g))
+    (hN : Γ ⊢[PRAAx] le (succ (succ (g * t))) N) (hc : Γ ⊢[PRAAx] lt c p)
+    (hg : Γ ⊢[PRAAx] rmod p N d D (xw p g) ≐ c) :
+    Γ ⊢[PRAAx] rmod p N d D (xw p (g * t)) ≐ rem (pw c t) p := by
+  let P : Fm PTm (k + 1) :=
+    rmod (Syn.shift p) (Syn.shift N) (Syn.shift d) (Syn.shift D) (xw (Syn.shift p) (Syn.shift g * var 0)) ≐
+      rem (pw (Syn.shift c) (var 0)) (Syn.shift p)
+  suffices h : Γ ⊢[PRAAx] P.subst (Syn.inst t) by
+    simpa only [P, Fm.subst_eq, subst_rmod, subst_xw, PTm.subst_mul, rem, pw, subst_ap2,
+      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h
+  refine qfIndUpTo (P := P) t trivial ?_ ?_
+  · simp only [P, Fm.subst_eq, subst_rmod, subst_xw, PTm.subst_mul, rem, pw, subst_ap2,
+      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+    have h1 := lt_of_lt_of_le (hp2 : Γ ⊢[PRAAx] lt (succ zero) p) (le_base_pw hd1)
+    exact (rmod_congr_arg ((xw_degree_congr (mul_zero g)).eqTrans (xw_zero_eq p))).eqTrans
+      ((rmod_low hp2 hD hdN h1).eqTrans ((rem_one_p hp2).eqSymm.eqTrans
+        (congrAp2 remF (pw_zero c).eqSymm (.eqRefl p))))
+  · simp only [P, Fm.subst_eq, subst_rmod, subst_xw, PTm.subst_mul, rem, pw, subst_ap2,
+      Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+    refine .impI ?_
+    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift t) :: P :: Γ.map Fm.shift
+    have hv : Δ ⊢[PRAAx] lt (var 0) (Syn.shift t) := Prf.hyp0
+    have hNs : Δ ⊢[PRAAx] le (succ (succ (Syn.shift g * Syn.shift t))) (Syn.shift N) := by
+      simpa only [Syn.shift, ConciseIPRA.PTm.subst_succ, PTm.subst_mul] using (Order.shift_le hN).wk.wk
+    have hw : Δ ⊢[PRAAx] le (succ (succ (Syn.shift g + Syn.shift g * var 0))) (Syn.shift N) := by
+      ipra_le sl hNs + 𝔞 (Syn.shift g) * sl hv
+    have hgD : Δ ⊢[PRAAx] le (Syn.shift d) (succ (Syn.shift g)) := by
+      simpa only [shift_succ''] using (Order.shift_le hdg).wk.wk
+    have hgs := Order.shift_eq hg
+    rw [shf_rmod, shf_xw] at hgs
+    have hp2s : Δ ⊢[PRAAx] le (num 2) (Syn.shift p) := (shift_two_le hp2).wk.wk
+    have hps := le_trans le_one_two hp2s
+    refine (rmod_congr_arg (xw_degree_congr ((mul_succ _ _).eqTrans (add_comm _ _)))).eqTrans ?_
+    exact (rmod_xw_add_const hp2s (shift_lt_pw hD).wk.wk (Order.shift_le hdN).wk.wk hgD hw
+      (Order.shift_lt hc).wk.wk (rem_lt _ _ hps) hgs.wk.wk (Prf.hyp1 (φ := P))).eqTrans
+      (rem_mul_pow_succ hps)
+
 /-- One step of the induction for `res_pow`. -/
 theorem res_pow_step {p N a t : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PRAAx] lt a p)
     (hN : Γ ⊢[PRAAx] le (succ (succ (succ t))) N)
     (ih : Γ ⊢[PRAAx] resL p N a (xw p t) ≐ rem (pw (rootOf p a) t) p) :
     Γ ⊢[PRAAx] resL p N a (xw p (succ t)) ≐ rem (pw (rootOf p a) (succ t)) p := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hM := Common.pos_of_one_le hp
-  have hN2 : Γ ⊢[PRAAx] le (succ (succ zero)) N := by ipra_le sl hN + 𝔞 t + 1
-  have hN2' : Γ ⊢[PRAAx] le (succ (succ t)) N := le_trans (le_succ_self _) hN
-  have huv : Γ ⊢[PRAAx] le (succ zero + succ zero + succ t) N := by ipra_le sl hN
-  have h2 : Γ ⊢[PRAAx] succ zero + succ zero ≐ succ (succ zero) := (add_succ _ _).eqTrans (congrSucc (add_zero _))
-  have hX : Γ ⊢[PRAAx] lt (xw p (succ zero)) (pw p (succ zero + succ zero)) :=
-    lt_congr (.eqRefl _) (congrAp2 powF h2 (.eqRefl p)).eqSymm (full_lt hp2 (zero_lt_pw hp (succ zero)))
-  have hY : Γ ⊢[PRAAx] lt (xw p t) (pw p (succ t)) := full_lt hp2 (zero_lt_pw hp t)
-  refine (rmod_congr_arg (xw_succ hp2 hN2').eqSymm).eqTrans ?_
-  refine (res_mul hp2 ha hX hY huv).eqTrans ?_
-  refine (congrAp2 remF (congrMul (res_x hp2 ha hN2) ih) (.eqRefl _)).eqTrans ?_
-  refine (rem_mul_congr hM (.eqRefl _) (rem_rem' _ hM)).eqTrans ?_
-  exact congrAp2 remF ((mul_comm _ _).eqTrans (pw_succ _ _).eqSymm) (.eqRefl _)
+  have hp := le_trans le_one_two hp2
+  have htwo : Γ ⊢[PRAAx] le (num 2) N := by ipra_le sl hN + 𝔞 t + 1
+  have et : Γ ⊢[PRAAx] succ zero + t ≐ succ t := by ipra_ring
+  have hw := le_congr (congrSucc (congrSucc et)).eqSymm (.eqRefl _) hN
+  exact (rmod_congr_arg (xw_degree_congr et).eqSymm).eqTrans
+    ((rmod_xw_add_const hp2 (lin_lt ha) (le_trans le_one_two htwo) (le_succ_self _) hw
+      (rem_lt _ _ hp) (rem_lt _ _ hp) (res_x hp2 ha htwo) ih).eqTrans (rem_mul_pow_succ hp))
 
 /-- `X^n` has residue `rootOf^n rem p`, at width `N ≥ n + 2`. -/
 theorem res_pow {p N a n : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PRAAx] lt a p)
     (hN : Γ ⊢[PRAAx] le (succ (succ n)) N) :
     Γ ⊢[PRAAx] resL p N a (xw p n) ≐ rem (pw (rootOf p a) n) p := by
-  have hN1 : Γ ⊢[PRAAx] le (succ zero) N := by ipra_le sl hN + 𝔞 n + 1
-  let P : Fm PTm (k + 1) :=
-    resL (Syn.shift p) (Syn.shift N) (Syn.shift a) (xw (Syn.shift p) (var 0)) ≐
-      rem (pw (rootOf (Syn.shift p) (Syn.shift a)) (var 0)) (Syn.shift p)
-  -- At `0`: `X^0 = 1`.
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, Fm.subst_eq, subst_resL, subst_xw, subst_rootOf, rem, pw, subst_ap2, PTm.subst_monus, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift]
-    have hx0 : Γ ⊢[PRAAx] xw p zero ≐ succ zero :=
-      (zero_add _).eqTrans ((congrMul (.eqRefl _) (pw_zero p)).eqTrans (Common.mul_one_right _))
-    have h1p : Γ ⊢[PRAAx] lt (succ zero) p := hp2
-    have hr : Γ ⊢[PRAAx] resL p N a (xw p zero) ≐ rem (pw (rootOf p a) zero) p :=
-      (rmod_congr_arg hx0).eqTrans
-        ((res_const hp2 ha hN1 h1p).eqTrans ((rem_one_p hp2).eqSymm.eqTrans
-          (congrAp2 remF (pw_zero _).eqSymm (.eqRefl _))))
-    exact hr
-  -- Each step multiplies by `X`.
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift n) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, Fm.subst_eq, subst_resL, subst_xw, subst_rootOf, rem, pw, subst_ap2, PTm.subst_monus,
-      ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift n) :: P :: Γ.map Fm.shift
-    have hp2s : Δ ⊢[PRAAx] le (num 2) (Syn.shift p) := (shift_two_le hp2).wk.wk
-    have has : Δ ⊢[PRAAx] lt (Syn.shift a) (Syn.shift p) := (Order.shift_lt ha).wk.wk
-    have hNs : Δ ⊢[PRAAx] le (succ (succ (succ (var 0)))) (Syn.shift N) := by
-      have h := Order.shift_le hN
-      simp only [shift_succ''] at h
-      have hv : Δ ⊢[PRAAx] lt (var 0) (Syn.shift n) := Prf.hyp0
-      have hNΔ : Δ ⊢[PRAAx] le (succ (succ (Syn.shift n))) (Syn.shift N) := h.wk.wk
-      ipra_le sl hv + sl hNΔ
-    have ih : Δ ⊢[PRAAx] P := Prf.hyp1
-    exact res_pow_step hp2s has hNs ih
-  have h := qfIndAtMost (P := P) (le_refl n) trivial base step
-  simp only [P, Fm.subst_eq, subst_resL, subst_xw, subst_rootOf, rem, pw, subst_ap2, PTm.subst_monus, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] at h
-  exact h
+  have hp := le_trans le_one_two hp2
+  have htwo : Γ ⊢[PRAAx] le (num 2) N := by ipra_le sl hN + 𝔞 n
+  have w := le_congr (congrSucc (congrSucc (one_mul n))).eqSymm (.eqRefl _) hN
+  exact (rmod_congr_arg (xw_degree_congr (one_mul n)).eqSymm).eqTrans
+    (rmod_xw_pow hp2 (le_refl _) (lin_lt ha) (le_trans le_one_two htwo) (le_succ_self _) w
+      (rem_lt _ _ hp) (res_x hp2 ha htwo))
 
 /-! ## The residue of `X^m − 1` -/
 
