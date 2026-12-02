@@ -46,15 +46,17 @@ theorem lg_bracket {x : PTm n} (hx : Γ ⊢[PRAAx] le one x) :
   have b := clog_bracket (x := succ x) (Order.succ_le_succ hx)
   exact .andI (Order.le_of_lt_succ b.andE₁) b.andE₂
 
-theorem lg_mono {x : PTm n} (hx : Γ ⊢[PRAAx] le one x) : Γ ⊢[PRAAx] le (lg x) (lg (succ x)) := by
-  refine .orE (lt_or_le (lg (succ x)) (lg x)) ?_ Prf.hyp0
-  let C : List (Fm PTm n) := lt (lg (succ x)) (lg x) :: Γ
-  have h : C ⊢[PRAAx] lt (lg (succ x)) (lg x) := Prf.hyp0
-  have b1 := Prf.andE₁ (lg_bracket (Γ := C) hx.wk)
-  have b2 := (lg_bracket (Common.one_le_succ (Γ := C) x)).andE₂
-  have p := pw_le_exp (Γ := C) two_pos h
-  have c : C ⊢[PRAAx] le (succ (succ x)) x := le_trans b2 (le_trans p b1)
-  exact lt_irrefl x _ (le_trans (le_succ_self _) c)
+/-- A power-of-two lower bound on a positive input bounds its floor logarithm from below. -/
+theorem exp_le_lg {x e : PTm n} (h : Γ ⊢[PRAAx] le (pw two e) x) :
+    Γ ⊢[PRAAx] le e (lg x) := by
+  have hx := le_trans (one_le_pw' (Common.one_le_succ one) e) h
+  have upper := (lg_bracket hx).andE₂
+  refine .orE (lt_or_le (lg x) e) ?_ Prf.hyp0
+  have bound := pw_le_exp two_pos (Prf.hyp0 : (lt (lg x) e :: Γ) ⊢[PRAAx] lt (lg x) e)
+  exact le_lt_absurd _ h.wk (le_trans upper.wk bound)
+
+theorem lg_mono {x : PTm n} (hx : Γ ⊢[PRAAx] le one x) : Γ ⊢[PRAAx] le (lg x) (lg (succ x)) :=
+  exp_le_lg (le_trans (lg_bracket hx).andE₁ (le_succ_self _))
 
 /-- `j(x) = ⌊⌊log₂ x⌋/(2r)⌋`. -/
 abbrev jj (r x : PTm n) : PTm n := quo (lg x) (two * r)
@@ -149,6 +151,16 @@ abbrev DiffF (r y K N : PTm n) : Fm PTm n :=
 
 private theorem absd_add_same (a b c : PTm n) : Γ ⊢[PRAAx] absd (a + c) (b + c) ≐ absd a b :=
   congrAdd (monus_add_add a b c) (monus_add_add b a c)
+
+/-- A balanced equation for two signed components bounds their distance by the scaled input distances. -/
+theorem absd_affine_bound {x y a b c d k l : PTm n}
+    (h : Γ ⊢[PRAAx] x + (k * b + l * d) ≐ y + (k * a + l * c)) :
+    Γ ⊢[PRAAx] le (absd x y) (k * absd a b + l * absd c d) := by
+  have e := (absd_add_same x y (k * b + l * d)).eqSymm.eqTrans
+    ((absd_congr h (.eqRefl _)).eqTrans
+      ((absd_congr (add_comm _ _) (add_comm _ _)).eqTrans (absd_add_same _ _ _)))
+  exact le_congr e.eqSymm (.eqRefl _)
+    (le_trans (absd_add _ _ _ _) (add_le_add₂ (absd_scale k a b) (absd_scale l c d)))
 
 private theorem absd_eq_zero {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] absd a b ≐ zero :=
   (absd_congr h (.eqRefl _)).eqTrans

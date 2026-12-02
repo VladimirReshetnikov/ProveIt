@@ -41,29 +41,13 @@ abbrev Gab (r y P Q : PTm n) : PTm n := absd (GP aP aN r y P Q) (GN aP aN r y P 
 theorem g_step {r y P Q : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hQ : Γ ⊢[PRAAx] le one Q) :
     Γ ⊢[PRAAx] le (Gab aP aN r y P (succ Q))
       (rho r Q * Gab aP aN r y P Q + pred (rho r Q) * (Mab aP aN y Q * uu r P)) := by
-  have hρ : Γ ⊢[PRAAx] rho r Q ≐ succ (pred (rho r Q)) := pos_of_one_le (rho_pos r Q)
-  have uS := uu_succ hr hQ
-  have qq : ∀ (X : PTm n), Γ ⊢[PRAAx] rho r Q * X ≐ pred (rho r Q) * X + X := fun X =>
-    (congrMul hρ (.eqRefl X)).eqTrans (by ipra_ring)
-  have qP := natEq (qq (Mv aP y Q * uu r P))
-  have qN := natEq (qq (Mv aN y Q * uu r P))
-  have uP := natEq ((congrMul (.eqRefl (EP aP aN r y P)) uS).eqTrans (by ipra_ring) :
-    Γ ⊢[PRAAx] EP aP aN r y P * uu r (succ Q) ≐ rho r Q * (EP aP aN r y P * uu r Q))
-  have uN := natEq ((congrMul (.eqRefl (EN aP aN r y P)) uS).eqTrans (by ipra_ring) :
-    Γ ⊢[PRAAx] EN aP aN r y P * uu r (succ Q) ≐ rho r Q * (EN aP aN r y P * uu r Q))
-  have l1 := le_mul_mono (le_refl (rho r Q)) (le_absd_l (Γ := Γ) (GP aP aN r y P Q) (GN aP aN r y P Q))
-  have l2 := le_mul_mono (le_refl (rho r Q)) (le_absd_r (Γ := Γ) (GP aP aN r y P Q) (GN aP aN r y P Q))
-  have l3 := le_mul_mono (le_refl (pred (rho r Q)))
-    (le_mul_mono (le_absd_r (Γ := Γ) (Mv aP y Q) (Mv aN y Q)) (le_refl (uu r P)))
-  have l4 := le_mul_mono (le_refl (pred (rho r Q)))
-    (le_mul_mono (le_absd_l (Γ := Γ) (Mv aP y Q) (Mv aN y Q)) (le_refl (uu r P)))
-  have wPu := natEq (congrMul (W_succ (Γ := Γ) aP r y Q) (.eqRefl (uu r P)))
-  have wNu := natEq (congrMul (W_succ (Γ := Γ) aN r y Q) (.eqRefl (uu r P)))
-  have mPu := natEq (congrMul (M_succ (Γ := Γ) aP y Q) (.eqRefl (uu r P)))
-  have mNu := natEq (congrMul (M_succ (Γ := Γ) aN y Q) (.eqRefl (uu r P)))
-  refine absd_le ?_ ?_
-  · ipra_le sl l1 + sl l4 with wNu + mPu + uP - wPu - mNu - uN + qN - qP
-  · ipra_le sl l2 + sl l3 with wPu + mNu + uN - wNu - mPu - uP + qP - qN
+  have balance : Γ ⊢[PRAAx] GP aP aN r y P (succ Q) +
+      (rho r Q * GN aP aN r y P Q + pred (rho r Q) * uu r P * Mv aN y Q) ≐
+      GN aP aN r y P (succ Q) +
+        (rho r Q * GP aP aN r y P Q + pred (rho r Q) * uu r P * Mv aP y Q) := by
+    ipra_lc 𝔞 (uu r P) * natEq (error_step_balance aP aN r y Q) +
+      (𝔞 (EN aP aN r y P) - 𝔞 (EP aP aN r y P)) * natEq (uu_succ hr hQ)
+  exact le_congr (.eqRefl _) (by ipra_ring) (absd_affine_bound balance)
 
 /-! ## The two-point invariant -/
 
@@ -171,14 +155,8 @@ theorem ginv_all {r c y P : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hP : Γ ⊢[PR
 
 /-! ## Monotonicity of the shell index -/
 
-theorem lg_le {P Q : PTm n} (hP : Γ ⊢[PRAAx] le one P) (h : Γ ⊢[PRAAx] le P Q) : Γ ⊢[PRAAx] le (lg P) (lg Q) := by
-  refine .orE (lt_or_le (lg Q) (lg P)) ?_ Prf.hyp0
-  let C : List (Fm PTm n) := lt (lg Q) (lg P) :: Γ
-  have b1 := Prf.andE₁ (lg_bracket (Γ := C) hP.wk)
-  have b2 := Prf.andE₂ (lg_bracket (Γ := C) (le_trans hP.wk h.wk))
-  have p := pw_le_exp (Γ := C) two_pos (Prf.hyp0 : C ⊢[PRAAx] lt (lg Q) (lg P))
-  have c : C ⊢[PRAAx] le (succ Q) Q := le_trans b2 (le_trans p (le_trans b1 h.wk))
-  exact lt_irrefl Q _ c
+theorem lg_le {P Q : PTm n} (hP : Γ ⊢[PRAAx] le one P) (h : Γ ⊢[PRAAx] le P Q) : Γ ⊢[PRAAx] le (lg P) (lg Q) :=
+  exp_le_lg (le_trans (lg_bracket hP).andE₁ h)
 
 theorem hh_le {r P Q : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hP : Γ ⊢[PRAAx] le one P) (h : Γ ⊢[PRAAx] le P Q) :
     Γ ⊢[PRAAx] le (Hh r P) (Hh r Q) :=
@@ -235,13 +213,7 @@ theorem cauchy_core {r c y P Q : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hP : Γ �
 /-- `P ≥ 2^{4r(t+K)}` gives `2^t 2^K ≤ 2^{⌊j(P)/2⌋}`. -/
 theorem threshold {r P t K : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hT : Γ ⊢[PRAAx] le (pw two (k4 r * (t + K))) P) :
     Γ ⊢[PRAAx] le (pw two t * pw two K) (Hh r P) := by
-  have hP : Γ ⊢[PRAAx] le one P := le_trans (one_le_pw' (by ipra_le 1) _) hT
-  have b := Prf.andE₂ (lg_bracket hP)
-  have hl : Γ ⊢[PRAAx] le (k4 r * (t + K)) (lg P) := by
-    refine .orE (lt_or_le (lg P) (k4 r * (t + K))) ?_ Prf.hyp0
-    let C : List (Fm PTm n) := lt (lg P) (k4 r * (t + K)) :: Γ
-    have p := pw_le_exp (Γ := C) two_pos (Prf.hyp0 : C ⊢[PRAAx] lt (lg P) (k4 r * (t + K)))
-    exact lt_irrefl P _ (le_trans b.wk (le_trans p hT.wk))
+  have hl := exp_le_lg hT
   have hq : Γ ⊢[PRAAx] quo (two * r * (two * (t + K))) (two * r) ≐ two * (t + K) :=
     LeanProofs.IPRA.AnalyticNumberTheory.LogRefinement.quo_mul (two_r_pos hr) (.eqRefl _)
   have hj : Γ ⊢[PRAAx] le (two * (t + K)) (jj r P) := by

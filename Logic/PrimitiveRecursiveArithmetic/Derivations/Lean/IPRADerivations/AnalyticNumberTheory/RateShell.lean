@@ -30,14 +30,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## The floor logarithm along `N` -/
 
 theorem lg_one : Γ ⊢[PRAAx] lg (one : PTm n) ≐ zero := by
-  have b := Prf.andE₁ (lg_bracket (Γ := Γ) (x := (one : PTm n)) (le_refl _))
-  refine .orE (lt_or_le zero (lg (one : PTm n))) ?_ ?_
-  · let C : List (Fm PTm n) := lt zero (lg one) :: Γ
-    have p := pw_le_exp (Γ := C) two_pos (Prf.hyp0 : C ⊢[PRAAx] le one (lg one))
-    have e := natEq (pw_one (Γ := C) two)
-    have c : C ⊢[PRAAx] lt (one : PTm n) one := by ipra_le sl p + sl b.wk with e
-    exact lt_irrefl one _ c
-  · exact (monus_zero _).eqSymm.eqTrans Prf.hyp0
+  have b := (lg_bracket (Γ := Γ) (x := (one : PTm n)) (le_refl _)).andE₁
+  exact le_antisymm (exp_le_of_pw_le (le_congr (.eqRefl _) (pw_zero two).eqSymm b)) (zero_le _)
 
 theorem lg_step {N : PTm n} (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx] le (lg (succ N)) (succ (lg N)) := by
   have b1 := Prf.andE₂ (lg_bracket hN)
@@ -134,27 +128,27 @@ abbrev Eab (r y N : PTm n) : PTm n := absd (Mv aP y N + Wv aN r y N) (Mv aN y N 
 /-- `|M(N)|`. -/
 abbrev Mab (y N : PTm n) : PTm n := absd (Mv aP y N) (Mv aN y N)
 
+/-- The signed recurrence for `E = W − M`, expressed as a balance of natural terms. -/
+theorem error_step_balance (r y N : PTm n) :
+    let p := fun k => Wv aP r y k + Mv aN y k
+    let m := fun k => Wv aN r y k + Mv aP y k
+    Γ ⊢[PRAAx] p (succ N) + (rho r N * m N + pred (rho r N) * Mv aN y N) ≐
+      m (succ N) + (rho r N * p N + pred (rho r N) * Mv aP y N) := by
+  dsimp only
+  have hρ := pos_of_one_le (rho_pos (Γ := Γ) r N)
+  ipra_lc natEq (W_succ aP r y N) + natEq (M_succ aN y N) -
+    natEq (W_succ aN r y N) - natEq (M_succ aP y N) +
+    (𝔞 (Mv aP y N) - 𝔞 (Mv aN y N)) * natEq hρ
+
 /-- `E(N+1) = ρ_N E(N) + (ρ_N − 1) M(N)`, so `|E(N+1)| ≤ ρ_N |E(N)| + (ρ_N − 1)|M(N)|`. -/
 theorem e_step (r y N : PTm n) :
     Γ ⊢[PRAAx] le (Eab aP aN r y (succ N)) (rho r N * Eab aP aN r y N + pred (rho r N) * Mab aP aN y N) := by
-  have mP := natEq (M_succ (Γ := Γ) aP y N)
-  have mN := natEq (M_succ (Γ := Γ) aN y N)
-  have wP := natEq (W_succ (Γ := Γ) aP r y N)
-  have wN := natEq (W_succ (Γ := Γ) aN r y N)
-  have hρ : Γ ⊢[PRAAx] rho r N ≐ succ (pred (rho r N)) := pos_of_one_le (rho_pos r N)
-  have qq : ∀ (X : PTm n), Γ ⊢[PRAAx] rho r N * X ≐ pred (rho r N) * X + X := fun X =>
-    (congrMul hρ (.eqRefl X)).eqTrans (by ipra_ring)
-  have qP := natEq (qq (Mv aP y N))
-  have qN := natEq (qq (Mv aN y N))
-  have l1 := le_mul_mono (le_refl (rho r N))
-    (le_absd_l (Γ := Γ) (Mv aP y N + Wv aN r y N) (Mv aN y N + Wv aP r y N))
-  have l2 := le_mul_mono (le_refl (rho r N))
-    (le_absd_r (Γ := Γ) (Mv aP y N + Wv aN r y N) (Mv aN y N + Wv aP r y N))
-  have l3 := le_mul_mono (le_refl (pred (rho r N))) (le_absd_r (Γ := Γ) (Mv aP y N) (Mv aN y N))
-  have l4 := le_mul_mono (le_refl (pred (rho r N))) (le_absd_l (Γ := Γ) (Mv aP y N) (Mv aN y N))
-  refine absd_le ?_ ?_
-  · ipra_le sl l1 + sl l3 with mN + wP - mP - wN + qP - qN
-  · ipra_le sl l2 + sl l4 with mP + wN - mN - wP + qN - qP
+  have e (k : PTm n) : Γ ⊢[PRAAx] absd (Wv aN r y k + Mv aP y k) (Wv aP r y k + Mv aN y k) ≐
+      Eab aP aN r y k :=
+    WeightedBound.absd_congr (add_comm _ _) (add_comm _ _)
+  exact le_congr (e (succ N)) (congrAdd (congrMul (.eqRefl _) (e N))
+    (congrMul (.eqRefl _) (AbsDiff.absd_symm _ _)))
+    (absd_affine_bound (error_step_balance aN aP r y N))
 
 /-! ## The invariant -/
 
