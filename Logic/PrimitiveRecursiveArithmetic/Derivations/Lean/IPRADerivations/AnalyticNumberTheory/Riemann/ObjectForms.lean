@@ -137,22 +137,18 @@ private def raised (p : Fin 4 → PTm n) : Fin 4 → PTm (n+1) := fun i => Syn.s
   apply congrArg (app _)
   exact funext (Fin.cases rfl (fun _ => rfl))
 
+private theorem eqLeftIff {a b c : PTm n} (h : Prf PRAAx Γ (a ≐ b)) :
+    Prf PRAAx Γ (Fm.iff (a ≐ c) (b ≐ c)) :=
+  .iffI (.impI (h.wk.eqSymm.eqTrans Prf.hyp0)) (.impI (h.wk.eqTrans Prf.hyp0))
+
 private theorem atSuccessor (p : Fin 4 → PTm n) (j : PTm n) :
     Prf PRAAx Γ (Fm.iff (countAt f p (succ j) ≐ zero)
-      ((sample f p j ≐ zero) ⋏ (countAt f p j ≐ zero))) := by
-  have eqn := countS (Γ := Γ) f p j
-  have spec := Prf.andE₂ (specAt (Γ := Γ) (sample f p j) (countAt f p j))
-  apply Prf.iffI
-  · exact Prf.impI (Prf.iffMp spec.wk (Prf.eqTrans (Prf.eqSymm eqn.wk) Prf.hyp0))
-  · exact Prf.impI (Prf.eqTrans eqn.wk (Prf.iffMpr spec.wk Prf.hyp0))
+      ((sample f p j ≐ zero) ⋏ (countAt f p j ≐ zero))) :=
+  .iffTrans (eqLeftIff (countS f p j)) (specAt (sample f p j) (countAt f p j)).andE₂
 
 private theorem stationaryAt (p : Fin 4 → PTm n) (j : PTm n) :
-    Prf PRAAx Γ (Fm.iff (countAt f p (succ j) ≐ countAt f p j) (sample f p j ≐ zero)) := by
-  have eqn := countS (Γ := Γ) f p j
-  have spec := Prf.andE₁ (specAt (Γ := Γ) (sample f p j) (countAt f p j))
-  apply Prf.iffI
-  · exact Prf.impI (Prf.iffMp spec.wk (Prf.eqTrans (Prf.eqSymm eqn.wk) Prf.hyp0))
-  · exact Prf.impI (Prf.eqTrans eqn.wk (Prf.iffMpr spec.wk Prf.hyp0))
+    Prf PRAAx Γ (Fm.iff (countAt f p (succ j) ≐ countAt f p j) (sample f p j ≐ zero)) :=
+  .iffTrans (eqLeftIff (countS f p j)) (specAt (sample f p j) (countAt f p j)).andE₁
 
 /-- `advance k j` is the cutoff obtained by taking k successors from j. -/
 def advance (k j : PTm n) := app PacketLanguage.addR (Fin.cases k (fun _ => j))
@@ -224,19 +220,6 @@ def tests (form : Form) (p : Fin 4 → PTm n) : Fm PTm n :=
   | .eventual => .ex (.all (countAt f (raised ps) (advance (var 1) (succ (var 0))) ≐ zero))
   | .schedule lag => .all (countAt f ps (advance (app lag (fun _ => j)) (succ j)) ≐ zero)
 
-private theorem boundAt {form : Form} (p : Fin 4 → PTm n)
-    (h : Prf PRAAx Γ (tests f form p)) (j : PTm n) :
-    Prf PRAAx Γ (match form with
-      | .pointwise => sample f p j ≐ zero
-      | .prefixZero => countAt f p j ≐ zero
-      | .stationary => countAt f p (succ j) ≐ countAt f p j
-      | .invariant => (countAt f p j ≐ zero) ⟶ (countAt f p (succ j) ≐ zero)
-      | .noFirst => tests f .noFirst p
-      | .cofinal => tests f .cofinal p
-      | .eventual => tests f .eventual p
-      | .schedule lag => tests f (.schedule lag) p) := by
-  cases form <;> first | exact h | simpa [tests,raised] using Prf.allE j h
-
 private theorem allCongr {A B : Fm PTm (n+1)} (h : Prf PRAAx [] (Fm.iff A B)) :
     Prf PRAAx [] (Fm.iff (Fm.all A) (Fm.all B)) := by
   apply Prf.iffI
@@ -264,54 +247,24 @@ theorem upShiftTerm (σ : Fin n → PTm m) (t : PTm n) :
     subst (up σ) (Syn.shift t) = Syn.shift (subst σ t) := by
   simp [Syn.subst_shift, Syn.shift_subst]
 
-private theorem prefixToPoint (p : Fin 4 → PTm n) :
-    Prf PRAAx [] (tests f .prefixZero p ⟶ tests f .pointwise p) := by
-  apply Prf.impI
-  apply Prf.allI
-  have h := (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := tests f .prefixZero p)).shift
-  have h' : Prf PRAAx [(tests f .prefixZero p).shift] (tests f .prefixZero (raised p)) := by
-    unfold tests raised Fm.shift at h ⊢
-    simp only [List.map_cons,List.map_nil,Fm.subst_all,Fm.subst_eq,substCount,
-      subst_var, up_zero, PTm.subst_zero, upShiftTerm] at h ⊢
-    exact h
-  exact Prf.andE₁ (Prf.iffMp (atSuccessor f (raised p) (var 0))
-    (boundAt f (raised p) h' (succ (var 0))))
-
-private theorem pointToNoFirst (p : Fin 4 → PTm n) :
-    Prf PRAAx [] (tests f .pointwise p ⟶ tests f .noFirst p) := by
-  apply Prf.impI
-  apply Prf.impI
-  apply Prf.exE Prf.hyp0
-  exact Prf.impE (Prf.andE₂ Prf.hyp0) (Prf.allOpen (Prf.hyp1
-    (Ax := PRAAx) (Γ := []) (φ := tests f .pointwise p))).wk
-
-private theorem noFirstToInvariant (p : Fin 4 → PTm n) :
-    Prf PRAAx [] (tests f .noFirst p ⟶ tests f .invariant p) := by
-  apply Prf.impI
-  apply Prf.allI
-  apply Prf.impI
-  apply Prf.iffMpr (atSuccessor f (raised p) (var 0))
-  apply Prf.andI _ Prf.hyp0
-  apply Prf.orE (RHCounterexamples.zero_decidable _)
-  · exact Prf.hyp0
-  · apply Prf.botE _
-    let clean := countAt f (raised p) (var 0) ≐ zero
-    let fails := RHCounterexamples.neg (sample f (raised p) (var 0) ≐ zero)
-    have bad : Prf PRAAx [fails, clean, (tests f .noFirst p).shift] (clean ⋏ fails) :=
-      Prf.andI Prf.hyp1 Prf.hyp0
-    have noBad := (Prf.shift (Prf.hyp0 (Ax := PRAAx) (Γ := [])
-      (φ := tests f .noFirst p))).wk (ψ := clean)
-    have noBad := noBad.wk (ψ := fails)
-    apply Prf.impE noBad
-    apply Prf.exI (var 0)
-    simp only [Fm.subst_up_succ_inst]
-    exact bad
-
 private theorem prefixShift (p : Fin 4 → PTm n) :
     (tests f .prefixZero p).shift = tests f .prefixZero (raised p) := by
   unfold tests raised Fm.shift
   simp only [Fm.subst_all,Fm.subst_eq,substCount,subst_var,up_zero,PTm.subst_zero,upShiftTerm]
   rfl
+
+private theorem shiftedPrefixAt (p : Fin 4 → PTm n) (j : PTm (n+1)) :
+    Prf PRAAx [(tests f .prefixZero p).shift] (countAt f (raised p) j ≐ zero) := by
+  have h := (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := tests f .prefixZero p)).shift
+  rw [prefixShift] at h
+  change Prf PRAAx [(tests f .prefixZero p).shift]
+    (countAt f (fun i => Syn.shift (p i)) j ≐ zero)
+  simpa [tests, raised] using Prf.allE j h
+
+private theorem prefixToPoint (p : Fin 4 → PTm n) :
+    Prf PRAAx [] (tests f .prefixZero p ⟶ tests f .pointwise p) :=
+  .impI (.allI (.andE₁ (.iffMp (atSuccessor f (raised p) (var 0))
+    (shiftedPrefixAt f p (succ (var 0))))))
 
 private theorem pointShift (p : Fin 4 → PTm n) :
     (tests f .pointwise p).shift = tests f .pointwise (raised p) := by
@@ -326,9 +279,7 @@ private theorem prefixToCofinal (p : Fin 4 → PTm n) :
   apply Prf.exI zero
   simp only [Fm.subst_eq,substCount,substAdvance,PTm.subst_succ,PTm.subst_zero,subst_var,
     inst_zero,inst_one,raised,subst_inst_shift]
-  have h := (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := tests f .prefixZero p)).shift
-  rw [prefixShift] at h
-  exact boundAt f (raised p) h (advance zero (succ (var 0)))
+  exact shiftedPrefixAt f p (advance zero (succ (var 0)))
 
 private theorem cofinalToPoint (p : Fin 4 → PTm n) :
     Prf PRAAx [] (tests f .cofinal p ⟶ tests f .pointwise p) := by
@@ -345,9 +296,7 @@ private theorem prefixToEventual (p : Fin 4 → PTm n) :
   apply Prf.allI
   simp only [Fm.subst_eq,substCount,substAdvance,PTm.subst_succ,PTm.subst_zero,subst_var,
     up_zero,up_one,inst_zero,PTm.shift_zero,raised,upShiftTerm,subst_inst_shift]
-  have h := (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := tests f .prefixZero p)).shift
-  rw [prefixShift] at h
-  exact boundAt f (raised p) h (advance zero (succ (var 0)))
+  exact shiftedPrefixAt f p (advance zero (succ (var 0)))
 
 private theorem eventualToPoint (p : Fin 4 → PTm n) :
     Prf PRAAx [] (tests f .eventual p ⟶ tests f .pointwise p) := by
@@ -362,9 +311,7 @@ private theorem prefixToSchedule (p : Fin 4 → PTm n) (lag : PR 1) :
     Prf PRAAx [] (tests f .prefixZero p ⟶ tests f (.schedule lag) p) := by
   apply Prf.impI
   apply Prf.allI
-  have h := (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := tests f .prefixZero p)).shift
-  rw [prefixShift] at h
-  exact boundAt f (raised p) h (advance (app lag (fun _ => var 0)) (succ (var 0)))
+  exact shiftedPrefixAt f p (advance (app lag (fun _ => var 0)) (succ (var 0)))
 
 private theorem scheduleToPoint (p : Fin 4 → PTm n) (lag : PR 1) :
     Prf PRAAx [] (tests f (.schedule lag) p ⟶ tests f .pointwise p) := by
@@ -376,25 +323,6 @@ private theorem scheduleToPoint (p : Fin 4 → PTm n) (lag : PR 1) :
 /-- This lag samples the count at 1, 4, 9, 16, ... . -/
 def squareLag : PR 1 :=
   PacketLanguage.program ["j"] <| PacketLanguage.v "j" * PacketLanguage.v "j" + PacketLanguage.v "j"
-
-theorem equivalence (form : Form) (p : Fin 4 → PTm n) :
-    Prf PRAAx [] (Fm.iff (tests f .pointwise p) (tests f form p)) := by
-  have hi := pointToInvariant f p
-  have hc := invariantToPrefix f p
-  have hp := prefixToPoint f p
-  cases form with
-  | pointwise => exact Prf.iffRefl _
-  | schedule lag =>
-    exact Prf.iffI (Prf.impTrans hi (Prf.impTrans hc (prefixToSchedule f p lag)))
-      (scheduleToPoint f p lag)
-  | cofinal => exact Prf.iffI (Prf.impTrans hi (Prf.impTrans hc (prefixToCofinal f p))) (cofinalToPoint f p)
-  | eventual => exact Prf.iffI (Prf.impTrans hi (Prf.impTrans hc (prefixToEventual f p))) (eventualToPoint f p)
-  | prefixZero => exact Prf.iffI (Prf.impTrans hi hc) hp
-  | invariant => exact Prf.iffI hi (Prf.impTrans hc hp)
-  | stationary => exact Prf.iffSymm (allCongr (stationaryAt f (raised p) (var 0)))
-  | noFirst => exact Prf.iffI (pointToNoFirst f p) (Prf.impTrans (noFirstToInvariant f p)
-      (Prf.impTrans hc hp))
-
 
 /-- RH, GRH and ERH are closed with zero, one and four additional parameters. -/
 def RH (form : Form) : Fm PTm 0 := tests RiemannIPRA.excess form
@@ -417,18 +345,6 @@ private theorem pointGRH : GRH .pointwise = RiemannIPRA.GRH := by
 private theorem pointERH : ERH .pointwise = RiemannIPRA.ERH := by
   simp [ERH,tests,RiemannIPRA.ERH,RHHierarchy.ERHOf,RHHierarchy.atom,raised,sample,fields]
   rfl
-
-theorem rh_iff (form : Form) : Prf PRAAx [] (Fm.iff RiemannIPRA.RH (RH form)) := by
-  rw [← pointRH]
-  exact equivalence _ form _
-
-theorem grh_iff (form : Form) : Prf PRAAx [] (Fm.iff RiemannIPRA.GRH (GRH form)) := by
-  rw [← pointGRH]
-  exact allCongr (equivalence _ form _)
-
-theorem erh_iff (form : Form) : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH (ERH form)) := by
-  rw [← pointERH]
-  exact allCongr (allCongr (allCongr (allCongr (equivalence _ form _))))
 
 /-! ### Extracting an actual first failure -/
 
@@ -541,6 +457,42 @@ theorem failure_iff_first (p : Fin 4 → PTm n) :
     simp only [Fm.subst_up_succ_inst]
     exact Prf.andE₂ Prf.hyp0
 
+
+theorem equivalence (form : Form) (p : Fin 4 → PTm n) :
+    Prf PRAAx [] (Fm.iff (tests f .pointwise p) (tests f form p)) := by
+  have hi := pointToInvariant f p
+  have hc := invariantToPrefix f p
+  have hp := prefixToPoint f p
+  have prefixProof := Prf.impTrans hi hc
+  cases form with
+  | pointwise => exact Prf.iffRefl _
+  | schedule lag =>
+    exact Prf.iffI (Prf.impTrans prefixProof (prefixToSchedule f p lag))
+      (scheduleToPoint f p lag)
+  | cofinal => exact Prf.iffI (Prf.impTrans prefixProof (prefixToCofinal f p)) (cofinalToPoint f p)
+  | eventual => exact Prf.iffI (Prf.impTrans prefixProof (prefixToEventual f p)) (eventualToPoint f p)
+  | prefixZero => exact Prf.iffI prefixProof hp
+  | invariant => exact Prf.iffI hi (Prf.impTrans hc hp)
+  | stationary => exact Prf.iffSymm (allCongr (stationaryAt f (raised p) (var 0)))
+  | noFirst =>
+    have absent : Prf PRAAx [] (Fm.iff (tests f .pointwise p) (RHCounterexamples.neg (anyFailure f p))) :=
+      RHCounterexamples.no_counterexample (.binder (.matrix _))
+    have first := failure_iff_first f p
+    exact absent.iffTrans (.iffI
+      (.impI (.impTrans (Prf.ofNil first).andE₂ Prf.hyp0))
+      (.impI (.impTrans (Prf.ofNil first).andE₁ Prf.hyp0)))
+
+theorem rh_iff (form : Form) : Prf PRAAx [] (Fm.iff RiemannIPRA.RH (RH form)) := by
+  rw [← pointRH]
+  exact equivalence _ form _
+
+theorem grh_iff (form : Form) : Prf PRAAx [] (Fm.iff RiemannIPRA.GRH (GRH form)) := by
+  rw [← pointGRH]
+  exact allCongr (equivalence _ form _)
+
+theorem erh_iff (form : Form) : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH (ERH form)) := by
+  rw [← pointERH]
+  exact allCongr (allCongr (allCongr (allCongr (equivalence _ form _))))
 
 private theorem exCongr {A B : Fm PTm (n+1)} (h : Prf PRAAx [] (Fm.iff A B)) :
     Prf PRAAx [] (Fm.iff (Fm.ex A) (Fm.ex B)) := by
