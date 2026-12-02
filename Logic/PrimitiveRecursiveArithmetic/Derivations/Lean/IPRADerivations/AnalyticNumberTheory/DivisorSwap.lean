@@ -148,36 +148,20 @@ theorem row_sw (d Z : PTm n) :
 theorem col_sw {Z : PTm n} (hN : Γ ⊢[PRAAx] fstT Z ≐ succ (pred (fstT Z))) (e : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (colB (swB G))) (succ (fstT Z)) (pairT e Z) ≐
       (sg e * eqb (rem (fstT Z) e) zero) * inst3 G (quo (fstT Z) e) e Z := by
+  let transpose : PTm 3 := inst3 G (var 1) (var 0) (var 2)
+  have at_transpose {k : ℕ} (a b w : PTm k) : inst3 transpose a b w = inst3 G b a w := by
+    simp [transpose, inst3, Syn.subst_subst]
+    congr 1; funext i; fin_cases i <;> simp
+  have row := row_sw (Γ := Γ) transpose e Z
+  rw [at_transpose] at row
+  refine (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))).eqTrans row
+  rw [shift_pairT, inst2_colB, inst2_rowB]
+  refine (congrInst3 (swB G) (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans ?_
+  refine .eqTrans ?_ (congrInst3 (swB transpose) (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqSymm
+  rw [inst3_swB, inst3_swB, at_transpose]
   have hN' := shift_pos hN
   rw [show Syn.shift (fstT Z) = fstT (Syn.shift Z) by simp [Syn.shift]] at hN'
-  have sc : Γ ⊢[PRAAx] ap2 (sumF (colB (swB G))) (succ (fstT Z)) (pairT e Z) ≐
-      (sg e * eqb (rem (fstT Z) e) zero) * ap2 (sumF (dB (colB G))) (succ (fstT Z)) (pairT (quo (fstT Z) e) (pairT e Z)) := by
-    refine sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    rw [inst2_colB (swB G), inst2_dB]
-    simp only [shift_pairT]
-    have hc : Syn.shift (sg e * eqb (rem (fstT Z) e) zero) =
-        sg (Syn.shift e) * eqb (rem (fstT (Syn.shift Z)) (Syn.shift e)) zero := by simp [Syn.shift]
-    have hq : Syn.shift (quo (fstT Z) e) = quo (fstT (Syn.shift Z)) (Syn.shift e) := by simp [Syn.shift]
-    rw [hc, hq]
-    refine (congrInst3 _ (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans ?_
-    rw [inst3_swB]
-    refine (congrMul (zt_symm hN'.wk) (.eqRefl _)).eqTrans ?_
-    have r1 : (lt (var 0) (Syn.shift (succ (fstT Z))) :: Γ.map Fm.shift) ⊢[PRAAx]
-        inst2 (colB G) (var 0) (sndT (pairT (quo (fstT (Syn.shift Z)) (Syn.shift e)) (pairT (Syn.shift e) (Syn.shift Z)))) ≐
-          inst3 G (var 0) (Syn.shift e) (Syn.shift Z) := by
-      refine (congrInst2 (colB G) (.eqRefl _) (snd_pair _ _)).eqTrans ?_
-      rw [inst2_colB]
-      exact congrInst3 G (.eqRefl _) (fst_pair _ _) (snd_pair _ _)
-    refine .eqTrans ?_ (congrMul (.eqRefl _) (congrMul (congrEqb' (fst_pair _ _) (.eqRefl _)) r1)).eqSymm
-    ipra_ring
-  refine sc.eqTrans ?_
-  refine .orE (zero_or_succ e) ?_ ?_
-  · have s0 : ((e ≐ zero) :: Γ) ⊢[PRAAx] sg e ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    exact (zero_mul_l (zero_mul_l s0 _) _).eqTrans (zero_mul_l (zero_mul_l s0 _) _).eqSymm
-  · have he : ((e ≐ succ (pred e)) :: Γ) ⊢[PRAAx] e ≐ succ (pred e) := Prf.hyp0
-    refine congrMul (.eqRefl _) ((sum_delta (colB G) (quo_lt' he)).eqTrans ?_)
-    rw [inst2_colB]
-    exact congrInst3 G (.eqRefl _) (fst_pair _ _) (snd_pair _ _)
+  exact congrMul (zt_symm hN'.wk) (.eqRefl _)
 
 /-- The divisor involution with a parameter: `Σ_{d∣N} G(d, N/d, Z) = Σ_{d∣N} G(N/d, d, Z)` for `N = fst Z ≥ 1`. -/
 theorem div_swap_p {Z : PTm n} (hN : Γ ⊢[PRAAx] fstT Z ≐ succ (pred (fstT Z))) :
