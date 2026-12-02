@@ -160,8 +160,7 @@ theorem gev_sum_scale (h f : PTm 2) {N K x y : PTm k}
     (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst2 h (var 0) (Syn.shift y) ≐ Syn.shift K * inst2 f (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] ap2 (sumF h) N y ≐ K * ap2 (sumF f) N x := by
-  refine (sum_congr_bounded h (Foundations.EigenvalueBound.mB f) y (pairT K x) N (.allI (.impI ?_))).eqTrans
-    (Foundations.EigenvalueBound.sum_scale f N K x)
+  refine ga_sum_congr_scaled f h N K x y (.allI (.impI ?_))
   rw [shift_pairT]
   exact (Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans
     (Foundations.EigenvalueBound.mB_at f (var 0) (Syn.shift K) (Syn.shift x)).eqSymm
@@ -171,17 +170,14 @@ theorem gev_sum_scale2 (h f1 f2 : PTm 2) {N z K1 x1 K2 x2 : PTm k}
     (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ (inst2 h (var 0) (Syn.shift z) ≐
       Syn.shift K1 * inst2 f1 (var 0) (Syn.shift x1) + Syn.shift K2 * inst2 f2 (var 0) (Syn.shift x2)))) :
     Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ K1 * ap2 (sumF f1) N x1 + K2 * ap2 (sumF f2) N x2 := by
-  have hp' : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ (inst2 h (var 0) (Syn.shift z) ≐
-      inst2 (Foundations.EigenvalueBound.mB f1) (var 0) (Syn.shift (pairT K1 x1)) +
-        inst2 (Foundations.EigenvalueBound.mB f2) (var 0) (Syn.shift (pairT K2 x2)))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT]
-    exact (Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans (congrAdd
-      (Foundations.EigenvalueBound.mB_at f1 (var 0) (Syn.shift K1) (Syn.shift x1)).eqSymm
-      (Foundations.EigenvalueBound.mB_at f2 (var 0) (Syn.shift K2) (Syn.shift x2)).eqSymm)
-  exact (FactorialLambda.sum_add2 (Foundations.EigenvalueBound.mB f1) (Foundations.EigenvalueBound.mB f2) h
-    hp').eqTrans (congrAdd (Foundations.EigenvalueBound.sum_scale f1 N K1 x1)
-      (Foundations.EigenvalueBound.sum_scale f2 N K2 x2))
+  refine (FactorialLambda.sum_add2 (Foundations.EigenvalueBound.mB f1)
+    (Foundations.EigenvalueBound.mB f2) h (.allI (.impI ?_))).eqTrans
+      (congrAdd (Foundations.EigenvalueBound.sum_scale f1 N K1 x1)
+        (Foundations.EigenvalueBound.sum_scale f2 N K2 x2))
+  simp only [shift_pairT]
+  exact (Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans (congrAdd
+    (Foundations.EigenvalueBound.mB_at f1 (var 0) (Syn.shift K1) (Syn.shift x1)).eqSymm
+    (Foundations.EigenvalueBound.mB_at f2 (var 0) (Syn.shift K2) (Syn.shift x2)).eqSymm)
 
 /-! ## Target 1: the weighted mass of a product -/
 
@@ -239,24 +235,10 @@ theorem gev_row_hyp (w a b a' b' : PTm 2) {q t : PTm k}
         inst2 a (Syn.shift (var 0)) (Syn.shift (Syn.shift t)) * inst2 b (var 0) (Syn.shift (Syn.shift t)) +
         inst2 a' (Syn.shift (var 0)) (Syn.shift (Syn.shift t)) * inst2 b' (var 0) (Syn.shift (Syn.shift t)))) := by
   refine .allI (.impI ?_)
-  have hψ : (lt (var 0) (Syn.shift (Syn.shift q)) :: (lt (var 0) (Syn.shift q) :: Γ.map Fm.shift).map Fm.shift)
-      ⊢[PRAAx] (lt (var 1) (Syn.shift (Syn.shift q)) ⟶ (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-        (inst2 w (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-          inst2 a (var 1) (Syn.shift (Syn.shift t)) * inst2 b (var 0) (Syn.shift (Syn.shift t)) +
-          inst2 a' (var 1) (Syn.shift (Syn.shift t)) * inst2 b' (var 0) (Syn.shift (Syn.shift t))))) :=
-    hW.allOpen.wk.allOpen.wk
-  have h0 : (lt (var 0) (Syn.shift q) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift q) := Prf.hyp0
-  have h1 : (lt (var 0) (Syn.shift (Syn.shift q)) :: (lt (var 0) (Syn.shift q) :: Γ.map Fm.shift).map Fm.shift)
-      ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift (Syn.shift q)) := (Order.shift_lt h0).wk
-  have hx : (lt (var 0) (Syn.shift (Syn.shift q)) :: (lt (var 0) (Syn.shift q) :: Γ.map Fm.shift).map Fm.shift)
-      ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift q)) := by
-    rw [← gev_sh_var0]
-    exact h1
-  have hy : (lt (var 0) (Syn.shift (Syn.shift q)) :: (lt (var 0) (Syn.shift q) :: Γ.map Fm.shift).map Fm.shift)
-      ⊢[PRAAx] lt (var 0) (Syn.shift (Syn.shift q)) := Prf.hyp0
-  have hc := Prf.impE (Prf.impE hψ hx) hy
   rw [gev_sh_var0]
-  exact hc
+  refine .impE (.impE hW.allOpen.wk.allOpen.wk ?_) Prf.hyp0
+  rw [← gev_sh_var0]
+  exact (Order.shift_lt (Γ := lt (var 0) (Syn.shift q) :: Γ.map Fm.shift) Prf.hyp0).wk
 
 /-- A cell of the collapsed row splits under the separation hypothesis. -/
 theorem gev_pt_sep (f g w a b a' b' : PTm 2) {x y q u v t : PTm k}
@@ -282,26 +264,14 @@ theorem gev_col_sep (f g w a b a' b' : PTm 2) {x q u v t : PTm k}
     Γ ⊢[PRAAx] inst2 (oB (gaWPairB f g w)) x (pairT q (pairT q (pairT u (pairT v t)))) ≐
       ap2 (sumF (gaEvB g b)) q (pairT v t) * inst2 (gaEvB f a) x (pairT u t) +
         ap2 (sumF (gaEvB g b')) q (pairT v t) * inst2 (gaEvB f a') x (pairT u t) := by
-  have hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      (inst2 (rowB (gaWPairB f g w)) (var 0) (Syn.shift (pairT x (pairT q (pairT u (pairT v t))))) ≐
-        Syn.shift (inst2 f x u * inst2 a x t) * inst2 (gaEvB g b) (var 0) (Syn.shift (pairT v t)) +
-        Syn.shift (inst2 f x u * inst2 a' x t) * inst2 (gaEvB g b') (var 0) (Syn.shift (pairT v t)))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT, ga_sh_mul, ga_sh_inst2]
+  refine (oB_at (gaWPairB f g w) x q (pairT q (pairT u (pairT v t)))).eqTrans ?_
+  refine (gev_sum_scale2 (rowB (gaWPairB f g w)) (gaEvB g b) (gaEvB g b')
+    (K1 := inst2 f x u * inst2 a x t) (x1 := pairT v t)
+    (K2 := inst2 f x u * inst2 a' x t) (x2 := pairT v t) (.allI (.impI ?_))).eqTrans ?_
+  · simp only [shift_pairT, ga_sh_mul, ga_sh_inst2]
     exact gev_pt_sep f g w a b a' b' (Prf.impE hX.allOpen.wk Prf.hyp0)
-  have h2 : Γ ⊢[PRAAx] ap2 (sumF (rowB (gaWPairB f g w))) q (pairT x (pairT q (pairT u (pairT v t)))) ≐
-      (inst2 f x u * inst2 a x t) * ap2 (sumF (gaEvB g b)) q (pairT v t) +
-        (inst2 f x u * inst2 a' x t) * ap2 (sumF (gaEvB g b')) q (pairT v t) :=
-    gev_sum_scale2 (rowB (gaWPairB f g w)) (gaEvB g b) (gaEvB g b') (N := q)
-      (z := pairT x (pairT q (pairT u (pairT v t)))) (K1 := inst2 f x u * inst2 a x t) (x1 := pairT v t)
-      (K2 := inst2 f x u * inst2 a' x t) (x2 := pairT v t) hp
-  have h3 : Γ ⊢[PRAAx] (inst2 f x u * inst2 a x t) * ap2 (sumF (gaEvB g b)) q (pairT v t) +
-        (inst2 f x u * inst2 a' x t) * ap2 (sumF (gaEvB g b')) q (pairT v t) ≐
-      ap2 (sumF (gaEvB g b)) q (pairT v t) * inst2 (gaEvB f a) x (pairT u t) +
-        ap2 (sumF (gaEvB g b')) q (pairT v t) * inst2 (gaEvB f a') x (pairT u t) :=
-    congrAdd ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) (gev_ev_at f a x u t).eqSymm))
+  · exact congrAdd ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) (gev_ev_at f a x u t).eqSymm))
       ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) (gev_ev_at f a' x u t).eqSymm))
-  exact (oB_at (gaWPairB f g w) x q (pairT q (pairT u (pairT v t)))).eqTrans (h2.eqTrans h3)
 
 /-- Target 1 under a separable weight: if `w(x y mod q) = a(x) b(y) + a'(x) b'(y)` for `x, y < q`, then
 `Σ_c (f ∗ g)(c) w(c) = (Σ f a)(Σ g b) + (Σ f a')(Σ g b')`. With `hmP` (`w = a = b = χ⁺`, `a' = b' = χ⁻`)
@@ -316,21 +286,13 @@ theorem ga_eval_sep (f g w a b a' b' : PTm 2) {q u v t : PTm k} (hq : Γ ⊢[PRA
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB (gaMulB f g) w)) q (pairT (gaPar q u v) t) ≐
       ap2 (sumF (gaEvB f a)) q (pairT u t) * ap2 (sumF (gaEvB g b)) q (pairT v t) +
         ap2 (sumF (gaEvB f a')) q (pairT u t) * ap2 (sumF (gaEvB g b')) q (pairT v t) := by
-  refine (ga_weighted_mass f g w (u := u) (v := v) (t := t) hq).eqTrans ?_
-  have hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      (inst2 (oB (gaWPairB f g w)) (var 0) (Syn.shift (pairT q (pairT q (pairT u (pairT v t))))) ≐
-        Syn.shift (ap2 (sumF (gaEvB g b)) q (pairT v t)) * inst2 (gaEvB f a) (var 0) (Syn.shift (pairT u t)) +
-        Syn.shift (ap2 (sumF (gaEvB g b')) q (pairT v t)) * inst2 (gaEvB f a') (var 0) (Syn.shift (pairT u t)))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT, ga_sh_ap2]
-    exact gev_col_sep f g w a b a' b' (gev_row_hyp w a b a' b' hW)
-  have hs : Γ ⊢[PRAAx] ap2 (sumF (oB (gaWPairB f g w))) q (pairT q (pairT q (pairT u (pairT v t)))) ≐
-      ap2 (sumF (gaEvB g b)) q (pairT v t) * ap2 (sumF (gaEvB f a)) q (pairT u t) +
-        ap2 (sumF (gaEvB g b')) q (pairT v t) * ap2 (sumF (gaEvB f a')) q (pairT u t) :=
-    gev_sum_scale2 (oB (gaWPairB f g w)) (gaEvB f a) (gaEvB f a') (N := q)
-      (z := pairT q (pairT q (pairT u (pairT v t)))) (K1 := ap2 (sumF (gaEvB g b)) q (pairT v t))
-      (x1 := pairT u t) (K2 := ap2 (sumF (gaEvB g b')) q (pairT v t)) (x2 := pairT u t) hp
-  exact hs.eqTrans (congrAdd (mul_comm _ _) (mul_comm _ _))
+  refine (ga_weighted_mass f g w hq).eqTrans ?_
+  refine (gev_sum_scale2 (oB (gaWPairB f g w)) (gaEvB f a) (gaEvB f a')
+    (K1 := ap2 (sumF (gaEvB g b)) q (pairT v t)) (x1 := pairT u t)
+    (K2 := ap2 (sumF (gaEvB g b')) q (pairT v t)) (x2 := pairT u t) (.allI (.impI ?_))).eqTrans
+      (congrAdd (mul_comm _ _) (mul_comm _ _))
+  simp only [shift_pairT, ga_sh_ap2]
+  exact gev_col_sep f g w a b a' b' (gev_row_hyp w a b a' b' hW)
 
 /-! ## Target 3: the unit -/
 
@@ -338,19 +300,12 @@ theorem ga_eval_sep (f g w a b a' b' : PTm 2) {q u v t : PTm k} (hq : Γ ⊢[PRA
 theorem gev_unit_mass (w : PTm 2) {q t V : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
     (hw : Γ ⊢[PRAAx] inst2 w (rem (succ zero) q) t ≐ V) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaIdB w)) q (pairT q t) ≐ V := by
-  have hr : Γ ⊢[PRAAx] lt (rem (succ zero) q) q := rem_lt (succ zero) q hq
-  have hz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶ (neg (Syn.shift (rem (succ zero) q) ≐ var 0) ⟶
-      (inst2 (gaEvB gaIdB w) (var 0) (Syn.shift (pairT q t)) ≐ zero))) := by
-    simp only [shift_pairT, ga_sh_rem, ga_sh_one]
-    refine .allI (.impI (.impI ?_))
-    have hne : (neg (rem (succ zero) (Syn.shift q) ≐ var 0) :: lt (var 0) (Syn.shift q) :: Γ.map Fm.shift)
-        ⊢[PRAAx] neg (rem (succ zero) (Syn.shift q) ≐ var 0) := Prf.hyp0
+  refine (ga_sum_single (gaEvB gaIdB w) (rem_lt (succ zero) q hq) (.allI (.impI (.impI ?_)))).eqTrans ?_
+  · simp only [shift_pairT, ga_sh_rem, ga_sh_one]
     exact (gev_id_ev w (var 0) (Syn.shift q) (Syn.shift t)).eqTrans
-      (mul_eq_zero_of_left (eqb_of_ne (Order.ne_symm hne)))
-  have hc : Γ ⊢[PRAAx] inst2 (gaEvB gaIdB w) (rem (succ zero) q) (pairT q t) ≐ V :=
-    (gev_id_ev w (rem (succ zero) q) q t).eqTrans
+      (mul_eq_zero_of_left (eqb_of_ne (Order.ne_symm Prf.hyp0)))
+  · exact (gev_id_ev w (rem (succ zero) q) q t).eqTrans
       ((congrMul (eqb_of_eq (.eqRefl _)) hw).eqTrans (one_mul _))
-  exact (ga_sum_single (gaEvB gaIdB w) hr hz).eqTrans hc
 
 /-- `Σ_{c<q} 0 · w(c, t) = 0`. -/
 theorem gev_zero_mass (w : PTm 2) (q u t : PTm k) :
@@ -446,14 +401,11 @@ theorem ga_eval_le_norm (fp fm χp χm : PTm 2) {q u t : PTm k}
     (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
       le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) (succ zero))) :
     Γ ⊢[PRAAx] le (absd (evP fp fm χp χm q u t) (evM fp fm χp χm q u t)) (gaNorm fp fm q u) := by
-  have h1 := absd_sum (Γ := Γ) (gaEvPB fp fm χp χm) (gaEvMB fp fm χp χm) q (pairT u t)
-  have h2 : Γ ⊢[PRAAx] le (ap2 (sumF (adB (gaEvPB fp fm χp χm) (gaEvMB fp fm χp χm))) q (pairT u t))
-      (ap2 (sumF (adB fp fm)) q u) := by
-    refine sum_le_params (adB (gaEvPB fp fm χp χm) (gaEvMB fp fm χp χm)) (adB fp fm) (pairT u t) u q
-      (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact gev_term_le fp fm χp χm (Prf.impE hb.allOpen.wk Prf.hyp0)
-  exact le_trans h1 h2
+  refine le_trans (absd_sum (gaEvPB fp fm χp χm) (gaEvMB fp fm χp χm) q (pairT u t))
+    (sum_le_params (adB (gaEvPB fp fm χp χm) (gaEvMB fp fm χp χm)) (adB fp fm) (pairT u t) u q
+      (.allI (.impI ?_)))
+  simp only [shift_pairT]
+  exact gev_term_le fp fm χp χm (Prf.impE hb.allOpen.wk Prf.hyp0)
 
 /-! ## Target 2: evaluation is multiplicative -/
 

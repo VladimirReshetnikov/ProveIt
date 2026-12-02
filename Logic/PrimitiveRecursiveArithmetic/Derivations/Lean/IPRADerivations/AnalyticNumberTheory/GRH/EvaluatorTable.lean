@@ -289,12 +289,8 @@ theorem et_unit_at (c q : PTm k) : Γ ⊢[PRAAx] inst2 gaUnitB c q ≐ eqb (gcd 
   exact .eqRefl _
 
 /-- `[a = b]² = [a = b]`. -/
-theorem et_bit_sq (a b : PTm k) : Γ ⊢[PRAAx] eqb a b * eqb a b ≐ eqb a b := by
-  refine .orE (Common.eqb_zero_or_one a b) ?_ ?_
-  · have h : ((eqb a b ≐ zero) :: Γ) ⊢[PRAAx] eqb a b ≐ zero := Prf.hyp0
-    exact (mul_eq_zero_of_left (b := eqb a b) h).eqTrans h.eqSymm
-  · have h : ((eqb a b ≐ one) :: Γ) ⊢[PRAAx] eqb a b ≐ one := Prf.hyp0
-    exact (congrMul h h).eqTrans ((one_mul (succ zero)).eqTrans h.eqSymm)
+theorem et_bit_sq (a b : PTm k) : Γ ⊢[PRAAx] eqb a b * eqb a b ≐ eqb a b :=
+  Common.mul_self_eq_of_zero_or_one (Common.eqb_zero_or_one a b)
 
 /-- A bit is idempotent as a factor: `[a = b] X = [a = b] ([a = b] X)`. -/
 theorem et_bit_idem (a b X : PTm k) : Γ ⊢[PRAAx] eqb a b * X ≐ eqb a b * (eqb a b * X) :=
@@ -332,21 +328,12 @@ theorem et_wcell_pt (W χ : PTm 2) (n c q y t : PTm k) :
 theorem et_wcoef (W χ : PTm 2) (c N q y t : PTm k) :
     Γ ⊢[PRAAx] inst2 (gaEvB (tabB W) χ) c (pairT (pairT N (pairT q y)) t) ≐
       inst2 (oB (tabWCellB W χ)) c (pairT N (pairT q (pairT y t))) := by
-  have e1 : Γ ⊢[PRAAx] inst2 (gaEvB (tabB W) χ) c (pairT (pairT N (pairT q y)) t) ≐
-      ap2 (sumF (rowB (tabCellB W))) N (pairT c (pairT q y)) * inst2 χ c t :=
-    (gev_ev_at (tabB W) χ c (pairT N (pairT q y)) t).eqTrans (congrMul (et_tab_at W c N q y) (.eqRefl _))
-  have hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      (inst2 (rowB (tabWCellB W χ)) (var 0) (Syn.shift (pairT c (pairT q (pairT y t)))) ≐
-        Syn.shift (inst2 χ c t) * inst2 (rowB (tabCellB W)) (var 0) (Syn.shift (pairT c (pairT q y))))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT, ga_sh_inst2]
-    exact et_wcell_pt W χ (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift y) (Syn.shift t)
-  have e2 : Γ ⊢[PRAAx] inst2 (oB (tabWCellB W χ)) c (pairT N (pairT q (pairT y t))) ≐
-      inst2 χ c t * ap2 (sumF (rowB (tabCellB W))) N (pairT c (pairT q y)) :=
-    (oB_at (tabWCellB W χ) c N (pairT q (pairT y t))).eqTrans
-      (gev_sum_scale (rowB (tabWCellB W χ)) (rowB (tabCellB W)) (N := N) (K := inst2 χ c t)
-        (x := pairT c (pairT q y)) (y := pairT c (pairT q (pairT y t))) hp)
-  exact e1.eqTrans ((mul_comm _ _).eqTrans e2.eqSymm)
+  refine (gev_ev_at (tabB W) χ c (pairT N (pairT q y)) t).eqTrans
+    ((congrMul (et_tab_at W c N q y) (.eqRefl _)).eqTrans ((mul_comm _ _).eqTrans (.eqSymm ?_)))
+  refine (oB_at (tabWCellB W χ) c N (pairT q (pairT y t))).eqTrans
+    (gev_sum_scale (rowB (tabWCellB W χ)) (rowB (tabCellB W)) (.allI (.impI ?_)))
+  simp only [shift_pairT, ga_sh_inst2]
+  exact et_wcell_pt W χ (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift y) (Syn.shift t)
 
 /-- A residue-table column is supported at the residue of its index. -/
 private theorem et_collapse_column (B : PTm 3) {n q z : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
@@ -369,26 +356,24 @@ theorem et_wcol (W χ : PTm 2) {n q y t : PTm k} (hq : Γ ⊢[PRAAx] le (succ ze
   · exact (et_wcell_col W χ (rem (succ n) q) n q y t).eqTrans
       ((congrMul (congrMul (.eqRefl _) (et_select_self _ _)) (.eqRefl _)).eqTrans (et_ser_at W χ n q y t).eqSymm)
 
+/-- Exchange the two sums, then replace the sum of each column by its value. -/
+private theorem et_sum_columns (B : PTm 3) (f : PTm 2) (q N z v : PTm k)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 (pB B) (var 0) (Syn.shift (pairT q z)) ≐ inst2 f (var 0) (Syn.shift v)))) :
+    Γ ⊢[PRAAx] ap2 (sumF (oB B)) q (pairT N z) ≐ ap2 (sumF f) N v :=
+  (fubini B q N z).eqTrans (sum_congr_bounded (pB B) f (pairT q z) v N h)
+
 /-- `Σ_{c<q} A(c) χ(c, t) = Σ_{n<N} [gcd(n+1, q) = 1] W(n+1, y) χ((n+1) mod q, t)` for `q ≥ 1`. -/
 theorem tab_weighted (W χ : PTm 2) {N q y t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB (tabB W) χ)) q (pairT (tabPar N q y) t) ≐
       ap2 (sumF (tabSerB W χ)) N (pairT q (pairT y t)) := by
-  have h1 : Γ ⊢[PRAAx] ap2 (sumF (gaEvB (tabB W) χ)) q (pairT (pairT N (pairT q y)) t) ≐
-      ap2 (sumF (oB (tabWCellB W χ))) q (pairT N (pairT q (pairT y t))) := by
-    refine sum_congr_bounded (gaEvB (tabB W) χ) (oB (tabWCellB W χ)) (pairT (pairT N (pairT q y)) t)
-      (pairT N (pairT q (pairT y t))) q (.allI (.impI ?_))
-    simp only [shift_pairT]
+  refine (sum_congr_bounded (gaEvB (tabB W) χ) (oB (tabWCellB W χ)) (pairT (tabPar N q y) t)
+    (pairT N (pairT q (pairT y t))) q (.allI (.impI ?_))).eqTrans
+      (et_sum_columns (tabWCellB W χ) (tabSerB W χ) q N _ _ (.allI (.impI ?_)))
+  · simp only [tabPar, shift_pairT]
     exact et_wcoef W χ (var 0) (Syn.shift N) (Syn.shift q) (Syn.shift y) (Syn.shift t)
-  have h2 : Γ ⊢[PRAAx] ap2 (sumF (oB (tabWCellB W χ))) q (pairT N (pairT q (pairT y t))) ≐
-      ap2 (sumF (pB (tabWCellB W χ))) N (pairT q (pairT q (pairT y t))) :=
-    fubini (tabWCellB W χ) q N (pairT q (pairT y t))
-  have h3 : Γ ⊢[PRAAx] ap2 (sumF (pB (tabWCellB W χ))) N (pairT q (pairT q (pairT y t))) ≐
-      ap2 (sumF (tabSerB W χ)) N (pairT q (pairT y t)) := by
-    refine sum_congr_bounded (pB (tabWCellB W χ)) (tabSerB W χ) (pairT q (pairT q (pairT y t)))
-      (pairT q (pairT y t)) N (.allI (.impI ?_))
-    simp only [shift_pairT]
+  · simp only [shift_pairT]
     exact et_wcol W χ (Order.shift_one_le hq).wk
-  exact h1.eqTrans (h2.eqTrans h3)
 
 /-- `evP (A, 0) = Σ_c A(c) χ⁺(c, t)`. -/
 theorem et_tab_evP (W χp χm : PTm 2) (N q y t : PTm k) :
@@ -436,16 +421,9 @@ theorem et_mass_col (W : PTm 2) {n q y : PTm k} (hq : Γ ⊢[PRAAx] le (succ zer
 /-- Target 1, the mass: `Σ_{c<q} A(c) = Σ_{n<N} [gcd(n+1, q) = 1] W(n+1, y)` for `q ≥ 1`. -/
 theorem tab_mass (W : PTm 2) {N q y : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) :
     Γ ⊢[PRAAx] ap2 (sumF (tabB W)) q (tabPar N q y) ≐ ap2 (sumF (tabMassB W)) N (pairT q y) := by
-  have h1 : Γ ⊢[PRAAx] ap2 (sumF (oB (tabCellB W))) q (pairT N (pairT q y)) ≐
-      ap2 (sumF (pB (tabCellB W))) N (pairT q (pairT q y)) :=
-    fubini (tabCellB W) q N (pairT q y)
-  have h2 : Γ ⊢[PRAAx] ap2 (sumF (pB (tabCellB W))) N (pairT q (pairT q y)) ≐
-      ap2 (sumF (tabMassB W)) N (pairT q y) := by
-    refine sum_congr_bounded (pB (tabCellB W)) (tabMassB W) (pairT q (pairT q y)) (pairT q y) N
-      (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact et_mass_col W (Order.shift_one_le hq).wk
-  exact h1.eqTrans h2
+  refine et_sum_columns (tabCellB W) (tabMassB W) q N _ _ (.allI (.impI ?_))
+  simp only [shift_pairT]
+  exact et_mass_col W (Order.shift_one_le hq).wk
 
 /-! ## Target 2: the table vanishes off the units -/
 
@@ -481,19 +459,11 @@ theorem et_row_unit (W : PTm 2) {c n q y : PTm k} (hq : Γ ⊢[PRAAx] le (succ z
 /-- `A(c) = S(c) · A(c)` for `q ≥ 1`. -/
 theorem et_tab_unit_factor (W : PTm 2) {c N q y : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) :
     Γ ⊢[PRAAx] inst2 (tabB W) c (pairT N (pairT q y)) ≐ inst2 gaUnitB c q * inst2 (tabB W) c (pairT N (pairT q y)) := by
-  have e := et_tab_at (Γ := Γ) W c N q y
-  have hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      (inst2 (rowB (tabCellB W)) (var 0) (Syn.shift (pairT c (pairT q y))) ≐
-        Syn.shift (inst2 gaUnitB c q) * inst2 (rowB (tabCellB W)) (var 0) (Syn.shift (pairT c (pairT q y))))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT, ga_sh_inst2]
-    exact et_row_unit W (c := Syn.shift c) (n := var 0) (q := Syn.shift q) (y := Syn.shift y)
-      (Order.shift_one_le hq).wk
-  have s : Γ ⊢[PRAAx] ap2 (sumF (rowB (tabCellB W))) N (pairT c (pairT q y)) ≐
-      inst2 gaUnitB c q * ap2 (sumF (rowB (tabCellB W))) N (pairT c (pairT q y)) :=
-    gev_sum_scale (rowB (tabCellB W)) (rowB (tabCellB W)) (N := N) (K := inst2 gaUnitB c q)
-      (x := pairT c (pairT q y)) (y := pairT c (pairT q y)) hp
-  exact e.eqTrans (s.eqTrans (congrMul (.eqRefl _) e.eqSymm))
+  have read := et_tab_at (Γ := Γ) W c N q y
+  refine read.eqTrans ((gev_sum_scale (rowB (tabCellB W)) (rowB (tabCellB W)) (K := inst2 gaUnitB c q)
+    (.allI (.impI ?_))).eqTrans (congrMul (.eqRefl _) read.eqSymm))
+  simp only [shift_pairT, ga_sh_inst2]
+  exact et_row_unit W (Order.shift_one_le hq).wk
 
 /-- `A(c) = 0` when `gcd(c, q) ≠ 1`. -/
 theorem et_tab_zero (W : PTm 2) {c N q y : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
@@ -507,12 +477,7 @@ theorem tab_off_units (W : PTm 2) {N q y : PTm k} (hq : Γ ⊢[PRAAx] le (succ z
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶ (neg (gcd (var 0) (Syn.shift q) ≐ succ zero) ⟶
       (inst2 (tabB W) (var 0) (Syn.shift (tabPar N q y)) ≐ zero))) := by
   rw [et_sh_tabPar]
-  refine .allI (.impI (.impI ?_))
-  let Δ : List (Fm PTm (k + 1)) :=
-    neg (gcd (var 0) (Syn.shift q) ≐ succ zero) :: lt (var 0) (Syn.shift q) :: Γ.map Fm.shift
-  have hq' : Δ ⊢[PRAAx] le (succ zero) (Syn.shift q) := (Order.shift_one_le hq).wk.wk
-  have hc : Δ ⊢[PRAAx] neg (gcd (var 0) (Syn.shift q) ≐ succ zero) := Prf.hyp0
-  exact et_tab_zero W (c := var 0) (N := Syn.shift N) (y := Syn.shift y) hq' hc
+  exact .allI (.impI (.impI (et_tab_zero W (Order.shift_one_le hq).wk.wk Prf.hyp0)))
 
 /-! ## The regularized vector: reading and linearity -/
 
@@ -592,31 +557,17 @@ theorem reg_lin_pos (W χ : PTm 2) (N q y a b t : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB (regPB W) χ)) q (pairT (regPar N q y a b) t) ≐
       regKt q b * ap2 (sumF (gaEvB (tabB W) χ)) q (pairT (tabPar N q y) t) +
         regKp W N q y b * ap2 (sumF (gaEvB gaUnitB χ)) q (pairT q t) := by
-  have hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      (inst2 (gaEvB (regPB W) χ) (var 0) (Syn.shift (pairT (regPar N q y a b) t)) ≐
-        Syn.shift (regKt q b) * inst2 (gaEvB (tabB W) χ) (var 0) (Syn.shift (pairT (tabPar N q y) t)) +
-        Syn.shift (regKp W N q y b) * inst2 (gaEvB gaUnitB χ) (var 0) (Syn.shift (pairT q t)))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT, et_sh_regPar, et_sh_tabPar, et_sh_Kt, et_sh_Kp]
-    exact et_pos_pt W χ (var 0) (Syn.shift N) (Syn.shift q) (Syn.shift y) (Syn.shift a) (Syn.shift b)
-      (Syn.shift t)
-  exact gev_sum_scale2 (gaEvB (regPB W) χ) (gaEvB (tabB W) χ) (gaEvB gaUnitB χ) (N := q)
-    (z := pairT (regPar N q y a b) t) (K1 := regKt q b) (x1 := pairT (tabPar N q y) t)
-    (K2 := regKp W N q y b) (x2 := pairT q t) hp
+  refine gev_sum_scale2 (gaEvB (regPB W) χ) (gaEvB (tabB W) χ) (gaEvB gaUnitB χ) (.allI (.impI ?_))
+  simp only [shift_pairT, et_sh_regPar, et_sh_tabPar, et_sh_Kt, et_sh_Kp]
+  exact et_pos_pt W χ (var 0) (Syn.shift N) (Syn.shift q) (Syn.shift y) (Syn.shift a) (Syn.shift b) (Syn.shift t)
 
 /-- Linearity, negative part: `Σ_c Ũ⁻(c) χ(c) = q (2b ∸ a) ΣA · Σ_c S(c) χ(c)`. -/
 theorem reg_lin_neg (W χ : PTm 2) (N q y a b t : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB (regMB W) χ)) q (pairT (regPar N q y a b) t) ≐
       regKm W N q y a b * ap2 (sumF (gaEvB gaUnitB χ)) q (pairT q t) := by
-  have hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      (inst2 (gaEvB (regMB W) χ) (var 0) (Syn.shift (pairT (regPar N q y a b) t)) ≐
-        Syn.shift (regKm W N q y a b) * inst2 (gaEvB gaUnitB χ) (var 0) (Syn.shift (pairT q t)))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT, et_sh_regPar, et_sh_Km]
-    exact et_neg_pt W χ (var 0) (Syn.shift N) (Syn.shift q) (Syn.shift y) (Syn.shift a) (Syn.shift b)
-      (Syn.shift t)
-  exact gev_sum_scale (gaEvB (regMB W) χ) (gaEvB gaUnitB χ) (N := q) (K := regKm W N q y a b)
-    (x := pairT q t) (y := pairT (regPar N q y a b) t) hp
+  refine gev_sum_scale (gaEvB (regMB W) χ) (gaEvB gaUnitB χ) (.allI (.impI ?_))
+  simp only [shift_pairT, et_sh_regPar, et_sh_Km]
+  exact et_neg_pt W χ (var 0) (Syn.shift N) (Syn.shift q) (Syn.shift y) (Syn.shift a) (Syn.shift b) (Syn.shift t)
 
 /-- Both parts of the regularized evaluation use the same weighted sum expansion. -/
 private theorem reg_eval_linear (W χ ψ : PTm 2) (N q y a b t : PTm k) :
