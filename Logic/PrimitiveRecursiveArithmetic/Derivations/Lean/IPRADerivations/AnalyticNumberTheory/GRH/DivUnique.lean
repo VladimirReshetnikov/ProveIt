@@ -199,14 +199,9 @@ theorem top_term {p u e D s i : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD : 
         (zero_mul _)
     · -- `i < s`: the index `(s + e) − i` lies above `e`.
       have hi : ((lt i s) :: (neg (s ≐ i)) :: Γ) ⊢[PRAAx] lt i s := Prf.hyp0
-      have e₁ := eq_add_of_le (le_of_lt hi)
-      have hm : ((lt i s) :: (neg (s ≐ i)) :: Γ) ⊢[PRAAx] monus (s + e) i ≐ monus s i + e :=
-        Common.monus_of_eq (by ipra_lc natEq e₁)
-      have h1 := Common.one_le_monus_of_lt i s hi
-      have hlt : ((lt i s) :: (neg (s ≐ i)) :: Γ) ⊢[PRAAx] lt e (monus s i + e) := by
-        show _ ⊢[PRAAx] le (succ e) (monus s i + e)
-        ipra_le sl h1
-      exact (congrMul (.eqRefl _) (full_above hp2.wk.wk hD.wk.wk (lt_congr (.eqRefl _) hm.eqSymm hlt))).eqTrans
+      have shifted : ((lt i s) :: (neg (s ≐ i)) :: Γ) ⊢[PRAAx] lt (i + e) (s + e) :=
+        le_congr (succ_add i e) (.eqRefl _) (add_le_add_right e hi)
+      exact (congrMul (.eqRefl _) (full_above hp2.wk.wk hD.wk.wk (lt_monus_of_add_lt shifted))).eqTrans
         (mul_zero _)
 
 /-- `(u · F)_{s+e} = u_s` over the naturals, for `u` with no coefficient strictly between `s` and `N`

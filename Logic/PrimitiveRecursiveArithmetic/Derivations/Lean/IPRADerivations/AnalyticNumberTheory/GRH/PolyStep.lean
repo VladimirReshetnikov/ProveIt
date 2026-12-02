@@ -139,9 +139,10 @@ theorem stepVal_lib (p d D R s c j : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p
 /-- At `t = s + d`, with `c` the coefficient of `R` at `t`, the new coefficient is `0`. -/
 theorem step_top (p d D R s : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) :
     Γ ⊢[PRAAx] stepVal p d D R s (coef p R (s + d)) (s + d) ≐ zero := by
-  have hc : Γ ⊢[PRAAx] lt (coef p R (s + d)) p := coef_lt p R (s + d) hp
-  have hb : Γ ⊢[PRAAx] leBit s (s + d) ≐ succ zero := leBit_of_le (le_add_right s d)
-  have hd : Γ ⊢[PRAAx] monus (s + d) s ≐ d := (congrMonus (add_comm _ _) (.eqRefl _)).eqTrans (add_monus _ _)
+  let c := coef p R (s + d)
+  have hc := coef_lt p R (s + d) hp
+  have hb := leBit_of_le (le_add_right (Γ := Γ) s d)
+  have hd := add_monus' (Γ := Γ) d s
   have hD : Γ ⊢[PRAAx] app PacketPolynomial.monicAt (four p d D (monus (s + d) s)) ≐ succ zero :=
     (congrApp PacketPolynomial.monicAt (fun i => by
       rcases casesFour i with h | h | h | h <;> subst i
@@ -149,31 +150,25 @@ theorem step_top (p d D R s : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) :
       · exact .eqRefl _
       · exact .eqRefl _
       · exact hd)).eqTrans (monic_top p d D)
-  -- `c + (p − c)·1·1 = p`, and `p rem p = 0`.
-  have hsum : Γ ⊢[PRAAx]
-      coef p R (s + d) + monus p (coef p R (s + d)) * leBit s (s + d) *
-        app PacketPolynomial.monicAt (four p d D (monus (s + d) s)) ≐ p := by
-    have em := eq_add_of_le (le_of_lt hc)
-    refine (congrAdd (.eqRefl _) (congrMul (congrMul (.eqRefl _) hb) hD)).eqTrans ?_
-    ipra_lc natEq em.eqSymm
-  have hpp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le hp
-  have hself : Γ ⊢[PRAAx] rem p p ≐ zero := by
-    have e : Γ ⊢[PRAAx] p ≐ p * succ zero + zero := by ipra_ring
-    exact Prf.andE₂ (div_mod_unique_at hpp e (Order.zero_lt_of_eq_succ hpp))
-  exact (stepVal_lib p d D R s _ _ hp).eqTrans ((congrAp2 remF hsum (.eqRefl _)).eqTrans hself)
+  have correction := (congrMul ((congrMul (.eqRefl (monus p c)) hb).eqTrans (Common.mul_one_right _)) hD).eqTrans
+    (Common.mul_one_right _)
+  have hsum := (congrAdd (.eqRefl c) correction).eqTrans (eq_add_of_le (le_of_lt hc)).eqSymm
+  have hself := (pmod_eq_rem p p hp).eqSymm.eqTrans (pmod_self hp)
+  exact (stepVal_lib p d D R s c (s + d) hp).eqTrans ((congrAp2 remF hsum (.eqRefl _)).eqTrans hself)
+
+/-- Removing the same shift from the cutoff and index preserves the strict bound. -/
+theorem lt_monus_of_add_lt {s d j : PTm k} (h : Γ ⊢[PRAAx] lt (s + d) j) :
+    Γ ⊢[PRAAx] lt d (monus j s) := by
+  have hs := le_trans (le_add_right s d) (le_of_lt h)
+  have lower := (congrSucc (add_comm (Γ := Γ) s d)).eqTrans (succ_add d s).eqSymm
+  have upper := (eq_add_of_le hs).eqTrans (add_comm _ _)
+  exact le_of_add_le_add_right (le_congr lower upper h)
 
 /-- Above `t = s + d` the coefficients are those of `R`. -/
 theorem step_above (p d D R s c : PTm k) {j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
     (hj : Γ ⊢[PRAAx] lt (s + d) j) :
     Γ ⊢[PRAAx] stepVal p d D R s c j ≐ coef p R j := by
-  -- `j − s > d`, so the shifted coefficient of `D` is `0`.
-  have hsj : Γ ⊢[PRAAx] le s j := le_trans (le_add_right s d) (le_of_lt hj)
-  have hjs : Γ ⊢[PRAAx] lt d (monus j s) := by
-    have e := eq_add_of_le hsj
-    refine le_of_eq_add (d := monus j (succ (s + d))) ?_
-    have e2 := eq_add_of_le hj
-    ipra_lc natEq e2 - natEq e
-  have hD := monic_high (p := p) (w := D) hjs
+  have hD := monic_high (p := p) (w := D) (lt_monus_of_add_lt hj)
   have h0 : Γ ⊢[PRAAx]
       coef p R j + monus p c * leBit s j * app PacketPolynomial.monicAt (four p d D (monus j s)) ≐
         coef p R j :=
