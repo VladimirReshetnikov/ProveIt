@@ -207,15 +207,7 @@ theorem higher_layers_le (m x : PTm k) (_hm : Γ ⊢[PRAAx] le (succ zero) m)
 theorem higher_bits_le (m x : PTm k) (hm : Γ ⊢[PRAAx] le (succ zero) m)
     (hx : Γ ⊢[PRAAx] le (num 2) x) :
     Γ ⊢[PRAAx] le (blog (higherLayers m x)) (succ (blog x) * m * blog x * succ (isqrt x)) := by
-  have hH := higher_layers_le m x hm hx
-  have hXb := le_pw_blog (le_trans le_one_two hx)
-  have h1 : Γ ⊢[PRAAx] le (pw x m) (pw (num 2) (succ (blog x) * m)) :=
-    le_congr (.eqRefl _) (pw_pow _ _ _) (pw_le_pw m hXb)
-  have h2 : Γ ⊢[PRAAx] le (pw (pw x m) (blog x)) (pw (num 2) (succ (blog x) * m * blog x)) :=
-    le_congr (.eqRefl _) (pw_pow _ _ _) (pw_le_pw _ h1)
-  have h3 : Γ ⊢[PRAAx] le (pw (pw (pw x m) (blog x)) (succ (isqrt x)))
-      (pw (num 2) (succ (blog x) * m * blog x * succ (isqrt x))) :=
-    le_congr (.eqRefl _) (pw_pow _ _ _) (pw_le_pw _ h2)
-  exact blog_le_of_le_pw (le_trans hH h3)
+  exact blog_le_of_le_pw (le_trans (higher_layers_le m x hm hx)
+    (nested_pw_le_dyadic (le_trans le_one_two hx) m (succ (isqrt x))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

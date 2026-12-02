@@ -110,13 +110,8 @@ theorem rearr_two (c L A B : PTm k) : Γ ⊢[PRAAx] c * (L * A) * B ≐ L * (A *
 /-- For `x ≥ 1`: `((x^m)^{b(x)})^{⌊√x⌋+1} ≤ 2^{(b(x)+1)·m·b(x)·(⌊√x⌋+1)}`. -/
 theorem err_le_pw (x m : PTm k) (hx : Γ ⊢[PRAAx] le (succ zero) x) :
     Γ ⊢[PRAAx] le (pw (pw (pw x m) (blog x)) (succ (isqrt x)))
-      (pw (num 2) (succ (blog x) * m * blog x * succ (isqrt x))) := by
-  have hXb := le_pw_blog hx
-  have h1 : Γ ⊢[PRAAx] le (pw x m) (pw (num 2) (succ (blog x) * m)) :=
-    le_congr (.eqRefl _) (pw_pow _ _ _) (pw_le_pw m hXb)
-  have h2 : Γ ⊢[PRAAx] le (pw (pw x m) (blog x)) (pw (num 2) (succ (blog x) * m * blog x)) :=
-    le_congr (.eqRefl _) (pw_pow _ _ _) (pw_le_pw _ h1)
-  exact le_congr (.eqRefl _) (pw_pow _ _ _) (pw_le_pw _ h2)
+      (pw (num 2) (succ (blog x) * m * blog x * succ (isqrt x))) :=
+  nested_pw_le_dyadic hx m (succ (isqrt x))
 
 /-- `⌊√(2x)⌋ ≤ 2⌊√x⌋ + 1`. -/
 theorem root_double_le (x : PTm k) : Γ ⊢[PRAAx] le (isqrt (num 2 * x)) (num 2 * isqrt x + num 1) := by

@@ -258,20 +258,24 @@ theorem le_pw_blog {X : PTm k} (hx : Γ ⊢[PRAAx] le (succ zero) X) :
   have e : Γ ⊢[PRAAx] blog (succ (pred X)) ≐ blog X := (congrAp1 logCode hX).eqSymm
   exact le_of_lt (lt_congr hX.eqSymm (congrAp2 powF (congrSucc e) (.eqRefl _)) (lt_blog (pred X)))
 
+/-- Raising `X` successively to `M`, `b(X)`, and `R` gives a bound with dyadic exponent
+`(b(X) + 1) * M * b(X) * R`. -/
+theorem nested_pw_le_dyadic {X : PTm k} (hx : Γ ⊢[PRAAx] le (succ zero) X) (M R : PTm k) :
+    Γ ⊢[PRAAx] le (pw (pw (pw X M) (blog X)) R)
+      (pw (num 2) (succ (blog X) * M * blog X * R)) := by
+  have raise {a e : PTm k} (d : PTm k) (h : Γ ⊢[PRAAx] le a (pw (num 2) e)) :
+      Γ ⊢[PRAAx] le (pw a d) (pw (num 2) (e * d)) :=
+    le_congr (.eqRefl _) (pw_pow _ _ _) (pw_le_pw d h)
+  exact raise R (raise (blog X) (raise M (le_pw_blog hx)))
+
 /-- The bound `(b(X)+1)·M·b(X)·(X+1)` for `b(A_M(X))`. -/
 abbrev bitsBound (M X : PTm k) : PTm k := ((succ (blog X) * M) * blog X) * (X + num 1)
 
 theorem bits_le (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (M X : PTm k)
     (hx : Γ ⊢[PRAAx] le (succ zero) X) : Γ ⊢[PRAAx] le (bitsTm M X) (bitsBound M X) := by
   have hA := primeProduct_le hdeg M X hx
-  have hXb := le_pw_blog hx
-  have h1 : Γ ⊢[PRAAx] le (pw X M) (pw (num 2) (succ (blog X) * M)) :=
-    le_congr (.eqRefl _) (pw_pow _ _ _) (pw_le_pw M hXb)
-  have h2 : Γ ⊢[PRAAx] le (pw (pw X M) (blog X)) (pw (num 2) ((succ (blog X) * M) * blog X)) :=
-    le_congr (.eqRefl _) (pw_pow _ _ _) (pw_le_pw _ h1)
-  have h3 : Γ ⊢[PRAAx] le (pw (pw (pw X M) (blog X)) (X + num 1)) (pw (num 2) (bitsBound M X)) :=
-    le_congr (.eqRefl _) (pw_pow _ _ _) (pw_le_pw _ h2)
-  exact le_congr (readLogProduct M X).eqSymm (.eqRefl _) (blog_le_of_le_pw (le_trans hA h3))
+  exact le_congr (readLogProduct M X).eqSymm (.eqRefl _) (blog_le_of_le_pw
+    (le_trans hA (nested_pw_le_dyadic hx M (X + num 1))))
 
 /-! ## The two polynomial certificates -/
 
