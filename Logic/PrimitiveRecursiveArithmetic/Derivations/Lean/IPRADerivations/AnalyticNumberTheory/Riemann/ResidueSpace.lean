@@ -77,9 +77,7 @@ def energy (g : ℕ → ℕ) : ℕ → ℚ
 
 private theorem incr_nonneg (g : ℕ → ℕ) (n : ℕ) : energy g n ≤ energy g (n+1) := by
   rw [energy]
-  have h : (0 : ℚ) ≤ (g (n+1) : ℚ)^2 / ((n+1 : ℕ) * ((n+2 : ℕ) : ℚ)) :=
-    div_nonneg (sq_nonneg _) (by positivity)
-  linarith
+  exact le_add_of_nonneg_right (div_nonneg (sq_nonneg _) (by positivity))
 
 theorem energy_mono (g : ℕ → ℕ) : Monotone (energy g) :=
   monotone_nat_of_le_succ (incr_nonneg g)
@@ -90,9 +88,15 @@ theorem upper_decreases (g : ℕ → ℕ) (B : ℕ) (bound : ∀ n, g (n+1) ≤ 
       energy g n + (B : ℚ)^2 / ((n+1 : ℕ) : ℚ) := by
   have hg : (g (n+1) : ℚ) ≤ (B : ℚ) := by exact_mod_cast bound n
   have hs := pow_le_pow_left₀ (by positivity : (0 : ℚ) ≤ (g (n+1) : ℚ)) hg 2
+  have increment := div_le_div_of_nonneg_right hs
+    (by positivity : 0 ≤ ((n : ℚ)+1)*((n : ℚ)+2))
+  have telescopes : (B : ℚ)^2 / ((n : ℚ)+1) - (B : ℚ)^2 / ((n : ℚ)+2) =
+      (B : ℚ)^2 / (((n : ℚ)+1)*((n : ℚ)+2)) := by
+    rw [div_sub_div _ _ (by positivity) (by positivity)]
+    congr 1
+    ring
   simp only [energy, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
-  field_simp
-  nlinarith
+  linarith only [increment, telescopes]
 
 theorem upper_antitone (g : ℕ → ℕ) (B : ℕ) (bound : ∀ n, g (n+1) ≤ B) :
     Antitone (fun n : ℕ => energy g n + (B : ℚ)^2 / ((n+1 : ℕ) : ℚ)) :=
@@ -136,7 +140,8 @@ theorem fixed_of_prefix (w : Witness) (t : ℕ) (h : ∀ N, w.good (2*t) N) :
   change (t : ℚ)*(energy w.err j + (w.B : ℚ)^2 / ((j+1 : ℕ) : ℚ)) ≤ _
   have hr : 2*(t : ℚ)*((w.B : ℚ)^2 / ((j+1 : ℕ) : ℚ)) ≤ 1 := by
     simpa only [mul_div_assoc] using hbudget
-  nlinarith only [hp, hr, hden, sq_nonneg ((w.D : ℚ)-1)]
+  have hsq : (1 : ℚ) ≤ (w.D : ℚ)^2 := one_le_pow₀ hden
+  linarith only [hp, hr, hsq]
 
 /-- C ranges over any particular family of encodable residue approximants. -/
 theorem fixed_iff_prefix {C : Type*} (w : C → Witness) :
@@ -279,7 +284,7 @@ theorem clear_denominators (g : ℕ → ℕ) (N : ℕ) :
   intro i hi
   rw [split_den hi]
   push_cast
-  field_simp
+  rw [← mul_assoc, div_mul_cancel₀ _ (by positivity)]
 
 def residueWitness (tar : Target) (m k h u w d : ℕ) : Witness where
   err := errorValue tar m k h u w (d+1)
@@ -310,9 +315,12 @@ private theorem test_scaled (g : ℕ → ℕ) (a b d t n : ℕ) (ha : 0 < a) :
   have ha' : (0 : ℚ) < a := by exact_mod_cast ha
   have hp : (0 : ℚ) < rden n := by exact_mod_cast rden_pos n
   calc
-    _ ↔ (t : ℚ)*(a*energy g n + (b : ℚ)^2)*rden n ≤ (d : ℚ)^2*a*rden n := by ring_nf
+    _ ↔ (t : ℚ)*(a*energy g n + (b : ℚ)^2)*rden n ≤ (d : ℚ)^2*a*rden n := by
+      rw [← mul_assoc (a : ℚ), ← add_mul, mul_assoc (t : ℚ)]
     _ ↔ (t : ℚ)*(a*energy g n + (b : ℚ)^2) ≤ (d : ℚ)^2*a := mul_le_mul_iff_left₀ hp
-    _ ↔ _ := by field_simp [ha']
+    _ ↔ ((t : ℚ)*(energy g n + (b : ℚ)^2/a))*a ≤ (d : ℚ)^2*a := by
+      rw [mul_assoc, add_mul, div_mul_cancel₀ _ ha'.ne', mul_comm (energy g n) a]
+    _ ↔ _ := mul_le_mul_iff_left₀ ha'
 
 private theorem test_good (g : ℕ → ℕ) (d t n : ℕ) :
     t*rnum g n ≤ d^2*rden n ↔ (t : ℚ)*energy g n ≤ (d : ℚ)^2 := by

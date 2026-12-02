@@ -308,12 +308,11 @@ theorem nonneg_iff_all_shifts (a b : ℤ) (hb : 0 < b) :
 /-- Clearing all fixed denominators reduces removing the precision
 allowance to choosing precision J+1. -/
 theorem remove_allowance (A B J : Nat) (h : ∀ n, (n+1)*A ≤ (n+1)*B + J) : A ≤ B := by
-  have castBound (n : Nat) : ((n:ℤ)+1)*(A:ℤ) ≤ ((n:ℤ)+1)*(B:ℤ)+J := by
-    simpa only [Int.natCast_add, Int.natCast_mul, Int.ofNat_one] using (Int.ofNat_le.mpr (h n))
-  have hdiff := nonneg_of_affine ((B:ℤ)-(A:ℤ)) J fun n => by
-    rw [mul_sub, ← add_sub_assoc]
-    exact sub_nonneg.mpr (by simpa only [Int.add_comm (J:ℤ)] using castBound n)
-  exact Int.ofNat_le.mp (sub_nonneg.mp hdiff)
+  refine Nat.le_of_not_gt fun hlt => ?_
+  have bad := Nat.mul_le_mul_left (J+1) (Nat.succ_le_of_lt hlt)
+  have contradiction := bad.trans (h J)
+  rw [Nat.mul_succ] at contradiction
+  omega
 
 /-- Algebraic finite-difference substitute for the derivative estimate. -/
 theorem monomial_increment (a b : ℚ) (ha : 0 ≤ a) (hab : a ≤ b) (k : Nat) :
