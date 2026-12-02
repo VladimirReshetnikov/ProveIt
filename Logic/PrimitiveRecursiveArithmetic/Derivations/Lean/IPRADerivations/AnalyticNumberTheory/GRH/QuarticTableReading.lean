@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticCharacterReading
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticCauchyName
 import IPRADerivations.AnalyticNumberTheory.GRH.RootWeightReading
+import IPRADerivations.AnalyticNumberTheory.GRH.OrderedDirichletSeries
 
 /-!
 # Standard-model reading of the normalized quartic samples
@@ -16,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTableReading
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue term_subst naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue term_subst naturalTerms naturalTerms_sound)
 open LeanProofs.ConciseIPRA.PTm (zero succ)
 open LeanProofs.ConciseIPRA.Syn (var)
 open StandardArithmetic
@@ -195,10 +196,36 @@ theorem sample_eq_roundedPrefix (s m a b : PTm k) (e : Fin k → Nat)
 noncomputable def standardSample (s m a b : Nat) : ℂ :=
   readGaussian (ap2 nameF (var 0 : PTm 4) (data (qchP (var 1)) (var 1) (var 2) (var 3))) ![s,m,a,b]
 
+/-- The four equal class totals give mean zero over a period of the actual quartic table. -/
+theorem character_period_sum (m : Nat) (hp : Nat.Prime (4*m+1)) :
+    ∑ x : ZMod (4*m+1), character m hp x = 0 := by
+  letI : NeZero (4*m+1) := ⟨by omega⟩
+  let M : PTm 1 := var 0
+  let e : Fin 1 → Nat := ![m]
+  have hp' : naturalTerms.Holds (Primes.prime (qchP M)) e :=
+    holds_prime_of_prime _ _ (by simpa only [eval_qchP, eval_var, M, e, Matrix.cons_val_zero] using hp)
+  have h := quart_orth (Γ := [Primes.prime (qchP M)]) Prf.hyp0 (.eqRefl (qchP M))
+  have readSum (C : PTm 2)
+      (hc : [Primes.prime (qchP M)] ⊢[PRAAx] ap2 (sumF C) (qchP M) M ≐ M) :
+      ∑ i ∈ Finset.range (4*m+1), coefficient C i m = m := by
+    have read := eval_eq_single e hp' hc
+    simpa only [eval_sumF, eval_qchP, eval_var, M, e, Matrix.cons_val_zero, coefficient] using read
+  have characters :
+      (∑ i ∈ Finset.range (4*m+1), character m hp (i : ZMod (4*m+1))) =
+        ∑ i ∈ Finset.range (4*m+1), residueValue m i := by
+    refine Finset.sum_congr rfl (fun i hi => ?_)
+    rw [character_natCast, Nat.mod_eq_of_lt (Finset.mem_range.mp hi)]
+  rw [← OrderedDirichletSeries.sum_range_natCast_eq_sum, characters]
+  apply Complex.ext
+  · simp only [Complex.re_sum, residueValue, Complex.zero_re, Finset.sum_sub_distrib,
+      ← Nat.cast_sum, readSum _ h.andE₁, readSum _ h.andE₂.andE₂.andE₁, sub_self]
+  · simp only [Complex.im_sum, residueValue, Complex.zero_im, Finset.sum_sub_distrib,
+      ← Nat.cast_sum, readSum _ h.andE₂.andE₁, readSum _ h.andE₂.andE₂.andE₂, sub_self]
+
 open Filter in
-/-- At positive rational exponents above one the actual quartic samples converge to Mathlib's L-function. -/
-theorem standardSample_tendsto_LFunction (m a b : Nat) (hp : Nat.Prime (4*m+1))
-    (hb : 0 < b) (hs : 1 < (a : ℝ) / (b : ℝ)) :
+/-- At every positive rational real exponent the actual quartic samples converge to the continued L-function. -/
+theorem standardSample_tendsto_LFunction_positive (m a b : Nat) (hp : Nat.Prime (4*m+1))
+    (hb : 0 < b) (hs : 0 < (a : ℝ) / (b : ℝ)) :
     let u := (a : ℝ) / (b : ℝ)
     Tendsto (fun s => standardSample s m a b) atTop (nhds ((character m hp).LFunction (u : ℂ))) := by
   letI : NeZero (4*m+1) := ⟨by omega⟩
@@ -209,8 +236,21 @@ theorem standardSample_tendsto_LFunction (m a b : Nat) (hp : Nat.Prime (4*m+1))
     rw [clock, eval_add, eval_var]
     change s ≤ s + _
     omega
-  have h := (RootWeightReading.roundedPrefix_tendsto_LFunction (character m hp) a b hb hs).comp cofinal
+  let χ := character m hp
+  have hseries := OrderedDirichletSeries.tendsto_LFunction (χ : ZMod (4*m+1) → ℂ) 1
+    (character_period_sum m hp) (fun _ => χ.norm_le_one _) (show 0 < (Complex.ofReal ((a : ℝ) / (b : ℝ))).re by
+      simpa only [Complex.ofReal_re] using hs)
+  have h := (RootWeightReading.roundedPrefix_tendsto_of_ordered (χ ·) a b hb
+    (fun n => χ.norm_le_one n) hseries).comp cofinal
   refine h.congr (fun s => ?_)
   exact (sample_eq_roundedPrefix (var 0 : PTm 4) (var 1) (var 2) (var 3) ![s,m,a,b] hp).symm
+
+open Filter in
+/-- At positive rational exponents above one the actual quartic samples converge to Mathlib's L-function. -/
+theorem standardSample_tendsto_LFunction (m a b : Nat) (hp : Nat.Prime (4*m+1))
+    (hb : 0 < b) (hs : 1 < (a : ℝ) / (b : ℝ)) :
+    let u := (a : ℝ) / (b : ℝ)
+    Tendsto (fun s => standardSample s m a b) atTop (nhds ((character m hp).LFunction (u : ℂ))) := by
+  exact standardSample_tendsto_LFunction_positive m a b hp hb (_root_.lt_trans zero_lt_one hs)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTableReading

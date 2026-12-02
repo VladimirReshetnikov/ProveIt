@@ -147,41 +147,48 @@ theorem prefix_error (f : Nat → ℂ) (N K a b : Nat) (hb : 0 < b) (hf : ∀ n,
     _ = (N : ℝ) / (2 : ℝ)^K := by simp [div_eq_mul_inv]
 
 open Filter in
+/-- Rounding the Dirichlet terms and using the dyadic cutoff preserves the ordered limit. -/
+theorem roundedPrefix_tendsto_of_ordered (f : Nat → ℂ) (a b : Nat) (hb : 0 < b)
+    (hf : ∀ n, ‖f n‖ ≤ 1) {l : ℂ}
+    (hseries : Tendsto (fun n => ∑ i ∈ Finset.range n,
+      LSeries.term f (Complex.ofReal ((a : ℝ) / (b : ℝ))) (i + 1)) atTop (𝓝 l)) :
+    Tendsto (fun t : Nat => roundedPrefix f (2^(b*t)) (b*t+t) a b) atTop (𝓝 l) := by
+  let cutoff (t : Nat) := 2^(b*t)
+  let exactPrefix (t : Nat) :=
+    ∑ i ∈ Finset.range (cutoff t), LSeries.term f (Complex.ofReal ((a : ℝ) / (b : ℝ))) (i + 1)
+  have hcut : Tendsto cutoff atTop atTop := by
+    refine tendsto_atTop_mono (fun t => ?_) tendsto_id
+    have h := Nat.mul_le_mul_right t (Nat.succ_le_of_lt hb)
+    rw [Nat.one_mul] at h
+    exact h.trans Nat.lt_two_pow_self.le
+  have hround (t : Nat) : ‖exactPrefix t - roundedPrefix f (cutoff t) (b*t+t) a b‖ ≤
+      (1 : ℝ) / (2 : ℝ)^t := by
+    refine (prefix_error f (cutoff t) (b*t+t) a b hb hf).trans_eq ?_
+    simp only [cutoff, Nat.cast_pow, Nat.cast_ofNat, pow_add]
+    field_simp
+  have vanish : Tendsto (fun t : Nat => (1 : ℝ) / (2 : ℝ)^t) atTop (𝓝 0) := by
+    simpa only [one_div_pow] using
+      (tendsto_pow_atTop_nhds_zero_of_lt_one (show 0 ≤ (1/2 : ℝ) by norm_num) (by norm_num))
+  have herror : Tendsto (fun t => exactPrefix t - roundedPrefix f (cutoff t) (b*t+t) a b) atTop (𝓝 0) :=
+    tendsto_zero_iff_norm_tendsto_zero.mpr (squeeze_zero (fun _ => norm_nonneg _) hround vanish)
+  have hlim : Tendsto exactPrefix atTop (𝓝 l) := hseries.comp hcut
+  simpa only [sub_sub_cancel, sub_zero, cutoff] using hlim.sub herror
+
+open Filter in
 /-- In the absolute-convergence region, the dyadic root-weight prefixes converge to the original L-function. -/
 theorem roundedPrefix_tendsto_LFunction {q : Nat} [NeZero q] (χ : DirichletCharacter ℂ q)
     (a b : Nat) (hb : 0 < b) (hs : 1 < (a : ℝ) / (b : ℝ)) :
     let u := (a : ℝ) / (b : ℝ)
     Tendsto (fun t : Nat => roundedPrefix (χ ·) (2^(b*t)) (b*t+t) a b) atTop
       (𝓝 (χ.LFunction (u : ℂ))) := by
-  let u := (a : ℝ) / (b : ℝ)
-  let s : ℂ := u
-  change Tendsto (fun t : Nat => roundedPrefix (χ ·) (2^(b*t)) (b*t+t) a b) atTop
-    (𝓝 (χ.LFunction s))
-  let cutoff (t : Nat) := 2^(b*t)
-  let exactPrefix (t : Nat) := ∑ i ∈ Finset.range (cutoff t), LSeries.term (χ ·) s (i+1)
-  have hr : 1 < s.re := by simpa [s, u] using hs
-  have hcut : Tendsto (fun t => cutoff t + 1) atTop atTop := by
-    refine tendsto_atTop_mono (fun t => ?_) tendsto_id
-    have h := Nat.mul_le_mul_right t (Nat.succ_le_of_lt hb)
-    rw [Nat.one_mul] at h
-    have bound : b*t ≤ 2^(b*t) := Nat.lt_two_pow_self.le
-    exact h.trans (bound.trans (Nat.le_succ _))
-  have hseries : Tendsto exactPrefix atTop (𝓝 (χ.LFunction s)) := by
-    rw [χ.LFunction_eq_LSeries hr]
-    have h := (χ.LSeriesSummable_of_one_lt_re hr).hasSum.tendsto_sum_nat.comp hcut
-    refine h.congr (fun t => ?_)
-    change (∑ i ∈ Finset.range (cutoff t + 1), LSeries.term (χ ·) s i) = exactPrefix t
-    rw [Finset.sum_range_succ', LSeries.term_zero, _root_.add_zero]
-  have hround (t : Nat) : ‖exactPrefix t - roundedPrefix (χ ·) (cutoff t) (b*t+t) a b‖ ≤
-      (1 : ℝ) / (2 : ℝ)^t := by
-    refine (prefix_error (χ ·) (cutoff t) (b*t+t) a b hb (fun n => χ.norm_le_one n)).trans_eq ?_
-    simp only [cutoff, Nat.cast_pow, Nat.cast_ofNat, pow_add]
-    field_simp
-  have vanish : Tendsto (fun t : Nat => (1 : ℝ) / (2 : ℝ)^t) atTop (𝓝 0) := by
-    simpa only [one_div_pow] using
-      (tendsto_pow_atTop_nhds_zero_of_lt_one (show 0 ≤ (1/2 : ℝ) by norm_num) (by norm_num))
-  have herror : Tendsto (fun t => exactPrefix t - roundedPrefix (χ ·) (cutoff t) (b*t+t) a b) atTop (𝓝 0) :=
-    tendsto_zero_iff_norm_tendsto_zero.mpr (squeeze_zero (fun _ => norm_nonneg _) hround vanish)
-  simpa only [sub_sub_cancel, sub_zero, cutoff, s] using hseries.sub herror
+  let s : ℂ := ((a : ℝ) / (b : ℝ) : ℝ)
+  have hr : 1 < s.re := by simpa [s] using hs
+  refine roundedPrefix_tendsto_of_ordered (χ ·) a b hb (fun n => χ.norm_le_one n) ?_
+  change Tendsto (fun n => ∑ i ∈ Finset.range n, LSeries.term (χ ·) s (i + 1))
+    atTop (𝓝 (χ.LFunction s))
+  rw [χ.LFunction_eq_LSeries hr]
+  refine ((χ.LSeriesSummable_of_one_lt_re hr).hasSum.tendsto_sum_nat.comp
+    (tendsto_add_atTop_nat 1)).congr (fun n => ?_)
+  rw [Function.comp_apply, Finset.sum_range_succ', LSeries.term_zero, _root_.add_zero]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RootWeightReading
