@@ -62,11 +62,8 @@ theorem congrPc {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] pc a �
   congrAp2 _ (congrSucc h) (.eqRefl _)
 
 /-- `0` and `1` are not prime. -/
-theorem isP_small {q : PTm n} (h : Γ ⊢[PRAAx] le q one) : Γ ⊢[PRAAx] isP q ≐ zero := by
-  refine .orE (isP_01 q) Prf.hyp0 ?_
-  have hp : ((isP q ≐ one) :: Γ) ⊢[PRAAx] lt one q :=
-    prime_two (prime_of_isP (Γ := (isP q ≐ one) :: Γ) Prf.hyp0)
-  exact lt_irrefl one _ (lt_of_lt_of_le hp h.wk)
+theorem isP_small {q : PTm n} (h : Γ ⊢[PRAAx] le q one) : Γ ⊢[PRAAx] isP q ≐ zero :=
+  mul_eq_zero_of_left ((Common.congrSg h).eqTrans Signum.sg_zero)
 
 theorem pc_succ (x : PTm n) : Γ ⊢[PRAAx] pc (succ x) ≐ pc x + isP (succ x) := by
   have h := sum_succ' (Γ := Γ) piB (succ x) zero
@@ -76,8 +73,7 @@ theorem pc_succ (x : PTm n) : Γ ⊢[PRAAx] pc (succ x) ≐ pc x + isP (succ x) 
 theorem pc_zero : Γ ⊢[PRAAx] pc (zero : PTm n) ≐ zero := by
   have h := sum_succ' (Γ := Γ) piB zero zero
   rw [inst2_piB] at h
-  have z1 : Γ ⊢[PRAAx] le (zero : PTm n) one := zero_monus one
-  exact h.eqTrans ((congrAdd (sum_zero _ _) (isP_small z1)).eqTrans (zero_add zero))
+  exact h.eqTrans ((congrAdd (sum_zero _ _) Mobius.isP_zero).eqTrans (zero_add zero))
 
 /-- The jump at a prime. -/
 theorem pc_prime {x : PTm n} (hp : Γ ⊢[PRAAx] prime (succ x)) : Γ ⊢[PRAAx] pc (succ x) ≐ succ (pc x) :=
@@ -209,14 +205,15 @@ theorem pk_min {j k : PTm n} (h : Γ ⊢[PRAAx] lt j (pk k)) : Γ ⊢[PRAAx] lt 
 theorem pk_le_of {i k : PTm n} (h : Γ ⊢[PRAAx] le k (pc i)) : Γ ⊢[PRAAx] le (pk k) i :=
   wit_le_of geB (ge_ne h)
 
+/-- Below the rank threshold, every index is smaller than the least witness. -/
+private theorem lt_pk_of_lt_pc {j k : PTm n} (h : Γ ⊢[PRAAx] lt (pc j) k) :
+    Γ ⊢[PRAAx] lt j (pk k) :=
+  lt_of_pc_lt (lt_of_lt_of_le h (pk_spec k).andE₂)
+
 /-- `p_k ≥ 1` for `k ≥ 1`. -/
-theorem pk_succ_form (k : PTm n) : Γ ⊢[PRAAx] pk (succ k) ≐ succ (pred (pk (succ k))) := by
-  refine .orE (zero_or_succ (pk (succ k))) ?_ Prf.hyp0
-  have h0 : ((pk (succ k) ≐ zero) :: Γ) ⊢[PRAAx] pk (succ k) ≐ zero := Prf.hyp0
-  have s := Prf.andE₂ (pk_spec (Γ := (pk (succ k) ≐ zero) :: Γ) (succ k))
-  have s0 : ((pk (succ k) ≐ zero) :: Γ) ⊢[PRAAx] lt k zero :=
-    le_congr (.eqRefl _) ((congrPc h0).eqTrans pc_zero) s
-  exact lt_zero_absurd _ s0
+theorem pk_succ_form (k : PTm n) : Γ ⊢[PRAAx] pk (succ k) ≐ succ (pred (pk (succ k))) :=
+  Common.pos_of_one_le (lt_pk_of_lt_pc (j := zero)
+    (lt_congr pc_zero.eqSymm (.eqRefl _) (Order.lt_succ_of_le (zero_le k))))
 
 /-- **Rank**: `π(p_k) = k` and `p_k` is prime, for `k ≥ 1`. -/
 theorem pk_rank (k : PTm n) : Γ ⊢[PRAAx] (pc (pk (succ k)) ≐ succ k) ⋏ prime (pk (succ k)) := by
@@ -237,11 +234,11 @@ theorem pk_pc_le (x : PTm n) : Γ ⊢[PRAAx] le (pk (pc x)) x := pk_le_of (le_re
 
 /-- **Inverse rank**, upper half: `x < p_{π(x)+1}`. -/
 theorem lt_pk_pc (x : PTm n) : Γ ⊢[PRAAx] lt x (pk (succ (pc x))) :=
-  lt_of_pc_lt (lt_congr (.eqRefl _) (Prf.andE₁ (pk_rank (pc x))).eqSymm (lt_succ_self _))
+  lt_pk_of_lt_pc (lt_succ_self (pc x))
 
 /-- `p_k < p_{k+1}` for `k ≥ 1`. -/
 theorem pk_strict (k : PTm n) : Γ ⊢[PRAAx] lt (pk (succ k)) (pk (succ (succ k))) :=
-  lt_of_pc_lt (lt_congr (Prf.andE₁ (pk_rank k)).eqSymm (Prf.andE₁ (pk_rank (succ k))).eqSymm (lt_succ_self _))
+  lt_pk_of_lt_pc (lt_congr (pk_rank k).andE₁.eqSymm (.eqRefl _) (lt_succ_self (succ k)))
 
 /-- `p_{π(x)} = x` for prime `x`. -/
 theorem pk_of_prime {x : PTm n} (hp : Γ ⊢[PRAAx] prime x) : Γ ⊢[PRAAx] pk (pc x) ≐ x := by
