@@ -63,22 +63,18 @@ theorem block_step {M d' p : PTm n}
     natEq (sum_succ' (gB f) (M + succ d') (pairT (succ d') p)) + natEq ih +
     natEq (g_period f M d' p) - natEq (sum_succ' (gB f) M (pairT (succ d') p))
 
-/-- Variables: `0 = M`, `1 = d'`, `2 = p`. -/
-private abbrev blockF : Fm PTm 3 :=
-  ap2 (sumF (gB f)) (var 0 + succ (var 1)) (pairT (succ (var 1)) (var 2)) ≐
-    ap2 (sumF (gB f)) (var 0) (pairT (succ (var 1)) (var 2)) +
-      ap2 (sumF (gB f)) (succ (var 1)) (pairT (succ (var 1)) (var 2))
-
-private theorem block₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] blockF f := by
-  ipra_ind [subst_ap2, subst_pairT]
-  · exact block_base f _ _
-  · exact block_step f Prf.hyp0
-
 /-- `A(M + D) = A(M) + ρ`. -/
 theorem block (M d' p : PTm n) :
     Γ ⊢[PRAAx] A f (M + succ d') (succ d') p ≐ A f M (succ d') p + A f (succ d') (succ d') p := by
-  have h := inst (Γ := Γ) (block₀ f) (![M, d', p] : Fin 3 → PTm n)
-  simpa using h
+  have tail : Γ ⊢[PRAAx] ap2 (sumF (offB (gB f))) M (pairT (succ d') (pairT (succ d') p)) ≐
+      A f M (succ d') p := by
+    refine sum_congr_bounded _ _ _ _ M (.allI (.impI ?_))
+    have sh : Syn.shift (succ d') = succ (Syn.shift d') := by simp [Syn.shift]
+    simp only [inst2_offB, shift_pairT, sh]
+    exact (congrInst2 (gB f) ((congrAdd (fst_pair _ _) (.eqRefl _)).eqTrans (add_comm _ _)) (snd_pair _ _)).eqTrans
+      (g_period f _ _ _)
+  refine (congrAp2 (sumF (gB f)) (add_comm M (succ d')) (.eqRefl _)).eqTrans ((sum_split _ _ _ _).eqTrans ?_)
+  exact (congrAdd (.eqRefl _) tail).eqTrans (add_comm _ _)
 
 theorem blocks_base (r d' p : PTm n) :
     Γ ⊢[PRAAx] A f (succ d' * zero + r) (succ d') p ≐ zero * A f (succ d') (succ d') p + A f r (succ d') p := by
@@ -115,29 +111,31 @@ theorem partial_le {r D : PTm n} (p : PTm n) (h : Γ ⊢[PRAAx] le r D) : Γ ⊢
   refine le_of_eq_add (d := ap2 (sumF (offB (gB f))) (monus D r) (pairT r (pairT D p))) ?_
   exact (congrAp2 (sumF (gB f)) (eq_add_of_le h) (.eqRefl _)).eqTrans sp
 
+theorem count_bounds (X d' p : PTm n) :
+    Γ ⊢[PRAAx] le (succ d' * A f X (succ d') p)
+        (X * A f (succ d') (succ d') p + succ d' * A f (succ d') (succ d') p) ⋏
+      le (X * A f (succ d') (succ d') p)
+        (succ d' * A f X (succ d') p + succ d' * A f (succ d') (succ d') p) := by
+  have dm := div_mod (Γ := Γ) X d'
+  have ex := dm.andE₁
+  have hr := le_of_lt dm.andE₂
+  have ha := (congrAp2 (sumF (gB f)) ex (.eqRefl (pairT (succ d') p))).eqTrans
+    (blocks f (quo X (succ d')) (rem X (succ d')) d' p)
+  refine .andI ?_ ?_
+  · ipra_le (𝔞 d' + 1) * sl (partial_le f p hr) + 𝔞 (rem X (succ d')) * 𝔞 (A f (succ d') (succ d') p) with
+      𝔞 (A f (succ d') (succ d') p) * natEq ex - (𝔞 d' + 1) * natEq ha
+  · ipra_le 𝔞 (A f (succ d') (succ d') p) * sl hr + (𝔞 d' + 1) * 𝔞 (A f (rem X (succ d')) (succ d') p) with
+      (𝔞 d' + 1) * natEq ha - 𝔞 (A f (succ d') (succ d') p) * natEq ex
+
 /-- `lem:count-error`, upper half: `D A(X) ≤ X ρ + D ρ`. -/
 theorem count_upper (X d' p : PTm n) :
-    Γ ⊢[PRAAx] le (succ d' * A f X (succ d') p) (X * A f (succ d') (succ d') p + succ d' * A f (succ d') (succ d') p) := by
-  have dm := div_mod (Γ := Γ) X d'
-  have ex := Prf.andE₁ dm
-  have hr := le_of_lt (Prf.andE₂ dm)
-  refine le_of_eq_add (d := succ d' * monus (A f (succ d') (succ d') p) (A f (rem X (succ d')) (succ d') p) +
-    rem X (succ d') * A f (succ d') (succ d') p) ?_
-  ipra_lc 𝔞 (A f (succ d') (succ d') p) * natEq ex -
-    (𝔞 d' + 1) * natEq ((congrAp2 (sumF (gB f)) ex (.eqRefl _)).eqTrans (blocks (Γ := Γ) f (quo X (succ d')) (rem X (succ d')) d' p)) +
-    (𝔞 d' + 1) * natEq (eq_add_of_le (partial_le f p hr))
+    Γ ⊢[PRAAx] le (succ d' * A f X (succ d') p) (X * A f (succ d') (succ d') p + succ d' * A f (succ d') (succ d') p) :=
+  (count_bounds f X d' p).andE₁
 
 /-- `lem:count-error`, lower half: `X ρ ≤ D A(X) + D ρ`. -/
 theorem count_lower (X d' p : PTm n) :
-    Γ ⊢[PRAAx] le (X * A f (succ d') (succ d') p) (succ d' * A f X (succ d') p + succ d' * A f (succ d') (succ d') p) := by
-  have dm := div_mod (Γ := Γ) X d'
-  have ex := Prf.andE₁ dm
-  have hr := le_of_lt (Prf.andE₂ dm)
-  refine le_of_eq_add (d := succ d' * A f (rem X (succ d')) (succ d') p +
-    monus (succ d') (rem X (succ d')) * A f (succ d') (succ d') p) ?_
-  ipra_lc -𝔞 (A f (succ d') (succ d') p) * natEq ex +
-    (𝔞 d' + 1) * natEq ((congrAp2 (sumF (gB f)) ex (.eqRefl _)).eqTrans (blocks (Γ := Γ) f (quo X (succ d')) (rem X (succ d')) d' p)) +
-    𝔞 (A f (succ d') (succ d') p) * natEq (eq_add_of_le hr)
+    Γ ⊢[PRAAx] le (X * A f (succ d') (succ d') p) (succ d' * A f X (succ d') p + succ d' * A f (succ d') (succ d') p) :=
+  (count_bounds f X d' p).andE₂
 
 end Weight
 

@@ -29,7 +29,7 @@ For `q ≥ 2` the residue `a` is a unit modulo `q`, so the term `n = 0` is not c
 namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveCount
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.BrunCounting (gB g_at A count_upper count_lower)
+open LeanProofs.IPRA.AnalyticNumberTheory.BrunCounting (gB g_at A count_bounds)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (res res_lt ind_transport)
 open LeanProofs.IPRA.AnalyticNumberTheory.CoprimeModulus (pos_of_one_le two_le_of_ne)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB reindex_eq cM)
@@ -184,14 +184,12 @@ theorem period_two {q l a : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hc : Γ ⊢[PR
 /-- One period for `q = 1`: the single term `j = 0`. -/
 theorem period_one {q l a : PTm n} (e1 : Γ ⊢[PRAAx] q ≐ one) :
     Γ ⊢[PRAAx] ap2 (sumF hB) q (pairT l (pairT q a)) ≐ one := by
-  have ss := sum_succ' (Γ := Γ) hB zero (pairT l (pairT q a))
   have r0 : Γ ⊢[PRAAx] rem (l * zero) q ≐ rem a q :=
     (congrAp2 remF (.eqRefl _) e1).eqTrans ((AnalyticNumberTheory.Euler.rem_one _).eqTrans
       ((AnalyticNumberTheory.Euler.rem_one _).eqSymm.eqTrans (congrAp2 remF (.eqRefl _) e1.eqSymm)))
   have t0 : Γ ⊢[PRAAx] inst2 hB zero (pairT l (pairT q a)) ≐ one :=
     (hB_at zero l q a).eqTrans (eqb_of_eq r0)
-  exact (congrAp2 (sumF hB) e1 (.eqRefl _)).eqTrans
-    (ss.eqTrans ((congrAdd (sum_zero _ _) t0).eqTrans (zero_add one)))
+  exact (congrAp2 (sumF hB) e1 (.eqRefl _)).eqTrans ((sum_singleton hB _).eqTrans t0)
 
 /-- `ρ = Σ_{t < q l} [t ≡ a (mod q)] [l ∣ t] = 1`. -/
 theorem rho_one {q l a : PTm n} (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] l ≐ succ (pred l))
@@ -229,24 +227,28 @@ theorem rho_one {q l a : PTm n} (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx
 
 /-! ## The count -/
 
+private theorem crt_count_bounds {q l a : PTm n} (X : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hl : Γ ⊢[PRAAx] l ≐ succ (pred l)) (hc : Γ ⊢[PRAAx] gcd l q ≐ one) (ha : Γ ⊢[PRAAx] gcd a q ≐ one) :
+    Γ ⊢[PRAAx] le (q * l * cnt X q l a) (X + q * l) ⋏ le X (q * l * cnt X q l a + q * l) := by
+  have hD := (pos_mul (pos_of_one_le hq) hl).eqSymm
+  have r := rho_one hq hl hc ha
+  have u := count_bounds (Γ := Γ) fB X (pred (q * l)) (par q l a)
+  have hDC := congrMul hD (.eqRefl (cnt X q l a))
+  exact .andI (le_congr hDC ((one_fold r).eqTrans (congrAdd (.eqRefl _) hD)) u.andE₁)
+    (le_congr ((congrMul (.eqRefl _) r).eqTrans (mul_one'' _))
+      ((one_fold' r).eqTrans (congrAdd hDC hD)) u.andE₂)
+
 /-- `eq:crt-count`, upper half: `q l · C(X) ≤ X + q l`. -/
 theorem count_le {q l a : PTm n} (X : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] l ≐ succ (pred l))
     (hc : Γ ⊢[PRAAx] gcd l q ≐ one) (ha : Γ ⊢[PRAAx] gcd a q ≐ one) :
-    Γ ⊢[PRAAx] le (q * l * cnt X q l a) (X + q * l) := by
-  have hD : Γ ⊢[PRAAx] succ (pred (q * l)) ≐ q * l := (pos_mul (pos_of_one_le hq) hl).eqSymm
-  have u := count_upper (Γ := Γ) fB X (pred (q * l)) (par q l a)
-  have r := rho_one hq hl hc ha
-  exact le_congr (congrMul hD (.eqRefl _)) ((one_fold r).eqTrans (congrAdd (.eqRefl _) hD)) u
+    Γ ⊢[PRAAx] le (q * l * cnt X q l a) (X + q * l) :=
+  (crt_count_bounds X hq hl hc ha).andE₁
 
 /-- `eq:crt-count`, lower half: `X ≤ q l · C(X) + q l`. -/
 theorem count_ge {q l a : PTm n} (X : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] l ≐ succ (pred l))
     (hc : Γ ⊢[PRAAx] gcd l q ≐ one) (ha : Γ ⊢[PRAAx] gcd a q ≐ one) :
-    Γ ⊢[PRAAx] le X (q * l * cnt X q l a + q * l) := by
-  have hD : Γ ⊢[PRAAx] succ (pred (q * l)) ≐ q * l := (pos_mul (pos_of_one_le hq) hl).eqSymm
-  have u := count_lower (Γ := Γ) fB X (pred (q * l)) (par q l a)
-  have r := rho_one hq hl hc ha
-  exact le_congr ((congrMul (.eqRefl _) r).eqTrans (mul_one'' _))
-    ((one_fold' r).eqTrans (congrAdd (congrMul hD (.eqRefl _)) hD)) u
+    Γ ⊢[PRAAx] le X (q * l * cnt X q l a + q * l) :=
+  (crt_count_bounds X hq hl hc ha).andE₂
 
 /-- The summand of `C(X)` at `t` is `[t ≡ a (mod q)] [l ∣ t]`. -/
 theorem cnt_pt {q l a : PTm n} (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] l ≐ succ (pred l)) (t : PTm n) :
