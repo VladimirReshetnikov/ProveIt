@@ -54,14 +54,9 @@ theorem stage_index_le (X : PTm n) {φ : Fm PTm (n + 1)} :
 /-- `2^s ≤ m` gives `s ≤ λ(m)`. -/
 theorem clog_ge {s m : PTm n} (h : Γ ⊢[PRAAx] le (pw two s) m) : Γ ⊢[PRAAx] le s (clog m) := by
   refine .orE (lt_or_le (clog m) s) ?_ Prf.hyp0
-  have p2 : (lt (clog m) s :: Γ) ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := pos_of_one_le (le_succ_self one)
-  have a := pw_le_exp p2 (Prf.hyp0 : (lt (clog m) s :: Γ) ⊢[PRAAx] le (succ (clog m)) s)
-  have e := natEq (pw_succ (Γ := lt (clog m) s :: Γ) two (clog m))
-  have b := Prf.andE₁ (clog_spec (Γ := lt (clog m) s :: Γ) m)
-  have c := one_le_pw' (Γ := lt (clog m) s :: Γ) (le_succ_self one) (clog m)
-  have d : (lt (clog m) s :: Γ) ⊢[PRAAx] lt (pw two (clog m)) (pw two (clog m)) := by
-    ipra_le sl a + sl h.wk + sl b + sl c with e
-  exact lt_irrefl _ _ d
+  have index : (lt (clog m) s :: Γ) ⊢[PRAAx] lt (clog m) s := Prf.hyp0
+  have strict := WeightedMangoldt.pw_lt_exp (le_refl two) index
+  exact lt_irrefl _ _ (lt_of_lt_of_le strict (le_trans h.wk (clog_spec m).andE₁))
 
 /-- At least `c` blocks: `2(σ₀ + P(c + 1)) ≤ ℓ` gives `c ≤ ⌊(ℓ − μ − σ₀)/P⌋`. -/
 theorem B_lower {x s0 P c : PTm n} (hP : Γ ⊢[PRAAx] le one P)

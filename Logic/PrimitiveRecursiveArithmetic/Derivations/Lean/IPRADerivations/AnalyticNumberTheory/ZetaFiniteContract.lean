@@ -130,14 +130,9 @@ theorem clog_spec (x : PTm n) : Γ ⊢[PRAAx] le x (pw two (clog x)) ⋏ le (clo
   have el := LeanProofs.IPRA.Foundations.BoundedReflection.ex_elim fitB ex
   have hne := Prf.andE₂ el
   rw [inst2_fitB] at hne
-  have hlt : Γ ⊢[PRAAx] lt (clog x) (succ x) := Prf.andE₁ el
-  refine .andI ?_ (by ipra_le sl hlt)
+  refine .andI ?_ (Order.le_of_lt_succ el.andE₁)
   refine .orE (lt_or_le (pw two (clog x)) x) ?_ Prf.hyp0
-  let Θ : List (Fm PTm n) := lt (pw two (clog x)) x :: Γ
-  have h : Θ ⊢[PRAAx] lt (pw two (clog x)) x := Prf.hyp0
-  have e2 := natEq (eq_add_of_le (le_trans (le_succ_self (pw two (clog x))) h))
-  have hp : Θ ⊢[PRAAx] le one (monus x (pw two (clog x))) := by ipra_le sl h with e2
-  exact .botE _ (.impE hne.wk hp)
+  exact .botE _ (.impE hne.wk (Common.one_le_monus_of_lt _ _ Prf.hyp0))
 
 /-- `j < λ(x)` gives `2^j < x`. -/
 theorem clog_least {j x : PTm n} (hj : Γ ⊢[PRAAx] lt j (clog x)) : Γ ⊢[PRAAx] lt (pw two j) x := by

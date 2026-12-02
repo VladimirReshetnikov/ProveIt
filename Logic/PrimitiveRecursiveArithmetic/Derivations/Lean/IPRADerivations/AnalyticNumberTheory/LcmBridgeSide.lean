@@ -8,7 +8,7 @@ Chebyshev lower bound": "For every integer `m ≥ 16`, `ϑ(m²) ≥ m²/4`."
 
 `LcmBridgeTheta.theta_lower` proves the bound under the side condition `m ≤ 2^t`, `448(m+1)t + 448 ≤ 143 m²`. Here the
 side condition is discharged at `t = λ(m) = ⌈log₂ m⌉` (`ZetaFiniteContract.clog`) for every `m ≥ 16` (`side_cond`),
-by cases on `t`, with `2^{t−1} < m` (`clog_least`):
+by cases on `t`, using `2^j < m` where `j < t` (`clog_least`):
 
 * `t ≤ 4`: `448·4(m+1) + 448 ≤ 143m²` for `m ≥ 16`;
 * `t = 5`: then `m > 2^4`, and `448·5(m+1) + 448 ≤ 143m²` for `m ≥ 17`;
@@ -92,44 +92,22 @@ theorem case6 {m t : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) (ht : Γ ⊢[PRAA
 /-- `side_cond`: `m ≤ 2^{λ(m)}` and `448(m+1)λ(m) + 448 ≤ 143m²` for every `m ≥ 16`. -/
 theorem side_cond {m : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) :
     Γ ⊢[PRAAx] le (num 448 * succ m * clog m + num 448) (num 143 * (m * m)) := by
-  have hm2 : Γ ⊢[PRAAx] le two m := le_trans (by ipra_le 14) hm
-  have tpos := pos_of_one_le (StepParams.clog_pos hm2)
-  have hl : Γ ⊢[PRAAx] lt (pred (clog m)) (clog m) := le_congr (.eqRefl _) tpos.eqSymm (le_refl _)
-  have bnd := clog_least hl
   refine .orE (lt_or_le (clog m) (num 5)) (case4 hm.wk Prf.hyp0) ?_
   let C : List (Fm PTm n) := le (num 5) (clog m) :: Γ
-  have h5 : C ⊢[PRAAx] le (num 5) (clog m) := Prf.hyp0
-  -- `pred t = 4 + w`
-  have ew : C ⊢[PRAAx] pred (clog m) ≐ succ (succ (succ (succ (monus (clog m) (num 5))))) := by
-    have e := eq_add_of_le h5
-    have e' : C ⊢[PRAAx] num 5 + monus (clog m) (num 5) ≐ succ (succ (succ (succ (succ (monus (clog m) (num 5)))))) := by
-      ipra_ring
-    exact (congrPred (e.eqTrans e')).eqTrans (pred_succ _)
   refine .orE (lt_or_le (clog m) (num 6)) ?_ ?_
-  · -- `t = 5`: `m ≥ 17`
-    let C1 : List (Fm PTm n) := lt (clog m) (num 6) :: C
-    have b1 := lt_congr ((congrAp2 powF ew.wk (.eqRefl two)).eqTrans (pw4 _)) (.eqRefl _) (bnd.wk.wk : C1 ⊢[PRAAx] _)
-    have h17 : C1 ⊢[PRAAx] le (num 17) m := by
-      refine le_of_eq_add (d := num 16 * pred (pw two (monus (clog m) (num 5))) +
-        monus m (succ (num 16 * pw two (monus (clog m) (num 5))))) ?_
-      ipra_lc natEq (eq_add_of_le b1) + 16 * natEq (pw_pos' two_pos (monus (clog m) (num 5)))
-    exact case5 h17 Prf.hyp0
-  · -- `t ≥ 6`: `5t + 3 ≤ m`
-    let C2 : List (Fm PTm n) := le (num 6) (clog m) :: C
-    have h6 : C2 ⊢[PRAAx] le (num 6) (clog m) := Prf.hyp0
-    have ev : C2 ⊢[PRAAx] pred (clog m) ≐ succ (succ (succ (succ (succ (monus (clog m) (num 6)))))) := by
-      have e := eq_add_of_le h6
-      have e' : C2 ⊢[PRAAx] num 6 + monus (clog m) (num 6) ≐
-          succ (succ (succ (succ (succ (succ (monus (clog m) (num 6))))))) := by
-        ipra_ring
-      exact (congrPred (e.eqTrans e')).eqTrans (pred_succ _)
-    have b2 := lt_congr ((congrAp2 powF ev (.eqRefl two)).eqTrans (pw5 _)) (.eqRefl _) (bnd.wk.wk : C2 ⊢[PRAAx] _)
-    have l := l32 (Γ := C2) (monus (clog m) (num 6))
-    have h8 : C2 ⊢[PRAAx] le (num 5 * clog m + num 3) m := by
-      refine le_of_eq_add (d := monus (num 32 * pw two (monus (clog m) (num 6))) (num 5 * monus (clog m) (num 6) + num 32) +
-        monus m (succ (num 32 * pw two (monus (clog m) (num 6))))) ?_
-      ipra_lc natEq (eq_add_of_le b2) + natEq (eq_add_of_le l) - 5 * natEq (eq_add_of_le h6)
-    exact case6 hm.wk.wk h8
+  · let D : List (Fm PTm n) := lt (clog m) (num 6) :: C
+    have below : D ⊢[PRAAx] lt (num 4) (clog m) := Prf.hyp1
+    have value : D ⊢[PRAAx] pw two (num 4) ≐ num 16 :=
+      (pw4 zero).eqTrans ((congrMul (.eqRefl _) (pw_zero two)).eqTrans (Common.mul_one_right _))
+    exact case5 (lt_congr value (.eqRefl _) (clog_least below)) Prf.hyp0
+  · let D : List (Fm PTm n) := le (num 6) (clog m) :: C
+    let w := monus (clog m) (num 6)
+    have split : D ⊢[PRAAx] clog m ≐ num 6 + w := eq_add_of_le Prf.hyp0
+    have below : D ⊢[PRAAx] lt (succ (succ (succ (succ (succ w))))) (clog m) :=
+      le_congr (by ipra_ring) split.eqSymm (le_refl _)
+    have bound := le_trans (Order.succ_le_succ (l32 (Γ := D) w))
+      (lt_congr (pw5 w) (.eqRefl _) (clog_least below))
+    exact case6 hm.wk.wk (le_congr (by ipra_lc -5 * natEq split) (.eqRefl _) bound)
 
 /-- `lcm_bridge.tex`, rough Chebyshev lemma: `ϑ(m²) ≥ m²/4` for every `m ≥ 16`, on the names:
 `m² · loD ≤ 4 · loN` at `q = ∏_{p≤m²} p` for every precision `K ≥ 2`. -/
