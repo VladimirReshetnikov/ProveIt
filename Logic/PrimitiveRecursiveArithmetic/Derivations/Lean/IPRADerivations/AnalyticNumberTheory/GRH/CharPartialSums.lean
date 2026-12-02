@@ -59,11 +59,7 @@ theorem cps_sh_one : Syn.shift (succ zero : PTm k) = succ zero := by
   simp only [Syn.shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
 /-- The body that reads its parameter: `inst2 (var 1) i x = x`. -/
-theorem cps_inst2_var1 (i x : PTm k) : inst2 (var 1 : PTm 2) i x = x := by
-  first
-  | rfl
-  | (simp [inst2]; done)
-  | (simp only [inst2, Syn.subst_var, Matrix.cons_val_one, Matrix.head_cons]; done)
+theorem cps_inst2_var1 (i x : PTm k) : inst2 (var 1 : PTm 2) i x = x := by simp [inst2]
 
 /-- `|a − b|` respects equations in both arguments. -/
 theorem cps_absd_congr {a a' b b' : PTm k} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
@@ -97,10 +93,8 @@ theorem perB_at (χ : PTm 2) (i q t : PTm k) :
 theorem offPer_at (χ : PTm 2) (i A q t : PTm k) :
     Γ ⊢[PRAAx] inst2 (offB (perB χ)) i (pairT A (pairT q t)) ≐ inst2 χ (rem (A + i) q) t := by
   rw [inst2_offB]
-  have e : Γ ⊢[PRAAx] inst2 (perB χ) (fstT (pairT A (pairT q t)) + i) (sndT (pairT A (pairT q t))) ≐
-      inst2 (perB χ) (A + i) (pairT q t) :=
-    congrInst2 (perB χ) (congrAdd (fst_pair A (pairT q t)) (.eqRefl i)) (snd_pair A (pairT q t))
-  exact e.eqTrans (perB_at χ (A + i) q t)
+  exact (congrInst2 (perB χ) (congrAdd (fst_pair _ _) (.eqRefl i)) (snd_pair _ _)).eqTrans
+    (perB_at χ (A + i) q t)
 
 /-! ## Target 1: whole periods -/
 
@@ -108,7 +102,7 @@ theorem offPer_at (χ : PTm 2) (i A q t : PTm k) :
 def perA (χ : PTm 2) : PTm 3 := Syn.subst ![var 1, var 2] χ
 
 theorem inst3_perA (χ : PTm 2) (i j x : PTm k) : inst3 (perA χ) i j x = inst2 χ j x := by
-  simp only [inst3, inst2, perA, Syn.subst_subst]; congr 1; funext l; fin_cases l <;> first | rfl | simp
+  simp only [inst3, inst2, perA, Syn.subst_subst]; congr 1; funext l; fin_cases l <;> rfl
 
 theorem perA_at (χ : PTm 2) (i j x : PTm k) : Γ ⊢[PRAAx] inst3 (perA χ) i j x ≐ inst2 χ j x := by
   rw [inst3_perA]
@@ -125,39 +119,17 @@ theorem cps_row (χ : PTm 2) (i q t : PTm k) :
 /-- **Target 1**: `Σ_{n<qM} χ(n mod q, t) = M · Σ_{c<q} χ(c, t)` for `q ≥ 1`. -/
 theorem per_block (χ : PTm 2) {q : PTm k} (M t : PTm k) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     Γ ⊢[PRAAx] ap2 (sumF (perB χ)) (q * M) (pairT q t) ≐ M * ap2 (sumF χ) q t := by
-  have c₀ : Γ ⊢[PRAAx] ap2 (sumF (perB χ)) (q * M) (pairT q t) ≐ ap2 (sumF (perB χ)) (M * q) (pairT q t) :=
-    congrAp2 (sumF (perB χ)) (mul_comm q M) (.eqRefl _)
-  have c₁ : Γ ⊢[PRAAx] ap2 (sumF (perB χ)) (M * q) (pairT q t) ≐
+  have hflat : Γ ⊢[PRAAx] ap2 (sumF (perB χ)) (M * q) (pairT q t) ≐
       ap2 (sumF (BlockSum.flatB (perA χ))) (M * q) (pairT q t) := by
     refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
     simp only [shift_pairT]
-    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift (M * q)) :: Γ.map Fm.shift
-    have r₁ : Δ ⊢[PRAAx] inst2 (perB χ) (var 0) (pairT (Syn.shift q) (Syn.shift t)) ≐
-        inst2 χ (rem (var 0) (Syn.shift q)) (Syn.shift t) :=
-      perB_at χ (var 0) (Syn.shift q) (Syn.shift t)
-    have r₂ : Δ ⊢[PRAAx] inst2 (BlockSum.flatB (perA χ)) (var 0) (pairT (Syn.shift q) (Syn.shift t)) ≐
-        inst3 (perA χ) (quo (var 0) (Syn.shift q)) (rem (var 0) (Syn.shift q)) (Syn.shift t) :=
-      BlockSum.flat_at (perA χ) (var 0) (Syn.shift q) (Syn.shift t)
-    have r₃ : Δ ⊢[PRAAx]
-        inst3 (perA χ) (quo (var 0) (Syn.shift q)) (rem (var 0) (Syn.shift q)) (Syn.shift t) ≐
-        inst2 χ (rem (var 0) (Syn.shift q)) (Syn.shift t) :=
-      perA_at χ (quo (var 0) (Syn.shift q)) (rem (var 0) (Syn.shift q)) (Syn.shift t)
-    exact r₁.eqTrans (r₂.eqTrans r₃).eqSymm
-  have c₂ : Γ ⊢[PRAAx] ap2 (sumF (BlockSum.flatB (perA χ))) (M * q) (pairT q t) ≐
-      ap2 (sumF (oB (perA χ))) M (pairT q t) :=
-    BlockSum.flatten (perA χ) hq
-  have c₃ : Γ ⊢[PRAAx] ap2 (sumF (oB (perA χ))) M (pairT q t) ≐ M * ap2 (sumF χ) q t := by
-    refine cps_sum_const (oB (perA χ)) (.allI (.impI ?_))
-    rw [shift_pairT, cps_sh_ap2]
-    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-    have o₁ : Δ ⊢[PRAAx] inst2 (oB (perA χ)) (var 0) (pairT (Syn.shift q) (Syn.shift t)) ≐
-        ap2 (sumF (rowB (perA χ))) (Syn.shift q) (pairT (var 0) (Syn.shift t)) :=
-      oB_at (perA χ) (var 0) (Syn.shift q) (Syn.shift t)
-    have o₂ : Δ ⊢[PRAAx] ap2 (sumF (rowB (perA χ))) (Syn.shift q) (pairT (var 0) (Syn.shift t)) ≐
-        ap2 (sumF χ) (Syn.shift q) (Syn.shift t) :=
-      cps_row χ (var 0) (Syn.shift q) (Syn.shift t)
-    exact o₁.eqTrans o₂
-  exact c₀.eqTrans (c₁.eqTrans (c₂.eqTrans c₃))
+    exact (perB_at χ _ _ _).eqTrans
+      ((BlockSum.flat_at (perA χ) _ _ _).eqTrans (perA_at χ _ _ _)).eqSymm
+  refine (congrAp2 (sumF (perB χ)) (mul_comm q M) (.eqRefl _)).eqTrans
+    (hflat.eqTrans ((BlockSum.flatten (perA χ) hq).eqTrans ?_))
+  refine cps_sum_const (oB (perA χ)) (.allI (.impI ?_))
+  rw [shift_pairT, cps_sh_ap2]
+  exact (oB_at (perA χ) _ _ _).eqTrans (cps_row χ _ _ _)
 
 /-! ## Target 2: the incomplete period -/
 
@@ -183,19 +155,11 @@ theorem per_rest_le (χp χm : PTm 2) {q t r : PTm k} (M : PTm k) (hq : Γ ⊢[P
     have hn : Δ ⊢[PRAAx] lt (var 0) (Syn.shift q) := lt_of_lt_of_le Prf.hyp0 hr'
     have hrem : Δ ⊢[PRAAx] rem (Syn.shift q * Syn.shift M + var 0) (Syn.shift q) ≐ var 0 :=
       Multiplicative.rem_eq' hq' (.eqRefl (Syn.shift q * Syn.shift M + var 0)) hn
-    have eP : Δ ⊢[PRAAx] inst2 (offB (perB χp)) (var 0)
+    have read (χ : PTm 2) : Δ ⊢[PRAAx] inst2 (offB (perB χ)) (var 0)
         (pairT (Syn.shift q * Syn.shift M) (pairT (Syn.shift q) (Syn.shift t))) ≐
-        inst2 χp (var 0) (Syn.shift t) :=
-      (offPer_at χp (var 0) (Syn.shift q * Syn.shift M) (Syn.shift q) (Syn.shift t)).eqTrans
-        (congrInst2 χp hrem (.eqRefl _))
-    have eM : Δ ⊢[PRAAx] inst2 (offB (perB χm)) (var 0)
-        (pairT (Syn.shift q * Syn.shift M) (pairT (Syn.shift q) (Syn.shift t))) ≐
-        inst2 χm (var 0) (Syn.shift t) :=
-      (offPer_at χm (var 0) (Syn.shift q * Syn.shift M) (Syn.shift q) (Syn.shift t)).eqTrans
-        (congrInst2 χm hrem (.eqRefl _))
-    have hbv : Δ ⊢[PRAAx] le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) (succ zero) :=
-      Prf.impE hb.allOpen.wk hn
-    exact le_congr (congrAdd eP eM).eqSymm (.eqRefl _) hbv
+        inst2 χ (var 0) (Syn.shift t) :=
+      (offPer_at χ _ _ _ _).eqTrans (congrInst2 χ hrem (.eqRefl _))
+    exact le_congr (congrAdd (read χp) (read χm)).eqSymm (.eqRefl _) (Prf.impE hb.allOpen.wk hn)
   exact le_congr s (Common.mul_one_right r) u
 
 /-! ## Target 3: every prefix -/
@@ -204,26 +168,15 @@ theorem per_rest_le (χp χm : PTm 2) {q t r : PTm k} (M : PTm k) (hq : Γ ⊢[P
 theorem cps_split (χ : PTm 2) {q : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (x t : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF (perB χ)) x (pairT q t) ≐
       quo x q * ap2 (sumF χ) q t + ap2 (sumF (offB (perB χ))) (rem x q) (pairT (q * quo x q) (pairT q t)) := by
-  have d : Γ ⊢[PRAAx] (x ≐ q * quo x q + rem x q) ⋏ lt (rem x q) q := div_mod_at (x := x) hq
-  have e₁ : Γ ⊢[PRAAx] ap2 (sumF (perB χ)) x (pairT q t) ≐
-      ap2 (sumF (perB χ)) (q * quo x q + rem x q) (pairT q t) :=
-    congrAp2 (sumF (perB χ)) (Prf.andE₁ d) (.eqRefl _)
-  have e₂ : Γ ⊢[PRAAx] ap2 (sumF (perB χ)) (q * quo x q + rem x q) (pairT q t) ≐
-      ap2 (sumF (perB χ)) (q * quo x q) (pairT q t) +
-        ap2 (sumF (offB (perB χ))) (rem x q) (pairT (q * quo x q) (pairT q t)) :=
-    sum_split (perB χ) (q * quo x q) (rem x q) (pairT q t)
-  have e₃ : Γ ⊢[PRAAx] ap2 (sumF (perB χ)) (q * quo x q) (pairT q t) ≐ quo x q * ap2 (sumF χ) q t :=
-    per_block χ (quo x q) t hq
-  exact e₁.eqTrans (e₂.eqTrans (congrAdd e₃ (.eqRefl _)))
+  refine (congrAp2 (sumF (perB χ)) (div_mod_at (x := x) hq).andE₁ (.eqRefl _)).eqTrans ?_
+  exact (sum_split (perB χ) _ _ _).eqTrans (congrAdd (per_block χ (quo x q) t hq) (.eqRefl _))
 
 /-- `P = B + u`, `M = B + v`, `u + v ≤ r ≤ c` give `|P − M| ≤ c`. -/
 theorem cps_absd_rest {P M B u v r c : PTm k} (eP : Γ ⊢[PRAAx] P ≐ B + u) (eM : Γ ⊢[PRAAx] M ≐ B + v)
     (huv : Γ ⊢[PRAAx] le (u + v) r) (hr : Γ ⊢[PRAAx] le r c) : Γ ⊢[PRAAx] le (absd P M) c := by
-  have hu : Γ ⊢[PRAAx] le u c := le_trans (le_add_right u v) (le_trans huv hr)
-  have hv : Γ ⊢[PRAAx] le v c := le_trans (le_add_left v u) (le_trans huv hr)
-  have h₁ : Γ ⊢[PRAAx] le (B + u) ((B + v) + c) := add_le_add₂ (le_add_right B v) hu
-  have h₂ : Γ ⊢[PRAAx] le (B + v) ((B + u) + c) := add_le_add₂ (le_add_right B u) hv
-  exact le_congr (cps_absd_congr eP eM).eqSymm (.eqRefl c) (absd_le h₁ h₂)
+  have e := cps_absd_congr (eP.eqTrans (add_comm B u)) (eM.eqTrans (add_comm B v))
+  have h := Common.add_le_add (Γ := Γ) (Common.monus_le_self u v) (Common.monus_le_self v u)
+  exact le_congr e.eqSymm (.eqRefl _) (le_trans (AbsDiff.absd_shift u v B) (le_trans h (le_trans huv hr)))
 
 /-- **Target 3**: for a real character modulo `q ≥ 1` with parts of equal period sums,
 `|Σ_{n<x} χp(n mod q, t) − Σ_{n<x} χm(n mod q, t)| ≤ q` for every `x`. -/
@@ -232,25 +185,10 @@ theorem char_partial_le (χp χm : PTm 2) {q t : PTm k} (hq : Γ ⊢[PRAAx] q �
       le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) (succ zero)))
     (hm : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t) (x : PTm k) :
     Γ ⊢[PRAAx] le (absd (ap2 (sumF (perB χp)) x (pairT q t)) (ap2 (sumF (perB χm)) x (pairT q t))) q := by
-  have eP : Γ ⊢[PRAAx] ap2 (sumF (perB χp)) x (pairT q t) ≐
-      quo x q * ap2 (sumF χp) q t +
-        ap2 (sumF (offB (perB χp))) (rem x q) (pairT (q * quo x q) (pairT q t)) :=
-    cps_split χp hq x t
-  have eM₀ : Γ ⊢[PRAAx] ap2 (sumF (perB χm)) x (pairT q t) ≐
-      quo x q * ap2 (sumF χm) q t +
-        ap2 (sumF (offB (perB χm))) (rem x q) (pairT (q * quo x q) (pairT q t)) :=
-    cps_split χm hq x t
-  have eB : Γ ⊢[PRAAx] quo x q * ap2 (sumF χm) q t ≐ quo x q * ap2 (sumF χp) q t :=
-    congrMul (.eqRefl (quo x q)) hm.eqSymm
-  have eM : Γ ⊢[PRAAx] ap2 (sumF (perB χm)) x (pairT q t) ≐
-      quo x q * ap2 (sumF χp) q t +
-        ap2 (sumF (offB (perB χm))) (rem x q) (pairT (q * quo x q) (pairT q t)) :=
-    eM₀.eqTrans (congrAdd eB (.eqRefl _))
-  have hR : Γ ⊢[PRAAx] le (rem x q) q := le_of_lt (Prf.andE₂ (div_mod_at (x := x) hq))
-  have hrest : Γ ⊢[PRAAx] le (ap2 (sumF (offB (perB χp))) (rem x q) (pairT (q * quo x q) (pairT q t)) +
-      ap2 (sumF (offB (perB χm))) (rem x q) (pairT (q * quo x q) (pairT q t))) (rem x q) :=
-    per_rest_le χp χm (quo x q) hq hb hR
-  exact cps_absd_rest eP eM hrest hR
+  have hR := le_of_lt (Multiplicative.rem_lt' hq x)
+  exact cps_absd_rest (cps_split χp hq x t)
+    ((cps_split χm hq x t).eqTrans (congrAdd (congrMul (.eqRefl _) hm.eqSymm) (.eqRefl _)))
+    (per_rest_le χp χm (quo x q) hq hb hR) hR
 
 /-! ## Target 5 (the corollary): the quadratic character -/
 
@@ -271,17 +209,12 @@ theorem quad_partial_le {p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : 
 theorem cps_absd_window {a b w v A B c : PTm k} (eA : Γ ⊢[PRAAx] A ≐ a + w) (eB : Γ ⊢[PRAAx] B ≐ b + v)
     (hA : Γ ⊢[PRAAx] le (absd A B) c) (ha : Γ ⊢[PRAAx] le (absd a b) c) :
     Γ ⊢[PRAAx] le (absd w v) (two * c) := by
-  have hP : Γ ⊢[PRAAx] le A (B + c) := le_trans (le_absd_l A B) (add_le_add₂ (le_refl B) hA)
-  have hP' : Γ ⊢[PRAAx] le B (A + c) := le_trans (le_absd_r A B) (add_le_add₂ (le_refl A) hA)
-  have hS : Γ ⊢[PRAAx] le b (a + c) := le_trans (le_absd_r a b) (add_le_add₂ (le_refl a) ha)
-  have hS' : Γ ⊢[PRAAx] le a (b + c) := le_trans (le_absd_l a b) (add_le_add₂ (le_refl b) ha)
-  have h₁ : Γ ⊢[PRAAx] le w (v + two * c) :=
-    le_of_eq_add (d := monus (B + c) A + monus (a + c) b)
-      (by ipra_lc natEq (eq_add_of_le hP) + natEq (eq_add_of_le hS) + natEq eA - natEq eB)
-  have h₂ : Γ ⊢[PRAAx] le v (w + two * c) :=
-    le_of_eq_add (d := monus (A + c) B + monus (b + c) a)
-      (by ipra_lc natEq (eq_add_of_le hP') + natEq (eq_add_of_le hS') - natEq eA + natEq eB)
-  exact absd_le h₁ h₂
+  have e₁ : Γ ⊢[PRAAx] A + b ≐ w + (a + b) := by ipra_lc natEq eA
+  have e₂ : Γ ⊢[PRAAx] B + a ≐ v + (a + b) := by ipra_lc natEq eB
+  have e := (cps_absd_congr e₁ e₂).eqTrans
+    (congrAdd (monus_add_add w v (a + b)) (monus_add_add v w (a + b)))
+  have h := Common.add_le_add hA (le_congr (AbsDiff.absd_symm a b) (.eqRefl _) ha)
+  exact le_congr e (by ipra_ring) (le_trans (AbsDiff.absd_add A b B a) h)
 
 /-- **Target 4**: every window of a mean-zero real character modulo `q ≥ 1` is bounded by `2q`:
 `|Σ_{n<x} χp((s + n) mod q, t) − Σ_{n<x} χm((s + n) mod q, t)| ≤ 2q` (the window read through `offPer_at`). -/
@@ -290,13 +223,8 @@ theorem char_window_le (χp χm : PTm 2) {q t : PTm k} (hq : Γ ⊢[PRAAx] q ≐
       le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) (succ zero)))
     (hm : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t) (s x : PTm k) :
     Γ ⊢[PRAAx] le (absd (ap2 (sumF (offB (perB χp))) x (pairT s (pairT q t)))
-      (ap2 (sumF (offB (perB χm))) x (pairT s (pairT q t)))) (two * q) := by
-  have eA : Γ ⊢[PRAAx] ap2 (sumF (perB χp)) (s + x) (pairT q t) ≐
-      ap2 (sumF (perB χp)) s (pairT q t) + ap2 (sumF (offB (perB χp))) x (pairT s (pairT q t)) :=
-    sum_split (perB χp) s x (pairT q t)
-  have eB : Γ ⊢[PRAAx] ap2 (sumF (perB χm)) (s + x) (pairT q t) ≐
-      ap2 (sumF (perB χm)) s (pairT q t) + ap2 (sumF (offB (perB χm))) x (pairT s (pairT q t)) :=
-    sum_split (perB χm) s x (pairT q t)
-  exact cps_absd_window eA eB (char_partial_le χp χm hq hb hm (s + x)) (char_partial_le χp χm hq hb hm s)
+      (ap2 (sumF (offB (perB χm))) x (pairT s (pairT q t)))) (two * q) :=
+  cps_absd_window (sum_split (perB χp) s x (pairT q t)) (sum_split (perB χm) s x (pairT q t))
+    (char_partial_le χp χm hq hb hm (s + x)) (char_partial_le χp χm hq hb hm s)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH
