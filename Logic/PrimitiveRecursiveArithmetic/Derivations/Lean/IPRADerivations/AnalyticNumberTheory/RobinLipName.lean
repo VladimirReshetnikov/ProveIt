@@ -28,7 +28,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinLipName
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv L_zero L_succ Pv P_succ P_zero)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Nz_zero Nz_succ Dz Lz)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Nz_zero Dz Lz cross_numerator_succ)
 
 set_option autoImplicit false
 
@@ -83,23 +83,7 @@ theorem pd1 {a b d : PTm n} (he : Γ ⊢[PRAAx] a ≐ b + d) (j : PTm n) : Γ �
   exact r
 
 theorem pd2 {a b d : PTm n} (he : Γ ⊢[PRAAx] a ≐ b + d) (j : PTm n) : Γ ⊢[PRAAx] PD2 j a b d := by
-  have hall : Γ ⊢[PRAAx] Fm.all (PD2 (var 0) (Syn.shift a) (Syn.shift b) (Syn.shift d)) := by
-    ipra_qfind (le_QF _ _) [subst_le, subst_ap2]
-    · have eA1 := natEq (pd_base_eqs (Γ := Γ) a)
-      have eB1 := natEq (pd_base_eqs (Γ := Γ) b)
-      have eB0 := natEq (pw_zero (Γ := Γ) b)
-      have he' := natEq he
-      ipra_le 0 with eA1 - eB1 - 𝔞 d * eB0 + he'
-    · have he' : (PD2 (var 0) (Syn.shift a) (Syn.shift b) (Syn.shift d) :: Γ.map Fm.shift) ⊢[PRAAx]
-          Syn.shift a ≐ Syn.shift b + Syn.shift d := by
-        have b := he.shift
-        simp only [Fm.shift, Fm.subst_eq, PTm.subst_add] at b
-        exact b.wk
-      exact pd2_step he' Prf.hyp0
-  have r := Prf.allE j hall
-  simp only [subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] at r
-  exact r
+  exact le_congr (by ipra_ring) (congrAp2 powF (.eqRefl _) he.eqSymm) (pw_bernoulli b d j)
 
 /-! ## Even powers -/
 
@@ -125,6 +109,49 @@ theorem pow_low {p s p' s' d : PTm n} (hd : Γ ⊢[PRAAx] p' * s ≐ p * s' + d)
   le_congr (congrAdd (LocalFactor.pw_mul_base _ _ _) (congrMul (.eqRefl _) (LocalFactor.pw_mul_base _ _ _)))
     (LocalFactor.pw_mul_base _ _ _) (pd2 hd (two * K))
 
+private abbrev cutoffScale (K s t : PTm n) : PTm n :=
+  succ (two * K) * (s * s) * (t * t)
+
+private abbrev cutoffWeight (K s t : PTm n) : PTm n :=
+  two * Lv K zero * (s * s) * (t * t)
+
+/-- The full difference allowance scales by the change in the common denominator. -/
+private theorem allowance_succ (K s t d : PTm n) :
+    Γ ⊢[PRAAx] two * d * s * Lv (succ K) zero * Pv (succ K) t * Pv (succ K) s ≐
+      cutoffScale K s t * (two * d * s * Lv K zero * Pv K t * Pv K s) := by
+  have hL := natEq (L_succ (Γ := Γ) K (zero : PTm n))
+  have hs := natEq (P_succ (Γ := Γ) K s)
+  have ht := natEq (P_succ (Γ := Γ) K t)
+  apply deriveNat
+  ipra_simps
+  simp only [hL, hs, ht]
+  ring
+
+/-- After scaling, the decrease in the geometric remainder is the next power-difference allowance. -/
+private theorem remainder_succ {K p s t W d : PTm n} (hW : Γ ⊢[PRAAx] s * s ≐ W + p * p) :
+    Γ ⊢[PRAAx] two * d * (s * s) * Rv (succ K) p * Lv (succ K) zero * Pv (succ K) t +
+      cutoffWeight K s t * W * t * (succ (two * K) * d * (Rv K p * Rv K t)) ≐
+      cutoffScale K s t * (two * d * (s * s) * Rv K p * Lv K zero * Pv K t) := by
+  have hL := natEq (L_succ (Γ := Γ) K (zero : PTm n))
+  have ht := natEq (P_succ (Γ := Γ) K t)
+  have hR := natEq (R_succ (Γ := Γ) K p)
+  have hP := natEq (pw_succ (Γ := Γ) t (two * K))
+  have h := natEq hW
+  apply deriveNat
+  ipra_simps
+  rw [hL, ht, hR, hP, h]
+  ring
+
+private theorem remainder_zero (p s t d : PTm n) :
+    Γ ⊢[PRAAx] two * d * (s * s) * Rv zero p * Lv zero zero * Pv zero t ≐
+      two * d * s * Lv zero zero * Pv zero t * Pv zero s := by
+  have hR := natEq (R_zero (Γ := Γ) p)
+  have hP := natEq (P_zero (Γ := Γ) s)
+  apply deriveNat
+  ipra_simps
+  rw [hR, hP]
+  ring
+
 /-! ## The upper Lipschitz bound -/
 
 /-- `S_K(z') − S_K(z) + 2(z'−z)z'^{2K}/(1−z'²) ≤ 2(z'−z)/(1−z'²)`, cleared over `L_K s^{2K+1} s'^{2K+1} s W'`. -/
@@ -135,26 +162,19 @@ abbrev SUF (K p s p' s' W' d : PTm n) : Fm PTm n :=
 theorem su_step {K p s p' s' W' d : PTm n} (hW' : Γ ⊢[PRAAx] s' * s' ≐ W' + p' * p')
     (hd : Γ ⊢[PRAAx] p' * s ≐ p * s' + d) (ih : Γ ⊢[PRAAx] SUF K p s p' s' W' d) :
     Γ ⊢[PRAAx] SUF (succ K) p s p' s' W' d := by
-  have eN := natEq (Nz_succ (Γ := Γ) K p s)
-  have eN' := natEq (Nz_succ (Γ := Γ) K p' s')
-  have eL := natEq (L_succ (Γ := Γ) K (zero : PTm n))
-  have eQ := natEq (P_succ (Γ := Γ) K s)
-  have eQ' := natEq (P_succ (Γ := Γ) K s')
-  have eR := natEq (R_succ (Γ := Γ) K p')
-  have eQ0 := natEq (pw_succ (Γ := Γ) s (two * K))
-  have eW := natEq hW'
-  have p1 := pow_up hd K
-  ipra_le 𝔞 (succ (two * K) * (s * s) * (s' * s')) * sl ih + 𝔞 (two * Lz K p s * (s * s) * (s' * s') * W' * s) * sl p1 with
-    ((𝔞 (Pv (succ K) s') * 𝔞 W' * 𝔞 s)) * eN + ((-𝔞 (Pv (succ K) s) * 𝔞 W' * 𝔞 s)) * eN' + ((2 * 𝔞 (Pv (succ K) s) * 𝔞 (Pv (succ K) s') * 𝔞 d * 𝔞 s') + (-2 * 𝔞 (Pv (succ K) s) * 𝔞 (Rv (succ K) p') * 𝔞 d * (𝔞 s') ^ 2)) * eL + ((4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Pv (succ K) s') * 𝔞 d * 𝔞 s') + (-4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Rv (succ K) p') * 𝔞 d * (𝔞 s') ^ 2) + (-2 * 𝔞 K * 𝔞 (Nz K p' s') * 𝔞 W' * 𝔞 s * (𝔞 s') ^ 2) + (-2 * 𝔞 (Lv K zero) * 𝔞 (Pv K p') * 𝔞 W' * 𝔞 s * (𝔞 s') ^ 2) + (2 * 𝔞 (Lv K zero) * 𝔞 (Pv (succ K) s') * 𝔞 d * 𝔞 s') + (-2 * 𝔞 (Lv K zero) * 𝔞 (Rv (succ K) p') * 𝔞 d * (𝔞 s') ^ 2) + (-𝔞 (Nz K p' s') * 𝔞 W' * 𝔞 s * (𝔞 s') ^ 2)) * eQ + ((4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Pv K s) * 𝔞 d * (𝔞 s) ^ 2 * 𝔞 s') + (2 * 𝔞 K * 𝔞 (Nz K p s) * 𝔞 W' * (𝔞 s) ^ 3) + (2 * 𝔞 (Lv K zero) * 𝔞 (Pv K p) * 𝔞 W' * (𝔞 s) ^ 3) + (2 * 𝔞 (Lv K zero) * 𝔞 (Pv K s) * 𝔞 d * (𝔞 s) ^ 2 * 𝔞 s') + (𝔞 (Nz K p s) * 𝔞 W' * (𝔞 s) ^ 3)) * eQ' + ((-4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Pv K s) * 𝔞 d * (𝔞 s) ^ 2 * (𝔞 s') ^ 2) + (-2 * 𝔞 (Lv K zero) * 𝔞 (Pv K s) * 𝔞 d * (𝔞 s) ^ 2 * (𝔞 s') ^ 2)) * eR + ((-4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Rv K p') * 𝔞 d * (𝔞 p') ^ 2 * (𝔞 s) ^ 2 * (𝔞 s') ^ 2) + (4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Rv K p') * 𝔞 d * (𝔞 s) ^ 2 * (𝔞 s') ^ 4) + (-2 * 𝔞 (Lv K zero) * 𝔞 (Rv K p') * 𝔞 d * (𝔞 p') ^ 2 * (𝔞 s) ^ 2 * (𝔞 s') ^ 2) + (2 * 𝔞 (Lv K zero) * 𝔞 (Rv K p') * 𝔞 d * (𝔞 s) ^ 2 * (𝔞 s') ^ 4)) * eQ0 + ((4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Rv K p') * 𝔞 (Rv K s) * 𝔞 d * (𝔞 s) ^ 3 * (𝔞 s') ^ 2) + (2 * 𝔞 (Lv K zero) * 𝔞 (Rv K p') * 𝔞 (Rv K s) * 𝔞 d * (𝔞 s) ^ 3 * (𝔞 s') ^ 2)) * eW
+  have h := pow_up hd K
+  have a := natEq (cross_numerator_succ (Γ := Γ) K p s s')
+  have b := natEq (cross_numerator_succ (Γ := Γ) K p' s' s)
+  have c := natEq (allowance_succ (Γ := Γ) K s' s d)
+  have r := natEq (remainder_succ (K := K) (t := s) (d := d) hW')
+  ipra_le 𝔞 (cutoffScale K s s') * sl ih + 𝔞 (cutoffWeight K s s' * W' * s) * sl h with
+    𝔞 (s * W') * (a - b) + c - r
 
 theorem su_zero (p s p' s' W' d : PTm n) : Γ ⊢[PRAAx] SUF zero p s p' s' W' d := by
   have a := natEq (Nz_zero (Γ := Γ) p s)
   have b := natEq (Nz_zero (Γ := Γ) p' s')
-  have c := natEq (L_zero (Γ := Γ) (zero : PTm n))
-  have e := natEq (P_zero (Γ := Γ) s)
-  have f := natEq (P_zero (Γ := Γ) s')
-  have g := natEq (R_zero (Γ := Γ) p')
-  ipra_le 0 with ((𝔞 (Pv zero s') * 𝔞 W' * 𝔞 s)) * a + ((-𝔞 (Pv zero s) * 𝔞 W' * 𝔞 s)) * b + ((2 * 𝔞 (Pv zero s) * 𝔞 (Pv zero s') * 𝔞 d * 𝔞 s') + (-2 * 𝔞 (Pv zero s) * 𝔞 (Rv zero p') * 𝔞 d * (𝔞 s') ^ 2)) * c + ((2 * 𝔞 (Pv zero s') * 𝔞 d * 𝔞 s') + (-2 * 𝔞 (Rv zero p') * 𝔞 d * (𝔞 s') ^ 2)) * e + ((2 * 𝔞 d * 𝔞 s * 𝔞 s')) * f + ((-2 * 𝔞 d * 𝔞 s * (𝔞 s') ^ 2)) * g
+  have r := natEq (remainder_zero (Γ := Γ) p' s' s d)
+  ipra_le 0 with 𝔞 (Pv zero s' * s * W') * a - 𝔞 (Pv zero s * s * W') * b - r
 
 theorem lip_up_gen {p s p' s' W' d : PTm n} (hW' : Γ ⊢[PRAAx] s' * s' ≐ W' + p' * p')
     (hd : Γ ⊢[PRAAx] p' * s ≐ p * s' + d) (K : PTm n) : Γ ⊢[PRAAx] SUF K p s p' s' W' d := by
@@ -196,26 +216,19 @@ abbrev SLF (K p s p' s' W d : PTm n) : Fm PTm n :=
 theorem sl_step {K p s p' s' W d : PTm n} (hW : Γ ⊢[PRAAx] s * s ≐ W + p * p)
     (hd : Γ ⊢[PRAAx] p' * s ≐ p * s' + d) (ih : Γ ⊢[PRAAx] SLF K p s p' s' W d) :
     Γ ⊢[PRAAx] SLF (succ K) p s p' s' W d := by
-  have eN := natEq (Nz_succ (Γ := Γ) K p s)
-  have eN' := natEq (Nz_succ (Γ := Γ) K p' s')
-  have eL := natEq (L_succ (Γ := Γ) K (zero : PTm n))
-  have eQ := natEq (P_succ (Γ := Γ) K s)
-  have eQ' := natEq (P_succ (Γ := Γ) K s')
-  have eR := natEq (R_succ (Γ := Γ) K p)
-  have eQ0 := natEq (pw_succ (Γ := Γ) s' (two * K))
-  have eW := natEq hW
-  have p2 := pow_low hd K
-  ipra_le 𝔞 (succ (two * K) * (s * s) * (s' * s')) * sl ih + 𝔞 (two * Lz K p s * (s * s) * (s' * s') * W * s') * sl p2 with
-    ((-𝔞 (Pv (succ K) s') * 𝔞 W * 𝔞 s')) * eN + ((𝔞 (Pv (succ K) s) * 𝔞 W * 𝔞 s')) * eN' + ((-2 * 𝔞 (Pv (succ K) s) * 𝔞 (Pv (succ K) s') * 𝔞 d * 𝔞 s) + (2 * 𝔞 (Pv (succ K) s') * 𝔞 (Rv (succ K) p) * 𝔞 d * (𝔞 s) ^ 2)) * eL + ((-4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Pv (succ K) s') * 𝔞 d * 𝔞 s) + (2 * 𝔞 K * 𝔞 (Nz K p' s') * 𝔞 W * (𝔞 s') ^ 3) + (2 * 𝔞 (Lv K zero) * 𝔞 (Pv K p') * 𝔞 W * (𝔞 s') ^ 3) + (-2 * 𝔞 (Lv K zero) * 𝔞 (Pv (succ K) s') * 𝔞 d * 𝔞 s) + (𝔞 (Nz K p' s') * 𝔞 W * (𝔞 s') ^ 3)) * eQ + ((-4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Pv K s) * 𝔞 d * (𝔞 s) ^ 3) + (4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Rv (succ K) p) * 𝔞 d * (𝔞 s) ^ 2) + (-2 * 𝔞 K * 𝔞 (Nz K p s) * 𝔞 W * (𝔞 s) ^ 2 * 𝔞 s') + (-2 * 𝔞 (Lv K zero) * 𝔞 (Pv K p) * 𝔞 W * (𝔞 s) ^ 2 * 𝔞 s') + (-2 * 𝔞 (Lv K zero) * 𝔞 (Pv K s) * 𝔞 d * (𝔞 s) ^ 3) + (2 * 𝔞 (Lv K zero) * 𝔞 (Rv (succ K) p) * 𝔞 d * (𝔞 s) ^ 2) + (-𝔞 (Nz K p s) * 𝔞 W * (𝔞 s) ^ 2 * 𝔞 s')) * eQ' + ((4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Pv K s') * 𝔞 d * (𝔞 s) ^ 2 * (𝔞 s') ^ 2) + (2 * 𝔞 (Lv K zero) * 𝔞 (Pv K s') * 𝔞 d * (𝔞 s) ^ 2 * (𝔞 s') ^ 2)) * eR + ((4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Rv K p) * 𝔞 d * (𝔞 p) ^ 2 * (𝔞 s) ^ 2 * (𝔞 s') ^ 2) + (-4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Rv K p) * 𝔞 d * (𝔞 s) ^ 4 * (𝔞 s') ^ 2) + (2 * 𝔞 (Lv K zero) * 𝔞 (Rv K p) * 𝔞 d * (𝔞 p) ^ 2 * (𝔞 s) ^ 2 * (𝔞 s') ^ 2) + (-2 * 𝔞 (Lv K zero) * 𝔞 (Rv K p) * 𝔞 d * (𝔞 s) ^ 4 * (𝔞 s') ^ 2)) * eQ0 + ((-4 * 𝔞 K * 𝔞 (Lv K zero) * 𝔞 (Rv K p) * 𝔞 (Rv K s') * 𝔞 d * (𝔞 s) ^ 2 * (𝔞 s') ^ 3) + (-2 * 𝔞 (Lv K zero) * 𝔞 (Rv K p) * 𝔞 (Rv K s') * 𝔞 d * (𝔞 s) ^ 2 * (𝔞 s') ^ 3)) * eW
+  have h := pow_low hd K
+  have a := natEq (cross_numerator_succ (Γ := Γ) K p s s')
+  have b := natEq (cross_numerator_succ (Γ := Γ) K p' s' s)
+  have c := natEq (allowance_succ (Γ := Γ) K s s' d)
+  have r := natEq (remainder_succ (K := K) (t := s') (d := d) hW)
+  ipra_le 𝔞 (cutoffScale K s s') * sl ih + 𝔞 (cutoffWeight K s s' * W * s') * sl h with
+    𝔞 (s' * W) * (b - a) + r - c
 
 theorem sl_zero (p s p' s' W d : PTm n) : Γ ⊢[PRAAx] SLF zero p s p' s' W d := by
   have a := natEq (Nz_zero (Γ := Γ) p s)
   have b := natEq (Nz_zero (Γ := Γ) p' s')
-  have c := natEq (L_zero (Γ := Γ) (zero : PTm n))
-  have e := natEq (P_zero (Γ := Γ) s)
-  have f := natEq (P_zero (Γ := Γ) s')
-  have g := natEq (R_zero (Γ := Γ) p)
-  ipra_le 0 with ((-𝔞 (Pv zero s') * 𝔞 W * 𝔞 s')) * a + ((𝔞 (Pv zero s) * 𝔞 W * 𝔞 s')) * b + ((-2 * 𝔞 (Pv zero s) * 𝔞 (Pv zero s') * 𝔞 d * 𝔞 s) + (2 * 𝔞 (Pv zero s') * 𝔞 (Rv zero p) * 𝔞 d * (𝔞 s) ^ 2)) * c + ((-2 * 𝔞 (Pv zero s') * 𝔞 d * 𝔞 s)) * e + ((2 * 𝔞 (Rv zero p) * 𝔞 d * (𝔞 s) ^ 2) + (-2 * 𝔞 d * (𝔞 s) ^ 2)) * f + ((2 * 𝔞 d * (𝔞 s) ^ 2 * 𝔞 s')) * g
+  have r := natEq (remainder_zero (Γ := Γ) p s s' d)
+  ipra_le 0 with 𝔞 (Pv zero s * s' * W) * b - 𝔞 (Pv zero s' * s' * W) * a + r
 
 /-- `S_K(z') − S_K(z) ≥ 2(z' − z)(1 − z^{2K})/(1 − z²)` for `z = p/s ≤ z' = p'/s'`, `p's = ps' + δ`, `s² = W + p²`. -/
 theorem lip_low {p s p' s' W d : PTm n} (hW : Γ ⊢[PRAAx] s * s ≐ W + p * p)

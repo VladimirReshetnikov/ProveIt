@@ -241,6 +241,18 @@ theorem N_bridge (K s : PTm n) : Γ ⊢[PRAAx] RobinGamma.Nv K s ≐ Nz K one s 
   have r := Prf.allE K hall
   simpa [Syn.subst_inst_shift] using r
 
+/-- The numerator at the next cutoff, multiplied by the other argument's denominator power. -/
+theorem cross_numerator_succ (K p s t : PTm n) :
+    Γ ⊢[PRAAx] Nz (succ K) p s * Pv (succ K) t ≐
+      succ (two * K) * (s * s) * (t * t) * (Nz K p s * Pv K t) +
+      two * Lz K p s * (s * s) * (t * t) * (Pv K p * Pv K t) := by
+  have hN := natEq (Nz_succ (Γ := Γ) K p s)
+  have hP := natEq (P_succ (Γ := Γ) K t)
+  apply deriveNat
+  ipra_simps
+  rw [hN, hP]
+  ring
+
 /-! ## Monotonicity in `z` -/
 
 /-- `S_K(p/s) ≤ S_K(p'/s')`, before the common factor `L_K`: `N_K(p,s) s'^{2K+1} ≤ N_K(p',s') s^{2K+1}`. -/
@@ -248,16 +260,12 @@ abbrev MF (K p s p' s' : PTm n) : Fm PTm n := le (Nz K p s * Pv K s') (Nz K p' s
 
 theorem mono_step {K p s p' s' : PTm n} (hz : Γ ⊢[PRAAx] le (p * s') (p' * s)) (ih : Γ ⊢[PRAAx] MF K p s p' s') :
     Γ ⊢[PRAAx] MF (succ K) p s p' s' := by
-  have eN := Nz_succ (Γ := Γ) K p s
-  have eN' := Nz_succ (Γ := Γ) K p' s'
-  have eP := P_succ (Γ := Γ) K s
-  have eP' := P_succ (Γ := Γ) K s'
-  have w := pw_le_pw (Γ := Γ) (succ (two * K)) hz
-  have w1 := natEq (LocalFactor.pw_mul_base (Γ := Γ) p s' (succ (two * K)))
-  have w2 := natEq (LocalFactor.pw_mul_base (Γ := Γ) p' s (succ (two * K)))
-  have pw1 : Γ ⊢[PRAAx] le (Pv K p * Pv K s') (Pv K p' * Pv K s) := by ipra_le sl w with w1 - w2
-  refine le_congr (congrMul eN eP').eqSymm (congrMul eN' eP).eqSymm ?_
-  ipra_le 𝔞 (succ (two * K) * (s * s) * (s' * s')) * sl ih + 𝔞 (two * Lz K p s * (s * s) * (s' * s')) * sl pw1
+  have h := pw_le_pw (Γ := Γ) (succ (two * K)) hz
+  have hP := le_congr (LocalFactor.pw_mul_base _ _ _) (LocalFactor.pw_mul_base _ _ _) h
+  have a := natEq (cross_numerator_succ (Γ := Γ) K p s s')
+  have b := natEq (cross_numerator_succ (Γ := Γ) K p' s' s)
+  ipra_le 𝔞 (succ (two * K) * (s * s) * (s' * s')) * sl ih +
+    𝔞 (two * Lz K p s * (s * s) * (s' * s')) * sl hP with b - a
 
 /-- `S_K(p/s) ≤ S_K(p'/s')` for every `K`, whenever `p/s ≤ p'/s'`. -/
 theorem low_mono {p s p' s' : PTm n} (hz : Γ ⊢[PRAAx] le (p * s') (p' * s)) (K : PTm n) :
