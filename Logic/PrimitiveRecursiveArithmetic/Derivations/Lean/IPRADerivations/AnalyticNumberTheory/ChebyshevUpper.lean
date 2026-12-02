@@ -14,8 +14,8 @@ With `π = PrimeRank.pc` and the primorial `∏_{p ≤ r} p = PrimorialUpper.pri
   `Y` (induction on `j`);
 * `window_le`: for `Y ≤ n`, `Y^{π(n)} ≤ Y^{π(Y)} · 4^n` (`PrimorialUpper.pri_le`);
 * **`cheb_upper_gen`**: for `2^L ≤ n`, `L π(n) ≤ L π(2^L) + 2n`, and `cheb_upper_gen'` with `π(2^L) ≤ 2^L`;
-* `cheb_even`, `cheb_odd`: the cases `K = 2m` (`L = m`) and `K = 2m + 1` (`L = m + 1`), using `m < 2^m`;
-* **`cheb_dyadic_upper`**: `K π(2^K) ≤ 6 · 2^K` for every `K`.
+* **`cheb_dyadic_upper`**: `K π(2^K) ≤ 6 · 2^K`, using the window at
+  `L = ⌊K/2⌋ + (K mod 2)`. The even and odd statements specialize this bound.
 
 With `ChebyshevPi.cheb_dyadic_lower` this is `2^{K−1} ≤ K π(2^K) ≤ 6 · 2^K`.
 
@@ -153,33 +153,36 @@ private theorem split_window {L M N : PTm n} (hL : Γ ⊢[PRAAx] le L (pw two M)
   .andI (cheb_upper_gen' (le_trans (PowerCleared.pw_le_exp two_pos' (le_add_left _ _)) hN))
     (le_trans (mul_le_mul_right _ hL) (le_congr (pw_add _ _ _) (.eqRefl _) hN))
 
-/-- `K = 2m`: `(2m) π(2^{2m}) ≤ 6 · 2^{2m}`. -/
-theorem cheb_even (m : PTm n) :
-    Γ ⊢[PRAAx] le ((two * m) * pc (pw two (two * m))) (num 6 * pw two (two * m)) := by
-  have hN : Γ ⊢[PRAAx] le (pw two (m + m)) (pw two (two * m)) :=
-    le_congr (congrAp2 powF (dbl m) (.eqRefl _)) (.eqRefl _) (le_refl _)
-  have h := split_window (le_of_lt (Valuation.lt_pw (le_refl two) m)) hN
-  exact even_fin (Prf.andE₁ h) (Prf.andE₂ h)
+theorem half_alg {b h r : PTm n} (e : Γ ⊢[PRAAx] b ≐ two * h + r) : Γ ⊢[PRAAx] b ≐ (h + h) + r :=
+  e.eqTrans (congrAdd (dbl h) (.eqRefl _))
 
-/-- `K = 2m + 1`: `(2m + 1) π(2^{2m+1}) ≤ 6 · 2^{2m+1}`. -/
-theorem cheb_odd (m : PTm n) :
-    Γ ⊢[PRAAx] le ((two * m + one) * pc (pw two (two * m + one))) (num 6 * pw two (two * m + one)) := by
-  have hN : Γ ⊢[PRAAx] le (pw two (m + succ m)) (pw two (two * m + one)) :=
-    le_congr (congrAp2 powF (odd_exp m).eqSymm (.eqRefl _)) (.eqRefl _) (le_refl _)
-  have h := split_window (Valuation.lt_pw (le_refl two) m) hN
-  exact odd_fin (Prf.andE₁ h) (Prf.andE₂ h)
+private theorem par_le_one (K : PTm n) : Γ ⊢[PRAAx] le (par K) one :=
+  .orE (par_cases K) (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le one))
+    (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl one))
 
 /-- **`an:chebyshev`, the upper bound**: `K π(2^K) ≤ 6 · 2^K` for every `K`. -/
 theorem cheb_dyadic_upper (K : PTm n) : Γ ⊢[PRAAx] le (K * pc (pw two K)) (num 6 * pw two K) := by
-  refine .orE (even_or_odd K) ?_ ?_
-  · have e : ((K ≐ two * half K) :: Γ) ⊢[PRAAx] K ≐ two * half K := Prf.hyp0
-    have p : ((K ≐ two * half K) :: Γ) ⊢[PRAAx] pw two (two * half K) ≐ pw two K :=
-      congrAp2 powF e.eqSymm (.eqRefl _)
-    exact le_congr (congrMul e.eqSymm (congrPc p)) (congrMul (.eqRefl _) p) (cheb_even (half K))
-  · have e : ((K ≐ two * half K + one) :: Γ) ⊢[PRAAx] K ≐ two * half K + one := Prf.hyp0
-    have p : ((K ≐ two * half K + one) :: Γ) ⊢[PRAAx] pw two (two * half K + one) ≐ pw two K :=
-      congrAp2 powF e.eqSymm (.eqRefl _)
-    exact le_congr (congrMul e.eqSymm (congrPc p)) (congrMul (.eqRefl _) p) (cheb_odd (half K))
+  let m := half K
+  let L := m + par K
+  have e : Γ ⊢[PRAAx] K ≐ m + L := (half_alg (half_par K)).eqTrans (add_assoc _ _ _)
+  have hL : Γ ⊢[PRAAx] le L (pw two m) :=
+    le_trans (le_congr (.eqRefl _) (succ_eq_add_one m).eqSymm (add_le_add_left m (par_le_one K)))
+      (Valuation.lt_pw (le_refl two) m)
+  have hN := le_congr (congrAp2 powF e (.eqRefl two)) (.eqRefl _) (le_refl (pw two K))
+  have hK : Γ ⊢[PRAAx] le K (two * L) :=
+    le_congr e.eqSymm (dbl L).eqSymm (add_le_add_right L (le_add_right m (par K)))
+  have h := split_window hL hN
+  exact le_congr (.eqRefl _) (by ipra_ring) (finish_window h.andE₁ h.andE₂ hK)
+
+/-- `K = 2m`: `(2m) π(2^{2m}) ≤ 6 · 2^{2m}`. -/
+theorem cheb_even (m : PTm n) :
+    Γ ⊢[PRAAx] le ((two * m) * pc (pw two (two * m))) (num 6 * pw two (two * m)) :=
+  cheb_dyadic_upper (two * m)
+
+/-- `K = 2m + 1`: `(2m + 1) π(2^{2m+1}) ≤ 6 · 2^{2m+1}`. -/
+theorem cheb_odd (m : PTm n) :
+    Γ ⊢[PRAAx] le ((two * m + one) * pc (pw two (two * m + one))) (num 6 * pw two (two * m + one)) :=
+  cheb_dyadic_upper (two * m + one)
 
 /-! ## The integer Chebyshev bounds of `prime-counting-ipra` -/
 
@@ -192,42 +195,27 @@ theorem thirteen_alg {b h P Q N : PTm n} (g : Γ ⊢[PRAAx] le (h * P) (h * Q + 
 /-- `b = 2h + r`, `r ≤ 1` and `b ≥ 2` give `b ≤ 3h`. -/
 theorem le_three_half {b h r : PTm n} (e : Γ ⊢[PRAAx] b ≐ two * h + r) (hr : Γ ⊢[PRAAx] le r one)
     (hb : Γ ⊢[PRAAx] le two b) : Γ ⊢[PRAAx] le b (num 3 * h) := by
-  refine .orE (zero_or_succ h) ?_ ?_
-  · -- `h = 0`: then `b = r ≤ 1`, against `b ≥ 2`
-    have h0 : ((h ≐ zero) :: Γ) ⊢[PRAAx] h ≐ zero := Prf.hyp0
-    have br : ((h ≐ zero) :: Γ) ⊢[PRAAx] b ≐ r := by
-      have ew : ((h ≐ zero) :: Γ) ⊢[PRAAx] b ≐ two * h + r := e.wk
-      ipra_lc natEq ew + 2 * natEq h0
-    have l : ((h ≐ zero) :: Γ) ⊢[PRAAx] lt one r := le_congr (.eqRefl _) br hb.wk
-    exact le_lt_absurd _ hr.wk l
-  · have hp : ((h ≐ succ (pred h)) :: Γ) ⊢[PRAAx] h ≐ succ (pred h) := Prf.hyp0
-    have ew : ((h ≐ succ (pred h)) :: Γ) ⊢[PRAAx] b ≐ two * h + r := e.wk
-    have hrw : ((h ≐ succ (pred h)) :: Γ) ⊢[PRAAx] le r one := hr.wk
-    have a := natEq ew; have c := natEq hp; have s := natEq (eq_add_of_le hrw)
-    refine le_of_eq_add (d := pred h + monus one r) ?_
-    ipra_lc -a + c + s
-
-theorem half_alg {b h r : PTm n} (e : Γ ⊢[PRAAx] b ≐ two * h + r) : Γ ⊢[PRAAx] b ≐ (h + h) + r := by
-  ipra_lc natEq e
+  have hrb : Γ ⊢[PRAAx] lt r b := lt_of_le_of_lt hr hb
+  have hd : Γ ⊢[PRAAx] le one (two * h) :=
+    le_of_add_le_add_right (le_congr ((succ_eq_add_one r).eqTrans (add_comm _ _)) e hrb)
+  have hh : Γ ⊢[PRAAx] le one h :=
+    Common.one_le_of_pos (DiophantineNumberTheory.Coprime.pos_of_eq_mul (Common.pos_of_one_le hd) (.eqRefl _))
+  exact le_congr e.eqSymm (succ_mul two h).eqSymm (add_le_add_left (two * h) (le_trans hr hh))
 
 /-- **Upper half**: for `b ≥ 2` and `2^b ≤ N`, `b π(N) ≤ 13 N`. -/
 theorem cheb_upper_b {b N : PTm n} (hb : Γ ⊢[PRAAx] le two b) (hN : Γ ⊢[PRAAx] le (pw two b) N) :
     Γ ⊢[PRAAx] le (b * pc N) (num 13 * N) := by
   have e := half_par (Γ := Γ) b
   have e' := half_alg e
-  have hr : Γ ⊢[PRAAx] le (par b) one :=
-    .orE (par_cases b) (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le one))
-      (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl one))
   have hhb : Γ ⊢[PRAAx] le (half b + half b) b := le_of_eq_add e'
   have hN' := le_trans (PowerCleared.pw_le_exp two_pos' hhb) hN
   have h := split_window (le_of_lt (Valuation.lt_pw (le_refl two) (half b))) hN'
-  exact thirteen_alg (Prf.andE₁ h) (Prf.andE₂ h) (le_three_half e hr hb)
+  exact thirteen_alg (Prf.andE₁ h) (Prf.andE₂ h) (le_three_half e (par_le_one b) hb)
 
 theorem two_half_le (N : PTm n) : Γ ⊢[PRAAx] le (two * half N) N := le_of_eq_add (half_par N)
 
-theorem one_le_double {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) : Γ ⊢[PRAAx] le one (two * m) := by
-  refine le_of_eq_add (d := two * pred m + one) ?_
-  ipra_lc 2 * natEq hm
+theorem one_le_double {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) : Γ ⊢[PRAAx] le one (two * m) :=
+  Common.one_le_two_mul m (Common.one_le_of_pos hm)
 
 /-- **Lower half**, in the packet's form: for `N < 2^{b+1}`, `⌊N/2⌋ ≤ (b + 1) π(N)`. -/
 theorem cheb_lower_half {N b : PTm n} (hb : Γ ⊢[PRAAx] lt N (pw two (succ b))) :
