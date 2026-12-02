@@ -1,0 +1,108 @@
+% Original concise proof; intended for integration after the dimension section.
+\section{The positive-measure regime}
+\label{sec:positive-measure}
+
+The finite-dimensional intersection law has a second, distinct threshold:
+positive Lebesgue measure requires every individual digit set to lie
+strictly above its own entropy threshold.
+
+\begin{lemma}[Square-integrable density above the single-set threshold]
+For the uniform-digit measure $\mu$ on a finite-alphabet stick set with
+parameter $\theta$, if $\theta\log M>1$, then $\mu$ has an $L^2$ density
+almost surely. In particular $\operatorname{Leb}(K_A)>0$ almost surely.
+\end{lemma}
+\begin{proof}
+The transversality argument in the single-set dimension proof gives the
+uniform small-ball estimate
+\[
+ \mathbb P\{|Uc+(1-U)z|\le r\}\le\min\{1,Cr\},
+ \quad c\in A-A\setminus\{0\},\quad z\in[-1,1].
+\]
+For small $r$, the inverse image stays a fixed distance from $U=1$,
+because $|c|$ is bounded away from zero; hence the beta density is bounded
+there. A slope bounded away from zero then gives the estimate, while a
+small slope makes the affine expression stay away from zero.
+
+Choose $\eta>0$ with $c_0=1/\theta+\eta<\log M$, and define
+\[
+ G_L=\{R_n\ge L^{-1}e^{-c_0n}\text{ for all }n\ge0\},
+ \qquad L=1,2,\ldots.
+\]
+The strong law implies $\mathbb P(\bigcup_LG_L)=1$. Write
+\[
+ C_r=\iint\mathbf1_{\{|x-y|\le r\}}\,d\mu(x)\,d\mu(y).
+\]
+Decompose the digit pairs according to their first disagreement, at
+coordinate $n+1$. In its summand replace $\mathbf1_{G_L}$ by the larger,
+prefix-measurable indicator
+$\mathbf1_{\{R_n\ge L^{-1}e^{-c_0n}\}}$ before averaging over the next
+stick and the future. The preceding estimate yields
+\[
+ \mathbb E[\mathbf1_{G_L}C_r]
+ \le C\sum_{n\ge0}M^{-n}\min\{1,Lr e^{c_0n}\}
+ \le C_Lr,
+\]
+since $e^{c_0}/M<1$. The replacement by a prefix event is essential:
+conditioning the next stick directly on $G_L$ would alter its law.
+
+The mollifications
+$f_r(x)=(2r)^{-1}\mu([x-r,x+r])$ satisfy
+\[
+ \|f_r\|_2^2\le(2r)^{-1}C_{2r}.
+\]
+Fatou's lemma gives a finite liminf of these squared norms almost surely
+on each $G_L$. Select a subsequence with bounded $L^2$ norms and extract a
+weak $L^2$ limit $f$. The corresponding measures converge weakly to $\mu$,
+so testing against compactly supported continuous functions gives
+$\mu=f\,dx$. Finally $\mu(K_A)=1$ and Cauchy--Schwarz give
+$\operatorname{Leb}(K_A)\ge\|f\|_2^{-2}>0$.
+\end{proof}
+
+\begin{theorem}[Exact threshold for positive intersection measure]
+Almost surely,
+\[
+ \operatorname{Leb}(J)>0
+ \quad\Longleftrightarrow\quad
+ \theta_i\log M>1\quad\text{for every }i.
+\]
+In the strict regime, the intersection has positive Lebesgue measure in
+every right neighborhood of each digit $b<1$ in $A$, and every left
+neighborhood of each digit $b>0$ in $A$.
+\end{theorem}
+\begin{proof}
+If some $\theta_i\log M<1$, that $K_i$ has Hausdorff dimension less than
+one. If $\theta_i\log M=1$, the product-content lemma applied to a single
+factor gives $\mathcal H^1(K_i)=0$. In either case $J\subset K_i$ has
+Lebesgue measure zero.
+
+Suppose now that every inequality is strict. The preceding lemma makes
+all fresh tail sets positive in Lebesgue measure almost surely. For any
+fixed compact positive-measure sets $E_i\subset[0,1]$, affine copies
+$A_i+C_iE_i$ with independent densities positive on
+$\{A_i,C_i>0:A_i+C_i<R\}$ have a positive-measure intersection with
+positive probability. Here is a direct verification. Choose a central
+interval of values $t\in(0,R)$ and let the scales $C_i$ range over a
+sufficiently small fixed positive interval. The permissible shifts
+$A_i=t-C_iE_i$ then remain inside the parameter triangle and have measure
+$C_i\operatorname{Leb}(E_i)>0$. Their parameter densities are positive
+almost everywhere. Integrating first over the shifts, then over the
+scales and $t$, shows that the expected intersection measure is strictly
+positive. Consequently its positivity event has positive probability.
+
+For a fixed digit $b<1$, use the same regenerative branches as in the
+local dimension theorem, whose parameter triangle has radius $R=1-b$.
+At every integer logarithmic scale $n$, the event of positive measure
+has the same positive probability and is measurable from the Poisson
+configurations after $n$. The tail zero--one argument therefore makes it
+occur at arbitrarily large $n$ almost surely. Scaling the resulting
+affine intersection by $e^{-n}$ places it in
+$(b,b+(1-b)e^{-n})$ and preserves positive measure. This proves the
+right-sided statement. Reflection, with alphabet $1-A$, proves the
+left-sided statement.
+\end{proof}
+
+% Provenance note: the single-measure entropy/Lyapunov mechanism and
+% critical-null phenomenon have precedent in the Peres--Simon--Solomyak
+% random-scaling literature; cite appropriately in the parent manuscript.
+% The role here is a self-contained proof feeding the simultaneous fixed-core
+% intersection and local positive-measure classification.

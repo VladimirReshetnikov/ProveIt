@@ -1,0 +1,94 @@
+\section{Every finite intersection can be large while the infinite one is finite}
+\label{sec:finite-countable}
+
+The positive-measure theorem applies to every fixed number of sets.
+For an infinite independent sequence, a different conclusion holds for
+the intersection of all the sets. The first stick alone gives an
+explicit rate at which the finite intersections approach the alphabet.
+
+\begin{theorem}[Finite intersections and their countable limit]
+\label{thm:finite-countable}
+Let $K_1,K_2,\ldots$ be independent digit-sum sets with the same finite
+alphabet $A\subset[0,1]$, containing $0,1$, and the same parameter
+$\theta>0$. Put $J_k=\bigcap_{i=1}^kK_i$ and
+$J_\infty=\bigcap_{i=1}^{\infty}K_i$.
+Then, almost surely,
+\[
+                         J_\infty=A.
+\]
+For every $k\ge1$ and $0\le r\le1$,
+\begin{equation}\label{eq:finite-countable-tail}
+ \mathbb P\{d_{\rm H}(J_k,A)>r\}
+       \le(1-r^\theta)^k\le e^{-kr^\theta},
+\end{equation}
+and
+\begin{equation}\label{eq:finite-countable-mean}
+ \mathbb E\,d_{\rm H}(J_k,A)
+ \le
+ \frac{\Gamma(1+1/\theta)\Gamma(k+1)}
+      {\Gamma(k+1+1/\theta)}
+ \sim\Gamma(1+1/\theta)k^{-1/\theta}.
+\end{equation}
+The asymptotic in \eqref{eq:finite-countable-mean} is for its displayed
+upper bound, not an asserted equivalent for the expected distance.
+If additionally $\theta\log|A|>1$, then on one event of probability
+one every finite $J_k$ has positive Lebesgue measure in every available
+one-sided neighborhood of every digit of $A$, even though
+$J_\infty=A$.
+\end{theorem}
+\begin{proof}
+Write $R_i=1-U_{i,1}$ for the residual fraction after the first stick
+of the $i$th set. The first-stick decomposition gives
+\[
+ K_i=\bigcup_{b\in A}\bigl((1-R_i)b+R_iK_i'\bigr).
+\]
+For $y\in K_i'\subset[0,1]$, the point $(1-R_i)b+R_i y$ is at
+distance at most $R_i$ from $b\in A$. Thus
+\[
+ K_i\subset\{x:\operatorname{dist}(x,A)\le R_i\}.
+\]
+Since $A\subset J_k$, it follows that
+\begin{equation}\label{eq:first-stick-localization}
+ d_{\rm H}(J_k,A)
+    =\sup_{x\in J_k}\operatorname{dist}(x,A)
+    \le\min_{1\le i\le k}R_i.
+\end{equation}
+The residual fractions are independent with
+$\mathbb P(R_i\le r)=r^\theta$ on $[0,1]$. Hence
+\[
+ \mathbb P\left\{\min_{i\le k}R_i>r\right\}
+      =(1-r^\theta)^k,
+\]
+which proves \eqref{eq:finite-countable-tail}.
+For each fixed $r>0$ the right side tends to zero. Taking a countable
+sequence of $r\downarrow0$ shows $\inf_iR_i=0$ almost surely.
+Every point of $J_\infty$ is therefore at distance zero from the closed
+set $A$. The reverse inclusion is automatic from constant digits,
+so $J_\infty=A$.
+
+Integrating the tail of the right side of
+\eqref{eq:first-stick-localization} gives
+\[
+ \mathbb E\,d_{\rm H}(J_k,A)
+ \le\int_0^1(1-r^\theta)^k\,dr
+ =\frac1\theta B(1/\theta,k+1)
+ =\frac{\Gamma(1+1/\theta)\Gamma(k+1)}
+        {\Gamma(k+1+1/\theta)}.
+\]
+The standard gamma-ratio asymptotic gives the final expression in
+\eqref{eq:finite-countable-mean}. These estimates are upper bounds;
+the Hausdorff distance can be smaller than the smallest first residual.
+
+Finally, if $\theta\log|A|>1$, the positive-measure theorem applies
+to each fixed $k\ge2$. Its conclusions hold simultaneously for all
+these $k$ by a countable intersection of probability-one events.
+The case $k=1$ follows from $J_2\subset J_1$.
+The local positive-measure assertions already include all neighborhood
+sizes, or equivalently can be obtained first for rational sizes and
+then by monotonicity. This establishes the claimed contrast between
+all finite intersections and their countable limit.
+\end{proof}
+
+The theorem does not assert that a finite intersection contains an
+interval. Positive Lebesgue measure, proximity to the alphabet, and
+collapse of the countable intersection are compatible statements.

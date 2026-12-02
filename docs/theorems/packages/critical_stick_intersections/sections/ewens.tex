@@ -1,0 +1,356 @@
+% Self-contained section for the parent manuscript.
+% Assumes standard amsmath, amssymb, amsthm and theorem/lemma/proof environments.
+\section{A quantitative transfer to Ewens permutations}
+\label{sec:ewens-transfer}
+
+An Ewens permutation of $[n]$ with parameter $\theta>0$ assigns to
+$\sigma\in S_n$ the probability
+\[
+ \mathbb P_\theta(\sigma)
+ =\frac{\theta^{c(\sigma)}}{(\theta)_n},
+ \qquad (\theta)_n=\theta(\theta+1)\cdots(\theta+n-1),
+\]
+where $c(\sigma)$ is its number of cycles.  Write
+\[
+ \mathcal I_n(\sigma)
+ =\left\{\frac{|A|}{n}:A\subseteq[n],\ \sigma(A)=A\right\}.
+\]
+These are exactly the subset sums of its normalized cycle lengths.
+We prove the probabilistic approximation needed below, so the passage
+from the continuum theorem to permutations requires no unquantified
+limit interchange.
+
+\begin{lemma}[An explicit paintbox coupling]
+\label{lem:ewens-coupling}
+For every $\theta>0$ and $n\geq1$, one can couple an Ewens permutation
+$\sigma_n$ with a GEM$(\theta)$ sequence $P=(P_j)_{j\geq1}$ so that
+\[
+ \begin{aligned}
+ \mathbb E\,d_H\left(\mathcal I_n(\sigma_n),\mathcal S(P)\right)
+ &\leq\frac{c_\theta}{2\sqrt n},\\
+ c_\theta&=\sqrt\pi\,
+       \frac{\Gamma(\theta+1)}{\Gamma(\theta+1/2)}.
+ \end{aligned}
+ \tag{E1}
+\]
+where
+$\mathcal S(p)=\{\sum_{j\geq1}b_jp_j:b_j\in\{0,1\}\}$.
+The sets in (E1) are compact subsets of $[0,1]$.
+\end{lemma}
+
+\begin{proof}
+Let $V_j$ be independent Beta$(1,\theta)$ random variables and set
+\[
+ P_j=V_j\prod_{\ell<j}(1-V_\ell).
+\]
+Their sum is one almost surely: the residual mass is
+$\prod_{j\leq m}(1-V_j)$, which tends to zero, for example by the strong
+law applied to $-\log(1-V_j)$, whose mean is $1/\theta$.
+Conditional on $P$, take $X_1,\ldots,X_n$ independent with
+$\mathbb P(X_a=j\mid P)=P_j$ and put
+$N_j=\#\{a:X_a=j\}$ and $Q_j=N_j/n$.
+
+We first verify the exact finite law.  If a specified partition of
+$[n]$ has block sizes $n_1,\ldots,n_r>0$, its paintbox probability is
+\[
+ F(n_1,\ldots,n_r)
+ =\mathbb E\sum_{\substack{j_1,\ldots,j_r\\\text{distinct}}}
+                \prod_{a=1}^r P_{j_a}^{n_a}.
+\]
+Let $n=\sum_a n_a$.  Splitting the sum according to whether label $1$
+is unused or belongs to block $a$, and using independence of the
+rescaled residual GEM sequence, gives
+\[
+ \begin{aligned}
+ &\left(1-\frac{\theta}{\theta+n}\right)F(n_1,\ldots,n_r)\\
+ &\qquad=\sum_{a=1}^r
+   \frac{\theta\,\Gamma(n_a+1)\Gamma(\theta+n-n_a)}
+        {\Gamma(\theta+n+1)}
+   F(n_1,\ldots,\widehat n_a,\ldots,n_r).
+ \end{aligned}
+ \tag{E2}
+\]
+With $F(\varnothing)=1$, induction on the number of blocks yields
+\[
+ F(n_1,\ldots,n_r)
+   =\frac{\theta^r\Gamma(\theta)}{\Gamma(\theta+n)}
+      \prod_{a=1}^r\Gamma(n_a).
+ \tag{E3}
+\]
+Indeed, substitution into the right side of (E2) leaves
+$\theta^r\Gamma(\theta)\prod_a\Gamma(n_a)/\Gamma(\theta+n+1)$
+times $\sum_a n_a=n$, exactly the left side.
+Give each block an independent uniform cyclic order.  A block of size
+$n_a$ has $(n_a-1)!$ such orders.  Dividing (E3) by their product shows
+that every specified permutation with $r$ cycles has probability
+$\theta^r/(\theta)_n$.  Thus its cycle-size multiset is exactly the
+nonzero multiset of the $N_j$.
+
+Conditional variances and Cauchy--Schwarz give
+\[
+ \mathbb E\bigl(|Q_j-P_j|\mid P\bigr)
+ \leq\sqrt{\frac{P_j(1-P_j)}n}
+ \leq\sqrt{\frac{P_j}n}.
+\]
+By Tonelli and the stick-breaking independence,
+\begin{align*}
+ \mathbb E\|Q-P\|_1
+ &\leq\frac1{\sqrt n}\sum_{j\geq1}\mathbb E\sqrt{P_j}\\
+ &=\frac1{\sqrt n}
+   \frac{\mathbb E\sqrt V}{1-\mathbb E\sqrt{1-V}}\\
+ &=\frac1{\sqrt n}
+   \frac{\Gamma(3/2)\Gamma(\theta+1)/\Gamma(\theta+3/2)}
+        {1-\theta/(\theta+1/2)}\\
+ &=\frac{c_\theta}{\sqrt n}.
+ \tag{E4}
+\end{align*}
+For any probability sequences $p,q$, their coordinate differences
+sum to zero.  Consequently, for every $b\in\{0,1\}^{\mathbb N}$,
+\[
+ \left|\sum_j b_j(p_j-q_j)\right|\leq\frac12\|p-q\|_1.
+\]
+Matching each binary selection with the same selection proves
+\[
+ d_H(\mathcal S(p),\mathcal S(q))\leq\tfrac12\|p-q\|_1.
+ \tag{E5}
+\]
+The subset-sum map from the product compact space
+$\{0,1\}^{\mathbb N}$ is continuous, because its tails are uniformly
+bounded by the tails of $p$; hence its image is compact.  Since
+$\mathcal S(Q)=\mathcal I_n(\sigma_n)$, (E4)--(E5) prove (E1).
+\end{proof}
+
+The proof also establishes almost-sure Hausdorff convergence under a
+single paintbox construction: conditional on $P$, empirical frequencies
+converge in $\ell^1$ by the coordinatewise strong law and a finite-tail
+argument.  Ranking the masses does not change any subset-sum set.  Thus
+the limiting set is the subset-sum set of PD$(\theta)$ in the usual
+ranked convention.
+
+For independent GEM sequences with parameters
+$\boldsymbol\theta=(\theta_1,\ldots,\theta_k)$, set
+$K_i=\mathcal S(P^{(i)})$.  For compact $I\subset(0,1)$ define
+\[
+ q_{I,\boldsymbol\theta}(r)
+ =\mathbb P\left\{\exists t\in I:
+                 \max_{1\leq i\leq k}\operatorname{dist}(t,K_i)
+                    \leq r\right\}.
+\]
+
+\begin{theorem}[Finite-sample transfer with an explicit error]
+\label{thm:ewens-transfer}
+Let $\sigma_i$ be independent Ewens permutations of sizes $n_i$ and
+parameters $\theta_i>0$.  For every $\varepsilon\geq0$ and $\eta>0$,
+\begin{align*}
+ &\mathbb P\left\{\exists t\in I:
+   \max_i\operatorname{dist}
+       \bigl(t,\mathcal I_{n_i}(\sigma_i)\bigr)\leq\varepsilon\right\}
+ \\
+ &\hspace{12mm}\leq
+ q_{I,\boldsymbol\theta}(\varepsilon+\eta)
+  +\frac1{2\eta}\sum_{i=1}^k\frac{c_{\theta_i}}{\sqrt{n_i}}.
+ \tag{E6}
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+Apply the coupling lemma independently for each $i$, preserving the
+required product laws on both sides.  If all $k$ Hausdorff distances are
+at most $\eta$, the event on the left of (E6) implies the continuum
+event at radius $\varepsilon+\eta$ with the same $t\in I$.  The union
+bound and Markov's inequality bound the complementary coupling event
+by the second term of (E6).
+\end{proof}
+
+\begin{corollary}[Critical macroscopic invariant sizes]
+\label{cor:critical-ewens}
+Assume the critical balance below. The estimate for
+$q_{I,\boldsymbol\theta}$ is supplied by Theorem~\ref{thm:avoidance}:
+\[
+ \begin{aligned}
+ \sum_{i=1}^k\min\{1,\theta_i\log2\}&=k-1,\\
+ q_{I,\boldsymbol\theta}(r)
+ &\leq\frac{C_{I,\boldsymbol\theta}}
+             {\sqrt{1+\log(1/r)}}
+ \quad(0<r<r_0).
+ \end{aligned}
+ \tag{E7}
+\]
+For independent Ewens permutations $\sigma_1,\ldots,\sigma_k$ of the
+same size $n$ and these parameters, and every $0<\delta<1/2$,
+\[
+ \begin{aligned}
+ &\mathbb P\left\{
+   \begin{gathered}
+   \exists m\in\mathbb Z\cap[\delta n,(1-\delta)n]:\\
+   \text{each }\sigma_i\text{ has an invariant set of size }m
+   \end{gathered}
+   \right\}\\
+ &\hspace{12mm}=O_{\delta,\boldsymbol\theta}
+                         \bigl((\log n)^{-1/2}\bigr).
+ \end{aligned}
+ \tag{E8}
+\]
+More generally, for every fixed $a>0$, the same bound holds for the
+existence of a common $t\in[\delta,1-\delta]$ whose distance from each
+normalized invariant-size set is at most $n^{-a}$.  For every
+deterministic sequence $\varepsilon_n\downarrow0$, that probability
+tends to zero.  The statements remain valid for unequal sizes with
+$n$ replaced by $\min_i n_i$ in their rate conditions.
+\end{corollary}
+
+\begin{proof}
+For (E8), take $I=[\delta,1-\delta]$, $\varepsilon=0$ and
+$\eta=n^{-1/4}$ in (E6).  The first term is
+$O((\log n)^{-1/2})$ by (E7), and the second is $O(n^{-1/4})$.
+If $\varepsilon=n^{-a}$, take
+$\eta=n^{-b}$ with $b=\min\{a,1/4\}$; then
+$\varepsilon+\eta\leq2n^{-b}$ and the same conclusion follows.
+For arbitrary $\varepsilon_n\downarrow0$, use
+$\eta=n^{-1/4}$, so the radius in (E7) tends to zero and the coupling
+error still vanishes.  For unequal sizes the error in (E6) is bounded
+by $\sum_i c_{\theta_i}/(2\eta\sqrt{\min_i n_i})$.
+\end{proof}
+
+\paragraph{Scope and prior work.}
+The paintbox representation and the Poisson--Dirichlet limit are
+classical \cite{Tavare,Bertoin}; Lemma~\ref{lem:ewens-coupling} supplies an elementary bound
+adequate for the present transfer, not a claim of an optimal rate
+for ranked cycle lengths.  The new conclusion is the critical,
+macroscopic, common-size exclusion inherited from (E7), including
+mixed parameters and a vanishing tolerance.  It concerns neither
+the existence of small common integer sums nor the invariable
+generation probability.  In particular it should not be described
+as resolving the critical generation thresholds studied by Burnette
+\cite{Burnette}.
+
+\paragraph{Finite alphabets.}
+For a finite real alphabet $A$, put
+$\mathcal S_A(p)=\{\sum_j a_jp_j:a_j\in A\}$.  The deterministic
+bound (E5) becomes
+\[
+ d_H(\mathcal S_A(p),\mathcal S_A(q))
+ \leq\frac{\max A-\min A}{2}\|p-q\|_1.
+\]
+Indeed subtract $(\max A+\min A)/2$ from every $a_j$ and use
+$\sum_j(p_j-q_j)=0$.  Thus the same coupling transfers any finite-
+alphabet continuum estimate, with this explicit diameter factor,
+to cycle weights whose allowed coefficients belong to $A$.
+
+\subsection{Vanishing existence probability with a diverging mean count}
+
+The critical exclusion has a finite combinatorial manifestation that
+can be proved with no additional input.  Let $I_{n,m}(\sigma)$ count
+the subsets of $[n]$ of size $m$ invariant under $\sigma$, and define
+\[
+ X_n=\sum_{\delta n\leq m\leq(1-\delta)n}
+            \prod_{i=1}^k I_{n,m}(\sigma_i).
+\]
+Thus $X_n$ counts ordered tuples of invariant subsets with a common
+macroscopic cardinality; different subsets of the same size retain
+their multiplicities.
+
+\begin{theorem}[Rare clusters of common invariant subsets]
+\label{thm:ewens-clusters}
+Let $0<\delta<1/2$ and $\theta_i>0$ be fixed.  Put
+$s=\sum_i\theta_i$ and
+\[
+ C_{\delta,\boldsymbol\theta}
+ =\frac{1}{\prod_i\Gamma(\theta_i)}
+      \int_\delta^{1-\delta}[t(1-t)]^{s-k}\,dt>0.
+\]
+For independent Ewens permutations of size $n$,
+\[
+ \mathbb E X_n
+ \sim C_{\delta,\boldsymbol\theta}\,n^{1+s-k}.
+ \tag{E9}
+\]
+If the critical balance in (E7) holds, then
+\[
+ \begin{aligned}
+ \mathbb P(X_n>0)&=O((\log n)^{-1/2}),\\
+ \mathbb E(X_n\mid X_n>0)
+       &\gg n^{1+s-k}\sqrt{\log n}.
+ \end{aligned}
+ \tag{E10}
+\]
+and
+\[
+ \frac{\mathbb E X_n^2}{(\mathbb E X_n)^2}
+       \gg\sqrt{\log n}.
+ \tag{E11}
+\]
+In the unsaturated critical case
+$\theta_i\log2<1$ for every $i$, the mean exponent is
+\[
+ 1+s-k=(k-1)\left(\frac1{\log2}-1\right)>0.
+\]
+Hence $X_n$ tends to zero in probability although its expectation
+diverges as a positive power of $n$.
+\end{theorem}
+
+\begin{proof}
+For a fixed set $A$ of size $m$, the total Ewens weight of permutations
+preserving $A$ is $(\theta)_m(\theta)_{n-m}$.  Indeed the restrictions
+to $A$ and $A^c$ can be chosen independently, cycle counts add, and
+$\sum_{\sigma\in S_r}\theta^{c(\sigma)}=(\theta)_r$; the latter identity
+also follows by inserting the largest label, either as a singleton
+cycle with weight $\theta$ or at one of $r-1$ positions in existing
+cycles.  Therefore, with
+$h_r(\theta)=(\theta)_r/r!$,
+\[
+ \mathbb E I_{n,m}
+   =\binom{n}{m}\frac{(\theta)_m(\theta)_{n-m}}{(\theta)_n}
+   =\frac{h_m(\theta)h_{n-m}(\theta)}{h_n(\theta)}.
+ \tag{E12}
+\]
+The gamma ratio asymptotic
+$h_r(\theta)=r^{\theta-1}(1+O_\theta(1/r))/\Gamma(\theta)$
+is uniform for $\delta n\leq r\leq n$.  Thus, writing $t=m/n$,
+\[
+ \mathbb E I_{n,m}
+  =\frac{n^{\theta-1}}{\Gamma(\theta)}
+    [t(1-t)]^{\theta-1}\bigl(1+O_{\delta,\theta}(n^{-1})\bigr)
+\]
+uniformly throughout the indicated range.  Independence and a
+Riemann sum prove (E9).
+
+The event $X_n>0$ is exactly the event in (E8), which proves its
+probability bound.  For all sufficiently large $n$ the mean in (E9)
+is positive; hence this event has positive probability, and
+$\mathbb E(X_n\mid X_n>0)=\mathbb E X_n/\mathbb P(X_n>0)$ proves
+(E10).  Finally Cauchy--Schwarz gives
+$(\mathbb E X_n)^2\leq\mathbb P(X_n>0)\mathbb E X_n^2$,
+yielding (E11).  Under unsaturated criticality,
+$s=(k-1)/\log2$, giving the stated positive exponent.
+\end{proof}
+
+The conditional-mean lower bound does not assert that every successful
+instance, or a typical successful instance, has that many tuples.
+It is an expectation statement.  Nor is (E10) a matching lower bound
+on the probability of success.
+
+\paragraph{A concrete critical example.}
+For two equal parameters
+\(\theta=1/(2\log2)\), the common macroscopic-size event has
+probability \(O((\log n)^{-1/2})\), while
+\[
+ \EE X_n\sim C_{\delta,\theta}
+       n^{1/\log2-1},\qquad
+       1/\log2-1=0.442695\ldots .
+\]
+The coexistence of these two limits forces a growing
+conditional mean on the rare successful samples.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=.96\textwidth]{figures/ewens_critical_experiment.pdf}
+\caption{A reproducible illustration for two Ewens permutations at
+\(\theta=1/(2\log2)\), looking for a common invariant size in
+\([0.1n,0.9n]\). Each sample size uses 2,000 independent trials with
+the recorded seed. The error bars are approximate individual 95\%
+binomial intervals. The rescaling by \(\sqrt{\log n}\) illustrates
+the proved upper-bound scale; these data establish neither a
+matching lower bound nor an asymptotic constant.}
+\label{fig:ewens-experiment}
+\end{figure}

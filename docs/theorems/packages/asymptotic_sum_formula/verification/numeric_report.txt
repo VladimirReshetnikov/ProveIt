@@ -1,0 +1,82 @@
+== N1. sorted form = symmetric form (floating point, 10^5 samples)
+PASS  N1   [max relative discrepancy 7.04e-16]
+== N2. Proposition 2.1 (weak duality): <c,a> <= Omega(u) * D(a) for random a, u (10^6 samples)
+PASS  N2   [max of (lhs-rhs)/(1+rhs) = -5.23e-07]
+== N3. Proposition 2.1 (strong duality): closed-form maximiser attains Omega(u), and D = 1
+PASS  N3   [max deviation 4.44e-15]
+== N4. independent maximisation over the curved simplex (grid and SLSQP) vs closed form
+PASS  N4 grid   [max relative undershoot of a 300-grid 2.24e-06]
+PASS  N4 SLSQP   [max relative deviation 9.93e-13]
+== N5. eta is concave and D is convex (midpoint test, 2*10^5 samples); variational formula for eta
+PASS  N5 convexity   [max of D(mid) - average = -3.37e-08]
+PASS  N5 variational formula   [max relative deviation 6.24e-16]
+== N6. Theorem 3.1(ii): every positive point of {D=1} is the unique maximiser for its own direction
+PASS  N6   [max deviation 6.94e-14]
+== N7. consistency with classical rank and border-rank identities  (asymptotic rank <= border rank <= rank)
+PASS  N7 <2,2,2>: predicted asymptotic rank 4.7568 <= classical rank upper bound 7 and >= max flattening 4
+PASS  N7 <2,2,3>: predicted asymptotic rank 6.6932 <= classical rank upper bound 11 and >= max flattening 6
+PASS  N7 <2,3,3>: predicted asymptotic rank 9.2727 <= classical rank upper bound 15 and >= max flattening 9
+PASS  N7 <3,3,3>: predicted asymptotic rank 11.8447 <= classical rank upper bound 23 and >= max flattening 9
+PASS  N7 <2,2,4>: predicted asymptotic rank 8.7241 <= classical rank upper bound 14 and >= max flattening 8
+   Schoenhage: border rank of <k,1,n> + <1,(k-1)(n-1),1> equals kn+1; formula must not exceed it
+PASS  N7 Schoenhage family 2<=k<=n<=12   [max of formula - (kn+1) = 0.00e+00]
+== N8. worked examples of the exact asymptotic sum formula
+   <2,2,2>+<3,3,3>                    rank~ =    16.601495   sum of ranks~ =    16.601495   sum (abc)^(3/4) =    16.601495   subrank~ =  13.000000   argmax a = (0.3750,0.3750,0.3750)
+PASS  N8a square summands are additive
+   <2,2,2>+<2,2,4>                    rank~ =    13.320732   sum of ranks~ =    13.480890   sum (abc)^(3/4) =    12.756828   subrank~ =   8.000000   argmax a = (0.1971,0.4542,0.4542)
+PASS  N8b non-proportional shapes are strictly subadditive, and beat Schoenhage's lower bound   [12.756828 < 13.320732 < 13.480890]
+   <2,2,4>+<4,2,2>+<2,4,2>            rank~ =    24.000000   sum of ranks~ =    26.172186   sum (abc)^(3/4) =    24.000000   subrank~ =  19.048813   argmax a = (0.3750,0.3750,0.3750)
+PASS  N8c cyclic orbit
+   <3,1,3>+<1,4,1>  (Schoenhage)      rank~ =    10.000000   sum of ranks~ =    13.000000   sum (abc)^(3/4) =     8.024580   subrank~ =   6.768175   argmax a = (0.0000,0.0000,1.0000)
+PASS  N8d equals 10 = kn+1
+   <4,1,4>+<1,9,1>  (Schoenhage)      rank~ =    17.000000   sum of ranks~ =    25.000000   sum (abc)^(3/4) =    13.196152   subrank~ =  10.668845   argmax a = (0.0000,0.0000,1.0000)
+PASS  N8e equals 17 = kn+1
+   5<2,2,2>+7<1,1,1>                  rank~ =    30.784142   sum of ranks~ =    30.784142   sum (abc)^(3/4) =    30.784142   subrank~ =  27.000000   argmax a = (0.3750,0.3750,0.3750)
+PASS  N8f multiplicities
+   <2,3,5>+<5,2,3>+<4,4,4>            rank~ =    48.721979   sum of ranks~ =    52.700116   sum (abc)^(3/4) =    48.264637   subrank~ =  32.000000   argmax a = (0.3063,0.3513,0.4633)
+PASS  N8g
+   <2,2,1>+<1,2,2>                    rank~ =     6.000000   sum of ranks~ =     8.000000   sum (abc)^(3/4) =     5.656854   subrank~ =   4.000000   argmax a = (1.0000,0.0000,0.0000)
+PASS  N8h equals the largest leg 4+2 = 6
+   semisimple algebras:  sum over simple blocks of d^(9/4)
+   C[S_3]             dim =   6   asymptotic rank =    6.75683   sum d^(9/4) =    6.75683
+PASS  N8 C[S_3]
+   C[S_4]             dim =  24   asymptotic rank =   30.44616   sum d^(9/4) =   30.44616
+PASS  N8 C[S_4]
+   C[A_5]             dim =  60   asymptotic rank =   84.70047   sum d^(9/4) =   84.70047
+PASS  N8 C[A_5]
+   C[Q_8]             dim =   8   asymptotic rank =    8.75683   sum d^(9/4) =    8.75683
+PASS  N8 C[Q_8]
+   M_2 x M_3 x M_5    dim =  38   asymptotic rank =   53.98521   sum d^(9/4) =   53.98521
+PASS  N8 M_2 x M_3 x M_5
+== N9. uniquely solvable puzzles: bound m/(m-1)^(3/4) on the strong USP capacity
+   m =  3:  1.783811
+   m =  4:  1.754765
+   m =  5:  1.767767
+   m =  6:  1.794419
+   m =  7:  1.825932
+   m =  8:  1.858945
+   m =  9:  1.892017
+   m = 10:  1.924501
+   m = 11:  1.956107
+PASS  N9 minimum at m = 4 with value 4/3^(3/4)   [4/3^(3/4) = 1.754765;  conjectured 3/2^(2/3) = 1.889882;  known lower bound 2^(2/3) = 1.587401]
+== N10. table of rectangular exponents omega(1,1,kappa) and the extremal point
+   kappa = 0.25   omega = 2.000000   closed form = 2.000000   chord bound = 2.000000   a = (1.0000,0.0000,0.0000)
+PASS  N10 kappa=0.25
+   kappa = 0.50   omega = 2.000000   closed form = 2.000000   chord bound = 2.000000   a = (1.0000,0.0000,0.0000)
+PASS  N10 kappa=0.5
+   kappa = 0.60   omega = 2.016667   closed form = 2.016667   chord bound = 2.050000   a = (0.7639,0.1528,0.1528)
+PASS  N10 kappa=0.6
+   kappa = 0.75   omega = 2.083333   closed form = 2.083333   chord bound = 2.125000   a = (0.5556,0.2778,0.2778)
+PASS  N10 kappa=0.75
+   kappa = 0.90   omega = 2.177778   closed form = 2.177778   chord bound = 2.200000   a = (0.4321,0.3457,0.3457)
+PASS  N10 kappa=0.9
+   kappa = 1.00   omega = 2.250000   closed form = 2.250000   chord bound = 2.250000   a = (0.3750,0.3750,0.3750)
+PASS  N10 kappa=1.0
+   kappa = 1.50   omega = 2.666667   closed form = 2.666667   chord bound = nan   a = (0.2222,0.4444,0.4444)
+PASS  N10 kappa=1.5
+   kappa = 2.00   omega = 3.125000   closed form = 3.125000   chord bound = nan   a = (0.1562,0.4688,0.4688)
+PASS  N10 kappa=2.0
+   kappa = 3.00   omega = 4.083333   closed form = 4.083333   chord bound = nan   a = (0.0972,0.4861,0.4861)
+PASS  N10 kappa=3.0
+
+ALL NUMERIC CHECKS PASSED

@@ -1,0 +1,304 @@
+\section{An exact census of all intermediate-field ranks}
+\label{sec:census}
+
+The limiting laws come from a finite counting formula.  It applies at every
+dimension, including subfields of degree close to that of the ambient field.
+Fix
+\[
+ V=\F^m\oplus\F^m,\qquad
+ q(x,y)=x\cdot y,\qquad
+ B(u,v)=q(u+v)+q(u)+q(v).
+\]
+Thus \(B\) is a nondegenerate alternating form.  For a subspace \(U\le V\),
+write
+\[
+ S(U)=\sum_{u\in U}(-1)^{q(u)},\qquad
+ R(U)=\sum_{u\in U}q(u).
+\]
+In an arithmetic realization from Input~\ref{input:realization},
+\(R(U)=\rk E(F_U)\), as in \eqref{eq:rank-gauss}.  All counts in this section
+are finite linear algebra and therefore apply to each of those
+realizations separately.
+
+We use the binary Gaussian binomial coefficient
+\[
+ \gb{n}{k}=|\Gr_k(\F^n)|
+   =\prod_{i=0}^{k-1}\frac{2^{n-i}-1}{2^{k-i}-1}
+   \qquad(0\le k\le n),
+\]
+and set \(\gb{n}{k}=0\) outside \(0\le k\le n\).
+Empty products have value one.
+For \(a\ge0\), put
+\begin{equation}
+ \Sp(a)=2^{a^2}\prod_{i=1}^{a}(2^{2i}-1).
+ \label{eq:Sp}
+\end{equation}
+This is the order of the symplectic group on a \(2a\)-dimensional binary
+space; in particular, \(\Sp(0)=1\).
+
+\begin{theorem}[Exact census]\label{thm:census}
+Let \(m\ge0\), \(0\le k\le2m\), and \(c=2m-k\).
+For every integer
+\[
+ d\equiv k\pmod2,\qquad 0\le d\le\min(k,c),
+\]
+set \(s=(k-d)/2\), \(t=(c-d)/2\), and define
+\begin{align}
+ I(m,d)&=\prod_{i=0}^{d-1}
+       \frac{2^{2(m-i)}-1}{2^{d-i}-1},
+       \label{eq:I}\\
+ T_d&=I(m,d)\frac{\Sp(m-d)}{\Sp(s)\Sp(t)},
+       \label{eq:Td}\\
+ a_d&=\frac{2^{m-d}+1}{2^m+1},
+       \label{eq:ad}\\
+ b_{d,\varepsilon}
+    &=\frac{(2^s+\varepsilon)(2^t+\varepsilon)}
+            {2(2^{s+t}+1)}
+       \qquad(\varepsilon\in\{+1,-1\}).
+       \label{eq:bd}
+\end{align}
+Then \(T_d\) is the number of \(k\)-subspaces \(U\le V\) with
+\(\dim\rad(B|_U)=d\).  For each admissible \(d\) and each sign
+\(\varepsilon\), the number of such subspaces with rank
+\[
+ R(U)=\frac{2^k-\varepsilon2^{d+s}}2
+\]
+is exactly
+\begin{equation}
+ \#\left\{U\in\Gr_k(V):
+       R(U)=\frac{2^k-\varepsilon2^{d+s}}2\right\}
+       =T_d a_d b_{d,\varepsilon}.
+ \label{eq:rank-census}
+\end{equation}
+When \(k\ge1\), the number with \(R(U)=2^{k-1}\) is
+\begin{equation}
+ \#\{U\in\Gr_k(V):R(U)=2^{k-1}\}
+       =\sum_{\substack{0\le d\le\min(k,c)\\d\equiv k\ (2)}}
+                       T_d(1-a_d).
+ \label{eq:zero-count}
+\end{equation}
+These are all possibilities, and their counts sum to \(\gb{2m}{k}\).
+
+The formulas include \(s=0\) and \(t=0\): in either case
+\(b_{d,+1}=1\) and \(b_{d,-1}=0\).  For \(k=0\), the unique subspace has
+\(S(U)=1\) and \(R(U)=0\); the right side of \eqref{eq:zero-count} is zero.
+For \(k=2m\), the unique subspace has \(S(U)=2^m\) and
+\(R(U)=(2^{2m}-2^m)/2\).
+\end{theorem}
+
+All displayed counts are integers, although their useful factorizations
+contain rational numbers.  In particular, the census counts every
+degree-\(2^k\) intermediate field, with no choice of a special graph
+coordinate chart.
+
+\subsection{The polar radical}
+
+We first count possible radicals.  Suppose that \(R_0\le V\) is
+\(B\)-isotropic of dimension \(d\).  An ordered isotropic basis can be
+chosen sequentially: after an \(i\)-dimensional span \(R_i\) has been
+chosen, its orthogonal complement contains \(2^{2m-i}\) vectors, and its
+span contains \(2^i\).  Thus the next vector has
+\(2^{2m-i}-2^i\) possibilities.  Dividing by the number
+\(\prod_{i=0}^{d-1}(2^d-2^i)\) of ordered bases of a fixed \(d\)-space gives
+\[
+ \#\{R_0\le V:\dim R_0=d,\ B|_{R_0}=0\}=I(m,d).
+\]
+
+Fix one such \(R_0\).  The form induced on
+\(R_0^\perp/R_0\) is symplectic and has dimension \(2(m-d)\).
+The assignments
+\[
+ U\longmapsto U/R_0,\qquad
+ W\longmapsto \text{the inverse image of \(W\) in \(R_0^\perp\)}
+\]
+give inverse bijections between subspaces with
+\(\dim U=k\), \(\rad(B|_U)=R_0\), and nondegenerate symplectic
+\(2s\)-subspaces \(W\) of this quotient.
+
+A nondegenerate symplectic subspace has a unique orthogonal complement.
+Choosing symplectic bases shows that the symplectic group is transitive on
+these subspaces, with stabilizer the product of the symplectic groups on
+dimensions \(2s\) and \(2t\).  Their number is therefore
+\(\Sp(m-d)/(\Sp(s)\Sp(t))\).  The group order \eqref{eq:Sp} itself follows
+by counting symplectic bases: a first nonzero vector has \(2^{2a}-1\)
+choices, its partner with pairing one has \(2^{2a-1}\) choices, and one
+then chooses a symplectic basis of their orthogonal complement.
+This proves \eqref{eq:Td}, including the fact that the admissible
+radical dimensions are exactly the ones listed.
+
+\subsection{When the Gauss sum vanishes}
+
+On a \(B\)-isotropic space \(R_0\), the restriction of \(q\) is linear.
+If \(z\in R_0\) has \(q(z)=1\), translation by \(z\) reverses the sign
+of every term in \(S(U)\), so \(S(U)=0\).  If \(q|_{R_0}=0\), then \(q\)
+descends to a nondegenerate quadratic form on \(U/R_0\), and
+\begin{equation}
+ S(U)=2^d\sum_{w\in U/R_0}(-1)^{\bar q(w)}.
+ \label{eq:radical-gauss}
+\end{equation}
+The Gauss sum on a nondegenerate \(2s\)-space is either \(+2^s\) or
+\(-2^s\).  Thus vanishing occurs precisely when \(q|_{R_0}\ne0\).
+
+We record why the quadratic quotients needed here have the claimed type.
+A nonzero singular vector \(u\), meaning \(q(u)=0\), can be completed to a
+hyperbolic plane.  Choose \(v\) with \(B(u,v)=1\), and replace \(v\) by
+\(v+q(v)u\).  Its quadratic value is then zero.  In the resulting
+symplectic basis the plane has form \(xy\), and the ambient space is its
+quadratic orthogonal sum with the complement.
+
+If \(R_0\) is totally singular, the remaining vectors of \(R_0\) may be
+adjusted by multiples of \(u\) to lie in this complement; they remain
+singular.  Iterating completes \(R_0\) to \(d\) hyperbolic planes.
+Since the original form is hyperbolic, the induced quadratic form on
+\(R_0^\perp/R_0\) is again hyperbolic, of dimension \(2(m-d)\).
+
+A hyperbolic \(2a\)-space has
+\[
+ Z_+(a)=2^{2a-1}+2^{a-1}
+\]
+zeros, including zero, for \(a\ge1\).  Indeed its Gauss sum factors as
+\(\bigl(\sum_{x,y\in\F}(-1)^{xy}\bigr)^a=2^a\), while the sum of
+the numbers of zeros and ones is \(2^{2a}\).
+To count totally singular \(d\)-spaces, choose an ordered basis as above.
+After \(i\) basis vectors, the quotient by their span is hyperbolic of
+dimension \(2(m-i)\), and each quotient vector has \(2^i\) lifts.
+The number of allowable next vectors is therefore
+\[
+ 2^i\bigl(Z_+(m-i)-1\bigr)
+ =2^i(2^{m-i-1}+1)(2^{m-i}-1).
+\]
+Consequently the totally singular radical count is
+\[
+ I_0(m,d)=
+ \prod_{i=0}^{d-1}
+ \frac{(2^{m-i-1}+1)(2^{m-i}-1)}{2^{d-i}-1}.
+\]
+Its ratio to the isotropic count telescopes:
+\[
+ \frac{I_0(m,d)}{I(m,d)}
+ =\prod_{i=0}^{d-1}\frac{2^{m-i-1}+1}{2^{m-i}+1}
+ =\frac{2^{m-d}+1}{2^m+1}=a_d.
+\]
+The number of choices of \(U/R_0\) depends only on \(m,d,k\), not on
+the radical.  Hence \(a_d\) is exactly the conditional probability
+that a subspace with polar radical dimension \(d\) has nonzero Gauss
+sum.  This proves \eqref{eq:zero-count}.
+
+\subsection{The two signs}
+
+Here is a direct sign count that does not require a formula for the
+order of an orthogonal group.  A quadratic refinement of a fixed
+symplectic form \(B_0\) is a function \(f\) with \(f(0)=0\) and
+\[
+ f(x+y)+f(x)+f(y)=B_0(x,y).
+\]
+On dimension \(2a\), choose one hyperbolic refinement \(h\).
+Every other refinement is uniquely \(h+B_0(v,-)\), for \(v\) in the
+space.  Completing the square gives
+\[
+ \sum_x(-1)^{h(x)+B_0(v,x)}
+       =(-1)^{h(v)}2^a.
+\]
+It follows that the numbers of refinements of signs
+\(\varepsilon=+1,-1\) are
+\begin{equation}
+ A_\varepsilon(a)=\frac{2^{2a}+\varepsilon2^a}{2}.
+ \label{eq:quadratic-refinements}
+\end{equation}
+This expression also gives \(A_+(0)=1\), \(A_-(0)=0\).
+
+For clarity, the symplectic group is transitive on the refinements of
+either fixed sign.  One elementary proof is by quadratic normal forms.
+In dimension at least four a nondegenerate quadratic form has a nonzero
+singular vector: otherwise, take independent orthogonal nonzero vectors
+\(u,v\); the assumption \(q(u)=q(v)=1\) would imply \(q(u+v)=0\).
+Splitting the resulting hyperbolic plane repeatedly leaves at most a
+two-dimensional residual form.  That form is either \(xy\), with Gauss
+sum \(+2\), or \(x+y+xy\), with Gauss sum \(-2\).  Thus every form is
+isometric to a sum of hyperbolic planes, with at most one residual
+anisotropic plane; the sign of its Gauss sum determines which case
+occurs.  These isometries preserve the common polarization, proving
+the stated symplectic transitivity.
+
+Now consider a hyperbolic space \(H\) of dimension \(2(s+t)\) and a
+uniform nondegenerate symplectic \(2s\)-subspace \(W\).
+Fix one symplectic orthogonal decomposition
+\(H=W_0\oplus W_0^\perp\), and move it by a uniform symplectic
+transformation.  Equivalently, keep the decomposition fixed and choose
+a uniform plus-sign quadratic refinement of \(B|_H\).
+The two restrictions must have the same sign, since their Gauss sums
+multiply to the positive ambient Gauss sum.  Their joint sign
+probability is therefore
+\[
+ \frac{A_\varepsilon(s)A_\varepsilon(t)}{A_+(s+t)}
+ =\frac{(2^s+\varepsilon)(2^t+\varepsilon)}
+       {2(2^{s+t}+1)}
+ =b_{d,\varepsilon}.
+\]
+In particular \(b_{d,+1}+b_{d,-1}=1\).
+Applying this in \(R_0^\perp/R_0\), and then using
+\eqref{eq:radical-gauss}, proves \eqref{eq:rank-census}.
+Every subspace has exactly one polar radical, so the proof of
+Theorem~\ref{thm:census} is complete.
+
+\subsection{A complete small census and its computation}
+
+For \(m=k=3\), there are \(\gb{6}{3}=1395\) subspaces.  In an arithmetic
+realization they are exactly the degree-eight subfields of a
+degree-sixty-four field.  The full rank census is
+\[
+\begin{array}{c|r|r}
+ \text{Rank }R(U)&\text{Gauss sum }S(U)&\text{Number of subfields}\\
+ \hline
+ 0& 8&30\\
+ 2& 4&630\\
+ 4& 0&665\\
+ 6&-4&70\\
+ \hline
+ \multicolumn{2}{r|}{\text{Total}}&1395
+\end{array}
+\]
+This finite example is visibly asymmetric.  The limiting symmetry is
+a theorem about increasing dimensions, not an identity claimed for
+every finite realization.
+
+\begin{corollary}[Exact histogram and sampling]\label[corollary]{cor:census-algorithm}
+Given \(m,k\), the entire census in Theorem~\ref{thm:census} can be
+computed in time polynomial in \(m+1\), using arbitrary-precision integer
+arithmetic.  The histogram has \(O(m+1)\) entries and can be sampled
+exactly in polynomial expected bit time using \(O(m^2+1)\) expected
+fair random bits.
+\end{corollary}
+
+\begin{proof}
+There are \(O(m+1)\) admissible radical dimensions.  Each product in the
+theorem has \(O(m+1)\) factors, and the group orders, Gaussian binomial
+coefficients, intermediate rational numerators and denominators, and
+final counts all have \(O(m^2+1)\) bits.  Exact rational arithmetic thus
+computes every entry in polynomial time.  The arithmetic meaning of
+each entry proves its integrality; this also provides a convenient
+internal check.
+
+For sampling, draw a uniform integer in
+\(\{0,\ldots,\gb{2m}{k}-1\}\) by rejection from a binary interval of the
+next larger power-of-two size, then use the cumulative histogram.
+The rejection procedure has expected fewer than two trials and uses
+\(O(m^2+1)\) bits per trial.
+\end{proof}
+
+The complexity assertion concerns the finite census after the arithmetic
+rank pattern has been realized.  It does not assert a polynomial-time
+construction of the elliptic curves or defining equations of the number
+fields.  The number of subfields being counted can be on the order of
+\(2^{k(2m-k)}\), even though the resulting histogram is small.
+
+The accompanying program \texttt{code/verify\_exact.py} checks the formulas
+against exhaustive reduced-row-echelon enumeration of every subspace in
+all sixteen Grassmannians with \(2m\le6\).  It also checks the corresponding
+uniform-quadratic-form census against every coefficient choice for
+\(k=0,\ldots,5\), including all \(32768\) constant-zero quadratic
+polynomials when \(k=5\).  Its recorded histograms and exact rational
+moments are in \texttt{code/verification\_results.json}.
+These computations verify the finite linear-algebra formulas; they
+neither construct arithmetic realizations nor replace any proof above.
+

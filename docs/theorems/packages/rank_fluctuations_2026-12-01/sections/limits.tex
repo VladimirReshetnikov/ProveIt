@@ -1,0 +1,553 @@
+\section{An exact model from transverse intermediate fields}
+\label{sec:transverse}
+
+The arithmetic realization premise gives a particularly transparent finite
+model before one considers the full Grassmannian.  The quadratic-form
+enumeration underlying this model is classical; it is also the weight
+enumeration of the second-order Reed--Muller code with its constant
+coefficient fixed \cite{SB}.  The point here is its exact realization by
+Mordell--Weil ranks of intermediate fields.
+
+\begin{theorem}[Exact transverse-field model]\label{thm:transverse}
+Assume Input~\ref{input:realization}.  For every integer \(k\ge1\), there
+are an elliptic curve \(E_k/\Q\) and a totally real multiquadratic extension
+\(K_k/\Q\) of degree \(2^{2k}\) with the following properties.
+Its character space admits coordinates
+\[
+V=\F^k\oplus\F^k,\qquad q(x,y)=x\cdot y,
+\]
+in which \(q\) gives the analytic and algebraic ranks of all the
+quadratic-character constituents.  For \(M\in M_k(\F)\), put
+\[
+U_M=\{(x,Mx):x\in\F^k\},\qquad F_M=F_{U_M}.
+\]
+The \(2^{k^2}\) fields \(F_M\) are distinct, each has degree \(2^k\),
+and full BSD holds over each of them.  Moreover,
+\begin{equation}\label{eq:graph-rank}
+ \rk E_k(F_M)=\#\{x\in\F^k:x^{\mathsf T}Mx=1\}.
+\end{equation}
+For uniform \(M\), the polynomial \(x^{\mathsf T}Mx\) is uniform among
+all Boolean polynomials of degree at most two with zero constant term.
+\end{theorem}
+
+\begin{proof}
+The polynomial \(q(x,y)=x\cdot y\) is an admissible quadratic pattern
+with \(q(0)=0\).  Apply the realization premise in dimension \(2k\).
+The graph \(U_M\) is a \(k\)-dimensional subspace complementary to
+\(\{0\}\oplus\F^k\), and every such complement is the graph of a unique
+linear map.  The character-subspace correspondence gives
+\([F_M:\Q]=2^k\), distinctness, and
+\[
+ \rk E_k(F_M)=\sum_{u\in U_M}q(u),
+\]
+which is \eqref{eq:graph-rank}.  The BSD assertion is part of the same
+realization premise.  In fact distinct fields here are nonisomorphic
+over \(\Q\): every intermediate field of a multiquadratic extension
+is normal over \(\Q\), so its image under a \(\Q\)-embedding into an
+algebraic closure is itself.
+
+Finally, using \(x_i^2=x_i\) over \(\F\),
+\[
+ x^{\mathsf T}Mx
+ =\sum_i M_{ii}x_i+
+   \sum_{i<j}(M_{ij}+M_{ji})x_ix_j.
+\]
+The displayed coefficients are independent fair bits under uniform
+\(M\).  Every coefficient vector has exactly \(2^{k(k-1)/2}\)
+preimages, corresponding to the free choice of one entry in each
+off-diagonal pair.
+\end{proof}
+
+\subsection{The finite quadratic law}
+
+Let \(Q\) be uniform among the \(2^{k(k+1)/2}\) Boolean quadratics
+on \(\F^k\) with \(Q(0)=0\).  Define
+\begin{equation}\label{eq:Wk}
+ S(Q)=\sum_{x\in\F^k}(-1)^{Q(x)},\qquad
+ W_k=-2^{-k/2}S(Q).
+\end{equation}
+Thus the normalized rank in the transverse ensemble of
+Theorem~\ref{thm:transverse} has exactly the law of \(W_k\).
+The minus sign in \eqref{eq:Wk} is essential: a positive quadratic
+sum means that the rank is below half the field degree.
+
+\begin{proposition}[Exact finite quadratic distribution]
+\label[proposition]{prop:finite-quadratic}
+For \(0\le d\le k\) with \(d\equiv k\pmod2\), put
+\begin{equation}\label{eq:pkd}
+ p_{k,d}
+ =2^{-d(d-1)/2}
+   \frac{\displaystyle\prod_{i=d+1}^{k}(1-2^{-i})}
+        {\displaystyle\prod_{j=1}^{(k-d)/2}(1-2^{-2j})}
+ =2^{-d(d-1)/2}\frac{P_k}{P_dH_{(k-d)/2}}.
+\end{equation}
+For other \(d\), put \(p_{k,d}=0\).  These numbers sum to one, and
+for \(\eta\in\{-1,1\}\),
+\begin{align}
+ \Prob(W_k=\eta 2^{d/2})
+   &=p_{k,d}\,2^{-d-1}
+       \bigl(1-\eta\,2^{-(k-d)/2}\bigr),
+       \label{eq:finite-atoms}\\
+ \Prob(W_k=0)
+   &=\sum_d p_{k,d}(1-2^{-d}).
+       \label{eq:finite-zero}
+\end{align}
+In particular, \(\E W_k=-2^{-k/2}\).
+\end{proposition}
+
+\begin{proof}
+The polar form
+\[
+ B_Q(x,y)=Q(x+y)+Q(x)+Q(y)
+\]
+is a uniform alternating bilinear form on \(\F^k\).
+Let \(d=\dim\rad(B_Q)\) and write \(k-d=2r\).
+There are \(\gb{k}{d}\) choices for the radical.  For a specified
+radical, the form is the pullback of a nondegenerate alternating form
+on the \(2r\)-dimensional quotient.  The number of these quotient
+forms is
+\[
+ \frac{|\mathrm{GL}_{2r}(\F)|}{|\mathrm{Sp}_{2r}(\F)|},
+ \qquad
+ |\mathrm{Sp}_{2r}(\F)|
+   =2^{r^2}\prod_{j=1}^{r}(2^{2j}-1).
+\]
+The last identity follows by counting symplectic bases: choose a
+nonzero first vector, a partner with pairing one, and then a
+symplectic basis of their orthogonal complement.  Dividing the
+resulting count by the total \(2^{k(k-1)/2}\) alternating forms and
+simplifying gives \eqref{eq:pkd}, including its normalization.
+
+Conditional on \(B_Q\), the \(2^k\) possible quadratic refinements
+differ by all linear functionals, with equal probabilities.
+Their restrictions to the radical are uniform linear functionals.
+Consequently \(Q|_{\rad(B_Q)}=0\) with probability \(2^{-d}\).
+If this restriction is nonzero, translation by a radical vector
+on which \(Q\) is one cancels the sum \(S(Q)\).
+If the restriction is zero, \(Q\) descends to a nondegenerate
+quadratic form on the quotient.  More directly, the identity
+\[
+ S(Q)^2
+ =2^k\sum_{v\in\rad(B_Q)}(-1)^{Q(v)}
+\]
+shows that its sum is then \(\pm2^{(k+d)/2}\).
+
+To count the two signs, fix one refinement \(Q_0\) and sum over
+all linear functionals \(b\):
+\[
+ \sum_b S(Q_0+b)
+ =\sum_x(-1)^{Q_0(x)}\sum_b(-1)^{b(x)}
+ =2^k.
+\]
+There are \(2^{k-d}\) nonzero sums.  Their positive count minus
+their negative count is \(2^{(k-d)/2}\).  Dividing by \(2^k\)
+gives the conditional signed probabilities
+\[
+ \Prob\bigl(S(Q)=\epsilon2^{(k+d)/2}\mid d\bigr)
+ =2^{-d-1}\bigl(1+\epsilon2^{-(k-d)/2}\bigr).
+\]
+Replacing \(\epsilon\) by \(-\eta\) proves
+\eqref{eq:finite-atoms}--\eqref{eq:finite-zero}.
+Alternatively, \(\E S(Q)=1\), since the term \(x=0\) is one
+and every other evaluation has mean zero.  This proves the mean.
+\end{proof}
+
+\section{Parity limits for all intermediate fields}
+\label{sec:limits}
+
+We now use the exact Grassmann census in
+Theorem~\ref{thm:census}.  This gives the limit law directly for
+uniform sampling from \emph{all} intermediate fields of the
+specified degree.  It also controls every polynomial moment,
+which a total-variation approximation alone would not establish.
+
+Write
+\[
+ c=2m-k,\qquad \ell=\min\{k,c\},\qquad
+ s=(k-d)/2,\qquad t=(c-d)/2.
+\]
+Let \(U\) be uniform in \(\Gr(k,2m)\), and let \(Z(U)\) be the
+normalized rank fluctuation in \eqref{eq:Z}.  Denote the polar
+radical probability by
+\(\pi_{m,k}(d)=\Prob(\dim(U\cap U^\perp)=d)\).
+The census simplifies to
+\begin{equation}\label{eq:radical-probability}
+ \pi_{m,k}(d)
+ =2^{-d(d-1)/2}
+   \frac{H_mP_kP_c}{P_dH_sH_tP_{2m}},
+ \qquad
+ 0\le d\le\ell,\quad d\equiv k\pmod2,
+\end{equation}
+and is zero otherwise.  This is obtained by expanding the
+symplectic-group orders and the Gaussian binomial denominator
+in \eqref{eq:Td}.  All powers of two reduce to
+\(2^{-d(d-1)/2}\).
+
+\begin{lemma}[Uniform summability]\label[lemma]{lem:uniform-tail}
+For all admissible \(m,k,d\),
+\begin{equation}\label{eq:radical-tail}
+ \pi_{m,k}(d)\le6\,2^{-d(d-1)/2},
+ \qquad
+ a_d\le2^{1-d}.
+\end{equation}
+Consequently the variables \(Z(U)\), over all \(m,k\), have
+uniformly integrable absolute moments of every fixed order.
+The same statement holds for the finite quadratic variables \(W_k\).
+\end{lemma}
+
+\begin{proof}
+Put \(O_m=P_{2m}/H_m\), so \(O_m\ge C\).
+The coefficient of \(2^{-d(d-1)/2}\) in
+\eqref{eq:radical-probability} factors as
+\[
+ \frac{P_k}{P_dH_s}\frac{P_c}{H_tO_m}.
+\]
+Here \(P_k/P_d\le1\), \(P_c/H_t\le1\), and \(H_s\ge H_\infty\).
+The coefficient is therefore at most
+\((CH_\infty)^{-1}=P_\infty^{-1}<4\), which implies the
+convenient bound in \eqref{eq:radical-tail}.
+For completeness, the elementary product inequality
+\(\prod_i(1-u_i)\ge1-\sum_i u_i\), applied to the tail after
+the third factor, gives
+\[
+ P_\infty\ge
+ \frac12\frac34\frac78
+ \left(1-\sum_{i=4}^{\infty}2^{-i}\right)
+ =\frac{147}{512}>\frac14.
+\]
+The active probability in \eqref{eq:ad} satisfies
+\[
+ a_d=\frac{2^{m-d}+1}{2^m+1}\le2^{1-d},
+\]
+since \(d\le m\).  Conditional on \(d\), the nonzero values of
+\(Z(U)\) have absolute value \(2^{d/2}\).  Thus for any fixed
+\(p>0\),
+\begin{equation}\label{eq:moment-domination}
+ \E |Z(U)|^p
+ \le12\sum_{d=0}^{\infty}
+       2^{-d(d+1)/2+pd/2}<\infty.
+\end{equation}
+Restricting the sum to \(d>2\log_2 A\) bounds the expectation
+on \(|Z(U)|>A\) by a tail tending to zero uniformly as
+\(A\to\infty\).  This is uniform integrability.
+For \(W_k\), \eqref{eq:pkd} gives
+\(p_{k,d}\le H_\infty^{-1}2^{-d(d-1)/2}\), and its active
+probability is exactly \(2^{-d}\); the same proof applies.
+\end{proof}
+
+\begin{proposition}[The two limit distributions]
+\label[proposition]{prop:parity-limits}
+As \(\ell\to\infty\) with \(k\equiv\varepsilon\pmod2\),
+\[
+ \Law(Z(U))\longrightarrow\mu_\varepsilon
+ \quad\hbox{in total variation}.
+\]
+Also \(\Law(W_k)\to\mu_\varepsilon\) in total variation along
+\(k\equiv\varepsilon\pmod2\).  Here
+\(\mu_\varepsilon\) is exactly the law in
+\eqref{eq:limit-atoms}--\eqref{eq:limit-zero}.
+Every fixed polynomial moment converges in both assertions.
+\end{proposition}
+
+\begin{proof}
+For fixed \(d\) of the appropriate parity, the product formulas
+give
+\[
+ p_{k,d}\longrightarrow p_d
+   =\frac{C\,2^{-d(d-1)/2}}{P_d},
+ \qquad
+ \pi_{m,k}(d)\longrightarrow p_d.
+\]
+The first convergence and the summable bound in the preceding
+proof establish
+\[
+ \sum_{\substack{d\ge0\\d\equiv\varepsilon\ (2)}}p_d=1
+\]
+by dominated convergence.  In particular these formulas define
+probability measures.
+
+For the Grassmann law, let
+\[
+ \beta_{m,k,d}=\frac{2^s+2^t}{2^{s+t}+1}.
+\]
+The signed probabilities of the census can be written
+\begin{equation}\label{eq:census-normalized-atoms}
+ \Prob(Z(U)=\eta2^{d/2}\mid d)
+ =\frac{a_d}{2}(1-\eta\beta_{m,k,d}),
+ \qquad \eta\in\{-1,1\}.
+\end{equation}
+For fixed \(d\), we have \(a_d\to2^{-d}\) and
+\(\beta_{m,k,d}\to0\) as \(\ell\to\infty\).
+Thus each nonzero atom converges to
+\(p_d2^{-d-1}\).  The zero probability converges to
+\(1-\sum_{d\equiv\varepsilon(2)}p_d2^{-d}\).
+The summable bounds in Lemma~\ref{lem:uniform-tail} permit
+summation of the absolute differences over the fixed countable
+support
+\(\{0\}\cup\{\pm2^{d/2}:d\equiv\varepsilon\pmod2\}\).
+This proves total-variation convergence.  The finite quadratic
+law is identical in the limit, since the sign imbalance in
+\eqref{eq:finite-atoms} tends to zero for each fixed \(d\).
+Uniform integrability from Lemma~\ref{lem:uniform-tail} proves
+convergence of all fixed moments.
+\end{proof}
+
+\subsection{Identifying the moments by a finite counting identity}
+
+The common moment sequence has a short derivation that uses
+only finite linear algebra.  Let \(A_k\) be a uniform alternating
+\(k\times k\) matrix, and put \(D_k=\dim\ker A_k\).
+The signed finite law immediately gives, for \(h\ge1\) and
+respectively \(h\ge0\),
+\begin{align}
+ \E W_k^{2h}
+    &=\E 2^{(h-1)D_k},\label{eq:finite-even-moments}\\
+ \E W_k^{2h+1}
+    &=-2^{-k/2}\E2^{hD_k}.
+       \label{eq:finite-odd-moments}
+\end{align}
+
+\begin{lemma}[Finite kernel moments]\label[lemma]{lem:kernel-moments}
+For every integer \(a\ge0\),
+\begin{align}
+ \E|\ker A_k|^a
+ &=\sum_{j=0}^{\min(a,k)}
+   \gb{k}{j}
+   \prod_{i=0}^{j-1}(2^a-2^i)
+   2^{-jk+j(j+1)/2}\label{eq:kernel-moment-count}\\
+ &=\sum_{j=0}^{\min(a,k)}
+   \gb{a}{j}\,2^{j(j+1)/2}
+   \prod_{i=0}^{j-1}(1-2^{i-k}).
+       \label{eq:kernel-moment-product}
+\end{align}
+In particular,
+\begin{equation}\label{eq:kernel-moment-limit}
+ \E|\ker A_k|^a
+ =\prod_{i=1}^{a}(1+2^i)+O_a(2^{-k}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Count ordered \(a\)-tuples of vectors in the kernel, grouping
+them according to the dimension \(j\) of their span.
+There are \(\gb{k}{j}\) choices of that span \(J\), and
+\(\prod_{i=0}^{j-1}(2^a-2^i)\) surjective maps
+\(\F^a\to J\), or equivalently ordered tuples spanning \(J\).
+For a fixed \(J\), the condition \(J\subseteq\ker A_k\)
+imposes
+\[
+ j(k-j)+\frac{j(j-1)}2=jk-\frac{j(j+1)}2
+\]
+independent conditions on the upper-triangular entries of the
+alternating matrix.  Its probability is the last factor in
+\eqref{eq:kernel-moment-count}.  Expanding the Gaussian binomial
+gives \eqref{eq:kernel-moment-product}.
+
+For fixed \(a\) and \(k\ge a\), the last product differs from
+one by at most \((2^j-1)2^{-k}\).  The finite \(q\)-binomial
+identity, with \(q=2\), is
+\[
+ \sum_{j=0}^{a}\gb{a}{j}2^{j(j-1)/2}z^j
+ =\prod_{i=0}^{a-1}(1+z2^i).
+\]
+It follows either by expanding the right side and inducting
+on \(a\), or from the Gaussian-binomial recurrence.
+Taking \(z=2\) proves \eqref{eq:kernel-moment-limit}.
+\end{proof}
+
+Combining \eqref{eq:finite-even-moments}--\eqref{eq:kernel-moment-limit}
+with Proposition~\ref{prop:parity-limits} proves \eqref{eq:moments}:
+\[
+ \int z^{2h}\,d\mu_\varepsilon(z)
+   =\prod_{j=1}^{h-1}(1+2^j),\qquad
+ \int z^{2h+1}\,d\mu_\varepsilon(z)=0.
+\]
+These are raw moments of the normalized variable; its finite mean
+tends to zero.  The even moments of orders two, four, six and eight
+are \(1,3,15,135\).  The agreement with the first three nonzero
+Gaussian moments therefore does not imply a Gaussian limit.
+
+\subsection{The zero atoms and failure of the moment method}
+
+We evaluate the zero masses explicitly, rather than merely
+distinguishing the nonzero supports.  For \(0<q<1\), Euler's
+product identity is
+\begin{equation}\label{eq:euler-product}
+ \sum_{d=0}^{\infty}
+ \frac{q^{d(d-1)/2}z^d}
+      {\prod_{i=1}^{d}(1-q^i)}
+ =\prod_{j=0}^{\infty}(1+zq^j).
+\end{equation}
+One obtains it from the finite \(q\)-binomial identity by taking
+the limit; both sides converge uniformly on compact sets of
+\(z\).  Set \(q=1/2\) and evaluate at \(z=q\) and \(z=-q\).
+The even and odd parts give
+\[
+ \sum_{\substack{d\ge0\\d\ {\rm even}}}p_d2^{-d}
+ =\frac C2\left(
+     \prod_{i\ge1}(1+2^{-i})+P_\infty\right),
+\]
+\[
+ \sum_{\substack{d\ge0\\d\ {\rm odd}}}p_d2^{-d}
+ =\frac C2\left(
+     \prod_{i\ge1}(1+2^{-i})-P_\infty\right).
+\]
+Since \(H_\infty=P_\infty\prod_{i\ge1}(1+2^{-i})\), the
+first product times \(C\) is one.  With
+\(\kappa=CP_\infty>0\), this proves \eqref{eq:zeros}:
+\[
+ \mu_0(\{0\})=\frac{1-\kappa}{2},
+ \qquad
+ \mu_1(\{0\})=\frac{1+\kappa}{2}.
+\]
+Numerically the values are
+\(0.43943789599870975\ldots\) and
+\(0.56056210400129025\ldots\), respectively.
+
+The two measures are distinct, although every moment agrees.
+Indeed their nonzero supports are respectively
+\[
+ \{\pm2^j:j\ge0\},
+ \qquad
+ \{\pm\sqrt2\,2^j:j\ge0\}.
+\]
+Every convex combination of \(\mu_0\) and \(\mu_1\) has the
+same moment sequence.  This proves its Hamburger moment
+indeterminacy constructively.  The analogous same-moment
+phenomenon for parity-restricted alternating-matrix laws is
+classical \cite{PR,Wood}; the present construction transfers it
+to exact arithmetic rank ensembles.
+
+Consequently the full sequence \(W_k\), with \(k\) running
+through all positive integers, has no weak limit, while every
+polynomial moment converges.  The same conclusion holds for
+any sequence of full-Grassmann arithmetic ensembles with
+\(\min(k,2m-k)\to\infty\) and both parities occurring infinitely
+often.  Each parity subsequence has its specified weak limit,
+and these limits differ.  This proves the moment and
+nonconvergence assertions of Theorem~\ref{thm:main}.
+
+\subsection{Quantitative convergence of the moments}
+
+The census also supplies rates throughout the entire range
+in which both dimension and codimension grow.  They require
+no relation between their rates of growth.
+
+\begin{proposition}[Moment rates in the full Grassmannian]
+\label[proposition]{prop:moment-rates}
+Let \(\ell=\min(k,2m-k)\).  For every fixed integer \(h\ge1\),
+\begin{equation}\label{eq:even-moment-rate}
+ \E Z(U)^{2h}
+ =\prod_{j=1}^{h-1}(1+2^j)+O_h(2^{-\ell}).
+\end{equation}
+For every fixed integer \(h\ge0\),
+\begin{equation}\label{eq:odd-moment-rate}
+ \E Z(U)^{2h+1}=O_h(2^{-\ell/2}).
+\end{equation}
+The implied constants depend only on \(h\).  In addition,
+\[
+ \TV\bigl(\Law(Z(U)),\mu_{k\bmod2}\bigr)
+ =O(2^{-\ell/2})
+\]
+with an absolute implied constant.
+\end{proposition}
+
+\begin{proof}
+The elementary infinite-product estimates
+\begin{equation}\label{eq:product-tail-bounds}
+ 0\le P_j-P_\infty\le2^{-j},
+ \qquad
+ 0\le H_j-H_\infty\le\frac13\,2^{-2j}
+\end{equation}
+follow by bounding a product's missing tail by the sum of
+its missing factors.  All \(P_j,H_j\), including \(j=0\),
+are bounded below by their positive limiting products.
+Using \eqref{eq:radical-probability}, we obtain
+\[
+ \frac{\pi_{m,k}(d)}{p_d}
+ =\frac{H_mP_kP_c}{CH_sH_tP_{2m}}.
+\]
+The limiting value of the expression on the right, when each
+index tends to infinity, is one.  Apply
+\eqref{eq:product-tail-bounds} to its six product factors.
+The denominators remain bounded away from zero, so a
+telescoping difference of products and reciprocal products
+gives an absolute constant \(B\) such that
+\begin{equation}\label{eq:relative-radical-rate}
+ \left|\frac{\pi_{m,k}(d)}{p_d}-1\right|
+ \le B\,2^{d-\ell}
+ \qquad(0\le d\le\ell,\ d\equiv k\pmod2).
+\end{equation}
+In detail, the relevant tail terms are bounded by constant
+multiples of
+\[
+ 2^{-2m}+2^{-k}+2^{-c}
+       +2^{-(k-d)}+2^{-(c-d)}+2^{-2m},
+\]
+each at most \(2^{d-\ell}\).  Thus
+\eqref{eq:relative-radical-rate} is uniform even when \(d\)
+is close to the boundary.
+
+Two further elementary estimates are
+\begin{align}
+ 0\le a_d-2^{-d}
+   &=\frac{1-2^{-d}}{2^m+1}\le2^{-m},
+       \label{eq:active-error}\\
+ 0\le\beta_{m,k,d}
+   &\le2^{-s}+2^{-t}
+    \le2\,2^{-(\ell-d)/2}.
+       \label{eq:sign-error}
+\end{align}
+The bound \(p_d\ll2^{-d(d-1)/2}\) implies, for every fixed
+real \(A\ge0\),
+\begin{equation}\label{eq:weighted-tail}
+ \sum_{d\ge0}p_d2^{Ad}<\infty,\qquad
+ \sum_{d>\ell}p_d2^{Ad}=O_A(2^{-\ell}).
+\end{equation}
+For example, \(p_d2^{Ad}\le B_A2^{-2d}\) for all \(d\),
+with some finite \(B_A\), which proves the tail assertion.
+Lemma~\ref{lem:uniform-tail} likewise bounds
+\(\sum_d\pi_{m,k}(d)2^{Ad}\) uniformly in \(m,k\).
+
+For the even moments, the exact census gives
+\[
+ \E Z(U)^{2h}
+ =\sum_{\substack{0\le d\le\ell\\d\equiv k\ (2)}}
+        \pi_{m,k}(d)a_d2^{hd}.
+\]
+Replacing \(a_d\) by \(2^{-d}\) costs \(O_h(2^{-m})\)
+by \eqref{eq:active-error}.  Replacing \(\pi_{m,k}(d)\)
+by \(p_d\) then costs at most
+\[
+ B\,2^{-\ell}\sum_d p_d2^{hd}=O_h(2^{-\ell})
+\]
+by \eqref{eq:relative-radical-rate}.  Extending the sum past
+\(\ell\) costs \(O_h(2^{-\ell})\) by
+\eqref{eq:weighted-tail}.  Since \(m\ge\ell\), and the
+extended sum is the corresponding moment of \(\mu_{k\bmod2}\),
+this proves \eqref{eq:even-moment-rate}.
+
+For odd moments, \eqref{eq:census-normalized-atoms} gives
+\[
+ \E Z(U)^{2h+1}
+ =-\sum_d\pi_{m,k}(d)a_d\beta_{m,k,d}
+                 2^{(h+1/2)d}.
+\]
+By \eqref{eq:radical-tail} and \eqref{eq:sign-error}, its
+absolute value is at most
+\[
+ 4\,2^{-\ell/2}\sum_d\pi_{m,k}(d)2^{hd}
+ =O_h(2^{-\ell/2}).
+\]
+This proves \eqref{eq:odd-moment-rate}.
+
+Finally, the total-variation assertion follows by the same
+estimates applied to the atoms.  The sum of the absolute
+differences of the unsigned nonzero masses
+\(\pi_{m,k}(d)a_d\) and \(p_d2^{-d}\), including the
+missing tail, is \(O(2^{-\ell})\).  The sum of the sign
+imbalances \(\pi_{m,k}(d)a_d\beta_{m,k,d}\) is
+\(O(2^{-\ell/2})\).  The discrepancy at zero is bounded
+by the former sum.  Summing the signed atomic differences
+proves the claim.
+\end{proof}

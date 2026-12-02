@@ -1,0 +1,159 @@
+\section{Unequal alphabets and the finite common core}
+\label{sec:heterogeneous}
+
+When the alphabets differ, the intersection at or below the threshold
+can retain randomness from the factors whose individual dimension has
+saturated at one. The following formula identifies that randomness
+exactly.
+
+Let $A_i\subset[0,1]$ be finite and contain $0,1$, put
+$a_i=\log|A_i|$, and construct independent sets $K_i$ by
+\eqref{eq:model}, using alphabet $A_i$ and parameter $\theta_i$ in
+coordinate $i$. For this section write
+\[
+ d_i=\min\{1,\theta_i a_i\},\qquad
+ D=\sum_i d_i-(k-1),\qquad
+ L=\{i:\theta_i a_i\le1\},\qquad S=L^c,
+\]
+and set
+\[
+ A_{\mathrm{all}}=\bigcup_i A_i,
+ \qquad A_* =\bigcap_{i\in L}A_i.
+\]
+If $D\le0$, then $|L|\ge2$, so the finite set $A_*$ is well defined.
+An intersection over no saturated factors is understood to be $[0,1]$.
+
+\begin{theorem}[Exact finite common core]
+\label{thm:heterogeneous}
+If $D\le0$, then almost surely
+\[
+ \boxed{\displaystyle
+ \bigcap_{i=1}^k K_i=A_*\cap\bigcap_{i\in S}K_i.}
+\]
+Thus, if every factor is active, the intersection is exactly
+$\bigcap_iA_i$. If every alphabet equals the same $A$, the answer is
+exactly $A$, regardless of the saturated factors.
+\end{theorem}
+
+\begin{proof}
+The stopping-prefix construction of Lemma~\ref{lem:cover} now gives
+a cover of $\prod_iK_i$ by at most
+\begin{equation}\label{eq:heterogeneous-cover}
+ C_0\exp\left(|S|t+\sum_{i\in L}a_iN_i(t)\right)
+\end{equation}
+cubes of side $e^{-t}$, where $N_i$ are independent Poisson processes
+of rates $\theta_i$. One may take
+$C_0=2^{|S|}\prod_{i\in L}|A_i|$.
+The cost at exponent $k-1$ is bounded by a constant times
+\[
+ \exp\left(\sum_{i\in L}a_iN_i(t)-(|L|-1)t\right).
+\]
+For $D<0$ this tends to zero almost surely by the strong law.
+For $D=0$ the exponent is a centered compound Poisson process;
+Lemma~\ref{lem:passage} shows it has arbitrarily negative excursions.
+In either case
+\[
+ \HH^{k-1}\left(\prod_iK_i\right)=0\quad\hbox{almost surely}.
+\]
+This remains true when any factors are replaced by their independent
+normalized tails. Notice that
+$D=\sum_{i\in L}\theta_i a_i-(|L|-1)$; positivity of the parameters
+also verifies $|L|\ge2$ when $D\le0$.
+
+Condition on the full environments of $K_1,K'_2,\ldots,K'_k$.
+The first fractions $U_2,\ldots,U_k$ remain independent and
+absolutely continuous. On any compact set of candidate common values
+disjoint from $A_{\mathrm{all}}$, use the first-stick map
+\eqref{eq:map}, with $b_i\in A_i$.
+The denominators at relevant witnesses are bounded away from zero.
+Each branch map is Lipschitz on the corresponding closed part of
+$K_1\times K'_2\times\cdots\times K'_k$, whose
+$(k-1)$-dimensional Hausdorff measure is zero.
+Exactly as in the proof of Theorem~\ref{thm:main}(i), its image is
+Lebesgue-null and is avoided by the independent first-fraction vector.
+A finite union over branches and a countable exhaustion therefore give
+\[
+                         \bigcap_iK_i\subset A_{\mathrm{all}}
+                         \quad\hbox{almost surely}.
+\]
+
+We eliminate the remaining deterministic candidates outside $A_*$.
+For any active index $i$, the single set $K'_i$ has zero Lebesgue
+measure almost surely. If $\theta_i a_i<1$, this follows from
+Lemma~\ref{lem:single}. If $\theta_i a_i=1$, its cover by
+$|A_i|^{N_i(t)+1}$ intervals of length $e^{-t}$ has total length
+at most a constant times
+$\exp(a_i[N_i(t)-\theta_i t])$; Lemma~\ref{lem:passage} makes that
+length tend to zero along a subsequence.
+
+Fix a deterministic $z\notin A_i$. For a branch digit $b\in A_i$,
+the equation
+\[
+ z=bU_i+(1-U_i)y,\qquad y\in K'_i,
+\]
+forces $|b-y|\ge|b-z|>0$ and
+$U_i=(z-y)/(b-y)$. The possible values of $U_i$ thus lie in a
+Lipschitz image of a Lebesgue-null subset of $K'_i$.
+Independence and absolute continuity imply $\PP(z\in K_i)=0$.
+For each of the finitely many $z\in A_{\mathrm{all}}\setminus A_*$,
+choose an active $i$ with $z\notin A_i$. It follows that
+$\bigcap_iK_i\subset A_*$ almost surely.
+Conversely every point of $A_*$ belongs to every active factor by
+its constant digit sequence. Its membership in the whole intersection
+is therefore precisely its membership in the saturated factors.
+\end{proof}
+
+\begin{proposition}[Critical avoidance for unequal alphabets]
+\label{prop:heterogeneous-avoidance}
+Suppose $D=0$ and let $I\subset[0,1]\setminus A_{\mathrm{all}}$ be
+nonempty and compact. There are finite deterministic constants
+$C,\eps_0>0$ such that
+\[
+ \PP\left\{\exists x\in I:
+       \max_i\dist(x,K_i)\le\eps\right\}
+ \le\frac{C}{\sqrt{1+\log(1/\eps)}}
+ \qquad(0<\eps<\eps_0).
+\]
+The restriction is away from the union of all alphabets, not merely
+from $A_*$, and no matching lower bound is asserted.
+\end{proposition}
+
+\begin{proof}
+Let $\delta=\dist(I,A_{\mathrm{all}})>0$ and take $\eps<\delta/4$.
+The proof of Lemma~\ref{lem:transversality} applies without change
+except that the finite number of digit branches is
+$\prod_{i=2}^k|A_i|$. In particular, every relevant approximate
+witness satisfies
+\[
+ |b_i-y_i|\ge3\delta/4,\qquad 1-U_i\ge3\delta/4,
+\]
+so the beta densities are bounded on the relevant region, including
+for parameters below one. With the full conditioned environments and
+the cover \eqref{eq:heterogeneous-cover}, the conditional probability
+is at most
+\[
+ C\exp\left(\sum_{i\in L}a_iN_i(t)-\beta t\right),
+ \qquad
+ \beta=|L|-1=\sum_{i\in L}\theta_i a_i,
+\]
+simultaneously at rational times $0\le t\le T=\log(1/\eps)$.
+Taking the infimum after conditioning and then averaging bounds the
+probability by $CG(T)$ for the centered compound Poisson process
+\[
+ Y(t)=\beta t-\sum_{i\in L}a_iN_i(t).
+\]
+Lemma~\ref{lem:passage} gives the result. In its notation, the precise
+Laplace exponent and variance rate are
+\[
+ \psi(z)=\beta z+\sum_{i\in L}\theta_i(e^{-a_i z}-1),
+ \qquad v=\sum_{i\in L}\theta_i a_i^2>0.
+\]
+Thus the same inverse-function bound \eqref{eq:Gbound} is available;
+only the jump sizes and variance change.
+\end{proof}
+
+The formula in Theorem~\ref{thm:heterogeneous} does not say that the
+answer is always $\bigcap_iA_i$. A point can belong to every active
+alphabet while lying outside a saturated alphabet, and its survival
+is then governed by that saturated random set. The common-alphabet
+case has no such remaining membership test.

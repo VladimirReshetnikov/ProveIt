@@ -1,0 +1,725 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,xurl,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{enumitem,fancyhdr}
+\setlength{\emergencystretch}{3em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Exact kinetic energy on a ring}
+\fancyhead[R]{\small Density, current, and holonomy}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Tr}{Tr}\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\spec}{spec}\DeclareMathOperator{\rank}{rank}
+\newcommand{\C}{\mathbb C}\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathcal F_L}\newcommand{\Hh}{\mathfrak h}
+\newcommand{\Id}{I_m}\newcommand{\dd}{\,dx}
+\newcommand{\sn}{\nolinkurl{102645a403590ae717752071c17419bd54209d16}}
+\title{Exact fermionic kinetic energy on a ring\\[4pt]
+\large Arbitrary density profiles, a sharp Pauli threshold,\\
+Fermi parity, and an obstruction to local formulas}
+\author{Research prepared with AI assistance for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We solve an infinite-dimensional kinetic-energy minimization problem with a
+prescribed matrix density and the full matrix current on a circle. For density
+$R=\rho I_m$, current $J=\rho A$, and mass $0<\int\rho\leq1$ per internal
+channel, the exact minimum is the sum of a density-gradient term, the local
+current cost, and a holonomy term divided by $\int\rho^{-1}$. Every minimum is
+attained by a state of rank at most $2m$. A single zero of $\sqrt\rho\in H^1$
+screens the holonomy term completely. We identify exactly when the same
+lower bound can be saturated above one particle per channel, by a two-by-two
+Gram-matrix test. For uniform density at every filling, we instead solve the
+Pauli-constrained problem by an explicit two-branch formula. Its integer
+specialization reveals a parity-dependent preferred holonomy. At one particle
+per channel, we characterize precisely when a single Slater determinant
+represents the prescribed fields. Finally, two smooth currents with the same
+multiset of local profiles have different exact energies. This rules out all
+translation-invariant integral formulas using finitely many derivatives.
+
+The starting idea is the current-elimination theorem in the supplied ProveIt
+package. The geometric phase inequality itself has established prior art;
+we prove it again here and do not claim it as new. All results in this paper
+have complete proofs independent of the package's assumed Lieb--Thirring
+input. The proposed contribution is the exact constrained functional and
+its sharp consequences, rather than a claim of independently certified
+historical priority.
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\section{Result and relation to the supplied collection}
+
+On a line, an appropriate unitary change of variables can remove a prescribed
+matrix current. On a ring the same change of variables generally fails to be
+periodic. Its endpoint mismatch survives as a boundary twist. We calculate
+exactly how much kinetic energy that mismatch forces, while enforcing both
+the density and the current pointwise and preserving the occupation bound
+$0\leq\Gamma\leq I$.
+
+The immediate source is \emph{Sharp kinetic energy with matrix currents},
+especially its exact constrained-search identity \cite{source-current}.
+We inspected ProveIt at commit \sn, including the \texttt{web} catalog.
+The source's sharp spectral input is family 262, the matrix Lieb--Thirring
+results \cite{source-web}. The source treats the real line and does not
+calculate the periodic constrained minimum. Here we keep the boundary
+condition through the gauge transformation and solve the resulting problem.
+No spectral inequality from family 262 is needed for our proofs.
+
+Non-Abelian gauge covariance in spin-current density functional theory is
+established \cite{AVT}, and representability of prescribed scalar density and
+paramagnetic current has an extensive theory \cite{TKH}. The phase cost
+$\theta(2\pi-\theta)$ is the squared isoholonomic bound in the geometric-phase
+literature; sharp realizations are known \cite{Son2024,Son2025}. The statement
+that loop transport can have a global effect is likewise not new. Our
+contribution is the exact Pauli-constrained spatial functional, the density
+zero dichotomy, the sharp Gram criterion, the all-filling formula, and the
+specific obstruction to every finite-derivative integral representation.
+These conclusions were not present in the inspected source packages.
+A targeted literature search is not a proof of first publication.
+
+\section{Definitions and the principal theorem}\label{sec:setup}
+
+Fix a circle of circumference $L>0$, with $m\geq1$ internal channels, and
+$\mathcal H=L^2([0,L];\C^m)$. An admissible one-particle density matrix is a
+positive trace-class operator $0\leq\Gamma\leq I$ with finite periodic kinetic
+energy. In a spectral decomposition,
+\[
+ \Gamma=\sum_a n_a|\psi_a\rangle\langle\psi_a|,\qquad
+ 0<n_a\leq1,\quad \sum_a n_a<\infty,\quad
+ \psi_a\in H^1_{\rm per}([0,L];\C^m),
+\]
+the energy and fields are
+\begin{align}
+ T(\Gamma)&=\sum_a n_a\int_0^L|\psi_a'|^2\dd,\label{eq:T}\\
+ R_\Gamma&=\sum_a n_a\psi_a\psi_a^*,\label{eq:R}\\
+ J_\Gamma&=\frac1{2i}\sum_a n_a
+       (\psi_a'\psi_a^*-\psi_a\psi_a'^*).\label{eq:J}
+\end{align}
+The kinetic convention is $-d^2/dx^2$; no factor $\hbar^2/(2M)$ is included.
+Lower-case $\tr$ denotes the unnormalized internal matrix trace. We minimize
+\begin{equation}\label{eq:search}
+ \F(R,J)=\inf\{T(\Gamma): R_\Gamma=R,\ J_\Gamma=J,\ 0\leq\Gamma\leq I\},
+\end{equation}
+with equalities almost everywhere. We work with ensemble one-particle states;
+a single Slater determinant corresponds to an orthogonal projection.
+
+Let $A\in L^2([0,L];\operatorname{Herm}_m)$ be periodic in the almost-everywhere
+sense. Its unitary transport and holonomy are
+\begin{equation}\label{eq:transport}
+ U'=iAU,\qquad U(0)=I_m,\qquad W=U(L).
+\end{equation}
+The ODE has a unique absolutely continuous unitary solution. Write the
+eigenvalues of $W^*$ as $e^{i\theta_1},\ldots,e^{i\theta_m}$, with
+$0\leq\theta_j<2\pi$, and set
+\begin{equation}\label{eq:holcost}
+ \Hh(W)=\sum_{j=1}^m\theta_j(2\pi-\theta_j).
+\end{equation}
+This quantity is unchanged by conjugation or inversion of $W$. In particular
+one may use the phases of $W$ instead. It is nonnegative, is at most $m\pi^2$,
+and vanishes exactly when $W=I_m$.
+
+\begin{theorem}[Exact functional for arbitrary density profiles]\label{thm:profile}
+Let $h\in H^1_{\rm per}([0,L];\R)$ be nonnegative and not identically zero.
+Put $\rho=h^2$ and assume
+\[
+ 0<\nu:=\int_0^L\rho\dd\leq1.
+\]
+Define the extended resistance integral
+\[
+ \mathcal R_\rho=\int_0^L\frac{dx}{\rho(x)},\qquad 1/\infty=0.
+\]
+For every $A$ as above, the prescribed fields $R=\rho I_m$, $J=\rho A$ are
+ensemble representable, and their exact minimum is
+\begin{equation}\label{eq:profile}
+ \boxed{\displaystyle
+ \F(\rho I_m,\rho A)
+ =m\int_0^L|h'|^2\dd
+   +\int_0^L\rho\tr(A^2)\dd
+   +\frac{\Hh(W)}{\mathcal R_\rho}.}
+\end{equation}
+The minimum is attained by a state of rank at most $2m$. If $h$ has a zero,
+then $\mathcal R_\rho=\infty$, and rank at most $m$ suffices.
+\end{theorem}
+
+The first term is the exact density-gradient cost in our convention. The
+second is the local current cost. The last depends on the ordered transport
+around the entire ring. It is a continuous function of the holonomy, not a
+quantized topological invariant. The reciprocal-density integral says exactly
+how a low-density region weakens this global cost.
+
+\begin{corollary}[A density zero screens the global obstruction]\label{cor:zero}
+Under Theorem~\ref{thm:profile}, if $\rho$ vanishes anywhere, then
+\[
+ \F(\rho I_m,\rho A)
+ =m\int_0^L|h'|^2\dd+\int_0^L\rho\tr(A^2)\dd
+\]
+for every holonomy. If $\rho>0$ everywhere, the excess over these two terms
+vanishes if and only if $W=I_m$.
+\end{corollary}
+
+\section{The boundary twist and the weighted phase inequality}
+
+\begin{lemma}[Gauge transformation with the boundary condition retained]\label{lem:gauge}
+Multiplication by $U^*$ maps periodic wave functions to functions satisfying
+$\phi(L)=W^*\phi(0)$. It preserves the occupation spectrum. For any admissible
+state with $R=\rho I_m$ and $J=\rho A$, its transformed state has density
+$\rho I_m$, current zero, and
+\begin{equation}\label{eq:gauge}
+ T(U^*\Gamma U)=T(\Gamma)-\int_0^L\rho\tr(A^2)\dd.
+\end{equation}
+Conversely, a twisted state with these density and zero-current constraints
+gives a periodic state with fields $(\rho I_m,\rho A)$ and the opposite energy
+shift.
+\end{lemma}
+\begin{proof}
+The product rule gives
+\[
+ (U^*\psi)'=U^*(\psi'-iA\psi),\quad
+ \widetilde R=U^*RU,\quad
+ \widetilde J=U^*\bigl(J-(AR+RA)/2\bigr)U.
+\]
+Expanding the square in the derivative energy gives
+$T(\widetilde\Gamma)=T(\Gamma)-2\int\tr(AJ)+\int\tr(RA^2)$.
+For the prescribed fields this is \eqref{eq:gauge}. Periodicity of $\psi$ gives
+the stated twisted boundary value. The regularity is legitimate: $h$ is bounded
+by the one-dimensional Sobolev embedding, and
+$\sum_an_a\int|A\psi_a|^2=\int\rho\tr(A^2)<\infty$. The same calculation
+applies to the inverse transformation. Unitary conjugation preserves positivity,
+trace, and the upper occupation bound.
+\end{proof}
+
+\begin{lemma}[Twisted unit-vector phase cost]\label{lem:phase}
+Let $v\in H^1([0,1];\mathcal K)$ for a separable complex Hilbert space
+$\mathcal K$, with $\|v(y)\|=1$, $v(1)=e^{i\theta}v(0)$, and
+$\operatorname{Im}\langle v,v'\rangle=0$ almost everywhere, where
+$0\leq\theta<2\pi$. Then
+\begin{equation}\label{eq:phase}
+ \int_0^1\|v'\|^2dy\geq\theta(2\pi-\theta).
+\end{equation}
+The minimum is attained in $\C^2$ by
+\begin{equation}\label{eq:twomode}
+ v(y)=\left(\sqrt{1-t}\,e^{i\theta y},\
+       \sqrt t\,e^{i(\theta-2\pi)y}\right),\qquad t=\theta/(2\pi).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand $v$ in the twisted Fourier basis:
+$v(y)=\sum_{k\in\Z}c_ke^{i(2\pi k+\theta)y}$, and set $w_k=\|c_k\|^2$.
+Parseval and the integrated current constraint give
+\[
+ \sum_kw_k=1,\qquad \sum_k(2\pi k+\theta)w_k=0.
+\]
+For every $p=2\pi k+\theta$,
+\[
+ (p-\theta)(p-\theta+2\pi)\geq0,
+\]
+since $k(k+1)\geq0$. Therefore
+$p^2\geq(2\theta-2\pi)p+\theta(2\pi-\theta)$.
+Sum with weights $w_k$. The first moment is absolutely summable by
+Cauchy--Schwarz, so the operation is justified. Formula~\eqref{eq:twomode}
+has unit norm, zero pointwise current, the required twist, and precisely the
+claimed energy. This is a Fourier proof of the familiar sharp isoholonomic
+phase inequality \cite{Son2024,Son2025}.
+\end{proof}
+
+\begin{lemma}[A positive density supplies a resistance coordinate]\label{lem:resistance}
+Suppose $h>0$ everywhere and $f\in H^1([0,L];\mathcal K)$ satisfies
+$\|f(x)\|^2=\rho(x)=h(x)^2$, zero pointwise scalar current, and
+$f(L)=e^{i\theta}f(0)$. Then
+\begin{equation}\label{eq:weighted}
+ \int_0^L\|f'\|^2\dd
+ \geq\int_0^L|h'|^2\dd+\frac{\theta(2\pi-\theta)}{\mathcal R_\rho}.
+\end{equation}
+The bound is attained by $f(x)=h(x)v(y(x))$, where $v$ is
+\eqref{eq:twomode} and
+\begin{equation}\label{eq:y}
+ y(x)=\frac1{\mathcal R_\rho}\int_0^x\frac{ds}{\rho(s)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Compactness and continuity give $\min h>0$. Write $f=hv$.
+Differentiating $\|v\|^2=1$ eliminates the real cross term, so
+$\|f'\|^2=|h'|^2+\rho\|v'\|^2$. The zero-current condition gives
+$\operatorname{Im}\langle v,v'\rangle=0$. Changing coordinates in the second
+integral gives
+\[
+ \int_0^L\rho\|\partial_xv\|^2dx
+ =\mathcal R_\rho^{-1}\int_0^1\|\partial_yv\|^2dy.
+\]
+Lemma~\ref{lem:phase} proves the result and its equality construction.
+\end{proof}
+
+\section{Proof of the exact arbitrary-profile functional}
+
+\begin{proof}[Proof of Theorem~\ref{thm:profile}]
+First assume $h>0$. Apply Lemma~\ref{lem:gauge} and a constant internal unitary
+so that the boundary twist is diagonal with entries $e^{i\theta_j}$.
+For any spectral decomposition of the transformed state, form its $j$th row
+as an $\ell^2$-valued function
+\[
+ f_j(x)=(\sqrt{n_a}\,\phi_{a,j}(x))_a.
+\]
+It has squared norm $\rho$, scalar current zero, and twist $e^{i\theta_j}$.
+Its derivative energy is the sum of the kinetic energies in channel $j$.
+Summing Lemma~\ref{lem:resistance} over $j$ proves the lower bound. This
+argument permits arbitrary coherences between channels and between orbitals;
+it imposes no unwarranted diagonal restriction on the competitor.
+
+For attainment let $t_j=\theta_j/(2\pi)$ and, in the diagonal twist basis,
+introduce two unnormalized orbitals in channel $j$:
+\begin{align}
+ f_{j,+}(x)&=\sqrt{1-t_j}\,h(x)e^{i\theta_jy(x)}e_j,\\
+ f_{j,-}(x)&=\sqrt{t_j}\,h(x)e^{i(\theta_j-2\pi)y(x)}e_j.
+\end{align}
+Let $\widetilde\Gamma=\sum_{j,\pm}|f_{j,\pm}\rangle\langle f_{j,\pm}|$.
+Its density is $\rho I_m$, its full matrix current is zero, and its boundary
+twist is the required one. Its energy reaches the lower bound. The two orbitals
+in a given channel need not be orthogonal. Instead, use positivity and trace:
+each channel block has trace $\nu\leq1$, hence operator norm at most one.
+Different channel blocks are orthogonal, so $0\leq\widetilde\Gamma\leq I$.
+Transforming back gives the asserted periodic minimizer of rank at most $2m$.
+
+Now suppose $h(x_0)=0$. Its continuous representative satisfies, near $x_0$,
+\[
+ h(x)^2=\left|\int_{x_0}^xh'(s)ds\right|^2
+ \leq |x-x_0|\,\|h'\|_2^2.
+\]
+Consequently $\int\rho^{-1}=\infty$ (with the same conclusion if $\rho$ vanishes
+on a set of positive measure). For every competitor, after the gauge
+transformation the Hilbert-valued norm inequality
+$|(\|f_j\|)'|\leq\|f_j'\|$ gives the lower bound
+$m\int|h'|^2$ for the residual energy. This inequality follows by
+differentiating the norm wherever it is nonzero and then by the standard
+Lipschitz chain rule at its zeros.
+
+Cut the circle at $x_0$ and solve $U'=iAU$ from that point. Set
+$g_j(x)=h(x)U(x)e_j$. Each $g_j$ is periodic in $H^1$: its values at both
+ends of the cut interval are zero. The orbitals are mutually orthogonal,
+with squared norms $\nu$, because $U$ is unitary pointwise. Thus
+$\Gamma=\sum_j|g_j\rangle\langle g_j|$ has $m$ nonzero occupations all equal
+to $\nu\leq1$. Direct differentiation gives its fields $(\rho I_m,\rho A)$
+and energy equal to the two local terms. This proves the formula and attainment.
+\end{proof}
+
+\section{The sharp occupation threshold above low filling}\label{sec:pauli}
+
+For positive $h$, the lower-bound argument did not use $\nu\leq1$. The sole
+use of that condition was to guarantee the occupation bound for the explicit
+minimizer. We can characterize that issue exactly.
+
+\begin{theorem}[Exact Pauli saturation criterion]\label{thm:pauli}
+Let $h>0$ be as above, but now allow any $\nu=\int\rho>0$. The right-hand side
+of \eqref{eq:profile} is a lower bound for every admissible state with the
+prescribed fields. Define
+\[
+ z_\rho=\nu^{-1}\int_0^L\rho(x)e^{2\pi i y(x)}dx,
+ \qquad t_j=\theta_j/(2\pi),
+\]
+where $y$ is \eqref{eq:y}. This lower bound is attained by an admissible state
+if and only if, for every $j$,
+\begin{equation}\label{eq:pauli}
+ \boxed{\displaystyle
+ \lambda_{j,+}:=\frac\nu2\left(1+
+ \sqrt{(1-2t_j)^2+4t_j(1-t_j)|z_\rho|^2}\right)\leq1.}
+\end{equation}
+Whenever \eqref{eq:pauli} holds, \eqref{eq:profile} is therefore the exact
+minimum, even if $\nu>1$.
+\end{theorem}
+\begin{proof}
+The channel block of the constructed state has the same nonzero eigenvalues
+as the Gram matrix of $f_{j,+},f_{j,-}$:
+\[
+ \nu\begin{pmatrix}
+ 1-t_j&\sqrt{t_j(1-t_j)}\,\overline{z_\rho}\\
+ \sqrt{t_j(1-t_j)}\,z_\rho&t_j
+ \end{pmatrix}.
+\]
+Its larger eigenvalue is \eqref{eq:pauli}. This proves sufficiency.
+
+For necessity, equality in the phase inequality forces all row Fourier
+coefficients except those at $\theta_j$ and $\theta_j-2\pi$ to vanish, since
+all other dual-polynomial values are strictly positive. Thus the unit row has
+the form $a e^{i\theta_j y}+b e^{i(\theta_j-2\pi)y}$ for constant auxiliary
+vectors $a,b$. Its pointwise unit norm forces $\langle a,b\rangle=0$ and
+$\|a\|^2+\|b\|^2=1$. Its zero current forces
+$\|a\|^2=1-t_j$, $\|b\|^2=t_j$. These conclusions include $t_j=0$, when
+$b=0$. The compression of the state to channel $j$ is consequently the same
+rank-at-most-two operator as above. Every compression of $0\leq\Gamma\leq I$
+also satisfies that bound, so its larger eigenvalue cannot exceed one.
+Possible coherences with other channels do not change this necessity.
+\end{proof}
+
+\begin{remark}
+The theorem characterizes saturation of this particular lower bound. When
+the test fails, it does not supply the higher exact minimum for an arbitrary
+nonuniform density. Section~\ref{sec:filling} solves that higher-filling
+problem for uniform density.
+\end{remark}
+
+\begin{corollary}[Exact sinusoidal family]\label{cor:sinusoid}
+Let $\rho(x)=(\nu/L)(1+\varepsilon\cos(2\pi x/L))$, with $|\varepsilon|<1$,
+$0<\nu\leq1$, and $s=\sqrt{1-\varepsilon^2}$. Then
+\begin{equation}\label{eq:sinusoid}
+ \F(\rho I_m,\rho A)-\int_0^L\rho\tr(A^2)dx
+ =\frac\nu{L^2}\left[m\pi^2(1-s)+s\Hh(W)\right].
+\end{equation}
+In particular, when $W=-I_m$, this residual is exactly $m\nu\pi^2/L^2$,
+independent of $\varepsilon$. For arbitrary $\nu>0$ and $W=-I_m$, the same
+lower bound is attained precisely when $\nu(1+|\varepsilon|)\leq2$; throughout
+that range it is again the exact minimum.
+\end{corollary}
+\begin{proof}
+Elementary integration gives
+$\mathcal R_\rho=L^2/(\nu s)$ and
+$\int|h'|^2=\nu\pi^2(1-s)/L^2$. For the second identity, put $u=2\pi x/L$
+and use
+\[
+ \frac{\varepsilon^2\sin^2u}{1+\varepsilon\cos u}
+ =1-\varepsilon\cos u-\frac{1-\varepsilon^2}{1+\varepsilon\cos u}.
+\]
+This proves \eqref{eq:sinusoid}. At twist $-I_m$, each channel of a saturating
+state can also be written, in the orthonormal basis
+$L^{-1/2}e^{\pm i\pi x/L}$, as
+\[
+ \frac\nu2\begin{pmatrix}1&\varepsilon\\\varepsilon&1\end{pmatrix}.
+\]
+It has the required density and zero current, both kinetic levels equal
+$\pi^2/L^2$, and eigenvalues $\nu(1\pm\varepsilon)/2$. It saturates the
+universal lower bound. Necessity of the same threshold follows from
+Theorem~\ref{thm:pauli}, or from uniqueness of the channel compression in its
+proof and the eigenvalues of this displayed operator.
+\end{proof}
+
+\section{All fillings for uniform density}\label{sec:filling}
+
+Now take $R=(\nu/L)I_m$, $J=(\nu/L)A$, for any $\nu>0$. Define
+\begin{align}
+ d_r(t)&=\dist(t+r/2,\Z),\\
+ B_r(\nu,t)&=\nu\bigl(r^2/4-d_r(t)^2\bigr)-(r^3-r)/6,\qquad r\geq1,\\
+ e_\nu(t)&=
+ \begin{cases}
+ \nu t(1-t),&0<\nu\leq1,\ 0\leq t<1,\\
+ \max\{B_q(\nu,t),B_{q+1}(\nu,t)\},&\nu>1,\ q=\lfloor\nu\rfloor.
+ \end{cases}\label{eq:branches}
+\end{align}
+Extend $e_\nu$ periodically in $t$. It is invariant under $t\mapsto-t$.
+
+\begin{theorem}[Complete uniform-density filling law]\label{thm:allfill}
+For every $\nu>0$ and every Hermitian $A\in L^2$,
+\begin{equation}\label{eq:allfill}
+ \boxed{\displaystyle
+ \F((\nu/L)I_m,(\nu/L)A)
+ =\frac\nu L\int_0^L\tr(A^2)dx
+  +\frac{4\pi^2}{L^2}\sum_{j=1}^m e_\nu(\theta_j/(2\pi)).}
+\end{equation}
+An explicit minimizer uses, in each twisted channel, a consecutive block of
+fully occupied Fourier modes and at most two partly occupied endpoint modes.
+\end{theorem}
+
+\subsection{Reduction that permits arbitrary coherences}
+
+After the gauge transformation and diagonalization of the twist, use the
+orthonormal twisted modes
+\[
+ \phi_{j,k}(x)=L^{-1/2}e^{i(2\pi k+\theta_j)x/L}e_j.
+\]
+For any competing state define
+$w_{j,k}=\langle\phi_{j,k},\widetilde\Gamma\phi_{j,k}\rangle$.
+The Pauli bound implies $0\leq w_{j,k}\leq1$. Integrating the density and
+the diagonal current gives, respectively,
+\[
+ \sum_kw_{j,k}=\nu,\qquad
+ \sum_k(k+t_j)w_{j,k}=0,\qquad t_j=\theta_j/(2\pi).
+\]
+The kinetic energy is exactly
+$(2\pi/L)^2\sum_{j,k}(k+t_j)^2w_{j,k}$. These identities follow from the
+spectral resolution of the self-adjoint twisted momentum operator; its operator
+domain is the twisted $H^1$ space. Finite energy justifies the first moment
+by Cauchy--Schwarz. Thus each channel is bounded below by the linear program
+\begin{equation}\label{eq:LP}
+ \inf\left\{\sum_{k\in\Z}(k+t)^2w_k:
+      0\leq w_k\leq1,\ \sum_kw_k=\nu,\ \sum_k(k+t)w_k=0\right\}.
+\end{equation}
+Conversely, a diagonal state made from feasible weights has exactly the
+required pointwise constant density and zero full matrix current. Hence no
+relaxation has occurred.
+
+\subsection{Exact primal and dual certificates}
+
+\begin{lemma}[Solution of the infinite lattice program]\label{lem:LP}
+The value of \eqref{eq:LP} is $e_\nu(t)$ in \eqref{eq:branches}.
+\end{lemma}
+\begin{proof}
+Choose an integer $r\geq1$ and a center
+$c\in t+r/2+\Z$ nearest to zero, so $|c|=d_r(t)$. The lattice endpoints
+$a=c-r/2$ and $b=c+r/2$ enclose exactly $r-1$ lattice sites. The quadratic
+$Q(p)=(p-a)(p-b)$ is negative at these interior sites and nonnegative
+elsewhere. Every feasible sequence satisfies
+\begin{align*}
+ \sum p^2w_p
+ &=\sum Q(p)w_p-ab\nu\\
+ &\geq\sum_{i=1}^{r-1}i(i-r)-ab\nu
+ =\nu(r^2/4-c^2)-(r^3-r)/6=B_r(\nu,t).
+\end{align*}
+The first moment removes the linear term. The inequality uses $w\leq1$
+where $Q<0$, and $w\geq0$ where $Q\geq0$.
+
+Fill all $r-1$ interior sites and assign endpoint occupations
+\begin{equation}\label{eq:weights}
+ x=\frac{\nu-r+1}{2}+\frac{\nu c}{r},\qquad
+ z=\frac{\nu-r+1}{2}-\frac{\nu c}{r}
+\end{equation}
+at $a,b$, respectively. The mass is $\nu$ and the first moment is zero.
+These weights lie in $[0,1]$ precisely when
+\begin{equation}\label{eq:feasible}
+ |\nu-r|\leq1,\qquad
+ d_r(t)\leq\frac r{2\nu}\bigl(1-|\nu-r|\bigr).
+\end{equation}
+Whenever feasible, they attain $B_r$ and therefore certify its optimality.
+
+For $0<\nu\leq1$, choose $r=1$ and the endpoints $t-1,t$; their occupations
+are $\nu t,\nu(1-t)$. They give $\nu t(1-t)$.
+For $\nu=q+s>1$, $q\in\mathbb N$, $0\leq s<1$, only $r=q$ or $r=q+1$
+is needed. Put $d=d_q(t)$, so $d_{q+1}(t)=1/2-d$. Feasibility becomes
+\[
+ d\leq\frac{q(1-s)}{2\nu}\quad(r=q),\qquad
+ \frac12-d\leq\frac{(q+1)s}{2\nu}\quad(r=q+1).
+\]
+The two right-hand sides add to $1/2$, so at least one construction is
+feasible. Moreover
+\[
+ B_{q+1}-B_q=\nu d-q(1-s)/2.
+\]
+Thus the feasible construction attains the larger branch (both agree at
+the boundary). This supplies a primal optimizer and an infinite-lattice dual
+certificate for every parameter, proving the lemma.
+\end{proof}
+
+The preceding reduction and Lemma~\ref{lem:LP}, followed by the inverse
+gauge transformation, prove Theorem~\ref{thm:allfill}.
+
+\begin{corollary}[Integer filling and Fermi parity]\label{cor:parity}
+For an integer $q\geq1$,
+\begin{equation}\label{eq:parity}
+ \boxed{\displaystyle
+ \F((q/L)I_m,(q/L)A)
+ =\frac qL\int_0^L\tr(A^2)dx
+  +\frac{m\pi^2q(q^2-1)}{3L^2}
+  +\frac q{L^2}\Hh((-1)^{q-1}W).}
+\end{equation}
+The last term lies between $0$ and $mq\pi^2/L^2$. It vanishes exactly when
+$W=(-1)^{q-1}I_m$.
+\end{corollary}
+\begin{proof}
+At $\nu=q$, the branch $B_q$ is feasible for every phase. If
+$\beta=\dist(t-(q-1)/2,\Z)$, then $d_q(t)=1/2-\beta$ and
+\[
+ e_q(t)=q(q^2-1)/12+q\beta(1-\beta).
+\]
+Multiplication by $4\pi^2/L^2$ gives \eqref{eq:parity}. The phase of
+$(-1)^{q-1}W$ and its inverse give the same quadratic phase cost.
+\end{proof}
+
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=.9\textwidth]{figures/holonomy_filling.pdf}
+ \caption{The exact normalized residual energy $e_\nu(t)$ and the residual
+ energy for a sinusoidal positive density. The first panel subtracts the
+ minimum over phase for each filling to expose the parity and fractional
+ filling shifts. The second uses $m=1$, $\nu=L=1$ in
+ Corollary~\ref{cor:sinusoid}; phase $\pi$ has constant residual $\pi^2$.}
+ \label{fig:filling}
+\end{figure}
+
+\section{Exactly when a single Slater determinant suffices}
+
+\begin{theorem}[Slater representability at unit channel mass]\label{thm:slater}
+Let $h\geq0$, $h\in H^1_{\rm per}$, and $\int h^2=1$. The fields
+$R=h^2I_m$, $J=h^2A$ are represented by a rank-$m$ orthogonal projection if
+and only if at least one of the following holds:
+\begin{enumerate}[label=(\roman*)]
+ \item $h$ has a zero on the circle;
+ \item the holonomy $W$ equals $I_m$.
+\end{enumerate}
+They always have an ensemble representation. If $h>0$ and $W\ne I_m$, no
+single $m$-particle Slater determinant represents the fields, although a
+rank-at-most-$2m$ ensemble state attains the exact constrained minimum.
+\end{theorem}
+\begin{proof}
+Suppose first that $h>0$ and a rank-$m$ projection exists. Put its $m$
+orthonormal orbitals into an $m\times m$ matrix $\Psi(x)$. The density
+condition says $\Psi\Psi^*=h^2I_m$, so $\Psi=hV$ for a unitary matrix
+$V\in H^1$. Differentiation and $V'V^*+VV'^*=0$ give
+\[
+ J=-ih^2V'V^*.
+\]
+The current constraint forces $V'=iAV$, hence $V(x)=U(x)V(0)$.
+Periodicity and invertibility imply $W=I_m$.
+
+Conversely, if $W=I_m$, the columns of $hU$ are periodic and orthonormal,
+and their projection has the required fields. If $h$ has a zero, the cut
+construction in the proof of Theorem~\ref{thm:profile} gives the same
+orthonormality and periodicity without any restriction on $W$. The ensemble
+and finite-rank assertions follow from that theorem.
+\end{proof}
+
+\section{A rigorous obstruction to all finite-derivative local formulas}
+
+Write the Pauli matrices as
+\[
+ X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+ Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix}.
+\]
+They satisfy $X^2=Y^2=I_2$ and $XY=-YX$.
+
+\begin{theorem}[Smooth currents indistinguishable by every local jet integral]
+\label{thm:nonlocal}
+Fix $L>0$ and $0<\nu\leq1$, with $\rho=\nu/L$ and $m=2$. There exist
+smooth periodic Hermitian currents $J_0,J_1$ such that
+\begin{enumerate}[label=(\roman*)]
+ \item both have zero charge current $\tr J_i(x)=0$ and zero spatial mean;
+ \item their local current costs are equal;
+ \item for every finite $k$ and every translation-invariant integrand $f$
+ for which both integrals exist,
+ \[
+ \int_0^L f(J_0,J_0',\ldots,J_0^{(k)})dx
+ =\int_0^L f(J_1,J_1',\ldots,J_1^{(k)})dx;
+ \]
+ \item nevertheless their exact minimum energies differ by
+ \begin{equation}\label{eq:nonlocalgap}
+ \F(\rho I_2,J_1)-\F(\rho I_2,J_0)=\frac{2\nu\pi^2}{L^2}>0.
+ \end{equation}
+\end{enumerate}
+Consequently the exact functional on this smooth class cannot be expressed
+as a translation-invariant integral depending on finitely many derivatives
+of the density and current.
+\end{theorem}
+\begin{proof}
+Choose $0<\ell<L/4$ and a nonnegative bump
+$b\in C_c^\infty((0,\ell))$ with $\int b=\pi/2$. Place four translated copies
+in four equal slots around the ring, leaving identical zero gaps. For $A_0$
+use the generators in the order $(X,-X,Y,-Y)$, and for $A_1$ use the order
+$(X,Y,-X,-Y)$. In each slot the matrix field is $b$ times its generator.
+Put $J_i=\rho A_i$.
+
+Both fields are smooth, traceless, and have mean zero. They contain exactly
+the same four matrix-valued local profiles and the same zero gaps. Translation
+of a slot preserves all its derivatives and its integral contribution to any
+fixed $f$; permutation of the slots therefore proves (iii) simultaneously
+for every $k$. Their current costs equal
+$8\rho\int_0^\ell b^2dx$.
+
+The transport across a pulse with generator $X$ is $e^{i\pi X/2}=iX$;
+the other three are analogous. The ordered products, with the latest pulse
+on the left, are
+\[
+ W_0=(-iY)(iY)(-iX)(iX)=I_2,
+ \qquad
+ W_1=(-iY)(-iX)(iY)(iX)=YXYX=-I_2.
+\]
+Theorem~\ref{thm:profile} now gives \eqref{eq:nonlocalgap}.
+For the final statement, the density and all its derivatives are fixed
+constants, so adding those arguments to $f$ does not distinguish the two
+fields. The assertion concerns local integral representations, not all
+possible nonlocal functionals or nonlocal kernels.
+\end{proof}
+
+\subsection{A trigonometric example with exact energies}
+
+For a directly evaluable smooth example take $L=1$, $0<\nu\leq1$, and
+\[
+ A_1(x)=\sqrt3\pi(\cos(2\pi x)X+\sin(2\pi x)Y),\qquad
+ A_0(x)=\sqrt6\pi\cos(2\pi x)X.
+\]
+Both have mean zero, trace zero, and $\int\tr A_i^2=6\pi^2$. The second
+connection commutes with itself at different points and has $W_0=I_2$.
+For the first, with $Z=\diag(1,-1)$,
+\[
+ U_1(x)=e^{-i\pi xZ}e^{ix(\sqrt3\pi X+\pi Z)}.
+\]
+The second exponential has generator with eigenvalues $\pm2\pi$, so
+$W_1=-I_2$. Therefore
+\[
+ \F(\nu I_2,\nu A_0)=6\nu\pi^2,\qquad
+ \F(\nu I_2,\nu A_1)=8\nu\pi^2.
+\]
+Here equal means and equal local costs do not determine the answer. The bump
+example proves the stronger statement about all finite-derivative integral data.
+
+\section{Reproducibility, scope, and next questions}
+
+The accompanying script \texttt{code/verify\_holonomy.py} checks the infinite
+lattice formula by finite exact rational primal--dual certificates, compares
+it to an independent linear-programming implementation, integrates the two
+explicit matrix transport equations, and tests nonconstant-density minimizers.
+The all-parameter proofs above establish the theorems; the computations are
+diagnostics and reproducible examples. The recorded report identifies the
+numbers of cases and numerical tolerances. No Lean proof is claimed.
+
+Theorems~\ref{thm:profile} and \ref{thm:pauli} solve an exact constrained
+functional for arbitrary scalar spatial profiles and arbitrary finite internal
+dimension in the stated occupation range. Theorem~\ref{thm:allfill} removes
+the filling restriction for constant density. Nonuniform densities above the
+Gram threshold, general noncommuting transported density matrices, and a
+classification of all minimizers remain outside these claims.
+
+The occupation bound matters: omitting it would leave the two-mode phase
+formula at every filling and would miss the Fermi-parity term. The full
+matrix current also matters: specifying only its trace is a different and
+less constrained problem. Finally, the Slater obstruction concerns a single
+Slater determinant; it is not a claim that the fields lack all pure correlated
+many-particle representations.
+
+\begin{thebibliography}{9}
+\bibitem{source-current}
+ProveIt research package, \emph{Sharp kinetic energy with matrix currents:
+exact current elimination, singular densities, and equality cases in one
+dimension}, December 1, 2026. Pinned source:
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/102645a403590ae717752071c17419bd54209d16/docs/theorems/packages/numerical_hardness_and_spin_currents_2026-12-01/nonabelian_spin_current.tex}{\texttt{nonabelian\_spin\_current.tex}}.
+
+\bibitem{source-web}
+ProveIt web catalog, OpenAI family 262,
+\emph{Sharp finite-matrix Lieb--Thirring inequalities and all equality cases}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/102645a403590ae717752071c17419bd54209d16/docs/theorems/web/openai/mathematical-physics/262-sharp-finite-matrix-lieb-thirring}{Pinned catalog}.
+The underlying vendor snapshot is recorded in the source manifest.
+
+\bibitem{AVT}
+S.~H. Abedinpour, G. Vignale, and I.~V. Tokatly,
+\emph{Gauge-invariant formulation of spin-current-density functional theory},
+Phys. Rev. B \textbf{81}, 125123 (2010).
+\href{https://doi.org/10.1103/PhysRevB.81.125123}{doi:10.1103/PhysRevB.81.125123};
+\href{https://arxiv.org/abs/0902.0374}{arXiv:0902.0374}.
+
+\bibitem{TKH}
+E.~I. Tellgren, S. Kvaal, and T. Helgaker,
+\emph{Fermion $N$-representability for prescribed density and paramagnetic
+current density}, Phys. Rev. A \textbf{89}, 012515 (2014).
+\href{https://doi.org/10.1103/PhysRevA.89.012515}{doi:10.1103/PhysRevA.89.012515};
+\href{https://arxiv.org/abs/1310.1246}{arXiv:1310.1246}.
+
+\bibitem{Son2024}
+O. S\"onnerborn, \emph{Estimate of the time required to perform a
+nonadiabatic holonomic quantum computation}, Phys. Rev. A \textbf{109},
+062433 (2024).
+\href{https://doi.org/10.1103/PhysRevA.109.062433}{doi:10.1103/PhysRevA.109.062433}.
+
+\bibitem{Son2025}
+O. S\"onnerborn, \emph{Isoholonomic inequality and tight implementations of
+holonomic quantum gates}, Phys. Rev. A \textbf{111}, 052430 (2025).
+\href{https://doi.org/10.1103/PhysRevA.111.052430}{doi:10.1103/PhysRevA.111.052430};
+\href{https://arxiv.org/abs/2412.12013}{arXiv:2412.12013}.
+\end{thebibliography}
+\end{document}

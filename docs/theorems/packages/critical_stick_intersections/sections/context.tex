@@ -1,0 +1,143 @@
+\section{Provenance, comparison, and proof status}
+\label{sec:context}
+
+\subsection{The advance relative to the supplied collection}
+
+The principal new step is exact exclusion at the equality
+\(\sum_i\min(1,\theta_i\log2)=k-1\). The motivating paper
+\cite{ProveItIntersection} explicitly asks whether extra intersection
+points can occur there. A zero-dimensional bound cannot answer that
+question: a zero-dimensional compact set can be uncountable.
+Proposition~\ref{prop:product-null} gives the stronger critical
+Hausdorff-null statement in the product, and first-stick
+transversality converts it to exact exclusion outside the forced
+digits. The running-maximum calculation then quantifies the same
+mechanism.
+
+The extension to a common finite alphabet retains that argument
+while allowing the prescribed points to lie inside the unit
+interval. Regeneration on both sides of each such point gives the
+local dimension and positive-measure classifications.
+The arithmetic power identity turns the alphabet size into the
+integer power \(q+1\), which yields the sharp first-power versus
+second-power transition in Section~\ref{sec:prime-powers}.
+The unequal-alphabet formula also identifies precisely which
+finite candidates can survive when saturated factors are present.
+
+These conclusions form one extension of the source's intersection
+program. They are not obtained by treating unrelated headline
+theorems in the catalogue as interchangeable premises.
+The manifest accompanying the paper records the inspected
+catalogues, the selected source files, their pinned repository
+paths, Git blob identifiers where available, and local content
+hashes. The investigation was selective; it does not claim an
+exhaustive proof audit of the entire collection.
+
+\subsection{Classical and recent overlap}
+
+Single random-set dimension and absolute continuity have a
+substantial history. Peres, Simon and Solomyak \cite{PSS} analyze
+random overlapping systems, with entropy--contraction thresholds,
+critical singularity, and an adaptation to Poisson--Dirichlet
+pieces. Their critical argument also uses fluctuations of
+contraction sums. We do not claim that single-set critical
+nullity, the law of the iterated logarithm, or the entropy
+threshold itself is new.
+The present proof of the finite-alphabet single-set facts is
+included to specify precisely what is needed for the intersection
+theorem. Generic affine slicing is likewise the classical
+energy theorem in \cite{Mattila}, and the regenerative and
+first-stick architecture is already present in the motivating
+ProveIt package.
+
+Ewens sampling, GEM paintboxes, and Poisson--Dirichlet limits are
+classical \cite{Tavare,Bertoin}. The explicit coupling in
+Lemma~\ref{lem:ewens-coupling} is a convenient elementary transfer
+bound; no optimal coupling rate is asserted.
+The discrete intersection and invariable-generation literature
+contains closely related thresholds \cite{Brito}.
+Especially relevant is Burnette's preprint of November 30, 2026
+\cite{Burnette}, which treats critical Poisson integer sumsets and
+Ewens invariable generation at \(\theta=1/(2\log2)\).
+Our event asks for a common normalized size in a fixed
+macroscopic window, and permits a vanishing normalized tolerance.
+Small common integer sums, which disappear toward zero under
+normalization, are different events. The geometric and transfer
+theorems here therefore neither contradict that work nor resolve
+its further questions about higher critical generation thresholds.
+
+A targeted comparison with these primary sources did not
+identify the exact completed mixed-parameter continuum theorem,
+the local finite-alphabet classification, or the prime-square
+consequence in this form. This records the scope of the comparison,
+not a certification of global priority.
+
+\subsection{Arithmetic interpretation and order of limits}
+\label{sec:arithmetic-scope}
+
+Only the prime-predecessor application invokes the newly accepted
+arithmetic theorem \cite{WebPD}. The geometric and permutation
+results have proofs directly in the stated probability models.
+The source theorem supplies convergence of the complete normalized
+prime-factor partition, after the finite-coordinate-to-\(\ell^1\)
+upgrade proved in Section~\ref{sec:prime-powers}.
+No effective error term in the prime cutoff is imported.
+
+The tuple of divisor-exponent sets converges in the product
+Hausdorff topology. Intersection is not in general a continuous
+operation in that topology. Accordingly the arithmetic conclusion
+is stated through separated approximate common locations and an
+open-event argument, with the order \(X\to\infty\) first and
+\(\varepsilon\downarrow0\) second.
+It implies a sufficiently slow deterministic diagonal choice of
+tolerance, but not a specified power rate in \(X\).
+The sampled primes are independent. No joint partition law for
+arbitrarily many consecutive integers, or exact common nontrivial
+divisor logarithm at finite cutoff, is assumed.
+
+\subsection{Verification and remaining mathematical questions}
+
+The proofs were checked in separate mathematical reviews,
+including the delicate conditioning at selected scales,
+boundedness of beta densities on the witness region,
+the affine parameter support, the zero--one amplification,
+and the Ewens finite-law recursion.
+The accompanying review notes record these checks.
+They are mathematical reviews by AI collaborators, not an
+independent human referee report or a proof-assistant certificate.
+
+Exact rational computations verify 105 Ewens expectation
+identities by enumerating 5,913 permutations, 2,555 paintbox
+recursions, and 2,520 finite-alphabet Hausdorff inequalities.
+Additional numerical checks concern the first-passage inverse and
+the subcritical exponent optimization. A seeded simulation
+illustrates the critical finite-permutation event.
+The programs, outputs, seeds, and standalone figures are included.
+No computation is used as a replacement for an infinite-scale
+proof. The calculation notes distinguish exact arithmetic from
+floating-point checks.
+
+Several questions remain beyond the proved claims. The geometric
+avoidance estimate has no matching lower bound here. The larger
+gauges are proved null only below the stated coefficient; an exact
+gauge and a boundary converse remain undecided. The positive
+Lebesgue-measure theorem does not establish intervals in the
+intersection. The first-residual Hausdorff estimates in
+Section~\ref{sec:finite-countable} are upper bounds, not sharp
+asymptotics. An effective arithmetic convergence theorem would be
+needed to prescribe shrinking exponent windows as a function
+of the prime cutoff.
+
+\paragraph{Proof dependency guide.}
+The equality case uses only Poisson covers, the first-passage
+lemma, Lipschitz images of Hausdorff-null sets, and the
+first-stick recursion. Positive dimension additionally uses
+Frostman energies and classical affine slicing.
+The larger-gauge statement adds the iid law of the iterated
+logarithm. Positive measure uses a localized \(L^2\) argument
+and regenerative amplification. The prime-power consequence
+adds the accepted arithmetic partition theorem. The Ewens
+consequence instead uses the explicitly proved finite paintbox
+law and its quantitative coupling. A separate formalization
+outline in the archive describes these modules; no Lean,
+Isabelle, or other kernel-checked proof is claimed.

@@ -1,0 +1,60 @@
+Independent audit of the critical stick-sum intersection argument
+================================================================
+
+Reviewed the pinned common_divisor_exponents source paper and
+research/arithmetic_candidates/critical_intersection_notes.md.
+
+PASS: At scale exp(-t), stopping at N_i(t)+1 gives a genuine cover
+with interval length at most exp(-t), including the residual tail.
+Product costs at the summed dimension are controlled by a centered
+(compound) Poisson process, whose arbitrarily negative excursions
+give zero Hausdorff measure along a subsequence of vanishing scales.
+
+PASS: Conditioning must use the full generating stick environments
+for K1 and the normalized tails K2',...,Kk'. This makes Poisson
+clocks and covers measurable while leaving first fractions U2,...,Uk
+independent. Conditioning only on the compact product would not
+automatically make its chosen generating clocks measurable.
+
+PASS: Off the finite alphabet, the first-stick parameter map has
+uniformly nonzero denominators. Approximate coincidences also force
+1-U_i bounded below. Therefore beta densities are uniformly bounded
+on the relevant region even when theta_i<1. No lower cutoff at U=0
+or extra probability loss is required.
+
+PASS: The conditional covering estimate holds at every rational
+scale simultaneously. Its infimum can be taken after conditioning;
+there is no unjustified independence assumption at a random scale.
+Rational times approximate left limits at Poisson jumps.
+
+PASS: The exponential martingale passage calculation is valid.
+The drift-minus-Poisson process has no upward jumps and therefore
+reaches positive levels without overshoot. The stopped terminal
+remainder is bounded by exp(lambda*x-q*t), which tends to zero.
+The resulting Laplace transform and the monotonicity estimate give
+the stated logarithmic avoidance bound without a Tauberian theorem.
+
+PASS: The optional subcritical Chernoff exponent is positive and
+its displayed interior/boundary optimization is algebraically
+correct. It is only an upper bound on probability, not a proved
+sharp exponent.
+
+PASS: For positive dimension, every common alphabet digit has the
+same local dimension on either permissible side. The right-side
+affine parameter domain is A,C>0, A+C<1-a; its explicit inverse is
+in heterogeneous_extension.tex. Reflection uses alphabet 1-A,
+not an unproved symmetry of A itself.
+
+SCOPE: Finite deterministic prefixes preserve the product-null
+property but can introduce extra shared points; the literal finite
+alphabet intersection conclusion must not be asserted after arbitrary
+shared deterministic prefixes.
+
+SCOPE: No formal proof-assistant build was attempted. The critical
+single-set Lebesgue-null fact has known precedent (Peres--Simon--
+Solomyak); the new target is the product critical intersection
+and its stated quantitative consequences, relative to the repository.
+
+SCOPE: The Poisson covering functional has a square-root decay, but
+this alone does not establish a matching lower bound for the actual
+approximate-intersection probability.

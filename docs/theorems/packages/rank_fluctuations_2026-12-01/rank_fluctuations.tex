@@ -1,0 +1,585 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,graphicx}
+\usepackage{microtype,enumitem,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal!65!black,citecolor=teal!65!black,urlcolor=teal!65!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\hypersetup{pdftitle={Rank fluctuations invisible to every moment},pdfauthor={Research synthesis for Vladimir Reshetnikov}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Rank fluctuations invisible to every moment}
+\fancyhead[R]{\small December 1, 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{3em}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{inputthm}[theorem]{Accepted input}
+\crefname{inputthm}{Accepted input}{Accepted inputs}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\gb}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{\!2}}
+\newcommand{\Sp}{\mathsf S}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\snap}{102645a403590ae717752071c17419bd54209d16}
+
+\title{\textbf{Rank fluctuations invisible to every moment}\\[7pt]
+\large An exact census of ranks over intermediate fields,\\
+two different arithmetic limit laws, and rigidity for a fixed curve}
+\author{Research synthesis for Vladimir Reshetnikov}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Accept the ProveIt theorem realizing quadratic Boolean functions as the
+rank pattern of all quadratic constituents of an elliptic curve. We construct
+elliptic curves \(E_m/\Q\) and totally real multiquadratic fields \(K_m/\Q\)
+of degree \(2^{2m}\), with full Birch--Swinnerton-Dyer over every intermediate
+field, for which the ranks over all degree-\(2^k\) subfields admit an exact
+finite census. If both \(k\) and \(2m-k\) tend to infinity, the normalized
+rank fluctuation has two explicit parity-dependent atomic limits. They
+have identical moments of every order, although their probabilities of
+zero are respectively \(0.4394378959\ldots\) and \(0.5605621040\ldots\).
+Thus in the middle-degree sequence every moment converges and the
+probability distributions do not.
+
+The proof gives a quantitative comparison with a uniform quadratic
+polynomial, an exact relation between orthogonally paired subfields, every
+fixed-degree or fixed-codimension boundary law, and a polynomial-time
+algorithm for the complete rank histogram. A separate theorem shows that
+for a fixed elliptic curve in the minimal-constituent regime, ranks over
+large random subfields are exactly proportional to the ambient rank with
+probability tending to one. Classical quadratic-weight and
+alternating-matrix distributions are credited explicitly. The new
+contribution is the arithmetic realization and the complete uniform
+subfield analysis, under the stipulated repository premises.
+\end{abstract}
+
+\section{The main arithmetic theorem}
+
+The rank of an elliptic curve over a number field counts its independent
+rational points after torsion is removed. Instead of varying curves by
+height, we fix a curve and an ambient field at each stage and choose an
+intermediate field uniformly from a finite, explicitly specified set.
+The curve and ambient field may change between stages.
+
+For \(m\ge1\), write
+\[
+ V_m=\F^m\oplus\F^m,\qquad q_m(x,y)=x\cdot y,
+\]
+and let
+\[
+ B_m(v,w)=q_m(v+w)+q_m(v)+q_m(w)
+\]
+be its nondegenerate alternating polarization. Orthogonal complements
+below are taken with respect to \(B_m\), in the character space \(V_m\).
+
+Define products, with empty products equal to one, by
+\begin{equation}\label{eq:products}
+ P_j=\prod_{i=1}^j(1-2^{-i}),\qquad
+ H_j=\prod_{i=1}^j(1-2^{-2i}),\qquad
+ C=\frac{P_\infty}{H_\infty}
+   =\prod_{i=1}^\infty(1-2^{-(2i-1)}).
+\end{equation}
+For \(d\ge0\), put
+\begin{equation}\label{eq:pd}
+ p_d=C\,\frac{2^{-d(d-1)/2}}{P_d}.
+\end{equation}
+For each parity \(\ee\in\{0,1\}\), these numbers sum to one over
+\(d\equiv\ee\pmod2\). Define a probability measure \(\mu_\ee\) on \(\R\) by
+\begin{align}
+ \mu_\ee(\{2^{d/2}\})=\mu_\ee(\{-2^{d/2}\})
+   &=2^{-d-1}p_d
+       &&(d\equiv\ee\pmod2),\label{eq:limit-atoms}\\
+ \mu_\ee(\{0\})
+   &=1-\sum_{d\equiv\ee\ (2)}2^{-d}p_d.\label{eq:limit-zero}
+\end{align}
+All unspecified masses are zero.
+
+\begin{theorem}[Actual ranks with moment-indeterminate fluctuations]\label{thm:main}
+Assume the rank-pattern realization theorem stated in
+\cref{input:realization}. For every \(m\ge1\) there are an elliptic curve
+\(E_m/\Q\), of base rank zero, and infinitely many collectively linearly
+disjoint totally real multiquadratic extensions \(K_m/\Q\) of degree
+\(2^{2m}\) such that the following assertions hold for each chosen \(K_m\).
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The intermediate fields are indexed by subspaces \(U\le V_m\), with
+\[
+ [F_U:\Q]=2^{\dim U},\qquad
+ R(U):=\rk E_m(F_U)
+       =\operatorname{ord}_{s=1}L(E_m/F_U,s)
+       =\sum_{u\in U}q_m(u).
+\]
+Full BSD, including finiteness of the Tate--Shafarevich group, holds over
+every \(F_U\).
+
+\item Choose \(F_U\) uniformly from \emph{all} degree-\(2^k\) intermediate
+fields. Put \(c=2m-k\) and
+\begin{equation}\label{eq:Z}
+ Z_{m,k}=2^{1-k/2}\bigl(R(U)-2^{k-1}\bigr).
+\end{equation}
+Its exact finite distribution is given by \cref{thm:census}. If
+\(\min(k,c)\to\infty\) and \(k\equiv\ee\pmod2\), then
+\[
+ \Law(Z_{m,k})\longrightarrow\mu_\ee
+ \quad\hbox{in total variation}.
+\]
+Every fixed absolute moment converges as well.
+
+\item Both limiting distributions have the same entire moment sequence:
+\begin{equation}\label{eq:moments}
+ \int z^{2h}\,d\mu_\ee(z)=\prod_{j=1}^{h-1}(1+2^j)\quad(h\ge1),
+ \qquad
+ \int z^{2h+1}\,d\mu_\ee(z)=0\quad(h\ge0).
+\end{equation}
+They are different distributions. With \(\kappa=C P_\infty>0\),
+\begin{equation}\label{eq:zeros}
+ \mu_0(\{0\})=\frac{1-\kappa}{2}
+     =0.4394378959987\ldots,\qquad
+ \mu_1(\{0\})=\frac{1+\kappa}{2}
+     =0.5605621040013\ldots.
+\end{equation}
+In particular the sequence \(Z_{m,m}\), for \(m=1,2,\ldots\), has
+convergent moments of every order but has no weak limit.
+
+\item Orthogonally paired subfields obey the exact identity
+\begin{equation}\label{eq:duality-main}
+ Z(U)=Z(U^\perp),\qquad
+ R(U)=2^{k-1}-2^{m-1}+2^{k-m}R(U^\perp).
+\end{equation}
+Here \(Z(W)\) uses the normalization appropriate to \(\dim W\).
+\end{enumerate}
+\end{theorem}
+
+No randomness in the arithmetic existence theorem is assumed. At every
+stage any one of its infinitely many realizing fields can be chosen,
+and the same finite distribution results.
+
+\subsection{What the moment assertion means}
+
+The common second, fourth and sixth moments are \(1,3,15\), agreeing with
+a standard Gaussian. The eighth is \(135\), whereas the Gaussian eighth
+moment is \(105\). More strongly, even the \emph{whole} moment sequence
+cannot distinguish \(\mu_0\) from \(\mu_1\). Every mixture
+\(a\mu_0+(1-a)\mu_1\), \(0\le a\le1\), has the same moments. This is an
+explicit moment-indeterminate probability sequence.
+
+The arithmetic realization and uniform subfield census are the purpose
+of the theorem. The phenomenon of different alternating-matrix laws
+having identical moments is classical: Poonen--Rains
+\cite[Proposition 2.22(c)]{PR} and Wood \cite[Section 2.2]{Wood} discuss
+it in the Selmer-group setting. The quadratic Boolean weight distribution
+is also classical \cite{SB}. We use and rederive these finite-probability
+ingredients rather than claim them as new.
+
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=\textwidth]{figures/parity_laws.pdf}
+ \caption{The two limiting distributions of normalized ordinary ranks.
+ Their nonzero supports are disjoint: integer powers of \(2\) for the even
+ law and \(\sqrt2\) times those powers for the odd law. Both have all the
+ moments in \eqref{eq:moments}.}
+ \label{fig:laws}
+\end{figure}
+
+\subsection{Quantitative and boundary statements}
+
+Let \(\nu_j\) denote the distribution of
+\begin{equation}\label{eq:uniform-model}
+ W_j=-2^{-j/2}\sum_{x\in\F^j}(-1)^{Q(x)},
+\end{equation}
+where all coefficients in
+\(Q(x)=\sum_i a_i x_i+\sum_{i<r}b_{ir}x_ix_r\) are independent fair bits.
+In particular \(\nu_0\) is the point mass at \(-1\).
+
+\begin{theorem}[A uniform finite model for every subfield degree]\label{thm:quant}
+For the fields in \cref{thm:main}, set
+\[
+ \ell=\min(k,2m-k),\qquad b=\max(k,2m-k).
+\]
+For \(m\ge1\) and \(0\le k\le2m\),
+\begin{equation}\label{eq:TV}
+ \TV\bigl(\Law(Z_{m,k}),\nu_\ell\bigr)
+ \le \min\{1,\sqrt2\,2^{-b/2}+2^{-b}\}.
+\end{equation}
+For \(\ell=0\) the distributions are exactly equal. Thus, if \(\ell\)
+is fixed and \(m\to\infty\), the limiting law is the finite quadratic law
+\(\nu_\ell\). If \(\ell\to\infty\) with fixed parity, the limit is the
+corresponding law in \cref{thm:main}.
+\end{theorem}
+
+The approximation is uniform over the entire degree range. In
+particular, for \(k=m\) it has error at most
+\(\sqrt2\,2^{-m/2}+2^{-m}\). The proof of moment convergence will use a
+separate tail estimate; total variation alone does not control unbounded
+moments.
+
+\section{Arithmetic inputs and the precise scope}
+
+We state exactly what is imported. All new counting, approximation and
+probability arguments are proved below.
+
+\begin{inputthm}[ProveIt rank-pattern realization]\label[inputthm]{input:realization}
+For every \(r\ge1\) and \(a\in\{0,1\}\), there is a curve
+\(E_{r,a}/\Q\) of analytic and algebraic rank \(a\) with the following
+property. Every Boolean function \(q:\F^r\to\F\) with \(q(0)=a\) of the form
+\[
+ q=Q+ABC,
+\]
+where \(Q\) has degree at most two and \(A,B,C\) are homogeneous linear
+forms, is realized as the analytic and algebraic ranks of all quadratic
+constituents in infinitely many collectively linearly disjoint totally
+real multiquadratic fields \(K/\Q\) of degree \(2^r\).
+For every subspace \(U\le\F^r\), the corresponding field \(F_U\) has
+\[
+ \rk E_{r,a}(F_U)=\operatorname{ord}_{s=1}L(E_{r,a}/F_U,s)
+     =\sum_{x\in U}q(x),
+\]
+and full BSD holds over every \(F_U\).
+\end{inputthm}
+
+This is \cite[Theorem \texttt{thm:main}]{RankPatterns}, including its
+subfield formula. Its proof uses the claims on Goldfeld density and full
+BSD in low Selmer corank catalogued under \texttt{web/openai} families
+006 and 002, respectively \cite{Web006,Web002}. We inspected those catalog
+statements as well. The low-Selmer-corank hypothesis in family 002 is not
+silently replaced by a bound on Mordell--Weil rank. Here the full
+realization theorem is the direct arithmetic input, so its simultaneous
+BSD conclusion is taken exactly as stated.
+
+\begin{inputthm}[Local dependence for a fixed curve]\label[inputthm]{input:local}
+Fix \(E/\Q\), and let \(S_E\) be its set of odd primes of bad reduction.
+In any totally real multiquadratic \(K/\Q\) whose quadratic constituents
+have equal analytic and algebraic ranks in \(\{0,1\}\), the constituent
+rank function factors through a linear quotient of dimension at most
+\begin{equation}\label{eq:ME}
+ M_E=3+2|S_E|.
+\end{equation}
+\end{inputthm}
+
+This is the local factorization used in the finite-local-spectrum
+corollary of \cite{RankPatterns}. The dimensions are those of the dyadic
+squareclass space and the odd bad-prime squareclass spaces. It is needed
+only for the fixed-curve theorem.
+
+\begin{proof}[Arithmetic part of \cref{thm:main}]
+Use \cref{input:realization} with \(r=2m\), \(a=0\), and
+\(q=q_m=\sum_{i=1}^m x_i y_i\); the cubic term can be zero.
+Set \(E_m=E_{2m,0}\). The input supplies \(K_m\), all rank formulas, and
+BSD over every intermediate field. Kummer theory gives a bijection
+between subspaces of the squareclass/character space and intermediate
+fields, with degree \(2^{\dim U}\). Therefore uniform sampling of all
+degree-\(2^k\) fields is exactly uniform sampling from \(\Gr(k,V_m)\).
+The remaining assertions will follow from finite quadratic geometry.
+\end{proof}
+
+These are existence statements for actual curves and fields. We do not
+give numerical Weierstrass equations and squarefree generators for a
+particular large instance, nor an effective discriminant bound. Neither
+is asserted by the imported realization theorem in the form used here.
+
+\section{Gauss sums and subfield duality}\label{sec:duality}
+
+For \(U\le V_m\), define its integer Gauss sum
+\[
+ S(U)=\sum_{u\in U}(-1)^{q_m(u)}.
+\]
+Because \(q_m\) takes values zero and one,
+\begin{equation}\label{eq:rank-gauss}
+ R(U)=\frac{2^{\dim U}-S(U)}2,\qquad
+ Z(U)=-2^{-\dim U/2}S(U).
+\end{equation}
+
+\begin{lemma}[Finite quadratic Fourier transform]\label[lemma]{lem:fourier}
+For every \(v\in V_m\),
+\[
+ \sum_{w\in V_m}(-1)^{q_m(w)+B_m(v,w)}
+       =2^m(-1)^{q_m(v)}.
+\]
+\end{lemma}
+\begin{proof}
+The polarization identity changes the summand to
+\((-1)^{q_m(w+v)+q_m(v)}\). Translation is a bijection. Finally
+\[
+ \sum_{x,y\in\F^m}(-1)^{x\cdot y}=2^m,
+\]
+since the sum over \(y\) is zero unless \(x=0\).
+\end{proof}
+
+\begin{proposition}[Exact complement duality]\label[proposition]{prop:duality}
+If \(\dim U=k\), then
+\begin{equation}\label{eq:gauss-duality}
+ S(U)=2^{k-m}S(U^\perp).
+\end{equation}
+Consequently \eqref{eq:duality-main} holds, and the distributions of
+\(Z_{m,k}\) and \(Z_{m,2m-k}\) are identical.
+\end{proposition}
+\begin{proof}
+Character orthogonality gives
+\[
+ \one_U(w)=\frac1{|U^\perp|}
+          \sum_{v\in U^\perp}(-1)^{B_m(v,w)}.
+\]
+Multiply by \((-1)^{q_m(w)}\), sum over \(V_m\), and apply
+\cref{lem:fourier}. Since \(|U^\perp|=2^{2m-k}\), this gives
+\eqref{eq:gauss-duality}. The normalized identity follows from
+\eqref{eq:rank-gauss}. Orthogonal complement is a bijection between the
+two Grassmannians and therefore preserves their uniform measures.
+\end{proof}
+
+For a nonsingular quadratic form of negative Gauss sign, the same proof
+inserts a minus sign in the normalized duality. We keep the split,
+positive-sign form throughout the main theorems.
+The paired fields have complementary logarithmic degrees. Their
+intersection corresponds to \(U\cap U^\perp\) and can be nontrivial;
+orthogonal pairing does not require a direct-sum decomposition.
+
+\begin{proposition}[Exact mean for the full subfield ensemble]\label[proposition]{prop:mean}
+With \(c=2m-k\),
+\[
+ \E Z_{m,k}=-\frac{2^{k/2}+2^{c/2}}{2^m+1}.
+\]
+\end{proposition}
+\begin{proof}
+Every nonzero vector of \(V_m\) belongs to a uniform \(k\)-subspace with
+probability \((2^k-1)/(2^{2m}-1)\). The ambient weight of \(q_m\) is
+\(2^{2m-1}-2^{m-1}\), by \cref{lem:fourier} at zero. Thus
+\[
+ \E R(U)=
+ (2^{2m-1}-2^{m-1})\frac{2^k-1}{2^{2m}-1}.
+\]
+Substitute in \eqref{eq:Z} and cancel \(2^m-1\).
+\end{proof}
+Centering at \(2^{k-1}\) is deliberate. In the interior regime the exact
+mean shift tends to zero. Centering at the exact mean gives the same
+weak limits and moment limits, although translation by a small amount
+need not preserve a total-variation statement for atomic measures.
+
+\section{A quantitative random-restriction theorem}\label{sec:restriction}
+
+Let \(\mathcal Q_k\) be the \(\F\)-vector space of Boolean polynomials
+of degree at most two and constant term zero. Its dimension is
+\(k(k+1)/2\). We use total variation with normalization
+\(\TV(\alpha,\beta)=\frac12\sum_x|\alpha(x)-\beta(x)|\) on finite or
+countable spaces.
+
+\begin{theorem}[Uniform quadratic coefficients]\label{thm:restriction}
+Choose a uniformly random injective linear map
+\(T:\F^k\to V_m\), where \(c=2m-k\ge1\).
+The law of \(q_m\circ T\) on \(\mathcal Q_k\) satisfies
+\begin{equation}\label{eq:coefficient-TV}
+ \TV\bigl(\Law(q_m\circ T),\operatorname{Unif}(\mathcal Q_k)\bigr)
+ \le\sqrt2\,2^{-c/2}+2^{-c}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+First omit injectivity. Write \(Tt=(Xt,Yt)\), where \(X,Y\) are
+independent uniform \(m\)-by-\(k\) binary matrices. Then
+\[
+ Q_T(t)=t^{\mathsf T}X^{\mathsf T}Yt.
+\]
+A character of the coefficient space is specified by a symmetric
+\(k\)-by-\(k\) matrix \(A\): its diagonal entries pair with the linear
+coefficients, and \(A_{ir}=A_{ri}\) pairs with the coefficient of
+\(t_it_r\), \(i<r\).
+For one row \(x,y\) of \(X,Y\), this character is
+\((-1)^{x^{\mathsf T}Ay}\). Averaging over \(y\) and then \(x\) yields
+\(2^{-\rk A}\). Independence of the rows gives
+\begin{equation}\label{eq:char}
+ \widehat{\Law(Q_T)}(A)=2^{-m\rk A}.
+\end{equation}
+
+Let \(\pi\) be this coefficient law and \(u\) the uniform law. Parseval
+on the finite coefficient group gives
+\begin{equation}\label{eq:chisq}
+ \chi^2(\pi\Vert u)
+ :=\sum_Q\frac{(\pi(Q)-u(Q))^2}{u(Q)}
+ =\sum_{\substack{A=A^{\mathsf T}\\A\ne0}}2^{-2m\rk A}.
+\end{equation}
+To bound the number of rank-\(r\) symmetric matrices, choose their radical
+and a symmetric form on the \(r\)-dimensional quotient. This gives
+\[
+ \gb{k}{r}\,2^{r(r+1)/2}
+ \le P_\infty^{-1}\,2^{rk-r(r-1)/2}
+ <4\,2^{rk-r(r-1)/2}.
+\]
+Here \(\gb{k}{r}\le P_\infty^{-1}2^{r(k-r)}\) follows from the
+Gaussian binomial product. Also \(P_\infty>1/4\): keeping its first
+two factors and using
+\(\prod_{i\ge3}(1-2^{-i})\ge1-\sum_{i\ge3}2^{-i}=3/4\) already
+gives \(P_\infty\ge9/32\).
+Consequently, for \(c\ge1\),
+\[
+ \chi^2(\pi\Vert u)
+ <4\sum_{r\ge1}2^{-rc-r(r-1)/2}
+ \le4\sum_{r\ge1}2^{-rc}
+ \le8\,2^{-c}.
+\]
+Cauchy--Schwarz gives
+\(\TV(\pi,u)\le\frac12\sqrt{\chi^2(\pi\Vert u)}
+ \le\sqrt2\,2^{-c/2}\).
+
+The stacked \(2m\)-by-\(k\) matrix fails to be injective with probability
+at most
+\[
+ \sum_{i=0}^{k-1}2^{i-2m}<2^{k-2m}=2^{-c}.
+\]
+Conditioning on an event of failure probability \(\delta\) changes a
+law by at most \(\delta\) in total variation; applying a function
+cannot increase this distance. Condition on injectivity and use the
+triangle inequality.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:quant}]
+Every \(k\)-subspace has the same number of ordered bases, so the image
+of a uniform injective map is a uniform subspace. Its Gauss sum is a
+function of the coefficient vector, and \cref{thm:restriction} compares
+\(\Law(Z_{m,k})\) with \(\nu_k\).
+If \(k\le c\), this is the bound with \(\ell=k,b=c\).
+If \(c<k\), use complement duality and apply the theorem in dimension
+\(c\), whose codimension is \(k\). For \(\ell=0\), both laws are
+the point mass at \(-1\).
+\end{proof}
+
+The square-root loss comes from Cauchy--Schwarz. We assert an explicit
+uniform bound, not an optimal constant or exponent.
+
+\input{sections/census}
+\input{sections/limits}
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=.94\textwidth]{figures/zero_mass.pdf}
+ \caption{Exact finite probabilities that a uniformly chosen
+ degree-\(2^m\) intermediate field has rank \(2^{m-1}\).
+ Every point uses the full subfield census. The two subsequential
+ limits differ by \(\kappa=0.1211242080026\ldots\).}
+ \label{fig:zero}
+\end{figure}
+\input{sections/fixed_curve}
+
+\section{Contribution, sources and limits of the claim}
+
+\paragraph{The arithmetic synthesis.}
+The construction converts a prescribed constituent pattern into an
+exact statistical law for ordinary ranks over all subfields of a fixed
+degree. Its main components are the complete finite histogram, the
+quantitative restriction estimate and complementary-field identity,
+the full interior and boundary laws, the moment-convergent sequence
+without a distributional limit, and the fixed-curve proportionality
+theorem. The source collection already contains rank-pattern
+classification, attainable total ranks and index-two subfield spectra.
+Those are inputs or neighboring work, not claims repeated as new here.
+
+\paragraph{Classical ingredients.}
+Quadratic Boolean weights were computed by Sloane and Berlekamp
+\cite{SB}. The parity-conditioned random-matrix moment phenomenon is
+documented explicitly by Poonen--Rains \cite[Proposition 2.22(c)]{PR}
+and Wood \cite[Section 2.2]{Wood}. Our ordinary-rank variables are a
+signed, zero-inflated transform of that corank law, now realized
+arithmetically through \cref{input:realization}. The elementary
+rederivations do not establish new priority for the matrix law.
+
+\paragraph{Assumption status.}
+Per the task, the claimed repository results are accepted. The
+arithmetic existence and full-BSD conclusions depend on
+\cref{input:realization}; fixed-curve rigidity uses
+\cref{input:local}. The finite linear algebra, exact distributions,
+Fourier approximation, moment analysis and combinatorial algorithms
+are proved here independently of those arithmetic premises.
+There is no assertion that Goldfeld or BSD was proved anew in this
+paper. The work is a human-readable proof, not a completed Lean
+formalization; the inspected web catalog lists no family-specific
+Lean proof for its families 002 and 006.
+
+\paragraph{Novelty scope.}
+The package statement index and relevant web statements at the pinned
+snapshot were inspected for overlapping results. Targeted primary-source
+searches also covered quadratic weights, alternating-matrix moments,
+elliptic ranks in multiquadratic fields, and random intermediate-field
+sampling. No duplicate of this ordinary-rank uniform-subfield theorem
+was found in those sources. This is a qualified research contribution,
+not a guarantee of worldwide priority or a claim to have resolved an
+independently recognized open conjecture.
+
+\paragraph{Repository snapshot.}
+The theorem collection was read at ProveIt commit
+\begin{center}\small\texttt{\snap}.\end{center}
+The source manifest supplies pinned file URLs and hashes.
+The archive includes the complete LaTeX source, compiled PDF,
+reproducible code, exact verification outputs, plots and their data,
+a dependency outline, and build instructions.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{RankPatterns}
+ProveIt research collection.
+\emph{A sharp classification of minimal elliptic-curve rank patterns
+in real multiquadratic extensions}.
+Theorem \texttt{thm:main}, subfield formula \texttt{eq:subrank},
+and the finite-local-spectrum corollary.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/102645a403590ae717752071c17419bd54209d16/docs/theorems/packages/multiquadratic_rank_patterns/rank_patterns.tex}{Pinned LaTeX source}.
+
+\bibitem{Web002}
+ProveIt web catalog, OpenAI family 002.
+\emph{The full BSD formula from low Selmer corank}, including
+\emph{Exact Birch--Swinnerton-Dyer Formula from Low Selmer Corank}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/102645a403590ae717752071c17419bd54209d16/docs/theorems/web/openai/number-theory/002-the-full-bsd-formula-from-low-selmer}{Pinned catalog and manuscript links}.
+Underlying OpenAI snapshot:
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+
+\bibitem{Web006}
+ProveIt web catalog, OpenAI family 006.
+\emph{Goldfeld's conjecture: densities and mean analytic rank},
+especially the analytic density statement.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/102645a403590ae717752071c17419bd54209d16/docs/theorems/web/openai/number-theory/006-goldfelds-conjecture-densities-and-mean}{Pinned catalog and manuscript links}.
+Underlying OpenAI snapshot as in \cite{Web002}.
+
+\bibitem{SB}
+N.~J.~A. Sloane and E.~R. Berlekamp.
+Weight enumerator for second-order Reed--Muller codes.
+\emph{IEEE Transactions on Information Theory} \textbf{16} (1970),
+745--751.
+\href{https://neilsloane.com/doc/Me6.pdf}{Author-hosted original paper}.
+
+\bibitem{PR}
+B. Poonen and E. Rains.
+Random maximal isotropic subspaces and Selmer groups.
+\emph{Journal of the American Mathematical Society} \textbf{25}
+(2012), 245--269.
+\href{https://math.mit.edu/~poonen/papers/selmer.pdf}{Author-hosted paper};
+\href{https://arxiv.org/abs/1009.0287}{arXiv:1009.0287}.
+See Proposition 2.22(c).
+
+\bibitem{Wood}
+M.~M. Wood.
+Probability theory for random groups arising in number theory.
+\emph{Proceedings of the International Congress of Mathematicians
+2022}, vol. 6, 4476--4508.
+\href{https://doi.org/10.4171/ICM2022/145}{DOI: 10.4171/ICM2022/145}.
+See Section 2.2, \emph{When uniqueness fails}.
+
+\end{thebibliography}
+\end{document}
+

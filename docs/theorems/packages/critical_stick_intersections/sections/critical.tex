@@ -1,0 +1,279 @@
+\section{Poisson covers and a first-passage estimate}
+\label{sec:poisson}
+
+For one stick sequence, the logarithmic residual times
+\[
+ T_n=-\log R_n=\sum_{j=1}^n-\log(1-U_j)
+\]
+are the arrival times of a Poisson process of rate \(\theta\).
+Write \(N_\theta(t)=\max\{n:T_n\le t\}\). Immediately after time \(t\),
+the residual mass is at most \(e^{-t}\). Hence fixing the first
+\(N_\theta(t)+1\) digits gives a cover of \(K\) by at most
+\(M^{N_\theta(t)+1}\) intervals of length \(e^{-t}\).
+All digit continuations are covered; no disjointness is required.
+
+\begin{lemma}[A product cover with its random cost]
+\label{lem:cover}
+Let \(E=\prod_{i=1}^kK_i\), and suppose \(L\ne\varnothing\).
+There is a deterministic constant \(C_0\) such that, simultaneously
+for \(t\ge0\), \(E\) can be covered by at most
+\begin{equation}\label{eq:cover}
+ C_0\exp\{st+aN(t)\}
+\end{equation}
+cubes of side \(e^{-t}\), where
+\(N=\sum_{i\in L}N_{\theta_i}\) is a rate-\(\Theta\) Poisson process.
+Consequently its covering cost at exponent \(d=s+a\Theta\) is at most
+\[
+ C_0 k^{d/2}\exp\{a(N(t)-\Theta t)\}.
+\]
+The same assertions hold when any factor is replaced by its fresh
+normalized tail.
+\end{lemma}
+\begin{proof}
+Use the stopping-prefix cover for active factors and the interval
+cover of \([0,1]\), with at most \(2e^t\) intervals, for saturated
+factors. Multiply the counts and use independence to pool the
+Poisson processes. One may take \(C_0=M^\ell2^s\).
+A cube's diameter is at most \(\sqrt{k}e^{-t}\), giving the cost.
+Fresh tails have the same independent laws.
+\end{proof}
+
+The following elementary first-passage calculation records exactly
+how the centered covering process fluctuates. We state a
+compound-Poisson version for later use with unequal alphabets.
+
+\begin{lemma}[First passage and the running maximum]
+\label{lem:passage}
+Let \(N_j\) be a finite family of independent Poisson processes of positive rates
+\(\lambda_j\), let \(a_j>0\), and put
+\[
+ b=\sum_j\lambda_j a_j,\qquad
+ Y(t)=bt-\sum_j a_jN_j(t),\qquad
+ v=\sum_j\lambda_j a_j^2>0.
+\]
+For \(q>0\), let \(\Phi(q)>0\) be the unique positive solution of
+\begin{equation}\label{eq:psi}
+ \psi(\Phi(q))=q,\qquad
+ \psi(z)=bz+\sum_j\lambda_j(e^{-a_jz}-1).
+\end{equation}
+Then \(\sup_{t\ge0}Y(t)=\infty\) almost surely. For
+\[
+ G(T)=\EE\exp\left(-\sup_{0\le t\le T}Y(t)\right)
+\]
+one has the exact identity and bound
+\begin{align}
+ \int_0^\infty e^{-qT}G(T)\,dT
+   &=\frac{\Phi(q)}{q(1+\Phi(q))},\label{eq:laplace}\\
+ G(T)&\le\frac1{1-e^{-1}}\,
+       \frac{\Phi(1/T)}{1+\Phi(1/T)}
+       =O(T^{-1/2})\quad(T>0).\label{eq:Gbound}
+\end{align}
+In particular \(G(T)=O((1+T)^{-1/2})\).
+\end{lemma}
+\begin{proof}
+The function \(\psi\) is zero at zero, strictly increasing on the
+positive half-line, tends to infinity, and satisfies
+\(\psi(z)=vz^2/2+O(z^3)\) near zero. Thus \(\Phi\) is well defined and
+\(\Phi(q)\sim\sqrt{2q/v}\) as \(q\downarrow0\).
+Poisson independent increments show directly that
+\[
+ Z_t=\exp\{zY(t)-\psi(z)t\}
+\]
+is a mean-one martingale. Let
+\(\tau_x=\inf\{t:Y(t)\ge x\}\), \(x>0\).
+There are no upward jumps, so \(Y(\tau_x)=x\) on finite passage.
+For \(z=\Phi(q)\), optional stopping at the bounded time
+\(\tau_x\wedge t\) gives
+\[
+ 1=\EE[e^{zx-q\tau_x};\tau_x\le t]
+     +\EE[e^{zY(t)-qt};\tau_x>t].
+\]
+The second term is at most \(e^{zx-qt}\), which tends to zero.
+Monotone convergence in the first term gives
+\begin{equation}\label{eq:passage}
+ \EE[e^{-q\tau_x};\tau_x<\infty]=e^{-x\Phi(q)}.
+\end{equation}
+Letting \(q\downarrow0\) shows that \(\tau_x<\infty\) almost surely.
+Use a countable sequence of levels \(x\to\infty\) to obtain the
+unbounded-supremum assertion.
+
+Write \(M_T=\sup_{t\le T}Y(t)\). The identity
+\(e^{-M_T}=\int_{M_T}^\infty e^{-x}\,dx\), Tonelli's theorem, and
+\eqref{eq:passage} yield
+\[
+ \int_0^\infty e^{-qT}G(T)\,dT
+ =\int_0^\infty e^{-x}
+       \frac{1-e^{-x\Phi(q)}}q\,dx
+ =\frac{\Phi(q)}{q(1+\Phi(q))}.
+\]
+Passage with strict versus non-strict inequalities affects at most
+the single level \(x=M_T\) for a fixed path and time, hence does not
+affect this integral. Finally \(G\) is decreasing, so
+\[
+ \int_0^\infty e^{-s/T}G(s)\,ds
+ \ge (1-e^{-1})T G(T).
+\]
+Substitute \eqref{eq:laplace} with \(q=1/T\) and use the small-\(q\)
+behavior of \(\Phi\). The trivial bound \(G\le1\) handles bounded \(T\).
+\end{proof}
+
+\begin{proposition}[Null measure at the product dimension]
+\label{prop:product-null}
+If \(L\ne\varnothing\), then
+\[
+                  \HH^d\left(\prod_iK_i\right)=0
+                  \quad\hbox{almost surely}.
+\]
+If \(D\le0\), then
+\(\HH^{k-1}(\prod_iK_i)=0\) almost surely.
+\end{proposition}
+\begin{proof}
+Apply Lemma~\ref{lem:passage} to
+\(Y(t)=a\Theta t-aN(t)\). Its arbitrarily high excursions make the
+covering costs in Lemma~\ref{lem:cover} tend to zero along a sequence
+of times tending to infinity. This proves the first assertion
+directly from the definition of Hausdorff measure. If \(D=0\), then
+\(d=k-1\), giving the second assertion. In this case \(L\) is nonempty:
+indeed \(a\Theta=\ell-1>0\), so \(\ell\ge2\).
+If \(D<0\), the cost at exponent \(k-1\) is
+\[
+ O\!\left(\exp\{aN(t)-(\ell-1)t\}\right),
+\]
+which tends to zero by the Poisson strong law since
+\(a\Theta<\ell-1\). Again \(\ell\ge2\).
+\end{proof}
+
+\section{First-stick transversality and the critical boundary}
+\label{sec:critical}
+
+For each coordinate the exact recursion is
+\begin{equation}\label{eq:first-stick}
+ K_i=\bigcup_{b\in A}\bigl(bU_i+(1-U_i)K'_i\bigr),
+\end{equation}
+where \(U_i=U_{i,1}\) and \(K'_i\) is the normalized tail, independent
+of \(U_i\). Fix compact \(I\subset[0,1]\setminus A\) and put
+\(\delta=\dist(I,A)>0\).
+We condition on the \emph{full generating stick environments} of
+\(K_1,K'_2,\ldots,K'_k\), denoting this sigma-field by \(\mathcal F\).
+Thus the covers and their clocks are \(\mathcal F\)-measurable, while
+\(U_2,\ldots,U_k\) keep their independent beta laws.
+It would not be enough to assert that a chosen clock was determined
+by the compact sets alone.
+
+\begin{lemma}[The conditional cover estimate]
+\label{lem:transversality}
+Let \(E=K_1\times K'_2\times\cdots\times K'_k\).
+For \(\eps<\delta/4\), at every scale \(h\ge\eps\), a cover of \(E\)
+by \(Q\) cubes of side \(h\) gives
+\begin{equation}\label{eq:conditional-cover}
+ \PP({\cal E}_I(\eps)\mid\mathcal F)\le C Qh^{k-1},
+\end{equation}
+where \(C\) is deterministic and depends only on
+\(A,k,\boldsymbol\theta,\delta\).
+For the exact intersection, the expected number of cubes that
+can contain a witness for a point in \(J\cap I\) obeys the same bound.
+\end{lemma}
+\begin{proof}
+On \({\cal E}_I(\eps)\), choose \(x\in K_1\) and, for \(i\ge2\),
+\(z_i=b_iU_i+(1-U_i)y_i\in K_i\), \(y_i\in K'_i\), such that
+\(|x-t|,|z_i-t|\le\eps\) for a common \(t\in I\).
+Then
+\[
+ |z_i-b_i|\ge3\delta/4,\qquad
+ |y_i-b_i|\ge3\delta/4,\qquad 1-U_i\ge3\delta/4.
+\]
+The last inequality uses \(|y_i-b_i|\le1\).
+Therefore the relevant first fractions lie in
+\([0,1-3\delta/4]\). Their densities are bounded there even when
+\(\theta_i<1\); the unbounded density near \(U_i=1\) causes no loss.
+
+For each of the finitely many branch vectors
+\(\mathbf b=(b_2,\ldots,b_k)\), restrict \(E\) to
+\[
+ E_{\mathbf b}=
+ \{(x,y_2,\ldots,y_k)\in E:|b_i-y_i|\ge\delta/2,\ i\ge2\}.
+\]
+On this compact set the map
+\begin{equation}\label{eq:map}
+ F_{\mathbf b}(x,y_2,\ldots,y_k)
+   =\left(\frac{x-y_i}{b_i-y_i}\right)_{i=2}^k
+\end{equation}
+is Lipschitz with a constant depending only on \(k,\delta\).
+Moreover the chosen witness satisfies
+\(\|F_{\mathbf b}(x,y)-U\|_\infty\le4\eps/\delta\).
+From each covering cube meeting \(E_{\mathbf b}\) choose a point
+of that compact intersection. If it contains a witness, \(U\)
+lies in a box of side \(O_\delta(h+\eps)=O_\delta(h)\) about the
+image of that point. Intersect this box with the region of bounded
+parameter densities just identified. Its conditional probability
+is at most \(C h^{k-1}\).
+Sum over \(Q\) cubes and the finite branches.
+For exact witnesses use \(\eps=0\) and flag the corresponding cubes.
+Measurable choices can be made from compact sections, or by a fixed
+countable-grid approximation; equivalently use the measurable
+distance to each compact image in the flag definition.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(i)]
+If \(D\le0\), Proposition~\ref{prop:product-null} gives
+\(\HH^{k-1}(E)=0\) almost surely.
+Each \(F_{\mathbf b}(E_{\mathbf b})\) is a Lipschitz image of a set
+with zero \((k-1)\)-dimensional Hausdorff measure and hence is
+Lebesgue-null in \(\RR^{k-1}\).
+The absolutely continuous independent vector \(U\) avoids their
+finite union almost surely. Exact equality in \eqref{eq:first-stick}
+at a point of \(I\) would place \(U\) in that union, so \(J\cap I\)
+is empty almost surely. Exhaust \([0,1]\setminus A\) by the compact
+sets \(\{t:\dist(t,A)\ge1/n\}\). Thus \(J\subset A\) almost surely.
+The reverse inclusion follows from constant digit sequences.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:avoidance}]
+At criticality \(a\Theta=\ell-1=\beta\).
+Combine Lemmas~\ref{lem:cover} and \ref{lem:transversality}, using
+the clocks of the conditioned environments, to obtain
+\[
+ \PP({\cal E}_I(\eps)\mid\mathcal F)
+ \le C\exp\{aN(t)-\beta t\}
+ \qquad(0\le t\le T:=\log(1/\eps)).
+\]
+These inequalities hold simultaneously for rational times on one
+event of probability one. Take their infimum \emph{after}
+conditioning. Rational times recover the infimum of the piecewise
+linear path, including limits just before jumps. Hence
+\begin{equation}\label{eq:running-minimum}
+ \PP({\cal E}_I(\eps))
+ \le C\EE\exp\!\left(-\sup_{0\le t\le T}
+                          \{\beta t-aN(t)\}\right).
+\end{equation}
+Lemma~\ref{lem:passage} proves the critical estimate. No independence
+at a chosen random scale has been assumed.
+
+For \(D<0\), use just \(t=T\) in the conditional bound and also the
+probability bound one. For \(0\le z\le1\),
+\[
+ \min\{1,Ce^x\}\le\max\{1,C\}e^{zx}.
+\]
+The Poisson moment formula then gives
+\[
+ \PP({\cal E}_I(\eps))
+ \le C\exp\{T[\Theta(M^z-1)-\beta z]\}.
+\]
+Optimize over \(z\in[0,1]\) to get \eqref{eq:kappa}.
+The objective vanishes at zero and has positive right derivative
+\(\beta-\Theta\log M=-D>0\), so \(\kappa>0\).
+\end{proof}
+
+For clarity, the optimization has the explicit form
+\[
+ \kappa=
+ \begin{cases}
+ \beta-(M-1)\Theta,&\beta\ge M\Theta\log M,\\[2pt]
+ \displaystyle
+ \Theta+\frac{\beta}{\log M}
+       \left(\log\frac{\beta}{\Theta\log M}-1\right),
+       &\Theta\log M<\beta<M\Theta\log M .
+ \end{cases}
+\]
+Neither this power nor the critical logarithmic rate is claimed to
+be the optimal rate of the geometric event.

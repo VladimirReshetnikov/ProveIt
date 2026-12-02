@@ -1,0 +1,90 @@
+\section{Null Hausdorff measure and larger gauges}
+\label{sec:gauge}
+
+The product covering argument contains more information than its
+dimension. It also controls Hausdorff measure after the random
+first-stick slice. We give the quantitative gauge statement to
+separate this assertion from a dimension-only upper bound.
+
+\begin{theorem}[A family of null gauges]
+\label{thm:gauge}
+Suppose \(D>0\) and \(L\ne\varnothing\), and set
+\(v=a^2\Theta\). For every \(0\le c<\sqrt{2v}\), almost surely
+\[
+ \HH^{h_c}(J)=0,\qquad
+ h_c(r)=r^D
+   \exp\!\left(c\sqrt{\log(1/r)\log\log\log(1/r)}\right)
+\]
+for all sufficiently small \(r\). In particular \(\HH^D(J)=0\).
+\end{theorem}
+\begin{proof}
+Fix compact \(I\subset[0,1]\setminus A\) and condition on the full
+environments \(\mathcal F\) used in Lemma~\ref{lem:transversality}.
+At logarithmic scale \(t\), cover the conditioned product by
+\(Q_t\le C_0\exp(st+aN(t))\) cubes of side \(r=e^{-t}\).
+For the exact intersection, flag a cube if it can contain a witness
+of equality for the realized first fractions.
+Projecting the flagged cubes onto their first coordinate covers
+\(J\cap I\) by intervals of length \(r\). If \(Z_t\) is their number,
+Lemma~\ref{lem:transversality} gives
+\[
+ \EE[Z_t\mid\mathcal F]\le C Q_t r^{k-1}.
+\]
+Consequently the conditional expected \(h_c\)-cost of this cover,
+for all sufficiently large \(t\), is at most
+\begin{equation}\label{eq:gauge-cost}
+ C\exp\!\left(
+     a(N(t)-\Theta t)+c\sqrt{t\log\log t}\right).
+\end{equation}
+Here we used \(s+a\Theta=D+k-1\). Constants do not depend on
+the chosen scale.
+
+The increments \(N(n)-N(n-1)-\Theta\) are independent, identically
+distributed, centered, and have variance \(\Theta>0\).
+The classical law of the iterated logarithm \cite{HartmanWintner}
+therefore gives
+\begin{equation}\label{eq:LIL}
+ \liminf_{n\to\infty}
+   \frac{a(N(n)-\Theta n)}{\sqrt{n\log\log n}}
+        =-\sqrt{2v}\qquad\hbox{almost surely}.
+\end{equation}
+For \(c<\sqrt{2v}\), choose \(c'\) strictly between them.
+Along infinitely many integer times the first term in the exponent
+of \eqref{eq:gauge-cost} is at most
+\(-c'\sqrt{n\log\log n}\).
+Thus for almost every fixed environment one can choose increasing
+integer times \(n_j\) at which the conditional expected covering
+cost tends to zero. The times depend only on \(\mathcal F\);
+for example, select the successive integer times at which the
+right-hand side of \eqref{eq:gauge-cost} is at most \(2^{-j}\).
+
+The corresponding covers have diameters tending to zero.
+The definition of Hausdorff measure and conditional Fatou's
+lemma now give
+\[
+ \EE[\HH^{h_c}(J\cap I)\mid\mathcal F]
+ \le \liminf_j
+       \EE[Z_{n_j}h_c(e^{-n_j})\mid\mathcal F]=0.
+\]
+This is a conditional statement for each fixed generating
+environment. It does not presume independence at the selected
+random times. Integrate over \(\mathcal F\), then exhaust
+\([0,1]\setminus A\) by the usual compact sets. Since \(D>0\),
+the finite set \(A\) has zero \(h_c\)-measure as well.
+
+For simultaneous validity for every \(c<\sqrt{2v}\), take a
+countable sequence of \(c\)'s increasing to \(\sqrt{2v}\) and use
+monotonicity of the gauges in \(c\).
+\end{proof}
+
+\begin{remark}[What the gauge statement decides]
+The same fluctuation argument gives product nullity for the gauges
+\(r^d\exp(c\sqrt{\log(1/r)\log\log\log(1/r)})\).
+The theorem above shows why that product improvement survives the
+random codimension-\((k-1)\) intersection.
+It gives no converse at \(c=\sqrt{2v}\) or above, and does not
+identify an exact Hausdorff gauge. In particular, the source's
+question about an exact gauge is only partially answered.
+At \(D=0\), the stronger set identity \(J=A\) already decides the
+intersection completely; the gauge theorem is stated for \(D>0\).
+\end{remark}

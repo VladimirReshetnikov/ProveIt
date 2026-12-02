@@ -1,0 +1,343 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{graphicx,xcolor,hyperref}
+\definecolor{ink}{HTML}{174458}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={A Gaussian--Gumbel transition in repeated prime splitting}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Ee}{\mathbb E}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Poi}{\operatorname{Pois}}
+\newcommand{\Gam}{\operatorname{Gamma}}
+\newcommand{\Li}{\operatorname{Li}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Id}{\mathrm I}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\ar}{\alpha}
+\newcommand{\ee}{\mathrm e}
+\title{\textcolor{ink}{\bfseries A Gaussian--Gumbel transition in repeated prime splitting}\\[5pt]\large Two-scale arithmetic extreme values and a strong rare-pattern reduction}
+\author{Research note for ProveIt}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend the one-hit prime-splitting collection theorem in ProveIt to a growing repetition requirement. In an explicit squarefree-discriminant family of totally real quartic $S_4$-fields, require every one of the $5^r$ simultaneous splitting patterns to occur at least $k$ times. With the parameter-height limit taken first, the prime index of completion has a sharp transition at $k\sim (2-\log 3)^{-1}\log r$. Below the threshold it has Gumbel fluctuations, above it Gaussian fluctuations, and in the $\sqrt{\log r}$ crossover window it has a censored Gaussian law together with a finer, defective Gumbel distribution. The decisive reduction is a coupling to only $r+1$ independent gamma waiting times, with error tending to zero in every fixed $L^p$ norm after division of the prime index by $24^r$ for $k=O(\log r)$. The Gaussian regime extends to arbitrary $k/\log r\to\infty$. The arithmetic results use the stipulated squarefree-quartic theorem and, for fixed-height-limit moment convergence, the totally real extended Riemann hypothesis. We prove the new probabilistic and transfer steps and give reproducible numerical illustrations, not a new Lean formalization or a certified priority claim.
+\end{abstract}
+\noindent\textbf{Status.} The imported repository results are assumed correct as requested. Classical results are cited explicitly. Novelty here means a candidate extension beyond the inspected source, not an independently certified breakthrough on a famous open problem.
+
+\section{The arithmetic experiment and precise results}\label{sec:results}
+For a positive integer $n$, put
+\begin{align*}
+ f_n(X)&=X^4-6nX^2+X+1,\\
+ F(n)&=16(6n)^4+4(6n)^3-128(6n)^2-144(6n)+229,\\
+ S_T&=\{1\le n\le T:F(n)\text{ is squarefree}\}.
+\end{align*}
+The source manuscript \cite{base} proves that for $n\in S_T$ the field $K_n=\Q[X]/(f_n)$ is a totally real quartic with Galois closure group $S_4$ and discriminant $F(n)$. Write $\mathcal U_{r,T}$ for the ordered $r$-tuples in $S_T^r$ whose discriminant squareclasses are linearly independent over $\mathbb F_2$. Sample uniformly from this finite set; it is nonempty for large $T$ at every fixed $r$. By the source, the compositum of the splitting fields of a sampled tuple has Galois group $S_4^r$ and is totally real.
+
+The five unramified factorization types are
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+Symbol & $\Id$ & $D$ & $T,Q$ (each) & $R$\\
+Residue degrees & $1,1,1,1$ & $2,2$ & $1,1,2$ or $4$ & $1,3$\\
+Class size $s_C$ & $1$ & $3$ & $6$ & $8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $p_j$ denote the $j$th rational prime. Each $p_j$ yields a label $\mathbf c\in\calC^r$ (where $\calC=\{\Id,D,T,Q,R\}$) when unramified in every coordinate; otherwise it yields no coupon. For a positive integer $k$, let $J_{r,T}^{(k)}$ be the first index by which every label has occurred at least $k$ times, counting distinct primes. Let $M_{r,T}^{(k)}=p_{J_{r,T}^{(k)}}$. Chebotarev guarantees finiteness for each sampled tuple.
+
+Throughout, $T\to\infty$ at fixed $r,k$, followed by $r\to\infty$ with $k=k_r$. This order is essential. Set $N=24^r$ and $L=\log r$ (we take $r\ge2$). Denote the limiting experiment and index by $J_r^{(k)}$; its construction is given in Section~\ref{sec:input}. Define
+\begin{equation}\label{eq:tail}
+ S_k(u)=\ee^{-u}\sum_{j=0}^{k-1}\frac{u^j}{j!},\quad S_k(\lambda_r)=1/r,\quad
+ m_r=\lambda_r/3,\quad
+ h_r=\frac{\ee^{-\lambda_r}\lambda_r^{k-1}/(k-1)!}{S_k(\lambda_r)},\quad s_r=\frac1{3h_r}.
+\end{equation}
+Here $S_k$ is the survival probability of a gamma variable with shape $k$ and rate $1$, equivalently $\Pp(\Poi(u)<k)$. It is strictly decreasing on $u>0$ from $1$ to $0$, so $\lambda_r$ is unique.
+
+\begin{theorem}[Strong reduction to $r+1$ patterns]\label{th:couple}
+Suppose $1\le k_r\le C\log r$ for a fixed $C>0$ and all sufficiently large $r$. Let $A_r\sim\Gam(k_r,1)$ and $B_r=\max_{1\le i\le r}G_{r,i}$ where the $G_{r,i}\sim\Gam(k_r,3)$ and all $r+1$ gamma variables are independent (shape, rate convention). There is a coupling in which
+\begin{equation}\label{eq:strong}
+ \Pp\{J_r^{(k)}=\lceil N\max(A_r,B_r)\rceil\}=1-o(1),\qquad
+ \Ee\left|J_r^{(k)}/N-\max(A_r,B_r)\right|^p=o(1)
+\end{equation}
+for every fixed real $p>0$. With probability $1-o(1)$ the label completed last is either the all-$\Id$ pattern (represented by $A_r$) or a pattern with precisely one $D$ and otherwise $\Id$ (represented by the corresponding $G_{r,i}$), and the same label wins in the coupled experiment.
+
+In particular, writing $t\ge0$, the distribution is uniformly approximated by
+\begin{equation}\label{eq:master}
+ \sup_{t\ge0}\left|\Pp\{J_r^{(k)}/N\le t\}
+ -(1-S_k(t))(1-S_k(3t))^r\right|=o(1).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Repetition phase diagram]\label{th:phase}
+Let $c_*=1/(2-\log 3)=1.1094005248\ldots$. For $c>0$ let $a(c)>c$ be the unique solution of
+\begin{equation}\label{eq:rate}
+ a-c-c\log(a/c)=1;
+\end{equation}
+set $a(0)=1$. If $k/L\to c<\infty$, then
+\begin{equation}\label{eq:lead}
+ m_r/L\to a(c)/3,\quad s_r\to\frac{1}{3(1-c/a(c))},\qquad
+ J_r^{(k)}/(NL)\xrightarrow{\Pp}\max\{c,a(c)/3\}.
+\end{equation}
+More precisely, with $G$ a standard Gumbel variable and $Z$ standard normal:
+\begin{itemize}
+ \item If $0\le c<c_*$, then $(J_r^{(k)}/N-m_r)/s_r\Rightarrow G$. A one-$D$ pattern is last with probability tending to one.
+ \item If $c_*<c<\infty$, then $(J_r^{(k)}/N-k)/\sqrt{k}\Rightarrow Z$. The all-$\Id$ pattern is last with probability tending to one.
+ \item If $k/L\to\infty$ (with no upper bound on the sequence $k_r$), the same Gaussian conclusion and last-pattern conclusion hold.
+\end{itemize}
+In the first two cases, convergence also holds for every fixed absolute moment and for every fixed nonnegative integer ordinary moment of the displayed normalized variables. No moment convergence is asserted in the unrestricted third case.
+\end{theorem}
+
+\begin{theorem}[Two-scale crossover]\label{th:cross}
+Suppose $k=c_*L+\beta\sqrt L+o(\sqrt L)$ for a fixed $\beta\in\mathbb R$. Set
+\begin{equation}\label{eq:defd}
+ \kappa=1-\tfrac12\log 3,\qquad d=-\kappa\beta/\sqrt{c_*}.
+\end{equation}
+Then $m_r=c_*L+\tfrac12\log 3\,\beta\sqrt L+o(\sqrt L)$ and $s_r\to1/2$. On the coarse scale,
+\begin{equation}\label{eq:cross}
+ \frac{J_r^{(k)}/N-k}{\sqrt{k}}\Rightarrow \max(Z,d).
+\end{equation}
+All fixed absolute and ordinary moments converge as in Theorem~\ref{th:phase}. On the fine scale, for every fixed real $x$,
+\begin{equation}\label{eq:defective}
+ \Pp\left\{\frac{J_r^{(k)}/N-m_r}{s_r}\le x\right\}
+ \longrightarrow \Phi(d)\exp(-\ee^{-x}),
+\end{equation}
+where $\Phi$ is the standard normal CDF. This is a subprobability CDF on the real line; the remaining mass escapes to $+\infty$ on this scale. The all-$\Id$ pattern wins with limiting probability $1-\Phi(d)$; conditional on a one-$D$ pattern winning, the fine-scale completion time converges to standard Gumbel. The coarse-scale limit has an atom of mass $\Phi(d)$ at $d$ and agrees with the standard normal law above $d$.
+\end{theorem}
+
+\begin{corollary}[Fixed repetitions and prime magnitudes]\label{cor:fixed}
+For every fixed positive integer $k$, the variable
+\[
+ 3J_r^{(k)}/24^r-\log r-(k-1)\log\log r+\log((k-1)!)
+\]
+converges to standard Gumbel, with all fixed moments. In particular the source's $k=1$ law is recovered. If $k/\log r\to c<\infty$, then, in the specified iterated probability limit,
+\[
+ \frac{M_{r,T}^{(k)}}{24^r r\log 24\,\log r}\longrightarrow\max\{c,a(c)/3\}.
+\]
+If $k/\log r\to\infty$, then $M_{r,T}^{(k)}/(24^r k\log(24^r k))\to1$ in the same sense.
+\end{corollary}
+
+All index distribution statements apply to the arithmetic sample by taking the height limit first. The fixed-$r,k$ transfer of moments is proved below. The phase diagram does not assert a joint height--dimension limit or a fluctuation law for the primes themselves at the fine index scales.
+
+\section{Imported arithmetic inputs and the limiting model}\label{sec:input}
+The following are accepted from the supplied theorem collection, not reproved here.
+\begin{enumerate}
+\item \textbf{SF:} OpenAI family 020, theorem \texttt{thm:density}, as cataloged in the OpenAI number-theory section of \texttt{web/}, asserts squarefree-value density $\prod_p(1-\rho_F(p^2)/p^2)>0$ for each fixed irreducible admissible integer quartic \cite{sf}. It applies also to fixed admissible affine substitutions.
+\item \textbf{TR:} AxiomMath AX-2, as cataloged in the AxiomMath number-theory section of \texttt{web/}, gives nonvanishing of the pole-removed Dedekind zeta function of every totally real field in $\Re s>1/2$ \cite{tr}. The functional equation then gives GRH for its nontrivial zeros.
+\item \textbf{Local model:} The source \cite{base} (Theorem \texttt{th:local}; Lemmas \texttt{lem:vertical} and \texttt{lem:least}) gives the family properties above, $|\mathcal U_{r,T}|\sim c_0^rT^r$ for some $c_0>0$, $\log |\operatorname{disc}(N_{\mathbf n})|\ll_r\log(T+2)$, and joint finite-prime convergence to independent coordinate labels at each prime, with independence across primes. In this model the unramified probabilities are
+\begin{equation}\label{eq:q}
+ q_{p,C}=\frac{pB_{p,C}}{p^2-\rho_p},\qquad
+ q_{p,C}=s_C/24+O(p^{-1/2}),\qquad \sup_p q_{p,\Id}=\eta<1,
+\end{equation}
+where $\rho_p$ counts roots of $F$ modulo $p^2$ and $B_{p,C}$ counts unramified parameters modulo $p$ with splitting type $C$. A ramification label fills the probability to one. The source proves also $B_{p,C}/p\ge1/48$ for all $C$ and all sufficiently large $p$.
+\end{enumerate}
+Only the finite-prime convergence and local estimates are needed for the new distributional laws. TR will be used to strengthen the arithmetic transfer to moment convergence. The local model is a theorem about the height limit, not an assumption of independent Frobenius classes for an individual field.
+
+\begin{lemma}[Arithmetic transfer at fixed $r,k$]\label{lem:transfer}
+The distribution of $J_{r,T}^{(k)}$ converges to that of $J_r^{(k)}$ as $T\to\infty$. Likewise, for any $a>0$ and $0<\theta<1/2$, under TR,
+\[
+ \Ee\exp(a(M_{r,T}^{(k)})^\theta)\longrightarrow
+ \Ee\exp(a(M_r^{(k)})^\theta)<\infty.
+\]
+In particular every fixed polynomial moment of the prime or its index converges.
+\end{lemma}
+\begin{proof}
+In the limiting model each pattern has probability tending to a positive constant as $p\to\infty$, so it occurs infinitely often almost surely by independence. The finite-cutoff event that all patterns have appeared $k$ times depends on only finitely many primes; hence convergence follows from \eqref{eq:q}.
+
+For moment convergence, fix $r,k$. In the sample, for every sufficiently large prime $p$ at least a $\delta=48^{-r}$ fraction of all parameter vectors modulo $p$ realizes any specified pattern. Choose the fixed starting prime $p_0$ large enough for this to hold for every $p>p_0$. For $p_0<p\le y$ let $m=\pi(y)-\pi(p_0)$ and $Q_y$ be the product of these primes. The CRT gives independence in the uniform residue vector modulo $Q_y$. The fraction realizing fewer than $k$ successes is bounded above by the lower tail of $\operatorname{Bin}(m,\delta)$, which is $\ll_{r,k}(m+1)^{k-1}(1-\delta)^m$ (adjust the constant for $m<k$). For $y\le y_0=(\log T)/4$ we have $Q_y\le T^{1/2}$ for large $T$ by the prime number theorem. Each residue vector has at most $(T/Q_y+1)^r$ representatives. Counting all integer vectors in the numerator, and using $|\mathcal U_{r,T}|\sim c_0^r T^r$, bounds the probability of failure for this pattern. A union bound gives, for fixed $r,k$ and suitable $b,B>0$,
+\begin{equation}\label{eq:crt}
+ \Pp(M_{r,T}^{(k)}>y)\le B\exp[-by/\log(2+y)]\qquad(2\le y\le y_0).
+\end{equation}
+For $y>y_0$ this tail is bounded by its value at $y_0$.
+
+For any fixed $\varepsilon>0$, effective Chebotarev under Dedekind-zeta GRH \cite{lo} gives uniformly in the sampled tuples
+\[
+ \pi_{\mathbf c}(x)=\frac{|C_{\mathbf c}|}{24^r}\Li(x)
+ +O_r\bigl(\sqrt{x}\log(T+2)+\sqrt{x}\log x+\log(T+2)\bigr).
+\]
+Here the group and degree are fixed, and the discriminant bound in the local model applies. The main term dominates the error at $x=(\log(T+2))^{2+\varepsilon}$ as $T\to\infty$, so every class occurs at least $k$ times by this bound for sufficiently large $T$. Choose $\varepsilon$ with $(2+\varepsilon)\theta<1$. Integrating the tail against $g'(y)$ for $g(y)=\exp(a y^\theta)$ shows uniform integrability: up to $y_0$ use \eqref{eq:crt}, whose right-hand side decays faster than $g$ grows, and beyond $y_0$ the entire contribution is at most
+\[
+ B\exp\bigl(a(\log(T+2))^{(2+\varepsilon)\theta}-by_0/\log(2+y_0)\bigr)=o(1).
+\]
+The boundary term in the standard tail integration formula obeys the same estimate. The limiting model inherits \eqref{eq:crt} at each fixed $y$, hence has finite stretched-exponential moments. Distributional convergence and uniform integrability give the assertion. Indices are at most their primes.
+\end{proof}
+
+\section{Gamma quantiles at logarithmic shape}\label{sec:gamma}
+We give a short proof of the needed triangular-array gamma extreme-value estimates, a classical type of result (see \cite{bose}). Define
+\[
+ I(u,v)=u-v-v\log(u/v)\quad(v>0),\qquad I(u,0)=u.
+\]
+For $u\ge v\ge0$, this is nonnegative. For $a\ge1$ and $u\ge v$,
+\begin{equation}\label{eq:scale}
+ I(au,v)\ge a I(u,v),
+\end{equation}
+because the difference for $v>0$ equals $v[(a-1)(1+\log(u/v))-\log a]\ge0$. This inequality is crucial in removing the exponentially many faster labels.
+
+\begin{lemma}[Quantile and hazard]\label{lem:gamma}
+For $1\le k\le CL$, write $v=k-1$. For sufficiently large $r$, $\lambda_r>v$, $L\le\lambda_r\ll_C L$, and
+\begin{equation}\label{eq:quant}
+ I(\lambda_r,v)=L+O(\log(k+1)).
+\end{equation}
+Moreover $\lambda_r-v\gg_C L$ and $h_r$ is bounded above by $1$ and below by a positive constant depending on $C$. If $k/L\to c$, the two first limits of \eqref{eq:lead} hold. For fixed $k$,
+\[
+ \lambda_r=L+(k-1)\log L-\log((k-1)!)+o(1).
+\]
+\end{lemma}
+\begin{proof}
+For $v>0$, $\Pp(\Poi(v)=v)\gg(v+1)^{-1/2}\gg1/r$ by Stirling, so $\lambda_r>v$; the case $v=0$ is immediate. The tail includes $\ee^{-\lambda_r}$, implying $\lambda_r\ge L$. At $u=H L$ for sufficiently large fixed $H>C$, the Poisson Chernoff bound $S_k(u)\le\exp(-I(u,v))$ is smaller than $1/r$ because $I(HL,v)/L$ is uniformly greater than one for $v/L\in[0,C]$. This proves the upper bound. For $u>v$, the terms in the finite sum increase to the last one, giving
+\[
+ \ee^{-u}u^v/v!\ \le S_k(u)\le k\ee^{-u}u^v/v!.
+\]
+Stirling, with the case $v=0$ separately exact, now gives \eqref{eq:quant}. On a subsequence where $k/L\to c\in[0,C]$ and $\lambda_r/L\to a$, continuity of $I$ at $v=0$ in the homogeneous scaled variables gives $I(a,c)=1$. Thus $a=a(c)>c$, including $a(0)=1$. The strict gap holds uniformly by compactness and the preceding subsequence argument.
+
+The logarithmic hazard at $u>0$ is
+\begin{equation}\label{eq:hazard}
+ H_k(u)=-\frac{d}{du}\log S_k(u)=\left(\sum_{j=0}^{v}\frac{v(v-1)\cdots(v-j+1)}{u^j}\right)^{-1}.
+\end{equation}
+The empty product is one. If $v/u\le q<1$, the sum is between $1$ and $(1-q)^{-1}$. It is decreasing in $u$, so the hazard is nondecreasing. At $u=\lambda_r+O(1)$, if $c>0$ the sum converges by geometric domination to $1/(1-c/a(c))$; for $c=0$ its nonconstant terms sum to $o(1)$. This proves the hazard and scale limits. Finally for fixed $v$, $S_k(u)=\ee^{-u}u^v/v!(1+O_k(1/u))$; substitute $u=\lambda_r\sim L$ into $S_k(\lambda_r)=1/r$.
+\end{proof}
+
+\begin{lemma}[Gamma maximum and moments]\label{lem:max}
+For any $1\le k\le CL$, $Y_r=(B_r-m_r)/s_r$ converges to standard Gumbel with convergence of all fixed absolute and ordinary moments.
+\end{lemma}
+\begin{proof}
+In a bounded neighborhood of $\lambda_r$, $H_k(u)/h_r\to1$ uniformly. To see this without assuming a limit for $k/L$, pass to convergent subsequences and use the geometric-sum argument from Lemma~\ref{lem:gamma}. Hence, at fixed $x$,
+\[
+ r S_k(\lambda_r+x/h_r)=\exp\left(-\int_{\lambda_r}^{\lambda_r+x/h_r}H_k(u)\,du\right)\longrightarrow\ee^{-x}.
+\]
+Independence gives $\Pp(Y_r\le x)=(1-S_k(\lambda_r+x/h_r))^r\to\exp(-\ee^{-x})$.
+
+For $x\ge0$, monotonicity of the hazard yields $\Pp(Y_r>x)\le rS_k(\lambda_r+x/h_r)\le\ee^{-x}$. For some $\epsilon,b>0$ depending only on $C$, the hazard is at least $b$ throughout $[\lambda_r-\epsilon L,\lambda_r]$, by the uniform gap and \eqref{eq:hazard}. For $0\le x\le\epsilon L h_r$, integrating in reverse gives $rS_k(\lambda_r-x/h_r)\ge\ee^{b x}$, so $\Pp(Y_r\le-x)\le\exp(-\ee^{b x})$. For larger $x$ up to $\lambda_r h_r=O(L)$ use monotonicity and this estimate at $\epsilon L h_r\gg L$; beyond $\lambda_r h_r$ the event is impossible. These bounds imply uniform integrability of every fixed power of $|Y_r|$ and yield the moment assertion. They also imply $\Pp(B_r\le m_r-\sqrt L)\le\exp(-\exp(b'\sqrt L))$ for some $b'>0$ and all large $r$.
+\end{proof}
+
+\section{Strong rare-pattern reduction}\label{sec:couple}
+We now prove Theorem~\ref{th:couple} in the prime-dependent limiting model. For a pattern $\mathbf c$, let $s(\mathbf c)=\prod_i s_{c_i}$, so its limiting per-prime probability is $s(\mathbf c)/N$. A pattern with $h$ nonidentity coordinates has $s(\mathbf c)\ge3^h$. Let $\calB_r$ be the $r$ patterns having one $D$ and otherwise $\Id$, and add the unique all-$\Id$ pattern to obtain $\mathcal R_r$.
+
+\paragraph{Step 1: couple all rare labels through a long deterministic horizon.}
+For $p>r^6$, \eqref{eq:q} and multiplication of $r$ relative factors yield, uniformly over every pattern,
+\begin{equation}\label{eq:rel}
+ q_{p,\mathbf c}=\frac{s(\mathbf c)}N(1+O(r^{-2})).
+\end{equation}
+For $p\le r^6$, the probability of any rare label is at most $(r+1)\eta^{r-1}$. Consider independent rate-$1$ and rate-$3$ Poisson processes on the rescaled time axis $t=j/N$, one for each rare label. On each bin $((j-1)/N,j/N]$ the total number of their arrivals is Poisson with mean $u_r=(1+3r)/N$. A single independent categorical draw with probabilities $s(\mathbf c)/N$ for rare labels (and one blank outcome) is within $O(u_r^2)$ total variation of the vector of process counts: probabilities of zero and of a given single count differ in total by $O(u_r^2)$, and the probability of two or more is $O(u_r^2)$. At late primes the actual rare-category law is within an additional $O(r^{-2}u_r)$ by \eqref{eq:rel}, even when all other patterns or ramification are pooled into the blank. Early primes contribute at most $r^6((r+1)\eta^{r-1}+u_r)$ in total.
+
+Take a deterministic horizon of $n_H=\lceil NHL\rceil$ prime indices with fixed $H>0$. Couple each bin by a maximal coupling and take the product of these couplings; actual rare draws are independent across primes by the local model. The rest of each actual pattern may be sampled conditionally given its rare-category label, preserving the full original law. The probability of any mismatch in the horizon is bounded by
+\begin{equation}\label{eq:tvcost}
+ O(r^6((r+1)\eta^{r-1}+u_r)+n_H(u_r^2+r^{-2}u_r))=O_H(L/r)+o(r^{-2}).
+\end{equation}
+Thus all rare counts match their respective process counts at every bin boundary with high probability. This does not require a total-variation approximation of the $5^r$-label distribution.
+
+\paragraph{Step 2: all other patterns finish well before the rare maximum.}
+Let $t_0=m_r-\sqrt L$ and $n_0=\lfloor Nt_0\rfloor$. This is positive for large $r$. Each pattern count is a sum of independent (not necessarily identically distributed) Bernoulli variables. By \eqref{eq:rel}, discarding the early primes, its mean is at least
+\[
+  (n_0-r^6)(1-O(r^{-2}))s(\mathbf c)/N
+   \ge 0.9\,\frac{s(\mathbf c)}3\lambda_r.
+\]
+For $v=k-1$, the probability of at most $v$ successes is bounded by $\exp(-I(\mu,v))$ whenever the mean $\mu\ge v$; this follows by the exponential Markov inequality and $1+x\le\ee^x$, including $v=0$ by a limit. Every pattern outside $\mathcal R_r$ with $h=1$ has $s(\mathbf c)\ge6$, and those with $h\ge2$ have $s(\mathbf c)\ge3^h$. Their means thus exceed $\lambda_r>v$. Equations \eqref{eq:quant} and \eqref{eq:scale} give for large $r$ a failure probability at most $r^{-0.8s(\mathbf c)/3}$. There are at most $(4r)^h$ patterns at level $h$. Since $3^{h-1}\ge1.5h$ for $h\ge2$, the union bound is
+\begin{equation}\label{eq:union}
+ 3r\,r^{-1.6}+\sum_{h=2}^r(4r)^h r^{-0.8\cdot3^{h-1}}
+ \le 3r^{-0.6}+\sum_{h=2}^r(4r^{-0.2})^h=O(r^{-0.4}).
+\end{equation}
+Hence all these patterns are complete by $n_0$ except on an event of polynomially small probability. By Lemma~\ref{lem:max}, $B_r>t_0$ with probability $1-\exp(-\exp(\Omega_C(\sqrt L)))$ or greater. On the event of matched counts, the rare completion bin is therefore strictly after $n_0$.
+
+\paragraph{Step 3: truncate with quantitative tails and remove the truncation.}
+Write $X_r=J_r^{(k)}/N$ and $W_r=\max(A_r,B_r)$. We show that for $H$ sufficiently large (depending on $C$), and all $t\ge HL$, both upper tails satisfy
+\begin{equation}\label{eq:far}
+ \Pp(X_r>t)+\Pp(W_r>t)\le K\exp(-b t)
+\end{equation}
+with positive absolute $b,K$ for large $r$. In the arithmetic model the mean count by $\lfloor Nt\rfloor$ is at least $0.9\,t s(\mathbf c)$, ignoring early primes. For $t\ge HL$ choose $H$ large enough that this is at least $4k$. Then $I(\mu,v)\ge\mu/4$ (also when $v=0$), giving tail at most $\exp(-0.2t3^h)$ at level $h$, including $h=0$. Summing over $h$, use $3^h\ge h+1$ and $\log(4r)\le0.1t$ for $H$ large; the sum is at most $\ee^{-0.2t}\sum_{h\ge0}\ee^{-0.1th}$. The same bound for $W_r$ follows from Poisson counts with means $t$ and $3t$, or by restricting the union bound to $\mathcal R_r$. This proves \eqref{eq:far}.
+
+Combining \eqref{eq:tvcost}, \eqref{eq:union}, the lower tail of $B_r$, and \eqref{eq:far}, the event on which the maximum is attained by a rare label, within the horizon, and is correctly coupled has complement of probability $O_C(r^{-\zeta})$ for some $\zeta>0$. On this event $J_r^{(k)}=\lceil NW_r\rceil$. Indeed the rare processes have no multiple arrivals in a bin on the matched event, so the winning label agrees as well. If the maximum lies exactly on a boundary the ceiling convention still gives the correct first index (such equalities have probability zero).
+
+The pointwise difference on the good event is at most $1/N$. On its complement with both variables at most $HL+1$ the $p$th power of the difference is $O_{C,p}(L^p)$; its expectation tends to zero since the complement is polynomially small. For the rest, \eqref{eq:far} and the tail integration formula bound the expectation by $O_{C,p}(L^p\ee^{-bHL})$ up to a harmless polynomial factor. This proves \eqref{eq:strong}, using the same coupling for every fixed $p$.
+
+Finally $W_r$ has CDF $(1-S_k(t))(1-S_k(3t))^r$. Its density is bounded by $1+3r$ since a gamma variable of integer shape and rate $\nu$ has density at most $\nu$ (it is a convolution of exponential densities). Rounding by $1/N$ thus changes any CDF value by at most $(1+3r)/N$. This and the coupling prove \eqref{eq:master} uniformly in $t$.
+\qed
+
+\section{Derivation of the phase diagram}\label{sec:phase}
+\begin{proof}[Proof of Theorem~\ref{th:phase} for finite $c$]
+The quantile and scale limits are in Lemma~\ref{lem:gamma}. By Lemma~\ref{lem:max}, $B_r=m_r+O_{\Pp}(1)$; by the mean and variance of $A_r$, $A_r=k+O_{\Pp}(\sqrt{k})$. Consequently the leading-scale limit follows from the strong coupling. At $c>0$, comparison of $a(c)$ with $3c$ is equivalent, by monotonicity of $I(u,c)$ for $u>c$, to comparison of $I(3c,c)=c(2-\log 3)$ with $1$. Thus $a(c)/3>c$ exactly for $0<c<c_*$, and the inequality holds also at $c=0$.
+
+For $c<c_*$, the means of the competing times are separated by a positive multiple of $L$. More precisely $m_r-\sqrt L-k\gg L$; the probability $A_r>m_r-\sqrt L$ is $O(r^{-\delta})$ for some $\delta>0$ by the Poisson Chernoff bound (use the continuity and positivity of $I((m_r-\sqrt L)/L,(k-1)/L)$). The lower tail bound for $B_r$ in Lemma~\ref{lem:max} then gives $\Pp(A_r>B_r)=O(r^{-\delta'})$. In fact $\Ee|\max(A_r,B_r)-B_r|^p=o(1)$ for every fixed $p>0$, by bounding this difference by $HL$ on the exceptional event up to that horizon and using \eqref{eq:far} beyond it. The coupling and Lemma~\ref{lem:max} prove the Gumbel and moment conclusions, since $s_r$ is bounded above and below.
+
+For $c>c_*$ finite, choose a constant $t_*$ strictly between $a(c)/3$ and $c$. The upper Gumbel tail estimate from Lemma~\ref{lem:max} gives $\Pp(B_r>t_*L)=O(r^{-\delta})$. The lower gamma tail $\Pp(A_r<t_*L)$ is also $O(r^{-\delta'})$ by the upper-tail Chernoff bound for $\Poi(t_*L)$ (or the gamma moment-generating function). Therefore the max equals $A_r$ except on a polynomially small event, and the same argument with \eqref{eq:far} controls its $L^p$ difference. The CLT for sums of $k$ independent unit-rate exponentials gives $(A_r-k)/\sqrt{k}\Rightarrow Z$, with moments: the centered exponential has a moment-generating function in a neighborhood of zero, and the normalized sum has uniformly bounded moment-generating functions at fixed sufficiently small positive and negative arguments. This implies uniform integrability of all fixed powers. The strong coupling then proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of the unrestricted Gaussian regime]
+Assume $k/L\to\infty$. The earlier full-horizon coupling is not needed. Set $n=\lfloor N(k+x\sqrt k)\rfloor$ for a fixed real $x$. The all-$\Id$ count $U(n)$ is a sum of independent Bernoulli variables. For $p>r^6$, the sharper version of \eqref{eq:rel} is $q_{p,\Id^r}=N^{-1}(1+O(rp^{-1/2}))$, uniformly, by multiplying the individual local estimates. Since $p_j\ge j$,
+\begin{align*}
+ \Ee U(n)&=n/N+O(r^6(\eta^r+1/N))+O\left(\frac rN\sum_{j=1}^n j^{-1/2}\right)\\
+ &=k+x\sqrt k+o(\sqrt k).
+\end{align*}
+This uses $r/\sqrt N\to0$ and is valid for arbitrarily large $k$. Each summand has success probability at most $\eta^r$, so the variance is asymptotic to the mean and thus to $k$. Bounded summands and diverging variance imply the triangular-array Lindeberg CLT. Hence $\Pp(U(n)\ge k)\to\Phi(x)$.
+
+All other patterns have $h\ge1$. Their means by $n$ are at least $0.9k3^h$ for large $r$, by \eqref{eq:rel}. Since $I(\mu,k-1)\ge0.2\mu$ when $\mu\ge2.7 k$, the union bound over other patterns is at most
+\[
+ \sum_{h=1}^r (4r)^h\exp(-0.18k3^h)=o(1)
+\]
+using $3^h\ge 3h$ and $k/L\to\infty$. This proves the Gaussian law. For the winner assertion, at time $\lfloor0.99Nk\rfloor$, the same mean lower bound and union estimate hold, while the all-$\Id$ count has mean $0.99k+o(\sqrt k)$ and variance $O(k)$. Chebyshev shows it has not reached $k$ with high probability. Thus the all-$\Id$ pattern is last with high probability.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:cross}]
+Near the threshold, $\lambda_r/L\to3c_*$ and $k/L\to c_*$. In \eqref{eq:quant}, replacing $v=k-1$ by $k$ changes $I$ by $O(1)$ (its derivative with respect to the second argument is $\log(v/u)$, bounded in this neighborhood). The equation is therefore $I(3m_r,k)=L+O(\log L)$. At $(m,k)=(c_*L,c_*L)$ the value is $L$; the derivatives with respect to $m,k$ are respectively $2$ and $-\log 3$. Since the first derivative stays bounded away from zero and $k-c_*L=O(\sqrt L)$, the mean-value theorem first implies $m_r-c_*L=O(\sqrt L)$. Taylor expansion with second derivatives $O(1/L)$ now yields
+\[
+ 2(m_r-c_*L)-(\log 3)(k-c_*L)=O(\log L),
+\]
+which is the stated expansion and $(m_r-k)/\sqrt k\to d$. The hazard limit is $1-c_*/(3c_*)=2/3$, hence $s_r\to1/2$.
+
+By independence of $A_r$ and $B_r$ and the gamma CLT and maximum lemma,
+\[
+ \left(\frac{A_r-k}{\sqrt k},\frac{B_r-m_r}{s_r}\right)\Rightarrow(Z,G)
+\]
+with independent coordinates. In particular $(B_r-k)/\sqrt k\to d$ in probability and in each fixed $L^p$, proving the coarse-scale law and moment convergence for the maximum, and therefore also for the arithmetic index by \eqref{eq:strong}. For the fine scale, at cutoff $m_r+s_r x$ the first coordinate's CDF converges to $\Phi(d)$, and the second coordinate's to $\exp(-\ee^{-x})$. Multiplying and applying \eqref{eq:master} proves \eqref{eq:defective}.
+
+The event $A_r>B_r$ has limiting probability $\Pp(Z>d)=1-\Phi(d)$, since the limiting comparison has no equality mass. Jointly, the event $A_r<B_r$ and $(B_r-m_r)/s_r\le x$ has limiting probability $\Phi(d)\exp(-\ee^{-x})$ by the joint convergence and independence (the boundary $Z=d$ or $G=x$ has probability zero). Transfer through the coupling proves the winner and conditional fine-scale laws. At the coarse scale the limit CDF is $0$ for $y<d$ and $\Phi(y)$ for $y\ge d$; weak convergence is interpreted at continuity points, with \eqref{eq:defective} describing the atom's finer structure.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:fixed}]
+The fixed-$k$ expansion in Lemma~\ref{lem:gamma} and $s_r\to1/3$ give the Gumbel statement. In each case $J_r^{(k)}$ divided by the deterministic leading scale tends in probability to a positive constant. Since $p_j\sim j\log j$, if $J_r^{(k)}/(NL)\to b>0$ then $p_{J_r^{(k)}}/(N r\log24\,L)\to b$. In the unrestricted Gaussian regime $J_r^{(k)}/(Nk)\to1$, giving the second prime-scale claim by the same argument. Lemma~\ref{lem:transfer} yields the iterated arithmetic statements.
+\end{proof}
+
+\section{Interpretation and computational checks}
+The new transition has a simple arithmetic cause. The completely split pattern is uniquely rare, with limiting density $24^{-r}$. The next rarest patterns have density $3\cdot24^{-r}$ and multiplicity $r$. For a single required observation the multiplicity dominates. When $k$ grows, the time to collect $k$ copies of the unique pattern is approximately $24^r k$, while the maximum of the faster $r$ waiting times is approximately $24^r a(c)\log r/3$. Equality of these scales gives exactly $c_*$. At criticality the unique pattern still has fluctuations of order $24^r\sqrt{\log r}$, whereas the group of next-rarest patterns fluctuates on the much finer scale $24^r$. The resulting limiting law is not itself a Gumbel or a Gaussian distribution.
+
+For instance, at $\beta=0$ the coarse-scale variable converges to $\max(Z,0)$: probability $1/2$ accumulates at zero, with the other half a positive Gaussian tail. Its mean is $1/\sqrt{2\pi}$ and its variance is $1/2-1/(2\pi)$. More generally, if $V=\max(Z,d)$ and $\phi$ is the standard normal density, its first two moments are
+\[
+ \Ee V=d\Phi(d)+\phi(d),\qquad
+ \Ee V^2=d^2\Phi(d)+d\phi(d)+1-\Phi(d).
+\]
+Theorem~\ref{th:cross} and fixed-height-limit moment transfer thus give explicit leading expected delays and variance in the critical window, in addition to the distributional laws. In particular, the iterated expectation of $J_{r,T}^{(k)}/N$ is $k+\sqrt k\,(d\Phi(d)+\phi(d)+o(1))$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.91\linewidth]{phase_diagram.pdf}
+\caption{Leading rescaled completion time, with the two competitors and the transition. The identity-pattern mean is $c$; the one-$D$ extreme is $a(c)/3$. The heavier curve is their maximum. Calculated from the scalar rate equation, not fitted to data.}
+\label{fig:phase}
+\end{figure}
+
+The included Python script computes the gamma quantiles and exact reduced-model CDF \eqref{eq:master} (using stable Poisson-tail functions), compares them with their limiting laws, and verifies the crossover and rate-function constants. Its table includes logarithmic dimensions far beyond those for which explicit enumeration of $5^r$ labels would be feasible. These computations evaluate the independent gamma comparison model, not a finite-height sample of number fields, and are not proofs of the asymptotic statements.
+
+\section{Scope, prior art, and further research}
+The source \cite{base} treats one occurrence per pattern and establishes the necessary arithmetic product law. The squarefree-value theorem \cite{sf} and totally real ERH theorem \cite{tr} are explicitly imported from the web catalog. No other result from the Anthropic, OpenAI or AxiomMath catalogs is needed. In particular, the gamma maximum estimates and Poisson coupling here are elementary once the arithmetic product law is available; the work does not rely on a new analytic number theory input.
+
+The gamma extreme-value theory for varying shape is established in the literature \cite{bose}, and multiple-collection and nonuniform coupon-collector problems are classical (see, for instance, \cite{siblings}). Those results should not be relabeled as discoveries. The specific proposed contribution is the strong two-competitor reduction for the prime-dependent arithmetic model, the exact repetition threshold, the coexistence of the two fluctuation scales, the crossover winner probabilities and the unrestricted high-repetition Gaussian regime. A targeted literature check located gamma extreme-value and generalized coupon-collector work; it did not certify that this exact arithmetic theorem is absent from all prior work. The proof is a candidate new consequence under the supplied assumptions, not a claim of resolving a famous independent conjecture. No Lean formalization or independent refereeing is claimed.
+
+Possible extensions include a general product alphabet with unique minimum weight and a gap $b>2$ to the second smallest weight, which suggests a threshold $1/(b-1-\log b)$ with the number of next-rarest labels changing the fine centering. When the second smallest weight is exactly twice the minimum, multiple Hamming levels can compete at small repetition counts, requiring different analysis. Other directions are quantitative joint $T,r$ limits (requiring uniform squarefree-value estimates not supplied by SF), nonuniform repetition demands for distinct splitting patterns, and analogous laws in other Galois families. None of these is asserted here as a proved arithmetic theorem.
+
+\begin{thebibliography}{9}
+\bibitem{base} ProveIt, \emph{A Gumbel law for collecting all simultaneous prime-splitting patterns}, source in the package \texttt{prime\_splitting\_gumbel\_research}, retrieved 1 December 2026. Blob SHA \texttt{41d0ab9b1e8bf820622dd57994916fe9cfb1dba2} (see source manifest for exact SHA). \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/prime_splitting_gumbel_research/prime_splitting.tex}{Repository source}.
+\bibitem{sf} OpenAI/math, family 020, \emph{Squarefree values of quartics and power-free values of polynomials}, 24 September 2026, theorem \texttt{thm:density}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/020-squarefree-quartics-and-power-free/020.1-squarefree-values-of-quartics-and-power.md}{Catalog statement}. Pinned upstream commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{tr} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, AX-2, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/axiommath/number-theory/erh-totally-real/statements.md}{catalog statement}. Pinned upstream commit \texttt{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}.
+\bibitem{lo} J. C. Lagarias and A. M. Odlyzko, Effective versions of the Chebotarev density theorem, in \emph{Algebraic Number Fields}, Academic Press, 1977, pp. 409--464. See also J.-P. Serre, Quelques applications du th\'eor\`eme de densit\'e de Chebotarev, \emph{Publ. Math. IH\'ES} 54 (1981), 123--201.
+\bibitem{bose} A. Bose, A. Dasgupta and K. Maulik, Maxima of Dirichlet and triangular arrays of gamma variables, \emph{Statistics \& Probability Letters} 78 (2008), 2811--2820. \url{https://arxiv.org/abs/0803.3518}.
+\bibitem{siblings} A. V. Doumas and V. G. Papanicolaou, The Siblings of the Coupon Collector, \emph{Theory of Probability and Its Applications}, \url{https://doi.org/10.1137/S0040585X97T988733}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,333 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.03in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{microtype,booktabs,enumitem}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}\lhead{Nearly Euclidean hyperbolicity cones}\rhead{Research note}\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{nosep,leftmargin=*}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PSD}{\mathbb S_+}
+\newcommand{\Sym}{\mathbb S}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\intt}{\operatorname{int}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\newcommand{\B}{\mathbb B}
+\newcommand{\lam}{\lambda_{\min}}
+\newcommand{\sdpr}{\operatorname{rank}_{\mathrm{psd}}}
+\title{\textbf{Nearly Euclidean hyperbolicity cones\protect\\without semidefinite lifts}\protect\\[4pt]\large A fixed-degree, centrally symmetric, uniformly convex strengthening\protect\\ of the claimed counterexample to the Projected Lax Conjecture}
+\author{Research note prepared with AI assistance}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the nonliftable hyperbolicity cone of OpenAI result family 095.1, we prove a general geometric transfer theorem. Starting from any degree-$d$ hyperbolic polynomial in $n$ variables whose cone has no finite semidefinite lift, we construct degree-$4d$ hyperbolic polynomials in $n+1$ variables whose compact sections are centrally symmetric, uniformly convex, and arbitrarily close to the Euclidean unit ball, yet have no finite semidefinite lift. Their normalized coefficients converge to those of a power of the Lorentz quadratic. The construction is a quadratic spectral substitution: its roots split into explicit quadratic pairs, while an exposed point retains the original cone as its tangent cone. The transfer preserves finite liftability in both directions, with explicit matrix-size overheads. The polar bodies also have no finite lift, and have $C^{1,1}$ boundaries. A finite-slack compactness argument proves that every fixed matrix size is excluded by a sufficiently accurate approximation, including in every neighborhood of the distinguished boundary point. The analytic and algebraic transfer proofs are given in detail. This is a conditional extension of the adopted repository theorem; priority and independent verification of that input are not claimed.
+\end{abstract}
+
+\section{Statement and scope}
+Let $\B_n=\{x\in\R^n:\norm{x}\le1\}$, with the Euclidean norm. A \emph{size-$r$ semidefinite lift} of a set $C$ means an exact representation
+\[
+ C=\{x:\exists z\in\R^k,\ A_0+\textstyle\sum_i x_i A_i+\sum_j z_j B_j\succeq0\},
+ \qquad A_i,B_j\in\Sym^r.
+\]
+The number of auxiliary variables is unrestricted; taking a closure of the projection is not allowed. Affine equalities can be imposed in an extended formulation; for a full-dimensional output they may be eliminated by affine parametrization, without increasing the matrix size. A finite lift is the same as a spectrahedral shadow. For a compact convex body containing the origin in its interior, write $C^\circ=\{y:\ip{x}{y}\le1\ \forall x\in C\}$. We use the closed tangent cone $T_a C=\cl\{t(x-a):t\ge0,\ x\in C\}$.
+
+\paragraph{Adopted input.} The theorem in \cite{openai095} asserts the existence of a real homogeneous hyperbolic polynomial $p$ with a closed hyperbolicity cone $K$ having no finite semidefinite lift. This is precisely the claim catalogued in \cite{provecatalog} as 095.1. The separate 095.2 example, which is not itself a spectrahedron, is \emph{not} a sufficient input: 095.3 gives that example a finite lift. We assume 095.1 as requested, not a new verification of it. The following theorem is a transformation valid for \emph{every} such $p$, including ones not explicitly available by coefficients.
+
+\begin{theorem}[Fixed-degree near-ball obstruction]\label{thm:main}
+Let $p$ be a real homogeneous polynomial of degree $d\ge1$ on $\R^n$, hyperbolic in a direction $e$, with $K=K(p,e)$ having no finite semidefinite lift. For each $0<\epsilon<1$ there is a homogeneous polynomial $P_\epsilon(t,y)$ of degree $4d$, hyperbolic with respect to $(1,0)$, such that its cone is
+\[
+ K(P_\epsilon,(1,0))=\{(t,ty):t>0,\ y\in C_\epsilon\}\ \cup\ \{(0,0)\},
+\]
+where $C_\epsilon\subset\R^n$ is a compact convex body satisfying:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $C_\epsilon=-C_\epsilon$ and $(1-\epsilon)\B_n\subset C_\epsilon\subset\B_n$.
+\item For $x,y\in C_\epsilon$, $0\le\theta\le1$, and $w=(1-\theta)x+\theta y$,
+\begin{equation}\label{eq:strong}
+ w+\frac{\theta(1-\theta)}4\norm{x-y}^2\B_n\subset C_\epsilon.
+\end{equation}
+\item There is a boundary point $a_\epsilon$ with $T_{a_\epsilon}C_\epsilon$ linearly isomorphic to $K$. Consequently every cap $C_\epsilon\cap(a_\epsilon+\rho\B_n)$, $\rho>0$, has no finite semidefinite lift, nor does $C_\epsilon$ or its homogenizing cone.
+\item $P_\epsilon$ can be scaled so that coefficientwise
+\begin{equation}\label{eq:coefflimit}
+ P_\epsilon(t,y)\longrightarrow (t^2-\norm y^2)^{2d}\qquad(\epsilon\downarrow0).
+\end{equation}
+\item $C_\epsilon^\circ$ is a centrally symmetric semialgebraic convex body with $C^{1,1}$ boundary, satisfies
+$\B_n\subset C_\epsilon^\circ\subset(1-\epsilon)^{-1}\B_n$, and has no finite semidefinite lift.
+\end{enumerate}
+\end{theorem}
+
+Here $C^{1,1}$ means continuously differentiable in local graph coordinates with locally Lipschitz first derivatives. We do not assert that $C_\epsilon$ itself has a differentiable boundary: the nonsmooth tangent cone is essential to this method. Nor do we assert that the polar is a hyperbolicity section. Since $n,d$ are fixed by the adopted input, the size of the body and the degree of its defining hyperbolic polynomial do not grow with the requested accuracy $\epsilon$.
+
+\begin{theorem}[Finite tests and robust size obstruction]\label{thm:robust}
+If $C$ is any compact full-dimensional convex body with no finite semidefinite lift, then for every $r\ge1$ there are finitely many $x_i\in C$ and unit vectors $u_j$ such that the nonnegative matrix
+\[
+ M_{ij}=h_C(u_j)-\ip{x_i}{u_j},\qquad h_C(u)=\max_{x\in C}\ip{x}{u},
+\]
+has positive semidefinite rank greater than $r$. Moreover there is a number $\eta_r(C)>0$ such that no compact convex body with a size-$r$ lift lies within Hausdorff distance $\eta_r(C)$ of $C$. Both assertions apply to $C_\epsilon$, its polar, and every cap in Theorem~\ref{thm:main}(iii).
+\end{theorem}
+The number $\eta_r(C)$ is not claimed explicit or uniform as $\epsilon\downarrow0$. The ball itself has a small semidefinite representation, so any contrary uniform claim for the constructed family would be false.
+
+\begin{theorem}[A two-way reduction of lift size]\label{thm:transfer}
+The construction of Theorem~\ref{thm:main} is defined for every hyperbolic seed $p$, without a nonliftability assumption. Let $s(S)$ denote the least finite semidefinite lift size of a set $S$, with $s(S)=+\infty$ if none exists. For its seed cone $K$ and the symmetric body $C_\epsilon$ one has
+\begin{equation}\label{eq:sizecompare}
+ s(K)\le s(C_\epsilon)+n+2,
+ \qquad s(C_\epsilon)\le 2s(K)+2n+2.
+\end{equation}
+In particular, finite liftability is equivalent for the original cone and the near-Euclidean body. The nonsymmetric intermediate body $W_\delta$ satisfies $s(K)\le s(W_\delta)+n+2$ and $s(W_\delta)\le s(K)+n+1$.
+\end{theorem}
+
+\section{Semidefinite lifts: a finite-slack proof of closure}
+\label{sec:closure}
+We first give an elementary compactness mechanism for liftability and tangent cones. This is in the spirit of the cone-factorization theorem of Gouveia, Parrilo and Thomas \cite{gpt}, but we include the required argument because closure of projections cannot simply be assumed in an exact lift problem.
+
+For a finite nonnegative matrix $M$, a size-$r$ PSD factorization is a collection of $A_i,B_j\in\PSD^r$ with $M_{ij}=\tr(A_iB_j)$. Its least such size is $\sdpr(M)$.
+
+\begin{lemma}[Uniform normalization]\label{lem:normal}
+Suppose $0\le M_{ij}\le L$ and $\sdpr(M)\le r$. The factors can be chosen with $0\preceq A_i\preceq r I_r$ and $0\preceq B_j$, $\tr B_j\le L$. These bounds are independent of the number of rows and columns.
+\end{lemma}
+\begin{proof}
+Compress the factors to the span $W$ of the ranges of all row factors. The traces are unchanged and $k=\dim W\le r$. If $k=0$, use zero factors. Otherwise the convex hull of the compressed $A_i$ contains a positive definite matrix (their average is positive definite on $W$). Choose $S$ in this compact convex hull maximizing $\det S$; it is positive definite. Differentiating $\log\det((1-t)S+t A_i)$ at $t=0+$ gives $\tr(S^{-1}A_i)\le k$. Replace $A_i$ by $S^{-1/2}A_i S^{-1/2}$ and $B_j$ by $S^{1/2}B_j S^{1/2}$. The row factors are positive semidefinite of trace at most $k$, hence bounded above by $kI_k$. The column factors have trace $\tr(SB_j)$ in the original coordinates, a convex combination of entries of column $j$, at most $L$. Pad both by zeros up to size $r$.
+\end{proof}
+In particular, the set of nonnegative matrices of a given finite shape and PSD rank at most $r$ is closed: apply Lemma~\ref{lem:normal} to a convergent sequence, take a convergent subsequence of the bounded factors, and pass to traces.
+
+\begin{lemma}[Slack criterion]\label{lem:slack}
+For a compact full-dimensional convex body $C\subset\R^n$, the following are equivalent:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $C$ has a size-$r$ semidefinite lift;
+\item every finite slack matrix $[h_C(u_j)-\ip{x_i}{u_j}]$, for $x_i\in C$ and unit $u_j$, has PSD rank at most $r$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Assume (a). Write a lifted pencil $L(x,z)$. Among its feasible values choose one of maximum rank and let $W$ be its range. Every feasible value is supported on $W$: otherwise the average of these two feasible PSD matrices has greater rank, since the kernel of the sum of PSD matrices is the intersection of the kernels. Enforce the affine equations that all blocks outside $W$ vanish, compress to $W$, and parameterize this affine space. The compressed pencil now has a strictly feasible value. In the zero-rank case the feasible set would be an affine space and its projection could not be a bounded full-dimensional body in positive dimension.
+
+For a unit vector $u$, the maximum of $\ip{u}{x}$ over the compressed formulation is finite and attained because $C$ is compact and projection is exact. The usual strict-feasibility semidefinite duality theorem yields a PSD matrix $B_u$ with
+\begin{equation}\label{eq:dualcert}
+ h_C(u)-\ip{u}{x}=\tr(B_u L_W(x,z))
+\end{equation}
+on the affine parameter domain. Indeed the dual constraints cancel all coefficients of the free affine parameters and the dual optimum matches the primal value. Choose a feasible lift for each $x_i$, put $A_i=L_W(x_i,z_i)$, and pad the factors to size $r$. This proves (b).
+
+Conversely, choose countable dense sequences $x_i\in C$, $u_j\in S^{n-1}$. The slack entries are bounded by $\operatorname{diam}(C)$. By (b), each initial square submatrix has factors, and Lemma~\ref{lem:normal} bounds them independently of its size. A diagonal subsequence gives PSD factors $A_i,B_j\in\Sym^r$ for all indices, with the row factors uniformly bounded. Consider
+\begin{equation}\label{eq:infinite}
+ \mathcal L=\{(x,A):A\succeq0,\ \tr(AB_j)=h_C(u_j)-\ip{x}{u_j}\text{ for all }j\}.
+\end{equation}
+The affine equations in $(x,A)$ are equivalent to finitely many of them by finite dimensionality (use a basis of the coefficient vectors including their constants). For every $(x,A)\in\mathcal L$, nonnegativity of traces and continuity of $h_C$ yield all the supporting halfspace inequalities, hence $x\in C$. Conversely, for any $x\in C$, take a sequence $x_{i_k}\to x$ and a convergent subsequence of the bounded $A_{i_k}$. The limit $A$ satisfies all equations and is PSD. Thus the projection is exactly $C$. The affine equation space projects onto all of $\R^n$, since it projects onto the full-dimensional body $C$. Choose an affine section of this linear projection and parameterize the kernel. The constraint $A\succeq0$ then becomes a size-$r$ affine pencil in $x$ and auxiliary variables. This proves (a).
+\end{proof}
+
+\begin{proposition}[Hausdorff closure at fixed matrix size]\label{prop:closed}
+Let compact convex bodies $C_k$ with size-$r$ semidefinite lifts converge in Hausdorff distance to a compact full-dimensional convex body $C$. Then $C$ has a size-$r$ lift.
+\end{proposition}
+\begin{proof}
+For any finite choice $x_i\in C$, choose $x_i^{(k)}\in C_k$ converging to $x_i$. For fixed unit directions $u_j$, the support functions satisfy $|h_{C_k}(u_j)-h_C(u_j)|\le d_H(C_k,C)$. Thus the finite slack matrices of $C_k$ converge to the chosen one of $C$. The approximating bodies are full-dimensional for all sufficiently large $k$: a fixed affinely independent simplex in $C$ has approximating affinely independent vertices in $C_k$. Apply Lemma~\ref{lem:slack} to these $C_k$, the closedness after Lemma~\ref{lem:normal}, and then Lemma~\ref{lem:slack} to $C$. 
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:robust}]
+Failure of Lemma~\ref{lem:slack}(a) implies failure of (b), providing a finite matrix for every $r$. Proposition~\ref{prop:closed} rules out a sequence of size-$r$ bodies approaching $C$, so the distance to that class is positive. More concretely, for the finite witness $M$, let $\tau>0$ be its distance in entrywise maximum norm to the closed set of matrices of the same shape with PSD rank at most $r$. If $d_H(C,C')<\tau/2$, each $x_i$ has a point $x_i'$ in $C'$ with distance less than $\tau/2$, and the support-function change is less than $\tau/2$. The resulting slack matrix differs by less than $\tau$, excluding a size-$r$ lift of $C'$. One may also decrease the cutoff to ensure that $C'$ is full-dimensional.
+\end{proof}
+
+\begin{proposition}[Tangent cones inherit liftability]\label{prop:tangent}
+If a compact full-dimensional convex body $C\subset\R^n$ has a finite semidefinite lift, then $T_a C$ has a finite semidefinite lift at every $a\in C$.
+\end{proposition}
+\begin{proof}
+Suppose $C$ has a size-$r$ lift. The compact sets $E_k=k(C-a)\cap\B_n$, $k=1,2,\ldots$, have lifts of size at most $r+n+1$: use the original pencil after the affine change of variables and the ball block $\left(\begin{smallmatrix}1&x^T\\x&I_n\end{smallmatrix}\right)\succeq0$. They are full-dimensional (small positive multiples of an interior ball of $C-a$ lie in $\B_n$). They increase with $k$ and their union is dense in $T_a C\cap\B_n$: approximate a tangent vector by vectors in the conic hull, rescale to norm at most one if necessary, and use convexity and $0\in C-a$ to absorb each scaling into an integer $k$. Compactness and the increasing property imply Hausdorff convergence to $D=T_a C\cap\B_n$. Proposition~\ref{prop:closed} gives a finite lift $D=\{x:\exists z, A_0+L(x,z)\succeq0\}$ with $L$ linear. Homogenize it by
+\[
+ \{x:\exists t\ge0,z,\ tA_0+L(x,z)\succeq0\}.
+\]
+For $t>0$ this projects exactly to positive multiples of $D$. If $t=0$ is feasible for $(x,z)$, choose a feasible $(x_*,z_*)$ for $D$; then $x_*+s x\in D$ for every $s\ge0$, which forces $x=0$ by boundedness. Zero is feasible, so the displayed set is precisely $T_a C$. A scalar block enforces $t\ge0$ and finishes the finite lift. No closure of an arbitrary projected spectrahedron is taken in this argument.
+\end{proof}
+
+\section{A quadratic hyperbolic compactification}
+\label{sec:quadratic}
+Scale the direction and choose a Euclidean structure so that $\norm e=1$. Divide $p$ by $p(e)$, making $p(e)=1$. Write $x=se+u$ with $u\perp e$. Denote the $d$ real roots of $p(ze-u)$ by $\lambda_i(u)$, in increasing order, with multiplicity. By homogeneity, for $b\ge0$,
+\[
+ p(ae+b u)=\prod_{i=1}^d(a+b\lambda_i(u)),
+ \qquad \lambda_i(-u)=-\lambda_{d+1-i}(u).
+\]
+The product formula also holds for negative $b$ (as an unordered product). The smallest root function on the whole space is $\lam(se+u)=s+\lam(u)$; it is continuous, positively homogeneous and superadditive. For the latter assertion, $x-\lam(x)e$ and $y-\lam(y)e$ belong to $K$, so their sum belongs to the convex cone $K$ (G\aa rding's theorem), proving $\lam(x+y)\ge\lam(x)+\lam(y)$. In particular $\lam$ is concave, and $\intt K=\{x:\lam(x)>0\}$ (translation by $-\xi e$ for arbitrarily small $\xi>0$ rules out interior points with zero smallest root). On $e^\perp$, define
+\[
+ M=\max\left\{1,\sup_{\norm u=1,\ u\perp e}|\lam(u)|\right\}.
+\]
+It is finite by continuity of the roots. Superadditivity in both directions implies $|\lam(u)-\lam(v)|\le M\norm{u-v}$. If $n=1$ set $M=1$ (the orthogonal complement is zero).
+
+Fix $\delta>0$. Define a homogeneous polynomial of degree $2d$ in $n+1$ variables by
+\begin{equation}\label{eq:Q}
+ Q_\delta(t,se+u)=p\big((ts-s^2-\norm u^2)e+t\delta u\big).
+\end{equation}
+Its dehomogenized candidate section is
+\begin{equation}\label{eq:W}
+ W_\delta=\{se+u:s^2+\norm u^2\le s+\delta\lam(u)\}.
+\end{equation}
+
+\begin{lemma}[Quadratic roots and exact cone]\label{lem:quadratic}
+$Q_\delta$ is hyperbolic in direction $E=(2,e)$, with $Q_\delta(E)=1$, and
+\[
+ K(Q_\delta,E)=\{(t,tx):t>0,\ x\in W_\delta\}\cup\{(0,0)\}.
+\]
+The body $W_\delta$ is compact and full-dimensional. Its tangent cone at zero is
+\begin{equation}\label{eq:tangW}
+ K_\delta=\{se+u:s+\delta\lam(u)\ge0\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For arbitrary $(t,se+u)$, the $2d$ roots of $\tau\mapsto Q_\delta(\tau E-(t,se+u))$ split into pairs. For each $i$, the corresponding quadratic is
+\begin{align*}
+ &(2\tau-t)(\tau-s-\delta\lambda_i(u))-(\tau-s)^2-\norm u^2\\
+ &\quad=\tau^2-(t+2\delta\lambda_i(u))\tau+t(s+\delta\lambda_i(u))-s^2-\norm u^2.
+\end{align*}
+Its discriminant is exactly
+\begin{equation}\label{eq:discr}
+ (t-2s)^2+4\delta^2\lambda_i(u)^2+4\norm u^2\ge0.
+\end{equation}
+This proves hyperbolicity directly, without assuming that a nonlinear substitution generally preserves it.
+
+For membership in the cone all paired roots must be nonnegative. Their sum must be at least the square root of the discriminant, which is at least $2|\delta\lambda_i(u)|$, so necessarily $t\ge0$. If $t=0$ then the product is $-s^2-\norm u^2$, and membership forces $x=0$. For $t>0$, the products are nonnegative exactly when
+\begin{equation}\label{eq:coneineq}
+ t(s+\delta\lam(u))\ge s^2+\norm u^2.
+\end{equation}
+Under this condition each paired sum satisfies
+\[
+ t+2\delta\lambda_i(u)\ge t-2s+2s^2/t+2\norm u^2/t\ge t/2>0,
+\]
+by completing the square. Thus all roots are nonnegative. Dividing \eqref{eq:coneineq} by $t^2$ proves the cone description. In particular $W_\delta$ is convex, and also directly the sublevel of the strongly convex function $\norm x^2-s-\delta\lam(u)$. It is closed and bounded by $\norm x\le1+\delta M$ (unless $x=0$, divide the defining inequality by $\norm x$), and $ae$ is an interior point for $0<a<1$, since $a^2<a$.
+
+All $x\in W_\delta$ satisfy $s+\delta\lam(u)\ge0$, hence the tangent at zero is contained in $K_\delta$. Conversely if $s+\delta\lam(u)>0$, then for sufficiently small $r>0$, $rx\in W_\delta$, so every such $x$ is a tangent direction. These directions are dense in $K_\delta$ by adding arbitrarily small positive multiples of $e$. This proves \eqref{eq:tangW}.
+\end{proof}
+
+The map $se+u\mapsto se+\delta u$ identifies $K_\delta$ linearly with $K$. Therefore Lemma~\ref{lem:quadratic} and Proposition~\ref{prop:tangent} alone already show that the non-symmetric body $W_\delta$ and its degree-$2d$ homogenizing cone have no finite lift. Symmetry requires a further step: reflecting around $e/2$ would impose an additional active tangent inequality at the obstructing point. We use a slightly displaced center instead.
+
+\section{Symmetrization preserving the obstruction}
+Choose
+\begin{equation}\label{eq:parameters}
+ \eta=\epsilon/8,\qquad \delta=\epsilon/(8M),\qquad
+ c=(1/2-\eta)e,\qquad R^2=1-4\eta^2.
+\end{equation}
+Let $V=W_\delta\cap(2c-W_\delta)$ and define
+\begin{equation}\label{eq:body}
+ C_\epsilon=2(V-c).
+\end{equation}
+Since $c$ is an interior point of both sets, $V$ and $C_\epsilon$ are compact full-dimensional convex bodies. They are symmetric about $c$ and $0$, respectively. At the origin of the original $x$ coordinates, the reflected condition is strictly inactive: $2c=(1-2\eta)e\in\intt W_\delta$. Consequently a neighborhood of $0$ in $V$ coincides with that in $W_\delta$, and $T_0 V=K_\delta$. More explicitly, small positive multiples of every interior vector of $K_\delta$ belong to both factors; the containment in $K_\delta$ is immediate. With $a_\epsilon=-2c\in C_\epsilon$ we get $T_{a_\epsilon} C_\epsilon=K_\delta$. The same argument (small multiples) shows that every cap around $a_\epsilon$ has this tangent cone and has nonempty interior. By Proposition~\ref{prop:tangent}, the body and all caps are nonliftable. Strict convexity below also makes $a_\epsilon$ an exposed point, since a supporting hyperplane exists there and cannot contain a nontrivial segment of the boundary.
+
+\subsection{An explicit norm-like inequality and uniform convexity}
+Write $y=ve+w$ with $w\perp e$. Substituting $x=c+y/2$ into \eqref{eq:W}, multiplying by four, and taking both signs of $y$ gives the exact representation
+\begin{equation}\label{eq:F}
+ C_\epsilon=\{y:\norm y^2+H(y)\le R^2\},
+ \quad H(y)=\max\{-4\eta v-2\delta\lam(w),\ 4\eta v-2\delta\lam(-w)\}.
+\end{equation}
+The function $H$ is convex, even, and positively homogeneous, with $H(0)=0$. Hence $H\ge0$; also it is Lipschitz with constant at most $4\eta+2\delta M=3\epsilon/4$ and $H(y)\le(3\epsilon/4)\norm y$. Equation \eqref{eq:F} gives $C_\epsilon\subset\B_n$. Conversely, at $\norm y\le1-\epsilon$ we have
+\[
+ \norm y^2+H(y)\le (1-\epsilon)^2+\tfrac34\epsilon(1-\epsilon)
+ =1-\tfrac54\epsilon+\tfrac14\epsilon^2\le1-\epsilon\le R^2.
+\]
+This proves the ball inclusions. In particular the Banach--Mazur distortion to the Euclidean ball is at most $(1-\epsilon)^{-1}$ (using the identity linear map).
+
+Let $F(y)=\norm y^2+H(y)$. For $x,y\in C_\epsilon$, $w=(1-\theta)x+\theta y$, and $D_0=\theta(1-\theta)\norm{x-y}^2\le1$, convexity of $H$ and the Euclidean square identity give $F(w)\le R^2-D_0$. For $\norm z\le D_0/4$,
+\begin{align*}
+ F(w+z)-F(w)&\le 2\norm w\norm z+\norm z^2+(3\epsilon/4)\norm z\\
+ &\le 3\norm z\le3D_0/4\le D_0.
+\end{align*}
+Here $\norm w\le1$, $\norm z\le1/4$ and $\epsilon<1$. This is \eqref{eq:strong}, proving a dimension- and $\epsilon$-independent modulus of uniform convexity for this normalization.
+
+The gauge (Minkowski functional) of $C_\epsilon$ is a norm. Solving the radial quadratic yields the explicit expression, valid also at zero,
+\begin{equation}\label{eq:gauge}
+ \norm y_{C_\epsilon}=\frac{H(y)+\sqrt{H(y)^2+4R^2\norm y^2}}{2R^2}.
+\end{equation}
+Its unit ball has no finite SDP lift despite this near-isometric Euclidean comparison. Algebraicity here refers to a semialgebraic norm and a boundary lying on a polynomial zero set, not to the whole zero set being the boundary.
+
+\subsection{Hyperbolicity and coefficient convergence}
+Define
+\begin{equation}\label{eq:P}
+ P_\epsilon(t,y)=4^{2d}\,Q_\delta(t,tc+y/2)\,Q_\delta(t,tc-y/2).
+\end{equation}
+Both arguments are invertible linear changes of the $n+1$ variables. The direction $(1,c)$ is interior to the cone of $Q_\delta$ by Lemma~\ref{lem:quadratic}. The standard hyperbolicity direction theorem (G\aa rding) says that any interior direction is a hyperbolic direction with the same cone. Hence both factors in \eqref{eq:P} are hyperbolic with respect to $(1,0)$; their product is hyperbolic, with cone the intersection of the two transformed cones. Lemma~\ref{lem:quadratic} now gives precisely the homogenization asserted in Theorem~\ref{thm:main}. Each factor has degree $2d$, and neither is zero, so the product has degree $4d$. The cone has no finite lift because its section $t=1$ is $C_\epsilon$.
+
+As $\epsilon\to0$, $\delta,\eta\to0$ and $c\to e/2$. With $x=(t/2)e\pm y/2$, the scalar $ts-\norm x^2$ equals $(t^2-\norm y^2)/4$. Since $p(e)=1$, each factor before scaling tends coefficientwise to $((t^2-\norm y^2)/4)^d$. This proves \eqref{eq:coefflimit}. The limiting cone is the usual Lorentz cone with a finite lift, even though every positive-parameter cone is nonliftable. We make no claim that the polynomials $P_\epsilon$ are strictly hyperbolic (the limiting polynomial has repeated roots).
+
+\subsection{The converse and quantitative lift-size comparison}
+\begin{proof}[Proof of Theorem~\ref{thm:transfer}]
+All construction and geometric statements above, except for conclusions of nonliftability, hold without any such assumption on $K$. If the original cone has a size-$r$ lift, so does $K_\delta$ by its linear isomorphism with $K$. The identity
+\[
+ W_\delta=\{x:\exists b\in\R,\ b\ge\norm x^2,\ x-be\in K_\delta\}
+\]
+is exact: the second condition is $s-b+\delta\lam(u)\ge0$, so it implies the defining inequality of $W_\delta$; the converse chooses $b=\norm x^2$. The quadratic inequality is encoded by the block
+\[
+ \begin{pmatrix} b&x^T\\x&I_n\end{pmatrix}\succeq0.
+\]
+Together with the seed's lift this gives size $r+n+1$. Intersecting two affinely transformed copies of $W_\delta$ as in \eqref{eq:body} gives size $2(r+n+1)$, proving the second inequality in \eqref{eq:sizecompare}. Conversely the proof of Proposition~\ref{prop:tangent} explicitly bounds the size of a tangent cone of a body of lift size $R_0$ by $R_0+n+2$. Each of $W_\delta$ and $C_\epsilon$ has a tangent cone linearly isomorphic to $K$, giving the two lower comparisons. The statements with $+\infty$ follow by the two directions for finite sizes.
+\end{proof}
+This is a two-way transfer of exact SDP complexity, not just a one-way obstruction. It applies even when the input hyperbolicity cone is liftable, preserving large finite matrix-size requirements up to the stated additive and multiplicative overheads.
+
+\section{Dual bodies with a \texorpdfstring{$C^{1,1}$}{C(1,1)} boundary}
+\begin{lemma}[Polarity preserves finite liftability]\label{lem:polar}
+For a compact convex body $C$ containing the origin in its interior, $C$ has a finite semidefinite lift if and only if $C^\circ$ has a finite semidefinite lift.
+\end{lemma}
+\begin{proof}
+If $C$ has a finite lift, use the facial reduction and strict-feasibility parametrization from Lemma~\ref{lem:slack}. For any $u$, membership in $C^\circ$ means $h_C(u)\le1$. By strict-feasibility SDP duality this is equivalent to existence of a PSD matrix $B$ and scalar $b\ge0$ such that
+\[
+ 1-\ip{u}{x}=b+\tr(B L_W(x,z))
+\]
+on the affine parameter space. Comparing coefficients of its free affine parameters gives finitely many affine equations in $(u,B,b)$; the remaining constraints are $B\succeq0$ and $b\ge0$. Conversely such a certificate bounds the support by 1. This gives a finite lift, with affine equations eliminable since $C^\circ$ has full dimension. Applying the same argument to $C^\circ$ and using the bipolar theorem proves the reverse implication.
+\end{proof}
+
+For the body in \eqref{eq:body}, $h=h_{C_\epsilon}$ has a unique maximizer $x(u)$ for every $u\ne0$ by strict convexity. For unit $u$, apply \eqref{eq:strong} with midpoint $w=(x(u)+y)/2$ and radius $\norm{x(u)-y}^2/16$ to get
+\begin{equation}\label{eq:gap}
+ h(u)-\ip{u}{y}\ge\frac18\norm{x(u)-y}^2\qquad(y\in C_\epsilon).
+\end{equation}
+Apply \eqref{eq:gap} in both directions to two unit vectors $u,v$ and their maximizers. Adding yields
+\[
+ \ip{u-v}{x(u)-x(v)}\ge\tfrac14\norm{x(u)-x(v)}^2,
+ \qquad \norm{x(u)-x(v)}\le4\norm{u-v}.
+\]
+The support function is differentiable away from zero, with $\nabla h(u)=x(u)$ (uniqueness of the maximizing point, or the elementary support-function subgradient characterization). The displayed bound and degree-zero homogeneity of $x(u)$ make $\nabla h$ locally Lipschitz away from zero. The polar body is $\{u:h(u)\le1\}$; its boundary is $h=1$ and $\ip{u}{\nabla h(u)}=1$ there. Thus the gradient is nowhere zero on the boundary, and the $C^{1,1}$ implicit-function theorem gives the claimed boundary regularity (equivalently, use the radial parametrization $u/h(u)$ on the unit sphere). The polar is semialgebraic by real quantifier elimination, using the semialgebraic hyperbolicity section $C_\epsilon$; it is centrally symmetric, and polarity reverses the two ball inclusions. Lemma~\ref{lem:polar} shows that it is nonliftable. This completes all assertions in Theorem~\ref{thm:main}.
+
+\section{Consequences and limits of the result}
+\begin{corollary}[One fixed dimension and degree]\label{cor:existence}
+Assume OpenAI 095.1. There exist integers $n,D$ for which the family in Theorem~\ref{thm:main} exists for every $\epsilon\in(0,1)$, with $D=4d$ for the degree $d$ of any seed counterexample. In the fixed-dimensional coefficient space of degree-$D$ homogeneous polynomials, a power of the Lorentz quadratic belongs to the closure of polynomials defining nonliftable hyperbolicity cones.
+\end{corollary}
+\begin{proof}
+Take the seed from the adopted theorem and apply Theorem~\ref{thm:main}; \eqref{eq:coefflimit} supplies the closure assertion.
+\end{proof}
+
+\begin{corollary}[Unbounded SDP size at increasing precision]\label{cor:approx}
+Fix $\epsilon>0$ in the above construction. For each integer $r$ there is a positive approximation tolerance below which no compact convex body of semidefinite lift size at most $r$ approximates $C_\epsilon$, its polar, or any specified cap from Theorem~\ref{thm:main}(iii) in Hausdorff distance. Nevertheless each admits arbitrarily close polyhedral approximations (hence finite semidefinite approximations).
+\end{corollary}
+\begin{proof}
+The first assertion is Theorem~\ref{thm:robust}. For the second, take finite sufficiently fine nets of points of the compact body and their convex hulls. Their Hausdorff distances to the body tend to zero by compactness, and the convex hull of a finite set is a linear image of a simplex, which has a diagonal semidefinite representation. Thus the minimum lift size necessarily tends to infinity as the approximation tolerance tends to zero.
+\end{proof}
+
+\paragraph{Why the geometric strengthening matters.} The initial result excludes exact SDP lifts for at least one hyperbolicity cone. The transformation separates exact representability from several tempting geometric explanations for failure. In particular the obstruction persists under arbitrarily small distortion from a ball, central symmetry, a uniform quadratic modulus of convexity, and a fixed algebraic degree. On the dual side it persists under a $C^{1,1}$ boundary condition. It is inherited by arbitrarily small caps of the constructed body, and all fixed-size approximations fail once sufficiently precise. The seed itself is not a low-dimensional example: the source construction \cite{openai095} uses a matrix-valued quadratic map in 330 variables and a high-dimensional determinant. Our transformation adds just one variable to its homogeneous cone, and multiplies its degree by four, without any dependence on $\epsilon$. The two-way bound in Theorem~\ref{thm:transfer} also transports large finite lift sizes, up to the stated dimension-dependent overheads.
+
+\paragraph{Comparison with known positive results.} Smoothness of a hyperbolicity cone in the sense of the defining polynomial is sufficient for semidefinite liftability by Netzer--Sanyal \cite{ns}. Scheiderer \cite{scheiderer2025} proves second-order-cone liftability for Nash-smooth hyperbolicity cones and compact semialgebraic bodies with Nash-smooth boundary of strict positive curvature. Those theorems do not contradict the present result: our original section has a distinguished nonsmooth boundary point, the polar is not claimed hyperbolic, and $C^{1,1}$ regularity does not imply Nash smoothness or strict positive curvature. General nonliftable semialgebraic convex sets were already constructed by Scheiderer \cite{scheiderer2018}. The claimed contribution here is the specific fixed-degree hyperbolic transformation with near-ball symmetry, quantitative convexity, and a retained nonliftable tangent, rather than a new general impossibility theorem for all convex sets.
+
+\paragraph{Novelty and assumptions.} The ProveIt collection's top-level README and its \texttt{web} vendor indices were inspected, including the full statements for the three manuscripts of family 095. A targeted search for near-ball, uniformly convex nonliftable hyperbolicity sections and for the relevant lift closure and smoothness results did not identify the precise transformation \eqref{eq:Q}--\eqref{eq:P}. This is not an exhaustive priority search. The proof is conditional on the 095.1 result; the source catalog distinguishes the nonliftability claim from the Lean-verified direct-pencil obstruction of 095.2. The standard ingredients used independently of the seed are G\aa rding's hyperbolicity cone and direction theorems, semidefinite strong duality under strict feasibility, real quantifier elimination, and elementary convex analysis. The new arguments have not been machine-formalized. The companion script checks the quadratic algebra and deterministic numerical examples, not the universal geometric proof or the seed theorem.
+
+\section{Further research questions}
+\begin{enumerate}
+\item Can the degree-$4d$ symmetric construction be reduced to degree $2d$, still preserving a tangent cone isomorphic to the original seed? Can one find an intrinsically lower-dimensional seed?
+\item Can explicit lower bounds on $\eta_r(C_\epsilon)$ be extracted from the finite-moment obstruction in the original 095.1 proof, perhaps with polynomial or exponential dependence on $r$? The compactness argument here gives positivity, not a rate.
+\item Can a nonliftable hyperbolicity section have a $C^1$ boundary without satisfying the stronger Nash-smooth hypotheses in \cite{scheiderer2025}? The tangent method here necessarily produces nonsmoothness in the original section; the dual regularity result does not settle this question.
+\item Can one construct a body simultaneously smooth and uniformly convex with no finite lift while controlling its algebraic degree, using higher-order local obstructions rather than tangent cones?
+\item What is the smallest possible degree and dimension of a nonliftable norm cone, and what finite slack matrices certify lower bounds for its approximations? A formalization of the quadratic root identity and the fixed-size slack compactness argument would provide modular foundations for such investigations.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{openai095} OpenAI, \emph{Hyperbolicity Cones Without Semidefinite Lifts}, 5 October 2026. Adopted input: Theorem 1.1 in the source introduction (label \texttt{thm:main}). \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Hyperbolicity-Cones-Without-Semidefinite-Lifts-October-5-2026}{Pinned manuscript sources}.
+\bibitem{provecatalog} ProveIt, \emph{Web theorem catalog, OpenAI family 095}, snapshot 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/convex-and-metric-geometry/095-hyperbolicity-cones-without}{Catalog and three manuscript statements}.
+\bibitem{garding} L. G\aa rding, An inequality for hyperbolic polynomials, \emph{J. Math. Mech.} 8 (1959), 957--965.
+\bibitem{gpt} J. Gouveia, P. A. Parrilo, R. R. Thomas, Lifts of convex sets and cone factorizations, \emph{Math. Oper. Res.} 38 (2013), 248--264. \href{https://optimization-online.org/2011/11/3249/}{Preprint record}.
+\bibitem{ns} T. Netzer, R. Sanyal, Smooth hyperbolicity cones are spectrahedral shadows, \emph{Math. Program.} 153 (2015), 213--221.
+\bibitem{scheiderer2018} C. Scheiderer, Spectrahedral shadows, \emph{SIAM J. Appl. Algebra Geom.} 2 (2018), 26--44. \href{https://doi.org/10.1137/17M1118981}{DOI}.
+\bibitem{scheiderer2025} C. Scheiderer, Smooth hyperbolicity cones are second-order cone representable, 2025, \href{https://arxiv.org/abs/2509.17121}{arXiv:2509.17121}.
+\end{thebibliography}
+\end{document}

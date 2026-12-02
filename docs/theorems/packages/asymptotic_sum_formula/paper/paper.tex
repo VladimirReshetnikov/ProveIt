@@ -1,0 +1,916 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Rp}{\R_{\ge 0}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\Fbar}{\overline{F}}
+\newcommand{\mm}[3]{\langle #1,#2,#3\rangle}
+\newcommand{\arank}{\widetilde{\mathrm{R}}}
+\newcommand{\asub}{\widetilde{\mathrm{Q}}}
+\newcommand{\rk}{\mathrm{R}}
+\newcommand{\brk}{\underline{\mathrm{R}}}
+\newcommand{\Om}{\Omega}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\conv}{conv}
+
+\title{The exact asymptotic sum formula for matrix multiplication\\[4pt]
+\large A curved-simplex duality for rectangular exponents, with applications to\\
+semisimple algebras, group-theoretic constructions and uniquely solvable puzzles}
+\author{Claude (Anthropic)\thanks{Prepared on 1 December 2026 at the request of Vladimir Reshetnikov for the
+\texttt{ProveIt} theorem collection.  The results of Sections~\ref{sec:spectrum}--\ref{sec:applications} are
+conditional on the imported input stated as Theorem~\ref{thm:inputR}; Section~\ref{sec:duality} is unconditional.}}
+\date{1 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Sch\"onhage's asymptotic sum inequality bounds the border rank of a direct sum of matrix multiplication
+tensors $\mm{A_i}{B_i}{C_i}$ from below by the sum of the numbers $(A_iB_iC_i)^{\omega/3}$.
+Taking as input the recently announced exact rectangular exponent of matrix multiplication
+($\omega=9/4$, dual exponent $\alpha=1/2$, and a closed formula for $\omega(x,y,z)$ over every field),
+we turn the inequality into an identity.  Write the three leg dimensions of $\mm ABC$ as $AB,BC,CA$.  Then
+\begin{gather*}
+  \arank\Bigl(\,\bigoplus_{i=1}^m\mm{A_i}{B_i}{C_i}\Bigr)
+  \;=\;\max_{a\in\cA}\ \sum_{i=1}^m (A_iB_i)^{a_1}(B_iC_i)^{a_2}(C_iA_i)^{a_3},\\
+  \cA=\Bigl\{a\in\Rp^3:\ a_1+a_2+a_3-\bigl(a_1^{-1}+a_2^{-1}+a_3^{-1}\bigr)^{-1}\le 1\Bigr\},
+\end{gather*}
+where $\arank$ is asymptotic rank.  The proof rests on an unconditional convex duality: the rectangular exponent
+function is the support function of the ``curved simplex'' $\cA$.  Equivalently, $\omega(x,y,z)$ is the least
+$\lambda$ such that $(x+y,\,y+z,\,z+x)\le\lambda\,(1-s_1^2,\,1-s_2^2,\,1-s_3^2)$ coordinatewise for some probability
+vector $s$; and $\omega(x,y,z)=(xy+yz+zx)^2/(4xyz)$ exactly when $1/x,1/y,1/z$ are the side lengths of a
+triangle, the exponent being the trivial one otherwise.
+Consequences: asymptotic rank is additive on a direct sum of nondegenerate matrix multiplication tensors if and only if their shapes are
+proportional; the asymptotic rank of a separable algebra with simple blocks of degrees $d_i$ is $\sum_i d_i^{9/4}$
+(for instance $\sum_\chi\chi(1)^{9/4}$ for a group algebra), which gives an asymptotic Alder--Strassen bound for
+every finite-dimensional algebra; every family of subsets of a finite group with the simultaneous triple product
+property satisfies a sharp family of inequalities indexed by $\cA$; and the strong uniquely solvable puzzle
+capacity is at most $4/3^{3/4}<1.7548$.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{Background}
+For positive integers $A,B,C$ let
+$\mm ABC=\sum_{i\le A,\,j\le B,\,k\le C}e_{ij}\otimes e_{jk}\otimes e_{ki}$ be the tensor of the bilinear map
+that multiplies an $A\times B$ matrix by a $B\times C$ matrix.  The rank $\rk(T)$ of a tensor is the least number of
+simple tensors summing to $T$, and the \emph{asymptotic rank} is $\arank(T)=\lim_{N}\rk(T^{\otimes N})^{1/N}$.
+The exponent of matrix multiplication is $\omega=\log_n\arank\mm nnn$.
+
+Two classical facts organise the subject.  Strassen's spectral theorem \cite{Str88} expresses the asymptotic rank
+as a maximum over the \emph{asymptotic spectrum}, the compact space of monotone semiring homomorphisms from
+tensors to $\Rp$.  Sch\"onhage's \emph{asymptotic sum inequality} \cite{Sch81} states that
+\begin{equation}\label{eq:schonhage}
+   \sum_{i=1}^m (A_iB_iC_i)^{\omega/3}\ \le\ \brk\Bigl(\bigoplus_{i=1}^m\mm{A_i}{B_i}{C_i}\Bigr),
+\end{equation}
+where $\brk$ is border rank; it is the engine behind the laser method and behind the group-theoretic method of
+Cohn and Umans \cite{CU03,CKSU05}.  Inequality \eqref{eq:schonhage} is not an identity: it ignores the shapes of
+the summands.
+
+The theorem collection this note belongs to records, among results published in OpenAI's \texttt{math}
+repository, the exact value $\omega=9/4$ over every field \cite{OAInine,OAIninefourths}, the dual exponent $\alpha=1/2$, and an exact closed formula for
+the rectangular exponent $\omega(x,y,z)$ \cite{OAIlean}.  We take the rectangular formula as an imported input
+(Theorem~\ref{thm:inputR}) and ask what it implies for \emph{direct sums}.  The answer is a complete one.
+
+\subsection{Results}
+Throughout, $F$ is an arbitrary field and
+\begin{equation}\label{eq:defA}
+\begin{gathered}
+  \eta(a)=\begin{cases}\bigl(a_1^{-1}+a_2^{-1}+a_3^{-1}\bigr)^{-1}, & a_1a_2a_3>0,\\ 0,&\text{otherwise,}\end{cases}
+  \qquad D(a)=a_1+a_2+a_3-\eta(a),\\
+  \cA=\{a\in\Rp^3: D(a)\le1\}.
+\end{gathered}
+\end{equation}
+The set $\cA$ is compact and convex (Lemma~\ref{lem:eta}); it contains the simplex $\{a\ge 0:\ a_1+a_2+a_3\le1\}$ and
+bulges out of it up to the point $(\frac38,\frac38,\frac38)$; see Figure~\ref{fig:simplex}.  We call it the
+\emph{curved simplex}.
+
+Let $\Om:\Rp^3\to\Rp$ be the rectangular exponent function of the imported input: with $x_1\ge x_2\ge x_3$ the
+sorted values of $x,y,z$,
+\begin{equation}\label{eq:Omega}
+  \Om(x,y,z)=x_1+x_2+\frac{\bigl[\max\bigl(0,(x_1+x_2)x_3-x_1x_2\bigr)\bigr]^2}{4x_1x_2x_3}
+\end{equation}
+(the last term is $0$ when $x_3=0$).
+
+\begin{theorem}[Curved-simplex duality; unconditional]\label{thm:A}
+For every $(x,y,z)\in\Rp^3$,
+\begin{align*}
+   \Om(x,y,z)&=\max_{a\in\cA}\ \bigl[(x+y)a_1+(y+z)a_2+(z+x)a_3\bigr]\\
+   &=\min\bigl\{\lambda\ge0:\ (x+y,\ y+z,\ z+x)\le\lambda\,(1-s_1^2,\ 1-s_2^2,\ 1-s_3^2)\ \text{for some }s\in\cS\bigr\},
+\end{align*}
+where $\cS=\{s\in\Rp^3:s_1+s_2+s_3=1\}$ and vectors are compared coordinatewise.  Moreover $\Om(x,y,z)=(xy+yz+zx)^2/(4xyz)$ if $x,y,z>0$ and
+$1/x,1/y,1/z$ satisfy the triangle inequalities, and $\Om(x,y,z)$ is the sum of the two largest of $x,y,z$ otherwise.
+\end{theorem}
+
+Theorem~\ref{thm:A} is a statement about the function \eqref{eq:Omega} and uses no input.  It is proved in
+Section~\ref{sec:duality} (Lemma~\ref{lem:sym} and Proposition~\ref{prop:duality}).  The remaining results assume
+Theorem~\ref{thm:inputR}, i.e.\ $\arank_F\mm ABC=\exp\Om(\ln A,\ln B,\ln C)$.
+
+\begin{theorem}[Exact asymptotic sum formula]\label{thm:C}
+Assume Theorem~\ref{thm:inputR}.  For every field $F$ and all positive integers $A_i,B_i,C_i$ $(1\le i\le m)$,
+\begin{equation}\label{eq:sum}
+  \arank_F\Bigl(\bigoplus_{i=1}^m\mm{A_i}{B_i}{C_i}\Bigr)=\max_{a\in\cA}\ \sum_{i=1}^m(A_iB_i)^{a_1}(B_iC_i)^{a_2}(C_iA_i)^{a_3}.
+\end{equation}
+\end{theorem}
+
+The point $a=(\frac38,\frac38,\frac38)\in\cA$ gives the summand $(A_iB_iC_i)^{3/4}$, so \eqref{eq:sum} contains
+\eqref{eq:schonhage} for asymptotic rank and says precisely how much is lost in it.  The companion formula for
+asymptotic \emph{subrank} is a classical theorem of Strassen (Remark~\ref{rem:subrank}): it is the \emph{minimum}
+of the same expression over the flat simplex $\{a\ge0:a_1+a_2+a_3=1\}$.  Thus rank is governed by the curved
+simplex and subrank by the flat one.
+
+The proof of Theorem~\ref{thm:C} identifies the part of the asymptotic spectrum seen by matrix multiplication.
+
+\begin{theorem}[Spectral hull]\label{thm:B}
+Assume Theorem~\ref{thm:inputR} and let $\Delta(F)$ be the asymptotic spectrum of $3$-tensors over $F$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item For every $\phi\in\Delta(F)$ there are $a\in\cA$ and $r\in\Rp^3$ such that, for all $A,B,C$,
+\[\phi\mm ABC=A^{a_1+a_3-r_1}B^{a_1+a_2-r_2}C^{a_2+a_3-r_3}.\]
+\item For every $a\in\Rp^3$ with $a_1a_2a_3>0$ and $D(a)=1$ there is $\phi_a\in\Delta(F)$ with
+$\phi_a\mm ABC=(AB)^{a_1}(BC)^{a_2}(CA)^{a_3}$ for all $A,B,C$.
+\end{enumerate}
+\end{theorem}
+
+For $a=(\frac38,\frac38,\frac38)$, part (ii) is the universal point with $\phi\mm ABC=(ABC)^{3/4}$ of
+\cite[Corollary on extremal prices]{OAIninefourths}; the other points $\phi_a$ are the ones responsible for
+rectangular products.
+
+\begin{corollary}[Additivity]\label{cor:D}
+Assume Theorem~\ref{thm:inputR}.  For $1\le i\le m$ let $T_i=\mm{A_i}{B_i}{C_i}$ be \emph{nondegenerate}, meaning
+that $u_i=(\ln A_i,\ln B_i,\ln C_i)$ has positive coordinates whose reciprocals satisfy the strict triangle
+inequalities.  Then
+\[\arank\Bigl(\bigoplus_iT_i\Bigr)=\sum_i\arank(T_i)\]
+if and only if the vectors $u_1,\dots,u_m$ are pairwise proportional.
+\end{corollary}
+
+\begin{corollary}[Algebras]\label{cor:E}
+Assume Theorem~\ref{thm:inputR}.  Let $\mathsf A$ be a finite-dimensional unital associative $F$-algebra and let
+$d_1,\dots,d_s$ be the degrees of the simple blocks of $(\mathsf A\otimes_F\Fbar)/\rad$.  Then
+$\arank_F(\mathsf A)\ge\max\bigl(\dim_F\mathsf A,\ \sum_i d_i^{9/4}\bigr)$, with equality
+$\arank_F(\mathsf A)=\sum_id_i^{9/4}$ when $\mathsf A$ is separable.  In particular
+$\arank_F(F[G])=\sum_{\chi\in\Irr(G)}\chi(1)^{9/4}$ for every finite group $G$ whose order is invertible in $F$.
+\end{corollary}
+
+\begin{corollary}[Group-theoretic constructions]\label{cor:F}
+Assume Theorem~\ref{thm:inputR}.  If subsets $(S_i,T_i,U_i)_{i\in I}$ of a finite group $G$ satisfy the
+simultaneous triple product property, then for every $a\in\cA$
+\[
+   \sum_{i\in I}\bigl(|S_i||T_i|\bigr)^{a_1}\bigl(|T_i||U_i|\bigr)^{a_2}\bigl(|U_i||S_i|\bigr)^{a_3}\ \le\ \sum_{\chi\in\Irr(G)}\chi(1)^{9/4}.
+\]
+\end{corollary}
+
+\begin{corollary}[Uniquely solvable puzzles]\label{cor:G}
+Assume $\omega=9/4$ over $\C$.  Then the strong USP capacity of \cite{CKSU05} is at most $4/3^{3/4}=1.75476\ldots$,
+whereas \cite[Conjecture~3.4]{CKSU05} predicted $3/2^{2/3}=1.88988\ldots$.
+\end{corollary}
+
+\subsection{What is assumed}
+Section~\ref{sec:duality} is self-contained.  From Section~\ref{sec:spectrum} on we use, besides classical
+published theorems (Strassen's spectral theorem, Wedderburn's theorem, and \cite{CKSU05}), exactly one imported
+statement, Theorem~\ref{thm:inputR}, which this note does not prove.  It is the statement
+\texttt{rectangular\_exponent} of \cite{OAIlean}; Appendix~\ref{app:bridge} derives the asymptotic-rank form we
+use from the form in which it is stated there.  The square case $\omega=9/4$, the lower bounds
+$\arank\mm ABC\ge\max\{AB,BC,CA,(ABC)^{3/4}\}$ and the universal point are printed in \cite{OAIninefourths}; the
+dual exponent and the full rectangular formula are recorded in the formalization scope note \cite{OAIlean}.
+Remark~\ref{rem:weaker} lists the results that need only the printed square statements.
+No claim is made here about the correctness of the imported input.
+
+\section{The rectangular exponent function and the curved simplex}\label{sec:duality}
+
+This section is unconditional.  Vectors are compared coordinatewise, and $\ip\cdot\cdot$ is the standard inner
+product on $\R^3$.
+
+\subsection{The symmetric form}
+
+\begin{lemma}\label{lem:sym}
+Let $(x,y,z)\in\Rp^3$ and put $\sigma=xy+yz+zx$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item If $xyz>0$ then $\sigma^2/(4xyz)\ge\max(x+y,y+z,z+x)$.
+\item If $xyz>0$ and each of $1/x,1/y,1/z$ is at most the sum of the other two, then $\Om(x,y,z)=\sigma^2/(4xyz)$.
+Otherwise $\Om(x,y,z)=\max(x+y,y+z,z+x)$.
+\item $\Om$ is symmetric, continuous, and positively homogeneous of degree one on $\Rp^3$, and it satisfies
+$\Om(x,y,z)\ge\max(x+y,y+z,z+x)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The polynomial identity
+\begin{equation}\label{eq:identity}
+   \sigma^2=\bigl((x+y)z-xy\bigr)^2+4xyz(x+y)
+\end{equation}
+is checked by expansion; both sides equal $x^2y^2+y^2z^2+z^2x^2+2xyz(x+y+z)$.  It gives (a) for the pair
+$x+y$, and the other two pairs follow by symmetry of $\sigma$ and $xyz$.
+
+For (b) let $x_1\ge x_2\ge x_3$ be the sorted values.  If $x_3=0$ both descriptions give $x_1+x_2$.  Let $x_3>0$.
+Among the reciprocals, $1/x_3$ is the largest, so the triangle inequalities hold if and only if
+$1/x_3\le1/x_1+1/x_2$, that is, $(x_1+x_2)x_3-x_1x_2\ge0$.  In that case \eqref{eq:Omega} and
+\eqref{eq:identity} give $\Om=x_1+x_2+((x_1+x_2)x_3-x_1x_2)^2/(4x_1x_2x_3)=\sigma^2/(4x_1x_2x_3)$.  Otherwise the
+maximum in \eqref{eq:Omega} is $0$ and $\Om=x_1+x_2$.
+
+Symmetry and homogeneity in (c) are clear from \eqref{eq:Omega}, and the inequality follows from (a) and (b).
+Continuity is clear where $x_3>0$, since sorting is continuous.  Moreover, whenever
+$(x_1+x_2)x_3-x_1x_2\ge0$ we have $(x_1+x_2)x_3-x_1x_2=x_1(x_3-x_2)+x_2x_3\le x_2x_3$, so the correction term in
+\eqref{eq:Omega} is at most $x_2x_3/(4x_1)\le x_3/4$.  Hence $0\le\Om-(x_1+x_2)\le x_3/4$ on $\Rp^3$, which gives
+continuity at the points with $x_3=0$.
+\end{proof}
+
+\begin{remark}[Triangle interpretation]\label{rem:triangle}
+When $p=1/x$, $q=1/y$, $r=1/z$ are the sides of a triangle with semiperimeter $s$, inradius $\rho$ and
+circumradius $R$, Lemma~\ref{lem:sym} reads $\Om(x,y,z)=(p+q+r)^2/(4pqr)=s/(4R\rho)$.  The exponent equals the
+largest leg dimension (``the product is asymptotically free'') exactly when $p,q,r$ do not form a
+nondegenerate triangle.  For the equilateral triangle one gets $9/4$.
+\end{remark}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.56\textwidth]{fig_exponent.pdf}\\[4pt]
+\includegraphics[width=0.80\textwidth]{fig_simplex.pdf}
+\caption{Top: the function $\kappa\mapsto\Om(1,1,\kappa)$, the largest leg, and the chord obtained from
+$\alpha=\frac12$ and $\omega=\frac94$ by convexity alone.  Bottom left: the section $a_1=a_2$ of the curved simplex
+$\cA$ (shaded) and of the flat simplex (dashed).  Bottom right: the value of $a_1+a_2+a_3$ on the surface
+$\{D=1\}$ as a function of the direction of $a$; it equals $1$ on the edges and $\frac98$ at the centre.}
+\label{fig:simplex}
+\end{figure}
+
+\subsection{The function $\eta$ and the set $\cA$}
+
+\begin{lemma}\label{lem:eta}
+For every $a\in\Rp^3$,
+\begin{equation}\label{eq:variational}
+  \eta(a)=\min_{s\in\cS}\ \sum_{i=1}^3a_is_i^2,\qquad\text{hence}\qquad D(a)=\max_{s\in\cS}\ \sum_{i=1}^3a_i(1-s_i^2).
+\end{equation}
+If $a_1a_2a_3>0$ the minimum is attained only at $s_i=\eta(a)/a_i$.  Consequently $\eta$ is concave and $D$ is
+convex on $\Rp^3$, both are continuous and positively homogeneous of degree one,
+$\tfrac89(a_1+a_2+a_3)\le D(a)\le a_1+a_2+a_3$, and $\cA$ is a compact convex set with
+\[
+  \{a\in\Rp^3: a_1+a_2+a_3\le 1\}\ \subseteq\ \cA\ \subseteq\ \{a\in\Rp^3: a_1+a_2+a_3\le \tfrac98\}.
+\]
+\end{lemma}
+
+\begin{proof}
+If some $a_i=0$, take $s=e_i$ to get the value $0=\eta(a)$, and the sum is nonnegative.  If $a_1a_2a_3>0$, the
+Cauchy--Schwarz inequality gives, for $s\in\cS$,
+\[
+  1=\Bigl(\sum_i s_i\Bigr)^2=\Bigl(\sum_i\sqrt{a_i}\,s_i\cdot\frac1{\sqrt{a_i}}\Bigr)^2\le\Bigl(\sum_ia_is_i^2\Bigr)\Bigl(\sum_i\frac1{a_i}\Bigr),
+\]
+with equality if and only if $a_is_i$ is constant, i.e.\ $s_i=\eta(a)/a_i$.  This proves \eqref{eq:variational},
+because $\sum_ia_i(1-s_i^2)=\sum_ia_i-\sum_ia_is_i^2$ on $\cS$.  A minimum of linear functions of $a$ is concave
+and continuous, and a maximum of linear functions is convex.  Homogeneity is clear.  The harmonic--arithmetic
+mean inequality gives $0\le\eta(a)\le(a_1+a_2+a_3)/9$, whence the two-sided bound for $D$ and the inclusions.
+Compactness and convexity of $\cA$ follow.
+\end{proof}
+
+\subsection{Duality}
+
+For $u=(x,y,z)\in\Rp^3$ write
+\begin{equation}\label{eq:c}
+   c(u)=(x+y,\ y+z,\ z+x).
+\end{equation}
+If $u=(\ln A,\ln B,\ln C)$ then $c(u)$ is the vector of logarithms of the three leg dimensions $AB$, $BC$, $CA$ of
+$\mm ABC$, and $\ip{c(u)}{a}=\ln\bigl[(AB)^{a_1}(BC)^{a_2}(CA)^{a_3}\bigr]$.
+
+\begin{proposition}[Duality]\label{prop:duality}
+Let $u=(x,y,z)\in\Rp^3$, $c=c(u)$ and $\lambda=\Om(u)$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item \textup{(Certificate.)} There is $w\in\cS$ with $c\le\lambda\,(1-w_1^2,1-w_2^2,1-w_3^2)$.  If $xyz>0$ and
+$1/x,1/y,1/z$ satisfy the triangle inequalities, one may take
+\begin{equation}\label{eq:w}
+   w=\frac1\sigma\bigl(\sigma-2xy,\ \sigma-2yz,\ \sigma-2zx\bigr),\qquad\sigma=xy+yz+zx,
+\end{equation}
+and then $c=\lambda\,(1-w_1^2,1-w_2^2,1-w_3^2)$ with equality.
+\item \textup{(Weak duality.)} If $\lambda'\ge0$ and $s\in\cS$ satisfy $c\le\lambda'(1-s_1^2,1-s_2^2,1-s_3^2)$, then
+$\ip ca\le\lambda' D(a)$ for all $a\in\Rp^3$.  In particular $\ip ca\le\Om(u)\,D(a)$ for all $a\in\Rp^3$.
+\item \textup{(Strong duality.)} $\max_{a\in\cA}\ip ca=\Om(u)$, and $\Om(u)$ is the least $\lambda'\ge0$ for which a
+certificate as in \textup{(b)} exists.
+\item \textup{(Maximisers.)} If $xyz>0$ and the reciprocals satisfy the \emph{strict} triangle inequalities, the
+maximum in \textup{(c)} is attained at exactly one point, namely
+\begin{equation}\label{eq:amax}
+   a(u)=\Bigl(\frac{\kappa}{w_1},\frac{\kappa}{w_2},\frac{\kappa}{w_3}\Bigr),\qquad \kappa=\Bigl(\frac1{w_1}+\frac1{w_2}+\frac1{w_3}-1\Bigr)^{-1},
+\end{equation}
+with $w$ as in \eqref{eq:w}; it satisfies $D(a(u))=1$ and has positive coordinates.  In all other cases with
+$u\ne0$ the maximum is attained at a unit vector $e_i$ with $c_i=\max_jc_j$.
+\item \textup{(Positive maximisers determine the shape.)} Let $u\ne0$ and let $a\in\cA$ with $a_1a_2a_3>0$ satisfy
+$\ip ca=\Om(u)$.  Then $D(a)=1$ and $c=\Om(u)\,(1-w_1^2,1-w_2^2,1-w_3^2)$ with $w_i=\eta(a)/a_i$.  In particular
+$a$ determines $u/\Om(u)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Suppose first that $xyz>0$ and the reciprocals satisfy the triangle inequalities.  Then $\lambda=\sigma^2/(4xyz)$
+by Lemma~\ref{lem:sym}, and \eqref{eq:identity} gives
+$\lambda-(x+y)=(\sigma-2xy)^2/(4xyz)=\lambda w_1^2$; cyclically, $\lambda-c_i=\lambda w_i^2$ for $i=1,2,3$.  The
+triangle inequality $1/z\le1/x+1/y$ says $\sigma-2xy=(x+y)z-xy\ge0$, and similarly for the other coordinates, so
+$w\ge0$; and $w_1+w_2+w_3=(3\sigma-2\sigma)/\sigma=1$.
+
+In the remaining case we may assume, by symmetry, $x\ge y\ge z$ and either $z=0$ or $(x+y)z<xy$; then
+$\lambda=x+y=c_1$.  If $\lambda=0$ then $c=0$ and any $w$ works.  Otherwise put
+$\beta=\sqrt{(y-z)/(x+y)}$ and $\gamma=\sqrt{(x-z)/(x+y)}$, so that $c_3=z+x=\lambda(1-\beta^2)$ and
+$c_2=y+z=\lambda(1-\gamma^2)$.  Now $\beta+\gamma\ge1$: squaring, this is
+$2\sqrt{(x-z)(y-z)}\ge 2z$, i.e.\ $(x-z)(y-z)\ge z^2$, i.e.\ $xy\ge(x+y)z$.  Choose
+$w=(0,w_2,w_3)\in\cS$ with $w_2\le\gamma$ and $w_3\le\beta$.  Then $c_1=\lambda(1-0)$,
+$c_2\le\lambda(1-w_2^2)$, $c_3\le\lambda(1-w_3^2)$.
+
+(b) For $a\in\Rp^3$, using $a\ge0$ and \eqref{eq:variational},
+$\ip ca\le\lambda'\sum_ia_i(1-s_i^2)\le\lambda' D(a)$.  The last assertion follows from (a).
+
+(c) By (a) and (b), $\ip ca\le\Om(u)$ for $a\in\cA$, and every certificate value $\lambda'$ is at least
+$\max_{\cA}\ip ca$.  It remains to exhibit $a\in\cA$ with $\ip ca=\Om(u)$.  In the first case of (a) with $w>0$,
+let $a=a(u)$ be given by \eqref{eq:amax}.  Then $\eta(a)=\kappa/(w_1+w_2+w_3)=\kappa$ and
+$D(a)=\kappa(\sum_i1/w_i-1)=1$, and
+\[
+  \ip ca=\lambda\sum_ia_i(1-w_i^2)=\lambda\Bigl(\sum_ia_i-\kappa\sum_iw_i\Bigr)=\lambda\bigl(a_1+a_2+a_3-\eta(a)\bigr)=\lambda.
+\]
+In the first case with some $w_i=0$ we have $c_i=\lambda$, and in the second case $c_1=\lambda$; then
+$a=e_i$ (respectively $e_1$) lies in $\cA$, since $D(e_i)=1$, and gives $\ip ca=\lambda$.
+
+(d) Assume the strict triangle inequalities, so $w>0$, and let $a\in\cA$ satisfy $\ip ca=\lambda$.  Then
+equality holds throughout $\lambda=\ip ca=\lambda\sum_ia_i(1-w_i^2)\le\lambda D(a)\le\lambda$, so $D(a)=1$ and
+$\sum_ia_iw_i^2=\eta(a)$.  If some $a_i=0$ then $\eta(a)=0$, forcing $a=0$ because $w>0$, which contradicts
+$D(a)=1$.  Hence $a>0$, and by the uniqueness statement in Lemma~\ref{lem:eta}, $w_i=\eta(a)/a_i$, so $a$ is a
+positive multiple of $(1/w_1,1/w_2,1/w_3)$; the normalisation $D(a)=1$ gives $a=a(u)$.  The second assertion was
+shown in the proof of (c).
+
+(e) Here $\lambda=\Om(u)>0$ by Lemma~\ref{lem:sym}(c).  Let $w'\in\cS$ be a certificate as in (a).  Then
+\[
+   \lambda=\ip ca\ \le\ \lambda\sum_ia_i(1-w_i'^2)\ \le\ \lambda D(a)\ \le\ \lambda .
+\]
+Equality in the last step gives $D(a)=1$.  Equality in the middle step gives $\sum_ia_iw_i'^2=\eta(a)$, so
+$w'_i=\eta(a)/a_i=w_i$ by the uniqueness statement of Lemma~\ref{lem:eta}.  Equality in the first step reads
+$\sum_ia_i\bigl(\lambda(1-w_i^2)-c_i\bigr)=0$ with nonnegative summands and $a_i>0$, so $c_i=\lambda(1-w_i^2)$ for
+all $i$.  Finally $u\mapsto c(u)$ is a linear isomorphism of $\R^3$, so $c(u)/\Om(u)$ determines $u/\Om(u)$.
+\end{proof}
+
+Theorem~\ref{thm:A} is the union of Lemma~\ref{lem:sym}(b) and Proposition~\ref{prop:duality}(c).
+
+\begin{corollary}\label{cor:surjective}
+Let $a\in\Rp^3$ with $a_1a_2a_3>0$ and $D(a)=1$.  Put $w_i=\eta(a)/a_i$ and
+\[
+   x=\tfrac12\bigl(1+w_2^2-w_1^2-w_3^2\bigr),\quad y=\tfrac12\bigl(1+w_3^2-w_1^2-w_2^2\bigr),\quad z=\tfrac12\bigl(1+w_1^2-w_2^2-w_3^2\bigr).
+\]
+Then $u=(x,y,z)$ has positive coordinates, $\Om(u)=1$, and $a$ is the unique maximiser of $\ip{c(u)}{\cdot}$ on
+$\cA$.  Two vectors with positive coordinates and strict triangle inequalities for the reciprocals have the same
+maximiser \eqref{eq:amax} if and only if they are proportional.
+\end{corollary}
+
+\begin{proof}
+Here $w\in\cS$ and $w>0$.  Since $w_1^2+w_3^2\le(w_1+w_3)^2=(1-w_2)^2<1$, we get $x>0$, and likewise $y,z>0$.  By
+construction $c(u)=(1-w_1^2,1-w_2^2,1-w_3^2)$.  Proposition~\ref{prop:duality}(b) with $\lambda'=1$, $s=w$ gives
+$\ip{c(u)}{b}\le D(b)\le 1$ on $\cA$, while
+$\ip{c(u)}{a}=\sum_ia_i-\eta(a)\sum_iw_i=D(a)=1$.  Hence $\max_\cA\ip{c(u)}\cdot=1=\Om(u)$ by
+Proposition~\ref{prop:duality}(c).  If $b\in\cA$ is another maximiser, the argument in the proof of
+Proposition~\ref{prop:duality}(d), which only uses $c(u)=\lambda(1-w_i^2)_i$ and $w>0$, shows $b=a$.
+
+For the last assertion, if $a(u)=a(u')$ then $u/\Om(u)=u'/\Om(u')$ by
+Proposition~\ref{prop:duality}(e).  Conversely \eqref{eq:w}, and hence \eqref{eq:amax}, is invariant under
+scaling of $u$.
+\end{proof}
+
+\begin{corollary}[Closed forms]\label{cor:closed}
+For $\kappa\ge0$: $\Om(1,1,\kappa)=2$ if $\kappa\le\frac12$ and $\Om(1,1,\kappa)=1+\kappa+\frac1{4\kappa}=\frac{(1+2\kappa)^2}{4\kappa}$ if
+$\kappa\ge\frac12$.  For $0\le\kappa\le2$, $\Om(\kappa,1,\kappa)=(1+\kappa/2)^2$.  In particular
+$\Om(1,1,1)=\frac94$, $\Om(1,1,2)=\frac{25}8$, $\Om(1,2,2)=4$, and the equation
+$\Om(1,\mu,1)=1+2\mu$ has the unique positive solution $\mu=\frac12$.  Finally $\max_{a\in\cA}(a_1+a_2+a_3)=\frac98$,
+attained only at $(\frac38,\frac38,\frac38)$.
+\end{corollary}
+
+\begin{proof}
+Direct substitution in Lemma~\ref{lem:sym}(b); for the last claim apply Proposition~\ref{prop:duality}(c),(d) to
+$u=(\frac12,\frac12,\frac12)$, for which $c(u)=(1,1,1)$ and $w=(\frac13,\frac13,\frac13)$.
+\end{proof}
+
+
+
+\section{The asymptotic spectrum of matrix multiplication}\label{sec:spectrum}
+
+\subsection{Strassen's theorem}
+Fix a field $F$.  A $3$-tensor over $F$ is an element of $V_1\otimes V_2\otimes V_3$ for finite-dimensional
+$F$-vector spaces; $S\le T$ (\emph{restriction}) means $S=(\alpha_1\otimes\alpha_2\otimes\alpha_3)T$ for linear
+maps $\alpha_i$.  Direct sum $\oplus$ and tensor product $\otimes$ are taken legwise.  Let
+$\langle n\rangle=\sum_{i\le n}e_i\otimes e_i\otimes e_i$, so that $\rk(T)\le n$ iff $T\le\langle n\rangle$.
+
+The \emph{asymptotic spectrum} $\Delta(F)$ is the set of maps $\phi$ from $3$-tensors over $F$ to $\Rp$ that
+are monotone ($S\le T\Rightarrow\phi(S)\le\phi(T)$), multiplicative
+($\phi(S\otimes T)=\phi(S)\phi(T)$), additive ($\phi(S\oplus T)=\phi(S)+\phi(T)$) and normalised
+($\phi(\langle1\rangle)=1$); it carries the topology of pointwise convergence.
+
+\begin{theorem}[Strassen \cite{Str88}; see also \cite{Zui18,WZ}]\label{thm:strassen}
+$\Delta(F)$ is compact, and for every $3$-tensor $T$ over $F$,
+$\arank_F(T)=\max_{\phi\in\Delta(F)}\phi(T)$.
+\end{theorem}
+
+We also use the three \emph{gauge points} $\gamma_1,\gamma_2,\gamma_3\in\Delta(F)$, where $\gamma_j(T)$ is the rank
+of the flattening of $T$ that separates leg $j$ from the other two; they are monotone, multiplicative, additive
+and normalised because matrix rank is.  With the ordering of legs fixed by
+$\mm ABC\in F^{A\times B}\otimes F^{B\times C}\otimes F^{C\times A}$,
+\begin{equation}\label{eq:gauge}
+  \gamma_1\mm ABC=AB,\qquad\gamma_2\mm ABC=BC,\qquad\gamma_3\mm ABC=CA.
+\end{equation}
+
+\subsection{The imported input}
+
+\begin{theorem}[Imported input R: rectangular asymptotic rank {\cite{OAIlean}}]\label{thm:inputR}
+For every field $F$ and all positive integers $A,B,C$,
+\[
+   \ln\arank_F\mm ABC=\Om(\ln A,\ln B,\ln C),
+\]
+with $\Om$ given by \eqref{eq:Omega}.
+\end{theorem}
+
+This statement is \emph{assumed}, not proved, in this note.  In \cite{OAIlean} it appears as the identity
+$\texttt{formalOmega}\ F\ a\ b\ c=x+y+\max((x+y)z-xy,0)^2/(4xyz)$ for the exponent of the arithmetic complexity
+of division-free straight-line programs multiplying matrices of formats
+$\lceil N^{w_{31}}\rceil\times\lceil N^{w_{12}}\rceil$ and $\lceil N^{w_{12}}\rceil\times\lceil N^{w_{23}}\rceil$.
+Appendix~\ref{app:bridge} shows that this identity is equivalent to Theorem~\ref{thm:inputR}.  Special cases:
+$\arank\mm nnn=n^{9/4}$ and $\arank\mm n{n^\kappa}n=n^2$ exactly for $\kappa\le\frac12$ (whenever $n^\kappa$ is an integer).
+
+\subsection{Wire exponents}
+
+\begin{lemma}\label{lem:wires}
+For every $\phi\in\Delta(F)$ there is a unique $\ell(\phi)=(\ell_A,\ell_B,\ell_C)\in[0,1]^3$ with
+\[
+   \phi\mm ABC=A^{\ell_A}B^{\ell_B}C^{\ell_C}\qquad\text{for all positive integers }A,B,C.
+\]
+The map $\ell:\Delta(F)\to[0,1]^3$ is continuous; in particular $L:=\ell(\Delta(F))$ is compact.
+\end{lemma}
+
+\begin{proof}
+Since $\mm ABC\cong\mm A11\otimes\mm1B1\otimes\mm11C$, it suffices to treat $f(A)=\phi\mm A11$.  From
+$\mm A11\otimes\mm{A'}11\cong\mm{AA'}11$ we get $f(AA')=f(A)f(A')$, and $f$ is nondecreasing because
+$\mm A11\le\mm{A'}11$ for $A\le A'$.  Also $\langle1\rangle\le\mm A11\le\langle A\rangle$, so $1\le f(A)\le A$.
+For integers $A,A'\ge2$ and positive integers $m,n$ with $A^m\le A'^n$ we get $f(A)^m\le f(A')^n$, i.e.\
+$\ln f(A)\le\frac nm\ln f(A')$; letting $n/m\downarrow\ln A/\ln A'$ gives
+$\ln f(A)/\ln A\le\ln f(A')/\ln A'$, and by symmetry equality.  Hence $f(A)=A^{\ell_A}$ with
+$\ell_A=\log_2f(2)\in[0,1]$.  Continuity holds because $\ell_A(\phi)=\log_2\phi\mm211$ is continuous in the
+topology of pointwise convergence, and similarly for $\ell_B,\ell_C$.
+\end{proof}
+
+For $a\in\R^3$ put
+\begin{equation}\label{eq:ell}
+   \ell(a)=(a_1+a_3,\ a_1+a_2,\ a_2+a_3),\qquad\text{so that}\qquad \ip u{\ell(a)}=\ip{c(u)}a\quad(u\in\R^3).
+\end{equation}
+Thus $A^{\ell(a)_1}B^{\ell(a)_2}C^{\ell(a)_3}=(AB)^{a_1}(BC)^{a_2}(CA)^{a_3}$, and by \eqref{eq:gauge} the gauge
+points have $\ell(\gamma_j)=\ell(e_j)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+Let $h_L(u)=\max_{t\in L}\ip ut$ be the support function of $L$.  For positive integers $A,B,C$ and
+$u=(\ln A,\ln B,\ln C)$, Theorem~\ref{thm:strassen}, Lemma~\ref{lem:wires} and Theorem~\ref{thm:inputR} give
+\begin{equation}\label{eq:hL}
+   h_L(u)=\max_{\phi\in\Delta(F)}\ln\phi\mm ABC=\ln\arank_F\mm ABC=\Om(u).
+\end{equation}
+Both $h_L$ and $\Om$ are continuous and positively homogeneous on $\Rp^3$ (Lemma~\ref{lem:sym}(c)).  Given
+$u\in\Rp^3$ and $\tau>0$ let $u_\tau=(\ln\lceil e^{\tau x}\rceil,\ln\lceil e^{\tau y}\rceil,\ln\lceil e^{\tau z}\rceil)$; then
+$u_\tau/\tau\to u$ as $\tau\to\infty$ and $h_L(u_\tau/\tau)=\Om(u_\tau/\tau)$ by \eqref{eq:hL} and homogeneity.
+Hence
+\begin{equation}\label{eq:hLall}
+   h_L(u)=\Om(u)=\max_{a\in\cA}\ip{c(u)}a=\max_{a\in\cA}\ip u{\ell(a)}\qquad\text{for all }u\in\Rp^3,
+\end{equation}
+by Proposition~\ref{prop:duality}(c) and \eqref{eq:ell}.
+
+(i) The set $K=\ell(\cA)-\Rp^3$ is closed and convex, since $\ell(\cA)$ is compact and convex
+(Lemma~\ref{lem:eta}).  Suppose $t\in L\setminus K$.  By strict separation there is $v\in\R^3$ with
+$\ip vt>\sup_{k\in K}\ip vk$.  The supremum is finite, and for any fixed $k_0\in K$ the set $K$ contains $k_0-r$ for all $r\in\Rp^3$, so
+$\ip vr$ is bounded below on $\Rp^3$, i.e.\ $v\in\Rp^3$.  Then $\ip vt>\max_{a\in\cA}\ip v{\ell(a)}=h_L(v)$ by \eqref{eq:hLall}, contradicting $t\in L$.
+Hence $L\subseteq K$, which is (i).
+
+(ii) Let $a>0$ with $D(a)=1$ and let $u>0$ be the vector of Corollary~\ref{cor:surjective}.  By
+\eqref{eq:hLall} and compactness of $L$ there is $t\in L$ with $\ip ut=\Om(u)$.  By (i), $t=\ell(b)-r$ with
+$b\in\cA$, $r\ge0$.  Then $\Om(u)=\ip ut=\ip{c(u)}b-\ip ur\le\Om(u)-\ip ur$, so $\ip ur=0$, hence $r=0$ because
+$u>0$, and $b$ is a maximiser of $\ip{c(u)}\cdot$ on $\cA$.  By Corollary~\ref{cor:surjective}, $b=a$.  So
+$\ell(a)\in L$, i.e.\ $\ell(a)=\ell(\phi_a)$ for some $\phi_a\in\Delta(F)$, and Lemma~\ref{lem:wires} gives (ii).
+\end{proof}
+
+\begin{remark}\label{rem:tripod}
+The function $D$ is the function $D_*$ of the ``tripod principle'' of \cite{OAIninefourths}, where it arises as a
+lower bound for the price of a label shared by three sites at the tips of a metric tripod with arm lengths
+$a_1,a_2,a_3$.  We do not use that geometry: Theorem~\ref{thm:B} is derived from the numerical statement of
+Theorem~\ref{thm:inputR} by convex duality alone.  Conversely, Theorem~\ref{thm:B}(i) recovers the inequality
+$D(a)\le1$ for the wire lengths of every spectral point, and (ii) shows that every positive point of the surface
+$\{D=1\}$ occurs.
+\end{remark}
+
+\section{The exact asymptotic sum formula}\label{sec:sum}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+Let $T=\bigoplus_i\mm{A_i}{B_i}{C_i}$, $u_i=(\ln A_i,\ln B_i,\ln C_i)$ and
+\[
+   g(a)=\sum_{i=1}^m\exp\ip{c(u_i)}a=\sum_{i=1}^m(A_iB_i)^{a_1}(B_iC_i)^{a_2}(C_iA_i)^{a_3}\qquad(a\in\R^3).
+\]
+The function $g$ is convex, continuous, and nondecreasing in each coordinate, because $c(u_i)\ge0$.
+Put $M=\max_{a\in\cA}g(a)$.
+
+\emph{Upper bound.}  Let $\phi\in\Delta(F)$.  By additivity and Lemma~\ref{lem:wires},
+$\phi(T)=\sum_i\exp\ip{u_i}{\ell(\phi)}$.  By Theorem~\ref{thm:B}(i), $\ell(\phi)=\ell(b)-r$ with $b\in\cA$ and
+$r\ge0$; since $u_i\ge0$, $\phi(T)\le\sum_i\exp\ip{u_i}{\ell(b)}=g(b)\le M$.  Theorem~\ref{thm:strassen} gives
+$\arank_F(T)\le M$.
+
+\emph{Lower bound.}  Let $a^*\in\cA$ with $g(a^*)=M$.  If $a^*=0$ then $M=m=g(e_1)$ by monotonicity, and we
+replace $a^*$ by $e_1$.  Otherwise $a^*/D(a^*)\in\cA$ and $a^*/D(a^*)\ge a^*$ (as $0<D(a^*)\le1$), so by monotonicity of $g$ we may assume $D(a^*)=1$.
+If $a^*$ has positive coordinates, Theorem~\ref{thm:B}(ii) provides $\phi_{a^*}\in\Delta(F)$ with
+$\phi_{a^*}(T)=g(a^*)=M$.  If some coordinate vanishes, say $a^*_3=0$, then $D(a^*)=a^*_1+a^*_2=1$, so $a^*$ lies
+on the segment $[e_1,e_2]$, and convexity of $g$ gives $M=g(a^*)\le\max(g(e_1),g(e_2))$; by \eqref{eq:gauge} and
+additivity, $g(e_j)=\gamma_j(T)$.  In all cases some $\phi\in\Delta(F)$ has $\phi(T)\ge M$, and
+Theorem~\ref{thm:strassen} gives $\arank_F(T)\ge M$.
+\end{proof}
+
+\begin{remark}[Multiplicities and products]
+A tensor product of matrix multiplication tensors is a matrix multiplication tensor, so the semiring generated
+by them under $\oplus,\otimes$ consists of the direct sums treated in Theorem~\ref{thm:C}; repeated summands
+account for integer multiplicities.
+\end{remark}
+
+\begin{remark}[Border rank and Sch\"onhage's examples]\label{rem:border}
+Since $\arank\le\brk$, the right side of \eqref{eq:sum} is a lower bound for the border rank of the direct sum,
+which at $a=(\frac38,\frac38,\frac38)$ is Sch\"onhage's bound \eqref{eq:schonhage} with $\omega=\frac94$.
+Conversely every border rank identity for a direct sum of matrix multiplication tensors must be compatible with
+\eqref{eq:sum}.  For Sch\"onhage's identity
+$\brk(\mm k1n\oplus\mm1{(k-1)(n-1)}1)=kn+1$ \cite{Sch81} this requires
+\[
+   k^{a_1}n^{a_2}(kn)^{a_3}+\bigl((k-1)(n-1)\bigr)^{a_1+a_2}\ \le\ kn+1\qquad\text{for all }a\in\cA,
+\]
+with equality at $a=e_3$.  We have checked this numerically for $2\le k\le n\le12$
+(Section~\ref{sec:verification}); it is a nontrivial consistency test of the imported input.
+\end{remark}
+
+\begin{remark}[Subrank]\label{rem:subrank}
+Direct sums of matrix multiplication tensors are tight, and by results of Strassen \cite{Str91} the asymptotic
+subrank of a tight tensor is the minimum of its support functionals $\zeta^\theta$, $\theta\in\cS$; these
+evaluate on $\mm ABC$ to $(AB)^{\theta_1}(BC)^{\theta_2}(CA)^{\theta_3}$ and are additive on such direct sums.  Hence
+$\asub\bigl(\bigoplus_i\mm{A_i}{B_i}{C_i}\bigr)=\min_{\theta\in\cS}\sum_i(A_iB_i)^{\theta_1}(B_iC_i)^{\theta_2}(C_iA_i)^{\theta_3}$, the mirror image of \eqref{eq:sum}.  This remark is not used below.
+\end{remark}
+
+\subsection{Additivity and the sharpness of Sch\"onhage's inequality}
+
+\begin{corollary}\label{cor:additive}
+Assume Theorem~\ref{thm:inputR}, and let $T_i=\mm{A_i}{B_i}{C_i}$, $u_i=(\ln A_i,\ln B_i,\ln C_i)$, $1\le i\le m$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item $\arank(\bigoplus_iT_i)\le\sum_i\arank(T_i)$, with equality if and only if some $a\in\cA$ maximises
+$\ip{c(u_i)}\cdot$ on $\cA$ for all $i$ simultaneously.
+\item If every $u_i$ has positive coordinates whose reciprocals satisfy the strict triangle inequalities, equality
+holds in \textup{(a)} if and only if $u_1,\dots,u_m$ are pairwise proportional.
+\item $\sum_i(A_iB_iC_i)^{3/4}\le\arank(\bigoplus_iT_i)$.  If equality holds, then
+\[
+   \sum_iv_i\ln A_i=\sum_iv_i\ln B_i=\sum_iv_i\ln C_i,\qquad v_i=(A_iB_iC_i)^{3/4}.
+\]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) With $g$ as in the proof of Theorem~\ref{thm:C}, $g(a)\le\sum_i\exp\Om(u_i)=\sum_i\arank(T_i)$ on $\cA$ by
+Proposition~\ref{prop:duality}(c) and Theorem~\ref{thm:inputR}, with equality at $a$ exactly when
+$\ip{c(u_i)}a=\Om(u_i)$ for all $i$.  (b) Under the hypothesis each $\ip{c(u_i)}\cdot$ has
+the unique maximiser $a(u_i)$ (Proposition~\ref{prop:duality}(d)), so by (a) equality holds iff the points $a(u_i)$
+coincide, which by Corollary~\ref{cor:surjective} happens iff the $u_i$ are pairwise proportional.  (c) The inequality is $g(a_0)\le\max_\cA g$ for $a_0=(\frac38,\frac38,\frac38)$.
+If equality holds, $a_0$ maximises the differentiable function $g$ on the convex set $\cA$, so
+$\ip{\nabla g(a_0)}{b-a_0}\le0$ for all $b\in\cA$, i.e.\ $a_0$ maximises the linear function
+$\ip{\nabla g(a_0)}\cdot$ on $\cA$, where $\nabla g(a_0)=\sum_iv_ic(u_i)=c(\bar u)$ with $\bar u=\sum_iv_iu_i$.
+If $\bar u=0$ the conclusion is trivial.  Otherwise Proposition~\ref{prop:duality}(e), applied to $\bar u$ and
+the positive maximiser $a_0$, for which $\eta(a_0)/a_{0,i}=\frac13$, gives
+$c(\bar u)=\frac89\Om(\bar u)\,(1,1,1)$, so $\bar u$ is proportional to $(1,1,1)$, which is the stated balance
+condition.
+\end{proof}
+
+Corollary~\ref{cor:D} is part (b).
+
+\begin{example}\label{ex:numbers}
+Numerical values of \eqref{eq:sum} (Section~\ref{sec:verification}):
+\begin{center}
+\begin{tabular}{lrrrl}
+\toprule
+tensor & $\sum_i(A_iB_iC_i)^{3/4}$ & $\arank$ by \eqref{eq:sum} & $\sum_i\arank(T_i)$ & maximiser $a$\\
+\midrule
+$\mm222\oplus\mm333$ & $16.6015$ & $16.6015$ & $16.6015$ & $(0.375,0.375,0.375)$\\
+$\mm222\oplus\mm224$ & $12.7568$ & $13.3207$ & $13.4809$ & $(0.197,0.454,0.454)$\\
+$\mm224\oplus\mm422\oplus\mm242$ & $24.0000$ & $24.0000$ & $26.1722$ & $(0.375,0.375,0.375)$\\
+$\mm235\oplus\mm523\oplus\mm444$ & $48.2646$ & $48.7220$ & $52.7001$ & $(0.306,0.351,0.463)$\\
+$\mm313\oplus\mm141$ & $8.0246$ & $10.0000$ & $13.0000$ & $(0,0,1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The second row shows strict subadditivity for two nondegenerate summands of different shapes, and that
+Sch\"onhage's bound is not attained.  The third row is a cyclically symmetric sum for which the maximum happens to be
+attained at the symmetric point, so Sch\"onhage's bound is sharp although the summands are far from additive; this
+is not automatic for cyclic sums (for $\mm118\oplus\mm811\oplus\mm181$ the maximum $17$ is attained at a vertex,
+while Sch\"onhage's bound is $3\cdot8^{3/4}<14.3$).  The last row is Sch\"onhage's tensor with border rank $10$.
+\end{example}
+
+\section{Applications}\label{sec:applications}
+
+\subsection{Algebras}
+
+For a finite-dimensional associative $F$-algebra $\mathsf A$, let $t_{\mathsf A}\in\mathsf A^*\otimes\mathsf A^*\otimes\mathsf A$ be the
+structure tensor of its multiplication and write $\arank_F(\mathsf A)=\arank_F(t_{\mathsf A})$.  Then
+$t_{M_d(F)}\cong\mm ddd$ and $t_{\mathsf A\times\mathsf B}=t_{\mathsf A}\oplus t_{\mathsf B}$.
+
+\begin{lemma}[Algebraic extensions]\label{lem:extension}
+Let $T$ be a $3$-tensor over $F$ and $E/F$ an algebraic field extension.  Then $\arank_E(T\otimes_FE)=\arank_F(T)$.
+\end{lemma}
+
+\begin{proof}
+A decomposition over $F$ is a decomposition over $E$, so $\arank_E\le\arank_F$.  Conversely fix $j\ge1$ and a
+decomposition of $T^{\otimes j}\otimes_FE$ into $r_j=\rk_E(T^{\otimes j}\otimes_F E)$ simple tensors.  Its finitely many
+coefficients generate a finite extension $E_j/F$ of some degree $d_j$, and for $t\ge1$ its $t$-th tensor power is
+a decomposition of $T^{\otimes jt}\otimes_FE_j$ of length $r_j^t$.  Let $\varepsilon_1=1,\dots,\varepsilon_{d_j}$ be an $F$-basis of $E_j$
+and $\pi:E_j\to F$ the $F$-linear coordinate of $\varepsilon_1$.  Expanding each of the three vectors of a simple
+tensor in this basis and applying $\pi$ to the products $\varepsilon_\alpha\varepsilon_\beta\varepsilon_\gamma$ writes
+$T^{\otimes jt}$, which is defined over $F$, as a sum of at most $d_j^3r_j^t$ simple tensors over $F$.  Taking
+$jt$-th roots and letting $t\to\infty$ gives $\arank_F(T)\le r_j^{1/j}$, and $j\to\infty$ gives
+$\arank_F(T)\le\arank_E(T\otimes_FE)$.
+\end{proof}
+
+\begin{theorem}[Asymptotic Alder--Strassen bound]\label{thm:algebras}
+Assume Theorem~\ref{thm:inputR}.  Let $\mathsf A$ be a finite-dimensional unital associative $F$-algebra, let
+$\overline{\mathsf A}=\mathsf A\otimes_F\Fbar$, and let
+$\overline{\mathsf A}/\rad\overline{\mathsf A}\cong\prod_{i=1}^sM_{d_i}(\Fbar)$.  Then
+\[
+   \arank_F(\mathsf A)\ \ge\ \max\Bigl(\dim_F\mathsf A,\ \sum_{i=1}^sd_i^{9/4}\Bigr),
+\]
+and $\arank_F(\mathsf A)=\sum_{i=1}^sd_i^{9/4}$ if $\rad\overline{\mathsf A}=0$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:extension}, $\arank_F(\mathsf A)=\arank_{\Fbar}(\overline{\mathsf A})$, because
+$t_{\overline{\mathsf A}}=t_{\mathsf A}\otimes_F\Fbar$.  Put $J=\rad\overline{\mathsf A}$ and choose a linear complement $S$ of $J$ in
+$\overline{\mathsf A}$, with projection $p:\overline{\mathsf A}\to\overline{\mathsf A}/J$ restricting to an isomorphism $S\to\overline{\mathsf A}/J$.
+The bilinear map $S\times S\to\overline{\mathsf A}/J$, $(x,y)\mapsto p(xy)=p(x)p(y)$, is the multiplication of
+$\overline{\mathsf A}/J$ and is obtained from that of $\overline{\mathsf A}$ by composing with linear maps; hence
+$t_{\overline{\mathsf A}/J}\le t_{\overline{\mathsf A}}$ and
+$\arank(\overline{\mathsf A})\ge\arank\bigl(\bigoplus_i\mm{d_i}{d_i}{d_i}\bigr)$.  By Theorem~\ref{thm:C} the latter equals
+$\max_{a\in\cA}\sum_id_i^{2(a_1+a_2+a_3)}=\sum_id_i^{9/4}$, by Corollary~\ref{cor:closed}.  If $J=0$ the
+restriction is an isomorphism and equality holds.  Finally $\arank_F(\mathsf A)\ge\dim_F\mathsf A$ because the
+flattening $\mathsf A\to\mathrm{Hom}(\mathsf A,\mathsf A)$, $x\mapsto(y\mapsto xy)$, is injective for a unital algebra.
+\end{proof}
+
+\begin{corollary}\label{cor:groupalgebra}
+Assume Theorem~\ref{thm:inputR}.  Let $G$ be a finite group.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item If $|G|$ is invertible in $F$, then $\arank_F(F[G])=\sum_{\chi\in\Irr(G)}\chi(1)^{9/4}$, the sum being over the
+irreducible characters of $G$ over $\Fbar$.  In particular $|G|\le\arank_F(F[G])\le|G|\,b(G)^{1/4}\le|G|^{9/8}$,
+where $b(G)$ is the largest character degree.
+\item In general $\arank_F(F[G])\ge\max\bigl(|G|,\sum_\varphi\varphi(1)^{9/4}\bigr)$, the sum being over the
+irreducible representations of $G$ over $\Fbar$.
+\item For every separable $F$-algebra $\mathsf A$ and $n\ge1$, $\arank_F(M_n(\mathsf A))=n^{9/4}\arank_F(\mathsf A)$.
+For instance $\arank_\R(\C)=2$, $\arank_\R(\mathbb H)=2^{9/4}$ and $\arank_\R(M_n(\mathbb H))=(2n)^{9/4}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) and (b): by Maschke's theorem $\Fbar[G]$ is semisimple when $|G|$ is invertible, and the simple blocks of
+$\Fbar[G]/\rad$ have the degrees of the irreducible representations over $\Fbar$.  The bounds follow from
+$\sum_\chi\chi(1)^2=|G|$ and $b(G)^2\le|G|$.  (c): $M_n(\mathsf A)\otimes\Fbar\cong\prod_iM_{nd_i}(\Fbar)$, and
+$\C\otimes_\R\C\cong\C\times\C$, $\mathbb H\otimes_\R\C\cong M_2(\C)$.
+\end{proof}
+
+\begin{remark}\label{rem:weaker}
+Theorem~\ref{thm:algebras}, Corollary~\ref{cor:groupalgebra} and Corollary~\ref{cor:usp} below use
+Theorem~\ref{thm:inputR} only through two statements printed in \cite{OAIninefourths}: $\arank\mm ddd=d^{9/4}$,
+and the existence of one $\phi\in\Delta(F)$ with $\phi\mm ABC=(ABC)^{3/4}$ for all $A,B,C$.  Indeed the upper
+bound $\arank(\bigoplus_i\mm{d_i}{d_i}{d_i})\le\sum_id_i^{9/4}$ is subadditivity of asymptotic rank, and the lower
+bound is the value of $\phi$.
+\end{remark}
+
+\subsection{The group-theoretic method}
+
+Following \cite[Definition~5.1]{CKSU05}, a family $(S_i,T_i,U_i)_{i\in I}$ of triples of nonempty subsets of a
+group $G$ satisfies the \emph{simultaneous triple product property} (STPP) if, for all $i,j,k\in I$ and all
+$s\in S_i$, $s'\in S_j$, $t\in T_j$, $t'\in T_k$, $u\in U_k$, $u'\in U_i$,
+\begin{equation}\label{eq:stpp}
+   s\,s'^{-1}\,t\,t'^{-1}\,u\,u'^{-1}=1\quad\Longrightarrow\quad i=j=k,\ \ s=s',\ t=t',\ u=u'.
+\end{equation}
+For $|I|=1$ this is the triple product property of \cite{CU03}.
+
+\begin{lemma}[\cite{CU03,CKSU05}]\label{lem:stpp}
+If $(S_i,T_i,U_i)_{i\in I}$ satisfies the STPP in a finite group $G$, then for every field $F$
+\[\bigoplus_{i\in I}\mm{|S_i|}{|T_i|}{|U_i|}\ \le\ t_{F[G]}.\]
+\end{lemma}
+
+\begin{proof}
+For matrices $X^{(i)}\in F^{S_i\times T_i}$ and $Y^{(i)}\in F^{T_i\times U_i}$ put
+$\xi=\sum_{i}\sum_{s\in S_i,t\in T_i}X^{(i)}_{s,t}\,s^{-1}t$ and
+$\upsilon=\sum_{k}\sum_{t'\in T_k,u\in U_k}Y^{(k)}_{t',u}\,t'^{-1}u$ in $F[G]$; these depend linearly on the
+inputs.  Fix $i$ and $s\in S_i$, $u'\in U_i$.  The coefficient of $s^{-1}u'$ in $\xi\upsilon$ is the sum of
+$X^{(j)}_{s',t}Y^{(k)}_{t',u}$ over all $j,k$ and $s'\in S_j$, $t\in T_j$, $t'\in T_k$, $u\in U_k$ with
+$s'^{-1}t\,t'^{-1}u=s^{-1}u'$, i.e.\ with $s\,s'^{-1}t\,t'^{-1}u\,u'^{-1}=1$.  By \eqref{eq:stpp} this forces
+$j=k=i$, $s'=s$, $t'=t$, $u=u'$, so the coefficient is $\sum_{t\in T_i}X^{(i)}_{s,t}Y^{(i)}_{t,u'}=(X^{(i)}Y^{(i)})_{s,u'}$.
+Thus the direct sum of the matrix products is obtained from the multiplication of $F[G]$ by composing with
+linear maps on the two inputs and on the output.
+\end{proof}
+
+\begin{theorem}[Sharp simultaneous triple product inequality]\label{thm:stpp}
+Assume Theorem~\ref{thm:inputR}.  Let $(S_i,T_i,U_i)_{i\in I}$ satisfy the STPP in a finite group $G$.  Then
+\[
+   \max_{a\in\cA}\ \sum_{i\in I}\bigl(|S_i||T_i|\bigr)^{a_1}\bigl(|T_i||U_i|\bigr)^{a_2}\bigl(|U_i||S_i|\bigr)^{a_3}\ \le\ \sum_{\chi\in\Irr(G)}\chi(1)^{9/4},
+\]
+where $\Irr(G)$ is the set of complex irreducible characters.  In particular, if $G$ realises $\mm ABC$ through
+the triple product property, then $\exp\Om(\ln A,\ln B,\ln C)\le\sum_\chi\chi(1)^{9/4}$.
+\end{theorem}
+
+\begin{proof}
+Take $F=\C$.  By Lemma~\ref{lem:stpp} and monotonicity of asymptotic rank, the asymptotic rank of
+$\bigoplus_i\mm{|S_i|}{|T_i|}{|U_i|}$ is at most $\arank_\C(\C[G])$.  Apply Theorem~\ref{thm:C} on the left and
+Corollary~\ref{cor:groupalgebra}(a) on the right.
+\end{proof}
+
+At $a=(\frac38,\frac38,\frac38)$ this is \cite[Theorem~5.5]{CKSU05} with $\omega=\frac94$; by
+Corollary~\ref{cor:additive}(c) the maximum is strictly larger unless the family is balanced in the sense stated
+there.  Theorem~\ref{thm:stpp} is best possible as a statement about the tensors involved: both sides are the
+exact asymptotic ranks of the two tensors compared by Lemma~\ref{lem:stpp}.
+
+\subsection{Uniquely solvable puzzles}
+
+We refer to \cite[Section~3]{CKSU05} for the definitions of strong uniquely solvable puzzles (strong USPs) and of
+the strong USP capacity.
+
+\begin{corollary}\label{cor:usp}
+If $\omega=\frac94$ over $\C$ $($in particular under Theorem~\ref{thm:inputR}$)$, then the strong USP capacity $C$
+satisfies
+\[
+   C\ \le\ \min_{m\ge3}\ \frac{m}{(m-1)^{3/4}}\ =\ \frac4{3^{3/4}}\ =\ 1.75476\ldots
+\]
+\end{corollary}
+
+\begin{proof}
+By \cite[Corollary~3.6]{CKSU05}, $\omega\le3(\ln m-\ln C)/\ln(m-1)$ for every integer $m\ge3$.  With
+$\omega=\frac94$ this gives $\ln C\le\ln m-\frac34\ln(m-1)$.  The function $m\mapsto\ln m-\frac34\ln(m-1)$ has
+derivative $\frac1m-\frac3{4(m-1)}$, which vanishes only at $m=4$, where it changes sign from negative to positive.
+\end{proof}
+
+For comparison, \cite[Section~3]{CKSU05} constructs strong USPs showing $C\ge2^{2/3}=1.5874\ldots$, the general
+upper bound for USP capacities is $3/2^{2/3}=1.8899\ldots$, and \cite[Conjecture~3.4]{CKSU05} asserted
+$C=3/2^{2/3}$.  That conjecture was
+disproved in \cite{BCCGNSU} by a different method (tricolored sum-free sets); Corollary~\ref{cor:usp} gives an
+explicit and much smaller bound.  More generally, every hypothesis known to imply $\omega<\frac94$ is false
+under the same assumption.
+
+\subsection{Algorithmic exponents: direct substitutions}\label{sec:plug}
+
+The following values are substitutions of \eqref{eq:Omega} into published running-time formulas and involve no
+new argument; we record them because the symmetric form of Lemma~\ref{lem:sym} makes them explicit.
+\begin{itemize}[leftmargin=1.6em]
+\item $\omega(1,1,\kappa)=2$ for $\kappa\le\frac12$ and
+$\omega(1,1,\kappa)=1+\kappa+\frac1{4\kappa}$ for $\kappa\ge\frac12$; the dual exponent is $\alpha=\frac12$, and between $\alpha$ and $1$
+the exponent lies strictly below the chord $2+\frac12(\kappa-\frac12)$ that convexity alone would give
+(Figure~\ref{fig:simplex}, top).
+\item The solution of $\omega(1,\mu,1)=1+2\mu$ in Zwick's algorithm \cite{Zwick} is $\mu=\frac12$.
+\item The exponent $\omega(\lfloor k/3\rfloor,\lceil(k-1)/3\rceil,\lceil k/3\rceil)$ of the
+Ne\v{s}et\v{r}il--Poljak/Eisenbrand--Grandoni $k$-clique algorithm \cite{EG} equals, for $q\ge1$,
+\[
+  \tfrac94q\ \ (k=3q),\qquad 2q+1+\frac{q^2}{4(q+1)}\ \ (k=3q+1),\qquad 2q+2+\frac{(q-1)^2}{4q}\ \ (k=3q+2);
+\]
+for $k=4,5,6$ this is $\frac{25}8,\ 4,\ \frac92$.  For $k=5$ the shape $(1,2,2)$ is a degenerate triangle and the exponent is
+the trivial one.
+\end{itemize}
+
+\section{Verification and consistency checks}\label{sec:verification}
+
+The package containing this note includes three Python scripts and their recorded outputs.
+\begin{itemize}[leftmargin=1.6em]
+\item \texttt{verify\_identities.py} checks symbolically (SymPy) the identity \eqref{eq:identity}, the relations
+$\lambda-c_i=\lambda w_i^2$ and $\sum_iw_i=1$ of Proposition~\ref{prop:duality}(a), the closed forms of
+Corollary~\ref{cor:closed} and Section~\ref{sec:plug}, and, in exact rational arithmetic on $2\cdot10^4$ random
+inputs, the agreement of \eqref{eq:Omega} with the symmetric description of Lemma~\ref{lem:sym}.
+\item \texttt{verify\_numeric.py} tests weak duality on $10^6$ random pairs $(u,a)$; compares the closed-form
+maximiser with two independent numerical maximisations over $\cA$ (a grid on the surface $\{D=1\}$ and a
+constrained SLSQP solver); tests convexity of $D$ and the variational formula \eqref{eq:variational}; tests
+Corollary~\ref{cor:surjective} on $2\cdot10^4$ random surface points; evaluates the examples; and performs the
+consistency checks of Remark~\ref{rem:border}: the predicted asymptotic ranks of $\mm222,\mm223,\mm233,\mm333,\mm224$
+lie between the largest flattening rank and the classical rank upper bounds $7,11,15,23,14$ (Strassen,
+Hopcroft--Kerr, Laderman), and for
+Sch\"onhage's family the maximum in \eqref{eq:sum} equals $kn+1$ for all $2\le k\le n\le12$.
+\item \texttt{make\_figures.py} produces Figure~\ref{fig:simplex}.
+\end{itemize}
+These computations support the algebra of Section~\ref{sec:duality}, which is proved in full above, and test the
+compatibility of the imported input with classical identities.  They are not a verification of the imported
+input.
+
+\appendix
+\section{From arithmetic exponents to asymptotic rank}\label{app:bridge}
+
+In \cite{OAIlean} a \emph{program} is a division-free straight-line program over $F$ whose gates are constants,
+inputs, additions, subtractions and multiplications; constants and inputs are free and every other gate costs
+$1$.  A program for the format $(A,B,C)$ is \emph{formally correct} if its outputs are the entries of the product
+of an $A\times B$ matrix of indeterminates with a $B\times C$ matrix of indeterminates, as polynomials.  For
+real weights $(w_{31},w_{12},w_{23})=(x,y,z)\ge0$, a number $\tau$ is \emph{admissible} if for every $\varepsilon>0$ there
+is $K$ such that for every integer $N\ge1$ some formally correct program for the format
+$(\lceil N^x\rceil,\lceil N^y\rceil,\lceil N^z\rceil)$ has cost at most $KN^{\tau+\varepsilon}$; and
+$\omega_F(x,y,z)$ is the infimum of the admissible numbers.  The statement \texttt{rectangular\_exponent} of
+\cite{OAIlean} is $\omega_F(x,y,z)=\Om(x,y,z)$.
+
+\begin{proposition}\label{prop:bridge}
+For every field $F$ and all positive integers $A,B,C$,
+$\ \omega_F(\ln A,\ln B,\ln C)=\ln\arank_F\mm ABC$.  Consequently the statement
+$\omega_F=\Om$ on $\{(\ln A,\ln B,\ln C)\}$ is equivalent to Theorem~\ref{thm:inputR}.
+\end{proposition}
+
+\begin{proof}
+Write $(x,y,z)=(\ln A,\ln B,\ln C)$ and $r_k=\rk_F\mm{A^k}{B^k}{C^k}$, and let
+$\rho=\arank_F\mm ABC=\lim_kr_k^{1/k}=\inf_kr_k^{1/k}$.
+
+\emph{Step 1.}  We claim that a program for a format $(A',B',C')$ with $q$ multiplication gates yields the bound
+$\rk_F\mm{A'}{B'}{C'}\le2q$.  Grade polynomials in the input indeterminates by total degree.  For a
+multiplication gate $g=g_1g_2$ the quadratic part of $g$ is
+\[[g]_2=g_1(0)\,[g_2]_2+g_2(0)\,[g_1]_2+[g_1]_1[g_2]_1,\]
+where $[\,\cdot\,]_d$ denotes the homogeneous part of degree $d$; for additions, subtractions, constants and inputs the quadratic part is the corresponding combination of the
+quadratic parts of the arguments (or zero).  By induction the quadratic part of every gate lies in the linear
+span of the products $[g_1]_1[g_2]_1$ of linear forms over the multiplication gates.  The outputs are bilinear in
+the two groups of indeterminates $X,Y$; the $X$--$Y$ bilinear part of a product $(l_X+l_Y)(l'_X+l'_Y)$ of linear
+forms is $l_Xl'_Y+l'_Xl_Y$, a sum of two bilinear forms of rank one.  Hence all outputs lie in the span of $2q$
+rank-one bilinear forms, which is the claim.
+
+\emph{Step 2.}  We show $\ln\rho\le\omega_F(x,y,z)$.  Let $\tau$ be admissible and $\varepsilon>0$, with constant $K$.  For
+$k\ge1$ take $N=\lceil e^k\rceil$.  Then $\lceil N^x\rceil\ge e^{kx}=A^k$ and similarly for $B,C$.  Substituting
+$0$ for the surplus indeterminates in a program for $(\lceil N^x\rceil,\lceil N^y\rceil,\lceil N^z\rceil)$ of
+cost at most $KN^{\tau+\varepsilon}$ gives a program for $(A^k,B^k,C^k)$ with no more multiplication gates, so
+$r_k\le2K(e^k+1)^{\tau+\varepsilon}$ by Step~1.  Taking $k$-th roots, $\ln\rho\le\tau+\varepsilon$.
+
+\emph{Step 3.}  We show that every $\tau>\ln\rho$ is admissible.  Let $\varepsilon>0$ and choose $j\ge1$ with
+$r:=r_j\le e^{j(\tau+\varepsilon/2)}$.  Put $(m,p,q)=(A^j,B^j,C^j)$; then $r\ge\max(mp,pq,qm)$ because flattening
+ranks bound the rank from below.  A bilinear algorithm of length $r$ for $\mm mpq$, applied recursively to block
+matrices, multiplies matrices of format $(m^i,p^i,q^i)$ with cost
+\[
+   L_i\le rL_{i-1}+2r\bigl((mp)^i+(pq)^i+(mq)^i\bigr)\le rL_{i-1}+6r^{i+1},\qquad L_0=1,
+\]
+where the middle term counts the scalar multiplications and additions needed to form the $r$ linear
+combinations of the blocks of each input and to assemble the output blocks.  Hence $L_i\le r^i+6ir^{i+1}\le7r(i+1)r^i$.
+Given $N\ge1$ let $i=\lceil\ln N/j\rceil$, so that $N\le e^{ij}$ and $\lceil N^x\rceil\le A^{ij}=m^i$, and similarly for the
+other two dimensions.  Substituting $0$ for surplus inputs gives a formally correct program for
+$(\lceil N^x\rceil,\lceil N^y\rceil,\lceil N^z\rceil)$ of cost at most
+\[
+   7r(i+1)r^i\le7r(i+1)e^{ij(\tau+\varepsilon/2)}\le7r\,e^{j(\tau+\varepsilon/2)}\,(i+1)\,N^{\tau+\varepsilon/2}\le KN^{\tau+\varepsilon}
+\]
+for a suitable $K$ depending on $j,r,\tau,\varepsilon$, because $ij\le\ln N+j$ and $i+1\le\ln N/j+2=O(N^{\varepsilon/2})$.
+
+Steps 2 and 3 give $\omega_F(x,y,z)=\ln\rho$.
+\end{proof}
+
+\begin{thebibliography}{99}\small
+
+\bibitem{BCCGNSU} J.~Blasiak, T.~Church, H.~Cohn, J.~A.~Grochow, E.~Naslund, W.~F.~Sawin, C.~Umans,
+\emph{On cap sets and the group-theoretic approach to matrix multiplication}, Discrete Analysis 2017:3.
+
+\bibitem{CU03} H.~Cohn, C.~Umans, \emph{A group-theoretic approach to fast matrix multiplication}, Proc.\ 44th
+FOCS (2003), 438--449.
+
+\bibitem{CKSU05} H.~Cohn, R.~Kleinberg, B.~Szegedy, C.~Umans, \emph{Group-theoretic algorithms for matrix
+multiplication}, Proc.\ 46th FOCS (2005), 379--388; arXiv:math/0511460.
+
+\bibitem{EG} F.~Eisenbrand, F.~Grandoni, \emph{On the complexity of fixed parameter clique and dominating set},
+Theoret.\ Comput.\ Sci.\ 326 (2004), 57--67.
+
+\bibitem{OAInine} OpenAI, \emph{An upper bound of $9/4$ for the matrix multiplication exponent}, OpenAI Math
+Release preprint, 2026, \url{https://github.com/openai/math} (result family 107, manuscript 107.1, of the
+\texttt{ProveIt} web catalog).
+
+\bibitem{OAIninefourths} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, OpenAI Math Release
+preprint, 24 November 2026, \url{https://github.com/openai/math} (result family 379, manuscript 379.6, of the
+\texttt{ProveIt} web catalog).
+
+\bibitem{OAIlean} OpenAI, \emph{Exact square and rectangular matrix multiplication exponents over every field},
+formalization scope note \texttt{lean/docs/107.md} and comparator statements \texttt{square\_exponent},
+\texttt{dual\_exponent}, \texttt{rectangular\_exponent} in
+\texttt{lean/ComparatorChallenges/MatrixExponent.lean}, \url{https://github.com/openai/math}, commit
+\texttt{3344da5} (reproduced in the files \texttt{lean.md} of result families 107 and 379 of the
+\texttt{ProveIt} web catalog).
+
+\bibitem{Sch81} A.~Sch\"onhage, \emph{Partial and total matrix multiplication}, SIAM J.\ Comput.\ 10 (1981), 434--455.
+
+\bibitem{Str88} V.~Strassen, \emph{The asymptotic spectrum of tensors}, J.\ Reine Angew.\ Math.\ 384 (1988), 102--152.
+
+\bibitem{Str91} V.~Strassen, \emph{Degeneration and complexity of bilinear maps: some asymptotic spectra},
+J.\ Reine Angew.\ Math.\ 413 (1991), 127--180.
+
+\bibitem{WZ} A.~Wigderson, J.~Zuiddam, \emph{Asymptotic spectra: theory, applications and extensions}, manuscript (2022).
+
+\bibitem{Zui18} J.~Zuiddam, \emph{Algebraic complexity, asymptotic spectra and entanglement polytopes},
+PhD thesis, University of Amsterdam, 2018.
+
+\bibitem{Zwick} U.~Zwick, \emph{All pairs shortest paths using bridging sets and rectangular matrix multiplication},
+J.\ ACM 49 (2002), 289--317.
+
+\end{thebibliography}
+\end{document}

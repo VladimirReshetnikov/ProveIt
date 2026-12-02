@@ -1,0 +1,822 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\setlength{\emergencystretch}{3em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Quantum identification of permutations}
+\fancyhead[R]{\small Exact queries and ancillary resources}
+\fancyfoot[C]{\thepage}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Accepted input}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\spanop}{span}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Sg}{\mathfrak S}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\reg}{\mathrm{Reg}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\title{Exact query complexity for\\irreducible permutation oracles\\[3pt]
+\large Universal tensor squares, exact discrimination,\\
+and an exponential tradeoff for unqueried ancillas}
+\author{Research derivation prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the universal tensor-square and staircase theorems cataloged in
+ProveIt's \texttt{docs/theorems/web}, OpenAI family 205.
+We classify the exact quantum query complexity of identifying an unknown
+permutation when the oracle is a freely chosen, fixed irreducible
+representation of the symmetric group. It is two for every degree
+$n\ge3$ except $4$ and $9$, where it is three; degree two is impossible
+in this oracle model.
+
+The resulting resource separation is stronger along triangular degrees.
+For $n=m(m+1)/2$, the staircase oracle has optimal one-query success
+$p_m=\exp[-(\log 8-2)n+o(n)]$, even with an arbitrary ancilla. Two queries
+identify every permutation exactly, but any such parallel protocol needs
+an ancillary dimension at least $1/p_m$. Three queries suffice with
+ancillary dimension at most $\lceil p_m^{-1/2}\rceil$, and four suffice
+with no unqueried ancilla. We determine the complete parallel
+success-versus-ancilla frontier, prove the unrestricted adaptive
+success bound, and give a full asymptotic equivalent for $p_m$.
+The general discrimination formula is established representation-theoretic
+quantum information; the derived contribution here is its combination
+with the accepted tensor-square inputs, including the exceptional-degree
+classification and the quantitative staircase resource separation.
+\end{abstract}
+
+\section{Statement, provenance, and scope}
+
+An unknown permutation $g\in\Sg_n$ is supplied through a known irreducible
+unitary representation
+\[
+ U_\lambda(g):S^\lambda\longrightarrow S^\lambda,\qquad \lambda\vdash n.
+\]
+The partition $\lambda$ is chosen before $g$ and is fixed throughout the
+experiment. One query applies this entire unitary. The task is to output
+$g$ exactly. This is a representation oracle: its cost is not the cost of
+one query to the usual map $i\mapsto g(i)$. We make no assertion that
+the state preparation, representation matrices, or final measurement
+have polynomial-size circuits.
+
+The two mathematical inputs below are taken from the specified
+repository snapshot, exactly as the research question requests.
+The general quantum discrimination framework predates these inputs
+\cite{CDR,TQC}. Section~\ref{sec:frontier} proves the needed framework
+directly so that the logical dependency is explicit.
+
+\begin{assumption}[Universal tensor squares]\label{in:universal}
+For every positive integer $n\notin\{2,4,9\}$ there exists
+$\lambda\vdash n$ such that
+\[
+ g(\lambda,\lambda,\nu)
+ :=\dim\Hom_{\Sg_n}(S^\nu,S^\lambda\otimes S^\lambda)>0
+ \quad\hbox{for every }\nu\vdash n.
+\]
+This is the main theorem of \emph{Universal Tensor Squares for Symmetric
+Groups}, catalog entry 205.1 \cite{Universal}.
+\end{assumption}
+
+\begin{assumption}[Staircase squares]\label{in:staircase}
+For every $m\ge1$, with
+\[
+ n=N_m=\frac{m(m+1)}2,\qquad \rho_m=(m,m-1,\ldots,1),
+\]
+the tensor square of $S^{\rho_m}$ contains every irreducible
+representation of $\Sg_n$. This follows from the stronger cyclic
+staircase theorem in catalog entry 205.2 \cite{Saxl}.
+\end{assumption}
+
+The ProveIt snapshot used here is
+\[
+ \texttt{102645a403590ae717752071c17419bd54209d16}.
+\]
+Its web catalog pins the underlying OpenAI source to
+\[
+ \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\]
+The exact paths and stable source URLs appear in the references and in
+\nolinkurl{data/quantum_sources.json}.
+
+\begin{definition}[Resource conventions]
+A parallel $k$-query protocol prepares a state on
+$(S^\lambda)^{\otimes k}\otimes\C^a$, applies
+$U_\lambda(g)^{\otimes k}\otimes I_a$, and measures, with one outcome for
+each possible $g$. The integer $a\ge1$ is the dimension of an
+\emph{unqueried ancillary system}. Thus $a=1$ permits entanglement among
+the $k$ queried registers but has no additional unqueried register.
+The total number of quantum registers and their total dimension are
+separate resources.
+Arbitrary final POVMs are allowed; their measurement hardware is not
+counted in the ancillary dimension available during querying.
+
+Adaptive protocols may interleave the $k$ ordinary oracle invocations
+with arbitrary operations independent of $g$ and use arbitrary finite
+ancillary systems. They do not receive a coherent controlled bypass
+of the oracle. An ordinary unitary channel does not reveal its global
+phase.
+\end{definition}
+
+All success probabilities below are both the optimal uniform-average
+and optimal worst-case success probabilities. The constructions are
+covariant and have the same success for each group element. Statements
+with a bounded ancillary dimension concern parallel protocols only.
+
+\begin{theorem}[Exact irreducible-oracle query classification]
+\label{thm:classification}
+Let $Q_{\rm irr}(n)$ be the least number of queries that permits perfect
+identification of every $g\in\Sg_n$, optimized over the choice of one
+irreducible oracle and with unrestricted ancillary systems. Under
+Input~\ref{in:universal},
+\[
+ Q_{\rm irr}(n)=
+ \begin{cases}
+ 0,&n=1,\\
+ \infty,&n=2,\\
+ 3,&n\in\{4,9\},\\
+ 2,&n\ge3,\ n\notin\{4,9\}.
+ \end{cases}
+\]
+Parallel protocols attain all finite values, and adaptivity cannot
+reduce them. For $n=4$ and $n=9$ the stated three-query protocols can
+be chosen with no unqueried ancilla.
+\end{theorem}
+
+The exceptional degrees are proved in Section~\ref{sec:exceptions};
+they are not inferred from the exclusion in Input~\ref{in:universal}.
+
+\begin{theorem}[Exponential ancillary resource separation]
+\label{thm:staircase}
+Let $m\ge2$, $n=N_m$, $d_m=\dim S^{\rho_m}$, and
+\[
+ p_m=\frac{d_m^2}{n!},\qquad c=\log 8-2>0.
+\]
+Under Input~\ref{in:staircase} the following hold.
+\begin{enumerate}
+\item The optimal one-query success, with unrestricted ancillas, is
+exactly $p_m$. Perfect identification requires exactly two queries
+when the ancilla is unrestricted.
+\item If $A_k(m)$ denotes the minimum ancillary dimension for perfect
+parallel identification with $k$ queries, then
+\begin{equation}
+ \boxed{\quad
+ A_2(m)\ge\ceil{p_m^{-1}},\qquad
+ A_3(m)\le\ceil{p_m^{-1/2}},\qquad A_4(m)=1.
+ \quad} \label{eq:main-tradeoff}
+\end{equation}
+In fact the exact value at every $k$ is given by
+Theorem~\ref{thm:frontier}.
+\item Put $s=m+\tfrac12=\sqrt{2n+\tfrac14}$ and
+\[
+ C_*=\exp\!\left(\tfrac14-2\zeta'(-1)\right)G(3/2)^2,
+\]
+where $G$ is the Barnes $G$-function. Then
+\begin{equation}
+ \boxed{\quad
+ p_m=C_*\,s^{11/12}2^{-s}e^{-cn}
+       \bigl(1+O(n^{-1})\bigr).
+ \quad} \label{eq:full-asymptotic}
+\end{equation}
+\end{enumerate}
+In particular, writing $b_k(m)=\lceil\log_2 A_k(m)\rceil$ for ancillary
+qubits, two queries necessarily require
+\[
+ b_2(m)\ge
+ \left(3-\frac{2}{\log2}\right)n+o(n),
+\]
+whereas three queries can succeed with
+\[
+ b_3(m)\le
+ \left(\frac32-\frac{1}{\log2}\right)n+o(n).
+\]
+The two leading constants are approximately $0.1146099182$ and
+$0.0573049591$. Four queries need zero unqueried ancillary qubits.
+\end{theorem}
+
+Adding a query also adds a queried register of dimension $d_m$.
+Consequently, this is a precise tradeoff for \emph{unqueried} ancillas;
+it is not a claim that the three- or four-query protocol minimizes total
+memory. Nor is $A_4=1$ a claim that four queries are always necessary:
+the finite examples below already show that three often suffice.
+
+\section{The exact discrimination frontier}\label{sec:frontier}
+
+Let $G$ be a finite group of order $M$ and let $V$ be a nonzero
+finite-dimensional unitary representation, with oracle $U(g)$.
+Choose representatives $V_\nu$ of the irreducibles, with dimensions
+$d_\nu$. For a fixed $k\ge0$ write
+\[
+ V^{\otimes k}\cong
+ \bigoplus_{\nu\in\Irr(G)}V_\nu\otimes\C^{m_\nu(k)}.
+\]
+Multiplicity zero is allowed. The basic identity is
+$\sum_\nu d_\nu^2=M$.
+
+\begin{theorem}[Parallel resource frontier]\label{thm:frontier}
+For every $k\ge0$ and $a\ge1$, the exact optimal success is
+\begin{equation}
+ \boxed{\displaystyle
+ P_V(k,a)=\frac1M
+  \sum_{\nu\in\Irr(G)}
+  d_\nu\min\{d_\nu,a\,m_\nu(k)\}.}
+ \label{eq:frontier}
+\end{equation}
+It is achieved by a pure input and a covariant measurement, with
+the same success for every $g\in G$.
+
+Perfect identification is possible precisely when
+$a\,m_\nu(k)\ge d_\nu$ for every $\nu$. If all $m_\nu(k)>0$, the
+minimum ancillary dimension is therefore
+\begin{equation}
+ A_V(k)=\max_\nu\ceil{\frac{d_\nu}{m_\nu(k)}}.
+ \label{eq:ancilla-exact}
+\end{equation}
+If any multiplicity is zero, $A_V(k)=\infty$.
+\end{theorem}
+
+\begin{proof}
+For an upper bound, first take a pure input $\psi$ and decompose it
+over the isotypic summands
+$V_\nu\otimes\C^{a m_\nu(k)}$. Let $r_\nu$ be the Schmidt rank of its
+component in that summand. Then
+\[
+ r_\nu\le\min\{d_\nu,a m_\nu(k)\}.
+\]
+Every orbit vector $\psi_g=(U(g)^{\otimes k}\otimes I_a)\psi$ lies in a
+space $K$ of dimension at most
+$D_a:=\sum_\nu d_\nu\min\{d_\nu,a m_\nu(k)\}$:
+in each summand the second Schmidt support has dimension $r_\nu$ and
+is unchanged by $g$.
+
+If $(E_g)_{g\in G}$ is a POVM and $\Pi_K$ is the projection onto $K$,
+then, because $\ket{\psi_g}\bra{\psi_g}\le\Pi_K$,
+\[
+ \frac1M\sum_g\bra{\psi_g}E_g\ket{\psi_g}
+ \le\frac1M\sum_g\Tr(E_g\Pi_K)
+ =\frac{\dim K}{M}\le\frac{D_a}{M}.
+\]
+Mixed inputs cannot improve this bound: for a fixed measurement success
+is linear in the input state, so an optimizing pure input exists.
+
+To attain the bound, set $r_\nu=\min\{d_\nu,a m_\nu(k)\}$. Choose
+orthonormal vectors $e_{\nu j}\in V_\nu$ and
+$f_{\nu j}\in\C^{a m_\nu(k)}$, $1\le j\le r_\nu$, and prepare
+\begin{equation}
+ \psi=\frac1{\sqrt{D_a}}
+       \bigoplus_\nu \sqrt{d_\nu}
+          \sum_{j=1}^{r_\nu}e_{\nu j}\otimes f_{\nu j}.
+ \label{eq:input-state}
+\end{equation}
+Its norm is one. Schur orthogonality gives
+\begin{equation}
+ \frac1M\sum_g\ket{\psi_g}\bra{\psi_g}
+   =\frac1{D_a}\Pi_K,\qquad
+ K=\bigoplus_\nu
+ V_\nu\otimes\spanop\{f_{\nu1},\ldots,f_{\nu r_\nu}\}.
+ \label{eq:tight-frame}
+\end{equation}
+Thus the positive operators
+\[
+ E_g=\frac{D_a}{M}\ket{\psi_g}\bra{\psi_g}
+       +\frac1M(I-\Pi_K)
+\]
+sum to the identity and satisfy
+$\bra{\psi_g}E_g\ket{\psi_g}=D_a/M$ for every $g$.
+Finally, $D_a\le\sum_\nu d_\nu^2=M$, and equality holds if and only if
+every nonnegative deficit $d_\nu(d_\nu-r_\nu)$ vanishes.
+\end{proof}
+
+This formula packages the representation-theoretic maximum-likelihood
+construction in a form that retains the ancillary dimension. The
+unrestricted-ancilla specialization and the absence of an adaptive
+advantage are established results in quantum gate identification
+\cite{CDR,TQC}. The following proof isolates the simple dimension
+argument needed here.
+
+\begin{theorem}[Unrestricted adaptive bound]\label{thm:adaptive}
+The optimal success of any $k$-query adaptive protocol with unrestricted
+ancillary systems is
+\begin{equation}
+ P_V^{\rm ad}(k)=
+ \frac1M\sum_{\nu:m_\nu(k)>0}d_\nu^2.
+ \label{eq:adaptive}
+\end{equation}
+A parallel protocol attains it. Hence perfect identification is possible
+if and only if $V^{\otimes k}$ contains every irreducible representation.
+\end{theorem}
+
+\begin{proof}
+Purify the input and defer measurements, retaining their outcomes in
+ancillary registers. After $k$ ordinary oracle invocations, every
+coordinate of the final pure state $\Psi_g$ is a complex linear
+combination of products of $k$ matrix entries of $U(g)$. These products
+are matrix coefficients of $V^{\otimes k}$. Their span as functions
+on $G$ has dimension
+\[
+ D_\infty=\sum_{\nu:m_\nu(k)>0}d_\nu^2
+\]
+by Schur orthogonality. In particular, the matrix whose columns are
+the vectors $\Psi_g$ has row rank, and hence column rank, at most
+$D_\infty$. The final-state span therefore has dimension at most
+$D_\infty$, and the trace argument from the preceding proof gives
+success at most $D_\infty/M$. The same bound holds for the worst case,
+since worst-case success cannot exceed average success.
+
+A parallel protocol with
+$a\ge\max_{m_\nu(k)>0}\lceil d_\nu/m_\nu(k)\rceil$
+attains $D_\infty/M$ by Theorem~\ref{thm:frontier}, with constant success
+over $G$. This also proves the asserted worst-case equality.
+\end{proof}
+
+The theorem is about ordinary causal query protocols. No finite-ancilla
+adaptive frontier, postselected conditional success, or coherently
+controlled-oracle result is needed or asserted.
+
+\section{A universal square trades queries for ancillas}
+
+The regular representation is
+$\reg_G\cong\bigoplus_\nu V_\nu^{\oplus d_\nu}$.
+The previous theorem says that merely seeing every irreducible suffices
+with a large ancilla; seeing it at least $d_\nu$ times removes the
+ancilla altogether. The next lemma converts the first condition to the
+second.
+
+\begin{lemma}[Squaring a representation with full support]
+\label{lem:regularize}
+If a finite-dimensional representation $W$ of a finite group contains
+every irreducible, then $W^{\otimes2}$ contains $\reg_G$.
+No self-duality hypothesis is needed.
+\end{lemma}
+
+\begin{proof}
+Let $L=\bigoplus_\nu V_\nu$ and let $V_\alpha$ have maximum irreducible
+dimension $D=\max_\nu d_\nu$. The representation $W^{\otimes2}$ contains
+$V_\alpha\otimes L$. By tensor-Hom adjunction, the multiplicity of
+$V_\tau$ in $V_\alpha\otimes L$ equals
+\[
+ \sum_\nu [V_\alpha^*\otimes V_\tau:V_\nu].
+\]
+The representation $V_\alpha^*\otimes V_\tau$ has dimension $D d_\tau$;
+each of its irreducible constituents has dimension at most $D$.
+Consequently that sum of multiplicities is at least $d_\tau$.
+This holds for every $\tau$, proving the claim.
+\end{proof}
+
+\begin{theorem}[A general two-three-four-query tradeoff]\label{thm:234}
+Suppose that $V$ is an irreducible representation of dimension $d$,
+$G$ is nontrivial, and $V^{\otimes2}$ contains every irreducible.
+Put
+\[
+ p=\frac{d^2}{M},\qquad D=\max_\nu d_\nu.
+\]
+Then exactly two queries are necessary and sufficient for perfect
+identification with an unrestricted ancilla. For parallel exact
+identification,
+\begin{equation}
+ \ceil{p^{-1}}\le A_V(2)\le D,\qquad
+ A_V(3)\le\ceil{D/d}\le\ceil{p^{-1/2}},\qquad
+ A_V(4)=1. \label{eq:234}
+\end{equation}
+The optimal one-query success is
+\[
+ P_V(1,a)=\frac{d\min(d,a)}{M},\qquad
+ P_V^{\rm ad}(1)=p<1.
+\]
+\end{theorem}
+
+\begin{proof}
+The one-query and exact two-query assertions follow from
+Theorems~\ref{thm:frontier} and \ref{thm:adaptive}. Strict inequality
+$d^2<M$ follows because $G$ has another irreducible besides $V$:
+if $V$ is not trivial the trivial representation is another one, and if
+$V$ is trivial its universal-square hypothesis would force $G$ trivial.
+
+For the lower bound on $A_V(2)$, perfect discrimination requires
+$a d^2\ge M$ by the dimension of the full output space. Equivalently,
+sum $a m_\nu(2)\ge d_\nu$ after multiplication by $d_\nu$.
+Since $m_\nu(2)\ge1$, the exact formula gives $A_V(2)\le D$.
+
+As $V^{\otimes2}$ contains $L=\bigoplus_\nu V_\nu$, the multiplicity
+$m_\tau(3)$ is at least the total number of irreducible constituents,
+counted with multiplicity, in $V^*\otimes V_\tau$. Dimension comparison
+therefore gives
+\[
+ m_\tau(3)\ge \frac{d\,d_\tau}{D}.
+\]
+For $a=\lceil D/d\rceil$ this implies $a m_\tau(3)\ge d_\tau$ for every
+$\tau$. Also $D\le\sqrt M$, proving the bound by $\lceil p^{-1/2}\rceil$.
+Finally apply Lemma~\ref{lem:regularize} to $W=V^{\otimes2}$:
+$V^{\otimes4}$ contains the regular representation, so
+Theorem~\ref{thm:frontier} with $a=1$ gives perfect discrimination.
+\end{proof}
+
+\begin{corollary}[A quantitative ancillary threshold]\label{cor:threshold}
+For every $a\ge1$,
+\[
+ P_V(2,a)\le\min\{1,ap\}.
+\]
+In particular, an exact universal square need not make two-query
+identification possible with a small ancillary space. If $p$ tends
+to zero exponentially, so does the success of every two-query
+protocol with $a$ below the reciprocal exponential scale.
+\end{corollary}
+
+\begin{proof}
+In \eqref{eq:frontier}, use
+$\min(d_\nu,a m_\nu(2))\le a m_\nu(2)$ and
+$\sum_\nu d_\nu m_\nu(2)=d^2$.
+\end{proof}
+
+\section{The staircase asymptotic and its resource consequences}
+
+For $\rho_m=(m,m-1,\ldots,1)$, the hooks of length $2j+1$ occur
+$m-j$ times, $0\le j\le m-1$. The hook-length formula therefore gives
+\begin{equation}
+ H_m:=\prod_{j=0}^{m-1}(2j+1)^{m-j},\qquad
+ d_m=\frac{n!}{H_m},\qquad
+ p_m=\frac{n!}{H_m^2}. \label{eq:hook}
+\end{equation}
+These are exact integer and rational formulas.
+
+The leading exponential constant has an elementary derivation.
+A Riemann-sum estimate, with the logarithmic singularity handled on
+the first cell, yields
+\[
+ \log H_m
+ =\frac{m^2}{2}\log m
+   +m^2\int_0^1(1-t)\log(2t)\,dt
+   +O(m\log m).
+\]
+The integral is $\frac12\log2-\frac34$. Stirling's formula and
+$n=m(m+1)/2$ now give
+\begin{equation}
+ \log p_m=-(3\log2-2)n+O(\sqrt n\log n).
+ \label{eq:leading}
+\end{equation}
+This already proves the exponential qubit rates in
+Theorem~\ref{thm:staircase}. For completeness we derive the full
+equivalent, including the subexponential factor.
+
+\begin{proposition}[Full equivalent]\label{prop:asymptotic}
+With $s=m+\tfrac12$ and $C_*$ as in Theorem~\ref{thm:staircase},
+\begin{equation}
+ \log p_m=-cn-s\log2+\frac{11}{12}\log s+\log C_*
+                +O(s^{-2}).
+ \label{eq:log-asymptotic}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+From the recurrence $G(z+1)=\Gamma(z)G(z)$,
+\begin{equation}
+ \begin{split}
+ H_m
+ &=2^n\prod_{\ell=1}^{m}
+       \frac{\Gamma(\ell+\tfrac12)}{\Gamma(\tfrac12)}
+   =2^n\,\frac{G(m+\tfrac32)}{G(\tfrac32)\pi^{m/2}},\\
+ p_m
+ &=\frac{\Gamma(n+1)G(\tfrac32)^2\pi^m}
+          {4^nG(s+1)^2}.
+ \end{split} \label{eq:barnes}
+\end{equation}
+The positive-real Barnes expansion \cite[\S5.17]{DLMF} is
+\[
+ \log G(s+1)
+ =\frac{s^2}{2}\log s-\frac{3s^2}{4}
+   +\frac{s}{2}\log(2\pi)-\frac1{12}\log s
+   +\zeta'(-1)+O(s^{-2}).
+\]
+Because $n=(s^2-\tfrac14)/2$, Stirling's expansion gives
+\[
+ \log\Gamma(n+1)
+ =(s^2+\tfrac34)\log s
+  -(\tfrac12s^2+\tfrac38)\log2-\tfrac12s^2
+  +\tfrac12\log(2\pi)+O(s^{-2}).
+\]
+Substitute these expressions into \eqref{eq:barnes}.
+The coefficient of $\log s$ is $\tfrac34+\tfrac16=\tfrac{11}{12}$;
+the linear term is $-s\log2$; and the quadratic term is
+$(1-\tfrac32\log2)s^2=-cn-c/8$.
+The remaining constant is
+\[
+ \frac38\log2-\frac c8
+  +2\log G(3/2)-2\zeta'(-1)
+ =\frac14+2\log G(3/2)-2\zeta'(-1).
+\]
+This is precisely \eqref{eq:log-asymptotic}. Exponentiation proves
+\eqref{eq:full-asymptotic}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:staircase}]
+Input~\ref{in:staircase} permits the application of
+Theorem~\ref{thm:234} to $V=S^{\rho_m}$.
+Equations \eqref{eq:hook} and \eqref{eq:log-asymptotic} prove the exact
+one-query expression and its full asymptotic equivalent.
+Taking base-two logarithms of the ancillary bounds yields the stated
+rates; the ceilings change the qubit estimates by only $O(1)$.
+\end{proof}
+
+One can retain the second-order information:
+\[
+ \begin{split}
+ b_2(m)&\ge
+ \frac c{\log2}n+s-\frac{11}{12}\log_2s-\log_2C_*+O(n^{-1}),\\
+ b_3(m)&\le
+ \frac c{2\log2}n+\frac s2-\frac{11}{24}\log_2s
+       -\frac12\log_2C_*+O(1).
+ \end{split}
+\]
+The first inequality means that its right-hand expression may be
+replaced by the exact quantity $-\log_2p_m$; the asymptotic error is
+only the displayed expansion of that exact lower bound.
+
+\begin{corollary}[Failure below the two-query scale]\label{cor:subcritical}
+Let $a_m$ be any sequence of ancillary dimensions such that
+$\log a_m\le(c-\varepsilon)n$ for some fixed $\varepsilon>0$.
+Then every parallel two-query protocol for the staircase oracle has
+success tending to zero exponentially:
+\[
+ P_{\rho_m}(2,a_m)
+ \le\exp[-\varepsilon n+o(n)].
+\]
+Nevertheless exact two-query identification is possible with a large
+enough ancilla, and exact three-query identification is possible with
+$\log a_m\le(c/2+o(1))n$.
+\end{corollary}
+
+\begin{proof}
+Apply Corollary~\ref{cor:threshold} and
+$\log p_m=-cn+o(n)$, followed by Theorem~\ref{thm:234}.
+\end{proof}
+
+\section{The exceptional degrees}\label{sec:exceptions}
+
+For the symmetric group all Specht modules are self-dual and
+$S^\lambda\otimes\sgn\cong S^{\lambda^t}$. Hence Schur's lemma gives
+\begin{equation}
+ g(\lambda,\lambda,(1^n))=
+ \begin{cases}1,&\lambda=\lambda^t,\\0,&\lambda\ne\lambda^t.
+ \end{cases} \label{eq:sign}
+\end{equation}
+A universal tensor square must therefore be indexed by a self-conjugate
+partition. Also, for every $\lambda\vdash n$,
+\begin{equation}
+ g(\lambda,\lambda,(n-1,1))
+       =\#\{\hbox{removable corners of }\lambda\}-1.
+ \label{eq:corners}
+\end{equation}
+Indeed, the permutation representation on $n$ points is
+$\mathbf1\oplus S^{(n-1,1)}$. Frobenius reciprocity and the multiplicity-free
+branching rule identify its inner product with
+$\chi_\lambda^2$ as
+$\langle\operatorname{Res}_{\Sg_{n-1}}\chi_\lambda,
+\operatorname{Res}_{\Sg_{n-1}}\chi_\lambda\rangle$,
+the number of removable corners. Subtract the trivial constituent.
+
+For $n=2$ every irreducible has dimension one, so the unknown
+permutation changes only a global phase. No ordinary-query protocol can
+distinguish the two elements.
+
+For $n=4$ the only self-conjugate partition is $(2,2)$, a rectangle;
+\eqref{eq:corners} excludes its universal square. On the other hand,
+the standard representation $V=S^{(3,1)}$ has character
+$\chi(g)=\#\operatorname{Fix}(g)-1$. On nonidentity permutations of four
+letters this belongs to $\{-1,0,1\}$; at the identity it is $3$.
+Consequently
+\[
+ \chi^3-\chi=24\,\mathbf1_{\{e\}},\qquad
+ V^{\otimes3}\cong\reg_{\Sg_4}\oplus V.
+\]
+Thus three queries suffice without an ancilla.
+
+For $n=9$ the self-conjugate partitions are precisely
+\[
+ (5,1,1,1,1)\quad\hbox{and}\quad(3,3,3).
+\]
+This follows, for example, from their distinct odd diagonal hook lengths:
+the only decompositions of $9$ into distinct odd positive integers are
+$9$ and $5+3+1$. The rectangle $(3,3,3)$ is excluded by
+\eqref{eq:corners}. For the other partition the exact character
+calculation in Appendix~\ref{app:certificates} gives
+\begin{equation}
+ g((5,1^4),(5,1^4),(3^3))=0. \label{eq:nine-zero}
+\end{equation}
+Hence no irreducible square has full support in degree nine.
+
+Three queries are enough, even without an ancilla. Take
+$V=S^{(4,3,1,1)}$, whose dimension is $216$.
+Appendix~\ref{app:certificates} verifies the exact finite sum
+\[
+ \sum_{g\ne e}|\chi_V(g)|^3=833760.
+\]
+For any irreducible character $\chi_\nu$, $|\chi_\nu(g)|\le d_\nu$, so
+\[
+ \begin{split}
+ [V^{\otimes3}:V_\nu]
+ &=\frac1{9!}\sum_g\chi_V(g)^3\overline{\chi_\nu(g)}\\
+ &\ge\frac{216^3-833760}{362880}\,d_\nu
+   >d_\nu.
+ \end{split}
+\]
+Thus $V^{\otimes3}$ contains the regular representation.
+
+\begin{proof}[Proof of Theorem~\ref{thm:classification}]
+The trivial group needs zero queries. The preceding arguments handle
+$n=2,4,9$ and prove that the two exceptional finite values cannot be
+lowered by adaptivity, using Theorem~\ref{thm:adaptive}.
+For every remaining $n\ge3$, Input~\ref{in:universal} and
+Theorem~\ref{thm:234} give the upper bound two.
+A single irreducible never has squared dimension $n!$ for a nontrivial
+group, so Theorem~\ref{thm:adaptive} excludes one query.
+\end{proof}
+
+\section{Exact finite checks and research status}
+
+The accompanying standard-library Python program
+\texttt{code/verify\_quantum\_queries.py} computes symmetric-group
+characters by the Murnaghan--Nakayama rule and checks full row
+orthogonality and the hook-length dimensions for each character table
+used. It then computes the tensor multiplicities by exact integer
+character sums. No floating-point value is used in a certificate.
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & $m$ & $d_m$ & $p_m$ & $A_2(m)$ & $A_3(m)$\\
+\midrule
+3 & 2 & 2 & $2/3$ & 2 & 1\\
+6 & 3 & 16 & $16/45$ & 4 & 1\\
+10 & 4 & 768 & $256/1575$ & 7 & 1\\
+15 & 5 & 292864 & $292864/4465125$ & 17 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+In every row $A_4(m)=1$. These exact examples illustrate that the
+two-query dimension lower bound need not be attained: at $n=6$ it is
+$\lceil45/16\rceil=3$, whereas the exact answer is $4$.
+
+The general probability formula and unrestricted adaptive
+parallelization are prior work, not claimed as new here.
+The contribution derived in this paper is the exact
+irreducible-oracle classification from the accepted universal-square
+theorem, together with the quantitative one/two/three/four-query
+staircase separation and its sharp exponential constant. A targeted
+search and comparison against the pinned ProveIt package catalog did
+not reveal this application. That comparison does not certify
+field-wide novelty or the significance of a published breakthrough.
+
+The proofs above are mathematical proofs conditional only on the two
+specified nonclassical inputs, besides standard finite-group
+representation theory and the cited classical asymptotic expansion.
+The numerical work checks finite certificates and examples; it is
+neither a substitute for the proofs nor a Lean formalization. A sharp
+general formula for $A_2(m)$ beyond the Kronecker-multiplicity expression,
+or a proof that $A_3(m)=1$ for every staircase, is not established here.
+
+\appendix
+\section{Exact certificates for degree nine}\label{app:certificates}
+
+For a partition $\mu=(1^{a_1}2^{a_2}\cdots)\vdash9$, its conjugacy
+class has size
+\[
+ c_\mu=\frac{9!}{z_\mu},\qquad
+ z_\mu=\prod_{j\ge1}j^{a_j}a_j!.
+\]
+All entries in the following tables can be checked using the recursion
+\[
+ \chi_\lambda((r,\mu'))
+   =\sum_{\substack{\eta\subseteq\lambda\\
+          \lambda/\eta\text{ is a rim hook of size }r}}
+       (-1)^{\mathrm{height}(\lambda/\eta)}
+       \chi_\eta(\mu'), \qquad \chi_\varnothing(\varnothing)=1.
+\]
+Here the height is one less than the number of occupied rows.
+The program enumerates each candidate skew diagram, tests edge
+connectivity and absence of a $2$ by $2$ square, and therefore implements
+this recurrence directly.
+
+\subsection{The missing rectangle in the hook square}
+
+Let $h=(5,1^4)$ and $r=(3^3)$. The following are all classes with
+$c_\mu\chi_h(\mu)^2\chi_r(\mu)\ne0$.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+$\mu$&$c_\mu$&$\chi_h(\mu)$&$\chi_r(\mu)$&
+$c_\mu\chi_h(\mu)^2\chi_r(\mu)$\\
+\midrule
+$(4,4,1)$&11340&$-2$&2&90720\\
+$(4,3,2)$&15120&$-2$&$-2$&$-120960$\\
+$(4,2,1^3)$&7560&$-2$&$-2$&$-60480$\\
+$(3^3)$&2240&$-2$&6&53760\\
+$(3,2^2,1^2)$&7560&2&2&60480\\
+$(3,1^6)$&168&10&$-6$&$-100800$\\
+$(2^4,1)$&945&6&$-6$&$-204120$\\
+$(2^2,1^5)$&378&$-10$&2&75600\\
+$(1^9)$&1&70&42&205800\\
+\midrule
+Total&&&&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Dividing the last-column sum by $9!$ proves \eqref{eq:nine-zero}.
+
+\subsection{A regular representation inside three copies}
+
+For $v=(4,3,1,1)$, the nonidentity classes with $\chi_v(\mu)\ne0$
+are precisely those below. The final column sums to $833760$.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+$\mu$&$c_\mu$&$\chi_v(\mu)$&$c_\mu|\chi_v(\mu)|^3$\\
+\midrule
+$(7,2)$&25920&$-1$&25920\\
+$(7,1^2)$&25920&$-1$&25920\\
+$(5,4)$&18144&1&18144\\
+$(5,3,1)$&24192&1&24192\\
+$(5,2^2)$&9072&1&9072\\
+$(5,2,1^2)$&18144&1&18144\\
+$(5,1^4)$&3024&1&3024\\
+$(4,3,2)$&15120&$-1$&15120\\
+$(4,3,1^2)$&15120&$-1$&15120\\
+$(4,2,1^3)$&7560&2&60480\\
+$(4,1^5)$&756&$-4$&48384\\
+$(3,2^3)$&2520&3&68040\\
+$(3,2^2,1^2)$&7560&$-1$&7560\\
+$(3,2,1^4)$&2520&3&68040\\
+$(3,1^6)$&168&$-9$&122472\\
+$(2^3,1^3)$&1260&$-6$&272160\\
+$(2^2,1^5)$&378&$-4$&24192\\
+$(2,1^7)$&36&6&7776\\
+\midrule
+Total&&&833760\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{Universal}
+OpenAI mathematics repository,
+\emph{Universal Tensor Squares for Symmetric Groups},
+24 September 2026, main theorem.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Universal-Tensor-Squares-for-Symmetric-Groups-September-24-2026/build/sections/introduction.tex}{Pinned original source}.
+ProveIt catalog:
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/102645a403590ae717752071c17419bd54209d16/docs/theorems/web/openai/algebra/205-saxls-conjecture-and-universal-tensor/205.1-universal-tensor-squares-for-symmetric.md}{entry 205.1}.
+Accepted input, not re-proved here.
+
+\bibitem{Saxl}
+OpenAI mathematics repository,
+\emph{A Cyclic Polytabloid Proof of Saxl's Conjecture},
+24 September 2026.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-Cyclic-Polytabloid-Proof-of-Saxls-Conjecture-September-24-2026/build/sections/introduction.tex}{Pinned original statement}.
+ProveIt catalog:
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/102645a403590ae717752071c17419bd54209d16/docs/theorems/web/openai/algebra/205-saxls-conjecture-and-universal-tensor/205.2-a-cyclic-polytabloid-proof-of-saxls.md}{entry 205.2}.
+Accepted input, not re-proved here.
+
+\bibitem{CDR}
+G. Chiribella, G. M. D'Ariano, and M. Roetteler,
+\emph{Identification of a reversible quantum gate: assessing the resources},
+New Journal of Physics \textbf{15} (2013), 103019.
+\href{https://doi.org/10.1088/1367-2630/15/10/103019}{doi:10.1088/1367-2630/15/10/103019};
+\href{https://arxiv.org/abs/1306.0719}{arXiv:1306.0719}.
+Prior framework for group-gate discrimination, parallelization,
+and ancillary resources.
+
+\bibitem{TQC}
+G. Chiribella, G. M. D'Ariano, and M. Roetteler,
+\emph{On the Query Complexity of Perfect Gate Discrimination},
+TQC 2013, LIPIcs \textbf{22}, 178--191.
+\href{https://doi.org/10.4230/LIPIcs.TQC.2013.178}{doi:10.4230/LIPIcs.TQC.2013.178}.
+
+\bibitem{DLMF}
+NIST Digital Library of Mathematical Functions,
+\href{https://dlmf.nist.gov/5.17}{\S5.17, Barnes' $G$-function},
+especially equations 5.17.1, 5.17.5, and 5.17.7.
+Accessed 1 December 2026.
+\end{thebibliography}
+\end{document}
+

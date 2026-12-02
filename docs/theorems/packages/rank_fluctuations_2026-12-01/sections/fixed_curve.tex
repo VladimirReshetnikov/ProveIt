@@ -1,0 +1,173 @@
+\section{Exact concentration when the elliptic curve is fixed}
+\label{sec:fixed-curve}
+
+The fluctuation families above require increasing arithmetic complexity.
+For a fixed curve, the finite set of local squareclasses imposes a different
+behavior: almost every sufficiently large intermediate field has rank
+\emph{exactly} proportional to its degree.  We first isolate the elementary
+count that makes this statement uniform in the ambient extension.
+
+\begin{theorem}[A finite-quotient concentration theorem]
+\label{thm:finite-quotient}
+Let $V$ and $H$ be vector spaces over $\F$, of dimensions $n$ and $d$,
+and let $\pi:V\to H$ be surjective.  Let $h:H\to\{0,1\}$, put
+$q=h\circ\pi$, and define the integer sums
+\[
+ R(W)=\sum_{x\in W}q(x)\qquad(W\le V).
+\]
+Choose $U$ uniformly among the $k$-dimensional subspaces of $V$, where
+$0\le k\le n$.
+
+If $k\ge d$, then
+\begin{equation}
+\label{eq:quotient-surjectivity}
+ \Prob\bigl(\pi(U)=H\bigr)
+ =
+ \frac{2^{d(n-k)}\gb{n-d}{k-d}}{\gb{n}{k}}
+ =
+ \prod_{i=0}^{d-1}
+ \frac{1-2^{i-k}}{1-2^{i-n}}.
+\end{equation}
+If $k<d$, this probability is zero.  For $d=0$, the empty product in
+\eqref{eq:quotient-surjectivity} is one, including $n=k=0$.
+
+Whenever $\pi(U)=H$, one has
+\begin{equation}
+\label{eq:quotient-rank-proportional}
+ R(U)=2^{k-d}\sum_{a\in H}h(a)=2^{k-n}R(V).
+\end{equation}
+For $n\ge1$ and every $0\le k\le n$,
+\begin{equation}
+\label{eq:quotient-exception}
+ \Prob\bigl(R(U)\ne 2^{k-n}R(V)\bigr)
+ \le
+ (2^d-1)\frac{2^{n-k}-1}{2^n-1}
+ \le (2^d-1)2^{-k}.
+\end{equation}
+For $n=0$, the exceptional probability is zero.
+\end{theorem}
+
+\begin{proof}
+Write $N=\ker\pi$, so $\dim N=n-d$.  If $\pi(U)=H$, then
+$W=U\cap N$ has dimension $k-d$.  There are
+$\gb{n-d}{k-d}$ choices of $W$.  After choosing $W$, the space
+$U/W$ is a complement to $N/W$ in $V/W$.  Fix one splitting of the
+surjection $V/W\to H$.  Every complement is the graph, relative to
+this splitting, of a unique linear map $H\to N/W$.  Since
+$\dim(N/W)=n-k$, there are $2^{d(n-k)}$ such maps.
+Conversely, each such graph lifts to a unique eligible $U$.
+Dividing by the total number $\gb{n}{k}$ of $k$-subspaces proves the
+first expression in \eqref{eq:quotient-surjectivity}.
+The Gaussian-binomial product formula gives the second.  Surjectivity
+is impossible for $k<d$, and automatic for $d=0$.
+
+On the surjectivity event, every fiber of $\pi|_U$ has
+$2^{k-d}$ elements.  Every fiber of $\pi$ has $2^{n-d}$ elements.
+Summing $h$ over these fibers proves
+\eqref{eq:quotient-rank-proportional}.
+
+Suppose now that $n\ge1$.  If $\pi(U)$ is proper in $H$, some nonzero
+linear functional $a\in H^*$ vanishes on $\pi(U)$.  The composition
+$a\circ\pi$ is nonzero, so its kernel is a hyperplane in $V$.
+For each of the $2^d-1$ possible functionals, the probability that $U$
+lies in this hyperplane is
+\[
+ \frac{\gb{n-1}{k}}{\gb{n}{k}}
+ =\frac{2^{n-k}-1}{2^n-1}
+ \le 2^{-k},
+\]
+where the numerator is zero when $k=n$.
+The union bound, followed by
+\eqref{eq:quotient-rank-proportional}, proves
+\eqref{eq:quotient-exception}.  If $n=0$, all spaces are zero and
+$U=V$, so the rank-sum identity always holds.
+\end{proof}
+
+The exact product counts the surjectivity event.  It is a
+\emph{lower bound} for the probability of proportional rank: a
+nonsurjective subspace can accidentally have the same average of $h$
+as $H$.  For example, proportionality holds for every subspace if
+$h$ is constant.
+
+\begin{corollary}[Fixed-curve exact proportionality]
+\label[corollary]{cor:fixed-curve}
+Fix an elliptic curve $E/\Q$.  Let $S_E$ be its set of odd primes of
+bad reduction and put
+\[
+ M_E=3+2|S_E|.
+\]
+Let $K/\Q$ be a totally real multiquadratic extension of degree $2^n$
+such that every quadratic-character constituent has matching analytic
+and Mordell--Weil rank in $\{0,1\}$.  Choose $F$ uniformly among
+\emph{all} degree-$2^k$ intermediate fields, $0\le k\le n$.
+Under Input~\ref{input:local},
+\begin{equation}
+\label{eq:fixed-curve-exception}
+ \Prob\bigl(\rk E(F)\ne 2^{k-n}\rk E(K)\bigr)
+ \le (2^{M_E}-1)2^{-k}.
+\end{equation}
+For $n=0$, the exceptional probability is zero.  The estimate is
+uniform in $K$ and $n$.
+\end{corollary}
+
+\begin{proof}
+The local factorization in Input~\ref{input:local}, equivalently the
+fixed-curve local-spectrum result of \cite{RankPatterns}, makes the
+Boolean constituent-rank pattern factor through the image $H$ of the
+localization map
+\[
+ V\longrightarrow
+ \Q_2^\times/\Q_2^{\times2}
+ \ \oplus\
+ \bigoplus_{p\in S_E}\Q_p^\times/\Q_p^{\times2}.
+\]
+The dimensions of the dyadic and odd-adic squareclass groups are
+three and two, respectively, so $d=\dim H\le M_E$.
+The character-space correspondence sends uniform degree-$2^k$
+subfields to uniform $k$-subspaces $U$ of $V$.  The constituent-rank
+formula identifies $\rk E(F)$ with $R(U)$ and $\rk E(K)$ with $R(V)$.
+Apply Theorem~\ref{thm:finite-quotient}.
+\end{proof}
+
+In particular, take any sequence of such extensions and dimensions
+$k\to\infty$, keeping $E$ fixed.  Then
+\[
+ 2^{\,1-k/2}\bigl(\rk E(F)-2^{k-n}\rk E(K)\bigr)
+ \ \longrightarrow\ 0
+ \qquad\hbox{in probability}.
+\]
+Indeed, the displayed variable is exactly zero outside the event in
+\eqref{eq:fixed-curve-exception}.  This conclusion concerns probability
+and weak convergence; it does not assert convergence of moments.
+Rare exceptional fields may carry large normalized deviations.
+
+\begin{proposition}[Necessary growth of bad reduction]
+\label[proposition]{prop:bad-prime-growth}
+Suppose that an elliptic curve $E/\Q$ realizes the constituent-rank
+pattern
+\[
+ q(x,y)=\sum_{i=1}^{m}x_i y_i
+ \qquad\text{on }\F^m\oplus\F^m
+\]
+in the preceding minimal-constituent regime.  Then
+\[
+ 2m\le 3+2|S_E|,
+ \qquad\text{and hence}\qquad |S_E|\ge m-1.
+\]
+\end{proposition}
+
+\begin{proof}
+Factor $q$ through the localization image as above.  If $z$ lies in
+the kernel of that linear factor map, then $q(v+z)=q(v)$ for every
+$v$ and $q(z)=q(0)=0$.  Thus
+$q(v+z)+q(v)+q(z)=0$ for every $v$: the vector $z$ lies in the radical
+of the polarization of $q$.  The hyperbolic polarization is
+nondegenerate, so the kernel is zero.  Therefore its image has
+dimension $2m$, at most $M_E$.  The integer bound follows.
+\end{proof}
+
+Thus the arithmetic families realizing the nondegenerate fluctuation
+laws necessarily acquire more bad primes as $m$ increases.  No bound
+on the discriminants of their realizing fields is needed for either
+the fluctuation theorem or the fixed-curve concentration result.
+

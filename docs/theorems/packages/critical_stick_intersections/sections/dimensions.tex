@@ -1,0 +1,232 @@
+% Original exposition for incorporation into the main paper.
+% Requires amsmath, amssymb, amsthm; uses standard theorem/lemma/proof environments.
+
+\section{Dimensions and accumulation at every alphabet digit}\label{sec:dimension}
+
+Let $A\subset[0,1]$ be finite, with $0,1\in A$, and write
+$M=|A|\ge2$. For $\theta>0$, take independent variables $U_j$ with
+density $\theta(1-u)^{\theta-1}$ on $(0,1)$, and set
+\[
+ R_0=1,\qquad R_n=\prod_{j=1}^n(1-U_j),\qquad
+ B_j=R_{j-1}U_j,\qquad
+ K_A=\left\{\sum_{j\ge1}c_jB_j:c_j\in A\right\}.
+\]
+The convergence of the series is uniform over all digit sequences, since
+$\sum_jB_j=1$ almost surely. Thus $K_A$ is compact, is contained in $[0,1]$,
+and contains $A$.
+
+\begin{lemma}[Dimension of one finite-alphabet stick set]\label{lem:single}
+For every fixed $A$ and $\theta$, almost surely
+\[
+ \dim_{\rm H}K_A=\overline{\dim}_{\rm B}K_A
+       =\min\{1,\theta\log M\}.
+\]
+Moreover, the image $\mu$ of independent uniform digits from $A$ has finite
+$q$-energy almost surely for every
+$0<q<\min\{1,\theta\log M\}$.
+\end{lemma}
+\begin{proof}
+The variables $-\log(1-U_j)$ are exponential with mean $1/\theta$.
+The strong law therefore gives $-\log R_n\sim n/\theta$. Fixing the first
+$n$ digits leaves an interval of length $R_n$, so $M^n$ such intervals cover
+$K_A$. Alternatively, the number of arrivals before logarithmic scale $t$
+is $N(t)\sim\theta t$, and prefixes of length $N(t)+1$ give a cover by
+$M^{N(t)+1}$ intervals of length $e^{-t}$. The ambient interval gives the
+additional bound of order $e^t$. These two estimates prove the upper box
+dimension bound.
+
+For the lower bound, put
+$\delta=\min\{|c-d|:c,d\in A,\ c\ne d\}>0$.
+We first note the uniform integral estimate
+\begin{equation}\label{eq:alphabet-integral}
+ \sup_{\substack{c\in A-A,\ c\ne0\\z\in[-1,1]}}
+ \int_0^1 |uc+(1-u)z|^{-q}
+                  \theta(1-u)^{\theta-1}\,du <\infty
+       \qquad(0<q<1).
+\end{equation}
+Indeed, on a sufficiently short interval adjacent to $u=1$, the absolute
+value is at least $\delta/2$, uniformly in $c,z$. On the remaining compact
+interval the beta density is bounded. If $|c-z|<\delta/2$, the affine
+expression stays at distance at least $\delta/2$ from zero. Otherwise its
+slope has magnitude at least $\delta/2$, and the integrability of
+$|v|^{-q}$ at a simple zero supplies a uniform bound. This proves
+\eqref{eq:alphabet-integral}, including parameters $\theta<1$.
+
+Sample two independent uniform digit sequences. The probability that their
+first disagreement occurs at coordinate $n$ is
+$(1-M^{-1})M^{-(n-1)}$. On this event their image difference equals
+\[
+ R_{n-1}\bigl(U_n c+(1-U_n)Z\bigr),
+\]
+where $c\in A-A\setminus\{0\}$ and $Z\in[-1,1]$ is a normalized tail
+difference independent of $U_n$. If $Q_n$ denotes the conditional digit
+average of the negative $q$th power of the expression in parentheses,
+then nonnegative integration gives
+\[
+ I_q(\mu)=(1-M^{-1})\sum_{n\ge1}
+               M^{-(n-1)}R_{n-1}^{-q}Q_n.
+\]
+Equation~\eqref{eq:alphabet-integral} gives $\mathbb E Q_n\le C$ uniformly
+in $n$. Markov's inequality and Borel--Cantelli imply
+$Q_n\le e^{\eta n}$ eventually, for every fixed $\eta>0$.
+The strong law also gives
+$R_{n-1}^{-q}\le e^{(q/\theta+\eta)n}$ eventually.
+Choose $\eta$ so small that $q/\theta+2\eta<\log M$.
+The displayed series converges geometrically. The energy criterion for
+Hausdorff dimension, followed by a countable sequence of $q$ increasing
+to $\min\{1,\theta\log M\}$, proves the lower bound.
+\end{proof}
+
+For independent sets $K_i$ with parameters $\theta_i$, put
+\[
+ d_i=\min\{1,\theta_i\log M\},\qquad
+ d=\sum_{i=1}^k d_i,\qquad D=d-(k-1),\qquad J=\bigcap_{i=1}^k K_i.
+\]
+The product $\prod_iK_i$ has Hausdorff and upper box dimension $d$:
+the upper bound follows from product covers, and the lower bound follows
+by taking products of Frostman measures with exponents arbitrarily close
+to the $d_i$.
+
+\begin{lemma}[A positive probability of a large affine intersection]\label{lem:affine}
+Let $E_i\subset[0,1]$ be nonempty compact sets with dimensions $d_i$, and
+suppose $D=\sum_i d_i-(k-1)>0$. Fix $R>0$. Independently choose pairs
+$(A_i,C_i)$ whose joint densities are positive almost everywhere on
+\[
+ \{(a,c):a>0,\ c>0,\ a+c<R\}.
+\]
+For every $0<q<D$, the probability that
+$\bigcap_i(A_i+C_iE_i)$ has Hausdorff dimension greater than $q$ is
+strictly positive.
+\end{lemma}
+\begin{proof}
+Choose $t$ with $k-1+q<t<\sum_i d_i$ and a product Frostman measure
+on $E=\prod_iE_i$ with finite $t$-energy. The standard energy form of the
+projection and slicing theorem \cite[Chapters 9--10]{Mattila} says that for almost every line direction,
+there is a positive-measure set of perpendicular offsets whose slices of
+$E$ have dimension greater than $q$. One obtains this formulation by
+projecting the finite-energy measure onto the perpendicular hyperplane:
+its projected density is nonzero on a set of positive measure, while its
+nonzero slices have finite energy of orders below $t-(k-1)>q$.
+
+Restrict line directions to the open patch with all coordinates positive.
+The lines can be written as
+\[
+ y_i=m_i y_1+v_i\quad(i\ge2),\qquad m_i>0.
+\]
+The slope and offset coordinates have smooth nonsingular changes of
+variables from direction and perpendicular offset. Hence the set of
+parameters $(m,v)$ giving slices of dimension greater than $q$ has positive
+Lebesgue measure. Equality of the affine values $A_i+C_i y_i$ describes
+precisely such a line, with
+\[
+ m_i=C_1/C_i,\qquad v_i=(A_1-A_i)/C_i.
+\]
+The random vector $(m,v)$ has a density positive almost everywhere on the
+whole domain $m_i>0$, $v_i\in\mathbb R$. To verify this without a support
+assumption hidden in the slicing theorem, use
+\[
+ C_i=C_1/m_i,\qquad A_i=A_1-v_iC_1/m_i.
+\]
+For any fixed finite $(m,v)$, taking $A_1$ near $R/2$ and $C_1>0$
+sufficiently small puts every $(A_i,C_i)$ strictly inside its triangle.
+This change of variables is smooth and invertible, and integrating its
+positive density over that open set of $(A_1,C_1)$ gives the assertion.
+Finally the map from this product slice to the common value
+$A_1+C_1y_1$ is bi-Lipschitz. The dimension claim follows.
+\end{proof}
+
+\begin{theorem}[Positive-dimensional accumulation at every digit]\label{thm:positive-dimension}
+If $D>0$, then almost surely $\dim_{\rm H}J=D$. More precisely, for every
+$b\in A$ and every $\eta>0$,
+\[
+ \dim_{\rm H}\bigl(J\cap(b,\min\{1,b+\eta\})\bigr)=D
+       \quad\text{if }b<1,
+\]
+and
+\[
+ \dim_{\rm H}\bigl(J\cap(\max\{0,b-\eta\},b)\bigr)=D
+       \quad\text{if }b>0.
+\]
+\end{theorem}
+\begin{proof}
+We first prove the lower bounds. Fix $b\in A$ with $b<1$ and
+$0<q<D$. The logarithmic residual times in coordinate $i$ are the points
+of an independent rate-$\theta_i$ Poisson process. At deterministic
+integer scale $n$, let $j_i(n)$ index the first point after $n$ and put
+\[
+ L_i=\exp\bigl(-(T_{i,j_i(n)}-n)\bigr).
+\]
+The overshoot is exponential and independent of all subsequent gaps, so
+$L_i$ has a density positive throughout $(0,1)$ and is independent of the
+normalized subsequent tail.
+
+Setting every digit before that tail equal to $b$ gives the inclusion
+\[
+ b+e^{-n}L_i(K_i^{\rm tail}-b)\subset K_i.
+\]
+In this tail take the branch whose first digit is $1$. If $V_i$ is its
+first stick fraction and $E_i$ the fresh set after this fraction, the
+normalized set above contains
+\[
+ A_i+C_iE_i,\qquad
+ A_i=L_i(V_i-b),\qquad C_i=L_i(1-V_i).
+\]
+On $V_i>b$, the pair $(A_i,C_i)$ ranges over the triangle
+\[
+ A_i>0,\qquad C_i>0,\qquad A_i+C_i<1-b.
+\]
+Its density is positive there: the inverse map is
+$L_i=(A_i+C_i)/(1-b)$ and $V_i=1-C_i/L_i$, with a nonzero Jacobian.
+The restrictions $V_i>b$ have positive probability, the pairs are
+independent across coordinates, and the fresh sets $E_i$ are independent
+of them. The preceding lemma therefore gives a positive probability
+$p_q>0$, independent of $n$, of a common normalized affine intersection
+of dimension greater than $q$.
+
+Let $G_n$ be this event. It is determined entirely by the Poisson
+configurations after time $n$. For every $N$,
+$\mathbb P(\bigcup_{n\ge N}G_n)\ge p_q$, so
+$\mathbb P(\limsup_nG_n)\ge p_q>0$. The limsup belongs to the tail
+sigma-field of the independent configurations on unit intervals.
+Kolmogorov's zero--one law makes its probability one. Independence of
+the events $G_n$ is neither needed nor asserted.
+On $G_n$ the corresponding common set lies inside
+$(b,b+(1-b)e^{-n})$ and has dimension greater than $q$. Taking countably
+many $q\uparrow D$ proves the right-sided lower bound at every digit.
+For the left side apply the same argument to the reflected sets
+$1-K_i$, whose common alphabet is $1-A$. This does not assume that $A$
+is symmetric.
+
+For completeness, the global upper bound follows from first-stick
+transversality. Fix a compact $I\subset[0,1]\setminus A$ and let
+$\delta=\operatorname{dist}(I,A)>0$. Condition on the full environments
+generating $K_1$ and the normalized tails $K'_2,\ldots,K'_k$.
+For each branch vector $(b_2,\ldots,b_k)\in A^{k-1}$, exact equality
+at a point of $I$ forces
+\[
+ U_i=\frac{x-y_i}{b_i-y_i},\qquad
+ (x,y_2,\ldots,y_k)\in K_1\times K'_2\times\cdots\times K'_k,
+ \qquad |b_i-y_i|\ge\delta.
+\]
+The map on the right is Lipschitz on this restricted compact set.
+Relevant first fractions satisfy $U_i\le1-\delta$, so their densities
+are bounded. At dyadic scale $h$ the conditioned product has at most
+$C_\xi h^{-d-\xi}$ covering cubes for every $\xi>0$.
+Each cube can contain a solution only when the $(k-1)$ first fractions
+belong to an image neighborhood of volume $O(h^{k-1})$.
+Consequently the conditional expected number of flagged cubes is at most
+$C' h^{-D-\xi}$. Markov's inequality makes the probabilities that more
+than $h^{-D-2\xi}$ cubes are flagged summable over dyadic scales.
+Conditional Borel--Cantelli, followed by integration over the conditioned
+environments, proves an almost-sure upper box dimension at most
+$D+2\xi$ for $J\cap I$. Let $\xi\downarrow0$ and exhaust
+$[0,1]\setminus A$ by countably many such compact sets. The finite set
+$A$ has dimension zero, completing the upper bound.
+\end{proof}
+
+% Citation note for the parent:
+% The affine slicing step uses a standard projection/slicing energy theorem,
+% not a new theorem of this work. Cite the same Mattila primary/reference
+% source identified in ProveIt's common_divisor_exponents paper, or another
+% checked mathematical source. The endpoint critical-content argument is
+% separate and uses no slicing lower bound.

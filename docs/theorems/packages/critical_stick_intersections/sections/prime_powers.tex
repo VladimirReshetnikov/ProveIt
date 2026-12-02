@@ -1,0 +1,102 @@
+% Optional arithmetic application of the positive-measure classification.
+\section{Squaring removes the many-integer divisor obstruction}
+\label{sec:prime-powers}
+
+For an integer $m\ge2$ and a positive integer $q$, define
+\[
+ \mathcal D_q(m)=
+ \left\{\frac{\log d}{q\log m}: d\mid m^q\right\}\subset[0,1],
+ \qquad A_q=\{0,1/q,\ldots,1\}.
+\]
+Let $W(m)$ be the nonincreasing sequence of normalized logarithms of the
+prime factors of $m$, counted with multiplicity. Then the exact identity
+\begin{equation}\label{eq:power-digit-identity}
+ \mathcal D_q(m)=K_{A_q}(W(m))
+\end{equation}
+holds, where $K_A(w)=\{\sum_j a_jw_j:a_j\in A\}$.
+Indeed, if a prime occurs $r$ times in $m$, summing its $r$ digits from
+$\{0,1/q,\ldots,1\}$ produces exactly the exponents
+$0,1,\ldots,qr$ after multiplying by $q$. Thus repeated prime factors
+cause no exception to the identity.
+
+\begin{theorem}[The sharp first-power versus second-power transition]
+Assume the accepted prime-predecessor partition theorem catalogued in
+OpenAI family~011~\cite{WebPD}: for a uniformly sampled prime $3\le p\le X$,
+$W(p-1)$ converges in distribution to $\operatorname{PD}(1)$.
+Choose any fixed number $k\ge2$ of primes independently at each cutoff.
+Then the random compact sets
+\[
+ (\mathcal D_q(p_1-1),\ldots,\mathcal D_q(p_k-1))
+\]
+converge jointly in Hausdorff metric to independent finite-alphabet stick
+sets $K_{1,q},\ldots,K_{k,q}$ with alphabet $A_q$ and parameter one.
+For their common limiting set $J_q=\bigcap_iK_{i,q}$:
+\begin{enumerate}
+\item If $q=1$ and $k\ge4$, then $J_q=\{0,1\}$ almost surely.
+\item If $q\ge2$, then $J_q$ has positive Lebesgue measure almost surely,
+for every fixed $k$. It has positive measure in every one-sided
+neighborhood of every applicable digit $j/q$.
+\end{enumerate}
+Thus passing from each integer to its square is already sufficient to
+change the limiting common-exponent set from its two forced endpoints
+to a set of positive length, however large the fixed number of
+independently sampled integers.
+\end{theorem}
+\begin{proof}
+For nonnegative summable sequences $v,w$ of total mass one,
+coupling the same digit sequence and subtracting $1/2$ from every digit proves
+\[
+ d_{\rm H}(K_A(v),K_A(w))\le\tfrac12\|v-w\|_1.
+\]
+The accepted finite-coordinate partition convergence upgrades to weak
+convergence in $\ell^1$: truncate after $r$ coordinates and bound the
+expected error by the tail masses, which converge at fixed $r$ and then
+tend to zero as $r\to\infty$ for the limiting mass partition.
+Independence of the prime samples, continuity of the digit-set map, and
+\eqref{eq:power-digit-identity} give the joint convergence.
+
+When $q=1$, the dimension sum is $k\log2$, and
+$k\log2\le k-1$ for $k\ge4$, so the core-only theorem applies.
+When $q\ge2$, every individual parameter satisfies
+$\log|A_q|=\log(q+1)>1$. The strict positive-measure theorem applies to
+every fixed $k$.
+\end{proof}
+
+\paragraph{A precise arithmetic abundance statement.}
+The preceding theorem concerns a limit of finite sets. It does not claim
+exact equality of nontrivial normalized divisor logarithms at a finite
+cutoff. One can formulate its arithmetic content through power windows.
+For compact $I\subset[0,1]$, let $M_\varepsilon$ be the maximum number of
+locations in $I$, separated by at least $\varepsilon$, each of which is
+within $\varepsilon$ of every compact set in the tuple.
+Fix $q\ge2$, a digit $b=j/q<1$, and $0<\eta\le1-b$, and put
+$I=[b,b+\eta]$. For every $\gamma>0$ there is a deterministic
+$c_\gamma>0$ such that
+\[
+ \liminf_{\varepsilon\downarrow0}\liminf_{X\to\infty}
+ \mathbb P\left\{
+  M_\varepsilon\bigl((\mathcal D_q(p_i-1))_{i=1}^k;I\bigr)
+       \ge\left\lceil c_\gamma/\varepsilon\right\rceil
+       \right\}\ge1-\gamma.
+\]
+To prove this, choose $c_\gamma$ so that
+$\operatorname{Leb}(J_q\cap I)>8c_\gamma$ with probability greater than
+$1-\gamma$. A maximal set of points separated by more than
+$2\varepsilon$ covers the common set by intervals of length
+$4\varepsilon$, and therefore supplies more than
+$2c_\gamma/\varepsilon$ witnesses on this event. These witnesses satisfy
+strict separation greater than $\varepsilon$ and distances strictly less
+than $\varepsilon$, an open condition in the product Hausdorff topology.
+The open-set Portmanteau inequality proves the displayed assertion.
+The corresponding left-sided statement follows in the same way.
+
+Each counted location $t$ provides divisors $d_i\mid(p_i-1)^q$ with
+\[
+ (p_i-1)^{q(t-\varepsilon)}\le d_i
+       \le(p_i-1)^{q(t+\varepsilon)}
+       \qquad(1\le i\le k).
+\]
+The constant $c_\gamma$ depends on the fixed parameters and confidence
+level. Weak convergence alone gives no specified rate of shrinking
+$\varepsilon$ as a function of $X$; a sufficiently slow deterministic
+diagonal choice is possible.

@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,array,graphicx,enumitem,xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
+ urlcolor=blue!45!black,pdftitle={Critical intersections of random stick sums},
+ pdfauthor={AI-assisted research manuscript prepared for Vladimir Reshetnikov}]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Critical intersections of random stick sums}
+\fancyhead[R]{\small Research manuscript}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\NN}{\mathbb N}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\Leb}{Leb}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\dimH}{dim_{\mathrm H}}
+\DeclareMathOperator{\PD}{PD}
+\newcommand{\eps}{\varepsilon}
+\title{\textbf{Critical intersections of random stick sums}\\[5pt]
+\large A complete boundary theorem, common divisor exponents,\\
+and rare macroscopic coincidences in random permutations}
+\author{AI-assisted research manuscript\\prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Independent Poisson--Dirichlet subsum sets have a dimension threshold
+for nontrivial common points. A recent ProveIt paper leaves the exact
+critical boundary unresolved. We settle it: at the boundary the common
+intersection consists only of the forced points. More generally, for
+any common finite alphabet \(A\subset[0,1]\) containing \(0,1\), put
+\(d_i=\min\{1,\theta_i\log|A|\}\) and
+\(D=\sum_i d_i-(k-1)\). The independent random digit sets intersect
+exactly in \(A\) when \(D\le0\). When \(D>0\), their intersection has
+dimension \(D\) on every available side of every alphabet digit;
+its \(D\)-dimensional Hausdorff measure is zero if any individual
+entropy parameter is at most one. Positive Lebesgue measure occurs
+exactly when every individual parameter is strictly above one.
+At criticality, approximate coincidences away from the alphabet
+have probability \(O((\log(1/\eps))^{-1/2})\).
+An explicit Ewens paintbox coupling transfers this estimate to
+finite permutations. At the same threshold, macroscopic common
+invariant subsets exist with probability tending to zero, although
+the mean number of matching tuples diverges polynomially.
+Using the accepted prime-predecessor theorem in the repository's
+\texttt{web} catalogue, we also prove that squaring changes the
+limiting common divisor-exponent set from two endpoints, for four
+or more independent predecessors, to positive Lebesgue measure
+for every fixed number of predecessors.
+The proof combines Poisson covering fluctuations, first-stick
+transversality, regenerative affine slicing, and a first-passage
+martingale. We also give larger-gauge nullity and an exact finite
+intersection formula for unequal alphabets.
+\end{abstract}
+\clearpage
+\tableofcontents
+\clearpage
+
+\section{The results and their relation to the source collection}
+\label{sec:main}
+
+All logarithms are natural. Fix \(k\ge2\), a finite set
+\(A\subset[0,1]\) with \(0,1\in A\), and parameters
+\(\theta_1,\ldots,\theta_k>0\). Write \(M=|A|\) and \(a=\log M\).
+For each \(i\), independently take fractions \(U_{i,j}\) with density
+\(\theta_i(1-u)^{\theta_i-1}\) on \(0<u<1\), and form
+\begin{equation}\label{eq:model}
+ R_{i,0}=1,\qquad R_{i,n}=\prod_{j=1}^n(1-U_{i,j}),\qquad
+ B_{i,j}=R_{i,j-1}U_{i,j},\qquad
+ K_i=\left\{\sum_{j\ge1}b_j B_{i,j}:b_j\in A\right\}.
+\end{equation}
+The pieces \(B_{i,j}\) sum to one almost surely. Each \(K_i\) is compact
+and contains \(A\): use one constant digit on every piece.
+For \(A=\{0,1\}\), \(K_i\) consists of all totals obtained by choosing
+any collection of the pieces. Sorting the pieces gives
+\(\PD(\theta_i)\); sorting does not change \(K_i\).
+Set
+\begin{equation}\label{eq:dimension-parameters}
+ d_i=\min\{1,a\theta_i\},\quad d=\sum_i d_i,\quad
+ D=d-(k-1),\quad J=\bigcap_{i=1}^kK_i,\quad
+ L=\{i:a\theta_i\le1\},\quad S=L^c.
+\end{equation}
+We call \(L\) the set of active indices; this is only notation for
+the factors whose covers retain the fluctuations of the random
+stick process. Put \(\ell=|L|\), \(s=|S|\), and
+\(\Theta=\sum_{i\in L}\theta_i\) when \(L\ne\varnothing\).
+
+\begin{theorem}[Complete intersection and measure classification]
+\label{thm:main}
+For the fixed parameters above, almost surely all the following hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If \(D\le0\), then
+\[
+                         \boxed{J=A.}
+\]
+In particular this conclusion includes the exact critical boundary
+\(D=0\).
+\item If \(D>0\), then \(\dimH J=D\). For every \(b\in A\), the
+intersection has dimension \(D\) in every right neighborhood of \(b\)
+inside \((b,1)\), and in every left neighborhood inside \((0,b)\),
+whenever that side is nonempty.
+\item If \(D>0\) and \(L\ne\varnothing\), then
+\(\HH^D(J)=0\). More strongly, for every
+\(0\le c<a\sqrt{2\Theta}\), the gauge
+\[
+ h_c(r)=r^D
+ \exp\!\left(c\sqrt{\log(1/r)\log\log\log(1/r)}\right)
+\]
+defined for sufficiently small \(r>0\) satisfies
+\(\HH^{h_c}(J)=0\).
+\item The intersection has positive Lebesgue measure if and only if
+\(a\theta_i>1\) for every \(i\). In that case it has positive
+Lebesgue measure in each of the one-sided neighborhoods in \textup{(ii)}.
+\end{enumerate}
+\end{theorem}
+
+Here a Hausdorff gauge is a nonnegative increasing function near zero
+that tends to zero, used instead of \(r^D\) in the definition of
+Hausdorff measure. The displayed gauge has these properties for
+sufficiently small \(r\) because \(D>0\); extend it monotonically
+at larger arguments. Its nullity is an upper size estimate, not a
+claim that we have found an exact gauge.
+The proof of (i) is in Section~\ref{sec:critical};
+(ii) is proved in Section~\ref{sec:dimension};
+(iii) is proved in Section~\ref{sec:gauge};
+and (iv) is proved in Section~\ref{sec:positive-measure}.
+
+\subsection{A finite-resolution theorem}
+
+For nonempty compact \(I\subset[0,1]\setminus A\), define
+\begin{equation}\label{eq:event}
+ {\cal E}_{I}(\eps)=
+ \left\{\exists t\in I:\max_{1\le i\le k}\dist(t,K_i)\le\eps\right\}.
+\end{equation}
+Thus the same location must be close to every set, while the selected
+points in the sets may differ.
+
+\begin{theorem}[Quantitative avoidance at and below criticality]
+\label{thm:avoidance}
+If \(D=0\), there is a finite deterministic constant \(C\), depending
+on \(A,\boldsymbol\theta,I\), such that
+\[
+       \PP({\cal E}_I(\eps))
+       \le\frac{C}{\sqrt{1+\log(1/\eps)}}
+       \qquad(0<\eps<\eps_0).
+\]
+If \(D<0\), put \(\beta=\ell-1\). Then
+\begin{equation}\label{eq:kappa}
+ \PP({\cal E}_I(\eps))\le C\eps^\kappa,\qquad
+ \kappa=\max_{0\le z\le1}
+       \{\beta z-\Theta(M^z-1)\}>0.
+\end{equation}
+These are upper bounds. No matching lower bound for the geometric
+event is asserted.
+\end{theorem}
+
+At the critical boundary \(\beta=a\Theta\), the power exponent in
+\eqref{eq:kappa} vanishes. The logarithmic estimate retains the
+fluctuations discarded by a first-order dimension calculation.
+The proof also gives a bound through the explicit inverse of
+\[
+ \psi(\lambda)=a\Theta\lambda+\Theta(e^{-a\lambda}-1);
+\]
+see Lemma~\ref{lem:passage} and \eqref{eq:Gbound}.
+
+\subsection{What changes in the repository's theorem}
+
+The starting point is the ProveIt package
+\emph{The three-to-four transition for common divisor exponents}
+\cite{ProveItIntersection}. Its mixed-parameter theorem establishes
+the binary dimension formula, endpoint accumulation for \(D>0\),
+and \(J=\{0,1\}\) for \(D<0\). It explicitly leaves additional common
+points at \(D=0\) unresolved, and separately asks about critical
+Hausdorff measure. The present paper resolves the former question
+and proves a null-measure result for the latter. The finite-alphabet,
+local-at-every-digit, quantitative, and finite-permutation statements
+are further deductions.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.27\textwidth}p{.31\textwidth}p{.33\textwidth}@{}}
+\toprule
+Regime & Prior package, binary alphabet & Result here \\
+\midrule
+\(D<0\) & Only the two endpoints & Any finite common alphabet;
+ explicit power bound \\
+\(D=0\) & Dimension zero; extra points unresolved & Exactly the
+ forced alphabet; logarithmic avoidance \\
+\(D>0\) & Dimension \(D\); accumulation near endpoints & Accumulation
+ on both sides of every digit; larger-gauge nullity when \(L\ne\varnothing\) \\
+All \(a\theta_i>1\) & Dimension one & Positive measure locally at
+ every digit \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The source collection was inspected at commit
+\texttt{102645a403590ae717752071c17419bd54209d16}.
+Its \texttt{web} catalogue was also inspected, including OpenAI
+family 011's claimed prime-predecessor Poisson--Dirichlet theorem
+\cite{WebPD}. As requested, source claims are accepted.
+The new geometric and permutation proofs below nevertheless need
+no unproved arithmetic premise: they work directly in the stick
+model. Section~\ref{sec:prime-powers} proves the square-power
+application of the accepted arithmetic input, with a precise
+iterated-limit abundance statement.
+
+The methods have substantial precedent. In particular,
+Peres--Simon--Solomyak \cite{PSS} study random overlapping systems,
+including the corresponding single-set dimension and critical
+singularity phenomena, and discuss the adaptation to
+Poisson--Dirichlet pieces. The product covering and first-stick
+ideas also occur in the motivating ProveIt papers
+\cite{ProveItIntersection,ProveItRatio}. Those ingredients are
+credited, not claimed as new. The concrete advance is the completed
+intersection boundary and the consequences proved here.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=.94\textwidth]{figures/phase_dimension.pdf}
+\caption{Equal binary parameters. The positive intersection dimension is
+\(k\min(1,\theta\log2)-(k-1)\) above its zero crossing.
+At and below that crossing the exact intersection is \(\{0,1\}\).
+For \(\theta=1/\log2\) the intersection has dimension one but
+zero Lebesgue measure; strictly above it the measure is positive.}
+\label{fig:phase}
+\end{figure}
+
+\input{sections/critical}
+\input{sections/dimensions}
+\input{sections/gauges}
+\input{sections/positive_measure}
+\input{sections/prime_powers}
+\input{sections/finite_to_countable}
+\input{sections/ewens}
+\input{sections/heterogeneous}
+\input{sections/context}
+\input{sections/bibliography}
+\end{document}

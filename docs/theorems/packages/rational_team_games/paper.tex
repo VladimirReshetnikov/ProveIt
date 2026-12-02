@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,geometry,booktabs,microtype,xcolor,xurl,hyperref}
+\geometry{margin=1in}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,pdftitle={Undecidable Rational Symmetric Equilibria in Four-Player Team Games}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\DeclareMathOperator{\NE}{NE}
+\title{Undecidable Rational Symmetric Equilibria\\in Four-Player Team Games\\[4pt]\large Full support, near-uniformity, explicit real equilibria, and fractal rational loci}
+\author{Research note for the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an explicit polynomial-size reduction from rational quadratic feasibility to rational symmetric Nash equilibrium existence in four-player anonymous common-payoff games. All four players have the same finite action set and receive the same payoff at each pure outcome. For any prescribed rational tolerance, every symmetric equilibrium has full support and each action probability differs from the uniform probability by at most that tolerance in relative terms. A coefficient-independent real algebraic symmetric equilibrium is known, and the symmetric welfare maximum is an explicitly known rational number. Nevertheless rational symmetric equilibrium existence is undecidable, accepting the catalogued negative solution to Hilbert's tenth problem over the rationals; the problem has Turing degree $0'$ under the stronger catalogued degree theorem. All rational symmetric equilibria are global maximizers of the diagonal payoff. The key new construction is a quartic potential whose rational stationary points enforce an arbitrary list of quadratic equations through a rank-zero elliptic-curve gate, while an explicit weighted radial estimate eliminates all boundary equilibria. The reduction also preserves bounded marked rational projections; the existing ProveIt fractal rational-point theorem then gives one finite four-player team game whose rational symmetric equilibrium closure has continuum-many connected components and a halting-complete coordinate supremum. We distinguish exact rational existence from approximate equilibrium computation and from unrestricted, possibly asymmetric equilibria. Historical priority is not established.
+\end{abstract}
+\tableofcontents
+
+\section{Main statements}
+A \emph{four-player anonymous team game} in this note is a rational symmetric tensor $A=(A_{i_1i_2i_3i_4})$ on $[N]^4$: it is invariant under all permutations of its four indices, and at every pure profile each player receives its entry. Thus the payoff is identical for all players and depends only on the multiset of chosen actions. The number of actions $N$ is part of the input. Strategies are probability vectors in the simplex $\Delta_N$. The term \emph{symmetric equilibrium} refers only to Nash equilibria of the form $(p,p,p,p)$, not to arbitrary equilibria of a symmetric game. A rational symmetric equilibrium means $p\in\Q^N$. Write $\mathcal E_\Q(A)$ for the set of these probability vectors.
+
+\begin{theorem}[Interior rational-equilibrium universality]\label{thm:main}
+Given any nonempty list $q_1,\ldots,q_s\in\Z[Y_1,\ldots,Y_n]$ of degree at most two ($n\ge1$), and rational tolerances $0<\epsilon\le1$, $0<\eta\le1/4$, there is a polynomial-time transformation (for the explicit quadratic-list encoding) to a four-player anonymous team game $A$ with rational payoffs, satisfying all of the following.
+\begin{enumerate}
+\item Every tensor entry belongs to $[1/2-\eta,1/2+\eta]$.
+\item Every real symmetric Nash equilibrium $p$ has full support and satisfies
+\[
+ \max_{1\le i\le N}\abs{Np_i-1}<\epsilon.
+\]
+\item An explicit symmetric equilibrium $p^*$ over $\Q(\sqrt2)$, depending only on the dimensions and tolerance $\epsilon$ (not on the input coefficients), is supplied. The maximum expected common payoff on symmetric profiles is $1/2$, attained at $p^*$.
+\item There is an effective rational decoding map from $\mathcal E_\Q(A)$ onto the common rational zero set of the $q_j$. Every nonempty fiber is infinite. In particular, $\mathcal E_\Q(A)\ne\varnothing$ if and only if the input quadratic system has a rational solution.
+\item The rational symmetric equilibria are exactly the rational symmetric profiles of common expected payoff $1/2$.
+\end{enumerate}
+One can take $N=n+10+2(s+3)+1$ actions. The construction is unconditional; the undecidability conclusion below uses the indicated arithmetic input.
+\end{theorem}
+
+\begin{corollary}[Undecidability and height]\label{cor:dec}
+Accept OpenAI family 004 as catalogued in ProveIt \cite{h10}. For any fixed rational $\epsilon,\eta$ in the above ranges, the exact rational symmetric Nash equilibrium existence problem is undecidable, even under all the promises of Theorem~\ref{thm:main}, and even when the real equilibrium $p^*$ is provided as part of the instance. Accepting the same source's degree refinement, it has Turing degree $0'$ in the promise-oracle sense. No total computable function of the length of an explicit game description bounds the least common denominator of a rational symmetric equilibrium on soluble instances of the constructed family.
+\end{corollary}
+
+\begin{theorem}[Marked equilibrium universality]\label{thm:marked}
+Let $S\subseteq\Q^\ell\cap\{y:\norm{y}\le 1/4\}$ be Diophantine over $\Q$, given by an existential polynomial presentation and with the stated boundedness promise. There is an effective four-player game with the same support, near-uniformity, payoff and real-witness promises of Theorem~\ref{thm:main}, and designated action indices $J=(j_1,\ldots,j_\ell)$ and a rational $r>0$, such that
+\[
+ \pi(p)=\frac{(p_{j_1}-1/N,\ldots,p_{j_\ell}-1/N)}r,
+ \qquad
+ \pi(\mathcal E_\Q(A))=S,
+ \quad \pi(\overline{\mathcal E_\Q(A)})=\overline S.
+\]
+Closures are Euclidean, including the empty set. Every nonempty rational fiber is infinite.
+\end{theorem}
+
+\begin{corollary}[Noncomputable and fractal equilibrium closure]\label{cor:fractal}
+Accept the fractal rational-point closure result of the ProveIt octic package \cite{octic}, including its additional integer-definability premise. For any fixed rational $\epsilon,\eta$ as above there exists a single finite four-player anonymous rational team game satisfying the same promises and having rational symmetric equilibria, whose rational symmetric equilibrium closure has exactly continuum-many connected components. The supremum of one of its action probabilities on the rational symmetric equilibria has Turing degree $0'$. Consequently this closure is not a computable compact set in the representation by finite rational Hausdorff nets.
+\end{corollary}
+
+The literature already contains universality of totally mixed equilibria in general multiplayer games \cite{datta}, real-algebraic hardness results for symmetric games \cite{garg,bert}, and the equivalence between symmetry-respecting team equilibria and first-order stationary points \cite{tewolde}. The advance asserted here is the combination of exact rational universality with a quartic identical-payoff potential, a uniform exclusion of boundary equilibria, and an explicit real witness. We do not claim to settle the minimum number of players.
+
+\section{The imported arithmetic inputs and compact normal form}
+The main repository source is \cite{octic}, especially its compact rational encoding and rank-zero gate (lemmas labelled \texttt{lem:decode}, \texttt{lem:local}, and \texttt{lem:gate}). We reproduce the needed, slightly simplified arguments to make the reduction independent of the octic smoothness and scaling machinery. The undecidability and degree conclusion invokes only the two results of OpenAI family 004 in the \texttt{web} subdirectory \cite{h10}: rational solvability for integral polynomials is undecidable, and rational feasibility for finite quadratic lists has Turing degree $0'$. The latter is a Turing degree claim, not a many-one completeness claim. For Corollary~\ref{cor:fractal} alone we also use the octic package's fractal closure result and the stronger Diophantine integer-definition premise explicitly cited there.
+
+\begin{lemma}[Compact quadratic encoding]\label{lem:compact}
+For the input list in Theorem~\ref{thm:main}, there is a list of $m=s+2$ quadratic residuals $L_i$ in $d=n+10$ variables $X$ such that the compact real set
+\[
+ C=\{X\in\R^d:\norm X^2=1,\ L_i(X)=0\ (1\le i\le m)\}
+\]
+contains an explicit point over $\Q(\sqrt2)$ independent of the input coefficients. Its rational points decode onto the original rational solution set with infinite fibers. In the marked version, $d$ and $m$ each increase by $\ell$, and specified ordinary coordinates of $X$ equal the prescribed marks at rational points.
+\end{lemma}
+\begin{proof}
+Write $X=(t,h,w,z,c)$, where $h\in\R^n$, $w,c\in\R^4$, and $t,z$ are scalars. Homogenize each input polynomial to degree two, $L_j=t^2q_j(h/t)$, interpreted by expansion also at $t=0$. Append the residuals
+\[
+ L_{s+1}=t-\norm h^2-\norm w^2,
+ \qquad L_{s+2}=2t+2z^2-1.
+\]
+Use the additional constraint $\norm X^2=1$. Over the rationals, $t\ge0$ and $t=0$ would force $z^2=1/2$, impossible. Thus $h/t$ solves the input list. Conversely, for a rational solution $Y$, choose rational $z$ arbitrarily close to $1/\sqrt2$ from below so that $t=1/2-z^2>0$ and $t\norm Y^2\le1$. Set $h=tY$. The nonnegative rational $t-t^2\norm Y^2$ is a sum of four rational squares, by Lagrange's theorem (write $a/b$ as $(ab)/b^2$ and use the integer version). Choose $w$ to realize it. The partial squared norm is then $t^2+t+z^2=t^2+1/2\le3/4$. Fill the positive deficit with four rational squares $c$. Distinct choices of $z$ give infinitely many lifts. All these operations are effective given a rational solution, by enumeration where necessary.
+
+For the marked variant start with a quadratic presentation of $S$ in which the first $\ell$ input coordinates are the output marks; this is obtained using arithmetic-circuit variables. Append coordinates $M\in\R^\ell$ to $X$ and equations $h_j-tM_j=0$. In the lift put $M_j=Y_j$. The partial norm becomes $t^2+1/2+\norm M^2\le13/16$, so the same argument works. In either version a fixed real point is given by $t=h=w=0$, $z=c_1=1/\sqrt2$, and all remaining coordinates (including $M$) zero. All homogenized equations vanish there, regardless of the coefficients.
+\end{proof}
+
+\begin{lemma}[Rank-zero gate]\label{lem:gate}
+If $a,b\in\Q$ and $b^2=a^3+a$, then $a=b=0$.
+\end{lemma}
+\begin{proof}
+This is the classical arithmetic gate in \cite{octic}; here is the descent. There are no positive integers $U,V,W$ with $U^4+V^4=W^2$. Otherwise choose a solution of least $W$, necessarily primitive. Reduction modulo $16$ shows one of $U,V$ is even; take $V$ even. The primitive Pythagorean triple $(U^2,V^2,W)$ gives coprime $P>Q>0$, $P$ odd and $Q$ even, with $U^2=P^2-Q^2$, $V^2=2PQ$, $W=P^2+Q^2$. Coprimality yields $P=S^2$, $Q=2T^2$. The primitive triple $(U,2T^2,S^2)$ similarly gives $U=L^2-J^2$, $T^2=LJ$, $S^2=L^2+J^2$, with coprime $L,J>0$. Hence $L=I^2$, $J=K^2$, giving $I^4+K^4=S^2$ with $S<W$, a contradiction. Now $a^3+a\ge0$ implies $a\ge0$. If positive, write $a=A/B$ in lowest positive terms; $b^2=A(A^2+B^2)/B^3$ is reduced, so $B=C^2$ and its two coprime numerator factors are both squares. Thus $A=D^2$ and $D^4+C^4$ is a square, impossible by descent. If $a=0$ then $b=0$.
+\end{proof}
+
+\section{A quartic potential with rationally universal critical points}
+This is the main construction. We work first in affine coordinates of a probability simplex. Let $d,m,L_i$ be as in Lemma~\ref{lem:compact}. Introduce $d$ variables $x$, and two scalar variables $a_i,b_i$ for each $i=0,\ldots,m$. Let
+\[
+ N=d+2(m+1)+1,\qquad \delta=\frac{\epsilon}{4N^2},\qquad r=\frac\delta4.
+\]
+Identify the first $N-1$ centered probabilities $p_j-1/N$ with $\xi=(x,a,b)$, in that order. The last probability is $p_N=1/N-\sum_j\xi_j$. Thus $\xi=0$ is the uniform point and $\norm\xi<\delta$ implies full support. Each affine coordinate lies in $[-1,1]$ throughout the simplex.
+
+Define the radial residual and remaining quadratic residuals by
+\begin{align*}
+ Q_0(x)&=\lambda_0(\norm x^2-r^2),&\lambda_0&=\frac{\delta}{10(d+1)},\\
+ Q_i(x)&=\lambda_i L_i(x/r),&
+ \lambda_i&=\frac{\lambda_0 r^2}{10m\max(1,C_i^{\rm raw})},\quad 1\le i\le m,
+\end{align*}
+where $C_i^{\rm raw}$ is the sum of the absolute values of all coefficients of $L_i(x/r)$. These positive rational scales are explicit. Let $C_i$ be the analogous coefficient norm of $Q_i$. We have
+\begin{equation}\label{eq:C}
+ C_0=\lambda_0(d+r^2)\le\delta/10,
+ \qquad C_i\le\lambda_0 r^2/(10m)\quad (i\ge1).
+\end{equation}
+Define the quartic polynomial
+\begin{equation}\label{eq:potential}
+ F(x,a,b)=\sum_{i=0}^m\left[-\frac{a_i^2}{2}-\frac{a_i^4}{4}+(a_i-16)b_i^2-(b_i-Q_i(x))^2\right].
+\end{equation}
+In the simplex, $a_i-16<0$, so each summand is nonpositive. Equality holds precisely at $a=b=0$ and all $Q_i(x)=0$. In particular the compact system gives the explicit real maximizer $\xi^*=(rX^*,0,0)$ and the maximum of $F$ on the simplex is exactly zero.
+
+\begin{lemma}[Rational critical locus]\label{lem:crit}
+At any rational stationary point of $F$ in the affine coordinates, $a_i=b_i=Q_i(x)=0$ for every $i$. Conversely every point satisfying these equalities is stationary, over any characteristic-zero field. The rational stationary points are therefore precisely $\xi=(rX,0,0)$ with $X\in C(\Q)$, and are all interior to the simplex.
+\end{lemma}
+\begin{proof}
+The derivatives are
+\[
+ \partial_{a_i}F=b_i^2-a_i^3-a_i,
+ \qquad \partial_{b_i}F=2(a_i-17)b_i+2Q_i(x).
+\]
+The first equation and Lemma~\ref{lem:gate} force $a_i=b_i=0$ at a rational critical point; the second then forces $Q_i=0$. Conversely these vanishings kill both displayed derivatives and all $x$ derivatives, because the latter are $2\sum_i(b_i-Q_i)\partial_xQ_i$. For such a point $\norm\xi=r<\delta$, which proves interiority as claimed. 
+\end{proof}
+
+\section{Eliminating all boundary equilibria quantitatively}
+A first-order constrained stationary point of a polynomial on a simplex need not be an unconstrained critical point: boundary inequalities can create extra equilibria. The following estimate is the crucial addition to the arithmetic gate. Let $E_x=x\cdot\nabla_x$ and $E=\xi\cdot\nabla_\xi$. The derivative toward the uniform point is $D=-EF$. Its $i$th contribution is
+\begin{align*}
+ D_i&=a_i^4+a_i^2+(32-3a_i)b_i^2
+       +2(b_i-Q_i)(b_i-E_xQ_i)\\
+ &\ge a_i^2+31b_i^2-2b_i(Q_i+E_xQ_i)+2Q_iE_xQ_i\\
+ &\ge a_i^2+15b_i^2+2Q_iE_xQ_i-\frac{(Q_i+E_xQ_i)^2}{16},
+\end{align*}
+where the last inequality uses $2|b_i S|\le16b_i^2+S^2/16$ and the preceding uses $|a_i|\le1$. On $[-1,1]^d$, $|Q_i|\le C_i$ and $|E_xQ_i|\le2C_i$ since the residuals have degree at most two. Hence
+\begin{equation}\label{eq:generic}
+ D_i\ge a_i^2+15b_i^2-5C_i^2.
+\end{equation}
+For the radial residual a stronger lower bound is available when $\rho=\norm x\ge2r$. Indeed $Q_0>0$ and
+\[
+ 2\le \frac{E_xQ_0}{Q_0}=
+ \frac{2\rho^2}{\rho^2-r^2}\le\frac83,
+ \qquad Q_0\ge 3\lambda_0r^2.
+\]
+Therefore the last two terms in the lower bound on $D_0$ are at least $(4-121/144)Q_0^2>3Q_0^2$. In particular
+\begin{equation}\label{eq:radial}
+ D_0\ge a_0^2+15b_0^2+3Q_0^2
+       \ge a_0^2+15b_0^2+27\lambda_0^2r^4.
+\end{equation}
+
+\begin{proposition}[Strict inward direction away from uniformity]\label{prop:radial}
+For every point of the simplex with $\norm\xi\ge\delta$, the derivative toward its uniform point satisfies $D>0$.
+\end{proposition}
+\begin{proof}
+If $\norm x\ge2r$, sum \eqref{eq:radial} for $i=0$ and \eqref{eq:generic} for the others. By \eqref{eq:C}, $5\sum_{i=1}^m C_i^2\le\lambda_0^2r^4/(20m)$, far less than $27\lambda_0^2r^4$. The sum is positive, regardless of the gate variables.
+
+If $\norm x<2r=\delta/2$, then $\sum_i(a_i^2+b_i^2)>3\delta^2/4$ since $\norm\xi\ge\delta$. In this case use \eqref{eq:generic} for all $i$; the total loss satisfies
+\[
+ 5\sum_{i=0}^m C_i^2\le\delta^2/20+\lambda_0^2r^4/(20m)<\delta^2/10,
+\]
+using $m\ge1$, $0<r<1$, and $\lambda_0\le\delta/10$. The positive gate-variable contribution exceeds the loss. Both cases prove the claim.
+\end{proof}
+
+The estimate does not assert that all real critical points are global maxima. It does guarantee that every simplex first-order stationary point is in the small open ball $\norm\xi<\delta$. For the first $N-1$ probabilities the coordinate deviations are at most $\norm\xi$; for the last they are at most $\sqrt{N-1}\norm\xi$. Consequently
+\[
+ \max_i\abs{Np_i-1}<N\sqrt{N-1}\,\delta<\epsilon,
+\]
+and in fact all probabilities are strictly positive even for $\epsilon=1$. This quantitative argument rules out \emph{all} boundary stationary points, including irrational ones, rather than merely those in a designated support.
+
+\section{From a quartic potential to a four-player game}
+\begin{lemma}[Symmetric polarization]\label{lem:polar}
+Every rational polynomial $F$ of degree at most four in the $N-1$ centered probability coordinates is the expected common payoff on diagonal profiles of an explicitly constructible four-player anonymous rational game. Symmetric Nash equilibria of this game are exactly the first-order constrained stationary points of $F$ on the simplex (with the maximization sign convention).
+\end{lemma}
+\begin{proof}
+Let $S(p)=\sum_{i=1}^N p_i$ and $L_j(p)=p_j-S(p)/N$. Homogenize each monomial $c\xi_{j_1}\cdots\xi_{j_k}$ to $cS^{4-k}L_{j_1}\cdots L_{j_k}$, obtaining a homogeneous polynomial $H$ of degree four whose restriction to the simplex is $F$. Define a symmetric tensor by assigning each ordered profile with multiset count $\alpha\in\N^N$, $|\alpha|=4$, the value $[p^\alpha]H/\binom4\alpha$. Its diagonal expected payoff is $H(p)$. Equivalently, the contribution of the monomial to pure profile $(i_1,\ldots,i_4)$ is
+\[
+ \frac c{24}\sum_{\sigma\in S_4}\prod_{h=1}^k
+       \left(\mathbf1_{\{i_{\sigma(h)}=j_h\}}-\frac1N\right).
+\]
+(Here $S_4$ denotes the permutation group, not the polynomial $S$.) This is the exact rational payoff oracle used by the implementation. It is polynomial time to materialize the entire tensor, since there are $N^4$ profiles and only polynomially many degree-at-most-four monomials.
+
+Let $U(p_1,p_2,p_3,p_4)$ be the multilinear expected payoff. Symmetry and multilinearity give, for $p,q\in\Delta_N$,
+\[
+ \left.\frac{d}{dh}F(p+h(q-p))\right|_{h=0}
+ =4\{U(q,p,p,p)-U(p,p,p,p)\}.
+\]
+A symmetric profile is Nash if and only if the right side is nonpositive for every $q$. This is precisely the first-order constrained stationary condition. In the relative interior, it is equivalent to all $N-1$ affine partial derivatives vanishing: directions of both signs are feasible for sufficiently small steps, and conversely a zero affine gradient annihilates every tangent direction. No concavity is required.
+\end{proof}
+
+Let $B=\max(1,\sum_\nu|[\xi^\nu]F|)$ in the centered-coordinate basis. Each factor in the pure payoff oracle has absolute value at most one, so the unnormalized tensor has entries in $[-B,B]$. Replace every entry $A$ by $1/2+(\eta/B)A$. This positive affine normalization leaves all Nash equilibria unchanged, and guarantees the promised payoff range. Its diagonal payoff is $1/2+(\eta/B)F$, with maximum $1/2$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Lemma~\ref{lem:polar} and the normalization to \eqref{eq:potential}. If a symmetric equilibrium has $\norm\xi\ge\delta$, its feasible direction toward the uniform vector has derivative $D>0$ by Proposition~\ref{prop:radial}; this contradicts the first-order condition. Hence all symmetric equilibria are interior and near uniform. The explicit $p^*$ comes from the real compact point of Lemma~\ref{lem:compact}; it is stationary (and a global diagonal maximizer). By Lemma~\ref{lem:crit}, the rational symmetric equilibria are exactly the affine copies of $C(\Q)$, or equivalently the rational points with $F=0$. The decoding and infinite fibers are Lemma~\ref{lem:compact}. The action count follows from $m=s+2$ and $d=n+10$.
+
+All arithmetic is rational: $r,\delta,\lambda_i$ have bit lengths polynomial in the input bit length, including tolerances; coefficient norms and expansions have polynomially many terms and polynomial bit lengths. A list of quadratics is already of polynomial size, and each negative square introduces at most polynomially many quartic monomials. The polarization oracle evaluated on $N^4$ profiles is therefore a polynomial-time algorithm in the explicit input length. The real witness is represented by its simple expressions over $\Q(\sqrt2)$, not a numerical approximation. The compiler does not solve the rational equations.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:dec}]
+Arbitrary polynomial equations reduce to finite quadratic lists by introducing a variable for every arithmetic-circuit gate and one final zero equation; rational solutions project onto the original zeros. A decider for the promised games would decide the source problem by Theorem~\ref{thm:main}. For the degree claim, the source quadratic-list problem has degree $0'$ by \cite{h10}; our many-one reduction gives the lower Turing bound. Rational symmetric equilibrium existence is c.e.: enumerate rational points of the simplex and test the finitely many exact pure-deviation inequalities. Hence the halting oracle supplies the upper bound, also on promised instances. No claim of many-one completeness for $0'$ is needed. If a total computable function of explicit description length bounded the smallest common denominator on positive instances, enumerate all probability vectors with denominators up to the bound and test them. The search is finite and would decide the promised problem. This is a contradiction.
+\end{proof}
+
+\section{Marked projections and a single fractal game}
+\begin{proof}[Proof of Theorem~\ref{thm:marked}]
+Use the marked compact system of Lemma~\ref{lem:compact} and the identical quartic construction with its enlarged $d,m$. At every rational stationary point, $x=rX$, so the action coordinates corresponding to $M$ yield exactly $S$ under the displayed affine decoding. Conversely each mark in $S$ has infinite lifts. For any subset $T$ of a compact simplex and continuous map $\pi$, $\pi(\overline T)=\overline{\pi(T)}$: one inclusion follows from continuity and sequences, and the other because $\pi(\overline T)$ is compact and contains $\pi(T)$. Apply this to $T=\mathcal E_\Q(A)$. The explicit real equilibrium and all the other promises continue to hold, because the mark residuals vanish at $X^*$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:fractal}]
+The octic package \cite{octic}, in its corollary labelled \texttt{cor:fractal}, supplies a single rational hypersurface $V$ with nonempty rational locus lying on a unit sphere and with two marked coordinates whose projected rational-point closure is
+\[
+ (C_{\rm Cantor}/8)\times[0,\alpha],
+ \qquad \alpha=\sum_{j\in K}4^{-(j+2)},
+\]
+where $K$ is a fixed halting set and the supremum $\alpha$ has Turing degree $0'$. This particular source uses the additional Diophantine definition of $\Z$ in $\Q$, cited there; it is not required for Theorem~\ref{thm:main}. Let $S$ be the projection of $V(\Q)$ onto those two coordinates, multiplied by $1/4$. It is Diophantine (existentially quantify all the other coordinates and impose the two linear scaling equations), with norm at most $1/4$. By continuity and compactness its closure is $(C_{\rm Cantor}/32)\times[0,\alpha/4]$.
+
+Theorem~\ref{thm:marked} realizes this closure as the affine projection of the rational equilibrium closure of one game. Every connected subset projects in the first coordinate to a connected subset of a Cantor set and hence to a singleton. Surjectivity onto the Cantor set forces at least continuum-many connected components; a finite-dimensional simplex has at most continuum-many points, giving equality. The supremum of the second designated probability is $1/N+r\alpha/4$. Its degree is that of $\alpha$, since the nonzero scale and translation are known rationals. A computable compact set has computable coordinate maxima: a coordinate is $1$-Lipschitz, so the maximum over a finite rational Hausdorff net approximates the true maximum within the net error. Thus this nonempty compact closure is not computable in that representation.
+\end{proof}
+
+\section{Consequences, limitations, and further questions}
+\paragraph{A sharp contrast with two players.} Rational symmetric equilibrium existence for two-player symmetric rational games is always positive. Choose the support of a real symmetric equilibrium, which exists by Nash's theorem. The equal-payoff conditions on supported actions and inequalities on the others are linear in the common probability vector. Impose nonnegativity and allow zero probabilities on the selected support (other actions are zero). This rational polytope is nonempty and has a rational point. Any point of it still satisfies the equilibrium conditions on its actual support. Thus the present four-player result contrasts with two players; we make no claim about the three-player threshold for anonymous team games.
+
+\paragraph{Exact rational versus approximate or real algebraic.} Finding a real symmetric equilibrium in the reduction is trivial: $p^*$ is explicitly given. The decision problem is not whether a real equilibrium exists, whether its utility is rational, or whether approximate Nash equilibria exist. In fact $p^*$ has rational utility $1/2$ although it is irrational as a strategy. Rational approximate equilibria are dense near every real equilibrium by continuity. Also every finite team game has a pure Nash equilibrium: choose a pure profile of largest common payoff. It may be asymmetric, and our theorem necessarily does not assert undecidability of rational equilibrium existence without the symmetry constraint.
+
+\paragraph{Rational attainment of a known quartic maximum.} Independently of the stationarity interpretation, the reduction proves that rational attainment of the known global maximum of a quartic polynomial on a rational simplex is undecidable, even with an explicit real algebraic maximizer and with all constrained first-order stationary points in an arbitrarily small ball about the uniform point. It also gives the marked closure theorem for rational maximizers. The maximum value itself is known. This is distinct from hardness of approximately evaluating an optimum.
+
+\paragraph{Related work and novelty audit.} Datta's universality theorem \cite{datta} realizes varieties as totally mixed Nash equilibrium sets in general games. Garg et al. \cite{garg} and Berthelsen--Hansen \cite{bert} give real-algebraic complexity results for multiplayer equilibrium decisions, including symmetric versions; the latter already reduces bounded rational quadratic feasibility to rational equilibrium existence in three-player zero-sum games and gives a symmetric-game counterpart (arXiv:2001.05196v1, Theorems 9 and 15). Composing that bounded-input reduction with Lemma~\ref{lem:compact} already transfers the catalogued undecidability result to general multiplayer games; we therefore do not claim the general rational-equilibrium hardness as new. Ghosh--Hollender \cite{ghosh} and Tewolde et al. \cite{tewolde} study stationarity and symmetric common-payoff equilibrium computation. These are important antecedents, not new here. The source ProveIt octic paper supplies the arithmetic normal form, but does not make the four-player potential construction in this note. A targeted literature search for rational symmetric Nash equilibria in identical/common-payoff games, team games and rational quartic stationarity found these adjacent results; it did not establish whether the exact combination of promises above had previously been proved. We do not claim independently verified worldwide priority, a new proof of H10 over $\Q$, or a formal Lean check. The code gives exact finite checks, not a substitute for the general proof.
+
+\paragraph{Further research questions.} Can the number of players be reduced from four to three while keeping anonymous identical payoffs, all symmetric equilibria interior, and the explicit witness? Can the rational equilibrium problem be made universal for a fixed numerical action count, with small integer payoff alphabets or a restricted payoff-interaction graph? Can one characterize the entire real equilibrium set of the quartic gadget rather than merely confining it near uniformity? Can the compact rational closure realization preserve homeomorphism types rather than marked projections? Can the algebraic identities and the radial certificate be formalized in Lean? These are open directions of this construction, not claims that each is a recognized open problem in the literature.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{octic} ProveIt, \emph{Undecidable Hasse principles and fractal rational-point closures on nearly round algebraic spheres of degree eight}, December 1, 2026. Source package: \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/octic_hasse_and_fractal_closures}. Inspected \texttt{paper.tex} blob \texttt{8eda02e43c336b3b84770c934077af2e38719d3c}.
+\bibitem{h10} OpenAI, \emph{Hilbert's tenth problem over the rational numbers}, October 6, 2026, catalogued family 004.1, theorem \texttt{thm:main} and corollary \texttt{thm:degree-normal-form}. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q}. Catalog blob \texttt{fb0adc23dce21a40c9ac1868bcf17b119b508915}; upstream snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{datta} R. S. Datta, Universality of Nash equilibria, \emph{Mathematics of Operations Research} 28 (2003), 424--432. \url{https://doi.org/10.1287/moor.28.3.424.16397}.
+\bibitem{garg} J. Garg, R. Mehta, V. V. Vazirani, S. Yazdanbod, $\exists\R$-completeness for decision versions of multi-player (symmetric) Nash equilibria, \emph{ACM Transactions on Economics and Computation} 6 (2018), Article 1. \url{https://doi.org/10.1145/3175494}.
+\bibitem{bert} M. L. T. Berthelsen, K. A. Hansen, On the computational complexity of decision problems about multi-player Nash equilibria, \emph{Theory of Computing Systems} 66, 519--545. \url{https://doi.org/10.1007/s00224-022-10080-1}.
+\bibitem{ghosh} A. Ghosh, A. Hollender, The complexity of symmetric bimatrix games with common payoffs, \emph{ACM Transactions on Economics and Computation} (2026). \url{https://doi.org/10.1145/3820246}.
+\bibitem{tewolde} E. Tewolde, B. H. Zhang, C. Oesterheld, T. Sandholm, V. Conitzer, Computing game symmetries and equilibria that respect them, AAAI 2025, pp. 14148--14157, Section 4.3. \url{https://doi.org/10.1609/aaai.v39i13.33549}.
+\end{thebibliography}
+\end{document}
