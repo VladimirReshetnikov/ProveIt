@@ -24,11 +24,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.FinalPNT
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB quo_anti)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U S_le_scaled)
 open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (ell clog_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance (clog_ge)
-open LeanProofs.IPRA.AnalyticNumberTheory.StageInduction (Jst sT)
-open LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus (Kx Lx)
+open LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance (clog_ge two_le_of_pow_bound)
+open LeanProofs.IPRA.AnalyticNumberTheory.StageInduction (Jst sT one_le_sT)
+open LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus (Kx Lx mesh_input_le mesh_one_le mesh_square_cutoff)
 open LeanProofs.IPRA.AnalyticNumberTheory.PiTheta (Pi piB inst2_piB pi_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.MeshChange (S_denom mesh_change)
 open LeanProofs.IPRA.AnalyticNumberTheory.PiModulus (pi_modulus)
@@ -85,10 +85,8 @@ theorem mesh_u {m K L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hmK : Γ ⊢[PRAAx
       le (U m K (fact L)) (U m m (fact L) + quo (fact L) m) := by
   have mc := mesh_change hm (le_trans hm hmK) hL
   have hqk := quo_anti (F := fact L) (pos_of_one_le hm) hmK
-  have hmm : Γ ⊢[PRAAx] le m (m * m) := by have q := le_scale m hm; ipra_le sl q
-  have hKK : Γ ⊢[PRAAx] le K (K * m) := by have q := le_scale K hm; ipra_le sl q
-  have e1 := natEq (eq_add_of_le (S_mono (fact L) hmm))
-  have e2 := natEq (eq_add_of_le (S_mono (fact L) hKK))
+  have e1 := natEq (eq_add_of_le (S_le_scaled m (fact L) hm))
+  have e2 := natEq (eq_add_of_le (S_le_scaled K (fact L) hm))
   refine .andI ?_ ?_
   · ipra_le sl (Prf.andE₁ mc) + sl hqk with e1 - e2
   · ipra_le sl (Prf.andE₂ mc) with e2 - e1
@@ -96,7 +94,7 @@ theorem mesh_u {m K L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hmK : Γ ⊢[PRAAx
 /-- `F(n) u^{(n)}_n = F A(n)`: the change of denominator `L! → (n²)!`. -/
 theorem den_change {m L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hL : Γ ⊢[PRAAx] le (m * m) L) :
     Γ ⊢[PRAAx] Fn m * U m m (fact L) ≐ fact L * An m := by
-  have hmm : Γ ⊢[PRAAx] le m (m * m) := by have q := le_scale m hm; ipra_le sl q
+  have hmm := le_congr (Common.mul_one_right m) (.eqRefl _) (mul_le_mul_left m hm)
   ipra_lc natEq (S_denom (le_refl (m * m)) hL) - natEq (S_denom hmm hL) -
     𝔞 (fact (m * m)) * natEq (eq_add_of_le (S_mono (fact L) hmm)) +
     𝔞 (fact L) * natEq (eq_add_of_le (S_mono (Fn m) hmm))
@@ -111,11 +109,9 @@ theorem arith_pnt {k m : PTm n} (hk : Γ ⊢[PRAAx] le one k) (hm : Γ ⊢[PRAAx
   have eq5 := pos_of_one_le h5
   have e5 := natEq eq5
   -- the size of `n`
-  have hE1 : Γ ⊢[PRAAx] le one (sT (Jst (pk k)) (Dq (pk k)) + num 131137 * Q3 (pk k)) := by
-    ipra_le 𝔞 (sT (Jst (pk k)) (Dq (pk k))) + 131137 * 𝔞 (pk k) ^ 3 + 393411 * 𝔞 (pk k) ^ 2 + 393411 * 𝔞 (pk k) + 131136
   have hJ : Γ ⊢[PRAAx] le (pw two (sT (Jst (pk k)) (Dq (pk k)))) m :=
     le_trans (pw_le_exp p2 (le_add_right _ _)) hm
-  have h2m : Γ ⊢[PRAAx] le two m := le_trans (le_congr (pw_one two) (.eqRefl _) (pw_le_exp p2 hE1)) hm
+  have h2m := two_le_of_pow_bound (one_le_sT _ _) hJ
   have hm1 : Γ ⊢[PRAAx] le one m := le_trans (le_succ_self one) h2m
   have hcl := clog_ge hm
   have ec := natEq (pos_of_one_le (clog_pos h2m))
@@ -130,16 +126,14 @@ theorem arith_pnt {k m : PTm n} (hk : Γ ⊢[PRAAx] le one k) (hm : Γ ⊢[PRAAx
   have h1 := le_congr (.eqRefl _) (congrAdd (congrMul (.eqRefl _) (congrMul (.eqRefl _) pz)) (.eqRefl _)) (Prf.andE₁ pm)
   have h2 := le_congr (congrMul (.eqRefl _) (congrMul (.eqRefl _) pz)) (.eqRefl _) (Prf.andE₂ pm)
   -- the change of mesh and of denominator
-  have hmK : Γ ⊢[PRAAx] le m (Kx m) := by ipra_le 𝔞 m ^ 4 + 4 * 𝔞 m ^ 3 + 6 * 𝔞 m ^ 2 + 3 * 𝔞 m + 1
-  have hLm : Γ ⊢[PRAAx] le (Kx m * (m * m)) (Lx m) := by
-    ipra_le (𝔞 m + 1) ^ 4 * (4 * 𝔞 m ^ 3 + 5 * 𝔞 m ^ 2 + 4 * 𝔞 m + 1 + 𝔞 m ^ 4 + 𝔞 (pw two (two * (two * m))) + 𝔞 (pw m m))
-  have hmL : Γ ⊢[PRAAx] le (m * m) (Lx m) := le_trans (by
-    have q := le_scale (m * m) (show Γ ⊢[PRAAx] le one (Kx m) by ipra_le 𝔞 m ^ 4 + 4 * 𝔞 m ^ 3 + 6 * 𝔞 m ^ 2 + 4 * 𝔞 m)
-    ipra_le sl q) hLm
+  have hmK := mesh_input_le (Γ := Γ) m
+  have hLm : Γ ⊢[PRAAx] le (Kx m * (m * m)) (Lx m) :=
+    le_trans (mul_le_mul_left (Kx m) (by ipra_le 𝔞 m ^ 4 + 4 * 𝔞 m ^ 3 + 5 * 𝔞 m ^ 2 + 4 * 𝔞 m + 1))
+      (mesh_square_cutoff m)
+  have hmL := le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (m * m) (mesh_one_le m))) hLm
   have hmu := mesh_u hm1 hmK hLm
   have hden := den_change hm1 hmL
-  have hF1 : Γ ⊢[PRAAx] le one (fact (Lx m)) :=
-    le_congr (.eqRefl _) (LeanProofs.IPRA.AnalyticNumberTheory.Primes.fact_pos _).eqSymm (Order.succ_le_succ (zero_le _))
+  have hF1 := Common.one_le_of_pos (LeanProofs.IPRA.AnalyticNumberTheory.Primes.fact_pos (Γ := Γ) (Lx m))
   have fa := final_alg h1 h2 (Prf.andE₁ hmu) (Prf.andE₂ hmu) (pi_le m zero)
     (quo_mul_le (x := fact (Lx m)) (pos_of_one_le hm1)) (quo_le_x _ hm1) hx2q hden hF1
   refine cancel_pos (c := num 5) (by ipra_le 4) ?_

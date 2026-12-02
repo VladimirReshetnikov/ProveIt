@@ -51,7 +51,11 @@ abbrev Lx (x : PTm n) : PTm n := Kx x * (Q4 x + pw two (two * (two * x)) + pw x 
 theorem mesh_one_le (x : PTm n) : Γ ⊢[PRAAx] le one (Kx x) := by
   ipra_le 𝔞 x ^ 4 + 4 * 𝔞 x ^ 3 + 6 * 𝔞 x ^ 2 + 4 * 𝔞 x
 
-private theorem mesh_square_cutoff (x : PTm n) : Γ ⊢[PRAAx] le (Kx x * Q4 x) (Lx x) :=
+/-- The fourth-power mesh dominates the input. -/
+theorem mesh_input_le (x : PTm n) : Γ ⊢[PRAAx] le x (Kx x) := by
+  ipra_le 𝔞 x ^ 4 + 4 * 𝔞 x ^ 3 + 6 * 𝔞 x ^ 2 + 3 * 𝔞 x + 1
+
+theorem mesh_square_cutoff (x : PTm n) : Γ ⊢[PRAAx] le (Kx x * Q4 x) (Lx x) :=
   mul_le_mul_left (Kx x) (le_trans (le_add_right _ _) (le_add_right _ _))
 
 theorem mesh_power_cutoff (x : PTm n) : Γ ⊢[PRAAx] le (Kx x * pw two (two * (two * x))) (Lx x) :=
@@ -77,15 +81,13 @@ theorem psi_modulus {p x : PTm n} (hx : Γ ⊢[PRAAx] le (pw two (sT (Jst p) (Dq
   have hq16 : Γ ⊢[PRAAx] le (num 16) (Q4 x) := le_congr (by apply deriveNat; ipra_simps; norm_num) (.eqRefl _) (q4_mono hX1)
   have hLf := le_fact (Γ := Γ) (Lx x)
   have hKL := mesh_square_cutoff (Γ := Γ) x
-  have hxK : Γ ⊢[PRAAx] le x (Kx x) := by ipra_le 𝔞 x ^ 4 + 4 * 𝔞 x ^ 3 + 6 * 𝔞 x ^ 2 + 3 * 𝔞 x + 1
-  have hKxL : Γ ⊢[PRAAx] le (Kx x * x) (Lx x) := le_trans (le_scale _ hxK) hKL
-  have hxL : Γ ⊢[PRAAx] le x (Lx x) := le_trans hxK (le_trans (by
-    have a := le_scale (Kx x) (le_trans hX1 hxK)
-    ipra_le sl a) hKL)
+  have hxK := mesh_input_le (Γ := Γ) x
+  have hKxL := le_trans (mul_le_mul_left (Kx x) hxK) hKL
+  have hxL := le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right x hK)) hKxL
   have h2K := mesh_doubled_cutoff (Γ := Γ) x
   have hF4 : Γ ⊢[PRAAx] le (num 4 * Kx x + two) (Lx x) := by
-    have a := le_scale (Kx x) hq16
-    ipra_le sl a + 12 * sl hK + 10 + (𝔞 x + 1) ^ 4 * (𝔞 (pw two (two * (two * x))) + 𝔞 (pw x x))
+    have a := le_trans (mul_le_mul_left (Kx x) hq16) hKL
+    ipra_le sl a + 12 * sl hK + 10
   have st := stages (p := p) hK hX1 (le_refl _) hKL
     (mesh_power_cutoff x) hKxL hxL hxK (by ipra_le (𝔞 x + 1) ^ 4 * ((𝔞 x + 1) ^ 4 + 𝔞 (pw two (two * (two * x)))))
     (le_trans (le_trans (by ipra_le 2 * 𝔞 x ^ 5 + 8 * 𝔞 x ^ 4 + 12 * 𝔞 x ^ 3 + 8 * 𝔞 x ^ 2) h2K) hLf) (le_trans h2K hLf) (le_trans hF4 hLf)
