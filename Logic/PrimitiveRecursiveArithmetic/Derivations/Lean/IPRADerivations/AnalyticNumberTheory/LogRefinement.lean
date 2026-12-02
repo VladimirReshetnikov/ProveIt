@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.SumReindex
 import IPRADerivations.AnalyticNumberTheory.HarmonicUpper
 import IPRADerivations.Foundations.AuxiliaryEnvelope
-import IPRADerivations.Core.SumSplit
+import IPRADerivations.Core.BlockSum
 import IPRADerivations.Core.OrderCertificates
 
 /-!
@@ -25,8 +25,8 @@ two inequalities are (`log_refine`, `refine_closed`)
   `S(K(c₀ + T)) + S(c₁) ≤ S(Kc₀) + S(c₁ + T)`        (`λ_{MK} ≤ H_{Ma−1} − H_{Mb−1}`).
 
 The proof splits the fine sum into the blocks `Σ_{i<K} 1/(Kc + i + 1)` (`blk`) and bounds each block by
-its endpoint values, `1/(c+1) ≤ blk ≤ 1/c` (`block_lower`, `block_upper`), then sums the blocks by two
-quantifier-free inductions over the number `t` of blocks (`lo_step`, `up_step`). The lower block
+its endpoint values, `1/(c+1) ≤ blk ≤ 1/c` (`block_lower`, `block_upper`), then compares the
+finite sums of fine and coarse terms. The lower block
 bound uses that `K(c+1)` divides `F` (`Primes.dvd_fact`); the upper one holds for every `F`.
 -/
 
@@ -112,6 +112,24 @@ theorem block_lower {K c F u : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) (
     simp [Syn.shift]] at s
   exact s
 
+/-- The lower block estimate with the common factorial denominator. -/
+theorem block_lower_fact {K c L : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K))
+    (hL : Γ ⊢[PRAAx] le (K * succ c) L) : Γ ⊢[PRAAx] le (quo (fact L) (succ c)) (blk K c (fact L)) := by
+  have hd := pos_mul' hK (Common.succ_pos c)
+  exact block_lower hK (eq_of_dvd' hd (dvd_congr_left hd.eqSymm (dvd_fact (le_congr hd (.eqRefl _) hL))))
+
+private theorem mesh_sum (c t K F : PTm n) : Γ ⊢[PRAAx]
+    S (K * (c + t)) F ≐ S (K * c) F +
+      ap2 (sumF (offB (BlockSum.blkB hB))) t (pairT c (pairT K F)) := by
+  have regroup (i : PTm n) := (congrAp2 (Γ := Γ) (sumF hB) (mul_comm K i) (.eqRefl F)).eqTrans
+    (BlockSum.block_sum hB i K F)
+  exact (regroup (c + t)).eqTrans ((sum_split _ c t _).eqTrans (congrAdd (regroup c).eqSymm (.eqRefl _)))
+
+private theorem mesh_at (i c K F : PTm n) : Γ ⊢[PRAAx]
+    inst2 (offB (BlockSum.blkB hB)) i (pairT c (pairT K F)) ≐ blk K (c + i) F :=
+  (inst2_offB_pair _ i c _).eqTrans ((BlockSum.blk_at hB (c + i) K F).eqTrans
+    (congrAp2 _ (.eqRefl _) (congrPairT (mul_comm _ _) (.eqRefl _))))
+
 /-! ## The upper inequality -/
 
 /-- `S(K(c₁ + 1 + t)) + S(c₁) ≤ S(K(c₁ + 1)) + S(c₁ + t)`. -/
@@ -124,27 +142,19 @@ theorem up_base (c₁ K F : PTm n) : Γ ⊢[PRAAx] upInv zero c₁ K F :=
   le_congr (congrAdd (congrAp2 (sumF hB) (congrMul (.eqRefl _) (add_zero _)).eqSymm (.eqRefl _)) (.eqRefl _))
     (congrAdd (.eqRefl _) (congrAp2 (sumF hB) (add_zero _).eqSymm (.eqRefl _))) (le_refl _)
 
-theorem up_step {t c₁ K F : PTm n} (ih : Γ ⊢[PRAAx] upInv t c₁ K F) : Γ ⊢[PRAAx] upInv (succ t) c₁ K F := by
-  have eK : Γ ⊢[PRAAx] K * (succ c₁ + succ t) ≐ K * succ (succ c₁ + t) := by ipra_ring
-  have eA := natEq ((congrAp2 (sumF hB) eK (.eqRefl _)).eqTrans (S_block K (succ c₁ + t) F))
-  have eB := natEq ((congrAp2 (sumF hB) (add_succ c₁ t) (.eqRefl F)).eqTrans
-    ((sum_succ' hB (c₁ + t) F).eqTrans (by rw [inst2_h]; exact .eqRefl _)) : Γ ⊢[PRAAx] _ ≐ _)
-  have hc : Γ ⊢[PRAAx] succ c₁ + t ≐ succ (pred (succ c₁ + t)) :=
-    pos_of_eq (e := c₁ + t) (by ipra_ring)
-  have hb : Γ ⊢[PRAAx] le (blk K (succ c₁ + t) F) (quo F (succ (c₁ + t))) :=
-    le_congr (.eqRefl _) (congrAp2 quoF (.eqRefl _) (by ipra_ring)) (block_upper hc)
-  have ih' : Γ ⊢[PRAAx] le (S (K * (succ c₁ + t)) F + S c₁ F) (S (K * succ c₁) F + S (c₁ + t) F) := ih
-  show Γ ⊢[PRAAx] le (S (K * (succ c₁ + succ t)) F + S c₁ F) (S (K * succ c₁) F + S (c₁ + succ t) F)
-  ipra_le sl ih' + sl hb with eB - eA
-
 theorem up_all (t c₁ K F : PTm n) : Γ ⊢[PRAAx] upInv t c₁ K F := by
-  have hall : Γ ⊢[PRAAx] Fm.all (upInv (var 0) (Syn.shift c₁) (Syn.shift K) (Syn.shift F)) := by
-    ipra_qfind (le_QF _ _) [subst_upInv]
-    · exact up_base _ _ _
-    · exact up_step Prf.hyp0
-  have a := Prf.allE t hall
-  rw [subst_upInv] at a
-  simpa [Syn.subst_inst_shift] using a
+  have pointwise := sum_le_params (Γ := Γ) (offB (BlockSum.blkB hB)) (offB hB)
+    (pairT (succ c₁) (pairT K F)) (pairT c₁ F) t (.allI (.impI (by
+      simp only [shift_pairT, show Syn.shift (succ c₁) = succ (Syn.shift c₁) by simp [Syn.shift]]
+      refine le_congr (mesh_at _ _ _ _).eqSymm (tail_at _ _ _).eqSymm ?_
+      exact le_congr (.eqRefl _) (congrAp2 quoF (.eqRefl _) (succ_add _ _))
+        (block_upper (pos_of_eq (succ_add _ _))))))
+  unfold upInv
+  ipra_le sl pointwise with natEq (sum_split hB c₁ t F) - natEq (mesh_sum (succ c₁) t K F)
+
+set_option linter.unusedVariables false in
+theorem up_step {t c₁ K F : PTm n} (ih : Γ ⊢[PRAAx] upInv t c₁ K F) : Γ ⊢[PRAAx] upInv (succ t) c₁ K F :=
+  up_all (succ t) c₁ K F
 
 /-! ## The lower inequality -/
 
@@ -162,47 +172,29 @@ theorem lo_base (T c₀ K L : PTm n) : Γ ⊢[PRAAx] loInv zero T c₀ K L :=
     ((add_comm _ _).eqTrans
       (congrAdd (congrAp2 (sumF hB) (congrMul (.eqRefl _) (add_zero _)).eqSymm (.eqRefl _)) (.eqRefl _))) (le_refl _))
 
-theorem lo_step {t T c₀ K L : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) (hL : Γ ⊢[PRAAx] le (K * (c₀ + T)) L)
-    (ih : Γ ⊢[PRAAx] loInv t T c₀ K L) : Γ ⊢[PRAAx] loInv (succ t) T c₀ K L := by
-  refine .impI ?_
-  let Δ : List (Fm PTm n) := le (succ t) T :: Γ
-  have ht : Δ ⊢[PRAAx] le (succ t) T := Prf.hyp0
-  have ih' : Δ ⊢[PRAAx] le (S (c₀ + t) (fact L) + S (K * c₀) (fact L)) (S (K * (c₀ + t)) (fact L) + S c₀ (fact L)) :=
-    Prf.impE ih.wk (le_trans (le_succ_self t) ht)
-  -- `K(c₀ + t + 1)` divides `L!`
-  have hd : Δ ⊢[PRAAx] K * succ (c₀ + t) ≐ succ (pred (K * succ (c₀ + t))) := by
-    refine pos_of_eq (e := pred K * succ (c₀ + t) + (c₀ + t)) ((congrMul hK.wk (.eqRefl _)).eqTrans ?_)
-    ipra_ring
-  have hdL : Δ ⊢[PRAAx] le (succ (pred (K * succ (c₀ + t)))) L := by
-    have hL' : Δ ⊢[PRAAx] le (K * (c₀ + T)) L := hL.wk
-    have e := natEq hd
-    ipra_le sl hL' + 𝔞 K * sl ht with e
-  have dv := dvd_fact hdL
-  have dm := div_mod_at (Γ := Δ) (x := fact L) hd
-  have hF : Δ ⊢[PRAAx] fact L ≐ K * succ (c₀ + t) * quo (fact L) (K * succ (c₀ + t)) := by
-    refine (Prf.andE₁ dm).eqTrans ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _))
-    exact (congrAp2 remF (.eqRefl _) hd).eqTrans dv
-  have hb := block_lower hK.wk hF
-  have eA := natEq ((congrAp2 (sumF hB) (add_succ c₀ t) (.eqRefl (fact L))).eqTrans
-    ((sum_succ' hB (c₀ + t) (fact L)).eqTrans (by rw [inst2_h]; exact .eqRefl _)) : Δ ⊢[PRAAx] _ ≐ _)
-  have eK : Δ ⊢[PRAAx] K * (c₀ + succ t) ≐ K * succ (c₀ + t) := by ipra_ring
-  have eB := natEq ((congrAp2 (sumF hB) eK (.eqRefl _)).eqTrans (S_block K (c₀ + t) (fact L)))
-  show Δ ⊢[PRAAx] le (S (c₀ + succ t) (fact L) + S (K * c₀) (fact L)) (S (K * (c₀ + succ t)) (fact L) + S c₀ (fact L))
-  ipra_le sl ih' + sl hb with eB - eA
-
 theorem lo_all {T c₀ K L : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) (hL : Γ ⊢[PRAAx] le (K * (c₀ + T)) L)
     (t : PTm n) : Γ ⊢[PRAAx] loInv t T c₀ K L := by
-  have hall : Γ ⊢[PRAAx] Fm.all (loInv (var 0) (Syn.shift T) (Syn.shift c₀) (Syn.shift K) (Syn.shift L)) := by
-    ipra_qfind (loInv_QF _ _ _ _ _) [subst_loInv]
-    · exact lo_base _ _ _ _
-    · have sK := hK.shift
-      simp only [Fm.shift, Fm.subst_eq, ConciseIPRA.PTm.subst_succ, PTm.subst_pred] at sK
-      have sL := hL.shift
-      simp only [Fm.shift, subst_le, PTm.subst_mul, PTm.subst_add] at sL
-      exact lo_step sK.wk sL.wk Prf.hyp0
-  have a := Prf.allE t hall
-  rw [subst_loInv] at a
-  simpa [Syn.subst_inst_shift] using a
+  refine .impI ?_
+  let Δ := le t T :: Γ
+  have hT := LeanProofs.IPRA.Order.shift_le (Prf.hyp0 : Δ ⊢[PRAAx] le t T)
+  have hKs := Common.pos_shift (hK.wk : Δ ⊢[PRAAx] _)
+  have limit : Δ.map Fm.shift ⊢[PRAAx] le (Syn.shift K * (Syn.shift c₀ + Syn.shift T)) (Syn.shift L) := by
+    simpa [Δ, Syn.shift] using LeanProofs.IPRA.Order.shift_le (hL.wk : Δ ⊢[PRAAx] _)
+  have pointwise := sum_le_params (Γ := Δ) (offB hB) (offB (BlockSum.blkB hB))
+    (pairT c₀ (fact L)) (pairT c₀ (pairT K (fact L))) t (.allI (.impI (by
+      simp only [shift_pairT, show Syn.shift (fact L) = fact (Syn.shift L) by simp [Syn.shift]]
+      refine le_congr (tail_at _ _ _).eqSymm (mesh_at _ _ _ _).eqSymm ?_
+      let E := lt (var 0) (Syn.shift t) :: Δ.map Fm.shift
+      have ahead : E ⊢[PRAAx] le (Syn.shift c₀ + succ (var 0)) (Syn.shift c₀ + Syn.shift T) :=
+        LeanProofs.IPRA.add_le_add_left _ (le_trans Prf.hyp0 hT.wk)
+      exact block_lower_fact hKs.wk
+        (le_trans (mul_le_mul_left _ (le_congr (add_succ _ _) (.eqRefl _) ahead)) limit.wk))))
+  ipra_le sl pointwise with natEq (mesh_sum c₀ t K (fact L)) - natEq (sum_split hB c₀ t (fact L))
+
+set_option linter.unusedVariables false in
+theorem lo_step {t T c₀ K L : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) (hL : Γ ⊢[PRAAx] le (K * (c₀ + T)) L)
+    (ih : Γ ⊢[PRAAx] loInv t T c₀ K L) : Γ ⊢[PRAAx] loInv (succ t) T c₀ K L :=
+  lo_all hK hL (succ t)
 
 /-! ## The nesting -/
 

@@ -41,12 +41,9 @@ theorem index_le_of_scaled_le {K N L : PTm n} (hK : Γ ⊢[PRAAx] le one K)
 
 /-- `λ_K(N+1) − λ_K(N) ≥ 1/(N+1)`: `S(KN) + ⌊F/(N+1)⌋ ≤ S(K(N+1))` for `F = L!`, `K(N+1) ≤ L`. -/
 theorem inc_lower {K N L : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) (hL : Γ ⊢[PRAAx] le (K * succ N) L) :
-    Γ ⊢[PRAAx] le (S (K * N) (fact L) + quo (fact L) (succ N)) (S (K * succ N) (fact L)) := by
-  have hX := Combinatorics.Binomial.pos_mul hK (Common.succ_pos N)
-  have dv := dvd_congr_left hX.eqSymm (dvd_fact (le_congr hX (.eqRefl _) hL))
-  have block := LogRefinement.block_lower hK (eq_of_dvd' hX dv)
-  exact le_congr (.eqRefl _) (LogRefinement.S_block K N (fact L)).eqSymm
-    (LeanProofs.IPRA.add_le_add_left _ block)
+    Γ ⊢[PRAAx] le (S (K * N) (fact L) + quo (fact L) (succ N)) (S (K * succ N) (fact L)) :=
+  le_congr (.eqRefl _) (LogRefinement.S_block K N (fact L)).eqSymm
+    (LeanProofs.IPRA.add_le_add_left _ (LogRefinement.block_lower_fact hK hL))
 
 /-- The next scaled harmonic sum is the current sum plus its natural difference. -/
 theorem scaled_step_eq (N K F : PTm n) :
