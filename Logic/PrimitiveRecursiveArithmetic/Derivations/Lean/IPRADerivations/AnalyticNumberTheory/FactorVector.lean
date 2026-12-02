@@ -206,17 +206,14 @@ theorem subst_dvd {m : ℕ} (σ : Fin n → PTm m) (d x : PTm n) :
 /-- A prime dividing `x^e` divides `x`. -/
 theorem prime_dvd_pw {q x e : PTm n} (hq : Γ ⊢[PRAAx] prime q) (h : Γ ⊢[PRAAx] dvd q (pw x e)) :
     Γ ⊢[PRAAx] dvd q x := by
-  have hq' : Γ.map Fm.shift ⊢[PRAAx] prime (Syn.shift q) := by
-    simpa [Fm.shift, Syn.shift] using hq.shift
-  have all : Γ ⊢[PRAAx] Fm.all (dvd (Syn.shift q) (pw (Syn.shift x) (var 0)) ⟶ dvd (Syn.shift q) (Syn.shift x)) := by
-    ipra_qfind (⟨trivial, trivial⟩) [subst_ap2]
-    · refine .impI (.botE _ (.impE (not_dvd_one (Prf.andE₁ hq.wk)) ?_))
-      exact (congrAp2 remF (pw_zero _).eqSymm (.eqRefl _)).eqTrans Prf.hyp0
-    · exact prime_dvd_pw_step hq'.wk Prf.hyp0
-  have atExp := Prf.allE e all
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_zero] at atExp
-  exact .impE atExp h
+  refine .orE (zero_or_succ (rem x q)) Prf.hyp0 ?_
+  let Δ := (rem x q ≐ succ (pred (rem x q))) :: Γ
+  have qpos : Δ ⊢[PRAAx] q ≐ succ (pred q) := p_pos hq.andE₁.wk
+  have nd : Δ ⊢[PRAAx] neg (dvd q x) :=
+    .impI (succ_ne_zero' _ (Prf.hyp1.eqSymm.eqTrans Prf.hyp0))
+  have coprime := Totient.coprime_pow qpos (gcd_prime hq.wk nd) e
+  have divides := gcd_greatest' qpos (dvd_self' qpos) h.wk
+  exact .botE _ (.impE (not_dvd_one hq.andE₁.wk) (dvd_congr coprime divides))
 
 theorem nd_zero {q m : PTm n} (hq : Γ ⊢[PRAAx] prime q) : Γ ⊢[PRAAx] neg (dvd q (R zero m)) :=
   .impI (.impE (not_dvd_one (Prf.andE₁ hq.wk))
