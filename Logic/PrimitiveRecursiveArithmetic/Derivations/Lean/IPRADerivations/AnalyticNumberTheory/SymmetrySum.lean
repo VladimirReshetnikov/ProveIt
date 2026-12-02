@@ -25,6 +25,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Mobius
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt
 open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv cv_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.SelbergMobiusP (Gx QSP QSN inst2_QSP inst2_QSN selberg_mobius_p)
+open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sg_mu_bound sum_congr_pair)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (RB conv_summatory)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
@@ -39,6 +40,37 @@ abbrev aNB : PTm 2 := muN (succ (var 0)) (var 0)
 
 theorem inst2_aP (d y : PTm n) : inst2 aPB d y = muP (succ d) d := by simp [inst2]
 theorem inst2_aN (d y : PTm n) : inst2 aNB d y = muN (succ d) d := by simp [inst2]
+
+/-- Replace the Möbius bound in both packed convolution summands. -/
+theorem mobius_row_packed (F : PTm 2) {d Z : PTm n} (h : Γ ⊢[PRAAx] le (succ d) (succ (fstT Z))) :
+    Γ ⊢[PRAAx]
+      (((sg d * eqb (rem (fstT Z) d) zero) * muP (succ (fstT Z)) d) *
+          inst2 F (quo (fstT Z) d) (sndT Z) ≐ inst2 (cvB aPB F) d Z) ⋏
+      (((sg d * eqb (rem (fstT Z) d) zero) * muN (succ (fstT Z)) d) *
+          inst2 F (quo (fstT Z) d) (sndT Z) ≐ inst2 (cvB aNB F) d Z) := by
+  simp only [DirichletLeibniz.inst2_cvB, inst2_aP, inst2_aN]
+  have b := sg_mu_bound h
+  refine .andI ?_ ?_
+  · ipra_lc 𝔞 (eqb (rem (fstT Z) d) zero) * 𝔞 (inst2 F (quo (fstT Z) d) (sndT Z)) * natEq b.andE₁
+  · ipra_lc 𝔞 (eqb (rem (fstT Z) d) zero) * 𝔞 (inst2 F (quo (fstT Z) d) (sndT Z)) * natEq b.andE₂
+
+/-- Sum both bounded row identities and read the outer limit from the pair. -/
+theorem sum_mobius_rows (P Q F : PTm 2) (N y : PTm n)
+    (point : ∀ {k : ℕ} {Δ : List (Fm PTm k)} {d M z : PTm k},
+      (Δ ⊢[PRAAx] le (succ d) (succ M)) →
+      (Δ ⊢[PRAAx] (inst2 P d (pairT M z) ≐ inst2 (cvB aPB F) d (pairT M z)) ⋏
+        (inst2 Q d (pairT M z) ≐ inst2 (cvB aNB F) d (pairT M z)))) :
+    Γ ⊢[PRAAx] (ap2 (sumF P) (succ (fstT (pairT N y))) (pairT N y) ≐ conv aPB F N y) ⋏
+      (ap2 (sumF Q) (succ (fstT (pairT N y))) (pairT N y) ≐ conv aNB F N y) := by
+  have r : Γ ⊢[PRAAx] (ap2 (sumF P) (succ N) (pairT N y) ≐ conv aPB F N y) ⋏
+      (ap2 (sumF Q) (succ N) (pairT N y) ≐ conv aNB F N y) := by
+    refine sum_congr_pair _ _ _ _ _ _ _ (.allI (.impI ?_))
+    rw [shift_pairT]
+    have hs : Syn.shift (succ N) = succ (Syn.shift N) := by simp [Syn.shift]
+    exact point (by rw [← hs]; exact Prf.hyp0)
+  have e := congrSucc (fst_pair (Γ := Γ) N y)
+  exact .andI ((congrAp2 _ e (.eqRefl _)).eqTrans r.andE₁)
+    ((congrAp2 _ e (.eqRefl _)).eqTrans r.andE₂)
 
 section Sym
 
@@ -71,42 +103,14 @@ theorem row_zero {S E E' M' Md L L' : PTm n} (hS : Γ ⊢[PRAAx] S ≐ zero) :
 theorem row_pt {d N y : PTm n} (hdN : Γ ⊢[PRAAx] le (succ d) (succ N)) :
     Γ ⊢[PRAAx] (inst2 (QSP w) d (pairT N y) ≐ inst2 (cvB aPB (bL w)) d (pairT N y)) ⋏
       (inst2 (QSN w) d (pairT N y) ≐ inst2 (cvB aNB (bL w)) d (pairT N y)) := by
-  rw [inst2_QSP, inst2_QSN]
-  simp only [DirichletLeibniz.inst2_cvB, inst2_aP, inst2_aN, inst2_bL]
-  have f₁ := fst_pair (Γ := Γ) N y
-  have s₁ := snd_pair (Γ := Γ) N y
-  have q : Γ ⊢[PRAAx] quo (fstT (pairT N y)) d ≐ quo N d := congrAp2 quoF f₁ (.eqRefl _)
-  have cL : Γ ⊢[PRAAx] Lw w (quo (fstT (pairT N y)) d) (sndT (pairT N y)) ≐ Lw w (quo N d) y :=
-    congrAp2 (sumF (ellB w)) (congrSucc q) (congrPairT q s₁)
-  have cM := congrMu (Γ := Γ) (d := d) (congrSucc f₁)
-  have cE : Γ ⊢[PRAAx] eqb (rem (fstT (pairT N y)) d) zero ≐ eqb (rem N d) zero :=
-    congrEqb' (congrAp2 remF f₁ (.eqRefl _)) (.eqRefl _)
-  -- the right sides, decoded from the convolution body
-  have cLy : Γ ⊢[PRAAx] Lw w (quo (fstT (pairT N y)) d) (sndT (pairT N y)) * Lw w (quo (fstT (pairT N y)) d) (sndT (pairT N y)) ≐
-      Lw w (quo N d) y * Lw w (quo N d) y := congrMul cL cL
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have hS : ((d ≐ zero) :: Γ) ⊢[PRAAx] sg d ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    exact .andI ((row_zero hS).eqTrans (congrMul (congrMul (.eqRefl _) cE.wk.eqSymm)
-        (congrMul (.eqRefl _) cLy.wk.eqSymm)))
-      ((row_zero hS).eqTrans (congrMul (congrMul (.eqRefl _) cE.wk.eqSymm) (congrMul (.eqRefl _) cLy.wk.eqSymm)))
-  · have mb := mu_bound (Γ := (d ≐ succ (pred d)) :: Γ) Prf.hyp0 hdN.wk
-    exact .andI ((row_alg cL.wk ((Prf.andE₁ cM).wk.eqTrans (Prf.andE₁ mb)) cE.wk).eqTrans
-        (congrMul (congrMul (.eqRefl _) cE.wk.eqSymm) (congrMul (.eqRefl _) cLy.wk.eqSymm)))
-      ((row_alg cL.wk ((Prf.andE₂ cM).wk.eqTrans (Prf.andE₂ mb)) cE.wk).eqTrans
-        (congrMul (congrMul (.eqRefl _) cE.wk.eqSymm) (congrMul (.eqRefl _) cLy.wk.eqSymm)))
+  have h := le_congr (.eqRefl _) (congrSucc (fst_pair N y)).eqSymm hdN
+  simpa only [inst2_QSP, inst2_QSN, inst2_bL] using (mobius_row_packed (bL w) h)
 
 /-- A row of `selberg_mobius_p` is the convolution `(μ^± * L_w²)(N)`. -/
 theorem row_conv (N y : PTm n) :
     Γ ⊢[PRAAx] (ap2 (sumF (QSP w)) (succ (fstT (pairT N y))) (pairT N y) ≐ conv aPB (bL w) N y) ⋏
-      (ap2 (sumF (QSN w)) (succ (fstT (pairT N y))) (pairT N y) ≐ conv aNB (bL w) N y) := by
-  have rg := congrSucc (fst_pair (Γ := Γ) N y)
-  have hs : Syn.shift (succ N) = succ (Syn.shift N) := by simp [Syn.shift]
-  refine .andI ((congrAp2 _ rg (.eqRefl _)).eqTrans (sum_congr_bounded _ _ _ _ _ (.allI ?_)))
-    ((congrAp2 _ rg (.eqRefl _)).eqTrans (sum_congr_bounded _ _ _ _ _ (.allI ?_)))
-  · rw [hs]; refine .impI ?_; rw [shift_pairT]
-    exact Prf.andE₁ (row_pt w (Prf.hyp0 : (lt (var 0) (succ (Syn.shift N)) :: Γ.map Fm.shift) ⊢[PRAAx] _))
-  · rw [hs]; refine .impI ?_; rw [shift_pairT]
-    exact Prf.andE₂ (row_pt w (Prf.hyp0 : (lt (var 0) (succ (Syn.shift N)) :: Γ.map Fm.shift) ⊢[PRAAx] _))
+      (ap2 (sumF (QSN w)) (succ (fstT (pairT N y))) (pairT N y) ≐ conv aNB (bL w) N y) :=
+  sum_mobius_rows (QSP w) (QSN w) (bL w) N y (fun h => row_pt w h)
 
 /-- `(μ⁺ * L_w²)(n) = G_w(n) + (μ⁻ * L_w²)(n)` for every `n`. -/
 theorem pt_n (N y : PTm n) :

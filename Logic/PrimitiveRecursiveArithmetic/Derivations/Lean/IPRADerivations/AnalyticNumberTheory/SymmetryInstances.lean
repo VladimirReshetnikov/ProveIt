@@ -83,18 +83,33 @@ theorem eps_pt (d a b : PTm n) :
   ipra_lc 𝔞 (sg d) * 𝔞 (eqb d one) * natEq e3 - 𝔞 (sg d) * 𝔞 (eqb d one) * natEq e2 -
     𝔞 (sg d) * 𝔞 (eqb (rem (sndT (pairT one a)) d) zero) * natEq e1
 
+/-- The left convolution unit inserts a single equality indicator. -/
+theorem cv_eps_at (F : PTm 2) (d N y : PTm n) :
+    Γ ⊢[PRAAx] inst2 (cvB epsB F) d (pairT N y) ≐
+      (sg d * eqb (rem N d) zero) * (eqb d one * inst2 F (quo N d) y) := by
+  have h := cv_at (Γ := Γ) epsB F d N y
+  rw [inst2_eps] at h
+  exact h
+
+/-- Only the term at one survives in the convolution with the left unit. -/
+theorem eps_left_unit (F : PTm 2) {N : PTm n} (hN : Γ ⊢[PRAAx] le one N) (y : PTm n) :
+    Γ ⊢[PRAAx] conv epsB F N y ≐ inst2 F N y := by
+  have cut := MobiusBounds.sum_ext (Γ := Γ) (cvB epsB F) (B := one) (x := pairT N y)
+    (fun Δ d hs hd => by
+      rw [shift_pairT]
+      rw [shift_one''] at hd
+      exact (cv_eps_at _ _ _ _).eqTrans (mul_eq_zero_of_right (zero_mul_l (eqb_zero_of_gt hd) _)))
+    (Order.succ_le_succ hN)
+  have t₀ := (cv_eps_at (Γ := Γ) F zero N y).eqTrans (zero_mul_l (zero_mul_l sg_zero _) _)
+  have t₁ : Γ ⊢[PRAAx] inst2 (cvB epsB F) one (pairT N y) ≐ inst2 F N y := by
+    refine (cv_eps_at F one N y).eqTrans ?_
+    exact (congrMul (congrMul (sg_succ _) (eqb_of_eq (rem_one N))) (congrMul (eqb_of_eq (.eqRefl one))
+      (congrInst2 F (RSA.quo_one N) (.eqRefl y)))).eqTrans (by ipra_ring)
+  exact cut.eqTrans ((sum_two_terms _ _).eqTrans ((congrAdd t₀ t₁).eqTrans (zero_add _)))
+
 /-- `(ε * 𝟏)(j + 1) = 1`. -/
-theorem conv_eps (j y : PTm n) : Γ ⊢[PRAAx] conv epsB one (succ j) y ≐ one := by
-  have h1 : Γ ⊢[PRAAx] lt one (succ (succ j)) := le_of_eq_add (d := j) (by ipra_ring)
-  have sd := sum_delta (Γ := Γ) dvdB (x := succ j) h1
-  rw [inst2_dvdB] at sd
-  have cg : Γ ⊢[PRAAx] conv epsB one (succ j) y ≐ ap2 (sumF (dB dvdB)) (succ (succ j)) (pairT one (succ j)) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, shift_pairT, shift_one'']
-    exact eps_pt _ _ _
-  have r1 : Γ ⊢[PRAAx] eqb (rem (succ j) one) zero ≐ one := eqb_of_eq (rem_one _)
-  have s1 : Γ ⊢[PRAAx] sg (one : PTm n) ≐ one := sg_succ _
-  exact cg.eqTrans (sd.eqTrans ((congrMul s1 r1).eqTrans (one_mul _)))
+theorem conv_eps (j y : PTm n) : Γ ⊢[PRAAx] conv epsB one (succ j) y ≐ one :=
+  (eps_left_unit one (Common.one_le_succ j) y).eqTrans (by rw [one_inst]; exact .eqRefl _)
 
 /-- `B_ε(m) = Σ_{k≤m} (ε * 𝟏)(k) = m`. -/
 theorem eps_bs (m y : PTm n) : Γ ⊢[PRAAx] Bs (cvF epsB one) m y ≐ m := by

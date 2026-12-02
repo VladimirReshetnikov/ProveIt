@@ -26,13 +26,12 @@ The Möbius function is the pair `μ = μ⁺ − μ⁻` (`SymmetrySum.aPB`, `aNB
 namespace LeanProofs.IPRA.AnalyticNumberTheory.MobiusInversionReverse
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN congrSg zero_mul_l congrEqb' one_inst PB NB inst2_PB
-  inst2_NB mobius_cancel mobius_one)
-open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sum_ext mu_bound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb' one_inst PB NB inst2_PB
+  inst2_NB)
+open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sg_mu_bound sum_congr_pair cancel_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv cv_at inst2_cvB)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryInstances (epsB inst2_eps conv_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.HyperbolaSwap (conv_congr_m conv_comm0)
-open LeanProofs.IPRA.AnalyticNumberTheory.MobiusFloor (mul_one1)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 export DirichletLeibniz (conv_congr2)
 
@@ -71,34 +70,16 @@ theorem conv_add_l (a b g : PTm 2) (N y : PTm n) :
 /-! ## The unit -/
 
 theorem unit_term (F : PTm 2) (d N y : PTm n) : Γ ⊢[PRAAx] inst2 (cvB epsB F) d (pairT N y) ≐
-    (sg d * eqb (rem N d) zero) * (eqb d one * inst2 F (quo N d) y) := by
-  have h := cv_at (Γ := Γ) epsB F d N y
-  rw [inst2_eps] at h
-  exact h
+    (sg d * eqb (rem N d) zero) * (eqb d one * inst2 F (quo N d) y) :=
+  SymmetryInstances.cv_eps_at F d N y
 
 theorem ones_alg (X : PTm n) : Γ ⊢[PRAAx] ((one : PTm n) * one) * (one * X) ≐ X := by
   ipra_ring
 
 /-- `(ε * F)(N) = F(N)` for `N ≥ 1`. -/
 theorem conv_unit (F : PTm 2) {N : PTm n} (hN : Γ ⊢[PRAAx] le one N) (y : PTm n) :
-    Γ ⊢[PRAAx] conv epsB F N y ≐ inst2 F N y := by
-  have ext := sum_ext (Γ := Γ) (cvB epsB F) (B := one) (N := succ N) (x := pairT N y) (fun Δ a hs ha => by
-    rw [shift_pairT]
-    have so : Syn.shift (one : PTm n) = one := by simp [Syn.shift]
-    rw [so] at ha
-    exact (unit_term F _ _ _).eqTrans (mul_eq_zero_of_right (zero_mul_l (eqb_zero_of_gt ha) _)))
-    (Order.succ_le_succ hN)
-  have s1 := sum_succ' (Γ := Γ) (cvB epsB F) one (pairT N y)
-  have s0 := sum_succ' (Γ := Γ) (cvB epsB F) zero (pairT N y)
-  have t0 : Γ ⊢[PRAAx] inst2 (cvB epsB F) zero (pairT N y) ≐ zero :=
-    (unit_term F zero N y).eqTrans (zero_mul_l (zero_mul_l sg_zero _) _)
-  have sg1 : Γ ⊢[PRAAx] sg (one : PTm n) ≐ one := sg_succ _
-  have t1 : Γ ⊢[PRAAx] inst2 (cvB epsB F) one (pairT N y) ≐ inst2 F N y :=
-    (unit_term F one N y).eqTrans ((congrMul (congrMul sg1 (eqb_of_eq (SymmetryInstances.rem_one N)))
-      (congrMul (eqb_of_eq (.eqRefl one)) (congrInst2 F (RSA.quo_one N) (.eqRefl y)))).eqTrans (ones_alg _))
-  have low : Γ ⊢[PRAAx] ap2 (sumF (cvB epsB F)) one (pairT N y) ≐ zero :=
-    s0.eqTrans ((congrAdd (sum_zero _ _) t0).eqTrans (zero_add zero))
-  exact ext.eqTrans (s1.eqTrans ((congrAdd low t1).eqTrans (zero_add _)))
+    Γ ⊢[PRAAx] conv epsB F N y ≐ inst2 F N y :=
+  SymmetryInstances.eps_left_unit F hN y
 
 /-! ## The divisor cancellation as an identity of convolutions -/
 
@@ -111,24 +92,18 @@ theorem pb_term {d M : PTm n} (h : Γ ⊢[PRAAx] lt d (succ M)) (y : PTm n) :
   have cN := cv_at (Γ := Γ) aNB one d M y
   rw [inst2_aP, one_inst] at cP
   rw [inst2_aN, one_inst] at cN
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have z : ((d ≐ zero) :: Γ) ⊢[PRAAx] sg d ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    exact .andI
-      (cP.wk.eqTrans ((zero_mul_l (zero_mul_l z _) _).eqTrans (zero_mul_l (zero_mul_l z _) _).eqSymm))
-      (cN.wk.eqTrans ((zero_mul_l (zero_mul_l z _) _).eqTrans (zero_mul_l (zero_mul_l z _) _).eqSymm))
-  · have mb := mu_bound (Γ := (d ≐ succ (pred d)) :: Γ) Prf.hyp0 h.wk
-    exact .andI (cP.wk.eqTrans (congrMul (.eqRefl _) ((mul_one1 _).eqTrans (Prf.andE₁ mb).eqSymm)))
-      (cN.wk.eqTrans (congrMul (.eqRefl _) ((mul_one1 _).eqTrans (Prf.andE₂ mb).eqSymm)))
+  have b := sg_mu_bound (Order.succ_le_succ (Order.le_of_lt_succ h))
+  refine .andI (cP.eqTrans ?_) (cN.eqTrans ?_)
+  · ipra_lc -𝔞 (eqb (rem M d) zero) * natEq b.andE₁
+  · ipra_lc -𝔞 (eqb (rem M d) zero) * natEq b.andE₂
 
 /-- `(μ^± * 𝟏)(M) = ∑_{d ∣ M} μ^±(d)`. -/
 theorem conv_PN (M y : PTm n) : Γ ⊢[PRAAx] (conv aPB one M y ≐ ap2 (sumF PB) (succ M) M) ⋏
     (conv aNB one M y ≐ ap2 (sumF NB) (succ M) M) := by
+  refine sum_congr_pair _ _ _ _ _ _ _ (.allI (.impI ?_))
+  rw [shift_pairT]
   have hs : Syn.shift (succ M) = succ (Syn.shift M) := by simp [Syn.shift]
-  refine .andI (sum_congr_bounded _ _ _ _ _ (.allI ?_)) (sum_congr_bounded _ _ _ _ _ (.allI ?_))
-  · rw [hs]; refine .impI ?_; rw [shift_pairT]
-    exact Prf.andE₁ (pb_term (Prf.hyp0 : (lt (var 0) (succ (Syn.shift M)) :: Γ.map Fm.shift) ⊢[PRAAx] _) _)
-  · rw [hs]; refine .impI ?_; rw [shift_pairT]
-    exact Prf.andE₂ (pb_term (Prf.hyp0 : (lt (var 0) (succ (Syn.shift M)) :: Γ.map Fm.shift) ⊢[PRAAx] _) _)
+  exact pb_term (by rw [← hs]; exact Prf.hyp0) _
 
 theorem comb {A E B X Y Z : PTm n} (a : Γ ⊢[PRAAx] A ≐ X) (e : Γ ⊢[PRAAx] E ≐ Y) (b : Γ ⊢[PRAAx] B ≐ Z)
     (k : Γ ⊢[PRAAx] X ≐ Y + Z) : Γ ⊢[PRAAx] A ≐ E + B := by
@@ -149,24 +124,10 @@ theorem unit_pt (i y : PTm n) : Γ ⊢[PRAAx] conv aPB one i y ≐ eqb i one + c
     have ze : C ⊢[PRAAx] eqb i one ≐ zero := (congrEqb' h0 (.eqRefl _)).eqTrans (eqb_zero_of_lt z1)
     exact comb ((conv_congr_m aPB one y h0).eqTrans (conv_zero aPB one y)) ze
       ((conv_congr_m aNB one y h0).eqTrans (conv_zero aNB one y)) (zero_add zero).eqSymm
-  · refine .orE (zero_or_succ (pred i)) ?_ ?_
-    · let C : List (Fm PTm n) := (pred i ≐ zero) :: (i ≐ succ (pred i)) :: Γ
-      have hi : C ⊢[PRAAx] i ≐ succ (pred i) := Prf.hyp1
-      have hp : C ⊢[PRAAx] pred i ≐ zero := Prf.hyp0
-      have i1 : C ⊢[PRAAx] i ≐ one := hi.eqTrans (congrSucc hp)
-      have m1 := mobius_one (Γ := C)
-      have cP := conv_PN (Γ := C) one y
-      exact comb ((conv_congr_m aPB one y i1).eqTrans ((Prf.andE₁ cP).eqTrans (Prf.andE₁ m1)))
-        (eqb_of_eq i1) ((conv_congr_m aNB one y i1).eqTrans ((Prf.andE₂ cP).eqTrans (Prf.andE₂ m1)))
-        (add_zero one).eqSymm
-    · let C : List (Fm PTm n) := (pred i ≐ succ (pred (pred i))) :: (i ≐ succ (pred i)) :: Γ
-      have hi : C ⊢[PRAAx] i ≐ succ (pred i) := Prf.hyp1
-      have hp : C ⊢[PRAAx] pred i ≐ succ (pred (pred i)) := Prf.hyp0
-      have h2 : C ⊢[PRAAx] le two i := two_le_of hi hp
-      have g1 : C ⊢[PRAAx] lt one i := h2
-      have cP := conv_PN (Γ := C) i y
-      have ze : C ⊢[PRAAx] eqb i one ≐ zero := eqb_zero_of_gt g1
-      exact comb (Prf.andE₁ cP) ze (Prf.andE₂ cP) ((mobius_cancel h2).eqTrans (zero_add _).eqSymm)
+  · let C : List (Fm PTm n) := (i ≐ succ (pred i)) :: Γ
+    have v := cancel_pos (Γ := C) Prf.hyp0
+    have c := conv_PN (Γ := C) i y
+    exact comb c.andE₁ (.eqRefl _) c.andE₂ (v.eqTrans (add_comm _ _))
 
 /-- The same identity for the bodies `𝟏 * μ^±`, at every argument and in every context. -/
 theorem unit_body {m : ℕ} {Δ : List (Fm PTm m)} (i y : PTm m) :

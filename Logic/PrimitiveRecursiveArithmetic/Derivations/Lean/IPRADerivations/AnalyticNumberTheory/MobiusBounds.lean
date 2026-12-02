@@ -40,9 +40,20 @@ theorem sum_ext (g : PTm 2) {B N x : PTm n}
   rw [hs]
   let Δ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift (monus N (succ B))) :: Γ.map Fm.shift
   have hl : Δ ⊢[PRAAx] lt (Syn.shift B) (succ (Syn.shift B) + var 0) :=
-    le_of_eq_add (d := var 0) (by apply deriveNat; ipra_simps; try ring)
+    le_add_right _ _
   exact (congrInst2 g (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
     (hz Δ _ (List.subset_cons_of_subset _ (List.Subset.refl _)) hl)
+
+/-- A pair of bounded pointwise equalities gives equalities of the two sums. -/
+theorem sum_congr_pair (A B C D : PTm 2) (K X Y : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift K) ⟶
+      (inst2 A (var 0) (Syn.shift X) ≐ inst2 C (var 0) (Syn.shift Y)) ⋏
+      (inst2 B (var 0) (Syn.shift X) ≐ inst2 D (var 0) (Syn.shift Y)))) :
+    Γ ⊢[PRAAx] (ap2 (sumF A) K X ≐ ap2 (sumF C) K Y) ⋏
+      (ap2 (sumF B) K X ≐ ap2 (sumF D) K Y) := by
+  have h' := Prf.impE h.allOpen.wk Prf.hyp0
+  exact .andI (sum_congr_bounded A C X Y K (.allI (.impI h'.andE₁)))
+    (sum_congr_bounded B D X Y K (.allI (.impI h'.andE₂)))
 
 /-! ## Bound independence of `μ` -/
 
@@ -57,14 +68,13 @@ theorem val_big {q d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ �
 theorem om_tail {q d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] lt d q) :
     Γ ⊢[PRAAx] inst2 omB q d ≐ zero := by
   rw [inst2_om]
-  exact (congrMul (.eqRefl _) ((congrSg (val_big hd h)).eqTrans sg_zero)).eqTrans
-    (by ipra_ring)
+  exact mul_eq_zero_of_right ((congrSg (val_big hd h)).eqTrans sg_zero)
 
 theorem sq_tail {q d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] lt d q) :
     Γ ⊢[PRAAx] inst2 sqB q d ≐ zero := by
   rw [inst2_sq]
-  exact (congrMul (.eqRefl _) ((congrSg ((congrMonus (val_big hd h) (.eqRefl _)).eqTrans (zero_monus _))).eqTrans
-    sg_zero)).eqTrans (by ipra_ring)
+  exact mul_eq_zero_of_right
+    ((congrSg ((congrMonus (val_big hd h) (.eqRefl _)).eqTrans (zero_monus _))).eqTrans sg_zero)
 
 theorem shift_pos {d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
     (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift d ≐ succ (pred (Syn.shift d)) :=
@@ -81,6 +91,17 @@ theorem mu_bound {N d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hN : Γ
   have es := congrEqb' s (.eqRefl zero)
   have ro := congrAp2 remF o (.eqRefl two)
   exact .andI (congrMul es (congrEqb' ro (.eqRefl _))) (congrMul es (congrEqb' ro (.eqRefl _)))
+
+/-- With the positive-index indicator, changing the prime bound also works at index zero. -/
+theorem sg_mu_bound {N d : PTm n} (hN : Γ ⊢[PRAAx] le (succ d) N) :
+    Γ ⊢[PRAAx] (sg d * muP N d ≐ sg d * muP (succ d) d) ⋏
+      (sg d * muN N d ≐ sg d * muN (succ d) d) := by
+  refine .orE (zero_or_succ d) ?_ ?_
+  · have z : (d ≐ zero) :: Γ ⊢[PRAAx] sg d ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
+    exact .andI ((zero_mul_l z _).eqTrans (zero_mul_l z _).eqSymm)
+      ((zero_mul_l z _).eqTrans (zero_mul_l z _).eqSymm)
+  · have b := mu_bound Prf.hyp0 hN.wk
+    exact .andI (congrMul (.eqRefl _) b.andE₁) (congrMul (.eqRefl _) b.andE₂)
 
 /-! ## Cancellation with free bounds -/
 
@@ -112,35 +133,41 @@ theorem G_at (d N k : PTm n) :
 /-- Beyond `k`, no divisor of `k ≥ 1`. -/
 theorem G_tail {d N k : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (h : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] (inst2 GP d (pairT N k) ≐ zero) ⋏ (inst2 GN d (pairT N k) ≐ zero) := by
-  have w := natEq (eq_add_of_le h)
-  have hd : Γ ⊢[PRAAx] d ≐ succ (pred d) :=
-    eq_succ_pred (y := k + monus d (succ k)) (by ipra_lc w)
-  have r : Γ ⊢[PRAAx] rem k d ≐ k := rem_eq' hd (q := zero) (by ipra_ring) h
-  have z : Γ ⊢[PRAAx] eqb (rem k d) zero ≐ zero :=
-    (congrEqb' r (.eqRefl _)).eqTrans (eqb_of_ne (.impI (succ_ne_zero' _ (hk.wk.eqSymm.eqTrans Prf.hyp0))))
-  have zz : ∀ {X : PTm n}, Γ ⊢[PRAAx] (sg d * eqb (rem k d) zero) * X ≐ zero := fun {X} =>
-    zero_mul_l ((congrMul (.eqRefl _) z).eqTrans (by ipra_ring)) X
+  have hd := Common.pos_of_one_le (le_trans (Common.one_le_succ k) h)
+  have r := (Division.div_mod_of_lt hd h).andE₂
+  have z := (congrEqb' r (.eqRefl _)).eqTrans (eqb_zero_of_gt (Common.one_le_of_pos hk))
   have g := G_at (Γ := Γ) d N k
-  exact .andI ((Prf.andE₁ g).eqTrans zz) ((Prf.andE₂ g).eqTrans zz)
+  exact .andI (g.andE₁.eqTrans (zero_mul_l (mul_eq_zero_of_right z) _))
+    (g.andE₂.eqTrans (zero_mul_l (mul_eq_zero_of_right z) _))
 
 /-- Converting to the fixed bound `k + 1` below `k + 1`. -/
 theorem G_fix {d N k : PTm n} (hN : Γ ⊢[PRAAx] le (succ k) N) (h : Γ ⊢[PRAAx] lt d (succ k)) :
     Γ ⊢[PRAAx] (inst2 GP d (pairT N k) ≐ inst2 PB d k) ⋏ (inst2 GN d (pairT N k) ≐ inst2 NB d k) := by
   rw [inst2_PB, inst2_NB]
   have g := G_at (Γ := Γ) d N k
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have h0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] d ≐ zero := Prf.hyp0
-    have s0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] sg d ≐ zero := (congrSg h0).eqTrans sg_zero
-    have zz : ∀ {X Y : PTm n}, ((d ≐ zero) :: Γ) ⊢[PRAAx] (sg d * Y) * X ≐ zero := fun {X Y} =>
-      zero_mul_l (zero_mul_l s0 Y) X
-    exact .andI ((Prf.andE₁ g).wk.eqTrans (zz.eqTrans zz.eqSymm)) ((Prf.andE₂ g).wk.eqTrans (zz.eqTrans zz.eqSymm))
-  · let C : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
-    have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
-    have hdk : C ⊢[PRAAx] le (succ d) (succ k) := Order.succ_le_succ (Order.le_of_lt_succ h.wk)
-    have b₁ := mu_bound hd (le_trans hdk hN.wk)
-    have b₂ := mu_bound hd hdk
-    exact .andI ((Prf.andE₁ g).wk.eqTrans (congrMul (.eqRefl _) ((Prf.andE₁ b₁).eqTrans (Prf.andE₁ b₂).eqSymm)))
-      ((Prf.andE₂ g).wk.eqTrans (congrMul (.eqRefl _) ((Prf.andE₂ b₁).eqTrans (Prf.andE₂ b₂).eqSymm)))
+  have hdk := Order.succ_le_succ (Order.le_of_lt_succ h)
+  have b₁ := sg_mu_bound (le_trans hdk hN)
+  have b₂ := sg_mu_bound hdk
+  refine .andI (g.andE₁.eqTrans ?_) (g.andE₂.eqTrans ?_)
+  · ipra_lc 𝔞 (eqb (rem k d) zero) * natEq (b₁.andE₁.eqTrans b₂.andE₁.eqSymm)
+  · ipra_lc 𝔞 (eqb (rem k d) zero) * natEq (b₁.andE₂.eqTrans b₂.andE₂.eqSymm)
+
+/-- The usual Möbius cancellation, including the divisor sum of one. -/
+theorem cancel_pos {k : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) :
+    Γ ⊢[PRAAx] ap2 (sumF PB) (succ k) k ≐ ap2 (sumF NB) (succ k) k + eqb k one := by
+  refine .orE (lt_or_le one k) ?_ ?_
+  · have h2 : (lt one k :: Γ) ⊢[PRAAx] le two k := Prf.hyp0
+    have ne := eqb_zero_of_gt h2
+    exact (mobius_cancel h2).eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) ne.eqSymm))
+  · let C : List (Fm PTm n) := le k one :: Γ
+    have e1 : C ⊢[PRAAx] k ≐ one := le_antisymm Prf.hyp0 (one_le_of_pos hk.wk)
+    have m1 := mobius_one (Γ := C)
+    have aP : C ⊢[PRAAx] ap2 (sumF PB) (succ k) k ≐ ap2 (sumF PB) (succ one) one :=
+      congrAp2 (sumF PB) (congrSucc e1) e1
+    have aN : C ⊢[PRAAx] ap2 (sumF NB) (succ k) k ≐ ap2 (sumF NB) (succ one) one :=
+      congrAp2 (sumF NB) (congrSucc e1) e1
+    exact aP.eqTrans ((Prf.andE₁ m1).eqTrans ((zero_add _).eqSymm.eqTrans
+      (congrAdd (aN.eqTrans (Prf.andE₂ m1)).eqSymm (eqb_of_eq e1).eqSymm)))
 
 /-- `∑_{d ∣ k} μ(d) = [k = 1]` with any prime bound `N > k` and any range `K > k`. -/
 theorem cancel_gen {k N K : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hN : Γ ⊢[PRAAx] le (succ k) N)
@@ -153,32 +180,13 @@ theorem cancel_gen {k N K : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hN 
     sum_ext GN (fun Δ a hs hl => by rw [shift_pairT]; exact Prf.andE₂ (G_tail (hk'.weaken hs) hl)) hK
   have hN' : (Γ.map Fm.shift) ⊢[PRAAx] le (succ (Syn.shift k)) (Syn.shift N) := by
     simpa [Fm.shift, Syn.shift] using hN.shift
-  have fP : Γ ⊢[PRAAx] ap2 (sumF GP) (succ k) (pairT N k) ≐ ap2 (sumF PB) (succ k) k := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  have fix : Γ ⊢[PRAAx] (ap2 (sumF GP) (succ k) (pairT N k) ≐ ap2 (sumF PB) (succ k) k) ⋏
+      (ap2 (sumF GN) (succ k) (pairT N k) ≐ ap2 (sumF NB) (succ k) k) := by
+    refine sum_congr_pair _ _ _ _ _ _ _ (.allI (.impI ?_))
     rw [shift_pairT]
     have hs : Syn.shift (succ k) = succ (Syn.shift k) := by simp [Syn.shift]
-    exact Prf.andE₁ (G_fix hN'.wk (by rw [← hs]; exact Prf.hyp0))
-  have fN : Γ ⊢[PRAAx] ap2 (sumF GN) (succ k) (pairT N k) ≐ ap2 (sumF NB) (succ k) k := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT]
-    have hs : Syn.shift (succ k) = succ (Syn.shift k) := by simp [Syn.shift]
-    exact Prf.andE₂ (G_fix hN'.wk (by rw [← hs]; exact Prf.hyp0))
-  have core : Γ ⊢[PRAAx] ap2 (sumF PB) (succ k) k ≐ ap2 (sumF NB) (succ k) k + eqb k one := by
-    refine .orE (lt_or_le one k) ?_ ?_
-    · have h2 : (lt one k :: Γ) ⊢[PRAAx] le two k := Prf.hyp0
-      have ne : (lt one k :: Γ) ⊢[PRAAx] eqb k one ≐ zero :=
-        eqb_of_ne (.impI (not_succ_le_self one _ (le_congr (.eqRefl _) Prf.hyp0 h2.wk)))
-      exact (mobius_cancel h2).eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) ne.eqSymm))
-    · let C : List (Fm PTm n) := le k one :: Γ
-      have e1 : C ⊢[PRAAx] k ≐ one := le_antisymm Prf.hyp0 (one_le_of_pos hk.wk)
-      have m1 := mobius_one (Γ := C)
-      have aP : C ⊢[PRAAx] ap2 (sumF PB) (succ k) k ≐ ap2 (sumF PB) (succ one) one :=
-        congrAp2 (sumF PB) (congrSucc e1) e1
-      have aN : C ⊢[PRAAx] ap2 (sumF NB) (succ k) k ≐ ap2 (sumF NB) (succ one) one :=
-        congrAp2 (sumF NB) (congrSucc e1) e1
-      exact aP.eqTrans ((Prf.andE₁ m1).eqTrans ((zero_add _).eqSymm.eqTrans
-        (congrAdd (aN.eqTrans (Prf.andE₂ m1)).eqSymm (eqb_of_eq e1).eqSymm)))
-  exact cP.eqTrans (fP.eqTrans (core.eqTrans (congrAdd (fN.eqSymm.eqTrans cN.eqSymm) (.eqRefl _))))
+    exact G_fix hN'.wk (by rw [← hs]; exact Prf.hyp0)
+  exact cP.eqTrans (fix.andE₁.eqTrans ((cancel_pos hk).eqTrans (congrAdd (fix.andE₂.eqSymm.eqTrans cN.eqSymm) (.eqRefl _))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds
 
