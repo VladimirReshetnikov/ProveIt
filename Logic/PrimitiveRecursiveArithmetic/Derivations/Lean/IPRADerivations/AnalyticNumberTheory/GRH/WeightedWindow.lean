@@ -12,7 +12,10 @@ The proof reads the existing prime and prime-power masks in iPRA.
 The direct comparison with the original half-open window yields the literal
 sentence when assumed above both elementary cutoffs. The alternative signed
 comparison uses the tables at both n and 2n and pays the binary floor margin
-in the forward ratio. The analytic estimates for these sums are premises.
+in the forward ratio. A bound on the total rounding error gives an explicit
+precision and reduces the signed comparison to the lower tables with two
+units reserved from the original radius. The analytic estimates for these
+lower sums are premises.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
@@ -26,6 +29,7 @@ open LeanProofs.ConciseIPRA.PTm (app zero succ)
 open LeanProofs.IPRA.PTm (monus num pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 open scoped Fm
+open scoped LeanProofs.IPRA.Atoms
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
@@ -134,16 +138,22 @@ abbrev innerWeightExponent : E ["j", "p", "d", "H", "u", "v", "x"] :=
 abbrev outerWeightExponent : E ["p", "d", "H", "u", "v", "x"] :=
   iteE (call primeCode [v "p"]) (sumTo "j" (call logCode [v "x"]) innerWeightExponent) 0
 
+private abbrev innerSelect (i : PTm k) (e : Fin 6 → PTm k) :=
+  leBit (pw (e 0) (i + num 1)) (e 5)
+
+private theorem readInnerWeightExponent (i : PTm k) (e : Fin 6 → PTm k) :
+    Γ ⊢[PRAAx] bodyAt innerWeightExponent i e ≐
+      sg (innerSelect i e) *
+        app PacketPolynomial.rootDegree (six (e 1) (e 2) (e 3) (e 4) (e 0) (i + num 1)) +
+        monus (succ zero) (innerSelect i e) * num 0 :=
+  readIte (readLeB (readPow (readVar _ _) (readAdd (readVar _ _) (readNum _ _))) (readVar _ _))
+    (readCall6 _ (readVar _ _) (readVar _ _) (readVar _ _) (readVar _ _) (readVar _ _)
+      (readAdd (readVar _ _) (readNum _ _))) (readNum 0 _)
+
 private theorem inner_factor_as_power (i : PTm k) (e : Fin 6 → PTm k) :
     Γ ⊢[PRAAx] bodyAt innerBody i e ≐ pw (e 0) (bodyAt innerWeightExponent i e) := by
-  let selected := leBit (pw (e 0) (i + num 1)) (e 5)
-  let expo := app PacketPolynomial.rootDegree (six (e 1) (e 2) (e 3) (e 4) (e 0) (i + num 1))
-  have read : Γ ⊢[PRAAx] bodyAt innerWeightExponent i e ≐
-      sg selected * expo + monus (succ zero) selected * num 0 :=
-    readIte (readLeB (readPow (readVar _ _) (readAdd (readVar _ _) (readNum _ _))) (readVar _ _))
-      (readCall6 _ (readVar _ _) (readVar _ _) (readVar _ _) (readVar _ _) (readVar _ _)
-        (readAdd (readVar _ _) (readNum _ _))) (readNum 0 _)
-  refine .orE (zero_or_succ selected) ?_ ?_
+  have read := readInnerWeightExponent (Γ := Γ) i e
+  refine .orE (zero_or_succ (innerSelect i e)) ?_ ?_
   · have e0 := read.wk.eqTrans (ite_of_zero Prf.hyp0)
     exact ((readInner i e).eqTrans (ite_of_zero Prf.hyp0)).eqTrans
       ((congrAp2 powF e0 (.eqRefl _)).eqTrans (pw_zero _)).eqSymm
@@ -196,12 +206,18 @@ abbrev lowerPrimeWeight : E weightContext := weightExponent * primeFloorLog
 /-- The ceiling of the scaled prime logarithm times its selected total exponent. -/
 abbrev upperPrimeWeight : E weightContext := weightExponent * primeCeilLog
 
-private theorem prime_weight_enclosure (p D : PTm k) (w : Fin 5 → PTm k) :
-    let v := Fin.cases D w
-    let factor := pw (bodyAt outerBody p w) D
-    Γ ⊢[PRAAx] le (pw (num 2) (bodyAt lowerPrimeWeight p v)) factor ⋏
-      le factor (pw (num 2) (bodyAt upperPrimeWeight p v)) := by
-  dsimp only
+private abbrev ceilTest (x : PTm k) :=
+  leBit (pw (num 2) (blog x)) x * leBit x (pw (num 2) (blog x))
+
+private abbrev ceilTm (x : PTm k) :=
+  sg (ceilTest x) * blog x + monus (succ zero) (ceilTest x) * (blog x + num 1)
+
+private theorem readPrimeWeights (p D : PTm k) (w : Fin 5 → PTm k) :
+    let e := bodyAt outerWeightExponent p w
+    let x := pw p D
+    Γ ⊢[PRAAx]
+      (bodyAt lowerPrimeWeight p (Fin.cases D w) ≐ e * blog x) ⋏
+      (bodyAt upperPrimeWeight p (Fin.cases D w) ≐ e * ceilTm x) := by
   let env : Fin 7 → PTm k := Fin.cases p (Fin.cases D w)
   let e := bodyAt outerWeightExponent p w
   let X := pw p D
@@ -220,17 +236,27 @@ private theorem prime_weight_enclosure (p D : PTm k) (w : Fin 5 → PTm k) :
   have readX : Reads (Γ := Γ) primePrecisionPower env X :=
     readPow (readVar _ _) (readVar _ _)
   have readB : Reads (Γ := Γ) primeFloorLog env b := readCall1 logCode readX
-  let S := pw (num 2) b
-  let test := leBit S X * leBit X S
-  have readC : Reads (Γ := Γ) primeCeilLog env
-      (sg test * b + monus (succ zero) test * (b + num 1)) :=
+  have readC : Reads (Γ := Γ) primeCeilLog env (ceilTm X) :=
     readIte (readEqB (readPow (readNum 2 _) readB) readX) readB (readAdd readB (readNum 1 _))
+  exact .andI (readMul readE readB) (readMul readE readC)
+
+private theorem prime_weight_enclosure (p D : PTm k) (w : Fin 5 → PTm k) :
+    let v := Fin.cases D w
+    let factor := pw (bodyAt outerBody p w) D
+    Γ ⊢[PRAAx] le (pw (num 2) (bodyAt lowerPrimeWeight p v)) factor ⋏
+      le factor (pw (num 2) (bodyAt upperPrimeWeight p v)) := by
+  dsimp only
+  let e := bodyAt outerWeightExponent p w
+  let X := pw p D
+  let b := blog X
+  let S := pw (num 2) b
+  have read := readPrimeWeights (Γ := Γ) p D w
   have f : Γ ⊢[PRAAx] pw (bodyAt outerBody p w) D ≐ pw X e :=
     ((congrAp2 powF (.eqRefl _) (outer_factor_as_power p w)).eqTrans (pw_pow p e D)).eqTrans
       ((congrAp2 powF (mul_comm e D) (.eqRefl p)).eqTrans (pw_pow p D e).eqSymm)
-  have readDyadic (a : E weightContext) (j : PTm k) (r : Reads (Γ := Γ) a env j) :
-      Γ ⊢[PRAAx] pw (num 2) (bodyAt (weightExponent * a) p (Fin.cases D w)) ≐ pw (pw (num 2) j) e :=
-    ((congrAp2 powF (readMul readE r) (.eqRefl _)).eqTrans
+  have readDyadic {a j : PTm k} (r : Γ ⊢[PRAAx] a ≐ e * j) :
+      Γ ⊢[PRAAx] pw (num 2) a ≐ pw (pw (num 2) j) e :=
+    ((congrAp2 powF r (.eqRefl _)).eqTrans
       (congrAp2 powF (mul_comm e j) (.eqRefl _))).eqTrans (pw_pow _ j e).eqSymm
   refine .orE (zero_or_succ (ap1 primeCode p)) ?_ ?_
   · let Δ := (ap1 primeCode p ≐ zero) :: Γ
@@ -238,8 +264,8 @@ private theorem prime_weight_enclosure (p D : PTm k) (w : Fin 5 → PTm k) :
       (readOuterWeightExponent p w).eqTrans (ite_of_zero Prf.hyp0)
     have atZero (base : PTm k) : Δ ⊢[PRAAx] pw base e ≐ succ zero :=
       (congrAp2 powF e0 (.eqRefl base)).eqTrans (pw_zero base)
-    have low := (readDyadic _ _ readB).wk.eqTrans (atZero _)
-    have high := (readDyadic _ _ readC).wk.eqTrans (atZero _)
+    have low := (readDyadic read.andE₁).wk.eqTrans (atZero _)
+    have high := (readDyadic read.andE₂).wk.eqTrans (atZero _)
     have mid := f.wk.eqTrans (atZero _)
     exact .andI (le_congr low.eqSymm mid.eqSymm (le_refl _))
       (le_congr mid.eqSymm high.eqSymm (le_refl _))
@@ -248,20 +274,20 @@ private theorem prime_weight_enclosure (p D : PTm k) (w : Fin 5 → PTm k) :
       le_trans le_one_two (test_facts (Common.one_le_of_pos Prf.hyp0)).andE₁
     have hlo : Δ ⊢[PRAAx] le S X :=
       blog_le_of_succ (Common.pos_of_one_le (pw_one_le hp D))
-    refine .andI (le_congr (readDyadic _ _ readB).wk.eqSymm f.wk.eqSymm (pw_le_pw e hlo)) ?_
-    have hu : Δ ⊢[PRAAx] le X (pw (num 2) (bodyAt primeCeilLog p (Fin.cases D w))) := by
+    refine .andI (le_congr (readDyadic read.andE₁).wk.eqSymm f.wk.eqSymm (pw_le_pw e hlo)) ?_
+    have hu : Δ ⊢[PRAAx] le X (pw (num 2) (ceilTm X)) := by
       refine .orE (lt_or_le S X) ?_ ?_
-      · have eq0 : (lt S X :: Δ) ⊢[PRAAx] test ≐ zero :=
+      · have eq0 : (lt S X :: Δ) ⊢[PRAAx] ceilTest X ≐ zero :=
           mul_eq_zero_of_right (leBit_of_lt Prf.hyp0)
-        have rd : (lt S X :: Δ) ⊢[PRAAx] bodyAt primeCeilLog p (Fin.cases D w) ≐ succ b :=
-          readC.wk.wk.eqTrans ((ite_of_zero eq0).eqTrans (succ_eq_add_one b).eqSymm)
+        have rd : (lt S X :: Δ) ⊢[PRAAx] ceilTm X ≐ succ b :=
+          (ite_of_zero eq0).eqTrans (succ_eq_add_one b).eqSymm
         exact le_congr (.eqRefl _) (congrAp2 powF rd.eqSymm (.eqRefl _)) (le_of_lt (lt_blog_all X))
-      · have eq1 : (le X S :: Δ) ⊢[PRAAx] test ≐ succ zero :=
+      · have eq1 : (le X S :: Δ) ⊢[PRAAx] ceilTest X ≐ succ zero :=
           (congrMul (leBit_of_le hlo.wk) (leBit_of_le Prf.hyp0)).eqTrans (one_mul _)
-        have rd := readC.wk.wk.eqTrans (ite_of_succ eq1)
+        have rd := ite_of_succ (X := b) (Y := b + num 1) eq1
         exact le_congr (.eqRefl _) (congrAp2 powF rd.eqSymm (.eqRefl _)) Prf.hyp0
     exact le_congr f.wk.eqSymm
-      (readDyadic primeCeilLog _ (Prf.eqRefl _)).wk.eqSymm (pw_le_pw e hu)
+      (readDyadic read.andE₂).wk.eqSymm (pw_le_pw e hu)
 
 /-- The lower sum enclosing the literal product at scale D. -/
 abbrev primeWeightLower (D : PTm k) (w : Fin 5 → PTm k) : PTm k :=
@@ -372,5 +398,231 @@ theorem grh_of_weighted_sieve_gap (D : PTm 2)
     ([] : List (Fm PTm 0)) ⊢[PRAAx] RiemannIPRA.GRH :=
   grh_of_sieve_window (.impI (let gap := Prf.impE h.wk Prf.hyp0
     window_of_weighted_gap D (var 1) (var 0) gap.andE₁ gap.andE₂))
+
+
+/-- A running total lies below a term that starts nonnegative and increases by
+at least each summand. -/
+private theorem agg_sum_le_of_steps {name : String} {ctx : List String}
+    (body : E (name :: ctx)) (w : Fin ctx.length → PTm k) (N : PTm k) (T : PTm (k + 1))
+    (h : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
+      le (T + bodyAt body (var 0) (fun i => Syn.shift (w i))) (Syn.subst (Syn.repl (succ (var 0))) T)) :
+    Γ ⊢[PRAAx] le (aggAt .total body N w) (Syn.subst (Syn.inst N) T) := by
+  let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
+  let P : Fm PTm (k + 1) := le (aggAt .total body (var 0) ws) T
+  suffices hP : Γ ⊢[PRAAx] P.subst (Syn.inst N) by
+    simpa only [P, ws, subst_le, subst_aggAt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hP
+  refine qfIndUpTo (P := P) N (le_QF _ _) ?_ ?_
+  · simp only [P, ws, subst_le, subst_aggAt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+    exact le_congr (agg_zero_total body w).eqSymm (.eqRefl _) (zero_le _)
+  · simp only [P, ws, subst_le, subst_aggAt, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+    refine .impI (le_congr (agg_sum_succ body (var 0) ws).eqSymm (.eqRefl _) ?_)
+    exact le_trans (add_le_add_right _ (Prf.hyp1 (φ := P)))
+      (h.weaken (List.cons_subset_cons _ (List.subset_cons_self P _)))
+
+private theorem inner_exponent_le (i p m x : PTm k)
+    (hp : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p)) :
+    Γ ⊢[PRAAx] le (bodyAt innerWeightExponent i (Fin.cases p (five m zero zero (succ zero) x))) m :=
+  le_congr (readInnerWeightExponent _ _).eqSymm (.eqRefl _)
+    (ite_le (degree_inst degree_bound_closed m p (i + num 1) hp) (zero_le m))
+
+private theorem shift_literal_args (p m x : PTm k) :
+    (fun i : Fin 6 => Syn.shift (Fin.cases p (five m zero zero (succ zero) x) i)) =
+      (Fin.cases (Syn.shift p) (five (Syn.shift m) zero zero (succ zero) (Syn.shift x)) :
+        Fin 6 → PTm (k + 1)) := by
+  funext i
+  fin_cases i <;> first
+    | rfl
+    | change Syn.shift (zero : PTm k) = zero; simp [Syn.shift]
+    | change Syn.shift (succ (zero : PTm k)) = succ zero; simp [Syn.shift]
+
+/-- Each selected exponent is at most m, and there are at most blog(x) slots. -/
+theorem outer_weight_exponent_le (p m x : PTm k) :
+    Γ ⊢[PRAAx] le (bodyAt outerWeightExponent p (five m zero zero (succ zero) x)) (m * blog x) := by
+  let w := five m zero zero (succ zero) x
+  refine le_congr (readOuterWeightExponent p w).eqSymm (.eqRefl _) ?_
+  refine .orE (zero_or_succ (ap1 primeCode p))
+    (le_congr (ite_of_zero Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)) ?_
+  let Δ := (ap1 primeCode p ≐ succ (pred (ap1 primeCode p))) :: Γ
+  have hp : Δ ⊢[PRAAx] le (succ zero) (ap1 primeCode p) := Common.one_le_of_pos Prf.hyp0
+  have hp' : Δ.map Fm.shift ⊢[PRAAx] le (succ zero) (ap1 primeCode (Syn.shift p)) := by
+    simpa only [Syn.shift, subst_ap1] using (Order.shift_one_le hp)
+  let T : PTm (k + 1) := Syn.shift m * var 0
+  have h := agg_sum_le_of_steps (Γ := Δ) innerWeightExponent (Fin.cases p w) (blog x) T (by
+    simp only [T, PTm.subst_mul, subst_repl_shift, Syn.subst_var, Syn.repl_zero]
+    erw [shift_literal_args p m x]
+    exact le_congr (.eqRefl _) (mul_succ _ _).eqSymm
+      (add_le_add_left _ (inner_exponent_le _ _ _ _ hp'.wk)))
+  have done : Δ ⊢[PRAAx] le (aggAt .total innerWeightExponent (blog x) (Fin.cases p w)) (m * blog x) := by
+    simpa only [T, PTm.subst_mul, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] using h
+  exact le_congr (ite_of_succ Prf.hyp0).eqSymm (.eqRefl _) done
+
+private theorem ceil_rounding (x : PTm k) :
+    Γ ⊢[PRAAx] le (blog x) (ceilTm x) ⋏ le (ceilTm x) (blog x + num 1) := by
+  refine .orE (zero_or_succ (ceilTest x)) ?_ ?_
+  · have e : ((ceilTest x ≐ zero) :: Γ) ⊢[PRAAx] ceilTm x ≐ blog x + num 1 :=
+      ite_of_zero Prf.hyp0
+    exact .andI (le_congr (.eqRefl _) e.eqSymm (le_add_right _ _))
+      (le_congr e.eqSymm (.eqRefl _) (le_refl _))
+  · have e : ((ceilTest x ≐ succ (pred (ceilTest x))) :: Γ) ⊢[PRAAx] ceilTm x ≐ blog x :=
+      ite_of_succ Prf.hyp0
+    exact .andI (le_congr (.eqRefl _) e.eqSymm (le_refl _))
+      (le_congr e.eqSymm (.eqRefl _) (le_add_right _ _))
+
+private theorem prime_weight_rounding (p D m x : PTm k) :
+    let w := five m zero zero (succ zero) x
+    let lower := bodyAt lowerPrimeWeight p (Fin.cases D w)
+    let upper := bodyAt upperPrimeWeight p (Fin.cases D w)
+    Γ ⊢[PRAAx] le lower upper ⋏ le upper (lower + m * blog x) := by
+  let w := five m zero zero (succ zero) x
+  let e := bodyAt outerWeightExponent p w
+  let z := pw p D
+  have read := readPrimeWeights (Γ := Γ) p D w
+  have round := ceil_rounding (Γ := Γ) z
+  refine .andI (le_congr read.andE₁.eqSymm read.andE₂.eqSymm (mul_le_mul_left e round.andE₁)) ?_
+  have upper := mul_le_mul_left e round.andE₂
+  have sum := (mul_add (Γ := Γ) e (blog z) (num 1)).eqTrans (congrAdd (.eqRefl _) (Common.mul_one_right e))
+  exact le_congr read.andE₂.eqSymm (congrAdd read.andE₁.eqSymm (.eqRefl _))
+    (le_trans (le_congr (.eqRefl _) sum upper) (add_le_add_left _ (outer_weight_exponent_le p m x)))
+
+private theorem agg_sum_le_add {name : String} {ctx : List String}
+    (f g : E (name :: ctx)) (w : Fin ctx.length → PTm k) (N C : PTm k)
+    (h : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
+      le (bodyAt f (var 0) (fun i => Syn.shift (w i)))
+        (bodyAt g (var 0) (fun i => Syn.shift (w i)) + Syn.shift C)) :
+    Γ ⊢[PRAAx] le (aggAt .total f N w) (aggAt .total g N w + C * N) := by
+  let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
+  let T := aggAt .total g (var 0) ws + Syn.shift C * var 0
+  have result := agg_sum_le_of_steps f w N T (by
+    simp only [T, ws, PTm.subst_add, PTm.subst_mul, subst_aggAt, Syn.subst_var,
+      Syn.repl_zero, subst_repl_shift]
+    refine le_congr (.eqRefl _) ?_ (add_le_add_left T h)
+    exact (by dsimp only [T]; ipra_ring : _ ⊢[PRAAx]
+      T + (bodyAt g (var 0) ws + Syn.shift C) ≐
+        (aggAt .total g (var 0) ws + bodyAt g (var 0) ws) +
+          (Syn.shift C * var 0 + Syn.shift C)) |>.eqTrans
+      (congrAdd (agg_sum_succ g (var 0) ws).eqSymm (mul_succ _ _).eqSymm))
+  simpa only [T, ws, PTm.subst_add, PTm.subst_mul, subst_aggAt, Syn.subst_var, Syn.inst_zero,
+    Syn.subst_inst_shift] using result
+
+/-- Upper bound for the sum of rounding errors at cutoff x. -/
+abbrev weightRoundingCost (m x : PTm k) : PTm k := (m * blog x) * (x + num 1)
+
+/-- The upper table costs at most one unit per selected exponent.
+The displayed bound uses the closed degree budget and is independent of D. -/
+theorem prime_weight_rounding_bounds (D m x : PTm k) :
+    let w := five m zero zero (succ zero) x
+    Γ ⊢[PRAAx] le (primeWeightLower D w) (primeWeightUpper D w) ⋏
+      le (primeWeightUpper D w) (primeWeightLower D w + weightRoundingCost m x) := by
+  let w := five m zero zero (succ zero) x
+  let N := x + num 1
+  have point := prime_weight_rounding
+    (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) (var 0) (Syn.shift D) (Syn.shift m) (Syn.shift x)
+  refine .andI ?_ ?_
+  · have low := agg_sum_le_add (Γ := Γ) lowerPrimeWeight upperPrimeWeight (Fin.cases D w) N zero (by
+      erw [shift_literal_args D m x]
+      have z : Syn.shift (zero : PTm k) = zero := by simp [Syn.shift]
+      rw [z]
+      exact le_congr (.eqRefl _) (add_zero _).eqSymm point.andE₁)
+    exact le_congr (.eqRefl _) ((congrAdd (.eqRefl _) (zero_mul N)).eqTrans (add_zero _)) low
+  · exact agg_sum_le_add upperPrimeWeight lowerPrimeWeight (Fin.cases D w) N (m * blog x) (by
+      erw [shift_literal_args D m x]
+      have hs : Syn.shift (m * blog x) = Syn.shift m * blog (Syn.shift x) := by
+        simp only [Syn.shift, PTm.subst_mul, blog, subst_ap1]
+      rw [hs]
+      exact point.andE₂)
+
+private abbrev atLowRoundingCost (d t : PTm k) :=
+  weightRoundingCost (degreeTm d) (cutoffTm t)
+
+private abbrev atHighRoundingCost (d t : PTm k) :=
+  weightRoundingCost (degreeTm d) (num 2 * cutoffTm t)
+
+/-- Explicit precision that absorbs the upper-cutoff error or twice the
+lower-cutoff error in one unit of the window radius. -/
+abbrev windowWeightPrecision (d t : PTm k) : PTm k :=
+  succ (atHighRoundingCost d t + (atLowRoundingCost d t + atLowRoundingCost d t))
+
+/-- The two additive comparisons can use only the lower finite tables at the
+explicit precision, with Q reserved for the analytic estimate. -/
+abbrev lowerWeightGap (Q d t : PTm k) : Fm PTm k :=
+  let D := windowWeightPrecision d t
+  let a := primeWeightLower D (lowArgs d t)
+  let b := primeWeightLower D (highArgs d t)
+  le b (a + a + Q * D) ⋏ le (a + a) (b + Q * D)
+
+private theorem reserve_rounding {a b A B lo hi D Q R : PTm k}
+    (hr : Γ ⊢[PRAAx] le (Q + num 2) R)
+    (forward : Γ ⊢[PRAAx] le b (a + a + Q * D))
+    (backward : Γ ⊢[PRAAx] le (a + a) (b + Q * D))
+    (rlo : Γ ⊢[PRAAx] le A (a + lo)) (rhi : Γ ⊢[PRAAx] le B (b + hi))
+    (hlo : Γ ⊢[PRAAx] le (lo + lo) D) (hhi : Γ ⊢[PRAAx] le hi D) :
+    Γ ⊢[PRAAx] le (D + B) (a + a + R * D) ⋏ le (A + A) (b + R * D) := by
+  refine .andI ?_ ?_
+  · ipra_le sl forward + sl rhi + sl hhi + sl hr * 𝔞 D
+  · ipra_le sl backward + 2 * sl rlo + sl hlo + sl hr * 𝔞 D + 𝔞 D
+
+/-- A two-unit radius reserve pays both table rounding and the forward floor
+margin. The original weighted-gap target is unchanged. -/
+theorem weighted_gap_of_lower_weight_gap (Q d t : PTm k)
+    (hr : Γ ⊢[PRAAx] le (Q + num 2) (windowRadius d t))
+    (h : Γ ⊢[PRAAx] lowerWeightGap Q d t) :
+    Γ ⊢[PRAAx] weightedGap (windowWeightPrecision d t) d t := by
+  let D := windowWeightPrecision d t
+  let lo := atLowRoundingCost d t
+  let hi := atHighRoundingCost d t
+  have hlo : Γ ⊢[PRAAx] le (lo + lo) D :=
+    le_trans (le_add_left _ _) (le_succ_self _)
+  have hhi : Γ ⊢[PRAAx] le hi D := le_trans (le_add_right _ _) (le_succ_self _)
+  have rlo := (prime_weight_rounding_bounds (Γ := Γ) D (degreeTm d) (cutoffTm t)).andE₂
+  have rhi := (prime_weight_rounding_bounds (Γ := Γ) D (degreeTm d) (num 2 * cutoffTm t)).andE₂
+  exact reserve_rounding hr h.andE₁ h.andE₂ rlo rhi hlo hhi
+
+/-- An analytic bound on the lower tables at the explicit precision suffices
+above both elementary cutoffs, with a two-unit reserve in the literal radius. -/
+theorem grh_of_lower_weight_sieve_gap (Q : PTm 2)
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      (le (Q + num 2) (windowRadius (var 1) (var 0)) ⋏ lowerWeightGap Q (var 1) (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] RiemannIPRA.GRH := by
+  refine grh_of_weighted_sieve_gap (windowWeightPrecision (var 1) (var 0)) (.impI ?_)
+  have gap := Prf.impE h.wk Prf.hyp0
+  exact .andI (Common.one_le_succ _) (weighted_gap_of_lower_weight_gap Q (var 1) (var 0) gap.andE₁ gap.andE₂)
+
+
+private theorem window_radius_two_le (d t : PTm k) : Γ ⊢[PRAAx] le (num 2) (windowRadius d t) := by
+  let m := degreeTm d
+  let x := cutoffTm t
+  let A := budgetTm d t
+  have c₁ : Γ ⊢[PRAAx] le one (m + num 1) := le_add_left _ _
+  have c₂ : Γ ⊢[PRAAx] le one (zero + num 2) :=
+    le_trans le_one_two (le_add_left _ _)
+  have c₃ : Γ ⊢[PRAAx] le one (num 1 + blog (num 2 * x)) := le_add_right _ _
+  have c₀ : Γ ⊢[PRAAx] le one (num 1000) := by ipra_le 999
+  have hA : Γ ⊢[PRAAx] le one A :=
+    le_congr (.eqRefl _) (readAllowance m x).eqSymm
+      (Common.one_le_mul _ _ (Common.one_le_mul _ _
+        (Common.one_le_mul _ _ c₀ (pw_one_le c₁ _)) (pw_one_le c₂ _)) (pw_one_le c₃ _))
+  have hx : Γ ⊢[PRAAx] le (num 2 * num 2) x := by
+    dsimp only [x]
+    ipra_le 𝔞 t + 96
+  exact Isqrt.le_of_sq_le (le_trans hx
+    (le_congr (Common.mul_one_right _) (.eqRefl _)
+      (mul_le_mul_left x (Common.one_le_mul A A hA hA))))
+
+/-- The exact radius less the two units used by the arithmetic transfer. -/
+abbrev reservedRadius (d t : PTm k) : PTm k := monus (windowRadius d t) (num 2)
+
+theorem reserved_radius_eq (d t : PTm k) :
+    Γ ⊢[PRAAx] reservedRadius d t + num 2 ≐ windowRadius d t :=
+  (add_comm _ _).eqTrans (eq_add_of_le (window_radius_two_le d t)).eqSymm
+
+/-- The lower-table signed estimate at the explicit precision and reserved
+radius is the only remaining premise, above the two elementary cutoffs. -/
+theorem grh_of_reserved_weight_sieve_gap
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      lowerWeightGap (reservedRadius (var 1) (var 0)) (var 1) (var 0)) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] RiemannIPRA.GRH :=
+  grh_of_lower_weight_sieve_gap _ (.impI (.andI
+    (le_congr (reserved_radius_eq _ _).eqSymm (.eqRefl _) (le_refl _))
+    (Prf.impE h.wk Prf.hyp0)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH
