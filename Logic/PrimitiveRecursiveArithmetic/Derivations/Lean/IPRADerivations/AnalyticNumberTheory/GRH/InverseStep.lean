@@ -454,6 +454,27 @@ theorem eq_of_padd_left_zero {p N R X Y : PTm k} (hp : Γ ⊢[PRAAx] le (succ ze
   (padd_zero_right _ _ hp hx).eqSymm.eqTrans ((padd_comm _ _ hp _ _).eqTrans
     ((four_congr addProg (.eqRefl _) (.eqRefl _) hz.eqSymm (.eqRefl _)).eqTrans h))
 
+/-- At zero remainder, multiplying the quotient by the monic divisor recovers the dividend. -/
+theorem qmod_mul_of_rmod_zero {p N d D A : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hD : Γ ⊢[PRAAx] lt D (pw p d)) (hdN : Γ ⊢[PRAAx] le d N) (hA : Γ ⊢[PRAAx] lt A (pw p N))
+    (hr : Γ ⊢[PRAAx] rmod p N d D A ≐ zero) :
+    Γ ⊢[PRAAx] pmul p N (qmod p N d D A) (fullWord p d D) ≐ A := by
+  have hp := le_trans le_one_two hp2
+  exact eq_of_padd_left_zero hp (pmul_lt _ _ _ _ hp) hr (msplit hp2 hD hdN A hA)
+
+/-- A monic dividend with zero remainder factors as the monic quotient times the divisor. -/
+theorem monic_quotient_mul_of_rmod_zero {p N s D d W : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hD : Γ ⊢[PRAAx] lt D (pw p s)) (hW : Γ ⊢[PRAAx] lt W (pw p d)) (hsd : Γ ⊢[PRAAx] le s d)
+    (hdN : Γ ⊢[PRAAx] lt d N) (hr : Γ ⊢[PRAAx] rmod p N s D (fullWord p d W) ≐ zero) :
+    Γ ⊢[PRAAx] pmul p N
+      (fullWord p (monus d s) (rem (qmod p N s D (fullWord p d W)) (pw p (monus d s))))
+      (fullWord p s D) ≐ fullWord p d W := by
+  have hsN := le_trans hsd (le_of_lt hdN)
+  have hQF := qmod_mul_of_rmod_zero hp2 hD hsN (full_lt_width hp2 hW hdN) hr
+  have hwN := le_congr ((width_eq hsN).eqSymm.eqTrans (add_comm _ _)) (.eqRefl _) (le_refl N)
+  have hQ := cofactor_full hp2 hD hW hsd hdN (qmod_lt hp2 hD hsN _) hwN (cofactor_room hsd hdN) hQF
+  exact (four_congr mulProg (.eqRefl _) (.eqRefl _) hQ.eqSymm (.eqRefl _)).eqTrans hQF
+
 section
 variable {p N e Dh g Dg n : PTm k}
   (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hpr : Γ ⊢[PRAAx] Primes.prime p)

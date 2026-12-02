@@ -123,6 +123,11 @@ theorem rmod_congr_arg {p N d D A A' : PTm k} (h : Γ ⊢[PRAAx] A ≐ A') :
 theorem width_eq {d N : PTm k} (hdN : Γ ⊢[PRAAx] le d N) : Γ ⊢[PRAAx] d + monus N d ≐ N :=
   (eq_add_of_le hdN).eqSymm
 
+/-- If `s ≤ d < N`, the quotient degree `d ∸ s` lies below its width `N ∸ s`. -/
+theorem cofactor_room {s d N : PTm k} (hsd : Γ ⊢[PRAAx] le s d) (hdN : Γ ⊢[PRAAx] lt d N) :
+    Γ ⊢[PRAAx] lt (monus d s) (monus N s) :=
+  le_sub_width (le_congr ((congrSucc (eq_add_of_le hsd)).eqTrans (add_succ _ _).eqSymm) (.eqRefl _) hdN)
+
 section
 variable {p N d D : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD : Γ ⊢[PRAAx] lt D (pw p d))
   (hdN : Γ ⊢[PRAAx] le d N)

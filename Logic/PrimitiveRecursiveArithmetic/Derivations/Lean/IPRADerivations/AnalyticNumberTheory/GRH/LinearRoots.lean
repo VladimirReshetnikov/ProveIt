@@ -445,12 +445,8 @@ theorem res_cyclo {p N a m : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ 
 
 /-- `d + 1 ≤ (N − 1)` room for the cofactor of `X + a`. -/
 theorem deg_room {d N : PTm k} (hd : Γ ⊢[PRAAx] le (succ zero) d) (hN : Γ ⊢[PRAAx] le (succ (succ d)) N) :
-    Γ ⊢[PRAAx] le (succ (monus d (succ zero))) (monus N (succ zero)) := by
-  have e₁ := eq_add_of_le hd
-  have e₂ := eq_add_of_le hN
-  have hm : Γ ⊢[PRAAx] monus N (succ zero) ≐ succ (monus d (succ zero)) + succ (monus N (succ (succ d))) :=
-    Common.monus_of_eq (by ipra_lc natEq e₁ + natEq e₂)
-  exact le_congr (.eqRefl _) hm.eqSymm (le_add_right _ _)
+    Γ ⊢[PRAAx] le (succ (monus d (succ zero))) (monus N (succ zero)) :=
+  cofactor_room hd (le_trans (le_succ_self _) hN)
 
 /-- `divides(p, 1, a, d, w) = 1` gives residue `0` modulo `X + a`. -/
 theorem res_of_divides {p N a d w : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PRAAx] lt a p)
@@ -472,9 +468,7 @@ theorem res_of_divides {p N a d w : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (h
   have hLW : Γ ⊢[PRAAx] pmul p N (linW p a)
       (fullWord p (monus d (succ zero)) (quotWord (five p (succ zero) a d w))) ≐ fullWord p d w :=
     (pmul_shrink hp hdN (pmul_full_low hp2 ha1 hQ hd hdN)).eqTrans hfac
-  have hZ : Γ ⊢[PRAAx] lt (fullWord p (monus d (succ zero)) (quotWord (five p (succ zero) a d w)))
-      (pw p (monus N (succ zero))) :=
-    lt_of_lt_of_le (full_lt hp2 hQ) (pw_le_pw_exp hp (deg_room hd1 hN))
+  have hZ := full_lt_width hp2 hQ (deg_room hd1 hN)
   refine (rmod_congr_arg ((pmul_comm _ _ _ _ hp).eqTrans hLW).eqSymm).eqTrans ?_
   exact red_mul_zero hp2 ha1 hN1 hZ
 
@@ -487,19 +481,7 @@ theorem divides_of_res {p N a d w : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (h
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have ha1 := lin_lt ha
   have hdN : Γ ⊢[PRAAx] lt d N := le_trans (le_succ_self _) hN
-  have hN1 : Γ ⊢[PRAAx] le (succ zero) N := le_trans hd1 (le_of_lt hdN)
-  have hA : Γ ⊢[PRAAx] lt (fullWord p d w) (pw p N) := lt_of_lt_of_le (full_lt hp2 hw) (pw_le_pw_exp hp hdN)
-  -- `qmod · (X + a) = W̃`.
-  have hQL : Γ ⊢[PRAAx] pmul p N (qmod p N (succ zero) a (fullWord p d w)) (linW p a) ≐ fullWord p d w :=
-    (padd_zero_right _ _ hp (pmul_lt _ _ _ _ hp)).eqSymm.eqTrans ((padd_comm _ _ hp _ _).eqTrans
-      ((four_congr addProg (.eqRefl _) (.eqRefl _) hres.eqSymm (.eqRefl _)).eqTrans (msplit hp2 ha1 hN1 _ hA)))
-  -- The quotient is monic of degree `d − 1`.
-  have hwN : Γ ⊢[PRAAx] le (monus N (succ zero) + succ zero) N :=
-    le_congr (.eqRefl _) ((add_comm _ _).eqTrans (eq_add_of_le hN1).eqSymm) (le_refl _)
-  have hQfull := cofactor_full hp2 ha1 hw hd1 hdN (qmod_lt hp2 ha1 hN1 (fullWord p d w)) hwN
-    (deg_room hd1 hN) hQL
   exact divides_of_word hp2 ha1 (rem_pw_lt hp) hw hd1 hdN
-    ((four_congr mulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) hQfull.eqSymm).eqTrans
-      ((pmul_comm _ _ _ _ hp).eqTrans hQL))
+    ((pmul_comm _ _ _ _ hp).eqTrans (monic_quotient_mul_of_rmod_zero hp2 ha1 hw hd1 hdN hres))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

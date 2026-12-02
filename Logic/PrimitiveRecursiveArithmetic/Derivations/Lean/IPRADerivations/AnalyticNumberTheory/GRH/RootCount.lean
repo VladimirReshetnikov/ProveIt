@@ -192,11 +192,6 @@ private theorem cyclo_word_lt {p n : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     Γ ⊢[PRAAx] lt (monus p (succ zero)) (pw p n) :=
   lt_of_lt_of_le (pred_word_lt (le_trans le_one_two hp2)) (le_base_pw hn)
 
-private theorem word_lt_width {p d W N : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
-    (hW : Γ ⊢[PRAAx] lt W (pw p d)) (hN : Γ ⊢[PRAAx] le (succ d) N) :
-    Γ ⊢[PRAAx] lt (fullWord p d W) (pw p N) :=
-  lt_of_lt_of_le (full_lt hp2 hW) (pw_le_pw_exp (le_trans le_one_two hp2) hN)
-
 /-- `divides(p, 1, a, n, p ∸ 1) = 1` gives `rootOf(a)^n ≡ 1`. -/
 theorem pw_of_bit {p a n : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PRAAx] lt a p)
     (hn : Γ ⊢[PRAAx] le (succ zero) n)
@@ -280,8 +275,8 @@ theorem rmod_xg {p N g : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hg1 : Γ ⊢
   have hgN := le_trans (le_succ_self g) hgN'
   have hN1 := le_trans hg1 hgN
   have h1p : Γ ⊢[PRAAx] lt (succ zero) p := hp2
-  have hXN := word_lt_width hp2 (zero_lt_pw hp g) hgN'
-  have hFN := word_lt_width hp2 hD hgN'
+  have hXN := full_lt_width hp2 (zero_lt_pw hp g) hgN'
+  have hFN := full_lt_width hp2 hD hgN'
   have hB : Γ ⊢[PRAAx] lt (succ zero) (pw p (monus N g)) :=
     lt_of_lt_of_le h1p (le_base_pw (Common.one_le_monus_of_lt g N hgN'))
   have hR : Γ ⊢[PRAAx] lt (succ zero) (pw p g) := lt_of_lt_of_le h1p (le_base_pw hg1)
@@ -317,7 +312,7 @@ theorem rmod_cyc_zero {p N g t : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hg1 
   have hgN := le_trans hgp (le_trans (le_succ_self _) hpN)
   have hN1 := le_trans hg1 hgN
   have hN2 := le_congr (congrSucc (congrSucc hgt)) (.eqRefl _) hNp
-  have hXN := word_lt_width hp2 (zero_lt_pw hp _) hpN
+  have hXN := full_lt_width hp2 (zero_lt_pw hp _) hpN
   have hDN : Γ ⊢[PRAAx] lt (monus p (succ zero)) (pw p N) := lt_of_lt_of_le hpm (le_base_pw hN1)
   have h1p : Γ ⊢[PRAAx] lt (succ zero) p := hp2
   have hX : Γ ⊢[PRAAx] rmod p N g (monus p (succ zero)) (xw p (monus p (succ zero))) ≐ succ zero :=
@@ -345,26 +340,9 @@ theorem cyc_cofactor {p N g t : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hg1 :
       fullWord p (monus p (succ zero)) (monus p (succ zero)) := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have hpm1 := Common.one_le_monus_of_lt (succ zero) p hp2
-  have e₁ := eq_add_of_le hp
-  have hD := cyclo_word_lt hp2 hg1
-  have hDd := cyclo_word_lt hp2 hpm1
   have hpN := le_trans (le_succ_self _) (cyclo_width hp hN)
-  have hgN := le_trans hgp (le_trans (le_succ_self _) hpN)
-  have hAN := word_lt_width hp2 hDd hpN
-  have hr0 := rmod_cyc_zero hp2 hg1 hgt hgp hN
-  -- `Q · F = A`, from the division `A = rmod A + Q · F` with `rmod A = 0`.
-  have hQF : Γ ⊢[PRAAx] pmul p N (cycQ p N g) (fullWord p g (monus p (succ zero))) ≐
-      fullWord p (monus p (succ zero)) (monus p (succ zero)) :=
-    (padd_zero_right _ _ hp (pmul_lt _ _ _ _ hp)).eqSymm.eqTrans ((padd_comm _ _ hp _ _).eqTrans
-      ((four_congr addProg (.eqRefl _) (.eqRefl _) hr0.eqSymm (.eqRefl _)).eqTrans (msplit hp2 hD hgN _ hAN)))
-  -- `Q` is the monic of degree `p − 1 − g`.
-  have eN := eq_add_of_le hgN
-  have ep := eq_add_of_le hgp
-  have hwN : Γ ⊢[PRAAx] le (monus N g + g) N := le_congr (eN.eqTrans (add_comm _ _)) (.eqRefl _) (le_refl N)
-  have hvw : Γ ⊢[PRAAx] le (succ (monus (monus p (succ zero)) g)) (monus N g) := by
-    ipra_le sl hN + 1 with natEq e₁ + natEq ep - natEq eN
-  have hQ := cofactor_full hp2 hD hDd hgp hpN (qmod_lt hp2 hD hgN _) hwN hvw hQF
-  exact (four_congr mulProg (.eqRefl _) (.eqRefl _) hQ.eqSymm (.eqRefl _)).eqTrans hQF
+  exact monic_quotient_mul_of_rmod_zero hp2 (cyclo_word_lt hp2 hg1) (cyclo_word_lt hp2 hpm1) hgp hpN
+    (rmod_cyc_zero hp2 hg1 hgt hgp hN)
 
 /-! ## Steps 4b–4e: every `a ≥ 1` is a root of `X^g − 1` or of `J` -/
 
@@ -395,7 +373,7 @@ private theorem res_zero_of_dvd {p N a u W : PTm k} (hp2 : Γ ⊢[PRAAx] le (num
     (hd : Γ ⊢[PRAAx] dvd p (resL p N a (fullWord p u W))) :
     Γ ⊢[PRAAx] resL p N a (fullWord p u W) ≐ zero := by
   have hp := le_trans le_one_two hp2
-  have hword := word_lt_width hp2 hW (le_trans (le_succ_self _) hN)
+  have hword := full_lt_width hp2 hW (le_trans (le_succ_self _) hN)
   exact zero_of_dvd_lt (Common.pos_of_one_le hp) (res_lt hp2 ha (le_trans (Common.one_le_succ _) hN) hword) hd
 
 /-- For `1 ≤ a < p`: `X + a` divides `X^g − 1` or `J`, where `J · (X^g − 1) = X^{p−1} − 1`. -/

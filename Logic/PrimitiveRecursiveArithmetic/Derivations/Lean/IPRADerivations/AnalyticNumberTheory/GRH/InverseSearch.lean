@@ -196,7 +196,6 @@ theorem res_one_ne {p N e Dh g Dg : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     Γ ⊢[PRAAx] neg (resA p N e Dh g Dg (succ zero) ≐ zero) := by
   refine .impI ?_
   let Δ : List (Fm PTm k) := (resA p N e Dh g Dg (succ zero) ≐ zero) :: Γ
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   obtain ⟨hN1, heg1⟩ := inverse_width_bounds hN
   have heN := le_trans (le_add_right _ _) hN1
   have hgN := le_trans (le_add_left (succ g) e) heg1
@@ -204,7 +203,7 @@ theorem res_one_ne {p N e Dh g Dg : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
   -- `G rem H = 0`, so `G = Q · H`.
   have hr0 : Δ ⊢[PRAAx] rmod p N e Dh (fullWord p g Dg) ≐ zero :=
     (rmod_congr_arg (pmul_one_left p N _ hp2 hGN).wk.eqSymm).eqTrans Prf.hyp0
-  have hQG := eq_of_padd_left_zero hp.wk (pmul_lt _ _ _ _ hp.wk) hr0 (msplit hp2 hDh heN _ hGN).wk
+  have hQG := qmod_mul_of_rmod_zero hp2.wk hDh.wk heN.wk hGN.wk hr0
   have hQ : Γ ⊢[PRAAx] lt (qmod p N e Dh (fullWord p g Dg)) (pw p (succ g)) :=
     qmod_small hp2 hDh heN heg1 (full_lt_width hp2 hDg (le_add_left _ _))
   have hwN := le_congr (add_comm _ _) (.eqRefl _) heg1
