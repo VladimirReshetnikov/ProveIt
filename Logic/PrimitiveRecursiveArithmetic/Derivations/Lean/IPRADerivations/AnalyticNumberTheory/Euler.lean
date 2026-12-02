@@ -28,6 +28,30 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot quo_eq 
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+/-- `gcd(a, b) ≥ 1` for `b ≥ 1`. -/
+theorem gcd_positive_of_right {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
+    Γ ⊢[PRAAx] gcd a b ≐ succ (pred (gcd a b)) := by
+  refine .orE (zero_or_succ (gcd a b)) ?_ Prf.hyp0
+  have c := Prf.andE₂ (common_at (Γ := (gcd a b ≐ zero) :: Γ) a b b (succ b))
+  have d₁ := dvd_congr Prf.hyp0.eqSymm (dvd_zero (Γ := (gcd a b ≐ zero) :: Γ) b)
+  have d₂ := dvd_congr (terminates_at a b).eqSymm (dvd_zero (Γ := (gcd a b ≐ zero) :: Γ) b)
+  have hbb := Prf.andE₂ (Prf.impE c (.andI d₁ d₂))
+  exact not_succ_le_self b _ (dvd_le hbb hb.wk)
+
+/-- `gcd(k mod m, m) = gcd(k, m)`. -/
+theorem gcd_remainder_left {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
+    Γ ⊢[PRAAx] gcd (rem k m) m ≐ gcd k m := by
+  have hk : Γ ⊢[PRAAx] k ≐ rem k m + m * quo k m := (div_mod_at (x := k) hm).andE₁.eqTrans (add_comm _ _)
+  have g₁ := gcd_positive_of_right (a := rem k m) hm
+  have g₂ := gcd_positive_of_right (a := k) hm
+  have d₁ := gcd_dvd_at g₁
+  have d₂ := gcd_dvd_at g₂
+  refine le_antisymm (dvd_le' g₁ ?_ g₂) (dvd_le' g₂ ?_ g₁)
+  · refine gcd_greatest' g₁ (dvd_congr hk.eqSymm (dvd_add' g₁ (Prf.andE₁ d₁) ?_)) (Prf.andE₂ d₁)
+    exact dvd_mul' g₁ _ (Prf.andE₂ d₁)
+  · exact gcd_greatest' g₂ (dvd_sub' g₂ (dvd_congr hk (Prf.andE₁ d₂)) (dvd_mul' g₂ _ (Prf.andE₂ d₂)))
+      (Prf.andE₂ d₂)
+
 /-! ## Coprimality modulo `n ≥ 2` -/
 
 section Coprime
@@ -64,22 +88,11 @@ theorem cop_comm' {x : PTm n} (h : Γ ⊢[PRAAx] gcd N x ≐ one) : Γ ⊢[PRAAx
 theorem rem_decomp (y : PTm n) : Γ ⊢[PRAAx] y ≐ N * quo y N + rem y N :=
   Prf.andE₁ (div_mod_at (x := y) (N_pos hN))
 
-theorem cop_rem {y : PTm n} (h : Γ ⊢[PRAAx] gcd y N ≐ one) : Γ ⊢[PRAAx] gcd (rem y N) N ≐ one := by
-  have hp := N_pos hN
-  refine cop_comm' hN ?_
-  have hd := gcd_pos (B := rem y N) hp
-  have hdd := gcd_dvd' (b := rem y N) hp
-  have dy := dvd_congr (rem_decomp hN y).eqSymm (dvd_add' hd (dvd_mul' hd _ (Prf.andE₁ hdd)) (Prf.andE₂ hdd))
-  exact eq_one_of_dvd_one hd (dvd_congr (cop_comm hN h) (gcd_greatest' hd (Prf.andE₁ hdd) dy))
+theorem cop_rem {y : PTm n} (h : Γ ⊢[PRAAx] gcd y N ≐ one) : Γ ⊢[PRAAx] gcd (rem y N) N ≐ one :=
+  (gcd_remainder_left (N_pos hN) y).eqTrans h
 
-theorem cop_of_rem {y : PTm n} (h : Γ ⊢[PRAAx] gcd (rem y N) N ≐ one) : Γ ⊢[PRAAx] gcd y N ≐ one := by
-  have hp := N_pos hN
-  refine cop_comm' hN ?_
-  have hd := gcd_pos (B := y) hp
-  have hdd := gcd_dvd' (b := y) hp
-  have dr := dvd_sub' hd (dvd_congr ((rem_decomp hN y).eqTrans (add_comm _ _)) (Prf.andE₂ hdd))
-    (dvd_mul' hd _ (Prf.andE₁ hdd))
-  exact eq_one_of_dvd_one hd (dvd_congr (cop_comm hN h) (gcd_greatest' hd (Prf.andE₁ hdd) dr))
+theorem cop_of_rem {y : PTm n} (h : Γ ⊢[PRAAx] gcd (rem y N) N ≐ one) : Γ ⊢[PRAAx] gcd y N ≐ one :=
+  (gcd_remainder_left (N_pos hN) y).eqSymm.eqTrans h
 
 theorem cop_mul {a i : PTm n} (ha : Γ ⊢[PRAAx] gcd a N ≐ one) (hi : Γ ⊢[PRAAx] gcd i N ≐ one) :
     Γ ⊢[PRAAx] gcd (a * i) N ≐ one :=

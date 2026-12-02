@@ -66,13 +66,8 @@ theorem pw_one_base (q : PTm n) : Γ ⊢[PRAAx] pw one q ≐ one := by
 
 /-- `gcd(a, b) ≥ 1` for `b ≥ 1`. -/
 theorem gcd_pos_right {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
-    Γ ⊢[PRAAx] gcd a b ≐ succ (pred (gcd a b)) := by
-  refine .orE (zero_or_succ (gcd a b)) ?_ Prf.hyp0
-  have c := Prf.andE₂ (common_at (Γ := (gcd a b ≐ zero) :: Γ) a b b (succ b))
-  have d₁ := dvd_congr Prf.hyp0.eqSymm (dvd_zero (Γ := (gcd a b ≐ zero) :: Γ) b)
-  have d₂ := dvd_congr (terminates_at a b).eqSymm (dvd_zero (Γ := (gcd a b ≐ zero) :: Γ) b)
-  have hbb := Prf.andE₂ (Prf.impE c (.andI d₁ d₂))
-  exact not_succ_le_self b _ (dvd_le hbb hb.wk)
+    Γ ⊢[PRAAx] gcd a b ≐ succ (pred (gcd a b)) :=
+  Euler.gcd_positive_of_right hb
 
 theorem gcd_eq_one_of_dvd {a b : PTm n} (hg : Γ ⊢[PRAAx] gcd a b ≐ succ (pred (gcd a b)))
     (h : Γ ⊢[PRAAx] a ≐ one ⋎ (b ≐ one)) : Γ ⊢[PRAAx] gcd a b ≐ one := by

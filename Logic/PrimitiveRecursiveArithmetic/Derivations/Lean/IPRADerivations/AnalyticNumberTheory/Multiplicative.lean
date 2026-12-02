@@ -191,17 +191,8 @@ theorem shift_lt {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) : Γ.map Fm.shift ⊢[
 
 /-- `gcd(k mod m, m) = gcd(k, m)`. -/
 theorem gcd_rem {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
-    Γ ⊢[PRAAx] gcd (rem k m) m ≐ gcd k m := by
-  have hk : Γ ⊢[PRAAx] k ≐ rem k m + m * quo k m := (div_eq hm).eqTrans (add_comm _ _)
-  have g₁ := gcd_pos_right (a := rem k m) hm
-  have g₂ := gcd_pos_right (a := k) hm
-  have d₁ := gcd_dvd_at g₁
-  have d₂ := gcd_dvd_at g₂
-  refine le_antisymm (dvd_le' g₁ ?_ g₂) (dvd_le' g₂ ?_ g₁)
-  · refine gcd_greatest' g₁ (dvd_congr hk.eqSymm (dvd_add' g₁ (Prf.andE₁ d₁) ?_)) (Prf.andE₂ d₁)
-    exact dvd_mul' g₁ _ (Prf.andE₂ d₁)
-  · exact gcd_greatest' g₂ (dvd_sub' g₂ (dvd_congr hk (Prf.andE₁ d₂)) (dvd_mul' g₂ _ (Prf.andE₂ d₂)))
-      (Prf.andE₂ d₂)
+    Γ ⊢[PRAAx] gcd (rem k m) m ≐ gcd k m :=
+  Euler.gcd_remainder_left hm k
 
 section CRT
 
