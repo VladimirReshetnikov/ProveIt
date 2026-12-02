@@ -23,7 +23,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (Zp)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerAbstractInversion (rBg RSg inst2_rBg)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerTransfer (transfer ArgBound TermBound k4 r8)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (RS rB bR bR_at rB_at wP wN inversion)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN congrEqb' om sq)
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (absd_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd_add absd_scale absd_symm)
@@ -146,19 +146,8 @@ theorem forward_core {h r c : PTm n} (hh : Γ ⊢[PRAAx] le two h) (hr : Γ ⊢[
 /-! ## The backward transfer `B_h ⇒ A` -/
 
 /-- `μ⁺ + μ⁻ ≤ 1`. -/
-theorem mu_sum_le (N d : PTm n) : Γ ⊢[PRAAx] le (muP N d + muN N d) one := by
-  let E := eqb (sq N d) zero
-  let j := rem (om N d) two
-  have h : Γ ⊢[PRAAx] le (eqb j zero + eqb j one) one := by
-    refine .orE (eq_or_ne j zero) ?_ ?_
-    · have h0 : (j ≐ zero) :: Γ ⊢[PRAAx] j ≐ zero := Prf.hyp0
-      have h1 := (congrEqb' h0 (.eqRefl one)).eqTrans (eqb_zero_of_lt (le_refl _))
-      ipra_le 0 with -natEq (eqb_of_eq h0) - natEq h1
-    · have hn : neg (j ≐ zero) :: Γ ⊢[PRAAx] neg (j ≐ zero) := Prf.hyp0
-      ipra_le sl (eqb_le_one j one) with -natEq (eqb_of_ne hn)
-  refine le_congr ?_ (one_mul one) (le_mul_mono (eqb_le_one (sq N d) zero) h)
-  show Γ ⊢[PRAAx] E * (eqb j zero + eqb j one) ≐ E * eqb j zero + E * eqb j one
-  ipra_ring
+theorem mu_sum_le (N d : PTm n) : Γ ⊢[PRAAx] le (muP N d + muN N d) one :=
+  Mobius.mu_parts_le_one N d
 
 /-- `|(pb + qc) − (pc + qb)| ≤ |b − c|` for `p + q ≤ 1`. -/
 theorem mu_mix {p q b c : PTm n} (hpq : Γ ⊢[PRAAx] le (p + q) one) :

@@ -38,7 +38,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (RB RB_at Bs)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryInstances (tau_bs eps_bs tw_bs twB epsB sum_sg_one sum_sg_eps)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryPointwise (Hyp W point_upper point_lower le_Q4)
 open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (DwB)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb' zero_ne_one' zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerDomination (sg_le_one)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
@@ -49,26 +48,14 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## `μ⁺ + μ⁻ ≤ 1` and `⌊x/d⌋ ≥ 1` -/
 
-theorem par_le (r : PTm n) : Γ ⊢[PRAAx] le (eqb r zero + eqb r one) one := by
-  refine .orE (zero_or_succ r) ?_ ?_
-  · let C : List (Fm PTm n) := (r ≐ zero) :: Γ
-    have e1 : C ⊢[PRAAx] eqb r one ≐ zero := (congrEqb' Prf.hyp0 (.eqRefl _)).eqTrans (eqb_of_ne zero_ne_one')
-    have b := eqb_le_one (Γ := C) r zero
-    have z := natEq e1
-    ipra_le sl b with z
-  · let C : List (Fm PTm n) := (r ≐ succ (pred r)) :: Γ
-    have e0 : C ⊢[PRAAx] eqb r zero ≐ zero :=
-      eqb_of_ne (.impI (succ_ne_zero' _ ((Prf.hyp1 : ((r ≐ zero) :: C) ⊢[PRAAx] _).eqSymm.eqTrans Prf.hyp0)))
-    have b := eqb_le_one (Γ := C) r one
-    have z := natEq e0
-    ipra_le sl b with z
+theorem par_le (r : PTm n) : Γ ⊢[PRAAx] le (eqb r zero + eqb r one) one :=
+  Mobius.eqb_zero_add_eqb_one_le r
 
 /-- `μ⁺(d) + μ⁻(d) ≤ 1`, both with the factor `[d ≥ 1]`. -/
 theorem mu_pm (d : PTm n) :
-    Γ ⊢[PRAAx] le (sg d * Mobius.muP (succ d) d + sg d * Mobius.muN (succ d) d) one := by
-  have p := le_mul2 (sg_le_one (Γ := Γ) d) (le_mul2 (eqb_le_one (Mobius.sq (succ d) d) zero)
-    (par_le (rem (Mobius.om (succ d) d) two)))
-  ipra_le sl p
+    Γ ⊢[PRAAx] le (sg d * Mobius.muP (succ d) d + sg d * Mobius.muN (succ d) d) one :=
+  le_congr (LeanProofs.IPRA.mul_add _ _ _) (one_mul one)
+    (le_mul2 (sg_le_one d) (Mobius.mu_parts_le_one (succ d) d))
 
 /-- `⌊x/q⌋ ≥ 1` for `1 ≤ q ≤ x`. -/
 theorem quo_pos {x q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (h : Γ ⊢[PRAAx] le q x) :

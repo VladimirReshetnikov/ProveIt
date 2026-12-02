@@ -84,19 +84,11 @@ theorem inst2_cB (d X : PTm n) : inst2 cB d X =
 
 alias eqb_le_one := Common.eqb_le_one
 
-theorem eqb01_le (r : PTm n) : Γ ⊢[PRAAx] le (eqb r zero + eqb r one) one := by
-  refine .orE (eq_or_ne r zero) ?_ ?_
-  · have ne : ((r ≐ zero) :: Γ) ⊢[PRAAx] neg (r ≐ one) :=
-      .impI (succ_ne_zero' _ (Prf.hyp0.eqSymm.eqTrans Prf.hyp1))
-    exact le_congr ((congrAdd (eqb_of_eq Prf.hyp0) (eqb_of_ne ne)).eqTrans (add_zero _)).eqSymm (.eqRefl _)
-      (le_refl _)
-  · exact le_congr ((congrAdd (eqb_of_ne Prf.hyp0) (.eqRefl _)).eqTrans (zero_add _)).eqSymm (.eqRefl _)
-      (eqb_le_one _ _)
+theorem eqb01_le (r : PTm n) : Γ ⊢[PRAAx] le (eqb r zero + eqb r one) one :=
+  Mobius.eqb_zero_add_eqb_one_le r
 
-theorem mu_abs_le (B d : PTm n) : Γ ⊢[PRAAx] le (muS true B d + muS false B d) one := by
-  show Γ ⊢[PRAAx] le (muP B d + muN B d) one
-  have h := le_mul_mono (eqb_le_one (Γ := Γ) (Mobius.sq B d) zero) (eqb01_le (Γ := Γ) (rem (Mobius.om B d) two))
-  exact le_congr (by ipra_ring) (by ipra_ring) h
+theorem mu_abs_le (B d : PTm n) : Γ ⊢[PRAAx] le (muS true B d + muS false B d) one :=
+  Mobius.mu_parts_le_one B d
 
 /-! ## `b_d² ≤ w_d c_d` -/
 

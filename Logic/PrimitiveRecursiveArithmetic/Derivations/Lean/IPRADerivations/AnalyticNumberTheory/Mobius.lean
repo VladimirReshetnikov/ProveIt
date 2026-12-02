@@ -229,6 +229,21 @@ theorem sq_kill {N a p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hpN : Γ ⊢[PRAAx
 theorem one_ne_zero' : Γ ⊢[PRAAx] neg ((one : PTm n) ≐ zero) := .impI (succ_ne_zero' _ Prf.hyp0)
 theorem zero_ne_one' : Γ ⊢[PRAAx] neg ((zero : PTm n) ≐ one) := .impI (succ_ne_zero' _ (Prf.hyp0).eqSymm)
 
+/-- The equality tests for zero and one cannot both contribute. -/
+theorem eqb_zero_add_eqb_one_le (r : PTm n) : Γ ⊢[PRAAx] le (eqb r zero + eqb r one) one := by
+  refine .orE (eq_or_ne r zero) ?_ ?_
+  · have ne : ((r ≐ zero) :: Γ) ⊢[PRAAx] neg (r ≐ one) :=
+      .impI (succ_ne_zero' _ (Prf.hyp0.eqSymm.eqTrans Prf.hyp1))
+    exact le_congr ((congrAdd (eqb_of_eq Prf.hyp0) (eqb_of_ne ne)).eqTrans (add_zero _)).eqSymm
+      (.eqRefl _) (le_refl _)
+  · exact le_congr ((congrAdd (eqb_of_ne Prf.hyp0) (.eqRefl _)).eqTrans (zero_add _)).eqSymm
+      (.eqRefl _) (Common.eqb_le_one _ _)
+
+/-- The positive and negative parts of the Möbius function sum to at most one. -/
+theorem mu_parts_le_one (N d : PTm n) : Γ ⊢[PRAAx] le (muP N d + muN N d) one :=
+  le_congr (mul_add _ _ _) (one_mul one)
+    (le_mul_mono (Common.eqb_le_one (sq N d) zero) (eqb_zero_add_eqb_one_le (rem (om N d) two)))
+
 private theorem rem_par (w : PTm n) : Γ ⊢[PRAAx] rem w two ≐ par w := by
   refine rem_eq' two_pos' (half_par w) (.orE (par_cases w) ?_ ?_)
   · exact lt_congr Prf.hyp0.eqSymm (.eqRefl _) (le_succ_self one)
