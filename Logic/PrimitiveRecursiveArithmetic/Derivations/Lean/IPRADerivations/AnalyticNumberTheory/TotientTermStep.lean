@@ -68,13 +68,11 @@ theorem comm_mul_alg (a p : PTm n) : Γ ⊢[PRAAx] a * p ≐ p * a := mul_comm a
 theorem gt_drop {p a F d : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
     (hnd : Γ ⊢[PRAAx] neg (dvd p d)) : Γ ⊢[PRAAx] gt (a * p) F d ≐ gt a F d := by
   have hc : Γ ⊢[PRAAx] gcd d p ≐ one := gcd_comm_one hd (gcd_prime hp hnd)
-  refine .orE (eq_or_ne (rem a d) zero) ?_ ?_
-  · have h : ((rem a d ≐ zero) :: Γ) ⊢[PRAAx] dvd d a := Prf.hyp0
-    exact (gt_dvd hd.wk (dvd_mul' hd.wk p h)).eqTrans (gt_dvd hd.wk h).eqSymm
-  · have hn : (neg (rem a d ≐ zero) :: Γ) ⊢[PRAAx] neg (dvd d a) := Prf.hyp0
-    have hn' : (neg (rem a d ≐ zero) :: Γ) ⊢[PRAAx] neg (dvd d (a * p)) :=
-      .impI (.impE hn.wk (gauss hd.wk.wk hc.wk.wk (dvd_congr (comm_mul_alg a p) Prf.hyp0)))
-    exact (gt_ndvd hn').eqTrans (gt_ndvd hn).eqSymm
+  have e : Γ ⊢[PRAAx] eqb (rem (a * p) d) zero ≐ eqb (rem a d) zero :=
+    GcdFiber.eqb_iff
+      (.impI (gauss hd.wk hc.wk (dvd_congr (mul_comm a p) Prf.hyp0)))
+      (.impI (dvd_mul' hd.wk p Prf.hyp0))
+  exact congrMul (.eqRefl _) (congrMul e (.eqRefl _))
 
 /-- **The split**: `g_{ap}(d) = g_a(d) + [p ∣ d] g_{ap}(d)` for a prime `p ∤ a`. -/
 theorem split_pt {p a F : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hpa : Γ ⊢[PRAAx] neg (dvd p a)) (d : PTm n) :
@@ -126,8 +124,8 @@ theorem scale_pt {p a k z : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hpa : Γ ⊢[PR
     refine .orE (eq_or_ne (rem a k) zero) ?_ ?_
     · let D : List (Fm PTm n) := (rem a k ≐ zero) :: C
       have hka : D ⊢[PRAAx] dvd k a := Prf.hyp0
-      have ea := eq_of_dvd' hk.wk hka
-      have hpka : D ⊢[PRAAx] dvd (p * k) (a * p) := dvd_of_eq' hpk.wk (ap_alg ea)
+      have hpka : D ⊢[PRAAx] dvd (p * k) (a * p) :=
+        dvd_congr (mul_comm p a) (GcdFiber.dvd_mul_both hp1.wk.wk hk.wk hka)
       have hnk : D ⊢[PRAAx] neg (dvd p k) :=
         .impI (.impE hpa.wk.wk.wk (dvd_trans' hp1.wk.wk.wk hk.wk.wk Prf.hyp0 hka.wk))
       have hc : D ⊢[PRAAx] gcd p k ≐ one := gcd_prime hp.wk.wk hnk
@@ -141,10 +139,8 @@ theorem scale_pt {p a k z : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hpa : Γ ⊢[PR
       exact (congrMul (.eqRefl _) (gt_dvd hpk.wk hpka)).eqTrans (q.eqSymm.eqTrans (gt_dvd hk.wk hka).eqSymm)
     · let D : List (Fm PTm n) := neg (rem a k ≐ zero) :: C
       have hn : D ⊢[PRAAx] neg (dvd k a) := Prf.hyp0
-      have hn' : D ⊢[PRAAx] neg (dvd (p * k) (a * p)) := by
-        refine .impI (.impE hn.wk ?_)
-        have e := eq_of_dvd' hpk.wk.wk (Prf.hyp0 (Γ := D) (φ := dvd (p * k) (a * p)))
-        exact dvd_of_eq' hk.wk.wk (mul_cancel hp1.wk.wk.wk (cancel_alg e))
+      have hn' : D ⊢[PRAAx] neg (dvd (p * k) (a * p)) :=
+        .impI (.impE hn.wk (GcdFiber.dvd_cancel hp1.wk.wk.wk hk.wk.wk (dvd_congr (mul_comm a p) Prf.hyp0)))
       exact zero_scale (gt_ndvd hn') (gt_ndvd hn)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.TotientTermStep
