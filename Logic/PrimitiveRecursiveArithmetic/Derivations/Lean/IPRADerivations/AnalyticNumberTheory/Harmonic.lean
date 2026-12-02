@@ -82,12 +82,18 @@ theorem block_step {d F j : PTm n}
 
 /-! ## The dyadic induction -/
 
-theorem S_one (F : PTm n) : Γ ⊢[PRAAx] S (pw two zero) F ≐ F := by
-  refine (congrAp2 (sumF hB) (pw_zero _) (.eqRefl _)).eqTrans ((sum_singleton hB F).eqTrans ?_)
+/-- Appending one term adds the quotient at the new denominator. -/
+theorem S_at_succ (N F : PTm n) : Γ ⊢[PRAAx] S (succ N) F ≐ S N F + quo F (succ N) := by
+  simpa only [inst2_h] using sum_succ' (Γ := Γ) hB N F
+
+/-- The singleton harmonic sum is the mesh. -/
+theorem S_at_one (F : PTm n) : Γ ⊢[PRAAx] S one F ≐ F := by
+  refine (sum_singleton hB F).eqTrans ?_
   rw [inst2_h]
-  refine quo_eq (q := F) (r := zero) (Common.succ_pos _) ?_ ?_
-  · ipra_ring
-  · exact le_refl _
+  exact Division.quo_eq_mul (.eqRefl _) (one_mul F).eqSymm
+
+theorem S_one (F : PTm n) : Γ ⊢[PRAAx] S (pw two zero) F ≐ F :=
+  (congrAp2 (sumF hB) (pw_zero _) (.eqRefl _)).eqTrans (S_at_one F)
 
 theorem dyadic_step {j F : PTm n}
     (ih : Γ ⊢[PRAAx] dvd (pw two j) F ⟶ le ((two + j) * F) (two * S (pw two j) F))

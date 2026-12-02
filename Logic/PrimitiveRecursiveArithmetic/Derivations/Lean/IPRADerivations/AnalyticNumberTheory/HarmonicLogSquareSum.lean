@@ -22,7 +22,7 @@ One QF induction on `N = k + 1` (the step `0 → 1` is excluded: `λ(0)` is mean
 namespace LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
@@ -90,10 +90,8 @@ theorem Q_succ (N K F : PTm n) : Γ ⊢[PRAAx] Qs (succ N) K F ≐ Qs N K F + U 
   rw [inst2_QB]
   exact congrMul (U_paired (succ N) K F) (U_paired (succ N) K F)
 
-theorem S_succ (N F : PTm n) : Γ ⊢[PRAAx] S (succ N) F ≐ S N F + quo F (succ N) := by
-  have s := sum_succ' (Γ := Γ) hB N F
-  rw [inst2_h] at s
-  exact s
+theorem S_succ (N F : PTm n) : Γ ⊢[PRAAx] S (succ N) F ≐ S N F + quo F (succ N) :=
+  Harmonic.S_at_succ N F
 
 /-- The invariant at `N = k + 1`: upper and lower bounds for `Q(N) − G(N)`. -/
 abbrev J (k K L : PTm n) : Fm PTm n :=
@@ -110,14 +108,11 @@ theorem j_zero (K L : PTm n) : Γ ⊢[PRAAx] J zero K L := by
   have eu := natEq (U_one (Γ := Γ) K (fact L))
   have eQs := natEq (Q_succ (Γ := Γ) zero K (fact L))
   have eQ0 := natEq (sum_zero (Γ := Γ) QB (pairT K (fact L)))
-  have eS1 := natEq (S_succ (Γ := Γ) zero (fact L))
-  have eS0 := natEq (sum_zero (Γ := Γ) hB (fact L))
-  have eq1 := natEq (quo_eq (Common.succ_pos _) (q := fact L) (r := zero)
-    (by ipra_ring) (le_refl _) : Γ ⊢[PRAAx] quo (fact L) (succ zero) ≐ fact L)
+  have eS1 := natEq (Harmonic.S_at_one (Γ := Γ) (fact L))
   refine .andI ?_ ?_
   · ipra_le 2 * 𝔞 (fact L) * 𝔞 (fact L) with eQs + eQ0 + 𝔞 (fact L) * eu -
       2 * 𝔞 (S (succ zero) (fact L)) * eu
-  · ipra_le 0 with -(eQs + eQ0) - 2 * 𝔞 (fact L) * eu - 2 * 𝔞 (fact L) * (eS1 + eS0 + eq1)
+  · ipra_le 0 with -(eQs + eQ0) - 2 * 𝔞 (fact L) * eu - 2 * 𝔞 (fact L) * eS1
 
 theorem j_step {k K L N0 : PTm n} (h : Γ ⊢[PRAAx] Hq (succ k) K L N0) (ih : Γ ⊢[PRAAx] J k K L) :
     Γ ⊢[PRAAx] J (succ k) K L := by

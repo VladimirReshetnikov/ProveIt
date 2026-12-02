@@ -26,7 +26,7 @@ The two final certificates (`excess_upper`, `excess_lower`) were found by elimin
 namespace LeanProofs.IPRA.AnalyticNumberTheory.BlockSigned
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt S_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicSignedMean (signed_upper signed_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBlock (eB gB)
@@ -52,10 +52,7 @@ theorem log_pair {P K L : PTm n} (hP1 : Γ ⊢[PRAAx] le one P) (hK1 : Γ ⊢[PR
   have cKP := natEq (congrAp2 (Γ := Γ) (sumF hB) (congrMul (.eqRefl K) hP'.eqSymm) (.eqRefl (fact L)))
   have k1 : Γ ⊢[PRAAx] K * succ zero ≐ K := by ipra_ring
   have cK := natEq (congrAp2 (Γ := Γ) (sumF hB) k1 (.eqRefl (fact L)))
-  have q1 : Γ ⊢[PRAAx] inst2 hB zero (fact L) ≐ fact L := by
-    rw [inst2_h]
-    exact quo_mul (Common.succ_pos _) (by ipra_ring)
-  have c1 := natEq ((sum_singleton hB (fact L)).eqTrans q1)
+  have c1 := natEq (Harmonic.S_at_one (Γ := Γ) (fact L))
   have c0 := natEq (sum_zero (Γ := Γ) hB (fact L))
   have m := S_mono (Γ := Γ) (fact L) (le_of_eq_add (d := one) (b := P) (a := zero + pred P)
     (by ipra_lc natEq hP'))

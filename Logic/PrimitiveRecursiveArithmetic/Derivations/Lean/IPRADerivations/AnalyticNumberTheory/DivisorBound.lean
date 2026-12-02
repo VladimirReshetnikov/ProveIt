@@ -24,7 +24,7 @@ so `|D(y) − yλ_K(y) − (2c − 1)y| ≤ 11m ≤ 11√y`. The inputs are `Div
 namespace LeanProofs.IPRA.AnalyticNumberTheory.DivisorBound
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono superadd)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorHarmonic (divisor_harmonic)
 open LeanProofs.IPRA.DiophantineNumberTheory.HurwitzLoop (quo_mul_le)
@@ -53,16 +53,8 @@ theorem eta_bounds {m X K L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hmX : Γ ⊢
   have e2 := natEq (congrAp2 (Γ := Γ) (sumF hB) qb (.eqRefl (fact L)))
   have e3 := natEq (congrAp2 (Γ := Γ) (sumF hB) q1 (.eqRefl (fact L)))
   have e4 := natEq (congrAp2 (Γ := Γ) (sumF hB) hmp.eqSymm (.eqRefl (fact L)))
-  have sM : Γ ⊢[PRAAx] S m (fact L) ≐ S (pred m) (fact L) + quo (fact L) (succ (pred m)) := by
-    refine (congrAp2 (sumF hB) hmp (.eqRefl _)).eqTrans ?_
-    have s := sum_succ' (Γ := Γ) hB (pred m) (fact L)
-    rw [inst2_h] at s
-    exact s
-  have sX : Γ ⊢[PRAAx] S X (fact L) ≐ S (pred m + monus X m) (fact L) + quo (fact L) (succ (pred m + monus X m)) := by
-    refine (congrAp2 (sumF hB) qc (.eqRefl _)).eqTrans ?_
-    have s := sum_succ' (Γ := Γ) hB (pred m + monus X m) (fact L)
-    rw [inst2_h] at s
-    exact s
+  have sM := (congrAp2 (sumF hB) hmp (.eqRefl (fact L))).eqTrans (Harmonic.S_at_succ _ _)
+  have sX := (congrAp2 (sumF hB) qc (.eqRefl (fact L))).eqTrans (Harmonic.S_at_succ _ _)
   have eSm := natEq sM
   have eSX := natEq sX
   have eq := natEq (congrAp2 (Γ := Γ) quoF (.eqRefl (fact L)) hmp)

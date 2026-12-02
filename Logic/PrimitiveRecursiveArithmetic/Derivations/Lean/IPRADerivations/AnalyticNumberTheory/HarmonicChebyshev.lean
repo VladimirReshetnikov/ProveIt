@@ -24,7 +24,7 @@ module carries it to the packet's rational logarithm `λ_M(a) = H_{Ma} − H_M` 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogPow2 (S_pow2)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorTrace (trT trF tr_zero tr_succ step_pos step_small trace_prime
   trace_lt trace_end lpf_pos)
@@ -60,9 +60,8 @@ theorem harmonic_log_mul_bounds {M a b L : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ
   have harmonic {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) : Γ ⊢[PRAAx] S x (fact L) ≐ S y (fact L) :=
     congrAp2 (sumF hB) h (.eqRefl _)
   have step {x k : PTm n} (h : Γ ⊢[PRAAx] x ≐ succ k) :
-      Γ ⊢[PRAAx] S x (fact L) ≐ S k (fact L) + quo (fact L) (succ k) := by
-    refine (harmonic h).eqTrans ?_
-    simpa only [inst2_h] using sum_succ' (Γ := Γ) hB k (fact L)
+      Γ ⊢[PRAAx] S x (fact L) ≐ S k (fact L) + quo (fact L) (succ k) :=
+    (harmonic h).eqTrans (Harmonic.S_at_succ k (fact L))
   have ab := natEq (harmonic scale_ab)
   have a' := natEq (harmonic scale_a)
   refine .andI ?_ ?_

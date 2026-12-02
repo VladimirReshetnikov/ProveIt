@@ -27,7 +27,7 @@ With `S(N, F) = Σ_{i<N} ⌊F/(i+1)⌋` (`Harmonic.S`):
 namespace LeanProofs.IPRA.AnalyticNumberTheory.HarmonicUpper
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h quo_anti S_one)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB quo_anti)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
@@ -131,8 +131,7 @@ theorem scaled_dyadic (M F m : PTm n) : Γ ⊢[PRAAx] le (S (M * pw two m) F) (S
 
 /-- `S(2^k, F) ≤ (k + 1) F`. -/
 theorem harmonic_upper {Γ : List (Fm PTm n)} (k F : PTm n) : Γ ⊢[PRAAx] dyInv k F := by
-  have at_one : Γ ⊢[PRAAx] S one F ≐ F :=
-    (congrAp2 (sumF hB) (pw_zero two).eqSymm (.eqRefl F)).eqTrans (S_one F)
+  have at_one := Harmonic.S_at_one (Γ := Γ) F
   have h := le_congr (congrAp2 (sumF hB) (one_mul (pw two k)) (.eqRefl F)) (.eqRefl _)
     (scaled_dyadic (Γ := Γ) one F k)
   ipra_le sl h with natEq at_one

@@ -21,7 +21,7 @@ Since `H_N ≤ λ_K(N) + 1 + 1/K`-type bounds hold (`HarmonicLogPow2`, `LogRefin
 namespace LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSum
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.LogElementary (log_lower)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
@@ -99,11 +99,7 @@ theorem i_step {k K L N0 : PTm n} (h : Γ ⊢[PRAAx] Hl (succ k) K L N0) (ih : �
   have inc := le_scale k (inc_lower hKp hKL)
   have hNL := index_le_of_scaled_le hK hKL
   have eF := natEq (fact_quo hNL)
-  have sS : Γ ⊢[PRAAx] S (succ k) (fact L) ≐ S k (fact L) + quo (fact L) (succ k) := by
-    have s := sum_succ' (Γ := Γ) hB k (fact L)
-    rw [inst2_h] at s
-    exact s
-  have eSs := natEq sS
+  have eSs := natEq (Harmonic.S_at_succ (Γ := Γ) k (fact L))
   exact .andI (by ipra_le sl (Prf.andE₁ ih) + sl dl with -eP)
     (by ipra_le sl (Prf.andE₂ ih) + sl inc with eP + eF - eSs)
 
