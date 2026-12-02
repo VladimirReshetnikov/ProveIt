@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.PowerDivisorPrefix
+import IPRADerivations.AnalyticNumberTheory.ConvolutionAssoc
 
 /-!
 # One row of the inversion along perfect powers (`riemann_ipra_prime_criteria_2026-11-20`, `thm:powerdivisor`)
@@ -92,8 +93,7 @@ theorem row_bt {h : PTm n} (hh : Γ ⊢[PRAAx] le one h) (N d y : PTm n) (hdN : 
 /-- Each term of the row is `G(d(e+1))`. -/
 theorem row_G {d h : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (N e y : PTm n) :
     Γ ⊢[PRAAx] Apre a (quo (quo N (pw d h)) (pw (succ e) h)) y ≐ Apre a (quo N (pw (d * succ e) h)) y := by
-  have hdp : Γ ⊢[PRAAx] pw d h ≐ succ (pred (pw d h)) :=
-    pos_of_one_le (one_le_pw' (le_congr (.eqRefl _) hd.eqSymm (by ipra_le 𝔞 (pred d))) _)
+  have hdp := Common.pos_pw hd h
   have q := quo_quo (m := N) hdp (pw_pos1 (h := h) e)
   exact congrAp2 _ (q.eqTrans (congrAp2 quoF (.eqRefl _) (pw_mul_base d (succ e) h).eqSymm)) (.eqRefl _)
 
@@ -101,19 +101,8 @@ theorem row_G {d h : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (N e y : PT
 
 /-- `sg(dq) = sg(q)` for `d ≥ 1`. -/
 theorem sg_mul_pos {d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (q : PTm n) :
-    Γ ⊢[PRAAx] sg (d * q) ≐ sg q := by
-  refine .orE (lt_or_le zero q) ?_ ?_
-  · let C : List (Fm PTm n) := lt zero q :: Γ
-    have hq : C ⊢[PRAAx] q ≐ succ (pred q) := pos_of_one_le Prf.hyp0
-    have e : C ⊢[PRAAx] d * q ≐ succ (pred (d * q) ) := by
-      refine pos_of_one_le ?_
-      have p : C ⊢[PRAAx] d * q ≐ succ (pred d * q + pred q) := by
-        ipra_lc 𝔞 q * natEq (hd.wk : C ⊢[PRAAx] _) + natEq hq
-      exact le_congr (.eqRefl _) p.eqSymm (by ipra_le 𝔞 (pred d * q + pred q))
-    exact ((congrSg e).eqTrans (sg_succ _)).eqTrans ((congrSg hq).eqTrans (sg_succ _)).eqSymm
-  · let C : List (Fm PTm n) := le q zero :: Γ
-    have hq : C ⊢[PRAAx] q ≐ zero := (monus_zero q).eqSymm.eqTrans Prf.hyp0
-    exact (congrSg (mul_eq_zero_of_right hq)).eqTrans (congrSg hq).eqSymm
+    Γ ⊢[PRAAx] sg (d * q) ≐ sg q :=
+  ConvolutionAssoc.sg_mul_pos hd q
 
 /-- Under the divisibility gate, the quotient reindexes a positive-weight summand. -/
 theorem guarded_quotient (G : PTm 2) (i d P : PTm n) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
@@ -121,9 +110,7 @@ theorem guarded_quotient (G : PTm 2) (i d P : PTm n) (hd : Γ ⊢[PRAAx] d ≐ s
       eqb (rem i d) zero * sg i * inst2 G i P := by
   refine .orE (eqb_cases (rem i d) zero) ?_ ?_
   · have z : (eqb (rem i d) zero ≐ zero) :: Γ ⊢[PRAAx] eqb (rem i d) zero ≐ zero := Prf.hyp0
-    exact (mul_eq_zero_of_left z).eqTrans
-      ((congrMul (congrMul z (.eqRefl _)) (.eqRefl _)).eqTrans
-        (mul_eq_zero_of_left (zero_mul _))).eqSymm
+    exact (mul_eq_zero_of_left z).eqTrans (mul_eq_zero_of_left (mul_eq_zero_of_left z)).eqSymm
   · have o : (eqb (rem i d) zero ≐ one) :: Γ ⊢[PRAAx] eqb (rem i d) zero ≐ one := Prf.hyp0
     have r₀ := LeanProofs.IPRA.Foundations.BoundedReflection.eq_of_eqb o
     have dv := (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.eq_of_dvd' hd.wk r₀).eqSymm
@@ -175,8 +162,7 @@ theorem row_identity {d h : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hh 
     Γ ⊢[PRAAx] Bpre a (quo N (pw d h)) h y ≐ ap2 (sumF (dmB a)) (succ N) (pairT d (pairT (pairT N h) y)) := by
   let Z : PTm n := pairT (pairT N h) y
   have hp : Γ ⊢[PRAAx] h ≐ succ (pred h) := pos_of_one_le hh
-  have hdp : Γ ⊢[PRAAx] pw d h ≐ succ (pred (pw d h)) :=
-    pos_of_one_le (one_le_pw' (le_congr (.eqRefl _) hd.eqSymm (by ipra_le 𝔞 (pred d))) _)
+  have hdp := Common.pos_pw hd h
   have hdN := Division.quo_le_self (x := N) hdp
   -- (1) the row over `e`
   have s1 := row_bt a hh N d y hdN

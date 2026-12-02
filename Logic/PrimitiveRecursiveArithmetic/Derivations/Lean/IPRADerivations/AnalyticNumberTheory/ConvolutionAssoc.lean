@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.SelbergLeibniz
+import IPRADerivations.AnalyticNumberTheory.DivisorSplit
 import IPRADerivations.Core.OrderCertificates
 
 /-!
@@ -33,6 +34,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sum_ext shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB reindex_eq)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (zero_mul_l congrEqb' congrSg)
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' pos_of_eq_mul)
+open LeanProofs.IPRA.AnalyticNumberTheory.DivisorSplit (pos_of_dvd)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
 set_option autoImplicit false
@@ -42,7 +45,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Arithmetic of quotients -/
 
 theorem pos_of_eq {t e : PTm n} (h : Γ ⊢[PRAAx] t ≐ succ e) : Γ ⊢[PRAAx] t ≐ succ (pred t) :=
-  h.eqTrans (congrSucc ((pred_succ e).eqSymm.eqTrans (congrPred h.eqSymm)))
+  pos_of_eq_succ h
 
 /-- `k mod a = k` for `k < a`. -/
 theorem rem_small {k a : PTm n} (h : Γ ⊢[PRAAx] lt k a) : Γ ⊢[PRAAx] rem k a ≐ k := by
@@ -65,6 +68,13 @@ theorem multiples_upto {Q d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
 theorem sg_pos {a : PTm n} (h : Γ ⊢[PRAAx] a ≐ succ (pred a)) : Γ ⊢[PRAAx] sg a ≐ one :=
   (congrSg h).eqTrans (sg_succ _)
 
+/-- Multiplication by a positive natural number preserves the zero test. -/
+theorem sg_mul_pos {d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (q : PTm n) :
+    Γ ⊢[PRAAx] sg (d * q) ≐ sg q := by
+  refine .orE (zero_or_succ q) ?_ ?_
+  · exact (congrSg (mul_eq_zero_of_right Prf.hyp0)).eqTrans (congrSg Prf.hyp0).eqSymm
+  · exact (sg_pos (pos_mul' hd.wk Prf.hyp0)).eqTrans (sg_pos Prf.hyp0).eqSymm
+
 theorem eqb_succ_zero (a : PTm n) : Γ ⊢[PRAAx] eqb (succ a) zero ≐ zero :=
   eqb_of_ne (.impI (succ_ne_zero Prf.hyp0))
 
@@ -76,6 +86,17 @@ variable (f g h : PTm 2)
 
 /-- `[d ∣ m]` with `d ≥ 1`. -/
 abbrev dv (d m : PTm n) : PTm n := sg d * eqb (rem m d) zero
+
+private theorem dv_zero {d m : PTm n} (hd : Γ ⊢[PRAAx] d ≐ zero) : Γ ⊢[PRAAx] dv d m ≐ zero :=
+  mul_eq_zero_of_left ((congrSg hd).eqTrans sg_zero)
+
+private theorem cv_at_zero {d m y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ zero) :
+    Γ ⊢[PRAAx] inst2 (cvB f g) d (pairT m y) ≐ zero :=
+  (cv_at f g d m y).eqTrans (mul_eq_zero_of_left (dv_zero hd))
+
+private theorem shift_dv_mul (a : PTm 2) (d m i y : PTm n) :
+    Syn.shift (dv d m * inst2 a i y) = dv (Syn.shift d) (Syn.shift m) * inst2 a (Syn.shift i) (Syn.shift y) := by
+  simp [Syn.shift, subst_inst2]
 
 /-- `(g * h)(k)` as a body over `0 = k`, `1 = y`. -/
 abbrev cvF (g h : PTm 2) : PTm 2 := ap2 (sumF (cvB g h)) (succ (var 0)) (pairT (var 0) (var 1))
@@ -91,6 +112,15 @@ theorem inst3_aT (k d z : PTm n) : inst3 (aT f g h) k d z =
     dv k (fstT z) * inst2 (cvB f g) d (pairT k (sndT z)) * inst2 h (quo (fstT z) k) (sndT z) := by
   simp only [inst3, aT, PTm.subst_mul, subst_reindex2]
   simp
+
+private theorem aT_at (k d m y : PTm n) :
+    Γ ⊢[PRAAx] inst3 (aT f g h) k d (pairT m y) ≐
+      dv k m * inst2 (cvB f g) d (pairT k y) * inst2 h (quo m k) y := by
+  rw [inst3_aT]
+  exact congrMul
+    (congrMul (congrMul (.eqRefl _) (congrEqb' (congrAp2 remF (fst_pair _ _) (.eqRefl _)) (.eqRefl _)))
+      (congrInst2 (cvB f g) (.eqRefl _) (congrPairT (.eqRefl _) (snd_pair _ _))))
+    (congrInst2 h (congrAp2 quoF (fst_pair _ _) (.eqRefl _)) (snd_pair _ _))
 
 /-- `[de ∣ m] [e ≥ 1] f(d) g(e) h(m/(de))` over `0 = e`, `1 = ⟨d, ⟨m, y⟩⟩`. -/
 def HB : PTm 2 := eqb (rem (fstT (sndT (var 1))) (fstT (var 1) * var 0)) zero * sg (var 0) *
@@ -132,10 +162,9 @@ theorem row_pt {e d m y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
     have dp := dv_prod (N := m) hd.wk he
     have qq := quo_quo (m := m) hd.wk he
     have sd : Δ ⊢[PRAAx] sg d ≐ one := sg_pos hd.wk
-    have se := sg_pos he
-    refine (congrMul (congrMul (congrMul dp.eqSymm se) (.eqRefl _)) (congrInst2 h qq.eqSymm (.eqRefl _))).eqTrans ?_
-    refine .eqTrans ?_ (congrMul (congrMul (congrMul sd.eqSymm (.eqRefl _)) (.eqRefl _))
-      (congrMul (congrMul se.eqSymm (.eqRefl _)) (.eqRefl _)))
+    refine (congrMul (congrMul (congrMul dp.eqSymm (.eqRefl _)) (.eqRefl _))
+      (congrInst2 h qq.eqSymm (.eqRefl _))).eqTrans ?_
+    refine .eqTrans ?_ (congrMul (congrMul (congrMul sd (.eqRefl _)) (.eqRefl _)) (.eqRefl _)).eqSymm
     ipra_ring
 
 /-- For `d ≥ 1`, the row `d` of `f * (g * h)` is `Σ_{e ≤ m/d} [de ∣ m] f(d) g(e) h(m/(de))`. -/
@@ -148,10 +177,8 @@ theorem lhs_row {d m y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
     (pairT d (pairT m y)) (.allI (.impI ?_))
   · refine .eqTrans ?_ sc.eqSymm
     ipra_ring
-  · rw [shift_pairT, shift_pairT, shift_pairT,
-      show Syn.shift (dv d m * inst2 f d y) = dv (Syn.shift d) (Syn.shift m) * inst2 f (Syn.shift d) (Syn.shift y) by
-        rw [← shift_inst2]; simp [Syn.shift],
-      show Syn.shift (quo m d) = quo (Syn.shift m) (Syn.shift d) by simp [Syn.shift]]
+  · simp only [shift_pairT, shift_dv_mul]
+    rw [show Syn.shift (quo m d) = quo (Syn.shift m) (Syn.shift d) by simp [Syn.shift]]
     exact row_pt f g h (shift_pos hd).wk
 
 /-! ## The right side, row by row -/
@@ -167,9 +194,8 @@ theorem rhs_row {k m y : PTm n} (hk : Γ ⊢[PRAAx] lt k (succ m)) :
     (pairT k (pairT m y)) (.allI (.impI ?_))
   · refine .eqTrans ?_ sc.eqSymm
     refine .orE (zero_or_succ k) ?_ ?_
-    · let Δ : List (Fm PTm n) := (k ≐ zero) :: Γ
-      have s0 : Δ ⊢[PRAAx] sg k ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-      exact (zero_mul_l (zero_mul_l s0 _) _).eqTrans (zero_mul_l (zero_mul_l (zero_mul_l s0 _) _) _).eqSymm
+    · have dz : (k ≐ zero) :: Γ ⊢[PRAAx] dv k m ≐ zero := dv_zero Prf.hyp0
+      exact (zero_mul_l dz _).eqTrans (zero_mul_l (zero_mul_l dz _) _).eqSymm
     · let Δ : List (Fm PTm n) := (k ≐ succ (pred k)) :: Γ
       have hk1 : Δ ⊢[PRAAx] k ≐ succ (pred k) := Prf.hyp0
       have ext : Δ ⊢[PRAAx] ap2 (sumF (cvB f g)) (succ m) (pairT k y) ≐ conv f g k y := by
@@ -182,20 +208,10 @@ theorem rhs_row {k m y : PTm n} (hk : Γ ⊢[PRAAx] lt k (succ m)) :
       refine (congrMul (.eqRefl _) (congrMul ext.eqSymm (.eqRefl _))).eqTrans ?_
       ipra_ring
   · simp only [shift_pairT]
-    rw [inst2_rowB,
-      show Syn.shift (dv k m * inst2 h (quo m k) y) =
-          dv (Syn.shift k) (Syn.shift m) * inst2 h (quo (Syn.shift m) (Syn.shift k)) (Syn.shift y) by
-        rw [show quo (Syn.shift m) (Syn.shift k) = Syn.shift (quo m k) by simp [Syn.shift], ← shift_inst2]
-        simp [Syn.shift]]
-    refine (congrInst3 (aT f g h) (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans ?_
-    rw [inst3_aT]
-    have fm : (lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        fstT (pairT (Syn.shift m) (Syn.shift y)) ≐ Syn.shift m := fst_pair _ _
-    have sy : (lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        sndT (pairT (Syn.shift m) (Syn.shift y)) ≐ Syn.shift y := snd_pair _ _
-    refine (congrMul (congrMul (congrMul (.eqRefl _) (congrEqb' (congrAp2 remF fm (.eqRefl _)) (.eqRefl _)))
-      (congrInst2 (cvB f g) (.eqRefl _) (congrPairT (.eqRefl _) sy)))
-      (congrInst2 h (congrAp2 quoF fm (.eqRefl _)) sy)).eqTrans ?_
+    rw [inst2_rowB, shift_dv_mul,
+      show Syn.shift (quo m k) = quo (Syn.shift m) (Syn.shift k) by simp [Syn.shift]]
+    refine (congrInst3 (aT f g h) (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans
+      ((aT_at f g h _ _ _ _).eqTrans ?_)
     ipra_ring
 
 /-! ## The columns -/
@@ -205,47 +221,24 @@ theorem col_pt {k d m y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
     Γ ⊢[PRAAx] inst2 (colB (aT f g h)) k (pairT d (pairT m y)) ≐
       inst2 (riB (HB f g h)) k (pairT d (pairT d (pairT m y))) := by
   rw [inst2_colB, inst2_riB]
-  refine (congrInst3 (aT f g h) (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans ?_
-  rw [inst3_aT]
-  have fm : Γ ⊢[PRAAx] fstT (pairT m y) ≐ m := fst_pair _ _
-  have sy : Γ ⊢[PRAAx] sndT (pairT m y) ≐ y := snd_pair _ _
-  refine (congrMul (congrMul (congrMul (.eqRefl _) (congrEqb' (congrAp2 remF fm (.eqRefl _)) (.eqRefl _)))
-    ((congrInst2 (cvB f g) (.eqRefl _) (congrPairT (.eqRefl _) sy)).eqTrans (cv_at f g d k y)))
-    (congrInst2 h (congrAp2 quoF fm (.eqRefl _)) sy)).eqTrans ?_
+  refine (congrInst3 (aT f g h) (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans
+    ((aT_at f g h _ _ _ _).eqTrans ?_)
+  refine (congrMul (congrMul (.eqRefl (dv k m)) (cv_at f g d k y)) (.eqRefl _)).eqTrans ?_
   have fd : Γ ⊢[PRAAx] fstT (pairT d (pairT d (pairT m y))) ≐ d := fst_pair _ _
   refine .eqTrans ?_ (congrMul (congrEqb' (congrAp2 remF (.eqRefl _) fd) (.eqRefl _))
     ((congrInst2 (HB f g h) (congrAp2 quoF (.eqRefl _) fd) (snd_pair _ _)).eqTrans (HB_at f g h _ d m y))).eqSymm
   refine .orE (eq_or_ne (rem k d) zero) ?_ ?_
-  · let Δ : List (Fm PTm n) := (rem k d ≐ zero) :: Γ
-    have hr : Δ ⊢[PRAAx] rem k d ≐ zero := Prf.hyp0
-    have er : Δ ⊢[PRAAx] eqb (rem k d) zero ≐ one := eqb_of_eq hr
-    have kq : Δ ⊢[PRAAx] k ≐ d * quo k d :=
-      (Prf.andE₁ (div_mod_at (Γ := Δ) (x := k) hd.wk)).eqTrans ((congrAdd (.eqRefl _) hr).eqTrans (add_zero _))
-    have sd : Δ ⊢[PRAAx] sg d ≐ one := sg_pos hd.wk
-    refine .orE (zero_or_succ (quo k d)) ?_ ?_
-    · let Δ' : List (Fm PTm n) := (quo k d ≐ zero) :: Δ
-      have q0 : Δ' ⊢[PRAAx] quo k d ≐ zero := Prf.hyp0
-      have k0 : Δ' ⊢[PRAAx] sg k ≐ zero :=
-        (congrSg (kq.wk.eqTrans (mul_eq_zero_of_right q0))).eqTrans sg_zero
-      have sq0 : Δ' ⊢[PRAAx] sg (quo k d) ≐ zero := (congrSg q0).eqTrans sg_zero
-      refine (zero_mul_l (zero_mul_l (zero_mul_l k0 _) _) _).eqTrans ?_
-      exact (mul_eq_zero_of_right (zero_mul_l (zero_mul_l
-        (mul_eq_zero_of_right sq0) _) _)).eqSymm
-    · let Δ' : List (Fm PTm n) := (quo k d ≐ succ (pred (quo k d))) :: Δ
-      have hq : Δ' ⊢[PRAAx] quo k d ≐ succ (pred (quo k d)) := Prf.hyp0
-      have kq' : Δ' ⊢[PRAAx] k ≐ d * quo k d := kq.wk
-      have hk : Δ' ⊢[PRAAx] k ≐ succ (pred k) := kq'.eqTrans ((pos_mul' hd.wk.wk hq).eqTrans
-        (congrSucc (congrPred kq'.eqSymm)))
-      have sk := sg_pos hk
-      have sq := sg_pos hq
-      refine (congrMul (congrMul (congrMul sk (congrEqb' (congrAp2 remF (.eqRefl _) kq') (.eqRefl _)))
-        (congrMul (congrMul sd.wk er.wk) (.eqRefl _))) (congrInst2 h (congrAp2 quoF (.eqRefl _) kq') (.eqRefl _))).eqTrans ?_
-      refine .eqTrans ?_ (congrMul er.wk (congrMul (congrMul (congrMul (.eqRefl _) sq) (.eqRefl _)) (.eqRefl _))).eqSymm
-      ipra_ring
-  · let Δ : List (Fm PTm n) := neg (rem k d ≐ zero) :: Γ
-    have e0 : Δ ⊢[PRAAx] eqb (rem k d) zero ≐ zero := eqb_of_ne Prf.hyp0
-    refine (zero_mul_l (mul_eq_zero_of_right (zero_mul_l (mul_eq_zero_of_right e0) _)) _).eqTrans ?_
-    exact (zero_mul_l e0 _).eqSymm
+  · have hr : (dvd d k :: Γ) ⊢[PRAAx] dvd d k := Prf.hyp0
+    have kq := eq_of_dvd' hd.wk hr
+    have hdv := (congrMul (sg_pos hd.wk) (eqb_of_eq hr)).eqTrans (one_mul _)
+    have sk := (congrSg kq).eqTrans (sg_mul_pos hd.wk _)
+    refine (congrMul (congrMul (congrMul sk (congrEqb' (congrAp2 remF (.eqRefl _) kq) (.eqRefl _)))
+      (congrMul hdv (.eqRefl _))) (congrInst2 h (congrAp2 quoF (.eqRefl _) kq) (.eqRefl _))).eqTrans ?_
+    refine .eqTrans ?_ (congrMul (eqb_of_eq hr) (.eqRefl _)).eqSymm
+    ipra_ring
+  · have e0 : (neg (dvd d k) :: Γ) ⊢[PRAAx] eqb (rem k d) zero ≐ zero := eqb_of_ne Prf.hyp0
+    have h0 : (neg (dvd d k) :: Γ) ⊢[PRAAx] dv d k ≐ zero := mul_eq_zero_of_right e0
+    exact (mul_eq_zero_of_left (mul_eq_zero_of_right (mul_eq_zero_of_left h0))).eqTrans (mul_eq_zero_of_left e0).eqSymm
 
 /-- Column `d ≥ 1`: `Σ_{k ≤ m} [k ∣ m][d ∣ k] f(d) g(k/d) h(m/k) = Σ_{e ≤ m/d} H(e)`. -/
 theorem col_eq {d m y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
@@ -264,20 +257,17 @@ theorem col_row (d m y : PTm n) :
   refine (congrAp2 (sumF (colB (aT f g h))) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans ?_
   refine .orE (zero_or_succ d) ?_ ?_
   · let Δ : List (Fm PTm n) := (d ≐ zero) :: Γ
-    have s0 : Δ ⊢[PRAAx] sg d ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
     have hz : Δ ⊢[PRAAx] ap2 (sumF (colB (aT f g h))) (succ m) (pairT d (pairT m y)) ≐ zero := by
-      refine (sum_congr_bounded _ (zero : PTm 2) (pairT d (pairT m y)) (pairT d (pairT m y)) (succ m)
-        (.allI (.impI ?_))).eqTrans (sum_zeroB _ _)
-      rw [show inst2 (zero : PTm 2) (var 0 : PTm (n + 1)) (Syn.shift (pairT d (pairT m y))) = zero by simp [inst2],
-        inst2_colB, shift_pairT]
-      refine (congrInst3 (aT f g h) (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans ?_
-      rw [inst3_aT]
-      have s0' : (lt (var 0) (Syn.shift (succ m)) :: Δ.map Fm.shift) ⊢[PRAAx] sg (Syn.shift d) ≐ zero := by
-        have a := (Prf.hyp0 : Δ ⊢[PRAAx] d ≐ zero).shift
-        simp only [Fm.shift, Fm.subst_eq, ConciseIPRA.PTm.subst_zero] at a
-        exact (congrSg (a.wk : (lt (var 0) (Syn.shift (succ m)) :: Δ.map Fm.shift) ⊢[PRAAx] Syn.shift d ≐ zero)).eqTrans sg_zero
-      refine zero_mul_l (mul_eq_zero_of_right ((cv_at f g _ _ _).eqTrans (zero_mul_l (zero_mul_l s0' _) _))) _
-    exact hz.eqTrans ((cv_at f (cvF g h) d m y).eqTrans (zero_mul_l (zero_mul_l s0 _) _)).eqSymm
+      refine sum_zero_of_all _ _ (.allI ?_) _
+      simp only [inst2_colB, shift_pairT]
+      refine (congrInst3 (aT f g h) (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans
+        ((aT_at f g h _ _ _ _).eqTrans ?_)
+      have hd0 : Δ.map Fm.shift ⊢[PRAAx] Syn.shift d ≐ zero := by
+        have hd' := (Prf.hyp0 : Δ ⊢[PRAAx] d ≐ zero).shift
+        simp only [Fm.shift, Fm.subst_eq, ConciseIPRA.PTm.subst_zero] at hd'
+        exact hd'
+      exact mul_eq_zero_of_left (mul_eq_zero_of_right (cv_at_zero f g hd0))
+    exact hz.eqTrans (cv_at_zero f (cvF g h) Prf.hyp0).eqSymm
   · let Δ : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
     have hd : Δ ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
     exact (col_eq f g h hd).eqTrans (lhs_row f g h hd).eqSymm
@@ -289,14 +279,14 @@ theorem conv_assoc (m y : PTm n) :
       ap2 (sumF (oB (aT f g h))) (succ m) (pairT (succ m) (pairT m y)) := by
     refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
     simp only [shift_pairT]
-    rw [show Syn.shift (succ m) = succ (Syn.shift m) by simp [Syn.shift]]
+    rw [shift_succ'']
     have hk : (lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (succ (Syn.shift m)) := by
-      rw [show succ (Syn.shift m) = Syn.shift (succ m) by simp [Syn.shift]]; exact Prf.hyp0
+      simpa only [shift_succ''] using (Prf.hyp0 : (lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift (succ m)))
     exact rhs_row f g h hk
   have l : Γ ⊢[PRAAx] ap2 (sumF (pB (aT f g h))) (succ m) (pairT (succ m) (pairT m y)) ≐ conv f (cvF g h) m y := by
     refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
     simp only [shift_pairT]
-    rw [show Syn.shift (succ m) = succ (Syn.shift m) by simp [Syn.shift]]
+    rw [shift_succ'']
     exact col_row f g h _ _ _
   exact (r.eqTrans ((fubini (aT f g h) (succ m) (succ m) (pairT m y)).eqTrans l)).eqSymm
 
@@ -314,28 +304,14 @@ theorem lamL_pt {d m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
       inst2 (cvB (lamF w) (cvF (lamF w) one)) d (pairT m y) := by
   refine (cv_at _ _ _ _ _).eqTrans (.eqTrans ?_ (cv_at _ _ _ _ _).eqSymm)
   rw [inst2_DwB, inst2_cvF, show inst2 (one : PTm 2) (quo m d) y = one by simp [inst2]]
-  refine .orE (zero_or_succ d) ?_ ?_
-  · let Δ : List (Fm PTm n) := (d ≐ zero) :: Γ
-    have s0 : Δ ⊢[PRAAx] sg d ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    exact (zero_mul_l (zero_mul_l s0 _) _).eqTrans (zero_mul_l (zero_mul_l s0 _) _).eqSymm
-  · let Δ : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
-    have hd : Δ ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
-    refine .orE (eq_or_ne (rem m d) zero) ?_ ?_
-    · let Δ' : List (Fm PTm n) := (rem m d ≐ zero) :: Δ
-      have hr : Δ' ⊢[PRAAx] rem m d ≐ zero := Prf.hyp0
-      have mq : Δ' ⊢[PRAAx] m ≐ d * quo m d :=
-        (Prf.andE₁ (div_mod_at (Γ := Δ') (x := m) hd.wk)).eqTrans ((congrAdd (.eqRefl _) hr).eqTrans (add_zero _))
-      have hq : Δ' ⊢[PRAAx] quo m d ≐ succ (pred (quo m d)) := by
-        refine .orE (zero_or_succ (quo m d)) ?_ Prf.hyp0
-        refine .botE _ (succ_ne_zero (a := pred m) ?_)
-        have q0 : ((quo m d ≐ zero) :: Δ') ⊢[PRAAx] quo m d ≐ zero := Prf.hyp0
-        exact (hm.wk.wk.wk.eqSymm.eqTrans (mq.wk.eqTrans (mul_eq_zero_of_right q0)))
-      refine congrMul (.eqRefl _) (congrMul (.eqRefl _) ?_)
-      exact ((mul_comm _ _).eqTrans (one_mul _)).eqTrans (lam_conv_one w hq).eqSymm
-    · let Δ' : List (Fm PTm n) := neg (rem m d ≐ zero) :: Δ
-      have e0 : Δ' ⊢[PRAAx] sg d * eqb (rem m d) zero ≐ zero :=
-        mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)
-      exact (zero_mul_l e0 _).eqTrans (zero_mul_l e0 _).eqSymm
+  refine .orE (eq_or_ne (rem m d) zero) ?_ ?_
+  · have hd : (dvd d m :: Γ) ⊢[PRAAx] dvd d m := Prf.hyp0
+    have hq := pos_of_eq_mul hm.wk (eq_of_dvd' (pos_of_dvd hm.wk hd) hd)
+    refine congrMul (.eqRefl _) (congrMul (.eqRefl _) ?_)
+    exact ((mul_comm _ _).eqTrans (one_mul _)).eqTrans (lam_conv_one w hq).eqSymm
+  · have hr : (neg (dvd d m) :: Γ) ⊢[PRAAx] neg (dvd d m) := Prf.hyp0
+    have e0 : (neg (dvd d m) :: Γ) ⊢[PRAAx] dv d m ≐ zero := mul_eq_zero_of_right (eqb_of_ne hr)
+    exact (zero_mul_l e0 _).eqTrans (zero_mul_l e0 _).eqSymm
 
 /-- `(Λ_w * L_w)(m) = ((Λ_w * Λ_w) * 𝟏)(m)` for `m ≥ 1`. -/
 theorem lam_conv_L {m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
