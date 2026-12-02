@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.Primes
 import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Nat.Factorial.Basic
 import IPRADerivations.AnalyticNumberTheory.Riemann.StandardReading
 
 /-!
@@ -116,10 +118,11 @@ theorem holds_lt {k : Nat} (s t : PTm k) (e : Fin k → Nat) :
   rw [lt, holds_le, eval_succ]
   rfl
 
-@[simp] theorem eval_rem {k : Nat} (s t : PTm k) (e : Fin k → Nat) (h : 0 < termValue t e) :
-    termValue (rem s t) e = termValue s e % termValue t e := by
-  change termValue (ap2 remF s t) e = _
-  rw [eval_ap2]
+private theorem eval_divmod {k : Nat} (s t : PTm k) (e : Fin k → Nat) (h : 0 < termValue t e) :
+    termValue (quo s t) e = termValue s e / termValue t e ∧
+      termValue (rem s t) e = termValue s e % termValue t e := by
+  change termValue (ap2 quoF s t) e = _ ∧ termValue (ap2 remF s t) e = _
+  rw [eval_ap2, eval_ap2]
   generalize termValue s e = x
   generalize termValue t e = y at h ⊢
   cases y with
@@ -136,10 +139,23 @@ theorem holds_lt {k : Nat} (s t : PTm k) (e : Fin k → Nat) :
     change termValue (rem (var 0) (succ (var 1))) v < d + 1 at bounded
     change x = (d+1) * termValue (quo (var 0) (succ (var 1))) v +
       termValue (rem (var 0) (succ (var 1))) v at value
-    calc
-      _ = termValue (rem (var 0) (succ (var 1))) v := (eval_ap2 remF _ _ v).symm
-      _ = x % (d + 1) := by
-        rw [value, Nat.mul_add_mod, Nat.mod_eq_of_lt bounded]
+    constructor
+    · calc
+        _ = termValue (quo (var 0) (succ (var 1))) v := (eval_ap2 quoF _ _ v).symm
+        _ = x / (d + 1) := by
+          rw [value, Nat.mul_add_div (Nat.succ_pos d), Nat.div_eq_of_lt bounded, Nat.add_zero]
+    · calc
+        _ = termValue (rem (var 0) (succ (var 1))) v := (eval_ap2 remF _ _ v).symm
+        _ = x % (d + 1) := by
+          rw [value, Nat.mul_add_mod, Nat.mod_eq_of_lt bounded]
+
+@[simp] theorem eval_quo {k : Nat} (s t : PTm k) (e : Fin k → Nat) (h : 0 < termValue t e) :
+    termValue (quo s t) e = termValue s e / termValue t e :=
+  (eval_divmod s t e h).1
+
+@[simp] theorem eval_rem {k : Nat} (s t : PTm k) (e : Fin k → Nat) (h : 0 < termValue t e) :
+    termValue (rem s t) e = termValue s e % termValue t e :=
+  (eval_divmod s t e h).2
 
 @[simp] theorem eval_shift {k : Nat} (s : PTm k) (e : Fin k → Nat) (x : Nat) :
     termValue (Syn.shift s) (Fin.cases x e) = termValue s e := by
@@ -190,5 +206,20 @@ theorem eval_sumF {k : Nat} (C : PTm 2) (N z : PTm k) (e : Fin k → Nat) :
       termValue (ap2 (sumF C) (var 0) (var 1) + inst2 C (var 0) (var 1)) ![n,y] at h
     simpa only [eval_ap2, eval_add, eval_succ, eval_var, eval_inst2, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.head_cons, Finset.sum_range_succ, ih] using h
+
+/-- Read the compiled factorial, whose auxiliary argument does not affect the value. -/
+theorem eval_factF {k : Nat} (s t : PTm k) (e : Fin k → Nat) :
+    termValue (ap2 factF s t) e = (termValue s e).factorial := by
+  rw [eval_ap2]
+  generalize termValue t e = y
+  generalize termValue s e = n
+  induction n with
+  | zero =>
+    have h := eval_eq (fun _ : Fin 1 => y) (fact_zero (var 0 : PTm 1))
+    simpa only [eval_ap2, eval_var, eval_zero, eval_succ, Nat.factorial_zero] using h
+  | succ n ih =>
+    have h := eval_eq (![n,y]) (fact_succ (var 0 : PTm 2) (var 1))
+    simpa only [eval_ap2, eval_var, eval_succ, eval_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.head_cons, Nat.factorial_succ, Nat.mul_comm (n + 1), ih] using h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardArithmetic
