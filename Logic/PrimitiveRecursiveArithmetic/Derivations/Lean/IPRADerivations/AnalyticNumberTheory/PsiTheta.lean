@@ -40,38 +40,26 @@ theorem pe_le {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     Γ ⊢[PRAAx] le (pw p (val p (lcmu N))) N :=
   le_congr ((congrMul (sg_of_pos he) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _) (Prf.andE₁ (lcm_valuation hp N))
 
+private theorem val_le_of_lt_pow {p N c : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] lt N (pw p (succ c))) : Γ ⊢[PRAAx] le (val p (lcmu N)) c := by
+  refine .orE (lt_or_le c (val p (lcmu N))) ?_ Prf.hyp0
+  let Δ : List (Fm PTm n) := lt c (val p (lcmu N)) :: Γ
+  have hc : Δ ⊢[PRAAx] le (succ c) (val p (lcmu N)) := Prf.hyp0
+  have he := pos_of_one_le (le_trans (Common.one_le_succ c) hc)
+  have hp1 := pos_of_one_le (le_trans (le_succ_self one) (prime_two (Γ := Δ) hp.wk))
+  exact le_lt_absurd _ (le_trans (pw_le_exp hp1 hc) (pe_le hp.wk he)) h.wk
+
 theorem v_tail {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hNp : Γ ⊢[PRAAx] lt N p) :
-    Γ ⊢[PRAAx] val p (lcmu N) ≐ zero := by
-  refine .orE (zero_or_succ (val p (lcmu N))) Prf.hyp0 ?_
-  have hs : ((val p (lcmu N) ≐ succ (pred (val p (lcmu N)))) :: Γ) ⊢[PRAAx]
-      val p (lcmu N) ≐ succ (pred (val p (lcmu N))) := Prf.hyp0
-  have a := le_trans (le_base_pw (Order.zero_lt_of_eq_succ hs)) (pe_le hp.wk hs)
-  exact lt_irrefl _ _ (lt_of_lt_of_le hNp.wk a)
+    Γ ⊢[PRAAx] val p (lcmu N) ≐ zero :=
+  le_antisymm (val_le_of_lt_pow hp (lt_congr (.eqRefl _) (pw_one p).eqSymm hNp)) (zero_le _)
 
 theorem v_mid {p N r : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hrp : Γ ⊢[PRAAx] le (succ r) p)
-    (hr : Γ ⊢[PRAAx] lt N (succ r * succ r)) : Γ ⊢[PRAAx] le (val p (lcmu N)) one := by
-  refine .orE (lt_or_le one (val p (lcmu N))) ?_ Prf.hyp0
-  let Θ : List (Fm PTm n) := lt one (val p (lcmu N)) :: Γ
-  have h2 : Θ ⊢[PRAAx] le two (val p (lcmu N)) := Prf.hyp0
-  have hs : Θ ⊢[PRAAx] val p (lcmu N) ≐ succ (pred (val p (lcmu N))) :=
-    pos_of_one_le (le_trans (le_succ_self one) h2)
-  have hp1 : Θ ⊢[PRAAx] p ≐ succ (pred p) := pos_of_one_le (le_trans (le_succ_self one) (prime_two hp.wk))
-  have e2 : Θ ⊢[PRAAx] pw p two ≐ p * p := Common.pw_two p
-  have a := le_trans (mul_le2 hrp.wk hrp.wk)
-    (le_trans (le_congr e2 (.eqRefl _) (pw_le_exp hp1 h2)) (pe_le hp.wk hs))
-  exact lt_irrefl _ _ (lt_of_lt_of_le hr.wk a)
+    (hr : Γ ⊢[PRAAx] lt N (succ r * succ r)) : Γ ⊢[PRAAx] le (val p (lcmu N)) one :=
+  val_le_of_lt_pow hp (lt_of_lt_of_le hr (le_congr (.eqRefl _) (Common.pw_two p).eqSymm (mul_le2 hrp hrp)))
 
 theorem v_low {p N L : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hL : Γ ⊢[PRAAx] lt N (pw two (succ L))) :
-    Γ ⊢[PRAAx] le (val p (lcmu N)) L := by
-  refine .orE (lt_or_le L (val p (lcmu N))) ?_ Prf.hyp0
-  let Θ : List (Fm PTm n) := lt L (val p (lcmu N)) :: Γ
-  have h1 : Θ ⊢[PRAAx] le (succ L) (val p (lcmu N)) := Prf.hyp0
-  have hs : Θ ⊢[PRAAx] val p (lcmu N) ≐ succ (pred (val p (lcmu N))) :=
-    pos_of_one_le (le_trans (Order.succ_le_succ (zero_le _)) h1)
-  have p2 : Θ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := pos_of_one_le (le_succ_self one)
-  have a := le_trans (pw_le_exp p2 h1)
-    (le_trans (pw_le_pw (val p (lcmu N)) (prime_two hp.wk)) (pe_le hp.wk hs))
-  exact lt_irrefl _ _ (lt_of_lt_of_le hL.wk a)
+    Γ ⊢[PRAAx] le (val p (lcmu N)) L :=
+  val_le_of_lt_pow hp (lt_of_lt_of_le hL (pw_le_pw (succ L) (prime_two hp)))
 
 theorem le_lcmu (N : PTm n) : Γ ⊢[PRAAx] le N (lcmu N) := by
   refine .orE (zero_or_succ N) ?_ ?_
