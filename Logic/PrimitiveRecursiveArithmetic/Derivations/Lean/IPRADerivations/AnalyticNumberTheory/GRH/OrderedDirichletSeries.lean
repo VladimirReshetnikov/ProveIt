@@ -1,8 +1,11 @@
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SumIntegralComparisons
 import Mathlib.NumberTheory.LSeries.ZMod
+import Mathlib.Data.Nat.Sqrt
 
 /-!
 # Ordered Dirichlet series on the positive half-plane
@@ -15,7 +18,7 @@ have zero sum over one period.
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrderedDirichletSeries
 
-open Complex Filter Finset Set Topology
+open Complex Filter Finset MeasureTheory Set Topology
 
 private noncomputable def weight (n : ℕ) (s : ℂ) : ℂ :=
   ((n : ℝ) + 1 : ℝ) ^ (-s)
@@ -136,28 +139,32 @@ theorem sum_range_natCast_eq_sum {q : ℕ} [NeZero q] (Φ : ZMod q → ℂ) :
     ∑ n ∈ range q, Φ n = ∑ x : ZMod q, Φ x :=
   (Fin.sum_univ_eq_sum_range (fun n => Φ n) q).symm.trans ((residueEquiv q).sum_comp Φ)
 
+private theorem coeffSum_period {q : ℕ} [NeZero q] (Φ : ZMod q → ℂ)
+    (hΦ : ∑ x : ZMod q, Φ x = 0) : coeffSum (Φ ·) q = 0 := by
+  have h := sum_range_natCast_eq_sum Φ
+  have heq := sum_range_succ' (fun i : ℕ => Φ i) q
+  rw [sum_range_succ, Nat.cast_zero] at heq
+  change (∑ i ∈ range q, Φ i) + Φ q = coeffSum (Φ ·) q + Φ 0 at heq
+  rw [ZMod.natCast_self, h, hΦ, zero_add] at heq
+  exact add_right_cancel (heq.symm.trans (zero_add (Φ 0)).symm)
+
+private theorem coeffSum_add_period {q : ℕ} [NeZero q] (Φ : ZMod q → ℂ)
+    (hΦ : ∑ x : ZMod q, Φ x = 0) (k : ℕ) : coeffSum (Φ ·) (q + k) = coeffSum (Φ ·) k := by
+  change (∑ i ∈ range (q + k), Φ ((i + 1 : ℕ) : ZMod q)) = _
+  rw [sum_range_add]
+  change coeffSum (Φ ·) q + (∑ i ∈ range k, Φ ((q + i + 1 : ℕ) : ZMod q)) = _
+  rw [coeffSum_period Φ hΦ, zero_add, coeffSum]
+  refine sum_congr rfl (fun i _ => ?_)
+  rw [Nat.cast_add, Nat.cast_add, ZMod.natCast_self, zero_add, Nat.cast_add]
+
 private theorem coeffSum_norm_le {q : ℕ} [NeZero q] (Φ : ZMod q → ℂ) (B : ℝ)
     (hΦ : ∑ x : ZMod q, Φ x = 0) (hB : ∀ x, ‖Φ x‖ ≤ B) (n : ℕ) :
     ‖coeffSum (Φ ·) n‖ ≤ q * B := by
-  have hperiod : coeffSum (Φ ·) q = 0 := by
-    have h := sum_range_natCast_eq_sum Φ
-    have heq := sum_range_succ' (fun i : ℕ => Φ i) q
-    rw [sum_range_succ, Nat.cast_zero] at heq
-    change (∑ i ∈ range q, Φ i) + Φ q = coeffSum (Φ ·) q + Φ 0 at heq
-    rw [ZMod.natCast_self, h, hΦ, zero_add] at heq
-    exact add_right_cancel (heq.symm.trans (zero_add (Φ 0)).symm)
-  have hshift (k : ℕ) : coeffSum (Φ ·) (q + k) = coeffSum (Φ ·) k := by
-    change (∑ i ∈ range (q + k), Φ ((i + 1 : ℕ) : ZMod q)) = _
-    rw [sum_range_add]
-    change coeffSum (Φ ·) q + (∑ i ∈ range k, Φ ((q + i + 1 : ℕ) : ZMod q)) = _
-    rw [hperiod, zero_add, coeffSum]
-    refine sum_congr rfl (fun i _ => ?_)
-    rw [Nat.cast_add, Nat.cast_add, ZMod.natCast_self, zero_add, Nat.cast_add]
   induction n using Nat.strongRecOn with
   | ind n ih =>
     by_cases hq : q ≤ n
     · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hq
-      rw [hshift]
+      rw [coeffSum_add_period Φ hΦ]
       exact ih _ (by have := Nat.pos_of_ne_zero (NeZero.ne q); omega)
     · calc
         ‖coeffSum (Φ ·) n‖ ≤ ∑ i ∈ range n, ‖Φ ((i + 1 : ℕ) : ZMod q)‖ := norm_sum_le _ _
@@ -191,5 +198,90 @@ theorem tendsto_LFunction {q : ℕ} [NeZero q] (Φ : ZMod q → ℂ) (B : ℝ)
     (show (2 : ℂ) ∈ H by norm_num [H]) hEq hs
   rw [← he]
   exact tendsto_prefix hbound hs
+
+private theorem coeffSum_zero_of_dvd {q : ℕ} [NeZero q] (Φ : ZMod q → ℂ)
+    (hΦ : ∑ x : ZMod q, Φ x = 0) {N : ℕ} (hN : q ∣ N) : coeffSum (Φ ·) N = 0 := by
+  obtain ⟨n, rfl⟩ := hN
+  induction n with
+  | zero => simp [coeffSum]
+  | succ n ih =>
+    rw [Nat.mul_succ, Nat.add_comm, coeffSum_add_period Φ hΦ, ih]
+
+private theorem finite_abel_period {q : ℕ} [NeZero q] (Φ : ZMod q → ℂ)
+    (hΦ : ∑ x : ZMod q, Φ x = 0) (s : ℂ) {N : ℕ} (hN : q ∣ N) :
+    (∑ i ∈ range N, LSeries.term (Φ ·) s (i + 1)) = ∑ i ∈ range N, abelTerm (Φ ·) i s := by
+  rw [finite_abel, coeffSum_zero_of_dvd Φ hΦ hN, zero_mul, add_zero]
+
+/-- Quantitative finite truncation for mean-zero periodic coefficients at two whole periods. -/
+theorem norm_prefix_sub_prefix_le_of_dvd {q : ℕ} [NeZero q] (Φ : ZMod q → ℂ) (C : ℝ)
+    (hΦ : ∑ x : ZMod q, Φ x = 0) (hC : ∀ x, ‖Φ x‖ ≤ C) {s : ℂ} {δ B : ℝ}
+    (hδ : 0 < δ) (hs : δ ≤ s.re) (hB : ‖s‖ ≤ B) {N M : ℕ} (hN : 0 < N) (hNM : N ≤ M)
+    (hNq : q ∣ N) (hMq : q ∣ M) :
+    ‖(∑ i ∈ range M, LSeries.term (Φ ·) s (i + 1)) - ∑ i ∈ range N, LSeries.term (Φ ·) s (i + 1)‖ ≤
+      ((q : ℝ) * C * B) * ((N : ℝ)^(-δ) / δ) := by
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
+  have hpow : -δ - 1 < -1 := by linarith
+  have hanti : AntitoneOn (fun x : ℝ => x ^ (-δ - 1)) (Icc (N : ℝ) (M : ℝ)) := by
+    intro x hx y _ hxy
+    exact Real.rpow_le_rpow_of_nonpos (hNpos.trans_le hx.1) hxy (by linarith)
+  have hint : IntegrableOn (fun x : ℝ => x ^ (-δ - 1)) (Ioi (N : ℝ)) :=
+    integrableOn_Ioi_rpow_of_lt hpow hNpos
+  have hnonneg (x : ℝ) (hx : x ∈ Ioi (N : ℝ)) : 0 ≤ x ^ (-δ - 1) :=
+    Real.rpow_nonneg (hNpos.trans hx).le _
+  rw [finite_abel_period Φ hΦ s hMq, finite_abel_period Φ hΦ s hNq, ← sum_Ico_eq_sub _ hNM]
+  calc
+    _ ≤ ∑ i ∈ Finset.Ico N M, ‖abelTerm (Φ ·) i s‖ := norm_sum_le _ _
+    _ ≤ ∑ i ∈ Finset.Ico N M, ((q : ℝ) * C * B) * ((i : ℝ) + 1)^(-δ - 1) :=
+      sum_le_sum fun i _ => norm_abel_le (coeffSum_norm_le Φ C hΦ hC) hδ i hs hB
+    _ ≤ ((q : ℝ) * C * B) * (∫ x in Ioi (N : ℝ), x^(-δ - 1)) := by
+      rw [← mul_sum]
+      have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
+      have hB0 : 0 ≤ B := (norm_nonneg _).trans hB
+      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+      simpa only [Nat.cast_add, Nat.cast_one] using hanti.sum_Ico_le_integral hint hnonneg
+    _ = _ := by
+      rw [integral_Ioi_rpow_of_lt hpow hNpos, show -δ - 1 + 1 = -δ by ring, div_neg, neg_div, neg_neg]
+
+/-- Quantitative truncation of the named L-function at a positive multiple of the period. -/
+theorem norm_LFunction_sub_prefix_le_of_dvd {q : ℕ} [NeZero q] (Φ : ZMod q → ℂ) (C : ℝ)
+    (hΦ : ∑ x : ZMod q, Φ x = 0) (hC : ∀ x, ‖Φ x‖ ≤ C) {s : ℂ} {δ B : ℝ}
+    (hδ : 0 < δ) (hs : δ ≤ s.re) (hB : ‖s‖ ≤ B) {N : ℕ} (hN : 0 < N) (hNq : q ∣ N) :
+    ‖ZMod.LFunction Φ s - ∑ i ∈ range N, LSeries.term (Φ ·) s (i + 1)‖ ≤
+      ((q : ℝ) * C * B) * ((N : ℝ)^(-δ) / δ) := by
+  let cutoff (n : ℕ) := N + q * n
+  have hcut : Tendsto cutoff atTop atTop := by
+    refine tendsto_atTop_mono (fun n => ?_) tendsto_id
+    have hq : 1 ≤ q := Nat.pos_of_ne_zero (NeZero.ne q)
+    exact (by simpa using Nat.mul_le_mul_right n hq : n ≤ q*n).trans (Nat.le_add_left _ _)
+  have hlim := ((tendsto_LFunction Φ C hΦ hC (hδ.trans_le hs)).comp hcut).sub_const
+    (∑ i ∈ range N, LSeries.term (Φ ·) s (i + 1))
+  refine le_of_tendsto hlim.norm (Eventually.of_forall (fun n => ?_))
+  exact norm_prefix_sub_prefix_le_of_dvd Φ C hΦ hC hδ hs hB hN (Nat.le_add_right _ _) hNq
+    (dvd_add hNq (dvd_mul_right _ _))
+
+/-- The half-plane `Re s ≥ 1/2` admits one inverse-square-root error budget. -/
+theorem norm_LFunction_sub_prefix_le_half {q : ℕ} [NeZero q] (Φ : ZMod q → ℂ)
+    (hΦ : ∑ x : ZMod q, Φ x = 0) (hΦb : ∀ x, ‖Φ x‖ ≤ 1) {s : ℂ} {B : ℝ}
+    (hs : 1/2 ≤ s.re) (hB : ‖s‖ ≤ B) {N : ℕ} (hN : 0 < N) (hNq : q ∣ N) :
+    ‖ZMod.LFunction Φ s - ∑ i ∈ range N, LSeries.term (Φ ·) s (i + 1)‖ ≤
+      2 * q * B / Real.sqrt N := by
+  have h := norm_LFunction_sub_prefix_le_of_dvd Φ 1 hΦ hΦb (by norm_num : (0 : ℝ) < 1/2)
+    hs hB hN hNq
+  convert h using 1
+  rw [Real.rpow_neg (Nat.cast_nonneg _), ← Real.sqrt_eq_rpow]
+  ring
+
+/-- The whole-period bound with the integer square root, so the denominator is rationally computable. -/
+theorem norm_LFunction_sub_prefix_le_natSqrt {q : ℕ} [NeZero q] (Φ : ZMod q → ℂ)
+    (hΦ : ∑ x : ZMod q, Φ x = 0) (hΦb : ∀ x, ‖Φ x‖ ≤ 1) {s : ℂ} {B : ℝ}
+    (hs : 1/2 ≤ s.re) (hB : ‖s‖ ≤ B) {N : ℕ} (hN : 0 < N) (hNq : q ∣ N) :
+    ‖ZMod.LFunction Φ s - ∑ i ∈ range N, LSeries.term (Φ ·) s (i + 1)‖ ≤
+      2 * q * B / (N.sqrt : ℝ) := by
+  have hroot : (N.sqrt : ℝ) ≤ Real.sqrt N :=
+    (Real.le_sqrt (by positivity) (by positivity)).2 (by exact_mod_cast Nat.sqrt_le' N)
+  have hrootPos : 0 < (N.sqrt : ℝ) := by exact_mod_cast Nat.sqrt_pos.mpr hN
+  have hB0 := (norm_nonneg _).trans hB
+  exact (norm_LFunction_sub_prefix_le_half Φ hΦ hΦb hs hB hN hNq).trans
+    (div_le_div_of_nonneg_left (by positivity) hrootPos hroot)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrderedDirichletSeries
