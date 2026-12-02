@@ -57,16 +57,14 @@ theorem any_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
       (le (succ zero) (aggAt .someBit body (var 0) ws) ⟶
         (lt (witAt body (var 0) ws) (var 0) ⋏ le (succ zero) (bodyAt body (witAt body (var 0) ws) ws)))
   have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, witAt, aggAt, bodyAt, Fm.subst_and, Fm.subst_imp, subst_le, subst_lt,
-      subst_cases_app, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
+    simp only [P, ws, witAt, subst_aggAt, subst_bodyAt, Fm.subst_and, Fm.subst_imp, subst_le, subst_lt, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
       Syn.inst_zero, Syn.subst_inst_shift]
     refine .andI (le_congr (agg_zero_maximum (witBody body) w).eqSymm (.eqRefl _) (le_refl _)) ?_
     refine .impI ?_
     exact lt_irrefl zero _ (le_congr (.eqRefl _) (agg_zero_someBit body w) Prf.hyp0)
   have step : P :: Γ.map Fm.shift ⊢[PRAAx]
       lt (var 0) (Syn.shift J) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, witAt, aggAt, bodyAt, Fm.subst_and, Fm.subst_imp, subst_le, subst_lt,
-      subst_cases_app, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
+    simp only [P, ws, witAt, subst_aggAt, subst_bodyAt, Fm.subst_and, Fm.subst_imp, subst_le, subst_lt, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
       Syn.repl_zero, subst_repl_shift]
     refine .impI ?_
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift
@@ -110,9 +108,8 @@ theorem any_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
       · exact lt_congr eM.wk.eqSymm (.eqRefl _) (le_refl _)
       · exact le_congr (.eqRefl _) (bodyAt_congr body ws eM.wk).eqSymm
           (Common.one_le_of_pos hb.wk)
-  have h := qfIndAtMost (P := P) (le_refl J) ⟨trivial, trivial, trivial, trivial⟩ base step
-  simp only [P, ws, witAt, aggAt, bodyAt, Fm.subst_and, Fm.subst_imp, subst_le, subst_lt,
-    subst_cases_app, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
+  have h := qfIndUpTo J (P := P) ⟨trivial, trivial, trivial, trivial⟩ base step
+  simp only [P, ws, witAt, subst_aggAt, subst_bodyAt, Fm.subst_and, Fm.subst_imp, subst_le, subst_lt, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
     Syn.inst_zero, Syn.subst_inst_shift] at h
   exact .impE (Prf.andE₂ h) hany
 

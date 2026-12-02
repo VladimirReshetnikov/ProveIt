@@ -11,7 +11,7 @@ gives their logical reading inside iPRA, for any compiled body and environment:
 * `all_intro`: if every `body(i)` below `J` is positive, the test is `1`;
 * `any_intro`: one positive `body(i)` with `i < J` makes `anyTo_{i < J} body(i)` equal to `1`.
 
-Each is one bounded induction (`Core/BoundedSums.qfIndAtMost`) on the running value, with the
+Each is one bounded induction (`Core/BoundedSums.qfIndUpTo`) on the running value, with the
 index `i` carried as a shifted parameter. Premises about the body at the counter are stated in the
 shifted context, as in `GRH/ProductBounds.agg_prod_le`.
 -/
@@ -79,13 +79,13 @@ theorem all_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
     (aggAt .everyBit body (var 0) ws ≐ succ zero) ⟶
       (lt (Syn.shift i) (var 0) ⟶ le (succ zero) (bodyAt body (Syn.shift i) ws))
   have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, aggAt, bodyAt, Fm.subst_imp, Fm.subst_eq, subst_le, subst_lt, subst_cases_app,
+    simp only [P, ws, subst_aggAt, subst_bodyAt, Fm.subst_imp, Fm.subst_eq, subst_le, subst_lt,
       ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero,
       Syn.subst_inst_shift]
     exact .impI (.impI (lt_zero_absurd _ Prf.hyp0))
   have step : P :: Γ.map Fm.shift ⊢[PRAAx]
       lt (var 0) (Syn.shift J) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, aggAt, bodyAt, Fm.subst_imp, Fm.subst_eq, subst_le, subst_lt, subst_cases_app,
+    simp only [P, ws, subst_aggAt, subst_bodyAt, Fm.subst_imp, Fm.subst_eq, subst_le, subst_lt,
       ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero,
       subst_repl_shift]
     refine .impI (.impI (.impI ?_))
@@ -100,8 +100,8 @@ theorem all_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
     refine .orE (Order.lt_succ_cases hlt) ?_ ?_
     · exact .impE (.impE ih.wk read.andE₁.wk) Prf.hyp0
     · exact le_congr (.eqRefl _) (bodyAt_congr body ws Prf.hyp0).eqSymm read.andE₂.wk
-  have h := qfIndAtMost (P := P) (le_refl J) ⟨trivial, trivial, trivial⟩ base step
-  simp only [P, ws, aggAt, bodyAt, Fm.subst_imp, Fm.subst_eq, subst_le, subst_lt, subst_cases_app,
+  have h := qfIndUpTo J (P := P) ⟨trivial, trivial, trivial⟩ base step
+  simp only [P, ws, subst_aggAt, subst_bodyAt, Fm.subst_imp, Fm.subst_eq, subst_le, subst_lt,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero,
     Syn.subst_inst_shift] at h
   exact .impE (.impE h hall) hi
@@ -114,12 +114,12 @@ theorem all_intro {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
   let ws : Fin ctx.length → PTm (k + 1) := fun l => Syn.shift (w l)
   let P : Fm PTm (k + 1) := aggAt .everyBit body (var 0) ws ≐ succ zero
   have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ,
+    simp only [P, ws, subst_aggAt, Fm.subst_eq, ConciseIPRA.PTm.subst_succ,
       ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
     exact agg_zero_everyBit body w
   have step : P :: Γ.map Fm.shift ⊢[PRAAx]
       lt (var 0) (Syn.shift J) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ,
+    simp only [P, ws, subst_aggAt, Fm.subst_eq, ConciseIPRA.PTm.subst_succ,
       ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     refine .impI ?_
     have ih : (lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
@@ -129,8 +129,8 @@ theorem all_intro {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
       hf.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))
     exact (agg_all_succ body (var 0) ws).eqTrans
       ((congrMul ih (sg_of_pos hb)).eqTrans (one_mul _))
-  have h := qfIndAtMost (P := P) (le_refl J) trivial base step
-  simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ,
+  have h := qfIndUpTo J (P := P) trivial base step
+  simp only [P, ws, subst_aggAt, Fm.subst_eq, ConciseIPRA.PTm.subst_succ,
     ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
   exact h
 
@@ -143,16 +143,15 @@ theorem any_intro {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
   let ws : Fin ctx.length → PTm (k + 1) := fun l => Syn.shift (w l)
   let P : Fm PTm (k + 1) := lt (Syn.shift i) (var 0) ⟶ (aggAt .someBit body (var 0) ws ≐ succ zero)
   have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, aggAt, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_cases_app,
+    simp only [P, ws, subst_aggAt, Fm.subst_imp, Fm.subst_eq, subst_lt,
       ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero,
       Syn.subst_inst_shift]
     exact .impI (lt_zero_absurd _ Prf.hyp0)
   have hbs : Γ.map Fm.shift ⊢[PRAAx] le (succ zero) (bodyAt body (Syn.shift i) ws) := by
-    simpa only [Syn.shift, ws, bodyAt, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-      subst_cases_app] using Order.shift_one_le hb
+    simpa only [Syn.shift, ws, subst_bodyAt, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using Order.shift_one_le hb
   have step : P :: Γ.map Fm.shift ⊢[PRAAx]
       lt (var 0) (Syn.shift J) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, aggAt, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_cases_app,
+    simp only [P, ws, subst_aggAt, Fm.subst_imp, Fm.subst_eq, subst_lt,
       ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero,
       subst_repl_shift]
     refine .impI (.impI ?_)
@@ -170,8 +169,8 @@ theorem any_intro {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
       have he : ((Syn.shift i ≐ var 0) :: Δ) ⊢[PRAAx] Syn.shift i ≐ var 0 := Prf.hyp0
       have hb' := le_congr (.eqRefl _) (bodyAt_congr body ws he) hbs.wk.wk.wk.wk
       exact le_trans hb' (le_add_left _ _)
-  have h := qfIndAtMost (P := P) (le_refl J) ⟨trivial, trivial⟩ base step
-  simp only [P, ws, aggAt, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_cases_app,
+  have h := qfIndUpTo J (P := P) ⟨trivial, trivial⟩ base step
+  simp only [P, ws, subst_aggAt, Fm.subst_imp, Fm.subst_eq, subst_lt,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero,
     Syn.subst_inst_shift] at h
   exact .impE h hi

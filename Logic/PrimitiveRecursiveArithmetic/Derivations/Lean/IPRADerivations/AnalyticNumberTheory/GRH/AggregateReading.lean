@@ -138,6 +138,16 @@ theorem readIte {t a b : E ctx} {w} {s x y : PTm k}
   readAdd (readMul ((readCall1 clipR ht).eqTrans (clip_eq_sg _)) ha)
     (readMul ((readCall1 isZeroR ht).eqTrans (isZero_eq _)) hb)
 
+/-- Weights `1, 0` select the first term. -/
+theorem weighted_select_left {a b X Y : PTm k} (ha : Γ ⊢[PRAAx] a ≐ succ zero) (hb : Γ ⊢[PRAAx] b ≐ zero) :
+    Γ ⊢[PRAAx] a * X + b * Y ≐ X :=
+  (congrAdd (mul_eq_of_left_one ha) (mul_eq_zero_of_left hb)).eqTrans (add_zero _)
+
+/-- Weights `0, 1` select the second term. -/
+theorem weighted_select_right {a b X Y : PTm k} (ha : Γ ⊢[PRAAx] a ≐ zero) (hb : Γ ⊢[PRAAx] b ≐ succ zero) :
+    Γ ⊢[PRAAx] a * X + b * Y ≐ Y :=
+  (congrAdd (mul_eq_zero_of_left ha) (mul_eq_of_left_one hb)).eqTrans (zero_add _)
+
 theorem leBit_of_le {x y : PTm k} (h : Γ ⊢[PRAAx] le x y) : Γ ⊢[PRAAx] leBit x y ≐ succ zero :=
   (congrMonus (.eqRefl _) h).eqTrans (monus_zero _)
 
@@ -219,6 +229,19 @@ theorem program_agg (kind : Aggregate) (name : String) (bound : E ctx) (body : E
         (Fin.cases (program ctx bound) (fun i => .proj i)) := by
   cases kind <;> rfl
 
+/-- Substitution acts pointwise on an argument list with a counter at its head. -/
+theorem subst_counter_args {L m : Nat} (σ : Fin k → PTm m) (j : PTm k) (w : Fin L → PTm k) :
+    (fun i : Fin (L + 1) => Syn.subst σ (Fin.cases (motive := fun _ => PTm k) j w i)) =
+      Fin.cases (Syn.subst σ j) (fun i => Syn.subst σ (w i)) := by
+  funext i
+  exact Fin.cases rfl (fun _ => rfl) i
+
+theorem subst_counter_app {L m : Nat} (σ : Fin k → PTm m) (P : PR (L + 1)) (j : PTm k)
+    (w : Fin L → PTm k) :
+    Syn.subst σ (app P (Fin.cases j w)) =
+      app P (Fin.cases (Syn.subst σ j) (fun i => Syn.subst σ (w i))) := by
+  rw [ConciseIPRA.PTm.subst_app, subst_counter_args]
+
 /-- The running value of an aggregate after `j` steps. -/
 abbrev aggAt (kind : Aggregate) {name : String} (body : E (name :: ctx)) (j : PTm k)
     (w : Fin ctx.length → PTm k) : PTm k :=
@@ -237,6 +260,20 @@ theorem aggAt_bound_congr (kind : Aggregate) {name : String} (body : E (name :: 
 abbrev bodyAt {name : String} (body : E (name :: ctx)) (j : PTm k) (w : Fin ctx.length → PTm k) :
     PTm k :=
   app (program (name :: ctx) body) (Fin.cases j w)
+
+/-- Substitute a running aggregate's counter and its environment. -/
+theorem subst_aggAt {m : Nat} (σ : Fin k → PTm m) (kind : Aggregate) {name : String}
+    (body : E (name :: ctx)) (j : PTm k) (w : Fin ctx.length → PTm k) :
+    Syn.subst σ (aggAt kind body j w) =
+      aggAt kind body (Syn.subst σ j) (fun i => Syn.subst σ (w i)) :=
+  subst_counter_app σ _ j w
+
+/-- Substitute a compiled body's counter and its environment. -/
+theorem subst_bodyAt {m : Nat} (σ : Fin k → PTm m) {name : String}
+    (body : E (name :: ctx)) (j : PTm k) (w : Fin ctx.length → PTm k) :
+    Syn.subst σ (bodyAt body j w) =
+      bodyAt body (Syn.subst σ j) (fun i => Syn.subst σ (w i)) :=
+  subst_counter_app σ _ j w
 
 theorem readAgg (kind : Aggregate) (name : String) {bound : E ctx} (body : E (name :: ctx))
     {w : Fin ctx.length → PTm k} {B : PTm k} (hB : Reads (Γ := Γ) bound w B) :

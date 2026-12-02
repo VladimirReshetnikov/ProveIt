@@ -147,12 +147,7 @@ theorem subst_idxAt {m : Nat} (σ : Fin k → PTm m) (p N e Dh g Dg t : PTm k) :
     Syn.subst σ (idxAt p N e Dh g Dg t) =
       idxAt (Syn.subst σ p) (Syn.subst σ N) (Syn.subst σ e) (Syn.subst σ Dh) (Syn.subst σ g) (Syn.subst σ Dg)
         (Syn.subst σ t) := by
-  show Syn.subst σ (app iterF _) = app iterF _
-  rw [ConciseIPRA.PTm.subst_app]
-  congr 1
-  funext i
-  refine Fin.cases rfl (fun i => ?_) i
-  fin_cases i <;> rfl
+  simp only [idxAt, six, five, subst_counter_app, subst_counter_args]
 
 theorem idx_zero (p N e Dh g Dg : PTm k) : Γ ⊢[PRAAx] idxAt p N e Dh g Dg zero ≐ succ zero := by
   have h := rec_zero (Γ := Γ) (succ zero : PTm 6) iterStep (six p N e Dh g Dg)
@@ -188,11 +183,7 @@ theorem one_le_of_ne {x : PTm k} (h : Γ ⊢[PRAAx] neg (x ≐ zero)) : Γ ⊢[P
 
 theorem shf_three (f : PR 3) (a b c : PTm k) :
     Syn.shift (app f (three a b c)) = app f (three (Syn.shift a) (Syn.shift b) (Syn.shift c)) := by
-  show Syn.subst _ (app f _) = _
-  rw [ConciseIPRA.PTm.subst_app]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
+  simp only [Syn.shift, subst_counter_app, subst_counter_args]
 
 /-- The lower word of a monic: `fullWord p d D rem p^{d'} = D` for `d = d'`, `D < p^d`. -/
 theorem low_of_full {p d d' D : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hD : Γ ⊢[PRAAx] lt D (pw p d))
@@ -299,16 +290,14 @@ theorem inv_step {n t : PTm k} (hinv : Γ ⊢[PRAAx] invAt p N e Dh g Dg n t) :
     let Δ : List (Fm PTm k) := (degD p N e Dh g Dg n ≐ zero) :: Γ
     have h0 : Δ ⊢[PRAAx] degD p N e Dh g Dg n ≐ zero := Prf.hyp0
     have hst : Δ ⊢[PRAAx] stepN p N e Dh g Dg n ≐ n :=
-      (congrAdd (mul_eq_of_left_one (eqb_of_eq h0))
-        (mul_eq_zero_of_left (Common.eqb_compl_zero_of_eq h0))).eqTrans (add_zero _)
+      weighted_select_left (eqb_of_eq h0) (Common.eqb_compl_zero_of_eq h0)
     exact invAt_congr hst.eqSymm (.andI hn.wk (.andI hne.wk (.orI₁ h0)))
   · -- Degree `s ≥ 1`: the next multiplier has a nonzero residue of smaller degree.
     let Δ : List (Fm PTm k) := neg (degD p N e Dh g Dg n ≐ zero) :: Γ
     have hnz : Δ ⊢[PRAAx] neg (degD p N e Dh g Dg n ≐ zero) := Prf.hyp0
     have hs1 := one_le_of_ne hnz
     have hst : Δ ⊢[PRAAx] stepN p N e Dh g Dg n ≐ nextN p N e Dh g Dg n :=
-      (congrAdd (mul_eq_zero_of_left (eqb_of_ne hnz))
-        (mul_eq_of_left_one (Common.eqb_compl_one_of_ne hnz))).eqTrans (zero_add _)
+      weighted_select_right (eqb_of_ne hnz) (Common.eqb_compl_one_of_ne hnz)
     obtain ⟨_, _, hpΔ, _, hse⟩ := step_bounds (Γ := Δ) hp2.wk hpr.wk hDh.wk hDg.wk hN.wk hn.wk hne.wk
     have hS := remS_lt (Γ := Δ) hp2.wk hpr.wk hDh.wk hDg.wk hN.wk hn.wk hne.wk
     have hSne := next_ne_zero (Γ := Δ) hp2.wk hpr.wk hDh.wk hDg.wk hN.wk hn.wk hne.wk hirrH.wk hs1

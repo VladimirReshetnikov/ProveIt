@@ -42,31 +42,29 @@ theorem every_le_one {name : String} (body : E (name :: ctx)) (w : Fin ctx.lengt
   let ws : Fin ctx.length → PTm (k + 1) := fun l => Syn.shift (w l)
   let P : Fm PTm (k + 1) := le (aggAt .everyBit body (var 0) ws) (succ zero)
   have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, aggAt, Fm.subst_eq, subst_le, subst_cases_app, ConciseIPRA.PTm.subst_succ,
+    simp only [P, ws, subst_aggAt, subst_le, ConciseIPRA.PTm.subst_succ,
       ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
     exact le_congr (agg_zero_everyBit body w).eqSymm (.eqRefl _) (le_refl _)
   have step : P :: Γ.map Fm.shift ⊢[PRAAx]
       lt (var 0) (Syn.shift J) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, aggAt, Fm.subst_eq, subst_le, subst_cases_app, ConciseIPRA.PTm.subst_succ,
+    simp only [P, ws, subst_aggAt, subst_le, ConciseIPRA.PTm.subst_succ,
       ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     refine .impI ?_
     have ih : (lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
         le (aggAt .everyBit body (var 0) ws) (succ zero) := Prf.hyp1
     exact le_congr (agg_all_succ body (var 0) ws).eqSymm (one_mul _)
       (Common.mul_le_mul ih (Common.sg_le_one _))
-  have h := qfIndAtMost (P := P) (le_refl J) trivial base step
-  simp only [P, ws, aggAt, Fm.subst_eq, subst_le, subst_cases_app, ConciseIPRA.PTm.subst_succ,
+  have h := qfIndUpTo J (P := P) trivial base step
+  simp only [P, ws, subst_aggAt, subst_le, ConciseIPRA.PTm.subst_succ,
     ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
   exact h
 
 /-- Each factor of a positive product is positive. -/
-theorem one_le_left {x y : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (x * y)) : Γ ⊢[PRAAx] le (succ zero) x := by
-  refine .orE (zero_or_succ x) ?_ ?_
-  · exact lt_zero_absurd _ (le_congr (.eqRefl _) ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)) h.wk)
-  · exact le_congr (.eqRefl _) Prf.hyp0.eqSymm (Order.succ_le_succ (zero_le _))
+theorem one_le_left {x y : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (x * y)) : Γ ⊢[PRAAx] le (succ zero) x :=
+  (mul_pos_elim h).andE₁
 
 theorem one_le_right {x y : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (x * y)) : Γ ⊢[PRAAx] le (succ zero) y :=
-  one_le_left (le_congr (.eqRefl _) (mul_comm _ _) h)
+  (mul_pos_elim h).andE₂
 
 /-! ## Reading the test -/
 
@@ -99,10 +97,8 @@ theorem zbit_ne {x : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (zbit (zbit x))) :
 theorem test_facts {p : PTm k} (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p)) :
     Γ ⊢[PRAAx] le (num 2) p ⋏ (aggAt .everyBit primeBody (monus p (num 2)) ![p] ≐ succ zero) := by
   have hprod := le_congr (.eqRefl _) (readPrimeCode p) hpc
-  have h2 : Γ ⊢[PRAAx] le (num 2) p := by
-    refine .orE (lt_or_le p (num 2)) ?_ Prf.hyp0
-    exact lt_zero_absurd _ (le_congr (.eqRefl _) (leBit_of_lt Prf.hyp0) (one_le_left hprod).wk)
-  exact .andI h2 (le_antisymm (every_le_one _ _ _) (one_le_right hprod))
+  have factors := mul_pos_elim hprod
+  exact .andI (le_of_leBit_pos factors.andE₁) (le_antisymm (every_le_one _ _ _) factors.andE₂)
 
 /-- A positive test excludes each divisor `2 ≤ d < p`. -/
 theorem no_div_of_test {p d : PTm k} (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p))

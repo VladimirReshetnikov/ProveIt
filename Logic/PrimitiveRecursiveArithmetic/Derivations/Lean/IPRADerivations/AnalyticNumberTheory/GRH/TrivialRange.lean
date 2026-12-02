@@ -60,10 +60,7 @@ theorem subst_six {m : Nat} (σ : Fin k → PTm m) (f : PR 6) (a b c d e g : PTm
     Syn.subst σ (app f (six a b c d e g)) =
       app f (six (Syn.subst σ a) (Syn.subst σ b) (Syn.subst σ c) (Syn.subst σ d)
         (Syn.subst σ e) (Syn.subst σ g)) := by
-  rw [ConciseIPRA.PTm.subst_app]
-  congr 1
-  funext i
-  rcases casesSix i with h | h | h | h | h | h <;> subst i <;> rfl
+  simp only [five, subst_counter_app, subst_counter_args]
 
 /-! ## The compiled prime product -/
 
@@ -146,20 +143,13 @@ theorem allowance_poly (m n : PTm k) : Γ ⊢[PRAAx] allowTm m n ≐ allowPoly m
 /-! ## Selection terms -/
 
 theorem ite_of_succ {s q X Y : PTm k} (h : Γ ⊢[PRAAx] s ≐ succ q) :
-    Γ ⊢[PRAAx] sg s * X + monus (succ zero) s * Y ≐ X := by
-  refine (congrAdd (congrMul (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h)) (.eqRefl X))
-    (congrMul (congrMonus (.eqRefl _) h) (.eqRefl Y))).eqTrans ?_
-  refine (congrAdd ((congrMul (sg_succ q) (.eqRefl X)).eqTrans (one_mul X))
-    ((congrMul ((succ_monus_succ _ _).eqTrans (zero_monus _)) (.eqRefl Y)).eqTrans (zero_mul Y))).eqTrans ?_
-  exact add_zero X
+    Γ ⊢[PRAAx] sg s * X + monus (succ zero) s * Y ≐ X :=
+  weighted_select_left ((Common.congrSg h).eqTrans (sg_succ _))
+    ((congrMonus (.eqRefl _) h).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _)))
 
 theorem ite_of_zero {s X Y : PTm k} (h : Γ ⊢[PRAAx] s ≐ zero) :
-    Γ ⊢[PRAAx] sg s * X + monus (succ zero) s * Y ≐ Y := by
-  refine (congrAdd (congrMul (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h)) (.eqRefl X))
-    (congrMul (congrMonus (.eqRefl _) h) (.eqRefl Y))).eqTrans ?_
-  refine (congrAdd ((congrMul sg_zero (.eqRefl X)).eqTrans (zero_mul X))
-    ((congrMul (monus_zero _) (.eqRefl Y)).eqTrans (one_mul Y))).eqTrans ?_
-  exact zero_add Y
+    Γ ⊢[PRAAx] sg s * X + monus (succ zero) s * Y ≐ Y :=
+  weighted_select_right ((Common.congrSg h).eqTrans sg_zero) ((congrMonus (.eqRefl _) h).eqTrans (monus_zero _))
 
 theorem ite_le {s X Y C : PTm k} (hX : Γ ⊢[PRAAx] le X C) (hY : Γ ⊢[PRAAx] le Y C) :
     Γ ⊢[PRAAx] le (sg s * X + monus (succ zero) s * Y) C := by

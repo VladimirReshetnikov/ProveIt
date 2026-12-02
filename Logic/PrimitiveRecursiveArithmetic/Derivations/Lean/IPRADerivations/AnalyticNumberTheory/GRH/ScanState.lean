@@ -46,19 +46,12 @@ theorem some_le_one {name : String} {ctx : List String} (body : E (name :: ctx))
     (w : Fin ctx.length → PTm k) (J : PTm k) :
     Γ ⊢[PRAAx] le (aggAt .someBit body J w) (succ zero) := by
   refine .orE (zero_or_succ J) ?_ ?_
-  · have hJ : ((J ≐ zero) :: Γ) ⊢[PRAAx] J ≐ zero := Prf.hyp0
-    refine le_congr ?_ (.eqRefl _) (zero_le (succ zero))
-    refine (agg_zero_someBit body w).eqSymm.eqTrans (congrApp _ (fun i => ?_))
-    refine Fin.cases ?_ (fun i => ?_) i
-    · exact hJ.eqSymm
-    · exact .eqRefl _
-  · have hJ : ((J ≐ succ (pred J)) :: Γ) ⊢[PRAAx] J ≐ succ (pred J) := Prf.hyp0
-    refine le_congr ?_ (.eqRefl _)
-      (Common.sg_le_one (aggAt .someBit body (pred J) w + bodyAt body (pred J) w))
-    refine (agg_any_succ body (pred J) w).eqSymm.eqTrans (congrApp _ (fun i => ?_))
-    refine Fin.cases ?_ (fun i => ?_) i
-    · exact hJ.eqSymm
-    · exact .eqRefl _
+  · exact le_congr
+      ((aggAt_bound_congr .someBit body w Prf.hyp0).eqTrans (agg_zero_someBit body w)).eqSymm
+      (.eqRefl _) (zero_le _)
+  · exact le_congr
+      ((aggAt_bound_congr .someBit body w Prf.hyp0).eqTrans (agg_any_succ body (pred J) w)).eqSymm
+      (.eqRefl _) (Common.sg_le_one _)
 
 theorem irred_le_one (p e a : PTm k) :
     Γ ⊢[PRAAx] le (app PacketPolynomial.irred (three p e a)) (succ zero) :=
@@ -127,55 +120,37 @@ theorem step_zero {p e a S : PTm k} (h0 : Γ ⊢[PRAAx] chg p e a S ≐ zero) :
     Γ ⊢[PRAAx] (rOf (stepS p e a S) ≐ rOf S) ⋏ (dOf (stepS p e a S) ≐ dOf S) := by
   have hχe : Γ ⊢[PRAAx] chg p e a S * e ≐ zero := (congrMul h0 (.eqRefl _)).eqTrans (zero_mul _)
   refine .andI ((r_mk _ _ _).eqTrans ((congrMonus (.eqRefl _) hχe).eqTrans (monus_zero _))) ?_
-  exact (d_mk _ _ _).eqTrans ((congrAdd ((congrMul h0 (.eqRefl _)).eqTrans (zero_mul _))
-    ((congrMul ((congrMonus (.eqRefl _) h0).eqTrans (monus_zero _)) (.eqRefl _)).eqTrans (one_mul _))).eqTrans
-    (zero_add _))
+  exact (d_mk _ _ _).eqTrans (weighted_select_right h0 ((congrMonus (.eqRefl _) h0).eqTrans (monus_zero _)))
 
 theorem step_one {p e a S : PTm k} (h1 : Γ ⊢[PRAAx] chg p e a S ≐ succ zero) :
     Γ ⊢[PRAAx] (rOf (stepS p e a S) ≐ monus (rOf S) e) ⋏ (dOf (stepS p e a S) ≐ qS p e a S) := by
   have hχe : Γ ⊢[PRAAx] chg p e a S * e ≐ e := (congrMul h1 (.eqRefl _)).eqTrans (one_mul _)
   refine .andI ((r_mk _ _ _).eqTrans (congrMonus (.eqRefl _) hχe)) ?_
-  exact (d_mk _ _ _).eqTrans ((congrAdd ((congrMul h1 (.eqRefl _)).eqTrans (one_mul _))
-    ((congrMul ((congrMonus (.eqRefl _) h1).eqTrans (monus_self _)) (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
-    (add_zero _))
+  exact (d_mk _ _ _).eqTrans (weighted_select_left h1 ((congrMonus (.eqRefl _) h1).eqTrans (monus_self _)))
 
 /-! ## Substitution -/
 
 theorem subst_app3 {m : Nat} (σ : Fin k → PTm m) (f : PR 3) (a b c : PTm k) :
     Syn.subst σ (app f (three a b c)) = app f (three (Syn.subst σ a) (Syn.subst σ b) (Syn.subst σ c)) := by
-  rw [ConciseIPRA.PTm.subst_app]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
+  simp only [subst_counter_app, subst_counter_args]
 
 theorem subst_app5 {m : Nat} (σ : Fin k → PTm m) (f : PR 5) (a b c d e : PTm k) :
     Syn.subst σ (app f (five a b c d e)) =
       app f (five (Syn.subst σ a) (Syn.subst σ b) (Syn.subst σ c) (Syn.subst σ d) (Syn.subst σ e)) := by
-  rw [ConciseIPRA.PTm.subst_app]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
+  simp only [subst_counter_app, subst_counter_args]
 
 theorem subst_five_fun {m : Nat} (σ : Fin k → PTm m) (a b c d e : PTm k) :
     (fun i => Syn.subst σ (five a b c d e i)) =
       five (Syn.subst σ a) (Syn.subst σ b) (Syn.subst σ c) (Syn.subst σ d) (Syn.subst σ e) := by
-  funext i
-  fin_cases i <;> rfl
+  simp only [five, subst_counter_args]
 
 theorem subst_quotWord {m : Nat} (σ : Fin k → PTm m) (p e a d w : PTm k) :
     Syn.subst σ (quotWord (five p e a d w)) =
       quotWord (five (Syn.subst σ p) (Syn.subst σ e) (Syn.subst σ a) (Syn.subst σ d) (Syn.subst σ w)) := by
-  show Syn.subst σ (aggAt .maximum (witBody divBody) (pw p (monus d e)) (five p e a d w)) =
-    aggAt .maximum (witBody divBody) (pw (Syn.subst σ p) (monus (Syn.subst σ d) (Syn.subst σ e)))
-      (five (Syn.subst σ p) (Syn.subst σ e) (Syn.subst σ a) (Syn.subst σ d) (Syn.subst σ w))
-  simp only [aggAt]
-  rw [ConciseIPRA.PTm.subst_app]
-  congr 1
-  funext i
-  refine Fin.cases ?_ (fun i => ?_) i
-  · show Syn.subst σ (pw p (monus d e)) = pw (Syn.subst σ p) (monus (Syn.subst σ d) (Syn.subst σ e))
-    simp only [pw, subst_ap2, PTm.subst_monus]
-  · exact congrFun (subst_five_fun σ p e a d w) i
+  change Syn.subst σ (aggAt .maximum (witBody divBody) (pw p (monus d e)) (five p e a d w)) = _
+  simp only [subst_aggAt, pw, subst_ap2, PTm.subst_monus]
+  exact congrArg (aggAt .maximum (witBody divBody) (pw (Syn.subst σ p) (monus (Syn.subst σ d) (Syn.subst σ e))))
+    (subst_five_fun σ p e a d w)
 
 theorem subst_stepS {m : Nat} (σ : Fin k → PTm m) (p e a S : PTm k) :
     Syn.subst σ (stepS p e a S) =
@@ -196,12 +171,7 @@ abbrev inAt (p e S₀ a : PTm k) : PTm k := app inF (Fin.cases a (three p e S₀
 
 theorem subst_inAt {m : Nat} (σ : Fin k → PTm m) (p e S₀ a : PTm k) :
     Syn.subst σ (inAt p e S₀ a) = inAt (Syn.subst σ p) (Syn.subst σ e) (Syn.subst σ S₀) (Syn.subst σ a) := by
-  show Syn.subst σ (app inF _) = app inF _
-  rw [ConciseIPRA.PTm.subst_app]
-  congr 1
-  funext i
-  refine Fin.cases rfl (fun i => ?_) i
-  fin_cases i <;> rfl
+  simp only [inAt, subst_counter_app, subst_counter_args]
 
 theorem in_zero (p e S₀ : PTm k) : Γ ⊢[PRAAx] inAt p e S₀ zero ≐ S₀ :=
   rec_zero (var 2) inStep (three p e S₀)
@@ -227,12 +197,7 @@ abbrev outAt (p d w t : PTm k) : PTm k := app outF (Fin.cases t (three p d w))
 
 theorem subst_outAt {m : Nat} (σ : Fin k → PTm m) (p d w t : PTm k) :
     Syn.subst σ (outAt p d w t) = outAt (Syn.subst σ p) (Syn.subst σ d) (Syn.subst σ w) (Syn.subst σ t) := by
-  show Syn.subst σ (app outF _) = app outF _
-  rw [ConciseIPRA.PTm.subst_app]
-  congr 1
-  funext i
-  refine Fin.cases rfl (fun i => ?_) i
-  fin_cases i <;> rfl
+  simp only [outAt, subst_counter_app, subst_counter_args]
 
 theorem out_zero (p d w : PTm k) : Γ ⊢[PRAAx] outAt p d w zero ≐ mkS d w zero := by
   have h := rec_zero (Γ := Γ) outBase outStep (three p d w)

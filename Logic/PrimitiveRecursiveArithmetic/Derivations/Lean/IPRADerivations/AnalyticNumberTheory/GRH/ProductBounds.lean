@@ -34,11 +34,8 @@ variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
 theorem subst_cases_app {L m : Nat} (σ : Fin k → PTm m) (P : PR (L + 1)) (j : PTm k)
     (w : Fin L → PTm k) :
     Syn.subst σ (app P (Fin.cases j w)) =
-      app P (Fin.cases (Syn.subst σ j) (fun i => Syn.subst σ (w i))) := by
-  rw [ConciseIPRA.PTm.subst_app]
-  congr 1
-  funext i
-  refine Fin.cases ?_ (fun i => ?_) i <;> rfl
+      app P (Fin.cases (Syn.subst σ j) (fun i => Syn.subst σ (w i))) :=
+  subst_counter_app σ P j w
 
 /-! ## Products of bounded factors -/
 
@@ -52,12 +49,12 @@ theorem agg_prod_le {name : String} (body : E (name :: ctx)) (w : Fin ctx.length
   let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
   let P : Fm PTm (k + 1) := le (aggAt .product body (var 0) ws) (pw (Syn.shift C) (var 0))
   have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, aggAt, pw, subst_le, subst_cases_app, subst_ap2, Syn.subst_var, Syn.inst_zero,
+    simp only [P, ws, subst_aggAt, pw, subst_le, subst_ap2, Syn.subst_var, Syn.inst_zero,
       Syn.subst_inst_shift]
     exact le_congr (agg_zero_product body w).eqSymm (pw_zero C).eqSymm (le_refl _)
   have step : P :: Γ.map Fm.shift ⊢[PRAAx]
       lt (var 0) (Syn.shift N) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, aggAt, pw, subst_le, subst_cases_app, subst_ap2, Syn.subst_var, Syn.repl_zero,
+    simp only [P, ws, subst_aggAt, pw, subst_le, subst_ap2, Syn.subst_var, Syn.repl_zero,
       subst_repl_shift]
     refine .impI ?_
     have ih : (lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
@@ -68,8 +65,7 @@ theorem agg_prod_le {name : String} (body : E (name :: ctx)) (w : Fin ctx.length
     exact le_congr (agg_prod_succ body (var 0) ws).eqSymm (pw_succ _ _).eqSymm
       (Common.mul_le_mul ih hb)
   have h := qfIndAtMost (le_refl N) (le_QF _ _) base step
-  simp only [P, ws, aggAt, pw, subst_le, subst_cases_app, subst_ap2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at h
+  simp only [ws, subst_aggAt, pw, subst_le, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
   exact h
 
 /-! ## Comparing powers of two -/
