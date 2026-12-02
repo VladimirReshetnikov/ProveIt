@@ -18,10 +18,11 @@ Packet: `analytic-number-theory/robin_ipra_research_2026-11-19`, `paper/lcm_brid
 namespace LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeExact
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP pw_pos' cof_eq)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcmu lcmu_pos pdvd_of_val_pos
   one_le_val_of_prime_le prime_le_of_val_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeLoss (LD)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -63,17 +64,13 @@ theorem e_high {i P : PTm n} (hi : Γ ⊢[PRAAx] prime i) (hPi : Γ ⊢[PRAAx] l
 /-- `q^{v+1} ⌊L²/q^{v+1}⌋ = L²` for a prime `q ≤ P`. -/
 theorem exact {i P : PTm n} (hi : Γ ⊢[PRAAx] prime i) (hiP : Γ ⊢[PRAAx] le i P) :
     Γ ⊢[PRAAx] ex i P * quo (LD P) (ex i P) ≐ LD P := by
+  have hL := lcmu_pos (Γ := Γ) P
   have hp2 := prime_two hi
-  have vp := val_pos_low hi hiP
-  have expos := pw_pos' (p_pos hp2) (succ (val i (lcmu P)))
-  -- `L² = q^{v+1} · (q^{v−1} c²)`
-  have hL : Γ ⊢[PRAAx] LD P ≐ ex i P * (pw i (pred (val i (lcmu P))) *
-      (quo (lcmu P) (pw i (val i (lcmu P))) * quo (lcmu P) (pw i (val i (lcmu P))))) + zero := by
-    ipra_lc (𝔞 (lcmu P) + 𝔞 (pw i (val i (lcmu P))) * 𝔞 (quo (lcmu P) (pw i (val i (lcmu P))))) * natEq (cof_eq (m := lcmu P) hp2) +
-      (𝔞 (quo (lcmu P) (pw i (val i (lcmu P)))) * 𝔞 (quo (lcmu P) (pw i (val i (lcmu P)))) * 𝔞 (pw i (val i (lcmu P)))) * natEq ((congrAp2 (Γ := Γ) powF vp (.eqRefl i)).eqTrans (pw_succ i (pred (val i (lcmu P))))) -
-      (𝔞 (quo (lcmu P) (pw i (val i (lcmu P)))) * 𝔞 (quo (lcmu P) (pw i (val i (lcmu P)))) * 𝔞 (pw i (pred (val i (lcmu P))))) * natEq (pw_succ i (val i (lcmu P)))
-  have q := Totient.quo_eq expos hL (LcmUpto.lt_zero_of_pos expos)
-  exact (congrMul (.eqRefl _) q).eqTrans ((hL.eqTrans (add_zero _)).eqSymm)
+  have hv := one_le_val_of_prime_le hi hiP
+  have exponent := le_congr (succ_eq_add_one _).eqSymm (ValuationMul.val_mul hi hL hL).eqSymm
+    (LeanProofs.IPRA.add_le_add_left (val i (lcmu P)) hv)
+  have hd := (WeightedMangoldt.dvd_iff_le_val hp2 (Combinatorics.Binomial.pos_mul hL hL)).2 exponent
+  exact (eq_of_dvd' (pw_pos' (p_pos hp2) _) hd).eqSymm
 
 /-! ## The Weierstrass factor against `G` -/
 

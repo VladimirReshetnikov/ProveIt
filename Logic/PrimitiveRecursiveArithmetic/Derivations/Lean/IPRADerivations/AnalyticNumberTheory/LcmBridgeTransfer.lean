@@ -28,7 +28,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeTransfer
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP pw_pos')
-open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeLoss (LD uB U inst2_uB u_le loss_sum)
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeLoss (LD uB U inst2_uB u_le loss_sum scaled_weierstrass_lower ld_product_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeExact (prod_mul eL e_low e_high factor_id)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (PP eB inst2_e F₂ mul_one')
 open LeanProofs.IPRA.AnalyticNumberTheory.SigmaProduct (G inst2_G sigma_product monus_succ_one)
@@ -84,9 +84,9 @@ theorem e_low' {i P : PTm n} (h : Γ ⊢[PRAAx] le i P) : Γ ⊢[PRAAx] eL i P �
 /-- `u'_q ≤ L²`. -/
 theorem u2_le {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) (i : PTm n) :
     Γ ⊢[PRAAx] le (eL i P * quo (LD P) (ex i P)) (LD P) := by
-  refine .orE (lt_or_le P i) ?_ ?_
-  · exact le_congr (mul_eq_zero_of_left (e_zero_high Prf.hyp0)).eqSymm (.eqRefl _) (zero_le _)
-  · exact le_congr (congrMul (e_low' Prf.hyp0).eqSymm (.eqRefl _)) (.eqRefl _) (u_le hP.wk i)
+  have indicator : Γ ⊢[PRAAx] le (eL i P) (isP i) := le_congr (.eqRefl _) (Common.mul_one_right (isP i))
+    (mul_le_mul_left (isP i) (Common.eqb_le_one (rem (lcmu P) i) zero))
+  exact le_trans (mul_le_mul_right (quo (LD P) (ex i P)) indicator) (u_le hP i)
 
 /-! ## The sum -/
 
@@ -124,28 +124,16 @@ abbrev Pc (P : PTm n) : PTm n := ap2 (prodF c2B) (succ (lcmu P)) P
 /-- Abstract algebra: `D^{N+1} ≤ D^N U + D C`, `m U ≤ 2 D` give `m D^N ≤ m C + 2 D^N`. -/
 theorem w_alg {m D N Us C : PTm n} (hD : Γ ⊢[PRAAx] D ≐ succ (pred D))
     (W : Γ ⊢[PRAAx] le (pw D (succ N)) (pw D N * Us + D * C)) (hL : Γ ⊢[PRAAx] le (m * Us) (two * D)) :
-    Γ ⊢[PRAAx] le (m * pw D N) (m * C + two * pw D N) := by
-  refine le_cancel_pos hD (le_of_eq_add (d := m * monus (pw D N * Us + D * C) (pw D (succ N)) +
-    pw D N * monus (two * D) (m * Us)) ?_)
-  ipra_lc 𝔞 m * natEq (eq_add_of_le W) + 𝔞 (pw D N) * natEq (eq_add_of_le hL) + 𝔞 m * natEq (pw_succ D N)
+    Γ ⊢[PRAAx] le (m * pw D N) (m * C + two * pw D N) :=
+  scaled_weierstrass_lower hD W hL
 
 theorem w_range {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] le (m * pw (LD (m * m)) (succ (lcmu (m * m))))
       (m * Pc (m * m) + two * pw (LD (m * m)) (succ (lcmu (m * m)))) := by
-  have hP := Combinatorics.Binomial.pos_mul hm hm
-  have hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (succ (lcmu (m * m)))) ⟶
-      (inst2 u2B (var 0) (Syn.shift (m * m)) + inst2 c2B (var 0) (Syn.shift (m * m)) ≐ Syn.shift (LD (m * m)))) := by
-    refine .allI (.impI ?_)
-    rw [inst2_u2, inst2_c2, shift_LD]
-    have hP' : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift (m * m) ≐ succ (pred (Syn.shift (m * m))) := by
-      have b := hP.shift
-      simp only [Fm.shift, Fm.subst_eq, ConciseIPRA.PTm.subst_succ, LeanProofs.IPRA.PTm.subst_pred] at b
-      exact b
-    exact (eq_add_of_le (u2_le hP'.wk (var 0))).eqSymm
-  have W := Analysis.WeierstrassProduct.weierstrass_lower (a := u2B) (c := c2B) (D := LD (m * m)) (x := m * m)
-    (N := succ (lcmu (m * m))) hb
-  have Dpos := Combinatorics.Binomial.pos_mul (lcmu_pos (Γ := Γ) (m * m)) (lcmu_pos (m * m))
-  exact w_alg Dpos W (sum_bound hm)
+  refine ld_product_lower u2B (Combinatorics.Binomial.pos_mul hm hm) ?_ (sum_bound hm)
+  intro k Δ p i hp
+  rw [inst2_u2]
+  exact u2_le hp i
 
 /-! ## The products -/
 

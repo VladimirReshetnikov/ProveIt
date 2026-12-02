@@ -186,31 +186,33 @@ theorem u_le {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) (i : PTm n) :
     le_congr (one_mul _) (.eqRefl _) (le_mul_mono (FactorVector.one_le_pos hP) (le_refl (isP i * quo (LD P) (ex i P))))
   exact le_trans a (uA i P)
 
+/-- Turn the cleared Weierstrass inequality and a bound on the sum of losses into a scaled product bound. -/
+theorem scaled_weierstrass_lower {m D N Us C : PTm n} (hD : Γ ⊢[PRAAx] D ≐ succ (pred D))
+    (W : Γ ⊢[PRAAx] le (pw D (succ N)) (pw D N * Us + D * C)) (hL : Γ ⊢[PRAAx] le (m * Us) (two * D)) :
+    Γ ⊢[PRAAx] le (m * pw D N) (m * C + two * pw D N) := by
+  refine le_cancel_pos hD ?_
+  ipra_le 𝔞 m * sl W + 𝔞 (pw D N) * sl hL with 𝔞 m * natEq (pw_succ D N)
+
+/-- Apply the product bound to losses subtracted from the squared LCM. -/
+theorem ld_product_lower (a : PTm 2) {m N P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P))
+    (hpoint : ∀ {k : ℕ} {Δ : List (Fm PTm k)} {p : PTm k} (i : PTm k),
+      (Δ ⊢[PRAAx] p ≐ succ (pred p)) → (Δ ⊢[PRAAx] le (inst2 a i p) (LD p)))
+    (hL : Γ ⊢[PRAAx] le (m * ap2 (sumF a) N P) (two * LD P)) :
+    Γ ⊢[PRAAx] le (m * pw (LD P) N)
+      (m * ap2 (prodF (monus (LD (var 1)) a)) N P + two * pw (LD P) N) := by
+  have hD := Combinatorics.Binomial.pos_mul (LcmUpto.lcmu_pos (Γ := Γ) P) (LcmUpto.lcmu_pos P)
+  refine scaled_weierstrass_lower hD
+    (Analysis.WeierstrassProduct.weierstrass_lower (a := a) (c := monus (LD (var 1)) a) (.allI (.impI ?_))) hL
+  have point := hpoint (var 0) ((MobiusBounds.shift_pos hP).wk (ψ := lt (var 0) (Syn.shift N)))
+  simpa [inst2, Syn.shift] using (eq_add_of_le point).eqSymm
+
 /-- `∏_{p≤m²}(1 − p^{−a_p−1}) ≥ 1 − 2/m`, cleared: `m L^{2(P+1)} ≤ m ∏_{i≤P} c_i + 2 L^{2(P+1)}`, `P = m²`. -/
 theorem prod_lower {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] le (m * pw (LD (m * m)) (succ (m * m)))
       (m * ap2 (prodF cB) (succ (m * m)) (m * m) + two * pw (LD (m * m)) (succ (m * m))) := by
-  have hP := Combinatorics.Binomial.pos_mul hm hm
-  have hs : Syn.shift (LD (m * m)) = LD (Syn.shift m * Syn.shift m) := by simp [Syn.shift]
-  have hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (succ (m * m))) ⟶
-      (inst2 uB (var 0) (Syn.shift (m * m)) + inst2 cB (var 0) (Syn.shift (m * m)) ≐ Syn.shift (LD (m * m)))) := by
-    refine .allI (.impI ?_)
-    rw [inst2_uB, inst2_cB, hs]
-    have hP' : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift m * Syn.shift m ≐ succ (pred (Syn.shift m * Syn.shift m)) := by
-      have b := hP.shift
-      simp only [Fm.shift, Fm.subst_eq, PTm.subst_mul, ConciseIPRA.PTm.subst_succ, LeanProofs.IPRA.PTm.subst_pred] at b
-      exact b
-    have hsm : Syn.shift (m * m) = Syn.shift m * Syn.shift m := by simp [Syn.shift]
-    rw [hsm]
-    exact (eq_add_of_le (u_le hP'.wk (var 0))).eqSymm
-  have W := Analysis.WeierstrassProduct.weierstrass_lower (a := uB) (c := cB) (D := LD (m * m)) (x := m * m)
-    (N := succ (m * m)) hb
-  have L := loss_sum hm
-  have Dpos := Combinatorics.Binomial.pos_mul (LcmUpto.lcmu_pos (Γ := Γ) (m * m)) (LcmUpto.lcmu_pos (m * m))
-  refine le_cancel_pos Dpos (le_of_eq_add (d := m * monus (pw (LD (m * m)) (succ (m * m)) * U (succ (m * m)) (m * m) +
-      LD (m * m) * ap2 (prodF cB) (succ (m * m)) (m * m)) (pw (LD (m * m)) (succ (succ (m * m)))) +
-    pw (LD (m * m)) (succ (m * m)) * monus (two * LD (m * m)) (m * U (succ (m * m)) (m * m))) ?_)
-  ipra_lc 𝔞 m * natEq (eq_add_of_le W) + 𝔞 (pw (LD (m * m)) (succ (m * m))) * natEq (eq_add_of_le L) +
-    𝔞 m * natEq (pw_succ (LD (m * m)) (succ (m * m)))
+  refine ld_product_lower uB (Combinatorics.Binomial.pos_mul hm hm) ?_ (loss_sum hm)
+  intro k Δ p i hp
+  rw [inst2_uB]
+  exact u_le hp i
 
 end LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeLoss
