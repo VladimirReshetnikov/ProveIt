@@ -1,3 +1,5 @@
+import ConciseIPRA.Interpretation
+import IPRADerivations.Core.Monus
 import IPRADerivations.AnalyticNumberTheory.Riemann.Hypotheses
 import IPRADerivations.AnalyticNumberTheory.Riemann.RHCounterexamples
 
@@ -8,96 +10,62 @@ are rewritten to the library, and axioms are audited in `Checks/Axioms.lean`. -/
 /-! One-bit observations of the magnitude of a failed packet. Object iPRA,
 with explicit derivations using only quantifier-free induction. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.Riemann.CountdownTests
-open LeanProofs.ConciseIPRA Syn
+open LeanProofs.ConciseIPRA LeanProofs.IPRA Syn
 open scoped Fm
 open PTm (app zero succ)
 variable {n m k : Nat} {Γ : List (Fm PTm n)}
-
-private theorem congrArgPR (f : PR k) {xs ys : Fin k → PTm n}
-    (h : ∀ i, Prf PRAAx Γ (xs i ≐ ys i)) :
-    Prf PRAAx Γ (app f xs ≐ app f ys) := by
-  simpa using Prf.eqCongr (app f (var : Fin k → PTm k)) h
 
 def predT (x : PTm n) : PTm n := app PacketLanguage.predR (fun _ => x)
 def drop (j x : PTm n) : PTm n := app PacketLanguage.reversedSub (Fin.cases j (fun _ => x))
 private abbrev one : PTm n := succ zero
 
+private theorem predT_eq_pred (x : PTm n) : predT x = LeanProofs.IPRA.PTm.pred x :=
+  congrArg (app _) (funext (Fin.cases rfl fun i => i.elim0))
+
+theorem drop_eq_monus (j x : PTm n) : drop j x = LeanProofs.IPRA.PTm.monus x j := by
+  have args : (fun _ : Fin 1 => PR.proj (1 : Fin 3)) = ![PR.proj 1] :=
+    funext (Fin.cases rfl fun i => i.elim0)
+  have code : PacketLanguage.reversedSub = Sym.rsub :=
+    congrArg (fun f : Fin 1 → PR 3 => PR.prec (.proj 0) (.comp PacketLanguage.predR f)) args
+  unfold drop LeanProofs.IPRA.PTm.monus
+  rw [code]
+  exact congrArg (app _) (funext (Fin.cases rfl (Fin.cases rfl fun i => i.elim0)))
+
 @[simp] private theorem substPred (σ : Fin n → PTm m) (x : PTm n) :
     subst σ (predT x) = predT (subst σ x) := rfl
-@[simp] private theorem substDrop (σ : Fin n → PTm m) (j x : PTm n) :
+
+@[simp] theorem substDrop (σ : Fin n → PTm m) (j x : PTm n) :
     subst σ (drop j x) = drop (subst σ j) (subst σ x) := by
   apply congrArg (app _)
-  exact funext (Fin.cases rfl (fun _ => rfl))
-@[simp] private theorem repl_shift (s : PTm (n+1)) (u : PTm n) :
-    subst (repl s) (Syn.shift u) = Syn.shift u := by rw [Syn.subst_shift]; rfl
+  exact funext (Fin.cases rfl fun _ => rfl)
 
-private theorem congrPred {x y : PTm n} (h : Prf PRAAx Γ (x ≐ y)) :
-    Prf PRAAx Γ (predT x ≐ predT y) := congrArgPR _ (fun _ => h)
 private theorem congrDrop {j k x y : PTm n} (h : Prf PRAAx Γ (j ≐ k)) (p : Prf PRAAx Γ (x ≐ y)) :
-    Prf PRAAx Γ (drop j x ≐ drop k y) := congrArgPR _ (Fin.cases h (fun _ => p))
+    Prf PRAAx Γ (drop j x ≐ drop k y) := congrApp _ (Fin.cases h (fun _ => p))
 
-private theorem pred0 : Prf PRAAx Γ (predT zero ≐ zero) := by
-  have hh := PRA.precZero (Γ := Γ) PR.zero (.proj 0) (Fin.elim0 : Fin 0 → PTm n)
-  apply Prf.eqTrans _ hh
-  exact congrArgPR _ (Fin.cases (Prf.eqRefl _) (fun i => i.elim0))
-
-private theorem predS (x : PTm n) : Prf PRAAx Γ (predT (succ x) ≐ x) := by
-  let xs := (Fin.elim0 : Fin 0 → PTm n)
-  have hh := PRA.precSucc (Γ := Γ) PR.zero (.proj 0) x xs
-  apply Prf.eqTrans _ (Prf.eqTrans hh (PRA.proj 0 _))
-  exact congrArgPR _ (Fin.cases (Prf.eqRefl _) (fun i => i.elim0))
-
-theorem drop0 (x : PTm n) : Prf PRAAx Γ (drop zero x ≐ x) :=
-  Prf.eqTrans (PRA.precZero _ _ (fun _ => x)) (PRA.proj 0 _)
-private theorem dropS (j x : PTm n) : Prf PRAAx Γ (drop (succ j) x ≐ predT (drop j x)) := by
-  apply Prf.eqTrans (PRA.precSucc _ _ j (fun _ => x))
-  apply Prf.eqTrans (PRA.comp _ _ _)
-  exact congrArgPR _ (fun _ => PRA.proj 1 _)
+theorem drop0 (x : PTm n) : Prf PRAAx Γ (drop zero x ≐ x) := by
+  rw [drop_eq_monus]
+  exact monus_zero x
 
 theorem drop_at_zero (j : PTm n) : Prf PRAAx Γ (drop j zero ≐ zero) := by
-  let P : Fm PTm (n+1) := drop (var 0) zero ≐ zero
-  have allP : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P trivial
-    · simpa [P] using drop0 (Γ := Γ) (zero : PTm n)
-    · simp only [P,Fm.subst_eq,substDrop,subst_var,repl_zero,PTm.subst_zero]
-      exact Prf.eqTrans (dropS _ _) (Prf.eqTrans (congrPred (Prf.hyp0 (φ := P))) pred0)
-  simpa [P] using Prf.allE j allP
+  rw [drop_eq_monus]
+  exact zero_monus j
 
 theorem cancel_step (j x : PTm n) :
     Prf PRAAx Γ (drop (succ j) (succ x) ≐ drop j x) := by
-  let X := Syn.shift x
-  let P := drop (succ (var 0)) (succ X) ≐ drop (var 0) X
-  have allP : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P trivial
-    · simp only [P,X,Fm.subst_eq,substDrop,PTm.subst_succ,subst_var,inst_zero,subst_inst_shift]
-      exact Prf.eqTrans (dropS _ _) (Prf.eqTrans (congrPred (drop0 _))
-        (Prf.eqTrans (predS _) (Prf.eqSymm (drop0 _))))
-    · simp only [P,X,Fm.subst_eq,substDrop,PTm.subst_succ,subst_var,repl_zero,repl_shift]
-      exact Prf.eqTrans (dropS _ _) (Prf.eqTrans (congrPred (Prf.hyp0 (φ := P)))
-        (Prf.eqSymm (dropS _ _)))
-  simpa [P,X] using Prf.allE j allP
+  simpa only [drop_eq_monus] using succ_monus_succ (Γ := Γ) x j
 
 private theorem last_tick (j : PTm n) : Prf PRAAx Γ (drop j (succ j) ≐ one) := by
-  let P : Fm PTm (n+1) := drop (var 0) (succ (var 0)) ≐ succ zero
-  have allP : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P trivial
-    · simpa [P] using drop0 (Γ := Γ) (one : PTm n)
-    · simp only [P,Fm.subst_eq,substDrop,PTm.subst_succ,subst_var,repl_zero,PTm.subst_zero]
-      exact Prf.eqTrans (cancel_step _ _) (Prf.hyp0 (φ := P))
-  simpa [P] using Prf.allE j allP
+  rw [drop_eq_monus]
+  have sum : Prf PRAAx Γ (one+j ≐ succ j) := (succ_add _ _).eqTrans (congrSucc (zero_add j))
+  exact (congrMonus sum.eqSymm (.eqRefl _)).eqTrans (add_monus one j)
 
 private theorem split_size (x : PTm n) :
     Prf PRAAx Γ ((x ≐ zero) ⋎ (drop (predT x) x ≐ one)) := by
-  let P : Fm PTm (n+1) := (var 0 ≐ zero) ⋎ (drop (predT (var 0)) (var 0) ≐ succ zero)
-  have allP : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P ⟨trivial,trivial⟩
-    · simp only [P,Fm.subst_or,Fm.subst_eq,subst_var,inst_zero,PTm.subst_zero,PTm.subst_succ,
-        substPred,substDrop]
-      exact Prf.orI₁ (Prf.eqRefl _)
-    · simp only [P,Fm.subst_or,Fm.subst_eq,subst_var,repl_zero,PTm.subst_zero,PTm.subst_succ,
-        substPred,substDrop]
-      exact Prf.orI₂ (Prf.eqTrans (congrDrop (predS _) (Prf.eqRefl _)) (last_tick _))
-  simpa [P] using Prf.allE x allP
+  apply Prf.orE (zero_or_succ x)
+  · exact Prf.orI₁ Prf.hyp0
+  · apply Prf.orI₂
+    rw [predT_eq_pred]
+    exact (congrDrop (.eqRefl _) Prf.hyp0).eqTrans (last_tick _)
 
 inductive Mode | atPredecessor | everyStep
 
@@ -142,10 +110,7 @@ theorem equivalence (m : Mode) {A : Fm PTm n} (ha : RHCounterexamples.UniversalZ
     Prf PRAAx [] (Fm.iff A (transform m A)) := by
   induction ha with
   | matrix z => exact point m z
-  | binder _ ih =>
-    apply Prf.iffI
-    · exact Prf.impI (Prf.allI (Prf.iffMp (Prf.ofNil ih) (Prf.allOpen Prf.hyp0)))
-    · exact Prf.impI (Prf.allI (Prf.iffMpr (Prf.ofNil ih) (Prf.allOpen Prf.hyp0)))
+  | binder _ ih => exact Prf.iffAll ih
 
 theorem rh (m : Mode) : Prf PRAAx [] (Fm.iff RiemannIPRA.RH (transform m RiemannIPRA.RH)) :=
   equivalence m (.binder (.matrix _))

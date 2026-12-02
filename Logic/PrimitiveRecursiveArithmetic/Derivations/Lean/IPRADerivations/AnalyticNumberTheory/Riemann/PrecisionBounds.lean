@@ -1,3 +1,4 @@
+import ConciseIPRA.Interpretation
 import IPRADerivations.AnalyticNumberTheory.Riemann.CountdownTests
 import IPRADerivations.AnalyticNumberTheory.Riemann.CompilerSemantics
 
@@ -7,29 +8,19 @@ are rewritten to the library, and axioms are audited in `Checks/Axioms.lean`. -/
 
 /-! Bounded multiples and finite removal of additive precision in object iPRA. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PrecisionBounds
-open LeanProofs.ConciseIPRA Syn CountdownTests
+open LeanProofs.ConciseIPRA LeanProofs.IPRA Syn CountdownTests
 open scoped Fm
 open PTm (app zero succ)
 
 variable {n m k : Nat} {Γ : List (Fm PTm n)}
 
-private theorem congrPR (f : PR k) {xs ys : Fin k → PTm n} (h : ∀ i, Prf PRAAx Γ (xs i ≐ ys i)) :
-    Prf PRAAx Γ (app f xs ≐ app f ys) := by simpa using Prf.eqCongr (app f Syn.var) h
-
 private def addT (x y : PTm n) := app PacketLanguage.addR (Fin.cases x fun _ => y)
-private theorem add0 (y : PTm n) : Prf PRAAx Γ (addT zero y ≐ y) :=
-  Prf.eqTrans (PRA.precZero _ _ (fun _ => y)) (PRA.proj 0 _)
 
-private theorem addS (x y : PTm n) : Prf PRAAx Γ (addT (succ x) y ≐ succ (addT x y)) := by
-  apply Prf.eqTrans (PRA.precSucc _ _ x (fun _ => y))
-  apply Prf.eqTrans (PRA.comp _ _ _)
-  exact congrPR _ (fun _ => PRA.proj 1 _)
-
-private theorem succEq {x y : PTm n} (h : Prf PRAAx Γ (x ≐ y)) :
-    Prf PRAAx Γ (succ x ≐ succ y) := congrPR _ (fun _ => h)
+private theorem addT_eq (x y : PTm n) : addT x y = x+y :=
+  congrArg (app _) (funext (Fin.cases rfl (Fin.cases rfl fun i => i.elim0)))
 
 private theorem rightDrop (j : PTm n) {x y : PTm n} (h : Prf PRAAx Γ (x ≐ y)) :
-    Prf PRAAx Γ (drop j x ≐ drop j y) := congrPR _ (Fin.cases (Prf.eqRefl _) (fun _ => h))
+    Prf PRAAx Γ (drop j x ≐ drop j y) := congrApp _ (Fin.cases (Prf.eqRefl _) (fun _ => h))
 
 /-- Recurse on the first argument and prepend one copy of the second argument. -/
 def scaleR : PR 2 := .prec PacketLanguage.zeroR
@@ -37,63 +28,45 @@ def scaleR : PR 2 := .prec PacketLanguage.zeroR
 
 def scale (z k : PTm n) := app scaleR (Fin.cases z fun _ => k)
 
-private theorem scale0 (k : PTm n) : Prf PRAAx Γ (scale zero k ≐ zero) := by
-  apply Prf.eqTrans (PRA.precZero _ _ (fun _ => k))
-  apply Prf.eqTrans (PRA.comp _ _ _)
-  exact congrPR _ (fun i => i.elim0)
+private theorem scale0 (k : PTm n) : Prf PRAAx Γ (scale zero k ≐ zero) :=
+  (PRA.precZero _ _ (fun _ => k)).eqTrans (zeroK_eq _)
+
+private theorem scale_congr {x y : PTm n} (h : Prf PRAAx Γ (x ≐ y)) (k : PTm n) :
+    Prf PRAAx Γ (scale x k ≐ scale y k) := congrApp _ (Fin.cases h (fun _ => Prf.eqRefl _))
 
 private theorem scaleS (z k : PTm n) : Prf PRAAx Γ (scale (succ z) k ≐ addT k (scale z k)) := by
   let xs := (Fin.cases z (Fin.cases (scale z k) (fun _ => k)) : Fin 3 → PTm n)
   apply Prf.eqTrans (PRA.precSucc _ _ z (fun _ => k))
   apply Prf.eqTrans (PRA.comp _ _ xs)
-  exact congrPR _ (Fin.cases (PRA.proj 2 xs) (fun _ => PRA.proj 1 xs))
+  exact congrApp _ (Fin.cases (PRA.proj 2 xs) (fun _ => PRA.proj 1 xs))
 
-@[simp] private theorem subDrop (σ : Fin n → PTm m) (j x : PTm n) :
-    subst σ (drop j x) = drop (subst σ j) (subst σ x) := by
-  apply congrArg (app _); exact funext (Fin.cases rfl fun _ => rfl)
-@[simp] private theorem subAdd (σ : Fin n → PTm m) (j x : PTm n) :
-    subst σ (addT j x) = addT (subst σ j) (subst σ x) := by
-  apply congrArg (app _); exact funext (Fin.cases rfl fun _ => rfl)
 @[simp] private theorem subScale (σ : Fin n → PTm m) (j x : PTm n) :
     subst σ (scale j x) = scale (subst σ j) (subst σ x) := by
   apply congrArg (app _); exact funext (Fin.cases rfl fun _ => rfl)
-@[simp] private theorem repl_shift (s : PTm (n+1)) (u : PTm n) :
-    subst (repl s) (Syn.shift u) = Syn.shift u := by rw [Syn.subst_shift]; rfl
 
 private theorem remaining (j y : PTm n) :
     Prf PRAAx Γ (drop j (addT (succ j) y) ≐ succ y) := by
-  let Y := Syn.shift y
-  let P := drop (var 0) (addT (succ (var 0)) Y) ≐ succ Y
-  have hall : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P trivial
-    · simp only [P,Y,Fm.subst_eq,subDrop,subAdd,PTm.subst_succ,subst_var,inst_zero,subst_inst_shift]
-      exact Prf.eqTrans (drop0 _) (Prf.eqTrans (addS _ _) (succEq (add0 _)))
-    · simp only [P,Y,Fm.subst_eq,subDrop,subAdd,PTm.subst_succ,subst_var,repl_zero,repl_shift]
-      exact Prf.eqTrans (rightDrop _ (addS _ _)) (Prf.eqTrans (cancel_step _ _) (Prf.hyp0 (φ := P)))
-  simpa [P,Y] using Prf.allE j hall
+  rw [drop_eq_monus, addT_eq]
+  have reorder : Prf PRAAx Γ (succ j+y ≐ succ y+j) :=
+    (succ_add j y).eqTrans ((congrSucc (add_comm j y)).eqTrans (succ_add y j).eqSymm)
+  exact (congrMonus reorder (.eqRefl _)).eqTrans (add_monus _ _)
 
 /-- A single multiplier J+1 detects strict positive excess against budget J. -/
 theorem finite_recovery (J z : PTm n) :
     Prf PRAAx Γ ((drop J (scale z (succ J)) ≐ zero) ⟶ (z ≐ zero)) := by
-  let B := Syn.shift J
-  let P := (drop B (scale (var 0) (succ B)) ≐ zero) ⟶ (var 0 ≐ zero)
-  have hall : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P ⟨trivial,trivial⟩
-    · simp only [P,B,Fm.subst_imp,Fm.subst_eq,subDrop,subScale,PTm.subst_succ,
-        PTm.subst_zero,subst_var,inst_zero,subst_inst_shift]
-      exact Prf.impI (Prf.eqRefl _)
-    · simp only [P,B,Fm.subst_imp,Fm.subst_eq,subDrop,subScale,PTm.subst_succ,
-        PTm.subst_zero,subst_var,repl_zero,repl_shift]
-      apply Prf.impI
-      exact Prf.botE _ (Prf.impE (PRA.succNeZero _) (Prf.eqTrans (Prf.eqSymm
-        (Prf.eqTrans (rightDrop B (scaleS (var 0) (succ B))) (remaining B _))) Prf.hyp0))
-  simpa [P,B] using Prf.allE z hall
+  apply Prf.impI
+  apply Prf.orE (zero_or_succ z)
+  · exact Prf.hyp0
+  · let p := LeanProofs.IPRA.PTm.pred z
+    let Δ := (z ≐ succ p) :: (drop J (scale z (succ J)) ≐ zero) :: Γ
+    have scaled : Prf PRAAx Δ (scale z (succ J) ≐ addT (succ J) (scale p (succ J))) :=
+      (scale_congr Prf.hyp0 (succ J)).eqTrans (scaleS p (succ J))
+    have left := (rightDrop J scaled).eqTrans (remaining J _)
+    exact succ_ne_zero' _ (left.eqSymm.eqTrans Prf.hyp1)
 
 private theorem within_zero (J k : PTm n) {z : PTm n} (h : Prf PRAAx Γ (z ≐ zero)) :
-    Prf PRAAx Γ (drop J (scale z k) ≐ zero) := by
-  have hz : Prf PRAAx Γ (scale z k ≐ scale zero k) :=
-    congrPR _ (Fin.cases h (fun _ => Prf.eqRefl _))
-  exact Prf.eqTrans (rightDrop J (Prf.eqTrans hz (scale0 k))) (drop_at_zero _)
+    Prf PRAAx Γ (drop J (scale z k) ≐ zero) :=
+  (rightDrop J ((scale_congr h k).eqTrans (scale0 _))).eqTrans (drop_at_zero _)
 
 def allMultiples (J z : PTm n) : Fm PTm n :=
   .all (drop (Syn.shift J) (scale (Syn.shift z) (var 0)) ≐ zero)
@@ -114,7 +87,7 @@ def bounded (z : PTm n) : Fm PTm n := .ex (allMultiples (var 0) (Syn.shift z))
 
 @[simp] private theorem substAllMultiples (σ : Fin n → PTm m) (J z : PTm n) :
     (allMultiples J z).subst σ = allMultiples (subst σ J) (subst σ z) := by
-  simp only [allMultiples,Fm.subst_all,Fm.subst_eq,subDrop,subScale,PTm.subst_zero,subst_var,up_zero]
+  simp only [allMultiples,Fm.subst_all,Fm.subst_eq,substDrop,subScale,PTm.subst_zero,subst_var,up_zero]
   congr 3 <;> simp [Syn.subst_shift,Syn.shift_subst]
 
 theorem bounded_iff (z : PTm n) : Prf PRAAx [] (Fm.iff (z ≐ zero) (bounded z)) := by
@@ -137,10 +110,7 @@ theorem equivalence {A : Fm PTm n} (ha : RHCounterexamples.UniversalZero A) :
     Prf PRAAx [] (Fm.iff A (transform A)) := by
   induction ha with
   | matrix z => exact bounded_iff z
-  | binder _ ih =>
-    apply Prf.iffI
-    · exact Prf.impI (Prf.allI (Prf.iffMp (Prf.ofNil ih) (Prf.allOpen Prf.hyp0)))
-    · exact Prf.impI (Prf.allI (Prf.iffMpr (Prf.ofNil ih) (Prf.allOpen Prf.hyp0)))
+  | binder _ ih => exact Prf.iffAll ih
 
 theorem rh : Prf PRAAx [] (Fm.iff RiemannIPRA.RH (transform RiemannIPRA.RH)) :=
   equivalence (.binder (.matrix _))

@@ -1,3 +1,4 @@
+import ConciseIPRA.Interpretation
 import IPRADerivations.Core.Semiring
 import IPRADerivations.AnalyticNumberTheory.Riemann.ObjectForms
 
@@ -110,11 +111,6 @@ theorem equivalence (f : PR 5) (p : Fin 4 → PTm n) :
         (Prf.eqTrans (Prf.eqSymm (atSucc f (raised p) (var 0))) (atTerm (succ (var 0)))))
     exact succ_inj hsx
 
-private theorem liftAll {A B : Fm PTm (n+1)} (h : Prf PRAAx [] (Fm.iff A B)) :
-    Prf PRAAx [] (Fm.iff (.all A) (.all B)) :=
-  Prf.iffI (Prf.impI (Prf.allI (Prf.iffMp (Prf.ofNil h) (Prf.allOpen Prf.hyp0))))
-    (Prf.impI (Prf.allI (Prf.iffMpr (Prf.ofNil h) (Prf.allOpen Prf.hyp0))))
-
 def RH := criterion excess (four (zero : PTm 0) zero zero (succ zero))
 def GRH : Fm PTm 0 := .all (criterion excess (four (var 0) zero zero (succ zero)))
 def ERH : Fm PTm 0 := .all (.all (.all (.all
@@ -132,9 +128,9 @@ theorem grh_iff : Prf PRAAx [] (Fm.iff RiemannIPRA.GRH GRH) := by
     simp [RiemannIPRA.GRH,RHHierarchy.GRHOf,RHHierarchy.atom,point,dataAt,raised,four]
     rfl
   rw [e]
-  exact liftAll (equivalence _ _)
+  exact Prf.iffAll (equivalence _ _)
 
 theorem erh_iff : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH ERH) :=
-  liftAll (liftAll (liftAll (liftAll (equivalence excess (four (var 3) (var 2) (var 1) (var 0))))))
+  Prf.iffAll (Prf.iffAll (Prf.iffAll (Prf.iffAll (equivalence excess (four (var 3) (var 2) (var 1) (var 0))))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA.ProductCertificate
