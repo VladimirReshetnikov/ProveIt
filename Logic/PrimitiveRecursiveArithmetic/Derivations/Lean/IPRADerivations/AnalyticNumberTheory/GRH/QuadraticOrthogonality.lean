@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.GroupAlgebra
 import IPRADerivations.AnalyticNumberTheory.GRH.QuadraticCharacter
 import IPRADerivations.AnalyticNumberTheory.GoldbachPhi
 import IPRADerivations.DiophantineNumberTheory.SquareResidues
@@ -53,37 +54,24 @@ variable {k : Nat} {Γ : List (Fm PTm k)}
 /-! ## Shifts -/
 
 theorem qo_shf_half (a : PTm k) : Syn.shift (half a) = half (Syn.shift a) := by
-  first
-  | (simp only [Syn.shift, half, subst_ap1]; done)
-  | (simp [Syn.shift]; done)
+  simp only [Syn.shift, half, subst_ap1]
 
-theorem qo_shf_rem (x y : PTm k) : Syn.shift (rem x y) = rem (Syn.shift x) (Syn.shift y) := by
-  first
-  | (simp only [Syn.shift, rem, subst_ap2]; done)
-  | (simp [Syn.shift]; done)
+theorem qo_shf_rem (x y : PTm k) : Syn.shift (rem x y) = rem (Syn.shift x) (Syn.shift y) :=
+  ga_sh_rem x y
 
-theorem qo_shf_mul (a b : PTm k) : Syn.shift (a * b) = Syn.shift a * Syn.shift b := by
-  first
-  | (simp only [Syn.shift, PTm.subst_mul]; done)
-  | (simp [Syn.shift]; done)
+theorem qo_shf_mul (a b : PTm k) : Syn.shift (a * b) = Syn.shift a * Syn.shift b :=
+  ga_sh_mul a b
 
 theorem qo_shf_zero : Syn.shift (zero : PTm k) = zero := by
-  first
-  | (simp only [Syn.shift, ConciseIPRA.PTm.subst_zero]; done)
-  | (simp [Syn.shift]; done)
+  simp only [Syn.shift, ConciseIPRA.PTm.subst_zero]
 
 theorem qo_shf_inst2 (b : PTm 2) (i x : PTm k) :
-    Syn.shift (inst2 b i x) = inst2 b (Syn.shift i) (Syn.shift x) := by
-  first
-  | (simp only [Syn.shift, subst_inst2]; done)
-  | (simp [Syn.shift]; done)
+    Syn.shift (inst2 b i x) = inst2 b (Syn.shift i) (Syn.shift x) :=
+  ga_sh_inst2 b i x
 
 /-- The constant body `1`. -/
 theorem qo_inst2_one (i x : PTm k) : inst2 (one : PTm 2) i x = one := by
-  first
-  | (simp only [inst2, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]; done)
-  | (simp [inst2]; done)
-  | rfl
+  simp only [inst2, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
 /-! ## The hit cell -/
 
@@ -91,11 +79,7 @@ theorem qo_inst2_one (i x : PTm k) : inst2 (one : PTm 2) i x = one := by
 def hitA : PTm 3 := eqb (rem (succ (var 1) * succ (var 1)) (var 2)) (var 0)
 
 theorem inst3_hitA (c y p : PTm k) : inst3 hitA c y p = eqb (rem (succ y * succ y) p) c := by
-  first
-  | (simp [inst3, hitA]; done)
-  | (simp only [inst3, hitA, rem, subst_eqb, subst_ap2, PTm.subst_mul, ConciseIPRA.PTm.subst_succ,
-      Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-      Matrix.tail_cons]; done)
+  simp [inst3, hitA]
 
 /-- The row of `c`, read at `(y, ⟨c, p⟩)`. -/
 theorem qo_row_at (y c p : PTm k) :
@@ -159,33 +143,17 @@ theorem qo_eq_of_sq {y y1 p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
     (ep : Γ ⊢[PRAAx] p ≐ two * half p + one) (hy : Γ ⊢[PRAAx] lt y (half p))
     (hy1 : Γ ⊢[PRAAx] lt y1 (half p))
     (e : Γ ⊢[PRAAx] rem (succ y1 * succ y1) p ≐ rem (succ y * succ y) p) : Γ ⊢[PRAAx] y1 ≐ y := by
-  refine .orE (eq_or_ne y1 y) Prf.hyp0 ?_
-  have hn : (neg (y1 ≐ y) :: Γ) ⊢[PRAAx] neg (y1 ≐ y) := Prf.hyp0
-  refine .orE (Order.lt_or_gt_of_ne hn) ?_ ?_
-  · let Δ : List (Fm PTm k) := lt y1 y :: neg (y1 ≐ y) :: Γ
-    have h0 : Δ ⊢[PRAAx] lt y1 y := Prf.hyp0
-    have hij : Δ ⊢[PRAAx] lt (succ y1) (succ y) := Order.succ_le_succ h0
-    have hj : Δ ⊢[PRAAx] le (succ y) (half p) := hy.wk.wk
-    exact .botE _ (DiophantineNumberTheory.FourSquaresSeed.sq_inj hp.wk.wk ep.wk.wk hij hj e.wk.wk)
-  · let Δ : List (Fm PTm k) := lt y y1 :: neg (y1 ≐ y) :: Γ
-    have h0 : Δ ⊢[PRAAx] lt y y1 := Prf.hyp0
-    have hij : Δ ⊢[PRAAx] lt (succ y) (succ y1) := Order.succ_le_succ h0
-    have hj : Δ ⊢[PRAAx] le (succ y1) (half p) := hy1.wk.wk
-    exact .botE _ (DiophantineNumberTheory.FourSquaresSeed.sq_inj hp.wk.wk ep.wk.wk hij hj e.wk.wk.eqSymm)
+  refine .orE (eq_or_ne y1 y) Prf.hyp0 (.orE (Order.lt_or_gt_of_ne Prf.hyp0) ?_ ?_)
+  · exact .botE _ (DiophantineNumberTheory.FourSquaresSeed.sq_inj hp.wk.wk ep.wk.wk
+      (Order.succ_le_succ Prf.hyp0) hy.wk.wk e.wk.wk)
+  · exact .botE _ (DiophantineNumberTheory.FourSquaresSeed.sq_inj hp.wk.wk ep.wk.wk
+      (Order.succ_le_succ Prf.hyp0) hy1.wk.wk e.wk.wk.eqSymm)
 
 /-- Two equality bits agree when the equalities imply each other. -/
 theorem qo_eqb_iff {A B C D : PTm k} (h1 : ((A ≐ B) :: Γ) ⊢[PRAAx] C ≐ D)
     (h2 : ((C ≐ D) :: Γ) ⊢[PRAAx] A ≐ B) : Γ ⊢[PRAAx] eqb A B ≐ eqb C D := by
-  have i1 : Γ ⊢[PRAAx] (A ≐ B) ⟶ (C ≐ D) := .impI h1
-  have i2 : Γ ⊢[PRAAx] (C ≐ D) ⟶ (A ≐ B) := .impI h2
-  refine .orE (eq_or_ne A B) ?_ ?_
-  · have e : ((A ≐ B) :: Γ) ⊢[PRAAx] A ≐ B := Prf.hyp0
-    have e' : ((A ≐ B) :: Γ) ⊢[PRAAx] C ≐ D := .impE i1.wk e
-    exact (eqb_of_eq e).eqTrans (eqb_of_eq e').eqSymm
-  · have n : (neg (A ≐ B) :: Γ) ⊢[PRAAx] neg (A ≐ B) := Prf.hyp0
-    have b : ((C ≐ D) :: neg (A ≐ B) :: Γ) ⊢[PRAAx] A ≐ B := .impE i2.wk.wk Prf.hyp0
-    have n' : (neg (A ≐ B) :: Γ) ⊢[PRAAx] neg (C ≐ D) := .impI (.impE n.wk b)
-    exact (eqb_of_ne n).eqTrans (eqb_of_ne n').eqSymm
+  refine Permutation.eqb_swap (.impI (.impI ?_)) (.impI h1)
+  exact .impE Prf.hyp1 (.impE (Prf.impI h2).wk.wk Prf.hyp0)
 
 /-- With the hit `(y₁ + 1)² ≡ c` below `h`: `[(y + 1)² ≡ c] = [y₁ = y]` for `y < h`. -/
 theorem qo_hit_eqb {y y1 c p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
@@ -193,15 +161,9 @@ theorem qo_hit_eqb {y y1 c p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
     (hy1 : Γ ⊢[PRAAx] lt y1 (half p)) (h1 : Γ ⊢[PRAAx] rem (succ y1 * succ y1) p ≐ c) :
     Γ ⊢[PRAAx] eqb (rem (succ y * succ y) p) c ≐ eqb y1 y := by
   refine qo_eqb_iff ?_ ?_
-  · let Δ : List (Fm PTm k) := (rem (succ y * succ y) p ≐ c) :: Γ
-    have h0 : Δ ⊢[PRAAx] rem (succ y * succ y) p ≐ c := Prf.hyp0
-    have e : Δ ⊢[PRAAx] rem (succ y1 * succ y1) p ≐ rem (succ y * succ y) p := h1.wk.eqTrans h0.eqSymm
-    exact qo_eq_of_sq hp.wk ep.wk hy.wk hy1.wk e
-  · let Δ : List (Fm PTm k) := (y1 ≐ y) :: Γ
-    have h0 : Δ ⊢[PRAAx] y1 ≐ y := Prf.hyp0
-    have e : Δ ⊢[PRAAx] rem (succ y * succ y) p ≐ rem (succ y1 * succ y1) p :=
-      congrAp2 remF (congrMul (congrSucc h0.eqSymm) (congrSucc h0.eqSymm)) (.eqRefl p)
-    exact e.eqTrans h1.wk
+  · exact qo_eq_of_sq hp.wk ep.wk hy.wk hy1.wk (h1.wk.eqTrans Prf.hyp0.eqSymm)
+  · have h : ((y1 ≐ y) :: Γ) ⊢[PRAAx] succ y ≐ succ y1 := congrSucc Prf.hyp0.eqSymm
+    exact (congrAp2 remF (congrMul h h) (.eqRefl p)).eqTrans h1.wk
 
 /-! ## Step 1: the rows -/
 
@@ -209,66 +171,34 @@ theorem qo_hit_eqb {y y1 c p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
 theorem qo_sum_zero {c p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one)
     (hc : Γ ⊢[PRAAx] lt c p) (h0 : Γ ⊢[PRAAx] inst2 quadP c p ≐ zero) :
     Γ ⊢[PRAAx] ap2 (sumF (rowB hitA)) (half p) (pairT c p) ≐ zero := by
-  have hp' : Γ.map Fm.shift ⊢[PRAAx] Primes.prime (Syn.shift p) := AnalyticNumberTheory.Fermat.prime_shift hp
-  have hodd' : Γ.map Fm.shift ⊢[PRAAx] par (Syn.shift p) ≐ one := qc_shift_odd hodd
-  have hc' : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift c) (Syn.shift p) := Order.shift_lt hc
+  have hp' := AnalyticNumberTheory.Fermat.prime_shift hp
+  have hodd' := qc_shift_odd hodd
+  have hc' := Order.shift_lt hc
   have h0' : Γ.map Fm.shift ⊢[PRAAx] inst2 quadP (Syn.shift c) (Syn.shift p) ≐ zero := by
-    have s := Order.shift_eq h0
-    rw [qo_shf_inst2, qo_shf_zero] at s
-    exact s
+    simpa only [qo_shf_inst2, qo_shf_zero] using Order.shift_eq h0
   refine sum_zero_of_bounded (rowB hitA) (pairT c p) (half p) (.allI (.impI ?_))
   rw [shift_pairT, qo_shf_half]
-  let Δ : List (Fm PTm (k + 1)) := lt (var 0) (half (Syn.shift p)) :: Γ.map Fm.shift
-  have hy : Δ ⊢[PRAAx] lt (var 0) (half (Syn.shift p)) := Prf.hyp0
-  have b : Δ ⊢[PRAAx] le (eqb (rem (succ (var 0) * succ (var 0)) (Syn.shift p)) (Syn.shift c))
-      (inst2 quadP (Syn.shift c) (Syn.shift p)) := qo_hit_le hp'.wk hodd'.wk hc'.wk hy
-  have b0 : Δ ⊢[PRAAx] le (eqb (rem (succ (var 0) * succ (var 0)) (Syn.shift p)) (Syn.shift c)) zero :=
-    le_congr (.eqRefl _) h0'.wk b
-  have z : Δ ⊢[PRAAx] eqb (rem (succ (var 0) * succ (var 0)) (Syn.shift p)) (Syn.shift c) ≐ zero :=
-    (monus_zero _).eqSymm.eqTrans b0
-  exact (qo_row_at (var 0) (Syn.shift c) (Syn.shift p)).eqTrans z
+  have bound := qo_hit_le (y := var 0) hp'.wk hodd'.wk hc'.wk Prf.hyp0
+  exact (qo_row_at (var 0) (Syn.shift c) (Syn.shift p)).eqTrans
+    ((monus_zero _).eqSymm.eqTrans (le_congr (.eqRefl _) h0'.wk bound))
 
 /-- A root `x ∈ [1, h]` of `x² ≡ c` makes the row of `c` the single hit at `y = x − 1`. -/
 theorem qo_sum_one {x c p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one)
     (hx1 : Γ ⊢[PRAAx] x ≐ succ (pred x)) (hxh : Γ ⊢[PRAAx] le x (half p))
     (hsq : Γ ⊢[PRAAx] rem (x * x) p ≐ c) :
     Γ ⊢[PRAAx] ap2 (sumF (rowB hitA)) (half p) (pairT c p) ≐ succ zero := by
-  have hy1 : Γ ⊢[PRAAx] lt (pred x) (half p) := le_congr hx1 (.eqRefl _) hxh
-  have hhit : Γ ⊢[PRAAx] rem (succ (pred x) * succ (pred x)) p ≐ c :=
+  have hy : Γ ⊢[PRAAx] lt (pred x) (half p) := le_congr hx1 (.eqRefl _) hxh
+  have hr : Γ ⊢[PRAAx] rem (succ (pred x) * succ (pred x)) p ≐ c :=
     (congrAp2 remF (congrMul hx1 hx1).eqSymm (.eqRefl p)).eqTrans hsq
-  have d0 : Γ ⊢[PRAAx] ap2 (sumF (dB one)) (half p) (pairT (pred x) p) ≐ inst2 (one : PTm 2) (pred x) p :=
-    sum_delta one hy1
-  have d : Γ ⊢[PRAAx] ap2 (sumF (dB one)) (half p) (pairT (pred x) p) ≐ one := by
-    rw [qo_inst2_one] at d0
-    exact d0
-  -- the shifted hypotheses
-  have hp' : Γ.map Fm.shift ⊢[PRAAx] Primes.prime (Syn.shift p) := AnalyticNumberTheory.Fermat.prime_shift hp
-  have ep' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift p ≐ two * half (Syn.shift p) + one :=
-    odd_of (qc_shift_odd hodd)
-  have hy1' : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift (pred x)) (half (Syn.shift p)) := by
-    have s := Order.shift_lt hy1
-    rw [qo_shf_half] at s
-    exact s
-  have hhit' : Γ.map Fm.shift ⊢[PRAAx]
+  have hy' : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift (pred x)) (half (Syn.shift p)) := by
+    simpa only [qo_shf_half] using Order.shift_lt hy
+  have hr' : Γ.map Fm.shift ⊢[PRAAx]
       rem (succ (Syn.shift (pred x)) * succ (Syn.shift (pred x))) (Syn.shift p) ≐ Syn.shift c := by
-    have s := Order.shift_eq hhit
-    rw [qo_shf_rem, qo_shf_mul, shift_succ''] at s
-    exact s
-  refine (sum_congr_bounded (rowB hitA) (dB one) (pairT c p) (pairT (pred x) p) (half p)
-    (.allI (.impI ?_))).eqTrans d
-  rw [shift_pairT, shift_pairT, qo_shf_half, inst2_dB, qo_inst2_one]
-  let Δ : List (Fm PTm (k + 1)) := lt (var 0) (half (Syn.shift p)) :: Γ.map Fm.shift
-  have hy : Δ ⊢[PRAAx] lt (var 0) (half (Syn.shift p)) := Prf.hyp0
-  have e1 : Δ ⊢[PRAAx] eqb (rem (succ (var 0) * succ (var 0)) (Syn.shift p)) (Syn.shift c) ≐
-      eqb (Syn.shift (pred x)) (var 0) := qo_hit_eqb hp'.wk ep'.wk hy hy1'.wk hhit'.wk
-  have e2 : Δ ⊢[PRAAx] eqb (Syn.shift (pred x)) (var 0) ≐
-      eqb (fstT (pairT (Syn.shift (pred x)) (Syn.shift p))) (var 0) * one :=
-    (Common.congrEqb (fst_pair (Syn.shift (pred x)) (Syn.shift p)).eqSymm (.eqRefl (var 0))).eqTrans
-      (Common.mul_one_right _).eqSymm
-  have e0 : Δ ⊢[PRAAx] inst2 (rowB hitA) (var 0) (pairT (Syn.shift c) (Syn.shift p)) ≐
-      eqb (rem (succ (var 0) * succ (var 0)) (Syn.shift p)) (Syn.shift c) :=
-    qo_row_at (var 0) (Syn.shift c) (Syn.shift p)
-  exact e0.eqTrans (e1.eqTrans e2)
+    simpa only [qo_shf_rem, qo_shf_mul, shift_succ''] using Order.shift_eq hr
+  refine ga_sum_delta_const (rowB hitA) hy (.allI (.impI ?_))
+  rw [shift_pairT, qo_shf_half, ga_sh_one]
+  exact (qo_row_at _ _ _).eqTrans ((qo_hit_eqb (AnalyticNumberTheory.Fermat.prime_shift hp).wk
+    (odd_of (qc_shift_odd hodd)).wk Prf.hyp0 hy'.wk hr'.wk).eqTrans (Common.mul_one_right' _))
 
 /-- A root `x < p` of `x² ≡ c` for a unit `c < p`, moved into `[1, h]`. -/
 theorem qo_root_of {x c p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one)
@@ -347,32 +277,11 @@ theorem quad_hits {c p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ �
 theorem qo_col_one (y : PTm k) {p : PTm k} (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
     Γ ⊢[PRAAx] inst2 (pB hitA) y (pairT p p) ≐ one := by
   rw [inst2_pB]
-  have e1 : Γ ⊢[PRAAx] ap2 (sumF (colB hitA)) (fstT (pairT p p)) (pairT y (sndT (pairT p p))) ≐
-      ap2 (sumF (colB hitA)) p (pairT y p) :=
-    congrAp2 (sumF (colB hitA)) (fst_pair p p) (Common.congrPairT (.eqRefl y) (snd_pair p p))
-  have hR : Γ ⊢[PRAAx] lt (rem (succ y * succ y) p) p :=
-    AnalyticNumberTheory.Multiplicative.rem_lt' hp1 (succ y * succ y)
-  have d0 : Γ ⊢[PRAAx] ap2 (sumF (dB one)) p (pairT (rem (succ y * succ y) p) p) ≐
-      inst2 (one : PTm 2) (rem (succ y * succ y) p) p := sum_delta one hR
-  have d : Γ ⊢[PRAAx] ap2 (sumF (dB one)) p (pairT (rem (succ y * succ y) p) p) ≐ one := by
-    rw [qo_inst2_one] at d0
-    exact d0
-  have e2 : Γ ⊢[PRAAx] ap2 (sumF (colB hitA)) p (pairT y p) ≐
-      ap2 (sumF (dB one)) p (pairT (rem (succ y * succ y) p) p) := by
-    refine sum_congr_bounded (colB hitA) (dB one) (pairT y p) (pairT (rem (succ y * succ y) p) p) p
-      (.allI (.impI ?_))
-    rw [shift_pairT, shift_pairT, qo_shf_rem, qo_shf_mul, shift_succ'', inst2_dB, qo_inst2_one]
-    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift p) :: Γ.map Fm.shift
-    have c0 : Δ ⊢[PRAAx] inst2 (colB hitA) (var 0) (pairT (Syn.shift y) (Syn.shift p)) ≐
-        eqb (rem (succ (Syn.shift y) * succ (Syn.shift y)) (Syn.shift p)) (var 0) :=
-      qo_col_at (var 0) (Syn.shift y) (Syn.shift p)
-    have c1 : Δ ⊢[PRAAx] eqb (rem (succ (Syn.shift y) * succ (Syn.shift y)) (Syn.shift p)) (var 0) ≐
-        eqb (fstT (pairT (rem (succ (Syn.shift y) * succ (Syn.shift y)) (Syn.shift p)) (Syn.shift p)))
-          (var 0) * one :=
-      (Common.congrEqb (fst_pair _ (Syn.shift p)).eqSymm (.eqRefl (var 0))).eqTrans
-        (Common.mul_one_right _).eqSymm
-    exact c0.eqTrans c1
-  exact e1.eqTrans (e2.eqTrans d)
+  refine (congrAp2 (sumF (colB hitA)) (fst_pair p p) (Common.congrPairT (.eqRefl y) (snd_pair p p))).eqTrans ?_
+  refine ga_sum_delta_const (colB hitA) (AnalyticNumberTheory.Multiplicative.rem_lt' hp1 (succ y * succ y))
+    (.allI (.impI ?_))
+  rw [shift_pairT, qo_shf_rem, qo_shf_mul, shift_succ'', ga_sh_one]
+  exact (qo_col_at _ _ _).eqTrans (Common.mul_one_right' _)
 
 /-- **Step 2**: `Σ_{c<p} χp(c) = h` for an odd prime `p = 2h + 1`. -/
 theorem quad_orth_pos {p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one) :
@@ -385,15 +294,7 @@ theorem quad_orth_pos {p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ
   have rows : Γ ⊢[PRAAx] ap2 (sumF quadP) p p ≐ ap2 (sumF (oB hitA)) p (pairT (half p) p) := by
     refine sum_congr_bounded quadP (oB hitA) p (pairT (half p) p) p (.allI (.impI ?_))
     rw [shift_pairT, qo_shf_half]
-    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift p) :: Γ.map Fm.shift
-    have hc : Δ ⊢[PRAAx] lt (var 0) (Syn.shift p) := Prf.hyp0
-    have r0 : Δ ⊢[PRAAx] inst2 quadP (var 0) (Syn.shift p) ≐
-        ap2 (sumF (rowB hitA)) (half (Syn.shift p)) (pairT (var 0) (Syn.shift p)) :=
-      quad_hits hp'.wk hodd'.wk hc
-    have r1 : Δ ⊢[PRAAx] inst2 (oB hitA) (var 0) (pairT (half (Syn.shift p)) (Syn.shift p)) ≐
-        ap2 (sumF (rowB hitA)) (half (Syn.shift p)) (pairT (var 0) (Syn.shift p)) :=
-      oB_at hitA (var 0) (half (Syn.shift p)) (Syn.shift p)
-    exact r0.eqTrans r1.eqSymm
+    exact (quad_hits hp'.wk hodd'.wk Prf.hyp0).eqTrans (oB_at hitA _ _ _).eqSymm
   -- the columns: each is `1`
   have cols : Γ ⊢[PRAAx] ap2 (sumF (pB hitA)) (half p) (pairT p p) ≐ half p := by
     refine (sum_congr_bounded (pB hitA) (one : PTm 2) (pairT p p) p (half p) (.allI (.impI ?_))).eqTrans
