@@ -21,8 +21,8 @@ selects is prime, and `n = ∏_{p ≤ n} p^{v_p(n)}`.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.FactorTrace
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (two_eq lpf_dvd' lpf_prime' reconstruct R)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' pos_of_eq_mul one_le_of_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (lpf_prime' reconstruct R)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (pos_of_eq_mul one_le_of_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -49,17 +49,12 @@ theorem lpf_pos (x : PTm n) : Γ ⊢[PRAAx] lpf x ≐ succ (pred (lpf x)) := Com
 
 theorem step_big {x : PTm n} (hx : Γ ⊢[PRAAx] le two x) :
     Γ ⊢[PRAAx] (stepT x ≐ quo x (lpf x)) ⋏ (x ≐ lpf x * quo x (lpf x)) := by
-  have e := two_eq hx
-  have c : Γ ⊢[PRAAx] monus x one ≐ succ (monus x two) :=
-    (congrMonus e (.eqRefl _)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _))
-  have l₁ : Γ ⊢[PRAAx] monus one (monus x one) ≐ zero :=
-    (congrMonus (.eqRefl one) c).eqTrans (Order.succ_le_succ (zero_monus _))
-  exact .andI ((congrAdd (.eqRefl _) l₁).eqTrans (add_zero _)) (eq_of_dvd' (lpf_pos x) (lpf_dvd' hx))
+  have h0 := Common.one_le_monus_of_lt one x hx
+  exact .andI ((congrAdd (.eqRefl _) h0).eqTrans (add_zero _)) (Smooth.K_split hx)
 
 theorem step_small {x : PTm n} (hx : Γ ⊢[PRAAx] le x one) : Γ ⊢[PRAAx] stepT x ≐ one := by
   have hlt : Γ ⊢[PRAAx] lt x (lpf x) := le_trans (Order.succ_le_succ hx) (lpf_two x)
-  have q₀ : Γ ⊢[PRAAx] quo x (lpf x) ≐ zero :=
-    quo_eq (lpf_pos x) (by ipra_ring) hlt
+  have q₀ := (Division.div_mod_of_lt (lpf_pos x) hlt).andE₁
   have m₀ : Γ ⊢[PRAAx] monus one (monus x one) ≐ one :=
     (congrMonus (.eqRefl one) hx).eqTrans (monus_zero _)
   exact (congrAdd q₀ m₀).eqTrans (zero_add _)
@@ -74,11 +69,8 @@ theorem step_pos (x : PTm n) : Γ ⊢[PRAAx] le one (stepT x) := by
   · exact le_congr (.eqRefl _) (step_small Prf.hyp0).eqSymm (le_refl _)
 
 /-- For `x ≥ 2`, `x/ℓ(x) + 1 ≤ x`. -/
-theorem quo_succ_le {x : PTm n} (hx : Γ ⊢[PRAAx] le two x) : Γ ⊢[PRAAx] le (succ (quo x (lpf x))) x := by
-  have b := step_big hx
-  refine le_of_eq_add (d := pred (quo x (lpf x)) + monus (lpf x) two * quo x (lpf x)) ?_
-  ipra_lc natEq (Prf.andE₂ b) + 𝔞 (quo x (lpf x)) * natEq (eq_add_of_le (lpf_two (Γ := Γ) x)) +
-    natEq (pos_of_eq_mul (two_pos hx) (Prf.andE₂ b))
+theorem quo_succ_le {x : PTm n} (hx : Γ ⊢[PRAAx] le two x) : Γ ⊢[PRAAx] le (succ (quo x (lpf x))) x :=
+  Smooth.cof_lt hx
 
 theorem step_bound {x i N : PTm n} (h : Γ ⊢[PRAAx] le (succ i) N) (ih : Γ ⊢[PRAAx] le (x + i) (succ N)) :
     Γ ⊢[PRAAx] le (stepT x + succ i) (succ N) := by

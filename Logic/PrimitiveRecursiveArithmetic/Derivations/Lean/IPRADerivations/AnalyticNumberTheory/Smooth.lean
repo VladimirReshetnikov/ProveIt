@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.SumReindex
+import IPRADerivations.Foundations.StrongInduction
 
 /-!
 # Every `m ≤ N` divides a power of the primorial
@@ -141,7 +142,7 @@ theorem viol_of {m : PTm n} (h : Γ ⊢[PRAAx] dvd m (pw (A (succ m)) m)) :
     Γ ⊢[PRAAx] sg m * sg (rem (pw (A (succ m)) m) m) ≐ zero :=
   mul_eq_zero_of_right ((congrSg h).eqTrans sg_zero)
 
-theorem sm_step {K : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF vB) K zero ≐ zero) :
+private theorem sm_step_at {K x : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF vB) K x ≐ zero) :
     Γ ⊢[PRAAx] sg K * sg (rem (pw (A (succ K)) K) K) ≐ zero := by
   refine .orE (zero_or_succ K) ?_ ?_
   · exact mul_eq_zero_of_left ((congrSg Prf.hyp0).eqTrans sg_zero)
@@ -159,20 +160,13 @@ theorem sm_step {K : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF vB) K zero ≐ zero) :
       rw [inst2_v] at z
       exact viol_of (sm_core hK (of_viol (cof_pos hK) z))
 
-private abbrev smF : Fm PTm 1 := ap2 (sumF vB) (var 0) zero ≐ zero
-
-private theorem sm₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] smF := by
-  ipra_ind [subst_ap2]
-  · exact sum_zero _ _
-  · refine (sum_succ' _ _ _).eqTrans ((congrAdd Prf.hyp0 ?_).eqTrans (add_zero _))
-    rw [inst2_v]
-    exact sm_step Prf.hyp0
+theorem sm_step {K : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF vB) K zero ≐ zero) :
+    Γ ⊢[PRAAx] sg K * sg (rem (pw (A (succ K)) K) K) ≐ zero :=
+  sm_step_at ih
 
 /-- `m ≥ 1 → m ∣ A(m + 1)^m`. -/
 theorem smooth_self {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) : Γ ⊢[PRAAx] dvd m (pw (A (succ m)) m) := by
-  have v := inst (Γ := Γ) sm₀ (![succ m] : Fin 1 → PTm n)
-  simp only [Fm.subst_eq, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, ConciseIPRA.PTm.subst_zero] at v
-  have z := sum_zero_elim vB v (le_refl (succ m))
+  have z := strong_ind (Γ := Γ) vB (fun _ _ h => by rw [inst2_v]; exact sm_step_at h) m zero
   rw [inst2_v] at z
   exact of_viol hm z
 

@@ -18,9 +18,9 @@ rationals is `∏ a^{M(q_N(a))} = lcm(1, …, N)`").
 namespace LeanProofs.IPRA.AnalyticNumberTheory.ValuationExt
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 isP_of_prime pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_of_prime pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (R reconstruct)
+open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (factor_injective)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lw ellB)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (ell_at lw_ext lw_mul congrLw)
 open LeanProofs.IPRA.AnalyticNumberTheory.MuLambda (lw_one)
@@ -34,17 +34,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem val_ext {A B : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A)) (hB : Γ ⊢[PRAAx] B ≐ succ (pred B))
     (h : Γ ⊢[PRAAx] Fm.all ((isP (var 0) ≐ one) ⟶
       (val (var 0) (Syn.shift A) ≐ val (var 0) (Syn.shift B)))) : Γ ⊢[PRAAx] A ≐ B := by
-  have lA : Γ ⊢[PRAAx] lt A (succ (A + B)) := Order.lt_succ_of_le (le_add_right A B)
-  have lB : Γ ⊢[PRAAx] lt B (succ (A + B)) := Order.lt_succ_of_le (le_add_left B A)
-  have e : Γ ⊢[PRAAx] R (succ (A + B)) A ≐ R (succ (A + B)) B := by
-    refine prod_congr_bounded FactorVector.fB FactorVector.fB A B (succ (A + B)) (.allI (.impI ?_))
-    rw [FactorVector.inst2_fB, FactorVector.inst2_fB]
-    refine .orE (isP_01 (var 0)) ?_ ?_
-    · have h0 : ((isP (var 0) ≐ zero) :: lt (var 0) (Syn.shift (succ (A + B))) :: Γ.map Fm.shift) ⊢[PRAAx]
-          isP (var 0) ≐ zero := Prf.hyp0
-      exact congrPw (.eqRefl _) ((zero_mul_l h0 _).eqTrans (zero_mul_l h0 _).eqSymm)
-    · exact congrPw (.eqRefl _) (congrMul (.eqRefl _) (.impE h.allOpen.wk.wk Prf.hyp0))
-  exact (reconstruct hA lA).eqSymm.eqTrans (e.eqTrans (reconstruct hB lB))
+  refine factor_injective hA hB (Order.lt_succ_of_le (le_add_right A B))
+    (Order.lt_succ_of_le (le_add_left B A)) (.allI (.impI ?_))
+  exact h.allOpen.wk
 
 /-! ## The weight that reads off one valuation -/
 

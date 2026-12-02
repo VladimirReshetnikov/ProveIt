@@ -36,15 +36,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Small tools -/
 
 theorem two_eq {z : PTm n} (h : Γ ⊢[PRAAx] le two z) : Γ ⊢[PRAAx] z ≐ succ (succ (monus z two)) :=
-  (eq_add_of_le h).eqTrans (by ipra_ring)
+  Smooth.K_eq h
 
-theorem lpf_dvd' {z : PTm n} (h : Γ ⊢[PRAAx] le two z) : Γ ⊢[PRAAx] dvd (lpf z) z := by
-  have e := two_eq h
-  have d := Prf.andE₁ (lpf_dvd (Γ := Γ) (monus z two))
-  exact (congrAp2 remF e (lpf_congr e)).eqTrans d
+theorem lpf_dvd' {z : PTm n} (h : Γ ⊢[PRAAx] le two z) : Γ ⊢[PRAAx] dvd (lpf z) z :=
+  (Smooth.lpf_two h).andE₂
 
 theorem lpf_prime' {z : PTm n} (h : Γ ⊢[PRAAx] le two z) : Γ ⊢[PRAAx] prime (lpf z) :=
-  prime_congr (lpf_congr (two_eq h)).eqSymm (lpf_prime _)
+  (Smooth.lpf_two h).andE₁
 
 theorem lt_two_le_one {z : PTm n} (h : Γ ⊢[PRAAx] lt z two) : Γ ⊢[PRAAx] le z one :=
   Order.le_of_lt_succ h
@@ -55,9 +53,6 @@ theorem prime_dvd_pw_step {q x e : PTm n} (hq : Γ ⊢[PRAAx] prime q)
   refine .impI ?_
   have d := euclid_lemma_at hq.wk ((congrAp2 remF (pw_succ x e).eqSymm (.eqRefl _)).eqTrans Prf.hyp0)
   exact .orE d (.impE ih.wk.wk Prf.hyp0) Prf.hyp0
-
-/-- Exponent-dependent: `isP q = 1 → q ∣ x^e → q ∣ x`; variables `0 = e`, `1 = q`, `2 = x`. -/
-private abbrev pdF : Fm PTm 3 := isP (var 1) ≐ one ⟶ dvd (var 1) (pw (var 2) (var 0)) ⟶ dvd (var 1) (var 2)
 
 /-! ## The prime product -/
 
@@ -208,24 +203,20 @@ theorem subst_dvd {m : ℕ} (σ : Fin n → PTm m) (d x : PTm n) :
 
 /-! ## The inductions -/
 
-private theorem pd₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] pdF := by
-  refine ind _ ⟨trivial, trivial, trivial⟩ ?_ ?_
-  · simp only [Fm.subst_imp, Fm.subst_eq, subst_isP, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.inst_one, inst_two,
-      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
-    exact .impI (.impI (.botE _ (.impE (not_dvd_one (Prf.andE₁ (prime_of_isP Prf.hyp1)))
-      ((congrAp2 remF (pw_zero _).eqSymm (.eqRefl _)).eqTrans Prf.hyp0))))
-  · simp only [Fm.subst_imp, Fm.subst_eq, subst_isP, subst_ap2, Syn.subst_var, Syn.repl_zero, repl_one, repl_two,
-      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
-    exact .impI (prime_dvd_pw_step (prime_of_isP Prf.hyp0) (.impE Prf.hyp1 Prf.hyp0))
-
 /-- A prime dividing `x^e` divides `x`. -/
 theorem prime_dvd_pw {q x e : PTm n} (hq : Γ ⊢[PRAAx] prime q) (h : Γ ⊢[PRAAx] dvd q (pw x e)) :
     Γ ⊢[PRAAx] dvd q x := by
-  have i := inst (Γ := Γ) pd₀ (![e, q, x] : Fin 3 → PTm n)
-  simp only [pdF, Fm.subst_imp, Fm.subst_eq, subst_isP, subst_ap2, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, ConciseIPRA.PTm.subst_zero,
-    ConciseIPRA.PTm.subst_succ] at i
-  exact .impE (.impE i (isP_of_prime hq)) h
+  have hq' : Γ.map Fm.shift ⊢[PRAAx] prime (Syn.shift q) := by
+    simpa [Fm.shift, Syn.shift] using hq.shift
+  have all : Γ ⊢[PRAAx] Fm.all (dvd (Syn.shift q) (pw (Syn.shift x) (var 0)) ⟶ dvd (Syn.shift q) (Syn.shift x)) := by
+    ipra_qfind (⟨trivial, trivial⟩) [subst_ap2]
+    · refine .impI (.botE _ (.impE (not_dvd_one (Prf.andE₁ hq.wk)) ?_))
+      exact (congrAp2 remF (pw_zero _).eqSymm (.eqRefl _)).eqTrans Prf.hyp0
+    · exact prime_dvd_pw_step hq'.wk Prf.hyp0
+  have atExp := Prf.allE e all
+  simp only [Fm.subst_imp, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
+    ConciseIPRA.PTm.subst_zero] at atExp
+  exact .impE atExp h
 
 theorem nd_zero {q m : PTm n} (hq : Γ ⊢[PRAAx] prime q) : Γ ⊢[PRAAx] neg (dvd q (R zero m)) :=
   .impI (.impE (not_dvd_one (Prf.andE₁ hq.wk))
@@ -236,46 +227,31 @@ theorem nd_ind_step {q N m : PTm n} (h1 : Γ ⊢[PRAAx] isP q ≐ one) (hlt : Γ
   have hq := prime_of_isP h1
   exact nd_step hq hlt (.impI (prime_dvd_pw hq.wk Prf.hyp0)) (.impE (.impE ih h1) (le_trans (le_succ_self N) hlt))
 
-/-- Variables `0 = N`, `1 = q`, `2 = m`. -/
-private abbrev ndF : Fm PTm 3 := isP (var 1) ≐ one ⟶ le (var 0) (var 1) ⟶ neg (dvd (var 1) (R (var 0) (var 2)))
-
-private theorem nd₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] ndF := by
-  refine ind _ ⟨trivial, le_QF _ _, trivial, trivial⟩ ?_ ?_
-  · simp only [Fm.subst_imp, Fm.subst_eq, subst_neg, subst_le, subst_isP, subst_ap2, Syn.subst_var, Syn.inst_zero,
-      Syn.inst_one, inst_two, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
-    exact .impI (.impI (nd_zero (prime_of_isP Prf.hyp1)))
-  · simp only [Fm.subst_imp, Fm.subst_eq, subst_neg, subst_le, subst_isP, subst_ap2, Syn.subst_var, Syn.repl_zero,
-      repl_one, repl_two, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
-    exact .impI (.impI (nd_ind_step Prf.hyp1 Prf.hyp0 Prf.hyp1.wk))
-
 /-- A prime `q ≥ N` does not divide `R_N(m)`. -/
 theorem not_dvd_R {q N : PTm n} (m : PTm n) (hq : Γ ⊢[PRAAx] prime q) (h : Γ ⊢[PRAAx] le N q) :
     Γ ⊢[PRAAx] neg (dvd q (R N m)) := by
-  have i := inst (Γ := Γ) nd₀ (![N, q, m] : Fin 3 → PTm n)
-  simp only [ndF, Fm.subst_imp, Fm.subst_eq, subst_neg, subst_le, subst_isP, subst_ap2, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
-    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at i
-  exact .impE (.impE i (isP_of_prime hq)) h
-
-/-- Variables `0 = N`, `1 = m`. -/
-private abbrev invF : Fm PTm 2 := var 1 ≐ succ (pred (var 1)) ⟶ Inv (var 0) (var 1)
-
-private theorem inv₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] invF := by
-  refine ind _ ⟨trivial, trivial, le_QF _ _, le_QF _ _⟩ ?_ ?_
-  · ipra_ind_simp [subst_le, subst_ap2]
-    exact .impI (inv_zero _)
-  · ipra_ind_simp [subst_le, subst_ap2]
-    refine .impI ?_
-    exact .orE (isP_01 (var 0 : PTm 2)) (inv_case_zero Prf.hyp0 (Prf.impE Prf.hyp1.wk Prf.hyp1))
-      (inv_case_one Prf.hyp1 Prf.hyp0 (not_dvd_R _ (prime_of_isP Prf.hyp0) (le_refl _))
-        (Prf.impE Prf.hyp1.wk Prf.hyp1))
+  have hq' : Γ.map Fm.shift ⊢[PRAAx] prime (Syn.shift q) := by
+    simpa [Fm.shift, Syn.shift] using hq.shift
+  have all : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift q) ⟶ neg (dvd (Syn.shift q) (R (var 0) (Syn.shift m)))) := by
+    ipra_qfind (⟨le_QF _ _, trivial, trivial⟩) [subst_le, subst_neg, subst_ap2]
+    · exact .impI (nd_zero hq.wk)
+    · refine .impI ?_
+      refine nd_step hq'.wk.wk Prf.hyp0 ?_ (.impE Prf.hyp1 (le_of_lt Prf.hyp0))
+      exact .impI (prime_dvd_pw hq'.wk.wk.wk Prf.hyp0)
+  have atN := Prf.allE N all
+  simp only [Fm.subst_imp, Fm.subst_eq, subst_le, subst_neg, subst_ap2, Syn.subst_var, Syn.inst_zero,
+    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero] at atN
+  exact .impE atN h
 
 theorem inv_all {N m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) : Γ ⊢[PRAAx] Inv N m := by
-  have i := inst (Γ := Γ) inv₀ (![N, m] : Fin 2 → PTm n)
-  simp only [invF, Fm.subst_imp, Fm.subst_eq, Fm.subst_and, Fm.subst_or, subst_le, subst_ap2, PTm.subst_pred,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, ConciseIPRA.PTm.subst_zero,
-    ConciseIPRA.PTm.subst_succ] at i
-  exact .impE i hm
+  have hm' := Common.pos_shift hm
+  have all : Γ ⊢[PRAAx] Fm.all (Inv (var 0) (Syn.shift m)) := by
+    ipra_qfind (⟨trivial, le_QF _ _, le_QF _ _⟩) [Inv, good, subst_le, subst_ap2]
+    · exact inv_zero _
+    · refine .orE (isP_01 (var 0)) (inv_case_zero Prf.hyp0 Prf.hyp1) ?_
+      exact inv_case_one hm'.wk.wk Prf.hyp0 (not_dvd_R _ (prime_of_isP Prf.hyp0) (le_refl _)) Prf.hyp1
+  have atN := Prf.allE N all
+  simpa [Inv, good, subst_le, subst_ap2] using atN
 
 /-! ## Reconstruction and injectivity -/
 
