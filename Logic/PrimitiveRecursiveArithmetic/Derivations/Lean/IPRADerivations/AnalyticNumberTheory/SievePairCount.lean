@@ -24,7 +24,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SievePairCount
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.BrunCounting (gB)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveCount (fB cnt cnt_pt count_le count_ge pos_mul)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveCount (fB cnt cnt_pt crt_count_bounds pos_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.CoprimeModulus (cop_mul cop_of_mul pos_of_one_le)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 
@@ -61,31 +61,30 @@ theorem e_dvd_lc {d e : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (he : Γ
   refine dvd_of_eq' he (w := quo d (gcd d e)) ?_
   ipra_lc 𝔞 (quo e (gcd d e)) * natEq (d_split (e := e) hd) - 𝔞 (quo d (gcd d e)) * natEq (e_split (e := e) hd)
 
+private theorem nondivisor_of_factor {d D x : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
+    (hD : Γ ⊢[PRAAx] D ≐ succ (pred D)) (h : Γ ⊢[PRAAx] dvd d D) (hx : Γ ⊢[PRAAx] neg (dvd d x)) :
+    Γ ⊢[PRAAx] neg (dvd D x) :=
+  .impI (.impE hx.wk (dvd_trans' hd.wk hD.wk h.wk Prf.hyp0))
+
 /-- `[d ∣ x] [e ∣ x] = [lc(d, e) ∣ x]`. -/
 theorem dvd_pair {d e : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (he : Γ ⊢[PRAAx] e ≐ succ (pred e))
     (x : PTm n) :
     Γ ⊢[PRAAx] eqb (rem x d) zero * eqb (rem x e) zero ≐ eqb (rem x (lc d e)) zero := by
+  have hL := lc_pos hd he
   refine .orE (eq_or_ne (rem x d) zero) ?_ ?_
   · refine .orE (eq_or_ne (rem x e) zero) ?_ ?_
     · let C : List (Fm PTm n) := (rem x e ≐ zero) :: (rem x d ≐ zero) :: Γ
       have xd : C ⊢[PRAAx] rem x d ≐ zero := Prf.hyp1
       have xe : C ⊢[PRAAx] rem x e ≐ zero := Prf.hyp0
-      have u : C ⊢[PRAAx] rem x (lc d e) ≐ zero :=
-        (crt_unique_at hd.wk.wk he.wk.wk (xd.eqTrans (rem_zero d).eqSymm) (xe.eqTrans (rem_zero e).eqSymm)).eqTrans
-          (rem_zero _)
+      have u := (crt_unique_at hd.wk.wk he.wk.wk (xd.eqTrans (rem_zero d).eqSymm)
+        (xe.eqTrans (rem_zero e).eqSymm)).eqTrans (rem_zero _)
       exact ((congrMul (eqb_of_eq xd) (eqb_of_eq xe)).eqTrans (one_mul one)).eqTrans (eqb_of_eq u).eqSymm
-    · let C : List (Fm PTm n) := neg (rem x e ≐ zero) :: (rem x d ≐ zero) :: Γ
-      have hne : C ⊢[PRAAx] neg (rem x e ≐ zero) := Prf.hyp0
-      have hn : C ⊢[PRAAx] neg (rem x (lc d e) ≐ zero) := by
-        refine .impI (Prf.impE hne.wk ?_)
-        exact dvd_trans' he.wk.wk.wk (lc_pos hd he).wk.wk.wk (e_dvd_lc hd he).wk.wk.wk Prf.hyp0
-      exact (mul_eq_zero_of_right (eqb_of_ne hne)).eqTrans (eqb_of_ne hn).eqSymm
-  · let C : List (Fm PTm n) := neg (rem x d ≐ zero) :: Γ
-    have hne : C ⊢[PRAAx] neg (rem x d ≐ zero) := Prf.hyp0
-    have hn : C ⊢[PRAAx] neg (rem x (lc d e) ≐ zero) := by
-      refine .impI (Prf.impE hne.wk ?_)
-      exact dvd_trans' hd.wk.wk (lc_pos hd he).wk.wk (d_dvd_lc (e := e) hd).wk.wk Prf.hyp0
-    exact (mul_eq_zero_of_left (eqb_of_ne hne)).eqTrans (eqb_of_ne hn).eqSymm
+    · have hn := nondivisor_of_factor (Γ := neg (rem x e ≐ zero) :: (rem x d ≐ zero) :: Γ)
+        he.wk.wk hL.wk.wk (e_dvd_lc hd he).wk.wk Prf.hyp0
+      exact (mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)).eqTrans (eqb_of_ne hn).eqSymm
+  · have hn := nondivisor_of_factor (Γ := neg (rem x d ≐ zero) :: Γ)
+      hd.wk hL.wk (d_dvd_lc (e := e) hd).wk Prf.hyp0
+    exact (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)).eqTrans (eqb_of_ne hn).eqSymm
 
 /-- `gcd(lc(d, e), q) = 1` when `d` and `e` are units modulo `q ≥ 1`. -/
 theorem lc_cop {d e q : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hq : Γ ⊢[PRAAx] le one q)
@@ -112,25 +111,31 @@ theorem scale_r {g L D q X : PTm n} (h : Γ ⊢[PRAAx] g * L ≐ D) : Γ ⊢[PRA
   ipra_lc 𝔞 q * natEq h
 
 theorem scale_r' {g L D q C : PTm n} (h : Γ ⊢[PRAAx] g * L ≐ D) :
-    Γ ⊢[PRAAx] g * (q * L * C + q * L) ≐ q * D * C + q * D := by
-  ipra_lc (𝔞 q * 𝔞 C + 𝔞 q) * natEq h
+    Γ ⊢[PRAAx] g * (q * L * C + q * L) ≐ q * D * C + q * D :=
+  (scale_r (X := q * L * C) h).eqTrans (congrAdd (scale_l h) (.eqRefl _))
+
+private theorem pair_bounds {d e q a : PTm n} (X : PTm n) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
+    (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (hq : Γ ⊢[PRAAx] le one q) (hdq : Γ ⊢[PRAAx] gcd d q ≐ one)
+    (heq : Γ ⊢[PRAAx] gcd e q ≐ one) (ha : Γ ⊢[PRAAx] gcd a q ≐ one) :
+    Γ ⊢[PRAAx] le (q * (d * e) * cnt X q (lc d e) a) (gcd d e * X + q * (d * e)) ⋏
+      le (gcd d e * X) (q * (d * e) * cnt X q (lc d e) a + q * (d * e)) := by
+  have c := crt_count_bounds X hq (lc_pos hd he) (lc_cop hd hq hdq heq) ha
+  have h := gl_eq (e := e) hd
+  exact .andI (le_congr (scale_l h) (scale_r h) (mul_le_mul_left (gcd d e) c.andE₁))
+    (le_congr (.eqRefl _) (scale_r' h) (mul_le_mul_left (gcd d e) c.andE₂))
 
 /-- `q d e · K(X) ≤ gcd(d, e) · X + q d e`. -/
 theorem pair_le {d e q a : PTm n} (X : PTm n) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
     (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (hq : Γ ⊢[PRAAx] le one q) (hdq : Γ ⊢[PRAAx] gcd d q ≐ one)
     (heq : Γ ⊢[PRAAx] gcd e q ≐ one) (ha : Γ ⊢[PRAAx] gcd a q ≐ one) :
-    Γ ⊢[PRAAx] le (q * (d * e) * cnt X q (lc d e) a) (gcd d e * X + q * (d * e)) := by
-  have c := count_le (a := a) X hq (lc_pos hd he) (lc_cop hd hq hdq heq) ha
-  have m := le_mul_mono (le_refl (gcd d e)) c
-  exact le_congr (scale_l (gl_eq hd)) (scale_r (gl_eq hd)) m
+    Γ ⊢[PRAAx] le (q * (d * e) * cnt X q (lc d e) a) (gcd d e * X + q * (d * e)) :=
+  (pair_bounds X hd he hq hdq heq ha).andE₁
 
 /-- `gcd(d, e) · X ≤ q d e · K(X) + q d e`. -/
 theorem pair_ge {d e q a : PTm n} (X : PTm n) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
     (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (hq : Γ ⊢[PRAAx] le one q) (hdq : Γ ⊢[PRAAx] gcd d q ≐ one)
     (heq : Γ ⊢[PRAAx] gcd e q ≐ one) (ha : Γ ⊢[PRAAx] gcd a q ≐ one) :
-    Γ ⊢[PRAAx] le (gcd d e * X) (q * (d * e) * cnt X q (lc d e) a + q * (d * e)) := by
-  have c := count_ge (a := a) X hq (lc_pos hd he) (lc_cop hd hq hdq heq) ha
-  have m := le_mul_mono (le_refl (gcd d e)) c
-  exact le_congr (.eqRefl _) (scale_r' (gl_eq hd)) m
+    Γ ⊢[PRAAx] le (gcd d e * X) (q * (d * e) * cnt X q (lc d e) a + q * (d * e)) :=
+  (pair_bounds X hd he hq hdq heq ha).andE₂
 
 end LeanProofs.IPRA.AnalyticNumberTheory.SievePairCount

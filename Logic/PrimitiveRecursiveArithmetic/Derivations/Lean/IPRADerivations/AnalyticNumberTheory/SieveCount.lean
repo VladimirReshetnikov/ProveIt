@@ -227,7 +227,8 @@ theorem rho_one {q l a : PTm n} (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx
 
 /-! ## The count -/
 
-private theorem crt_count_bounds {q l a : PTm n} (X : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+/-- The two cleared error bounds for a CRT progression. -/
+theorem crt_count_bounds {q l a : PTm n} (X : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hl : Γ ⊢[PRAAx] l ≐ succ (pred l)) (hc : Γ ⊢[PRAAx] gcd l q ≐ one) (ha : Γ ⊢[PRAAx] gcd a q ≐ one) :
     Γ ⊢[PRAAx] le (q * l * cnt X q l a) (X + q * l) ⋏ le X (q * l * cnt X q l a + q * l) := by
   have hD := (pos_mul (pos_of_one_le hq) hl).eqSymm
