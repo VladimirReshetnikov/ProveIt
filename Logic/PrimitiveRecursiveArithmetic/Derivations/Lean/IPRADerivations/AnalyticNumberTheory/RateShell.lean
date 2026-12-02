@@ -98,26 +98,22 @@ theorem m_bound {r c N X : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hN : Γ ⊢[PRA
 
 /-! ## Splitting `j + 1` into halves -/
 
+theorem shell_parity_bound (j : PTm n) : Γ ⊢[PRAAx] le (rem j two) one :=
+  Order.le_of_lt_succ (Prf.andE₂ (div_mod_at (x := j) (y := two) (c := one) (.eqRefl _)))
+
 theorem half_succ {j : PTm n} :
     Γ ⊢[PRAAx] ((rem j two ≐ zero) ⋏ (quo (succ j) two ≐ quo j two) ⋏ (rem (succ j) two ≐ one)) ⋎
       ((rem j two ≐ one) ⋏ (quo (succ j) two ≐ succ (quo j two)) ⋏ (rem (succ j) two ≐ zero)) := by
-  have d := div_mod_at (Γ := Γ) (x := j) (y := two) (c := one) (.eqRefl _)
-  have e := Prf.andE₁ d
-  have rl := Prf.andE₂ d
   refine .orE (lt_or_le (rem j two) one) ?_ ?_
-  · let C : List (Fm PTm n) := lt (rem j two) one :: Γ
+  · let C := lt (rem j two) one :: Γ
     have r0 : C ⊢[PRAAx] rem j two ≐ zero := (monus_zero _).eqSymm.eqTrans (Order.le_of_lt_succ Prf.hyp0)
-    have f := natEq (Γ := C) e.wk
-    have hz : C ⊢[PRAAx] succ j ≐ two * quo j two + one := by ipra_lc f + natEq (Γ := C) r0
-    exact .orI₁ (.andI r0 (div_mod_unique_at two_pos hz (by ipra_le 0)))
-  · let C : List (Fm PTm n) := le one (rem j two) :: Γ
-    have h1 : C ⊢[PRAAx] le one (rem j two) := Prf.hyp0
-    have r1 := le_antisymm (Order.le_of_lt_succ rl.wk) h1
-    have f := natEq (Γ := C) e.wk
-    have z := natEq (Γ := C) r1
-    have hz : C ⊢[PRAAx] succ j ≐ two * succ (quo j two) + zero := by
-      ipra_lc f + z
-    exact .orI₂ (.andI r1 (div_mod_unique_at two_pos hz (by ipra_le 1)))
+    have bit := (Common.congrEqb (congrSucc r0) (.eqRefl two)).eqTrans (eqb_zero_of_lt (le_refl two))
+    have step := Division.div_mod_succ_no_carry bit
+    exact .orI₁ (.andI r0 (.andI step.andE₁ (step.andE₂.eqTrans (congrSucc r0))))
+  · let C := le one (rem j two) :: Γ
+    have r1 : C ⊢[PRAAx] rem j two ≐ one := le_antisymm (shell_parity_bound j).wk Prf.hyp0
+    have bit := (Common.congrEqb (congrSucc r1) (.eqRefl two)).eqTrans (eqb_of_eq (.eqRefl two))
+    exact .orI₂ (.andI r1 (Division.div_mod_succ_carry bit))
 
 /-! ## The weighted error `E = W − M` across one step -/
 
@@ -241,9 +237,6 @@ theorem shell_budget_bound {H D A B p : PTm n} (hH : Γ ⊢[PRAAx] le one H) (hp
   have allowance := le_mul_mono (le_refl (two * B)) hp
   have reserve := zero_le (Γ := Γ) B
   ipra_le sl h + sl allowance + 6 * sl reserve
-
-theorem shell_parity_bound (j : PTm n) : Γ ⊢[PRAAx] le (rem j two) one :=
-  Order.le_of_lt_succ (Prf.andE₂ (div_mod_at (x := j) (y := two) (c := one) (.eqRefl _)))
 
 /-- One step of the invariant, for `N ≥ 1`. -/
 theorem inv_step {r c y N : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hN : Γ ⊢[PRAAx] le one N)
