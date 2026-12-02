@@ -14,11 +14,13 @@ Infrastructure for `analytic-number-theory/prime_distribution_ipra`, `paper/sect
 * `cop_symm`: `gcd(q, x) = 1` gives `gcd(x, q) = 1`;
 * `cop_mul`: `gcd(d, q) = gcd(e, q) = 1` gives `gcd(d e, q) = 1`;
 * `cop_of_mul`: `gcd(a i, q) = 1` gives `gcd(i, q) = 1`.
+* `cop_mul_bit` proves that the coprimality indicator is multiplicative.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.CoprimeModulus
 
 open_ipra exports
+open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -50,6 +52,23 @@ theorem cop_of_mul {a i q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
   have dg := gcd_dvd_at g
   have dai := dvd_congr (mul_comm _ _) (dvd_mul' g a (Prf.andE₁ dg))
   exact eq_one_of_dvd_one g (dvd_congr h (gcd_greatest' g dai (Prf.andE₂ dg)))
+
+/-- The coprimality indicator modulo a positive `q` is multiplicative. -/
+theorem cop_mul_bit {d e q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
+    Γ ⊢[PRAAx] eqb (gcd (d * e) q) one ≐ eqb (gcd d q) one * eqb (gcd e q) one := by
+  refine .orE (eq_or_ne (gcd d q) one) ?_ ?_
+  · refine .orE (eq_or_ne (gcd e q) one).wk ?_ ?_
+    · have hd : (gcd e q ≐ one) :: (gcd d q ≐ one) :: Γ ⊢[PRAAx] gcd d q ≐ one := Prf.hyp1
+      have he : (gcd e q ≐ one) :: (gcd d q ≐ one) :: Γ ⊢[PRAAx] gcd e q ≐ one := Prf.hyp0
+      exact (eqb_of_eq (cop_mul hq.wk.wk hd he)).eqTrans
+        ((congrMul (eqb_of_eq hd) (eqb_of_eq he)).eqTrans (one_mul _)).eqSymm
+    · have hn : neg (gcd e q ≐ one) :: (gcd d q ≐ one) :: Γ ⊢[PRAAx] neg (gcd (d * e) q ≐ one) :=
+        .impI (.impE .hyp1 (cop_of_mul hq.wk.wk.wk .hyp0))
+      exact (eqb_of_ne hn).eqTrans (mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)).eqSymm
+  · have hn : neg (gcd d q ≐ one) :: Γ ⊢[PRAAx] neg (gcd (d * e) q ≐ one) :=
+      .impI (.impE .hyp1 (cop_of_mul hq.wk.wk
+        ((congrGcd (mul_comm e d) (.eqRefl q)).eqTrans .hyp0)))
+    exact (eqb_of_ne hn).eqTrans (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)).eqSymm
 
 end LeanProofs.IPRA.AnalyticNumberTheory.CoprimeModulus
 

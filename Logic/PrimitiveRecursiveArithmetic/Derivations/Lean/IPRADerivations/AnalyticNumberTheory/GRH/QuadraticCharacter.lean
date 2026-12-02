@@ -115,22 +115,10 @@ theorem qc_unit_right {x y q : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
 /-- The unit bit is multiplicative: `[gcd(x y mod q, q) = 1] = [gcd(x, q) = 1] · [gcd(y, q) = 1]`. -/
 theorem qc_prin_bit {x y q : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     Γ ⊢[PRAAx] eqb (gcd (rem (x * y) q) q) (succ zero) ≐
-      eqb (gcd x q) (succ zero) * eqb (gcd y q) (succ zero) := by
-  let gx := gcd x q
-  let gy := gcd y q
-  let gz := gcd (rem (x * y) q) q
-  refine .orE (eq_or_ne gx (succ zero)) ?_ ?_
-  · refine .orE (eq_or_ne gy (succ zero)).wk ?_ ?_
-    · have hx : (gy ≐ one) :: (gx ≐ one) :: Γ ⊢[PRAAx] gx ≐ one := Prf.hyp1
-      have hy : (gy ≐ one) :: (gx ≐ one) :: Γ ⊢[PRAAx] gy ≐ one := Prf.hyp0
-      exact (eqb_of_eq (qc_unit_mul hq.wk.wk hx hy)).eqTrans
-        ((congrMul (eqb_of_eq hx) (eqb_of_eq hy)).eqTrans (one_mul _)).eqSymm
-    · have hn : neg (gy ≐ one) :: (gx ≐ one) :: Γ ⊢[PRAAx] neg (gz ≐ one) :=
-        .impI (.impE .hyp1 (qc_unit_right (x := x) hq.wk.wk.wk .hyp0))
-      exact (eqb_of_ne hn).eqTrans (mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)).eqSymm
-  · have hn : neg (gx ≐ one) :: Γ ⊢[PRAAx] neg (gz ≐ one) :=
-      .impI (.impE .hyp1 (qc_unit_left (y := y) hq.wk.wk .hyp0))
-    exact (eqb_of_ne hn).eqTrans (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)).eqSymm
+      eqb (gcd x q) (succ zero) * eqb (gcd y q) (succ zero) :=
+  (AnalyticNumberTheory.Mobius.congrEqb'
+    (AnalyticNumberTheory.Multiplicative.gcd_rem hq (x * y)) (.eqRefl _)).eqTrans
+    (AnalyticNumberTheory.CoprimeModulus.cop_mul_bit hq)
 
 /-- `1 mod q` is a unit, for `q ≥ 1`. -/
 theorem qc_unit_one {q : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :

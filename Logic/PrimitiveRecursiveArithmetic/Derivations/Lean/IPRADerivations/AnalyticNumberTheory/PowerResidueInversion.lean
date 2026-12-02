@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.PowerResidueRows
+import IPRADerivations.AnalyticNumberTheory.CoprimeModulus
 
 /-!
 # Möbius inversion for progression rows (`riemann_ipra_prime_criteria_2026-11-20`, `thm:powerdivisor`)
@@ -28,7 +29,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerAbstractInversion
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueRows
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (res res_lt res_cop res_comp res_unique gcd_one_left)
-open LeanProofs.IPRA.AnalyticNumberTheory.Euler (cop_mul cop_of_mul)
+open LeanProofs.IPRA.AnalyticNumberTheory.CoprimeModulus (cop_mul_bit)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerTwistPrefix (tBt tbtB tbtB_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (Zp wP wN)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow (sum_cut pw_pos1 reindex_positive_multiples)
@@ -173,56 +174,31 @@ theorem term_twist {q b d h : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hd : Γ ⊢[
   have pm : Γ ⊢[PRAAx] pw (d * succ e) h ≐ pw d h * pw (succ e) h := pw_mul_base _ _ _
   have qe : Γ ⊢[PRAAx] quo (quo N (pw d h)) (pw (succ e) h) ≐ quo N (pw (d * succ e) h) :=
     (quo_quo hD hE).eqTrans (congrAp2 quoF (.eqRefl _) pm.eqSymm)
+  have bit := (congrEqb' (congrGcd pm (.eqRefl q)) (.eqRefl one)).eqTrans
+    ((cop_mul_bit (Euler.N_pos hq)).eqTrans
+      ((congrMul (eqb_of_eq hu) (.eqRefl _)).eqTrans (one_mul _)))
   refine .orE (eqb_cases (Γ := Γ) (gcd (pw (succ e) h) q) one) ?_ ?_
-  · let C : List (Fm PTm n) := (eqb (gcd (pw (succ e) h) q) one ≐ zero) :: Γ
-    have l : C ⊢[PRAAx] eqb (gcd (pw (succ e) h) q) one * Apre (mask a) (quo (quo N (pw d h)) (pw (succ e) h))
-        (pairT (pairT q (res (pw (succ e) h) q (res (pw d h) q b))) y) ≐ zero :=
-      mul_eq_zero_of_left Prf.hyp0
-    refine l.eqTrans (Prf.eqSymm ?_)
-    refine .orE (eqb_cases (Γ := C) (gcd (pw (d * succ e) h) q) one) ?_ ?_
-    · have z : ((eqb (gcd (pw (d * succ e) h) q) one ≐ zero) :: C) ⊢[PRAAx]
-          eqb (gcd (pw (d * succ e) h) q) one ≐ zero := Prf.hyp0
-      exact mul_eq_zero_of_right (mul_eq_zero_of_left z)
-    · let C' : List (Fm PTm n) := (eqb (gcd (pw (d * succ e) h) q) one ≐ one) :: C
-      have g : C' ⊢[PRAAx] gcd (pw d h * pw (succ e) h) q ≐ one :=
-        (congrGcd pm.wk.wk.eqSymm (.eqRefl _)).eqTrans (eq_of_eqb Prf.hyp0)
-      have gE : C' ⊢[PRAAx] gcd (pw (succ e) h) q ≐ one := cop_of_mul hq.wk.wk g
-      have z : C' ⊢[PRAAx] (one : PTm n) ≐ zero := (eqb_of_eq gE).eqSymm.eqTrans Prf.hyp1
-      exact succ_ne_zero' _ z
+  · exact (mul_eq_zero_of_left Prf.hyp0).eqTrans
+      (mul_eq_zero_of_right (mul_eq_zero_of_left (bit.wk.eqTrans Prf.hyp0))).eqSymm
   · let C : List (Fm PTm n) := (eqb (gcd (pw (succ e) h) q) one ≐ one) :: Γ
     have hE1 : C ⊢[PRAAx] gcd (pw (succ e) h) q ≐ one := eq_of_eqb Prf.hyp0
-    have hDE : C ⊢[PRAAx] gcd (pw d h * pw (succ e) h) q ≐ one := cop_mul hq.wk hu.wk hE1
-    have u1 : C ⊢[PRAAx] eqb (gcd (pw (d * succ e) h) q) one ≐ one :=
-      eqb_of_eq ((congrGcd pm.wk (.eqRefl _)).eqTrans hDE)
     have re : C ⊢[PRAAx] res (pw (succ e) h) q (res (pw d h) q b) ≐ res (pw (d * succ e) h) q b :=
       (res_comp hq.wk hu.wk hE1).eqTrans (res_congr pm.wk.eqSymm)
-    refine ((congrMul Prf.hyp0 (congrAp2 _ qe.wk (congrPairT (congrPairT (.eqRefl _) re) (.eqRefl _)))).eqTrans
-      (one_mul _)).eqTrans ?_
-    exact ((congrMul (sg_succ _) ((congrMul u1 (.eqRefl _)).eqTrans (one_mul _))).eqTrans (one_mul _)).eqSymm
+    refine (congrMul bit.wk.eqSymm (congrAp2 _ qe.wk (congrPairT (congrPairT (.eqRefl _) re) (.eqRefl _)))).eqTrans ?_
+    exact ((congrMul (sg_succ _) (.eqRefl _)).eqTrans (one_mul _)).eqSymm
 
 /-- For a nonunit `D = d^h`, every multiple `m` of `d` has `G(m) = 0`. -/
 theorem term_zero {q b d h : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
     (hu : Γ ⊢[PRAAx] eqb (gcd (pw d h) q) one ≐ zero) (m N y : PTm n) :
     Γ ⊢[PRAAx] eqb (rem m d) zero * sg m * inst2 (Gt a) m (Zp N h (Xp q b h y)) ≐ zero := by
   refine .orE (eqb_cases (Γ := Γ) (rem m d) zero) ?_ ?_
-  · refine withEq Prf.hyp0 fun e => ?_
-    apply deriveNat; ipra_simps; rw [e]; ring
+  · exact mul_eq_zero_of_left (mul_eq_zero_of_left Prf.hyp0)
   · let C : List (Fm PTm n) := (eqb (rem m d) zero ≐ one) :: Γ
     have em : C ⊢[PRAAx] m ≐ d * quo m d := eq_of_rem_zero hd.wk (eq_of_eqb Prf.hyp0)
-    refine .orE (eqb_cases (Γ := C) (gcd (pw m h) q) one) ?_ ?_
-    · let C' : List (Fm PTm n) := (eqb (gcd (pw m h) q) one ≐ zero) :: C
-      have g0 : C' ⊢[PRAAx] inst2 (Gt a) m (Zp N h (Xp q b h y)) ≐ zero :=
-        (Gt_at a _ _ _ _ _ _).eqTrans (mul_eq_zero_of_left Prf.hyp0)
-      exact mul_eq_zero_of_right g0
-    · let C' : List (Fm PTm n) := (eqb (gcd (pw m h) q) one ≐ one) :: C
-      have g1 : C' ⊢[PRAAx] gcd (pw m h) q ≐ one := eq_of_eqb Prf.hyp0
-      have pmh : C' ⊢[PRAAx] pw m h ≐ pw d h * pw (quo m d) h :=
-        (congrAp2 powF (.eqRefl _) em.wk).eqTrans (pw_mul_base _ _ _)
-      have g2 : C' ⊢[PRAAx] gcd (pw (quo m d) h * pw d h) q ≐ one :=
-        (congrGcd (pmh.eqTrans (mul_comm _ _)).eqSymm (.eqRefl _)).eqTrans g1
-      have g3 : C' ⊢[PRAAx] gcd (pw d h) q ≐ one := cop_of_mul hq.wk.wk g2
-      have z : C' ⊢[PRAAx] (one : PTm n) ≐ zero := (eqb_of_eq g3).eqSymm.eqTrans hu.wk.wk
-      exact succ_ne_zero' _ z
+    have pm := (congrAp2 powF (.eqRefl h) em).eqTrans (pw_mul_base d (quo m d) h)
+    have bit := (congrEqb' (congrGcd pm (.eqRefl q)) (.eqRefl one)).eqTrans
+      ((cop_mul_bit (Euler.N_pos hq.wk)).eqTrans (mul_eq_zero_of_left hu.wk))
+    exact mul_eq_zero_of_right ((Gt_at a _ _ _ _ _ _).eqTrans (mul_eq_zero_of_left bit))
 
 /-! ## The row identity -/
 
