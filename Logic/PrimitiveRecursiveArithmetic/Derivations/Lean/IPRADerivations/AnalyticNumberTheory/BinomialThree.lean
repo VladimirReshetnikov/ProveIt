@@ -35,21 +35,6 @@ alias pos_of_one_le := Common.pos_of_one_le
 
 /-! ## Factorial bounds -/
 
-/-- Variable: `0 = j`. -/
-private abbrev tfF : Fm PTm 1 := le (pw two (var 0)) (ap2 factF (succ (var 0)) zero)
-
-private theorem tf₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] tfF := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · refine le_congr (pw_zero _).eqSymm ?_ (le_refl one)
-    exact ((fact_succ _ _).eqTrans ((congrMul (fact_zero _) (.eqRefl _)).eqTrans (by ipra_ring))).eqSymm
-  · refine le_congr (pw_succ _ _).eqSymm (fact_succ _ _).eqSymm (le_mul_mono Prf.hyp0 ?_)
-    exact le_of_eq_add (d := var 0) (by ipra_ring)
-
-/-- `2^j ≤ (j + 1)!`. -/
-theorem two_pow_le_fact (j : PTm n) : Γ ⊢[PRAAx] le (pw two j) (fct (succ j)) := by
-  have h := inst (Γ := Γ) tf₀ (![j] : Fin 1 → PTm n)
-  simpa using h
-
 theorem fl_step {m k : PTm n} (ih : Γ ⊢[PRAAx] le (ap2 factF (m + k) zero) (ap2 factF m zero * pw (m + k) k)) :
     Γ ⊢[PRAAx] le (ap2 factF (m + succ k) zero) (ap2 factF m zero * pw (m + succ k) (succ k)) := by
   have hle : Γ ⊢[PRAAx] le (pw (m + k) k) (pw (m + succ k) k) :=
@@ -58,20 +43,41 @@ theorem fl_step {m k : PTm n} (ih : Γ ⊢[PRAAx] le (ap2 factF (m + k) zero) (a
     (le_mul_mono (le_trans ih (le_mul_mono (le_refl _) hle)) (le_refl (succ (m + k))))
   ipra_lc -𝔞 (ap2 factF m zero) * natEq (pw_succ (m + succ k) k)
 
-/-- Variables: `0 = k`, `1 = m`. -/
-private abbrev flF : Fm PTm 2 :=
-  le (ap2 factF (var 1 + var 0) zero) (ap2 factF (var 1) zero * pw (var 1 + var 0) (var 0))
+/-- Extend a lower bound whose base is at most the next factorial multiplier. -/
+theorem factorial_lower_step {m k b : PTm n} (factor : Γ ⊢[PRAAx] le b (succ (m + k)))
+    (ih : Γ ⊢[PRAAx] le (fct m * pw b k) (fct (m + k))) :
+    Γ ⊢[PRAAx] le (fct m * pw b (succ k)) (fct (m + succ k)) := by
+  have step := (congrAp2 (Γ := Γ) factF (add_succ m k) (.eqRefl zero)).eqTrans (fact_succ _ _)
+  refine le_congr ?_ step.eqSymm (le_mul_mono ih factor)
+  exact (mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) (pw_succ _ _).eqSymm)
 
-private theorem fl₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] flF := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · refine le_congr (congrAp2 factF (add_zero _).eqSymm (.eqRefl _))
-      ((congrMul (.eqRefl _) (pw_zero _)).eqTrans ((mul_comm _ _).eqTrans (one_mul _))).eqSymm (le_refl _)
-  · exact fl_step Prf.hyp0
+/-- Bounds for the `k` factors following `m!`. -/
+theorem factorial_interval (m k : PTm n) :
+    Γ ⊢[PRAAx] le (fct m * pw (succ m) k) (fct (m + k)) ⋏
+      le (fct (m + k)) (fct m * pw (m + k) k) := by
+  have allBounds : Γ ⊢[PRAAx] Fm.all (
+      le (fct (Syn.shift m) * pw (succ (Syn.shift m)) (var 0)) (fct (Syn.shift m + var 0)) ⋏
+      le (fct (Syn.shift m + var 0)) (fct (Syn.shift m) * pw (Syn.shift m + var 0) (var 0))) := by
+    ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
+    · have start := congrAp2 (Γ := Γ) factF (add_zero m) (.eqRefl zero)
+      have power (b : PTm n) := (congrMul (.eqRefl (fct m)) (pw_zero (Γ := Γ) b)).eqTrans (Common.mul_one_right _)
+      exact .andI (le_congr (power (succ m)).eqSymm start.eqSymm (le_refl _))
+        (le_congr start.eqSymm (power (m + zero)).eqSymm (le_refl _))
+    · exact .andI
+        (factorial_lower_step (Common.succ_le_succ (le_add_right _ _)) Prf.hyp0.andE₁)
+        (fl_step Prf.hyp0.andE₂)
+  simpa using Prf.allE k allBounds
+
+/-- `2^j ≤ (j + 1)!`. -/
+theorem two_pow_le_fact (j : PTm n) : Γ ⊢[PRAAx] le (pw two j) (fct (succ j)) := by
+  have first : Γ ⊢[PRAAx] fct one ≐ one :=
+    (fact_succ zero zero).eqTrans ((congrMul (fact_zero zero) (.eqRefl _)).eqTrans (one_mul _))
+  exact le_congr ((congrMul first (.eqRefl _)).eqTrans (one_mul _))
+    (congrAp2 factF (by ipra_ring) (.eqRefl zero)) (factorial_interval one j).andE₁
 
 /-- `(m + k)! ≤ m! (m + k)^k`. -/
-theorem fact_le_falling (m k : PTm n) : Γ ⊢[PRAAx] le (fct (m + k)) (fct m * pw (m + k) k) := by
-  have h := inst (Γ := Γ) fl₀ (![k, m] : Fin 2 → PTm n)
-  simpa using h
+theorem fact_le_falling (m k : PTm n) : Γ ⊢[PRAAx] le (fct (m + k)) (fct m * pw (m + k) k) :=
+  (factorial_interval m k).andE₂
 
 /-- `k! C(a, k) ≤ a^k` for `k ≤ a`. -/
 theorem binom_fact_le {k a : PTm n} (h : Γ ⊢[PRAAx] le k a) : Γ ⊢[PRAAx] le (fct k * binom a k) (pw a k) := by

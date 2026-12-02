@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Exponential.FiniteSeries.ScalarSeries.ExponentialSeries
+import IPRADerivations.AnalyticNumberTheory.BinomialThree
 import IPRADerivations.AnalyticNumberTheory.LocalFactor
 import IPRADerivations.AnalyticNumberTheory.PowerCleared
 import IPRADerivations.DiophantineNumberTheory.CoprimeModulus
@@ -40,21 +41,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## The factorial lower bound from the final half of the factors -/
 
 theorem fs_step {h i : PTm n} (ih : Γ ⊢[PRAAx] le (fact h * pw h i) (fact (h + i))) :
-    Γ ⊢[PRAAx] le (fact h * pw h (succ i)) (fact (h + succ i)) := by
-  have ef := (congrAp2 factF (add_succ (Γ := Γ) h i) (.eqRefl zero)).eqTrans (fact_succ' (h + i))
-  ipra_le 𝔞 h * sl ih + (𝔞 i + 1) * 𝔞 (fact (h + i)) using
-    rw [natEq ef, natEq (pw_succ (Γ := Γ) h i)]
-    ipra_simps
-    ring
+    Γ ⊢[PRAAx] le (fact h * pw h (succ i)) (fact (h + succ i)) :=
+  BinomialThree.factorial_lower_step (le_trans (le_add_right h i) (le_succ_self (h + i))) ih
 
 /-- `h! h^i ≤ (h + i)!`. -/
 theorem fact_shift (h i : PTm n) : Γ ⊢[PRAAx] le (fact h * pw h i) (fact (h + i)) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (fact (Syn.shift h) * pw (Syn.shift h) (var 0)) (fact (Syn.shift h + var 0))) := by
-    ipra_qfind (trivial) [subst_le, subst_ap2]
-    · ipra_le 0 with natEq (congrAp2 factF (add_zero h) (.eqRefl zero)) -
-        𝔞 (fact h) * natEq (pw_zero h)
-    · exact fs_step Prf.hyp0
-  simpa using Prf.allE i hall
+  have power := pw_le_pw i (le_succ_self (Γ := Γ) h)
+  exact le_trans (le_mul_mono (le_refl (fact h)) power) (BinomialThree.factorial_interval h i).andE₁
 
 /-- `2^q D^{2h+1} ≤ (2h+1)!` for `D ≥ 1`, `2D² ≤ h`, `q ≤ h`: `2^q D^{2h+1} ≤ (2D²)^{h+1} ≤ h^{h+1} ≤ h! h^{h+1}
 ≤ (2h+1)!`. -/
