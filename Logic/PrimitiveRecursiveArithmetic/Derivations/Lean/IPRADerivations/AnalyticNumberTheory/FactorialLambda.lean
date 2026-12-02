@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.WeightedMangoldt
 import IPRADerivations.AnalyticNumberTheory.SummatoryPhi
+import IPRADerivations.Foundations.SignedSums
 
 /-!
 # The factorial identity for the weighted von Mangoldt function
@@ -35,29 +36,20 @@ def fB (f : PTm 2) : PTm 2 := Syn.subst ![var 0, fstT (var 1)] f
 /-- `g(q, snd z)`. -/
 def sB (g : PTm 2) : PTm 2 := Syn.subst ![var 0, sndT (var 1)] g
 
-theorem inst2_fB (f : PTm 2) (q z : PTm n) : inst2 (fB f) q z = inst2 f q (fstT z) := by
-  simp only [inst2, fB, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
-theorem inst2_sB (g : PTm 2) (q z : PTm n) : inst2 (sB g) q z = inst2 g q (sndT z) := by
-  simp only [inst2, sB, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+theorem inst2_fB (f : PTm 2) (q z : PTm n) : inst2 (fB f) q z = inst2 f q (fstT z) :=
+  inst2_fstB f q z
+
+theorem inst2_sB (g : PTm 2) (q z : PTm n) : inst2 (sB g) q z = inst2 g q (sndT z) :=
+  inst2_sndB g q z
 
 /-- `∑ h(q, z) = ∑ f(q, x) + ∑ g(q, x')` when `h(q, z) = f(q, x) + g(q, x')` below the bound. -/
 theorem sum_add2 (f g h : PTm 2) {K x x' z : PTm n}
     (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift K) ⟶ (inst2 h (var 0) (Syn.shift z) ≐
       inst2 f (var 0) (Syn.shift x) + inst2 g (var 0) (Syn.shift x')))) :
     Γ ⊢[PRAAx] ap2 (sumF h) K z ≐ ap2 (sumF f) K x + ap2 (sumF g) K x' := by
-  have c : Γ ⊢[PRAAx] ap2 (sumF h) K z ≐ ap2 (sumF (addBody (fB f) (sB g))) K (pairT x x') := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [inst2_addBody, inst2_fB, inst2_sB, shift_pairT]
-    exact (Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans
-      (congrAdd (congrInst2 f (.eqRefl _) (fst_pair _ _).eqSymm) (congrInst2 g (.eqRefl _) (snd_pair _ _).eqSymm))
-  have a := sum_add (Γ := Γ) (fB f) (sB g) K (pairT x x')
-  have e₁ : Γ ⊢[PRAAx] ap2 (sumF (fB f)) K (pairT x x') ≐ ap2 (sumF f) K x := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [inst2_fB, shift_pairT]; exact congrInst2 f (.eqRefl _) (fst_pair _ _)
-  have e₂ : Γ ⊢[PRAAx] ap2 (sumF (sB g)) K (pairT x x') ≐ ap2 (sumF g) K x' := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [inst2_sB, shift_pairT]; exact congrInst2 g (.eqRefl _) (snd_pair _ _)
-  exact c.eqTrans (a.eqTrans (congrAdd e₁ e₂))
+  refine (sum_congr_bounded h (mixB f g) z (pairT x x') K (.allI (.impI ?_))).eqTrans (sum_mix f g K x x')
+  rw [shift_pairT]
+  exact (Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans (mix_at f g _ _ _).eqSymm
 
 section Additive
 

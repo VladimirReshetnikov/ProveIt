@@ -71,10 +71,8 @@ theorem ppI_pw {q p a : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hp : Γ ⊢[PRAAx] 
 /-- `p < p^a + 1` for `a ≥ 1`. -/
 theorem p_lt_pw {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) :
     Γ ⊢[PRAAx] lt p (succ (pw p a)) := by
-  have hp2 := prime_two hp; have ppos := ValuationMul.p_pos hp2
-  have l1 := Common.one_le_of_pos ha
-  have d : Γ ⊢[PRAAx] dvd p (pw p a) := dvd_congr_left (pw_one p) (WeightedMangoldt.pw_dvd_pw hp2 l1)
-  exact Order.lt_succ_of_le (dvd_le' ppos d (Valuation.pw_pos' ppos a))
+  exact Order.lt_succ_of_le (le_congr (pw_one _) (.eqRefl _)
+    (PowerCleared.pw_le_exp (ValuationMul.p_pos (prime_two hp)) (Common.one_le_of_pos ha)))
 
 section Weighted
 
@@ -85,23 +83,39 @@ abbrev iwB : PTm 2 := isP (var 0) * w
 
 theorem inst2_iwB (q y : PTm n) : inst2 (iwB w) q y = isP q * inst2 w q y := by simp [inst2]
 
+/-- A weighted summand supported at the prime `p` contributes its one nonzero term. -/
+private theorem sum_prime_delta (body : PTm 2) (value : PTm (n + 1)) {p m c y : PTm n}
+    (hp : Γ ⊢[PRAAx] lt p (succ m))
+    (read : (lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx]
+      inst2 body (var 0) (pairT (Syn.shift m) (Syn.shift y)) ≐
+        (isP (var 0) * value) * inst2 w (var 0) (Syn.shift y))
+    (atPrime : ((isP (var 0) ≐ one) :: lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx]
+      value ≐ Syn.shift c * eqb (Syn.shift p) (var 0)) :
+    Γ ⊢[PRAAx] ap2 (sumF body) (succ m) (pairT m y) ≐ c * (isP p * inst2 w p y) := by
+  refine (sum_scale body (dB (iwB w)) (succ m) c (pairT p y) (pairT m y) (.allI (.impI ?_))).eqTrans
+    (congrMul (.eqRefl _) ((sum_delta (iwB w) hp).eqTrans (by rw [inst2_iwB]; exact .eqRefl _)))
+  rw [shift_pairT, shift_pairT, inst2_dB, inst2_iwB]
+  refine read.eqTrans (.eqTrans ?_ (congrMul (.eqRefl _)
+    (congrMul (congrEqb' (fst_pair _ _).eqSymm (.eqRefl _))
+      (congrMul (.eqRefl _) (congrInst2 w (.eqRefl _) (snd_pair _ _).eqSymm)))))
+  refine .orE (Valuation.isP_01 (var 0)) ?_ ?_
+  · exact (zero_mul_l (zero_mul_l Prf.hyp0 _) _).eqTrans
+      (mul_eq_zero_of_right (mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _))).eqSymm
+  · exact (congrMul (congrMul (.eqRefl _) atPrime) (.eqRefl _)).eqTrans (by ipra_ring)
+
 /-- `Λ_w(p^a) = [p prime] w(p)` for a prime `p` and `a ≥ 1`. -/
 theorem lam_pw {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (y : PTm n) :
     Γ ⊢[PRAAx] Lam w (pw p a) y ≐ isP p * inst2 w p y := by
-  have hp' : (Γ.map Fm.shift) ⊢[PRAAx] prime (Syn.shift p) := by simpa [Fm.shift, Syn.shift] using hp.shift
+  have hp' := WeightedMangoldt.prime_shift hp
   have ha' := shift_pos ha
   have hpw : Syn.shift (pw p a) = pw (Syn.shift p) (Syn.shift a) := by simp [Syn.shift]
-  refine (sum_congr_bounded (lamB w) (dB (iwB w)) _ (pairT p y) _ (.allI (.impI ?_))).eqTrans
-    ((sum_delta (iwB w) (p_lt_pw hp ha)).eqTrans (by rw [inst2_iwB]; exact .eqRefl _))
-  rw [inst2_lam, inst2_dB, shift_pairT, shift_pairT, inst2_iwB, hpw]
-  refine (congrMul (congrMul (.eqRefl _) (congrPpI (.eqRefl _) (fst_pair _ _))) (congrInst2 w (.eqRefl _) (snd_pair _ _))).eqTrans
-    (.eqTrans ?_ (congrMul (congrEqb' (fst_pair _ _) (.eqRefl _))
-      (congrMul (.eqRefl _) (congrInst2 w (.eqRefl _) (snd_pair _ _)))).eqSymm)
-  refine .orE (Valuation.isP_01 (var 0)) ?_ ?_
-  · exact (zero_mul_l (zero_mul_l Prf.hyp0 _) _).eqTrans
-      (mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _)).eqSymm
-  · refine (congrMul (congrMul (.eqRefl _) (ppI_pw (Valuation.prime_of_isP Prf.hyp0) hp'.wk.wk ha'.wk.wk)) (.eqRefl _)).eqTrans ?_
-    ipra_ring
+  refine (sum_prime_delta w (lamB w) (ppI (var 0) (Syn.shift (pw p a)))
+    (c := one) (p_lt_pw hp ha) ?_ ?_).eqTrans (one_mul _)
+  · rw [inst2_lam]
+    exact congrMul (congrMul (.eqRefl _) (congrPpI (.eqRefl _) (fst_pair _ _)))
+      (congrInst2 w (.eqRefl _) (snd_pair _ _))
+  · rw [hpw, show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
+    exact (ppI_pw (Valuation.prime_of_isP Prf.hyp0) hp'.wk.wk ha'.wk.wk).eqTrans (one_mul _).eqSymm
 
 /-- `Λ_w(p^a) = w(p)` for a prime `p` and `a ≥ 1`. -/
 theorem lam_pw' {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (y : PTm n) :
@@ -111,19 +125,12 @@ theorem lam_pw' {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a
 /-- `L_w(p^a) = a [p prime] w(p)` for a prime `p` and `a ≥ 1`. -/
 theorem lw_pw {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (y : PTm n) :
     Γ ⊢[PRAAx] Lw w (pw p a) y ≐ a * (isP p * inst2 w p y) := by
-  have hp' : (Γ.map Fm.shift) ⊢[PRAAx] prime (Syn.shift p) := by simpa [Fm.shift, Syn.shift] using hp.shift
+  have hp' := WeightedMangoldt.prime_shift hp
   have hpw : Syn.shift (pw p a) = pw (Syn.shift p) (Syn.shift a) := by simp [Syn.shift]
-  refine (sum_scale (ellB w) (dB (iwB w)) (succ (pw p a)) a (pairT p y) (pairT (pw p a) y) (.allI (.impI ?_))).eqTrans
-    (congrMul (.eqRefl _) ((sum_delta (iwB w) (p_lt_pw hp ha)).eqTrans (by rw [inst2_iwB]; exact .eqRefl _)))
-  rw [inst2_ell, inst2_dB, shift_pairT, shift_pairT, inst2_iwB, hpw]
-  refine (congrMul (congrMul (.eqRefl _) (congrVal (.eqRefl _) (fst_pair _ _))) (congrInst2 w (.eqRefl _) (snd_pair _ _))).eqTrans
-    (.eqTrans ?_ (congrMul (.eqRefl _) (congrMul (congrEqb' (fst_pair _ _) (.eqRefl _))
-      (congrMul (.eqRefl _) (congrInst2 w (.eqRefl _) (snd_pair _ _))))).eqSymm)
-  refine .orE (Valuation.isP_01 (var 0)) ?_ ?_
-  · exact (zero_mul_l (zero_mul_l Prf.hyp0 _) _).eqTrans
-      (mul_eq_zero_of_right (mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _))).eqSymm
-  · refine (congrMul (congrMul (.eqRefl _) (val_pw_prime (Valuation.prime_of_isP Prf.hyp0) hp'.wk.wk _)) (.eqRefl _)).eqTrans ?_
-    ipra_ring
+  refine sum_prime_delta w (ellB w) (val (var 0) (Syn.shift (pw p a)))
+    (p_lt_pw hp ha) (FactorialLambda.ell_at w _ _ _) ?_
+  rw [hpw]
+  exact val_pw_prime (Valuation.prime_of_isP Prf.hyp0) hp'.wk.wk _
 
 /-- `thm:log-zeta-coeff`: `L_w(p^a) = a Λ_w(p^a)` for a prime `p` and `a ≥ 1`, i.e.
 `(D_w H)(p^a) = Λ_w(p^a)` for `H(p^a) = 1/a`. -/
@@ -159,25 +166,17 @@ theorem twist {m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
       (.eqTrans ?_ (congrMul (.eqRefl _) (FactorialLambda.DB_at w _ _ _)).eqSymm)
     rw [inst2_fLB]
     let Δ0 : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift
-    refine .orE (zero_or_succ (var 0)) ?_ ?_
-    · have s0 : ((var 0 ≐ zero) :: Δ0) ⊢[PRAAx] sg (var 0) ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-      exact (zero_mul_l (zero_mul_l s0 _) _).eqTrans
-        (mul_eq_zero_of_right (zero_mul_l (zero_mul_l s0 _) _)).eqSymm
-    · refine .orE (eq_or_ne (rem (Syn.shift m) (var 0)) zero) ?_ ?_
-      · let C : List (Fm PTm (n + 1)) :=
-          (rem (Syn.shift m) (var 0) ≐ zero) :: (var 0 ≐ succ (pred (var 0))) :: Δ0
-        have hd : C ⊢[PRAAx] var 0 ≐ succ (pred (var 0)) := Prf.hyp1
-        have eN := eq_of_dvd' hd (Prf.hyp0 : C ⊢[PRAAx] dvd (var 0) (Syn.shift m))
-        have mf := hf C (var 0) (quo (Syn.shift m) (var 0))
-          (fun x hx => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx)))
-        have fm := (congrInst2 f eN (.eqRefl _)).eqTrans mf
-        refine .eqTrans ?_ (congrMul fm.eqSymm (.eqRefl _))
-        ipra_ring
-      · let C : List (Fm PTm (n + 1)) :=
-          neg (rem (Syn.shift m) (var 0) ≐ zero) :: (var 0 ≐ succ (pred (var 0))) :: Δ0
-        have zz : C ⊢[PRAAx] sg (var 0) * eqb (rem (Syn.shift m) (var 0)) zero ≐ zero :=
-          (congrMul (.eqRefl _) (eqb_of_ne Prf.hyp0)).eqTrans (by ipra_ring)
-        exact (zero_mul_l zz _).eqTrans (mul_eq_zero_of_right (zero_mul_l zz _)).eqSymm
+    refine DivisorCases.divisor_orE (d := var 0) (N := Syn.shift m) ?_ ?_
+    · exact (zero_mul_l Prf.hyp0 _).eqTrans (mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _)).eqSymm
+    · let C : List (Fm PTm (n + 1)) :=
+        (rem (Syn.shift m) (var 0) ≐ zero) :: (var 0 ≐ succ (pred (var 0))) :: Δ0
+      have hd : C ⊢[PRAAx] var 0 ≐ succ (pred (var 0)) := Prf.hyp1
+      have eN := eq_of_dvd' hd (Prf.hyp0 : C ⊢[PRAAx] dvd (var 0) (Syn.shift m))
+      have mf := hf C (var 0) (quo (Syn.shift m) (var 0))
+        (fun x hx => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx)))
+      have fm := (congrInst2 f eN (.eqRefl _)).eqTrans mf
+      refine .eqTrans ?_ (congrMul fm.eqSymm (.eqRefl _))
+      ipra_ring
   exact (sc.eqTrans (congrMul (.eqRefl _) (lambda_divsum w hm))).eqTrans (mul_comm _ _)
 
 end Twist
