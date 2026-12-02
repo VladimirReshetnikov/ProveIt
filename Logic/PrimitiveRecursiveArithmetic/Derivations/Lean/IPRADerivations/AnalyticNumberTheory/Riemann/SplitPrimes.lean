@@ -100,28 +100,24 @@ private theorem read2 {c} (f : PR 2) (a b : E c) (e) :
   exact Fin.cases rfl (fun j => Fin.cases rfl (fun i => i.elim0) j) i
 
 theorem read1 {c} (f : PR 1) (x : E c) (e) :
-    denote (call f [x]) e = value f (fun _ => denote x e) := by
-  apply congrArg (value f)
-  funext i
-  exact Fin.cases rfl (fun i => i.elim0) i
+    denote (call f [x]) e = value f (fun _ => denote x e) :=
+  ev_call1 f x e
 
 theorem readLog {c} (x : E c) (e) :
-    denote (call logCode [x]) e = (denote x e).log2 := by rw [read1, value_logCode]
+    denote (call logCode [x]) e = (denote x e).log2 :=
+  ev_log x e
 private theorem readZero {c} (x : E c) (e) :
     denote (ztest x) e = (if denote x e = 0 then 1 else 0) := by
   unfold ztest; rw [read1,value_isZeroR]
 theorem readLe {c} (a b : E c) (e) :
-    denote (leB a b) e = (if denote a e ≤ denote b e then 1 else 0) := by
-  unfold leB; rw [read1, value_isZeroR]
-  simp only [minus,Nat.sub_eq_zero_iff_le]
+    denote (leB a b) e = (if denote a e ≤ denote b e then 1 else 0) :=
+  ev_le a b e
 theorem readEq {c} (a b : E c) (e) :
-    denote (eqB a b) e = (if denote a e = denote b e then 1 else 0) := by
-  simp only [eqB,times,readLe]
-  split <;> split <;> split <;> first | rfl | omega
+    denote (eqB a b) e = (if denote a e = denote b e then 1 else 0) :=
+  ev_eq a b e
 theorem readIte {c} (t a b : E c) (e) :
-    denote (iteE t a b) e = (if denote t e=0 then denote b e else denote a e) := by
-  simp only [iteE,plus,times,read1,value_isZeroR,value_clipR,bit]
-  split <;> simp_all
+    denote (iteE t a b) e = (if denote t e=0 then denote b e else denote a e) :=
+  ev_ite t a b e
 private theorem readSum {c} (j : String) (N : E c) (s : E (j::c)) (e) :
     denote (sumTo j N s) e = total (fun i => denote s (Fin.cases i e)) (denote N e) := by
   change overRange 0 _ _ = _

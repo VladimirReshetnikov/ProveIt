@@ -9,32 +9,6 @@ enter one of the two underlying prime products need be inspected. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA.Sparse
 open LeanProofs.ConciseIPRA PacketLanguage Discrete
 
-private theorem leE {ctx} (a b : E ctx) (e) :
-    denote (leB a b) e = (if denote a e ≤ denote b e then 1 else 0) := by
-  change value isZeroR _ = _
-  rw [value_isZeroR]
-  change (if denote (a-b) e = 0 then 1 else 0) = _
-  simp [minus, Nat.sub_eq_zero_iff_le]
-
-private theorem eqE {ctx} (a b : E ctx) (e) :
-    denote (eqB a b) e = (if denote a e = denote b e then 1 else 0) := by
-  simp only [eqB, times, leE]
-  split <;> split <;> split <;> first | rfl | omega
-
-private theorem iteEval {ctx} (t a b : E ctx) (e) :
-    denote (iteE t a b) e = (if denote t e = 0 then denote b e else denote a e) := by
-  have hc : ∀ x : E ctx, denote (call clipR [x]) e = bit (denote x e) := fun x => value_clipR _
-  have hz : ∀ x : E ctx, denote (call isZeroR [x]) e = (if denote x e = 0 then 1 else 0) :=
-    fun x => value_isZeroR _
-  simp only [iteE, plus, times, hc, hz, bit]
-  split <;> simp
-
-private theorem oneArg {ctx} (f : PR 1) (x : E ctx) (e) :
-    denote (call f [x]) e = value f (fun _ => denote x e) := by
-  change value f _ = _
-  congr 1
-  funext i; have h : i = 0 := Subsingleton.elim _ _; subst i; rfl
-
 def pBit (p : Nat) := value primeCode (fun _ => p)
 
 private theorem two_ok : pBit 2 ≠ 0 := by
@@ -77,7 +51,7 @@ private theorem prod_ok (D : Data) (x : Nat) :
     value primeProduct (packetArgs (D.degreeOffset+1) D.height D.pos D.neg x) = prodVal D x := by
   unfold primeProduct
   rw [value_program]
-  simp only [denProd, plus, iteEval, oneArg, value_logCode, leE, power, sixArg]
+  simp only [denProd, plus, ev_ite, ev_call1, value_logCode, ev_le, power, sixArg]
   unfold prodVal
   apply congrArg (fun f => prod f (x+1))
   funext p
@@ -94,7 +68,7 @@ private theorem prod_ok (D : Data) (x : Nat) :
 
 private theorem log_ok (D : Data) (x : Nat) : D.logP x = (prodVal D x).log2 := by
   unfold Data.logP logProduct; rw [value_program]
-  simp only [oneArg, apply5, value_logCode]
+  simp only [ev_call1, apply5, value_logCode]
   exact congrArg Nat.log2 (prod_ok D x)
 
 def HasPower (x : Nat) : Prop := ∃ p, p < x+1 ∧ pBit p ≠ 0 ∧ ∃ j, j < x ∧ p^(j+1) = x
@@ -126,7 +100,7 @@ def count (x : Nat) := value powerCount (fun _ => x)
 theorem count_ok (x : Nat) : count x ≠ 0 ↔ HasPower x := by
   unfold count powerCount
   rw [value_program]
-  simp only [denSum, plus, iteEval, oneArg, eqE, power]
+  simp only [denSum, plus, ev_ite, ev_call1, ev_eq, power]
   change sumF (fun p => if pBit p = 0 then 0 else sumF (fun j =>
     if p^(j+1) = x then 1 else 0) x) (x+1) ≠ 0 ↔ _
   rw [sum_pos]; unfold HasPower
@@ -205,7 +179,7 @@ private theorem codePrime_iff (p : Nat) : pBit p ≠ 0 ↔
     2 ≤ p ∧ ∀ d, 2 ≤ d → d < p → p % d ≠ 0 := by
   have bound : pBit p ≤ 1 := by
     unfold pBit primeCode
-    rw [value_program]; simp only [times, leE, denAll]
+    rw [value_program]; simp only [times, ev_le, denAll]
     change (if 2 ≤ p then 1 else 0) * prod (fun i => bit _) _ ≤ 1
     by_cases h : 2 ≤ p <;> simp only [h, if_true, if_false, Nat.one_mul, Nat.zero_mul]
     · exact bitsSmall _ _
@@ -220,7 +194,7 @@ theorem power_reading (x : Nat) : count x ≠ 0 ↔ ∃ p, p < x+1 ∧
 
 private theorem cost_mono (D : Data) {x y : Nat} (h : x ≤ y) : D.cost x ≤ D.cost y := by
   unfold Data.cost allowance
-  simp only [value_program,times,power,plus,oneArg,value_logCode]
+  simp only [value_program,times,power,plus,ev_call1,value_logCode]
   change x * (_ * (1+(2*x).log2)^2)^2 ≤ y * (_ * (1+(2*y).log2)^2)^2
   apply Nat.mul_le_mul h
   apply Nat.pow_le_pow_left
@@ -288,7 +262,7 @@ def eventMatrix : PR 5 := program ["d","H","u","v","t"] <|
   iteE (call eventCode [v "t"]) (call excess [v "d",v "H",v "u",v "v",v "t"]) 0
 
 private theorem event_ok (t : Nat) : value eventCode (fun _ => t) = mass t := by
-  unfold eventCode; rw [value_program]; simp only [iteEval, plus, eqE, oneArg, times, minus]
+  unfold eventCode; rw [value_program]; simp only [ev_ite, plus, ev_eq, ev_call1, times, minus]
   change (if (if t = 0 then (1:Nat) else 0) = 0 then _ else 1) = _
   unfold mass
   by_cases h : t = 0
@@ -298,7 +272,7 @@ private theorem event_ok (t : Nat) : value eventCode (fun _ => t) = mass t := by
 
 private theorem eventMatrix_ok (p : Data) (t : Nat) :
     value eventMatrix (p.args t) = 0 ↔ (mass t ≠ 0 → p.test t) := by
-  unfold eventMatrix; rw [value_program]; simp only [iteEval,oneArg,apply5,event_ok]
+  unfold eventMatrix; rw [value_program]; simp only [ev_ite,ev_call1,apply5,event_ok]
   change (if mass t = 0 then 0 else value excess (p.args t)) = 0 ↔ _
   by_cases h : mass t = 0
   · simp [h]

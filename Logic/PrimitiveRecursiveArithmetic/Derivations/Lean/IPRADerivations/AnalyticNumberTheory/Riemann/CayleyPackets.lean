@@ -89,21 +89,6 @@ theorem binomial_eq (n k : Nat) : binomial n k = n.choose k := by
   · rename_i h
     exact (Nat.choose_eq_zero_of_lt (by omega)).symm
 
-private theorem readLe {ctx} (a b : E ctx) (e) :
-    denote (leB a b) e = (if denote a e ≤ denote b e then 1 else 0) := by
-  change value isZeroR _ = _
-  rw [value_isZeroR]
-  change (if denote (a-b) e = 0 then 1 else 0) = _
-  simp only [Discrete.minus,Nat.sub_eq_zero_iff_le]
-
-private theorem readIte {ctx} (t a b : E ctx) (e) :
-    denote (iteE t a b) e = (if denote t e = 0 then denote b e else denote a e) := by
-  have clip (x : E ctx) : denote (call clipR [x]) e = bit (denote x e) := value_clipR _
-  have zero (x : E ctx) : denote (call isZeroR [x]) e = (if denote x e = 0 then 1 else 0) :=
-    value_isZeroR _
-  simp only [iteE,Discrete.plus,Discrete.times,clip,zero,bit]
-  split <;> simp
-
 private theorem readSum {ctx} (j : String) (n : E ctx) (s : E (j::ctx)) (e) :
     denote (sumTo j n s) e =
       overRange 0 (fun i a => a+denote s (Fin.cases i e)) (denote n e) := rfl
@@ -116,8 +101,8 @@ private theorem binomRead {ctx} (x k : E ctx) (e) :
   change value PrimeForms.chooseCode _ = _
   unfold PrimeForms.chooseCode
   rw [value_program]
-  simp only [readIte, denote_divE, Discrete.times, rawFact, Discrete.minus,
-    readLe, binomial]
+  simp only [ev_ite, denote_divE, Discrete.times, rawFact, Discrete.minus,
+    ev_le, binomial]
   change (if (if denote k e ≤ denote x e then 1 else 0) = 0 then 0 else _) = _
   split <;> split <;> first | rfl | simp_all
 
@@ -147,7 +132,7 @@ private theorem partRead {ctx} (b : Bool) (d H u v t N : E ctx) (e) :
   unfold part
   rw [value_program]
   simp only [readSum,Discrete.times, Discrete.plus, Discrete.minus, Discrete.power,
-    binomRead, factRead, denote_divE, readIte, denote_modE, sideRead]
+    binomRead, factRead, denote_divE, ev_ite, denote_modE, sideRead]
   rfl
 
 def prec : Precision → Nat → Nat → Nat → Nat

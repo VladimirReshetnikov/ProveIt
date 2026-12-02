@@ -6,6 +6,12 @@ are rewritten to the library, and axioms are audited in `Checks/Axioms.lean`. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage
 
 variable {ctx : List String}
+/-- A unary call reads its single argument in the current environment. -/
+theorem ev_call1 (f : R 1) (a : E ctx) (e) :
+    denote (call f [a]) e = value f (fun _ => denote a e) := by
+  apply congrArg (value f)
+  exact funext (Fin.cases rfl (fun i => i.elim0))
+
 theorem ev_add (a b : E ctx) (e) :
     denote (a+b) e = denote a e + denote b e := by
   change value addR _ = _
@@ -21,7 +27,7 @@ theorem ev_sub (a b : E ctx) (e) :
   change value subR _ = _
   rw [value_subR]
   rfl
-private theorem ev_le (a b : E ctx) (e) :
+theorem ev_le (a b : E ctx) (e) :
     denote (leB a b) e = (if denote a e ≤ denote b e then 1 else 0) := by
   change value isZeroR _ = _
   rw [value_isZeroR]
@@ -33,7 +39,7 @@ private theorem ev_clip (a : E ctx) (e) :
 private theorem ev_zero (a : E ctx) (e) :
     denote (call isZeroR [a]) e = (if denote a e = 0 then 1 else 0) := by
   apply value_isZeroR
-private theorem ev_ite (t a b : E ctx) (e) :
+theorem ev_ite (t a b : E ctx) (e) :
     denote (iteE t a b) e = (if denote t e = 0 then denote b e else denote a e) := by
   simp only [iteE, ev_add, ev_mul, ev_clip, ev_zero, bit]
   split <;> simp
@@ -109,7 +115,11 @@ theorem value_logCode (e : Fin 1 → Nat) : value logCode e = (e 0).log2 := by
       split <;> simp
     rw [he, maximum_prefix, Nat.min_eq_right (Nat.log2_le_self _)]
 
-private theorem ev_eq (a b : E ctx) (e) :
+theorem ev_log (a : E ctx) (e) :
+    denote (call logCode [a]) e = (denote a e).log2 := by
+  rw [ev_call1, value_logCode]
+
+theorem ev_eq (a b : E ctx) (e) :
     denote (eqB a b) e = (if denote a e = denote b e then 1 else 0) := by
   simp only [eqB, ev_mul, ev_le]
   split <;> split <;> split <;> first | rfl | omega
@@ -130,17 +140,9 @@ private theorem ev_all (name : String) (b : E ctx) (s : E (name::ctx)) (e) :
   | succ n ih =>
     change (overRange 1 (fun j a => a * bit (denote s (Fin.cases j e))) n) *
       bit (denote s (Fin.cases n e)) = 1 ↔ _
-    rw [mul_one, ih]
-    have hbit : ∀ a : Nat, bit a = 1 ↔ a ≠ 0 := by
-      intro a; cases a <;> simp [bit]
-    rw [hbit]
-    constructor
-    · rintro ⟨h, hn⟩ j hj
-      by_cases jj : j = n
-      · simpa [jj] using hn
-      · exact h j (by omega)
-    · intro h
-      exact ⟨fun j hj => h j (by omega), h n (by omega)⟩
+    have hbit (a : Nat) : bit a = 1 ↔ a ≠ 0 := by
+      cases a <;> simp [bit]
+    rw [mul_one, ih, hbit, Nat.forall_lt_succ_right]
 
 /-- Trial division in the compiled symbol accepts precisely the primes,
     expressed by the exclusion of all proper integer divisors ≥2. -/

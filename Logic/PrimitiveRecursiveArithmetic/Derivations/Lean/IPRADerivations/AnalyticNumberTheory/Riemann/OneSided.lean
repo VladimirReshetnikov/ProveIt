@@ -253,17 +253,11 @@ def lengths : Nat → Nat
   | 0 => 0
   | j+1 => lengths j + (1+(j+1).log2)
 
-private theorem readLog {ctx} (a : E ctx) (e) :
-    denote (call logCode [a]) e = (denote a e).log2 := by
-  change value logCode _ = _
-  rw [value_logCode]
-  rfl
-
 theorem steps_read (j : Nat) : value steps (fun _ => j) = lengths j := by
   unfold steps
   rw [value_program]
   change overRange 0 (fun i a => a + denote _ _) j = _
-  simp only [plus,readLog]
+  simp only [plus,ev_log]
   change overRange 0 (fun i a => a+(1+(i+1).log2)) j = _
   induction j with
   | zero => rfl
