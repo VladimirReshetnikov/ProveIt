@@ -104,10 +104,8 @@ theorem rem_one_p {p : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) : Γ ⊢[PRAAx]
     (hp2 : Γ ⊢[PRAAx] lt (succ zero) p))
 
 /-- `p − 1 < p`. -/
-theorem pred_word_lt {p : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) : Γ ⊢[PRAAx] lt (monus p (succ zero)) p := by
-  have e := eq_add_of_le hp
-  have e' : Γ ⊢[PRAAx] p ≐ succ (monus p (succ zero)) := by ipra_lc natEq e
-  exact le_congr (.eqRefl _) e'.eqSymm (le_refl _)
+theorem pred_word_lt {p : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) : Γ ⊢[PRAAx] lt (monus p (succ zero)) p :=
+  Common.monus_succ_lt p zero hp
 
 /-- A constant `c < p` times a word is the scalar multiple. -/
 theorem pmul_const {p N c Y : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hc : Γ ⊢[PRAAx] lt c p) :
@@ -170,8 +168,7 @@ theorem res_mul {p N a X Y u v : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha :
     lt_of_lt_of_le hY (pw_le_pw_exp hp (le_trans (le_add_left v (succ zero + u)) huv))
   -- `res(X Y) = res(res X · Y) = res(res X ⋅ Y) = res X ⋅ res Y`.
   refine (red_mul hp2 ha1 hdN hX hY huv).eqTrans ?_
-  refine (remAt_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (pmul_const hp (res_lt hp2 ha hdN hXN)) (.eqRefl _)).eqTrans ?_
+  refine (rmod_congr_arg (pmul_const hp (res_lt hp2 ha hdN hXN))).eqTrans ?_
   refine (red_smul hp2 ha1 hdN _ hYN).eqTrans ?_
   exact psmul_low_word hp (res_lt hp2 ha hdN hYN) hdN
 
@@ -186,46 +183,51 @@ theorem root_add {p a : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha : Γ �
   exact (rem_add_congr hM (rem_rem' _ hM) (.eqRefl _)).eqTrans
     ((congrAp2 remF e.eqSymm (.eqRefl _)).eqTrans ((rem_add_mul' hM).eqTrans (rem_zero_left hp)))
 
+private theorem full_constant_zero {p m c : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
+    (hm : Γ ⊢[PRAAx] le (succ zero) m) (hc : Γ ⊢[PRAAx] lt c p) :
+    Γ ⊢[PRAAx] coef p (fullWord p m c) zero ≐ c :=
+  (full_coef_below hp hm).eqTrans ((monic_coef hp hm).eqTrans (coef_const_zero hp hc))
+
+private theorem full_constant_positive {p m c j : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hm : Γ ⊢[PRAAx] le (succ zero) m) (hc : Γ ⊢[PRAAx] lt c p) (hj : Γ ⊢[PRAAx] le (succ zero) j) :
+    Γ ⊢[PRAAx] coef p (fullWord p m c) j ≐ coef p (xw p m) j := by
+  have hp := le_trans le_one_two hp2
+  have hcm := lt_of_lt_of_le hc (le_base_pw hm)
+  have hz := zero_lt_pw hp m
+  refine .orE (lt_or_le j m) ?_ ?_
+  · have h : (lt j m :: Γ) ⊢[PRAAx] lt j m := Prf.hyp0
+    exact ((full_coef_below hp.wk h).eqTrans ((monic_coef hp.wk h).eqTrans (coef_const hp.wk hc.wk hj.wk))).eqTrans
+      ((full_coef_below hp.wk h).eqTrans ((monic_coef hp.wk h).eqTrans (coef_zero_word hp.wk j))).eqSymm
+  · refine .orE (lt_or_eq_of_le (Prf.hyp0 : (le m j :: Γ) ⊢[PRAAx] le m j)) ?_ ?_
+    · exact (full_above hp2.wk.wk hcm.wk.wk Prf.hyp0).eqTrans (full_above hp2.wk.wk hz.wk.wk Prf.hyp0).eqSymm
+    · have h : ((m ≐ j) :: le m j :: Γ) ⊢[PRAAx] j ≐ m := Prf.hyp0.eqSymm
+      exact ((coef_congr (.eqRefl _) (.eqRefl _) h).eqTrans (full_top hp2.wk.wk hcm.wk.wk)).eqTrans
+        ((coef_congr (.eqRefl _) (.eqRefl _) h).eqTrans (full_top hp2.wk.wk hz.wk.wk)).eqSymm
+
+private theorem full_add_constant_coef {p m a b j : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hm : Γ ⊢[PRAAx] le (succ zero) m) (ha : Γ ⊢[PRAAx] lt a p) (hb : Γ ⊢[PRAAx] lt b p) :
+    Γ ⊢[PRAAx] coef p (fullWord p m (rem (b + a) p)) j ≐ rem (coef p b j + coef p (fullWord p m a) j) p := by
+  have hp := le_trans le_one_two hp2
+  have hr := rem_lt (b + a) p hp
+  refine .orE (zero_or_succ j) ?_ ?_
+  · have h : ((j ≐ zero) :: Γ) ⊢[PRAAx] j ≐ zero := Prf.hyp0
+    have read := coef_congr (.eqRefl p) (.eqRefl b) h
+    have left := (coef_congr (.eqRefl p) (.eqRefl (fullWord p m (rem (b + a) p))) h).eqTrans
+      (full_constant_zero hp.wk hm.wk hr.wk)
+    have right := (coef_congr (.eqRefl p) (.eqRefl (fullWord p m a)) h).eqTrans (full_constant_zero hp.wk hm.wk ha.wk)
+    exact left.eqTrans (congrAp2 remF (congrAdd (read.eqTrans (coef_const_zero hp.wk hb.wk)) right) (.eqRefl p)).eqSymm
+  · have hj : ((j ≐ succ (pred j)) :: Γ) ⊢[PRAAx] le (succ zero) j := Order.zero_lt_of_eq_succ Prf.hyp0
+    have left := full_constant_positive hp2.wk hm.wk hr.wk hj
+    have right := full_constant_positive hp2.wk hm.wk ha.wk hj
+    have sum := (congrAdd (coef_const hp.wk hb.wk hj) right).eqTrans (zero_add _)
+    exact left.eqTrans ((congrAp2 remF sum (.eqRefl _)).eqTrans (rem_rem' _ (Common.pos_of_one_le hp.wk))).eqSymm
+
 /-- Coefficientwise, `rootOf + (X + a) = X`. -/
 theorem root_lin_coef {p a j : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PRAAx] lt a p) :
     Γ ⊢[PRAAx] rem (coef p (rootOf p a) j + coef p (linW p a) j) p ≐ coef p (xw p (succ zero)) j := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hr : Γ ⊢[PRAAx] lt (rootOf p a) p := rem_lt _ p hp
-  have ha1 : Γ ⊢[PRAAx] lt a (pw p (succ zero)) := lin_lt ha
-  have hz1 : Γ ⊢[PRAAx] lt zero (pw p (succ zero)) := zero_lt_pw hp _
-  refine .orE (lt_or_le zero j) ?_ ?_
-  · -- `j ≥ 1`: the constant `rootOf` has no coefficient there.
-    have hj1 : (lt zero j :: Γ) ⊢[PRAAx] le (succ zero) j := Prf.hyp0
-    have hr0 : (lt zero j :: Γ) ⊢[PRAAx] coef p (rootOf p a) j ≐ zero := coef_const hp.wk hr.wk hj1
-    refine .orE (lt_or_le (succ zero) j) ?_ ?_
-    · -- `j ≥ 2`: all three coefficients vanish.
-      have hj2 : (lt (succ zero) j :: lt zero j :: Γ) ⊢[PRAAx] lt (succ zero) j := Prf.hyp0
-      have hl : (lt (succ zero) j :: lt zero j :: Γ) ⊢[PRAAx] coef p (linW p a) j ≐ zero :=
-        full_above hp2.wk.wk ha1.wk.wk hj2
-      have hx : (lt (succ zero) j :: lt zero j :: Γ) ⊢[PRAAx] coef p (xw p (succ zero)) j ≐ zero :=
-        full_above hp2.wk.wk hz1.wk.wk hj2
-      exact (congrAp2 remF ((congrAdd hr0.wk hl).eqTrans (add_zero _)) (.eqRefl _)).eqTrans
-        ((rem_zero_left hp.wk.wk).eqTrans hx.eqSymm)
-    · -- `j = 1`: the top coefficients `1`.
-      have he : (le j (succ zero) :: lt zero j :: Γ) ⊢[PRAAx] j ≐ succ zero := le_antisymm Prf.hyp0 hj1.wk
-      have hl : (le j (succ zero) :: lt zero j :: Γ) ⊢[PRAAx] coef p (linW p a) j ≐ succ zero :=
-        (coef_congr (.eqRefl _) (.eqRefl _) he).eqTrans (full_top hp2.wk.wk ha1.wk.wk)
-      have hx : (le j (succ zero) :: lt zero j :: Γ) ⊢[PRAAx] coef p (xw p (succ zero)) j ≐ succ zero :=
-        (coef_congr (.eqRefl _) (.eqRefl _) he).eqTrans (full_top hp2.wk.wk hz1.wk.wk)
-      exact (congrAp2 remF ((congrAdd hr0.wk hl).eqTrans (zero_add _)) (.eqRefl _)).eqTrans
-        ((rem_one_p hp2.wk.wk).eqTrans hx.eqSymm)
-  · -- `j = 0`: `rootOf + a ≡ 0`.
-    have he : (le j zero :: Γ) ⊢[PRAAx] j ≐ zero := le_antisymm Prf.hyp0 (zero_le _)
-    have h01 : (le j zero :: Γ) ⊢[PRAAx] lt zero (succ zero) := le_refl _
-    have hr0 : (le j zero :: Γ) ⊢[PRAAx] coef p (rootOf p a) j ≐ rootOf p a :=
-      (coef_congr (.eqRefl _) (.eqRefl _) he).eqTrans (coef_const_zero hp.wk hr.wk)
-    have hl : (le j zero :: Γ) ⊢[PRAAx] coef p (linW p a) j ≐ a :=
-      (coef_congr (.eqRefl _) (.eqRefl _) he).eqTrans ((full_coef_below hp.wk h01).eqTrans
-        ((monic_coef hp.wk h01).eqTrans (coef_const_zero hp.wk ha.wk)))
-    have hx : (le j zero :: Γ) ⊢[PRAAx] coef p (xw p (succ zero)) j ≐ zero :=
-      (coef_congr (.eqRefl _) (.eqRefl _) he).eqTrans ((full_coef_below hp.wk h01).eqTrans
-        ((monic_coef hp.wk h01).eqTrans (coef_zero_word hp.wk zero)))
-    exact (congrAp2 remF (congrAdd hr0 hl) (.eqRefl _)).eqTrans ((root_add hp.wk ha.wk).eqTrans hx.eqSymm)
+  have hp := le_trans le_one_two hp2
+  refine (full_add_constant_coef hp2 (le_refl (succ zero)) ha (rem_lt _ p hp)).eqSymm.eqTrans ?_
+  exact coef_congr (.eqRefl _) (congrAdd (root_add hp ha) (.eqRefl _)) (.eqRefl _)
 
 /-- `X` has residue `rootOf p a` modulo `X + a`. -/
 theorem res_x {p N a : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PRAAx] lt a p)
@@ -355,8 +357,7 @@ theorem res_pow_step {p N a t : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : 
   have hX : Γ ⊢[PRAAx] lt (xw p (succ zero)) (pw p (succ zero + succ zero)) :=
     lt_congr (.eqRefl _) (congrAp2 powF h2 (.eqRefl p)).eqSymm (full_lt hp2 (zero_lt_pw hp (succ zero)))
   have hY : Γ ⊢[PRAAx] lt (xw p t) (pw p (succ t)) := full_lt hp2 (zero_lt_pw hp t)
-  refine (remAt_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (xw_succ hp2 hN2').eqSymm
-    (.eqRefl _)).eqTrans ?_
+  refine (rmod_congr_arg (xw_succ hp2 hN2').eqSymm).eqTrans ?_
   refine (res_mul hp2 ha hX hY huv).eqTrans ?_
   refine (congrAp2 remF (congrMul (res_x hp2 ha hN2) ih) (.eqRefl _)).eqTrans ?_
   refine (rem_mul_congr hM (.eqRefl _) (rem_rem' _ hM)).eqTrans ?_
@@ -378,7 +379,7 @@ theorem res_pow {p N a n : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ �
       (zero_add _).eqTrans ((congrMul (.eqRefl _) (pw_zero p)).eqTrans (Common.mul_one_right _))
     have h1p : Γ ⊢[PRAAx] lt (succ zero) p := hp2
     have hr : Γ ⊢[PRAAx] resL p N a (xw p zero) ≐ rem (pw (rootOf p a) zero) p :=
-      (remAt_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) hx0 (.eqRefl _)).eqTrans
+      (rmod_congr_arg hx0).eqTrans
         ((res_const hp2 ha hN1 h1p).eqTrans ((rem_one_p hp2).eqSymm.eqTrans
           (congrAp2 remF (pw_zero _).eqSymm (.eqRefl _))))
     exact hr
@@ -409,40 +410,11 @@ theorem res_pow {p N a n : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ �
 theorem cyc_coef {p m D j : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hm : Γ ⊢[PRAAx] le (succ zero) m)
     (hD : Γ ⊢[PRAAx] lt D p) :
     Γ ⊢[PRAAx] coef p (fullWord p m D) j ≐ rem (coef p (xw p m) j + coef p D j) p := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hM := Common.pos_of_one_le hp
-  have hDm : Γ ⊢[PRAAx] lt D (pw p m) := lt_of_lt_of_le hD (le_base_pw hm)
-  have hz : Γ ⊢[PRAAx] lt zero (pw p m) := zero_lt_pw hp m
-  refine .orE (lt_or_le zero j) ?_ ?_
-  · -- `j ≥ 1`: `D` contributes nothing, and the two monic words agree.
-    let Δ : List (Fm PTm k) := lt zero j :: Γ
-    have hj1 : Δ ⊢[PRAAx] le (succ zero) j := Prf.hyp0
-    have hD0 : Δ ⊢[PRAAx] coef p D j ≐ zero := coef_const hp.wk hD.wk hj1
-    have hR : Δ ⊢[PRAAx] rem (coef p (xw p m) j + coef p D j) p ≐ coef p (xw p m) j :=
-      (congrAp2 remF ((congrAdd (.eqRefl _) hD0).eqTrans (add_zero _)) (.eqRefl _)).eqTrans (rem_rem' _ hM.wk)
-    refine .eqTrans ?_ hR.eqSymm
-    refine .orE (lt_or_le j m) ?_ ?_
-    · have hjm : (lt j m :: Δ) ⊢[PRAAx] lt j m := Prf.hyp0
-      exact ((full_coef_below hp.wk.wk hjm).eqTrans ((monic_coef hp.wk.wk hjm).eqTrans hD0.wk)).eqTrans
-        (xw_coef_below hp.wk.wk hjm).eqSymm
-    · refine .orE (lt_or_le m j) ?_ ?_
-      · have hmj : (lt m j :: le m j :: Δ) ⊢[PRAAx] lt m j := Prf.hyp0
-        exact (full_above hp2.wk.wk.wk hDm.wk.wk.wk hmj).eqTrans (full_above hp2.wk.wk.wk hz.wk.wk.wk hmj).eqSymm
-      · have he : (le j m :: le m j :: Δ) ⊢[PRAAx] j ≐ m := le_antisymm Prf.hyp0 Prf.hyp1
-        exact ((coef_congr (.eqRefl _) (.eqRefl _) he).eqTrans (full_top hp2.wk.wk.wk hDm.wk.wk.wk)).eqTrans
-          ((coef_congr (.eqRefl _) (.eqRefl _) he).eqTrans (full_top hp2.wk.wk.wk hz.wk.wk.wk)).eqSymm
-  · -- `j = 0`: both sides are `D`.
-    let Δ : List (Fm PTm k) := le j zero :: Γ
-    have he : Δ ⊢[PRAAx] j ≐ zero := le_antisymm Prf.hyp0 (zero_le _)
-    have hm0 : Δ ⊢[PRAAx] lt zero m := hm.wk
-    have hL : Δ ⊢[PRAAx] coef p (fullWord p m D) j ≐ D :=
-      (coef_congr (.eqRefl _) (.eqRefl _) he).eqTrans ((full_coef_below hp.wk hm0).eqTrans
-        ((monic_coef hp.wk hm0).eqTrans (coef_const_zero hp.wk hD.wk)))
-    have hX0 : Δ ⊢[PRAAx] coef p (xw p m) j ≐ zero :=
-      (coef_congr (.eqRefl _) (.eqRefl _) he).eqTrans (xw_coef_below hp.wk hm0)
-    have hDj : Δ ⊢[PRAAx] coef p D j ≐ D := (coef_congr (.eqRefl _) (.eqRefl _) he).eqTrans (coef_const_zero hp.wk hD.wk)
-    exact hL.eqTrans ((Prf.andE₂ (Division.div_mod_of_lt hM.wk hD.wk)).eqSymm.eqTrans
-      (congrAp2 remF ((zero_add _).eqSymm.eqTrans (congrAdd hX0.eqSymm hDj.eqSymm)) (.eqRefl _)))
+  have hp := le_trans le_one_two hp2
+  have hr : Γ ⊢[PRAAx] rem (D + zero) p ≐ D :=
+    (congrAp2 remF (add_zero _) (.eqRefl _)).eqTrans (Prf.andE₂ (Division.div_mod_of_lt (Common.pos_of_one_le hp) hD))
+  exact (coef_congr (.eqRefl _) (congrAdd hr.eqSymm (.eqRefl _)) (.eqRefl _)).eqTrans
+    ((full_add_constant_coef hp2 hm hp hD).eqTrans (congrAp2 remF (add_comm _ _) (.eqRefl _)))
 
 /-- The word of `X^m − 1` is `X^m + (p − 1)`, for `m ≥ 1` and `m + 1 ≤ N`. -/
 theorem cyc_word {p N m : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hm : Γ ⊢[PRAAx] le (succ zero) m)
@@ -474,7 +446,7 @@ theorem res_cyclo {p N a m : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ 
   have hXN : Γ ⊢[PRAAx] lt (xw p m) (pw p N) :=
     lt_of_lt_of_le (full_lt hp2 (zero_lt_pw hp m)) (pw_le_pw_exp hp hSN)
   have hcN : Γ ⊢[PRAAx] lt (monus p (succ zero)) (pw p N) := lt_of_lt_of_le hc (le_base_pw hN1)
-  refine (remAt_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (cyc_word hp2 hm hSN) (.eqRefl _)).eqTrans ?_
+  refine (rmod_congr_arg (cyc_word hp2 hm hSN)).eqTrans ?_
   refine (red_add hp2 ha1 hN1 hXN hcN).eqTrans ?_
   refine (four_congr addProg (.eqRefl _) (.eqRefl _) (res_pow hp2 ha hN) (res_const hp2 ha hN1 hc)).eqTrans ?_
   refine (padd_low_word hp (rem_lt _ p hp) hc hN1).eqTrans ?_
@@ -514,8 +486,7 @@ theorem res_of_divides {p N a d w : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (h
   have hZ : Γ ⊢[PRAAx] lt (fullWord p (monus d (succ zero)) (quotWord (five p (succ zero) a d w)))
       (pw p (monus N (succ zero))) :=
     lt_of_lt_of_le (full_lt hp2 hQ) (pw_le_pw_exp hp (deg_room hd1 hN))
-  refine (remAt_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    ((pmul_comm _ _ _ _ hp).eqTrans hLW).eqSymm (.eqRefl _)).eqTrans ?_
+  refine (rmod_congr_arg ((pmul_comm _ _ _ _ hp).eqTrans hLW).eqSymm).eqTrans ?_
   exact red_mul_zero hp2 ha1 hN1 hZ
 
 /-- Residue `0` modulo `X + a` gives `divides(p, 1, a, d, w) = 1`, for `d ≥ 1`. -/
