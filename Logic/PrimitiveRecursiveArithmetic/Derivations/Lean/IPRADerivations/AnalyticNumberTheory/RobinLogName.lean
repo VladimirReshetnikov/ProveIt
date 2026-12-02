@@ -104,29 +104,32 @@ theorem up_step {K p s W : PTm n} (hW : Γ ⊢[PRAAx] s * s ≐ W + p * p) :
 
 /-! ## Positivity -/
 
-theorem L_pos (K x : PTm n) : Γ ⊢[PRAAx] Lv K x ≐ succ (pred (Lv K x)) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (Lv (var 0) (Syn.shift x) ≐ succ (pred (Lv (var 0) (Syn.shift x)))) := by
-    ipra_qfind (trivial) [subst_ap2]
-    · exact (L_zero _).eqTrans (congrSucc ((pred_succ _).eqSymm.eqTrans (congrPred (L_zero _).eqSymm)))
-    · have h0 := (L_succ (Γ := (Lv (var 0) (Syn.shift x) ≐ succ (pred (Lv (var 0) (Syn.shift x)))) :: Γ.map Fm.shift)
-        (var 0) (Syn.shift x))
-      have p := pos_mul (Γ := (Lv (var 0) (Syn.shift x) ≐ succ (pred (Lv (var 0) (Syn.shift x)))) :: Γ.map Fm.shift)
-        (a := succ (two * var 0)) (Common.succ_pos _) Prf.hyp0
-      exact h0.eqTrans (p.eqTrans (congrSucc (congrPred h0.eqSymm)))
-  have r := Prf.allE K hall
-  simpa [Syn.subst_inst_shift] using r
+private theorem L_properties (K x y : PTm n) :
+    Γ ⊢[PRAAx] (Lv K x ≐ Lv K y) ⋏ (Lv K x ≐ succ (pred (Lv K x))) := by
+  have hall : Γ ⊢[PRAAx] Fm.all ((Lv (var 0) (Syn.shift x) ≐ Lv (var 0) (Syn.shift y)) ⋏
+      (Lv (var 0) (Syn.shift x) ≐ succ (pred (Lv (var 0) (Syn.shift x))))) := by
+    ipra_qfind (⟨trivial, trivial⟩) [subst_ap2]
+    · have h := L_zero (Γ := Γ) x
+      exact .andI (h.eqTrans (L_zero y).eqSymm) (pos_of_eq_succ h)
+    · refine .andI ((L_succ _ _).eqTrans
+        ((congrMul (.eqRefl _) Prf.hyp0.andE₁).eqTrans (L_succ _ _).eqSymm)) ?_
+      exact pos_of_eq_succ ((L_succ _ _).eqTrans (pos_mul (Common.succ_pos _) Prf.hyp0.andE₂))
+  simpa [Syn.subst_inst_shift] using Prf.allE K hall
+
+theorem L_pos (K x : PTm n) : Γ ⊢[PRAAx] Lv K x ≐ succ (pred (Lv K x)) :=
+  (L_properties K x x).andE₂
 
 /-! ## The nesting -/
 
 /-- From `a/b ≤ c/d` and `c/d ≤ e/f` with `d ≥ 1`: `a/b ≤ e/f` (cross-multiplied). -/
 theorem frac_trans {a b c d e f : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h1 : Γ ⊢[PRAAx] le (a * d) (c * b))
     (h2 : Γ ⊢[PRAAx] le (c * f) (e * d)) : Γ ⊢[PRAAx] le (a * f) (e * b) := by
-  have m1 := le_mul_mono h1 (le_refl f)
-  have m2 := le_mul_mono h2 (le_refl b)
-  have l : Γ ⊢[PRAAx] le (succ (pred d) * (a * f)) (succ (pred d) * (e * b)) := by
-    refine le_congr (congrMul hd (.eqRefl _)) (congrMul hd (.eqRefl _)) ?_
-    ipra_le sl m1 + sl m2
-  exact mul_le_cancel l
+  have rotate (x y z : PTm n) : Γ ⊢[PRAAx] x * y * z ≐ y * (x * z) :=
+    (congrMul (mul_comm x y) (.eqRefl z)).eqTrans (mul_assoc _ _ _)
+  have middle := (mul_assoc (Γ := Γ) c b f).eqTrans
+    ((congrMul (.eqRefl c) (mul_comm b f)).eqTrans (mul_assoc c f b).eqSymm)
+  exact Common.mul_cancel_le (Common.one_le_of_pos hd) (le_congr (rotate a d f) (rotate e d b)
+    (le_trans (mul_le_mul_right f h1) (le_congr middle.eqSymm (.eqRefl _) (mul_le_mul_right b h2))))
 
 /-- The denominators and the upper ends. -/
 abbrev Dz (K p s : PTm n) : PTm n := Lz K p s * Pv K s
@@ -192,21 +195,10 @@ theorem log_name {p s W : PTm n} (hs : Γ ⊢[PRAAx] s ≐ succ (pred s)) (hWp :
   have hall : Γ ⊢[PRAAx] Fm.all (NF (Syn.shift K) (var 0) (Syn.shift p) (Syn.shift s) (Syn.shift W)) := by
     ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT]
     · exact nf_zero K p s W
-    · let Δ : List (Fm PTm (n + 1)) := NF (Syn.shift K) (var 0) (Syn.shift p) (Syn.shift s) (Syn.shift W) ::
-        Γ.map Fm.shift
-      have hs' : Δ ⊢[PRAAx] Syn.shift s ≐ succ (pred (Syn.shift s)) := by
-        have b := hs.shift
-        simp only [Fm.shift, Fm.subst_eq, ConciseIPRA.PTm.subst_succ, LeanProofs.IPRA.PTm.subst_pred] at b
-        exact b.wk
-      have hWp' : Δ ⊢[PRAAx] Syn.shift W ≐ succ (pred (Syn.shift W)) := by
-        have b := hWp.shift
-        simp only [Fm.shift, Fm.subst_eq, ConciseIPRA.PTm.subst_succ, LeanProofs.IPRA.PTm.subst_pred] at b
-        exact b.wk
-      have hW' : Δ ⊢[PRAAx] Syn.shift s * Syn.shift s ≐ Syn.shift W + Syn.shift p * Syn.shift p := by
-        have b := hW.shift
-        simp only [Fm.shift, Fm.subst_eq, PTm.subst_mul, PTm.subst_add] at b
-        exact b.wk
-      exact nf_step hs' hWp' hW' Prf.hyp0
+    · have gap : Γ.map Fm.shift ⊢[PRAAx]
+          Syn.shift s * Syn.shift s ≐ Syn.shift W + Syn.shift p * Syn.shift p := by
+        simpa [Fm.shift, Syn.shift] using hW.shift
+      exact nf_step (Common.pos_shift hs).wk (Common.pos_shift hWp).wk gap.wk Prf.hyp0
   have r := Prf.allE j hall
   simp only [Fm.subst_and, subst_le, subst_ap2, subst_pairT, PTm.subst_add, PTm.subst_mul, ConciseIPRA.PTm.subst_succ,
     ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at r
@@ -215,13 +207,8 @@ theorem log_name {p s W : PTm n} (hs : Γ ⊢[PRAAx] s ≐ succ (pred s)) (hWp :
 /-! ## The parameter of `L_K`, and the bridge to `RobinGamma` -/
 
 /-- `L_K` does not depend on its (unused) parameter. -/
-theorem L_eq (K x y : PTm n) : Γ ⊢[PRAAx] Lv K x ≐ Lv K y := by
-  have hall : Γ ⊢[PRAAx] Fm.all (Lv (var 0) (Syn.shift x) ≐ Lv (var 0) (Syn.shift y)) := by
-    ipra_qfind (trivial) [subst_ap2]
-    · exact (L_zero _).eqTrans (L_zero _).eqSymm
-    · exact (L_succ _ _).eqTrans ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (L_succ _ _).eqSymm)
-  have r := Prf.allE K hall
-  simpa [Syn.subst_inst_shift] using r
+theorem L_eq (K x y : PTm n) : Γ ⊢[PRAAx] Lv K x ≐ Lv K y :=
+  (L_properties K x y).andE₁
 
 /-- `RobinGamma`'s numerators are the case `p = 1`: `Nv K s = Nz K 1 s`. -/
 theorem N_bridge (K s : PTm n) : Γ ⊢[PRAAx] RobinGamma.Nv K s ≐ Nz K one s := by
@@ -235,9 +222,10 @@ theorem N_bridge (K s : PTm n) : Γ ⊢[PRAAx] RobinGamma.Nv K s ≐ Nz K one s 
       have l := L_eq (Γ := Δ) (var 0) (Syn.shift s) zero
       have o := Order.pw_one_base (Γ := Δ) (succ (two * var 0))
       have ih : Δ ⊢[PRAAx] RobinGamma.Nv (var 0) (Syn.shift s) ≐ Nz (var 0) one (Syn.shift s) := Prf.hyp0
-      refine a.eqTrans (b.eqTrans ?_).eqSymm
-      refine withEq ih fun e0 => withEq l fun e1 => withEq o fun e2 => ?_
-      apply deriveNat; ipra_simps; rw [e0, e1, e2]; ring
+      have weight := ((congrMul (.eqRefl _) o).eqTrans (Common.mul_one_right _)).eqTrans
+        (congrMul (.eqRefl two) l.eqSymm)
+      exact a.eqTrans (b.eqTrans (congrAdd
+        (congrMul (congrMul ih.eqSymm (.eqRefl _)) (.eqRefl _)) (congrMul weight (.eqRefl _)))).eqSymm
   have r := Prf.allE K hall
   simpa [Syn.subst_inst_shift] using r
 
@@ -272,14 +260,10 @@ theorem low_mono {p s p' s' : PTm n} (hz : Γ ⊢[PRAAx] le (p * s') (p' * s)) (
     Γ ⊢[PRAAx] le (Nz K p s * Dz K p' s') (Nz K p' s' * Dz K p s) := by
   have hall : Γ ⊢[PRAAx] Fm.all (MF (var 0) (Syn.shift p) (Syn.shift s) (Syn.shift p') (Syn.shift s')) := by
     ipra_qfind (le_QF _ _) [subst_le, subst_ap2, subst_pairT]
-    · have a := natEq (Nz_zero (Γ := Γ) p s)
-      ipra_le 𝔞 (Nz zero p' s' * Pv zero s) with -(𝔞 (Pv zero s')) * a
-    · have hz' : (MF (var 0) (Syn.shift p) (Syn.shift s) (Syn.shift p') (Syn.shift s') :: Γ.map Fm.shift) ⊢[PRAAx]
-          le (Syn.shift p * Syn.shift s') (Syn.shift p' * Syn.shift s) := by
-        have b := hz.shift
-        simp only [Fm.shift, subst_le, PTm.subst_mul] at b
-        exact b.wk
-      exact mono_step hz' Prf.hyp0
+    · exact le_congr (mul_eq_zero_of_left (Nz_zero p s)).eqSymm (.eqRefl _) (zero_le _)
+    · have moved : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift p * Syn.shift s') (Syn.shift p' * Syn.shift s) := by
+        simpa [Syn.shift] using Order.shift_le hz
+      exact mono_step moved.wk Prf.hyp0
   have r := Prf.allE K hall
   simp only [subst_le, subst_ap2, subst_pairT, PTm.subst_mul, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
     Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at r
