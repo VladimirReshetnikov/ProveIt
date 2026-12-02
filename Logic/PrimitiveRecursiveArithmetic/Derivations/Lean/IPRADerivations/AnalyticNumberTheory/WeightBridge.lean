@@ -61,6 +61,23 @@ theorem sum_le_add_const (f g : PTm 2) {x y c N : PTm n}
       (Prf.impE h.allOpen.wk Prf.hyp0))))
   exact le_congr (one_mul _) (congrAdd (one_mul _) ((one_mul _).eqTrans (sum_const_param N c))) hs
 
+theorem sum_ordered_error (f g : PTm 2) {x y c N : PTm n}
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (le (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y)) ⋏
+        le (inst2 g (var 0) (Syn.shift y)) (inst2 f (var 0) (Syn.shift x) + Syn.shift c)))) :
+    Γ ⊢[PRAAx] le (ap2 (sumF f) N x) (ap2 (sumF g) N y) ⋏
+      le (ap2 (sumF g) N y) (ap2 (sumF f) N x + N * c) :=
+  .andI (sum_le_params f g x y N (.allI (.impI (.andE₁ (.impE h.allOpen.wk Prf.hyp0)))))
+    (sum_le_add_const g f (.allI (.impI (.andE₂ (.impE h.allOpen.wk Prf.hyp0)))))
+
+theorem shift_weight_bounds {m K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hmL : Γ ⊢[PRAAx] le (K * m) L) :
+    Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift K) ⋏ le (Syn.shift K * Syn.shift m) (Syn.shift L) :=
+  .andI (by simpa [Fm.shift, Syn.shift] using hK.shift) (by simpa [Fm.shift, Syn.shift] using hmL.shift)
+
+theorem harmonic_weight_mono {a b K : PTm n} (F : PTm n) (h : Γ ⊢[PRAAx] le a b) :
+    Γ ⊢[PRAAx] le (U a K F) (U b K F) :=
+  Order.monus_le_of_le_add (le_trans (S_mono F (le_scale K h)) (Common.le_add_monus _ _))
+
 /-! ## Pointwise comparison -/
 
 theorem qb_at (k K F : PTm n) :
@@ -71,22 +88,15 @@ theorem qb_at (k K F : PTm n) :
 /-- `L_w(k+1) ≤ u_{k+1}`. -/
 theorem lw_le_u {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkL : Γ ⊢[PRAAx] le (K * succ k) L) :
     Γ ⊢[PRAAx] le (Lw wt (succ k) (pairT K (fact L))) (U (succ k) K (fact L)) := by
-  have h1 : Γ ⊢[PRAAx] le one (succ k) := le_of_eq_add (d := k) (by ipra_ring)
-  have h := harmonic_lw h1 hK hkL
-  have m1 : Γ ⊢[PRAAx] le (S K (fact L)) (S (K * succ k) (fact L)) :=
-    S_mono (fact L) (le_of_eq_add (d := K * k) (by ipra_ring))
-  have Eu := natEq (eq_add_of_le m1)
-  ipra_le sl h with Eu
+  have h := harmonic_lw (Order.succ_le_succ (zero_le k)) hK hkL
+  refine le_of_add_le_add_right (le_congr (.eqRefl _) ?_ h)
+  exact (eq_add_of_le (le_trans (le_add_left _ _) h)).eqTrans (add_comm _ _)
 
 /-- `u_{k+1} ≤ L_w(k+1) + (k+1) ⌊F/K⌋`. -/
 theorem u_le_lw {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkL : Γ ⊢[PRAAx] le (K * succ k) L) :
-    Γ ⊢[PRAAx] le (U (succ k) K (fact L)) (Lw wt (succ k) (pairT K (fact L)) + succ k * quo (fact L) K) := by
-  have h1 : Γ ⊢[PRAAx] le one (succ k) := le_of_eq_add (d := k) (by ipra_ring)
-  have h := lw_lower h1 hK hkL
-  have m1 : Γ ⊢[PRAAx] le (S K (fact L)) (S (K * succ k) (fact L)) :=
-    S_mono (fact L) (le_of_eq_add (d := K * k) (by ipra_ring))
-  have Eu := natEq (eq_add_of_le m1)
-  ipra_le sl h with -Eu
+    Γ ⊢[PRAAx] le (U (succ k) K (fact L)) (Lw wt (succ k) (pairT K (fact L)) + succ k * quo (fact L) K) :=
+  Order.monus_le_of_le_add
+    (le_congr (.eqRefl _) (add_assoc _ _ _) (lw_lower (Order.succ_le_succ (zero_le k)) hK hkL))
 
 /-- `L_w(k+1)² ≤ u_{k+1}²`. -/
 theorem pt_lo {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkL : Γ ⊢[PRAAx] le (K * succ k) L) :
@@ -102,52 +112,40 @@ theorem pt_hi {k K L m : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkm : Γ ⊢[PRAA
         two * (m * (quo (fact L) K * U m K (fact L)))) := by
   have hkL := le_trans (le_scale K hkm) hmL
   have hlu := lw_le_u hK hkL
-  have hul0 := u_le_lw hK hkL
+  have hu := harmonic_weight_mono (fact L) (K := K) hkm
+  have hd := Order.monus_le_of_le_add (u_le_lw hK hkL)
   have hq := mul_le_mul_right (quo (fact L) K) hkm
-  have hul : Γ ⊢[PRAAx] le (U (succ k) K (fact L)) (Lw wt (succ k) (pairT K (fact L)) + m * quo (fact L) K) := by
-    ipra_le sl hul0 + sl hq
-  have m1 : Γ ⊢[PRAAx] le (S K (fact L)) (S (K * succ k) (fact L)) :=
-    S_mono (fact L) (le_of_eq_add (d := K * k) (by ipra_ring))
-  have m2 : Γ ⊢[PRAAx] le (S (K * succ k) (fact L)) (S (K * m) (fact L)) := S_mono (fact L) (le_scale K hkm)
-  have m3 : Γ ⊢[PRAAx] le (S K (fact L)) (S (K * m) (fact L)) := le_trans m1 m2
-  have Eu := natEq (eq_add_of_le m1)
-  have Eum := natEq (eq_add_of_le m3)
-  have hum : Γ ⊢[PRAAx] le (U (succ k) K (fact L)) (U m K (fact L)) := by
-    ipra_le sl m2 with Eum - Eu
-  have p1 := le_scale (U (succ k) K (fact L)) hul
-  have p2 := le_scale (Lw wt (succ k) (pairT K (fact L))) hul
-  have p3 := le_scale (m * quo (fact L) K) hlu
-  have p4 := le_scale (two * (m * quo (fact L) K)) hum
-  ipra_le sl p1 + sl p2 + sl p3 + sl p4
+  have hprod := le_mul2 (le_trans hd hq) (Common.add_le_add (le_trans hlu hu) hu)
+  ipra_le sl hprod with
+    -(𝔞 (U (succ k) K (fact L)) + 𝔞 (Lw wt (succ k) (pairT K (fact L)))) * natEq (eq_add_of_le hlu)
 
 /-! ## The square sums -/
 
-/-- `B(m) ≤ Q(m)` for `K ≥ 1`, `Km ≤ L`. -/
-theorem bridge_lo {m K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hmL : Γ ⊢[PRAAx] le (K * m) L) :
-    Γ ⊢[PRAAx] le (Bs (bL wt) m (pairT K (fact L))) (Qs m K (fact L)) := by
-  have hK' : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
-  have hmL' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * Syn.shift m) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hmL.shift
-  refine sum_le_params (bS (bL wt)) QB (pairT K (fact L)) (pairT K (fact L)) m (.allI (.impI ?_))
-  rw [shift_pairT, shift_fact', inst2_bS, inst2_bL]
-  exact le_congr (.eqRefl _) (qb_at _ _ _).eqSymm
-    (pt_lo hK'.wk (le_trans (le_scale _ (Prf.hyp0 : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx] _))
-      hmL'.wk))
-
-/-- `Q(m) ≤ B(m) + m · 2m ⌊F/K⌋ u_m` for `K ≥ 1`, `Km ≤ L`. -/
-theorem bridge_hi {m K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hmL : Γ ⊢[PRAAx] le (K * m) L) :
-    Γ ⊢[PRAAx] le (Qs m K (fact L))
-      (Bs (bL wt) m (pairT K (fact L)) + m * (two * (m * (quo (fact L) K * U m K (fact L))))) := by
-  have hK' : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
-  have hmL' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * Syn.shift m) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hmL.shift
-  refine sum_le_add_const QB (bS (bL wt)) (.allI (.impI ?_))
+private theorem bridge_bounds {m K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hmL : Γ ⊢[PRAAx] le (K * m) L) :
+    Γ ⊢[PRAAx] le (Bs (bL wt) m (pairT K (fact L))) (Qs m K (fact L)) ⋏
+      le (Qs m K (fact L))
+        (Bs (bL wt) m (pairT K (fact L)) + m * (two * (m * (quo (fact L) K * U m K (fact L))))) := by
+  have h := shift_weight_bounds hK hmL
+  refine sum_ordered_error (bS (bL wt)) QB (.allI (.impI ?_))
   rw [shift_pairT, shift_fact', inst2_bS, inst2_bL,
     show Syn.shift (two * (m * (quo (fact L) K * U m K (fact L)))) =
       two * (Syn.shift m * (quo (fact (Syn.shift L)) (Syn.shift K) * U (Syn.shift m) (Syn.shift K) (fact (Syn.shift L))))
       by simp [Syn.shift]]
-  exact le_congr (qb_at _ _ _).eqSymm (.eqRefl _)
-    (pt_hi hK'.wk (Prf.hyp0 : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx] _) hmL'.wk)
+  have hidx : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (var 0)) (Syn.shift m) := Prf.hyp0
+  have low := pt_lo h.andE₁.wk (le_trans (le_scale _ hidx) h.andE₂.wk)
+  have high := pt_hi h.andE₁.wk hidx h.andE₂.wk
+  exact .andI (le_congr (.eqRefl _) (qb_at _ _ _).eqSymm low) (le_congr (qb_at _ _ _).eqSymm (.eqRefl _) high)
+
+/-- `B(m) ≤ Q(m)` for `K ≥ 1`, `Km ≤ L`. -/
+theorem bridge_lo {m K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hmL : Γ ⊢[PRAAx] le (K * m) L) :
+    Γ ⊢[PRAAx] le (Bs (bL wt) m (pairT K (fact L))) (Qs m K (fact L)) :=
+  Prf.andE₁ (bridge_bounds hK hmL)
+
+/-- `Q(m) ≤ B(m) + m · 2m ⌊F/K⌋ u_m` for `K ≥ 1`, `Km ≤ L`. -/
+theorem bridge_hi {m K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hmL : Γ ⊢[PRAAx] le (K * m) L) :
+    Γ ⊢[PRAAx] le (Qs m K (fact L))
+      (Bs (bL wt) m (pairT K (fact L)) + m * (two * (m * (quo (fact L) K * U m K (fact L))))) :=
+  Prf.andE₂ (bridge_bounds hK hmL)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge
 

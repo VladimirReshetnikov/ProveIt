@@ -26,14 +26,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SymmetryPointwise
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono wt)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U Qs)
 open LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel (As CT)
 open LeanProofs.IPRA.AnalyticNumberTheory.TauAbelIdentity (tuB tuB_at abel_tau)
 open LeanProofs.IPRA.AnalyticNumberTheory.SelbergComparison (c16 c19 c22 comparison_upper comparison_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.ComparisonEnvelope (le_mul2 lam_succ env_upper env_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (qr Q4 isqrt_le_self)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge (lw_le_u u_le_lw bridge_lo bridge_hi sum_le_add_const)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge (lw_le_u u_le_lw bridge_lo bridge_hi sum_ordered_error shift_weight_bounds)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetrySum (bL)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (bS inst2_bS Bs)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryInstances (bs_shift conv_zero twB inst2_twB)
@@ -76,52 +76,49 @@ theorem Q4_mono {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (Q4 
   le_mul2 p p
 
 /-- `u_{k+1} ≤ k F`. -/
-theorem u_le_kF {K : PTm n} (k F : PTm n) (hK : Γ ⊢[PRAAx] le one K) : Γ ⊢[PRAAx] le (U (succ k) K F) (k * F) := by
-  have l := lam_succ (Γ := Γ) k F (pos_of_lt_zero hK)
-  have m1 : Γ ⊢[PRAAx] le (S K F) (S (K * succ k) F) :=
-    S_mono F (le_of_eq_add (d := K * k) (by ipra_ring))
-  have Eu := natEq (eq_add_of_le m1)
-  ipra_le sl l with Eu
+theorem u_le_kF {K : PTm n} (k F : PTm n) (hK : Γ ⊢[PRAAx] le one K) : Γ ⊢[PRAAx] le (U (succ k) K F) (k * F) :=
+  Order.monus_le_of_le_add (lam_succ k F (pos_of_lt_zero hK))
 
 /-! ## `Σ τ L_w` against `Σ τ u` -/
 
+private theorem tau_weight_bounds {m K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hmL : Γ ⊢[PRAAx] le (K * m) L) :
+    Γ ⊢[PRAAx] le (ap2 (sumF twB) m (pairT K (fact L))) (ap2 (sumF tuB) (succ m) (pairT K (fact L))) ⋏
+      le (ap2 (sumF tuB) (succ m) (pairT K (fact L)))
+        (ap2 (sumF twB) m (pairT K (fact L)) + m * (succ m * (m * quo (fact L) K))) := by
+  let y := pairT K (fact L)
+  let c := succ m * (m * quo (fact L) K)
+  have sh := shift_weight_bounds hK hmL
+  have s := sum_ordered_error (Γ := Γ) twB (bS tuB) (x := y) (y := y) (N := m) (c := c)
+    (.allI (.impI (by
+      simp only [y, shift_pairT, shift_fact', inst2_twB, inst2_bS]
+      rw [show Syn.shift c = succ (Syn.shift m) * (Syn.shift m * quo (fact (Syn.shift L)) (Syn.shift K))
+        by simp [c, Syn.shift]]
+      let C := (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
+      have hi : C ⊢[PRAAx] le (succ (var 0)) (Syn.shift m) := Prf.hyp0
+      have hki := le_trans (le_scale _ hi) sh.andE₂.wk
+      have read := tuB_at (Γ := C) (succ (var 0)) (Syn.shift K) (fact (Syn.shift L))
+      refine .andI (le_congr (.eqRefl _) read.eqSymm
+        (le_scale _ (lw_le_u sh.andE₁.wk hki))) ?_
+      let y' := pairT (Syn.shift K) (fact (Syn.shift L))
+      have coeff := le_trans (tau_le (Γ := C) (succ (var 0)) y') (le_succ' hi)
+      have p := le_scale (conv one one (succ (var 0)) y') (u_le_lw sh.andE₁.wk hki)
+      have q := le_mul2 coeff (mul_le_mul_right (quo (fact (Syn.shift L)) (Syn.shift K)) hi)
+      refine le_congr read.eqSymm (.eqRefl _) ?_
+      ipra_le sl p + sl q)))
+  have t0 := (tuB_at (Γ := Γ) zero K (fact L)).eqTrans (zero_mul_l (conv_zero one one _) _)
+  have read := (bs_shift tuB m y).eqTrans ((congrAdd t0 (.eqRefl _)).eqTrans (zero_add _))
+  exact .andI (le_congr (.eqRefl _) read.eqSymm s.andE₁) (le_congr read.eqSymm (.eqRefl _) s.andE₂)
+
 /-- `Σ_{j≤m} τ(j) L_w(j) ≤ Σ_{j≤m} τ(j) u_j` for `K ≥ 1`, `Km ≤ L`. -/
 theorem tw_le_tu {m K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hmL : Γ ⊢[PRAAx] le (K * m) L) :
-    Γ ⊢[PRAAx] le (ap2 (sumF twB) m (pairT K (fact L))) (ap2 (sumF tuB) (succ m) (pairT K (fact L))) := by
-  have hK' : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
-  have hmL' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * Syn.shift m) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hmL.shift
-  have s := sum_le_params (Γ := Γ) twB (bS tuB) (pairT K (fact L)) (pairT K (fact L)) m (.allI (.impI (by
-    rw [shift_pairT, shift_fact', inst2_twB, inst2_bS]
-    exact le_congr (.eqRefl _) (tuB_at _ _ _).eqSymm (le_scale _ (lw_le_u hK'.wk
-      (le_trans (le_scale _ (Prf.hyp0 : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx] _)) hmL'.wk))))))
-  have b := natEq (bs_shift (Γ := Γ) tuB m (pairT K (fact L)))
-  have t0 := natEq ((tuB_at (Γ := Γ) zero K (fact L)).eqTrans (zero_mul_l (conv_zero one one _) _))
-  ipra_le sl s with b + t0
+    Γ ⊢[PRAAx] le (ap2 (sumF twB) m (pairT K (fact L))) (ap2 (sumF tuB) (succ m) (pairT K (fact L))) :=
+  Prf.andE₁ (tau_weight_bounds hK hmL)
 
 /-- `Σ_{j≤m} τ(j) u_j ≤ Σ_{j≤m} τ(j) L_w(j) + m (m + 1) m ⌊F/K⌋` for `K ≥ 1`, `Km ≤ L`. -/
 theorem tu_le_tw {m K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hmL : Γ ⊢[PRAAx] le (K * m) L) :
     Γ ⊢[PRAAx] le (ap2 (sumF tuB) (succ m) (pairT K (fact L)))
-      (ap2 (sumF twB) m (pairT K (fact L)) + m * (succ m * (m * quo (fact L) K))) := by
-  have hK' : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
-  have hmL' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * Syn.shift m) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hmL.shift
-  have s := sum_le_add_const (Γ := Γ) (bS tuB) twB (x := pairT K (fact L)) (y := pairT K (fact L))
-    (c := succ m * (m * quo (fact L) K)) (N := m) (.allI (.impI (by
-      rw [shift_pairT, shift_fact', inst2_twB, inst2_bS,
-        show Syn.shift (succ m * (m * quo (fact L) K)) =
-          succ (Syn.shift m) * (Syn.shift m * quo (fact (Syn.shift L)) (Syn.shift K)) by simp [Syn.shift]]
-      let C := (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
-      have hv : C ⊢[PRAAx] le (succ (var 0)) (Syn.shift m) := Prf.hyp0
-      have ul := u_le_lw hK'.wk (le_trans (le_scale _ hv) hmL'.wk)
-      have tl := le_trans (tau_le (Γ := C) (succ (var 0)) (pairT (Syn.shift K) (fact (Syn.shift L)))) (le_succ' hv)
-      have p1 := le_scale (conv one one (succ (var 0)) (pairT (Syn.shift K) (fact (Syn.shift L)))) ul
-      have p2 := le_mul2 tl (mul_le_mul_right (quo (fact (Syn.shift L)) (Syn.shift K)) hv)
-      refine le_congr (tuB_at _ _ _).eqSymm (.eqRefl _) ?_
-      ipra_le sl p1 + sl p2)))
-  have b := natEq (bs_shift (Γ := Γ) tuB m (pairT K (fact L)))
-  have t0 := natEq ((tuB_at (Γ := Γ) zero K (fact L)).eqTrans (zero_mul_l (conv_zero one one _) _))
-  ipra_le sl s with b + t0
+      (ap2 (sumF twB) m (pairT K (fact L)) + m * (succ m * (m * quo (fact L) K))) :=
+  Prf.andE₂ (tau_weight_bounds hK hmL)
 
 /-! ## The pointwise comparison -/
 
