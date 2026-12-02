@@ -45,21 +45,32 @@ abbrev S (N F : PTm n) : PTm n := ap2 (sumF hB) N F
 
 theorem pw2_pos (j : PTm n) : Γ ⊢[PRAAx] pw two j ≐ succ (pred (pw two j)) := pw_pos' two_pos' j
 
-theorem block (d F j : PTm n) (h : Γ ⊢[PRAAx] le d (pw two j)) :
-    Γ ⊢[PRAAx] le (S (pw two j) F + d * quo F (pw two (succ j))) (S (pw two j + d) F) := by
-  refine le_congr (.eqRefl _) (sum_split hB (pw two j) d F).eqSymm
-    (add_le_add (le_refl _) (uniform_bound_le_sum (offB hB) (.allI (.impI ?_))))
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift d) (pw two (Syn.shift j)) := by
-    simpa [Syn.shift] using Order.shift_le h
-  rw [show Syn.shift (pairT (pw two j) F) = pairT (pw two (Syn.shift j)) (Syn.shift F) by simp [Syn.shift],
-    show Syn.shift (quo F (pw two (succ j))) = quo (Syn.shift F) (pw two (succ (Syn.shift j))) by simp [Syn.shift]]
-  refine le_congr (.eqRefl _) (inst2_offB_pair hB _ _ _).eqSymm ?_
+/-- Read a term of the harmonic sum after its first `M` terms. -/
+theorem tail_at (i M F : PTm n) : Γ ⊢[PRAAx] inst2 (offB hB) i (pairT M F) ≐ quo F (succ (M + i)) := by
+  refine (inst2_offB_pair hB i M F).eqTrans ?_
   rw [inst2_h]
-  refine quo_anti (Common.succ_pos _) ?_
-  have twice : (lt (var 0) (Syn.shift d) :: Γ.map Fm.shift) ⊢[PRAAx]
-      pw two (succ (Syn.shift j)) ≐ pw two (Syn.shift j) + pw two (Syn.shift j) :=
-    (pw_succ _ _).eqTrans (by ipra_ring)
-  exact le_congr (add_succ _ _) twice.eqSymm (add_le_add (le_refl _) (le_trans Prf.hyp0 shifted.wk))
+  exact .eqRefl _
+
+/-- Any denominator reaching the end of a tail gives a lower bound on all its terms. -/
+theorem tail_lower {M d B : PTm n} (F : PTm n) (h : Γ ⊢[PRAAx] le (M + d) B) :
+    Γ ⊢[PRAAx] le (S M F + d * quo F B) (S (M + d) F) := by
+  refine le_congr (.eqRefl _) (sum_split hB M d F).eqSymm
+    (add_le_add (le_refl _) (uniform_bound_le_sum (offB hB) (.allI (.impI ?_))))
+  rw [show Syn.shift (pairT M F) = pairT (Syn.shift M) (Syn.shift F) by simp [Syn.shift],
+    show Syn.shift (quo F B) = quo (Syn.shift F) (Syn.shift B) by simp [Syn.shift]]
+  have shifted : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift M + Syn.shift d) (Syn.shift B) := by
+    simpa [Syn.shift] using Order.shift_le h
+  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
+  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift d) := Prf.hyp0
+  have range : Δ ⊢[PRAAx] le (succ (Syn.shift M + var 0)) (Syn.shift B) := by
+    exact le_trans (le_congr (add_succ _ _) (.eqRefl _)
+      (DiophantineNumberTheory.Hurwitz.add_le_add (le_refl (Syn.shift M)) hi)) shifted.wk
+  exact le_congr (.eqRefl _) (tail_at _ _ _).eqSymm (quo_anti (Common.succ_pos _) range)
+
+theorem block (d F j : PTm n) (h : Γ ⊢[PRAAx] le d (pw two j)) :
+    Γ ⊢[PRAAx] le (S (pw two j) F + d * quo F (pw two (succ j))) (S (pw two j + d) F) :=
+  tail_lower F (le_congr (.eqRefl _) ((pw_succ _ _).eqTrans (by ipra_ring)).eqSymm
+    (add_le_add (le_refl _) h))
 
 set_option linter.unusedVariables false in
 theorem block_step {d F j : PTm n}

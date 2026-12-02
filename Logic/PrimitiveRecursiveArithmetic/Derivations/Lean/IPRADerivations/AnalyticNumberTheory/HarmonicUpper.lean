@@ -42,9 +42,8 @@ def blockInv (d F M : PTm n) : Fm PTm n := le (S (M + d) F) (S M F + d * quo F (
 ipra_subst blockInv [subst_ap2]
 
 /-- The term at offset `i` in the harmonic tail after `M`. -/
-theorem tail_at (i M F : PTm n) : Γ ⊢[PRAAx] inst2 (offB hB) i (pairT M F) ≐ quo F (succ (M + i)) := by
-  rw [inst2_offB, inst2_h]
-  exact congrAp2 quoF (snd_pair _ _) (congrSucc (congrAdd (fst_pair _ _) (.eqRefl _)))
+theorem tail_at (i M F : PTm n) : Γ ⊢[PRAAx] inst2 (offB hB) i (pairT M F) ≐ quo F (succ (M + i)) :=
+  Harmonic.tail_at i M F
 
 /-- The first denominator gives an upper bound for every term in the tail. -/
 theorem tail_term_upper (M i F : PTm n) : Γ ⊢[PRAAx] le (quo F (succ (M + i))) (quo F (succ M)) :=
@@ -64,20 +63,9 @@ theorem block_up {Γ : List (Fm PTm n)} (d F M : PTm n) : Γ ⊢[PRAAx] blockInv
 /-- The last denominator bounds every term in the tail from below. -/
 theorem block_lower {a b : PTm n} (F : PTm n) (hab : Γ ⊢[PRAAx] le a b) :
     Γ ⊢[PRAAx] le (monus b a * quo F b + S a F) (S b F) := by
-  have split := (congrAp2 (sumF hB) (eq_add_of_le hab) (.eqRefl F)).eqTrans (sum_split hB a (monus b a) F)
-  have htail := uniform_bound_le_sum (Γ := Γ) (offB hB) (N := monus b a) (x := pairT a F) (L := quo F b)
-    (.allI (.impI (by
-      rw [show Syn.shift (pairT a F) = pairT (Syn.shift a) (Syn.shift F) by simp [Syn.shift],
-        show Syn.shift (quo F b) = quo (Syn.shift F) (Syn.shift b) by simp [Syn.shift]]
-      let Δ := lt (var 0) (Syn.shift (monus b a)) :: Γ.map Fm.shift
-      have hi : Δ ⊢[PRAAx] lt (var 0) (monus (Syn.shift b) (Syn.shift a)) := by
-        rw [← show Syn.shift (monus b a) = monus (Syn.shift b) (Syn.shift a) by simp [Syn.shift]]
-        exact Prf.hyp0
-      have hb := eq_add_of_le (Γ := Δ) (Order.shift_le hab).wk
-      have hindex : Δ ⊢[PRAAx] le (succ (Syn.shift a + var 0)) (Syn.shift b) := by
-        ipra_le sl hi with natEq hb
-      exact le_congr (.eqRefl _) (tail_at _ _ _).eqSymm (quo_anti (Common.succ_pos _) hindex))))
-  ipra_le sl htail with natEq split
+  have endpoint := eq_add_of_le hab
+  have lower := Harmonic.tail_lower F (d := monus b a) (le_congr endpoint (.eqRefl _) (le_refl b))
+  exact le_congr (add_comm _ _) (congrAp2 (sumF hB) endpoint.eqSymm (.eqRefl F)) lower
 
 /-! ## The dyadic induction -/
 
