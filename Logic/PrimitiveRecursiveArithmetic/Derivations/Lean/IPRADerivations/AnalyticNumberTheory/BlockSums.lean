@@ -82,14 +82,10 @@ theorem ia_at (d D z : PTm n) : Γ ⊢[PRAAx] inst2 iB d (pairT D z) ≐ monus o
 theorem bi_split {d D₁ D₂ : PTm n} (h : Γ ⊢[PRAAx] le D₁ D₂) :
     Γ ⊢[PRAAx] monus one (monus d D₂) ≐
       monus one (monus d D₁) + monus (monus one (monus d D₂)) (monus one (monus d D₁)) := by
+  apply eq_add_of_le
   refine .orE (lt_or_le D₁ d) ?_ ?_
-  · have z1 := ind0 (Prf.hyp0 : ((lt D₁ d) :: Γ) ⊢[PRAAx] lt D₁ d)
-    exact ((monus_zero _).eqSymm.eqTrans (zero_add _).eqSymm).eqTrans
-      (congrAdd z1.eqSymm (congrMonus (.eqRefl _) z1.eqSymm))
-  · have o1 := ind1 (Prf.hyp0 : ((le d D₁) :: Γ) ⊢[PRAAx] le d D₁)
-    have o2 := ind1 (le_trans (Prf.hyp0 : ((le d D₁) :: Γ) ⊢[PRAAx] le d D₁) h.wk)
-    have r := (congrAdd o1 (congrMonus o2 o1)).eqTrans ((congrAdd (.eqRefl _) (monus_self _)).eqTrans (add_zero _))
-    exact o2.eqTrans r.eqSymm
+  · exact Common.le_of_eq_zero (ind0 Prf.hyp0)
+  · exact le_congr (ind1 Prf.hyp0).eqSymm (ind1 (le_trans Prf.hyp0 h.wk)).eqSymm (le_refl one)
 
 theorem split_alg {s a1 a2 b p : PTm n} (h : Γ ⊢[PRAAx] a2 ≐ a1 + b) :
     Γ ⊢[PRAAx] (s * a2) * p ≐ (s * a1) * p + (s * b) * p := by
@@ -108,29 +104,37 @@ theorem bs_f (m D K F : PTm n) : Γ ⊢[PRAAx] Bs fB m (pairT D (pairT K F)) ≐
   rw [inst2_bS]; simp only [shift_pairT]
   exact fB_at _ _ _ _
 
+private theorem block_split (b c : PTm 2)
+    (read : ∀ {m : ℕ} {Δ : List (Fm PTm m)} (q D E₁ E₂ v k f : PTm m),
+      Δ ⊢[PRAAx] Bs b q (pairT D (pairT k f)) ≐ inst2 c q (Y E₁ E₂ v (pairT k f)))
+    {x D₁ D₂ w K F : PTm n} (h : Γ ⊢[PRAAx] le D₁ D₂) :
+    Γ ⊢[PRAAx] T b x D₂ (pairT K F) ≐
+      T b x D₁ (pairT K F) + ap2 (sumF (hRB c biB)) (succ x) (pairT x (Y D₁ D₂ w (pairT K F))) := by
+  have h' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift D₁) (Syn.shift D₂) := by
+    simpa [Fm.shift, Syn.shift] using h.shift
+  refine sum_add2 _ _ _ (.allI (.impI ?_))
+  simp only [shift_pairT]
+  let Δ := lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift
+  let z := pairT (Syn.shift K) (Syn.shift F)
+  let y := Y (Syn.shift D₁) (Syn.shift D₂) (Syn.shift w) z
+  have row (D : PTm (n + 1)) := (RB_at (Γ := Δ) iB b (var 0) (Syn.shift x) (pairT D z)).eqTrans
+    (congrMul (congrMul (.eqRefl _) (ia_at _ _ _)) (read _ _ (Syn.shift D₁) (Syn.shift D₂) (Syn.shift w) _ _))
+  have middle := (hRB_at (Γ := Δ) c biB (var 0) (Syn.shift x) y).eqTrans
+    (congrMul (congrMul (.eqRefl _) (bi_at _ _ _ _ _)) (.eqRefl _))
+  exact (row (Syn.shift D₂)).eqTrans ((split_alg (bi_split h'.wk)).eqTrans
+    (congrAdd (row (Syn.shift D₁)) middle).eqSymm)
+
 /-- `T_Λ(D₂) = T_Λ(D₁) + Σ_{D₁<d≤D₂} ψ(⌊x/d⌋)`. -/
 theorem block_psi {x D₁ D₂ w K F : PTm n} (h : Γ ⊢[PRAAx] le D₁ D₂) :
     Γ ⊢[PRAAx] T lB x D₂ (pairT K F) ≐
-      T lB x D₁ (pairT K F) + ap2 (sumF (hRB pzB biB)) (succ x) (pairT x (Y D₁ D₂ w (pairT K F))) := by
-  have h' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift D₁) (Syn.shift D₂) := by simpa [Fm.shift, Syn.shift] using h.shift
-  refine sum_add2 _ _ _ (.allI (.impI ?_))
-  simp only [shift_pairT]
-  exact ((RB_at _ _ _ _ _).eqTrans (congrMul (congrMul (.eqRefl _) (ia_at _ _ _)) (bs_lam _ _ _ _))).eqTrans
-    ((split_alg (bi_split h'.wk)).eqTrans (congrAdd
-      ((RB_at _ _ _ _ _).eqTrans (congrMul (congrMul (.eqRefl _) (ia_at _ _ _)) (bs_lam _ _ _ _)))
-      ((hRB_at _ _ _ _ _).eqTrans (congrMul (congrMul (.eqRefl _) (bi_at _ _ _ _ _)) (pz_at _ _ _ _ _ _)))).eqSymm)
+      T lB x D₁ (pairT K F) + ap2 (sumF (hRB pzB biB)) (succ x) (pairT x (Y D₁ D₂ w (pairT K F))) :=
+  block_split lB pzB (fun q D E₁ E₂ v k f => (bs_lam q D k f).eqTrans (pz_at q E₁ E₂ v k f).eqSymm) h
 
 /-- `T_F(D₂) = T_F(D₁) + Σ_{D₁<d≤D₂} F⌊x/d⌋`. -/
 theorem block_f {x D₁ D₂ w K F : PTm n} (h : Γ ⊢[PRAAx] le D₁ D₂) :
     Γ ⊢[PRAAx] T fB x D₂ (pairT K F) ≐
-      T fB x D₁ (pairT K F) + ap2 (sumF (hRB fzB biB)) (succ x) (pairT x (Y D₁ D₂ w (pairT K F))) := by
-  have h' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift D₁) (Syn.shift D₂) := by simpa [Fm.shift, Syn.shift] using h.shift
-  refine sum_add2 _ _ _ (.allI (.impI ?_))
-  simp only [shift_pairT]
-  exact ((RB_at _ _ _ _ _).eqTrans (congrMul (congrMul (.eqRefl _) (ia_at _ _ _)) (bs_f _ _ _ _))).eqTrans
-    ((split_alg (bi_split h'.wk)).eqTrans (congrAdd
-      ((RB_at _ _ _ _ _).eqTrans (congrMul (congrMul (.eqRefl _) (ia_at _ _ _)) (bs_f _ _ _ _)))
-      ((hRB_at _ _ _ _ _).eqTrans (congrMul (congrMul (.eqRefl _) (bi_at _ _ _ _ _)) (fz_at _ _ _ _ _ _)))).eqSymm)
+      T fB x D₁ (pairT K F) + ap2 (sumF (hRB fzB biB)) (succ x) (pairT x (Y D₁ D₂ w (pairT K F))) :=
+  block_split fB fzB (fun q D E₁ E₂ v k f => (bs_f q D k f).eqTrans (fz_at q E₁ E₂ v k f).eqSymm) h
 
 section Mean
 

@@ -19,7 +19,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt S_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
-open LeanProofs.IPRA.AnalyticNumberTheory.BlockDeficit (gzB gz_at term_at bv bv_below bv_above bv_in tw tw_cases Bs')
+open LeanProofs.IPRA.AnalyticNumberTheory.BlockDeficit (gzB gz_at term_at bv tw tw_cases Bs')
 open LeanProofs.IPRA.AnalyticNumberTheory.PointDeficit (dg)
 open LeanProofs.IPRA.AnalyticNumberTheory.HeadDeficit (hgB hg_at)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -32,18 +32,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `[D₁ < d ≤ D₃] = [D₁ < d ≤ D₂] + [D₂ < d ≤ D₃]`. -/
 theorem bv_add {d D₁ D₂ D₃ : PTm n} (h12 : Γ ⊢[PRAAx] le D₁ D₂) (h23 : Γ ⊢[PRAAx] le D₂ D₃) :
     Γ ⊢[PRAAx] bv d D₁ D₃ ≐ bv d D₁ D₂ + bv d D₂ D₃ := by
-  have h13 := le_trans h12 h23
-  refine .orE (lt_or_le D₁ d) ?_ ?_
-  · refine .orE (lt_or_le D₂ d) ?_ ?_
-    · refine .orE (lt_or_le D₃ d) ?_ ?_
-      · exact (bv_above h13.wk.wk.wk Prf.hyp0).eqTrans ((add_zero _).eqSymm.eqTrans
-          (congrAdd (bv_above h12.wk.wk.wk Prf.hyp1).eqSymm (bv_above h23.wk.wk.wk Prf.hyp0).eqSymm))
-      · exact (bv_in (show ((le d D₃) :: (lt D₂ d) :: (lt D₁ d) :: Γ) ⊢[PRAAx] lt D₁ d from .hyp (by simp)) Prf.hyp0).eqTrans ((zero_add _).eqSymm.eqTrans
-          (congrAdd (bv_above h12.wk.wk.wk Prf.hyp1).eqSymm (bv_in Prf.hyp1 Prf.hyp0).eqSymm))
-    · exact (bv_in Prf.hyp1 (le_trans Prf.hyp0 h23.wk.wk)).eqTrans ((add_zero _).eqSymm.eqTrans
-        (congrAdd (bv_in Prf.hyp1 Prf.hyp0).eqSymm (bv_below h23.wk.wk Prf.hyp0).eqSymm))
-  · exact (bv_below h13.wk Prf.hyp0).eqTrans ((add_zero _).eqSymm.eqTrans
-      (congrAdd (bv_below h12.wk Prf.hyp0).eqSymm (bv_below h23.wk (le_trans Prf.hyp0 h12.wk)).eqSymm))
+  have first := natEq (BlockSums.bi_split (d := d) h12)
+  have last := natEq (BlockSums.bi_split (d := d) h23)
+  ipra_lc first + last - natEq (BlockSums.bi_split (d := d) (le_trans h12 h23))
 
 theorem split_alg {s a b c u g : PTm n} (h : Γ ⊢[PRAAx] a ≐ b + c) :
     Γ ⊢[PRAAx] (s * (a * u)) * g ≐ (s * (b * u)) * g + (s * (c * u)) * g := by
