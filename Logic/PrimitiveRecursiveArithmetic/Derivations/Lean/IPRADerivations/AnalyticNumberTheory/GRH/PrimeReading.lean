@@ -88,6 +88,30 @@ theorem zbit_ne {x : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (zbit (zbit x))) :
   have hz : Γ ⊢[PRAAx] zbit x ≐ num 0 := eq_of_eqBit h
   exact .impI (succ_ne_zero' Fm.bot ((eqBit_of_eq Prf.hyp0).eqSymm.eqTrans hz.wk))
 
+/-- A nonzero remainder makes the inner equality bit `0`. -/
+theorem zbit_zero_of_ne {x : PTm k} (h : Γ ⊢[PRAAx] neg (x ≐ zero)) : Γ ⊢[PRAAx] zbit x ≐ zero :=
+  (congrMul (leBit_of_lt (Order.lt_of_le_of_ne (zero_le x) (Order.ne_symm h))) (.eqRefl _)).eqTrans (zero_mul _)
+
+/-- A trial-division row is positive exactly when its divisor leaves a nonzero remainder. -/
+theorem prime_row_spec (i : PTm k) (w : Fin 1 → PTm k) :
+    Γ ⊢[PRAAx] Fm.iff (le (succ zero) (bodyAt primeBody i w)) (neg (rem (w 0) (i + num 2) ≐ zero)) := by
+  have hread : Γ ⊢[PRAAx] bodyAt primeBody i w ≐ zbit (zbit (pmod (w 0) (i + num 2))) := readPrimeRow i w
+  have e := pmod_eq_rem (Γ := Γ) (w 0) (i + num 2) (le_trans le_one_two (le_add_left _ _))
+  refine .iffI (.impI ?_) (.impI ?_)
+  · have hp := zbit_ne (le_congr (.eqRefl _) hread.wk Prf.hyp0)
+    exact .impI (.impE hp.wk (e.wk.wk.eqTrans Prf.hyp0))
+  · have hn : neg (rem (w 0) (i + num 2) ≐ zero) :: Γ ⊢[PRAAx] neg (pmod (w 0) (i + num 2) ≐ zero) :=
+      .impI (.impE Prf.hyp1 (e.wk.wk.eqSymm.eqTrans Prf.hyp0))
+    exact one_le_of_eq_one (hread.wk.eqTrans (eqBit_of_eq (zbit_zero_of_ne hn)))
+
+/-- Translation by two identifies the scan indices with the candidate divisors below `p`. -/
+theorem prime_scan_bound (i p : PTm k) (hp : Γ ⊢[PRAAx] le (num 2) p) :
+    Γ ⊢[PRAAx] Fm.iff (lt i (monus p (num 2))) (lt (i + num 2) p) := by
+  have e := (add_comm (Γ := Γ) (monus p (num 2)) (num 2)).eqTrans (eq_add_of_le hp).eqSymm
+  refine .iffI (.impI ?_) (.impI ?_)
+  · exact le_congr (succ_add i (num 2)) e.wk (Common.add_le_add Prf.hyp0 (le_refl _))
+  · exact le_of_add_le_add_right (le_congr (succ_add i (num 2)).eqSymm e.wk.eqSymm Prf.hyp0)
+
 /-- A positive test: `2 ≤ p` and the trial-division scan is `1`. -/
 theorem test_facts {p : PTm k} (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p)) :
     Γ ⊢[PRAAx] le (num 2) p ⋏ (aggAt .everyBit primeBody (monus p (num 2)) ![p] ≐ succ zero) := by
@@ -98,20 +122,13 @@ theorem test_facts {p : PTm k} (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCod
 /-- A positive test excludes each divisor `2 ≤ d < p`. -/
 theorem no_div_of_test {p d : PTm k} (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p))
     (h2d : Γ ⊢[PRAAx] le (num 2) d) (hdp : Γ ⊢[PRAAx] lt d p) : Γ ⊢[PRAAx] neg (dvd d p) := by
+  let i := monus d (num 2)
   have hf := test_facts hpc
-  have e_d := eq_add_of_le h2d
-  have e_p := eq_add_of_le (Prf.andE₁ hf)
-  -- The scan index of `d` is `d − 2 < p − 2`.
-  have hi : Γ ⊢[PRAAx] lt (monus d (num 2)) (monus p (num 2)) := by
-    show Γ ⊢[PRAAx] le (succ (monus d (num 2))) (monus p (num 2))
-    ipra_le sl hdp with natEq e_d - natEq e_p
-  have hb := all_elim primeBody ![p] (Prf.andE₂ hf) hi
-  have hM := zbit_ne (le_congr (.eqRefl _) (readPrimeBody _ p) hb)
-  have hd : Γ ⊢[PRAAx] monus d (num 2) + num 2 ≐ d := (add_comm _ _).eqTrans e_d.eqSymm
-  have hpos : Γ ⊢[PRAAx] le (succ zero) (monus d (num 2) + num 2) := by ipra_le 𝔞 (monus d (num 2)) + 1
-  have hr : Γ ⊢[PRAAx] pmod p (monus d (num 2) + num 2) ≐ rem p d :=
-    (pmod_eq_rem _ _ hpos).eqTrans (congrAp2 remF (.eqRefl _) hd)
-  exact .impI (.impE hM.wk (hr.wk.eqTrans Prf.hyp0))
+  have hd : Γ ⊢[PRAAx] i + num 2 ≐ d := (add_comm _ _).eqTrans (eq_add_of_le h2d).eqSymm
+  have hi := Prf.iffMpr (prime_scan_bound i p hf.andE₁) (lt_congr hd.eqSymm (.eqRefl _) hdp)
+  have hb := all_elim primeBody ![p] hf.andE₂ hi
+  have hne := Prf.iffMp (prime_row_spec i ![p]) hb
+  exact .impI (.impE hne.wk ((congrAp2 remF (.eqRefl _) hd).wk.eqTrans Prf.hyp0))
 
 theorem shf_ap1 (f : PR 1) (a : PTm k) : Syn.shift (ap1 f a) = ap1 f (Syn.shift a) := subst_ap1 _ _ _
 

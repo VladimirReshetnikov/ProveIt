@@ -32,10 +32,6 @@ open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
-/-- A nonzero remainder makes the inner equality bit `0`. -/
-theorem zbit_zero_of_ne {x : PTm k} (h : Γ ⊢[PRAAx] neg (x ≐ zero)) : Γ ⊢[PRAAx] zbit x ≐ zero :=
-  (congrMul (leBit_of_lt (one_le_of_ne h)) (.eqRefl _)).eqTrans (zero_mul _)
-
 /-- A prime passes the packet's test. -/
 theorem test_of_prime {p : PTm k} (hpr : Γ ⊢[PRAAx] Primes.prime p) :
     Γ ⊢[PRAAx] ap1 primeCode p ≐ succ zero := by
@@ -46,24 +42,13 @@ theorem test_of_prime {p : PTm k} (hpr : Γ ⊢[PRAAx] Primes.prime p) :
     refine all_intro primeBody ![p] (monus p (num 2)) ?_
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift (monus p (num 2))) :: Γ.map Fm.shift
     have hprs : Δ ⊢[PRAAx] Primes.prime (Syn.shift p) := (AnalyticNumberTheory.Fermat.prime_shift hpr).wk
-    have hp2s : Δ ⊢[PRAAx] le (num 2) (Syn.shift p) := Prf.andE₁ hprs
     have hshm : Δ ⊢[PRAAx] Syn.shift (monus p (num 2)) ≐ monus (Syn.shift p) (num 2) := by
       rw [sh_monus, show Syn.shift (num 2 : PTm k) = num 2 by simp [Syn.shift]]
       exact .eqRefl _
-    have hi : Δ ⊢[PRAAx] lt (var 0) (monus (Syn.shift p) (num 2)) := lt_congr (.eqRefl _) hshm Prf.hyp0
-    have e := eq_add_of_le hp2s
-    have hlt : Δ ⊢[PRAAx] lt (var 0 + num 2) (Syn.shift p) := by
-      show Δ ⊢[PRAAx] le (succ (var 0 + num 2)) (Syn.shift p)
-      ipra_le sl hi with natEq e
-    have h2d : Δ ⊢[PRAAx] le (num 2) (var 0 + num 2) := le_add_left (num 2) (var 0)
-    have hnd := AnalyticNumberTheory.PrimeGaps.prime_no_divisor hprs h2d hlt
-    have hpos : Δ ⊢[PRAAx] le (succ zero) (var 0 + num 2) := by ipra_le 𝔞 (var 0) + 1
-    have hne : Δ ⊢[PRAAx] neg (pmod (Syn.shift p) (var 0 + num 2) ≐ zero) :=
-      .impI (.impE hnd.wk ((pmod_eq_rem _ _ hpos).wk.eqSymm.eqTrans Prf.hyp0))
-    have hrow : Δ ⊢[PRAAx] zbit (zbit (pmod (Syn.shift p) (var 0 + num 2))) ≐ succ zero :=
-      eqBit_of_eq (zbit_zero_of_ne hne)
-    have hread := readPrimeRow (Γ := Δ) (var 0) (fun l => Syn.shift ((![p] : Fin 1 → PTm k) l))
-    exact one_le_of_eq_one (hread.eqTrans hrow)
+    have hi := lt_congr (.eqRefl (var 0)) hshm Prf.hyp0
+    have hlt := Prf.iffMp (prime_scan_bound (var 0) (Syn.shift p) hprs.andE₁) hi
+    have hnd := AnalyticNumberTheory.PrimeGaps.prime_no_divisor hprs (le_add_left (num 2) (var 0)) hlt
+    exact Prf.iffMpr (prime_row_spec (var 0) (fun l => Syn.shift ((![p] : Fin 1 → PTm k) l))) hnd
   exact (readPrimeCode p).eqTrans ((congrMul hlb hev).eqTrans (one_mul _))
 
 /-- The packet's prime test is exactly primality. -/
