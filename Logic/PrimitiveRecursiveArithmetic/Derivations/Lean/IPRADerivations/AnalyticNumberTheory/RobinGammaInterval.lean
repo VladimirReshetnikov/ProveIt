@@ -127,31 +127,16 @@ theorem inst2_nUB (i K : PTm n) : inst2 nUB i K = nU (succ i) K := by simp [inst
 theorem inst2_dUB (i K : PTm n) : inst2 dUB i K = dU (succ i) K := by simp [inst2, dUB]
 
 /-- `A_{t+1} = A_t d_t + n_t D_t`, `D_t = Π_{i<t} d_i`: `A_t/D_t = Σ_{i<t} n_i/d_i`. -/
-def accF : PR 2 := rec2 zero (var 1 * Syn.subst ![var 0, var 2] dUB +
-  Syn.subst ![var 0, var 2] nUB * ap2 (prodF dUB) (var 0) (var 2))
+def accF : PR 2 := RobinGamma.fractionNumerator nUB dUB
 abbrev An (t K : PTm n) : PTm n := ap2 accF t K
 abbrev Ad (t K : PTm n) : PTm n := ap2 (prodF dUB) t K
 
-theorem An_zero (K : PTm n) : Γ ⊢[PRAAx] An zero K ≐ zero := by
-  have h := rec2_zero (Γ := Γ) zero (var 1 * Syn.subst ![var 0, var 2] dUB +
-    Syn.subst ![var 0, var 2] nUB * ap2 (prodF dUB) (var 0) (var 2)) K
-  simp only [ConciseIPRA.PTm.subst_zero] at h
-  exact h
+theorem An_zero (K : PTm n) : Γ ⊢[PRAAx] An zero K ≐ zero :=
+  RobinGamma.fraction_zero nUB dUB K
 
 theorem An_succ (t K : PTm n) : Γ ⊢[PRAAx] An (succ t) K ≐ An t K * dU (succ t) K + nU (succ t) K * Ad t K := by
-  have h : Γ ⊢[PRAAx] ap2 accF (succ t) K ≐ Syn.subst ![t, ap2 accF t K, K]
-      (var 1 * Syn.subst ![var 0, var 2] dUB + Syn.subst ![var 0, var 2] nUB * ap2 (prodF dUB) (var 0) (var 2)) :=
-    rec2_succ (Γ := Γ) zero _ t K
-  have e : Syn.subst ![t, ap2 accF t K, K]
-      (var 1 * Syn.subst ![var 0, var 2] dUB + Syn.subst ![var 0, var 2] nUB * ap2 (prodF dUB) (var 0) (var 2)) =
-      ap2 accF t K * inst2 dUB t K + inst2 nUB t K * ap2 (prodF dUB) t K := by
-    have h1 : Syn.subst ![t, ap2 accF t K, K] (Syn.subst ![var 0, var 2] dUB) = inst2 dUB t K := by
-      simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> rfl
-    have h2 : Syn.subst ![t, ap2 accF t K, K] (Syn.subst ![var 0, var 2] nUB) = inst2 nUB t K := by
-      simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> rfl
-    ipra_ind_simp [h1, h2, subst_ap2]
-    rfl
-  rw [e, inst2_nUB, inst2_dUB] at h
+  have h := RobinGamma.fraction_succ (Γ := Γ) nUB dUB t K
+  rw [inst2_nUB, inst2_dUB] at h
   exact h
 
 theorem Ad_zero (K : PTm n) : Γ ⊢[PRAAx] Ad zero K ≐ one := prod_zero _ _
@@ -163,17 +148,9 @@ theorem Ad_succ (t K : PTm n) : Γ ⊢[PRAAx] Ad (succ t) K ≐ Ad t K * dU (suc
   exact h
 
 theorem Ad_pos (t K : PTm n) : Γ ⊢[PRAAx] Ad t K ≐ succ (pred (Ad t K)) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (Ad (var 0) (Syn.shift K) ≐ succ (pred (Ad (var 0) (Syn.shift K)))) := by
-    ipra_qfind (trivial) [subst_ap2]
-    · exact (Ad_zero _).eqTrans (congrSucc ((pred_succ _).eqSymm.eqTrans (congrPred (Ad_zero _).eqSymm)))
-    · let Δ : List (Fm PTm (n + 1)) := (Ad (var 0) (Syn.shift K) ≐ succ (pred (Ad (var 0) (Syn.shift K)))) ::
-        Γ.map Fm.shift
-      have h0 := Ad_succ (Γ := Δ) (var 0) (Syn.shift K)
-      have hm : Δ ⊢[PRAAx] le one (succ (var 0)) := by ipra_le 𝔞 (var 0)
-      have p := Combinatorics.Binomial.pos_mul (Γ := Δ) Prf.hyp0 (dU_pos hm (Syn.shift K))
-      exact h0.eqTrans (p.eqTrans (congrSucc (congrPred h0.eqSymm)))
-  have r := Prf.allE t hall
-  simpa [Syn.subst_inst_shift] using r
+  refine prod_pos_bounded dUB K t (.allI (.impI ?_))
+  rw [inst2_dUB]
+  exact dU_pos (Common.one_le_succ _) _
 
 /-! ## The lower bound -/
 
@@ -261,26 +238,7 @@ theorem gamma_lower (i j : PTm n) :
     Γ ⊢[PRAAx] le (Ad (t3 + i) (succ (succ j))) (num 14 * An (t3 + i) (succ (succ j))) := by
   have b := three_terms (Γ := Γ) j
   have m := acc_mono (Γ := Γ) i (succ (succ j))
-  have m1 := le_mul_mono b (le_refl (Ad (t3 + i) (succ (succ j))))
-  have h1 : Γ ⊢[PRAAx] le one (succ zero : PTm n) := le_refl _
-  have h2 : Γ ⊢[PRAAx] le one (succ (succ zero) : PTm n) := by ipra_le 1
-  have h3 : Γ ⊢[PRAAx] le one (succ (succ (succ zero)) : PTm n) := by ipra_le 2
-  have p1 := dU_pos h1 (succ (succ j))
-  have p2 := dU_pos h2 (succ (succ j))
-  have p3 := dU_pos h3 (succ (succ j))
-  have d1 := natEq (Ad_succ (Γ := Γ) zero (succ (succ j)))
-  have d2 := natEq (Ad_succ (Γ := Γ) (succ zero) (succ (succ j)))
-  have d3 := natEq (Ad_succ (Γ := Γ) (succ (succ zero)) (succ (succ j)))
-  have d0 := natEq (Ad_zero (Γ := Γ) (succ (succ j)))
-  have eD3 : Γ ⊢[PRAAx] Ad t3 (succ (succ j)) ≐
-      dU (succ zero) (succ (succ j)) * dU (succ (succ zero)) (succ (succ j)) * dU t3 (succ (succ j)) := by
-    apply deriveNat; ipra_simps; rw [d3, d2, d1, d0]; ring
-  have q := Combinatorics.Binomial.pos_mul (Combinatorics.Binomial.pos_mul p1 p2) p3
-  have hp : Γ ⊢[PRAAx] Ad t3 (succ (succ j)) ≐ succ (pred (Ad t3 (succ (succ j)))) :=
-    eD3.eqTrans (q.eqTrans (congrSucc (congrPred eD3.eqSymm)))
-  have c : Γ ⊢[PRAAx] le (Ad t3 (succ (succ j)) * Ad (t3 + i) (succ (succ j)))
-      (Ad t3 (succ (succ j)) * (num 14 * An (t3 + i) (succ (succ j)))) := by
-    ipra_le sl m1 + 14 * sl m
-  exact mul_le_cancel_at hp c
+  refine mul_le_cancel_at (Ad_pos t3 (succ (succ j))) ?_
+  ipra_le 𝔞 (Ad (t3 + i) (succ (succ j))) * sl b + 14 * sl m
 
 end LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval

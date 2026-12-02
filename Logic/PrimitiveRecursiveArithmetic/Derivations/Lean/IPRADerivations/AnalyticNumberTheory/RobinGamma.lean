@@ -198,6 +198,22 @@ theorem step_upper (m j : PTm n) :
 
 /-! ## The telescoped estimate -/
 
+private abbrev fractionStep (numBody den : PTm 2) : PTm 3 :=
+  var 1 * Syn.subst ![var 0, var 2] den + Syn.subst ![var 0, var 2] numBody * ap2 (prodF den) (var 0) (var 2)
+
+/-- The numerator of a running sum cleared over the product of its term denominators. -/
+abbrev fractionNumerator (numBody den : PTm 2) : PR 2 := rec2 zero (fractionStep numBody den)
+
+theorem fraction_zero (numBody den : PTm 2) (x : PTm n) : Γ ⊢[PRAAx] ap2 (fractionNumerator numBody den) zero x ≐ zero := by
+  simpa only [fractionNumerator, ConciseIPRA.PTm.subst_zero] using
+    rec2_zero (Γ := Γ) (zero : PTm 1) (fractionStep numBody den) x
+
+theorem fraction_succ (numBody den : PTm 2) (t x : PTm n) :
+    Γ ⊢[PRAAx] ap2 (fractionNumerator numBody den) (succ t) x ≐
+      ap2 (fractionNumerator numBody den) t x * inst2 den t x + inst2 numBody t x * ap2 (prodF den) t x := by
+  simpa [fractionNumerator, fractionStep, subst_reindex2, subst_ap2] using
+    rec2_succ (Γ := Γ) (zero : PTm 1) (fractionStep numBody den) t x
+
 /-- `d`, `n` at `m₀ + t` over `0 = t`, `1 = ⟨m₀, K⟩`. -/
 def dB : PTm 2 := dd (fstT (var 1) + var 0) (sndT (var 1))
 def nB : PTm 2 := nn (fstT (var 1) + var 0) (sndT (var 1))
@@ -205,7 +221,7 @@ def nB : PTm 2 := nn (fstT (var 1) + var 0) (sndT (var 1))
 /-- `Q_t = Π_{i<t} d(m₀+i)`. -/
 abbrev Qt (t x : PTm n) : PTm n := ap2 (prodF dB) t x
 /-- `P_{t+1} = P_t d(m₀+t) + n(m₀+t) Q_t`, so that `P_t/Q_t = Σ_{i<t} δ_K(m₀+i)`. -/
-def Pf : PR 2 := rec2 zero (var 1 * Syn.subst ![var 0, var 2] dB + Syn.subst ![var 0, var 2] nB * ap2 (prodF dB) (var 0) (var 2))
+def Pf : PR 2 := fractionNumerator nB dB
 abbrev Pt (t x : PTm n) : PTm n := ap2 Pf t x
 
 theorem inst2_dB (t x : PTm n) : inst2 dB t x = dd (fstT x + t) (sndT x) := by simp [inst2, dB]
@@ -223,28 +239,11 @@ theorem nB_at (t m K : PTm n) : Γ ⊢[PRAAx] inst2 nB t (pairT m K) ≐ nn (m +
 
 theorem Q_succ (t x : PTm n) : Γ ⊢[PRAAx] Qt (succ t) x ≐ Qt t x * inst2 dB t x := prod_succ _ _ _
 
-theorem P_zero' (x : PTm n) : Γ ⊢[PRAAx] Pt zero x ≐ zero := by
-  have h := rec2_zero (Γ := Γ) zero
-    (var 1 * Syn.subst ![var 0, var 2] dB + Syn.subst ![var 0, var 2] nB * ap2 (prodF dB) (var 0) (var 2)) x
-  simp only [ConciseIPRA.PTm.subst_zero] at h
-  exact h
+theorem P_zero' (x : PTm n) : Γ ⊢[PRAAx] Pt zero x ≐ zero :=
+  fraction_zero nB dB x
 
-theorem P_succ' (t x : PTm n) : Γ ⊢[PRAAx] Pt (succ t) x ≐ Pt t x * inst2 dB t x + inst2 nB t x * Qt t x := by
-  have h : Γ ⊢[PRAAx] ap2 Pf (succ t) x ≐ Syn.subst ![t, ap2 Pf t x, x]
-      (var 1 * Syn.subst ![var 0, var 2] dB + Syn.subst ![var 0, var 2] nB * ap2 (prodF dB) (var 0) (var 2)) :=
-    rec2_succ (Γ := Γ) zero
-      (var 1 * Syn.subst ![var 0, var 2] dB + Syn.subst ![var 0, var 2] nB * ap2 (prodF dB) (var 0) (var 2)) t x
-  have e : Syn.subst ![t, ap2 Pf t x, x]
-      (var 1 * Syn.subst ![var 0, var 2] dB + Syn.subst ![var 0, var 2] nB * ap2 (prodF dB) (var 0) (var 2)) =
-      ap2 Pf t x * inst2 dB t x + inst2 nB t x * ap2 (prodF dB) t x := by
-    have h1 : Syn.subst ![t, ap2 Pf t x, x] (Syn.subst ![var 0, var 2] dB) = inst2 dB t x := by
-      simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> rfl
-    have h2 : Syn.subst ![t, ap2 Pf t x, x] (Syn.subst ![var 0, var 2] nB) = inst2 nB t x := by
-      simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> rfl
-    ipra_ind_simp [h1, h2, subst_ap2]
-    rfl
-  rw [e] at h
-  exact h
+theorem P_succ' (t x : PTm n) : Γ ⊢[PRAAx] Pt (succ t) x ≐ Pt t x * inst2 dB t x + inst2 nB t x * Qt t x :=
+  fraction_succ nB dB t x
 
 /-- `12 m₀² M² P_t + m₀² Q_t ≤ M² Q_t` at `M = m₀ + t`. -/
 abbrev TF (m t K : PTm n) : Fm PTm n :=
