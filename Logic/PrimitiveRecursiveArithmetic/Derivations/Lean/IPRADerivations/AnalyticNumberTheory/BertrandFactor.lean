@@ -32,7 +32,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.BertrandFactor
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP prime_of_isP isP_of_prime lpf_of_prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_val_le PE XE val_PE inst2_XE PE_pos binom_val_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_all_val_le PE XE val_PE inst2_XE PE_pos binom_val_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialThree (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialLower (Sm vB inst2_vB small_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialUpper (pri pri_pos pri_le val_pri mul_one1 lt_succ_add_l
@@ -188,8 +188,7 @@ theorem Bd_pos {x : PTm n} (h4 : Γ ⊢[PRAAx] le (two + two) x) : Γ ⊢[PRAAx]
 theorem cb_dvd {x : PTm n} (fail : Γ ⊢[PRAAx] found x ≐ zero) (h4 : Γ ⊢[PRAAx] le (two + two) x) :
     Γ ⊢[PRAAx] dvd (cb x) (Bd x) := by
   have cpos := pos_of_one_le (central_pos (Γ := Γ) x)
-  refine dvd_of_val_le (N := succ (cb x + Bd x)) cpos (Bd_pos h4) (lt_succ_add_l _ _) (lt_succ_add_r _ _)
-    (.allI (.impI (.impI ?_)))
+  refine dvd_of_all_val_le cpos (Bd_pos h4) (.allI (.impI ?_))
   have sa : Syn.shift (cb x) = cb (Syn.shift x) := by simp [Syn.shift]
   have sb : Syn.shift (Bd x) = Bd (Syn.shift x) := by simp [Syn.shift]
   have fail' : Γ.map Fm.shift ⊢[PRAAx] found (Syn.shift x) ≐ zero := by
@@ -197,7 +196,7 @@ theorem cb_dvd {x : PTm n} (fail : Γ ⊢[PRAAx] found x ≐ zero) (h4 : Γ ⊢[
   have h4' : Γ.map Fm.shift ⊢[PRAAx] le (two + two) (Syn.shift x) := by
     simpa [Fm.shift, Syn.shift] using h4.shift
   rw [sa, sb]
-  exact val_bound (prime_of_isP Prf.hyp0) fail'.wk.wk h4'.wk.wk
+  exact val_bound (prime_of_isP Prf.hyp0) fail'.wk h4'.wk
 
 /-- The estimate (8): after a failed search, `C(2x, x) ≤ (2x)^s · 4^m · 2x`. -/
 theorem gap {x : PTm n} (fail : Γ ⊢[PRAAx] found x ≐ zero) (h4 : Γ ⊢[PRAAx] le (two + two) x) :

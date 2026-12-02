@@ -26,7 +26,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (subst_dvd one_le_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcmu lcmu_pos lcmu_dvd lcmu_succ lcmu_zero lcm_valuation
   prime_le_of_val_pos val_le_of_lt_pow le_val_of_pow_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_val_le Pw PE cB XE val_PE inst2_XE inst2_cB
+open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_all_val_le Pw PE cB XE val_PE inst2_XE inst2_cB
   window_dvd central_dvd_lcm PE_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 open LeanProofs.IPRA.Combinatorics.Catalan (cb)
@@ -89,12 +89,9 @@ theorem double_dvd (k : PTm n) : Γ ⊢[PRAAx] dvd (lcmu (two * k)) (lcmu k * Pw
   have pp := Combinatorics.Binomial.pos_mul (lcmu_pos (Γ := Γ) k) (PE_pos (Γ := Γ) cB (succ (two * k)) k)
   have hs1 : Syn.shift (lcmu (two * k)) = lcmu (two * Syn.shift k) := by simp [Syn.shift]
   have hs2 : Syn.shift (lcmu k * Pw k) = lcmu (Syn.shift k) * Pw (Syn.shift k) := by simp [Syn.shift]
-  refine dvd_of_val_le (N := succ (lcmu (two * k) + lcmu k * Pw k)) (lcmu_pos _) pp
-    (Order.succ_le_succ (le_add_right _ _)) (Order.succ_le_succ (le_add_left _ _))
-    (.allI (.impI (.impI ?_)))
+  refine dvd_of_all_val_le (lcmu_pos _) pp (.allI (.impI ?_))
   rw [hs1, hs2]
-  let Q : List (Fm PTm (n + 1)) :=
-    (isP (var 0) ≐ one) :: lt (var 0) (Syn.shift (succ (lcmu (two * k) + lcmu k * Pw k))) :: Γ.map Fm.shift
+  let Q : List (Fm PTm (n + 1)) := (isP (var 0) ≐ one) :: Γ.map Fm.shift
   have hv : Q ⊢[PRAAx] prime (var 0) := prime_of_isP Prf.hyp0
   have vm := val_mul hv (lcmu_pos (Syn.shift k)) (PE_pos cB (succ (two * Syn.shift k)) (Syn.shift k))
   have vp := val_PE hv cB (succ (two * Syn.shift k)) (Syn.shift k)

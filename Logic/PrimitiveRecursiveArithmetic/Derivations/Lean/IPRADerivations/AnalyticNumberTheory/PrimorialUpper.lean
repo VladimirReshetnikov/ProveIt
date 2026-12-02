@@ -31,7 +31,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PrimorialUpper
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP isP_of_prime pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (f_zero f_one f_pos one_le_pos two_eq)
-open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_val_le PE XE val_PE inst2_XE inst2_PE PE_pos
+open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_all_val_le PE XE val_PE inst2_XE inst2_PE PE_pos
   binom_val_ge)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (one_le_val_of_prime_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialLower (prim inst2_one)
@@ -147,9 +147,7 @@ theorem lt_succ_add_r (a b : PTm n) : Γ ⊢[PRAAx] lt b (succ (a + b)) :=
 theorem pri_dvd (j : PTm n) : Γ ⊢[PRAAx]
     dvd (pri (two * succ (succ j))) (pri (succ (succ j)) * binom (succ (two * succ j)) (succ j)) := by
   have hb := pos_mul (pri_pos (Γ := Γ) (succ (succ j))) (odd_binom_pos (succ j))
-  refine dvd_of_val_le
-    (N := succ (pri (two * succ (succ j)) + pri (succ (succ j)) * binom (succ (two * succ j)) (succ j)))
-    (pri_pos _) hb (lt_succ_add_l _ _) (lt_succ_add_r _ _) (.allI (.impI (.impI ?_)))
+  refine dvd_of_all_val_le (pri_pos _) hb (.allI (.impI ?_))
   have sa : Syn.shift (pri (two * succ (succ j))) = pri (two * succ (succ (Syn.shift j))) := by
     simp [Syn.shift]
   have sb : Syn.shift (pri (succ (succ j)) * binom (succ (two * succ j)) (succ j)) =

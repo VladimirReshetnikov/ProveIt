@@ -78,7 +78,8 @@ theorem dvd_of_val_le {a b N : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (
     Γ ⊢[PRAAx] dvd a b :=
   (congrAp2 remF (reconstruct hb hlb).eqSymm (reconstruct ha hla).eqSymm).eqTrans (R_dvd h)
 
-private theorem dvd_of_all_val_le {a b : PTm n}
+/-- Positive numbers satisfy divisibility if their valuations are ordered at every prime. -/
+theorem dvd_of_all_val_le {a b : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (h : Γ ⊢[PRAAx] Fm.all (isP (var 0) ≐ one ⟶
       le (val (var 0) (Syn.shift a)) (val (var 0) (Syn.shift b)))) :
