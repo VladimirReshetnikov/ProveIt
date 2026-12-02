@@ -99,17 +99,18 @@ theorem W_at (t a L z : PTm n) :
 
 alias leI_one := BlockSums.ind1
 
-theorem lt_alg {t z d : PTm n} (e : Γ ⊢[PRAAx] t ≐ succ z + d) : Γ ⊢[PRAAx] t ≐ z + succ d := by
-  ipra_lc natEq e
+theorem lt_alg {t z d : PTm n} (e : Γ ⊢[PRAAx] t ≐ succ z + d) : Γ ⊢[PRAAx] t ≐ z + succ d :=
+  e.eqTrans ((succ_add z d).eqTrans (add_succ z d).eqSymm)
 
 alias leI_zero := BlockSums.ind0
 
 /-- `⌊N/p⌋ < N` for `N ≥ 1` and `p ≥ 2`. -/
 theorem quo_lt {N p : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hp2 : Γ ⊢[PRAAx] le two p) :
     Γ ⊢[PRAAx] lt (quo N p) N := by
-  apply Division.quo_lt_of_lt_mul (p_pos hp2)
-  change Γ ⊢[PRAAx] le (succ N) (p * N)
-  ipra_le sl hp2 * 𝔞 N + sl (one_le_pos hN)
+  have double : Γ ⊢[PRAAx] two * N ≐ N + N :=
+    (succ_mul one N).eqTrans (congrAdd (one_mul N) (.eqRefl _))
+  have bound := le_congr (succ_eq_add_one N).eqSymm double.eqSymm (add_le_add_left N (one_le_pos hN))
+  exact Division.quo_lt_of_lt_mul (p_pos hp2) (le_trans bound (mul_le_mul_right N hp2))
 
 theorem S_zero (a L F : PTm n) : Γ ⊢[PRAAx] Sm a L F (succ zero) ≐ zero :=
   (Sm_succ a L F zero).eqTrans ((congrAdd (sum_zero gB _) (term_zero (.eqRefl _))).eqTrans (zero_add zero))
@@ -129,23 +130,19 @@ theorem W_succ {p a L z N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[PRA
   have hp1 := p_pos hp2
   refine (sum_succ' WB N _).eqTrans ((congrAdd ih ?_).eqTrans (zero_add zero))
   refine (W_at N (a * p) L z).eqTrans ?_
-  refine .orE (lt_or_le z N) ?_ ?_
-  · exact zero_mul_l (leI_zero Prf.hyp0) _
-  · let C : List (Fm PTm n) := le N z :: Γ
-    have hNz : C ⊢[PRAAx] le N z := Prf.hyp0
-    have h2 := le_of_Cz hA.wk hNz
-    have hqz : C ⊢[PRAAx] le (quo N p) z := le_trans (quo_le hp1.wk N) hNz
-    have h3 : C ⊢[PRAAx] le (Sm (a * p) L (fact z) (succ (quo N p))) (Gs (a * p) z (succ (quo N p))) := by
-      refine .orE (zero_or_succ N) ?_ ?_
-      · have h0 : ((N ≐ zero) :: C) ⊢[PRAAx] N ≐ zero := Prf.hyp0
-        have q0 : ((N ≐ zero) :: C) ⊢[PRAAx] quo N p ≐ zero :=
-          (congrAp2 quoF h0 (.eqRefl p)).eqTrans (quo_zero p)
-        exact le_zero_of ((congrAp2 (sumF gB) (congrSucc q0) (.eqRefl _)).eqTrans (S_zero _ _ _))
-      · have hN : ((N ≐ succ (pred N)) :: C) ⊢[PRAAx] N ≐ succ (pred N) := Prf.hyp0
-        have t := sum_zero_elim WB ih.wk.wk (quo_lt hN hp2.wk.wk)
-        have w := (W_at (quo N p) (a * p) L z).eqSymm.eqTrans t
-        exact one_mul_zero (leI_one hqz.wk) w
-    exact mul_eq_zero_of_right (prime_step hp.wk hc.wk hNz h2 h3)
+  refine .orE (lt_or_le z N) (zero_mul_l (leI_zero Prf.hyp0) _) ?_
+  let C : List (Fm PTm n) := le N z :: Γ
+  have hNz : C ⊢[PRAAx] le N z := Prf.hyp0
+  have hqz := le_trans (quo_le hp1.wk N) hNz
+  refine .orE (zero_or_succ N) ?_ ?_
+  · have h0 : ((N ≐ zero) :: C) ⊢[PRAAx] N ≐ zero := Prf.hyp0
+    exact mul_eq_zero_of_right
+      (le_zero_of ((congrAp2 (sumF gB) (congrSucc h0) (.eqRefl _)).eqTrans (S_zero _ _ _)))
+  · have hN : ((N ≐ succ (pred N)) :: C) ⊢[PRAAx] N ≐ succ (pred N) := Prf.hyp0
+    have t := sum_zero_elim WB ih.wk.wk (quo_lt hN hp2.wk.wk)
+    have w := (W_at (quo N p) (a * p) L z).eqSymm.eqTrans t
+    exact mul_eq_zero_of_right (prime_step hp.wk.wk hc.wk.wk hNz.wk
+      (le_of_Cz hA.wk.wk hNz.wk) (one_mul_zero (leI_one hqz.wk) w))
 
 /-! ## The induction -/
 

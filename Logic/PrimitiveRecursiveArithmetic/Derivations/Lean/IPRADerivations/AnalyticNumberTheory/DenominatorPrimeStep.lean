@@ -52,14 +52,18 @@ theorem prime_step {p a L z t : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢
     (h3 : Γ ⊢[PRAAx] le (Sm (a * p) L (fact z) (succ (quo t p))) (Gs (a * p) z (succ (quo t p)))) :
     Γ ⊢[PRAAx] le (Sm (a * p) L (fact z) (succ t)) (Gs (a * p) z (succ t)) := by
   have hp1 := p_pos (prime_two hp)
-  have h1 := trunc_step_succ (a := a) (L := L) (F := fact z) hp t
-  have e4 := natEq (G_split hp hc z t)
-  have e5 := natEq (G_split hp hc z (quo t p))
-  have e6 := natEq (W_scale hp hc htz)
-  have e1 := natEq hp1
-  have h7 : Γ ⊢[PRAAx] le (Ws p a z (quo t p)) (Ws p a z t) := Ws_mono (quo_le hp1 (quo t p))
-  refine le_of_mul_le hp1 ?_
-  ipra_le sl h1 + 𝔞 p * sl h2 + sl h3 + sl h7 with
-    𝔞 p * e4 - e5 - e6 + 𝔞 (Ws p a z t) * e1
+  let u := quo t p
+  let W := Ws p a z t
+  have splitQuotient := (G_split hp hc z u).eqTrans
+    (congrAdd (W_scale hp hc htz) (.eqRefl _))
+  have scaleW := (succ_mul (pred p) W).eqSymm.eqTrans (congrMul hp1.eqSymm (.eqRefl W))
+  have quotientBound : Γ ⊢[PRAAx] le (Gs (a * p) z (succ u)) (p * W) :=
+    le_congr splitQuotient.eqSymm scaleW
+      (add_le_add_left (pred p * W) (Ws_mono (quo_le hp1 u)))
+  have combine := (mul_add p (Gs a z (succ t)) W).eqSymm.eqTrans
+    (congrMul (.eqRefl p) (G_split hp hc z t).eqSymm)
+  exact le_of_mul_le hp1 (le_congr (.eqRefl _) combine
+    (le_trans (trunc_step_succ hp t)
+      (Common.add_le_add (mul_le_mul_left p h2) (le_trans h3 quotientBound))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.DenominatorPrimeStep
