@@ -102,49 +102,43 @@ theorem idx_lt {x E₁ E₂ : PTm n} :
   have c := natEq (eq_add_of_le (le_trans (le_of_lt hlt) hle))
   ipra_le 𝔞 (monus (Syn.shift E₂) (var 0)) with a + b - c
 
+private theorem onblock_of_empty_search (g : PTm 2) {E₁ E₂ : PTm n} {φ : Fm PTm (n + 1)}
+    (left : Γ ⊢[PRAAx] le D₁ E₁) (right : Γ ⊢[PRAAx] le E₂ D₂)
+    (hst : Γ ⊢[PRAAx] OnBlock x D₁ D₂ (stg x A Ds K L))
+    (hz : Γ ⊢[PRAAx] exB (offB g) (monus E₂ E₁) (pairT (succ E₁) (Pl x D₁ D₂ A Ds K L)) ≐ zero)
+    (recover : (HCtx x E₁ E₂ Γ ⊢[PRAAx] inst2 g (var 0) (Psh x D₁ D₂ A Ds K L) ≐ zero) →
+      (HCtx x E₁ E₂ Γ ⊢[PRAAx] φ)) :
+    Γ ⊢[PRAAx] OnBlock x E₁ E₂ (stg x A Ds K L ⋏ φ) := by
+  have left' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift D₁) (Syn.shift E₁) := by
+    simpa [Fm.shift, Syn.shift] using left.shift
+  have right' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift E₂) (Syn.shift D₂) := by
+    simpa [Fm.shift, Syn.shift] using right.shift
+  have hz' : (Γ.map Fm.shift) ⊢[PRAAx]
+      exB (offB g) (monus (Syn.shift E₂) (Syn.shift E₁)) (pairT (succ (Syn.shift E₁)) (Psh x D₁ D₂ A Ds K L)) ≐ zero := by
+    simpa [Fm.shift, Syn.shift, exB, LeanProofs.IPRA.Foundations.BoundedReflection.allB, Psh, Pl, BlockSums.Y, fact]
+      using hz.shift
+  refine .allI (.impI (.impI (.impI ?_)))
+  have hlt : HCtx x E₁ E₂ Γ ⊢[PRAAx] lt (Syn.shift E₁) (var 0) := Prf.hyp1
+  have st := Prf.impE (Prf.impE (Prf.impE hst.allOpen.wk.wk.wk (.hyp (by simp)))
+    (lt_of_le_of_lt left'.wk.wk.wk hlt)) (le_trans Prf.hyp0 right'.wk.wk.wk)
+  have hi := idx_lt (Γ := Γ) (x := x) (E₁ := E₁) (E₂ := E₂)
+  have ev := idx_eq (Γ := Γ) (x := x) (E₁ := E₁) (E₂ := E₂)
+  have ez := ex_none (offB g) hz'.wk.wk.wk hi
+  exact .andI st (recover (((congrInst2 g ev (.eqRefl _)).eqTrans (off_at _ _ _ _).eqSymm).eqTrans ez))
+
 /-- Case A hypotheses: the stage bound and no high sample on `D_h < d ≤ D₂`. -/
 theorem onblock_A (h1h : Γ ⊢[PRAAx] le D₁ Dh) (hst : Γ ⊢[PRAAx] OnBlock x D₁ D₂ (stg x A Ds K L))
     (hz : Γ ⊢[PRAAx] exB (offB hiB) (monus D₂ Dh) (pairT (succ Dh) (Pl x D₁ D₂ A Ds K L)) ≐ zero) :
     Γ ⊢[PRAAx] OnBlock x Dh D₂ (stg x A Ds K L ⋏
-      le (two * (Syn.shift Ds * monus (Pm x K L) (Qm x L))) (Syn.shift A * Qm x L)) := by
-  have h1h' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift D₁) (Syn.shift Dh) := by simpa [Fm.shift, Syn.shift] using h1h.shift
-  have hz' : (Γ.map Fm.shift) ⊢[PRAAx]
-      exB (offB hiB) (monus (Syn.shift D₂) (Syn.shift Dh)) (pairT (succ (Syn.shift Dh)) (Psh x D₁ D₂ A Ds K L)) ≐ zero := by
-    simpa [Fm.shift, Syn.shift, exB, LeanProofs.IPRA.Foundations.BoundedReflection.allB, Psh, Pl, BlockSums.Y, fact]
-      using hz.shift
-  refine .allI (.impI (.impI (.impI ?_)))
-  have hlt : HCtx x Dh D₂ Γ ⊢[PRAAx] lt (Syn.shift Dh) (var 0) := .hyp (by simp [HCtx])
-  have st : HCtx x Dh D₂ Γ ⊢[PRAAx] stg x A Ds K L :=
-    Prf.impE (Prf.impE (Prf.impE hst.allOpen.wk.wk.wk (.hyp (by simp [HCtx]))) (lt_of_le_of_lt h1h'.wk.wk.wk hlt))
-      (.hyp (by simp [HCtx]))
-  have hi := idx_lt (Γ := Γ) (x := x) (E₁ := Dh) (E₂ := D₂)
-  have ev := idx_eq (Γ := Γ) (x := x) (E₁ := Dh) (E₂ := D₂)
-  have ez := ex_none (offB hiB) hz'.wk.wk.wk hi
-  have e : HCtx x Dh D₂ Γ ⊢[PRAAx] inst2 hiB (var 0) (Psh x D₁ D₂ A Ds K L) ≐ zero :=
-    ((congrInst2 hiB ev (.eqRefl _)).eqTrans (off_at _ _ _ _).eqSymm).eqTrans ez
-  exact .andI st (hi_fail e)
+      le (two * (Syn.shift Ds * monus (Pm x K L) (Qm x L))) (Syn.shift A * Qm x L)) :=
+  onblock_of_empty_search hiB h1h (le_refl _) hst hz hi_fail
 
 /-- Case B hypotheses: the stage bound and no low sample on `D₁ < d ≤ D_h`. -/
 theorem onblock_B (hh2 : Γ ⊢[PRAAx] le Dh D₂) (hst : Γ ⊢[PRAAx] OnBlock x D₁ D₂ (stg x A Ds K L))
     (hz : Γ ⊢[PRAAx] exB (offB loB) (monus Dh D₁) (pairT (succ D₁) (Pl x D₁ D₂ A Ds K L)) ≐ zero) :
     Γ ⊢[PRAAx] OnBlock x D₁ Dh (stg x A Ds K L ⋏
-      le (two * (Syn.shift Ds * monus (Qm x L) (Pm x K L))) (Syn.shift A * Qm x L)) := by
-  have hh2' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift Dh) (Syn.shift D₂) := by simpa [Fm.shift, Syn.shift] using hh2.shift
-  have hz' : (Γ.map Fm.shift) ⊢[PRAAx]
-      exB (offB loB) (monus (Syn.shift Dh) (Syn.shift D₁)) (pairT (succ (Syn.shift D₁)) (Psh x D₁ D₂ A Ds K L)) ≐ zero := by
-    simpa [Fm.shift, Syn.shift, exB, LeanProofs.IPRA.Foundations.BoundedReflection.allB, Psh, Pl, BlockSums.Y, fact]
-      using hz.shift
-  refine .allI (.impI (.impI (.impI ?_)))
-  have hle : HCtx x D₁ Dh Γ ⊢[PRAAx] le (var 0) (Syn.shift Dh) := .hyp (by simp [HCtx])
-  have st : HCtx x D₁ Dh Γ ⊢[PRAAx] stg x A Ds K L :=
-    Prf.impE (Prf.impE (Prf.impE hst.allOpen.wk.wk.wk (.hyp (by simp [HCtx]))) (.hyp (by simp [HCtx])))
-      (le_trans hle hh2'.wk.wk.wk)
-  have hi := idx_lt (Γ := Γ) (x := x) (E₁ := D₁) (E₂ := Dh)
-  have ev := idx_eq (Γ := Γ) (x := x) (E₁ := D₁) (E₂ := Dh)
-  have ez := ex_none (offB loB) hz'.wk.wk.wk hi
-  have e : HCtx x D₁ Dh Γ ⊢[PRAAx] inst2 loB (var 0) (Psh x D₁ D₂ A Ds K L) ≐ zero :=
-    ((congrInst2 loB ev (.eqRefl _)).eqTrans (off_at _ _ _ _).eqSymm).eqTrans ez
-  exact .andI st (lo_fail e)
+      le (two * (Syn.shift Ds * monus (Qm x L) (Pm x K L))) (Syn.shift A * Qm x L)) :=
+  onblock_of_empty_search loB (le_refl _) hh2 hst hz lo_fail
 
 end Halves
 
