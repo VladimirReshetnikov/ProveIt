@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Semiring
 import IPRADerivations.AnalyticNumberTheory.Riemann.ObjectForms
 
 /-! Imported from the packet `analytic-number-theory/riemann_ipra_prime_criteria_2026-11-20`,
@@ -20,30 +21,24 @@ private def five {α : Type} (a b c d e : α) : Fin 5 → α :=
   Fin.cases a (Fin.cases b (Fin.cases c (Fin.cases d (fun _ => e))))
 private def one : PTm n := succ zero
 private def mult (x y : PTm n) := app mulR (pair x y)
-private theorem congrApp (f : PR k) {xs ys : Fin k → PTm n}
-    (h : ∀ i, Prf PRAAx Γ (xs i ≐ ys i)) :
-    Prf PRAAx Γ (app f xs ≐ app f ys) := by
-  simpa using Prf.eqCongr (app f (var : Fin k → PTm k)) h
-private theorem congrS {x y : PTm n} (h : Prf PRAAx Γ (x ≐ y)) :
-    Prf PRAAx Γ (succ x ≐ succ y) := congrApp .succ (fun _ => h)
 private theorem congrM {a b c d : PTm n}
     (ha : Prf PRAAx Γ (a ≐ b)) (hc : Prf PRAAx Γ (c ≐ d)) :
     Prf PRAAx Γ (mult a c ≐ mult b d) := congrApp _ (Fin.cases ha (fun _ => hc))
-private theorem cZero (xs : Fin k → PTm n) : Prf PRAAx Γ (app zeroR xs ≐ zero) :=
-  Prf.eqTrans (PRA.comp _ _ xs) (congrApp .zero (fun i => i.elim0))
 private theorem cOne (xs : Fin k → PTm n) : Prf PRAAx Γ (app (sucR zeroR) xs ≐ one) :=
-  Prf.eqTrans (PRA.comp _ _ xs) (congrS (cZero xs))
+  (PRA.comp _ _ xs).eqTrans (congrSucc (zeroK_eq xs))
+
+private theorem mult_eq (a b : PTm n) : mult a b = a * b := by
+  have args_eq : pair (PR.proj 1 : PR 3) (PR.proj 2) = ![PR.proj 1, PR.proj 2] :=
+    funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))
+  have code_eq : mulR = LeanProofs.IPRA.Sym.mul :=
+    congrArg (fun args : Fin 2 → PR 3 => PR.prec zeroR (.comp addR args)) args_eq
+  rw [LeanProofs.IPRA.PTm.mul_def]
+  change app mulR (pair a b) = app LeanProofs.IPRA.Sym.mul ![a, b]
+  rw [code_eq]
+  exact congrArg (app _) (funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
 
 private theorem multOne (a : PTm n) : Prf PRAAx Γ (mult one a ≐ a) := by
-  let z := mult zero a
-  have hz : Prf PRAAx Γ (z ≐ zero) := Prf.eqTrans (PRA.precZero _ _ (fun _ => a))
-    (cZero (fun _ => a))
-  let xs : Fin 3 → PTm n := Fin.cases zero (Fin.cases z (fun _ => a))
-  apply Prf.eqTrans (PRA.precSucc _ _ zero (fun _ => a))
-  apply Prf.eqTrans (PRA.comp _ _ xs)
-  apply Prf.eqTrans (congrApp addR (ys := pair zero a) (Fin.cases (Prf.eqTrans (PRA.proj 1 xs) hz)
-    (fun _ => PRA.proj 2 xs)))
-  exact Prf.eqTrans (PRA.precZero _ _ (fun _ => a)) (PRA.proj 0 _)
+  simpa only [mult_eq, one] using one_mul (Γ := Γ) a
 
 private def takeSample (f : PR 5) : PR 6 := .comp f (fun i => .proj (five 2 3 4 5 0 i))
 private def update (f : PR 5) : PR 6 :=
@@ -65,7 +60,7 @@ private theorem atSucc (f : PR 5) (p : Fin 4 → PTm n) (t : PTm n) :
   apply congrApp mulR
   refine Fin.cases (PRA.proj 1 xs) (fun _ => ?_)
   apply Prf.eqTrans (PRA.comp _ _ xs)
-  apply congrS
+  apply congrSucc
   apply Prf.eqTrans (PRA.comp _ _ xs)
   apply congrApp f
   exact Fin.cases (PRA.proj 2 xs) (fun i => Fin.cases (PRA.proj 3 xs) (fun j =>
@@ -96,7 +91,7 @@ theorem equivalence (f : PR 5) (p : Fin 4 → PTm n) :
     · have h := (Prf.allOpen (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := point f p))).wk (ψ := P)
       simp only [P,Fm.subst_eq,subPrefix,subOne,subst_var,repl_zero,raised,replShift]
       exact Prf.eqTrans (atSucc f (raised p) (var 0)) (Prf.eqTrans
-        (congrM (Prf.hyp0 (φ := P)) (congrS h)) (multOne one))
+        (congrM (Prf.hyp0 (φ := P)) (congrSucc h)) (multOne one))
   · apply Prf.impI
     apply Prf.allI
     have h := (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := criterion f p)).shift
@@ -113,8 +108,7 @@ theorem equivalence (f : PR 5) (p : Fin 4 → PTm n) :
     have hsx : Prf PRAAx [(criterion f p).shift] (succ x ≐ succ zero) := Prf.eqTrans
       (Prf.eqSymm (multOne (succ x))) (Prf.eqTrans (congrM (Prf.eqSymm (atTerm (var 0))) (Prf.eqRefl _))
         (Prf.eqTrans (Prf.eqSymm (atSucc f (raised p) (var 0))) (atTerm (succ (var 0)))))
-    have inj := Prf.ax (Γ := [(criterion f p).shift]) PRAAx.succInj (pair x zero)
-    exact Prf.impE (by simpa [pair] using inj) hsx
+    exact succ_inj hsx
 
 private theorem liftAll {A B : Fm PTm (n+1)} (h : Prf PRAAx [] (Fm.iff A B)) :
     Prf PRAAx [] (Fm.iff (.all A) (.all B)) :=
@@ -140,12 +134,7 @@ theorem grh_iff : Prf PRAAx [] (Fm.iff RiemannIPRA.GRH GRH) := by
   rw [e]
   exact liftAll (equivalence _ _)
 
-theorem erh_iff : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH ERH) := by
-  have e : RiemannIPRA.ERH = .all (.all (.all (.all
-      (point excess (four (var 3) (var 2) (var 1) (var 0)))))) := by
-    simp [RiemannIPRA.ERH,RHHierarchy.ERHOf,RHHierarchy.atom,point,dataAt,raised,four]
-    rfl
-  rw [e]
-  exact liftAll (liftAll (liftAll (liftAll (equivalence _ _))))
+theorem erh_iff : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH ERH) :=
+  liftAll (liftAll (liftAll (liftAll (equivalence excess (four (var 3) (var 2) (var 1) (var 0))))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA.ProductCertificate
