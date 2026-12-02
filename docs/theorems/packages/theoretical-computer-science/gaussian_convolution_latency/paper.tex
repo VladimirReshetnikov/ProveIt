@@ -1,0 +1,239 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,xcolor,hyperref}
+\definecolor{navy}{HTML}{17344C}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={The latency exponent of exact convolution},pdfauthor={Research note for the ProveIt theorem collection}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\cl}{\overline{\vphantom{C}\smash{\mathcal C}}}
+\newcommand{\srcbase}{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/}
+\title{\bfseries The latency exponent of exact convolution\\[4pt]\large A fixed Gaussian kernel, causal inversion, and arbitrary batching}
+\author{Research note for the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the catalogued Fourier-circuit theorems of November 24, 2026, we determine the logarithmic arithmetic complexity of convolution with one fixed positive kernel $h_j=e^{-j^2}$ at every latency. In a model allowing arbitrary constants, binary weighted gates, unbounded retention of prior values, and mixing among $J$ simultaneous streams, the size for $n$ inputs per stream and delay $0\le d<n$ is
+\[
+ Jn\bigl(\sqrt{1+\log n}+1+\log(n/(d+1))\bigr)(1+\log n)^{o(1)},
+\]
+with the $o(1)$ uniform in $d$ and $J$. The same law holds for causal deconvolution by the kernel, and for exact rational straight-line circuits regular at a generic point. The offline obstruction is a specialization of a polynomial family of chirp matrices at roots of unity; transcendence then forces hardness for the single fixed Gaussian sequence. The causal obstruction is a dyadic rank-transfer argument. A recursive spectral blocking algorithm matches the exponents and yields a more precise upper bound. The cross-block obstruction even survives feedback, low-rank and sparse corrections, and algebraic border limits. No numerical-stability or bit-complexity claim is made.
+\end{abstract}
+
+\section{Statement and significance}
+All logarithms are base two. For $n\ge2$, write $L=1+\log n$ and
+\[
+ R=1+\log\frac{n}{d+1},\qquad B=1+\log(d+1).
+\]
+Let $a\in(0,1)$ be any fixed transcendental real number; the explicit choice $a=e^{-1}$ uses the classical transcendence of $e$. Define the unit lower triangular matrix
+\[
+ (T_n(a))_{t,i}=\begin{cases}a^{(t-i)^2},&0\le i\le t<n,\\0,&i>t.\end{cases}
+\]
+Its inverse is also lower triangular Toeplitz: if $h(z)=\sum_{j\ge0}a^{j^2}z^j$ then the coefficient sequence of $h(z)^{-1}$ is the inverse kernel, truncated at order $n$. This makes the inverse a causal filter, not an arbitrary dense linear solve.
+
+\paragraph{Model.} At each integer time $t\in\{0,\ldots,n-1\}$, $J$ scalars $x_t^{(j)}$ arrive. A finite acyclic circuit with binary weighted gates $v=\alpha u+\beta w$, where the coefficients are arbitrary fixed field constants, has an assigned nondecreasing time along each wire. An input can be used only at or after its arrival; values may be retained indefinitely and reused for free. The $j$th output at index $t$ must be available by the end of time $\min(t+d,n-1)$. Its readout can select and scale a single available value or return zero. We count weighted gates, not input arrivals or output readouts, and impose no worst-case gate budget at an individual time. The circuit may be chosen separately for each $(n,d,J)$; the known kernel and precomputed constants are free. All streams have the same arrival schedule. The size can exploit arbitrary cross-stream sharing. Denote the minimum by $S_\pm(n,d,J)$ for $T_n(a)^{\oplus J}$ and $(T_n(a)^{-1})^{\oplus J}$, respectively. The field is $\CC$ or $\RR$.
+
+\begin{theorem}[Uniform latency law]\label{thm:main}
+Assume the Fourier inputs in Section~\ref{sec:inputs}. There is an absolute $c>0$ and, for every $\epsilon>0$, a constant $C_\epsilon$ such that for all $n\ge2$, $0\le d<n$, $J\ge1$, and either sign,
+\begin{align}
+ S_\pm(n,d,J)&\ge cJn\bigl(\sqrt L+R\bigr),\label{eq:lower}\\
+ S_\pm(n,d,J)&\le C_\epsilon Jn\left(B^{1/2+\epsilon}
+     +R[1+\log(2+R)]^{1+\epsilon}\right).\label{eq:upper}
+\end{align}
+The constants are independent of $n,d,J$ and the choice of the transcendental $a\in(0,1)$. The upper bound works for any fixed length-$n$ convolution kernel, even without invertibility. Consequently, uniformly in $d,J$,
+\[
+ S_\pm(n,d,J)=Jn(\sqrt L+R)L^{o(1)}.
+\]
+The same logarithmic law holds for binary arithmetic straight-line circuits using $+,-,\times,/$, provided their rational expressions are defined on a nonempty open set and compute the exact filter there, with the same arrival/deadline restrictions.
+\end{theorem}
+\begin{corollary}[Phase diagram]\label{cor:phase}
+For any sequence of delays with $R=L^{\gamma+o(1)}$, $0\le\gamma\le1$, the optimal logarithmic exponent above $Jn$ is $\max\{1/2,\gamma\}$. In particular, every delay $d=n^\delta$ for fixed $0\le\delta<1$ (rounded and truncated) has the zero-delay exponent $1$. The exponent falls to $1/2$ when $\log(n/(d+1))\le L^{1/2+o(1)}$.
+\end{corollary}
+\begin{center}
+\begin{tabular}{@{}p{0.47\linewidth}p{0.43\linewidth}@{}}
+\toprule
+Delay (integer-rounded where necessary)&Optimal size, both filters\\\midrule
+$0$ or $n^\delta$, fixed $0<\delta<1$&$JnL^{1+o(1)}$\\
+$n/2^{(\log n)^{3/4}}$&$JnL^{3/4+o(1)}$\\
+$n/2^{\sqrt{\log n}}$&$JnL^{1/2+o(1)}$\\
+$n-1$ (all inputs available)&$JnL^{1/2+o(1)}$\\\bottomrule
+\end{tabular}
+\end{center}
+The result is not a claim that all Toeplitz kernels are hard. For example the constant kernel admits a running sum with linear gate count. Nor does it claim that conventional numerical FFT algorithms take these times. The lower bound on a fixed Gaussian kernel is an exact-arithmetic consequence of the assumed geometric Fourier lower bound; the decay of the coefficients provides no shortcut in this model. The delay term is independent of that spectral obstruction and is already forced by full-rank off-diagonal submatrices.
+
+\section{Imported inputs and research boundary}\label{sec:inputs}
+The root \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{ProveIt theorem index} and its \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog} were inspected through the repository connector. The substantive imported results are precisely the following two parts of the OpenAI item 379.4, \emph{The logarithmic exponent of finite Fourier transforms}~\cite{fourier}. The source snapshot is the catalogued commit \texttt{3344da5\ldots} of \texttt{openai/math}. We accept these claims as requested, without rechecking their proofs.
+
+\paragraph{F1 (upper).} For every $\alpha>1/2$, every complex Fourier transform of length $m\ge2$ and its inverse have weighted binary linear circuits of size $O_\alpha(m(1+\log m)^\alpha)$. The source also gives a direct-sum result, but only independent use of the upper bound is needed here. Source: \texttt{thm:main} in \href{\srcbase intro.tex\#L25-L36}{intro.tex, lines 25--36}.
+
+\paragraph{F2 (robust lower).} Let $F$ be a direct sum of $J$ forward cyclic Fourier transforms of common length $m\ge2$, with $H=Jm$. Let $\mathcal C_s(H)$ be the set of matrices realized by at most $s$ binary weighted feedback states, with a unique solution for each input, and single scaled-value readouts. There are absolute $c_0,\beta,\eta>0$ such that
+\[
+ \begin{gathered}
+ F\in\overline{\{M+D+E:\ M\in\mathcal C_s(H),\quad
+   \rank D\le\beta H,\quad |\supp E|\le\eta H2^{\sqrt{\log m}/8}\}}^{\rm Zar}\\
+ \Longrightarrow\quad s\ge c_0H\sqrt{\log m}.
+ \end{gathered}
+\]
+Source: \texttt{bch:uniform-robust} in \href{\srcbase intro.tex\#L76-L86}{intro.tex, lines 76--86}. The closure is over $\CC$, and the constants are uniform even when $J$ grows. In particular, the acyclic and uniquely solvable feedback cases without corrections are included.
+
+No other recent or conjectural mathematical result is needed. We use the elementary rank of a Vandermonde matrix, finite-dimensional linear algebra, and the classical transcendence of $e$. The local packages \emph{Binary tensor-product transforms}, \emph{Faster Subset Convolution and Component Polynomials}, and \emph{One coefficient at the Fourier complexity scale}~\cite{binary,subset,scalar} use related Fourier inputs for different offline tasks. The \emph{Hexagon complexity catalog} in the web directory also lists Fourier and related arithmetic advances. The present transfer concerns temporal deadlines and a fixed positive convolution/inverse kernel. Related prior work includes the information-transfer lower bounds of Clifford, Jalsenius and Sach~\cite{cjs} in the cell-probe model, and relaxed multiplication/FFT trading of van der Hoeven~\cite{vdh,ffttrading}. Our proof uses these familiar themes rather than claiming to invent either method. A limited title/abstract and repository screen did not identify the exact fixed-kernel latency law. This is a candidate new consequence, not a certified worldwide priority claim.
+
+\section{A fixed positive kernel inherits the Fourier obstruction}\label{sec:spectral}
+The Fourier lower bound is on oscillatory complex coefficients. Merely observing that a Gaussian block looks like a geometric evaluation matrix would not prove hardness. We need an algebraic argument that prevents arbitrary circuit constants from evading the specialization.
+
+\begin{lemma}[Rational descent of a circuit closure]\label{lem:descent}
+Fix $H,s,r,k\in\mathbb N$. Let $\mathcal V$ be the Zariski closure over $\CC$ of all matrices of the form $M+D+E$ with $M\in\mathcal C_s(H)$, $\rank D\le r$, and $|\supp E|\le k$. If $A\notin\mathcal V$, there is a polynomial $P$ with rational coefficients in the $H^2$ entries of a matrix which vanishes on $\mathcal V$ but satisfies $P(A)\ne0$.
+\end{lemma}
+\begin{proof}
+For fixed $s,H$ there are only finitely many choices of state wiring and readout selectors, allowing repeated selectors and unused states. For a choice of wiring, the state equations have the form $u=Uu+Vx$. They are uniquely solvable for every input exactly when $I-U$ is nonsingular. The resulting matrix is a rational function of the scalar gate and readout coefficients, by $(I-U)^{-1}V$ and the specified readouts. All the rational functions have rational coefficients, and their denominator is a power of $\det(I-U)$. Discard topologies for which this denominator is identically zero. Parameterize $D$ as the product of an $H\times r$ and an $r\times H$ matrix, and $E$ by its free entries on one of finitely many support patterns of size at most $k$. These additions give finitely many rational parameterizations, with rational coefficients, of the entire set before closure.
+
+Choose a complex polynomial separating $A$ from the closed set, and let its degree be $D_0$. The condition that a polynomial of degree at most $D_0$ vanish on every parameterization is a finite homogeneous system of rational linear equations in its coefficients: substitute the rational functions, clear denominators, and equate all coefficients of the parameter variables to zero. A polynomial vanishes on the nonempty nonsingular parameter open set if and only if the cleared polynomial is identically zero. The solution space over $\CC$ is spanned by a basis of solutions over $\QQ$, by rational row reduction. Since evaluation at $A$ is nonzero on some complex solution, it is nonzero on at least one rational basis element. That element vanishes on the closure as well.
+\end{proof}
+
+\begin{lemma}[Transcendental specialization]\label{lem:trans}
+Let $Q(X)$ be a polynomial matrix with rational coefficients, and let $\mathcal V$ be a set as in Lemma~\ref{lem:descent}. If $Q(b)\notin\mathcal V$ for some $b\in\CC$, then $Q(a)\notin\mathcal V$ for every transcendental $a$. In fact the exceptional parameters are contained in the finite zero set of one nonzero rational polynomial.
+\end{lemma}
+\begin{proof}
+Choose a rational separating polynomial $P$ for $Q(b)$. The univariate $P(Q(X))\in\QQ[X]$ is nonzero, since its value at $b$ is nonzero. No transcendental $a$ can be its root. Every parameter whose matrix belongs to $\mathcal V$ is a root of this polynomial.
+\end{proof}
+
+\paragraph{The chirp block.} Take a length $2m$ prefix, split its time indices in half, and look at the map from first-half inputs to second-half outputs. For the indeterminate $X$ this is
+\[
+ A_m(X)_{r,i}=X^{(m+r-i)^2},\qquad 0\le r,i<m.
+\]
+At a primitive $2m$th root $b$, $b^{-2}$ is a primitive $m$th root. The identity
+\begin{equation}\label{eq:chirp}
+ b^{(m+r-i)^2}=b^{(m+r)^2}\,(b^{-2})^{ri}\,b^{i^2}
+\end{equation}
+holds because $b^{2m}=1$. Thus $A_m(b)$ is a Fourier matrix with nonzero diagonal scalings on both sides. For $J$ streams the same identity holds block diagonally.
+
+An invertible diagonal scaling on the input or output preserves $\mathcal C_s(H)$ exactly. For input scaling, absorb the multiplier into every coefficient at a wire directly reading that input, and into any direct input readout. Output scaling changes only readout coefficients. The inverse diagonal scalings reverse the procedure. It also preserves rank and the number of nonzero entries, so it preserves the sum set and its closure. By F2, for $s<c_0Jm\sqrt{\log m}$ the Fourier matrix, and hence $A_m(b)^{\oplus J}$, lies outside the indicated closure. Lemma~\ref{lem:trans} now proves the stronger result below.
+
+\begin{theorem}[Robust Gaussian block obstruction]\label{thm:robust}
+For every $m\ge2$, every $J\ge1$, and every transcendental $a$, if
+\[
+ A_m(a)^{\oplus J}\in\overline{\{M+D+E:\ M\in\mathcal C_s(Jm),\
+  \rank D\le\beta Jm,\ |\supp E|\le\eta Jm2^{\sqrt{\log m}/8}\}}^{\rm Zar},
+\]
+then $s\ge c_0Jm\sqrt{\log m}$. Here $c_0,\beta,\eta$ are the absolute constants from F2. For fixed $m,J$ this conclusion holds for all but finitely many complex parameters $a$, including all transcendental ones simultaneously: take the union of the exceptional sets over the finitely many nonnegative integers $s<c_0Jm\sqrt{\log m}$.
+\end{theorem}
+For the forward full filter, restrict the inputs after the first $m=\lfloor n/2\rfloor$ in each stream to zero and retain only the following $m$ outputs. The same circuit, including a uniquely solvable feedback circuit if applicable, realizes $A_m(a)^{\oplus J}$. Zero inputs can be deleted from equations, since a zero coefficient is allowed. By Theorem~\ref{thm:robust} with no corrections, the forward filter requires $\Omega(Jn\sqrt{1+\log n})$ states/gates (for bounded small $n$ one uses the nontrivial two-term outputs).
+
+\paragraph{Transfer to the inverse.} Suppose a uniquely solvable feedback system of $s$ states computes an invertible $H\times H$ matrix $M^{-1}$. Introduce new states $y_i$ as its inputs, and let $z_i$ be its readouts. Impose
+\[
+ w_i=x_i-z_i,\qquad y_i=y_i+w_i\quad(1\le i\le H).
+\]
+Each equation is binary weighted; the scaled selector $z_i$ can be absorbed into the coefficient in the first equation. These equations force $z=x$ and $y=Mx$. The original state system is uniquely solvable for each $y$, so the enlarged system has exactly one solution for every $x$. It realizes $M$ in $s+2H$ states. Apply this with $H=Jn$ and $M=T_n(a)^{\oplus J}$. The preceding forward feedback lower bound implies $s+2Jn\ge c_1Jn\sqrt{1+\log n}$, hence $s=\Omega(Jn\sqrt{1+\log n})$ for large $n$. For bounded $n$, in the acyclic model at least $J(n-1)$ distinct outputs with two nonzero input coefficients must be gate values, up to scale, because the inverse kernel starts with $1,-a$. This establishes the offline lower bound uniformly for both filters. The inverse transfer does not assert resistance of the inverse to additive rank/sparsity errors.
+
+\section{Time-respecting rank lower bound}\label{sec:causal}
+We prove the second term using no Fourier hypothesis. For now let $n=2^\ell$. The complete dyadic tree over the $n$ arrival times has nodes that split an interval $[u,u+2m-1]$ into $I=[u,u+m-1]$ and $K=[u+m,u+2m-1]$. Assume $m>d$. Restrict all inputs outside $I$ to zero, and examine the first $m-d$ outputs whose indices are in $K$. Each has a deadline in $K$.
+
+\begin{lemma}[Rank across time cuts]\label{lem:rank}
+For every $a\in(0,1)$, the forward and inverse filters have cross-block matrices of rank $m-d$ from the $m$ inputs in $I$ to these $m-d$ outputs. The direct sum across $J$ streams has rank $J(m-d)$.
+\end{lemma}
+\begin{proof}
+The full forward $m\times m$ block between consecutive intervals is $A_m(a)$. As in~\eqref{eq:chirp}, but without imposing a root-of-unity condition, it is diagonal-equivalent to the matrix $((a^{-2})^{ri})_{0\le r,i<m}$ (the extra factors $a^{-2mi}$ are column scalings). This is a Vandermonde matrix on distinct positive nodes $(a^{-2})^r$, so it is nonsingular. Any subset of its rows is independent. The diagonal blocks of the triangular filter on the interval of length $2m$ are copies of $T_m(a)$; the corresponding inverse block is $-T_m(a)^{-1}A_m(a)T_m(a)^{-1}$. Indeed the restriction of the inverse to a consecutive principal interval equals the inverse of that interval's principal triangular block, by the Toeplitz coefficient recursion, or by block triangular inversion. Thus the full inverse cross block is also nonsingular. Any $m-d$ rows have rank $m-d$. Direct sums add ranks.
+\end{proof}
+
+\begin{lemma}[Edge accounting]\label{lem:edges}
+Let $s$ be the number of weighted gates in any valid time-respecting circuit. Then
+\begin{equation}\label{eq:sum}
+ 2s+Jn\ \ge\ J\sum_{m=1,2,4,\ldots,n/2}\frac{n}{2m}\max\{m-d,0\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Make one readout vertex for each output at its stipulated deadline, with at most one incoming wire. This is legal even if the value was already computed earlier. For a dyadic split $(I,K)$, collect all wires from an input or gate created during $I$ to a gate or readout in $K$. Denote their count by $e(I,K)$. When all inputs outside $I$ are set to zero, all signals at times before $I$ are zero. By induction on the acyclic gate order, every signal computed in $K$ is a linear combination of the values transmitted on these wires: other raw inputs are zero, and any dependence on $I$ must enter $K$ on such a wire. All selected readouts have times in $K$, including readouts whose values were computed in $I$. Thus their rank as linear forms in the $I$-inputs is at most $e(I,K)$. Lemma~\ref{lem:rank} gives $e(I,K)\ge J\max(m-d,0)$.
+
+Every wire with endpoints at different times can be assigned to exactly one dyadic split, namely the least common ancestor of its two times. By causality the source lies in the left child and the destination in the right child of that ancestor. Wires with equal endpoint times are not counted. Hence $\sum e(I,K)$ is at most the number of wires into gates and readouts, which is $2s+Jn$. At a fixed half-size $m$ there are $n/(2m)$ splits. Summing proves~\eqref{eq:sum}.
+\end{proof}
+
+For each dyadic $m\ge 2(d+1)$ with $m\le n/2$, its term in~\eqref{eq:sum} is at least $Jn/4$. The number of such levels is at least $\max(0,\log(n/(d+1))-3)$. This gives $s\ge c_2JnR-O(Jn)$. When $R$ exceeds a fixed absolute threshold it implies $\Omega(JnR)$; below that threshold the offline lower bound, or simply the $J(n-1)$ nonscalar outputs, supplies the same bound. The maximum of this bound and the spectral bound is at least a constant times their sum. This proves~\eqref{eq:lower} at dyadic lengths.
+
+For general $n$ use the largest power of two $n_0\le n$. Set inputs of indices $\ge n_0$ to zero and keep only the first $n_0$ outputs. Compress all computation at times $\ge n_0-1$ to time $n_0-1$, retaining topological order there. After setting later inputs to zero these gates no longer require new signals; for earlier deadlines no time changes. This produces a valid circuit for $n_0$ with delay $d_0=\min(d,n_0-1)$. Since $n_0>n/2$ (or equals $n$) and $1+\log(n_0/(d_0+1))$ differs from $R$ by at most one, the dyadic bound gives the asserted general one. In particular this proof counts wire uses rather than distinct stored values, so arbitrary fan-out and arbitrary interstream mixing do not invalidate it.
+
+\section{Upper bounds by recursive spectral blocking}\label{sec:upper}
+We prove an algorithmic statement for a known, arbitrary kernel $h_0,\ldots,h_{n-1}$ over $\CC$. Throughout, transformed kernel coefficients may be supplied as constants. For a length-$2b$ cyclic Fourier transform, denote the transformed padded polynomial $P$ by $\widehat P$. If $\deg P,\deg Q<b$, inverse transformation of $\widehat P\,\widehat Q$ recovers the ordinary product, since its degree is below $2b$. Define $\mathrm{lo}(P)$ as its first $b$ coefficients and $\mathrm{hi}(P)$ as the next $b$ coefficients, with zero padding.
+
+\paragraph{Block identities.} Take $n=bq$ with $b,q$ powers of two. Write the input and kernel as polynomials split into $b$-coefficient blocks $X_i,H_i$. Then the block of convolution coefficients with indices $jb,\ldots,(j+1)b-1$ equals
+\begin{equation}\label{eq:block}
+ Y_j=\mathrm{lo}(W_j)+\mathrm{hi}(W_{j-1}),\qquad
+ W_j=\sum_{i=0}^{j}X_iH_{j-i},\quad W_{-1}=0.
+\end{equation}
+This follows by multiplying the two polynomial expansions in powers of $z^b$: a product of two degree-$<b$ polynomials can contribute only to its own block and the next one. The transformed $W_j$ is the vector of $2b$ scalar convolutions of the block streams at each frequency. No nonlinear gate is needed because $H_j$ is known.
+
+\begin{lemma}[Zero-delay recurrence]\label{lem:rec}
+Let $U(\ell)$ be the supremum, over all fixed length-$2^\ell$ kernels, of the minimum zero-delay gate count divided by $2^\ell$. For all integers $0<k<\ell$,
+\[
+ U(\ell)\le U(k)+2U(\ell-k)+C_\alpha(1+k)^\alpha,
+ \qquad \alpha>1/2.
+\]
+\end{lemma}
+\begin{proof}
+Take $b=2^k$, $q=2^{\ell-k}$. For zero delay, we cannot wait until the current block is complete to emit its earliest output. Instead put $V_j=\sum_{i<j}X_iH_{j-i}$, so $W_j=V_j+X_jH_0$. At the start of block $j$, precompute
+\[
+ P_j=\mathrm{lo}(V_j)+\mathrm{hi}(W_{j-1}).
+\]
+This depends only on preceding blocks and is zero for $j=0$. During block $j$, use a length-$b$ zero-delay child circuit with kernel $H_0$ to emit the coefficients of $\mathrm{lo}(X_jH_0)$, adding the corresponding coefficients of $P_j$. At the end of the block, transform the now complete $X_j$. In each of the $2b$ frequency channels feed its next scalar into a length-$q$ zero-delay child whose fixed kernel is $(\widehat H_1,\ldots,\widehat H_{q-1},0)$ in that channel. Its output at index $j$ is $\widehat V_{j+1}$. Also form $\widehat W_j=\widehat V_j+\widehat X_j\widehat H_0$. Inverse transforms of these two vectors give the data for $P_{j+1}$. All this may be done at the last arrival time of block $j$, after its local output but before the next input arrives. The last block's unused computations can be omitted. The result emits every coefficient on time.
+
+There are $q$ local length-$b$ children and $2b$ outer length-$q$ children, contributing $nU(k)+2nU(\ell-k)$. One forward and at most two inverse length-$2b$ transforms per block, along with $O(b)$ pointwise and addition gates, cost $C_\alpha n(1+k)^\alpha$ by F1. Divide by $n$. Base sizes $\ell=0,1$ are bounded by a universal constant. No dependence on the particular kernel occurs in the constants.
+\end{proof}
+
+\begin{lemma}[Near-logarithmic online cost]\label{lem:induct}
+For every $\epsilon>0$, $U(\ell)=O_\epsilon\big((1+\ell)[1+\log(2+\ell)]^{1+\epsilon}\big)$.
+\end{lemma}
+\begin{proof}
+Set $p=1+\epsilon$. Choose $1/2<\alpha<\rho<1$ so close to $1/2$ that $2\rho^p<1$; this is possible since $2(1/2)^p<1$. For large integer $\ell$ choose $t=\lceil\ell^\rho\rceil$, $k=\ell-t$. Set $f(x)=(1+x)[1+\log(2+x)]^p$. Since $f'(x)\ge[1+\log(2+x)]^p$, we have
+\[
+ f(\ell)-f(k)\ge t[1+\log(2+k)]^p.
+\]
+The ratio of $2f(t)$ to the right side tends to $2\rho^p<1$, because $t/\ell\to0$, $\log t/\log\ell\to\rho$, and $(1+t)/t\to1$. Hence for some $\delta>0$ and all sufficiently large $\ell$,
+\[
+ f(\ell)-f(k)-2f(t)\ge\delta t[1+\log(2+k)]^p.
+\]
+This dominates $(1+k)^\alpha$ since $t\ge\ell^\rho$ and $\rho>\alpha$. Choose a constant $A$ large enough to handle the finite initial range and the overhead $C_\alpha$. Strong induction using Lemma~\ref{lem:rec} gives $U(\ell)\le Af(\ell)$: both $k,t$ are positive and strictly smaller than $\ell$ for large $\ell$. This proves the claim.
+\end{proof}
+This refined bound uses the sub-logarithmic exponent of F1 inside an unbalanced recursion. A balanced recursion would give a weaker logarithmic power. We do not claim the remaining $\log\log n$ factor is necessary. This is a nonuniform fixed-kernel circuit bound; it should not be compared as a uniform two-variable-input bit-time algorithm to the classical relaxed multiplication literature.
+
+\begin{lemma}[Delay by block completion]\label{lem:delay}
+For dyadic $n=bq$ and $b-1\le d$, the gate count for a single stream is at most
+\[
+ C_\epsilon n\left((1+\log b)^{1/2+\epsilon}
+ +(1+\log q)[1+\log(2+\log q)]^{1+\epsilon}\right).
+\]
+\end{lemma}
+\begin{proof}
+Now the permitted delay allows each entire output block $Y_j$ to be emitted at its last input arrival. Transform $X_j$ then, and feed its $2b$ frequency values into $2b$ zero-delay circuits of length $q$ with kernels $(\widehat H_0,\ldots,\widehat H_{q-1})$. Their simultaneous outputs give $\widehat W_j$; inverse transform once, and add the high half of the preceding $W_{j-1}$ as in~\eqref{eq:block}. The earliest output in the block has waited $b-1$ arrivals, so every deadline is respected. All transforms together cost $O_\epsilon(n(1+\log b)^{1/2+\epsilon})$ by F1. The $2b$ zero-delay children cost $2nU(\log q)$, bounded using Lemma~\ref{lem:induct}. This proves the lemma, including $b=1$ or $q=1$ with constant-size base operations.
+\end{proof}
+
+Choose $b$ the largest power of two no larger than $d+1$. For general $n$ pad the input and kernel by zeros to the next power of two $n_1<2n$ (or $n_1=n$), choose the same $b$, and use Lemma~\ref{lem:delay} with $q=n_1/b$. If the final partial block would end after the last genuine input, execute its padded-zero operations at time $n-1$ in order and discard extra outputs. It meets all deadlines. Because $b>(d+1)/2$ and $n_1<2n$ except for equality, $1+\log b\le B$ and $1+\log q\le R+2$. This proves~\eqref{eq:upper} for one stream. Running $J$ independent copies proves the stated upper for all $J$. The inverse kernel is fixed and is a valid input to exactly the same argument. Over $\RR$, a complex weighted gate can be simulated by a constant number of real weighted gates on its real and imaginary parts, with unchanged timestamps, and the desired real outputs extracted. The lower bounds over $\CC$ automatically apply to real circuits.
+
+\section{Consequences, audit, and open questions}
+\paragraph{Exact nonlinear straight-line circuits.} Suppose a binary arithmetic circuit using $+,-,\times,/$ computes the linear output on a nonempty open set of inputs, with each gate defined there. Fix a point of that set. Differentiate all gate values at that point in arbitrary input directions. The derivative of a product $uv$ is $v_0\,du+u_0\,dv$, and that of a quotient $u/v$ is $v_0^{-1}du-u_0v_0^{-2}dv$; sums and differences are already weighted linear gates. Thus each original binary gate is replaced by at most one weighted gate (constant inputs have zero derivative), with all coefficients fixed, and the time of each derivative gate is unchanged. The resulting linear circuit computes the derivative of the filter, which is exactly the filter. Therefore the lower bounds apply; the upper bounds are themselves linear and need at most a constant number of arithmetic gates per weighted gate. This establishes the last assertion of Theorem~\ref{thm:main}. It does not cover arbitrary branching, discontinuous operations, or nonalgebraic encodings.
+
+\paragraph{Uniform asymptotic meaning.} From~\eqref{eq:upper}, $B\le L$, $R\le L$; for each $\delta>0$ choose $\epsilon<\delta$ and use $[1+\log(2+R)]^{1+\epsilon}=O_\delta(L^\delta)$. Then $S_\pm\le C'_\delta Jn(\sqrt L+R)L^\delta$, while~\eqref{eq:lower} has an absolute constant. Taking logarithms and dividing by $\log L$ proves the uniform $L^{o(1)}$ notation and the phase diagram. Equivalently, the exponent is determined even when $d$ and $J$ are arbitrary functions of $n$. Both bounds allow unlimited temporary storage and unlimited instantaneous work between arrivals, so the latency term cannot be attributed to an imposed memory or throughput cap.
+
+\paragraph{Checks and limitations.} The companion Python program uses exact arithmetic modulo $65537$ to check the root-of-unity identity, the full cross-block and inverse ranks, the block identities, recursive online schedules, and delay-block algorithms. These are finite identity and implementation checks only. The Zariski specialization, rank argument, and induction are mathematical proofs, not conclusions of the experiments. The actual imported fast Fourier circuits are not implemented in the reference code. No Lean formalization or independent peer review has been performed. The source theorems themselves are stipulated, not verified in this packet. The transcendental coefficient is exact in the field model; fixed-precision Gaussian convolution and integer/rational bit costs are outside the theorem. In particular the Gaussian tail may be truncated for numerical approximation, so the exact lower bound must not be read as a numerical lower bound. Preprocessing and uniform circuit generation are not charged; the gate count is the evaluation cost. No global novelty guarantee is possible from the limited survey.
+
+\paragraph{Further research questions.} (1) Can the $[\log\log n]^{1+\epsilon}$ overhead in the zero-delay upper bound be removed, giving $O(n\log n)$ in the present model? (2) Can the offline endpoint $1/2+\epsilon$ be sharpened to an exact $O(n\sqrt{\log n})$ bound? (3) Does a fixed rational $a$ such as $1/2$ have the same offline hardness? Lemma~\ref{lem:trans} gives only finitely many exceptional parameters at each fixed size, not a single rational avoiding their union. (4) Can a useful latency theorem survive approximate numerical computation with precision depending on $n$? (5) Can the gate-count bound be made uniform with explicit kernel-preprocessing and circuit-generation costs? (6) Are analogous rank-transfer lower bounds and tight latency laws available for multidimensional filters or variable deadlines? (7) Can the inverse inherit the full low-rank/sparse robust correction theorem rather than only the exact feedback lower bound?
+
+\begin{thebibliography}{9}
+\bibitem{fourier} OpenAI, \emph{The logarithmic exponent of finite Fourier transforms}, 24 Nov. 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026}{Pinned source}. ProveIt web catalog item 379.4, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.4-the-logarithmic-exponent-of-finite.md}{statements and locators}.
+\bibitem{binary} ProveIt, \emph{Binary tensor-product transforms: sharp logarithmic exponent}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/binary_kernel_complexity}{Package}.
+\bibitem{subset} ProveIt, \emph{Faster Subset Convolution and Component Polynomials}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/subset_transform_complexity_2026-12-01}{Package}.
+\bibitem{scalar} ProveIt, \emph{Three conditional advances in asymptotic complexity}, 2 Dec. 2026, scalar coefficients manuscript. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_complexity_research_2026-12-02}{Package}.
+\bibitem{cjs} R. Clifford, M. Jalsenius, B. Sach, \emph{Time Bounds for Streaming Problems}, Theory of Computing 15(2), 2019, 1--31. \href{https://doi.org/10.4086/toc.2019.v015a002}{DOI}.
+\bibitem{vdh} J. van der Hoeven, \emph{Faster relaxed multiplication}, ISSAC 2014. \href{https://researchportal.ip-paris.fr/en/publications/faster-relaxed-multiplication/}{Bibliographic record}.
+\bibitem{ffttrading} J. van der Hoeven, \emph{Newton's method and FFT trading}. \href{https://www.texmacs.org/joris/fnewton/fnewton.pdf}{Author's manuscript}. See also \emph{Relax But Don't Be Too Lazy}, \href{https://algo.inria.fr/seminars/sem99-00/vanderhoeven.html}{Algorithms Seminar, 1999--2000}.
+\end{thebibliography}
+\end{document}

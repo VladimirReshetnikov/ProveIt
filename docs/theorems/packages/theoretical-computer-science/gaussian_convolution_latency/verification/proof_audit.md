@@ -1,0 +1,18 @@
+# Proof audit (author's internal mathematical check)
+
+This is a proof-obligation checklist, not independent peer review.
+
+| Obligation | Argument and status |
+|---|---|
+| Fixed kernel at all lengths, arbitrary circuit constants | For each fixed size, all circuit topologies and correction supports form a finite union of rational maps over Q. Rational linear equations for bounded-degree vanishing polynomials give a rational separator whenever the Fourier point lies outside the closure. A nonzero univariate rational polynomial cannot vanish at any transcendental parameter. This uses the robust border premise; merely knowing a pointwise Fourier lower bound would not suffice. |
+| Fourier identification | At a primitive 2m-th root b, the m-by-m cross block has entries b^((m+r-i)^2); factor row and column scalars, leaving (b^-2)^(ri). Diagonal rescalings preserve state counts and correction budgets, including the closure. Exact modular identity checks passed. |
+| Inverse lower bound | An inverse-computing feedback system with s states can be inverted using 2Jn additional binary states and constraints y=y+w, w=x-z. Unique solvability follows from invertibility and uniqueness of the original system. O(Jn) overhead is absorbed for large n; distinct nonscalar outputs cover bounded n for the timed acyclic theorem. No robustness under errors for the inverse is asserted. |
+| Rank for arbitrary delay | Consecutive Gaussian cross blocks are Vandermonde after diagonal scaling for 0<a<1. A triangular inverse has cross block -T_m^-1 A_m T_m^-1, also nonsingular. Any initial m-d rows are independent. Exact modular inverse and rank checks passed. |
+| No double counting | An inter-time wire is charged once at the least common ancestor of its source and destination in the dyadic arrival tree. Each output readout is counted once, at its deadline. Total wires at most 2s+Jn. Gates before the relevant left interval have zero dependence on its inputs. |
+| Batching | The robust premise is uniform in number of blocks; the time-cut ranks add over streams even if all gates mix streams. Upper runs independent copies. |
+| Online recurrence | At block j, compute local convolution on the arriving block coefficient by coefficient; carry low(V_j)+high(W_{j-1}) from earlier complete blocks. At the last arrival update 2b spectral channels on the shifted kernel. Each outer channel is strictly online and never requires future block values. Exact modular reference recursion passed. |
+| Refined recurrence | With p=1+epsilon, choose 1/2<alpha<rho<1 and 2rho^p<1. Take t=ceil(ell^rho), k=ell-t. The difference f(ell)-f(k) dominates t(log ell)^p, and the ratio 2f(t)/(t(log ell)^p) tends to 2rho^p. The FFT overhead ell^alpha is absorbed. All child lengths decrease. |
+| Delay and non-dyadic lengths | Blocks have size b <= d+1; their final arrival is no later than any in-block output deadline. Final zero padding is available at the last genuine time. Lower restricts to a dyadic prefix, sets later inputs to zero, compresses their computation to the final prefix arrival. The two logarithmic parameters change by at most additive constants. Modular deadline checks passed. |
+| Nonlinear gates | Differentiate regular exact straight-line operations at a point where all denominators are nonzero. Binary derivatives are weighted linear gates, preserve timing, and compute the same linear map. No claims about arbitrary branching. |
+
+The proof uses stipulated F1 and F2 from the web catalog, not independently audited source proofs. The checks in `results.json` test finite algebra and scheduling only. No numerical or bit-complexity transfer, uniform construction, exact endpoint without sublog factors, or publication priority is established.

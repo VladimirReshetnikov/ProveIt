@@ -1,0 +1,277 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,amsmath,amssymb,amsthm,mathtools,booktabs,geometry,microtype,xcolor,hyperref}
+\geometry{margin=1.02in}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black,pdftitle={Preprocessing cannot defeat the latency cost of exact matrix queries}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\Om}{\Omega}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\title{Preprocessing Cannot Defeat the Latency Cost of Exact Matrix Queries\\[5pt]\large Sharp streaming exponents, scalar readouts, and a rectangular latency transition}
+\author{Research note for the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the exact rectangular matrix multiplication exponent catalogued in ProveIt, we determine the optimal amortized real scalar-operation exponent for answering a stream of exact matrix--vector products with a prescribed delay. For an $n\times n$ matrix, a buffer of $n^{\beta+o(1)}$ arrivals gives exponent $2-\beta$ for $0\leq\beta\leq 1/2$, and $1+1/(4\beta)$ for $\beta\geq1/2$. A finite-size lower bound in terms of ordinary tensor rank holds even with free, arbitrarily large finite smooth preprocessing, branching and unrestricted retained scalar state. The key is a mixed-derivative rank bound applied separately to overlapping causal windows. Reverse differentiation extends the lower bound to a single scalar bilinear or quadratic readout per query, including Gaussian log likelihoods and exact Gaussian densities. Rectangular matrices exhibit a second transition: if the row and column exponents are unequal, input-size work per query is attainable at a finite latency exponent, unlike the square case. These transfers are unconditional; the numerical exponents depend on the accepted catalogue input. The results concern exact smooth scalar computation, not Boolean word-RAM OMv or approximate numerical inference.
+\end{abstract}
+\section{Results and dependency}
+A dense matrix can be applied to a batch of vectors by rectangular matrix multiplication. Yet a data structure that knows the matrix long before any vector arrives might attempt to avoid this cost by storing complicated nonlinear functions of the matrix. We show that, in a broad exact smooth scalar model, no such preprocessing improves the exponent, for any latency. The result is stronger than a reduction that charges preprocessing or invokes a worst-case bound on the entire offline product: it charges only work occurring after the relevant vectors have arrived.
+
+Let $m$ be the number of rows, $k$ the number of columns, $q$ the number of queries, and $1\le b\le q$ a delay parameter. Query $t$ must be answered by the end of round $\min(q,t+b-1)$. Each round begins with the arrival of exactly one query; any finite amount of computation may occur between arrivals. Denote by $R(m,k,b)$ the real tensor rank of multiplication of an $m\times k$ by a $k\times b$ matrix, and by $\widetilde R(m,k,b)$ its asymptotic rank. Write $D(m,k,b)$ for the minimum number of division-free scalar arithmetic gates in a straight-line program for the product.
+
+\begin{theorem}[Finite causal transfer]\label{thm:intro}
+Fix an arity bound $a\ge 2$. For any correct deterministic $C^2$ scalar algorithm with the free preprocessing specified in Section~\ref{sec:model}, there is an open dense set of joint inputs on which its post-preprocessing work $T$ for $q$ matrix--vector products satisfies
+\begin{equation}\label{eq:finite}
+ T\ge \frac{\lfloor q/b\rfloor}{2a^2}R(m,k,b)
+ \ge \frac{q}{4a^2b}\widetilde R(m,k,b).
+\end{equation}
+An algorithm exists with work at most $\lceil q/b\rceil D(m,k,b)$ in the arithmetic-gate model, plus $O(q(m+k))$ if explicit query and output transfers are charged. The same conclusion up to absolute arity-dependent constants holds for scalar bilinear readouts $x_t^\top A y_t$ when gates are $C^3$.
+\end{theorem}
+
+The input from the repository is the exact real rectangular exponent (Family 107, exact formalization-scope note; Family 379, and the local package \texttt{asymptotic\_sum\_formula}) \cite{scope,sum,book}:
+\begin{equation}\label{eq:omega}
+\Om(u,v,w)=x+y+\frac{[(x+y)z-xy]_+^2}{4xyz},\quad x\ge y\ge z>0,
+\end{equation}
+where $(x,y,z)$ is the decreasing rearrangement of $(u,v,w)$ and $[t]_+=\max(t,0)$. On coordinate planes use $x+y$. It describes division-free arithmetic complexity in the infimum-of-exponents sense. It also gives
+\begin{equation}\label{eq:asym}
+ \log \widetilde R(m,k,b)=\Om(\log m,\log k,\log b).
+\end{equation}
+The equivalence is proved below. These are accepted inputs as requested; we do not verify the upstream proofs. The causal and differentiation lemmas below are independent of their numerical claims.
+
+\begin{theorem}[Sharp streaming exponent]\label{thm:exponents}
+For fixed $u,v>0$ and $0\le\beta\le\alpha$, let
+\[
+ m=n^{u+o(1)},\quad k=n^{v+o(1)},\quad b=n^{\beta+o(1)},\quad q=n^{\alpha+o(1)},\qquad b\le q.
+\]
+Conditional on \eqref{eq:omega}, the optimum work, with arbitrary finite free smooth preprocessing and fixed arity bound, is
+\begin{equation}\label{eq:law}
+ T^*(m,k,b,q)=n^{\alpha+\Om(u,v,\beta)-\beta+o(1)}.
+\end{equation}
+This holds for exact vector outputs and scalar bilinear outputs (with $C^3$ rather than $C^2$ gates). The upper bound uses only scalar arithmetic after preprocessing. For $u=v=1$, the optimal amortized exponent is
+\begin{equation}\label{eq:square}
+ \gamma(\beta)=\begin{cases}2-\beta,&0\le\beta\le1/2,\\[2pt]1+1/(4\beta),&\beta\ge1/2.\end{cases}
+\end{equation}
+\end{theorem}
+The precise meaning of $n^{c+o(1)}$ here is an exponent equality: an explicit lower bound $n^{c-o(1)}$ and, for every fixed $\varepsilon>0$, a family of algorithms of work $O_\varepsilon(n^{c+\varepsilon})$. No uniform generation time for the imported straight-line programs is asserted. Preprocessing and program generation are not charged; neither a wall-clock nor a bit-complexity statement is made.
+
+\section{Model and regularity}\label{sec:model}
+\begin{definition}[Delayed streaming with free smooth preprocessing]
+For each fixed tuple $(m,k,b,q)$ a program may be nonuniform. The real matrix $A$ varies on a nonempty open subset of $\R^{m\times k}$ (or an open subset of the vector space of symmetric matrices for the later corollaries). Before query 1, the program may compute and retain arbitrarily many, but finitely many, real scalars and discrete indices, without charge. Each preprocessing branch uses $C^2$ scalar functions on open domains and comparisons; equivalently its retained scalar values are $C^2$ functions of $A$ on open execution cells. Preprocessing sees no query. The program has arbitrary finite storage during the stream. Every scalar primitive is a fixed $C^r$ function of at most $a$ real arguments on an open domain, with $r=2$ for vector outputs and $r=3$ for scalar readouts. Its choice and data routing may depend on comparisons. In particular any data-dependent coefficients used by a primitive are explicit scalar arguments, not part of a free change of the primitive. Copying, storing and wiring values may be free; each evaluated primitive costs one. Comparisons and transfers can also be charged, without weakening the lower bound. Each branch of the combined preprocessing and online execution has a fixed arrival schedule, gate list and output wiring. For each fixed size, we require a finite computation tree; the argument also works for countably many terminating finite paths with the locally closed property proved below. No restriction on the number of preprocessing operations, stored scalars, or constants independent of the input is made.
+\end{definition}
+This is at least as permissive as ordinary exact arithmetic with branching and divisions on nonzero denominators, and permits nonlinear smooth primitives such as exponentials, logarithms, and square roots on their natural open domains. It does not permit arbitrary discontinuous encodings, a lookup at a real address into an infinite table, or arbitrary input-dependent functions treated as cost-one oracles. Finite table selection via comparisons is permitted. Queries range independently over all vectors, or any nonempty open product domain. Correctness is required for every admissible input; a randomized or approximate problem is not considered.
+
+\begin{lemma}[Open execution cells]\label{lem:cells}
+For a finite tree as in the definition, there is an open dense subset of the input domain that is a union of open regions with fixed execution path, smooth intermediate scalars and fixed output wiring. All preprocessing values on such regions are independent of the future queries. The same holds for countably many finite terminating paths if every path consists of fixed smooth gates on open domains and finitely many sign tests.
+\end{lemma}
+\begin{proof}
+On a fixed finite path each scalar expression is a smooth function on an open domain: restrict successively to the preimages of the primitive domains under the preceding functions. Each comparison becomes a sign condition on a continuous expression. Strict signs define open subsets and equalities closed subsets relative to this domain. Thus a path feasibility set is locally closed in the original input domain (an intersection of a relatively closed and a relatively open set). Its relative boundary has empty interior, and is nowhere dense. In the finite case the union of the boundaries is nowhere dense. In the countable case, a countable union of nowhere dense sets cannot contain a nonempty open subset of the Euclidean input domain, by the Baire category theorem. As the terminating paths cover the domain, the union of their interiors is open dense. Along each such interior all the smooth expressions and routing are fixed. The independence assertion follows from the causal input restriction.
+\end{proof}
+A weak inequality may be replaced by a three-way sign test. The proof applies to query-dependent control, stopping, and output order. It is important to fix a region in the full joint input space, rather than a branch at a special matrix such as the identity. No claim of a conull set is needed: for general smooth comparisons, nowhere dense sets can have positive measure. In particular, the projection of the open dense hard set onto the matrix domain is open dense, so every matrix in that projection has an open set of hard query sequences for the chosen algorithm. The hard set may depend on the algorithm.
+
+\section{A rank bound for mixed derivatives}\label{sec:derivative}
+The following statement is the core of the argument. It is independent of matrix multiplication and of the catalogue.
+
+\begin{lemma}[Mixed-derivative gate bound]\label{lem:jet}
+Let two disjoint groups of independent real variables be $P$ and $X$. At an interior base point, consider a finite directed acyclic computation with scalar gates of arity at most $a$, of class $C^2$. Its initial wires are functions of $P$ alone, functions of $X$ alone, or constants, all $C^2$ at the base point. Let $Y$ be its vector of output wires. If there are $s$ scalar gates, then the bilinear map
+\[
+ (U,V)\longmapsto \dd_P\dd_XY[U,V]
+\]
+has real tensor rank at most $a^2s$. The functions of $P$ alone, no matter how numerous or complex, do not enter this cost.
+\end{lemma}
+\begin{proof}
+For each wire $w$ denote its first directional derivatives by the linear forms $p_w(U)$ and $x_w(V)$, and its mixed derivative by $h_w(U,V)$. Every initial wire has $h_w=0$. For a gate $g=f(w_1,\ldots,w_d)$, evaluated at the base point, the chain rule gives
+\begin{equation}\label{eq:chain}
+ h_g=\sum_{i=1}^d f_i h_{w_i}+
+       \sum_{i,j=1}^d f_{ij}\,p_{w_i}(U)x_{w_j}(V).
+\end{equation}
+The partial derivatives $f_i,f_{ij}$ in this expression are fixed real numbers at the base point. Call the second sum $z_g(U,V)$. It has scalar bilinear rank at most $d^2\le a^2$ (one could also factor its Hessian, but that is unnecessary). The linear recurrence for all $h_g$, in topological order, shows that each output mixed derivative is a fixed linear combination of the $z_g$. Collect these coefficients into output vectors $c_g$. Then
+\[
+ \dd_P\dd_X Y[U,V]=\sum_g c_g z_g(U,V),
+\]
+a sum of at most $a^2s$ rank-one bilinear terms. The first derivatives of initial wires enter only through linear forms, which need not be computed by the decomposing algorithm. Tensor rank does not charge forming a linear form. This is why unlimited preprocessing is harmless.
+\end{proof}
+
+For multiplication $Y=AX$ with $A$ an $m\times k$ matrix and $X$ a $k\times b$ matrix, the mixed derivative at \emph{every} base point is
+\begin{equation}\label{eq:deriv}
+ \dd_A\dd_X(AX)[U,V]=UV.
+\end{equation}
+Thus any such computation starting with arbitrary smooth data about $A$ alone, plus the $b$ vectors, requires at least $R(m,k,b)/a^2$ scalar gates. This is a finite-size bound, not merely an exponent argument. In ordinary division-free programs it is analogous to bihomogenization; the second-derivative proof permits arbitrary smooth nonlinear primitives and comparisons on open cells.
+
+\section{Causality makes the bound repeat}\label{sec:causal}
+\begin{proof}[Proof of the vector part of Theorem~\ref{thm:intro}]
+Choose any input in an open execution cell of Lemma~\ref{lem:cells}. Partition the first $b\lfloor q/b\rfloor$ queries into consecutive full batches $I_j=[s_j,s_j+b-1]$, where $s_j=1+jb$, $j=0,\ldots,\lfloor q/b\rfloor-1$. For each batch, consider the rounds
+\begin{equation}\label{eq:win}
+ W_j=[s_j,\min(q,s_j+2b-2)].
+\end{equation}
+The first round is the earliest arrival in the batch, and by the last round every output in the batch must have been produced. Fix all query coordinates outside $I_j$ to their values at the base point. Vary $A$ and the $b$ query vectors in a small open neighborhood inside the execution cell. The state just before round $s_j$ depends on $A$ and earlier fixed queries only. It is a collection of smooth functions of $A$ and is independent of the batch. All other arrivals during $W_j$ are fixed constants. Regard all batch queries as input wires to the subcomputation on this interval, even though each is used only after its arrival; this relaxation cannot increase its gate count. The output wires for the batch are $AX$ by correctness. Lemma~\ref{lem:jet} and \eqref{eq:deriv} therefore give
+\[
+ s(W_j)\ge R(m,k,b)/a^2,
+\]
+where $s(W_j)$ is the number of scalar evaluations during those rounds. This is true for every $j$ on the same cell and at the same base point. Each round belongs to at most two $W_j$ because their starting rounds are $b$ apart and their lengths are at most $2b-1$. Consequently
+\[
+ 2T\ge\sum_j s(W_j)\ge \lfloor q/b\rfloor\,R(m,k,b)/a^2.
+\]
+Since $q/b\ge1$, its floor is at least $q/(2b)$, and ordinary rank is at least asymptotic rank. This proves \eqref{eq:finite}. No gate used before a batch starts is charged to that batch. No hypothesis about independent preprocessing between batches is needed.
+
+For the upper bound, retain $A$, wait for each consecutive batch of $b$ vectors (or the last shorter batch), compute its matrix product using the chosen division-free program, padding the last batch by zero columns, and output the columns. The earliest query in a full batch waits $b-1$ arrivals; every other query waits less. The bound follows.\end{proof}
+
+\paragraph{Arbitrary deadlines.} The same proof yields a schedule-independent certificate for other deadline patterns. If query $t$ has deadline $d_t\ge t$ and $I$ is any nonempty subset, all its answers must occur between $\min I$ and $\max_{t\in I}d_t$. The work in that interval is at least $R(m,k,|I|)/a^2$. Indeed, the initial state is independent of every query in $I$ and other queries may be fixed. For any collection of such intervals with overlap multiplicity at most $h$, the sum of these ranks divided by $ha^2$ lower-bounds total work. This gives a rigorous lower-bound tool for nonuniform delay constraints; no matching scheduling theorem for all deadline patterns is asserted.
+
+\paragraph{Strictly sequential endpoint.} When $b=1$, windows are disjoint, so the stronger bound $T\ge qR(m,k,1)/a^2=qmk/a^2$ holds. The equality for rank follows by flattening the matrix-input leg (dimension $mk$) and the obvious $mk$-term decomposition. This lower bound is unconditional, even with free preprocessing. For $m=k=n$ and $q=n$, it is $\Omega(n^3)$ in the stated real smooth model; this is not the finite Boolean OMv conjecture.
+
+\section{Why a scalar output is just as hard}\label{sec:scalar}
+A single scalar answer to each query is often all an application needs. The following elementary reverse-mode argument shows that the latency lower bound persists. We use $C^3$ primitives so their first partials are $C^2$ primitives in an auxiliary computation. We do not assume the original algorithm has derivative operations available.
+
+\begin{lemma}[Local reverse differentiation]\label{lem:reverse}
+A fixed computation of $s$ scalar gates of arity at most $a$, all $C^3$, with $b$ scalar output wires can be extended on its open execution cell to compute the gradient of the sum of these outputs with respect to any chosen initial coordinates. It uses at most $c_a(s+b)$ scalar gates of arity at most $a$, of class $C^2$ (for a constant $c_a$). Wires not depending on the chosen coordinates may be treated as independent parameters; missing gradient coordinates are zero wires.
+\end{lemma}
+\begin{proof}
+Form the sum with at most $b-1$ gates, then set its adjoint to 1. Traverse the graph backwards. At each gate $g=f(w_1,\ldots,w_d)$, evaluate the $d$ first partial derivatives, multiply each by the adjoint of $g$ and accumulate the result to the adjoint of $w_i$. Each edge contributes a bounded number of gates, and the number of edges is at most $a(s+b-1)$. A first partial is a fixed $C^2$ function of the same at-most-$a$ arguments. Thus the total size, including the original forward pass, is $O_a(s+b)$. This is exactly the chain rule for the sum's differential; the adjoints of the chosen independent coordinates form the gradient. Unused coordinates need no scalar computations.\end{proof}
+
+\begin{proof}[Proof of the scalar part of Theorem~\ref{thm:intro}]
+Now a query consists of $(x_t,y_t)\in\R^m\times\R^k$, and the output is $x_t^\top A y_t$. Consider $I_j$ and $W_j$ as before, with all other queries fixed. Denote the $b$ scalar output functions by $f_i$ for $i\in I_j$. Their sum satisfies
+\[
+ \nabla_{(x_i)_{i\in I_j}}\sum_{i\in I_j} f_i
+       =(Ay_i)_{i\in I_j}.
+\]
+Apply Lemma~\ref{lem:reverse} to the subcomputation. Preexisting state is independent of all chosen $x_i,y_i$, hence is treated as a set of independent parameters in reverse differentiation. After the gradient is computed, fix the $x_i$ and vary $A$ and the $y_i$ in the execution cell. Its mixed derivative is the multiplication tensor by \eqref{eq:deriv}, so Lemma~\ref{lem:jet} gives
+\begin{equation}\label{eq:scalar}
+ R(m,k,b)\le a^2 c_a(s(W_j)+b).
+\end{equation}
+In fact $s(W_j)\ge b$: on an open cell each of the $b$ scalar outputs is a different function, nonlinear in its own pair of query vectors and independent of the other pairs. No such function is an initial scalar wire (which is an $A$-only scalar, a query coordinate, or a fixed constant). Thus each must be the result of a distinct scalar evaluation. This absorbs the $b$ term in \eqref{eq:scalar}. Summing window bounds proves $T=\Omega_a((q/b)R(m,k,b))$. If $A=0$ is a possible isolated slice, this reasoning still works on the full open cell where $A$ varies; it is not a claim for every fixed matrix. The upper bound computes $Ay_i$ in batches and performs $b$ dot products, with extra work $O(qm)$, which does not change the exponent.\end{proof}
+
+\begin{theorem}[Positive-definite solves and Gaussian scores]\label{thm:gauss}
+Let $n\ge2$, $0<\eta<1$, and let the symmetric matrix $A$ range over
+\[
+ \mathcal U_{n,\eta}=\{A=A^\top:\ \norm{A-I}_2<\eta\}.
+\]
+For any fixed $b,q$, the following exact query tasks require $\Omega_a((q/b) R(\lfloor n/2\rfloor,\lfloor n/2\rfloor,b))$ online scalar work, even with free smooth preprocessing:
+\begin{enumerate}
+\item $Ay$ and $A^{-1}y$ (with $C^2$ gates);
+\item $y^\top Ay$ and $y^\top A^{-1}y$ (with $C^3$ gates);
+\item the centered Gaussian log density and density of covariance $A$ at $y$ (with $C^3$ gates).
+\end{enumerate}
+All admit matching exponent upper bounds under \eqref{eq:omega}, given by \eqref{eq:square}. Constants in the lower bound do not depend on $\eta$, which may even shrink with $n$. Density evaluation uses the real exponential primitive; the log-density upper bound needs only arithmetic online, after its normalizer is precomputed.
+\end{theorem}
+\begin{proof}
+The domain is open in the linear space of symmetric matrices, and all matrices are positive definite. Write $H(A)=A$ or $H(A)=A^{-1}$, both smooth there. At every base point the derivative $\dd H$ maps the symmetric tangent space onto itself. For inversion this follows from
+\begin{equation}\label{eq:inverse}
+ \dd H_A[U]=-A^{-1}UA^{-1},\qquad U=-AKA\text{ gives }\dd H_A[U]=K.
+\end{equation}
+Let $l=\lfloor n/2\rfloor$. Split the first $2l$ coordinates into two $l$-blocks and leave any last coordinate unused. For arbitrary $Z\in\R^{l\times l}$ let $K$ be the symmetric matrix with $K_{12}=Z$, $K_{21}=Z^\top$ and other blocks zero. Restrict the matrix direction $U$ to the linear preimage of $K$ in \eqref{eq:inverse} (or $U=K$ for $H(A)=A$); restrict query directions to the second block and project outputs to the first. The mixed derivative of $H(A)Y$ becomes exactly $ZV$ for an arbitrary $l\times b$ matrix $V$. A restriction cannot increase tensor rank, so Lemma~\ref{lem:jet} and the same windows prove the vector claim. This holds at every interior base point, not just at $A=I$; all tangent directions are available locally regardless of the size of $\eta$.
+
+For a scalar output $y^\top H(A)y$, the gradient with respect to $y$ equals $2H(A)y$. For the centered Gaussian log density
+\[
+ \ell_A(y)=-\tfrac n2\log(2\pi)-\tfrac12\log\det A-\tfrac12 y^\top A^{-1}y,
+\]
+the gradient is $-A^{-1}y$. Apply Lemma~\ref{lem:reverse} within each window to the sum of its $b$ target outputs, then the vector restriction just proved. As each scalar target depends nonlinearly on its own query on every open cell, it must use a distinct evaluated output node, so $s(W_j)\ge b$ as before. The positive density $p_A(y)=\exp(\ell_A(y))$ can be followed by one logarithm gate per output, at most $b$ extra gates in the virtual window computation. This reduces it to the same log-density argument, with constant overhead. In all cases upper bounds follow by precomputing $H(A)$ and any normalizer, multiplying batches, and applying scalar dot products and, for the density, exponentials. The exponent of $l$ equals that of $n$; the difference is only a fixed factor in dimension.
+\end{proof}
+
+\section{Extracting the exact exponents}\label{sec:exps}
+For clarity, we prove the relation between the accepted rectangular exponent and the finite tensor-rank lower bound, including the case of unit dimensions. Matrix multiplication tensor products satisfy
+\[
+ \MM(m,k,b)^{\otimes t}\cong \MM(m^t,k^t,b^t)
+\]
+by regrouping the three indices. Submultiplicativity of rank gives existence of the limit $\widetilde R=\lim_{t\to\infty}R(\MM^{\otimes t})^{1/t}=\inf_t R(\MM^{\otimes t})^{1/t}$ (apply Fekete to logarithms).
+
+\begin{lemma}[Rank and the formal exponent]\label{lem:equiv}
+For fixed integers $m,k,b\ge1$, $\log\widetilde R(m,k,b)=\Om(\log m,\log k,\log b)$, with $\Om$ the division-free exponent, even without assuming the explicit formula \eqref{eq:omega}.
+\end{lemma}
+\begin{proof}
+If the exponent is $\tau$, then for each $\varepsilon>0$ the products at base $N=\lceil e^t\rceil$ with dimensions $\lceil N^{\log m}\rceil,\lceil N^{\log k}\rceil,\lceil N^{\log b}\rceil$ admit circuits of size $O_\varepsilon(e^{(\tau+\varepsilon)t})$. Restrict to dimensions $m^t,k^t,b^t$. Lemma~\ref{lem:jet}, applied with $a=2$ to these circuits, bounds rank by four times size. Taking $t$th roots and then $\varepsilon\downarrow0$ gives $\log\widetilde R\le\tau$.
+
+Conversely, take any $\varepsilon>0$ and fix a tensor power $t$ having rank $r\le\exp(t(\log\widetilde R+\varepsilon))$. Its rank decomposition gives a bilinear block algorithm on the $(m^t,k^t,b^t)$ shape. Recursively using it for $j$ levels gives $r^j$ scalar multiplications and $O(jr^j)$ total operations, with constants depending only on the fixed block algorithm. To see the latter bound, the cost of a linear combination of a fixed number of subblocks is proportional to the number of scalar entries in that subblock; each of the three block array dimensions $m^tk^t$, $k^tb^t$, $m^tb^t$ is at most $r$ by flattening rank. At level $i$ the number of recursive nodes is $r^i$ and each array has at most $r^{j-i}$ scalar entries, giving $O(r^j)$ per level. Take $j$ minimal such that $tj\ge \log N+O(1)$ so dimensions dominate all rounded target dimensions; dimensions equal to 1 require no padding. Then $O(jr^j)=O_\varepsilon(N^{\log\widetilde R+2\varepsilon})$. Restrict by zero padding to obtain the desired products. Sending $\varepsilon$ to zero proves the opposite inequality. The all-unit case is immediate, or follows from the same recursion.\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exponents}]
+By Lemma~\ref{lem:equiv}, \eqref{eq:omega}, continuity and positive homogeneity of $\Om$, the rank lower bound is
+\[
+ \widetilde R(m,k,b)=n^{\Om(u,v,\beta)+o(1)}.
+\]
+Continuity on coordinate planes follows also from \eqref{eq:omega}: if one weight tends to zero while the other two are positive, the correction is eventually zero. The lower bounds for the vector and scalar cases give \eqref{eq:law} from below. The imported formal exponent yields batch work $n^{\Om(u,v,\beta)+o(1)}$ in the exponent sense: pad each varying dimension into a fixed power $n^{u+\delta},n^{v+\delta},n^{\beta+\delta}$, invoke the fixed-shape exponent bound, and let $\delta\downarrow0$. With $\beta=0$, naive multiplication of a subpolynomial number of columns also suffices. Since $\Om$ is at least the largest sum of two weights, the $O(q(m+k))$ transfers and scalar dot products are within the total exponent. The floor and ceiling factors have exponent $\alpha-\beta$, including when $q/b$ is subpolynomial. Substitution of $(1,1,\beta)$ in \eqref{eq:omega} yields \eqref{eq:square}.\end{proof}
+
+\subsection{Rectangular phase diagram: when can one reach input-size work?}
+Without loss of generality let $u\ge v>0$. Define
+\[
+ \beta_-=\frac{uv}{u+v},\qquad
+ \beta_+=\begin{cases}uv/(u-v),&u>v,\\+\infty,&u=v.\end{cases}
+\]
+The per-query exponent $\gamma_{u,v}=\Om(u,v,\beta)-\beta$ is exactly
+\begin{equation}\label{eq:rect}
+ \boxed{\gamma_{u,v}(\beta)=
+ \begin{cases}
+ u+v-\beta,&0\le\beta\le\beta_-,\\[2pt]
+ u+\dfrac{(uv-(u-v)\beta)^2}{4uv\beta},&\beta_-\le\beta\le\beta_+,\\[5pt]
+ u,&\beta\ge\beta_+\quad(u>v).
+ \end{cases}}
+\end{equation}
+Indeed if $\beta\le\beta_-$ it is the smallest weight and the correction in \eqref{eq:omega} vanishes. In the middle regime, all reciprocal triangle inequalities hold, equivalently the positive part of $(x+y)z-xy$ is nonnegative before truncation. Expanding gives $\Om=(uv+u\beta+v\beta)^2/(4uv\beta)$ regardless of the sorting order. Subtracting $\beta$ yields the middle expression of \eqref{eq:rect}. If $\beta\ge\beta_+$ then $v$ is the smallest weight and $(u+\beta)v-u\beta\le0$, so $\Om=u+\beta$. The formulas agree at the endpoints and the first derivative is continuous. This derivation includes $u=v$, where the upper transition never occurs.
+
+\begin{corollary}[Two latency thresholds]\label{cor:threshold}
+Conditional on the accepted exponent, input/output-size amortized exponent $\max(u,v)$ is achievable at a finite latency exponent precisely when $u\ne v$ and $\beta\ge uv/|u-v|$. In the square case $u=v$, every bounded polynomial latency retains a positive arithmetic exponent gap above input size. For $u=v=1$, the minimum latency exponent that allows per-query exponent at most $1+\varepsilon$, where $0<\varepsilon\le1/2$, is $1/(4\varepsilon)$, provided the stream is at least that long.
+\end{corollary}
+\begin{proof}
+This follows immediately from the nonnegative squared correction in \eqref{eq:rect} and its lower linear region. Below $\beta_-$ the exponent is strictly above $u$; the middle expression is equal to $u$ only at $\beta_+$, when finite. The square threshold follows from solving \eqref{eq:square}.\end{proof}
+
+For square queries with superpolynomial latency $b=n^{\omega(1)}$ and $q\ge b$, the optimum amortized exponent is $1+o(1)$ in the nonuniform exponent sense: for any fixed $B>1/2$, use smaller batches of size $\lceil n^B\rceil$ eventually permitted, and obtain $1+1/(4B)+\varepsilon$. On the other hand the tensor flattening $R(n,n,b)\ge nb$ and \eqref{eq:finite} give $\Omega_a(n)$ per query. Let $B$ tend to infinity after fixing any desired error in the exponent. This argument does not apply a fixed-exponent theorem with a varying exponent or require uniform control of its constants.
+
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=.91\linewidth]{latency_curves.pdf}
+ \caption{Conditional per-query exponents. Square matrices have no finite input-size threshold; for $u=1,v=1/2$ it occurs at $\beta=1$. The ordinate is the amortized work exponent, not elapsed time.}\label{fig:curves}
+\end{figure}
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}ccc@{}}
+\toprule
+$\beta$ & $\gamma_{1,1}$ & total exponent for $q=n$ if $\beta\le1$\\
+\midrule
+$0$ & $2$ & $3$\\
+$1/4$ & $7/4$ & $11/4$\\
+$1/2$ & $3/2$ & $5/2$\\
+$3/4$ & $4/3$ & $7/3$\\
+$1$ & $5/4$ & $9/4$\\
+$2$ & $9/8$ & not applicable\\
+$4$ & $17/16$ & not applicable\\
+\bottomrule
+\end{tabular}
+\caption{Examples; total work multiplies amortized work by the number of queries.}\label{tab:values}
+\end{table}
+
+\section{Significance, boundaries, and further questions}
+\paragraph{What is added to the catalogue.} The rectangular exponent, its relation to asymptotic rank, dense batching, and reverse-mode differentiation are imported or classical. The new transfer in this note is the local mixed-derivative rank bound with arbitrary free preprocessing, its repeated charging inside causal windows, and the resulting latency law for both vector and scalar outputs. This gives a numerical phase diagram, not just a generic reduction or an offline upper bound. The scalar applications rule out bypassing matrix multiplication merely by requesting exact quadratic energies or likelihoods instead of a vector. The asymmetric transition shows a qualitative difference between balanced and unbalanced matrix shapes. The finite-size lower bound remains valid if the accepted numerical exponent is revised; only the evaluated phase diagram would change.
+
+\paragraph{Relation to earlier work.} The OMv conjecture of Henzinger, Krinninger, Nanongkai and Saranurak concerns Boolean inputs and word/combinatorial computation \cite{omv}. Williams's preprocessed finite-semiring multiplication gives logarithmic savings \cite{williams}. Anand, van den Brand and McCarty study preprocessed matrix--vector multiplication for structured matrices \cite{struct}. These works motivate the setting, but neither a finite-semiring lookup nor a restriction to low VC/pseudodimension belongs to our full-open-domain smooth model. A derivative argument cannot establish a Boolean OMv lower bound. Baur--Strassen \cite{bs} is the classical arithmetic differentiation principle; Lemma~\ref{lem:reverse} spells out the needed smooth variant. The catalogue's scalar matrix-complexity package \cite{scalar} extracts multiplication from derivatives of a scalar determinant/Gram statistic; it does not by itself give the repeated causal bound. The low-rank product and heterogeneous batch packages \cite{lowrank,batches} concern offline complexity and direct-sum rank, not the cost of a fixed preprocessed matrix with delayed query arrival.
+
+\paragraph{Limitations.} Exactness, a full-dimensional continuous input domain and fixed arity are essential. Fixed structured matrices, discrete queries, approximation, arbitrary discontinuous encodings, randomization, and bit or word-RAM computation are not covered. The Gaussian result is in exact real arithmetic with the declared smooth primitives. The latency is a count of later arrivals, not a bound on processor time between them. Memory is unrestricted; there is no claimed sharp memory/latency/work frontier. The proof gives nonuniform exponent upper bounds and no practical implementation of the upstream fast multiplication algorithm. The finite tests in the archive check identities, rank decompositions for small computation graphs, scheduling and exponent arithmetic; they are not a proof of the imported theorem or a formal verification. The targeted source screen did not establish global historical priority.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item For nonuniform deadlines, optimize the interval-rank certificate in Section~\ref{sec:causal}. Is there a batching schedule whose work matches it up to subpolynomial factors, or is an additional obstruction needed?
+\item Replace exactness by a specified precision model. What uniform analytic derivative control on the algorithm or admissible error is sufficient to turn the tensor rank obstruction into a border-rank lower bound? Uniform error alone does not control derivatives.
+\item Add a finite space budget, including the matrix representation, and charge preprocessing. Determine the optimal three-way memory, latency and work tradeoff, particularly for rectangular inputs.
+\item Investigate finite-field and Boolean analogues using formal-polynomial circuits or discrete information methods. Derivatives of arbitrary real smooth gates on an open set do not apply directly to finite inputs.
+\item Apply the mixed-derivative window lemma to other repeated parametric maps: e.g., exact Hessian-vector products of implicit models with full-rank Jacobian directions, or structured matrix families with nontrivial tangent restrictions. The relevant obstruction is the tensor rank of the restricted mixed derivative, not necessarily the full multiplication tensor.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{scope} OpenAI, \emph{Matrix multiplication with exponent at most 9/4}, exact rectangular formalization-scope note, reproduced in ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{family 107 / Lean scope}. Upstream snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{book} OpenAI, \emph{Euclidean tensor geometry and its applications to complexity and combinatorics}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{family 379}, in particular manuscript 379.6 and its linked exact-exponent formalization. Same upstream snapshot.
+\bibitem{sum} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{research package}, especially Imported Input R and Proposition A.1.
+\bibitem{scalar} ProveIt, \emph{One scalar retains matrix-multiplication cost}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01}{research package}, 1 December 2026.
+\bibitem{lowrank} ProveIt, \emph{Exact complexity of low-rank matrix products}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/low_rank_product_research}{research package}, 2 December 2026.
+\bibitem{batches} ProveIt, \emph{Sharp logarithmic amortization for heterogeneous matrix multiplication batches}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/heterogeneous_matrix_batches}{research package}, 2 December 2026.
+\bibitem{omv} M. Henzinger, S. Krinninger, D. Nanongkai and T. Saranurak, Unifying and strengthening hardness for dynamic problems via the online matrix-vector multiplication conjecture, STOC 2015; \href{https://arxiv.org/abs/1511.06773}{arXiv:1511.06773}.
+\bibitem{williams} R. Williams, Matrix-vector multiplication in sub-quadratic time (some preprocessing required), SODA 2007; \href{https://www.cs.cmu.edu/~ryanw/mat-vec3.pdf}{author's manuscript}.
+\bibitem{struct} E. Anand, J. van den Brand and R. McCarty, The structural complexity of matrix-vector multiplication, NeurIPS 2025; \href{https://arxiv.org/abs/2502.21240}{arXiv:2502.21240}.
+\bibitem{bs} W. Baur and V. Strassen, The complexity of partial derivatives, \emph{Theoretical Computer Science} 22 (1983), 317--330.
+\end{thebibliography}
+\end{document}

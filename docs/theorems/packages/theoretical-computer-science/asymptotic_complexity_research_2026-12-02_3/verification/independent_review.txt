@@ -1,0 +1,132 @@
+INDEPENDENT MATHEMATICAL AND FINITE-CHECK REVIEW
+Date: 2026-12-02
+
+Scope
+-----
+A separate collaborating agent read both complete LaTeX manuscripts and
+independently examined the reductions listed below. The source theorems in
+the supplied catalog were accepted as premises, as requested. This is an
+internal mathematical review, not external peer review, a proof-assistant
+certificate, a verification of the imported premises, or a priority claim.
+
+Files reviewed
+--------------
+papers/tensor_order_complexity.tex
+papers/finite_memory_complexity.tex
+
+Relevant catalog sources inspected locally included the Euclidean-price
+catalog statement, the tensor-order-universality and coarsening-spectrum
+papers, and the low-rank matrix-product paper at the pinned ProveIt commit
+c9eb96e73973bbe95e5ba1199c855902ad7e1198.
+
+Tensor manuscript: mathematical checks
+--------------------------------------
+1. The projection of spectral points onto anchored star-wire values is
+   [1,2]^n. The anchor fixes the normalization of the collinear placement;
+   grouping coincident parties, or compactness after taking distinct-site
+   limits, supplies endpoints and repeated coordinates.
+2. Spectral comparison plus the two scalar direct-sum blocks absorbs the
+   fixed diagonal assistance into O(1) extra source copies. This proves the
+   exact unassisted logarithmic-ratio formula, not just a necessary bound.
+3. The quartic positive-one-in-three penalty has the claimed global gap.
+   A variable defect of magnitude at least 1/4 contributes at least one.
+   Otherwise sign rounding changes any triple sum by less than 3/4, whereas
+   a false Boolean triple has a residual of magnitude at least two.
+4. The substitution u_i=4t_i-6 gives coefficient-mass bound
+   313632 n + 1682 m + 1. Its degree is at most four. Multiplicities are
+   numbers of separate direct-sum blocks, so no characteristic-dependent
+   cancellation is introduced.
+5. At every flattening the star variables lie at cube vertices and the
+   quartic source-target rank difference is at least 288n-1.
+6. The cube mask D_square=sum_i(t_i-1)(2-t_i) is nonnegative on the cube,
+   vanishes exactly at vertices, and equals 3n/16 at each Boolean interior
+   witness. The degree-six companion therefore has equal cut ranks, equal
+   original formats, and the stated strict global obstruction.
+7. Equal bipartition matrix rank and format imply linear equivalence of
+   those grouped matrices. They do NOT imply unitary equivalence, equal
+   reduced-density spectra, or equivalence of every multiway grouping.
+   The manuscript maintains these distinctions.
+8. The rate gaps follow from log(1+x)>=x/(1+x), the uniform polynomial
+   upper bounds on spectral values, and the exact cube formula.
+9. The succinct all-proper-grouping variant correctly separates circuit
+   description size from the potentially exponential expanded tensor size.
+10. Exactly returned catalysts cancel in the positive real spectral
+    inequality. The border-restriction extension explicitly invokes the
+    imported spectral-closure property over an algebraic closure.
+
+Tensor finite checks independently implemented and executed
+----------------------------------------------------------
+Command: python3 code/verify_tensor_order.py
+Result: PASS.
+
+The program uses integer and Fraction arithmetic and no third-party package.
+It checked 68 positive-one-in-three formulas, including the unsatisfiable
+four triples on four variables; all Boolean assignments and cube vertices
+for these formulas; rational polynomial expansions; coefficient and sparse
+size bounds; distinct rational interior witnesses; the degree-six mask and
+equal-format identities; and 2401 rational grid points for the selected
+unsatisfiable example. Two independently constructed small tagged tensors
+underwent 84 explicit flattening-rank checks over Q, F_2, and F_3.
+
+The full output is tensor_order_verification.json. Compact signed polynomial
+certificates for the selected satisfiable and unsatisfiable examples are in
+../examples/tensor_polynomial_examples.json and are reproduced by the script.
+These finite checks do not prove the universal real gap or the source
+spectral theorems; the manuscript supplies the general reduction proof.
+
+Finite-memory manuscript: mathematical checks
+--------------------------------------------
+1. Rank stabilization makes A invertible on im(A^k). For A^k=UV, C=VU is
+   therefore invertible, L=C^{-1}V is a left inverse of U, and B=LAU is the
+   persistent core. The identities AU=UB, LA=BL and Pi=UL follow from the
+   invariant direct-sum decomposition.
+2. The two Drazin formulas agree: VAU=CB, so
+   U(VAU)^{-1}V=UB^{-1}C^{-1}V=UB^{-1}L.
+3. The upper bound uses the imported factor-recovery algorithm on a fixed
+   number of repeated A factors. It does not silently materialize A^k at
+   square multiplication cost first.
+4. The triangular lower-bound matrix satisfies T_lambda^3=lambda T_lambda^2,
+   with stable rank r; its (1,3) block in the projector or inverse recovers
+   the independent rectangular product XY.
+5. For a nonaffine rational function regular at zero, a rational lambda can
+   be chosen away from the finite pole and zero exceptions. Hermite
+   interpolation modulo t^2(t-lambda) isolates a nonzero multiple of XY.
+6. If a nonlinear Taylor coefficient c_d with 2<=d<k survives, a nilpotent
+   chain of d+1 blocks isolates c_d XY. Its k-th power is zero, so this
+   lower bound holds at eventual rank zero. If all these coefficients
+   vanish, the affine transient plus low-rank persistent correction is exact.
+7. Boundary cases were checked in the reasoning: k=2 has an empty jet
+   condition; rho=0 and rho=1 have the stated exponents; affine and constant
+   functions have the dense-output quadratic floor; the rational domain
+   explicitly excludes poles of q(A).
+8. The centering maps satisfy FE=I, 1^T E=0, and F1=0. Their special form
+   makes construction and extraction cost quadratic operations. The lift
+   preserves multiplication and has the stated entry bound.
+9. Normalizing integer X,Y by 1+sum(X_ij^2+Y_ij^2) makes every instance of
+   the stochastic reduction valid. The resulting chain is positive,
+   doubly stochastic, uniformly near J, and satisfies P^3=J. Its diagonal
+   return probabilities are fixed for every positive time.
+10. The discounted resolvent and independently derived first-passage
+    equations expose the product in block (1,3). For P^2=J they require
+    only entrywise operations. The hard family is nonreversible; the
+    lower bound concerns the full output matrix, not one specified entry.
+11. Equality-test branching is handled by a generic symbolic path realized
+    on a Zariski-dense set of integer parameters. Truncating at a rational
+    point with nonzero denominators in Q[u,v]/(u^2,v^2) removes divisions
+    with constant overhead and extracts the bilinear product.
+12. The arithmetic model charges unbounded exact rational operations and
+    explicit dense reads/writes. It does not imply the same bit complexity
+    or numerical approximation lower bounds. Numerator/denominator input
+    pairs need not be reduced.
+
+Outcome
+-------
+No blocking mathematical issue was found in the reviewed versions. The
+small clarifications requested during review concerned unreduced rational
+input pairs, integer copy counts, and the distinction between bipartition
+linear equivalence and stronger unitary or multiway equivalence. The papers
+state the relevant restrictions and imported assumptions explicitly.
+
+The matrix finite-check script is produced by the matrix-authoring agent;
+its executed results are separate from this review. The tensor finite-check
+script above was authored and executed independently of the tensor paper.

@@ -1,0 +1,1059 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,graphicx,xcolor,enumitem}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{17324D}
+\definecolor{teal}{HTML}{006D77}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={The Exact Cost of Pauli Observables},pdfauthor={OpenAI ChatGPT}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{assumption}[theorem]{Accepted input}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathbb N}
+\newcommand{\MM}{\operatorname{MM}}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\arank}{\widetilde R}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\qbinom}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{\!2}}
+\newcommand{\sourcecommit}{\texttt{fd0f1f837d3f58095dd00516cfc3b77aeb063260}}
+
+\title{\color{navy}The Exact Cost of Pauli Observables\\[5pt]
+\large A symplectic classification, a sharp $9/8$ law,\\
+and typical hardness for dense amplitude data}
+\author{OpenAI ChatGPT\\\small Research report based on ProveIt}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We classify the exact classical arithmetic complexity of computing a complete
+linear family of Pauli moments from an explicitly given amplitude table.
+The inputs are $X\in\C^{2^n\times2^e}$ and a binary subspace
+$H\le\F_2^{2n}$; the outputs are all
+$\Tr(P_hXX^\dagger)$, $h\in H$, including the normalizer.
+Write $\dim H=2r+s$ and let $2r$ be the rank of the commutation form on $H$.
+An unconditional tensor identification gives $2^s$ independent rectangular
+matrix products of shape $(2^r,2^{n+e-r-s},2^r)$.
+Accepting the exact rectangular multiplication exponents catalogued in
+ProveIt, this yields the optimal exponent
+$E=2r+s$ if $n+e-r-s\le r/2$, and
+$E=n+e+r^2/[4(n+e-r-s)]$ otherwise.
+The lower bound survives arbitrary bounded-arity $C^2$ scalar primitives
+and finite branching on every nonempty open amplitude domain.
+For a pure state with $N$ amplitudes, two families with exactly $N$ outputs
+can have respective exponents $1$ and $9/8$; commutation, rather than output
+count alone, determines the difference. Every family costs at most the
+$9/8$ power of input plus output size, and this exponent is sharp.
+For pure amplitude vectors, the universal output-size threshold is
+$N^{4/3}$ moments.
+A counting argument shows that a random family of fixed dimension is
+close to the hardest family with that output count. A separate theorem
+extends the tensor classification to every finite-dimensional observable
+algebra and reduces its asymptotic rank to a one-variable maximum.
+All new implications are proved here; the catalogued exponent inputs
+are used as premises, as requested.
+\end{abstract}
+
+\tableofcontents
+
+\section{Problem, main theorem, and interpretation}\label{sec:main}
+
+\subsection{Explicit inputs and complete output families}
+
+Let $n\ge1$ and $e\ge0$, and put
+\[
+ D=2^n,\qquad K=2^e,\qquad q=n+e.
+\]
+An explicitly given complex matrix $X\in\C^{D\times K}$ is an amplitude
+table for $n$ system qubits and $e$ environment qubits. We place no
+normalization promise on $X$. Its unnormalized reduced state is
+$XX^\dagger$, and its squared norm is $\Tr(XX^\dagger)$.
+The case $e=0$ is a single pure-state amplitude vector.
+
+For $a,b\in\F_2^n$, take the Hermitian Pauli representative
+\[
+ P_{(a,b)}=i^{\sum_j a_jb_j}\bigotimes_{j=1}^n X_j^{a_j}Z_j^{b_j}.
+\]
+Here $X_j,Z_j$ are the usual single-qubit Pauli matrices in factor $j$;
+the exponent of $i$ uses the integer sum. The commutation form is
+\begin{equation}\label{eq:symplectic}
+ [(a,b),(a',b')]=a\cdot b'+b\cdot a'\pmod2.
+\end{equation}
+Thus $P_hP_{h'}=(-1)^{[h,h']}P_{h'}P_h$.
+
+Let $H\le\F_2^{2n}$ be supplied by a binary basis. Define
+\begin{equation}\label{eq:parameters}
+ h=\dim H=2r+s,\qquad
+ 2r=\rank([\ ,\ ]|_H),\qquad
+ s=\dim\rad(H).
+\end{equation}
+The feasible parameters satisfy $r,s\ge0$ and $r+s\le n$.
+The task is to output the \emph{whole} family
+\begin{equation}\label{eq:gramtask}
+ \cG_H(X)=\bigl(\Tr(P_vXX^\dagger)\bigr)_{v\in H}.
+\end{equation}
+There are $M=2^h$ real outputs. In particular, the task does not request
+only the $h$ basis generators. The identity output is the normalizer
+$\|X\|_F^2$. From it, normalized expectations are obtained by $M-1$
+scalar divisions when $X\ne0$.
+
+We also use the complex-bilinear companion
+\begin{equation}\label{eq:bilineartask}
+ \cB_H(X,Y)=\bigl(\Tr(P_vXY^T)\bigr)_{v\in H},
+ \qquad X,Y\in\C^{D\times K}.
+\end{equation}
+The transpose here is intentional. Complexifying the real variables of
+\eqref{eq:gramtask} recovers \eqref{eq:bilineartask}.
+
+\subsection{What an exact exponent means}
+
+The upper model counts exact scalar arithmetic, with constants in
+$\mathbb Q(i)$; each complex operation has constant real-operation cost.
+Dimension and index manipulation is charged as well. The results concern
+explicit arrays, with $2^q$ complex input entries and $2^h$ real outputs.
+They are not bit-cost bounds or physical measurement bounds.
+
+An exponent assertion $E=E(n,e,r,s)$ below means both:
+\begin{itemize}[leftmargin=1.5em]
+\item for every fixed $\varepsilon>0$, one deterministic algorithm uses at
+most $C_\varepsilon2^{E+\varepsilon q}$ operations, uniformly in the
+parameters and $H$;
+\item any algorithm in the specified lower-bound model uses at least
+$c\,2^E$ operations in the worst case.
+\end{itemize}
+Thus statements such as ``exponent $1$'' allow logarithmic factors and
+arbitrarily small exponent slack. They do not assert an attained $O(N)$
+upper bound. The normalizer is part of the problem throughout: if only
+normalized expectations were requested and $H=\{0\}$, the answer would
+be the constant $1$.
+
+\begin{theorem}[Exact Pauli-family complexity]\label{thm:main}
+Accept the catalogued rectangular multiplication input of
+Section~\ref{sec:inputs}. Set
+\begin{equation}\label{eq:L}
+ L=n+e-r-s=q-r-s\ge0.
+\end{equation}
+Then the optimal exponent for \eqref{eq:gramtask} and
+\eqref{eq:bilineartask} is
+\begin{equation}\label{eq:mainE}
+ \boxed{\quad E=s+\Omega(r,L,r)=
+ \begin{cases}
+  2r+s,&0\le L\le r/2,\\[2mm]
+  q+\dfrac{r^2}{4L},&L>r/2.
+ \end{cases}\quad}
+\end{equation}
+The bilinear tensor is, unconditionally, isomorphic to
+\begin{equation}\label{eq:main_tensor}
+ T_H\simeq\bigoplus_{j=1}^{2^s}
+ \MM(2^r,2^L,2^r).
+\end{equation}
+Consequently its asymptotic rank is exactly $2^E$, and its ordinary rank
+and border rank are at least $2^E$.
+
+For every fixed arity bound $a$, the lower bound $c_a2^E$ also holds for
+finite computation trees whose scalar primitives are $C^2$ near their
+execution points and whose tests compare real scalar values. It holds
+when correctness is required on any nonempty open subset of the real
+amplitude space $\R^{2DK}$ for the Gram task, or $\R^{4DK}$ for its
+two-input bilinear companion.
+\end{theorem}
+
+The $r=L=0$ case belongs to the first branch. The second branch has
+no division by zero. Always
+\begin{equation}\label{eq:baseline}
+ E\ge\max(q,h).
+\end{equation}
+
+\subsection{A concrete separation with the same input and output sizes}
+
+Let $n$ be even and $N=2^n$. Consider a pure amplitude vector with $N$
+complex entries. Both following tasks have exactly $N$ outputs.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xcc@{}}
+\toprule
+Complete requested family & $(r,s)$ & Optimal exponent in $N$\\
+\midrule
+All products of $Z_1,\ldots,Z_n$ & $(0,n)$ & $1$\\
+All Paulis on the first $n/2$ qubits & $(n/2,0)$ & $9/8$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The first answer is a Walsh transform of the coordinate probabilities.
+For the second, reshape the vector as a square $\sqrt N\times\sqrt N$
+matrix $A$. The answer is an invertible Pauli transform of $AA^\dagger$.
+The theorem proves that this latter task retains the square
+matrix-multiplication exponent, including on every open amplitude
+domain. Restricting exact computation to any nonempty open amplitude
+neighborhood, however small, does not remove this lower bound.
+
+This example is a consequence of the full classification, rather than a
+claim that reduced density matrices or the Gram reshaping identity are
+new. The new conclusion identifies all complete Pauli subspaces and
+their sharp dependence on commutation rank.
+
+\section{Accepted inputs and source dependence}\label{sec:inputs}
+
+The research begins with the user's requested premise that the claimed
+results in ProveIt are correct. The snapshot used is \sourcecommit.
+The collection's \texttt{web} catalog was inspected along with its
+research packages. The main theorem uses the exact rectangular exponent
+recorded in the web scope notes and made explicit in the
+\emph{asymptotic sum formula} package~\cite{catalog,inputledger,sumformula}.
+We do not infer it from the square equality $\omega=9/4$ alone.
+
+For positive integers $A,B,C$, $\MM(A,B,C)$ is the tensor of multiplication
+of an $A\times B$ matrix by a $B\times C$ matrix. Tensor rank is denoted
+$R(T)$, and
+\[
+ \arank(T)=\lim_{j\to\infty}R(T^{\otimes j})^{1/j}.
+\]
+The tensor powers group the three corresponding factors.
+
+\begin{assumption}[Rectangular exponent R]\label{in:R}
+For every field $F$ and positive integers $A,B,C$,
+\[
+ \log_2\arank_F\MM(A,B,C)
+ =\Omega(\log_2 A,\log_2 B,\log_2 C).
+\]
+For sorted nonnegative arguments $x\ge y\ge z$,
+\begin{equation}\label{eq:Omega}
+ \Omega(x,y,z)=x+y+
+ \frac{\bigl(\max\{0,(x+y)z-xy\}\bigr)^2}{4xyz},
+\end{equation}
+where the correction is zero if $z=0$.
+The equivalent arithmetic formulation supplies division-free programs
+with arbitrary positive exponent slack, over each fixed field.
+\end{assumption}
+
+The source ledger explicitly distinguishes the comparator statement
+from the linked proof development. Our use is of the claimed theorem as
+a premise, not an assertion that this session replayed its Lean proof.
+The source package proves the equivalence between its rank and
+arithmetic formulations~\cite{inputledger,sumformula}.
+
+We also use the standard asymptotic-spectrum properties stated in that
+package: each spectral point is additive and multiplicative, and
+$\arank(T)$ is its maximum. In particular, for every finite $t$,
+\begin{equation}\label{eq:identicalsum}
+ \arank(T^{\oplus t})=t\arank(T).
+\end{equation}
+This is an identity for each finite tensor. It does not require $t$ to
+remain bounded as $n$ increases. Ordinary and border rank dominate
+asymptotic rank over $\C$.
+
+Only Section~\ref{sec:general} needs the following stronger result from
+the research packages.
+
+\begin{assumption}[Heterogeneous sum formula S]\label{in:S}
+Put
+\[
+ D(a)=a_1+a_2+a_3-\eta(a),\qquad
+ \eta(a)=
+ \begin{cases}(a_1^{-1}+a_2^{-1}+a_3^{-1})^{-1},&a_1a_2a_3>0,\\
+ 0,&a_1a_2a_3=0,
+ \end{cases}
+\]
+and $\cP=\{a\in\R_{\ge0}^3:D(a)\le1\}$. Then
+\begin{equation}\label{eq:suminput}
+ \arank\left(\bigoplus_j\MM(A_j,B_j,C_j)\right)
+ =\max_{a\in\cP}\sum_j
+ (A_jB_j)^{a_1}(B_jC_j)^{a_2}(C_jA_j)^{a_3}.
+\end{equation}
+The set $\cP$ is compact and convex.
+\end{assumption}
+
+Input S is Theorem \texttt{thm:C} of the cited package, derived there
+from R and the asymptotic spectrum. The present structural reductions,
+phase-diagram calculations, and finite-subspace counting arguments do
+not require an additional conjecture.
+
+\section{The tensor behind a Pauli family}\label{sec:structure}
+
+\subsection{Symplectic normal form with a cheap basis change}
+
+\begin{lemma}[Pauli normal form]\label{lem:normal}
+There is a Clifford change of basis that sends $H$, up to signs of
+Hermitian representatives, to the span of
+\[
+ X_1,Z_1,\ldots,X_r,Z_r,
+ Z_{r+1},\ldots,Z_{r+s}.
+\]
+It can be found in polynomial time in $n$ and applied to the $K$ columns
+of $X$ in $O(n^2DK)$ scalar operations. Its induced output relabeling
+costs $\operatorname{poly}(n)M$ index operations.
+\end{lemma}
+
+\begin{proof}
+Apply symplectic Gram--Schmidt to a basis of $H$. If two basis vectors
+$u,v$ pair to one, retain them as a hyperbolic pair and replace each
+remaining vector $w$ by
+\[
+ w+[w,v]u+[w,u]v.
+\]
+This removes its pairings with $u,v$. Repeating yields $r$ hyperbolic
+pairs and $s$ mutually orthogonal radical vectors. Extend this list to
+a symplectic basis of $\F_2^{2n}$. The desired symplectic transformation
+is realized by a Clifford circuit using $O(n^2)$ one- and two-qubit
+Hadamard, phase, controlled-NOT, and swap gates. This standard
+constructive correspondence is detailed by Dehaene and De Moor
+\cite{dehaene}.
+
+Each such gate acts on an explicitly stored column using $O(D)$ scalar
+operations or permutations. Hence the total column cost is
+$O(n^2DK)$. Binary elimination and tracking the Pauli signs cost only
+polynomial time per supplied generator or requested output.
+\end{proof}
+
+The normalized Hadamard contains $1/\sqrt2$. Gaussian-rational constants
+suffice by instead using its unnormalized matrix
+$\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$.
+If $c$ such gates occur, the transformed Gram data is multiplied by
+$2^c$, a known rational factor removed at the end. This device changes
+neither exponent nor exactness.
+
+After normalization, write
+\[
+ d=2^r,\quad t=2^s,\quad m=2^{n-r-s},\qquad D=tdm.
+\]
+The span of the requested Pauli matrices is the observable algebra
+\begin{equation}\label{eq:paulialgebra}
+ \cA_H\simeq\bigoplus_{b\in\F_2^s}
+       \bigl(\Mat_d(\C)\otimes I_m\bigr).
+\end{equation}
+The diagonal $Z$-characters distinguish the $t$ classical blocks; all
+matrix units occur on the $r$ noncommuting qubits.
+
+\subsection{An exact identification, not only a one-way reduction}
+
+\begin{proposition}[Block reshaping]\label{prop:reshape}
+In canonical coordinates the map \eqref{eq:bilineartask} is related by
+invertible linear changes of its two input spaces and output space to
+$t$ independent products of a $d\times mK$ matrix by an $mK\times d$
+matrix. The input changes are permutations; the output changes require
+$O(nM)$ operations.
+\end{proposition}
+
+\begin{proof}
+Index the rows of $X,Y$ by triples $(b,u,\alpha)$, with
+$b\in\F_2^s$, $1\le u\le d$, and $1\le\alpha\le m$.
+For each $b$, reshape into
+\[
+ X_b[u,(\alpha,k)]=X[(b,u,\alpha),k],\qquad
+ Y_b[u,(\alpha,k)]=Y[(b,u,\alpha),k].
+\]
+Every input entry appears exactly once. The matrices
+\begin{equation}\label{eq:blockproduct}
+ C_b=X_bY_b^T,
+ \quad C_b[u,v]=\sum_{\alpha=1}^m\sum_{k=1}^K
+ X[(b,u,\alpha),k]Y[(b,v,\alpha),k]
+\end{equation}
+are consequently independent rectangular products in disjoint variable
+sets. For a canonical Pauli $P_p$ on the first $r$ qubits and a character
+$z\in\F_2^s$, the requested moment is
+\begin{equation}\label{eq:outputtransform}
+ \sum_{b\in\F_2^s}(-1)^{z\cdot b}\Tr(P_pC_b).
+\end{equation}
+The Pauli matrices form a basis for $\Mat_d(\C)$ and the Walsh character
+matrix is invertible. Thus \eqref{eq:outputtransform} is an invertible
+change among exactly $td^2=M$ output coordinates.
+
+A Pauli basis conversion on a $2^r\times2^r$ matrix is a tensor product
+of $r$ fixed four-coordinate transformations, requiring $O(rd^2)$
+operations. The Walsh transformation costs $O(sM)$; see also the
+explicit conversion formulas of Georges et al.~\cite{georges}.
+The total is $O((r+s)M)$. For Gram data, replace $Y$ by $\overline X$,
+giving $C_b=X_bX_b^\dagger$.
+\end{proof}
+
+Before canonicalization, if $UX$ is the transformed first input in the
+bilinear problem, transform $Y$ to $\overline UY$. Then
+$(UX)(\overline UY)^T=U(XY^T)U^\dagger$. These are invertible input
+changes. The proposition therefore proves \eqref{eq:main_tensor} for
+every $H$, without the exponent premise.
+
+\section{Matching upper and lower bounds}\label{sec:complexity}
+
+\subsection{Computing the exponent}
+
+By R and \eqref{eq:identicalsum},
+\[
+ \arank(T_H)=2^s\arank\MM(2^r,2^L,2^r)
+            =2^{s+\Omega(r,L,r)}.
+\]
+If $L\ge r$, substituting sorted arguments $(L,r,r)$ in
+\eqref{eq:Omega} gives $L+r+r^2/(4L)$.
+If $r/2<L<r$, the sorted arguments are $(r,r,L)$, and
+\[
+ 2r+\frac{(2L-r)^2}{4L}=L+r+\frac{r^2}{4L}.
+\]
+If $0\le L\le r/2$, the correction term vanishes and the answer is
+$2r$. Since $q=s+r+L$, these cases give \eqref{eq:mainE}.
+Flattening the direct sum on either input gives rank $tdmK=2^q$;
+flattening on its output gives rank $td^2=2^h$. This proves
+\eqref{eq:baseline} independently of the piecewise calculation.
+
+\subsection{Uniformity of the algorithm}
+
+Normalize $H$, form the reshaped blocks, multiply them, and apply
+\eqref{eq:outputtransform}. This costs
+\begin{equation}\label{eq:upperledger}
+ 2^s\cdot\operatorname{MMcost}(2^r,2^L,2^r)
+ +\operatorname{poly}(n)(2^q+2^h).
+\end{equation}
+The final term must be retained: an arbitrary dense change of basis
+could have invalidated the classification.
+
+For completeness, exponent algorithms at fixed rectangular profiles
+can be made uniform over our varying profiles. Fix $\varepsilon>0$.
+The numbers $r/q,L/q$ lie in $[0,1]$. Round them upward to a sufficiently
+fine finite rational grid. The function $\Omega$ is continuous on this
+compact domain, so the increase in $\Omega$ is at most
+$\varepsilon q/4$ after rescaling, provided the grid is fine enough.
+At each of finitely many grid points, choose a division-free algorithm
+from R with slack $\varepsilon/4$. Bilinearize a sufficiently large
+fixed-size circuit by retaining bidegrees $(0,0),(1,0),(0,1),(1,1)$;
+each multiplication contributes at most two products of separated
+linear forms. This yields a finite bilinear identity. Its constant
+rank overhead is absorbed by the large base size and exponent slack.
+Recurse on that identity and use zero padding; we do not substitute
+noncommuting blocks directly into an arbitrary commutative circuit.
+The grid profiles are rational, so integer powers of dimensions
+suffice for selecting and implementing them. The field can be
+$\mathbb Q(i)$, so the finitely many
+chosen algorithms have finite exact descriptions. Hard-code this
+finite collection and select the rounded profile from the dimensions.
+Its constants depend on $\varepsilon$, not on $n,e,H$.
+
+Multiplication by $2^s$ gives the leading term
+$C_\varepsilon2^{E+\varepsilon q/2}$.
+The polynomial factor in \eqref{eq:upperledger} is absorbed by the
+remaining slack because $E\ge\max(q,h)$ and $n\le q$.
+Small dimensions are absorbed into the fixed constant. This proves the
+uniform upper statement of Theorem~\ref{thm:main}. The supplied reference
+implementation tests the reduction with ordinary multiplication; it
+does not implement the imported asymptotic algorithms.
+
+\subsection{A local smooth computation cannot bypass the tensor}
+
+\begin{lemma}[Quadratic jet extraction]\label{lem:jet}
+Let $f:\R^p\to\R^m$ be a homogeneous quadratic polynomial map. Suppose a
+finite computation tree with at most $S$ scalar operations computes
+$f$ on a nonempty open set, using scalar primitives of arity at most
+$a$ that are $C^2$ near execution and comparisons of scalar values.
+Then the mixed second-derivative tensor of $f$ has a decomposition
+with at most $a^2S$ products of a linear form in one direction and a
+linear form in the other direction. The same bound holds after
+complexifying and restricting the two direction spaces.
+\end{lemma}
+
+\begin{proof}
+There is an executed path that holds on a nonempty open subset. To see
+this, proceed through the finite tree on a currently nonempty open
+set. At a comparison, if its continuous difference is nonzero
+somewhere, restrict to a small neighborhood with that sign. If it
+vanishes everywhere on the current set, its equality branch is fixed.
+This process reaches a leaf and retains a nonempty open set.
+Choose an interior point $x_0$ on that path.
+
+Evaluate jets formally at $x_0+\epsilon u+\delta v$, with
+$\epsilon^2=\delta^2=0$. The constant and first coefficients at each
+wire are constants and linear forms. For a gate
+$\phi(w_1,\ldots,w_b)$, $b\le a$, its mixed coefficient is
+\begin{equation}\label{eq:jetformula}
+ \sum_i\phi_i(w^0)w_i^{\epsilon\delta}
+ +\sum_{i,j}\phi_{ij}(w^0)w_i^\epsilon w_j^\delta.
+\end{equation}
+It is a linear combination of existing mixed terms plus at most $a^2$
+new products of separated linear forms. Inducting through all gates
+gives a common list of at most $a^2S$ products from which all output
+mixed coefficients are formed linearly. The derivatives at $x_0$ are
+fixed scalar constants; they need not be effectively computed for
+this lower-bound argument. Because $f$ is quadratic, its mixed
+second derivative is constant, so it equals the formal tensor of
+the quadratic map on all directions. Extension of scalars and
+linear restriction cannot increase tensor rank.
+\end{proof}
+
+\begin{proof}[Lower bound in Theorem~\ref{thm:main}]
+Write $X=U+iV$ with real coordinates $U,V$. All components of
+$\cG_H$ are real homogeneous quadratic polynomials. After extending
+scalars to $\C$, make the invertible linear substitution
+\[
+ Z=U+iV,\qquad W=U-iV,
+ \qquad U=(Z+W)/2,\quad V=(Z-W)/(2i).
+\]
+The polynomial $XX^\dagger$ becomes $ZW^T$. Restrict the two direction
+spaces in Lemma~\ref{lem:jet} to a $Z$-direction and a $W$-direction.
+The mixed tensor is exactly $T_H$. Thus
+\[
+ a^2S\ge R_\C(T_H)\ge\arank_\C(T_H)=2^E.
+\]
+This proves the claimed bound with a constant depending only on the
+arity convention. The same extraction applied to the real and imaginary
+outputs handles \eqref{eq:bilineartask}.
+\end{proof}
+
+Ordinary arithmetic with regular division, exponentials, logarithms,
+and other bounded-arity smooth primitives is covered wherever defined.
+The proof does not claim a lower bound for finite-error approximation;
+exact equality on the open set is used. Nor does it automatically
+extend an open-set argument to the sphere of promised normalized
+amplitudes. The task as defined includes the normalizer and avoids
+that change of problem.
+
+\section{The pure-state complexity frontier}\label{sec:frontier}
+
+Set $e=0$. At fixed $n$ and output exponent $h$, feasible half-ranks are
+\begin{equation}\label{eq:feasible}
+ \max(0,h-n)\le r\le\lfloor h/2\rfloor,
+ \qquad s=h-2r,\quad L=n-h+r.
+\end{equation}
+All these types occur by choosing the corresponding canonical family.
+
+\begin{theorem}[Best and worst families at fixed output count]\label{thm:frontier}
+At fixed $n,h$, $E$ is nondecreasing in $r$ on \eqref{eq:feasible}.
+Its minimum is $\max(n,h)$, attained at $r=\max(0,h-n)$.
+Its maximum is attained at
+$r_* =\lfloor h/2\rfloor$, $s_*=h\bmod2$, with value
+\begin{equation}\label{eq:Emaxfinite}
+ E_{\max}(n,h)=
+ \begin{cases}
+ h,&3h\ge4n-1,\\[1mm]
+ n+\dfrac{\lfloor h/2\rfloor^2}{4(n-\lceil h/2\rceil)},
+       &3h<4n-1.
+ \end{cases}
+\end{equation}
+If $h/n\to\kappa\in[0,2]$, the limiting minimum and maximum
+exponents in $N=2^n$ are
+\begin{align}
+ e_{\min}(\kappa)&=\max(1,\kappa),\label{eq:emin}\\
+ e_{\max}(\kappa)&=
+ \begin{cases}
+ 1+\dfrac{\kappa^2}{8(2-\kappa)},&0\le\kappa\le4/3,\\[2mm]
+ \kappa,&4/3\le\kappa\le2.
+ \end{cases}\label{eq:emax}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Set $c=n-h$. On the nonconstant branch,
+\[
+ E(r)=n+\frac{r^2}{4(c+r)},\qquad
+ E'(r)=\frac{r(2c+r)}{4(c+r)^2}
+       =\frac14-\frac{c^2}{4(c+r)^2}.
+\]
+If $c\ge0$, this derivative is in $[0,1/4]$.
+If $c<0$, the nonconstant branch occurs precisely for $r>-2c$;
+the derivative is again in $[0,1/4]$. On the other branch $E=h$.
+At the joining point the formulas agree. The edge $c=r=0$ is obtained
+by continuity: $E=n+r/4$ for $r>0$ there.
+
+The minimum and maximum therefore occur at the stated endpoints.
+At the lower endpoint, either $r=0$ and $E=n$, or $L=0$ and $E=h$.
+At the upper endpoint, the output branch condition is
+\[
+ \lfloor h/2\rfloor\le2(h-n).
+\]
+For integer $n,h$ this is equivalent to $3h\ge4n-1$; for even $h$
+the possible parity automatically strengthens the latter to $3h\ge4n$.
+Substitution gives \eqref{eq:Emaxfinite}. Dividing by $n$ and passing
+to the limit gives \eqref{eq:emin}--\eqref{eq:emax}.
+\end{proof}
+
+\begin{corollary}[Universal output-size transition]\label{cor:transition}
+For fixed pure-state parameters $n,h$, every $h$-dimensional Pauli
+family has $\arank(T_H)=2^h$ if and only if
+\begin{equation}\label{eq:roundedthreshold}
+ h\ge\left\lceil\frac{4n-1}{3}\right\rceil.
+\end{equation}
+The sharp limiting threshold is therefore $\kappa=4/3$, or
+$M=N^{4/3}$ requested moments. Above it, every family has the
+output-size arithmetic exponent. Below it, some families have a
+strictly larger spectral exponent than output size.
+\end{corollary}
+
+The exact rounded statement concerns $\arank(T_H)=2^h$ and $E=h$.
+It is finer than a limiting power exponent: if $h$ lies only $O(1)$
+below $4n/3$, the difference $E-h$ can be $O(1/n)$.
+The finite threshold must not be replaced by
+$\lceil4n/3\rceil$: for $n=4$, already $h=5$ satisfies
+\eqref{eq:roundedthreshold}.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/pure_state_frontier.pdf}
+\caption{Pure-state exponents in the input amplitude count $N=2^n$.
+The number of outputs is $N^\kappa$. The shaded region is the range
+between the easiest and hardest complete Pauli families at that output
+scale. At $\kappa=1$, the exponents range from $1$ to $9/8$.
+At and above $\kappa=4/3$, the two curves agree with output size.
+Integer rounding disappears at this scale.}
+\label{fig:frontier}
+\end{figure}
+
+\section{A sharp universal \texorpdfstring{$9/8$}{9/8} law}\label{sec:universal}
+
+\begin{theorem}[Input plus output complexity]\label{thm:universal}
+For every allowed $n,e,r,s$,
+\begin{equation}\label{eq:universal}
+ \max(q,h)\le E\le\frac98\max(q,h).
+\end{equation}
+Consequently, writing $S_{\mathrm{io}}=2^q+2^h$, every complete Pauli
+family admits exact computation with exponent at most $9/8$ in
+$S_{\mathrm{io}}$. No smaller universal exponent is possible under R.
+For nonzero size, equality in the upper inequality occurs exactly
+when $s=0$ and $L=r>0$.
+\end{theorem}
+
+\begin{proof}
+The lower inequality is \eqref{eq:baseline}. If $L\le r/2$, then
+$E=h=\max(q,h)$ and there is no overhead. If $r=0$, then $E=q$.
+Suppose $r>0$ and $L>r/2$.
+
+If $L\ge r$, the baseline is $q=s+r+L$, and
+\[
+ E-q=\frac{r^2}{4L}\le\frac{r+L}{8}\le\frac q8,
+\]
+because $2r^2\le L(r+L)$. If $r/2<L\le r$, the baseline is
+$h=s+2r$, and
+\[
+ E-h=\frac{(2L-r)^2}{4L}\le\frac r4\le\frac h8.
+\]
+The middle inequality follows from
+$4x^2-5x+1\le0$ for $1/2\le x=L/r\le1$.
+In either case equality throughout requires $L=r$ and $s=0$.
+These parameters are realized, for example, by the half-system
+pure-state task in Section~\ref{sec:main}. Its lower bound is
+$cN^{9/8}$ with $S_{\mathrm{io}}=2N$, proving sharpness.
+\end{proof}
+
+For a purified state, tracing out an environment does not by itself
+determine the cost. The quantity $L=n+e-r-s$ includes both environment
+columns and unobserved system multiplicity. Output-optimality occurs
+exactly at $L\le r/2$. For square amplitude tables ($e=n$), one always
+has $L\ge r$, so
+\[
+ E=2n+\frac{r^2}{4(2n-r-s)}.
+\]
+The whole product, $r=n,s=0$, recovers $E=9n/4$; a commutative family
+has $E=2n$.
+
+\section{Random Pauli families are typically near the hardest}\label{sec:random}
+
+The fixed-output classification is not only a collection of exceptional
+examples. A uniformly random subspace usually has small radical.
+The following counting bound is independent of all complexity premises.
+
+\begin{lemma}[Uniform radical tail]\label{lem:radicaltail}
+Let $H$ be uniform among all $h$-dimensional subspaces of a
+$2n$-dimensional nondegenerate symplectic space over $\F_2$.
+For every integer $u\ge1$,
+\begin{equation}\label{eq:radicaltail}
+ \Pr\{\dim\rad(H)\ge u\}
+ \le\min\{1,16\,2^{-u(u-1)/2}\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $0\le k\le m$, the Gaussian binomial coefficient obeys
+\begin{equation}\label{eq:qbinombounds}
+ 2^{k(m-k)}\le\qbinom mk\le4\,2^{k(m-k)}.
+\end{equation}
+Indeed its product formula has normalized factors
+$(1-2^{j-m})/(1-2^{j-k})$. These are at least one.
+For the upper bound the numerator factors are at most one, while
+\[
+ \prod_{\ell\ge1}(1-2^{-\ell})
+ \ge(1-1/2)(1-1/4)
+       \left(1-\sum_{\ell\ge3}2^{-\ell}\right)
+ =9/32>1/4.
+\]
+
+The number of totally isotropic $u$-dimensional subspaces is
+\[
+ I(n,u)=\prod_{j=0}^{u-1}
+          \frac{2^{2n-j}-2^j}{2^u-2^j}
+ \le4\,2^{2nu-(3u^2-u)/2}.
+\]
+The numerator counts successive orthogonal basis vectors outside the
+span already chosen; the denominator counts ordered bases of a fixed
+$u$-space. If $u>n$, this count is zero.
+
+For a fixed isotropic $R$ of dimension $u$, the event
+$R\subseteq\rad(H)$ is exactly $R\subseteq H\subseteq R^\perp$.
+Passing to $R^\perp/R$, it occurs for
+$\qbinom{2n-2u}{h-u}$ possible $H$, with zero possibilities when
+the indices are invalid. If $\dim\rad(H)\ge u$, at least one such
+$R$ exists. A union bound and \eqref{eq:qbinombounds} give
+\[
+ \Pr\{\dim\rad(H)\ge u\}
+ \le I(n,u)\frac{\qbinom{2n-2u}{h-u}}{\qbinom{2n}h}
+ \le16\,2^{-u(u-1)/2},
+\]
+where cancellation of the exponents gives the last expression.
+\end{proof}
+
+\begin{theorem}[Typical complexity at fixed output count]\label{thm:typical}
+Fix $n,e,h$ with $0\le h\le2n$, and let
+$E_{\max}$ denote the largest value of \eqref{eq:mainE} at those
+parameters. If $s=\dim\rad(H)$ and $s_*=h\bmod2$, then
+\begin{equation}\label{eq:typicalloss}
+ 0\le E_{\max}-E(H)\le\frac{s-s_*}{8}\le\frac s8.
+\end{equation}
+For uniform $H$ and every integer $u\ge1$,
+\begin{equation}\label{eq:typicalprob}
+ \Pr\{E_{\max}-E(H)\ge u/8\}
+ \le\min\{1,16\,2^{-u(u-1)/2}\}.
+\end{equation}
+In particular, for pure states with $h=n$, with probability at least
+$1-n^{-c}$ for any fixed $c>0$, the spectral rank is
+\[
+ \arank(T_H)\ge2^{9n/8-O_c(\sqrt{\log n})}.
+\]
+\end{theorem}
+
+\begin{proof}
+Keep $q=n+e$ and $h$ fixed. The derivative computation in
+Theorem~\ref{thm:frontier} applies with $c=q-h$ in place of $n-h$.
+On the curved branch it lies in $[0,1/4]$, and on the output plateau
+it is zero. Thus $E$ is nondecreasing and $1/4$-Lipschitz in $r$.
+The largest feasible $r$ is $r_* =\lfloor h/2\rfloor$, and
+$r_*-r=(s-s_*)/2$. This proves \eqref{eq:typicalloss}.
+The event on the left of \eqref{eq:typicalprob} implies $s\ge u$;
+apply Lemma~\ref{lem:radicaltail}.
+
+Choose $u=O_c(\sqrt{\log n})$ large enough for the tail to be at most
+$n^{-c}$. When $e=0,h=n$, the finite maximum is $9n/8+O(1)$
+by \eqref{eq:Emaxfinite}, including odd $n$. Substitution yields
+the last claim. Small $n$ can be absorbed into the constant.
+\end{proof}
+
+Thus the commuting input-size example at $h=n$ is far from typical.
+Most complete families with that output count have the hardest
+leading exponent, with a loss bounded by
+$2^{O(\sqrt{\log n})}$ rather than by an exponential in $n$.
+
+There is also a uniform constant-factor version. The difference
+$s-s_*$ is even. If $E_{\max}-E(H)>1/2$, then
+\eqref{eq:typicalloss} forces $s-s_*\ge6$ and therefore $s\ge6$.
+The tail bound gives
+\begin{equation}\label{eq:constantprob}
+ \Pr\{E(H)<E_{\max}-1/2\}\le16\cdot2^{-15}=\frac1{2048}.
+\end{equation}
+Thus at least $2047/2048$ of all subspaces of any fixed dimension
+have asymptotic rank within a factor $\sqrt2$ of its largest possible
+value at those parameters.
+
+\section{Every finite-dimensional observable algebra}\label{sec:general}
+
+The Pauli classification has a wider structural form. Let a unital
+$*$-subalgebra of $\Mat_D(\C)$ be displayed in adapted coordinates as
+\begin{equation}\label{eq:generalalgebra}
+ \cA=\bigoplus_{j=1}^t\bigl(\Mat_{d_j}(\C)\otimes I_{m_j}\bigr),
+ \qquad D=\sum_jd_jm_j.
+\end{equation}
+For $X,Y\in\C^{D\times K}$, request all independent coordinates of the
+trace-preserving conditional expectation of $XY^T$ onto $\cA$.
+Equivalently, request each matrix
+\[
+ C_j[u,v]=\sum_{\alpha=1}^{m_j}\sum_{k=1}^K
+ X[(j,u,\alpha),k]Y[(j,v,\alpha),k].
+\]
+Conditional expectation additionally divides by $m_j$ and tensors with
+$I_{m_j}$; these are harmless fixed output transformations. Gram data
+again uses $Y=\overline X$.
+
+\begin{theorem}[One-variable observable-algebra law]\label{thm:general}
+The bilinear tensor of this task is unconditionally
+\begin{equation}\label{eq:generaltensor}
+ T_{\cA,K}\simeq\bigoplus_j\MM(d_j,Km_j,d_j).
+\end{equation}
+Under S, writing $b_j=Km_j$, its exact asymptotic rank is
+\begin{equation}\label{eq:generalrank}
+ \boxed{\quad
+ \arank(T_{\cA,K})
+ =\max_{0\le t\le1}\sum_j d_j^{1+t}b_j^{1-t^2}.
+ \quad}
+\end{equation}
+Let $I=DK=\sum_jd_jb_j$ and $O=\sum_jd_j^2$. Then
+\begin{equation}\label{eq:generalbound}
+ \max(I,O)\le\arank(T_{\cA,K})\le\max(I,O)^{9/8}.
+\end{equation}
+The exponent $9/8$ is sharp. Moreover,
+\begin{equation}\label{eq:commutative}
+ \arank(T_{\cA,K})=I
+ \quad\Longleftrightarrow\quad
+ d_j=1\ \hbox{for all }j
+ \quad\Longleftrightarrow\quad\cA\hbox{ is commutative}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The reshaping proof of Proposition~\ref{prop:reshape} applies with
+different $(d_j,m_j)$ in each block, proving \eqref{eq:generaltensor}.
+Applying S, its objective is
+\[
+ \sum_j(d_jb_j)^{a_1+a_2}(d_j^2)^{a_3}.
+\]
+Interchanging $a_1,a_2$ leaves every summand fixed. Convexity of
+$\cP$ permits replacing these coordinates by their average without
+changing the objective. Set $a_1=a_2=u$, $a_3=v$.
+Since all dimensions are at least one, scaling a feasible nonzero
+point to the boundary cannot decrease the objective. The zero case
+can also be replaced by a boundary point. On this symmetric slice,
+\[
+ D(u,u,v)=\frac{2(u+v)^2}{u+2v}.
+\]
+All its boundary points are parametrized by
+\begin{equation}\label{eq:curve}
+ u=\frac{1-t^2}{2},\qquad v=\frac{t(1+t)}2,
+ \qquad0\le t\le1.
+\end{equation}
+This includes $(u,v)=(1/2,0)$ and $(0,1)$.
+Substituting \eqref{eq:curve} gives \eqref{eq:generalrank}.
+
+At $t=0$ its value is $I$, and at $t=1$ it is $O$, proving the
+lower bound. For the upper bound put
+\[
+ p=1-t^2,\quad z=(t+t^2)/2,\quad
+ w=p+z=1+t(1-t)/2\in[1,9/8].
+\]
+Write $A_j=d_jb_j$, $B_j=d_j^2$. The summand is $A_j^pB_j^z$.
+After normalizing $a_j=A_j/I$, $b'_j=B_j/O$, H\"older gives
+\[
+ \sum_j a_j^{p/w}(b'_j)^{z/w}\le1.
+\]
+The endpoint cases $p=0$ or $z=0$ follow directly. Since $w\ge1$,
+\[
+ \sum_j a_j^p(b'_j)^z
+ \le\left(\sum_j a_j^{p/w}(b'_j)^{z/w}\right)^w\le1.
+\]
+Therefore the objective is at most
+$I^pO^z\le\max(I,O)^{9/8}$.
+A single block $d=b>1$ attains $d^{9/4}$ at $t=1/2$,
+so the exponent is sharp.
+
+If every $d_j=1$, the objective is
+$\sum_jb_j^{1-t^2}\le\sum_jb_j=I$.
+Conversely, its derivative at $t=0$ is
+$\sum_jd_jb_j\log d_j$, which is strictly positive if any $d_j>1$.
+Then the maximum strictly exceeds $I$. The final equivalence is
+immediate from \eqref{eq:generalalgebra}.
+\end{proof}
+
+For equal Pauli blocks, \eqref{eq:generalrank} becomes
+\[
+ \arank(T_H)=\max_{0\le t\le1}2^{q+rt-Lt^2}.
+\]
+Its maximizer is $t=\min\{1,r/(2L)\}$ for $L>0$, with the obvious
+endpoint interpretation for $L=0$. This is a second derivation of
+\eqref{eq:mainE}.
+
+\begin{remark}[The coordinate cost matters]\label{rem:basis}
+Theorem~\ref{thm:general} is a tensor and asymptotic-rank theorem.
+An arbitrary dense unitary that places an observable algebra into
+\eqref{eq:generalalgebra} can be expensive to apply. We do not assert
+that its cost is bounded by \eqref{eq:generalrank}. A claim of the same
+full arithmetic exponent needs adapted input coordinates or an
+efficient supplied basis transformation. Pauli algebras have precisely
+this additional property through Lemma~\ref{lem:normal}.
+\end{remark}
+
+\section{Relation to existing work and what is new}\label{sec:novelty}
+
+The standard ingredients are the binary symplectic description of
+Paulis and Clifford synthesis~\cite{dehaene}, the reshaping identity for
+partial traces and Gram products, and the efficient Pauli/Walsh basis
+conversion~\cite{georges}. Fast computation of the full Pauli table
+from a pure state is also prior work: Sierant, Vall\`es-Muns, and
+Garcia-Saez compute the relevant full-table quantities in
+$O(n4^n)$ time using Hadamard transforms~\cite{sierant}.
+Our full-table endpoint $h=2n$ is consistent with that algorithm.
+
+The new deduction here is the complete complexity classification for
+\emph{every binary Pauli subspace} in the dense amplitude model,
+together with a matching lower bound, the fixed-output best/worst
+frontier, the exact rounded and limiting output thresholds, the
+universal sharp $9/8$ bound, and the random-subspace theorem. The
+general-algebra theorem adds a one-variable rank formula involving
+representation multiplicities, not merely the degrees of its simple
+algebra factors.
+
+The source package on asymptotic sums already studies multiplication
+\emph{inside} a semisimple algebra and heterogeneous matrix batches
+\cite{sumformula}. Here the inputs are ambient amplitude tables and
+the output is a projection of their product; even unobserved
+multiplicities contribute the inner dimension $Km_j$.
+The ProveIt packages on scalar Gram statistics and low-rank matrix
+products are related, but their problem statements do not classify
+these observable families~\cite{scalargram,lowrank}.
+
+A targeted scan of the 237-package snapshot, including its
+\texttt{web} directory, and searches of the primary literature did
+not locate this combined statement. That supports presenting it as a
+new result of this investigation; it does not certify worldwide
+priority or replace external mathematical review. The full proofs of
+the new implications are in this manuscript. No complete Lean
+formalization is claimed.
+
+\section{Reproducibility, checks, and scope}\label{sec:checks}
+
+The companion \texttt{code/verify.py} uses only Python's standard
+library. Every matrix identity is checked using Gaussian integer
+pairs; every exponent calculation uses exact rational fractions.
+The recorded run passed:
+\begin{itemize}[leftmargin=1.5em]
+\item all $2{,}897$ subspaces of $\F_2^2,\F_2^4,\F_2^6$, checking
+symplectic normal-form invariants;
+\item $102$ canonical rectangular reductions, comprising $2{,}544$
+individual Pauli moment identities, and $102$ full matrix polarization
+identities;
+\item $57$ Clifford-conjugated cases with $591$ individual moment
+comparisons;
+\item $73{,}100$ exact exponent cases and $15{,}600$ rounded-threshold
+cases.
+\end{itemize}
+These checks test signs, index conventions, degenerate cases, and
+the rational algebra of the formulas. The proofs establish their
+general validity. The checks do not verify R or S and do not implement
+their fast algorithms. The random-subspace counting formula is
+independently checked by the additional script and report supplied
+with this paper.
+
+The bundle includes the LaTeX source, compiled PDF, plotting code and
+figure, exact verification scripts and reports, a source manifest
+with pinned repository hashes, a proof audit, and a formalization
+plan. Building the paper uses a standard TeX installation; running the
+main exact checks requires no third-party Python package.
+
+The mathematically material boundaries are the explicit dense input,
+the entire subgroup output, exact scalar computation, the retained
+normalizer, and the accepted rectangular exponent. Query access to a
+quantum state, sparse or circuit descriptions of amplitudes,
+approximate expectations, finite-precision stability, and Boolean
+bit complexity are separate questions.
+
+\appendix
+\section{Reference algorithm and a polarization identity}
+
+An implementable reduction to rectangular products is:
+\begin{enumerate}[leftmargin=1.8em]
+\item Compute the binary commutation matrix of a basis of $H$ and its
+rank. Use symplectic elimination to determine $r,s$ and a Clifford
+normalization, tracking output signs.
+\item Apply the Clifford circuit to each of the $K$ amplitude columns.
+Retain the known scaling if unnormalized Hadamards are used.
+\item For each $b\in\F_2^s$, reshape to a
+$2^r\times2^{n+e-r-s}$ matrix $X_b$ and compute
+$C_b=X_bX_b^\dagger$.
+\item Apply the Pauli basis conversion in the matrix coordinates and
+the Walsh transform in $b$. Restore the original Pauli labels and
+signs, and remove the known scaling.
+\end{enumerate}
+
+For arbitrary rectangular $A,B$, exact complex polarization gives
+\begin{align*}
+ 4AB^\dagger={}&(A+B)(A+B)^\dagger-(A-B)(A-B)^\dagger\\
+ &+i(A+iB)(A+iB)^\dagger-i(A-iB)(A-iB)^\dagger.
+\end{align*}
+It provides an alternative constant-overhead reduction from product
+data to Gram data. The jet proof in Section~\ref{sec:complexity} is
+stronger for local promises, because it does not require evaluating
+these four matrices outside the promised open set.
+
+\section{Formalization plan}
+
+A formal development can isolate the accepted exponent theorem as one
+explicit premise. The finite-dimensional bridge has the following
+independent stages.
+\begin{enumerate}[leftmargin=1.8em]
+\item Define Pauli labels, the alternating form over $\F_2$, and the
+radical. Prove symplectic splitting and the constraints on $r,s$.
+\item Define \eqref{eq:blockproduct} as finite sums on product index
+types. Prove its equivalence to the moment map by reindexing and
+Walsh character orthogonality. Record invertible input and output
+linear maps, not just equality of numerical examples.
+\item Establish the tensor equivalence \eqref{eq:main_tensor}; invoke
+the explicit imported R premise and identical direct-sum spectral
+identity. Derive the piecewise exponent using ordered-field algebra.
+\item Formalize the finite-grid upper uniformity separately from
+finite tensor identities. Formalize quadratic jet extraction as a
+finite induction on a straight-line path; retain the analytic
+open-branch argument as a separately named lemma.
+\item Prove the feasible-rank frontier, rounded threshold, universal
+$9/8$ inequality, Gaussian-binomial bounds, and the isotropic-space
+union bound.
+\end{enumerate}
+The supplied code is an executable reference for steps 1--3 and the
+finite rational formulas, not a substitute for these proof obligations.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{catalog} V. Reshetnikov, \emph{ProveIt theorem catalog}.\newline
+Snapshot: \sourcecommit.\newline
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/fd0f1f837d3f58095dd00516cfc3b77aeb063260/docs/theorems}{Pinned catalog}, including
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/fd0f1f837d3f58095dd00516cfc3b77aeb063260/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{web entry 379, scope and exact-exponent declarations}.
+
+\bibitem{inputledger} \emph{Imported input R}, source ledger in
+\texttt{asymptotic\_sum\_formula}, December 1, 2026.\newline
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/fd0f1f837d3f58095dd00516cfc3b77aeb063260/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/IMPORTED_INPUT.md}{Pinned input ledger}.
+The linked upstream scope and proof development use OpenAI/math commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+
+\bibitem{sumformula} Claude (Anthropic),
+\emph{The exact asymptotic sum formula for matrix multiplication},
+research package prepared for V. Reshetnikov, December 1, 2026.
+Theorems \texttt{thm:inputR}, \texttt{thm:C}, and Appendix A.\newline
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/fd0f1f837d3f58095dd00516cfc3b77aeb063260/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Pinned LaTeX source}.
+
+\bibitem{dehaene} J. Dehaene and B. De Moor,
+\emph{The Clifford group, stabilizer states, and linear and quadratic
+operations over GF(2)}, Physical Review A \textbf{68}, 042318 (2003).
+\href{https://arxiv.org/abs/quant-ph/0304125}{arXiv:quant-ph/0304125};
+\href{https://doi.org/10.1103/PhysRevA.68.042318}{doi:10.1103/PhysRevA.68.042318}.
+
+\bibitem{georges} T. N. Georges, B. K. Berntson, C. S\"underhauf,
+and A. V. Ivanov, \emph{Pauli decomposition via the fast Walsh--Hadamard
+transform}, New Journal of Physics \textbf{27}, 033004 (2025).
+\href{https://arxiv.org/abs/2408.06206}{arXiv:2408.06206};
+\href{https://doi.org/10.1088/1367-2630/adb44d}{doi:10.1088/1367-2630/adb44d}.
+
+\bibitem{sierant} P. Sierant, J. Vall\`es-Muns, and A. Garcia-Saez,
+\emph{Computing quantum magic of state vectors}, Quantum \textbf{10},
+2059 (2026). \href{https://arxiv.org/abs/2601.07824}{arXiv:2601.07824};
+\href{https://doi.org/10.22331/q-2026-04-10-2059}{doi:10.22331/q-2026-04-10-2059}.
+
+\bibitem{scalargram} \emph{One scalar retains matrix-multiplication
+cost}, ProveIt package \texttt{scalar\_matrix\_complexity\_2026-12-01}.\newline
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/fd0f1f837d3f58095dd00516cfc3b77aeb063260/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01}{Pinned package}.
+
+\bibitem{lowrank} \emph{The exact complexity of low-rank matrix
+products}, ProveIt package \texttt{low\_rank\_product\_research},
+December 2, 2026.\newline
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/fd0f1f837d3f58095dd00516cfc3b77aeb063260/docs/theorems/packages/theoretical-computer-science/low_rank_product_research}{Pinned package}.
+\end{thebibliography}
+\end{document}

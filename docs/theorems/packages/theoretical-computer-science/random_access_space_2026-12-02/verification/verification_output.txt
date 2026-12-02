@@ -1,0 +1,37 @@
+== Check 1: the history identity, literally, as a sum over all Y in {0,1}^g (char 2)
+   51 machines x 2 caps, 234 history vertices, 3358464 patterns Y enumerated; exactly one accepted at every vertex
+   negative control (compare decoded records instead of bit strings): uniqueness fails at 22 of 26 vertices, as expected
+== Check 2: word RAMs; evaluation from base words and local maps only
+   pointer-chase   T= 180 sigma= 43  ok
+   insertion-sort  T= 700 sigma= 56  ok
+   sort-short-cap  T= 150 sigma= 54  ok
+   1245 perturbed guesses, 1245 rejected
+== Check 3: weights.  Exact longest weighted path equals nE*(R+g+1)-1; and the
+            parameter arithmetic of Theorem 4.1
+   closed form confirmed on the grid (exact/[nE(R+g+2)] at most 0.997)
+   (E+1)sigma <= d, k sigma <= d, E >= m/2, nE E >= Vhat and
+   W <= 6 sigma^1.5 Vhat/sqrt(d) + 2 sqrt(sigma d): all hold on the grid
+== Check 4: the shift lemma in dimension two (single head on Z^2)
+   uniform  T=20000 b=  5: best offset has  3859 page switches <= T/b = 4000
+   uniform  T=20000 b= 16: best offset has  1039 page switches <= T/b = 1250
+   uniform  T=20000 b= 40: best offset has   302 page switches <= T/b = 500
+   biased   T=20000 b=  5: best offset has  3977 page switches <= T/b = 4000
+   biased   T=20000 b= 16: best offset has  1199 page switches <= T/b = 1250
+   biased   T=20000 b= 40: best offset has   444 page switches <= T/b = 500
+== Check 5: exponents.  Balance of  d + V/sqrt(d)  (logarithmic factors dropped)
+   model                                   V       d        space exponent   earlier
+   word RAM / any single-access machine   T       T^(2/3)  2/3 = 0.6667     1 (up to logs)
+   single head, dimension 1               T/b     b^1      2/5 = 0.4000   0.5000 = 1-1/(D+1)
+   single head, dimension 2               T/b     b^2      4/8 = 0.5000   0.6667 = 1-1/(D+1)
+   single head, dimension 3               T/b     b^3      6/11 = 0.5455   0.7500 = 1-1/(D+1)
+   single head, dimension 4               T/b     b^4      8/14 = 0.5714   0.8000 = 1-1/(D+1)
+   single head, dimension 5               T/b     b^5      10/17 = 0.5882   0.8333 = 1-1/(D+1)
+   single head, dimension 6               T/b     b^6      12/20 = 0.6000   0.8571 = 1-1/(D+1)
+   ('earlier' = exponent of the multitape D-dimensional bound of Williams 2025;
+    for D = 1 the one-tape bound 2/5 of the imported manuscript is recovered.)
+== Check 6: toy register procedure for the imported lemma (see catalytic_toy.py)
+   108 runs on 54 random word graphs over GF(8), d = 2, with arbitrary predicates
+   (unique accepted guess only at the semantic arguments): contract holds from arbitrary registers;
+   largest suspended weight equals W(V) in every run
+
+elapsed 70.2s;  failures: 0

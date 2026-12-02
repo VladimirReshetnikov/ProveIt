@@ -1,0 +1,782 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{xcolor}
+\definecolor{MidnightBlue}{HTML}{18324F}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{enumitem}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathcal T}
+\newcommand{\Spec}{\mathcal X}
+\newcommand{\rate}{\mathcal R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ep}{\mathsf{EP}}
+\newcommand{\dom}{\succeq}
+\newcommand{\adom}{\gtrsim}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sgn}{sgn}
+\title{\vspace{-1em}\bfseries Hard asymptotic tensor conversion\\
+\large An exact cube formula, sparse coNP-hardness,\\
+and identical data across every bipartition}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the catalogued Euclidean spectral-price theorem, we determine the
+entire asymptotic conversion order and the exact unassisted conversion rates
+for direct sums of binary-wire stars with an additional anchor party.
+For nonnegative integer polynomials \(p,q\) with constant coefficients at least
+two, the rate is exactly
+\(\min_{t\in[1,2]^n}\log p(t)/\log q(t)\).
+This turns tensor conversion into polynomial comparison on a cube.
+We give a polynomial-time reduction from positive one-in-three satisfiability
+showing coNP-hardness even for explicit sparse zero--one tensors made of
+direct sums of at most four binary wires per summand.
+Every bipartition rank strictly favors the source in all instances.
+A degree-six modification makes every bipartition rank identical and every
+bipartition linearly isomorphic, while deciding whether the asymptotic rate
+equals one remains coNP-hard. The reduction has an explicit inverse-polynomial
+rate gap, so appropriately accurate additive rate approximation is NP-hard.
+The number of parties grows with the input; no fixed-three-party hardness
+claim is made. The asymptotic comparison theorem is an imported source input,
+and the new reductions are proved in full.
+\end{abstract}
+
+\section{Main conclusions and their scope}
+
+The source catalog contains qualitative constructions in which all proper
+groupings of a tensor conceal its asymptotic conversion order.
+The package \emph{Universal asymptotic tensor orders invisible under every
+proper grouping} gives a general polynomial-positivity construction and
+explicitly asks for the computational complexity of its positivity
+condition \cite{order}. We address that question with polynomial-size
+input descriptions, explicit sparse tensors, and a quantitative rate gap.
+The decisive observation is that a star of independently weighted wires,
+with one additional anchor party, realizes the full cube of possible
+spectral wire values.
+
+The three principal results are:
+\begin{enumerate}
+\item An exact formula for all unassisted asymptotic conversion rates between
+star-wire polynomial tensors (Theorem~\ref{thm:cube-rate}).
+\item coNP-hardness of asymptotic domination for explicit sparse zero--one
+tensors whose summands contain at most four binary wires, despite strict
+domination of the target at every flattening (Theorem~\ref{thm:hard}).
+\item coNP-hardness with \emph{equal} ranks and linear-isomorphic tensors at
+every bipartition, together with inverse-polynomial approximation hardness
+for the global rate (Theorem~\ref{thm:balanced}).
+\end{enumerate}
+
+These statements concern the complexity of deciding or approximating an
+asymptotic resource conversion. They do not assert a new matrix-multiplication
+exponent. Tensor order is part of the input. Sparse encoding matters:
+listing every entry of an array with a growing number of factors would be
+exponentially longer. Every hardness construction below nevertheless has
+only polynomially many explicitly listed nonzero entries, all equal to one.
+
+The claimed Euclidean theorem is accepted as requested. Its independent
+verification is not part of this note. The rest of the proofs do not require
+the catalogued disproof of ETH, the exact rectangular multiplication
+exponents, or a numerical approximation assumption.
+
+\section{Tensor conventions and the two source inputs}
+\label{sec:setup}
+
+Fix an arbitrary field \(\F\), and a finite party set \(J\) of cardinality
+at least three. A tensor has one finite-dimensional vector space at each
+party. Write \(S\dom T\) if a linear map at each party takes \(S\) to \(T\).
+Products are partywise Kronecker products. In \(S\oplus T\), both tensors
+occupy separate blocks at \emph{every} party. The nonzero scalar tensor,
+with one-dimensional factors everywhere, is denoted by \(\one\). The full
+diagonal is
+\[
+ \Delta_J(b)=\bigoplus_{h=1}^{b}\one
+ =\sum_{h=1}^{b}\bigotimes_{j\in J}e_h .
+\]
+Our arrows therefore run from the source resource to its output.
+
+\begin{definition}[Rate and assisted asymptotic domination]
+For nonzero \(S,T\), define
+\[
+ \rate(S\to T)=
+ \sup\left\{\lim_{\ell\to\infty}\frac{b_\ell}{a_\ell}:
+ a_\ell\to\infty,\quad
+ S^{\otimes a_\ell}\dom T^{\otimes b_\ell}\right\}.
+\]
+Here \(a_\ell\) are positive integers and \(b_\ell\) are nonnegative
+integers; the supremum is over sequences for which the displayed limit exists.
+Write \(S\adom T\) if there are positive integers \(h_N\) with
+\(\log h_N=o(N)\) such that
+\[
+ \Delta_J(h_N)\otimes S^{\otimes N}\dom T^{\otimes N}.
+\]
+Thus \(S\adom T\) permits a subexponential full-diagonal overhead.
+\end{definition}
+
+A spectral point \(f\in\Spec_J(\F)\) preserves zero and one, is additive
+under direct sums, multiplicative under tensor products, and monotone under
+restriction. It satisfies \(f(\Delta_J(b))=b\). A nonzero tensor has
+\(f(T)\ge1\). Matrix rank after any nontrivial bipartition of \(J\) is a
+spectral point. Consequently, whenever \(f(T)>1\),
+\begin{equation}\label{eq:rate-upper}
+ \rate(S\to T)\le \frac{\log f(S)}{\log f(T)}.
+\end{equation}
+All logarithms in rate ratios may use any common base; estimates below use
+natural logarithms.
+
+\paragraph{Input E: Euclidean prices.}
+Theorem 1.1 of the pinned OpenAI manuscript \cite{euclid}, as catalogued in
+ProveIt's \texttt{web} directory \cite{web}, supplies a spectral point for
+every finite Euclidean placement. For a binary wire \(E_{ij}\), its value is
+\begin{equation}\label{eq:EP}
+ f_x(E_{ij})=2^{\|x_i-x_j\|/W(x)},
+\end{equation}
+where \(W(x)\) is the normalized mean width of the convex hull and a segment
+has its ordinary length as width. Repeated sites are interpreted by
+grouping the coincident parties. Alternatively, all arguments below can use
+distinct placements and continuity.
+
+\paragraph{Input S: spectral comparison.}
+We use Strassen's asymptotic comparison theorem:
+\begin{equation}\label{eq:duality}
+ S\adom T \quad\Longleftrightarrow\quad
+ f(S)\ge f(T)\quad\hbox{for every }f\in\Spec_J(\F).
+\end{equation}
+The strict form recorded in the source is also useful:
+if \(f(X)<f(Y)\) at every spectral point, there is an integer \(K\ge1\),
+independent of \(N\), such that
+\begin{equation}\label{eq:strict}
+ \Delta_J(K)\otimes Y^{\otimes N}\dom X^{\otimes N}
+ \qquad(N\ge1).
+\end{equation}
+This is Lemma 2.2, \texttt{lem:spectral-comparison}, in the pinned
+\texttt{prices.tex} source \cite{prices}; see also the general account
+\cite{wz}. The comparison theorem supplies existence of the local maps.
+It does not supply an efficient algorithm constructing them.
+
+\section{The complete cube of star-wire values}
+\label{sec:cube}
+
+Use the party set
+\[
+ J_n=\{0,1,\ldots,n,\ast\},\qquad n\ge1.
+\]
+The party \(0\) is a hub; party \(\ast\) is an anchor. For \(1\le i\le n\),
+let \(E_i=E_{0i}(2)\). It has a binary identity matrix at parties \(0,i\)
+and one-dimensional factors at every other party.
+
+For \(a=(a_1,\ldots,a_n)\in\N^n\), put
+\[
+ G_a=\bigotimes_{i=1}^n E_i^{\otimes a_i}.
+\]
+Given \(p(t)=\sum_a c_a t^a\in\N[t_1,\ldots,t_n]\), define
+\begin{equation}\label{eq:tensor-poly}
+ \T(p)=\bigoplus_a\bigoplus_{h=1}^{c_a}G_a.
+\end{equation}
+The integer \(c_a\) counts separate blocks. It is never interpreted as a
+scalar coefficient in \(\F\). All nonzero tensor entries in this construction
+equal one, in every characteristic. Spectral additivity and multiplicativity
+give
+\begin{equation}\label{eq:evaluation}
+ f(\T(p))=p\bigl(f(E_1),\ldots,f(E_n)\bigr).
+\end{equation}
+
+\begin{lemma}[The star projection of the spectrum is a cube]\label{lem:cube}
+For every field \(\F\),
+\[
+ \left\{\bigl(f(E_1),\ldots,f(E_n)\bigr):
+ f\in\Spec_{J_n}(\F)\right\}=[1,2]^n.
+\]
+Distinct collinear Euclidean placements already realize a dense subset
+of this cube.
+\end{lemma}
+\begin{proof}
+A wire restricts to \(\one\) and is a restriction of \(\Delta_{J_n}(2)\),
+so \(1\le f(E_i)\le2\).
+
+Conversely, choose arbitrary \(t_i\in[1,2]\). Place the hub at \(0\), the
+anchor at \(1\), and party \(i\) at \(x_i=\log_2 t_i\) on the real line.
+The convex hull is exactly \([0,1]\), of width one.
+Equation~\eqref{eq:EP} therefore gives \(f_x(E_i)=2^{x_i}=t_i\)
+simultaneously. The anchor is what fixes the normalization while all
+star coordinates vary independently.
+
+If one uses only the distinct-site formulation of Input E, take all \(t_i\)
+distinct and in \((1,2)\). These vectors are dense in the cube. The spectrum
+is compact in the topology of pointwise convergence, and the displayed
+projection is continuous, so its image is closed. Hence it contains the
+whole cube. Compactness is also recalled in \cite{prices}; each tensor
+coordinate lies in \([0,\rank(T)]\), and the spectral axioms are closed.
+\end{proof}
+
+\begin{theorem}[Exact order and exact unassisted rate]\label{thm:cube-rate}
+Let \(p,q\in\N[t_1,\ldots,t_n]\) have constant coefficients at least two.
+Then, over every field,
+\begin{equation}\label{eq:main-rate}
+ \boxed{\displaystyle
+ \rate(\T(p)\to\T(q))=
+ \min_{t\in[1,2]^n}\frac{\log p(t)}{\log q(t)}.}
+\end{equation}
+In particular, the following are equivalent:
+\begin{enumerate}
+\item \(\T(p)\adom\T(q)\);
+\item \(\rate(\T(p)\to\T(q))\ge1\);
+\item \(p(t)\ge q(t)\) for every \(t\in[1,2]^n\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Both polynomials are at least two throughout the cube. The logarithmic
+ratio is thus continuous on a compact set and has a positive minimum
+\(\rho\). Lemma~\ref{lem:cube}, equation~\eqref{eq:evaluation}, and
+\eqref{eq:rate-upper} give the upper bound \(\rate\le\rho\).
+
+Fix a positive rational \(b/a<\rho\), where \(a,b\) are positive integers.
+Every spectral point satisfies
+\[
+ f(\T(p))^a>f(\T(q))^b.
+\]
+Input S, applied to \(Y=\T(p)^{\otimes a}\) and
+\(X=\T(q)^{\otimes b}\), provides a fixed \(K\) such that
+\[
+ \Delta_{J_n}(K)\otimes\T(p)^{\otimes aN}
+ \dom\T(q)^{\otimes bN}\qquad(N\ge1).
+\]
+Because the constant coefficient of \(p\) is at least two,
+\(\T(p)\dom\Delta_{J_n}(2)\). If
+\(c=\lceil\log_2 K\rceil\), then
+\(\T(p)^{\otimes c}\dom\Delta_{J_n}(K)\).
+Therefore
+\[
+ \T(p)^{\otimes(aN+c)}\dom\T(q)^{\otimes bN}.
+\]
+The ratios tend to \(b/a\). Letting these rationals approach \(\rho\)
+proves the lower bound. The equivalence with the assisted preorder follows
+from \eqref{eq:duality}, \eqref{eq:evaluation}, and Lemma~\ref{lem:cube}.
+No cancellation of an exactly returned catalyst is used in the construction
+of the lower bound.
+\end{proof}
+
+\begin{corollary}[An effective algebraic decision problem]\label{cor:real}
+For nonnegative polynomials supplied by their sparse coefficient lists,
+deciding \(\T(p)\adom\T(q)\) is equivalent to nonnegativity of \(p-q\)
+on \([1,2]^n\). It is decidable by real quantifier elimination.
+Its complement belongs to \(\exists\R\), since it is expressed by
+\[
+ \exists t_1,\ldots,t_n:
+ \quad 1\le t_i\le2\ (1\le i\le n),\quad p(t)<q(t).
+\]
+For a positive rational threshold \(a/b\), the condition
+\(\rate(\T(p)\to\T(q))\ge a/b\) is equivalently
+\(p(t)^b-q(t)^a\ge0\) throughout the cube.
+\end{corollary}
+Arithmetic circuits with auxiliary variables can express powers by repeated
+squaring when exponents are given in binary. The decidability claim is for
+this specified polynomial-tensor class, not for arbitrary tensors.
+We claim neither coNP membership nor co\(\exists\R\)-hardness.
+
+\section{A quartic reduction with a uniform real gap}
+\label{sec:quartic}
+
+We reduce from positive one-in-three satisfiability. Its input is a list
+of triples of Boolean variables, with the requirement that each triple
+contain exactly one true occurrence. The associated relation is
+\(\{100,010,001\}\); satisfiability for this relation is NP-complete
+\cite{schaefer,gopalan}. Repeated variables can be allowed, though they are
+not needed for the usual hard subclass.
+
+Let \(\Phi\) have \(n\ge1\) variables and \(m\) triples. Set \(N_0=n+m\).
+Represent true by \(+1\) and false by \(-1\). Define
+\begin{equation}\label{eq:penalty}
+ Q_\Phi(u)=16\sum_{i=1}^n(u_i^2-1)^2+
+ \sum_{(i,j,k)\in\Phi}(u_i+u_j+u_k+1)^2.
+\end{equation}
+The summation over triples respects occurrences.
+
+\begin{lemma}[Gap on all of real space]\label{lem:gap}
+If \(\Phi\) is satisfiable, then \(Q_\Phi(s)=0\) at a satisfying
+\(s\in\{-1,1\}^n\). If \(\Phi\) is unsatisfiable, then
+\[
+ Q_\Phi(u)\ge1\qquad\hbox{for every }u\in\R^n.
+\]
+\end{lemma}
+\begin{proof}
+At a satisfying Boolean assignment, every variable square vanishes and
+each triple has sum \(-1\), proving the first assertion.
+
+For the second, if \(|u_i^2-1|\ge1/4\) for some \(i\), the corresponding
+weighted square is at least one. Otherwise every \(u_i\ne0\), and for
+\(s_i=\sgn(u_i)\),
+\[
+ |u_i-s_i|=\frac{|u_i^2-1|}{|u_i|+1}<\frac14.
+\]
+The Boolean assignment \(s\) violates some triple. In that triple
+\(s_i+s_j+s_k+1\) is a nonzero even integer, hence has absolute value at
+least two. The corresponding real expression differs by less than
+\(3/4\), so its absolute value exceeds \(5/4\). Its square alone exceeds
+one. This covers every real \(u\).
+\end{proof}
+
+Move the Boolean points into the interior of the spectral cube by setting
+\begin{equation}\label{eq:P}
+ P_\Phi(t)=2Q_\Phi(4t_1-6,\ldots,4t_n-6)-1
+ =P_\Phi^+(t)-P_\Phi^-(t),
+\end{equation}
+where \(P_\Phi^+,P_\Phi^-\) have nonnegative integer coefficients with
+disjoint monomial supports. They are obtained by separating signs after
+collecting coefficients over \(\Z\).
+For an integer polynomial \(P=\sum_a c_a t^a\), write
+\(\|P\|_1=\sum_a|c_a|\), and put \(L=\|P_\Phi\|_1\).
+
+\begin{lemma}[Degree and coefficient mass]\label{lem:size}
+The polynomial \(P_\Phi\) has degree at most four and
+\begin{equation}\label{eq:L}
+ L\le313632\,n+1682\,m+1.
+\end{equation}
+Its sparse coefficient list is computable in polynomial time.
+\end{lemma}
+\begin{proof}
+The transformed variable penalty is
+\[
+ ((4t-6)^2-1)^2=(16t^2-48t+35)^2,
+\]
+whose coefficient \(\ell^1\)-norm is at most \(99^2=9801\).
+Its factor in \(P_\Phi\) is \(32\), giving \(313632\) per variable.
+A transformed triple penalty is
+\[
+ (4t_i+4t_j+4t_k-17)^2,
+\]
+of coefficient norm at most \(29^2=841\), even if indices repeat.
+Its factor is two. Finally account for the constant \(-1\).
+Each displayed summand expands into a constant number of monomials,
+so collecting coefficients is polynomial-time.
+\end{proof}
+
+Define the source and target
+\begin{equation}\label{eq:ST}
+ S_\Phi=\T(2+P_\Phi^+),\qquad
+ T_\Phi=\T(2+P_\Phi^-),\qquad B=2+16L.
+\end{equation}
+For every \(t\in[1,2]^n\),
+\begin{equation}\label{eq:bound}
+ 2\le 2+P_\Phi^\pm(t)\le B,
+\end{equation}
+because a monomial of degree at most four has value at most sixteen.
+
+\begin{theorem}[Sparse coNP-hardness despite all flattenings]\label{thm:hard}
+Assume Input E and spectral comparison. The map
+\(\Phi\mapsto(S_\Phi,T_\Phi)\) is a polynomial-time reduction satisfying,
+over every field,
+\begin{align}
+ \Phi\ \hbox{unsatisfiable}
+ &\quad\Longleftrightarrow\quad S_\Phi\adom T_\Phi
+ \quad\Longleftrightarrow\quad\rate(S_\Phi\to T_\Phi)\ge1, \label{eq:hard-equiv}\\
+ \Phi\ \hbox{unsatisfiable}
+ &\quad\Longrightarrow\quad\rate(S_\Phi\to T_\Phi)\ge1+B^{-2},\label{eq:gap-yes}\\
+ \Phi\ \hbox{satisfiable}
+ &\quad\Longrightarrow\quad\rate(S_\Phi\to T_\Phi)\le1-B^{-2}.\label{eq:gap-no}
+\end{align}
+The tensors have \(n+2\) parties and zero--one entries. Each is a direct
+sum of \(O(n+m)\) star tensors with at most four binary wires per summand.
+Each tensor has \(O(n+m)\) nonzero entries and local dimensions
+\(O(n+m)\). Nevertheless, for \emph{every} nontrivial bipartition \(A\mid A^c\),
+\begin{equation}\label{eq:strict-cuts}
+ \rank_A(S_\Phi)-\rank_A(T_\Phi)\ge288n-1>0.
+\end{equation}
+Consequently assisted asymptotic domination and the unassisted rate-one
+threshold are coNP-hard on this explicit sparse class.
+\end{theorem}
+\begin{proof}
+If \(\Phi\) is unsatisfiable, Lemma~\ref{lem:gap} gives
+\(P_\Phi(t)\ge1\) throughout the cube, indeed throughout real space.
+If it is satisfiable with assignment \(s\), choose
+\[
+ t_i=(s_i+6)/4=
+ \begin{cases}5/4&s_i=-1,\\7/4&s_i=1.\end{cases}
+\]
+Then \(P_\Phi(t)=-1\). Theorem~\ref{thm:cube-rate} proves
+\eqref{eq:hard-equiv}.
+
+For the quantitative gaps, write \(p=2+P_\Phi^+\), \(q=2+P_\Phi^-\).
+In the unsatisfiable case \(p\ge q+1\), with \(p,q\le B\).
+The elementary inequality
+\(\log(1+z)\ge z/(1+z)\) for \(z\ge0\) gives
+\[
+ \frac{\log p}{\log q}-1
+ \ge\frac{\log(1+1/q)}{\log q}
+ \ge\frac{1}{B\log B}\ge B^{-2}.
+\]
+Minimize on the cube. At the satisfying witness, \(q=p+1\), whence
+\[
+ 1-\frac{\log p}{\log q}
+ =\frac{\log(1+1/p)}{\log q}
+ \ge\frac{1}{B\log B}\ge B^{-2}.
+\]
+This proves the two gaps.
+
+For a monomial of degree \(d\le4\), the graph tensor \(G_a\) has exactly
+\(2^d\le16\) nonzero entries. Its local dimensions are at most sixteen.
+All entries are one: the independent wire labels determine distinct basis
+tuples. A direct sum preserves disjoint supports. Thus each tensor in
+\eqref{eq:ST} has at most \(L+2\) branches and at most \(16(L+2)\)
+nonzero entries and local dimensions. This is an explicit polynomial-size
+sparse output, not merely an arithmetic-circuit description.
+
+Finally a cut-rank spectral point takes \(E_i\) to \(2\) if the cut separates
+\(0\) and \(i\), and to \(1\) otherwise. Hence \(u_i=4t_i-6\) equals
+\(-2\) or \(2\). Every variable contribution in \(Q_\Phi\) is then
+\(16(4-1)^2=144\), and the remaining squares are nonnegative.
+Equation~\eqref{eq:evaluation} gives \eqref{eq:strict-cuts}.
+The reduction sends unsatisfiable formulas to yes-instances, which is the
+coNP-hard orientation.
+\end{proof}
+
+\paragraph{Encoding size.}
+List the local dimensions and every nonzero basis tuple with its value one.
+There are \(O(n+m)\) tuples, each with \(n+2\) indices of
+\(O(\log(n+m+2))\) bits. The total length is
+\[
+ O\bigl(n(n+m)\log(n+m+2)\bigr).
+\]
+The constants in \eqref{eq:L} are deliberately elementary; they are not
+optimization claims. Binary coefficients in the polynomial construction
+can be expanded into separate branches in polynomial time because their
+total mass is linear in \(n+m\).
+The parameter \(L\) is also recoverable from the tensor formats:
+the anchor is inactive in every monomial branch, so
+\(L=\dim(S_\Phi)_\ast+\dim(T_\Phi)_\ast-4\).
+Thus the accuracy parameter below can be computed from the stated tensor
+input, without a hidden satisfying assignment or a polynomial expansion.
+
+\begin{corollary}[Inverse-polynomial approximation hardness]\label{cor:approx}
+A polynomial-time procedure that, on the tensors of
+Theorem~\ref{thm:hard}, approximates the unassisted rate with additive error
+at most \(1/(3B^2)\) would decide positive one-in-three satisfiability in
+polynomial time. Thus this inverse-polynomial accuracy task is NP-hard
+under a polynomial-time one-call reduction.
+\end{corollary}
+The assertion does not give an unconditional exponential-time lower bound;
+it makes the usual consequence that such an approximation algorithm would
+imply \(\mathsf P=\mathsf{NP}\).
+
+\section{Identical bipartitions with a hard global rate}
+\label{sec:balanced}
+
+The previous tensors pass every flattening test with a large strict margin.
+A short extra factor makes all those tests agree exactly. Define
+\begin{equation}\label{eq:mask}
+ D_\square(t)=\sum_{i=1}^n(t_i-1)(2-t_i)
+ =-\sum_i t_i^2+3\sum_i t_i-2n,\qquad
+ H_\Phi(t)=D_\square(t)P_\Phi(t).
+\end{equation}
+On the cube, \(D_\square\ge0\); it vanishes precisely at cube vertices.
+Put
+\begin{equation}\label{eq:UV}
+ U_\Phi=\T(2+H_\Phi^+),\qquad V_\Phi=\T(2+H_\Phi^-),
+ \quad L'=\|H_\Phi\|_1,\quad B'=2+64L'.
+\end{equation}
+The degree is at most six and \(L'\le6nL\).
+
+\begin{lemma}[Conciseness and local dimensions]\label{lem:concise}
+Every nonzero star tensor \(G_a\), and every nonzero direct sum of them,
+is concise: its one-party flattening has rank equal to the local dimension.
+Consequently, equality of all one-party flattening ranks implies equality
+of the original tensor formats for tensors of the form \(\T(p)\).
+\end{lemma}
+\begin{proof}
+At a leaf, its wire labels can be read from the hub labels; at the hub,
+the full tuple of labels can be read from all leaves together.
+Distinct local basis labels therefore have disjoint nonempty support
+in the complementary factors. The corresponding flattening rows are
+linearly independent over every field. An inactive factor has dimension
+one. Under a direct sum, the complementary factors also distinguish the
+branch, so the one-party flattening is block diagonal on its support and
+the ranks and dimensions add.
+\end{proof}
+
+\begin{theorem}[Hardness with every bipartition linearly isomorphic]
+\label{thm:balanced}
+The tensors in \eqref{eq:UV} are explicit sparse zero--one tensors with
+\(n+2\) parties, \(O(n(n+m))\) nonzero entries and local dimensions, and
+at most six binary wires in each summand. They satisfy:
+\begin{enumerate}
+\item The full formats of \(U_\Phi,V_\Phi\) are identical. Every
+nontrivial bipartition produces matrices of the same dimensions and the
+same rank. These matrices are therefore equivalent under invertible maps
+on the two grouped factors.
+\item If \(\Phi\) is unsatisfiable, then
+\(\rate(U_\Phi\to V_\Phi)=1\).
+\item If \(\Phi\) is satisfiable, then
+\begin{equation}\label{eq:balanced-gap}
+ \rate(U_\Phi\to V_\Phi)
+ \le1-\frac{3n}{16(B')^2}.
+\end{equation}
+\end{enumerate}
+Hence it is coNP-hard to decide whether the rate is one, even with identical
+linear-isomorphism data at every bipartition. Approximation to additive
+error \(n/(16(B')^2)\) is NP-hard.
+\end{theorem}
+\begin{proof}
+The degree and mass bounds follow from
+\(\deg D_\square=2\) and \(\|D_\square\|_1=6n\).
+The sparse size proof is the same as before, with \(2^6=64\) in place
+of sixteen.
+
+Every cut spectral point evaluates the star variables at a cube vertex.
+There \(D_\square=0\), so \(f(U_\Phi)=f(V_\Phi)\).
+In particular all one-party ranks agree; Lemma~\ref{lem:concise} gives
+equal formats. Grouping any bipartition thus gives two matrices of equal
+row dimension, column dimension, and rank. Elementary row and column
+reduction supplies their invertible equivalence. This asserts linear
+equivalence, not equality of singular values or unitary equivalence.
+
+If \(\Phi\) is unsatisfiable, \(H_\Phi\ge0\) on the cube.
+Theorem~\ref{thm:cube-rate} gives rate at least one. Any cut rank is at least
+two and has the same value on both tensors, so \eqref{eq:rate-upper}
+gives the opposite inequality.
+
+At a satisfying witness \(t_i\in\{5/4,7/4\}\), every summand of
+\(D_\square\) is \(3/16\). Since \(P_\Phi=-1\),
+\[
+ H_\Phi(t)=-3n/16.
+\]
+Write \(p=2+H_\Phi^+(t)\), \(q=2+H_\Phi^-(t)\), and
+\(\delta=3n/16\). Then \(q=p+\delta\), while \(2\le p,q\le B'\).
+The same logarithmic inequality gives
+\[
+ 1-\frac{\log p}{\log q}
+ =\frac{\log(1+\delta/p)}{\log q}
+ \ge\frac{\delta}{B'\log B'}
+ \ge\frac{\delta}{(B')^2}.
+\]
+Apply \eqref{eq:main-rate}. The gap is larger than twice the stated
+approximation tolerance, allowing the two cases to be distinguished.
+\end{proof}
+
+This theorem concerns \emph{every bipartition}, not every proper grouping
+into three or more blocks. The latter, stronger invariance can also be
+retained, but the construction below is polynomial only in a succinct
+tensor-circuit encoding.
+
+\section{Catalysts, overhead, and distinct rational witnesses}
+\label{sec:robust}
+
+\begin{proposition}[A finite-copy overhead obstruction]\label{prop:catalyst}
+Suppose \(f(T)=f(S)+\delta\), with \(\delta>0\), at a spectral point.
+If \(C\ne0\) is any exactly returned catalyst and
+\[
+ \Delta_J(h)\otimes S^{\otimes N}\otimes C
+ \dom T^{\otimes N}\otimes C,
+\]
+then
+\begin{equation}\label{eq:overhead}
+ h\ge\left(1+\frac{\delta}{f(S)}\right)^N.
+\end{equation}
+In particular the negative instances above remain impossible with any
+returned catalyst and subexponential full-diagonal overhead.
+\end{proposition}
+\begin{proof}
+Apply \(f\). Since \(f(C)\ge1\), it cancels from
+\(h f(S)^N f(C)\ge f(T)^N f(C)\), giving \eqref{eq:overhead}.
+The catalyst may depend arbitrarily on \(N\).
+\end{proof}
+
+For the quartic pair one may take \(\delta=1\) and \(f(S)\le B\).
+For the balanced pair, \(\delta=3n/16\) and \(f(U)\le B'\).
+The same conclusion holds for geometric border restriction after extending
+to an algebraic closure and using the Euclidean witness there. Spectral
+sublevel sets are Zariski closed: the source's fixed-placement closure lemma
+\cite{prices} states precisely the needed monotonicity. The tensors are
+defined by zero--one entries, so this field extension leaves their
+polynomial evaluations unchanged.
+
+For completeness, the satisfying witness can be chosen with all sites
+distinct and all wire values rational. Set
+\[
+ t_i=\frac{s_i+6}{4}+\frac{i}{512nN_0}.
+\]
+Then \(u_i=4t_i-6=s_i+e_i\), with
+\(0<e_i\le E=1/(128N_0)\). All \(t_i\) lie in \((1,2)\), are distinct,
+and have polynomial bit length. Since \(E\le1\),
+\[
+ |u_i^2-1|\le3E,\qquad
+ |u_i+u_j+u_k+1|\le3E
+\]
+on every satisfying triple. Therefore
+\[
+ Q_\Phi(u)\le(144n+9m)E^2
+ \le\frac{144}{16384N_0}<\frac18,
+ \qquad P_\Phi(t)<-\frac34.
+\]
+Place the parties at \(0,\log_2t_i,1\).
+The logarithmic coordinates need not be rational; the spectral evaluations
+are rational. For any pair of sites, its wire value is the ratio of their
+corresponding positive coordinates \(1,t_i,2\), taking the larger over
+the smaller. This gives an exact rational certificate of a strict
+spectral obstruction.
+
+\section{Optional strengthening: every proper grouping}
+\label{sec:succinct}
+
+We record a succinct variant that answers the complexity question for the
+all-proper-grouping construction in \cite{order}. A tensor circuit here
+has binary gates \(\oplus,\otimes\), leaves \(\one,E_{ij}(2)\), and a
+specified party set; shared intermediate tensors may feed several gates.
+Its size is the description length, not the size of the expanded array.
+
+\begin{theorem}[Succinct hardness inside one grouping class]
+\label{thm:succinct}
+In polynomial time from \(\Phi\) one can construct two tensor circuits
+whose outputs \(\widehat U_\Phi,\widehat V_\Phi\) have identical formats
+and become linearly isomorphic after every proper grouping of the parties.
+Their unassisted conversion rate is one if \(\Phi\) is unsatisfiable and
+strictly less than one if \(\Phi\) is satisfiable.
+The circuits have \(O(n^2+n+m)\) gates, up to encoding the variable indices.
+\end{theorem}
+\begin{proof}
+Introduce variables \(x_{ij}\) for every unordered pair of the \(n+2\)
+parties and define
+\[
+ D_{\rm all}(x)=\prod_{\{i,j\}\subset J_n}(x_{ij}-1),\qquad
+ F(x)=D_{\rm all}(x)P_\Phi(x_{01},\ldots,x_{0n}).
+\]
+At every spectral point, \(x_{ij}\ge1\), so \(D_{\rm all}\ge0\).
+At any distinct Euclidean placement, all \(x_{ij}>1\), so
+\(D_{\rm all}>0\).
+
+Construct a pair of nonnegative-coefficient polynomial circuits \(A,B\)
+with \(A-B=D_{\rm all}\). Starting with \(A=1,B=0\), multiplication of the
+difference by \(x-1\) uses
+\[
+ (A,B)\longmapsto(xA+B,\ A+xB).
+\]
+The previous \(A,B\) may be shared. After all edges, use
+\[
+ p=2+A P_\Phi^+ +B P_\Phi^-,
+ \qquad q=2+A P_\Phi^- +B P_\Phi^+ .
+\]
+Then \(p-q=F\). Replace each polynomial gate by its tensor operation.
+The polynomial \(P_\Phi\) has \(O(n+m)\) sparse monomials; coefficients
+can be built by binary addition chains or expanded at polynomial cost.
+The mask uses \(O(n^2)\) gates. A zero intermediate can be omitted or treated
+as the zero tensor.
+
+Under a proper grouping, some pair \(i,j\) is identified. The corresponding
+wire becomes a nonzero local vector, represented algebraically by
+\(x_{ij}=1\); wires between the same pair of blocks receive the same
+variable. This substitution annihilates \(D_{\rm all}\), so the two
+nonnegative polynomials become identical. Their expanded graph-tensor
+sums are consequently isomorphic on the local supports. The singleton
+flattening dimensions also agree: at the cut \(\{v\}\mid J_n\setminus\{v\}\)
+there is an edge internal to the complement, because \(n+2\ge3\), and its
+mask factor is zero. Conciseness gives equality of original formats,
+hence of grouped ambient dimensions. The support isomorphisms extend
+to invertible maps on these ambient spaces. This is the grouping argument
+of \cite{order}, included to specify its use.
+
+If \(\Phi\) is unsatisfiable, \(P_\Phi\ge1\) on all real star coordinates,
+so \(f(\widehat U_\Phi)\ge f(\widehat V_\Phi)\) for all spectral points.
+Both tensors restrict to \(\Delta(2)\); the rate lower-bound argument from
+Theorem~\ref{thm:cube-rate} gives rate at least one. Equal nontrivial
+flattening ranks give rate at most one.
+If \(\Phi\) is satisfiable, the distinct rational witness from
+Section~\ref{sec:robust} has \(D_{\rm all}>0\) and \(P_\Phi<0\).
+It yields a strict spectral rate bound below one.
+\end{proof}
+
+The expanded tensors in this last theorem can have exponentially many
+branches and exponentially large local dimensions. Thus
+Theorem~\ref{thm:succinct} does not strengthen the explicit sparse size
+guarantee to all proper groupings. The distinct statements should not
+be conflated.
+
+\section{What has been proved, checked, and left open}
+
+The exact spectral cube and rate formula are the structural contributions.
+The positive one-in-three penalty then supplies a robust computational
+reduction with bounded wire degree and polynomial sparse size.
+The nonnegative cube mask separates the difficulty of global asymptotic
+conversion from every bipartition's linear-isomorphism data.
+The all-proper-grouping variant uses the established annihilator from
+\cite{order}; its new assertion is the polynomial-description hardness
+reduction, not the grouping identity itself.
+
+The repository was inspected at commit
+\texttt{c9eb96e73973bbe95e5ba1199c855902ad7e1198}.
+The prior packages \cite{order,coarsening} already establish qualitatively
+rich orders and failure of finitely many spectral tests. They do not, in
+the inspected statements, give the sparse quartic reduction, the full
+star-cube characterization, or the inverse-polynomial approximation gap.
+A targeted search of primary literature found relevant general accounts
+and tensor-complexity work, but does not establish historical priority.
+The result is presented as a proved extension under the requested source
+assumptions, with novelty relative to the inspected sources.
+
+The accompanying \texttt{verify\_tensor\_order.py} performs exact integer
+and rational checks on finite examples: polynomial expansions, degree and
+coefficient bounds, truth-table evaluations, cube-vertex flattening
+identities, and sparse tensor accounting. Such finite checks do not prove
+the universal real gap, the Euclidean input, or spectral comparison.
+Those dependencies are explicit above. No completed Lean or Rocq
+formalization is claimed.
+
+Questions not settled here include fixed-order hardness, coNP membership
+for the sparse class, co\(\exists\R\)-completeness, unconditional running-time
+lower bounds, and efficient synthesis of the asymptotic local maps.
+The optional succinct theorem does not establish polynomial sparse
+hardness while keeping \emph{all} proper groupings isomorphic.
+
+\begin{thebibliography}{9}
+\bibitem{euclid}
+OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors},
+November 24, 2026 manuscript, Theorem 1.1.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Pinned source, commit 3344da59991e}.
+\bibitem{prices}
+OpenAI, same manuscript, \emph{The calculus of prices},
+\texttt{build/prices.tex}, especially
+\texttt{lem:spectral-closure} and \texttt{lem:spectral-comparison}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/prices.tex}{Pinned LaTeX source}.
+\bibitem{web}
+V. Reshetnikov, \emph{ProveIt web theorem catalog}, family 379.1,
+snapshot December 2, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c9eb96e73973bbe95e5ba1199c855902ad7e1198/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md}{Pinned catalog statement}.
+\bibitem{order}
+ProveIt research package, \emph{Universal asymptotic tensor orders invisible
+under every proper grouping: An application of Euclidean spectral prices},
+Proposition on positivity-to-conversion transfer and concluding questions.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c9eb96e73973bbe95e5ba1199c855902ad7e1198/docs/theorems/packages/theoretical-computer-science/tensor_order_universality/tensor_order_universality.tex}{Pinned source}.
+\bibitem{coarsening}
+ProveIt research package, \emph{Coarsening-invisible obstructions to asymptotic
+tensor conversion: A determinantal construction, a nonpolyhedral order cone,
+and finite-test impossibility over every field}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c9eb96e73973bbe95e5ba1199c855902ad7e1198/docs/theorems/packages/theoretical-computer-science/coarsening_spectrum_research/paper.tex}{Pinned source}.
+\bibitem{wz}
+A. Wigderson and J. Zuiddam,
+\emph{Asymptotic spectra: Theory, applications, and extensions},
+Bulletin of the American Mathematical Society \textbf{63} (2026), 199--331.
+\href{https://doi.org/10.1090/bull/1880}{doi:10.1090/bull/1880}.
+\bibitem{schaefer}
+T. J. Schaefer, \emph{The complexity of satisfiability problems},
+Proceedings of STOC 1978, 216--226.
+\href{https://doi.org/10.1145/800133.804350}{doi:10.1145/800133.804350}.
+\bibitem{gopalan}
+P. Gopalan, P. G. Kolaitis, E. Maneva, and C. H. Papadimitriou,
+\emph{The connectivity of Boolean satisfiability: Computational and structural
+dichotomies}, ICALP 2006; discussion of
+\(R_{1/3}=\{100,010,001\}\).
+\href{https://users.soe.ucsc.edu/~kolaitis/bio11/papers11/icalp06.pdf}{Author-hosted primary paper}.
+\end{thebibliography}
+\end{document}

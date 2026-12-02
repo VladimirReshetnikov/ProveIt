@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{booktabs,enumitem,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\definecolor{navy}{HTML}{18334B}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{navy} EXACT CONSTRAINT NETWORKS}\fancyhead[R]{\small\color{navy} Research note}\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Pf}{\operatorname{Pf}}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}
+\newcommand{\E}{\mathcal E}\newcommand{\bits}{\{0,1\}}
+\newcommand{\HIT}{\mathcal H}
+\title{Exact-budget feasibility in projected linear delta-matroid networks\\[4pt]\large A uniform deterministic $2^{N^{o(1)}}$ algorithm from quantitative permanent hardness}
+\author{Research note prepared with ChatGPT}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the quantitative characteristic-zero polynomial identity testing (PIT) theorem recorded in ProveIt's theorem catalog, we extend its exact-matching consequence to arbitrary networks of rational skew-matrix constraints with projection, contraction and independent incidence twists. Every Boolean variable occurs at two constraint sites; each site is given by a matrix, not by a potentially exponential relation table. We decide feasibility with an exact prescribed sum in a finite abelian group, recover a complete witness, and enumerate the entire attainable budget spectrum in uniform deterministic time $\exp\exp(O(\sqrt{\log N}\log\log N))=2^{N^{o(1)}}$, where $N$ includes input bit length and group order. A weaker input gives $\exp\exp(O((\log N)^{3/4}))$. The new reduction uses a tagged global Pfaffian, two kinds of incidence connectors, and a linear-size shared auxiliary matching chain with one parity bit. The latter handles free projected indices even when local projection witnesses have odd cardinality, and gives a unique matching completion for every allowed parity pattern. Coefficient isolation prevents spurious cancellation between different witnesses without suppressing genuine cancellation within a local minor. Applications include exact-budget common independent sets and bases of two represented matroids, projected linear delta-matroid intersection and parity, matching with a constraint on its covered vertices, and arbitrary networks of local matroid constraints. The results are conditional mathematical deductions, not independent verification of the catalogued inputs or claims of first-publication priority.
+\end{abstract}
+
+\section{Main result and source dependence}
+The local ProveIt paper on deterministic PIT \cite{proveitpit} and the web complexity catalog, entry C09 \cite{catalog,goel}, turn recent permanent lower bounds into a uniform quantitative derandomization of identity testing and exact matching. Ordinary matching is only the simplest case of a wider algebraic phenomenon: the local constraint may be the support of a principal-minor family, and it may be specified by a matrix with hidden indices. Our aim is to transport the same time scale through these additional freedoms, without making the number of constraint sites, their degree, or the number of projected indices a constant.
+
+\paragraph{Imported premise (PIT).} For an integer arithmetic circuit with encoding length, output total degree, and maximum output coefficient bit length bounded by $s\ge 2$, identity testing is deterministic in time
+\begin{equation}\label{eq:pit}
+ T_A(s)=\exp\exp(O((\log s)^{3/4})),\qquad
+ T_B(s)=\exp\exp(O(\sqrt{\log s}\log\log(s+4))).
+\end{equation}
+The first bound uses the catalogued Anthropic quantitative permanent lower bound; the second uses the stronger OpenAI bound, as reported in \cite{proveitpit,goel}. We assume the claims as requested. No additional ``admits ports'' hypothesis is imposed. We use only the integer, bounded-output-degree and bounded-output-height case of PIT, not a claim about arbitrary large-degree circuits, nor about positive characteristic. All logarithms in asymptotic estimates may be taken natural; changes of base are absorbed into constants.
+
+\begin{definition}[Constraint network]\label{def:network}
+Let $G=(V,E)$ be a loopless undirected multigraph. Each edge has a bit $x_e$. For each incidence $(v,e)$ create a distinct port $p_{v,e}$. At each vertex $v$ the input supplies a rational skew-symmetric matrix $K_v$ indexed by the disjoint union
+\[
+ P_v=\{p_{v,e}:e\ni v\},\qquad M_v\quad\text{and}\quad Q_v.
+\]
+The indices in $M_v$ are mandatory and those in $Q_v$ optional. For each port the input also supplies a twist bit $t_{v,e}$. For $x\in\bits^E$, write
+\[
+ S_v(x)=\{p_{v,e}:x_e\oplus t_{v,e}=1\}.
+\]
+A local constraint is satisfied if some $R_v\subseteq Q_v$ has
+\begin{equation}\label{eq:local}
+ \det K_v[M_v\cup S_v(x)\cup R_v]\ne0.
+\end{equation}
+The empty principal minor is nonsingular by convention. The instance includes a finite abelian group $\Gamma$, edge labels $g_e(0),g_e(1)\in\Gamma$, and a target $\gamma$. We ask for a satisfying $x$ with $\sum_e g_e(x_e)=\gamma$. The labels may be arbitrary for either state.
+\end{definition}
+
+Here $\det$ is a principal determinant. A skew matrix over $\Q$ has a nonsingular principal minor exactly when it has even size and nonzero Pfaffian. This is the representation convention for linear delta-matroids by principal nonsingular submatrices, with symmetric-difference twists, contraction of mandatory indices and existential projection of optional indices; see \cite{koana}. Our theorem uses the displayed matrix predicate directly, so it does not require a delta-matroid recognition theorem. Empty relations are allowed.
+
+Let $L$ be the total explicit binary input length (graph, all entries of the matrices, twists and group data and labels). Assume the group is given by an explicit multiplication table or as a product of cyclic groups with binary moduli; its elements can be listed and added in time polynomial in $L+|\Gamma|$. Put $N=L+|\Gamma|+2$.
+
+\begin{theorem}[Exact-budget network theorem]\label{thm:main}
+Under (PIT), the following tasks admit one uniform deterministic algorithm with time $T_B(N^{O(1)})=\exp\exp(O(\sqrt{\log N}\log\log(N+4)))$, or $T_A(N^{O(1)})$ from the weaker input:
+\begin{enumerate}[label=(\roman*),nosep]
+\item decide exact-budget feasibility of Definition~\ref{def:network};
+\item recover $x$ and local projection witnesses $R_v$ for any feasible budget;
+\item list the complete attainable subset of $\Gamma$, with one witness for each attainable element if requested.
+\end{enumerate}
+All these times equal $2^{N^{o(1)}}$. No bound on vertex degree, number of vertices, number of optional indices or graph treewidth is assumed. In addition all distinct satisfying edge assignments at a fixed budget can be enumerated with delay $T_B(N^{O(1)})$ (including first output and termination), or the corresponding $T_A$ bound.
+\end{theorem}
+
+In the important regime where $L,|\Gamma|\le m^C$ for a fixed $C$ and $m=|E|$, the time is $2^{m^{o(1)}}$, rather than the $2^m$ scale of enumerating edge assignments. The comparison is asymptotic and the algorithm need not be faster at practical sizes. If matrices or budgets have size superpolynomial in $m$, the stated comparison in $m$ need not apply.
+
+\section{The global Pfaffian construction}\label{sec:gadget}
+We work over the commutative group algebra $\Z[\Gamma]$ with formal basis elements $[g]$, multiplication $[g][h]=[g+h]$, and $[0]=1$. We freely adjoin independent commuting indeterminates. First multiply each local rational matrix by a positive integer clearing its denominators. This preserves every principal nonsingularity predicate and produces integer entries of polynomial bit length. In what follows, $K_v$ denotes the scaled matrix.
+
+Construct a single skew-symmetric matrix $A$ (equivalently a weighted graph on distinct indices). Give its indices an arbitrary fixed order and give every new edge its own variable $z_a$; original local edges retain their numerical weights. Edge signs follow the chosen ordering; when a gadget specifies weight $z_a[g]$, its upper-triangular entry is that weight and its lower-triangular entry its negative. The local blocks are the $K_v$, initially disjoint. The new edges are as follows.
+
+\subsection{Incidence connectors}
+For an original edge $e=uv$, write $a=p_{u,e}, b=p_{v,e}$ and $t_u=t_{u,e},t_v=t_{v,e}$. In a matching expansion of the global Pfaffian, a port is called \emph{internal} if it is matched by a local-block edge. The desired internal-membership bits are $x_e\oplus t_u$ and $x_e\oplus t_v$.
+
+\textbf{Equal twists.} If $t_u=t_v=t$, add the single connector $ab$ of weight
+\[
+ z_{ab}[g_e(t)-g_e(1-t)].
+\]
+If used, neither port is internal and $x_e=t$; if unused, both ports must be internal and $x_e=1-t$. Add $g_e(1-t)$ to a global baseline $b_0\in\Gamma$, initially zero.
+
+\textbf{Unequal twists.} If $t_u\ne t_v$, add a fresh middle index $c_e$ with just two neighbors $a,b$. The two edges $ac_e$ and $bc_e$ have weights $z_{ac_e}[g_e(t_u)]$ and $z_{bc_e}[g_e(t_v)]$. Exactly one is used, making the corresponding port external and the other internal. The assignment is $x_e=t_u$ or $t_v$, respectively. No baseline adjustment is needed. Let $U$ denote the number of unequal-twist edges.
+
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+Connector & Used edges & Internal port bits & Assigned bit\\
+\midrule
+Equal ($t$) & none & $(1,1)$ & $1-t$\\
+Equal ($t$) & $ab$ & $(0,0)$ & $t$\\
+Unequal & $ac_e$ & $(0,1)$ & $t_u$\\
+Unequal & $bc_e$ & $(1,0)$ & $t_v$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These alternatives exhaust the possibilities because each port belongs to only one connector and each middle index must be matched. Parallel original edges are allowed: they have different port indices.
+
+\subsection{Projection pool and parity correction}
+Mandatory indices receive no new incident edges. For each optional index $q\in Q_v$ create a fresh dummy $d_q$ and an edge $qd_q$ of weight $z_{qd_q}[0]$. If that edge is used, $q$ is omitted from the local principal minor. Otherwise $q$ is matched locally and selected; its dummy must be matched elsewhere.
+
+Put all dummies into one global pool. Set
+\[
+ h=\Big(U+\sum_v |M_v|\Big)\bmod 2 \in\bits.
+\]
+If $h=1$, put one extra dummy $d_*$ into the pool. The pool has no connections to original ports or mandatory indices; its only non-pool edges are the $qd_q$ edges. A complete graph on the pool would suffice, but the following sparse gadget is stronger.
+
+\begin{lemma}[Linear-size unique even-parity completion]\label{lem:chain}
+For $k$ ordered terminals $d_1,\ldots,d_k$, one can add $2\max(k-1,0)$ fresh indices and at most $4k$ edges so that, for each subset of available terminals, the graph on these terminals and all fresh indices has exactly one perfect matching if the subset has even size, and none otherwise.
+\end{lemma}
+\begin{proof}
+For each $i<k$, introduce a right port $r_i$ at block $i$ and a left port $l_{i+1}$ at block $i+1$, joined by a link. Block $i$ consists of $d_i$ and the signal ports present at that block; make it a complete graph of at most three vertices. There are no other edges. All fresh signal ports must be matched. Write $\delta_i=1$ when terminal $d_i$ is available, and $y_i=1$ when link $i$ is unused, with $y_0=y_k=0$. The number of indices that must be matched inside block $i$ is $\delta_i+y_{i-1}+y_i$. Since it is at most three, an internal perfect matching exists exactly when that number is even, and then is unique (zero or two indices). Hence $y_i=\delta_i\oplus y_{i-1}$, uniquely determined from the left. The final boundary is consistent exactly when the total terminal count is even. The cases $k=0,1$ follow from the same empty/singleton matching convention. Each block has at most three edges and there are at most $k-1$ links.
+\end{proof}
+
+Use this chain on the $Q+h$ dummy terminals, tagging each link and block edge individually with an independent variable and group label $0$. Here and below pool indices include the fresh signal ports. The choice of ordering is arbitrary and does not change its semantics.
+
+\begin{lemma}[The exact parity condition]\label{lem:parity}
+For any assignment $x$ and choice of local witnesses satisfying \eqref{eq:local}, all leftover pool indices can be perfectly matched. Conversely every global perfect matching uses a set of optional indices and ports that has the form of a choice of local subsets in Definition~\ref{def:network}, although individual local Pfaffians can still vanish by cancellation.
+\end{lemma}
+\begin{proof}
+Write $R=\sum_v |R_v|$. Each local nonsingular minor has even size. The total number of internal ports is even modulo two on each equal-twist edge and odd on each unequal-twist edge. Consequently
+\[
+ 0\equiv \sum_v|M_v|+U+R\pmod 2,
+ \qquad R\equiv h\pmod 2.
+\]
+The leftover pool consists of precisely $R$ dummies corresponding to selected optional indices, and the extra dummy if $h=1$. Its terminal size is $R+h$, an even integer, so Lemma~\ref{lem:chain} gives a unique completion including all pool signal indices. Conversely, the connector alternatives imply an assignment, the $qd_q$ edges determine which optional indices are omitted, and the remaining original indices must be matched inside their local blocks. The resulting principal sets are the specified ones. Their Pfaffians need not be nonzero until one sums local matchings with signs, which is the point of the next lemma.
+\end{proof}
+
+Let $D$ be the order of the global matrix. With $m=|E|$ and $Q=\sum_v|Q_v|$, we have
+\begin{equation}\label{eq:dimension}
+ D=2m+\sum_v|M_v|+2Q+U+h+2\max(Q+h-1,0).
+\end{equation}
+This is even by construction, and $D=O(L)$. There are only $O(D)$ new edges and tag variables (the local matrices can still be dense). The pool is linear size and does not create additional matching multiplicities for a fixed choice of the optional indices.
+
+\section{The noncancellation identity}\label{sec:identity}
+Define
+\begin{equation}\label{eq:P}
+ P(z)=[b_0]\Pf(A(z))\in \Z[\Gamma][z],\qquad
+ P_\gamma(z)=\text{the coefficient of }[\gamma]\text{ in }P(z).
+\end{equation}
+The symbols $z$ mark all external edges (incidence connectors, optional omission edges and pool edges) individually. Local matrix entries are unmarked.
+
+\begin{lemma}[Tagged Pfaffian support]\label{lem:support}
+$P_\gamma$ is nonzero if and only if there exist $x,(R_v)_v$ satisfying all local constraints and $\sum_e g_e(x_e)=\gamma$. More strongly, for any set $F$ of external edges that is a partial matching covering all middle and pool indices, a compatible monomial $z_F=\prod_{a\in F} z_a$ has coefficient, in its group coordinate, equal to
+\begin{equation}\label{eq:coeff}
+ \epsilon(F)\prod_v \Pf\big(K_v[M_v\cup S_v(x)\cup R_v]\big),\qquad \epsilon(F)\in\{1,-1\},
+\end{equation}
+where $x,R_v$ are uniquely determined by $F$. If no such compatibility holds or an unmatched local block has odd size, that coefficient is zero. The group coordinate in \eqref{eq:coeff} is $\sum_e g_e(x_e)$.
+\end{lemma}
+\begin{proof}
+Expand the Pfaffian as a signed sum of perfect matchings. Every external edge has its own variable, and any matching uses a variable at most once. Thus a monomial $z_F$ fixes the entire external edge set: there is no collision between different sets $F$. If $F$ is compatible, the residual index set is a disjoint union of the local sets $I_v=M_v\cup S_v(x)\cup R_v$. All residual edges are local numerical edges. The residual skew matrix is block diagonal after a permutation of indices.
+
+For fixed $F$, permute the global order to place the pairs of $F$ first, followed by the residual blocks in a fixed order. The Pfaffian changes by the sign of this permutation. In this order the contribution of matchings containing exactly $F$ factors into the product of the fixed external entries and the local Pfaffians: the paired external indices contribute one common sign and the remaining signs are precisely those of the local matchings. This is the usual Pfaffian expansion, not an assertion that the Pfaffian of the full permuted matrix is block diagonal. The resulting sign is independent of the residual matching choices. Group labels on external edges, multiplied by $[b_0]$, telescope to $[\sum_e g_e(x_e)]$ by the connector table. This proves \eqref{eq:coeff}.
+
+If $P_\gamma$ has a nonzero monomial, it comes from some compatible $F$ with nonzero product in \eqref{eq:coeff}; since $\Z$ is a domain, each local Pfaffian is nonzero. Its induced $x$ and $R_v$ are feasible. For the other direction, choose a satisfying $x,(R_v)_v$ and take the indicated connector and omission edges. Lemma~\ref{lem:parity} supplies a perfect matching on the leftover pool, producing a compatible $F$. All local Pfaffians are nonzero, hence \eqref{eq:coeff} is nonzero. No other external choice can cancel it, even if several choices have the same group coordinate or the same assignment. Moreover the chain makes the external edge set unique for each fixed pair $(x,(R_v)_v)$ with nonzero local minors. Thus the nonzero monomials are in bijection with assignments together with their valid local projection witnesses, and $P_\gamma\ne0$.
+\end{proof}
+
+\paragraph{Why independent tags are essential.} A mere numerical sum of local Pfaffians may cancel even on a feasible instance. Assigning just one tag per group label would likewise allow different assignments to collide. We preserve the full external choice in the monomial, yet leave the numerical local weights untagged so cancellations inside a singular local minor are retained. Tagging the local edges as well would be incorrect: it could turn a singular principal matrix into a nonzero polynomial and produce false positives.
+
+\section{Circuit construction and bit complexity}\label{sec:complexity}
+We now give a deterministic polynomial-size compilation to the integer PIT premise. It is not necessary to construct or enumerate the monomials of $P_\gamma$.
+
+\begin{lemma}[Polynomial circuit and coefficient bounds]\label{lem:circuit}
+For every $\gamma\in\Gamma$, the integer polynomial $P_\gamma(z)$ has a division-free arithmetic circuit, constructible in time $N^{O(1)}$, whose encoding length, total degree and output coefficient bit length are all $N^{O(1)}$.
+\end{lemma}
+\begin{proof}
+The Pfaffian has uniform polynomial-size division-free arithmetic circuits over commutative rings, e.g. Mahajan--Subramanya--Vinay \cite{msv}; the catalogued Exact Matching theorem explicitly uses such circuits over integral group rings \cite{goel}. Use one on the $D\times D$ matrix $A$. A ring-valued intermediate is stored as its $|\Gamma|$ coefficient circuits. Addition and subtraction take $O(|\Gamma|)$ scalar gates; multiplication uses
+\[
+ (ab)_g=\sum_{h+k=g}a_hb_k,
+\]
+with at most $O(|\Gamma|^2)$ scalar additions and multiplications for the whole product. This is a circuit construction, not a symbolic polynomial expansion. Constants and individual variable inputs are placed in their appropriate coordinates, and the final group shift by $b_0$ is a permutation. All circuit constants have polynomial bit length. Thus the resulting integer circuit has polynomial encoding length in $N$.
+
+Every Pfaffian term contains exactly $D/2$ matrix entries, each either a numerical integer or a single tagged group monomial. There is no overlap of local and external edges because the original graph is loopless and gadget vertices are fresh. Hence the degree of $P_\gamma$ is at most $D/2$. Let $B$ bound the bit length of the scaled local entries and $1$. Clearing denominators by products has bit length bounded by the total input length (up to a fixed polynomial); hence $B=N^{O(1)}$. The coefficient magnitude is at most
+\[
+ (D-1)!!\,2^{BD/2}\quad (D\ge2).
+\]
+Its bit length is $O(D(B+\log(D+2)))$, again polynomial. For $D=0$, the Pfaffian is $1$. These are output-height bounds as required by the imported PIT theorem, regardless of any larger intermediates. This completes the construction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}: decision and spectrum]
+Compute the circuit in Lemma~\ref{lem:circuit}, with parameter $s=N^{O(1)}$. Run the stipulated identity test on $P_\gamma$. Lemma~\ref{lem:support} gives the exact yes/no answer. To obtain all budgets, repeat for every $\gamma\in\Gamma$, or use the same compiled circuit DAG with different output coordinates. The polynomial number of repetitions is absorbed by the displayed time bound. Substituting $s=N^{O(1)}$ into \eqref{eq:pit} proves the two rates. In particular the logarithm of the time is $\exp(o(\log N))=N^{o(1)}$. All construction steps are uniform; no instance-specific advice, random field evaluation, or assumption about a generic matrix is used.
+\end{proof}
+
+\section{Constructive recovery and enumeration}
+For a bit pin $x_e=b$, delete that edge from the underlying graph, subtract $g_e(b)$ from the target, and at each of its endpoints either promote its port to a mandatory index if $b\oplus t_{v,e}=1$, or delete the port's row and column otherwise. All other incidences keep their original twist bits. This operation preserves the exact feasibility of extensions of the pin. It avoids building iterated coefficient-extraction circuits or an exponentially large history of oracle calls.
+
+An optional index may similarly be forced present by promoting it to mandatory or forced absent by deleting it. The group target is unchanged for such pins. After each pin rebuild the global gadget; in particular the parity correction is recomputed. All new instances are of at most polynomial original size. A pin may make the constraint impossible, which the decision algorithm detects.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}: witness and delay]
+First test feasibility. In a feasible instance, try fixing the first free edge to zero; keep it if the decision test says yes, otherwise fix it to one. Iterate. Invariant: at least one extension remains feasible, by the exact pinning equivalence. After all edges, use the same two-way procedure on every optional index. The remaining local sets must have nonsingular principal minors, and the resulting group sum equals the initial target. The witnesses are directly checkable by exact rational linear algebra. At most $O(m+Q+1)$ tests are needed for one witness.
+
+For enumeration of distinct edge assignments, perform depth-first search on the binary tree of edge pins, with a decision test before descending into a subtree. Prune infeasible subtrees. At most $O(m+1)$ tests occur between consecutive leaves (also before the first leaf and after the last); each successful leaf describes a distinct edge assignment, regardless of how many optional witnesses it has. If local witnesses are requested, recover one at each leaf using $O(Q+1)$ more calls. Multiplication by these polynomial factors, or by $|\Gamma|$ to find a witness for every budget, does not change either asymptotic rate.
+\end{proof}
+
+\section{Consequences beyond Exact Matching}\label{sec:applications}
+\subsection{Exact integer vector budgets and constraints}
+The group formulation includes exact signed integer weights, not just modular targets. For a fixed number $k$ of coordinates, suppose the two states of edge $e$ carry integer vectors $w_e(0),w_e(1)\in\Z^k$. Set
+\[
+ \ell_i=\sum_e\min\{w_{e,i}(0),w_{e,i}(1)\},\qquad
+ W_i=\sum_e|w_{e,i}(1)-w_{e,i}(0)|.
+\]
+Reject a requested target $b$ outside the coordinate intervals $[\ell_i,\ell_i+W_i]$. Use the product group $\prod_i\Z/(W_i+1)\Z$ and label each state by $w_e(x)$ reduced coordinatewise. A sum in the interval has a unique residue; equality of residues is therefore exactly equality of integer vectors. Trivial moduli $1$ cause no difficulty. The parameter becomes $N=L+\prod_i(W_i+1)+2$. For fixed $k$ and polynomially bounded magnitudes this is polynomial in $L$, giving deterministic $2^{L^{o(1)}}$ time. The entire feasible vector profile and constrained optimization with a polynomial-size group are also available by inspecting the computed profile. The dependence is pseudopolynomial in unrestricted binary weights; we do not assert polynomial dependence on their bit length alone.
+
+\subsection{Exact budgets on two rational linear matroids}
+Let $B$ be an $r\times d$ rational representation matrix. Index a skew matrix by its row indices and its $d$ columns, with block form
+\[
+ K=\begin{pmatrix}0&B\\-B^\mathsf T&0\end{pmatrix}.
+\]
+Column indices are ports. If row indices are all optional, the selected column set $S$ is feasible exactly when it is independent: there exists a row subset $R$ of size $|S|$ with $\det B[R,S]\ne0$. Indeed a principal submatrix of the above form with unequal row and column counts is singular, and for equal counts its determinant is $\det(B[R,S])^2$. If $B$ has full row rank and all row indices are mandatory, feasibility is exactly the condition that $S$ is a basis. Row rank zero is included by the empty-minor convention. Complements of independent sets can be encoded by toggling all port twists; hence spanning constraints can be represented using the dual matroid, computed by rational linear algebra.
+
+\begin{corollary}[Exact common independent sets and bases]\label{cor:matroids}
+Given two rational linear matroids on a common ground set of size $d$, an exact finite-abelian-group budget on selected elements, and optionally a required cardinality, one can decide and recover a common independent set or common basis deterministically at the time scale of Theorem~\ref{thm:main}. For polynomially bounded weights and any fixed number of integer budgets the time is $2^{L^{o(1)}}$.
+\end{corollary}
+\begin{proof}
+Create two vertices joined by $d$ parallel edges, one per ground element. Each vertex has the skew matrix above, and zero twists. Choose mandatory or optional rows to enforce bases or independence. A cardinality requirement uses the extra group $\Z/(d+1)\Z$ with state labels $0,1$. Use the main theorem. The same construction, without the block restriction on the two matrices, gives exact-budget intersection of two projected linear delta-matroids, including twists and mandatory indices.
+\end{proof}
+Ordinary weighted matroid intersection optimizes one linear objective; that does not decide an intermediate exact budget. Even the attainable integer weights of a rank-one matroid may be $\{0,2\}$, missing $1$. The explicit profile is stronger than minimum and maximum and works for simultaneous exact budgets. We do not claim a new algorithm for ordinary unconstrained rational matroid intersection, which is already polynomial-time solvable.
+
+\subsection{Exact matroid parity, and arbitrary local matroid networks}
+For a partition of a ground set into pairs, take one local matrix constraint containing all ground-element ports and a separate two-port constraint for every pair. At each two-port vertex use
+\[
+ J_2=\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
+\]
+Its feasible sets are empty and both ports; thus the two bits must coincide. Put each pair's resource contribution on one of its two edges, with zero contribution on the other. The main theorem gives an exact-budget algorithm for a union of pairs that is a feasible set of any projected rational linear delta-matroid, including the linear-matroid independence and basis cases. Add a cardinality budget if needed. This contains exact-weight linear matroid parity as a special case.
+
+At every vertex of an arbitrary graph one can instead use a separate rational linear matroid on the incident edges, and enforce independent, spanning, or basis selection at that vertex. The result is an exact-budget subgraph problem with no constant-degree restriction and a compact representation of all local choices. As a special case, represent a rank-one uniform matroid at each vertex by a row of ones with its row index mandatory. Requiring every vertex to choose one incident edge recovers perfect matching. Thus the new theorem contains the precise budget setting of \cite{goel} and goes beyond it in the structure of the admissible edge sets.
+
+\subsection{Matching constrained on its covered vertices}
+\begin{corollary}[Exact-budget delta-matroid matching]\label{cor:dmm}
+Let $H$ be any loopless graph and let a rational projected linear delta-matroid constrain the set of vertices covered by a matching. Given arbitrary labels in a finite abelian group for edge selection and for covered/uncovered vertex status, one can decide and find a matching satisfying the constraint with an exact prescribed total label, within the bound of Theorem~\ref{thm:main}. The same holds for multiple constraints on disjoint groups of vertices.
+\end{corollary}
+\begin{proof}
+Create a site for each vertex $v$ of $H$ with one port for each incident original edge and a further status port $s_v$. The local skew matrix has entries $1$ from $s_v$ to every incident-edge port (and negatives in the reverse direction), zero otherwise. Its only feasible sets are empty and $\{s_v,p_{v,e}\}$ for each $e\ni v$: larger principal submatrices have rank at most two, and odd ones are singular. Join original edge ports as usual, and attach each status port via an edge to the corresponding vertex port of a central delta-matroid constraint site. Use zero twist at the graph sites and the given twists at the central site. The graph sites force a matching and its exact coverage indicator. The central constraint checks the coverage set, and labels on original and status edges sum the requested resources. If the coverage constraints are on disjoint groups, use one central site per group. Apply the main theorem. The construction is polynomial in the explicit instance size.
+\end{proof}
+This generalizes exact-weight matching even when status constraints are not expressible by fixed degree quotas. Prior delta-matroid matching/intersection algorithms are closely related: see \cite{koana,geelen,edgecsp}. The result here is an exact-resource-profile and deterministic quantitative transfer in the stated representation model, not a claim that the earlier unbudgeted algebraic constructions were unknown.
+
+\section{A field extension and a uniform reusable test family}
+\begin{proposition}[Explicit algebraic number fields]
+Theorem~\ref{thm:main} remains true over a number field given as $K=\Q[\alpha]$ with a supplied monic irreducible $f\in\Z[t]$ and $f(\alpha)=0$, matrix entries given by rational coordinates in the power basis. The parameter $L$ includes the full field and entry encodings.
+\end{proposition}
+\begin{proof}
+Clear rational denominators as before so all local entries lie in the integral ring $\Z[\alpha]$. The support lemma uses only that products of nonzero local Pfaffians are nonzero, which holds in $K$. Compile the Pfaffian over $\Z[\alpha][\Gamma]$ by expanding in the $d=\deg f$ power basis as well as group coordinates. Multiplication of basis elements uses reduction of $t^{i+j}$ modulo the monic $f$, producing integer structure constants of polynomial bit length in the field input: at most $d$ degree-reduction steps, each involving at most $d+1$ additions and multiplications by coefficients of $f$. Thus the scalar circuit size remains polynomial in $N$. A product of at most $D/2$ local entries and connector monomials has basis coefficients of bit length polynomial in $N$: each multiplication increases their maximum log-magnitude by at most the entry height plus the structure-constant height plus $O(\log(d+2))$. The number of matching terms adds $O(D\log(D+2))$ bits. Apply integer PIT to each of the $d$ output coordinates of $P_\gamma$; it vanishes over $K$ iff they all vanish. Self-reduction is unchanged.
+\end{proof}
+
+The local PIT paper \cite{proveitpit} provides explicit hitting sets, a stronger interface than a decision oracle. Its stated theorem gives one hitting set for all characteristic-zero polynomials with bounded circuit size and total degree. Consequently, for any fixed size bound $N$ (choose a polynomially larger circuit parameter), there is one deterministically constructible integer evaluation family that hits every nonzero $P_\gamma$ arising from every such network, every budget and every pinned subinstance within that bound. This is a simultaneous, nonadaptive family; it is not necessary to choose a new random specialization after each pin. Exact evaluation can use numeric Pfaffians over the group ring or the integer PIT implementation. We do not claim that one point works for all networks, or that the family has polynomial cardinality. This observation is a direct corollary of the stronger imported hitting-set statement rather than an additional hardness assumption.
+
+\section{Verification, scope and research questions}
+\paragraph{Finite checks.} The companion \texttt{verify.py} enumerates local principal determinants by exact rational elimination, independently of the global Pfaffian computation. It compiles the actual gadget and expands its Pfaffian into a dictionary of tagged monomials and group labels using signed recursive matching enumeration. It compares the \emph{complete set of feasible assignments at each budget}, not only a yes/no decision. It also checks pinned instances, compares rational common-matroid instances to independent row-minor tests, and tests a singular block with nonzero matching terms, an odd global pool, and two odd local optional selections. It cross-checks the sparse chain against the complete-pool alternative, and exhaustively counts chain matchings on every availability pattern for up to nine terminals. The delivered \texttt{verification.json} records 300 random networks, 870 pinning checks, 60 matroid instances, 300 pool comparisons, 1023 parity patterns and three explicit edge cases, all passed. The code is a small-instance reference, not a fast PIT implementation. The proof, not the tests, establishes the asymptotic result.
+
+\paragraph{Novelty and boundaries.} The ProveIt root theorem index and its web subdirectory were inspected, particularly the local PIT paper, the web complexity catalog and the local determinant-partition/counting packages (source ledger supplied). The latter address exact counting of common bases in sparse representations, rather than the exact-budget support problem for arbitrary succinct projected skew constraints. The closest prior algebraic work on linear delta-matroids already gives randomized polynomial-time algorithms for related optimization and feasibility tasks \cite{koana}; the present construction combines this representation family with the recent exact-budget derandomization, and explicitly solves the projection/twist/parity and coefficient-isolation issues in one global reduction. A focused search did not identify the identical full theorem with quantitative deterministic bound. This is not an exhaustive priority audit and does not assert that all individual reductions are new.
+
+The result is conditional on the catalogued PIT claims, per the request. It does not provide a deterministic polynomial-time algorithm, a positive-characteristic PIT theorem, an algorithm for arbitrary relation or independence oracles, or exact counting of distinct satisfying assignments. Projection witnesses may occur with large multiplicities; monomial support, not the signed coefficient sum, is the invariant. Arbitrary constraints with a variable occurring three or more times are not included: our two-port gadget does not give unrestricted fan-out. Multiple budget coordinates with exponentially large product of ranges may likewise destroy the input-length rate. There is no Lean formalization of the new deductions in this archive, and no changes were made to the repository.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[nosep]
+\item Can a positive-characteristic quantitative PIT theorem extend the entire construction to every finite-field representation, with the same time scale? Reducing an integer lifting is insufficient because singularity depends on the characteristic.
+\item Can the linear-size parity chain be used with bounded-width local decompositions to obtain more efficient deterministic Pfaffian circuits, or a practical solver on structured networks?
+\item When do the local matrices have sign-coherent principal Pfaffians permitting exact counting or approximate uniform sampling of edge assignments, rather than just support testing? Can projection multiplicities be removed efficiently?
+\item Can compressed resource groups, sparse budget supports, or a second form of PIT avoid the dependence on the full product of budget ranges for multi-resource instances?
+\item Can additional algebraic local constraints of arity three or more be joined without reintroducing exponential dependence on fan-out? Identify maximal classes supporting an analogous noncancellation certificate.
+\end{enumerate}
+
+\begin{thebibliography}{99}\small
+\bibitem{catalog} ProveIt, \emph{A Catalog of Important Asymptotic Complexity Results on Hexagon}, entries C02 and C09 (Dec. 2, 2026). \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/hexagon_complexity_catalog.tex}{Catalog source}.
+\bibitem{proveitpit} Claude, \emph{Deterministic identity testing in time $2^{n^{o(1)}}$ for arithmetic circuits and for the closure of VP} (Dec. 1, 2026). Theorems 1.1 and 1.2 and PIT corollaries. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/pit-from-permanent-hardness/paper/paper.tex}{ProveIt source}.
+\bibitem{goel} D. Goel, \emph{Deterministic Exact Matching in Subexponential Time}, Hexagon 2611.01193v3 (2026). \url{https://hexagonmath.org/2611.01193v3}.
+\bibitem{koana} T. Koana and M. Wahlstr\"om, \emph{Faster Algorithms on Linear Delta-Matroids}, STACS 2025, LIPIcs 327, article 62. \url{https://doi.org/10.4230/LIPIcs.STACS.2025.62}. See in particular contraction/projected representations and Theorem 5 on weighted intersection.
+\bibitem{geelen} \emph{Matching Problems with Delta-Matroid Constraints}, SIAM J. Discrete Math. (2014). \url{https://doi.org/10.1137/110860070}.
+\bibitem{edgecsp} A. Kazda, V. Kolmogorov and M. Rol\'inek, \emph{Even Delta-Matroids and the Complexity of Planar Boolean CSPs}, SODA 2017. \url{https://doi.org/10.1137/1.9781611974782.20}.
+\bibitem{msv} M. Mahajan, P. R. Subramanya and V. Vinay, \emph{A combinatorial algorithm for Pfaffians}, Computing and Combinatorics (COCOON 1999), LNCS 1627, 134--143. Classical division-free Pfaffian construction; also cited in \cite{goel}.
+\end{thebibliography}
+\end{document}

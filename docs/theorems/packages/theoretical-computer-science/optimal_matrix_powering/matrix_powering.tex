@@ -1,0 +1,223 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.82in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype,lmodern}
+\usepackage{xcolor,hyperref,fancyhdr}
+\definecolor{navy}{HTML}{173650}
+\definecolor{teal}{HTML}{12645E}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={The optimal joint arithmetic exponent for matrix powering},pdfauthor={Research note based on ProveIt}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\textsc{Matrix powering}}\rhead{\small Research note / 2 December 2026}\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}\newcommand{\K}{\overline F}\newcommand{\MM}{\mathsf{MM}}\newcommand{\Pow}{\mathsf{Pow}}\newcommand{\diag}{\operatorname{diag}}\newcommand{\brank}{\underline{\operatorname{R}}}\newcommand{\softO}{\widetilde O}\newcommand{\Lk}{L}
+\title{\vspace{-1em}\color{navy}\bfseries The optimal joint arithmetic exponent\par\large for raising a square matrix to an integer power}
+\author{Research note based on the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}\maketitle\thispagestyle{fancy}
+\begin{abstract}
+Assume the catalogued exact square matrix multiplication exponent $9/4$, its pointwise geometric border-rank lower bound, and the near-square-root logarithmic upper bound for polynomial convolution. For every fixed field $F$, dimension $n\ge1$, and integer $k\ge2$, we show that the minimum size $C_F(n,k)$ of a formal rational arithmetic circuit computing $A^k$ satisfies, uniformly in $k$,
+\[
+ c(n^{9/4}+n\log_2 k)\ \le\ C_F(n,k)\ \le\ C_{F,\epsilon}\left(n^{9/4+\epsilon}+n(1+\log_2 n)^{1/2+\epsilon}\log_2 k\right)
+\]
+for every $\epsilon>0$. The lower bounds hold even when linear operations are free. The two ingredients are a division-safe degeneration extracting a matrix product from every nontrivial power, and a characteristic-independent degree argument for $n$ independent scalar powers. The upper bound separates change of basis from modular polynomial powering. In the multiplicative-complexity model the second summand in the upper bound improves to $O_F(n\log k)$. Thus when $\log k=n^{a+o(1)}$ the exact joint exponent is $\max(9/4,1+a)$, with a transition at $k=2^{n^{5/4+o(1)}}$. We also give a deterministic evaluated-input algorithm, including a distinct finite-field result in which the field-operation cost is independent of the power's bit length. The upper and lower bounds concern exact field arithmetic, not arbitrary-precision bit complexity.
+\end{abstract}
+\noindent\textbf{Status.} Conditional on the user's stipulated repository claims; the reductions and proofs below are supplied here. No claim of first publication, an attained $O(n^{9/4})$ matrix multiplication bound, or a fully mechanized proof is made.
+\enlargethispage{2\baselineskip}
+\tableofcontents
+\section{Model, premises and main result}
+Fix a field $F$. For each $(n,k)$ the inputs are the $n^2$ independent entries of a generic matrix $A$. A circuit has constants in $F$, binary $+,-,\times,/$ gates, and $n^2$ output wires. Division by a nonzero rational function is legal; the output is required to be equal to $A^k$ in $F(A)$, including when $F$ is finite. The exponent $k$ specifies the circuit and is not a field element. Let $C_F(n,k)$ count all gates and $Q_F(n,k)$ count only essential multiplications and divisions (multiplication by constants and division by nonzero constants are free, as are linear operations). In the latter model arbitrary affine-linear combinations may be used for free. Let $L=\log_2 k$; the binary length of $k$ differs from $L$ by at most one. For $k=1$ the output is the input, requiring no arithmetic gates; writing an explicit copy can still cost $n^2$ memory operations. Our bounds are for $k\ge2$.
+
+The GitHub collection was inspected in both \texttt{docs/theorems} and \texttt{docs/theorems/web}, including the main README, highlights and consequential-results catalogues, the web README and both Hexagon catalogues, and the pertinent OpenAI 379 statements and formalization notes. The following are the mathematical premises actually used:
+\begin{enumerate}
+\item[\textbf{MM}] The square matrix multiplication exponent over every field is $9/4$. For each $\eta>0$ there are exact division-free algorithms/circuits of size $O_{F,\eta}(n^{9/4+\eta})$. Moreover the geometric border rank of the $m\times m$ matrix multiplication tensor satisfies $\brank(T_m)\ge m^{9/4}$ for $m\ge2$. These are Theorem \texttt{thm:square} and Corollary \texttt{cor:tight} in the web entry 379.6 \cite{mm}. The exponent is an infimum; the pointwise border-rank statement is an additional stated input.
+\item[\textbf{PM}] Formal multiplication of two polynomials represented by length-$d$ coefficient lists has cost $M(d)=O_\delta(d(1+\log_2 d)^{1/2+\delta})$ for every $\delta>0$, over every field, by the web entry 379.4 \cite{pm}. We only need its upper bound. The formalization note \cite{lean} lists the polynomial upper bound and exact square exponent as formalized, but not the pointwise numerical nonscalar lower bound. We take all stated paper results as given as requested.
+\end{enumerate}
+In addition we use classical affine/projective B\'ezout degree inequalities \cite{strassen,burgisser}, linear multiplicative complexity of polynomial products over fixed fields \cite{chud}, and the deterministic Frobenius-form algorithm of Neiger, Pernet and Villard \cite{npv}. None of these is a new imported conjecture.
+
+\begin{theorem}[Joint complexity law]\label{main}
+Under \textbf{MM} and \textbf{PM}, for each fixed field $F$ and every $\epsilon>0$, for all $n\ge1,k\ge2$,
+\begin{align*}
+ C_F(n,k)&\ge Q_F(n,k)\ge c(n^{9/4}+nL),\\
+ C_F(n,k)&\le C_{F,\epsilon}\bigl(n^{9/4+\epsilon}+n(1+\log_2 n)^{1/2+\epsilon}L\bigr),\\
+ Q_F(n,k)&\le C'_{F,\epsilon}\bigl(n^{9/4+\epsilon}+nL\bigr).
+\end{align*}
+Here $c>0$ is absolute and the upper-bound constants do not depend on $k$.
+\end{theorem}
+In particular, the ratio of $C_F(n,k)$ to $n^{9/4}+nL$ lies between a positive constant and $O_{F,\epsilon}(n^\epsilon)$ for every $\epsilon>0$. This is the precise meaning of $C_F(n,k)=n^{o(1)}(n^{9/4}+nL)$, uniformly in $k$ (as $n\to\infty$). It is not a claim of a constant-factor exact bound for all arithmetic gates.
+
+\section{Dimension lower bound for every nontrivial power}\label{sec:dimension}
+For division-free circuits one can simply substitute a block triangular matrix. The proof here addresses arbitrary rational circuits: direct substitution could make an intermediate divisor zero identically, even though the output polynomial is defined there.
+\begin{lemma}[Mixed-coefficient rank bound]\label{mixed}
+Let a formal rational circuit have $q$ essential multiplication/division gates. Over any extension field $K$ choose an input substitution of the form $B+sU(X)+tV(Y)$, with $B$ constant, $U,V$ linear in independent variable sets $X,Y$, such that all divisors have nonzero constant term in $s,t$. Then the tensor of the $st$ coefficient in any linear projection of the output has rank at most $2q$ over $K$.
+\end{lemma}
+\begin{proof}
+Run the circuit in $K[X,Y][s,t]/(s^2,t^2)$; every divisor has an invertible constant in $K$. Every wire is $a_{00}+s a_{10}+t a_{01}+st a_{11}$, where the first term is constant, the next two are linear forms in $X$ and $Y$ respectively, and $a_{11}$ is bilinear. An addition or scalar operation introduces no new bilinear products. A multiplication yields
+\[
+ (ab)_{11}=a_{00}b_{11}+a_{11}b_{00}+a_{10}b_{01}+a_{01}b_{10}.
+\]
+For $c=a/b$, solve $cb=a$ to get
+\[
+ c_{11}=b_{00}^{-1}(a_{11}-c_{00}b_{11}-c_{10}b_{01}-c_{01}b_{10}).
+\]
+Each essential gate therefore adds at most two products of a linear form in $X$ and one in $Y$ to a common list whose span contains every $st$ coefficient. The vector of all outputs is a sum of at most $2q$ such products times output coefficient vectors. This is precisely a rank-$2q$ bilinear decomposition. No differentiation or division by $2$ is used.
+\end{proof}
+\begin{lemma}[A product inside every power]\label{gadget}
+For $m\ge1$, let $D=\diag(0_m,0_m,I_m)$, and put $X,Y$ in the $(1,2)$ and $(2,3)$ blocks, respectively. Then, for every $k\ge2$,
+\[
+ \left(\begin{array}{ccc}0& sX&0\\0&0&tY\\0&0&I_m\end{array}\right)^k_{13}=stXY.
+\]
+The formula remains valid when extra zero rows and columns are appended.
+\end{lemma}
+\begin{proof}
+For the square, the sole two-step path from block 1 to block 3 yields $stXY$. Further multiplication on the right retains this block because the only nonzero block in column 3 that can contribute after the square is the identity in block 3 (the $(1,2)$ block of the square is zero). Induction gives the claim; equivalently there is one path of length $k$ with the first two transitions prescribed and all later transitions identity loops. This works in every characteristic, without binomial coefficients.
+\end{proof}
+\begin{proposition}[Border-rank transfer]\label{transfer}
+For every $n\ge6$, $m=\lfloor n/3\rfloor$ and $k\ge2$,
+\[
+ Q_F(n,k)\ \ge\ \tfrac12\brank(T_m)\ \ge\ \tfrac12 m^{9/4}.
+\]
+\end{proposition}
+\begin{proof}
+Extend the constants to the algebraic closure $K=\K$ of $F$. Choose $B\in K^{n\times n}$ where the entire circuit is defined (the finitely many forbidden hypersurfaces cannot cover this affine space). Pad the $D,U,V$ of Lemma~\ref{gadget} to dimension $n$. Introduce an indeterminate $z$ and substitute
+\[
+ A=D+z(B-D)+sU(X)+tV(Y).
+\]
+At $s=t=0$, each divisor is a nonzero element of $K(z)$: the circuit is valid at $z=1$. Lemma~\ref{mixed} applies over $K(z)$ to the $(1,3)$ output block. Denote its bilinear tensor by $H(z)$. Its entries are polynomials in $z$, since the output of the original circuit is identically the polynomial $A^k$. It has rank at most $2q$ over $K(z)$. For all but finitely many $z\in K$, the rational rank decomposition specializes, so $H(z)$ lies in the rank-at-most-$2q$ set. The specialization $H(0)$ belongs to its Zariski closure: any polynomial vanishing on that set vanishes along the polynomial curve away from finitely many points, and hence also at zero. By Lemma~\ref{gadget}, $H(0)=T_m$. Apply \textbf{MM}. This argument also covers circuits with poles on every matrix in the block gadget itself.
+\end{proof}
+\noindent The proof is uniform in $k$; the number of symbolic terms in $A^k$ is not charged as part of the reduction, and the cost of extracting the mixed coefficient per nonlinear gate is bounded independently of $k$. A direct block substitution proves the same statement for division-free circuits without the degeneration.
+
+\section{The exponent-length lower bound}\label{sec:degree}
+A scalar degree argument alone would only imply $\Omega(L)$. The factor $n$ is forced by the algebraic degree of a simultaneous power map, even if every gate is shared across all coordinates. The following is a form of Strassen's degree method \cite{strassen,burgisser} with inseparability explicitly allowed.
+\begin{lemma}[Graph-degree bound]\label{degree}
+Suppose rational functions $g_1,\ldots,g_r$ of $r$ variables are computed with $q$ essential multiplications/divisions. Assume they are algebraically independent. Then
+\[
+ [K(x_1,\ldots,x_r):K(g_1,\ldots,g_r)]\le 2^q.
+\]
+Here the degree includes inseparable degree, in any characteristic.
+\end{lemma}
+\begin{proof}
+Extend scalars to an algebraically closed field if desired (in our application the ground field is already algebraically closed). Introduce a variable $w_i$ for each nonlinear gate. Every other wire is an affine-linear form in $x$ and preceding $w$'s. For a multiplication impose $w_i-\ell_i\ell'_i=0$; for a division impose $w_i\ell'_i-\ell_i=0$. On the open set where all division denominators are nonzero, these $q$ equations define exactly the graph of the circuit's intermediate values. Its closure $V$ is an irreducible component of dimension $r$ of their zero set, since the graph over that open set is irreducible and isomorphic to a nonempty open subset of affine $r$-space. Successive B\'ezout degree inequalities give $\deg V\le 2^q$ (the degree of the projective closure, with multiplicity). The $g_i$ are affine-linear functions of $(x,w)$, giving a dominant, generically finite affine-linear projection $V\to\mathbb A^r$. The degree of its function field extension is at most $\deg V$: a generic fiber is cut out by $r$ linear equations, and its scheme length, counting inseparable multiplicity, is at most the degree of $V$. More explicitly over $K(y_1,\ldots,y_r)$ this fiber is zero-dimensional, with coordinate field $K(V)$ because the projection is dominant and generically finite; intersecting with the $r$ linear equations bounds its length by the projective degree via the same B\'ezout inequality. Since $K(V)=K(x)$ and the $y_i$ identify with $g_i$, this gives the claim. One may equivalently count the isolated solutions of the gate equations plus output equations over the generic output field, with algebraic multiplicities; the product of their degrees is at most $2^q$.
+\end{proof}
+\begin{corollary}[Independent powers]\label{scalar}
+Every formal circuit for $(x_1^k,\ldots,x_n^k)$ has at least $\lceil n\log_2 k\rceil$ essential multiplication/division gates, in every characteristic.
+\end{corollary}
+\begin{proof}
+The monomials $x^\alpha$ with $0\le\alpha_i<k$ are linearly independent over $K(x_1^k,\ldots,x_n^k)$: clear denominators, then group ordinary monomials by their distinct exponent vectors modulo $k$. They also span, since each $x_i$ satisfies $T^k-x_i^k=0$ over this field, giving extension degree at most $k^n$. Thus the degree is exactly $k^n$. Apply Lemma~\ref{degree}. This avoids the incorrect practice of counting only distinct roots in characteristic dividing $k$; the degree is $k^n$ even for $k=p^a$ in characteristic $p$.
+\end{proof}
+\begin{proposition}[Division-safe transfer to matrices]\label{length}
+For all $n\ge1,k\ge2$, $Q_F(n,k)\ge\lceil n\log_2 k\rceil$.
+\end{proposition}
+\begin{proof}
+Over $K=\K$ the matrices with distinct eigenvalues form a nonempty Zariski open set (the discriminant is nonzero, as seen on a diagonal with distinct entries). Intersect it with the nonempty open set on which the circuit is defined. Select a matrix in the intersection, written $P\diag(a_1,\ldots,a_n)P^{-1}$ with fixed $P\in\mathrm{GL}_n(K)$. Substituting $A=P\diag(x_1,\ldots,x_n)P^{-1}$ introduces only linear operations and makes every divisor a nonzero rational function in $x$, since it is valid at $x=a$. Conjugate the output back by $P^{-1},P$ using only linear operations and read its diagonal: it gives the $n$ independent powers. Apply Corollary~\ref{scalar}.
+\end{proof}
+Combining Propositions~\ref{transfer} and \ref{length}, using $\max(u,v)\ge(u+v)/2$ and $\lfloor n/3\rfloor\ge n/6$ for $n\ge6$, proves the lower bound in Theorem~\ref{main}. For the finitely many smaller dimensions, $nL\ge n$ absorbs $n^{9/4}$ with an absolute constant. In particular, $c=1/(4\cdot6^{9/4})$ works throughout. The length lower bound alone is unconditional in the formal model.
+
+\section{Upper bound: isolate the power-dependent work}\label{sec:upper}
+\subsection{A self-contained generic arithmetic circuit}
+Let $v=e_1$ and form the Krylov matrix
+\[
+ S=[v,Av,\ldots,A^{n-1}v].
+\]
+It is nonsingular over $F(A)$, since a companion matrix sending $e_i$ to $e_{i+1}$ for $i<n$ specializes $S$ to the identity. Compute the first $n+1$ vectors by doubling: maintain $[v,\ldots,A^{b-1}v]$ and $A^b$, initially $b=1$. Appending the product of $A^b$ with that block gives the first $2b$ columns, and squaring $A^b$ prepares the next stage. Stop as soon as $A^n v$ is included, trimming or padding rectangular blocks. Each stage uses at most a constant number of matrix multiplications of size $O(n)$; there are $O(1+\log n)$ stages. Inversion of $S$ costs $O(n^{9/4+\eta})$ via block Schur-complement recursion (the needed leading principal minors are nonzero generically, as seen at $S=I$; the usual recursive geometric sum applies for an exponent greater than 2). Computing
+\[
+ (c_0,\ldots,c_{n-1})^\top=S^{-1}A^nv,\qquad
+ f(x)=x^n-\sum_{j=0}^{n-1}c_jx^j
+\]
+gives $S^{-1}AS=C_f$, the companion matrix, i.e. multiplication by $x$ in the ordered basis $1,x,\ldots,x^{n-1}$ of $F(A)[x]/(f)$. No characteristic polynomial root is computed, and no separability assumption is needed for the algebraic identity. All rational gates are valid on the generic matrix. This construction uses $O_{F,\eta}(n^{9/4+\eta}(1+\log n))$ field gates, independent of $k$.
+
+Compute $r(x)=x^k\bmod f$ by binary exponentiation in the quotient algebra. A monic degree-$d$ modulus admits a precomputed reciprocal of its reversed polynomial, truncated at order $d$; Newton inversion $g\mapsto g(2-f^*g)$ doubles the precision in every characteristic, as the error is squared. In the notation of polynomial length costs, one reduction of a polynomial of degree at most $2d-2$ uses a constant number of degree-$O(d)$ products and $O(d)$ extra arithmetic. Indeed if $h=qf+r$ with $\deg r<d$, reversing a padded dividend of degree $2d-2$ determines the reversed quotient mod $x^{d-1}$ by multiplication by $(f^*)^{-1}$; then subtract $qf$. Precomputation by doubling costs $O(M(d))$ for the cost function in \textbf{PM} (or use $O(M(d)\log d)$, absorbed in the preprocessing term). This also holds for $d=1$, by direct scalar arithmetic. All stages have $O(M(n))$ cost per binary digit. Thus
+\[
+ \operatorname{cost}(r) = O_\delta(n(1+\log n)^{1/2+\delta}L).
+\]
+With a left-to-right scan, one may square the residue and multiply by $x$ only on set bits; the latter is just a shift with reduction, taking $O(n)$ field operations. The first leading bit can be handled directly.
+
+The $j$th column of $C_f^k$ (index $j=0,\ldots,n-1$) is the coefficient vector of $x^j r\bmod f$. Form the columns in sequence using multiplication by $x$ modulo $f$, a shift and at most $O(n)$ operations per column, hence $O(n^2)$ total. Finally compute $S C_f^k S^{-1}$ with two matrix products. Choosing $\eta<\epsilon$ and $\delta=\epsilon$ proves the total-gate upper bound. Inversion and reconstruction are independent of $k$.
+
+\subsection{Deterministic algorithm for every evaluated matrix}
+The preceding fixed-pivot circuit can fail on a noncyclic matrix. For an actual matrix over an arbitrary field, use a deterministic Frobenius decomposition instead. Neiger, Pernet and Villard, ISSAC 2024, Corollary 5.2 \cite{npv}, compute a transformation to rational canonical form in $O(n^\tau(1+\log\log(n+2))^2)$ field operations for any feasible multiplication exponent $\tau>2$. Their paper explicitly gives the matrix powering upper bound after this preprocessing. In our notation,
+\[
+ A=S\diag(C_{f_1},\ldots,C_{f_h})S^{-1},\qquad \sum_i d_i=n,\quad d_i=\deg f_i.
+\]
+Invert $S$ with pivoting, compute $x^k\bmod f_i$ separately, reconstruct each block by shifts, and conjugate. No factoring into eigenvalues is required. With $\beta=1/2+\epsilon$,
+\[
+ \sum_i d_i(1+\log d_i)^\beta\le n(1+\log n)^\beta,\qquad \sum_i d_i^2\le n^2.
+\]
+Consequently the same upper bound holds for a deterministic all-input algebraic algorithm, with equality tests/pivoting allowed. The preprocessing can use $O(n^{9/4+\eta}(1+\log\log(n+2))^2)$ rather than the generic doubling bound. For very small $k$ one may use the lesser of this bound and repeated matrix squaring, $O(\MM(n)L)$. The classical Frobenius strategy is prior art, not a new algorithm claimed here. The new synthesis is its joint matching with the lower bounds under the catalogued hypotheses.
+
+\subsection{Sharper nonlinear-gate bound}
+For any infinite fixed field, polynomial multiplication of length $d$ uses at most $2d-1$ essential multiplications: evaluate at $2d-1$ distinct constants, multiply pointwise, and interpolate by linear maps. For a fixed finite field $F_q$, the Chudnovsky--Chudnovsky linear multiplicative-complexity theorem for polynomial multiplication \cite{chud} gives $O_q(d)$ essential products (no requirement that the linear maps be cheap). These are formal polynomial identities, not finite-field value-table shortcuts. One may also multiply in an extension of degree $2d-1$ using its $O_q(d)$ bilinear complexity and recover the ordinary product coefficients in a polynomial basis, since its degree is below $2d-1$. All linear maps are free in the $Q$ model. The reciprocal and remainder steps described above therefore have $O_F(d)$ essential multiplications per digit. The inversion doubling can be done with the same linear-rank multiplication or the faster total-gate PM algorithm; its cost is absorbed by the dimension term. Taking $d=n$ in the generic construction proves the final upper bound in Theorem~\ref{main}. This improves the exponent-dominated phase to an actual $\Theta_F(nL)$ essential-gate complexity whenever $L\ge n^{5/4+\gamma}$ for a fixed $\gamma>0$ (choose $\epsilon<\gamma$). For an already diagonal matrix this $\Theta(nL)$ bound even holds for total field gates by scalar binary powering.
+
+\section{The exact phase diagram and implications}
+\begin{corollary}[Power-length phase transition]\label{phase}
+Let $k=k(n)\ge2$, with $L=n^{a+o(1)}$ for some fixed $a\ge0$. Then
+\[
+ \lim_{n\to\infty}\frac{\log C_F(n,k(n))}{\log n}
+ =\max\left(\frac94,1+a\right).
+\]
+The same limit holds for $Q_F$. For $k=1$ the arithmetic problem is trivial.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{main}, noting $(1+\log n)^{1/2+\epsilon}=n^{o(1)}$, then send $\epsilon\downarrow0$. Both sums have the exponent of their larger summand. The argument also gives the uniform subpolynomial comparison for superpolynomial $L$ without requiring a finite $a$.
+\end{proof}
+\begin{center}
+\begin{tabular}{@{}lll@{}}\toprule
+Power $k$ (illustrative)&Bit length scale&Optimal joint exponent\\\midrule
+$2$, $n^{10}$&$O(1+\log n)$&$9/4$\\
+$2^{\lceil\sqrt n\rceil}$&$n^{1/2}$&$9/4$\\
+$2^n$&$n$&$9/4$\\
+$2^{\lceil n^{5/4}\rceil}$&$n^{5/4}$&$9/4$ (boundary)\\
+$2^{\lceil n^{3/2}\rceil}$&$n^{3/2}$&$5/2$\\
+$2^{n^2}$&$n^2$&$3$\\
+$2^{n^3}$&$n^3$&$4$\\\bottomrule
+\end{tabular}
+\end{center}
+Ordinary binary matrix powering has a straightforward upper bound $O(n^{9/4+\epsilon}L)$. At $L=n^{5/4}$ it would budget $n^{7/2+\epsilon}$ operations instead of the optimal exponent $9/4$, a saving of $5/4$ in the polynomial exponent. For $L\gg n^{5/4}$ the main arithmetic work is on vectors of $n$ polynomial coefficients, not $n\times n$ matrices. This is an arithmetic-count comparison, not a measured wall-clock speedup. The lower bound says that neither faster matrix multiplication nor clever addition chains alone can remove the $nL$ term in formal computation.
+
+The MM transfer actually applies to a general polynomial map $A\mapsto f(A)$ for every fixed non-affine $f\in F[x]$. In the block gadget replace the last diagonal block by $\lambda I_m$. The mixed coefficient is $XY\sum_{j\ge2} f_j\lambda^{j-2}$, nonzero at some $\lambda\in\K$ since $f$ is non-affine. The same degeneration then gives $\Omega(n^{9/4})$ essential gates. On a generic diagonal the coordinate polynomial map of degree $d=\deg f$ has function-field degree $d^n$ (each variable satisfies $f(x_i)=y_i$; leading degrees or a polynomial basis prove independence), yielding $\Omega(n\log d)$. Unlike the powering case, arbitrary polynomial input may require reading its many coefficients, so the same upper bound is not asserted for all $f$.
+
+\section{Model boundaries: actual finite fields and bit complexity}
+\subsection{Infinite-field algorithms with branching}
+For algorithms restricted to exact field arithmetic and equality tests on an infinite field, the generic computation path for fixed $k$ defines a formal rational circuit: each test is identically zero as a rational function, or is nonzero on a nonempty open subset. A bounded worst-case computation has a generic branch whose outputs agree with the matrix polynomial on a Zariski-dense set of field points. Thus the lower bounds carry over to the worst-case field-operation count of such deterministic algorithms, with no need to assume their pivots are valid on every input. The argument requires the usual arithmetic decision model, not operations such as extracting arbitrary roots, floor, or arbitrary bit inspection of field elements. Over finite fields, agreement on all field points need not imply a rational identity, so this reasoning does not transfer.
+
+\subsection{An exponent-independent field-operation algorithm over a fixed finite field}
+For evaluated matrices over $\F_q$ only, the exponent can be reduced using finite-field periodicity. Here $q=p^e$ is fixed. Let $\mathcal D$ be the set of degrees of distinct monic irreducible factors of the characteristic polynomial of the particular matrix $A$. Put
+\[
+ D=p^{\lceil\log_p n\rceil}\prod_{d\in\mathcal D}(q^d-1).
+\]
+For $n=1$ the first factor is 1. Each degree appears only once in this product; $\sum_{d\in\mathcal D} d\le n$. Thus $\log_2 D\le n\log_2 q+\log_2(pn)$. If $k\ge n$, let $k'=n+((k-n)\bmod D)$. Then $A^k=A^{k'}$. Indeed, over an algebraic closure each nonzero eigenvalue of degree $d$ lies in $\F_{q^d}^*$ and has order dividing $q^d-1$. A Jordan block $\lambda I+N$ has $N^n=0$, and its $p^{\lceil\log_p n\rceil}$-th power is scalar, since the binomial cross terms vanish in characteristic $p$. All invertible Jordan blocks have order dividing $D$. All zero-eigenvalue blocks vanish after exponent $n$. This proves the identity, also for singular and defective matrices.
+
+\begin{proposition}[Evaluated finite-field upper bound]\label{finite}
+For fixed $\F_q$ and every evaluated $A\in\F_q^{n\times n}$, every positive power can be computed in $O_{q,\epsilon}(n^{9/4+\epsilon})$ field operations under \textbf{MM}, independently of the bit length of $k$, plus ordinary integer work to read $k$ and reduce it modulo $D$. No formal-circuit lower bound in $L$ is asserted for this model.
+\end{proposition}
+\begin{proof}
+Compute the Frobenius form and characteristic polynomial $f=\prod_i f_i$ in the above preprocessing time (sequential products cost at most $\softO(n^2)$; a balanced tree improves this). Find $\mathcal D$ without full factorization: compute $h_i=x^{q^i}\bmod f$ successively from $h_0=x\bmod f$ by modular $q$-th powering. The monic gcd $g_i=\gcd(f,h_i-x)$ is squarefree and contains precisely the factors with degree dividing $i$ because $x^{q^i}-x$ has derivative $-1$ and its irreducible factors have degrees dividing $i$. Maintain a product $G$ of the factors discovered at earlier iterations. Then $g_i/\gcd(g_i,G)$ is the product of the previously unseen factors, necessarily all of degree exactly $i$. Include $i$ in $\mathcal D$ if this quotient is nonconstant, and multiply it into $G$. After $i=n$ every factor is discovered. Fast polynomial gcd and modular powering cost $\softO(n)$ field operations per iteration for fixed $q$ (standard fast Euclidean/half-gcd recursion, using quasi-linear multiplication); even the standard near-linear multiplication bound suffices. Total cost is $\softO(n^2)$. Compute $D$, reduce $k$ by integer arithmetic if $k\ge n$, and use the previously computed Frobenius form with $k'$ of bit length $O_q(n+\log n)$. Polynomial powering and assembly cost $\softO(n^2)+O_{q,\epsilon}(n^{9/4+\epsilon})$. If $k<n$, no exponent reduction is needed. The algorithm reads all exponent bits if supplied in binary; reduction is not being counted as a field operation. With schoolbook streaming binary reduction, its integer cost is $O(\ell n)$ bit operations for an exponent of $\ell$ bits and fixed $q$, plus polynomial-size integer precomputation of $D$.
+\end{proof}
+For this model, a block gadget still reduces evaluated matrix multiplication to every fixed power $k\ge2$, but a lower bound of $9/4$ for pointwise finite-field arithmetic/Boolean algorithms is not implied by the catalogued formal lower bound. A simpler universal period can be obtained by including all $1\le d\le n$ at the cost of $O_q(n^2)$ period bits; the degree-sensitive reduction above uses only $O_q(n)$ bits. In the formal circuit model, $x^q$ and $x$ are different polynomials; reducing by a finite-field period is therefore not permitted. This resolves the apparent contradiction with the $nL$ lower bound.
+
+\subsection{Exact integers and approximate numerics}
+If $A$ has integer entries of at most $b$ bits, the explicit output can have entries of $\Theta(k(b+\log n))$ bits. For example $A=2^{b-1}J_n$ with $J_n$ all ones has $A^k=2^{k(b-1)} n^{k-1}J_n$ (take $n\ge2,b\ge2$). Simply writing the dense result in separate binary entries costs $\Omega(n^2 k(b+\log n))$ bits, exponentially larger than a polylogarithmic dependence on $k$. Conversely $|A^k_{ij}|\le n^{k-1}(\max |A_{ij}|)^k$. Thus our optimal arithmetic exponent is not an optimal bit complexity theorem over $\mathbb Z$ or $\mathbb Q$. Numerically approximate powers require specifying a norm, error tolerance and conditioning; the exact generic similarity method may be poorly conditioned and is not recommended as a universal floating-point algorithm. Division-free formal powering is also a distinct model: the lower bounds still hold, but our fast generic upper construction uses divisions and does not establish the optimal large-$k$ division-free exponent.
+
+\section{What is new, verification and open questions}
+The source theorem \textbf{MM} supplies the numerical exponent and the geometric border-rank barrier. The deterministic Frobenius algorithm and the simultaneous-power degree method are prior results. The contribution of this note is to combine them with a uniform, division-safe reduction from matrix multiplication to every nontrivial power, and with a characteristic-safe transfer of the independent-power bound to the generic matrix. This yields matching joint exponents, rather than just a fixed-power exponent or a fast upper bound. A secondary result is the degree-sensitive finite-field period reduction, giving an all-input upper bound independent of exponent length in field operations. These are derivations, not an assertion that the underlying repository claims have been independently verified or that the result is historically unprecedented. In particular, the upper bound itself is explicit in the prior literature before the numerical substitution and refinement using PM.
+
+The accompanying Python artifact exercises the gadget, companion quotient formula, generic Krylov algorithm, reciprocal remainder formula and finite-field exponent reduction with exact modular arithmetic, including singular, noncyclic, and small-characteristic examples. It is a simple verification implementation using schoolbook products and Gaussian elimination; it is not an implementation of the asymptotic $9/4$ algorithms, and experiments cannot certify asymptotic lower bounds. The proof is human-readable, not Lean-formalized.
+
+Further research questions:
+\begin{enumerate}
+\item Can the factor $(\log n)^{1/2+o(1)}$ in the long-power total-gate upper bound be removed? General convolution has its own logarithmic lower bound under the catalogued claims, but this is not a lower bound for repeated squaring in a fixed quotient. An argument transferring it would need to handle dependencies among intermediate residues, and is absent here.
+\item Can an $O(n^{9/4}+nL)$ exact arithmetic bound be proved, or is a subpolynomial overhead necessary even in the dimension-dominated regime? The exponent infimum alone does not give attainment.
+\item Obtain the corresponding joint result for division-free polynomial circuits. Standard elimination of divisions may have a cost dependent on the enormous degree $k$.
+\item Determine sharp pointwise finite-field and exact-integer bit complexities in specified machine models. The formal lower bound cannot automatically be reused in either setting.
+\item Extend the result to repeated powers with shared input, structured/sparse matrices, or selected entries only, and formalize the two transfer lemmas (including the generic projection degree argument) in Lean.
+\end{enumerate}
+
+\begin{thebibliography}{9}\small
+\bibitem{mm} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026. ProveIt web catalogue entry 379.6, especially \texttt{thm:square}, \texttt{cor:tight}, and \texttt{lem:bilinearize}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalogued statements}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex}{pinned source}. Retrieved 2 December 2026; blob \texttt{03bd503e376165221cec01f6d41f6672a0232268}.
+\bibitem{pm} OpenAI, \emph{The logarithmic exponent of finite Fourier transforms}, 24 November 2026. ProveIt web catalogue entry 379.4, formal polynomial multiplication theorem \texttt{thm:conv}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.4-the-logarithmic-exponent-of-finite.md}{Catalogued statements}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/packing.tex}{pinned source}. Blob \texttt{fc13d1e4f44df4700e55339fa6f79122024ff9f9}.
+\bibitem{lean} ProveIt, \emph{OpenAI 379: Lean proofs and exact formalization scope}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Scope note}; blob \texttt{c2802f8ff071abfd34153f02e615880af1e6e360}. See also \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{main theorem catalogue} and its \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web subtree}.
+\bibitem{npv} V. Neiger, C. Pernet, G. Villard, \emph{Computing Krylov iterates in the time of matrix multiplication}, ISSAC 2024, Corollary 5.2 and the ensuing powering discussion. \href{https://arxiv.org/abs/2402.07345}{arXiv:2402.07345}.
+\bibitem{strassen} V. Strassen, \emph{Die Berechnungskomplexit\"at von elementarsymmetrischen Funktionen und von Interpolationskoeffizienten}, Numerische Mathematik 20 (1973), 238--251. Degree method; see also \href{https://logic.pdmi.ras.ru/~grigorev/pub/survey.pdf}{D. Grigoriev, Lower bounds in algebraic computational complexity}, Theorem 4.1.
+\bibitem{burgisser} P. B\"urgisser, M. Clausen, M. A. Shokrollahi, \emph{Algebraic Complexity Theory}, Springer, 1997. Standard algebraic-complexity and B\'ezout methods.
+\bibitem{chud} D. V. Chudnovsky and G. V. Chudnovsky, \emph{Algebraic complexities and algebraic curves over finite fields}, Proc. Natl. Acad. Sci. USA 84 (1987), 1739--1743. \href{https://doi.org/10.1073/pnas.84.7.1739}{doi:10.1073/pnas.84.7.1739}.
+\end{thebibliography}
+\end{document}

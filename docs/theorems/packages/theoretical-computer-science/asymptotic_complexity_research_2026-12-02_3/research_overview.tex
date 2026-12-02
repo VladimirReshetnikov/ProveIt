@@ -1,0 +1,234 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,booktabs,enumitem,microtype,xcolor}
+\usepackage[margin=1in]{geometry}
+\definecolor{navy}{HTML}{18324F}
+\usepackage[colorlinks=true,linkcolor=navy,urlcolor=navy]{hyperref}
+\usepackage{xurl}
+\setlength{\emergencystretch}{2em}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Rate}{\mathcal R}
+\title{\color{navy}\bfseries Asymptotic Complexity Beyond the Catalog\\[.4em]
+\large Tensor conversion with identical bipartition ranks,\\
+and exact computation in finite-memory dynamics}
+\author{Research package prepared for Vladimir Reshetnikov}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This package proves two groups of consequences of the ProveIt theorem catalog,
+accepting its stated results as requested. The first gives an exact formula
+for asymptotic tensor conversion on a structured family and proves that its
+comparison problem is coNP-hard, even when every bipartition has the same rank
+for both tensors. The second gives a sharp eventual-rank complexity law and a
+complete classification of fixed rational matrix functions by their Taylor
+coefficients. It also proves that allowing a Markov chain one additional step
+of memory changes the exact exponent of its full discounted-occupation and
+hitting-time matrices from $2$ to $9/4$. Complete proofs, computational models,
+source dependencies, and exact finite verification programs are supplied in
+the two accompanying papers.
+\end{abstract}
+
+\section{Tensor conversion: exact rates and computational hardness}
+For tensors $S,T$ on the same set of parties, a restriction applies an
+independent linear map at each party. The unassisted rate $\Rate(S\to T)$ is the
+largest asymptotic number of copies of $T$ obtainable per copy of $S$ by such
+maps. The number of copies tends to infinity; the number of parties is fixed
+for each instance but may grow across input instances.
+
+Place binary wires $E_{0i}$ between a common central party $0$ and variable
+parties $i=1,\ldots,n$, and add a further anchor party. A polynomial
+$p\in\mathbb N[t_1,\ldots,t_n]$ specifies a tensor $\mathsf T(p)$: multiplication
+means a product of wires, addition means direct sum, and an integer coefficient
+means that many separate blocks. Tensor entries are zero or one over every
+field; multiplicities are not field scalars.
+
+\paragraph{Exact rate formula.}
+If the constant coefficients of $p,q$ are at least two, then
+\[
+ \boxed{\Rate(\mathsf T(p)\to\mathsf T(q))
+       =\min_{t\in[1,2]^n}\frac{\log p(t)}{\log q(t)}.}
+\]
+The source geometry realizes a dense subset of this entire cube as simultaneous
+wire values of spectral points. Every spectral point has its wire values in
+the cube. Strict spectral comparison supplies the matching constructive-rate
+implication, with diagonal assistance absorbed into a vanishing proportion of
+source copies.
+
+\paragraph{Hardness despite identical bipartition information.}
+There is a polynomial-time reduction from an exact-one-in-three satisfiability
+instance to explicit sparse zero--one tensors $S,T$ such that
+\[
+\begin{array}{ll}
+ \text{unsatisfiable instance:}&\Rate(S\to T)=1,\\
+ \text{satisfiable instance:}&\Rate(S\to T)\le1-1/\operatorname{poly}(L),
+\end{array}
+\]
+where $L$ is the sparse description length. The tensors are concise, have the
+same local dimensions, and have equal ranks across \emph{every} bipartition.
+Each bipartition therefore gives linearly isomorphic matrices. The construction
+uses polynomially many direct-sum blocks, each a product of at most six binary
+wires. Thus comparison is coNP-hard and inverse-polynomial additive
+approximation of the rate is NP-hard. These statements concern growing order
+and sparse input, not fixed third-order dense arrays.
+
+\paragraph{Proof mechanism.}
+For an exact-one formula $\Phi$, with positive triple clauses $C$, set
+\[
+ Q_\Phi(u)=16\sum_i(u_i^2-1)^2
+       +\sum_{C\in\Phi}\left(1+\sum_{i\in C}u_i\right)^2,
+ \qquad P_\Phi(t)=2Q_\Phi(4t-6)-1.
+\]
+A satisfying sign assignment gives $P_\Phi=-1$ at coordinates $5/4,7/4$.
+An unsatisfiable formula has $Q_\Phi\ge1$ on all real inputs: a variable far
+from $\{\pm1\}$ pays unit penalty, while rounding every other input to its sign
+leaves an unsatisfied clause with residual greater than one. Hence
+$P_\Phi\ge1$ everywhere in the unsatisfiable case.
+Multiplying by
+\[
+ D(t)=\sum_i(t_i-1)(2-t_i)
+\]
+preserves the sign on the cube interior and forces equality at every cube
+vertex. Those vertices are precisely the wire values tested by bipartition
+ranks. Splitting $DP_\Phi$ into its positive and negative coefficient parts
+produces $S$ and $T$.
+
+\section{Finite-memory matrices: a sharp classification}
+Fix an index bound $k\ge2$. For an $n\times n$ rational matrix $A$, assume
+\[
+ \rank A^k=\rank A^{k+1}\le n^\rho,\qquad 0\le\rho\le1.
+\]
+The stable image $\operatorname{im}A^k$ is the part on which $A$ is invertible;
+the complementary part is killed by $k$ applications. The input matrix itself
+may have rank proportional to $n$.
+
+\paragraph{Sharp eventual-rank exponent.}
+The dense Drazin inverse $A^D$ has exact exponent
+\[
+ \boxed{\kappa(\rho)=
+ \begin{cases}
+ 2,&0\le\rho\le\tfrac12,\\[2pt]
+ 1+\rho+\dfrac1{4\rho},&\tfrac12<\rho\le1.
+ \end{cases}}
+\]
+This means $O_\varepsilon(n^{\kappa(\rho)+\varepsilon})$ upper bounds for every
+fixed $\varepsilon>0$ and exclusion of an exponent strictly below
+$\kappa(\rho)$ in the stated exact arithmetic model. Quadratic exponent, rather
+than an attained $O(n^2)$ running time, is the conclusion of the general
+rank-sensitive upper bound.
+
+The model counts unit-cost exact rational operations, equality tests, reads,
+and writes. Input fractions are supplied as integer numerator/denominator
+pairs, and all output entries are written. Intermediate integer sizes are not
+charged at bit cost. These qualifications are inherited from the catalogued
+deterministic low-rank recovery theorem.
+
+\paragraph{All fixed rational functions regular at zero.}
+Let $f$ be fixed and rational with no pole at zero, and promise that $f(A)$ is
+defined. Write $f(z)=\sum_{j\ge0}c_jz^j$ near zero. Its exact dense-output
+complexity is completely classified:
+\begin{center}
+\begin{tabular}{@{}p{.68\linewidth}c@{}}
+\toprule
+Condition on $f$ & Exact exponent\\
+\midrule
+$f$ is affine & $2$\\[3pt]
+$f$ is nonaffine and $c_2=\cdots=c_{k-1}=0$ & $\kappa(\rho)$\\[3pt]
+Some $c_j\ne0$ with $2\le j<k$ & $9/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last lower bound already holds for matrices with $A^k=0$, hence eventual
+rank zero. For example, the inverse $(I-A)^{-1}$ is in the middle row when
+$k=2$, but in the last row for $k\ge3$. The first nonlinear Taylor coefficient
+determines when the transient part alone retains the full cost of matrix
+multiplication.
+
+\paragraph{Why the bounds match.}
+Recover $A^k=UV$ without first forming a dense power. The stable-image projector
+and its reduced dynamics are obtained from
+\[
+ L=(VU)^{-1}V,\qquad B=LAU,\qquad A^D=UB^{-1}L.
+\]
+When the relevant Taylor coefficients vanish,
+\[
+ f(A)=c_0I+c_1A+U\bigl(f(B)-c_0I-c_1B\bigr)L.
+\]
+All expensive operations have a thin dimension controlled by the eventual
+rank. Matching rectangular multiplication is embedded in a three-block matrix
+with an invertible leading block. When a nonlinear coefficient survives on the
+nilpotent part, a short nilpotent block chain embeds unrestricted square
+matrix multiplication instead.
+
+\section{A two-step/three-step threshold for Markov chains}
+Let $J_N=\mathbf1\mathbf1^T/N$ and fix $0<z<1$. For a positive doubly stochastic
+transition matrix $P$, consider the full discounted-occupation matrix
+$(I-zP)^{-1}$ and the full matrix of expected hitting times (zero on the
+diagonal).
+\begin{center}
+\begin{tabular}{@{}p{.58\linewidth}c@{}}
+\toprule
+Exact loss of memory & Exact cost of either full output\\
+\midrule
+$P^2=J_N$ & $\Theta(N^2)$\\[3pt]
+$P^3=J_N$ & exponent $9/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The second statement remains true under all of the following simultaneous
+restrictions: entries lie in $[(1-\eta)/N,(1+\eta)/N]$ for any prescribed
+$0<\eta<1$; the spectrum is $\{1,0,\ldots,0\}$; and
+$(P^t)_{ii}=1/N$ for every state and every integer $t\ge1$. For $z=1/2$, the
+condition number of $I-zP$ is at most three. These are nonreversible chains;
+the theorem is about the complete output matrices, not one chosen entry.
+
+The proof embeds arbitrary products $XY$ into the square of a centered
+three-block nilpotent matrix $Q$, then sets $P=J_N+\epsilon Q$.
+The centering gives $QJ_N=J_NQ=0$, while $Q^3=0$ forces exact three-step mixing.
+The product remains recoverable from an off-diagonal block of either requested
+output using only $O(N^2)$ additional work.
+
+\section{Dependencies and verification}
+Both papers use the pinned ProveIt snapshot
+\texttt{c9eb96e73973bbe95e5ba1199c855902ad7e1198}, including the \texttt{web}
+catalog. The tensor paper uses Euclidean spectral prices and strict comparison;
+the matrix paper uses the exact rectangular multiplication exponent and the
+existing low-rank chain-recovery result. Classical formulas and the new
+complexity conclusions are distinguished in the papers.
+
+The scripts check polynomial expansions, coefficient and support-size bounds,
+finite-field flattening ranks, matrix identities, product recovery, and Markov
+constraints with exact arithmetic. They do not prove the imported results or
+replace the mathematical proofs. No proof-assistant verification is claimed.
+The repository and selected primary literature were screened for overlap;
+absolute historical priority remains unverified. The source manifest and
+novelty review in the archive provide the audit trail.
+
+\subsection*{Primary source anchors}
+The proofs use these specific parts of the supplied repository:
+\begin{enumerate}[itemsep=4pt]
+\item \href{https://github.com/VladimirReshetnikov/ProveIt/blob/c9eb96e73973bbe95e5ba1199c855902ad7e1198/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md}{Web family 379.1: Euclidean geometry in the asymptotic spectrum of tensors},
+which supplies the spectral placements used to realize the cube.
+\item \href{https://github.com/VladimirReshetnikov/ProveIt/blob/c9eb96e73973bbe95e5ba1199c855902ad7e1198/docs/theorems/packages/theoretical-computer-science/tensor_order_universality/tensor_order_universality.tex}{Universal asymptotic tensor orders invisible under every proper grouping},
+the closest inspected predecessor for polynomial positivity and conversion.
+\item \href{https://github.com/VladimirReshetnikov/ProveIt/blob/c9eb96e73973bbe95e5ba1199c855902ad7e1198/docs/theorems/packages/theoretical-computer-science/low_rank_product_research/paper.tex}{The Exact Complexity of Low-Rank Matrix Products},
+which supplies deterministic recovery of factors of a low-rank product.
+\item \href{https://github.com/VladimirReshetnikov/ProveIt/blob/c9eb96e73973bbe95e5ba1199c855902ad7e1198/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Web family 379: formalization scope and exact exponents},
+which states the rectangular exponent used in the matrix classification.
+\end{enumerate}
+The complete papers separately credit classical spectral comparison, the
+NP-complete satisfiability input, and classical Drazin representations.
+
+\subsection*{Reading and reproduction}
+The tensor paper has eleven pages and the matrix paper ten. Each includes its
+own definitions, full proofs, qualifications, and bibliography. The archive
+also supplies all three LaTeX sources and a one-command build script.
+The tensor verifier checks 68 formulas, 2,401 rational grid points, and 84
+explicit flattening ranks over $\Q$, $\mathbb F_2$, and $\mathbb F_3$.
+The matrix verifier passes 297 cases and 1,224 exact rational assertions;
+its hitting times are checked against separately solved first-step systems.
+Run \texttt{python3 build.py} from the unpacked directory to repeat the checks
+and compile the PDFs with Tectonic or a complete pdfLaTeX installation.
+\end{document}

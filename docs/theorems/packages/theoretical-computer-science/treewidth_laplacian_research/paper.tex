@@ -1,0 +1,263 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,lmodern,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\pw}{\operatorname{pw}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\rank}{\operatorname{R}}
+\newcommand{\asrank}{\widetilde{\operatorname{R}}}
+\title{\textbf{A sharp treewidth law for exact Laplacian computation}\\[5pt]\large Partition functions, inverse moments and marginal probabilities}
+\author{Research derivation from the ProveIt theorem catalog}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the catalogued exact square matrix multiplication exponent $\omega=9/4$ and the asymptotic direct-sum formula, we establish a matching worst-case arithmetic complexity law for several graph invariants parameterized by the number $n$ of vertices and treewidth $k$. For every $\varepsilon>0$, shifted Laplacian determinants, weighted spanning-tree partition functions, traces of fixed inverse powers, all inverse diagonals, and all edge resistances admit arithmetic circuits of size $\widetilde O_\varepsilon(nk^{5/4+\varepsilon})$; their worst-case size is $\Omega(nk^{5/4})$. The same exponent is attained under a pathwidth bound, with an upper bound free of separator-depth logarithms. The lower bound works on a connected chain of cliques with maximum degree $O(k)$, all independently variable weights in an arbitrarily small open interval around one, and (for shifted Laplacians) condition number arbitrarily close to one. The key construction hides independent square matrix products in antisymmetric pair subspaces of positive Laplacians, leaving all complementary modes fixed. Cubic Taylor coefficients of a single determinant or inverse trace expose a direct sum of matrix multiplication tensors. Second-order coefficients of four edge resistances expose each individual product. We give the reductions, structural elimination algorithms, probability interpretations and finite exact-arithmetic checks. These are conditional mathematical deductions, not a claim of an independently verified upstream breakthrough or of bit-complexity lower bounds.
+\end{abstract}
+
+\section{Results and scope}
+Let $G=(V,E)$ be a simple connected graph, $|V|=n$, and let $b_e=e_u-e_v$ be an arbitrarily oriented incidence column of edge $e=uv$. For positive weights $w_e$, write
+\[
+ L(w)=\sum_{e\in E} w_e b_e b_e^\top,\qquad
+ A=I+\eta L(w),\qquad B=L(w)_{V\setminus\{r\},V\setminus\{r\}},
+\]
+where $\eta>0$ is fixed for a given graph and $r$ is a designated root. Both $A$ and $B$ are positive definite. For either matrix $M$, let $c_e$ be the incidence column in its coordinates (for $B$ omit the root coordinate), and let $R_e(M)=c_e^\top M^{-1}c_e$. The weight parameter in $M$ is $a_e=\eta w_e$ for $A$ and $a_e=w_e$ for $B$.
+
+We use the following precise model. The graph and its decomposition are structural data; a circuit is allowed to depend on them, on $\eta,r$ and on the accuracy-independent integer $p$ below. Inputs are independent real weights, and gates are binary $+,-,\times,/$ with arbitrary real constants. Each gate costs one, and output wires are free. A circuit for a given graph must be defined and correct throughout the specified positive open box, including the all-ones point. For upper bounds, all divisions are defined on the entire positive orthant. We count arithmetic operations, not the cost of finding a tree decomposition, deciding treewidth, reading an arbitrary encoding, or manipulating bits. The upper construction is effective given a decomposition and fast matrix multiplication circuits. The exponent definition permits arbitrary fixed positive losses in the upper power. For a graph class, worst-case circuit size is the maximum of the minimum circuit sizes over its fixed topologies. We use $1\le k\le n-1$, $n\ge 2$, and interpret a linear-in-$n$ width bound by capping it at $n-1$.
+
+\begin{theorem}[Main law]\label{thm:main}
+Assume the matrix multiplication and direct-sum inputs in Section~\ref{sec:input}. For $M=A$ or $M=B$, each of the following tasks, separately, has worst-case arithmetic complexity between
+\[
+ c\,n k^{5/4}\quad\text{and}\quad C_\varepsilon n k^{5/4+\varepsilon}(1+\log n)^{9/4+\varepsilon}
+\]
+over connected graphs of treewidth at most $k$ (asymptotically, uniformly in $n,k$):
+\begin{enumerate}
+\item the scalar $\det M$;
+\item the scalar $\tr(M^{-p})$, for any fixed positive integer $p$;
+\item the complete vector $((M^{-1})_{vv})_v$ of inverse diagonal entries;
+\item the complete vector $(R_e(M))_{e\in E}$ of edge resistances.
+\end{enumerate}
+The constant $c>0$ may depend on the task and $p$, but not on $n,k$. The hard graphs can be chosen to have pathwidth at most $k$ and maximum degree at most $k+2$. The lower bounds hold when the independent weights range over $(1-\rho,1+\rho)$ for every fixed $0<\rho<1$. The upper bound for pathwidth at most $k$ improves to $O_\varepsilon(nk^{5/4+\varepsilon})$.
+
+For $M=A$, one may even take $\eta=\delta/[3(k+2)]$ in the lower-bound family, giving $I\preceq A\preceq(1+\delta)I$ on the box of radius at most $1/2$, for any fixed $\delta>0$. For the unshifted grounded matrix $B$ no such spectral conditioning assertion is made.
+\end{theorem}
+
+\begin{corollary}[Partition functions and marginals]\label{cor:prob}
+The same law holds for each of the following tasks: the weighted spanning-tree partition function, the rooted spanning-forest partition function with unit root weights, the expected number of roots of the associated random rooted forest, its full vector of root-inclusion probabilities, and the full vector of edge-inclusion probabilities of either law. For spanning-tree edge probabilities only, the statement requires $k\ge2$; for $k=1$ all edges are bridges and their probabilities equal one. Each statement concerns the whole indicated vector or scalar, not an arbitrary single specified marginal.
+\end{corollary}
+
+In particular, for $k=\min(n-1,\lfloor n^\alpha\rfloor)$ with $0\le\alpha\le1$, the exact worst-case exponent in $n$ is $1+5\alpha/4$ for the tasks of Theorem~\ref{thm:main}. This is a worst-case law, not a lower bound on every graph of that treewidth. Its exponent at $k\asymp\sqrt n$ is $13/8$; this does not contradict the separate planar $9/8$ law because a bound on treewidth alone allows many nonplanar dense blocks.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Width regime & Exact exponent & Example upper/lower scale\\
+\midrule
+$k=O(1)$ & $1$ & linear, up to upper logarithms\\
+$k=\Theta(n^{1/4})$ & $21/16$ & $n^{1.3125+o(1)}$\\
+$k=\Theta(n^{1/2})$ & $13/8$ & $n^{1.625+o(1)}$\\
+$k=\Theta(n^{3/4})$ & $31/16$ & $n^{1.9375+o(1)}$\\
+$k=\Theta(n)$ & $9/4$ & $n^{2.25+o(1)}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $n^{c+o(1)}$ refers to the optimal exponent (equivalently an arbitrarily small positive power loss in the upper bound, and the displayed lower bound), not an asserted uniform running-time leading constant.
+
+\section{Accepted input and a circuit lemma}\label{sec:input}
+The sole nonclassical numerical premise is the exact square exponent in family 379 of the web catalog \cite{web379}. We also use the local asymptotic direct-sum theorem \cite{sumformula}, assumed correct as instructed. Its special case for $m$ copies of square multiplication of side $d$ says
+\begin{equation}\label{eq:sum}
+ \asrank_{\C}\left(\bigoplus_{j=1}^m\MM_d\right)=m d^{9/4}.
+\end{equation}
+This is also the classical asymptotic sum inequality in this special case, together with $\omega=9/4$ (and the matching batch upper bound). Only its lower direction is needed. It applies to arbitrary finite $m,d$, so it can be applied separately to each pair of parameters even if both grow with $n$. The ordinary tensor rank is at least asymptotic rank. No assertion that ordinary tensor rank is additive under general direct sums is used.
+
+For the upper bound, the same square exponent gives, for every $\varepsilon>0$, multiplication circuits on $h\times h$ matrices of size $O_\varepsilon(h^{9/4+\varepsilon})$. Complex circuits can be simulated with a constant factor using pairs of reals (or apply the source theorem over $\R$ directly). We do not need the exact rectangular formula or a stronger finite border-rank premise. Sources and inspected overlap are recorded in \texttt{SOURCES.md}.
+
+\begin{lemma}[Taylor extraction]\label{lem:jet}
+Suppose a size-$s$ rational circuit is regular at a fixed input point $w^0$. Substitute $w_e=w_e^0+t\ell_e(x)$ where $\ell_e$ are affine forms. If their preparation uses $b$ operations, then the coefficient of $t^j$ of every output, for any fixed $j$, can be computed by a division-free arithmetic circuit of size $O_j(s+b)$ with real constants. The statement also holds if some input coordinates remain constant.
+\end{lemma}
+\begin{proof}
+Run the circuit over $\R[x][t]/(t^{j+1})$. The constant coefficient of every gate is the fixed value at $w^0$, and all divisor constant coefficients are nonzero. Addition and multiplication use boundedly many coefficient operations. To divide $u(t)$ by $v(t)$, recursively compute
+\[
+ q_i=v_0^{-1}\Big(u_i-\sum_{a=1}^i v_a q_{i-a}\Big),\quad 0\le i\le j.
+\]
+Here $v_0^{-1}$ is an allowed constant. This costs $O_j(1)$ operations per gate. Analytic correctness on an open real box implies the coefficient identities as polynomials in $x$: for each fixed $x$ the input curve is in the box for sufficiently small $t$. This proves the claim without evaluating a singular extension of the circuit.
+\end{proof}
+
+\begin{lemma}[From a scalar trace to a batch of products]\label{lem:rank}
+If a division-free circuit of size $q$ computes
+\[
+ P(X,Y,Z)=\sum_{j=1}^m\tr(X_jY_jZ_j),
+\]
+where all three groups consist of independent $d\times d$ matrices, then $q=\Omega(m d^{9/4})$. The same lower bound holds for a division-free circuit computing the independent products $(X_jY_j)_j$.
+\end{lemma}
+\begin{proof}
+Reverse-mode differentiation of a scalar circuit computes all derivatives in $O(q)$ operations (Baur--Strassen \cite{baurstrassen}, or propagate each gate's adjoint to its two predecessors). Differentiate with respect to the entries of $Z$ and transpose the resulting matrices. Set $Z=0$ if the differentiated circuit contains those inputs. This produces the batch of products. For a circuit computing a bilinear map in $(X,Y)$, retain the four bidegrees $(0,0),(1,0),(0,1),(1,1)$ at each gate, discarding all higher terms. Each multiplication introduces at most two new products of an $X$-linear form and a $Y$-linear form. All $(1,1)$ components lie in the span of these products, with constant coefficients. Thus a circuit of size $q'$ yields a tensor decomposition of rank at most $2q'$. Equation~\eqref{eq:sum} gives the claim. The argument is over $\C$ after scalar extension of real circuits. It gives the needed uniform finite lower bound, not merely an asymptotic statement for a fixed ratio $m/d$.
+\end{proof}
+
+\section{Upper bound: separator elimination}\label{sec:upper}
+We provide an elementary upper construction rather than assume a particular sparse elimination result. A tree decomposition consists of vertex bags indexed by a tree, each edge covered by a bag and the bags containing any vertex forming a connected subtree. Width at most $k$ means each bag has at most $k+1$ vertices. The standard weighted centroid argument gives a balanced separator of that size in every induced subgraph: assign every vertex to one containing bag, place the resulting masses on the decomposition tree, and choose a centroid bag. Each component after removal has size at most half the current vertex count; connectivity of bag occurrences ensures no component crosses two components of the decomposition tree.
+
+Write $K=k+1$. Recursively split a current vertex set $U$ of size $u>8K$. Remove a balanced separator $S$ of size at most $K$; partition the remaining connected components into two unions, each of size between $u/8$ and $7u/8$. To see this, accumulate components until reaching $u/4$; no component exceeds $u/2$, so the first group has size at most $3u/4$ and the other has size at least $u-K-3u/4>u/8$. The first group has size at least $u/4$, so both are at most $7u/8$. Stop at $u\le8K$. Depth is $O(1+\log(n/K))$. If the root is not a leaf, every leaf is the child of a node with size greater than $8K$, hence contains more than $K$ vertices. The disjoint leaf sets then show that there are $O(n/K)$ leaves and internal nodes. If the root is a leaf, $n/K\ge1$ and the same bound holds.
+
+At each node keep all its ancestor separators as a boundary $C$ (including some vertices with no incident edge causes no harm). Thus $|C|=O(K(1+\log n))$. There are no original edges from the subtree interior to the complement of its interior and $C$. This remains true during elimination of that interior: Schur complement fill can be confined to the boundary. More explicitly, for a leaf with interior $D=U$, or for an internal node after elimination of its children with $D=S$, process the block
+\[
+ \begin{pmatrix} P&Q\\ Q^\top&T\end{pmatrix},\qquad
+ T\longleftarrow T-Q^\top P^{-1}Q,
+ \qquad\det M\longleftarrow (\det P)\det(\text{remaining matrix}).
+\]
+Here $P$ is on $D$, $Q$ connects $D$ to $C$, and the update is supported on $C$. To implement bottom-up, store each child's additive Schur update on its ancestor boundary, sum the two contributions on $C\cup S$, and then eliminate $S$. Original entries are assigned to the step eliminating their first endpoint (diagonal to its vertex step); consequently they are neither omitted nor double counted. Empty separator blocks contribute determinant factor one. Every pivot is positive definite since the initial matrix is positive definite and positive definiteness is preserved by principal Schur complements. The root has empty boundary, and the product of pivot determinants is the full determinant.
+
+Dense inversion and determinant on a positive definite $h\times h$ block cost $O_\varepsilon(h^{9/4+\varepsilon})$: split into halves and use the block inverse and determinant identities; recurrence $T(h)\le 2T(\lceil h/2\rceil)+O_\varepsilon(h^{9/4+\varepsilon})$ suffices, with shared inverses. A rectangular block update can be padded to the total local dimension. The arithmetic cost per separator node is therefore $O_\varepsilon((K(1+\log n))^{9/4+\varepsilon})$. There are $O(n/K)$ nodes. Initial entries of a Laplacian require $O(nk)$ operations: a graph of treewidth at most $k$ is $k$-degenerate (remove a redundant leaf bag or a vertex exclusive to it), hence $|E|\le nk$. This proves the determinant upper bound in Theorem~\ref{thm:main}, including all constants in the exponent. For the grounded case, delete the root from all bags first; no width increase occurs.
+
+\begin{proposition}[Pathwidth refinement]\label{prop:path}
+For a graph of pathwidth at most $k$, the determinant upper bound is $O_\varepsilon(n k^{5/4+\varepsilon})$.
+\end{proposition}
+\begin{proof}
+Convert a path decomposition to a sequence of single-vertex introduce and forget operations (remove exiting vertices before adding entering vertices between adjacent bags). Each vertex is active on one interval, and two adjacent vertices are active together at some time. Consider successive batches of $K$ forget operations, except possibly a smaller final batch. At a batch cut, the active set has size at most $K$. Every original edge from an already forgotten vertex to an unforgotten vertex ends at a currently active vertex: the latter was introduced before the former was forgotten. At the previous cut the same property holds for all accumulated fill by induction on Schur elimination. Thus the batch of at most $K$ forgotten vertices interacts with the future only through the at most $K$ active vertices at the current cut. The full Schur step involves at most $2K$ vertices. Its cost is $O_\varepsilon(K^{9/4+\varepsilon})$, and there are $\lceil n/K\rceil$ batches. All pivots are positive definite. This construction removes the depth logarithms without any assumption on the number of introduce steps between cuts.
+\end{proof}
+
+\begin{proposition}[Derivatives and inverse moments]\label{prop:deriv}
+The determinant algorithm, with the same asymptotic cost up to constants depending on a fixed $p$, computes all inverse diagonals, all edge resistances, and $\tr(M^{-p})$.
+\end{proposition}
+\begin{proof}
+Allow independent additional diagonal inputs $u_v$ near zero, so $M(u)=M+\operatorname{diag}(u)$. The same structural circuit is regular at $u=0$ and on a neighborhood where $M(u)$ is positive definite. Jacobi's identity gives
+\[
+ \partial_{u_v}\det M(u)|_{u=0}=\det M\,(M^{-1})_{vv},\qquad
+ \partial_{w_e}\det M=\eta_M\det M\,R_e(M),
+\]
+where $\eta_A=\eta$ and $\eta_B=1$. Reverse-mode differentiation works for divisions as well (the derivative of $x/y$ is regular whenever $y\ne0$). A reverse pass computes all these derivatives in $O(s+n+|E|)$ gates. Divide by the positive determinant and by $\eta_M$ where required. For inverse moments use one common shift $u_v=z$ and compute $D(z)=\det(M+zI)$ through degree $p$ using truncated series arithmetic. Now the constant coefficients of pivots depend on $w$ but are nonzero, so this is a regular rational circuit with constant overhead per operation for fixed $p$. The identity
+\[
+ \frac{D'(z)}{D(z)}=\tr((M+zI)^{-1})=\sum_{j\ge0}(-z)^j\tr(M^{-(j+1)})
+\]
+extracts the desired scalar. The graph decomposition remains valid throughout. This proves both treewidth and pathwidth upper bounds for all tasks.
+\end{proof}
+
+\section{Positive block-chain construction}\label{sec:construction}
+For $k\ge6$, put $d=\lfloor k/6\rfloor$, $b=6d+1$, $m=\lfloor n/b\rfloor$. Use $m$ disjoint complete graphs on $b$ vertices, each with a distinguished anchor $a_j$. Connect consecutive anchors by one edge. Attach any remaining vertices in a path starting from the last anchor. This is a simple connected graph of pathwidth at most $6d\le k$: take the clique bags in order and insert a two-vertex anchor-bridge bag between consecutive clique bags, then the extra path edge bags. Its maximum degree is at most $6d+2\le k+2$. Every non-anchor vertex belongs to exactly one clique. The number of edges is $\Theta(md^2+n-mb+m)$, and the number of intra-clique edges is $\Theta(md^2)$.
+
+In each clique arrange its $6d$ non-anchor vertices in $3d$ pairs $i+,i-$, and split the logical indices into three groups $U,V,W$ of size $d$. In clique $j$ introduce three arbitrary real matrices $X_j,Y_j,Z_j$ of side $d$, and form
+\begin{equation}\label{eq:S}
+ S_j=\begin{pmatrix}0&X_j&Z_j^\top\\X_j^\top&0&Y_j\\Z_j&Y_j^\top&0\end{pmatrix}.
+\end{equation}
+Let $P_j$ be the isometric embedding whose $i$th column is $(e_{i+}-e_{i-})/\sqrt2$ in the clique. All edge weights are initially one, including bridges and anchor edges. For distinct logical indices $i,\ell$ in a clique, prescribe the four weights
+\begin{equation}\label{eq:w}
+ w_{i\sigma,\ell\tau}(t)=1-\tfrac12 t\sigma\tau(S_j)_{i\ell},\qquad \sigma,\tau\in\{+1,-1\}.
+\end{equation}
+Keep within-pair, anchor and bridge edges at one. Each unordered edge is assigned once; $S_j$ is symmetric. The perturbation of the weighted degree is zero at each vertex, since the two signs of every neighboring pair sum to zero. Hence the perturbation of $L$ is exactly $t\sum_j P_j S_j P_j^\top$. The map in \eqref{eq:w} is computable with $O(md^2)$ arithmetic operations. It is a test substitution into a circuit whose actual edge inputs are all independent; the lower bound does not restrict the original input space.
+
+The spaces $\mathcal D_j=\operatorname{im}P_j$ are pairwise orthogonal. On each of them the all-ones-weight Laplacian acts as $b I$: the clique Laplacian is $bI-J$, each vector has sum zero, and bridge and pendant edges have zero incidence against these vectors. The common orthogonal complement is invariant by symmetry and is entirely unchanged by the perturbation. In the grounded case choose $r=a_1$ and omit its coordinate. The same identities hold: all these vectors vanish at every anchor, and deleting the root preserves the action on them. We therefore have an orthogonal block decomposition (basis entries need not be generated by the circuit)
+\begin{equation}\label{eq:block}
+ M(t)\simeq C\oplus\bigoplus_{j=1}^m(\lambda I_{3d}+\gamma t S_j),
+ \quad\begin{cases}\lambda=1+\eta b,\ \gamma=\eta,&M=A,\\ \lambda=b,\ \gamma=1,&M=B,\end{cases}
+\end{equation}
+where $C$ is a fixed positive definite block on the complementary subspace. All $\lambda,\gamma$ are nonzero. Every fixed choice of $X,Y,Z$ admits an open real interval about $t=0$ in which all weights lie in $(1-\rho,1+\rho)$. This justifies polynomial coefficient extraction using only the stated positive input domain.
+
+For the conditioning claim, the maximum degree bound and $0<w_e<2$ imply $\|L\|_2\le 2\max_v\sum_{e\ni v}w_e\le4(k+2)$ by the quadratic form bound $(x_u-x_v)^2\le2(x_u^2+x_v^2)$. On the particular smaller box $(1-\rho,1+\rho)$ with $\rho\le1/2$, the bound is $3(k+2)$. Thus with $\eta=\delta/[3(k+2)]$ on the box of radius at most $1/2$, $I\preceq A\preceq(1+\delta)I$. For larger radii use $\eta=\delta/[4(k+2)]$ if conditioning on the entire box is desired. The lower bound on any larger box already follows by restriction to the smaller one. This qualification concerns only the conditioning assertion, not the complexity law.
+
+\section{Scalar lower bounds}\label{sec:scalar}
+The following reductions work on a single connected topology, so a scalar output is not being charged as a batch of determinant evaluations.
+
+\begin{lemma}[Cubic determinant coefficient]\label{lem:det}
+For the construction in Section~\ref{sec:construction},
+\[
+ [t^3]\frac{\det M(t)}{\det M(0)}=2(\gamma/\lambda)^3\sum_{j=1}^m\tr(X_jY_jZ_j).
+\]
+\end{lemma}
+\begin{proof}
+By \eqref{eq:block}, the normalized determinant is $\prod_j\det(I+(\gamma/\lambda)tS_j)$. Each $S_j$ is traceless, hence each factor has no linear term. Its cubic coefficient is $(\gamma/\lambda)^3\tr(S_j^3)/3$ by Newton's elementary-symmetric identity, valid over characteristic zero. The trace of the cube of \eqref{eq:S} consists of six closed three-group paths, each with trace $\tr(X_jY_jZ_j)$ by cyclic invariance and transposition. Thus $\tr(S_j^3)=6\tr(X_jY_jZ_j)$. Since no factor has a linear term, the degree-three coefficient of the product is the sum of the individual cubic coefficients. The normalization denominator is a nonzero graph-dependent constant.
+\end{proof}
+
+\begin{lemma}[Cubic inverse-moment coefficient]\label{lem:moment}
+For any fixed integer $p\ge1$,
+\[
+ [t^3]\tr(M(t)^{-p})=-6\binom{p+2}{3}\frac{\gamma^3}{\lambda^{p+3}}\sum_j\tr(X_jY_jZ_j).
+\]
+\end{lemma}
+\begin{proof}
+The contribution from $C$ in \eqref{eq:block} is constant. For each difference block, the formal binomial series gives
+\[
+ (\lambda I+\gamma t S_j)^{-p}=\lambda^{-p}\sum_{h\ge0}(-1)^h\binom{p+h-1}{h}(\gamma t/\lambda)^h S_j^h.
+\]
+Take its trace at degree three and use the same six closed paths as in Lemma~\ref{lem:det}. The coefficient multiplying the trace sum is nonzero.
+\end{proof}
+
+Let a circuit of size $s$ solve either scalar task for the hard graph. Lemma~\ref{lem:jet} gives a circuit of size $O(s+md^2)$ for the cubic coefficient. Lemmas~\ref{lem:det}--\ref{lem:moment} and \ref{lem:rank} imply $s+md^2=\Omega(md^{9/4})$. We must justify removing the preparation overhead even for small $d$. Each scalar genuinely depends on every edge input: Jacobi's identity gives $\partial_{w_e}\det M=\gamma\det M\,R_e(M)>0$, and
+\[
+ \partial_{w_e}\tr(M^{-p})=-p\gamma\,c_e^\top M^{-(p+1)}c_e<0.
+\]
+The latter follows by the product rule and cyclic trace invariance. Every $c_e$ is nonzero, even when one endpoint is the deleted root. A binary circuit with a single output and $s$ gates can depend on at most $s+1$ input coordinates: retain its ancestor graph and count edges, or induct on the connected undirected graph of gates and inputs. In particular $s=\Omega(md^2)$ on our clique chain. Consequently $s=\Omega(md^{9/4})$ without any subtraction of comparable terms. For $6\le k\le n-1$, $d=\Theta(k)$ and $m=\Theta(n/k)$ uniformly; the latter follows from $b\le n$ and $\lfloor n/b\rfloor\ge n/(2b)$. This establishes $\Omega(n k^{5/4})$.
+
+For $1\le k<6$, use a path on $n$ vertices. All $n-1$ independent edge weights affect each scalar by the same derivative identities, so a size $\Omega(n)$ lower bound follows for asymptotically growing $n$. Since $k$ is bounded this is the required scale. All of these paths also satisfy the pathwidth and degree restrictions. This completes the scalar lower bound.
+
+\section{Vector outputs and probabilistic interpretation}\label{sec:vector}
+The entire inverse diagonal gives $\tr(M^{-1})$ by $O(n)$ additions. For the clique chain and path, every edge input affects at least one diagonal output since
+\[
+ \partial_{w_e}(M^{-1})_{vv}=-\gamma((M^{-1}c_e)_v)^2,
+\]
+and $M^{-1}c_e\ne0$. A diagonal output cannot equal an input coordinate identically: its partial derivatives in all weights are nonpositive. Thus every input that is used must appear as an operand of a gate, not merely a direct output wire. A circuit with $s$ binary gates has at most $2s$ such operand incidences, hence $s=\Omega(|E|)$ on these graphs. In particular $s=\Omega(n)$, so adding $O(n)$ operations to recover the trace does not change the scale. The lower bound for the full diagonal follows from Section~\ref{sec:scalar}.
+
+\begin{lemma}[Four-resistance identity]\label{lem:edge}
+In one clique, for distinct logical indices $i,\ell$, define
+\[
+ H_{i\ell}(t)=\sum_{\sigma,\tau=\pm1}\sigma\tau R_{i\sigma,\ell\tau}(M(t)).
+\]
+Then $H_{i\ell}(t)=-4[(\lambda I+\gamma t S_j)^{-1}]_{i\ell}$. With $Z_j=0$, if $i\in U$ and $\ell\in W$,
+\[
+ [t^2]H_{i\ell}(t)=-4\gamma^2\lambda^{-3}(X_jY_j)_{i\ell}.
+\]
+\end{lemma}
+\begin{proof}
+Write $N=M(t)^{-1}$. In the signed sum the two diagonal terms of $R_{uv}=N_{uu}+N_{vv}-2N_{uv}$ cancel. The cross term is
+\[
+ -2(e_{i+}-e_{i-})^\top N(e_{\ell+}-e_{\ell-})=-4(P_j^\top N P_j)_{i\ell}.
+\]
+By \eqref{eq:block}, this is the asserted inverse entry. Its quadratic coefficient is $\gamma^2\lambda^{-3}(S_j^2)_{i\ell}$. The $U,W$ block of $S_j^2$ equals $X_jY_j$ when $Z_j=0$ (indeed also for the displayed zero diagonal blocks with arbitrary $Z_j$). All queried edges exist; when $Z_j=0$, the queried $U,W$ edges simply have constant weight one under the substitution. Their values are still outputs of the original independent-input problem.
+\end{proof}
+
+For a circuit of size $s$ returning every edge resistance, form the coefficients in Lemma~\ref{lem:edge} using Lemma~\ref{lem:jet}. The total cost is $O(s+md^2)$, producing the batch of products directly. Every resistance depends on its own weight with derivative $-\gamma R_e^2<0$ and is not a direct input wire (it depends on its own weight, strictly decreasing). Thus $s\ge |E|/2=\Omega(md^2)$, and Lemma~\ref{lem:rank} proves $s=\Omega(md^{9/4})$. For bounded $k$, the path argument gives $\Omega(n)$ by the same derivatives. This completes Theorem~\ref{thm:main}.
+
+The probabilistic claims follow from the matrix-tree and matrix-forest identities \cite{kirchhoff,forest}. For completeness, apply Cauchy--Binet to the grounded incidence matrix with column weights to obtain
+\[
+ \det B=\sum_{T\text{ spanning tree}}\prod_{e\in T}w_e.
+\]
+A square grounded incidence minor is $\pm1$ for a tree (remove leaves inductively) and zero otherwise. Apply the same identity to $[I\ \sqrt\eta\,D\sqrt{\operatorname{diag}w}]$, with $D$ the incidence matrix, to get $\det A=\sum_{(F,R)}\prod_{e\in F}\eta w_e$, where $F$ is a spanning forest and $R$ contains exactly one selected root per component. A full-size column choice has determinant of absolute value one before weights exactly in this case: a cycle gives a dependency, a component without an anchor gives a left-kernel vector, and one anchor per tree gives a unimodular determinant by leaf elimination. With variable positive root weights $u_v$, replace $I$ by $\operatorname{diag}(u)$ in the Gram matrix and each term acquires $\prod_{v\in R}u_v$.
+
+The corresponding Gibbs distributions have probability of a configuration proportional to its weight. Logarithmic differentiation of the partition function yields
+\[
+ \Pr(e\text{ chosen})=a_e R_e(M),\qquad
+ \Pr(v\text{ root})=(A^{-1})_{vv}\quad (u_v=1),\qquad
+ \mathbb E|R|=\tr(A^{-1}).
+\]
+Thus all claims of Corollary~\ref{cor:prob} except the edge-vector lower bound follow immediately. For that lower bound, return edge resistances by dividing probabilities by $a_e$ at cost $O(|E|)$. To absorb this overhead for $k\ge6$ use the intra-clique edges, all nonbridges. For positive weights their spanning-tree probabilities lie strictly between zero and one, and the derivative in their own weight is $\gamma R_e(1-a_eR_e)>0$. For a rooted forest every edge can be included or excluded with positive probability, so the same holds. Such a probability is not an input wire: it depends on its own weight, but $a_e R_e$ is not identically $w_e$ (the resistance has strictly negative own derivative). The full marginal circuit therefore uses $\Omega(md^2)$ gates; any additional bridge/pendant edges number at most $n=O(md^2)$ on this construction. Hence the conversion overhead is absorbed. For $2\le k<6$ use a chain of triangles joined by anchor bridges, padded by a path of at most two vertices. Its width is two, and $\Omega(n)$ intra-triangle edges have nonconstant probabilities, yielding $\Omega(n)$ gates. For rooted forests and $k=1$ use the path, with strictly intermediate probabilities on all edges. For the spanning-tree law and $k=1$, the probability outputs are indeed all one; this is why that case is excluded. Upper bounds follow by multiplying resistances by weights; the extra work is $O(nk)$.
+
+\section{What is new, what is not, and further research}
+The predecessor catalog already contains sharp $9/8$ sparse and planar Gaussian determinant lower bounds, an every-expander lower bound, and the exact direct-sum rank formula \cite{planar,sparsegauss,expander,sumformula}. We do not claim any of those results as new. The proposed extension is the joint two-parameter worst-case law with a matching constructive upper bound for \emph{all} topologies of the prescribed treewidth, a log-free pathwidth algorithm, a single scalar connected positive-weight encoding with arbitrarily many blocks, and transfer to traces of every fixed inverse power (not just normalizers) and to spanning-tree and rooted-forest statistics. The hard topology has a simple explicit path decomposition. This contrasts with the more delicate degree-three/degree-four fixed-family constructions of the predecessor papers; our maximum degree grows with $k$. We deliberately do not claim a matching law for the simultaneous restrictions of bounded degree and large treewidth, or per-graph optimality.
+
+The general relationship between dense inversion, determinants and matrix multiplication is classical, as are the separator method and reverse differentiation. F\"urer, Hoppen and Trevisan give low-treewidth Gaussian elimination in $O(k^2(n+m))$ for a general rectangular matrix with a supplied decomposition of its bipartite support graph \cite{fht}. Our upper construction specializes to positive definite symmetric matrices, uses fast block multiplication, and counts only arithmetic after structural preprocessing. It is not a replacement for their more general rank-revealing algorithm. The matching lower bound concerns exact arithmetic, and does not imply anything about efficient approximate Laplacian solvers, bit complexity, numerical stability, or arbitrary branching and transcendental primitives. The direct-sum premise is accepted rather than re-proved. The relevant repository directories and related catalog entries were inspected; a targeted literature search located the low-treewidth elimination result, but absolute historical priority has not been established.
+
+\paragraph{Further research questions.}
+(1) Can the upper logarithms for arbitrary treewidth be removed by partitioning the decomposition into $O(n/k)$ bounded-front clusters with efficient structural preprocessing? (2) What is the sharp law with a simultaneous degree bound $\Delta\ll k$? The clique-chain proof no longer supplies the claimed lower bound there. (3) Is a single selected covariance entry or single edge probability sometimes as hard as the full vector? The four-output identity does not prove this. (4) Can one extend the lower bound to arbitrary branching computation or to numerical precision regimes? (5) Can a weighted separator profile, rather than maximum treewidth, give a sharp worst-case law for prescribed graph families? (6) Can the batch tensor lower bound be used to derive matching complexity for other spectral invariants, including the full characteristic polynomial or selected derivatives at variable order?
+
+\paragraph{Reproducibility.} The supplied standard-library Python verifier checks the graph construction, exact difference-space block identities, cubic coefficients of determinants and inverse moments, the four-resistance identity, forest probability formulas, and separator/pathwidth elimination on finite examples using rational arithmetic. It does not implement the asymptotically fast multiplication algorithm, prove the imported rank bound, or formally verify the asymptotic proof in Lean. See \texttt{README.md}, \texttt{verification.txt}, and \texttt{SOURCES.md}. No repository changes were made.
+
+\begin{thebibliography}{9}\small
+\bibitem{web379} ProveIt web theorem catalog, OpenAI family 379, \emph{Euclidean tensor geometry and its applications to complexity and combinatorics}, matrix multiplication scope and theorem links. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Catalog entry}; underlying \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{statement file}.
+\bibitem{sumformula} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, Theorem 1.2, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{Package}.
+\bibitem{planar} ProveIt, \emph{A sharp 9/8 exponent for planar shifted Laplacians}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/planar_laplacian_complexity_2026-12-02}{Package}.
+\bibitem{sparsegauss} ProveIt, \emph{Sparse Gaussian determinants: the exact 9/8 exponent}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/sparse_gaussian_9_8}{Package}.
+\bibitem{expander} ProveIt, \emph{Every expander is hard for exact Gaussian normalization}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_complexity_2026-12-02}{Package}.
+\bibitem{baurstrassen} W. Baur and V. Strassen, The complexity of partial derivatives, \emph{Theoretical Computer Science} 22 (1983), 317--330.
+\bibitem{kirchhoff} G. Kirchhoff, Ueber die Aufl\"osung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Str\"ome gef\"uhrt wird, \emph{Annalen der Physik} 72 (1847), 497--508.
+\bibitem{forest} P. Chebotarev and E. Shamis, A matrix-forest theorem and measuring relations in small social groups, \emph{Automation and Remote Control} 58 (1997), 1505--1514.
+\bibitem{fht} M. F\"urer, C. Hoppen, and V. Trevisan, Fast Gaussian Elimination for Low Treewidth Matrices, \emph{ESA 2025}, article 116. \href{https://doi.org/10.4230/LIPIcs.ESA.2025.116}{DOI}.
+\end{thebibliography}
+\end{document}

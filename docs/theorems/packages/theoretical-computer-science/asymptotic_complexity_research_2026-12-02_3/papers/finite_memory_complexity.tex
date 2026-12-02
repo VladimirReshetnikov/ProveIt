@@ -1,0 +1,764 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xurl}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{assumption}[theorem]{Accepted input}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\spec}{spec}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\W}{\mathcal W}
+\newcommand{\E}{\mathcal E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\D}{\mathrm D}
+\title{\bfseries Exact Computation After Finite Memory Loss\\[.4em]
+\large Sharp eventual-rank laws, a classification of rational matrix functions,\\
+and a two-step/three-step threshold for Markov response}
+\author{Research derivation for Vladimir Reshetnikov}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We accept the exact rectangular matrix-multiplication exponent and the
+rank-adaptive low-rank product theorem in the supplied ProveIt catalog.
+For fixed $k\ge2$, suppose a dense rational $n\times n$ matrix satisfies
+$\rank A^k=\rank A^{k+1}\le n^\rho$. We prove that its full Drazin inverse
+and its projector onto the nonzero spectral subspace have the sharp
+arithmetic exponent $2$ for $\rho\le1/2$, and
+$1+\rho+1/(4\rho)$ otherwise. No factorization of $A^k$ is supplied.
+We classify every fixed rational matrix function regular at zero:
+the same rank law holds precisely when its nonlinear Taylor coefficients
+below degree $k$ vanish, unless the function is affine; otherwise full
+matrix-multiplication complexity survives even at eventual rank zero.
+For strictly positive doubly stochastic chains this gives a sharp
+two-step/three-step boundary. If $P^2=J$, full discounted occupation and
+mean first-passage matrices have exponent $2$. If $P^3=J$, both have exponent
+$9/4$, even arbitrarily close entrywise to $J$, with fixed spectrum and
+every return probability $(P^t)_{ii}=1/n$ for every $t\ge1$.
+The claims concern exact rational scalar operations, not bit complexity or
+approximation. Classical factorization identities are credited; the
+contribution is the sharp complexity classification and its constrained
+stochastic realization.
+\end{abstract}
+
+\section{Results, scope, and accepted premises}
+
+A matrix may lose almost all its rank after a few powers while retaining
+hard multiplication in its earlier powers. A Markov chain may erase its
+initial state exactly after three steps while its full discounted
+occupation or first-passage matrix retains the cost of matrix
+multiplication. We make this distinction precise.
+
+All conclusions below are proved relative to two stated inputs.
+The requested source claims are assumed correct, as instructed.
+We do not independently establish their correctness.
+
+\subsection{Arithmetic model}
+
+An input matrix is a dense array of rational entries, each supplied as
+an integer numerator and a nonzero integer denominator.
+These pairs need not be reduced.
+A program may use unbounded exact
+rational registers, addition, subtraction, multiplication, division, and
+equality tests. We count input reads, output writes, and ordinary
+logarithmic-word index operations as well as field operations. There is no
+bit extraction, floor operation, or conversion of an unbounded field
+register into an address. Matrix output means its explicit dense array.
+Programs may be adaptive; bounds are worst case on the promised inputs.
+Fixed rational coefficients are allowed.
+
+An \emph{exact exponent} $e$ means upper bounds
+$O_\eps(n^{e+\eps})$ for every fixed $\eps>0$, and impossibility of
+$O(n^{e-\eps})$ for every fixed $\eps>0$. It does not assert attainment
+of the endpoint $O(n^e)$. All rank exponents, rational functions, and
+power indices in a theorem are fixed independently of $n$.
+The lower bounds also allow size-dependent nonuniform programs.
+
+The rational-pair convention matters: the accepted deterministic recovery
+theorem uses a characteristic-zero rank condenser specialized by integer
+coefficient bounds. Its arithmetic cost does not imply a bit bound.
+We make no deterministic upper-bound claim for arbitrary-real black-box
+inputs.
+
+\begin{assumption}[Exact rectangular exponent]\label{ass:mm}
+For nonnegative $a,b,c$, sort them as $x\ge y\ge z$ and put
+\[
+ \W(a,b,c)=x+y+
+ \frac{\bigl[\max\{0,(x+y)z-xy\}\bigr]^2}{4xyz},
+\]
+with correction zero when $z=0$.
+The formal arithmetic exponent for multiplying an
+$n^a\times n^b$ matrix by an $n^b\times n^c$ matrix over $\Q$ is
+$\W(a,b,c)$. In particular, the square exponent is $\omega=9/4$.
+\end{assumption}
+
+This is the matrix-multiplication statement of the web catalog,
+family 379, including its \path{rectangular_exponent} declaration;
+see \cite{web379,web107}. The function is symmetric and monotone.
+The division-elimination argument in Lemma~\ref{lem:generic} gives
+the corresponding lower bound in our model.
+
+\begin{assumption}[Recovery of a low-rank product]\label{ass:chain}
+Let $\ell\ge2$ be fixed and let $A_1,\ldots,A_\ell$ be explicit dense
+$n\times n$ rational matrices in the model above. If the product has
+rank $s\le n^\rho$, one can deterministically obtain its true rank
+and a full-rank factorization
+\[
+ A_1\cdots A_\ell=UV,\qquad
+ U\in\Q^{n\times s},\quad V\in\Q^{s\times n},
+\]
+in $O_\eps(n^{\E(\rho)+\eps})$ operations, where
+\begin{equation}\label{eq:E}
+ \E(\rho)=\W(1,1,\rho)=
+ \begin{cases}
+ 2,&0\le\rho\le\tfrac12,\\[2pt]
+ 1+\rho+\dfrac{1}{4\rho},&\tfrac12<\rho\le1.
+ \end{cases}
+\end{equation}
+Neither a rank bound nor a factorization is required in the input.
+Rank zero is represented by empty factors.
+\end{assumption}
+
+This is the square-chain corollary and skeleton construction in the
+catalog package \path{low_rank_product_research} \cite{lowrank}.
+Repeated factors are allowed, so it applies directly to $A^k$.
+It permits cancellation and does not require intermediate powers to
+have low rank.
+
+\subsection{The classification}
+
+Define
+\[
+ \mathcal A_{k,\rho}(n)=
+ \{A\in\Q^{n\times n}:
+ \rank A^k=\rank A^{k+1}\le\lfloor n^\rho\rfloor\}.
+\]
+Here $k$ is an upper bound on the stabilization index.
+For $f=p/q$ in lowest terms, the domain of $f(A)$ is the set where
+$q(A)$ is invertible. Assume $q(0)\ne0$ and write
+\[
+ f(t)=c_0+c_1t+c_2t^2+\cdots.
+\]
+
+\begin{center}
+\begin{tabular}{@{}p{.61\linewidth}c@{}}
+\toprule
+Explicit dense output on $\mathcal A_{k,\rho}(n)$ & Exact exponent\\
+\midrule
+Drazin inverse $A^\D$ or nonzero spectral projector $\Pi_A$ & $\E(\rho)$\\
+$f(A)$, with $f$ affine & $2$\\
+$f(A)$, with $f$ nonaffine and $c_2=\cdots=c_{k-1}=0$ & $\E(\rho)$\\
+$f(A)$, with some $c_d\ne0$ for $2\le d<k$ & $9/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At $k=2$ the coefficient condition is empty.
+The last row remains hard when $A^k=0$, hence at eventual rank zero.
+Dense-output writes account for exponent $2$ even for a constant function.
+
+\section{Recovering the persistent part without dense powers}
+
+\begin{lemma}[Stable-power splitting]\label{lem:split}
+Suppose $\rank A^k=\rank A^{k+1}=s$ and $A^k=UV$ is a full-rank
+factorization. If $s>0$, then $C=VU$ is invertible.
+Set
+\begin{equation}\label{eq:core}
+ L=C^{-1}V,\qquad B=LAU,\qquad \Pi=UL.
+\end{equation}
+Then $B$ is invertible and
+\[
+ LU=I_s,\qquad AU=UB,\qquad LA=BL,\qquad
+ \Pi^2=\Pi,\qquad A\Pi=\Pi A.
+\]
+The range and kernel of $\Pi$ are $\im A^k$ and $\ker A^k$.
+Moreover
+\begin{equation}\label{eq:decomp}
+ A=UBL+N_0,\qquad N_0=A(I-\Pi),\qquad
+ N_0^k=0,\quad \Pi N_0=N_0\Pi=0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $R=\im A^k$. Rank equality and
+$\im A^{k+1}\subseteq\im A^k$ imply $A(R)=R$.
+The restriction $A|_R$ is invertible, as is $A^k|_R$.
+Since $U:\Q^s\to R$ is an isomorphism and $A^kU=U(VU)$,
+the matrix $C=VU$ is invertible. Thus $LU=I_s$.
+
+The matrix $\Pi=UL$ is a projector with range $R$ and kernel
+$\ker V=\ker A^k$. These subspaces are $A$-invariant and
+complementary: their intersection is zero because $A^k|_R$ is
+invertible, and their dimensions sum to $n$.
+Hence $\Pi$ commutes with $A$.
+The definition of $B$ now gives $AU=UB$ and $LA=BL$.
+It represents the invertible restriction $A|_R$.
+Finally $A(I-\Pi)$ is zero on $R$ and nilpotent of index at most
+$k$ on the complementary subspace. This proves the assertions.
+\end{proof}
+
+For $s=0$ take $\Pi=0$, an empty core, and $N_0=A$.
+Expressions involving an empty core have their zero value.
+
+The \emph{Drazin inverse} acts as $(A|_R)^{-1}$ on $R$
+and as zero on $\ker A^k$. Equivalently, it is the unique matrix with
+\[
+ A^\D A=AA^\D,\qquad A^\D AA^\D=A^\D,\qquad
+ A^{k+1}A^\D=A^k.
+\]
+The splitting proves this without a Jordan basis or field extension.
+
+\begin{corollary}[Classical factorization formula]\label{cor:drazin}
+In Lemma~\ref{lem:split},
+\begin{equation}\label{eq:drazin}
+ \Pi_A=UL,\qquad
+ A^\D=UB^{-1}L=U(VAU)^{-1}V.
+\end{equation}
+Also
+\[
+ \det(tI_n-A)=t^{n-s}\det(tI_s-B).
+\]
+Thus the core represents the whole nonzero spectral restriction,
+including its generalized eigenspaces.
+\end{corollary}
+\begin{proof}
+The first formulas follow on the invariant summands.
+As $B=C^{-1}VAU$ and $L=C^{-1}V$,
+$B^{-1}L=(VAU)^{-1}V$.
+In an adapted basis, $A$ is the direct sum of $B$ and a nilpotent
+block of dimension $n-s$, proving the last identity.
+\end{proof}
+
+Full-rank representations of this kind are classical; see
+Stanimirovi\'c and Djordjevi\'c \cite{drazin2000}.
+We include the proof to establish the exact interface and cost,
+not to claim novelty for this identity.
+
+\begin{theorem}[Sharp cost of persistent inverse and projector]\label{thm:drazin}
+Fix $k\ge2$ and $0\le\rho\le1$.
+Under Accepted Inputs~\ref{ass:mm}--\ref{ass:chain}, the exact exponent
+for computing either the full $A^\D$ or the full $\Pi_A$ on
+$\mathcal A_{k,\rho}(n)$ is $\E(\rho)$.
+The basis $U$, retraction $L$, and core $B$ are obtained within the
+same upper bound.
+\end{theorem}
+\begin{proof}[Upper bound]
+Apply Accepted Input~\ref{ass:chain} to $k$ copies of $A$, obtaining
+$A^k=UV$ without materializing $A^k$.
+Form $VU$, invert it, and form $L$, $AU$, and $B=LAU$.
+All products have dimensions bounded by one of
+\[
+ (n,n,s),\qquad (n,s,s),\qquad(s,n,s),\qquad(s,s,s).
+\]
+Fast rank-revealing elimination inverts an $s\times s$ matrix at
+exponent $\W(\rho,\rho,\rho)=(9/4)\rho$.
+Monotonicity gives
+\[
+ \W(1,\rho,\rho),\ \W(\rho,\rho,\rho)\le
+ \W(1,1,\rho)=\E(\rho).
+\]
+The final products $UL$ and $UB^{-1}L$ have exponent
+$\W(1,\rho,1)=\E(\rho)$.
+Input and dense output cost $O(n^2)$, already included.
+A constant number of operations and a redistribution of exponent
+slack prove the bound.
+\end{proof}
+\begin{proof}[Lower bound]
+For independent $X\in\Q^{r\times m}$ and $Y\in\Q^{m\times m}$,
+and a fixed nonzero $\lambda\in\Q$, set
+\begin{equation}\label{eq:hardblock}
+ T_\lambda(X,Y)=
+ \begin{pmatrix}
+ \lambda I_r&X&0\\
+ 0&0&Y\\
+ 0&0&0
+ \end{pmatrix}.
+\end{equation}
+Its dimension is $N=r+2m$, and
+\begin{equation}\label{eq:hardpowers}
+ T_\lambda^2=
+ \begin{pmatrix}
+ \lambda^2I_r&\lambda X&XY\\
+ 0&0&0\\
+ 0&0&0
+ \end{pmatrix},\qquad
+ T_\lambda^3=\lambda T_\lambda^2.
+\end{equation}
+For every $k\ge2$, its stable rank is exactly $r$.
+Its nonzero spectral restriction is $\lambda I$, so
+\[
+ \Pi_{T_\lambda}=\lambda^{-2}T_\lambda^2,\qquad
+ T_\lambda^\D=\lambda^{-3}T_\lambda^2.
+\]
+The upper-right block of either output recovers $XY$ in $O(rm)$
+additional operations. Constructing the input costs $O(N^2)$.
+Take $r=\lfloor m^\rho\rfloor$. Then $N=\Theta(m)$,
+$r\le N^\rho$, and the product exponent is
+$\W(\rho,1,1)=\E(\rho)$.
+When $\E(\rho)>2$, any smaller exponent contradicts Accepted
+Input~\ref{ass:mm} by Lemma~\ref{lem:generic}.
+When $\E(\rho)=2$, the dense output requires $N^2$ writes.
+\end{proof}
+
+\begin{remark}[Meaning and validation of the promise]
+The rank of $A$ itself can be large. Only a stabilized fixed power
+has low rank; its nilpotent complement can have dimension $n-s$.
+The stabilization condition can be checked, when $A^k$ has low rank,
+by recovering the ranks of $A^k$ and $A^{k+1}$ with the accepted
+algorithm at the same exponent.
+This theorem does not make the full inverse of $I-A$ cheap.
+\end{remark}
+
+\section{Classifying all fixed rational functions}
+
+\begin{theorem}[Taylor-coefficient classification]\label{thm:jet}
+Fix $k\ge2$, $0\le\rho\le1$, and $f=p/q\in\Q(t)$ in lowest terms
+with $q(0)\ne0$. On $A\in\mathcal A_{k,\rho}(n)$ with $q(A)$
+invertible, the exact exponent of the full $f(A)$ is
+\[
+ \begin{cases}
+ 2,&f\text{ is affine},\\
+ \E(\rho),&f\text{ is nonaffine and }c_2=\cdots=c_{k-1}=0,\\
+ 9/4,&c_d\ne0\text{ for some }2\le d<k,
+ \end{cases}
+\]
+where $f(t)=\sum_{j\ge0}c_jt^j$ at zero.
+The last lower bound holds already for $A^k=0$.
+\end{theorem}
+\begin{proof}[Upper bounds]
+An affine function uses entrywise operations and dense output.
+For general fixed $f$, square multiplication, polynomial evaluation,
+and inversion of $q(A)$ give exponent $9/4$.
+
+Suppose $c_2=\cdots=c_{k-1}=0$.
+On $\ker A^k$, the rational functional calculus truncates exactly:
+$f(A)=c_0I+c_1A$ on this summand. On $\im A^k$ the matrix is
+represented by the core $B$ of Lemma~\ref{lem:split}. Therefore
+\begin{equation}\label{eq:function}
+ f(A)=c_0I_n+c_1A+
+ U\bigl(f(B)-c_0I_s-c_1B\bigr)L.
+\end{equation}
+Invertibility of $q(A)$ implies invertibility of $q(B)$.
+The degrees of $p,q$ are fixed, so $f(B)$ takes a fixed number of
+$s\times s$ products and an inverse. Their exponents are at most
+$\E(\rho)$. Reconstruction has exponent $\W(1,\rho,1)=\E(\rho)$,
+and the affine terms cost $O(n^2)$.
+\end{proof}
+\begin{proof}[Rank-sensitive lower bound]
+For nonaffine $f$, $h(t)=f(t)-c_0-c_1t$ is a nonzero rational
+function. Choose a fixed rational $\lambda\ne0$ with
+$q(\lambda)\ne0$ and $h(\lambda)\ne0$; only finitely many
+rational numbers are excluded.
+
+For $T_\lambda$ from \eqref{eq:hardblock}, the annihilating
+polynomial divides $t^2(t-\lambda)$. Thus
+\begin{equation}\label{eq:hermite}
+ f(T_\lambda)=c_0I+c_1T_\lambda+
+ \frac{f(\lambda)-c_0-\lambda c_1}{\lambda^2}\,T_\lambda^2.
+\end{equation}
+Indeed the polynomial on the right agrees with the value of $f$
+at $\lambda$, and its value and derivative at zero.
+After multiplying by $q(t)$, the difference is divisible by
+$t^2(t-\lambda)$. Evaluate at $T_\lambda$ and cancel the invertible
+$q(T_\lambda)$.
+
+The upper-right block is the nonzero constant
+$h(\lambda)/\lambda^2$ times $XY$.
+The rectangular reduction in Theorem~\ref{thm:drazin} gives
+$\E(\rho)$ whenever it exceeds $2$; output writes give the rest.
+\end{proof}
+\begin{proof}[Nilpotent lower bound]
+Choose $2\le d<k$ with $c_d\ne0$.
+Take $d+1$ blocks of dimension $m$ and a strictly
+block-upper-triangular matrix $S$ whose only nonzero blocks are
+\[
+ S_{0,1}=X,\qquad S_{1,2}=Y,\qquad
+ S_{j,j+1}=I_m\quad(2\le j<d).
+\]
+Then $S^{d+1}=0$ and hence $S^k=0$.
+A path from block $0$ to block $d$ takes exactly $d$ steps, so
+\[
+ (S^j)_{0,d}=0\ (0\le j<d),\qquad (S^d)_{0,d}=XY.
+\]
+Since $q(0)\ne0$, $q(S)$ is invertible and
+$f(S)=\sum_{j=0}^d c_j S^j$ exactly. Its $(0,d)$ block is
+$c_dXY$. Construction and recovery cost $O(m^2)$, and the
+dimension $(d+1)m$ is $\Theta(m)$.
+A sub-$9/4$ algorithm would contradict the square exponent.
+\end{proof}
+
+\begin{corollary}[Degree threshold]\label{cor:degree}
+For nonaffine $f$, put $d=\min\{j\ge2:c_j\ne0\}$.
+The rank law holds for each fixed $2\le k\le d$; full
+matrix-multiplication complexity holds for each $k\ge d+1$.
+In particular:
+\begin{enumerate}[nosep]
+\item $A\mapsto A^d$ has the rank law at $k\le d$ and full
+complexity at $k>d$.
+\item $(I-zA)^{-1}$ for fixed nonzero rational $z$ has the
+rank law at $k=2$ and full complexity for $k\ge3$, on its domain.
+\item $(I-A^d)^{-1}$, for $d\ge2$, has its transition between
+stabilization indices $d$ and $d+1$.
+\end{enumerate}
+\end{corollary}
+
+Collisions among nonzero eigenvalues and nontrivial Jordan blocks
+do not change the proof. The algorithm evaluates the rational core
+without diagonalization. The Taylor truncation is an exact
+nilpotent identity, not a series approximation.
+
+\section{Chains mixing exactly in two or three steps}
+
+Let $P$ be a strictly positive doubly stochastic rational
+$N\times N$ matrix, using row probabilities, and let
+$J=\one\one^\mathsf T/N$. Its stationary distribution is uniform.
+For fixed rational $0<z<1$, define the
+\emph{discounted occupation matrix}
+\[
+ R_z(P)=(I-zP)^{-1}=\sum_{t\ge0}z^tP^t.
+\]
+Its $(i,j)$ entry is the expected discounted number of visits
+to $j$ from initial state $i$, including time zero.
+Let $H(P)$ be the mean first-passage matrix: for $i\ne j$,
+$H_{ij}$ is the expected number of steps to reach $j$ from $i$,
+and $H_{ii}=0$. The positive-first-return convention instead
+has diagonal $N$ and gives the same exponents.
+
+\begin{theorem}[Two-step/three-step threshold]\label{thm:markov}
+Fix rational $z,\eta$ with $0<z<1$ and $0<\eta<1$.
+Under Accepted Input~\ref{ass:mm}:
+\begin{enumerate}[label=(\roman*),nosep]
+\item On strictly positive doubly stochastic $P$ with $P^2=J$,
+both $R_z(P)$ and $H(P)$ take $O(N^2)$ operations.
+Their dense-output exponent is $2$.
+\item On this class with $P^3=J$, either output has exact
+exponent $9/4$.
+\item The lower bound in (ii) persists with all these constraints:
+\begin{gather}
+ \frac{1-\eta}{N}\le P_{ij}\le\frac{1+\eta}{N}
+ \quad\text{for every }i,j,\label{eq:nearuniform}\\
+ \spec(P)=\{1,0,\ldots,0\},\qquad
+ (P^t)_{ii}=\frac1N
+ \quad\text{for every }i\text{ and every integer }t\ge1.
+ \label{eq:allreturns}
+\end{gather}
+The same conclusion holds for any prescribed positive rational
+sequence $\eta_N<1$, treated as a size-dependent constant
+in this arithmetic model.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Exact response identities}
+
+Put $Q=P-J$. Double stochasticity gives $QJ=JQ=0$, so
+\begin{equation}\label{eq:powers}
+ P^t=J+Q^t\qquad(t\ge1).
+\end{equation}
+Thus $P^h=J$ is equivalent to $Q^h=0$. Summing gives
+\begin{equation}\label{eq:resolvent}
+ R_z(P)=I+\frac{z}{1-z}J+\sum_{j=1}^{h-1}z^jQ^j.
+\end{equation}
+The fundamental matrix is
+\begin{equation}\label{eq:fundamental}
+ Z(P)=(I-P+J)^{-1}=(I-Q)^{-1}
+      =I+\sum_{j=1}^{h-1}Q^j.
+\end{equation}
+
+\begin{lemma}[First-passage identity]\label{lem:hitting}
+For a strictly positive doubly stochastic $P$,
+\[
+ H_{ij}=N(Z_{jj}-Z_{ij})\quad(i\ne j),\qquad H_{jj}=0.
+\]
+\end{lemma}
+\begin{proof}
+Since $(I-P+J)\one=\one$ and
+$\one^\mathsf T(I-P+J)=\one^\mathsf T$, one has
+$Z\one=\one$ and $\one^\mathsf TZ=\one^\mathsf T$.
+It follows that $(I-P)Z=I-J$.
+For fixed $j$, set $u_i=N(Z_{jj}-Z_{ij})$. Then $u_j=0$ and
+\[
+ u_i-\sum_\ell P_{i\ell}u_\ell
+ =-N(Z_{ij}-(PZ)_{ij})=1\qquad(i\ne j).
+\]
+These are the first-step equations for hitting $j$.
+The submatrix excluding state $j$ has every row sum strictly
+less than one, so $I$ minus it is invertible and the solution is
+unique. Hence $u_i=H_{ij}$.
+\end{proof}
+
+For $h=2$, these formulas use only $Q$ and entrywise operations,
+proving part (i). For $h=3$, one dense product forms $Q^2$,
+proving the upper bound in part (ii).
+
+\subsection{A centered positive multiplication gadget}
+
+\begin{lemma}[Centering preserves multiplication]\label{lem:center}
+Let $q=m+1$ and define
+\[
+ E=\begin{pmatrix}I_m\\-\one_m^\mathsf T\end{pmatrix},
+ \qquad
+ F=\begin{pmatrix}I_m&0\end{pmatrix}
+       -\frac1q\one_m\one_q^\mathsf T.
+\]
+Then
+\[
+ FE=I_m,\qquad\one_q^\mathsf TE=0,\qquad F\one_q=0.
+\]
+The lift $\widehat X=EXF$ has zero row and column sums,
+$\widehat X\widehat Y=E(XY)F$, and the lift and recovery
+$M\mapsto FME$ each cost $O(m^2)$ operations.
+If $|X_{ij}|\le1$, then $|\widehat X_{ij}|\le2m$.
+\end{lemma}
+\begin{proof}
+The first three identities follow from the displayed matrices.
+They imply the zero-sum and product identities.
+Let $r_i=\sum_jX_{ij}$, $c_j=\sum_iX_{ij}$, and
+$s=\sum_{i,j}X_{ij}$. The entries of the lift are
+\[
+ \widehat X_{ij}=X_{ij}-r_i/q\quad(i,j\le m),\qquad
+ \widehat X_{i,q}=-r_i/q\quad(i\le m),
+\]
+\[
+ \widehat X_{q,j}=-c_j+s/q\quad(j\le m),\qquad
+ \widehat X_{q,q}=s/q.
+\]
+Only row, column, and total sums are needed.
+The first block has magnitude at most $1+m/q\le2$, and the
+last row has magnitude at most $m+m^2/q\le2m$; the other
+entries have the same bound. Multiplication by $F$ or $E$
+uses row and column sums and differences, giving $O(m^2)$
+cost for recovery as well.
+\end{proof}
+
+\begin{proof}[Lower bounds in Theorem~\ref{thm:markov}]
+Take arbitrary integer $m\times m$ matrices $X,Y$ and normalize by
+\[
+ b=1+\sum_{i,j}(X_{ij}^2+Y_{ij}^2),\qquad
+ X'=X/b,\quad Y'=Y/b.
+\]
+Then $b>0$ and the entries of $X',Y'$ have magnitude at most one.
+For $N=3(m+1)$ set
+\[
+ \mathcal N=
+ \begin{pmatrix}
+ 0&EX'F&0\\
+ 0&0&EY'F\\
+ 0&0&0
+ \end{pmatrix},\qquad
+ \epsilon=\frac{\eta}{2mN},\qquad
+ P=J+\epsilon\mathcal N.
+\]
+The zero-sum property makes $P$ doubly stochastic.
+The lift bound gives \eqref{eq:nearuniform}; all entries are
+strictly positive. Moreover $\mathcal N^3=0$ and
+\[
+ \mathcal N^2=
+ \begin{pmatrix}
+ 0&0&E(X'Y')F\\
+ 0&0&0\\
+ 0&0&0
+ \end{pmatrix}.
+\]
+Consequently $P^3=J$.
+The restriction to $\langle\one\rangle$ is the identity; the
+restriction to the sum-zero subspace is nilpotent, proving
+the characteristic polynomial $(t-1)t^{N-1}$.
+Both $\mathcal N$ and $\mathcal N^2$ have zero diagonals.
+Equation~\eqref{eq:powers} proves \eqref{eq:allreturns} for every $t$.
+
+For the upper-right $q\times q$ block, \eqref{eq:resolvent} yields
+\[
+ (R_z(P))_{1,3}
+ =\frac{z}{1-z}\frac{\one_q\one_q^\mathsf T}{N}
+       +z^2\epsilon^2E(X'Y')F.
+\]
+The constant block disappears under left multiplication by $F$
+and right multiplication by $E$. Thus
+\[
+ F(R_z(P))_{1,3}E=z^2\epsilon^2X'Y'.
+\]
+Recover $XY$ by division by $z^2\epsilon^2$ and multiplication
+by $b^2$, using $O(m^2)$ operations.
+
+For first-passage times, $Z=I+\epsilon\mathcal N+
+\epsilon^2\mathcal N^2$ has every diagonal entry equal to one.
+Lemma~\ref{lem:hitting} gives
+\[
+ (H(P))_{1,3}
+ =N\one_q\one_q^\mathsf T-N\epsilon^2E(X'Y')F,\qquad
+ F(H(P))_{1,3}E=-N\epsilon^2X'Y'.
+\]
+The same recovery applies.
+All preprocessing and recovery cost $O(m^2)$ and $N=\Theta(m)$.
+The fractions have explicit integer numerators and denominators:
+the variable denominator is the integer $b$ times known integer
+factors. Hence the rational-pair interface is respected.
+Lemma~\ref{lem:generic} transfers the square multiplication lower
+bound. A prescribed positive rational $\eta_N$ changes only the
+constants in the algebraic formulas, not this operation count.
+\end{proof}
+
+\begin{corollary}[Easy persistent inverse, hard transient response]\label{cor:separation}
+Every chain in the lower-bound family has $P^\D=\Pi_P=J$,
+written in $O(N^2)$ operations. Nevertheless the full discounted
+occupation, fundamental, and mean first-passage matrices have
+worst-case exponent $9/4$ on the family.
+The group inverse $(I-P)^\D=Z(P)-J$ has the same exponent.
+\end{corollary}
+\begin{proof}
+The action of $P$ is $1$ on constants and nilpotent on their
+complement, giving $P^\D=\Pi_P=J$.
+On the latter subspace, $I-P$ is invertible with inverse
+$I+\epsilon\mathcal N+\epsilon^2\mathcal N^2$;
+its constant subspace is the kernel. Thus $(I-P)^\D=Z-J$.
+The upper-right block extraction also applies to $Z$ and $Z-J$.
+\end{proof}
+
+\begin{corollary}[Uniform conditioning]\label{cor:conditioning}
+The hard discounted systems satisfy
+\[
+ \kappa_2(I-zP)\le\frac{1+z}{1-z}.
+\]
+In particular, at $z=1/2$ their condition number is at most $3$.
+\end{corollary}
+\begin{proof}
+For a nonnegative doubly stochastic $P$, Jensen's inequality
+and its column sums give
+$\|Px\|_2^2\le\sum_{i,j}P_{ij}|x_j|^2=\|x\|_2^2$.
+Hence $\|P\|_2\le1$.
+The largest singular value of $I-zP$ is at most $1+z$, and
+the smallest is at least $1-z$, by the triangle inequality.
+\end{proof}
+
+\begin{remark}[Nonreversibility and output scope]
+The hard chains are nonreversible. A reversible chain with uniform
+stationary distribution is symmetric and diagonalizable.
+If it satisfies $P^h=J$, all eigenvalues other than $1$ are zero,
+forcing $P=J$. Here a nilpotent transient, rather than a slow
+eigenvalue or poor conditioning, carries the hard product.
+These are full-matrix lower bounds; no $N^{9/4}$ lower bound for
+one specified entry is claimed.
+\end{remark}
+
+\section{Adaptive arithmetic and formal lower bounds}
+
+\begin{lemma}[Exact arithmetic transfer]\label{lem:generic}
+Suppose promised inputs are obtained from independent integer
+parameters $X,Y$ by rational expressions with integer-polynomial
+numerators and denominators, and every integer choice is valid.
+If a worst-case exact arithmetic program computes an output
+from which $XY$ is recovered with $O(m^2)$ extra operations,
+it yields a formal division-free multiplication circuit with
+constant-factor overhead beyond the program and $O(m^2)$.
+\end{lemma}
+\begin{proof}
+Compose preprocessing, the program, and recovery.
+Follow the composed program symbolically, answering equality tests
+according to whether their rational-function arguments vanish
+identically. Every finite prefix is realized by integer parameters
+outside the zeros of finitely many nonzero polynomials.
+Their product cannot vanish on all integer tuples; this follows
+by induction on the number of variables.
+A symbolic path exceeding the worst-case bound would therefore
+have an integer realization violating that bound.
+The path terminates, and its output agrees with $XY$ on a
+Zariski-dense set of integer points. Clearing denominators gives
+the formal rational-function identity.
+
+Choose a rational base point $(X_0,Y_0)$ where all denominators
+on this finite path are nonzero. Substitute $X_0+uX,Y_0+vY$
+and evaluate in
+\[
+ \Q[X,Y][u,v]/(u^2,v^2).
+\]
+Each gate becomes a constant number of operations on four
+coefficients. A division is expanded by the truncated inverse;
+its nonzero constant coefficient is a rational constant, so only
+multiplications by fixed rational inverses remain.
+The $uv$ coefficient of the final output is exactly $XY$.
+This proves the division-free claim.
+\end{proof}
+
+Integer parameters already give valid triangular and nilpotent gadgets.
+The stochastic normalization ensures validity for every integer
+choice as well. Thus all lower reductions satisfy the lemma.
+No Boolean or bit-complexity lower bound is inferred.
+
+\section{Source boundary, novelty, and finite verification}
+
+The source snapshot is ProveIt commit
+\[
+ \texttt{c9eb96e73973bbe95e5ba1199c855902ad7e1198}.
+\]
+The exact dependencies are the family-379 rectangular formula
+\cite{web379}, its family-107 companion \cite{web107}, and
+Theorem 1.1 and Corollary 1.2 of the low-rank product manuscript
+\cite{lowrank}, including its rational-pair convention and
+deterministic specialization proof.
+Classical Drazin representations are credited to \cite{drazin2000}.
+
+The catalog already treats low-rank products, dynamic pseudoinverses,
+scalar Gaussian normalization, and a return-probability statistic.
+Here the promise concerns a stabilized power; the classification
+uses the finite Taylor data of an arbitrary fixed rational function;
+and the stochastic family has all diagonal return data fixed.
+The low-rank recovery input is essential: classical factorization
+formulas alone would not justify obtaining the factors of $A^k$
+at the asserted cost.
+
+The value $9/4$ and the numerical rectangular curve are imported.
+The proposed additions are their matching eventual-rank realization,
+the rational-function dichotomy, and the positive stochastic
+threshold with fixed return sequences and bounded conditioning.
+A targeted catalog and literature screen found classical
+full-rank Drazin formulas, which are not claimed as new.
+Worldwide priority for these combinations is not certified.
+This is a mathematical research derivation, not independent
+peer review or a new proof-assistant verification.
+
+The accompanying \path{code/verify_finite_memory.py} uses exact
+fractions and ordinary multiplication. It checks the invariant
+splitting and Drazin identities on conjugated block matrices;
+the rational-function reconstruction, including repeated nonzero
+eigenvalues and Jordan blocks; the rectangular and nilpotent
+product gadgets; positivity and exact mixing; and product recovery
+from discounted occupation and first-passage matrices.
+First-passage values are also compared against independently
+solved first-step systems.
+These finite checks do not implement the imported fast algorithms
+and are not experimental proofs of asymptotic bounds.
+
+\begin{thebibliography}{9}
+\bibitem{web379}
+VladimirReshetnikov/ProveIt,
+\emph{OpenAI 379: Euclidean tensor geometry and its applications
+to complexity and combinatorics---Lean proofs and exact formalization
+scope}, matrix-multiplication section, pinned snapshot.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/c9eb96e73973bbe95e5ba1199c855902ad7e1198/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}.
+\bibitem{web107}
+VladimirReshetnikov/ProveIt,
+\emph{OpenAI 107: Matrix multiplication with exponent 9/4},
+formalization scope, pinned snapshot.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/c9eb96e73973bbe95e5ba1199c855902ad7e1198/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}.
+\bibitem{lowrank}
+VladimirReshetnikov/ProveIt,
+\emph{The Exact Complexity of Low-Rank Matrix Products:
+Deterministic rank-adaptive recovery, a heterogeneous chain law,
+and matching arithmetic lower bounds}, research package,
+December 2, 2026, pinned snapshot.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/c9eb96e73973bbe95e5ba1199c855902ad7e1198/docs/theorems/packages/theoretical-computer-science/low_rank_product_research/paper.tex}.
+\bibitem{drazin2000}
+P.~S. Stanimirovi\'c and D.~S. Djordjevi\'c,
+\emph{Full-rank and determinantal representation of the Drazin inverse},
+Linear Algebra and its Applications \textbf{311} (2000), 131--151.
+\url{https://doi.org/10.1016/S0024-3795(00)00075-6}.
+\end{thebibliography}
+\end{document}

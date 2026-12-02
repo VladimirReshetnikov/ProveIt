@@ -1,0 +1,302 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\VF}{\mathsf{VF}}\newcommand{\VBP}{\mathsf{VBP}}\newcommand{\VP}{\mathsf{VP}}\newcommand{\VNP}{\mathsf{VNP}}
+\newcommand{\bits}{\{0,1\}}\newcommand{\tw}{\operatorname{tw}}\newcommand{\pw}{\operatorname{pw}}
+\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}
+\title{One weakly interacting spin model realizes the entire strict Valiant hierarchy\\[4pt]\large A width-preserving compiler, positive-field lower bounds, and deterministic approximation}
+\author{Research derivation for the ProveIt theorem collection}
+\date{December 2, 2026}
+\hypersetup{pdftitle={One weakly interacting spin model realizes the entire strict Valiant hierarchy},pdfauthor={Research derivation for the ProveIt theorem collection}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the path, tree and grid lower bounds in OpenAI family 379.2, we transfer all three strict separations of Valiant's arithmetic hierarchy into one fixed two-state interaction on explicit simple bipartite graphs of maximum degree three. For any fixed rational $\lambda>0$, $\lambda\ne1$, the partition polynomial with edge interaction $\left(\begin{smallmatrix}1&1\\1&\lambda\end{smallmatrix}\right)$ has families in $\VBP\setminus\VF$, $\VP\setminus\VBP$, and $\VNP\setminus\VP$, with lower bounds respectively $N^{\Omega(\log\log N)}$, $N^{\Omega(\sqrt{\log\log N})}$, and $N^{\Omega((\log N)^{1/12})}$ in the corresponding ordinary border models. Here $N$ is the number of vertices, and upper bounds are exact. The reduction is width-preserving: a $q$-state edge-label tensor network of maximum degree $\Delta$ compiles into a binary spin graph with treewidth $O((1+\Delta\log q)(1+\tw(G)))$ and an analogous pathwidth bound. An interpolation argument strengthens the separations to rational positive auxiliary fields arbitrarily close to one, leaving only table-entry fields as variables (with polynomially many replicated copies). In the weak-coupling range $1/9<\lambda<9$, all these polynomials have a deterministic relative approximation scheme polynomial in the input bit length and inverse accuracy. The compiler also gives characteristic-free hard-core versions. This is a conditional transfer of catalogued lower bounds, not an independent proof of those bounds or a certified priority claim.
+\end{abstract}
+\tableofcontents
+
+\section{Statement and scope}
+For a finite simple graph $H=(V,E)$ and fixed symmetric two-state interaction $W$, define
+\begin{equation}\label{eq:spin}
+ P_{H,W}(z)=\sum_{\sigma\in\bits^V}\prod_{v\in V}z_v^{\sigma_v}\prod_{uv\in E} W_{\sigma_u,\sigma_v}.
+\end{equation}
+The hard-core matrix is $M=\left(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\right)$, so $P_{H,M}$ is the multivariate independence polynomial. Put $W_\lambda=\left(\begin{smallmatrix}1&1\\1&\lambda\end{smallmatrix}\right)$. All polynomials are multiaffine, with one vertex field per vertex before any pinning. Arithmetic computation is over a field, using binary addition, subtraction and multiplication with field constants, and no division. ABPs are acyclic directed source--sink graphs with affine-linear edge labels; size may be measured in edges. Formulas are binary trees, not circuits with sharing. Allowing affine input labels in formulas and circuits only strengthens the lower bounds; for the exact upper bounds we can use ordinary variable inputs. Border size is the ordinary Zariski closure of polynomials of bounded size in the ambient degree-bounded coefficient space over the algebraic closure. For the source input we use its stronger degree-component border model. Our lower bounds apply also to ordinary coefficientwise limits in characteristic zero. Logarithm bases do not affect displayed asymptotics.
+
+\begin{theorem}[A single fixed interaction, three separations]\label{thm:main}
+Assume Input O below. There are polynomial-time constructible families of simple bipartite subcubic graphs $H_n^{\mathrm{path}},H_n^{\mathrm{tree}},H_n^{\mathrm{grid}}$, with $n\le N=|V(H_n)|\le n^{O(1)}$, such that:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Family & Exact upper class & Ordinary border lower bound\\
+\midrule
+Path & $\VBP$ & formula: $N^{\Omega(\log\log N)}$\\
+Tree & $\VP$ & ABP: $N^{\Omega(\sqrt{\log\log N})}$\\
+Grid & $\VNP$ & circuit: $N^{\Omega((\log N)^{1/12})}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $W=M$, this holds over every field, with a characteristic-independent construction. For any fixed rational $\lambda>0$ different from one, it holds for $W=W_\lambda$ over $\R$ and $\mathbb C$. More generally the soft-model compiler works over a field whenever $\lambda\ne0,1,-1$ (and the requisite constants are in the field). The two kinds of graph families may differ by subdivisions. The soft-model construction is independent of $\lambda$.
+
+For the path and tree witnesses, respectively, $\pw(H_n)=O(\log n)$ and $\tw(H_n)=O(\log n)$. For the grid witness, $\tw(H_n)=O(n\log n)$, yielding an exact evaluation circuit of size $2^{O(n\log n)}\operatorname{poly}(N)$ (not polynomial in $n$). The lower bounds continue to hold when exact division-free computation over $\R$ is required only on any nonempty open box of positive fields.
+\end{theorem}
+
+\begin{theorem}[Positive fixed fields]\label{thm:pinned}
+Assume Input O and fix rational $\lambda>0$, $\lambda\ne1$, and rational $0<\eta<1$. There are explicit simple bipartite subcubic graphs (possibly disconnected), with all auxiliary fields fixed to rational numbers in $(1-\eta,1+\eta)$ of $O_{\lambda,\eta}(\log N)$ bits, for which the same three upper classes and lower bounds hold for the remaining-variable polynomials of $W_\lambda$. Each replicated block has one variable field for each valid local tensor-table entry, and no other variable fields. All variable fields may be restricted to $(1-\eta,1+\eta)$ for exact evaluation. The same statement over $\R,\mathbb C$ holds for the hard-core model. We do not claim that the pinned witness is connected or that every interpolation block is individually hard.
+\end{theorem}
+
+\begin{theorem}[Approximation--exactness contrast]\label{thm:fptas}
+For any fixed rational $1/9<\lambda<9$, and any simple subcubic graph with arbitrary positive rational fields, there is a deterministic FPTAS for $P_{H,W_\lambda}$. The running time is polynomial in the complete bit encoding and $1/\varepsilon$, for $0<\varepsilon<1$. In particular, whenever $\lambda\ne1$ in this interval, the same polynomial families as in Theorems~\ref{thm:main} and \ref{thm:pinned} have both the conditional superpolynomial lower bounds and unconditional efficient relative numerical approximation. The theorem is about exact arithmetic size versus approximate bit computation; it asserts no lower bound for relative approximation.
+\end{theorem}
+
+\paragraph{Input O (accepted upstream theorem).} The catalog file \cite{catalogO} records the following from the pinned source \cite{openai}: for a loopless multigraph $G$ with $q$ labels per edge, let
+\begin{equation}\label{eq:state}
+ S_{G,q}(X)=\sum_{a:E(G)\to[q]}\prod_{v\in V(G)} X_{v,a|_{E(v)}}.
+\end{equation}
+Every vertex has its own table of independent variables. With $q=n$, the $n$-vertex path, the complete binary tree of $\lfloor\log_2(2n)\rfloor$ levels (using the source's convention), and the $n\times n$ square grid have degree-component border formula, ABP, and circuit size, respectively, at least $n^{\Omega(\log\log n)}$, $n^{\Omega(\sqrt{\log\log n})}$, and $n^{\Omega((\log n)^{1/12})}$, over every field. We invoke exactly those three bounds; we do not infer them from the new matrix-multiplication exponent. This is the only nonclassical input to the lower bounds. The compiler, width estimates and approximation proof below do not assume Input O.
+
+\section{A characteristic-free local compiler}\label{sec:compiler}
+We construct a hard-core graph $K=K(G,q)$, not necessarily bipartite at first. Its vertex fields can be specialized to affine functions of the entries $X$ and to $0,1,-1$ (in fact the only constants needed here are $1,-1$). The degree bound is three. The construction works for all finite loopless graphs, with parallel source edges treated as distinct ports; the output is simple. Use $\ell=\lceil\log_2 q\rceil$, $q\ge2$, and encode labels by $\ell$ bits; $B_v=\ell\deg_G(v)$, $R_v=2^{B_v}$. For each $v$, order its $B_v$ ports and all $R_v$ bit patterns lexicographically. Interpret a pattern as an entry $X_{v,a}$ if all incident labels are valid, and as the scalar zero otherwise. Denote this padded entry by $T_{v,a}$.
+
+\subsection{Three elementary identities}
+For two terminals with spins $s,t$, the effective matrix of a path with internal fields $w_1,\ldots,w_r$ is $M D(w_1)M\cdots D(w_r)M$, where $D(w)=\operatorname{diag}(1,w)$. It excludes the terminal fields.
+\begin{lemma}[Integral equality wire]\label{lem:eq}
+A six-edge hard-core path with internal fields $(-1,-1,1,-1,-1)$ has effective matrix $I_2$. A four-edge path with internal fields $(-1,-1,-1)$ has effective matrix $-M$.
+\end{lemma}
+\begin{proof}
+Direct multiplication yields
+\[
+ MD(-1)M=\begin{pmatrix}0&1\\1&1\end{pmatrix},\qquad
+ MD(-1)MD(-1)M=\begin{pmatrix}-1&0\\0&1\end{pmatrix}=:J.
+\]
+Thus the six-edge matrix is $JD(1)J=I_2$, and the four-edge matrix is $JD(-1)M=-M$. All identities hold over $\Z$, hence in every characteristic.
+\end{proof}
+\begin{lemma}[Complementary rails]\label{lem:neg}
+Take two terminals $p,m$ joined by an edge and joined also to a common auxiliary vertex with field $-1$. The effective weight on $(p,m)$ is $1$ if exactly one terminal is occupied and $0$ otherwise.
+\end{lemma}
+\begin{proof}
+The terminal edge forbids $(1,1)$. For $(0,0)$ the common vertex has sum $1-1=0$; for $(1,0)$ or $(0,1)$ it is forced to zero, contributing one.
+\end{proof}
+\begin{lemma}[Table row selector]\label{lem:sel}
+For a fixed assignment of all bit rails, a selector spin $s$ with field $T-1$ and hard-core conflicts to the occupied mismatch rails for its designated bit pattern contributes $T$ if the pattern agrees with the bits and $1$ otherwise. The selector can be replicated through equality wires, one copy per bit conflict, without changing this identity.
+\end{lemma}
+\begin{proof}
+If any mismatch rail is occupied, some selector copy is forced to zero and equality forces all copies to zero. The contribution is one. If no mismatch is occupied, both common spin values are allowed and the sum is $1+(T-1)=T$. Only one copy has field $T-1$; every other copy has field one. For a pattern with zero bits, use a single isolated selector.
+\end{proof}
+
+\subsection{The graph and its fields}
+For each incidence of a source edge bit at a vertex $v$, put two rails in the cluster $C_v$, indexed by the bit value $0,1$. Each rail consists of a start, a copy for each of the $R_v$ patterns, and an end, in this order; consecutive vertices are joined by equality wires from Lemma~\ref{lem:eq}. All terminal/copy rail fields are one. For each source edge and each bit, order its two endpoint clusters (e.g., by vertex number). Join the end of each of its two rails in the first cluster to the start of the corresponding rail in the second cluster, by equality wires. At the first cluster's two starts impose the complementary-rail triangle of Lemma~\ref{lem:neg}; at the second cluster do not impose another triangle.
+
+For every row pattern $a$ in $C_v$, create a chain of $B_v$ selector copies connected by equality wires (one selector if $B_v=0$). Give the first copy field $T_{v,a}-1$, others field one. For each bit position $i$ add an ordinary hard-core edge from selector copy $i$ to the row-$a$ copy of the rail whose occupied value would disagree with $a_i$. More precisely, with the rail indexed by $b$ occupied iff the bit equals $b$, use rail $1-a_i$. Each such row copy is used for at most one conflict. Every equality path has private internal vertices, and every triangle has its own third vertex. See Figure~\ref{fig:schematic} for the logical, unexpanded picture.
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1mm}
+\begin{picture}(118,36)
+\put(3,29){\makebox(22,5){bit 0 rail}}
+\put(3,9){\makebox(22,5){bit 1 rail}}
+\put(29,31){\circle*{2}}\put(49,31){\circle*{2}}\put(69,31){\circle*{2}}\put(89,31){\circle*{2}}\put(109,31){\circle*{2}}
+\put(29,11){\circle*{2}}\put(49,11){\circle*{2}}\put(69,11){\circle*{2}}\put(89,11){\circle*{2}}\put(109,11){\circle*{2}}
+\multiput(30,31)(20,0){4}{\line(1,0){18}}
+\multiput(30,11)(20,0){4}{\line(1,0){18}}
+\put(49,22){\circle{3}}\put(69,22){\circle{3}}\put(89,22){\circle{3}}
+\put(49,23.5){\line(0,1){6.5}}\put(69,12){\line(0,1){8.5}}\put(89,23.5){\line(0,1){6.5}}
+\put(35,32){\makebox(8,3){$=$}}\put(55,32){\makebox(8,3){$=$}}\put(75,32){\makebox(8,3){$=$}}\put(95,32){\makebox(8,3){$=$}}
+\put(35,6){\makebox(8,3){$=$}}\put(55,6){\makebox(8,3){$=$}}\put(75,6){\makebox(8,3){$=$}}\put(95,6){\makebox(8,3){$=$}}
+\put(41,1){\makebox(56,4){successive table rows (one bit shown)}}
+\end{picture}
+\caption{A single bit's complementary rails within one cluster. Horizontal links are expanded to six-edge equality paths. An open selector copy conflicts with exactly its mismatch rail. Other bit rails and the within-row selector equality chains are omitted.}\label{fig:schematic}
+\end{figure}
+
+\begin{theorem}[Width-preserving binary compiler]\label{thm:compiler}
+The above construction is uniform and gives a simple graph $K$ of maximum degree at most three and an affine substitution $\phi$ such that, identically over $\Z$,
+\begin{equation}\label{eq:proj}
+ P_{K,M}(\phi(X))=S_{G,q}(X).
+\end{equation}
+Writing $d=|V(G)|$, $\Delta=\max_v\deg_G(v)$, and $b=1+\Delta\ell$, the vertex count is $O(d\,b\,(2q)^\Delta)$, and the following width bounds hold:
+\begin{equation}\label{eq:width}
+ \tw(K)+1=O(b(\tw(G)+1)),\qquad
+ \pw(K)+1=O(b(\pw(G)+1)).
+\end{equation}
+The construction takes time polynomial in its explicit output size and the source description. Given a decomposition of $G$, the corresponding decompositions can be constructed explicitly with polynomial overhead.
+\end{theorem}
+\begin{proof}[Proof of identity, degree and size]
+Contract the private equality paths and complementary triangles using Lemmas~\ref{lem:eq} and \ref{lem:neg}. Every surviving rail configuration represents exactly one bit assignment to all source edges, with weight one from the rails. For each vertex and each such assignment, exactly one padded row agrees with its incident bits. Lemma~\ref{lem:sel} says that all other selectors contribute one and the matching selector contributes its padded table entry. Invalid edge labels have a zero matching entry at their endpoints; all valid edge labels give precisely one term of \eqref{eq:state}. The argument sums over internal spins exactly and uses only polynomial identities, not positivity or division.
+
+A rail row copy has at most two equality neighbors and one conflict. A first-cluster start has one equality neighbor and the two triangle edges, a second-cluster start has at most two equality neighbors, and end vertices have at most two equality neighbors. A selector copy has at most two equality neighbors and one conflict. The private path vertices and triangle markers have degree two. Thus the degree bound holds and all edges are simple. There are $O((B_v+1)R_v)$ logical vertices and internal equality vertices per cluster (including its share of inter-cluster paths). Sum this bound, using $2^\ell<2q$. This also bounds the construction time polynomially. Isolated source vertices cause no exception, because a single isolated selector contributes its sole table entry.
+\end{proof}
+
+\begin{proof}[Proof of the width estimates]
+First construct the logical graph before expanding equality links. For each cluster let its interface $I_v$ consist of both starts and ends of all its rails; there are at most $4B_v$ vertices. A local path decomposition of $C_v$ of width $O(B_v+1)$ can retain $I_v$ in every bag: process the triangle markers at the beginning; sweep through the row patterns in order, keeping the previous and current copies of every rail and all selector copies for the current row. For each row there are at most $4B_v+B_v$ such moving vertices, plus the interface. Every edge is covered, and each moving copy appears in consecutive bags. The end links are covered by a final bag. The isolated-selector case uses a single bag.
+
+For a tree decomposition of $G$, replace each original bag $A$ by the union of $I_v$ for $v\in A$. Every inter-cluster equality edge is covered, and these bags containing any interface vertex form a connected subtree. Attach the local path of $C_v$ to any bag containing $I_v$. This gives the treewidth bound. If the interface is empty, the local bag is attached arbitrarily (or, for isolated source vertices, to a bag corresponding to that vertex).
+
+For pathwidth, start with a path decomposition of $G$. At one bag containing $v$, insert the entire local path of $C_v$ while keeping the enlarged source bag in every inserted bag. Insert local paths for vertices assigned to the same bag one at a time. An interface vertex's appearances remain consecutive because the retained source bag covers every inserted segment. Each non-interface vertex appears only in its local segment. This gives the pathwidth bound, including isolated vertices.
+
+Finally, replacing a logical edge by a path of constant length preserves these bounds. To see this for a path decomposition, at a bag containing both endpoints insert a short sequence of bags retaining the bag while sweeping along the new path with at most two additional consecutive internal vertices; do this for each edge separately. For tree decompositions the same construction or attached bags suffice. All private internal vertices are distinct. This argument also applies to paths of arbitrary finite length, with an additive width increase at most two. The width estimates follow.
+\end{proof}
+
+\section{Bipartiteness, positive interactions and girth}
+\begin{lemma}[Bipartite hard-core reduction]\label{lem:bip}
+Replace every edge of $K$ by a four-edge path, with its three internal fields fixed at $-1$. Call the new graph $K^{(4)}$. It is simple, bipartite, subcubic, and has at most $|V(K)|+3|E(K)|=O(|V(K)|)$ vertices. Then
+\[
+ P_{K^{(4)},M}(z,\text{internal }-1)=(-1)^{|E(K)|}P_{K,M}(z).
+\]
+The width bounds of Theorem~\ref{thm:compiler} persist, with additive constant overhead.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:eq} gives the edge matrix $-M$ independently on each path. All original vertices can be assigned the same color, since every replaced edge has even length. The remaining claims follow from the subdivision argument in the preceding proof.
+\end{proof}
+
+\begin{lemma}[A fixed positive interaction simulates hard core]\label{lem:soft}
+Over any field with $\lambda\ne0,1,-1$, replace each edge of $K$ by a two-edge path, forming $K^{(2)}$. Write $A=1-\lambda^{-2}$ and $r=\lambda/(\lambda+1)$. Specialize each new internal field to $-\lambda^{-2}$ and each original field at $v$ to $r^{-\deg_K(v)}z_v$. Then
+\begin{equation}\label{eq:soft}
+ P_{K^{(2)},W_\lambda}(\text{specialized fields})=A^{|E(K)|}P_{K,M}(z).
+\end{equation}
+The graph is bipartite and subcubic, and the size and width bounds persist. The scalar $A$ is nonzero.
+\end{lemma}
+\begin{proof}
+The effective edge matrix is
+\[
+ W_\lambda D(-\lambda^{-2})W_\lambda=
+ \begin{pmatrix}1-\lambda^{-2}&1-\lambda^{-1}\\1-\lambda^{-1}&0\end{pmatrix}
+ = A D(r) M D(r).
+\]
+Multiplying over edges produces $r^{\deg_K(v)\sigma_v}$ at each original vertex, which the field adjustment cancels. This proves the exact identity. Graph and width assertions follow as above. No division is needed inside a circuit for the target polynomial: all reciprocals in the substitution are fixed field constants.
+\end{proof}
+
+\begin{corollary}[Any nondegenerate positive symmetric two-spin interaction]\label{cor:general}
+Theorem~\ref{thm:main} holds over $\R,\mathbb C$ for any fixed real symmetric $W=\left(\begin{smallmatrix}a&b\\b&c\end{smallmatrix}\right)$ with $a,b,c>0$ and $ac\ne b^2$. The positive-pinning and bit-complexity assertions also hold for rational such $W$, with the FPTAS range $1/9<ac/b^2<9$.
+\end{corollary}
+\begin{proof}
+Put $\lambda=ac/b^2$, $r_0=b/a$. Then $W=a D(r_0)W_\lambda D(r_0)$ and
+\[
+ P_{H,W}(z)=a^{|E|}P_{H,W_\lambda}((r_0^{\deg(v)}z_v)_v).
+\]
+This is an invertible diagonal change and nonzero scalar multiplication for the unpinned polynomials. For positive pinning apply the interpolation argument of Section~\ref{sec:pinning} directly to the resulting affine specialization for $W$ (rather than scaling previously pinned positive fields, which might take them outside the desired box). For the FPTAS, positive rational fields stay positive under scaling, and all arithmetic factors are rational. The standard Ising interaction with same-spin weight $a$ and opposite-spin weight $b$ is included.
+\end{proof}
+
+\begin{corollary}[Optional large-girth witnesses]\label{cor:girth}
+For every fixed rational $0<\gamma<1$, the fully variable witnesses of Theorem~\ref{thm:main} can additionally be chosen with girth $\Omega_\gamma(N^\gamma)$ (forests have infinite girth), without changing the displayed asymptotic lower-bound forms or upper-class memberships. This claim does not impose the same girth exponent on the pinned witnesses.
+\end{corollary}
+\begin{proof}
+For the hard-core model, replace each edge of $K$ by a path of length $6k+4$ for integer $k\ge0$: concatenate $k$ six-edge equality paths with the four-edge path from Lemma~\ref{lem:eq}, using field one on junction vertices. The effective matrix is $-M$. For the soft model, first stretch edges of $K$ by hard-core paths of length $6k+4$ as above and then apply Lemma~\ref{lem:soft} to every stretched edge; the final graph has each original edge stretched by twice that length. Both graphs are bipartite and retain maximum degree three. A cycle in a subdivision projects to a cycle of the original simple graph, so its girth is at least three times the stretch length. For $N_0=|V(K)|$, choose $k=\lceil N_0^{\gamma/(1-\gamma)}\rceil$. Then $N=O(N_0^{1/(1-\gamma)})$ and the stretch length is $\Omega(N^\gamma)$; construction and blowup remain polynomial for fixed $\gamma$. Width is preserved by the subdivision proof. The reductions still use affine substitutions and a nonzero scalar, so polynomial reparametrization preserves the lower-bound forms.
+\end{proof}
+
+\section{Transferring exact and border complexity}
+\begin{lemma}[Projection and ordinary border size]\label{lem:projection}
+Suppose $f(X)=c\,g(\psi(X))$ with $c\ne0$ and each input of $g$ replaced by an affine form involving at most one variable of $f$. For any of formulas, affine ABPs or circuits, size-$s$ ordinary border computation of $g$ gives ordinary border size $O(s+1)$ for $f$ in the corresponding model. If arbitrary affine inputs are permitted the substitution itself is free, apart from final scalar multiplication. In particular it gives a degree-component border computation of any homogeneous $f$ at the same cost in the source model.
+\end{lemma}
+\begin{proof}
+For exact computations substitute each input leaf or edge label and multiply by $c$; each single-variable affine input needs at most two binary gates if not free. ABP edge labels remain affine. A fixed substitution is a linear map on the finite-dimensional coefficient spaces (and scalar multiplication is linear), hence Zariski-continuous; it maps the closure of any set into the closure of its image. For homogeneous $f$, taking the required homogeneous component is another continuous linear operation and yields the stronger source model. This proves the claim without trying to extract a degree component by a large formula. The argument also applies directly to coefficientwise convergent sequences. We use ordinary border for the nonhomogeneous target, not a single selected-degree lower bound for that target.
+\end{proof}
+
+\begin{lemma}[Exact upper bounds from width]\label{lem:upper}
+For $H$ with $N$ vertices and any fixed $2\times2$ interaction, a supplied path decomposition of width $w$ yields an affine ABP of size $\operatorname{poly}(N)2^{O(w)}$ for $P_{H,W}$. A supplied tree decomposition of width $w$ yields an arithmetic circuit of that size. These statements hold after fixing any fields. For arbitrary $H$ of polynomial order, the family is in $\VNP$.
+\end{lemma}
+\begin{proof}
+For the path case use a nice path decomposition: introduce a vertex, introduce an edge (both endpoints present), and forget a vertex, with empty endpoints of the decomposition. A state is an assignment to the active bag, hence at most $2^{w+1}$ possibilities. On introducing a vertex, branch into its two spin values with weight one; on introducing an edge multiply the transition by its fixed interaction value; on forgetting a vertex multiply by $z_v$ if its spin is one, otherwise by one, and sum over the forgotten bit. Each transition has a constant or variable affine label. Every global spin assignment follows a unique path and every factor occurs once. This is an ABP; nice decomposition size can be polynomially bounded for the constructed graphs.
+
+For a nice tree decomposition the same invariant gives a table at every bag. Charge the vertex field on forgetting, so a join node multiplies two child entries for the same bag assignment without duplicating any vertex field. Each edge is introduced exactly once; the two children have disjoint forgotten vertices. At most a constant number of arithmetic operations per state is needed at each nice node, with sums on forgetting. The root empty-bag value is the partition polynomial. Standard bag refinements into introduce/forget/join/edge nodes take polynomial time and preserve width; alternatively implement identical factors via bag separators directly. After pinning, the transitions and operations remain valid. For $\VNP$, use $N$ Boolean summation bits, the vertex factor $1-\sigma_v+\sigma_v z_v$, and the edge factor given by the bilinear interpolation of its four fixed values at Boolean corners. Their product has polynomial degree, size and variable count. Summing it over all Boolean assignments gives \eqref{eq:spin}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Theorem~\ref{thm:compiler} to each of the three source witnesses with $q=n$, then Lemma~\ref{lem:bip} or Lemma~\ref{lem:soft}. Equations \eqref{eq:proj} and \eqref{eq:soft} give $S_{G,n}$ as an affine projection and nonzero scalar multiple. Lemma~\ref{lem:projection} and Input O give the corresponding lower bound in terms of $n$. The source maximum degrees are $2,3,4$; the source orders are $n,O(n),n^2$, respectively, so the respective output orders are $O(n^3\log n)$, $O(n^4\log n)$, and $O(n^6\log n)$. They are at least $n$ for $n\ge2$ (there are already at least $n$ source vertices, and at least one selector per vertex). Because $\log N=\Theta(\log n)$, changing the parameter from $n$ to $N$ preserves all three lower-bound forms with adjusted constants. The source path has pathwidth one, the tree has treewidth one, and the grid has treewidth at most $2n$ by a column sweep. Apply \eqref{eq:width} and Lemma~\ref{lem:upper}. The upper classes are strict because the corresponding lower bounds dominate every polynomial.
+
+Over $\R$, every division-free computation of fixed size produces a polynomial. If its values agree with the target on a nonempty real open box, the difference polynomial is identically zero (by repeated univariate identity, or the polynomial identity theorem). The lower bound therefore applies to exact computation on any such box. This is not a claim about programs with arbitrary smooth primitives, branching or divisions.
+\end{proof}
+
+\section{Pinning every auxiliary field to a positive rational}\label{sec:pinning}
+The reductions above used negative constants only as algebraic substitutions. The next argument produces a different, explicitly positive pinned target family. We use the soft model first, although the argument works identically for hard core. Fix $\lambda,\eta$ as in Theorem~\ref{thm:pinned}. Let $H$ be one of the fully variable witness graphs just constructed, and let $Y$ denote only the valid-row first selector fields. All other fields are auxiliary, including invalid-row selectors. Write $A_0$ for their number. The combined affine reduction has the form
+\begin{equation}\label{eq:pinnedproj}
+ S_{G,n}(X)=c\,P_{H,W_\lambda}(Y(X),a^*),
+\end{equation}
+where $c\ne0$, $Y(X)$ consists of nonzero scalar multiples of $X_{v,a}-1$ and all entries $a_i^*$ are fixed rational constants. For fixed $\lambda$ the absolute values of these constants are uniformly bounded: they are $\pm1$ times bounded powers of $r^{-1}$ with degree at most three, or $-\lambda^{-2}$. The same property holds for the hard-core graph. In particular their bit sizes are bounded independently of $n$.
+
+Choose a positive rational $\delta<1$ so that $\delta\max_i|a_i^*-1|<\eta$ (a uniform choice works for the whole family). Let
+\[
+ a_i(t)=1+t(a_i^*-1),\qquad
+ t_j=\frac{\delta j}{A_0+1}\quad(0\le j\le A_0).
+\]
+The fields $a_i(t_j)$ lie in $(1-\eta,1+\eta)$ and have $O_{\lambda,\eta}(\log(|V(H)|+2))$ bits. Set $F_j(Y)=P_{H,W_\lambda}(Y,a(t_j))$. Multiaffinity implies that $P_{H,W_\lambda}(Y,a(t))$ has degree at most $A_0$ in $t$. Consequently, for explicitly computable rational Lagrange coefficients $\beta_j$,
+\begin{equation}\label{eq:interp}
+ S_{G,n}(X)=c\sum_{j=0}^{A_0}\beta_j F_j(Y(X)),\qquad
+ \beta_j=\prod_{i\ne j}\frac{1-t_i}{t_j-t_i}.
+\end{equation}
+There is no evaluation at negative fields in any target $F_j$; $t=1$ is only a formal extrapolation of the coefficient identity. All coefficients and fields are computable in polynomial bit time in the output graph size. If $A_0=0$ this identity is interpreted with a single block and $\beta_0=1$.
+
+To avoid having to select a hard interpolation point nonconstructively, take the disjoint union of all $A_0+1$ copies of $H$, with the above pinned auxiliary values and disjoint variable sets $Y^{(j)}$. Its partition polynomial is
+\begin{equation}\label{eq:product}
+ Q(\{Y^{(j)}\})=\prod_{j=0}^{A_0}F_j(Y^{(j)}).
+\end{equation}
+Every $F_j(\mathbf 1)>0$ since all fields are positive and all interaction entries are nonnegative (and the all-zero configuration contributes a positive weight). Fix all other variable blocks to one to obtain $F_j$ times a nonzero constant. In the nonuniform arithmetic model the reciprocal of that constant is allowed. Thus, a size-$s$ ordinary border formula, ABP, or circuit for $Q$ would give each $F_j$ at size $O(s+1)$ by Lemma~\ref{lem:projection}. Combining $A_0+1$ copies by \eqref{eq:interp} uses size $O((A_0+1)(s+1))$ (ABPs are closed under sums by parallel composition, and formulas and circuits by addition gates). In the border model this combination is legitimate: the sum of independent specializations of bounded-size computations is a polynomial map on the product of coefficient spaces, and the product of the relevant Zariski closures is the closure of their product over the algebraic closure. Equivalently, one may use the same approximating polynomial for $Q$ in all blocks and apply the fixed linear map in \eqref{eq:interp} directly.
+
+Since $A_0+1=O(|V(H)|+1)$ and $N_Q=(A_0+1)|V(H)|=n^{O(1)}$, dividing any source lower bound by this polynomial overhead retains the stated superpolynomial lower-bound form in $N_Q$. The path and tree upper bounds remain polynomial: a product of ABPs is obtained by concatenating them, and a product of circuits by multiplying their outputs. The grid target is in $\VNP$ by Lemma~\ref{lem:upper}. Positive field exactness on an open box follows by polynomial identity as before. This proves Theorem~\ref{thm:pinned}. The construction is explicit, but we have not found a direct positive-field affine projection or a connected pinned construction with the same claims.
+
+\section{A deterministic FPTAS for the same soft model}
+\label{sec:approx}
+We give the numerical argument independently of the algebraic lower bounds. It is an elementary correlation-decay proof for the indicated weak-coupling range. All arithmetic here is on positive rational inputs, with exact rational arithmetic in the truncated recursion; no transcendental evaluation is needed.
+
+For an instance on $G$ with positive fields, let $R_G(v)$ be the ratio of the total weight with $v$ occupied to that with $v$ unoccupied. Delete $v$ and list its neighbors $u_1,\ldots,u_d$. Let $G_i$ be $G-v$ with fields of the first $i$ neighbors multiplied by $\lambda$ (other fields unchanged), and write $R_{G_i}(u)$ for the corresponding ratio. Since the occupied vertex multiplies the field of every neighbor by $\lambda$ and the unoccupied vertex leaves them unchanged, telescoping gives
+\begin{equation}\label{eq:ratio}
+ R_G(v)=z_v\prod_{i=1}^d f(R_{G_{i-1}}(u_i)),\qquad
+ f(r)=\frac{1+\lambda r}{1+r}.
+\end{equation}
+Indeed, changing one field $z_u$ to $\lambda z_u$ changes $Z$ by exactly $(1+\lambda R)/(1+R)$, by splitting the old partition function according to the spin at $u$. This recursion is exact on any graph, not just trees. Each recursive call removes the current vertex, and its next target is a former neighbor, so except at the initial root a target has degree at most two when the original graph is subcubic.
+
+For $r>0$, logarithmic differentiation yields
+\begin{equation}\label{eq:lipschitz}
+ \left|\frac{d\log f(r)}{d\log r}\right|=
+ \frac{|\lambda-1|r}{(1+r)(1+\lambda r)}\le
+ \rho:=\frac{|\sqrt\lambda-1|}{\sqrt\lambda+1}.
+\end{equation}
+The maximum occurs at $r=1/\sqrt\lambda$, by differentiation or AM--GM. The inequality $2\rho<1$ is exactly $1/9<\lambda<9$. For $\lambda=1$ the partition function is simply $\prod_v(1+z_v)$; otherwise use the following approximation.
+
+At depth $L$ of recursion substitute the current field $z_v$ for the ratio. The true value differs in logarithm by at most $d|\log\lambda|\le3|\log\lambda|$, since each factor $f(r)$ lies between $1$ and $\lambda$. Propagate this error back by \eqref{eq:lipschitz}. For $L\ge1$ the root log error is bounded by
+\begin{equation}\label{eq:err}
+ 3\rho(2\rho)^{L-1}\,3|\log\lambda|.
+\end{equation}
+In particular for fixed $\lambda$ and any requested $0<\xi<1$, depth $L=O_\lambda(\log(1/\xi+2))$ suffices for log error at most $\xi$. It can be chosen with integer arithmetic using a fixed rational majorant for $2\rho$ strictly below one and a fixed integer upper bound for the prefactor. The recursion tree has $O(2^L)$ nodes because the root has at most three children and every deeper node at most two. When a target has no neighbors the ratio is its field exactly.
+
+Order the vertices $v_1,\ldots,v_N$ and let $G^{(j)}$ be the induced graph on $v_j,\ldots,v_N$ with its original fields. Since pinning $v_j$ to zero leaves all other factors unchanged,
+\[
+ P_{H,W_\lambda}(z)=\prod_{j=1}^N(1+R_{G^{(j)}}(v_j)).
+\]
+Use log error $\xi=\varepsilon/(2N)$ for each ratio. The function $x\mapsto\log(1+e^x)$ has derivative in $[0,1]$, so the total log error is at most $\varepsilon/2$. Thus the approximate product lies between $(1-\varepsilon)P$ and $(1+\varepsilon)P$ for $0<\varepsilon<1$, using $e^{\varepsilon/2}\le1+\varepsilon$ and $e^{-\varepsilon/2}\ge1-\varepsilon$.
+
+For bit complexity, the modified fields remain positive rational numbers of polynomial bit length: along a recursion branch at most one multiplication by $\lambda$ occurs per deleted neighboring vertex, and each vertex has at most three neighbors. Each node computes constant-many sums, products and quotients of positive rationals; the numerator/denominator bit lengths are bounded by a constant times the sum of their child bit lengths plus the local input bit length. This follows directly from the formula $f(p/q)=(q+\lambda p)/(q+p)$, where both numerator and denominator have bit length at most $\max(\operatorname{bits}(p),\operatorname{bits}(q))+O_\lambda(1)$ for positive integer numerator/denominator (after clearing fixed denominator), and from multiplying at most three factors. Thus bit lengths are polynomial in the recursion tree size and input length, even without cancellation. The product of $N$ outputs also has polynomial bit length. The algorithm is deterministic and polynomial in input length and $1/\varepsilon$, with constants depending on $\lambda$. This proves Theorem~\ref{thm:fptas}.
+
+\section{Exact numerical evaluation at the catalogued counting scale}
+There is a second, distinct consequence using a local ProveIt package. Let $L$ be the explicit binary input length for a subcubic graph and arbitrary rational fields (possibly signed) and a fixed rational interaction. The partition function is a Boolean factor product with $N$ unary factors and at most $3N/2$ binary factors. The weighted-counting transfer in \cite{weighted}, based on Anthropic AF-E01 \cite{catalogSAT}, gives, whenever $L\le (N+16)^C$ for fixed $C$, the uniform deterministic exact bit-time bound
+\begin{equation}\label{eq:exactnum}
+ L^{O_C(1)}2^{O_C\left(N(\log\log(N+16))^3/\sqrt{\log(N+16)}\right)}.
+\end{equation}
+This also applies to the positive pinned families because their fixed constants have polynomial-length encodings. For positive fields it gives exact probabilities by a constant number of conditioned evaluations and exact sampling with expected polynomial additional overhead per count, by the self-reduction in that package. This is an application of an existing result, not a new weighted-counting theorem; the FPTAS of Section~\ref{sec:approx} is different and unconditional. No bit lower bound follows from the arithmetic lower bounds. On the particular constructed graph families the width-based exact dynamic program can be faster than \eqref{eq:exactnum}; e.g., it gives polynomial-size circuits for the path and tree families.
+
+\section{What the result adds and what remains open}
+The primary new contribution is a single fixed binary interaction, with explicit degree and width bounds, that realizes all three hierarchy separations. The original path/tree/grid state sums use a growing edge alphabet and separate vertex tensor tables. A generic VNP-completeness reduction to a spin partition function would not ensure that the lower two witnesses still have polynomial-size ABPs or circuits. The complementary-rail compiler supplies exactly this missing control.
+
+The local catalog already contains strong hard-core circuit lower bounds on cubic bipartite logarithmic-girth graphs \cite{hardcore}, and on planar boundary models with many fields pinned \cite{boundary}. Those results use Hamiltonian/permanent hardness and in some regimes give stronger circuit lower bounds or more restrictive topology than our grid witness. We do not claim to improve their circuit exponent or their planar/boundary restrictions. The new aspect here is simultaneous transfer of the \emph{formula and ABP} separations with upper classes intact, together with a fixed positive, arbitrarily weak interaction, and positive rational pinning across all three levels. The related subcubic contraction package \cite{subcubic} studies fixed networks with growing local dimensions and arithmetic exponents; our parameters instead concern growing graphs and fixed spin dimension. The positive-approximation argument is standard in spirit and included to make the exact/approximate contrast explicit and self-contained.
+
+A targeted literature search found work on weighted independence-polynomial inequalities \cite{leeseo} and the upstream hierarchy paper; it did not establish priority for this particular combination of results. There is no independent formal verification of Input O in this work, nor a Lean formalization of our compiler. Our exact identities and width bounds are proved above; the accompanying code checks small instances and gadget matrices in characteristic zero and several finite characteristics. The source theorem is assumed as requested, and every claimed separation is conditional on it. The numerical algorithms do not turn the arithmetic separation into $\mathsf P\ne\mathsf{NP}$, and the relative FPTAS does not contradict an algebraic border lower bound: its approximations are not a fixed-size family converging coefficientwise with arbitrarily high accuracy.
+
+Three directions are worth investigating: (i) preserve planarity and connectedness with a fixed positive auxiliary palette, while keeping both width bounds; (ii) replace interpolation/disjoint union by one connected positive-pinned witness, perhaps by a coefficient-extraction argument tailored to ABPs; and (iii) sharpen the circuit witness using the stronger Hamiltonian-cycle lower bound while retaining a unified compiler. None is claimed here.
+
+\begin{thebibliography}{9}
+\bibitem{catalogO} ProveIt web theorem catalog, OpenAI 379.2, \emph{Paths, trees and grids separate Valiant's hierarchy}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.2-paths-trees-and-grids-separate-valiants.md}{Catalog statement file}; observed blob SHA \texttt{2a9892c2a96e19ef6355a1b252d84e1f770716a6}.
+\bibitem{openai} OpenAI, \emph{Paths, trees and grids separate Valiant's hierarchy}, Nov. 24, 2026, Theorem ``Three separations'' (\texttt{thm:main}). \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026}{Pinned source directory}, as linked by \cite{catalogO}.
+\bibitem{catalogSAT} ProveIt web theorem catalog, Anthropic A3, AF-E01, \emph{A subexponential algorithm for k-CNF counting}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{Catalog statement file}; observed blob SHA \texttt{5c346ed84c9aad974741786ddb47d6bb79bf68f1}.
+\bibitem{weighted} ProveIt research package \texttt{weighted\_counting\_transfer}, \emph{Exact weighted counting without a weight-bit blowup}, Theorem \texttt{thm:main} and Corollary \texttt{cor:hardcore}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/RESULTS.md#weighted_counting_transfer}{RESULTS.md}.
+\bibitem{hardcore} ProveIt research package \texttt{logarithmic\_girth\_hardcore\_circuits}, \emph{Arithmetic hardness with fast numerical evaluation on logarithmic-girth cubic bipartite graphs}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/RESULTS.md#logarithmic_girth_hardcore_circuits}{RESULTS.md}.
+\bibitem{boundary} ProveIt research package \texttt{planar\_boundary\_complexity}, \emph{Hardness at the boundary of planar hard-core models}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/RESULTS.md#planar_boundary_complexity}{RESULTS.md}.
+\bibitem{subcubic} ProveIt research package \texttt{subcubic\_tensor\_complexity\_2026-12-02}, \emph{A forbidden-minor boundary for exact tensor contraction}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/RESULTS.md#subcubic_tensor_complexity_2026-12-02}{RESULTS.md}. All four local package statements were read from observed blob SHA \texttt{031cc33288f14c04d85fedf0cd7207404f152bff}.
+\bibitem{leeseo} J. Lee and J. Seo, \emph{Lower bounds for multivariate independence polynomials and their generalisations}, arXiv:2602.02450 (2026), \href{https://arxiv.org/abs/2602.02450}{abstract}. (Inequalities, not arithmetic circuit lower bounds.)
+\end{thebibliography}
+\end{document}

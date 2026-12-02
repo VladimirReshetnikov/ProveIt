@@ -1,0 +1,1007 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,enumitem,array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{inputW}{Input W}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\pl}{\operatorname{polylog}}
+\newcommand{\addr}{\mathrm{addr}}
+\newcommand{\pg}{\mathrm{pg}}
+\newcommand{\Run}{\mathrm{Run}}
+\newcommand{\rec}[1]{\langle #1\rangle}
+\newcommand{\DSPACE}{\mathsf{DSPACE}}
+\newcommand{\TIMERAM}{\mathsf{TIME}_{\mathrm{RAM}}}
+\newcommand{\Vhat}{\widehat V}
+\newcommand{\capsym}{\textup{\textsc{cap}}}
+\newcommand{\tO}{\widetilde O}
+
+\title{Random-access time in two-thirds-power space\\[4pt]
+\large A paging theorem for weighted-path evaluation, a dimension-free bound for\\
+multidimensional machines, and $n^{3/2}$ time lower bounds for linear space}
+\author{Research note prepared for the ProveIt theorem collection}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The ProveIt web catalogue records a simulation of deterministic one-tape
+Turing machines of time $T$ in $\tO(T^{2/5})$ space (OpenAI family~137),
+together with the lemma that drives it: an evaluator for implicitly given
+word graphs whose space is the word width plus a weighted path length. Taking
+that lemma as given, we prove a \emph{paging theorem}. A computation in which
+a controller of polylogarithmic size makes one memory access per step, and
+whose accesses switch between pages of $d$ bits at most $V$ times, can be
+simulated in space $\tO(d+V/\sqrt d)$. The proof uses no locality of the
+access pattern. Three consequences follow. (i) A word RAM with words of
+$O(\log T)$ bits, running for $T$ steps, is simulated in space $\tO(T^{2/3})$;
+the same holds for pointer machines. This is a polynomial space saving for
+random access, which the square-root simulation of multitape machines does
+not provide. (ii) Turing machines with any fixed number of tapes and heads of
+any fixed dimensions are simulated in space $\tO(T^{2/3})$, independently of
+the dimension, and a single head on a $D$-dimensional tape in space
+$\tO(T^{2D/(3D+2)})$; for $D=1$ this is the catalogued $T^{2/5}$. (iii) For
+every $\varepsilon>0$ there is a language in $\DSPACE[n]$, and an explicit
+bounded halting problem, that no word RAM decides in time
+$n^{3/2-\varepsilon}$.
+All statements are conditional on the catalogued lemma. The reduction is
+proved in full and is exercised by an executable model.
+\end{abstract}
+
+\section{Introduction and results}
+
+\paragraph{Context.}
+Hopcroft, Paul and Valiant~\cite{HPV} showed that multitape time $t$ can be
+simulated in space $O(t/\log t)$. Williams~\cite{Wil} improved this to
+$O(\sqrt{t\log t})$, using the tree evaluation algorithm of Cook and
+Mertz~\cite{CM}; for $D$-dimensional multitape machines his bound is
+$O((t\log t)^{1-1/(D+1)})$. For random-access machines the situation is
+different. The simulations of Paul and Reischuk~\cite{PR} and of Halpern,
+Loui, Meyer and Weise~\cite{HLMW} for random-access machines, pointer
+machines and multidimensional machines save at most a logarithmic factor,
+and Williams remarks \cite[Remark~1.6]{Wil} that he does not know how to
+extend the square-root simulation to arbitrary random-access models: the
+computation graph has too large an in-degree to be stored. To our knowledge
+no simulation of time-$t$ random-access computation in space
+$t^{1-\varepsilon}$ has been published.
+
+The ProveIt catalogue~\cite{ProveIt} lists, as OpenAI family~137, a manuscript
+\cite{OAI137} that lowers the classical one-tape exponent $1/2$
+\cite{HU} to $2/5$. Its mechanism is to guess the short messages
+that the head carries between long tape blocks and to verify a guess block by
+block. The catalogue states the reusable evaluation lemma in full
+(Input~W below). The catalogue entry is explicit that the one-tape theorem
+is \emph{not} a statement about multitape machines, for which the manuscript
+gives a separate $\tO(\sqrt T)$ simulation, and it records no statement
+about random access.
+
+\paragraph{What we prove.}
+The observation of this note is that the lemma does not need the geometry of a
+tape. What it needs is that every step touches one memory cell and that the
+information carried from one step to the next, outside the memory, is short.
+We isolate this as a \emph{single-access machine} (Definition~\ref{def:sam})
+and count \emph{visits}: maximal runs of steps that stay in one page of a
+chosen partition of the memory (Definition~\ref{def:visits}).
+
+\begin{theorem}[Paging theorem; Theorem~\ref{thm:paging}]\label{thm:intro-paging}
+Assume Input~W. For a single-access machine with a paging of page width $p$
+bits, record length $\sigma=O(\pl T)$, and any $d\ge\max\{p,6\sigma\}$ and
+$\Vhat\ge1$, the outcome of a $T$-step run that makes at most $\Vhat$ visits
+is computed in work space
+\[
+O\Bigl(\bigl(d+\sigma^{3/2}\,\Vhat\,d^{-1/2}\bigr)\pl T\Bigr).
+\]
+\end{theorem}
+
+A word RAM makes at most $T$ visits whatever the paging, which gives the
+bound in the title. A head on a $D$-dimensional tape makes at most $T/b+1$
+visits to blocks of side $b$ for a suitable shift of the block grid.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.40\textwidth}p{0.23\textwidth}p{0.27\textwidth}@{}}
+\toprule
+Model, time $T$ & Space, this note & Previously\\
+\midrule
+Word RAM, words of $O(\log T)$ bits (Thm.~\ref{thm:ram}) & $\tO(T^{2/3})$ &
+ logarithmic-factor savings \cite{PR,HLMW}\\
+Pointer machines (Cor.~\ref{cor:pointer}) & $\tO(T^{2/3})$ &
+ logarithmic-factor savings \cite{HLMW}\\
+Any fixed number of heads and tapes, any fixed dimensions (Thm.~\ref{thm:multi}) &
+ $\tO(T^{2/3})$ & $O((T\log T)^{1-1/(D+1)})$ \cite{Wil}\\
+One head, one $D$-dimensional tape (Thm.~\ref{thm:single}) &
+ $\tO(T^{2D/(3D+2)})$ & as above; $\tO(T^{2/5})$ for $D=1$ \cite{OAI137}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent For $D=2,3,4$ the single-head exponents are $1/2$, $6/11$ and
+$4/7$. The multi-head bound improves the earlier one for $D\ge3$ and has the
+same exponent for $D=2$. By the space hierarchy theorem \cite{SHL} the
+simulations give time lower bounds.
+
+\begin{theorem}[Corollaries~\ref{cor:hier} and~\ref{cor:explicit}]\label{thm:intro-lower}
+Assume Input~W. For every $\varepsilon>0$,
+$\DSPACE[n]\not\subseteq\TIMERAM[n^{3/2-\varepsilon}]$, and the linear-space
+bounded halting problem $U$ of Section~\ref{sec:lower} is not in
+$\TIMERAM[n^{3/2-\varepsilon}]$. No machine with one head on one
+two-dimensional tape decides $U$ in time $n^{2-\varepsilon}$.
+\end{theorem}
+
+\paragraph{Status of the statements.}
+Every theorem here is an implication from Input~W, which we quote from the
+catalogue and do not prove. The catalogue reports a Lean formalization of the
+one-tape theorem of~\cite{OAI137}; we did not replay it, and we saw the
+manuscript only through the catalogued statements. Our contribution is the
+reduction: the word graph of Section~\ref{sec:paging}, the proof that it meets
+the hypotheses of Input~W for an arbitrary access pattern, and the
+consequences. Appendix~\ref{app:mechanism} recalls, for orientation only, how
+a lemma of this form can be proved; a toy implementation of that outline is
+among the artifacts.
+
+\section{The imported input}\label{sec:input}
+
+Throughout, $T\ge2$ is an integer, a quantity is \emph{polynomially bounded}
+if it is at most $T^{C}$ for a fixed constant $C$, and $\pl T$ stands for
+$\log^{C}(T+2)$ with a fixed constant $C$ that may depend on the fixed
+algorithms under consideration. Space is counted in bits of work space of a
+deterministic multitape Turing machine with a read-only input.
+
+A \emph{word graph} of width $d\ge1$ is a finite acyclic directed graph with
+polynomially many vertices, named by identifiers of $O(\log T)$ bits, with an
+edge from each vertex to the vertices it depends on. Every vertex $V$ has a
+\emph{semantic value} $v(V)\in\bits^{d}$, determined by the public input and
+immutable parameters. Write $\overline v=(v_1,\dots,v_d,1)$. Fix a constant
+$r$. There are three types of vertices.
+\begin{enumerate}[label=(\roman*),itemsep=1pt,topsep=3pt]
+\item A \emph{base} vertex has a locally computable value.
+\item An \emph{ordinary} vertex has dependencies $U_1,\dots,U_a$,
+ $1\le a\le r$, and a total function $f_V$ with
+ $v(V)=f_V\bigl(v(U_1),\dots,v(U_a)\bigr)$.
+\item A \emph{history} vertex has a distinguished dependency $H$, further
+ dependencies $A_1,\dots,A_N$, an integer $0\le g\le d$, and total functions
+ $G_Y:\bits^{d}\to\bits^{d}$ and
+ $P_{Y,i}:\bits^{d}\times\bits^{d}\to\bits$ for $Y\in\bits^{g}$,
+ $1\le i\le N$, such that, in characteristic two,
+ \begin{equation}\label{eq:history}
+ \overline{v(V)}=\sum_{Y\in\bits^{g}}\overline{G_Y\bigl(v(H)\bigr)}
+ \prod_{i=1}^{N}P_{Y,i}\bigl(v(H),v(A_i)\bigr).
+ \end{equation}
+ It suffices that exactly one $Y$ makes all predicates equal to one and that
+ $G_Y(v(H))=v(V)$ for that $Y$.
+\end{enumerate}
+The identity \eqref{eq:history} is required only at the semantic arguments.
+\emph{Uniformity.} The numbers $d$ and $N$ are polynomially bounded, and a
+supplied polynomial bound $\Delta$ covers $d$ and every $(N+1)d$. Given an
+identifier, the type, the local parameters and any indexed dependency are
+computable in $\pl T$ space. Base coordinates and coordinates of $f_V$,
+$G_Y$, $P_{Y,i}$ are computable in $O(d\,\pl T)$ space from their explicit
+Boolean arguments, the identifier and, where applicable, $Y$ and $i$; these
+routines evaluate no other word. They may read immutable data such as the
+public input.
+
+\emph{Weights.} An edge out of an ordinary vertex has weight $1$. At a
+history vertex the edge to $H$ has weight $1$ and each edge to an $A_i$ has
+weight $g+1$. Let $W(V)$ be the largest total weight of a dependency path
+from $V$ to a base vertex, with $W(V)=0$ for a base vertex.
+
+\begin{inputW}[OpenAI 137.1, Lemma \texttt{lem:weighted-evaluation} \cite{OAI137}]
+Under the preceding assumptions, $\overline{v(V)}$ can be computed
+deterministically in
+\[
+O\bigl((d+W(V)+1)\,\pl T\bigr)
+\]
+bits of work space, in addition to separately stored immutable data.
+\end{inputW}
+
+The catalogued lemma is stronger: it gives a procedure that adds
+$\lambda\,\overline{v(V)}$ to one of $\max(3,r+1)$ shared registers and
+restores the others, from arbitrary register contents. We use only the
+displayed consequence. The hypotheses above are those of the catalogue entry;
+we have kept its wording of the three vertex types and of the uniformity
+conditions.
+
+\section{Single-access machines, pagings and visits}\label{sec:model}
+
+\begin{definition}[Single-access machine]\label{def:sam}
+A \emph{single-access machine} $\mathfrak M$ consists of a constant
+$\kappa\ge1$ and algorithms which, for every public input $x$ and cap $T\ge2$,
+determine
+\begin{itemize}[itemsep=1pt,topsep=3pt]
+\item integers $s,w\in[1,\kappa\log^{\kappa}(T+2)]$ and $A\in[1,T^{\kappa}]$: the
+ controller length, the cell width and the number of addresses;
+\item an initial controller $c_{\mathrm{init}}\in\bits^{s}$ and an initial
+ memory $\mu_0:[0,A)\to\bits^{w}$;
+\item total maps $\addr:\bits^{s}\to[0,A)$,
+ $\delta:\bits^{s}\times\bits^{w}\to\bits^{s}\times\bits^{w}$ and
+ $\mathrm{halt}:\bits^{s}\to\bits$,
+\end{itemize}
+each computable, argument by argument, in space $\kappa\log^{\kappa}(T+2)$ with
+read-only access to $x$ and $T$. The \emph{run} is the sequence
+$(c_t,\mu_t)_{0\le t\le T}$ with $c_0=c_{\mathrm{init}}$ and, for $t<T$: if
+$\mathrm{halt}(c_t)=1$ then $(c_{t+1},\mu_{t+1})=(c_t,\mu_t)$; otherwise,
+with $a_t=\addr(c_t)$,
+\[
+(c_{t+1},m')=\delta\bigl(c_t,\mu_t(a_t)\bigr),\qquad
+\mu_{t+1}=\mu_t\ \text{except}\ \mu_{t+1}(a_t)=m' .
+\]
+We put $a_t=\addr(c_t)$ also when $c_t$ is halting. The \emph{$T$-outcome}
+is the controller $c_T$.
+\end{definition}
+
+The controller holds everything that a step carries to the next one outside
+the memory: a state, registers, head positions. The maps may depend on $x$,
+which covers read-only input heads. A step reads and writes one cell, whose
+address is a function of the controller.
+
+\begin{definition}[Paging]\label{def:paging}
+A \emph{paging} of $\mathfrak M$ consists, for every $(x,T)$, of an integer
+$N\in[1,T^{\kappa}]$ and a map $\pg:[0,A)\to[0,N)$, such that $\pg$ and the
+increasing enumeration of each fibre $\pg^{-1}(B)$ are computable in space
+$\kappa\log^{\kappa}(T+2)$. Let $q$ be the largest size of a fibre. The \emph{page
+width} is $p=qw$. The \emph{content of page $B$ at time $t$} is the string
+in $\bits^{p}$ formed by the cells $\mu_t(a)$, $a\in\pg^{-1}(B)$, in
+increasing order of $a$, padded with zeros.
+\end{definition}
+
+\begin{definition}[Visits and records]\label{def:visits}
+Let $B_t=\pg(a_t)$ for $0\le t<T$. Let
+$0=\tau_0<\tau_1<\dots<\tau_{V-1}$ be the times $t<T$ with $t=0$ or
+$B_t\ne B_{t-1}$. The number $V=V(x,T)\ge1$ is the \emph{number of visits};
+visit $i$ occupies the steps $\tau_i\le t<\tau_{i+1}$, with $\tau_V:=T$.
+
+A \emph{record} is a triple $(c,t,f)$ with $c\in\bits^{s}$, $0\le t\le T$ and
+a \emph{final flag} $f\in\bits$. Let $\sigma=s+\lceil\log_2(T+1)\rceil+1$ and
+let $\rec{c,t,f}\in\bits^{\sigma}$ be the canonical encoding: $c$, then $t$
+in binary, then $f$. Every string in $\bits^{\sigma}$ \emph{decodes} to a
+record by reading the three fields and replacing a time field larger than $T$
+by $T$; decoding is total and is not injective. The \emph{page of a record}
+with $f=0$ is $\pg(\addr(c))$; a record with $f=1$ has no page. The
+\emph{entry records} of the run are
+\[
+r_i=\rec{c_{\tau_i},\tau_i,0}\quad(0\le i<V),\qquad
+r_i=\rec{c_T,T,1}\quad(i\ge V).
+\]
+\end{definition}
+
+\begin{definition}[Replaying one visit]\label{def:run}
+For a page $B$, a string $\rho\in\bits^{\sigma}$ that decodes to $(c,t,0)$
+with $\pg(\addr(c))=B$, and $u\in\bits^{p}$, the pair $\Run_B(\rho,u)$ is
+computed as follows. Starting from $(c,t,u)$, repeat: if $t=T$, stop and
+return $(\rec{c,T,1},u)$; if $\pg(\addr(c))\ne B$, stop and return
+$(\rec{c,t,0},u)$; otherwise perform one step of the machine on the cell
+$\addr(c)$ of the page content $u$, with the halting convention of
+Definition~\ref{def:sam}, and increase $t$ by one.
+\end{definition}
+
+The loop ends after at most $T$ iterations for every argument. It needs the
+content $u$, a controller and a counter, hence $O(p+\sigma)$ bits plus the
+space of $\delta$, $\addr$, $\pg$.
+
+\begin{lemma}[Visit recurrence]\label{lem:visit}
+Let $0\le i<V$, let $B=\pg(a_{\tau_i})$ and let $u$ be the content of page
+$B$ at time $\tau_i$. Then $\Run_B(r_i,u)=(r_{i+1},u')$, where $u'$ is the
+content of page $B$ at time $\tau_{i+1}$. The content of every other page is
+the same at times $\tau_i$ and $\tau_{i+1}$.
+\end{lemma}
+
+\begin{proof}
+During the steps $\tau_i\le t<\tau_{i+1}$ every accessed address lies in
+page $B$, so the run of the machine and the loop of
+Definition~\ref{def:run} perform the same steps on the same cell contents,
+and no other page changes. This holds also after the machine has halted,
+since then neither the controller nor the memory changes. If
+$i+1<V$, the loop reaches $t=\tau_{i+1}<T$ with a controller whose address
+lies outside $B$, and returns $\rec{c_{\tau_{i+1}},\tau_{i+1},0}=r_{i+1}$. If
+$i+1=V$, it reaches $t=T$ and returns $\rec{c_T,T,1}=r_V$.
+\end{proof}
+
+\section{The paging theorem}\label{sec:paging}
+
+\begin{theorem}[Paging theorem]\label{thm:paging}
+Assume Input~W. Let $\mathfrak M$ be a single-access machine with a paging,
+and let $C_0\ge1$. There are a constant $C$ and a deterministic algorithm
+with the following property. Given $x$, a cap $T\ge2$ in binary, and
+integers $d$, $\Vhat$ with
+\[
+\max\{p,6\sigma\}\le d\le T^{C_0},\qquad 1\le\Vhat\le T,
+\]
+the algorithm uses at most
+\begin{equation}\label{eq:paging-space}
+C\,\bigl(d+\sigma^{3/2}\,\Vhat\,d^{-1/2}\bigr)\log^{C}(T+2)
+\end{equation}
+bits of work space and outputs either the $T$-outcome $c_T$ or the symbol
+\capsym. It outputs $c_T$ whenever $V(x,T)\le\Vhat$. It never outputs a
+controller different from $c_T$.
+\end{theorem}
+
+The rest of this section proves the theorem. Fix $x,T,d,\Vhat$.
+
+\subsection{Parameters}
+
+Let
+\[
+m=\lfloor d/\sigma\rfloor-2,\qquad k=\lfloor\sqrt m\rfloor,\qquad
+R=\lfloor m/k\rfloor,\qquad E=kR,\qquad n_E=\lceil\Vhat/E\rceil,\qquad g=k\sigma .
+\]
+An \emph{epoch} consists of $E$ visits and is divided into $R$ \emph{rounds}
+of $k$ visits.
+
+\begin{lemma}\label{lem:arith}
+We have $m\ge4$, $k\ge2$, $m/2\le E\le m$, $(E+1)\sigma\le d$, $g\le d$, and
+\[
+n_E\,(R+g+1)\ \le\ 6\,\sigma^{3/2}\,\Vhat\,d^{-1/2}+2\sqrt{\sigma d}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $d\ge6\sigma$, $m\ge4$ and $k\ge2$. As $\sqrt m\ge2$,
+$k>\sqrt m-1\ge\sqrt m/2$, so $R\le m/k<2\sqrt m$. Next
+$E>m-k\ge m-\sqrt m\ge m/2$. Also $(E+1)\sigma\le(m+1)\sigma\le d-\sigma$ and
+$g\le\sqrt m\,\sigma\le m\sigma\le d$. Since $T\ge2$ and $s\ge1$, we have
+$\sigma\ge4$, hence $R+g+1\le(2+\sigma+\tfrac12)\sqrt m\le2\sigma\sqrt m$.
+With $n_E\le2\Vhat/m+1$ this gives
+$n_E(R+g+1)\le4\sigma\Vhat/\sqrt m+2\sigma\sqrt m$. Finally
+$d/(2\sigma)\le d/\sigma-3\le m\le d/\sigma$, because $d\ge6\sigma$. Hence
+$4\sigma\Vhat/\sqrt m\le4\sqrt2\,\sigma^{3/2}\Vhat\,d^{-1/2}$ and
+$2\sigma\sqrt m\le2\sqrt{\sigma d}$.
+\end{proof}
+
+\subsection{The word graph}
+
+All words have width $d$. A \emph{history string} consists of $E+1$
+\emph{slots} of $\sigma$ bits, numbered $0,\dots,E$, followed by zeros. A
+\emph{page string} consists of a page content of $p$ bits followed by zeros.
+The vertices are
+\[
+H(e,j)\quad(0\le e<n_E,\ 0\le j\le R),\qquad
+A(e,B)\quad(0\le e<n_E,\ 0\le B<N).
+\]
+
+\begin{definition}[Semantic values]\label{def:semantic}
+The value $v(H(e,j))$ is the history string whose slots $0,\dots,jk$ hold
+$r_{eE},r_{eE+1},\dots,r_{eE+jk}$ and whose other slots are zero. The value
+$v(A(e,B))$ is the content of page $B$ at the time field of $r_{eE}$, that
+is, at time $\tau_{eE}$ if $eE<V$ and at time $T$ otherwise.
+\end{definition}
+
+\begin{definition}[Local maps]\label{def:local}
+Let $h$ be a history string with slots $h_0,\dots,h_E$ and $u$ a page string.
+\begin{itemize}[itemsep=2pt,topsep=3pt]
+\item $F^{1}(h)$ is the history string with slot $0$ equal to $h_E$ and all
+ other slots zero.
+\item $F^{2}_{B}(u,h)$: put $u_0=u$; for $l=0,\dots,E-1$ let $u_{l+1}$ be the
+ second component of $\Run_B(h_l,u_l)$ if $h_l$ decodes to a record with
+ final flag $0$ and page $B$, and $u_{l+1}=u_l$ otherwise. The result is
+ $u_E$.
+\item For $1\le j\le R$ and $Y=(y_1,\dots,y_k)\in(\bits^{\sigma})^{k}$, the
+ string $G^{j}_{Y}(h)$ is $h$ with slots $(j-1)k+1,\dots,jk$ replaced by
+ $y_1,\dots,y_k$.
+\item For $1\le j\le R$, $Y$ as above and a page $B$, the bit
+ $P^{j}_{Y,B}(h,u)$ is computed as follows. Let $L=(j-1)k$ and let
+ $z_0,\dots,z_{L+k}$ be the strings $h_0,\dots,h_L,y_1,\dots,y_k$. Put
+ $u_0=u$. For $l=0,\dots,L+k-1$ in turn:
+ \begin{itemize}[itemsep=1pt,topsep=1pt]
+ \item if $z_l$ decodes to a record with final flag $0$ and page $B$, let
+ $(\rho,u_{l+1})=\Run_B(z_l,u_l)$, and if $l\ge L$ and $\rho\ne z_{l+1}$
+ \emph{as bit strings}, stop with value $0$;
+ \item if $z_l$ decodes to a record with final flag $1$, $B=0$, $l\ge L$ and
+ $z_{l+1}\ne z_l$ as bit strings, stop with value $0$;
+ \item in all other cases $u_{l+1}=u_l$.
+ \end{itemize}
+ If the loop ends, the value is $1$.
+\end{itemize}
+\end{definition}
+
+The graph is the following.
+\begin{itemize}[itemsep=1pt,topsep=3pt]
+\item $H(0,0)$ and all $A(0,B)$ are base vertices. Their values, the history
+ string with $\rec{c_{\mathrm{init}},0,0}$ in slot $0$ and the initial
+ content of page $B$, are computable from $x$ and $T$.
+\item For $e\ge1$, $H(e,0)$ is an ordinary vertex with dependency
+ $H(e-1,R)$ and function $F^{1}$, and $A(e,B)$ is an ordinary vertex with
+ dependencies $A(e-1,B)$, $H(e-1,R)$ and function $F^{2}_{B}$. So $r=2$.
+\item For $j\ge1$, $H(e,j)$ is a history vertex with distinguished
+ dependency $H(e,j-1)$, further dependencies $A(e,0),\dots,A(e,N-1)$,
+ guess length $g=k\sigma$, and functions $G^{j}_{Y}$, $P^{j}_{Y,B}$.
+\end{itemize}
+The graph does not depend on the run: every history vertex depends on the
+page words of \emph{all} pages. This is what removes the need to know, or to
+guess, which cells a step will access.
+
+\subsection{Correctness of the three vertex types}
+
+\begin{lemma}[Replay]\label{lem:replay}
+Fix an epoch $e$, a page $B$ and $0\le L'\le E$. Let $z_l=r_{eE+l}$ for
+$0\le l\le L'$, let $u_0=v(A(e,B))$ and define $u_{l+1}$ from $u_l$ and
+$z_l$ for $l<L'$ as in the definition of $F^{2}_{B}$. Then for every
+$l\le L'$ the string $u_l$ is the content of page $B$ at the time field of
+$r_{eE+l}$, and for every $l<L'$ such that $z_l$ has final flag $0$ and page
+$B$, the first component of $\Run_B(z_l,u_l)$ is $r_{eE+l+1}$.
+\end{lemma}
+
+\begin{proof}
+Induction on $l$. For $l=0$ this is the definition of $v(A(e,B))$. Let
+$i=eE+l$ with $l<L'$. If $i\ge V$, the record $r_i$ has final flag $1$, so
+$u_{l+1}=u_l$, and the time fields of $r_i$ and $r_{i+1}$ are both $T$. If
+$i<V$ and the page of $r_i$ is $B$, Lemma~\ref{lem:visit} gives
+$\Run_B(r_i,u_l)=(r_{i+1},u_{l+1})$ with $u_{l+1}$ the content of $B$ at
+time $\tau_{i+1}$, which is the time field of $r_{i+1}$. If $i<V$ and the
+page of $r_i$ is not $B$, then $u_{l+1}=u_l$ and, by
+Lemma~\ref{lem:visit}, the content of $B$ is the same at $\tau_i$ and
+$\tau_{i+1}$.
+\end{proof}
+
+\begin{lemma}[Ordinary vertices]\label{lem:ordinary}
+For $e\ge1$, $v(H(e,0))=F^{1}\bigl(v(H(e-1,R))\bigr)$ and
+$v(A(e,B))=F^{2}_{B}\bigl(v(A(e-1,B)),v(H(e-1,R))\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Slot $E$ of $v(H(e-1,R))$ holds $r_{(e-1)E+E}=r_{eE}$, which is slot $0$
+of $v(H(e,0))$. The second identity is Lemma~\ref{lem:replay} for the epoch
+$e-1$ with $L'=E$ and $l=E$.
+\end{proof}
+
+\begin{lemma}[Round lemma]\label{lem:round}
+Let $0\le e<n_E$ and $1\le j\le R$, let $h=v(H(e,j-1))$ and
+$u^{B}=v(A(e,B))$. For $Y\in\bits^{g}$,
+\[
+\prod_{B=0}^{N-1}P^{j}_{Y,B}\bigl(h,u^{B}\bigr)=1
+\quad\Longleftrightarrow\quad
+Y=Y^{*}:=\bigl(r_{eE+(j-1)k+1},\dots,r_{eE+jk}\bigr),
+\]
+and $G^{j}_{Y^{*}}(h)=v(H(e,j))$. Hence \eqref{eq:history} holds at
+$H(e,j)$.
+\end{lemma}
+
+\begin{proof}
+Let $L=(j-1)k$ and $i_0=eE$. The slots $h_0,\dots,h_L$ are
+$r_{i_0},\dots,r_{i_0+L}$.
+
+\emph{The true guess is accepted.} Let $Y=Y^{*}$, so that $z_l=r_{i_0+l}$
+for all $l\le L+k$. Fix a page $B$. By Lemma~\ref{lem:replay} with
+$L'=L+k$, whenever $z_l$ has final flag $0$ and page $B$ the first component
+of $\Run_B(z_l,u_l)$ is $r_{i_0+l+1}=z_{l+1}$, a canonical encoding, so the
+first test never stops the loop. If $z_l=r_{i_0+l}$ has final flag $1$, then
+$i_0+l\ge V$ and $r_{i_0+l+1}=r_{i_0+l}$, so the second test never stops
+the loop. Thus $P^{j}_{Y^{*},B}(h,u^{B})=1$ for every $B$.
+
+\emph{An accepted guess is the true one.} Let all predicates be $1$ for
+$Y=(y_1,\dots,y_k)$. We show $z_l=r_{i_0+l}$ for $l\le L+k$ by induction on
+$l$; this is given for $l\le L$. Let $L\le l<L+k$ and suppose
+$z_{l'}=r_{i_0+l'}$ for all $l'\le l$. If $z_l$ has final flag $1$, the
+predicate of page $0$ did not stop at index $l$, so $z_{l+1}=z_l=r_{i_0+l}$,
+and $r_{i_0+l+1}=r_{i_0+l}$ because $i_0+l\ge V$. If $z_l$ has final flag
+$0$, let $B$ be its page. The loop of $P^{j}_{Y,B}$ reaches index $l$,
+because it did not stop. Up to that index it has used only
+$z_0,\dots,z_l$, which are true records, so by Lemma~\ref{lem:replay} with
+$L'=l+1$ the first component of $\Run_B(z_l,u_l)$ is $r_{i_0+l+1}$. The
+test at index $l$ compares it with $z_{l+1}$ as a bit string and did not
+stop; hence $z_{l+1}=r_{i_0+l+1}$.
+
+Finally $G^{j}_{Y^{*}}(h)$ has slots $0,\dots,jk$ equal to
+$r_{i_0},\dots,r_{i_0+jk}$ and the other slots zero. Exactly one $Y$ is
+accepted, so the right-hand side of \eqref{eq:history} is
+$\overline{G^{j}_{Y^{*}}(h)}=\overline{v(H(e,j))}$.
+\end{proof}
+
+The comparison of bit strings matters. Decoding is not injective, and a
+predicate that compared decoded records would accept several strings $Y$ with
+different values $G_Y(h)$.
+
+\subsection{Weights}
+
+\begin{lemma}\label{lem:weights}
+For all $e$ and $B$, and for $1\le j\le R$,
+\[
+W(A(e,B))=W(H(e,0))=e\,(R+g+1),\qquad W(H(e,j))=e\,(R+g+1)+g+j .
+\]
+In particular $W(H(n_E-1,R))=n_E(R+g+1)-1$.
+\end{lemma}
+
+\begin{proof}
+Induction on $e$, and on $j$ within an epoch. For $e=0$ the vertices
+$A(0,B)$ and $H(0,0)$ are base vertices. For $e\ge1$,
+$W(H(e,0))=1+W(H(e-1,R))=1+(e-1)(R+g+1)+g+R$ and
+$W(A(e,B))=1+\max\{W(A(e-1,B)),W(H(e-1,R))\}$ has the same value. For
+$j\ge1$,
+\[
+W(H(e,j))=\max\bigl\{1+W(H(e,j-1)),\ g+1+\max_B W(A(e,B))\bigr\},
+\]
+which is $e(R+g+1)+g+1$ for $j=1$ and $e(R+g+1)+g+j$ for $j>1$.
+\end{proof}
+
+A path pays for one suspended guess per epoch and for one unit per round.
+
+\subsection{Proof of Theorem~\ref{thm:paging}}
+
+By Lemma~\ref{lem:arith} the history strings and the guesses fit into width
+$d$, and $p\le d$ by assumption. The graph has
+$n_E(R+1+N)\le T(d+1+T^{\kappa})$ vertices, and $N$, $d$ and $(N+1)d$ are
+polynomially bounded. An identifier consists of a type, $e$ and $j$ or $B$;
+type, parameters and dependencies are computed from it by arithmetic on
+$O(\log T)$-bit numbers. The base values are computable from $x$ and $T$ in
+$O(\pl T)$ space per coordinate. The maps $F^{1}$, $F^{2}_{B}$,
+$G^{j}_{Y}$ and $P^{j}_{Y,B}$ are total. Each is computed from its explicit
+arguments by a loop over at most $E+1$ slots that keeps one working copy of
+a page content and calls $\Run_B$; this takes $O(d+\sigma)$ bits plus the
+space $O(\pl T)$ of the machine's own maps, and evaluates no other word.
+Lemmas~\ref{lem:ordinary} and~\ref{lem:round} show that the semantic values
+of Definition~\ref{def:semantic} satisfy the rules of the three vertex types.
+
+Input~W therefore computes $\overline{v(H(n_E-1,R))}$ in space
+$O((d+W+1)\pl T)$ with, by Lemmas~\ref{lem:weights} and~\ref{lem:arith},
+\[
+W=n_E(R+g+1)-1\le6\,\sigma^{3/2}\,\Vhat\,d^{-1/2}+2\sqrt{\sigma d}
+\le6\,\sigma^{3/2}\,\Vhat\,d^{-1/2}+\sigma+d .
+\]
+Since $\sigma\le d$, this is the bound \eqref{eq:paging-space}. Slot $E$ of
+the computed string is $r_{n_EE}$. The algorithm decodes it. If the final
+flag is $1$ it outputs the controller field, which is $c_T$. If the flag is
+$0$ it outputs \capsym; this happens exactly when $n_EE<V$. Since
+$n_EE\ge\Vhat$, the output is $c_T$ whenever $V\le\Vhat$. \qed
+
+\begin{remark}[The one-tape theorem as a special case]\label{rem:onetape}
+For a one-tape machine and blocks of $b$ cells, a suitable shift of the block
+boundaries gives $V\le T/b+1$ (Lemma~\ref{lem:shift} with $D=1$). With
+$d=\Theta(b)$ the bound \eqref{eq:paging-space} is
+$\tO(b+(1+T/b^{2})\sqrt b)$, the expression stated in the catalogue entry
+for~\cite{OAI137}, balanced at $b\asymp T^{2/5}$.
+\end{remark}
+
+\begin{remark}[Access profiles]\label{rem:profile}
+The theorem bounds the space by a property of the access sequence. If a
+machine makes at most $\Phi(q)$ visits when its memory is cut into aligned
+pages of $q$ cells, its $T$-step runs are simulated in space
+$\tO(\min_q\{qw+\Phi(q)/\sqrt{qw}\})$. A scan has $\Phi(q)\le T/q+1$. A
+computation that alternates between two distant regions has $\Phi(q)=T$ for
+every $q$, and only the general bound applies.
+\end{remark}
+
+\section{Random-access machines}\label{sec:ram}
+
+\begin{definition}[Word RAM]\label{def:ram}
+A \emph{word RAM program} $\Pi$ has registers $R_1,\dots,R_\varrho$ and a
+finite list of instructions of the forms
+\[
+R_i\leftarrow\omega(R_1,\dots,R_\varrho),\quad
+R_i\leftarrow M[R_j],\quad M[R_j]\leftarrow R_i,\quad
+\textbf{if }\pi(R_1,\dots,R_\varrho)\textbf{ goto }\ell,\quad
+\textbf{halt},
+\]
+where $\omega$ and $\pi$ range over a finite repertoire of operations and
+predicates on $w$-bit words that are computable in space polynomial in $w$.
+For a \emph{word length} $w$, the registers and the cells
+$M[0],\dots,M[2^{w}-1]$ hold $w$-bit words. On an input $x\in\bits^{n}$ with
+$n<2^{w}$, initially $M[i]=x_i$ for $i<n$, all other cells and registers
+are $0$, and $R_1=n$. A step executes one instruction. The outcome after $T$
+steps consists of the instruction counter and the registers. A program
+decides a language if it halts on every input, with $R_1=1$ exactly on the
+members.
+\end{definition}
+
+Addition, subtraction, multiplication, division, shifts and bitwise
+operations are in the repertoire. A packed input, with $w$ input bits per
+cell, changes only the initial memory and is covered as well.
+
+\begin{theorem}[Random access in two-thirds-power space]\label{thm:ram}
+Assume Input~W. For every word RAM program $\Pi$ and every $c\ge1$ there is
+a constant $C$ such that, for every input $x$ of length $n$, every word
+length $w$ with $n<2^{w}$ and every cap $T\ge2$ with $2^{w}\le T^{c}$, the
+outcome of $\Pi$ after $T$ steps can be computed in
+\[
+C\,T^{2/3}\log^{C}(T+2)
+\]
+bits of work space.
+\end{theorem}
+
+\begin{proof}
+The program is a single-access machine. The controller consists of the
+instruction counter and the registers, so
+$s=\lceil\log_2(|\Pi|+1)\rceil+\varrho w=O(\log T)$. The cells are the memory
+words and $A=2^{w}\le T^{c}$. For a load or a store, $\addr$ is the content
+of $R_j$, and $\delta$ updates the register or the cell. For any other
+instruction, $\addr$ is $0$ and $\delta$ changes only the controller. All
+maps are computable in space polynomial in $w$. Take the paging whose pages
+are the single cells: $N=A$, $q=1$, $p=w$. Every run has $V\le T$ visits and
+$\sigma=O(\log T)$. Apply Theorem~\ref{thm:paging} with $\Vhat=T$ and
+$d=\max\{\lceil T^{2/3}\rceil,6\sigma\}$, which is at least $p$. The
+output is never \capsym, and \eqref{eq:paging-space} is
+$O\bigl((T^{2/3}+\sigma+\sigma^{3/2}T^{2/3})\pl T\bigr)$.
+\end{proof}
+
+The paging plays no role here. The whole saving comes from guessing the
+controllers of $k\approx T^{1/3}$ consecutive steps at a time and verifying
+the guess cell by cell.
+
+For $T:\N\to\N$ with $T(n)\ge n$ let $\TIMERAM[T]$ be the class of languages
+decided by a word RAM program that, for some constant $c_1\ge1$, on inputs of
+length $n$ runs with word length $w(n)=\lceil c_1\log_2(n+2)\rceil$ and halts
+within $O(T(n))$ steps.
+
+\begin{corollary}\label{cor:ramclass}
+Assume Input~W. For every $T(n)\ge n$ and every $L\in\TIMERAM[T]$ there is a
+constant $C$ with $L\in\DSPACE[T(n)^{2/3}\log^{C}T(n)]$. No constructibility
+of $T$ is needed.
+\end{corollary}
+
+\begin{proof}
+On an input of length $n$ run the simulation of Theorem~\ref{thm:ram} with
+the caps $T_i=2^{i}(n+2)$, $i=0,1,2,\dots$, reusing the space, until the
+outcome is a halting one, and read the answer from $R_1$. Each cap
+satisfies $2^{w(n)}\le T_i^{\,c_1+1}$. The last cap is at most
+$\max\{n+2,\,2t\}$, where $t=O(T(n))$ is the running time, and $T(n)\ge n$.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:ram} allows any word length with $2^{w}\le T^{c}$, so the
+corollary extends to word lengths $w(n)=O(\log T(n))$ that are computable
+within the space bound. We make no claim for machines whose registers hold
+integers of unbounded length at unit cost.
+\end{remark}
+
+\begin{corollary}[Pointer machines]\label{cor:pointer}
+Assume Input~W. A storage modification machine in the sense of
+Sch\"onhage~\cite{Sch}, and likewise a Kolmogorov--Uspensky machine, that
+runs for $T$ steps on an input of length $n\le T$ can be simulated in space
+$T^{2/3}\log^{C}(T+2)$.
+\end{corollary}
+
+\begin{proof}
+A storage modification machine over a pointer alphabet $\Lambda$ creates at
+most $T$ nodes in $T$ steps. Number the nodes $v=0,1,\dots$ in order of
+creation and store the pointer of node $v$ with label
+$\lambda\in[0,|\Lambda|)$ in the cell $n+|\Lambda|v+\lambda$ of a word RAM
+with $w=\lceil\log_2((|\Lambda|+2)(T+2))\rceil$, behind the input, which
+occupies the cells $0,\dots,n-1$. Keep the centre node, the number of nodes
+and the position on the input in registers. An instruction of the pointer
+machine follows paths of bounded length from the centre and changes one
+pointer, creates one node, or reads one input symbol, so it is carried out
+by a bounded number of RAM instructions \cite{Sch}. Apply
+Theorem~\ref{thm:ram} with a cap $O(T)$; then $2^{w}$ is polynomially
+bounded in the cap.
+\end{proof}
+
+\section{Multidimensional machines}\label{sec:dim}
+
+A \emph{$D$-dimensional tape} has cells indexed by $\Z^{D}$; a head on it
+moves in one step to one of the $2D$ neighbouring cells or stays. We consider
+deterministic machines with a finite control, read-only input heads on an
+input tape, and work tapes that are initially blank. The assumption on the
+initial contents can be relaxed as in \cite{OAI137}: it suffices that the
+initial content of a cell is computable in polylogarithmic space.
+
+\begin{lemma}[Shift]\label{lem:shift}
+Let $z_0,\dots,z_{T-1}\in\Z^{D}$ with $z_t-z_{t-1}\in\{0,\pm e_1,\dots,\pm
+e_D\}$, and let $b\ge1$. For $o\in[0,b)^{D}$ let
+$\beta_o(z)=(\lfloor(z_i-o_i)/b\rfloor)_{i\le D}$. There is an $o$ such that
+$\beta_o(z_t)\ne\beta_o(z_{t-1})$ for at most $(T-1)/b$ values of
+$t\in[1,T-1]$.
+\end{lemma}
+
+\begin{proof}
+Let $T_i$ be the number of $t$ with $z_t-z_{t-1}=\pm e_i$. A move between
+the coordinates $a$ and $a+1$ on axis $i$ changes
+$\lfloor(\cdot-o_i)/b\rfloor$ exactly when $o_i\equiv a+1\pmod b$. Summed
+over $o_i\in[0,b)$, the number of moves on axis $i$ that change the $i$-th
+coordinate of $\beta_o$ is therefore $T_i$, so some $o_i$ has at most
+$T_i/b$ of them. Choose every $o_i$ in this way. Then $\beta_o$ changes at
+most $\sum_iT_i/b\le(T-1)/b$ times.
+\end{proof}
+
+\begin{theorem}[One head in dimension $D$]\label{thm:single}
+Assume Input~W. Fix $D\ge1$ and a deterministic machine with one
+$D$-dimensional work tape with one head and a fixed number of read-only input
+heads. There is a constant $C$ such that its state and head positions after
+$T\ge2$ steps on an input $x$ can be computed in space
+\[
+C\,T^{\frac{2D}{3D+2}}\log^{C}(T+2).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $b=\lceil T^{2/(3D+2)}\rceil$. Within $T$ steps the head stays in
+$[-T,T]^{D}$. For each $o\in[0,b)^{D}$ consider the single-access machine
+whose controller holds the state and all head positions, whose cells are the
+tape cells of $[-T,T]^{D}$, with $w=O(1)$ and $A=(2T+1)^{D}$, and whose
+paging is $\beta_o$. Then $s=O(\log T)$, $\sigma=O(\log T)$,
+$N\le(2T+2)^{D}$, $q=b^{D}$ and $p=O(b^{D})$. The symbols under the input
+heads are read from $x$ by the transition map. By Lemma~\ref{lem:shift} some
+$o$ gives $V\le T/b+1$.
+
+The simulator runs through all $o$, which takes $O(D\log b)$ bits, and
+applies Theorem~\ref{thm:paging} with $\Vhat=\lfloor T/b\rfloor+1$ and
+$d=\max\{p,6\sigma\}$. It outputs the first answer different from
+\capsym. Such an answer exists for a good $o$ and is correct for every $o$.
+The space is
+\[
+O\Bigl(\bigl(b^{D}+\sigma^{3/2}(T/b+1)\,b^{-D/2}\bigr)\pl T\Bigr),
+\]
+and $b^{D}$ and $T\,b^{-1-D/2}$ are both $O(T^{2D/(3D+2)})$ for the chosen $b$.
+\end{proof}
+
+\begin{theorem}[Any heads, any tapes, any dimensions]\label{thm:multi}
+Assume Input~W. Fix a deterministic machine with a fixed number of work
+tapes of arbitrary fixed dimensions, a fixed number of heads on each, and a
+fixed number of read-only input heads. Its state and head positions after
+$T\ge2$ steps on an input $x$ can be computed in space
+$C\,T^{2/3}\log^{C}(T+2)$, with $C$ depending only on the machine.
+\end{theorem}
+
+\begin{proof}
+Let $K$ be the number of work heads and $D$ the largest dimension. Replace
+a step by $2K$ micro-steps: $K$ micro-steps read the cells under the heads
+into the controller, one after another, and $K$ micro-steps write the new
+symbols, in the order of the heads, which also fixes the convention for
+heads that share a cell; then the heads move. The controller holds the
+state, the head positions, a phase counter and at most $2K$ symbols, so
+$s=O(\log T)$. The cells are the pairs of a tape and a position in
+$[-T,T]^{D}$, so $A$ is polynomially bounded. This is a single-access
+machine that is run for $T'=2KT$ micro-steps. Apply
+Theorem~\ref{thm:paging} with single-cell pages, cap $T'$, $\Vhat=T'$ and
+$d=\max\{\lceil T'^{\,2/3}\rceil,6\sigma\}$.
+\end{proof}
+
+The proof of Theorem~\ref{thm:multi} uses nothing about tapes beyond the
+existence of polynomially many addressable cells. It applies equally to
+tapes shaped as trees or other graphs, and to heads that jump.
+
+\section{Time lower bounds and branching programs}\label{sec:lower}
+
+\begin{corollary}[Linear space against random-access time]\label{cor:hier}
+Assume Input~W. Let $s(n)\ge n$ be space-constructible. For every
+$0<\varepsilon\le1/2$,
+\[
+\DSPACE[s(n)]\not\subseteq\TIMERAM\bigl[s(n)^{3/2-\varepsilon}\bigr].
+\]
+The same holds with $\TIMERAM$ replaced by the time classes of pointer
+machines and of the machines of Theorem~\ref{thm:multi}. For machines with
+one head on one $D$-dimensional work tape the exponent $3/2$ can be replaced
+by $(3D+2)/(2D)$: this is $5/2$, $2$ and $11/6$ for $D=1,2,3$.
+\end{corollary}
+
+\begin{proof}
+By Corollary~\ref{cor:ramclass}, a language in
+$\TIMERAM[s^{3/2-\varepsilon}]$ lies in
+$\DSPACE[s^{1-2\varepsilon/3}\log^{C}s]\subseteq\DSPACE[s^{1-\varepsilon/2}]$.
+By the space hierarchy theorem \cite{SHL} there is a language in
+$\DSPACE[s]$ that is not in $\DSPACE[s']$ for any $s'=o(s)$. The other
+models are treated in the same way, with Corollary~\ref{cor:pointer} and
+Theorems~\ref{thm:single} and~\ref{thm:multi}; when the running time is not
+known in advance, the caps are doubled as in the proof of
+Corollary~\ref{cor:ramclass}.
+\end{proof}
+
+The exponent of the logarithm in Theorem~\ref{thm:ram} depends on Input~W,
+whose polylogarithmic factor is not specified in the catalogue. This is why
+the lower bounds are stated with $\varepsilon$.
+
+For an explicit problem, fix an encoding $\langle M\rangle\in\bits^{*}$ of
+deterministic Turing machines with one work tape and a read-only input, and
+let
+\[
+U=\bigl\{\langle M\rangle\,\#\,x\,\#\,0^{p}\ :\ M\text{ accepts }x
+\text{ using at most }\lfloor p/|\langle M\rangle|\rfloor\text{ work cells}\bigr\},
+\]
+written over $\{0,1,\#\}$ and then in binary.
+
+\begin{corollary}[An explicit problem]\label{cor:explicit}
+Assume Input~W. The language $U$ is in $\DSPACE[n]$, and for every
+$\varepsilon>0$ it is not in $\TIMERAM[n^{3/2-\varepsilon}]$. No machine
+with one head on one two-dimensional work tape decides $U$ in time
+$O(n^{2-\varepsilon})$.
+\end{corollary}
+
+\begin{proof}
+A universal machine simulates $M$ within $s'$ work cells using
+$O(|\langle M\rangle|\,s')$ bits: a cell of $M$ is encoded by at most
+$|\langle M\rangle|$ bits, and a step counter of this length detects
+non-termination. With $s'=\lfloor p/|\langle M\rangle|\rfloor$ this is
+$O(n)$, so $U\in\DSPACE[n]$.
+
+Let $D_0\in\DSPACE[n]$ be outside $\DSPACE[s']$ for every $s'=o(n)$
+\cite{SHL}, decided by a machine $M_0$ within $c\,n$ work cells. The map
+$x\mapsto\langle M_0\rangle\#x\#0^{c|\langle M_0\rangle||x|}$ reduces $D_0$
+to $U$, is computable in logarithmic space, and has output of length
+$O(|x|)$. Suppose $U\in\TIMERAM[n^{3/2-\varepsilon}]$. By
+Corollary~\ref{cor:ramclass}, $U\in\DSPACE[n^{1-\varepsilon/2}]$. Composing
+with the reduction, whose output bits are recomputed on demand, gives
+$D_0\in\DSPACE[n^{1-\varepsilon/2}]$, a contradiction. For the
+two-dimensional model use Theorem~\ref{thm:single} with $D=2$, doubling the
+cap as in the proof of Corollary~\ref{cor:ramclass}.
+\end{proof}
+
+\begin{corollary}[Branching programs]\label{cor:bp}
+Assume Input~W. If $f:\bits^{n}\to\bits$ is computed by a word RAM program
+within $T(n)\ge n$ steps, as in Corollary~\ref{cor:ramclass}, then $f$ has
+branching programs of size $2^{O(T(n)^{2/3}\log^{C}T(n))}$. In particular
+every function in $\TIMERAM[n^{3/2-\varepsilon}]$ has branching programs of
+size $2^{O(n^{1-\varepsilon/2})}$.
+\end{corollary}
+
+\begin{proof}
+The simulator is a deterministic machine with a two-way read-only input and
+work space $S=O(T^{2/3}\log^{C}T)$. Its configurations on inputs of length
+$n$, of which there are $n\,2^{O(S)}$, are the nodes of a branching program;
+a node queries the input bit under the input head.
+\end{proof}
+
+\section{Limits and scope}\label{sec:limits}
+
+\begin{itemize}[itemsep=3pt,topsep=3pt]
+\item \emph{Conditionality.} Everything rests on Input~W. We neither prove it
+ nor checked the catalogued formalization. The logarithmic factor in
+ Theorem~\ref{thm:ram} is that of Input~W times $O(\log^{3/2}T)$.
+\item \emph{Time.} The simulations take time exponential in their space. They
+ give no time improvement and cannot be iterated.
+\item \emph{The exponent.} For the graph of Section~\ref{sec:paging} the
+ weight is $n_E(R+g+1)-1$ with $n_E\ge\Vhat/E$ epochs, $R=E/k$ rounds per
+ epoch and a guess of $g=k\sigma$ bits. Since $Rg=E\sigma\le d$, we have
+ $n_E(R+g)\ge2\Vhat\sqrt{\sigma/E}\ge2\sigma\Vhat/\sqrt d$ for every choice
+ of $k$ and $E$ for which a history fits into a word. Other choices of the
+ scales therefore do not improve $d+\Vhat/\sqrt d$, which for $\Vhat=T$ is
+ balanced at $T^{2/3}$. We do not claim that $2/3$ is optimal for random
+ access, and we prove no lower bound on simulations.
+\item \emph{Multitape machines.} For one-dimensional multitape machines the
+ theorem gives $T^{2/3}$, which is weaker than the $O(\sqrt{T\log T})$ of
+ \cite{Wil}. A step of a $k$-tape machine reads $k$ cells that lie in
+ different pages; our predicates see one page at a time, so each such read
+ is a visit.
+\item \emph{Models not covered.} Unit-cost machines with registers of
+ unbounded length; nondeterministic, randomized and alternating machines.
+ The uniqueness of the accepted guess in Lemma~\ref{lem:round} uses
+ determinism.
+\item \emph{Novelty.} The ProveIt catalogue at the commit cited in
+ \cite{ProveIt} contains no statement on random-access or multidimensional
+ space simulation other than the one-tape entry and its $\sqrt T$ multitape
+ companion, and none of its research packages uses family~137. A web search
+ on 2~December 2026 found \cite{Wil}, its Remark~1.6, and follow-up work on
+ multitape machines, but no polynomial space saving for random-access
+ machines. We did not see the manuscript \cite{OAI137} itself, which may
+ contain extensions that the catalogue does not list. We therefore claim the
+ theorems as consequences of the catalogued lemma, not priority.
+\end{itemize}
+
+\section{Executable checks}\label{sec:checks}
+
+The directory \texttt{verification/} contains a model of the construction.
+The script \texttt{verify.py} runs the following checks; its recorded output
+is \texttt{verification\_output.txt}.
+
+\begin{enumerate}[itemsep=2pt,topsep=3pt]
+\item \emph{Identity \eqref{eq:history}, literally.} For 51 small one-tape
+ machines, with and without a sufficient cap, every history vertex is
+ evaluated as the sum over \emph{all} $2^{g}$ bit strings $Y$ in
+ characteristic two, including the augmentation coordinate. At each of the
+ 234 history vertices exactly one of the $2^{g}$ strings is accepted
+ ($3.4\times10^{6}$ strings in total), and all word values equal the
+ semantic values. The record decoding in the model is not injective, so
+ this also tests the comparison of bit strings in
+ Definition~\ref{def:local}. As a negative control, predicates that compare
+ decoded records accept more than one string at 22 of 26 vertices.
+\item \emph{Word RAMs.} For a pointer-chasing program and an insertion sort,
+ with pages of $1$, $4$ and $16$ cells and several $(E,k)$, including the
+ parameters that Theorem~\ref{thm:paging} derives from $d$, all word values
+ are computed from the base words by the local maps alone and compared with
+ a direct run; the outcome, or \capsym\ for an insufficient cap, is
+ compared as well. In 1245 trials a perturbed guess (one flipped bit, a
+ genuine record in the wrong place, or a random string) was rejected every
+ time.
+\item \emph{Weights.} The exact longest weighted path of the graph equals
+ $n_E(R+g+1)-1$, and the inequalities of Lemma~\ref{lem:arith} hold on a
+ grid of parameters.
+\item \emph{Shift lemma} for random walks in the plane, and the balance of
+ the exponents in the table of Section~1.
+\item \emph{Toy register procedure.} The file \texttt{catalytic\_toy.py}
+ implements the outline of Appendix~\ref{app:mechanism} over $\F_8$ for words
+ of two bits. On random word graphs whose history predicates are arbitrary
+ tables, with a unique accepted guess only at the semantic arguments, it
+ checks the register contract from arbitrary register contents and that the
+ largest weight of simultaneously suspended calls equals $W(V)$.
+\end{enumerate}
+These checks test the reduction of Section~\ref{sec:paging} and the mechanism
+of the appendix on small instances. They are not a proof of Input~W and they
+do not measure space at scale.
+
+\appendix
+\section{How a lemma of the form of Input W can be proved}\label{app:mechanism}
+
+This appendix is for orientation. It is our reading of the mechanism from the
+lemmas stated in the catalogue entry (\texttt{lem:homogenization},
+\texttt{lem:top-coefficient}); it is not taken from the manuscript, and no
+result above depends on it.
+
+Let $\F$ be a field of characteristic two with more than $\Delta$ elements.
+For $u\in\bits^{d}$ and $z\in\F^{d+1}$ with last coordinate $z_*$, put
+$B_u(z)=\prod_{c:u_c=1}z_c\prod_{c:u_c=0}(z_*+z_c)$. This is homogeneous of
+degree $d$, and $B_u(\overline v)=[u=v]$ for $v\in\bits^{d}$. A function
+$f:(\bits^{d})^{a}\to\bits$ has the extension
+$\widetilde f(z^{1},\dots,z^{a})=\sum_{u}f(u)\prod_iB_{u^{i}}(z^{i})$,
+homogeneous of degree $d$ in each argument, and a word-valued function is
+extended coordinate by coordinate, the augmentation coordinate being
+$\prod_i(z^{i}_*)^{d}$. If $Q$ is homogeneous of degree $L$ and $S$ is a set
+of $L+1$ points of $\F$ with Lagrange weights
+$\omega(s)=\prod_{u\in S\setminus\{s\}}(s-u)^{-1}$, then
+$\sum_{s\in S}\omega(s)Q(a+sv)=Q(v)$ for all vectors $a,v$: the left side is
+the coefficient of $s^{L}$ in $Q(a+sv)$.
+
+A procedure $\mathsf{Add}(V,\lambda,t)$ adds $\lambda\overline{v(V)}$ to
+register $t$ and restores the other registers, whatever they contain.
+For an ordinary vertex it runs through $s\in S$ with $L=ad$, adds
+$s\,\overline{v(U_i)}$ to $a$ registers other than $t$ by recursive calls,
+adds $\lambda\omega(s)\widetilde f_V$ of these registers to register $t$,
+and undoes the calls. Only $s$ is suspended during a call. For a history
+vertex the polynomial
+$Q(z)=\sum_Y\widetilde G_Y(z)\prod_i\widetilde P_{Y,i}(z,\overline{v(A_i)})$
+is homogeneous of degree $(N+1)d$ in $z$, which is where the bound $\Delta$
+on $(N+1)d$ enters. The procedure runs through $(N+1)d+1$ points $\mu$; a
+call adds $\mu\,\overline{v(H)}$ to a register, with only $\mu$ suspended.
+Then, for each $Y$, it computes the scalars
+$\widetilde P_{Y,i}(z,\overline{v(A_i)})$ one after another, each by $d+1$
+calls for $A_i$ on a third register, multiplies them, and adds the multiple
+of $\widetilde G_Y(z)$ to register $t$. During a call for $A_i$ the string
+$Y$ is suspended, which is the weight $g+1$ of that edge. The values of the
+words never accumulate on the stack; only loop indices do. This accounts for
+the form $d+W(V)$ of the bound.
+
+\begin{thebibliography}{99}\raggedright
+
+\bibitem{CM} J. Cook and I. Mertz, \emph{Tree evaluation is in space
+$O(\log n\cdot\log\log n)$}, Proc.\ 56th ACM Symposium on Theory of
+Computing (2024), 1268--1278.
+
+\bibitem{HLMW} J. Y. Halpern, M. C. Loui, A. R. Meyer and D. Weise,
+\emph{On time versus space III}, Mathematical Systems Theory 19 (1986),
+13--28.
+
+\bibitem{HPV} J. Hopcroft, W. Paul and L. Valiant, \emph{On time versus
+space}, Journal of the ACM 24 (1977), 332--337.
+
+\bibitem{HU} J. E. Hopcroft and J. D. Ullman, \emph{Relations between time
+and tape complexities}, Journal of the ACM 15 (1968), 414--427.
+
+\bibitem{OAI137} OpenAI/math, \emph{Simulating One-Tape Time in
+Two-Fifths-Power Space}, manuscript dated 25 September 2026, as catalogued
+in ProveIt \cite{ProveIt} under
+\texttt{web/openai/theoretical-computer-science/}, family~137, entry~137.1;
+Lemma \texttt{lem:weighted-evaluation} and Theorem \texttt{thm:main}.
+
+\bibitem{PR} W. Paul and R. Reischuk, \emph{On time versus space II},
+Journal of Computer and System Sciences 22 (1981), 312--327.
+
+\bibitem{ProveIt} V. Reshetnikov, \emph{ProveIt theorem catalog},
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems},
+commit \texttt{953ad878a88a}, 2 December 2026.
+
+\bibitem{Sch} A. Sch\"onhage, \emph{Storage modification machines}, SIAM
+Journal on Computing 9 (1980), 490--508.
+
+\bibitem{SHL} R. E. Stearns, J. Hartmanis and P. M. Lewis,
+\emph{Hierarchies of memory limited computations}, Proc.\ 6th Annual
+Symposium on Switching Circuit Theory and Logical Design (1965), 179--190.
+
+\bibitem{Wil} R. R. Williams, \emph{Simulating time with square-root
+space}, Proc.\ 57th ACM Symposium on Theory of Computing (2025), 13--23;
+arXiv:2502.17779.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,64 @@
+PROOF AUDIT -- December 2, 2026
+
+Three parallel mathematical review passes examined the actual manuscript:
+algebra/model review, general-algebra/frontier review, and counting review.
+These were AI-assisted internal reviews, not external peer review or a
+kernel-checked formalization. The final mathematical responsibility rests
+on the proofs and explicit premises in paper.tex.
+
+CHECKED ARGUMENTS
+
+- Hermitian Pauli phase convention and binary alternating form.
+- Symplectic normal form, feasible r,s values, and efficient Clifford cost.
+- Every reshaped input variable occurs in precisely one rectangular block.
+- The Pauli/Walsh output map is invertible, with O(n M) arithmetic cost.
+- Exact identical-direct-sum asymptotic rank, even with exponentially many
+  blocks; the argument uses a finite tensor identity, not a fixed-block
+  limiting assumption.
+- Uniform profile rounding with slack epsilon*(n+e); bilinearization before
+  matrix-block recursion, with rank overhead absorbed by the chosen base.
+- Smooth comparison paths, mixed second jets, and complexification making
+  amplitude and conjugate amplitude independent.
+- r=0, L=0 and L=r/2 boundary cases; all parameter formulas.
+- Monotonicity in commutation half-rank at fixed output dimension.
+- Exact integer threshold ceil((4n-1)/3), distinguished from the limiting
+  threshold 4/3 and from a literal linear-time claim.
+- The sharp universal 9/8 bound and its equality case.
+- Isotropic subspace count, Gaussian-binomial estimates, constant-16 tail,
+  parity-correct complexity loss, and constant-factor typical hardness.
+- General algebra one-variable formula, endpoint bounds, Holder proof,
+  and exact commutativity criterion. No unimodality is assumed.
+
+CORRECTIONS MADE DURING REVIEW
+
+- Fixed the eta notation in Accepted Input S.
+- Removed wording that could be misread as an approximation lower bound.
+- Scoped the 4/3 threshold explicitly to pure amplitude vectors.
+- Distinguished R^(2DK) Gram inputs from R^(4DK) bilinear inputs.
+- Added explicit bilinearization before recursively substituting blocks.
+- Specified independent coordinates for general conditional expectation.
+- Retained the normalizer, avoiding the constant normalized identity case.
+- Kept arbitrary observable basis-change costs outside the general
+  tensor-rank assertion; the Pauli case has an efficient Clifford change.
+
+FINITE VERIFICATION
+
+The recorded outputs are checks.json and distribution.json. They test
+the reductions, finite group geometry, signs and rational bounds. Neither
+verifier is an implementation or verification of the assumed asymptotic
+matrix-multiplication algorithm. Their independent subspace totals differ
+by one because the distribution checker also includes n=0.
+
+DEPENDENCIES
+
+Main exact exponent: accepted rectangular input R plus standard spectral
+maximum/additivity. General observable-algebra rank formula: accepted
+heterogeneous sum formula S, which the repository derives from R.
+Structural tensor identities, parameter algebra and radical-tail bound:
+proved here without these numerical exponent premises.
+
+LIMITS
+
+No complete Lean proof was produced. Exact classical arithmetic is the
+specified resource. Approximation, quantum measurement/query access,
+finite-precision stability and bit complexity are outside the theorem.
