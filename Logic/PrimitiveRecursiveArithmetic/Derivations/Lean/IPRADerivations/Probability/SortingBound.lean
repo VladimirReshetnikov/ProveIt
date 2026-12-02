@@ -27,7 +27,6 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.SortingBound
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (pw_two_lt)
 open LeanProofs.IPRA.AnalyticNumberTheory.RSA (pw_mul)
 
@@ -40,33 +39,15 @@ abbrev fct (x : PTm n) : PTm n := ap2 factF x zero
 
 alias le_one_succ := Common.one_le_succ
 
-/-- Variable: `0 = x`. -/
-private abbrev fpF : Fm PTm 1 := le one (ap2 factF (var 0) zero)
-
-private theorem fp₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] fpF := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · exact le_congr (.eqRefl _) (fact_zero _).eqSymm (le_refl _)
-  · exact le_congr (by ipra_ring) (fact_succ _ _).eqSymm (le_mul_mono Prf.hyp0 (le_one_succ _))
-
 /-- `1 ≤ N!`. -/
-theorem fact_pos (x : PTm n) : Γ ⊢[PRAAx] le one (fct x) := by
-  have h := inst (Γ := Γ) fp₀ (![x] : Fin 1 → PTm n)
-  simpa using h
-
-/-- Variables: `0 = k`, `1 = m`. -/
-private abbrev pfF : Fm PTm 2 := le (pw (var 1) (var 0)) (ap2 factF (var 1 + var 0) zero)
-
-private theorem pf₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] pfF := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · exact le_congr (pw_zero _).eqSymm (congrAp2 factF (add_zero _).eqSymm (.eqRefl _)) (fact_pos _)
-  · refine le_congr (pw_succ _ _).eqSymm
-      ((congrAp2 factF (add_succ _ _) (.eqRefl _)).eqTrans (fact_succ _ _)).eqSymm ?_
-    exact le_mul_mono Prf.hyp0 (le_of_eq_add (d := succ (var 0)) (by ipra_ring))
+theorem fact_pos (x : PTm n) : Γ ⊢[PRAAx] le one (fct x) :=
+  Common.one_le_of_pos (AnalyticNumberTheory.Primes.fact_pos x)
 
 /-- `m^k ≤ (m + k)!`. -/
 theorem pw_fact (m k : PTm n) : Γ ⊢[PRAAx] le (pw m k) (fct (m + k)) := by
-  have h := inst (Γ := Γ) pf₀ (![k, m] : Fin 2 → PTm n)
-  simpa using h
+  refine le_trans ?_ (AnalyticNumberTheory.Primes.factorial_interval m k).andE₁
+  exact le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ (fact_pos m)))
+    (mul_le_mul_left _ (pw_le_pw k (le_succ_self m)))
 
 /-- `m^m ≤ (2m)!`. -/
 theorem fact_double (m : PTm n) : Γ ⊢[PRAAx] le (pw m m) (fct (m + m)) := pw_fact m m

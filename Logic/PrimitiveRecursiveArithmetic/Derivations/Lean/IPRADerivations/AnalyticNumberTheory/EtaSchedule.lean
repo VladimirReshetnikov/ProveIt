@@ -63,10 +63,8 @@ theorem first_term {D h q : PTm n} (hD : Γ ⊢[PRAAx] D ≐ succ (pred D)) (hh 
       (congrMul (.eqRefl _) (DiophantineNumberTheory.CoprimeModulus.pw_sq D (succ h)))
   have b1 := le_congr (.eqRefl _) e3.eqSymm (le_mul_mono a1 a2)
   have b2 := pw_le_pw (succ h) hh
-  have fp := natEq (Primes.fact_pos (Γ := Γ) h)
-  have b3 : Γ ⊢[PRAAx] le (pw h (succ h)) (fact h * pw h (succ h)) :=
-    le_of_eq_add (d := pred (fact h) * pw h (succ h))
-      (by ipra_lc 𝔞 (pw h (succ h)) * fp)
+  have b3 := le_congr (one_mul _) (.eqRefl _)
+    (mul_le_mul_right (pw h (succ h)) (Common.one_le_of_pos (Primes.fact_pos (Γ := Γ) h)))
   have eh : Γ ⊢[PRAAx] h + succ h ≐ succ (two * h) := by ipra_ring
   have b4 := le_congr (.eqRefl _) (congrAp2 factF eh (.eqRefl zero)) (fact_shift h (succ h))
   exact le_trans b1 (le_trans b2 (le_trans b3 b4))
@@ -88,16 +86,10 @@ theorem tb_step {c D K i : PTm n} (hk : Γ ⊢[PRAAx] le (two * D) (succ (succ K
 theorem term_bound {c D K : PTm n} (hB : Γ ⊢[PRAAx] le (c * pw D (succ K)) (fact (succ K)))
     (hk : Γ ⊢[PRAAx] le (two * D) (succ (succ K))) (i : PTm n) :
     Γ ⊢[PRAAx] le (pw two i * (c * pw D (succ K + i))) (fact (succ K + i)) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (pw two (var 0) * (Syn.shift c * pw (Syn.shift D) (succ (Syn.shift K) + var 0)))
-      (fact (succ (Syn.shift K) + var 0))) := by
-    ipra_qfind (trivial) [subst_le, subst_ap2]
-    · refine le_congr ?_ (congrAp2 factF (add_zero (succ K)) (.eqRefl zero)).eqSymm hB
-      ipra_lc (-(𝔞 c * 𝔞 (pw D (succ K + zero)))) * natEq (pw_zero (two : PTm n)) -
-        𝔞 c * natEq (congrAp2 powF (add_zero (succ K)) (.eqRefl D))
-    · have hk' : Γ.map Fm.shift ⊢[PRAAx] le (two * Syn.shift D) (succ (succ (Syn.shift K))) := by
-        simpa [Fm.shift, Syn.shift] using hk.shift
-      exact tb_step hk'.wk Prf.hyp0
-  simpa using Prf.allE i hall
+  have intervals := (Primes.factorial_interval (Γ := Γ) (succ K) i).andE₁
+  refine le_trans (le_congr ?_ (.eqRefl _) (le_mul_mono hB (pw_le_pw i hk))) intervals
+  ipra_lc 𝔞 (c * pw D (succ K)) * natEq (pw_mul_bases two D i) -
+    𝔞 (pw two i * c) * natEq (pw_add D (succ K) i)
 
 /-! ## The cleared partial sums of the tail -/
 

@@ -26,7 +26,7 @@ open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq)
 open LeanProofs.IPRA.Combinatorics.Vandermonde (gb gb_above)
 open LeanProofs.IPRA.Combinatorics.Stirling (gle_of_le)
 open LeanProofs.IPRA.Combinatorics.BinomialTwo (bt bt_at S binomial_two)
-open LeanProofs.IPRA.Probability.SortingBound (fct fact_pos le_one_succ)
+open LeanProofs.IPRA.Probability.SortingBound (fct le_one_succ)
 open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -36,37 +36,20 @@ alias pos_of_one_le := Common.pos_of_one_le
 /-! ## Factorial bounds -/
 
 theorem fl_step {m k : PTm n} (ih : Γ ⊢[PRAAx] le (ap2 factF (m + k) zero) (ap2 factF m zero * pw (m + k) k)) :
-    Γ ⊢[PRAAx] le (ap2 factF (m + succ k) zero) (ap2 factF m zero * pw (m + succ k) (succ k)) := by
-  have hle : Γ ⊢[PRAAx] le (pw (m + k) k) (pw (m + succ k) k) :=
-    pw_le_pw _ (le_of_eq_add (d := one) (by ipra_ring))
-  refine le_congr ((congrAp2 factF (add_succ _ _) (.eqRefl _)).eqTrans (fact_succ _ _)).eqSymm ?_
-    (le_mul_mono (le_trans ih (le_mul_mono (le_refl _) hle)) (le_refl (succ (m + k))))
-  ipra_lc -𝔞 (ap2 factF m zero) * natEq (pw_succ (m + succ k) k)
+    Γ ⊢[PRAAx] le (ap2 factF (m + succ k) zero) (ap2 factF m zero * pw (m + succ k) (succ k)) :=
+  Primes.factorial_upper_step ih
 
 /-- Extend a lower bound whose base is at most the next factorial multiplier. -/
 theorem factorial_lower_step {m k b : PTm n} (factor : Γ ⊢[PRAAx] le b (succ (m + k)))
     (ih : Γ ⊢[PRAAx] le (fct m * pw b k) (fct (m + k))) :
-    Γ ⊢[PRAAx] le (fct m * pw b (succ k)) (fct (m + succ k)) := by
-  have step := (congrAp2 (Γ := Γ) factF (add_succ m k) (.eqRefl zero)).eqTrans (fact_succ _ _)
-  refine le_congr ?_ step.eqSymm (le_mul_mono ih factor)
-  exact (mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) (pw_succ _ _).eqSymm)
+    Γ ⊢[PRAAx] le (fct m * pw b (succ k)) (fct (m + succ k)) :=
+  Primes.factorial_lower_step factor ih
 
 /-- Bounds for the `k` factors following `m!`. -/
 theorem factorial_interval (m k : PTm n) :
     Γ ⊢[PRAAx] le (fct m * pw (succ m) k) (fct (m + k)) ⋏
-      le (fct (m + k)) (fct m * pw (m + k) k) := by
-  have allBounds : Γ ⊢[PRAAx] Fm.all (
-      le (fct (Syn.shift m) * pw (succ (Syn.shift m)) (var 0)) (fct (Syn.shift m + var 0)) ⋏
-      le (fct (Syn.shift m + var 0)) (fct (Syn.shift m) * pw (Syn.shift m + var 0) (var 0))) := by
-    ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
-    · have start := congrAp2 (Γ := Γ) factF (add_zero m) (.eqRefl zero)
-      have power (b : PTm n) := (congrMul (.eqRefl (fct m)) (pw_zero (Γ := Γ) b)).eqTrans (Common.mul_one_right _)
-      exact .andI (le_congr (power (succ m)).eqSymm start.eqSymm (le_refl _))
-        (le_congr start.eqSymm (power (m + zero)).eqSymm (le_refl _))
-    · exact .andI
-        (factorial_lower_step (Common.succ_le_succ (le_add_right _ _)) Prf.hyp0.andE₁)
-        (fl_step Prf.hyp0.andE₂)
-  simpa using Prf.allE k allBounds
+      le (fct (m + k)) (fct m * pw (m + k) k) :=
+  Primes.factorial_interval m k
 
 /-- `2^j ≤ (j + 1)!`. -/
 theorem two_pow_le_fact (j : PTm n) : Γ ⊢[PRAAx] le (pw two j) (fct (succ j)) := by
@@ -85,7 +68,7 @@ theorem binom_fact_le {k a : PTm n} (h : Γ ⊢[PRAAx] le k a) : Γ ⊢[PRAAx] l
   have ea := eq_add_of_le h
   have fl := fact_le_falling (Γ := Γ) (monus a k) k
   have ex : Γ ⊢[PRAAx] monus a k + k ≐ a := (add_comm _ _).eqTrans ea.eqSymm
-  have hc := pos_of_one_le (fact_pos (Γ := Γ) (monus a k))
+  have hc := Primes.fact_pos (Γ := Γ) (monus a k)
   refine le_cancel_pos hc (le_congr ?_ ?_ fl)
   · refine (congrAp2 factF ex (.eqRefl _)).eqTrans (be.eqTrans ?_)
     ipra_ring

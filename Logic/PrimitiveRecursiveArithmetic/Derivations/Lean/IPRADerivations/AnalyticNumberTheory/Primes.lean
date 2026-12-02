@@ -79,6 +79,43 @@ theorem fact_pos (m : PTm n) : Γ ⊢[PRAAx] fact m ≐ succ (pred (fact m)) := 
   have i := inst (Γ := Γ) fact_pos_open ![m]
   simpa using i
 
+/-- Extend the upper bound by the next factorial multiplier. -/
+theorem factorial_upper_step {m k : PTm n}
+    (ih : Γ ⊢[PRAAx] le (fact (m + k)) (fact m * pw (m + k) k)) :
+    Γ ⊢[PRAAx] le (fact (m + succ k)) (fact m * pw (m + succ k) (succ k)) := by
+  have hs := add_succ (Γ := Γ) m k
+  have bases := le_congr (.eqRefl _) hs.eqSymm (le_succ_self (m + k))
+  have step := (congrAp2 factF hs (.eqRefl zero)).eqTrans (fact_succ _ _)
+  refine le_congr step.eqSymm ?_ (mul_le_mul_right _ (le_trans ih (mul_le_mul_left _ (pw_le_pw k bases))))
+  exact (mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _)
+    ((congrMul (.eqRefl _) hs.eqSymm).eqTrans (pw_succ _ _).eqSymm))
+
+/-- Extend a lower bound whose base is at most the next factorial multiplier. -/
+theorem factorial_lower_step {m k b : PTm n} (factor : Γ ⊢[PRAAx] le b (succ (m + k)))
+    (ih : Γ ⊢[PRAAx] le (fact m * pw b k) (fact (m + k))) :
+    Γ ⊢[PRAAx] le (fact m * pw b (succ k)) (fact (m + succ k)) := by
+  have step := (congrAp2 (Γ := Γ) factF (add_succ m k) (.eqRefl zero)).eqTrans (fact_succ _ _)
+  refine le_congr ?_ step.eqSymm (le_trans (mul_le_mul_right _ ih) (mul_le_mul_left _ factor))
+  exact (mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) (pw_succ _ _).eqSymm)
+
+/-- Bounds for the `k` factors following `m!`. -/
+theorem factorial_interval (m k : PTm n) :
+    Γ ⊢[PRAAx] le (fact m * pw (succ m) k) (fact (m + k)) ⋏
+      le (fact (m + k)) (fact m * pw (m + k) k) := by
+  have allBounds : Γ ⊢[PRAAx] Fm.all (
+      le (fact (Syn.shift m) * pw (succ (Syn.shift m)) (var 0)) (fact (Syn.shift m + var 0)) ⋏
+      le (fact (Syn.shift m + var 0)) (fact (Syn.shift m) * pw (Syn.shift m + var 0) (var 0))) := by
+    ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
+    · have start := congrAp2 (Γ := Γ) factF (add_zero m) (.eqRefl zero)
+      have power (b : PTm n) := (congrMul (.eqRefl (fact m)) (pw_zero (Γ := Γ) b)).eqTrans
+        ((mul_comm _ _).eqTrans (one_mul _))
+      exact .andI (le_congr (power (succ m)).eqSymm start.eqSymm (le_refl _))
+        (le_congr start.eqSymm (power (m + zero)).eqSymm (le_refl _))
+    · exact .andI
+        (factorial_lower_step (Order.succ_le_succ (le_add_right _ _)) Prf.hyp0.andE₁)
+        (factorial_upper_step Prf.hyp0.andE₂)
+  simpa using Prf.allE k allBounds
+
 /-! ## Least prime factors -/
 
 /-- The search body `rem z (i + 2)`; variables `0 = i`, `1 = z`. -/
