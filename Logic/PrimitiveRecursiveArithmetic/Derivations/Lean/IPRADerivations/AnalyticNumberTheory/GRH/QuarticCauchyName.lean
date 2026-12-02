@@ -21,7 +21,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (code re im scale eval_re_code eval_im_code)
 open GaussianRootAlgebra (sub re_sub im_sub re_scale im_scale equal_refl)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents represents_rescale represents_congr)
+open GaussianRationalHorner (ofGaussian ofGaussian_congr ofGaussian_represents represents_rescale represents_congr)
 open GaussianRationalMetric (distanceBounded qsub_represents)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalDistanceOrder (distance_congr distance_from_later_observations)
@@ -40,9 +40,13 @@ private abbrev table (p m a b t : PTm k) (j : Fin 4) : PTm k :=
 
 private def numerator (u : Fin 4 → PTm k) : PTm k := code ⟨u 0, u 2⟩ ⟨u 1, u 3⟩
 
+/-- Normalize the actual quartic table at cutoff `N` and weight precision `K`. -/
+def tableValue (N K p m a b : PTm k) : PTm k :=
+  ofGaussian (numerator (quarticTableValues rwG p m (pairT K (pairT a b)) N)) (pw two K)
+
 /-- The actual normalized quartic table at requested precision `s`. -/
 def sample (s p m a b : PTm k) : PTm k :=
-  ofGaussian (numerator (table p m a b (clock p s))) (denominator b (clock p s))
+  tableValue (cutoff b (clock p s)) (bits b (clock p s)) p m a b
 
 /-- Pack the modulus, quarter-period parameter and rational exponent. -/
 def data (p m a b : PTm k) : PTm k := pairT p (pairT m (pairT a b))
@@ -58,8 +62,8 @@ ipra_subst clock [blog]
 @[simp] theorem subst_sample {l : Nat} (σ : Fin k → PTm l) (s p m a b : PTm k) :
     Syn.subst σ (sample s p m a b) =
       sample (Syn.subst σ s) (Syn.subst σ p) (Syn.subst σ m) (Syn.subst σ a) (Syn.subst σ b) := by
-  simp only [sample, GaussianRationalHorner.subst_ofGaussian, numerator, denominator, bits,
-    ComplexLogarithmRemainder.subst_code, ZT.subst, table, quarticTableValues, evP, tabPar, cutoff,
+  simp only [sample, tableValue, GaussianRationalHorner.subst_ofGaussian, numerator, bits,
+    ComplexLogarithmRemainder.subst_code, ZT.subst, quarticTableValues, evP, tabPar, cutoff,
     subst_clock, pw, two, one, subst_ap2, subst_pairT, PTm.subst_mul, PTm.subst_add, ConciseIPRA.PTm.subst_succ,
     ConciseIPRA.PTm.subst_zero]
 
@@ -94,6 +98,13 @@ private theorem weight_exponent_congr (j : Fin 4) (p m a b N : PTm k) {K L : PTm
   congrAp2 _ (.eqRefl _) (congrPairT (congrPairT (.eqRefl N) (congrPairT (.eqRefl p)
     (congrPairT e (.eqRefl _)))) (.eqRefl m))
 
+/-- Equal weight precision terms give equal normalized table values. -/
+theorem tableValue_precision_congr (N p m a b : PTm k) {K L : PTm k} (h : Γ ⊢[PRAAx] K ≐ L) :
+    Γ ⊢[PRAAx] tableValue N K p m a b ≐ tableValue N L p m a b := by
+  have part (j : Fin 4) := weight_exponent_congr j p m a b N h
+  exact ofGaussian_congr (congrPairT (congrPairT (part 0) (part 2)) (congrPairT (part 1) (part 3)))
+    (congrAp2 powF h (.eqRefl two))
+
 private theorem difference_norm (u v : Fin 4 → PTm k) (S : PTm k) :
     Γ ⊢[PRAAx] GaussianL1.norm1 (sub (numerator u) (scale S (numerator v))) ≐
       quarticDist u (fun j => S * v j) := by
@@ -110,39 +121,22 @@ private theorem difference_norm (u v : Fin 4 → PTm k) (S : PTm k) :
     simp only [ZT.toZ, Q.mk_add, Q.mk_mul, map_add, map_mul]
     ring
 
-/-- Any later sample lies within one unit of the requested precision. -/
-theorem later_sample (s v a b : PTm k) {p m : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
+/-- Every table with a longer cutoff and at least the requested weight precision lies within one dyadic unit. -/
+theorem later_table (s a b r M : PTm k) {p m : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
     (hpm : Γ ⊢[PRAAx] p ≐ qchP m) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)
-    (hsv : Γ ⊢[PRAAx] le s v) :
-    Γ ⊢[PRAAx] distanceBounded (sample v p m a b) (sample s p m a b) one (pw two s) := by
+    (hM : Γ ⊢[PRAAx] le (pw two (b * clock p s)) M) :
+    Γ ⊢[PRAAx] distanceBounded (tableValue M (b * clock p s + clock p s + r) p m a b)
+      (sample s p m a b) one (pw two s) := by
   let t := clock p s
-  let u := clock p v
-  let r := bits b (monus v s)
   let S := pw two r
-  let U := table p m a b u
+  let U := quarticTableValues rwG p m (pairT (bits b t + r) (pairT a b)) M
   let V := table p m a b t
-  let E := denominator b u
+  let E := pw two (bits b t + r)
   let F := denominator b t
-  let D := num 4 * p + one
   let H := pw two (succ (blog (succ (num 4 * p))))
-  have bitEq : Γ ⊢[PRAAx] bits b u ≐ bits b t + r := by
-    have hv := natEq (eq_add_of_le hsv)
-    apply deriveNat
-    simp only [t, u, r, clock, Q.mk_add, Q.mk_mul, map_add, map_mul] at hv ⊢
-    linear_combination (Groth.ι (IPRA.Q.mk Γ b) + 1) * hv
-  have denEq : Γ ⊢[PRAAx] E ≐ F * S := (congrAp2 powF bitEq (.eqRefl _)).eqTrans (pw_add _ _ _)
-  have hN : Γ ⊢[PRAAx] le (cutoff b t) (cutoff b u) :=
-    pw_le_pw_exp (le_succ_self one) (mul_le_mul_left b (add_le_add_right _ hsv))
-  have htable (j : Fin 4) : Γ ⊢[PRAAx]
-      quarticTableValues rwG p m (pairT (bits b t + r) (pairT a b)) (cutoff b u) j ≐ U j :=
-    weight_exponent_congr j p m a b (cutoff b u) bitEq.eqSymm
-  have hclock := quartic_eval_dyadic_clock hp hpm a b t r ha hb hN
-  have raw : Γ ⊢[PRAAx] le (pw two t * quarticDist U (fun j => S * V j)) (D * E) :=
-    le_congr (congrMul (.eqRefl _) (congrAdd
-      (AbsDiff.absd_congr (congrAdd (htable 0) (.eqRefl _)) (congrAdd (htable 2) (.eqRefl _)))
-      (AbsDiff.absd_congr (congrAdd (htable 1) (.eqRefl _)) (congrAdd (htable 3) (.eqRefl _)))))
-      (congrMul (.eqRefl _) (congrAp2 powF bitEq.eqSymm (.eqRefl _))) hclock
-  have pay : Γ ⊢[PRAAx] le D H :=
+  have denEq : Γ ⊢[PRAAx] E ≐ F * S := pw_add _ _ _
+  have raw := quartic_eval_dyadic_clock hp hpm a b t r ha hb hM
+  have pay : Γ ⊢[PRAAx] le (num 4 * p + one) H :=
     le_congr (succ_eq_add_one _) (.eqRefl _) (le_of_lt (lt_blog (num 4 * p)))
   have err : Γ ⊢[PRAAx] le (pw two s * quarticDist U (fun j => S * V j)) E := by
     apply Common.mul_cancel_le (c := H) (pw_one_le (le_succ_self one) _)
@@ -161,6 +155,24 @@ theorem later_sample (s v a b : PTm k) {p m : PTm k} (hp : Γ ⊢[PRAAx] Primes.
   apply GaussianRationalMetric.bounded_of_cleared _ z E one (pw two s) hE (pw_one_le (le_succ_self one) s) hDiff
   exact le_trans (mul_le_mul_left (pw two s * pw two s) (GaussianL1.normSq_le_norm1_square z))
     (le_congr (by ipra_ring) (by ipra_ring) (PhiLower.le_mul_mono scaled scaled))
+
+/-- Any later sample lies within one unit of the requested precision. -/
+theorem later_sample (s v a b : PTm k) {p m : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
+    (hpm : Γ ⊢[PRAAx] p ≐ qchP m) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)
+    (hsv : Γ ⊢[PRAAx] le s v) :
+    Γ ⊢[PRAAx] distanceBounded (sample v p m a b) (sample s p m a b) one (pw two s) := by
+  let t := clock p s
+  let u := clock p v
+  let r := bits b (monus v s)
+  have bitEq : Γ ⊢[PRAAx] bits b u ≐ bits b t + r := by
+    have hv := natEq (eq_add_of_le hsv)
+    apply deriveNat
+    simp only [t, u, r, clock, Q.mk_add, Q.mk_mul, map_add, map_mul] at hv ⊢
+    linear_combination (Groth.ι (IPRA.Q.mk Γ b) + 1) * hv
+  have hN : Γ ⊢[PRAAx] le (cutoff b t) (cutoff b u) :=
+    pw_le_pw_exp (le_succ_self one) (mul_le_mul_left b (add_le_add_right _ hsv))
+  exact distance_congr (tableValue_precision_congr (cutoff b u) p m a b bitEq.eqSymm) (.eqRefl _)
+    (.eqRefl _) (.eqRefl _) (later_table s a b r (cutoff b u) hp hpm ha hb hN)
 
 /-- The actual program satisfies the Euclidean Cauchy condition at independent precisions. -/
 theorem name_pointCN {p m a b : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hpm : Γ ⊢[PRAAx] p ≐ qchP m)
