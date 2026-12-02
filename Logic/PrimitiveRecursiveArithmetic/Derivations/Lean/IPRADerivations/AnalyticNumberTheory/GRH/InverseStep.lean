@@ -161,8 +161,8 @@ theorem nrm_lt : Γ ⊢[PRAAx] lt (nrm p N e α) (pw p (succ (sdeg p e α))) := 
   have hgs := Order.shift_lt hg
   rw [shf_topGap] at hgs
   have hj : Δ ⊢[PRAAx] le (Syn.shift (succ (sdeg p e α))) (var 0) := Prf.hyp0
-  simp only [shift_succ'', sh_monus, shf_topGap] at hj
-  exact deg_above (le_congr (Common.monus_succ_of_lt hgs.wk.wk).eqSymm (.eqRefl _) hj) Prf.hyp1
+  rw [shift_succ'', shf_wdeg p α e] at hj
+  exact deg_above_wdeg hgs.wk.wk hj Prf.hyp1
 
 /-- The scaled residue is the monic `fullWord p s Dd`. -/
 theorem nrm_full :
@@ -413,8 +413,8 @@ theorem no_proper_factor {p N s Dd d W b : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2
   have hs : Γ ⊢[PRAAx] s ≐ pred s + num 1 :=
     (Common.pos_of_one_le hs1).eqTrans (succ_eq_add_one' (.eqRefl _))
   -- `pred s < d − 1`.
-  have e₁ := eq_add_of_le hsd
-  have hm : Γ ⊢[PRAAx] monus d (num 1) ≐ s + monus d (succ s) := Common.monus_of_eq (by ipra_lc natEq e₁)
+  have hm : Γ ⊢[PRAAx] monus d (num 1) ≐ s + monus d (succ s) :=
+    Common.monus_of_eq ((reverse_index_split hsd).eqTrans ((succ_eq_add_one _).eqTrans (add_comm _ _)))
   have ht : Γ ⊢[PRAAx] lt (pred s) (monus d (num 1)) :=
     le_congr (.eqRefl _) hm.eqSymm (le_trans (le_congr (Common.pos_of_one_le hs1) (.eqRefl _) (le_refl s))
       (le_add_right s _))

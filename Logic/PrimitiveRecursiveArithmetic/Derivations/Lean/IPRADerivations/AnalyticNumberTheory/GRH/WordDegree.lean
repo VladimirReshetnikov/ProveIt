@@ -57,6 +57,10 @@ theorem topB_at (p w N i : PTm k) :
 /-- The number of vanishing coefficients at the top of `w`, below `N`. -/
 abbrev topGap (p w N : PTm k) : PTm k := Search.mu topB N (pairT (pairT p w) N)
 
+theorem shf_topGap (p w N : PTm k) :
+    Syn.shift (topGap p w N) = topGap (Syn.shift p) (Syn.shift w) (Syn.shift N) := by
+  simp only [topGap, Search.mu, Syn.shift, subst_ap2, subst_pairT]
+
 /-- The degree of `w`, read below `N`. -/
 abbrev wdeg (p w N : PTm k) : PTm k := monus N (succ (topGap p w N))
 
@@ -74,22 +78,28 @@ theorem deg_top {p w N : PTm k} (h : Γ ⊢[PRAAx] lt (topGap p w N) N) :
     .impE (Prf.andE₁ (Prf.andE₂ s)) h
   exact ne_of_eqb_zero ((topB_at _ _ _ _).eqSymm.eqTrans hz)
 
+/-- An index below the width and its reverse add to the last index. -/
+theorem reverse_index_split {j N : PTm k} (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] N ≐ succ (j + monus N (succ j)) :=
+  (eq_add_of_le hj).eqTrans (succ_add _ _)
+
 /-- The coefficients at `N ∸ topGap ≤ j < N` vanish. -/
 theorem deg_above {p w N j : PTm k} (hj₁ : Γ ⊢[PRAAx] le (monus N (topGap p w N)) j)
     (hj₂ : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] coef p w j ≐ zero := by
   -- The scan index of `j` is `i = N − 1 − j`, which lies below the gap.
-  have e₁ := eq_add_of_le hj₂
-  have e₂ := Common.le_add_monus (Γ := Γ) N (topGap p w N)
-  have hi : Γ ⊢[PRAAx] lt (monus N (succ j)) (topGap p w N) := by
-    show Γ ⊢[PRAAx] le (succ (monus N (succ j))) (topGap p w N)
-    ipra_le sl e₂ + sl hj₁ with natEq e₁
+  have e : Γ ⊢[PRAAx] N ≐ succ (monus N (succ j)) + j :=
+    (reverse_index_split hj₂).eqTrans ((congrSucc (add_comm _ _)).eqTrans (succ_add _ _).eqSymm)
+  have hsum := le_trans (Common.le_add_monus (Γ := Γ) N (topGap p w N))
+    (Common.add_le_add (le_refl _) hj₁)
+  have hi : Γ ⊢[PRAAx] lt (monus N (succ j)) (topGap p w N) :=
+    le_of_add_le_add_right (le_congr e (.eqRefl _) hsum)
   have hne := Search.search_minimal (f := topB) (x := pairT (pairT p w) N) hi
   have hb : Γ ⊢[PRAAx] neg (eqb (coef p w (monus N (succ (monus N (succ j))))) zero ≐ zero) :=
     .impI (.impE hne.wk ((topB_at _ _ _ _).eqTrans Prf.hyp0))
   -- `N − 1 − (N − 1 − j) = j`.
   have hr : Γ ⊢[PRAAx] monus N (succ (monus N (succ j))) ≐ j :=
-    Common.monus_of_eq (by ipra_lc natEq e₁)
+    Common.monus_of_eq e
   exact (coef_congr (.eqRefl _) (.eqRefl _) hr.eqSymm).eqTrans (eq_of_eqb_ne_zero hb)
 
 /-- A word below `p^N` with no nonzero coefficient below `N` is `0`. -/
@@ -97,19 +107,10 @@ theorem word_zero_of_gap {p w N : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (
     (h : Γ ⊢[PRAAx] le N (topGap p w N)) : Γ ⊢[PRAAx] w ≐ zero := by
   have h0 : Γ ⊢[PRAAx] lt zero (pw p N) := lt_of_le_of_lt (zero_le w) hw
   refine word_ext hp hw h0 ?_
-  have hps := Order.shift_one_le hp
-  -- Every coefficient of `w` vanishes, as does every coefficient of `0`.
-  have hz : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (monus (Syn.shift N) (topGap (Syn.shift p) (Syn.shift w) (Syn.shift N))) (var 0) := by
-    have hg := Order.shift_le h
-    have hg' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift N) (topGap (Syn.shift p) (Syn.shift w) (Syn.shift N)) := by
-      simpa only [topGap, Search.mu, Syn.shift, subst_ap2, subst_pairT] using hg
-    have hm : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-        monus (Syn.shift N) (topGap (Syn.shift p) (Syn.shift w) (Syn.shift N)) ≐ zero := hg'.wk
-    exact le_congr hm.eqSymm (.eqRefl _) (zero_le _)
-  have h00 : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt zero (pw (Syn.shift p) zero) :=
-    lt_congr (.eqRefl _) (pw_zero _).eqSymm (le_refl _)
+  have hz := Order.shift_le h
+  rw [shf_topGap] at hz
   rw [show Syn.shift (zero : PTm k) = zero by simp [Syn.shift]]
-  exact (deg_above hz Prf.hyp0).eqTrans (coef_high_zero hps.wk h00 (zero_le _)).eqSymm
+  exact (deg_above (le_congr hz.wk.eqSymm (.eqRefl _) (zero_le _)) Prf.hyp0).eqTrans
+    (coef_zero_word (Order.shift_one_le hp).wk _).eqSymm
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

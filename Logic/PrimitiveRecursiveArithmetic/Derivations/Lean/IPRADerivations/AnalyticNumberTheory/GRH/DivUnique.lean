@@ -41,10 +41,6 @@ theorem four_congr (f : PR 4) {a a' b b' c c' d d' : PTm k} (ha : Γ ⊢[PRAAx] 
   · exact hc
   · exact hd
 
-theorem shf_topGap (p w N : PTm k) :
-    Syn.shift (topGap p w N) = topGap (Syn.shift p) (Syn.shift w) (Syn.shift N) := by
-  simp only [topGap, Search.mu, Syn.shift, subst_ap2, subst_pairT]
-
 theorem shf_wdeg (p w N : PTm k) :
     Syn.shift (wdeg p w N) = wdeg (Syn.shift p) (Syn.shift w) (Syn.shift N) := by
   simp only [wdeg, sh_monus, shift_succ'', shf_topGap]
