@@ -192,7 +192,7 @@ theorem weighted_phase_shell (K p a b tpos tneg den n R t : PTm k)
     (positive_product _ _ hU (positive_product _ _ (positive_product _ _ h.andE₁ hV) hV))
     (positive_product _ _ hU (positive_product _ _ (positive_product _ _ (positive_product _ _ hT hT) hT) hV)) _
     (weighted_phase_adjacent K p p a b tpos tneg den n R h hR hRn)
-  let 𝔞 := fun x => Groth.ι (IPRA.Q.mk Γ x)
-  ipra_le 9*𝔞 U*𝔞 R*(𝔞 V)^3*sl decay3 + 2*𝔞 U*𝔞 n*(𝔞 T)^2*(𝔞 V)^2*sl decay
+  let natCast := fun x => Groth.ι (IPRA.Q.mk Γ x)
+  ipra_le 9*natCast U*natCast R*(natCast V)^3*sl decay3 + 2*natCast U*natCast n*(natCast T)^2*(natCast V)^2*sl decay
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticVariation
