@@ -125,6 +125,12 @@ theorem literal_first_exponent_gcd (p m y : PTm k)
     (root_degree_one hp (test_facts hp).andE₁ hm)
 
 
+/-- A rejected prime index contributes no first-layer exponent. -/
+theorem literal_first_exponent_nonprime (p m y : PTm k)
+    (h : Γ ⊢[PRAAx] ap1 primeCode p ≐ zero) :
+    Γ ⊢[PRAAx] bodyAt firstWeightExponent p (five m zero zero (succ zero) y) ≐ zero :=
+  (read_first_exponent p _).eqTrans (ite_of_zero h)
+
 private theorem inner_higher_slots_zero (i : PTm k) (w : Fin 6 → PTm k)
     (hp : Γ ⊢[PRAAx] le one (w 0)) (h : Γ ⊢[PRAAx] lt (w 5) (w 0 * w 0)) :
     Γ ⊢[PRAAx] bodyAt innerHigherSlots i w ≐ zero := by
