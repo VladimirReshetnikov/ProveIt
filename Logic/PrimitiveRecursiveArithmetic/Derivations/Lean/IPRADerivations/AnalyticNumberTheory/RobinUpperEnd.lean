@@ -132,15 +132,15 @@ theorem gamma_any (t t' K j : PTm n) :
 
 /-- `γ_hi ≤ 1`. -/
 theorem ghi_le_one (t j : PTm n) : Γ ⊢[PRAAx] le (ghiN t (succ (succ j))) (ghiD t (succ (succ j))) := by
-  have h := gamma_hi_le (Γ := Γ) t j
-  exact mul_le_cancel (d' := num 11) (by ipra_le sl h + 5 * 𝔞 (ghiD t (succ (succ j))))
+  have scale : Γ ⊢[PRAAx] le (num 7 : PTm n) (num 12) := by ipra_le 5
+  exact mul_le_cancel (d' := num 11)
+    (le_trans (gamma_hi_le t j) (mul_le_mul_right (ghiD t (succ (succ j))) scale))
 
 /-- `γ_lo ≤ 1`, from `γ_lo ≤ γ_hi ≤ 7/12`. -/
 theorem glo_le_one (t K j : PTm n) : Γ ⊢[PRAAx] le (gloN t K) (gloD t K) := by
-  have consistent := gamma_any (Γ := Γ) t t K j
-  have upper := ghi_le_one (Γ := Γ) t j
-  refine mul_le_cancel_at (ghiD_pos t (succ (succ j))) ?_
-  ipra_le sl consistent + 𝔞 (gloD t K) * sl upper
+  have hd := ghiD_pos (Γ := Γ) t (succ (succ j))
+  have h := le_trans (gamma_any (Γ := Γ) t t K j) (mul_le_mul_right (gloD t K) (ghi_le_one t j))
+  exact mul_le_cancel_at hd (le_congr (mul_comm _ _) (.eqRefl _) h)
 
 /-! ## The exponential across precisions -/
 
@@ -177,41 +177,44 @@ theorem e_le_three {p q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hpq :
 /-! ## Positivity of the logarithm numerators -/
 
 theorem eb_ge_one {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) : Γ ⊢[PRAAx] le one (eb N one) := by
-  have hN1 : Γ ⊢[PRAAx] le one N := by ipra_le sl hN + 1
-  have p1 := natEq (pw_one (Γ := Γ) (two : PTm n))
-  have h1 : Γ ⊢[PRAAx] le (one * pw two one) N := by ipra_le sl hN with -p1
+  have hN1 := le_trans Common.one_le_two hN
+  have atOne := (one_mul (Γ := Γ) (pw two one)).eqTrans (pw_one two)
+  have h1 := le_congr atOne.eqSymm (.eqRefl _) hN
   exact exp_le (le_refl _) h1 (Prf.andE₂ (eb_spec (le_refl _) hN1)) (le_refl _)
 
+private theorem correction_factors (K : PTm n) :
+    (Γ ⊢[PRAAx] le one (Lv K zero)) ∧ (Γ ⊢[PRAAx] le one (Pv K one)) ∧
+      (Γ ⊢[PRAAx] le one (c3 * c3)) :=
+  ⟨one_le_of_pos (L_pos K zero), one_le_of_pos (pw_pos' (Common.succ_pos zero) (succ (two * K))),
+    Common.one_le_mul _ _ (Common.one_le_succ two) (Common.one_le_succ two)⟩
+
 theorem nz3_pos (K : PTm n) : Γ ⊢[PRAAx] le one (Nz (succ K) one c3) := by
-  have l := one_le_of_pos (L_pos (Γ := Γ) K (zero : PTm n))
-  have e1 := natEq (AnalyticNumberTheory.Order.pw_one_base (Γ := Γ) (succ (two * K)))
-  have en := natEq (Nz_succ (Γ := Γ) K one c3)
-  ipra_le 𝔞 (Nz K one c3 * succ (two * K) * (c3 * c3)) + 18 * sl l + 17 with en + 18 * 𝔞 (Lv K zero) * e1
+  obtain ⟨l, power, square⟩ := correction_factors (Γ := Γ) K
+  have tail := Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_mul _ _ Common.one_le_two l) power) square
+  exact le_congr (.eqRefl _) (Nz_succ _ _ _).eqSymm (le_trans tail (le_add_left _ _))
 
 theorem un3_pos (K : PTm n) : Γ ⊢[PRAAx] le one (RobinLogName.Un K one c3 c8) := by
-  have l := one_le_of_pos (L_pos (Γ := Γ) K (zero : PTm n))
-  have e1 := natEq (AnalyticNumberTheory.Order.pw_one_base (Γ := Γ) (succ (two * K)))
-  ipra_le 𝔞 (Nz K one c3 * succ (two * K) * c8) + 18 * sl l + 17 with 18 * 𝔞 (Lv K zero) * e1
+  obtain ⟨l, power, square⟩ := correction_factors (Γ := Γ) K
+  have tail := Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_mul _ _ Common.one_le_two power) square) l
+  exact le_trans tail (le_add_left _ _)
 
 /-- `log n ≥ lo ≥ 1/D` for `n ≥ 2`: the lower numerator is positive. -/
 theorem lo_pos {N K : PTm n} (hN : Γ ⊢[PRAAx] le two N) (hK : Γ ⊢[PRAAx] le one K) :
     Γ ⊢[PRAAx] le one (loN N one K) := by
-  have hN1 : Γ ⊢[PRAAx] le one N := by ipra_le sl hN + 1
+  have hN1 := le_trans Common.one_le_two hN
   have he := eb_ge_one hN
   have eK := pos_of_one_le hK
   have hz : Γ ⊢[PRAAx] le one (Nz K one c3) :=
     le_congr (.eqRefl _) (RobinLogName.Nz_congr _ _ eK).eqSymm (nz3_pos (pred K))
   have hd := one_le_of_pos (RobinLogName.Dz_pos (Γ := Γ) (st_pos (le_refl _) hN1) K (dt N one))
-  have m := le_mul_mono (le_mul_mono he hz) hd
-  ipra_le sl m + 𝔞 (Nz K (dt N one) (st N one) * RobinLogName.Dz K one c3)
+  exact le_trans (Common.one_le_mul _ _ (Common.one_le_mul _ _ he hz) hd) (le_add_right _ _)
 
 theorem hi_pos {N K : PTm n} (hN : Γ ⊢[PRAAx] le two N) : Γ ⊢[PRAAx] le one (hiN N one K) := by
-  have hN1 : Γ ⊢[PRAAx] le one N := by ipra_le sl hN + 1
+  have hN1 := le_trans Common.one_le_two hN
   have he := eb_ge_one hN
   have hu := un3_pos (Γ := Γ) K
   have hd := one_le_of_pos (RobinLogName.Ud_pos (Γ := Γ) (st_pos (le_refl _) hN1) (Wt_pos (le_refl _) hN1) K (dt N one))
-  have m := le_mul_mono (le_mul_mono he hu) hd
-  ipra_le sl m + 𝔞 (RobinLogName.Un K (dt N one) (st N one) (Wt N one) * RobinLogName.Ud K one c3 c8)
+  exact le_trans (Common.one_le_mul _ _ (Common.one_le_mul _ _ he hu) hd) (le_add_right _ _)
 
 /-! ## The upper end and `Neg` -/
 
@@ -248,9 +251,8 @@ def NegR (N k : PTm n) : Fm PTm n := le two N ⋏ lt (N * Uup N k) (sig N * Uud 
 
 /-! ## `L ≤ U` -/
 
-theorem one_le_monus {x y : PTm n} (h : Γ ⊢[PRAAx] lt y x) : Γ ⊢[PRAAx] le one (monus x y) := by
-  have e := natEq (eq_add_of_le (le_of_lt h))
-  ipra_le sl h with -e
+theorem one_le_monus {x y : PTm n} (h : Γ ⊢[PRAAx] lt y x) : Γ ⊢[PRAAx] le one (monus x y) :=
+  Common.one_le_monus_of_lt y x h
 
 /-- With `c ≥ 1`, the case split selects the second branch. -/
 theorem branch1 {c : PTm n} (hc : Γ ⊢[PRAAx] le one c) (X Y Z W : PTm n) :
@@ -268,33 +270,34 @@ private theorem upper_negative_branch {N k : PTm n} (h : Γ ⊢[PRAAx] lt (C1 N 
   branch1 (one_le_monus h) (EhN N k * UHn N k) (EN N k * ULn N k) (EhD N k * UHd N k) (ED N k * ULd N k)
 
 theorem cancel_le {x y z w : PTm n} (hz : Γ ⊢[PRAAx] z ≐ succ (pred z)) (h1 : Γ ⊢[PRAAx] le z w)
-    (h2 : Γ ⊢[PRAAx] le (w * x) (y * z)) : Γ ⊢[PRAAx] le x y := by
-  have m := le_mul_mono h1 (le_refl x)
-  have c : Γ ⊢[PRAAx] le (z * x) (z * y) := by ipra_le sl m + sl h2
-  exact mul_le_cancel_at hz c
+    (h2 : Γ ⊢[PRAAx] le (w * x) (y * z)) : Γ ⊢[PRAAx] le x y :=
+  mul_le_cancel_at hz (le_trans (mul_le_mul_right x h1) (le_congr (.eqRefl _) (mul_comm y z) h2))
 
-theorem comm2 {a b c d : PTm n} (h : Γ ⊢[PRAAx] le (a * b) (c * d)) : Γ ⊢[PRAAx] le (b * a) (d * c) := by ipra_le sl h
+theorem comm2 {a b c d : PTm n} (h : Γ ⊢[PRAAx] le (a * b) (c * d)) : Γ ⊢[PRAAx] le (b * a) (d * c) :=
+  le_congr (mul_comm a b) (mul_comm c d) h
 
 theorem prod_frac {a b c d e f g h : PTm n} (h1 : Γ ⊢[PRAAx] le (a * d) (c * b)) (h2 : Γ ⊢[PRAAx] le (e * h) (g * f)) :
-    Γ ⊢[PRAAx] le ((a * e) * (d * h)) ((c * g) * (b * f)) := by
-  have m := le_mul_mono h1 h2
-  ipra_le sl m
+    Γ ⊢[PRAAx] le ((a * e) * (d * h)) ((c * g) * (b * f)) :=
+  le_congr (EulerProduct.mul_mul_mul_comm _ _ _ _) (EulerProduct.mul_mul_mul_comm _ _ _ _) (le_mul_mono h1 h2)
 
 theorem lu_pp {X1 X2 Y1 Y2 : PTm n} (h : Γ ⊢[PRAAx] le (X1 * Y2) (Y1 * X2)) :
-    Γ ⊢[PRAAx] le (X1 * Y2 + zero * X2) (Y1 * X2 + zero * Y2) := by ipra_le sl h
+    Γ ⊢[PRAAx] le (X1 * Y2 + zero * X2) (Y1 * X2 + zero * Y2) :=
+  le_congr (add_eq_of_right_zero (zero_mul _)).eqSymm (add_eq_of_right_zero (zero_mul _)).eqSymm h
 
-theorem lu_triv (a b c d : PTm n) : Γ ⊢[PRAAx] le (zero * a + zero * b) (c + d) := by ipra_le 𝔞 c + 𝔞 d
+theorem lu_triv (a b c d : PTm n) : Γ ⊢[PRAAx] le (zero * a + zero * b) (c + d) :=
+  le_congr ((add_eq_of_left_zero (zero_mul a)).eqTrans (zero_mul b)).eqSymm (.eqRefl _) (zero_le _)
 
 theorem lu_nn {E D A B C X : PTm n} (he : Γ ⊢[PRAAx] le E (num 3 * D)) (hl : Γ ⊢[PRAAx] le (A * B) (C * X)) :
-    Γ ⊢[PRAAx] le (zero * (D * X) + (E * A) * B) (zero * B + (c3 * C) * (D * X)) := by
-  ipra_le 𝔞 (A * B) * sl he + 3 * 𝔞 D * sl hl
+    Γ ⊢[PRAAx] le (zero * (D * X) + (E * A) * B) (zero * B + (c3 * C) * (D * X)) :=
+  le_congr ((mul_assoc _ _ _).eqSymm.eqTrans (add_eq_of_left_zero (zero_mul _)).eqSymm)
+    ((EulerProduct.mul_mul_mul_comm _ _ _ _).eqTrans (add_eq_of_left_zero (zero_mul _)).eqSymm) (le_mul_mono he hl)
 
 /-- `L(n, k) ≤ U(n, k')` for `n ≥ 2` and all precisions, cleared:
 `Lp·Uud + Uum·Ld ≤ Uup·Ld + Lm·Uud`. -/
 theorem lu {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) (k k' : PTm n) :
     Γ ⊢[PRAAx] le (Lp N k * Uud N k' + Uum N k' * Ld N k) (Uup N k' * Ld N k + Lm N k * Uud N k') := by
   have h1 : Γ ⊢[PRAAx] le one (one : PTm n) := le_refl _
-  have hN1 : Γ ⊢[PRAAx] le one N := by ipra_le sl hN + 1
+  have hN1 := le_trans Common.one_le_two hN
   have hK1 : Γ ⊢[PRAAx] le one (K1 N k) := by ipra_le 𝔞 (rr N k) + 𝔞 (eb N one) + 3
   have hA1 : Γ ⊢[PRAAx] le one (A1 N k) := lo_pos hN hK1
   have hB1 : Γ ⊢[PRAAx] le one (B1 N k) := one_le_of_pos (loD_pos h1 hN1 (K1 N k))
@@ -362,7 +365,7 @@ theorem lu {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) (k k' : PTm n) :
 /-- The upper denominator is positive for `n ≥ 2`. -/
 theorem uud_pos {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) (k : PTm n) : Γ ⊢[PRAAx] le one (Uud N k) := by
   have h1 : Γ ⊢[PRAAx] le one (one : PTm n) := le_refl _
-  have hN1 : Γ ⊢[PRAAx] le one N := by ipra_le sl hN + 1
+  have hN1 := le_trans Common.one_le_two hN
   have hC1 : Γ ⊢[PRAAx] le one (C1 N k) := hi_pos hN
   have hD1 : Γ ⊢[PRAAx] le one (D1 N k) := one_le_of_pos (hiD_pos h1 hN1 (K1 N k))
   refine .orE (lt_or_le (C1 N k) (D1 N k)) ?_ ?_
