@@ -31,22 +31,18 @@ private theorem packetAdd_eq (a b : PTm n) : a +ᵒ b = a + b := by
   rw [LeanProofs.IPRA.PTm.add_def]
   change app LeanProofs.IPRA.Sym.add (args a b) = app LeanProofs.IPRA.Sym.add ![a, b]
   apply congrArg (app _)
-  funext i
-  fin_cases i <;> rfl
+  exact funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))
 
 private theorem reversedSub_eq : reversedSub = LeanProofs.IPRA.Sym.rsub := by
   have h : (fun _ : Fin 1 => (PR.proj 1 : PR 3)) = ![.proj 1] := by
-    funext i
-    fin_cases i
-    rfl
+    exact funext (Fin.cases rfl (fun i => i.elim0))
   exact congrArg (fun f : Fin 1 → PR 3 => PR.prec (.proj 0) (.comp predR f)) h
 
 private theorem packetMonus_eq (a b : PTm n) : a ⊖ b = LeanProofs.IPRA.PTm.monus a b := by
   change app reversedSub (args b a) = app LeanProofs.IPRA.Sym.rsub ![b, a]
   rw [reversedSub_eq]
   apply congrArg (app _)
-  funext i
-  fin_cases i <;> rfl
+  exact funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))
 
 private def residual : PR 3 := .comp reversedSub (args (.proj 0) (.proj 2))
 private def update : PR 3 := .comp ZeroTest.select (ZeroTest.args residual (sucR (.proj 1)) (.proj 1))

@@ -80,22 +80,26 @@ theorem mul_def (a b : PTm n) : a * b = .app Sym.mul ![a, b] := rfl
 @[simp] theorem subst_add (σ : Fin n → PTm m) (a b : PTm n) :
     Syn.subst σ (a + b) = Syn.subst σ a + Syn.subst σ b := by
   show ConciseIPRA.PTm.app _ _ = ConciseIPRA.PTm.app _ _
-  congr 1; funext i; fin_cases i <;> rfl
+  congr 1
+  exact funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))
 
 @[simp] theorem subst_mul (σ : Fin n → PTm m) (a b : PTm n) :
     Syn.subst σ (a * b) = Syn.subst σ a * Syn.subst σ b := by
   show ConciseIPRA.PTm.app _ _ = ConciseIPRA.PTm.app _ _
-  congr 1; funext i; fin_cases i <;> rfl
+  congr 1
+  exact funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))
 
 @[simp] theorem subst_pred (σ : Fin n → PTm m) (a : PTm n) :
     Syn.subst σ (pred a) = pred (Syn.subst σ a) := by
   show ConciseIPRA.PTm.app _ _ = ConciseIPRA.PTm.app _ _
-  congr 1; funext i; fin_cases i; rfl
+  congr 1
+  exact funext (Fin.cases rfl (fun i => i.elim0))
 
 @[simp] theorem subst_monus (σ : Fin n → PTm m) (a b : PTm n) :
     Syn.subst σ (monus a b) = monus (Syn.subst σ a) (Syn.subst σ b) := by
   show ConciseIPRA.PTm.app _ _ = ConciseIPRA.PTm.app _ _
-  congr 1; funext i; fin_cases i <;> rfl
+  congr 1
+  exact funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))
 
 @[simp] theorem subst_num (σ : Fin n → PTm m) (k : ℕ) :
     Syn.subst σ (num k : PTm n) = num k := by
@@ -180,18 +184,18 @@ theorem congrSucc {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] succ
 
 theorem congrAdd {a b c d : PTm n} (h₁ : Γ ⊢[PRAAx] a ≐ b) (h₂ : Γ ⊢[PRAAx] c ≐ d) :
     Γ ⊢[PRAAx] a + c ≐ b + d :=
-  congrApp Sym.add fun i => by fin_cases i <;> assumption
+  congrApp Sym.add (Fin.cases h₁ (Fin.cases h₂ (fun i => i.elim0)))
 
 theorem congrMul {a b c d : PTm n} (h₁ : Γ ⊢[PRAAx] a ≐ b) (h₂ : Γ ⊢[PRAAx] c ≐ d) :
     Γ ⊢[PRAAx] a * c ≐ b * d :=
-  congrApp Sym.mul fun i => by fin_cases i <;> assumption
+  congrApp Sym.mul (Fin.cases h₁ (Fin.cases h₂ (fun i => i.elim0)))
 
 theorem congrPred {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] pred a ≐ pred b :=
-  congrApp Sym.pred fun i => by fin_cases i; exact h
+  congrApp Sym.pred (Fin.cases h (fun i => i.elim0))
 
 theorem congrMonus {a b c d : PTm n} (h₁ : Γ ⊢[PRAAx] a ≐ b) (h₂ : Γ ⊢[PRAAx] c ≐ d) :
     Γ ⊢[PRAAx] monus a c ≐ monus b d :=
-  congrApp Sym.rsub fun i => by fin_cases i <;> assumption
+  congrApp Sym.rsub (Fin.cases h₂ (Fin.cases h₁ (fun i => i.elim0)))
 
 end Tools
 
@@ -222,10 +226,7 @@ theorem zero_mul (b : PTm n) : Γ ⊢[PRAAx] zero * b ≐ zero :=
 theorem succ_mul (a b : PTm n) : Γ ⊢[PRAAx] succ a * b ≐ a * b + b := by
   refine .eqTrans (PRA.precSucc (Γ := Γ) (Sym.zeroK 1) _ a ![b]) ?_
   refine .eqTrans (PRA.comp _ _ _) ?_
-  exact congrApp Sym.add fun i => by
-    fin_cases i
-    · exact PRA.proj _ _
-    · exact PRA.proj _ _
+  exact congrApp Sym.add (Fin.cases (PRA.proj 1 _) (Fin.cases (PRA.proj 2 _) (fun i => i.elim0)))
 
 theorem pred_zero : Γ ⊢[PRAAx] pred (zero : PTm n) ≐ zero :=
   PRA.precZero .zero (.proj 0) ![]
@@ -239,7 +240,7 @@ theorem monus_zero (a : PTm n) : Γ ⊢[PRAAx] monus a zero ≐ a :=
 theorem monus_succ (a b : PTm n) : Γ ⊢[PRAAx] monus a (succ b) ≐ pred (monus a b) := by
   refine .eqTrans (PRA.precSucc (Γ := Γ) (.proj 0) _ b ![a]) ?_
   refine .eqTrans (PRA.comp _ _ _) ?_
-  exact congrApp Sym.pred fun i => by fin_cases i; exact PRA.proj _ _
+  exact congrApp Sym.pred (Fin.cases (PRA.proj 1 _) (fun i => i.elim0))
 
 end Equations
 

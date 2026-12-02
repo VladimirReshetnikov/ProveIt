@@ -162,8 +162,7 @@ theorem advance_eq_add (a b : PTm n) : advance a b = a + b := by
   change app LeanProofs.IPRA.Sym.add (Fin.cases a fun _ => b) =
     app LeanProofs.IPRA.Sym.add ![a, b]
   apply congrArg (app _)
-  funext i
-  fin_cases i <;> rfl
+  exact funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))
 
 @[simp] private theorem substAdvance (σ : Fin n → PTm m) (k j : PTm n) :
     subst σ (advance k j) = advance (subst σ k) (subst σ j) := by
