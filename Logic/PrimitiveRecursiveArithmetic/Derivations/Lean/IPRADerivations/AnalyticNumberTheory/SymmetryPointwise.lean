@@ -33,7 +33,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.TauAbelIdentity (tuB tuB_at abel_tau)
 open LeanProofs.IPRA.AnalyticNumberTheory.SelbergComparison (c16 c19 c22 comparison_upper comparison_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.ComparisonEnvelope (le_mul2 lam_succ env_upper env_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (qr Q4 isqrt_le_self)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge (lw_le_u u_le_lw bridge_lo bridge_hi sum_ordered_error shift_weight_bounds)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge (lw_u_bounds bridge_lo bridge_hi sum_ordered_error shift_weight_bounds)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetrySum (bL)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (bS inst2_bS Bs)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryInstances (bs_shift conv_zero twB inst2_twB)
@@ -96,12 +96,13 @@ private theorem tau_weight_bounds {m K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) 
       let C := (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
       have hi : C ⊢[PRAAx] le (succ (var 0)) (Syn.shift m) := Prf.hyp0
       have hki := le_trans (le_scale _ hi) sh.andE₂.wk
+      have bounds := lw_u_bounds (Common.one_le_succ (var 0)) sh.andE₁.wk hki
       have read := tuB_at (Γ := C) (succ (var 0)) (Syn.shift K) (fact (Syn.shift L))
       refine .andI (le_congr (.eqRefl _) read.eqSymm
-        (le_scale _ (lw_le_u sh.andE₁.wk hki))) ?_
+        (le_scale _ bounds.andE₁)) ?_
       let y' := pairT (Syn.shift K) (fact (Syn.shift L))
       have coeff := le_trans (tau_le (Γ := C) (succ (var 0)) y') (le_succ' hi)
-      have p := le_scale (conv one one (succ (var 0)) y') (u_le_lw sh.andE₁.wk hki)
+      have p := le_scale (conv one one (succ (var 0)) y') bounds.andE₂
       have q := le_mul2 coeff (mul_le_mul_right (quo (fact (Syn.shift L)) (Syn.shift K)) hi)
       refine le_congr read.eqSymm (.eqRefl _) ?_
       ipra_le sl p + sl q)))

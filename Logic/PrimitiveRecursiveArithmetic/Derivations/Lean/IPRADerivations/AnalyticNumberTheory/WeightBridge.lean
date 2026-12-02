@@ -8,7 +8,7 @@ Packet: `analytic-number-theory/pnt_ipra_constructive_2026-11-14`, `pnt_ipra.tex
 `selberg.tex`, Lemma `sb:symmetry`. The exact Selberg identity (`SymmetrySum`) is stated for the completely additive
 `L_w` of the harmonic weight `w(p) = λ_K(p)` (`HarmonicChebyshev.wt`), while the analytic estimates
 (`HarmonicLogSquareSum`, `SelbergComparison`) are stated for the harmonic logarithm itself, `u_k = F λ_K(k)`.
-The two agree up to `k/K` (`HarmonicChebyshev.harmonic_lw`, `HarmonicMertensLower.lw_lower`):
+The two agree up to `k/K` (`HarmonicChebyshev.harmonic_lw_bounds`):
 
   `L_w(k) ≤ u_k ≤ L_w(k) + k ⌊F/K⌋`.
 
@@ -23,8 +23,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono wt harmonic_lw)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertensLower (lw_lower)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono wt harmonic_lw_bounds)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U U_paired QB Qs inst2_QB)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (bS inst2_bS Bs)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetrySum (bL inst2_bL)
@@ -85,18 +84,25 @@ theorem qb_at (k K F : PTm n) :
   rw [inst2_QB]
   exact congrMul (U_paired (succ k) K F) (U_paired (succ k) K F)
 
+/-- At a positive index, the harmonic logarithm and the weighted Mangoldt sum differ by at most `k ⌊F/K⌋`. -/
+theorem lw_u_bounds {k K L : PTm n} (hk : Γ ⊢[PRAAx] le one k) (hK : Γ ⊢[PRAAx] le one K)
+    (hkL : Γ ⊢[PRAAx] le (K * k) L) :
+    Γ ⊢[PRAAx] le (Lw wt k (pairT K (fact L))) (U k K (fact L)) ⋏
+      le (U k K (fact L)) (Lw wt k (pairT K (fact L)) + k * quo (fact L) K) := by
+  have h := harmonic_lw_bounds hk hK hkL
+  exact .andI (le_of_add_le_add_right
+      (le_trans h.andE₁ (le_congr (.eqRefl _) (add_comm _ _) (Common.le_add_monus _ _))))
+    (Order.monus_le_of_le_add (le_congr (.eqRefl _) (add_assoc _ _ _) h.andE₂))
+
 /-- `L_w(k+1) ≤ u_{k+1}`. -/
 theorem lw_le_u {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkL : Γ ⊢[PRAAx] le (K * succ k) L) :
-    Γ ⊢[PRAAx] le (Lw wt (succ k) (pairT K (fact L))) (U (succ k) K (fact L)) := by
-  have h := harmonic_lw (Order.succ_le_succ (zero_le k)) hK hkL
-  refine le_of_add_le_add_right (le_congr (.eqRefl _) ?_ h)
-  exact (eq_add_of_le (le_trans (le_add_left _ _) h)).eqTrans (add_comm _ _)
+    Γ ⊢[PRAAx] le (Lw wt (succ k) (pairT K (fact L))) (U (succ k) K (fact L)) :=
+  (lw_u_bounds (Common.one_le_succ k) hK hkL).andE₁
 
 /-- `u_{k+1} ≤ L_w(k+1) + (k+1) ⌊F/K⌋`. -/
 theorem u_le_lw {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkL : Γ ⊢[PRAAx] le (K * succ k) L) :
     Γ ⊢[PRAAx] le (U (succ k) K (fact L)) (Lw wt (succ k) (pairT K (fact L)) + succ k * quo (fact L) K) :=
-  Order.monus_le_of_le_add
-    (le_congr (.eqRefl _) (add_assoc _ _ _) (lw_lower (Order.succ_le_succ (zero_le k)) hK hkL))
+  (lw_u_bounds (Common.one_le_succ k) hK hkL).andE₂
 
 /-- `L_w(k+1)² ≤ u_{k+1}²`. -/
 theorem pt_lo {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkL : Γ ⊢[PRAAx] le (K * succ k) L) :
@@ -110,14 +116,11 @@ theorem pt_hi {k K L m : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkm : Γ ⊢[PRAA
     Γ ⊢[PRAAx] le (U (succ k) K (fact L) * U (succ k) K (fact L))
       (Lw wt (succ k) (pairT K (fact L)) * Lw wt (succ k) (pairT K (fact L)) +
         two * (m * (quo (fact L) K * U m K (fact L)))) := by
-  have hkL := le_trans (le_scale K hkm) hmL
-  have hlu := lw_le_u hK hkL
+  have bounds := lw_u_bounds (Common.one_le_succ k) hK (le_trans (le_scale K hkm) hmL)
   have hu := harmonic_weight_mono (fact L) (K := K) hkm
-  have hd := Order.monus_le_of_le_add (u_le_lw hK hkL)
   have hq := mul_le_mul_right (quo (fact L) K) hkm
-  have hprod := le_mul2 (le_trans hd hq) (Common.add_le_add (le_trans hlu hu) hu)
-  ipra_le sl hprod with
-    -(𝔞 (U (succ k) K (fact L)) + 𝔞 (Lw wt (succ k) (pairT K (fact L)))) * natEq (eq_add_of_le hlu)
+  have hprod := le_mul2 hq (Common.add_le_add hu (le_trans bounds.andE₁ hu))
+  ipra_le (𝔞 (U (succ k) K (fact L)) + 𝔞 (Lw wt (succ k) (pairT K (fact L)))) * sl bounds.andE₂ + sl hprod
 
 /-! ## The square sums -/
 

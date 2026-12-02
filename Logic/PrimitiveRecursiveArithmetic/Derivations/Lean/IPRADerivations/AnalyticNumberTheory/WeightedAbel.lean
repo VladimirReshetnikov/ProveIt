@@ -28,7 +28,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_le le_absd_l le_abs
 open LeanProofs.IPRA.AnalyticNumberTheory.AbelParts (agB upB dnB inst2_agB inst2_upB inst2_dnB inst2_g1 abel_parts)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (psiB qB lamB0 first_weighted sg_mul_body_of_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedSplit (lamW uw luB uw_at hRB_at inst2_add inst2_mul sz)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge (sum_ordered_error shift_weight_bounds)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge (lw_u_bounds sum_ordered_error shift_weight_bounds)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedVariation (gZ inst2_gZ gB nabsB inst2_nabs g_at absdC
   variation)
 open LeanProofs.IPRA.AnalyticNumberTheory.SummatoryCompose (hRB inst2_hRB)
@@ -106,14 +106,8 @@ theorem inst2_a2 (k y : PTm n) : inst2 a2 k y = two * (sndT y * inst2 uw k y) :=
 theorem lw_conv {k K L : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hK : Γ ⊢[PRAAx] le one K)
     (hkL : Γ ⊢[PRAAx] le (K * k) L) :
     Γ ⊢[PRAAx] le (Lw wt k (pairT K (fact L))) (U k K (fact L)) ⋏
-      le (U k K (fact L)) (Lw wt k (pairT K (fact L)) + k * quo (fact L) K) := by
-  have hL' := le_congr (congrMul (.eqRefl K) hk) (.eqRefl _) hkL
-  have eL : Γ ⊢[PRAAx] Lw wt (succ (pred k)) (pairT K (fact L)) ≐ Lw wt k (pairT K (fact L)) :=
-    congrAp2 _ (congrSucc hk.eqSymm) (congrPairT hk.eqSymm (.eqRefl _))
-  have eU : Γ ⊢[PRAAx] U (succ (pred k)) K (fact L) ≐ U k K (fact L) :=
-    congrMonus (congrAp2 _ (congrMul (.eqRefl _) hk.eqSymm) (.eqRefl _)) (.eqRefl _)
-  refine .andI (le_congr eL eU (lw_le_u hK hL')) (le_congr eU (congrAdd eL (congrMul hk.eqSymm (.eqRefl _)))
-    (u_le_lw hK hL'))
+      le (U k K (fact L)) (Lw wt k (pairT K (fact L)) + k * quo (fact L) K) :=
+  lw_u_bounds (Common.one_le_of_pos hk) hK hkL
 
 private theorem a2_pt_bounds {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkL : Γ ⊢[PRAAx] le (K * k) L) :
     Γ ⊢[PRAAx]

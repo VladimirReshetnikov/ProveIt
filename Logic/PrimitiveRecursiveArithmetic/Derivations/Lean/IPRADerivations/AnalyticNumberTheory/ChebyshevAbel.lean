@@ -24,7 +24,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryPointwise (le_succ' quo_mul_le
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (bS inst2_bS Bs)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (two_pos')
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge (shift_weight_bounds)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge (lw_u_bounds shift_weight_bounds)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
@@ -114,9 +114,10 @@ private theorem log_term_bounds {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (h
   rw [inst2_lwB]
   have e := auB_at (Γ := Γ) (LamB wt) (succ k) K (fact L)
   rw [inst2_LamB] at e
-  refine .andI (le_congr (.eqRefl _) e.eqSymm (le_scale _ (lw_le_u hK hkL))) ?_
+  have bounds := lw_u_bounds (Common.one_le_succ k) hK hkL
+  refine .andI (le_congr (.eqRefl _) e.eqSymm (le_scale _ bounds.andE₁)) ?_
   refine le_congr e.eqSymm (.eqRefl _) ?_
-  exact le_congr (.eqRefl _) (by ipra_ring) (le_scale (Lam wt (succ k) (pairT K (fact L))) (u_le_lw hK hkL))
+  exact le_congr (.eqRefl _) (by ipra_ring) (le_scale (Lam wt (succ k) (pairT K (fact L))) bounds.andE₂)
 
 /-- `Σ_{n≤x} Λ(n) L_w(n) ≤ Σ_{n≤x} Λ(n) u_n` for `K ≥ 1`, `Kx ≤ L`. -/
 theorem lw_u_lo {x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hKx : Γ ⊢[PRAAx] le (K * x) L) :
