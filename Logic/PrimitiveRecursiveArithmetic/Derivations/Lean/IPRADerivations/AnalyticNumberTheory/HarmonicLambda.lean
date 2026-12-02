@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.ChebyshevBounds
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # The harmonic Mangoldt sum, integer form
@@ -21,7 +22,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLambda
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (lamB Lam Lw)
-open LeanProofs.IPRA.Probability.Independence (sum_scale)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -51,6 +51,29 @@ theorem pow_le_three_fact (N : PTm n) : Γ ⊢[PRAAx] le (pw N N) (pw (succ two)
     ConciseIPRA.PTm.subst_succ] at i
   exact i
 
+/-! ## Integer floor bounds -/
+
+/-- Clearing the denominator with `B = k * c` bounds `x * c` between successive multiples of `B`. -/
+theorem scaled_floor_bounds {k x c B : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k))
+    (hB : Γ ⊢[PRAAx] B ≐ k * c) :
+    Γ ⊢[PRAAx] le (B * quo x k) (x * c) ⋏ le (x * c) (B * quo x k + B) := by
+  have lo := Division.mul_quo_le (x := x) hk
+  have hi := le_of_lt (Division.lt_mul_succ_quo (x := x) hk)
+  have e := natEq hB
+  refine .andI ?_ ?_
+  · ipra_le 𝔞 c * sl lo with -𝔞 (quo x k) * e
+  · ipra_le 𝔞 c * sl hi with (𝔞 (quo x k) + 1) * e
+
+/-- The floor bounds after clearing the denominator by `N!` and multiplying by a weight. -/
+theorem factorial_floor_bounds {k x N : PTm n} (c : PTm n) (hk : Γ ⊢[PRAAx] k ≐ succ (pred k))
+    (hkN : Γ ⊢[PRAAx] le k N) :
+    Γ ⊢[PRAAx] le (fact N * (c * quo x k)) (x * (c * quo (fact N) k)) ⋏
+      le (x * (c * quo (fact N) k)) (fact N * (c * quo x k) + fact N * c) := by
+  have hd := Primes.dvd_fact (le_congr hk (.eqRefl _) hkN)
+  have hF := eq_of_dvd' hk (dvd_congr_left hk.eqSymm hd)
+  have bounds := scaled_floor_bounds (x := x) hk hF
+  exact .andI (by ipra_le 𝔞 c * sl bounds.andE₁) (by ipra_le 𝔞 c * sl bounds.andE₂)
+
 /-! ## The sandwich -/
 
 section Sandwich
@@ -75,65 +98,46 @@ theorem lam_at (d N y : PTm n) :
 theorem fct_at (N y : PTm n) : Γ ⊢[PRAAx] fact (fstT (pairT N y)) ≐ fact N := congrAp2 factF (fst_pair _ _) (.eqRefl _)
 
 theorem AB_at (d N y : PTm n) : Γ ⊢[PRAAx] inst2 (AB w) d (pairT N y) ≐ Lam w d y * quo (fact N) d := by
-  have e : inst2 (AB w) d (pairT N y) =
-      ap2 (sumF (lamB w)) (succ d) (pairT d (sndT (pairT N y))) * quo (fact (fstT (pairT N y))) d := by simp [inst2]
-  rw [e]; exact congrMul (lam_at w _ _ _) (congrAp2 quoF (fct_at _ _) (.eqRefl _))
+  simpa [inst2] using congrMul (lam_at (Γ := Γ) w d N y) (congrAp2 quoF (fct_at N y) (.eqRefl d))
 
 theorem WB_at (d N y : PTm n) : Γ ⊢[PRAAx] inst2 (WB w) d (pairT N y) ≐ Lam w d y * (quo N d + one) := by
-  have e : inst2 (WB w) d (pairT N y) =
-      ap2 (sumF (lamB w)) (succ d) (pairT d (sndT (pairT N y))) * (quo (fstT (pairT N y)) d + one) := by simp [inst2]
-  rw [e]; exact congrMul (lam_at w _ _ _) (congrAdd (congrAp2 quoF (fst_pair _ _) (.eqRefl _)) (.eqRefl _))
+  simpa [inst2] using congrMul (lam_at (Γ := Γ) w d N y)
+    (congrAdd (congrAp2 quoF (fst_pair N y) (.eqRefl d)) (.eqRefl one))
 
 theorem U1_at (d N y : PTm n) : Γ ⊢[PRAAx] inst2 (U1 w) d (pairT N y) ≐ fact N * (Lam w d y * quo N d) := by
-  have e : inst2 (U1 w) d (pairT N y) = fact (fstT (pairT N y)) * inst2 (FLB w) d (pairT N y) := by simp [inst2]
-  rw [e]; exact congrMul (fct_at _ _) (FL_at w _ _ _)
+  simpa [inst2] using congrMul (fct_at (Γ := Γ) N y) (FL_at w d N y)
 
 theorem V1_at (d N y : PTm n) : Γ ⊢[PRAAx] inst2 (V1 w) d (pairT N y) ≐ N * (Lam w d y * quo (fact N) d) := by
-  have e : inst2 (V1 w) d (pairT N y) = fstT (pairT N y) * inst2 (AB w) d (pairT N y) := by simp [inst2]
-  rw [e]; exact congrMul (fst_pair _ _) (AB_at w _ _ _)
+  simpa [inst2] using congrMul (fst_pair (Γ := Γ) N y) (AB_at w d N y)
 
 theorem U2_at (d N y : PTm n) : Γ ⊢[PRAAx] inst2 (U2 w) d (pairT N y) ≐ fact N * (Lam w d y * (quo N d + one)) := by
-  have e : inst2 (U2 w) d (pairT N y) = fact (fstT (pairT N y)) * inst2 (WB w) d (pairT N y) := by simp [inst2]
-  rw [e]; exact congrMul (fct_at _ _) (WB_at w _ _ _)
+  simpa [inst2] using congrMul (fct_at (Γ := Γ) N y) (WB_at w d N y)
 
 /-- `Λ_w(0) = 0` makes the `d = 0` terms vanish. -/
 theorem lam_d0 {d y : PTm n} (h : Γ ⊢[PRAAx] d ≐ zero) : Γ ⊢[PRAAx] Lam w d y ≐ zero :=
   (congrAp2 (sumF (lamB w)) (congrSucc h) (congrPairT h (.eqRefl _))).eqTrans (lam_zero w y)
 
+private theorem pt_bounds {d N y : PTm n} (hd : Γ ⊢[PRAAx] lt d (succ N)) :
+    Γ ⊢[PRAAx] le (fact N * (Lam w d y * quo N d)) (N * (Lam w d y * quo (fact N) d)) ⋏
+      le (N * (Lam w d y * quo (fact N) d))
+        (fact N * (Lam w d y * quo N d) + fact N * Lam w d y) := by
+  refine .orE (zero_or_succ d) ?_ ?_
+  · let Δ := (d ≐ zero) :: Γ
+    have h := lam_d0 (Γ := Δ) w (y := y) Prf.hyp0
+    have bound {a b r : PTm n} : Δ ⊢[PRAAx] le (a * (Lam w d y * b)) r :=
+      le_congr (mul_eq_zero_of_right (Mobius.zero_mul_l h _)).eqSymm (.eqRefl _) (zero_le _)
+    exact .andI bound bound
+  · exact factorial_floor_bounds (Lam w d y) Prf.hyp0 (Order.le_of_lt_succ hd.wk)
+
 /-- `N! Λ(d) ⌊N/d⌋ ≤ N Λ(d) (N!/d)` for `d ≤ N`. -/
 theorem pt1 {d N y : PTm n} (hd : Γ ⊢[PRAAx] lt d (succ N)) :
-    Γ ⊢[PRAAx] le (fact N * (Lam w d y * quo N d)) (N * (Lam w d y * quo (fact N) d)) := by
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have l := lam_d0 w (y := y) (Prf.hyp0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] d ≐ zero)
-    exact le_congr (mul_eq_zero_of_right (Mobius.zero_mul_l l _)).eqSymm (.eqRefl _) (zero_le _)
-  · let C : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
-    have hp : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
-    have dl : C ⊢[PRAAx] le (succ (pred d)) N :=
-      le_congr hp (.eqRefl _) ((succ_monus_succ _ _).eqSymm.eqTrans hd.wk |> fun h => le_congr (.eqRefl _) (.eqRefl _) h)
-    have df := Primes.dvd_fact dl
-    have eF := natEq (eq_of_dvd' hp (dvd_congr_left hp.eqSymm df))
-    have dv := natEq (GcdFiber.div_eq (j := N) hp)
-    exact le_of_eq_add (d := Lam w d y * quo (fact N) d * rem N d)
-      (by apply deriveNat; ipra_simps; linear_combination 𝔞 (Lam w d y) * 𝔞 (quo (fact N) d) * dv -
-        𝔞 (Lam w d y) * 𝔞 (quo N d) * eF)
+    Γ ⊢[PRAAx] le (fact N * (Lam w d y * quo N d)) (N * (Lam w d y * quo (fact N) d)) :=
+  (pt_bounds w hd).andE₁
 
 /-- `N Λ(d) (N!/d) ≤ N! Λ(d) (⌊N/d⌋ + 1)` for `d ≤ N`. -/
 theorem pt2 {d N y : PTm n} (hd : Γ ⊢[PRAAx] lt d (succ N)) :
     Γ ⊢[PRAAx] le (N * (Lam w d y * quo (fact N) d)) (fact N * (Lam w d y * (quo N d + one))) := by
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have l := lam_d0 w (y := y) (Prf.hyp0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] d ≐ zero)
-    exact le_congr (mul_eq_zero_of_right (Mobius.zero_mul_l l _)).eqSymm (.eqRefl _) (zero_le _)
-  · let C : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
-    have hp : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
-    have dl : C ⊢[PRAAx] le (succ (pred d)) N :=
-      le_congr hp (.eqRefl _) (Order.le_of_lt_succ hd.wk)
-    have df := Primes.dvd_fact dl
-    have eF := natEq (eq_of_dvd' hp (dvd_congr_left hp.eqSymm df))
-    have dv := natEq (GcdFiber.div_eq (j := N) hp)
-    have ds := natEq (eq_add_of_le (Multiplicative.rem_lt' hp N))
-    exact le_of_eq_add (d := Lam w d y * quo (fact N) d * succ (monus d (succ (rem N d))))
-      (by apply deriveNat; ipra_simps; linear_combination 𝔞 (Lam w d y) * (𝔞 (quo N d) + 1) * eF -
-        𝔞 (Lam w d y) * 𝔞 (quo (fact N) d) * dv + 𝔞 (Lam w d y) * 𝔞 (quo (fact N) d) * ds)
+  ipra_le sl (pt_bounds w (y := y) hd).andE₂
 
 theorem shift_fact (N : PTm n) : Syn.shift (fact N) = fact (Syn.shift N) := by simp [Syn.shift]
 
@@ -141,32 +145,23 @@ theorem shift_fact (N : PTm n) : Syn.shift (fact N) = fact (Syn.shift N) := by s
 theorem harmonic_sandwich (N y : PTm n) :
     Γ ⊢[PRAAx] le (fact N * Lw w (fact N) y) (N * Sw w N y) ⋏
       le (N * Sw w N y) (fact N * (Lw w (fact N) y + Psi w N y)) := by
-  have hs : Syn.shift (succ N) = succ (Syn.shift N) := by simp [Syn.shift]
-  have A1 : Γ ⊢[PRAAx] ap2 (sumF (U1 w)) (succ N) (pairT N y) ≐ fact N * Lw w (fact N) y := by
-    refine (sum_scale _ _ _ _ _ _ (.allI (.impI ?_))).eqTrans (congrMul (.eqRefl _) (factorial_lambda w N y).eqSymm)
-    rw [shift_pairT, shift_fact]
-    exact (U1_at w _ _ _).eqTrans (congrMul (.eqRefl _) (FL_at w _ _ _).eqSymm)
-  have A2 : Γ ⊢[PRAAx] ap2 (sumF (V1 w)) (succ N) (pairT N y) ≐ N * Sw w N y := by
-    refine sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT]
-    exact (V1_at w _ _ _).eqTrans (congrMul (.eqRefl _) (AB_at w _ _ _).eqSymm)
-  have A3 : Γ ⊢[PRAAx] ap2 (sumF (U2 w)) (succ N) (pairT N y) ≐ fact N * ap2 (sumF (WB w)) (succ N) (pairT N y) := by
-    refine sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, shift_fact]
-    exact (U2_at w _ _ _).eqTrans (congrMul (.eqRefl _) (WB_at w _ _ _).eqSymm)
-  have A4 : Γ ⊢[PRAAx] ap2 (sumF (WB w)) (succ N) (pairT N y) ≐ Lw w (fact N) y + Psi w N y := by
-    refine (sum_add2 (FLB w) (LamB w) (WB w) (K := succ N) (x := pairT N y) (x' := y) (z := pairT N y)
-      (.allI (.impI ?_))).eqTrans (congrAdd (factorial_lambda w N y).eqSymm (.eqRefl _))
-    rw [shift_pairT, inst2_LamB]
-    refine (WB_at w _ _ _).eqTrans (.eqTrans ?_ (congrAdd (FL_at w _ _ _) (.eqRefl _)).eqSymm)
-    ipra_ring
-  have L1 := Analysis.PowerSums.sum_le (Γ := Γ) (U1 w) (V1 w) (pairT N y) (succ N) (.allI (.impI (by
-    rw [shift_pairT, hs]
-    exact le_congr (U1_at w _ _ _).eqSymm (V1_at w _ _ _).eqSymm (pt1 w Prf.hyp0))))
-  have L2 := Analysis.PowerSums.sum_le (Γ := Γ) (V1 w) (U2 w) (pairT N y) (succ N) (.allI (.impI (by
-    rw [shift_pairT, hs]
-    exact le_congr (V1_at w _ _ _).eqSymm (U2_at w _ _ _).eqSymm (pt2 w Prf.hyp0))))
-  exact .andI (le_congr A1 A2 L1) (le_congr A2 (A3.eqTrans (congrMul (.eqRefl _) A4)) L2)
+  let Δ := lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift
+  have hd : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift N)) := by
+    rw [← show Syn.shift (succ N) = succ (Syn.shift N) by simp [Syn.shift]]
+    exact Prf.hyp0
+  have bounds := pt_bounds w (y := Syn.shift y) hd
+  have lower := natEq (FL_at (Γ := Δ) w (var 0) (Syn.shift N) (Syn.shift y))
+  have middle := natEq (AB_at (Γ := Δ) w (var 0) (Syn.shift N) (Syn.shift y))
+  have lo := sum_scaled_le_weighted_pair (Γ := Γ) (FLB w) (AB w) (AB w) (fact N) N zero
+    (pairT N y) (pairT N y) (pairT N y) (succ N) (.allI (.impI (by
+      simp only [shift_pairT, shift_fact, show Syn.shift (zero : PTm n) = zero by simp [Syn.shift]]
+      ipra_le sl bounds.andE₁ with 𝔞 (Syn.shift N) * middle - 𝔞 (fact (Syn.shift N)) * lower)))
+  have hi := sum_scaled_le_weighted_pair (Γ := Γ) (AB w) (FLB w) (LamB w) N (fact N) (fact N)
+    (pairT N y) (pairT N y) y (succ N) (.allI (.impI (by
+      rw [shift_pairT, shift_fact, inst2_LamB]
+      ipra_le sl bounds.andE₂ with 𝔞 (fact (Syn.shift N)) * lower - 𝔞 (Syn.shift N) * middle)))
+  have e := natEq (factorial_lambda (Γ := Γ) w N y)
+  exact .andI (by ipra_le sl lo with -𝔞 (fact N) * e) (by ipra_le sl hi with 𝔞 (fact N) * e)
 
 end Sandwich
 

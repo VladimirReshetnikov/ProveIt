@@ -102,37 +102,32 @@ theorem lw_prime {p : PTm n} (M F : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
 
 /-! ## The trace stays in `[1, m]` -/
 
-/-- Variables: `0 = i`, `1 = m`. -/
-private abbrev posF : Fm PTm 2 := le one (var 1) ⟶ le one (trT (var 0) (var 1))
+private abbrev intervalF : Fm PTm 2 :=
+  le one (var 1) ⟶ (le one (trT (var 0) (var 1)) ⋏ le (trT (var 0) (var 1)) (var 1))
 
-private theorem pos₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] posF := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
-  · exact .impI (le_congr (.eqRefl _) (tr_zero _).eqSymm Prf.hyp0)
-  · exact .impI (le_congr (.eqRefl _) (tr_succ _ _).eqSymm (step_pos _))
-
-theorem tr_pos {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) (i : PTm n) : Γ ⊢[PRAAx] le one (trT i m) := by
-  have h := inst (Γ := Γ) pos₀ (![i, m] : Fin 2 → PTm n)
-  simp at h
-  exact Prf.impE h hm
-
-/-- Variables: `0 = i`, `1 = m`. -/
-private abbrev boundF : Fm PTm 2 := le one (var 1) ⟶ le (trT (var 0) (var 1)) (var 1)
-
-private theorem bound₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] boundF := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
-  · exact .impI (le_congr (tr_zero _).eqSymm (.eqRefl _) (le_refl _))
-  · refine .impI ?_
-    have ih : (le one (var 1) :: [boundF]) ⊢[PRAAx] le (trT (var 0) (var 1)) (var 1) := Prf.impE Prf.hyp1 Prf.hyp0
+private theorem interval₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] intervalF := by
+  ipra_ind (⟨le_QF _ _, ⟨le_QF _ _, le_QF _ _⟩⟩) [subst_le, subst_ap2]
+  · exact .impI (.andI (le_congr (.eqRefl _) (tr_zero _).eqSymm Prf.hyp0)
+      (le_congr (tr_zero _).eqSymm (.eqRefl _) (le_refl _)))
+  · refine .impI (.andI (le_congr (.eqRefl _) (tr_succ _ _).eqSymm (step_pos _)) ?_)
+    have ih : (le one (var 1) :: [intervalF]) ⊢[PRAAx]
+        le one (trT (var 0) (var 1)) ⋏ le (trT (var 0) (var 1)) (var 1) :=
+      Prf.impE Prf.hyp1 Prf.hyp0
     refine .orE (lt_or_le one (trT (var 0) (var 1))) ?_ ?_
-    · exact le_trans (le_trans (le_succ_self _) (trace_lt Prf.hyp0)) ih.wk
-    · have s : (le (trT (var 0) (var 1)) one :: le one (var 1) :: [boundF]) ⊢[PRAAx]
-          trT (succ (var 0)) (var 1) ≐ one := (tr_succ _ _).eqTrans (step_small Prf.hyp0)
-      exact le_congr s.eqSymm (.eqRefl _) Prf.hyp1
+    · exact le_trans (le_of_lt (trace_lt Prf.hyp0)) ih.andE₂.wk
+    · exact le_congr ((tr_succ _ _).eqTrans (step_small Prf.hyp0)).eqSymm (.eqRefl _) Prf.hyp1
 
-theorem tr_le {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) (i : PTm n) : Γ ⊢[PRAAx] le (trT i m) m := by
-  have h := inst (Γ := Γ) bound₀ (![i, m] : Fin 2 → PTm n)
+private theorem trace_interval {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) (i : PTm n) :
+    Γ ⊢[PRAAx] le one (trT i m) ⋏ le (trT i m) m := by
+  have h := inst (Γ := Γ) interval₀ (![i, m] : Fin 2 → PTm n)
   simp at h
   exact Prf.impE h hm
+
+theorem tr_pos {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) (i : PTm n) : Γ ⊢[PRAAx] le one (trT i m) :=
+  (trace_interval hm i).andE₁
+
+theorem tr_le {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) (i : PTm n) : Γ ⊢[PRAAx] le (trT i m) m :=
+  (trace_interval hm i).andE₂
 
 /-! ## `L_w(m) ≤ λ_M(m)` along the trace -/
 
@@ -226,10 +221,7 @@ theorem harmonic_lw {m M L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hM : Γ ⊢[P
 every mesh `M ≥ 1` with denominator `F = L!`, `M 2^{4N} ≤ L`. -/
 theorem psi_le {N M L : PTm n} (hM : Γ ⊢[PRAAx] le one M) (hL : Γ ⊢[PRAAx] le (M * pw two (two * (two * N))) L) :
     Γ ⊢[PRAAx] le (Psi wt N (pairT M (fact L))) (two * (two * N) * fact L) := by
-  have lu := lcmu_upper (Γ := Γ) N
-  have mono : Γ ⊢[PRAAx] le (M * lcmu N) (M * pw two (two * (two * N))) := by
-    refine le_of_eq_add (d := M * monus (pw two (two * (two * N))) (lcmu N)) ?_
-    ipra_lc 𝔞 M * natEq (eq_add_of_le lu)
+  have mono := mul_le_mul_left M (lcmu_upper (Γ := Γ) N)
   have main := harmonic_lw (lt_zero_of_pos (lcmu_pos N)) hM (le_trans mono hL)
   have sm := S_mono (fact L) mono
   have sp := S_pow2 (Γ := Γ) M (fact L) (two * (two * N))

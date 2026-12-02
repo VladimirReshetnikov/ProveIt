@@ -48,24 +48,14 @@ theorem fB_at (k D K F : PTm n) : Γ ⊢[PRAAx] inst2 fB k (pairT D (pairT K F))
 
 /-- `B⌊x/k⌋ ≤ xc ≤ B⌊x/k⌋ + B` for `B = kc`, `k ≥ 1`. -/
 theorem floor_pair {k x c B : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hB : Γ ⊢[PRAAx] B ≐ k * c) :
-    Γ ⊢[PRAAx] le (B * quo x k) (x * c) ⋏ le (x * c) (B * quo x k + B) := by
-  have dm := div_mod_at (Γ := Γ) (x := x) hk
-  have e1 := natEq (Prf.andE₁ dm)
-  have hr := Prf.andE₂ dm
-  have e2 := natEq hB
-  refine .andI ?_ ?_
-  · ipra_le 𝔞 (rem x k) * 𝔞 c with 𝔞 c * e1 - 𝔞 (quo x k) * e2
-  · ipra_le 𝔞 c * sl hr + 𝔞 c with 𝔞 c * e1 - (𝔞 (quo x k) + 1) * e2
+    Γ ⊢[PRAAx] le (B * quo x k) (x * c) ⋏ le (x * c) (B * quo x k + B) :=
+  HarmonicLambda.scaled_floor_bounds hk hB
 
 /-- `P!⌊x/k⌋Λ ≤ xΛ(P!/k) ≤ P!⌊x/k⌋Λ + P!Λ` for `1 ≤ k ≤ P`. -/
 theorem lam_pt {k x P : PTm n} (c : PTm n) (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hkP : Γ ⊢[PRAAx] le k P) :
     Γ ⊢[PRAAx] le (fact P * (c * quo x k)) (x * (c * quo (fact P) k)) ⋏
-      le (x * (c * quo (fact P) k)) (fact P * (c * quo x k) + fact P * c) := by
-  have hf : Γ ⊢[PRAAx] fact P ≐ k * quo (fact P) k :=
-    (fact_quo (le_congr hk (.eqRefl _) hkP)).eqTrans (congrMul hk.eqSymm (congrAp2 quoF (.eqRefl _) hk.eqSymm))
-  have fp := floor_pair (x := x) hk hf
-  have a := le_scale c (Prf.andE₁ fp); have b := le_scale c (Prf.andE₂ fp)
-  exact .andI (by ipra_le sl a) (by ipra_le sl b)
+      le (x * (c * quo (fact P) k)) (fact P * (c * quo x k) + fact P * c) :=
+  HarmonicLambda.factorial_floor_bounds c hk hkP
 
 theorem lq_at (k x D z : PTm n) :
     Γ ⊢[PRAAx] inst2 (gB lB) k (pairT x (pairT D z)) ≐ (sg k * Lam wt k z) * quo x k :=
@@ -91,10 +81,8 @@ theorem lam_body_hi {k x P D z : PTm n} (hk : Γ ⊢[PRAAx] lt k (succ P)) :
       (fact P * inst2 (gB lB) k (pairT x (pairT D z)) + fact P * inst2 (LamB wt) k z) := by
   rw [inst2_LamB]
   refine .orE (zero_or_succ k) ?_ ?_
-  · have l0 : ((k ≐ zero) :: Γ) ⊢[PRAAx] Lam wt k z ≐ zero := by
-      have h := (congrInst2 (Γ := ((k ≐ zero) :: Γ)) (LamB wt) Prf.hyp0 (.eqRefl z)).eqTrans (WeightedBound.lamB0 z)
-      rw [inst2_LamB] at h; exact h
-    have l := natEq l0
+  · have h0 : ((k ≐ zero) :: Γ) ⊢[PRAAx] k ≐ zero := Prf.hyp0
+    have l := natEq (HarmonicLambda.lam_d0 wt (y := z) h0)
     have eA' := natEq (AB_at (Γ := ((k ≐ zero) :: Γ)) wt k P z)
     ipra_le 𝔞 (fact P) * 𝔞 (inst2 (gB lB) k (pairT x (pairT D z))) with
       𝔞 (fact P) * l - 𝔞 x * eA' - 𝔞 x * 𝔞 (quo (fact P) k) * l
