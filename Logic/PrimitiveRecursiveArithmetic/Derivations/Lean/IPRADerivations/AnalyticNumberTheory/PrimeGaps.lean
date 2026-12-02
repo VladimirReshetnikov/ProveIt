@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PrimeGaps
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime dvd_fact fact_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_succ congrPc succ_le_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_nonprime congrPc succ_le_succ pc_add_split isP_le_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.PiTheta (piB inst2_piB)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -38,7 +38,7 @@ theorem composite_run {N j : PTm n} (h2 : Γ ⊢[PRAAx] le two j) (hj : Γ ⊢[P
     Γ ⊢[PRAAx] isP (fact N + j) ≐ zero := by
   have hj1 := p_pos h2
   have df : Γ ⊢[PRAAx] dvd j (fact N) := dvd_congr_left hj1.eqSymm (dvd_fact (le_congr hj1 (.eqRefl _) hj))
-  have dj : Γ ⊢[PRAAx] dvd j j := dvd_congr_left hj1.eqSymm (dvd_congr hj1.eqSymm (dvd_self (pred j)))
+  have dj : Γ ⊢[PRAAx] dvd j j := dvd_self' hj1
   have dN : Γ ⊢[PRAAx] dvd j (fact N + j) := dvd_add' hj1 df dj
   have hlt : Γ ⊢[PRAAx] lt j (fact N + j) := lt_add_pos (fact_pos N)
   refine .orE (isP_01 (fact N + j)) Prf.hyp0 ?_
@@ -54,12 +54,12 @@ theorem gap_step {N t : PTm n} (h : Γ ⊢[PRAAx] le (succ (succ t)) N) :
   have es : Γ ⊢[PRAAx] fact N + succ (succ t) ≐ succ (fact N + succ t) := add_succ _ _
   have z : Γ ⊢[PRAAx] isP (succ (fact N + succ t)) ≐ zero :=
     (congrIsP es.eqSymm).eqTrans (composite_run (two_le_ss t) h)
-  exact (congrPc es).eqTrans ((pc_succ _).eqTrans ((congrAdd (.eqRefl _) z).eqTrans (add_zero _)))
+  exact (congrPc es).eqTrans (pc_nonprime z)
 
 /-- The increase in the prime count over `(u, u + j]` is the offset sum of the primality bits. -/
 theorem pc_interval (u j : PTm n) :
     Γ ⊢[PRAAx] pc (u + j) ≐ pc u + ap2 (sumF (offB piB)) j (pairT (succ u) zero) :=
-  (congrAp2 (sumF piB) (succ_add u j).eqSymm (.eqRefl _)).eqTrans (sum_split piB (succ u) j zero)
+  pc_add_split u j
 
 /-- Variables: `0 = t`, `1 = N`. -/
 abbrev runF : Fm PTm 2 :=
@@ -90,9 +90,6 @@ theorem pc_lipschitz (u j : PTm n) : Γ ⊢[PRAAx] le (pc (u + j)) (pc u + j) :=
   refine le_congr (pc_interval u j).eqSymm (congrAdd (.eqRefl _) (sum_one_body j zero)) ?_
   refine add_le_add₂ (le_refl _) (sum_le_params _ _ _ _ _ (.allI (.impI ?_)))
   rw [inst2_offB, inst2_piB, Mobius.one_inst]
-  let i : PTm (n + 1) := fstT (Syn.shift (pairT (succ u) zero)) + var 0
-  refine .orE (isP_01 i) ?_ ?_
-  · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le one)
-  · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl one)
+  exact isP_le_one _
 
 end LeanProofs.IPRA.AnalyticNumberTheory.PrimeGaps

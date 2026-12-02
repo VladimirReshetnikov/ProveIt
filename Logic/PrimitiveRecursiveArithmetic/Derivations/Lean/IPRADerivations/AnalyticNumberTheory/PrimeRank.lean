@@ -83,18 +83,39 @@ theorem pc_zero : Γ ⊢[PRAAx] pc (zero : PTm n) ≐ zero := by
 theorem pc_prime {x : PTm n} (hp : Γ ⊢[PRAAx] prime (succ x)) : Γ ⊢[PRAAx] pc (succ x) ≐ succ (pc x) :=
   alg1 (pc_succ x) (isP_of_prime hp)
 
+/-- A zero primality indicator gives zero increase at the successor. -/
+theorem pc_nonprime {x : PTm n} (hz : Γ ⊢[PRAAx] isP (succ x) ≐ zero) :
+    Γ ⊢[PRAAx] pc (succ x) ≐ pc x :=
+  (alg0 (pc_succ x) hz).eqSymm
+
+/-- The primality indicator is bounded by one. -/
+theorem isP_le_one (x : PTm n) : Γ ⊢[PRAAx] le (isP x) one :=
+  .orE (isP_01 x) (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le one))
+    (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl one))
+
 /-- The jumps are at most `1`. -/
-theorem pc_step_le (x : PTm n) : Γ ⊢[PRAAx] le (pc (succ x)) (succ (pc x)) := by
-  refine .orE (isP_01 (succ x)) ?_ ?_
-  · have e := alg0 (pc_succ (Γ := (isP (succ x) ≐ zero) :: Γ) x) Prf.hyp0
-    exact le_trans (le_congr e (.eqRefl _) (le_refl _)) (le_of_lt (lt_succ_self _))
-  · have e := alg1 (pc_succ (Γ := (isP (succ x) ≐ one) :: Γ) x) Prf.hyp0
-    exact le_congr e.eqSymm (.eqRefl _) (le_refl _)
+theorem pc_step_le (x : PTm n) : Γ ⊢[PRAAx] le (pc (succ x)) (succ (pc x)) :=
+  le_congr (pc_succ x).eqSymm (succ_eq_add_one _).eqSymm (add_le_add_left _ (isP_le_one _))
+
+/-- The prime count increases by the sum of the indicators on `(u, u + j]`. -/
+theorem pc_add_split (u j : PTm n) :
+    Γ ⊢[PRAAx] pc (u + j) ≐ pc u + ap2 (sumF (offB piB)) j (pairT (succ u) zero) :=
+  (congrAp2 (sumF piB) (succ_add u j).eqSymm (.eqRefl _)).eqTrans (sum_split piB (succ u) j zero)
 
 /-- `π` is nondecreasing. -/
 theorem pc_mono {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (pc a) (pc b) :=
-  le_of_eq_add ((congrAp2 _ (succ_add_alg (eq_add_of_le h)) (.eqRefl _)).eqTrans
-    (sum_split piB (succ a) (monus b a) zero))
+  le_of_eq_add ((congrPc (eq_add_of_le h)).eqTrans (pc_add_split a (monus b a)))
+
+private theorem lt_of_pc_lt {x y : PTm n} (h : Γ ⊢[PRAAx] lt (pc x) (pc y)) : Γ ⊢[PRAAx] lt x y :=
+  .orE (lt_or_le x y) Prf.hyp0 (le_lt_absurd _ (pc_mono Prf.hyp0) h.wk)
+
+/-- A prime strictly increases the count over every smaller index. -/
+private theorem pc_lt_of_lt_prime {x q : PTm n} (h : Γ ⊢[PRAAx] lt x q) (hq : Γ ⊢[PRAAx] prime q) :
+    Γ ⊢[PRAAx] lt (pc x) (pc q) := by
+  have eq := p_pos (prime_two hq)
+  have hj := (congrPc eq).eqTrans (pc_prime (prime_congr eq hq))
+  have hm := pc_mono (le_of_lt_succ (lt_congr (.eqRefl _) eq h))
+  exact lt_congr (.eqRefl _) hj.eqSymm (Order.lt_succ_of_le hm)
 
 /-! ## Euclid's prime -/
 
@@ -117,15 +138,8 @@ theorem ep_spec (N : PTm n) : Γ ⊢[PRAAx] prime (ep N) ⋏ (lt N (ep N) ⋏ le
 /-- `π(N! + 1) ≥ π(N) + 1`. -/
 theorem pc_euclid (N : PTm n) : Γ ⊢[PRAAx] le (succ (pc N)) (pc (EN N)) := by
   have s := ep_spec (Γ := Γ) N
-  have hp := Prf.andE₁ s
-  have hgt := Prf.andE₁ (Prf.andE₂ s)
-  have hle := Prf.andE₂ (Prf.andE₂ s)
-  have hq := p_pos (prime_two hp)
-  have hN : Γ ⊢[PRAAx] le N (pred (ep N)) := le_of_lt_succ (lt_congr (.eqRefl _) hq hgt)
-  have j : Γ ⊢[PRAAx] pc (succ (pred (ep N))) ≐ succ (pc (pred (ep N))) := pc_prime (prime_congr hq hp)
-  have m1 := pc_mono hN
-  have m2 : Γ ⊢[PRAAx] le (pc (succ (pred (ep N)))) (pc (EN N)) := pc_mono (le_congr hq (.eqRefl _) hle)
-  exact le_trans (le_congr (.eqRefl _) j.eqSymm (succ_le_succ m1)) m2
+  exact lt_of_lt_of_le (pc_lt_of_lt_prime (Prf.andE₁ (Prf.andE₂ s)) (Prf.andE₁ s))
+    (pc_mono (Prf.andE₂ (Prf.andE₂ s)))
 
 /-! ## The bound of the inverse search -/
 
@@ -212,49 +226,28 @@ theorem pk_rank (k : PTm n) : Γ ⊢[PRAAx] (pc (pk (succ k)) ≐ succ k) ⋏ pr
   have below : Γ ⊢[PRAAx] lt (pred (pk (succ k))) (pk (succ k)) :=
     lt_congr (.eqRefl _) hq.eqSymm (lt_succ_self (pred (pk (succ k))))
   have lo : Γ ⊢[PRAAx] lt (pc (pred (pk (succ k)))) (succ k) := pk_min below
-  have e1 : Γ ⊢[PRAAx] pc (pk (succ k)) ≐ pc (pred (pk (succ k))) + isP (succ (pred (pk (succ k)))) :=
-    (congrPc hq).eqTrans (pc_succ _)
-  refine .orE (isP_01 (succ (pred (pk (succ k))))) ?_ ?_
-  · have e := alg0 e1.wk (Prf.hyp0 (Γ := Γ) (φ := isP (succ (pred (pk (succ k)))) ≐ zero))
-    exact le_lt_absurd _ s.wk (lt_congr e (.eqRefl _) lo.wk)
-  · have e := alg1 e1.wk (Prf.hyp0 (Γ := Γ) (φ := isP (succ (pred (pk (succ k)))) ≐ one))
-    have up : ((isP (succ (pred (pk (succ k)))) ≐ one) :: Γ) ⊢[PRAAx] le (pc (pk (succ k))) (succ k) :=
-      le_congr e.eqSymm (.eqRefl _) lo.wk
-    exact .andI (le_antisymm up s.wk) (prime_congr hq.wk.eqSymm (prime_of_isP Prf.hyp0))
+  have up : Γ ⊢[PRAAx] le (pc (pk (succ k))) (succ k) :=
+    le_trans (le_congr (congrPc hq).eqSymm (.eqRefl _) (pc_step_le _)) lo
+  refine .andI (le_antisymm up s) (.orE (isP_01 (succ (pred (pk (succ k))))) ?_ ?_)
+  · have e := (congrPc hq.wk).eqTrans (pc_nonprime Prf.hyp0)
+    exact le_lt_absurd _ s.wk (lt_congr e.eqSymm (.eqRefl _) lo.wk)
+  · exact prime_congr hq.wk.eqSymm (prime_of_isP Prf.hyp0)
 
 /-- **Inverse rank**, lower half: `p_{π(x)} ≤ x`. -/
 theorem pk_pc_le (x : PTm n) : Γ ⊢[PRAAx] le (pk (pc x)) x := pk_le_of (le_refl _)
 
 /-- **Inverse rank**, upper half: `x < p_{π(x)+1}`. -/
-theorem lt_pk_pc (x : PTm n) : Γ ⊢[PRAAx] lt x (pk (succ (pc x))) := by
-  refine .orE (lt_or_le x (pk (succ (pc x)))) Prf.hyp0 ?_
-  have m := pc_mono (Prf.hyp0 (Γ := Γ) (φ := le (pk (succ (pc x))) x))
-  have r := Prf.andE₁ (pk_rank (Γ := le (pk (succ (pc x))) x :: Γ) (pc x))
-  have c : (le (pk (succ (pc x))) x :: Γ) ⊢[PRAAx] lt (pc x) (pc x) := le_congr r (.eqRefl _) m
-  exact lt_irrefl (pc x) _ c
+theorem lt_pk_pc (x : PTm n) : Γ ⊢[PRAAx] lt x (pk (succ (pc x))) :=
+  lt_of_pc_lt (lt_congr (.eqRefl _) (Prf.andE₁ (pk_rank (pc x))).eqSymm (lt_succ_self _))
 
 /-- `p_k < p_{k+1}` for `k ≥ 1`. -/
-theorem pk_strict (k : PTm n) : Γ ⊢[PRAAx] lt (pk (succ k)) (pk (succ (succ k))) := by
-  refine .orE (lt_or_le (pk (succ k)) (pk (succ (succ k)))) Prf.hyp0 ?_
-  have m := pc_mono (Prf.hyp0 (Γ := Γ) (φ := le (pk (succ (succ k))) (pk (succ k))))
-  have r1 := Prf.andE₁ (pk_rank (Γ := le (pk (succ (succ k))) (pk (succ k)) :: Γ) k)
-  have r2 := Prf.andE₁ (pk_rank (Γ := le (pk (succ (succ k))) (pk (succ k)) :: Γ) (succ k))
-  have c : (le (pk (succ (succ k))) (pk (succ k)) :: Γ) ⊢[PRAAx] lt (succ k) (succ k) := le_congr r2 r1 m
-  exact lt_irrefl (succ k) _ c
+theorem pk_strict (k : PTm n) : Γ ⊢[PRAAx] lt (pk (succ k)) (pk (succ (succ k))) :=
+  lt_of_pc_lt (lt_congr (Prf.andE₁ (pk_rank k)).eqSymm (Prf.andE₁ (pk_rank (succ k))).eqSymm (lt_succ_self _))
 
 /-- `p_{π(x)} = x` for prime `x`. -/
 theorem pk_of_prime {x : PTm n} (hp : Γ ⊢[PRAAx] prime x) : Γ ⊢[PRAAx] pk (pc x) ≐ x := by
-  have hx := p_pos (prime_two hp)
-  have j : Γ ⊢[PRAAx] pc x ≐ succ (pc (pred x)) := (congrPc hx).eqTrans (pc_prime (prime_congr hx hp))
   refine .orE (lt_or_eq_of_le (pk_pc_le x)) ?_ Prf.hyp0
-  have hl : (lt (pk (pc x)) x :: Γ) ⊢[PRAAx] lt (pk (pc x)) x := Prf.hyp0
-  have h : (lt (pk (pc x)) x :: Γ) ⊢[PRAAx] le (pk (pc x)) (pred x) :=
-    le_of_lt_succ (lt_congr (.eqRefl _) hx.wk hl)
-  have m := pc_mono h
-  have s := Prf.andE₂ (pk_spec (Γ := lt (pk (pc x)) x :: Γ) (pc x))
-  have c : (lt (pk (pc x)) x :: Γ) ⊢[PRAAx] lt (pc (pred x)) (pc (pred x)) :=
-    le_congr j.wk (.eqRefl _) (le_trans s m)
-  exact lt_irrefl (pc (pred x)) _ c
+  exact le_lt_absurd _ (Prf.andE₂ (pk_spec (pc x))) (pc_lt_of_lt_prime Prf.hyp0 hp.wk)
 
 /-- Every value `p_k`, `k ≥ 1`, is prime. -/
 theorem prime_of_pk {x k : PTm n} (h : Γ ⊢[PRAAx] pk (succ k) ≐ x) : Γ ⊢[PRAAx] prime x :=
