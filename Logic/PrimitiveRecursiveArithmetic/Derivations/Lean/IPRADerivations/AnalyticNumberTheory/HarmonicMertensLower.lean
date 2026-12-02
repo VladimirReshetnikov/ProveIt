@@ -21,7 +21,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertensLower
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
-open LeanProofs.IPRA.AnalyticNumberTheory.LogElementary (log_upper)
+open LeanProofs.IPRA.AnalyticNumberTheory.LogElementary (log_upper_scaled)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev
   (S_mono wt Hy trace_readback_congr trace_stationary trace_factor_readback trace_end_readback)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertens (subadd le_scale)
@@ -82,14 +82,9 @@ theorem lw_lower {m M L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hM : Γ ⊢[PRAA
 /-- `n (λ_M(n+1) − λ_M(n)) ≤ 1`: `n S(M(n+1)) ≤ n S(Mn) + F`. -/
 theorem delta_le {M : PTm n} (nn F : PTm n) (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) :
     Γ ⊢[PRAAx] le (nn * S (M * succ nn) F) (nn * S (M * nn) F + F) := by
-  have lu := log_upper (Γ := Γ) (M * nn) M F
-  have q : Γ ⊢[PRAAx] M * succ nn ≐ M * nn + M := by ipra_ring
-  have e := natEq (congrAp2 (Γ := Γ) (sumF hB) q (.eqRefl F))
-  have mono := S_mono (Γ := Γ) F (le_of_eq_add q : Γ ⊢[PRAAx] le (M * nn) (M * succ nn))
-  refine mul_le_cancel (d' := pred M) ?_
-  have c : Γ ⊢[PRAAx] le (M * (nn * S (M * succ nn) F)) (M * (nn * S (M * nn) F + F)) := by
-    ipra_le sl lu + sl mono with (𝔞 M * 𝔞 nn + 1) * e
-  exact le_congr (congrMul hM (.eqRefl _)) (congrMul hM (.eqRefl _)) c
+  have next : Γ ⊢[PRAAx] nn + one ≐ succ nn := by ipra_ring
+  have eq := congrAp2 (sumF hB) (congrMul (.eqRefl M) next) (.eqRefl F)
+  ipra_le sl (log_upper_scaled nn one F hM) with -𝔞 nn * natEq eq
 
 /-- `n λ_M(n) ≤ L_w(n!) + n + n²/M`. -/
 abbrev T (k M L : PTm n) : Fm PTm n :=
@@ -142,12 +137,7 @@ theorem mertens_lower {N M L : PTm n} (hN : Γ ⊢[PRAAx] le one N) (hM : Γ ⊢
       (Sw wt N (pairT M (fact L)) + fact N * (S M (fact L) + fact L + N * quo (fact L) M)) := by
   have sw := Prf.andE₁ (harmonic_sandwich (Γ := Γ) wt N (pairT M (fact L)))
   have t := le_scale (fact N) (fact_lower hM hL)
-  have hNp := pos_of_lt_zero hN
-  refine mul_le_cancel (d' := pred N) ?_
-  have c : Γ ⊢[PRAAx] le (N * (fact N * S (M * N) (fact L)))
-      (N * (Sw wt N (pairT M (fact L)) + fact N * (S M (fact L) + fact L + N * quo (fact L) M))) := by
-    ipra_le sl t + sl sw
-  exact le_congr (congrMul hNp (.eqRefl _)) (congrMul hNp (.eqRefl _)) c
+  exact Common.mul_cancel_le hN (by ipra_le sl t + sl sw)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertensLower
 

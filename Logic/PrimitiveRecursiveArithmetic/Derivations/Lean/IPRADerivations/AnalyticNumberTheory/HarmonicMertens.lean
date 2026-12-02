@@ -31,9 +31,8 @@ set_option autoImplicit false
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `a ≤ b → c a ≤ c b`. -/
-theorem le_scale (c : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (c * a) (c * b) := by
-  refine le_of_eq_add (d := c * monus b a) ?_
-  ipra_lc 𝔞 c * natEq (eq_add_of_le h)
+theorem le_scale (c : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (c * a) (c * b) :=
+  mul_le_mul_left c h
 
 /-- Subadditivity with error: `λ_M(ab) ≤ λ_M(a) + λ_M(b) + 1/M`, i.e.
 `S(Mab) + S(M) ≤ S(Ma) + S(Mb) + ⌊F/M⌋` at the mesh `F = L!`, `Mab ≤ L`. -/
@@ -54,16 +53,12 @@ theorem subadd {M a b L : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (ha : 
   have fa := natEq (congrAp2 (Γ := Γ) (sumF hB) q3 (.eqRefl (fact L)))
   have sM : Γ ⊢[PRAAx] S M (fact L) ≐ S (pred M) (fact L) + quo (fact L) (succ (pred M)) := by
     refine (congrAp2 (sumF hB) hM (.eqRefl _)).eqTrans ?_
-    have s := sum_succ' (Γ := Γ) hB (pred M) (fact L)
-    rw [inst2_h] at s
-    exact s
+    simpa only [inst2_h] using sum_succ' (Γ := Γ) hB (pred M) (fact L)
   have fM := natEq sM
   have sMb : Γ ⊢[PRAAx] S (M * b) (fact L) ≐
       S (pred M + M * pred b) (fact L) + quo (fact L) (succ (pred M + M * pred b)) := by
     refine (congrAp2 (sumF hB) q4 (.eqRefl _)).eqTrans ?_
-    have s := sum_succ' (Γ := Γ) hB (pred M + M * pred b) (fact L)
-    rw [inst2_h] at s
-    exact s
+    simpa only [inst2_h] using sum_succ' (Γ := Γ) hB (pred M + M * pred b) (fact L)
   have fb := natEq sMb
   have fq := natEq (congrAp2 (Γ := Γ) quoF (.eqRefl (fact L)) hM)
   ipra_le sl r + 𝔞 (quo (fact L) (succ (pred M + M * pred b))) with fab + fM - fa - fb - fq
@@ -129,12 +124,7 @@ theorem mertens_upper {N M L : PTm n} (hN : Γ ⊢[PRAAx] le one N) (hM : Γ ⊢
   have sm := le_scale (fact N) (S_mono (fact L) mf)
   have pw' := le_scale (fact N) (pow_sub hM hN hNN)
   have ps := le_scale (fact N) (psi_le hM h2)
-  have hNp := pos_of_lt_zero hN
-  refine mul_le_cancel (d' := pred N) ?_
-  have c : Γ ⊢[PRAAx] le (N * (Sw wt N (pairT M (fact L)) + fact N * S M (fact L)))
-      (N * (fact N * (S (M * N) (fact L) + quo (fact L) M + two * (two * fact L)))) := by
-    ipra_le sl sw + sl hl + sl sm + sl pw' + sl ps
-  exact le_congr (congrMul hNp (.eqRefl _)) (congrMul hNp (.eqRefl _)) c
+  exact Common.mul_cancel_le hN (by ipra_le sl sw + sl hl + sl sm + sl pw' + sl ps)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertens
 

@@ -81,6 +81,15 @@ theorem log_upper (c0 T F : PTm n) :
   have mq := mul_quo_succ (Γ := Γ) c0 F
   ipra_le (𝔞 c0 + 1) * sl cu + 𝔞 T * sl mq with (𝔞 c0 + 1) * es
 
+/-- The upper bound for a harmonic interval whose endpoints share a positive scale. -/
+theorem log_upper_scaled {K : PTm n} (a d F : PTm n) (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) :
+    Γ ⊢[PRAAx] le (a * S (K * (a + d)) F) (a * S (K * a) F + d * F) := by
+  have endpoint : Γ ⊢[PRAAx] K * (a + d) ≐ K * a + K * d := by ipra_ring
+  have eq := congrAp2 (sumF hB) endpoint (.eqRefl F)
+  have mono := le_of_eq_add (sum_split (Γ := Γ) hB (K * a) (K * d) F)
+  refine mul_le_cancel_at hK ?_
+  ipra_le sl (log_upper (K * a) (K * d) F) + sl mono with 𝔞 K * 𝔞 a * natEq eq
+
 end LeanProofs.IPRA.AnalyticNumberTheory.LogElementary
 
 export_ipra AnalyticNumberTheory.LogElementary (log_upper)

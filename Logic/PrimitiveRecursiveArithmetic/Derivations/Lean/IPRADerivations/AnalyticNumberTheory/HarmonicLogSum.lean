@@ -50,11 +50,8 @@ theorem inc_lower {K N L : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) (hL :
   have eq := natEq (fact_quo hNL)
   have q : Γ ⊢[PRAAx] K * succ N ≐ K * N + K := by ipra_ring
   have eS := natEq (congrAp2 (Γ := Γ) (sumF hB) q (.eqRefl (fact L)))
-  refine mul_le_cancel (d' := pred (K * succ N)) ?_
-  have c : Γ ⊢[PRAAx] le (K * succ N * (S (K * N) (fact L) + quo (fact L) (succ N)))
-      (K * succ N * S (K * succ N) (fact L)) := by
-    ipra_le sl ll with -(𝔞 K) * eq - (𝔞 K * 𝔞 N + 𝔞 K) * eS
-  exact le_congr (congrMul hX (.eqRefl _)) (congrMul hX (.eqRefl _)) c
+  refine mul_le_cancel_at hX ?_
+  ipra_le sl ll with -(𝔞 K) * eq - (𝔞 K * 𝔞 N + 𝔞 K) * eS
 
 /-! ## The sum `P(N) = Σ_{n≤N} S(Kn)` -/
 

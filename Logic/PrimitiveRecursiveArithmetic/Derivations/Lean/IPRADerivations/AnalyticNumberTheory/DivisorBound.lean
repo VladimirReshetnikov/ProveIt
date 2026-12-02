@@ -72,15 +72,8 @@ theorem eta_bounds {m X K L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hmX : Γ ⊢
 
 /-- `log(1 + d/a) ≤ d/a`: `a S(K(a + d)) ≤ a S(Ka) + dF`. -/
 theorem lam_upper {K : PTm n} (a d F : PTm n) (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) :
-    Γ ⊢[PRAAx] le (a * S (K * (a + d)) F) (a * S (K * a) F + d * F) := by
-  have lu := log_upper (Γ := Γ) (K * a) (K * d) F
-  have q : Γ ⊢[PRAAx] K * (a + d) ≐ K * a + K * d := by ipra_ring
-  have e := natEq (congrAp2 (Γ := Γ) (sumF hB) q (.eqRefl F))
-  have mono := S_mono (Γ := Γ) F (le_of_eq_add q : Γ ⊢[PRAAx] le (K * a) (K * (a + d)))
-  refine mul_le_cancel (d' := pred K) ?_
-  have c : Γ ⊢[PRAAx] le (K * (a * S (K * (a + d)) F)) (K * (a * S (K * a) F + d * F)) := by
-    ipra_le sl lu + sl mono with (𝔞 K * 𝔞 a + 1) * e
-  exact le_congr (congrMul hK (.eqRefl _)) (congrMul hK (.eqRefl _)) c
+    Γ ⊢[PRAAx] le (a * S (K * (a + d)) F) (a * S (K * a) F + d * F) :=
+  LogElementary.log_upper_scaled a d F hK
 
 /-- `y ≤ m² + 2m` from `y < (m + 1)²`. -/
 theorem y_le {y m : PTm n} (h2 : Γ ⊢[PRAAx] lt y (succ m * succ m)) : Γ ⊢[PRAAx] le y (m * m + two * m) := by

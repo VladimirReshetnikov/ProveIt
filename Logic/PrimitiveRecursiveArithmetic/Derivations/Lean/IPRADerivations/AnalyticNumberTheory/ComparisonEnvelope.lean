@@ -52,11 +52,10 @@ theorem harm_one {K X L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hX : Γ ⊢[PRAA
 /-- `λ_K(r + 1) ≤ r`: `S(K(r+1)) ≤ S(K) + rF`. -/
 theorem lam_succ {K : PTm n} (r F : PTm n) (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) :
     Γ ⊢[PRAAx] le (S (K * succ r) F) (S K F + r * F) := by
-  have lu := log_upper (Γ := Γ) K (K * r) F
-  have q : Γ ⊢[PRAAx] K * succ r ≐ K + K * r := by ipra_ring
-  have e := natEq (congrAp2 (Γ := Γ) (sumF hB) q (.eqRefl F))
-  refine mul_le_cancel (d' := K) ?_
-  ipra_le sl lu + 𝔞 r * 𝔞 F with (𝔞 K + 1) * e
+  have endpoint : Γ ⊢[PRAAx] K * (one + r) ≐ K * succ r := by ipra_ring
+  have eq := congrAp2 (sumF hB) endpoint (.eqRefl F)
+  have base := congrAp2 (sumF hB) (Common.mul_one_right (Γ := Γ) K) (.eqRefl F)
+  ipra_le sl (LogElementary.log_upper_scaled one r F hK) with -natEq eq + natEq base
 
 /-- `y ≤ (qr(y) + 1)⁴`. -/
 theorem y_le_Q4 (y : PTm n) : Γ ⊢[PRAAx] le y (Q4 (qr y)) := by
