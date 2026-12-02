@@ -9354,6 +9354,206 @@ Stated in the paper but not proved there:
 >
 > field operations. The bound is uniform in the graph, its maximum degree, and all its bond dimensions. It requires $`O(S)`$ field-element workspace for scalar evaluation. The graph schedule can be obtained with $`O(|E|+|V|\log |V|)`$ adjacency-dictionary operations, in addition to the elementary integer operations on the encoded dimensions. No exponent bound depending on $`S`$ alone is asserted here.
 
+### asymptotic_complexity_research_2026-12-02_3
+
+**Asymptotic Complexity Beyond the Catalog — Tensor conversion with identical bipartition ranks, and exact computation in finite-memory dynamics** — [`research_overview.tex`](packages/theoretical-computer-science/asymptotic_complexity_research_2026-12-02_3/research_overview.tex)
+
+**Exact Computation After Finite Memory Loss — Sharp eventual-rank laws, a classification of rational matrix functions, and a two-step/three-step threshold for Markov response** — [`papers/finite_memory_complexity.tex`](packages/theoretical-computer-science/asymptotic_complexity_research_2026-12-02_3/papers/finite_memory_complexity.tex)
+
+**Hard asymptotic tensor conversion — An exact cube formula, sparse coNP-hardness, and identical data across every bipartition** — [`papers/tensor_order_complexity.tex`](packages/theoretical-computer-science/asymptotic_complexity_research_2026-12-02_3/papers/tensor_order_complexity.tex)
+
+Package notes: [`README.txt`](packages/theoretical-computer-science/asymptotic_complexity_research_2026-12-02_3/README.txt).
+
+#### `papers/finite_memory_complexity.tex`
+
+**Corollary** (Classical factorization formula) · `cor:drazin`
+
+> In Lemma \[lem:split\],
+>
+> ```math
+> \Pi_A=UL,\qquad
+>  A^\mathrm D=UB^{-1}L=U(VAU)^{-1}V.
+> ```
+>
+> Also
+>
+> ```math
+> \det(tI_n-A)=t^{n-s}\det(tI_s-B).
+> ```
+>
+> Thus the core represents the whole nonzero spectral restriction, including its generalized eigenspaces.
+
+**Theorem** (Sharp cost of persistent inverse and projector) · `thm:drazin`
+
+> Fix $`k\ge2`$ and $`0\le\rho\le1`$. Under Accepted Inputs \[ass:mm\]–\[ass:chain\], the exact exponent for computing either the full $`A^\mathrm D`$ or the full $`\Pi_A`$ on $`\mathcal A_{k,\rho}(n)`$ is $`\mathcal E(\rho)`$. The basis $`U`$, retraction $`L`$, and core $`B`$ are obtained within the same upper bound.
+
+**Theorem** (Taylor-coefficient classification) · `thm:jet`
+
+> Fix $`k\ge2`$, $`0\le\rho\le1`$, and $`f=p/q\in\mathbb Q(t)`$ in lowest terms with $`q(0)\ne0`$. On $`A\in\mathcal A_{k,\rho}(n)`$ with $`q(A)`$ invertible, the exact exponent of the full $`f(A)`$ is
+>
+> ```math
+> \begin{cases}
+>  2,&f\text{ is affine},\\
+>  \mathcal E(\rho),&f\text{ is nonaffine and }c_2=\cdots=c_{k-1}=0,\\
+>  9/4,&c_d\ne0\text{ for some }2\le d\lt k,
+>  \end{cases}
+> ```
+>
+> where $`f(t)=\sum_{j\ge0}c_jt^j`$ at zero. The last lower bound holds already for $`A^k=0`$.
+
+**Corollary** (Degree threshold) · `cor:degree`
+
+> For nonaffine $`f`$, put $`d=\min\lbrace j\ge2:c_j\ne0\rbrace`$. The rank law holds for each fixed $`2\le k\le d`$; full matrix-multiplication complexity holds for each $`k\ge d+1`$. In particular:
+>
+> **1\.** $`A\mapsto A^d`$ has the rank law at $`k\le d`$ and full complexity at $`k\gt d`$.
+>
+> **2\.** $`(I-zA)^{-1}`$ for fixed nonzero rational $`z`$ has the rank law at $`k=2`$ and full complexity for $`k\ge3`$, on its domain.
+>
+> **3\.** $`(I-A^d)^{-1}`$, for $`d\ge2`$, has its transition between stabilization indices $`d`$ and $`d+1`$.
+
+*Proof uses an imported input. Follows from the Taylor-coefficient classification, proved in the paper but using the accepted matrix-multiplication exponent and rank-adaptive product inputs.*
+
+**Theorem** (Two-step/three-step threshold) · `thm:markov`
+
+> Fix rational $`z,\eta`$ with $`0\lt z\lt 1`$ and $`0\lt \eta\lt 1`$. Under Accepted Input \[ass:mm\]:
+>
+> **(i)** On strictly positive doubly stochastic $`P`$ with $`P^2=J`$, both $`R_z(P)`$ and $`H(P)`$ take $`O(N^2)`$ operations. Their dense-output exponent is $`2`$.
+>
+> **(ii)** On this class with $`P^3=J`$, either output has exact exponent $`9/4`$.
+>
+> **(iii)** The lower bound in (ii) persists with all these constraints:
+>
+> ```math
+> \begin{gathered}
+> \frac{1-\eta}{N}\le P_{ij}\le\frac{1+\eta}{N}
+>  \quad\text{for every }i,j,\\
+>  \mathop{\mathrm{spec}}(P)=\lbrace 1,0,\ldots,0\rbrace ,\qquad
+>  (P^t)_{ii}=\frac1N
+>  \quad\text{for every }i\text{ and every integer }t\ge1.
+> \end{gathered}
+> ```
+>
+> The same conclusion holds for any prescribed positive rational sequence $`\eta_N\lt 1`$, treated as a size-dependent constant in this arithmetic model.
+
+**Corollary** (Easy persistent inverse, hard transient response) · `cor:separation`
+
+> Every chain in the lower-bound family has $`P^\mathrm D=\Pi_P=J`$, written in $`O(N^2)`$ operations. Nevertheless the full discounted occupation, fundamental, and mean first-passage matrices have worst-case exponent $`9/4`$ on the family. The group inverse $`(I-P)^\mathrm D=Z(P)-J`$ has the same exponent.
+
+**Corollary** (Uniform conditioning) · `cor:conditioning`
+
+> The hard discounted systems satisfy
+>
+> ```math
+> \kappa_2(I-zP)\le\frac{1+z}{1-z}.
+> ```
+>
+> In particular, at $`z=1/2`$ their condition number is at most $`3`$.
+
+<sub>Also in `papers/finite_memory_complexity.tex`, not listed: 2 accepted inputs, 4 lemmas, 2 remarks.</sub>
+
+#### `papers/tensor_order_complexity.tex`
+
+**Theorem** (Exact order and exact unassisted rate) · `thm:cube-rate`
+
+> Let $`p,q\in\mathbb N[t_1,\ldots,t_n]`$ have constant coefficients at least two. Then, over every field,
+>
+> ```math
+> \boxed{\displaystyle
+>  \mathcal R(\mathcal T(p)\to\mathcal T(q))=
+>  \min_{t\in[1,2]^n}\frac{\log p(t)}{\log q(t)}.}
+> ```
+>
+> In particular, the following are equivalent:
+>
+> **1\.** $`\mathcal T(p)\gtrsim\mathcal T(q)`$;
+>
+> **2\.** $`\mathcal R(\mathcal T(p)\to\mathcal T(q))\ge1`$;
+>
+> **3\.** $`p(t)\ge q(t)`$ for every $`t\in[1,2]^n`$.
+
+**Corollary** (An effective algebraic decision problem) · `cor:real`
+
+> For nonnegative polynomials supplied by their sparse coefficient lists, deciding $`\mathcal T(p)\gtrsim\mathcal T(q)`$ is equivalent to nonnegativity of $`p-q`$ on $`[1,2]^n`$. It is decidable by real quantifier elimination. Its complement belongs to $`\exists\mathbb R`$, since it is expressed by
+>
+> ```math
+> \exists t_1,\ldots,t_n:
+>  \quad 1\le t_i\le2\ (1\le i\le n),\quad p(t)\lt q(t).
+> ```
+>
+> For a positive rational threshold $`a/b`$, the condition $`\mathcal R(\mathcal T(p)\to\mathcal T(q))\ge a/b`$ is equivalently $`p(t)^b-q(t)^a\ge0`$ throughout the cube.
+
+*Proof uses an imported input. Derived from the proved exact-rate theorem, which rests on the accepted Euclidean spectral input; paper says the Euclidean theorem is accepted.*
+
+**Theorem** (Sparse coNP-hardness despite all flattenings) · `thm:hard`
+
+> Assume Input E and spectral comparison. The map $`\Phi\mapsto(S_\Phi,T_\Phi)`$ is a polynomial-time reduction satisfying, over every field,
+>
+> ```math
+> \begin{aligned}
+> \Phi\ \hbox{unsatisfiable}
+>  &\quad\Longleftrightarrow\quad S_\Phi\gtrsim T_\Phi
+>  \quad\Longleftrightarrow\quad\mathcal R(S_\Phi\to T_\Phi)\ge1, \\
+>  \Phi\ \hbox{unsatisfiable}
+>  &\quad\Longrightarrow\quad\mathcal R(S_\Phi\to T_\Phi)\ge1+B^{-2},\\
+>  \Phi\ \hbox{satisfiable}
+>  &\quad\Longrightarrow\quad\mathcal R(S_\Phi\to T_\Phi)\le1-B^{-2}.
+> \end{aligned}
+> ```
+>
+> The tensors have $`n+2`$ parties and zero–one entries. Each is a direct sum of $`O(n+m)`$ star tensors with at most four binary wires per summand. Each tensor has $`O(n+m)`$ nonzero entries and local dimensions $`O(n+m)`$. Nevertheless, for *every* nontrivial bipartition $`A\mid A^c`$,
+>
+> ```math
+> \mathop{\mathrm{rank}}_A(S_\Phi)-\mathop{\mathrm{rank}}_A(T_\Phi)\ge288n-1\gt 0.
+> ```
+>
+> Consequently assisted asymptotic domination and the unassisted rate-one threshold are coNP-hard on this explicit sparse class.
+
+**Corollary** (Inverse-polynomial approximation hardness) · `cor:approx`
+
+> A polynomial-time procedure that, on the tensors of Theorem \[thm:hard\], approximates the unassisted rate with additive error at most $`1/(3B^2)`$ would decide positive one-in-three satisfiability in polynomial time. Thus this inverse-polynomial accuracy task is NP-hard under a polynomial-time one-call reduction.
+
+*Proof uses an imported input. Proof given after hardness theorem; relies on the exact-rate formula, itself resting on the accepted Euclidean input.*
+
+**Theorem** (Hardness with every bipartition linearly isomorphic) · `thm:balanced`
+
+> The tensors in \[eq:UV\] are explicit sparse zero–one tensors with $`n+2`$ parties, $`O(n(n+m))`$ nonzero entries and local dimensions, and at most six binary wires in each summand. They satisfy:
+>
+> **1\.** The full formats of $`U_\Phi,V_\Phi`$ are identical. Every nontrivial bipartition produces matrices of the same dimensions and the same rank. These matrices are therefore equivalent under invertible maps on the two grouped factors.
+>
+> **2\.** If $`\Phi`$ is unsatisfiable, then $`\mathcal R(U_\Phi\to V_\Phi)=1`$.
+>
+> **3\.** If $`\Phi`$ is satisfiable, then
+>
+> ```math
+> \mathcal R(U_\Phi\to V_\Phi)
+>  \le1-\frac{3n}{16(B')^2}.
+> ```
+>
+> Hence it is coNP-hard to decide whether the rate is one, even with identical linear-isomorphism data at every bipartition. Approximation to additive error $`n/(16(B')^2)`$ is NP-hard.
+
+**Proposition** (A finite-copy overhead obstruction) · `prop:catalyst`
+
+> Suppose $`f(T)=f(S)+\delta`$, with $`\delta\gt 0`$, at a spectral point. If $`C\ne0`$ is any exactly returned catalyst and
+>
+> ```math
+> \Delta_J(h)\otimes S^{\otimes N}\otimes C
+>  \succeq T^{\otimes N}\otimes C,
+> ```
+>
+> then
+>
+> ```math
+> h\ge\left(1+\frac{\delta}{f(S)}\right)^N.
+> ```
+>
+> In particular the negative instances above remain impossible with any returned catalyst and subexponential full-diagonal overhead.
+
+**Theorem** (Succinct hardness inside one grouping class) · `thm:succinct`
+
+> In polynomial time from $`\Phi`$ one can construct two tensor circuits whose outputs $`\widehat U_\Phi,\widehat V_\Phi`$ have identical formats and become linearly isomorphic after every proper grouping of the parties. Their unassisted conversion rate is one if $`\Phi`$ is unsatisfiable and strictly less than one if $`\Phi`$ is satisfiable. The circuits have $`O(n^2+n+m)`$ gates, up to encoding the variable indices.
+
+<sub>Also in `papers/tensor_order_complexity.tex`, not listed: 1 definition, 4 lemmas.</sub>
+
 ### asymptotic_sum_formula
 
 **The exact asymptotic sum formula for matrix multiplication — A curved-simplex duality for rectangular exponents, with applications to semisimple algebras, group-theoretic constructions and uniquely solvable puzzles** — [`paper/paper.tex`](packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex)
@@ -11294,6 +11494,38 @@ Package notes: [`README.md`](packages/theoretical-computer-science/exact_degree_
 
 <sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
 
+### exact_delta_network
+
+**Exact-budget feasibility in projected linear delta-matroid networks — A uniform deterministic $`2^{N^{o(1)}}`$ algorithm from quantitative permanent hardness** — [`paper.tex`](packages/theoretical-computer-science/exact_delta_network/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/exact_delta_network/README.md).
+
+**Theorem** (Exact-budget network theorem) · `thm:main`
+
+> Under (PIT), the following tasks admit one uniform deterministic algorithm with time $`T_B(N^{O(1)})=\exp\exp(O(\sqrt{\log N}\log\log(N+4)))`$, or $`T_A(N^{O(1)})`$ from the weaker input:
+>
+> **(i)** decide exact-budget feasibility of Definition \[def:network\];
+>
+> **(ii)** recover $`x`$ and local projection witnesses $`R_v`$ for any feasible budget;
+>
+> **(iii)** list the complete attainable subset of $`\Gamma`$, with one witness for each attainable element if requested.
+>
+> All these times equal $`2^{N^{o(1)}}`$. No bound on vertex degree, number of vertices, number of optional indices or graph treewidth is assumed. In addition all distinct satisfying edge assignments at a fixed budget can be enumerated with delay $`T_B(N^{O(1)})`$ (including first output and termination), or the corresponding $`T_A`$ bound.
+
+**Corollary** (Exact common independent sets and bases) · `cor:matroids`
+
+> Given two rational linear matroids on a common ground set of size $`d`$, an exact finite-abelian-group budget on selected elements, and optionally a required cardinality, one can decide and recover a common independent set or common basis deterministically at the time scale of Theorem \[thm:main\]. For polynomially bounded weights and any fixed number of integer budgets the time is $`2^{L^{o(1)}}`$.
+
+**Corollary** (Exact-budget delta-matroid matching) · `cor:dmm`
+
+> Let $`H`$ be any loopless graph and let a rational projected linear delta-matroid constrain the set of vertices covered by a matching. Given arbitrary labels in a finite abelian group for edge selection and for covered/uncovered vertex status, one can decide and find a matching satisfying the constraint with an exact prescribed total label, within the bound of Theorem \[thm:main\]. The same holds for multiple constraints on disjoint groups of vertices.
+
+**Proposition** (Explicit algebraic number fields)
+
+> Theorem \[thm:main\] remains true over a number field given as $`K=\mathbb Q[\alpha]`$ with a supplied monic irreducible $`f\in\mathbb Z[t]`$ and $`f(\alpha)=0`$, matrix entries given by rational coordinates in the power basis. The parameter $`L`$ includes the full field and entry encodings.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas.</sub>
+
 ### exact_parametric_stochastic_games
 
 **Exact Parametric Stochastic Games with Polynomial Delay — An output-sensitive continuation theorem from a polynomial-time game solver** — [`parametric_games.tex`](packages/theoretical-computer-science/exact_parametric_stochastic_games/parametric_games.tex)
@@ -11565,6 +11797,55 @@ Package notes: [`README.md`](packages/theoretical-computer-science/four_cycle_re
 > Under the same rectangular premise, for a permutation of length $`n`$, all 24 exact counts of order-isomorphic subsequences of length four can be computed deterministically in time $`O_\varepsilon(n^{\gamma_\star+\varepsilon})`$ in the word model.
 
 <sub>Also in `paper.tex`, not listed: 1 lemma, 1 remark.</sub>
+
+### gaussian_convolution_latency
+
+**The latency exponent of exact convolution — A fixed Gaussian kernel, causal inversion, and arbitrary batching** — [`paper.tex`](packages/theoretical-computer-science/gaussian_convolution_latency/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/gaussian_convolution_latency/README.md).
+
+**Theorem** (Uniform latency law) · `thm:main`
+
+> Assume the Fourier inputs in Section \[sec:inputs\]. There is an absolute $`c\gt 0`$ and, for every $`\epsilon\gt 0`$, a constant $`C_\epsilon`$ such that for all $`n\ge2`$, $`0\le d\lt n`$, $`J\ge1`$, and either sign,
+>
+> ```math
+> \begin{aligned}
+> S_\pm(n,d,J)&\ge cJn\bigl(\sqrt L+R\bigr),\\
+>  S_\pm(n,d,J)&\le C_\epsilon Jn\left(B^{1/2+\epsilon}
+>      +R[1+\log(2+R)]^{1+\epsilon}\right).
+> \end{aligned}
+> ```
+>
+> The constants are independent of $`n,d,J`$ and the choice of the transcendental $`a\in(0,1)`$. The upper bound works for any fixed length-$`n`$ convolution kernel, even without invertibility. Consequently, uniformly in $`d,J`$,
+>
+> ```math
+> S_\pm(n,d,J)=Jn(\sqrt L+R)L^{o(1)}.
+> ```
+>
+> The same logarithmic law holds for binary arithmetic straight-line circuits using $`+,-,\times,/`$, provided their rational expressions are defined on a nonempty open set and compute the exact filter there, with the same arrival/deadline restrictions.
+
+*Proof uses an imported input. Proved in sections on spectral obstruction, causal rank bound, upper bounds; assumes imported Fourier circuit results F1 (upper) and F2 (robust lower).*
+
+**Corollary** (Phase diagram) · `cor:phase`
+
+> For any sequence of delays with $`R=L^{\gamma+o(1)}`$, $`0\le\gamma\le1`$, the optimal logarithmic exponent above $`Jn`$ is $`\max\lbrace 1/2,\gamma\rbrace`$. In particular, every delay $`d=n^\delta`$ for fixed $`0\le\delta\lt 1`$ (rounded and truncated) has the zero-delay exponent $`1`$. The exponent falls to $`1/2`$ when $`\log(n/(d+1))\le L^{1/2+o(1)}`$.
+
+*Proof uses an imported input. Derived in the uniform asymptotic meaning paragraph from the main latency law, which assumes imported Fourier inputs F1 and F2.*
+
+**Theorem** (Robust Gaussian block obstruction) · `thm:robust`
+
+> For every $`m\ge2`$, every $`J\ge1`$, and every transcendental $`a`$, if
+>
+> ```math
+> A_m(a)^{\oplus J}\in\overline{\lbrace M+D+E:\ M\in\mathcal C_s(Jm),\
+>   \mathop{\mathrm{rank}} D\le\beta Jm,\ |\mathop{\mathrm{supp}} E|\le\eta Jm2^{\sqrt{\log m}/8}\rbrace }^{\rm Zar},
+> ```
+>
+> then $`s\ge c_0Jm\sqrt{\log m}`$. Here $`c_0,\beta,\eta`$ are the absolute constants from F2. For fixed $`m,J`$ this conclusion holds for all but finitely many complex parameters $`a`$, including all transcendental ones simultaneously: take the union of the exceptional sets over the finitely many nonnegative integers $`s\lt c_0Jm\sqrt{\log m}`$.
+
+*Proof uses an imported input. Proved via descent and transcendental specialization lemmas, but the conclusion invokes the imported robust Fourier lower bound F2.*
+
+<sub>Also in `paper.tex`, not listed: 7 lemmas.</sub>
 
 ### gaussian_inference_research
 
@@ -13164,6 +13445,122 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/normalizatio
 
 <sub>Also in `normalization_complexity.tex`, not listed: 1 definition, 3 lemmas, 1 remark.</sub>
 
+### online_matrix_latency_complexity
+
+**Preprocessing Cannot Defeat the Latency Cost of Exact Matrix Queries — Sharp streaming exponents, scalar readouts, and a rectangular latency transition** — [`paper.tex`](packages/theoretical-computer-science/online_matrix_latency_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/online_matrix_latency_complexity/README.md).
+
+**Theorem** (Finite causal transfer) · `thm:intro`
+
+> Fix an arity bound $`a\ge 2`$. For any correct deterministic $`C^2`$ scalar algorithm with the free preprocessing specified in Section \[sec:model\], there is an open dense set of joint inputs on which its post-preprocessing work $`T`$ for $`q`$ matrix–vector products satisfies
+>
+> ```math
+> T\ge \frac{\lfloor q/b\rfloor}{2a^2}R(m,k,b)
+>  \ge \frac{q}{4a^2b}\widetilde R(m,k,b).
+> ```
+>
+> An algorithm exists with work at most $`\lceil q/b\rceil D(m,k,b)`$ in the arithmetic-gate model, plus $`O(q(m+k))`$ if explicit query and output transfers are charged. The same conclusion up to absolute arity-dependent constants holds for scalar bilinear readouts $`x_t^\top A y_t`$ when gates are $`C^3`$.
+
+**Theorem** (Sharp streaming exponent) · `thm:exponents`
+
+> For fixed $`u,v\gt 0`$ and $`0\le\beta\le\alpha`$, let
+>
+> ```math
+> m=n^{u+o(1)},\quad k=n^{v+o(1)},\quad b=n^{\beta+o(1)},\quad q=n^{\alpha+o(1)},\qquad b\le q.
+> ```
+>
+> Conditional on \[eq:omega\], the optimum work, with arbitrary finite free smooth preprocessing and fixed arity bound, is
+>
+> ```math
+> T^*(m,k,b,q)=n^{\alpha+\Omega(u,v,\beta)-\beta+o(1)}.
+> ```
+>
+> This holds for exact vector outputs and scalar bilinear outputs (with $`C^3`$ rather than $`C^2`$ gates). The upper bound uses only scalar arithmetic after preprocessing. For $`u=v=1`$, the optimal amortized exponent is
+>
+> ```math
+> \gamma(\beta)=\begin{cases}2-\beta,&0\le\beta\le1/2,\\[2pt]1+1/(4\beta),&\beta\ge1/2.\end{cases}
+> ```
+
+**Theorem** (Positive-definite solves and Gaussian scores) · `thm:gauss`
+
+> Let $`n\ge2`$, $`0\lt \eta\lt 1`$, and let the symmetric matrix $`A`$ range over
+>
+> ```math
+> \mathcal U_{n,\eta}=\lbrace A=A^\top:\ \left\lVert A-I\right\rVert_2\lt \eta\rbrace .
+> ```
+>
+> For any fixed $`b,q`$, the following exact query tasks require $`\Omega_a((q/b) R(\lfloor n/2\rfloor,\lfloor n/2\rfloor,b))`$ online scalar work, even with free smooth preprocessing:
+>
+> **1\.** $`Ay`$ and $`A^{-1}y`$ (with $`C^2`$ gates);
+>
+> **2\.** $`y^\top Ay`$ and $`y^\top A^{-1}y`$ (with $`C^3`$ gates);
+>
+> **3\.** the centered Gaussian log density and density of covariance $`A`$ at $`y`$ (with $`C^3`$ gates).
+>
+> All admit matching exponent upper bounds under \[eq:omega\], given by \[eq:square\]. Constants in the lower bound do not depend on $`\eta`$, which may even shrink with $`n`$. Density evaluation uses the real exponential primitive; the log-density upper bound needs only arithmetic online, after its normalizer is precomputed.
+
+**Corollary** (Two latency thresholds) · `cor:threshold`
+
+> Conditional on the accepted exponent, input/output-size amortized exponent $`\max(u,v)`$ is achievable at a finite latency exponent precisely when $`u\ne v`$ and $`\beta\ge uv/|u-v|`$. In the square case $`u=v`$, every bounded polynomial latency retains a positive arithmetic exponent gap above input size. For $`u=v=1`$, the minimum latency exponent that allows per-query exponent at most $`1+\varepsilon`$, where $`0\lt \varepsilon\le1/2`$, is $`1/(4\varepsilon)`$, provided the stream is at least that long.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas.</sub>
+
+### optimal_matrix_powering
+
+**The optimal joint arithmetic exponent for raising a square matrix to an integer power** — [`matrix_powering.tex`](packages/theoretical-computer-science/optimal_matrix_powering/matrix_powering.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/optimal_matrix_powering/README.md).
+
+**Theorem** (Joint complexity law) · `main`
+
+> Under **MM** and **PM**, for each fixed field $`F`$ and every $`\epsilon\gt 0`$, for all $`n\ge1,k\ge2`$,
+>
+> ```math
+> \begin{aligned}
+> C_F(n,k)&\ge Q_F(n,k)\ge c(n^{9/4}+nL),\\
+>  C_F(n,k)&\le C_{F,\epsilon}\bigl(n^{9/4+\epsilon}+n(1+\log_2 n)^{1/2+\epsilon}L\bigr),\\
+>  Q_F(n,k)&\le C'_{F,\epsilon}\bigl(n^{9/4+\epsilon}+nL\bigr).
+> \end{aligned}
+> ```
+>
+> Here $`c\gt 0`$ is absolute and the upper-bound constants do not depend on $`k`$.
+
+*Proof uses an imported input. Lower and upper bounds proved in sections; premises MM (exponent 9/4, border rank) and PM (polynomial multiplication cost) are imported and stipulated.*
+
+**Proposition** (Border-rank transfer) · `transfer`
+
+> For every $`n\ge6`$, $`m=\lfloor n/3\rfloor`$ and $`k\ge2`$,
+>
+> ```math
+> Q_F(n,k)\ \ge\ \tfrac12\underline{\mathop{\mathrm{R}}}(T_m)\ \ge\ \tfrac12 m^{9/4}.
+> ```
+
+**Corollary** (Independent powers) · `scalar`
+
+> Every formal circuit for $`(x_1^k,\ldots,x_n^k)`$ has at least $`\lceil n\log_2 k\rceil`$ essential multiplication/division gates, in every characteristic.
+
+**Proposition** (Division-safe transfer to matrices) · `length`
+
+> For all $`n\ge1,k\ge2`$, $`Q_F(n,k)\ge\lceil n\log_2 k\rceil`$.
+
+**Corollary** (Power-length phase transition) · `phase`
+
+> Let $`k=k(n)\ge2`$, with $`L=n^{a+o(1)}`$ for some fixed $`a\ge0`$. Then
+>
+> ```math
+> \lim_{n\to\infty}\frac{\log C_F(n,k(n))}{\log n}
+>  =\max\left(\frac94,1+a\right).
+> ```
+>
+> The same limit holds for $`Q_F`$. For $`k=1`$ the arithmetic problem is trivial.
+
+**Proposition** (Evaluated finite-field upper bound) · `finite`
+
+> For fixed $`\mathbb F_q`$ and every evaluated $`A\in\mathbb F_q^{n\times n}`$, every positive power can be computed in $`O_{q,\epsilon}(n^{9/4+\epsilon})`$ field operations under **MM**, independently of the bit length of $`k`$, plus ordinary integer work to read $`k`$ and reduce it modulo $`D`$. No formal-circuit lower bound in $`L`$ is asserted for this model.
+
+<sub>Also in `matrix_powering.tex`, not listed: 3 lemmas.</sub>
+
 ### ordered_matrix_testing
 
 **Exponential Adaptivity Gaps in Ordered Matrix Property Testing — From rare forbidden copies to arbitrary nonadaptive queries** — [`paper.tex`](packages/theoretical-computer-science/ordered_matrix_testing/paper.tex)
@@ -13251,6 +13648,148 @@ Package notes: [`README.md`](packages/theoretical-computer-science/ordered_matri
 > For fixed soundness $`2/3`$, uniformly in $`L\ge1`$, the minimum worst-case number of queries on the promise problem is $`\Theta(h)`$ for adaptive randomized one-sided testers and $`\exp(\Theta(h))`$ for nonadaptive randomized one-sided testers.
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas, 2 remarks.</sub>
+
+### pauli_observable_complexity
+
+**The Exact Cost of Pauli Observables — A symplectic classification, a sharp $`9/8`$ law, and typical hardness for dense amplitude data** — [`paper.tex`](packages/theoretical-computer-science/pauli_observable_complexity/paper.tex)
+
+Package notes: [`README.txt`](packages/theoretical-computer-science/pauli_observable_complexity/README.txt).
+
+**Theorem** (Exact Pauli-family complexity) · `thm:main`
+
+> Accept the catalogued rectangular multiplication input of Section \[sec:inputs\]. Set
+>
+> ```math
+> L=n+e-r-s=q-r-s\ge0.
+> ```
+>
+> Then the optimal exponent for \[eq:gramtask\] and \[eq:bilineartask\] is
+>
+> ```math
+> \boxed{\quad E=s+\Omega(r,L,r)=
+>  \begin{cases}
+>   2r+s,&0\le L\le r/2,\\[2mm]
+>   q+\dfrac{r^2}{4L},&L\gt r/2.
+>  \end{cases}\quad}
+> ```
+>
+> The bilinear tensor is, unconditionally, isomorphic to
+>
+> ```math
+> T_H\simeq\bigoplus_{j=1}^{2^s}
+>  \mathop{\mathrm{MM}}(2^r,2^L,2^r).
+> ```
+>
+> Consequently its asymptotic rank is exactly $`2^E`$, and its ordinary rank and border rank are at least $`2^E`$.
+>
+> For every fixed arity bound $`a`$, the lower bound $`c_a2^E`$ also holds for finite computation trees whose scalar primitives are $`C^2`$ near their execution points and whose tests compare real scalar values. It holds when correctness is required on any nonempty open subset of the real amplitude space $`\mathbb R^{2DK}`$ for the Gram task, or $`\mathbb R^{4DK}`$ for its two-input bilinear companion.
+
+**Proposition** (Block reshaping) · `prop:reshape`
+
+> In canonical coordinates the map \[eq:bilineartask\] is related by invertible linear changes of its two input spaces and output space to $`t`$ independent products of a $`d\times mK`$ matrix by an $`mK\times d`$ matrix. The input changes are permutations; the output changes require $`O(nM)`$ operations.
+
+**Theorem** (Best and worst families at fixed output count) · `thm:frontier`
+
+> At fixed $`n,h`$, $`E`$ is nondecreasing in $`r`$ on \[eq:feasible\]. Its minimum is $`\max(n,h)`$, attained at $`r=\max(0,h-n)`$. Its maximum is attained at $`r_* =\lfloor h/2\rfloor`$, $`s_*=h\bmod2`$, with value
+>
+> ```math
+> E_{\max}(n,h)=
+>  \begin{cases}
+>  h,&3h\ge4n-1,\\[1mm]
+>  n+\dfrac{\lfloor h/2\rfloor^2}{4(n-\lceil h/2\rceil)},
+>        &3h\lt 4n-1.
+>  \end{cases}
+> ```
+>
+> If $`h/n\to\kappa\in[0,2]`$, the limiting minimum and maximum exponents in $`N=2^n`$ are
+>
+> ```math
+> \begin{aligned}
+> e_{\min}(\kappa)&=\max(1,\kappa),\\
+>  e_{\max}(\kappa)&=
+>  \begin{cases}
+>  1+\dfrac{\kappa^2}{8(2-\kappa)},&0\le\kappa\le4/3,\\[2mm]
+>  \kappa,&4/3\le\kappa\le2.
+>  \end{cases}
+> \end{aligned}
+> ```
+
+**Corollary** (Universal output-size transition) · `cor:transition`
+
+> For fixed pure-state parameters $`n,h`$, every $`h`$\-dimensional Pauli family has $`\widetilde R(T_H)=2^h`$ if and only if
+>
+> ```math
+> h\ge\left\lceil\frac{4n-1}{3}\right\rceil.
+> ```
+>
+> The sharp limiting threshold is therefore $`\kappa=4/3`$, or $`M=N^{4/3}`$ requested moments. Above it, every family has the output-size arithmetic exponent. Below it, some families have a strictly larger spectral exponent than output size.
+
+*Proof uses an imported input. Follows from the proved Pauli exponent formulas; paper states exponents under the accepted rectangular exponent input R.*
+
+**Theorem** (Input plus output complexity) · `thm:universal`
+
+> For every allowed $`n,e,r,s`$,
+>
+> ```math
+> \max(q,h)\le E\le\frac98\max(q,h).
+> ```
+>
+> Consequently, writing $`S_{\mathrm{io}}=2^q+2^h`$, every complete Pauli family admits exact computation with exponent at most $`9/8`$ in $`S_{\mathrm{io}}`$. No smaller universal exponent is possible under R. For nonzero size, equality in the upper inequality occurs exactly when $`s=0`$ and $`L=r\gt 0`$.
+
+**Theorem** (Typical complexity at fixed output count) · `thm:typical`
+
+> Fix $`n,e,h`$ with $`0\le h\le2n`$, and let $`E_{\max}`$ denote the largest value of \[eq:mainE\] at those parameters. If $`s=\dim\mathop{\mathrm{rad}}(H)`$ and $`s_*=h\bmod2`$, then
+>
+> ```math
+> 0\le E_{\max}-E(H)\le\frac{s-s_*}{8}\le\frac s8.
+> ```
+>
+> For uniform $`H`$ and every integer $`u\ge1`$,
+>
+> ```math
+> \Pr\lbrace E_{\max}-E(H)\ge u/8\rbrace
+>  \le\min\lbrace 1,16\,2^{-u(u-1)/2}\rbrace .
+> ```
+>
+> In particular, for pure states with $`h=n`$, with probability at least $`1-n^{-c}`$ for any fixed $`c\gt 0`$, the spectral rank is
+>
+> ```math
+> \widetilde R(T_H)\ge2^{9n/8-O_c(\sqrt{\log n})}.
+> ```
+
+**Theorem** (One-variable observable-algebra law) · `thm:general`
+
+> The bilinear tensor of this task is unconditionally
+>
+> ```math
+> T_{\mathcal A,K}\simeq\bigoplus_j\mathop{\mathrm{MM}}(d_j,Km_j,d_j).
+> ```
+>
+> Under S, writing $`b_j=Km_j`$, its exact asymptotic rank is
+>
+> ```math
+> \boxed{\quad
+>  \widetilde R(T_{\mathcal A,K})
+>  =\max_{0\le t\le1}\sum_j d_j^{1+t}b_j^{1-t^2}.
+>  \quad}
+> ```
+>
+> Let $`I=DK=\sum_jd_jb_j`$ and $`O=\sum_jd_j^2`$. Then
+>
+> ```math
+> \max(I,O)\le\widetilde R(T_{\mathcal A,K})\le\max(I,O)^{9/8}.
+> ```
+>
+> The exponent $`9/8`$ is sharp. Moreover,
+>
+> ```math
+> \widetilde R(T_{\mathcal A,K})=I
+>  \quad\Longleftrightarrow\quad
+>  d_j=1\ \hbox{for all }j
+>  \quad\Longleftrightarrow\quad\mathcal A\hbox{ is commutative}.
+> ```
+
+<sub>Also in `paper.tex`, not listed: 2 accepted inputs, 3 lemmas, 1 remark.</sub>
 
 ### persistent_triangle_research
 
@@ -15240,6 +15779,94 @@ Package notes: [`README.md`](packages/theoretical-computer-science/quota_factor_
 
 <sub>Also in `quota_factors.tex`, not listed: 6 lemmas, 1 remark.</sub>
 
+### random_access_space_2026-12-02
+
+**Random-access time in two-thirds-power space — A paging theorem for weighted-path evaluation, a dimension-free bound for multidimensional machines, and $`n^{3/2}`$ time lower bounds for linear space** — [`paper.tex`](packages/theoretical-computer-science/random_access_space_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/random_access_space_2026-12-02/README.md).
+
+**Theorem** (Paging theorem; Theorem \[thm:paging\]) · `thm:intro-paging`
+
+> Assume Input W. For a single-access machine with a paging of page width $`p`$ bits, record length $`\sigma=O(\mathop{\mathrm{polylog}} T)`$, and any $`d\ge\max\lbrace p,6\sigma\rbrace`$ and $`\widehat V\ge1`$, the outcome of a $`T`$\-step run that makes at most $`\widehat V`$ visits is computed in work space
+>
+> ```math
+> O\Bigl(\bigl(d+\sigma^{3/2}\,\widehat V\,d^{-1/2}\bigr)\mathop{\mathrm{polylog}} T\Bigr).
+> ```
+
+*Proof uses an imported input. Intro restatement of the paging theorem, proved in the section The paging theorem, but assuming the imported catalogue lemma Input W.*
+
+**Theorem** (Corollaries \[cor:hier\] and \[cor:explicit\]) · `thm:intro-lower`
+
+> Assume Input W. For every $`\varepsilon\gt 0`$, $`\mathsf{DSPACE}[n]\not\subseteq\mathsf{TIME}_{\mathrm{RAM}}[n^{3/2-\varepsilon}]`$, and the linear-space bounded halting problem $`U`$ of Section \[sec:lower\] is not in $`\mathsf{TIME}_{\mathrm{RAM}}[n^{3/2-\varepsilon}]`$. No machine with one head on one two-dimensional tape decides $`U`$ in time $`n^{2-\varepsilon}`$.
+
+*Proof uses an imported input. Restates the hierarchy and explicit-problem corollaries, both proved from the paging results, assuming the imported Input W.*
+
+**Theorem** (Paging theorem) · `thm:paging`
+
+> Assume Input W. Let $`\mathfrak M`$ be a single-access machine with a paging, and let $`C_0\ge1`$. There are a constant $`C`$ and a deterministic algorithm with the following property. Given $`x`$, a cap $`T\ge2`$ in binary, and integers $`d`$, $`\widehat V`$ with
+>
+> ```math
+> \max\lbrace p,6\sigma\rbrace \le d\le T^{C_0},\qquad 1\le\widehat V\le T,
+> ```
+>
+> the algorithm uses at most
+>
+> ```math
+> C\,\bigl(d+\sigma^{3/2}\,\widehat V\,d^{-1/2}\bigr)\log^{C}(T+2)
+> ```
+>
+> bits of work space and outputs either the $`T`$\-outcome $`c_T`$ or the symbol cap. It outputs $`c_T`$ whenever $`V(x,T)\le\widehat V`$. It never outputs a controller different from $`c_T`$.
+
+**Theorem** (Random access in two-thirds-power space) · `thm:ram`
+
+> Assume Input W. For every word RAM program $`\Pi`$ and every $`c\ge1`$ there is a constant $`C`$ such that, for every input $`x`$ of length $`n`$, every word length $`w`$ with $`n\lt 2^{w}`$ and every cap $`T\ge2`$ with $`2^{w}\le T^{c}`$, the outcome of $`\Pi`$ after $`T`$ steps can be computed in
+>
+> ```math
+> C\,T^{2/3}\log^{C}(T+2)
+> ```
+>
+> bits of work space.
+
+**Corollary** · `cor:ramclass`
+
+> Assume Input W. For every $`T(n)\ge n`$ and every $`L\in\mathsf{TIME}_{\mathrm{RAM}}[T]`$ there is a constant $`C`$ with $`L\in\mathsf{DSPACE}[T(n)^{2/3}\log^{C}T(n)]`$. No constructibility of $`T`$ is needed.
+
+**Corollary** (Pointer machines) · `cor:pointer`
+
+> Assume Input W. A storage modification machine in the sense of Schönhage \[Sch\], and likewise a Kolmogorov–Uspensky machine, that runs for $`T`$ steps on an input of length $`n\le T`$ can be simulated in space $`T^{2/3}\log^{C}(T+2)`$.
+
+**Theorem** (One head in dimension $`D`$) · `thm:single`
+
+> Assume Input W. Fix $`D\ge1`$ and a deterministic machine with one $`D`$\-dimensional work tape with one head and a fixed number of read-only input heads. There is a constant $`C`$ such that its state and head positions after $`T\ge2`$ steps on an input $`x`$ can be computed in space
+>
+> ```math
+> C\,T^{\frac{2D}{3D+2}}\log^{C}(T+2).
+> ```
+
+**Theorem** (Any heads, any tapes, any dimensions) · `thm:multi`
+
+> Assume Input W. Fix a deterministic machine with a fixed number of work tapes of arbitrary fixed dimensions, a fixed number of heads on each, and a fixed number of read-only input heads. Its state and head positions after $`T\ge2`$ steps on an input $`x`$ can be computed in space $`C\,T^{2/3}\log^{C}(T+2)`$, with $`C`$ depending only on the machine.
+
+**Corollary** (Linear space against random-access time) · `cor:hier`
+
+> Assume Input W. Let $`s(n)\ge n`$ be space-constructible. For every $`0\lt \varepsilon\le1/2`$,
+>
+> ```math
+> \mathsf{DSPACE}[s(n)]\not\subseteq\mathsf{TIME}_{\mathrm{RAM}}\bigl[s(n)^{3/2-\varepsilon}\bigr].
+> ```
+>
+> The same holds with $`\mathsf{TIME}_{\mathrm{RAM}}`$ replaced by the time classes of pointer machines and of the machines of Theorem \[thm:multi\]. For machines with one head on one $`D`$\-dimensional work tape the exponent $`3/2`$ can be replaced by $`(3D+2)/(2D)`$: this is $`5/2`$, $`2`$ and $`11/6`$ for $`D=1,2,3`$.
+
+**Corollary** (An explicit problem) · `cor:explicit`
+
+> Assume Input W. The language $`U`$ is in $`\mathsf{DSPACE}[n]`$, and for every $`\varepsilon\gt 0`$ it is not in $`\mathsf{TIME}_{\mathrm{RAM}}[n^{3/2-\varepsilon}]`$. No machine with one head on one two-dimensional work tape decides $`U`$ in time $`O(n^{2-\varepsilon})`$.
+
+**Corollary** (Branching programs) · `cor:bp`
+
+> Assume Input W. If $`f:\lbrace 0,1\rbrace ^{n}\to\lbrace 0,1\rbrace`$ is computed by a word RAM program within $`T(n)\ge n`$ steps, as in Corollary \[cor:ramclass\], then $`f`$ has branching programs of size $`2^{O(T(n)^{2/3}\log^{C}T(n))}`$. In particular every function in $`\mathsf{TIME}_{\mathrm{RAM}}[n^{3/2-\varepsilon}]`$ has branching programs of size $`2^{O(n^{1-\varepsilon/2})}`$.
+
+<sub>Also in `paper.tex`, not listed: 7 definitions, 1 input w, 7 lemmas, 3 remarks.</sub>
+
 ### rank_interaction_counting
 
 **Subexponential exact partition functions for low-rank interaction systems** — [`main.tex`](packages/theoretical-computer-science/rank_interaction_counting/main.tex)
@@ -16368,6 +16995,63 @@ Package notes: [`README.md`](packages/theoretical-computer-science/spectral_perm
 > Fix any rational $`r\gt 0`$. Exact permanent evaluation on rational inputs in $`\mathcal S_{m,r}`$ is #P-hard under polynomial-time Turing reductions. More precisely, one oracle evaluation at order $`8n`$, followed by polynomial-time rational arithmetic and integer square root, recovers the permanent of any $`n\times n`$ zero–one matrix, for all sufficiently large $`n`$. The rational oracle inputs have polynomial bit length.
 
 <sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
+### spin_hierarchy_research_2026-12-02
+
+**One weakly interacting spin model realizes the entire strict Valiant hierarchy — A width-preserving compiler, positive-field lower bounds, and deterministic approximation** — [`paper.tex`](packages/theoretical-computer-science/spin_hierarchy_research_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/spin_hierarchy_research_2026-12-02/README.md).
+
+**Theorem** (A single fixed interaction, three separations) · `thm:main`
+
+> Assume Input O below. There are polynomial-time constructible families of simple bipartite subcubic graphs $`H_n^{\mathrm{path}},H_n^{\mathrm{tree}},H_n^{\mathrm{grid}}`$, with $`n\le N=|V(H_n)|\le n^{O(1)}`$, such that:
+>
+> | Family | Exact upper class | Ordinary border lower bound |
+> | --- | --- | --- |
+> | Path | $`\mathsf{VBP}`$ | formula: $`N^{\Omega(\log\log N)}`$ |
+> | Tree | $`\mathsf{VP}`$ | ABP: $`N^{\Omega(\sqrt{\log\log N})}`$ |
+> | Grid | $`\mathsf{VNP}`$ | circuit: $`N^{\Omega((\log N)^{1/12})}`$ |
+>
+> For $`W=M`$, this holds over every field, with a characteristic-independent construction. For any fixed rational $`\lambda\gt 0`$ different from one, it holds for $`W=W_\lambda`$ over $`\mathbb R`$ and $`\mathbb C`$. More generally the soft-model compiler works over a field whenever $`\lambda\ne0,1,-1`$ (and the requisite constants are in the field). The two kinds of graph families may differ by subdivisions. The soft-model construction is independent of $`\lambda`$.
+>
+> For the path and tree witnesses, respectively, $`\mathop{\mathrm{pw}}(H_n)=O(\log n)`$ and $`\mathop{\mathrm{tw}}(H_n)=O(\log n)`$. For the grid witness, $`\mathop{\mathrm{tw}}(H_n)=O(n\log n)`$, yielding an exact evaluation circuit of size $`2^{O(n\log n)}\mathop{\mathrm{poly}}(N)`$ (not polynomial in $`n`$). The lower bounds continue to hold when exact division-free computation over $`\mathbb R`$ is required only on any nonempty open box of positive fields.
+
+**Theorem** (Positive fixed fields) · `thm:pinned`
+
+> Assume Input O and fix rational $`\lambda\gt 0`$, $`\lambda\ne1`$, and rational $`0\lt \eta\lt 1`$. There are explicit simple bipartite subcubic graphs (possibly disconnected), with all auxiliary fields fixed to rational numbers in $`(1-\eta,1+\eta)`$ of $`O_{\lambda,\eta}(\log N)`$ bits, for which the same three upper classes and lower bounds hold for the remaining-variable polynomials of $`W_\lambda`$. Each replicated block has one variable field for each valid local tensor-table entry, and no other variable fields. All variable fields may be restricted to $`(1-\eta,1+\eta)`$ for exact evaluation. The same statement over $`\mathbb R,\mathbb C`$ holds for the hard-core model. We do not claim that the pinned witness is connected or that every interpolation block is individually hard.
+
+*Proof uses an imported input. Proved in the pinning section by interpolation and disjoint union, resting on the accepted upstream Input O lower bounds.*
+
+**Theorem** (Approximation–exactness contrast) · `thm:fptas`
+
+> For any fixed rational $`1/9\lt \lambda\lt 9`$, and any simple subcubic graph with arbitrary positive rational fields, there is a deterministic FPTAS for $`P_{H,W_\lambda}`$. The running time is polynomial in the complete bit encoding and $`1/\varepsilon`$, for $`0\lt \varepsilon\lt 1`$. In particular, whenever $`\lambda\ne1`$ in this interval, the same polynomial families as in Theorems \[thm:main\] and \[thm:pinned\] have both the conditional superpolynomial lower bounds and unconditional efficient relative numerical approximation. The theorem is about exact arithmetic size versus approximate bit computation; it asserts no lower bound for relative approximation.
+
+**Theorem** (Width-preserving binary compiler) · `thm:compiler`
+
+> The above construction is uniform and gives a simple graph $`K`$ of maximum degree at most three and an affine substitution $`\phi`$ such that, identically over $`\mathbb Z`$,
+>
+> ```math
+> P_{K,M}(\phi(X))=S_{G,q}(X).
+> ```
+>
+> Writing $`d=|V(G)|`$, $`\Delta=\max_v\deg_G(v)`$, and $`b=1+\Delta\ell`$, the vertex count is $`O(d\,b\,(2q)^\Delta)`$, and the following width bounds hold:
+>
+> ```math
+> \mathop{\mathrm{tw}}(K)+1=O(b(\mathop{\mathrm{tw}}(G)+1)),\qquad
+>  \mathop{\mathrm{pw}}(K)+1=O(b(\mathop{\mathrm{pw}}(G)+1)).
+> ```
+>
+> The construction takes time polynomial in its explicit output size and the source description. Given a decomposition of $`G`$, the corresponding decompositions can be constructed explicitly with polynomial overhead.
+
+**Corollary** (Any nondegenerate positive symmetric two-spin interaction) · `cor:general`
+
+> Theorem \[thm:main\] holds over $`\mathbb R,\mathbb C`$ for any fixed real symmetric $`W=\left(\begin{smallmatrix}a&b\\b&c\end{smallmatrix}\right)`$ with $`a,b,c\gt 0`$ and $`ac\ne b^2`$. The positive-pinning and bit-complexity assertions also hold for rational such $`W`$, with the FPTAS range $`1/9\lt ac/b^2\lt 9`$.
+
+**Corollary** (Optional large-girth witnesses) · `cor:girth`
+
+> For every fixed rational $`0\lt \gamma\lt 1`$, the fully variable witnesses of Theorem \[thm:main\] can additionally be chosen with girth $`\Omega_\gamma(N^\gamma)`$ (forests have infinite girth), without changing the displayed asymptotic lower-bound forms or upper-class memberships. This claim does not impose the same girth exponent on the pinned witnesses.
+
+<sub>Also in `paper.tex`, not listed: 7 lemmas.</sub>
 
 ### subcubic_tensor_complexity_2026-12-02
 
@@ -17763,6 +18447,52 @@ Package notes: [`README.md`](packages/theoretical-computer-science/tree_tensor_a
 > Consequently the coordinatewise minimal elements of $`\mathcal E_T`$ are exactly the full edge simplex $`\lbrace \lambda\ge0:\sum_e\lambda_e=1\rbrace`$.
 
 <sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
+
+### treewidth_laplacian_research
+
+**A sharp treewidth law for exact Laplacian computation — Partition functions, inverse moments and marginal probabilities** — [`paper.tex`](packages/theoretical-computer-science/treewidth_laplacian_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/treewidth_laplacian_research/README.md).
+
+**Theorem** (Main law) · `thm:main`
+
+> Assume the matrix multiplication and direct-sum inputs in Section \[sec:input\]. For $`M=A`$ or $`M=B`$, each of the following tasks, separately, has worst-case arithmetic complexity between
+>
+> ```math
+> c\,n k^{5/4}\quad\text{and}\quad C_\varepsilon n k^{5/4+\varepsilon}(1+\log n)^{9/4+\varepsilon}
+> ```
+>
+> over connected graphs of treewidth at most $`k`$ (asymptotically, uniformly in $`n,k`$):
+>
+> **1\.** the scalar $`\det M`$;
+>
+> **2\.** the scalar $`\mathop{\mathrm{tr}}(M^{-p})`$, for any fixed positive integer $`p`$;
+>
+> **3\.** the complete vector $`((M^{-1})_{vv})_v`$ of inverse diagonal entries;
+>
+> **4\.** the complete vector $`(R_e(M))_{e\in E}`$ of edge resistances.
+>
+> The constant $`c\gt 0`$ may depend on the task and $`p`$, but not on $`n,k`$. The hard graphs can be chosen to have pathwidth at most $`k`$ and maximum degree at most $`k+2`$. The lower bounds hold when the independent weights range over $`(1-\rho,1+\rho)`$ for every fixed $`0\lt \rho\lt 1`$. The upper bound for pathwidth at most $`k`$ improves to $`O_\varepsilon(nk^{5/4+\varepsilon})`$.
+>
+> For $`M=A`$, one may even take $`\eta=\delta/[3(k+2)]`$ in the lower-bound family, giving $`I\preceq A\preceq(1+\delta)I`$ on the box of radius at most $`1/2`$, for any fixed $`\delta\gt 0`$. For the unshifted grounded matrix $`B`$ no such spectral conditioning assertion is made.
+
+*Proof uses an imported input. Proved by separator elimination and block-chain lower bound, assuming exact square exponent 9/4 and the asymptotic direct-sum formula.*
+
+**Corollary** (Partition functions and marginals) · `cor:prob`
+
+> The same law holds for each of the following tasks: the weighted spanning-tree partition function, the rooted spanning-forest partition function with unit root weights, the expected number of roots of the associated random rooted forest, its full vector of root-inclusion probabilities, and the full vector of edge-inclusion probabilities of either law. For spanning-tree edge probabilities only, the statement requires $`k\ge2`$; for $`k=1`$ all edges are bridges and their probabilities equal one. Each statement concerns the whole indicated vector or scalar, not an arbitrary single specified marginal.
+
+*Proof uses an imported input. Follows from matrix-tree and matrix-forest identities and the main law, which assumes the accepted exponent and direct-sum inputs.*
+
+**Proposition** (Pathwidth refinement) · `prop:path`
+
+> For a graph of pathwidth at most $`k`$, the determinant upper bound is $`O_\varepsilon(n k^{5/4+\varepsilon})`$.
+
+**Proposition** (Derivatives and inverse moments) · `prop:deriv`
+
+> The determinant algorithm, with the same asymptotic cost up to constants depending on a fixed $`p`$, computes all inverse diagonals, all edge resistances, and $`\mathop{\mathrm{tr}}(M^{-p})`$.
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
 
 ### universal_tensor_sources
 
