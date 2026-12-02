@@ -1,0 +1,72 @@
+% Optional standalone section for insertion before the bibliography of paper.tex.
+% Uses the macros and theorem environments declared in that file.
+\section{Functional limit for the entire field flag}\label{sec:functional}
+
+The scalar central limit theorem admits a pathwise strengthening. Let
+\[
+ \mathcal A_r(j/r)=\frac1{\sqrt r}\sum_{i=1}^jX_{r,i},\qquad 0\le j\le r,
+\]
+and interpolate linearly between consecutive points. Thus $\mathcal A_r$ is a random element of $C[0,1]$, with the uniform norm.
+
+\begin{theorem}[Whole-flag invariance principle]\label{thm:functional}
+Under the hypotheses of Theorem~\ref{thm:main},
+\[
+ \mathcal A_r\Longrightarrow\sqrt{3+2\sqrt2}\,\mathcal B
+ \qquad\text{in }C[0,1],
+\]
+where $\mathcal B$ is standard Brownian motion. This convergence holds for every sequence of nonsingular ambient quadratic forms and accepted arithmetic realizations.
+\end{theorem}
+
+\begin{proof}
+We first prove the corresponding functional theorem for the ideal coefficient process. With the innovations $Z_j$ of Lemma~\ref{lem:innovation}, their fair independent last linear coefficient gives
+\[
+ \E[Z_j^3\mid\mathcal F_{j-1}]=0.
+\]
+Furthermore $\E Z_j^4\le3/4$: conditional on the new $b$, addition of the linear form $b\cdot x$ preserves the uniform distribution of the preceding quadratic, so \eqref{eq:finitefourth}, applied to its Walsh sum, gives
+\[
+ \E Z_j^4=\frac14\bigl(3-2^{2-j}\bigr)\le\frac34.
+\]
+For $j=1$ the expression equals $1/4$, as it should. The innovations have conditional second moment $1/2$ and are orthogonal in $L^2$.
+
+Let $T_{m,h}=\sum_{j=m+1}^{m+h}Z_j$. Expanding a fourth power one step at a time and conditioning on the past makes the first- and third-order terms vanish. Since $\E T_{m,h}^2=h/2$, we obtain
+\[
+ \E T_{m,h}^4
+ \le\sum_{u=0}^{h-1}\left(3\frac u2+\frac34\right)
+ =\frac34h^2.
+\]
+Doob's $L^4$ maximal inequality consequently yields, with an absolute constant $C_1$,
+\begin{equation}\label{eq:blockmax}
+ \E\max_{0\le u\le h}|T_{m,u}|^4\le C_1h^2.
+\end{equation}
+This use of the inequality is elementary: for a martingale $M$ started at zero, first crossing a threshold $a$ gives $a\PP(\max|M|\ge a)\le\E(|M_h|\mathbf1_{\{\max|M|\ge a\}})$. Integrating in $a$ and applying H\"older proves $\E\max|M|^4\le(4/3)^4\E|M_h|^4$.
+
+Define $\mathcal Z_N(j/N)=N^{-1/2}\sum_{i=1}^jZ_i$ and interpolate. For fixed $0\le t_1<\cdots<t_s\le1$ and real $c_1,\ldots,c_s$, a linear combination of its grid values is $N^{-1/2}\sum_jw_{N,j}Z_j$, where $w_{N,j}=\sum_{a:j\le\lfloor Nt_a\rfloor}c_a$ are deterministic and uniformly bounded. The conditional Taylor expansion in Proposition~\ref{prop:idealCLT} now has deterministic second-order term $-w_{N,j}^2/(4N)$. Its total expected remainder is $O(N^{-1/2})$. Iterating therefore gives the characteristic-function limit
+\[
+ \exp\left[-\frac14\sum_{a,b}c_ac_b\min(t_a,t_b)\right].
+\]
+The interpolation correction tends to zero: by the fourth-moment bound and a union bound, $\max_{j\le N}|Z_j|/\sqrt N\to0$ in probability. Cram\'er--Wold therefore gives the finite-dimensional laws of $\mathcal B/\sqrt2$.
+
+For tightness, partition the grid into blocks of length $h=\lceil\delta N\rceil$. There are at most $2/\delta$ blocks for large $N$. By \eqref{eq:blockmax}, Markov's inequality and a union bound, the probability that the normalized innovation partial sum deviates by more than $\eta$ from the first point of any block is at most
+\[
+ \frac{C_2}{\eta^4\delta}\frac{h^2}{N^2}.
+\]
+An interval of length at most $\delta$ crosses at most three adjacent blocks; the same estimate, with a different absolute constant, bounds its oscillation. Taking $\limsup_{N\to\infty}$ and then $\delta\downarrow0$ proves tightness in $C[0,1]$. Thus $\mathcal Z_N\Longrightarrow\mathcal B/\sqrt2$.
+
+For the ideal rank observable, at every grid point the summation identity gives
+\[
+ (1-\rho)\frac1{\sqrt N}\sum_{i=1}^jW_i
+ =\mathcal Z_N(j/N)+\frac\rho{\sqrt N}(W_0-W_j).
+\]
+The error tends to zero uniformly in probability, since
+\[
+ \PP\left(\max_{0\le j\le N}|W_j|>\eta\sqrt N\right)
+ \le\frac{3(N+1)}{\eta^4N^2}\longrightarrow0.
+\]
+Linear interpolation preserves the uniform error bound. The ideal cumulative process therefore converges to $\sqrt{3+2\sqrt2}\,\mathcal B$; an overall sign does not change Brownian law.
+
+Finally return to the arithmetic flag. Delete its last $L_r=\lceil\log_2r\rceil$ increments, extending the shortened cumulative function constantly to time one. Theorem~\ref{thm:path} compares this whole shortened function with the corresponding ideal one in total variation by $O(r^{-1/2})$. The arithmetic deleted increments change the entire function in uniform norm by at most
+\[
+ \frac1{\sqrt r}\sum_{j=r-L_r+1}^r|X_{r,j}|,
+\]
+whose expectation is at most $\sqrt3L_r/\sqrt r\to0$, by \eqref{eq:twod}. The same deletion from the ideal function has expected uniform error at most $L_r/\sqrt r\to0$. The ideal functional limit and these comparisons prove the theorem.
+\end{proof}

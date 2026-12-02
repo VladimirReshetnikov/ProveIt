@@ -1,0 +1,895 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,graphicx,enumitem,fancyhdr,needspace}
+\usepackage{xcolor}
+\definecolor{navy}{RGB}{24,56,87}
+\usepackage[colorlinks=true,allcolors=navy]{hyperref}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Sharp curvature costs for matrix currents}
+\fancyhead[R]{\small December 2026}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathbb T}\newcommand{\F}{\mathcal F}
+\newcommand{\E}{\mathcal E}\newcommand{\Cl}{\mathsf C}
+\newcommand{\dd}{\,\mathrm d}\newcommand{\I}{I_m}
+\DeclareMathOperator{\tr}{tr}\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\sgn}{sgn}\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\numberwithin{equation}{section}
+\hypersetup{pdftitle={Sharp curvature costs and exact shell filling for noncommuting matrix currents},pdfauthor={AI-assisted research prepared for Vladimir Reshetnikov}}
+\title{Sharp curvature costs and exact shell filling\texorpdfstring{\\}{ }for noncommuting matrix currents}
+\author{AI-assisted research prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We solve a family of kinetic-energy minimization problems with prescribed
+constant matrix density and mutually noncommuting matrix currents on a flat
+torus. For Clifford generators $\Cl_1,\ldots,\Cl_d$, density $\rho I_m$,
+and currents $J_i=\rho a_i\Cl_i$, put $S=\sum_i|a_i|$.
+At occupations $0<\rho\le1$, the minimum lies between $m\rho S^2$ and
+$m\rho(S^2+\{S\}(1-\{S\}))$, equals $m\rho S$ for $S\le1$, and equals
+$m\rho S^2$ for integral $S$. The quadratic lower bound is exactly the
+usual local current cost plus the sum of trace absolute values of the
+constant connection's commutators; its coefficient is sharp.
+For isotropic currents $a_i=a$ we give an exact answer at every density:
+the matrix-valued constrained search reduces to a scalar moment problem
+on signed lattice radii, with explicit finite capacities. Every minimum
+has a filled interval of radii and at most two partially filled boundary
+shells. An attained two-parameter dual provides a certificate. In the
+dilute range the answer is the linear interpolation of $r^2$ on lattice
+radii, at $r=d|a|$. This yields an exact arithmetic correction and a
+factor-$d$ noncommutative energy cost at every lattice shell. All statements
+are proved here using Fourier analysis, finite-dimensional matrix algebra,
+and elementary convexity.
+\end{abstract}
+
+\section{The question inherited from the repository}
+
+The ProveIt note \emph{Sharp kinetic energy with matrix currents}
+\cite{repo} proves exact current elimination on the line: an optimal
+Hermitian connection can be removed by a unitary ordinary differential
+equation. It explicitly leaves periodic holonomy and higher-dimensional
+curvature for separate treatment. Its spectral input comes from the
+one-dimensional matrix Lieb--Thirring results cataloged in the repository's
+\texttt{web} family 262 \cite{web262}.
+
+Here we treat a concrete higher-dimensional class all the way to its exact
+constrained minimum. The density is constant and scalar in the internal
+space, but the currents in different spatial directions anticommute. Their
+charge currents vanish. Thus neither density gradients nor charge flow
+explain the additional energy. The obstruction is the incompatibility of
+the prescribed internal currents.
+
+Our conclusions do not require the imported Lieb--Thirring theorem: the
+new proofs are self-contained relative to standard Fourier and matrix
+analysis. The source note supplies the question and the connection
+interpretation. We do not transfer its sharp line constant to a torus or
+assert a general multidimensional Lieb--Thirring inequality.
+
+\subsection{Conventions and the variational problem}
+
+Let $d\ge2$ and use the torus
+\[
+ \T^d=(\R/2\pi\Z)^d,\qquad
+ \dd\mu(x)=(2\pi)^{-d}\dd x.
+\]
+The measure has total mass one; the orthonormal Fourier functions are
+$e_k(x)=e^{ik\cdot x}$, $k\in\Z^d$. The kinetic operator is $-\Delta$,
+so its Fourier energy is $|k|^2$. In particular, no physical prefactor
+$\hbar^2/(2M)$ is built into the formulas.
+
+Fix Hermitian matrices $\Cl_1,\ldots,\Cl_d\in M_m(\C)$ satisfying
+\begin{equation}\label{eq:clifford}
+ \Cl_i\Cl_j+\Cl_j\Cl_i=2\delta_{ij}\I.
+\end{equation}
+Any finite-dimensional representation is allowed; irreducibility is
+unnecessary. For $d=2$ or $3$ one may use Pauli matrices, with $m=2$.
+
+An admissible one-particle state is a positive trace-class operator
+$0\le\Gamma\le I$ on $L^2(\T^d,\mu;\C^m)$ with finite kinetic energy.
+Write
+\[
+ \Gamma=\sum_\ell\nu_\ell|\psi_\ell\rangle\langle\psi_\ell|,
+ \quad 0<\nu_\ell\le1,\quad \psi_\ell\in H^1,
+ \quad T(\Gamma)=\sum_\ell\nu_\ell\int|\nabla\psi_\ell|^2\dd\mu.
+\]
+Its density and Hermitian paramagnetic matrix currents are
+\begin{align}
+ R_\Gamma(x)&=\sum_\ell\nu_\ell\psi_\ell(x)\psi_\ell(x)^*,\label{eq:density}\\
+ J_{i,\Gamma}(x)&=\frac1{2i}\sum_\ell\nu_\ell
+ \bigl((\partial_i\psi_\ell)\psi_\ell^*
+          -\psi_\ell(\partial_i\psi_\ell)^*\bigr).\label{eq:current}
+\end{align}
+The density is integrable and the currents are integrable by
+Cauchy--Schwarz. Equalities of fields below hold almost everywhere.
+
+For $\rho>0$ and $a=(a_1,\ldots,a_d)\in\R^d$ define
+\begin{equation}\label{eq:functional}
+ \F_d(\rho,a)=\inf\{T(\Gamma):0\le\Gamma\le I,
+       \ R_\Gamma=\rho\I,\ J_{i,\Gamma}=\rho a_i\Cl_i\}.
+\end{equation}
+The trace of every feasible state is $m\rho$. This is an ensemble
+one-particle problem: fractional occupations and nonintegral particle
+number are allowed. We do not impose that $\Gamma$ be a projection.
+
+\section{Main results}
+
+\begin{theorem}[Sharp anisotropic bounds]\label{thm:anisotropic}
+Let $S=\sum_{i=1}^d|a_i|$ and $\theta=S-\lfloor S\rfloor$.
+For every $\rho>0$,
+\begin{equation}\label{eq:lowerall}
+ \F_d(\rho,a)\ge m\rho\max\{S^2,S\}.
+\end{equation}
+For $0<\rho\le1$ the constraint class is nonempty and
+\begin{equation}\label{eq:bounds}
+ \boxed{\quad m\rho S^2\le\F_d(\rho,a)
+       \le m\rho\bigl(S^2+\theta(1-\theta)\bigr).\quad}
+\end{equation}
+In particular the error above the quadratic lower bound is at most
+$m\rho/4$, independently of $d$, $a$, and the internal dimension except
+for the particle-number factor. Moreover,
+\begin{equation}\label{eq:exactaniso}
+ \F_d(\rho,a)=m\rho S\quad(0\le S\le1),\qquad
+ \F_d(\rho,a)=m\rho S^2\quad(S\in\Z_{\ge0}).
+\end{equation}
+The upper bounds and equalities are attained by explicit finite-rank
+states supported on coordinate-axis Fourier modes.
+\end{theorem}
+
+The first equality in \eqref{eq:exactaniso} is an exact small-current
+cusp. It is not a quadratic Taylor approximation. The bound
+$m\rho/4$ is itself sharp: any vector $a$ with $S=1/2$ attains it.
+All its components may be nonzero.
+
+\begin{corollary}[Sharp curvature cost in the constant Clifford class]
+\label{cor:curvature}
+Put $A_i=a_i\Cl_i$ and $F_{ij}=-i[A_i,A_j]$. For every feasible state,
+\begin{equation}\label{eq:curvature}
+ \boxed{\quad T(\Gamma)\ge
+   \rho\sum_i\tr A_i^2+
+   \rho\sum_{i<j}\tr|F_{ij}|=m\rho S^2.\quad}
+\end{equation}
+For $0<\rho\le1$ and integral $S$, equality is attained. Consequently
+neither the coefficient of the first term nor the coefficient of the
+curvature term can be increased uniformly while the other is kept fixed.
+\end{corollary}
+
+Here $|B|=(B^*B)^{1/2}$. This is an inequality for the specified constant
+Clifford connections; it is not asserted for arbitrary varying matrix
+connections. The local completion-of-squares current cost is precisely
+$\rho\sum_i\tr A_i^2$. Equation \eqref{eq:curvature} evaluates an
+additional, unavoidable cost beyond that pointwise calculation.
+
+For the exact isotropic result, let
+\[
+ \mathcal R_d=\{|k|:k\in\Z^d\},\qquad
+ \mathcal X_d=\mathcal R_d\cup(-\mathcal R_d),
+\]
+with each distinct radius listed once. Set
+\begin{equation}\label{eq:capacities}
+ c_0=1,\qquad c_s=c_{-s}=\frac{N_s}{2}\quad(s>0),\qquad
+ N_s=\#\{k\in\Z^d:|k|=s\}.
+\end{equation}
+The capacities are finite positive integers. Define the scalar problem
+\begin{equation}\label{eq:LP}
+ \E_d(\rho,r)=\min\left\{
+   \sum_{x\in\mathcal X_d}x^2n_x:
+   0\le n_x\le c_x,\quad
+   \sum_x n_x=\rho,\quad \sum_xxn_x=\rho r\right\}.
+\end{equation}
+The proof below establishes that the minimum exists and has finite support.
+
+\begin{theorem}[Exact answer at every density]\label{thm:allrho}
+For every $\rho>0$ and $a\in\R$,
+\begin{equation}\label{eq:allrho}
+ \boxed{\quad \F_d(\rho,(a,\ldots,a))
+                  =m\E_d(\rho,da).\quad}
+\end{equation}
+Every minimizer of the scalar problem fills all signed radii strictly
+between its smallest and largest occupied radii to capacity. Only its
+two boundary radii can be partially occupied. The exact dual formula is
+\begin{equation}\label{eq:dual}
+ \E_d(\rho,r)=\max_{\lambda,v\in\R}
+ \left\{\lambda\rho+v\rho r
+   -\sum_{x\in\mathcal X_d}c_x(\lambda+vx-x^2)_+\right\}.
+\end{equation}
+The sum is finite for every $(\lambda,v)$, and the maximum is attained.
+An optimal scalar filling yields an explicit finite-rank state attaining
+\eqref{eq:allrho} and the full matrix-valued constraints in
+\eqref{eq:functional}.
+\end{theorem}
+
+Let $\Phi_d:\R\to[0,\infty)$ be the continuous piecewise-linear
+function taking the value $x^2$ at each $x\in\mathcal X_d$, with linear
+interpolation between consecutive nodes. Its slopes increase, so it is
+convex; it is even.
+
+\begin{corollary}[The dilute shell law]\label{cor:dilute}
+For $0<\rho\le1$ and every $a\in\R$,
+\begin{equation}\label{eq:dilute}
+ \boxed{\quad \F_d(\rho,(a,\ldots,a))=m\rho\Phi_d(da).\quad}
+\end{equation}
+If $r=d|a|$ lies between consecutive nonnegative lattice radii $u<v$, then
+\begin{equation}\label{eq:chord}
+ \Phi_d(r)=(u+v)r-uv
+           =r^2+(r-u)(v-r).
+\end{equation}
+At a node $r\in\mathcal R_d$ the correction is zero. In particular,
+for $a\ne0$ with $d|a|\in\mathcal R_d$, the exact energy is $d$ times
+the pointwise current cost:
+\begin{equation}\label{eq:factor}
+ \F_d(\rho,(a,\ldots,a))=m\rho d^2a^2,
+ \qquad \rho\sum_i\tr A_i^2=m\rho d a^2.
+\end{equation}
+\end{corollary}
+
+\section{Fourier reduction without a symmetry assumption on the state}
+
+The following step ensures that the variational result is over all
+admissible states, not merely a chosen Fourier-diagonal subclass.
+
+\begin{lemma}[Translation averaging]\label{lem:fourier}
+For constant prescribed density and currents, every feasible state can
+be replaced by a translation-invariant feasible state of exactly the
+same kinetic energy. Such a state is specified by matrices
+$M_k\in M_m(\C)$ satisfying $0\le M_k\le\I$, and its fields and energy are
+\begin{equation}\label{eq:fourier}
+ R=\sum_kM_k,\qquad J_i=\sum_k k_iM_k,\qquad
+ T=\sum_k|k|^2\tr M_k.
+\end{equation}
+Conversely every such family with finite trace and energy defines an
+admissible state with those constant fields.
+\end{lemma}
+\begin{proof}
+Let $U_y\psi(x)=\psi(x+y)$ and average
+$\overline\Gamma=\int U_y\Gamma U_y^*\dd\mu(y)$.
+The integral exists in trace norm: translation is strongly continuous,
+and conjugation is trace-norm continuous on trace-class operators,
+first for finite-rank operators and then by approximation. The average
+is positive, bounded above by $I$, and has the same trace.
+
+The density and current definitions commute with this average in the
+weak sense, by their integrability and Fubini's theorem. Their translates
+average to the same fields when those fields are constant. To verify the
+energy identity without applying an unbounded operator inside the
+integral, use the bounded positive Fourier multiplier
+$\min\{|k|^2,L\}I_m$. It commutes with every $U_y$, hence has the same
+trace expectation in $\Gamma$ and $\overline\Gamma$. Monotone convergence
+as $L\to\infty$ gives equality of kinetic energies.
+
+Averaging kills the Fourier block from $k$ to $l$ unless $k=l$, since
+$\int e^{i(k-l)\cdot y}\dd\mu(y)=0$ for $k\ne l$. Thus
+$\overline\Gamma=\bigoplus_k M_k$ with $0\le M_k\le\I$.
+Diagonalize each finite matrix and use the resulting constant spinors
+multiplied by $e_k$. Formula \eqref{eq:fourier} follows directly from
+\eqref{eq:density}--\eqref{eq:current}. The current series converges
+absolutely in trace norm because
+\[
+ \sum_k |k|\tr M_k\le
+  \left(\sum_k\tr M_k\right)^{1/2}
+  \left(\sum_k|k|^2\tr M_k\right)^{1/2}.
+\]
+The same diagonal construction proves the converse.
+\end{proof}
+
+\section{A matrix moment inequality}
+
+For $b\in\R^d$ write $\Cl(b)=\sum_i b_i\Cl_i$.
+The Clifford relations immediately give
+\begin{equation}\label{eq:cliffordfacts}
+ \Cl(b)^2=|b|^2\I,\qquad \norm{\Cl(b)}=|b|,\qquad
+ \tr\Cl_i=0,\quad \tr(\Cl_i\Cl_j)=m\delta_{ij}.
+\end{equation}
+For the trace assertion, conjugate $\Cl_i$ by any $\Cl_j$ with $j\ne i$.
+The mixed trace assertion follows by cyclicity and anticommutation.
+For $b\ne0$ the eigenvalues of $\Cl(b)$ are $\pm|b|$, each of
+multiplicity $m/2$.
+
+\begin{lemma}[Clifford expectations lie in a ball]\label{lem:ball}
+If $M\ge0$ and $\tr M>0$, the real vector
+$b_i=\tr(\Cl_iM)/\tr M$ satisfies $|b|\le1$.
+\end{lemma}
+\begin{proof}
+For every unit $u$, $u\cdot b=\tr(\Cl(u)M)/\tr M\le1$ by
+\eqref{eq:cliffordfacts}. Taking the supremum over $u$ proves the claim.
+\end{proof}
+
+\begin{proposition}[Nuclear-norm form]\label{prop:nuclear}
+More generally, let $\Cl_1,\ldots,\Cl_q$ be Hermitian Clifford
+generators, and suppose the constant currents in $d$ spatial dimensions
+are
+\[
+ J_i=\rho\sum_{\alpha=1}^q C_{i\alpha}\Cl_\alpha,
+ \qquad R=\rho\I,
+\]
+where $C$ is a real $d\times q$ matrix and the generators are traceless
+with $\tr(\Cl_\alpha\Cl_\beta)=m\delta_{\alpha\beta}$.
+Then every feasible state satisfies
+\begin{equation}\label{eq:nuclear}
+ T(\Gamma)\ge m\rho\norm C_*^2,
+\end{equation}
+where $\norm C_*$ is the sum of singular values. On the present torus,
+also $T(\Gamma)\ge m\rho\norm C_*$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:fourier}, work with the Fourier blocks $M_k$.
+Set $p_k=\tr M_k/(m\rho)$, omitting zero-weight indices; then
+$\sum_kp_k=1$. Let $b_k\in\R^q$ be the vector from
+Lemma~\ref{lem:ball}. The current constraints imply
+\[
+ \sum_kp_k k b_k^{\mathsf T}=C.
+\]
+Choose a real $d\times q$ matrix $B$ of operator norm at most one with
+$\tr(B^{\mathsf T}C)=\norm C_*$. Existence follows by taking the polar
+factor in a singular-value decomposition. Therefore
+\[
+ \norm C_*=
+ \sum_kp_k\langle B^{\mathsf T}k,b_k\rangle
+ \le\sum_kp_k|k|.
+\]
+Cauchy--Schwarz gives
+$\sum p_k|k|^2\ge(\sum p_k|k|)^2\ge\norm C_*^2$.
+Also $|k|^2\ge|k|$ for every integer lattice point, including zero.
+Multiplication by $m\rho$ proves both assertions.
+\end{proof}
+
+In the diagonal case $C=\operatorname{diag}(a_1,\ldots,a_d)$,
+its nuclear norm is $S=\sum_i|a_i|$. This proves
+\eqref{eq:lowerall}. The argument uses the full matrix current; its
+charge trace is zero for all the states prescribed in this paper.
+
+\section{Finite-rank extremizers and the curvature identity}
+
+\begin{proof}[Proof of Theorem~\ref{thm:anisotropic}]
+The lower bounds follow from Proposition~\ref{prop:nuclear}. Assume
+$0<\rho\le1$. If $S=0$, take $M_0=\rho\I$ and all other blocks zero;
+this has zero energy. Henceforth $S>0$. Put
+$q_i=|a_i|/S$ and choose $\varepsilon_i=\sgn a_i$ when $a_i\ne0$;
+choose $\varepsilon_i=1$ otherwise. For each positive integer $K$, define
+\begin{equation}\label{eq:axisstate}
+ B^{(K)}_{\pm K e_i}=\frac{\rho q_i}{2}
+                        (\I\pm\varepsilon_i\Cl_i),
+ \qquad B^{(K)}_k=0\ \text{elsewhere}.
+\end{equation}
+Every block has eigenvalues $0$ and $\rho q_i\le1$. The sums in
+\eqref{eq:fourier} are
+\[
+ R=\rho\I,\qquad J_i=\rho Kq_i\varepsilon_i\Cl_i,
+ \qquad T=m\rho K^2.
+\]
+For $K=0$ use the zero-mode state $B^{(0)}_0=\rho\I$.
+
+Let $K=\lfloor S\rfloor$ and $\theta=S-K$. The convex combination
+\begin{equation}\label{eq:mixaxes}
+ M_k=(1-\theta)B^{(K)}_k+\theta B^{(K+1)}_k
+\end{equation}
+remains between zero and $I$. Its current is
+$\rho((1-\theta)K+\theta(K+1))q_i\varepsilon_i\Cl_i
+=\rho a_i\Cl_i$, including when $K=0$. Its energy equals
+\[
+ m\rho\bigl((1-\theta)K^2+\theta(K+1)^2\bigr)
+       =m\rho\bigl(S^2+\theta(1-\theta)\bigr).
+\]
+This proves the upper bound. If $S\le1$, it is $m\rho S$ and meets
+the second lower bound. If $S$ is integral, it meets the quadratic
+lower bound. All states constructed have finite Fourier support.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:curvature}]
+For $i\ne j$, the matrix $-i\Cl_i\Cl_j$ is Hermitian and squares to
+$I_m$. Consequently
+\[
+ F_{ij}=-2ia_i a_j\Cl_i\Cl_j,
+ \qquad |F_{ij}|=2|a_i a_j|\I.
+\]
+It follows that
+\[
+ \rho\sum_i\tr A_i^2+\rho\sum_{i<j}\tr|F_{ij}|
+ =m\rho\left(\sum_i a_i^2+2\sum_{i<j}|a_i a_j|\right)
+ =m\rho S^2.
+\]
+The lower bound and equality cases follow from
+Theorem~\ref{thm:anisotropic}. To prove coefficient sharpness, use an
+integer $S>0$ with only one nonzero $a_i$ for the first coefficient,
+and use at least two nonzero $a_i$ with integer $S$ for the curvature
+coefficient.
+\end{proof}
+
+\subsection{Why the pointwise current optimizer cannot be integrated away}
+
+The source note \cite{repo} uses the symmetric multiplication map
+$\mathcal S_R(A)=(RA+AR)/2$. In our constant scalar density,
+$\mathcal S_R^{-1}(J_i)=a_i\Cl_i=A_i$, and its pointwise quadratic
+penalty is
+\[
+ \sum_i\tr(RA_i^2)=m\rho\sum_i a_i^2.
+\]
+A unitary field satisfying $\partial_iU=iA_iU$ for every $i$ would
+have commuting mixed derivatives. For constant $A_i$, this forces
+$[A_i,A_j]U=0$. If $a_i a_j\ne0$ in the Clifford class, the commutator
+is invertible, so no such unitary field exists even locally. This is
+an integrability obstruction, independent of periodic holonomy.
+
+Our theorem evaluates an energy consequence of that obstruction.
+For equal nonzero magnitudes, the leading quadratic cost is multiplied
+by $d$. In the small-current region a further torus effect makes the
+exact energy linear in $S$.
+
+\section{Exact reduction to signed lattice radii}
+
+For $s>0$, write $\Sigma_s=\{k\in\Z^d:|k|=s\}$. Signed coordinate
+permutations preserve $\Sigma_s$. Hence
+\begin{equation}\label{eq:shellmoments}
+ \sum_{k\in\Sigma_s}k_i=0,\qquad
+ \sum_{k\in\Sigma_s}k_i k_j
+       =\frac{N_s s^2}{d}\delta_{ij}.
+\end{equation}
+The off-diagonal sums vanish by a coordinate sign change; the diagonal
+sums agree by permutation, and their sum is $N_s s^2$.
+For every nonzero lattice vector, its signed-permutation orbit contains
+at least $2d$ points, so
+\begin{equation}\label{eq:shellcapacity}
+ N_s\ge2d,\qquad c_{\pm s}=N_s/2\ge d.
+\end{equation}
+If a vector has $j$ nonzero coordinates, its orbit has at least
+$2^j\binom dj$ points, by sign choices and support locations. This is
+at least $2d$, since
+$2^j\binom dj/(2d)=(2^{j-1}/j)\binom{d-1}{j-1}\ge1$.
+
+For $k\ne0$, define the helicity projections
+\begin{equation}\label{eq:helicity}
+ P_\pm(k)=\frac12\bigl(\I\pm\Cl(k/|k|)\bigr).
+\end{equation}
+They are complementary rank-$m/2$ orthogonal projections.
+
+\begin{lemma}[Exact moment map and exact converse]\label{lem:LPmap}
+Suppose $M_k$ satisfy the isotropic constraints
+$\sum M_k=\rho I_m$ and $\sum k_iM_k=\rho a\Cl_i$.
+Set
+\begin{equation}\label{eq:nfromM}
+ n_0=\frac{\tr M_0}{m},\qquad
+ n_{\pm s}=\frac1m\sum_{k\in\Sigma_s}\tr(P_\pm(k)M_k).
+\end{equation}
+Then $(n_x)$ is feasible for \eqref{eq:LP} at $r=da$, and
+$T=m\sum_xx^2n_x$.
+Conversely, every feasible scalar family with finite energy is realized
+by the blocks
+\begin{equation}\label{eq:inversemap}
+ M_0=n_0\I,\qquad
+ M_k=\frac{2n_s}{N_s}P_+(k)+
+     \frac{2n_{-s}}{N_s}P_-(k)\quad(k\in\Sigma_s).
+\end{equation}
+These blocks satisfy the full isotropic matrix constraints, not only
+their scalar contractions.
+\end{lemma}
+\begin{proof}
+Positivity gives $n_x\ge0$. Since $0\le M_k\le I_m$,
+$\tr(P_\pm(k)M_k)\le m/2$, which gives the capacity constraints.
+Their sum is $\sum_k\tr M_k/m=\rho$. Moreover,
+\begin{align*}
+ \sum_{s>0}s(n_s-n_{-s})
+ &=\frac1m\sum_{k\ne0}\tr(\Cl(k)M_k)\\
+ &=\frac1m\sum_i\tr\left(\Cl_i\sum_k k_iM_k\right)
+ =\rho da.
+\end{align*}
+The energy identity follows because $P_++P_-=I_m$.
+
+Conversely the eigenvalues in \eqref{eq:inversemap} are
+$2n_s/N_s$ and $2n_{-s}/N_s$, both in $[0,1]$; the zero-mode
+block is allowed because $n_0\le1$. Expanding the projections and
+using \eqref{eq:shellmoments} gives
+\begin{align*}
+ \sum_{k\in\Sigma_s}M_k&=(n_s+n_{-s})\I,\\
+ \sum_{k\in\Sigma_s}k_iM_k
+   &=\frac{s(n_s-n_{-s})}{d}\Cl_i.
+\end{align*}
+Summation gives exactly the prescribed density and currents.
+The energy and trace are finite, so Lemma~\ref{lem:fourier} supplies
+the state.
+\end{proof}
+
+Notice that the forward map retains just two scalar moments and shell
+capacities. The converse is what makes this a solution of the full
+matrix problem. A lower bound obtained by taking traces alone would
+not suffice without this realization.
+
+\section{Existence, filled intervals, and finite dual certificates}
+
+We prove the scalar assertions in a form that also explains how to
+compute the answer. The nodes of $\mathcal X_d$ are discrete, locally
+finite, and unbounded in both directions. Their capacities are bounded
+below by one.
+
+\begin{lemma}[Existence and finite support]\label{lem:existence}
+For every $\rho>0$ and $r\in\R$, the feasible set in
+\eqref{eq:LP} contains a finite-support family. Its energy minimum is
+attained, and every minimizing family has finite support.
+\end{lemma}
+\begin{proof}
+Choose finitely many positive nodes larger than $|r|+1$ whose total
+capacity is at least $\rho$, and place mass $\rho$ on them without
+exceeding capacities. Its mean exceeds $r$. Repeat on negative nodes
+to obtain a mean less than $r$. A convex combination of the two
+families has mass $\rho$ and mean $r$, and obeys all capacities. Thus
+there is a finite feasible energy $E_0$.
+
+Take a minimizing sequence of energies at most $E_0+1$. By a diagonal
+subsequence on the countable node set, every occupation converges.
+The limiting occupations remain in their capacity intervals. For
+$R>0$, uniformly along the sequence,
+\[
+ \sum_{|x|>R} n_x\le\frac{E_0+1}{R^2},\qquad
+ \sum_{|x|>R}|x|n_x\le\frac{E_0+1}{R}.
+\]
+Thus both the total mass and its first moment pass to the limit.
+Fatou's lemma makes the limiting energy at most the infimum, hence
+equal to it.
+
+The following exchange is strict. If $x<y<z$, both $n_x,n_z>0$,
+and $n_y<c_y$, increase $n_y$ by a small $\epsilon>0$ and decrease
+$n_x,n_z$ respectively by
+\[
+ \epsilon\frac{z-y}{z-x},\qquad
+ \epsilon\frac{y-x}{z-x}.
+\]
+All constraints are preserved for sufficiently small $\epsilon$.
+The energy change is $-\epsilon(y-x)(z-y)<0$.
+
+If a minimizer had support unbounded above, fix an occupied node $x$.
+There is a node $y>x$ with unused capacity, since the total mass is
+finite and infinitely many capacities are at least one. There would
+then be an occupied $z>y$, contradicting the strict exchange.
+The same argument below bounds the support from below. Local
+finiteness of the node set proves finite support.
+\end{proof}
+
+\begin{lemma}[Interval structure and attained dual]\label{lem:dual}
+Let $L$ and $U$ be the smallest and largest occupied nodes of a
+minimizer. Every node strictly between them is filled to capacity.
+If $L<U$, a dual maximizer is
+\begin{equation}\label{eq:dualslope}
+ v=L+U,\qquad\lambda=-LU.
+\end{equation}
+If $L=U$, use $v=2L$, $\lambda=-L^2$.
+\end{lemma}
+\begin{proof}
+The exchange in Lemma~\ref{lem:existence} shows that each interior
+node is full. For any real $\lambda,v$ and feasible $n$,
+\begin{align*}
+ \sum_xx^2n_x
+ &=\lambda\rho+v\rho r+
+       \sum_x(x^2-\lambda-vx)n_x\\
+ &\ge\lambda\rho+v\rho r-
+       \sum_xc_x(\lambda+vx-x^2)_+.
+\end{align*}
+Only finitely many positive parts are nonzero, because $x^2-vx-\lambda$
+is positive for all sufficiently large $|x|$.
+For \eqref{eq:dualslope},
+\[
+ x^2-\lambda-vx=(x-L)(x-U).
+\]
+It is negative precisely at interior nodes, where occupations equal
+capacity; it is zero at the two boundary nodes and positive outside,
+where occupations are zero. The dual inequality is therefore an
+equality. If $L=U$, the reduced cost is $(x-L)^2$ and the same
+conclusion holds. This proves both strong duality and dual attainment
+without an infinite-dimensional separation theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:allrho}]
+Lemma~\ref{lem:fourier} reduces the original problem to Fourier
+blocks without changing the infimum. Lemma~\ref{lem:LPmap} gives
+matching forward and converse reductions to the scalar problem.
+Lemmas~\ref{lem:existence} and \ref{lem:dual} prove existence,
+finite support, interval structure, and the dual formula. Applying
+\eqref{eq:inversemap} to a scalar minimizer gives a finite-rank
+matrix state attaining the original minimum.
+\end{proof}
+
+\subsection{A direct evaluation procedure}
+
+For a proposed pair of boundary nodes $L<U$, let
+\[
+ M=\rho-\sum_{L<x<U}c_x,\qquad
+ B=\rho r-\sum_{L<x<U}xc_x.
+\]
+The required boundary occupations are necessarily
+\begin{equation}\label{eq:endpointsolve}
+ n_L=\frac{UM-B}{U-L},\qquad
+ n_U=\frac{B-LM}{U-L}.
+\end{equation}
+If they lie in $[0,c_L]$ and $[0,c_U]$, the filled interval together
+with these endpoints is feasible and is already optimal, certified
+by \eqref{eq:dualslope}. Singleton candidates need only
+$r=L$ and $\rho\le c_L$.
+
+Enumerating finite pairs of nodes until one passes these tests
+terminates by the existence theorem. This is an exact evaluation
+scheme, not an asserted uniform polynomial-time algorithm. For
+rational data the finite formulas involve algebraic numbers and can
+be checked with exact real-algebraic comparisons. The supplied code
+also compares this interval method with a numerical linear program
+on finite test ranges; those numerical comparisons are validation,
+not part of the proof.
+
+\section{The arithmetic shell law and its equality conditions}
+
+\begin{proof}[Proof of Corollary~\ref{cor:dilute}]
+Since $\Phi_d$ is convex and agrees with $x^2$ on all the nodes,
+any feasible scalar family satisfies Jensen's inequality
+\begin{equation}\label{eq:jensen}
+ \sum_xx^2n_x=\rho\sum_x\frac{n_x}{\rho}\Phi_d(x)
+                 \ge\rho\Phi_d\left(\sum_x\frac{n_x}{\rho}x\right)
+                 =\rho\Phi_d(r).
+\end{equation}
+For $r$ between consecutive nodes $u<v$, set
+\[
+ n_u=\rho\frac{v-r}{v-u},\qquad
+ n_v=\rho\frac{r-u}{v-u},
+\]
+and all other occupations to zero. When $0<\rho\le1$, both are
+within capacity because every capacity is at least one. At a node,
+put all mass there. This attains \eqref{eq:jensen}. The inverse
+map \eqref{eq:inversemap} gives the physical state. The formula
+\eqref{eq:chord} is the secant line of the parabola, and
+\eqref{eq:factor} follows by comparing $r^2=d^2a^2$ with the
+local current term.
+\end{proof}
+
+\begin{proposition}[Exact capacity criterion beyond the dilute range]
+\label{prop:capacitycriterion}
+For any $\rho>0$, equality
+$\E_d(\rho,r)=\rho\Phi_d(r)$ holds if and only if the two
+interpolating occupations at the consecutive nodes bracketing $r$
+fit their capacities. At a node $r$, the condition is $\rho\le c_r$.
+If the capacity condition fails, the inequality is strict.
+\end{proposition}
+\begin{proof}
+The secant line through consecutive nodes $u<v$ lies below $x^2$
+at every node, with equality only at $u,v$. Equality in the
+resulting expectation inequality forces support on those two nodes;
+the mass and mean then force the displayed interpolating weights.
+At a node the adjacent slopes are strictly different. A supporting
+line with slope strictly between them touches only that node,
+forcing all mass there. The minimizing scalar state exists, so
+failure of the required capacity prevents equality and gives a
+strict gap.
+\end{proof}
+
+\begin{proposition}[Translation-invariant dilute minimizers]
+\label{prop:minimizers}
+Assume $0<\rho\le1$ and $a>0$, and put $r=da$. If $u<r<v$ are
+consecutive nonnegative lattice radii, a feasible Fourier-diagonal
+state is minimizing if and only if:
+\begin{enumerate}
+ \item it has no modes outside the radii $u,v$;
+ \item each nonzero block at a nonzero radius is supported in
+       $\operatorname{Ran}P_+(k)$;
+ \item its total normalized traces on the two radii are
+       $\rho(v-r)/(v-u)$ and $\rho(r-u)/(v-u)$.
+\end{enumerate}
+At $r\in\mathcal R_d\setminus\{0\}$, only that shell is present,
+with positive helicity. At $a=0$, the unique feasible minimizing
+state is $M_0=\rho I_m$. For $a<0$, replace positive by negative
+helicity and use $|r|$. The statement describes Fourier-diagonal
+minimizers; it does not assert that every minimizer before averaging
+is translation invariant.
+\end{proposition}
+\begin{proof}
+The scalar equality conditions in Proposition~\ref{prop:capacitycriterion}
+force the listed radii and prohibit the negative signed radius.
+If $M\ge0$ and $\tr(P_-M)=0$, then
+$\|M^{1/2}P_-\|_{\mathrm{HS}}^2=0$, so $MP_-=P_-M=0$.
+Thus a zero negative-helicity occupation forces each block to be
+supported in the positive-helicity space. The converse follows
+because the stated occupations yield the chord energy. The original
+feasibility requirements include the full matrix density and currents;
+the three listed properties are added to them, not a replacement for
+them. At zero energy only the $k=0$ block can be nonzero, and density
+fixes that block.
+\end{proof}
+
+\section{Examples and consequences}
+
+\subsection{Two internal states in three spatial dimensions}
+
+Take $d=3$, $m=2$, the three Pauli matrices, and $a=1/3$. With
+$0<\rho\le1$, define six nonzero Fourier blocks
+\begin{equation}\label{eq:pauliexample}
+ M_{\pm e_i}=\frac{\rho}{6}(I_2\pm\sigma_i),\qquad i=1,2,3.
+\end{equation}
+Their nonzero eigenvalue is $\rho/3$. Their total density is
+$\rho I_2$, and $J_i=\rho\sigma_i/3$. Every charge current is zero.
+Their total kinetic energy is $2\rho$, and the theorem proves that
+no admissible state with those fields can do better. The pointwise
+current cost is only $2\rho/3$; the missing $4\rho/3$ equals
+$\rho\sum_{i<j}\tr|-i[A_i,A_j]|$.
+
+The example uses smooth plane waves and a constant density, so its gap
+cannot be attributed to a singularity or a density-gradient term.
+
+\subsection{A square-root arithmetic interval}
+
+In two dimensions the first positive radii are
+$1,\sqrt2,2,\sqrt5,\sqrt8,3,\sqrt{10},\ldots$.
+For $1\le2|a|\le\sqrt2$,
+\[
+ \F_2(\rho,(a,a))=
+  2\rho\bigl(2(1+\sqrt2)|a|-\sqrt2\bigr)
+ \qquad(m=2,\ 0<\rho\le1).
+\]
+At $2|a|=1$ and $\sqrt2$ the value meets the lower quadratic curve;
+between them its exact excess is
+$2\rho(2|a|-1)(\sqrt2-2|a|)$.
+Only the adjacent shells are needed, regardless of the number of modes
+available elsewhere in the lattice.
+
+\subsection{Fermi capacity can change the active shells}
+
+Let $d=2$ and $r=0$. The zero mode has capacity one per internal
+component. For $1\le\rho\le5$, an optimal scalar filling has
+\[
+ n_0=1,\qquad n_{1}=n_{-1}=\frac{\rho-1}{2},
+ \qquad \E_2(\rho,0)=\rho-1.
+\]
+Indeed $c_{\pm1}=2$, and the dual pair $(\lambda,v)=(1,0)$ certifies
+the energy. This is the ordinary zero-current filling threshold within
+the same exact theorem. Beyond these densities further signed shells
+must be occupied. The capacity-free interpolation alone would miss
+this effect.
+
+\subsection{A dimension-independent lattice correction}
+
+The coordinate-axis construction shows that, for arbitrary anisotropic
+currents in the dilute range, every lattice effect above the sharp
+quadratic current bound is bounded by one quarter of the particle
+number. This remains true when $S$ and the curvature cost are arbitrarily
+large. The isotropic theorem refines that bound by using every available
+lattice radius instead of only integer axis radii.
+
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=.94\linewidth]{figures/shell_law.pdf}
+ \caption{Exact dilute isotropic energy divided by particle number,
+ $\Phi_d(r)$, and its excess above $r^2$. The broken lines use all lattice
+ radii in dimensions two and three. The lower quadratic current cost
+ $r^2/d$ omits a factor of $d$ at shell nodes. These figures illustrate
+ the exact formulas; the proof does not depend on numerical plotting.}
+ \label{fig:shell}
+\end{figure}
+
+\section{Scope, provenance, and verification}
+
+\subsection{Relation to prior work}
+
+Non-Abelian gauge potentials, matrix currents, and current-dependent
+functionals have an established literature. Abedinpour, Vignale, and
+Tokatly \cite{AVT} develop gauge-invariant spin-current density-functional
+theory using invariant vorticity. We credit that framework and the
+source repository's explicit one-dimensional constrained-search identity
+\cite{repo}; neither the connection interpretation nor completing a
+square is claimed as new. Helicity branches of isotropic Weyl-coupled
+ideal gases are also established objects; see \cite{weyl}. The spectral
+splitting used in \eqref{eq:helicity} is elementary and not a novelty
+claim.
+
+The proposed contribution is the combined exact constrained-search
+solution: the anisotropic sharp curvature cost with its finite-rank
+extremizers and exact cusp, the reduction of every-density isotropic
+matrix constraints to the capacitated signed-radius problem, the
+constructive converse preserving all matrix constraints, and the exact
+lattice-shell interpolation and capacity criterion. The predecessor
+\cite{repo} does not contain these multidimensional periodic results.
+The inspected package index contains no second matrix-current treatment.
+Targeted searches did not locate the displayed formulas. This is a
+bounded novelty assessment, not a certification of historical priority
+or a claim to have resolved a famous open problem.
+
+\subsection{What the theorems do and do not assume}
+
+All results concern a flat torus with normalized measure, constant scalar
+matrix density, and the specified Clifford current class. The nuclear
+bound in Proposition~\ref{prop:nuclear} covers a larger coefficient
+matrix, but its exact attainment is not claimed for arbitrary rotated
+coefficient matrices on a fixed integer lattice. Fractional occupations
+are part of the variational class. The every-density theorem is exact
+for isotropic currents; the anisotropic theorem gives sharp bounds and
+specified exact parameter regions. No thermodynamic-limit density or
+many-body interacting assertion is made.
+
+No new result in this paper is claimed to be formally verified in Lean.
+The proofs do not assume the truth of the source family's sharp spectral
+theorem, though the development was motivated by its downstream
+matrix-current note. This distinction makes the dependency boundary
+explicit.
+
+\subsection{Reproducible checks}
+
+The accompanying program \texttt{checks/verify.py} checks Clifford
+relations, lattice-shell first and second moments, explicit axis
+extremizers, shell reconstruction of the full matrix constraints,
+occupation bounds, scalar interval fillings against independent linear
+programming, and primal--dual equality. Exact symbolic or rational
+checks are identified separately from floating-point checks in the
+recorded output. Finite checks support indexing and normalization;
+the proofs above establish the universal statements.
+
+\subsection{Source snapshot}
+
+The repository was read at commit
+\begin{center}\small
+\texttt{54e62a54e3b73b6327180eac349e94d11398c9e8}.
+\end{center}
+The precise source paths, Git blob identifiers, search scope, and proof
+status are recorded in the accompanying provenance files. The source
+manuscripts are linked rather than redistributed.
+
+\appendix
+\section{Scaling and a formalization route}
+
+If instead the torus has side length $L$ and normalized measure, its
+Fourier momenta are $h k$, where $h=2\pi/L$. For physical prescribed
+currents $J_i=\rho a_i\Cl_i$, every displayed unit-torus minimum
+transforms as
+\[
+ \F_{d,L}(\rho,a)=h^2\F_{d,2\pi}(\rho,a/h).
+\]
+Thus the dilute anisotropic error bound becomes $m\rho h^2/4$.
+Here $m\rho$ remains the total particle number. Sending $L\to\infty$
+with this normalization fixed sends the physical particle density to
+zero; the formula should not be described as a fixed-density
+thermodynamic limit.
+
+A proof-assistant implementation can separate four modules. First,
+finite-dimensional Clifford algebra proves
+\eqref{eq:cliffordfacts}, the ball lemma, and the helicity projectors.
+Second, a countable moment-problem module proves existence by tightness,
+the three-point exchange, and its quadratic dual certificate. Third,
+a lattice-shell module proves the exact integer identities
+\eqref{eq:shellmoments}. Finally, a Hilbert-space module establishes
+translation averaging and the Fourier trace formulas. The forward and
+inverse moment maps then connect the modules. This is a plan for future
+formalization, not executable Lean code disguised as a completed proof.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{repo}
+ProveIt research collection,
+\emph{Sharp kinetic energy with matrix currents: Exact current
+elimination, singular densities, and equality cases in one dimension},
+December 1, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/packages/numerical_hardness_and_spin_currents_2026-12-01/nonabelian_spin_current.tex}{Pinned source manuscript}.
+
+\bibitem{web262}
+ProveIt web catalog, OpenAI family 262,
+\emph{Sharp finite-matrix Lieb--Thirring inequalities and all equality cases}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/web/openai/mathematical-physics/262-sharp-finite-matrix-lieb-thirring}{Pinned web catalog}; upstream OpenAI snapshot
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+
+\bibitem{AVT}
+S.~H.~Abedinpour, G.~Vignale, and I.~V.~Tokatly,
+\emph{Gauge-invariant formulation of spin-current-density functional theory},
+Physical Review B \textbf{81} (2010), 125123.
+\href{https://doi.org/10.1103/PhysRevB.81.125123}{doi:10.1103/PhysRevB.81.125123};
+\href{https://arxiv.org/abs/0902.0374}{arXiv:0902.0374}.
+
+\bibitem{weyl}
+R.~Gupta, G.~S.~Singh, and J.~Bosse,
+\emph{Weyl spin-orbit-coupling-induced interactions in uniform and trapped
+atomic quantum fluids}, Physical Review A \textbf{88} (2013), 053607.
+\href{https://doi.org/10.1103/PhysRevA.88.053607}{doi:10.1103/PhysRevA.88.053607};
+\href{https://arxiv.org/abs/1310.5180}{arXiv:1310.5180}.
+\end{thebibliography}
+\end{document}

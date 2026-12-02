@@ -1,0 +1,725 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}\newcommand{\NN}{\mathbb N}
+\newcommand{\dd}{\,\mathrm d}\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ind}{\mathbf1}\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\Var}{\operatorname{Var}}\newcommand{\PD}{\operatorname{PD}}
+\newcommand{\supp}{\operatorname{supp}}
+\title{A Brownian record law at the collision threshold\\
+\large Exact-scale renewal envelopes and an exponential law for exploding density energy}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a random probability measure obtained by assigning independent finite-valued digits to a random stick-breaking sequence. Earlier results in the ProveIt theorem collection describe Gaussian collision fluctuations below a threshold, the existence of square-integrable densities above it, and their heavy tails. We resolve the fluctuation law at the threshold and its transition window.
+
+The central estimate is pathwise and holds at every scale: the logarithm of the collision probability, after removal of the ambient one-dimensional decay, differs by only $O(\log t)$ from the running maximum of a renewal walk. At criticality this gives a functional limit to the running maximum of Brownian motion, hence a half-normal one-time law. For parameters within $\theta/\sqrt T$ of criticality the complete limiting process is the running maximum of Brownian motion with drift. The argument works for all contraction laws with bounded density, not only uniform contractions.
+
+For uniform contractions we also prove a distinct infinite-scale statement. As the collision entropy decreases to its threshold from above, if $Z_\varepsilon$ is the squared $L^2$ norm of the random density and the entropy excess is $\varepsilon$, then $\varepsilon\log Z_\varepsilon$ converges to an exponential random variable of rate two. Thus typical density energy diverges on an exponential scale in the inverse distance to criticality. At the critical parameter itself the measure has a density in every $L^p$, $1\le p<2$, and has none in $L^2$. All new implications are proved below; the precise source inputs and novelty boundary are recorded explicitly.
+\end{abstract}
+
+\section{The result and what it adds}
+\label{sec:intro}
+
+Fix a finite alphabet $A\subset[0,1]$ containing at least two points and a probability vector $w=(w_b)_{b\in A}$ with at least two positive entries. If $U_1,U_2,\ldots$ are independent contractions in $(0,1)$, put
+\[
+ R_0=1,\qquad R_n=\prod_{i=1}^nU_i,\qquad
+ B_i=R_{i-1}(1-U_i).
+\]
+The $B_i$ are the successive pieces of a broken unit stick. Independently choose digits $\xi_i$ with law $w$, and condition on the complete sequence $U$:
+\begin{equation}\label{eq:measure}
+ \mu_{w,U}=\Law\left(\sum_{i\ge1}B_i\xi_i\,\middle|\,U\right).
+\end{equation}
+Two independent digit strings in the same environment define the collision mass
+\begin{equation}\label{eq:collision}
+ F_{w,U}(t)=(\mu_{w,U}\otimes\mu_{w,U})
+             \{(x,y):|x-y|<e^{-t}\},\qquad t\ge0.
+\end{equation}
+The environment is shared by the two samples. Every logarithm in this paper is natural. We write
+\begin{equation}\label{eq:parameters}
+ a(w)=\sum_{b\in A}w_b^2,\qquad h(w)=-\log a(w),\qquad
+ Y_i=-\log U_i,\qquad S_n=\sum_{i=1}^nY_i,
+\end{equation}
+with $S_0=0$, and
+\[
+ N(t)=\max\{n\ge0:S_n\le t\}.
+\]
+The quantity $h$ is the second R\'enyi entropy of one digit. The inverse renewal clock $N$ counts how many stick breaks occur before the residual stick becomes smaller than $e^{-t}$.
+
+Except where uniform contractions are specifically required, assume that $U_1$ has a density $\rho$ satisfying
+\begin{equation}\label{eq:bounded-density}
+ 0\le\rho(u)\le L<\infty\qquad(0<u<1).
+\end{equation}
+Then $\PP(Y_1>y)\le Le^{-y}$, so
+\[
+ 0<\mu:=\EE Y_1<\infty,\qquad
+ 0<\sigma^2:=\Var(Y_1)<\infty.
+\]
+The variance is positive because a bounded-density distribution cannot be concentrated at a point. The strong law gives $S_n/n\to\mu$, $R_n\to0$, and $\sum_iB_i=1$ almost surely; the measure in \eqref{eq:measure} is supported on $[0,1]$.
+
+\subsection{A single envelope for all entropy regimes}
+
+Define the nondecreasing continuous function
+\begin{equation}\label{eq:maximum}
+ M_h(t)=\sup_{0\le s\le t}\{s-hN(s)\}.
+\end{equation}
+The walk inside the supremum rises at speed one between renewals and jumps down by $h$ at a renewal. Taking the running supremum removes these downward jumps. In particular $M_h$ is 1-Lipschitz and $M_h(0)=0$.
+
+\begin{theorem}[Pathwise record envelope]\label{thm:envelope}
+Assume \eqref{eq:bounded-density} and fix a finite digit law as above. Almost surely there is a finite random constant $C_U$ such that, simultaneously for every real $t\ge0$,
+\begin{equation}\label{eq:envelope}
+ -h-\log2\ \le\ \log F_{w,U}(t)+t-M_h(t)
+       \ \le\ C_U+5\log(2+t).
+\end{equation}
+The same conclusion holds simultaneously for any prescribed countable collection of finite digit laws, with constants allowed to depend on the law. The constants are not asserted uniform over arbitrary uncountable families.
+\end{theorem}
+
+The error in \eqref{eq:envelope} is much smaller than the $\sqrt t$ critical fluctuations. The estimate also explains why the boundary differs from the Gaussian phase: collisions are selected by the largest prefix advantage encountered anywhere before the observation scale, not just by the renewal count at the endpoint.
+
+\subsection{Critical and near-critical functional laws}
+
+Let $B$ denote standard Brownian motion. All functional convergence below holds on every fixed compact time interval $[0,K]$ in the Skorokhod $J_1$ topology. All the limiting processes have continuous paths. We use strict collision balls so that $F(t)$ and its logarithm are right-continuous with left limits.
+
+\begin{theorem}[Brownian records at the threshold]\label{thm:critical}
+Under the assumptions of Theorem~\ref{thm:envelope}, suppose $h=\mu$. Then
+\begin{equation}\label{eq:critical-fclt}
+ \left(\frac{\log F_{w,U}(Tu)+Tu}{\sqrt T}\right)_{0\le u\le K}
+ \ \Longrightarrow\ 
+ \left(\frac{\sigma}{\sqrt\mu}\sup_{0\le v\le u}B(v)\right)_{0\le u\le K}.
+\end{equation}
+For $u>0$ the right side at time $u$ has the law
+$\frac{\sigma}{\sqrt\mu}\sqrt u\,|G|$, where $G$ is standard normal. In addition, almost surely,
+\begin{equation}\label{eq:diverge}
+ e^tF_{w,U}(t)\longrightarrow\infty,
+ \qquad \frac{\log F_{w,U}(t)}t\longrightarrow-1,
+\end{equation}
+and
+\begin{equation}\label{eq:lil}
+ \limsup_{t\to\infty}
+ \frac{\log F_{w,U}(t)+t}{\sqrt{2t\log\log t}}
+       =\frac{\sigma}{\sqrt\mu}.
+\end{equation}
+The measure has correlation dimension one and Hausdorff dimension one, and it has no $L^2$ density.
+\end{theorem}
+
+The nonnegative limit in \eqref{eq:critical-fclt} is the \emph{running maximum} of Brownian motion. Its one-time law is half-normal; its entire path law is not that of $|B(u)|$.
+
+\begin{theorem}[The full critical window]\label{thm:window}
+Keep one finite alphabet $A\subset[0,1]$ and the contraction law fixed. Let $w^{(n)}$ be any deterministic sequence of nondegenerate probability vectors on $A$, and write $h_n=-\log\sum_b(w_b^{(n)})^2$. Suppose
+\begin{equation}\label{eq:window}
+ \sqrt n\,(h_n-\mu)\longrightarrow\theta\in\RR.
+\end{equation}
+No convergence or smooth dependence of the vectors themselves is needed. Put $F_n(t)=F_{w^{(n)},U}(t)$. Then
+\begin{equation}\label{eq:window-fclt}
+ \left(\frac{\log F_n(nu)+nu}{\sqrt n}\right)_{0\le u\le K}
+ \ \Longrightarrow\
+ \left(\sup_{0\le v\le u}
+       \left\{\frac{\sigma}{\sqrt\mu}B(v)-\frac\theta\mu v\right\}
+       \right)_{0\le u\le K}.
+\end{equation}
+For $u>0$, set $\nu=\sigma/\sqrt\mu$ and $d=\theta/\mu$. The distribution function at time $u$, for $x\ge0$, is
+\begin{equation}\label{eq:window-cdf}
+ \Phi\left(\frac{x+du}{\nu\sqrt u}\right)
+ -\exp\left(-\frac{2dx}{\nu^2}\right)
+  \Phi\left(\frac{du-x}{\nu\sqrt u}\right),
+\end{equation}
+where $\Phi$ is the standard normal distribution function.
+\end{theorem}
+
+The critical window has width $T^{-1/2}$ in collision entropy at resolution $e^{-T}$. The same environment drives all digit laws. Thus joint limits for any finite list of triangular laws use one common Brownian motion, with the appropriate drift in each coordinate.
+
+\subsection{A separate infinite-scale transition}
+
+For uniform $U_i$, one has $\mu=\sigma^2=1$. On a fixed finite alphabet choose any family of probability vectors $w^{(\varepsilon)}$ with
+\begin{equation}\label{eq:energy-param}
+ -\log\sum_b(w_b^{(\varepsilon)})^2=1+\varepsilon,
+ \qquad \varepsilon>0.
+\end{equation}
+The assertions below are made along any such family for which $\varepsilon\downarrow0$; no regularity of the family is needed. Square-integrable densities exist in this regime, as will also follow from Section~\ref{sec:regularity}. Write
+\[
+ Z_\varepsilon=\norm{f_{\varepsilon,U}}_2^2.
+\]
+
+\begin{theorem}[Exponential blowup law]\label{thm:energy}
+Under uniform contractions and \eqref{eq:energy-param},
+\begin{equation}\label{eq:energy-limit}
+ \varepsilon\log Z_\varepsilon
+       \ \Longrightarrow\ \operatorname{Exp}(2).
+\end{equation}
+Equivalently, for every $x>0$,
+\[
+ \lim_{\varepsilon\downarrow0}
+       \PP\{Z_\varepsilon>\exp(x/\varepsilon)\}=e^{-2x}.
+\]
+If $q_\alpha(\varepsilon)$ is any standard lower $\alpha$-quantile of $Z_\varepsilon$, $0<\alpha<1$, then
+\begin{equation}\label{eq:quantiles}
+ \varepsilon\log q_\alpha(\varepsilon)
+       \longrightarrow-\tfrac12\log(1-\alpha).
+\end{equation}
+In particular the median density energy has logarithm asymptotic to $(\log2)/(2\varepsilon)$.
+The convergence is uniform over weights on the fixed alphabet. More precisely, if $\delta$ is its least separation and $0<\varepsilon\le1/8$, then
+\begin{equation}\label{eq:energy-rate}
+ \sup_{x\in\RR}\left|\PP\{\varepsilon\log Z_\varepsilon\le x\}
+                   -\PP\{\operatorname{Exp}(2)\le x\}\right|
+ \le 2\varepsilon\log(16\varepsilon^{-7})
+             +\left(8+\frac{\pi^2}{12\delta}\right)\varepsilon.
+\end{equation}
+In particular the Kolmogorov distance is $O_\delta(\varepsilon\log(1/\varepsilon))$.
+\end{theorem}
+
+This theorem takes the infinite-resolution density norm first and then approaches the entropy threshold. It is not obtained by exchanging the two limits in Theorem~\ref{thm:window}. Its proof controls the entire infinite renewal expansion and is given independently in Section~\ref{sec:energy}.
+
+\section{Exact-exponent transversality}
+\label{sec:transversality}
+
+Let $\xi_i'$ be an independent copy of the digits and put $C_i=\xi_i-\xi_i'$. Then $\PP(C_i=0)=a$. The least separation of the full alphabet is
+\[
+ \delta=\min\{|b-c|:b,c\in A,\ b\ne c\}>0.
+\]
+Even when some weights vanish, every possible nonzero difference has magnitude at least $\delta$. Let $C_j^*$ have the difference-digit law conditioned to be nonzero. Let $X_U^{(j+1)}$ be the normalized difference series strictly after position $j$. It is in $[-1,1]$ and depends only on future environment coordinates and future digits. Define
+\begin{equation}\label{eq:H}
+ H_{j,w,U}(r)=\PP_C\left(
+ |(1-U_j)C_j^*+U_j X_U^{(j+1)}|<r\,\middle|\,U\right).
+\end{equation}
+The digit $C_j^*$ and the tail digits are independent. We suppress $w$ when it is fixed.
+
+\begin{lemma}[Uniform annealed small-ball estimate]\label{lem:Hmean}
+There is a finite constant $C$, depending only on $L$ and $\delta$, such that
+\begin{equation}\label{eq:Hmean}
+ \EE H_{j,w,U}(r)\le C\min(1,r)
+ \qquad(j\ge1,\ r>0),
+\end{equation}
+uniformly over all nondegenerate weight vectors on the fixed alphabet.
+\end{lemma}
+\begin{proof}
+Fix a nonzero difference $v$ and a tail value $z\in[-1,1]$. Reverse their signs if necessary so $v\ge\delta$. For $r<\delta/2$, if $z>v/2$, then $(1-u)v+uz>r$ throughout $(0,1)$. Otherwise the affine function of $u$ has slope of absolute value at least $v/2\ge\delta/2$. The inverse image of $(-r,r)$ is therefore an interval of length at most $4r/\delta$. Its probability under a density bounded by $L$ is at most $4Lr/\delta$. The bound one covers larger $r$ after increasing $C$. Averaging first over the independent current environment coordinate $U_j$, then over the tail and digits, proves the result. The argument depends on the minimum separation, not on the weights.
+\end{proof}
+
+The following step retains the exponent one, which is lost by using a fixed negative moment of order less than one. This is the point that permits the critical theorem.
+
+\begin{lemma}[A polynomial envelope at the exact exponent]\label{lem:grid}
+For a fixed digit law there is, almost surely, $K_U<\infty$ such that
+\begin{equation}\label{eq:grid}
+ H_{j,U}(r)\le K_U(j+1)^2\bigl(1+\log(1/r)\bigr)^2r
+ \qquad(j\ge1,\ 0<r\le1).
+\end{equation}
+For any prescribed sequence of laws $w^{(n)}$ on one fixed alphabet, a single almost-sure finite $K_U$ gives
+\begin{equation}\label{eq:triangular-grid}
+ H_{j,w^{(n)},U}(r)\le
+ K_U(n+1)^2(j+1)^2\bigl(1+\log(1/r)\bigr)^2r
+\end{equation}
+for every $n,j\ge1$ and $0<r\le1$.
+\end{lemma}
+\begin{proof}
+For integers $j\ge1$ and $m\ge0$, Markov's inequality and \eqref{eq:Hmean} give
+\[
+ \PP\left\{H_{j,U}(e^{-m})>
+       (j+1)^2(m+1)^2e^{-m}\right\}
+ \le\frac C{(j+1)^2(m+1)^2}.
+\]
+The sum over both indices is finite. By the first Borel--Cantelli lemma only finitely many inequalities fail. Each failing ratio is finite, so their maximum can be absorbed into a finite random constant. For an arbitrary $0<r\le1$, choose $m=\lfloor\log(1/r)\rfloor$. Then $r\le e^{-m}\le er$, and monotonicity of $H_j$ extends the bound to $r$ at an absolute multiplicative cost. For the second assertion insert $(n+1)^2$ in the threshold and sum also over $n$. The uniformity in \eqref{eq:Hmean} is exactly what makes this summation valid. No independence among any of these events is required.
+\end{proof}
+
+\section{The pathwise record envelope}
+\label{sec:envelope-proof}
+
+\begin{lemma}[Prefix and first-mismatch identities]\label{lem:prefix}
+For every $t\ge0$,
+\begin{equation}\label{eq:decomp}
+ F_{w,U}(t)=(1-a)\sum_{j=0}^\infty
+                         a^jH_{j+1,w,U}(e^{S_j-t}).
+\end{equation}
+Also, for every integer $n\ge0$,
+\begin{equation}\label{eq:prefix}
+ F_{w,U}(t)\ge\tfrac12
+                \exp\{-hn-(t-S_n)_+\}.
+\end{equation}
+In particular $F_{w,U}(t)>0$ for every finite $t$.
+\end{lemma}
+\begin{proof}
+The event that two digit sequences first disagree at position $j+1$ has probability $(1-a)a^j$. Their difference after removing the common prefix is $R_j$ times the random variable in \eqref{eq:H}. The event of agreeing forever has probability zero, proving \eqref{eq:decomp}.
+
+For every probability measure $\nu$ on $[0,1]$ and $0<r\le1$, partition $[0,1]$ into $m=\lfloor1/r\rfloor+1$ intervals of diameter strictly less than $r$, using half-open intervals except at the final endpoint. If their masses are $p_1,\ldots,p_m$, then
+\[
+ (\nu\otimes\nu)\{|x-y|<r\}\ge\sum_{i=1}^mp_i^2
+ \ge\frac1m\ge\frac r2.
+\]
+For $r>1$ the collision mass is one. Force the first $n$ digit pairs to agree, an event of probability $a^n$. The remaining samples are supported in an interval of length $R_n$. Apply the distribution-free bound at radius $r=e^{S_n-t}$ to get \eqref{eq:prefix}. Positivity also follows by forcing the first $N(t)+1$ pairs to agree: their residual difference has magnitude at most $R_{N(t)+1}<e^{-t}$.
+\end{proof}
+
+\begin{lemma}[Renewal record identity]\label{lem:record}
+For every $h>0$ and $t\ge0$,
+\begin{equation}\label{eq:record-identity}
+ \max_{n\ge0}\{\min(t,S_n)-hn\}
+       =\max\{0,M_h(t)-h\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $m=N(t)$. On each interval between renewal times, $s-hN(s)$ increases linearly. Its supremum over $[0,t]$ is therefore
+\[
+ M_h(t)=\max\left\{0,\,t-hm,\,
+                \max_{1\le n\le m}(S_n-h(n-1))\right\}.
+\]
+The values immediately before a renewal are allowed as suprema even though the process has a downward jump at that time. On the other side, the maximum over $n>m$ is attained at $n=m+1$ and equals $t-h(m+1)$. The maximum over $0\le n\le m$ is $\max(0,\max_{1\le n\le m}(S_n-hn))$. Comparing these finite expressions proves the identity, including when $t$ itself is a renewal time.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:envelope}]
+The lower bound follows from \eqref{eq:prefix} and Lemma~\ref{lem:record}:
+\[
+ \log F(t)+t\ge\max\{0,M_h(t)-h\}-\log2
+                 \ge M_h(t)-h-\log2.
+\]
+For the upper bound, fix an environment on which Lemma~\ref{lem:grid} and the renewal strong law hold. Put $m=N(t)$. For $0\le j\le m$, one has $S_j\le t$, and \eqref{eq:grid} gives
+\begin{align*}
+ a^jH_{j+1,U}(e^{S_j-t})
+ &\le K_U(j+2)^2(1+t-S_j)^2e^{-t+S_j-hj}\\
+ &\le K_U(j+2)^2(1+t)^2e^{-t+M_h(t)}.
+\end{align*}
+For $j>m$, use $H\le1$. Their entire contribution in \eqref{eq:decomp} is at most $a^{m+1}$. Since $M_h(t)\ge t-hm$, this contribution is at most $a e^{-t+M_h(t)}$. Consequently, for a deterministic absolute constant $C$,
+\begin{equation}\label{eq:finite-upper}
+ F(t)\le e^{-t+M_h(t)}
+       \left[a+C K_U(m+2)^3(1+t)^2\right].
+\end{equation}
+The strong law gives $N(t)+2\le C'_U(2+t)$ for all $t\ge0$. Taking logarithms proves \eqref{eq:envelope}. All estimates are simultaneous in real $t$; there is no uncountable intersection of probability-one events. A countable intersection handles a prescribed countable set of digit laws.
+\end{proof}
+
+\begin{corollary}[Uniform triangular error]\label{cor:triangular}
+For the laws of Theorem~\ref{thm:window}, almost surely there is $C_U<\infty$ such that, for every $n\ge1$ and $t\ge0$,
+\begin{equation}\label{eq:triangular-error}
+ -h_n-\log2\le\log F_n(t)+t-M_{h_n}(t)
+ \le C_U+2\log(n+1)+5\log(2+t).
+\end{equation}
+\end{corollary}
+\begin{proof}
+Repeat the preceding proof using \eqref{eq:triangular-grid}. The factors $a_n$ and $1-a_n$ are at most one and cause no loss of uniformity. The renewal clock is common to all laws.
+\end{proof}
+
+\section{Critical fluctuations and their consequences}
+\label{sec:fluctuations}
+
+\begin{lemma}[The renewal functional limit]\label{lem:renewal-limit}
+Under \eqref{eq:bounded-density}, for every fixed $K<\infty$,
+\begin{equation}\label{eq:renewal-fclt}
+ \left(\frac{N(Tu)-Tu/\mu}{\sqrt T}\right)_{0\le u\le K}
+       \Longrightarrow
+ \left(-\frac{\sigma}{\mu^{3/2}}B(u)\right)_{0\le u\le K}.
+\end{equation}
+Also $\sup_{u\le K}|N(Tu)/T-u/\mu|\to0$ almost surely.
+\end{lemma}
+\begin{proof}
+The second assertion follows from the renewal strong law, uniformly on compact time intervals by monotonicity. For completeness, the first is the inversion form of Donsker's theorem. Apply the invariance principle to the partial sums $S_n-\mu n$, scale the index by $T/\mu$, and use
+$S_{N(t)}\le t<S_{N(t)+1}$. The maximum of the first $O(T)$ renewal increments is $O_{\PP}(\log T)$ here, because $Y_1$ has an exponential tail; divided by $\sqrt T$ it is negligible. The random time change $N(Tu)/(T/\mu)$ converges uniformly to $u$. Solving the partial-sum identity for $N(Tu)-Tu/\mu$ gives the coefficient and sign in \eqref{eq:renewal-fclt}. These operations are continuous at the limiting continuous Brownian paths; the standard renewal inversion theorem gives the stated $J_1$ convergence.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:critical} and \ref{thm:window}: functional limits]
+At $h=\mu$, Lemma~\ref{lem:renewal-limit} gives
+\[
+ \frac{Tu-\mu N(Tu)}{\sqrt T}
+       \Longrightarrow\frac{\sigma}{\sqrt\mu}B(u).
+\]
+The running-supremum map is 1-Lipschitz for the uniform norm and continuous in $J_1$ at continuous paths. Thus $M_\mu(Tu)/\sqrt T$ converges to the Brownian running maximum. The envelope error divided by $\sqrt T$ tends to zero uniformly on $[0,K]$, proving \eqref{eq:critical-fclt}. The reflection principle gives the half-normal marginal law.
+
+For the triangular case, write exactly
+\begin{align*}
+ \frac{nu-h_nN(nu)}{\sqrt n}
+ &= -\mu\frac{N(nu)-nu/\mu}{\sqrt n}
+       -\sqrt n(h_n-\mu)\frac{N(nu)}n.
+\end{align*}
+Lemma~\ref{lem:renewal-limit} and \eqref{eq:window} give the Brownian motion with drift appearing in \eqref{eq:window-fclt}. Apply the same running-supremum map and use \eqref{eq:triangular-error}. The additional $2\log(n+1)$ is still negligible compared with $\sqrt n$. Formula~\eqref{eq:window-cdf} is the reflection-principle formula with constant drift; it also follows by exponential tilting of Brownian paths and splitting according to the reflected endpoint. The same calculation applies jointly to a finite collection of laws because their renewal clock is identical.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:critical}: almost-sure and geometric assertions]
+At renewal times the centered walk $S_n-\mu n$ has mean-zero independent increments of positive finite variance. Its positive excursions are unbounded almost surely, by the law of the iterated logarithm. Lemma~\ref{lem:record} then implies $M_\mu(t)\uparrow\infty$. The lower envelope proves $e^tF(t)\to\infty$.
+
+The renewal strong law implies $t-\mu N(t)=o(t)$. Its running maximum is also $o(t)$: for every $\eta>0$, the absolute value of the walk is at most $\eta t$ beyond a finite time, while earlier values contribute a fixed finite maximum. Thus \eqref{eq:envelope} gives $\log F(t)/t\to-1$.
+
+The renewal iterated-logarithm law, obtained from the partial-sum law by the same inversion as above, is
+\[
+ \limsup_{t\to\infty}
+ \frac{t-\mu N(t)}{\sqrt{2t\log\log t}}=\frac{\sigma}{\sqrt\mu}.
+\]
+Taking running maxima preserves this upper limit: the lower bound is immediate, and the eventual upper envelope for the walk bounds its running maximum, up to a fixed initial constant. The $O(\log t)$ error proves \eqref{eq:lil}.
+
+The correlation dimension is precisely the limit of $\log F(t)/(-t)$, hence equals one. To see the Hausdorff assertion directly, for every $0<s<1$ choose $s<s'<1$. The exponent just proved gives $F(t)\le C_U e^{-s't}$ for all $t\ge0$. The layer-cake representation then gives finite Riesz $s$-energy,
+\[
+ \iint |x-y|^{-s}\dd\mu(x)\dd\mu(y)
+       =1+s\int_0^\infty e^{st}F(t)\dd t<\infty,
+\]
+where changing strict inequalities at atoms of the distance distribution does not affect the integral. The finite-energy principle implies that every set of positive $\mu$-measure has Hausdorff dimension at least $s$. Let $s\uparrow1$; the support lies in $\RR$, giving dimension one.
+
+If $\mu=f\dd x$ with $f\in L^2$, translation continuity in $L^2$ implies that its autocorrelation $K(v)=\int f(x)f(x+v)\dd x$ is continuous at zero and $K(0)=\norm f_2^2$. Hence
+\[
+ e^tF(t)=e^t\int_{-e^{-t}}^{e^{-t}}K(v)\dd v
+       \longrightarrow2\norm f_2^2<\infty,
+\]
+contradicting \eqref{eq:diverge}. This proves nonexistence of an $L^2$ density. It does not assert singularity of the measure.
+\end{proof}
+
+\begin{corollary}[Observable smoothed energy]\label{cor:smoothing}
+Let $g_t=\mu_{w,U}*\bigl(e^t\ind_{[0,e^{-t}]}\bigr)$. At $h=\mu$,
+\[
+ \left(\frac{\log\norm{g_{Tu}}_2^2}{\sqrt T}\right)_{0\le u\le K}
+       \Longrightarrow
+ \left(\frac\sigma{\sqrt\mu}\sup_{v\le u}B(v)\right)_{0\le u\le K},
+\]
+and $\norm{g_t}_2^2\to\infty$ almost surely. The analogous drifted limit holds for the triangular laws of Theorem~\ref{thm:window}.
+\end{corollary}
+\begin{proof}
+For $r=e^{-t}$, a direct convolution calculation gives
+\[
+ \norm{g_t}_2^2=r^{-1}\iint(1-|x-y|/r)_+\dd\mu(x)\dd\mu(y).
+\]
+Therefore
+\[
+ \tfrac12e^tF(t+\log2)\le\norm{g_t}_2^2\le e^tF(t).
+\]
+The record function satisfies $0\le M_h(t+\log2)-M_h(t)\le\log2$. Thus its logarithm obeys the same record envelope with changed constants. All conclusions follow as before.
+\end{proof}
+
+\section{Regularity at and around the boundary}
+\label{sec:regularity}
+
+The ProveIt package \emph{A sharp density-integrability transition for divisor ratios of prime predecessors} proves the uniform-contraction criterion $L^q\Longleftrightarrow H_q>1$ for $1<q\le2$ \cite{Regularity}. Its proof extends to bounded densities with the renewal mean $\mu$ replacing one. We include the argument both to identify the exact dependency and to make the main consequences self-contained.
+
+For $q>1$ write
+\[
+ Z_w(q)=\sum_bw_b^q,\qquad H_q(w)=-\frac{\log Z_w(q)}{q-1}.
+\]
+
+\begin{proposition}[Renewal-mean regularity criterion]\label{prop:Lq}
+Assume \eqref{eq:bounded-density}. For each fixed finite digit law and every $1<q\le2$, almost surely
+\begin{equation}\label{eq:Lq}
+ \mu_{w,U}\text{ has an }L^q\text{ density}
+        \quad\Longleftrightarrow\quad H_q(w)>\mu.
+\end{equation}
+For every finite $q>1$, including $q>2$, the inequality $H_q(w)\le\mu$ excludes an $L^q$ density almost surely.
+\end{proposition}
+\begin{proof}
+We may discard zero-weight letters. Put $\alpha=q-1\in(0,1]$ for the sufficiency argument. Write $P=w^{\otimes\NN}$ for the symbolic product measure and $X_U(x)=\sum B_ix_i$. Let $n(x,y)$ be the common-prefix length of two distinct strings, and define
+\[
+ T_n(U,x,r)=\int\ind_{\{n(x,y)=n\}}
+                 \ind_{\{|X_U(x)-X_U(y)|\le r\}}\dd P(y).
+\]
+The single diagonal string has $P$-measure zero. Thus the local $q$-moment
+\[
+ J_q(U,r)=\int\mu_{w,U}([z-r,z+r])^\alpha\dd\mu_{w,U}(z)
+\]
+is at most $\sum_n\int T_n(U,x,r)^\alpha\dd P(x)$ by subadditivity. Given the first $n$ environment coordinates, first-disagreement transversality gives
+\[
+ \EE[T_n\mid U_1,\ldots,U_n]
+       \le P([x|n])\min(1,Cr/R_n).
+\]
+Conditional Jensen bounds the expectation of $T_n^\alpha$ by the $\alpha$th power of this expression.
+
+Fix $\eta>0$ and put
+\[
+ G_K=\{R_n\ge K^{-1}e^{-(\mu+\eta)n}\text{ for every }n\ge0\}.
+\]
+Their increasing union has probability one by the strong law. In the $n$th nonnegative summand replace $\ind_{G_K}$ by the larger prefix-measurable indicator of the single condition $R_n\ge K^{-1}e^{-(\mu+\eta)n}$. This replacement is necessary because conditioning directly on $G_K$ could alter the law of the current contraction. Since
+$\int P([x|n])^\alpha\dd P(x)=Z_w(q)^n$, we get
+\begin{equation}\label{eq:Lq-localized}
+ \EE[\ind_{G_K}J_q(U,r)]\le
+ \sum_{n\ge0}\min(1,CKre^{(\mu+\eta)n})^\alpha Z_w(q)^n.
+\end{equation}
+If $H_q>\mu$, choose $\eta>0$ with $\mu+\eta<H_q$. Dropping the minimum in \eqref{eq:Lq-localized} shows that $r^{-\alpha}\EE[\ind_{G_K}J_q(U,r)]$ is bounded uniformly in $r$.
+
+For the symmetric approximate density $g_r=(2r)^{-1}\ind_{[-r,r]}*\mu_{w,U}$, Fubini gives
+$\norm{g_r}_q^q\le(2r)^{-\alpha}J_q(U,2r)$.
+Fatou along $r\downarrow0$ implies that on every $G_K$, almost surely a subsequence of these densities is bounded in $L^q$. Reflexivity supplies a weakly convergent subsubsequence. Its limit is a density of $\mu_{w,U}$ because the approximate identities also converge weakly as measures. This proves sufficiency after taking the countable union over $K$.
+
+For necessity suppose that $\mu_{w,U}=f\dd x$ with $f\in L^q$, now allowing any $q>1$. Each symbolic cylinder of length $n$ pushes forward to a positive submeasure of mass $P([b])$ supported in an interval of length at most $R_n$. It is dominated by $\mu_{w,U}$ and has a nonnegative density $f_b$, with $\sum_bf_b=f$. Convexity and H\"older yield
+\[
+ \norm f_q^q\ge\sum_{b\in A^n}\norm{f_b}_q^q
+     \ge R_n^{1-q}\sum_{b\in A^n}P([b])^q
+     =\exp((q-1)(S_n-nH_q)).
+\]
+If $H_q<\mu$ this diverges by the strong law. If $H_q=\mu$, the centered random walk has unbounded positive excursions, again making the right side unbounded. Both contradict finite $L^q$ norm.
+\end{proof}
+
+\begin{corollary}[A critical density in every $L^p$ below two]\label{cor:critical-density}
+For uniform contractions and a finite digit law with $\sum_bw_b^2=e^{-1}$, almost surely $\mu_{w,U}=f_U\dd x$ with
+\[
+ f_U\in\bigcap_{1\le p<2}L^p(\RR),\qquad f_U\notin L^2(\RR).
+\]
+Its mollified energy has the critical Brownian record law in Corollary~\ref{cor:smoothing}.
+\end{corollary}
+\begin{proof}
+Discard zero weights. A uniform law on $m$ letters has second R\'enyi entropy $\log m$, which cannot equal one because no integer equals $e$. The critical law is therefore nonuniform. Strict monotonicity of R\'enyi entropy gives $H_p>H_2=1$ for every $1<p<2$. For completeness, if $W$ is the random variable taking value $w_b$ with probability $w_b$, strict Jensen for the concave function $x^{p-1}$ gives
+\[
+ \sum_bw_b^p=\EE W^{p-1}< (\EE W)^{p-1}
+             =\left(\sum_bw_b^2\right)^{p-1}=e^{-(p-1)}.
+\]
+Proposition~\ref{prop:Lq} gives an $L^p$ density for each fixed $p<2$. Take a countable sequence $p\uparrow2$ and use interpolation on the common compact support to obtain the simultaneous assertion for all $p<2$. The density is in $L^1$ because it is a probability density. Nonexistence in $L^2$ follows from Theorem~\ref{thm:critical} or the endpoint of Proposition~\ref{prop:Lq}.
+\end{proof}
+
+\begin{example}\label{ex:three-digits}
+An explicit critical law is supported on $A=\{0,\tfrac12,1\}$, with weights
+\[
+ w_0=x,\qquad w_{1/2}=w_1=\frac{1-x}{2},\qquad
+ x=\frac{1+\sqrt{6/e-2}}3.
+\]
+All three weights are positive and $x^2+(1-x)^2/2=e^{-1}$. More generally, replace $e^{-1}$ by $e^{-(1+\varepsilon)}$ in the formula for $0<\varepsilon<\log3-1$. This realizes the family of Theorem~\ref{thm:energy} on a fixed alphabet.
+\end{example}
+
+\section{Density energy near the threshold}
+\label{sec:energy}
+
+This section assumes uniform contractions. We use $h=1+\varepsilon$, $a=e^{-h}$, and a digit law on a fixed alphabet of least separation $\delta$. Proposition~\ref{prop:Lq} gives an $L^2$ density for almost every environment and, by a countable intersection, for all its shifts. Let $\mathsf sU=(U_2,U_3,\ldots)$.
+
+\begin{lemma}[Positive overlap expansion]\label{lem:energy-series}
+There are nonnegative random variables $Q_j=Q(w,\mathsf s^jU)$, $j\ge0$, satisfying
+\begin{equation}\label{eq:Qmean}
+ \EE Q_j\le\frac1{2\delta},
+\end{equation}
+uniformly in the weights, such that almost surely
+\begin{equation}\label{eq:energy-series}
+ Z_{w,U}=\sum_{j=0}^\infty
+                   e^{S_j-hj}Q_j.
+\end{equation}
+Moreover,
+\begin{equation}\label{eq:energy-lower}
+ Z_{w,U}\ge\exp\left(\sup_{j\ge0}\{S_j-hj\}\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a suffix density $f=f_{w,\mathsf sU}$, define the autocorrelation
+$K_f(v)=\int f(x)f(x+v)\dd x$.
+It is even, continuous, and nonnegative, with
+$K_f(0)=\norm f_2^2$ and $\int_0^\infty K_f(v)\dd v=1/2$.
+The density recursion for \eqref{eq:measure} is
+\[
+ f_{w,U}(x)=\frac1{U_1}\sum_bw_b
+                f\left(\frac{x-(1-U_1)b}{U_1}\right).
+\]
+Squaring and integrating gives
+\begin{equation}\label{eq:energy-recursion}
+ Z_{w,U}=\frac a{U_1}Z_{w,\mathsf sU}+Q(w,U),
+ \qquad
+ Q(w,U)=\frac1{U_1}\sum_{b\ne c}w_bw_c
+       K_f\left(\frac{(1-U_1)(b-c)}{U_1}\right)\ge0.
+\end{equation}
+Given the suffix density, put $d=|b-c|\ge\delta$. The substitution $v=d(1-u)/u$ yields
+\[
+ \int_0^1\frac1uK_f\left(\frac{d(1-u)}u\right)\dd u
+       =\int_0^\infty\frac{K_f(v)}{d+v}\dd v\le\frac1{2d}.
+\]
+Summing the ordered pairs proves \eqref{eq:Qmean}, since $\sum_{b\ne c}w_bw_c\le1$.
+
+Iterating \eqref{eq:energy-recursion} $m$ times gives
+\[
+ Z_{w,U}=\sum_{j=0}^{m-1}e^{S_j-hj}Q_j
+              +e^{S_m-hm}Z_{w,\mathsf s^mU}.
+\]
+The partial sums increase and are bounded by the finite random variable $Z_{w,U}$, so the nonnegative remainder has an almost-sure limit. It converges to zero in probability: by the strong law,
+\begin{align*}
+ \PP\{e^{S_m-hm}Z_{w,\mathsf s^mU}>\eta\}
+ &\le\PP\{S_m-hm> -\varepsilon m/2\}
+       +\PP\{Z_{w,U}>\eta e^{\varepsilon m/2}\}
+       \longrightarrow0.
+\end{align*}
+Stationarity gives the second probability, and finiteness of $Z_{w,U}$ is enough; no integrability or independence of the factors is required. The almost-sure limit of the remainder is therefore zero, proving \eqref{eq:energy-series}.
+
+Finally every suffix density is supported on $[0,1]$ and has integral one, so its squared $L^2$ norm is at least one. Keeping only the iterated diagonal term in the recursion gives $Z_{w,U}\ge e^{S_m-hm}$ for each $m$. Taking the supremum proves \eqref{eq:energy-lower}.
+\end{proof}
+
+The finite mean of $Q_j$ does not imply that $Z$ has finite mean. In fact the recursion and $Z_{w,\mathsf sU}\ge1$ give $Z\ge a/U_1$, so $\EE Z=\infty$ because $U_1$ is uniform. The logarithmic distributional limit below concerns quantiles and does not use this infinite mean.
+
+\begin{lemma}[Uniformly controlled overlap coefficients]\label{lem:Qcontrol}
+For every admissible law set
+\[
+ C_w(U)=\sup_{j\ge0}\frac{Q(w,\mathsf s^jU)}{(j+1)^2}.
+\]
+Then for $K>0$,
+\begin{equation}\label{eq:Qtail}
+ \PP\{C_w>K\}\le\frac{\pi^2}{12\delta K},
+\end{equation}
+uniformly over all the laws with $h>1$ on the fixed alphabet.
+\end{lemma}
+\begin{proof}
+Use a union bound and Markov's inequality in \eqref{eq:Qmean}, followed by $\sum_{j\ge0}(j+1)^{-2}=\pi^2/6$. Dependence among the $Q_j$ does not matter.
+\end{proof}
+
+\begin{lemma}[An explicit near-zero-drift maximum]\label{lem:maximum-law}
+Let $Y_i$ be independent exponential variables of mean one, and put
+\[
+ \mathcal M_\varepsilon=\sup_{j\ge0}\{S_j-(1+\varepsilon)j\}.
+\]
+There is a unique $\kappa_\varepsilon\in(0,1)$ satisfying
+\begin{equation}\label{eq:kappa}
+ e^{-(1+\varepsilon)\kappa_\varepsilon}=1-\kappa_\varepsilon,
+\end{equation}
+and, for every $x\ge0$,
+\begin{equation}\label{eq:max-law}
+ \PP\{\mathcal M_\varepsilon>x\}
+       =(1-\kappa_\varepsilon)e^{-\kappa_\varepsilon x}.
+\end{equation}
+Moreover $\kappa_\varepsilon/\varepsilon\to2$ as $\varepsilon\downarrow0$, and hence
+$\varepsilon\mathcal M_\varepsilon\Longrightarrow\operatorname{Exp}(2)$.
+\end{lemma}
+\begin{proof}
+The nonzero root exists and is unique by strict concavity of $1-e^{-(1+\varepsilon)q}-q$ on $[0,1]$. Exponential tilting by
+$\exp(\kappa_\varepsilon(S_j-(1+\varepsilon)j))$
+changes the increments to exponentials of rate $1-\kappa_\varepsilon$. Their mean after subtracting $1+\varepsilon$ is positive, so the first passage time above $x$ is finite under the tilted measure. The exponential memoryless property gives an overshoot of rate $1-\kappa_\varepsilon$. Change measure separately on the events that the first passage occurs at time $j$, and sum their nonnegative contributions. The result is
+\[
+ \PP\{\mathcal M_\varepsilon>x\}
+   =e^{-\kappa_\varepsilon x}
+       \EE_{\rm tilt}e^{-\kappa_\varepsilon\mathrm{overshoot}}
+   =(1-\kappa_\varepsilon)e^{-\kappa_\varepsilon x}.
+\]
+This argument uses no optional-stopping interchange at an unbounded stopping time. Taking logarithms in \eqref{eq:kappa} gives
+\[
+ \varepsilon=
+ \frac{-\log(1-\kappa_\varepsilon)}{\kappa_\varepsilon}-1
+       =\frac{\kappa_\varepsilon}2+O(\kappa_\varepsilon^2).
+\]
+The root tends to zero as $\varepsilon\downarrow0$, and the stated asymptotics and distributional convergence follow. The same positive series also gives the useful uniform bounds
+\begin{equation}\label{eq:kappa-bounds}
+ \frac{2\varepsilon}{1+2\varepsilon}
+       \le\kappa_\varepsilon\le2\varepsilon.
+\end{equation}
+Indeed $\kappa/2\le\sum_{m\ge1}\kappa^m/(m+1)\le\kappa/(2(1-\kappa))$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:energy}]
+Take $0<\varepsilon<1/2$ and $d_\varepsilon=\varepsilon^2$. By Lemmas~\ref{lem:energy-series} and \ref{lem:Qcontrol},
+\begin{align*}
+ Z_\varepsilon
+ &\le C_{w^{(\varepsilon)}}\sum_{j\ge0}(j+1)^2
+                       e^{S_j-(1+\varepsilon)j}\\
+ &\le C_{w^{(\varepsilon)}}e^{\mathcal M_{\varepsilon-d_\varepsilon}}
+                    \sum_{j\ge0}(j+1)^2e^{-d_\varepsilon j}.
+\end{align*}
+The last sum equals $(1+e^{-d_\varepsilon})/(1-e^{-d_\varepsilon})^3$ and is $O(\varepsilon^{-6})$. The lower estimate \eqref{eq:energy-lower} therefore gives the squeeze
+\begin{equation}\label{eq:energy-squeeze}
+ \mathcal M_\varepsilon\le\log Z_\varepsilon
+ \le\mathcal M_{\varepsilon-\varepsilon^2}
+       +\log^+C_{w^{(\varepsilon)}}+O(\log(1/\varepsilon)).
+\end{equation}
+By \eqref{eq:Qtail},
+$\varepsilon\log^+C_{w^{(\varepsilon)}}\to0$
+in probability, uniformly in the choice of weights. Lemma~\ref{lem:maximum-law} gives
+\[
+ \varepsilon\mathcal M_\varepsilon\Longrightarrow\operatorname{Exp}(2),
+ \qquad
+ \varepsilon\mathcal M_{\varepsilon-\varepsilon^2}
+          \Longrightarrow\operatorname{Exp}(2),
+\]
+because $(\varepsilon-\varepsilon^2)/\varepsilon\to1$.
+The lower and upper variables in \eqref{eq:energy-squeeze} thus have the same continuous limiting distribution, so their distribution-function inequalities prove \eqref{eq:energy-limit}. Quantiles converge because the exponential limiting distribution is continuous and strictly increasing on its support; the logarithm is strictly increasing, which gives \eqref{eq:quantiles}.
+
+For the quantitative refinement, Lemma~\ref{lem:Qcontrol} gives
+\[
+ \PP\{C_{w^{(\varepsilon)}}>\varepsilon^{-1}\}
+       \le\frac{\pi^2}{12\delta}\varepsilon.
+\]
+For $0<\varepsilon\le1/8$,
+\[
+ \sum_{j\ge0}(j+1)^2e^{-\varepsilon^2j}
+ \le16\varepsilon^{-6},
+\]
+using $1-e^{-v}\ge v/2$ for $0<v\le1$.
+Outside the exceptional event, the upper bound in the squeeze has, after multiplication by $\varepsilon$, an additive error at most
+$\eta_\varepsilon=\varepsilon\log(16\varepsilon^{-7})$.
+By \eqref{eq:kappa-bounds}, both rates
+$\kappa_\varepsilon/\varepsilon$ and
+$\kappa_{\varepsilon-\varepsilon^2}/\varepsilon$
+lie in $[1,2]$ and differ from two by at most $6\varepsilon$.
+Their atoms at zero have mass at most $2\varepsilon$. For any $b\in[1,2]$,
+\[
+ \sup_{x\ge0}|e^{-bx}-e^{-2x}|
+       \le |b-2|\sup_{x\ge0}xe^{-x}\le |b-2|/e.
+\]
+Thus each of the two scaled-maximum distributions differs from $\operatorname{Exp}(2)$ by at most $8\varepsilon$ in Kolmogorov distance (the displayed estimates in fact give a smaller constant). The exponential distribution function is 2-Lipschitz. Distribution-function inequalities in the squeeze, with the exceptional probability added on the upper side, now give \eqref{eq:energy-rate}.
+\end{proof}
+
+\section{Sources, novelty, and scope}
+\label{sec:scope}
+
+The repository snapshot inspected for this work is ProveIt commit
+\begin{center}\small\texttt{54e62a54e3b73b6327180eac349e94d11398c9e8}.\end{center}
+The top-level theorem catalog and its \texttt{web} subdirectory were both inspected. As requested, the source claims are accepted as inputs. The principal comparison is with the following three packages.
+
+\begin{center}
+\begin{tabular}{p{0.27\textwidth}p{0.31\textwidth}p{0.31\textwidth}}
+\toprule
+Source & Result already present & Addition proved here\\
+\midrule
+\emph{Renewal small balls} \cite{Renewal} & Renewal approximation and Gaussian process below criticality; the stated proof excludes the equality boundary. & Exact-exponent record envelope, critical Brownian maximum, and the entire $T^{-1/2}$ entropy window.\\[3pt]
+\emph{Collision intermittency} \cite{Intermittency} & Saturated dimension, $L^2$ density above the threshold, exact heavy-tail exponent, and positive-overlap recursion. & The universal limit $\varepsilon\log\norm{f_\varepsilon}_2^2\Rightarrow\operatorname{Exp}(2)$, uniform over weights on a fixed separated alphabet.\\[3pt]
+\emph{Density integrability} \cite{Regularity} & Sharp R\'enyi criterion for uniform contractions. & Bounded-density renewal-mean extension and its critical $L^{2-}$ density interpretation.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The exact exponential random-walk maximum law is already proved in the intermittency package. We reproduce its short proof and use it as an ingredient, rather than claim it as new. Likewise, first-disagreement transversality, localized fractional moments, and the overlap identity originate in the cited packages. The new step for the fluctuation theorem is simultaneous control at the \emph{exact} transversality exponent, followed by the maximum identity \eqref{eq:record-identity}. For the density-energy theorem it is the uniform control of the infinite positive overlap series, which permits the small-drift limit without assuming a uniform tail-asymptotic error or exchanging limits.
+
+Random iterated function systems with overlaps and entropy-versus-contraction regularity criteria have a substantial earlier literature, including Peres--Simon--Solomyak~\cite{PSS}. The exponential law for a small-negative-drift random-walk maximum is a classical heavy-traffic phenomenon; Kingman's queueing limits~\cite{Kingman} provide the historical context. We do not claim either general phenomenon as a new discovery. Our density-energy theorem transfers that mechanism to a different observable through the uniform positive-overlap expansion and gives the quantitative bound \eqref{eq:energy-rate}.
+
+The Brownian maximum and its reflection-principle distribution, Donsker's invariance principle, renewal inversion, finite-energy dimension bounds, and weak compactness of $L^q$ are classical tools. Our claim of novelty concerns their precise new consequences for these random stick-breaking measures relative to the inspected collection. This is a mathematical research contribution with complete human-readable proofs; it is not an independently checked Lean formalization, and no exhaustive priority claim is made.
+
+Several limitations are deliberate. At criticality the full path limit is a record process, not reflected Brownian motion. The general bounded-density theorem can be critical at a uniform digit law, in which case the $L^{2-}$ conclusion need not hold; Corollary~\ref{cor:critical-density} uses uniform contractions and the impossibility that $e$ is an integer. Constants in the pathwise envelope depend on the environment; the triangular version addresses a prescribed countable sequence and does not assert an uncountable uniform theorem. The exponential energy law is distributional and about quantiles, not expectations. Finally, any arithmetic transfer based on a weak Poisson--Dirichlet limit must take the prime-size limit before the fine-resolution limit unless an additional quantitative theorem is supplied.
+
+% Optional arithmetic application supplied by the coordinating author.
+\input{arithmetic}
+
+\begin{thebibliography}{9}
+\bibitem{Renewal}
+ProveIt, \emph{A common renewal clock for overlapping random series},
+package \texttt{renewal\_and\_convexity\_2026-12-01},
+\texttt{probability/renewal\_small\_balls.tex}, Theorem \texttt{thm:renewal} and Corollary \texttt{cor:fluctuations}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/packages/renewal_and_convexity_2026-12-01/probability/renewal_small_balls.tex}{Pinned source}.
+
+\bibitem{Intermittency}
+ProveIt, \emph{A saturation transition for arithmetic collisions},
+package \texttt{proveit\_memory\_and\_intermittency\_2026-12-01},
+\texttt{papers/intermittency\_collision.tex},
+Lemma \texttt{lem:maximum}, Theorems \texttt{thm:density} and \texttt{thm:Pareto}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/packages/proveit_memory_and_intermittency_2026-12-01/papers/intermittency_collision.tex}{Pinned source}.
+
+\bibitem{Regularity}
+ProveIt, \emph{A sharp density-integrability transition for divisor ratios of prime predecessors},
+package \texttt{divisor\_ratio\_phase\_transition},
+\texttt{paper.tex}, Theorem \texttt{thm:random}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/packages/divisor_ratio_phase_transition/paper.tex}{Pinned source}.
+
+\bibitem{PrimePD}
+OpenAI, \emph{The Poisson--Dirichlet law for prime predecessors},
+catalogued as ProveIt web family 011.2.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/web/openai/number-theory/011-prime-factor-statistics/011.2-the-poisson-dirichlet-law-for-prime.md}{Pinned web catalog statement}.
+
+
+\bibitem{PSS}
+Y. Peres, K. Simon, and B. Solomyak,
+\emph{Absolute continuity for random iterated function systems with overlaps},
+Journal of the London Mathematical Society \textbf{74} (2006), 739--756.
+\href{https://arxiv.org/abs/math/0502200}{arXiv:math/0502200};
+\href{https://doi.org/10.1112/S0024610706023258}{doi:10.1112/S0024610706023258}.
+
+\bibitem{Kingman}
+J. F. C. Kingman,
+\emph{On queues in heavy traffic},
+Journal of the Royal Statistical Society, Series B \textbf{24} (1962), 383--392.
+\href{https://doi.org/10.1111/j.2517-6161.1962.tb00465.x}{doi:10.1111/j.2517-6161.1962.tb00465.x}.
+
+\bibitem{Billingsley}
+P. Billingsley, \emph{Convergence of Probability Measures}, 2nd ed., Wiley, 1999.
+Classical invariance-principle, continuous-mapping, and convergence-to-continuous-limit results.
+
+\bibitem{Whitt}
+W. Whitt, \emph{Stochastic-Process Limits}, Springer, 2002.
+Classical functional inversion and renewal-process limits.
+\end{thebibliography}
+\end{document}

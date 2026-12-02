@@ -1,0 +1,419 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,graphicx,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\gbinom}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{\!2}}
+\newcommand{\eps}{\varepsilon}
+\allowdisplaybreaks[2]
+\title{Elliptic rank fluctuations with two limiting laws\\and one moment sequence\\[5pt]\large A universal Markov law along random multiquadratic subfield flags}
+\author{AI-assisted research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the rank-pattern realization theorem in the pinned ProveIt collection. We construct families of actual Mordell--Weil ranks for which every normalized moment converges, but the distributions have two different subsequential limits. For a uniformly chosen degree-$2^k$ intermediate field, normalize the rank deficit from half the degree by
+$X_k=(2^k-2\rk E(F))/2^{k/2}$. In a high-dimensional nondegenerate quadratic rank pattern, the even and odd values of $k$ have different discrete limiting laws, with disjoint nonzero supports. Both laws have odd moments zero and even moments
+$\E X^{2m}=\prod_{i=1}^{m-1}(1+2^i)$. Their first six moments agree with the standard Gaussian; their eighth moment is $135$, not $105$. The limiting probabilities of rank exactly half the degree are approximately $0.439438$ and $0.560562$.
+
+More strongly, the entire initial segment of a uniformly random subfield flag is within an explicit total-variation error of a universal signed birth--death chain. We prove the coupling, the complete transition table, the finite-dimensional sign correction, and the common moment formula. The alternating-matrix nullity law is classical and is credited as such; the contribution is its quantitative transfer to rank paths and the resulting arithmetic failure of the method of moments. The Boolean probability results are unconditional. The arithmetic realization and full BSD assertions use precisely the accepted repository input. No Lean formalization or independently verified global priority is claimed.
+\end{abstract}
+
+\section{The arithmetic theorem}
+Let $K=\Q(\sqrt{d_1},\ldots,\sqrt{d_r})$ be a totally real multiquadratic extension with independent positive squareclasses. Its character space is $V=\F^r$. For $x\in V$, write $d_x=\prod_i d_i^{x_i}$ modulo squares. For $U\le V$, let
+\[
+ K_U=\Q(\sqrt{d_u}:u\in U),\qquad [K_U:\Q]=2^{\dim U}.
+\]
+A pair $(E,K)$ is \emph{minimal} if the analytic and Mordell--Weil ranks of every rational twist $E^{(d_x)}$ agree and belong to $\{0,1\}$. If their common value is $q(x)$, character decomposition gives
+\begin{equation}\label{eq:rank}
+ \rk E(K_U)=\sum_{x\in U}q(x).
+\end{equation}
+This equality is a statement about actual integer ranks, not a heuristic model.
+
+\paragraph{Accepted arithmetic input.}
+We use the classification and universality theorem of the repository package \cite{pattern}. Its needed special case is the following: for each $r$ and $c\in\{0,1\}$ there is an elliptic curve over $\Q$ realizing every Boolean quadratic pattern $q$ with $q(0)=c$ in infinitely many totally real degree-$2^r$ minimal extensions, and the full BSD formula holds for that curve over every intermediate field. The source proves the stronger form $q=Q+ABC$ with $A,B,C$ linear; here we only use $ABC=0$. The input is accepted as correct by the user's stipulation. Its upstream rank-density and low-Selmer-corank inputs are recorded in the \texttt{web} catalog \cite{goldfeld,bsd}. We do not replace the full Selmer-corank hypotheses of those sources by a rank hypothesis.
+
+For a Boolean quadratic $Q$ with $Q(0)=0$, its polar form is
+\[
+ B_Q(x,y)=Q(x+y)+Q(x)+Q(y).
+\]
+All expressions inside $Q$ and $B_Q$ are over $\F$; rank sums are over the integers. A \emph{nondegenerate} quadratic pattern means that $B_Q$ is nondegenerate. Thus its ambient dimension $r$ is even. The constant term $c$ in $q=c+Q$ has no effect on the polar form.
+
+Define the positive products
+\begin{equation}\label{eq:constants}
+ P_\infty=\prod_{j\ge1}(1-2^{-j}),\quad
+ E_\infty=\prod_{j\ge1}(1-2^{-2j}),\quad
+ C=\frac{P_\infty}{E_\infty}
+   =\prod_{j\ge1}(1-2^{-(2j-1)}).
+\end{equation}
+For $s\ge0$ put $P_s=\prod_{j=1}^s(1-2^{-j})$, with $P_0=1$, and
+\begin{equation}\label{eq:pis}
+ \pi_s=C\frac{2^{-s(s-1)/2}}{P_s}.
+\end{equation}
+The even-indexed terms sum to one, as do the odd-indexed terms. For $\eps\in\{0,1\}$ define a probability law $\mu_\eps$ by
+\begin{align}
+ \mu_\eps\{+2^{s/2}\}=\mu_\eps\{-2^{s/2}\}
+    &=\pi_s2^{-s-1}, &&s\equiv\eps\pmod2,\label{eq:mulaw}\\
+ \mu_\eps\{0\}
+    &=1-\sum_{s\equiv\eps(2)}\pi_s2^{-s}.\notag
+\end{align}
+Normalization, the moments, and the convergence claims below are proved in the paper.
+
+\begin{theorem}[Two arithmetic laws with identical moments]\label{thm:arith}
+Assume the accepted arithmetic input. For each integer $n\ge1$ there is a minimal pair $(E_n,K_n)$ with
+\[
+ [K_n:\Q]=2^{2n^2},\qquad
+ q_n(x)=\sum_{i=1}^{n^2}x_{2i-1}x_{2i}.
+\]
+Choose $F_n$ uniformly among its degree-$2^n$ intermediate fields and set
+\[
+ X_n=\frac{2^n-2\rk E_n(F_n)}{2^{n/2}}.
+\]
+Then:
+\begin{enumerate}
+\item The even subsequence converges in total variation to $\mu_0$, and the odd subsequence to $\mu_1$.
+\item For every integer $m\ge1$,
+\begin{equation}\label{eq:moments}
+ \lim_{n\to\infty}\E X_n^{2m}
+   =\prod_{i=1}^{m-1}(1+2^i),\qquad
+ \lim_{n\to\infty}\E X_n^{2m-1}=0.
+\end{equation}
+Both $\mu_0$ and $\mu_1$ have exactly these moments.
+\item Writing $\Delta=CP_\infty\approx0.1211242080$, the limiting probabilities of rank exactly $2^{n-1}$ are
+\begin{equation}\label{eq:zeromass}
+ \mu_0\{0\}=\frac{1-\Delta}{2}\approx0.4394378960,
+ \qquad
+ \mu_1\{0\}=\frac{1+\Delta}{2}\approx0.5605621040.
+\end{equation}
+In fact $\|\mu_0-\mu_1\|_\TV=(1+\Delta)/2$.
+\item The full BSD formula holds for $E_n$ over all intermediate fields of $K_n$, as supplied by the accepted input.
+\end{enumerate}
+For each $n$, infinitely many realizing extensions are available. No assertion is made that one fixed elliptic curve works for all $n$.
+\end{theorem}
+
+The scale of the rank fluctuations is the square root of the field degree. Nevertheless their limits are discrete and are not Gaussian. More unusually, knowledge of every limiting polynomial moment does not identify which of the two laws occurs. Every convex mixture of the two laws has the same moments, so this moment sequence is indeterminate. The classical finite-field probability formulas behind this effect are not asserted to be new; the theorem realizes the effect in ranks over intermediate fields, and the next theorem controls whole nested paths.
+
+\section{A quantitative theorem for entire flags}
+A uniform complete flag of $V$ is a uniformly chosen chain
+$0=U_0<U_1<\cdots<U_r=V$ with $\dim U_j=j$. Equivalently choose an ordered basis uniformly and let $U_j$ span its first $j$ vectors. Every flag has the same number of compatible ordered bases. Under the field correspondence, this is a uniform complete intermediate-field flag.
+
+For a quadratic pattern $q=c+Q$, define
+\begin{equation}\label{eq:state}
+ S_j=\dim\rad(B_Q|_{U_j}),\qquad
+ W_j=\sum_{x\in U_j}(-1)^{q(x)},\qquad
+ X_j=2^{-j/2}W_j=\frac{2^j-2\rk E(K_{U_j})}{2^{j/2}}.
+\end{equation}
+Quadratic-sum evaluation shows that $X_j=\Sigma_j2^{S_j/2}$, with $\Sigma_j\in\{-1,0,1\}$; if $S_j=0$ then $\Sigma_j\ne0$. The sign $\Sigma_j=0$ means exact half-degree rank.
+
+Consider the time-homogeneous Markov chain on these states, starting at $(0,(-1)^c)$, with the transitions in Table~\ref{tab:chain}. Terms of zero probability are omitted. In particular the entry $s-1$ is never used when $s=0$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+Current state & Next state & Probability\\
+\midrule
+$(s,\sigma)$, $\sigma\in\{-1,+1\}$ & $(s-1,\sigma)$ & $1-2^{-s}$\\
+& $(s+1,\sigma)$ & $2^{-s-1}$\\
+& $(s+1,0)$ & $2^{-s-1}$\\
+\midrule
+$(s,0)$, $s\ge1$ & $(s-1,+1)$ & $2^{-s-1}$\\
+& $(s-1,-1)$ & $2^{-s-1}$\\
+& $(s-1,0)$ & $1-2^{1-s}$\\
+& $(s+1,0)$ & $2^{-s}$\\
+\bottomrule
+\end{tabular}
+\caption{The universal chain for nullity and normalized rank-deficit sign.}
+\label{tab:chain}
+\end{table}
+
+\begin{theorem}[Uniform flag approximation]\label{thm:coupling}
+Let $(E,K)$ be a minimal pair whose pattern $q=c+Q$ has nondegenerate polar form on $\F^r$. For $0\le m\le r$, the joint distribution of the actual states $(S_j,\Sigma_j)_{0\le j\le m}$ along a uniform field flag is within total variation
+\begin{equation}\label{eq:couplingbound}
+ \delta(r,m)=(2^m-1)\bigl(2^{-r/2-1}+2^{-r}\bigr)
+\end{equation}
+of the Markov chain in Table~\ref{tab:chain}. The same bound applies to the entire rank path, after the deterministic conversion in \eqref{eq:state}. The estimate is uniform in the quadratic form's isometry type and in its linear terms.
+\end{theorem}
+When the displayed expression exceeds one it is simply an uninformative valid bound. Its useful range includes $m<r/2$ with $r/2-m\to\infty$. The random flags can therefore extend to exponentially large field degrees while retaining a vanishing error.
+
+\begin{corollary}[Universal bulk windows]\label{cor:windows}
+Suppose $k\to\infty$, $r$ is even, and $r/2-k\to\infty$. Fix $L\ge0$. For any sequence of minimal nondegenerate quadratic-pattern pairs, the states at levels $k,k+1,\ldots,k+L$ converge in total variation, along each parity of $k$, to the chain in Table~\ref{tab:chain} initialized at
+\begin{align}
+ \nu_\eps(s,0)&=\pi_s(1-2^{-s}),\label{eq:nustationary}\\
+ \nu_\eps(s,\pm1)&=\pi_s2^{-s-1},
+ \qquad s\equiv\eps\pmod2.\notag
+\end{align}
+These measures satisfy $\nu_0P=\nu_1$ and $\nu_1P=\nu_0$, where $P$ is the transition kernel. In particular every one-dimensional normalized rank-deficit law converges to the corresponding $\mu_\eps$.
+
+If additionally $k=o(r)$, every fixed polynomial moment converges to \eqref{eq:moments}. More generally convergence of a moment of degree $p$ follows whenever $(1+p/2)k-r/2\to-\infty$.
+\end{corollary}
+The theorem concerns a fixed finite window in this last assertion. The initial-segment coupling itself holds for the full growing path up to $m$.
+
+\section{Quadratic sums and the exact restriction coupling}
+\begin{lemma}[Quadratic Gauss sums]\label{lem:gauss}
+Let $Q$ be a Boolean quadratic with $Q(0)=0$ on an $n$-dimensional space. Let $R=\rad B_Q$ have dimension $s$ and let $\lambda=Q|_R$, a linear form. If $\lambda\ne0$, then
+$\sum_x(-1)^{Q(x)}=0$. If $\lambda=0$, the sum has absolute value $2^{(n+s)/2}$.
+Consequently the average of a quadratic phase on an affine space whose restricted polar form has rank $a$ has absolute value either zero or $2^{-a/2}$.
+\end{lemma}
+\begin{proof}
+If $\lambda(r)=1$, translation by $r$ changes the sign of every summand. Otherwise $Q$ descends to the nondegenerate quotient by $R$. A nondegenerate alternating form has a symplectic basis, so the quotient quadratic splits into two-variable terms $uv+\alpha u+\beta v$. Each has signed sum $\pm2$, obtained by summing its four values. Multiplication over the $(n-s)/2$ planes and then over the $2^s$ radical elements gives $2^{(n+s)/2}$ in absolute value. An affine parametrization only adds a linear term and a constant, without changing the restricted polar rank, proving the last claim.
+\end{proof}
+
+\begin{lemma}[Random-frame coefficients]\label{lem:frame}
+Let $Q$ have nondegenerate polar form on $\F^r$, and let $v_1,\ldots,v_m$ be a uniformly chosen ordered independent frame. The full coefficient array
+\[
+ \bigl(Q(v_i),B_Q(v_i,v_j):1\le i\le m,\ 1\le i<j\le m\bigr)
+\]
+is within total variation $\delta(r,m)$ of independent fair bits.
+\end{lemma}
+\begin{proof}
+Condition on an independent frame $v_1,\ldots,v_j$, and write $U$ for its span. First sample $v$ uniformly from all of $V$. Nondegeneracy implies that
+$v\mapsto(B_Q(v,v_i))_{i=1}^j$ is onto $\F^j$, so these $j$ bits are jointly uniform. Each fiber is a translate of $U^\perp$, of dimension $r-j$. Its polar radical is $U^\perp\cap U$, of dimension at most $j$, so its polar rank is at least $r-2j$. By Lemma~\ref{lem:gauss}, on every fiber the bias of the additional bit $Q(v)$ has absolute value at most $2^{j-r/2}$. The total variation from $j+1$ fair bits is therefore at most $2^{j-r/2-1}$.
+
+The next frame vector is uniform on $V\setminus U$. Conditioning a uniform vector to avoid $U$ changes its law by total variation exactly $2^{j-r}$, and taking its coefficient array cannot increase that distance. Thus, uniformly over every existing frame, the next coefficient row is within
+\[
+ 2^{j-r/2-1}+2^{j-r}
+\]
+of an independent uniform row. Sequential maximal coupling, followed by the union bound for the first failed row, bounds the joint discrepancy by the sum of these errors for $0\le j<m$. The geometric sum is precisely \eqref{eq:couplingbound}. If $r-2j<0$, the bias bound is larger than one but remains valid; this does not affect the useful regime.
+\end{proof}
+
+The pullback of $q$ to the frame coordinates is
+\[
+ c+\sum_i Q(v_i)y_i+\sum_{i<j}B_Q(v_i,v_j)y_iy_j.
+\]
+Its restriction to the first $j$ coordinates gives the whole state and rank at level $j$. Hence Lemma~\ref{lem:frame} couples all levels simultaneously to the restrictions of a single infinite random quadratic polynomial with independent fair coefficients. This proves Theorem~\ref{thm:coupling} once the transition table is established.
+
+\section{The signed Markov chain}
+Let $Q_j$ be the random quadratic on $\F^j$ with no constant term and all linear and quadratic coefficients independent and fair. Its extension has the form
+\begin{equation}\label{eq:extension}
+ Q_{j+1}(x,z)=Q_j(x)+z\ell(x)+az,
+\end{equation}
+where $\ell\in(\F^j)^*$ and $a\in\F$ are independent and uniform. Set $R=\rad B_{Q_j}$, $s=\dim R$, and $\lambda=Q_j|_R$.
+
+\paragraph{Case 1: $\ell|_R\ne0$.}
+This has probability $1-2^{-s}$. The new radical is $\ker(\ell|_R)$, embedded with $z=0$, so its dimension is $s-1$.
+If $\lambda=0$, the new radical restriction is zero. Moreover
+\[
+ W_{j+1}=W_j+(-1)^a\sum_x(-1)^{Q_j(x)+\ell(x)}=W_j,
+\]
+since the last sum is zero on the radical. The normalized magnitude changes from $2^{s/2}$ to $2^{(s-1)/2}$ with the same sign.
+
+If $\lambda\ne0$, the new radical restriction is zero precisely when $\ell|_R=\lambda$. This particular value has unconditional probability $2^{-s}$. In that case $W_j=0$ and the remaining sum is nonzero, with its sign made fair by $a$. Thus each new sign has unconditional probability $2^{-s-1}$. For all other nonzero values of $\ell|_R$, the new sum remains zero; their probability is $1-2^{1-s}$.
+
+\paragraph{Case 2: $\ell|_R=0$.}
+This has probability $2^{-s}$. There is a vector $v$, unique modulo $R$, such that $\ell=B_{Q_j}(v,\cdot)$. The new radical is
+$R\oplus\langle(v,1)\rangle$, of dimension $s+1$. If $\lambda\ne0$, it still has nonzero quadratic restriction and the signed sum remains zero. If $\lambda=0$, its value on the new generator is $Q_j(v)+a$. When this is zero, which occurs with probability $1/2$, one has $W_{j+1}=2W_j$ and the sign is unchanged. Otherwise the new signed sum vanishes.
+
+These cases give exactly Table~\ref{tab:chain}; multiplying all sums by $(-1)^c$ handles a fixed constant term. The chain depends only on $(s,\sigma)$, not on any omitted isometry data. Its nullity projection is the classical chain
+\begin{equation}\label{eq:nullitychain}
+ s\longrightarrow s-1\text{ with probability }1-2^{-s},\qquad
+ s\longrightarrow s+1\text{ with probability }2^{-s}.
+\end{equation}
+This completes the proof of Theorem~\ref{thm:coupling}.
+
+\begin{corollary}[A parity-blind correlation law]\label{cor:correlation}
+For the universal chain let $Y_j=\Sigma_j2^{S_j/2}$. In the chain started from $(0,(-1)^c)$,
+\[
+ \E(Y_{j+h}\mid S_j,\Sigma_j)=2^{-h/2}Y_j,
+ \qquad
+ \operatorname{Cov}(Y_j,Y_{j+h})=2^{-h/2}(1-2^{-j}).
+\]
+In the limiting process initialized at either $\nu_0$ or $\nu_1$, its means are zero, its variances are one, and
+\[
+ \E(Y_jY_{j+h})=2^{-h/2}\qquad(h\ge0).
+\]
+Thus the parity change is invisible both to every one-variable polynomial moment and to this entire autocorrelation function. For the arithmetic bulk windows in Corollary~\ref{cor:windows}, these covariance limits also hold when $k=o(r)$.
+\end{corollary}
+\begin{proof}
+The transition table gives $\E(Y_{j+1}\mid S_j,\Sigma_j)=Y_j/\sqrt2$: at a nonzero state, the downward contribution is $(1-2^{-s})Y_j/\sqrt2$ and the upward nonzero contribution is $2^{-s-1}\sqrt2Y_j$; at a zero state the opposite signs cancel. Iterating proves the conditional identity. Equation~\eqref{eq:finitemoments}, proved below, gives $\E Y_j^2=1$ and $\E Y_j=(-1)^c2^{-j/2}$, hence the finite covariance formula. The limiting means and variances follow from the same moment identities. Finally the joint arithmetic moment transfer follows from the maximal coupling: for fixed $h$, the product $|X_kX_{k+h}|$ is at most $2^{k+h/2}$, and the coupling error up to $k+h$ is exponentially smaller when $k=o(r)$.
+\end{proof}
+
+\section{Finite laws, limiting laws, and their separation}
+The nullity distribution of random alternating binary matrices is classical; see Fulman--Goldstein \cite[Section 5]{fg}. We include its counting derivation and the refinement that records the sign of the quadratic sum, so every formula used in the arithmetic transfer is explicit.
+
+For $n\ge0$, set $E_n=\prod_{i=1}^n(1-2^{-2i})$.
+\begin{proposition}[Exact finite distribution]\label{prop:finite}
+For the random quadratic $c+Q_k$, let $S_k$ be its polar nullity and let $\Sigma_k$ be its normalized signed-sum sign. Then for $0\le s\le k$ with $s\equiv k\pmod2$,
+\begin{equation}\label{eq:pks}
+ p_{k,s}:=\Prob(S_k=s)
+  =2^{-s(s-1)/2}\frac{P_k}{P_sE_{(k-s)/2}}.
+\end{equation}
+All other nullities have probability zero. Given $S_k=s$,
+\begin{align}
+ \Prob(\Sigma_k=0\mid S_k=s)&=1-2^{-s},\label{eq:signfinite}\\
+ \Prob(\Sigma_k=\sigma\mid S_k=s)
+ &=2^{-s-1}\bigl(1+\sigma(-1)^c2^{-(k-s)/2}\bigr),
+ \quad \sigma=\pm1.\notag
+\end{align}
+In particular the two nonzero signs are not exactly equiprobable at finite dimension.
+\end{proposition}
+\begin{proof}
+An alternating form with radical a specified $s$-subspace is the pullback of a nondegenerate alternating form on the quotient. There are $\gbinom{k}{s}$ possible radicals. In dimension $2h$, the number of nondegenerate alternating forms is
+\[
+ \frac{|\mathrm{GL}_{2h}(2)|}{|\mathrm{Sp}_{2h}(2)|}
+   =2^{h(2h-1)}\prod_{i=1}^h(1-2^{-(2i-1)}).
+\]
+For completeness, an ordered symplectic basis is chosen by taking a nonzero first vector ($2^{2h}-1$ choices), a partner pairing to one ($2^{2h-1}$ choices), and recursively a symplectic basis in their orthogonal complement. This gives
+$|\mathrm{Sp}_{2h}(2)|=2^{h^2}\prod_{i=1}^h(2^{2i}-1)$; dividing the usual count $\prod_{i=0}^{2h-1}(2^{2h}-2^i)$ of ordered bases gives the formula. Set $2h=k-s$, multiply by $\gbinom{k}{s}$, and divide by the total number $2^{k(k-1)/2}$ of alternating matrices. Simplifying yields \eqref{eq:pks}.
+
+Conditional on a polar form, its quadratic refinements with value zero at the origin are obtained by adding all linear forms, uniformly. Their restrictions to the radical are uniform, so the chance of zero restriction is $2^{-s}$. Conditional on that event the quotient has dimension $2h=k-s$ and its quadratic refinements are uniform. Their signed sums are $\pm2^h$. Their average signed sum is exactly one: average the sum over refinements, and every nonzero vector cancels while the origin contributes one. Thus the quotient signs have probabilities $(1\pm2^{-h})/2$. The constant $c$ reverses them when $c=1$. Lemma~\ref{lem:gauss} and multiplication by $2^{-s}$ now give \eqref{eq:signfinite}.
+\end{proof}
+
+\begin{proposition}[Periodic equilibrium]\label{prop:limit}
+Along $k\equiv\eps\pmod2$, the law of $(S_k,\Sigma_k)$ converges in total variation to $\nu_\eps$ in \eqref{eq:nustationary}, and the law of $2^{-k/2}\sum_x(-1)^{c+Q_k(x)}$ converges in total variation to $\mu_\eps$.
+\end{proposition}
+\begin{proof}
+For fixed $s$ of the appropriate parity, \eqref{eq:pks} converges to \eqref{eq:pis}. Uniformly in $k$,
+\begin{equation}\label{eq:tailbound}
+ p_{k,s}\le (P_\infty E_\infty)^{-1}2^{-s(s-1)/2}.
+\end{equation}
+The right side is summable in $s$, so dominated convergence proves both that each parity sum of $\pi_s$ is one and that the nullity laws converge in total variation. The sign correction in \eqref{eq:signfinite} tends to zero for fixed $s$, and the same summable bound handles the tails. This proves signed-state convergence; a deterministic function of a state cannot increase total variation.
+
+The transition kernel sends $\nu_\eps$ to $\nu_{1-\eps}$ by passage to the limit from consecutive dimensions. Equivalently it can be checked directly in Table~\ref{tab:chain}. Half of $\nu_0+\nu_1$ is a stationary reversible law, but the actual process alternates between the two parity classes.
+\end{proof}
+
+\begin{proposition}[Exact separation of the two laws]\label{prop:separation}
+The zero masses and the total-variation distance of the two limiting laws are given by \eqref{eq:zeromass} and Theorem~\ref{thm:arith}(3). Their nonzero supports are, respectively,
+\[
+ \{\pm1,\pm2,\pm4,\ldots\},\qquad
+ \{\pm\sqrt2,\pm2\sqrt2,\pm4\sqrt2,\ldots\}.
+\]
+\end{proposition}
+\begin{proof}
+The nonzero mass at nullity $s$, counting both signs, is
+\[
+ \pi_s2^{-s}=C\frac{2^{-s(s+1)/2}}{P_s}.
+\]
+Euler's product identity gives
+\begin{equation}\label{eq:euler}
+ \prod_{j\ge1}(1+z2^{-j})
+  =\sum_{s\ge0}\frac{2^{-s(s+1)/2}}{P_s}z^s.
+\end{equation}
+One elementary proof expands finite products and then takes an absolutely convergent limit. The coefficient of $z^s$ sums $2^{-j_1-\cdots-j_s}$ over $1\le j_1<\cdots<j_s$; replacing $j_i$ by $i$ plus nondecreasing nonnegative increments evaluates it as $2^{-s(s+1)/2}/P_s$.
+At $z=1$ the product is $E_\infty/P_\infty=1/C$; at $z=-1$ it is $P_\infty$. Hence the nonzero even and odd masses are $(1+CP_\infty)/2$ and $(1-CP_\infty)/2$. Subtracting from one proves the zero-mass formulas. The only common support point is zero, so the overlap of the two measures is the smaller zero mass $(1-\Delta)/2$. Total variation is one minus this overlap.
+\end{proof}
+
+\section{Every moment converges, but the laws differ}
+\begin{lemma}[Kernel moments]\label{lem:kernelmoments}
+For a uniform $k\times k$ alternating binary matrix with nullity $S_k$, and every integer $j\ge0$,
+\begin{equation}\label{eq:kernelmoments}
+ \E 2^{jS_k}
+ =\sum_{d=0}^{\min(j,k)}\gbinom{j}{d}2^{d(d+1)/2}
+       \prod_{i=0}^{d-1}(1-2^{i-k}).
+\end{equation}
+Consequently, along the full sequence of dimensions,
+\begin{equation}\label{eq:kernelmomentlimit}
+ \lim_{k\to\infty}\E 2^{jS_k}
+   =\prod_{i=1}^{j}(1+2^i).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The quantity $2^{jS_k}$ counts linear maps $T:\F^j\to\ker A$. Group maps $T:\F^j\to\F^k$ by rank $d$. There are
+$\gbinom{j}{d}\prod_{i=0}^{d-1}(2^k-2^i)$ maps of rank $d$: choose their kernel, then an injective map from the $d$-dimensional quotient. For a fixed $d$-subspace $D$, the condition $D\subseteq\ker A$ imposes
+$d(k-d)+d(d-1)/2=dk-d(d+1)/2$ independent alternating-matrix entries, after a basis change. Its probability is $2^{-dk+d(d+1)/2}$. Multiplication and summation prove \eqref{eq:kernelmoments}.
+
+For fixed $j$ the sum is finite. Its limit is the binary Gaussian-binomial identity
+\[
+ \sum_{d=0}^{j}\gbinom{j}{d}2^{d(d+1)/2}
+    =\prod_{i=1}^{j}(1+2^i).
+\]
+This is the coefficient identity from $\prod_{i=0}^{j-1}(1+z2^i)$ evaluated at $z=2$; it also follows by induction from the Gaussian-binomial recurrence.
+\end{proof}
+
+Let $Y_k=2^{-k/2}\sum_x(-1)^{c+Q_k(x)}$. Proposition~\ref{prop:finite} gives the useful exact identities
+\begin{align}
+ \E Y_k^{2m}&=\E 2^{(m-1)S_k}, &&m\ge1,\label{eq:finitemoments}\\
+ \E Y_k^{2m+1}&=(-1)^c2^{-k/2}\E 2^{mS_k}, &&m\ge0.\notag
+\end{align}
+The first equation uses the probability $2^{-s}$ of a nonzero sum; the second retains the finite sign bias. The kernel-moment lemma proves the common limits in \eqref{eq:moments}. Bound \eqref{eq:tailbound} multiplied by any fixed exponential in $s$ is still summable, so the limiting laws themselves have these moments. This justifies the moment passage directly, without inferring it merely from weak convergence.
+
+\begin{center}
+\begin{tabular}{r|rrrrrr}
+\toprule
+Moment order & $2$ & $4$ & $6$ & $8$ & $10$ & $12$\\
+\midrule
+Either arithmetic limit & $1$ & $3$ & $15$ & $135$ & $2295$ & $75735$\\
+Standard Gaussian & $1$ & $3$ & $15$ & $105$ & $945$ & $10395$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=\textwidth]{figures/two_laws.pdf}
+ \caption{The limiting distributions have different supports and different zero masses (left), but the same moments (right). Probabilities are computed from the proved product formulas, not from a simulation. The left panel displays the central atoms; the omitted tails are described in Corollary~\ref{cor:tail}.}
+ \label{fig:laws}
+\end{figure}
+
+The two limits are symmetric, so all odd moments vanish. Their moments do not determine their zero masses, as Proposition~\ref{prop:separation} explicitly shows. The moment growth is rapid enough to permit this: from \eqref{eq:moments},
+$\log\E Y^{2m}=(\log2)m(m-1)/2+O(1)$.
+
+\begin{corollary}[A tail scale for the common moment phenomenon]\label{cor:tail}
+For either limiting law,
+\[
+ \lim_{x\to\infty}\frac{\log\Prob(|Y|\ge x)}{(\log x)^2}
+       =-\frac{2}{\log2}.
+\]
+In particular every polynomial moment is finite, while $\E e^{t|Y|}=\infty$ for every $t>0$.
+\end{corollary}
+\begin{proof}
+At allowed nullity $s$, the total mass of the two nonzero points is
+$C2^{-s(s+1)/2}/P_s$. Consecutive allowed nullities differ by two, and the ratio of their masses tends to zero, so the tail beginning at $s$ is asymptotic to its first term. Taking $s$ to be the least allowed integer with $2^{s/2}\ge x$ gives $s=2\log_2 x+O(1)$ and the displayed limit. The term $e^{t2^{s/2}}C2^{-s(s+1)/2}/P_s$ does not tend to zero, proving the exponential-moment claim.
+\end{proof}
+
+\section{Completion of the arithmetic and path proofs}
+\begin{proof}[Proof of Corollary~\ref{cor:windows}]
+Apply Theorem~\ref{thm:coupling} up to $m=k+L$. The coupling error tends to zero under $r/2-k\to\infty$. In the comparison chain, Proposition~\ref{prop:limit} gives convergence of the state at time $k$ to $\nu_\eps$. Applying the same fixed Markov transition kernel for another $L$ steps cannot increase total variation, proving convergence of the full window.
+
+For moments, both the true $X_k$ and its comparison $Y_k$ satisfy $|X_k|,|Y_k|\le2^{k/2}$. A maximal coupling therefore yields, for an integer $p\ge1$,
+\begin{equation}\label{eq:momenttransfer}
+ |\E X_k^p-\E Y_k^p|
+       \le 2^{1+pk/2}\delta(r,k).
+\end{equation}
+The right side tends to zero if $(1+p/2)k-r/2\to-\infty$, in particular for every fixed $p$ if $k=o(r)$. Equations \eqref{eq:finitemoments} and \eqref{eq:kernelmomentlimit} prove the claimed limits. This extra argument is essential: a vanishing total-variation error alone does not justify moments of an unbounded statistic.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:arith}]
+For each $n$, the displayed $q_n$ is a nondegenerate quadratic form in $r=2n^2$ variables, with constant term zero. The accepted arithmetic input supplies a realizing minimal pair and full BSD over all its intermediate fields. Equation \eqref{eq:rank} identifies the integer rank with the Boolean weight. A uniform degree-$2^n$ intermediate field is the level-$n$ member of a uniform flag. Theorem~\ref{thm:coupling} gives error
+\[
+ \delta(2n^2,n)=(2^n-1)(2^{-n^2-1}+2^{-2n^2})\longrightarrow0.
+\]
+Propositions~\ref{prop:limit} and \ref{prop:separation} prove the two distributional limits and their zero masses. Since $n=o(2n^2)$, \eqref{eq:momenttransfer} and the exact random-quadratic moments prove convergence of every fixed moment. This establishes all conclusions.
+\end{proof}
+
+\section{What is new relative to the source collection}
+The accepted rank-pattern package supplies arithmetic universality and character-rank additivity. The later exact-census package \cite{census} computes all intermediate-degree rank histograms and constrained flag counts in polynomial time from a succinct pattern. It explicitly lists closed-form asymptotics of typical rank paths as a further question. An exact census algorithm by itself does not state a limiting probability law, give the two parity limits, or explain why all moments agree.
+
+The present deduction provides a quantitative coupling of \emph{all} early rank levels to one explicit stochastic process, closed-form parity limits, their positive total-variation separation, and an arithmetic sequence with convergent moments but nonconvergent distributions. It resolves that asymptotic question for nondegenerate quadratic patterns in the stated dimension regimes. It does not resolve the full question for an arbitrary quadratic-plus-cubic pattern. The local pattern restriction is a substantive hypothesis, not a claim that all multiquadratic rank growth has this law.
+
+Random alternating-matrix rank laws, symplectic counting, and binary quadratic Gauss sums are established mathematics. Fulman--Goldstein \cite{fg} study the two alternating-matrix nullity limits, including sharp convergence bounds, and note their appearance in earlier work on $2$-Selmer groups. We do not relabel these classical probability laws as newly discovered. The new arithmetic objects here are actual Mordell--Weil ranks across the subfields of a stipulated realizing extension, together with the path coupling and moment-indeterminacy consequence. A targeted literature check found the classical matrix sources; it did not establish worldwide priority for the exact arithmetic statement. The manuscript is a proved deduction from the accepted inputs, rather than a claim that a newly named major conjecture has been resolved.
+
+The complete finite distribution of binary quadratic Boolean weights is also classical: these are the weights in second-order Reed--Muller codes. Li~\cite{li} gives a modern treatment through quadratic-form classification. Proposition~\ref{prop:finite} is included as a self-contained derivation and is not claimed as a new coding-theory distribution.
+
+\paragraph{Verification and reproducibility.}
+The accompanying standard-library program exhaustively evaluates every Boolean quadratic in dimensions zero through five (33,867 polynomials in total), independently compares its signed sums with both the Markov recursion and the finite counting formula, and checks exact kernel moments through order six in dimensions zero through forty. It also enumerates all ordered two-frames in fixed hyperbolic ambient spaces of dimensions four, six, and eight, checking the restriction-coupling bound. The output is in \texttt{results/verification.json}. These finite checks are auxiliary evidence; all infinite and arithmetic statements are proved above. The source manifest fixes the repository commit and relevant blob hashes. No generated Lean file is presented as a checked proof.
+
+\begin{thebibliography}{9}
+\bibitem{pattern} ProveIt, \emph{A sharp classification of minimal elliptic-curve rank patterns in real multiquadratic extensions}, package \texttt{multiquadratic\_rank\_patterns}, classification and universality theorem. Pinned source: \href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/packages/multiquadratic_rank_patterns/rank_patterns.tex}{\texttt{rank\_patterns.tex}}.
+\bibitem{census} ProveIt, \emph{An exact rank census of multiquadratic fields and their twists}, package \texttt{rank\_flag\_census}, December 1, 2026. Pinned source: \href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/packages/rank_flag_census/paper.tex}{\texttt{paper.tex}}.
+\bibitem{goldfeld} OpenAI, \emph{Goldfeld's analytic density conjecture and the $2$-converse for elliptic curves}, family 006.1, October 7, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/web/openai/number-theory/006-goldfelds-conjecture-densities-and-mean/006.1-goldfelds-analytic-density-conjecture.md}{Pinned ProveIt web-catalog statement}; upstream commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{bsd} OpenAI, \emph{Exact Birch--Swinnerton-Dyer Formula from Low Selmer Corank}, family 002.1, October 7, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/web/openai/number-theory/002-the-full-bsd-formula-from-low-selmer/002.1-exact-birch-swinnerton-dyer-formula.md}{Pinned ProveIt web-catalog statement}; upstream commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{fg} J.~Fulman and L.~Goldstein, \emph{Stein's method and the rank distribution of random matrices over finite fields}, Annals of Probability \textbf{43} (2015), 1274--1314. \href{https://doi.org/10.1214/13-AOP889}{doi:10.1214/13-AOP889}; \href{https://arxiv.org/abs/1211.0504}{arXiv:1211.0504}, Section 5.
+\bibitem{li} S.~Li, \emph{On the weight distribution of second order Reed--Muller codes and their relatives}, \href{https://arxiv.org/abs/1903.08058}{arXiv:1903.08058} (2019).
+\end{thebibliography}
+\end{document}

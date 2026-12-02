@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1.02in]{geometry}
+\usepackage{microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Sub}{\operatorname{Sub}}
+\newcommand{\Eq}{\operatorname{Eq}}
+\newcommand{\PSL}{\operatorname{PSL}}
+\newcommand{\C}{\mathcal C}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Fact}{\operatorname{Fact}}
+\title{\bfseries Undecidable Factorization Lattices\protect\\ of Uniform Hurwitz Dessins\protect\\[5pt]\large A fixed genus-fourteen base, an exact monodromy lift,\protect\\ and halting-complete degree and genus bounds}
+\author{Research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a fixed regular Belyi map $f_0:C_0\to\mathbb P^1$ of degree $1092$, with $g(C_0)=14$ and monodromy $\PSL_2(\F_{13})$, for which the following holds. Every full subgroup interval $L=[H,G]$ of a finite group occurs, after adjoining one new greatest element and a fixed padding lattice, as the full factorization lattice of $f_0\circ h$, where $h:C\to C_0$ is finite \emph{\'etale}. Every intermediate curve is comparable to $C_0$; the full relative lattice of $h$ is exactly $L$ with one new greatest element. All ramification indices of the composite over $0,1,\infty$ are exactly $2,3,7$, respectively. The key is a two-generator compression and a voltage construction on the regular Hurwitz dessin of $\PSL_2(\F_{13})$. Two explicitly specified, disjoint dual cycles yield the required independent actions on every pair of distinct fibers. A short standard-library Python verifier checks the fixed finite certificate in the free group on two symbols, not on selected finite groups. The fixed quotient lattice has $942$ elements. The geometric transfer is independent of the recent results in ProveIt; using OpenAI family 206 as catalogued in \texttt{docs/theorems/web}, exact factorization-lattice realization is undecidable even in this restricted geometric class. Its recognition problem and extremal minimum-degree and minimum-genus functions have Turing degree $\mathbf 0'$, using the quantitative circuit-template consequence of the same source. The construction also gives polynomial overhead in the least permutation degree of the original interval.
+\end{abstract}
+
+\section{Inputs, conventions, and main results}
+The point of this note is to transfer arithmetic undecidability into a class of covers with \emph{fixed} base, branch values, and local ramification indices, while controlling the \emph{entire} lattice of intermediate covers. Merely embedding a lattice into a lattice of partitions, or allowing arbitrary monodromy generators and an unbounded number of branch values, would not achieve this.
+
+\paragraph{Imported result.} We use the following two statements from the manuscript \emph{Finite congruence lattices: characterization and undecidability} \cite{openai206}, as reproduced and discussed in the ProveIt catalog \cite{catalog,localfields}. In accordance with the stipulated premise, these are taken as correct.
+\begin{description}[style=nextline,leftmargin=1.7em]
+\item[(U)] No algorithm decides, from the finite order table of a nonempty lattice $L$, whether $L\cong[H,G]$ for some finite group $G$ and subgroup $H\le G$. The interval is full, not an embedded sublattice.
+\item[(T)] There is a total computable function $N(\mathcal A)$ of a positive arithmetic circuit equation $\mathcal A$ (positive integer variables, the constant $1$, addition, multiplication, and equality of two outputs) such that, if $\mathcal A$ has a solution, there is a finite lattice $L$ of at most $N(\mathcal A)$ elements which is a full finite subgroup interval, and \emph{every} realization $L\cong[H,G]$ yields a positive solution of $\mathcal A$ whose value variables are all at most $|G|$.
+\end{description}
+Input (T) is the quantifier implication in the proof of Corollary 15.4 of \cite{openai206}, source label \texttt{n:interval-}\allowbreak\texttt{undecidable}, using the circuit-template lemma and the weighted-realization and template-counting theorems. In particular, the fixed stock parameter is hardwired, the unit count is computed from syntax without solving the equation, and the ordinary-input reading applies to the identity image of the literal template. No effective construction of $L$ from an unsolved equation is asserted or needed. The same implication is isolated as (T) in \cite{localfields}. The ordinary DPRM theorem \cite{dprm} implies that positive circuit solvability is computably enumerable (c.e.)-complete. The catalog's Lean scope explicitly excludes (U) and the corresponding undecidability argument; we make no assertion of their independent verification.
+
+\paragraph{Order convention.} For a connected finite cover $f:X\to Z$ of smooth connected projective complex curves, define $\Fact(f)$ to be the full lattice of intermediate covers, with isomorphic factorizations over $X$ and $Z$ identified. Order it by coarsening: $D\le D'$ if the intermediate map from $X$ to $D'$ factors through $D$. Its bottom is $X$ and top is $Z$. This is the opposite of the lattice of intermediate function fields ordered by inclusion. It agrees with inclusion of monodromy-invariant equivalence relations on a fiber. All covers in the main construction are defined over $\overline{\Q}$, and we count geometric factorizations (equivalently over $\overline{\Q}$ or $\mathbb C$).
+
+Write $L^+$ for $L$ with a new element above its old top. For lattices $L_1,L_2$, the notation $L_1\oplus L_2$ means the ordered sum \emph{identifying} the top of $L_1$ with the bottom of $L_2$. In particular, its cardinality is $|L_1|+|L_2|-1$.
+
+\begin{theorem}[Uniform Hurwitz transfer]\label{main}
+Let $Q=\PSL_2(\F_{13})$. There is a fixed regular Belyi map
+\[
+f_0:C_0\longrightarrow\mathbb P^1,\qquad
+\deg f_0=1092,\quad g(C_0)=14,
+\]
+whose three local ramification profiles are $2^{546},3^{364},7^{156}$ (exponents denote multiplicities). For every finite group interval $L\cong[H,G]$ there is a connected finite \'etale cover $h:C\to C_0$ such that
+\begin{equation}\label{exact}
+\Fact(h)\cong L^+,\qquad
+\Fact(f_0\circ h)\cong L^+\oplus\Sub(Q).
+\end{equation}
+Under this second isomorphism $C_0$ is the common endpoint: every intermediate cover is comparable with it. Moreover all ramification indices of $f_0\circ h$ over $0,1,\infty$ are respectively $2,3,7$. If $m=\deg h$, then
+\begin{equation}\label{genus}
+\deg(f_0\circ h)=1092m,\qquad g(C)=1+13m.
+\end{equation}
+Given a finite permutation realization of $[H,G]$, a permutation-pair description of $f_0\circ h$ is effectively constructible. If the initial transitive action has degree $n$ and is generated by $k\ge1$ permutations, we may take $m<64nk^2$.
+\end{theorem}
+
+\begin{corollary}[A fixed triangle group]\label{trianglecor}
+Put $\Delta=\langle a,b\mid a^2=b^3=(ab)^7=1\rangle$, and fix the epimorphism $\Delta\to Q$ specified in Section~\ref{sec:certificate}, with kernel $N$. For every full finite subgroup interval $L$ there is a finite-index subgroup $J\le N$ with
+\[
+[J,N]\cong L^+,\qquad [J,\Delta]\cong L^+\oplus\Sub(Q),
+\]
+and every $K$ between $J$ and $\Delta$ is comparable to $N$. Both $J$ and $N$ are torsion-free surface groups. The index $[\Delta:J]$ is $1092[N:J]$.
+\end{corollary}
+
+Define $\Lambda(L)=L^+\oplus\Sub(Q)$. The fixed lattice is enumerated exactly in the accompanying artifact; it has $942$ elements and $3958$ covering relations. Thus $|\Lambda(L)|=|L|+942$. Its size is a constant additive cost, regardless of the size or generator rank of the original group. None of Theorem~\ref{main} or Corollary~\ref{trianglecor} uses (U) or (T).
+
+\begin{theorem}[Undecidability under fixed geometric restrictions]\label{undec}
+Assume (U). From a finite lattice table it is undecidable whether that lattice is the full geometric factorization lattice of any cover in each of the following classes:
+\begin{enumerate}[label=(\roman*)]
+\item connected Belyi maps with every local ramification index over $0,1,\infty$ equal to $2,3,7$, respectively;
+\item such maps factoring through the particular $f_0$ of Theorem~\ref{main}, with every intermediate cover comparable to the displayed $C_0$;
+\item connected finite \'etale covers of this fixed genus-fourteen curve $C_0$.
+\end{enumerate}
+For (i) and (ii) the explicit many-one reduction from (U) is $L\mapsto\Lambda(L)$; for (iii) it is $L\mapsto L^+$. The same assertions apply to the corresponding subgroup intervals of $\Delta$ and $N$. In all three classes bounded-degree and bounded-genus realizability are decidable.
+\end{theorem}
+
+\begin{theorem}[Halting-complete witness growth]\label{computability}
+Assume (T). For each of the three classes in Theorem~\ref{undec}, the recognition set has Turing degree $\mathbf 0'$. Let $D(s)$ be the maximum, over realizable lattices of at most $s$ elements in the class, of their minimum covering degrees (take $0$ for the empty maximum), and $\Gamma(s)$ the analogous maximum of minimum source genera (take $1$ for the empty maximum). Both functions have Turing degree $\mathbf 0'$. Any total function dominating either one pointwise computes the halting problem. In particular no recursive degree bound or genus bound in the number of lattice elements exists.
+\end{theorem}
+
+\section{Two general permutation lemmas}\label{sec:perm}
+All actions below are right actions: a word is read from left to right. We use $\Eq_P(X)$ for all $P$-invariant equivalence relations on a finite nonempty $P$-set $X$, ordered by inclusion. For a transitive action with point stabilizer $H$ in $P$, the map
+\[
+K\longmapsto\{\text{equivalence classes given by the fibers of }H\backslash P\to K\backslash P\},\quad H\le K\le P,
+\]
+is an order isomorphism $[H,P]\cong\Eq_P(X)$. Indeed, an invariant equivalence relation is determined by the class of $H$; its full preimage in $P$ is a subgroup containing $H$. Conversely right multiplication preserves the coset fibers. This standard fact also works when the action is not faithful, since the kernel lies in $H$. Taking the faithful image never changes the lattice.
+
+\begin{lemma}[Pair isolation forces a full ordinal sum]\label{pair}
+Let $G$ act transitively on $X$, let $R$ act transitively on $Y$, and let $P$ act on $X\times Y$ by maps of the form $(x,y)\mapsto(xg_y,yr)$ with $g_y\in G$ and $r\in R$. Assume the induced action surjects onto $R$, and the subgroup acting trivially on $Y$ has, for every ordered pair $u\ne v$ in $Y$, projection onto the two fiber actions containing $G\times\{1\}$.
+If $|Y|\ge2$, then the action is transitive and
+\[
+\Eq_P(X\times Y)\cong\Eq_G(X)\oplus\Eq_R(Y).
+\]
+The junction is the equivalence relation $E$ of belonging to the same fiber. In particular, every invariant equivalence is comparable with $E$.
+\end{lemma}
+\begin{proof}
+Pair isolation implies transitivity within each fiber, and the quotient acts transitively. If an invariant equivalence $\sim$ refines $E$, its restriction in each fiber is $G$-invariant. An element sending one fiber to another acts there by an element of $G$; hence the restricted relations are all the same under the indicated copies of $X$. Conversely any single $G$-invariant relation used in every fiber is $P$-invariant. Thus the interval below $E$ is $\Eq_G(X)$.
+
+Suppose $(x,u)\sim(z,v)$ with $u\ne v$. Pair isolation moves $x$ through the whole first fiber while fixing $z$, so all points of the first fiber are equivalent. Transitivity on fibers then implies every fiber is internally collapsed, i.e. $E\subseteq\sim$. Above $E$ the equivalences are exactly the $R$-invariant equivalences of the quotient $Y$. The two intervals share only $E$, and there are no other relations. This also proves the assertion when $|X|=1$.
+\end{proof}
+
+\begin{lemma}[Polynomial two-generator compression]\label{compress}
+For any finite transitive action $G=\langle g_1,\ldots,g_k\rangle$ on an $n$-element set $X$, with $k\ge1$, there is a transitive two-generated action $P=\langle\sigma,\tau\rangle$ on $X\times\mathbb Z/p\mathbb Z$ with
+\[
+\Eq_P(X\times\mathbb Z/p\mathbb Z)\cong \Eq_G(X)^+,
+\qquad p<64k^2\text{ prime}.
+\]
+\end{lemma}
+\begin{proof}
+Put $r_0=2k$. Choose an odd prime $r$ with $r_0<r<2r_0$ and set, for $0\le i<r_0$,
+\[
+a_i=2ri+(i^2\bmod r),
+\]
+where the remainder belongs to $[0,r-1]$. All positive differences $a_i-a_j$ ($i>j$) are distinct. Indeed, equality with $a_{i'}-a_{j'}$ implies $i-j=i'-j'=d$ by comparing the multiples of $2r$ (the error has absolute value at most $2r-2$). Reducing modulo $r$ gives $d(i+j)\equiv d(i'+j')$. As $0<d<r$ and $2$ is invertible, the two ordered pairs coincide. Choose a prime $p$ with $2a_{r_0-1}<p<4a_{r_0-1}$, using Bertrand's postulate. Positive differences are $<p/2$, so all nonzero \emph{ordered} differences are distinct modulo $p$. Also $p<8rr_0<16r_0^2=64k^2$.
+
+Let $S=\{a_i:0\le i<2k\}\subset\mathbb Z/p\mathbb Z$. Define $\sigma$ to shift the second coordinate by $1$ without changing $x$. Define $\tau$ to preserve the second coordinate and act on the two fibers $a_{2j-2},a_{2j-1}$ by $g_j$, for $1\le j\le k$, and by the identity elsewhere. Both are permutations. For an ordered pair of fibers $(u,v)$ with difference $d\ne0$, at most one $s\in S$ has $s+d\in S$. Thus at least one of the two marked positions carrying $g_j$ has $s+d\notin S$. A suitable conjugate of $\tau$ by a power of $\sigma$ acts on fiber $u$ by $g_j$ and on fiber $v$ by the identity. All such conjugates preserve layers. Their two-coordinate projections therefore contain $G\times\{1\}$. Lemma~\ref{pair} applies with the regular cyclic group of prime order on the layers. This group's subgroup lattice is a two-element chain, so its addition is exactly $\Eq_G(X)^+$.
+\end{proof}
+\begin{remark}
+The lemma is an exact full-lattice compression, not just an embedding of the lower interval. The upper extra element is forced by the prime number of layers. The group generated by the two permutations need not be the whole wreath product. Nothing in the proof assumes such equality.
+\end{remark}
+
+\section{The fixed Hurwitz quotient and its certificate}\label{sec:certificate}
+Let $Q$ be the group of determinant-one $2\times2$ matrices over $\F_{13}$ modulo $\pm I$. Fix the following elements, written using representatives:
+\[
+ a_0=\begin{pmatrix}0&1\\12&0\end{pmatrix},\qquad
+ b_0=\begin{pmatrix}1&2\\5&11\end{pmatrix}.
+\]
+They have orders $2,3$ in $Q$ and $a_0b_0$ has order $7$. They generate $Q$ (verified by the finite certificate below). Its order is $13(13^2-1)/2=1092$. The regular right action defines permutations $A_0(q)=qa_0$, $B_0(q)=qb_0$. We use $A_0B_0$ in right-action order, so $q\mapsto qa_0b_0$.
+
+Construct an undirected graph on $Q$ with $a_0$-edges and $b_0^{\pm1}$-edges. Let the \emph{faces} be the orbits of right multiplication by $a_0b_0$. Each face has seven vertices (the starting vertices of its seven $a_0b_0$ steps). The $a_0$-edges form a matching of $546$ undirected edges; each edge has two endpoints, which lie in two faces. The dual graph used below has the $156$ faces as vertices, and for each $a_0$-edge a dual edge joining the faces of its endpoints. This description suffices; no topological picture is needed.
+
+\paragraph{Canonical numbering.} Represent each element by the lexicographically smaller of the four-tuples $M$ and $-M$, with entries in $\{0,\ldots,12\}$. Sort these representatives increasingly and number from $0$. The identity has index $78$. Number the $a_0$-edges by sorting their ordered pairs of endpoint indices (smaller endpoint first). Number the faces by increasing least vertex index. These rules define all the following integers independently of the code.
+
+Two disjoint oriented simple cycles in the dual graph, denoted $\gamma_x,\gamma_y$, are specified by their successive face indices and corresponding edge indices (the last edge returns to the initial face):
+\begin{center}\small
+\begin{tabular}{@{}lp{0.77\linewidth}@{}}
+\toprule
+Cycle & Face and edge indices\\\midrule
+$\gamma_x$ faces & 60, 70, 137, 1, 26, 125, 85, 7, 114, 95, 48, 3, 81, 27, 102, 108\\
+$\gamma_x$ edges & 126, 508, 97, 304, 446, 243, 7, 399, 82, 210, 524, 3, 384, 363, 89, 364\\[2pt]
+$\gamma_y$ faces & 111, 39, 150, 37, 23, 59, 129, 89, 131, 11, 122, 21, 100, 72, 145, 18, 127\\
+$\gamma_y$ edges & 190, 492, 37, 336, 104, 59, 238, 222, 94, 200, 251, 21, 151, 412, 288, 248, 343\\\bottomrule
+\end{tabular}
+\end{center}
+Let $M$ be their $33$ marked $a_0$-edges. In the free group $F(x,y)$ on two symbols, label the direction of each marked $a_0$-edge from its initial face to its terminal face by its cycle's symbol ($x$ or $y$), and the reverse direction by the inverse. Label unmarked $a_0$-edges and all $b_0$-edges by the identity. If a word $w$ in $a,b,b^{-1}$ is followed from layer $q$, denote the product of labels read along that walk by $v_q(w)\in F(x,y)$ and its ending layer by $q\bar w$, where $\bar w$ is the evaluation in $Q$.
+
+\begin{lemma}[Triangle relations and pair-isolation certificate]\label{cert}
+The fixed labeling satisfies:
+\begin{enumerate}[label=(\alph*)]
+\item For every $q\in Q$, the voltages of $a^2,b^3,(ab)^7$ are trivial.
+\item For every $q\ne 1$ and $z\in\{x,y\}$ there exists a word $w_{q,z}$ with $\bar w_{q,z}=1$ and
+\[
+v_1(w_{q,z})=z,\qquad v_q(w_{q,z})=1.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (a), a traversal of an $a_0$-edge followed by its reverse cancels; $b_0$-steps carry no labels. The path $(ab)^7$ from a layer visits the seven starting vertices of its face and reads each outgoing $a_0$-edge label once. An unmarked face has no nontrivial labels. A face on one marked cycle has exactly one incoming and one outgoing marked edge; their labels as read from the face are $z^{-1}$ and $z$, with no other nontrivial labels. Since the cycles are vertex-disjoint, there is never a face carrying both symbols. Thus the product is the identity for every choice of starting vertex.
+
+For (b), here is the finite combinatorial test used in the artifact. For every $q\ne1$ delete from the undirected Cayley graph the $a_0$-edges of $M\cup q^{-1}M$ (left translation on edges). From the identity compute the reachable vertex set $R_q$. For each of the two cycles there is an oriented marked edge $e=(u,v)$ such that
+\begin{equation}\label{reach}
+ e\notin q^{-1}M,\qquad u,v\in R_q.
+\end{equation}
+This is a finite assertion about the displayed constant matrices and the $33$ edges, verified exhaustively by \texttt{verify\_certificate.py}; a separately exported list of $2182$ witness words is in \texttt{certificate.json}. Here is sufficient pseudocode to reproduce the test, with the exact numbering and matrix operations given above:
+\begin{quote}\small\ttfamily
+for q in Q except identity:\\
+\hspace*{1em}S := left\_translate(inverse(q), M)\\
+\hspace*{1em}R := BFS(identity, remove\_a\_edges(M union S))\\
+\hspace*{1em}for Z in [cycle\_x, cycle\_y]:\\
+\hspace*{2em}assert exists e=(u,v) in Z:\\
+\hspace*{3em}e not in S and u in R and v in R
+\end{quote}
+The complete check enumerates all $13^4$ possible matrix tuples to form $Q$, sorts the canonical representatives, constructs the edges and faces, checks the generation of $Q$ and the specified cycles and runs this test. In the verified run the smallest $|R_q|$ was $1038$; the largest was $1092$. No sampling or probabilistic inference enters the test.
+
+Choose paths $P_u,P_v$ from the identity to $u,v$ using only the remaining edges. The word $w=P_u a P_v^{-1}$ closes at the identity and reads precisely the label $z$ at the marked directed edge. The same walk from $q$ is the left translate by $q$, because all layer steps are right multiplications. Both translated paths avoid $M$, and the translated crossing edge is unmarked by $e\notin q^{-1}M$. Hence it reads the identity. This proves (b). The verifier additionally evaluates every exported witness at both starting layers by free reduction, and checks (a) on all $1092$ layers, independently of the reasoning about faces.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Exact certificate statistic & Value\\\midrule
+Group elements & 1092\\
+$a_0$-edges / faces & 546 / 156\\
+Dual-cycle lengths & 16, 17\\
+Marked edges & 33\\
+Nonidentity layers & 1091\\
+Isolating words verified & 2182\\
+Triangle-relation voltage checks & 3276\\
+Smallest reachable set after deletion & 1038\\
+Shortest / longest exported word & 28 / 55\\\bottomrule
+\end{tabular}
+\caption{Recorded output of the deterministic certificate verifier. The finite checks use abstract words in $x,y$.}
+\end{table}
+
+\section{The exact two-generator lift to the triangle group}
+\begin{proposition}[Unramified monodromy lift]\label{lift}
+Let $G=\langle g_x,g_y\rangle$ be any finite group acting transitively on a finite nonempty set $X$. There is a transitive action of $\Delta$ on $X\times Q$, projecting to the regular $Q$-action, whose full invariant-equivalence lattice is
+\begin{equation}\label{liftformula}
+\Eq_\Delta(X\times Q)\cong\Eq_G(X)\oplus\Sub(Q).
+\end{equation}
+All $a,b,ab$ cycles have lengths $2,3,7$, respectively; the layer equivalence is the common endpoint of the two intervals.
+\end{proposition}
+\begin{proof}
+Substitute $g_x,g_y$ into the voltages of Lemma~\ref{cert}. On $X\times Q$, let the generator $a$ send $(t,q)$ to $(t\,v_q(a)(g_x,g_y),qa_0)$; let $b$ send $(t,q)$ to $(t,qb_0)$. These are permutations. A path $w$ sends $(t,q)$ to $(t\,v_q(w)(g_x,g_y),q\bar w)$. Lemma~\ref{cert}(a) proves the relations of $\Delta$. Because the quotient cycles have the full lengths $2,3,7$ and the corresponding powers on the lift are identities, the lifted cycle lengths equal the quotient cycle lengths exactly.
+
+Write $N=\ker(\Delta\to Q)$. At the pair of layers $(1,q)$, Lemma~\ref{cert}(b) provides two elements of $N$ projecting to $(g_x,1)$ and $(g_y,1)$, so the two-fiber projection contains $G\times\{1\}$. This holds for every nonidentity $q$. For arbitrary distinct layers $u,v$, choose $\delta\in\Delta$ with $\bar\delta=u^{-1}$. It sends $(u,v)$ to $(1,vu^{-1})$ in the quotient. Conjugating the corresponding elements of $N$ by $\delta$ transports the independent action back, with the first-coordinate permutations conjugated by elements of $G$. Since $N$ is normal and conjugation preserves $G$, its projection contains $G\times\{1\}$ at every ordered distinct pair. All hypotheses of Lemma~\ref{pair} now hold. The invariant-equivalence lattice of the regular $Q$-action is $\Sub(Q)$ by the coset correspondence. This proves \eqref{liftformula}, including the absence of incomparable intermediate equivalences.
+\end{proof}
+
+\section{From permutation actions to curves}\label{sec:curves}
+We recall the classical covering correspondence in the form needed here (Riemann existence and the Belyi/dessin correspondence; see \cite{lando}). A transitive pair of permutations on a $d$-element set is the monodromy of a connected covering of $\mathbb P^1\setminus\{0,1,\infty\}$, with the two permutations attached to positively oriented loops about $0,1$; the inverse product is attached to $\infty$. Compactifying each puncture gives a unique finite holomorphic map of compact Riemann surfaces. The cycle lengths are the local degrees over the three punctures. The resulting maps and curves admit models over $\overline{\Q}$ by Belyi's theorem. The same construction for an invariant equivalence relation gives an intermediate connected cover, and every intermediate cover restricts to an invariant partition. The restriction and compactification processes are inverse, so the correspondence is of \emph{full} lattices. Equivalently, apply Galois correspondence in the normal closure of the function-field extension. Extending the algebraically closed constant field from $\overline{\Q}$ to $\mathbb C$ does not change the geometric monodromy or its subgroup intervals; thus these are also all geometric factorizations over $\overline{\Q}$.
+
+Apply this correspondence first to the regular action of $Q$ described in Section~\ref{sec:certificate}. It gives the fixed regular Belyi map $f_0$, with $Q$ as monodromy and the profiles asserted in Theorem~\ref{main}. Riemann--Hurwitz gives
+\[
+2g(C_0)-2=1092-546-364-156=26,
+\]
+so $g(C_0)=14$. This fixes the base map by its explicit permutation pair, without a need for a chosen plane equation or a choice of number field of definition.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Start with the transitive coset action of $G$ on $H\backslash G$, and replace its group by the faithful permutation image if desired. Its invariant lattice is $L$. Lemma~\ref{compress} gives a two-generated transitive action with lattice $L^+$ and degree $m=np<64nk^2$. (For the trivial group take one identity generator.) Proposition~\ref{lift} gives a transitive pair of degree $1092m$ with invariant lattice $L^+\oplus\Sub(Q)$ and a quotient to the fixed regular pair. By the covering correspondence, the quotient supplies $C\xrightarrow{h}C_0\xrightarrow{f_0}\mathbb P^1$. Its intermediate lattice is exactly the lower interval $L^+$, while the full lattice and the comparability property follow from Proposition~\ref{lift}.
+
+Over $0,1,\infty$ the composite has exactly the same local degrees as $f_0$. Since local degrees multiply under composition, $h$ has local degree one everywhere above those fibers. Off those fibers the composite and $f_0$ are unramified, so $h$ is unramified there too. In characteristic zero this finite map of smooth curves is \'etale. Consequently
+\[
+2g(C)-2=m(2g(C_0)-2)=26m.
+\]
+This gives \eqref{genus}. The steps are finite operations on explicit permutations followed by a classical correspondence; the output permutation pair specifies the cover without ambiguity.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{trianglecor}]
+Use the action on the lifted sheets, and take $J$ to be the stabilizer of a sheet. Since its image in the regular quotient stabilizes a layer, $J\le N$. The correspondence of invariant equivalences and full subgroup intervals gives the asserted formulas and comparability. The covering of the punctured sphere defined by the regular action has fundamental group equal to the preimage of $N$ in the free group on $a,b$. Filling all punctures kills the conjugates of the peripheral loops $a^2,b^3,(ab)^7$ in that subgroup, i.e. the normal closure in the free group of these words. Hence $N\cong\pi_1(C_0)$, and $J$ corresponds to $\pi_1(C)$ under the same construction. Both are surface groups of genus at least two and are torsion-free. The index formula follows either from the number of sheets or the group-index identity.
+\end{proof}
+
+\begin{corollary}[Polynomial distortion of minimum witness degree]\label{poly}
+Let $n(L)$ be the least index $[G:H]$ over finite group realizations of a realizable $L$. Let $m_0(L)$ be the least degree of an \'etale cover $h$ of $C_0$ with $\Fact(h)=L^+$ and with every factor of $f_0\circ h$ comparable to $C_0$. Then
+\[
+ n(L)\le m_0(L)\le 64 n(L)\max(1,\lceil\log_2(n(L)!)\rceil)^2.
+\]
+In particular the overhead is $O(n^3\log^2(n+1))$. The minimum degree of a map in class (ii) whose full lattice is $\Lambda(L)$ is at most $1092$ times this upper bound, and is at least $n(L)$.
+\end{corollary}
+\begin{proof}
+For the lower bound, any degree-$m$ realization of $L^+$ has monodromy interval $[H,P]$ with $[P:H]=m$. The subinterval corresponding to $L$ is $[H,K]$ for some $K\le P$; its coset degree is at most $m$. For the upper bound, choose a minimum-index realization, pass to its faithful image inside $S_n$, and add generators greedily until the group is generated. Each strict enlargement at least doubles the group order. Thus at most $\max(1,\lceil\log_2(n!)\rceil)$ generators suffice, where the identity convention covers the trivial group. Theorem~\ref{main} gives the result. For the full lattice use the same construction and, conversely, the subinterval corresponding to $L$ of the full monodromy interval.
+\end{proof}
+
+\section{Undecidability and the degree--genus tradeoff}
+\begin{proof}[Proof of Theorem~\ref{undec}]
+Suppose $L$ is realizable as a full finite group interval. Theorem~\ref{main} produces a realization of $\Lambda(L)$ in class (ii), and therefore in class (i), and a realization of $L^+$ in class (iii). Conversely every finite connected cover yields a full subgroup interval in a finite monodromy group. In either padded lattice the interval from the bottom to the original top of $L$ is exactly $L$. If a cover realizes the padded lattice, the image of this interval under a monodromy lattice isomorphism is itself a full subgroup interval of a finite group. This yields a realization of $L$ with no assumption on the possible factorization map, its chosen quotient, or the uniqueness of any isomorphism. The reductions are effective since $L^+$ is obtained by a single new top and the finite lattice $\Sub(Q)$ is fixed and computable. By (U), all three recognition problems are undecidable.
+
+To decide bounded-degree realizability in class (i), enumerate all permutation pairs on at most $d$ points, test transitivity and that the cycle lengths of $a,b,ab$ are exactly $2,3,7$. Enumerate all equivalence relations on that finite set, retaining exactly the ones preserved by $a,b$, and compare their full lattice with the input. This is finite, though not intended to be efficient. For class (ii), additionally enumerate all equivariant surjections of the sheet set onto the fixed regular pair on $Q$. For each one, check comparability of every invariant relation with its fiber partition. The local degrees ensure the corresponding factor map $h$ is \'etale. For class (iii), use the standard presentation of $\pi_1(C_0)$ with $28$ generators and one product-of-commutators relation; enumerate transitive permutation representations of degree at most $d$. These correspond precisely to connected unramified covers and their invariant equivalences. The same finite search works using the composite pairs and requiring a quotient to $f_0$, if that description is preferred.
+
+All uniform maps in classes (i) and (ii) satisfy $2g-2=d(1-1/2-1/3-1/7)=d/42$, so $d=84(g-1)$. In class (iii), degree $m$ satisfies $g=1+13m$ by the \'etale formula. Hence a genus bound is equivalent to a degree bound. The subgroup-interval formulations follow by the monodromy or fundamental-group correspondences proved above.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{computability}]
+For any of the three classes, recognition is c.e.: increase the degree bound and use the preceding finite test. It is therefore Turing reducible to the halting problem. The function $D(s)$ is also computable using a halting oracle: list all finitely many lattice tables of size at most $s$, decide positivity of each by the oracle, and find the minimum degree of each affirmative one by increasing bounded searches. Taking a maximum yields $D(s)$ exactly. Conversely, an oracle deciding recognition computes $D(s)$ by the same procedure.
+
+For the lower bound use (T). Given a positive arithmetic circuit equation $\mathcal A$, compute $s=N(\mathcal A)+942$ in classes (i) or (ii), or $s=N(\mathcal A)+1$ in class (iii). Suppose $\mathcal A$ has a solution. The imported implication provides a full subgroup interval $L$ with $|L|\le N(\mathcal A)$ and the stated reading property. Its padded lattice is realizable in the chosen class by Theorem~\ref{main}. Therefore there is a witness of degree $d\le D(s)$. A faithful monodromy group of that witness is a subgroup of $S_d$, and the original interval $L$ is realized as a full subinterval $[H,K]$ of its subgroup lattice. In particular $|K|\le d!\le D(s)!$. By (T) the original circuit has a solution with all value variables at most $D(s)!$.
+
+An oracle for $D$ therefore decides the circuit equation: compute $D(s)!$ (with $0!=1$), enumerate the finite set of positive assignments bounded by that integer, and test the circuit. The affirmative implication just proved gives completeness of the search; any discovered assignment certifies a solution. The argument works verbatim with any total function $\widetilde D\ge D$ in place of $D$. Positive circuit solvability is c.e.-complete, so $\mathbf 0'\le_T D$ and $\mathbf 0'\le_T\widetilde D$. Since recognition computes $D$ and is itself c.e., it too has degree $\mathbf 0'$.
+
+For classes (i) and (ii) we have $D(s)=84(\Gamma(s)-1)$, while for class (iii), $D(s)=(\Gamma(s)-1)/13$. The conventions for the empty maximum respect both identities. The equalities hold because source genus is a strictly increasing affine function of the covering degree for every witness in each class. This proves the asserted Turing degrees and the domination result for genus as well.
+\end{proof}
+
+\paragraph{Interpretation.} The obstruction is not an inability to analyze a given finite cover. In particular, from its explicit permutation description the factorization lattice is computable by a finite search, and from a bound on its degree it is decidable whether a lattice occurs. It is the existential search over \emph{all} degrees that is computationally intractable in the strongest c.e. Turing-degree sense. The same obstruction persists when the base curve and all three local ramification indices have been fixed in advance and the source covers are unramified over that base.
+
+\section{The fixed padding lattice and reproducibility}
+For clarity, the reduction can use a literal finite lattice rather than treating $\Sub(Q)$ as an opaque parameter. The script \texttt{fixed\_lattice.py} enumerates it by conjugacy classes as follows. Start from the trivial subgroup. Maintain one representative of each discovered conjugacy class and all subgroups in each class. For each representative $H$, form $\langle H,q\rangle$ for representatives of all right cosets $Hq$, and whenever a new conjugacy class is found, enqueue one representative and add every conjugate to the full list. Conjugation and generation are calculated by the finite group multiplication table. Completeness follows by induction on the length of a generating tuple for an arbitrary subgroup: conjugate the subgroup generated by the preceding elements to a processed representative, then adjoin the conjugated final element. Using right coset representatives is valid since adjoining $hq$ for $h\in H$ generates the same overgroup as adjoining $q$. To enumerate conjugates $q^{-1}Kq$, right coset representatives of $K$ likewise suffice. The script then computes all strict cover relations from containment of the explicit subsets.
+
+\begin{center}\small
+\begin{tabular}{rrrrrrrrrrrrr}
+\toprule
+Order & 1&2&3&4&6&7&12&13&14&26&39&78\\
+Count &1&91&91&91&273&78&182&14&78&14&14&14\\\bottomrule
+\end{tabular}
+\end{center}
+In addition there is one subgroup of order $1092$ (the full group), giving $942$ subgroups in $16$ conjugacy classes, with $3958$ cover relations in the full lattice. The JSON file \texttt{fixed\_subgroup\_lattice.json} records each subgroup by its element indices and all its cover relations. These numerical values sharpen the padding size, but the mathematical reduction requires only finiteness of the explicitly given group, not its exact subgroup count.
+
+The package contains the LaTeX source, its compiled PDF, the deterministic certificate verifier, the recorded output and word certificate, the full fixed lattice and its enumeration script, and a script implementing the finite padding reduction. The verification code does not call a computer algebra system and uses only Python's standard library. The finite checks are separated from the general arguments; in particular no finite check is claimed to establish (U), (T), or the standard complex-analytic covering theorem.
+
+\section{Related work, scope, and further questions}
+The repository's \texttt{docs/theorems/README.md} and \texttt{web/README.md} were inspected, including the three vendor indexes. The central input is OpenAI family 206 in the web catalog. The closest local package identified is \emph{Effective Fields with Undecidable Intermediate-Field Lattice Realization} \cite{localfields}, which constructs fixed infinite recursive algebraic fields and transfers the same subgroup-interval obstruction to finite extensions of those fields. Its quantitative input is used here as well. The present direction instead works with smooth projective curves over an algebraically closed field of characteristic zero, a finite-degree fixed Belyi map, and a finite ramification signature; its central extra ingredient is pair-isolating monodromy with the triangle relation. No analytic ERH or other number-theoretic result is needed. The geometric covering correspondence and existence of regular dessins for finite quotients of triangle groups are classical. We do not claim priority for those facts, nor for the elementary coset correspondence. A targeted literature search found no verification of the exact restricted transfer above; it was not an exhaustive priority investigation.
+
+Potential directions are:
+\begin{enumerate}
+\item Can the genus-fourteen fixed curve be replaced by the Klein quartic (genus three), while retaining unramifiedness and the exact full ordinal-sum description? The independent-voltage requirement is stronger than realizing an arbitrary transitive cover of the punctured curve.
+\item Can the one new top in the two-generator compression be removed, or can the constant padding lattice be replaced by a shorter one, with a uniform bound on generator rank?
+\item Is there a purely hand-checkable conceptual proof of the fixed pair-isolation certificate, or a uniform construction for other hyperbolic triangle signatures?
+\item Can the geometric result be strengthened to covers defined over a single fixed number field, with all intermediate fields defined there? Belyi descent over $\overline{\Q}$ does not establish this.
+\item Can the recognition sets be shown many-one complete rather than Turing complete? The quantitative template implication used here proves the latter and does not on its own establish the former.
+\end{enumerate}
+
+\paragraph{Status.} The new claims are ordinary mathematical proofs with a fully specified finite computer-assisted component. The undecidability and degree-theoretic conclusions are relative to the stipulated source inputs (U) and (T); the monodromy transfer is independent of them. No Lean formalization, general algebraic equation for every produced curve, or independent peer review is claimed.
+
+\begin{thebibliography}{9}\small
+\bibitem{openai206} OpenAI, \emph{Finite congruence lattices: characterization and undecidability}, 24 September 2026, Theorem 1.1(iv), Corollary 15.4 and its proof. Pinned source commit \texttt{3344da59991ed94f9ba7}\allowbreak\texttt{11217b29c1d760badfa6}. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Finite-Congruence-Lattices-Characterization-and-Undecidability-September-24-2026}{Manuscript}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Finite-Congruence-Lattices-Characterization-and-Undecidability-September-24-2026/build/sections/diophantine.tex}{quantitative input source}.
+\bibitem{catalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem collection}, and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web theorem catalog}, snapshot inspected 1 December 2026. Family 206: \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/algebra/206-finite-lattice-representation}{statements and Lean coverage}.
+\bibitem{localfields} ProveIt, \emph{Effective Fields with Undecidable Intermediate-Field Lattice Realization}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/effective_fields_undecidable_lattices/paper.tex}{LaTeX source}, especially its input (T).
+\bibitem{lando} S. K. Lando and A. K. Zvonkin, \emph{Graphs on Surfaces and Their Applications}, Springer, 2004, especially the permutation description of maps and the Belyi correspondence.
+\bibitem{dprm} M. Davis, H. Putnam and J. Robinson, The decision problem for exponential Diophantine equations, \emph{Annals of Mathematics} 74 (1961), 425--436; Y. Matiyasevich, Enumerable sets are Diophantine, \emph{Soviet Mathematics Doklady} 11 (1970), 354--358.
+\end{thebibliography}
+\end{document}

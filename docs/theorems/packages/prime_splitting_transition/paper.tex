@@ -1,0 +1,294 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\I}{\mathsf I}
+\newcommand{\D}{\mathsf D}
+\newcommand{\C}{\mathcal C}
+\newcommand{\G}{\mathcal G}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Poi}{\operatorname{Pois}}
+\newcommand{\Gam}{\operatorname{Gamma}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\disc}{\operatorname{disc}}
+\setlength{\emergencystretch}{2em}
+\title{\textbf{A Gaussian--Gumbel phase transition in repeated prime-splitting patterns}\\[5pt]\large A two-scale extremal law for totally real quartic fields}
+\author{AI-assisted research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the recent squarefree-quartic and totally real ERH results and the arithmetic sampling theorem in ProveIt, we study the prime index at which every simultaneous splitting type in an ordered tuple of $r$ totally real $S_4$-fields has occurred at least $m$ times. When $m/\log r\to c\in(0,\infty)$, there is a sharp threshold $c_*=(2-\log3)^{-1}$. Below it, a family of $r$ patterns with one double transposition produces a Gumbel law; above it, the unique all-split pattern produces a Gaussian law. In the critical window $m=c_*\log r+s\sqrt{\log r}+o(\sqrt{\log r})$, the normalized completion index converges to $\max(Z,-s/(2c_*^{3/2}))$, where $Z$ is standard normal. A finer, defective Gumbel distribution resolves the atom of this law. We prove a coupling of the entire relevant counting process to independent Poisson processes, establish that all other patterns finish earlier with probability tending to one, give explicit second-order centering, and extend the argument to general finite product alphabets. All arithmetic limits are iterated, with the field-height cutoff tending to infinity first. This is a proposed new consequence of the accepted inputs, not a claim of verified publication priority.
+\end{abstract}
+
+\section{Arithmetic setting and accepted inputs}
+All logarithms are natural. Write $p_j$ for the $j$th rational prime. Use the family of the ProveIt paper \cite{source}:
+\begin{align*}
+f_n(X)&=X^4-6nX^2+X+1,\\
+F(n)&=16(6n)^4+4(6n)^3-128(6n)^2-144(6n)+229,\\
+S_T&=\{1\le n\le T:F(n)\text{ is squarefree}\},\\
+\mathcal U_{r,T}&=\{(n_1,\ldots,n_r)\in S_T^r:
+[F(n_1)],\ldots,[F(n_r)]\text{ independent in }\Q^\times/\Q^{\times2}\}.
+\end{align*}
+Sample uniformly from $\mathcal U_{r,T}$. The source proves, under the accepted inputs, that $|S_T|\sim c_0T$ for $c_0>0$, that $K_n=\Q[X]/(f_n)$ is a totally real quartic field with squarefree discriminant $F(n)$ and Galois closure of group $S_4$, and that the compositum of the closures for an independent tuple has group $S_4^r$. In particular every conjugacy class pattern occurs infinitely often by Chebotarev. The source uses the squarefree-quartic theorem of OpenAI family 020 \cite{sf} and the totally real Dedekind-zeta nonvanishing theorem of AxiomMath \cite{tr}. We accept the source theorem, rather than claiming to reprove those results.
+
+The labels $\C=\{\I,\mathsf T,\D,\mathsf R,\mathsf Q\}$ are the five unramified splitting types in $S_4$.
+\begin{center}
+\begin{tabular}{clrr}
+\toprule
+Label & Residue degrees & Class size $s_b$ & Weight $w_b=s_b/24$\\
+\midrule
+$\I$ & $1,1,1,1$ & 1 & $1/24$\\
+$\mathsf T$ & $1,1,2$ & 6 & $1/4$\\
+$\D$ & $2,2$ & 3 & $1/8$\\
+$\mathsf R$ & $1,3$ & 8 & $1/3$\\
+$\mathsf Q$ & $4$ & 6 & $1/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A prime realizes a word $\mathbf b\in\C^r$ if all coordinates are unramified and have the prescribed labels. A prime ramified in any coordinate contributes to none of the words. Define $J_{r,T}^{(m)}$ to be the smallest $j$ by which every word has occurred at least $m$ times among the first $j$ primes, and put $M_{r,T}^{(m)}=p_{J_{r,T}^{(m)}}$.
+
+\paragraph{Precise imported probabilistic input.} Theorem ``Arithmetic sampling and limiting local law'' and the vertical Chebotarev lemma of \cite{source} supply the following properties. For fixed $r$ and every finite set of primes, the joint label law converges, as $T\to\infty$, to independent trials at the primes, with independent coordinates within each trial. At prime $p$ a coordinate has probabilities $q_{p,b}$ for $b\in\C$ and the remaining probability for ramification. Moreover,
+\begin{equation}\label{eq:input}
+q_{p,b}=w_b+O(p^{-1/2})\quad(b\in\C),\qquad
+\eta:=\sup_p q_{p,\I}<1.
+\end{equation}
+The constants do not depend on $r$. For reference, the exact local probabilities are $q_{p,b}=pB_{p,b}/(p^2-\rho_p)$, where $B_{p,b}$ counts unramified parameters of type $b$ modulo $p$, and $\rho_p$ counts roots of $F$ modulo $p^2$. The argument below uses only the finite-dimensional convergence and \eqref{eq:input}; it does not require any uniform squarefree-value error term in $r$. Totally real ERH is part of the accepted source theorem's hypotheses, but its effective least-prime estimates are not needed in the new distributional argument.
+
+In this limiting independent-prime experiment write $J_r^{(m)}$ for the analogous completion index. Every word has eventual success probability tending to a strictly positive constant (for fixed $r$), so it appears infinitely often almost surely by independence. For fixed $r,m,j$ the event $J_{r,T}^{(m)}\le j$ depends only on finitely many primes, hence
+\begin{equation}\label{eq:transfer}
+\lim_{T\to\infty}\PP(J_{r,T}^{(m)}\le j)=\PP(J_r^{(m)}\le j).
+\end{equation}
+This remains valid for any cutoff $j$ depending on $r,m$, provided the inner limit is taken with $r,m,j$ fixed. The same transfer applies to events specifying the last completed word at a finite cutoff; by tightness at each fixed $r,m$, it also transfers the unconditional last-word probabilities. No quantitative simultaneous height limit is asserted.
+
+\section{Main theorems}
+Let $m=m_r$ be a positive integer sequence with $m/\log r\to c\in(0,\infty)$, let $L=\log r$, and set
+\[
+\alpha_r=24^{-r},\qquad I(y)=y-1-\log y\quad(y>0),\qquad
+c_* = \frac{1}{I(3)}=\frac{1}{2-\log3}.
+\]
+Let $y(c)>1$ be the unique solution of $I(y(c))=1/c$ and $h(c)=1-1/y(c)>0$. For $r\ge2$ let $u_r$ be the unique positive number such that
+\begin{equation}\label{eq:quantile}
+\PP(\Gam(m,1)>u_r)=\frac1r,
+\end{equation}
+where $\Gam(m,1)$ is the sum of $m$ independent mean-one exponential random variables (rate convention). Put $b_r=u_r/3$ and $a_r=(b_r-m)/\sqrt m$. Let $\G(x)=\exp(-e^{-x})$ and let $\Phi$ denote the standard normal distribution function.
+
+\begin{theorem}[Two-race coupling]\label{thm:coupling}
+There is a coupling, for each $r$, of the limiting independent-prime experiment and independent variables $A_r,G_{r,1},\ldots,G_{r,r}$, all with law $\Gam(m,1)$, such that, with probability $1-o(1)$,
+\begin{equation}\label{eq:coupling}
+\left|\alpha_r J_r^{(m)}-\max\left(A_r,\frac13\max_{1\le i\le r}G_{r,i}\right)\right|\le\alpha_r.
+\end{equation}
+The last completed word is then either the all-$\I$ word or a word containing one $\D$ and otherwise $\I$. More precisely, their individual $m$th arrival indices agree, after multiplication by $\alpha_r$, with the corresponding independent gamma times rounded up to the grid $\alpha_r\mathbb Z$, with probability $1-o(1)$. The continuous and discrete winners agree on this event.
+\end{theorem}
+
+\begin{theorem}[Phase diagram and two-scale limit]\label{thm:main}
+All the following statements hold for $J=J_r^{(m)}$ in the limiting model and for $J=J_{r,T}^{(m)}$ in the iterated limit $T\to\infty$ then $r\to\infty$.
+\begin{enumerate}
+\item If $a_r\to+\infty$ (in particular if $c<c_*$), then
+\[
+3h(c)(\alpha_r J-b_r)\ \xrightarrow{\ d\ }\ \mathrm{Gumbel}.
+\]
+The last word contains exactly one $\D$ with probability tending to one.
+\item If $a_r\to-\infty$ (in particular if $c>c_*$), then
+\[
+(\alpha_r J-m)/\sqrt m\ \xrightarrow{\ d\ }\ N(0,1).
+\]
+The last word is the all-$\I$ word with probability tending to one.
+\item If $a_r\to a\in\mathbb R$ (necessarily $c=c_*$), then
+\begin{equation}\label{eq:coarse}
+(\alpha_r J-m)/\sqrt m\ \xrightarrow{\ d\ }\ \max(Z,a),\qquad Z\sim N(0,1).
+\end{equation}
+The limiting law has an atom of mass $\Phi(a)$ at $a$, and density $\phi(x)$ for $x>a$, where $\phi$ is the standard normal density. At the finer scale, for every real $x$,
+\begin{equation}\label{eq:fine}
+\PP\big(3h(c_*)(\alpha_r J-b_r)\le x\big)\longrightarrow \Phi(a)\G(x).
+\end{equation}
+This is a defective distribution function: the remaining mass escapes to $+\infty$ at this scale. The probability that one of the $r$ single-$\D$ words wins tends to $\Phi(a)$. Conditional on this event, the fine-scale variable converges to a standard Gumbel law; conditional on the all-$\I$ word winning, the coarse-scale variable converges to a standard normal conditioned to exceed $a$.
+\item In the critical window
+\begin{equation}\label{eq:window}
+m=c_* L+s\sqrt L+o(\sqrt L),
+\end{equation}
+one has $a=-s/(2c_*^{3/2})$. In particular at $m=\lfloor c_* L\rfloor$, the two possible classes of last words win with asymptotically equal probabilities, and the coarse limit has an atom of mass $1/2$ at zero.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Leading prime scale and explicit centering]\label{cor:scale}
+Let $y_r>1$ solve $I(y_r)=L/m$. Then
+\begin{equation}\label{eq:center}
+u_r=m y_r-\frac{\tfrac12\log m+\log((y_r-1)\sqrt{2\pi})}{1-1/y_r}+o(1).
+\end{equation}
+In iterated probability,
+\[
+\frac{J_{r,T}^{(m)}}{24^r\log r}\longrightarrow c\max(1,y(c)/3),\qquad
+\frac{M_{r,T}^{(m)}}{24^r\, r\log24\,\log r}\longrightarrow c\max(1,y(c)/3).
+\]
+\end{corollary}
+
+The transition arises from two competing types of rarity. The all-split pattern has probability $24^{-r}$ in the limiting large-prime weights, but is unique. The $r$ single-double-transposition patterns each have probability $3\cdot24^{-r}$. Their maximum waiting time is larger than the all-split waiting time when the number of required repetitions is small. At sufficiently large repetition counts the unique rarest pattern dominates instead. The logarithmic shift in \eqref{eq:center} is important for the fine law; it cannot simply be omitted at the critical point even though it vanishes on the Gaussian scale.
+
+\section{Gamma tails and maxima}
+\begin{lemma}[Uniform tail and extreme-value estimates]\label{lem:gamma}
+For $m\to\infty$ and $y$ in any compact subinterval of $(1,\infty)$,
+\begin{equation}\label{eq:gamma}
+\PP(\Gam(m,1)>my)=\frac{e^{-m I(y)}}{(y-1)\sqrt{2\pi m}}(1+O(m^{-1})).
+\end{equation}
+For the sequence in Section 2, $u_r/m\to y(c)$, formula \eqref{eq:center} holds, and for each real $x$,
+\begin{equation}\label{eq:maxgamma}
+\PP\left(h(c)\left(\max_{1\le i\le r}G_{r,i}-u_r\right)\le x\right)\to\G(x).
+\end{equation}
+Also $(A_r-m)/\sqrt m\xrightarrow{d}N(0,1)$, independently of the maximum.
+\end{lemma}
+\begin{proof}
+Let $f_m$ be the gamma density. Stirling's formula gives
+\[
+f_m(my)=\frac{e^{-m I(y)}}{y\sqrt{2\pi m}}(1+O(m^{-1})).
+\]
+For $v\ge0$ the density ratio is
+\[
+\frac{f_m(my+v)}{f_m(my)}=(1+v/(my))^{m-1}e^{-v}.
+\]
+If $h=1-1/y$, the ratio is at most $e^{-hv}$ and at least
+$e^{-hv}\exp[-v/(my)-v^2/(2my^2)]$, by $z-z^2/2\le\log(1+z)\le z$ for $z\ge0$. Integrating over $v\ge0$ and using $1-e^{-t}\le t$ for $t\ge0$ shows that the tail divided by the density is $h^{-1}+O(m^{-1})$, uniformly on the specified compact interval. This proves \eqref{eq:gamma}.
+
+Choose constants $1<y_-<y(c)<y_+$. At $my_-$ and $my_+$ the tail multiplied by $r$ tends to infinity and zero respectively by \eqref{eq:gamma}, since $m/L\to c$. Strict monotonicity then brackets $u_r/m$, proving its convergence. Taking logarithms at $u_r$ gives
+\begin{equation}\label{eq:logq}
+m I(u_r/m)=L-\tfrac12\log m-\log((u_r/m-1)\sqrt{2\pi})+O(m^{-1}).
+\end{equation}
+As $I'(y)=1-1/y$ is bounded away from zero on a common compact interval containing $u_r/m,y_r$, the mean value theorem yields $u_r-my_r=O(\log m)$. Taylor expansion of \eqref{eq:logq} around $y_r$ has remainder $O((\log m)^2/m)=o(1)$, giving \eqref{eq:center}.
+
+At $u_r+x/h(c)$ the tail divided by the tail at $u_r$ tends to $e^{-x}$ by \eqref{eq:gamma} and Taylor expansion of $I$. Thus the maximum of $r$ independent gamma variables has the asserted CDF limit, from $(1-r^{-1}e^{-x}(1+o(1)))^r\to\G(x)$. Finally $A_r$ is a sum of $m$ independent exponentials, so the classical central limit theorem applies. Independence is exact for every $r$.
+\end{proof}
+
+\section{Coupling the rare words at every prime}
+Call the all-$\I$ word the primary word, and the $r$ single-$\D$ words the secondary words. The product probability for a word $\mathbf b$ at prime $p$ is $q_{p,\mathbf b}=\prod_{i=1}^r q_{p,b_i}$. Its limiting weight is $w_{\mathbf b}=\alpha_r\prod_i s_{b_i}$. Uniformly for $p>r^6$ and every word,
+\begin{equation}\label{eq:rel}
+q_{p,\mathbf b}=w_{\mathbf b}(1+O(r^{-2})).
+\end{equation}
+Indeed, the coordinate relative errors are $O(p^{-1/2})$, since the minimum weight is $1/24$, and a product of $r$ such factors has relative error $O(rp^{-1/2})=O(r^{-2})$. This is the same uniform estimate used for single occurrences in \cite{source}. The crucial new step is a process-level Poisson coupling, not just a missing-word factorial moment computation.
+
+\begin{lemma}[Rare-process coupling]\label{lem:pois}
+Fix $C>0$ and $K_r=\lceil C L/\alpha_r\rceil$. On an appropriate coupling, with probability $1-o(1)$, the counts of all primary and secondary words agree at \emph{every} index $j\le K_r$ with the counts of independent Poisson processes of rates $1,3,\ldots,3$ at scaled times $j\alpha_r$. An upper bound for the failure probability, with constants depending on $C$ and the local law, is
+\begin{equation}\label{eq:tverror}
+O\left(r^7\eta^{r-1}+r^7\alpha_r+\frac{L}{r}+r^2 L\alpha_r\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each prime, represent the rare-word observation by the zero vector (no relevant word) or a single unit vector (the primary or one secondary word). Compare it first to a categorical law with probabilities $\alpha_r,3\alpha_r,\ldots,3\alpha_r$. At a late prime, \eqref{eq:rel} bounds the sum of probability differences of the nonzero outcomes by $O((1+3r)\alpha_r/r^2)=O(\alpha_r/r)$; the difference at zero is bounded by the same sum. At an early prime $p\le r^6$, the probability of any relevant outcome is at most $(r+1)\eta^{r-1}$ since each relevant word has at least $r-1$ identity coordinates. The comparison law has nonzero probability $(1+3r)\alpha_r$. With at most $r^6$ such primes, the summed early discrepancy is $O(r^7\eta^{r-1}+r^7\alpha_r)$.
+
+Now replace the homogeneous categorical increment by independent Poisson increments of means $\alpha_r,3\alpha_r,\ldots,3\alpha_r$. If their total mean is $s=(1+3r)\alpha_r$, then the total-variation error is $O(s^2)$: the Poisson vector is zero with probability $e^{-s}$, equals the $i$th unit vector with probability $\lambda_i e^{-s}$, and has total count at least two with probability at most $s^2/2$ (use the second factorial moment). These estimates compare to categorical probabilities $1-s,\lambda_i$ directly. Summed over $K_r$ increments, the late categorical error is $O(L/r)$ and the Poisson error is $O(r^2L\alpha_r)$. By maximal coupling of the independent increments and a union bound, all increments agree except with probability \eqref{eq:tverror}, which tends to zero. Realize the Poisson increments as increments of the specified independent continuous-time Poisson processes over intervals of length $\alpha_r$. This proves the claim.
+\end{proof}
+
+For these independent processes the primary $m$th arrival is $A_r$ and the secondary $m$th arrivals are $G_{r,i}/3$. On the coupling event in Lemma~\ref{lem:pois}, every such arrival prior to the horizon is rounded up to the next grid point to give its discrete index. There cannot be two relevant arrivals in any interval on that event, since a real prime contributes at most one relevant word. Thus the ordering of the relevant $m$th arrivals is preserved.
+
+\section{Every other word finishes earlier}
+\begin{lemma}[A uniform exclusion bound]\label{lem:other}
+Let $t_-= (1-\epsilon)\max(m,b_r)$, where $\epsilon>0$ is a sufficiently small fixed constant depending on $c$. With probability $1-o(1)$ all words other than the primary and secondary words have occurred at least $m$ times by index $\lfloor t_-/\alpha_r\rfloor$. Also the last relevant word finishes after this index and before $\lceil C L/\alpha_r\rceil$ with probability $1-o(1)$ for a sufficiently large fixed $C$.
+\end{lemma}
+\begin{proof}
+At the indicated cutoff, let $\mu_{\mathbf b}$ be the mean count using late primes only. For $a_{\mathbf b}=\prod_i s_{b_i}$, \eqref{eq:rel} implies
+\[
+\mu_{\mathbf b}\ge a_{\mathbf b} m z_r,
+\quad z_r=\frac{(1-\delta_r)\alpha_r}{m}\left(\lfloor t_-/\alpha_r\rfloor-r^6\right),\quad \delta_r=O(r^{-2}),\ \delta_r\ge0.
+\]
+The constant in $\delta_r$ is chosen to dominate the error in \eqref{eq:rel}. The bracket is positive for large $r$. By Lemma~\ref{lem:gamma}, $z_r\to(1-\epsilon)\max(1,y(c)/3)$. Choose $\epsilon$ so small that for all large $r$,
+\begin{equation}\label{eq:choose}
+3z_r>1,\qquad m I(3z_r)\ge0.9 L.
+\end{equation}
+This is possible because at $\epsilon=0$, $c I(\max(3,y(c)))\ge1$.
+
+A sum $X$ of independent Bernoulli variables with mean $\mu\ge m$ satisfies $\PP(X<m)\le \exp[-m I(\mu/m)]$. Indeed $\EE e^{-tX}\le\exp(\mu(e^{-t}-1))$, and choose $e^{-t}=m/\mu$ in Markov's inequality (the case $\mu=m$ is trivial). Monotonicity of $I$ on $(1,\infty)$ makes the lower bound for $\mu_{\mathbf b}$ usable. For every $k\ge1,y\ge1$,
+\begin{equation}\label{eq:ineq}
+I(ky)-k I(y)=(k-1)(1+\log y)-\log k\ge0.
+\end{equation}
+If a noncritical word has exactly one nonidentity label, its size product is at least $6$, and its probability of insufficient count is at most $r^{-1.8}$ by \eqref{eq:choose}--\eqref{eq:ineq}. There are $3r$ such words. If it has $d\ge2$ nonidentity labels, then $a_{\mathbf b}\ge3^d$ and there are at most $(4r)^d$ such words. Their total failure probability is bounded by
+\[
+\sum_{d=2}^r (4r)^d\,r^{-0.9\,3^{d-1}}
+\le\sum_{d=2}^r(4r^{-0.35})^d=o(1),
+\]
+using $3^{d-1}\ge1.5d$ for $d\ge2$. A union bound proves the first assertion. This argument needs no coupling of the exponentially many ordinary words.
+
+The independent gamma variables satisfy $A_r/m\to1$ in probability and $\max_i G_{r,i}/u_r\to1$ in probability by Lemma~\ref{lem:gamma}. Consequently their scaled race maximum divided by $\max(m,b_r)$ tends to one. Choose $C>c\max(1,y(c)/3)+1$. The maximum lies between $t_-$ and $C L$ with probability $1-o(1)$; the same is true for its rounded version, by Lemma~\ref{lem:pois} (the possible rounding error $\alpha_r$ tends to zero). This proves the second assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:coupling}]
+Use the coupling in Lemma~\ref{lem:pois} at a horizon $C L/\alpha_r$ as in Lemma~\ref{lem:other}. Intersect its success event with the events of Lemma~\ref{lem:other}. The total failure probability tends to zero. All noncritical words finish strictly before the last relevant word, which finishes within the coupling horizon. Thus the true completion index is the rounded-up last relevant gamma arrival, and the winner and all individual relevant arrivals are as asserted.
+\end{proof}
+
+\section{Analysis of the two races and arithmetic transfer}
+Let $B_r=\max_i G_{r,i}/3$. Lemma~\ref{lem:gamma} says that
+\[
+Z_r=\frac{A_r-m}{\sqrt m}\xrightarrow{d} Z,\qquad
+V_r=3h(c)(B_r-b_r)\xrightarrow{d} V,
+\]
+where $Z$ is standard normal, $V$ is standard Gumbel, and the limits are independent (the prelimit variables are independent). In particular $B_r=b_r+O_{\PP}(1)$, where $O_{\PP}(1)$ denotes tightness. Since $m\to\infty$, $(B_r-m)/\sqrt m=a_r+o_{\PP}(1)$.
+
+If $a_r\to+\infty$, $\PP(B_r>A_r)\to1$ because $Z_r$ is tight. If $a_r\to-\infty$, $\PP(A_r>B_r)\to1$. Together with the coupling these prove the first two regimes. Because $b_r/m\to y(c)/3$, the sign of the leading-order difference is positive for $c<c_*$ and negative for $c>c_*$. This proves the claimed strict phase boundary.
+
+If $a_r\to a$ is finite, $c=c_*$ and $\max(Z_r,(B_r-m)/\sqrt m)\xrightarrow{d}\max(Z,a)$ by Slutsky's theorem and continuity of the maximum. At the fine scale, the probability that \emph{both} independent clocks finish by $b_r+x/(3h(c_*))$ factors as
+\[
+\PP\left(Z_r\le a_r+\frac{x}{3h(c_*)\sqrt m}\right)\PP(V_r\le x)\longrightarrow \Phi(a)\G(x).
+\]
+The coupling and vanishing rounding error preserve this limit, by sandwiching thresholds at $x\pm\varepsilon$ and continuity of the limiting fine-scale CDF. The event $B_r>A_r$ converges in probability of occurrence to a limit of probability $\Phi(a)$, because $Z$ has no atom at $a$. For the conditional fine law on this event, the difference in probability between $\{V_r\le x,\ B_r>A_r\}$ and $\{V_r\le x,\ Z_r<a\}$ tends to zero: bound it by $\PP(|(B_r-m)/\sqrt m-a|>\varepsilon)+\PP(|Z_r-a|\le\varepsilon)$ and then send $\varepsilon\downarrow0$. Independence yields $\Phi(a)\G(x)$. The analogous argument for $A_r>B_r$ and $Z_r$ gives the normal law conditioned on $Z>a$. On the successful coupling the winner is unchanged. Coordinate exchangeability implies, moreover, that each of the $r$ single-$\D$ words has exactly the same probability of winning for each $r$; in the critical regime each has probability $(\Phi(a)+o(1))/r$.
+
+To compute $a$ in \eqref{eq:window}, use $mI(y_r)=L$ and $m I(3)=L+sI(3)\sqrt L+o(\sqrt L)$. Taylor expansion at $3$ yields
+\[
+m(y_r-3)=\frac{-s I(3)\sqrt L+o(\sqrt L)}{I'(3)}.
+\]
+Indeed $y_r\to3$, and the mean value theorem suffices; $I'(3)=2/3$. Formula \eqref{eq:center} changes $my_r$ by only $O(\log m)=o(\sqrt L)$. Dividing $u_r-3m$ by $3\sqrt m$ gives $-s I(3)/(2\sqrt{c_*})=-s/(2c_*^{3/2})$. This proves Theorem~\ref{thm:main} in the limiting model. Convergence in distribution is at continuity points; \eqref{eq:coarse} makes no assertion about the value of the coarse CDF exactly at the atom.
+
+All CDF statements for the arithmetic experiment follow from \eqref{eq:transfer} at each finite cutoff, including fine scales and the last-word events with the fixed-$r$ truncation explained there. The leading index limit follows from Theorem~\ref{thm:coupling} and Lemma~\ref{lem:gamma}. On events of probability tending to one, $J/(24^r L)$ is bounded between positive constants, so $\log J/(r\log24)\to1$. The prime number theorem $p_j/(j\log j)\to1$ now gives the prime limit in Corollary~\ref{cor:scale}. This uses no uniformity in the height cutoff.\hfill$\square$
+
+\section{Fixed repetition counts and a general product-alphabet law}
+\begin{corollary}[Fixed repetitions]\label{cor:fixed}
+For every fixed positive integer $m$, in the same iterated arithmetic limit,
+\[
+3\alpha_r J_{r,T}^{(m)}-L-(m-1)\log L+\log((m-1)!)
+\xrightarrow{d}\mathrm{Gumbel}.
+\]
+The last word is a single-$\D$ word with probability tending to one.
+\end{corollary}
+\begin{proof}
+For integer $m$, integration by parts gives $\PP(\Gam(m,1)>u)=e^{-u}\sum_{j=0}^{m-1}u^j/j!$. At $u=L+(m-1)\log L-\log((m-1)!)+x$, this tail is $(1+o(1))e^{-x}/r$. The maximum of $r$ independent such times therefore has the stated Gumbel law at this center. The primary time is tight and cannot win. Lemma~\ref{lem:pois} is unchanged. For the exclusion bound, take $t_-=0.95 L/3$ instead; late mean for a word of size product $a$ is at least $(1-o(1))a t_-$. With $z_r=(1-o(1))t_-/m$ one has $mI(3z_r)\sim0.95 L$, so the proof of Lemma~\ref{lem:other} applies verbatim from \eqref{eq:choose}. Take any $C>1/3$ for the upper horizon. The coupling proof and arithmetic transfer finish the argument. At $m=1$ this recovers the distributional part of the source Gumbel theorem; the source additionally proved moment convergence.
+\end{proof}
+
+\begin{theorem}[General product-alphabet extension]\label{thm:general}
+Let a fixed finite alphabet have weights $w_b>0$ summing to one, with a unique smallest weight $w_0<1$, and second-smallest weight $d w_0$ with $d\ge2$. Suppose exactly $k\ge1$ labels have the second-smallest weight. In an independent-prime experiment with $r$ independent coordinates, assume $q_{p,b}=w_b+O(p^{-1/2})$ and $\sup_p q_{p,0}<1$, with optional residual mass for no observation. Define $J$ by requiring $m$ copies of every word, $m/L\to c\in(0,\infty)$, and put $\alpha=w_0^r$. Let $u_r$ now satisfy $\PP(\Gam(m,1)>u_r)=1/(kr)$ and let $b_r=u_r/d$. The conclusions of Theorems~\ref{thm:coupling}--\ref{thm:main} hold with $r$ secondary clocks replaced by $kr$ clocks, rate $3$ replaced by $d$, and
+\[
+c_*=I(d)^{-1},\qquad
+m=c_*L+s\sqrt L+o(\sqrt L)\ \Longrightarrow\ a=-\frac{s}{(d-1)c_*^{3/2}}.
+\]
+The explicit center \eqref{eq:center} holds on replacing $L$ by $\log(kr)$, including in the definition of $y_r$. The winning words are the unique all-minimum word and those differing in exactly one coordinate by a second-minimum label. Any arithmetic realization with the stated finite-prime limit inherits these laws.
+\end{theorem}
+\begin{proof}
+The gamma analysis is unchanged with $kr$ variables since $\log(kr)=L+O(1)$, and the Poisson coupling has the same error order with constants depending on the alphabet. We justify carefully the exclusion estimate when $d=2$, where the previous $1.5h$ inequality for $h=2$ would not suffice.
+
+Let $z_*=\max(1,y(c)/d)$, so $cI(dz_*)\ge1$ and $dz_*\ge2$. For every $v>1$ and $t>1$, \eqref{eq:ineq} is strict: its right side is at least $(t-1)\log v>0$. If there are labels with weight ratio $e>d$, their one-change rate gives $cI(ez_*)>(e/d)cI(dz_*)>1$. Two-change words have rate ratio at least $d^2$, and $cI(d^2z_*)>d\,cI(dz_*)\ge2$. Because the alphabet is finite, continuity permits a single small $\epsilon>0$ so that $z_r\to(1-\epsilon)z_*$ still gives $mI(dz_r)\ge0.9L$, $m I(d^2 z_r)\ge(2+\xi)L$, and $mI(ez_r)\ge(1+\xi)L$ for all applicable $e>d$, with some $\xi>0$. The first inequality also ensures the Bernoulli bound is used on the increasing branch $dz_r>1$, by choosing $\epsilon$ small enough. There are $O(r)$ one-change and $O(r^2)$ two-change words, so their failure probabilities sum to $o(1)$. For $h\ge3$ changes, $d^{h-1}\ge2^{h-1}\ge4h/3$. Thus $mI(d^h z_r)\ge1.2hL$ by \eqref{eq:ineq}; if the alphabet has size $v_0$, the sum over such words is at most $\sum_{h=3}^r((v_0-1)r^{-0.2})^h=o(1)$. This completes exclusion. The rest of the two-race proof is identical with $d$ in place of $3$. At the critical point $d I'(d)=d-1$, giving the displayed coefficient after the same Taylor expansion. Finite-prime transfer uses the same argument as \eqref{eq:transfer}.
+\end{proof}
+
+\paragraph{Group-theoretic interpretation.} For a fixed centerless finite nontrivial group with a product Chebotarev sampling law of the stated kind, the identity class is uniquely smallest, and the smallest nonidentity conjugacy-class size is an integer $d\ge2$. Thus Theorem~\ref{thm:general} identifies its transition constant from group data alone. This does not assert the existence of suitable arithmetic families for arbitrary groups; their construction and uniform finite-prime law are separate requirements. The $S_4$ family above supplies a concrete realization.
+
+\section{Scope, provenance, and further questions}
+The fixed-$r$ arithmetic law and the single-hit $S_4$ Gumbel theorem are imported, not contributions of this note. The new mathematical claims are the competing-clock coupling, exclusion of every faster word at the relevant scale, the threshold at $m\asymp\log r$, the Gaussian law, the critical mixture and conditional fine-scale law, and the general product-alphabet extension. Classical repeated-coupon results include the double Dixie cup law of Erd\H{o}s and R\'enyi \cite{er}, point-process extensions \cite{il}, and the growing-multiplicity uniform-coupon preprint \cite{cm}. Unlike the equal-probability setting, the product spectrum here contains a single slow clock competing against a growing class of faster clocks. The proof is self-contained in probability relative to the stated arithmetic input. A targeted literature search did not establish global priority for this product-spectrum result, and no independent proof-assistant check is claimed.
+
+The companion script checks the $S_4$ class census, tests the explicit centering and critical CDFs numerically using the exact integer-gamma survival formula, and evaluates finite homogeneous Poisson product CDFs. These are consistency checks, not proofs of the asymptotic or arithmetic theorems. No simulation of random squarefree quartic fields or actual large prime collection is claimed. We deliberately do not transfer moments from the limiting experiment to arithmetic samples for growing $m$, nor claim an effective bound on $T$ in terms of $r$.
+
+Natural further questions are: (i) obtain a uniform squarefree specialization estimate permitting a simultaneous growth regime $r=r(T)$; (ii) prove moment convergence for the repeated arithmetic collector using suitable effective Chebotarev counting and CRT bounds; (iii) understand groups with nontrivial center, where there are exponentially many minimum-weight words, or alphabets with several competitive multiplicity strata; (iv) extend the coupling to repetition counts much larger than $\log r$ and quantify the optimal error rate; (v) prove a marked Poisson point process limit for the ordered secondary arrivals and joint statistics of the last several words.
+
+\begin{thebibliography}{9}
+\bibitem{source} ProveIt, \emph{A Gumbel law for collecting all simultaneous prime-splitting patterns}, 30 November 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/prime_splitting_gumbel_research/prime_splitting.tex}{source manuscript}; inspected blob \texttt{41d0ab9b1e8bf820622dd57994916fe9cfb1dba2}.
+\bibitem{sf} OpenAI/math, family 020, \emph{Squarefree values of quartics and power-free values of polynomials}, September 2026, theorem \texttt{thm:density}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/020-squarefree-quartics-and-power-free/020.1-squarefree-values-of-quartics-and-power.md}{ProveIt web catalog statement}; upstream commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{tr} AxiomMath, \emph{Extended Riemann hypothesis for totally real fields}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/axiommath/number-theory/erh-totally-real/statements.md}{ProveIt web catalog}, AX-2; upstream commit \texttt{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}.
+\bibitem{er} P. Erd\H{o}s and A. R\'enyi, On a classical problem of probability theory, \emph{Publ. Math. Inst. Hung. Acad. Sci.} 6 (1961), 215--220.
+\bibitem{il} A. Ilienko, Convergence of point processes associated with coupon collector's and Dixie cup problems, \emph{Electron. Commun. Probab.} 24 (2019), \href{https://doi.org/10.1214/19-ECP263}{doi:10.1214/19-ECP263}.
+\bibitem{cm} M. E. Castro and R. Marinho, Cutoff profile for the coupon collector with many collections, preprint (23 October 2026), \href{https://arxiv.org/abs/2610.33199}{arXiv:2610.33199}. Cited for context only.
+\end{thebibliography}
+\end{document}

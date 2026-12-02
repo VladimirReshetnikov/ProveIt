@@ -1,0 +1,610 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\setlength{\emergencystretch}{3em}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\GF}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_2}
+\newcommand{\Gauss}{\mathcal N}
+\title{Universal rank fluctuations along multiquadratic field flags\\[5pt]\large A signed restriction process and a central limit theorem for an entire tower}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accept the ProveIt minimal-rank-pattern realization theorem. We prove a path-level universality theorem for elliptic ranks along a uniformly random complete flag of subfields of a totally real multiquadratic extension whose rank pattern is a nonsingular Boolean quadratic. Every prefix ending at dimension $k$ is within $O(2^{-(r-k)/2})$ in total variation of an explicit countable-state Markov process, uniformly in the ambient quadratic form of dimension $r$. The standardized ranks have two parity-dependent atomic limits, which have identical moments; this aspect is explicitly related to the classical Poonen--Rains moment identity. The principal further result is a central limit theorem for the sum of the standardized rank deviations along the \emph{entire} field flag, including its boundary levels, with exact limiting variance $3+2\sqrt2$. A further section strengthens this to convergence of the entire cumulative rank path to Brownian motion. Its proof uses an exact martingale innovation variance and a symplectic subspace estimate. All finite-field and probability arguments are proved here; arithmetic existence and BSD transfer are the precisely identified accepted inputs. The proposed contribution is the arithmetic path theorem and whole-flag limit, not the classical alternating-matrix corank distribution or the general phenomenon of distinct laws with equal moments. Worldwide priority has not been established.
+\end{abstract}
+
+\section{Main result and arithmetic meaning}
+
+Write $V=\F^r$. A Boolean quadratic form is a function $Q:V\to\F$ of degree at most two with $Q(0)=0$. Linear terms are allowed. Its polar form is
+\[
+ B(x,y)=Q(x+y)+Q(x)+Q(y).
+\]
+It is an alternating bilinear form. Throughout, $r\ge2$ is even and $B$ is nonsingular. All values of $Q$ are interpreted as integers in $\{0,1\}$ when summed to obtain ranks.
+
+The accepted ProveIt theorem \cite{pattern}, drawing on the sources catalogued in \texttt{web} \cite{goldfeld,bsd}, has the following special case. For every such $Q$ there are an elliptic curve $E/\Q$ and a totally real extension
+\[
+ K=\Q(\sqrt{d_1},\ldots,\sqrt{d_r}),\qquad [K:\Q]=2^r,
+\]
+with independent positive squareclasses $d_i$, such that
+\begin{equation}\label{eq:input}
+ \rk E^{(d_x)}(\Q)=\operatorname{ord}_{s=1}L(E^{(d_x)},s)=Q(x),
+ \qquad d_x=\prod_i d_i^{x_i}\pmod{\Q^{\times2}}.
+\end{equation}
+Full BSD holds for $E$ over every intermediate field. For each fixed $r$ the source supplies one curve for all patterns with base rank zero, and infinitely many suitable collectively linearly disjoint extensions for each pattern. We need only existence. We do not claim that one fixed curve works for all $r$.
+
+For $U\le V$ set $K_U=\Q(\sqrt{d_u}:u\in U)$. The character decomposition gives
+\begin{equation}\label{eq:rankidentity}
+ R(U):=\rk E(K_U)=\sum_{x\in U}Q(x)
+ =\frac{2^{\dim U}-\sum_{x\in U}(-1)^{Q(x)}}2.
+\end{equation}
+Choose uniformly a complete flag
+\[
+ 0=U_0<U_1<\cdots<U_r=V,\qquad \dim U_j=j.
+\]
+Equivalently choose a uniformly random ordered basis of $V$ and take its successive spans. This gives a uniformly random field chain
+\[
+ \Q=K_0\subset K_1\subset\cdots\subset K_r=K,
+ \qquad [K_j:\Q]=2^j.
+\]
+The randomness is over the subfield flag of a fixed realized pair $(E,K)$, not over the set of elliptic curves or over a height ordering of number fields. Define
+\begin{equation}\label{eq:X}
+ X_{r,j}=\frac{\rk E(K_j)-2^{j-1}}{2^{j/2-1}}
+ =-2^{-j/2}\sum_{x\in U_j}(-1)^{Q(x)}.
+\end{equation}
+The scale $2^{j/2}$ is the square root of the field degree. At $j=0$ the formula is also meaningful and gives $X_{r,0}=-1$.
+
+\begin{theorem}[Whole-flag central limit theorem]\label{thm:main}
+For every sequence of even dimensions $r\to\infty$, choose any nonsingular Boolean quadratic form $Q_r$ and any arithmetic realization \eqref{eq:input}. Then
+\begin{equation}\label{eq:wholeCLT}
+ \frac1{\sqrt r}\sum_{j=1}^r
+ \frac{\rk E_r(K_j)-2^{j-1}}{2^{j/2-1}}
+ \ \Longrightarrow\ \Gauss(0,3+2\sqrt2).
+\end{equation}
+The limit is uniform with respect to the choice of the ambient quadratic form in the sense that the proof's bounds depend only on $r$. Both possible signs of its full Gauss sum are allowed.
+\end{theorem}
+
+This theorem sums standardized deviations at successive field degrees. It does not assert a Gaussian law for the rank at one degree. The one-degree laws are discrete and depend on the parity of $j$; we give their exact masses below. Nor does it claim independent rank increments: correlations survive at all fixed separations.
+
+\begin{theorem}[Quantitative process universality]\label{thm:path}
+There is an explicit Markov chain $(D_j,\Sigma_j)$, starting at $(0,+1)$, with states
+\[
+ \mathcal S=\{(d,+1),(d,-1):d\ge0\}
+ \ \cup\ \{(d,0):d\ge1\},
+\]
+whose transitions are listed in Table~\ref{tab:chain}. Put
+\[
+ W_j=\Sigma_j2^{D_j/2}.
+\]
+For every $0\le k\le r$,
+\begin{equation}\label{eq:TVprefix}
+ d_{\TV}\bigl(\Law(X_{r,0},\ldots,X_{r,k}),
+                 \Law(-W_0,\ldots,-W_k)\bigr)
+ \le \Delta(r,k),
+\end{equation}
+where bounds larger than one may be replaced by one and
+\begin{align}\label{eq:Delta}
+ \Delta(r,k)
+ &=\frac{2^{-r/2}(2^{k/2}-1)}{2(\sqrt2-1)}
+      +2^{-r}(2^k-1)\\
+ &<\frac{1+\sqrt2}{2}\,2^{-(r-k)/2}+2^{-(r-k)}.\nonumber
+\end{align}
+The same bound holds for the full state process obtained from the restrictions of $Q_r$, including the radical dimensions and Gauss-sum signs. Thus even a growing prefix becomes universal whenever its distance from the top dimension tends to infinity.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+Current state & Next state & Probability\\
+\midrule
+$(d,\sigma)$, $\sigma=\pm1$ & $(d-1,\sigma)$ & $1-2^{-d}$\\
+ & $(d+1,\sigma)$ & $2^{-d-1}$\\
+ & $(d+1,0)$ & $2^{-d-1}$\\
+\midrule
+$(d,0)$, $d\ge1$ & $(d+1,0)$ & $2^{-d}$\\
+ & $(d-1,0)$ & $1-2^{1-d}$\\
+ & $(d-1,+1)$ & $2^{-d-1}$\\
+ & $(d-1,-1)$ & $2^{-d-1}$\\
+\bottomrule
+\end{tabular}
+\caption{The signed quadratic restriction process. An alternative with probability zero is omitted, including every state with negative first coordinate.}\label{tab:chain}
+\end{table}
+
+The all-degree rank census in \cite{census} explicitly asks for asymptotics of typical rank paths. Its exact finite-state counting algorithm and the individual rank formulas in \cite{spectrum} are different from \eqref{eq:TVprefix} and \eqref{eq:wholeCLT}. The latter require a quantitative comparison for entire paths and control of the top boundary, where the random-quadratic comparison itself ceases to be small.
+
+\section{Two one-degree laws and their scope}
+
+Set
+\begin{equation}\label{eq:products}
+ A=\prod_{i=1}^{\infty}(1-2^{-i}),\qquad
+ C=\prod_{i=1}^{\infty}(1-2^{-(2i-1)}).
+\end{equation}
+Both products are strictly positive. Numerically,
+\[
+ A=0.2887880950866024\ldots,\quad
+ C=0.4194224417951075\ldots,\quad
+ AC=0.1211242080025805\ldots.
+\]
+For $\epsilon\in\{0,1\}$ define a symmetric law $\mu_\epsilon$ by
+\begin{align}\label{eq:mulaw}
+ \mu_\epsilon\{+2^{d/2}\}
+ &=\mu_\epsilon\{-2^{d/2}\}
+ =\frac{C}{2\prod_{i=1}^d(2^i-1)}
+ &&(d\ge0,\ d\equiv\epsilon\!\!\pmod2),\\
+ \mu_\epsilon\{0\}&=\frac{1-(-1)^\epsilon AC}{2}.\nonumber
+\end{align}
+An empty product is one. These are probability laws, as proved in Section~\ref{sec:stationary}.
+
+\begin{theorem}[Marginal limits, all moments, and correlations]\label{thm:marginal}
+If $k=k(r)$ satisfies $k\to\infty$ and $r-k\to\infty$, then
+\[
+ d_{\TV}\bigl(\Law(X_{r,k}),\mu_{k\bmod2}\bigr)\longrightarrow0.
+\]
+Every fixed absolute moment is uniformly integrable, so along a fixed parity subsequence all moments converge to those of the indicated law. The two limiting laws are different, but for every integer $m\ge1$,
+\begin{equation}\label{eq:moments}
+ \int x^{2m}\,d\mu_0(x)
+ =\int x^{2m}\,d\mu_1(x)
+ =\prod_{i=1}^{m-1}(1+2^i),\qquad
+ \int x^{2m-1}\,d\mu_\epsilon(x)=0.
+\end{equation}
+In particular their second, fourth, sixth, and eighth moments are $1,3,15,135$. The first three agree with the standard normal moments; the eighth does not. For every fixed $\ell\ge0$,
+\begin{equation}\label{eq:correlation}
+ \E[X_{r,k}X_{r,k+\ell}]\longrightarrow2^{-\ell/2}
+\end{equation}
+whenever $k\to\infty$ and $r-k-\ell\to\infty$.
+\end{theorem}
+
+The limiting probability of rank exactly half the field degree is
+\[
+ \begin{array}{c|c}
+ k\text{ even}&0.4394378959987098\ldots\\
+ k\text{ odd}&0.5605621040012902\ldots
+ \end{array}
+\]
+although every normalized polynomial moment has the same limit in the two cases. The nonzero support is $\{\pm1,\pm2,\pm4,\ldots\}$ in even dimension and $\{\pm\sqrt2,\pm2\sqrt2,\ldots\}$ in odd dimension.
+
+\begin{remark}[Credit and novelty boundary]\label{rem:credit}
+The corank distribution underlying \eqref{eq:mulaw} is classical. Fulman and Goldstein \cite{FG} give precise total-variation estimates for alternating-matrix rank laws. The parity-conditioned equality of the moments of $2^D$ is exactly the kind of identity recorded by Poonen and Rains \cite[Proposition~2.22(c)]{PR}; their Proposition~2.6 gives the relevant product distribution, and their introduction recalls its earlier Markov interpretations in Selmer-rank work. We do not claim a new general moment-indeterminacy phenomenon or a new alternating-matrix corank law. We include self-contained derivations because the signed Gauss-sum observable, the ambient-flag comparison, and the entire-tower central limit theorem require their precise normalization. The proposed extension of the repository is the resulting arithmetic \emph{path} law and its full-flag Gaussian averaging theorem. A focused comparison is not a worldwide priority proof.
+\end{remark}
+
+\section{Quadratic Gauss sums and random coefficients}
+
+For a quadratic form $q:\F^n\to\F$, let $B_q$ be its polar form, let $R_q=\rad B_q$, and write $d=\dim R_q$. Its Gauss sum is
+\[
+ S(q)=\sum_{x\in\F^n}(-1)^{q(x)}.
+\]
+The restriction $q|_{R_q}$ is linear. If it is nonzero, translation by an element of the radical on which $q=1$ negates the sum, so $S(q)=0$. If it vanishes, the form descends to the quotient by the radical, where its polar form is nonsingular. In a nonsingular space of dimension $2h$,
+\begin{align*}
+ S(q)^2
+ &=\sum_{x,u}(-1)^{q(x)+q(x+u)}
+ =\sum_u(-1)^{q(u)}\sum_x(-1)^{B_q(x,u)}
+ =2^{2h}.
+\end{align*}
+Hence, in general,
+\begin{equation}\label{eq:Gaussamplitude}
+ S(q)=0\quad\text{or}\quad S(q)=\sigma2^{(n+d)/2},\qquad \sigma\in\{+1,-1\}.
+\end{equation}
+The dimension $n-d$ is even. We assign state $(d,0)$ in the zero case and $(d,\sigma)$ otherwise. This is well-defined independently of a basis.
+
+Let $q_n$ be a uniformly random quadratic with zero constant coefficient on $\F^n$. In coordinates,
+\begin{equation}\label{eq:randomq}
+ q_n(x)=\sum_{i=1}^n a_i x_i+\sum_{1\le i<j\le n}a_{ij}x_ix_j,
+\end{equation}
+with all $a_i,a_{ij}$ independent and uniform in $\F$. Couple the forms for different $n$ by using one infinite array of independent coefficients. Then
+\begin{equation}\label{eq:extension}
+ q_{n+1}(x,t)=q_n(x)+t(b\cdot x+\lambda),
+\end{equation}
+where $b\in\F^n$ and $\lambda\in\F$ are uniform and independent of everything previously chosen. We now prove that the associated states are the chain of Table~\ref{tab:chain}.
+
+\begin{lemma}[Exact signed transitions]\label{lem:transitions}
+The states of \eqref{eq:randomq} form the time-homogeneous chain of Table~\ref{tab:chain}, with initial state $(0,+1)$.
+\end{lemma}
+\begin{proof}
+Fix $q=q_n$, write $R=\rad B_q$, $d=\dim R$, and let $\alpha=q|_R\in R^*$. Write $\beta=b|_R$. Since $b$ is uniform, $\beta$ is uniform on $R^*$.
+
+If $\beta\ne0$, the new polar radical consists precisely of $(x,0)$ with $x\in R\cap\ker\beta$. Indeed a vector $(x,t)$ in the new radical must satisfy $B_q(x,y)+t\,b\cdot y=0$ for every $y$, and $b\cdot x=0$. Restriction to $y\in R$ forces $t=0$; the remaining conditions give the stated radical. Its dimension is $d-1$, and its quadratic restriction is $\alpha|_{\ker\beta}$.
+
+If $\beta=0$, the functional $b$ lies in the image of $B_q$. Choose $v$ with $b\cdot x=B_q(v,x)$. The new radical is the direct sum of $R\times\{0\}$ and the span of $(v,1)$, so it has dimension $d+1$. This follows by substituting $x=v,t=1$ in the preceding equations; $b\cdot v=B_q(v,v)=0$.
+
+The Gauss-sum identity is
+\begin{equation}\label{eq:Walshstep}
+ S(q_{n+1})=S(q)+(-1)^\lambda\widehat f(b),\qquad
+ \widehat f(b)=\sum_x(-1)^{q(x)+b\cdot x}.
+\end{equation}
+The Walsh sum is zero unless $\beta=\alpha$, and when $\beta=\alpha$ its absolute value is $2^{(n+d)/2}$, by \eqref{eq:Gaussamplitude} applied to $q+b\cdot x$.
+
+If $\alpha=0$, then $S(q)=\sigma2^{(n+d)/2}$. A nonzero $\beta$, of probability $1-2^{-d}$, gives radical dimension $d-1$ and leaves the sum unchanged, hence preserves its sign. At $\beta=0$, of probability $2^{-d}$, the two equally likely choices of $\lambda$ make the sum either $0$ or $2S(q)$. The latter keeps sign $\sigma$, and the radical dimension is $d+1$.
+
+If $\alpha\ne0$, then $d\ge1$ and $S(q)=0$. The event $\beta=0$ has probability $2^{-d}$ and gives a zero sum and radical dimension $d+1$. Among nonzero $\beta$, precisely one, namely $\beta=\alpha$, makes $\alpha|_{\ker\beta}$ vanish; it has probability $2^{-d}$. At that event the new sign is an independent fair sign because of $\lambda$, and the radical dimension is $d-1$. The other $2^d-2$ choices of $\beta$ give a zero sum and radical dimension $d-1$. These are exactly the listed probabilities. The unique form on the zero space has sum one.
+\end{proof}
+
+\section{Uniform comparison for an ambient field flag}\label{sec:ambient}
+
+\begin{lemma}[One-step coefficient comparison]\label{lem:stepTV}
+Let $Q$ have nonsingular polar form on $\F^r$, and let $v_1,\ldots,v_j$ be linearly independent. If $v$ is uniform outside their span, the law of
+\[
+ (B(v_1,v),\ldots,B(v_j,v),Q(v))\in\F^{j+1}
+\]
+is within $\tfrac12 2^{(j-r)/2}+2^{j-r}$ in total variation of the uniform law.
+\end{lemma}
+\begin{proof}
+First choose $v$ uniformly in all of $V$. The linear map
+\[
+ L(v)=(B(v_1,v),\ldots,B(v_j,v))
+\]
+is onto: nonsingularity identifies $V$ with its dual, and the functionals corresponding to independent $v_i$ are independent. Every fiber has size $2^{r-j}$. Set
+\[
+ T_b=\sum_{L(v)=b}(-1)^{Q(v)},\qquad b\in\F^j.
+\]
+Its Fourier transform at $a\in\F^j$ is
+\[
+ \sum_b(-1)^{a\cdot b}T_b
+ =\sum_v(-1)^{Q(v)+B(\sum_i a_i v_i,v)}.
+\]
+Completing the square makes its absolute value $2^{r/2}$, independently of $a$. Parseval on $\F^j$ gives
+\[
+ \sum_b T_b^2=2^{-j}\sum_a2^r=2^r.
+\]
+The total-variation distance of $(L(v),Q(v))$ from uniform is exactly
+\[
+ 2^{-r-1}\sum_b|T_b|
+ \le 2^{-r-1}2^{j/2}\Bigl(\sum_bT_b^2\Bigr)^{1/2}
+ =\tfrac12 2^{(j-r)/2}.
+\]
+Uniform measure on $V$ is within $2^{j-r}$ of uniform measure on the complement of the span. Applying a function cannot increase total variation, and the triangle inequality proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:path}]
+Choose an ordered independent tuple sequentially, each next vector uniformly outside the current span. In its basis, the restricted form has coefficients $Q(v_i)$ and $B(v_i,v_j)$. Conditional on every previous choice, Lemma~\ref{lem:stepTV} compares the new coefficients with independent fair bits. Sequential maximal coupling, or induction on conditional total variation, bounds the joint coefficient-array distance by
+\[
+ \sum_{j=0}^{k-1}\bigl(\tfrac12 2^{(j-r)/2}+2^{j-r}\bigr)=\Delta(r,k).
+\]
+Taking all successive spans of a uniformly random basis gives the uniform complete flag, because every flag is represented by the same number of bases. Taking the state and Gauss-sum observables is a deterministic map of the coefficient array. Lemma~\ref{lem:transitions} identifies the comparison process, and \eqref{eq:rankidentity} supplies the minus sign in \eqref{eq:TVprefix}.
+\end{proof}
+
+The estimate compares a large collection of \emph{dependent} random restrictions with one coherent random-coefficient process. Comparing each degree separately and summing marginal errors would not establish the joint assertion.
+
+\section{Stationary laws and explicit convergence}\label{sec:stationary}
+
+Let
+\[
+ A_n=\prod_{i=1}^n(1-2^{-i}),\quad
+ B_n=\prod_{i=1}^n(1-2^{-2i}),\quad
+ C_n=\prod_{i=1}^n(1-2^{-(2i-1)}),
+\]
+with empty products one, and put
+\[
+ a_d=\frac{2^{-d(d-1)/2}}{A_d}
+     =\frac{2^d}{\prod_{i=1}^d(2^i-1)}.
+\]
+Define, on $d\equiv\epsilon\pmod2$,
+\begin{equation}\label{eq:pi}
+ p_\epsilon(d)=Ca_d,\qquad
+ \pi_\epsilon(d,0)=p_\epsilon(d)(1-2^{-d}),\quad
+ \pi_\epsilon(d,\pm1)=p_\epsilon(d)2^{-d-1}.
+\end{equation}
+All other masses are zero. The expression for the zero state at $d=0$ is zero.
+
+\begin{lemma}[Product identity]\label{lem:product}
+The entire function
+\[
+ H(z)=\sum_{d=0}^\infty a_dz^d
+\]
+satisfies
+\begin{equation}\label{eq:H}
+ H(z)=\prod_{i=0}^\infty(1+z2^{-i}).
+\end{equation}
+In particular, $p_\epsilon$ and $\pi_\epsilon$ are probability laws, and for every integer $s\ge0$,
+\begin{equation}\label{eq:corankmom}
+ \sum_{d\equiv\epsilon(2)}p_\epsilon(d)2^{sd}
+ =\prod_{i=1}^s(1+2^i).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The coefficients decay quadratically exponentially. Their recurrence
+\[
+ a_d(1-2^{-d})=2^{-(d-1)}a_{d-1}
+\]
+shows $H(z)=(1+z)H(z/2)$. Iteration and $H(z/2^n)\to1$ give \eqref{eq:H}. The identity
+\[
+ \prod_{i\ge1}(1+2^{-i})=C^{-1}
+\]
+follows by dividing the even-factor product $\prod_i(1-2^{-2i})$ by $\prod_i(1-2^{-i})$ and cancelling even indices. Thus $H(1)=2/C$ and $H(-1)=0$. Taking the even and odd parts proves normalization. For integer $s\ge0$, the factor indexed by $i=s$ gives $H(-2^s)=0$, and shifting the product gives
+\[
+ H(2^s)=\frac2C\prod_{i=1}^s(1+2^i).
+\]
+Taking parity parts again proves \eqref{eq:corankmom}.
+\end{proof}
+
+\begin{lemma}[Alternating periodic laws]\label{lem:stationary}
+If $P$ is the transition kernel in Table~\ref{tab:chain}, then $\pi_\epsilon P=\pi_{1-\epsilon}$. The mixture $(\pi_0+\pi_1)/2$ is a reversible stationary law.
+\end{lemma}
+\begin{proof}
+The ratio $a_{d+1}/a_d=2/(2^{d+1}-1)$ verifies detailed balance along each nonzero transition. For example the two masses for a fixed sign on the edge $(d,\sigma)\leftrightarrow(d+1,\sigma)$ satisfy
+\[
+ p(d)2^{-d-1}2^{-d-1}
+ =p(d+1)2^{-d-2}(1-2^{-d-1}).
+\]
+The edge $(d,\sigma)\leftrightarrow(d+1,0)$ has the same left-hand side and right-hand side
+\[
+ p(d+1)(1-2^{-d-1})2^{-d-2}.
+\]
+For the zero-to-zero edge, equality is
+\[
+ p(d)(1-2^{-d})2^{-d}
+ =p(d+1)(1-2^{-d-1})(1-2^{-d}).
+\]
+These exhaust the possible edges after reversing their direction where necessary. Here $p(d)=Ca_d$ on both parities; multiplying all masses by $1/2$ gives the stationary mixture. Every step reverses the parity of $d$, and each parity has mass $1/2$, giving the two asserted periodic laws.
+\end{proof}
+
+\begin{lemma}[Finite-dimensional law and convergence]\label{lem:finite}
+For a uniform quadratic $q_k$, the radical dimension has law
+\begin{equation}\label{eq:pk}
+ p_k(d)=a_d\left(\prod_{i=k-d+1}^{k}(1-2^{-i})\right)C_{(k-d)/2}
+\end{equation}
+when $0\le d\le k$ and $d\equiv k\pmod2$, and zero otherwise. Conditional on $D_k=d$, the state is zero with probability $1-2^{-d}$; otherwise its sign has probabilities
+\begin{equation}\label{eq:finitesign}
+ \PP(\Sigma_k=\pm1\mid D_k=d,\Sigma_k\ne0)
+ =\tfrac12(1\pm2^{-(k-d)/2}).
+\end{equation}
+Consequently
+\begin{equation}\label{eq:mix}
+ d_{\TV}(\Law(D_k,\Sigma_k),\pi_{k\bmod2})
+ \le M_k:=\left(\frac5{2C}+\frac32\right)2^{-k}
+            +\frac12\,2^{-k/2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The polar form of $q_k$ is uniform among the $2^{k(k-1)/2}$ alternating forms. For any fixed radical of dimension $d$, it induces a nonsingular alternating form on the quotient of dimension $k-d=2h$. The number of such forms is
+\[
+ 2^{h(2h-1)}C_h.
+\]
+For completeness, this is $|\mathrm{GL}(2h,2)|/|\mathrm{Sp}(2h,2)|$. An ordered symplectic basis is counted by choosing a nonzero first vector, a partner pairing to one, and then a symplectic basis of their orthogonal complement. This gives
+\[
+ |\mathrm{Sp}(2h,2)|=\prod_{i=1}^h (2^{2i}-1)2^{2i-1},
+\]
+while counting arbitrary ordered bases gives the stated quotient. Choosing the radical by $\GF{k}{d}$ and dividing by the total number of forms yields \eqref{eq:pk}.
+
+Quadratics with a fixed polar form form an affine space of all $k$ linear coefficients. Their restrictions to the radical are uniform in its dual, hence vanish with probability $2^{-d}$. Conditional on vanishing, the quotient is a uniformly chosen quadratic refinement of a nonsingular form on $\F^{2h}$. Fix one refinement $q$. All others are $q+B_q(v,\cdot)$ as $v$ varies. Their Gauss sums are $(-1)^{q(v)}S(q)$. The number of positive signs minus the number of negative signs is therefore
+\[
+ \operatorname{sgn}(S(q))\sum_v(-1)^{q(v)}=2^h.
+\]
+Together with the total $2^{2h}$ this gives \eqref{eq:finitesign}.
+
+For the quantitative comparison, if $n=k-d=2h$, then
+\[
+ 1-\prod_{i=n+1}^k(1-2^{-i})\le2^{-n},\qquad
+ 0\le C_h-C\le\tfrac23\,2^{-n}.
+\]
+Thus $|p_k(d)/p_{k\bmod2}(d)-1|\le (5/(3C))2^{-(k-d)}$ on the finite support. Summing and using \eqref{eq:corankmom} with $s=1$ bounds this part of total variation by $(5/(2C))2^{-k}$. The missing tail has probability at most $3\cdot2^{-k}$ by the same moment bound; its contribution to total variation is at most $(3/2)2^{-k}$. Replacing the conditional sign bias by a fair sign costs at most
+\[
+ \sum_d p_k(d)\,2^{-d}\frac{2^{-(k-d)/2}}2
+ \le\tfrac12\,2^{-k/2}.
+\]
+This proves \eqref{eq:mix}.
+\end{proof}
+
+\begin{corollary}[Long-window comparison]\label{cor:window}
+Let a chain start at dimension $k$ with law $\pi_{k\bmod2}$ and then use Table~\ref{tab:chain}. The joint rank-fluctuation process for dimensions $k,\ldots,k+N$ is within
+\[
+ \Delta(r,k+N)+M_k
+\]
+in total variation of the negative Gauss-sum observable of this chain. The bound has no extra factor depending on the window length $N$.
+\end{corollary}
+\begin{proof}
+The ambient comparison applies to the whole prefix through $k+N$. Replacing the ideal chain's state at $k$ by $\pi_{k\bmod2}$ costs at most $M_k$, and application of the same transition kernel cannot increase total variation, even for the entire subsequent path.
+\end{proof}
+
+\section{Moments, subspace tails, and dependence}
+
+Under $\pi_\epsilon$, the observable $W=\Sigma2^{D/2}$ has the symmetric law \eqref{eq:mulaw}. For $m\ge1$,
+\[
+ \E W^{2m}=\sum_{d\equiv\epsilon(2)}p_\epsilon(d)2^{(m-1)d},
+\]
+which is \eqref{eq:moments}. Odd moments vanish. Its zero probability is
+\[
+ 1-\E2^{-D}
+ =1-\frac C2\bigl(H(1/2)+(-1)^\epsilon H(-1/2)\bigr)
+ =\frac{1-(-1)^\epsilon AC}{2},
+\]
+since $H(1/2)=1/C$ and $H(-1/2)=A$. This proves the stated masses and demonstrates explicitly the connection with the classical parity-moment identity credited in Remark~\ref{rem:credit}.
+
+Total-variation convergence alone would not imply convergence of unbounded moments. The next finite symplectic calculation fills that gap and will also remove the top boundary in the central limit theorem.
+
+\begin{lemma}[Radicals of random subspaces]\label{lem:subspace}
+Let $U$ be a uniform $k$-subspace of a nonsingular alternating space $V$ of even dimension $r\ge2$, and let $D=\dim(U\cap U^\perp)$. Then
+\begin{equation}\label{eq:ambientrad}
+ \PP(D=d)=
+ \frac{2^{-d(d-1)/2}B_{r/2}A_kA_{r-k}}
+ {A_rA_dB_{(k-d)/2}B_{(r-k-d)/2}}
+\end{equation}
+for $d\equiv k\pmod2$ and $0\le d\le\min(k,r-k)$, and is zero otherwise. In particular, for an absolute constant $K_0$,
+\begin{equation}\label{eq:tail}
+ \PP(D=d)\le K_0\,2^{-d(d-1)/2}
+\end{equation}
+uniformly in $r,k,d$. Also the simpler exact expectation is
+\begin{equation}\label{eq:twod}
+ \E2^D=1+\frac{(2^k-1)(2^{r-k}-1)}{2^{r-1}-1}\le3.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose the radical $T=U\cap U^\perp$, a totally isotropic $d$-subspace. The number of such subspaces is
+\[
+ I(r,d)=\frac{\prod_{i=0}^{d-1}(2^{r-i}-2^i)}
+                  {\prod_{i=0}^{d-1}(2^d-2^i)}.
+\]
+To see this, an ordered isotropic independent tuple of length $i$ spans a space whose orthogonal complement has dimension $r-i$; the next vector can be any of its $2^{r-i}-2^i$ elements outside the current span. Divide by the number of bases of a $d$-space.
+
+For a fixed $T$, subspaces $U$ with radical exactly $T$ correspond bijectively to nonsingular $(k-d)$-subspaces of the nonsingular alternating quotient $T^\perp/T$, of dimension $r-2d$. The number is
+\[
+ \frac{|\mathrm{Sp}(r-2d,2)|}
+ {|\mathrm{Sp}(k-d,2)|\,|\mathrm{Sp}(r-k-d,2)|}.
+\]
+Indeed the symplectic group is transitive on these subspaces by choosing symplectic bases of them and their orthogonal complements; the stabilizer is the displayed product. Multiply by $I(r,d)$ and divide by $\GF rk$. Substitution of the group orders from Lemma~\ref{lem:finite} gives \eqref{eq:ambientrad}. Since the infinite products $A$ and $B_\infty$ are positive, all factors in its denominator except the displayed power have uniform positive lower bounds. This proves \eqref{eq:tail}, for example with $K_0=(A^2B_\infty^2)^{-1}$.
+
+For \eqref{eq:twod}, count the expected number of nonzero radical vectors. A fixed $v\ne0$ belongs to $U$ with probability $(2^k-1)/(2^r-1)$. Conditional on that event, $U/\langle v\rangle$ is a uniform $(k-1)$-subspace of a space of dimension $r-1$. It lies in $v^\perp/\langle v\rangle$, of dimension $r-2$, with probability
+\[
+ \frac{\GF{r-2}{k-1}}{\GF{r-1}{k-1}}
+ =\frac{2^{r-k}-1}{2^{r-1}-1}.
+\]
+For $k=0$ the expected count is zero directly. Summing over the $2^r-1$ nonzero vectors gives the formula, including $k=r$. The bound follows from $2^k+2^{r-k}\ge3$.
+\end{proof}
+
+By \eqref{eq:Gaussamplitude}, $|X_{r,k}|\le2^{D/2}$. Thus \eqref{eq:tail} bounds every fixed absolute moment, uniformly, and gives uniform integrability of those moments by using one higher moment. It also controls any fixed joint moment by H\"older's inequality. This completes the moment-convergence assertion of Theorem~\ref{thm:marginal} after Theorem~\ref{thm:path} and Lemma~\ref{lem:finite}.
+
+For the correlation, let $\mathcal F_j$ contain all coefficients of $q_j$. In the notation of \eqref{eq:Walshstep}, average first over the independent fair $\lambda$ to obtain
+\begin{equation}\label{eq:AR}
+ \E[W_{j+1}\mid\mathcal F_j]=\rho W_j,\qquad \rho=2^{-1/2}.
+\end{equation}
+Iteration gives conditional expectation $\rho^\ell W_j$ after $\ell$ steps. Under either periodic stationary law, $\E W_j=0$ and $\E W_j^2=1$, so $\E W_jW_{j+\ell}=\rho^\ell$. Corollary~\ref{cor:window} and the preceding uniform integrability transfer the identity to the limiting arithmetic correlations \eqref{eq:correlation}. This finishes Theorem~\ref{thm:marginal}.
+
+\section{A Gaussian average from non-Gaussian levels}\label{sec:CLT}
+
+The proof of the main theorem does not appeal to an unspecified mixing rate or to a Markov-chain central limit theorem. An exact conditional variance makes a direct proof possible.
+
+\begin{lemma}[Martingale innovations and fourth moments]\label{lem:innovation}
+For the random quadratic process started at $q_0=0$, put
+\[
+ Z_{j+1}=W_{j+1}-\rho W_j,\qquad\rho=2^{-1/2}.
+\]
+Then
+\begin{equation}\label{eq:innovation}
+ \E[Z_{j+1}\mid\mathcal F_j]=0,\qquad
+ \E[Z_{j+1}^2\mid\mathcal F_j]=\tfrac12.
+\end{equation}
+Moreover, for every $j\ge0$,
+\begin{equation}\label{eq:finitefourth}
+ \E W_j^2=1,\qquad
+ \E W_j^4=3-2^{1-j}\le3.
+\end{equation}
+In particular $\sup_j\E|Z_j|^3<\infty$.
+\end{lemma}
+\begin{proof}
+Equation~\eqref{eq:Walshstep} gives
+\[
+ Z_{j+1}=(-1)^\lambda 2^{-(j+1)/2}\widehat f_j(b),\qquad
+ f_j(x)=(-1)^{q_j(x)}.
+\]
+The conditional mean is zero. Parseval on $\F^j$ gives
+\[
+ 2^{-j}\sum_b\widehat f_j(b)^2=\sum_x f_j(x)^2=2^j,
+\]
+so the conditional variance is $2^{-(j+1)}2^j=1/2$.
+
+For the second moment, expansion of $S(q_j)^2$ and averaging its independent linear coefficients kills every pair $(x,y)$ except $x=y$. Thus $\E S(q_j)^2=2^j$.
+
+For the fourth moment, averaging the linear coefficients forces $x_1+x_2+x_3+x_4=0$. Write these four vectors as
+\[
+ u,\quad u+a,\quad u+b,\quad u+a+b.
+\]
+Averaging each quadratic coefficient then requires $a_ib_l+a_lb_i=0$ for every $i<l$, equivalently that $a,b$ are linearly dependent. There are $2^j$ choices of $b$ if $a=0$, and two choices $b\in\{0,a\}$ for each of the $2^j-1$ nonzero $a$. Together with the $2^j$ choices of $u$, the number of surviving quadruples is $2^j(3\cdot2^j-2)$. Dividing by $2^{2j}$ proves \eqref{eq:finitefourth}. Finally $|x-y|^3\le4(|x|^3+|y|^3)$ and the fourth-moment bound give the uniform third moment for $Z_j$.
+\end{proof}
+
+\begin{proposition}[Central limit theorem for the coefficient process]\label{prop:idealCLT}
+As $N\to\infty$,
+\begin{equation}\label{eq:idealCLT}
+ \frac1{\sqrt N}\sum_{j=1}^N W_j
+ \ \Longrightarrow\ \Gauss(0,3+2\sqrt2).
+\end{equation}
+\end{proposition}
+\begin{proof}
+We first prove $N^{-1/2}\sum_{j=1}^N Z_j\Longrightarrow\Gauss(0,1/2)$. Fix real $t$ and let $T_j=\sum_{i=1}^j Z_i$. Taylor's formula with the elementary remainder bound for $e^{iu}$, and \eqref{eq:innovation}, gives
+\[
+ \E[e^{itZ_j/\sqrt N}\mid\mathcal F_{j-1}]
+ =1-\frac{t^2}{4N}+R_{j,N},\qquad
+ \E|R_{j,N}|\le\frac{|t|^3}{6N^{3/2}}\E|Z_j|^3.
+\]
+For large $N$, $a_N=1-t^2/(4N)$ lies in $[0,1]$. Multiplying by $e^{itT_{j-1}/\sqrt N}$, taking expectations and iterating shows
+\[
+ \left|\E e^{itT_N/\sqrt N}-a_N^N\right|
+ \le\sum_{j=1}^N\E|R_{j,N}|=O_t(N^{-1/2}).
+\]
+The limit is $e^{-t^2/4}$, the characteristic function of $\Gauss(0,1/2)$. The characteristic-function convergence theorem yields the asserted limit.
+
+Summing $W_j-\rho W_{j-1}=Z_j$ gives the exact identity
+\[
+ (1-\rho)\sum_{j=1}^N W_j
+ =\sum_{j=1}^N Z_j+\rho(W_0-W_N).
+\]
+The endpoint term divided by $\sqrt N$ tends to zero in $L^2$, since $W_0=1$ and $\E W_N^2=1$. The variance in \eqref{eq:idealCLT} is therefore
+\[
+ \frac{1}{2(1-1/\sqrt2)^2}=3+2\sqrt2.
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose $L_r=\lceil\log_2 r\rceil$ and $N_r=r-L_r$. Theorem~\ref{thm:path} compares the entire arithmetic prefix through $N_r$ with the ideal process with error
+\[
+ \Delta(r,N_r)=O(r^{-1/2})\longrightarrow0.
+\]
+Consequently Proposition~\ref{prop:idealCLT}, with the overall sign reversed, applies to $N_r^{-1/2}\sum_{j=1}^{N_r}X_{r,j}$. Since $N_r/r\to1$, it also applies with denominator $\sqrt r$.
+
+It remains to restore the final $L_r$ levels; applying the prefix comparison at $k=r$ would not suffice. Lemma~\ref{lem:subspace} and \eqref{eq:Gaussamplitude} give the uniform estimate
+\[
+ \E X_{r,j}^2\le\E2^{D_j}\le3\qquad(0\le j\le r).
+\]
+Therefore
+\[
+ \E\left|\frac1{\sqrt r}\sum_{j=N_r+1}^{r}X_{r,j}\right|
+ \le\frac{\sqrt3 L_r}{\sqrt r}\longrightarrow0.
+\]
+The deleted boundary contributes a term converging to zero in probability, which proves \eqref{eq:wholeCLT} for the full flag.
+\end{proof}
+
+\begin{remark}[Why the variance is larger than one]
+The limiting level variance is one, but successive standardized deviations remain positively correlated. The correlation sum is
+\[
+ 1+2\sum_{\ell\ge1}2^{-\ell/2}
+ =\frac{1+1/\sqrt2}{1-1/\sqrt2}=3+2\sqrt2,
+\]
+in agreement with the independent martingale calculation. This identity is an interpretation, not a substitute for the central limit proof.
+\end{remark}
+
+\section{Arithmetic transfer and scope of the result}
+
+For clarity, the algebraic identity \eqref{eq:rankidentity} can be obtained directly. Over $K$, the rationalized Mordell--Weil group $E(K)\otimes_\mathbb Z\mathbb Q$ decomposes under the commuting involutions of $\operatorname{Gal}(K/\Q)$ into its character eigenspaces. The eigenspace indexed by $x\in V$ has dimension $\rk E^{(d_x)}(\Q)$. Invariants under the subgroup fixing $K_U$ are precisely the eigenspaces indexed by $U$. Summing their dimensions gives the first equality in \eqref{eq:rankidentity}; the second follows from the elementary indicator identity $Q(x)=(1-(-1)^{Q(x)})/2$.
+
+Thus every probabilistic statement above follows for every pair satisfying the explicit quadratic minimal-rank promise. Arithmetic existence is the only point at which the accepted recent theorem is needed. For example one can choose the hyperbolic form
+\[
+ Q_r(x)=x_1x_2+x_3x_4+\cdots+x_{r-1}x_r.
+\]
+It has nonsingular polar form and is a special case of the source's allowed $Q+ABC$ patterns, with cubic term zero. The accepted universality theorem realizes it for every even $r$. It additionally supplies the full-BSD statement already recorded above. The present argument neither derives that input independently nor substitutes a rank-only hypothesis for a Selmer-corank hypothesis in its upstream proof.
+
+The larger class of cubic rank patterns in the source is not covered by the present universality statement. A bounded-core cubic can retain extra marks in the restriction process, and deriving its limiting signed dynamics is a separate problem. Likewise these conclusions are not laws for arbitrary number fields, arbitrary multiquadratic extensions, or arbitrary elliptic curves. The exact promise is what permits a strong theorem about an entire random arithmetic tower.
+
+\subsection*{What is added to the inspected sources}
+The closest repository predecessor, \cite{census}, computes exact histograms and rank-constrained flag counts from succinct quadratic-plus-mark data. It explicitly lists asymptotic typical rank paths as a further question. Here the new argument supplies: a single quantitative total-variation comparison for all initial restrictions simultaneously; an explicit signed-state process for normalized rank deviations; joint finite-window limits with a uniform bound independent of window length; and a full-flag central limit theorem with exact variance, including the terminal dimensions where uniform-coefficient approximation is unavailable. The elementary nullity and moment calculations are classical ingredients or consequences of them, and are credited as such.
+
+The report fixes repository commit
+\begin{center}\texttt{54e62a54e3b73b6327180eac349e94d11398c9e8}.\end{center}
+At this snapshot the catalogue contains 137 packages. Relevant rank-pattern, rank-spectrum, and flag-census sources were read, as was the Goldfeld statement under \texttt{web}; the accepted full-BSD source is named through the rank-pattern dependency. A focused comparison with the finite-field probability literature found the classical overlap described in Remark~\ref{rem:credit}. No global priority guarantee or independent certification as a breakthrough is claimed. The mathematical claims above have full proofs under the explicit accepted arithmetic input; they are not a Lean formalization.
+
+\input{functional_extension}
+
+\begin{thebibliography}{9}
+\bibitem{pattern} ProveIt, \emph{A sharp classification of minimal elliptic-curve rank patterns in real multiquadratic extensions}, Theorem ``Classification and universality'', \href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/packages/multiquadratic_rank_patterns/rank_patterns.tex}{pinned source}.
+\bibitem{census} ProveIt, \emph{An exact rank census of multiquadratic fields and their twists}, especially ``Scope, significance and further questions'', \href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/packages/rank_flag_census/paper.tex}{pinned source}.
+\bibitem{spectrum} ProveIt, \emph{Exact rank spectra and optimal rank-query reconstruction}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/packages/rank_spectra_and_operator_bounds_2026-12-01/papers/rank_spectra.tex}{pinned source}.
+\bibitem{goldfeld} OpenAI, \emph{Goldfeld's analytic density conjecture and the 2-converse for elliptic curves}, family 006.1, October 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/web/openai/number-theory/006-goldfelds-conjecture-densities-and-mean/006.1-goldfelds-analytic-density-conjecture.md}{catalogued theorem statement}.
+\bibitem{bsd} OpenAI, \emph{Exact Birch--Swinnerton-Dyer Formula from Low Selmer Corank}, family 002.1, October 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/web/openai/number-theory/002-the-full-bsd-formula-from-low-selmer/002.1-exact-birch-swinnerton-dyer-formula.md}{catalogued theorem statement}.
+\bibitem{FG} J. Fulman and L. Goldstein, \emph{Stein's method and the rank distribution of random matrices over finite fields}, Annals of Probability \textbf{43} (2015), 1274--1314, \href{https://doi.org/10.1214/13-AOP889}{doi:10.1214/13-AOP889}; \href{https://arxiv.org/abs/1211.0504}{arXiv:1211.0504}. See Section 5 for alternating forms.
+\bibitem{PR} B. Poonen and E. Rains, \emph{Random maximal isotropic subspaces and Selmer groups}, Journal of the American Mathematical Society \textbf{25} (2012), 245--269, especially Propositions 2.6 and 2.22, \href{https://doi.org/10.1090/S0894-0347-2011-00710-8}{doi:10.1090/S0894-0347-2011-00710-8}; \href{https://arxiv.org/abs/1009.0287}{arXiv:1009.0287}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,144 @@
+\section{A critical fluctuation law for weighted divisors of prime predecessors}
+\label{sec:arithmetic}
+
+This section uses one arithmetic input from the \texttt{web} catalog. We
+assume the prime-predecessor Poisson--Dirichlet theorem in
+\cite{PrimePD}: if $p$ is chosen uniformly from the primes $3\le p\le X$,
+then, for every fixed $k$, the first $k$ decreasing coordinates of
+\[
+ v(p)=\left(\frac{\log q_j(p)}{\log(p-1)}\right)_{j\ge1}
+\]
+converge jointly to the first $k$ coordinates of a $\mathrm{PD}(1)$
+partition. Here the prime factors $q_j(p)$ are counted with multiplicity,
+and the sequence is padded with ones. Both the finite and limiting
+partitions have total mass one. This is exactly the multiplicity
+convention and ordinary prime weighting of the accepted input.
+
+Put
+\begin{equation}\label{eq:critical-weights}
+ x_* = \frac{1+\sqrt{6/e-2}}{3},\qquad
+ (w_0,w_1,w_2)=\left(x_*,\frac{1-x_*}{2},\frac{1-x_*}{2}\right).
+\end{equation}
+All three probabilities are positive and
+$w_0^2+w_1^2+w_2^2=e^{-1}$. For each prime-factor occurrence choose
+independently $A_j\in\{0,1,2\}$ with this law, and define
+\[
+ D_p=\prod_{j:q_j(p)>1}q_j(p)^{A_j}.
+\]
+Thus $D_p$ is a particular explicitly weighted random divisor of
+$(p-1)^2$. Let $D_p'$ be an independent copy, conditional on $p$, and put
+\begin{equation}\label{eq:prime-collision}
+ F_p(t)=\Pr\!\left\{\left|\log\frac{D_p}{D_p'}\right|
+                  <2e^{-t}\log(p-1)\,\middle|\,p\right\}.
+\end{equation}
+The observable $F_p(t)$ averages over the two divisors; its remaining
+randomness below is the choice of the prime.
+
+\begin{theorem}[Critical weighted-divisor process]\label{thm:arithmetic-critical}
+Assume the prime-predecessor Poisson--Dirichlet theorem. For every
+bounded continuous functional $\Psi$ on $D([0,1])$ with the
+Skorokhod $J_1$ topology,
+\begin{equation}\label{eq:arithmetic-functional}
+ \lim_{T\to\infty}\lim_{X\to\infty}
+ \frac{1}{\pi(X)-1}\sum_{\substack{3\le p\le X\\p\ \mathrm{prime}}}
+ \Psi\!\left(u\mapsto\frac{\log F_p(Tu)+Tu}{\sqrt T}\right)
+ =\mathbb E\Psi\!\left(u\mapsto\sup_{0\le s\le u}B(s)\right),
+\end{equation}
+where $B$ is a standard Brownian motion. In particular, for every
+real $z$, the upper and lower iterated prime-density limits of
+\[
+ F_p(T)\le\exp(-T+z\sqrt T)
+\]
+both equal $0$ if $z<0$, and $2\Phi(z)-1$ if $z\ge0$. More explicitly,
+if $P_X(T,z)$ denotes the proportion of these primes satisfying the
+inequality, then
+\[
+ \lim_{T\to\infty}\limsup_{X\to\infty}P_X(T,z)
+ =\lim_{T\to\infty}\liminf_{X\to\infty}P_X(T,z)
+ =\begin{cases}0,&z<0,\\2\Phi(z)-1,&z\ge0.\end{cases}
+\]
+\end{theorem}
+
+\begin{proof}
+We spell out the passage from the finite-coordinate arithmetic input
+to the probability-measure functional. Let $V^{(X)}$ have the law of
+$v(p)$ for a uniform prime, and let $L$ have law $\mathrm{PD}(1)$.
+For a fixed $m$, convergence of the first $m$ coordinates and boundedness
+give
+\[
+ \lim_{X\to\infty}\mathbb E\sum_{j>m}V_j^{(X)}
+ =1-\mathbb E\sum_{j\le m}L_j
+ =\mathbb E\sum_{j>m}L_j.
+\]
+The last expression tends to zero as $m\to\infty$. By truncation,
+this proves convergence in distribution in $\ell^1$: for any bounded
+Lipschitz function on $\ell^1$, replacing a partition by its first
+$m$ entries changes its expectation by at most its Lipschitz constant
+times the expected tail. Finite-dimensional convergence handles the
+truncated function, and then $m\to\infty$ completes the argument.
+
+For a nonnegative mass-one sequence $v$, let $\nu_v$ be the law of
+$\frac12\sum_jv_jA_j$. Using the same digit sequence in two series yields
+\[
+ W_1(\nu_v,\nu_{v'})\le \|v-v'\|_1.
+\]
+The corresponding difference distributions also converge weakly.
+For almost every $\mathrm{PD}(1)$ partition, the limiting measure
+has a density in every $L^q$, $1<q<2$, by the critical density
+statement proved above. Its difference distribution is consequently
+atomless. Weak convergence of the difference distributions then implies
+uniform convergence of their distribution functions. Hence, for each
+fixed $T$, the collision functions converge uniformly on $[0,T]$.
+The limiting collision function is bounded away from zero there:
+an interval-partition argument gives $F(T)\ge e^{-T}/2$. Therefore
+their logarithms also converge uniformly. This proves continuity of
+the path functional at almost every limiting partition and, by the
+continuous-mapping theorem, convergence in $D([0,1])$ at fixed $T$.
+Permuting the mass coordinates does not change $\nu_v$, because the
+digits are independent and identically distributed. We may thus replace
+the ranked Poisson--Dirichlet partition by its uniform stick-breaking
+order. The main critical functional limit, with $\mu=\sigma^2=1$,
+now proves \eqref{eq:arithmetic-functional}.
+
+For the final assertion apply the closed-set and open-set bounds in
+the one-dimensional portmanteau theorem at each fixed $T$. The next
+limit, $T\to\infty$, has the continuous half-normal distribution.
+This squeezes the upper and lower prime-density envelopes to the same
+answer. An inner limit for the indicator at every fixed $T$ is not
+needed: the random variable $F_U(T)$ may have atoms.
+\end{proof}
+
+\begin{corollary}[Arithmetic critical window]\label{cor:arithmetic-window}
+Fix $\theta\in\mathbb R$. For all sufficiently large integers $n$,
+replace $x_*$ in \eqref{eq:critical-weights} by
+\[
+ x_{n,\theta}=\frac{1+\sqrt{6\exp(-1-\theta/\sqrt n)-2}}{3}.
+\]
+Define $F_{p,n,\theta}$ by \eqref{eq:prime-collision} with these
+weights. Then the iterated law, first $X\to\infty$ and then
+$n\to\infty$, of
+\[
+ u\longmapsto\frac{\log F_{p,n,\theta}(nu)+nu}{\sqrt n}
+\]
+is the law of $\sup_{0\le s\le u}(B(s)-\theta s)$. At $u=1$ its
+distribution function is, for $z\ge0$,
+\begin{equation}\label{eq:arithmetic-window-cdf}
+ G_\theta(z)=\Phi(z+\theta)-e^{-2\theta z}\Phi(\theta-z),
+\end{equation}
+and is zero for $z<0$. For indicator events, the assertion has the
+same upper/lower-envelope interpretation as the theorem.
+\end{corollary}
+\begin{proof}
+The collision entropy is exactly $1+\theta/\sqrt n$. The weights
+converge to the strictly positive nonuniform critical law. Choose
+one $q\in(1,2)$ whose Renyi entropy at the limiting law is greater
+than one. By continuity this remains true for every sufficiently
+large $n$, so the limiting random measure at each such $n$ has an
+$L^q$ density. The same continuity argument applies before taking the
+near-critical functional limit. Formula \eqref{eq:arithmetic-window-cdf} follows
+from the reflection formula for Brownian motion with drift.
+\end{proof}
+
+The order of limits in this section is part of every assertion. No
+rate for the prime-predecessor theorem is assumed, and no claim is
+made for a specified simultaneous choice $n=n(X)$.

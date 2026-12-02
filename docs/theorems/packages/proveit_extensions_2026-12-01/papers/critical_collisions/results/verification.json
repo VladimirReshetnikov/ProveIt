@@ -1,0 +1,157 @@
+{
+  "purpose": "Supporting exact checks and renewal-maximum simulations; not a formal proof",
+  "seed": 20261201,
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "finite_exact_checks": {
+    "digits": {
+      "0": "1/2",
+      "1/2": "1/4",
+      "1": "1/4"
+    },
+    "uniform_variables": [
+      "1/2",
+      "2/3",
+      "3/5",
+      "4/7",
+      "5/9"
+    ],
+    "atom_count": 243,
+    "difference_atom_count": 1525,
+    "independent_distribution_equality": true,
+    "checks": [
+      {
+        "radius": "1",
+        "collision_mass": "1",
+        "decomposition_exact": true,
+        "max_prefix_lower_bound": "1/2"
+      },
+      {
+        "radius": "1/4",
+        "collision_mass": "35925/65536",
+        "decomposition_exact": true,
+        "max_prefix_lower_bound": "1/8"
+      },
+      {
+        "radius": "1/10",
+        "collision_mass": "65419/262144",
+        "decomposition_exact": true,
+        "max_prefix_lower_bound": "1/20"
+      },
+      {
+        "radius": "1/30",
+        "collision_mass": "45405/524288",
+        "decomposition_exact": true,
+        "max_prefix_lower_bound": "1/60"
+      },
+      {
+        "radius": "1/100",
+        "collision_mass": "7455/262144",
+        "decomposition_exact": true,
+        "max_prefix_lower_bound": "1/200"
+      },
+      {
+        "radius": "1/300",
+        "collision_mass": "2067/131072",
+        "decomposition_exact": true,
+        "max_prefix_lower_bound": "1/600"
+      }
+    ]
+  },
+  "critical_example": {
+    "p": 0.4850921504041689,
+    "other_probabilities": 0.2574539247979155,
+    "collision_probability": 0.36787944117144233,
+    "collision_entropy": 1.0,
+    "equation_error": 0.0
+  },
+  "kappa_checks": [
+    {
+      "epsilon": 0.2,
+      "kappa": 0.31369833104121775,
+      "kappa_over_epsilon": 1.5684916552060886,
+      "equation_residual": 0.0
+    },
+    {
+      "epsilon": 0.1,
+      "kappa": 0.17613414363180965,
+      "kappa_over_epsilon": 1.7613414363180964,
+      "equation_residual": 0.0
+    },
+    {
+      "epsilon": 0.05,
+      "kappa": 0.09370183707290182,
+      "kappa_over_epsilon": 1.8740367414580363,
+      "equation_residual": 0.0
+    },
+    {
+      "epsilon": 0.02,
+      "kappa": 0.03895768387171652,
+      "kappa_over_epsilon": 1.947884193585826,
+      "equation_residual": 0.0
+    },
+    {
+      "epsilon": 0.01,
+      "kappa": 0.01973641043959196,
+      "kappa_over_epsilon": 1.9736410439591958,
+      "equation_residual": 0.0
+    },
+    {
+      "epsilon": 0.005,
+      "kappa": 0.00993372008555644,
+      "kappa_over_epsilon": 1.986744017111288,
+      "equation_residual": 0.0
+    }
+  ],
+  "finite_horizon_simulations": [
+    {
+      "lambda": -1.0,
+      "T": 256.0,
+      "samples": 12000,
+      "empirical_Kolmogorov_distance_to_Brownian_limit": 0.03605769864899333,
+      "sample_median": 1.3173408281783257,
+      "interpretation": "Exact Poisson maximum simulation; finite-T convergence diagnostic only"
+    },
+    {
+      "lambda": -1.0,
+      "T": 1024.0,
+      "samples": 12000,
+      "empirical_Kolmogorov_distance_to_Brownian_limit": 0.015895336573591545,
+      "sample_median": 1.3362148158388703,
+      "interpretation": "Exact Poisson maximum simulation; finite-T convergence diagnostic only"
+    },
+    {
+      "lambda": 0.0,
+      "T": 256.0,
+      "samples": 12000,
+      "empirical_Kolmogorov_distance_to_Brownian_limit": 0.012498794909471145,
+      "sample_median": 0.6561215593313143,
+      "interpretation": "Exact Poisson maximum simulation; finite-T convergence diagnostic only"
+    },
+    {
+      "lambda": 0.0,
+      "T": 1024.0,
+      "samples": 12000,
+      "empirical_Kolmogorov_distance_to_Brownian_limit": 0.008825395598575092,
+      "sample_median": 0.6698738844345389,
+      "interpretation": "Exact Poisson maximum simulation; finite-T convergence diagnostic only"
+    },
+    {
+      "lambda": 1.0,
+      "T": 256.0,
+      "samples": 12000,
+      "empirical_Kolmogorov_distance_to_Brownian_limit": 0.02798690290741579,
+      "sample_median": 0.33349465127359235,
+      "interpretation": "Exact Poisson maximum simulation; finite-T convergence diagnostic only"
+    },
+    {
+      "lambda": 1.0,
+      "T": 1024.0,
+      "samples": 12000,
+      "empirical_Kolmogorov_distance_to_Brownian_limit": 0.02039044451306643,
+      "sample_median": 0.32774093715747377,
+      "interpretation": "Exact Poisson maximum simulation; finite-T convergence diagnostic only"
+    }
+  ]
+}

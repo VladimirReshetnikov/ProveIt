@@ -1,0 +1,372 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array,graphicx,xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\TV}{\mathrm{TV}}
+\newtheorem{theorem}{Theorem}
+\title{Three extensions of the ProveIt theorem collection\\[6pt]
+\large Critical collision laws, elliptic rank fluctuations,\\and trace formulas without a parity restriction}
+\author{AI-assisted mathematical research prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This archive contains three complete research manuscripts extending the pinned
+ProveIt theorem collection, including its web catalog. The first proves a
+Brownian-maximum fluctuation law at an exact collision threshold and a uniform
+exponential limit for the logarithm of density energy near that threshold.
+The second constructs actual elliptic-curve rank distributions with two
+different subsequential limits but the same moments of every order, and
+identifies a universal process along random subfield flags. The third removes
+the even-order restriction from the collection's numerical-range trace
+formulas, with a constant independent of both dimension and derivative order.
+The papers contain full proofs, precise statements of imported assumptions,
+classical attribution, source manifests, and executable verification artifacts.
+This overview states the conclusions and explains the new proof steps; the
+three accompanying papers are the authoritative detailed proofs.
+\end{abstract}
+
+\section{What the archive adds}
+
+The inspected snapshot is
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems}{ProveIt commit
+\texttt{54e62a54e3b73b6327180eac349e94d11398c9e8}}.
+Its theorem index lists 137 research packages and 965 statements. Its separate
+\texttt{web} directory includes the claimed results from OpenAI, Anthropic,
+and AxiomMath. The deductions here accept the relevant claimed inputs as
+instructed. They do not require accepting every item in the collection.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\toprule
+Area & Starting point in the collection & Result proved in this archive\\
+\midrule
+Random measures & Subcritical Gaussian fluctuations and fixed-parameter density-energy tails & The missing critical window, no $L^2$ density at equality, and a uniform near-critical energy law\\[0.5em]
+Elliptic ranks & Boolean rank-pattern realization and exact finite flag censuses & A quantitative universal flag process and two moment-indistinguishable arithmetic limit laws\\[0.5em]
+Operator theory & Even-order trace estimates and a common positive boundary representation & All odd orders, boundary measures, and regularized determinants with a universal constant $4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The operator result resolves an explicitly stated gap in its immediate
+predecessor. The arithmetic result answers the exact-census paper's request
+for asymptotics of typical rank paths in the nondegenerate quadratic regime.
+The probability result analyzes the critical boundary not covered by the
+earlier subcritical fluctuation theorem.
+
+\section{Critical collisions and density energy}
+
+Fix a finite alphabet $A\subset[0,1]$, containing $0$ and $1$, with a
+nondegenerate probability vector $w$. Let $U_i$ be independent uniform
+random variables on $(0,1)$, and break a unit stick into fragments
+\[
+ B_i=(1-U_i)\prod_{j<i}U_j.
+\]
+After fixing these fragments, assign independent digits $\xi_i$ with law
+$w$. Their weighted sum has a random conditional probability measure
+\[
+ \mu_{w,U}=\mathcal L\left(\sum_i B_i\xi_i\,\middle|\,U\right).
+\]
+Write
+\[
+ F_{w,U}(t)=(\mu_{w,U}\otimes\mu_{w,U})
+       \{|x-y|\le e^{-t}\},\qquad
+ h(w)=-\log\sum_{b\in A}w_b^2.
+\]
+Thus $F$ is the chance that two independent samples, in the same
+environment, nearly coincide. The parameter $h$ is collision entropy;
+its threshold here is an $L^2$ threshold, not an asserted boundary
+between absolute continuity and singularity.
+
+\begin{theorem}[Critical window]
+Let $w_T$ be any deterministic laws on the same finite alphabet with
+$\sqrt T(h(w_T)-1)\to\lambda\in\R$. If $W$ is standard Brownian motion,
+then, in the uniform topology on $C([0,1])$,
+\[
+ \left(\frac{\log F_{w_T,U}(Tu)+Tu}{\sqrt T}\right)_{0\le u\le1}
+ \Longrightarrow
+ \left(\sup_{0\le s\le u}\{W(s)-\lambda s\}\right)_{0\le u\le1}.
+\]
+In particular, at $h=1$,
+\[
+ \frac{\log F_{w,U}(t)+t}{\sqrt t}\Longrightarrow |N(0,1)|,
+ \qquad e^tF_{w,U}(t)\longrightarrow\infty\quad\text{almost surely}.
+\]
+Consequently the critical measure has no $L^2$ density.
+\end{theorem}
+
+A fully explicit critical example uses $A=\{0,1/2,1\}$ and
+\[
+ w_0=p_*,\qquad w_{1/2}=w_1=(1-p_*)/2,
+ \qquad p_*=\frac{1+\sqrt{6/e-2}}{3}.
+\]
+The identity $p_*^2+(1-p_*)^2/2=e^{-1}$ fixes the threshold exactly.
+
+\begin{theorem}[Uniform near-critical divergence]
+For arbitrary laws on this fixed alphabet with $h(w_\varepsilon)=1+\varepsilon$,
+the conditional measure has an $L^2$ density $f_\varepsilon$ almost surely.
+Writing $Z_\varepsilon=\|f_\varepsilon\|_2^2$, one has
+\[
+ \varepsilon\log Z_\varepsilon\Longrightarrow\operatorname{Exp}(2),
+ \qquad \varepsilon\downarrow0.
+\]
+The Kolmogorov distance is $O_A(\varepsilon\log(1/\varepsilon))$,
+uniformly over the laws. Hence its $p$-quantile obeys
+\[
+ \log z_p(\varepsilon)
+   =\frac{-\log(1-p)+o(1)}{2\varepsilon}\qquad(0<p<1).
+\]
+In particular, the median density energy is
+$\exp\{(\log2+o(1))/(2\varepsilon)\}$.
+\end{theorem}
+
+The mean energy is already infinite for every positive $\varepsilon$ in
+this model. The theorem describes its typical magnitude through quantiles
+and a full limiting distribution. It is stronger than substituting a
+varying parameter into a fixed-parameter tail equivalent, which would
+require a uniformity statement absent from that equivalent.
+
+\paragraph{The new estimate.}
+Put $S_n=-\log\prod_{j\le n}U_j$ and
+$N(t)=\max\{n:S_n\le t\}$. The same environment produces a
+rate-one Poisson clock. The paper proves, uniformly for real $t\ge0$,
+\[
+ \log F_{w,U}(t)+t
+  =\sup_{0\le s\le t}\{s-hN(s)\}+O_{w,U}(\log(2+t)).
+\]
+A distributionally uniform error bound also holds for changing laws.
+The lower estimate forces an initial string of digit agreements. The
+upper estimate conditions on the first disagreement, then bounds all
+suffix cancellation probabilities on a countable grid with one random
+constant whose tail is uniformly $O(1/x)$. The resulting maximum,
+rather than just the terminal Poisson count, is the essential endpoint
+phenomenon. A functional central limit theorem then gives the first result.
+
+For the energy theorem, a nonnegative overlap expansion proves
+\[
+ 0\le\log Z_\varepsilon
+       -\sup_{j\ge0}\{S_j-(1+\varepsilon)j\}
+   \le O(\log(1/\varepsilon))
+\]
+outside an event of probability $O_A(\varepsilon)$. The environmental
+maximum has an explicit exponential tail, giving both the limit and
+the quantitative rate. The Brownian-maximum and queueing mechanisms
+are classical; this uniform comparison is the new transfer.
+
+\paragraph{Arithmetic application.}
+Using the accepted web theorem 011.2, the paper transfers the critical
+law to weighted random divisors of $(p-1)^2$. Independently assign
+each prime-factor occurrence an exponent in $\{0,1,2\}$ with the
+critical probabilities above. The collision law of their normalized
+logarithms has the same half-normal fluctuation limit. The bound on
+the sampled primes tends to infinity first, followed by the shrinking
+collision scale. No simultaneous limit without a quantitative prime
+estimate is claimed.
+
+\section{Elliptic ranks with two laws and one moment sequence}
+
+The accepted rank-pattern theorem realizes Boolean quadratic functions
+as the ranks of rational quadratic twists, all of which have rank zero
+or one. For a realizing totally real multiquadratic field $K$ with
+character space $V=\F^r$, and a subspace $U\le V$, its corresponding
+intermediate field $K_U$ satisfies
+\[
+ [K_U:\mathbb Q]=2^{\dim U},\qquad
+ \rank E(K_U)=\sum_{x\in U}q(x).
+\]
+The source also supplies full BSD over all these intermediate fields.
+
+\begin{theorem}[Moment convergence without distribution convergence]
+Under this accepted realization input, there are minimal pairs
+$(E_n,K_n)$ with $[K_n:\mathbb Q]=2^{2n^2}$ and twist-rank pattern
+\[
+ q_n(x)=\sum_{i=1}^{n^2}x_{2i-1}x_{2i}\quad\text{over }\F.
+\]
+Choose $F_n$ uniformly among the degree-$2^n$ intermediate fields and put
+\[
+ X_n=\frac{2^n-2\rank E_n(F_n)}{2^{n/2}}.
+\]
+The even and odd subsequences converge in total variation to different
+laws $\mu_0$ and $\mu_1$. Nevertheless every moment converges along
+the full sequence, with
+\[
+ \E X_n^{2m}\longrightarrow\prod_{i=1}^{m-1}(1+2^i),
+ \qquad \E X_n^{2m-1}\longrightarrow0\quad(m\ge1).
+\]
+Both limiting laws have exactly this common moment sequence.
+\end{theorem}
+
+Here the nonzero supports are completely disjoint:
+\[
+ \operatorname{supp}(\mu_0)\setminus\{0\}
+   =\{\pm1,\pm2,\pm4,\ldots\},\qquad
+ \operatorname{supp}(\mu_1)\setminus\{0\}
+   =\{\pm\sqrt2,\pm2\sqrt2,\pm4\sqrt2,\ldots\}.
+\]
+To state their exact masses, define
+\[
+ P_s=\prod_{j=1}^s(1-2^{-j}),\quad
+ C=\prod_{j\ge1}(1-2^{-(2j-1)}),\quad
+ \pi_s=C\frac{2^{-s(s-1)/2}}{P_s}.
+\]
+For $s\equiv\varepsilon\pmod2$,
+\[
+ \mu_\varepsilon\{+2^{s/2}\}
+ =\mu_\varepsilon\{-2^{s/2}\}=\pi_s2^{-s-1};
+\]
+the remaining mass is at zero. In particular,
+\[
+ \mu_0\{0\}\approx0.4394378960,
+ \qquad \mu_1\{0\}\approx0.5605621040.
+\]
+Thus the probability of rank exactly half the field degree differs by
+about twelve percentage points, although every limiting moment is the
+same. The first six moments agree with those of a standard Gaussian;
+the eighth is $135$, whereas the Gaussian eighth moment is $105$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.93\textwidth]{papers/rank_fluctuations/figures/two_laws.pdf}
+\caption{The two explicit limiting laws. The shared moment sequence does
+not determine their atom at zero or their nonzero supports. The complete
+probability formulas, including the small omitted tails, are in the rank paper.}
+\end{figure}
+
+\paragraph{The new transfer and the flag process.}
+The key estimate concerns a random independent frame in a nondegenerate
+quadratic space of dimension $r$. Its quadratic coefficient array through
+dimension $m$ differs in total variation from independent fair bits by at most
+\[
+ \delta(r,m)=(2^m-1)(2^{-r/2-1}+2^{-r}).
+\]
+This couples an entire initial segment of an actual rank flag to one
+universal signed Markov chain. Its nullity coordinate has transitions
+\[
+ s\longrightarrow s-1\ \text{with probability }1-2^{-s},\qquad
+ s\longrightarrow s+1\ \text{with probability }2^{-s}.
+\]
+The paper gives the full transition table including the sign or vanishing
+of the rank deficit. In the limiting process, the normalized deficits
+also satisfy the parity-independent autocorrelation law
+$\E(X_jX_{j+h})=2^{-h/2}$.
+
+The finite quadratic-form and alternating-matrix distributions are
+classical, as are their coding-theoretic interpretations. The new
+arithmetic conclusion uses a quantitative frame coupling and an explicit
+moment-transfer bound. The latter is necessary: small total variation
+by itself does not justify convergence of unbounded moments. This is a
+theorem about the stipulated realizing families, not about arbitrary
+elliptic curves. A single curve independent of $n$ is not asserted.
+
+\section{Trace formulas at every order}
+
+For a bounded complex Hilbert-space operator $A$, let $W(A)$ denote its
+numerical range. Let $E$ be Hilbert--Schmidt, set $B=A+E$, and put
+\[
+ K=\overline{\conv(W(A)\cup W(B))},\qquad
+ \mathcal R_k(f;A,E)=f(A+E)-\sum_{j=0}^{k-1}\frac{D^jf(A)[E,\ldots,E]}{j!}.
+\]
+The term $j=0$ is $f(A)$. The predecessor paper has an even-order
+theorem and explicitly asks for the odd-order case.
+
+\begin{theorem}[Removing the parity restriction]
+Under the accepted numerical-range and positive-representation inputs,
+for every integer $k\ge2$ and every $f$ holomorphic near $K$, the
+remainder is trace class and
+\[
+ \left|\Tr\mathcal R_k(f;A,E)\right|
+ \le\frac{c_k}{k!}\|E\|_{\HS}^k\max_K|f^{(k)}|,
+ \qquad c_k=\begin{cases}2,&k\text{ even},\\4,&k\text{ odd}.\end{cases}
+\]
+There is one finite complex Borel measure $\mu_k$ on $\partial K$,
+independent of $f$, with
+\[
+ \Tr\mathcal R_k(f;A,E)=\int_{\partial K}f^{(k)}(z)\,d\mu_k(z),
+ \qquad \|\mu_k\|_{\TV}\le\frac{c_k}{k!}\|E\|_{\HS}^k.
+\]
+Its total mass is $\Tr(E^k)/k!$.
+\end{theorem}
+
+The constant $4$ works simultaneously at every order and in every
+dimension, with no normality or self-adjointness assumption. The bound
+controls the absolute value of a trace. It is not a trace-norm estimate
+with the same right-hand side, and the measures are complex, potentially
+nonunique measures, not asserted positive densities.
+
+The companion determinant theorem is also valid on an infinite-dimensional
+Hilbert space. For $w\notin K$, define
+\[
+ \Delta_k(w)=\det_k\bigl(I-E(wI-A)^{-1}\bigr).
+\]
+There is a unique holomorphic logarithm $L_k$ tending to zero at infinity,
+and
+\[
+ |L_k(w)|\le\frac{c_k}{k}
+ \left(\frac{\|E\|_{\HS}}{\dist(w,K)}\right)^k.
+\]
+No smallness assumption on $\|E(wI-A)^{-1}\|$ is needed.
+
+\paragraph{Why the new proof works.}
+The source's alternating tensor contraction bounds an open resolvent
+chain, but its trace argument has a parity obstruction. The web catalog's
+common positive boundary representation opens a cyclic product at one
+operator. Its two adjacent Hilbert--Schmidt factors can be integrated in
+square mean; their cost is one similarity condition number, at most two.
+The remaining open chain costs the source's factor two. The product is
+$2\cdot2=4$, independent of the length of the chain. A divided-difference
+identity supplies the exact factorial. The paper checks the boundary
+pole in that contour identity, proves trace-norm convergence of finite
+compressions, and then obtains boundary measures by Hahn--Banach and Riesz.
+
+An explicit third-order example forces any universal derivative constant
+to be at least $2/\sqrt3>1$. Optimality of the new upper constant $4$
+remains open. Higher-order spectral-shift theory is classical; the
+extension here is the uniform estimate on the actual convex numerical-range
+hull at every order for arbitrary bounded nonnormal operators.
+
+\section{Proof status, files, and verification}
+
+The complete proofs are in the three paper directories under \texttt{papers}.
+Each contains \texttt{paper.tex} and \texttt{paper.pdf}.
+Their bibliographies give pinned source links and classical attribution.
+Each directory includes executable checks and recorded output. The
+top-level build script recreates all four documents.
+
+The probability paper proves its random-measure statements directly; only
+the divisor application imports an arithmetic theorem. The rank paper's
+finite-field and probabilistic arguments are direct, while the existence
+of elliptic realizations and their BSD assertions use the specified
+rank-pattern input. The new odd-order trace proof uses the common positive
+representation and the open-chain bound; the sharper even-order constant
+is retained from the predecessor. Those dependencies are explicit in the
+individual statements.
+
+Verification includes exact enumeration of 33,867 quadratic Boolean
+polynomials, comparisons with the signed chain and finite counting
+formulas, random-frame checks in small symplectic spaces, exact
+noncommutative polynomial identities for the trace proof, finite
+collision decompositions, and reproducible plots of the limiting laws.
+These checks support the written proofs; they are not a formal proof
+assistant verification. Each main argument also received a separate
+internal mathematical review. The review notes distinguish finite
+computation from infinite-dimensional, asymptotic, and arithmetic proofs.
+
+The claims of extension are relative to the inspected collection. The
+papers identify classical ingredients and report focused literature
+comparisons; they do not certify exhaustive historical priority or claim
+independent peer review. They do provide full proofs of the stated new
+deductions under the requested assumptions.
+\end{document}

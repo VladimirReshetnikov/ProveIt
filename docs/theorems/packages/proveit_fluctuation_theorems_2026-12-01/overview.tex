@@ -1,0 +1,329 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,graphicx,xcolor}
+\definecolor{ink}{RGB}{25,57,81}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newcommand{\E}{\mathbb E}\newcommand{\PP}{\mathbb P}
+\newcommand{\F}{\mathbb F_2}\newcommand{\Q}{\mathbb Q}
+\title{Two fluctuation theorems from the ProveIt collection\\[5pt]
+\large Critical collision records and ranks along entire field flags}
+\author{Research report prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This archive develops two extensions of the ProveIt theorem collection.
+The first resolves the critical fluctuation boundary for collision probabilities of
+random digit sums and gives a quantitative exponential law for the exploding
+energy of their densities. The second identifies the joint process of elliptic
+ranks along random flags of multiquadratic subfields, then proves a central
+limit theorem for the whole flag with variance $3+2\sqrt2$.
+The complete proofs are in the two accompanying papers. This overview states
+the contributions, explains the mechanisms, records the accepted arithmetic
+inputs, and summarizes reproducible finite verification.
+\end{abstract}
+
+\section{The contribution in context}
+
+The inspected source is ProveIt commit
+\begin{center}\small\texttt{54e62a54e3b73b6327180eac349e94d11398c9e8}.\end{center}
+Its \texttt{docs/theorems} directory contains 137 packages; its \texttt{web}
+subdirectory catalogs vendor results separately. We accept the claimed source
+theorems, as requested. The new real-probability and finite-field arguments
+are proved directly, using classical tools. The arithmetic conclusions use the
+specified prime-factor or rank-pattern input. No new Lean formalization is
+claimed.
+
+\begin{center}
+\begin{tabular}{p{.25\textwidth}p{.31\textwidth}p{.32\textwidth}}
+\toprule
+Direction & Source result & New conclusion\\
+\midrule
+Random collisions & Gaussian renewal fluctuations below criticality; regularity and heavy tails above it & A pathwise record envelope at the exact exponent, Brownian maximum at criticality, and the full transition window\\[4pt]
+Density energy & Positive overlap recursion and fixed-parameter Pareto tails & An exponential law for $\varepsilon\log\|f_\varepsilon\|_2^2$, with a uniform error bound\\[4pt]
+Elliptic ranks & Realization of quadratic rank patterns; exact finite subfield census & Quantitative joint flag universality and a Gaussian average over the complete arithmetic tower\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The precise novelty claim is relative to the inspected collection. Classical
+Brownian record laws, queueing limits, alternating-matrix corank distributions,
+and parity distributions with identical moments are credited in the papers.
+The new work concerns these specific collision observables and the arithmetic
+flag process. A worldwide priority claim would require a broader specialist review.
+
+\section{Critical collisions: a Brownian record law}
+
+Let $U_1,U_2,\ldots$ be independent uniform variables on $(0,1)$ and define
+\[
+ B_j=(1-U_j)\prod_{i<j}U_i,\qquad\sum_{j\ge1}B_j=1.
+\]
+These are the successive lengths produced by randomly breaking a stick.
+Assign independent digits $\xi_j$ from a finite alphabet in $[0,1]$, with
+probabilities $w_b$. Once the stick lengths are fixed, let $\mu_U$ be the law of
+$X=\sum_jB_j\xi_j$. Draw $X'$ independently using the same stick lengths, and set
+\[
+ F_U(t)=\PP\{|X-X'|<e^{-t}\mid U\},\qquad
+ h=-\log\sum_bw_b^2.
+\]
+Thus $F_U(t)$ measures how often two digit sums are indistinguishable at
+resolution $e^{-t}$. The collision threshold is $h=1$.
+
+At that threshold, on every bounded interval of observation times,
+\begin{equation}\label{eq:crit}
+ \boxed{\quad
+ \frac{\log F_U(Tu)+Tu}{\sqrt T}
+ \ \Longrightarrow\ \sup_{0\le v\le u}B(v),\quad}
+\end{equation}
+where $B$ is standard Brownian motion and convergence is in the Skorokhod
+space with its $J_1$ topology. In particular,
+\[
+ \frac{\log F_U(T)+T}{\sqrt T}\Longrightarrow |G|,
+ \qquad G\sim\mathcal N(0,1).
+\]
+The whole limit process is a running maximum; identifying its one-time law
+with $|G|$ does not identify its path law with $|B(u)|$.
+
+The theorem also determines the entire window around this boundary. If the
+digit laws depend on $n$ and $\sqrt n(h_n-1)\to\theta$, then
+\begin{equation}\label{eq:window}
+ \frac{\log F_{n,U}(nu)+nu}{\sqrt n}
+ \Longrightarrow \sup_{v\le u}\{B(v)-\theta v\}.
+\end{equation}
+At $u=1$ the limiting distribution function, for $x\ge0$, is
+\[
+ G_\theta(x)=\Phi(x+\theta)-e^{-2\theta x}\Phi(\theta-x).
+\]
+The same argument works beyond uniform contractions. If $U$ has a bounded
+density, $\mu=\E[-\log U]$, and $\sigma^2=\operatorname{Var}(-\log U)$,
+criticality means $h=\mu$; the limiting process is
+$(\sigma/\sqrt\mu)\sup_{v\le u}B(v)$.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.85\textwidth]{figures/critical_window.pdf}
+\caption{Exact distribution functions for the transition window. These curves
+are evaluations of the theorem's closed formula, not fits to simulated data.}
+\end{figure}
+
+\subsection{Why the new proof reaches the boundary}
+
+Write $S_n=-\sum_{j\le n}\log U_j$ and
+$N(t)=\max\{n:S_n\le t\}$. The essential estimate holds pathwise at every scale:
+\begin{equation}\label{eq:record}
+ -h-\log2\le
+ \log F_U(t)+t-\sup_{s\le t}\{s-hN(s)\}
+ \le C_U+5\log(2+t).
+\end{equation}
+Its lower bound uses matching prefixes followed by a distribution-free
+interval-partition bound. Its upper bound separates digit strings by their first
+mismatch and controls all suffix positions and logarithmic resolutions at once.
+That two-index estimate retains the exact power of the resolution. At the
+critical point this is essential: replacing it by a smaller fixed power would
+lose the fluctuation scale.
+
+The renewal invariance principle and the running-supremum map now give
+\eqref{eq:crit}--\eqref{eq:window}. The error in \eqref{eq:record} is logarithmic,
+whereas the fluctuations have size $\sqrt T$. The proof therefore identifies
+the process, not just its first-order exponent.
+
+At $h=1$ the measure has a density in every $L^p$, $1\le p<2$, but no
+$L^2$ density. Moreover $e^tF_U(t)\to\infty$ almost surely, even though
+$\log F_U(t)/t\to-1$. This describes a critical density whose
+smoothed squared norm keeps growing while its dimension remains one.
+
+\section{A quantitative law for density-energy blowup}
+
+For uniform contractions, choose any family of laws on a fixed finite alphabet
+such that $h=1+\varepsilon$, with $\varepsilon\downarrow0$. The random measure
+then has an $L^2$ density $f_{\varepsilon,U}$. Let
+$Z_\varepsilon=\|f_{\varepsilon,U}\|_2^2$. The second main result is
+\begin{equation}\label{eq:energy}
+ \boxed{\quad \varepsilon\log Z_\varepsilon
+       \Longrightarrow\operatorname{Exp}(2).\quad}
+\end{equation}
+Here $\operatorname{Exp}(2)$ has survival probability $e^{-2x}$ for $x\ge0$.
+Consequently, for every $x>0$,
+\[
+ \PP\{Z_\varepsilon>\exp(x/\varepsilon)\}\longrightarrow e^{-2x}.
+\]
+For example, the median satisfies
+\[
+ \log\operatorname{median}(Z_\varepsilon)
+       \sim\frac{\log2}{2\varepsilon}.
+\]
+If $\delta$ is the smallest spacing between the fixed alphabet points, the
+Kolmogorov distance satisfies the explicit bound
+\begin{align*}
+ d_K(\varepsilon\log Z_\varepsilon,\operatorname{Exp}(2))
+ &\le 2\varepsilon\log(16\varepsilon^{-7})
+     +\left(8+\frac{\pi^2}{12\delta}\right)\varepsilon,
+ \qquad 0<\varepsilon\le\tfrac18.
+\end{align*}
+Thus the rate is $O_\delta(\varepsilon\log(1/\varepsilon))$, uniformly in the
+digit probabilities.
+
+This limit concerns the density at infinite resolution before the parameter
+approaches criticality. The proof does not exchange it with the finite-scale
+limit. Instead it expands the positive overlap recursion into a series and
+squeezes its logarithm between two random-walk maxima with nearby negative
+drifts. Uniform control of the overlap coefficients makes the squeeze rigorous.
+The queueing maximum mechanism is classical; the density-energy transfer and
+its uniform error bound are the new assertions here.
+
+\subsection{A concrete arithmetic consequence}
+
+The \texttt{web} theorem 011.2 gives the Poisson--Dirichlet limit of the
+logarithmic prime factors of $p-1$. Use the three probabilities
+\[
+ x_* =\frac{1+\sqrt{6/e-2}}3,\qquad
+ (w_0,w_1,w_2)=\left(x_*,\frac{1-x_*}{2},\frac{1-x_*}{2}\right),
+\]
+whose squared sum is $e^{-1}$. Independently give each prime-factor occurrence
+of $p-1$ an exponent in $\{0,1,2\}$ with these probabilities. The resulting
+$D_p$ is an explicitly weighted divisor of $(p-1)^2$. For two independent
+choices conditional on the prime, set
+\[
+ F_p(t)=\PP\left\{\left|\log(D_p/D'_p)\right|
+              <2e^{-t}\log(p-1)\,\middle|\,p\right\}.
+\]
+The normalized collision process obeys \eqref{eq:crit} when the prime cutoff
+tends to infinity first, and the resolution parameter tends to infinity second.
+The paper proves the transfer and treats indicator events using upper and lower
+prime-density limits to avoid assuming absence of atoms in $F_U(t)$.
+
+\section{A central limit theorem for an entire arithmetic tower}
+
+The second paper uses the accepted rank-pattern realization theorem. Let
+$r$ be even, and let $Q:\F^r\to\F$ be a quadratic with $Q(0)=0$ and
+nonsingular polar form. For example,
+\[
+ Q(x)=x_1x_2+x_3x_4+\cdots+x_{r-1}x_r.
+\]
+The source realizes $Q$ as the ranks, each zero or one, of the quadratic
+character constituents of an elliptic curve $E_r$ in a totally real
+multiquadratic field $K/\Q$ of degree $2^r$. Full BSD holds over its subfields
+by the accepted source.
+
+Choose uniformly a complete nested chain
+\[
+ \Q=K_0\subset K_1\subset\cdots\subset K_r=K,
+ \qquad [K_j:\Q]=2^j,
+\]
+inside this fixed field. Write
+\[
+ X_{r,j}=\frac{\operatorname{rank}E_r(K_j)-2^{j-1}}{2^{j/2-1}}.
+\]
+Then, uniformly over the admissible quadratic forms and their realizations,
+\begin{equation}\label{eq:rankclt}
+ \boxed{\quad\frac1{\sqrt r}\sum_{j=1}^rX_{r,j}
+       \Longrightarrow\mathcal N(0,3+2\sqrt2).\quad}
+\end{equation}
+More strongly, the linearly interpolated cumulative process
+$\mathcal A_r(j/r)=r^{-1/2}\sum_{i=1}^jX_{r,i}$ converges in
+$C[0,1]$ to $\sqrt{3+2\sqrt2}\,B$. The paper gives a complete
+functional proof, including tightness.
+
+The averaging includes every level of the flag. The curve is allowed to vary
+with $r$; the theorem does not assert one fixed curve works in all dimensions.
+The randomness is over flags of one fixed realized extension at each $r$.
+
+\subsection{The process behind the Gaussian average}
+
+For a subspace $U$ of dimension $j$, the rank identity is
+\[
+ \operatorname{rank}E_r(K_U)
+ =\frac{2^j-\sum_{x\in U}(-1)^{Q(x)}}2.
+\]
+The paper shows that the whole restriction process through dimension $k$
+is within $O(2^{-(r-k)/2})$ in total variation of the restrictions of one
+infinite random quadratic coefficient array. Its states record the polar
+radical dimension and whether the quadratic Gauss sum is positive, negative,
+or zero. All transition probabilities are explicit.
+
+The normalized Gauss sums $W_j$ obey
+\[
+ W_{j+1}=2^{-1/2}W_j+Z_{j+1},\qquad
+ \E[Z_{j+1}\mid\mathcal F_j]=0,\qquad
+ \E[Z_{j+1}^2\mid\mathcal F_j]=\tfrac12.
+\]
+An exact fourth-moment bound gives a direct martingale central limit theorem.
+The variance is
+$[2(1-2^{-1/2})^2]^{-1}=3+2\sqrt2$.
+A separate symplectic-subspace estimate controls the last $O(\log r)$ levels,
+where the coefficient comparison is no longer small, and restores the entire flag.
+
+\subsection{Different levels have two different non-Gaussian laws}
+
+Let
+\[
+ A=\prod_{i\ge1}(1-2^{-i}),\qquad
+ C=\prod_{i\ge1}(1-2^{-(2i-1)}).
+\]
+If $j\to\infty$ and $r-j\to\infty$, the one-level limit depends on the
+parity $\epsilon=j\bmod2$. It has masses
+\[
+ \PP\{X=\pm2^{d/2}\}
+ =\frac{C}{2\prod_{i=1}^{d}(2^i-1)},\qquad d\equiv\epsilon\pmod2,
+\]
+and an atom $(1-(-1)^\epsilon AC)/2$ at zero. Thus the limiting probability
+of exactly half-degree rank is approximately $0.439437896$ in even dimension
+and $0.560562104$ in odd dimension. Nevertheless both laws have
+\[
+ \E X^{2m}=\prod_{i=1}^{m-1}(1+2^i),\qquad \E X^{2m-1}=0.
+\]
+Their second, fourth, sixth, and eighth moments are $1,3,15,135$.
+Parity-conditioned equal-moment distributions have classical antecedents in
+Poonen--Rains; this archive credits that fact and proves the precise signed
+laws needed for the new flag result. The process correlations have limit
+$\E X_jX_{j+\ell}=2^{-\ell/2}$, explaining why the average's variance exceeds one.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.86\textwidth]{figures/rank_parity_laws.pdf}
+\caption{The exact limiting rank distributions, displaying their atoms within
+$[-9,9]$. Smaller nonzero atoms continue beyond the plotted interval.}
+\end{figure}
+
+\section{Verification and contents}
+
+The script \texttt{verification/verify\_results.py} uses exact rational
+arithmetic for the finite checks. It independently enumerates 33,867 quadratic
+forms through dimension five and checks all 19 conditional state-transition
+rows appearing through dimension four. It also enumerates all 2,897 subspaces
+of nonsingular alternating spaces of dimensions two, four, and six, checking
+the radical formula and its moment bound. A rational finite stick model checks
+the first-mismatch collision identity. At 100-digit working precision it checks
+the limiting mass normalizations and even moments through order 24, and
+reproduces the figures from the exact formulas.
+
+These computations do not prove the limiting results or verify the accepted
+arithmetic inputs. Their role is to catch normalization, sign, transition,
+and counting errors in formulas that have independent analytic proofs.
+The included review notes record mathematical checks performed during this
+session; they are not an independent referee report or a proof-assistant certificate.
+
+\begin{center}
+\small
+\begin{tabular}{p{.48\textwidth}p{.43\textwidth}}
+\toprule
+File & Purpose\\
+\midrule
+\texttt{papers/critical\_collision\_laws.tex/.pdf}&Probability paper and arithmetic application\\
+\texttt{papers/arithmetic\_rank\_flags.tex/.pdf}&Rank-process and whole-flag proof\\
+\texttt{papers/arithmetic.tex}&Included weighted-divisor section\\
+\texttt{papers/functional\_extension.tex}&Included rank invariance principle\\
+\texttt{verification/}&Finite checks and recorded results\\
+\texttt{figures/}&Standalone exact-law figures\\
+\texttt{sources/manifest.json}&Pinned paths and source hashes\\
+\texttt{review/}&Mathematical review notes\\
+\texttt{build.py}&Recompile the papers and report\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Detailed source hyperlinks and bibliographies appear in both papers. The
+combined \texttt{research\_report.pdf} places this overview before their full
+proofs. The archive is self-contained for reading; rebuilding requires a TeX
+installation and the Python dependencies listed in \texttt{requirements.txt}.
+\end{document}

@@ -1,0 +1,1119 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,enumitem,microtype,graphicx}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,
+pdftitle={Optimal observation budgets in weakly disordered tree reconstruction},
+pdfauthor={AI-assisted research prepared for Vladimir Reshetnikov}}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Cost}{\mathcal C}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\btheta}{\vartheta}
+\title{\textbf{Optimal observation budgets in weakly disordered tree reconstruction}\\[6pt]
+\large Polynomial averaged errors, a sharp allocation formula,\\and a three-regime cost transition}
+\author{Research manuscript prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The accepted ProveIt Gamma law for four-state tree reconstruction gives a
+random information amplitude even when environmental disorder tends to
+zero. We combine that law with the accepted Gaussian limit for repeated
+weak experiments and solve the resulting observation-allocation problem.
+In the limiting experiment, using the same repetition budget in every
+environment gives an averaged error with an exact power law, despite
+exponential error decay in each fixed positive-amplitude environment.
+If the environment is known before choosing the budget, the
+minimum expected cost at average error $\delta$ instead has three sharp
+asymptotic regimes. Writing $\nu=2\alpha/\sigma^2$, these are
+$\delta^{-(1-\nu)/\nu}$ for $0<\nu<1$, $\log^2(1/\delta)$ for $\nu=1$,
+and $\log(1/\delta)$ for $\nu>1$. We give the exact leading constants,
+an exact one-dimensional dual formula at every error target, and an
+optimal deterministic allocation for the limiting Gamma environment.
+Across the critical window $\nu=1+\eta/\log(1/\delta)$, we also
+obtain the explicit crossover profile
+$(\eta-1+\ee^{-\eta})/\eta^2$.
+We also prove that this limit problem is the limit of the actual
+tree-experiment optimization, with weak disorder taken first.
+The proofs do not assume convexity of the Gaussian error curve or
+integrability of the inverse information. The new work is the allocation
+theorem, its transfer to disordered reconstruction, and the exact averaged
+error constant. The specified repository statements are treated as inputs;
+this manuscript is not a proof-assistant formalization or a claim of
+verified historical priority.
+\end{abstract}
+\tableofcontents
+
+\section{Main result and operational meaning}
+\label{sec:main}
+
+There are two distinct ways to ask for reliable recovery in a random
+environment. One can require the same target error in every environment,
+or require a target error after averaging over environments. Those are
+different optimization problems. In the model studied here, insisting on
+a fixed conditional target can have infinite expected cost, even though
+every fixed positive average-error target has finite optimal expected
+cost. We determine that finite cost sharply as the target tends to zero.
+
+The observer in this paper knows the environment before choosing the
+number of observations. The budget may depend on the environment but
+is chosen \emph{before} seeing the observations. It is not a stopping
+time adapted to the observations. Observations are independent conditional
+on the same hidden root and the same environment. The cost is the number
+of repeated broadcast experiments, each of which observes the limiting
+far-boundary experiment. It is not the number of individual tree vertices
+read or the computational cost of processing an infinite boundary.
+
+\subsection{The Gaussian experiment}
+
+Let $Z_0,Z_1,Z_2,Z_3$ be independent standard normal variables. Define
+\begin{align}
+ \A(t)&=\int_{\R}\phi(z)\Phi\!\left(z+\sqrt{4t/3}\right)^3\dd z,
+       &&t\ge0,\label{eq:A}\\
+ e(t)&=1-\A(t),\qquad q_0=e(0)=\frac34,\label{eq:e}\\
+ D&=\left(\max_{1\le i\le3}Z_i-Z_0\right)_+.
+ \label{eq:D}
+\end{align}
+Here $\phi$ and $\Phi$ are the standard normal density and distribution
+function, and $x_+=\max(x,0)$. The curve $\A(t)$ is the optimal success
+probability of a symmetric four-hypothesis Gaussian experiment whose
+signal strength is $t$. In particular,
+\begin{equation}\label{eq:tailrepresentation}
+ e(t)=\Pp\!\left(D>\sqrt{4t/3}\right).
+\end{equation}
+
+Fix $\nu>0$ and $c>0$. Let $G_{\nu/2}$ have the Gamma distribution
+with shape $\nu/2$ and unit rate, and put
+\begin{equation}\label{eq:Y}
+ Y=c\sqrt{G_{\nu/2}},\qquad
+ f_Y(y)=a_\nu y^{\nu-1}\ee^{-(y/c)^2}\ind_{\{y>0\}},\qquad
+ a_\nu=\frac{2c^{-\nu}}{\Gamma(\nu/2)}.
+\end{equation}
+A normalized observation budget $b$ in environment $Y=y$ produces
+signal strength $t=by$ and error $e(by)$.
+
+\begin{definition}[Optimal environment-dependent cost]\label{def:cost}
+For $0<\delta<q_0$, define
+\begin{equation}\label{eq:Cost}
+ \Cost(\delta)=
+ \inf\left\{\E B:\ B\ge0,\quad \E e(BY)\le\delta\right\}.
+\end{equation}
+The allocation $B$ may be any measurable function of $Y$ and of an
+auxiliary random seed independent of $Y$. Randomization is included
+to make the feasible error--cost set convex. For the continuous law
+\eqref{eq:Y}, we will prove that a deterministic function of $Y$ attains
+the infimum.
+\end{definition}
+
+Define the scalar envelope
+\begin{equation}\label{eq:h}
+ h(s)=\min_{t\ge0}\{t+s e(t)\},\qquad s\ge0,
+ \qquad
+ H(\lambda)=\E\frac{h(\lambda Y)}{Y}.
+\end{equation}
+At $Y=0$, the quotient can be extended continuously to $\lambda q_0$.
+The Gamma law gives $Y>0$ almost surely, but this extension is useful
+in the convergence proof.
+
+\begin{theorem}[Exact allocation and three sharp cost regimes]
+\label{thm:allocation}
+For every $c>0$, $\nu>0$, and $0<\delta<3/4$:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The optimal cost is finite and has the exact formula
+\begin{equation}\label{eq:dual}
+ \boxed{\quad
+ \Cost(\delta)=\max_{\lambda\ge0}
+       \left\{\E\frac{h(\lambda Y)}{Y}-\lambda\delta\right\}.
+ \quad}
+\end{equation}
+There is a maximizing $\lambda>0$ and a measurable choice
+$t_\lambda(y)\in\argmin_{t\ge0}\{t+\lambda y e(t)\}$ such that
+\begin{equation}\label{eq:optimal}
+ B_\delta(y)=\frac{t_\lambda(y)}y,\qquad
+ \E e(t_\lambda(Y))=\delta,\qquad
+ 0\le B_\delta(y)\le\lambda q_0.
+\end{equation}
+Thus a bounded deterministic environment-dependent budget is optimal
+for each fixed positive error target.
+\item If $0<\nu<1$, set
+\begin{equation}\label{eq:Inu}
+ I_\nu=\int_0^\infty h(s)s^{\nu-2}\dd s,
+ \qquad A_\nu=a_\nu I_\nu.
+\end{equation}
+Then $0<I_\nu<\infty$ and
+\begin{equation}\label{eq:subcritical}
+ \boxed{\quad
+ \Cost(\delta)\sim
+ \nu A_\nu^{1/\nu}(1-\nu)^{(1-\nu)/\nu}
+             \delta^{-(1-\nu)/\nu}.
+ \quad}
+\end{equation}
+\item At $\nu=1$,
+\begin{equation}\label{eq:critical}
+ \boxed{\quad
+ \Cost(\delta)\sim\frac{3}{c\sqrt\pi}\log^2(1/\delta).
+ \quad}
+\end{equation}
+\item If $\nu>1$,
+\begin{equation}\label{eq:supercritical}
+ \boxed{\quad
+ \Cost(\delta)\sim
+ \frac3c\frac{\Gamma((\nu-1)/2)}{\Gamma(\nu/2)}
+               \log(1/\delta).
+ \quad}
+\end{equation}
+\end{enumerate}
+All equivalents are as $\delta\downarrow0$. No convexity assumption
+on $e$ is used.
+\end{theorem}
+
+The exponent transition occurs exactly where $\E(1/Y)$ becomes finite.
+The critical square of a logarithm records the divergence of that
+inverse moment at its boundary. Formula \eqref{eq:dual} determines the
+constant in the power-law regime by a convergent one-dimensional
+integral and a one-dimensional minimization; it is not an unspecified
+comparison constant.
+
+\begin{theorem}[Exact critical crossover]\label{thm:crossover}
+Write $\Cost_{\nu,c}$ when the parameters of \eqref{eq:Y} need to be
+shown explicitly. Fix $c>0$, put $L=\log(1/\delta)$, and let
+$\nu_\delta=1+\eta/L$, where $\eta\in\R$ is fixed. Then
+\begin{equation}\label{eq:crossover}
+ \boxed{\quad
+ \lim_{\delta\downarrow0}
+ \frac{\Cost_{\nu_\delta,c}(\delta)}{L^2}
+ =\frac6{c\sqrt\pi}\,
+ \begin{cases}
+  (\eta-1+\ee^{-\eta})/\eta^2,&\eta\ne0,\\[2pt]
+  1/2,&\eta=0.
+ \end{cases}\quad}
+\end{equation}
+The convergence is uniform for $\eta$ in any fixed compact interval.
+This is a theorem for the exact limiting Gaussian family. It does
+not add a simultaneous small-disorder limit to \cref{thm:transfer}.
+\end{theorem}
+
+\begin{theorem}[Exact fixed-budget averaged error]\label{thm:fixed}
+Let $F(z)=\E e(zY)$ be the averaged error when the same normalized
+budget $z$ is used in every environment. Then
+\begin{equation}\label{eq:fixedtail}
+ F(z)\sim K_\nu z^{-\nu}\quad(z\to\infty),\qquad
+ K_\nu=
+ \frac{c^{-\nu}(3/4)^\nu}{\Gamma(\nu/2+1)}\E D^{2\nu}.
+\end{equation}
+Consequently the least fixed normalized budget achieving error at most
+$\delta$ is asymptotic to $(K_\nu/\delta)^{1/\nu}$.
+\end{theorem}
+
+Every fixed $y>0$ has error $e(zy)$ with exponential rate $y/3$ in
+$z$. Averaging over environments changes that exponential law into
+the exact power law \eqref{eq:fixedtail}. Environment-dependent
+allocation improves the cost exponent by one when $0<\nu<1$,
+and changes the growth from a power to logarithmic growth when
+$\nu\ge1$; at the boundary the logarithm is squared.
+
+\section{Source interfaces and the tree theorem}
+\label{sec:inputs}
+
+This manuscript treats the selected repository's claimed results as
+correct, as requested. We use two precise interfaces rather than
+assuming any conclusion about observation allocation.
+All paths and links in the bibliography refer to the pinned ProveIt
+commit
+\begin{center}\texttt{54e62a54e3b73b6327180eac349e94d11398c9e8}.\end{center}
+
+\subsection{Accepted disordered-tree input}
+
+Fix an integer $d\ge2$, constants $\alpha>0$, $\sigma>0$, and bounded
+iid real variables $\xi_j$ of mean zero and variance one. Every edge
+from level $j-1$ to level $j$ uses the four-state channel
+\begin{equation}\label{eq:channel}
+ P_j(b\mid a)=\lambda_{\eps,j}\ind_{\{a=b\}}
+                     +\frac{1-\lambda_{\eps,j}}4,
+ \qquad
+ \lambda_{\eps,j}=d^{-1/2}
+       \exp\!\left(\frac{\alpha\eps^2+\sigma\eps\xi_j}{2}\right).
+\end{equation}
+The root is uniform on four labels. The environment
+$\omega=(\xi_1,\xi_2,\ldots)$ is independent of the root and is known
+to the observer. Conditional on the environment, transmissions are
+independent along edges given parent labels.
+
+Let $Q_{\eps,a,\omega}$ be the limiting far-boundary observation law
+given root $a$, let $Q_{\eps,\omega}=\frac14\sum_a Q_{\eps,a,\omega}$,
+and let $p_{\eps,a}$ be the posterior probabilities. Write
+\begin{equation}\label{eq:posteriorparameters}
+ S_{\eps,a}=4p_{\eps,a}-1,
+ \qquad
+ m_\eps(\omega)=\frac14\E_{Q_{\eps,\omega}}|S_\eps|^2.
+\end{equation}
+The accepted results of \cite{Disorder} give
+\begin{equation}\label{eq:inputgamma}
+ \frac{m_\eps}{\eps}\Longrightarrow Y
+       =\frac{\sigma}{\sqrt\kappa}\sqrt{G_{\alpha/\sigma^2}},
+ \qquad
+ \kappa=\frac{(d-1)(7d+36\sqrt d+7)}{27d^2}.
+\end{equation}
+They also give deterministic constants $C<\infty$, $c_*>0$,
+independent of the environment and small $\eps$, such that almost surely
+\begin{equation}\label{eq:inputuniform}
+ 0<m_\eps\le C\sqrt\eps,\qquad
+ 4p_{\eps,a}\ge c_*\ \ (a=1,2,3,4),\qquad
+ \E_{Q_{\eps,\omega}}|S_\eps|^4\le C m_\eps^2.
+\end{equation}
+The posterior law is invariant under permutations of the four labels.
+The first bound is the uniform small-signal lemma in that paper; the
+fourth-moment and likelihood-floor bounds are established in its
+stationary posterior analysis. Only \eqref{eq:inputgamma} and
+\eqref{eq:inputuniform}, together with symmetry, are needed below.
+
+\subsection{Accepted repeated-experiment input}
+
+The repeated-weak-experiment theorem of \cite{Repeated} says the
+following. For any sequence of symmetric four-label experiments with
+information $m_n\to0$, a uniform positive likelihood floor, and fourth
+moment $O(m_n^2)$, the optimal success $B_n(k_n)$ from conditionally
+independent repetitions obeys
+\begin{equation}\label{eq:inputrepeated}
+ k_nm_n\to t<\infty
+ \quad\Longrightarrow\quad B_n(k_n)\to\A(t).
+\end{equation}
+That theorem is proved in the source by Taylor-expanding the log
+likelihoods and applying a multivariate triangular-array central limit
+theorem. The source also proves an exponential error rate for
+$k_nm_n\to\infty$. For uniformity here, we will only need the elementary
+Hellinger bound proved in \cref{lem:uniform} below.
+
+\subsection{Actual observation-allocation problem}
+
+For a fixed $\eps$ and environment $\omega$, let
+$e_\eps(k,\omega)$ be the optimal root-recovery error from $k$
+independent copies of the limiting boundary experiment, with
+$e_\eps(0,\omega)=3/4$. Define
+\begin{equation}\label{eq:actualcost}
+ C_\eps(\delta)=
+ \inf\left\{\E K:\ K\in\{0,1,2,\ldots\},\quad
+         \E e_\eps(K,\omega)\le\delta\right\}.
+\end{equation}
+The integer $K$ is chosen from the known environment, with optional
+independent randomization, before observing the repeated experiments.
+
+\begin{theorem}[Transfer to the actual disordered tree]
+\label{thm:transfer}
+Accept the source interfaces \eqref{eq:inputgamma}--\eqref{eq:inputrepeated}.
+Put
+\begin{equation}\label{eq:treeconstants}
+ \nu=\frac{2\alpha}{\sigma^2},\qquad c=\frac{\sigma}{\sqrt\kappa}.
+\end{equation}
+For every fixed $0<\delta<3/4$,
+\begin{equation}\label{eq:transfer}
+ \boxed{\quad\lim_{\eps\downarrow0}\eps C_\eps(\delta)
+                 =\Cost(\delta).\quad}
+\end{equation}
+For every fixed $z\ge0$,
+\begin{equation}\label{eq:fixedtransfer}
+ \lim_{\eps\downarrow0}
+   \E e_\eps(\lfloor z/\eps\rfloor,\omega)=F(z).
+\end{equation}
+Thus \cref{thm:allocation,thm:fixed} give the exact sequential
+asymptotics: first take the weak-disorder limit at a fixed error target
+or fixed normalized budget, and then take the target error to zero or
+the normalized budget to infinity.
+\end{theorem}
+
+No rate of convergence uniform in a vanishing $\delta=\delta(\eps)$
+is asserted. In particular, the sequential result is not silently
+replaced by a joint limit. A joint limit would require quantitative
+uniform error estimates beyond the accepted interfaces.
+
+\section{The Gaussian error curve}
+\label{sec:curve}
+
+\begin{lemma}[Monotonicity and sharp tail]\label{lem:curve}
+The function $e$ is continuous and strictly decreasing on $[0,\infty)$,
+with $e(0)=3/4$ and $e(t)\downarrow0$. Moreover
+\begin{equation}\label{eq:etail}
+ e(t)\sim \frac{3\sqrt3}{2\sqrt\pi}\,t^{-1/2}\ee^{-t/3}
+             \quad(t\to\infty).
+\end{equation}
+In particular, for every $\eta>0$, there are positive constants
+$c_\eta,C_\eta$ such that for all $t\ge0$,
+\begin{equation}\label{eq:expbrackets}
+ c_\eta\ee^{-(1/3+\eta)t}
+       \le e(t)\le C_\eta\ee^{-(1/3-\eta)t}
+\end{equation}
+when $0<\eta<1/3$ in the upper bound.
+\end{lemma}
+\begin{proof}
+Continuity and strict monotonicity follow directly from \eqref{eq:A}:
+the integrand increases strictly with the positive shift. The endpoint
+at zero is $1/4$ by symmetry of four independent continuous variables;
+dominated convergence gives the endpoint at infinity.
+
+Put $b=\sqrt{4t/3}$. The error is the union of the three events
+$E_i=\{Z_i-Z_0>b\}$. Each $Z_i-Z_0$ is normal with variance two, so
+\[
+ \Pp(E_i)=\overline\Phi(b/\sqrt2)
+       \sim\frac{1}{b\sqrt\pi}\ee^{-b^2/4}.
+\]
+For two distinct indices, $E_i\cap E_j$ implies
+$Z_i+Z_j-2Z_0>2b$. This last normal variable has variance six, hence
+the elementary Gaussian Chernoff bound gives
+$\Pp(E_i\cap E_j)\le\ee^{-b^2/3}$.
+Bonferroni's inequalities therefore show that the union probability
+is asymptotic to three times the one-event probability. Substituting
+$b=\sqrt{4t/3}$ proves \eqref{eq:etail}. The exponential brackets
+follow from this equivalent, after adjusting constants on a compact
+interval.
+\end{proof}
+
+\begin{lemma}[Properties of the scalar envelope]\label{lem:h}
+The minimum in \eqref{eq:h} is attained. Every minimizer satisfies
+\begin{equation}\label{eq:minbound}
+ 0\le t\le s q_0.
+\end{equation}
+The function $h$ is continuous, increasing, and concave, with
+\begin{equation}\label{eq:hsmall}
+ 0\le h(s)\le q_0s,\qquad
+ \lim_{s\downarrow0}\frac{h(s)}s=q_0.
+\end{equation}
+It is strictly positive for $s>0$, is globally $q_0$-Lipschitz, and
+\begin{equation}\label{eq:hlarge}
+ h(s)\sim3\log s\qquad(s\to\infty).
+\end{equation}
+In particular $h(s)\le C[1+\log(1+s)]$ for a constant $C$.
+\end{lemma}
+\begin{proof}
+Choosing $t=0$ gives value $s q_0$; every $t>s q_0$ has greater value.
+Thus minimization can be restricted to a compact interval, proving
+existence and \eqref{eq:minbound}. An infimum of affine functions of
+$s$ is concave; all their slopes lie in $[0,q_0]$, proving
+monotonicity and the Lipschitz property. The same compactness and
+strict positivity of $e$ show that $h(s)>0$ for $s>0$.
+If $s\downarrow0$, all minimizers tend to zero, and
+$e(t)\to q_0$ uniformly over $0\le t\le sq_0$. This proves
+\eqref{eq:hsmall}.
+
+For any $r<1/3$, the upper exponential bound gives
+$h(s)\le r^{-1}\log s+C$ by choosing $t=r^{-1}\log s$ for $s\ge1$.
+For any $r>1/3$, the lower bound gives
+\[
+ h(s)\ge\min_{t\ge0}\{t+s c_r\ee^{-rt}\}
+        =r^{-1}\log s+O_r(1)
+\]
+for all large $s$, by direct differentiation of the expression on
+the right. Let $r$ tend to $1/3$ from the two sides. This proves
+\eqref{eq:hlarge}; continuity then supplies the stated global upper
+bound.
+\end{proof}
+
+\section{Exact optimization without an assumed convex error curve}
+\label{sec:duality}
+
+We first prove duality in a form that will also handle the potentially
+singular finite-disorder amplitude laws. This avoids a hidden inverse-
+moment assumption.
+
+\begin{lemma}[General allocation duality]\label{lem:duality}
+Let $Y$ be any positive random variable, and let $e$ be the curve
+\eqref{eq:e}. Define $\Cost_Y$ by \eqref{eq:Cost}, allowing conditional
+randomization. For every $0<\delta<q_0$,
+\begin{equation}\label{eq:generaldual}
+ \Cost_Y(\delta)=\max_{\lambda\ge0}
+       \left\{\E\frac{h(\lambda Y)}Y-\lambda\delta\right\}<\infty.
+\end{equation}
+The map $\delta\mapsto\Cost_Y(\delta)$ is convex, nonincreasing,
+and continuous on $(0,q_0)$.
+\end{lemma}
+\begin{proof}
+First, a strictly feasible policy of finite cost always exists.
+Choose $0<a<b<\infty$ with
+$\Pp(Y\notin[a,b])<\delta/(2q_0)$, and then choose $T$ with
+$e(T)<\delta/2$. Use strength $T$ on $[a,b]$ and zero outside.
+Its risk is less than $\delta$, and its cost is at most $T/a$.
+The same construction works at every positive error target.
+
+Mixing two policies with an independent coin mixes both their costs
+and their risks. Hence the value function is convex and nonincreasing;
+it is finite and nonnegative on $(0,q_0)$, so it is continuous there.
+At a fixed interior $\delta$, choose a supporting slope $-\lambda$,
+where $\lambda\ge0$. For any policy with risk $r\in(0,q_0)$ and
+cost $b$, the supporting-line inequality gives
+\[
+ b+\lambda r\ge\Cost_Y(r)+\lambda r
+                   \ge\Cost_Y(\delta)+\lambda\delta.
+\]
+For $r=q_0$, the same follows by taking the limit from below: the
+cost tends to zero as the risk tends to $q_0$, by mixing the zero
+policy with one fixed nontrivial policy. Risk zero requires infinite
+strength almost surely, so no finite-cost policy is omitted.
+Taking an infimum and, for the reverse inequality, policies approaching
+$\Cost_Y(\delta)$ with risk at most $\delta$, yields
+\[
+ \inf_B\E[B+\lambda e(BY)]
+       =\Cost_Y(\delta)+\lambda\delta.
+\]
+For each $y$, pointwise minimization of
+$b+\lambda e(by)$ is equivalent to minimizing
+$t+\lambda y e(t)$ and dividing by $y$. A measurable minimizer
+exists: choose the smallest minimizer on the compact interval
+$[0,\lambda yq_0]$. It is measurable, for example by approximating
+the minimum over a countable dense set and then taking the smallest
+limit point. Its budget is at most $\lambda q_0$, so it is integrable.
+Consequently the last infimum is exactly $\E[h(\lambda Y)/Y]$.
+This proves equality with the dual expression at the supporting
+$\lambda$. Weak duality for every $\lambda\ge0$ follows directly
+from $b+\lambda e(by)\ge h(\lambda y)/y$.
+\end{proof}
+
+\begin{lemma}[Deterministic attainment for a continuous amplitude]
+\label{lem:deterministic}
+Suppose $Y$ has a density on $(0,\infty)$. For every
+$0<\delta<q_0$, a deterministic minimizing allocation of the form
+\eqref{eq:optimal} exists.
+\end{lemma}
+\begin{proof}
+For fixed $s$, let $t_-(s)$ and $t_+(s)$ be the smallest and largest
+minimizers of $t+s e(t)$. If $s_1<s_2$, adding the two optimality
+inequalities gives $e(t_2)\le e(t_1)$ for any corresponding minimizers;
+since $e$ is strictly decreasing, $t_1\le t_2$. In particular the
+minimizer selections are nondecreasing and measurable.
+
+The one-sided derivatives of the concave function $h$ are the largest
+and smallest slopes among its minimizing affine functions, namely
+$e(t_-(s))$ and $e(t_+(s))$. A concave real function is differentiable
+except at at most countably many points. At every differentiability
+point these slopes agree, and strict monotonicity of $e$ makes the
+minimizer unique. Thus for fixed $\lambda>0$, the minimizer at
+$s=\lambda Y$ is unique almost surely.
+
+The bound $0\le h'(s)\le q_0$ permits dominated differentiation,
+giving
+\begin{equation}\label{eq:Hprime}
+ H'(\lambda)=\E e(t_-(\lambda Y)),\qquad\lambda>0.
+\end{equation}
+As $\lambda\downarrow0$, the minimizing strengths tend pointwise
+to zero, so this derivative tends to $q_0$. As $\lambda\to\infty$,
+the strengths tend to infinity: otherwise their errors would remain
+bounded below and $h(\lambda y)$ would grow linearly, contradicting
+\eqref{eq:hlarge}. Hence the derivative tends to zero.
+The derivative is continuous by dominated convergence, since outside
+the countable nonuniqueness set the minimizing strength depends
+continuously on $s$ by compactness and uniqueness. Therefore some
+$\lambda>0$ has $H'(\lambda)=\delta$. The corresponding deterministic
+allocation has risk exactly $\delta$, bounded budget by
+\eqref{eq:minbound}, and cost
+$H(\lambda)-\lambda\delta$. Weak duality proves that it attains
+the optimum.
+\end{proof}
+
+\begin{remark}[The observable needed by the policy]
+For the limit experiment, the optimal allocation only needs the scalar
+amplitude $Y$. For the actual tree model, $m_\eps$ is a measurable
+function of the known environment. The theorem is an information-
+theoretic statement; it does not assert that this infinite-environment
+quantity can be computed at no computational cost. A partial or noisy
+environment observation defines a different allocation problem.
+\end{remark}
+
+\section{The three sharp asymptotic regimes}
+\label{sec:asymptotics}
+
+We first evaluate $H(\lambda)$ as $\lambda\to\infty$ and then take
+its concave transform \eqref{eq:dual}. This order keeps the proof
+valid even if the scalar minimizer is not uniquely defined everywhere.
+
+\subsection{Power-law regime: \texorpdfstring{$0<\nu<1$}{0 < nu < 1}}
+
+Using \eqref{eq:Y} and substituting $s=\lambda y$ gives the exact
+identity
+\begin{equation}\label{eq:Hscaled}
+ H(\lambda)=a_\nu\lambda^{1-\nu}
+       \int_0^\infty h(s)s^{\nu-2}
+                    \ee^{-(s/(c\lambda))^2}\dd s.
+\end{equation}
+At zero, the integrand without the exponential is $O(s^{\nu-1})$;
+at infinity it is $O(s^{\nu-2}\log s)$. Both are integrable precisely
+in the range under consideration. It is positive on $(0,\infty)$.
+Dominated convergence therefore proves
+\begin{equation}\label{eq:Hpower}
+ H(\lambda)\sim A_\nu\lambda^{1-\nu},
+ \qquad A_\nu=a_\nu I_\nu\in(0,\infty).
+\end{equation}
+
+For completeness, set $\beta=1-\nu\in(0,1)$. The elementary maximization
+\begin{equation}\label{eq:powertransform}
+ \sup_{\lambda\ge0}\{A\lambda^\beta-\delta\lambda\}
+ =\nu A^{1/\nu}\beta^{\beta/\nu}
+      \delta^{-\beta/\nu}
+\end{equation}
+has optimizer $\lambda=(A\beta/\delta)^{1/\nu}$. To transfer this
+formula to $H$, for any fixed $\eta>0$ bound $H(\lambda)$ between
+$(1-\eta)A_\nu\lambda^\beta$ and
+$(1+\eta)A_\nu\lambda^\beta$ for all sufficiently large $\lambda$.
+The contribution from bounded $\lambda$ is bounded, whereas the
+right side of \eqref{eq:powertransform} diverges. Taking the supremum,
+then letting $\eta\downarrow0$, proves \eqref{eq:subcritical}.
+
+\subsection{Critical regime: \texorpdfstring{$\nu=1$}{nu = 1}}
+
+Now $a_1=2/(c\sqrt\pi)$ and
+\begin{equation}\label{eq:Hcritical}
+ H(\lambda)=a_1\int_0^\infty\frac{h(\lambda y)}y
+                             \ee^{-(y/c)^2}\dd y.
+\end{equation}
+We claim
+\begin{equation}\label{eq:Hlog2}
+ H(\lambda)\sim\frac{3a_1}{2}(\log\lambda)^2.
+\end{equation}
+Here are explicit bounds. The part $0<y<1/\lambda$ is $O(1)$ by
+$h(\lambda y)\le q_0\lambda y$. Fix $r>0$ small. On
+$1/\lambda\le y\le r$, the Gaussian weight lies between
+$\ee^{-(r/c)^2}$ and one. Since $h(s)\sim3\log s$,
+\[
+ \int_{1/\lambda}^{r}\frac{h(\lambda y)}y\dd y
+ =\int_1^{\lambda r}\frac{h(s)}s\dd s
+ \sim\frac32(\log\lambda)^2.
+\]
+On $y\ge r$, the global logarithmic bound for $h$ makes the
+contribution $O_r(\log\lambda)$, because
+$\int_r^\infty(1+\log(1+y))\ee^{-(y/c)^2}\dd y/y<\infty$.
+Letting $r\downarrow0$ proves \eqref{eq:Hlog2}.
+
+Write $B=3a_1/2$. For any $\eta>0$, $H(\lambda)$ is bracketed by
+$(1\pm\eta)B(\log\lambda)^2$ for all large $\lambda$.
+For a positive constant $D$, direct differentiation shows that
+\begin{equation}\label{eq:logtransform}
+ \sup_{\lambda\ge1}\{D(\log\lambda)^2-\delta\lambda\}
+       \sim D\log^2(1/\delta).
+\end{equation}
+Indeed the large stationary point obeys
+$\delta\lambda=2D\log\lambda$, whence
+$\log\lambda=\log(1/\delta)+O(\log\log(1/\delta))$; any bounded
+stationary points contribute only bounded values. Alternatively the
+same bounds follow by splitting at
+$\lambda=\delta^{-1}\log^3(1/\delta)$.
+Using \eqref{eq:logtransform} and then $\eta\downarrow0$ gives
+$\Cost(\delta)\sim B\log^2(1/\delta)$, which is
+\eqref{eq:critical}.
+
+\subsection{Finite-inverse-moment regime: \texorpdfstring{$\nu>1$}{nu > 1}}
+
+The inverse moment exists and is
+\begin{equation}\label{eq:inversemean}
+ b_\nu:=\E\frac1Y
+       =\frac1c\frac{\Gamma((\nu-1)/2)}{\Gamma(\nu/2)}.
+\end{equation}
+For every fixed $y>0$,
+$h(\lambda y)/\log\lambda\to3$.
+For $\lambda\ge2$, the global bound on $h$ gives an integrable
+dominating function after division by $y\log\lambda$:
+a constant times $[1+\log(1+y)]/y$.
+Its integrability follows from $\nu>1$ at zero and the Gaussian
+tail at infinity. Dominated convergence proves
+\begin{equation}\label{eq:Hlog}
+ H(\lambda)\sim3b_\nu\log\lambda.
+\end{equation}
+The elementary transform
+\[
+ \sup_{\lambda>0}\{D\log\lambda-\delta\lambda\}
+      =D\log(D/\delta)-D
+      \sim D\log(1/\delta)
+\]
+and the same $(1\pm\eta)$ bracketing argument prove
+\eqref{eq:supercritical}. This completes the proof of
+\cref{thm:allocation}.
+
+\subsection{The critical window}
+
+\begin{proof}[Proof of \cref{thm:crossover}]
+Put $\delta=\ee^{-L}$, $\nu_L=1+\eta/L$, and write $H_L$ for the
+corresponding dual function. Let $a_*=2/(c\sqrt\pi)$. For any fixed
+$x>0$, set $\lambda=\ee^{xL}$ in \eqref{eq:Hscaled} and then put
+$s=\ee^{uL}$. This gives
+\begin{equation}\label{eq:crossoverH}
+ \frac{H_L(\ee^{xL})}{L^2}
+ =a_{\nu_L}\ee^{-\eta x}
+  \int_{-\infty}^{\infty}
+   \frac{h(\ee^{uL})}{L}\ee^{\eta u}
+   \exp\!\left(-c^{-2}\ee^{2(u-x)L}\right)\dd u.
+\end{equation}
+For $0<u<x$, the integrand tends to $3u\ee^{\eta u}$.
+For $u>x$ it tends to zero. On $u<0$, use
+$h(\ee^{uL})\le q_0\ee^{uL}$; this part tends to zero and is
+dominated by an integrable exponential for all large $L$.
+On $u\ge0$, the logarithmic bound on $h$ gives
+$h(\ee^{uL})/L\le C(1+u)$ for $L\ge1$.
+For $u>x$, the cutoff is bounded by
+$\exp(-c^{-2}\ee^{2(u-x)})$, an integrable bound after multiplication
+by any fixed exponential in $u$. These bounds are uniform for
+$\eta$ in a fixed compact set. Dominated convergence yields
+\begin{equation}\label{eq:crossoverlimit}
+ \frac{H_L(\ee^{xL})}{L^2}
+ \longrightarrow
+ \Psi_\eta(x):=3a_*\int_0^x u\ee^{-\eta(x-u)}\dd u,
+\end{equation}
+uniformly on compact sets of $\eta$. The function $\Psi_\eta(x)$
+is continuous and increasing in $x>0$: its derivative is
+$3a_*(1-\ee^{-\eta x})/\eta$ for $\eta\ne0$, and $3a_*x$ at zero.
+
+For $0<x<1$, the dual penalty at $\lambda=\ee^{xL}$ is
+$\delta\lambda=\ee^{-(1-x)L}$. Consequently
+\[
+ \liminf_{L\to\infty}\frac{\Cost_{\nu_L,c}(\ee^{-L})}{L^2}
+       \ge\Psi_\eta(x).
+\]
+Let $x\uparrow1$.
+
+For the upper bound, fix $|\eta|\le K$ and $\zeta>0$.
+The small-$s$ and logarithmic bounds on $h$, splitting the integral
+at $s=1$ and $s=\lambda$, give a constant independent of $L$ and
+$\eta$ such that for $\lambda\ge2$ and all large $L$,
+\begin{equation}\label{eq:crossoverbound}
+ H_L(\lambda)\le C\lambda^{K/L}[1+(\log\lambda)^2].
+\end{equation}
+In detail, the part $s<1$ is bounded by a constant times
+$\lambda^{1-\nu_L}$; on $1<s<\lambda$, use
+$h(s)\le C(1+\log s)$ and
+$\lambda^{1-\nu_L}s^{\nu_L-1}\le\lambda^{K/L}$.
+For $s>\lambda$, the substitution $y=s/\lambda$ and the Gaussian
+cutoff bound that part by $C(1+\log\lambda)$.
+
+Writing $w=\log\lambda$, the logarithm of the ratio of
+$\delta\lambda$ to the bound in \eqref{eq:crossoverbound} is at least
+\[
+ -L+(1-K/L)w-\log C-\log(1+w^2).
+\]
+For $w\ge(1+\zeta)L$, this expression is increasing for all
+sufficiently large $L$; at the left endpoint it tends to infinity.
+Thus the dual objective is negative whenever
+$\lambda\ge\ee^{(1+\zeta)L}$. On the remaining interval it is at
+most $H_L(\ee^{(1+\zeta)L})$, by monotonicity of $H_L$.
+Equation \eqref{eq:crossoverlimit} therefore gives the upper limit
+$\Psi_\eta(1+\zeta)$. Let $\zeta\downarrow0$.
+
+Both bounds are uniform on compact $\eta$-sets. Finally,
+\[
+ \int_0^1u\ee^{-\eta(1-u)}\dd u
+ =\frac{\eta-1+\ee^{-\eta}}{\eta^2}\quad(\eta\ne0),
+\]
+with continuous value $1/2$ at zero. This proves the theorem.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/critical_crossover.pdf}
+\caption{The critical crossover in \cref{thm:crossover} at $c=1$.
+Finite-target numerical values use $\nu=1+\eta/L$ and are compared
+with the exact limiting profile $6(\eta-1+\ee^{-\eta})/(\sqrt\pi\eta^2)$,
+continued by $3/\sqrt\pi$ at $\eta=0$. This figure concerns the
+Gaussian limit family, without a simultaneous tree-disorder limit.}
+\label{fig:crossover}
+\end{figure}
+
+\section{Averaging changes exponential accuracy into a power law}
+\label{sec:fixedproof}
+
+\begin{proof}[Proof of \cref{thm:fixed}]
+The density \eqref{eq:Y} and $t=zy$ give
+\begin{equation}\label{eq:Fscaled}
+ F(z)=a_\nu z^{-\nu}
+       \int_0^\infty e(t)t^{\nu-1}
+                    \ee^{-(t/(cz))^2}\dd t.
+\end{equation}
+The integrand is integrable: it is $O(t^{\nu-1})$ at zero and
+has an exponential tail. Dominated convergence gives
+\[
+ F(z)\sim a_\nu z^{-\nu}\int_0^\infty e(t)t^{\nu-1}\dd t.
+\]
+Using \eqref{eq:tailrepresentation} and Tonelli's theorem,
+\begin{align*}
+ \int_0^\infty e(t)t^{\nu-1}\dd t
+ &=\E\int_0^{(3/4)D^2}t^{\nu-1}\dd t\\
+ &=\frac{(3/4)^\nu}{\nu}\E D^{2\nu}.
+\end{align*}
+Since $a_\nu/\nu=c^{-\nu}/\Gamma(\nu/2+1)$, this is exactly
+\eqref{eq:fixedtail}. Strict monotonicity and continuity of $F$
+allow inversion of its regularly varying equivalent, yielding the
+least fixed budget asymptotic.
+\end{proof}
+
+The environments with amplitude of order $1/z$ produce the leading
+error. Their probability is of order $z^{-\nu}$. The calculation
+above identifies the exact constant, including the entire four-label
+Gaussian recovery curve; replacing that curve by an exponential
+comparison would recover only the exponent.
+
+\section{Uniform experiment approximation and passage to the optimum}
+\label{sec:transferproof}
+
+Weak convergence of $m_\eps/\eps$ alone does not justify passing a
+nonlinear optimization through the limit. Two details are needed:
+uniformity of the repeated-experiment approximation over all budgets,
+and continuity of the optimization under changing amplitude laws.
+We prove both.
+
+\begin{lemma}[Uniform approximation over environments and budgets]
+\label{lem:uniform}
+Under \eqref{eq:inputuniform} and \eqref{eq:inputrepeated}, there are
+numbers $\eta_\eps\downarrow0$ such that, outside the source's null
+exceptional environment sets,
+\begin{equation}\label{eq:uniformapprox}
+ \sup_{k\ge0}\left|e_\eps(k,\omega)-e(km_\eps(\omega))\right|
+       \le\eta_\eps.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix $M<\infty$. If uniform convergence failed for $km_\eps\le M$,
+one could choose a sequence of environments and budgets with a
+fixed positive discrepancy. By compactness, pass to a subsequence
+along which $km_\eps\to t\in[0,M]$. The bound
+$m_\eps\le C\sqrt\eps$ forces $m_\eps\to0$, and the likelihood
+and moment constants are common to every chosen environment.
+The accepted repeated-experiment theorem therefore contradicts
+the discrepancy. The case $k=0$ is exact.
+
+To handle $km_\eps>M$, an elementary uniform exponential bound
+suffices. For distinct labels $a,b$, let
+$h_{ab}=4\E_Q\sqrt{p_ap_b}$ be their one-copy Hellinger affinity.
+Symmetry and $\sum_a p_a=1$ give
+\[
+ 1-h_{ab}=2\E_Q(\sqrt{p_a}-\sqrt{p_b})^2
+       \ge\E_Q(p_a-p_b)^2=\frac m6.
+\]
+The inequality uses
+$(\sqrt{p_a}+\sqrt{p_b})^2\le2(p_a+p_b)\le2$.
+A union bound over the three wrong labels and the usual likelihood-
+ratio square-root bound give
+\begin{equation}\label{eq:hellingertail}
+ e_\eps(k,\omega)\le3h_{ab}^{k}\le3\ee^{-km/6}.
+\end{equation}
+The limiting error $e(t)$ also tends to zero. Thus the discrepancy
+on $km>M$ tends uniformly to zero as $M\to\infty$.
+First taking $\eps\downarrow0$ and then $M\to\infty$ proves
+\eqref{eq:uniformapprox}.
+\end{proof}
+
+\begin{lemma}[Continuity under weak convergence of amplitudes]
+\label{lem:continuity}
+Let $Y_n>0$ almost surely and $Y_n\Longrightarrow Y>0$ almost
+surely. For every fixed $0<\delta<q_0$,
+\begin{equation}\label{eq:costcontinuity}
+ \Cost_{Y_n}(\delta)\longrightarrow\Cost_Y(\delta).
+\end{equation}
+No inverse-moment or other uniform integrability hypothesis is needed.
+\end{lemma}
+\begin{proof}
+For fixed $\lambda\ge0$, the function
+\[
+ g_\lambda(y)=h(\lambda y)/y,\quad y>0,
+ \qquad g_\lambda(0)=\lambda q_0,
+\]
+is continuous and bounded by $\lambda q_0$, by \cref{lem:h}.
+Hence $H_n(\lambda)=\E g_\lambda(Y_n)\to H(\lambda)$.
+Moreover $|H_n(\lambda)-H_n(\lambda')|\le q_0|\lambda-\lambda'|$,
+so convergence is uniform on compact $\lambda$-intervals.
+
+To bound the optimizing multipliers uniformly, choose continuity
+points $0<a<b$ of the law of $Y$ with
+$\Pp(Y\notin[a,b])<\delta/(8q_0)$. For all sufficiently large $n$,
+the probability of this complement under $Y_n$ is less than
+$\delta/(4q_0)$. Choose $T$ with $e(T)<\delta/4$, and use strength
+$T$ on $[a,b]$, zero outside. For these laws and for the limiting
+law, the policy has risk at most $\delta/2$ and cost at most
+$K=T/a$. Consequently
+\[
+ H_n(\lambda)-\lambda\delta
+       \le K-\lambda\delta/2.
+\]
+Since the objective at $\lambda=0$ is zero, its maximum may be
+restricted to $0\le\lambda\le2K/\delta$, uniformly for large $n$.
+Uniform convergence on this interval and \cref{lem:duality} prove
+\eqref{eq:costcontinuity}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:transfer}]
+Put $Y_\eps=m_\eps/\eps$. Consider first the idealized continuous-
+budget problem with error $e(BY_\eps)$ and cost $\E B$.
+Its value is $\Cost_{Y_\eps}(\delta)$.
+Indeed, any budget using the full environment induces a conditional
+distribution of $B$ given $Y_\eps$; conversely, such a distribution
+can be implemented using $Y_\eps$ and an independent random seed.
+Thus reducing the ideal problem to the scalar amplitude does not
+restrict the admissible policies.
+
+Any actual integer budget $K$ defines normalized budget $B=\eps K$,
+and \eqref{eq:uniformapprox} bounds the difference of their average
+errors by $\eta_\eps$. Conversely, a continuous normalized budget
+$B$ can be rounded to $K=\lceil B/\eps\rceil$. Its normalized cost
+increases by at most $\eps$, and its ideal error decreases because
+$e$ is decreasing. Thus, whenever $\delta>\eta_\eps$,
+\begin{equation}\label{eq:sandwich}
+ \Cost_{Y_\eps}(\delta+\eta_\eps)
+ \le\eps C_\eps(\delta)
+ \le\Cost_{Y_\eps}(\delta-\eta_\eps)+\eps.
+\end{equation}
+Infima can be approached arbitrarily closely, so no attainment in
+the finite-$\eps$ problem is needed for this sandwich.
+
+For any fixed small $r>0$, eventually $\eta_\eps<r$.
+Monotonicity bounds the two sides using the fixed targets
+$\delta+r$ and $\delta-r$. Apply \cref{lem:continuity} and
+$Y_\eps\Longrightarrow Y$, then let $r\downarrow0$ using continuity
+of $\Cost_Y$. This proves \eqref{eq:transfer}.
+
+For the fixed budget, the ideal strength is
+$\lfloor z/\eps\rfloor m_\eps
+ =(\eps\lfloor z/\eps\rfloor)Y_\eps\Longrightarrow zY$.
+Bounded continuity of $e$ and \eqref{eq:uniformapprox} prove
+\eqref{eq:fixedtransfer}.
+\end{proof}
+
+\section{Concrete comparisons and implementation of the limit policy}
+\label{sec:consequences}
+
+\begin{proposition}[Both extremes receive vanishing budgets]
+\label{prop:policyshape}
+Let $\mu_4=\E\max_{0\le i\le3}Z_i$ and $a_0=\mu_4/\sqrt{12}$.
+For every choice $t_s\in\argmin_{t\ge0}\{t+s e(t)\}$,
+\begin{align}
+ t_s&\sim\frac{a_0^2}{4}s^2\quad(s\downarrow0),
+ & h(s)&=q_0s-\frac{a_0^2}{4}s^2+o(s^2),\label{eq:smallpolicy}\\
+ t_s&\sim3\log s\quad(s\to\infty).&&\label{eq:largepolicy}
+\end{align}
+Every minimizer is strictly positive for $s>0$. Consequently, for
+any fixed optimal multiplier $\lambda>0$,
+\begin{equation}\label{eq:policylimits}
+ B_\delta(y)\sim\frac{a_0^2\lambda^2}{4}y\quad(y\downarrow0),
+ \qquad
+ B_\delta(y)\sim\frac{3\log(\lambda y)}y\quad(y\to\infty).
+\end{equation}
+Thus the limiting optimum spends vanishing resources in both the
+most difficult and the easiest environments, with a positive budget
+at every positive finite amplitude.
+\end{proposition}
+\begin{proof}
+Differentiating \eqref{eq:A} with respect to its shift $b$ at zero
+gives $3\int\phi(z)^2\Phi(z)^2\dd z$. Integration by parts in
+$\mu_4=4\int z\phi(z)\Phi(z)^3\dd z$ identifies this derivative
+as $\mu_4/4$. Since $b=2\sqrt{t/3}$, Taylor expansion gives
+\[
+ e(t)=q_0-a_0\sqrt t+O(t)\qquad(t\downarrow0).
+\]
+Put $u=\sqrt t$. The scalar objective near zero becomes
+$sq_0+u^2-sa_0u+O(su^2)$. Its negative linear term in $u$
+shows that zero is not a minimizer for any $s>0$.
+For small $s$, \eqref{eq:minbound} first gives $u=O(\sqrt s)$.
+Comparing with the value at zero then gives
+$(1-Cs)u^2-sa_0u\le0$, hence $u=O(s)$.
+Uniformly in this smaller range, the objective is
+$sq_0+s^2[(u/s)^2-a_0(u/s)]+O(s^3)$.
+The quadratic has the unique minimum at $u/s=a_0/2$.
+Comparison with that trial point proves both equivalents in
+\eqref{eq:smallpolicy}, for every minimizing selection.
+
+For large $s$, $t_s\le h(s)\sim3\log s$.
+If along a subsequence $t_s\le(3-\eta)\log s$ for some $\eta>0$,
+the lower exponential bound in \eqref{eq:expbrackets}, with its
+exponent sufficiently close to $1/3$, would force $s e(t_s)$
+to grow as a positive power of $s$. This contradicts
+$h(s)=O(\log s)$. Therefore $t_s\sim3\log s$.
+Substitution of $s=\lambda y$ proves \eqref{eq:policylimits}.
+\end{proof}
+
+\begin{corollary}[Finite cost despite infinite uniform-target mean]
+\label{cor:separation}
+For the limiting Gamma environment with $0<\nu\le1$:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Every fixed positive conditional error target $\delta<3/4$
+requires budget $e^{-1}(\delta)/Y$ and therefore has infinite mean.
+\item Every positive averaged error target $\delta$ has an optimal
+deterministic bounded budget and finite mean.
+\item The divergence of the optimal mean as $\delta\downarrow0$
+is exactly \eqref{eq:subcritical} or \eqref{eq:critical}.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+The inverse moment in \eqref{eq:inversemean} diverges for $\nu\le1$;
+strict monotonicity of $e$ gives the required conditional budget.
+The remaining claims are parts of \cref{thm:allocation}.
+\end{proof}
+
+For $\nu>1$, uniform conditional accuracy is possible with finite
+mean, but it is not generally optimal at finite $\delta$. The leading
+logarithmic coefficient coincides with the cost of taking
+$e^{-1}(\delta)/Y$ in every environment, because
+$e^{-1}(\delta)\sim3\log(1/\delta)$. In the heavy lower-tail
+regimes, permitting different conditional errors changes the leading
+order itself.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Amplitude exponent & Same budget everywhere & Optimal environment budget\\
+\midrule
+$0<\nu<1$ & $\asymp\delta^{-1/\nu}$
+ & $\asymp\delta^{-(1-\nu)/\nu}$\\
+$\nu=1$ & $\asymp\delta^{-1}$ & $\asymp\log^2(1/\delta)$\\
+$\nu>1$ & $\asymp\delta^{-1/\nu}$ & $\asymp\log(1/\delta)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The exact constants, rather than only the orders displayed in the
+table, are given in \cref{thm:allocation,thm:fixed}.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/allocation_scaling.pdf}
+\caption{Numerical evaluation of the exact Gaussian-environment
+allocation problem at $c=1$, for $\nu=1/2,1,2$. The right panel
+compares the computed cost with the proved sharp equivalents.
+The slow approach in the critical case is a finite-target effect;
+the constants are derived analytically and are not fitted.}
+\label{fig:allocation}
+\end{figure}
+
+\subsection{A scalar prescription for the optimal policy}
+
+At a fixed error target, compute $e(t)$ from \eqref{eq:A}. For each
+$s>0$, minimize $t+s e(t)$ over the compact interval $[0,3s/4]$.
+Find a multiplier $\lambda$ satisfying
+\[
+ \E e(t_-(\lambda Y))=\delta.
+\]
+The left side is continuous and nonincreasing from $3/4$ to zero,
+so bracketing gives a solution. Then use budget
+$B(y)=t_-(\lambda y)/y$. This prescription does not require selecting
+a particular local critical point of a potentially nonconvex scalar
+objective: the minimization is global. A numerical implementation must
+respect that distinction. The accompanying verification records are
+checks on numerical formulas, not replacements for the proofs.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fixed_budget_and_policy.pdf}
+\caption{Checks of the exact fixed-budget tail constant and the
+universal scalar allocation profile. The policy plot reflects
+\cref{prop:policyshape}: extremely small amplitudes receive
+vanishing normalized resources, as do extremely large amplitudes.}
+\label{fig:fixedpolicy}
+\end{figure}
+
+\subsection{General lower-tail interpretation}
+
+The Gamma law is what connects the theorem to the repository's
+disordered-tree construction. The allocation proof itself exposes a
+more general mechanism. If a positive amplitude has density
+$f(y)\sim a y^{\nu-1}$ near zero, suitable upper-tail integrability,
+and an error curve with exponential rate $r>0$, then the same proof
+replaces the factor $3$ by $1/r$. In the range $0<\nu<1$ the exact
+constant retains the entire scalar envelope. At $\nu=1$ it depends
+only on the lower-tail density and exponential rate, and above that
+threshold it depends only on the rate and $\E(1/Y)$. We have proved
+the exact Gamma case throughout rather than leaving these additional
+regularity conditions implicit.
+
+\section{Scope, novelty check, and reproducibility}
+\label{sec:scope}
+
+The selected source package \cite{Disorder} establishes the Gamma
+information law, the Gaussian posterior shape, and the moment
+threshold for the budget needed to meet a fixed conditional success
+target. The selected source \cite{Repeated} establishes the repeated-
+experiment Gaussian curve and its conditional exponential error rate.
+Neither source solves the environment-dependent optimization at a fixed
+\emph{average} error target. The dual formula, deterministic attainment,
+all three sharp allocation constants, weak-convergence continuity
+without inverse moments, and the exact averaged-error constant are
+the deductions supplied here.
+
+The optimization arguments have established antecedents in power
+allocation for fading channels. Caire, Taricco, and Biglieri
+\cite{Caire} optimize power with channel-state information and study
+outage constraints. Yang, Caire, Durisi, and Polyanskiy \cite{Yang}
+analyze finite-blocklength power control and truncated channel
+inversion. Nguyen, Guillen i Fabregas, and Rasmussen \cite{Nguyen}
+relate outage exponents under average and peak power constraints.
+These works establish the relevant allocation background; the generic
+principle of adapting resources to a known random channel is not
+claimed as new. The proposed contribution here is the exact
+variational limit for the specified tree experiment, its three sharp
+cost constants, the exact averaged-error constant, and the limiting
+policy laws. Historical priority for these particular combinations
+remains provisional.
+
+The proof uses no simulated data. Numerical checks, when supplied,
+evaluate the explicit scalar integrals, verify the error-tail constant,
+and compare the dual value to its sharp asymptotic equivalents. The
+LaTeX source is self-contained; the two accepted input statements are
+specified in \cref{sec:inputs} and linked below. No Lean certification
+is claimed. The distinction between fixed and adaptive observation
+stopping, between average and conditional error, and between sequential
+and joint limits is part of the theorem statement.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{Disorder}
+ProveIt research package, \emph{Gamma universality and infinite mean
+observation cost in disordered tree reconstruction: A weak-disorder
+theorem for four-state broadcasting}, source file
+\texttt{disordered\_tree\_reconstruction.tex}, in package
+\texttt{reconstruction\_and\_bath\_research\_2026-12-01}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/packages/reconstruction_and_bath_research_2026-12-01/disordered_tree_reconstruction.tex}{Pinned source}.
+Accepted inputs: Theorem ``Universal random information law,'' the
+uniform small-signal lemma, and stationary posterior moment bounds.
+
+\bibitem{Repeated}
+ProveIt research package, \emph{Finite-size Gaussian laws and sharp
+repetition costs for four-state tree broadcasting}, source file
+\texttt{05\_repetition.tex}, in package
+\texttt{four\_state\_critical\_scaling\_2026-11-30}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/packages/four_state_critical_scaling_2026-11-30/05_repetition.tex}{Pinned source}.
+Accepted input: Theorem ``Repeated weak symmetric experiments.''
+
+\bibitem{Web229}
+ProveIt public-theorem catalog, \emph{OpenAI 229: Exact three- and
+four-state reconstruction thresholds and four-state tree capacity}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/54e62a54e3b73b6327180eac349e94d11398c9e8/docs/theorems/web/openai/probability-and-statistical-mechanics/229-exact-three-and-four-state}{Pinned web catalog}.
+This is the cataloged upstream family underlying the accepted
+reconstruction packages; it is not an additional allocation theorem.
+
+\bibitem{Caire}
+G. Caire, G. Taricco, and E. Biglieri,
+\emph{Optimum power control over fading channels}, author manuscript
+dated December 9, 1998.
+\href{https://www.eurecom.edu/publication/398/download/cm-cairgi-990701a.pdf}{Author-hosted manuscript}.
+
+\bibitem{Yang}
+W. Yang, G. Caire, G. Durisi, and Y. Polyanskiy,
+\emph{Optimum Power Control at Finite Blocklength}, author manuscript.
+\href{https://people.lids.mit.edu/yp/homepage/data/opt_powercontrol.pdf}{Author-hosted manuscript}.
+
+\bibitem{Nguyen}
+K. D. Nguyen, A. Guillen i Fabregas, and L. K. Rasmussen,
+\emph{Asymptotic Outage Performance of Power Allocation in
+Block-Fading Channels}, ISIT 2008.
+\href{https://www.upf.edu/documents/221459052/223029037/isit2008_outage.pdf/6341a65a-6c22-c3b5-9b71-fd76db334428}{Author-hosted paper}.
+\end{thebibliography}
+\end{document}
