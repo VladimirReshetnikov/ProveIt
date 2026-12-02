@@ -46,13 +46,17 @@ abbrev Pq (D A : PTm n) : PTm n := hq D A + hq D A
 
 theorem h0_spec {D A : PTm n} (hA1 : Γ ⊢[PRAAx] le one A) (hA4 : Γ ⊢[PRAAx] le A (two * (two * D))) :
     Γ ⊢[PRAAx] le (num 3 * (A * A) + num 384 * (D * D)) (num 16 * (D * (A * H0q D A))) := by
-  have dm := div_mod_at (Γ := Γ) (x := num 24 * D) (y := A) (c := pred A) (pos_of_one_le hA1)
-  have e := natEq (Prf.andE₁ dm)
-  have hr := Prf.andE₂ dm
-  ipra_le 16 * 𝔞 D * sl hr + 16 * 𝔞 D + 3 * 𝔞 A * sl hA4 + 4 * 𝔞 D * 𝔞 A with 16 * 𝔞 D * e
+  have lower := Division.lt_mul_succ_quo (x := num 24 * D) (pos_of_one_le hA1)
+  ipra_le 16 * 𝔞 D * (sl lower + 1) + 3 * 𝔞 A * sl hA4 + 4 * 𝔞 (D * A)
 
 theorem one_le_Pq (D A : PTm n) : Γ ⊢[PRAAx] le one (Pq D A) := by
   ipra_le 4 * 𝔞 (quo (num 24 * D) A) + 9
+
+/-- Multiplying the period by its denominator bounds the quotient contribution. -/
+theorem Pq_scaled_upper {D A : PTm n} (hA1 : Γ ⊢[PRAAx] le one A) :
+    Γ ⊢[PRAAx] le (A * Pq D A) (num 96 * D + num 10 * A) := by
+  have q := Division.mul_quo_le (x := num 24 * D) (pos_of_one_le hA1)
+  ipra_le 4 * sl q
 
 /-! ## Auxiliary facts -/
 

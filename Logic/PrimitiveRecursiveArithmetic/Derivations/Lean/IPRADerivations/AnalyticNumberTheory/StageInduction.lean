@@ -27,9 +27,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.StageInduction
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt psi_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.StepAt (Pq stage_mono)
+open LeanProofs.IPRA.AnalyticNumberTheory.StepAt (Pq Pq_scaled_upper stage_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance (sN stage_advance p4_mono StageSizeBounds stage_index_le le_sN shift_one_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTThresholds (Dq Q3)
+open LeanProofs.IPRA.AnalyticNumberTheory.PNTThresholds (Dq Q3 J_spec)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le cancel_pos)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
@@ -56,8 +56,7 @@ abbrev Jst (p : PTm n) : PTm n := quo (monus (num 4 * Dq p) (Amin p)) (num 3)
 theorem cutoff_division (p : PTm n) :
     let r := rem (monus (num 4 * Dq p) (Amin p)) (num 3)
     Γ ⊢[PRAAx] (num 4 * Dq p ≐ num 3 * Jst p + (Amin p + r)) ⋏ le r two := by
-  have hm : Γ ⊢[PRAAx] le (Amin p) (num 4 * Dq p) := by
-    ipra_le 4194304 * 𝔞 p ^ 3 + 11534336 * 𝔞 p ^ 2 + 10485760 * 𝔞 p + 3145728
+  have hm : Γ ⊢[PRAAx] le (Amin p) (num 4 * Dq p) := le_of_eq_add (J_spec p)
   have dm := div_mod_at (Γ := Γ) (x := monus (num 4 * Dq p) (Amin p)) (y := num 3) (c := two) (.eqRefl _)
   refine .andI ?_ (Order.le_of_lt_succ dm.andE₂)
   ipra_lc natEq (eq_add_of_le hm) + natEq dm.andE₁
@@ -65,13 +64,16 @@ theorem cutoff_division (p : PTm n) :
 /-- At every level `A ≥ A_min`: `576 D P ≤ A²`. -/
 theorem ap_bound {p A : PTm n} (hA : Γ ⊢[PRAAx] le (Amin p) A) (hA4 : Γ ⊢[PRAAx] le A (two * (two * Dq p))) :
     Γ ⊢[PRAAx] le (num 576 * Dq p * Pq (Dq p) A) (A * A) := by
-  have hA1 : Γ ⊢[PRAAx] le one A := le_trans (by ipra_le 1048576 * 𝔞 p * 𝔞 p + 2097152 * 𝔞 p + 1048575) hA
-  have dm := div_mod_at (Γ := Γ) (x := num 24 * Dq p) (y := A) (c := pred A) (pos_of_one_le hA1)
-  have e := natEq (Prf.andE₁ dm)
+  have qPos := Common.one_le_succ (Γ := Γ) p
+  have minPos : Γ ⊢[PRAAx] le one (Amin p) :=
+    Common.one_le_mul _ _ (by ipra_le 1048575) (Common.one_le_mul _ _ qPos qPos)
+  have hA1 := le_trans minPos hA
+  have period : Γ ⊢[PRAAx] le (A * Pq (Dq p) A) (num 136 * Dq p) := by
+    ipra_le sl (Pq_scaled_upper (D := Dq p) hA1) + 10 * sl hA4
+  have cube := le_mul_mono (sq_le_sq hA) hA
+  have scale : Γ ⊢[PRAAx] Amin p * Amin p * Amin p ≐ num 1048576 * (Dq p * Dq p) := by ipra_ring
   refine cancel_pos hA1 ?_
-  ipra_le (𝔞 A * 𝔞 A + 𝔞 A * (1048576 * (𝔞 p + 1) ^ 2) + (1048576 * (𝔞 p + 1) ^ 2) ^ 2) * sl hA +
-    2415919104 * (𝔞 p + 1) ^ 3 * 𝔞 (rem (num 24 * Dq p) A) + 6039797760 * (𝔞 p + 1) ^ 3 * sl hA4 +
-    1066790161733386240 * (𝔞 p + 1) ^ 6 with 2415919104 * (𝔞 p + 1) ^ 3 * e
+  ipra_le 576 * 𝔞 (Dq p) * sl period + sl cube + 970240 * 𝔞 (Dq p * Dq p) with natEq scale
 
 /-- For `j < J`: `A_j ≥ A_min + 3`, `A_j ≤ 4D` and `A_j − 3 ≤ A_{j+1}`. -/
 theorem level_facts {p j : PTm n} (hj : Γ ⊢[PRAAx] le (succ j) (Jst p)) :
