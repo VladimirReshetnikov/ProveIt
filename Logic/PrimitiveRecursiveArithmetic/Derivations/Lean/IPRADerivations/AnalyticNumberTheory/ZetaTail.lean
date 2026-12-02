@@ -44,6 +44,17 @@ theorem key_base (m : PTm n) :
   refine le_of_eq_add (d := one) ?_
   ipra_lc natEq (pw_succ (succ m) one) + (𝔞 m + 1) * natEq (pw_one (succ m)) - (𝔞 m + 2) * natEq (pw_one m)
 
+/-- `m^t (m + 2) ≤ (m + 1)^{t+1}` for `t = u + 1 ≥ 1`. -/
+theorem key (m u : PTm n) :
+    Γ ⊢[PRAAx] le (pw m (succ u) * succ (succ m)) (pw (succ m) (succ (succ u))) := by
+  have scaled := le_mul_mono (key_base (Γ := Γ) m) (pw_le_pw u (le_succ_self m))
+  have shift : Γ ⊢[PRAAx] one + u ≐ succ u := (succ_add _ _).eqTrans (congrSucc (zero_add _))
+  have left := (pw_add m one u).eqSymm.eqTrans (congrPw (.eqRefl _) shift)
+  have right := (pw_add (succ m) (succ one) u).eqSymm.eqTrans
+    (congrPw (.eqRefl _) ((succ_add _ _).eqTrans (congrSucc shift)))
+  refine le_congr (.eqTrans ?_ (congrMul left (.eqRefl _))) right scaled
+  ipra_ring
+
 theorem key_step {m u : PTm n}
     (ih : Γ ⊢[PRAAx] le (pw m (succ u) * succ (succ m)) (pw (succ m) (succ (succ u)))) :
     Γ ⊢[PRAAx] le (pw m (succ (succ u)) * succ (succ m)) (pw (succ m) (succ (succ (succ u)))) := by
@@ -55,18 +66,7 @@ theorem key_step {m u : PTm n}
 abbrev keyF : Fm PTm 2 :=
   le (pw (var 1) (succ (var 0)) * succ (succ (var 1))) (pw (succ (var 1)) (succ (succ (var 0))))
 
-theorem key_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] keyF := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · exact key_base _
-  · exact key_step Prf.hyp0
-
-/-- `m^t (m + 2) ≤ (m + 1)^{t+1}` for `t = u + 1 ≥ 1`. -/
-theorem key (m u : PTm n) :
-    Γ ⊢[PRAAx] le (pw m (succ u) * succ (succ m)) (pw (succ m) (succ (succ u))) := by
-  have i := inst (Γ := Γ) key_open (![u, m] : Fin 2 → PTm n)
-  simp only [keyF, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    ConciseIPRA.PTm.subst_succ] at i
-  exact i
+theorem key_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] keyF := key (var 1) (var 0)
 
 /-! ## The pointwise telescoping inequality -/
 
