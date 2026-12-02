@@ -10,21 +10,17 @@ mesh `K` over `F` (`HarmonicChebyshev.wt`, read at `z = (K, F)`):
 * `Theta x z = Σ_{d ≤ x} [d prime] u_d` and `Pi x z = Σ_{d ≤ x} [d prime]`;
 * `theta_le_psi`: `θ(x) ≤ ψ_w(x)` (a prime is its own base, `PrimePowerMangoldt.lam_pw'`);
 * `theta_le_pi`: `θ(x) ≤ π(x) u_x` (`u` is monotone);
-* `pi_upper`: `π(x) u_x ≤ θ(x) + (u_x − u_Y) π(x) + (Y + 1) u_x` for `Y ≤ x`, splitting the primes at `Y`
-  (`Core/SumSplit.sum_split`): the summation by parts of the packet, reduced to one cut;
-* `pi_cheb`: `π(x) u_Y ≤ θ(x) + (Y + 1) u_Y`, the Chebyshev bound `π(x) ≤ Y + 1 + θ(x)/u_Y`.
+* `pi_cheb`: `π(x) u_Y ≤ θ(x) + (Y + 1) u_Y`, by splitting the prime sum at `Y`;
+* `pi_upper`: `π(x) u_x ≤ θ(x) + (u_x − u_Y) π(x) + (Y + 1) u_x` for `Y ≤ x`, from `pi_cheb` and `u_Y ≤ u_x`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.PiTheta
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt inst2_wt S_mono)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerMangoldt (lam_pw')
-open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (sum_ones)
-open LeanProofs.IPRA.DiophantineNumberTheory.KhinchinBlock (sum_le_lin sum_le_lin1)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
+open LeanProofs.IPRA.DiophantineNumberTheory.KhinchinBlock (sum_le_lin1)
 
 set_option autoImplicit false
 
@@ -45,10 +41,8 @@ abbrev Pi (x z : PTm n) : PTm n := ap2 (sumF piB) (succ x) z
 /-- `θ(x) = Σ_{d ≤ x} [d prime] u_d`. -/
 abbrev Theta (x z : PTm n) : PTm n := ap2 (sumF thB) (succ x) z
 
-theorem wt_at (d K F : PTm n) : Γ ⊢[PRAAx] inst2 wt d (pairT K F) ≐ U d K F := by
-  rw [inst2_wt]
-  exact congrMonus (congrAp2 (sumF hB) (congrMul (fst_pair _ _) (.eqRefl _)) (snd_pair _ _))
-    (congrAp2 (sumF hB) (fst_pair _ _) (snd_pair _ _))
+theorem wt_at (d K F : PTm n) : Γ ⊢[PRAAx] inst2 wt d (pairT K F) ≐ U d K F :=
+  HarmonicChebyshev.wt_at d K F
 
 /-! ## Pointwise comparisons -/
 
@@ -105,13 +99,16 @@ theorem split_at {g : PTm 2} {x Y : PTm n} (z : PTm n) (hYx : Γ ⊢[PRAAx] le Y
   have ex : Γ ⊢[PRAAx] succ x ≐ succ Y + monus x Y := by ipra_lc natEq (eq_add_of_le hYx)
   exact (congrAp2 (sumF g) ex (.eqRefl _)).eqTrans (sum_split g (succ Y) (monus x Y) z)
 
+/-- The prime indicator is a product of two terms bounded by one. -/
+theorem isP_le_one (d : PTm n) : Γ ⊢[PRAAx] le (isP d) one :=
+  le_congr (.eqRefl _) (one_mul one)
+    (le_mul_mono (Common.sg_le_one (monus d one)) (Common.eqb_le_one (Primes.lpf d) d))
+
 /-- `π(Y) ≤ Y + 1`. -/
 theorem pi_le (Y z : PTm n) : Γ ⊢[PRAAx] le (Pi Y z) (succ Y) := by
-  refine le_congr (.eqRefl _) (sum_ones (succ Y) z) (sum_le_params _ _ _ _ _ (.allI (.impI ?_)))
-  rw [inst2_piB, show inst2 (one : PTm 2) (var 0) (Syn.shift z) = one by simp [inst2]]
-  refine .orE (isP_01 (var 0)) ?_ ?_
-  · exact le_congr (Prf.hyp0 : ((isP (var 0) ≐ zero) :: _) ⊢[PRAAx] isP (var 0) ≐ zero).eqSymm (.eqRefl _) (zero_le _)
-  · exact le_congr (Prf.hyp0 : ((isP (var 0) ≐ one) :: _) ⊢[PRAAx] isP (var 0) ≐ one).eqSymm (.eqRefl _) (le_refl _)
+  refine le_congr (.eqRefl _) (Common.mul_one_right _) (sum_le_uniform_bound piB (.allI (.impI ?_)))
+  rw [inst2_piB, show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
+  exact isP_le_one _
 
 section Tails
 
@@ -122,38 +119,7 @@ theorem tail_pt (i : PTm n) :
     Γ ⊢[PRAAx] isP (fstT (pairT (succ Y) (pairT K F)) + i) ≐ isP (succ Y + i) ⋏
       inst2 wt (fstT (pairT (succ Y) (pairT K F)) + i) (sndT (pairT (succ Y) (pairT K F))) ≐ U (succ Y + i) K F := by
   have ed : Γ ⊢[PRAAx] fstT (pairT (succ Y) (pairT K F)) + i ≐ succ Y + i := congrAdd (fst_pair _ _) (.eqRefl _)
-  refine .andI ?_ ((congrInst2 wt ed (snd_pair _ _)).eqTrans (wt_at _ _ _))
-  have c := congrInst2 piB ed (.eqRefl (zero : PTm n))
-  rw [inst2_piB, inst2_piB] at c
-  exact c
-
-/-- `π(x) u_x ≤ θ(x) + (u_x − u_Y) π(x) + (Y + 1) u_x` for `Y ≤ x`. -/
-theorem pi_upper (hYx : Γ ⊢[PRAAx] le Y x) :
-    Γ ⊢[PRAAx] le (U x K F * Pi x (pairT K F))
-      (Theta x (pairT K F) + monus (U x K F) (U Y K F) * Pi x (pairT K F) + succ Y * U x K F) := by
-  have hYx' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift Y) (Syn.shift x) := by simpa [Fm.shift, Syn.shift] using hYx.shift
-  have ep := natEq (split_at (g := piB) (pairT K F) hYx)
-  have et := natEq (split_at (g := thB) (pairT K F) hYx)
-  have hPY := pi_le (Γ := Γ) Y (pairT K F)
-  have tl := sum_le_lin (Γ := Γ) (offB piB) (offB thB) (offB piB) (U x K F) one (monus (U x K F) (U Y K F))
-    (pairT (succ Y) (pairT K F)) (pairT (succ Y) (pairT K F)) (pairT (succ Y) (pairT K F)) (monus x Y)
-    (.allI (.impI (by
-      simp only [inst2_offB, inst2_piB, inst2_thB, shift_pairT]
-      rw [show Syn.shift (one : PTm n) = one by simp [Syn.shift],
-        show Syn.shift (U x K F) = U (Syn.shift x) (Syn.shift K) (Syn.shift F) by simp [Syn.shift],
-        show Syn.shift (monus (U x K F) (U Y K F)) =
-          monus (U (Syn.shift x) (Syn.shift K) (Syn.shift F)) (U (Syn.shift Y) (Syn.shift K) (Syn.shift F)) by
-          simp [Syn.shift],
-        show Syn.shift (succ Y) = succ (Syn.shift Y) by simp [Syn.shift]]
-      have tp := tail_pt (Γ := lt (var 0) (Syn.shift (monus x Y)) :: Γ.map Fm.shift) (Y := Syn.shift Y)
-        (K := Syn.shift K) (F := Syn.shift F) (var 0)
-      have b := tl_pt (Γ := lt (var 0) (Syn.shift (monus x Y)) :: Γ.map Fm.shift) (K := Syn.shift K) (F := Syn.shift F)
-        (d := succ (Syn.shift Y) + var 0) (by ipra_le 𝔞 (var 0) + 1) hYx'.wk
-      exact le_congr (congrMul (.eqRefl _) (Prf.andE₁ tp)).eqSymm
-        (congrAdd (congrMul (.eqRefl _) (congrMul (Prf.andE₁ tp) (Prf.andE₂ tp))) (congrMul (.eqRefl _) (Prf.andE₁ tp))).eqSymm b)))
-  ipra_le sl tl + 𝔞 (U x K F) * sl hPY + 𝔞 (Theta Y (pairT K F)) +
-      𝔞 (monus (U x K F) (U Y K F)) * 𝔞 (Pi Y (pairT K F)) with
-    et + (𝔞 (monus (U x K F) (U Y K F)) - 𝔞 (U x K F)) * ep
+  exact .andI (Mobius.congrIsP ed) ((congrInst2 wt ed (snd_pair _ _)).eqTrans (wt_at _ _ _))
 
 /-- `π(x) u_Y ≤ θ(x) + (Y + 1) u_Y` for `Y ≤ x`. -/
 theorem pi_cheb (hYx : Γ ⊢[PRAAx] le Y x) :
@@ -175,6 +141,15 @@ theorem pi_cheb (hYx : Γ ⊢[PRAAx] le Y x) :
       exact le_congr (congrMul (.eqRefl _) (Prf.andE₁ tp)).eqSymm
         (congrMul (.eqRefl _) (congrMul (Prf.andE₁ tp) (Prf.andE₂ tp))).eqSymm b)))
   ipra_le sl tl + 𝔞 (U Y K F) * sl hPY + 𝔞 (Theta Y (pairT K F)) with et - 𝔞 (U Y K F) * ep
+
+/-- `π(x) u_x ≤ θ(x) + (u_x − u_Y) π(x) + (Y + 1) u_x` for `Y ≤ x`. -/
+theorem pi_upper (hYx : Γ ⊢[PRAAx] le Y x) :
+    Γ ⊢[PRAAx] le (U x K F * Pi x (pairT K F))
+      (Theta x (pairT K F) + monus (U x K F) (U Y K F) * Pi x (pairT K F) + succ Y * U x K F) := by
+  have order := u_mono K F hYx
+  have head := mul_le_mul_left (succ Y) order
+  have cut := pi_cheb (K := K) (F := F) hYx
+  ipra_le sl cut + sl head with -𝔞 (Pi x (pairT K F)) * natEq (eq_add_of_le order)
 
 end Tails
 

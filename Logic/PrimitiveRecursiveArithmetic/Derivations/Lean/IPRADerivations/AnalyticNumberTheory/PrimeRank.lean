@@ -90,8 +90,7 @@ theorem pc_nonprime {x : PTm n} (hz : Γ ⊢[PRAAx] isP (succ x) ≐ zero) :
 
 /-- The primality indicator is bounded by one. -/
 theorem isP_le_one (x : PTm n) : Γ ⊢[PRAAx] le (isP x) one :=
-  .orE (isP_01 x) (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le one))
-    (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl one))
+  PiTheta.isP_le_one x
 
 /-- The jumps are at most `1`. -/
 theorem pc_step_le (x : PTm n) : Γ ⊢[PRAAx] le (pc (succ x)) (succ (pc x)) :=
@@ -104,7 +103,7 @@ theorem pc_add_split (u j : PTm n) :
 
 /-- `π` is nondecreasing. -/
 theorem pc_mono {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (pc a) (pc b) :=
-  le_of_eq_add ((congrPc (eq_add_of_le h)).eqTrans (pc_add_split a (monus b a)))
+  le_of_eq_add (PiTheta.split_at (g := piB) zero h)
 
 private theorem lt_of_pc_lt {x y : PTm n} (h : Γ ⊢[PRAAx] lt (pc x) (pc y)) : Γ ⊢[PRAAx] lt x y :=
   .orE (lt_or_le x y) Prf.hyp0 (le_lt_absurd _ (pc_mono Prf.hyp0) h.wk)
