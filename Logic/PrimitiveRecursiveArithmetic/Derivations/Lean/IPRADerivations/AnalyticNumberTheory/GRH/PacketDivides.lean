@@ -8,7 +8,7 @@ The packet's polynomial tests compare monic polynomials `(e, a)` (degree `e`, lo
 coefficient by coefficient. With the full words `D + p^e` of `GRH/PolyMonomial` they become word
 statements in the ring of `GRH/PolyOps`:
 
-* `agg_eq_sum`: a packet sum (`aggAt .total`) equals a library sum (`sumF`) with the same terms;
+* `SumAlgebra.agg_eq_sum`: a packet sum (`aggAt .total`) equals a library sum (`sumF`) with the same terms;
 * `convTm_eq`: the packet's convolution of two monic polynomials is the library convolution
   `conv` of their full words;
 * `divides_of_word` (E1): a factorization `(e, a) · (d − e, b) = (d, w)` of full words gives
@@ -45,34 +45,6 @@ theorem shf_app {m : Nat} (f : PR m) (v : Fin m → PTm k) :
   show Syn.subst _ (app f v) = _
   rw [ConciseIPRA.PTm.subst_app]
   rfl
-
-/-- A packet sum and a library sum with the same terms below the bound are equal. -/
-theorem agg_eq_sum {name : String} (body : E (name :: ctx)) (g : PTm 2) (w : Fin ctx.length → PTm k)
-    (x J : PTm k)
-    (hf : (lt (var 0) (Syn.shift J) :: Γ.map Fm.shift) ⊢[PRAAx]
-      bodyAt body (var 0) (fun l => Syn.shift (w l)) ≐ inst2 g (var 0) (Syn.shift x)) :
-    Γ ⊢[PRAAx] aggAt .total body J w ≐ ap2 (sumF g) J x := by
-  let ws : Fin ctx.length → PTm (k + 1) := fun l => Syn.shift (w l)
-  let P : Fm PTm (k + 1) := aggAt .total body (var 0) ws ≐ ap2 (sumF g) (var 0) (Syn.shift x)
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, subst_ap2, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift]
-    exact (agg_zero_total body w).eqTrans (sum_zero g x).eqSymm
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Syn.shift J) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, subst_ap2, ConciseIPRA.PTm.subst_succ,
-      Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    have ih : (lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        aggAt .total body (var 0) ws ≐ ap2 (sumF g) (var 0) (Syn.shift x) := Prf.hyp1
-    have hb : (lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        bodyAt body (var 0) ws ≐ inst2 g (var 0) (Syn.shift x) :=
-      hf.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))
-    exact (agg_sum_succ body (var 0) ws).eqTrans ((congrAdd ih hb).eqTrans (sum_succ' g (var 0) _).eqSymm)
-  have h := qfIndAtMost (P := P) (le_refl J) trivial base step
-  simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, subst_ap2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at h
-  exact h
 
 /-- The packet's convolution of `(e, a)` and `(h, b)` is the convolution of their full words. -/
 theorem convTm_eq (e6 : Fin 6 → PTm k) (hp2 : Γ ⊢[PRAAx] le (num 2) (e6 0))
