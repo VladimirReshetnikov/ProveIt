@@ -163,11 +163,8 @@ theorem gev_ring_M (Pp Pm Mp Mm Gp Gm Hp Hm : PTm k) :
 theorem gev_sum_scale (h f : PTm 2) {N K x y : PTm k}
     (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst2 h (var 0) (Syn.shift y) ≐ Syn.shift K * inst2 f (var 0) (Syn.shift x)))) :
-    Γ ⊢[PRAAx] ap2 (sumF h) N y ≐ K * ap2 (sumF f) N x := by
-  refine ga_sum_congr_scaled f h N K x y (.allI (.impI ?_))
-  rw [shift_pairT]
-  exact (Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans
-    (Foundations.EigenvalueBound.mB_at f (var 0) (Syn.shift K) (Syn.shift x)).eqSymm
+    Γ ⊢[PRAAx] ap2 (sumF h) N y ≐ K * ap2 (sumF f) N x :=
+  sum_scale_bounded h f N K x y hp
 
 /-- `Σ h = K₁ Σ f₁ + K₂ Σ f₂` when `h = K₁ f₁ + K₂ f₂` below `N`. -/
 theorem gev_sum_scale2 (h f1 f2 : PTm 2) {N z K1 x1 K2 x2 : PTm k}

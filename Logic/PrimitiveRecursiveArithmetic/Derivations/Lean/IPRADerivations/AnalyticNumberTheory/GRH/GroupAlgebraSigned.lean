@@ -159,17 +159,11 @@ theorem gas_unit_term (j q : PTm k) :
 /-- Target 4: `‖(e, 0)‖₁ = Σ_{c<q} [c = 1 mod q] = 1` for `q ≥ 1`. -/
 theorem ga_norm_unit {q : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) :
     Γ ⊢[PRAAx] gaNorm gaIdB (zero : PTm 2) q q ≐ succ zero := by
-  have hr : Γ ⊢[PRAAx] lt (rem (succ zero) q) q := rem_lt (succ zero) q hq
-  have hz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶ (neg (Syn.shift (rem (succ zero) q) ≐ var 0) ⟶
-      (inst2 (adB gaIdB (zero : PTm 2)) (var 0) (Syn.shift q) ≐ zero))) := by
-    simp only [ga_sh_rem, ga_sh_one]
-    refine .allI (.impI (.impI ?_))
-    have hne : (neg (rem (succ zero) (Syn.shift q) ≐ var 0) :: lt (var 0) (Syn.shift q) :: Γ.map Fm.shift)
-        ⊢[PRAAx] neg (rem (succ zero) (Syn.shift q) ≐ var 0) := Prf.hyp0
-    exact (gas_unit_term (var 0) (Syn.shift q)).eqTrans (eqb_of_ne (Order.ne_symm hne))
-  have hc : Γ ⊢[PRAAx] inst2 (adB gaIdB (zero : PTm 2)) (rem (succ zero) q) q ≐ succ zero :=
-    (gas_unit_term (rem (succ zero) q) q).eqTrans (eqb_of_eq (.eqRefl _))
-  exact (ga_sum_single (adB gaIdB (zero : PTm 2)) hr hz).eqTrans hc
+  refine ga_sum_delta_const (adB gaIdB (zero : PTm 2)) (rem_lt (succ zero) q hq) (.allI (.impI ?_))
+  simp only [ga_sh_rem, ga_sh_one]
+  exact (gas_unit_term (var 0) (Syn.shift q)).eqTrans
+    ((GcdFiber.eqb_iff (.impI Prf.hyp0.eqSymm) (.impI Prf.hyp0.eqSymm)).eqTrans
+      (Common.mul_one_right _).eqSymm)
 
 /-! ## Target 2: the product of two signed scalars
 
