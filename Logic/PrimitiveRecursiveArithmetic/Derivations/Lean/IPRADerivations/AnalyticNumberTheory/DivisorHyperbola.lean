@@ -1,7 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.Harmonic
 import IPRADerivations.Foundations.LatticeCount
+import IPRADerivations.Foundations.SignedSums
 import IPRADerivations.Probability.Independence
 import IPRADerivations.Core.SumSplit
+import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.OrderCertificates
 
 /-!
@@ -28,7 +30,8 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h quo_anti)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (sum_ones)
 open LeanProofs.IPRA.Foundations.IntervalCover (cnt)
-open LeanProofs.IPRA.Probability.Independence (sum_scale)
+open LeanProofs.IPRA.Foundations.LatticeCount (icB_at)
+open LeanProofs.IPRA.Probability.Independence (row_pt col_pt)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
 set_option autoImplicit false
@@ -83,13 +86,7 @@ theorem row_count {a F N : PTm n} (hN : Γ ⊢[PRAAx] le (quo F (succ a)) N) :
   rw [show Syn.shift (pairT a F) = pairT (Syn.shift a) (Syn.shift F) by simp [Syn.shift],
     show Syn.shift (pairT zero (quo F (succ a))) = pairT zero (quo (Syn.shift F) (succ (Syn.shift a))) by
       simp [Syn.shift]]
-  refine (IB_at _ _ _).eqTrans ((ind_eq _ _ _).eqTrans ?_)
-  have e : inst2 icB (var 0 : PTm (n + 1)) (pairT zero (quo (Syn.shift F) (succ (Syn.shift a)))) =
-      cnt (fstT (pairT zero (quo (Syn.shift F) (succ (Syn.shift a)))))
-        (sndT (pairT zero (quo (Syn.shift F) (succ (Syn.shift a))))) (var 0) := by simp [inst2, Signum.sg]
-  rw [e]
-  exact congrMul (congrMonus (.eqRefl _) (congrMonus (fst_pair _ _).eqSymm (.eqRefl _)))
-    (Common.congrSg (congrMonus (snd_pair _ _).eqSymm (.eqRefl _)))
+  exact (IB_at _ _ _).eqTrans ((ind_eq _ _ _).eqTrans (icB_at _ _ _).eqSymm)
 
 /-- `⌊F/(a+1)⌋ ≤ F`. -/
 theorem quo_le_self (a F : PTm n) : Γ ⊢[PRAAx] le (quo F (succ a)) F :=
@@ -109,20 +106,21 @@ abbrev aH : PTm 3 := monus one (monus (succ (fstT (var 2) + var 0) * succ (var 1
 theorem inst3_aH (j b z : PTm n) : inst3 aH j b z = leI (succ (fstT z + j) * succ b) (sndT z) := by
   simp [inst3]
 
+private theorem aH_at (j b m y : PTm n) :
+    Γ ⊢[PRAAx] inst3 aH j b (pairT m y) ≐ leI (succ (m + j) * succ b) y := by
+  rw [inst3_aH]
+  exact congrMonus (.eqRefl _)
+    (congrMonus (congrMul (congrSucc (congrAdd (fst_pair _ _) (.eqRefl _))) (.eqRefl _)) (snd_pair _ _))
+
 /-- A row `a = m + j ≥ m` of the full count, restricted to `b < m`. -/
 theorem row_eq (j m y : PTm n) (hy : Γ ⊢[PRAAx] lt y (succ m * succ m)) :
     Γ ⊢[PRAAx] quo y (succ (m + j)) ≐ inst2 (oB aH) j (pairT m (pairT m y)) := by
   refine (row_count (N := m) (row_short (le_add_right m j) hy)).eqSymm.eqTrans ?_
   refine .eqTrans ?_ (oB_at aH j m (pairT m y)).eqSymm
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  rw [show Syn.shift (pairT (m + j) y) = pairT (Syn.shift m + Syn.shift j) (Syn.shift y) by simp [Syn.shift],
-    show Syn.shift (pairT j (pairT m y)) = pairT (Syn.shift j) (pairT (Syn.shift m) (Syn.shift y)) by simp [Syn.shift],
-    inst2_rowB, inst3_aH]
-  refine (IB_at _ _ _).eqTrans ?_
-  have hz : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx]
-      sndT (pairT (Syn.shift j) (pairT (Syn.shift m) (Syn.shift y))) ≐ pairT (Syn.shift m) (Syn.shift y) := snd_pair _ _
-  exact congrMonus (.eqRefl _) (congrMonus (congrMul (congrSucc (congrAdd (Prf.fstE hz).eqSymm
-    (fst_pair _ _).eqSymm)) (.eqRefl _)) (Prf.sndE hz).eqSymm)
+  rw [show Syn.shift (pairT (m + j) y) = pairT (Syn.shift m + Syn.shift j) (Syn.shift y) by simp [Syn.shift]]
+  simp only [shift_pairT]
+  exact (IB_at _ _ _).eqTrans ((row_pt aH _ _ _).eqTrans (aH_at _ _ _ _)).eqSymm
 
 /-- A column `b < m`: `⌊y/(b+1)⌋ = m + Σ_{j < y − m} [(m + j + 1)(b + 1) ≤ y]`. -/
 theorem col_split {b m y : PTm n} (hb : Γ ⊢[PRAAx] lt b m) (hmy : Γ ⊢[PRAAx] le (m * m) y)
@@ -139,32 +137,18 @@ theorem col_split {b m y : PTm n} (hb : Γ ⊢[PRAAx] lt b m) (hmy : Γ ⊢[PRAA
       show inst2 (one : PTm 2) (var 0 : PTm (n + 1)) (pairT (Syn.shift b) (Syn.shift y)) = one by simp [inst2]]
     refine (IB_at _ _ _).eqTrans (leI_one ?_)
     have ha : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
-    have hb' : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx] lt (Syn.shift b) (Syn.shift m) := by
-      have hb0 : Γ ⊢[PRAAx] le (succ b) m := hb
-      have s := hb0.shift
-      simp only [Fm.shift, subst_le, ConciseIPRA.PTm.subst_succ] at s
-      exact s.wk
-    have hmy' : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift m * Syn.shift m) (Syn.shift y) := by
-      have s := hmy.shift
-      simp only [Fm.shift, subst_le, PTm.subst_mul] at s
-      exact s.wk
-    ipra_le sl hmy' + 𝔞 (Syn.shift m) * sl hb' + (𝔞 (Syn.shift b) + 1) * sl ha
+    have hmy' := Order.shift_le hmy
+    rw [SumPhi.shift_mul'] at hmy'
+    exact le_trans (mul_le_mul_left (succ (Syn.shift b)) ha)
+      (le_trans (mul_le_mul_right (Syn.shift m) (Order.shift_lt hb).wk) hmy'.wk)
   · -- the rest is the column `b` of the rectangle
     rw [inst2_pB]
     refine .eqTrans ?_ (congrAp2 (sumF (colB aH)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqSymm
     refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [show Syn.shift (pairT m (pairT b y)) = pairT (Syn.shift m) (pairT (Syn.shift b) (Syn.shift y)) by simp [Syn.shift],
-      show Syn.shift (pairT b (pairT m y)) = pairT (Syn.shift b) (pairT (Syn.shift m) (Syn.shift y)) by simp [Syn.shift],
-      inst2_offB, inst2_colB, inst3_aH]
-    let Δ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift (monus y m)) :: Γ.map Fm.shift
-    have s1 : Δ ⊢[PRAAx] sndT (pairT (Syn.shift m) (pairT (Syn.shift b) (Syn.shift y))) ≐ pairT (Syn.shift b) (Syn.shift y) :=
-      snd_pair _ _
-    have s2 : Δ ⊢[PRAAx] sndT (pairT (Syn.shift b) (pairT (Syn.shift m) (Syn.shift y))) ≐ pairT (Syn.shift m) (Syn.shift y) :=
-      snd_pair _ _
-    refine ((congrInst2 IB (congrAdd (fst_pair _ _) (.eqRefl _)) s1).eqTrans (IB_at _ _ _)).eqTrans ?_
-    refine .eqTrans ?_ (congrMonus (.eqRefl _) (congrMonus (congrMul (congrSucc (congrAdd
-      (Prf.fstE s2).eqSymm (.eqRefl _))) (congrSucc (fst_pair _ _).eqSymm))
-      (Prf.sndE s2).eqSymm))
+    simp only [shift_pairT, inst2_offB]
+    refine ((congrInst2 IB (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
+      (IB_at _ _ _)).eqTrans ?_
+    refine .eqTrans ?_ ((col_pt aH _ _ _).eqTrans (aH_at _ _ _ _)).eqSymm
     exact congrMonus (.eqRefl _) (congrMonus (mul_comm _ _) (.eqRefl _))
 
 /-! ## The identity -/
@@ -200,38 +184,25 @@ theorem hyperbola {y m : PTm n} (h1 : Γ ⊢[PRAAx] le (m * m) y) (h2 : Γ ⊢[P
   -- Fubini
   have fb := fubini (Γ := Γ) aH (monus y m) m (pairT m y)
   -- `S(m, y) = m² + Σ_{b < m} (column b)`
-  have sB : Γ ⊢[PRAAx] S m y ≐ ap2 (sumF (addBody (pB aH) mB)) m (pairT (monus y m) (pairT m y)) := by
+  let z := pairT (monus y m) (pairT m y)
+  let f := pB aH
+  have sB : Γ ⊢[PRAAx] S m y ≐ ap2 (sumF f) m z + m * m := by
+    refine .eqTrans ?_ ((sum_mix f (var 1) m z m).eqTrans (congrAdd (.eqRefl _) (sum_const_param m m)))
     refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [inst2_h, inst2_addBody, show inst2 mB (var 0 : PTm (n + 1)) (Syn.shift (pairT (monus y m) (pairT m y))) =
-        fstT (sndT (Syn.shift (pairT (monus y m) (pairT m y)))) by simp [inst2],
-      show Syn.shift (pairT (monus y m) (pairT m y)) =
-        pairT (Syn.shift (monus y m)) (pairT (Syn.shift m) (Syn.shift y)) by simp [Syn.shift]]
+    rw [inst2_h, shift_pairT]
     let Δ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     have hb : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
-    have h1' : Δ ⊢[PRAAx] le (Syn.shift m * Syn.shift m) (Syn.shift y) := by
-      have s := h1.shift
-      simp only [Fm.shift, subst_le, PTm.subst_mul] at s
-      exact s.wk
-    have hm' : Δ ⊢[PRAAx] le (Syn.shift m) (Syn.shift y) := by
-      have s := hm.shift
-      simp only [Fm.shift, subst_le] at s
-      exact s.wk
-    have cs := col_split hb h1' hm'
-    rw [show Syn.shift (monus y m) = monus (Syn.shift y) (Syn.shift m) by simp [Syn.shift]]
-    refine cs.eqTrans ((add_comm _ _).eqTrans (congrAdd (.eqRefl _) ?_))
-    exact (Prf.fstE (snd_pair _ _)).eqSymm
-  have sC : Γ ⊢[PRAAx] ap2 (sumF (addBody (pB aH) mB)) m (pairT (monus y m) (pairT m y)) ≐
-      ap2 (sumF (pB aH)) m (pairT (monus y m) (pairT m y)) + m * m := by
-    refine (sum_add _ _ _ _).eqTrans (congrAdd (.eqRefl _) ?_)
-    refine (sum_scale mB (one : PTm 2) m m (pairT (monus y m) (pairT m y)) (pairT (monus y m) (pairT m y))
-      (.allI (.impI ?_))).eqTrans ((congrMul (.eqRefl _) (sum_ones _ _)).eqTrans (.eqRefl _))
-    rw [show inst2 mB (var 0 : PTm (n + 1)) (Syn.shift (pairT (monus y m) (pairT m y))) =
-        fstT (sndT (Syn.shift (pairT (monus y m) (pairT m y)))) by simp [inst2],
-      show inst2 (one : PTm 2) (var 0 : PTm (n + 1)) (Syn.shift (pairT (monus y m) (pairT m y))) = one by simp [inst2],
-      show Syn.shift (pairT (monus y m) (pairT m y)) =
-        pairT (Syn.shift (monus y m)) (pairT (Syn.shift m) (Syn.shift y)) by simp [Syn.shift]]
-    exact (Prf.fstE (snd_pair _ _)).eqTrans ((mul_comm _ _).eqTrans (one_mul _)).eqSymm
-  ipra_lc natEq sA + natEq fb - natEq (sB.eqTrans sC)
+    have h1' := Order.shift_le h1
+    rw [SumPhi.shift_mul'] at h1'
+    have col := col_split hb h1'.wk (Order.shift_le hm).wk
+    have hz : Syn.shift z = pairT (monus (Syn.shift y) (Syn.shift m)) (pairT (Syn.shift m) (Syn.shift y)) := by
+      simp [z, Syn.shift]
+    have point := mix_at (Γ := Δ) f (var 1) (var 0) (Syn.shift z) (Syn.shift m)
+    rw [hz, show inst2 (var 1 : PTm 2) (var 0) (Syn.shift m) = Syn.shift m by simp [inst2]] at point
+    rw [hz]
+    exact col.eqTrans ((add_comm _ _).eqTrans point.eqSymm)
+  change Γ ⊢[PRAAx] S m y ≐ ap2 (sumF (pB aH)) m (pairT (monus y m) (pairT m y)) + m * m at sB
+  ipra_lc natEq sA + natEq fb - natEq sB
 
 end LeanProofs.IPRA.AnalyticNumberTheory.DivisorHyperbola
 

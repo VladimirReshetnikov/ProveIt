@@ -1,5 +1,7 @@
 import IPRADerivations.Foundations.IntervalCover
 import IPRADerivations.Core.CommonLemmas
+import IPRADerivations.Core.Division
+import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Core.SubstCommand
 
 /-!
@@ -30,12 +32,16 @@ abbrev icB : PTm 2 := cnt (fstT (var 1)) (sndT (var 1)) (var 0)
 /-- `Σ_{c<T} [lo ≤ c < hi]`. -/
 abbrev icS (T lo hi : PTm n) : PTm n := ap2 (sumF icB) T (pairT lo hi)
 
-theorem icS_succ (T lo hi : PTm n) : Γ ⊢[PRAAx] icS (succ T) lo hi ≐ icS T lo hi + cnt lo hi T := by
-  refine (sum_succ' icB T (pairT lo hi)).eqTrans (congrAdd (.eqRefl _) ?_)
-  have e : inst2 icB T (pairT lo hi) = cnt (fstT (pairT lo hi)) (sndT (pairT lo hi)) T := by simp [inst2, Signum.sg]
+theorem icB_at (p lo hi : PTm n) :
+    Γ ⊢[PRAAx] inst2 icB p (pairT lo hi) ≐ cnt lo hi p := by
+  have e : inst2 icB p (pairT lo hi) = cnt (fstT (pairT lo hi)) (sndT (pairT lo hi)) p := by
+    simp [inst2, Signum.sg]
   rw [e]
   exact congrMul (congrMonus (.eqRefl _) (congrMonus (fst_pair _ _) (.eqRefl _)))
     (Common.congrSg (congrMonus (snd_pair _ _) (.eqRefl _)))
+
+theorem icS_succ (T lo hi : PTm n) : Γ ⊢[PRAAx] icS (succ T) lo hi ≐ icS T lo hi + cnt lo hi T :=
+  (sum_succ' icB T (pairT lo hi)).eqTrans (congrAdd (.eqRefl _) (icB_at T lo hi))
 
 /-- `(T ∸ lo) + [lo ≤ T] = (T + 1) ∸ lo`. -/
 theorem monus_succ_split (T lo : PTm n) :
@@ -126,66 +132,32 @@ variable {u v β b0 p : PTm n}
 /-- `[u < pβ] = [⌊u/β⌋ + 1 ≤ p]` for `β = b0 + 1`. -/
 theorem floor_ind (hβ : Γ ⊢[PRAAx] β ≐ succ b0) :
     Γ ⊢[PRAAx] sg (monus (p * β) u) ≐ monus one (monus (succ (quo u β)) p) := by
-  have d := div_mod_at (Γ := Γ) (x := u) hβ
   refine .orE (lt_or_le (quo u β) p) ?_ ?_
-  · -- `⌊u/β⌋ < p`: both `1`
-    let Δ : List (Fm PTm n) := lt (quo u β) p :: Γ
-    have ep := natEq (eq_add_of_le (Γ := Δ) Prf.hyp0)
-    have hm : Δ ⊢[PRAAx] monus (p * β) u ≐
-        succ (monus β (succ (rem u β)) + β * monus p (succ (quo u β))) := by
-      refine (congrMonus (?_ : _ ⊢[PRAAx] p * β ≐ u + succ (monus β (succ (rem u β)) + β * monus p (succ (quo u β))))
-        (.eqRefl _)).eqTrans (add_monus' _ _)
-      have eu' := natEq (Γ := Δ) (Prf.andE₁ d).wk
-      ipra_lc natEq (Γ := Δ) (eq_add_of_le (Prf.andE₂ d)).wk - eu' + 𝔞 β * ep
-    have h0 : Δ ⊢[PRAAx] monus (succ (quo u β)) p ≐ zero := Prf.hyp0
-    exact ((Common.congrSg hm).eqTrans (sg_succ _)).eqTrans
-      ((congrMonus (.eqRefl _) h0).eqTrans (monus_zero _)).eqSymm
-  · -- `p ≤ ⌊u/β⌋`: both `0`
-    let Δ : List (Fm PTm n) := le p (quo u β) :: Γ
-    have ep := natEq (eq_add_of_le (Γ := Δ) Prf.hyp0)
-    have hm : Δ ⊢[PRAAx] monus (p * β) u ≐ zero := by
-      refine le_of_eq_add (d := β * monus (quo u β) p + rem u β) ?_
-      have eu' := natEq (Γ := Δ) (Prf.andE₁ d).wk
-      apply deriveNat; ipra_simps
-      rw [eu', ep]; ring
-    have hs : Δ ⊢[PRAAx] monus (succ (quo u β)) p ≐ succ (monus (quo u β) p) := by
-      refine (congrMonus (?_ : _ ⊢[PRAAx] succ (quo u β) ≐ p + succ (monus (quo u β) p)) (.eqRefl _)).eqTrans
-        (add_monus' _ _)
-      ipra_lc ep
-    exact ((Common.congrSg hm).eqTrans sg_zero).eqTrans
-      ((congrMonus (.eqRefl _) hs).eqTrans (Order.succ_le_succ (zero_monus _))).eqSymm
+  · have h : (lt (quo u β) p :: Γ) ⊢[PRAAx] lt (quo u β) p := Prf.hyp0
+    have hl := lt_congr (.eqRefl _) (mul_comm β p) (Division.lt_mul_of_quo_lt hβ.wk h)
+    exact (Common.sg_of_one_le (Common.one_le_monus_of_lt u (p * β) hl)).eqTrans
+      ((congrMonus (.eqRefl _) h).eqTrans (monus_zero _)).eqSymm
+  · have h : (le p (quo u β) :: Γ) ⊢[PRAAx] le p (quo u β) := Prf.hyp0
+    have hu := le_congr (mul_comm β p) (.eqRefl _) (Division.mul_le_of_le_quo hβ.wk h)
+    exact ((Common.congrSg hu).eqTrans sg_zero).eqTrans
+      (Common.one_le_monus_of_lt p (succ (quo u β)) (Order.lt_succ_of_le h)).eqSymm
 
 /-- `[pβ < v] = [p < ⌈v/β⌉]`, `⌈v/β⌉ = ⌊(v + b0)/β⌋` for `β = b0 + 1`. -/
 theorem ceil_ind (hβ : Γ ⊢[PRAAx] β ≐ succ b0) :
     Γ ⊢[PRAAx] sg (monus v (p * β)) ≐ sg (monus (quo (v + b0) β) p) := by
-  have d := div_mod_at (Γ := Γ) (x := v + b0) hβ
   refine .orE (lt_or_le p (quo (v + b0) β)) ?_ ?_
-  · -- `p < ⌈v/β⌉`: both positive
-    let Δ : List (Fm PTm n) := lt p (quo (v + b0) β) :: Γ
-    have ep := natEq (eq_add_of_le (Γ := Δ) Prf.hyp0)
-    have ew := natEq (Γ := Δ) (Prf.andE₁ d).wk
-    have eb := natEq (Γ := Δ) hβ.wk
-    -- `v = pβ + 1 + (β (Q − p − 1) + R)` where `v + b0 = βQ + R`
-    have hm : Δ ⊢[PRAAx] monus v (p * β) ≐ succ (β * monus (quo (v + b0) β) (succ p) + rem (v + b0) β) := by
-      refine (congrMonus (?_ : _ ⊢[PRAAx] v ≐ p * β + succ (β * monus (quo (v + b0) β) (succ p) + rem (v + b0) β))
-        (.eqRefl _)).eqTrans (add_monus' _ _)
-      ipra_lc ew + 𝔞 β * ep + eb
-    have hq : Δ ⊢[PRAAx] monus (quo (v + b0) β) p ≐ succ (monus (quo (v + b0) β) (succ p)) := by
-      refine (congrMonus (?_ : _ ⊢[PRAAx] quo (v + b0) β ≐ p + succ (monus (quo (v + b0) β) (succ p))) (.eqRefl _)).eqTrans
-        (add_monus' _ _)
-      ipra_lc ep
-    exact ((Common.congrSg hm).eqTrans (sg_succ _)).eqTrans
-      ((Common.congrSg hq).eqTrans (sg_succ _)).eqSymm
-  · -- `⌈v/β⌉ ≤ p`: both `0`
-    let Δ : List (Fm PTm n) := le (quo (v + b0) β) p :: Γ
-    have ep := natEq (eq_add_of_le (Γ := Δ) Prf.hyp0)
-    have ew := natEq (Γ := Δ) (Prf.andE₁ d).wk
-    have eb := natEq (Γ := Δ) hβ.wk
-    have hm : Δ ⊢[PRAAx] monus v (p * β) ≐ zero := by
-      refine le_of_eq_add (d := β * monus p (quo (v + b0) β) + monus β (succ (rem (v + b0) β))) ?_
-      ipra_lc 𝔞 β * ep - ew - eb + natEq (Γ := Δ) (eq_add_of_le (Prf.andE₂ d)).wk
-    exact ((Common.congrSg hm).eqTrans sg_zero).eqTrans
-      ((Common.congrSg Prf.hyp0).eqTrans sg_zero).eqSymm
+  · have h : (lt p (quo (v + b0) β) :: Γ) ⊢[PRAAx] lt p (quo (v + b0) β) := Prf.hyp0
+    have hmul := Division.mul_le_of_le_quo hβ.wk (q := succ p) h
+    have hl : (lt p (quo (v + b0) β) :: Γ) ⊢[PRAAx] lt (p * β) v := by
+      ipra_le sl hmul with natEq hβ.wk
+    exact (Common.sg_of_one_le (Common.one_le_monus_of_lt _ _ hl)).eqTrans
+      (Common.sg_of_one_le (Common.one_le_monus_of_lt _ _ h)).eqSymm
+  · have h : (le (quo (v + b0) β) p :: Γ) ⊢[PRAAx] le (quo (v + b0) β) p := Prf.hyp0
+    have hmul := Division.lt_mul_of_quo_lt hβ.wk (Order.lt_succ_of_le h)
+    have hu : (le (quo (v + b0) β) p :: Γ) ⊢[PRAAx] le v (p * β) := by
+      ipra_le sl hmul with -natEq hβ.wk
+    exact ((Common.congrSg hu).eqTrans sg_zero).eqTrans
+      ((Common.congrSg h).eqTrans sg_zero).eqSymm
 
 /-- `[u < pβ] · [pβ < v]` in `(p, ⟨u, ⟨v, β⟩⟩)`. -/
 abbrev dcB : PTm 2 :=
@@ -202,18 +174,14 @@ theorem dc_point (hβ : Γ ⊢[PRAAx] β ≐ succ b0) (p : PTm n) :
       sg (monus (p * sndT (sndT (pairT u (pairT v β)))) (fstT (pairT u (pairT v β)))) *
         sg (monus (fstT (sndT (pairT u (pairT v β)))) (p * sndT (sndT (pairT u (pairT v β))))) := by
     simp [inst2, Signum.sg]
-  have e2 : inst2 icB p (pairT (succ (quo u β)) (quo (v + b0) β)) =
-      cnt (fstT (pairT (succ (quo u β)) (quo (v + b0) β))) (sndT (pairT (succ (quo u β)) (quo (v + b0) β))) p := by
-    simp [inst2, Signum.sg]
-  rw [e1, e2]
+  rw [e1]
   have hz1 : Γ ⊢[PRAAx] fstT (pairT u (pairT v β)) ≐ u := fst_pair _ _
   have hz2 : Γ ⊢[PRAAx] fstT (sndT (pairT u (pairT v β))) ≐ v := Prf.fstE (snd_pair _ _)
   have hz3 : Γ ⊢[PRAAx] sndT (sndT (pairT u (pairT v β))) ≐ β := Prf.sndE (snd_pair _ _)
   have hb : Γ ⊢[PRAAx] p * sndT (sndT (pairT u (pairT v β))) ≐ p * β := congrMul (.eqRefl _) hz3
   refine (congrMul (sg_congr (congrMonus hb hz1)) (sg_congr (congrMonus hz2 hb))).eqTrans ?_
   refine (congrMul (floor_ind hβ) (ceil_ind hβ)).eqTrans ?_
-  exact (congrMul (congrMonus (.eqRefl _) (congrMonus (fst_pair _ _) (.eqRefl _)))
-    (sg_congr (congrMonus (snd_pair _ _) (.eqRefl _)))).eqSymm
+  exact (icB_at p _ _).eqSymm
 
 /-- `#{p < B : u < pβ < v} = ⌈v/β⌉ ∸ (⌊u/β⌋ + 1)` when `⌈v/β⌉ ≤ B`. -/
 theorem dS_eq (B : PTm n) (hβ : Γ ⊢[PRAAx] β ≐ succ b0) (hB : Γ ⊢[PRAAx] le (quo (v + b0) β) B) :
