@@ -21,9 +21,8 @@ fiber `n ≡ g (mod Q)`.
    *Packing.* `Multiplicative.crtS` reads its parameter as `⟨m, N⟩`; the body `G` keeps its own parameter `z`.
    Both are carried in the single parameter `⟨⟨m, N⟩, z⟩`: the map is `fstS crtS` (it reads `fst`), the body is
    `sndS G` (it reads `snd`), and the transported body is `crtB G = Permutation.FS (sndS G) (fstS crtS)`, read
-   at `(k, ⟨⟨m, N⟩, z⟩)` as `G(σ(k), z)` (`crtB_at`). `SumPhi.sum_fiber` turns the left side into
-   `Σ_j G(j, z) · #{k < mN : σ(k) = j}`, the count reads as `Multiplicative.crtC m N j` (`crt_count`), and
-   `Multiplicative.count_one` makes it `1`.
+   at `(k, ⟨⟨m, N⟩, z⟩)` as `G(σ(k), z)` (`crtB_at`). Apply `SumPhi.sum_permute`: the fiber count
+   reads as `Multiplicative.crtC m N j` (`crt_count`), and `Multiplicative.count_one` makes it `1`.
 2. **`crt_fiber_sum`**: the twisted table `twistB F`, read at `(n, ⟨⟨Q, d⟩, ⟨g, y⟩⟩)` as
    `[n mod Q = g] · F(n mod d, y)` (`twistB_at`). Pointwise it is `G(σ(n))` for
    `G(j) = [j mod Q = g] · F(j div Q, y)` (`fibB`, parameter `⟨⟨Q, g⟩, y⟩`), since `σ(n) = Q (n mod d) + n mod Q`
@@ -77,8 +76,8 @@ theorem inst2_sndS (G : PTm 2) (i x : PTm k) : inst2 (sndS G) i x = inst2 G i (s
   simp only [inst2, sndS, Syn.subst_subst]; congr 1; funext l; fin_cases l <;> simp
 
 /-- A body over `(j, p, x)` that ignores `p`. -/
-theorem inst3_drop (G : PTm 2) (j p x : PTm k) : inst3 (Syn.subst ![var 0, var 2] G) j p x = inst2 G j x := by
-  simp only [inst3, inst2, Syn.subst_subst]; congr 1; funext l; fin_cases l <;> first | rfl | simp
+theorem inst3_drop (G : PTm 2) (j p x : PTm k) : inst3 (Syn.subst ![var 0, var 2] G) j p x = inst2 G j x :=
+  inst3_ignore_parameter _ _ _ _
 
 /-! ## Target 1: transport along the CRT map -/
 
@@ -121,22 +120,14 @@ include hm hN hc
 /-- **Target 1**: `Σ_{k<mN} G(k mod m + m (k mod N), z) = Σ_{j<mN} G(j, z)` for coprime `m, N ≥ 1`. -/
 theorem crt_transport (G : PTm 2) (z : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF (crtB G)) (m * N) (pairT (pairT m N) z) ≐ ap2 (sumF G) (m * N) z := by
-  have hf : Γ ⊢[PRAAx] ap2 (sumF (crtB G)) (m * N) (pairT (pairT m N) z) ≐
-      ap3 (sum2F (SumPhi.cB (sndS G) (fstS Multiplicative.crtS))) (m * N) (m * N) (pairT (pairT m N) z) :=
-    SumPhi.sum_fiber (f := sndS G) (crt_range hm hN z) (m * N)
-  have s₃ : Γ ⊢[PRAAx] ap3 (sum2F (SumPhi.cB (sndS G) (fstS Multiplicative.crtS))) (m * N) (m * N)
-      (pairT (pairT m N) z) ≐ ap3 (sum2F (Syn.subst ![var 0, var 2] G)) (m * N) (m * N) z := by
-    refine sum2_congr_bounded _ _ _ _ _ _ _ ?_
-    simp only [shift_pairT, SumPhi.shift_mul']
-    refine .allI (.impI ?_)
-    rw [SumPhi.inst3_cB, inst3_drop, inst2_sndS]
-    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift m * Syn.shift N) :: Γ.map Fm.shift
-    have hc' : Δ ⊢[PRAAx] Multiplicative.crtC (Syn.shift m) (Syn.shift N) (var 0) ≐ one :=
-      Multiplicative.count_one (Common.pos_shift hm).wk (Common.pos_shift hN).wk
-        (AnalyticNumberTheory.Euler.shift_cop hc).wk Prf.hyp0
-    exact (congrMul (congrInst2 G (.eqRefl _) (snd_pair _ _)) ((crt_count _ _ _ _).eqTrans hc')).eqTrans
-      (Common.mul_one_right _)
-  exact hf.eqTrans (s₃.eqTrans (SumPhi.sum2_eq_sum G (m * N) (m * N) z))
+  refine (SumPhi.sum_permute (f := sndS G) (crt_range hm hN z) (.allI (.impI ?_))).eqTrans ?_
+  · simp only [shift_pairT, SumPhi.shift_mul']
+    exact (crt_count _ _ _ _).eqTrans
+      (Multiplicative.count_one (Common.pos_shift hm).wk (Common.pos_shift hN).wk
+        (AnalyticNumberTheory.Euler.shift_cop hc).wk Prf.hyp0)
+  refine sum_congr_bounded (sndS G) G (pairT (pairT m N) z) z (m * N) (.allI (.impI ?_))
+  rw [shift_pairT, inst2_sndS]
+  exact congrInst2 G (.eqRefl _) (snd_pair _ _)
 
 end Transport
 

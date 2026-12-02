@@ -115,6 +115,17 @@ theorem sum_fiber {f S : PTm 2} {N x : PTm n} (hr : Γ ⊢[PRAAx] Permutation.ra
     exact pw_mul _ _ _
   exact pw_two_inj ((prod_pw_two _ _ _).eqSymm.eqTrans (p.eqTrans (q.eqTrans (prod2_pw_two _ _ _ _))))
 
+/-- A map with exactly one preimage of each index preserves the bounded sum. -/
+theorem sum_permute {f S : PTm 2} {N x : PTm n} (hr : Γ ⊢[PRAAx] Permutation.rangeAll S N x)
+    (hc : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (ap3 (sum2F (Permutation.mB S)) (Syn.shift N) (var 0) (Syn.shift x) ≐ one))) :
+    Γ ⊢[PRAAx] ap2 (sumF (Permutation.FS f S)) N x ≐ ap2 (sumF f) N x := by
+  refine (sum_fiber (f := f) hr N).eqTrans ?_
+  refine (sum2_congr_bounded (cB f S) (Syn.subst ![var 0, var 2] f) N x N x N
+    (.allI (.impI ?_))).eqTrans (sum2_eq_sum f N N x)
+  rw [inst3_cB, inst3_ignore_parameter]
+  exact (congrMul (.eqRefl _) (Prf.impE hc.allOpen.wk Prf.hyp0)).eqTrans (Common.mul_one_right _)
+
 /-! ## The map `k ↦ n / gcd(k, n)` -/
 
 /-- `σ(k) = n / gcd(k, n)`, over `0 = k`, `1 = n`. -/

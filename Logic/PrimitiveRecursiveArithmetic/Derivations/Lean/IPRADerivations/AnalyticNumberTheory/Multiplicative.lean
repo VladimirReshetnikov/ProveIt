@@ -13,7 +13,7 @@ With `e_m(a) = [gcd(a, m) = 1]`:
 * the CRT map `σ(k) = (k mod m) + m (k mod n)` sends `[0, mn)` into itself, every `j < mn` is hit
   (`Foundations.ChineseRemainder.crt_exists_at`), and the fiber counts add up to `mn`
   (`SumPhi.sum_fiber` with `f = 1`), so each fiber has exactly one element (`all_one`);
-* `e_m(k mod m) e_n(k mod n) = e_{mn}(k)` pointwise, and `SumPhi.sum_fiber` transports the sum.
+* `e_m(k mod m) e_n(k mod n) = e_{mn}(k)` pointwise, and `SumPhi.sum_permute` transports the sum.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative
@@ -219,6 +219,12 @@ theorem sig_lt (k : PTm n) : Γ ⊢[PRAAx] lt (rem k m + m * rem k N) (m * N) :=
   refine le_of_eq_add (d := monus m (succ (rem k m)) + m * monus N (succ (rem k N))) ?_
   ipra_lc Groth.ι (Q.mk _ m) * natEq (eq_add_of_le (rem_lt' hN k)) + natEq (eq_add_of_le (rem_lt' hm k))
 
+/-- The CRT map has values below the product of the two positive moduli. -/
+theorem sig_range : Γ ⊢[PRAAx] Permutation.rangeAll crtS (m * N) (pairT m N) := by
+  refine .allI ?_
+  rw [shift_pair, shift_mul']
+  exact lt_congr (sig_eq _).eqSymm (.eqRefl _) (sig_lt (shift_pos hm) (shift_pos hN) _)
+
 omit hN in
 theorem cop_left {k : PTm n} (h : Γ ⊢[PRAAx] gcd k (m * N) ≐ one) : Γ ⊢[PRAAx] gcd k m ≐ one := by
   have g := gcd_pos_right (a := k) hm
@@ -335,11 +341,7 @@ theorem count_one {j : PTm n} (hj : Γ ⊢[PRAAx] lt j (m * N)) : Γ ⊢[PRAAx] 
   have e₁ : ∀ {k : ℕ} (y z : PTm k), inst2 (one : PTm 2) y z = one := by intro k y z; simp [inst2]
   -- The counts add up to `mn`.
   have eFS : Permutation.FS (one : PTm 2) crtS = one := by simp [Permutation.FS]
-  have hr : Γ ⊢[PRAAx] Permutation.rangeAll crtS (m * N) (pairT m N) := by
-    refine .allI ?_
-    rw [shift_pair, shift_mul']
-    exact lt_congr (sig_eq _).eqSymm (.eqRefl _) (sig_lt (shift_pos hm) (shift_pos hN) _)
-  have hf := sum_fiber (f := one) hr (m * N)
+  have hf := sum_fiber (f := one) (sig_range hm hN) (m * N)
   rw [eFS] at hf
   have hs := (sum2_lift (cB one crtS) (m * N) (m * N) (pairT m N)).eqSymm.eqTrans
     (hf.eqSymm.eqTrans (sum_ones _ _))
@@ -357,25 +359,15 @@ theorem count_one {j : PTm n} (hj : Γ ⊢[PRAAx] lt j (m * N)) : Γ ⊢[PRAAx] 
 
 /-- `φ(mn) = φ(m) φ(n)` for coprime `m, n ≥ 1`. -/
 theorem phi_mul_at : Γ ⊢[PRAAx] phi (m * N) ≐ phi m * phi N := by
-  have hr : Γ ⊢[PRAAx] Permutation.rangeAll crtS (m * N) (pairT m N) := by
-    refine .allI ?_
-    rw [shift_pair, shift_mul']
-    exact lt_congr (sig_eq _).eqSymm (.eqRefl _) (sig_lt (shift_pos hm) (shift_pos hN) _)
-  have s₁ : Γ ⊢[PRAAx] phi (m * N) ≐ ap2 (sumF (Permutation.FS crtF crtS)) (m * N) (pairT m N) := by
-    refine sum_congr_bounded _ _ _ _ _ ?_
-    simp only [shift_pair, shift_mul']
-    refine .allI (.impI ?_)
+  refine (sum_congr_bounded totBody (Permutation.FS crtF crtS) (m * N) (pairT m N) (m * N)
+    (.allI (.impI ?_))).eqTrans ?_
+  · simp only [shift_pair, shift_mul']
     rw [inst2_tot]
     exact point1 (shift_pos hm).wk (shift_pos hN).wk _
-  have s₂ := sum_fiber (f := crtF) hr (m * N)
-  have s₃ : Γ ⊢[PRAAx] ap3 (sum2F (cB crtF crtS)) (m * N) (m * N) (pairT m N) ≐ ap3 (sum2F hB) (m * N) m N := by
-    refine sum2_congr_bounded _ _ _ _ _ _ _ ?_
-    simp only [shift_pair, shift_mul']
-    refine .allI (.impI ?_)
-    rw [inst3_cB]
-    have c := count_one (j := var 0) (shift_pos hm).wk (shift_pos hN).wk (shift_cop hc).wk Prf.hyp0
-    exact (congrMul (at_pair hB _ _ _) c).eqTrans (by ipra_ring)
-  exact s₁.eqTrans (s₂.eqTrans (s₃.eqTrans (block_sum hm)))
+  refine (sum_permute (f := crtF) (sig_range hm hN) (.allI (.impI ?_))).eqTrans
+    ((sum2_lift hB (m * N) m N).eqSymm.eqTrans (block_sum hm))
+  simp only [shift_pair, shift_mul']
+  exact count_one (shift_pos hm).wk (shift_pos hN).wk (shift_cop hc).wk Prf.hyp0
 
 end Fibers
 
