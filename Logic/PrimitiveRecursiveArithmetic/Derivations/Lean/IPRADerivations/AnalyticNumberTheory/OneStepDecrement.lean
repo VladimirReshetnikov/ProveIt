@@ -29,14 +29,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.OneStepDecrement
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono wt)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U S_le_scaled)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogPow2 (S_pow2)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockTests (one_le_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.OneStepRaw (one_step_raw)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (psiB qB inst2_psiB inst2_qB)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le cancel_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (cancel_pos)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
@@ -57,33 +57,23 @@ theorem monus_bound {X Y Z0 c : PTm n} (h : Γ ⊢[PRAAx] le X (Y + c)) (hX : Γ
   ipra_le sl h with e1 - e2
 
 /-- `u_{2^T} ≤ TF`. -/
-theorem u_pow (K F T : PTm n) : Γ ⊢[PRAAx] le (U (pw two T) K F) (T * F) := by
-  have hKT : Γ ⊢[PRAAx] le K (K * pw two T) := by
-    have p := le_scale K (one_le_pw' (le_succ_self (Γ := Γ) one) T)
-    ipra_le sl p
-  exact monus_le_of (S_pow2 K F T) (S_mono F hKT)
+theorem u_pow (K F T : PTm n) : Γ ⊢[PRAAx] le (U (pw two T) K F) (T * F) :=
+  monus_le_of (S_pow2 K F T) (S_le_scaled K F (one_le_pw' (le_succ_self one) T))
 
 /-- `u_{N 2^T} ≤ u_N + TF`. -/
 theorem u_shift {K N : PTm n} (F T : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] le (U (N * pw two T) K F) (U N K F + T * F) := by
   have e : Γ ⊢[PRAAx] K * (N * pw two T) ≐ K * N * pw two T := by ipra_ring
   have p := le_congr (congrAp2 (sumF hB) e (.eqRefl F)).eqSymm (.eqRefl _) (S_pow2 (K * N) F T)
-  have hKN : Γ ⊢[PRAAx] le K (K * N) := by
-    have q := le_scale K hN
-    ipra_le sl q
-  have hNT : Γ ⊢[PRAAx] le (K * N) (K * (N * pw two T)) := by
-    have q := le_scale (K * N) (one_le_pw' (le_succ_self (Γ := Γ) one) T)
-    ipra_le sl q
-  exact monus_bound p (S_mono F (le_trans hKN hNT)) (S_mono F hKN)
+  have hT := one_le_pw' (Γ := Γ) (le_succ_self one) T
+  have hNT := le_trans hN (le_congr (Common.mul_one_right N) (.eqRefl _) (mul_le_mul_left N hT))
+  exact monus_bound p (S_le_scaled K F hNT) (S_le_scaled K F hN)
 
 /-- `μF ≤ 2u_{2^μ} + F` when `2K 2^μ ≤ F`. -/
 theorem u_low {K F : PTm n} (μ : PTm n) (hK : Γ ⊢[PRAAx] le one K) (h2K : Γ ⊢[PRAAx] le (two * (K * pw two μ)) F) :
     Γ ⊢[PRAAx] le (μ * F) (two * U (pw two μ) K F + F) := by
   have p := S_pow2_lower F μ hK
-  have hKT : Γ ⊢[PRAAx] le K (K * pw two μ) := by
-    have q := le_scale K (one_le_pw' (le_succ_self (Γ := Γ) one) μ)
-    ipra_le sl q
-  have e := natEq (eq_add_of_le (S_mono F hKT))
+  have e := natEq (eq_add_of_le (S_le_scaled (Γ := Γ) K F (one_le_pw' (le_succ_self one) μ)))
   ipra_le sl p + sl h2K with 2 * e
 
 /-! ## The arithmetic of the decrement -/
@@ -132,28 +122,15 @@ theorem absd_sq {a b u : PTm n} : Γ ⊢[PRAAx] le (u * u * absd a b) (absd (a *
 theorem onblock_of_stage {x Y Ds A K L E0 N : PTm n} (hNY : Γ ⊢[PRAAx] le (N * Y) x)
     (hst : Γ ⊢[PRAAx] Stage x Y Ds A K L) : Γ ⊢[PRAAx] OnBlock x E0 N (stg x A Ds K L) := by
   have hNY' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift N * Syn.shift Y) (Syn.shift x) := by
-    simpa [Fm.shift, Syn.shift] using hNY.shift
-  have a := Prf.allE (quo (Syn.shift x) (var 0)) hst.shift
-  simp only [Fm.subst_imp, subst_le, subst_lt, subst_ap2, PTm.subst_mul, PTm.subst_add, PTm.subst_monus,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.up_zero, Syn.inst_zero,
-    subst_up_shift_pal, Syn.subst_inst_shift] at a
-  have a' : (Γ.map Fm.shift) ⊢[PRAAx] lt (quo (Syn.shift x) (var 0)) (succ (Syn.shift x)) ⟶
-      (le (Syn.shift Y) (quo (Syn.shift x) (var 0)) ⟶
-        le (Syn.shift Ds * absd (Psi wt (quo (Syn.shift x) (var 0)) (pairT (Syn.shift K) (fact (Syn.shift L))))
-            (fact (Syn.shift L) * quo (Syn.shift x) (var 0)))
-          (Syn.shift A * (fact (Syn.shift L) * quo (Syn.shift x) (var 0)))) := by
-    simpa [Syn.shift] using a
+    simpa [Syn.shift] using Order.shift_le hNY
+  have stage := ContractionSplit.stage_shift_at (quo (Syn.shift x) (var 0)) hst
   refine .allI (.impI (.impI (.impI ?_)))
   let Θ : List (Fm PTm (n + 1)) := le (var 0) (Syn.shift N) :: lt (Syn.shift E0) (var 0) ::
     lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift
   have hv : Θ ⊢[PRAAx] le one (var 0) :=
     le_trans (Order.succ_le_succ (zero_le _)) (Prf.hyp1 : Θ ⊢[PRAAx] lt (Syn.shift E0) (var 0))
-  have hq : Θ ⊢[PRAAx] le (quo (Syn.shift x) (var 0)) (Syn.shift x) := BlockInstance.quo_le_x _ hv
-  have h1 : Θ ⊢[PRAAx] lt (quo (Syn.shift x) (var 0)) (succ (Syn.shift x)) := Order.succ_le_succ hq
-  have h2 : Θ ⊢[PRAAx] le (Syn.shift Y) (quo (Syn.shift x) (var 0)) :=
-    LeanProofs.IPRA.AnalyticNumberTheory.SumReindex.le_quo_of_mul_le (pos_of_one_le hv)
-      (le_trans (mul_le_mul_right (Syn.shift Y) (Prf.hyp0 : Θ ⊢[PRAAx] le (var 0) (Syn.shift N))) hNY'.wk.wk.wk)
-  exact Prf.impE (Prf.impE (a'.wk.wk.wk : Θ ⊢[PRAAx] _) h1) h2
+  have q := ContractionSplit.stage_quotient_bounds hv (Prf.hyp0 : Θ ⊢[PRAAx] le (var 0) (Syn.shift N)) hNY'.wk.wk.wk
+  exact .impE (.impE stage.wk.wk.wk q.andE₁) q.andE₂
 
 /-! ## The decrement -/
 
@@ -176,10 +153,9 @@ theorem one_step_decrement {M x K L Ds A Y μ h B H0 T s Z : PTm n} (hx : Γ ⊢
     (le_refl _) hxL hxK hNN hA1 hA4 hH0 hh hF (onblock_of_stage hY hst)
   have hN1 : Γ ⊢[PRAAx] le one (succ M) := Order.succ_le_succ (zero_le _)
   have hs := le_trans (u_mono K (fact L) hxs) (u_shift (K := K) (fact L) (succ s) hN1)
-  have hq : Γ ⊢[PRAAx] le (quo x (pw two μ) * Z) (quo x (pw two μ) * pw two μ) := le_scale _ hZ0
-  have hq2 := quo_mul_le (x := x) (pos_of_one_le (one_le_pw' (Γ := Γ) (le_succ_self (Γ := Γ) one) μ))
+  have hq := ChebyshevAbel.scaled_quotient_le (F := x) (one_le_pw' (le_succ_self one) μ) hZ0
   have hZ : Γ ⊢[PRAAx] le (Z * (succ M + quo x (pw two μ))) (two * x) := by
-    ipra_le sl hZN + sl hq + sl hq2
+    ipra_le sl hZN + sl hq
   have hc1 : Γ ⊢[PRAAx] le one (num 48 * Ds * Z * (U x K (fact L) * U x K (fact L))) := by
     have a := one_le_mul (one_le_mul hD1 hZ1) (one_le_mul hux hux)
     ipra_le 48 * sl a + 47

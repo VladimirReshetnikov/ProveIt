@@ -108,6 +108,24 @@ abbrev Stage (x Y D A K L : PTm n) : Fm PTm n :=
     le (Syn.shift D * absd (Psi wt (var 0) (Syn.shift (pairT K (fact L)))) (Syn.shift (fact L) * var 0))
       (Syn.shift A * (Syn.shift (fact L) * var 0))))
 
+/-- Instantiate a shifted stage hypothesis at a chosen argument. -/
+theorem stage_shift_at {x Y D A K L : PTm n} (q : PTm (n + 1)) (hst : Γ ⊢[PRAAx] Stage x Y D A K L) :
+    (Γ.map Fm.shift) ⊢[PRAAx] lt q (succ (Syn.shift x)) ⟶ (le (Syn.shift Y) q ⟶
+      le (Syn.shift D * absd (Psi wt q (pairT (Syn.shift K) (fact (Syn.shift L)))) (fact (Syn.shift L) * q))
+        (Syn.shift A * (fact (Syn.shift L) * q))) := by
+  have read := Prf.allE q hst.shift
+  simp only [Fm.subst_imp, subst_le, subst_lt, subst_ap2, PTm.subst_mul, PTm.subst_add, PTm.subst_monus,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.up_zero, Syn.inst_zero,
+    subst_up_shift_pal, Syn.subst_inst_shift] at read
+  simpa [Syn.shift] using read
+
+/-- A positive divisor at most `N` gives an argument in the stage interval when `NY ≤ x`. -/
+theorem stage_quotient_bounds {x Y N d : PTm n} (hd : Γ ⊢[PRAAx] le one d) (hdN : Γ ⊢[PRAAx] le d N)
+    (hNY : Γ ⊢[PRAAx] le (N * Y) x) : Γ ⊢[PRAAx] lt (quo x d) (succ x) ⋏ le Y (quo x d) := by
+  have positive := pos_of_lt_zero hd
+  exact .andI (Order.succ_le_succ (Division.quo_le_self positive))
+    (Division.le_quo_of_mul_le positive (le_trans (mul_le_mul_right Y hdN) hNY))
+
 /-- A head quotient lies in the range of the stage estimate. -/
 theorem head_stage_at {M x K L D A Y : PTm n}
     (hY : Γ ⊢[PRAAx] le (succ M * Y) x) (hst : Γ ⊢[PRAAx] Stage x Y D A K L) :
@@ -116,25 +134,13 @@ theorem head_stage_at {M x K L D A Y : PTm n}
         (Psi wt (quo (Syn.shift x) (succ (succ (var 0)))) (pairT (Syn.shift K) (fact (Syn.shift L))))
         (fact (Syn.shift L) * quo (Syn.shift x) (succ (succ (var 0)))))
         (Syn.shift A * (fact (Syn.shift L) * quo (Syn.shift x) (succ (succ (var 0))))) := by
-  let q := quo (Syn.shift x) (succ (succ (var 0)))
   let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
   have hY' : (Γ.map Fm.shift) ⊢[PRAAx] le (succ (Syn.shift M) * Syn.shift Y) (Syn.shift x) := by
-    simpa [Fm.shift, Syn.shift] using hY.shift
-  have read := Prf.allE q hst.shift
-  simp only [Fm.subst_imp, subst_le, subst_lt, subst_ap2, PTm.subst_mul, PTm.subst_add, PTm.subst_monus,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.up_zero, Syn.inst_zero,
-    subst_up_shift_pal, Syn.subst_inst_shift] at read
-  have stage : (Γ.map Fm.shift) ⊢[PRAAx] lt q (succ (Syn.shift x)) ⟶ (le (Syn.shift Y) q ⟶
-      le (Syn.shift D * absd (Psi wt q (pairT (Syn.shift K) (fact (Syn.shift L)))) (fact (Syn.shift L) * q))
-        (Syn.shift A * (fact (Syn.shift L) * q))) := by
-    simpa [Syn.shift] using read
-  have hhi : Δ ⊢[PRAAx] lt q (succ (Syn.shift x)) :=
-    Order.succ_le_succ (quo_le_self (succ (var 0)) (Syn.shift x))
-  have hj : Δ ⊢[PRAAx] le (succ (succ (var 0))) (succ (Syn.shift M)) :=
-    Order.succ_le_succ Prf.hyp0
-  have hlo : Δ ⊢[PRAAx] le (Syn.shift Y) q :=
-    le_quo_of_mul_le (Common.succ_pos _) (le_trans (mul_le_mul_right (Syn.shift Y) hj) hY'.wk)
-  exact .impE (.impE stage.wk hhi) hlo
+    simpa [Syn.shift] using Order.shift_le hY
+  have hj : Δ ⊢[PRAAx] le (succ (succ (var 0))) (succ (Syn.shift M)) := Order.succ_le_succ Prf.hyp0
+  have q := stage_quotient_bounds (Common.one_le_succ _) hj hY'.wk
+  have stage := stage_shift_at (quo (Syn.shift x) (succ (succ (var 0)))) hst
+  exact .impE (.impE stage.wk q.andE₁) q.andE₂
 
 /-- The head `d ≤ N = M + 1`: `D Σ_{d≤N} 2F u_d |R(⌊x/d⌋)| ≤ A F x (u_N² + 2F²)` under the stage bound, `NY ≤ x`. -/
 theorem head_bound {M x K L D A Y : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * succ M) L)
@@ -238,6 +244,15 @@ theorem tail_bound {M x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K)
     4 * 𝔞 (fact L) * 𝔞 x * (hsM - hsA + 2 * spu -
       (𝔞 (U (succ (M + monus x (succ M))) K (fact L)) + 𝔞 (U x K (fact L))) * eU) - c
 
+/-- Split the weighted sum after the head ending at `M + 1`. -/
+theorem weighted_split_at {M x K L : PTm n} (hMx : Γ ⊢[PRAAx] le (succ M) x) :
+    Γ ⊢[PRAAx] ap2 (sumF wbB) (succ x) (pairT x (pairT K (fact L))) ≐
+      ap2 (sumF wbB) (succ (succ M)) (pairT x (pairT K (fact L))) +
+        ap2 (sumF (offB wbB)) (monus x (succ M)) (pairT (succ (succ M)) (pairT x (pairT K (fact L)))) := by
+  have ex : Γ ⊢[PRAAx] succ x ≐ succ (succ M) + monus x (succ M) :=
+    (congrSucc (eq_add_of_le hMx)).eqTrans (succ_add _ _).eqSymm
+  exact (congrAp2 (sumF wbB) ex (.eqRefl _)).eqTrans (sum_split wbB _ _ _)
+
 /-- The no-growth bound, `N = M + 1`, `NY ≤ x`, stage bound on `[Y, x]`:
 `D W(x) + 4DFx u_N² ≤ AFx (u_N² + 2F²) + 4DFx (u_x² + 2F²)`. -/
 theorem no_growth {M x K L D A Y : PTm n} (hK : Γ ⊢[PRAAx] le one K)
@@ -250,10 +265,7 @@ theorem no_growth {M x K L D A Y : PTm n} (hK : Γ ⊢[PRAAx] le one K)
   have hL : Γ ⊢[PRAAx] le (K * succ M) L := le_trans (le_scale K hMx) hKx
   have h := head_bound hK hL hY hst
   have t := le_scale D (tail_bound hK hP hKx hMx)
-  have ex : Γ ⊢[PRAAx] succ x ≐ succ (succ M) + monus x (succ M) := by
-    ipra_lc natEq (eq_add_of_le hMx)
-  have sp := natEq ((congrAp2 (sumF wbB) ex (.eqRefl _)).eqTrans
-    (sum_split (Γ := Γ) wbB (succ (succ M)) (monus x (succ M)) (pairT x (pairT K (fact L)))))
+  have sp := natEq (weighted_split_at (K := K) (L := L) hMx)
   ipra_le sl h + sl t with 𝔞 D * sp
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ContractionSplit

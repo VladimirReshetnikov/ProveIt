@@ -31,7 +31,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.HeadDeficit (hgB head_deficit)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockFamily (Lay hg_split)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockInstance (chain_deficit)
-open LeanProofs.IPRA.AnalyticNumberTheory.ContractionSplit (wbB Stage tail_bound)
+open LeanProofs.IPRA.AnalyticNumberTheory.ContractionSplit (wbB Stage tail_bound weighted_split_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedAbel (weighted_sum)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (psiB qB)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
@@ -54,10 +54,7 @@ theorem deficit_growth {M x K L Ds A Y E0 E1 : PTm n} (hK : Γ ⊢[PRAAx] le one
   have hL : Γ ⊢[PRAAx] le (K * succ M) L := le_trans (le_scale K hMx) hKx
   have hd := head_deficit hK hL hY hMx hst
   have t := le_scale Ds (tail_bound hK hP hKx hMx)
-  have ex : Γ ⊢[PRAAx] succ x ≐ succ (succ M) + monus x (succ M) := by
-    ipra_lc natEq (eq_add_of_le hMx)
-  have sp := natEq ((congrAp2 (sumF wbB) ex (.eqRefl _)).eqTrans
-    (sum_split (Γ := Γ) wbB (succ (succ M)) (monus x (succ M)) (pairT x (pairT K (fact L)))))
+  have sp := natEq (weighted_split_at (K := K) (L := L) hMx)
   have e1 := natEq (hg_split (Γ := Γ) (x := x) (A := A) (Ds := Ds) (K := K) (L := L) (zero_le E0) (le_trans hE hE1))
   have e2 := natEq (hg_split (Γ := Γ) (x := x) (A := A) (Ds := Ds) (K := K) (L := L) hE hE1)
   ipra_le sl hd + sl t + 2 * 𝔞 (fact L) * (𝔞 (ap2 (sumF hgB) (succ x) (Lay x zero E0 A Ds K L)) +
