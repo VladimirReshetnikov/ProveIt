@@ -24,7 +24,7 @@ module carries it to the packet's rational logarithm `λ_M(a) = H_{Ma} − H_M` 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogPow2 (S_pow2)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorTrace (trT trF tr_zero tr_succ step_pos step_small trace_prime
   trace_lt trace_end lpf_pos)
@@ -39,30 +39,45 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Monotonicity and superadditivity -/
 
 /-- The harmonic sum is monotone in its length. -/
-theorem S_mono {a b : PTm n} (F : PTm n) (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (S a F) (S b F) := by
-  have e2 := natEq (congrAp2 (Γ := Γ) (sumF hB) (eq_add_of_le h) (.eqRefl F))
-  have s := natEq (sum_split (Γ := Γ) hB a (monus b a) F)
-  ipra_le 𝔞 (ap2 (sumF (offB hB)) (monus b a) (pairT a F)) with e2 + s
+theorem S_mono {a b : PTm n} (F : PTm n) (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (S a F) (S b F) :=
+  SumReindex.sum_le_bound hB h
+
+/-- Multiplying two positive arguments gives the harmonic-logarithm sum, up to one mesh step. -/
+theorem harmonic_log_mul_bounds {M a b L : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
+    (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
+    (hL : Γ ⊢[PRAAx] le (M * (a * b)) L) :
+    Γ ⊢[PRAAx]
+      le (S (M * a) (fact L) + S (M * b) (fact L)) (S (M * (a * b)) (fact L) + S M (fact L)) ⋏
+      le (S (M * (a * b)) (fact L) + S M (fact L))
+        (S (M * a) (fact L) + S (M * b) (fact L) + quo (fact L) M) := by
+  have scale_b : Γ ⊢[PRAAx] M * b ≐ succ (pred M) + M * pred b := by
+    ipra_lc natEq hM + 𝔞 M * natEq hb
+  have scale_ab : Γ ⊢[PRAAx] M * (a * b) ≐ a * (succ (pred M) + M * pred b) := by
+    ipra_lc 𝔞 a * natEq scale_b
+  have scale_a : Γ ⊢[PRAAx] M * a ≐ a * succ (pred M) := by
+    ipra_lc 𝔞 a * natEq hM
+  have bounds := log_refine (c₁ := pred M) (T := M * pred b) ha (le_congr scale_ab (.eqRefl _) hL)
+  have harmonic {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) : Γ ⊢[PRAAx] S x (fact L) ≐ S y (fact L) :=
+    congrAp2 (sumF hB) h (.eqRefl _)
+  have step {x k : PTm n} (h : Γ ⊢[PRAAx] x ≐ succ k) :
+      Γ ⊢[PRAAx] S x (fact L) ≐ S k (fact L) + quo (fact L) (succ k) := by
+    refine (harmonic h).eqTrans ?_
+    simpa only [inst2_h] using sum_succ' (Γ := Γ) hB k (fact L)
+  have ab := natEq (harmonic scale_ab)
+  have a' := natEq (harmonic scale_a)
+  refine .andI ?_ ?_
+  · ipra_le sl bounds.andE₁ with a' + natEq (harmonic scale_b) - ab - natEq (harmonic hM)
+  · have b' := step (scale_b.eqTrans (succ_add _ _))
+    have q := congrAp2 (Γ := Γ) quoF (.eqRefl (fact L)) hM
+    ipra_le sl bounds.andE₂ + 𝔞 (quo (fact L) (succ (pred M + M * pred b))) with
+      ab + natEq (step hM) - a' - natEq b' - natEq q
 
 /-- Superadditivity of the harmonic logarithm: `λ_M(a) + λ_M(b) ≤ λ_M(ab)`, i.e.
 `S(Ma) + S(Mb) ≤ S(Mab) + S(M)` at the mesh `F = L!`, `Mab ≤ L`. -/
 theorem superadd {M a b L : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
     (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hL : Γ ⊢[PRAAx] le (M * (a * b)) L) :
-    Γ ⊢[PRAAx] le (S (M * a) (fact L) + S (M * b) (fact L)) (S (M * (a * b)) (fact L) + S M (fact L)) := by
-  have wM := natEq hM; have wb := natEq hb
-  have q1 : Γ ⊢[PRAAx] M * (a * b) ≐ a * (succ (pred M) + M * pred b) := by
-    ipra_lc 𝔞 a * wM + 𝔞 a * 𝔞 M * wb
-  have hL' : Γ ⊢[PRAAx] le (a * (succ (pred M) + M * pred b)) L := le_congr q1 (.eqRefl _) hL
-  have r := Prf.andE₁ (log_refine (c₁ := pred M) (T := M * pred b) ha hL')
-  have q2 : Γ ⊢[PRAAx] M * b ≐ succ (pred M) + M * pred b := by
-    ipra_lc wM + 𝔞 M * wb
-  have q3 : Γ ⊢[PRAAx] M * a ≐ a * succ (pred M) := by
-    ipra_lc 𝔞 a * wM
-  have fab := natEq (congrAp2 (Γ := Γ) (sumF hB) q1 (.eqRefl (fact L)))
-  have fb := natEq (congrAp2 (Γ := Γ) (sumF hB) q2 (.eqRefl (fact L)))
-  have fa := natEq (congrAp2 (Γ := Γ) (sumF hB) q3 (.eqRefl (fact L)))
-  have fM := natEq (congrAp2 (Γ := Γ) (sumF hB) hM (.eqRefl (fact L)))
-  ipra_le sl r with fa + fb - fab - fM
+    Γ ⊢[PRAAx] le (S (M * a) (fact L) + S (M * b) (fact L)) (S (M * (a * b)) (fact L) + S M (fact L)) :=
+  (harmonic_log_mul_bounds hM ha hb hL).andE₁
 
 /-! ## The harmonic-logarithm weight -/
 

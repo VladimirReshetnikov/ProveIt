@@ -21,7 +21,7 @@ hence the contraction hypothesis `con:signed`. Everything is stated for the pack
 namespace LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertens
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono wt harmonic_lw psi_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLambda (Sw harmonic_sandwich fact_le_pow)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -39,29 +39,8 @@ theorem le_scale (c : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[P
 theorem subadd {M a b L : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
     (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hL : Γ ⊢[PRAAx] le (M * (a * b)) L) :
     Γ ⊢[PRAAx] le (S (M * (a * b)) (fact L) + S M (fact L))
-      (S (M * a) (fact L) + S (M * b) (fact L) + quo (fact L) M) := by
-  have wM := natEq hM; have wb := natEq hb
-  have q1 : Γ ⊢[PRAAx] M * (a * b) ≐ a * (succ (pred M) + M * pred b) := by
-    ipra_lc 𝔞 a * wM + 𝔞 a * 𝔞 M * wb
-  have hL' : Γ ⊢[PRAAx] le (a * (succ (pred M) + M * pred b)) L := le_congr q1 (.eqRefl _) hL
-  have r := Prf.andE₂ (log_refine (c₁ := pred M) (T := M * pred b) ha hL')
-  have q3 : Γ ⊢[PRAAx] M * a ≐ a * succ (pred M) := by
-    ipra_lc 𝔞 a * wM
-  have q4 : Γ ⊢[PRAAx] M * b ≐ succ (pred M + M * pred b) := by
-    ipra_lc wM + 𝔞 M * wb
-  have fab := natEq (congrAp2 (Γ := Γ) (sumF hB) q1 (.eqRefl (fact L)))
-  have fa := natEq (congrAp2 (Γ := Γ) (sumF hB) q3 (.eqRefl (fact L)))
-  have sM : Γ ⊢[PRAAx] S M (fact L) ≐ S (pred M) (fact L) + quo (fact L) (succ (pred M)) := by
-    refine (congrAp2 (sumF hB) hM (.eqRefl _)).eqTrans ?_
-    simpa only [inst2_h] using sum_succ' (Γ := Γ) hB (pred M) (fact L)
-  have fM := natEq sM
-  have sMb : Γ ⊢[PRAAx] S (M * b) (fact L) ≐
-      S (pred M + M * pred b) (fact L) + quo (fact L) (succ (pred M + M * pred b)) := by
-    refine (congrAp2 (sumF hB) q4 (.eqRefl _)).eqTrans ?_
-    simpa only [inst2_h] using sum_succ' (Γ := Γ) hB (pred M + M * pred b) (fact L)
-  have fb := natEq sMb
-  have fq := natEq (congrAp2 (Γ := Γ) quoF (.eqRefl (fact L)) hM)
-  ipra_le sl r + 𝔞 (quo (fact L) (succ (pred M + M * pred b))) with fab + fM - fa - fb - fq
+      (S (M * a) (fact L) + S (M * b) (fact L) + quo (fact L) M) :=
+  (HarmonicChebyshev.harmonic_log_mul_bounds hM ha hb hL).andE₂
 
 /-! ## Powers -/
 

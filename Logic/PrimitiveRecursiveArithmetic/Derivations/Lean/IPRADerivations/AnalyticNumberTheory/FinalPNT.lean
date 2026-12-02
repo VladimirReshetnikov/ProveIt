@@ -61,22 +61,22 @@ theorem final_alg {q F x pi u v c F0 A : PTm n}
     (hcx : Γ ⊢[PRAAx] le (c * x) F) (hc : Γ ⊢[PRAAx] le c F) (hx2q : Γ ⊢[PRAAx] le (two * q) x)
     (hden : Γ ⊢[PRAAx] F0 * v ≐ F * A) (hF1 : Γ ⊢[PRAAx] le one F) :
     Γ ⊢[PRAAx] le (q * absd (pi * A) (x * F0)) (num 5 * (x * F0)) := by
+  have meshError : Γ ⊢[PRAAx] le (q * (pi * c)) (F * x) := by
+    ipra_le 𝔞 q * 𝔞 c * sl hπ + 𝔞 q * sl hcx + 𝔞 q * sl hc + 𝔞 F * sl hx2q
   have e := natEq hden
   refine le_trans (scale_absd q _ _) (absd_le ?_ ?_)
   · refine cancel_pos hF1 ?_
-    ipra_le 𝔞 F0 * sl h2 + 𝔞 q * 𝔞 F0 * 𝔞 pi * sl hm1 + 𝔞 q * 𝔞 F0 * 𝔞 c * sl hπ + 𝔞 q * 𝔞 F0 * sl hcx +
-      𝔞 q * 𝔞 F0 * sl hc + 𝔞 F0 * 𝔞 F * sl hx2q with 𝔞 q * 𝔞 pi * e
+    ipra_le 𝔞 F0 * sl h2 + 𝔞 q * 𝔞 F0 * 𝔞 pi * sl hm1 + 𝔞 F0 * sl meshError with 𝔞 q * 𝔞 pi * e
   · refine cancel_pos hF1 ?_
-    ipra_le 𝔞 F0 * sl h1 + 𝔞 q * 𝔞 F0 * 𝔞 pi * sl hm2 + 𝔞 q * 𝔞 F0 * 𝔞 c * sl hπ + 𝔞 q * 𝔞 F0 * sl hcx +
-      𝔞 q * 𝔞 F0 * sl hc + 𝔞 F0 * 𝔞 F * sl hx2q + 𝔞 F * 𝔞 F0 * 𝔞 x with 𝔞 q * 𝔞 pi * e
+    ipra_le 𝔞 F0 * sl h1 + 𝔞 q * 𝔞 F0 * 𝔞 pi * sl hm2 + 𝔞 F0 * sl meshError + 𝔞 F * 𝔞 F0 * 𝔞 x with 𝔞 q * 𝔞 pi * e
 
 /-! ## The conversions -/
 
 /-- `π(n)` does not read the parameter of its body. -/
 theorem pi_param (m z : PTm n) : Γ ⊢[PRAAx] Pi m z ≐ Pi m zero := by
-  refine le_antisymm ?_ ?_
-  · refine sum_le_params _ _ _ _ _ (.allI (.impI ?_)); rw [inst2_piB, inst2_piB]; exact le_refl _
-  · refine sum_le_params _ _ _ _ _ (.allI (.impI ?_)); rw [inst2_piB, inst2_piB]; exact le_refl _
+  refine sum_congr_bounded piB piB z zero (succ m) (.allI (.impI ?_))
+  simp only [inst2_piB]
+  exact .eqRefl _
 
 /-- The logarithms of `m` at the meshes `m` and `K`, over `F = L!`, differ by at most `⌊F/m⌋`. -/
 theorem mesh_u {m K L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hmK : Γ ⊢[PRAAx] le m K)
