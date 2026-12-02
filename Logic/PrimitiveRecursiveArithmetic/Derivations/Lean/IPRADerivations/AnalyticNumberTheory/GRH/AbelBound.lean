@@ -1,3 +1,6 @@
+import IPRADerivations.Core.SumOrder
+import IPRADerivations.Core.Telescoping
+import IPRADerivations.Foundations.EigenvalueBound
 import IPRADerivations.AnalyticNumberTheory.AbelParts
 import IPRADerivations.AnalyticNumberTheory.AbsDiff
 
@@ -20,13 +23,13 @@ index is `0`. "Antitone up to `N`" is the hypothesis, in the bounded `Fm.all` sh
 
 1. `abel_antitone`: the increments `g(n+1) ∸ g(n)` vanish, so `abel_parts` becomes
    `Σ_{n≤N} a g = A(N) g(N+1) + Σ_{n≤N} A(n)(g(n) ∸ g(n+1))`;
-3. `telescope_antitone`: `Σ_{n<M} (g(n) ∸ g(n+1)) + g(M) = g(0)` for `g` antitone below `M` (closed QF induction);
+3. `telescope_antitone`: `Σ_{n<M} (g(n) ∸ g(n+1)) + g(M) = g(0)` for `g` antitone below `M`;
    `abel_bound` (the main result): if moreover `|A⁺(n) − A⁻(n)| ≤ K` for every `n ≤ N`, then
    `|Σ_{n≤N} a⁺ g − Σ_{n≤N} a⁻ g| ≤ K · g(0)`;
 2. `abel_signed`: target 1 for `a⁺` and `a⁻` side by side, as one natural equation.
 
-`Core/Telescoping.tele_nat` telescopes plain shifts, not truncated differences, so the antitone telescoping is
-proved directly.
+The antitone identity sums the pointwise decomposition of `g(n)` into `g(n+1)` and the
+nonnegative difference, then applies `Core/Telescoping.tele_nat`.
 -/
 
 set_option linter.unusedSimpArgs false
@@ -60,38 +63,17 @@ theorem abel_absd_mul_le {A B d K : PTm k} (h : Γ ⊢[PRAAx] le (absd A B) K) :
     le_congr (.eqRefl _) (mul_comm d K) (mul_le_mul_left d h)
   exact le_trans s' t
 
-/-- The step of the antitone telescoping: `S' = S + (g₀ ∸ g₁)`, `g₁ ≤ g₀`, `S + g₀ = G` give `S' + g₁ = G`. -/
-theorem abel_tele_step {S S' G g₀ g₁ : PTm k} (s : Γ ⊢[PRAAx] S' ≐ S + monus g₀ g₁)
-    (hm : Γ ⊢[PRAAx] le g₁ g₀) (ih : Γ ⊢[PRAAx] S + g₀ ≐ G) : Γ ⊢[PRAAx] S' + g₁ ≐ G := by
-  ipra_lc natEq s + natEq (AbelParts.max_eq (Γ := Γ) g₁ g₀) + natEq hm + natEq ih
-
-/-- The step of a scaled comparison of sums: `S' = S + f`, `T' = T + t`, `S ≤ K T`, `f ≤ K t` give `S' ≤ K T'`. -/
-theorem abel_scale_step {S S' T T' f t K : PTm k} (e₁ : Γ ⊢[PRAAx] S' ≐ S + f) (e₂ : Γ ⊢[PRAAx] T' ≐ T + t)
-    (ih : Γ ⊢[PRAAx] le S (K * T)) (pt : Γ ⊢[PRAAx] le f (K * t)) : Γ ⊢[PRAAx] le S' (K * T') := by
-  have e₁' := natEq e₁; have e₂' := natEq e₂
-  ipra_le sl ih + sl pt with 𝔞 K * e₂' - e₁'
-
 /-- If `f(i, x) ≤ K h(i, y)` for `i < N`, then `Σ_{i<N} f(i, x) ≤ K Σ_{i<N} h(i, y)`. -/
 theorem abel_sum_le_scale (f h : PTm 2) (x y K N : PTm k)
     (hf : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       le (inst2 f (var 0) (Syn.shift x)) (Syn.shift K * inst2 h (var 0) (Syn.shift y)))) :
     Γ ⊢[PRAAx] le (ap2 (sumF f) N x) (K * ap2 (sumF h) N y) := by
-  let P : Fm PTm (k + 1) :=
-    le (ap2 (sumF f) (var 0) (Syn.shift x)) (Syn.shift K * ap2 (sumF h) (var 0) (Syn.shift y))
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · have base : Γ ⊢[PRAAx] le (ap2 (sumF f) zero x) (K * ap2 (sumF h) zero y) :=
-        le_congr (sum_zero f x).eqSymm ((congrMul (.eqRefl K) (sum_zero h y)).eqTrans (mul_zero K)).eqSymm
-          (le_refl zero)
-      first
-      | (simp only [P, subst_le, subst_ap2, PTm.subst_mul, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-         exact base)
-      | (simpa [P] using base)
-    · simp only [P, subst_le, subst_ap2, PTm.subst_mul, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
-      exact abel_scale_step (sum_succ' f (var 0) (Syn.shift x)) (sum_succ' h (var 0) (Syn.shift y)) Prf.hyp1
-        (.impE hf.allOpen.wk.wk Prf.hyp0)
-  simpa [P] using atBound
+  refine le_congr (.eqRefl _) (Foundations.EigenvalueBound.sum_scale h N K y) ?_
+  refine sum_le_params f (Foundations.EigenvalueBound.mB h) x (pairT K y) N (.allI (.impI ?_))
+  rw [shift_pairT]
+  exact le_congr (.eqRefl _)
+    (Foundations.EigenvalueBound.mB_at h (var 0) (Syn.shift K) (Syn.shift y)).eqSymm
+    (.impE hf.allOpen.wk Prf.hyp0)
 
 /-! ## Target 1: antitone weights -/
 
@@ -108,7 +90,7 @@ theorem abel_antitone (a g : PTm 2) (N y : PTm k)
     have hm : (lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) ⊢[PRAAx]
         monus (inst2 g (succ (var 0)) (Syn.shift y)) (inst2 g (var 0) (Syn.shift y)) ≐ zero :=
       .impE hg.allOpen.wk Prf.hyp0
-    exact (congrMul (.eqRefl _) hm).eqTrans (mul_zero _)
+    exact mul_eq_zero_of_right hm
   have p := AbelParts.abel_parts (Γ := Γ) a g N y
   ipra_lc natEq p - natEq hz
 
@@ -128,33 +110,13 @@ theorem telescope_antitone (g : PTm 2) (M y : PTm k)
     (hg : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶
       le (inst2 g (succ (var 0)) (Syn.shift y)) (inst2 g (var 0) (Syn.shift y)))) :
     Γ ⊢[PRAAx] ap2 (sumF (abTB g)) M y + inst2 g M y ≐ inst2 g zero y := by
-  let P : Fm PTm (k + 1) :=
-    ap2 (sumF (abTB g)) (var 0) (Syn.shift y) + inst2 g (var 0) (Syn.shift y) ≐ inst2 g zero (Syn.shift y)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst M) := by
-    refine qfIndUpTo M trivial ?_ ?_
-    · have base : Γ ⊢[PRAAx] ap2 (sumF (abTB g)) zero y + inst2 g zero y ≐ inst2 g zero y :=
-        (congrAdd (sum_zero (abTB g) y) (.eqRefl _)).eqTrans (zero_add _)
-      first
-      | (simp only [P, Fm.subst_eq, PTm.subst_add, subst_ap2, subst_inst2, Syn.subst_var, Syn.inst_zero,
-          Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero]
-         exact base)
-      | (simpa [P] using base)
-    · simp only [P, Fm.subst_eq, PTm.subst_add, subst_ap2, subst_inst2, Syn.subst_var, Syn.repl_zero,
-        subst_repl_shift, ConciseIPRA.PTm.subst_zero]
-      refine .impI ?_
-      let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift M) :: P :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] ap2 (sumF (abTB g)) (var 0) (Syn.shift y) + inst2 g (var 0) (Syn.shift y) ≐
-          inst2 g zero (Syn.shift y) := Prf.hyp1
-      have hm : Δ ⊢[PRAAx] le (inst2 g (succ (var 0)) (Syn.shift y)) (inst2 g (var 0) (Syn.shift y)) :=
-        .impE hg.allOpen.wk.wk Prf.hyp0
-      have s : Δ ⊢[PRAAx] ap2 (sumF (abTB g)) (succ (var 0)) (Syn.shift y) ≐
-          ap2 (sumF (abTB g)) (var 0) (Syn.shift y) +
-            monus (inst2 g (var 0) (Syn.shift y)) (inst2 g (succ (var 0)) (Syn.shift y)) := by
-        have s0 := sum_succ' (Γ := Δ) (abTB g) (var 0) (Syn.shift y)
-        rw [inst2_abTB] at s0
-        exact s0
-      exact abel_tele_step s hm ih
-  simpa [P] using atBound
+  have split : Γ ⊢[PRAAx] ap2 (sumF g) M y ≐
+      ap2 (sumF (abTB g)) M y + ap2 (sumF (shiftBody g)) M y := by
+    refine (sum_congr_bounded g (addBody (abTB g) (shiftBody g)) y y M
+      (.allI (.impI ?_))).eqTrans (sum_add _ _ _ _)
+    rw [inst2_addBody, inst2_abTB, inst2_shiftBody]
+    exact (eq_add_of_le (.impE hg.allOpen.wk Prf.hyp0)).eqTrans (add_comm _ _)
+  ipra_lc -natEq (tele_nat (Γ := Γ) g M y) - natEq split
 
 /-- Target 3 (Abel's inequality): for coefficient bodies `a⁺`, `a⁻` and a weight body `g` antitone up to `N`, if
 `|A⁺(n) − A⁻(n)| ≤ K` for every `n ≤ N`, then `|Σ_{n≤N} a⁺(n) g(n) − Σ_{n≤N} a⁻(n) g(n)| ≤ K · g(0)`. -/
