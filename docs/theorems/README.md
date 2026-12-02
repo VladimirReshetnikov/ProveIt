@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 248 research packages as delivered,
+- [`packages/`](packages/) holds 249 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -69,12 +69,12 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (1848 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (1862 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 1763 results have a proof in their paper.
+- 1777 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
 - 80 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
@@ -83,9 +83,9 @@ them.
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1436 results). The other 332 results
+statement or names its label (1448 results). The other 334 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 256 of them. A
+uses one of the package's imported inputs, and it did for 258 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -225,7 +225,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 110 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 111 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -300,6 +300,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [proveit_boundary_and_capacity_2026-12-01](RESULTS.md#proveit_boundary_and_capacity_2026-12-01) | The minimum spectral prices of hypergraph shares — Exact asymptotic extraction from tagged networks, a cut-oracle algorithm, and strict catalytic thresholds / Logarithmic displacement of a spectral quantile transition — Sharp conditional laws, an exact critical window, and two spectra with different boundary limits | 17 |
 | [proveit_complexity_2026-12-02](RESULTS.md#proveit_complexity_2026-12-02) | Exact quadratic regularization paths with strongly polynomial delay / One return probability retains matrix-multiplication cost — A sharp $`9/8`$ exponent for almost uniform reversible walks with the first two return probabilities fixed | 6 |
 | [proveit_complexity_dec02](RESULTS.md#proveit_complexity_dec02) | Exact Exponents for Block Tensor Networks — and an improved deterministic fine-grained algorithmic bound | 10 |
+| [proveit_complexity_results_2026-12-02](RESULTS.md#proveit_complexity_results_2026-12-02) | Multiplication and inversion beyond the semisimple quotient — A sharp $`49/45`$ law for square-zero radicals, complete complexity profiles, and optimal one-dimensional batching / Degree-constrained spanning forests below the exponential scale — A joint rank and feedback-edge algorithm for dense weighted graphs | 14 |
 | [proveit_three_player_games_and_gaussian_moments_2026-12-01](RESULTS.md#proveit_three_player_games_and_gaussian_moments_2026-12-01) | Gaussian moments with hard normalization — An explicit hierarchy of nearly Gaussian analytic densities, exact moment matching, and a sharp curvature obstruction / The three-player threshold for rational symmetric equilibrium — Cubic arithmetic gates in anonymous common-payoff games | 9 |
 | [quadratic_sparsification_research](RESULTS.md#quadratic_sparsification_research) | Deterministic subexponential approximation and certified energy histograms for dense quadratic Boolean systems | 7 |
 | [quantile_product_research](RESULTS.md#quantile_product_research) | A Truly Subcubic Index for Exact Weighted Quantiles of Pairwise Matrix Sums | 5 |

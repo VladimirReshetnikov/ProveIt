@@ -14582,6 +14582,198 @@ Package notes: [`README.md`](packages/theoretical-computer-science/proveit_compl
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas, 1 remark.</sub>
 
+### proveit_complexity_results_2026-12-02
+
+**Multiplication and inversion beyond the semisimple quotient — A sharp $`49/45`$ law for square-zero radicals, complete complexity profiles, and optimal one-dimensional batching** — [`algebra/paper.tex`](packages/theoretical-computer-science/proveit_complexity_results_2026-12-02/algebra/paper.tex)
+
+**Degree-constrained spanning forests below the exponential scale — A joint rank and feedback-edge algorithm for dense weighted graphs** — [`forests/forest_degree_profiles.tex`](packages/theoretical-computer-science/proveit_complexity_results_2026-12-02/forests/forest_degree_profiles.tex)
+
+Package notes: [`README.txt`](packages/theoretical-computer-science/proveit_complexity_results_2026-12-02/README.txt).
+
+#### `algebra/paper.tex`
+
+**Theorem** (Sharp input-scale quotient budget) · `thm:headline`
+
+> Fix a field $`\mathbb F`$ and accept the inputs of \[sec:inputs\]. For every split square-zero algebra in the structural coordinates of \[sec:model\], with $`D\ge2`$ and $`Q\le D`$,
+>
+> ```math
+> \mathsf C_{\mathrm{mul}}(A)\le C_{\varepsilon,\mathbb F}D^{49/45+\varepsilon}
+>  \qquad\text{for every fixed }\varepsilon\gt 0.
+> ```
+>
+> The exponent $`49/45`$ is optimal. The family $`A_{n^4,n^5}`$ satisfies $`Q\le D`$ and
+>
+> ```math
+> \mathsf C_{\mathrm{mul}}(A_{n^4,n^5})=D^{49/45+o(1)}.
+> ```
+>
+> The constants in the upper bound are independent of the number of blocks, their dimensions, and the radical multiplicities.
+
+*Proof uses an imported input. Sections on batch spectral geometry and complete multiplication profiles; the theorem accepts Input S (exact sum formula) and Input M (rectangular algorithms).*
+
+**Theorem** (Exact repeated-dimension batch formula) · `thm:batch`
+
+> For every field and every finite list $`d_i,r_i\ge1`$,
+>
+> ```math
+> \widetilde{\mathrm R}_\mathbb F\left(\bigoplus_i\langle d_i,d_i,r_i\rangle\right)
+>  =\max_{0\le t\le1}\sum_i d_i^{1+t}r_i^{1-t^2}.
+> ```
+
+**Theorem** (Square-root logarithmic amortization) · `thm:amortization`
+
+> For $`m\ge1`$, $`L\ge1`$, consider nonempty batches of at most $`m`$ tensors $`\langle d_i,d_i,r_i\rangle`$, each with log asymptotic rank at most $`L`$. The supremum of
+>
+> ```math
+> \frac{\sum_i\widetilde{\mathrm R}(\langle d_i,d_i,r_i\rangle)}
+>       {\widetilde{\mathrm R}(\bigoplus_i\langle d_i,d_i,r_i\rangle)}
+> ```
+>
+> is
+>
+> ```math
+> \Theta\bigl(\min\lbrace m,1+\sqrt L\rbrace \bigr),
+> ```
+>
+> with absolute constants, uniformly over fields. The same order holds for exactly $`m`$ tensors, allowing repetitions. If instead all dimensions are at most $`N\ge2`$, the answer is $`\Theta(\min\lbrace m,1+\sqrt{\log N}\rbrace )`$.
+
+**Theorem** (Whole-batch approximation) · `thm:grid`
+
+> For $`L\ge1`$, $`0\lt \varepsilon\le1`$, a grid of $`O(1+\sqrt{L/\varepsilon})`$ values of $`t`$, independent of the batch, approximates the right-hand side of \[eq:batch\] within a factor $`e^\varepsilon`$, provided every individual log rank is at most $`L`$. For sufficiently large $`L`$ and $`64e^{-L/4}\le\varepsilon\le1`$, any fixed set of test prices $`\alpha\in K`$ with this guarantee, even for singleton integer tensors, has $`\Omega(\sqrt{L/\varepsilon})`$ elements.
+
+**Theorem** (Complete asymptotic classification) · `thm:classification`
+
+> For every algebra \[eq:algebra\], without a bound on the number of blocks or summands,
+>
+> ```math
+> \mathcal B(A)\le\widetilde{\mathrm R}_\mathbb F(A)\le Q+B_L+B_R\le3\mathcal B(A).
+> ```
+>
+> For $`D\ge2`$, in the supplied structural coordinates,
+>
+> ```math
+> c\,\mathcal B(A)\le\mathsf C_{\mathrm{mul}}(A)
+>  \le C_{\varepsilon,\mathbb F}\mathcal B(A)D^\varepsilon
+>  \qquad(\varepsilon\gt 0).
+> ```
+>
+> Equivalently, every growing family has $`\mathsf C_{\mathrm{mul}}(A)=\mathcal B(A)D^{o(1)}`$. The explicit nonvariational profile satisfies
+>
+> ```math
+> \mathcal B(A)\le\mathcal H(A)\le
+>  C\sqrt{\log(2D)}\,\mathcal B(A),
+> ```
+>
+> and also gives the valid bounds
+>
+> ```math
+> \frac{c\mathcal H(A)}{\sqrt{\log(2D)}}\le\mathsf C_{\mathrm{mul}}(A)
+>  \le C_{\varepsilon,\mathbb F}\mathcal H(A)D^\varepsilon.
+> ```
+
+**Theorem** (Complete sharp frontier) · `thm:frontier`
+
+> For $`D\ge2`$, put $`q=\log Q/\log D`$. Then $`0\le q\le9/8`$, and
+>
+> ```math
+> \Psi(q)=1+\frac{4q^2}{9(9-4q)}
+> ```
+>
+> satisfies
+>
+> ```math
+> \mathcal B(A)\le2D^{\Psi(q)},\qquad
+>  \widetilde{\mathrm R}_\mathbb F(A)\le5D^{\Psi(q)},\qquad
+>  \mathsf C_{\mathrm{mul}}(A)\le C_{\varepsilon,\mathbb F}D^{\Psi(q)+\varepsilon}.
+> ```
+>
+> For every $`q_0\in[0,9/8]`$ there is a family with
+>
+> ```math
+> \log_D Q\longrightarrow q_0,\qquad
+>  \mathsf C_{\mathrm{mul}}(A)=D^{\Psi(q_0)+o(1)},\qquad
+>  \widetilde{\mathrm R}_\mathbb F(A)=D^{\Psi(q_0)+o(1)}.
+> ```
+>
+> For rational $`q_0`$, clearing denominators gives explicit integer-power dimension formulas.
+
+*Proof uses an imported input. Section "Complete profiles for multiplication" proves the frontier; uses the accepted Inputs S and M.*
+
+**Theorem** (Multiplication–inversion equivalence) · `thm:inverse`
+
+> For every split square-zero algebra in the stated coordinates,
+>
+> ```math
+> c\,\mathcal B(A)\le\mathsf C_{\mathrm{inv}}(A)\le
+>  C_{\varepsilon,\mathbb F}\mathcal B(A)D^\varepsilon\qquad(\varepsilon\gt 0).
+> ```
+>
+> Thus multiplication and inversion have the same exponent on every growing family. In particular $`\Psi(q)`$ is also the sharp worst-case frontier for inversion, and $`49/45`$ is optimal when $`Q\le D`$. The result includes characteristic two.
+
+<sub>Also in `algebra/paper.tex`, not listed: 3 lemmas, 1 remark.</sub>
+
+#### `forests/forest_degree_profiles.tex`
+
+**Theorem** (Joint rank and feedback-edge bound) · `thm:main`
+
+> Assume Accepted Input \[inp:clique\]. One uniform deterministic algorithm computes the reduced rational $`Z(A,w)`$ in
+>
+> ```math
+> (L+1)^{O(1)}\,2^{O(\mathfrak f(\beta))}\,\mathcal D(n,r)^{O(1)}
+> ```
+>
+> bit operations. The constants are absolute once the imported algorithm is fixed; they do not depend on $`r`$, degrees, signs, or coefficient bit lengths. The actual rank of $`UV^{\mathsf T}`$ may replace the supplied width after polynomial-time exact linear algebra.
+
+**Theorem** (Unconditional structural algorithm) · `thm:uncond`
+
+> Without Accepted Input \[inp:clique\], the same quantity has deterministic exact bit complexity
+>
+> ```math
+> (L+1)^{O(1)}\,2^{O(\beta)}\,\mathcal D(n,r)^{O(1)}.
+> ```
+>
+> In particular every fixed-rank correction of an arbitrary forest support admits polynomial-time exact counting.
+
+**Corollary** (Dense subexponential regime) · `cor:regime`
+
+> For polynomial input length, $`\beta=O(n)`$ and $`r=o(n)`$ imply $`2^{o(n)}`$ exact bit complexity under the accepted input. More generally, $`\beta=o(n\sqrt{\log n})`$ and $`r=o(n)`$ suffice. For fixed rank, $`\beta=O(\log(n+2)\sqrt{\log\log(n+4)})`$ gives polynomial time.
+
+**Corollary** (Arbitrary degree lists on dense graphs) · `cor:trees`
+
+> Theorems \[thm:main\] and \[thm:uncond\] count exactly all spanning trees of a symmetric sparse-plus-low-rank matrix satisfying arbitrary vertex-specific degree lists, with arbitrary rational local degree weights. They also count rooted forests with prescribed allowable root statuses and degree lists.
+>
+> In particular, if $`F`$ is any undirected forest, the exact number of degree-constrained spanning trees in $`K_n\setminus E(F)`$ is computable in polynomial time without the imported input. The same is true of the complete leaf-count histogram.
+
+**Proposition** (Exact identity) · `prop:identity`
+
+> One has $`Z(A,w)=\mathcal F(P)`$. The total degree of $`P`$ in each of the two blocks $`z,y`$ is at most $`n`$. There are at most $`\mathcal D(n,r)^2`$ minor pairs in \[eq:master\].
+
+**Corollary** (Complete polynomially bounded profiles) · `cor:profiles`
+
+> Let each vertex have an integer statistic $`a_i(o,d)\in[0,P]`$, explicitly supplied, where $`P`$ is polynomial in $`L`$. The complete polynomial
+>
+> ```math
+> \sum_F\left(\prod_{ij\in F}A_{ij}\right)
+>  \prod_i w_i(o_i,d_i)\,
+>  X^{\sum_i a_i(o_i,d_i)}
+> ```
+>
+> is computable with the bound \[eq:time\], or \[eq:uncond\], and polynomial additional overhead. A fixed number of statistics has the same property when the product of their ranges is polynomial. In particular all leaf counts, all root counts, and their joint profile are available within the same exponential factor.
+
+**Corollary** (Every individual edge participation weight) · `cor:edge`
+
+> Within the same asymptotic bounds one can compute, for every $`i\ne j`$,
+>
+> ```math
+> Z_{ij}=\sum_{F:\,i\to j\in F}
+>  \left(\prod_{ab\in F}A_{ab}\right)
+>  \prod_v w_v(o_v,d_v).
+> ```
+>
+> If all forest weights are nonnegative and $`Z\gt 0`$, the exact marginal probabilities are $`Z_{ij}/Z`$. Individual root and degree marginals are also available by polynomially many local table restrictions.
+
+<sub>Also in `forests/forest_degree_profiles.tex`, not listed: 1 accepted input, 8 lemmas, 2 remarks.</sub>
+
 ### proveit_three_player_games_and_gaussian_moments_2026-12-01
 
 **Gaussian moments with hard normalization — An explicit hierarchy of nearly Gaussian analytic densities, exact moment matching, and a sharp curvature obstruction** — [`isotropic_normalization/gaussian_moment_hierarchy.tex`](packages/theoretical-computer-science/proveit_three_player_games_and_gaussian_moments_2026-12-01/isotropic_normalization/gaussian_moment_hierarchy.tex)
