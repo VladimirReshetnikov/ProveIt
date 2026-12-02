@@ -1,7 +1,25 @@
-import IPRADerivations.AnalyticNumberTheory.SigmaMult
+import IPRADerivations.AnalyticNumberTheory.DivisorFactor
 import IPRADerivations.AnalyticNumberTheory.PlusPower
 
-/-! Arithmetic for splitting divisor sums at a prime. -/
+/-! Definitions of the ordinary divisor sum and arithmetic for splitting weighted divisor sums at a prime. -/
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.SigmaMult
+
+open_ipra exports
+
+variable {n : ℕ}
+
+/-- `[d ∣ K] d` over `0 = d`, `1 = K`. -/
+def sB : PTm 2 := eqb (rem (var 1) (var 0)) zero * var 0
+
+/-- `σ(K) = Σ_{d<K+1} [d ∣ K] d`. -/
+abbrev sig (K : PTm n) : PTm n := ap2 (sumF sB) (succ K) K
+
+theorem inst2_sB (d K : PTm n) : inst2 sB d K = eqb (rem K d) zero * d := by simp [inst2, sB]
+
+theorem inst2_v0 {k : ℕ} (i z : PTm k) : inst2 (var 0 : PTm 2) i z = i := by simp [inst2]
+
+end LeanProofs.IPRA.AnalyticNumberTheory.SigmaMult
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.SigmaPrimePower
 

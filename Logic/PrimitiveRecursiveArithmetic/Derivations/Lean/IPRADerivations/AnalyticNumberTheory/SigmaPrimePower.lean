@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.SigmaR
+import IPRADerivations.AnalyticNumberTheory.SigmaMult
 
 /-!
 # `σ` at a prime power (`robin_ipra_research_2026-11-19`)
