@@ -30,24 +30,6 @@ open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
-/-! ## The two cases of a step -/
-
-theorem step_zero {p e a S : PTm k} (h0 : Γ ⊢[PRAAx] chg p e a S ≐ zero) :
-    Γ ⊢[PRAAx] (rOf (stepS p e a S) ≐ rOf S) ⋏ (dOf (stepS p e a S) ≐ dOf S) := by
-  have hχe : Γ ⊢[PRAAx] chg p e a S * e ≐ zero := (congrMul h0 (.eqRefl _)).eqTrans (zero_mul _)
-  refine .andI ((r_mk _ _ _).eqTrans ((congrMonus (.eqRefl _) hχe).eqTrans (monus_zero _))) ?_
-  exact (d_mk _ _ _).eqTrans ((congrAdd ((congrMul h0 (.eqRefl _)).eqTrans (zero_mul _))
-    ((congrMul ((congrMonus (.eqRefl _) h0).eqTrans (monus_zero _)) (.eqRefl _)).eqTrans (one_mul _))).eqTrans
-    (zero_add _))
-
-theorem step_one {p e a S : PTm k} (h1 : Γ ⊢[PRAAx] chg p e a S ≐ succ zero) :
-    Γ ⊢[PRAAx] (rOf (stepS p e a S) ≐ monus (rOf S) e) ⋏ (dOf (stepS p e a S) ≐ qS p e a S) := by
-  have hχe : Γ ⊢[PRAAx] chg p e a S * e ≐ e := (congrMul h1 (.eqRefl _)).eqTrans (one_mul _)
-  refine .andI ((r_mk _ _ _).eqTrans (congrMonus (.eqRefl _) hχe)) ?_
-  exact (d_mk _ _ _).eqTrans ((congrAdd ((congrMul h1 (.eqRefl _)).eqTrans (one_mul _))
-    ((congrMul ((congrMonus (.eqRefl _) h1).eqTrans (monus_self _)) (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
-    (add_zero _))
-
 /-- The divisor bit of a fixed label is a function of the residual. -/
 theorem divR_congr {p e a r r' D D' : PTm k} (hr : Γ ⊢[PRAAx] r ≐ r') (hD : Γ ⊢[PRAAx] D ≐ D') :
     Γ ⊢[PRAAx] app PacketPolynomial.divides (five p e a r D) ≐ app PacketPolynomial.divides (five p e a r' D') := by
@@ -68,18 +50,15 @@ abbrev survInv (p d₀ e₀ a₀ S : PTm k) : Fm PTm k :=
 theorem subst_survInv {m : Nat} (σ : Fin k → PTm m) (p d₀ e₀ a₀ S : PTm k) :
     (survInv p d₀ e₀ a₀ S).subst σ =
       survInv (Syn.subst σ p) (Syn.subst σ d₀) (Syn.subst σ e₀) (Syn.subst σ a₀) (Syn.subst σ S) := by
-  simp only [survInv, accInv, rOf, dOf, cOf, Fm.subst_and, Fm.subst_eq, subst_lt, PTm.subst_add, subst_app5,
-    subst_fstT, subst_sndT, pw, subst_ap2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  simp only [survInv, Fm.subst_and, ↓subst_accInv, Fm.subst_eq, subst_app5, rOf, dOf,
+    subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
 theorem survInv_congr {p d₀ e₀ a₀ S S' : PTm k} (h : Γ ⊢[PRAAx] S ≐ S')
     (hi : Γ ⊢[PRAAx] survInv p d₀ e₀ a₀ S) : Γ ⊢[PRAAx] survInv p d₀ e₀ a₀ S' := by
-  have hr : Γ ⊢[PRAAx] rOf S ≐ rOf S' := congrFstT (congrFstT h)
-  have hd : Γ ⊢[PRAAx] dOf S ≐ dOf S' := congrSndT (congrFstT h)
-  have hc : Γ ⊢[PRAAx] cOf S ≐ cOf S' := congrSndT h
-  have hacc := Prf.andE₁ hi
-  refine .andI (.andI ((congrAdd hr hc).eqSymm.eqTrans (Prf.andE₁ hacc)) ?_) ?_
-  · exact lt_congr hd (congrAp2 powF hr (.eqRefl p)) (Prf.andE₂ hacc)
-  · exact (divR_congr hr hd).eqSymm.eqTrans (Prf.andE₂ hi)
+  let P := survInv (Syn.shift p) (Syn.shift d₀) (Syn.shift e₀) (Syn.shift a₀) (var 0)
+  have hS : Γ ⊢[PRAAx] P.subst (Syn.inst S) := by
+    simpa only [P, subst_survInv, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hi
+  simpa only [P, subst_survInv, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using Prf.eqSubst1 P h hS
 
 /-! ## One step -/
 
@@ -101,22 +80,13 @@ theorem surv_step {p e a e₀ a₀ d₀ S : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 
   · -- `χ = 1`: `G = (e, a)` is accepted and divides the residual; pass `L` through the quotient.
     let Δ : List (Fm PTm k) := (chg p e a S ≐ succ zero) :: Γ
     have h1 : Δ ⊢[PRAAx] chg p e a S ≐ succ zero := Prf.hyp0
-    have h1' : Δ ⊢[PRAAx] le (succ zero) (chg p e a S) := le_congr (.eqRefl _) h1.eqSymm (le_refl _)
-    have hdivG : Δ ⊢[PRAAx] app PacketPolynomial.divides (five p e a (rOf S) (dOf S)) ≐ succ zero :=
-      right_eq_one (divides_le_one _ _ _ _ _) h1'
-    have hirrG : Δ ⊢[PRAAx] le (succ zero) (app PacketPolynomial.irred (three p e a)) := one_le_left h1'
+    have hG := labelBit_accepts h1
     have hs := step_one h1
-    have ht := divides_transfer hp2.wk hpc.wk ha₀.wk ha.wk hD.wk he₀.wk hirr₀.wk hirrG hdist.wk hdivG hL.wk
+    have ht := divides_transfer hp2.wk hpc.wk ha₀.wk ha.wk hD.wk he₀.wk hirr₀.wk (Prf.andE₁ hG) hdist.wk (Prf.andE₂ hG) hL.wk
       (le_refl (succ (rOf S) + succ (rOf S) + succ (rOf S)))
     exact (divR_congr (Prf.andE₁ hs) (Prf.andE₂ hs)).eqTrans ht
 
 /-! ## Shifted hypotheses -/
-
-theorem shift_prime {p : PTm k} (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p)) :
-    Γ.map Fm.shift ⊢[PRAAx] le (succ zero) (ap1 primeCode (Syn.shift p)) := by
-  have h := Order.shift_le hpc
-  rw [shf_ap1, shift_succ'', shf_zero] at h
-  exact h
 
 theorem shift_irred {p e a : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (app PacketPolynomial.irred (three p e a))) :
     Γ.map Fm.shift ⊢[PRAAx] le (succ zero)
@@ -155,9 +125,8 @@ theorem surv_inner {p e S₀ A e₀ a₀ d₀ : PTm k} (hp2 : Γ ⊢[PRAAx] le (
     have hs := surv_step (shift_two_le hp2).wk.wk (shift_prime hpc).wk.wk ha (shift_lt_pw ha₀).wk.wk
       (Order.shift_one_le he₀).wk.wk (shift_irred hirr₀).wk.wk hdΔ ih
     exact survInv_congr (in_succ _ _ _ _).eqSymm hs
-  have h := qfIndAtMost (P := P) (le_refl A) hP base step
-  simp only [P, sh, subst_survInv, subst_inAt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
-  exact h
+  simpa only [P, sh, subst_survInv, subst_inAt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+    using qfIndAtMost (P := P) (le_refl A) hP base step
 
 /-! ## The whole scan up to the label -/
 
@@ -176,10 +145,8 @@ theorem surv_outer {p d w t₀ a₀ : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
   have base : Γ ⊢[PRAAx] Q.subst (Syn.inst zero) := by
     simp only [Q, sh, subst_survInv, subst_outAt, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero,
       Syn.subst_inst_shift]
-    refine survInv_congr (out_zero p d w).eqSymm ?_
-    refine .andI (.andI ((congrAdd (r_mk _ _ _) (c_mk _ _ _)).eqTrans (add_zero _)) ?_) ?_
-    · exact lt_congr (d_mk _ _ _).eqSymm (congrAp2 powF (r_mk _ _ _).eqSymm (.eqRefl p)) hw
-    · exact (divR_congr (r_mk _ _ _) (d_mk _ _ _)).eqTrans hdivF
+    exact survInv_congr (out_zero p d w).eqSymm
+      (.andI (acc_start hw) ((divR_congr (r_mk _ _ _) (d_mk _ _ _)).eqTrans hdivF))
   -- A whole degree `t + 1 < t₀ + 1` passes: its labels have the wrong degree.
   have step : Q :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift t₀) ⟶ Q.subst (Syn.repl (succ (var 0))) := by
     simp only [Q, sh, subst_survInv, subst_outAt, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero,
@@ -212,9 +179,7 @@ theorem surv_outer {p d w t₀ a₀ : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
   have hd₀ : (lt (var 0) (Syn.shift a₀) :: Γ.map Fm.shift) ⊢[PRAAx]
       neg ((Syn.shift (succ t₀) ≐ Syn.shift (succ t₀)) ⋏ (Syn.shift a₀ ≐ var 0)) := by
     refine .impI ?_
-    have hc : (((Syn.shift (succ t₀) ≐ Syn.shift (succ t₀)) ⋏ (Syn.shift a₀ ≐ var 0)) ::
-        lt (var 0) (Syn.shift a₀) :: Γ.map Fm.shift) ⊢[PRAAx] Syn.shift a₀ ≐ var 0 := Prf.andE₂ Prf.hyp0
-    exact not_succ_le_self _ _ (le_congr (.eqRefl _) hc Prf.hyp1)
+    exact .impE (Common.ne_of_lt Prf.hyp1) (Prf.andE₂ Prf.hyp0).eqSymm
   exact surv_inner hp2 hpc (le_of_lt ha₀) ha₀ he₀ hirr₀ hd₀ hT
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

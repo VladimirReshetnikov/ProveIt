@@ -81,9 +81,14 @@ theorem readPrimeCode (p : PTm k) :
   readMul (readLeB (readNum _ _) (readVar _ _))
     (readAgg .everyBit "i" primeBody (readSub (readVar _ _) (readNum _ _)))
 
+/-- The scan row of the prime test, for any one-entry environment. -/
+theorem readPrimeRow (i : PTm k) (w : Fin 1 → PTm k) :
+    Γ ⊢[PRAAx] bodyAt primeBody i w ≐ zbit (zbit (pmod (w 0) (i + num 2))) :=
+  readEqB (readEqB (readModE (readVar _ _) (readAdd (readVar _ _) (readNum _ _))) (readNum _ _)) (readNum _ _)
+
 theorem readPrimeBody (i p : PTm k) :
     Γ ⊢[PRAAx] bodyAt primeBody i ![p] ≐ zbit (zbit (pmod p (i + num 2))) :=
-  readEqB (readEqB (readModE (readVar _ _) (readAdd (readVar _ _) (readNum _ _))) (readNum _ _)) (readNum _ _)
+  readPrimeRow i ![p]
 
 /-- A positive row: the tested remainder is not `0`. -/
 theorem zbit_ne {x : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (zbit (zbit x))) : Γ ⊢[PRAAx] neg (x ≐ num 0) := by
@@ -95,11 +100,8 @@ theorem test_facts {p : PTm k} (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCod
     Γ ⊢[PRAAx] le (num 2) p ⋏ (aggAt .everyBit primeBody (monus p (num 2)) ![p] ≐ succ zero) := by
   have hprod := le_congr (.eqRefl _) (readPrimeCode p) hpc
   have h2 : Γ ⊢[PRAAx] le (num 2) p := by
-    have hl := one_le_left hprod
-    refine .orE (zero_or_succ (monus (num 2) p)) Prf.hyp0 ?_
-    have hz : ((monus (num 2) p ≐ succ (pred (monus (num 2) p))) :: Γ) ⊢[PRAAx] leBit (num 2) p ≐ zero :=
-      (congrMonus (.eqRefl _) Prf.hyp0).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))
-    exact lt_zero_absurd _ (le_congr (.eqRefl _) hz hl.wk)
+    refine .orE (lt_or_le p (num 2)) ?_ Prf.hyp0
+    exact lt_zero_absurd _ (le_congr (.eqRefl _) (leBit_of_lt Prf.hyp0) (one_le_left hprod).wk)
   exact .andI h2 (le_antisymm (every_le_one _ _ _) (one_le_right hprod))
 
 /-- A positive test excludes each divisor `2 ≤ d < p`. -/
@@ -122,14 +124,14 @@ theorem no_div_of_test {p d : PTm k} (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 pr
 
 theorem shf_ap1 (f : PR 1) (a : PTm k) : Syn.shift (ap1 f a) = ap1 f (Syn.shift a) := subst_ap1 _ _ _
 
+theorem shift_prime {p : PTm k} (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p)) :
+    Γ.map Fm.shift ⊢[PRAAx] le (succ zero) (ap1 primeCode (Syn.shift p)) := by
+  simpa only [shf_ap1] using Order.shift_one_le hpc
+
 /-- The packet's positive prime test gives the library's `prime`. -/
 theorem prime_of_test {p : PTm k} (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p)) :
     Γ ⊢[PRAAx] Primes.prime p := by
-  have hpcs : Γ.map Fm.shift ⊢[PRAAx] le (succ zero) (ap1 primeCode (Syn.shift p)) := by
-    have h := Order.shift_one_le hpc
-    rw [shf_ap1] at h
-    exact h
   refine .andI (Prf.andE₁ (test_facts hpc)) (.allI (.impI (.impI ?_)))
-  exact no_div_of_test hpcs.wk.wk Prf.hyp1 Prf.hyp0
+  exact no_div_of_test (shift_prime hpc).wk.wk Prf.hyp1 Prf.hyp0
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

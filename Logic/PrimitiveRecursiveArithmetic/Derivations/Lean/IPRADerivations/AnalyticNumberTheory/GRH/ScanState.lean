@@ -70,10 +70,22 @@ theorem divides_le_one (p e a d w : PTm k) :
   le_congr (readDivides _).eqSymm (one_mul _)
     (Common.mul_le_mul (leBit_le_one _ _) (some_le_one _ _ _))
 
+/-- The test that a label is irreducible and divides the word. -/
+abbrev labelBit (p e a d w : PTm k) : PTm k :=
+  app PacketPolynomial.irred (three p e a) * app PacketPolynomial.divides (five p e a d w)
+
+theorem labelBit_le_one (p e a d w : PTm k) : Γ ⊢[PRAAx] le (labelBit p e a d w) (succ zero) :=
+  le_congr (.eqRefl _) (one_mul _) (Common.mul_le_mul (irred_le_one _ _ _) (divides_le_one _ _ _ _ _))
+
 /-- A product of two bits that is at least `1` makes the second factor `1`. -/
 theorem right_eq_one {x y : PTm k} (hy : Γ ⊢[PRAAx] le y (succ zero))
     (h : Γ ⊢[PRAAx] le (succ zero) (x * y)) : Γ ⊢[PRAAx] y ≐ succ zero :=
   le_antisymm hy (one_le_right h)
+
+theorem labelBit_accepts {p e a d w : PTm k} (h : Γ ⊢[PRAAx] labelBit p e a d w ≐ succ zero) :
+    Γ ⊢[PRAAx] le (succ zero) (app PacketPolynomial.irred (three p e a)) ⋏
+      (app PacketPolynomial.divides (five p e a d w) ≐ succ zero) :=
+  .andI (one_le_left (one_le_of_eq_one h)) (right_eq_one (divides_le_one _ _ _ _ _) (one_le_of_eq_one h))
 
 /-- A bit is `0` or `1`. -/
 theorem bit_cases {x : PTm k} (h : Γ ⊢[PRAAx] le x (succ zero)) :
@@ -97,7 +109,7 @@ theorem c_mk (r D c : PTm k) : Γ ⊢[PRAAx] cOf (mkS r D c) ≐ c := snd_pair _
 
 /-- The charge bit of the label `(e, a)` on the state `S`. -/
 abbrev chg (p e a S : PTm k) : PTm k :=
-  app PacketPolynomial.irred (three p e a) * app PacketPolynomial.divides (five p e a (rOf S) (dOf S))
+  labelBit p e a (rOf S) (dOf S)
 
 /-- The packet's quotient of the residual by the label. -/
 abbrev qS (p e a S : PTm k) : PTm k := quotWord (five p e a (rOf S) (dOf S))
@@ -109,7 +121,23 @@ abbrev stepS (p e a S : PTm k) : PTm k :=
     (cOf S + chg p e a S * e)
 
 theorem chg_le_one (p e a S : PTm k) : Γ ⊢[PRAAx] le (chg p e a S) (succ zero) :=
-  le_congr (.eqRefl _) (one_mul _) (Common.mul_le_mul (irred_le_one _ _ _) (divides_le_one _ _ _ _ _))
+  labelBit_le_one _ _ _ _ _
+
+theorem step_zero {p e a S : PTm k} (h0 : Γ ⊢[PRAAx] chg p e a S ≐ zero) :
+    Γ ⊢[PRAAx] (rOf (stepS p e a S) ≐ rOf S) ⋏ (dOf (stepS p e a S) ≐ dOf S) := by
+  have hχe : Γ ⊢[PRAAx] chg p e a S * e ≐ zero := (congrMul h0 (.eqRefl _)).eqTrans (zero_mul _)
+  refine .andI ((r_mk _ _ _).eqTrans ((congrMonus (.eqRefl _) hχe).eqTrans (monus_zero _))) ?_
+  exact (d_mk _ _ _).eqTrans ((congrAdd ((congrMul h0 (.eqRefl _)).eqTrans (zero_mul _))
+    ((congrMul ((congrMonus (.eqRefl _) h0).eqTrans (monus_zero _)) (.eqRefl _)).eqTrans (one_mul _))).eqTrans
+    (zero_add _))
+
+theorem step_one {p e a S : PTm k} (h1 : Γ ⊢[PRAAx] chg p e a S ≐ succ zero) :
+    Γ ⊢[PRAAx] (rOf (stepS p e a S) ≐ monus (rOf S) e) ⋏ (dOf (stepS p e a S) ≐ qS p e a S) := by
+  have hχe : Γ ⊢[PRAAx] chg p e a S * e ≐ e := (congrMul h1 (.eqRefl _)).eqTrans (one_mul _)
+  refine .andI ((r_mk _ _ _).eqTrans (congrMonus (.eqRefl _) hχe)) ?_
+  exact (d_mk _ _ _).eqTrans ((congrAdd ((congrMul h1 (.eqRefl _)).eqTrans (one_mul _))
+    ((congrMul ((congrMonus (.eqRefl _) h1).eqTrans (monus_self _)) (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
+    (add_zero _))
 
 /-! ## Substitution -/
 
@@ -152,7 +180,7 @@ theorem subst_quotWord {m : Nat} (σ : Fin k → PTm m) (p e a d w : PTm k) :
 theorem subst_stepS {m : Nat} (σ : Fin k → PTm m) (p e a S : PTm k) :
     Syn.subst σ (stepS p e a S) =
       stepS (Syn.subst σ p) (Syn.subst σ e) (Syn.subst σ a) (Syn.subst σ S) := by
-  simp only [stepS, mkS, chg, qS, rOf, dOf, cOf, subst_pairT, subst_fstT, subst_sndT, PTm.subst_add,
+  simp only [stepS, mkS, chg, labelBit, qS, rOf, dOf, cOf, subst_pairT, subst_fstT, subst_sndT, PTm.subst_add,
     PTm.subst_mul, PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, subst_app3,
     subst_app5, subst_quotWord]
 
@@ -227,6 +255,19 @@ theorem subst_accInv {m : Nat} (σ : Fin k → PTm m) (p d₀ S : PTm k) :
   simp only [accInv, rOf, dOf, cOf, Fm.subst_and, Fm.subst_eq, subst_lt, PTm.subst_add, subst_fstT, subst_sndT,
     pw, subst_ap2]
 
+theorem acc_congr {p d₀ S S' : PTm k} (h : Γ ⊢[PRAAx] S ≐ S') (hi : Γ ⊢[PRAAx] accInv p d₀ S) :
+    Γ ⊢[PRAAx] accInv p d₀ S' := by
+  let P := accInv (Syn.shift p) (Syn.shift d₀) (var 0)
+  have hS : Γ ⊢[PRAAx] P.subst (Syn.inst S) := by
+    simpa only [P, subst_accInv, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hi
+  simpa only [P, subst_accInv, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using Prf.eqSubst1 P h hS
+
+/-- The input word with zero charge has the accounting invariant. -/
+theorem acc_start {p d w : PTm k} (hw : Γ ⊢[PRAAx] lt w (pw p d)) :
+    Γ ⊢[PRAAx] accInv p d (mkS d w zero) :=
+  .andI ((congrAdd (r_mk _ _ _) (c_mk _ _ _)).eqTrans (add_zero _))
+    (lt_congr (d_mk _ _ _).eqSymm (congrAp2 powF (r_mk _ _ _).eqSymm (.eqRefl p)) hw)
+
 /-- One step keeps the invariant, never lowers the charge, and charges `e` exactly when `χ = 1`. -/
 theorem acc_step {p e a S d₀ : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PRAAx] lt a (pw p e))
     (hinv : Γ ⊢[PRAAx] accInv p d₀ S) :
@@ -241,12 +282,9 @@ theorem acc_step {p e a S d₀ : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha :
     let Δ : List (Fm PTm k) := (chg p e a S ≐ zero) :: Γ
     have h0 : Δ ⊢[PRAAx] chg p e a S ≐ zero := Prf.hyp0
     have hχe : Δ ⊢[PRAAx] chg p e a S * e ≐ zero := (congrMul h0 (.eqRefl _)).eqTrans (zero_mul _)
-    have hr : Δ ⊢[PRAAx] rOf (stepS p e a S) ≐ rOf S :=
-      (r_mk _ _ _).eqTrans ((congrMonus (.eqRefl _) hχe).eqTrans (monus_zero _))
-    have hd : Δ ⊢[PRAAx] dOf (stepS p e a S) ≐ dOf S :=
-      (d_mk _ _ _).eqTrans ((congrAdd ((congrMul h0 (.eqRefl _)).eqTrans (zero_mul _))
-        ((congrMul ((congrMonus (.eqRefl _) h0).eqTrans (monus_zero _)) (.eqRefl _)).eqTrans (one_mul _))).eqTrans
-        (zero_add _))
+    have hs := step_zero h0
+    have hr := Prf.andE₁ hs
+    have hd := Prf.andE₂ hs
     have hc : Δ ⊢[PRAAx] cOf (stepS p e a S) ≐ cOf S :=
       hc'.wk.eqTrans ((congrAdd (.eqRefl _) hχe).eqTrans (add_zero _))
     refine .andI ((congrAdd hr hc).eqTrans hrc.wk) ?_
@@ -254,18 +292,13 @@ theorem acc_step {p e a S d₀ : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha :
   · -- `χ = 1`: the label divides the residual, and the step divides it out.
     let Δ : List (Fm PTm k) := (chg p e a S ≐ succ zero) :: Γ
     have h1 : Δ ⊢[PRAAx] chg p e a S ≐ succ zero := Prf.hyp0
-    have hdiv : Δ ⊢[PRAAx] app PacketPolynomial.divides (five p e a (rOf S) (dOf S)) ≐ succ zero :=
-      right_eq_one (divides_le_one _ _ _ _ _) (le_congr (.eqRefl _) h1.eqSymm (le_refl _))
-    have w := word_of_divides hp2.wk ha.wk hD.wk hdiv
+    have w := word_of_divides hp2.wk ha.wk hD.wk (Prf.andE₂ (labelBit_accepts h1))
     have her : Δ ⊢[PRAAx] le e (rOf S) := Prf.andE₁ w
     have hq : Δ ⊢[PRAAx] lt (qS p e a S) (pw p (monus (rOf S) e)) := Prf.andE₁ (Prf.andE₂ w)
     have hχe : Δ ⊢[PRAAx] chg p e a S * e ≐ e := (congrMul h1 (.eqRefl _)).eqTrans (one_mul _)
-    have hr : Δ ⊢[PRAAx] rOf (stepS p e a S) ≐ monus (rOf S) e :=
-      (r_mk _ _ _).eqTrans (congrMonus (.eqRefl _) hχe)
-    have hd : Δ ⊢[PRAAx] dOf (stepS p e a S) ≐ qS p e a S :=
-      (d_mk _ _ _).eqTrans ((congrAdd ((congrMul h1 (.eqRefl _)).eqTrans (one_mul _))
-        ((congrMul ((congrMonus (.eqRefl _) h1).eqTrans (monus_self _)) (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
-        (add_zero _))
+    have hs := step_one h1
+    have hr := Prf.andE₁ hs
+    have hd := Prf.andE₂ hs
     have hc : Δ ⊢[PRAAx] cOf (stepS p e a S) ≐ cOf S + e :=
       hc'.wk.eqTrans (congrAdd (.eqRefl _) hχe)
     have e₂ := eq_add_of_le her

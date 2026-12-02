@@ -46,8 +46,7 @@ abbrev fsInner : E ["a", "t", "p", "k", "d", "w"] :=
   call PacketPolynomial.divides [v "p", v "t" + 1, v "a", v "d", v "w"]
 
 abbrev innerVal (V : Fin 5 → PTm k) (a : PTm k) : PTm k :=
-  app PacketPolynomial.irred (three (V 1) (V 0 + num 1) a) *
-    app PacketPolynomial.divides (five (V 1) (V 0 + num 1) a (V 3) (V 4))
+  labelBit (V 1) (V 0 + num 1) a (V 3) (V 4)
 
 theorem readFsInner (a : PTm k) (V : Fin 5 → PTm k) : Γ ⊢[PRAAx] bodyAt fsInner a V ≐ innerVal V a :=
   readMul (readCall3 _ (readVar _ _) (readAdd (readVar _ _) (readNum _ _)) (readVar _ _))
@@ -100,16 +99,6 @@ theorem fs_term_le (t : PTm k) (W : Fin 4 → PTm k) :
     le_congr (.eqRefl _) (one_mul _) (Common.mul_le_mul (leBit_le_one _ _) (leBit_le_one _ _))
   exact le_congr (.eqRefl _) (congrMul ((one_mul _).eqTrans hs1.eqSymm) hagg)
     (Common.mul_le_mul (Common.mul_le_mul hM (le_refl _)) (le_refl _))
-
-/-! ## Congruence of the accounting -/
-
-theorem acc_congr {p d₀ S S' : PTm k} (h : Γ ⊢[PRAAx] S ≐ S') (hi : Γ ⊢[PRAAx] accInv p d₀ S) :
-    Γ ⊢[PRAAx] accInv p d₀ S' := by
-  have hr : Γ ⊢[PRAAx] rOf S ≐ rOf S' := congrFstT (congrFstT h)
-  have hd : Γ ⊢[PRAAx] dOf S ≐ dOf S' := congrSndT (congrFstT h)
-  have hc : Γ ⊢[PRAAx] cOf S ≐ cOf S' := congrSndT h
-  exact .andI ((congrAdd hr hc).eqSymm.eqTrans (Prf.andE₁ hi))
-    (lt_congr hd (congrAp2 powF hr (.eqRefl p)) (Prf.andE₂ hi))
 
 theorem subst_four_fun {m : Nat} (σ : Fin k → PTm m) (a b c d : PTm k) :
     (fun i => Syn.subst σ (four a b c d i)) =
@@ -170,44 +159,29 @@ theorem budget_inner {W : Fin 4 → PTm k} {t A : PTm k} (hp2 : Γ ⊢[PRAAx] le
         aggAt .total fsInner (var 0) ws + innerVal ws (var 0) :=
       (agg_sum_succ fsInner (var 0) ws).eqTrans (congrAdd (.eqRefl _) (readFsInner (var 0) ws))
     have hs1 : Δ ⊢[PRAAx] succ (sh t) ≐ sh t + num 1 := succ_eq_add_one' (.eqRefl _)
-    have hτ : Δ ⊢[PRAAx] innerVal ws (var 0) ≐
-        app PacketPolynomial.irred (three (sh (W 0)) (succ (sh t)) (var 0)) *
-          app PacketPolynomial.divides (five (sh (W 0)) (succ (sh t)) (var 0) (sh (W 2)) (sh (W 3))) :=
+    let τ := labelBit (sh (W 0)) (succ (sh t)) (var 0) (sh (W 2)) (sh (W 3))
+    have hτ : Δ ⊢[PRAAx] innerVal ws (var 0) ≐ τ :=
       congrMul (irred_congr hs1.eqSymm) (divides_congr_e hs1.eqSymm)
-    have hτle : Δ ⊢[PRAAx] le (app PacketPolynomial.irred (three (sh (W 0)) (succ (sh t)) (var 0)) *
-        app PacketPolynomial.divides (five (sh (W 0)) (succ (sh t)) (var 0) (sh (W 2)) (sh (W 3)))) (succ zero) :=
-      le_congr (.eqRefl _) (one_mul _) (Common.mul_le_mul (irred_le_one _ _ _) (divides_le_one _ _ _ _ _))
+    have hτle : Δ ⊢[PRAAx] le τ (succ zero) := labelBit_le_one _ _ _ _ _
     have hcS : Δ ⊢[PRAAx] cOf (inAt (sh (W 0)) (succ (sh t)) S₀ (succ (var 0))) ≐
         cOf S + chg (sh (W 0)) (succ (sh t)) (var 0) S * succ (sh t) :=
       (congrSndT hsucc).eqTrans (Prf.andE₂ hstep)
     refine .andI hacc' ?_
     refine .orE (bit_cases hτle) ?_ ?_
     · -- The term is `0`: the sum does not grow, the charge does not fall.
-      have h0' : ((app PacketPolynomial.irred (three (sh (W 0)) (succ (sh t)) (var 0)) *
-          app PacketPolynomial.divides (five (sh (W 0)) (succ (sh t)) (var 0) (sh (W 2)) (sh (W 3))) ≐ zero) :: Δ)
-          ⊢[PRAAx] _ ≐ zero := Prf.hyp0
-      have hL : ((app PacketPolynomial.irred (three (sh (W 0)) (succ (sh t)) (var 0)) *
-          app PacketPolynomial.divides (five (sh (W 0)) (succ (sh t)) (var 0) (sh (W 2)) (sh (W 3))) ≐ zero) :: Δ)
-          ⊢[PRAAx] sh (aggAt .total fsBody t W) + succ (sh t) * aggAt .total fsInner (succ (var 0)) ws ≐
+      have h0' : ((τ ≐ zero) :: Δ) ⊢[PRAAx] τ ≐ zero := Prf.hyp0
+      have hL : ((τ ≐ zero) :: Δ) ⊢[PRAAx] sh (aggAt .total fsBody t W) + succ (sh t) * aggAt .total fsInner (succ (var 0)) ws ≐
             sh (aggAt .total fsBody t W) + succ (sh t) * aggAt .total fsInner (var 0) ws :=
         congrAdd (.eqRefl _) (congrMul (.eqRefl _)
           (hagg.wk.eqTrans ((congrAdd (.eqRefl _) (hτ.wk.eqTrans h0')).eqTrans (add_zero _))))
       exact le_congr hL.eqSymm hcS.wk.eqSymm (le_trans hle.wk (le_add_right _ _))
     · -- The term is `1`: an accepted label, which survives to its position, so the scan charges it.
-      let Δ' : List (Fm PTm (k + 1)) :=
-        (app PacketPolynomial.irred (three (sh (W 0)) (succ (sh t)) (var 0)) *
-          app PacketPolynomial.divides (five (sh (W 0)) (succ (sh t)) (var 0) (sh (W 2)) (sh (W 3))) ≐ succ zero) :: Δ
-      have h1 : Δ' ⊢[PRAAx] app PacketPolynomial.irred (three (sh (W 0)) (succ (sh t)) (var 0)) *
-          app PacketPolynomial.divides (five (sh (W 0)) (succ (sh t)) (var 0) (sh (W 2)) (sh (W 3))) ≐ succ zero :=
-        Prf.hyp0
-      have h1' := le_congr (.eqRefl _) h1.eqSymm (le_refl (succ zero))
-      have hirr : Δ' ⊢[PRAAx] le (succ zero) (app PacketPolynomial.irred (three (sh (W 0)) (succ (sh t)) (var 0))) :=
-        one_le_left h1'
-      have hdivF : Δ' ⊢[PRAAx]
-          app PacketPolynomial.divides (five (sh (W 0)) (succ (sh t)) (var 0) (sh (W 2)) (sh (W 3))) ≐ succ zero :=
-        right_eq_one (divides_le_one _ _ _ _ _) h1'
+      let Δ' : List (Fm PTm (k + 1)) := (τ ≐ succ zero) :: Δ
+      have h1 : Δ' ⊢[PRAAx] τ ≐ succ zero := Prf.hyp0
+      have hF := labelBit_accepts h1
+      have hirr := Prf.andE₁ hF
       have hsurv := surv_outer (shift_two_le hp2).wk.wk.wk (shift_prime hpc).wk.wk.wk (shift_lt_pw hw).wk.wk.wk
-        ha.wk hirr hdivF
+        ha.wk hirr (Prf.andE₂ hF)
       have hchg : Δ' ⊢[PRAAx] chg (sh (W 0)) (succ (sh t)) (var 0) S ≐ succ zero :=
         (congrMul (le_antisymm (irred_le_one _ _ _) hirr) (Prf.andE₂ hsurv)).eqTrans (one_mul _)
       have hL : Δ' ⊢[PRAAx] sh (aggAt .total fsBody t W) + succ (sh t) * aggAt .total fsInner (succ (var 0)) ws ≐
@@ -240,8 +214,7 @@ theorem budget_outer {W : Fin 4 → PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) (W 0)
     simp only [Q, sh, ws, aggAt, Fm.subst_and, ↓subst_accInv, subst_le, cOf, subst_sndT, ↓subst_outAt,
       subst_cases_app, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
     have ho := out_zero (Γ := Γ) (W 0) (W 2) (W 3)
-    refine .andI (acc_congr ho.eqSymm (.andI ((congrAdd (r_mk _ _ _) (c_mk _ _ _)).eqTrans (add_zero _))
-      (lt_congr (d_mk _ _ _).eqSymm (congrAp2 powF (r_mk _ _ _).eqSymm (.eqRefl _)) hw))) ?_
+    refine .andI (acc_congr ho.eqSymm (acc_start hw)) ?_
     exact le_congr (agg_zero_total fsBody _).eqSymm (.eqRefl _) (zero_le _)
   have step : Q :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift (W 2)) ⟶ Q.subst (Syn.repl (succ (var 0))) := by
     simp only [Q, sh, ws, aggAt, Fm.subst_and, ↓subst_accInv, subst_le, cOf, subst_sndT, ↓subst_outAt,

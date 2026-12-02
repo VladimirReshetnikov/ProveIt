@@ -32,11 +32,6 @@ open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
-/-- The scan row of the prime test, for any one-entry environment. -/
-theorem readPrimeRow (i : PTm k) (w : Fin 1 → PTm k) :
-    Γ ⊢[PRAAx] bodyAt primeBody i w ≐ zbit (zbit (pmod (w 0) (i + num 2))) :=
-  readEqB (readEqB (readModE (readVar _ _) (readAdd (readVar _ _) (readNum _ _))) (readNum _ _)) (readNum _ _)
-
 /-- A nonzero remainder makes the inner equality bit `0`. -/
 theorem zbit_zero_of_ne {x : PTm k} (h : Γ ⊢[PRAAx] neg (x ≐ zero)) : Γ ⊢[PRAAx] zbit x ≐ zero :=
   (congrMul (leBit_of_lt (one_le_of_ne h)) (.eqRefl _)).eqTrans (zero_mul _)
@@ -68,13 +63,13 @@ theorem test_of_prime {p : PTm k} (hpr : Γ ⊢[PRAAx] Primes.prime p) :
     have hrow : Δ ⊢[PRAAx] zbit (zbit (pmod (Syn.shift p) (var 0 + num 2))) ≐ succ zero :=
       eqBit_of_eq (zbit_zero_of_ne hne)
     have hread := readPrimeRow (Γ := Δ) (var 0) (fun l => Syn.shift ((![p] : Fin 1 → PTm k) l))
-    exact le_congr (.eqRefl _) (hread.eqTrans hrow).eqSymm (le_refl _)
+    exact one_le_of_eq_one (hread.eqTrans hrow)
   exact (readPrimeCode p).eqTrans ((congrMul hlb hev).eqTrans (one_mul _))
 
 /-- The packet's prime test is exactly primality. -/
 theorem test_iff_prime {p : PTm k} :
     ((Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p)) → (Γ ⊢[PRAAx] Primes.prime p)) ∧
       ((Γ ⊢[PRAAx] Primes.prime p) → (Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p))) :=
-  ⟨prime_of_test, fun h => le_congr (.eqRefl _) (test_of_prime h).eqSymm (le_refl _)⟩
+  ⟨prime_of_test, fun h => one_le_of_eq_one (test_of_prime h)⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH
