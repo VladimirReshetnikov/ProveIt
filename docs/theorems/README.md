@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 144 research packages as delivered, one
+- [`packages/`](packages/) holds 150 research packages as delivered, one
   directory per package. Each was a `.zip` archive. The archive's single
   top-level wrapper directory, where it had one, was dropped, and nothing else
   was changed except that checksum lists were removed. A package usually holds
@@ -34,12 +34,12 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (1042 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (1110 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 995 results have a proof in their paper.
+- 1063 results have a proof in their paper.
 - 3 are cited in their paper without a proof there.
 - 44 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
@@ -48,9 +48,9 @@ them.
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (815 results). The other 183 results
+statement or names its label (869 results). The other 197 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 135 of them. A
+uses one of the package's imported inputs, and it did for 140 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -133,6 +133,7 @@ authoritative rendering.
 | [gram_and_transport_research_2026-11-30](RESULTS.md#gram_and_transport_research_2026-11-30) | Recovering every integral Gram realization — Quantum algorithms at small determinant and codimension / Sharp truncation growth for simultaneous Euclidean couplings | 8 |
 | [hagedorn_threshold_research](RESULTS.md#hagedorn_threshold_research) | A second-jump Hagedorn temperature in a fixed polynomial oscillator system — Exact realization, effective compactness, and the arithmetical hierarchy of thermal convergence | 12 |
 | [hidden_common_noise_research](RESULTS.md#hidden_common_noise_research) | Sharp One-Bit Information Bounds for Hidden Common Noise — Convex entropy radii, equality cases, and fractional resampling | 7 |
+| [hurwitz_dessin_undecidability](RESULTS.md#hurwitz_dessin_undecidability) | Undecidable Factorization Lattices of Uniform Hurwitz Dessins — A fixed genus-fourteen base, an exact monodromy lift, and halting-complete degree and genus bounds | 6 |
 | [injective_polynomial_research](RESULTS.md#injective_polynomial_research) | Polynomial injections with undecidable images — Single-fold universality, efficient inversion off powers, and noncomputable inverse growth | 10 |
 | [integral_sums_of_squares_research](RESULTS.md#integral_sums_of_squares_research) | A determinant-parameter quantum algorithm for integral sums of squares | 4 |
 | [interaction_cycle_rank_simulation](RESULTS.md#interaction_cycle_rank_simulation) | Subexponential Exact Quantum Simulation in Interaction Cycle Rank — Arbitrary coefficient precision and polynomial workspace | 5 |
@@ -148,6 +149,7 @@ authoritative rendering.
 | [multiquadratic_rank_patterns](RESULTS.md#multiquadratic_rank_patterns) | A sharp classification of minimal elliptic-curve rank patterns in real multiquadratic extensions — Boolean cubic rigidity, simultaneous realization, and full BSD in every subfield | 5 |
 | [near_identity_permanent](RESULTS.md#near_identity_permanent) | Permanent Hardness Arbitrarily Close to the Identity — A precision separation on positive definite, symmetric, constant-diagonal stochastic matrices | 3 |
 | [nearly_euclidean_hyperbolicity](RESULTS.md#nearly_euclidean_hyperbolicity) | Nearly Euclidean hyperbolicity cones without semidefinite lifts — A fixed-degree, centrally symmetric, uniformly convex strengthening of the claimed counterexample to the Projected Lax Conjecture | 7 |
+| [nilpotent_representation_gap](RESULTS.md#nilpotent_representation_gap) | The undecidable three–four gap in nilpotent representation theory — Integral Heisenberg retracts, profinite local–global failure, and rank-one matrix spaces | 5 |
 | [noncomputable_thermal_equilibrium](RESULTS.md#noncomputable_thermal_equilibrium) | Noncomputable thermal equilibrium in a fixed gapped polynomial system — A spectral realization theorem from single-fold Diophantine representations | 13 |
 | [normalization_query_phase_diagram_2026-12-01](RESULTS.md#normalization_query_phase_diagram_2026-12-01) | Optimal query exponents for log-concave normalization — A product sampling reduction and a curvature–accuracy phase diagram | 7 |
 | [numerical_hardness_and_spin_currents_2026-12-01](RESULTS.md#numerical_hardness_and_spin_currents_2026-12-01) | Sharp kinetic energy with matrix currents — Exact current elimination, singular densities, and equality cases in one dimension / Border Hardness Forces Numerical Anti-Concentration — Adaptive, randomized arithmetic approximation of the permanent | 14 |
@@ -162,12 +164,16 @@ authoritative rendering.
 | [prime_polynomial_cubes](RESULTS.md#prime_polynomial_cubes) | Growing-dimensional polynomial Hilbert cubes of completely split primes in short intervals — A power-saving recurrence transfer from pairs to proper cubes | 5 |
 | [prime_progressions_research](RESULTS.md#prime_progressions_research) | Prime progressions whose common difference generates every residue group — Uniform multiplicative orders for growing families of rational numbers | 5 |
 | [prime_splitting_gumbel_research](RESULTS.md#prime_splitting_gumbel_research) | A Gumbel law for collecting all simultaneous prime-splitting patterns — An explicit squarefree-discriminant family of totally real quartic fields | 3 |
+| [prime_splitting_transition](RESULTS.md#prime_splitting_transition) | A Gaussian–Gumbel phase transition in repeated prime-splitting patterns — A two-scale extremal law for totally real quartic fields | 5 |
 | [programmable_hagedorn_temperatures](RESULTS.md#programmable_hagedorn_temperatures) | Programmable Hagedorn temperatures with computable spectra — A sharp computability classification for fixed-mode polynomial Hamiltonians | 8 |
 | [projection_dimension_research](RESULTS.md#projection_dimension_research) | Countable projection-dimension spectra and arithmetic singularity of Cantor convolutions | 8 |
 | [proved_extensions_rank_and_recombination](RESULTS.md#proved_extensions_rank_and_recombination) | Three entropy scales in biased quantum recombination — Exact contraction, three Gaussian transition windows, and the crossover from balanced to biased donors / A two-scale law for elliptic ranks across multiquadratic subfields — Exact subfield censuses, a complete total-rank spectrum, and simultaneous arithmetic realization | 14 |
+| [proveit_extensions_2026-12-01](RESULTS.md#proveit_extensions_2026-12-01) | Three extensions of the ProveIt theorem collection — Critical collision laws, elliptic rank fluctuations, and trace formulas without a parity restriction / The critical collision law for random arithmetic measures — Brownian maxima, a full critical window, and an essential singularity of density energy / Removing the parity restriction in numerical-range trace formulas — A single boundary representation gives an order-independent constant / Elliptic rank fluctuations with two limiting laws and one moment sequence — A universal Markov law along random multiquadratic subfield flags | 23 |
 | [proveit_flat_square_and_companion_theorems](RESULTS.md#proveit_flat_square_and_companion_theorems) | Convex geometry / A flat square that escapes every Hilbert–Schmidt ellipsoid / One list of rational squares with every infinite compact zero-dimensional accumulation space | 11 |
+| [proveit_fluctuation_theorems_2026-12-01](RESULTS.md#proveit_fluctuation_theorems_2026-12-01) | Two fluctuation theorems from the ProveIt collection — Critical collision records and ranks along entire field flags / Universal rank fluctuations along multiquadratic field flags — A signed restriction process and a central limit theorem for an entire tower / A Brownian record law at the collision threshold — Exact-scale renewal envelopes and an exponential law for exploding density energy | 16 |
 | [proveit_holonomy_and_quantum_queries_2026-12-01](RESULTS.md#proveit_holonomy_and_quantum_queries_2026-12-01) | Exact fermionic kinetic energy on a ring — Arbitrary density profiles, a sharp Pauli threshold, Fermi parity, and an obstruction to local formulas / Exact query complexity for irreducible permutation oracles — Universal tensor squares, exact discrimination, and an exponential tradeoff for unqueried ancillas | 16 |
 | [proveit_memory_and_intermittency_2026-12-01](RESULTS.md#proveit_memory_and_intermittency_2026-12-01) | Two extensions of the ProveIt theorem collection — Random-density intermittency and a hierarchy of graph memory times / A saturation transition for arithmetic collisions — Exact environment moments, heavy tails of random density norms, and a two-branch large-deviation law / A hierarchy of noise scales for minimally sensitive graph and hypergraph properties | 13 |
+| [proveit_new_results_2026-12-01](RESULTS.md#proveit_new_results_2026-12-01) | Sharp curvature costs and exact shell filling for noncommuting matrix currents / Optimal observation budgets in weakly disordered tree reconstruction — Polynomial averaged errors, a sharp allocation formula, and a three-regime cost transition | 13 |
 | [proveit_rank_and_enclosure_2026-12-01](RESULTS.md#proveit_rank_and_enclosure_2026-12-01) | Exact rank spectra and growth slopes in real multiquadratic extensions — Sparse total ranks, five subfield ranks, and a dyadic local test / The sharp regularity threshold for Hilbert–Schmidt ellipsoid enclosure — A weighted Dini criterion, its exact logarithmic boundary, and flat counterexamples in every critical even dimension | 16 |
 | [quadratic_dynamics_research](RESULTS.md#quadratic_dynamics_research) | Diophantine universality in reversible quadratic dynamics — One-translation families, smooth fixed schemes, and symplectic undecidability | 8 |
 | [quadratic_preimage_trees](RESULTS.md#quadratic_preimage_trees) | How often does a prime see a prescribed quadratic preimage tree? | 6 |
