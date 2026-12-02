@@ -167,7 +167,8 @@ theorem omega_attained (w : PTm 2) (A b N q x : PTm n)
     le_congr (.eqRefl _) (congrMonus (.eqRefl _) (Common.monus_monus_of_le hq)) hm
   exact winner_correct w A b N q x m (rejected_mask_bound A zero b R N) eligibleAtQ
 
-private theorem rejected_mask_omission_at (A P b R N i : PTm n) (hi : Γ ⊢[PRAAx] lt i b) :
+/-- The complement of the rejection bit is the actual extension bit. -/
+theorem rejected_mask_omission_at (A P b R N i : PTm n) (hi : Γ ⊢[PRAAx] lt i b) :
     Γ ⊢[PRAAx] monus one (retained (rejectedMask A P b R N) i) ≐ rowExtensionBit A P R N i := by
   refine (congrMonus (.eqRefl _) (rejected_mask_at A P b R N i hi)).eqTrans ?_
   refine .orE (row_extension_bit_cases A P R N i) ?_ ?_
