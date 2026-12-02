@@ -29,13 +29,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `p^t ∣ m` gives `t ≤ v_p(m)` for `m ≥ 1`. -/
 theorem le_val_of_dvd {p m t : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
-    (h : Γ ⊢[PRAAx] dvd (pw p t) m) : Γ ⊢[PRAAx] le t (val p m) := by
-  have hp1 := p_pos hp
-  refine .orE (lt_or_le (val p m) t) ?_ Prf.hyp0
-  have hlt : (lt (val p m) t :: Γ) ⊢[PRAAx] le (succ (val p m)) t := Prf.hyp0
-  have d1 := pw_dvd_pw hp.wk hlt
-  have d2 := dvd_trans' (pw_pos' hp1.wk (succ (val p m))) (pw_pos' hp1.wk t) d1 h.wk
-  exact .botE _ (.impE (val_not_dvd hp.wk hm.wk) d2)
+    (h : Γ ⊢[PRAAx] dvd (pw p t) m) : Γ ⊢[PRAAx] le t (val p m) :=
+  (WeightedMangoldt.dvd_iff_le_val hp hm).1 h
 
 /-- `t ≤ v_p(m)` gives `p^t ∣ m`. -/
 theorem dvd_of_le_val {p m t : PTm n} (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] le t (val p m)) :

@@ -52,17 +52,14 @@ theorem pw_lt_exp {a b : PTm n} (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx]
     ipra_lc s + 𝔞 (pw p a) * w + x
   exact le_trans l (pw_le_exp hp1 h)
 
-/-- `p^a = p^b → a = b` for `p ≥ 2`. -/
-theorem pw_inj_exp {a b : PTm n} (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] pw p a ≐ pw p b) :
-    Γ ⊢[PRAAx] a ≐ b := by
-  refine .orE (lt_or_le a b) ?_ ?_
-  · exact not_succ_le_self _ _ (le_congr (.eqRefl _) h.wk.eqSymm (pw_lt_exp hp.wk Prf.hyp0))
-  · refine .orE (lt_or_le b a) ?_ (le_antisymm Prf.hyp0 Prf.hyp1)
-    exact not_succ_le_self _ _ (le_congr (.eqRefl _) h.wk.wk (pw_lt_exp hp.wk.wk Prf.hyp0))
-
 /-- `v_p(p^j) = j`. -/
 theorem val_pw (j : PTm n) (hp : Γ ⊢[PRAAx] le two p) : Γ ⊢[PRAAx] val p (pw p j) ≐ j :=
   val_unique hp (pw_pos' (p_pos hp) j) (c := one) (by ipra_ring) (not_dvd_one hp)
+
+/-- `p^a = p^b → a = b` for `p ≥ 2`. -/
+theorem pw_inj_exp {a b : PTm n} (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] pw p a ≐ pw p b) :
+    Γ ⊢[PRAAx] a ≐ b :=
+  (val_pw a hp).eqSymm.eqTrans ((congrVal (.eqRefl p) h).eqTrans (val_pw b hp))
 
 /-- `p^a ∣ p^b` for `a ≤ b`. -/
 theorem pw_dvd_pw {a b : PTm n} (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] le a b) :
@@ -135,46 +132,37 @@ theorem jsum (j v : PTm n) : Γ ⊢[PRAAx] ap2 (sumF jB) v j ≐ sg j * eqb (mon
   refine .orE (zero_or_succ j) ?_ ?_
   · let C : List (Fm PTm n) := (j ≐ zero) :: Γ
     have h0 : C ⊢[PRAAx] j ≐ zero := Prf.hyp0
-    have z : C ⊢[PRAAx] ap2 (sumF jB) v zero ≐ zero := by
-      refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-      rw [inst2_jB]
-      have hz : Syn.shift (zero : PTm n) = zero := by simp [Syn.shift]
-      rw [hz]
-      exact eqb_of_ne (.impI (succ_ne_zero' _ Prf.hyp0.eqSymm))
-    exact (congrAp2 (sumF jB) (.eqRefl v) h0).eqTrans (z.eqTrans
-      (zero_mul_l ((congrSg h0).eqTrans sg_zero) _).eqSymm)
+    have hz : C.map Fm.shift ⊢[PRAAx] Syn.shift j ≐ zero := by
+      simpa [Syn.shift] using Order.shift_eq h0
+    refine (sum_zero_of_all jB j (.allI ?_) v).eqTrans (zero_mul_l ((congrSg h0).eqTrans sg_zero) _).eqSymm
+    rw [inst2_jB]
+    exact eqb_of_ne (.impI (succ_ne_zero' _ (Prf.hyp0.eqSymm.eqTrans hz.wk)))
   · let C : List (Fm PTm n) := (j ≐ succ (pred j)) :: Γ
     have hj : C ⊢[PRAAx] j ≐ succ (pred j) := Prf.hyp0
-    have sj : C ⊢[PRAAx] sg j ≐ one := (congrSg hj).eqTrans (sg_succ _)
-    have toD : C ⊢[PRAAx] ap2 (sumF jB) v j ≐ ap2 (sumF (dB (one : PTm 2))) v (pairT (pred j) zero) := by
-      refine (congrAp2 (sumF jB) (.eqRefl v) hj).eqTrans (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
-      rw [inst2_jB, inst2_dB, shift_pairT, one_inst]
-      have hs : Syn.shift (succ (pred j)) = succ (Syn.shift (pred j)) := by simp [Syn.shift]
-      rw [hs]
-      exact (eqb_succ_succ _ _).eqTrans ((congrEqb' (fst_pair _ _).eqSymm (.eqRefl _)).eqTrans
-        (by ipra_ring))
-    refine toD.eqTrans ?_
+    have hs := (congrSg hj).eqTrans (sg_succ _)
     refine .orE (lt_or_le (pred j) v) ?_ ?_
     · let D : List (Fm PTm n) := lt (pred j) v :: C
       have hl : D ⊢[PRAAx] lt (pred j) v := Prf.hyp0
-      have e1 : D ⊢[PRAAx] eqb (monus j v) zero ≐ one :=
-        eqb_one_le ((congrMonus hj.wk (.eqRefl _)).eqTrans hl)
-      refine (sum_delta (one : PTm 2) hl).eqTrans ?_
-      rw [one_inst]
-      exact (by ipra_ring : D ⊢[PRAAx] one ≐ one * one).eqTrans (congrMul sj.wk e1).eqSymm
+      have hshift : D.map Fm.shift ⊢[PRAAx] Syn.shift j ≐ succ (Syn.shift (pred j)) := by
+        simpa only [shift_succ''] using Order.shift_eq (hj.wk (ψ := lt (pred j) v))
+      refine (sum_congr_bounded jB (dB (one : PTm 2)) j (pairT (pred j) zero) v (.allI (.impI ?_))).eqTrans ?_
+      · rw [inst2_jB, inst2_dB, shift_pairT, one_inst]
+        exact (congrEqb' hshift.wk (.eqRefl _)).eqTrans ((eqb_succ_succ _ _).eqTrans
+          ((congrEqb' (fst_pair _ _).eqSymm (.eqRefl _)).eqTrans (Common.mul_one_right' _)))
+      · have hv : D ⊢[PRAAx] le j v := (congrMonus hj.wk (.eqRefl _)).eqTrans hl
+        refine (sum_delta (one : PTm 2) hl).eqTrans ?_
+        rw [one_inst]
+        exact ((congrMul hs.wk (eqb_one_le hv)).eqTrans (one_mul _)).eqSymm
     · let D : List (Fm PTm n) := le v (pred j) :: C
       have hv : D ⊢[PRAAx] le v (pred j) := Prf.hyp0
-      have e0 : D ⊢[PRAAx] eqb (monus j v) zero ≐ zero :=
-        eqb_zero_lt (le_congr (.eqRefl _) hj.wk.eqSymm (Order.succ_le_succ hv))
-      have hv' : (D.map Fm.shift) ⊢[PRAAx] le (Syn.shift v) (Syn.shift (pred j)) := by
-        simpa [Fm.shift, Syn.shift] using hv.shift
-      have z : D ⊢[PRAAx] ap2 (sumF (dB (one : PTm 2))) v (pairT (pred j) zero) ≐ zero := by
-        refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-        rw [inst2_dB, shift_pairT, one_inst]
-        refine (congrMul (congrEqb' (fst_pair _ _) (.eqRefl _)) (.eqRefl _)).eqTrans (zero_mul_l ?_ _)
-        refine eqb_of_ne (.impI ?_)
-        exact le_lt_absurd _ (le_congr (.eqRefl _) Prf.hyp0 hv'.wk.wk) Prf.hyp1
-      exact z.eqTrans ((congrMul sj.wk e0).eqTrans (by ipra_ring)).eqSymm
+      have hshift : D.map Fm.shift ⊢[PRAAx] Syn.shift j ≐ succ (Syn.shift (pred j)) := by
+        simpa only [shift_succ''] using Order.shift_eq (hj.wk (ψ := le v (pred j)))
+      have hv' := Order.shift_le hv
+      have hzero := eqb_zero_lt (le_congr (.eqRefl _) hj.wk.eqSymm (Order.succ_le_succ hv))
+      refine (sum_zero_of_bounded jB j v (.allI (.impI ?_))).eqTrans (mul_eq_zero_of_right hzero).eqSymm
+      rw [inst2_jB]
+      refine eqb_of_ne (.impI ?_)
+      exact le_lt_absurd _ (le_congr (.eqRefl _) (succ_inj (hshift.wk.wk.eqSymm.eqTrans Prf.hyp0)) hv'.wk.wk) Prf.hyp1
 
 /-! ## Counting the prime-power divisors -/
 
@@ -186,57 +174,41 @@ theorem prime_shift {p : PTm n} (hp : Γ ⊢[PRAAx] Primes.prime p) :
     (Γ.map Fm.shift) ⊢[PRAAx] Primes.prime (Syn.shift p) := by
   simpa [Fm.shift, Syn.shift] using hp.shift
 
+private theorem shift_val (p m : PTm n) : Syn.shift (val p m) = val (Syn.shift p) (Syn.shift m) := by
+  simp [Syn.shift]
+
 /-- `[d ∣ n] [d is a positive power of p] = ∑_{k < v_p(n)} [d = p^{k+1}]` for `d, n ≥ 1`, `p` prime. -/
 theorem pp_pt {p m d : PTm n} (hp : Γ ⊢[PRAAx] Primes.prime p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
     Γ ⊢[PRAAx] eqb (rem m d) zero * ppI p d ≐ ap2 (sumF kB) (val p m) (pairT p d) := by
-  have hp2 := prime_two hp
-  have hp2' : (Γ.map Fm.shift) ⊢[PRAAx] le two (Syn.shift p) := prime_two (prime_shift hp)
   refine .orE (eq_or_ne (pw p (val p d)) d) ?_ ?_
   · let C : List (Fm PTm n) := (pw p (val p d) ≐ d) :: Γ
     have h : C ⊢[PRAAx] pw p (val p d) ≐ d := Prf.hyp0
-    -- the right side is `∑_{k<v} [j = k + 1]`
-    have r₁ : C ⊢[PRAAx] ap2 (sumF kB) (val p m) (pairT p d) ≐ ap2 (sumF jB) (val p m) (val p d) := by
-      refine (congrAp2 (sumF kB) (.eqRefl _) (congrPairT (.eqRefl p) h.eqSymm)).eqTrans
-        (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
+    have hp' := prime_two (prime_shift (Γ := C) hp.wk)
+    have r : C ⊢[PRAAx] ap2 (sumF kB) (val p m) (pairT p d) ≐
+        sg (val p d) * eqb (monus (val p d) (val p m)) zero := by
+      refine (congrAp2 (sumF kB) (.eqRefl _) (congrPairT (.eqRefl p) h.eqSymm)).eqTrans ?_
+      refine (sum_congr_bounded kB jB _ _ _ (.allI (.impI ?_))).eqTrans (jsum _ _)
       rw [inst2_jB, shift_pairT]
-      have e : Syn.shift (pw p (val p d)) = pw (Syn.shift p) (val (Syn.shift p) (Syn.shift d)) := by simp [Syn.shift]
-      have e' : Syn.shift (val p d) = val (Syn.shift p) (Syn.shift d) := by simp [Syn.shift]
-      rw [e, e']
-      exact (kB_at _ _ _).eqTrans (kterm_pw hp2'.wk.wk)
-    have r₂ := r₁.eqTrans (jsum _ _)
-    -- the left side
-    have l₁ : C ⊢[PRAAx] eqb (rem m d) zero ≐ eqb (monus (val p d) (val p m)) zero := by
-      refine .orE (lt_or_le (val p m) (val p d)) ?_ ?_
-      · let D : List (Fm PTm n) := lt (val p m) (val p d) :: C
-        have ne : D ⊢[PRAAx] neg (dvd d m) := by
-          refine .impI ?_
-          have dd : (dvd d m :: D) ⊢[PRAAx] dvd (pw p (val p d)) m :=
-            (congrAp2 remF (.eqRefl _) h.wk.wk).eqTrans Prf.hyp0
-          have l := (dvd_iff_le_val (j := val p d) hp2.wk.wk.wk hm.wk.wk.wk).1 dd
-          exact le_lt_absurd _ l Prf.hyp1
-        exact (eqb_of_ne ne).eqTrans (eqb_zero_lt Prf.hyp0).eqSymm
-      · let D : List (Fm PTm n) := le (val p d) (val p m) :: C
-        have dd : D ⊢[PRAAx] dvd (pw p (val p d)) m :=
-          (dvd_iff_le_val (Γ := D) (j := val p d) hp2.wk.wk hm.wk.wk).2 Prf.hyp0
-        have dm : D ⊢[PRAAx] dvd d m := (congrAp2 remF (.eqRefl _) h.wk.eqSymm).eqTrans dd
-        exact (eqb_of_eq dm).eqTrans (eqb_one_le Prf.hyp0).eqSymm
-    have l₂ : C ⊢[PRAAx] ppI p d ≐ sg (val p d) := (congrMul (.eqRefl _) (eqb_of_eq h)).eqTrans
-      (by ipra_ring)
-    exact (congrMul l₁ l₂).eqTrans ((mul_comm _ _).eqTrans r₂.eqSymm)
+      rw [show Syn.shift (pw p (val p d)) = pw (Syn.shift p) (Syn.shift (val p d)) by simp [Syn.shift],
+        shift_val]
+      exact (kB_at _ _ _).eqTrans (kterm_pw hp'.wk)
+    have ind : C ⊢[PRAAx] eqb (rem m d) zero ≐ eqb (monus (val p d) (val p m)) zero := by
+      refine Permutation.eqb_swap (.impI (.impI ?_)) (.impI ?_)
+      · exact .impE Prf.hyp1 (dvd_congr_left h.wk.wk
+          ((dvd_iff_le_val (j := val p d) (prime_two hp.wk.wk.wk) hm.wk.wk.wk).2 Prf.hyp0))
+      · exact (dvd_iff_le_val (j := val p d) (prime_two hp.wk.wk) hm.wk.wk).1
+          (dvd_congr_left h.wk.eqSymm Prf.hyp0)
+    have count : C ⊢[PRAAx] ppI p d ≐ sg (val p d) :=
+      (congrMul (.eqRefl _) (eqb_of_eq h)).eqTrans (Common.mul_one_right _)
+    exact (congrMul ind count).eqTrans ((mul_comm _ _).eqTrans r.eqSymm)
   · let C : List (Fm PTm n) := neg (pw p (val p d) ≐ d) :: Γ
     have hne : C ⊢[PRAAx] neg (pw p (val p d) ≐ d) := Prf.hyp0
-    have l : C ⊢[PRAAx] eqb (rem m d) zero * ppI p d ≐ zero :=
-      mul_eq_zero_of_right (mul_eq_zero_of_right (eqb_of_ne hne))
-    have hne' : (C.map Fm.shift) ⊢[PRAAx] neg (pw (Syn.shift p) (val (Syn.shift p) (Syn.shift d)) ≐ Syn.shift d) := by
-      simpa [Fm.shift, Syn.shift] using hne.shift
-    have r : C ⊢[PRAAx] ap2 (sumF kB) (val p m) (pairT p d) ≐ zero := by
-      refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-      rw [shift_pairT]
-      exact (kB_at _ _ _).eqTrans (kterm_not (hp2'.weaken (fun x hx => List.mem_cons_of_mem _
-        (List.mem_map.mpr ⟨_, List.mem_cons_of_mem _ (List.mem_map.mp hx).choose_spec.1,
-          (List.mem_map.mp hx).choose_spec.2⟩))) hne'.wk)
-    exact l.eqTrans r.eqSymm
+    have hp' := prime_two (prime_shift (Γ := C) hp.wk)
+    refine (mul_eq_zero_of_right (mul_eq_zero_of_right (eqb_of_ne hne))).eqTrans (.eqSymm ?_)
+    refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
+    rw [shift_pairT]
+    exact (kB_at _ _ _).eqTrans (kterm_not hp'.wk (by simpa [Fm.shift, Syn.shift] using hne.shift.wk))
 
 /-- `[d = p^{k+1}]` over `0 = d`, `1 = k`, `2 = ⟨p, m⟩`. -/
 abbrev a3 : PTm 3 := eqb (var 0) (pw (fstT (var 2)) (succ (var 1)))
@@ -301,13 +273,9 @@ theorem count_pp {p m : PTm n} (hp : Γ ⊢[PRAAx] Primes.prime p) (hm : Γ ⊢[
   refine (fubini a3 (succ m) (val p m) (pairT p m)).eqTrans ?_
   refine (sum_congr_bounded (pB a3) (one : PTm 2) _ zero _ (.allI (.impI ?_))).eqTrans (SumPhi.sum_ones _ _)
   rw [inst2_pB, shift_pairT, shift_pairT, one_inst]
-  have hv : Syn.shift (val p m) = val (Syn.shift p) (Syn.shift m) := by simp [Syn.shift]
-  have hs : Syn.shift (succ m) = succ (Syn.shift m) := by simp [Syn.shift]
-  rw [hs]
-  refine (congrAp2 (sumF (colB a3)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans ?_
-  have hk : (lt (var 0) (Syn.shift (val p m)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (val (Syn.shift p) (Syn.shift m)) := by
-    rw [← hv]; exact Prf.hyp0
-  exact col_one hp'.wk hm'.wk hk
+  rw [shift_succ'', shift_val]
+  exact (congrAp2 (sumF (colB a3)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans
+    (col_one hp'.wk hm'.wk Prf.hyp0)
 
 /-- `[d ≥ 1][d ∣ m][d is a positive power of p]`, over `0 = d`, `1 = ⟨p, m⟩`. -/
 abbrev cntB : PTm 2 := (sg (var 0) * eqb (rem (sndT (var 1)) (var 0)) zero) * ppI (fstT (var 1)) (var 0)
@@ -328,8 +296,7 @@ theorem count_cnt {p m : PTm n} (hp : Γ ⊢[PRAAx] Primes.prime p) (hm : Γ ⊢
   refine (sum_congr_bounded cntB (oB a3) _ (pairT (val p m) (pairT p m)) _ (.allI (.impI ?_))).eqTrans (count_pp hp hm)
   rw [inst2_oB]
   simp only [shift_pairT]
-  have hv : Syn.shift (val p m) = val (Syn.shift p) (Syn.shift m) := by simp [Syn.shift]
-  rw [hv]
+  rw [shift_val]
   refine (cnt_at _ _ _).eqTrans ((cnt_pt hp'.wk hm'.wk).eqTrans ?_)
   refine .eqTrans ?_ (congrAp2 (sumF (rowB a3)) (fst_pair _ _).eqSymm (congrPairT (.eqRefl _) (snd_pair _ _).eqSymm))
   exact (row_kB _ _ _ _).eqSymm
