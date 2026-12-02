@@ -31,15 +31,18 @@ open LeanProofs.IPRA.AnalyticNumberTheory.ErrorEquation (T2 cheb_upper cheb_lowe
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
+open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevAbel (scaled_quotient_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge (shift_weight_bounds)
+
 set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## `L_w(m!)` against `Σ u_k` -/
 
-theorem lfact_zero (y : PTm n) : Γ ⊢[PRAAx] Lw wt (fact zero) y ≐ zero := by
-  refine (factorial_lambda wt zero y).eqTrans ((sum_succ' _ _ _).eqTrans ((congrAdd (sum_zero _ _)
-    (FL_at wt _ _ _)).eqTrans ((congrAdd (.eqRefl _) (zero_mul_l (lam_zero wt _) _)).eqTrans (add_zero _))))
+theorem lfact_zero (y : PTm n) : Γ ⊢[PRAAx] Lw wt (fact zero) y ≐ zero :=
+  (factorial_lambda wt zero y).eqTrans ((sum_singleton _ _).eqTrans
+    ((FL_at wt _ _ _).eqTrans (mul_eq_zero_of_left (lam_zero wt _))))
 
 /-- `L_w(k!) + k S(K) ≤ Σ_{j<k} S(K(j+1))`. -/
 abbrev Pf (k K L : PTm n) : Fm PTm n :=
@@ -67,15 +70,13 @@ theorem pf_step {k K L N0 : PTm n} (h : Γ ⊢[PRAAx] Hl (succ k) K L N0) (ih : 
 theorem lfact_P {m K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * m) L) :
     Γ ⊢[PRAAx] Pf m K L := by
   let I : Fm PTm (n + 1) := Pf (var 0) (Syn.shift K) (Syn.shift L)
-  have hK' := LeanProofs.IPRA.Order.shift_one_le hK
-  have hL' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift K * Syn.shift m) (Syn.shift L) := by
-    simpa [Syn.shift] using LeanProofs.IPRA.Order.shift_le hL
+  have mesh := shift_weight_bounds hK hL
   have h : Γ ⊢[PRAAx] I.subst (Syn.inst m) := by
     refine qfIndUpTo m (le_QF _ _) ?_ ?_
     · simpa [I] using (pf_zero _ _ : Γ ⊢[PRAAx] Pf zero K L)
     · simp [I, subst_repl_shift]
       exact .impI (pf_step (N0 := Syn.shift m)
-        (.andI hK'.wk.wk (.andI hL'.wk.wk Prf.hyp0)) Prf.hyp1)
+        (.andI mesh.andE₁.wk.wk (.andI mesh.andE₂.wk.wk Prf.hyp0)) Prf.hyp1)
   simpa [I] using h
 
 /-- `L_w(m!) + mF ≤ m u_m + S(m, F)`. -/
@@ -109,9 +110,7 @@ theorem ferr_upper :
   have fl := le_scale (fact L) (fact_lower hK (hKx' hL))
   have fe := natEq (factorial_lambda (Γ := Γ) wt x (pairT K (fact L)))
   have eu := natEq (eU' (K := K) (L := L) (Γ := Γ) hx)
-  have q1 := mul_le_mul_right (quo (fact L) K) (hxx' hx4)
-  have q2 := quo_mul_le (Γ := Γ) (x := fact L) (pos_of_lt_zero hK)
-  have fq := le_scale (fact L) (le_trans q1 (le_congr (mul_comm _ _) (.eqRefl _) q2))
+  have fq := le_scale (fact L) (scaled_quotient_le (F := fact L) hK (hxx' hx4))
   have fx := le_scale (fact L * fact L) hx
   ipra_le sl cu + sl fl + sl fq + sl fx + 1886 * (𝔞 (fact L) * 𝔞 (fact L) * 𝔞 x) with
     𝔞 (fact L) * 𝔞 x * eu - 𝔞 (fact L) * fe

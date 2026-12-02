@@ -43,6 +43,9 @@ open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (DwB)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge (harmonic_weight_mono shift_weight_bounds)
+open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevAbel (sum_drop_zero scaled_quotient_le)
+
 set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -63,47 +66,39 @@ theorem A_split (x K L : PTm n) :
 /-! ## `Σ_{n≤x} L_w(n)` against `x u_x` -/
 
 theorem U_mono {k m K : PTm n} (F : PTm n) (hkm : Γ ⊢[PRAAx] le (succ k) m) :
-    Γ ⊢[PRAAx] le (U (succ k) K F) (U m K F) := by
-  have m1 : Γ ⊢[PRAAx] le (S K F) (S (K * succ k) F) :=
-    S_mono F (le_of_eq_add (d := K * k) (by ipra_ring))
-  have m2 : Γ ⊢[PRAAx] le (S (K * succ k) F) (S (K * m) F) := S_mono F (le_scale K hkm)
-  have m3 : Γ ⊢[PRAAx] le (S K F) (S (K * m) F) := le_trans m1 m2
-  have Eu := natEq (eq_add_of_le m1)
-  have Eum := natEq (eq_add_of_le m3)
-  ipra_le sl m2 with Eum - Eu
+    Γ ⊢[PRAAx] le (U (succ k) K F) (U m K F) :=
+  harmonic_weight_mono F hkm
 
 theorem inst2_gL (k y : PTm n) : inst2 gL k y = Lw wt k y * one := by simp [inst2, DwB]
 
 theorem ls_zero (y : PTm n) : Γ ⊢[PRAAx] inst2 (gS gL) zero y ≐ zero := by
   rw [inst2_gS]; exact zero_mul_l sg_zero _
 
+theorem eU' {x K L : PTm n} (hx : Γ ⊢[PRAAx] le one x) :
+    Γ ⊢[PRAAx] S (K * x) (fact L) ≐ S K (fact L) + U x K (fact L) :=
+  eq_add_of_le (S_mono (fact L) (le_congr (Common.mul_one_right K) (.eqRefl _) (le_scale K hx)))
+
 /-- `Σ_{n≤x} L_w(n) ≤ x u_x`. -/
 theorem ls_upper {x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hKx : Γ ⊢[PRAAx] le (K * x) L) :
     Γ ⊢[PRAAx] le (Ls x K L) (x * U x K (fact L)) := by
-  have hK' : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
-  have hKx' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * Syn.shift x) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hKx.shift
+  have mesh := shift_weight_bounds hK hKx
   have s := sum_le_const (Γ := Γ) (bS (gS gL)) (N := x) (L := U x K (fact L)) (x := pairT K (fact L))
     (.allI (.impI (by
       rw [inst2_bS, inst2_gS, inst2_gL, shift_pairT, shift_fact',
         show Syn.shift (U x K (fact L)) = U (Syn.shift x) (Syn.shift K) (fact (Syn.shift L)) by simp [Syn.shift]]
       let C := (lt (var 0) (Syn.shift x) :: Γ.map Fm.shift)
       have hv : C ⊢[PRAAx] le (succ (var 0)) (Syn.shift x) := Prf.hyp0
-      have lu := lw_le_u hK'.wk (le_trans (le_scale _ hv) hKx'.wk)
+      have lu := lw_le_u mesh.andE₁.wk (le_trans (le_scale _ hv) mesh.andE₂.wk)
       have um := U_mono (Γ := C) (K := Syn.shift K) (fact (Syn.shift L)) hv
       have e := natEq (sg_succ (Γ := C) (var 0))
       ipra_le sl lu + sl um with 𝔞 (Lw wt (succ (var 0)) (pairT (Syn.shift K) (fact (Syn.shift L)))) * e)))
-  have b := natEq (bs_shift (Γ := Γ) (gS gL) x (pairT K (fact L)))
-  have z := natEq (ls_zero (Γ := Γ) (pairT K (fact L)))
-  ipra_le sl s with b + z
+  exact le_congr (sum_drop_zero (gS gL) x _ (ls_zero _)).eqSymm (.eqRefl _) s
 
 /-- `x u_x ≤ Σ_{n≤x} L_w(n) + 2xF`. -/
 theorem ls_lower {x K L : PTm n} (hx : Γ ⊢[PRAAx] le one x) (hK : Γ ⊢[PRAAx] le one K)
     (hKx : Γ ⊢[PRAAx] le (K * x) L) (hxx : Γ ⊢[PRAAx] le (x * x) K) :
     Γ ⊢[PRAAx] le (x * U x K (fact L)) (Ls x K L + two * (x * fact L)) := by
-  have hK' : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
-  have hKx' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * Syn.shift x) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hKx.shift
+  have mesh := shift_weight_bounds hK hKx
   have ls := Prf.andE₁ (log_sum hK hKx)
   have sb := sum_le_add_const (Γ := Γ) PB (bS (gS gL)) (x := pairT K (fact L)) (y := pairT K (fact L))
     (c := S K (fact L) + x * quo (fact L) K) (N := x) (.allI (.impI (by
@@ -117,20 +112,16 @@ theorem ls_lower {x K L : PTm n} (hx : Γ ⊢[PRAAx] le one x) (hK : Γ ⊢[PRAA
           (sndT (pairT (Syn.shift K) (fact (Syn.shift L)))) ≐ S (Syn.shift K * succ (var 0)) (fact (Syn.shift L)) :=
         congrAp2 (sumF hB) (congrMul (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)
       refine le_congr eS.eqSymm (.eqRefl _) ?_
-      have lw := lw_lower (le_succ' (zero_le (var 0))) hK'.wk (le_trans (le_scale _ hv) hKx'.wk)
+      have lw := lw_lower (le_succ' (zero_le (var 0))) mesh.andE₁.wk (le_trans (le_scale _ hv) mesh.andE₂.wk)
       have mq := mul_le_mul_right (quo (fact (Syn.shift L)) (Syn.shift K)) hv
       have e := natEq (sg_succ (Γ := C) (var 0))
       ipra_le sl lw + sl mq with 𝔞 (Lw wt (succ (var 0)) (pairT (Syn.shift K) (fact (Syn.shift L)))) * e)))
-  have b := natEq (bs_shift (Γ := Γ) (gS gL) x (pairT K (fact L)))
-  have z := natEq (ls_zero (Γ := Γ) (pairT K (fact L)))
-  have wx := natEq (pos_of_lt_zero hx)
-  have hKK : Γ ⊢[PRAAx] le K (K * x) :=
-    le_of_eq_add (d := K * pred x) (by ipra_lc 𝔞 K * wx)
-  have eU := natEq (eq_add_of_le (S_mono (fact L) hKK))
+  have b := natEq (sum_drop_zero (gS gL) x (pairT K (fact L)) (ls_zero (Γ := Γ) _))
+  have eU := natEq (eU' (K := K) (L := L) hx)
   have q1 := mul_le_mul_right (quo (fact L) K) hxx
   have q2 := quo_mul_le (Γ := Γ) (x := fact L) (pos_of_lt_zero hK)
   have fx := le_scale (fact L) hx
-  ipra_le sl ls + sl sb + sl q1 + sl q2 + sl fx with b + z + 𝔞 x * eU
+  ipra_le sl ls + sl sb + sl q1 + sl q2 + sl fx with b + 𝔞 x * eU
 
 /-! ## The symmetric Chebyshev estimate -/
 
@@ -159,16 +150,9 @@ theorem hKx' {x K L : PTm n} (hL : Γ ⊢[PRAAx] le (K * Q4 x) L) : Γ ⊢[PRAAx
   le_trans (le_scale K (le_Q4 x)) hL
 
 theorem hxx' {x K : PTm n} (hx4 : Γ ⊢[PRAAx] le (Q4 x) K) : Γ ⊢[PRAAx] le (x * x) K := by
-  have h : Γ ⊢[PRAAx] le (x * x) (Q4 x) := by
-    ipra_le 𝔞 x * 𝔞 x * 𝔞 x * 𝔞 x + 4 * (𝔞 x * 𝔞 x * 𝔞 x) + 5 * (𝔞 x * 𝔞 x) + 4 * 𝔞 x + 1
-  exact le_trans h hx4
-
-theorem eU' {x K L : PTm n} (hx : Γ ⊢[PRAAx] le one x) :
-    Γ ⊢[PRAAx] S (K * x) (fact L) ≐ S K (fact L) + U x K (fact L) := by
-  have wx := natEq (pos_of_lt_zero hx)
-  have hKK : Γ ⊢[PRAAx] le K (K * x) :=
-    le_of_eq_add (d := K * pred x) (by ipra_lc 𝔞 K * wx)
-  exact eq_add_of_le (S_mono (fact L) hKK)
+  have h := le_succ_self (Γ := Γ) x
+  exact le_trans (le_congr (one_mul _) (.eqRefl _) (le_mul2 (Common.one_le_succ x) (le_mul2 h h)))
+    (le_trans (SymmetryPointwise.cube_le_Q4 x) hx4)
 
 section Cheb
 variable {x K L : PTm n} (hx : Γ ⊢[PRAAx] le one x) (hK : Γ ⊢[PRAAx] le one K) (hx4 : Γ ⊢[PRAAx] le (Q4 x) K)
@@ -226,9 +210,8 @@ theorem error_upper :
     Γ ⊢[PRAAx] le (fact x * (Psi wt x (pairT K (fact L)) * U x K (fact L) + T2 x K L))
       (fact x * (fact L * (x * U x K (fact L))) + fact L * (x * Sw wt x (pairT K (fact L))) +
         num 4096 * (fact x * (fact L * fact L * x))) := by
-  have q1 := mul_le_mul_right (quo (fact L) K) (hxx' hx4)
-  have q2 := quo_mul_le (Γ := Γ) (x := fact L) (pos_of_lt_zero hK)
-  have qq : Γ ⊢[PRAAx] le (x * (x * quo (fact L) K)) (fact L) := by ipra_le sl q1 + sl q2
+  have qq : Γ ⊢[PRAAx] le (x * (x * quo (fact L) K)) (fact L) :=
+    le_congr (mul_assoc _ _ _) (.eqRefl _) (scaled_quotient_le hK (hxx' hx4))
   exact err_alg_up (eU' hx (K := K) (L := L)) hx (cheb_upper hx hK hx4 hL hP)
     (mertens_lower hx hK (hKx' hL)) qq
 
@@ -237,9 +220,7 @@ theorem error_lower :
     Γ ⊢[PRAAx] le (fact x * (fact L * (x * U x K (fact L))) + fact L * (x * Sw wt x (pairT K (fact L))))
       (fact x * (Psi wt x (pairT K (fact L)) * U x K (fact L) + T2 x K L) +
         num 4096 * (fact x * (fact L * fact L * x))) := by
-  have q1 := mul_le_mul_right (quo (fact L) K) (le_trans (le_Q4 x) hx4)
-  have q2 := quo_mul_le (Γ := Γ) (x := fact L) (pos_of_lt_zero hK)
-  have xq : Γ ⊢[PRAAx] le (x * quo (fact L) K) (fact L) := by ipra_le sl q1 + sl q2
+  have xq := scaled_quotient_le (F := fact L) hK (le_trans (le_Q4 x) hx4)
   exact err_alg_lo (eU' hx (K := K) (L := L)) hx (cheb_lower hx hK hx4 hL hP)
     (mertens_upper hx hK hX hP) xq
 
