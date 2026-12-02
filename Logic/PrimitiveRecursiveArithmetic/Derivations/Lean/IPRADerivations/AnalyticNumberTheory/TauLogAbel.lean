@@ -28,8 +28,8 @@ re-checked by the kernel.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (S_succ U U_one delta_paired S_le_scaled)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (S_succ U U_one delta_paired S_le_scaled U_increment)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorBound (divisor_bounds_succ)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
@@ -95,28 +95,21 @@ theorem i_zero {K L X N0 : PTm n} (h : Γ ⊢[PRAAx] Ht zero K L X N0) : Γ ⊢[
   have hN0X := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ h))
   have h1 := Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h)))
   have hX : Γ ⊢[PRAAx] le one X := le_trans h1 hN0X
-  have eA1 := natEq (A_succ (Γ := Γ) zero K (fact L))
-  have eA0 := natEq (sum_zero (Γ := Γ) AB (pairT K (fact L)))
-  have eD0 := natEq (sum_zero (Γ := Γ) hB (zero : PTm n))
-  have q1 : Γ ⊢[PRAAx] K * succ zero ≐ K := by ipra_ring
-  have ex1 := natEq (congrAp2 (Γ := Γ) (sumF hB) q1 (.eqRefl (fact L)))
+  have first := (A_succ (Γ := Γ) zero K (fact L)).eqTrans
+    ((add_eq_of_right_zero (mul_eq_zero_of_left (sum_zero hB zero))).eqTrans (sum_zero AB _))
+  have eA := natEq first
+  have ex1 := natEq (congrAp2 (Γ := Γ) (sumF hB) (Common.mul_one_right K) (.eqRefl (fact L)))
   have eu1 := natEq (U_one (Γ := Γ) K (fact L))
-  have eSs := natEq (S_succ (Γ := Γ) zero (fact L))
-  have eS0 := natEq (sum_zero (Γ := Γ) hB (fact L))
-  have eq1 := natEq (quo_one' (Γ := Γ) (fact L))
+  have eS := natEq (Harmonic.S_at_one (Γ := Γ) (fact L))
   have eC := natEq (eq_add_of_le (c_nonneg hK hX hL))
   refine .andI ?_ ?_
   · ipra_le 2 * 𝔞 (fact L) * 𝔞 (CT K X (fact L)) with
-      𝔞 (fact L) * eA1 + 𝔞 (fact L) * eA0 +
-        𝔞 (fact L) * 𝔞 (monus (S (K * succ zero) (fact L)) (S (K * zero) (fact L))) * eD0 -
-        𝔞 (fact L) * ex1 - 8 * 𝔞 (fact L) * 𝔞 (isqrt (succ zero)) * eu1 -
-        2 * 𝔞 (fact L) * (eSs + eS0 + eq1) - 2 * 𝔞 (fact L) * eC
+      𝔞 (fact L) * (eA - ex1 - 2 * (eS + eC)) -
+        8 * 𝔞 (fact L) * 𝔞 (isqrt (succ zero)) * eu1
   · ipra_le 2 * 𝔞 (fact L) * 𝔞 (fact L) with
-      -(𝔞 (fact L)) * eA1 - 𝔞 (fact L) * eA0 -
-        𝔞 (fact L) * 𝔞 (monus (S (K * succ zero) (fact L)) (S (K * zero) (fact L))) * eD0 +
-        𝔞 (fact L) * ex1 +
-        (-(11 * 𝔞 (fact L) * 𝔞 (isqrt (succ zero))) - 𝔞 (fact L) - 𝔞 (S (succ zero) (fact L))) * eu1 -
-        2 * 𝔞 (CT K X (fact L)) * (eSs + eS0 + eq1) + 2 * 𝔞 (fact L) * eC
+      𝔞 (fact L) * (ex1 - eA + 2 * eC) -
+        (11 * 𝔞 (fact L) * 𝔞 (isqrt (succ zero)) + 𝔞 (fact L) + 𝔞 (S (succ zero) (fact L))) * eu1 -
+        2 * 𝔞 (CT K X (fact L)) * eS
 
 /-- `1 ≤ ⌊√(k+1)⌋`. -/
 theorem isqrt_pos (k : PTm n) : Γ ⊢[PRAAx] le one (isqrt (succ k)) :=
@@ -133,66 +126,43 @@ theorem i_step {k K L X N0 : PTm n} (h : Γ ⊢[PRAAx] Ht (succ k) K L X N0)
   have hy1 : Γ ⊢[PRAAx] le (succ k) N0 := le_trans (le_succ_self _) hk
   have hyX := le_trans hy1 hN0X
   have hyK := le_trans hy1 hN0K
-  have hX : Γ ⊢[PRAAx] le one X :=
-    le_trans (le_of_eq_add (d := k) (by ipra_ring) : Γ ⊢[PRAAx] le one (succ k)) hyX
+  have hX := le_trans (Common.one_le_succ k) hyX
   -- the divisor bound at `y = k + 1`
   have db := divisor_bounds_succ hK hL hyX hyK
   have dU := db.andE₁
   have dL := db.andE₂
   -- increments
   have hKL2 : Γ ⊢[PRAAx] le (K * succ (succ k)) L := le_trans (le_scale K (le_trans hk hN0X)) hL
-  have hNL : Γ ⊢[PRAAx] le (succ (succ k)) L := by
-    refine le_trans (le_of_eq_add (d := pred K * succ (succ k)) ?_) hKL2
-    ipra_lc (𝔞 k + 2) * natEq hKp
-  have inc := inc_lower hKp hKL2
-  have dl := delta_le (Γ := Γ) (succ k) (fact L) hKp
+  have hNL := HarmonicLogSum.index_le_of_scaled_le hK hKL2
+  let F := fact L
+  let delta := monus (S (K * succ (succ k)) F) (S (K * succ k) F)
+  have inc := HarmonicLogSum.increment_lower hKp hKL2
+  have dl := HarmonicLogSum.increment_upper (succ k) F hKp
   have mm : Γ ⊢[PRAAx] le (isqrt (succ k)) (isqrt (succ (succ k))) :=
     le_of_eq_add (isqrt_succ (succ k))
-  have m1x := S_le_scaled (Γ := Γ) K (fact L) (Common.one_le_succ k)
-  have m2x := S_le_scaled (Γ := Γ) K (fact L) (Common.one_le_succ (succ k))
-  have m3 := S_mono (fact L) (mul_le_mul_left K (le_succ_self (Γ := Γ) (succ k)))
-  have Eu := natEq (eq_add_of_le m1x)
-  have Eup := natEq (eq_add_of_le m2x)
-  have Ed := natEq (eq_add_of_le m3)
+  have Eu := natEq (eq_add_of_le (S_le_scaled (Γ := Γ) K F (Common.one_le_succ k)))
+  have Ed := natEq (HarmonicLogSum.scaled_step_eq (Γ := Γ) (succ k) K F)
+  have Elog := natEq (U_increment (Γ := Γ) (succ k) K F (Common.one_le_succ k))
   have EC := natEq (eq_add_of_le (c_nonneg hK hX hL))
-  have EA := natEq (A_succ (Γ := Γ) (succ k) K (fact L))
-  have ES := natEq (S_succ (Γ := Γ) (succ k) (fact L))
+  have EA := natEq (A_succ (Γ := Γ) (succ k) K F)
+  have ES := natEq (S_succ (Γ := Γ) (succ k) F)
   have EF := natEq (fact_quo hNL)
-  -- scaled facts
-  have a1 := le_scale (monus (S (K * succ (succ k)) (fact L)) (S (K * succ k) (fact L))) dU
-  have a2 := le_scale (U (succ k) K (fact L) + two * CT K X (fact L)) dl
-  have a3 := le_scale (two * (fact L * succ k)) inc
-  have a4 := le_scale (fact L * U (succ (succ k)) K (fact L)) mm
-  have b1 := le_scale (monus (S (K * succ (succ k)) (fact L)) (S (K * succ k) (fact L))) dL
-  have b2 := le_scale (two * fact L) dl
-  have b3 := le_scale (succ k * (U (succ k) K (fact L) + two * CT K X (fact L))) inc
+  have a1 := le_scale delta dU
+  have a2 := le_scale (U (succ k) K F + two * CT K X F) dl
+  have a3 := le_scale (two * (F * succ k)) inc
+  have a4 := le_scale (F * U (succ (succ k)) K F) mm
+  have b1 := le_scale delta dL
+  have b2 := le_scale (two * F) dl
+  have b3 := le_scale (succ k * (U (succ k) K F + two * CT K X F)) inc
   refine .andI ?_ ?_
-  · ipra_le sl (Prf.andE₁ ih) + sl a1 + sl a2 + sl a3 +
-        𝔞 (fact L) * 𝔞 (monus (S (K * succ (succ k)) (fact L)) (S (K * succ k) (fact L))) + 8 * sl a4 with
-      8 * 𝔞 (fact L) * 𝔞 (isqrt (succ k)) * Eup +
-      (-2 * 𝔞 (CT K X (fact L)) * (𝔞 k + 1) + 𝔞 (fact L) * (𝔞 k + 1) -
-          8 * 𝔞 (fact L) * 𝔞 (isqrt (succ k)) - 𝔞 (fact L) - (𝔞 k + 1) * 𝔞 (U (succ k) K (fact L))) * Ed +
-      (-8 * 𝔞 (fact L) * 𝔞 (isqrt (succ k)) - 𝔞 (fact L) +
-          (𝔞 k + 1) * 𝔞 (monus (S (K * succ (succ k)) (fact L)) (S (K * succ k) (fact L)))) * Eu +
-      𝔞 (fact L) * EA - 2 * 𝔞 (fact L) * ES -
-      2 * (𝔞 (fact L) - (𝔞 k + 1) * 𝔞 (monus (S (K * succ (succ k)) (fact L)) (S (K * succ k) (fact L)))) * EC +
-      2 * 𝔞 (fact L) * EF
+  · ipra_le sl (Prf.andE₁ ih) + sl a1 + sl a2 + sl a3 + 𝔞 F * 𝔞 delta + 8 * sl a4 with
+      8 * 𝔞 F * 𝔞 (isqrt (succ k)) * Elog - 𝔞 F * (𝔞 k + 2) * Ed +
+      (𝔞 (succ k) * 𝔞 delta - 𝔞 F) * (Eu + 2 * EC) + 𝔞 F * (EA - 2 * ES + 2 * EF)
   · ipra_le sl (Prf.andE₂ ih) + sl b1 + sl b2 + sl b3 +
-        𝔞 (monus (S (K * succ (succ k)) (fact L)) (S (K * succ k) (fact L))) * 𝔞 (S (succ k) (fact L)) +
-        𝔞 (quo (fact L) (succ (succ k))) * 𝔞 (monus (S (K * succ (succ k)) (fact L)) (S (K * succ k) (fact L))) +
-        11 * sl a4 with
-      (11 * 𝔞 (fact L) * 𝔞 (isqrt (succ k)) + 𝔞 (fact L) + 𝔞 (S (succ (succ k)) (fact L))) * Eup +
-      (2 * 𝔞 (CT K X (fact L)) * (𝔞 k + 1) - 𝔞 (fact L) * (𝔞 k + 1) -
-          11 * 𝔞 (fact L) * 𝔞 (isqrt (succ k)) + (𝔞 k + 1) * 𝔞 (U (succ k) K (fact L)) -
-          𝔞 (S (succ (succ k)) (fact L))) * Ed +
-      (-11 * 𝔞 (fact L) * 𝔞 (isqrt (succ k)) -
-          (𝔞 k + 1) * 𝔞 (monus (S (K * succ (succ k)) (fact L)) (S (K * succ k) (fact L))) -
-          𝔞 (S (succ (succ k)) (fact L))) * Eu -
-      𝔞 (fact L) * EA +
-      (-2 * 𝔞 (CT K X (fact L)) - 𝔞 (monus (S (K * succ (succ k)) (fact L)) (S (K * succ k) (fact L))) -
-          𝔞 (U (succ k) K (fact L))) * ES +
-      2 * (𝔞 (fact L) - (𝔞 k + 1) * 𝔞 (monus (S (K * succ (succ k)) (fact L)) (S (K * succ k) (fact L)))) * EC +
-      (2 * 𝔞 (CT K X (fact L)) + 𝔞 (U (succ k) K (fact L))) * EF
+        𝔞 delta * (𝔞 (S (succ k) F) + 𝔞 (quo F (succ (succ k)))) + 11 * sl a4 with
+      (11 * 𝔞 F * 𝔞 (isqrt (succ k)) + 𝔞 F + 𝔞 (S (succ (succ k)) F)) * Elog +
+      𝔞 F * (𝔞 k + 2) * Ed + (𝔞 F - 𝔞 (succ k) * 𝔞 delta) * (Eu + 2 * EC) - 𝔞 F * EA +
+      (2 * 𝔞 (CT K X F) + 𝔞 (U (succ k) K F)) * (EF - ES) - 𝔞 delta * ES
 
 /-- The finite partial-summation step of `sb:divisor-approx` at `N = k + 1 ≤ min(X, K)`, `K ≥ 1`, `KX ≤ L`. -/
 theorem tau_abel {k K L X : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * X) L)
