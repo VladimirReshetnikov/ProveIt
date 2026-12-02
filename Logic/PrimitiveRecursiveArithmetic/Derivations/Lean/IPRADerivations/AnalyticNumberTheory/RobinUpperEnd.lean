@@ -28,7 +28,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv Pv sv Wv nn dd Pt Qt P_
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Nz_succ frac_trans L_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval
   (eb eb_spec exp_le loN loD hiN hiD Kp lo_mono lo_le_hi_any loD_pos hiD_pos dt st Wt c3 c8 st_pos Wt_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval (An Ad Ad_pos An_succ Ad_succ sv_pos Wv_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval (An Ad Ad_pos sv_pos Wv_pos accumulation_step accumulation_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaUpper
   (gloN gloD ghiN ghiD gamma_consistent gamma_hi_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinExpName
@@ -50,44 +50,18 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 abbrev GF (t j K : PTm n) : Fm PTm n := le (An t K * Ad (t + j) K) (An (t + j) K * Ad t K)
 
 theorem gf_step {t j K : PTm n} (ih : Γ ⊢[PRAAx] GF t j K) : Γ ⊢[PRAAx] GF t (succ j) K := by
-  have e : Γ ⊢[PRAAx] t + succ j ≐ succ (t + j) := add_succ _ _
-  have eA' : Γ ⊢[PRAAx] An (t + succ j) K ≐
-      An (t + j) K * RobinGammaInterval.dU (succ (t + j)) K + RobinGammaInterval.nU (succ (t + j)) K * Ad (t + j) K :=
-    (congrAp2 _ e (.eqRefl _)).eqTrans (An_succ _ _)
-  have eD' : Γ ⊢[PRAAx] Ad (t + succ j) K ≐ Ad (t + j) K * RobinGammaInterval.dU (succ (t + j)) K :=
-    (congrAp2 _ e (.eqRefl _)).eqTrans (Ad_succ _ _)
-  refine le_congr (congrMul (.eqRefl _) eD').eqSymm (congrMul eA' (.eqRefl _)).eqSymm ?_
-  ipra_le 𝔞 (RobinGammaInterval.dU (succ (t + j)) K) * sl ih +
-    𝔞 (RobinGammaInterval.nU (succ (t + j)) K * Ad (t + j) K * Ad t K)
+  exact accumulation_step ih
 
 theorem lo_t_mono (t j K : PTm n) : Γ ⊢[PRAAx] GF t j K := by
-  have hall : Γ ⊢[PRAAx] Fm.all (GF (Syn.shift t) (var 0) (Syn.shift K)) := by
-    ipra_qfind (le_QF _ _) [subst_le, subst_ap2]
-    · have e : Γ ⊢[PRAAx] t + zero ≐ t := add_zero _
-      exact le_congr (congrMul (.eqRefl _) (congrAp2 _ e (.eqRefl _)).eqSymm)
-        (congrMul (congrAp2 _ e (.eqRefl _)).eqSymm (.eqRefl _)) (le_refl _)
-    · exact gf_step Prf.hyp0
-  have r := Prf.allE j hall
-  simpa [Syn.subst_inst_shift] using r
+  exact accumulation_mono t j K
 
 theorem dd_pos {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) (K : PTm n) : Γ ⊢[PRAAx] dd m K ≐ succ (pred (dd m K)) :=
   pos_mul (Wv_pos hm) (pos_mul (L_pos _ _) (pos_pw (sv_pos m) _))
 
 theorem Qt_pos (t K : PTm n) : Γ ⊢[PRAAx] Qt t (pairT one K) ≐ succ (pred (Qt t (pairT one K))) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (Qt (var 0) (pairT one (Syn.shift K)) ≐ succ (pred (Qt (var 0) (pairT one (Syn.shift K))))) := by
-    ipra_qfind (trivial) [subst_ap2, subst_pairT]
-    · have z := prod_zero (Γ := Γ) RobinGamma.dB (pairT one K)
-      exact z.eqTrans (congrSucc ((pred_succ _).eqSymm.eqTrans (congrPred z.eqSymm)))
-    · let Δ : List (Fm PTm (n + 1)) := (Qt (var 0) (pairT one (Syn.shift K)) ≐
-        succ (pred (Qt (var 0) (pairT one (Syn.shift K))))) :: Γ.map Fm.shift
-      have h0 : Δ ⊢[PRAAx] Qt (succ (var 0)) (pairT one (Syn.shift K)) ≐
-          Qt (var 0) (pairT one (Syn.shift K)) * dd (one + var 0) (Syn.shift K) :=
-        (Q_succ _ _).eqTrans (congrMul (.eqRefl _) (dB_at _ _ _))
-      have hm : Δ ⊢[PRAAx] le one (one + var 0) := by ipra_le 𝔞 (var 0)
-      have p := pos_mul (Γ := Δ) Prf.hyp0 (dd_pos hm (Syn.shift K))
-      exact h0.eqTrans (p.eqTrans (congrSucc (congrPred h0.eqSymm)))
-  have r := Prf.allE t hall
-  simpa [Syn.subst_inst_shift] using r
+  refine prod_pos_bounded RobinGamma.dB (pairT one K) t (.allI (.impI ?_))
+  simp only [shift_pairT, show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
+  exact pos_of_eq_succ ((dB_at _ one _).eqTrans (dd_pos (le_add_right one _) _))
 
 theorem ghiD_pos (t K : PTm n) : Γ ⊢[PRAAx] ghiD t K ≐ succ (pred (ghiD t K)) := by
   have hM : Γ ⊢[PRAAx] one + t ≐ succ (pred (one + t)) := pos_of_one_le (by ipra_le 𝔞 t)
@@ -156,21 +130,17 @@ theorem gamma_any (t t' K j : PTm n) :
     have h' := le_congr (congrMul (ghiN_congr _ et) (.eqRefl _)) (congrMul (.eqRefl _) (ghiD_congr _ et)) h
     exact frac_trans (ghiD_pos t _) (gamma_consistent t K _) h'
 
-/-- `γ_lo ≤ 1`, from `γ_lo ≤ γ_hi ≤ 7/12`. -/
-theorem glo_le_one (t K j : PTm n) : Γ ⊢[PRAAx] le (gloN t K) (gloD t K) := by
-  have c := gamma_any (Γ := Γ) t t K j
-  have h := gamma_hi_le (Γ := Γ) t j
-  have m1 := le_mul_mono c (le_refl (num 12 : PTm n))
-  have m2 := le_mul_mono h (le_refl (gloD t K))
-  have l : Γ ⊢[PRAAx] le (ghiD t (succ (succ j)) * (num 12 * gloN t K)) (ghiD t (succ (succ j)) * (num 12 * gloD t K)) := by
-    ipra_le sl m1 + sl m2 + 5 * 𝔞 (ghiD t (succ (succ j)) * gloD t K)
-  have l' := mul_le_cancel_at (ghiD_pos _ _) l
-  exact mul_le_cancel (d' := num 11) l'
-
 /-- `γ_hi ≤ 1`. -/
 theorem ghi_le_one (t j : PTm n) : Γ ⊢[PRAAx] le (ghiN t (succ (succ j))) (ghiD t (succ (succ j))) := by
   have h := gamma_hi_le (Γ := Γ) t j
   exact mul_le_cancel (d' := num 11) (by ipra_le sl h + 5 * 𝔞 (ghiD t (succ (succ j))))
+
+/-- `γ_lo ≤ 1`, from `γ_lo ≤ γ_hi ≤ 7/12`. -/
+theorem glo_le_one (t K j : PTm n) : Γ ⊢[PRAAx] le (gloN t K) (gloD t K) := by
+  have consistent := gamma_any (Γ := Γ) t t K j
+  have upper := ghi_le_one (Γ := Γ) t j
+  refine mul_le_cancel_at (ghiD_pos t (succ (succ j))) ?_
+  ipra_le sl consistent + 𝔞 (gloD t K) * sl upper
 
 /-! ## The exponential across precisions -/
 

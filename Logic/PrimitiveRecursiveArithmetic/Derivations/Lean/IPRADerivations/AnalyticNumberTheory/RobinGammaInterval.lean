@@ -212,26 +212,34 @@ theorem three_terms (j : PTm n) : Γ ⊢[PRAAx] le (Ad t3 (succ (succ j))) (num 
 /-- The lower name is nondecreasing in `t`: `A_3/D_3 ≤ A_{3+i}/D_{3+i}`. -/
 abbrev MF (i K : PTm n) : Fm PTm n := le (An t3 K * Ad (t3 + i) K) (An (t3 + i) K * Ad t3 K)
 
+/-- Adding the next nonnegative fraction preserves the lower bound from any starting index. -/
+theorem accumulation_step {t i K : PTm n}
+    (ih : Γ ⊢[PRAAx] le (An t K * Ad (t + i) K) (An (t + i) K * Ad t K)) :
+    Γ ⊢[PRAAx] le (An t K * Ad (t + succ i) K) (An (t + succ i) K * Ad t K) := by
+  have e := add_succ (Γ := Γ) t i
+  have numerator := (congrAp2 accF e (.eqRefl K)).eqTrans (An_succ (t + i) K)
+  have denominator := (congrAp2 (prodF dUB) e (.eqRefl K)).eqTrans (Ad_succ (t + i) K)
+  refine le_congr (congrMul (.eqRefl _) denominator).eqSymm (congrMul numerator (.eqRefl _)).eqSymm ?_
+  ipra_le 𝔞 (dU (succ (t + i)) K) * sl ih + 𝔞 (nU (succ (t + i)) K * Ad (t + i) K * Ad t K)
+
+/-- The accumulated lower bound increases with the number of nonnegative increments. -/
+theorem accumulation_mono (t i K : PTm n) :
+    Γ ⊢[PRAAx] le (An t K * Ad (t + i) K) (An (t + i) K * Ad t K) := by
+  have hall : Γ ⊢[PRAAx] Fm.all
+      (le (An (Syn.shift t) (Syn.shift K) * Ad (Syn.shift t + var 0) (Syn.shift K))
+        (An (Syn.shift t + var 0) (Syn.shift K) * Ad (Syn.shift t) (Syn.shift K))) := by
+    ipra_qfind (le_QF _ _) [subst_le, subst_ap2]
+    · have e := add_zero (Γ := Γ) t
+      exact le_congr (congrMul (.eqRefl _) (congrAp2 (prodF dUB) e (.eqRefl K)).eqSymm)
+        (congrMul (congrAp2 accF e (.eqRefl K)).eqSymm (.eqRefl _)) (le_refl _)
+    · exact accumulation_step Prf.hyp0
+  simpa [Syn.subst_inst_shift] using Prf.allE i hall
+
 theorem acc_step (i K : PTm n) (ih : Γ ⊢[PRAAx] MF i K) : Γ ⊢[PRAAx] MF (succ i) K := by
-  have e : Γ ⊢[PRAAx] t3 + succ i ≐ succ (t3 + i) := add_succ _ _
-  have eA := An_succ (Γ := Γ) (t3 + i) K
-  have eD := Ad_succ (Γ := Γ) (t3 + i) K
-  have eA' : Γ ⊢[PRAAx] An (t3 + succ i) K ≐ An (t3 + i) K * dU (succ (t3 + i)) K + nU (succ (t3 + i)) K * Ad (t3 + i) K :=
-    (congrAp2 _ e (.eqRefl _)).eqTrans eA
-  have eD' : Γ ⊢[PRAAx] Ad (t3 + succ i) K ≐ Ad (t3 + i) K * dU (succ (t3 + i)) K :=
-    (congrAp2 _ e (.eqRefl _)).eqTrans eD
-  refine le_congr (congrMul (.eqRefl _) eD').eqSymm (congrMul eA' (.eqRefl _)).eqSymm ?_
-  ipra_le 𝔞 (dU (succ (t3 + i)) K) * sl ih + 𝔞 (nU (succ (t3 + i)) K * Ad (t3 + i) K * Ad t3 K)
+  exact accumulation_step ih
 
 theorem acc_mono (i K : PTm n) : Γ ⊢[PRAAx] MF i K := by
-  have hall : Γ ⊢[PRAAx] Fm.all (MF (var 0) (Syn.shift K)) := by
-    ipra_qfind (le_QF _ _) [subst_le, subst_ap2]
-    · have e : Γ ⊢[PRAAx] t3 + zero ≐ t3 := add_zero _
-      exact le_congr (congrMul (.eqRefl _) (congrAp2 _ e (.eqRefl _)).eqSymm)
-        (congrMul (congrAp2 _ e (.eqRefl _)).eqSymm (.eqRefl _)) (le_refl _)
-    · exact acc_step _ _ Prf.hyp0
-  have r := Prf.allE i hall
-  simpa [Syn.subst_inst_shift] using r
+  exact accumulation_mono t3 i K
 
 /-- `γ_lo(t, K) ≥ 4/7` for `t ≥ 3`, `K ≥ 2`: `Ad_t ≤ 14 An_t`. -/
 theorem gamma_lower (i j : PTm n) :
