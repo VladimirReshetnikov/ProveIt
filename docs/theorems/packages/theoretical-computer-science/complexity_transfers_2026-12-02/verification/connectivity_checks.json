@@ -1,0 +1,146 @@
+{
+  "status": "pass",
+  "scope": "Finite exact validation; not a proof of the asymptotic imported algorithms.",
+  "gate_checks": {
+    "signed_gate_and_unique_cardinality_extension_checks": 1888
+  },
+  "connectivity_compiler": {
+    "all_graphs_n_le_4": 76,
+    "selected_n5_graph_masks": [
+      0,
+      226,
+      235,
+      482,
+      522,
+      569,
+      681,
+      718,
+      730,
+      964,
+      972,
+      978,
+      1023
+    ],
+    "fixed_witness_parity_checks": 22725,
+    "root_formulas_constructed": 10650,
+    "by_family": {
+      "connected_sets": 7575,
+      "connected_dominating": 7575,
+      "connected_bipartitions": 7575
+    },
+    "modes": [
+      "plain",
+      "cardinality",
+      "pins",
+      "xor_filter",
+      "and_filter"
+    ],
+    "maximum_clause_width": 4,
+    "maximum_variables_in_non_hash_checks": 32,
+    "nested_hash_cnf_parity_checks": 688,
+    "reference": "Exact DPLL extension counts compared with an independent BFS predicate."
+  },
+  "hash_moments": {
+    "n2_families_exhaustive": 16,
+    "n3_selected_family_masks": [
+      0,
+      1,
+      9,
+      21,
+      22,
+      23,
+      37,
+      49,
+      82,
+      105,
+      128,
+      135,
+      142,
+      150,
+      167,
+      186,
+      201,
+      204,
+      219,
+      220,
+      223,
+      247,
+      255
+    ],
+    "affine_maps_enumerated": 70490,
+    "exact_first_and_second_moment_checks": 179,
+    "right_scale_singleton_checks": 37,
+    "minimum_observed_right_scale_singleton_probability": "15765/65536",
+    "proven_bound_checked": "P(X=1) >= E[X] - E[X]^2 >= 3/16 at the chosen scale.",
+    "hash_backend": "Complete dense-affine family; only finite validation, not the asymptotic linear-size construction."
+  },
+  "witness_enumeration": {
+    "family_prefix_outer_hash_cases": 352,
+    "capped_enumeration_runs": 2816,
+    "runs_without_false_negatives": 2809,
+    "runs_with_adversarial_false_negative_injection_enabled": 1408,
+    "aggregate_operations": {
+      "find_calls": 3816,
+      "parity_calls": 62355,
+      "successful_find_calls": 1490,
+      "false_negative_calls": 7
+    },
+    "always_verified": [
+      "all returned witnesses are valid",
+      "no duplicate witnesses",
+      "cap respected",
+      "at most 1 + n*cap Find calls on every tape"
+    ],
+    "verified_when_no_oracle_error": "The returned count is min(cap, actual bucket size).",
+    "backend": "Exact parity on tiny explicit witness sets; randomized dense-affine isolation plus deterministic parity extraction."
+  },
+  "odd_fiber_support": {
+    "visible_hidden_variable_counts": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "fixed_width_formulas": 84,
+    "maximum_base_clause_width": 3,
+    "independent_brute_fiber_count_checks": 277,
+    "restricted_cnf_parity_equals_odd_support_parity_checks": 336,
+    "odd_fibers_seen": 34,
+    "positive_even_fibers_seen_and_excluded": 102,
+    "zero_fibers_seen": 141,
+    "odd_support_finder_and_enumeration_runs": 1008,
+    "finder_false_negatives_observed": 0,
+    "identity": "#F(x,y) with visible filter and pins, modulo 2, equals the filtered visible odd-support cardinality modulo 2.",
+    "scope": "Odd-support only: positive even fibers are excluded, so this is not existential projected counting."
+  },
+  "limitations": [
+    "The fast bounded-width model counter is an imported premise, not implemented here.",
+    "Dense-affine hashes are used only for tiny reference checks; the asymptotic theorem uses a uniform linear-size hash family.",
+    "Finite checks do not certify priority or replace the mathematical proofs."
+  ],
+  "elapsed_seconds": 2.695
+}

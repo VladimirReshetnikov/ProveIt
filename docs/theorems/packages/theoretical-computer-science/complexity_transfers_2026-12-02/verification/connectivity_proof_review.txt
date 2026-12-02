@@ -1,0 +1,118 @@
+Independent review of the connectivity and odd-fiber transfer
+Date: 2026-12-02
+Manuscript reviewed: linear_hash_connectivity.tex
+Review method: mathematical reasoning and finite exact reference checks.
+This report is not a proof-assistant certificate.
+
+Conclusion
+
+No remaining mathematical gap was identified in the stated conditional
+counting, sampling, and odd-fiber results. The reviewed proof retains the
+exponential scale of the assumed exact fixed-width CNF counter. Polynomial
+space is correctly stated as depending on a separate imported premise.
+
+Source uniformity and hashing
+
+- The original IKOS08 Theorem 3.3 is phrased for infinitely many input lengths.
+  The manuscript instead cites Brehm--Ishai--Resch, ITC 2026, Theorem 21 and
+  Section 2.2 for the explicit all-length, polynomial-time-uniform form.
+- Taking field F_2 and independence parameter two gives exact pairwise
+  independence using O(n+r) bounded-fan-in Boolean gates and random seed bits.
+  Seeds are instantiated as constants before a counting query.
+- An inner output length n+1 is sufficient. For C nonzero witnesses,
+  k*=ceil(log_2 C)+1 is at most n+1 and gives 1/4<mu<=1/2. In particular the
+  full cube C=2^n is covered. An extra n+2 output bit is unnecessary.
+- The inequality 1_{X=1} >= X-X(X-1), followed by exact pairwise moments,
+  establishes singleton probability at least 3/16 at k*. Searching all
+  prefixes of a sampled output needs no independence between prefix lengths.
+  Only independent repeated sweeps are needed for confidence amplification.
+
+Parity representation
+
+- Binary colors, a forced-zero least selected root, and equality across
+  selected edges give extension multiplicity 2^(c-1), with parity equal to
+  connectedness for every nonempty selected graph.
+- A selector for a forbidden CNF yields two extensions for a violated
+  requirement and one for a satisfied requirement. These factors multiply
+  correctly with the connectivity factors modulo two.
+- Root tuples have polynomial cardinality because the number of connectivity
+  graphs is fixed. Dense edges increase the explicit clause list, not the
+  number of color variables.
+- Unique-extension gate encodings preserve multiplicity. Two linear-size
+  hash/filter circuits and membership pins keep every formula at O(n)
+  variables, with fixed clause width.
+
+Witness search and every-tape enumeration
+
+- An odd bucket cannot be empty. Deterministic parity splitting always keeps
+  an odd child, so a full returned string is a valid witness on every tape.
+- A successful Find call emits its witness immediately. First-difference
+  sibling prefixes partition all other strings in the current region and
+  are pairwise disjoint. No witness can be emitted twice.
+- Each success creates at most n new tasks; each failure creates none. Thus
+  at most 1+nK Find calls occur before K witnesses are emitted, regardless
+  of how false negatives are distributed. This explicitly repairs the
+  bad-tape issue that can occur in an existence-only naive prefix DFS.
+- A recursive depth-first traversal stores only one n-bit witness and a
+  sibling index in each of at most n stack frames. No K-element witness list
+  is required by the asymptotic algorithm.
+
+Relative counting and confidence accounting
+
+- With B=ceil(64(n+1)/epsilon^2), simultaneous Chebyshev bounds for all
+  potentially selected outer levels give failure probability at most 1/16.
+  The proof is simultaneous, not incorrectly conditioned on the stopping
+  level chosen from the observed bucket counts.
+- The every-tape call budget Q=(n+1)(1+n(B+1)) makes a per-call failure budget
+  1/(16Q) valid. Fresh inner randomness allows the union bound to be applied
+  conditionally on every adaptive history.
+- A trial therefore fails with probability at most 1/8. Independent median
+  amplification has failure at most exp(-9r/32), as stated.
+- Empty families return zero on every tape. Inverse accuracy and confidence
+  affect a polynomial number of serial calls, not the variable count in any
+  CNF. This distinction is essential to the claimed exponential rate.
+- The optimization/profile proposition correctly divides the requested
+  confidence budget: finder calls use delta/[2(n+1)] and relative-estimator
+  calls use delta/[2(n+1)]. The two collections jointly fail with probability
+  at most delta, rather than incorrectly assigning delta to each collection.
+
+Odd-fiber corollary
+
+- For S_F={x : # {y:F(x,y)} is odd}, restricted finite summation gives
+      # {x in S_F : A(x)} = sum_{x:A(x)} # {y:F(x,y)} (mod 2).
+- Adjoining a unique-extension circuit for A(x) and pins yields an ordinary
+  CNF count modulo two. With N=n+m original variables, two linear hashes use
+  N+O(n)=O(N) variables, so the same proof has exponent O(h(N)).
+- A returned visible witness has an odd fiber. The algorithm does not need
+  to provide or claim a short certificate for the parity of that fiber.
+- Positive even fibers are excluded; this is not a theorem about ordinary
+  existential projected counting. The n=0 case is handled directly.
+
+Sampling and graph scope
+
+- The per-prefix relative estimates and bounded-bit dyadic probability
+  rounding have the stated total-variation coupling bound. Exact zero on
+  empty branches and preservation of probabilities zero/one ensure that
+  every nonfailure output is feasible even on a bad estimation tape.
+- Repetition after failure on a promised nonempty input gives an always-valid
+  sampler with the stated expected cost and conditional-law error.
+- Balanced binary addition implements cardinality restrictions with O(n)
+  gates. Small input cases are handled directly.
+- Minimal dominating sets whose induced subgraph is connected are correctly
+  distinguished from sets minimal only among connected dominating sets.
+  No unproved linear-overhead articulation-point encoding is claimed.
+
+Finite evidence and limitations
+
+The companion check_connectivity.py compares actual bounded-width CNF counts
+against independent BFS predicates, checks exact hash moments and singleton
+isolation on tiny cubes, and checks witness-partition enumeration with injected
+false negatives. Its odd-fiber checks compare brute-force fiber counts with
+the parity of filtered ordinary CNF counts, including positive even fibers.
+Exact counts and run statistics are in connectivity_checks.json.
+
+The verifier uses dense-affine hashes only on tiny instances. It does not
+implement the asymptotic linear-size hash family, the imported subexponential
+CNF counter, or an optimized full relative-counting algorithm. These finite
+checks supplement the proofs; they neither verify the imported new theorems
+nor establish a global novelty or priority claim.

@@ -1,0 +1,530 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,array,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xurl,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{Permanent complexity in inverse assignment inference}
+\fancyhead[R]{December 2, 2026}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\title{Permanent Complexity in Local Inverse Assignment Inference\\[4pt]
+\large Quantitative lower bounds for regular smooth computation\\
+and maximum-entropy evaluation near uniform marginals}
+\author{AI-assisted research note}
+\date{December 2, 2026}
+\hypersetup{pdftitle={Permanent Complexity in Local Inverse Assignment Inference},pdfauthor={AI-assisted research note}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the permanent circuit lower bound in the catalogued OpenAI
+family 379.3, we prove that exact inverse assignment inference near uniform
+marginals requires
+\[
+ \exp\!\left(\Omega\!\left(
+      \frac{(\log n)^2}{(\log\log n)^2}\right)\right)
+\]
+scalar operations, even with arbitrary fixed-arity $C^n$ primitives,
+finite branching, and independent randomization with positive
+input-uniform exact success probability.  The same bound holds for the
+single scalar maximum entropy, with $C^{n+1}$ primitives.  Every forced
+branch must be regular at the uniform input.  The neighborhood can be
+arbitrarily small.  We prove explicit transfers from a circuit of size
+$s$ to an ordinary permanent circuit of size $O_r((s+1)n^{r+3})$, or
+$O_r((s+1)n^{r+5})$ for entropy, by reversing local Taylor series,
+recovering assignment marginals, and integrating a partition-function
+identity.  After a fixed linear change of coordinates, the inverse
+Jacobian is the identity at uniform marginals and has eigenvalues in
+$[1/2,2]$ on an explicit radius-$\Theta(1/n)$ ball.  The transfer is a new
+deduction relative to the inspected catalog; the general connection
+between counting and maximum-entropy inference is classical.  No
+fixed-error numerical or Boolean complexity lower bound is asserted.
+\end{abstract}
+\tableofcontents
+\section{The problem and contribution}
+\label{sec:inverse-inference}
+
+We prove a local inverse-inference complexity theorem.  The input is a matrix of
+prescribed assignment probabilities, and the output is the canonical
+log-weight matrix of the maximum-entropy law realizing them.  The lower bound
+holds in an arbitrarily small neighborhood of the uniform matrix.  In
+suitable linear coordinates the inverse has derivative equal to the
+identity there, and its condition number stays bounded on an explicit
+neighborhood.  Thus the statement concerns an analytically regular inverse
+problem.
+
+\section{The inference map and its exact Jacobian}
+
+Fix $n\ge2$, put $d=n-1$, and write $N=d^2$.  For
+$\theta=(\theta_{ij})_{i,j<n}\in\mathbb R^N$, extend $\theta$ to an
+$n\times n$ matrix by putting its last row and column equal to zero.  Set
+\begin{equation}\label{eq:inv-family}
+ Z(\theta)=\sum_{\sigma\in S_n}
+    \exp\!\left(\sum_{i<n,\,\sigma(i)<n}\theta_{i,\sigma(i)}\right),
+ \qquad
+ p_\theta(\sigma)=Z(\theta)^{-1}
+    \exp\!\left(\sum_{i<n,\,\sigma(i)<n}\theta_{i,\sigma(i)}\right).
+\end{equation}
+Its mean coordinates are
+$\mu_{ij}(\theta)=\Pr_\theta\{\sigma(i)=j\}$ for $i,j<n$.
+The other entries of the full marginal matrix $M$ are recovered uniquely:
+\begin{align}\label{eq:inv-complete-marginals}
+ M_{in}&=1-\sum_{j<n}\mu_{ij},&
+ M_{nj}&=1-\sum_{i<n}\mu_{ij},&
+ M_{nn}&=\sum_{i,j<n}\mu_{ij}-(n-2).
+\end{align}
+Let $\mu_0$ be the vector all of whose coordinates equal $1/n$.
+
+\begin{lemma}[Barycenter covariance]\label{lem:inv-covariance}
+The Jacobian $C=D\mu(0)$ is positive definite and satisfies
+\begin{equation}\label{eq:inv-covariance}
+ C=\frac{(nI_d-J_d)\otimes(nI_d-J_d)}{n^2(n-1)},
+ \qquad
+ C^{-1}=(n-1)(I_d+J_d)\otimes(I_d+J_d),
+\end{equation}
+where $J_d$ is the all-one matrix.  Its eigenvalues, with multiplicities,
+are
+\[
+ \frac1{n^2(n-1)}\ (1),\qquad
+ \frac1{n(n-1)}\ (2(n-2)),\qquad
+ \frac1{n-1}\ ((n-2)^2).
+\]
+Consequently there is a real-analytic local inverse
+\[
+ H(h)=\theta\quad\Longleftrightarrow\quad
+ \mu(\theta)=\mu_0+h,
+ \qquad H(0)=0,\quad DH(0)=C^{-1}.
+\]
+\end{lemma}
+\begin{proof}
+Differentiating the finite exponential sum shows that $D\mu$ is the
+covariance matrix of the indicators $1_{\{\sigma(i)=j\}}$.
+At the uniform law its entries are $(n-1)/n^2$ for identical pairs,
+$-1/n^2$ for distinct pairs sharing a row or a column, and
+$1/[n^2(n-1)]$ for pairs in different rows and columns.  These are exactly
+the entries of the first matrix in \eqref{eq:inv-covariance}.
+The matrix $nI_d-J_d$ has eigenvalue $1$ on the constant vector and
+eigenvalue $n$ on its orthogonal complement; its inverse is
+$n^{-1}(I_d+J_d)$.  The inverse and spectrum follow, and the analytic
+inverse function theorem applies.
+\end{proof}
+
+The law $p_{H(h)}$ uniquely maximizes Shannon entropy among laws on $S_n$
+with marginals $\mu_0+h$.  Indeed, for any such law $q$, nonnegativity of
+relative entropy gives
+\[
+ -\sum_\sigma q(\sigma)\log q(\sigma)
+ \le \log Z(H(h))-\langle H(h),\mu_0+h\rangle,
+\]
+with equality exactly at $q=p_{H(h)}$.  Denote this maximum by $S(h)$.
+Differentiation gives
+\begin{equation}\label{eq:inv-entropy-gradient}
+ \nabla S(h)=-H(h).
+\end{equation}
+
+\section{Computational model and theorem}
+
+A regular smooth scalar circuit of arity at most $r$ has scalar inputs,
+arbitrary real constants, and gates of at most $r$ inputs.  Each gate is
+an arbitrary $C^D$ function near its values when the circuit is evaluated
+at $h=0$.  Its scalar operations, rather than the size of a description
+of the gate functions, are counted.  The gate functions and constants
+may depend on $n$.  Thus, for example, smooth activations, exponentials,
+logarithms at positive inputs, and arbitrary univariate smooth primitives
+are allowed.  We take $r\ge2$ fixed.
+
+An optional finite computation tree selects among such circuits; every
+forced path must have the stated regularity at zero.  A randomized tree
+has an independent seed, a common finite indexing of its candidate
+paths, and jointly measurable gate values and derivatives.  It succeeds
+if its complete output is exactly correct.  Accuracy is required with
+some input-uniform probability $p>0$ on a neighborhood of zero; $p$ may
+depend on $n$.  No lower bound on the size of that neighborhood is imposed.
+
+Let $L_{\mathbb R}(\operatorname{perm}_n)$ denote ordinary arithmetic
+circuit size, with constants and input leaves counted.  Two recent
+catalog inputs can be used.  AF-V01 in the Anthropic arithmetic-circuit
+page~\cite{anthropic} asserts, for some $c>0$ and all sufficiently large $n$,
+\begin{equation}\label{eq:inv-import}
+ L_{\mathbb R}(\operatorname{perm}_n)
+ >n^{c(\log_2 n)^{1/3}}.
+\end{equation}
+The stronger unrestricted-circuit theorem in OpenAI family 379.3~\cite{openai379} asserts
+\begin{equation}\label{eq:inv-strong-import}
+ L_{\mathbb R}(\operatorname{perm}_n)
+ \ge\exp\!\left(c\frac{(\log n)^2}{(\log\log n)^2}\right).
+\end{equation}
+Its degree-component border bound applies in particular to exact
+circuits.  We accept the catalog inputs, as stipulated in the research
+question; the second gives the stronger conclusion below.
+
+\begin{theorem}[Inverse inference and entropy lower bounds]
+\label{thm:inv-main}
+For each fixed $r\ge2$ there is a constant $A_r$ with the following
+properties.
+If a regular $C^n$ circuit or randomized finite tree of worst-case cost
+$s$ computes $H$ on any neighborhood of zero with input-uniform positive
+success probability, then
+\begin{equation}\label{eq:inv-transfer}
+ L_{\mathbb R}(\operatorname{perm}_n)
+ \le A_r(s+1)n^{r+3}.
+\end{equation}
+If instead a regular $C^{n+1}$ circuit or tree of cost $s$ computes the
+single scalar $S(h)$ there, then
+\begin{equation}\label{eq:inv-entropy-transfer}
+ L_{\mathbb R}(\operatorname{perm}_n)
+ \le A_r(s+1)n^{r+5}.
+\end{equation}
+In particular, under \eqref{eq:inv-strong-import}, both tasks require
+\[
+ \exp\!\left(\Omega\!\left(
+       \frac{(\log n)^2}{(\log\log n)^2}\right)\right)
+\]
+scalar operations.  Using only \eqref{eq:inv-import} still gives
+$n^{\Omega((\log n)^{1/3})}$.  The conclusion continues
+to hold on arbitrarily shrinking neighborhoods and with comparisons
+allowed to choose candidate paths without cost.
+\end{theorem}
+
+The proof uses three explicit algebraic constructions.  It does not
+identify finite numerical precision with a formal border circuit.
+
+\section{From a locally correct branch to its Taylor polynomial}
+
+\begin{lemma}[Finite selection of a correct Taylor polynomial]
+\label{lem:inv-selection}
+Let $F$ be $C^D$ near zero.  Suppose a randomized finite collection of
+$C^D$ candidate functions $G_{\omega,j}$ is regular there, with jointly
+measurable derivatives, and for every sufficiently small input $h$ at
+least one candidate equals $F(h)$ with probability at least $p>0$.
+Then with probability at least $p$ some candidate has the same Taylor
+polynomial through degree $D$ at zero as $F$.  The statement allows
+vector-valued $F$ and candidates.
+\end{lemma}
+\begin{proof}
+Fix a direction $x$ in a bounded open box and let $t_k\downarrow0$.
+The events of a correct candidate at $t_kx$ have limsup probability at
+least $p$.  For each seed in that limsup, one of its finitely many
+candidates is correct infinitely often.  A first nonzero Taylor
+coefficient of $G_{\omega,j}(t x)-F(t x)$ would contradict these equalities.
+Thus every homogeneous component through degree $D$ vanishes at $x$.
+
+For a fixed seed for which no candidate has the full correct Taylor
+polynomial, each candidate has a nonzero polynomial discrepancy in at
+least one component.  Its vanishing directions have Lebesgue measure
+zero.  The finite union still has measure zero.  Fubini's theorem on the
+direction box therefore shows that the probability of a seed with a
+fully correct candidate Taylor polynomial is at least $p$.
+\end{proof}
+
+This is the finite-path Taylor-selection mechanism used in the catalog's
+local optical-probability paper~\cite{optical}, here applied to equality of a local
+inverse.  The algebraic inversion and partition-function reconstruction
+below are the additional steps needed for the present problem.
+
+\begin{lemma}[Cost of substitution into a smooth Taylor polynomial]
+\label{lem:inv-jet-cost}
+A regular arity-$r$ circuit of cost $s$ can be evaluated on coefficient
+arrays in $\mathbb R[X][t]/(t^{D+1})$, with prescribed constant input
+values, by an arithmetic circuit of size
+\[
+ O_r\bigl(sD^{r+2}+ND+D+1\bigr).
+\]
+Only the derivatives of its gates through order $D$ at their forced base
+values enter as additional real constants.
+\end{lemma}
+\begin{proof}
+At a gate $g$ of arity $q\le r$ with constant inputs $a$, substitute its
+Taylor polynomial
+\[
+ \sum_{|\alpha|\le D}\frac{\partial^\alpha g(a)}{\alpha!}
+                  \prod_{\ell=1}^q(v_\ell-a_\ell)^{\alpha_\ell}.
+\]
+There are $O_r(D^r)$ terms.  Precompute powers of each input array and
+use truncated naive multiplication, costing $O(D^2)$ per multiplication.
+The total at one gate is $O_r(D^{r+2})$, including precomputation when
+$r\ge2$.  Composition of Taylor polynomials gives the Taylor polynomial
+of the circuit.  The additional terms account for input arrays and
+constants.  All intermediate coefficients remain arithmetic circuits
+in $X$; their monomial expansions are never enumerated.
+\end{proof}
+
+\section{Reversing the inverse by truncated series}
+
+Take a selected candidate whose degree-$n$ Taylor polynomial equals
+that of $H$, as supplied by Lemma~\ref{lem:inv-selection}, and call that
+polynomial map $K$.  In particular $K(0)=0$ and $DK(0)=C^{-1}$.
+For any vector of series $\vartheta(t)$ with constant term zero, its
+inverse series $h(t)$ modulo $t^{n+1}$ can be recovered successively.
+If $h_{<k}(t)=\sum_{\ell<k}h_\ell t^\ell$, then set
+\begin{equation}\label{eq:inv-recursion}
+ h_k=C\left(\vartheta_k-[t^k]K(h_{<k}(t))\right),
+ \qquad k=1,\ldots,n.
+\end{equation}
+The reason is exact: in the coefficient of $t^k$, the new term
+$h_kt^k$ affects only the linear part of $K$, since $h(0)=0$.
+Thus \eqref{eq:inv-recursion} is the unique solution to
+$K(h(t))=\vartheta(t)\pmod{t^{n+1}}$.
+
+Each of the $n$ evaluations in this recursion costs
+$O_r(sn^{r+2}+n^3)$ by Lemma~\ref{lem:inv-jet-cost}.
+Even dense multiplication by the constant $N\times N$ matrix $C$ costs
+only $O(n^4)$ at each stage.  Hence the total is
+\begin{equation}\label{eq:inv-cost}
+ O_r\bigl((s+1)n^{r+3}\bigr).
+\end{equation}
+The constants in $C$ are explicit rationals.  This argument is a circuit
+existence construction and does not require effective access to a
+black-box gate's derivatives.
+
+\section{Recovering the permanent from the inverse series}
+
+Let $X=(x_{ij})$ be a matrix of independent indeterminates and put
+$A(t)=J_n+tX$.  All the following operations are on truncated formal
+series; for real $X$ they also agree with convergent series for
+sufficiently small real $t$.  Define, for $i,j<n$,
+\begin{equation}\label{eq:inv-gauge}
+ \vartheta_{ij}(t)=
+  \log(1+tx_{ij})+\log(1+tx_{nn})
+  -\log(1+tx_{in})-\log(1+tx_{nj}).
+\end{equation}
+Its coefficients through degree $n$ are obtained using
+$\log(1+tx)=\sum_{k=1}^n(-1)^{k+1}t^kx^k/k+O(t^{n+1})$,
+with polynomially many arithmetic gates.
+
+Multiplying rows and columns of a positive weight matrix by positive
+constants does not change its assignment law.  The canonical matrix
+associated with $A$ has last row and column equal to one and entries
+$A_{ij}A_{nn}/(A_{in}A_{nj})$ for $i,j<n$.  Its logarithms are exactly
+\eqref{eq:inv-gauge}.  Therefore the unique inverse series in
+\eqref{eq:inv-recursion} is
+$h(t)=\mu(A(t))-\mu_0\pmod{t^{n+1}}$.
+Complete it to the full marginal matrix $M(t)$ using
+\eqref{eq:inv-complete-marginals}.  Differentiation of the permanent gives
+\begin{equation}\label{eq:inv-logderivative}
+ R(t):=\sum_{i,j=1}^n\frac{x_{ij}}{1+tx_{ij}}M_{ij}(t)
+       =\frac{d}{dt}\log\operatorname{perm}(J_n+tX).
+\end{equation}
+The inverse factors have the truncated geometric expansions
+$\sum_{k\ge0}(-tx_{ij})^k$.  Computing $R$ through degree $n-1$ costs
+$O(n^4)$ arithmetic operations.
+
+Write $R(t)=\sum_{k=0}^{n-1}R_kt^k+O(t^n)$.  The coefficients of
+$P(t)=\operatorname{perm}(J_n+tX)$ satisfy the exact differential
+recursion
+\begin{equation}\label{eq:inv-partition-recursion}
+ P_0=n!,\qquad
+ P_k=\frac1k\sum_{\ell=0}^{k-1}R_\ell P_{k-1-\ell}
+ \quad(1\le k\le n).
+\end{equation}
+This costs $O(n^2)$ more gates.  Finally, by multilinearity,
+\begin{equation}\label{eq:inv-top-coefficient}
+ P_n=[t^n]\operatorname{perm}(J_n+tX)=\operatorname{perm}(X).
+\end{equation}
+Combining \eqref{eq:inv-cost}--\eqref{eq:inv-top-coefficient} proves
+\eqref{eq:inv-transfer}.
+
+For the entropy assertion, select a branch with the correct degree-$(n+1)$
+Taylor polynomial of $S$.  Differentiate its smooth scalar circuit by
+the chain rule in reverse order and negate the resulting gradient.  Every gate contributes at most $r$
+partial-derivative gates and $O(r)$ additions and multiplications;
+the resulting vector circuit has $O_r(s+N+1)$ gates of arity at most $r$.
+Its primitives are $C^n$, and its degree-$n$ Taylor polynomial equals
+that of $-\nabla S=H$.  Apply the preceding construction.  Since
+$N\le n^2$, its cost is at most $A_r(s+1)n^{r+5}$, proving
+\eqref{eq:inv-entropy-transfer} and Theorem~\ref{thm:inv-main}.
+
+
+\begin{corollary}[Hard finite response polynomials]\label{cor:inv-polynomial}
+Let $H_{\le n}$ be the degree-$n$ Taylor polynomial of $H$ at zero, and
+let $S_{\le n+1}$ be the degree-$(n+1)$ Taylor polynomial of
+$S-\log(n!)$.  These are explicit polynomials with rational coefficients
+in $(n-1)^2$ variables.  The transfer bounds
+\eqref{eq:inv-transfer} and \eqref{eq:inv-entropy-transfer}, and hence the
+same asymptotic lower bounds, hold for their exact local evaluation in
+the respective regular smooth models.  In particular they hold for
+ordinary arithmetic circuits computing these polynomials.
+\end{corollary}
+\begin{proof}
+The constructions use only the stated Taylor coefficients.  Replacing
+$H$ or $S$ by its Taylor polynomial leaves every reconstruction step
+unchanged; subtracting the entropy's constant term does not change its
+gradient.  The finite exponential sums in \eqref{eq:inv-family} have
+rational Taylor coefficients, their partition sum has nonzero integer
+constant $n!$, and \eqref{eq:inv-covariance} gives a rational inverse
+Jacobian.  Truncated reciprocals, logarithms after removing the constant,
+and the recursion for the inverse therefore compute all the displayed
+coefficients by rational arithmetic.  Explicit monomial expansion gives
+finite ordinary arithmetic circuits for both polynomials.
+\end{proof}
+
+\section{A uniformly conditioned form of the theorem}
+
+The coordinate condition number in Lemma~\ref{lem:inv-covariance} can be
+removed by a fixed linear change of variables.  Choose a real
+$n\times(n-1)$ matrix $Q$ with $Q^{\mathsf T}Q=I$ and
+$Q^{\mathsf T}\mathbf1=0$.  For the permutation matrix $P_\sigma$, set
+\[
+ Y_\sigma=\sqrt{n-1}\,Q^{\mathsf T}P_\sigma Q,
+ \qquad
+ \Psi(\eta)=\log\sum_{\sigma\in S_n}e^{\langle\eta,Y_\sigma\rangle},
+ \qquad z(\eta)=\nabla\Psi(\eta),
+\]
+where the $d\times d$ matrices are regarded as Euclidean vectors with
+the Frobenius inner product.  Let $\eta=\mathcal H(z)$ be the local
+inverse and $\mathcal S(z)$ the corresponding maximum entropy.
+
+\begin{proposition}[Explicit uniform conditioning]
+\label{prop:inv-conditioned}
+One has
+\[
+ z(0)=0,\qquad D z(0)=I,
+ \qquad D\mathcal H(0)=I,
+ \qquad -D^2\mathcal S(0)=I.
+\]
+Put $a_n=\log2/[2(n-1)]$.  On $\|\eta\|<a_n$,
+\[
+ \tfrac12 I\preceq D^2\Psi(\eta)\preceq2I.
+\]
+The image contains the ball $\|z\|<a_n/2$, and throughout that ball
+\[
+ \tfrac12 I\preceq D\mathcal H(z)=-D^2\mathcal S(z)\preceq2I.
+\]
+The superpolynomial lower bounds of Theorem~\ref{thm:inv-main} hold for
+$\mathcal H$ and $\mathcal S$ on every neighborhood of zero contained
+in this ball.
+\end{proposition}
+\begin{proof}
+For any real matrices $T,U$ with zero row and column sums, direct
+enumeration of pairs in a uniform permutation gives
+\[
+ \mathbb E\langle T,P_\sigma\rangle=0,
+ \quad
+ \mathbb E\bigl[\langle T,P_\sigma\rangle
+                \langle U,P_\sigma\rangle\bigr]
+       =\frac{\langle T,U\rangle}{n-1}.
+\]
+This proves $\mathbb EY_\sigma=0$ and
+$\operatorname{Cov}(Y_\sigma)=I$.  Moreover $P_\sigma$ acts orthogonally
+on $\mathbf1^\perp$, so $Q^{\mathsf T}P_\sigma Q$ is an orthogonal
+$d\times d$ matrix and $\|Y_\sigma\|=n-1$.
+
+If $\|\eta\|\le a_n$, the density of the tilted permutation law relative
+to the uniform law lies between $1/2$ and $2$, since
+$|\langle\eta,Y_\sigma\rangle|\le(\log2)/2$.
+For every vector $v$ the variance identity
+$\operatorname{Var}(v\cdot Y)=\min_b\mathbb E(v\cdot Y-b)^2$
+therefore bounds its tilted variance between $\|v\|^2/2$ and
+$2\|v\|^2$.  This is the asserted Hessian bound.
+
+For $\|z\|<a_n/2$, minimize $\Psi(\eta)-\langle z,\eta\rangle$ on the
+closed radius-$a_n$ ball.  On its boundary,
+\[
+ \langle\nabla\Psi(\eta)-z,\eta\rangle
+ \ge \tfrac12a_n^2-\|z\|a_n>0.
+\]
+Moving inward decreases the objective, so its minimizer is interior and
+satisfies $z(\eta)=z$.  Strict convexity gives uniqueness.  The Hessian
+bound and inversion give the bounds on $D\mathcal H$, while entropy
+duality gives $\nabla\mathcal S=-\mathcal H$.
+
+Finally, these are fixed invertible linear coordinate changes on the
+zero-row-sum, zero-column-sum matrix space.  They and their inverses
+require only polynomially many scalar arithmetic gates.  Composing a
+hypothetically small circuit in these coordinates with the changes of
+coordinates gives the forbidden circuit in Theorem~\ref{thm:inv-main}.
+\end{proof}
+
+\section{Relation to existing work and scope}
+
+The link between counting and maximum-entropy inference is established
+background.  Singh and Vishnoi's \emph{Entropy, Optimization and Counting}~\cite{sv}
+proves an algorithmic
+equivalence involving approximate counting and maximum-entropy
+distributions.  Bresler, Gamarnik, and Shah's \emph{Hardness of parameter
+estimation in graphical models}~\cite{bgs}
+gives conditional hardness of inverse parameter estimation in graphical
+models.  The proposed contribution here is the explicit local reduction
+\eqref{eq:inv-recursion}--\eqref{eq:inv-top-coefficient}, which works from
+arbitrarily small neighborhoods, preserves a quantitative arithmetic
+lower bound, and admits arbitrary bounded-arity smooth scalar primitives.
+The exact conditioning statement makes the local analytic geometry
+transparent.
+
+This result is an exact-real scalar-computation statement with a specified
+regularity hypothesis.  It supplies neither a lower bound for fixed-error
+approximation nor a separation of Boolean complexity classes.  Singular
+forced branches at the base point are outside the stated model.
+The imported permanent lower bound is assumed; the transfer itself is
+proved above.  A search of the pinned catalog found no inverse-marginal
+or maximum-entropy local lower-bound package of this form, but historical
+priority for the combined statement remains unverified.
+
+\section{Provenance and finite verification}
+The source catalog is
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems},
+including its \texttt{web} subdirectory.  The inspected snapshot is
+\begin{center}
+\texttt{f3da832e0404a3b6837e250fd8da5c72b7e2627b}.
+\end{center}
+The accepted lower bounds are stated separately in
+\eqref{eq:inv-import} and \eqref{eq:inv-strong-import}.  No claim is made
+that this note independently checked their full formal proofs.
+The exact source paths and SHA256 file hashes are recorded in
+\texttt{provenance/inverse\_inference\_sources.json}.
+
+The standard-library Python script
+\texttt{code/verify\_inverse\_inference.py} performs exact rational
+checks.  It enumerates uniform permutations for $n=2,\ldots,6$ and
+checks the covariance and its stated inverse.  For $n=2,3$ it constructs
+multivariate forward and inverse Taylor polynomials and checks both
+compositions through degree $n$.  On 40 signed integer matrices it then
+reverses the inverse series, reconstructs all marginals, applies
+\eqref{eq:inv-partition-recursion}, and checks every coefficient against
+an independent permanent expansion.  These tests passed; the detailed
+record is \texttt{verification/inverse\_inference\_checks.json}.
+They verify the finite algebraic mechanism, not the analytic selection
+lemma, asymptotic size accounting, or imported hardness theorem.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{openai379}
+OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent},
+November 24, 2026.  The unrestricted-circuit theorem in
+\texttt{build/intro.tex}, at upstream snapshot
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\url{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/build/intro.tex}.
+Catalog entry 379.3 at the inspected ProveIt snapshot:
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.3-circuit-lower-bounds-for-hamiltonian.md}.
+
+\bibitem{anthropic}
+Anthropic, \emph{Arithmetic circuit lower bounds and VP versus VNP},
+repository statements.  ProveIt web entry AF-V01:
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}.
+
+\bibitem{optical}
+\emph{Local optical probabilities require superpolynomial smooth and
+algebraic computation}, research package catalogued in ProveIt,
+November 30, 2026.  Used for context and attribution of the finite-path
+Taylor-selection and bounded-arity Taylor-propagation method:
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/packages/theoretical-computer-science/local_probabilities_and_rational_rank/optics/local_optical_probability.tex}.
+
+\bibitem{sv}
+M. Singh and N. K. Vishnoi, \emph{Entropy, Optimization and Counting},
+STOC 2014; preprint arXiv:1304.8108, 2013.
+\url{https://arxiv.org/abs/1304.8108}.
+
+\bibitem{bgs}
+G. Bresler, D. Gamarnik, and D. Shah,
+\emph{Hardness of parameter estimation in graphical models},
+Advances in Neural Information Processing Systems 27, 2014.
+\url{https://papers.nips.cc/paper_files/paper/2014/hash/325db0cfacc5572332b8acaf5ef2c151-Abstract.html}.
+\end{thebibliography}
+\end{document}

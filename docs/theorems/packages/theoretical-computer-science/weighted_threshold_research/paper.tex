@@ -1,0 +1,235 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Deterministic weighted threshold products below cubic time},pdfauthor={Research note}}
+\usepackage{enumitem}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Ot}{\widetilde O}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Eq}{\operatorname{Eq}}
+\newcommand{\Gt}{\operatorname{Gt}}
+\newcommand{\R}{\mathcal R}
+\title{\vspace{-1.2cm}Deterministic weighted threshold products below cubic time\\[3pt]\large Exact quantiles, reusable witness certificates, and derivatives of shortest-path partition functions}
+\author{Research note}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the selected-entry matrix multiplication results catalogued in ProveIt (Alman--Vassilevska Williams, 2026), we give a deterministic word-RAM algorithm for the full matrix of weighted equality counts
+$\sum_{k:A_{ik}+B_{kj}=C_{ij}}U_{ik}V_{kj}$, for arbitrary polynomially bounded integer entries, in $\Ot(n^{2.9981532})$ time. We combine a global deterministic modulus selection with a single true pivot per pair and middle block; exact heavy--light aggregation around the pivots avoids scanning arbitrarily many genuine ties. A binary carry identity extends this to arbitrary pair-dependent weighted inequalities and exact weighted quantiles. For fixed cost matrices and equality thresholds, new weight matrices can be evaluated in $\Ot(n^{2.9973})$ time after the pivot computation. Applications include modular shortest-path partition functions and all edge derivatives under arbitrary pair demands, in the same truly subcubic total time. The results are mathematical derivations from the stated source theorem, not independently refereed or machine-checked novelty claims.
+\end{abstract}
+\section{Problem and main results}
+All matrices have $n$ rows and columns unless otherwise stated. Costs $A,B,C$ and labels $U,V$ are integers of absolute value at most $n^K$, for an arbitrary fixed constant $K$. Our model is a word RAM with $O(\log n)$-bit words (a fixed constant number of words suffices for each polynomially bounded integer). $\Ot$ suppresses powers of $\log n$; constants may depend on $K$ and fixed algorithm parameters. The inputs may be signed. Define
+\begin{align*}
+\Eq(A,B,C;U,V)_{ij}&=\sum_{k=1}^n U_{ik}V_{kj}\ind\{A_{ik}+B_{kj}=C_{ij}\},\\
+\Gt(A,B,C;U,V)_{ij}&=\sum_{k=1}^n U_{ik}V_{kj}\ind\{A_{ik}+B_{kj}>C_{ij}\}.
+\end{align*}
+For $U,V\geq0$, the weighted quantile at $(i,j)$ and integer rank $r_{ij}$ is the least integer $z$ for which
+\[\sum_{k:A_{ik}+B_{kj}\leq z}U_{ik}V_{kj}\geq r_{ij}.\]
+It is undefined if $r_{ij}\notin[1,(UV)_{ij}]$. Costs and all ranks can vary arbitrarily from pair to pair. All outputs are exact integers; intermediate absolute values are polynomial in $n$.
+
+\begin{theorem}[Main algorithm]\label{thm:main}
+Under the thin-product premise in Section~\ref{sec:source}, each of the following is computable deterministically in $\Ot(n^{3-0.0018468})$, in particular $O(n^{2.9982})$ word operations:
+\begin{enumerate}[label=(\roman*),nosep]
+\item the entire weighted equality matrix $\Eq$;
+\item the entire weighted comparison matrix $\Gt$, or any of $<,\leq,\geq$, and the weighted masses of arbitrary pair-dependent intervals;
+\item all weighted quantiles, with nonnegative labels and arbitrary valid ranks (invalid ranks are flagged).
+\end{enumerate}
+No bound on the number of genuine ties, no distinctness assumption, and no probabilistic error are required. For fixed $A,B,C$, a stored pivot certificate enables each subsequent evaluation of $\Eq$ with new polynomial-size labels in $\Ot(n^{3-0.0027})$ time.
+\end{theorem}
+
+\begin{theorem}[Optimal-path algebra and gradient]\label{thm:path}
+Let $G$ be a directed simple graph on $n$ vertices, with positive polynomially bounded integer edge lengths, and let $2\leq m\leq n^K$ be an arbitrary modulus. Attach a label $x_e\in\Z/m\Z$ to each edge. Let $D_{st}$ be the shortest-path distance, and set
+\[Z_{st}=\sum_{P\text{ shortest }s\to t}\prod_{e\in P}x_e\pmod m,\]
+where the empty path is counted once, and an unreachable pair has $D=+\infty,Z=0$. For arbitrary demands $W_{st}\in\Z/m\Z$, define the polynomial $F=\sum_{s,t}W_{st}Z_{st}$ in the edge variables. All $D_{st}$, all $Z_{st}$, and every edge derivative $\partial F/\partial x_e$ evaluated at the given labels can be computed in $\Ot(n^{2.9981532})$ deterministic word time. This includes composite moduli and zero labels, without division.
+\end{theorem}
+For $x_e=1$, the derivative is the demand-weighted number of shortest paths through the edge modulo $m$. The modular all-edge result has only $O(n^2)$ output words. Unrestricted integer shortest-path counts and exact rational betweenness may require much larger outputs and are not claimed here.
+
+\section{Imported result and explicit parameters}\label{sec:source}
+We take the catalogued claims as premises, as requested. The only nonclassical imported algorithm used in the proof is the general entry-query tradeoff AF-F16 (Corollary 31 of \cite{AW}), catalogued in \cite{catalog} in the Anthropic fine-grained algorithms statement file (exact path and blob ID in \texttt{SOURCES.md}). For constants $c>10$, $0<\theta<0.9$, define (natural logarithms)
+\begin{align*}
+H(t)&=-t\log t-(1-t)\log(1-t),\quad \rho_c=9/(c-1),\\
+\gamma&=\theta\log(1/\rho_c)/\log4,\qquad q=(H(\theta)+\theta\log9)/\log4,\\
+R&=\frac{\log4}{c\log10-(c/2)H(1/c)-(c-1)\log3+\gamma\log4}.
+\end{align*}
+For $\varepsilon<R$ and $2\leq D\leq N^\varepsilon$, integer matrices $X\in\Z^{N\times D},Y\in\Z^{D\times N}$ with entries bounded by $N^{O(1)}$ admit deterministic preprocessing time and space $O(N^2\log^2D/D^\gamma)$, followed by entry queries in $O(D^q\log D)$. We use two fixed instantiations, not a uniform claim about arbitrary parameters:
+\begin{center}
+\begin{tabular}{lrrrrr}\toprule
+Use & $c$ & $\theta$ & lower bound on $\gamma$ & upper bound on $q$ & lower bound on $R$\\\midrule
+Pivot search & 22 & .112 & .0684 & .431 & .05402\\
+Aggregation & 19 & .1 & .05 (exact) & .4 & .06\\\bottomrule
+\end{tabular}
+\end{center}
+These bounds follow by substitution. The attached \texttt{check\_exponents.py} certifies them using rational interval bounds for logarithms; for orientation the first row gives $\gamma\approx .06845398,q\approx .43047542,R\approx .05405303$. Use $\varepsilon=.054$ and $.06$, respectively. The strictly positive margins matter: we never invoke the oracle at $\varepsilon=R$. We will use
+\[a=.027,\qquad \eta=.0684,\qquad d=\lfloor n^a\rfloor,\qquad h=\lfloor d^{1-\eta}\rfloor,\qquad \delta=a\eta=.0018468.\]
+Throughout, finite exceptions (including $d<4$ and constant factors in dimension bounds) can be handled by direct enumeration; this changes constants but not the asymptotic statement. Floors change estimates by at most constant factors. The decimal parameters are exact rationals; integer powers and floors can be computed by binary search with fixed-size integer exponents in polylogarithmic time. We use classical Strassen multiplication ($O(n^{\log_2 7})$ ring operations), sorting, and the prime number theorem, but do not need any other 2026 claims.
+
+\section{One true witness per block, even with massive ties}\label{sec:pivot}
+Partition the middle index set $[n]$ into consecutive blocks $J$ of at most $d$ indices. A pivot certificate stores, for each $J$ and $(i,j)$, either a single $r\in J$ with $A_{ir}+B_{rj}=C_{ij}$ or a special null symbol proving by the algorithm that no such index exists. There are $O(n^3/d)$ entries in the certificate. The labels $U,V$ are not used in its construction.
+\begin{lemma}[Simultaneous pivot certificates]\label{lem:pivot}
+The entire certificate can be constructed deterministically in $\Ot(n^3d^{-\eta})$ time.
+\end{lemma}
+\begin{proof}
+\emph{Step 1: a single modulus for all blocks.} For each prime $p\in[d/2,d]$, define the false-positive count
+\[F_p=\#\{(i,k,j): 0\ne A_{ik}+B_{kj}-C_{ij}\equiv0\pmod p\}.\]
+Here the notation means the integer is nonzero and its residue is zero. Let $Z_0$ be the number of true equalities. Compute $Z_0+F_p$ without knowing $Z_0$: in the ring $\Z[z]/(z^p-1)$ multiply matrices with entries $z^{A_{ik}\bmod p}$ and $z^{B_{kj}\bmod p}$. The coefficient at $C_{ij}\bmod p$ counts modular matches for pair $(i,j)$; sum it over all pairs. Choose a prime with the minimum total, breaking ties by size. The $Z_0$ term is constant across primes, so this minimizes $F_p$.
+Each nonzero difference has at most $O_K(\log n/\log d)$ prime divisors in the interval, and there are $\Omega(d/\log d)$ primes there for large $d$. Averaging yields
+\begin{equation}\label{eq:false}
+F_p=O_K(n^3\log n/d).
+\end{equation}
+The computation uses at most $d$ candidate primes, $O(p^2)$ word operations per ring multiplication via cyclic convolution, and $O(n^{\log_2 7})$ ring operations per product. Coefficient bit sizes are $O(\log n)$: in Strassen's recursion each path has $O(\log n)$ layers, sums of polynomially many unit-size coefficients, and only products of two linear forms in the original entries. Thus the cost is $O(n^{\log_2 7}d^3)$, plus lower-order initialization and prime enumeration. Its exponent is $\log_2 7+3a<2.889<3-\delta$. Negative exponents are represented by residues, never by Laurent series.
+
+\emph{Step 2: residue matrices on scan chunks.} Split each block $J$ into consecutive subchunks $L$ of at most $h$ indices. The total number of chunks is $O(n/h+n/d)=O(n/h)$. For each chunk and residue $t\in\Z/p\Z$, form matrices of inner dimension $D=d^2$, padded with zero columns/rows. Actual coordinates are $(k,s)\in L\times\Z/p\Z$, at most $hp\leq D$. Define
+\begin{align*}
+X^t_{i,(k,s)}&=\ind\{s\equiv A_{ik}\pmod p\},\\
+Y^t_{(k,s),j}&=\ind\{s\equiv t-B_{kj}\pmod p\}.
+\end{align*}
+The superscript on $X^t$ is redundant but convenient. For a pair with $C_{ij}\equiv t$, the entry $(X^tY^t)_{ij}$ is exactly the number of modular matches in $L$. Query only pairs in $W_t=\{(i,j):C_{ij}\equiv t\}$, using the first oracle instantiation. Each pair belongs to one $W_t$, independent of the chunk. Here $D=d^2\leq n^{.054}$. Process each chunk and residue sequentially, or discard its data after querying. Preprocessing all instances costs
+\[\Ot\big((n/h)p\,n^2/d^{2\gamma}\big)=\Ot(n^3 d^{\eta-2\gamma})\subseteq\Ot(n^3d^{-\eta}).\]
+All queries cost $\Ot((n/h)n^2 d^{2q})=\Ot(n^3d^{2q-1+\eta})\subseteq\Ot(n^3d^{-\eta})$, since $q<.431$ and $2q+2\eta<.9988<1$. Explicit dense matrix construction costs $O((n/h)p\, n d^2)=O(n^2d^{2+\eta})$, which is smaller. Grouping the pairs once and looping over them per chunk costs $O(n^2+n^3/h)$; the latter is within the query bound. No assumption about balanced residue classes is needed.
+
+\emph{Step 3: scan only to the first true pivot in each block.} Initialize each block's pair table to null. For each chunk $L$ in the block, if a pair has not yet received a pivot and its modular count is positive, scan all $k\in L$ until finding a true equality or exhausting $L$. Set its pivot on success. A true equality cannot be missed, since it is a modular match. Once a pivot has been found for that pair in that block, no further scans are necessary. Each unsuccessful scan contains at least one false positive. Scans are on disjoint triples for distinct pair--chunk combinations; charging one false positive per failed scan therefore charges each triple at most once. By \eqref{eq:false}, their time is $O(hF_p)=\Ot(n^3d^{-\eta})$. There is at most one successful scan per pair per block, so their total time is $O(n^2\lceil n/d\rceil h)=O(n^3d^{-\eta})$. This also covers all-equal inputs, which would make a scan of every true witness cubic. Initializing and storing certificates costs $O(n^3/d)$, smaller still. This proves the lemma.
+\end{proof}
+\begin{remark}
+The modulus selection and residue lifting follow the idea of \cite[Theorem 17]{AW}, inspired by \cite{CX}. The crucial change in use is to preserve a true witness in \emph{every} middle block for every pair, and to stop scanning there, even if its true multiplicity is enormous. Counting all modular matches and scanning every nonzero chunk would not establish a subcubic weighted equality algorithm.
+\end{remark}
+
+\section{Exact weighted aggregation around pivots}\label{sec:aggregate}
+\begin{lemma}[Reusable exact aggregation]\label{lem:agg}
+Given the certificate of Lemma~\ref{lem:pivot}, the full matrix $\Eq$ for arbitrary new $U,V$ can be computed in $\Ot(n^3d^{-.1})=\Ot(n^{2.9973})$ time.
+\end{lemma}
+\begin{proof}
+Fix a middle block $J$ and pivot $r\in J$. Let $W_{J,r}$ be the pairs whose stored pivot is $r$. For $(i,j)\in W_{J,r}$ and any $k\in J$, the following equality, a form of Fredman's trick, is exact:
+\begin{equation}\label{eq:fredman}
+A_{ik}+B_{kj}=C_{ij}\quad\Longleftrightarrow\quad A_{ik}-A_{ir}=B_{rj}-B_{kj}.
+\end{equation}
+Define $a_{ik}=A_{ik}-A_{ir}$ and $b_{kj}=B_{rj}-B_{kj}$. For each color $k\in J$, sort the two lists of $n$ integer labels with their indices. A label $s$ is heavy at color $k$ if its frequency in either list exceeds $T=\lceil n/d^{11/10}\rceil$; otherwise it is light. Heavy status depends on both lists, not on the weights. The total number of heavy (color,label) coordinates is at most $2dn/T\leq2d^{21/10}$.
+
+\emph{Heavy part.} Use a padded inner dimension $D'=\lceil2d^{21/10}\rceil$, with one coordinate for each heavy $(k,s)$. Put
+\[X_{i,(k,s)}=U_{ik}\ind\{a_{ik}=s\},\qquad
+Y_{(k,s),j}=V_{kj}\ind\{b_{kj}=s\}.\]
+For every requested pair in $W_{J,r}$, the thin-product entry is precisely the sum of heavy contributions, since distinct colors remain separate. Apply the second oracle instantiation. For large $n$, $D'=O(n^{.0567})\leq n^{.06}$ (the factor 2 is absorbed by the strict margin). At most $\sum_J|J|=n$ pivots are processed; even allocating the full padded dimension for small last blocks gives preprocessing cost $\Ot(n^3/d^{2.1\cdot.05})=\Ot(n^3d^{-.105})$. Over all pivots, the number of queries is at most $n^2\lceil n/d\rceil=O(n^3/d)$, not $n^3$. With $q<.4$, queries cost $\Ot(n^3d^{2.1q-1})\subseteq\Ot(n^3d^{-.16})$.
+
+\emph{Light part.} For each light label at each color enumerate the Cartesian product of the two index lists. For fixed color, its total size is at most $\sum_s f_s g_s\leq T\sum_s f_s\leq nT$, since every light right frequency $g_s\leq T$. Check whether the pair's stored pivot in this block is $r$; if so add $U_{ik}V_{kj}$ to the answer. This check uses the original certificate table in constant time, and avoids building or clearing a fresh $n\times n$ array per pivot. The cost over all pivots is $O(n\cdot d\cdot nT)=O(n^3d^{-.1}+n^2d)$.
+
+The two cases partition all possible equalities. A pair without a pivot has no contribution in that block; a pair with a pivot is processed at exactly one pivot, so every matching $k$ is counted once. Signs and cancellations are immaterial. Sorting and constructing dense matrices cost $\Ot(n^2d+n^2d^{2.1})$; forming pivot query lists and initializing output costs $O(n^3/d+n^2)$. All are dominated by the light-part bound. Accumulate contributions directly into the full $n\times n$ output. No count assumes a bound on genuine ties. This proves the lemma.
+\end{proof}
+Combining Lemmas~\ref{lem:pivot} and~\ref{lem:agg} gives part (i) of Theorem~\ref{thm:main}. The certificate costs $O(n^3/d)$ words if kept in memory; the algorithms may process blocks sequentially if reusability is unnecessary. With sequential oracle instances, and with the streaming prime-selection alternative described next, peak space for a nonreusable equality computation is $O(n^2)$ words: the current block table, output, oracle space, and dense input matrices together occupy $O(n^2)$. The straightforward reusable implementation with polynomial-ring prime selection instead uses at most $\Ot(n^3/d+n^2d)$ words. For the streaming alternative, multiply two Boolean residue indicator matrices for each ordered residue pair, and accumulate only entries whose target residue is their sum modulo $p$. This takes the same $O(n^{\log_2 7}d^3)$ time over primes and $O(n^2)$ working words by depth-first Strassen recursion.
+
+\section{A carry-boundary identity for inequalities}\label{sec:bits}
+The next step is an exact reduction of all pair-dependent comparison counts to weighted equality matrices. It applies to any polynomially bounded integer costs; unlike sampling approaches it has no good-event qualification.
+\begin{lemma}[Unique positive crossing]\label{lem:bits}
+Let $A_0,B_0,C_0$ be nonnegative integers with at most $L$ bits. For $\ell\in\{0,\ldots,L\}$ let $s_\ell=\lfloor A_0/2^\ell\rfloor+\lfloor B_0/2^\ell\rfloor-\lfloor C_0/2^\ell\rfloor$. Write $a_\ell,b_\ell,c_\ell\in\{0,1\}$ for the bits at position $\ell$. Then
+\begin{equation}\label{eq:bit}
+\ind\{A_0+B_0>C_0\}=\sum_{\ell=0}^{L-1}\ind\{s_{\ell+1}=0\}\ind\{a_\ell+b_\ell>c_\ell\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+We have $s_L=0$ and $s_\ell=2s_{\ell+1}+a_\ell+b_\ell-c_\ell$. Once the running value (reading from high bits down) is at least 1, it stays at least 1, because the digit increment is at least $-1$. A transition from a nonpositive value to a positive value is possible only from zero: from $-1$ or less the increment is at most 2. Therefore if $s_0>0$ there is exactly one transition from 0 to positive, and if $s_0\leq0$ there are none. The transition condition is exactly the summand in \eqref{eq:bit}.
+\end{proof}
+For signed costs choose $M\geq\max(|A_{ik}|,|B_{kj}|,|C_{ij}|)$ and replace $A,B,C$ by $A+M,B+M,C+2M$ entrywise. This preserves their comparison and equality, makes them nonnegative, and needs $L=O_K(\log n)$ bits. At each bit $\ell$ use the prefix matrices $A'=\lfloor A/2^{\ell+1}\rfloor$, $B'=\lfloor B/2^{\ell+1}\rfloor$, $C'=\lfloor C/2^{\ell+1}\rfloor$. For each bit pair $(u,v)\in\{0,1\}^2$ use masked labels
+\[U'_{ik}=U_{ik}\ind\{a_{ik,\ell}=u\},\qquad V'_{kj}=V_{kj}\ind\{b_{kj,\ell}=v\}.\]
+Evaluate $\Eq(A',B',C';U',V')$. For each $(i,j)$ add its result if $u+v>c_{ij,\ell}$. By multiplying \eqref{eq:bit} by $U_{ik}V_{kj}$ and summing over $k$, the result is $\Gt$. The equality certificate for these four evaluations is identical and can be reused, although even four independent evaluations keep the same bound. Other comparisons follow by negating costs or subtracting from $UV$; endpoint inclusion in intervals is handled by choosing strict versus non-strict comparisons (or by shifting an integer endpoint by 1). $UV$ is computable by classical Strassen in smaller time. This proves part (ii).
+
+\begin{corollary}[Deterministic weighted quantile product]\label{cor:quantile}
+For nonnegative integer $U,V$, arbitrary rank $r_{ij}$ for each output entry, and polynomially bounded integer costs, all quantiles are computable in $\Ot(n^{2.9981532})$ time.
+\end{corollary}
+\begin{proof}
+Compute $UV$ and flag ranks outside $[1,(UV)_{ij}]$. All possible sums lie in a common polynomial-size integer interval $[-2M,2M]$. Maintain a closed search interval containing the answer for each valid pair. At each round take the midpoint matrix $C$ and compute the matrix of weighted masses for $A+B\leq C$. Nonnegative labels ensure that these masses are monotone in $C_{ij}$, and binary search for the least threshold with mass at least $r_{ij}$ is valid even with equal costs or zero weights. All valid searches terminate within $O(\log n)$ rounds. Invalid ranks can be ignored and their thresholds set arbitrarily. This proves (iii).
+\end{proof}
+As an additional consequence, for nonnegative weights one can compute the value and total mass of minimizing witnesses, or the next distinct cost after a specified threshold, by one or more applications of the same algorithm. The guarantee is a batch of up to $n^2$ arbitrary thresholds or ranks, not a static online index for real inputs.
+
+\section{Shortest-path partition functions and edge derivatives}\label{sec:paths}
+We now prove Theorem~\ref{thm:path}. All ring arithmetic in this section is in $\R=\Z/m\Z$; the equality algorithms operate on integer representatives, then reduce the result modulo $m$. Because $m$ is polynomially bounded, all products and sums have $O(\log n)$ bits before reduction. In particular, we never use a nonzero label sum as a test of reachability.
+\subsection{A product with both minimum cost and weight sum}
+Let entries be $(d,z)$ with $d\in\Z\cup\{+\infty\}$ and $z\in\R$, where $d=+\infty$ always implies $z=0$. Define addition by retaining the smaller distance, summing labels if the distances agree, and multiplication by adding distances and multiplying labels (infinity gives $(+\infty,0)$). These operations form a semiring: distributivity follows because adding a finite distance preserves comparison and equality, and multiplication by the infinity element is absorbing. A finite-distance element with label zero is \emph{not} the additive zero. In a matrix product over this semiring the distance is the usual min-plus product and the label is the weighted equality sum over the minimizing middle indices.
+
+To compute this product in subcubic time, replace infinite input costs by arbitrary finite placeholders, use nonnegative unit indicators of finite entries as labels, and compute rank 1 quantiles by Corollary~\ref{cor:quantile}. A pair with invalid rank is unreachable, and a valid one obtains the true min-plus distance, since zero-weight terms have no mass. Next use these distances as thresholds for $\Eq$ with the original ring labels (zero at unreachable entries), set invalid outputs to zero, and reduce modulo $m$. This takes $\Ot(n^{2.9981532})$ time, independent of how many ties or cancellations occur. For a distance range bounded by $n^{O(1)}$ the word-RAM guarantee is exactly the one proved above.
+
+\subsection{No double counting under doubling}
+Let $M$ be the adjacency matrix over this semiring, with $(w_e,x_e)$ for edges, and infinity/zero for nonedges. Its $k$th power describes the minimum length and weighted sum of walks of exactly $k$ edges. The identity matrix represents empty walks. Put
+\[E_l=M^l,\qquad S_l=\bigoplus_{j=0}^{l-1}M^j.\]
+The doubling rules are
+\begin{equation}\label{eq:doubling}
+E_{2l}=E_lE_l,\qquad S_{2l}=S_l\oplus E_lS_l.
+\end{equation}
+These hold by distributivity, and the two summands of $S_{2l}$ enumerate disjoint edge-length ranges $[0,l-1]$ and $[l,2l-1]$. In a product of walks with fixed prefix length $l$, each concatenation has a unique split. For every global minimizer the subwalks must themselves minimize their lengths subject to their endpoint and edge-count constraints, so semiring truncation is sound. This is also immediate from semiring matrix algebra. In contrast, repeated squaring with artificial zero-length loops can overcount paths by different placements of the loops.
+
+Start at $l=1$ with $E_1=M$ and $S_1=I$. Double until $l$ is a power of two at least $n$. All considered walk lengths are below $2n$ and costs remain polynomially bounded. Positive edge lengths imply every shortest walk between reachable vertices is simple (a repeated vertex gives a positive cycle removable to shorten it); hence it has at most $n-1$ edges. Thus $S_l$ contains exactly the desired shortest distance and weighted sum. The number of products is $O(\log n)$, so all $D,Z$ are computed in the asserted time.
+
+\subsection{All edge derivatives by two equality products}
+For an edge $e=(u,v)$ of length $w_e$, a shortest path from $s$ to $t$ containing $e$ decomposes uniquely into a shortest $s$--$u$ path, the edge, and a shortest $v$--$t$ path. Conversely, if all needed distances are finite and
+\begin{equation}\label{eq:tight}
+D_{su}+w_e+D_{vt}=D_{st},
+\end{equation}
+any such concatenation is a shortest walk and is simple by positivity. In particular no overlap can create a repeated edge or vertex, so the decomposition works even when labels vanish and over a nonfield. Differentiating the product monomial gives
+\begin{equation}\label{eq:deriv}
+\frac{\partial F}{\partial x_e}=\sum_{s,t:\,\eqref{eq:tight}} W_{st}Z_{su}Z_{vt}.
+\end{equation}
+The condition factors: if \eqref{eq:tight} holds, the triangle inequalities give $D_{ut}\leq w_e+D_{vt}$ and $D_{st}\leq D_{su}+D_{ut}$. Equality of the extremes forces both to be equalities. Conversely the two equalities imply \eqref{eq:tight}. Compute
+\begin{equation}\label{eq:H}
+H_{ut}=\sum_{s:D_{su}+D_{ut}=D_{st}} Z_{su}W_{st},
+\end{equation}
+with only finite distances eligible. This is one weighted equality product: the two cost matrices indexed $(u,s)$ and $(s,t)$ are $D_{su}$ and $-D_{st}$, and the target is $-D_{ut}$. Use labels $Z_{su}$ and $W_{st}$, masking out infinite-distance entries; set $H_{ut}=0$ for $D_{ut}=+\infty$. Then compute for each $u,v$
+\begin{equation}\label{eq:G}
+G_{uv}=\sum_{t:D_{ut}-D_{vt}=w_{uv}} H_{ut}Z_{vt}.
+\end{equation}
+Here use costs $D_{ut}$ and $-D_{vt}$, target $w_{uv}$, and labels $H_{ut},Z_{vt}$. Set arbitrary finite targets for nonedges and discard their outputs. Again, use zero labels for infinite-distance terms and finite placeholders for their costs. On actual edges \eqref{eq:G} is \eqref{eq:deriv}. Hence two applications of Theorem~\ref{thm:main}(i) compute all derivatives. If desired, edge loads with labels included are $x_eG_e$, whereas the derivatives remain correct even at $x_e=0$.
+
+For $x_e=1$ and arbitrary demands, this gives exact residues of path-occurrence totals. Over a prime field, if every reachable pair's path count is nonzero modulo the prime, choosing $W_{st}=Z_{st}^{-1}$ (and $W_{ss}=0$) gives the field-valued edge betweenness, summing the fractions of shortest paths through each edge. This is a modular statement, not the exact rational result; primes dividing a denominator require separate treatment. The construction also computes demand-weighted vertex loads by $\sum_t H_{ut}Z_{ut}$, with endpoints included, by only $O(n^2)$ further operations. Endpoints can be excluded by subtracting the corresponding row and column demand sums of weighted paths, accounting once for $s=t$. This completes the proof of Theorem~\ref{thm:path}.
+
+\begin{corollary}[All-edge Hessian--vector products]
+For any additional vector of ring elements $v=(v_e)$ indexed by the edges, the same time bound suffices to compute $(\nabla^2 F)v$ as well as $F$ and $\nabla F$, all modulo $m$. More generally any fixed number of directional Taylor coefficients of the gradient can be computed with the same exponent.
+\end{corollary}
+\begin{proof}
+For the Hessian--vector product use $\R[\tau]/(\tau^2)$ and replace each edge label $x_e$ by $x_e+\tau v_e$. Every distance computation is independent of the labels; each weighted equality product over this ring is obtained from at most four ordinary weighted equality products by coefficientwise convolution. Thus the entire proof of Theorem~\ref{thm:path} works over the enlarged coefficient ring with only constant overhead. In a polynomial ring the coefficient of $\tau$ in $\partial F/\partial x_e(x+\tau v)$ is exactly $\sum_f v_f\,\partial^2 F/(\partial x_e\partial x_f)(x)$, also in composite characteristic, by formal expansion of monomials. The constant coefficient gives the gradient. The value of $F$ is obtained by an additional $O(n^2)$ sum. For any fixed truncation degree $b$, replace $\tau^2$ by $\tau^{b+1}$; convolution uses at most $(b+1)^2$ equality products. Several fixed directions can likewise be encoded using finitely many truncated variables. These are Taylor coefficients, not derivatives divided by factorials in a nonfield.
+\end{proof}
+
+
+\section{Complexity audit, scope, and comparison with earlier work}
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+Stage & Bound, up to log factors & Saving from cubic\\\midrule
+Prime selection & $n^{\log_2 7}d^3$ & $> .111$\\
+Pivot oracle setup & $n^3d^{\eta-2\gamma}$ & $> .0018468$\\
+Pivot oracle queries & $n^3d^{2q-1+\eta}$ & $> .0018792$\\
+Failed / successful scans & $n^3d^{-\eta}$ & $.0018468$\\
+Heavy oracle setup & $n^3d^{-.105}$ & $.002835$\\
+Heavy oracle queries & $n^3d^{-.16}$ & $.00432$\\
+Light enumeration & $n^3d^{-.1}+n^2d$ & $.0027$\\
+Dense construction & $n^2d^{2+\eta}+n^2d^{2.1}$ & $> .94$\\\bottomrule
+\end{tabular}
+\end{center}
+All additional loops are smaller than the slowest row. The number of calls for comparisons, quantiles, and shortest-path doubling is polylogarithmic. The proofs are worst-case deterministic in the stated model. For each fixed exponent bound $K$, the constants and finite threshold for the imported algorithm may be large; there is no empirical speed claim.
+
+\paragraph{What is and is not new.} The source paper \cite{AW}, Section 1.2, explicitly already states truly subcubic algorithms for \#Exact Triangle and counting min-plus witnesses, citing the equivalences of Chan--Vassilevska Williams--Xu \cite{CVX}. We do not claim the first subcubic unweighted counting algorithm or a new record for ordinary APSP. Weighted versions of counting reductions can sometimes be obtained by bit decomposition; the novelty candidate here is the explicit deterministic exponent for arbitrary pair-specific weighted comparisons and ranks, the separate reusable certificate complexity, and the all-edge derivative application, as a single constructive chain. The proof uses Fredman's trick and heavy--light equality grouping, both established techniques, with the recently catalogued parameterized thin-product theorem. A claim of absolute publication priority would require a much more exhaustive search.
+
+The ProveIt index \cite{catalog} and its \texttt{web} subdirectory were inspected directly through GitHub. In particular, the local \texttt{quantile\_product\_research} package \cite{quantile} already supplies a randomized preprocessing/online query result for weighted pairwise sums, including real costs, with a good-event bound; our integer algorithm has a deterministic batch bound instead. Its preprocessing exponent is numerically better than ours and its online capability is different, so neither theorem is presented as uniformly dominating the other. The local \texttt{weighted\_range\_quantile\_research} package concerns orthogonal path constraints and bottleneck quantiles \cite{range}; the local \texttt{proveit\_asymptotic\_complexity\_2026-12-01\_2} witness index \cite{witness} handles capped intersection reporting. The present aggregation has no multiplicity cap and reports aggregates rather than witness lists. We also inspected the local model-checking/tropical/APSP package \cite{model}; its stated algorithmic consequences concern min-plus convolution and small-weight distances rather than the weighted gradient task. The broader web index and its OpenAI theoretical computer science section were inspected; this proof uses the Anthropic result rather than relying on the more ambitious matrix multiplication exponent claims. The review was targeted, not a reading of every theorem or every incoming draft.
+
+\paragraph{Limitations.} The source algorithm is imported, not implemented or reverified here. The attached exact reference program emulates the selected-entry products using direct dot products and performs exhaustive small-instance checks against brute-force implementations. It validates the new reductions, not the asymptotic speed or upstream formalization. The results are ordinary word-RAM complexity bounds, not bit-complexity statements for arbitrary unbounded weights or exact rational betweenness. Positive lengths are required for the shortest-path theorem; zero cycles can create infinitely many shortest walks, and simple-path enumeration with zero cycles is a different problem. The paper has not been independently refereed or formalized in Lean.
+
+\section{Further research questions}
+\begin{enumerate}[leftmargin=*]
+\item Optimize the explicit thin-product entropy parameters jointly with the heavy threshold and block size, or eliminate the witness phase by a direct exact sparse weighted equality algorithm. The block-size constraints, rather than the number of genuine ties, now control the exponent.
+\item Extend the deterministic comparison algorithm to arbitrary real costs by replacing modular hashing with deterministic block predecessor witnesses; the integer bit-crossing argument would also need a replacement.
+\item Develop an online deterministic weighted quantile index with subcubic preprocessing, matching or improving the randomized index in \cite{quantile}, rather than a one-batch computation.
+\item Can the modular path polynomial computation be lifted to exact huge integers with time sensitive to their output bit lengths, improving the 2023 exact counting bounds? Can edge betweenness be recovered over the rationals without a worst-case huge common denominator?
+\item Investigate compressed representations for the full Hessian, beyond the proved directional result: the full Hessian has potentially quartic output, so an explicit subcubic algorithm is impossible in general.
+\end{enumerate}
+\begin{thebibliography}{9}
+\bibitem{AW} J. Alman and V. Vassilevska Williams, \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}, arXiv:2610.06783 (2026). Corollaries 26 and 31, Theorem 17, Section 1.2. \url{https://arxiv.org/abs/2610.06783}.
+\bibitem{CVX} T. M. Chan, V. Vassilevska Williams and Y. Xu, \emph{Fredman's Trick Meets Dominance Product: Fine-Grained Complexity of Unweighted APSP, 3SUM Counting, and More}, STOC 2023. \url{https://arxiv.org/abs/2303.14572}.
+\bibitem{CX} T. M. Chan and Y. Xu, \emph{Simpler Reductions from Exact Triangle}, SOSA 2024. \url{https://arxiv.org/abs/2310.11575}.
+\bibitem{catalog} ProveIt theorem catalog, accessed December 2, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}. Source blob identifiers and full links are in \texttt{SOURCES.md}.
+\bibitem{quantile} ProveIt, \emph{A Truly Subcubic Index for Exact Weighted Quantiles of Pairwise Matrix Sums}, December 1, 2026, package \texttt{quantile\_product\_research}.
+\bibitem{range} ProveIt, \emph{Exact All-Pairs Orthogonal Path Queries and Bottleneck Quantiles from Rectangular Matrix Multiplication}, December 1, 2026, package \texttt{weighted\_range\_quantile\_research}.
+\bibitem{witness} ProveIt, \emph{Complete Witnesses Below Quadratic Preprocessing}, December 1, 2026, package \texttt{proveit\_asymptotic\_complexity\_2026-12-01\_2/witness\_index}.
+\bibitem{model} ProveIt, \emph{Model Checking, Max-Plus Systems, Shapley Games and Shortest Paths Below $n^{5/2}$}, December 1, 2026, package \texttt{model\_checking\_tropical\_shapley\_apsp\_2026-12-01}.
+\end{thebibliography}
+\end{document}

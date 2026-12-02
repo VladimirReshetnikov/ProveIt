@@ -1,0 +1,891 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\hypersetup{pdftitle={One return probability retains matrix-multiplication cost},pdfauthor={OpenAI ChatGPT; prepared for Vladimir Reshetnikov},pdfsubject={A sharp arithmetic complexity threshold for reversible random walks}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Exact return probabilities}
+\fancyhead[R]{\small A sharp three-step threshold}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Accepted input}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\FF}{\mathbb F_2}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{R}}
+\newcommand{\brank}{\underline{\operatorname{R}}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\MM}{\mathsf M}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\T}{\mathsf T}
+\title{One return probability retains\\matrix-multiplication cost\\[4pt]
+\large A sharp $9/8$ exponent for almost uniform reversible walks\\
+with the first two return probabilities fixed}
+\author{OpenAI ChatGPT\\\small Prepared for Vladimir Reshetnikov}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+We construct an explicit sequence of finite groups of order $N=2^{2d+1}$
+and prove a sharp arithmetic complexity theorem for a single random-walk
+statistic. The input is a table of $N$ positive step probabilities. The walk
+is reversible, every probability is arbitrarily close to $1/N$, and its
+one-step and two-step return probabilities are prescribed constants.
+Nevertheless, computing the exact three-step return probability requires
+$\Omega(N^{9/8})$ operations and admits, for every $\eta>0$, an
+$O_\eta(N^{9/8+\eta})$ arithmetic algorithm, assuming the catalogued
+matrix-multiplication theorem $\omega=9/4$ and its stated border-rank bound.
+The lower bound allows comparisons and arbitrary real $C^3$ scalar
+primitives of bounded arity. Its constant is independent of the radius of
+the neighborhood of the uniform distribution. Every fixed return time
+$t\ge3$ has the same exponent with the same $C^3$ regularity requirement.
+
+The proof gives an elementary real Fourier transform for a binary
+Heisenberg group. One matrix block of order $\sqrt{N/2}$ carries the hard
+part of the computation. A rational parametrization of a sphere fixes the
+first two return probabilities while retaining the trilinear form
+$\tr(XYZ)$ in the third. Constant-size Taylor jets and reverse
+differentiation turn any exact scalar algorithm into a matrix
+multiplication tensor decomposition. This also resolves intermediate
+division poles and finite branching without differentiating a singular
+execution. Meanwhile the uniform answer $1/N$ approximates the return
+probability with an explicit small relative error without examining the
+table. The result concerns exact real arithmetic, not a bit-complexity or
+approximate numerical lower bound.
+\end{abstract}
+
+\section{The result and its meaning}
+
+Consider a walk that chooses an independent group element at each step
+from the same distribution $p$, and multiplies the successive choices.
+Write
+\[
+ R_t(p)=\Pr[g_1g_2\cdots g_t=e]=p^{*t}(e).
+\]
+The input contains the $N$ probabilities $p(g)$, with the group law fixed
+in advance. Equivalently it specifies the transition rule
+$K(x,y)=p(x^{-1}y)$ on $N$ states. The transition matrix is not supplied
+as an $N^2$-entry input. This distinction is essential to the exponent.
+
+For each $d\ge1$, put $D=2^d$, $N=2D^2$, and $V=\FF^d$. The group used
+throughout is
+\begin{equation}\label{eq:group}
+ H_d=V\times V\times\FF,\qquad
+ (x,y,z)(x',y',z')=(x+x',y+y',z+z'+y\cdot x').
+\end{equation}
+All additions and dot products in the indices are over $\FF$.
+Its identity is $(0,0,0)$, and
+\begin{equation}\label{eq:inverse}
+ (x,y,z)^{-1}=(x,y,z+x\cdot y).
+\end{equation}
+Bilinearity of $y\cdot x'$ verifies associativity directly.
+
+Fix any real number $0<\rho<1$, and define
+\begin{equation}\label{eq:constants}
+ \delta=\frac{\rho}{4D^2},\qquad
+ \kappa=\frac1N+\frac{2D\delta^2}{N}.
+\end{equation}
+Let $\cP_{d,\rho}$ consist of the tables $p:H_d\to\RR$ satisfying
+\begin{align}
+ &\sum_g p(g)=1,\qquad p(g)=p(g^{-1}),\label{eq:promise1}\\
+ &\frac{1-\rho}{N}<p(g)<\frac{1+\rho}{N}\quad\text{for every }g,
+ \label{eq:promise2}\\
+ &p(e)=\frac1N,\qquad \sum_g p(g)^2=\kappa.
+ \label{eq:promise3}
+\end{align}
+The second equality in \eqref{eq:promise3} says exactly that
+$R_2(p)=\kappa$, by reversibility. The promise is nonempty; an explicit
+family within it is constructed in Section~\ref{sec:sphere}.
+
+\begin{assumption}[Catalogued matrix multiplication input]\label{ass:mm}
+For every $\xi>0$, square matrices of order $m$ can be multiplied over
+$\QQ$ using $O_\xi(m^{9/4+\xi})$ arithmetic operations. Moreover,
+the complex geometric border rank of the square matrix multiplication
+tensor satisfies
+\[
+ \brank_{\CC}(\MM_m)\ge m^{9/4}\qquad(m\ge2).
+\]
+\end{assumption}
+
+These are the upper bound and the finite-size border-rank claim recorded
+in the requested repository, family 379.6, Theorem \texttt{thm:square}
+and Corollary \texttt{cor:tight} \cite{catalog379}. They are accepted as
+premises, as requested. We do not independently establish that upstream
+matrix multiplication theorem.
+
+\begin{definition}[Exact smooth computation model]\label{def:model}
+A computation tree starts with the individual real input entries and real
+constants. Each scalar operation has at most $a$ arguments, where $a$ is
+fixed independently of the input size. The primitive used at an operation
+is $C^k$ on a neighborhood of the argument values where that operation is
+executed. Comparisons of existing registers are permitted. The cost is
+the number of scalar operations and comparisons; the tree has a finite
+worst-case depth. Constants and primitives may depend on $d$ and $\rho$.
+\end{definition}
+
+Ordinary arithmetic, including division at nonzero denominators, is a
+special case. The definition also allows, for example, smooth logarithms,
+square roots, or other scalar functions where they are regular. It does
+not assign unit cost to a primitive taking an entire matrix as one
+argument.
+
+\begin{theorem}[Sharp three-step return exponent]\label{thm:main}
+Assume Accepted input~\ref{ass:mm}. For every $\eta>0$ there is an
+arithmetic algorithm computing $R_3(p)$ on $\cP_{d,\rho}$ in
+\begin{equation}\label{eq:uppermain}
+ O_\eta(N^{9/8+\eta})
+\end{equation}
+operations. Conversely, for every fixed arity bound $a\ge2$, an exact
+$C^3$ computation tree as in Definition~\ref{def:model} requires
+\begin{equation}\label{eq:lowermain}
+ \Omega_a(N^{9/8})
+\end{equation}
+operations in the worst case. The lower-bound constant and the threshold
+in $d$ can be chosen independently of $\rho\in(0,1)$.
+\end{theorem}
+
+The theorem remains true for an arbitrary sequence of positive radii
+$\rho=\rho_d<1$, however rapidly those radii tend to zero. It also remains
+true if the input is promised to satisfy
+\begin{equation}\label{eq:quotientuniform}
+ p(x,y,0)+p(x,y,1)=D^{-2}\quad(x,y\in V),
+\end{equation}
+because the entire hard family has this additional property.
+
+\begin{theorem}[Every fixed later time]\label{thm:latertime}
+Under the same accepted input, for every fixed integer $t\ge3$ the
+infimum arithmetic exponent for $R_t$ on $\cP_{d,\rho}$ is $9/8$.
+The upper bound is $O_{t,\eta}(N^{9/8+\eta})$. The lower bound
+$\Omega_{a,t}(N^{9/8})$ holds for the model of
+Definition~\ref{def:model} with $C^3$ primitives, uniformly in $\rho$.
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Statistic & General reversible table & On $\cP_{d,\rho}$\\
+\midrule
+$R_1$ & One table entry & Fixed constant $1/N$\\
+$R_2$ & $O(N)$, a sum of squares & Fixed constant $\kappa$\\
+$R_3$ & $O_\eta(N^{9/8+\eta})$ here & Sharp exponent $9/8$\\
+$R_t$, fixed $t\ge3$ & $O_{t,\eta}(N^{9/8+\eta})$ here
+ & Sharp exponent $9/8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Why the fixed second return matters.}
+The first two return probabilities supply no varying information on the
+hard family. The third return still retains the full matrix multiplication
+exponent at matrix order $\Theta(\sqrt N)$. Thus the lower bound is not
+explained by having to compute or infer a hidden variance or holding
+probability.
+
+\paragraph{Scope of the claim.}
+The exponent is for exact scalar arithmetic. The theorem does not assert
+an optimal bit-operation exponent for rational inputs, a lower bound for
+randomized approximate algorithms, or a practical fast implementation.
+The upper-bound notation means a separate fixed algorithm for each
+positive exponent slack; it does not assert an attained
+$O(N^{9/8})$ bound. No optimality claim is made for arbitrary finite
+groups or arbitrary graph representations.
+
+\section{An elementary real Fourier decomposition}\label{sec:fourier}
+
+The needed decomposition can be proved directly, without assuming a
+representation-theoretic classification of $H_d$.
+
+For $u,v\in V$ and $f:H_d\to\RR$, define scalar coordinates
+\begin{equation}\label{eq:scalars}
+ a_{uv}(f)=\sum_{x,y,z}f(x,y,z)(-1)^{u\cdot x+v\cdot y}.
+\end{equation}
+Define a $D\times D$ matrix, with rows and columns indexed by $V$, by
+\begin{equation}\label{eq:matrixtransform}
+ F(f)_{b+x,b}=\sum_{y,z}f(x,y,z)(-1)^{z+y\cdot b}.
+\end{equation}
+There are $D^2$ scalar coordinates and $D^2$ matrix entries, totaling $N$.
+
+\begin{lemma}[Convolution and inversion]\label{lem:fourier}
+The map $f\mapsto((a_{uv}(f))_{u,v},F(f))$ is a real linear
+bijection. For convolution
+$(f*g)(h)=\sum_{ab=h}f(a)g(b)$, it satisfies
+\begin{equation}\label{eq:convolution}
+ a_{uv}(f*g)=a_{uv}(f)a_{uv}(g),\qquad F(f*g)=F(f)F(g).
+\end{equation}
+Its inverse is
+\begin{align}
+ s_{xy}&=D^{-2}\sum_{u,v}a_{uv}(-1)^{u\cdot x+v\cdot y},
+ \label{eq:sinverse}\\
+ q_{xy}&=D^{-1}\sum_b F_{b+x,b}(-1)^{b\cdot y},
+ \label{eq:qinverse}\\
+ f(x,y,z)&=\tfrac12\bigl(s_{xy}+(-1)^zq_{xy}\bigr).
+ \label{eq:finverse}
+\end{align}
+Both directions of this transform use $O(N\log N)$ arithmetic operations.
+\end{lemma}
+\begin{proof}
+The scalar functions $(-1)^{u\cdot x+v\cdot y}$ are group characters,
+which proves the first identity in \eqref{eq:convolution}. On the basis
+$e_b$, $b\in V$, define
+\[
+ \pi(x,y,z)e_b=(-1)^{z+y\cdot b}e_{b+x}.
+\]
+Each $\pi(g)$ is a real orthogonal signed permutation matrix. Direct
+composition gives
+\[
+ \pi(x,y,z)\pi(x',y',z')e_b
+ =(-1)^{z+z'+y\cdot x'+(y+y')\cdot b}e_{b+x+x'},
+\]
+which is $\pi(gg')e_b$ for \eqref{eq:group}. Since
+$F(f)=\sum_gf(g)\pi(g)$, the matrix identity follows.
+
+For inversion, use
+\[
+ \sum_{w\in V}(-1)^{w\cdot h}=
+ \begin{cases}D,&h=0,\\0,&h\ne0.\end{cases}
+\]
+Equation~\eqref{eq:sinverse} recovers
+$f(x,y,0)+f(x,y,1)$ from \eqref{eq:scalars}.
+For a fixed $x$, equation~\eqref{eq:qinverse} inverts the Walsh
+transform in $y$ in \eqref{eq:matrixtransform}, recovering
+$f(x,y,0)-f(x,y,1)$. Equation~\eqref{eq:finverse} now recovers both
+entries, proving bijectivity.
+
+The scalar part is a Walsh transform on $2d$ bits, after forming the
+$D^2$ sums over $z$. The matrix part consists of $D$ Walsh transforms
+on $d$ bits, applied to the differences over $z$. The familiar recurrence
+for the transform on $k$ bits combines two transforms on $k-1$ bits
+using $2^k$ additions or subtractions. It costs $k2^k$ such operations.
+The same calculation applies to the inverses, with a final scalar
+normalization. Therefore the total cost is $O(D^2d)=O(N\log N)$.
+\end{proof}
+
+\begin{lemma}[Trace, normalization, and reversibility]\label{lem:trace}
+For every $f:H_d\to\RR$,
+\begin{equation}\label{eq:identitytrace}
+ f(e)=\frac1N\left(\sum_{u,v}a_{uv}(f)+D\tr F(f)\right).
+\end{equation}
+The sum of $f$ is $a_{00}(f)$. The involution
+$f^*(g)=f(g^{-1})$ preserves the scalar coordinates and sends $F(f)$
+to $F(f)^\T$. Consequently $f=f^*$ if and only if $F(f)$ is
+symmetric. For a probability table $p$ and $t\ge1$,
+\begin{equation}\label{eq:returnformula}
+ \boxed{\displaystyle
+ R_t(p)=\frac1N\left(\sum_{u,v}a_{uv}(p)^t+D\tr(F(p)^t)\right).}
+\end{equation}
+\end{lemma}
+\begin{proof}
+At $x=y=z=0$, the inverse formulas give
+$s_{00}=D^{-2}\sum a_{uv}$ and $q_{00}=D^{-1}\tr F$.
+This proves \eqref{eq:identitytrace}. Normalization follows from
+\eqref{eq:scalars}. The characters take values in $\{1,-1\}$ and
+are unchanged on inverses, while
+$\pi(g^{-1})=\pi(g)^\T$. Thus the involution has the claimed action.
+The equivalence follows from bijectivity. Apply
+\eqref{eq:identitytrace} to $p^{*t}$ and use
+\eqref{eq:convolution} to obtain \eqref{eq:returnformula}.
+\end{proof}
+
+\section{Upper bounds and the input model}\label{sec:upper}
+
+Compute the transform of $p$ in $O(N\log N)$ operations. For $t=3$,
+one matrix product gives $B=F(p)^2$, and
+\[
+ \tr(F(p)^3)=\sum_{i,j}B_{ij}F(p)_{ji}
+\]
+costs a further $O(D^2)$ operations. The sum of the scalar cubes has the
+same linear cost. Accepted input~\ref{ass:mm} therefore gives
+\[
+ O_\xi(N\log N+D^{9/4+\xi})
+ =O_\eta(N^{9/8+\eta})
+\]
+after taking $\xi=2\eta$. For fixed $t$, repeated squaring uses
+$O(\log(t+1))$ matrix products, with the same exponent in $N$.
+This proves the upper bounds in both main theorems, even without the
+positivity, reversibility, or fixed-return promises.
+
+Over rational inputs the transform and the displayed formulas are rational
+arithmetic. The matrix algorithms can also be selected over $\QQ$ from the
+accepted every-field theorem. For each fixed slack, a suitable finite
+matrix multiplication scheme can be fixed and recursively reused. The
+arithmetic upper bound therefore has the usual uniform algorithmic
+interpretation with that finite scheme hardcoded. It says nothing about a
+small hidden constant or a sharp rational bit cost: coefficient lengths,
+input denominators, and the cost of exact rational arithmetic are separate
+questions.
+
+The transition rule $K(x,y)=p(x^{-1}y)$ is symmetric when $p=p^*$,
+and every row sums to one. Its stationary distribution is uniform. The
+table contains $N$ supplied real numbers even though these numbers obey
+promises. Some can be omitted using the linear constraints, without
+changing the $\Theta(N)$ input scale. Forming the full dense transition
+matrix would obscure the computational question; the algorithms above
+never form it.
+
+\section{Fixing the first two returns without losing a matrix product}
+\label{sec:sphere}
+
+The central construction is a rational parametrization with fixed trace
+and fixed squared Frobenius norm.
+
+\begin{lemma}[A matrix sphere with a variable cubic trace]\label{lem:sphere}
+Let $m\ge1$ and $D\ge3m+2$. For arbitrary real $m\times m$ matrices
+$X,Y,Z$, set
+\begin{align}
+ S&=\begin{pmatrix}
+       0&X&Z^\T\\ X^\T&0&Y\\ Z&Y^\T&0
+     \end{pmatrix},\qquad
+ Q=\|X\|_F^2+\|Y\|_F^2+\|Z\|_F^2,\label{eq:S}\\
+ \tau&=\frac{1-Q}{1+Q},\qquad
+ M=\frac{2S}{1+Q}\oplus\diag(\tau,-\tau)\oplus0.
+ \label{eq:sphereM}
+\end{align}
+The final zero block pads the matrix to order $D$. Then
+\begin{equation}\label{eq:sphereidentities}
+ M=M^\T,\qquad \tr M=0,\qquad \tr M^2=2,\qquad
+ \tr M^3=\frac{48\tr(XYZ)}{(1+Q)^3}.
+\end{equation}
+Every entry of $M$ has absolute value at most one.
+\end{lemma}
+\begin{proof}
+We have $\tr S=0$ and $\tr S^2=2Q$. A closed walk of length three
+through the three blocks uses each of $X,Y,Z$ once; both orientations and
+all three starting blocks give the same trace. Hence
+$\tr S^3=6\tr(XYZ)$. The two scalar blocks cancel in odd powers.
+For the squared norm,
+\[
+ \tr M^2=\frac{8Q+2(1-Q)^2}{(1+Q)^2}=2.
+\]
+These observations prove \eqref{eq:sphereidentities}.
+For any entry $w$ of $X,Y,Z$, $Q\ge w^2$, and
+$2|w|\le1+w^2\le1+Q$. Thus the corresponding entry of $M$ has
+absolute value at most one. Also $|\tau|\le1$ because $Q\ge0$.
+All denominators are strictly positive on the entire real parameter
+space.
+\end{proof}
+
+\begin{lemma}[A promise-preserving probability table]\label{lem:ptable}
+Let $M$ be any real symmetric $D\times D$ matrix with
+$\tr M=0$, $\tr M^2=2$, and entry magnitudes at most $\sqrt2$.
+Specify Fourier coordinates by
+\begin{equation}\label{eq:hardFourier}
+ a_{00}=1,\qquad a_{uv}=0\ ((u,v)\ne(0,0)),\qquad F=\delta M,
+\end{equation}
+and obtain $p_M$ using Lemma~\ref{lem:fourier}. Then
+$p_M\in\cP_{d,\rho}$, and \eqref{eq:quotientuniform} holds. Moreover
+\begin{equation}\label{eq:hardreturn}
+ R_t(p_M)=\frac1N+\frac{D\delta^t}{N}\tr M^t\qquad(t\ge1).
+\end{equation}
+The table is computable from $M$ in $O(N\log N)$ operations.
+\end{lemma}
+\begin{proof}
+The scalar inverse is $s_{xy}=D^{-2}$. The matrix inverse obeys
+\[
+ |q_{xy}|\le\frac{\delta}{D}\sum_b|M_{b+x,b}|
+ \le\sqrt2\,\delta.
+\]
+Consequently
+\[
+ \left|p_M(g)-\frac1N\right|
+ \le\frac{\delta}{\sqrt2}
+ =\frac{\rho}{4\sqrt2D^2}<\frac{\rho}{N}.
+\]
+All entries are positive because $\rho<1$. The transform conditions give
+normalization and reversibility. Equations~\eqref{eq:identitytrace} and
+\eqref{eq:returnformula}, with $\tr M=0$ and $\tr M^2=2$, give
+$p_M(e)=1/N$ and $R_2(p_M)=\kappa$. For a reversible distribution
+$R_2=\sum_gp(g)^2$, completing the promises. The same formula gives
+\eqref{eq:hardreturn}. The last claim is the inverse-transform complexity.
+\end{proof}
+
+\begin{proposition}[Explicit recovery of a trilinear product]
+\label{prop:recovery}
+For $m=\lfloor(D-2)/3\rfloor\ge1$, the table obtained from
+\eqref{eq:S}--\eqref{eq:hardFourier} satisfies
+\begin{equation}\label{eq:reduction}
+ \boxed{\displaystyle
+ \tr(XYZ)=\frac{N(1+Q)^3}{48D\delta^3}
+       \left(R_3(p_M)-\frac1N\right).}
+\end{equation}
+The rational preprocessing and postprocessing in this reduction use
+$O(N\log N)$ arithmetic operations and are smooth for all real entries
+of $X,Y,Z$.
+\end{proposition}
+\begin{proof}
+Substitute the cubic identity of Lemma~\ref{lem:sphere} into
+\eqref{eq:hardreturn}. Computing $Q$, forming the displayed blocks, and
+performing the scalar postprocessing use $O(D^2)$ operations. The inverse
+transform costs $O(N\log N)$. The only variable denominator in the
+parametrization is $1+Q>0$; $D$, $N$, and $\delta>0$ are constants.
+\end{proof}
+
+The parameters in Proposition~\ref{prop:recovery} are completely
+independent and range over an open real space. The probability table itself
+lies on a curved constraint set because the second return is fixed.
+The explicit parametrization is what lets us use open-set arguments
+without pretending that the fixed-norm promise is an open condition in
+the original table coordinates.
+
+\section{From an exact scalar computation to tensor rank}
+\label{sec:lower}
+
+We give the lower-bound transfer in detail. The mechanism is the classical
+reverse-differentiation principle of Baur and Strassen
+\cite{baurstrassen}, together with a finite Taylor expansion. The related
+scalar-matrix package in the requested catalog uses the same local
+principle \cite{scalarpackage}; the proof needed here is included rather
+than taken as an additional unproved input.
+
+\begin{lemma}[Trilinear circuits]\label{lem:tri}
+If a division-free arithmetic circuit with $S$ operations computes a
+trilinear form $T(X,Y,Z)$, then its tensor rank over $\RR$ is at most
+$C S$ for an absolute constant $C$.
+\end{lemma}
+\begin{proof}
+Differentiate the output with respect to all the variables in $Z$ using
+reverse accumulation. The adjoint of an addition is sent unchanged to its
+two inputs. For a product $uv$, the two adjoint contributions are the
+output adjoint multiplied by $v$ and by $u$. These rules require only a
+constant number of arithmetic operations per original edge. Unused input
+derivatives are zero. Thus the bilinear map represented by $T$ has an
+arithmetic circuit of size $O(S)$.
+
+Set the $Z$ variables to zero in that circuit. At each gate retain only
+bidegrees $(0,0),(1,0),(0,1),(1,1)$ in the two remaining input groups.
+If a multiplication has inputs $u$ and $v$, its bidegree-$(1,1)$ part is
+\[
+ u_{00}v_{11}+u_{11}v_{00}+u_{10}v_{01}+u_{01}v_{10}.
+\]
+The first two terms are constant linear combinations of already obtained
+bilinear expressions. The last two introduce at most two products of an
+$X$-linear form and a $Y$-linear form. All output bilinear expressions
+therefore lie in the span of $O(S)$ such products. Their output
+coefficient vectors, paired with $Z$, give an $O(S)$-term rank
+decomposition of $T$.
+\end{proof}
+
+\begin{lemma}[An open region with one regular execution]
+\label{lem:openpath}
+Let a finite smooth computation tree compute a function on a nonempty
+open subset of a Euclidean parameter space. Every nonempty open subset
+of that domain contains a nonempty open region on which the tree follows
+one fixed path and its executed scalar functions are regular.
+\end{lemma}
+\begin{proof}
+Maintain a nonempty open region while following the tree. At a comparison,
+the difference of the two compared registers is continuous. If it
+vanishes everywhere on the current region, choose the equality outcome.
+Otherwise choose a point where it does not vanish and a smaller open
+neighborhood where its sign is fixed. For an operation, its smoothness
+domain contains an open neighborhood of its executed argument values;
+restrict the current region around a valid execution point if necessary.
+Finite worst-case depth makes this a finite procedure. The resulting
+region reaches one leaf.
+\end{proof}
+
+\begin{lemma}[Constant-size jets]\label{lem:jets}
+Fix integers $a\ge2$ and $k\ge3$. On one regular path of length $s$
+whose primitives have arity at most $a$ and are $C^k$, any coefficient
+in a fixed finite jet algebra $J$ of total order at most $k$ is computable by an
+ordinary division-free arithmetic circuit with $O_{a,k,J}(s)$ gates,
+apart from the cost of supplying its initial input jets.
+\end{lemma}
+\begin{proof}
+Work in a finite-dimensional real algebra $J$ with a nilpotent
+augmentation ideal $\mathfrak m$ satisfying $\mathfrak m^{k+1}=0$.
+The dimension of $J$ is fixed independently of the input size. Replace
+each register by its coefficient vector in $J$. At a primitive $g$,
+write its argument as a constant vector $c$ plus a vector of nilpotent
+increments $h$. Its jet is
+\[
+ g(c)+\sum_{j=1}^k\frac1{j!}D^jg(c)[h,\ldots,h].
+\]
+The derivatives at the regular execution point are real constants.
+Bounded arity, fixed $k$, and fixed dimension of $J$ make this a
+constant-size arithmetic computation. The chain rule says that these
+substitutions give the jet of the composite function. The construction
+uses no variable division: even the jet of a reciprocal uses only
+constant reciprocal powers of its nonzero base value. Extraction of one
+coefficient is an output wire.
+\end{proof}
+
+For a cubic trilinear form use
+\begin{equation}\label{eq:cubicjet}
+ J=\RR[\alpha,\beta,\gamma]/(\alpha^2,\beta^2,\gamma^2).
+\end{equation}
+Its dimension is eight. At any fixed base point $(X_*,Y_*,Z_*)$, feed
+$(X_*+\alpha X,Y_*+\beta Y,Z_*+\gamma Z)$. The coefficient of
+$\alpha\beta\gamma$ in $\tr((X_*+\alpha X)(Y_*+\beta Y)
+(Z_*+\gamma Z))$ is $\tr(XYZ)$, independently of the base point.
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:main}]
+Suppose the promised return-probability problem has a computation tree
+of cost $s$. Compose it with the rational preprocessing and postprocessing
+of Proposition~\ref{prop:recovery}. The resulting finite smooth tree
+computes $\tr(XYZ)$ exactly for all independent real $m\times m$
+matrices $X,Y,Z$. Its cost is at most
+\[
+ s+C_0N\log(N+1),
+\]
+where $C_0$ is absolute, and its primitives have arity at most
+$\max(a,2)$ and are $C^3$ at their executions.
+
+By Lemma~\ref{lem:openpath}, choose a regular base point in an open
+region with one execution path. Apply Lemma~\ref{lem:jets} with
+\eqref{eq:cubicjet}. The initial jets have only constants and individual
+variable wires, with at most $O(m^2)$ initialization cost. The output
+coefficient is exactly $\tr(XYZ)$, because this target is cubic.
+We obtain a division-free arithmetic circuit of size
+$O_a(s+N\log(N+1))$ for that trilinear form.
+
+Lemma~\ref{lem:tri} and the accepted border-rank lower bound imply
+\begin{equation}\label{eq:rankinequality}
+ m^{9/4}\le\brank_\CC(\MM_m)
+ \le\rank_\RR(\MM_m)
+ \le C_a\bigl(s+N\log(N+1)\bigr).
+\end{equation}
+For sufficiently large $D$, $m=\lfloor(D-2)/3\rfloor\ge D/4$.
+Since $D=\sqrt{N/2}$, the left-hand side is at least a constant times
+$N^{9/8}$. Finally $N\log(N+1)=o(N^{9/8})$, so
+\eqref{eq:rankinequality} gives $s=\Omega_a(N^{9/8})$.
+The number of preprocessing operations is independent of $\rho$; changing
+$\rho$ changes only fixed real constants, including $\delta^{-3}$.
+All constants and thresholds in the conclusion can thus be uniform
+in $\rho$.
+\end{proof}
+
+\begin{remark}[Why poles and closed promises cause no gap]
+The original algorithm is never differentiated at the uniform table or at
+an exceptional branch boundary. It is first composed with a smooth rational
+map from an open parameter space whose image lies wholly in the promised
+constraint set. A regular open execution region is then selected in that
+parameter space. The polynomial $\tr(XYZ)$ has the same top-degree
+coefficient at every base point, so no limit toward a potentially singular
+point is required. Intermediate divisions are expanded only where their
+constant denominators are nonzero.
+\end{remark}
+
+\section{All fixed return times with the same two moments fixed}
+\label{sec:alltimes}
+
+We now prove Theorem~\ref{thm:latertime} while retaining the exact
+same promise \eqref{eq:promise1}--\eqref{eq:promise3}.
+
+Choose $m=\lfloor(D-3)/3\rfloor$, and let $S_0(X,Y,Z)$ be the
+$3m\times3m$ block matrix in \eqref{eq:S}. Introduce one additional
+real parameter $v$ and define a traceless matrix of order $3m+1$ by
+\begin{equation}\label{eq:St}
+ S(X,Y,Z,v)=\bigl(S_0(X,Y,Z)+vI_{3m}\bigr)\oplus(-3mv).
+\end{equation}
+Set
+\begin{equation}\label{eq:Qt}
+ Q=\tfrac12\tr S^2
+ =\|X\|_F^2+\|Y\|_F^2+\|Z\|_F^2
+   +\frac{3m+9m^2}{2}v^2,
+\end{equation}
+and use the same spherical construction
+\begin{equation}\label{eq:Mt}
+ M=\frac{2S}{1+Q}\oplus
+ \diag\left(\frac{1-Q}{1+Q},-\frac{1-Q}{1+Q}\right)\oplus0.
+\end{equation}
+Again $M=M^\T$, $\tr M=0$, and $\tr M^2=2$. In particular every
+entry has magnitude at most $\sqrt2$, by its squared Frobenius norm.
+Lemma~\ref{lem:ptable} therefore applies with the unchanged $\delta$
+and $\kappa$.
+
+For any fixed $t\ge3$,
+\begin{equation}\label{eq:tracepower}
+ \tr M^t=
+ \frac{2^t\tr S^t+(1+(-1)^t)(1-Q)^t}{(1+Q)^t}.
+\end{equation}
+Equations~\eqref{eq:hardreturn} and \eqref{eq:tracepower} recover
+the homogeneous degree-$t$ polynomial $\tr S^t$ from the single
+return probability:
+\begin{equation}\label{eq:recoverpower}
+ \tr S^t=2^{-t}\left[
+  \frac{N(1+Q)^t}{D\delta^t}\left(R_t(p_M)-\frac1N\right)
+   -(1+(-1)^t)(1-Q)^t\right].
+\end{equation}
+For fixed $t$, this adds $O(N\log N)$ arithmetic operations, including
+the table construction. The subtracted term is essential: without that
+subtraction, the spherical normalization introduces terms of degree up to
+$2t$.
+
+Write $S_0=S_X+S_Y+S_Z$ for its three off-diagonal block directions.
+Since $I_{3m}$ commutes with them,
+\begin{equation}\label{eq:powercoefficient}
+ [\alpha\beta\gamma v^{t-3}]
+ \tr\left(\bigl(\alpha S_X+\beta S_Y+\gamma S_Z+vI_{3m}\bigr)
+       \oplus(-3mv)\right)^t
+ =6\binom t3\tr(XYZ).
+\end{equation}
+Indeed, the terms with exactly three off-diagonal factors contribute
+$\binom t3v^{t-3}\tr(\alpha S_X+\beta S_Y+\gamma S_Z)^3$;
+its mixed coefficient is $6\tr(XYZ)$. The last scalar block contributes
+only a multiple of $v^t$.
+
+For fixed $X,Y,Z$, let
+\[
+ G(\alpha,\beta,\gamma,v)=\tr S(\alpha X,\beta Y,\gamma Z,v)^t.
+\]
+This has degree at most $t$ in each of its four scalar arguments. Its
+coefficient in \eqref{eq:powercoefficient} can be recovered by ordinary
+tensor-product Lagrange interpolation at the rational grid
+$\{0,1,\ldots,t\}^4$. More explicitly, if
+\[
+ \ell_j(z)=\prod_{\substack{0\le i\le t\\i\ne j}}
+                   \frac{z-i}{j-i},
+\]
+then the desired coefficient is the sum over $i,j,k,l\in\{0,\ldots,t\}$
+of $G(i,j,k,l)$ multiplied by
+$[z]\ell_i(z)\,[z]\ell_j(z)\,[z]\ell_k(z)\,
+[z^{t-3}]\ell_l(z)$. These weights are rational constants depending
+only on $t$.
+
+Each of the $(t+1)^4$ evaluations is obtained by applying the alleged
+return-probability algorithm to the sphere table for
+$S(iX,jY,kZ,l)$, followed by \eqref{eq:recoverpower}. Every such table
+satisfies the same original promises, with the same $\delta$ and
+$\kappa$, for all real entries of $X,Y,Z$. Thus no extrapolation of the
+return-probability algorithm beyond its input promise is being used.
+
+The fixed linear combination, divided by $6\binom t3$, gives an exact
+computation tree for $\tr(XYZ)$ with cost
+$O_t(s+N\log N)$. It needs only the original $C^3$ regularity: finite
+evaluation and rational postprocessing require no additional derivatives.
+Choose an open execution cell of this entire composed tree, and apply
+the eight-dimensional cubic jet \eqref{eq:cubicjet} and
+Lemma~\ref{lem:tri} exactly as in the proof of
+Theorem~\ref{thm:main}. For large $D$,
+$m=\lfloor(D-3)/3\rfloor=\Theta(D)$, so the same
+$\Omega_{a,t}(N^{9/8})$ lower bound follows. The upper bound was
+proved in Section~\ref{sec:upper}, completing Theorem~\ref{thm:latertime}.
+The constant interpolation cost depends on $t$; this argument is not a
+uniform complexity claim for a growing return time.
+
+\section{Fast mixing and an explicit constant approximation}
+\label{sec:approx}
+
+The lower bound is an exact computation phenomenon. Its inputs already
+have very rapid mixing, and a useful approximation requires no input
+queries.
+
+\begin{proposition}[Mixing and approximation]\label{prop:approx}
+Let $p$ be a probability distribution on any finite group of order $N$,
+with $|p(g)-1/N|\le\rho/N$ for $0<\rho<1$. For $t\ge1$,
+\begin{equation}\label{eq:approxbound}
+ \left|R_t(p)-\frac1N\right|\le\frac{\rho^t}{N},\qquad
+ \TV(p^{*t},u)\le\frac{\rho^t}{2},
+\end{equation}
+where $u$ is uniform. Thus the answer $1/N$ has relative error at most
+$\rho^t/(1-\rho^t)$. If $p=p^*$, every nontrivial transition
+eigenvalue has absolute value at most $\rho$.
+
+If also $p=p^*$ and $R_2(p)=\kappa$, set
+$\beta=N\kappa-1$ and $\theta=\min\{\rho,\sqrt\beta\}$.
+For $t\ge2$ the first bound sharpens to
+\begin{equation}\label{eq:fixedmomentapprox}
+ \left|R_t(p)-\frac1N\right|
+ \le\min\left\{\frac{\rho^t}{N},
+          \theta^{t-2}\left(\kappa-\frac1N\right)\right\}.
+\end{equation}
+Moreover $\TV(p^{*t},u)\le\theta^t/2$, and every nontrivial
+transition eigenvalue has absolute value at most $\theta$.
+\end{proposition}
+\begin{proof}
+Put $q=p-u$. Its sum is zero, and
+$\|q\|_1\le\rho$, $\|q\|_\infty\le\rho/N$. Uniform
+convolution annihilates $q$ on either side, so
+$p^{*t}=u+q^{*t}$. The elementary inequalities
+\[
+ \|f*g\|_\infty\le\|f\|_1\|g\|_\infty,
+ \qquad \|f*g\|_1\le\|f\|_1\|g\|_1
+\]
+give \eqref{eq:approxbound}. Its first inequality also gives
+$R_t\ge(1-\rho^t)/N$, proving the relative-error statement.
+
+On the mean-zero subspace, the transition operator equals convolution by
+$q$, whose $\ell^2$ operator norm is at most $\|q\|_1$ by the
+triangle inequality for the sum of weighted translation operators. If
+$p=p^*$, the operator is real self-adjoint, giving the eigenvalue claim.
+
+Under reversibility,
+$\|q\|_2^2=\sum_gp(g)^2-1/N=\kappa-1/N$. Cauchy--Schwarz
+gives $\|q*q\|_\infty\le\|q\|_2^2$ and
+$\|q\|_1\le\sqrt N\,\|q\|_2=\sqrt\beta$.
+Convolving with the remaining $t-2$ copies and using
+$\|q\|_1\le\theta$ proves \eqref{eq:fixedmomentapprox}.
+The total-variation and eigenvalue statements follow by the same
+arguments with $\theta$ in place of $\rho$. At $\beta=0$ the
+distribution is uniform and all these conclusions hold directly.
+\end{proof}
+
+For the main promise,
+$\beta=N\kappa-1=2D\delta^2=\rho^2/(8D^3)$, so
+$\theta=\sqrt\beta<\rho$. At $t=3$, the constant answer therefore
+has absolute error at most $\beta^{3/2}/N$ and relative error at most
+\begin{equation}\label{eq:relativefixed}
+ \frac{\beta^{3/2}}{1-\beta^{3/2}}
+ =\frac{\rho^3/(8D^3)^{3/2}}{1-\rho^3/(8D^3)^{3/2}}.
+\end{equation}
+This is $O(\rho^3N^{-9/4})$. More generally, for fixed $t\ge2$ the
+constant estimate has relative error at most
+$\beta^{t/2}/(1-\beta^{t/2})$.
+The same class still has exact arithmetic exponent $9/8$ for every
+fixed $t\ge3$. The absolute spectral gap is at least
+$1-\sqrt\beta=1-\rho/(\sqrt8D^{3/2})$.
+These quantitative statements explain why fast mixing and accurate
+approximation do not imply a nearly linear exact algorithm.
+
+\section{Relation to prior work and what is new here}
+\label{sec:prior}
+
+Group-algebra multiplication and matrix multiplication have a long-standing
+connection. Cohn and Umans use group-algebra embeddings to study matrix
+multiplication \cite{cohnumans}, and Pospelov studies upper and lower
+bounds for multiplication in noncommutative group algebras
+\cite{pospelov}. Explicit Fourier methods on finite Heisenberg groups
+also predate this note \cite{deundyak}. The elementary transform in
+Section~\ref{sec:fourier} is an explicit version of that classical
+algebraic structure, not a new Fourier theorem.
+
+The inspected ProveIt package \texttt{asymptotic\_sum\_formula}
+already states a general asymptotic-rank formula for semisimple group
+algebras \cite{sumpackage}. The package
+\texttt{scalar\_\allowbreak matrix\_\allowbreak complexity\_\allowbreak 2026-12-01} already develops
+smooth scalar lower bounds through third derivatives
+\cite{scalarpackage}. The contribution here is the specific reduction
+that combines these ideas while preserving all the probability promises:
+one scalar return probability, one repeated distribution, reversibility,
+strict positivity, arbitrary proximity to uniform, and fixed first and
+second return probabilities. The rational sphere construction is what
+preserves the second return. The matching upper bound makes the resulting
+$9/8$ exponent exact.
+
+The result was screened against the full theorem-statement catalog and
+the theoretical computer science catalog in \texttt{web}, including the
+existing group-algebra and scalar-matrix results. Targeted literature
+searches did not locate the same fixed-first-two-returns theorem. This
+supports novelty relative to the inspected material; it does not certify
+worldwide priority. The numerical exponent is conditional on
+Accepted input~\ref{ass:mm}, and should always be presented with that
+dependency explicit.
+
+\paragraph{What has actually been proved.}
+The new mathematical argument is the explicit promise-preserving
+reduction, the matching complexity transfer, the extension to every fixed
+later time, and the quantitative approximation separation. The source
+matrix multiplication theorem is an accepted premise. Finite exact
+computations can check the group formulas, transforms, and reduction
+identities; such checks do not constitute a formal proof of the
+asymptotic lower bound. No Lean or other proof-assistant verification of
+this new theorem is claimed.
+
+\paragraph{A symbolic version.}
+If one replaces Accepted input~\ref{ass:mm} by square matrix
+multiplication upper exponent $\omega$ and a matching finite-size
+tensor lower bound $\brank(\MM_m)\ge m^\omega$, the same
+argument gives return-probability exponent $\omega/2$, provided
+$\omega>2$ so that the $O(N\log N)$ preprocessing is lower order.
+This isolates the structural transfer from its numerical specialization.
+
+\section*{Verification artifacts}
+
+The companion \texttt{verify\_return\_probabilities.py} uses only Python's
+standard library and exact rational arithmetic. It checks inverse and
+representation identities, Fourier inversion, and direct convolution
+against the trace formulas for $N=8,32,128$. Associativity is checked
+exhaustively at $N=8$ and on deterministic samples at the larger orders.
+Six rational examples at $D=8,m=2$ have the same first two returns and
+different third returns; each recovers $\tr(XYZ)$ exactly. Two shifted
+sphere examples check returns through time six. Three further tests use
+noncommuting $2\times2$ matrix inputs and exact polynomial arithmetic
+to verify \eqref{eq:powercoefficient} for $t=3,4,5,6$.
+All checks pass. The accompanying JSON records the exact rational results.
+The code uses elementary matrix multiplication and direct convolution;
+it verifies the identities and is not an implementation of the imported
+fast matrix multiplication algorithm. The asymptotic proofs and novelty
+assessment are not established by these finite tests.
+
+\section*{Source snapshot}
+
+The requested repository was inspected at ProveIt commit
+\begin{center}
+\texttt{f3da832e0404a3b6837e250fd8da5c72b7e2627b}.
+\end{center}
+Its \texttt{web} catalog pins the upstream OpenAI mathematics repository
+at commit
+\begin{center}
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\end{center}
+The exact paths and proof labels used are included in the references below.
+
+\begin{thebibliography}{99}
+
+\bibitem{catalog379}
+OpenAI, \emph{The matrix multiplication exponent is nine fourths},
+24 November 2026; catalogued in ProveIt, family 379.6,
+Theorem \texttt{thm:square} and Corollary \texttt{cor:tight}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Pinned catalog statement}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex}{Pinned upstream introduction}.
+Accepted input; not independently reproved here.
+
+\bibitem{scalarpackage}
+ProveIt research package,
+\emph{One scalar retains matrix-multiplication cost: Sharp exact complexity
+of banded and rectangular Gram statistics arbitrarily close to the identity},
+1 December 2026, Section 2.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01/paper.tex}{Pinned source}.
+
+\bibitem{sumpackage}
+ProveIt research package,
+\emph{The exact asymptotic sum formula for matrix multiplication},
+1 December 2026, Corollary \texttt{cor:groupalgebra}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Pinned source}.
+
+\bibitem{baurstrassen}
+W. Baur and V. Strassen,
+\emph{The complexity of partial derivatives},
+Theoretical Computer Science \textbf{22} (1983), 317--330.
+\href{https://doi.org/10.1016/0304-3975(83)90110-X}{DOI}.
+\href{https://web.vu.lt/mif/s.jukna/tropical/Baur-Strassen.pdf}{Paper}.
+
+\bibitem{cohnumans}
+H. Cohn and C. Umans,
+\emph{A group-theoretic approach to fast matrix multiplication},
+Proceedings of FOCS 2003, 438--449.
+\href{https://arxiv.org/abs/math/0307321}{arXiv:math/0307321}.
+
+\bibitem{pospelov}
+A. Pospelov,
+\emph{Bounds for Bilinear Complexity of Noncommutative Group Algebras},
+ECCC TR10-049, 2010.
+\href{https://eccc.weizmann.ac.il/report/2010/049/}{Report and revision}.
+
+\bibitem{deundyak}
+V. M. Deundyak and D. A. Leonov,
+\emph{Fast Fourier transform and solution of convolution equations on the
+Heisenberg group over a prime Galois field}, 2016 (in Russian).
+\href{https://vestnik.kubsu.ru/article/view/686}{Publisher page}.
+
+\end{thebibliography}
+\end{document}

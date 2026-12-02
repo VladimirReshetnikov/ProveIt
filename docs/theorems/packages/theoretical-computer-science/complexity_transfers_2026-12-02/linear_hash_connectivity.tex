@@ -1,0 +1,330 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,array,longtable,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{Connected-subset counting without exponent loss}\fancyhead[R]{December 2, 2026}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\Fail}{\bot}
+\newcommand{\hh}{\mathfrak h}
+\newcommand{\rootsha}{\texttt{f3da832e0404a3b6837e250fd8da5c72b7e2627b}}
+\title{Removing the Exponent Loss in\\ Connected-Subset Counting\\[4pt]\large Linear-size hashing, parity projections, and\ almost-uniform generation on dense graphs}
+\author{AI-assisted research note}
+\date{December 2, 2026}
+\hypersetup{pdftitle={Removing the Exponent Loss in Connected-Subset Counting},pdfauthor={AI-assisted research note}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the exact bounded-width CNF counting theorems catalogued in ProveIt, we prove a randomized relative approximation algorithm for counting connected induced vertex sets in an arbitrary explicitly represented $n$-vertex graph in
+\[
+ \poly(n,\varepsilon^{-1},\log\delta^{-1})\,
+ 2^{O(n\log\log n/\sqrt{\log n})}
+\]
+bit operations. The same exponent holds for connected dominating sets, connected vertex covers, vertex Steiner sets, connected bipartitions, all prescribed cardinalities, and almost-uniform sampling. The graph may be dense. The previous linked package gives exponent $O(n(\log\log n)^{3/2}/(\log n)^{1/4})$ for relative counting. We remove both its sparse-hash collision loss and its small-field fingerprint loss. The key is to compile a classical linear-size pairwise-independent hash \emph{as a circuit}, use a second such circuit to isolate a singleton, and retain only a fixed-modulus parity projection. A witness-returning enumeration procedure bounds running time on every random tape. Polynomial space follows from the catalogued polynomial-space counting premise. These are new deductions relative to the inspected repository; the constituent hashing and isolation tools are classical. No exact integer-counting or certified global priority claim is made.
+\end{abstract}
+\begingroup\small\tableofcontents\endgroup
+\clearpage
+
+\section{Result, scope, and source comparison}
+All logarithms in asymptotic bounds may be taken to base two. Set
+\[
+ \hh(n)=\frac{n\log_2\log_2(n+4)}{\sqrt{\log_2(n+2)}}.
+\]
+The additions inside logarithms only regularize small inputs. A relative estimate of a nonnegative integer $C$ is a rational $\widehat C$ in $[(1-\varepsilon)C,(1+\varepsilon)C]$. This convention requires the exact answer zero when $C=0$.
+
+\begin{theorem}[Dense connected families]\label{thm:graphs}
+Assume Input~\ref{input:count}. For every simple undirected graph $G$ on $n$ vertices, each of the following families admits randomized relative counting with success probability at least $1-\delta$ in
+\begin{equation}\label{eq:main}
+ 2^{O(\hh(n))}\poly(n,b,\varepsilon^{-1},\log\delta^{-1})
+\end{equation}
+bit operations: nonempty connected induced vertex sets; connected dominating sets; connected vertex covers; connected vertex sets containing prescribed terminals; ordered or unordered connected bipartitions; and inclusion-minimal dominating sets that additionally induce connected subgraphs. Here $b$ is the binary encoding length of the rational accuracy parameters $0<\varepsilon\le1$, $0<\delta\le1/2$.
+The bound holds for every random tape. An empty family always receives estimate zero. Any prescribed membership pins or cardinality restriction can be included. For nonempty families there is an almost-uniform sampler with the same exponential factor and polynomial dependence on inverse total-variation accuracy. Under Input~\ref{input:space}, these procedures use polynomial space in the explicit input length.
+\end{theorem}
+
+The minimum or maximum feasible cardinality and a realizing set can also be found with arbitrarily high prescribed confidence in the same time scale. Relative counts for all $n+1$ cardinalities can be produced simultaneously by dividing the error budget. In the last family above, minimality is among \emph{all dominating sets}; it is not minimality among connected dominating sets.
+
+\paragraph{What changes relative to the repository.}
+We searched the complete \texttt{RESULTS.md} index and 91 statement files in the theoretical-computer-science part of \texttt{web}, and read the relevant source papers, at commit \rootsha. The closest predecessor is \emph{Subexponential Relative Counting of Connected Vertex Sets}~\cite{prior}. Its final research questions explicitly ask whether the Hamming-ball penalty can be removed by different low-variable compression. The present proof gives an affirmative answer for exactly that presentation model, and also removes the preceding fingerprint penalty. With $\lambda=\log n$ and $\ell=\log\log n$, the comparison is
+\begin{center}
+\begin{tabular}{@{}p{.53\linewidth}l@{}}\toprule
+Task and construction & Exponential factor, up to constants\\\midrule
+Prior relative counting & $2^{O(n\ell^{3/2}/\lambda^{1/4})}$\\
+Prior fingerprint-only nonemptiness & $2^{O(n\ell^2/\sqrt\lambda)}$\\
+Present counting, sampling, and nonemptiness & $2^{O(n\ell/\sqrt\lambda)}$\\\bottomrule
+\end{tabular}
+\end{center}
+The ratio of the displayed prior counting exponent to the new one is
+$(\log n)^{1/4}(\log\log n)^{1/2}\to\infty$. This is a comparison of proved upper-bound rates, not a lower bound for every other algorithm or a claim of a useful finite crossover.
+
+\section{Precisely stated inputs}
+\begin{theorem}[Input: fixed-width exact counting]\label{input:count}
+For each fixed $k$, an explicitly encoded $k$-CNF on $N$ Boolean variables, of bit length $L'$, can be counted exactly by a uniform deterministic machine in
+\[
+ (L'+1)^{O_k(1)}2^{O_k(\hh(N))}
+\]
+bit operations.
+\end{theorem}
+This is the fixed-width consequence of AF-E01 in the Anthropic portion of the catalog~\cite{anthropic}; the OpenAI manuscript theorem in web entry 378.1 states the same time scale~\cite{openai}. It is accepted here as instructed, rather than independently proved. The Anthropic statement has nondegenerate encoding conditions: occurring variables, no repeated clauses, at least four variables and two clauses. Delete duplicate clauses, handle constant formulas directly, and remove unused variables while retaining their factor $2^u$. Forced dummy variables restore lower size requirements when needed. These are polynomial preprocessing operations and preserve the exact count.
+
+\begin{theorem}[Input: space bound]\label{input:space}
+Input~\ref{input:count} can be implemented in space polynomial in $L'+N$.
+\end{theorem}
+This additional input is the polynomial-space assertion of the cited OpenAI manuscript. Time alone does not imply it. All space conclusions below identify this dependency explicitly.
+
+\begin{theorem}[Classical linear-size hashing]\label{input:hash}
+There is a deterministic polynomial-time construction of a bounded-fan-in Boolean circuit $H_{a,r}(x;s)$, with $O(a+r)$ gates and $O(a+r)$ seed bits, such that, for a uniform seed $s$, the function $h_s:\bits^a\to\bits^r$ is pairwise independent: for distinct $x,y$ and arbitrary $u,v\in\bits^r$,
+\[
+ \Prb_s[h_s(x)=u,\ h_s(y)=v]=2^{-2r}.
+\]
+Each single output is uniform as well.
+\end{theorem}
+The pairwise case is due to Ishai, Kushilevitz, Ostrovsky, and Sahai~\cite{ikos}. For an explicit all-length, uniform formulation one may use Theorem 21 and the computational conventions in Section 2.2 of Brehm--Ishai--Resch~\cite{bir}, with field $\F_2$ and independence parameter two. Thus this input concerns ordinary Boolean gates and exact independence. It requires no cryptographic assumption, numerical oracle, or constant-depth promise. The coding-to-hashing explanation in G\'al et al.~\cite{gal} is another source. We use this established theorem as a black box; our contribution is the counting reduction and its variable accounting.
+
+\section{A presentation that does not charge one variable per edge}
+\begin{definition}[Connected presentation]\label{def:family}
+A presentation of $S\subseteq\bits^n$, with $n\ge1$, consists of:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item $O(n)$ visible auxiliary bits $u$ and an explicit fixed-width CNF of hard constraints on $(x,u)$;
+\item $O(n)$ explicit fixed-width CNFs $F_j(x,u)$ that are required to be \emph{false};
+\item a fixed number $t$ of explicit undirected graphs with $O(n)$ vertices altogether, with each vertex selected by a literal of $(x,u)$; in every graph the selected vertices must be nonempty and induce a connected subgraph.
+\end{enumerate}
+For each $x$, at most one $u$ satisfies all these requirements, and $x\in S$ exactly when such a $u$ exists. All widths, the linear-size constants, and $t$ are fixed. The explicit description length is $L$.
+\end{definition}
+This is the predecessor's presentation model~\cite{prior}. The case $n=0$ can be handled directly. An additional $O(n)$-gate circuit with uniquely determined outputs is permitted. Edges and literal occurrences increase $L$, but need not increase the number of variables. The distinction is essential for dense graphs.
+
+\begin{lemma}[Circuit-stable parity compilation]\label{lem:parity}
+Given a connected presentation, witness pins, and a Boolean circuit with $g$ bounded-fan-in gates on $x$ whose specified outputs are pinned, the parity of the restricted witness count can be computed by at most $O((n+1)^t)$ fixed-width CNF counts. Each formula has $O(n+g)$ variables and polynomial explicit length in $L+n+g$. For $g=O(n)$, the total bit time is
+\begin{equation}\label{eq:parity}
+ (L+n+1)^{O(1)}2^{O(\hh(n))}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Encode every circuit gate by its truth-table clauses and one output bit. A binary gate needs only constantly many clauses of width at most three, and its output extension is unique.
+
+For each forbidden CNF $F_j$, introduce one selector $z_j$ and replace its requirement by the clauses $\neg z_j\lor C$, one for every clause $C$ in $F_j$. If $F_j$ is true on a visible assignment, both selector values are possible, giving multiplicity two. If $F_j$ is false, only $z_j=0$ works, giving multiplicity one. Modulo two this is exactly the required indicator.
+
+For each connectivity graph, enumerate its least selected vertex $r$, pin it selected and all earlier vertices unselected, and introduce one color bit $c_v$ per graph vertex. Pin $c_r=0$ and force unselected vertices to have color zero. If $l_v$ denotes the selection literal, the latter constraint is $l_v\lor\neg c_v$. For each edge $\{v,w\}$ add
+\[
+ \neg l_v\lor\neg l_w\lor\neg c_v\lor c_w,
+ \qquad
+ \neg l_v\lor\neg l_w\lor c_v\lor\neg c_w.
+\]
+Thus colors are constant on each selected component. A selection with $c\ge1$ components has $2^{c-1}$ color extensions: the root component is fixed and every other component is free. Its parity is one exactly when $c=1$. Empty selections admit no legal root.
+
+For each tuple of roots form the resulting ordinary CNF and sum its exact counts modulo two. For a fixed visible assignment, its extension multiplicity is a product of the selector and color multiplicities, or zero if a hard requirement fails. Invalid assignments contribute zero modulo two. Every valid witness has exactly one valid visible extension and exactly one legal root tuple, so contributes one. Gate variables never introduce multiplicity. This proves the equality.
+
+There are $O(n)$ selectors and colors, $g$ circuit-output variables, and $O(n)$ original variables. Width is at most the maximum of four and the original forbidden width plus one. Since $t$ is fixed, root enumeration is polynomial. Input~\ref{input:count} and $\hh(cn)=O(\hh(n))$ for each fixed $c$ give~\eqref{eq:parity}.
+\end{proof}
+
+\section{Isolation gives a witness without fingerprints}
+Fix any family $T\subseteq S$ obtained by membership pins and one additional $O(n)$-gate circuit filter. We will later use that filter for an outer hash bucket. Draw $H_{n,n+1}$ from Input~\ref{input:hash}; every prefix of its output is pairwise independent. A seed is fixed as a constant in the CNF queries. It is \emph{not} a variable over which the counter sums.
+
+\begin{lemma}[A singleton with constant probability]\label{lem:singleton}
+If $C=|T|>0$, some $1\le k\le n+1$ has
+\[
+ \Prb_s\bigl[|\{x\in T:h_s(x)_{1:k}=0^k\}|=1\bigr]\ge\frac3{16}.
+\]
+\end{lemma}
+\begin{proof}
+Take $k=\lceil\log_2 C\rceil+1$ and let $X$ be this bucket's size. Then $1/4<\mu=C2^{-k}\le1/2$ (powers of two give the upper endpoint). Exact pairwise independence gives
+\[
+ \E X=\mu,\qquad \E[X(X-1)]=C(C-1)2^{-2k}\le\mu^2.
+\]
+For each nonnegative integer $X$, $\mathbf1_{\{X=1\}}\ge X-X(X-1)$. Consequently
+\[
+ \Prb[X=1]\ge\mu-\mu^2\ge3/16.
+\]
+The possible case $C=2^n$ is why the inner hash has $n+1$ output bits.
+\end{proof}
+
+\begin{lemma}[One-sided witness finder]\label{lem:find}
+There is a randomized procedure $\mathrm{Find}(T,\zeta)$ which returns an actual member of $T$ or $\Fail$. If $T$ is nonempty, its probability of returning $\Fail$ is at most $\zeta$. If $T$ is empty it always returns $\Fail$. Its worst-case cost is
+\[
+ (L+n+1)^{O(1)}\poly(\log\zeta^{-1})2^{O(\hh(n))}.
+\]
+Every parity query uses at most two $O(n)$-gate hash/filter circuits and $n$ membership pins.
+\end{lemma}
+\begin{proof}
+One sweep draws a hash seed and computes the parity of each bucket $h_s(x)_{1:k}=0^k$, $k=1,\ldots,n+1$, using Lemma~\ref{lem:parity}. If any parity is odd, retain its seed and length. Lemma~\ref{lem:singleton} gives success probability at least $3/16$ for every nonempty $T$. Repeat
+\[
+ R=\left\lceil\frac{16}{3}\ln(1/\zeta)\right\rceil+1
+\]
+independent sweeps; an integer upper bound obtained from binary logarithms is equally suitable. The chance of no odd bucket is at most $(13/16)^R\le\zeta$.
+
+Inside an odd bucket, recover a witness deterministically. For each unfixed witness bit, compute the parity after pinning it to zero. If this is odd, keep zero; otherwise keep one, whose parity must be odd because the two children partition an odd family. After at most $n$ such tests the unique fully specified string is a member of $T$. Hence no random tape produces an invalid witness. An odd bucket cannot arise from an empty family. There are at most $R(n+1)+n$ parity calls. The retained outer filter and the inner hash have $O(n)$ gates altogether, proving the cost and variable statements.
+\end{proof}
+
+\section{Capped enumeration with a bound on every random tape}
+A useful detail is to avoid excluding previously found witnesses by appending longer and longer lists of clauses. Instead, partition by prefixes.
+
+\begin{lemma}[Witness-returning enumeration]\label{lem:enumerate}
+For a family $T$ with a fixed outer circuit filter and an integer cap $K\ge1$, one can enumerate at most $K$ distinct members, using at most $1+nK$ calls to \textup{Find} on \emph{every} random tape. If no nonempty subproblem is missed, the number returned is $\min(|T|,K)$. Only prefix pins and the same outer filter persist between calls. A depth-first implementation uses $O(n^2+\log(K+1))$ bookkeeping bits, in addition to the finder workspace.
+\end{lemma}
+\begin{proof}
+Begin with the empty prefix (or the supplied pins, using the ordered list of remaining coordinates). On a prefix $p$, call Find. If it returns $\Fail$, stop that subtree. Otherwise it returns a witness $w$ extending $p$: emit $w$, and partition all other strings extending $p$ into the at most $n-|p|$ prefix regions
+\[
+ w_1\cdots w_{j-1}(1-w_j),\qquad j=|p|+1,\ldots,n.
+\]
+Recurse on these regions, stopping globally after $K$ emitted witnesses. They are disjoint and cover the original region except $w$. Emitted witnesses therefore never repeat. Each successful call emits one witness and creates at most $n$ tasks; failed calls create none. Before the cap there are at most $1+nK$ tasks, irrespective of false negatives. If every Find call is correct, induction on the regions proves exhaustive enumeration up to the cap.
+
+For space, traverse the recursion depth first. Each child prefix is longer than its parent, so the stack has depth at most $n$. A frame stores one $n$-bit witness and an index for the next sibling, rather than a global list of emitted witnesses. The count needs $O(\log(K+1))$ bits.
+\end{proof}
+
+This treatment matters because an existence-only oracle with false negatives can otherwise invalidate a naive estimate of search-tree size based on the number of reported leaves. Here the running-time bound holds even on unsuccessful random tapes.
+
+\section{Relative counting at the original counting exponent}
+\begin{theorem}[General transfer]\label{thm:transfer}
+Under Input~\ref{input:count}, every connected presentation admits a uniform randomized relative estimator of $|S|$, with parameters $\varepsilon,\delta$ as above, in
+\begin{equation}\label{eq:transfer}
+ (L+n+b+1)^{O(1)}\poly(\varepsilon^{-1},\log\delta^{-1})
+ 2^{O(\hh(n))}
+\end{equation}
+worst-case bit time. Its output is always nonnegative and is exactly zero on empty families. Under Input~\ref{input:space}, space is polynomial in $L+n+b$.
+\end{theorem}
+\begin{proof}
+We first construct a trial with failure probability at most $1/8$. Put
+\[
+ B=\left\lceil\frac{64(n+1)}{\varepsilon^2}\right\rceil,
+ \qquad K=B+1,\qquad Q=(n+1)(1+nK).
+\]
+For each $k=0,1,\ldots,n$, choose a fresh outer pairwise-independent hash to $k$ bits ($k=0$ means no restriction). Use Lemma~\ref{lem:enumerate} to count its zero bucket, capped at $K$, with error parameter $\zeta=1/(16Q)$ for each Find call. Stop at the first count $c_k\le B$ and return $2^k c_k$. If no level qualifies, return zero. This convention bounds all execution paths; the high-probability argument below guarantees a qualifying level.
+
+For analysis, pre-sample all outer hashes and write $X_k$ for the \emph{ideal} full bucket counts. Let $C=|S|$ and $\mu_k=C2^{-k}$. Their moments satisfy
+\[
+ \E X_k=\mu_k,\qquad \operatorname{Var}(X_k)
+ =C2^{-k}(1-2^{-k})\le\mu_k.
+\]
+If $C\le B$, exact capped enumeration at $k=0$ immediately returns $C$. Suppose $C>B$ and let $j$ be the first index with $\mu_j\le B/2$. It exists since $\mu_n\le1$, and minimality gives
+\[
+ B/4<\mu_j\le B/2.
+\]
+For every $k\le j$, Chebyshev's inequality gives
+\[
+ \Prb[|X_k-\mu_k|>\varepsilon\mu_k]
+ \le\frac1{\varepsilon^2\mu_k}
+ \le\frac4{\varepsilon^2B}.
+\]
+The union over at most $n+1$ levels has probability at most $1/16$. On its complement, $X_j\le(1+\varepsilon)\mu_j\le B$, so some level qualifies no later than $j$. Whatever the first qualifying level is, its scaled count lies in $[(1-\varepsilon)C,(1+\varepsilon)C]$. This simultaneous event is what justifies selecting a random stopping level.
+
+There are at most $Q$ calls to Find by Lemma~\ref{lem:enumerate}. Conditioned on the entire preceding history, a nonempty query is missed with probability at most $1/(16Q)$: its fresh inner seed is independent of that history. The adaptive union bound makes the probability of any miss at most $1/16$. Without misses, the observed capped counts agree with the ideal ones at every visited level. Thus a trial fails with probability at most $1/8$.
+
+Run an odd number $r$ of independent trials, with $r\ge(32/9)\ln(1/\delta)$, and return the median. Hoeffding's inequality for trial failure indicators bounds the chance of at least half failures by $\exp(-9r/32)\le\delta$. If $S$ is empty, every Find call returns $\Fail$, every trial stops at $k=0$ with zero, and so does the median, without a probability qualification.
+
+The cap is $O(n\varepsilon^{-2})$ and $Q=O(n^3\varepsilon^{-2})$. Each finder costs a polynomial number of parity queries, with logarithmic dependence on $Q$. Every CNF has $O(n)$ variables independently of $B$, $\varepsilon^{-1}$, and $\delta^{-1}$; only seeds, pins, counters, and the number of serial queries change. Hash-circuit construction, rational arithmetic, and description processing are polynomial overhead. This proves~\eqref{eq:transfer}. Medians can be stored in polynomial space since each returned value has $O(n+\log B)$ bits and $r=O(\log\delta^{-1})$. The depth-first enumeration bound and Input~\ref{input:space} give the space claim.
+\end{proof}
+
+\begin{remark}[What the result does not require]
+Pairwise independence suffices; no higher-independence hash, expansion of a dense matrix into separate XOR chains, or approximation to a parity is used. Parity calls are exact. Randomness is used only for hashing. The number of connected components never appears in the variable count.
+\end{remark}
+
+\section{A general consequence for odd fibers}
+The graph presentation is one way of constructing a parity representation. The counting mechanism applies more broadly to the following problem.
+\begin{corollary}[Counting the support of odd fibers]\label{cor:odd-fibers}
+Let $F(x,y)$ be an explicitly given fixed-width CNF, with $n$ visible bits $x$ and $m$ other bits $y$, and put $N=n+m$. Define
+\[
+ S_F=\bigl\{x\in\bits^n:\ |\{y:F(x,y)=1\}|\equiv1\pmod2\bigr\}.
+\]
+Under Input~\ref{input:count}, $|S_F|$ admits relative counting and almost-uniform generation in
+\[
+ 2^{O(\hh(N))}\poly(L+N,b,\varepsilon^{-1},\log\delta^{-1})
+\]
+time, with the same zero-on-empty and space guarantees. Here the polynomial factors are interpreted as in the corresponding counting or sampling theorem. In particular, the procedure counts visible assignments with an \emph{odd} number of satisfying extensions, each once.
+\end{corollary}
+\begin{proof}
+For any filter $A(x)$ and pins on $x$, finite summation modulo two gives
+\[
+ |\{x\in S_F:A(x)=1\}|\equiv
+ \sum_{x:A(x)=1}\ \sum_y\mathbf1_{\{F(x,y)=1\}}\pmod2.
+\]
+The right side is an ordinary CNF count modulo two after adjoining the unique-extension circuit for $A$. For two linear-size hashes this uses $N+O(n)=O(N)$ variables and fixed width. Thus the parity subroutine used in Lemmas~\ref{lem:find}--\ref{lem:enumerate} and Theorem~\ref{thm:transfer} is available at cost $2^{O(\hh(N))}\poly(L+N)$. Those arguments concern arbitrary sets of visible strings and apply without change. The output of a finder has an odd fiber; it need not contain a separate certificate for parity. If $n=0$, one exact CNF count decides whether the unique empty visible string belongs to $S_F$.
+\end{proof}
+This corollary is not ordinary existential projection: visible assignments with a positive \emph{even} number of extensions do not belong to $S_F$. The cancellation is exactly why the reduction works.
+
+\section{Sampling, cardinalities, and optimization}
+\begin{corollary}[Almost-uniform sampling]\label{cor:sample}
+For nonempty $S$ and rational $0<\eta\le1$, a bounded-running-time algorithm outputs a member of $S$ or $\Fail$, and its law on $S\cup\{\Fail\}$ has total variation distance at most $\eta$ from the uniform law on $S$. It runs in
+\[
+ 2^{O(\hh(n))}\poly(L,n,b_\eta,\eta^{-1})
+\]
+time. An always-valid sampler with no failure symbol follows by repetition, with the same expected time scale and total variation at most $\eta$.
+\end{corollary}
+\begin{proof}
+For each current prefix, estimate the two extension counts using Theorem~\ref{thm:transfer}, with relative tolerance $\theta=\eta/(32n)$ and failure probability $\eta/(32n)$ per estimate. If their sum is zero, return $\Fail$. Otherwise choose the next bit from their ratio, rounded to a dyadic probability within $\eta/(16n)$ while preserving the endpoints zero and one. This uses a bounded number of unbiased random bits.
+
+If the true extension counts are $A,B$ and both estimates are good, direct subtraction of the ratios bounds their difference by $2\theta/(1-\theta)$. The probability of a bad estimate at the current prefix is at most $\eta/(16n)$. Therefore the total transition discrepancy from exact uniform self-reduction is at most
+\[
+ \frac{2\theta}{1-\theta}+\frac{\eta}{16n}+\frac{\eta}{16n}<\frac\eta n.
+\]
+Couple the processes while their prefixes agree and sum the first-disagreement probabilities over $n$ steps. This gives the total-variation assertion, including the failure symbol. Empty branches always have estimate zero, so every actual output other than $\Fail$ is feasible, even if another estimate was inaccurate. All calls have the same exponent and polynomial overhead.
+
+For the no-failure version, run this procedure with accuracy $\eta/4$ and repeat independently after $\Fail$. Its success probability is at least $1-\eta/4$. Conditioning its law on success changes its distance from uniform by at most a factor $2/(1-\eta/4)$, leaving distance below $\eta$. The expected number of runs is at most $4/3$. The input is promised nonempty for this last variant.
+\end{proof}
+
+\begin{proposition}[Cardinality profiles and optimal sets]\label{prop:opt}
+All prescribed cardinalities can be handled with the time exponent in Theorem~\ref{thm:transfer}. The minimum or maximum feasible cardinality, a realizing witness, and relative counts at every cardinality can be obtained with success at least $1-\delta$ in that time scale.
+\end{proposition}
+\begin{proof}
+A balanced tree summing $n$ bits uses $O(n)$ Boolean gates. At level $j$ there are $O(n/2^j)$ additions of $O(j)$-bit integers, and $\sum_{j\ge1}j/2^j<\infty$. Pin the output to the desired cardinality. This adds a linear-size unique-extension circuit. Apply the finder to all $n+1$ cardinalities with failure budget $\delta/[2(n+1)]$ and select the extreme successful one; every returned witness is valid, and no feasible size is missed except on the union of the failure events. Report infeasibility if no witness is found. Apply the relative estimator at each cardinality, also with failure budget $\delta/[2(n+1)]$, for its approximate profile. The combined failure budget is at most $\delta$. There are only polynomially many calls. This does not recover an exact integer-count profile.
+\end{proof}
+
+\section{Graph applications and their ledgers}
+We give the presentations to make Theorem~\ref{thm:graphs} explicit. A selected set is represented by $x_v=1$. Its nonempty induced connectivity is a single connectivity graph.
+\begin{center}
+\begin{tabular}{@{}p{.31\linewidth}p{.60\linewidth}@{}}\toprule
+Family & Additional conditions\\\midrule
+Connected induced sets & None.\\
+Connected dominating sets & For each $u$, require $\bigvee_{v\in N[u]}x_v$.\\
+Connected vertex covers & Hard clauses $x_u\lor x_v$ for every edge.\\
+Vertex Steiner sets & Pin each prescribed terminal to one.\\
+Connected bipartitions & Two graphs, selected by $x_v$ and $\neg x_v$.\\
+Fixed cardinality & A linear-size balanced-adder circuit.\\\bottomrule
+\end{tabular}
+\end{center}
+A long OR is allowed using one forbidden CNF: forbid the conjunction of its negated literals, a width-one CNF. Thus domination needs $n$ selectors, regardless of the total neighborhood size. The bipartition presentation requires both parts nonempty. An unordered bipartition is counted once by pinning one designated vertex to the first part.
+
+For inclusion-minimal dominating sets, let $t_j$ mark whether the closed neighborhood $N[j]$ contains exactly one selected vertex. Under domination, this is the same as
+\[
+ F_j(x)=\bigwedge_{\{a,b\}\subseteq N[j]}(\neg x_a\lor\neg x_b).
+\]
+Encode $t_j\Rightarrow F_j$ by hard width-three clauses and $\neg t_j\Rightarrow\neg F_j$ by forbidding the CNF $\neg t_j\land F_j$. The $t_j$ are uniquely determined. For each vertex $i$, require
+\[
+ \neg x_i\lor\bigvee_{j:\ i\in N[j]}t_j.
+\]
+This says every selected vertex has a private dominated vertex. It is equivalent to inclusion-minimal domination: deleting such a selected vertex uncovers its private vertex, while in the absence of a private vertex its deletion preserves domination. Monotonicity of domination reduces general proper subsets to single deletions. There are $n$ visible $t_j$ bits and $O(n)$ forbidden CNFs. Although the explicit clause list can have $\Theta(n^3)$ entries, the auxiliary-variable count remains linear. Add one connectivity graph to impose induced connectivity. These presentations and Theorem~\ref{thm:transfer} prove Theorem~\ref{thm:graphs}.
+
+\paragraph{A concrete distinction.}
+The connected induced set is counted once, regardless of how many spanning trees it has. A connected bipartition is a partition of vertices, not a choice of crossing edges. Vertex Steiner objects here are vertex sets, not particular Steiner trees. These distinctions are enforced by hashing the original witness bits only.
+
+\section{Verification, novelty, and boundaries}
+The accompanying Python program checks actual generated bounded-width CNFs against independent graph enumeration on finite cases, exact bucket moment and isolation identities, and the witness-returning partition procedure. It records reproducible results. The finite hash backend is a simple affine family, sufficient to check probabilistic identities on small universes; it is explicitly \emph{not} an implementation of the classical asymptotic linear-size hash construction. Likewise, the small exact counter is a reference backend, not the imported subexponential algorithm. The time theorem is justified by the proofs and the stated imported bounds, not by timings of these finite checks.
+
+The substantive new deduction is that fixed-prime modular connectivity can be promoted to relative counting and almost-uniform sampling with \emph{no further asymptotic exponent loss}. The closest package's proposed low-variable compression question is answered. Linear-size hashing, singleton isolation, unique-extension CNF encodings, and approximate counting by random buckets are attributed ingredients. A focused repository and primary-literature screen did not identify the same quantitative theorem; that is not an exhaustive priority certificate.
+
+The result does not give exact integer counts for arbitrary connected vertex sets, does not derandomize the counting algorithm, and does not establish an asymptotically optimal lower bound. Minimality among connected dominating sets would require an additional presentation and is not asserted here. The full claim is conditional on the catalogued counting theorem, as requested. No Lean or Rocq verification is claimed. The archive separates written proofs, executable finite checks, and imported premises.
+
+\begin{thebibliography}{9}\small
+\bibitem{prior} ProveIt, \emph{Subexponential Relative Counting of Connected Vertex Sets: Modular cancellation, multiaffine fingerprints, and sparse hash buckets}, \texttt{connected\_counting\_research/paper.tex}, sections 1--8. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/packages/theoretical-computer-science/connected_counting_research/paper.tex}{Pinned source}.
+\bibitem{anthropic} ProveIt web catalog, Anthropic A3, statement AF-E01. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{Pinned catalog statement}. Original formal source: \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}{\texttt{eth/MainResults.lean}}.
+\bibitem{openai} OpenAI, \emph{The Exponential Time Hypothesis is False}, October 25, 2026, main theorem; catalog entry 378.1. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/web/openai/theoretical-computer-science/378-disproof-of-the-exponential-time/378.1-the-exponential-time-hypothesis-is-false.md}{Pinned catalog statement}.
+\bibitem{ikos} Y.~Ishai, E.~Kushilevitz, R.~Ostrovsky, A.~Sahai, \emph{Cryptography with Constant Computational Overhead}, STOC 2008, 433--442, especially Section 3. DOI: \href{https://doi.org/10.1145/1374376.1374438}{10.1145/1374376.1374438}.
+\bibitem{gal} A.~G\'al, K.~A.~Hansen, M.~Kouck\'y, P.~Pudl\'ak, E.~Viola, \emph{Tight bounds on computing error-correcting codes by bounded-depth circuits with arbitrary gates}, IEEE Trans. Inf. Theory 59 (2013), 6611--6627, Theorem 5 and Section 5. \href{https://www.cs.utexas.edu/~panni/ecc-ckt.pdf}{Author manuscript}.
+\bibitem{bir} M.~Brehm, Y.~Ishai, N.~Resch, \emph{Fast Bounded-Independence Functions and Their Duals}, ITC 2026, LIPIcs 385, article 8, Section 2.2 and Theorem 21. DOI: \href{https://doi.org/10.4230/LIPIcs.ITC.2026.8}{10.4230/LIPIcs.ITC.2026.8}.
+\bibitem{vv} L.~G.~Valiant, V.~V.~Vazirani, \emph{NP is as easy as detecting unique solutions}, Theor. Comput. Sci. 47 (1986), 85--93. Singleton isolation is the classical principle; its required moment calculation is proved here.
+\bibitem{jvv} M.~R.~Jerrum, L.~G.~Valiant, V.~V.~Vazirani, \emph{Random generation of combinatorial structures from a uniform distribution}, Theor. Comput. Sci. 43 (1986), 169--188. Counting-to-sampling self-reduction is classical; the accuracy accounting used here is included in full.
+\end{thebibliography}
+\end{document}

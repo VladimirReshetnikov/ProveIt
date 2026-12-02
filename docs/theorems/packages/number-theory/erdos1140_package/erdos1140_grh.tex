@@ -1,0 +1,222 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+
+\title{Erd\H{o}s problem 1140 under the Riemann hypothesis for real quadratic fields:\\
+the integers $n$ with $n-ax^2$ always prime, for every $a\le100$}
+\author{}
+\date{2 December 2026}
+\begin{document}\sloppy
+\maketitle
+
+\begin{abstract}
+For an integer $a\ge1$ let $S_a$ be the set of integers $n\ge2$ such that $n-ax^2$ is prime for
+every integer $x\ge0$ with $ax^2<n$. Erd\H{o}s problem 1140 concerns $a=2$; the known elements are
+$2,5,7,13,31,61,181,199$, and it was known that at most one more can exist. Assuming the Riemann
+hypothesis for the Dedekind zeta functions of real quadratic fields, a special case of the generalized
+Riemann hypothesis for Dirichlet $L$-functions, we determine $S_a$ for every $a\le100$. In
+particular $S_2=\{2,5,7,13,31,61,181,199\}$ with no exception. For odd $a$ the set is elementary
+and needs no hypothesis. For even $a$ the proof combines an explicit Chebotarev bound, which
+excludes every $n$ above a threshold $N_0(a)\le1.6\cdot10^{10}$, with an exhaustive search below it.
+The largest element that occurs for $a\le100$ beyond the trivial range is $12553\in S_{66}$.
+\end{abstract}
+
+\section{Statement}
+
+Let
+\[
+S_a=\{\,n\ge2:\ n-ax^2\text{ is prime for every integer }x\ge0\text{ with }ax^2<n\,\}.
+\]
+Taking $x=0$ shows that every element of $S_a$ is prime, and every prime $n\le a$ lies in $S_a$
+because only $x=0$ is admissible. We call these the \emph{trivial} elements.
+
+Erd\H{o}s problem 1140 \cite{EP1140} asks whether $S_2$ is infinite. It is not: results of Epure
+and Gica \cite{EG} and of Mollin and Williams \cite{MW} show that $2,5,7,13,31,61,181,199$ are all
+the elements with at most one exception, which would be $\equiv3\pmod 4$ \cite{EP1140}.
+
+\begin{theorem}[uses Dirichlet GRH]\label{thm:main}
+Assume the Riemann hypothesis for $\zeta_F$ for every real quadratic field $F$. Then for every
+even $a\le100$ the set $S_a$ is finite and is the set printed for $a$ in
+\emph{\texttt{outputs/search\_output.txt}}. The number of nontrivial elements and the largest
+element are given in Table~\ref{tab:even}. In particular
+\begin{align*}
+S_2&=\{2,5,7,13,31,61,181,199\},\\
+S_4&=\{2,3,7,11,23,47,83,167,227\},\\
+S_6&=\{2,3,5,11,13,17,19,23,29,37,43,47,53,67,107,113,137,163\},\\
+S_8&=\{2,3,5,7,11,13,19,31,37,61,79,139,181,199\}.
+\end{align*}
+\end{theorem}
+
+\begin{proposition}[unconditional]\label{prop:odd}
+Let $a$ be odd. Then $S_1=\{3\}$, and for $a\ge3$ the set $S_a$ consists of the primes $n\le a$
+together with $a+2$ if $a+2$ is prime.
+\end{proposition}
+\begin{proof}
+Let $n\in S_a$ with $n>a$. Then $n$ is prime, and $n$ is odd since $n=2$ forces $a=1$ and $2-1$ is
+not prime. So $n-a$ is an even prime, that is, $n=a+2$. Conversely, if $a+2$ is prime, the only
+admissible $x$ are $0$ and $1$, because $4a\ge a+2$, and $a+2$ and $2$ are prime.
+\end{proof}
+
+\begin{table}[h]\centering\small
+\begin{tabular}{rrr@{\qquad\qquad}rrr}
+\toprule
+$a$&nontrivial&$\max S_a$&$a$&nontrivial&$\max S_a$\\
+\midrule
+2 & 7 & 199 & 52 & 21 & 2069 \\
+4 & 7 & 227 & 54 & 36 & 5867 \\
+6 & 15 & 163 & 56 & 32 & 3673 \\
+8 & 10 & 199 & 58 & 19 & 3449 \\
+10 & 15 & 317 & 60 & 65 & 2791 \\
+12 & 21 & 3011 & 62 & 22 & 12049 \\
+14 & 17 & 733 & 64 & 18 & 1487 \\
+16 & 12 & 563 & 66 & 55 & 12553 \\
+18 & 25 & 1049 & 68 & 22 & 5779 \\
+20 & 20 & 1381 & 70 & 53 & 6761 \\
+22 & 14 & 3209 & 72 & 42 & 1511 \\
+24 & 25 & 907 & 74 & 25 & 1783 \\
+26 & 22 & 3907 & 76 & 27 & 8537 \\
+28 & 20 & 1511 & 78 & 51 & 4091 \\
+30 & 46 & 1181 & 80 & 35 & 2389 \\
+32 & 13 & 829 & 82 & 26 & 2879 \\
+34 & 20 & 2417 & 84 & 68 & 4007 \\
+36 & 37 & 4483 & 86 & 26 & 10513 \\
+38 & 21 & 3361 & 88 & 29 & 3209 \\
+40 & 25 & 947 & 90 & 84 & 11069 \\
+42 & 41 & 2309 & 92 & 31 & 6949 \\
+44 & 23 & 2833 & 94 & 27 & 2927 \\
+46 & 19 & 1907 & 96 & 52 & 2473 \\
+48 & 36 & 3011 & 98 & 37 & 2341 \\
+50 & 31 & 1483 & 100 & 39 & 2411 \\
+\bottomrule
+\end{tabular}
+\caption{Even $a\le100$: the number of elements $n>a$ of $S_a$ and the largest element, under the
+hypothesis of Theorem~\ref{thm:main}.}\label{tab:even}
+\end{table}
+
+Theorem~\ref{thm:main} follows from the next two statements, in which
+\[
+N_0(a)=\Bigl\lfloor\frac{a\,(X_0(a)+2)^2}{4}\Bigr\rfloor+1
+\]
+and $X_0(a)\ge100$ is the integer defined in Lemma~\ref{lem:ineq}. The values are listed in
+\texttt{outputs/thresholds\_output.txt}; $N_0(2)=79\,859\,523$ and $N_0(100)=15\,652\,512\,101$ is the
+largest.
+
+\begin{proposition}[uses Dirichlet GRH]\label{prop:large}
+Let $1\le a\le100$ and let $n\ge N_0(a)$ be a prime. Assume the Riemann hypothesis for
+$\zeta_F$, $F=\Q(\sqrt{an})$. Then $n\notin S_a$.
+\end{proposition}
+
+\begin{proposition}[unconditional, computer-assisted]\label{prop:small}
+For every even $a\le100$, the elements of $S_a$ in $[2,N_0(a)]$ are those printed for $a$ in
+\emph{\texttt{outputs/search\_output.txt}}.
+\end{proposition}
+
+\section{Large $n$}
+
+\begin{lemma}[The obstruction]\label{lem:obs}
+Let $n\ge6a$ and let $p$ be an odd prime with $p\nmid a$, $p\le 2\sqrt{n/a}-2$ and $\leg{an}{p}=1$.
+Then $n\notin S_a$.
+\end{lemma}
+\begin{proof}
+Since $\leg{a^{-1}n}{p}=\leg{an}{p}=1$ there is an integer $x_0$ with $1\le x_0\le(p-1)/2$ and
+$ax_0^2\equiv n\pmod p$. Then $x_0\le\sqrt{n/a}-\frac32$, so
+$ax_0^2\le n-3\sqrt{an}+\frac94a<n$ and
+\[
+n-ax_0^2\ \ge\ 3\sqrt{an}-\tfrac94a\ >\ 2\sqrt{an}-2\ \ge\ p,
+\]
+because $\sqrt{an}\ge\sqrt6\,a>\frac94a-2$. So $n-ax_0^2$ is divisible by $p$ and larger than $p$.
+\end{proof}
+
+We use the explicit Chebotarev theorem of Grenié and Molteni \cite[Corollary~1.2]{GM} for a
+quadratic field $F$ of discriminant $\Delta_F$: if the Riemann hypothesis holds for $\zeta_F$, then
+for every $x\ge2$ the number $\pi_{\mathrm{split}}(F;x)$ of primes $p\le x$ that split in $F$ satisfies
+\begin{equation}\label{eq:GM}
+2\,\pi_{\mathrm{split}}(F;x)\ \ge\ \int_2^x\frac{du}{\log u}
+-\sqrt x\Bigl[\Bigl(\frac1{2\pi}+\frac3{\log x}\Bigr)\log|\Delta_F|
++\frac{\log x}{4\pi}+\frac1{2\pi}+\frac{12}{\log x}\Bigr].
+\end{equation}
+
+\begin{lemma}\label{lem:ineq}
+Let $\omega(a)$ be the number of prime divisors of $a$. For $X>e^4$ consider the inequality
+\begin{equation}\label{eq:star}
+\frac{\sqrt X}{\log^2X}\ >\ \Bigl(\frac1{2\pi}+\frac3{\log X}\Bigr)\frac{2\log(a(X+2))}{\log X}
++\frac1{4\pi}+\frac1{\log X}\Bigl(\frac1{2\pi}+\frac{12}{\log X}\Bigr)+\frac{2\omega(a)+4}{\sqrt X\log X}.
+\end{equation}
+Its left side is increasing in $X$ and every term on its right side is decreasing. Let $X_0(a)$ be
+the least integer $X\ge100$ for which \eqref{eq:star} holds. Then \eqref{eq:star} holds for all real
+$X\ge X_0(a)$.
+\end{lemma}
+\begin{proof}
+The derivative of $\sqrt X/\log^2X$ has the sign of $\log X-4$. On the right,
+$\log(a(X+2))/\log X=\log a/\log X+\log(X+2)/\log X$ is a sum of two decreasing functions, and the
+remaining factors and terms are decreasing.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:large}]
+Put $X=2\sqrt{n/a}-2$, so $X\ge X_0(a)$ and $n=a(X+2)^2/4$. Since $n$ is a prime larger than $a$,
+it divides $an$ exactly once; so $an$ is not a square, $F=\Q(\sqrt{an})$ is a real quadratic field,
+$n$ ramifies in $F$, and $|\Delta_F|\le4an$, that is, $\log|\Delta_F|\le2\log(a(X+2))$.
+
+An odd prime $p\nmid a$ that splits in $F$ is different from $n$ and satisfies $\leg{an}{p}=1$. At most
+$\omega(a)+1$ split primes are equal to $2$ or divide $a$. So by Lemma~\ref{lem:obs}, whose hypothesis
+$n\ge6a$ holds because $X\ge100$, it suffices to show $\pi_{\mathrm{split}}(F;X)\ge\omega(a)+2$. By
+\eqref{eq:GM} this follows from
+\[
+\int_2^X\frac{du}{\log u}\ \ge\ \sqrt X\Bigl[\Bigl(\frac1{2\pi}+\frac3{\log X}\Bigr)2\log(a(X+2))
++\frac{\log X}{4\pi}+\frac1{2\pi}+\frac{12}{\log X}\Bigr]+2\omega(a)+4 .
+\]
+The left side is at least $X/\log X$ for $X\ge100$, because $\int_2^x du/\log u-x/\log x$ has
+derivative $1/\log^2x>0$ and is positive at $x=100$. Dividing by $\sqrt X\log X$ gives
+\eqref{eq:star}, which holds by Lemma~\ref{lem:ineq}.
+\end{proof}
+
+\section{Small $n$}
+
+The program \texttt{quad.c} computes $S_a\cap[2,N]$. Put $F_a=900a+100$. Every $n\le F_a$ is tested
+against the definition. For $n>F_a$ and $a$ even the program uses the following necessary
+conditions for $n\in S_a$: $n$ is odd, and for every odd prime $p\le59$ with $p\nmid a$,
+\[
+n\not\equiv0\pmod p\qquad\text{and}\qquad n\not\equiv ax^2\pmod p\quad(1\le x\le(p-1)/2).
+\]
+Indeed $n$ is a prime larger than $59$, and if $n\equiv ax^2\pmod p$ with $x\le29$, then
+$n-ax^2\ge n-841a>p$ is divisible by $p$. The program enumerates the residue classes modulo
+$2\prod p$ allowed by these conditions by depth-first search, discarding a class when its least
+positive representative exceeds $N$, and tests every surviving integer against the definition.
+Primality is tested by the Miller--Rabin test with the first twelve primes as bases, which is a proof
+of primality below $3.18\cdot10^{23}$ \cite{SW}.
+
+For each $a\le100$ the program was run with $N=N_0(a)$; the output is
+\texttt{outputs/search\_output.txt}. All runs together took $21$ seconds and visited
+$221\,455\,908$ nodes. As a test, for every $a\le100$ the output for $N=3\cdot10^6$ agrees with a
+direct test of the definition for all $n\le3\cdot10^6$ (option \texttt{brute}). For odd $a$ the
+output agrees with Proposition~\ref{prop:odd}. This proves Proposition~\ref{prop:small}.
+
+\begin{remark}[What is unconditional]
+The hypothesis is used only in \eqref{eq:GM}. Unconditionally, a prime $n\ge6a$ lies outside $S_a$
+as soon as some odd prime $p\le2\sqrt{n/a}-2$ with $p\nmid a$ has $\leg{an}p=1$.
+\end{remark}
+
+\begin{remark}[Relation to the literature]
+For $a=2$ the possible exception in \cite{EP1140} comes from a class-number argument with one
+possible exceptional discriminant, and it is to be expected that the cited results already
+exclude it under the generalized Riemann hypothesis. The proof above does not use them: it is
+direct, and the same argument handles every $a$. The bound $100$ is a choice; the threshold
+$N_0(a)$ grows roughly linearly in $a$ and the search remains cheap.
+\end{remark}
+
+\begin{thebibliography}{9}\small
+\bibitem{EP1140} T. F. Bloom, \emph{Erd\H{o}s Problem \#1140}, \url{https://www.erdosproblems.com/1140}, accessed 2 December 2026.
+\bibitem{EG} R. Epure and A. Gica, cited as [EpGi10] in \cite{EP1140}.
+\bibitem{GM} L. Greni\'e and G. Molteni, \emph{An explicit Chebotarev density theorem under GRH}, J. Number Theory \textbf{200} (2019), 441--485; arXiv:1709.07609.
+\bibitem{MW} R. A. Mollin and H. C. Williams, cited as [MoWi89] in \cite{EP1140}.
+\bibitem{SW} J. Sorenson and J. Webster, \emph{Strong pseudoprimes to twelve prime bases}, Math. Comp. \textbf{86} (2017), 985--1003.
+\end{thebibliography}
+\end{document}

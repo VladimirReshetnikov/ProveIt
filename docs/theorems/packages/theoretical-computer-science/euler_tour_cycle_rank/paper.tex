@@ -1,0 +1,210 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.80in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+ \usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\bO}{\operatorname{poly}}
+\newcommand{\rankcy}{\beta}
+\newcommand{\rate}[1]{\frac{#1}{\sqrt{\log_2(#1+2)}}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\arbo}{\mathcal A}
+\title{Exact Euler-tour counting below the exponential barrier\\\large A parsimonious incidence-tree reduction, independent of maximum degree, with a cycle-rank parameter}
+\author{Research note and reproducibility supplement}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the degree-constrained directed forest-counting theorem in the ProveIt catalog, which in turn uses the quantitative Boolean tensor-contraction theorem of OpenAI's October 25, 2026 ETH manuscript. We prove that Eulerian tours of a mixed multigraph can be counted exactly in deterministic bit time $L^{O(1)}2^{O(\beta/\sqrt{\log_2(\beta+2)})}$ and polynomial workspace, where $L$ is the explicit input length and $\beta=m-n+c$ is the underlying undirected cycle rank. The key observation is that Eulerian orientations and directed last-exit arborescences can be encoded together as a single degree-constrained arborescence in a linear-size simple digraph. This removes the maximum-degree factor in an earlier conditional Euler-circuit algorithm of Tulsyan (November 4, 2026), which uses Hamiltonian cycles of a line graph. Suppression of degree-two paths then gives the stronger cycle-rank bound, including arbitrarily long subdivisions and mixed direction constraints. Open trails, exact prefix counts, lexicographic ranking and unranking, and uniform generation follow with the same exponential factor. A separate extension counts complete last-exit and orientation profiles in the edge parameter. These are conditional transfer results with elementary combinatorial reductions; the upstream counting theorem is assumed rather than reproved.
+\end{abstract}
+
+\section{Problem, premise, and main results}
+A mixed multigraph $G$ has explicitly listed vertices and distinctly labeled edges. Each edge $e$ has two distinguishable ends and a nonempty subset of the two directions in which it may be traversed. A directed edge permits one direction; an undirected edge permits both. A loop has two distinguishable ends even though both meet the same vertex. We count trails as sequences of oriented edge labels, with the start vertex specified. Thus parallel edges are distinguishable. A closed tour traverses every edge exactly once and returns to its start; an open Euler trail traverses every edge exactly once from a specified start $s$ to a specified end $t$. Isolated vertices not designated as endpoints are irrelevant. For zero edges the empty trail counts once if $s=t$, and zero otherwise. For a nonempty graph a tour must use a single edge-containing component. Write $L$ for the full binary input length, $n,m,c$ for the vertex, edge, and component counts of the underlying undirected multigraph (isolated vertices included), and
+\[
+\beta(G)=m-n+c\ge 0,\qquad f(b)=\rate{b}.
+\]
+The cycle rank is the dimension of the binary cycle space, with loops counted as edges. Adding one edge increases it by at most one; deleting an edge never increases it. Subdivision leaves it unchanged. All estimates below are uniform in the graph and its maximum degree.
+
+\paragraph{Accepted input.} We use Theorem 1.1 of the ProveIt degree-constrained forest-counting package (\texttt{forest.tex}) \cite{forest}. It is not simply the top-level assertion that ETH fails. We require the exact, polynomial-space, degree-list version of the catalogued theorem.
+\begin{theorem}[Imported forest-counting theorem]\label{thm:import}
+Let $H$ be a simple loopless digraph on $N\ge1$ vertices and $M$ arcs. For every vertex $v$, prescribe a list $D_v\subseteq\{0,1\}\times\{0,\dots,N-1\}$, and a table $g_v(o,i)\in\{0,1\}$. In a spanning directed arc set $F$, write $o_F(v)$ and $i_F(v)$ for its outgoing and incoming degrees. One deterministic algorithm computes every coefficient of
+\[
+P_H(X)=\sum_{\substack{F\subseteq E(H):\ F\text{ has no directed cycle}\\ (o_F(v),i_F(v))\in D_v\ (\forall v)}}X^{\sum_v g_v(o_F(v),i_F(v))}
+\]
+in bit time
+\[
+ (N+M+2)^{O(1)}2^{O(N\log_2(2+M/N)/\sqrt{\log_2(N+2)})}
+\]
+and polynomial workspace. Its constants are independent of $H,D_v,g_v$.
+\end{theorem}
+The source theorem itself assumes a Boolean tensor-contraction interface in the OpenAI ETH preprint \cite{openai}; the web catalog contains the public headline result and links to its quantitative appendix \cite{webcatalog}. We adopt the imported theorem as instructed. In particular our proof does not rely on an unproved assumption about efficient \#SAT encodings of reachability or of permutations. The forest theorem supplies the global acyclicity test.
+
+\begin{theorem}[Cycle-rank Euler-tour counting]\label{thm:main}
+Under Theorem~\ref{thm:import}, one deterministic algorithm counts Euler trails from any specified $s$ to $t$ in every mixed multigraph, including closed tours rooted at $s=t$, in
+\begin{equation}\label{eq:main}
+ (L+1)^{O(1)}2^{O(f(\beta(G)))}
+\end{equation}
+bit operations and $(L+1)^{O(1)}$ bits of working space. The same bound holds for a prescribed first oriented edge of a closed tour and for cyclic Euler circuits with a fixed canonical first edge (with reversal identified for purely undirected graphs if desired). Each edge may have an arbitrary allowed direction set; no maximum-degree, treewidth, or multiplicity bound is required.
+\end{theorem}
+
+\begin{theorem}[Exact access and generation]\label{thm:access}
+Under the same premise, existence, search, exact prefix counting, lexicographic ranking and unranking of Euler trails, and all single-edge direction counts are available within the bound~\eqref{eq:main}. When there is at least one trail, exact uniform sampling takes expected time of the same order and polynomial working space. The deterministic time bound is worst-case; the sampling bound is expected.
+\end{theorem}
+
+The unconditional algebraic/combinatorial content is the reduction proved below. We do not assert that the imported theorem has been independently checked or that the asymptotic algorithm is practical. The new candidate advance over the previously published subexponential Euler-circuit result is a degree-independent exponent and a cycle-rank parameterization, not the bounded-degree subexponential statement itself.
+
+\section{The orientation--arborescence identity}
+Initially suppose $G$ is loopless, has $m>0$, and its nonisolated vertices form a connected graph. Remove isolated vertices, and fix a nonisolated root $r$. Any closed Euler tour gives a balanced orientation $D$ of all edges of $G$ consistent with the allowed directions. If any undirected degree $d_v$ is odd, the count is zero. Otherwise write $k_v=d_v/2\ge1$. A balanced orientation satisfies $\operatorname{out}_D(v)=\operatorname{in}_D(v)=k_v$. Let $t_r(D)$ count the directed spanning arborescences toward $r$, with edge labels retained: one outgoing arc at every nonroot, none at $r$, and every vertex reaches $r$. A balanced orientation on a connected undirected support is strongly connected. Indeed, in its condensation DAG any source component has no incoming arcs; balance summed over that component forces no outgoing arcs either, so weak connectivity implies a single component.
+
+\begin{lemma}[Last exits, including normalization]\label{lem:best}
+For a balanced orientation $D$ as above, the number of rooted Euler tours at $r$ is
+\[
+ k_r\,t_r(D)\prod_{v}(k_v-1)!.
+\]
+If the first edge is a specified directed edge out of $r$, the factor $k_r$ is omitted. More precisely, each $r$-arborescence occurs as the last-exit tree of exactly $k_r\prod_v(k_v-1)!$ rooted tours, or $\prod_v(k_v-1)!$ tours with the specified first edge.
+\end{lemma}
+\begin{proof}
+Given a tour, select the last outgoing arc at each nonroot vertex. The selected arcs cannot form a directed cycle: if $v\to w$ is a selected last exit with $w\ne r$, the tour subsequently exits $w$, so the last-exit time strictly increases along any selected cycle. Thus every successor chain reaches $r$. The tour orders all outgoing arcs of each vertex; at a nonroot the tree arc is last. Conversely, take an arborescence and such local orders, with arbitrary order at $r$. Starting at $r$, always traverse the next unused outgoing arc at the current vertex. By balance, the walk cannot get stuck at a nonroot. If it stops at $r$ before exhausting the edges, the residual digraph is balanced. Any vertex with an unused outgoing arc has its last-exit arc unused, unless it is $r$. Following last-exit arcs from such a vertex forces unused incoming and hence unused outgoing arcs all the way to $r$, contradicting that the walk stopped there. Hence the walk is a tour. These maps are inverse. The root has $k_r!$ choices of outgoing order, or $(k_r-1)!$ with the first edge fixed, and each nonroot has $(k_v-1)!$ choices. This is the BEST bijection \cite{best}, with the factors for labeled edges and a fixed start made explicit.
+\end{proof}
+
+Let $\mathcal D(G)$ denote all permitted balanced orientations. Set
+\[
+ S_r(G)=\sum_{D\in\mathcal D(G)}t_r(D),\qquad
+ C(G)=\prod_v(k_v-1)!.
+\]
+Then the rooted closed-tour count is $k_r C(G)S_r(G)$. If one fixes the first edge $e$ and its direction $r\to u$, restrict $\mathcal D(G)$ to orientations of that edge and use $C(G)S_r(G)$ instead. Distinct tours induce unique orientations and last-exit trees, so no multiplicity factor is missing.
+
+\section{A linear-size incidence digraph}\label{sec:gadget}
+For each edge $e=\{u,v\}$, create a new vertex $w_e$. The vertex set of the simple digraph $H$ is $V(G)\sqcup\{w_e:e\in E(G)\}$. If $u\to v$ is an allowed direction of $e$, add the two arcs $u\to w_e$ and $w_e\to v$; do the corresponding construction for the other direction if allowed. All arcs join an original vertex and an edge vertex, and even parallel original edges have separate edge vertices, so $H$ is simple and loopless. It has $N=n+m$ vertices and $M\le4m$ arcs. At each original vertex prescribe
+\[
+ D_v=\{(\ind[v\ne r],k_v)\},
+\]
+and at each edge vertex prescribe
+\[
+ D_{w_e}=\{(1,0),(1,1)\}.
+\]
+The statistic tables may initially be all zero. Let $\mathcal F(H)$ be the forest family counted by Theorem~\ref{thm:import} for these lists.
+
+\begin{center}
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{c|c|c}
+\toprule
+Original edge & Allowed tree-incidence arcs & Degree constraint at $w_e$\\
+\midrule
+$u\to v$ & $u\to w_e\to v$ & out $=1$, in $\in\{0,1\}$\\
+$u\leftrightarrow v$ & $u\leftrightarrow w_e\leftrightarrow v$ & out $=1$, in $\in\{0,1\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}[Parsimonious simultaneous encoding]\label{lem:bijection}
+There is an explicit bijection
+\[
+\mathcal F(H)\ \longleftrightarrow\
+\{(D,T):D\in\mathcal D(G),\ T\in\arbo_r(D)\},
+\]
+where $\arbo_r(D)$ is the set of $r$-arborescences of $D$. In particular $|\mathcal F(H)|=S_r(G)$.
+\end{lemma}
+\begin{proof}
+For a forest $F$, the unique outgoing arc $w_e\to v$ chooses the head $v$ of $e$, hence its allowed orientation. Every original vertex receives exactly $k_v$ such arcs, which means that all orientations are balanced. Every nonroot original vertex has exactly one outgoing arc $u\to w_e$, and $r$ has none. If $w_e$ chose $u$ as head, the pair $u\to w_e\to u$ would be a directed two-cycle. Acyclicity forbids this, so the orientation of $e$ is out of $u$. The selected original-vertex arcs therefore choose one outgoing oriented edge for each nonroot. Project each path $u\to w_e\to v$ to its oriented edge $u\to v$. Any cycle of projected edges would lift to a cycle in $F$. The projected graph is acyclic, with unique vertex of out-degree zero $r$, so it is an $r$-arborescence. Each edge vertex may have at most one incoming arc, automatically, because only its tail can select it.
+
+Conversely, given $(D,T)$, include the head-choice arc $w_e\to\operatorname{head}_D(e)$ for every edge; include $u\to w_e$ exactly when $e$ is the outgoing tree edge of $u$. The lists are satisfied by balance and the arborescence constraints. A cycle would project to a cycle in $T$, since each arc from an original vertex goes through a selected edge vertex. There is none. The two constructions recover each other, including the identities of parallel edges. Thus the encoding is parsimonious for pairs $(D,T)$, not for tours themselves; the exact factorial factor from Lemma~\ref{lem:best} converts pairs to tours.
+\end{proof}
+
+\begin{corollary}[Degree-independent edge bound]\label{cor:edge}
+Every rooted mixed Euler-tour count, with or without a fixed first oriented edge, can be computed in $(L+1)^{O(1)}2^{O(f(m))}$ deterministic bit time and polynomial workspace.
+\end{corollary}
+\begin{proof}
+If the parity, root, or connectivity checks fail, return zero. Otherwise $n\le 2m$, $N=n+m=O(m)$ and $M\le4m\le4N$; hence the forest theorem gives the claimed exponent. The output of the forest oracle is the constant coefficient when the statistics are zero. Multiplication by the known factorial factor takes polynomial bit time because the final count is at most $2^m m!$ and all intermediate nonnegative factors have $O(m\log(m+2))$ bits. The lists and digraph are polynomial-size explicit data. Loops can first be subdivided as described in the next section, changing $m$ by at most a factor of two. The same bound follows.
+\end{proof}
+The absence of a $\log\Delta$ factor is due to using one edge vertex per original edge, with no clique of incident edges. High degrees appear only in local degree lists, which are explicitly allowed by the imported theorem. A local balance test alone would count orientations, not tours; the crucial property is that the same acyclicity condition simultaneously enforces the last-exit tree and excludes every invalid tail-choice arc.
+
+\section{Kernelization by degree-two paths}\label{sec:core}
+For loops in the original graph, first replace each loop by two edges through a private vertex, preserving the two possible traversals of the ordered two-end loop and restricting both new edges consistently if the loop's direction is prescribed. At the new vertex of degree two a trail must traverse the two edges consecutively, unless it starts there. Our root and any protected endpoints are original vertices, so this cannot occur. The replacement preserves tour counts, up to the explicit relabeling of sequences, and preserves cycle rank. We may work with a loopless multigraph. For a prescribed first oriented original loop, restrict its traversal direction before the replacement and protect the root and the private vertex; its first segment is then the distinguished first edge. Thus no loop convention is implicit.
+
+Assume now a connected nonempty loopless support with all degrees even. Let $Q$ be a set of protected vertices containing the root, of size at most two; for a fixed first oriented edge it includes both endpoints. Define
+\[
+K=Q\cup\{v:d_v\ge4\}.
+\]
+The sum of excess degrees is
+\begin{equation}\label{eq:excess}
+ \sum_{v}(d_v-2)=2m-2n=2\beta-2.
+\end{equation}
+Consequently at most $\beta-1$ vertices have degree at least four, and $1\le |K|\le\beta+1$. Each maximal chain whose interior vertices have degree two outside $K$ has two ends in $K$, possibly the same one. These chains partition the edges. To see this, start at an incident edge of a kept vertex and follow the unique unused continuation at each unkept degree-two vertex. It must eventually reach a kept vertex; otherwise it would enter a cycle wholly of unkept vertices, which could not have an incident path from outside without some degree at least three. Every edge is reached this way, since a component entirely of unkept degree-two vertices would contradict connectivity and the existence of the protected root. The description also handles two parallel edges forming a chain returning to a kept vertex.
+
+\begin{lemma}[Mixed direction-preserving suppression]\label{lem:suppress}
+Replace every chain by one edge (a loop if the ends coincide), with a direction allowed if and only if traversing the entire chain in that direction respects every original edge direction constraint. If neither direction is allowed, the original tour count is zero. Otherwise there is a bijection between rooted tours in the original and compressed graphs, respecting a fixed first edge when its endpoints are protected. After subdividing each resulting loop once, the compressed loopless graph has at most $4\beta$ edges and $O(\beta)$ vertices.
+\end{lemma}
+\begin{proof}
+A rooted tour arriving at an unprotected degree-two vertex must immediately leave along the other edge: it cannot leave by the used edge and it cannot terminate there. It therefore traverses every chain in one consecutive run. Its direction is one of the two directions allowed by the entire chain. Conversely, expansion of a compressed tour replaces each oriented edge by the corresponding oriented edge-label sequence; the result is a legal original tour. These operations are inverse. A distinguished edge whose endpoints are in $K$ is already a one-edge chain; thus the first-edge condition is preserved. A compressed loop retains its two end incidences and hence its two directions, even if both ends are the root. Subdivide it into a two-edge path through a private vertex with the same admissible traversal directions, as above. This produces a loopless graph, keeping the bijection.
+
+The compressed graph before loop subdivision has $h=\beta+|K|-1$ edges: every suppression removes one vertex and one edge, or equivalently the cycle rank is invariant. By~\eqref{eq:excess}, $h\le2\beta$. Each loop subdivision adds one edge and one vertex, so the final number of edges is at most $2h\le4\beta$. The number of nonisolated vertices is at most twice that. All chains, direction tests, and expansion maps can be computed in polynomial time and space in $L$. If $\beta=1$, the connected graph is a cycle (allowing subdivisions and parallel edges); the kept root ensures the same argument works. A nonempty even connected graph always has $\beta\ge1$.
+\end{proof}
+Applying Corollary~\ref{cor:edge} to the compressed graph now gives~\eqref{eq:main} for closed tours. Indeed $f(O(\beta))=O(f(\beta))$ and the compressed graph has polynomial encoding length. One can recompute the factorial factor on the compressed graph instead of transporting it: the tour bijection is enough. The degrees of kept vertices are unchanged and degree-two vertices contribute $0!=1$ in any case.
+
+\paragraph{Examples.} If every edge of a connected Eulerian graph of cycle rank $b$ is subdivided a million times, the exponent remains $O(f(b))$; only polynomial input processing grows. If $b=O(\log(L+2)\sqrt{\log\log(L+4)})$, the algorithm is polynomial in $L$. For arbitrary graphs $b\le m$ gives $2^{o(m)}$ after polynomial overhead. In sparse Eulerian families with $m=O(n)$ and polynomial encoding length this is $2^{O(n/\sqrt{\log(n+2)})}$, including families of unbounded maximum degree. No subexponential-in-$n$ claim is made for all dense graphs.
+
+\section{Open trails and access to the solution space}\label{sec:open}
+\begin{lemma}[One-edge closure]\label{lem:open}
+For $s\ne t$, add a fresh distinguished edge directed from $t$ to $s$, and call the augmented graph $G^+$. Euler trails from $s$ to $t$ in $G$ are in bijection with closed tours rooted at $t$ in $G^+$ whose first edge is the fresh edge. Moreover $\beta(G^+)\le\beta(G)+1$.
+\end{lemma}
+\begin{proof}
+Prepend the fresh edge to an open trail, or remove the first edge of the specified closed tour. Since the edge is fresh and has a forced direction, no rotation or labeling multiplicity arises. Adding an edge either joins two components (in which case $m$ increases and $c$ decreases, leaving $\beta$ unchanged) or lies within one component (increasing $\beta$ by one). The argument includes isolated endpoints and impossible trails; the augmented parity/connectivity checks handle them. When $s=t$, use the closed count directly; the zero-edge cases were specified in Section 1.
+\end{proof}
+Together with Lemma~\ref{lem:suppress}, this completes the proof of Theorem~\ref{thm:main}, since $f(\beta+1)=O(1+f(\beta))$. If one wants cyclic tours modulo rotation, prescribe a fixed edge label and sum over its permitted first directions and corresponding start vertices. Each oriented cyclic tour has exactly one rotation starting with that edge. In a purely undirected nonempty graph, a circuit modulo rotation and reversal has exactly one representative starting with that edge in one fixed end-to-end direction. This follows because reversal swaps that direction, and the distinguished edge occurs only once. It holds for loops with the end-incidence convention above. It agrees with the usual transition-system count of undirected Euler circuits.
+
+\begin{proof}[Proof of Theorem~\ref{thm:access}]
+Given a valid oriented prefix from $s$ ending at $v$, delete its used edges. The number of completions is exactly the number of Euler trails from $v$ to $t$ on the remaining mixed graph. Invalid prefixes have count zero. By monotonicity of cycle rank under deletions and Lemma~\ref{lem:open}, every call to the counting algorithm uses a graph whose cycle rank before closure is at most $\beta(G)$, and after closure at most $\beta(G)+1$. Check the remaining direction constraints unchanged. A prescribed-first-edge or canonical cyclic convention is handled by first fixing (or branching over) that edge and then applying this prefix procedure. There is no need to retain the compression of the original graph across calls.
+
+Fix a total order on oriented edge labels. At a prefix, the completions partition into consecutive lexicographic blocks indexed by legal next edges. Compute their sizes using prefix counting. To rank, accumulate sizes of earlier blocks and follow the actual next edge; to unrank, find the block containing the requested integer and recurse with its offset. There are at most $2m$ next-edge choices per step and $m$ steps, hence $O(m^2)$ counting calls. A rank of zero gives search whenever the count is positive. The number of trails is at most $2^m m!$, so all count and rank arithmetic needs polynomially many bits. A single-edge direction count is obtained by imposing that direction and using the same algorithm; all such counts require at most $2m$ calls. Ratios to the total give exact orientation probabilities.
+
+For uniform generation, first compute $N_*$, the total count. If $N_*=0$ report that no tour exists. If $N_*=1$ output the unique trail deterministically. Otherwise draw $\lceil\log_2N_*\rceil$ independent fair bits, rejecting the resulting integer if it is at least $N_*$. Acceptance probability exceeds $1/2$, so the expected number of draws is less than two. Unrank the accepted integer. This produces each trail with probability $1/N_*$. The random loop stores only a polynomial-size integer; all deterministic calls are sequential. Expected bit time has the same bound as~\eqref{eq:main}; the worst-case workspace remains polynomial.
+\end{proof}
+
+\section{Additional exact counting: last exits and orientation profiles}
+The incidence encoding gives more than a total count. The following extension is stated in the original edge parameter; it does not claim that arbitrary per-edge statistics survive chain compression at the same cost.
+\begin{theorem}[Last-exit constraints and profiles]\label{thm:profiles}
+In a loopless mixed graph with $m>0$, root $r$, and optionally a fixed first oriented edge, let $A,B$ be disjoint subsets of edges. Require that every edge of $A$ belong to the last-exit arborescence and every edge of $B$ not belong to it. Let $S$ be any further specified edge subset. All counts by the number of last-exit edges in $S$ can be computed deterministically in $(L+1)^{O(1)}2^{O(f(m))}$ bit time and polynomial space. In the same bound, with the same last-exit constraints, one may instead compute the profile by the number of edges oriented in a prescribed reference direction (one per edge, or only on a designated subset). These are separate univariate profiles.
+\end{theorem}
+\begin{proof}
+In the incidence construction, $i_F(w_e)=1$ if and only if $e$ is a last-exit tree edge. Thus replace $D_{w_e}$ by $\{(1,1)\}$ for $e\in A$ and by $\{(1,0)\}$ for $e\in B$. To obtain the last-exit profile use $g_{w_e}(o,i)=\ind[e\in S]\,i$, zero elsewhere. By Lemma~\ref{lem:bijection}, the coefficients count pairs $(D,T)$ by the requested statistic. The multiplicity in Lemma~\ref{lem:best} is independent of $(D,T)$, so multiplying every coefficient by the same factorial factor gives tour counts.
+
+For the orientation profile we modify the head-choice gadget so that the chosen head is recorded in a private vertex degree. For each edge with two allowed heads create the two port vertices $p_{e,u},p_{e,v}$ and direct $w_e$ to either one. Both ports have exactly one outgoing arc, which may point to their corresponding original endpoint or back to $w_e$. Each has incoming degree zero or one. For a one-direction edge use the original construction and treat its orientation statistic as a known constant. To count the two-direction edges, note that the chosen port must point to its head, by acyclicity. If the other port also points to its endpoint, it gives an extra incoming arc at an original vertex. Impose the original incoming degrees $k_v$ as before (with ordinary single-direction edges included). The sum of these degrees is exactly $m$; at least one port per two-direction edge points to an original vertex, and every single-direction edge contributes exactly one. Therefore there can be no extra such arc anywhere. The unchosen port is forced to point back to $w_e$, and its indegree is zero. The selected port has indegree one. The edge-node indegree is now exactly one plus its tree-use bit for two-direction edges; use allowed indegrees $1,2$ instead of $0,1$ there, with the analogous adjustments for $A,B$. All cycles among original vertices still project to tree cycles: the unused port is a leaf pointing into $w_e$, and the chosen port is on the head path. The original-vertex tail choice still cannot point through $w_e$ back to itself, by acyclicity. The new correspondence is bijective, including the forced choices of both ports. Set $g_{p_{e,v}}(o,i)=i$ on the port corresponding to the reference head of a designated edge, and zero on all other vertices. For one-direction edges add the known reference-match constant to the profile index. This exactly counts the desired orientation statistic. The new graph is simple, has $O(m)$ vertices and arcs, and all lists have constant length, so the same forest-counting bound applies. Again the uniform factorial factor converts the coefficients to tour counts.
+\end{proof}
+
+\section{Complexity comparison and scope}
+The classical BEST formula evaluates $t_r(D)$ by a single matrix-tree determinant for a fixed orientation. Enumerating all permitted orientations consequently gives an unconditional $L^{O(1)}2^{O(m)}$ algorithm, or $L^{O(1)}2^{O(\beta)}$ after chain compression. The new result removes a square-root-log factor from the exponent of this general parameterized bound. It is not a lower bound or a claim of optimality. On directed graphs the ordinary BEST theorem is already polynomial and should be preferred. Other structured classes also admit faster unconditional algorithms.
+
+The closest prior conditional work located is Tulsyan's November 4, 2026 preprint \cite{tulsyan}. It uses the classical correspondence between Euler circuits and Hamiltonian cycles of the line graph of a double subdivision. The reported general bound has exponential factor $2^{O(m\log_2(\Delta+2)/\sqrt{\log_2(m+2)})}$, where $\Delta$ is the maximum degree; for fixed $\Delta$ it already yields subexponential time. The present proof is a different transfer. It does not create all pairs of edges incident at a high-degree vertex. It therefore guarantees subexponential dependence on $m$ without a degree promise, and its cycle-rank reduction gives an additional improvement whenever $\beta\ll m$.
+\begin{center}
+\begin{tabular}{@{}p{0.35\linewidth}p{0.52\linewidth}@{}}
+\toprule
+Method & Exponential factor (polynomial input factors omitted)\\
+\midrule
+Enumeration + BEST & $2^{O(\beta)}$ after suppression\\
+Tulsyan, November 4 & $2^{O(m\log_2(\Delta+2)/\sqrt{\log_2(m+2)})}$\\
+Incidence tree (this work) & $2^{O(f(m))}$\\
+Suppression + incidence tree & $2^{O(f(\beta))}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The comparison is between guarantees, not measured running times. One may combine algorithms by taking the best applicable bound. In particular, the earlier bounded-degree theorem is not new here. We inspected the repository's internal result index and web catalog, including the OpenAI ETH entry and the Anthropic uniform \#CNF theorem, and found no identical Euler-tour statement in the internal result index. A targeted public search found the closely related work just cited; it is not an exhaustive bibliographic or priority determination. The exact transfer, degree-independence, and cycle-rank dependence constitute the candidate contribution of this note. We neither independently verified the source Lean developments nor formalized this proof in Lean.
+
+\section{Reproducibility and further research questions}
+The supplied Python program \texttt{verify.py} checks the incidence bijection by direct enumeration of constrained successor maps, compares with direct trail enumeration, verifies mixed directions and last-exit/port profiles, and tests compression and the open-trail closure. It also checks a known $K_5$ circuit count. The program is deliberately exponential on small instances; it is a reference oracle for the reduction, not an implementation of the imported subexponential algorithm. Its output is included in \texttt{verification.txt}.
+
+The following questions remain open in this note. Can one replace the cycle rank by a parameter measuring only genuinely ambiguous undirected directions, even in the presence of a huge directed backbone? Can the last-exit and orientation profiles be computed jointly for polynomially bounded weights without paying for every edge of a long chain? Can local restrictions on consecutive transitions (rather than only last exits and orientations) be encoded without the high-degree line-graph expansion? Is there a similarly sparse encoding of other connectivity-sensitive \#P problems, e.g. counts of cycle decompositions with specified component statistics? A formal proof of the incidence and suppression bijections, followed by linkage to the imported forest-counting proof, would also strengthen the verification status.
+
+\begin{thebibliography}{9}
+\bibitem{forest} ProveIt, \emph{Rank-compressed signed tensor networks for exact degree-constrained forest counting}, December 1, 2026, Theorem 1.1 and search/ranking corollary. Source: \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/degree_constrained_forests/forest.tex}{forest.tex}; inspected blob SHA \texttt{64dae1ac914db61fdad62dc500237c1f76230b51}.
+\bibitem{webcatalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{Web theorem catalog}, snapshot December 1, 2026, OpenAI family 378 and Anthropic AF-E01. See also the \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/RESULTS.md}{internal results index}.
+\bibitem{openai} OpenAI, \emph{The Exponential Time Hypothesis is False}, October 25, 2026, quantitative appendix, label \texttt{thm:tensor-contraction}, as cited in \cite{forest}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{Pinned upstream LaTeX source}. The present note takes the imported forest theorem as its premise.
+\bibitem{tulsyan} V. Tulsyan, \emph{Counting Eulerian circuits in subexponential time, assuming the new \#SAT algorithms}, Hexagon, 2611.00088v1, November 4, 2026. \url{https://hexagonmath.org/2611.00088v1}.
+\bibitem{best} T. van Aardenne-Ehrenfest and N. G. de Bruijn, Circuits and trees in oriented linear graphs, \emph{Simon Stevin} \textbf{28} (1951), 203--217. The last-exit proof is included here.
+\end{thebibliography}
+\end{document}

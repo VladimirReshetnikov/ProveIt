@@ -1,0 +1,41 @@
+Independent mathematical review
+Date: 2026-12-02
+Reviewed manuscript: linear_hash_connectivity.tex
+Review type: independent reasoning review, not proof-assistant verification.
+
+Conclusion: Approved after the small corrections listed below. No remaining mathematical gap was identified in the stated conditional results.
+
+Inputs and scope checked
+- The exact fixed-width counting time is an imported premise, not proved by the packet.
+- Polynomial space is separately conditional on the imported polynomial-space implementation.
+- The classical hash input has exact pairwise independence, polynomial-time uniform construction, linear bounded-fan-in Boolean circuit size, and linear seed length. The argument uses no unproven cryptographic assumption. The seed is fixed in each counting query, not counted as a variable.
+- Ordinary existential projected counting is not inferred from the odd-fiber corollary.
+
+Proof checks
+1. A selector for a forbidden CNF gives two extensions for a violated requirement and one for a valid requirement, including empty-conjunction/empty-clause edge cases.
+2. Rooted binary colorings contribute 2^(c-1) for a nonempty induced graph with c components; their parity is exactly the connectedness indicator.
+3. Root tuples are unique for each valid visible assignment, and their number is polynomial because the number of connectivity graphs is fixed.
+4. Unique-extension Boolean gate encodings preserve witness multiplicities and require only O(n) variables for the two hash/filter circuits. Dense edges add clauses, not variables.
+5. Singleton isolation uses k=ceil(log2 C)+1 and n+1 output bits, correctly including C=2^n. The lower bound Pr[X=1]>=EX-E[X(X-1)]>=3/16 is valid.
+6. Deterministic parity splitting preserves odd cardinality and therefore returns a valid full witness on every random tape.
+7. First-difference sibling prefixes are disjoint and partition a prefix cell after removing its returned witness. Each success creates at most n new calls, so the 1+nK bound holds even with arbitrary false negatives.
+8. A depth-first traversal stores only O(n) witnesses of n bits each, not all K emitted witnesses; bookkeeping space is polynomial in input and accuracy bit lengths.
+9. The cap/ascending-level estimator establishes a simultaneous relative-accuracy event at all possible stopping levels up to j. This avoids conditioning incorrectly on the selected stopping level.
+10. Chebyshev and the choice B=ceil(64(n+1)/epsilon^2) make the outer-hash failure probability at most 1/16.
+11. The adaptive finder failure budget 1/(16Q) is valid conditional on every previous history because fresh inner hash randomness is used. Total trial failure is at most 1/8.
+12. Independent median amplification gives confidence delta by the stated Hoeffding exponent 9r/32. Empty families always return zero.
+13. The variables in every CNF remain O(n), independently of inverse accuracy and confidence. Those parameters affect only counters and a polynomial number of serial calls.
+14. Counting-to-sampling self-reduction has a valid per-prefix total-variation coupling bound. Empty branches never acquire positive estimates, so outputs are feasible or the declared failure symbol. Repetition conditioned on success has the stated expected cost and error.
+15. Balanced binary addition gives O(n) gates for cardinality. The private-neighbor encoding handles minimality among all dominating sets, as the manuscript explicitly states.
+16. For the odd-fiber corollary, summing fiber multiplicities modulo two equals the parity of the visible odd-support set. Fixed hash filters act on visible variables, and the extra gate outputs have unique extension. O(N) total variables and the claimed complexity follow.
+
+Corrections requested and confirmed
+- The combined optimization/profile confidence budget is divided between finder and estimator calls, each delta/[2(n+1)], rather than assigning the whole budget to each task.
+- The generic presentation uses n>=1 and handles n=0 directly, avoiding division by n in sampling accuracy parameters.
+- Source-screen wording says the complete index and statement files were searched and relevant papers read; it does not claim every proof in the repository was audited.
+
+Complementary manuscript review
+The reviewer also inspected work/inverse_inference.tex, the source of the second paper. The covariance calculation, finite-path Taylor-selection argument, truncated inverse-series recurrence, logarithmic gauge, permanent log-derivative recovery, entropy differentiation, and explicit conditioning bounds were checked. The polynomial overhead accommodates dense Jacobian multiplication for all fixed arities r>=2. No gap was identified under the stated regular-germ exact-real circuit model. This is not a lower bound for fixed-error numerical approximation or arbitrary singular branches.
+
+Limitations of this review
+This report is not a formal certificate, a verification of the imported new counting/permanent theorems, an implementation of the asymptotic hash family, or a global novelty/priority guarantee. Executable finite checks have their own separate reports.

@@ -1,0 +1,42 @@
+EXACT VERIFICATION SUMMARY
+2 December 2026
+
+Return-probability reference program
+-----------------------------------
+Arithmetic: Python fractions.Fraction; no floating-point tolerances.
+General group orders checked: 8, 32, 128.
+Inverse identities: every group element at each tested order.
+Associativity: exhaustive for order 8; deterministic samples for orders 32,128.
+Representation law: deterministic samples, every representation basis vector.
+Fourier inverse, reversibility, and returns through time three: exact agreement.
+Fixed-first-two construction: six instances with D=8 and 2-by-2 matrix inputs;
+  same R1 and R2, varying R3, and exact recovery of tr(XYZ).
+Shifted sphere: two rational instances; direct convolution checks t=3,4,5,6.
+All-fixed-time coefficient identity: three noncommuting 2-by-2 matrix cases,
+  with exact polynomial arithmetic, each checked at t=3,4,5,6.
+Saved output: return_probabilities.json.
+
+Quadratic-path reference program
+-------------------------------
+Arithmetic: exact SymPy rationals.
+Small-instance QP oracle: exponential independent KKT-support enumeration.
+Cases: moving redundant box; fixed coupled box; rank-deficient Lasso fit;
+  moving lower-dimensional affine feasible set.
+Complete segments: 11 across 4 problems.
+Independent interior optimum comparisons: 33, all equal.
+Endpoint KKT multiplier certificates: 22.
+Saved output, including input matrices and certificates: quadratic_paths.json.
+
+Separate certificate checker
+----------------------------
+Optimization calls: zero.
+Checks positive-definite Hessians, endpoint feasibility, nonnegative multipliers,
+stationarity, complementary slackness, support persistent over each full segment,
+coverage of the complete requested interval, continuity, and distinct adjacent
+slopes. Interpolation of endpoint multipliers then certifies each entire segment.
+Saved output: path_certificates.json.
+
+The supplied programs are reference verifiers, not implementations of the
+imported fast matrix multiplication or strongly polynomial optimization solvers.
+Finite checks supplement the written proofs and do not prove asymptotic claims,
+worldwide novelty, or the accepted upstream results.

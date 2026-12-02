@@ -1,0 +1,301 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\nnz}{\operatorname{nnz}}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\eps}{\varepsilon}
+\title{Subexponential exact counting in nonnegative integer programming\\\large Incidence-mass compression for arbitrary hypergraphs and sparse transportation systems}
+\author{Research note and reproducibility supplement}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the Boolean tensor-contraction theorem in OpenAI's October 25, 2026 manuscript \emph{The Exponential Time Hypothesis is False}, as catalogued in ProveIt. For a nonnegative integer matrix $A$ with $M$ positive entries, let $K$ be the sum of the row capacities. We prove a deterministic exact algorithm for counting integer vectors with arbitrary individual interval bounds and row-local admissibility conditions on $Ax$. Its bit complexity is
+\[
+ L^{O(1)}2^{O\left(\min\left\{K,\frac{K\log(2+M/K)}{\sqrt{\log(K+2)}}\right\}\right)},
+\]
+where $L$ is the explicit binary input length, with polynomial working space. The subexponential regime includes $M/K=2^{o(\sqrt{\log K})}$; in particular linear incidence density gives $2^{O(K/\sqrt{\log K})}$. The result applies to unbounded integer multiplicities when each variable has a nonzero column. No binary expansion of multiplicities is used. Instead the algorithm ranks weak compositions of selected incidence mass, isolates large columns, and guesses blockwise sums for large-capacity rows. Applications include exact counting of arbitrary-rank hypergraph packings and exact covers, degree-constrained multihypergraphs, and cell-bounded sparse contingency tables. Exact ranking, unranking, and uniform sampling follow. A polynomial-space finite-difference algorithm covers the dense regime. The transfer proof is new within this note; its upstream hypothesis is taken as given, not independently verified here.
+\end{abstract}
+
+\section{Main result}
+All logarithms are base two. Let $A=(a_{ij})\in\N^{r\times m}$ be an explicitly described matrix (a sparse list of its positive entries is sufficient). For every row $i$, the input gives a capacity $b_i\in\N$ and an allowed subset $S_i\subseteq\{0,\dots,b_i\}$. Membership in $S_i$ is testable by a uniform evaluator in a fixed polynomial in the input length and the bit length of the tested integer. Any supplied description of a statistic is included in the input length. Examples are an interval, a finite explicit list, or a congruence condition. For every column $j$ there is an individual interval $[l_j,u_j]\cap\N$, with $u_j$ allowed to be $+\infty$ only if the column is nonzero. Rows and columns and their bounds are explicitly listed; all integer data are encoded in binary. We count
+\[
+ \mathcal F=\{x\in\N^m:l_j\le x_j\le u_j,\ (Ax)_i\in S_i\text{ for every }i,j\}.
+\]
+An interval with lower endpoint above its upper endpoint is empty. Set
+\[
+ K=\sum_i b_i,\qquad M=\nnz(A),\qquad L=\max(2,\text{total binary input length}).
+\]
+We use the convention $F(0,M)=0$ and for $K\ge1$ define
+\[
+ F(K,M)=\frac{K\log(2+M/K)}{\sqrt{\log(K+2)}}.
+\]
+The input is not required to be unary, and $K$ can be much larger than $L$. An empty matrix, zero capacities, and zero columns are permitted subject to the finite-bound rule.
+
+\begin{theorem}[Capacity-mass counting]\label{thm:main}
+Assume the imported Boolean contraction theorem of Section~\ref{sec:input}. There is a uniform deterministic algorithm computing $|\mathcal F|$ exactly in
+\begin{equation}\label{eq:main}
+ L^{O(1)}2^{O(\min\{K,F(K,M)\})}
+\end{equation}
+bit operations and $L^{O(1)}$ bits of working space. Constants depend only on fixed polynomial bounds for membership and statistic evaluation, not on the matrix dimensions, values, or capacities.
+
+For nonzero columns choose either $g_j(x)=x$, $g_j(x)=\mathbf1[x>0]$, or any fixed-polynomial-time computable integer statistic with $0\le g_j(x)\le x$. The same bound computes the exact number of feasible vectors with $\sum_{j:a_{\cdot j}\ne0}g_j(x_j)=h$ for any supplied integer $h$. When $K\le L^{O(1)}$ it can output the entire statistic polynomial in polynomial working space; for arbitrary $K$ it can stream its coefficients with the same exponential bound.
+\end{theorem}
+
+This is a mass-parameter result, not a strongly polynomial algorithm. Nonnegativity is essential to the mass inequality used below; no claim is made for signed matrices or unrestricted integer programming. In particular, the theorem is not an algorithm for exact permanent on arbitrary dense matrices in subexponential vertex time.
+
+\section{Imported input and relation to the catalog}\label{sec:input}
+The main source is family 378 of the ProveIt web catalog \cite{catalog,webcat,ethentry}. We use the internal theorem in the source file \texttt{build/quantitative-reduction.tex} of the pinned OpenAI manuscript \cite{eth}, rather than the top-level fixed-width CNF counting result. Its precise computational interface is important.
+
+\begin{theorem}[Imported Boolean tensor contraction]\label{thm:import}
+Fix positive constants $C,A_0,b$. For an integer $s\ge2$, consider a bipartite multigraph with at most $Cs$ Boolean wires, polynomially many vertices in $s$, maximum degree at most $\lceil s^{9/10}\rceil$, and total graph and tensor-description length $\mathcal L$. The entries are in
+\[
+ R_{p,\ell}=(\Z/2^p\Z)[X]/(X^\ell),\qquad 1\le p,\ell\le Cs.
+\]
+Suppose each entry is uniformly evaluable in time $(s+\mathcal L)^b2^{A_0s^{9/10}}$ and space $(s+\mathcal L)^b$. Then the sum, over all assignments of bits to the wires, of the product of the incident tensor entries is computable deterministically in
+\[
+ (s+\mathcal L)^{O(1)}2^{O(s/\sqrt{\log s})}
+\]
+bit operations and $(s+\mathcal L)^{O(1)}$ bits of space. Parallel wires have distinct ports; zero-degree vertices are scalar factors.
+\end{theorem}
+
+The statement was fetched at commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}, source blob \texttt{80389ac39d987133b71b2ddc2593e6fcdd99871a}, label \texttt{thm:tensor-contraction}. It is assumed true in this note as instructed. The separate uniform CNF theorem in the Anthropic web catalog \cite{anthropic} was also examined, but is not used in the proof. Merely substituting binary expansions of the integer variables into a CNF would not establish our quantitative bound.
+
+The local ProveIt package on degree-constrained forest counting \cite{forest} already ranks subsets of selected arcs in bipartite block-pair pools and handles exceptional targets by metadata. We adapt and generalize this technique to weak compositions of incidence multiplicities and arbitrary nonnegative row capacities. Unlike that package, our constraints have no forest, function-graph, or bounded-degree structure. The existing signed multicover package \cite{multicover} handles inclusion-minimal lower-quota covers, not the bounded-mass model proved here. Family 115 \cite{tables} concerns exact sampling of ordinary contingency tables and approximate counting with cell bounds; our contribution is deterministic \emph{exact} counting in a sparse incidence regime, not faster unrestricted-table sampling. These comparisons delimit the proposed novelty; they are not an exhaustive priority search.
+
+\section{Preprocessing and the mass principle}\label{sec:mass}
+Empty intervals or impossible constant rows yield zero. A zero column can be removed and contributes the independent factor $u_j-l_j+1$ (a positive finite integer). For a nonzero column impose the implied upper bound
+\[
+ U_j=\min\left(u_j,\min_{i:a_{ij}>0}\left\lfloor b_i/a_{ij}\right\rfloor\right).
+\]
+If $l_j>U_j$ the answer is zero; columns with $U_j=0$ can be fixed to zero and dropped. After this normalization all surviving coefficients are at most $K$, each active column has nonempty support, and every active row has positive capacity. A row with no remaining positive entry has to allow zero and can then be dropped. We keep the original $K,M$ as upper bounds in all estimates. When $K=0$, all nonzero columns are forced to zero. When $M=0$, feasibility reduces to the constant-row tests and independent interval factors. Henceforth suppose $K,M\ge1$. The active matrix is still denoted $A$; use $M'\le M$ for its actual support size. If no active columns remain, return the constant answer.
+
+\begin{lemma}[Incidence mass and precision]\label{lem:mass}
+For every feasible $x$,
+\begin{equation}\label{eq:mass}
+ \sum_{(i,j):a_{ij}>0}x_j\ \le\ \sum_i(Ax)_i\ \le\ K.
+\end{equation}
+Consequently $\sum_j x_j\le K$ for active columns. Moreover the number of feasible active vectors is at most $\binom{M+K}{K}$.
+\end{lemma}
+\begin{proof}
+Every positive integer coefficient is at least one. Since each column has a positive entry, its multiplicity occurs at least once on the left. The incidence multiplicity vector $(x_j)_{(i,j):a_{ij}>0}$ determines $x$ injectively. The number of nonnegative vectors on $M'$ coordinates with sum at most $K$ is $\binom{M'+K}{K}$ by adding a slack coordinate, and is bounded by the asserted binomial.
+\end{proof}
+Define the integer $q=\lceil\log(2+\lceil M/K\rceil)\rceil$ and set
+\[
+ s=K(q+2)+2,\qquad p=K(q+2)+1,\qquad \ell=K+1.
+\]
+The inequality $\binom{M+K}{K}\le(e(1+M/K))^K<2^{p}$ proves that reduction modulo $2^p$ will recover every nonnegative coefficient exactly. Work in $R_{p,\ell}$; the desired active polynomial is
+\begin{equation}\label{eq:poly}
+ P(X)=\sum_{x\text{ active feasible}}X^{\sum_jg_j(x_j)}.
+\end{equation}
+It has degree at most $K$ by Lemma~\ref{lem:mass}. For total counting take $g_j=0$. The independent zero-column factor is multiplied into the answer afterwards. For a specified $h$ outside $[0,K]$ return zero.
+
+\section{Rank-compressed contractions}\label{sec:network}
+We first construct the faster algorithm in the regime $K\le M^2$ and $M\le K^{3/2}$ for sufficiently large $K$. These bounds ensure $K$ is polynomial in the explicit input length and that the metadata below are subexponential. Other regimes are addressed in Section~\ref{sec:fallback}. Set $B=\lceil K^{4/5}\rceil$.
+
+\subsection{Exceptional columns and block partitions}
+A column is heavy if its input support has size strictly greater than $B$. By \eqref{eq:mass}, at most $\lfloor K/(B+1)\rfloor$ heavy columns can have positive multiplicity in any feasible vector. Enumerate their index sets $H$ and all positive multiplicities $x_j\in[l_j,U_j]$ for $j\in H$. All other heavy columns are fixed to zero; if an omitted heavy column has positive lower bound, discard the branch. Reject branches whose incidence mass exceeds $K$ or whose weighted row contributions
+\[
+ h_i=\sum_{j\in H}a_{ij}x_j
+\]
+exceed $b_i$. This is a disjoint enumeration with at most
+\begin{equation}\label{eq:heavycol}
+ (M+1)^{O(K/B+1)}(K+1)^{O(K/B+1)}
+ =2^{O(K^{1/5}\log(K+2))}
+\end{equation}
+branches in the present regime. Every feasible vector induces a unique branch.
+
+A row is heavy if $b_i>B$; there are at most $K/(B+1)$ heavy rows. Partition the other rows into blocks $R_1,\ldots,R_a$ with total capacity at most $B$ per block, and partition the nonheavy columns into blocks $C_1,\ldots,C_c$ with total input support size at most $B$ per block. Use canonical next-fit grouping in the given index order: put the next item in the current block if it fits, otherwise start a new block. Since every two consecutive completed blocks have combined weight exceeding $B$, the numbers satisfy
+\begin{equation}\label{eq:blocks}
+ a=O(K/B+1)=O(K^{1/5}),\qquad
+ c=O(M/B+1)=O(K^{7/10}).
+\end{equation}
+Empty sides have zero blocks. Note that the column blocks are limited by \emph{input support}, not by selected mass; a column with a small support may have a very large multiplicity.
+
+\subsection{Metadata: block-pair mass and heavy-row totals}
+For each light row block $R_i$ and column block $C_j$, let $E_{ij}$ be the ordered list of positive matrix positions in that block pair and $m_{ij}=|E_{ij}|$. Guess an integer $z_{ij}\in[0,K]$ intended to equal
+\[
+ z_{ij}=\sum_{(v,w)\in E_{ij}}x_w.
+\]
+If $m_{ij}=0$ require $z_{ij}=0$. For each $R_i$ require $\sum_jz_{ij}\le \sum_{v\in R_i}b_v$. Additionally, for each heavy row $v$ and column block $C_j$ guess its weighted partial total
+\[
+ d_{vj}=\sum_{w\in C_j}a_{vw}x_w\in[0,b_v].
+\]
+Reject the metadata unless $h_v+\sum_j d_{vj}\in S_v$ for every heavy row (and in particular this total is at most $b_v$). Each entry is guessed in $[0,K]$ with the tighter tests as appropriate. The number of records per branch is bounded by
+\begin{equation}\label{eq:metadata}
+ (K+1)^{ac+|\{v:b_v>B\}|c}=2^{O(K^{9/10}\log(K+2))}.
+\end{equation}
+The exponent $K^{9/10}\log K$ is $o(K/\sqrt{\log K})$. Records can be generated in polynomial space. The mass bound $\sum_{ij}z_{ij}\le K$ follows from the row tests. A feasible vector determines exactly one record.
+
+\subsection{Wires: rank a weak composition, not a binary expansion}
+Between the tensor for $R_i$ on the left and $C_j$ on the right send the rank of the multiplicity vector on $E_{ij}$ with sum $z_{ij}$. For $m_{ij}\ge1$ there are
+\[
+ N_{ij}=\binom{m_{ij}+z_{ij}-1}{z_{ij}}
+\]
+such weak compositions, with the usual value $1$ for $z_{ij}=0$. For an empty pool and zero mass put $N_{ij}=1$. The wire count is $w_{ij}=\lceil\log N_{ij}\rceil$; $N_{ij}=1$ requires no wires. Integers from $N_{ij}$ to $2^{w_{ij}}-1$ are invalid and both tensors reject them. Use lexicographic composition ranks. Ranking and unranking by subtracting binomial counts for successive coordinates take polynomial time in $L+K$; the loop over possible coordinate values runs at most $K+1$ times per coordinate, and all relevant binomial coefficients have polynomial bit length. The exact rank is encoded in binary with the stipulated number of bits.
+
+\begin{lemma}[Global and local wire bounds]\label{lem:wires}
+The total number of wires is $O(K\log(2+M/K))=O(s)$. The maximum tensor degree is $O(B\log(K+2)+K^{7/10})=o(s^{9/10})$.
+\end{lemma}
+\begin{proof}
+Write $z=\sum_{ij}z_{ij}\le K$. The pools are disjoint. Concatenation embeds the product of the weak-composition sets in the set of vectors on at most $M$ positions with total at most $K$. Thus
+\[
+ \prod_{ij}N_{ij}\le\binom{M+K}{K},\qquad
+ \sum_{ij}w_{ij}\le ac+\log\binom{M+K}{K}=O(s).
+\]
+Here $ac=O(K^{9/10})$ and the binomial bound from Section~\ref{sec:mass} applies. The rank of a composition of mass $z_{ij}$ on $m_{ij}$ positions needs no more than $z_{ij}\log(m_{ij}+z_{ij})+1$ bits when $z_{ij}>0$ (use the elementary binomial bound $\binom{n}{k}\le n^k$). On a row block sum over $j$ and use its mass cap $B$ and $m_{ij}+z_{ij}\le M+K$. The result is at most $c+O(B\log(K+2))$. On a column block instead use $N_{ij}\le(K+1)^{m_{ij}}$, since every coordinate is in $[0,K]$. Sum over $i$ and use $\sum_i m_{ij}\le B$ to obtain $a+O(B\log(K+2))$. These estimates prove the local bound, uniformly for all retained records. Since $B=O(K^{4/5})$ and $s\ge K$, the claimed little-oh follows.
+\end{proof}
+
+The distinction between the two local estimates is crucial. Using mass on both sides would fail when a single small-support column carries multiplicity $\Theta(K)$.
+
+\subsection{Tensor entries and the contraction identity}
+For a fixed branch and record construct a bipartite Boolean network with the row and column blocks as vertices and the wires of Lemma~\ref{lem:wires}. Every vertex knows the matrix, bounds, metadata and branch. The row tensor decodes the ranks incident on $R_i$; if any is invalid return zero. Let $y_{vw}$ denote the decoded multiplicity at positive position $(v,w)$ with $v\in R_i$. Return one precisely if for every $v\in R_i$,
+\[
+ h_v+\sum_{w\text{ nonheavy}:a_{vw}>0}a_{vw}y_{vw}\in S_v.
+\]
+Otherwise return zero. Include the cap in the membership test.
+
+The column tensor for $C_j$ decodes all its incident ranks and returns zero for invalid codes. Enumerate vectors $(t_w)_{w\in C_j}$ with $l_w\le t_w\le U_w$. Retain only vectors that satisfy both of the following:
+\begin{itemize}
+ \item for every positive position in a light row, $t_w$ equals the multiplicity decoded at that position;
+ \item for every heavy row $v$, $\sum_{w\in C_j}a_{vw}t_w=d_{vj}$.
+\end{itemize}
+Its entry is the sum of $X^{\sum_{w\in C_j}g_w(t_w)}$ over these vectors, in $R_{p,\ell}$. It is a sum, not a Boolean test: columns supported only on heavy rows can have many compatible local choices. Multiply the contraction by the external monomial $X^{\sum_{w\in H}g_w(x_w)}$. Empty tensor sides, empty wire sets and zero-mass cells are interpreted literally; an empty product is one.
+
+\begin{proposition}[Exact identity]\label{prop:identity}
+Summing these scaled contractions over all retained branches and metadata yields $P(X)$ in $R_{p,\ell}$.
+\end{proposition}
+\begin{proof}
+Expand the tensor entries as sums over their local vectors. Every nonzero term gives a unique vector of all active columns: the heavy ones are fixed by the branch and the other columns are partitioned among the right tensors. The rank equality checks identify each decoded multiplicity with the correct column value, so the left tensor tests enforce every light-row condition. The heavy-row checks in the metadata and column tensors enforce the other conditions. All intervals hold. The term is therefore feasible. Its exponent is exactly the global statistic, and it is at most $K$ by Lemma~\ref{lem:mass}.
+
+Conversely, a feasible vector determines its unique heavy-column branch, its unique block-pair masses and heavy-row totals, and its unique weak-composition rank in every pool. All the tests pass, and the local column choices are exactly its coordinates. It therefore contributes once, including when local vectors share rank patterns. There is no unverified freedom in the guessed metadata: each number is certified by the decoded values or by the column tensor. All operations commute with reduction to the specified ring; no surviving feasible term is lost to truncation since its degree is at most $K$. This proves the identity.
+\end{proof}
+
+\section{Complexity of the sparse-regime algorithm}\label{sec:complexity}
+By Lemma~\ref{lem:wires}, the size and degree bounds of Theorem~\ref{thm:import} hold for all sufficiently large $K$. The number of vertices is at most $O(K^{7/10}+K^{1/5})$ and their succinct descriptions are polynomial in $L+K$; one may include the input explicitly in the descriptions, so $L\le\mathcal L+O(1)$. The precision parameters satisfy $p,\ell\le s$. The row entry computation is polynomial in $L+K$, including ranking, weighted summation and membership tests. Each column block has at most $B$ columns, since every column has nonempty support and the block support budget is $B$. Every local interval has at most $K+1$ elements. Its enumerator takes
+\[
+ (L+K)^{O(1)}(K+1)^B=(L+K)^{O(1)}2^{O(K^{4/5}\log(K+2))}
+\]
+time and polynomial space, keeping only a current vector and a ring accumulator. The exponent is $o(s^{9/10})$. The ring itself has $p\ell$ bits per element, polynomial in $L+K$. Uniform fixed bounds thus meet the imported theorem's hypotheses. A finite small-$K$ exceptional range can be dealt with by the algorithm of the next section, absorbing its constant into the bounds.
+
+One contraction takes $(L+K)^{O(1)}2^{O(s/\sqrt{\log s})}$ time and polynomial space. Branch and metadata counts from \eqref{eq:heavycol}--\eqref{eq:metadata} multiply this by $2^{O(K^{9/10}\log(K+2))}$. Because $M\le K^{3/2}$, we have $s=\Theta(K\log(2+M/K))$ and $\log s=\Theta(\log(K+2))$. The added exponent is negligible relative to $s/\sqrt{\log s}$. Since $K\le M^2\le L^2$ (up to a fixed encoding constant), the polynomial factor is polynomial in $L$. Branches and records are processed sequentially, with the polynomial accumulator reduced modulo $2^p$. By Lemma~\ref{lem:mass}, each least nonnegative coefficient residue of the final accumulator is the exact count. This proves the desired $L^{O(1)}2^{O(F(K,M))}$ time and polynomial input space in the specified regime.
+
+\section{Dense and large-capacity fallbacks}\label{sec:fallback}
+We give the details to ensure that Theorem~\ref{thm:main} is a binary-input bound, not merely a pseudopolynomial-space bound.
+
+\begin{lemma}[Finite differences at fixed total degree]\label{lem:diff}
+For every vector $d\in\N^r$ with $d_i\le b_i$, the generating polynomial for active vectors with $Ax=d$ can be computed in $(L+K)^{O(1)}\prod_i(d_i+1)$ bit operations and $(L+K)^{O(1)}$ bits of working space.
+\end{lemma}
+\begin{proof}
+Let $w_j=\sum_i a_{ij}\ge1$. Introduce a degree marker $T$, row variables $Y_i$, and statistic marker $X$. Define
+\[
+ Q(T,Y,X)=\prod_j\sum_{t=l_j}^{U_j}T^{t w_j}X^{g_j(t)}\prod_iY_i^{a_{ij}t}.
+\]
+All monomials have $T$-degree equal to the sum of their row exponents. Evaluate the coefficient $[T^{|d|}]$ after applying the product of forward differences $\prod_i\Delta_{Y_i}^{d_i}$ at $Y=0$. The functional is explicitly
+\begin{equation}\label{eq:diff}
+ \sum_{0\le v_i\le d_i}(-1)^{\sum_i(d_i-v_i)}\prod_i\binom{d_i}{v_i}\,[T^{|d|}]Q(T,v,X).
+\end{equation}
+Here $0^0=1$. A monomial whose exponent vector $e$ has $\sum_i e_i=|d|$ vanishes if any $e_i<d_i$, by the elementary finite-difference identity. If none is smaller then $e=d$. The multiplier for that monomial is exactly $\prod_i d_i!$, including $0!=1$. Dividing \eqref{eq:diff} by this integer gives the desired polynomial coefficientwise.
+
+At each grid point form the product truncated in $T$ to $|d|$ and in $X$ to $K$; discard individual terms with larger $T$-degree before computing their powers. All exponents evaluated in $Y$ have total at most $K$, grid entries are at most $K$, and each retained product coefficient has bit length polynomial in $L+K$ (bound the number of summands by $(K+1)^m$, and include the binomial multipliers and the grid size). Arithmetic by elementary polynomial multiplication and exact integer operations is therefore polynomial in $L+K$ per grid point. The grid can be traversed in polynomial space. This proves the lemma.
+\end{proof}
+
+Sum the lemma's answers over $d\in\prod_i S_i$ using membership tests and canonical enumeration. The number of grid-point evaluations in total is at most
+\[
+ \sum_{0\le d\le b}\prod_i(d_i+1)
+ =\prod_i\frac{(b_i+1)(b_i+2)}2\le 3^K.
+\]
+The last inequality holds for each nonnegative integer $b_i$ by induction (the ratio of successive triangular numbers is $(b_i+3)/(b_i+1)\le3$). Thus the fallback costs $(L+K)^{O(1)}2^{O(K)}$ time and polynomial space in $L+K$, for the full polynomial. For $K\le M^2$, this is polynomial space in $L$.
+
+If $K>M^2$, avoid any array of length $K$. Enumerate the active column intervals using binary counters. Their number of assignments is at most $(K+1)^{M}$, and checking each is polynomial in $L$ (the binary length of $K$ is polynomial in $L$). For a single statistic count, test the statistic as well. Working counters and counts have polynomial bit length: the number of assignments has at most $1+M\log(K+1)$ bits, plus the independent zero-column factor of bit length at most a polynomial in $L$. If desired, stream the entire polynomial by repeating this computation for $h=0,\dots,K$, adding only $O(\log(K+1))$ to the logarithm of the running time. Since $M<\sqrt K$,
+\[
+ (M+1)\log(K+1)=O(K/\sqrt{\log(K+2)})=O(\min\{K,F(K,M)\}).
+\]
+The finitely many small $K$ and $M=0$ have already been covered. This fallback proves both the required time and working-space bounds even for enormous binary capacities. For a streamed output the output tape is not counted as working storage.
+
+Finally, when $K\le M^2$ and $M>K^{3/2}$ we have $F(K,M)\ge cK$ for an absolute $c>0$ (adjust the constant for small $K$); use finite differences. In the remaining regime choose the finite-difference algorithm if $\log(2+M/K)\ge\sqrt{\log(K+2)}$, and the contraction algorithm otherwise. An integer comparison of the rounded logarithms, with any fixed constant-factor slack, suffices and changes only constants in the bound. This realizes the minimum in \eqref{eq:main}; the polynomial-in-$L$ preprocessing, zero-column factors, and statistic output bounds are as specified. Theorem~\ref{thm:main} follows.
+
+\section{Consequences}\label{sec:applications}
+\begin{corollary}[Arbitrary-rank hypergraph exact covers and packings]\label{cor:cover}
+Let a finite hypergraph have $n$ vertices and $M=\sum_{e\in E}|e|$ incidences, with nonempty labelled hyperedges (repetitions are allowed as distinct choices). There is a deterministic algorithm counting all exact covers, or all pairwise disjoint subfamilies, in
+\[
+ L^{O(1)}2^{O\left(\min\left\{n,\frac{n\log(2+M/n)}{\sqrt{\log(n+2)}}\right\}\right)}
+\]
+bit operations and polynomial working space. The whole distribution by number of chosen edges is available in the same bound. More generally one may give arbitrary admissible local degrees within capacities $b_v$ and arbitrary integer edge multiplicity intervals; replace $n$ by $K=\sum_vb_v$.
+\end{corollary}
+\begin{proof}
+Use the vertex--hyperedge incidence matrix. Binary columns encode subfamilies; set $b_v=1$, with $S_v=\{1\}$ for exact covers or $S_v=\{0,1\}$ for packings. For the size polynomial take $g_e(x)=x$. For the general version use arbitrary intervals and the given admissible degree sets directly. Empty hyperedges, if allowed with finite intervals, are independent factors and are excluded only from the displayed size statistic.
+\end{proof}
+
+For simple graphs of degeneracy at most $D$, $M=2|E|\le2Dn$. This gives subexponential exact counting of perfect matchings, all matchings and their size distributions when $D=2^{o(\sqrt{\log n})}$, without a maximum-degree restriction. In the incidence-linear regime the exponent is $O(n/\sqrt{\log n})$. For comparison, family 378 explicitly gives $2^{o(v+e)}$ perfect-matching counting \cite{ethentry}, and classical exponential-time polynomial-space exact-cover counting is discussed by Bj\"orklund and Husfeldt \cite{bh}. The stronger vertex-mass dependence here is useful even when $e/n$ grows faster than every power of $\log n$. We do not claim an improvement on the best algorithms for dense graphs or every restricted family.
+
+\begin{corollary}[Exact bounded sparse contingency tables]\label{cor:tables}
+Suppose a nonnegative integer contingency table has row and column margins with common total $N$, and $m$ allowed cells, each with an arbitrary individual finite or infinite upper bound and a nonnegative lower bound. Its exact count is deterministically computable in
+\[
+ L^{O(1)}2^{O\left(\min\left\{N,\frac{N\log(2+m/N)}{\sqrt{\log(N+2)}}\right\}\right)}
+\]
+bit operations and polynomial working space. The same holds for multiple marginal systems, with $K$ equal to the sum of all specified margins and $M$ the number of cell--margin incidences.
+\end{corollary}
+\begin{proof}
+Use one nonnegative integer variable for each allowed cell. Each variable contributes one to its row equation and one to its column equation. Thus $K=2N$, $M=2m$, and all constraints are equality allowed sets. The generalization repeats this construction for every marginal family; the hypotheses of Theorem~\ref{thm:main} apply whenever each cell is bounded or has a positive coefficient in at least one specified margin.
+\end{proof}
+
+This is exact rather than approximate counting, and handles structural zeros and cell bounds. For $m=O(N)$ it gives $2^{O(N/\sqrt{\log N})}$ times a polynomial input factor, even with nonconstant cell multiplicities. It does not subsume the polynomial-time exact sampler for unrestricted contingency tables from family 115, nor does it imply subexponential time in the binary length of a large margin. Dense tables with all unit margins have $m=\Theta(N^2)$ and are outside the useful sparse regime.
+
+\begin{corollary}[Exact self-reductions]\label{cor:sample}
+Feasibility, finding a solution, lexicographic ranking and unranking of feasible integer vectors, and exact uniform sampling all have the time bound of Theorem~\ref{thm:main} up to polynomial factors. Sampling uses unbiased random bits, has expected time of the stated order, and is defined for nonempty solution sets. All statements also hold after conditioning on a specified statistic value.
+\end{corollary}
+\begin{proof}
+Feasibility is positivity of the count. To unrank, count the solutions having a given fixed prefix and with the next coordinate at most a test integer $t$ by narrowing that variable's interval. All queries have the same matrix and row capacities; hence $K,M$ do not increase. The cumulative count is monotone in $t$. Binary search selects the coordinate of the requested rank and subtracts the preceding prefix count. The number of queries is polynomial in the explicit input bit length, even when an interval is enormous. For a nonzero column use its implied finite bound $U_j$; zero columns already have finite bounds. Rank by summing preceding counts, and find a solution by unranking zero. With $C>0$ solutions, generate a uniform rank in $[0,C-1]$ by rejection from $\lceil\log C\rceil$ random bits; acceptance probability is greater than $1/2$ when $C\ge2$, and $C=1$ is deterministic. The bit length of $C$ is polynomial in the input length (bound the number of assignments by the product of the finite interval lengths). Prefix counts are available also for the statistic-restricted version of Theorem~\ref{thm:main}. This proves all claims.
+\end{proof}
+
+\subsection{Density regimes and scope}
+Writing $\delta=M/K$, ignoring the common polynomial factor, the bound is as follows. These are upper bounds, not matching lower bounds.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Incidence density $\delta$ & Exponent of $2$ \\
+\midrule
+$O(1)$ & $O(K/\sqrt{\log K})$ \\
+$(\log K)^{O(1)}$ & $O(K\log\log K/\sqrt{\log K})$ \\
+$2^{(\log K)^\alpha}$, $0<\alpha<1/2$ & $O(K/(\log K)^{1/2-\alpha})$ \\
+$2^{O(\sqrt{\log K})}$ & $O(K)$ \\
+$K^{\Theta(1)}$ & $O(K)$ (finite differences) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The entropy saving arises from ranking \emph{multiplicity vectors} of total at most $K$. A bit per input incidence costs $M$ wires, while a fixed binary representation at every incidence costs $O(M\log K)$ wires. The new bound retains $O(K\log(2+M/K))$ wires even with large multiplicities and arbitrary support sizes. The metadata enumeration and entry evaluation are subdominant; neither is treated as free. All complexity claims are asymptotic and the imported algorithm may have very large constants.
+
+\section{Further research questions and verification status}
+\begin{enumerate}
+\item Can one reduce the entropy factor using the actual row-wise capacities and support degrees, e.g. replace the global binomial by products of row-wise binomials while keeping the block-degree and metadata bounds? This could improve heterogeneous sparse instances.
+\item Can the positive-mass compression be adapted to signed constraints using a certified bound on cancellation (or a small set of signed rows), rather than the sum of all nonnegative capacities?
+\item Can faster exact contraction, or a different low-degree compression, move the useful density window beyond $2^{o(\sqrt{\log K})}$? In particular, dense perfect matching and dense exact cover remain outside the subexponential guarantee.
+\item Can arbitrary binary weights be handled for exact weighted partition functions without increasing ring precision beyond $O(s)$? The current statistic polynomial does not claim this.
+\item Formalize the weak-composition rank bijection and metadata uniqueness in Lean, and then connect them to the exact statement and machine model of the imported contraction theorem.
+\end{enumerate}
+The companion Python program checks the identities using brute force and a sparse-table realization of the record contractions. It includes random weighted matrices, forced and unbounded-implied intervals, heavy rows and columns, zero columns, padding-rank rejection and finite-difference checks. The test program is not the imported fast contraction algorithm and does not establish its asymptotic running time. The new transfer proof is mathematical, not machine-formalized or peer-reviewed. The upstream theorem is accepted as requested, and no independent priority or correctness certification of the upstream work is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Theorems: package index}, December 1--2, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{webcat} ProveIt, \emph{Web theorem catalog}, December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+\bibitem{ethentry} ProveIt, web catalog, OpenAI family 378, \emph{Disproof of the Exponential Time Hypothesis}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/378-disproof-of-the-exponential-time}{Catalog entry}.
+\bibitem{eth} OpenAI, \emph{The Exponential Time Hypothesis is False}, October 25, 2026, Appendix ``A sharper bound for exact counting,'' Theorem \texttt{thm:tensor-contraction}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{Pinned LaTeX source}.
+\bibitem{anthropic} ProveIt web catalog, Anthropic A3, \emph{A subexponential algorithm for $k$-CNF counting}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth}{Catalog entry}.
+\bibitem{forest} ProveIt, \emph{Rank-compressed signed tensor networks for exact degree-constrained forest counting}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/degree_constrained_forests}{Package}.
+\bibitem{multicover} ProveIt, \emph{Subexponential exact counting of minimal dominating sets and minimal multicovers}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/signed_multicover_research}{Package}.
+\bibitem{tables} ProveIt web catalog, OpenAI family 115, \emph{Sampling and counting contingency tables with arbitrary margins}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/115-sampling-and-counting-contingency}{Catalog entry}.
+\bibitem{bh} A. Bj\"orklund and T. Husfeldt, \emph{Exact algorithms for exact satisfiability and number of perfect matchings}, 2008. \href{https://portal.research.lu.se/en/publications/exact-algorithms-for-exact-satisfiability-and-number-of-perfect-ma}{Publication record}.
+\end{thebibliography}
+\end{document}

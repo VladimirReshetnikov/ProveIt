@@ -1,0 +1,317 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\minw}{\operatorname{minwin}}
+\newcommand{\maxw}{\operatorname{maxwin}}
+
+\title{Erd\H{o}s problem 1141 under the Riemann hypothesis for real quadratic fields:\\
+the integers $n$ with $n-k^2$ always prime}
+\author{}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Call a positive integer $n$ \emph{square-prime} if $n-k^2$ is prime for every integer $k\ge1$
+with $\gcd(k,n)=1$ and $k^2<n$. Erd\H{o}s asked whether there are infinitely many such $n$; the
+largest known is $1722$. Assuming the Riemann hypothesis for the Dedekind zeta functions of real
+quadratic fields, which is part of the generalized Riemann hypothesis for Dirichlet $L$-functions,
+we prove that the square-prime integers are exactly $1$ and the $41$ integers
+\[
+\begin{gathered}
+3,4,6,8,12,14,18,20,24,30,32,38,42,48,54,60,62,68,72,80,84,90,98,108,110,\\
+132,138,140,150,180,182,198,252,318,360,398,468,570,572,930,1722 .
+\end{gathered}
+\]
+The proof has two parts. For $n>10^{13}$ an explicit Chebotarev bound of Grenié and Molteni
+gives an odd prime $p\le\log^3(4n)$ modulo which $n$ is a nonzero square, and an exact sieve
+argument produces an odd $k$ prime to $n$ with $p\mid n-k^2$ and $n-k^2>p$. For
+$n\le10^{13}$ an exhaustive computer search, organised by the residues of $n$ modulo small primes,
+finds no further example. Only the first part uses the hypothesis.
+\end{abstract}
+
+\section{Statement}
+
+For a positive integer $n$ let $\mathcal P(n)$ be the property
+\[
+\mathcal P(n):\qquad n-k^2\text{ is prime for every }k\ge1\text{ with }\gcd(k,n)=1\text{ and }k^2<n .
+\]
+This is Erd\H{o}s problem 1141 \cite{EP1141}; the integers with $\mathcal P(n)$ form OEIS sequence
+A214583. It is known that there are only finitely many of them, by an argument based on a theorem of
+Pollack on prime character nonresidues \cite{EP1141,Pollack}. That argument does not determine the
+list, and the largest known example has remained $1722$.
+
+For a quadratic field $F$ write $\mathrm{RH}(F)$ for the Riemann hypothesis for $\zeta_F$. If
+$F=\Q(\sqrt D)$ with fundamental discriminant $D$, then $\zeta_F(s)=\zeta(s)L(s,\chi_D)$, so
+$\mathrm{RH}(F)$ follows from the Riemann hypothesis together with the generalized Riemann hypothesis
+for the real character $\chi_D$.
+
+\begin{theorem}[uses Dirichlet GRH]\label{thm:main}
+Assume $\mathrm{RH}(F)$ for every real quadratic field $F$. Then $\mathcal P(n)$ holds exactly for
+$n=1$ (vacuously) and for the $41$ integers listed in the abstract. In particular $1722$ is the
+largest integer with $\mathcal P(n)$.
+\end{theorem}
+
+In the setting of the repository's article \emph{Beyond the Riemann hypothesis for Dirichlet
+$L$-functions}, the hypothesis is supplied by its source theorem (RH and GRH for Dirichlet
+$L$-functions), so Theorem~\ref{thm:main} has the status ``uses Dirichlet GRH'' there. Theorem
+\ref{thm:main} splits into the following two statements.
+
+\begin{proposition}[uses Dirichlet GRH]\label{prop:large}
+Assume $\mathrm{RH}(\Q(\sqrt n))$ for an integer $n>10^{13}$ that is not a square. Then
+$\mathcal P(n)$ fails.
+\end{proposition}
+
+\begin{proposition}[unconditional, computer-assisted]\label{prop:small}
+The integers $n\le10^{13}$ with $\mathcal P(n)$ are exactly $1$ and the $41$ integers of the abstract.
+\end{proposition}
+
+\begin{remark}[What is unconditional]\label{rem:uncond}
+The proof of Proposition~\ref{prop:large} uses the hypothesis only through Lemma~\ref{lem:split}.
+Unconditionally it shows: if $n>10^{13}$ and $\mathcal P(n)$ holds, then no odd prime
+$p\le\log^3(4n)$ with $p\nmid n$ has $\leg np=1$.
+\end{remark}
+
+\section{Elementary reductions}
+
+\begin{lemma}\label{lem:basic}
+Let $n>4$ satisfy $\mathcal P(n)$. Then $n$ is even and $n$ is not a perfect square.
+\end{lemma}
+\begin{proof}
+Take $k=1$: $n-1>2$ is prime, hence odd. If $n=t^2$ then $n-1=(t-1)(t+1)$ is prime only for $t=2$.
+\end{proof}
+
+\begin{lemma}[The obstruction]\label{lem:obstruction}
+Let $n$ be even, $p$ an odd prime with $p\nmid n$, and $k\ge1$ an integer with
+\[
+k^2\equiv n\pmod p,\qquad \gcd(k,n)=1,\qquad k^2<n-p .
+\]
+Then $\mathcal P(n)$ fails.
+\end{lemma}
+\begin{proof}
+$n-k^2$ is divisible by $p$ and larger than $p$, so it is composite, while $\gcd(k,n)=1$ and $k^2<n$.
+\end{proof}
+
+\section{A small split prime}
+
+We use the explicit Chebotarev theorem of Grenié and Molteni in the following special case. For a
+quadratic field $F$ of discriminant $\Delta_F$ let $\pi_{\mathrm{split}}(F;x)$ be the number of
+primes $p\le x$ that split in $F$.
+
+\begin{theorem}[{\cite[Corollary~1.2]{GM}}, case $K=\Q$, $L=F$, $C=\{1\}$]\label{thm:GM}
+Assume $\mathrm{RH}(F)$. For every $x\ge2$,
+\[
+\Bigl|2\,\pi_{\mathrm{split}}(F;x)-\int_2^x\frac{du}{\log u}\Bigr|
+\le\sqrt x\Bigl[\Bigl(\frac1{2\pi}+\frac3{\log x}\Bigr)\log|\Delta_F|
++2\Bigl(\frac{\log x}{8\pi}+\frac1{4\pi}+\frac6{\log x}\Bigr)\Bigr].
+\]
+\end{theorem}
+
+Throughout put, for a real $n\ge10^{13}$,
+\[
+L=L(n)=\log(4n),\qquad X=X(n)=L^3 .
+\]
+
+\begin{lemma}[uses Dirichlet GRH]\label{lem:split}
+Let $n\ge10^{13}$ be an even integer that is not a square, and assume $\mathrm{RH}(\Q(\sqrt n))$.
+Then there is an odd prime $p\le X(n)$ with $p\nmid n$ and $\leg np=1$.
+\end{lemma}
+
+\begin{proof}
+Let $F=\Q(\sqrt n)$; then $|\Delta_F|\le4n$, so $\log|\Delta_F|\le L$. A prime $p$ that splits in $F$
+is unramified. If such an odd $p$ divides $n$, then $p^2\mid n$, since an odd prime dividing $n$ to an
+odd power ramifies. The number $v$ of odd primes $p$ with $p^2\mid n$ satisfies $9^v\le n$, so
+$v\le L/(2\log3)$. An odd split prime $p\nmid n$ has $\leg np=1$. Hence it suffices to show
+$\pi_{\mathrm{split}}(F;X)\ge v+2$, and by Theorem~\ref{thm:GM} it suffices that
+\begin{equation}\label{eq:need}
+\int_2^X\frac{du}{\log u}\ \ge\ \sqrt X\Bigl[\Bigl(\frac1{2\pi}+\frac3{\log X}\Bigr)L
++\frac{\log X}{4\pi}+\frac1{2\pi}+\frac{12}{\log X}\Bigr]+\frac{L}{\log 3}+4 .
+\end{equation}
+The function $\int_2^x du/\log u-x/\log x$ has derivative $1/\log^2x>0$ and is positive at $x=100$,
+so the left side of \eqref{eq:need} is at least $X/\log X$ for $X\ge100$. Dividing by $\sqrt X\,L$ and
+inserting $X=L^3$, inequality \eqref{eq:need} follows from
+\begin{equation}\label{eq:mono}
+\frac{\sqrt L}{3\log L}\ >\ \frac1{2\pi}+\frac1{\log L}
++\frac1L\Bigl(\frac{3\log L}{4\pi}+\frac1{2\pi}+\frac4{\log L}\Bigr)+\frac{L/\log3+4}{L^{5/2}} .
+\end{equation}
+For $L>e^2$ the left side of \eqref{eq:mono} is increasing in $L$ and every term on the right is
+decreasing. At $L_0=\log(4\cdot10^{13})=31.3199\ldots$ the left side is $0.5416\ldots$ and the right
+side is $0.5238\ldots$. So \eqref{eq:mono} holds for all $n\ge10^{13}$.
+\end{proof}
+
+\section{A coprime candidate}
+
+For an integer $Q\ge1$ and $T\ge0$ let $\minw_Q(T)$ and $\maxw_Q(T)$ be the least and the greatest
+number of integers prime to $Q$ in a set of $T$ consecutive integers. Both are nondecreasing in $T$.
+
+\begin{lemma}[Window sieve]\label{lem:window}
+Let $D$ be a finite set of odd primes, $S\subseteq D$, $Q=\prod_{q\in S}q$. Let $c,d$ be integers with
+$d$ prime to every $q\in D$, and $T\ge1$. Then
+\[
+\#\Bigl\{0\le j<T:\ \gcd\Bigl(c+dj,\prod_{q\in D}q\Bigr)=1\Bigr\}\ \ge\
+\minw_Q(T)-\sum_{q\in D\setminus S}\maxw_Q\bigl(\lceil T/q\rceil\bigr).
+\]
+\end{lemma}
+\begin{proof}
+For each $q\in D$ the condition $q\mid c+dj$ is one residue class $j\equiv b_q\pmod q$. By the Chinese
+remainder theorem choose $a$ with $a\equiv b_q\pmod q$ for all $q\in S$. Then $c+dj$ is prime to $Q$
+exactly when $\gcd(j-a,Q)=1$, so at least $\minw_Q(T)$ of the indices $0\le j<T$ have $c+dj$ prime to
+$Q$. From these we remove, for each $q\in D\setminus S$, the indices $j=b_q+qi$ in $[0,T)$ with
+$\gcd(j-a,Q)=1$. The values of $i$ form at most $\lceil T/q\rceil$ consecutive integers, and since $q$
+is invertible modulo $Q$ the condition reads $\gcd(i-a',Q)=1$ for a fixed $a'$. So at most
+$\maxw_Q(\lceil T/q\rceil)$ indices are removed for each $q$.
+\end{proof}
+
+Let $\rho_1<\rho_2<\cdots$ be the primes $\ge19$, and for $S\subseteq S_0=\{3,5,7,11,13,17\}$, $r\ge0$,
+$T\ge1$, put $Q_S=\prod_{q\in S}q$ and
+\[
+g_S(T,r)=\minw_{Q_S}(T)-\sum_{j=1}^r\maxw_{Q_S}\bigl(\lceil T/\rho_j\rceil\bigr).
+\]
+Let also
+\[
+\tau(n)=\frac{\sqrt{n-X(n)}}{2X(n)},\qquad T(n)=\lfloor\tau(n)\rfloor .
+\]
+The function $\tau$ is increasing for $n\ge10^{13}$, because the logarithmic derivative of
+$\sqrt{n-L^3}/L^3$ exceeds $\frac1{2n}-\frac3{Ln}>0$.
+
+\begin{lemma}[Computer check]\label{lem:check}
+Let $P_{20}=2\cdot3\cdot5\cdots73$ be the product of the first $21$ primes. For every real $n$ with
+$10^{13}\le n<P_{20}$, every $S\subseteq S_0$, every $r\ge0$ with $2Q_S\rho_1\cdots\rho_r\le n$ and
+every integer $T\ge T(n)$, we have $g_S(T,r)\ge1$.
+\end{lemma}
+\begin{proof}
+This is a finite computation, carried out by \texttt{verify\_analytic.py}. Since $g_S(T,r)$ is
+nonincreasing in $r$ and $T(n)$ is nondecreasing in $n$, it suffices to treat, for each $S$ and $r$,
+the left end point $a=\max(10^{13},2Q_S\rho_1\cdots\rho_r)$ of the range of $n$ in which $r$ is the
+largest admissible value, and to prove $g_S(T,r)\ge1$ for all $T\ge T(a)$. For $T\le4000$ the script
+evaluates $g_S(T,r)$ exactly from the window counts of one period. For $T>4000$ it uses
+$\minw_Q(T)\ge\delta T-E$ and $\maxw_Q(m)\le\delta m+E$, where $\delta=\varphi(Q)/Q$ and $E$ is the
+oscillation over one period of the discrepancy $\#\{0\le i<t:\gcd(i,Q)=1\}-\delta t$. This gives
+\[
+g_S(T,r)\ \ge\ \delta T\Bigl(1-\sum_{j\le r}\frac1{\rho_j}\Bigr)-\delta r-E(1+r),
+\]
+which is increasing in $T$ because $\sum_{j\le r}1/\rho_j<1$ in all cases that occur, and the
+script checks that it is at least $1$ at $T=\max(4000,T(a))$. There are $617$ cases $(S,r)$. The
+smallest value of $g_S(T,r)$ that occurs is $3$, for $S=S_0$, $r=5$ and $T\ge51$.
+\end{proof}
+
+\begin{lemma}[Large $n$]\label{lem:tail}
+Let $P_w$ be the product of the first $w+1$ primes. For every $w\ge20$,
+$\tau(P_w)\ge2^{w-1}(w+2)+1$.
+\end{lemma}
+\begin{proof}
+For $w=20$, $\tau(P_{20})=3.3159\ldots\cdot10^{8}$ and $2^{19}\cdot22+1=11534337$. Let $w\ge20$,
+$n=P_w$, and let $\pi\ge79$ be the next prime, so $P_{w+1}=\pi n$. By Bertrand's postulate $\pi$ is less
+than $2$, $4$ and $8$ times the three largest prime factors of $n$, so $\pi^3<64$ times their product,
+which is at most $n$ because $2\cdot3\cdot5\cdot7\ge64$. Hence $\log\pi\le L(n)/3$,
+$L(\pi n)\le\frac43L(n)$ and $X(\pi n)\le\frac{64}{27}X(n)\le\pi X(n)$. Therefore
+$\pi n-X(\pi n)\ge\pi(n-X(n))$ and
+\[
+\tau(P_{w+1})\ \ge\ \frac{27}{64}\sqrt\pi\,\tau(P_w)\ \ge\ 3.75\,\tau(P_w)\ \ge\ 3.75\bigl(2^{w-1}(w+2)+1\bigr)
+\ \ge\ 2^{w}(w+3)+1 .\qedhere
+\]
+\end{proof}
+
+\section{Proof of Proposition~\ref{prop:large}}
+
+Let $n>10^{13}$ be a non-square with $\mathcal P(n)$, and assume $\mathrm{RH}(\Q(\sqrt n))$. By
+Lemma~\ref{lem:basic}, $n$ is even. By Lemma~\ref{lem:split} there is an odd prime $p\le X=X(n)$,
+$p\nmid n$, and an integer $\varrho$ with $\varrho^2\equiv n\pmod p$, $p\nmid\varrho$. Exactly one of
+$\varrho\bmod p$ and $(p-\varrho)\bmod p$, taken in $(0,p)$, is odd; call it $c$. The integers
+\[
+k_j=c+2pj,\qquad j=0,1,\dots,T-1,\qquad T=T(n),
+\]
+are odd, satisfy $k_j^2\equiv n\pmod p$, and $k_j<2pT\le2X\tau(n)=\sqrt{n-X}$, so $k_j^2<n-p$.
+Let $D$ be the set of odd primes dividing $n$. Since $n$ is even and $k_j$ is odd,
+$\gcd(k_j,n)=1$ exactly when $k_j$ is prime to every $q\in D$. By Lemma~\ref{lem:obstruction} it
+suffices to find one such $j$. Note that $d=2p$ is prime to every $q\in D$.
+
+\emph{Case $n<P_{20}$.} Put $S=D\cap S_0$ and let $q_1<\dots<q_r$ be the elements of $D\setminus S$.
+Then $q_j\ge\rho_j$, so $\lceil T/q_j\rceil\le\lceil T/\rho_j\rceil$, and
+$2Q_S\rho_1\cdots\rho_r\le2\prod_{q\in D}q\le n$. Lemma~\ref{lem:window} and Lemma~\ref{lem:check}
+give at least $g_S(T,r)\ge1$ admissible indices $j$.
+
+\emph{Case $n\ge P_{20}$.} Let $w=|D|$ and let $W\ge20$ be maximal with $P_W\le n$. Then $w\le W$,
+because $n\ge2\prod_{q\in D}q\ge P_w$. The Legendre formula for the $T$ terms $k_j$ gives at least
+\[
+T\prod_{q\in D}\Bigl(1-\frac1q\Bigr)-(2^w-1)\ \ge\ \frac{2T}{w+2}-2^w+1
+\]
+admissible indices, since the $i$th smallest element of $D$ is at least $i+2$ and
+$\prod_{i\le w}\frac{i+1}{i+2}=\frac2{w+2}$. By monotonicity of $\tau$ and Lemma~\ref{lem:tail},
+$T\ge\lfloor\tau(P_W)\rfloor\ge2^{W-1}(W+2)\ge2^{w-1}(w+2)$, so the count is at least $1$.
+
+In both cases Lemma~\ref{lem:obstruction} contradicts $\mathcal P(n)$. \qed
+
+\section{Proof of Proposition~\ref{prop:small}}
+
+\subsection{The range $n\le10^9$}
+The program \texttt{brute.c} tests the definition of $\mathcal P(n)$ for every $n\le10^9$ with a sieve
+of Eratosthenes. Its output is $1$ and the $41$ integers of the abstract.
+
+\subsection{The range $10^6<n\le10^{13}$}
+The program \texttt{search.c} enumerates a set of integers that contains every $n$ in this range with
+$\mathcal P(n)$, and tests each of them against the definition. Let $p_1=3<p_2<\dots<p_{16}=59$ be the
+first sixteen odd primes. The enumeration is a depth-first search over the residue of $n$ modulo
+$2p_1\cdots p_i$, $i=1,2,\dots$, which uses the following necessary condition.
+
+\begin{lemma}\label{lem:dfs}
+Let $n>10^6$ be even with $\mathcal P(n)$, let $p\le59$ be an odd prime with $p\nmid n$, and let $k\le997$
+be an odd positive integer all of whose prime factors are smaller than $p$ and do not divide $n$. Then
+$n\not\equiv k^2\pmod p$.
+\end{lemma}
+\begin{proof}
+Otherwise $\gcd(k,n)=1$ and $k^2+p<10^6<n$, and Lemma~\ref{lem:obstruction} applies.
+\end{proof}
+
+At the prime $p_i$ the search knows which of $p_1,\dots,p_{i-1}$ divide $n$. It keeps the class
+$n\equiv0\pmod{p_i}$ and every nonzero class that is not of the form $k^2$ with $k$ as in
+Lemma~\ref{lem:dfs}; it discards a class as soon as its least nonnegative representative modulo
+$2p_1\cdots p_i$ exceeds $10^{13}$. By Lemmas~\ref{lem:basic} and~\ref{lem:dfs} no $n$ in the range
+with $\mathcal P(n)$ is discarded. Once the modulus exceeds $10^{13}$ a class is a single integer,
+which is filtered by the remaining primes up to $59$ in the same way and then tested directly:
+$n-1$ is checked for prime factors below $400$, and then $n-k^2$ is tested for primality for
+$k=1,2,3,\dots$ with $\gcd(k,n)=1$, using the Miller--Rabin test with the first twelve primes as bases,
+which is a proof of primality below $3.18\cdot10^{23}$ \cite{SW}.
+
+As a test of the program, the same search with the bounds $10^3<n\le10^7$ and $k\le29$ returns
+exactly $n=1722$, in agreement with \texttt{brute.c}; the two programs also overlap on $10^6<n\le10^9$. The search of $10^6<n\le10^{13}$ was run in
+seven parts, according to the residue of $n$ modulo $15$ (the classes
+$(n\bmod3,n\bmod5)\in\{(0,0),(0,2),(0,3),(0,4),(2,0),(2,2),(2,3)\}$ are the only ones that survive
+the first two levels). The outputs are in \texttt{outputs/}; no integer was found.
+In total the search visited $13\,960\,646\,284$ nodes and applied the direct test to
+$399\,444\,155$ integers, in about $35$ minutes of processor time.
+
+\section{Remarks}
+
+\begin{remark}[Why the threshold is $10^{13}$]
+The bound $p\le\log^3(4n)$ gives $T(n)\approx\sqrt n/(2\log^3(4n))$ candidates, and $T\ge51$ at
+$n=10^{13}$. The sieve condition of Lemma~\ref{lem:check} first holds near $n=5\cdot10^{12}$; the worst
+case is an $n$ divisible by all primes up to $17$ and by five further primes. A sharper bound for the
+least split prime would lower the threshold, but the search to $10^{13}$ was within reach.
+\end{remark}
+
+\begin{remark}[Related questions]
+The same method applies to $n-ak^2$ for a fixed integer $a\ge1$, for which finiteness is also known
+\cite{EP1141}; the field is then $\Q(\sqrt{an})$. We have not carried this out.
+\end{remark}
+
+\begin{thebibliography}{9}\small
+\bibitem{EP1141} T. F. Bloom, \emph{Erd\H{o}s Problem \#1141}, \url{https://www.erdosproblems.com/1141}, accessed 2 December 2026.
+\bibitem{GM} L. Greni\'e and G. Molteni, \emph{An explicit Chebotarev density theorem under GRH}, J. Number Theory \textbf{200} (2019), 441--485; arXiv:1709.07609.
+\bibitem{Pollack} P. Pollack, \emph{Bounds for the first several prime character nonresidues}, Proc. Amer. Math. Soc. \textbf{145} (2017), 2815--2826.
+\bibitem{SW} J. Sorenson and J. Webster, \emph{Strong pseudoprimes to twelve prime bases}, Math. Comp. \textbf{86} (2017), 985--1003.
+\end{thebibliography}
+\end{document}

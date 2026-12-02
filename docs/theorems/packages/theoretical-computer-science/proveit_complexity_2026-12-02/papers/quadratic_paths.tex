@@ -1,0 +1,442 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{inkblue}{RGB}{22,63,100}
+\usepackage[colorlinks=true,allcolors=inkblue,pdftitle={Exact quadratic regularization paths with strongly polynomial delay},pdfauthor={OpenAI ChatGPT; prepared for Vladimir Reshetnikov}]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\title{Exact quadratic regularization paths\\with strongly polynomial delay}
+\author{OpenAI ChatGPT\\\small Prepared for Vladimir Reshetnikov}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the strongly polynomial linear and convex quadratic programming
+algorithms stated in OpenAI family 380 of the ProveIt web catalog, we give an
+exact continuation algorithm for a strictly convex quadratic objective with
+affine parameter dependence in both its linear term and its constraints.
+Its arithmetic cost is polynomial in the dimensions per actual maximal
+affine segment of the unperturbed solution path. Arbitrarily degenerate
+constraints and simultaneous changes require no perturbation or enumeration
+of complementary bases. One derivative linear program, one quadratic program,
+and one continuation linear program produce the next complete segment.
+The result gives strongly polynomial arithmetic delay for the entire Lasso
+fitted-value path, including rank-deficient designs. Classical exponential
+examples show why the total output dependence cannot be removed.
+\end{abstract}
+
+\section{Assumption, model, and scope}
+
+We take as a premise the following statement from the requested theorem
+collection, rather than attempting to reprove it.
+
+\medskip\noindent\textbf{Accepted solver premise.}
+There are deterministic strongly polynomial algorithms for linear programming
+and for minimizing a convex quadratic over an explicitly specified polyhedron
+with arbitrary real data. They return exact solutions or the appropriate
+infeasibility/unboundedness certificates. The arithmetic/comparison count
+depends polynomially only on the numbers of variables and constraints; on
+rational data their intermediate operands have bit length polynomial in the
+binary input length. This is Theorem~\texttt{thm:lp} and
+Corollary~\texttt{cor:qp} in the catalogued family~380 manuscript
+\cite{catalog,upstream}.
+
+The distinction between arithmetic and bit complexity is essential.
+``Strongly polynomial delay'' below bounds exact scalar operations and control
+work independently of coefficient magnitudes. It does not assert that reading
+arbitrarily long rational coefficients or writing arbitrarily long output
+numbers takes a dimension-only number of bit operations.
+
+Piecewise-affine solution paths, sensitivity via critical cones, and algorithms
+for parametric quadratic programming are classical. Robust path methods
+\cite{gartner} and output-sensitive complementary-region enumeration
+\cite{columbano} already exist. Graphical derivatives have also been used to
+handle degeneracy without a general-position hypothesis \cite{graphical}.
+Our deduction is the dimension-only arithmetic delay obtained from the accepted
+solver premise, with delay charged to the actual maximal primal pieces,
+and a direct continuation certificate that handles moving constraints.
+We make no claim that the underlying sensitivity formulas are new.
+
+\section{The theorem}
+
+Let $Q\in\R^{n\times n}$ be symmetric positive definite,
+$A\in\R^{m\times n}$, and let $c_0,c_1\in\R^n$ and
+$b_0,b_1\in\R^m$. For $t\in\R$ define
+\begin{align}
+ P(t)&=\{x\in\R^n:Ax\le b_0+t b_1\},\\
+ f_t(x)&=\tfrac12 x^TQx+(c_0+t c_1)^Tx.\label{eq:problem}
+\end{align}
+Whenever $P(t)$ is nonempty, coercivity and strict convexity give a unique
+minimizer $x(t)$. All inequalities in this note are componentwise.
+
+\begin{theorem}[Exact continuation with strongly polynomial delay]\label{thm:main}
+Assume the accepted solver premise. Given the data in \eqref{eq:problem} and
+a finite interval $[a,b]$, a deterministic algorithm first finds the feasible
+parameter interval, or certifies that it is empty. If this interval has
+positive length, the algorithm outputs $x(t)$ as its $K$ maximal affine
+pieces, in parameter order, with exact endpoints and affine coefficients.
+For a fixed polynomial $p$, its arithmetic and control cost is
+\[
+             (K+1)p(m,n).
+\]
+The same dimension-only polynomial bounds the delay before the first output,
+between consecutive outputs, and after the last output. Working storage,
+excluding streamed output, is polynomial. No general-position, strict-
+complementarity, or constraint-qualification assumption is imposed.
+Moreover $K\le 2^m$.
+
+For rational input of total binary length $L$, output and intermediate operands
+have bit length polynomial in $L,m,n$, uniformly over all pieces. Total bit
+complexity is $(K+1)\operatorname{poly}(L,m,n)$.
+A singleton feasible parameter set is returned with its unique optimum.
+\end{theorem}
+
+The algorithm makes one initial QP call and, per piece, one QP and two LP
+calls. When $b_1=0$, the derivative LP is unnecessary, leaving one QP and
+one LP per piece. Parameter intervals unbounded to the right are permitted
+as well: the last piece is then an affine ray, certified by an unbounded
+continuation LP. To avoid unnecessary case notation, the main proof uses a
+finite interval.
+
+\subsection{Finding the parameter domain}
+
+The polyhedron
+\[
+\{(x,t):Ax\le b_0+t b_1,\ a\le t\le b\}
+\]
+projects to a closed interval on the $t$ coordinate. Two LPs compute its
+endpoints, after a feasibility test. All finite extrema are attained.
+We henceforth write $[a,b]$ for this feasible interval.
+
+\section{Finite affine structure and continuity}
+
+\begin{lemma}\label{lem:pieces}
+The map $t\mapsto x(t)$ on $[a,b]$ is continuous and finitely piecewise affine.
+Each active set can occur in the interiors of at most one maximal affine
+piece. Consequently the number of such pieces is at most $2^m$.
+\end{lemma}
+
+\begin{proof}
+For any active index set $I$, choose a row basis $A_J$ for $A_I$. The
+equality-constrained quadratic problem with $A_Jx=b_{0,J}+t b_{1,J}$ has
+the linear optimality system
+\[
+\begin{bmatrix}Q&A_J^T\\A_J&0\end{bmatrix}
+\begin{bmatrix}x\\\lambda\end{bmatrix}
+=\begin{bmatrix}-c_0-tc_1\\b_{0,J}+t b_{1,J}\end{bmatrix}.
+\]
+Its matrix is nonsingular: if $Qv+A_J^Tw=0$ and $A_Jv=0$, multiplication by
+$v^T$ gives $v^TQv=0$, hence $v=0$, and then $w=0$. Its primal solution
+$z_I(t)$ is therefore affine.
+
+If $I$ is the active set of $x(t)$, the polyhedral KKT conditions imply
+that the gradient vanishes along $\ker A_I$, so $x(t)=z_I(t)$. This statement
+does not require independence of all active rows. The set of parameters for
+which $z_I(t)$ is feasible, satisfies every equality indexed by $I$, and admits
+nonnegative KKT multipliers supported on $I$ is the projection of a polyhedron
+in $(t,\lambda)$. It is thus a closed interval, possibly empty or a singleton.
+These finitely many intervals cover the feasible parameter domain.
+
+For completeness, the solution is continuous even at a degenerate endpoint.
+Fix $t_0$ and work from one feasible side. Choose a feasible point at some
+nearby parameter on that side and interpolate it with $x(t_0)$. This gives
+feasible competitors converging to $x(t_0)$. Coercivity of the fixed positive
+definite quadratic, uniformly for bounded $t$, bounds the nearby minimizers.
+Every convergent subsequence has a feasible limit at $t_0$; comparison with
+the interpolated competitors makes that limit optimal. Uniqueness makes it
+$x(t_0)$. This proves one-sided continuity on both feasible sides.
+Together with the finite interval cover, it proves finite piecewise affinity.
+
+On the interior of an affine piece, each slack is affine and nonnegative.
+If it vanishes at an interior point, it must vanish identically there.
+Thus the active set is constant on the interior. If the same active set
+occurred on two distinct maximal pieces, its validity interval would contain
+the intervening interval and its same affine formula would be optimal
+throughout. That contradicts maximality. There are at most $2^m$ active sets.
+\end{proof}
+
+This argument establishes finiteness; it is not the algorithm. In particular,
+the continuation algorithm below never enumerates the $2^m$ possible sets.
+
+\section{The exact right derivative}
+
+Fix $t<b$ and suppose $x=x(t)$ is known. Define
+\begin{align}
+ I&=\{i:A_i x=b_{0,i}+t b_{1,i}\},\\
+ g&=Qx+c_0+t c_1,\\
+ D&=\{v:A_Iv\le b_{1,I}\}.\label{eq:D}
+\end{align}
+The affine polyhedron $D$ is the set of first-order feasible velocities for
+increasing the parameter.
+
+\begin{lemma}[Velocity selection]\label{lem:velocity}
+The following two optimization problems are well posed:
+\begin{align}
+ \alpha&=\min_{v\in D}g^Tv,\label{eq:alpha}\\
+ C&=\{v\in D:g^Tv=\alpha\},\\
+ d&=\argmin_{v\in C}\bigl(\tfrac12v^TQv+c_1^Tv\bigr).
+ \label{eq:derivative}
+\end{align}
+Their output $d$ is the exact right derivative $x'_+(t)$.
+If $b_1=0$, then $\alpha=0$ without an LP call.
+\end{lemma}
+
+\begin{proof}
+The polyhedron $D$ is nonempty: interpolate $x$ with any feasible point at a
+later parameter. Its recession cone is $\{w:A_Iw\le0\}$. Since $x$ is optimal
+at the fixed parameter $t$, $g^Tw\ge0$ for every such $w$. Hence the linear
+objective in \eqref{eq:alpha} is bounded below and attains its minimum.
+Positive definiteness then gives a unique optimizer in \eqref{eq:derivative}.
+
+By Lemma~\ref{lem:pieces}, for sufficiently small $h>0$ there is a vector
+$d_*$ with $x(t+h)=x+h d_*$. Necessarily $d_*\in D$. For any fixed $v\in D$,
+the point $x+h v$ is feasible at $t+h$ for every sufficiently small positive
+$h$: active constraints are satisfied by \eqref{eq:D}, and initially strict
+constraints stay strict. The exact expansion is
+\begin{equation}\label{eq:expansion}
+ f_{t+h}(x+h v)=f_t(x)+h(c_1^Tx+g^Tv)
+                   +h^2\bigl(\tfrac12v^TQv+c_1^Tv\bigr).
+\end{equation}
+Optimality of $x+h d_*$ and comparison of the coefficients of $h$ show
+$g^Td_*\le g^Tv$ for every $v\in D$. Thus $d_*\in C$. For $v\in C$, the
+linear terms cancel in \eqref{eq:expansion}, so comparison of the quadratic
+terms shows that $d_*$ minimizes \eqref{eq:derivative}. Uniqueness gives $d=d_*$.
+
+When $b_1=0$, the set $D$ is the tangent cone at $x$, contains zero, and
+$g^Tv\ge0$ on $D$ by optimality. Hence $\alpha=0$.
+\end{proof}
+
+This computation uses exact real arithmetic and standard LP/QP calls; no
+formal infinitesimal, guessed small step, or numerical sensitivity threshold
+is needed.
+
+\section{A linear program certifies the whole next piece}
+
+Having computed $d$, put
+\[
+              J=\{i\in I:A_i d=b_{1,i}\}.
+\]
+These are exactly the constraints that remain tight immediately to the right.
+Consider the LP with variables $s\in\R$ and $\mu\in\R^{J}$:
+\begin{align}
+ \text{maximize }&s,\nonumber\\
+ 0\le s&\le b-t,\nonumber\\
+ A(x+s d)&\le b_0+(t+s)b_1,\label{eq:next}\\
+ \mu&\ge0,\nonumber\\
+ g+s(Qd+c_1)+A_J^T\mu&=0.\nonumber
+\end{align}
+
+\begin{lemma}[Maximal continuation]\label{lem:next}
+The optimum $s_*$ of \eqref{eq:next} is positive and is exactly the length of
+the longest interval beginning at $t$ on which $x(u)=x+(u-t)d$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:velocity}, this line is the solution for all sufficiently
+small positive $s$. On that open interval the active constraints are exactly
+$J$, so KKT supplies a nonnegative multiplier supported in $J$.
+Thus \eqref{eq:next} is feasible for some $s>0$.
+
+Every feasible point of \eqref{eq:next} is a KKT certificate for the indicated
+line point. Indeed every constraint in $J$ is tight identically along the line,
+and all other multipliers are zero. Strict convexity therefore gives
+$x(t+s)=x+s d$. The projection onto the $s$ coordinate is convex and contains
+zero and a positive value, so all intermediate values are certified as well.
+
+Conversely, suppose this line stays optimal on a longer positive interval.
+An initially strict slack cannot become identically zero on an open interval.
+An initially tight constraint outside $J$ becomes strictly slack immediately
+and remains so. Accordingly, every KKT multiplier at an interior line point
+is supported on $J$. Every interior parameter on the longer interval is
+feasible for \eqref{eq:next}. Its feasible projection is a closed polyhedron,
+so a finite last endpoint is feasible too. The LP optimum is precisely the
+maximal continuation length.
+\end{proof}
+
+\subsection{Algorithm and termination}
+
+Solve the QP at the left endpoint once. At the current pair $(t,x(t))$,
+compute $I,g,D$, then $\alpha$ and $d$ by Lemma~\ref{lem:velocity}.
+Solve \eqref{eq:next}, output $[t,t+s_*]$ and its affine formula, and replace
+\[
+                 (t,x)\longleftarrow(t+s_*,x+s_*d).
+\]
+Stop at the right endpoint. Every step has positive length. The next slope
+cannot equal the preceding slope, since that would extend the preceding
+maximal interval. The algorithm therefore performs exactly $K$ iterations,
+not one iteration per active basis or per artificially perturbed region.
+The accepted premise bounds every call by a fixed polynomial in $m,n$.
+This proves the arithmetic, delay, and space assertions in
+Theorem~\ref{thm:main}.
+
+For a right-unbounded interval, omit $s\le b-t$. An unbounded continuation
+LP certifies the final affine ray and terminates the algorithm.
+
+\section{Uniform bounds on rational bit lengths}
+
+A recurrence that simply substitutes the preceding iteration's generic bit
+bound into the next one would be insufficient: it could grow with the number
+of pieces. Instead use the finite structural representation.
+
+Every affine formula comes from a bordered system in
+Lemma~\ref{lem:pieces}, whose entries are taken from the original rational
+input. Cramer's rule bounds its intercept and slope by a polynomial number of
+bits. Its validity interval is the projection of the associated primal/dual
+KKT polyhedron, of polynomial dimension and with polynomial-bit coefficients.
+Basic feasible solution bounds give the same uniform polynomial bit bound
+for every finite interval endpoint. Maximal piece endpoints occur among
+these finitely many interval endpoints.
+
+Thus the exact values of $t$, $x(t)$, the slope $d$, and the gradient $g$ have
+a polynomial bound in the original input size, independent of how many
+pieces have already been emitted. Each derivative and continuation instance
+has this same type of polynomial-size input. The intermediate-bit guarantee
+in the accepted solver premise applies uniformly to every call. Arithmetic
+on these operands has polynomial bit cost, proving the remaining statement
+of Theorem~\ref{thm:main}.
+
+\section{The complete Lasso fitted-value path}
+
+For $X\in\R^{N\times p}$, $y\in\R^N$, and $\lambda\ge0$, consider
+\begin{equation}\label{eq:lasso}
+ \min_{w\in\R^p}\;\tfrac12\|y-Xw\|_2^2+\lambda\|w\|_1.
+\end{equation}
+The coefficient vector need not be unique for a rank-deficient design, but
+the fitted vector $Xw$ is unique. If two optima had different fitted vectors,
+strict convexity of the squared loss in the fitted vector and convexity of
+the penalty would contradict optimality of their midpoint.
+
+\begin{corollary}\label{cor:lasso}
+Under the accepted solver premise, the complete Lasso fitted-value path can
+be output with strongly polynomial arithmetic delay per actual affine piece,
+for arbitrary real $X,y$, including rank-deficient designs and simultaneous
+activation events. The total cost is
+$(K+1)\operatorname{poly}(N,p)$. For rational input, the total bit cost is
+$(K+1)\operatorname{poly}(L,N,p)$.
+When $X$ has full column rank, the same assertions hold for the unique
+coefficient path.
+\end{corollary}
+
+\begin{proof}
+The unique residual $u=y-Xw$ is the solution of the dual projection problem
+\begin{equation}\label{eq:dual}
+ \min_u\;\tfrac12\|u-y\|_2^2
+       \quad\text{subject to}\quad -\lambda\mathbf1\le X^Tu\le\lambda\mathbf1.
+\end{equation}
+This follows from the ordinary convex dual of \eqref{eq:lasso}, or directly
+from its subgradient optimality conditions. Equation~\eqref{eq:dual} has
+$Q=I_N$, $c_0=-y$, $c_1=0$, $A=(X^T;-X^T)$, $b_0=0$, and $b_1=\mathbf1$.
+Apply Theorem~\ref{thm:main} and return $y-u$.
+
+It is enough to consider
+$0\le\lambda\le\lambda_{\max}:=\|X^Ty\|_\infty$.
+For larger $\lambda$, $u=y$ is feasible in \eqref{eq:dual} and is its unconstrained
+minimum, so the fitted value is zero. If $\lambda_{\max}=0$, the entire path
+is already constant. When $X$ has full column rank, recover
+$w=(X^TX)^{-1}X^T(y-u)$ by exact linear algebra. This linear injective
+correspondence preserves maximal pieces.
+\end{proof}
+
+The Hessian in \eqref{eq:dual} is the identity. This observation does not make
+the constraint matrix well conditioned, and no floating-point stability
+claim is intended. The result is an exact arithmetic complexity theorem.
+
+Mairal and Yu constructed full-rank Lasso instances with
+$(3^p+1)/2$ affine pieces \cite{mairal}. Their fitted paths retain distinct
+pieces because $X$ is injective on coefficient vectors. Consequently the
+dependence on $K$ cannot be replaced by a polynomial total bound for an
+algorithm required to list every exact piece. This is a classical output
+barrier, not a new lower-bound construction.
+
+\section{Short certificates for the complete path}
+
+Each reported piece admits an elementary certificate that can be checked
+without calling the imported optimization algorithms. Write its primal formula
+as $z(t)=u+t v$ on $[\ell,r]$. Supply two nonnegative multiplier vectors
+$\mu_\ell,\mu_r$ supported on constraints that are identically tight along
+this formula. At the two endpoints check primal feasibility and
+\[
+ Qz(t)+c_0+t c_1+A^T\mu_t=0,\qquad t\in\{\ell,r\}.
+\]
+For interior parameters use the affine interpolation of the two multipliers.
+Nonnegativity and feasibility persist by convexity; stationarity persists by
+linearity; complementary slackness persists because their support stays
+tight. Thus KKT verifies the entire continuum of claimed solutions.
+Multipliers supported on the persistent active set exist at both endpoints:
+they exist in the interior, and the projection of the corresponding
+linear multiplier system is closed. They can be obtained by at most two
+additional LP calls per piece if not retained from the continuation calls.
+
+The feasible parameter domain itself carries the usual LP primal--dual
+certificates for its two extremal parameters within the requested interval;
+an empty domain carries a Farkas infeasibility certificate. These constant-many
+certificates rule out omitted feasible tails. A singleton carries its QP
+optimality certificate.
+
+Consecutive intervals must cover that certified feasible domain, meet at their common
+endpoint, and have matching primal values there. Distinct adjacent slopes
+certify maximality. These checks take polynomial work per piece, so the whole
+output has an independently polynomial-time checkable certificate of size
+$(K+1)\operatorname{poly}(m,n,L)$ for rational input. The existence and
+verification of these certificates do not depend on the strong-polynomial
+solver premise; that premise bounds the cost of finding the path.
+
+\section{Verification artifact and limits}
+
+The companion script \texttt{verify\_quadratic\_paths.py} implements the continuation
+formulas on small rational instances. Its QP subroutine independently
+enumerates linearly independent KKT supports and therefore has exponential
+worst-case complexity. It is a check of the formulas, not an implementation
+of the imported strong-polynomial solver. Four examples cover redundant
+constraints, coupled coordinates, rank-deficient Lasso, and moving feasible
+sets that remain lower dimensional. All eleven produced segments were checked
+at three rational interior points against independent exact KKT optimization;
+all thirty-three comparisons agreed. The output also records and checks
+twenty-two endpoint multiplier certificates, which certify the full segments
+by the preceding argument. These finite checks supplement, and do not replace,
+the proofs above.
+
+The fixed positive-definite Hessian is a real hypothesis. Parameter-dependent
+Hessians generally produce rational rather than affine curves. A merely
+semidefinite Hessian can produce nonunique solutions and requires an explicit
+selection rule; the present theorem does not assert the same conclusion for
+an unspecified choice of optimizer. The Lasso result avoids that ambiguity
+by first reporting its unique fitted vector.
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt theorem catalog, OpenAI family 380,
+\emph{Strongly polynomial linear programming}, snapshot
+\texttt{f3da832e0404a3b6837e250fd8da5c72b7e2627b}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/web/openai/theoretical-computer-science/380-strongly-polynomial-time-linear/380.1-strongly-polynomial-linear-programming.md}{Catalog statement}.
+\bibitem{upstream} OpenAI math repository,
+\emph{Strongly polynomial linear programming}, 24 November 2026,
+Theorem~\texttt{thm:lp} and Corollary~\texttt{cor:qp}, snapshot
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Strongly-polynomial-linear-programming-November-24-2026/build/quadratic.tex}{Quadratic programming source}.
+\bibitem{gartner} B. G\"artner, J. Giesen, M. Jaggi, and T. Welsch,
+\emph{A combinatorial algorithm to compute regularization paths}, 2009.
+\href{https://arxiv.org/abs/0903.4856}{arXiv:0903.4856}.
+\bibitem{columbano} S. Columbano, K. Fukuda, and C. N. Jones,
+\emph{An output-sensitive algorithm for multi-parametric LCPs with sufficient
+matrices}, CRM Proceedings and Lecture Notes 48 (2009).
+\href{https://arxiv.org/abs/0807.2318}{arXiv:0807.2318}.
+\bibitem{graphical} P. Patrinos and H. Sarimveis,
+\emph{A new algorithm for solving convex parametric
+quadratic programs based on graphical derivatives of solution mappings},
+Automatica 46(9) (2010), 1405--1418.
+\href{https://www.sciencedirect.com/science/article/abs/pii/S000510981000258X}{Publisher record}.
+\bibitem{mairal} J. Mairal and B. Yu,
+\emph{Complexity analysis of the Lasso regularization path}, ICML 2012.
+\href{https://arxiv.org/abs/1205.0079}{arXiv:1205.0079}.
+\end{thebibliography}
+\end{document}
