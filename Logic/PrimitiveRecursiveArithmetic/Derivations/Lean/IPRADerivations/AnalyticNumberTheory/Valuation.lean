@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.PhiDivides
+import IPRADerivations.AnalyticNumberTheory.BrunElementary
 
 /-!
 # Prime-power parts and a prime indicator
@@ -28,25 +29,12 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## `m < p^m` -/
 
 theorem lt_pw_step {p m : PTm n} (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] lt m (pw p m)) :
-    Γ ⊢[PRAAx] lt (succ m) (pw p (succ m)) := by
-  refine le_congr (.eqRefl _) (pw_succ _ _).eqSymm (le_of_eq_add (d := m + (monus (pw p m) (succ m) +
-    monus (pw p m) (succ m)) + monus p two * pw p m) ?_)
-  ipra_lc (Groth.ι (Q.mk _ p) - Groth.ι (Q.mk _ (monus p two))) * natEq (eq_add_of_le h) +
-    (Groth.ι (Q.mk _ m) + 1 + Groth.ι (Q.mk _ (monus (pw p m) (succ m)))) * natEq (eq_add_of_le hp)
+    Γ ⊢[PRAAx] lt (succ m) (pw p (succ m)) :=
+  le_congr (.eqRefl _) (pw_succ p m).eqSymm
+    (le_trans (le_of_eq_add (d := m) (by ipra_ring)) (Common.mul_le_mul h hp))
 
-/-- Variables: `0 = m`, `1 = p`. -/
-private abbrev ltPwF : Fm PTm 2 := le two (var 1) ⟶ lt (var 0) (pw (var 1) (var 0))
-
-private theorem lt_pw₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] ltPwF := by
-  ipra_ind (⟨le_QF _ _, lt_QF _ _⟩) [subst_le, subst_lt, subst_ap2]
-  · exact .impI (Order.zero_lt_of_eq_succ (pw_zero _))
-  · exact .impI (lt_pw_step Prf.hyp0 (.impE Prf.hyp1 Prf.hyp0))
-
-theorem lt_pw {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) (m : PTm n) : Γ ⊢[PRAAx] lt m (pw p m) := by
-  have h := inst (Γ := Γ) lt_pw₀ (![m, p] : Fin 2 → PTm n)
-  simp only [Fm.subst_imp, subst_le, subst_lt, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h
-  exact .impE h hp
+theorem lt_pw {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) (m : PTm n) : Γ ⊢[PRAAx] lt m (pw p m) :=
+  le_trans (BrunElementary.succ_le_two_pow m) (pw_le_pw m hp)
 
 theorem pw_pos' {p : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (k : PTm n) :
     Γ ⊢[PRAAx] pw p k ≐ succ (pred (pw p k)) :=
@@ -123,9 +111,8 @@ theorem cof_not_dvd : Γ ⊢[PRAAx] neg (dvd p (quo m (pw p (val p m)))) := by
   have hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p) := AnalyticNumberTheory.Euler.N_pos hp
   refine .impI (.impE (val_not_dvd hp.wk hm.wk) ?_)
   refine dvd_of_eq' (pw_pos' hp1.wk _) (w := quo (quo m (pw p (val p m))) p) ?_
-  ipra_lc natEq ((cof_eq (m := m) hp).wk (ψ := dvd p (quo m (pw p (val p m))))) +
-    Groth.ι (Q.mk _ (pw p (val p m))) * natEq (eq_of_dvd' hp1.wk (Prf.hyp0 : (dvd p (quo m (pw p (val p m))) :: Γ) ⊢[PRAAx] _)) -
-    Groth.ι (Q.mk _ (quo (quo m (pw p (val p m))) p)) * natEq ((pw_succ (Γ := Γ) p (val p m)).wk (ψ := dvd p (quo m (pw p (val p m)))))
+  refine (cof_eq hp.wk).eqTrans ((congrMul (.eqRefl _) (eq_of_dvd' hp1.wk Prf.hyp0)).eqTrans ?_)
+  exact (mul_assoc _ _ _).eqSymm.eqTrans (congrMul (pw_succ _ _).eqSymm (.eqRefl _))
 
 end Val
 
