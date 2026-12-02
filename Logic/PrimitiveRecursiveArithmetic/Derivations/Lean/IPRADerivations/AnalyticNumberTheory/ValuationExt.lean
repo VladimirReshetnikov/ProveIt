@@ -19,10 +19,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ValuationExt
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 isP_of_prime pw_pos')
-open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos val_big)
+open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (R reconstruct)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lw ellB)
-open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (ell_at lw_mul congrLw)
+open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (ell_at lw_ext lw_mul congrLw)
 open LeanProofs.IPRA.AnalyticNumberTheory.MuLambda (lw_one)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 
@@ -34,8 +34,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem val_ext {A B : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A)) (hB : Γ ⊢[PRAAx] B ≐ succ (pred B))
     (h : Γ ⊢[PRAAx] Fm.all ((isP (var 0) ≐ one) ⟶
       (val (var 0) (Syn.shift A) ≐ val (var 0) (Syn.shift B)))) : Γ ⊢[PRAAx] A ≐ B := by
-  have lA : Γ ⊢[PRAAx] lt A (succ (A + B)) := Order.succ_le_succ (le_add_right A B)
-  have lB : Γ ⊢[PRAAx] lt B (succ (A + B)) := Order.succ_le_succ (le_add_left B A)
+  have lA : Γ ⊢[PRAAx] lt A (succ (A + B)) := Order.lt_succ_of_le (le_add_right A B)
+  have lB : Γ ⊢[PRAAx] lt B (succ (A + B)) := Order.lt_succ_of_le (le_add_left B A)
   have e : Γ ⊢[PRAAx] R (succ (A + B)) A ≐ R (succ (A + B)) B := by
     refine prod_congr_bounded FactorVector.fB FactorVector.fB A B (succ (A + B)) (.allI (.impI ?_))
     rw [FactorVector.inst2_fB, FactorVector.inst2_fB]
@@ -71,28 +71,17 @@ theorem delta_pt (q m p : PTm n) :
 /-- **`L_w(m) = v_p(m)` for the weight `w(q) = [q = p]`**, `p` prime and `m ≥ 1`. -/
 theorem lw_delta {p m : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] Lw dW m p ≐ val p m := by
-  have s1 : Γ ⊢[PRAAx] Lw dW m p ≐ ap2 (sumF (dB vG)) (succ m) (pairT p m) := by
-    refine sum_congr_bounded (ellB dW) (dB vG) (pairT m p) (pairT p m) (succ m) (.allI (.impI ?_))
+  have hm' : Γ ⊢[PRAAx] le (succ m) (succ (m + p)) := Order.succ_le_succ (le_add_right m p)
+  have hp' : Γ ⊢[PRAAx] lt p (succ (m + p)) := Order.lt_succ_of_le (le_add_left p m)
+  have e : Γ ⊢[PRAAx] ap2 (sumF (ellB dW)) (succ (m + p)) (pairT m p) ≐
+      ap2 (sumF (dB vG)) (succ (m + p)) (pairT p m) := by
+    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
     rw [shift_pairT, shift_pairT]
     exact delta_pt _ _ _
-  refine .orE (lt_or_le p (succ m)) ?_ ?_
-  · have hlt : (lt p (succ m) :: Γ) ⊢[PRAAx] lt p (succ m) := Prf.hyp0
-    have s2 := sum_delta vG (x := m) hlt
-    rw [inst2_vG] at s2
-    exact s1.wk.eqTrans (s2.eqTrans ((congrMul (isP_of_prime hp.wk) (.eqRefl _)).eqTrans (one_mul _)))
-  · let C : List (Fm PTm n) := le (succ m) p :: Γ
-    have hle : C ⊢[PRAAx] le (succ m) p := Prf.hyp0
-    have hle' : C.map Fm.shift ⊢[PRAAx] le (succ (Syn.shift m)) (Syn.shift p) := by
-      simpa [Fm.shift, Syn.shift] using hle.shift
-    have z : C ⊢[PRAAx] ap2 (sumF (dB vG)) (succ m) (pairT p m) ≐ zero := by
-      refine sum_zero_of_bounded (dB vG) (pairT p m) (succ m) (.allI (.impI ?_))
-      have ss : Syn.shift (succ m) = succ (Syn.shift m) := by simp [Syn.shift]
-      rw [shift_pairT, inst2_dB, ss]
-      have hq : (lt (var 0) (succ (Syn.shift m)) :: C.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift p) :=
-        le_trans Prf.hyp0 hle'.wk
-      exact zero_mul_l ((AnalyticNumberTheory.Euler.congrEqb (fst_pair _ _) (.eqRefl _)).eqTrans
-        (eqb_zero_of_gt hq)) _
-    exact s1.wk.eqTrans (z.eqTrans (val_big hm.wk hle).eqSymm)
+  have d := sum_delta vG (x := m) hp'
+  rw [inst2_vG] at d
+  exact (lw_ext dW hm hm').eqSymm.eqTrans (e.eqTrans
+    (d.eqTrans ((congrMul (isP_of_prime hp) (.eqRefl _)).eqTrans (one_mul _))))
 
 /-! ## The weight of a power -/
 

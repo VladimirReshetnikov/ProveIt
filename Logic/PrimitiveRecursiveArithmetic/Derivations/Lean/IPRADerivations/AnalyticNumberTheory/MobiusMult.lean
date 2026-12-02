@@ -27,7 +27,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.MobiusMult
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_mul val_one)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (val_gcd_ge)
+open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (val_coprime_cases)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (om sq muP muN omB sqB inst2_om inst2_sq zero_mul_l congrSg
   congrEqb' congrVal par_succ shift_mul' one_ne_zero' zero_ne_one')
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiDouble (two_pos')
@@ -57,19 +57,8 @@ theorem sg_add_r {x y : PTm n} (h : Γ ⊢[PRAAx] y ≐ zero) :
 
 /-- Coprime numbers share no prime: `v_q(a) = 0` or `v_q(b) = 0`. -/
 theorem cop_val {q a b : PTm n} (hq : Γ ⊢[PRAAx] prime q) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
-    (hab : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] (val q a ≐ zero) ⋎ (val q b ≐ zero) := by
-  refine .orE (zero_or_succ (val q a)) (.orI₁ Prf.hyp0) ?_
-  refine .orI₂ ?_
-  refine .orE (zero_or_succ (val q b)) Prf.hyp0 ?_
-  let C : List (Fm PTm n) := (val q b ≐ succ (pred (val q b))) :: (val q a ≐ succ (pred (val q a))) :: Γ
-  have xa := natEq (Prf.hyp1 : C ⊢[PRAAx] val q a ≐ succ (pred (val q a)))
-  have xb := natEq (Prf.hyp0 : C ⊢[PRAAx] val q b ≐ succ (pred (val q b)))
-  have h1 : C ⊢[PRAAx] le one (val q a) := by ipra_le 𝔞 (pred (val q a)) with xa
-  have h2 : C ⊢[PRAAx] le one (val q b) := by ipra_le 𝔞 (pred (val q b)) with xb
-  have h2q : C ⊢[PRAAx] le two q := Prf.andE₁ hq.wk.wk
-  have g := val_gcd_ge h2q ha.wk.wk h1 h2
-  have v1 : C ⊢[PRAAx] val q (gcd a b) ≐ zero := (congrVal (.eqRefl q) hab.wk.wk).eqTrans (val_one h2q)
-  exact not_succ_le_self zero _ (le_congr (.eqRefl _) v1 g)
+    (hab : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] (val q a ≐ zero) ⋎ (val q b ≐ zero) :=
+  val_coprime_cases (Prf.andE₁ hq) ha hab
 
 alias distrib := LeanProofs.IPRA.mul_add
 

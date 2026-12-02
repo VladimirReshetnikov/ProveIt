@@ -105,4 +105,16 @@ theorem val_gcd_ge {p a b t : PTm n} (hp : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[
   le_val_of_dvd hp (gcd_pos (B := b) ha)
     (gcd_greatest' (pw_pos' (p_pos hp) t) (dvd_of_le_val hp h1) (dvd_of_le_val hp h2))
 
+/-- A positive common valuation would force a positive valuation of the gcd. -/
+theorem val_coprime_cases {p a b : PTm n} (hp : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
+    (hc : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] (val p a ≐ zero) ⋎ (val p b ≐ zero) := by
+  refine .orE (zero_or_succ (val p a)) (.orI₁ Prf.hyp0) ?_
+  refine .orE (zero_or_succ (val p b)) (.orI₂ Prf.hyp0) ?_
+  let C : List (Fm PTm n) := (val p b ≐ succ (pred (val p b))) :: (val p a ≐ succ (pred (val p a))) :: Γ
+  have h1 : C ⊢[PRAAx] le one (val p a) := Common.one_le_of_pos Prf.hyp1
+  have h2 : C ⊢[PRAAx] le one (val p b) := Common.one_le_of_pos Prf.hyp0
+  have g := val_gcd_ge hp.wk.wk ha.wk.wk h1 h2
+  have z := (ValuationMul.val_congr p (hc.wk.wk : C ⊢[PRAAx] _)).eqTrans (ValuationMul.val_one hp.wk.wk)
+  exact not_succ_le_self zero _ (le_congr (.eqRefl _) z g)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd

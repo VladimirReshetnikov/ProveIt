@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.PrimePowerMangoldt
 import IPRADerivations.AnalyticNumberTheory.MuLambda
+import IPRADerivations.AnalyticNumberTheory.ValuationAdd
 
 /-!
 # The initial lcm `lcm(1, …, N)` and its valuations
@@ -31,25 +32,15 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## The valuation of an lcm -/
 
 theorem pdvd_of_val_pos {p A : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hA : Γ ⊢[PRAAx] A ≐ succ (pred A))
-    (h : Γ ⊢[PRAAx] val p A ≐ succ (pred (val p A))) : Γ ⊢[PRAAx] dvd p A := by
-  have l1 : Γ ⊢[PRAAx] le one (val p A) :=
-    le_of_eq_add (d := pred (val p A)) (h.eqTrans (by ipra_ring))
-  exact dvd_congr_left (pw_one p) ((WeightedMangoldt.dvd_iff_le_val hp hA).2 l1)
+    (h : Γ ⊢[PRAAx] val p A ≐ succ (pred (val p A))) : Γ ⊢[PRAAx] dvd p A :=
+  dvd_congr_left (pw_one p) ((WeightedMangoldt.dvd_iff_le_val hp hA).2 (Common.one_le_of_pos h))
 
+set_option linter.unusedVariables false in
 /-- Coprime numbers are not both divisible by a prime. -/
 theorem cop_val {p A B : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hA : Γ ⊢[PRAAx] A ≐ succ (pred A))
     (hB : Γ ⊢[PRAAx] B ≐ succ (pred B)) (hc : Γ ⊢[PRAAx] gcd A B ≐ one) :
-    Γ ⊢[PRAAx] (val p A ≐ zero) ⋎ (val p B ≐ zero) := by
-  refine .orE (zero_or_succ (val p A)) (.orI₁ Prf.hyp0) ?_
-  refine .orE (zero_or_succ (val p B)) (.orI₂ Prf.hyp0) ?_
-  let C : List (Fm PTm n) := (val p B ≐ succ (pred (val p B))) :: (val p A ≐ succ (pred (val p A))) :: Γ
-  have hp2 : C ⊢[PRAAx] le two p := (prime_two hp).wk.wk
-  have ppos := ValuationMul.p_pos hp2
-  have dA := pdvd_of_val_pos hp2 hA.wk.wk Prf.hyp1
-  have dB := pdvd_of_val_pos hp2 hB.wk.wk Prf.hyp0
-  have d1 : C ⊢[PRAAx] dvd p one := (congrAp2 remF hc.wk.wk.eqSymm (.eqRefl p)).eqTrans (gcd_greatest' ppos dA dB)
-  have h21 : C ⊢[PRAAx] le two one := le_congr (.eqRefl _) (eq_one_of_dvd_one ppos d1) hp2
-  exact lt_zero_absurd _ (Order.le_of_lt_succ h21)
+    Γ ⊢[PRAAx] (val p A ≐ zero) ⋎ (val p B ≐ zero) :=
+  ValuationAdd.val_coprime_cases (prime_two hp) hA hc
 
 /-- `v_p(lcm(m, N)) = max(v_p(m), v_p(N))` for a prime `p` and `m, N ≥ 1`. -/
 theorem val_lcm {p m N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
@@ -66,17 +57,14 @@ theorem val_lcm {p m N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx]
       (congrAdd (.eqRefl _) (ValuationMul.val_mul hp mp Np)))
   have vm := (ValuationMul.val_congr p eA).eqTrans (ValuationMul.val_mul hp gpos mp)
   have vN := (ValuationMul.val_congr p eB).eqTrans (ValuationMul.val_mul hp gpos Np)
-  refine .orE (cop_val hp mp Np (coprime_quotients hm)) ?_ ?_
-  · have h0 : ((val p (quo m (gcd m N)) ≐ zero) :: Γ) ⊢[PRAAx] val p (quo m (gcd m N)) ≐ zero := Prf.hyp0
-    have r := (congrMonus vN.wk (vm.wk.eqTrans ((congrAdd (.eqRefl _) h0).eqTrans (add_zero _)))).eqTrans
-      (add_monus' _ _)
-    refine v1.wk.eqTrans (.eqTrans ?_ (congrAdd vm.wk.eqSymm r.eqSymm))
-    ipra_ring
-  · have h0 : ((val p (quo N (gcd m N)) ≐ zero) :: Γ) ⊢[PRAAx] val p (quo N (gcd m N)) ≐ zero := Prf.hyp0
-    have r := (congrMonus (vN.wk.eqTrans ((congrAdd (.eqRefl _) h0).eqTrans (add_zero _))) vm.wk).eqTrans
-      (monus_add _ _)
-    refine v1.wk.eqTrans (.eqTrans ?_ (congrAdd vm.wk.eqSymm r.eqSymm))
-    ipra_lc natEq h0
+  have r := (congrMonus vN vm).eqTrans
+    ((congrMonus (add_comm _ _) (add_comm _ _)).eqTrans (monus_add_add _ _ _))
+  have d : Γ ⊢[PRAAx] monus (val p (quo N (gcd m N))) (val p (quo m (gcd m N))) ≐
+      val p (quo N (gcd m N)) := by
+    refine .orE (cop_val hp mp Np (coprime_quotients hm)) ?_ ?_
+    · exact (congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_zero _)
+    · exact (congrMonus Prf.hyp0 (.eqRefl _)).eqTrans ((zero_monus _).eqTrans Prf.hyp0.eqSymm)
+  exact v1.eqTrans ((add_assoc _ _ _).eqSymm.eqTrans (congrAdd vm.eqSymm (r.eqTrans d).eqSymm))
 
 /-! ## `lcm(1, …, N)` -/
 
@@ -99,11 +87,10 @@ theorem lcmu_succ (N : PTm n) : Γ ⊢[PRAAx] lcmu (succ N) ≐ lcm (lcmu N) (su
   rw [e] at h; exact h
 
 theorem pos_of_lt_zero {X : PTm n} (h : Γ ⊢[PRAAx] lt zero X) : Γ ⊢[PRAAx] X ≐ succ (pred X) :=
-  Primes.eq_succ_pred ((eq_add_of_le h).eqTrans
-    (by ipra_ring : Γ ⊢[PRAAx] one + monus X one ≐ succ (monus X one)))
+  Common.pos_of_one_le h
 
 theorem lt_zero_of_pos {X : PTm n} (h : Γ ⊢[PRAAx] X ≐ succ (pred X)) : Γ ⊢[PRAAx] lt zero X :=
-  le_of_eq_add (d := pred X) (h.eqTrans (by ipra_ring))
+  Common.one_le_of_pos h
 
 /-- `lcm(m, N) ≥ 1` for `m, N ≥ 1`. -/
 theorem lcm_pos {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
@@ -112,18 +99,17 @@ theorem lcm_pos {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ 
   have hgd := gcd_dvd' (b := N) hm
   have mp := pos_of_eq_mul hm (eq_of_dvd' gpos (Prf.andE₁ hgd))
   have Np := pos_of_eq_mul hN (eq_of_dvd' gpos (Prf.andE₂ hgd))
-  exact Primes.eq_succ_pred ((lcm_eq hm hN).eqTrans
-    ((Combinatorics.Binomial.pos_mul gpos (Combinatorics.Binomial.pos_mul mp Np))))
+  exact Common.pos_of_succ ((lcm_eq hm hN).eqTrans (Common.pos_mul gpos (Common.pos_mul mp Np)))
 
 private abbrev posF : Fm PTm 1 := lt zero (lcmu (var 0))
 
 private theorem pos₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] posF := by
   refine ind _ trivial ?_ ?_
   · ipra_ind_simp [posF, subst_lt, subst_ap2]
-    exact le_of_eq_add (d := zero) (lcmu_zero.eqTrans (add_zero _).eqSymm)
+    exact lt_congr (.eqRefl _) lcmu_zero.eqSymm (le_refl _)
   · ipra_ind_simp [posF, subst_lt, subst_ap2]
-    exact lt_zero_of_pos ((lcmu_succ _).eqTrans ((lcm_pos (pos_of_lt_zero Prf.hyp0)
-      (Common.succ_pos _)).eqTrans (congrSucc (congrPred (lcmu_succ _).eqSymm))))
+    exact lt_congr (.eqRefl _) (lcmu_succ _).eqSymm
+      (lt_zero_of_pos (lcm_pos (pos_of_lt_zero Prf.hyp0) (Common.succ_pos _)))
 
 theorem lcmu_pos (N : PTm n) : Γ ⊢[PRAAx] lcmu N ≐ succ (pred (lcmu N)) := by
   have i := inst (Γ := Γ) pos₀ (![N] : Fin 1 → PTm n)
@@ -159,25 +145,20 @@ theorem inv_step {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hI : Γ ⊢[PRAAx] 
     let C : List (Fm PTm n) := lt (val p (lcmu N)) (val p (succ N)) :: Γ
     have h : C ⊢[PRAAx] lt (val p (lcmu N)) (val p (succ N)) := Prf.hyp0
     have ee : C ⊢[PRAAx] val p (lcmu (succ N)) ≐ val p (succ N) := ve.wk.eqTrans (eq_add_of_le (le_of_lt h)).eqSymm
-    have wpos : C ⊢[PRAAx] val p (succ N) ≐ succ (pred (val p (succ N))) :=
-      Primes.eq_succ_pred ((eq_add_of_le h).eqTrans (by ipra_ring :
-        C ⊢[PRAAx] succ (val p (lcmu N)) + monus (val p (succ N)) (succ (val p (lcmu N))) ≐
-          succ (val p (lcmu N) + monus (val p (succ N)) (succ (val p (lcmu N))))))
+    have wpos := Common.pos_of_one_le (le_trans (Common.one_le_succ _) h)
     have l1 : C ⊢[PRAAx] le (pw p (val p (succ N))) (succ N) :=
       dvd_le' (Valuation.pw_pos' ppos.wk _) Valuation.val_dvd sN.wk
     have l2 : C ⊢[PRAAx] le (pw p (succ (val p (lcmu N)))) (pw p (val p (succ N))) :=
       PowerCleared.pw_le_exp ppos.wk h
     have eqN : C ⊢[PRAAx] succ N ≐ pw p (val p (succ N)) := le_antisymm (le_trans I2.wk l2) l1
     have eqP : C ⊢[PRAAx] pw p (succ (val p (lcmu N))) ≐ pw p (val p (succ N)) :=
-      le_antisymm l2 (le_trans l1 I2.wk) |>.eqSymm |>.eqSymm
+      le_antisymm l2 (le_trans l1 I2.wk)
     have ew : C ⊢[PRAAx] succ (val p (lcmu N)) ≐ val p (succ N) := WeightedMangoldt.pw_inj_exp hp2.wk eqP
     have sw : C ⊢[PRAAx] sg (val p (succ N)) ≐ one := (congrSg wpos).eqTrans (sg_succ _)
     have pp1 : C ⊢[PRAAx] ppI p (succ N) ≐ one :=
-      (congrMul sw (eqb_of_eq eqN.eqSymm)).eqTrans (by ipra_ring)
-    refine .andI ?_ (.andI ?_ ?_)
-    · refine ee.eqTrans (ew.eqSymm.eqTrans ?_)
-      refine .eqTrans ?_ (congrAdd (.eqRefl _) pp1.eqSymm)
-      ipra_ring
+      (congrMul sw (eqb_of_eq eqN.eqSymm)).eqTrans (one_mul _)
+    refine .andI (ee.eqTrans (ew.eqSymm.eqTrans ?_)) (.andI ?_ ?_)
+    · exact ((add_succ _ _).eqTrans (congrSucc (add_zero _))).eqSymm.eqTrans (congrAdd (.eqRefl _) pp1.eqSymm)
     · have s1 : C ⊢[PRAAx] sg (val p (lcmu (succ N))) * pw p (val p (lcmu (succ N))) ≐ pw p (val p (succ N)) :=
         (congrMul ((congrSg ee).eqTrans sw) (congrPw (.eqRefl _) ee)).eqTrans (one_mul _)
       exact le_congr s1.eqSymm (.eqRefl _) l1
@@ -193,19 +174,13 @@ theorem inv_step {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hI : Γ ⊢[PRAAx] 
       refine .orE (zero_or_succ (val p (succ N))) ?_ ?_
       · exact zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _
       · let D : List (Fm PTm n) := (val p (succ N) ≐ succ (pred (val p (succ N)))) :: C
-        have epos : D ⊢[PRAAx] val p (lcmu N) ≐ succ (pred (val p (lcmu N))) :=
-          Primes.eq_succ_pred ((eq_add_of_le h.wk).eqTrans ((congrAdd Prf.hyp0 (.eqRefl _)).eqTrans
-            (by ipra_ring : D ⊢[PRAAx] succ (pred (val p (succ N))) +
-              monus (val p (lcmu N)) (val p (succ N)) ≐
-                succ (pred (val p (succ N)) + monus (val p (lcmu N)) (val p (succ N))))))
+        have wpos : D ⊢[PRAAx] val p (succ N) ≐ succ (pred (val p (succ N))) := Prf.hyp0
+        have epos := Common.pos_of_one_le (le_trans (Common.one_le_of_pos wpos) h.wk)
         have se : D ⊢[PRAAx] sg (val p (lcmu N)) ≐ one := (congrSg epos).eqTrans (sg_succ _)
         have peN : D ⊢[PRAAx] le (pw p (val p (lcmu N))) N :=
           le_congr ((congrMul se (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _) I1.wk.wk
-        have pwN : D ⊢[PRAAx] lt (pw p (val p (succ N))) (succ N) :=
-          (succ_monus_succ _ _).eqTrans (le_trans (PowerCleared.pw_le_exp ppos.wk.wk h.wk) peN)
-        have ne : D ⊢[PRAAx] neg (pw p (val p (succ N)) ≐ succ N) :=
-          .impI (lt_irrefl _ _ (lt_congr Prf.hyp0 (.eqRefl _) pwN.wk))
-        exact mul_eq_zero_of_right (eqb_of_ne ne)
+        have pwN := Order.lt_succ_of_le (le_trans (PowerCleared.pw_le_exp ppos.wk.wk h.wk) peN)
+        exact mul_eq_zero_of_right (eqb_zero_of_lt pwN)
     refine .andI ((ee.eqTrans (add_zero _).eqSymm).eqTrans (congrAdd (.eqRefl _) pp0.eqSymm)) (.andI ?_ ?_)
     · exact le_congr (congrMul (congrSg ee.eqSymm) (congrPw (.eqRefl _) ee.eqSymm)) (.eqRefl _)
         (le_trans I1.wk (le_succ_self N))
@@ -268,51 +243,42 @@ section Psi
 
 variable (w : PTm 2)
 
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (lamB ellB Lam Lw inst2_lam inst2_ell congrPpI)
-open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sum_ext shift_pos val_big)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (lamB ellB Lam Lw inst2_lam congrPpI)
+open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sum_ext val_big)
+open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (ell_at lw_ext)
+
+private theorem lam_at (q m y : PTm n) :
+    Γ ⊢[PRAAx] inst2 (lamB w) q (pairT m y) ≐ (isP q * ppI q m) * inst2 w q y := by
+  rw [inst2_lam]
+  exact congrMul (congrMul (.eqRefl _) (congrPpI (.eqRefl _) (fst_pair _ _))) (congrInst2 w (.eqRefl _) (snd_pair _ _))
 
 /-- `thm:lcm-quotient`, `L_w` form: `L_w(lcm(1, …, N+1)) = L_w(lcm(1, …, N)) + Λ_w(N + 1)`. -/
 theorem lw_lcmu_succ (N y : PTm n) :
     Γ ⊢[PRAAx] Lw w (lcmu (succ N)) y ≐ Lw w (lcmu N) y + Lam w (succ N) y := by
   have dv := lcmu_dvd (Γ := Γ) N
   have L1 := lcmu_pos (Γ := Γ) (succ N)
-  have le1 : Γ ⊢[PRAAx] le (succ (lcmu N)) (succ (lcmu (succ N))) :=
-    Order.succ_le_succ (dvd_le' (lcmu_pos N) (Prf.andE₁ dv) L1)
-  have le2 : Γ ⊢[PRAAx] le (succ (succ N)) (succ (lcmu (succ N))) :=
-    Order.succ_le_succ (dvd_le' (Common.succ_pos _) (Prf.andE₂ dv) L1)
+  have le1 := Order.succ_le_succ (dvd_le' (lcmu_pos N) dv.andE₁ L1)
+  have le2 := Order.succ_le_succ (dvd_le' (Common.succ_pos _) dv.andE₂ L1)
   have hs1 : Syn.shift (lcmu (succ N)) = lcmu (succ (Syn.shift N)) := by simp [Syn.shift]
   have hs2 : Syn.shift (lcmu N) = lcmu (Syn.shift N) := by simp [Syn.shift]
   have hs3 : Syn.shift (succ N) = succ (Syn.shift N) := by simp [Syn.shift]
-  have hL : Γ.map Fm.shift ⊢[PRAAx] lcmu (Syn.shift N) ≐ succ (pred (lcmu (Syn.shift N))) := lcmu_pos _
-  have hS : Γ.map Fm.shift ⊢[PRAAx] succ (Syn.shift N) ≐ succ (pred (succ (Syn.shift N))) :=
-    Common.succ_pos _
   have a := sum_add2 (Γ := Γ) (ellB w) (lamB w) (ellB w) (K := succ (lcmu (succ N))) (x := pairT (lcmu N) y)
     (x' := pairT (succ N) y) (z := pairT (lcmu (succ N)) y) (.allI (.impI (by
-      simp only [shift_pairT]
-      rw [inst2_ell, inst2_ell, inst2_lam, hs1, hs2, hs3]
-      refine (congrMul (congrMul (.eqRefl _) (congrVal (.eqRefl _) (fst_pair _ _))) (congrInst2 w (.eqRefl _) (snd_pair _ _))).eqTrans
-        (.eqTrans ?_ (congrAdd
-          (congrMul (congrMul (.eqRefl _) (congrVal (.eqRefl _) (fst_pair _ _))) (congrInst2 w (.eqRefl _) (snd_pair _ _)))
-          (congrMul (congrMul (.eqRefl _) (congrPpI (.eqRefl _) (fst_pair _ _))) (congrInst2 w (.eqRefl _) (snd_pair _ _)))).eqSymm)
+      simp only [shift_pairT, hs1, hs2, hs3]
+      refine (ell_at w _ _ _).eqTrans (.eqTrans ?_ (congrAdd (ell_at w _ _ _).eqSymm (lam_at w _ _ _).eqSymm))
       refine .orE (Valuation.isP_01 (var 0)) ?_ ?_
       · exact (zero_mul_l (zero_mul_l Prf.hyp0 _) _).eqTrans ((congrAdd (zero_mul_l (zero_mul_l Prf.hyp0 _) _)
           (zero_mul_l (zero_mul_l Prf.hyp0 _) _)).eqTrans (add_zero _)).eqSymm
       · refine (congrMul (congrMul (.eqRefl _) (val_lcmu_succ (Valuation.prime_of_isP Prf.hyp0) _)) (.eqRefl _)).eqTrans ?_
         ipra_ring)))
-  have c1 : Γ ⊢[PRAAx] ap2 (sumF (ellB w)) (succ (lcmu (succ N))) (pairT (lcmu N) y) ≐ Lw w (lcmu N) y := by
-    refine sum_ext (ellB w) (fun Δ q hs hl => ?_) le1
-    rw [shift_pairT, inst2_ell, hs2]
-    rw [hs2] at hl
-    refine (congrMul (congrMul (.eqRefl _) (congrVal (.eqRefl _) (fst_pair _ _))) (.eqRefl _)).eqTrans ?_
-    exact zero_mul_l (mul_eq_zero_of_right (val_big (hL.weaken hs) hl)) _
   have c2 : Γ ⊢[PRAAx] ap2 (sumF (lamB w)) (succ (lcmu (succ N))) (pairT (succ N) y) ≐ Lam w (succ N) y := by
-    refine sum_ext (lamB w) (fun Δ q hs hl => ?_) le2
-    rw [shift_pairT, inst2_lam, hs3]
+    refine sum_ext (lamB w) (fun _ _ _ hl => ?_) le2
+    rw [shift_pairT, hs3]
     rw [hs3] at hl
-    refine (congrMul (congrMul (.eqRefl _) (congrPpI (.eqRefl _) (fst_pair _ _))) (.eqRefl _)).eqTrans ?_
-    exact zero_mul_l ((congrMul (.eqRefl _) (zero_mul_l ((congrSg (val_big (hS.weaken hs) hl)).eqTrans sg_zero) _)).eqTrans
-      (mul_zero _)) _
-  exact a.eqTrans (congrAdd c1 c2)
+    have v0 := val_big (Common.succ_pos _) hl
+    exact (lam_at w _ _ _).eqTrans
+      (mul_eq_zero_of_left (mul_eq_zero_of_right (mul_eq_zero_of_left ((congrSg v0).eqTrans sg_zero))))
+  exact a.eqTrans (congrAdd (lw_ext w (lcmu_pos N) le1) c2)
 
 /-- `Λ_w(n)`, over `0 = n`, `1 = y`. -/
 abbrev LamB : PTm 2 := ap2 (sumF (lamB w)) (succ (var 0)) (pairT (var 0) (var 1))
