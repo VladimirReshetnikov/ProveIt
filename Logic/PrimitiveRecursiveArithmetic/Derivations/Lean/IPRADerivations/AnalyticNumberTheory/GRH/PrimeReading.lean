@@ -39,25 +39,20 @@ variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
 /-- `allTo_{i < J} body(i) ≤ 1`. -/
 theorem every_le_one {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k) (J : PTm k) :
     Γ ⊢[PRAAx] le (aggAt .everyBit body J w) (succ zero) := by
-  let ws : Fin ctx.length → PTm (k + 1) := fun l => Syn.shift (w l)
-  let P : Fm PTm (k + 1) := le (aggAt .everyBit body (var 0) ws) (succ zero)
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, subst_aggAt, subst_le, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    exact le_congr (agg_zero_everyBit body w).eqSymm (.eqRefl _) (le_refl _)
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Syn.shift J) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, subst_aggAt, subst_le, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    have ih : (lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        le (aggAt .everyBit body (var 0) ws) (succ zero) := Prf.hyp1
-    exact le_congr (agg_all_succ body (var 0) ws).eqSymm (one_mul _)
-      (Common.mul_le_mul ih (Common.sg_le_one _))
-  have h := qfIndUpTo J (P := P) trivial base step
-  simp only [P, ws, subst_aggAt, subst_le, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
-  exact h
+  let I : Fm PTm ((k + 1) + 1) := le (var 0) (succ zero)
+  have h := agg_mul_ind (Γ := Γ) .everyBit body w J
+    (sg (bodyAt body (var 0) (fun i => Syn.shift (w i)))) (agg_zero_everyBit body w)
+    (agg_all_succ body (var 0) _) I (le_QF _ _)
+    (by
+      simp only [I, subst_le, Syn.subst_var, Syn.up_zero, ConciseIPRA.PTm.subst_succ,
+        ConciseIPRA.PTm.subst_zero, Syn.inst_zero]
+      exact le_refl _)
+    (by
+      simp only [I, subst_le, Syn.subst_var, Syn.up_zero, ConciseIPRA.PTm.subst_succ,
+        ConciseIPRA.PTm.subst_zero, Syn.inst_zero]
+      exact le_congr (.eqRefl _) (one_mul _) (Common.mul_le_mul Prf.hyp1 (Common.sg_le_one _)))
+  simpa only [I, subst_le, Syn.subst_var, Syn.up_zero, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero, Syn.inst_zero] using h
 
 /-- Each factor of a positive product is positive. -/
 theorem one_le_left {x y : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (x * y)) : Γ ⊢[PRAAx] le (succ zero) x :=

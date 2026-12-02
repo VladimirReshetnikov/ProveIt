@@ -111,28 +111,21 @@ theorem all_intro {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
     (hf : (lt (var 0) (Syn.shift J) :: Γ.map Fm.shift) ⊢[PRAAx]
       le (succ zero) (bodyAt body (var 0) (fun l => Syn.shift (w l)))) :
     Γ ⊢[PRAAx] aggAt .everyBit body J w ≐ succ zero := by
-  let ws : Fin ctx.length → PTm (k + 1) := fun l => Syn.shift (w l)
-  let P : Fm PTm (k + 1) := aggAt .everyBit body (var 0) ws ≐ succ zero
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, subst_aggAt, Fm.subst_eq, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    exact agg_zero_everyBit body w
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Syn.shift J) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, subst_aggAt, Fm.subst_eq, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    have ih : (lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        aggAt .everyBit body (var 0) ws ≐ succ zero := Prf.hyp1
-    have hb : (lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        le (succ zero) (bodyAt body (var 0) ws) :=
-      hf.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))
-    exact (agg_all_succ body (var 0) ws).eqTrans
-      ((congrMul ih (sg_of_pos hb)).eqTrans (one_mul _))
-  have h := qfIndUpTo J (P := P) trivial base step
-  simp only [P, ws, subst_aggAt, Fm.subst_eq, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
-  exact h
+  let I : Fm PTm ((k + 1) + 1) := var 0 ≐ succ zero
+  have h := agg_mul_ind (Γ := Γ) .everyBit body w J
+    (sg (bodyAt body (var 0) (fun i => Syn.shift (w i)))) (agg_zero_everyBit body w)
+    (agg_all_succ body (var 0) _) I trivial
+    (by
+      simp only [I, Fm.subst_eq, Syn.subst_var, Syn.up_zero, ConciseIPRA.PTm.subst_succ,
+        ConciseIPRA.PTm.subst_zero, Syn.inst_zero]
+      exact .eqRefl _)
+    (by
+      simp only [I, Fm.subst_eq, Syn.subst_var, Syn.up_zero, ConciseIPRA.PTm.subst_succ,
+        ConciseIPRA.PTm.subst_zero, Syn.inst_zero]
+      exact (congrMul Prf.hyp1 (sg_of_pos (hf.weaken
+        (List.cons_subset_cons _ (List.subset_cons_self _ _))))).eqTrans (one_mul _))
+  simpa only [I, Fm.subst_eq, Syn.subst_var, Syn.up_zero, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero, Syn.inst_zero] using h
 
 /-! ## `anyTo` -/
 

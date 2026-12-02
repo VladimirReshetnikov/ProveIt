@@ -41,6 +41,32 @@ theorem subst_cases_app {L m : Nat} (σ : Fin k → PTm m) (P : PR (L + 1)) (j :
 
 /-! ## Products of bounded factors -/
 
+/-- Induction for a multiplicative aggregate, with accumulator first and counter second. -/
+theorem agg_mul_ind (kind : Aggregate) {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k)
+    (N : PTm k) (factor : PTm (k + 1))
+    (zeroEq : Γ ⊢[PRAAx] aggAt kind body zero w ≐ succ zero)
+    (stepEq : let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
+      Γ.map Fm.shift ⊢[PRAAx] aggAt kind body (succ (var 0)) ws ≐ aggAt kind body (var 0) ws * factor)
+    (I : Fm PTm ((k + 1) + 1)) (hI : I.QF)
+    (base : Γ ⊢[PRAAx] (I.subst (Syn.up (Syn.inst zero))).subst (Syn.inst (succ zero)))
+    (step :
+      let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
+      let a := aggAt kind body (var 0) ws
+      (lt (var 0) (Syn.shift N) :: I.subst (Syn.inst a) :: Γ.map Fm.shift) ⊢[PRAAx]
+        (I.subst (Syn.up (Syn.repl (succ (var 0))))).subst (Syn.inst (a * factor))) :
+    Γ ⊢[PRAAx] (I.subst (Syn.up (Syn.inst N))).subst (Syn.inst (aggAt kind body N w)) := by
+  let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
+  let a := aggAt kind body (var 0) ws
+  let P := I.subst (Syn.inst a)
+  suffices h : Γ ⊢[PRAAx] P.subst (Syn.inst N) by
+    simpa only [P, a, ws, Fm.subst_inst, subst_aggAt, Syn.subst_var, Syn.inst_zero,
+      Syn.subst_inst_shift] using h
+  refine qfIndUpTo (P := P) N (ClockedDescent.subst_QF' hI _) ?_ ?_
+  · simp only [P, a, ws, Fm.subst_inst, subst_aggAt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+    exact Prf.eqSubst1 _ zeroEq.eqSymm base
+  · simp only [P, a, ws, Fm.subst_inst, subst_aggAt, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+    exact .impI (Prf.eqSubst1 _ stepEq.wk.wk.eqSymm step)
+
 /-- Induct on a compiled product with the accumulator in variable `0` and counter in variable `1`. -/
 theorem agg_prod_ind {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k)
     (N : PTm k) (I : Fm PTm ((k + 1) + 1)) (hI : I.QF)
@@ -50,18 +76,9 @@ theorem agg_prod_ind {name : String} (body : E (name :: ctx)) (w : Fin ctx.lengt
       let a := aggAt .product body (var 0) ws
       (lt (var 0) (Syn.shift N) :: I.subst (Syn.inst a) :: Γ.map Fm.shift) ⊢[PRAAx]
         (I.subst (Syn.up (Syn.repl (succ (var 0))))).subst (Syn.inst (a * bodyAt body (var 0) ws))) :
-    Γ ⊢[PRAAx] (I.subst (Syn.up (Syn.inst N))).subst (Syn.inst (aggAt .product body N w)) := by
-  let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
-  let a := aggAt .product body (var 0) ws
-  let P := I.subst (Syn.inst a)
-  suffices h : Γ ⊢[PRAAx] P.subst (Syn.inst N) by
-    simpa only [P, a, ws, Fm.subst_inst, subst_aggAt, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using h
-  refine qfIndUpTo (P := P) N (ClockedDescent.subst_QF' hI _) ?_ ?_
-  · simp only [P, a, ws, Fm.subst_inst, subst_aggAt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    exact Prf.eqSubst1 _ (agg_zero_product body w).eqSymm base
-  · simp only [P, a, ws, Fm.subst_inst, subst_aggAt, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    exact .impI (Prf.eqSubst1 _ (agg_prod_succ body (var 0) ws).eqSymm step)
+    Γ ⊢[PRAAx] (I.subst (Syn.up (Syn.inst N))).subst (Syn.inst (aggAt .product body N w)) :=
+  agg_mul_ind .product body w N (bodyAt body (var 0) (fun i => Syn.shift (w i)))
+    (agg_zero_product body w) (agg_prod_succ body (var 0) _) I hI base step
 
 /-- A compiled product over `N` indices with every factor at most `C` is at most `C^N`. -/
 theorem agg_prod_le {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k)
