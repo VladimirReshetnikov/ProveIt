@@ -64,11 +64,8 @@ theorem dl_pt (e k s : PTm n) :
 theorem dB_zero {e k s : PTm n} (he : Γ ⊢[PRAAx] lt e (succ k)) (hks : Γ ⊢[PRAAx] lt k s) :
     Γ ⊢[PRAAx] inst2 (dB dvdB) e (pairT s k) ≐ zero := by
   rw [inst2_dB]
-  have hne : Γ ⊢[PRAAx] neg (s ≐ e) := by
-    refine .impI ?_
-    have h1 : ((s ≐ e) :: Γ) ⊢[PRAAx] le (succ k) e := le_congr (.eqRefl _) Prf.hyp0 (hks.wk (ψ := s ≐ e))
-    exact lt_irrefl e _ (le_trans (he.wk (ψ := s ≐ e)) h1)
-  exact zero_mul_l ((congrEqb' (fst_pair _ _) (.eqRefl _)).eqTrans (eqb_of_ne hne)) _
+  exact zero_mul_l ((congrEqb' (fst_pair _ _) (.eqRefl _)).eqTrans
+    (eqb_zero_of_gt (lt_of_lt_of_le he hks))) _
 
 /-- `(δ_s * 𝟏)(k) = [s ∣ k]` for `k, s ≥ 1`. -/
 theorem ind_conv {k s : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hs : Γ ⊢[PRAAx] s ≐ succ (pred s)) :
@@ -82,16 +79,7 @@ theorem ind_conv {k s : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hs : Γ
   · have sd := sum_delta (Γ := lt s (succ k) :: Γ) dvdB (N := succ k) (c := s) (x := k) Prf.hyp0
     rw [inst2_dvdB] at sd
     exact sd.eqTrans ((congrMul (sg_pos (hs.wk (ψ := lt s (succ k)))) (.eqRefl _)).eqTrans (one_mul _))
-  · -- `k < s`: both sides vanish
-    have hlt : (le (succ k) s :: Γ) ⊢[PRAAx] lt k s := Prf.hyp0
-    refine Prf.eqTrans ?_ (eqb_rem_big (hk.wk (ψ := le (succ k) s)) hlt).eqSymm
-    have hs' : Syn.shift (succ k) = succ (Syn.shift k) := by simp [Syn.shift]
-    have hlt' : ((le (succ k) s :: Γ).map Fm.shift) ⊢[PRAAx] lt (Syn.shift k) (Syn.shift s) := by
-      simpa [Fm.shift, Syn.shift] using hlt.shift
-    refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [hs']
-    exact dB_zero Prf.hyp0 hlt'.wk
+  · exact (sum_delta_zero dvdB Prf.hyp0).eqTrans (eqb_rem_big hk.wk Prf.hyp0).eqSymm
 
 /-! ## The coefficient of `y_r` -/
 
@@ -117,22 +105,17 @@ theorem cong_pt (a : PTm 2) {d r s : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred
 /-- `Σ_{d ∣ r} [s ∣ d] μ⁺(r/d) = [r = s] + Σ_{d ∣ r} [s ∣ d] μ⁻(r/d)` for `r, s ≥ 1`. -/
 theorem coef {r s : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r)) (hs : Γ ⊢[PRAAx] s ≐ succ (pred s)) :
     Γ ⊢[PRAAx] conv hS aPB r s ≐ eqb r s + conv hS aNB r s := by
-  have cP : Γ ⊢[PRAAx] conv aPB hS r s ≐ conv aPB (cvF dlt one) r s := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  have c (a : PTm 2) : Γ ⊢[PRAAx] conv hS a r s ≐ conv a (cvF dlt one) r s := by
+    refine (conv_comm hS a hr).eqTrans (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
     rw [shift_pairT]
-    exact cong_pt aPB (shift_pos hr).wk (shift_pos hs).wk
-  have cN : Γ ⊢[PRAAx] conv aNB hS r s ≐ conv aNB (cvF dlt one) r s := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT]
-    exact cong_pt aNB (shift_pos hr).wk (shift_pos hs).wk
+    exact cong_pt a (shift_pos hr).wk (shift_pos hs).wk
   have p : Γ ⊢[PRAAx] conv aPB (cvF dlt one) r s ≐ sg r * eqb r s + conv aNB (cvF dlt one) r s := by
     have p := pt_n (Γ := Γ) dlt r s
     rw [inst2_cvF, inst2_cvF, inst2_gS, inst2_dlt] at p
     exact p
   have p' : Γ ⊢[PRAAx] conv aPB (cvF dlt one) r s ≐ eqb r s + conv aNB (cvF dlt one) r s :=
     p.eqTrans (congrAdd ((congrMul (sg_pos hr) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _))
-  exact (conv_comm hS aPB hr).eqTrans (cP.eqTrans (p'.eqTrans
-    (congrAdd (.eqRefl _) (cN.eqSymm.eqTrans (conv_comm hS aNB hr).eqSymm))))
+  exact (c aPB).eqTrans (p'.eqTrans (congrAdd (.eqRefl _) (c aNB).eqSymm))
 
 /-- For `1 ≤ r ≤ Z` the divisors `d` of `r` lie below `r + 1`: the range `d ≤ Z` may be cut. -/
 theorem cut (a : PTm 2) {r Z s : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r)) (hrZ : Γ ⊢[PRAAx] lt r (succ Z)) :
