@@ -60,8 +60,11 @@ def gaSPosB (fp fm gp gm : PTm 2) : PTm 2 := addBody (gaMulB fp gp) (gaMulB fm g
 /-- The negative part `f⁺ ∗ g⁻ + f⁻ ∗ g⁺` of the signed product, read at `gaPar q u v`. -/
 def gaSNegB (fp fm gp gm : PTm 2) : PTm 2 := addBody (gaMulB fp gm) (gaMulB fm gp)
 
+/-- The positive part of subtracting a signed body from a nonnegative body. -/
+def gaSubPosB (a xm : PTm 2) : PTm 2 := addBody (FactorialLambda.fB a) (FactorialLambda.sB xm)
+
 /-- The positive part `e + X⁻` of `e − X`, read at `⟨q, w⟩`: `e` reads `q`, `X⁻` reads `w`. -/
-def gaSubPB (xm : PTm 2) : PTm 2 := addBody (FactorialLambda.fB gaIdB) (FactorialLambda.sB xm)
+def gaSubPB (xm : PTm 2) : PTm 2 := gaSubPosB gaIdB xm
 
 /-- The negative part `X⁺` of `e − X`, read at `⟨q, w⟩`. -/
 def gaSubNB (xp : PTm 2) : PTm 2 := FactorialLambda.sB xp
@@ -86,12 +89,13 @@ theorem inst2_gaSNegB (fp fm gp gm : PTm 2) (c P : PTm k) :
     inst2 (gaSNegB fp fm gp gm) c P = inst2 (gaMulB fp gm) c P + inst2 (gaMulB fm gp) c P :=
   inst2_gaSPosB fp fm gm gp c P
 
+theorem inst2_gaSubPosB (a xm : PTm 2) (c z : PTm k) :
+    inst2 (gaSubPosB a xm) c z = inst2 a c (fstT z) + inst2 xm c (sndT z) := by
+  rw [gaSubPosB, inst2_addBody, FactorialLambda.inst2_fB, FactorialLambda.inst2_sB]
+
 theorem inst2_gaSubPB (xm : PTm 2) (c z : PTm k) :
-    inst2 (gaSubPB xm) c z = inst2 gaIdB c (fstT z) + inst2 xm c (sndT z) := by
-  rw [show inst2 (gaSubPB xm) c z =
-      inst2 (FactorialLambda.fB gaIdB) c z + inst2 (FactorialLambda.sB xm) c z from
-    inst2_addBody (FactorialLambda.fB gaIdB) (FactorialLambda.sB xm) c z,
-    FactorialLambda.inst2_fB, FactorialLambda.inst2_sB]
+    inst2 (gaSubPB xm) c z = inst2 gaIdB c (fstT z) + inst2 xm c (sndT z) :=
+  inst2_gaSubPosB gaIdB xm c z
 
 theorem inst2_gaSubNB (xp : PTm 2) (c z : PTm k) : inst2 (gaSubNB xp) c z = inst2 xp c (sndT z) :=
   FactorialLambda.inst2_sB xp c z
@@ -112,11 +116,15 @@ theorem inst2_gasRowNB (fp fm gp gm : PTm 2) (i z : PTm k) :
     inst2 (gasRowNB fp fm gp gm) i z = inst2 (rowB (gaRowB fp gm)) i z + inst2 (rowB (gaRowB fm gp)) i z :=
   inst2_gasRowPB fp fm gm gp i z
 
+theorem ga_sub_pos_body_at (a xm : PTm 2) (c u w : PTm k) :
+    Γ ⊢[PRAAx] inst2 (gaSubPosB a xm) c (pairT u w) ≐ inst2 a c u + inst2 xm c w := by
+  rw [inst2_gaSubPosB]
+  exact congrAdd (congrInst2 a (.eqRefl _) (fst_pair _ _)) (congrInst2 xm (.eqRefl _) (snd_pair _ _))
+
 /-- `(e − X)⁺(c) = e(c) + X⁻(c)` at `⟨q, w⟩`. -/
 theorem ga_sub_pos_at (xm : PTm 2) (c q w : PTm k) :
-    Γ ⊢[PRAAx] inst2 (gaSubPB xm) c (pairT q w) ≐ inst2 gaIdB c q + inst2 xm c w := by
-  rw [inst2_gaSubPB]
-  exact congrAdd (congrInst2 gaIdB (.eqRefl _) (fst_pair _ _)) (congrInst2 xm (.eqRefl _) (snd_pair _ _))
+    Γ ⊢[PRAAx] inst2 (gaSubPB xm) c (pairT q w) ≐ inst2 gaIdB c q + inst2 xm c w :=
+  ga_sub_pos_body_at gaIdB xm c q w
 
 /-- `(e − X)⁻(c) = X⁺(c)` at `⟨q, w⟩`. -/
 theorem ga_sub_neg_at (xp : PTm 2) (c q w : PTm k) :

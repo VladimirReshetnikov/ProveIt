@@ -84,9 +84,7 @@ theorem inst2_gaEvB (f w : PTm 2) (c z : PTm k) :
     inst2 (gaEvB f w) c z = inst2 f c (fstT z) * inst2 w c (sndT z) := by
   have e : inst2 (gaEvB f w) c z =
       inst2 (FactorialLambda.fB f) c z * inst2 (FactorialLambda.sB w) c z := by
-    first
-    | (simp only [gaEvB, inst2, PTm.subst_mul]; done)
-    | (simp [gaEvB, inst2]; done)
+    simp only [gaEvB, inst2, PTm.subst_mul]
   rw [e, FactorialLambda.inst2_fB, FactorialLambda.inst2_sB]
 
 theorem inst2_gaEvPB (fp fm χp χm : PTm 2) (c z : PTm k) :
@@ -100,11 +98,9 @@ theorem inst2_gaEvMB (fp fm χp χm : PTm 2) (c z : PTm k) :
 theorem inst3_gaWPairB (f g w : PTm 2) (x y z : PTm k) :
     inst3 (gaWPairB f g w) x y z = (inst2 f x (fstT (sndT z)) * inst2 g y (fstT (sndT (sndT z)))) *
       inst2 w (rem (x * y) (fstT z)) (sndT (sndT (sndT z))) := by
-  first
-  | (simp only [inst3, gaWPairB, PTm.subst_mul, rem, subst_ap2, subst_fstT, subst_sndT, subst_inst2,
-      Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-      Matrix.tail_cons]; done)
-  | (simp [inst3, gaWPairB]; done)
+  simp only [inst3, gaWPairB, PTm.subst_mul, rem, subst_ap2, subst_fstT, subst_sndT, subst_inst2,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
+    Matrix.tail_cons]
 
 theorem gev_inst2_zero (c u : PTm k) : inst2 (zero : PTm 2) c u = zero := by simp [inst2]
 
@@ -115,6 +111,14 @@ theorem gev_ev_at (f w : PTm 2) (c u t : PTm k) :
     Γ ⊢[PRAAx] inst2 (gaEvB f w) c (pairT u t) ≐ inst2 f c u * inst2 w c t := by
   rw [inst2_gaEvB]
   exact congrMul (congrInst2 f (.eqRefl _) (fst_pair u t)) (congrInst2 w (.eqRefl _) (snd_pair u t))
+
+/-- Move the scale of a coefficient outside its character evaluation. -/
+theorem gev_ev_scale (f w : PTm 2) (i c u t : PTm k) :
+    Γ ⊢[PRAAx] inst2 (gaEvB (Foundations.EigenvalueBound.mB f) w) i (pairT (pairT c u) t) ≐
+      c * inst2 (gaEvB f w) i (pairT u t) :=
+  (gev_ev_at (Foundations.EigenvalueBound.mB f) w i (pairT c u) t).eqTrans
+    ((congrMul (Foundations.EigenvalueBound.mB_at f i c u) (.eqRefl _)).eqTrans
+      ((mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) (gev_ev_at f w i u t).eqSymm)))
 
 theorem gev_ev_zero (w : PTm 2) (c u t : PTm k) :
     Γ ⊢[PRAAx] inst2 (gaEvB (zero : PTm 2) w) c (pairT u t) ≐ zero := by
@@ -216,11 +220,7 @@ theorem ga_weighted_mass (f g w : PTm 2) {q u v t : PTm k} (hq : Γ ⊢[PRAAx] l
 /-! ## Target 1, specialized: a multiplicative weight factors the double sum -/
 
 /-- `Syn.shift (var 0) = var 1`. -/
-theorem gev_sh_var0 : (Syn.shift (var 0 : PTm (k + 1)) : PTm (k + 1 + 1)) = var 1 := by
-  first
-  | rfl
-  | (simp only [Syn.shift_var, Fin.succ_zero_eq_one]; done)
-  | (simp [Syn.shift]; done)
+theorem gev_sh_var0 : (Syn.shift (var 0 : PTm (k + 1)) : PTm (k + 1 + 1)) = var 1 := rfl
 
 /-- The separation hypothesis `w(x y mod q) = a(x) b(y) + a'(x) b'(y)` (`x, y < q`), read with `x` the
 variable of the outer binder. -/
@@ -335,43 +335,46 @@ theorem ga_eval_unit_neg (χp χm : PTm 2) {q t : PTm k} (hq : Γ ⊢[PRAAx] le 
 
 /-! ## Target 5: the difference `e − X` -/
 
+/-- Distribute the evaluation of the residual between its first body and the swapped parts of `X`. -/
+theorem gev_residual_at (a xp xm P Q : PTm 2) (c u w t : PTm k) :
+    Γ ⊢[PRAAx] inst2 (gaEvPB (gaSubPosB a xm) (gaSubNB xp) P Q) c (pairT (pairT u w) t) ≐
+      inst2 (gaEvB a P) c (pairT u t) + inst2 (gaEvMB xp xm P Q) c (pairT w t) := by
+  rw [inst2_gaEvPB, inst2_gaEvMB]
+  have readP := (gev_ev_at (Γ := Γ) (gaSubPosB a xm) P c (pairT u w) t).eqTrans
+    (congrMul (ga_sub_pos_body_at a xm c u w) (.eqRefl _))
+  have readQ := (gev_ev_at (Γ := Γ) (gaSubNB xp) Q c (pairT u w) t).eqTrans
+    (congrMul (ga_sub_neg_at xp c u w) (.eqRefl _))
+  exact (congrAdd readP readQ).eqTrans ((gev_ring_sub _ _ _ _ _).eqTrans
+    (congrAdd (gev_ev_at a P c u t) (congrAdd (gev_ev_at xp Q c w t) (gev_ev_at xm P c w t))).eqSymm)
+
 /-- One term of an evaluation of `e − X`: `(e + X⁻) P + X⁺ Q = e P + (X⁺ Q + X⁻ P)`. -/
 theorem gev_sub_term (xp xm P Q : PTm 2) (c q w t : PTm k) :
     Γ ⊢[PRAAx] inst2 (addBody (gaEvB (gaSubPB xm) P) (gaEvB (gaSubNB xp) Q)) c (pairT (pairT q w) t) ≐
-      inst2 (gaEvB gaIdB P) c (pairT q t) + inst2 (addBody (gaEvB xp Q) (gaEvB xm P)) c (pairT w t) := by
-  rw [inst2_addBody, inst2_addBody]
-  have hL : Γ ⊢[PRAAx] inst2 (gaEvB (gaSubPB xm) P) c (pairT (pairT q w) t) +
-        inst2 (gaEvB (gaSubNB xp) Q) c (pairT (pairT q w) t) ≐
-      (inst2 gaIdB c q + inst2 xm c w) * inst2 P c t + inst2 xp c w * inst2 Q c t :=
-    congrAdd ((gev_ev_at (gaSubPB xm) P c (pairT q w) t).eqTrans (congrMul (ga_sub_pos_at xm c q w) (.eqRefl _)))
-      ((gev_ev_at (gaSubNB xp) Q c (pairT q w) t).eqTrans (congrMul (ga_sub_neg_at xp c q w) (.eqRefl _)))
-  have hR : Γ ⊢[PRAAx] inst2 (gaEvB gaIdB P) c (pairT q t) +
-        (inst2 (gaEvB xp Q) c (pairT w t) + inst2 (gaEvB xm P) c (pairT w t)) ≐
-      inst2 gaIdB c q * inst2 P c t + (inst2 xp c w * inst2 Q c t + inst2 xm c w * inst2 P c t) :=
-    congrAdd (gev_ev_at gaIdB P c q t) (congrAdd (gev_ev_at xp Q c w t) (gev_ev_at xm P c w t))
-  exact hL.eqTrans ((gev_ring_sub (inst2 gaIdB c q) (inst2 xm c w) (inst2 P c t) (inst2 xp c w)
-    (inst2 Q c t)).eqTrans hR.eqSymm)
+      inst2 (gaEvB gaIdB P) c (pairT q t) + inst2 (addBody (gaEvB xp Q) (gaEvB xm P)) c (pairT w t) :=
+  gev_residual_at gaIdB xp xm P Q c q w t
 
-private theorem gev_eval_sub (xp xm P Q : PTm 2) {q w t value : PTm k}
-    (hq : Γ ⊢[PRAAx] le (succ zero) q)
-    (hw : Γ ⊢[PRAAx] inst2 P (rem (succ zero) q) t ≐ value) :
-    Γ ⊢[PRAAx] evP (gaSubPB xm) (gaSubNB xp) P Q q (pairT q w) t ≐ value + evM xp xm P Q q w t := by
-  refine (FactorialLambda.sum_add2 (gaEvB gaIdB P) (gaEvMB xp xm P Q) (gaEvPB (gaSubPB xm) (gaSubNB xp) P Q)
-    (.allI (.impI ?_))).eqTrans (congrAdd (gev_unit_mass P hq hw) (.eqRefl _))
+/-- Sum the residual evaluation with the first body and `X` in their own environments. -/
+theorem gev_residual_sum (a xp xm P Q : PTm 2) (q u w t : PTm k) {value : PTm k}
+    (ha : Γ ⊢[PRAAx] ap2 (sumF (gaEvB a P)) q (pairT u t) ≐ value) :
+    Γ ⊢[PRAAx] evP (gaSubPosB a xm) (gaSubNB xp) P Q q (pairT u w) t ≐
+      value + evM xp xm P Q q w t := by
+  refine (FactorialLambda.sum_add2 (gaEvB a P) (gaEvMB xp xm P Q)
+    (gaEvPB (gaSubPosB a xm) (gaSubNB xp) P Q) (.allI (.impI ?_))).eqTrans
+      (congrAdd ha (.eqRefl _))
   simp only [shift_pairT]
-  exact gev_sub_term xp xm P Q (var 0) (Syn.shift q) (Syn.shift w) (Syn.shift t)
+  exact gev_residual_at a xp xm P Q (var 0) (Syn.shift u) (Syn.shift w) (Syn.shift t)
 
 /-- Target 5, positive part: `evP(e − X) = 1 + evM X`, for `X = (X⁺, X⁻)` with parameter `w`. -/
 theorem ga_eval_sub_pos (xp xm χp χm : PTm 2) {q w t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
     (h1P : Γ ⊢[PRAAx] inst2 χp (rem (succ zero) q) t ≐ succ zero) :
     Γ ⊢[PRAAx] evP (gaSubPB xm) (gaSubNB xp) χp χm q (pairT q w) t ≐ succ zero + evM xp xm χp χm q w t :=
-  gev_eval_sub xp xm χp χm hq h1P
+  gev_residual_sum gaIdB xp xm χp χm q q w t (gev_unit_mass χp hq h1P)
 
 /-- Target 5, negative part: `evM(e − X) = evP X`. -/
 theorem ga_eval_sub_neg (xp xm χp χm : PTm 2) {q w t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
     (h1M : Γ ⊢[PRAAx] inst2 χm (rem (succ zero) q) t ≐ zero) :
     Γ ⊢[PRAAx] evM (gaSubPB xm) (gaSubNB xp) χp χm q (pairT q w) t ≐ evP xp xm χp χm q w t :=
-  (gev_eval_sub xp xm χm χp hq h1M).eqTrans (zero_add _)
+  (gev_residual_sum gaIdB xp xm χm χp q q w t (gev_unit_mass χm hq h1M)).eqTrans (zero_add _)
 
 /-! ## Target 4: the evaluation is bounded by the norm -/
 

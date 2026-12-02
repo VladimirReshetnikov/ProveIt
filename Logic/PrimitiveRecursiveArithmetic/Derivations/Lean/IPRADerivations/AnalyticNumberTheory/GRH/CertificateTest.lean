@@ -72,26 +72,24 @@ theorem cert_test {D R Vn Un E c : PTm k} (hV : Γ ⊢[PRAAx] le (succ zero) Vn)
 (`EigenvalueBound.mB gaIdB`), `X⁻` reads `w`. The negative part is `gaSubNB X⁺`, read at the same
 parameter. -/
 def gaSubScPB (xm : PTm 2) : PTm 2 :=
-  addBody (FactorialLambda.fB (Foundations.EigenvalueBound.mB gaIdB)) (FactorialLambda.sB xm)
+  gaSubPosB (Foundations.EigenvalueBound.mB gaIdB) xm
 
 theorem inst2_gaSubScPB (xm : PTm 2) (i z : PTm k) :
     inst2 (gaSubScPB xm) i z =
-      inst2 (Foundations.EigenvalueBound.mB gaIdB) i (fstT z) + inst2 xm i (sndT z) := by
-  rw [gaSubScPB, inst2_addBody, FactorialLambda.inst2_fB, FactorialLambda.inst2_sB]
+      inst2 (Foundations.EigenvalueBound.mB gaIdB) i (fstT z) + inst2 xm i (sndT z) :=
+  inst2_gaSubPosB (Foundations.EigenvalueBound.mB gaIdB) xm i z
 
 /-- `(c · e − X)⁺(i) = c · e(i) + X⁻(i)` at `⟨⟨c, q⟩, w⟩`. -/
 theorem ga_subsc_pos_at (xm : PTm 2) (i c q w : PTm k) :
-    Γ ⊢[PRAAx] inst2 (gaSubScPB xm) i (pairT (pairT c q) w) ≐ c * inst2 gaIdB i q + inst2 xm i w := by
-  rw [inst2_gaSubScPB]
-  exact congrAdd
-    ((congrInst2 (Foundations.EigenvalueBound.mB gaIdB) (.eqRefl _) (fst_pair _ _)).eqTrans
-      (Foundations.EigenvalueBound.mB_at gaIdB i c q))
-    (congrInst2 xm (.eqRefl _) (snd_pair _ _))
+    Γ ⊢[PRAAx] inst2 (gaSubScPB xm) i (pairT (pairT c q) w) ≐ c * inst2 gaIdB i q + inst2 xm i w :=
+  (ga_sub_pos_body_at (Foundations.EigenvalueBound.mB gaIdB) xm i (pairT c q) w).eqTrans
+    (congrAdd (Foundations.EigenvalueBound.mB_at gaIdB i c q) (.eqRefl _))
 
 /-! ## Target 2: evaluating `c · e − X` -/
 
 theorem gct_ring_sub (C E M P X Q : PTm k) :
-    Γ ⊢[PRAAx] (C * E + M) * P + X * Q ≐ C * (E * P) + (X * Q + M * P) := by ipra_ring
+    Γ ⊢[PRAAx] (C * E + M) * P + X * Q ≐ C * (E * P) + (X * Q + M * P) :=
+  (gev_ring_sub (C * E) M P X Q).eqTrans (congrAdd (mul_assoc _ _ _) (.eqRefl _))
 
 /-- One term of an evaluation of `c · e − X`: `(c e + X⁻) P + X⁺ Q = c (e P) + (X⁺ Q + X⁻ P)`, the first
 summand as the body `mB (e · P)` read at `⟨c, ⟨q, t⟩⟩`. -/
@@ -99,33 +97,23 @@ theorem gct_subsc_term (xp xm P Q : PTm 2) (i c q w t : PTm k) :
     Γ ⊢[PRAAx] inst2 (addBody (gaEvB (gaSubScPB xm) P) (gaEvB (gaSubNB xp) Q)) i
         (pairT (pairT (pairT c q) w) t) ≐
       inst2 (Foundations.EigenvalueBound.mB (gaEvB gaIdB P)) i (pairT c (pairT q t)) +
-        inst2 (addBody (gaEvB xp Q) (gaEvB xm P)) i (pairT w t) := by
-  rw [inst2_addBody, inst2_addBody]
-  have hL := congrAdd (Γ := Γ)
-    ((gev_ev_at (gaSubScPB xm) P i (pairT (pairT c q) w) t).eqTrans
-      (congrMul (ga_subsc_pos_at xm i c q w) (.eqRefl _)))
-    ((gev_ev_at (gaSubNB xp) Q i (pairT (pairT c q) w) t).eqTrans
-      (congrMul (ga_sub_neg_at xp i (pairT c q) w) (.eqRefl _)))
-  have hR := congrAdd (Γ := Γ)
-    ((Foundations.EigenvalueBound.mB_at (gaEvB gaIdB P) i c (pairT q t)).eqTrans
-      (congrMul (.eqRefl _) (gev_ev_at gaIdB P i q t)))
-    (congrAdd (gev_ev_at xp Q i w t) (gev_ev_at xm P i w t))
-  exact hL.eqTrans ((gct_ring_sub _ _ _ _ _ _).eqTrans hR.eqSymm)
+        inst2 (addBody (gaEvB xp Q) (gaEvB xm P)) i (pairT w t) :=
+  (gev_residual_at (Foundations.EigenvalueBound.mB gaIdB) xp xm P Q i (pairT c q) w t).eqTrans
+    (congrAdd ((gev_ev_scale gaIdB P i c q t).eqTrans
+      (Foundations.EigenvalueBound.mB_at (gaEvB gaIdB P) i c (pairT q t)).eqSymm) (.eqRefl _))
 
 private theorem ga_eval_subsc (xp xm χp χm : PTm 2) {c q w t K : PTm k}
     (hq : Γ ⊢[PRAAx] le (succ zero) q)
     (hunit : Γ ⊢[PRAAx] inst2 χp (rem (succ zero) q) t ≐ K) :
     Γ ⊢[PRAAx] evP (gaSubScPB xm) (gaSubNB xp) χp χm q (pairT (pairT c q) w) t ≐
       c * K + evM xp xm χp χm q w t := by
-  let unitBody := gaEvB gaIdB χp
-  refine (FactorialLambda.sum_add2 (Foundations.EigenvalueBound.mB unitBody) (gaEvMB xp xm χp χm)
-    (gaEvPB (gaSubScPB xm) (gaSubNB xp) χp χm)
-    (x := pairT c (pairT q t)) (x' := pairT w t) (.allI (.impI ?_))).eqTrans ?_
-  · simp only [shift_pairT]
-    exact gct_subsc_term xp xm χp χm (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift w) (Syn.shift t)
-  · exact congrAdd
-      ((Foundations.EigenvalueBound.sum_scale unitBody q c (pairT q t)).eqTrans
-        (congrMul (.eqRefl c) (gev_unit_mass χp hq hunit))) (.eqRefl _)
+  let a := Foundations.EigenvalueBound.mB gaIdB
+  have e := gev_sum_scale (Γ := Γ) (gaEvB a χp) (gaEvB gaIdB χp) (N := q) (K := c)
+    (x := pairT q t) (y := pairT (pairT c q) t) (.allI (.impI (by
+      simp only [shift_pairT]
+      exact gev_ev_scale gaIdB χp (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift t))))
+  exact gev_residual_sum a xp xm χp χm q (pairT c q) w t
+    (e.eqTrans (congrMul (.eqRefl _) (gev_unit_mass χp hq hunit)))
 
 /-- Target 2, positive part: `evP(c · e − X) = c + evM X`, for `X = (X⁺, X⁻)` with parameter `w`. -/
 theorem ga_eval_subsc_pos (xp xm χp χm : PTm 2) {c q w t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)

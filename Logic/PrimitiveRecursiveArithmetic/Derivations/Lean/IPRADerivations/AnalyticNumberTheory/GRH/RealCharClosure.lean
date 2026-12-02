@@ -57,63 +57,32 @@ def rccσ (x y : PTm (k + 2)) : Fin (k + 2) → PTm (k + 2) :=
   Fin.cases (motive := fun _ => PTm (k + 2)) y
     (Fin.cases (motive := fun _ => PTm (k + 2)) x (fun j : Fin k => (var j.succ.succ : PTm (k + 2))))
 
-theorem rccσ_zero (x y : PTm (k + 2)) : rccσ x y 0 = y := by
-  first
-  | rfl
-  | simp [rccσ]
+theorem rccσ_zero (x y : PTm (k + 2)) : rccσ x y 0 = y := rfl
 
-theorem rccσ_one (x y : PTm (k + 2)) : rccσ x y 1 = x := by
-  first
-  | rfl
-  | simp [rccσ]
+theorem rccσ_one (x y : PTm (k + 2)) : rccσ x y 1 = x := rfl
 
 /-- `rccσ` fixes doubly shifted terms. -/
 theorem rccσ_shift2 (x y : PTm (k + 2)) (q : PTm k) :
     Syn.subst (rccσ x y) (Syn.shift (Syn.shift q)) = Syn.shift (Syn.shift q) := by
-  first
-  | (simp only [rccσ, Syn.shift, Syn.subst_subst, Syn.subst_var, Fin.cases_succ]; done)
-  | (rw [Syn.subst_shift, Syn.subst_shift]; simp only [rccσ, Syn.shift, Syn.subst_subst, Syn.subst_var,
-      Fin.cases_succ]; done)
-  | (simp [rccσ, Syn.shift, Syn.subst_subst]; done)
+  simp only [rccσ, Syn.shift, Syn.subst_subst, Syn.subst_var, Fin.cases_succ]
 
 /-- `∀x ∀y φ` gives `φ[1 := x, 0 := y]` in the doubly shifted context, for terms `x`, `y` that may mention the
 two new variables. -/
 theorem rcc_allE2 {φ : Fm PTm (k + 2)} (h : Γ ⊢[PRAAx] Fm.all (Fm.all φ)) (x y : PTm (k + 2)) :
     (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] φ.subst (rccσ x y) := by
-  have b : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      (((φ.subst (Syn.up (Syn.up (fun i : Fin k => (var i.succ : PTm (k + 1)))))).subst
-        (Syn.up (Syn.up (fun i : Fin (k + 1) => (var i.succ : PTm (k + 2)))))).subst
-          (Syn.up (Syn.inst x))).subst (Syn.inst y) :=
-    Prf.allE y (Prf.allE x h.shift.shift)
-  have e : (((φ.subst (Syn.up (Syn.up (fun i : Fin k => (var i.succ : PTm (k + 1)))))).subst
-        (Syn.up (Syn.up (fun i : Fin (k + 1) => (var i.succ : PTm (k + 2)))))).subst
-          (Syn.up (Syn.inst x))).subst (Syn.inst y) = φ.subst (rccσ x y) := by
-    simp only [Fm.subst_subst]
-    congr 1
-    funext i
-    refine Fin.cases ?_ (fun i => ?_) i
-    · simp [rccσ]
-    · refine Fin.cases ?_ (fun j => ?_) i
-      · simp [rccσ]
-      · simp [rccσ]
-  rw [e] at b
-  exact b
+  have fixes (A : Fm PTm k) : (A.shift.shift).subst (rccσ x y) = A.shift.shift := by
+    simp only [Fm.shift, Fm.subst_subst]
+    rfl
+  simpa only [List.map_map, Function.comp_def, fixes] using h.allOpen.allOpen.subst (rccσ x y)
 
 /-- `∀x φ` gives `φ[0 := x]` in the shifted context, for a term `x` that may mention the new variable
 (as `PowerDivisorGrowth.allE_shift`). -/
 theorem rcc_allE1 {φ : Fm PTm (k + 1)} (h : Γ ⊢[PRAAx] Fm.all φ) (x : PTm (k + 1)) :
     Γ.map Fm.shift ⊢[PRAAx] φ.subst (Syn.repl x) := by
-  have b : Γ.map Fm.shift ⊢[PRAAx]
-      (φ.subst (Syn.up (fun i : Fin k => (var i.succ : PTm (k + 1))))).subst (Syn.inst x) :=
-    Prf.allE x h.shift
-  have e : (φ.subst (Syn.up (fun i : Fin k => (var i.succ : PTm (k + 1))))).subst (Syn.inst x) =
-      φ.subst (Syn.repl x) := by
-    rw [Fm.subst_subst]
-    congr 1
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i <;> simp
-  rw [e] at b
-  exact b
+  have fixes (A : Fm PTm k) : A.shift.subst (Syn.repl x) = A.shift := by
+    simp only [Fm.shift, Fm.subst_subst]
+    rfl
+  simpa only [List.map_map, Function.comp_def, fixes] using h.allOpen.subst (Syn.repl x)
 
 /-- A shared multiplicativity hypothesis (`w = a b + a' b'` at `x y mod q`), opened at two terms `x`, `y` of the
 doubly shifted context. -/
@@ -130,11 +99,8 @@ theorem rcc_mul_hyp_at (w a b a' b' : PTm 2) {q t : PTm k}
           inst2 a x (Syn.shift (Syn.shift t)) * inst2 b y (Syn.shift (Syn.shift t)) +
           inst2 a' x (Syn.shift (Syn.shift t)) * inst2 b' y (Syn.shift (Syn.shift t)))) := by
   have h := rcc_allE2 hW x y
-  first
-  | (simpa only [Fm.subst_imp, subst_lt, Fm.subst_eq, subst_inst2, rem, subst_ap2, PTm.subst_mul,
-      PTm.subst_add, Syn.subst_var, rccσ_zero, rccσ_one, rccσ_shift2] using h)
-  | (simpa [rccσ_zero, rccσ_one, rccσ_shift2] using h)
-  | (simpa [rccσ_zero, rccσ_one, rccσ_shift2, rem] using h)
+  simpa only [Fm.subst_imp, subst_lt, Fm.subst_eq, subst_inst2, rem, subst_ap2, PTm.subst_mul,
+    PTm.subst_add, Syn.subst_var, rccσ_zero, rccσ_one, rccσ_shift2] using h
 
 /-- A shared bound hypothesis (`a + b ≤ 1` below `q`), opened at a term `x` of the shifted context. -/
 theorem rcc_bound_hyp_at (a b : PTm 2) {q t : PTm k}
@@ -144,10 +110,8 @@ theorem rcc_bound_hyp_at (a b : PTm 2) {q t : PTm k}
     Γ.map Fm.shift ⊢[PRAAx] lt x (Syn.shift q) ⟶
       le (inst2 a x (Syn.shift t) + inst2 b x (Syn.shift t)) (succ zero) := by
   have h := rcc_allE1 hb x
-  first
-  | (simpa only [Fm.subst_imp, subst_lt, subst_le, subst_inst2, PTm.subst_add, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero, subst_repl_shift] using h)
-  | (simpa using h)
+  simpa only [Fm.subst_imp, subst_lt, subst_le, subst_inst2, PTm.subst_add, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero, subst_repl_shift] using h
 
 /-! ## Moduli -/
 
