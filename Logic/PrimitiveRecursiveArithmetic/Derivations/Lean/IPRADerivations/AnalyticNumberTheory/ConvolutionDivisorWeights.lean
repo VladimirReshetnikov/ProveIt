@@ -66,12 +66,12 @@ theorem weight_false (f g : PTm 2) {d M y : PTm n} (h : Γ ⊢[PRAAx] neg (dvd d
 theorem weight_absorb (f g : PTm 2) (d M y : PTm n) :
     Γ ⊢[PRAAx] eqb (rem M d) zero * inst2 (cvB f g) d (pairT M y) ≐
       inst2 (cvB f g) d (pairT M y) := by
-  refine .orE (eqb_cases (rem M d) zero) ?_ ?_
-  · have hz : ((eqb (rem M d) zero ≐ zero) :: Γ) ⊢[PRAAx] eqb (rem M d) zero ≐ zero := Prf.hyp0
-    have w := (cv_at (Γ := (eqb (rem M d) zero ≐ zero) :: Γ) f g d M y).eqTrans
-      (mul_eq_zero_of_left (mul_eq_zero_of_right hz))
-    exact (mul_eq_zero_of_left hz).eqTrans w.eqSymm
-  · exact (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)
+  let e := eqb (rem M d) zero
+  have guard : Γ ⊢[PRAAx] e * (sg d * e) ≐ sg d * e :=
+    (mul_comm _ _).eqTrans ((mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) (SummatoryPhi.eqb_sq _ _)))
+  have w := cv_at (Γ := Γ) f g d M y
+  exact (congrMul (.eqRefl _) w).eqTrans
+    ((mul_assoc _ _ _).eqSymm.eqTrans ((congrMul guard (.eqRefl _)).eqTrans w.eqSymm))
 
 theorem complementary_divisor {d M : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (h : Γ ⊢[PRAAx] dvd d M) : Γ ⊢[PRAAx] dvd (quo M d) M := by

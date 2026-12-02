@@ -17,11 +17,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionDivisorWeights (quotient_product)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionMultiplicative (conv_at_one)
-open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv)
+open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB cv_at conv)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorFactor
   (Xp lB riB rB lB_at riB_at rB_at divisor_factor pos_sh gcd_sh)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_up_shift')
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.DivisorSplit (pos_of_dvd)
+open LeanProofs.IPRA.Signum (sg sg_succ)
 open LeanProofs.IPRA.Foundations.SignedSumScale (sum_scale)
 open SumPhi renaming shift_mul' → shift_product
 open ConvolutionDivisorWeights renaming complementary_divisor → complement_divisor
@@ -67,22 +69,30 @@ private theorem product_law_at {f : ZB} {a b m N y : PTm n} (h : Γ ⊢[PRAAx] p
     ConciseIPRA.PTm.subst_zero, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] at atB
   simpa only [ZT.toZ_mul] using ZT.toZ_eq (.impE (.impE atB ha) hb)
 
+private theorem weight_at (f g : ZB) (d M y : PTm n) :
+    ZT.toZ Γ ((weight f g).val d (pairT M y)) =
+      (𝔞 (sg d) * 𝔞 (eqb (rem M d) zero)) * (ZT.toZ Γ (f.val d y) * ZT.toZ Γ (g.val (quo M d) y)) := by
+  have h (a b : PTm 2) := natEq (cv_at (Γ := Γ) a b d M y)
+  ipra_lc [weight, ZB.toZ_val, inst2_addBody] h f.pos g.pos + h f.neg g.neg - h f.pos g.neg - h f.neg g.pos
+
 private theorem weight_true (f g : ZB) {d M y : PTm n}
     (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (hd : Γ ⊢[PRAAx] dvd d M) :
     ZT.toZ Γ ((weight f g).val d (pairT M y)) = ZT.toZ Γ (f.val d y) * ZT.toZ Γ (g.val (quo M d) y) := by
-  have h (a b : PTm 2) := natEq (ConvolutionDivisorWeights.weight_true a b (y := y) hM hd)
-  ipra_lc [weight, ZB.toZ_val, inst2_addBody] h f.pos g.pos + h f.neg g.neg - h f.pos g.neg - h f.neg g.pos
+  rw [weight_at, natEq ((congrSg (pos_of_dvd hM hd)).eqTrans (sg_succ _)), natEq (eqb_of_eq hd),
+    Q.mk_one, map_one, _root_.one_mul, _root_.one_mul]
 
 private theorem weight_false (f g : ZB) {d M y : PTm n} (h : Γ ⊢[PRAAx] neg (dvd d M)) :
     ZT.toZ Γ ((weight f g).val d (pairT M y)) = 0 := by
-  have e (a b : PTm 2) := natEq (ConvolutionDivisorWeights.weight_false a b (y := y) h)
-  ipra_lc [weight, ZB.toZ_val, inst2_addBody] e f.pos g.pos + e f.neg g.neg - e f.pos g.neg - e f.neg g.pos
+  rw [weight_at, natEq (eqb_of_ne h), Q.mk_zero, map_zero]
+  ring
 
 private theorem weight_absorb (f g : ZB) (d M y : PTm n) :
     𝔞 (eqb (rem M d) zero) * ZT.toZ Γ ((weight f g).val d (pairT M y)) =
       ZT.toZ Γ ((weight f g).val d (pairT M y)) := by
-  have h (a b : PTm 2) := natEq (ConvolutionDivisorWeights.weight_absorb (Γ := Γ) a b d M y)
-  ipra_lc [weight, ZB.toZ_val, inst2_addBody] h f.pos g.pos + h f.neg g.neg - h f.pos g.neg - h f.neg g.pos
+  rw [weight_at]
+  have e := natEq (SummatoryPhi.eqb_sq (Γ := Γ) (rem M d) zero)
+  simp only [Q.mk_mul, map_mul] at e
+  linear_combination 𝔞 (sg d) * (ZT.toZ Γ (f.val d y) * ZT.toZ Γ (g.val (quo M d) y)) * e
 
 private theorem weight_product (f g : ZB) {a b m N y : PTm n}
     (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
@@ -114,22 +124,29 @@ private theorem outer_val (w : ZB) (a m N Y : PTm n) :
       𝔞 (eqb (rem m a) zero) * ZT.toZ Γ ((both riB w).sum (succ N) (pairT a (Xp m N Y))) := by
   ipra_lc [both, ZB.toZ_val, ZB.toZ_sum] natEq (rB_at w.pos a m N Y) - natEq (rB_at w.neg a m N Y)
 
+/-- To compare a guarded value with a product containing the divisor weight, only the divisor case is needed. -/
+private theorem guarded_product (f g : ZB) (d M y : PTm n) (A B : ZT n)
+    (h : ZT.toZ (dvd d M :: Γ) A =
+      ZT.toZ (dvd d M :: Γ) B * ZT.toZ (dvd d M :: Γ) ((weight f g).val d (pairT M y))) :
+    𝔞 (eqb (rem M d) zero) * ZT.toZ Γ A = ZT.toZ Γ B * ZT.toZ Γ ((weight f g).val d (pairT M y)) := by
+  have eq : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (eqb (rem M d) zero) * A) (B * (weight f g).val d (pairT M y)) := by
+    refine .orE (eq_or_ne (rem M d) zero) (ZT.derive ?_) (ZT.derive ?_)
+    · have hd : (dvd d M :: Γ) ⊢[PRAAx] dvd d M := Prf.hyp0
+      simp only [ZT.toZ_mul, ZT.toZ_ofNat, h, natEq (eqb_of_eq hd), Q.mk_one, map_one, _root_.one_mul]
+    · have hn : (neg (dvd d M) :: Γ) ⊢[PRAAx] neg (dvd d M) := Prf.hyp0
+      simp only [ZT.toZ_mul, ZT.toZ_ofNat, weight_false f g (y := y) hn, natEq (eqb_of_ne hn), Q.mk_zero, map_zero]
+      ring
+  simpa only [ZT.toZ_mul, ZT.toZ_ofNat] using ZT.toZ_eq eq
+
 private theorem right_point (f g : ZB) {a b m N y : PTm n}
     (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
     (ha : Γ ⊢[PRAAx] dvd a m)
     (hf : Γ ⊢[PRAAx] productLaw f m N y) (hg : Γ ⊢[PRAAx] productLaw g m N y) :
     Γ ⊢[PRAAx] ZT.eq ((both riB (weight f g)).val b (pairT a (Xp m N (pairT (m * N) y))))
       ((weight f g).val a (pairT m y) * (weight f g).val b (pairT N y)) := by
-  refine .orE (eq_or_ne (rem N b) zero) ?_ ?_
-  · have hb : (dvd b N :: Γ) ⊢[PRAAx] dvd b N := Prf.hyp0
-    apply ZT.derive
-    rw [inner_val, ZT.toZ_mul, weight_product f g hm.wk hN.wk ha.wk hb hf.wk hg.wk,
-      natEq (eqb_of_eq hb), Q.mk_one, map_one, _root_.one_mul]
-  · have hb : (neg (dvd b N) :: Γ) ⊢[PRAAx] neg (dvd b N) := Prf.hyp0
-    apply ZT.derive
-    rw [inner_val, ZT.toZ_mul, weight_false f g (y := y) hb,
-      natEq (eqb_of_ne hb), Q.mk_zero, map_zero]
-    ring
+  apply ZT.derive
+  rw [inner_val, ZT.toZ_mul]
+  exact guarded_product f g b N y _ _ (weight_product f g hm.wk hN.wk ha.wk Prf.hyp0 hf.wk hg.wk)
 
 private theorem shift_val (w : ZB) (i x : PTm n) :
     (w.val i x).subst (fun j => var j.succ) = w.val (Syn.shift i) (Syn.shift x) :=
@@ -155,17 +172,9 @@ private theorem outer_point (f g : ZB) {a m N y : PTm n}
     (hf : Γ ⊢[PRAAx] productLaw f m N y) (hg : Γ ⊢[PRAAx] productLaw g m N y) :
     Γ ⊢[PRAAx] ZT.eq ((both rB (weight f g)).val a (Xp m N (pairT (m * N) y)))
       (convolution f g N y * (weight f g).val a (pairT m y)) := by
-  refine .orE (eq_or_ne (rem m a) zero) ?_ ?_
-  · have ha : (dvd a m :: Γ) ⊢[PRAAx] dvd a m := Prf.hyp0
-    apply ZT.derive
-    rw [outer_val, inner_sum f g hm.wk hN.wk ha hf.wk hg.wk,
-      natEq (eqb_of_eq ha), Q.mk_one, map_one, _root_.one_mul, ZT.toZ_mul]
-    exact _root_.mul_comm _ _
-  · have ha : (neg (dvd a m) :: Γ) ⊢[PRAAx] neg (dvd a m) := Prf.hyp0
-    apply ZT.derive
-    rw [outer_val, ZT.toZ_mul, weight_false f g (y := y) ha,
-      natEq (eqb_of_ne ha), Q.mk_zero, map_zero]
-    ring
+  apply ZT.derive
+  rw [outer_val, ZT.toZ_mul]
+  exact guarded_product f g a m y _ _ ((inner_sum f g hm.wk hN.wk Prf.hyp0 hf.wk hg.wk).trans (_root_.mul_comm _ _))
 
 /-- The coprime product identity of the original signed convolution. -/
 theorem convolution_product (f g : ZB) {m N y : PTm n}
