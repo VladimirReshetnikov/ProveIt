@@ -80,27 +80,21 @@ theorem uB_sq {i P : PTm n} (hiP : Γ ⊢[PRAAx] le i P) :
 
 /-! ## The running bound -/
 
-theorem p1_step {N P : PTm n} (ih : Γ ⊢[PRAAx] le (P * U N P) (N * LD P)) :
-    Γ ⊢[PRAAx] le (P * U (succ N) P) (succ N * LD P) := by
-  have sU := sum_succ' (Γ := Γ) uB N P
-  rw [inst2_uB] at sU
-  refine le_of_eq_add (d := monus (N * LD P) (P * U N P) +
-    monus (LD P) (P * (isP N * quo (LD P) (ex N P)))) ?_
-  ipra_lc natEq (eq_add_of_le ih) + natEq (eq_add_of_le (uA (Γ := Γ) N P)) - 𝔞 P * natEq sU
-
 /-- `P · U(N) ≤ N L²`. -/
 theorem phase1 (N P : PTm n) : Γ ⊢[PRAAx] le (P * U N P) (N * LD P) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (Syn.shift P * U (var 0) (Syn.shift P)) (var 0 * LD (Syn.shift P))) := by
-    ipra_qfind (trivial) [subst_le, subst_ap2]
-    · refine le_of_eq_add (d := zero) ?_
-      ipra_lc (-(𝔞 P)) * natEq (sum_zero uB P)
-    · let D : List (Fm PTm (n + 1)) :=
-        le (Syn.shift P * U (var 0) (Syn.shift P)) (var 0 * LD (Syn.shift P)) :: Γ.map Fm.shift
-      exact p1_step (Prf.hyp0 : D ⊢[PRAAx] _)
-  have r := Prf.allE N hall
-  simp only [subst_le, subst_ap2, PTm.subst_mul, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_zero] at r
-  exact r
+  let body : PTm 2 := var 1 * uB
+  have read {k : ℕ} (i p : PTm k) : inst2 body i p = p * inst2 uB i p := by
+    simp [body, inst2]
+  have scale := sum_scale_bounded (Γ := Γ) body uB N P P P (.allI (.impI (by
+    rw [read]
+    exact .eqRefl _)))
+  refine le_congr scale (.eqRefl _) (sum_le_uniform_bound body (.allI (.impI ?_)))
+  rw [read, inst2_uB, show Syn.shift (LD P) = LD (Syn.shift P) by simp [Syn.shift]]
+  exact uA _ _
+
+set_option linter.unusedVariables false in
+theorem p1_step {N P : PTm n} (ih : Γ ⊢[PRAAx] le (P * U N P) (N * LD P)) :
+    Γ ⊢[PRAAx] le (P * U (succ N) P) (succ N * LD P) := phase1 (succ N) P
 
 /-! ## The telescoping invariant -/
 
@@ -110,20 +104,21 @@ abbrev J (m N P : PTm n) : Fm PTm n :=
 
 theorem jbase {m N P : PTm n} (hmN : Γ ⊢[PRAAx] m ≐ N) : Γ ⊢[PRAAx] J m N P := by
   have p := phase1 (Γ := Γ) (succ N) P
-  refine le_of_eq_add (d := m * N * monus (succ N * LD P) (P * U (succ N) P)) ?_
-  ipra_lc 𝔞 m * 𝔞 N * natEq (eq_add_of_le p) -
-    (𝔞 P * (𝔞 (lcmu P) * 𝔞 (lcmu P)) - 𝔞 m * 𝔞 N * (𝔞 (lcmu P) * 𝔞 (lcmu P))) * natEq hmN
+  ipra_le 𝔞 m * 𝔞 N * sl p with (𝔞 P - 𝔞 m * 𝔞 N) * 𝔞 (LD P) * natEq hmN
 
 theorem jstep {m N P : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hNP : Γ ⊢[PRAAx] le (succ N) P)
     (ih : Γ ⊢[PRAAx] J m N P) : Γ ⊢[PRAAx] J m (succ N) P := by
   have sU := sum_succ' (Γ := Γ) uB (succ N) P
   rw [inst2_uB] at sU
-  refine le_cancel_pos hN (le_of_eq_add (d := succ N * monus (N * P * LD P + m * N * succ m * LD P)
-      (m * N * P * U (succ N) P + m * P * LD P) +
-    m * P * (monus (LD P) (succ N * succ N * (isP (succ N) * quo (LD P) (ex (succ N) P))) +
-      succ N * (isP (succ N) * quo (LD P) (ex (succ N) P)))) ?_)
-  ipra_lc (𝔞 N + 1) * natEq (eq_add_of_le ih) + 𝔞 m * 𝔞 P * natEq (eq_add_of_le (uB_sq (Γ := Γ) hNP)) -
-    𝔞 N * 𝔞 m * (𝔞 N + 1) * 𝔞 P * natEq sU
+  have term := uB_sq (Γ := Γ) hNP
+  let next := isP (succ N) * quo (LD P) (ex (succ N) P)
+  change Γ ⊢[PRAAx] U (succ (succ N)) P ≐ U (succ N) P + next at sU
+  refine le_cancel_pos hN ?_
+  ipra_le (𝔞 N + 1) * sl ih + 𝔞 m * 𝔞 P * (sl term + (𝔞 N + 1) * 𝔞 next) using
+    rw [natEq sU]
+    simp only [next, Q.mk_add, map_add]
+    ipra_simps
+    ring
 
 /-- `Φ(N): m ≤ N → N ≤ P → J(N)`. -/
 abbrev Phi (m N P : PTm n) : Fm PTm n := le m N ⟶ (le N P ⟶ J m N P)
