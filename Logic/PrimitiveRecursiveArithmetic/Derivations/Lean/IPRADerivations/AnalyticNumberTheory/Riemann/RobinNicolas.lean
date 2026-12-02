@@ -341,15 +341,8 @@ theorem scaled_endpoints (d : Direction) : naturalTerms.Holds (scaled d) Fin.eli
   exact forall_congr' (fun s => forall_congr' (fun j => scaled_matrix_reading d s j))
 
 
-private theorem product_pos (f : Nat → Nat) (n : Nat) (h : ∀ i < n, 0 < f i) :
-    0 < overRange 1 (fun i a => a*f i) n := by
-  induction n with
-  | zero => exact Nat.zero_lt_one
-  | succ n ih =>
-    exact Nat.mul_pos (ih fun i hi => h i (by omega)) (h n (by omega))
-
 theorem commonNat_pos {a b m : Nat} (hb : 0 < b) : 0 < commonNat a b m := by
-  apply product_pos
+  apply (overRange_prod_pos _ _).mpr
   intro i _
   exact Nat.add_pos_left hb _
 
@@ -379,7 +372,7 @@ theorem boundPair_den (upper : Bool) (n : Nat) {m : Nat} (hm : 0 < m) :
   Nat.mul_pos (gammaPair_den upper hm) (logPair_den upper (logNat_den upper n hm) hm)
 
 theorem primeProduct_pos (b : Bool) (y : Nat) : 0 < primorialNat b y := by
-  apply product_pos
+  apply (overRange_prod_pos _ _).mpr
   intro i _
   by_cases h : SplitPrimes.primeBit i = 1
   · have hi := ((SplitPrimes.primeBit_iff i).mp h).1

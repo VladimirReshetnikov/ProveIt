@@ -118,11 +118,8 @@ private theorem log_static (x : Nat) (hx : 0 < x) (hn : ¬ HasPower (x+1)) :
 
 private theorem prod_congr (n : Nat) (f g : Nat → Nat) (h : ∀ i, i < n → f i = g i) :
     prod f n = prod g n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change prod f n * f n = prod g n * g n
-    rw [ih (fun i hi => h i (by omega)), h n (by omega)]
+  simpa only [prod, overRange_prod] using Finset.prod_congr (f := f) (g := g) rfl
+    (fun i hi => h i (Finset.mem_range.mp hi))
 
 private theorem product_static (D : Data) (x : Nat) (hx : 0 < x) (hn : ¬ HasPower (x+1)) :
     prodVal D (x+1) = prodVal D x := by
@@ -147,15 +144,6 @@ theorem static (D : Data) (x : Nat) (hx : 0 < x) (hn : ¬ HasPower (x+1)) :
     D.logP (x+1) = D.logP x := by rw [log_ok,log_ok,product_static D x hx hn]
 
 
-private theorem bitsSmall (n : Nat) (f : Nat → Nat) : prod (fun i => bit (f i)) n ≤ 1 := by
-  induction n with
-  | zero => exact Nat.le_refl 1
-  | succ n ih =>
-    change prod (fun i => bit (f i)) n * bit (f n) ≤ 1
-    by_cases h : f n = 0
-    · rw [show bit (f n) = 0 by simp [bit,h], Nat.mul_zero]; decide
-    · rw [show bit (f n) = 1 by simp [bit,h], Nat.mul_one]; exact ih
-
 private theorem denAll {ctx} (j : String) (b : E ctx) (f : E (j::ctx)) (e) :
     denote (allTo j b f) e = prod (fun i => bit (denote f (Fin.cases i e))) (denote b e) := rfl
 
@@ -166,7 +154,7 @@ private theorem codePrime_iff (p : Nat) : pBit p ≠ 0 ↔
     rw [value_program]; simp only [times, ev_le, denAll]
     change (if 2 ≤ p then 1 else 0) * prod (fun i => bit _) _ ≤ 1
     by_cases h : 2 ≤ p <;> simp only [h, if_true, if_false, Nat.one_mul, Nat.zero_mul]
-    · exact bitsSmall _ _
+    · exact overRange_bits_le_one _ _
     · decide
   have h : pBit p ≠ 0 ↔ pBit p = 1 := by omega
   exact h.trans (value_primeCode (fun _ => p))

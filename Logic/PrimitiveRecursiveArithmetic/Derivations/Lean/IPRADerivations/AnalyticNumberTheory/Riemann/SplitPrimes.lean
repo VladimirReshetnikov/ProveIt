@@ -126,11 +126,13 @@ def prod (f : Nat → Nat) : Nat → Nat
   | 0 => 1
   | n+1 => prod f n * f n
 
+private theorem prod_readback (f : Nat → Nat) (n : Nat) :
+    overRange 1 (fun i a => a * f i) n = prod f n :=
+  overRange_prod_rec f _ rfl (fun _ => rfl) n
+
 private theorem readProd {c} (j : String) (N : E c) (s : E (j::c)) (e) :
-    denote (prodTo j N s) e = prod (fun i => denote s (Fin.cases i e)) (denote N e) := by
-  change overRange 1 _ _ = _
-  generalize denote N e = n
-  induction n with | zero => rfl | succ n ih => exact congrArg (·*_) ih
+    denote (prodTo j N s) e = prod (fun i => denote s (Fin.cases i e)) (denote N e) :=
+  prod_readback _ _
 
 def peak (f : Nat → Nat) : Nat → Nat
   | 0 => 0
@@ -346,9 +348,8 @@ private theorem odd_factor_positive (p : Nat) : 0 < progressionFactor 2 p := by
   · decide
 
 private theorem odd_product_positive (n : Nat) : 0 < prod (progressionFactor 2) n := by
-  induction n with
-  | zero => decide
-  | succ n ih => exact Nat.mul_pos ih (odd_factor_positive n)
+  rw [← prod_readback]
+  exact (overRange_prod_pos _ _).mpr fun p _ => odd_factor_positive p
 
 private theorem linear_ratio (H u v j : Nat) :
     prod (fieldFactor 1 H u v) (j+3) = 2 * prod (progressionFactor 2) (j+3) := by

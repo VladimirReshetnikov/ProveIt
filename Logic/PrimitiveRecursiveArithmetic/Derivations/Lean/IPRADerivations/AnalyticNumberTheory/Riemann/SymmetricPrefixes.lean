@@ -43,13 +43,14 @@ private theorem total_detects_cap (x f : Nat → Nat) (n cap : Nat) (hf : Monoto
   exact (not_lt_of_ge h)
     ((gap.trans_le (hf (Nat.succ_le_of_lt hx))).trans_le (le_total_of_lt (fun j => f (x j)) hi))
 
+private theorem product_readback (f : Nat → Nat) (n : Nat) :
+    overRange 1 (fun i a => a * f i) n = product f n :=
+  overRange_prod_rec f _ rfl (fun _ => rfl) n
+
 private theorem product_pos (f : Nat → Nat) (n : Nat) :
     0 < product f n ↔ ∀ i < n, 0 < f i := by
-  induction n with
-  | zero => simp [product]
-  | succ n ih =>
-    simp only [product, Nat.pos_iff_ne_zero, Nat.mul_ne_zero_iff, Nat.forall_lt_succ_right] at ih ⊢
-    rw [ih]
+  rw [← product_readback]
+  exact overRange_prod_pos f n
 
 /-- Integral binomial lower bound. Its proof needs only monotone multiplication. -/
 private theorem bernoulli (M r : Nat) :
@@ -163,12 +164,8 @@ private theorem sum_eval {c : List String} (j : String) (n : PacketLanguage.E c)
 
 private theorem prod_eval {c : List String} (j : String) (n : PacketLanguage.E c)
     (f : PacketLanguage.E (j::c)) (e) :
-    denote (prodTo j n f) e = product (fun i => denote f (Fin.cases i e)) (denote n e) := by
-  change overRange 1 (fun i a => a * denote f (Fin.cases i e)) (denote n e) = _
-  generalize denote n e = k
-  induction k with
-  | zero => rfl
-  | succ k ih => exact congrArg (· * denote f (Fin.cases k e)) ih
+    denote (prodTo j n f) e = product (fun i => denote f (Fin.cases i e)) (denote n e) :=
+  product_readback _ _
 
 private theorem totalCode_ok (f : PR 5) (p : Data) (n : Nat) :
     value (totalCode f) (p.args n) = total (fun i => value f (p.args i)) n := by

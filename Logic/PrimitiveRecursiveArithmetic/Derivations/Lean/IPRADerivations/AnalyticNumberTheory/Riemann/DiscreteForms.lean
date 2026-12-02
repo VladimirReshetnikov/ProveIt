@@ -331,9 +331,7 @@ theorem place_ok (p : Data) (t : Nat) :
   simp only [plus, apply5]
   change overRange 1 (fun j a => a * (value budgetCode (p.args j) + 1)) t = _
   simp only [budget_ok]
-  induction t with
-  | zero => rfl
-  | succ t ih => exact congrArg (· * (p.budget t+1)) ih
+  exact overRange_prod_rec _ _ rfl (fun _ => rfl) t
 
 private theorem prefix_ok (p : Data) (f : PR 5) (t : Nat) :
     value (prefixCode f) (p.args t) = total (fun j => radix p.budget j * value f (p.args j)) t := by

@@ -69,10 +69,7 @@ theorem denote_fact {ctx} (x : E ctx) (e) :
   change overRange 1 _ (denote x e) = _
   simp only [Discrete.plus]
   change overRange 1 (fun i a => a * (i+1)) (denote x e) = _
-  generalize denote x e = n
-  induction n with
-  | zero => rfl
-  | succ n ih => exact congrArg (fun a => a*(n+1)) ih
+  exact overRange_prod_rec _ _ rfl (fun _ => rfl) _
 
 theorem fact_eq (n : Nat) : fact n = Nat.factorial n := by
   induction n with

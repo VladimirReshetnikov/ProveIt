@@ -165,14 +165,6 @@ section Reading
 open RiemannIPRA.Discrete
 open scoped BigOperators
 
-private theorem read_prod {ctx} (name : String) (b : E ctx) (s : E (name::ctx)) (e) :
-    denote (prodTo name b s) e = ∏ i ∈ Finset.range (denote b e), denote s (Fin.cases i e) := by
-  change overRange 1 (fun i a => a * denote s (Fin.cases i e)) (denote b e) = _
-  generalize denote b e = n
-  induction n with
-  | zero => simp [overRange]
-  | succ n ih => rw [Finset.prod_range_succ, ← ih]; rfl
-
 private theorem read_call {ctx r} (f : PR r) (xs : List (E ctx)) (h : xs.length = r) (e) :
     denote (call f xs h) e = value f (fun i => denote (xs[i.val]'(h ▸ i.isLt)) e) := rfl
 
@@ -245,7 +237,7 @@ def rnum (g : ℕ → ℕ) (N : ℕ) := ∑ i ∈ Finset.range N, g (i+1)^2 *
 private theorem read_den (e) : value denominator e = rden (e 0) := by
   unfold denominator
   rw [value_program]
-  simp only [read_prod,times,plus]
+  simp only [ev_prod,times,plus]
   rfl
 
 private theorem read_res_call {ctx} (tar : Target) (a b c d l p n : E ctx) (e) :
@@ -257,7 +249,7 @@ private theorem read_num (tar : Target) (e) : value (numerator tar) e =
     rnum (errorValue tar (e 0) (e 1) (e 2) (e 3) (e 4) (e 5)) (e 6) := by
   unfold numerator
   rw [value_program]
-  simp only [ev_sum,read_prod,times,power,ev_ite,ev_eq,plus,read_res_call]
+  simp only [ev_sum,ev_prod,times,power,ev_ite,ev_eq,plus,read_res_call]
   change (∑ i ∈ Finset.range (e 6), _ * (∏ j ∈ Finset.range (e 6),
     if (if i=j then 1 else 0 : ℕ) = 0 then (j+1)*(j+2) else 1)) = _
   simp only [ite_eq_right_iff,one_ne_zero,imp_false,ite_not]

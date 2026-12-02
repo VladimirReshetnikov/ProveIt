@@ -54,6 +54,44 @@ theorem ev_sum (name : String) (b : E ctx) (s : E (name::ctx)) (e) :
   | zero => simp [overRange]
   | succ n ih => rw [Finset.sum_range_succ, ← ih]; rfl
 
+/-- Read a bounded product using any recurrence with the same factors and initial value. -/
+theorem overRange_prod_rec (f g : Nat → Nat) (hg0 : g 0 = 1)
+    (hgS : ∀ n, g (n + 1) = g n * f n) (n : Nat) :
+    overRange 1 (fun i a => a * f i) n = g n := by
+  induction n with
+  | zero => exact hg0.symm
+  | succ n ih =>
+    exact (congrArg (· * f n) ih).trans (hgS n).symm
+
+theorem overRange_prod (f : Nat → Nat) (n : Nat) :
+    overRange 1 (fun i a => a * f i) n = ∏ i ∈ Finset.range n, f i :=
+  overRange_prod_rec f (fun j => ∏ i ∈ Finset.range j, f i) (by simp) (Finset.prod_range_succ f) n
+
+theorem ev_prod (name : String) (b : E ctx) (s : E (name::ctx)) (e) :
+    denote (prodTo name b s) e = ∏ i ∈ Finset.range (denote b e), denote s (Fin.cases i e) :=
+  overRange_prod _ _
+
+/-- The bounded product is positive exactly when each scanned factor is positive. -/
+theorem overRange_prod_pos (f : Nat → Nat) (n : Nat) :
+    0 < overRange 1 (fun i a => a * f i) n ↔ ∀ i < n, 0 < f i := by
+  induction n with
+  | zero => simp [overRange]
+  | succ n ih =>
+    change 0 < overRange 1 (fun i a => a * f i) n * f n ↔ _
+    simp only [Nat.pos_iff_ne_zero, Nat.mul_ne_zero_iff, Nat.forall_lt_succ_right] at ih ⊢
+    rw [ih]
+
+/-- A product of clipped bits is at most one. -/
+theorem overRange_bits_le_one (f : Nat → Nat) (n : Nat) :
+    overRange 1 (fun i a => a * bit (f i)) n ≤ 1 := by
+  induction n with
+  | zero => exact Nat.le_refl 1
+  | succ n ih =>
+    change overRange 1 (fun i a => a * bit (f i)) n * bit (f n) ≤ 1 * 1
+    apply Nat.mul_le_mul ih
+    unfold bit
+    split <;> decide
+
 /-- A compiled maximum scans its body over the bounded range. -/
 theorem ev_maxTo (name : String) (k : E ctx) (s : E (name::ctx)) (e) :
     denote (maxTo name k s) e =
@@ -154,16 +192,16 @@ private theorem mul_one (a b : Nat) : a*b = 1 ↔ a = 1 ∧ b = 1 := by
 private theorem ev_all (name : String) (b : E ctx) (s : E (name::ctx)) (e) :
     denote (allTo name b s) e = 1 ↔
       ∀ j, j < denote b e → denote s (Fin.cases j e) ≠ 0 := by
-  change overRange 1 (fun j a => a * bit (denote s (Fin.cases j e))) (denote b e) = 1 ↔ _
-  generalize denote b e = n
-  induction n with
-  | zero => simp [overRange]
-  | succ n ih =>
-    change (overRange 1 (fun j a => a * bit (denote s (Fin.cases j e))) n) *
-      bit (denote s (Fin.cases n e)) = 1 ↔ _
-    have hbit (a : Nat) : bit a = 1 ↔ a ≠ 0 := by
-      cases a <;> simp [bit]
-    rw [mul_one, ih, hbit, Nat.forall_lt_succ_right]
+  let f := fun j => denote s (Fin.cases j e)
+  let n := denote b e
+  change overRange 1 (fun j a => a * bit (f j)) n = 1 ↔ ∀ j < n, f j ≠ 0
+  have hb := overRange_bits_le_one f n
+  have h1 : overRange 1 (fun j a => a * bit (f j)) n = 1 ↔
+      0 < overRange 1 (fun j a => a * bit (f j)) n :=
+    ⟨fun h => h.symm ▸ Nat.zero_lt_one, fun h => Nat.le_antisymm hb h⟩
+  rw [h1, overRange_prod_pos]
+  have hbit (a : Nat) : 0 < bit a ↔ a ≠ 0 := by cases a <;> simp [bit]
+  simp only [hbit]
 
 /-- Trial division in the compiled symbol accepts precisely the primes,
     expressed by the exclusion of all proper integer divisors ≥2. -/
