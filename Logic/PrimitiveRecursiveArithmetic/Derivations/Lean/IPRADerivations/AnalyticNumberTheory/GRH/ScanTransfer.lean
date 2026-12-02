@@ -40,7 +40,7 @@ variable {k : Nat} {Γ : List (Fm PTm k)}
 
 /-! ## Products of monic words -/
 
-private theorem succ_width_sum (g h : PTm k) :
+theorem succ_width_sum (g h : PTm k) :
     Γ ⊢[PRAAx] succ g + succ h ≐ succ (succ (g + h)) :=
   (succ_add _ _).eqTrans (congrSucc (add_succ _ _))
 
@@ -69,6 +69,21 @@ theorem pmul_shrink {p N M a b : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (h
   have hjN : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
     lt_of_lt_of_le Prf.hyp0 (Order.shift_le hMN).wk
   exact (pmul_coef _ _ _ _ hps hjN).eqTrans (pmul_coef _ _ _ _ hps Prf.hyp0).eqSymm
+
+/-- Read the packet's quotient and monic factorization at any width above the dividend degree. -/
+theorem word_of_divides_at_width {p N e a d w : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (ha : Γ ⊢[PRAAx] lt a (pw p e)) (hw : Γ ⊢[PRAAx] lt w (pw p d))
+    (hdN : Γ ⊢[PRAAx] lt d N)
+    (hdiv : Γ ⊢[PRAAx] app PacketPolynomial.divides (five p e a d w) ≐ succ zero) :
+    Γ ⊢[PRAAx] le e d ⋏ (lt (quotWord (five p e a d w)) (pw p (monus d e)) ⋏
+      (pmul p N (fullWord p e a) (fullWord p (monus d e) (quotWord (five p e a d w))) ≐
+        fullWord p d w)) := by
+  have facts := word_of_divides hp2 ha hw hdiv
+  have hed := facts.andE₁
+  have hq := facts.andE₂.andE₁
+  have degree := le_congr (eq_add_of_le hed) (.eqRefl d) (le_refl d)
+  have low := pmul_full_low hp2 ha hq degree hdN
+  exact .andI hed (.andI hq ((pmul_shrink (le_trans le_one_two hp2) hdN low).eqTrans facts.andE₂.andE₂))
 
 /-! ## The size of the second Bézout row -/
 
@@ -101,47 +116,32 @@ theorem divides_transfer {p N e a g b r Dr : PTm k} (hp2 : Γ ⊢[PRAAx] le (num
     Γ ⊢[PRAAx] app PacketPolynomial.divides (five p e a (monus r g) (quotWord (five p g b r Dr))) ≐
       succ zero := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  -- The two factorizations of `R̃`, at width `r + 1`.
-  have wG := word_of_divides hp2 hb hDr hdivG
-  have wL := word_of_divides hp2 ha hDr hdivL
-  have hgr : Γ ⊢[PRAAx] le g r := Prf.andE₁ wG
-  have her : Γ ⊢[PRAAx] le e r := Prf.andE₁ wL
-  have hQ : Γ ⊢[PRAAx] lt (quotWord (five p g b r Dr)) (pw p (monus r g)) := Prf.andE₁ (Prf.andE₂ wG)
-  have hW : Γ ⊢[PRAAx] lt (quotWord (five p e a r Dr)) (pw p (monus r e)) := Prf.andE₁ (Prf.andE₂ wL)
-  have hGQ₁ := Prf.andE₂ (Prf.andE₂ wG)
-  have hLW₁ := Prf.andE₂ (Prf.andE₂ wL)
-  -- Widths.
-  have hSN : Γ ⊢[PRAAx] le (succ r) N := by ipra_le sl hN + 2 * 𝔞 r + 2
-  have hrN : Γ ⊢[PRAAx] lt r N := hSN
-  have hSS : Γ ⊢[PRAAx] le (succ r + succ r) N := by ipra_le sl hN + 𝔞 r + 1
-  have hNb : Γ ⊢[PRAAx] le (e + succ e + succ g) N := by ipra_le sl hN + 2 * sl her + sl hgr + 1
-  have hwN : Γ ⊢[PRAAx] le (succ r + succ r + e) N := by ipra_le sl hN + sl her + 1
-  have hdN : Γ ⊢[PRAAx] lt (monus r g) N := lt_of_le_of_lt (Common.monus_le_self r g) hrN
-  have hrS : Γ ⊢[PRAAx] le r (succ r) := le_succ_self r
+  have hSS := le_trans (le_add_right (succ r + succ r) (succ r)) hN
+  have hSN : Γ ⊢[PRAAx] lt r N := le_trans (le_add_right (succ r) (succ r)) hSS
+  have wG := word_of_divides_at_width hp2 hb hDr hSN hdivG
+  have wL := word_of_divides_at_width hp2 ha hDr hSN hdivL
+  have heS := le_trans wL.andE₁ (le_succ_self r)
+  have hgS := Order.succ_le_succ wG.andE₁
+  have hQ := wG.andE₂.andE₁
+  have hW := wL.andE₂.andE₁
+  have hGQ := wG.andE₂.andE₂
+  have hLW := wL.andE₂.andE₂
+  have hNb := le_trans (Common.add_le_add (Common.add_le_add heS (Order.succ_le_succ wL.andE₁)) hgS) hN
+  have hwN := le_trans (add_le_add_left (succ r + succ r) heS) hN
+  have hdN := lt_of_le_of_lt (Common.monus_le_self r g) hSN
   -- Monic words and their sizes.
-  have hQS : Γ ⊢[PRAAx] lt (fullWord p (monus r g) (quotWord (five p g b r Dr))) (pw p (succ r)) :=
-    lt_of_lt_of_le (full_lt hp2 hQ) (pw_le_pw_exp hp (Order.succ_le_succ (Common.monus_le_self r g)))
-  have hWS : Γ ⊢[PRAAx] lt (fullWord p (monus r e) (quotWord (five p e a r Dr))) (pw p (succ r)) :=
-    lt_of_lt_of_le (full_lt hp2 hW) (pw_le_pw_exp hp (Order.succ_le_succ (Common.monus_le_self r e)))
+  have hQS := full_lt_width hp2 hQ (Order.succ_le_succ (Common.monus_le_self r g))
+  have hWS := full_lt_width hp2 hW (Order.succ_le_succ (Common.monus_le_self r e))
   have hQN : Γ ⊢[PRAAx] lt (fullWord p (monus r g) (quotWord (five p g b r Dr))) (pw p N) :=
     lt_of_lt_of_le hQS (pw_le_pw_exp hp hSN)
-  -- The factorizations at width `N`.
-  have hgd : Γ ⊢[PRAAx] le (g + monus r g) r := le_congr (.eqRefl _) (eq_add_of_le hgr).eqSymm (le_refl _)
-  have hed' : Γ ⊢[PRAAx] le (e + monus r e) r := le_congr (.eqRefl _) (eq_add_of_le her).eqSymm (le_refl _)
-  have hGQ : Γ ⊢[PRAAx] pmul p N (fullWord p g b) (fullWord p (monus r g) (quotWord (five p g b r Dr))) ≐
-      fullWord p r Dr :=
-    (pmul_shrink hp hSN (pmul_full_low hp2 hb hQ hgd hrN)).eqTrans hGQ₁
-  have hLW : Γ ⊢[PRAAx] pmul p N (fullWord p e a) (fullWord p (monus r e) (quotWord (five p e a r Dr))) ≐
-      fullWord p r Dr :=
-    (pmul_shrink hp hSN (pmul_full_low hp2 ha hW hed' hrN)).eqTrans hLW₁
   -- The Bézout rows for `L` and `G`.
   obtain ⟨hB, hU⟩ := bezout_rows hp2 hpc ha hb hNb he1 hirrL hirrG hdist
-  have heg : Γ ⊢[PRAAx] le (e + succ g) N := by ipra_le sl hNb + 𝔞 e + 1
+  have heg := le_trans (Common.add_le_add heS hgS) hSS
   have hV := bezV_lt hp2 ha hb hU heg
   have hUS : Γ ⊢[PRAAx] lt (bezU p N e a g b) (pw p (succ r)) :=
-    lt_of_lt_of_le hU (pw_le_pw_exp hp (le_trans her hrS))
+    lt_of_lt_of_le hU (pw_le_pw_exp hp heS)
   have hVS : Γ ⊢[PRAAx] lt (bezV p N e a g b) (pw p (succ r)) :=
-    lt_of_lt_of_le hV (pw_le_pw_exp hp (Order.succ_le_succ hgr))
+    lt_of_lt_of_le hV (pw_le_pw_exp hp hgS)
   -- `Q = L · T` with `T = U · W + V · Q`.
   have hLT : Γ ⊢[PRAAx] pmul p N (fullWord p e a)
       (padd p N (pmul p N (bezU p N e a g b) (fullWord p (monus r e) (quotWord (five p e a r Dr))))

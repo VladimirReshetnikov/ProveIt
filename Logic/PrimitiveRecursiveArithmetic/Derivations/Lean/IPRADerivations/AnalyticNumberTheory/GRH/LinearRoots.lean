@@ -159,10 +159,9 @@ theorem res_mul {p N a X Y u v : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha :
 theorem root_add {p a : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha : Γ ⊢[PRAAx] lt a p) :
     Γ ⊢[PRAAx] rem (rootOf p a + a) p ≐ zero := by
   have hM := Common.pos_of_one_le hp
-  have e₁ := eq_add_of_le (le_of_lt ha)
-  have e : Γ ⊢[PRAAx] zero + p * succ zero ≐ monus p a + a := by ipra_lc natEq e₁
+  have e := (eq_add_of_le (le_of_lt ha)).eqTrans (add_comm _ _)
   exact (rem_add_congr hM (rem_rem' _ hM) (.eqRefl _)).eqTrans
-    ((congrAp2 remF e.eqSymm (.eqRefl _)).eqTrans ((rem_add_mul' hM).eqTrans (rem_zero_left hp)))
+    ((congrAp2 remF e.eqSymm (.eqRefl _)).eqTrans ((pmod_eq_rem p p hp).eqSymm.eqTrans (pmod_self hp)))
 
 private theorem full_constant_zero {p m c : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
     (hm : Γ ⊢[PRAAx] le (succ zero) m) (hc : Γ ⊢[PRAAx] lt c p) :
@@ -289,16 +288,19 @@ theorem xw_mul_word {p N s n : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
   simp only [shf_pmul, shf_xw, shf_add]
   exact xw_mul_coef (shift_two_le hp2).wk Prf.hyp0
 
+private theorem one_add_succ (n : PTm k) : Γ ⊢[PRAAx] succ zero + n ≐ succ n :=
+  (succ_add zero n).eqTrans (congrSucc (zero_add n))
+
 /-- Coefficientwise, `X · X^n = X^{n+1}`. -/
 theorem xw_succ_coef {p N n j : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] coef p (pmul p N (xw p (succ zero)) (xw p n)) j ≐ coef p (xw p (succ n)) j := by
-  have e : Γ ⊢[PRAAx] succ zero + n ≐ succ n := by ipra_ring
+  have e := one_add_succ (Γ := Γ) n
   exact (xw_mul_coef hp2 hj).eqTrans (coef_congr (.eqRefl _) (xw_degree_congr e) (.eqRefl _))
 
 /-- `X · X^n = X^{n+1}` at width `N ≥ n + 2`. -/
 theorem xw_succ {p N n : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hN : Γ ⊢[PRAAx] le (succ (succ n)) N) :
     Γ ⊢[PRAAx] pmul p N (xw p (succ zero)) (xw p n) ≐ xw p (succ n) := by
-  have e : Γ ⊢[PRAAx] succ zero + n ≐ succ n := by ipra_ring
+  have e := one_add_succ (Γ := Γ) n
   exact (xw_mul_word hp2 (le_congr (congrSucc e).eqSymm (.eqRefl _) hN)).eqTrans (xw_degree_congr e)
 
 /-- When two monomials have constant residues, their product reduces to the scalar product. -/
@@ -313,8 +315,7 @@ theorem rmod_xw_add_const {p N d D g n c r : PTm k} (hp2 : Γ ⊢[PRAAx] le (num
   have ed := eq_add_of_le hdg
   have hX := lt_congr (.eqRefl _) (congrAp2 powF ed (.eqRefl p)) (full_lt hp2 (zero_lt_pw hp g))
   have hY := full_lt hp2 (zero_lt_pw hp n)
-  have e : Γ ⊢[PRAAx] succ (succ (g + n)) ≐ succ g + succ n := by ipra_ring
-  have huv := le_congr (e.eqTrans (congrAdd ed (.eqRefl _))) (.eqRefl _) hN
+  have huv := le_congr ((succ_width_sum g n).eqSymm.eqTrans (congrAdd ed (.eqRefl _))) (.eqRefl _) hN
   have hYN := lt_of_lt_of_le hY (pw_le_pw_exp hp (le_trans (le_add_left _ _) huv))
   refine (rmod_congr_arg (xw_mul_word hp2 (le_trans (le_succ_self _) hN)).eqSymm).eqTrans ?_
   refine (red_mul hp2 hD hdN hX hY huv).eqTrans ?_
@@ -356,8 +357,10 @@ theorem rmod_xw_pow {p N d D g t c : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     have hv : Δ ⊢[PRAAx] lt (var 0) (Syn.shift t) := Prf.hyp0
     have hNs : Δ ⊢[PRAAx] le (succ (succ (Syn.shift g * Syn.shift t))) (Syn.shift N) := by
       simpa only [Syn.shift, ConciseIPRA.PTm.subst_succ, PTm.subst_mul] using (Order.shift_le hN).wk.wk
-    have hw : Δ ⊢[PRAAx] le (succ (succ (Syn.shift g + Syn.shift g * var 0))) (Syn.shift N) := by
-      ipra_le sl hNs + 𝔞 (Syn.shift g) * sl hv
+    have e : Δ ⊢[PRAAx] Syn.shift g * succ (var 0) ≐ Syn.shift g + Syn.shift g * var 0 :=
+      (mul_succ _ _).eqTrans (add_comm _ _)
+    have hmul := le_congr e (.eqRefl _) (mul_le_mul_left (Syn.shift g) hv)
+    have hw := le_trans (Order.succ_le_succ (Order.succ_le_succ hmul)) hNs
     have hgD : Δ ⊢[PRAAx] le (Syn.shift d) (succ (Syn.shift g)) := by
       simpa only [shift_succ''] using (Order.shift_le hdg).wk.wk
     have hgs := Order.shift_eq hg
@@ -375,8 +378,8 @@ theorem res_pow_step {p N a t : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : 
     (ih : Γ ⊢[PRAAx] resL p N a (xw p t) ≐ rem (pw (rootOf p a) t) p) :
     Γ ⊢[PRAAx] resL p N a (xw p (succ t)) ≐ rem (pw (rootOf p a) (succ t)) p := by
   have hp := le_trans le_one_two hp2
-  have htwo : Γ ⊢[PRAAx] le (num 2) N := by ipra_le sl hN + 𝔞 t + 1
-  have et : Γ ⊢[PRAAx] succ zero + t ≐ succ t := by ipra_ring
+  have htwo := le_trans (Order.succ_le_succ (Common.one_le_succ (succ t))) hN
+  have et := one_add_succ (Γ := Γ) t
   have hw := le_congr (congrSucc (congrSucc et)).eqSymm (.eqRefl _) hN
   exact (rmod_congr_arg (xw_degree_congr et).eqSymm).eqTrans
     ((rmod_xw_add_const hp2 (lin_lt ha) (le_trans le_one_two htwo) (le_succ_self _) hw
@@ -387,7 +390,7 @@ theorem res_pow {p N a n : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ �
     (hN : Γ ⊢[PRAAx] le (succ (succ n)) N) :
     Γ ⊢[PRAAx] resL p N a (xw p n) ≐ rem (pw (rootOf p a) n) p := by
   have hp := le_trans le_one_two hp2
-  have htwo : Γ ⊢[PRAAx] le (num 2) N := by ipra_le sl hN + 𝔞 n
+  have htwo := le_trans (Order.succ_le_succ (Common.one_le_succ n)) hN
   have w := le_congr (congrSucc (congrSucc (one_mul n))).eqSymm (.eqRefl _) hN
   exact (rmod_congr_arg (xw_degree_congr (one_mul n)).eqSymm).eqTrans
     (rmod_xw_pow hp2 (le_refl _) (lin_lt ha) (le_trans le_one_two htwo) (le_succ_self _) w
@@ -455,19 +458,12 @@ theorem res_of_divides {p N a d w : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (h
     Γ ⊢[PRAAx] resL p N a (fullWord p d w) ≐ zero := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have ha1 := lin_lt ha
-  have wL := word_of_divides hp2 ha1 hw hdiv
-  have hd1 : Γ ⊢[PRAAx] le (succ zero) d := Prf.andE₁ wL
-  have hQ : Γ ⊢[PRAAx] lt (quotWord (five p (succ zero) a d w)) (pw p (monus d (succ zero))) :=
-    Prf.andE₁ (Prf.andE₂ wL)
-  have hfac := Prf.andE₂ (Prf.andE₂ wL)
   have hdN : Γ ⊢[PRAAx] lt d N := le_trans (le_succ_self _) hN
-  have hN1 : Γ ⊢[PRAAx] le (succ zero) N := le_trans hd1 (le_of_lt hdN)
-  have hd : Γ ⊢[PRAAx] le (succ zero + monus d (succ zero)) d :=
-    le_congr (.eqRefl _) (eq_add_of_le hd1).eqSymm (le_refl _)
-  -- The factorization `(X + a) · Q = W̃`, moved to width `N`.
-  have hLW : Γ ⊢[PRAAx] pmul p N (linW p a)
-      (fullWord p (monus d (succ zero)) (quotWord (five p (succ zero) a d w))) ≐ fullWord p d w :=
-    (pmul_shrink hp hdN (pmul_full_low hp2 ha1 hQ hd hdN)).eqTrans hfac
+  have wL := word_of_divides_at_width hp2 ha1 hw hdN hdiv
+  have hd1 := wL.andE₁
+  have hQ := wL.andE₂.andE₁
+  have hLW := wL.andE₂.andE₂
+  have hN1 := le_trans hd1 (le_of_lt hdN)
   have hZ := full_lt_width hp2 hQ (deg_room hd1 hN)
   refine (rmod_congr_arg ((pmul_comm _ _ _ _ hp).eqTrans hLW).eqSymm).eqTrans ?_
   exact red_mul_zero hp2 ha1 hN1 hZ
