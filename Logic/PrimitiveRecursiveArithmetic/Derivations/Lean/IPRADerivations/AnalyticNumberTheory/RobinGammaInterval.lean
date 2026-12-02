@@ -180,34 +180,24 @@ theorem three_terms (j : PTm n) : Γ ⊢[PRAAx] le (Ad t3 (succ (succ j))) (num 
     have u := natEq (Un_two (Γ := Γ) (sv t3) (Wv t3))
     have d := natEq (Ud_two (Γ := Γ) (sv t3) (Wv t3))
     ipra_le 261918720 with (14000000 - 3984 * 48) * d - 48000000 * u
-  have l1 := term_lower (j := j) h1 c1
-  have l2 := term_lower (j := j) h2 c2
-  have l3 := term_lower (j := j) h3 c3
-  -- unfold the sums
-  have a1 := natEq (An_succ (Γ := Γ) zero (succ (succ j)))
-  have a2 := natEq (An_succ (Γ := Γ) (succ zero) (succ (succ j)))
-  have a3 := natEq (An_succ (Γ := Γ) (succ (succ zero)) (succ (succ j)))
-  have a0 := natEq (An_zero (Γ := Γ) (succ (succ j)))
-  have d1 := natEq (Ad_succ (Γ := Γ) zero (succ (succ j)))
-  have d2 := natEq (Ad_succ (Γ := Γ) (succ zero) (succ (succ j)))
-  have d3 := natEq (Ad_succ (Γ := Γ) (succ (succ zero)) (succ (succ j)))
-  have d0 := natEq (Ad_zero (Γ := Γ) (succ (succ j)))
-  have eA : Γ ⊢[PRAAx] An t3 (succ (succ j)) ≐ nU (succ zero) (succ (succ j)) * dU (succ (succ zero)) (succ (succ j)) *
-      dU t3 (succ (succ j)) + nU (succ (succ zero)) (succ (succ j)) * dU (succ zero) (succ (succ j)) *
-      dU t3 (succ (succ j)) + nU t3 (succ (succ j)) * dU (succ zero) (succ (succ j)) * dU (succ (succ zero)) (succ (succ j)) := by
-    apply deriveNat; ipra_simps; rw [a3, a2, a1, a0, d2, d1, d0]; ring
-  have eD : Γ ⊢[PRAAx] Ad t3 (succ (succ j)) ≐ dU (succ zero) (succ (succ j)) * dU (succ (succ zero)) (succ (succ j)) *
-      dU t3 (succ (succ j)) := by
-    apply deriveNat; ipra_simps; rw [d3, d2, d1, d0]; ring
-  have fA := natEq eA
-  have fD := natEq eD
-  have c : Γ ⊢[PRAAx] le (num 1000000 * Ad t3 (succ (succ j))) (num 1000000 * (num 14 * An t3 (succ (succ j)))) := by
-    ipra_le 14 * 𝔞 (dU (succ (succ zero)) (succ (succ j)) * dU t3 (succ (succ j))) * sl l1 +
-      14 * 𝔞 (dU (succ zero) (succ (succ j)) * dU t3 (succ (succ j))) * sl l2 +
-      14 * 𝔞 (dU (succ zero) (succ (succ j)) * dU (succ (succ zero)) (succ (succ j))) * sl l3 +
-      7636 * 𝔞 (dU (succ zero) (succ (succ j)) * dU (succ (succ zero)) (succ (succ j)) * dU t3 (succ (succ j)))
-      with 14000000 * fA - 1000000 * fD
-  exact mul_le_cancel (d' := num 999999) c
+  let K := succ (succ j)
+  let scale : PTm n := num 1000000
+  have extend {t a b : PTm n}
+      (ha : Γ ⊢[PRAAx] le (a * Ad t K) (scale * An t K))
+      (hb : Γ ⊢[PRAAx] le (b * dU (succ t) K) (scale * nU (succ t) K)) :
+      Γ ⊢[PRAAx] le ((a + b) * Ad (succ t) K) (scale * An (succ t) K) := by
+    refine le_congr (congrMul (.eqRefl _) (Ad_succ t K)).eqSymm
+      (congrMul (.eqRefl _) (An_succ t K)).eqSymm ?_
+    ipra_le 𝔞 (dU (succ t) K) * sl ha + 𝔞 (Ad t K) * sl hb
+  have initial : Γ ⊢[PRAAx] le (zero * Ad zero K) (scale * An zero K) :=
+    le_congr (zero_mul _).eqSymm (.eqRefl _) (zero_le _)
+  have first := extend initial (term_lower (j := j) h1 c1)
+  have second := extend first (term_lower (j := j) h2 c2)
+  have third := extend second (term_lower (j := j) h3 c3)
+  refine mul_le_cancel (d' := num 999999) ?_
+  have scaled := mul_le_mul_left (num 14) third
+  exact le_trans (by ipra_le 7636 * 𝔞 (Ad t3 K))
+    (le_congr (Prf.eqRefl _) (by dsimp only [scale]; ipra_ring) scaled)
 
 /-- The lower name is nondecreasing in `t`: `A_3/D_3 ≤ A_{3+i}/D_{3+i}`. -/
 abbrev MF (i K : PTm n) : Fm PTm n := le (An t3 K * Ad (t3 + i) K) (An (t3 + i) K * Ad t3 K)
