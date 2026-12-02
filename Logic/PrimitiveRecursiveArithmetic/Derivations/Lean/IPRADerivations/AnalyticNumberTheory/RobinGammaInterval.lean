@@ -109,13 +109,29 @@ theorem term_lower {m j u D : PTm n} (hm : Γ ⊢[PRAAx] le one m)
   have nest := Prf.andE₂ (Prf.andE₁ (log_name (Γ := Γ) (p := one) (sv_pos m) (Wv_pos hm) (s_sq m) k2 j))
   have eK : Γ ⊢[PRAAx] k2 + j ≐ succ (succ j) := by ipra_ring
   have nest' := le_congr (congrMul (Un_congr _ _ _ eK) (.eqRefl _)) (congrMul (.eqRefl _) (Ud_congr _ _ _ eK)) nest
-  have e := natEq (nU_eq (Γ := Γ) m (succ (succ j)))
-  have c : Γ ⊢[PRAAx] le (Ud k2 one (sv m) (Wv m) * (u * dU m (succ (succ j))))
-      (Ud k2 one (sv m) (Wv m) * (D * nU m (succ (succ j)))) := by
-    ipra_le 𝔞 D * sl nest' + 𝔞 (succ (two * succ (succ j)) * Dz (succ (succ j)) one (sv m)) * sl hc with
-      -(5 * (4 * 𝔞 m * (𝔞 m + 1)) * 𝔞 (Lv k2 zero) * 𝔞 (Pv k2 (sv m)) * 𝔞 D) * e
-  have hp := Ud_pos (Γ := Γ) (sv_pos m) (Wv_pos hm) k2 one
-  exact mul_le_cancel_at hp c
+  let K := succ (succ j)
+  let W := Wv m
+  let s := sv m
+  let R := succ (two * K) * Dz K one s
+  let Q := dU m k2
+  let U := Un K one s W
+  let V := Un k2 one s W
+  have denom : Γ ⊢[PRAAx] dU m K ≐ W * R :=
+    (congrMul (mul_comm _ _) (.eqRefl _)).eqTrans (mul_assoc _ _ _)
+  have nested : Γ ⊢[PRAAx] le (U * Q) (V * (W * R)) :=
+    le_congr (.eqRefl _) (congrMul (.eqRefl _) denom) nest'
+  change Γ ⊢[PRAAx] le (u * W * Q + D * W * V) (D * (two * s) * Q) at hc
+  have scaled : Γ ⊢[PRAAx] le (u * (W * R) + D * U) (D * ((two * s) * R)) := by
+    refine mul_le_cancel_at (dU_pos hm k2) ?_
+    change Γ ⊢[PRAAx] le (Q * (u * (W * R) + D * U)) (Q * (D * ((two * s) * R)))
+    ipra_le 𝔞 R * sl hc + 𝔞 D * sl nested
+  have sumBound : Γ ⊢[PRAAx] le (u * dU m K + D * U) (D * Xm m K) :=
+    le_congr (congrAdd (congrMul (.eqRefl _) denom.eqSymm) (.eqRefl _))
+      (congrMul (.eqRefl _) (mul_assoc _ _ _).eqSymm) scaled
+  have numerator : Γ ⊢[PRAAx] D * Xm m K ≐ D * nU m K + D * U :=
+    (congrMul (.eqRefl _) (nU_eq m K)).eqTrans
+      ((mul_add _ _ _).eqTrans (add_comm _ _))
+  exact le_of_add_le_add_right (le_congr (.eqRefl _) numerator sumBound)
 
 /-! ## The accumulated sums -/
 
@@ -210,7 +226,15 @@ theorem accumulation_step {t i K : PTm n}
   have numerator := (congrAp2 accF e (.eqRefl K)).eqTrans (An_succ (t + i) K)
   have denominator := (congrAp2 (prodF dUB) e (.eqRefl K)).eqTrans (Ad_succ (t + i) K)
   refine le_congr (congrMul (.eqRefl _) denominator).eqSymm (congrMul numerator (.eqRefl _)).eqSymm ?_
-  ipra_le 𝔞 (dU (succ (t + i)) K) * sl ih + 𝔞 (nU (succ (t + i)) K * Ad (t + i) K * Ad t K)
+  let d := dU (succ (t + i)) K
+  let a := An (t + i) K
+  let p := Ad t K
+  have reorder : Γ ⊢[PRAAx] (a * p) * d ≐ (a * d) * p :=
+    (mul_assoc a p d).eqTrans ((congrMul (.eqRefl a) (mul_comm p d)).eqTrans (mul_assoc a d p).eqSymm)
+  have extend := le_trans (mul_le_mul_right d ih)
+    (le_add_right ((a * p) * d) (nU (succ (t + i)) K * Ad (t + i) K * p))
+  exact le_congr (mul_assoc _ _ _)
+    ((congrAdd reorder (.eqRefl _)).eqTrans (add_mul _ _ _).eqSymm) extend
 
 /-- The accumulated lower bound increases with the number of nonnegative increments. -/
 theorem accumulation_mono (t i K : PTm n) :
@@ -237,6 +261,8 @@ theorem gamma_lower (i j : PTm n) :
   have b := three_terms (Γ := Γ) j
   have m := acc_mono (Γ := Γ) i (succ (succ j))
   refine mul_le_cancel_at (Ad_pos t3 (succ (succ j))) ?_
-  ipra_le 𝔞 (Ad (t3 + i) (succ (succ j))) * sl b + 14 * sl m
+  exact le_trans (mul_le_mul_right _ b)
+    (le_congr (mul_assoc _ _ _).eqSymm ((mul_assoc _ _ _).eqSymm.eqTrans (mul_comm _ _))
+      (mul_le_mul_left (num 14) m))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval
