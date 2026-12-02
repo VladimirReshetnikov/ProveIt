@@ -89,12 +89,8 @@ theorem divides_congr_e {p e e' a d w : PTm k} (h : Γ ⊢[PRAAx] e ≐ e') :
 theorem fs_term_le (t : PTm k) (W : Fin 4 → PTm k) :
     Γ ⊢[PRAAx] le (fsVal W t) (succ t * aggAt .total fsInner (pw (W 0) (succ t)) (Fin.cases t W)) := by
   have hs1 : Γ ⊢[PRAAx] succ t ≐ t + num 1 := succ_eq_add_one' (.eqRefl t)
-  have hagg : Γ ⊢[PRAAx] aggAt .total fsInner (pw (W 0) (t + num 1)) (Fin.cases t W) ≐
-      aggAt .total fsInner (pw (W 0) (succ t)) (Fin.cases t W) := by
-    refine congrApp _ (fun i => ?_)
-    refine Fin.cases ?_ (fun i => ?_) i
-    · exact congrAp2 powF hs1.eqSymm (.eqRefl _)
-    · exact .eqRefl _
+  have hagg := aggAt_bound_congr .total fsInner (Fin.cases t W)
+    (congrAp2 powF hs1.eqSymm (.eqRefl (W 0)))
   have hM : Γ ⊢[PRAAx] le (maskVal W t) (succ zero) :=
     le_congr (.eqRefl _) (one_mul _) (Common.mul_le_mul (leBit_le_one _ _) (leBit_le_one _ _))
   exact le_congr (.eqRefl _) (congrMul ((one_mul _).eqTrans hs1.eqSymm) hagg)
@@ -103,8 +99,7 @@ theorem fs_term_le (t : PTm k) (W : Fin 4 → PTm k) :
 theorem subst_four_fun {m : Nat} (σ : Fin k → PTm m) (a b c d : PTm k) :
     (fun i => Syn.subst σ (four a b c d i)) =
       four (Syn.subst σ a) (Syn.subst σ b) (Syn.subst σ c) (Syn.subst σ d) := by
-  funext i
-  fin_cases i <;> rfl
+  simp only [four, three, subst_counter_args]
 
 /-! ## The budget within one degree -/
 
@@ -154,44 +149,33 @@ theorem budget_inner {W : Fin 4 → PTm k} {t A : PTm k} (hp2 : Γ ⊢[PRAAx] le
     have hsucc := in_succ (Γ := Δ) (sh (W 0)) (succ (sh t)) S₀ (var 0)
     have hacc' : Δ ⊢[PRAAx] accInv (sh (W 0)) (sh (W 2)) (inAt (sh (W 0)) (succ (sh t)) S₀ (succ (var 0))) :=
       acc_congr hsucc.eqSymm (Prf.andE₁ hstep)
-    -- The new term of the inner sum.
-    have hagg : Δ ⊢[PRAAx] aggAt .total fsInner (succ (var 0)) ws ≐
-        aggAt .total fsInner (var 0) ws + innerVal ws (var 0) :=
-      (agg_sum_succ fsInner (var 0) ws).eqTrans (congrAdd (.eqRefl _) (readFsInner (var 0) ws))
-    have hs1 : Δ ⊢[PRAAx] succ (sh t) ≐ sh t + num 1 := succ_eq_add_one' (.eqRefl _)
-    let τ := labelBit (sh (W 0)) (succ (sh t)) (var 0) (sh (W 2)) (sh (W 3))
-    have hτ : Δ ⊢[PRAAx] innerVal ws (var 0) ≐ τ :=
-      congrMul (irred_congr hs1.eqSymm) (divides_congr_e hs1.eqSymm)
-    have hτle : Δ ⊢[PRAAx] le τ (succ zero) := labelBit_le_one _ _ _ _ _
-    have hcS : Δ ⊢[PRAAx] cOf (inAt (sh (W 0)) (succ (sh t)) S₀ (succ (var 0))) ≐
-        cOf S + chg (sh (W 0)) (succ (sh t)) (var 0) S * succ (sh t) :=
-      (congrSndT hsucc).eqTrans (Prf.andE₂ hstep)
-    refine .andI hacc' ?_
-    refine .orE (bit_cases hτle) ?_ ?_
-    · -- The term is `0`: the sum does not grow, the charge does not fall.
-      have h0' : ((τ ≐ zero) :: Δ) ⊢[PRAAx] τ ≐ zero := Prf.hyp0
-      have hL : ((τ ≐ zero) :: Δ) ⊢[PRAAx] sh (aggAt .total fsBody t W) + succ (sh t) * aggAt .total fsInner (succ (var 0)) ws ≐
-            sh (aggAt .total fsBody t W) + succ (sh t) * aggAt .total fsInner (var 0) ws :=
-        congrAdd (.eqRefl _) (congrMul (.eqRefl _)
-          (hagg.wk.eqTrans ((congrAdd (.eqRefl _) (hτ.wk.eqTrans h0')).eqTrans (add_zero _))))
-      exact le_congr hL.eqSymm hcS.wk.eqSymm (le_trans hle.wk (le_add_right _ _))
-    · -- The term is `1`: an accepted label, which survives to its position, so the scan charges it.
-      let Δ' : List (Fm PTm (k + 1)) := (τ ≐ succ zero) :: Δ
-      have h1 : Δ' ⊢[PRAAx] τ ≐ succ zero := Prf.hyp0
-      have hF := labelBit_accepts h1
-      have hirr := Prf.andE₁ hF
-      have hsurv := surv_outer (shift_two_le hp2).wk.wk.wk (shift_prime hpc).wk.wk.wk (shift_lt_pw hw).wk.wk.wk
-        ha.wk hirr (Prf.andE₂ hF)
-      have hchg : Δ' ⊢[PRAAx] chg (sh (W 0)) (succ (sh t)) (var 0) S ≐ succ zero :=
-        (congrMul (le_antisymm (irred_le_one _ _ _) hirr) (Prf.andE₂ hsurv)).eqTrans (one_mul _)
-      have hL : Δ' ⊢[PRAAx] sh (aggAt .total fsBody t W) + succ (sh t) * aggAt .total fsInner (succ (var 0)) ws ≐
-          sh (aggAt .total fsBody t W) + succ (sh t) * aggAt .total fsInner (var 0) ws + succ (sh t) := by
-        refine (congrAdd (.eqRefl _) (congrMul (.eqRefl _)
-          (hagg.wk.eqTrans (congrAdd (.eqRefl _) (hτ.wk.eqTrans h1))))).eqTrans ?_
-        apply deriveNat; ipra_simps; ring
-      have hR : Δ' ⊢[PRAAx] cOf (inAt (sh (W 0)) (succ (sh t)) S₀ (succ (var 0))) ≐ cOf S + succ (sh t) :=
-        hcS.wk.eqTrans (congrAdd (.eqRefl _) ((congrMul hchg (.eqRefl _)).eqTrans (one_mul _)))
-      exact le_congr hL.eqSymm hR.eqSymm (add_le_add_right _ hle.wk)
+    let degree := succ (sh t)
+    let τ := labelBit (sh (W 0)) degree (var 0) (sh (W 2)) (sh (W 3))
+    let χ := chg (sh (W 0)) degree (var 0) S
+    have hs1 : Δ ⊢[PRAAx] degree ≐ sh t + num 1 := succ_eq_add_one' (.eqRefl _)
+    have hτ : Δ ⊢[PRAAx] bodyAt fsInner (var 0) ws ≐ τ :=
+      (readFsInner (var 0) ws).eqTrans (congrMul (irred_congr hs1.eqSymm) (divides_congr_e hs1.eqSymm))
+    have hcharge : Δ ⊢[PRAAx] le τ χ := by
+      refine .orE (bit_cases (labelBit_le_one (sh (W 0)) degree (var 0) (sh (W 2)) (sh (W 3)))) ?_ ?_
+      · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _)
+      · -- A counted label still divides the residual when the scan reaches it.
+        let Δ' : List (Fm PTm (k + 1)) := (τ ≐ succ zero) :: Δ
+        have h1 : Δ' ⊢[PRAAx] τ ≐ succ zero := Prf.hyp0
+        have hF := labelBit_accepts h1
+        have hirr := hF.andE₁
+        have hsurv := surv_outer (shift_two_le hp2).wk.wk.wk (shift_prime hpc).wk.wk.wk (shift_lt_pw hw).wk.wk.wk
+          ha.wk hirr hF.andE₂
+        have hχ : Δ' ⊢[PRAAx] χ ≐ succ zero :=
+          (congrMul (le_antisymm (irred_le_one _ _ _) hirr) hsurv.andE₂).eqTrans (one_mul _)
+        exact le_congr h1.eqSymm hχ.eqSymm (le_refl _)
+    have hagg := (agg_sum_succ (Γ := Δ) fsInner (var 0) ws).eqTrans (congrAdd (.eqRefl _) hτ)
+    let total := sh (aggAt .total fsBody t W)
+    have newSum : Δ ⊢[PRAAx] total + degree * aggAt .total fsInner (succ (var 0)) ws ≐
+        (total + degree * aggAt .total fsInner (var 0) ws) + τ * degree :=
+      (congrAdd (.eqRefl _) (congrMul (.eqRefl _) hagg)).eqTrans (by ipra_ring)
+    have newCharge := (congrSndT hsucc).eqTrans hstep.andE₂
+    exact .andI hacc' (le_congr newSum.eqSymm newCharge.eqSymm
+      (Common.add_le_add hle (mul_le_mul_right degree hcharge)))
   have h := qfIndAtMost (P := P) (le_refl A) hP base step
   simp only [P, sh, ws, S₀, aggAt, Fm.subst_and, ↓subst_accInv, subst_le, cOf, subst_sndT, PTm.subst_add,
     PTm.subst_mul, ↓subst_inAt, ↓subst_outAt, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
@@ -218,7 +202,7 @@ theorem budget_outer {W : Fin 4 → PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) (W 0)
     exact le_congr (agg_zero_total fsBody _).eqSymm (.eqRefl _) (zero_le _)
   have step : Q :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift (W 2)) ⟶ Q.subst (Syn.repl (succ (var 0))) := by
     simp only [Q, sh, ws, aggAt, Fm.subst_and, ↓subst_accInv, subst_le, cOf, subst_sndT, ↓subst_outAt,
-      subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+      subst_cases_app, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     refine .impI ?_
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift (W 2)) :: Q :: Γ.map Fm.shift
     have ih : Δ ⊢[PRAAx] Q := Prf.hyp1

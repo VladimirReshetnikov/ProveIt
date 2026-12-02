@@ -238,39 +238,24 @@ theorem acc_step {p e a S d₀ : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha :
     (hinv : Γ ⊢[PRAAx] accInv p d₀ S) :
     Γ ⊢[PRAAx] accInv p d₀ (stepS p e a S) ⋏
       (cOf (stepS p e a S) ≐ cOf S + chg p e a S * e) := by
-  have hrc : Γ ⊢[PRAAx] rOf S + cOf S ≐ d₀ := Prf.andE₁ hinv
-  have hD : Γ ⊢[PRAAx] lt (dOf S) (pw p (rOf S)) := Prf.andE₂ hinv
-  have hc' : Γ ⊢[PRAAx] cOf (stepS p e a S) ≐ cOf S + chg p e a S * e := c_mk _ _ _
-  refine .andI ?_ hc'
-  refine .orE (bit_cases (chg_le_one p e a S)) ?_ ?_
-  · -- `χ = 0`: the residual is unchanged.
-    let Δ : List (Fm PTm k) := (chg p e a S ≐ zero) :: Γ
-    have h0 : Δ ⊢[PRAAx] chg p e a S ≐ zero := Prf.hyp0
-    have hχe : Δ ⊢[PRAAx] chg p e a S * e ≐ zero := (congrMul h0 (.eqRefl _)).eqTrans (zero_mul _)
-    have hs := step_zero h0
-    have hr := Prf.andE₁ hs
-    have hd := Prf.andE₂ hs
-    have hc : Δ ⊢[PRAAx] cOf (stepS p e a S) ≐ cOf S :=
-      hc'.wk.eqTrans ((congrAdd (.eqRefl _) hχe).eqTrans (add_zero _))
-    refine .andI ((congrAdd hr hc).eqTrans hrc.wk) ?_
-    exact lt_congr hd.eqSymm (congrAp2 powF hr.eqSymm (.eqRefl p)) hD.wk
-  · -- `χ = 1`: the label divides the residual, and the step divides it out.
-    let Δ : List (Fm PTm k) := (chg p e a S ≐ succ zero) :: Γ
-    have h1 : Δ ⊢[PRAAx] chg p e a S ≐ succ zero := Prf.hyp0
-    have w := word_of_divides hp2.wk ha.wk hD.wk (Prf.andE₂ (labelBit_accepts h1))
-    have her : Δ ⊢[PRAAx] le e (rOf S) := Prf.andE₁ w
-    have hq : Δ ⊢[PRAAx] lt (qS p e a S) (pw p (monus (rOf S) e)) := Prf.andE₁ (Prf.andE₂ w)
-    have hχe : Δ ⊢[PRAAx] chg p e a S * e ≐ e := (congrMul h1 (.eqRefl _)).eqTrans (one_mul _)
-    have hs := step_one h1
-    have hr := Prf.andE₁ hs
-    have hd := Prf.andE₂ hs
-    have hc : Δ ⊢[PRAAx] cOf (stepS p e a S) ≐ cOf S + e :=
-      hc'.wk.eqTrans (congrAdd (.eqRefl _) hχe)
-    have e₂ := eq_add_of_le her
-    refine .andI ?_ ?_
-    · refine (congrAdd hr hc).eqTrans ?_
-      refine withEq e₂ fun f₂ => withEq hrc.wk fun f₃ => ?_
-      apply deriveNat; ipra_simps; linear_combination f₃ - f₂
-    · exact lt_congr hd.eqSymm (congrAp2 powF hr.eqSymm (.eqRefl p)) hq
+  let charge := chg p e a S * e
+  let next := stepS p e a S
+  have hD := hinv.andE₂
+  have hc : Γ ⊢[PRAAx] cOf next ≐ cOf S + charge := c_mk _ _ _
+  have cut : Γ ⊢[PRAAx] le charge (rOf S) ⋏ lt (dOf next) (pw p (rOf next)) := by
+    refine .orE (bit_cases (chg_le_one p e a S)) ?_ ?_
+    · have h0 : ((chg p e a S ≐ zero) :: Γ) ⊢[PRAAx] chg p e a S ≐ zero := Prf.hyp0
+      have hs := step_zero h0
+      exact .andI (le_congr (mul_eq_zero_of_left h0).eqSymm (.eqRefl _) (zero_le _))
+        (lt_congr hs.andE₂.eqSymm (congrAp2 powF hs.andE₁.eqSymm (.eqRefl p)) hD.wk)
+    · have h1 : ((chg p e a S ≐ succ zero) :: Γ) ⊢[PRAAx] chg p e a S ≐ succ zero := Prf.hyp0
+      have hs := step_one h1
+      have w := word_of_divides hp2.wk ha.wk hD.wk (labelBit_accepts h1).andE₂
+      exact .andI (le_congr (mul_eq_of_left_one h1).eqSymm (.eqRefl _) w.andE₁)
+        (lt_congr hs.andE₂.eqSymm (congrAp2 powF hs.andE₁.eqSymm (.eqRefl p)) w.andE₂.andE₁)
+  have hsplit : Γ ⊢[PRAAx] rOf S ≐ charge + monus (rOf S) charge := eq_add_of_le cut.andE₁
+  have balance : Γ ⊢[PRAAx] monus (rOf S) charge + (cOf S + charge) ≐ d₀ := by
+    ipra_lc natEq hinv.andE₁ - natEq hsplit
+  exact .andI (.andI ((congrAdd (r_mk _ _ _) hc).eqTrans balance) cut.andE₂) hc
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH
