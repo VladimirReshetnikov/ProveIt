@@ -74,6 +74,19 @@ theorem full_lt {p e D : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD : Γ ⊢[
     Γ ⊢[PRAAx] lt (fullWord p e D) (pw p (succ e)) :=
   Foundations.RuntimeWordAppend.append_bound p e D (succ zero) hD (hp2 : Γ ⊢[PRAAx] lt (succ zero) p)
 
+/-- A monic word fits a wider coefficient window. -/
+theorem full_lt_width {p d D N : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hD : Γ ⊢[PRAAx] lt D (pw p d)) (hN : Γ ⊢[PRAAx] lt d N) :
+    Γ ⊢[PRAAx] lt (fullWord p d D) (pw p N) :=
+  lt_of_lt_of_le (full_lt hp2 hD) (pw_le_pw_exp (le_trans le_one_two hp2) hN)
+
+/-- A monic word reconstructed at degree zero is the unit word. -/
+theorem fullWord_rem_at_zero_degree {p d Y : PTm k} (hd : Γ ⊢[PRAAx] d ≐ zero) :
+    Γ ⊢[PRAAx] fullWord p d (rem Y (pw p d)) ≐ succ zero := by
+  have hp0 := (congrAp2 powF hd (.eqRefl p)).eqTrans (pw_zero p)
+  exact (congrAdd ((congrAp2 remF (.eqRefl Y) hp0).eqTrans (rem_one _))
+    ((one_mul _).eqTrans hp0)).eqTrans (zero_add _)
+
 /-- A nonzero word has a nonzero coefficient below its length. -/
 theorem ne_zero_gap {p X w : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hX : Γ ⊢[PRAAx] lt X (pw p w))
     (hne : Γ ⊢[PRAAx] neg (X ≐ zero)) : Γ ⊢[PRAAx] lt (topGap p X w) w :=
@@ -178,11 +191,16 @@ theorem red_self {p N e Dh : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hDh : Γ
     (he1N : Γ ⊢[PRAAx] lt e N) : Γ ⊢[PRAAx] rmod p N e Dh (fullWord p e Dh) ≐ zero := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have heN : Γ ⊢[PRAAx] le e N := le_of_lt he1N
-  have hHN : Γ ⊢[PRAAx] lt (fullWord p e Dh) (pw p N) :=
-    lt_of_lt_of_le (full_lt hp2 hDh) (pw_le_pw_exp hp he1N)
+  have hHN := full_lt_width hp2 hDh he1N
   have h1 : Γ ⊢[PRAAx] lt (succ zero) (pw p (monus N e)) :=
     lt_of_lt_of_le (hp2 : Γ ⊢[PRAAx] lt (succ zero) p) (le_base_pw (Common.one_le_monus_of_lt e N he1N))
   exact (rmod_congr_arg (pmul_one_left p N _ hp2 hHN).eqSymm).eqTrans (red_mul_zero hp2 hDh heN h1)
+
+/-- The search width holds both the intermediate product and the second factor. -/
+theorem inverse_width_bounds {e g N : PTm k} (hN : Γ ⊢[PRAAx] le (e + succ e + succ g) N) :
+    (Γ ⊢[PRAAx] le (e + succ e) N) ∧ (Γ ⊢[PRAAx] le (e + succ g) N) :=
+  ⟨le_trans (le_add_right _ _) hN,
+    le_trans (le_congr (.eqRefl _) (by ipra_ring) (le_add_right (e + succ g) (succ e))) hN⟩
 
 /-! ## One descent step -/
 
@@ -215,7 +233,7 @@ theorem step_bounds :
     (Γ ⊢[PRAAx] le e N) ∧ (Γ ⊢[PRAAx] lt e N) ∧ (Γ ⊢[PRAAx] le (succ zero) p) ∧
       (Γ ⊢[PRAAx] lt (resA p N e Dh g Dg n) (pw p e)) ∧ (Γ ⊢[PRAAx] lt (degD p N e Dh g Dg n) e) := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hN1 : Γ ⊢[PRAAx] le (e + succ e) N := le_trans (le_add_right _ _) hN
+  have hN1 := (inverse_width_bounds hN).1
   have heN : Γ ⊢[PRAAx] le e N := le_trans (le_add_right _ _) hN1
   have he1N : Γ ⊢[PRAAx] lt e N := le_trans (le_add_left (succ e) e) hN1
   have hα := rmod_lt hp2 hDh heN _ (pmul_lt p N n (fullWord p g Dg) hp)
@@ -240,28 +258,25 @@ theorem lowD_lt : Γ ⊢[PRAAx] lt (lowD p N e Dh g Dg n) (pw p (degD p N e Dh g
 /-- `H = S + Q' · D` at width `N`. -/
 theorem split_H : Γ ⊢[PRAAx] padd p N (remS p N e Dh g Dg n)
     (pmul p N (quoS p N e Dh g Dg n) (monD p N e Dh g Dg n)) ≐ fullWord p e Dh := by
-  obtain ⟨heN, he1N, hp, _, hs⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
-  have hHN : Γ ⊢[PRAAx] lt (fullWord p e Dh) (pw p N) :=
-    lt_of_lt_of_le (full_lt hp2 hDh) (pw_le_pw_exp hp he1N)
+  obtain ⟨heN, he1N, _, _, hs⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
+  have hHN := full_lt_width hp2 hDh he1N
   have hsN : Γ ⊢[PRAAx] le (degD p N e Dh g Dg n) N := le_trans (le_of_lt hs) heN
   refine (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (four_congr mulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (monD_full hp2 hpr hDh hDg hN hn hne))).eqTrans ?_
   exact msplit hp2 (lowD_lt hp2 hpr hDh hDg hN hn hne) hsN _ hHN
 
 theorem remS_lt : Γ ⊢[PRAAx] lt (remS p N e Dh g Dg n) (pw p (degD p N e Dh g Dg n)) := by
-  obtain ⟨heN, he1N, hp, _, hs⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
-  have hHN : Γ ⊢[PRAAx] lt (fullWord p e Dh) (pw p N) :=
-    lt_of_lt_of_le (full_lt hp2 hDh) (pw_le_pw_exp hp he1N)
+  obtain ⟨heN, he1N, _, _, hs⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
+  have hHN := full_lt_width hp2 hDh he1N
   exact rmod_lt hp2 (lowD_lt hp2 hpr hDh hDg hN hn hne) (le_trans (le_of_lt hs) heN) _ hHN
 
 /-- `Q' < p^{e+1}`. -/
 theorem quoS_lt : Γ ⊢[PRAAx] lt (quoS p N e Dh g Dg n) (pw p (succ e)) := by
-  obtain ⟨heN, _, hp, _, hs⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
-  have hN1 : Γ ⊢[PRAAx] le (e + succ e) N := le_trans (le_add_right _ _) hN
+  obtain ⟨heN, _, _, _, hs⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
+  have hN1 := (inverse_width_bounds hN).1
   have hsv : Γ ⊢[PRAAx] le (degD p N e Dh g Dg n + succ e) N :=
     le_trans (add_le_add_right (succ e) (le_of_lt hs)) hN1
-  have hH : Γ ⊢[PRAAx] lt (fullWord p e Dh) (pw p (degD p N e Dh g Dg n + succ e)) :=
-    lt_of_lt_of_le (full_lt hp2 hDh) (pw_le_pw_exp hp (le_add_left _ _))
+  have hH := full_lt_width hp2 hDh (le_add_left (succ e) (degD p N e Dh g Dg n))
   exact qmod_small hp2 (lowD_lt hp2 hpr hDh hDg hN hn hne) (le_trans (le_of_lt hs) heN) hsv hH
 
 theorem nextN_lt : Γ ⊢[PRAAx] lt (nextN p N e Dh g Dg n) (pw p e) := by
@@ -275,8 +290,7 @@ theorem remS_eq : Γ ⊢[PRAAx] remS p N e Dh g Dg n ≐
   have hSs := remS_lt hp2 hpr hDh hDg hN hn hne
   have hSe : Γ ⊢[PRAAx] lt (remS p N e Dh g Dg n) (pw p e) := lt_of_lt_of_le hSs (pw_le_pw_exp hp (le_of_lt hs))
   have hSN : Γ ⊢[PRAAx] lt (remS p N e Dh g Dg n) (pw p N) := lt_of_lt_of_le hSe (pw_le_pw_exp hp heN)
-  have hHN : Γ ⊢[PRAAx] lt (fullWord p e Dh) (pw p N) :=
-    lt_of_lt_of_le (full_lt hp2 hDh) (pw_le_pw_exp hp he1N)
+  have hHN := full_lt_width hp2 hDh he1N
   -- `S = H − Q' D`.
   have hS : Γ ⊢[PRAAx] remS p N e Dh g Dg n ≐
       padd p N (fullWord p e Dh) (pneg p N (pmul p N (quoS p N e Dh g Dg n) (monD p N e Dh g Dg n))) :=
@@ -294,15 +308,14 @@ theorem res_next : Γ ⊢[PRAAx] resA p N e Dh g Dg (nextN p N e Dh g Dg n) ≐ 
   have hm := mulM_lt hp2 hpr hDh hDg hN hn hne
   have hQ := quoS_lt hp2 hpr hDh hDg hN hn hne
   have hG := full_lt hp2 hDg
-  have hN1 : Γ ⊢[PRAAx] le (e + succ e) N := le_trans (le_add_right _ _) hN
+  have hN1 := (inverse_width_bounds hN).1
   -- `Q' · m < p^{e + (e+1)}`, and so is `W = −Q' · m`.
   have hQm : Γ ⊢[PRAAx] lt (pmul p N (quoS p N e Dh g Dg n) (mulM p N e Dh g Dg n)) (pw p (e + succ e)) :=
     lt_congr (.eqRefl _) (congrAp2 powF (add_comm _ _) (.eqRefl p))
       (pmul_low hp hQ hm (le_congr (add_comm _ _) (.eqRefl _) hN1))
   have hW := pneg_low (N := N) hp hQm hN1
   -- `m · G < p^{e + (g+1)}`.
-  have hmGN : Γ ⊢[PRAAx] le (e + succ g) N :=
-    le_trans (le_congr (.eqRefl _) (by ipra_ring) (le_add_right (e + succ g) (succ e))) hN
+  have hmGN := (inverse_width_bounds hN).2
   have hmG := pmul_low (N := N) hp hm hG hmGN
   have hN' : Γ ⊢[PRAAx] le (e + succ g + succ e) N := le_congr (by ipra_ring) (.eqRefl _) hN
   have hα := res_mulM hp2 hpr hDh hDg hN hn hne
@@ -321,13 +334,8 @@ theorem res_next : Γ ⊢[PRAAx] resA p N e Dh g Dg (nextN p N e Dh g Dg n) ≐ 
 /-- At degree `0` the scaled multiplier has residue `1`. -/
 theorem res_unit (hs0 : Γ ⊢[PRAAx] degD p N e Dh g Dg n ≐ zero) :
     Γ ⊢[PRAAx] resA p N e Dh g Dg (mulM p N e Dh g Dg n) ≐ succ zero := by
-  have hf : Γ ⊢[PRAAx] monD p N e Dh g Dg n ≐
-      lowD p N e Dh g Dg n + succ zero * pw p (degD p N e Dh g Dg n) := monD_full hp2 hpr hDh hDg hN hn hne
-  have hp0 : Γ ⊢[PRAAx] pw p (degD p N e Dh g Dg n) ≐ succ zero :=
-    (congrAp2 powF hs0 (.eqRefl p)).eqTrans (pw_zero p)
-  have hr0 : Γ ⊢[PRAAx] lowD p N e Dh g Dg n ≐ zero := (congrAp2 remF (.eqRefl _) hp0).eqTrans (rem_one _)
-  exact (res_mulM hp2 hpr hDh hDg hN hn hne).eqTrans (hf.eqTrans ((congrAdd hr0 (congrMul (.eqRefl _) hp0)).eqTrans
-    ((zero_add _).eqTrans (one_mul _))))
+  exact (res_mulM hp2 hpr hDh hDg hN hn hne).eqTrans
+    ((monD_full hp2 hpr hDh hDg hN hn hne).eqTrans (fullWord_rem_at_zero_degree hs0))
 
 end
 
@@ -431,7 +439,7 @@ theorem next_ne_zero (hs1 : Γ ⊢[PRAAx] le (succ zero) (degD p N e Dh g Dg n))
   have hQF : Δ ⊢[PRAAx] pmul p N (quoS p N e Dh g Dg n) (fullWord p (degD p N e Dh g Dg n) (lowD p N e Dh g Dg n)) ≐
       fullWord p e Dh :=
     (four_congr mulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) hDfull.eqSymm).eqTrans hQD
-  have hN1 : Γ ⊢[PRAAx] le (e + succ e) N := le_trans (le_add_right _ _) hN
+  have hN1 := (inverse_width_bounds hN).1
   have hwN : Δ ⊢[PRAAx] le (succ e + degD p N e Dh g Dg n) N :=
     (le_trans (le_congr (add_comm _ _) (.eqRefl _) (add_le_add_right (succ e) (le_of_lt hs))) hN1).wk
   have hvw : Δ ⊢[PRAAx] le (succ (monus e (degD p N e Dh g Dg n))) (succ e) :=
