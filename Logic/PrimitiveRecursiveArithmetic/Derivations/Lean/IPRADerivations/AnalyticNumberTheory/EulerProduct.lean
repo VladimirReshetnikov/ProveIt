@@ -119,9 +119,8 @@ theorem prod_extend (F : PTm 2) {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred
     ConciseIPRA.PTm.subst_succ] at h
   exact h
 
-theorem inst3_sub2 (G : PTm 2) (j c x : PTm n) : inst3 (Syn.subst ![var 0, var 2] G) j c x = inst2 G j x := by
-  simp only [inst3, inst2, Syn.subst_subst]
-  congr 1; funext k; fin_cases k <;> rfl
+theorem inst3_sub2 (G : PTm 2) (j c x : PTm n) : inst3 (Syn.subst ![var 0, var 2] G) j c x = inst2 G j x :=
+  inst3_ignore_parameter G j c x
 
 theorem inst3_mul' (A B : PTm 3) (j c x : PTm n) : inst3 (A * B) j c x = inst3 A j c x * inst3 B j c x := by
   simp only [inst3, PTm.subst_mul]

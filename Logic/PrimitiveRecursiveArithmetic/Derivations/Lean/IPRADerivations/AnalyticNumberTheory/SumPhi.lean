@@ -56,10 +56,7 @@ private theorem sum2_eq_sum₀ (F : PTm 2) : ([] : List (Fm PTm 3)) ⊢[PRAAx] s
   ipra_ind [subst_ap2, subst_ap3]
   · exact (sum2_zero _ _ _).eqTrans (sum_zero _ _).eqSymm
   · refine (sum2_succ _ _ _ _).eqTrans (.eqTrans ?_ (sum_succ' _ _ _).eqSymm)
-    have e : inst3 (Syn.subst ![var 0, var 2] F) (var 0 : PTm 3) (var 1) (var 2) = Syn.subst ![var 0, var 2] F := by
-      simp only [inst3, Syn.subst_subst]
-      congr 1; funext k; fin_cases k <;> rfl
-    rw [e]
+    rw [inst3_ignore_parameter]
     exact congrAdd Prf.hyp0 (.eqRefl _)
 
 theorem sum2_eq_sum (F : PTm 2) (N p x : PTm n) :
@@ -251,13 +248,9 @@ theorem sum_phi_at {N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
   have hpt : Γ ⊢[PRAAx] ap3 (sum2F (cB one qB)) (succ N) N N ≐
       ap3 (sum2F (Syn.subst ![var 0, var 2] dpB)) (succ N) N N := by
     refine sum2_congr_bounded _ _ _ _ _ _ _ (.allI (.impI ?_))
-    rw [inst3_cB]
-    have e : inst3 (Syn.subst ![var 0, var 2] dpB) (var 0 : PTm (n + 1)) (Syn.shift N) (Syn.shift N) =
-        inst2 dpB (var 0) (Syn.shift N) := by
-      simp only [inst3, inst2, Syn.subst_subst]
-      congr 1; funext k; fin_cases k <;> rfl
+    rw [inst3_cB, inst3_ignore_parameter]
     have e₁ : inst2 (one : PTm 2) (var 0 : PTm (n + 1)) (Syn.shift N) = one := by simp [inst2]
-    rw [e, inst2_dp, e₁]
+    rw [inst2_dp, e₁]
     exact (one_mul _).eqTrans (count_point (shift_pos hN).wk _)
   exact (sum2_eq_sum dpB _ _ _).eqSymm.eqTrans (hpt.eqSymm.eqTrans (hf.eqSymm.eqTrans h₁))
 
