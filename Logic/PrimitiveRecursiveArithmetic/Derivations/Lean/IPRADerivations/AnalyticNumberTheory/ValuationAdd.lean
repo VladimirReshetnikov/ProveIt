@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val val_dvd val_not_dvd cof_eq cof_not_dvd pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val val_dvd val_not_dvd pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_dvd_pw)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -48,16 +48,18 @@ theorem val_add_ge {p a b t : PTm n} (hp : Γ ⊢[PRAAx] le two p)
   le_val_of_dvd hp hs (dvd_add' (pw_pos' (p_pos hp) t) (dvd_of_le_val hp ha) (dvd_of_le_val hp hb))
 
 theorem split_alg {Ps A Pr Pw p : PTm n} (e1 : Γ ⊢[PRAAx] Ps ≐ A * Pw) (e2 : Γ ⊢[PRAAx] A ≐ Pr * p) :
-    Γ ⊢[PRAAx] Ps ≐ Pr * (p * Pw) := by
-  ipra_lc natEq e1 + 𝔞 Pw * natEq e2
+    Γ ⊢[PRAAx] Ps ≐ Pr * (p * Pw) :=
+  e1.eqTrans ((congrMul e2 (.eqRefl _)).eqTrans (mul_assoc _ _ _))
 
 theorem sum_alg {a b Pr Ps u v Pw p : PTm n} (ea : Γ ⊢[PRAAx] a ≐ Pr * u) (eb : Γ ⊢[PRAAx] b ≐ Ps * v)
     (ep : Γ ⊢[PRAAx] Ps ≐ Pr * (p * Pw)) : Γ ⊢[PRAAx] a + b ≐ Pr * (u + p * (Pw * v)) := by
-  ipra_lc natEq ea + natEq eb + 𝔞 v * natEq ep
+  have b_factors := eb.eqTrans ((congrMul ep (.eqRefl v)).eqTrans
+    ((mul_assoc Pr (p * Pw) v).eqTrans (congrMul (.eqRefl Pr) (mul_assoc p Pw v))))
+  exact (congrAdd ea b_factors).eqTrans (mul_add _ _ _).eqSymm
 
 theorem pos_add {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) :
-    Γ ⊢[PRAAx] a + b ≐ succ (pred (a + b)) := by
-  exact pos_of_eq_succ (c := pred a + b) (by ipra_lc natEq ha)
+    Γ ⊢[PRAAx] a + b ≐ succ (pred (a + b)) :=
+  pos_of_eq_succ ((congrAdd ha (.eqRefl b)).eqTrans (succ_add _ _))
 
 /-- **Equality for different valuations**: for a prime `p` and `a ≥ 1` with `v_p(a) < v_p(b)`,
 `v_p(a + b) = v_p(a)`. -/
@@ -65,22 +67,13 @@ theorem val_add_eq {p a b : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRA
     (hlt : Γ ⊢[PRAAx] lt (val p a) (val p b)) :
     Γ ⊢[PRAAx] val p (a + b) ≐ val p a := by
   have h2 := prime_two hp
-  have hp1 := p_pos h2
-  have ea := cof_eq (Γ := Γ) (m := a) h2
-  have eb := cof_eq (Γ := Γ) (m := b) h2
-  have ua := cof_not_dvd h2 ha
-  have es := eq_add_of_le hlt
-  have ep : Γ ⊢[PRAAx] pw p (val p b) ≐ pw p (val p a) * (p * pw p (monus (val p b) (succ (val p a)))) :=
-    split_alg ((congrAp2 powF es (.eqRefl p)).eqTrans (pw_add p (succ (val p a)) _)) (pw_succ p (val p a))
-  refine val_unique h2 (pos_add ha) (sum_alg ea eb ep) (.impI ?_)
-  let C : List (Fm PTm n) :=
-    dvd p (quo a (pw p (val p a)) +
-      p * (pw p (monus (val p b) (succ (val p a))) * quo b (pw p (val p b)))) :: Γ
-  have d : C ⊢[PRAAx] dvd p (quo a (pw p (val p a)) +
-      p * (pw p (monus (val p b) (succ (val p a))) * quo b (pw p (val p b)))) := Prf.hyp0
-  have dp : C ⊢[PRAAx] dvd p (p * (pw p (monus (val p b) (succ (val p a))) * quo b (pw p (val p b)))) :=
-    dvd_of_eq' hp1.wk (.eqRefl _)
-  exact .impE ua.wk (dvd_sub' hp1.wk d dp)
+  refine le_antisymm (.orE (lt_or_le (val p a) (val p (a + b))) ?_ Prf.hyp0)
+    (val_add_ge h2 (pos_add ha) (le_refl _) (le_trans (le_succ_self _) hlt))
+  let C : List (Fm PTm n) := lt (val p a) (val p (a + b)) :: Γ
+  have sum_dvd : C ⊢[PRAAx] dvd (pw p (succ (val p a))) (a + b) := dvd_of_le_val h2.wk Prf.hyp0
+  have b_dvd : C ⊢[PRAAx] dvd (pw p (succ (val p a))) b := dvd_of_le_val h2.wk hlt.wk
+  exact .botE _ (.impE (val_not_dvd h2.wk ha.wk)
+    (dvd_sub' (pw_pos' (p_pos h2.wk) _) sum_dvd b_dvd))
 
 /-! ## Divisors and the greatest common divisor -/
 
