@@ -176,6 +176,20 @@ private theorem permutation_hit {V j N : PTm n} (h : Γ ⊢[PRAAx] tuple V N)
       .impI (.impE hit.andE₂.wk ((mark_at V j (rankIndex V N j)).wk.eqTrans Prf.hyp0))
     exact (eq_of_eqb_ne pending).eqSymm
 
+/-- Original position of the row at the given rank. -/
+def inverseRank (P N j : PTm n) : PTm n := rankIndex (rankVector P N) N j
+
+ipra_subst inverseRank [rankIndex, subst_rankVector, wit, Search.mu, subst_ap2, subst_pairT]
+
+/-- Every in-range rank reads its original row at the computed inverse position. -/
+theorem inverse_rank_at (P : PTm n) {N j : PTm n}
+    (h : Γ ⊢[PRAAx] distinct P N) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] lt (inverseRank P N j) N ⋏
+      (entry P (inverseRank P N j) ≐ entry (byRank P N) j) := by
+  have hit := permutation_hit (rank_tuple P N h) hj
+  exact .andI hit.andE₁ ((entry_at_rank P h hit.andE₁).eqSymm.eqTrans
+    (entry_congr (.eqRefl _) hit.andE₂))
+
 /-- Every entry of the ranked list inherits a common bound on the original entries. -/
 theorem by_rank_entry_lt (P : PTm n) {N j B : PTm n}
     (h : Γ ⊢[PRAAx] distinct P N) (hj : Γ ⊢[PRAAx] lt j N)

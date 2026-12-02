@@ -20,7 +20,7 @@ open TerminalRowMultiplicity (rankedWord subst_rankedWord ranked_word_bound rowB
 open LeanProofs.IPRA.Foundations.InjectionCount (delta_one)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (distinct subst_distinct)
 open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial subst_factorial)
-open LeanProofs.IPRA.Foundations.BoundedReflection (eqb_cases exB ex_cases ex_none ex_elim)
+open LeanProofs.IPRA.Foundations.BoundedReflection (eqb_cases exB ex_cases ex_none ex_elim wit)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (eq_of_eqb_ne)
 open LeanProofs.IPRA.Signum (sg sg_zero)
 open TerminalRowOrdering (byRank subst_byRank by_rank_strict rowProduct row_product_by_rank)
@@ -134,7 +134,8 @@ def distinctChoices (c : PTm 2) (y : PTm n) : Fm PTm n :=
 ipra_subst distinctChoices [subst_ap2, subst_fstT, subst_sndT, subst_inst2, subst_distinct,
   TerminalRowMultiplicity.subst_digitRows, Syn.subst_shift, Syn.shift_subst]
 
-private theorem distinct_choices_at (c : PTm 2) {y i : PTm n}
+/-- A bounded active ordered choice has distinct rows. -/
+theorem distinct_choices_at (c : PTm 2) {y i : PTm n}
     (h : Γ ⊢[PRAAx] distinctChoices c y) (hi : Γ ⊢[PRAAx] lt i (choiceBound y))
     (active : Γ ⊢[PRAAx] neg (inst2 c i y ≐ zero)) :
     Γ ⊢[PRAAx] distinct (choiceRows y i) (rowLength y) := by
@@ -281,6 +282,24 @@ def represented (c : PTm 2) (y j : PTm n) : PTm n :=
 
 ipra_subst represented [exB, sliceData, subst_ap2, subst_pairT, subst_fstT, subst_sndT]
 
+/-- The representative test is a Boolean bit. -/
+theorem represented_cases (c : PTm 2) (y j : PTm n) :
+    Γ ⊢[PRAAx] (represented c y j ≐ zero) ⋎ (represented c y j ≐ one) :=
+  ex_cases (sliceBody c) (choiceBound y) (sliceData y j)
+
+/-- The bounded search for an active ordered word with the given rank word. -/
+def representativePreimage (c : PTm 2) (y j : PTm n) : PTm n :=
+  wit (sliceBody c) (choiceBound y) (sliceData y j)
+
+/-- The search reads an actual active ordered preimage for each attained representative. -/
+theorem represented_preimage (c : PTm 2) {y j : PTm n}
+    (on : Γ ⊢[PRAAx] represented c y j ≐ one) :
+    let i := representativePreimage c y j
+    Γ ⊢[PRAAx] lt i (choiceBound y) ⋏ neg (inst2 c i y ≐ zero) ⋏
+      (rankedWord (rowBase y) (rowLength y) i ≐ j) := by
+  have hit := ex_elim (sliceBody c) on
+  exact .andI hit.andE₁ (slice_parts c hit.andE₂)
+
 /-- Every retained representative is in increasing row order. -/
 theorem represented_strict (c : PTm 2) {y j i r : PTm n}
     (hb : Γ ⊢[PRAAx] le one (rowBase y)) (h : Γ ⊢[PRAAx] distinctChoices c y)
@@ -288,10 +307,9 @@ theorem represented_strict (c : PTm 2) {y j i r : PTm n}
     (hi : Γ ⊢[PRAAx] lt i r) (hr : Γ ⊢[PRAAx] lt r (rowLength y)) :
     Γ ⊢[PRAAx] lt (Foundations.MasterCertificate.entry (choiceRows y j) i)
       (Foundations.MasterCertificate.entry (choiceRows y j) r) := by
-  have preimage := ex_elim (sliceBody c) on
-  have active := slice_parts c preimage.andE₂
-  have hd := distinct_choices_at c h preimage.andE₁ active.andE₁
-  have same := key_rows hb hd active.andE₂
+  have preimage := represented_preimage c on
+  have hd := distinct_choices_at c h preimage.andE₁ preimage.andE₂.andE₁
+  have same := key_rows hb hd preimage.andE₂.andE₂
   exact lt_congr (Foundations.SequenceComposition.entry_congr same (.eqRefl _))
     (Foundations.SequenceComposition.entry_congr same (.eqRefl _)) (by_rank_strict _ hd hi hr)
 
@@ -299,7 +317,8 @@ theorem represented_strict (c : PTm 2) {y j i r : PTm n}
 def representativeWeightB (c w : PTm 2) : PTm 2 :=
   canonicalWeight w (var 1) (var 0) * represented c (var 1) (var 0)
 
-private theorem representative_at (c w : PTm 2) (y j : PTm n) :
+/-- Read a representative weight as its row product times the representative bit. -/
+theorem representative_weight_at (c w : PTm 2) (y j : PTm n) :
     inst2 (representativeWeightB c w) j y = canonicalWeight w y j * represented c y j := by
   change Syn.subst ![j, y] (representativeWeightB c w) = _
   simp only [representativeWeightB, rowProduct, PTm.subst_mul, subst_ap2, subst_pairT,
@@ -323,7 +342,7 @@ private theorem grouped_weight_le_representative (c w : PTm 2) (y j : PTm n)
     (hb : Γ ⊢[PRAAx] le one (rowBase y)) (h : Γ ⊢[PRAAx] distinctChoices c y) :
     Γ ⊢[PRAAx] le (groupedWeight c w y j)
       (factorial (rowLength y) * inst2 (representativeWeightB c w) j y) := by
-  rw [representative_at]
+  rw [representative_weight_at]
   refine .orE (ex_cases (sliceBody c) (choiceBound y) (sliceData y j)) ?_ ?_
   · have vanish := (grouped_weight_value c w y j hb h).wk.eqTrans
       (mul_eq_zero_of_right (empty_slice_count c Prf.hyp0))
