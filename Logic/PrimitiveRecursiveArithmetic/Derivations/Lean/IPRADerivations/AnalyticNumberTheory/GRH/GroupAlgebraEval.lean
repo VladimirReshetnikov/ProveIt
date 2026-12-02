@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.GroupAlgebraSigned
+import IPRADerivations.AnalyticNumberTheory.GRH.GroupAlgebraAssoc
 
 /-!
 # GRH in iPRA, step 56: evaluation at a real character and the group certificate inequality
@@ -27,9 +28,8 @@ both sums of the products `gaEvB f w = f(c, fst z) · w(c, snd z)`.
 **Results.**
 
 1. `ga_weighted_mass`: `Σ_{c<q} (f ∗ g)(c) w(c, t) = Σ_{x<q} Σ_{y<q} f(x, u) g(y, v) w(x y mod q, t)`
-   (`q ≥ 1`), the weighted form of `GroupAlgebra.ga_mul_mass`: the weight is pushed into the cells
-   (`gaWCellB`), two exchanges (`Core/Fubini.fubini`) bring the sum over `c` inside, where only
-   `c = x y mod q` survives (`ga_sum_single`). With a multiplicative weight the double sum factors
+   (`q ≥ 1`), by the weighted push theorem `ga_push` from `GRH/GroupAlgebraAssoc`.
+   With a multiplicative weight the double sum factors
    (`ga_eval_sep`): `Σ_c (f ∗ g)(c) χ^±(c)` is a sum of two products of single evaluations;
 2. `ga_eval_mul_pos`, `ga_eval_mul_neg`: the evaluation of a signed product is the signed product of the
    evaluations, `evP(F ∗ G) = evP F evP G + evM F evM G`, `evM(F ∗ G) = evP F evM G + evM F evP G`;
@@ -75,19 +75,6 @@ abbrev evP (fp fm χp χm : PTm 2) (q u t : PTm k) : PTm k := ap2 (sumF (gaEvPB 
 /-- `evM F = Σ_{c<q} (f⁺(c, u) χ⁻(c, t) + f⁻(c, u) χ⁺(c, t))`. -/
 abbrev evM (fp fm χp χm : PTm 2) (q u t : PTm k) : PTm k := ap2 (sumF (gaEvMB fp fm χp χm)) q (pairT u t)
 
-/-- The weighted cell `[x·y mod q = c] · (f(x, u) g(y, v)) · w(c, t)`: variables `0 = c`, `1 = y`,
-`2 = ⟨x, ⟨q, ⟨u, ⟨v, t⟩⟩⟩⟩`. -/
-def gaWCellB (f g w : PTm 2) : PTm 3 :=
-  eqb (rem (fstT (var 2) * var 1) (fstT (sndT (var 2)))) (var 0) *
-    ((inst2 f (fstT (var 2)) (fstT (sndT (sndT (var 2)))) *
-        inst2 g (var 1) (fstT (sndT (sndT (sndT (var 2)))))) *
-      inst2 w (var 0) (sndT (sndT (sndT (sndT (var 2))))))
-
-/-- The weighted row `Σ_{y < q} cell(c, y, ⟨x, Z⟩)`: variables `0 = c`, `1 = x`,
-`2 = Z = ⟨q, ⟨u, ⟨v, t⟩⟩⟩`. -/
-def gaWRowB (f g w : PTm 2) : PTm 3 :=
-  ap2 (sumF (rowB (gaWCellB f g w))) (fstT (var 2)) (pairT (var 0) (pairT (var 1) (var 2)))
-
 /-- The collapsed cell `f(x, u) g(y, v) · w(x·y mod q, t)`: variables `0 = x`, `1 = y`,
 `2 = Z = ⟨q, ⟨u, ⟨v, t⟩⟩⟩`. -/
 def gaWPairB (f g w : PTm 2) : PTm 3 :=
@@ -110,23 +97,6 @@ theorem inst2_gaEvPB (fp fm χp χm : PTm 2) (c z : PTm k) :
 theorem inst2_gaEvMB (fp fm χp χm : PTm 2) (c z : PTm k) :
     inst2 (gaEvMB fp fm χp χm) c z = inst2 (gaEvB fp χm) c z + inst2 (gaEvB fm χp) c z :=
   inst2_addBody (gaEvB fp χm) (gaEvB fm χp) c z
-
-theorem inst3_gaWCellB (f g w : PTm 2) (c y z : PTm k) :
-    inst3 (gaWCellB f g w) c y z = eqb (rem (fstT z * y) (fstT (sndT z))) c *
-      ((inst2 f (fstT z) (fstT (sndT (sndT z))) * inst2 g y (fstT (sndT (sndT (sndT z))))) *
-        inst2 w c (sndT (sndT (sndT (sndT z))))) := by
-  first
-  | (simp only [inst3, gaWCellB, PTm.subst_mul, subst_eqb, rem, subst_ap2, subst_fstT, subst_sndT,
-      subst_inst2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons]; done)
-  | (simp [inst3, gaWCellB]; done)
-
-theorem inst3_gaWRowB (f g w : PTm 2) (c x z : PTm k) :
-    inst3 (gaWRowB f g w) c x z = ap2 (sumF (rowB (gaWCellB f g w))) (fstT z) (pairT c (pairT x z)) := by
-  first
-  | (simp only [inst3, gaWRowB, subst_ap2, subst_fstT, subst_pairT, Syn.subst_var, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]; done)
-  | (simp [inst3, gaWRowB]; done)
 
 theorem inst3_gaWPairB (f g w : PTm 2) (x y z : PTm k) :
     inst3 (gaWPairB f g w) x y z = (inst2 f x (fstT (sndT z)) * inst2 g y (fstT (sndT (sndT z)))) *
@@ -159,24 +129,6 @@ theorem gev_id_ev (w : PTm 2) (c q t : PTm k) :
   rw [inst2_gaIdB]
   exact .eqRefl _
 
-theorem gev_cell_at (f g w : PTm 2) (c y x q u v t : PTm k) :
-    Γ ⊢[PRAAx] inst3 (gaWCellB f g w) c y (pairT x (pairT q (pairT u (pairT v t)))) ≐
-      eqb (rem (x * y) q) c * ((inst2 f x u * inst2 g y v) * inst2 w c t) := by
-  rw [inst3_gaWCellB]
-  have hx : Γ ⊢[PRAAx] fstT (pairT x (pairT q (pairT u (pairT v t)))) ≐ x := fst_pair _ _
-  have hZ : Γ ⊢[PRAAx] sndT (pairT x (pairT q (pairT u (pairT v t)))) ≐ pairT q (pairT u (pairT v t)) :=
-    snd_pair _ _
-  have hq : Γ ⊢[PRAAx] fstT (sndT (pairT x (pairT q (pairT u (pairT v t))))) ≐ q :=
-    (congrFstT hZ).eqTrans (ga_quad_1 q u v t)
-  have hu : Γ ⊢[PRAAx] fstT (sndT (sndT (pairT x (pairT q (pairT u (pairT v t)))))) ≐ u :=
-    (congrFstT (congrSndT hZ)).eqTrans (ga_quad_2 q u v t)
-  have hv : Γ ⊢[PRAAx] fstT (sndT (sndT (sndT (pairT x (pairT q (pairT u (pairT v t))))))) ≐ v :=
-    (congrFstT (congrSndT (congrSndT hZ))).eqTrans (ga_quad_3 q u v t)
-  have ht : Γ ⊢[PRAAx] sndT (sndT (sndT (sndT (pairT x (pairT q (pairT u (pairT v t))))))) ≐ t :=
-    (congrSndT (congrSndT (congrSndT hZ))).eqTrans (ga_quad_4 q u v t)
-  exact congrMul (Common.congrEqb (congrAp2 remF (congrMul hx (.eqRefl y)) hq) (.eqRefl c))
-    (congrMul (congrMul (congrInst2 f hx hu) (congrInst2 g (.eqRefl y) hv)) (congrInst2 w (.eqRefl c) ht))
-
 theorem gev_wpair_at (f g w : PTm 2) (x y q u v t : PTm k) :
     Γ ⊢[PRAAx] inst3 (gaWPairB f g w) x y (pairT q (pairT u (pairT v t))) ≐
       (inst2 f x u * inst2 g y v) * inst2 w (rem (x * y) q) t := by
@@ -185,15 +137,7 @@ theorem gev_wpair_at (f g w : PTm 2) (x y q u v t : PTm k) :
     (congrMul (congrInst2 f (.eqRefl x) (ga_quad_2 q u v t)) (congrInst2 g (.eqRefl y) (ga_quad_3 q u v t)))
     (congrInst2 w (congrAp2 remF (.eqRefl _) (ga_quad_1 q u v t)) (ga_quad_4 q u v t))
 
-theorem gev_cell_col (f g w : PTm 2) (c y x q u v t : PTm k) :
-    Γ ⊢[PRAAx] inst2 (colB (gaWCellB f g w)) c (pairT y (pairT x (pairT q (pairT u (pairT v t))))) ≐
-      eqb (rem (x * y) q) c * ((inst2 f x u * inst2 g y v) * inst2 w c t) :=
-  (ga_col_at (gaWCellB f g w) c y (pairT x (pairT q (pairT u (pairT v t))))).eqTrans
-    (gev_cell_at f g w c y x q u v t)
-
 /-! ## Ring identities (atoms) -/
-
-theorem gev_ring_w (e F W : PTm k) : Γ ⊢[PRAAx] e * (F * W) ≐ W * (e * F) := by ipra_ring
 
 theorem gev_ring_sep (F G A B A' B' : PTm k) :
     Γ ⊢[PRAAx] (F * G) * (A * B + A' * B') ≐ (F * A) * (G * B) + (F * A') * (G * B') := by ipra_ring
@@ -241,147 +185,37 @@ theorem gev_sum_scale2 (h f1 f2 : PTm 2) {N z K1 x1 K2 x2 : PTm k}
 
 /-! ## Target 1: the weighted mass of a product -/
 
-/-- A weighted cell is the weight times the cell of `GroupAlgebra`. -/
-theorem gev_wcell_pt (f g w : PTm 2) (y c x q u v t : PTm k) :
-    Γ ⊢[PRAAx] inst2 (rowB (gaWCellB f g w)) y (pairT c (pairT x (pairT q (pairT u (pairT v t))))) ≐
-      inst2 w c t * inst2 (rowB (gaCellB f g)) y (pairT x (pairT c (pairT q (pairT u v)))) :=
-  (ga_row_at (gaWCellB f g w) c y (pairT x (pairT q (pairT u (pairT v t))))).eqTrans
-    ((gev_cell_at f g w c y x q u v t).eqTrans
-      ((gev_ring_w (eqb (rem (x * y) q) c) (inst2 f x u * inst2 g y v) (inst2 w c t)).eqTrans
-        (congrMul (.eqRefl _) (gas_cell f g x y c q u v).eqSymm)))
-
-/-- A weighted row is the weight times the row of `GroupAlgebra`. -/
-theorem gev_wcol (f g w : PTm 2) (x c q u v t : PTm k) :
-    Γ ⊢[PRAAx] inst2 (rowB (gaWRowB f g w)) x (pairT c (pairT q (pairT u (pairT v t)))) ≐
-      inst2 w c t * inst2 (rowB (gaRowB f g)) x (pairT c (pairT q (pairT u v))) := by
-  have hL : Γ ⊢[PRAAx] inst2 (rowB (gaWRowB f g w)) x (pairT c (pairT q (pairT u (pairT v t)))) ≐
-      ap2 (sumF (rowB (gaWCellB f g w))) q (pairT c (pairT x (pairT q (pairT u (pairT v t))))) := by
-    refine (ga_row_at (gaWRowB f g w) c x (pairT q (pairT u (pairT v t)))).eqTrans ?_
-    rw [inst3_gaWRowB]
-    exact congrAp2 (sumF (rowB (gaWCellB f g w))) (ga_quad_1 q u v t) (.eqRefl _)
-  have hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      (inst2 (rowB (gaWCellB f g w)) (var 0) (Syn.shift (pairT c (pairT x (pairT q (pairT u (pairT v t)))))) ≐
-        Syn.shift (inst2 w c t) *
-          inst2 (rowB (gaCellB f g)) (var 0) (Syn.shift (pairT x (pairT c (pairT q (pairT u v))))))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT, ga_sh_inst2]
-    exact gev_wcell_pt f g w (var 0) (Syn.shift c) (Syn.shift x) (Syn.shift q) (Syn.shift u) (Syn.shift v)
-      (Syn.shift t)
-  have hS : Γ ⊢[PRAAx] ap2 (sumF (rowB (gaWCellB f g w))) q
-        (pairT c (pairT x (pairT q (pairT u (pairT v t))))) ≐
-      inst2 w c t * ap2 (sumF (rowB (gaCellB f g))) q (pairT x (pairT c (pairT q (pairT u v)))) :=
-    gev_sum_scale (rowB (gaWCellB f g w)) (rowB (gaCellB f g)) (N := q) (K := inst2 w c t)
-      (x := pairT x (pairT c (pairT q (pairT u v)))) (y := pairT c (pairT x (pairT q (pairT u (pairT v t))))) hp
-  exact hL.eqTrans (hS.eqTrans (congrMul (.eqRefl _) (ga_term_at f g x c q u v).eqSymm))
-
-/-- The coefficient `c`: `(f ∗ g)(c) · w(c, t)` is the weighted double sum at `c`. -/
-theorem gev_wcoef (f g w : PTm 2) (c q u v t : PTm k) :
-    Γ ⊢[PRAAx] inst2 (gaEvB (gaMulB f g) w) c (pairT (pairT q (pairT q (pairT u v))) t) ≐
-      inst2 (oB (gaWRowB f g w)) c (pairT q (pairT q (pairT u (pairT v t)))) := by
-  have e1 : Γ ⊢[PRAAx] inst2 (gaEvB (gaMulB f g) w) c (pairT (pairT q (pairT q (pairT u v))) t) ≐
-      ap2 (sumF (rowB (gaRowB f g))) q (pairT c (pairT q (pairT u v))) * inst2 w c t :=
-    (gev_ev_at (gaMulB f g) w c (pairT q (pairT q (pairT u v))) t).eqTrans
-      (congrMul (ga_mul_at f g q c u v) (.eqRefl _))
-  have hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      (inst2 (rowB (gaWRowB f g w)) (var 0) (Syn.shift (pairT c (pairT q (pairT u (pairT v t))))) ≐
-        Syn.shift (inst2 w c t) *
-          inst2 (rowB (gaRowB f g)) (var 0) (Syn.shift (pairT c (pairT q (pairT u v)))))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT, ga_sh_inst2]
-    exact gev_wcol f g w (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift u) (Syn.shift v) (Syn.shift t)
-  have e2 : Γ ⊢[PRAAx] inst2 (oB (gaWRowB f g w)) c (pairT q (pairT q (pairT u (pairT v t)))) ≐
-      inst2 w c t * ap2 (sumF (rowB (gaRowB f g))) q (pairT c (pairT q (pairT u v))) :=
-    (oB_at (gaWRowB f g w) c q (pairT q (pairT u (pairT v t)))).eqTrans
-      (gev_sum_scale (rowB (gaWRowB f g w)) (rowB (gaRowB f g)) (N := q) (K := inst2 w c t)
-        (x := pairT c (pairT q (pairT u v))) (y := pairT c (pairT q (pairT u (pairT v t)))) hp)
-  exact e1.eqTrans ((mul_comm _ _).eqTrans e2.eqSymm)
-
-/-- The row `x` of the weighted mass, as a row over `y` with `c` as an outer index. -/
-theorem gev_wrow_col (f g w : PTm 2) (c x q u v t : PTm k) :
-    Γ ⊢[PRAAx] inst2 (colB (gaWRowB f g w)) c (pairT x (pairT q (pairT u (pairT v t)))) ≐
-      inst2 (oB (gaWCellB f g w)) c (pairT q (pairT x (pairT q (pairT u (pairT v t))))) := by
-  refine (ga_col_at (gaWRowB f g w) c x (pairT q (pairT u (pairT v t)))).eqTrans ?_
-  rw [inst3_gaWRowB]
-  exact (congrAp2 (sumF (rowB (gaWCellB f g w))) (ga_quad_1 q u v t) (.eqRefl _)).eqTrans
-    (oB_at (gaWCellB f g w) c q (pairT x (pairT q (pairT u (pairT v t))))).eqSymm
-
-/-- `Σ_{c<q} [x y ≡ c] f(x) g(y) w(c) = f(x) g(y) w(x y mod q)`. -/
-theorem gev_wdelta (f g w : PTm 2) {y x q u v t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) :
-    Γ ⊢[PRAAx] inst2 (pB (gaWCellB f g w)) y (pairT q (pairT x (pairT q (pairT u (pairT v t))))) ≐
-      inst2 (rowB (gaWPairB f g w)) y (pairT x (pairT q (pairT u (pairT v t)))) := by
-  have hc : Γ ⊢[PRAAx] lt (rem (x * y) q) q := rem_lt (x * y) q hq
-  have h1 : Γ ⊢[PRAAx] inst2 (pB (gaWCellB f g w)) y (pairT q (pairT x (pairT q (pairT u (pairT v t))))) ≐
-      ap2 (sumF (colB (gaWCellB f g w))) q (pairT y (pairT x (pairT q (pairT u (pairT v t))))) :=
-    ga_colSum_at (gaWCellB f g w) y q (pairT x (pairT q (pairT u (pairT v t))))
-  have hz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶ (neg (Syn.shift (rem (x * y) q) ≐ var 0) ⟶
-      (inst2 (colB (gaWCellB f g w)) (var 0) (Syn.shift (pairT y (pairT x (pairT q (pairT u (pairT v t)))))) ≐
-        zero))) := by
-    simp only [shift_pairT, ga_sh_rem, ga_sh_mul]
-    refine .allI (.impI (.impI ?_))
-    exact (gev_cell_col f g w (var 0) (Syn.shift y) (Syn.shift x) (Syn.shift q) (Syn.shift u) (Syn.shift v)
-      (Syn.shift t)).eqTrans (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0))
-  have h2 : Γ ⊢[PRAAx] ap2 (sumF (colB (gaWCellB f g w))) q (pairT y (pairT x (pairT q (pairT u (pairT v t))))) ≐
-      inst2 (colB (gaWCellB f g w)) (rem (x * y) q) (pairT y (pairT x (pairT q (pairT u (pairT v t))))) :=
-    ga_sum_single (colB (gaWCellB f g w)) hc hz
-  have h3 : Γ ⊢[PRAAx]
-      inst2 (colB (gaWCellB f g w)) (rem (x * y) q) (pairT y (pairT x (pairT q (pairT u (pairT v t))))) ≐
-        (inst2 f x u * inst2 g y v) * inst2 w (rem (x * y) q) t :=
-    (gev_cell_col f g w (rem (x * y) q) y x q u v t).eqTrans
-      ((congrMul (eqb_of_eq (.eqRefl _)) (.eqRefl _)).eqTrans (one_mul _))
-  have h4 : Γ ⊢[PRAAx] inst2 (rowB (gaWPairB f g w)) y (pairT x (pairT q (pairT u (pairT v t)))) ≐
-      (inst2 f x u * inst2 g y v) * inst2 w (rem (x * y) q) t :=
-    (ga_row_at (gaWPairB f g w) x y (pairT q (pairT u (pairT v t)))).eqTrans (gev_wpair_at f g w x y q u v t)
-  exact h1.eqTrans (h2.eqTrans (h3.eqTrans h4.eqSymm))
-
-/-- The column `x` of the weighted mass: `Σ_{c<q} Σ_{y<q} wcell = Σ_{y<q} f(x) g(y) w(x y mod q)`. -/
-theorem gev_wcolumn (f g w : PTm 2) {x q u v t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) :
-    Γ ⊢[PRAAx] inst2 (pB (gaWRowB f g w)) x (pairT q (pairT q (pairT u (pairT v t)))) ≐
+/-- The two packings read the same collapsed row of the weighted convolution. -/
+private theorem gev_push_row (f g w : PTm 2) (x q u v t : PTm k) :
+    Γ ⊢[PRAAx] inst2 (oB (gaPushOutB w f g)) x (pairT q (pairT t (pairT q (pairT u v)))) ≐
       inst2 (oB (gaWPairB f g w)) x (pairT q (pairT q (pairT u (pairT v t)))) := by
-  have h1 : Γ ⊢[PRAAx] inst2 (pB (gaWRowB f g w)) x (pairT q (pairT q (pairT u (pairT v t)))) ≐
-      ap2 (sumF (colB (gaWRowB f g w))) q (pairT x (pairT q (pairT u (pairT v t)))) :=
-    ga_colSum_at (gaWRowB f g w) x q (pairT q (pairT u (pairT v t)))
-  have h2 : Γ ⊢[PRAAx] ap2 (sumF (colB (gaWRowB f g w))) q (pairT x (pairT q (pairT u (pairT v t)))) ≐
-      ap2 (sumF (oB (gaWCellB f g w))) q (pairT q (pairT x (pairT q (pairT u (pairT v t))))) := by
-    refine sum_congr_bounded (colB (gaWRowB f g w)) (oB (gaWCellB f g w))
-      (pairT x (pairT q (pairT u (pairT v t)))) (pairT q (pairT x (pairT q (pairT u (pairT v t))))) q
-      (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact gev_wrow_col f g w (var 0) (Syn.shift x) (Syn.shift q) (Syn.shift u) (Syn.shift v) (Syn.shift t)
-  have h3 : Γ ⊢[PRAAx] ap2 (sumF (oB (gaWCellB f g w))) q (pairT q (pairT x (pairT q (pairT u (pairT v t))))) ≐
-      ap2 (sumF (pB (gaWCellB f g w))) q (pairT q (pairT x (pairT q (pairT u (pairT v t))))) :=
-    fubini (gaWCellB f g w) q q (pairT x (pairT q (pairT u (pairT v t))))
-  have h4 : Γ ⊢[PRAAx] ap2 (sumF (pB (gaWCellB f g w))) q (pairT q (pairT x (pairT q (pairT u (pairT v t))))) ≐
-      ap2 (sumF (rowB (gaWPairB f g w))) q (pairT x (pairT q (pairT u (pairT v t)))) := by
-    refine sum_congr_bounded (pB (gaWCellB f g w)) (rowB (gaWPairB f g w))
-      (pairT q (pairT x (pairT q (pairT u (pairT v t))))) (pairT x (pairT q (pairT u (pairT v t)))) q
-      (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact gev_wdelta f g w (Order.shift_one_le hq).wk
-  have h5 : Γ ⊢[PRAAx] ap2 (sumF (rowB (gaWPairB f g w))) q (pairT x (pairT q (pairT u (pairT v t)))) ≐
-      inst2 (oB (gaWPairB f g w)) x (pairT q (pairT q (pairT u (pairT v t)))) :=
-    (oB_at (gaWPairB f g w) x q (pairT q (pairT u (pairT v t)))).eqSymm
-  exact h1.eqTrans (h2.eqTrans (h3.eqTrans (h4.eqTrans h5)))
+  refine (oB_at (gaPushOutB w f g) x q (pairT t (pairT q (pairT u v)))).eqTrans
+    ((sum_congr_bounded (rowB (gaPushOutB w f g)) (rowB (gaWPairB f g w)) _ _ q
+      (.allI (.impI ?_))).eqTrans (oB_at (gaWPairB f g w) x q (pairT q (pairT u (pairT v t)))).eqSymm)
+  simp only [shift_pairT]
+  let x' := Syn.shift x
+  let q' := Syn.shift q
+  let u' := Syn.shift u
+  let v' := Syn.shift v
+  let t' := Syn.shift t
+  let Δ := lt (var 0) q' :: Γ.map Fm.shift
+  have h₁ := (ga_row_at (Γ := Δ) (gaPushOutB w f g) x' (var 0) (pairT t' (pairT q' (pairT u' v')))).eqTrans
+    (ga_push_out_at w f g x' (var 0) t' q' u' v')
+  have h₂ := (ga_row_at (Γ := Δ) (gaWPairB f g w) x' (var 0) (pairT q' (pairT u' (pairT v' t')))).eqTrans
+    (gev_wpair_at f g w x' (var 0) q' u' v' t')
+  exact h₁.eqTrans ((mul_comm _ _).eqTrans h₂.eqSymm)
 
 /-- Target 1: `Σ_{c<q} (f ∗ g)(c) · w(c, t) = Σ_{x<q} Σ_{y<q} f(x, u) g(y, v) w(x y mod q, t)` for `q ≥ 1`. -/
 theorem ga_weighted_mass (f g w : PTm 2) {q u v t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB (gaMulB f g) w)) q (pairT (gaPar q u v) t) ≐
       ap2 (sumF (oB (gaWPairB f g w))) q (pairT q (pairT q (pairT u (pairT v t)))) := by
-  have h1 : Γ ⊢[PRAAx] ap2 (sumF (gaEvB (gaMulB f g) w)) q (pairT (pairT q (pairT q (pairT u v))) t) ≐
-      ap2 (sumF (oB (gaWRowB f g w))) q (pairT q (pairT q (pairT u (pairT v t)))) := by
-    refine sum_congr_bounded (gaEvB (gaMulB f g) w) (oB (gaWRowB f g w))
-      (pairT (pairT q (pairT q (pairT u v))) t) (pairT q (pairT q (pairT u (pairT v t)))) q (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact gev_wcoef f g w (var 0) (Syn.shift q) (Syn.shift u) (Syn.shift v) (Syn.shift t)
-  have h2 : Γ ⊢[PRAAx] ap2 (sumF (oB (gaWRowB f g w))) q (pairT q (pairT q (pairT u (pairT v t)))) ≐
-      ap2 (sumF (pB (gaWRowB f g w))) q (pairT q (pairT q (pairT u (pairT v t)))) :=
-    fubini (gaWRowB f g w) q q (pairT q (pairT u (pairT v t)))
-  have h3 : Γ ⊢[PRAAx] ap2 (sumF (pB (gaWRowB f g w))) q (pairT q (pairT q (pairT u (pairT v t)))) ≐
-      ap2 (sumF (oB (gaWPairB f g w))) q (pairT q (pairT q (pairT u (pairT v t)))) := by
-    refine sum_congr_bounded (pB (gaWRowB f g w)) (oB (gaWPairB f g w)) (pairT q (pairT q (pairT u (pairT v t))))
-      (pairT q (pairT q (pairT u (pairT v t)))) q (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact gev_wcolumn f g w (Order.shift_one_le hq).wk
-  exact h1.eqTrans (h2.eqTrans h3)
+  refine (ga_push w f g (gaEvB (gaMulB f g) w) (p := t) (U := u) (V := v) hq (.allI (.impI ?_))).eqTrans
+    (sum_congr_bounded (oB (gaPushOutB w f g)) (oB (gaWPairB f g w)) _ _ q (.allI (.impI ?_)))
+  · simp only [gaPar, shift_pairT]
+    exact (gev_ev_at (gaMulB f g) w (var 0) (gaPar (Syn.shift q) (Syn.shift u) (Syn.shift v))
+      (Syn.shift t)).eqTrans (mul_comm _ _)
+  · simp only [shift_pairT]
+    exact gev_push_row f g w (var 0) (Syn.shift q) (Syn.shift u) (Syn.shift v) (Syn.shift t)
 
 /-! ## Target 1, specialized: a multiplicative weight factors the double sum -/
 
