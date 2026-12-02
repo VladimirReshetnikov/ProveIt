@@ -72,11 +72,7 @@ def aB : PTm 3 :=
 
 theorem inst3_aB (m d y : PTm n) :
     inst3 (aB c u) m d y = inst2 c m y * (eqb (rem m d) zero * inst2 u d y) := by
-  have hc : Syn.subst ![m, d, y] (Syn.subst ![var 0, var 2] c) = inst2 c m y := by
-    simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> rfl
-  have hu : Syn.subst ![m, d, y] (Syn.subst ![var 1, var 2] u) = inst2 u d y := by
-    simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> rfl
-  simp only [inst3, aB, PTm.subst_mul, hc, hu]
+  simp only [inst3, aB, PTm.subst_mul, subst_reindex2]
   simp
 
 /-- `c(m, y) · Σ_{d<Z} [d ∣ m] u(d, y)` over `0 = m`, `1 = ⟨Z, y⟩`. -/
@@ -114,34 +110,22 @@ theorem RW_at (d X y : PTm n) :
 /-- The left body is the row sum of `aB`. -/
 theorem LW_row (m Z y : PTm n) :
     Γ ⊢[PRAAx] inst2 (LW c u) m (pairT Z y) ≐ inst2 (oB (aB c u)) m (pairT Z y) := by
-  rw [inst2_oB]
-  have eR : Γ ⊢[PRAAx] ap2 (sumF (rowB (aB c u))) (fstT (pairT Z y)) (pairT m (sndT (pairT Z y))) ≐
-      ap2 (sumF (rowB (aB c u))) Z (pairT m y) :=
-    congrAp2 _ (fst_pair Z y) (congrPairT (.eqRefl _) (snd_pair Z y))
-  have sc : Γ ⊢[PRAAx] ap2 (sumF (rowB (aB c u))) Z (pairT m y) ≐
-      inst2 c m y * ap2 (sumF (dvB u)) Z (pairT m y) := by
-    refine sum_scale (rowB (aB c u)) (dvB u) Z (inst2 c m y) (pairT m y) (pairT m y) (.allI (.impI ?_))
-    rw [shift_pairT, shift_inst2]
-    refine (row_pt (aB c u) _ _ _).eqTrans ?_
-    rw [inst3_aB]
-    exact congrMul (.eqRefl _) (dvB_at u _ _ _).eqSymm
-  exact (LW_at c u m Z y).eqTrans (sc.eqSymm.eqTrans eR.eqSymm)
+  refine (LW_at c u m Z y).eqTrans (.eqTrans ?_ (oB_at (aB c u) m Z y).eqSymm)
+  refine (sum_scale (rowB (aB c u)) (dvB u) Z (inst2 c m y) (pairT m y) (pairT m y) (.allI (.impI ?_))).eqSymm
+  rw [shift_pairT, shift_inst2]
+  refine (row_pt (aB c u) _ _ _).eqTrans ?_
+  rw [inst3_aB]
+  exact congrMul (.eqRefl _) (dvB_at u _ _ _).eqSymm
 
 /-- The column sum of `aB` is the right body. -/
 theorem RW_col (d X y : PTm n) :
     Γ ⊢[PRAAx] inst2 (pB (aB c u)) d (pairT X y) ≐ inst2 (RW c u) d (pairT X y) := by
-  rw [inst2_pB]
-  have eL : Γ ⊢[PRAAx] ap2 (sumF (colB (aB c u))) (fstT (pairT X y)) (pairT d (sndT (pairT X y))) ≐
-      ap2 (sumF (colB (aB c u))) X (pairT d y) :=
-    congrAp2 _ (fst_pair X y) (congrPairT (.eqRefl _) (snd_pair X y))
-  have sc : Γ ⊢[PRAAx] ap2 (sumF (colB (aB c u))) X (pairT d y) ≐
-      inst2 u d y * ap2 (sumF (mdB c)) X (pairT d y) := by
-    refine sum_scale (colB (aB c u)) (mdB c) X (inst2 u d y) (pairT d y) (pairT d y) (.allI (.impI ?_))
-    rw [shift_pairT, shift_inst2]
-    refine (col_pt (aB c u) _ _ _).eqTrans ?_
-    rw [inst3_aB]
-    exact (rot _ _ _).eqTrans (congrMul (.eqRefl _) (mdB_at c _ _ _).eqSymm)
-  exact eL.eqTrans (sc.eqTrans (RW_at c u d X y).eqSymm)
+  refine (pB_at (aB c u) d X y).eqTrans (.eqTrans ?_ (RW_at c u d X y).eqSymm)
+  refine sum_scale (colB (aB c u)) (mdB c) X (inst2 u d y) (pairT d y) (pairT d y) (.allI (.impI ?_))
+  rw [shift_pairT, shift_inst2]
+  refine (col_pt (aB c u) _ _ _).eqTrans ?_
+  rw [inst3_aB]
+  exact (rot _ _ _).eqTrans (congrMul (.eqRefl _) (mdB_at c _ _ _).eqSymm)
 
 /-! ## The exchange -/
 
