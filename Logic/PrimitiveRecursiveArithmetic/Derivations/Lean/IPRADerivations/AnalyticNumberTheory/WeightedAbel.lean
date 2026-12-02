@@ -26,7 +26,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam Lw)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_le le_absd_l le_absd_r absd_scale adB inst2_adB absd_sum)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbelParts (agB upB dnB inst2_agB inst2_upB inst2_dnB inst2_g1 abel_parts)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (psiB qB lamB0 first_weighted)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (psiB qB lamB0 first_weighted sg_mul_body_of_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedSplit (lamW uw luB uw_at hRB_at inst2_add inst2_mul sz)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedVariation (gZ inst2_gZ gB nabsB inst2_nabs g_at quo_self_succ absdC
   variation)
@@ -71,11 +71,7 @@ theorem sg_drop (b : PTm 2) (h0 : ∀ {m : ℕ} {Δ : List (Fm PTm m)} (y : PTm 
     (N y : PTm n) : Γ ⊢[PRAAx] ap2 (sumF (gS b)) N y ≐ ap2 (sumF b) N y := by
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
   rw [inst2_gS]
-  refine .orE (zero_or_succ (var 0)) ?_ ?_
-  · have z : ((var 0 ≐ zero) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-        inst2 b (var 0) (Syn.shift y) ≐ zero := (congrInst2 b Prf.hyp0 (.eqRefl _)).eqTrans (h0 _)
-    exact (zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _).eqTrans z.eqSymm
-  · exact (congrMul ((congrSg Prf.hyp0).eqTrans (sg_succ _)) (.eqRefl _)).eqTrans (one_mul _)
+  exact sg_mul_body_of_zero b (var 0) (Syn.shift y) (h0 _)
 
 /-- `a₁ = Λ * Λ + Λ u`. -/
 abbrev a1 : PTm 2 := cvF lamW lamW + luB
@@ -91,9 +87,7 @@ theorem A1_eq (N x y : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (aZ a1)) (succ N) (pairT x y) ≐
       ap2 (sumF (cvF lamW lamW)) (succ N) y + ap2 (sumF (auB (LamB wt))) (succ N) y := by
   refine (az_y a1 N x y).eqTrans ((sg_drop a1 a1_zero _ _).eqTrans ?_)
-  have s := sum_add2 (Γ := Γ) (cvF lamW lamW) luB a1 (K := succ N) (x := y) (x' := y) (z := y)
-    (.allI (.impI (by rw [inst2_add]; exact .eqRefl _)))
-  exact s.eqTrans (congrAdd (.eqRefl _) (.eqRefl _))
+  exact sum_add2 (cvF lamW lamW) luB a1 (.allI (.impI (by rw [inst2_add]; exact .eqRefl _)))
 
 /-- `A_w(N) = Σ Λ L_w + Σ (Λ * Λ)`. -/
 theorem aw_split (N K L : PTm n) :
@@ -120,46 +114,46 @@ theorem lw_conv {k K L : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hK : �
   refine .andI (le_congr eL eU (lw_le_u hK hL')) (le_congr eU (congrAdd eL (congrMul hk.eqSymm (.eqRefl _)))
     (u_le_lw hK hL'))
 
+private theorem a2_pt_bounds {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkL : Γ ⊢[PRAAx] le (K * k) L) :
+    Γ ⊢[PRAAx]
+      le (inst2 (cmB (gS gL)) k (pairT (two * fact L) (pairT K (fact L)))) (inst2 (gS a2) k (pairT K (fact L))) ⋏
+      le (inst2 (gS a2) k (pairT K (fact L)))
+        (inst2 (cmB (gS gL)) k (pairT (two * fact L) (pairT K (fact L))) + two * (fact L * (k * quo (fact L) K))) := by
+  let y := pairT K (fact L)
+  let scale := two * fact L
+  have c : Γ ⊢[PRAAx] inst2 (cmB (gS gL)) k (pairT scale y) ≐ scale * (sg k * Lw wt k y) := by
+    refine (cm_pt _ _ _ _).eqTrans ?_
+    rw [inst2_gS, inst2_gL]
+    exact congrMul (.eqRefl scale) (congrMul (.eqRefl (sg k)) (Common.mul_one_right _))
+  have a : Γ ⊢[PRAAx] inst2 (gS a2) k y ≐ sg k * (scale * U k K (fact L)) := by
+    rw [inst2_gS, inst2_a2]
+    refine (congrMul (.eqRefl _) (congrMul (.eqRefl _) (congrMul (snd_pair _ _) (uw_at _ _ _)))).eqTrans ?_
+    exact congrMul (.eqRefl _) (mul_assoc _ _ _).eqSymm
+  refine .orE (zero_or_succ k) ?_ ?_
+  · have s := (congrSg (Γ := (k ≐ zero) :: Γ) Prf.hyp0).eqTrans sg_zero
+    have cz := c.wk.eqTrans (mul_eq_zero_of_right (zero_mul_l s _))
+    have az := a.wk.eqTrans (zero_mul_l s _)
+    exact .andI (le_congr cz.eqSymm (.eqRefl _) (zero_le _)) (le_congr az.eqSymm (.eqRefl _) (zero_le _))
+  · have hk : ((k ≐ succ (pred k)) :: Γ) ⊢[PRAAx] k ≐ succ (pred k) := Prf.hyp0
+    have s := (congrSg hk).eqTrans (sg_succ _)
+    have cr := c.wk.eqTrans (congrMul (.eqRefl _) ((congrMul s (.eqRefl _)).eqTrans (one_mul _)))
+    have ar := a.wk.eqTrans ((congrMul s (.eqRefl _)).eqTrans (one_mul _))
+    have h := lw_conv hk hK.wk hkL.wk
+    refine .andI (le_congr cr.eqSymm ar.eqSymm (le_scale scale (Prf.andE₁ h))) ?_
+    refine le_congr ar.eqSymm ?_ (le_scale scale (Prf.andE₂ h))
+    exact (LeanProofs.IPRA.mul_add scale _ _).eqTrans (congrAdd cr.eqSymm (mul_assoc _ _ _))
+
 theorem a2_pt_lo {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkL : Γ ⊢[PRAAx] le (K * k) L) :
     Γ ⊢[PRAAx] le (inst2 (cmB (gS gL)) k (pairT (two * fact L) (pairT K (fact L))))
-      (inst2 (gS a2) k (pairT K (fact L))) := by
-  refine le_congr (cm_pt _ _ _ _).eqSymm (.eqRefl _) ?_
-  rw [inst2_gS, inst2_gS, inst2_gL, inst2_a2]
-  refine .orE (zero_or_succ k) ?_ ?_
-  · have z := (congrSg (Γ := (k ≐ zero) :: Γ) Prf.hyp0).eqTrans sg_zero
-    exact le_congr (mul_eq_zero_of_right (zero_mul_l z _)).eqSymm (.eqRefl _) (zero_le _)
-  · let D := (k ≐ succ (pred k)) :: Γ
-    have hk : D ⊢[PRAAx] k ≐ succ (pred k) := Prf.hyp0
-    have l1 := Prf.andE₁ (lw_conv hk hK.wk hkL.wk)
-    have e1 := natEq (uw_at (Γ := D) k K (fact L))
-    have e2 := natEq (snd_pair (Γ := D) K (fact L))
-    have s := natEq ((congrSg hk).eqTrans (sg_succ (pred k)))
-    have p := le_scale (two * fact L) l1
-    ipra_le sl p with (2 * 𝔞 (sndT (pairT K (fact L))) * 𝔞 (inst2 uw k (pairT K (fact L))) -
-      2 * 𝔞 (fact L) * 𝔞 (Lw wt k (pairT K (fact L)))) * s + 2 * 𝔞 (sndT (pairT K (fact L))) * e1 +
-      2 * 𝔞 (U k K (fact L)) * e2
+      (inst2 (gS a2) k (pairT K (fact L))) :=
+  Prf.andE₁ (a2_pt_bounds hK hkL)
 
 theorem a2_pt_hi {k N K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkN : Γ ⊢[PRAAx] le k N)
     (hNL : Γ ⊢[PRAAx] le (K * N) L) :
     Γ ⊢[PRAAx] le (inst2 (gS a2) k (pairT K (fact L)))
-      (inst2 (cmB (gS gL)) k (pairT (two * fact L) (pairT K (fact L))) + two * (fact L * (N * quo (fact L) K))) := by
-  refine le_congr (.eqRefl _) (congrAdd (cm_pt _ _ _ _) (.eqRefl _)).eqSymm ?_
-  rw [inst2_gS, inst2_gS, inst2_gL, inst2_a2]
-  refine .orE (zero_or_succ k) ?_ ?_
-  · have z := (congrSg (Γ := (k ≐ zero) :: Γ) Prf.hyp0).eqTrans sg_zero
-    exact le_congr (zero_mul_l z _).eqSymm (.eqRefl _) (zero_le _)
-  · let D := (k ≐ succ (pred k)) :: Γ
-    have hk : D ⊢[PRAAx] k ≐ succ (pred k) := Prf.hyp0
-    have ul := Prf.andE₂ (lw_conv hk hK.wk (le_trans (le_scale K hkN.wk) hNL.wk))
-    have mq := mul_le_mul_right (quo (fact L) K) (hkN.wk (ψ := k ≐ succ (pred k)))
-    have e1 := natEq (uw_at (Γ := D) k K (fact L))
-    have e2 := natEq (snd_pair (Γ := D) K (fact L))
-    have s := natEq ((congrSg hk).eqTrans (sg_succ (pred k)))
-    have p1 := le_scale (two * fact L) ul
-    have p2 := le_scale (two * fact L) mq
-    ipra_le sl p1 + sl p2 with (2 * 𝔞 (fact L) * 𝔞 (Lw wt k (pairT K (fact L))) -
-      2 * 𝔞 (sndT (pairT K (fact L))) * 𝔞 (inst2 uw k (pairT K (fact L)))) * s -
-      2 * 𝔞 (sndT (pairT K (fact L))) * e1 - 2 * 𝔞 (U k K (fact L)) * e2
+      (inst2 (cmB (gS gL)) k (pairT (two * fact L) (pairT K (fact L))) + two * (fact L * (N * quo (fact L) K))) :=
+  le_trans (Prf.andE₂ (a2_pt_bounds hK (le_trans (le_scale K hkN) hNL)))
+    (LeanProofs.IPRA.add_le_add_left _ (le_scale two (le_scale (fact L) (mul_le_mul_right (quo (fact L) K) hkN))))
 
 theorem shiftKL {K L N : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hNL : Γ ⊢[PRAAx] le (K * N) L) :
     (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) ⋏ le (Syn.shift K * Syn.shift N) (Syn.shift L) :=

@@ -97,14 +97,16 @@ theorem s1P (m K L : PTm n) :
 
 theorem inst2_lamW (d y : PTm n) : inst2 lamW d y = Lam wt d y := by simp [inst2]
 
+theorem sg_mul_body_of_zero (f : PTm 2) (d y : PTm n) (h0 : Γ ⊢[PRAAx] inst2 f zero y ≐ zero) :
+    Γ ⊢[PRAAx] sg d * inst2 f d y ≐ inst2 f d y := by
+  refine .orE (zero_or_succ d) ?_ ?_
+  · have h := (congrInst2 f (Γ := (d ≐ zero) :: Γ) Prf.hyp0 (.eqRefl y)).eqTrans h0.wk
+    exact (mul_eq_zero_of_right h).eqTrans h.eqSymm
+  · exact (congrMul ((congrSg Prf.hyp0).eqTrans (sg_succ _)) (.eqRefl _)).eqTrans (one_mul _)
+
 /-- `[d ≥ 1] Λ(d) = Λ(d)`. -/
 theorem sg_lam (d y : PTm n) : Γ ⊢[PRAAx] sg d * Lam wt d y ≐ Lam wt d y := by
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have l0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] Lam wt d y ≐ zero := by
-      have h := (congrInst2 (Γ := ((d ≐ zero) :: Γ)) (LamB wt) Prf.hyp0 (.eqRefl y)).eqTrans (lamB0 y)
-      rw [inst2_LamB] at h; exact h
-    exact (zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _).eqTrans l0.eqSymm
-  · exact (congrMul ((congrSg Prf.hyp0).eqTrans (sg_succ _)) (.eqRefl _)).eqTrans (one_mul _)
+  simpa only [inst2_LamB] using sg_mul_body_of_zero (LamB wt) d y (lamB0 y)
 
 /-- `Σ_{d≤m} Λ(d) F⌊m/d⌋ = F Σ_{d≤m} Λ(d)⌊m/d⌋`. -/
 theorem s1Q (m K L : PTm n) :
@@ -113,9 +115,8 @@ theorem s1Q (m K L : PTm n) :
   simp only [shift_pairT, shift_fact']
   refine (hRB_at qB lamW _ _ _).eqTrans ?_
   rw [inst2_qB, inst2_lamW]
-  ipra_lc (𝔞 (sndT (pairT (Syn.shift K) (fact (Syn.shift L)))) * 𝔞 (quo (Syn.shift m) (var 0))) * natEq (sg_lam (Γ := (lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift)) (var 0) (pairT (Syn.shift K) (fact (Syn.shift L)))) +
-    𝔞 (Lam wt (var 0) (pairT (Syn.shift K) (fact (Syn.shift L)))) * 𝔞 (quo (Syn.shift m) (var 0)) * natEq (snd_pair (Γ := (lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift)) (Syn.shift K) (fact (Syn.shift L))) -
-    𝔞 (fact (Syn.shift L)) * natEq (FL_at (Γ := (lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift)) wt (var 0) (Syn.shift m) (pairT (Syn.shift K) (fact (Syn.shift L))))
+  refine (congrMul (sg_lam _ _) (congrMul (snd_pair _ _) (.eqRefl _))).eqTrans ?_
+  exact .eqTrans (by ipra_ring) (congrMul (.eqRefl _) (FL_at _ _ _ _).eqSymm)
 
 /-! ## The error equation at every inner point -/
 
@@ -201,19 +202,6 @@ theorem xq : Γ ⊢[PRAAx] le (x * quo (fact L) K) (fact L) := by
   have q2 := quo_mul_le (Γ := Γ) (x := fact L) (pos_of_lt_zero hK)
   ipra_le sl q1 + sl q2
 
-/-- One error term of `f = ψ`: `ψ(m)(Δ_m + ⌊F/K⌋) ≤ 8F²` for `m ≤ x`. -/
-theorem errP_pt {m : PTm n} (hmx : Γ ⊢[PRAAx] le m x) :
-    Γ ⊢[PRAAx] le (Psi wt m (pairT K (fact L)) *
-        (monus (S (K * succ m) (fact L)) (S (K * m) (fact L)) + quo (fact L) K))
-      (two * (two * (two * (fact L * fact L)))) := by
-  have p := psi_k hK hP hmx
-  have p1 := mul_le_mul_right (monus (S (K * succ m) (fact L)) (S (K * m) (fact L))) p
-  have d := le_scale (two * (two * fact L)) (dlt_k hK m (fact L))
-  have p2 := mul_le_mul_right (quo (fact L) K) p
-  have mq := mul_le_mul_right (quo (fact L) K) hmx
-  have q := le_scale (two * (two * fact L)) (le_trans mq (xq hx hK hx4 hL hP))
-  ipra_le sl p1 + sl d + sl p2 + sl q
-
 /-- One error term of `f = F · id`: `Fm(Δ_m + ⌊F/K⌋) ≤ 2F²` for `m ≤ x`. -/
 theorem errQ_pt {m : PTm n} (hmx : Γ ⊢[PRAAx] le m x) :
     Γ ⊢[PRAAx] le (fact L * m * (monus (S (K * succ m) (fact L)) (S (K * m) (fact L)) + quo (fact L) K))
@@ -222,6 +210,16 @@ theorem errQ_pt {m : PTm n} (hmx : Γ ⊢[PRAAx] le m x) :
   have mq := mul_le_mul_right (quo (fact L) K) hmx
   have q := le_scale (fact L) (le_trans mq (xq hx hK hx4 hL hP))
   ipra_le sl d + sl q
+
+/-- One error term of `f = ψ`: `ψ(m)(Δ_m + ⌊F/K⌋) ≤ 8F²` for `m ≤ x`. -/
+theorem errP_pt {m : PTm n} (hmx : Γ ⊢[PRAAx] le m x) :
+    Γ ⊢[PRAAx] le (Psi wt m (pairT K (fact L)) *
+        (monus (S (K * succ m) (fact L)) (S (K * m) (fact L)) + quo (fact L) K))
+      (two * (two * (two * (fact L * fact L)))) := by
+  have scaled := le_scale (two * two) (errQ_pt hx hK hx4 hL hP hmx)
+  have p := mul_le_mul_right
+    (monus (S (K * succ m) (fact L)) (S (K * m) (fact L)) + quo (fact L) K) (psi_k hK hP hmx)
+  ipra_le sl p + sl scaled
 
 omit hx hK hx4 hL hP in
 /-- `Σ_{d≤x} Λ(d) f(⌊x/d⌋)(Δ + ⌊F/K⌋) ≤ c ψ(x)` from the pointwise bound `f(m)(Δ_m + ⌊F/K⌋) ≤ c`. -/
@@ -237,11 +235,7 @@ theorem err_le (f : PTm 2) (c : PTm n)
       refine .orE (zero_or_succ (var 0)) ?_ ?_
       · exact le_congr (zero_mul_l (zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _) _).eqSymm (.eqRefl _)
           (zero_le _)
-      · have s1 := sg_le_one (Γ := Cd x Γ) (var 0)
-        have r := mul_le_mul_right (Lam wt (var 0) (pairT (Syn.shift K) (fact (Syn.shift L))) *
-          inst2 (f * dqB) (quo (Syn.shift x) (var 0)) (pairT (Syn.shift K) (fact (Syn.shift L)))) s1
-        have l := le_scale (Lam wt (var 0) (pairT (Syn.shift K) (fact (Syn.shift L)))) hpt
-        ipra_le sl r + sl l)))
+      · exact le_congr (congrMul (sg_lam _ _) (.eqRefl _)).eqSymm (mul_comm _ _) (le_scale _ hpt))))
   have c := natEq (sum_const_mul (Γ := Γ) (LamB wt) (succ x) c (pairT K (fact L)))
   ipra_le sl p with -c
 
