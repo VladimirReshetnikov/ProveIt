@@ -74,34 +74,21 @@ theorem prod_le_prod_pw (f g e : PTm 2) (x y w C N : PTm k)
   let P : Fm PTm (k + 1) :=
     le (ap2 (prodF f) (var 0) (Syn.shift x))
       (ap2 (prodF g) (var 0) (Syn.shift y) * pw (Syn.shift C) (ap2 (sumF e) (var 0) (Syn.shift w)))
-  have hP : P.QF := le_QF _ _
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, pw, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    have e1 : Γ ⊢[PRAAx] ap2 (prodF g) zero y * pw C (ap2 (sumF e) zero w) ≐ succ zero :=
-      (congrMul (prod_zero g y) ((congrAp2 powF (sum_zero e w) (.eqRefl C)).eqTrans (pw_zero C))).eqTrans
-        (one_mul _)
-    exact le_congr (prod_zero f x).eqSymm e1.eqSymm (le_refl _)
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Syn.shift N) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, pw, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    let Θ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-    have ih : Θ ⊢[PRAAx] le (ap2 (prodF f) (var 0) (Syn.shift x))
-        (ap2 (prodF g) (var 0) (Syn.shift y) * pw (Syn.shift C) (ap2 (sumF e) (var 0) (Syn.shift w))) :=
-      Prf.hyp1
-    have hb : Θ ⊢[PRAAx] le (inst2 f (var 0) (Syn.shift x))
-        (inst2 g (var 0) (Syn.shift y) * pw (Syn.shift C) (inst2 e (var 0) (Syn.shift w))) :=
-      .impE h.allOpen.wk.wk Prf.hyp0
-    have eF := prod_succ_inst (Γ := Θ) f (var 0) (Syn.shift x)
-    have eG := prod_succ_inst (Γ := Θ) g (var 0) (Syn.shift y)
-    have eS := (congrAp2 powF (sum_succ' (Γ := Θ) e (var 0) (Syn.shift w)) (.eqRefl (Syn.shift C))).eqTrans
-      (pw_add _ _ _)
-    have eR := (mul_mul_swap_mid (Γ := Θ) _ _ _ _).eqTrans (congrMul eG.eqSymm eS.eqSymm)
-    exact le_congr eF.eqSymm eR (Common.mul_le_mul ih hb)
-  have hres := qfIndUpTo (P := P) N hP base step
-  simp only [P, pw, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at hres
-  exact hres
+  suffices hres : Γ ⊢[PRAAx] P.subst (Syn.inst N) by
+    simpa only [P, pw, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.inst_zero,
+      Syn.subst_inst_shift] using hres
+  refine qfIndUpTo (P := P) N (le_QF _ _) ?_ ?_
+  · simp only [P, pw, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+    have power : Γ ⊢[PRAAx] pw C (ap2 (sumF e) zero w) ≐ succ zero :=
+      (congrAp2 powF (sum_zero e w) (.eqRefl C)).eqTrans (pw_zero C)
+    exact le_congr (prod_zero f x).eqSymm
+      ((congrMul (prod_zero g y) power).eqTrans (one_mul _)).eqSymm (le_refl _)
+  · simp only [P, pw, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+    refine .impI (le_congr (prod_succ_inst f (var 0) _).eqSymm ?_
+      (Common.mul_le_mul (Prf.hyp1 (φ := P)) (.impE h.allOpen.wk.wk Prf.hyp0)))
+    exact (mul_mul_swap_mid _ _ _ _).eqTrans (congrMul (prod_succ_inst g (var 0) _).eqSymm
+      ((congrAp2 powF (sum_succ' e (var 0) (Syn.shift w)) (.eqRefl (Syn.shift C))).eqTrans
+        (pw_add _ _ _)).eqSymm)
 
 /-- `r ∣ m → X ≤ Y·C` gives `X^e ≤ Y^e · C^e` for `e = [r ∣ m] φ(r)` (for `r ∤ m` both sides are `1`). -/
 theorem pow_div_le {m r X Y C : PTm k} (h : Γ ⊢[PRAAx] dvd r m ⟶ le X (Y * C)) :
@@ -123,12 +110,8 @@ theorem ppB_pow (r m x : PTm k) :
 
 /-! ## Small facts -/
 
-theorem pw_three_eq (a : PTm k) : Γ ⊢[PRAAx] pw a (num 3) ≐ a * a * a := by
-  have e0 : Γ ⊢[PRAAx] pw a (num 0) ≐ succ zero := pw_zero a
-  have e1 : Γ ⊢[PRAAx] pw a (num 1) ≐ pw a (num 0) * a := pw_succ a (num 0)
-  have e2 : Γ ⊢[PRAAx] pw a (num 2) ≐ pw a (num 1) * a := pw_succ a (num 1)
-  have e3 : Γ ⊢[PRAAx] pw a (num 3) ≐ pw a (num 2) * a := pw_succ a (num 2)
-  ipra_lc natEq e3 + 𝔞 a * natEq e2 + 𝔞 a ^ 2 * natEq e1 + 𝔞 a ^ 3 * natEq e0
+theorem pw_three_eq (a : PTm k) : Γ ⊢[PRAAx] pw a (num 3) ≐ a * a * a :=
+  (pw_succ a (num 2)).eqTrans (congrMul (pw_two_eq a) (.eqRefl a))
 
 theorem shift_pw_num (a : ℕ) (B : PTm k) : Syn.shift (pw (num a) B) = pw (num a) (Syn.shift B) := by
   simp only [Syn.shift, pw, subst_ap2, PTm.subst_num]
@@ -158,6 +141,17 @@ theorem root_double_le (x : PTm k) : Γ ⊢[PRAAx] le (isqrt (num 2 * x)) (num 2
 
 /-! ## The two polynomial certificates -/
 
+/-- The allowance covers the per-modulus price, an error bounded by `4qm(1+b)²`, and one extra bit. -/
+private theorem mod_poly_bound {m q b E : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
+    (hE : Γ ⊢[PRAAx] le E (num 4 * q * m * ((num 1 + b) * (num 1 + b)))) :
+    Γ ⊢[PRAAx] le
+      (succ (num 1000 * q * ((m + num 1) * (m + num 1) * (m + num 1)) * ((num 1 + b) * (num 1 + b)) * m + E))
+      (q * (num 4000 * ((m + num 1) * (m + num 1) * (m + num 1) * (m + num 1)) *
+        ((num 1 + b) * (num 1 + b)))) := by
+  -- After charging the error, factor the remainder using `m³+3m²+2m = m(m+1)(m+2)`.
+  ipra_le sl hE + sl hq + 𝔞 q * (𝔞 b * (𝔞 b + 2) +
+    (𝔞 b + 1) ^ 2 * (3000 * (𝔞 m + 1) ^ 4 + 996 * (𝔞 m + 1) ^ 3 + 4 * 𝔞 m * (𝔞 m + 1) * (𝔞 m + 2) + 3))
+
 /-- `1 + B·m + (b+1)·m·b·(s+1) ≤ q·4000(m+1)⁴(1+b)²` for `B = 1000 q (m+1)³ (1+b)²`, `q ≥ 1`, `s ≤ 2q + 1`. -/
 theorem fwd_mod_poly {m q b s : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
     (hs : Γ ⊢[PRAAx] le s (num 2 * q + num 1)) :
@@ -166,12 +160,8 @@ theorem fwd_mod_poly {m q b s : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
         succ b * m * b * succ s))
       (q * (num 4000 * ((m + num 1) * (m + num 1) * (m + num 1) * (m + num 1)) *
         ((num 1 + b) * (num 1 + b)))) := by
-  ipra_le (3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 14996 * 𝔞 m + 4000) * 𝔞 b * (𝔞 b + 1) +
-      (3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 15000 * 𝔞 m + 4000) * 𝔞 b +
-      (3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 15000 * 𝔞 m + 3999) +
-      sl hq * ((3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 14998 * 𝔞 m + 4000) * 𝔞 b * (𝔞 b + 1) +
-        (3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 15000 * 𝔞 m + 4000) * (𝔞 b + 1)) +
-      sl hs * (𝔞 b + 1) * 𝔞 m * 𝔞 b
+  refine mod_poly_bound hq ?_
+  ipra_le 4 * 𝔞 q * 𝔞 m * (𝔞 b + 1) + (sl hs + 2 * sl hq) * (𝔞 b + 1) * 𝔞 m * 𝔞 b
 
 /-- `B·m + 2·(b₁+1)·m·b₁·(q+1) ≤ q·4000(m+1)⁴(1+b)²` for `B = 1000 q (m+1)³ (1+b)²`, `q ≥ 1`, `b₁ ≤ b`. -/
 theorem bwd_mod_poly {m q b₁ b : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) (hb : Γ ⊢[PRAAx] le b₁ b) :
@@ -180,12 +170,9 @@ theorem bwd_mod_poly {m q b₁ b : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) 
         (succ b₁ * m * b₁ * succ q + succ b₁ * m * b₁ * succ q))
       (q * (num 4000 * ((m + num 1) * (m + num 1) * (m + num 1) * (m + num 1)) *
         ((num 1 + b) * (num 1 + b)))) := by
-  ipra_le (3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 14996 * 𝔞 m + 4000) * 𝔞 b₁ * (𝔞 b₁ + 1) +
-      (3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 15000 * 𝔞 m + 4000) * (𝔞 b₁ + 1) +
-      sl hq * ((3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 14998 * 𝔞 m + 4000) * 𝔞 b₁ * (𝔞 b₁ + 1) +
-        (3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 15000 * 𝔞 m + 4000) * (𝔞 b₁ + 1)) +
-      (sl hq + 1) * (3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 15000 * 𝔞 m + 4000) *
-        (2 * (𝔞 b₁ + 1) * sl hb + sl hb ^ 2)
+  refine le_trans (le_succ_self _) (mod_poly_bound hq ?_)
+  ipra_le 4 * 𝔞 q * 𝔞 m * ((𝔞 b₁ + 1) + sl hb * (2 * (𝔞 b₁ + 1) + sl hb)) +
+    2 * sl hq * (𝔞 b₁ + 1) * 𝔞 m * 𝔞 b₁
 
 /-! ## The per-modulus budget and premises -/
 
@@ -222,20 +209,35 @@ abbrev modBackward : Fm PTm 3 :=
 
 /-! ## The per-index bounds -/
 
-private theorem mod_pointwise {Δ : List (Fm PTm 2)} {a b : PTm 3}
+private abbrev modRowCtx (Δ : List (Fm PTm 2)) : List (Fm PTm 3) :=
+  lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift
+
+private theorem mod_pointwise {Δ : List (Fm PTm 2)} {a b : PTm 3} {f g x y : PTm 2}
     (bound : ([] : List (Fm PTm 3)) ⊢[PRAAx]
       lt (Syn.shift (wideK mAt * wideK mAt)) (Syn.shift nLo) ⟶
         (dvd (var 0) (Syn.shift mAt) ⟶ le a (b * cst3)))
-    (hL : Δ ⊢[PRAAx] largeRange) :
-    (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      le (pw a expoAt) (pw b expoAt * pw cst3 expoAt) :=
-  pow_div_le (.impE (Prf.ofNil bound) (Order.shift_lt hL).wk)
+    (hL : Δ ⊢[PRAAx] largeRange)
+    (readF : modRowCtx Δ ⊢[PRAAx] inst2 f (var 0) (Syn.shift x) ≐ pw a expoAt)
+    (readG : modRowCtx Δ ⊢[PRAAx] inst2 g (var 0) (Syn.shift y) ≐ pw b expoAt) :
+    Δ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (succ mAt)) ⟶
+      le (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y) *
+        pw (Syn.shift (pw (num 2) modBudget)) (inst2 dpB (var 0) (Syn.shift mAt)))) := by
+  refine .allI (.impI ?_)
+  rw [shift_pw_num 2 modBudget, inst2_dp (var 0) (Syn.shift mAt)]
+  exact le_congr readF.eqSymm (congrMul readG.eqSymm (.eqRefl _))
+    (pow_div_le (.impE (Prf.ofNil bound) (Order.shift_lt hL).wk))
+
+private theorem ppB_shifted_pow {Γ : List (Fm PTm 3)} (X : PTm 2) :
+    Γ ⊢[PRAAx] inst2 ppB (var 0) (Syn.shift (pairT mAt X)) ≐
+      pw (apProd (Syn.shift X) (var 0)) expoAt := by
+  rw [shift_pairT]
+  exact ppB_pow _ _ _
 
 private theorem ppLo_square {Γ : List (Fm PTm 3)} :
-    Γ ⊢[PRAAx] inst2 ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)) *
-      inst2 ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)) ≐
-        pw (pLo3 * pLo3) expoAt := by
-  have read := ppB_pow (Γ := Γ) (var 0) (Syn.shift mAt) (Syn.shift nLo)
+    Γ ⊢[PRAAx] inst2 (ppB * ppB) (var 0) (Syn.shift (pairT mAt nLo)) ≐
+      pw (pLo3 * pLo3) expoAt := by
+  rw [inst2_prodMul]
+  have read := ppB_shifted_pow (Γ := Γ) nLo
   exact (congrMul read read).eqTrans (pw_mul_bases pLo3 pLo3 expoAt).eqSymm
 
 theorem fwd_pointwise {Δ : List (Fm PTm 2)} (fwd : ([] : List (Fm PTm 3)) ⊢[PRAAx] modForward)
@@ -243,24 +245,16 @@ theorem fwd_pointwise {Δ : List (Fm PTm 2)} (fwd : ([] : List (Fm PTm 3)) ⊢[P
     Δ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (succ mAt)) ⟶
       le (inst2 ppB (var 0) (Syn.shift (pairT mAt nHi)))
         (inst2 (ppB * ppB) (var 0) (Syn.shift (pairT mAt nLo)) *
-          pw (Syn.shift (pw (num 2) modBudget)) (inst2 dpB (var 0) (Syn.shift mAt)))) := by
-  refine .allI (.impI ?_)
-  rw [shift_pairT mAt nHi, shift_pairT mAt nLo, inst2_dp (var 0) (Syn.shift mAt),
-    inst2_prodMul ppB ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)), shift_pw_num 2 modBudget]
-  exact le_congr (ppB_pow _ _ _).eqSymm (congrMul ppLo_square.eqSymm (.eqRefl _))
-    (mod_pointwise fwd hL)
+          pw (Syn.shift (pw (num 2) modBudget)) (inst2 dpB (var 0) (Syn.shift mAt)))) :=
+  mod_pointwise fwd hL (ppB_shifted_pow nHi) ppLo_square
 
 theorem bwd_pointwise {Δ : List (Fm PTm 2)} (bwd : ([] : List (Fm PTm 3)) ⊢[PRAAx] modBackward)
     (hL : Δ ⊢[PRAAx] largeRange) :
     Δ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (succ mAt)) ⟶
       le (inst2 (ppB * ppB) (var 0) (Syn.shift (pairT mAt nLo)))
         (inst2 ppB (var 0) (Syn.shift (pairT mAt nHi)) *
-          pw (Syn.shift (pw (num 2) modBudget)) (inst2 dpB (var 0) (Syn.shift mAt)))) := by
-  refine .allI (.impI ?_)
-  rw [shift_pairT mAt nLo, shift_pairT mAt nHi, inst2_dp (var 0) (Syn.shift mAt),
-    inst2_prodMul ppB ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)), shift_pw_num 2 modBudget]
-  exact le_congr ppLo_square.eqSymm (congrMul (ppB_pow _ _ _).eqSymm (.eqRefl _))
-    (mod_pointwise bwd hL)
+          pw (Syn.shift (pw (num 2) modBudget)) (inst2 dpB (var 0) (Syn.shift mAt)))) :=
+  mod_pointwise bwd hL ppLo_square (ppB_shifted_pow nHi)
 
 /-! ## The products over the divisors -/
 
