@@ -221,11 +221,14 @@ theorem quad_tail {p : PTm d} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢
 
 /-! ## Target 4: the evaluator form -/
 
-theorem etl_ring_uwx (u W X : PTm d) : Γ ⊢[PRAAx] (u * W) * X ≐ W * (u * X) := by ipra_ring
+theorem etl_ring_uwx (u W X : PTm d) : Γ ⊢[PRAAx] (u * W) * X ≐ W * (u * X) :=
+  (congrMul (mul_comm u W) (.eqRefl X)).eqTrans (mul_assoc W u X)
 
-theorem etl_ring_a (A T B : PTm d) : Γ ⊢[PRAAx] (A + T) + B ≐ T + (A + B) := by ipra_ring
+theorem etl_ring_a (A T B : PTm d) : Γ ⊢[PRAAx] (A + T) + B ≐ T + (A + B) :=
+  cps_add_rotate A T B
 
-theorem etl_ring_b (B T A : PTm d) : Γ ⊢[PRAAx] (B + T) + A ≐ T + (A + B) := by ipra_ring
+theorem etl_ring_b (B T A : PTm d) : Γ ⊢[PRAAx] (B + T) + A ≐ T + (A + B) :=
+  (cps_add_rotate B T A).eqTrans (congrAdd (.eqRefl T) (add_comm B A))
 
 /-- A coefficient with a residue unit factor is unchanged by that factor at its original index. -/
 private theorem etl_unit_factor (n p U : PTm d) (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p)) {c : PTm d}
@@ -317,8 +320,8 @@ theorem quad_series_cauchy {p : PTm d} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd
   have split (χ : PTm 2) : Γ ⊢[PRAAx] ap2 (sumF (tabSerB rwG χ)) M z ≐
       ap2 (sumF (tabSerB rwG χ)) N z + ap2 (sumF (offB (tabSerB rwG χ))) R (pairT N z) :=
     (congrAp2 (sumF (tabSerB rwG χ)) (eq_add_of_le hNM) (.eqRefl _)).eqTrans (sum_split (tabSerB rwG χ) N R z)
-  exact etl_absd_cancel ((congrAdd (split quadP) (.eqRefl _)).eqTrans (etl_ring_a _ _ _))
-    ((congrAdd (split quadM) (.eqRefl _)).eqTrans (etl_ring_b _ _ _)) (etl_quad_tail_le hp hodd K a b N R)
+  exact le_congr (cps_absd_cut (split quadP) (split quadM)).eqSymm (.eqRefl _)
+    (etl_quad_tail_le hp hodd K a b N R)
 
 /-- **Target 4**, through the evaluations of the table (`tab_eval_pos`, `tab_eval_neg`): the signed values
 `evP − evM` of the table `A_N` at the quadratic character, for `N ≤ M`, differ by at most `2p · w_{N+1}`. -/
