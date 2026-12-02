@@ -22,14 +22,20 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow (pw_pos1)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (Zp)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerTransfer (transfer ArgBound TermBound k4 r8)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (RS rB rB_at wP wN inversion)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (RS rB bR bR_at rB_at wP wN inversion)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN congrEqb' om sq)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (absd_congr)
+open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd_add absd_scale absd_symm)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
 set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+private theorem shift_Zp (N h y : PTm n) :
+    Syn.shift (Zp N h y) = Zp (Syn.shift N) (Syn.shift h) (Syn.shift y) := by
+  simp [Syn.shift]
 
 /-- `m_d = ⌊N/(i+1)^h⌋` over `0 = i`, `1 = ⟨⟨N, h⟩, y⟩`. -/
 def mqB : PTm 2 := quo (fstT (fstT (var 1))) (pw (succ (var 0)) (sndT (fstT (var 1))))
@@ -52,22 +58,22 @@ theorem arg_bound_pt {h : PTm n} (hh : Γ ⊢[PRAAx] le two h) (i N : PTm n) :
   have m := mul_le_mul_right (quo N (pw (succ i) h)) p
   exact le_trans m (le_congr (mul_comm _ _) (.eqRefl _) q)
 
+theorem two_le_shift {h : PTm n} (hh : Γ ⊢[PRAAx] le two h) : (Γ.map Fm.shift) ⊢[PRAAx] le two (Syn.shift h) := by
+  simpa [Fm.shift, Syn.shift] using hh.shift
+
 theorem arg_bound {h : PTm n} (hh : Γ ⊢[PRAAx] le two h) (N y : PTm n) :
     Γ ⊢[PRAAx] ArgBound mqB N (Zp N h y) := by
   refine .allI (.impI ?_)
-  rw [show Syn.shift (Zp N h y) = Zp (Syn.shift N) (Syn.shift h) (Syn.shift y) by simp [Syn.shift]]
-  have hh' : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le two (Syn.shift h) := by
-    have b : (Γ.map Fm.shift) ⊢[PRAAx] le two (Syn.shift h) := by simpa [Fm.shift, Syn.shift] using hh.shift
-    exact b.wk
-  exact le_congr (congrMul (.eqRefl _) (mq_at _ _ _ _)).eqSymm (.eqRefl _) (arg_bound_pt hh' (var 0) (Syn.shift N))
+  rw [shift_Zp]
+  exact le_congr (congrMul (.eqRefl _) (mq_at _ _ _ _)).eqSymm (.eqRefl _)
+    (arg_bound_pt (two_le_shift hh).wk (var 0) (Syn.shift N))
 
 /-! ## Instantiating a shifted universal at a term -/
 
 /-- The substitution `0 ↦ t`, `j + 1 ↦ j + 1` fixes shifted terms. -/
 theorem subst_cons_shift (t : PTm (n + 1)) (s : PTm n) :
-    Syn.subst (Fin.cases t (fun j => var j.succ) : Fin (n + 1) → PTm (n + 1)) (Syn.shift s) = Syn.shift s := by
-  simp only [Syn.shift, Syn.subst_subst]
-  congr 1
+    Syn.subst (Fin.cases t (fun j => var j.succ) : Fin (n + 1) → PTm (n + 1)) (Syn.shift s) = Syn.shift s :=
+  subst_repl_shift t s
 
 /-- `∀x φ` gives `φ[0 := t]` in the shifted context, for any term `t` (which may mention `var 0`). -/
 theorem allE_shift {φ : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] Fm.all φ) (t : PTm (n + 1)) :
@@ -79,6 +85,26 @@ theorem allE_shift {φ : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] Fm.all φ) (t : PTm 
     funext i
     refine Fin.cases ?_ (fun j => ?_) i <;> simp
   rw [e] at b
+  exact b
+
+/-- The prefix `A(M, y)` as a body. -/
+def AB (a : PTm 2) : PTm 2 := ap2 (sumF (shiftBody a)) (var 0) (var 1)
+/-- The prefix `B_h(M)` as a body over `⟨h, y⟩`. -/
+def BB (a : PTm 2) : PTm 2 := ap2 (sumF (bpB a)) (var 0) (var 1)
+
+theorem inst2_AB (a : PTm 2) (M y : PTm n) : inst2 (AB a) M y = Apre a M y := by simp [inst2, AB]
+theorem inst2_BB (a : PTm 2) (M P : PTm n) : inst2 (BB a) M P = ap2 (sumF (bpB a)) M P := by simp [inst2, BB]
+
+private abbrev PowerBound (sP sN : PTm 2) (y r c M : PTm n) : Fm PTm n :=
+  le (pw (absd (inst2 sP M y) (inst2 sN M y)) (k4 r)) (c * pw M (succ (two * r)))
+
+private theorem input_at (sP sN : PTm 2) (y r c : PTm n)
+    (H : Γ ⊢[PRAAx] Fm.all (PowerBound sP sN (Syn.shift y) (Syn.shift r) (Syn.shift c) (var 0)))
+    (M : PTm (n + 1)) :
+    Γ.map Fm.shift ⊢[PRAAx] PowerBound sP sN (Syn.shift y) (Syn.shift r) (Syn.shift c) M := by
+  have b := allE_shift H M
+  simp only [PowerBound, subst_le, subst_ap2, subst_inst2, PTm.subst_add, PTm.subst_monus, PTm.subst_mul,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Fin.cases_zero, subst_cons_shift] at b
   exact b
 
 variable (aP aN : PTm 2)
@@ -96,58 +122,43 @@ theorem forward_core {h r c : PTm n} (hh : Γ ⊢[PRAAx] le two h) (hr : Γ ⊢[
   have hh1 : Γ ⊢[PRAAx] le one h := by ipra_le sl hh + 1
   have ht : Γ ⊢[PRAAx] TermBound (btB aP) (btB aN) mqB N (Zp N h y) r c := by
     refine .allI (.impI ?_)
-    rw [show Syn.shift (Zp N h y) = Zp (Syn.shift N) (Syn.shift h) (Syn.shift y) by simp [Syn.shift]]
+    rw [shift_Zp]
     let Λ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    have hA' : Λ ⊢[PRAAx] le (pw (absd (Apre aP (quo (Syn.shift N) (pw (succ (var 0)) (Syn.shift h))) (Syn.shift y))
-        (Apre aN (quo (Syn.shift N) (pw (succ (var 0)) (Syn.shift h))) (Syn.shift y))) (k4 (Syn.shift r)))
-        (Syn.shift c * pw (quo (Syn.shift N) (pw (succ (var 0)) (Syn.shift h))) (succ (two * Syn.shift r))) := by
-      have b := allE_shift hA (quo (Syn.shift N) (pw (succ (var 0)) (Syn.shift h)))
-      simp only [subst_le, subst_ap2, PTm.subst_add, PTm.subst_monus, PTm.subst_mul, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero, Syn.subst_var, Fin.cases_zero, subst_cons_shift] at b
-      exact b.wk
-    have e1 := btB_at (Γ := Λ) aP (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    have e2 := btB_at (Γ := Λ) aN (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    have e3 := mq_at (Γ := Λ) (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    exact le_congr (congrPw (congrAdd (congrMonus e1 e2) (congrMonus e2 e1)) (.eqRefl _)).eqSymm
-      (congrMul (.eqRefl _) (congrPw e3 (.eqRefl _))).eqSymm hA'
+    let M := quo (Syn.shift N) (pw (succ (var 0)) (Syn.shift h))
+    have hA' := input_at (AB aP) (AB aN) y r c (by simpa only [PowerBound, inst2_AB] using hA) M
+    have atPrefix (a : PTm 2) := btB_at (Γ := Λ) a (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
+    have e := absd_congr (atPrefix aP) (atPrefix aN)
+    exact le_congr (congrPw e (.eqRefl _)).eqSymm
+      (congrMul (.eqRefl _) (congrPw (mq_at _ _ _ _) (.eqRefl _))).eqSymm
+      (by simpa only [PowerBound, inst2_AB] using hA'.wk)
   have tr := transfer (btB aP) (btB aN) mqB hr (arg_bound hh N y) ht
   have s1 := prefix_identity aP hh1 N y
   have s2 := prefix_identity aN hh1 N y
-  exact le_congr (congrPw (congrAdd (congrMonus s1 s2) (congrMonus s2 s1)) (.eqRefl _)) (.eqRefl _) tr
+  exact le_congr (congrPw (absd_congr s1 s2) (.eqRefl _)) (.eqRefl _) tr
 
 /-! ## The backward transfer `B_h ⇒ A` -/
 
 /-- `μ⁺ + μ⁻ ≤ 1`. -/
 theorem mu_sum_le (N d : PTm n) : Γ ⊢[PRAAx] le (muP N d + muN N d) one := by
-  have b1 := eqb_le_one (Γ := Γ) (sq N d) zero
-  refine .orE (eqb_cases (Γ := Γ) (rem (om N d) two) zero) ?_ ?_
-  · let C : List (Fm PTm n) := (eqb (rem (om N d) two) zero ≐ zero) :: Γ
-    have b2 := eqb_le_one (Γ := C) (rem (om N d) two) one
-    have m := le_mul_mono b1.wk b2
-    have zz := natEq ((congrMul (.eqRefl (eqb (sq N d) zero)) (Prf.hyp0 : C ⊢[PRAAx] eqb (rem (om N d) two) zero ≐ zero)).eqTrans (mul_zero _))
-    ipra_le sl m with -zz
-  · let C : List (Fm PTm n) := (eqb (rem (om N d) two) zero ≐ one) :: Γ
-    have r0 : C ⊢[PRAAx] rem (om N d) two ≐ zero := LeanProofs.IPRA.Foundations.BoundedReflection.eq_of_eqb Prf.hyp0
-    have e1 : C ⊢[PRAAx] eqb (rem (om N d) two) one ≐ zero :=
-      (congrEqb' r0 (.eqRefl _)).eqTrans (eqb_zero_of_lt (le_refl _))
-    have p1 := natEq ((congrMul (.eqRefl (eqb (sq N d) zero)) (Prf.hyp0 : C ⊢[PRAAx] eqb (rem (om N d) two) zero ≐ one)).eqTrans
-      (LeanProofs.IPRA.AnalyticNumberTheory.PowerBudget.mul_one' _))
-    have p2 := natEq ((congrMul (.eqRefl (eqb (sq N d) zero)) e1).eqTrans (mul_zero _))
-    ipra_le sl b1.wk with -p1 - p2
+  let E := eqb (sq N d) zero
+  let j := rem (om N d) two
+  have h : Γ ⊢[PRAAx] le (eqb j zero + eqb j one) one := by
+    refine .orE (eq_or_ne j zero) ?_ ?_
+    · have h0 : (j ≐ zero) :: Γ ⊢[PRAAx] j ≐ zero := Prf.hyp0
+      have h1 := (congrEqb' h0 (.eqRefl one)).eqTrans (eqb_zero_of_lt (le_refl _))
+      ipra_le 0 with -natEq (eqb_of_eq h0) - natEq h1
+    · have hn : neg (j ≐ zero) :: Γ ⊢[PRAAx] neg (j ≐ zero) := Prf.hyp0
+      ipra_le sl (eqb_le_one j one) with -natEq (eqb_of_ne hn)
+  refine le_congr ?_ (one_mul one) (le_mul_mono (eqb_le_one (sq N d) zero) h)
+  show Γ ⊢[PRAAx] E * (eqb j zero + eqb j one) ≐ E * eqb j zero + E * eqb j one
+  ipra_ring
 
 /-- `|(pb + qc) − (pc + qb)| ≤ |b − c|` for `p + q ≤ 1`. -/
 theorem mu_mix {p q b c : PTm n} (hpq : Γ ⊢[PRAAx] le (p + q) one) :
     Γ ⊢[PRAAx] le (absd (p * b + q * c) (p * c + q * b)) (absd b c) := by
-  have l1 := le_absd_l (Γ := Γ) b c
-  have l2 := le_absd_r (Γ := Γ) b c
-  have m1 := le_mul_mono (le_refl p) l1
-  have m2 := le_mul_mono (le_refl q) l2
-  have m3 := le_mul_mono (le_refl p) l2
-  have m4 := le_mul_mono (le_refl q) l1
-  have m5 := mul_le_mul_right (absd b c) hpq
-  refine absd_le ?_ ?_
-  · ipra_le sl m1 + sl m2 + sl m5
-  · ipra_le sl m3 + sl m4 + sl m5
+  have hq := le_congr (.eqRefl _) (congrMul (.eqRefl q) (absd_symm c b)) (absd_scale (Γ := Γ) q c b)
+  refine le_trans (absd_add (p * b) (q * c) (p * c) (q * b)) ?_
+  ipra_le sl (absd_scale p b c) + sl hq + sl (mul_le_mul_right (absd b c) hpq)
 
 /-- `B(⌊N/(i+1)^h⌋)` over `0 = i`, `1 = ⟨⟨N, h⟩, y⟩`. -/
 def BqB (a : PTm 2) : PTm 2 :=
@@ -164,12 +175,7 @@ def tNB : PTm 2 := mPB * BqB aN + mNB * BqB aP
 
 theorem BqB_at (a : PTm 2) (i N h y : PTm n) :
     Γ ⊢[PRAAx] inst2 (BqB a) i (Zp N h y) ≐ Bpre a (quo N (pw (succ i) h)) h y := by
-  have hs : inst2 (BqB a) i (Zp N h y) = ap2 (sumF (bpB a)) (quo (fstT (fstT (Zp N h y))) (pw (succ i)
-      (sndT (fstT (Zp N h y))))) (pairT (sndT (fstT (Zp N h y))) (sndT (Zp N h y))) := by simp [inst2, BqB]
-  rw [hs]
-  have e1 : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT N h) y)) ≐ N := Prf.fstE (fst_pair _ _)
-  have e2 : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT N h) y)) ≐ h := Prf.sndE (fst_pair _ _)
-  exact congrAp2 _ (congrAp2 quoF e1 (congrAp2 powF e2 (.eqRefl _))) (congrPairT e2 (snd_pair _ _))
+  simpa [inst2, BqB, bR] using bR_at (Γ := Γ) a (succ i) N h y
 
 theorem mu_at (i N h y : PTm n) :
     Γ ⊢[PRAAx] (inst2 (mPB : PTm 2) i (Zp N h y) ≐ muP (succ N) (succ i)) ⋏
@@ -180,6 +186,14 @@ theorem mu_at (i N h y : PTm n) :
   have e1 : Γ ⊢[PRAAx] succ (fstT (fstT (pairT (pairT N h) y))) ≐ succ N :=
     congrSucc (Prf.fstE (fst_pair _ _))
   exact congrMu e1
+
+private theorem mixed_at (i N h y : PTm n) :
+    Γ ⊢[PRAAx] inst2 (tPB aP aN) i (Zp N h y) ≐
+      muP (succ N) (succ i) * Bpre aP (quo N (pw (succ i) h)) h y +
+        muN (succ N) (succ i) * Bpre aN (quo N (pw (succ i) h)) h y := by
+  have mu := mu_at (Γ := Γ) i N h y
+  simpa only [tPB, inst2, PTm.subst_add, PTm.subst_mul] using
+    congrAdd (congrMul mu.andE₁ (BqB_at aP i N h y)) (congrMul mu.andE₂ (BqB_at aN i N h y))
 
 /-- The input bound `|B_h(M)|^{4r} ≤ c M^{2r+1}` for every `M`. -/
 abbrev InB (h y r c : PTm n) : Fm PTm n :=
@@ -201,53 +215,22 @@ theorem rB_succ (a w : PTm 2) (i N h y : PTm n) :
 theorem inst2_wP_succ (i N h y : PTm n) :
     Γ ⊢[PRAAx] (inst2 (wP : PTm 2) (succ i) (Zp N h y) ≐ muP (succ N) (succ i)) ⋏
       (inst2 (wN : PTm 2) (succ i) (Zp N h y) ≐ muN (succ N) (succ i)) := by
-  have hP : inst2 (wP : PTm 2) (succ i) (Zp N h y) = muP (succ (fstT (fstT (Zp N h y)))) (succ i) := by simp [inst2]
-  have hN : inst2 (wN : PTm 2) (succ i) (Zp N h y) = muN (succ (fstT (fstT (Zp N h y)))) (succ i) := by simp [inst2]
-  rw [hP, hN]
-  exact congrMu (congrSucc (Prf.fstE (fst_pair _ _)))
+  simpa [inst2] using mu_at (Γ := Γ) i N h y
+
+private theorem mixed_sum (N h y : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (tPB aP aN)) N (Zp N h y) ≐ RS aP wP N h y + RS aN wN N h y := by
+  refine (sum_add2 (shiftBody (rB aP wP)) (shiftBody (rB aN wN)) (tPB aP aN) (.allI (.impI ?_))).eqTrans
+    (congrAdd (rs_shift aP wP N h y).eqSymm (rs_shift aN wN N h y).eqSymm)
+  rw [shift_Zp]
+  refine (mixed_at aP aN _ _ _ _).eqTrans (congrAdd ?_ ?_).eqSymm
+  · exact (rB_succ aP wP _ _ _ _).eqTrans (congrMul (inst2_wP_succ _ _ _ _).andE₁ (.eqRefl _))
+  · exact (rB_succ aN wN _ _ _ _).eqTrans (congrMul (inst2_wP_succ _ _ _ _).andE₂ (.eqRefl _))
 
 /-- `Σ_{i<N} t⁺ = R_{μ⁺}(a⁺) + R_{μ⁻}(a⁻)` and `Σ_{i<N} t⁻ = R_{μ⁺}(a⁻) + R_{μ⁻}(a⁺)`. -/
 theorem t_sums (N h y : PTm n) :
     Γ ⊢[PRAAx] (ap2 (sumF (tPB aP aN)) N (Zp N h y) ≐ RS aP wP N h y + RS aN wN N h y) ⋏
-      (ap2 (sumF (tNB aP aN)) N (Zp N h y) ≐ RS aN wP N h y + RS aP wN N h y) := by
-  have pt : ∀ (Δ : List (Fm PTm (n + 1))) (i : PTm (n + 1)),
-      Δ ⊢[PRAAx] (inst2 (tPB aP aN) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) ≐
-          inst2 (shiftBody (rB aP wP)) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) +
-          inst2 (shiftBody (rB aN wN)) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y))) ⋏
-        (inst2 (tNB aP aN) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) ≐
-          inst2 (shiftBody (rB aN wP)) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) +
-          inst2 (shiftBody (rB aP wN)) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y))) := by
-    intro Δ i
-    have hP : inst2 (tPB aP aN) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) =
-        inst2 (mPB : PTm 2) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) *
-          inst2 (BqB aP) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) +
-        inst2 (mNB : PTm 2) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) *
-          inst2 (BqB aN) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) := by simp [inst2, tPB]
-    have hN : inst2 (tNB aP aN) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) =
-        inst2 (mPB : PTm 2) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) *
-          inst2 (BqB aN) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) +
-        inst2 (mNB : PTm 2) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) *
-          inst2 (BqB aP) i (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) := by simp [inst2, tNB]
-    rw [hP, hN]
-    have mu := mu_at (Γ := Δ) i (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    have wu := inst2_wP_succ (Γ := Δ) i (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    have bP := BqB_at (Γ := Δ) aP i (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    have bN := BqB_at (Γ := Δ) aN i (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    refine .andI ?_ ?_
-    · exact (congrAdd (congrMul (Prf.andE₁ mu) bP) (congrMul (Prf.andE₂ mu) bN)).eqTrans
-        (congrAdd ((rB_succ aP wP _ _ _ _).eqTrans (congrMul (Prf.andE₁ wu) (.eqRefl _))).eqSymm
-          ((rB_succ aN wN _ _ _ _).eqTrans (congrMul (Prf.andE₂ wu) (.eqRefl _))).eqSymm)
-    · exact (congrAdd (congrMul (Prf.andE₁ mu) bN) (congrMul (Prf.andE₂ mu) bP)).eqTrans
-        (congrAdd ((rB_succ aN wP _ _ _ _).eqTrans (congrMul (Prf.andE₁ wu) (.eqRefl _))).eqSymm
-          ((rB_succ aP wN _ _ _ _).eqTrans (congrMul (Prf.andE₂ wu) (.eqRefl _))).eqSymm)
-  have sh : Syn.shift (Zp N h y) = Zp (Syn.shift N) (Syn.shift h) (Syn.shift y) := by simp [Syn.shift]
-  refine .andI ?_ ?_
-  · refine (sum_add2 (shiftBody (rB aP wP)) (shiftBody (rB aN wN)) (tPB aP aN) (.allI (.impI ?_))).eqTrans
-      (congrAdd (rs_shift aP wP N h y).eqSymm (rs_shift aN wN N h y).eqSymm)
-    rw [sh]; exact Prf.andE₁ (pt _ _)
-  · refine (sum_add2 (shiftBody (rB aN wP)) (shiftBody (rB aP wN)) (tNB aP aN) (.allI (.impI ?_))).eqTrans
-      (congrAdd (rs_shift aN wP N h y).eqSymm (rs_shift aP wN N h y).eqSymm)
-    rw [sh]; exact Prf.andE₂ (pt _ _)
+      (ap2 (sumF (tNB aP aN)) N (Zp N h y) ≐ RS aN wP N h y + RS aP wN N h y) :=
+  .andI (mixed_sum aP aN N h y) (mixed_sum aN aP N h y)
 
 /-- `|A(N)|^{2r} ≤ (c+1)(8r)^{2r} N^{r+1}` from `|B_h(M)|^{4r} ≤ c M^{2r+1}` (`h ≥ 2`, `r ≥ 1`). -/
 theorem backward_core {h r c : PTm n} (hh : Γ ⊢[PRAAx] le two h) (hr : Γ ⊢[PRAAx] le one r)
@@ -257,63 +240,30 @@ theorem backward_core {h r c : PTm n} (hh : Γ ⊢[PRAAx] le two h) (hr : Γ ⊢
   have hh1 : Γ ⊢[PRAAx] le one h := by ipra_le sl hh + 1
   have ht : Γ ⊢[PRAAx] TermBound (tPB aP aN) (tNB aP aN) mqB N (Zp N h y) r c := by
     refine .allI (.impI ?_)
-    rw [show Syn.shift (Zp N h y) = Zp (Syn.shift N) (Syn.shift h) (Syn.shift y) by simp [Syn.shift]]
+    rw [shift_Zp]
     let Λ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     let M : PTm (n + 1) := quo (Syn.shift N) (pw (succ (var 0)) (Syn.shift h))
-    have hB' : Λ ⊢[PRAAx] le (pw (absd (Bpre aP M (Syn.shift h) (Syn.shift y)) (Bpre aN M (Syn.shift h) (Syn.shift y)))
-        (k4 (Syn.shift r))) (Syn.shift c * pw M (succ (two * Syn.shift r))) := by
-      have b := allE_shift hB M
-      simp only [subst_le, subst_ap2, PTm.subst_add, PTm.subst_monus, PTm.subst_mul, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero, subst_pairT, Syn.subst_var, Fin.cases_zero, subst_cons_shift] at b
-      exact b.wk
-    have hP : inst2 (tPB aP aN) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) =
-        inst2 (mPB : PTm 2) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) *
-          inst2 (BqB aP) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) +
-        inst2 (mNB : PTm 2) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) *
-          inst2 (BqB aN) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) := by simp [inst2, tPB]
-    have hN : inst2 (tNB aP aN) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) =
-        inst2 (mPB : PTm 2) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) *
-          inst2 (BqB aN) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) +
-        inst2 (mNB : PTm 2) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) *
-          inst2 (BqB aP) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) := by simp [inst2, tNB]
-    rw [hP, hN]
-    have mu := mu_at (Γ := Λ) (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    have bP := BqB_at (Γ := Λ) aP (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    have bN := BqB_at (Γ := Λ) aN (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    have e3 := mq_at (Γ := Λ) (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
+    have hB' := input_at (BB aP) (BB aN) (pairT h y) r c
+      (by simpa only [PowerBound, inst2_BB, shift_pairT] using hB) M
+    have ep := mixed_at (Γ := Λ) aP aN (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
+    have en := mixed_at (Γ := Λ) aN aP (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
     have mix := mu_mix (Γ := Λ) (b := Bpre aP M (Syn.shift h) (Syn.shift y)) (c := Bpre aN M (Syn.shift h) (Syn.shift y))
       (mu_sum_le (succ (Syn.shift N)) (succ (var 0)))
-    have ep : Λ ⊢[PRAAx] inst2 (mPB : PTm 2) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) *
-        inst2 (BqB aP) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) +
-        inst2 (mNB : PTm 2) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) *
-          inst2 (BqB aN) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) ≐
-        muP (succ (Syn.shift N)) (succ (var 0)) * Bpre aP M (Syn.shift h) (Syn.shift y) +
-          muN (succ (Syn.shift N)) (succ (var 0)) * Bpre aN M (Syn.shift h) (Syn.shift y) :=
-      congrAdd (congrMul (Prf.andE₁ mu) bP) (congrMul (Prf.andE₂ mu) bN)
-    have en : Λ ⊢[PRAAx] inst2 (mPB : PTm 2) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) *
-        inst2 (BqB aN) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) +
-        inst2 (mNB : PTm 2) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) *
-          inst2 (BqB aP) (var 0) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)) ≐
-        muP (succ (Syn.shift N)) (succ (var 0)) * Bpre aN M (Syn.shift h) (Syn.shift y) +
-          muN (succ (Syn.shift N)) (succ (var 0)) * Bpre aP M (Syn.shift h) (Syn.shift y) :=
-      congrAdd (congrMul (Prf.andE₁ mu) bN) (congrMul (Prf.andE₂ mu) bP)
-    have pw1 := pw_le_pw (k4 (Syn.shift r)) mix
-    refine le_congr (congrPw (congrAdd (congrMonus ep en) (congrMonus en ep)) (.eqRefl _)).eqSymm
-      (congrMul (.eqRefl _) (congrPw e3 (.eqRefl _))).eqSymm (le_trans pw1 hB')
+    refine le_congr (congrPw (absd_congr ep en) (.eqRefl _)).eqSymm
+      (congrMul (.eqRefl _) (congrPw (mq_at _ _ _ _) (.eqRefl _))).eqSymm (le_trans (pw_le_pw _ mix) ?_)
+    simpa only [PowerBound, inst2_BB, shift_pairT] using hB'.wk
   have tr := transfer (tPB aP aN) (tNB aP aN) mqB hr (arg_bound hh N y) ht
   have ts := t_sums aP aN (Γ := Γ) N h y
-  have iP := natEq (inversion aP hh1 N y (Γ := Γ))
-  have iN := natEq (inversion aN hh1 N y (Γ := Γ))
-  have s1 := natEq (Prf.andE₁ ts)
-  have s2 := natEq (Prf.andE₂ ts)
-  have la := le_absd_l (Γ := Γ) (ap2 (sumF (tPB aP aN)) N (Zp N h y)) (ap2 (sumF (tNB aP aN)) N (Zp N h y))
-  have lb := le_absd_r (Γ := Γ) (ap2 (sumF (tPB aP aN)) N (Zp N h y)) (ap2 (sumF (tNB aP aN)) N (Zp N h y))
-  have hA : Γ ⊢[PRAAx] le (absd (Apre aP N y) (Apre aN N y))
-      (absd (ap2 (sumF (tPB aP aN)) N (Zp N h y)) (ap2 (sumF (tNB aP aN)) N (Zp N h y))) := by
-    refine absd_le ?_ ?_
-    · ipra_le sl la with s1 - s2 + iP - iN
-    · ipra_le sl lb with s2 - s1 - iP + iN
-  exact le_trans (pw_le_pw _ hA) tr
+  have iP := inversion aP hh1 N y (Γ := Γ)
+  have iN := inversion aN hh1 N y (Γ := Γ)
+  -- Both mixed sums contain the same contribution from the negative Möbius weights.
+  let D := RS aP wN N h y + RS aN wN N h y
+  have eP : Γ ⊢[PRAAx] ap2 (sumF (tPB aP aN)) N (Zp N h y) ≐ Apre aP N y + D :=
+    ts.andE₁.eqTrans ((congrAdd iP (.eqRefl _)).eqTrans (by dsimp only [D]; ipra_ring))
+  have eN : Γ ⊢[PRAAx] ap2 (sumF (tNB aP aN)) N (Zp N h y) ≐ Apre aN N y + D :=
+    ts.andE₂.eqTrans ((congrAdd iN (.eqRefl _)).eqTrans (by dsimp only [D]; ipra_ring))
+  have e := (absd_congr eP eN).eqTrans (congrAdd (monus_add_add _ _ D) (monus_add_add _ _ D))
+  exact le_congr (congrPw e (.eqRefl _)) (.eqRefl _) tr
 
 /-! ## The growth sentences and their equivalence -/
 
@@ -344,14 +294,6 @@ theorem up1_v2 {a b : ℕ} (σ : Fin (a + 2) → PTm b) : Syn.subst (up σ) (var
 theorem inst_v0 {a : ℕ} (t : PTm a) : (Syn.inst t : Fin (a + 1) → PTm a) 0 = t := rfl
 theorem inst_v1 {a : ℕ} (t : PTm (a + 1)) : (Syn.inst t : Fin (a + 2) → PTm (a + 1)) 1 = var 0 := rfl
 
-/-- The prefix `A(M, y)` as a body. -/
-def AB (a : PTm 2) : PTm 2 := ap2 (sumF (shiftBody a)) (var 0) (var 1)
-/-- The prefix `B_h(M)` as a body over `⟨h, y⟩`. -/
-def BB (a : PTm 2) : PTm 2 := ap2 (sumF (bpB a)) (var 0) (var 1)
-
-theorem inst2_AB (a : PTm 2) (M y : PTm n) : inst2 (AB a) M y = Apre a M y := by simp [inst2, AB]
-theorem inst2_BB (a : PTm 2) (M P : PTm n) : inst2 (BB a) M P = ap2 (sumF (bpB a)) M P := by simp [inst2, BB]
-
 /-- The output constant `(c+1)(8r)^{2r}` at `r = k+1`. -/
 abbrev Cout (k c : PTm n) : PTm n := succ c * pw (r8 (succ k)) (two * succ k)
 
@@ -363,26 +305,29 @@ theorem exps (k : PTm n) :
 
 theorem upf_one {a b : ℕ} (σ : Fin (a + 1) → PTm b) : (up σ : Fin (a + 2) → PTm (b + 1)) 1 = Syn.shift (σ 0) := rfl
 theorem upf_two {a b : ℕ} (σ : Fin (a + 2) → PTm b) : (up σ : Fin (a + 3) → PTm (b + 1)) 2 = Syn.shift (σ 1) := rfl
-theorem two_le_shift {h : PTm n} (hh : Γ ⊢[PRAAx] le two h) : (Γ.map Fm.shift) ⊢[PRAAx] le two (Syn.shift h) := by
-  simpa [Fm.shift, Syn.shift] using hh.shift
 theorem subst_sh {a : ℕ} (u : PTm a) : Syn.subst (fun i => var i.succ) u = Syn.shift u := rfl
+
+private theorem shift_doubled_index (k : PTm n) :
+    Syn.shift (succ (two * k)) = succ (two * Syn.shift k) := by simp [Syn.shift]
+
+private theorem input_matrix {sP sN : PTm 2} (x k c : PTm n)
+    (H : Γ ⊢[PRAAx] Fm.all (Mat sP sN (Syn.shift x) (Syn.shift (succ (two * k))) (Syn.shift c) (var 0))) :
+    Γ ⊢[PRAAx] Fm.all (PowerBound sP sN (Syn.shift x) (Syn.shift (succ k)) (Syn.shift c) (var 0)) := by
+  refine .allI ?_
+  have b := H.allOpen
+  rw [shift_doubled_index] at b
+  rw [shift_succ'']
+  have e := exps (Γ := Γ.map Fm.shift) (Syn.shift k)
+  exact le_congr (congrPw (.eqRefl _) e.1) (congrMul (.eqRefl _) (congrPw (.eqRefl _) e.2)) b
 
 /-- The forward core in the matrix form of the sentences. -/
 theorem forward_mat (aP aN : PTm 2) {h k c : PTm n} (hh : Γ ⊢[PRAAx] le two h) (y : PTm n)
     (hA : Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) (Syn.shift y) (Syn.shift (succ (two * k))) (Syn.shift c) (var 0)))
     (N : PTm n) : Γ ⊢[PRAAx] Mat (BB aP) (BB aN) (pairT h y) k (Cout k c) N := by
   have hr : Γ ⊢[PRAAx] le one (succ k) := by ipra_le 𝔞 k
-  have hA' : Γ ⊢[PRAAx] InA aP aN y (succ k) c := by
-    refine .allI ?_
-    have b := hA.allOpen
-    simp only [Mat, inst2_AB] at b
-    rw [show Syn.shift (succ (two * k)) = succ (two * Syn.shift k) by simp [Syn.shift]] at b
-    rw [show Syn.shift (succ k) = succ (Syn.shift k) by simp [Syn.shift]]
-    have ex := exps (Γ := Γ.map Fm.shift) (Syn.shift k)
-    exact le_congr (congrPw (.eqRefl _) ex.1) (congrMul (.eqRefl _) (congrPw (.eqRefl _) ex.2)) b
-  have f := forward_core aP aN hh hr y hA' N
-  simp only [Mat, inst2_BB]
-  exact f
+  have hA' := input_matrix y k c hA
+  simp only [PowerBound, inst2_AB] at hA'
+  simpa only [Mat, inst2_BB] using forward_core aP aN hh hr y hA' N
 
 /-- `∀k ∃c φ(k, c) ⟶ ∀k ∃c ψ(k, c)`: for a fresh `k` the hypothesis is used at `E(k)`, and its witness `c` gives
 the witness `C(k, c)`. -/
@@ -400,6 +345,17 @@ theorem all_ex_imp {φ ψ : Fm PTm (n + 2)} (C : PTm (n + 2))
   .impI (.allI (.exE (Prf.hyp0 (Γ := Γ) (φ := Fm.all (Fm.ex φ))).allOpen
     (.exI C (H.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))))))
 
+private theorem shift_mat_all {sP sN : PTm 2} {x k c : PTm n}
+    (H : Γ ⊢[PRAAx] Fm.all (Mat sP sN (Syn.shift x) (Syn.shift k) (Syn.shift c) (var 0))) :
+    Γ.map Fm.shift ⊢[PRAAx] Fm.all (Mat sP sN (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift k))
+      (Syn.shift (Syn.shift c)) (var 0)) := by
+  have H' := H.shift
+  simp only [Fm.shift, Fm.subst_all, subst_Mat, subst_up_shift_pal, Syn.up_zero, Syn.subst_var, subst_sh] at H'
+  exact H'
+
+private theorem shift_Cout (k c : PTm n) :
+    Syn.shift (Cout k c) = Cout (Syn.shift k) (Syn.shift c) := by simp [Syn.shift]
+
 /-- One `∀N` of the forward direction, with the binder forms as equations. -/
 theorem forward_all (aP aN : PTm 2) {y h k c : PTm n} {K C X K' C' : PTm (n + 1)}
     (hK : K = Syn.shift (succ (two * k))) (hC : C = Syn.shift c) (hX : X = Syn.shift (pairT h y))
@@ -408,16 +364,10 @@ theorem forward_all (aP aN : PTm 2) {y h k c : PTm n} {K C X K' C' : PTm (n + 1)
     Γ ⊢[PRAAx] Fm.all (Mat (BB aP) (BB aN) X K' C' (var 0)) := by
   subst hK hC hX hK' hC'
   refine .allI ?_
-  have H1 := H.shift
-  simp only [Fm.shift, Fm.subst_all, subst_Mat, subst_up_shift_pal, Syn.up_zero, Syn.subst_var, subst_sh] at H1
-  have e1 : Syn.shift (Syn.shift (succ (two * k))) = Syn.shift (succ (two * Syn.shift k)) := by
-    simp [Syn.shift]
-  rw [e1] at H1
-  have f := forward_mat aP aN (k := Syn.shift k) (c := Syn.shift c) (two_le_shift hh) (Syn.shift y) H1 (var 0)
-  have e2 : Syn.shift (pairT h y) = pairT (Syn.shift h) (Syn.shift y) := by simp [Syn.shift]
-  have e3 : Syn.shift (Cout k c) = Cout (Syn.shift k) (Syn.shift c) := by simp [Syn.shift]
-  rw [e2, e3]
-  exact f
+  have H1 := shift_mat_all H
+  rw [shift_doubled_index k] at H1
+  rw [shift_pairT, shift_Cout]
+  exact forward_mat aP aN (two_le_shift hh) (Syn.shift y) H1 (var 0)
 
 /-- `thm:powerdivisor`, `A ⇒ B_h`: the growth statement of `A` gives that of `B_h` (`h ≥ 2`). -/
 theorem growth_forward (aP aN : PTm 2) {h : PTm n} (hh : Γ ⊢[PRAAx] le two h) (y : PTm n) :
@@ -435,17 +385,9 @@ theorem backward_mat (aP aN : PTm 2) {h k c : PTm n} (hh : Γ ⊢[PRAAx] le two 
       (Syn.shift c) (var 0)))
     (N : PTm n) : Γ ⊢[PRAAx] Mat (AB aP) (AB aN) y k (Cout k c) N := by
   have hr : Γ ⊢[PRAAx] le one (succ k) := by ipra_le 𝔞 k
-  have hB' : Γ ⊢[PRAAx] InB aP aN h y (succ k) c := by
-    refine .allI ?_
-    have b := hB.allOpen
-    simp only [Mat, inst2_BB] at b
-    rw [show Syn.shift (succ (two * k)) = succ (two * Syn.shift k) by simp [Syn.shift]] at b
-    rw [show Syn.shift (succ k) = succ (Syn.shift k) by simp [Syn.shift]]
-    have ex := exps (Γ := Γ.map Fm.shift) (Syn.shift k)
-    exact le_congr (congrPw (.eqRefl _) ex.1) (congrMul (.eqRefl _) (congrPw (.eqRefl _) ex.2)) b
-  have f := backward_core aP aN hh hr y hB' N
-  simp only [Mat, inst2_AB]
-  exact f
+  have hB' := input_matrix (pairT h y) k c (sP := BB aP) (sN := BB aN) (by simpa only [shift_pairT] using hB)
+  simp only [PowerBound, inst2_BB, shift_pairT] at hB'
+  simpa only [Mat, inst2_AB] using backward_core aP aN hh hr y hB' N
 
 /-- One `∀N` of the backward direction, with the binder forms as equations. -/
 theorem backward_all (aP aN : PTm 2) {y h k c : PTm n} {X K C X' K' C' : PTm (n + 1)}
@@ -455,17 +397,10 @@ theorem backward_all (aP aN : PTm 2) {y h k c : PTm n} {X K C X' K' C' : PTm (n 
     Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) X' K' C' (var 0)) := by
   subst hX hK hC hX' hK' hC'
   refine .allI ?_
-  have H1 := H.shift
-  simp only [Fm.shift, Fm.subst_all, subst_Mat, subst_up_shift_pal, Syn.up_zero, Syn.subst_var, subst_sh] at H1
-  have e1 : Syn.shift (Syn.shift (succ (two * k))) = Syn.shift (succ (two * Syn.shift k)) := by
-    simp [Syn.shift]
-  have e0 : Syn.shift (Syn.shift (pairT h y)) =
-      pairT (Syn.shift (Syn.shift h)) (Syn.shift (Syn.shift y)) := by simp [Syn.shift]
-  rw [e1, e0] at H1
-  have f := backward_mat aP aN (k := Syn.shift k) (c := Syn.shift c) (two_le_shift hh) (Syn.shift y) H1 (var 0)
-  have e3 : Syn.shift (Cout k c) = Cout (Syn.shift k) (Syn.shift c) := by simp [Syn.shift]
-  rw [e3]
-  exact f
+  have H1 := shift_mat_all H
+  rw [shift_doubled_index k, shift_pairT, shift_pairT] at H1
+  rw [shift_Cout]
+  exact backward_mat aP aN (two_le_shift hh) (Syn.shift y) H1 (var 0)
 
 /-- `thm:powerdivisor`, `B_h ⇒ A`: the growth statement of `B_h` gives that of `A` (`h ≥ 2`). -/
 theorem growth_backward (aP aN : PTm 2) {h : PTm n} (hh : Γ ⊢[PRAAx] le two h) (y : PTm n) :
