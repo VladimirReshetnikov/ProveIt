@@ -1434,6 +1434,57 @@ Packet notes: [`README.txt`](packages/checkerboard-permanent/README.txt).
 
 <sub>Also in `checkerboard.tex`, not listed: 1 lemma.</sub>
 
+## coarsening_spectrum_research
+
+**Coarsening-invisible obstructions to asymptotic tensor conversion — A determinantal construction, a nonpolyhedral order cone, and finite-test impossibility over every field** — [`paper.tex`](packages/coarsening_spectrum_research/paper.tex)
+
+Packet notes: [`README.md`](packages/coarsening_spectrum_research/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported Euclidean prices, $`\mathsf{EP}`$) `thm:EP`.
+
+**Theorem** (Finite-test impossibility) · `thm:main`
+
+> Assume $`\mathsf{EP}`$ (Theorem [thm:EP]). Fix a field $`\mathbb F`$, $`r\ge3`$, and any finite list $`f_1,\ldots,f_m\in\mathcal X_r(\mathbb F)`$. There are nonzero, concise, $`r`$\-party tensors $`S,T`$ with the following properties.
+>
+> **(i)** For every partition of $`[r]`$ into fewer than $`r`$ blocks, the grouped tensors are locally linearly isomorphic (in their grouped ambient spaces).
+>
+> **(ii)** $`f_i(S)\le f_i(T)`$ for every $`i`$, but a Euclidean spectral point $`f_*`$ satisfies $`f_*(S)\gt f_*(T)`$.
+>
+> **(iii)** $`S\not\lesssim T`$. In fact the conversion of $`n`$ copies of $`T`$ to $`n`$ copies of $`S`$, with a nonzero returned catalyst and diagonal overhead of size $`b_n`$, requires $`b_n\ge(f_*(S)/f_*(T))^n`$, even allowing algebraic degeneration.
+>
+> **(iv)** $`S,T`$ are direct sums of members of a finite alphabet depending only on $`r`$, each a product of at most $`2r+2`$ binary wires, with local dimension at most $`64`$ at every party. Multiplicities, not the alphabet, depend on the tests.
+
+**Theorem** (Large coarsening-equivalent antichains) · `thm:antichain-intro`
+
+> For each $`r\ge3`$ and $`M\ge2`$ there are $`M`$ concise tensors of one format, over every field, whose grouped tensors are all locally isomorphic for each proper partition, and whose full tensors are pairwise asymptotically incomparable, even with the assistance in Theorem [thm:main](iii). For $`r=3`$ an explicit pair has format $`27\times36\times27`$ using only binary wires. A larger-alphabet wire family has global rates in both directions bounded above by $`6/7+o(1)`$, while its properly grouped two-party rates equal one.
+
+*Proof uses an imported input. Sections on incomparability and on arbitrary finite rankings; the incomparability uses spectral points from the imported Euclidean-prices theorem EP.*
+
+**Theorem** (Continuum of exposed rays) · `thm:cone`
+
+> The dual cone $`\mathcal K`$ of [eq:cone] has an exposed ray $`\mathbb R_{\ge0}(1,s,s^2)`$ for every $`1\lt s\le t_0`$. In particular neither $`\mathcal K`$ nor $`\mathcal K^*`$ is polyhedral. No finite system of linear inequalities in the three polynomial coefficients can describe [eq:cone].
+
+**Theorem** (Finite ranking universality) · `thm:ranking`
+
+> Fix $`r\ge3`$, $`k,M\ge1`$. Select $`k`$ distinct $`s_1,\ldots,s_k\in(1,t_0]`$ and choose Euclidean spectral points $`f_i`$ with $`t(f_i)=s_i`$ and $`D(f_i)\ne0`$. For any prescribed strict total ordering of $`M`$ labels at each of the $`k`$ points, there are $`M`$ concise tensors $`T_1,\ldots,T_M`$, of the same format and all properly coarsening-isomorphic, whose evaluations have exactly those orderings. They can be constructed using binary wires and positive direct sums alone, with degree at most $`k-1`$ in the polynomial factor.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported Euclidean prices, $`\mathsf{EP}`$) · `thm:EP`
+
+> For each field and each placement of $`r`$ distinct sites $`x_i`$ in real Euclidean space, there is a spectral point $`f_x`$ such that, with $`W(x)`$ the segment-normalized mean width of their convex hull,
+>
+> ```math
+> f_x(E_{ij}(q))=q^{\|x_i-x_j\|/W(x)},\qquad
+>  W(x)=\sqrt{2\pi}\,\mathbb E\max_i\langle g,x_i\rangle,
+> ```
+>
+> where $`g`$ is a standard Gaussian in the ambient space. For three sites $`W`$ is half the triangle perimeter. These evaluations hold simultaneously for all wires and extend multiplicatively and additively to all tensor expressions.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas, 1 remark.</sub>
+
 ## coin_degree_research
 
 **Beyond the square-root barrier: exact-degree coin discrimination and noise-resistant Boolean renormalization** — [`coin_degree.tex`](packages/coin_degree_research/coin_degree.tex)
@@ -13440,6 +13491,116 @@ Packet notes: [`README.txt`](packages/sharp_reverse_entropy_research_2026-12-01/
 
 <sub>Also in `sharp_reverse_entropy.tex`, not listed: 1 accepted input, 1 definition, 7 lemmas.</sub>
 
+## sharp_tensor_simulation_research
+
+**A sharp $`\sqrt{2}`$ law for tensor simulation — Optimal shared-label overhead, circuit comparison, and uniform binary witnesses** — [`main.tex`](packages/sharp_tensor_simulation_research/main.tex)
+
+Packet notes: [`README.md`](packages/sharp_tensor_simulation_research/README.md).
+
+**Theorem** (Sharp capacity sandwich) · `thm:capacity`
+
+> For every $`k\ge2`$, every spectral price system over every field, and every nonnegative local budget vector,
+>
+> ```math
+> \mathcal G(x;w)\ \le\ \mathcal B_H(x;w)\ \le\ \mathcal C_H(x;w)
+>        \ \le\ \lambda_k\mathcal G(x;w)
+>        \ \le\ \lambda_k\mathcal B_H(x;w).
+> ```
+>
+> The coefficient $`\lambda_k`$ is sharp for both structured capacities. For placements on a Euclidean flat of dimension $`d\ge1`$, replace it by $`\lambda_{\min\lbrace k,d+1\rbrace }`$; this bound is also sharp.
+
+**Proposition** (Regular-simplex capacities) · `prop:simplex`
+
+> For $`k\ge2`$, take the vertices of a regular $`(k-1)`$\-simplex of side length one,
+>
+> ```math
+> x_i=\frac{1}{\sqrt2}
+>        \left(e_i-\frac1k\mathbf1\right)\in\mathbb R^k,
+>                     \qquad 1\le i\le k,
+> ```
+>
+> and give every party unit budget. Then
+>
+> ```math
+> C_k:=\mathcal C_H(x;\mathbf1)=\sqrt{\frac{k(k-1)}2},
+>  \qquad
+>  G_k:=\mathcal G(x;\mathbf1)=\mathcal B_H(x;\mathbf1)=:B_k=\frac{k}{2}.
+> ```
+>
+> Consequently $`C_k/G_k=C_k/B_k=\lambda_k`$. If $`Z_1,\ldots,Z_k`$ are independent standard normal variables, the price of the common binary label on all parties is
+>
+> ```math
+> W_k=\sqrt\pi\,
+>                        \mathbb E\max_{1\le i\le k}Z_i.
+> ```
+
+**Theorem** (Sharp universal synthesis law) · `thm:synthesis`
+
+> Over every field $`\mathbb F`$ and for every integer $`k\geq2`$,
+>
+> ```math
+> \boxed{\ \beta_k^{\mathrm G}(\mathbb F)
+>        =\beta_k^{\mathrm H}(\mathbb F)
+>        =\lambda_k=\sqrt{\frac{2(k-1)}k}\ }.
+> ```
+>
+> Every individual tensor has a graph synthesis satisfying [eq:synthesis-budget] with $`c=\lambda_k`$ itself. For every $`c\lt \lambda_k`$, some fixed finite tensor has no rate-$`c`$ synthesis even with arbitrary shared-label resources. The lower obstruction remains valid for geometric border synthesis over an algebraic closure. The equality concerns the worst-case supremum; it does not assert that a finite tensor attains that supremum.
+
+**Theorem** (Spectral formula for synthesis rates) · `thm:rate-formula`
+
+> For every nonzero tensor $`T`$ of local dimensions at most $`n\geq2`$,
+>
+> ```math
+> \begin{aligned}
+> \beta_{\mathrm G}(T;n)
+>    &=\max_F\frac{\log_2 F(T)}
+>                       {(\log_2 n)\mathcal G_F(\mathbf1)},
+>                          \\
+>  \beta_{\mathrm H}(T;n)
+>    &=\max_F\frac{\log_2 F(T)}
+>                       {(\log_2 n)\mathcal B_F(\mathbf1)}.
+> \end{aligned}
+> ```
+>
+> The maxima range over the normalized spectrum over $`\mathbb F`$. The same formulas hold if geometric border sums are permitted, and both rates are unchanged by extending the ground field and extending $`T`$ by scalars.
+
+**Theorem** (A fixed tensor with a persistent sum obstruction) · `thm:obstruction`
+
+> Fix $`k\geq3`$, a field $`\mathbb F`$, $`0\leq c\lt \lambda_k`$, and $`\epsilon\gt 0`$. There exist $`n\geq2`$ and a fixed nonzero tensor $`T`$ of local dimensions at most $`n`$ such that any identities for its powers as sums of $`J_N`$ local images of shared-label resources with per-party source dimensions at most $`n^{cN+o(N)}`$ satisfy
+>
+> ```math
+> \liminf_{N\to\infty}\frac{\log_n J_N}{N}
+>        \geq\frac{C_k-cB_k}{W_k}-\epsilon.
+> ```
+>
+> The same assertion holds for geometric border sums. The tensor may be chosen from the explicit binary family in Theorem [thm:universal-profile].
+
+**Theorem** (Improved graph-to-general circuit comparison) · `thm:circuit-comparison`
+
+> For every field $`\mathbb F`$ and every integer $`k\geq2`$,
+>
+> ```math
+> \gamma_k^{\mathrm G}(\mathbb F)
+>    \leq\gamma_k(\mathbb F)
+>    \leq\sqrt{\frac{2(k-1)}{k}}\,
+>               \gamma_k^{\mathrm G}(\mathbb F).
+> ```
+>
+> The upper coefficient improves the coefficient $`2(k-1)/k`$ in Zhou's Theorem 6.13 [Zhou]. We do not assert that the improved coefficient is optimal for circuit exponents.
+
+**Theorem** (Uniform binary realization of the median profile) · `thm:universal-profile`
+
+> Fix $`k\geq2`$. There is an explicit sequence $`U_n^{(k)}`$ of nonzero zero-one integer tensors with $`k`$ local dimensions at most $`2^n`$ such that, for every $`\eta\gt 0`$, there is $`n_0=n_0(k,\eta)`$ for which
+>
+> ```math
+> 0\leq M_k(x)-\frac{H(U_n^{(k)};x)}{n}\leq\eta D(x)
+>  \qquad(n\geq n_0).
+> ```
+>
+> The same $`n_0`$ works for every field, every real Hilbert space, every compatible Euclidean price system $`H`$ over that field, and every placement $`x`$. The integer entries are interpreted in the chosen field. No effective bound for $`n_0(k,\eta)`$ is asserted.
+
+<sub>Also in `main.tex`, not listed: 1 definition, 6 lemmas, 3 remarks.</sub>
+
 ## signed_multicover_research
 
 **Subexponential Exact Counting of Minimal Dominating Sets and Minimal Multicovers — A signed, variable-linear transfer from bounded-width model counting** — [`paper.tex`](packages/signed_multicover_research/paper.tex)
@@ -15018,6 +15179,219 @@ Packet notes: [`README.md`](packages/symplectic_periodic_points_research/README.
 
 <sub>Also in `paper.tex`, not listed: 1 lemma, 1 remark.</sub>
 
+## tensor_dimension_hierarchies
+
+**Dimension hierarchies for tensor conversion — Arbitrarily strong obstructions invisible to bounded coalitions and Euclidean tests, and exact wire-conversion rates** — [`paper.tex`](packages/tensor_dimension_hierarchies/paper.tex)
+
+Packet notes: [`README.md`](packages/tensor_dimension_hierarchies/README.md).
+
+**Theorem** (Simultaneous blindness with arbitrary gap) · `thm:main`
+
+> For every $`k\ge2`$, $`d\ge1`$, and real $`\varepsilon\gt 0`$, there are explicit nonzero tensors $`S,T`$ over every field on the same $`N`$ parties with these properties:
+>
+> **(i)** For every partition $`\pi`$ with at most $`k`$ blocks, $`T/\pi\preceq S/\pi`$ by one-copy local linear maps.
+>
+> **(ii)** For every placement in $`\mathbb R^d`$, including repeated sites, $`H_x(T)\le H_x(S)`$ for every compatible Euclidean price system. This includes every lower-dimensional placement.
+>
+> **(iii)** $`\mathcal R(S\to T)\lt \varepsilon`$. Every exact catalytic protocol has $`m/n\lt \varepsilon`$; the same rate bound holds asymptotically with subexponential diagonal assistance and for geometric border restrictions as in Remark [rem:border].
+>
+> One choice is
+>
+> ```math
+> c=\max\lbrace k-1,\lceil\sqrt{2d}\rceil\rbrace ,\quad
+>  D\gt (2c/\varepsilon)^2,\quad 2^D\gt k,\quad
+>  N=2^D,\quad b\in\mathbb N,\ b\gt 2c/\varepsilon,\quad q=M^b.
+> ```
+>
+> Use the tensors $`S,T`$ above. The rate upper bound is explicitly $`c/b+c/\sqrt D`$.
+
+**Corollary** (No fixed grouping order or dimension is complete)
+
+> No fixed $`k,d`$ give a complete test for multipartite asymptotic restriction by combining all groupings into at most $`k`$ parties with all Euclidean spectral prices of dimension at most $`d`$. Indeed all such grouped pairs in Theorem [thm:main] have exact unit-rate transformations, and all such price inequalities point in the direction of unit-rate conversion, whereas the actual full conversion rate can be smaller than any prescribed positive number.
+
+*Proof uses an imported input. Immediate from the main separation theorem, which rests on the paper's imported theorem (accepted, not reproved).*
+
+**Theorem** (Strict consecutive-dimensional hierarchy) · `thm:strict`
+
+> For every $`d\ge1`$ there is an explicit pair $`S_d,T_d`$ on $`N=d+2`$ parties such that all compatible Euclidean spectral-price inequalities $`H_x(T_d)\le H_x(S_d)`$ hold in dimension at most $`d`$, and for every proper grouping $`\pi`$ (fewer than $`N`$ blocks), the grouped target is obtainable from the grouped source at unit asymptotic rate. But a regular simplex placement in dimension $`d+1`$ certifies $`\mathcal R(S_d\to T_d)\lt 1`$, even with catalysts and subexponential diagonal assistance, and for geometric border restrictions.
+>
+> Specifically, take $`M=\binom N2`$, $`\ell=2(N-1)`$, $`a=\ell M-1`$, $`q=M^N`$, and
+>
+> ```math
+> S_d=\bigoplus_{u\lt v} E_{uv}(q^a),\qquad
+>  T_d=\bigotimes_{u\lt v} E_{uv}(q^\ell).
+> ```
+
+**Theorem** (Exact finite-power wire extraction) · `thm:finite`
+
+> For every field and every positive integer $`n`$,
+>
+> ```math
+> L_n=\sum_{j_1,\ldots,j_n\in[J]}q^{\min_{U\in\mathcal C}\sum_{i=1}^n c_{j_i,U}}
+>  =\sum_{\substack{n_1+\cdots+n_J=n\\n_j\ge0}}
+>  \binom{n}{n_1,\ldots,n_J}\,q^{\min_U\sum_j n_j c_{j,U}}.
+> ```
+
+**Theorem** (Entropy–min-cut duality) · `thm:entropy`
+
+> Let $`\mathcal P_J`$ be the probability simplex and $`\mathcal P_{\mathcal C}`$ the simplex of distributions on terminal cuts. With $`h_q(p)=-\sum_j p_j\log_q p_j`$ (zero terms omitted), the limit $`\lim_n n^{-1}\log_q L_n`$ exists and equals the exact asymptotic conversion rate to $`E_{st}(q)`$. It has the two equivalent expressions
+>
+> ```math
+> \begin{aligned}
+> r&=\max_{p\in\mathcal P_J}\left[h_q(p)+\min_{U\in\mathcal C}\sum_j p_j c_{j,U}\right]\\
+>  &=\min_{\lambda\in\mathcal P_{\mathcal C}}
+>  \log_q\left(\sum_{j=1}^J q^{\sum_U\lambda_U c_{j,U}}\right).
+> \end{aligned}
+> ```
+>
+> If $`J\ge2`$, even arbitrarily large exactly returned catalysts cannot increase this rate.
+
+**Theorem** (Exact path hierarchy) · `thm:path`
+
+> Over every field, $`B/\pi\preceq P/\pi`$ for every partition into at most $`s+1`$ blocks, whereas
+>
+> ```math
+> \mathcal R(P\to B)=\frac{s}{m}+\log_q\binom ms.
+> ```
+>
+> This rate remains exact with arbitrary catalysts, subexponential diagonal assistance, or geometric border restrictions. In particular, for fixed $`s`$ the rate can be arbitrarily small as $`m,q`$ grow. Choosing $`q=J^b`$ gives rate $`s/m+1/b`$ exactly.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 3 lemmas, 4 remarks.</sub>
+
+## tensor_order_universality
+
+**Universal asymptotic tensor orders invisible under every proper grouping — An application of Euclidean spectral prices** — [`tensor_order_universality.tex`](packages/tensor_order_universality/tensor_order_universality.tex)
+
+Packet notes: [`README.md`](packages/tensor_order_universality/README.md).
+
+**Theorem** (Boolean-lattice universality) · `thm:main`
+
+> Let $`\mathbb F`$ be any field, $`n\ge3`$, and $`m\ge1`$. There are explicit nonzero $`n`$\-tensors $`T_A`$, $`A\subseteq[m]`$, with entries in $`\lbrace 0,1\rbrace \subseteq\mathbb F`$ in standard bases, having the following properties.
+>
+> **1\.** All have the same local dimensions and are concise, i.e., their one-party flattening ranks equal those dimensions. Every proper grouping $`\pi`$ of $`[n]`$ yields linearly isomorphic tensors $`\pi(T_A)`$ for all $`A`$.
+>
+> **2\.** Write $`\mathcal R(U\to V)`$ for the unassisted asymptotic rate defined below. Then
+>
+> ```math
+> \mathcal R(T_A\to T_B)=1\quad\Longleftrightarrow\quad A\supseteq B,
+> ```
+>
+> while $`\mathcal R(T_A\to T_B)\lt 1`$ if $`A\not\supseteq B`$.
+>
+> **3\.** For distinct $`A,B`$, any integer $`a\ge1`$, and any nonzero $`n`$\-tensor $`C`$, there is no exact restriction
+>
+> ```math
+> T_A^{\otimes a}\otimes C\ \succeq\ T_B^{\otimes a}\otimes C.
+> ```
+>
+> **4\.** The strict rate obstructions in (2) survive arbitrary exactly returned catalysts, subexponential full-diagonal assistance, and geometric border restriction (also in combination).
+>
+> The claim uses the two cited results of [euclid] as input; its remaining proof is given here. A single construction, with integer multiplicities and binary wires, works in all characteristics.
+
+**Corollary** (Arbitrary finite posets) · `cor:poset`
+
+> At every fixed order $`n\ge3`$, every finite poset can be embedded in the rate-one asymptotic restriction order among tensors with isomorphic proper groupings. In particular there are arbitrarily large antichains of tensors with identical proper-grouping data and strict asymptotic rate loss in both directions.
+
+**Corollary** (Quantum-state version) · `cor:quantum`
+
+> Over $`\mathbb C`$ the family can be chosen to consist of unit vectors such that, for every proper grouping $`\pi`$, the states $`\pi(T_A)`$ are related by local unitaries on the grouped parties. The SLOCC restriction and rate conclusions of Theorem [thm:main] are unchanged. Consequently all spectra of reduced density matrices of every bipartition are identical.
+
+**Proposition** (Positivity-to-conversion transfer) · `prop:transfer`
+
+> Let $`h\in\mathbb Z[x_e]`$ be arbitrary and $`P=Dh`$. Define $`U=\mathsf T(2+P^+)`$ and $`V=\mathsf T(2+P^-)`$. These tensors have identical local dimensions and isomorphic proper groupings. Moreover
+>
+> ```math
+> \mathcal R(U\to V)=1
+>  \quad\Longleftrightarrow\quad
+>  h(w)\ge0\ \text{for every spectral wire vector }w\text{ with all }w_e\gt 1.
+> ```
+>
+> If the inequality fails at one such vector then $`\mathcal R(U\to V)\lt 1`$. Both tensors contain $`\Delta_n(2)`$ as a restriction.
+
+<sub>Also in `tensor_order_universality.tex`, not listed: 5 lemmas.</sub>
+
+## tensor_rank_allocation_2026-12-01
+
+**Sharp allocation laws for partial-transpose rank — Exact constrained frontiers, a Perron eigenvalue obstruction, and the limits of a two-stage construction** — [`paper.tex`](packages/tensor_rank_allocation_2026-12-01/paper.tex)
+
+Packet notes: [`README.md`](packages/tensor_rank_allocation_2026-12-01/README.md).
+
+**Corollary** (Euclidean vector obstruction) · `cor:nf-obstruction`
+
+> For every attainable allocation and every choice of unit vectors $`x_1,\ldots,x_m`$, at least one allowed cut satisfies
+>
+> ```math
+> a_\epsilon\ge
+>  \left\|\sum_i\epsilon_i t_i x_i\right\|.
+> ```
+
+**Theorem** (Three-type asymmetric frontier) · `thm:three-allocation`
+
+> Assume the Euclidean spectral-price theorem and the integral shifted crossing theorem in the November 24, 2026 OpenAI manuscript. Over every field, the allocation $`(a,b)`$ is attainable if and only if
+>
+> ```math
+> a\ge2u+v
+>  \quad\hbox{or}\quad
+>  (a-v)_+^2+b^2\ge4u^2+v^2.
+> ```
+>
+> The same region holds for algebraic border decompositions over the algebraic closure of the field. Equivalently,
+>
+> ```math
+> b_{\min}(a)=
+>  \begin{cases}
+>  \sqrt{4u^2+v^2},&0\le a\le v,\\
+>  \sqrt{4u^2+v^2-(a-v)^2},&v\lt a\lt 2u+v,\\
+>  0,&a\ge2u+v.
+>  \end{cases}
+> ```
+
+**Theorem** (Two-class allocation theorem) · `thm:two-classes`
+
+> Put
+>
+> ```math
+> Q=\sum_{i=3}^m t_i^2,\qquad S=u^2+v^2+Q,\qquad
+>  T=\sqrt{(u+v)^2+Q}.
+> ```
+>
+> Assuming Euclidean spectral prices and integral shifted crossing, the budgets $`(a,b)`$ are attainable over every field if and only if
+>
+> ```math
+> \boxed{\quad a\ge T\quad\text{or}\quad b\ge T
+>              \quad\text{or}\quad a^2+b^2\ge2S.\quad}
+> ```
+>
+> The same statement holds for algebraic border decompositions.
+
+**Theorem** (Sharp Euclidean obstruction for three unequal wires) · `thm:perron`
+
+> For vectors $`v_1,v_2,v_3`$ of lengths $`a,b,c`$, respectively, define
+>
+> ```math
+> p_1=\|-v_1+v_2+v_3\|,\quad
+>  p_2=\|v_1-v_2+v_3\|,\quad
+>  p_3=\|v_1+v_2-v_3\|.
+> ```
+>
+> Then
+>
+> ```math
+> \max_{v_i:\,\|v_i\|=a_i}\min\lbrace p_1,p_2,p_3\rbrace =\rho,
+>  \qquad (a_1,a_2,a_3)=(a,b,c).
+> ```
+>
+> The maximizing Gram matrix is unique. It has diagonal $`(a^2,b^2,c^2)`$ and every off-diagonal entry equal to $`-q`$, where $`q\gt 0`$ is the unique solution of
+>
+> ```math
+> 2q^3+Sq^2=a^2b^2c^2,
+>  \qquad \rho^2=S+2q.
+> ```
+>
+> It has rank two, so a planar placement suffices.
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
 ## tensor_spectrum_conversion_gap
 
 **An unbounded gap beyond non-crossing tensor spectra — Sharp-order multipartite conversion costs invisible to every tripartite coarsening** — [`paper.tex`](packages/tensor_spectrum_conversion_gap/paper.tex)
@@ -15567,6 +15941,169 @@ Stated in the paper but not proved there:
 
 <sub>Also in `transport_regularity.tex`, not listed: 1 lemma, 1 remark.</sub>
 
+## tree_tensor_activation
+
+**Exact tensor extraction on trees** — [`paper.tex`](packages/tree_tensor_activation/paper.tex)
+
+Packet notes: [`README.md`](packages/tree_tensor_activation/README.md).
+
+**Theorem** (Exact powers of a tree library) · `thm:tree-exact`
+
+> For every integer $`n\ge1`$, put
+>
+> ```math
+> B_n=
+>  \sum_{\substack{n_1,\ldots,n_s\ge0\\n_1+\cdots+n_s=n}}
+>  \binom{n}{n_1,\ldots,n_s}
+>  \left(\prod_{j=1}^s a_j^{n_j}\right)
+>  \min_{e\in E}\prod_{j=1}^s q_{je}^{n_j}.
+> ```
+>
+> Then
+>
+> ```math
+> Q(X^{\otimes n})=\mathop{\mathrm{PR}}(X^{\otimes n})=B_n.
+> ```
+>
+> The restriction witnessing $`Q(X^{\otimes n})\ge B_n`$ uses only matrices with entries zero and one, and uses no limiting operation.
+
+**Theorem** (Exact asymptotic rate and dual formula) · `thm:tree-rate`
+
+> The asymptotic subrank of $`X`$ satisfies
+>
+> ```math
+> \begin{aligned}
+> \widetilde Q(X)
+>  &=\lim_{n\to\infty}Q(X^{\otimes n})^{1/n}=e^\Phi\\
+>  &=\min_{\lambda\in\Delta_E}
+>        \sum_{j=1}^s a_j\prod_{e\in E}q_{je}^{\lambda_e}.
+> \end{aligned}
+> ```
+>
+> All extrema in these formulas are attained.
+
+**Corollary** (All powers and the first activation) · `cor:tree-delay`
+
+> For all $`n\ge1`$,
+>
+> ```math
+> Q(X_{T,q}^{\otimes n})=
+>  \sum_{n_1+\cdots+n_m=n}
+>      \binom n{n_1,\ldots,n_m}q^{\min_i n_i}.
+> ```
+>
+> In particular,
+>
+> ```math
+> \begin{aligned}
+> Q(X_{T,q})&=m &&(m\ge2),\\
+>  Q(X_{T,q}^{\otimes n})&=m^n &&(1\le n\lt m),\\
+>  Q(X_{T,q}^{\otimes m})&=m^m+m!(q-1),\\
+>  \widetilde Q(X_{T,q})&=m q^{1/m}.
+> \end{aligned}
+> ```
+
+**Theorem** (Periodic leading constant) · `thm:tree-prefactor`
+
+> For every residue $`r\in\lbrace 0,\ldots,m-1\rbrace`$, as $`n\to\infty`$ with $`n\equiv r\pmod m`$,
+>
+> ```math
+> Q_n\sim c_{m,q,r}\,n^{-(m-1)/2}C^n,
+> ```
+>
+> where the positive constant is
+>
+> ```math
+> c_{m,q,r}
+>  =\frac{m^{m/2}}{(2\pi)^{(m-1)/2}}q^{-r/m}
+>    \sum_{s=0}^{\infty}q^{-s}A_m(ms+r).
+> ```
+>
+> Consequently $`Q_n/C^n\to0`$, although $`Q_n^{1/n}\to C`$.
+
+**Proposition** (A quantitative catalyst interval) · `prop:catalyst-interval`
+
+> Let $`Y`$ be any nonzero tensor with $`c=\widetilde Q(Y)\gt 1`$. Then every integer $`d\lt c`$ can be extracted with a catalyst, and every catalytically extractable integer satisfies $`d\le c`$. Thus if $`c`$ is not an integer, the maximum catalytically extractable integer is exactly $`\lfloor c\rfloor`$. If $`c`$ is an integer, the maximum lies in $`\lbrace c-1,c\rbrace`$.
+
+**Corollary** (Exact catalytic subrank of every switch power) · `cor:tree-catalytic-exact`
+
+> Let $`m\ge2`$ and $`q\ge2`$. Put $`c=mq^{1/m}`$. For every $`s\ge1`$, the largest integer $`d`$ such that a nonzero finite catalyst $`C`$ permits $`X_{T,q}^{\otimes s}\otimes C\ge\Delta_V(d)\otimes C`$ is
+>
+> ```math
+> Q_{\mathrm{cat}}(X_{T,q}^{\otimes s})=\lceil c^s\rceil-1.
+> ```
+>
+> Equivalently, a positive integer $`d`$ is catalytically attainable if and only if $`d^m\lt m^{sm}q^s`$, a criterion involving integer arithmetic only.
+
+**Proposition** (Catalyst rank versus distance from the boundary)
+
+> If a nonzero finite tensor $`K`$ catalyzes $`X^{\otimes s}\ge\Delta(D)`$, put $`\eta=\log(c^s/D)\gt 0`$, using natural logarithms. Then
+>
+> ```math
+> \mathop{\mathrm{R}}(K)\ge
+>  \frac{s^\beta}{B}\sup_{t\in\mathbb Z_{\ge1}}t^\beta e^{-\eta t}.
+> ```
+>
+> If $`\eta\le\beta/2`$, this implies
+>
+> ```math
+> \mathop{\mathrm{R}}(K)\ge
+>  \frac{e^{-\beta}}{B}\left(\frac{s\beta}{2\eta}\right)^\beta.
+> ```
+>
+> In particular, along sufficiently large positive multiples $`s`$ of $`m`$, every catalyst attaining the optimal integer $`D=c^s-1`$ has
+>
+> ```math
+> \mathop{\mathrm{R}}(K)\ge b_{m,q}\,s^\beta c^{s\beta}
+> ```
+>
+> for a constant $`b_{m,q}\gt 0`$ independent of $`s`$ and $`K`$.
+
+**Theorem** (A complete flattening profile does not determine the rate) · `thm:identical-flattenings`
+
+> For every integer $`n\ge1`$, the three nontrivial flattening ranks of both $`X_q^{\otimes n}`$ and $`Y_q^{\otimes n}`$ are
+>
+> ```math
+> ((q+1)^n,(2q)^n,(q+1)^n).
+> ```
+>
+> Nevertheless,
+>
+> ```math
+> \begin{aligned}
+> Q(X_q^{\otimes n})
+>    &=\sum_{k=0}^n\binom nk q^{\min(k,n-k)},&
+>  \widetilde Q(X_q)&=2\sqrt q,\\
+>  Q(Y_q^{\otimes n})&=(q+1)^n,&
+>  \widetilde Q(Y_q)&=q+1.
+> \end{aligned}
+> ```
+>
+> Moreover,
+>
+> ```math
+> Q_{\rm cat}(X_q^{\otimes n})=\lceil(2\sqrt q)^n\rceil-1,
+>  \qquad Q_{\rm cat}(Y_q^{\otimes n})=(q+1)^n.
+> ```
+>
+> The ratio of the two asymptotic subranks tends to infinity as $`q`$ grows.
+
+**Theorem** (Complete coordinatewise minimal boundary) · `thm:minimal-spectrum`
+
+> For every tree $`T`$ and every field,
+>
+> ```math
+> \mathcal E_T\subseteq
+>  \lbrace \alpha\in[0,1]^E:\ \textstyle\sum_e\alpha_e\ge1\rbrace ,
+>  \qquad
+>  \lbrace \lambda\in[0,1]^E:\ \textstyle\sum_e\lambda_e=1\rbrace
+>        \subseteq\mathcal E_T.
+> ```
+>
+> Consequently the coordinatewise minimal elements of $`\mathcal E_T`$ are exactly the full edge simplex $`\lbrace \lambda\ge0:\sum_e\lambda_e=1\rbrace`$.
+
+<sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
+
 ## turing_complete_bosonic_thermodynamics_2026-11-30
 
 **Turing-complete thermodynamics in fixed-degree bosonic systems — A realization theorem from single-fold Diophantine representations** — [`paper.tex`](packages/turing_complete_bosonic_thermodynamics_2026-11-30/paper.tex)
@@ -15762,6 +16299,122 @@ Packet notes: [`README.md`](packages/twist-ranks-and-split-forests/README.md).
 **Corollary** (Circuit hardness without excluding conductor primes) · `cor:allhard`
 
 > For every sufficiently large $`n`$ there are $`n^2`$ pairwise geometrically nonisogenous curves over $`\mathbb Q`$ for which the rank-$`n`$ polynomial on *all* positive squarefree twists requires $`\exp(\Omega((\log n)^{4/3}))`$ gates, even in the border model. The same curves give this order of lower bound for their full limiting rank polynomial.
+
+## uncrossing_few_cut_types
+
+**Uncrossing wires with few cut types — Simultaneous pieces, a semidefinite bound and Hadamard families** — [`paper/paper.tex`](packages/uncrossing_few_cut_types/paper/paper.tex)
+
+Packet notes: [`README.md`](packages/uncrossing_few_cut_types/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (simultaneous crossing [SC], after [AnthropicETH, App. B]) `thm:S`; Theorem (Euclidean prices [EG, Theorem 1.1 and Section 2]) `thm:P`; Theorem (vector obstruction [Peng,PT]) `thm:B`.
+
+**Theorem** (Hadamard families) · `thm:H`
+
+> **(i)** For $`k=2^m`$ and every $`t\in[0,\infty)^k`$, $`\upsilon(\mathcal{H}_k,t)=\lVert t\rVert_2`$: the $`k`$ Sylvester types attain the optimum of all $`2^{k-1}`$ types.
+>
+> **(ii)** For every $`k`$ there is a family of at most $`2^{\lceil\log_2k\rceil}\lt 2k`$ cut types with $`\upsilon=\lVert t\rVert_2`$ for all $`t`$.
+>
+> **(iii)** For equal rates, a family with $`\upsilon=\lVert t\rVert_2`$ has at least $`k`$ cut types. More precisely, any family of $`m`$ cut types has $`\upsilon\ge\lVert t\rVert_1/\sqrt m`$.
+
+**Theorem** (when is the lower bound the unrestricted one) · `thm:OA`
+
+> Let $`t_i\gt 0`$ for all $`i`$ and let $`\mathcal{E}`$ be a family of cut types.
+>
+> **(i)** $`\Phi(\mathcal{E},t)=\lVert t\rVert_2^2`$ if and only if there is a probability vector $`\pi`$ on $`\mathcal{E}`$ with $`\sum_\varepsilon\pi_\varepsilon\varepsilon_i\varepsilon_j=0`$ for all $`i\ne j`$, that is, $`\mathcal{E}`$ carries a weighted orthogonal array of strength two. Such a family has at least $`k`$ elements, and exactly $`k`$ only if its patterns are the rows of a Hadamard matrix.
+>
+> **(ii)** If $`\mathcal{E}`$ consists of $`m`$ pairwise orthogonal patterns and all $`t_i=\tau`$, then $`\Phi(\mathcal{E},t)=k^2\tau^2/m`$, which equals the general bound $`\lVert t\rVert_1^2/m`$.
+>
+> **(iii)** $`\Phi(\mathcal{E}_A\star\mathcal{E}_B)=\Phi(\mathcal{E}_A)+\Phi(\mathcal{E}_B)`$ and $`\upsilon(\mathcal{E}_A\star\mathcal{E}_B)^2\le\upsilon(\mathcal{E}_A)^2+\upsilon(\mathcal{E}_B)^2`$ for families on disjoint sets of wires, where $`\mathcal{E}_A\star\mathcal{E}_B`$ consists of the patterns $`(\varepsilon_A,\pm\varepsilon_B)`$.
+
+**Theorem** (four equal wires) · `thm:four`
+
+> Let $`k=4`$ and $`t=(\tau,\tau,\tau,\tau)`$.
+>
+> **(i)** The least uncrossing exponent of a family of $`m`$ cut types is $`4\tau/\sqrt{\min(m,4)}`$, for every $`1\le m\le8`$.
+>
+> **(ii)** Up to permutations of the wires and reversals of their orientation there are $`15`$ nonempty families of cut types. For $`14`$ of them $`\upsilon^2=\Phi`$, with the values in Table [tab:atlas]; for the remaining one $`\tfrac12(1+\sqrt{13})\,\tau\le\upsilon\le4\tau/\sqrt3`$, an interval of relative width $`0.3\%`$. Fusion schemes attain the exact value in $`8`$ of the $`14`$ classes.
+
+**Theorem** (planar cuts) · `thm:planar`
+
+> Let $`\mathcal{P}_k`$ consist of the $`k`$ cut types $`(-,\dots,-,+,\dots,+)`$, the cuts of $`k`$ concurrent coplanar wires by lines through the common point, and let all $`t_i=\tau`$. Then $`\Phi(\mathcal{P}_k,t)=\tau^2/\sin^2(\pi/2k)`$,
+>
+> ```math
+> \frac{\tau}{\sin(\pi/2k)}\ \le\ \upsilon(\mathcal{P}_k,t)\ \le\ \frac{\lceil k/4\rceil\,\tau}{\sin(\pi/8)},
+>    \qquad\text{and}\quad \upsilon(\mathcal{P}_k,t)=\frac{\tau}{\sin(\pi/2k)}\quad\text{for }k=2,3,4 .
+> ```
+>
+> For $`k`$ divisible by $`4`$, $`\upsilon(\mathcal{P}_k,t)/(k\tau)`$ lies between $`2/\pi\approx0.6366`$ and $`1/(4\sin(\pi/8))\approx0.6533`$.
+
+**Proposition** (limit of the method) · `prop:limit`
+
+> Let the terminals be placed at arbitrary points $`x_i^{\pm}`$ of a Hilbert space, let $`u_i`$ be the unit vector of $`x_i^+-x_i^-`$ (any unit vector if the two points coincide), and let $`c`$ be a cut with centres $`p`$ for $`L(c)`$ and $`q`$ for $`R(c)`$. Then
+>
+> ```math
+> \sum_{x\in L(c)}t_x\lVert x-p\rVert+\sum_{x\in R(c)}t_x\lVert x-q\rVert+\rho_c\lVert p-q\rVert
+>  -\sum_it_i\lVert x_i^+-x_i^-\rVert\ \ge\ \bigl(\rho_c-\lVert V_c(u)\rVert\bigr)\lVert p-q\rVert,
+> ```
+>
+> where $`t_x=t_i`$ for a terminal of wire $`i`$. Consequently, if $`\rho`$ satisfies the conclusion of Theorem [thm:B] for all unit vectors, then at every placement and for every choice of centres some term has a two-centre bound at least the price of the target.
+
+**Proposition** (semidefinite form) · `prop:sdp`
+
+> Let $`\mathcal{C}`$ be a family of cuts, $`v_c=(\varepsilon_i(c)t_i)_i`$, and let $`\Phi(\mathcal{C},t)`$ be defined as in Section 1.3 with $`v_c`$ in place of $`v_\varepsilon`$.
+>
+> **(a)** $`\upsilon(\mathcal{C},t)^2\ge\Phi(\mathcal{C},t)`$; more precisely $`(\rho,\dots,\rho)`$ satisfies the conclusion of Theorem [thm:B] for all unit vectors if and only if $`\rho^2\ge\Phi(\mathcal{C},t)`$.
+>
+> **(b)** With $`\pi`$ ranging over probability vectors on $`\mathcal{C}`$ and $`M_\pi=\sum_c\pi_cv_cv_c^{\mathsf T}`$,
+>
+> ```math
+> \Phi(\mathcal{C},t)=\min_{\pi}\ \max_{G}\ \langle G,M_\pi\rangle
+>  =\min_{\pi,y}\Bigl\lbrace \sum_iy_i:\ \mathop{\mathrm{Diag}}(y)\succeq M_\pi\Bigr\rbrace .
+> ```
+>
+> **(c)** For a family of $`m`$ cut types, $`\Phi\ge\max\bigl(\lVert t\rVert_2^2,\ \lVert t\rVert_1^2/m\bigr)`$.
+
+**Proposition** · `prop:three`
+
+> $`\upsilon(\lbrace ++++,\,++--,\,+-+-\rbrace )=4/\sqrt3`$.
+
+**Proposition** · `prop:five`
+
+> $`\upsilon(\lbrace ++++,\,+++-,\,++-+,\,++--,\,+-++\rbrace )=\sqrt{3+\sqrt5}`$.
+
+Stated in the paper but not proved there:
+
+**Theorem** (simultaneous crossing [SC], after [AnthropicETH, App. B]) · `thm:S`
+
+> Let $`a,b\gt 0`$ and $`d_n=2^{an+o(n)}`$, $`e_n=2^{bn+o(n)}`$. For every $`n`$ there are $`O(n^2)`$ tensors $`A_{n,j}`$ and numbers $`\lambda_{n,j}\in[-1,1]`$ such that $`E_{X_+X_-}(d_n)\otimes E_{Y_+Y_-}(e_n)=\sum_jA_{n,j}`$ and, uniformly in $`j`$,
+>
+> ```math
+> \begin{aligned}
+> \log_2\mathop{\mathrm{rk}}_+(A_{n,j})&\le n\sqrt{(a^2+b^2)(1+\lambda_{n,j})}+o(n),\\
+>  \log_2\mathop{\mathrm{rk}}_-(A_{n,j})&\le n\sqrt{(a^2+b^2)(1-\lambda_{n,j})}+o(n).
+> \end{aligned}
+> ```
+>
+> This holds over every field.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Euclidean prices [EG, Theorem 1.1 and Section 2]) · `thm:P`
+
+> Let $`K`$ be a real Hilbert space. There is an assignment of a number $`H(T;x)\ge0`$ to every nonzero tensor $`T`$ over $`\mathbb{F}`$ whose sites are placed at points $`x`$ of $`K`$, with the following properties for every finite set $`S'\subset K`$ of positive diameter.
+>
+> **(P1)** A wire of dimension $`d`$ between sites at $`p,q\in K`$ has price $`\lVert p-q\rVert\log_2d`$.
+>
+> **(P2)** There are a constant $`w(S')\gt 0`$ and a spectral point $`F_{S'}`$ on tensors with sites in $`S'`$, in the sense of Strassen [Str], such that $`H(T;x)=w(S')\log_2F_{S'}(T)`$. Thus $`F_{S'}`$ is monotone under restriction, multiplicative under tensor product and additive under direct sum, and the price does not change when unused sites are added.
+>
+> **(P3)** For an algebraically closed field, if $`H(U;x)\le B`$ for all nonzero $`U`$ in a set of tensors of a fixed format, then the same holds on its Zariski closure.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (vector obstruction [Peng,PT]) · `thm:B`
+
+> Let $`\mathcal{C}`$ be any family of cuts, let $`\log_2d_i(n)\ge nt_i-o(n)`$, and let $`\rho\in[0,\infty)^{\mathcal{C}}`$. Suppose that for infinitely many $`n`$ the tensor $`W_n`$ is a sum $`\sum_{c\in\mathcal{C}}T_c`$ with $`\mathop{\mathrm{rk}}_c(T_c)\le2^{n\rho_c}`$, or, over the algebraic closure of $`\mathbb{F}`$, a limit of such sums in the Zariski topology. Then for all unit vectors $`u_1,\dots,u_k`$ in a real Hilbert space there is $`c\in\mathcal{C}`$ with $`\rho_c\ge\lVert V_c\rVert`$, where $`V_c=\sum_i\varepsilon_i(c)t_iu_i`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper/paper.tex`, not listed: 1 definition, 3 lemmas.</sub>
 
 ## undecidable_polynomial_inversion
 

@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 153 research packages as delivered, one
+- [`packages/`](packages/) holds 160 research packages as delivered, one
   directory per package. Each was a `.zip` archive. The archive's single
   top-level wrapper directory, where it had one, was dropped, and nothing else
   was changed except that checksum lists were removed. A package usually holds
@@ -34,23 +34,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (1123 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (1169 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 1075 results have a proof in their paper.
+- 1117 results have a proof in their paper.
 - 3 are cited in their paper without a proof there.
-- 45 are imported inputs: published or upstream results that a package
+- 49 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (879 results). The other 199 results
+statement or names its label (919 results). The other 201 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 142 of them. A
+uses one of the package's imported inputs, and it did for 144 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -97,6 +97,7 @@ authoritative rendering.
 | [bipartite_tempering_research](RESULTS.md#bipartite_tempering_research) | Uniform entropy barriers for graph-pattern penalties — A bipartite first-order transition that survives replica exchange | 9 |
 | [boolean_cube_variance](RESULTS.md#boolean_cube_variance) | Prescribing Hamming weights in Boolean cube cells | 3 |
 | [checkerboard-permanent](RESULTS.md#checkerboard-permanent) | The permanent in a single checkerboard color | 3 |
+| [coarsening_spectrum_research](RESULTS.md#coarsening_spectrum_research) | Coarsening-invisible obstructions to asymptotic tensor conversion — A determinantal construction, a nonpolyhedral order cone, and finite-test impossibility over every field | 5 |
 | [coin_degree_research](RESULTS.md#coin_degree_research) | Beyond the square-root barrier: exact-degree coin discrimination and noise-resistant Boolean renormalization | 4 |
 | [common_discriminant_research](RESULTS.md#common_discriminant_research) | Common fundamental discriminants from three independent elliptic points and nonabelian unramified towers | 4 |
 | [common_divisor_exponents](RESULTS.md#common_divisor_exponents) | The three-to-four transition for common divisor exponents — Exact dimensions of intersections of Poisson–Dirichlet subsum sets, and arithmetic limit theorems | 4 |
@@ -204,6 +205,7 @@ authoritative rendering.
 | [sextic-prime-densities](RESULTS.md#sextic-prime-densities) | How often can two sextic fields look alike? — Sharp prime-density thresholds for fixed points and splitting types | 3 |
 | [sharp_common_core_research_2026-11-28](RESULTS.md#sharp_common_core_research_2026-11-28) | Sharp common-core stability — Optimal repair of near-extremal subspace arrangements | 5 |
 | [sharp_reverse_entropy_research_2026-12-01](RESULTS.md#sharp_reverse_entropy_research_2026-12-01) | Sharp Finite-Sum Reverse Entropy Power — Exact asymptotics and the structure of extremizing arrays | 9 |
+| [sharp_tensor_simulation_research](RESULTS.md#sharp_tensor_simulation_research) | A sharp $`\sqrt{2}`$ law for tensor simulation — Optimal shared-label overhead, circuit comparison, and uniform binary witnesses | 7 |
 | [signed_multicover_research](RESULTS.md#signed_multicover_research) | Subexponential Exact Counting of Minimal Dominating Sets and Minimal Multicovers — A signed, variable-linear transfer from bounded-width model counting | 5 |
 | [simple_group_dichotomy_research](RESULTS.md#simple_group_dichotomy_research) | A single simple group with a sharp characteristic dichotomy — Universal embeddings, local shift absorption, and a quantitative support bound | 18 |
 | [simultaneous_crossing_law_2026-11-30](RESULTS.md#simultaneous_crossing_law_2026-11-30) | Simultaneous Crossing Decompositions over Every Field — A restricted Fock construction and a sharp weighted rank law | 5 |
@@ -224,13 +226,18 @@ authoritative rendering.
 | [submodular_flow_research](RESULTS.md#submodular_flow_research) | Approximate counting and sampling of optimal integral submodular flows — Binary capacities, convex costs, and a two-constraint hardness boundary | 6 |
 | [subquadratic_determinant_ilp_2026-12-01](RESULTS.md#subquadratic_determinant_ilp_2026-12-01) | Subquadratic determinant dependence in integer programming — An exact convolution transfer through short lattice quotients | 4 |
 | [symplectic_periodic_points_research](RESULTS.md#symplectic_periodic_points_research) | The quadratic threshold for rational periodic points — Undecidability in reversible symplectic dynamics with a spherical nonwandering set | 10 |
+| [tensor_dimension_hierarchies](RESULTS.md#tensor_dimension_hierarchies) | Dimension hierarchies for tensor conversion — Arbitrarily strong obstructions invisible to bounded coalitions and Euclidean tests, and exact wire-conversion rates | 6 |
+| [tensor_order_universality](RESULTS.md#tensor_order_universality) | Universal asymptotic tensor orders invisible under every proper grouping — An application of Euclidean spectral prices | 4 |
+| [tensor_rank_allocation_2026-12-01](RESULTS.md#tensor_rank_allocation_2026-12-01) | Sharp allocation laws for partial-transpose rank — Exact constrained frontiers, a Perron eigenvalue obstruction, and the limits of a two-stage construction | 4 |
 | [tensor_spectrum_conversion_gap](RESULTS.md#tensor_spectrum_conversion_gap) | An unbounded gap beyond non-crossing tensor spectra — Sharp-order multipartite conversion costs invisible to every tripartite coarsening | 5 |
 | [three_layers_and_unit_circle](RESULTS.md#three_layers_and_unit_circle) | The support of depth-three linear optics / Simultaneous generators on the rational unit circle | 7 |
 | [torus_nesting_research](RESULTS.md#torus_nesting_research) | Nested optimal shapes on the cubic three-torus | 10 |
 | [totally_real_cubic_splitting](RESULTS.md#totally_real_cubic_splitting) | Undecidable Totally Real Cubic Splitting — Smooth sparse quadratic complete intersections with everywhere integral local splitting | 4 |
 | [transport_regularity_research](RESULTS.md#transport_regularity_research) | A sharp temporal regularity threshold | 6 |
+| [tree_tensor_activation](RESULTS.md#tree_tensor_activation) | Exact tensor extraction on trees | 9 |
 | [turing_complete_bosonic_thermodynamics_2026-11-30](RESULTS.md#turing_complete_bosonic_thermodynamics_2026-11-30) | Turing-complete thermodynamics in fixed-degree bosonic systems — A realization theorem from single-fold Diophantine representations | 4 |
 | [twist-ranks-and-split-forests](RESULTS.md#twist-ranks-and-split-forests) | The forest below a growing split level — A sharp threshold and a joint size and height law for quadratic preimages at primes / Perfect matchings as densities of Mordell–Weil ranks — An inverse theorem for simultaneous quadratic twists | 9 |
+| [uncrossing_few_cut_types](RESULTS.md#uncrossing_few_cut_types) | Uncrossing wires with few cut types — Simultaneous pieces, a semidefinite bound and Hadamard families | 11 |
 | [undecidable_polynomial_inversion](RESULTS.md#undecidable_polynomial_inversion) | Undecidable inversion of injective birational polynomial maps — Degree-five nonnegative self-maps, degree-three signed maps, and universal scalar polynomial injections | 6 |
 | [universal_arithmetic_tower](RESULTS.md#universal_arithmetic_tower) | A universal multiquadratic tower with exact rank growth and persistent BSD defects — Simultaneous low-rank character components, effective Northcott bounds, and real/CM subfields | 3 |
 | [universal_multiquadratic_tower](RESULTS.md#universal_multiquadratic_tower) | A universal multiquadratic tower with exact half-degree elliptic rank growth, Northcott property, and eventual BSD control | 1 |
