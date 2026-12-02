@@ -72,6 +72,19 @@ theorem block_mono {x D₁ D₂ E₁ E₂ A Ds K L : PTm n} (h1 : Γ ⊢[PRAAx] 
     (le_trans upper (Order.shift_le h2).wk.wk.wk.wk)
   exact le_congr Prf.hyp0.eqSymm inside.eqSymm (le_refl one)
 
+private theorem half_bound {x D₁ D₂ A Ds K L H0 U V : PTm n}
+    (deficit : Γ ⊢[PRAAx] le (A * Bs' fzB x D₁ D₂ A Ds K L + Ds * U)
+      (num 3 * Bs' gzB x D₁ D₂ A Ds K L + Ds * V))
+    (mean : Γ ⊢[PRAAx] le V (U + num 24 * (fact L * x)))
+    (h12 : Γ ⊢[PRAAx] le D₁ D₂) (h2x : Γ ⊢[PRAAx] le D₂ x) (h2L : Γ ⊢[PRAAx] le D₂ L)
+    (hS : Γ ⊢[PRAAx] le (S D₁ (fact L) + fact L * H0) (S D₂ (fact L)))
+    (hH0 : Γ ⊢[PRAAx] le (num 3 * (A * A) + num 384 * (Ds * Ds)) (num 16 * (Ds * (A * H0)))) :
+    Γ ⊢[PRAAx] le (num 3 * (A * (A * (fact L * x))))
+      (num 48 * (Ds * Bs' gzB x D₁ D₂ A Ds K L) + num 16 * (A * (Ds * (fact L * D₂)))) := by
+  have mass := mass_lower (w := pairT A Ds) (K := K) h12 h2x h2L
+  ipra_le 16 * 𝔞 Ds * sl deficit + 16 * 𝔞 Ds * 𝔞 Ds * sl mean + 16 * 𝔞 Ds * 𝔞 A * sl mass +
+    16 * 𝔞 Ds * 𝔞 A * 𝔞 x * sl hS + 𝔞 (fact L) * 𝔞 x * sl hH0
+
 section Halves
 
 variable {x D₁ Dh D₂ A Ds K L H0 : PTm n}
@@ -87,12 +100,9 @@ theorem case_A (h1 : Γ ⊢[PRAAx] le one Dh) (hh2 : Γ ⊢[PRAAx] le Dh D₂) (
     (hb : Γ ⊢[PRAAx] OnBlock x Dh D₂ (stg x A Ds K L ⋏
       le (two * (Syn.shift Ds * monus (Pm x K L) (Qm x L))) (Syn.shift A * Qm x L))) :
     Γ ⊢[PRAAx] le (num 3 * (A * (A * (fact L * x))))
-      (num 48 * (Ds * Bs' gzB x Dh D₂ A Ds K L) + num 16 * (A * (Ds * (fact L * D₂)))) := by
-  have c := case_lo_sum hh2 hb
-  have m := block_mean_lower (w := pairT A Ds) h1 hh2 h2x hK1 hPK hPK' hNN hNN' hKx hP
-  have ms := mass_lower (w := pairT A Ds) (K := K) hh2 h2x h2L
-  ipra_le 16 * 𝔞 Ds * sl c + 16 * 𝔞 Ds * 𝔞 Ds * sl m + 16 * 𝔞 Ds * 𝔞 A * sl ms +
-    16 * 𝔞 Ds * 𝔞 A * 𝔞 x * sl hS + 𝔞 (fact L) * 𝔞 x * sl hH0
+      (num 48 * (Ds * Bs' gzB x Dh D₂ A Ds K L) + num 16 * (A * (Ds * (fact L * D₂)))) :=
+  half_bound (case_lo_sum hh2 hb)
+    (block_mean_lower (w := pairT A Ds) h1 hh2 h2x hK1 hPK hPK' hNN hNN' hKx hP) hh2 h2x h2L hS hH0
 
 /-- Case B: no low sample on `D₁ < d ≤ D_h`. -/
 theorem case_B (h1 : Γ ⊢[PRAAx] le one D₁) (h1h : Γ ⊢[PRAAx] le D₁ Dh) (hhx : Γ ⊢[PRAAx] le Dh x)
@@ -105,12 +115,9 @@ theorem case_B (h1 : Γ ⊢[PRAAx] le one D₁) (h1h : Γ ⊢[PRAAx] le D₁ Dh)
     (hb : Γ ⊢[PRAAx] OnBlock x D₁ Dh (stg x A Ds K L ⋏
       le (two * (Syn.shift Ds * monus (Qm x L) (Pm x K L))) (Syn.shift A * Qm x L))) :
     Γ ⊢[PRAAx] le (num 3 * (A * (A * (fact L * x))))
-      (num 48 * (Ds * Bs' gzB x D₁ Dh A Ds K L) + num 16 * (A * (Ds * (fact L * Dh)))) := by
-  have c := case_hi_sum h1h hb
-  have m := block_mean_upper (w := pairT A Ds) h1 h1h hhx hK1 hPK hPK' hNN hNN' hKx hP
-  have ms := mass_lower (w := pairT A Ds) (K := K) h1h hhx hhL
-  ipra_le 16 * 𝔞 Ds * sl c + 16 * 𝔞 Ds * 𝔞 Ds * sl m + 16 * 𝔞 Ds * 𝔞 A * sl ms +
-    16 * 𝔞 Ds * 𝔞 A * 𝔞 x * sl hS + 𝔞 (fact L) * 𝔞 x * sl hH0
+      (num 48 * (Ds * Bs' gzB x D₁ Dh A Ds K L) + num 16 * (A * (Ds * (fact L * Dh)))) :=
+  half_bound (case_hi_sum h1h hb)
+    (block_mean_upper (w := pairT A Ds) h1 h1h hhx hK1 hPK hPK' hNN hNN' hKx hP) h1h hhx hhL hS hH0
 
 end Halves
 

@@ -117,6 +117,15 @@ abbrev Concl (x D₁ D₂ A Ds K L : PTm n) : Fm PTm n :=
   le (num 3 * (A * (A * (fact L * x))))
     (num 48 * (Ds * Bs' gzB x D₁ D₂ A Ds K L) + num 100 * (A * (Ds * (fact L * (D₂ + quo x D₁)))))
 
+private theorem widen_half_bound {E₁ E₂ : PTm n}
+    (left : Γ ⊢[PRAAx] le D₁ E₁) (right : Γ ⊢[PRAAx] le E₂ D₂) (span : Γ ⊢[PRAAx] le E₁ E₂)
+    (bound : Γ ⊢[PRAAx] le (num 3 * (A * (A * (fact L * x))))
+      (num 48 * (Ds * Bs' gzB x E₁ E₂ A Ds K L) + num 16 * (A * (Ds * (fact L * E₂))))) :
+    Γ ⊢[PRAAx] Concl x D₁ D₂ A Ds K L := by
+  have mass := block_mono (A := A) (Ds := Ds) (K := K) (L := L) (x := x) left right span
+  ipra_le sl bound + 48 * 𝔞 Ds * sl mass + 16 * 𝔞 A * 𝔞 Ds * 𝔞 (fact L) * sl right +
+    84 * 𝔞 A * 𝔞 Ds * 𝔞 (fact L) * 𝔞 D₂ + 100 * 𝔞 A * 𝔞 Ds * 𝔞 (fact L) * 𝔞 (quo x D₁)
+
 theorem blk_A (h1 : Γ ⊢[PRAAx] le one D₁) (h1h : Γ ⊢[PRAAx] le D₁ Dh) (hh2 : Γ ⊢[PRAAx] le Dh D₂)
     (h2x : Γ ⊢[PRAAx] le D₂ x) (h2L : Γ ⊢[PRAAx] le D₂ L) (hK1 : Γ ⊢[PRAAx] le one K)
     (hPKh : Γ ⊢[PRAAx] le (quo x Dh) K) (hPK2 : Γ ⊢[PRAAx] le (quo x D₂) K)
@@ -126,11 +135,9 @@ theorem blk_A (h1 : Γ ⊢[PRAAx] le one D₁) (h1h : Γ ⊢[PRAAx] le D₁ Dh) 
     (hH0 : Γ ⊢[PRAAx] le (num 3 * (A * A) + num 384 * (Ds * Ds)) (num 16 * (Ds * (A * H0))))
     (hst : Γ ⊢[PRAAx] OnBlock x D₁ D₂ (stg x A Ds K L))
     (hz : Γ ⊢[PRAAx] exB (offB hiB) (monus D₂ Dh) (pairT (succ Dh) (Pl x D₁ D₂ A Ds K L)) ≐ zero) :
-    Γ ⊢[PRAAx] Concl x D₁ D₂ A Ds K L := by
-  have cA := case_A (le_trans h1 h1h) hh2 h2x h2L hK1 hPKh hPK2 hNNh hNN2 hKx hP hSa hH0 (onblock_A h1h hst hz)
-  have bm := block_mono (A := A) (Ds := Ds) (K := K) (L := L) (x := x) h1h (le_refl D₂) hh2
-  ipra_le sl cA + 48 * 𝔞 Ds * sl bm + 84 * 𝔞 A * 𝔞 Ds * 𝔞 (fact L) * 𝔞 D₂ +
-    100 * 𝔞 A * 𝔞 Ds * 𝔞 (fact L) * 𝔞 (quo x D₁)
+    Γ ⊢[PRAAx] Concl x D₁ D₂ A Ds K L :=
+  widen_half_bound h1h (le_refl _) hh2
+    (case_A (le_trans h1 h1h) hh2 h2x h2L hK1 hPKh hPK2 hNNh hNN2 hKx hP hSa hH0 (onblock_A h1h hst hz))
 
 theorem blk_B (h1 : Γ ⊢[PRAAx] le one D₁) (h1h : Γ ⊢[PRAAx] le D₁ Dh) (hh2 : Γ ⊢[PRAAx] le Dh D₂)
     (h2x : Γ ⊢[PRAAx] le D₂ x) (h2L : Γ ⊢[PRAAx] le D₂ L) (hK1 : Γ ⊢[PRAAx] le one K)
@@ -141,12 +148,10 @@ theorem blk_B (h1 : Γ ⊢[PRAAx] le one D₁) (h1h : Γ ⊢[PRAAx] le D₁ Dh) 
     (hH0 : Γ ⊢[PRAAx] le (num 3 * (A * A) + num 384 * (Ds * Ds)) (num 16 * (Ds * (A * H0))))
     (hst : Γ ⊢[PRAAx] OnBlock x D₁ D₂ (stg x A Ds K L))
     (hz : Γ ⊢[PRAAx] exB (offB loB) (monus Dh D₁) (pairT (succ D₁) (Pl x D₁ D₂ A Ds K L)) ≐ zero) :
-    Γ ⊢[PRAAx] Concl x D₁ D₂ A Ds K L := by
-  have cB := case_B h1 h1h (le_trans hh2 h2x) (le_trans hh2 h2L) hK1 hPK1 hPKh hNN1 hNNh hKx hP hSb hH0
-    (onblock_B hh2 hst hz)
-  have bm := block_mono (A := A) (Ds := Ds) (K := K) (L := L) (x := x) (le_refl D₁) hh2 h1h
-  ipra_le sl cB + 48 * 𝔞 Ds * sl bm + 16 * 𝔞 A * 𝔞 Ds * 𝔞 (fact L) * sl hh2 +
-    84 * 𝔞 A * 𝔞 Ds * 𝔞 (fact L) * 𝔞 D₂ + 100 * 𝔞 A * 𝔞 Ds * 𝔞 (fact L) * 𝔞 (quo x D₁)
+    Γ ⊢[PRAAx] Concl x D₁ D₂ A Ds K L :=
+  widen_half_bound (le_refl _) hh2 h1h
+    (case_B h1 h1h (le_trans hh2 h2x) (le_trans hh2 h2L) hK1 hPK1 hPKh hNN1 hNNh hKx hP hSb hH0
+      (onblock_B hh2 hst hz))
 
 theorem blk_C (h1 : Γ ⊢[PRAAx] le one D₁) (h1h : Γ ⊢[PRAAx] le D₁ Dh) (hh2 : Γ ⊢[PRAAx] le Dh D₂)
     (h2x : Γ ⊢[PRAAx] le D₂ x) (h2L : Γ ⊢[PRAAx] le D₂ L) (hK1 : Γ ⊢[PRAAx] le one K)
