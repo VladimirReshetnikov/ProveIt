@@ -145,9 +145,8 @@ theorem col_split {b m y : PTm n} (hb : Γ ⊢[PRAAx] lt b m) (hmy : Γ ⊢[PRAA
     rw [inst2_pB]
     refine .eqTrans ?_ (congrAp2 (sumF (colB aH)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqSymm
     refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT, inst2_offB]
-    refine ((congrInst2 IB (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
-      (IB_at _ _ _)).eqTrans ?_
+    simp only [shift_pairT]
+    refine ((inst2_offB_pair IB _ _ _).eqTrans (IB_at _ _ _)).eqTrans ?_
     refine .eqTrans ?_ ((col_pt aH _ _ _).eqTrans (aH_at _ _ _ _)).eqSymm
     exact congrMonus (.eqRefl _) (congrMonus (mul_comm _ _) (.eqRefl _))
 

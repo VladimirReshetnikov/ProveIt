@@ -67,15 +67,11 @@ theorem prod_split_step (f : PTm 2) {M K x : PTm n}
     (ih : Γ ⊢[PRAAx] ap2 (prodF f) (M + K) x ≐ ap2 (prodF f) M x * ap2 (prodF (offB f)) K (pairT M x)) :
     Γ ⊢[PRAAx] ap2 (prodF f) (M + succ K) x ≐
       ap2 (prodF f) M x * ap2 (prodF (offB f)) (succ K) (pairT M x) := by
-  have tail : Γ ⊢[PRAAx] ap2 (prodF (offB f)) (succ K) (pairT M x) ≐
-      ap2 (prodF (offB f)) K (pairT M x) * inst2 (offB f) K (pairT M x) :=
-    prod_succ (offB f) K (pairT M x)
-  rw [inst2_offB] at tail
-  have tail' := tail.eqTrans (congrMul (.eqRefl _)
-    (congrInst2 f (congrAdd (fst_pair M x) (.eqRefl K)) (snd_pair M x)))
+  have tail := (prod_succ (Γ := Γ) (offB f) K (pairT M x)).eqTrans
+    (congrMul (.eqRefl _) (inst2_offB_pair f K M x))
   exact (congrAp2 (prodF f) (add_succ M K) (.eqRefl x)).eqTrans
     ((prod_succ f (M + K) x).eqTrans ((congrMul ih (.eqRefl _)).eqTrans
-      ((mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) tail'.eqSymm))))
+      ((mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) tail.eqSymm))))
 
 /-- Variables: `0 = K` (induction), `1 = M`, `2 = x`. -/
 private abbrev prodSplitF (f : PTm 2) : Fm PTm 3 :=

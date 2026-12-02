@@ -34,23 +34,26 @@ theorem inst2_offB (g : PTm 2) (i y : PTm n) :
   simp only [inst2, offB, Syn.subst_subst]
   congr 1; funext j; fin_cases j <;> simp
 
+/-- The offset body at an explicit pair reads the original body at the shifted index. -/
+theorem inst2_offB_pair (g : PTm 2) (i M x : PTm n) :
+    Γ ⊢[PRAAx] inst2 (offB g) i (pairT M x) ≐ inst2 g (M + i) x := by
+  rw [inst2_offB]
+  exact congrInst2 g (congrAdd (fst_pair M x) (.eqRefl i)) (snd_pair M x)
+
 theorem split_base (g : PTm 2) (M x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (sumF g) (M + zero) x ≐ ap2 (sumF g) M x + ap2 (sumF (offB g)) zero (pairT M x) := by
-  ipra_lc natEq (congrAp2 (sumF g) (add_zero (Γ := Γ) M) (.eqRefl x)) - natEq (sum_zero (Γ := Γ) (offB g) (pairT M x))
+    Γ ⊢[PRAAx] ap2 (sumF g) (M + zero) x ≐ ap2 (sumF g) M x + ap2 (sumF (offB g)) zero (pairT M x) :=
+  (congrAp2 (sumF g) (add_zero M) (.eqRefl x)).eqTrans
+    ((congrAdd (.eqRefl _) (sum_zero (offB g) _)).eqTrans (add_zero _)).eqSymm
 
 theorem split_step (g : PTm 2) {M K x : PTm n}
     (ih : Γ ⊢[PRAAx] ap2 (sumF g) (M + K) x ≐ ap2 (sumF g) M x + ap2 (sumF (offB g)) K (pairT M x)) :
     Γ ⊢[PRAAx] ap2 (sumF g) (M + succ K) x ≐
       ap2 (sumF g) M x + ap2 (sumF (offB g)) (succ K) (pairT M x) := by
-  have c := natEq (congrAp2 (sumF g) (add_succ (Γ := Γ) M K) (.eqRefl x))
-  have s := natEq (sum_succ' (Γ := Γ) g (M + K) x)
-  have s' := sum_succ' (Γ := Γ) (offB g) K (pairT M x)
-  rw [inst2_offB] at s'
-  have a' := natEq s'
-  have pt := natEq (congrInst2 g (congrAdd (fst_pair (Γ := Γ) M x) (.eqRefl K)) (snd_pair M x))
-  have i := natEq ih
-  apply deriveNat; ipra_simps
-  linear_combination c + s + i - a' - pt
+  have tail := (sum_succ' (Γ := Γ) (offB g) K (pairT M x)).eqTrans
+    (congrAdd (.eqRefl _) (inst2_offB_pair g K M x))
+  exact (congrAp2 (sumF g) (add_succ M K) (.eqRefl x)).eqTrans
+    ((sum_succ' g (M + K) x).eqTrans ((congrAdd ih (.eqRefl _)).eqTrans
+      ((add_assoc _ _ _).eqTrans (congrAdd (.eqRefl _) tail.eqSymm))))
 
 /-- Variables: `0 = K` (induction), `1 = M`, `2 = x`. -/
 private abbrev splitF (g : PTm 2) : Fm PTm 3 :=
@@ -81,8 +84,8 @@ theorem sum_cut_add (g : PTm 2) (M K x : PTm n)
     Γ ⊢[PRAAx] ap2 (sumF g) (M + K) x ≐ ap2 (sumF g) M x := by
   refine (sum_split g M K x).eqTrans ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _))
   refine sum_zero_of_all _ _ (.allI ?_) K
-  rw [show Syn.shift (pairT M x) = pairT (Syn.shift M) (Syn.shift x) by simp [Syn.shift], inst2_offB]
-  exact (congrInst2 g (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans hz.allOpen
+  rw [show Syn.shift (pairT M x) = pairT (Syn.shift M) (Syn.shift x) by simp [Syn.shift]]
+  exact (inst2_offB_pair g _ _ _).eqTrans hz.allOpen
 
 /-- Terms vanishing from `M` on can be dropped from a sum with bound `N ≥ M`. -/
 theorem sum_cut_at (g : PTm 2) {M N x : PTm n} (hMN : Γ ⊢[PRAAx] le M N)

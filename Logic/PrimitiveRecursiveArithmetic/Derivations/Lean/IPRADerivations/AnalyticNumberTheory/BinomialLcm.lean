@@ -117,11 +117,10 @@ theorem binom_val {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (k : PTm n) :
   have f2 := natEq (legendre_fact (Γ := Γ) hp (two * k))
   have f1 := natEq (legendre_fact (Γ := Γ) hp k)
   have e : Γ ⊢[PRAAx] ap2 (sumF qB') (two * k) (pairT p k) ≐ ap2 (sumF qB') k (pairT p k) := by
-    refine (congrAp2 (sumF qB') (by ipra_ring) (.eqRefl _)).eqTrans ((sum_split qB' k k _).eqTrans ?_)
-    refine (congrAdd (.eqRefl _) (sum_zero_of_bounded _ _ _ (.allI (.impI ?_)))).eqTrans (add_zero _)
-    simp only [shift_pairT, inst2_offB]
-    refine (congrInst2 qB' (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans ?_
-    exact (qB'_at _ _ _).eqTrans (qz (shift_le_two hp2).wk (le_add_right _ _))
+    refine (congrAp2 (sumF qB') (by ipra_ring) (.eqRefl _)).eqTrans
+      (sum_cut_add qB' k k _ (.allI ?_))
+    rw [shift_pairT]
+    exact (qB'_at _ _ _).eqTrans (qz (shift_le_two hp2) (le_add_right _ _))
   ipra_lc -e1 + f2 - 2 * f1 + 2 * natEq e
 
 /-! ## The upper valuation bound -/

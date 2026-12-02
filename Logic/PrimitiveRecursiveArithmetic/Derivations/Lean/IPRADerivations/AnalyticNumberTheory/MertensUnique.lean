@@ -81,9 +81,8 @@ alias split_two := peel_head
 
 /-- The term of the tail: `f(2 + k, x)`. -/
 theorem off_two (f : PTm 2) (k x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (offB f) k (pairT two x) ≐ inst2 f (two + k) x := by
-  rw [inst2_offB]
-  exact congrInst2 f (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)
+    Γ ⊢[PRAAx] inst2 (offB f) k (pairT two x) ≐ inst2 f (two + k) x :=
+  inst2_offB_pair f k two x
 
 /-- Termwise `f₁ + f₂ = f₃ + f₄` gives `∑ f₁ + ∑ f₂ = ∑ f₃ + ∑ f₄`. -/
 theorem sum_cross (f1 f2 f3 f4 : PTm 2) {N x1 x2 x3 x4 : PTm n}

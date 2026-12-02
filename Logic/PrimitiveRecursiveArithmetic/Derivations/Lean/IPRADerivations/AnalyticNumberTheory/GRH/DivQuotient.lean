@@ -179,9 +179,7 @@ theorem conv_cut (p a b j : PTm k) :
 
 theorem cut_tail (p a b j t : PTm k) :
     Γ ⊢[PRAAx] inst2 (offB cutB) t (pairT (succ j) (pack4 p a b j)) ≐ zero := by
-  rw [inst2_offB]
-  refine (congrInst2 cutB (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
-    ((cutB_term _ _ _ _ _).eqTrans ?_)
+  refine (inst2_offB_pair cutB _ _ _).eqTrans ((cutB_term _ _ _ _ _).eqTrans ?_)
   refine (congrMul (congrMul (.eqRefl _) (leBit_of_lt (le_add_right (succ j) t))) (.eqRefl _)).eqTrans ?_
   exact (congrMul (mul_zero _) (.eqRefl _)).eqTrans (zero_mul _)
 
@@ -196,14 +194,11 @@ theorem cut_ext (p a b j K : PTm k) :
 theorem cut_low {p a b j K : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha : Γ ⊢[PRAAx] lt a (pw p K))
     (M : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF cutB) (K + M) (pack4 p a b j) ≐ ap2 (sumF cutB) K (pack4 p a b j) := by
-  refine (sum_split _ _ _ _).eqTrans ((congrAdd (.eqRefl _) (sum_zero_of_all _ _ ?_ _)).eqTrans (add_zero _))
   have hps := Order.shift_one_le hp
   have has := shift_lt_pw ha
+  refine sum_cut_add cutB K M _ (.allI ?_)
   simp only [pack4, shift_pairT]
-  refine .allI ?_
-  rw [inst2_offB]
-  refine (congrInst2 cutB (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
-    ((cutB_term _ _ _ _ _).eqTrans ?_)
+  refine (cutB_term _ _ _ _ _).eqTrans ?_
   have hz := coef_high_zero hps has (le_add_right (Syn.shift K) (var 0))
   exact (congrMul (congrMul hz (.eqRefl _)) (.eqRefl _)).eqTrans
     ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _))

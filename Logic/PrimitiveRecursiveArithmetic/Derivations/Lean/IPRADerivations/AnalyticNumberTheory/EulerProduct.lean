@@ -77,9 +77,9 @@ theorem prod_extend (F : PTm 2) {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred
   refine (prod_split_at (pB F) (succ m) k m).eqTrans
     ((congrMul (.eqRefl _) ?_).eqTrans (mul_one' _))
   refine (prod_const_of (offB (pB F)) k one (pairT (succ m) m) (.allI (.impI ?_))).eqTrans (pw_base_one _)
-  rw [inst2_offB, show Syn.shift (pairT (succ m) m) = pairT (succ (Syn.shift m)) (Syn.shift m) by simp [Syn.shift],
+  rw [show Syn.shift (pairT (succ m) m) = pairT (succ (Syn.shift m)) (Syn.shift m) by simp [Syn.shift],
     show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
-  refine (congrInst2 (pB F) (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans ?_
+  refine (inst2_offB_pair (pB F) _ _ _).eqTrans ?_
   rw [inst2_pB]
   exact (congrAp2 powF (e_far (shift_pos hm).wk _) (.eqRefl _)).eqTrans (pw_zero _)
 

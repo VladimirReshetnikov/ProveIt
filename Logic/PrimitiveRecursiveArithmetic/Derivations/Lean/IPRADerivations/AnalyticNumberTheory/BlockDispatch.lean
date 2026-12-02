@@ -32,8 +32,8 @@ set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem off_at (g : PTm 2) (i b P : PTm n) : Γ ⊢[PRAAx] inst2 (offB g) i (pairT b P) ≐ inst2 g (b + i) P := by
-  rw [inst2_offB]; exact congrInst2 g (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)
+theorem off_at (g : PTm 2) (i b P : PTm n) : Γ ⊢[PRAAx] inst2 (offB g) i (pairT b P) ≐ inst2 g (b + i) P :=
+  inst2_offB_pair g i b P
 
 section Tests
 

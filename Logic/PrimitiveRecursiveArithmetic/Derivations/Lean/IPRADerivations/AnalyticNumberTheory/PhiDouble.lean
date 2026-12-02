@@ -42,8 +42,8 @@ theorem sum_split (f : PTm 2) (B x : PTm n) :
   refine (LeanProofs.IPRA.sum_split f x B x).eqTrans (congrAdd (.eqRefl _) ?_)
   refine sum_congr_bounded (offB f) (shiftBy f) (pairT x x) x B (.allI (.impI ?_))
   rw [show Syn.shift (pairT x x) = pairT (Syn.shift x) (Syn.shift x) by simp [Syn.shift],
-    inst2_offB, inst2_shiftBy]
-  exact congrInst2 f (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)
+    inst2_shiftBy]
+  exact inst2_offB_pair f _ _ _
 
 /-! ## Small facts -/
 

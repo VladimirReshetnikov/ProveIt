@@ -70,9 +70,9 @@ theorem block (M d' p : PTm n) :
       A f M (succ d') p := by
     refine sum_congr_bounded _ _ _ _ M (.allI (.impI ?_))
     have sh : Syn.shift (succ d') = succ (Syn.shift d') := by simp [Syn.shift]
-    simp only [inst2_offB, shift_pairT, sh]
-    exact (congrInst2 (gB f) ((congrAdd (fst_pair _ _) (.eqRefl _)).eqTrans (add_comm _ _)) (snd_pair _ _)).eqTrans
-      (g_period f _ _ _)
+    simp only [shift_pairT, sh]
+    exact (inst2_offB_pair (gB f) _ _ _).eqTrans
+      ((congrInst2 (gB f) (add_comm _ _) (.eqRefl _)).eqTrans (g_period f _ _ _))
   refine (congrAp2 (sumF (gB f)) (add_comm M (succ d')) (.eqRefl _)).eqTrans ((sum_split _ _ _ _).eqTrans ?_)
   exact (congrAdd (.eqRefl _) tail).eqTrans (add_comm _ _)
 

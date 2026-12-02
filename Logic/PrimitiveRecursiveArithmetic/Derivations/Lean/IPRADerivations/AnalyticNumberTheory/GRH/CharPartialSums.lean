@@ -90,9 +90,8 @@ theorem perB_at (χ : PTm 2) (i q t : PTm k) :
 
 /-- Reading a body on a window with offset `s`. -/
 theorem offB_at (f : PTm 2) (i s t : PTm k) :
-    Γ ⊢[PRAAx] inst2 (offB f) i (pairT s t) ≐ inst2 f (s + i) t := by
-  rw [inst2_offB]
-  exact congrInst2 f (congrAdd (fst_pair _ _) (.eqRefl i)) (snd_pair _ _)
+    Γ ⊢[PRAAx] inst2 (offB f) i (pairT s t) ≐ inst2 f (s + i) t :=
+  inst2_offB_pair f i s t
 
 /-- The tail reading: `offB (perB χ) (n, ⟨A, ⟨q, t⟩⟩) = χ((A + n) mod q, t)`. -/
 theorem offPer_at (χ : PTm 2) (i A q t : PTm k) :
