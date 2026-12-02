@@ -52,17 +52,16 @@ theorem inst2_FPB (d x : PTm n) : inst2 FPB d x = (sg d * muP (succ d) d) * quo 
 
 theorem inst2_FNB (d x : PTm n) : inst2 FNB d x = (sg d * muN (succ d) d) * quo x d := by simp [inst2]
 
+private theorem row_cutoff (a b : PTm 2) (d x y : PTm n)
+    (hB : Γ ⊢[PRAAx] Bs b (quo x d) y ≐ quo x d) :
+    Γ ⊢[PRAAx] inst2 (RB a b) d (pairT x y) ≐ (sg d * inst2 a d y) * quo x d :=
+  (RB_at a b d x y).eqTrans (congrMul (.eqRefl _) hB)
+
 theorem rowP (d x y : PTm n) : Γ ⊢[PRAAx] inst2 (RB aPB (bF epsB)) d (pairT x y) ≐ inst2 FPB d x := by
-  have h := RB_at (Γ := Γ) aPB (bF epsB) d x y
-  rw [inst2_aP] at h
-  rw [inst2_FPB]
-  exact h.eqTrans (congrMul (.eqRefl _) (eps_bs _ _))
+  simpa only [inst2_aP, inst2_FPB] using row_cutoff aPB (bF epsB) d x y (eps_bs _ _)
 
 theorem rowN (d x y : PTm n) : Γ ⊢[PRAAx] inst2 (RB aNB (bF epsB)) d (pairT x y) ≐ inst2 FNB d x := by
-  have h := RB_at (Γ := Γ) aNB (bF epsB) d x y
-  rw [inst2_aN] at h
-  rw [inst2_FNB]
-  exact h.eqTrans (congrMul (.eqRefl _) (eps_bs _ _))
+  simpa only [inst2_aN, inst2_FNB] using row_cutoff aNB (bF epsB) d x y (eps_bs _ _)
 
 theorem sumP (x y : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (RB aPB (bF epsB))) (succ x) (pairT x y) ≐ ap2 (sumF FPB) (succ x) x :=
@@ -101,17 +100,16 @@ theorem B_one (m y : PTm n) : Γ ⊢[PRAAx] Bs (one : PTm 2) m y ≐ m := by
   rw [inst2_bS, inst2_oneB, inst2_oneB]
   exact .eqRefl _
 
+/-- Evaluate a divisor row when its second weight is constant one. -/
+theorem row_one_at (w : PTm 2) (d x y : PTm n) :
+    Γ ⊢[PRAAx] inst2 (RB w one) d (pairT x y) ≐ (sg d * inst2 w d y) * quo x d :=
+  row_cutoff w one d x y (B_one _ _)
+
 theorem rowP1 (d x y : PTm n) : Γ ⊢[PRAAx] inst2 (RB aPB one) d (pairT x y) ≐ inst2 FPB d x := by
-  have h := RB_at (Γ := Γ) aPB (one : PTm 2) d x y
-  rw [inst2_aP] at h
-  rw [inst2_FPB]
-  exact h.eqTrans (congrMul (.eqRefl _) (B_one _ _))
+  simpa only [inst2_aP, inst2_FPB] using row_one_at aPB d x y
 
 theorem rowN1 (d x y : PTm n) : Γ ⊢[PRAAx] inst2 (RB aNB one) d (pairT x y) ≐ inst2 FNB d x := by
-  have h := RB_at (Γ := Γ) aNB (one : PTm 2) d x y
-  rw [inst2_aN] at h
-  rw [inst2_FNB]
-  exact h.eqTrans (congrMul (.eqRefl _) (B_one _ _))
+  simpa only [inst2_aN, inst2_FNB] using row_one_at aNB d x y
 
 theorem sumP1 (x y : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (RB aPB one)) (succ x) (pairT x y) ≐ ap2 (sumF FPB) (succ x) x :=
@@ -125,43 +123,50 @@ theorem sumN1 (x y : PTm n) :
 abbrev MP (m : PTm n) : PTm n := Bs aPB m zero
 abbrev MN (m : PTm n) : PTm n := Bs aNB m zero
 
+/-- Guarded floor-quotient read of the summatory function of `b`. -/
+abbrev GB (b : PTm 2) : PTm 2 := sg (var 0) * ap2 (sumF (bS b)) (quo (var 1) (var 0)) zero
+
 /-- `[a ≥ 1] M⁺(⌊x/a⌋)`, over `0 = a`, `1 = x`. -/
-abbrev GPB : PTm 2 := sg (var 0) * ap2 (sumF (bS aPB)) (quo (var 1) (var 0)) zero
+abbrev GPB : PTm 2 := GB aPB
 
 /-- `[a ≥ 1] M⁻(⌊x/a⌋)`. -/
-abbrev GNB : PTm 2 := sg (var 0) * ap2 (sumF (bS aNB)) (quo (var 1) (var 0)) zero
+abbrev GNB : PTm 2 := GB aNB
 
-theorem inst2_GPB (a x : PTm n) : inst2 GPB a x = sg a * MP (quo x a) := by simp [inst2]
+theorem inst2_GB (b : PTm 2) (a x : PTm n) :
+    inst2 (GB b) a x = sg a * Bs b (quo x a) zero := by simp [inst2]
 
-theorem inst2_GNB (a x : PTm n) : inst2 GNB a x = sg a * MN (quo x a) := by simp [inst2]
+theorem inst2_GPB (a x : PTm n) : inst2 GPB a x = sg a * MP (quo x a) := inst2_GB aPB a x
+
+theorem inst2_GNB (a x : PTm n) : inst2 GNB a x = sg a * MN (quo x a) := inst2_GB aNB a x
 
 alias mul_one1 := Common.mul_one_right
 
-theorem colP (a x : PTm n) : Γ ⊢[PRAAx] inst2 (RB (one : PTm 2) aPB) a (pairT x zero) ≐ inst2 GPB a x := by
-  have h := RB_at (Γ := Γ) (one : PTm 2) aPB a x zero
+private theorem colG (b : PTm 2) (a x : PTm n) :
+    Γ ⊢[PRAAx] inst2 (RB (one : PTm 2) b) a (pairT x zero) ≐ inst2 (GB b) a x := by
+  have h := RB_at (Γ := Γ) (one : PTm 2) b a x zero
   rw [inst2_oneB] at h
-  rw [inst2_GPB]
+  rw [inst2_GB]
   exact h.eqTrans (congrMul (mul_one1 _) (.eqRefl _))
 
-theorem colN (a x : PTm n) : Γ ⊢[PRAAx] inst2 (RB (one : PTm 2) aNB) a (pairT x zero) ≐ inst2 GNB a x := by
-  have h := RB_at (Γ := Γ) (one : PTm 2) aNB a x zero
-  rw [inst2_oneB] at h
-  rw [inst2_GNB]
-  exact h.eqTrans (congrMul (mul_one1 _) (.eqRefl _))
+theorem colP (a x : PTm n) : Γ ⊢[PRAAx] inst2 (RB (one : PTm 2) aPB) a (pairT x zero) ≐ inst2 GPB a x :=
+  colG aPB a x
+
+theorem colN (a x : PTm n) : Γ ⊢[PRAAx] inst2 (RB (one : PTm 2) aNB) a (pairT x zero) ≐ inst2 GNB a x :=
+  colG aNB a x
+
+private theorem csumG (b : PTm 2) (x : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (RB (one : PTm 2) b)) (succ x) (pairT x zero) ≐ ap2 (sumF (GB b)) (succ x) x := by
+  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  rw [show Syn.shift (pairT x (zero : PTm n)) = pairT (Syn.shift x) zero by simp [Syn.shift]]
+  exact colG b _ _
 
 theorem csumP (x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (sumF (RB (one : PTm 2) aPB)) (succ x) (pairT x zero) ≐ ap2 (sumF GPB) (succ x) x := by
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  have sz : Syn.shift (pairT x (zero : PTm n)) = pairT (Syn.shift x) zero := by simp [Syn.shift]
-  rw [sz]
-  exact colP _ _
+    Γ ⊢[PRAAx] ap2 (sumF (RB (one : PTm 2) aPB)) (succ x) (pairT x zero) ≐ ap2 (sumF GPB) (succ x) x :=
+  csumG aPB x
 
 theorem csumN (x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (sumF (RB (one : PTm 2) aNB)) (succ x) (pairT x zero) ≐ ap2 (sumF GNB) (succ x) x := by
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  have sz : Syn.shift (pairT x (zero : PTm n)) = pairT (Syn.shift x) zero := by simp [Syn.shift]
-  rw [sz]
-  exact colN _ _
+    Γ ⊢[PRAAx] ap2 (sumF (RB (one : PTm 2) aNB)) (succ x) (pairT x zero) ≐ ap2 (sumF GNB) (succ x) x :=
+  csumG aNB x
 
 /-- `thm:floor-recurrence`: `∑_{a ≤ x} M⁺(⌊x/a⌋) = [x ≥ 1] + ∑_{a ≤ x} M⁻(⌊x/a⌋)`. -/
 theorem mertens_floor (x : PTm n) :

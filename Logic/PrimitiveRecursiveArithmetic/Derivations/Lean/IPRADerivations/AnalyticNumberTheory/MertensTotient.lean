@@ -32,7 +32,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (dpB inst2_dp sum_phi_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv cv_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (RB RB_at Bs bS inst2_bS conv_summatory)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusSummatory (bF gS inst2_gS mobius_summatory)
-open LeanProofs.IPRA.AnalyticNumberTheory.MobiusFloor (MP MN inst2_oneB B_one)
+open LeanProofs.IPRA.AnalyticNumberTheory.MobiusFloor (MP MN row_one_at)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -45,9 +45,7 @@ theorem weighted_floor (w b : PTm 2) (x y : PTm n) :
   (conv_summatory w b x y).eqSymm
 
 /-- The term of the floor sum: `[d ≥ 1] w(d) ⌊x/d⌋`. -/
-theorem floor_term (w : PTm 2) (d x y : PTm n) :
-    Γ ⊢[PRAAx] inst2 (RB w one) d (pairT x y) ≐ (sg d * inst2 w d y) * quo x d :=
-  (RB_at w one d x y).eqTrans (congrMul (.eqRefl _) (B_one _ _))
+alias floor_term := row_one_at
 
 /-- `∑_{n ≤ x} (w * 𝟏)(n) = ∑_{d ≤ x} [d ≥ 1] w(d) ⌊x/d⌋`, the right side with the terms `floor_term`. -/
 theorem floor_summatory (w : PTm 2) (x y : PTm n) :

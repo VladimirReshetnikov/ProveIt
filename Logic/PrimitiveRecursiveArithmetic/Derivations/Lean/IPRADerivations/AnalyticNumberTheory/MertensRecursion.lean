@@ -20,7 +20,8 @@ With `M = M⁺ − M⁻` (`MobiusFloor.MP`, `MN`) and the sums over `2 ≤ a ≤
 namespace LeanProofs.IPRA.AnalyticNumberTheory.MertensRecursion
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.MobiusFloor (MP MN GPB GNB inst2_GPB inst2_GNB mertens_floor)
+open LeanProofs.IPRA.AnalyticNumberTheory.MobiusFloor (MP MN GB GPB GNB inst2_GB mertens_floor)
+open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (Bs)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -29,41 +30,48 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem head2 (G : PTm 2) (x : PTm n) : Γ ⊢[PRAAx] ap2 (sumF G) two x ≐ inst2 G zero x + inst2 G one x :=
   sum_two_terms G x
 
-theorem gP_zero (x : PTm n) : Γ ⊢[PRAAx] inst2 GPB zero x ≐ zero := by
-  rw [inst2_GPB]; exact zero_mul_l sg_zero _
+private theorem g_zero (b : PTm 2) (x : PTm n) : Γ ⊢[PRAAx] inst2 (GB b) zero x ≐ zero := by
+  rw [inst2_GB]
+  exact zero_mul_l sg_zero _
 
-theorem gN_zero (x : PTm n) : Γ ⊢[PRAAx] inst2 GNB zero x ≐ zero := by
-  rw [inst2_GNB]; exact zero_mul_l sg_zero _
+private theorem g_one (b : PTm 2) (x : PTm n) : Γ ⊢[PRAAx] inst2 (GB b) one x ≐ Bs b x zero := by
+  rw [inst2_GB]
+  exact (congrMul (sg_succ zero) (congrAp2 _ (RSA.quo_one x) (.eqRefl _))).eqTrans (one_mul _)
 
-theorem gP_one (x : PTm n) : Γ ⊢[PRAAx] inst2 GPB one x ≐ MP x := by
-  rw [inst2_GPB]
-  have s1 : Γ ⊢[PRAAx] sg (one : PTm n) ≐ one := sg_succ _
-  exact (congrMul s1 (congrAp2 _ (RSA.quo_one x) (.eqRefl _))).eqTrans (one_mul _)
+theorem gP_zero (x : PTm n) : Γ ⊢[PRAAx] inst2 GPB zero x ≐ zero := g_zero aPB x
 
-theorem gN_one (x : PTm n) : Γ ⊢[PRAAx] inst2 GNB one x ≐ MN x := by
-  rw [inst2_GNB]
-  have s1 : Γ ⊢[PRAAx] sg (one : PTm n) ≐ one := sg_succ _
-  exact (congrMul s1 (congrAp2 _ (RSA.quo_one x) (.eqRefl _))).eqTrans (one_mul _)
+theorem gN_zero (x : PTm n) : Γ ⊢[PRAAx] inst2 GNB zero x ≐ zero := g_zero aNB x
+
+theorem gP_one (x : PTm n) : Γ ⊢[PRAAx] inst2 GPB one x ≐ MP x := g_one aPB x
+
+theorem gN_one (x : PTm n) : Γ ⊢[PRAAx] inst2 GNB one x ≐ MN x := g_one aNB x
 
 theorem succ_split {x : PTm n} (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) : Γ ⊢[PRAAx] succ x ≐ two + pred x := by
   ipra_lc natEq hx
+
+/-- Split off the terms at indices zero and one from a sum through `t ≥ 1`. -/
+theorem peel_head (f : PTm 2) {t x : PTm n} (ht : Γ ⊢[PRAAx] t ≐ succ (pred t)) :
+    Γ ⊢[PRAAx] ap2 (sumF f) (succ t) x ≐
+      (inst2 f zero x + inst2 f one x) + ap2 (sumF (offB f)) (pred t) (pairT two x) :=
+  (congrAp2 _ (succ_split ht) (.eqRefl _)).eqTrans
+    ((sum_split f two (pred t) x).eqTrans (congrAdd (head2 f x) (.eqRefl _)))
 
 /-- `∑_{a ≤ x} G(a) = (G(0) + G(1)) + ∑_{2 ≤ a ≤ x} G(a)` for `x ≥ 1`. -/
 theorem peel (G : PTm 2) {x : PTm n} (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) :
     Γ ⊢[PRAAx] ap2 (sumF G) (succ x) x ≐
       (inst2 G zero x + inst2 G one x) + ap2 (sumF (offB G)) (pred x) (pairT two x) :=
-  (congrAp2 _ (succ_split hx) (.eqRefl _)).eqTrans
-    ((sum_split G two (pred x) x).eqTrans (congrAdd (head2 G x) (.eqRefl _)))
+  peel_head G hx
+
+private theorem peel_G (b : PTm 2) {x : PTm n} (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) :
+    Γ ⊢[PRAAx] ap2 (sumF (GB b)) (succ x) x ≐
+      Bs b x zero + ap2 (sumF (offB (GB b))) (pred x) (pairT two x) :=
+  (peel_head (GB b) hx).eqTrans (congrAdd ((congrAdd (g_zero b x) (g_one b x)).eqTrans (zero_add _)) (.eqRefl _))
 
 /-- **`thm:floor-recurrence`, second identity**: for `x ≥ 1`,
 `M⁺(x) + ∑_{2 ≤ a ≤ x} M⁺(⌊x/a⌋) = 1 + (M⁻(x) + ∑_{2 ≤ a ≤ x} M⁻(⌊x/a⌋))`. -/
 theorem mertens_recursion {x : PTm n} (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) :
     Γ ⊢[PRAAx] MP x + ap2 (sumF (offB GPB)) (pred x) (pairT two x) ≐
-      one + (MN x + ap2 (sumF (offB GNB)) (pred x) (pairT two x)) := by
-  have eP : Γ ⊢[PRAAx] ap2 (sumF GPB) (succ x) x ≐ MP x + ap2 (sumF (offB GPB)) (pred x) (pairT two x) :=
-    (peel GPB hx).eqTrans (congrAdd ((congrAdd (gP_zero x) (gP_one x)).eqTrans (zero_add _)) (.eqRefl _))
-  have eN : Γ ⊢[PRAAx] ap2 (sumF GNB) (succ x) x ≐ MN x + ap2 (sumF (offB GNB)) (pred x) (pairT two x) :=
-    (peel GNB hx).eqTrans (congrAdd ((congrAdd (gN_zero x) (gN_one x)).eqTrans (zero_add _)) (.eqRefl _))
-  exact eP.eqSymm.eqTrans ((mertens_floor x).eqTrans (congrAdd (sg_pos hx) eN))
+      one + (MN x + ap2 (sumF (offB GNB)) (pred x) (pairT two x)) :=
+  (peel_G aPB hx).eqSymm.eqTrans ((mertens_floor x).eqTrans (congrAdd (sg_pos hx) (peel_G aNB hx)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.MertensRecursion
