@@ -41,12 +41,12 @@ theorem same_up {e e' N3 D3 Nr Dr Nr' Dr' a b' P P' D : PTm n} (hP : Γ ⊢[PRAA
     (p : Γ ⊢[PRAAx] le (Nr' * Dr * (a * (b' * P'))) (Nr * Dr' * (a * (b' * P')) + D * P * Dr * Dr')) :
     Γ ⊢[PRAAx] le ((e' * N3 * Dr' + Nr' * D3) * (D3 * Dr) * (a * b'))
       ((e * N3 * Dr + Nr * D3) * (D3 * Dr') * (a * b') + D * (D3 * Dr) * (D3 * Dr')) := by
-  have e1 := natEq e1
-  have e2 := natEq e2
-  have c : Γ ⊢[PRAAx] le (P * ((e' * N3 * Dr' + Nr' * D3) * (D3 * Dr) * (a * b')))
-      (P * ((e * N3 * Dr + Nr * D3) * (D3 * Dr') * (a * b') + D * (D3 * Dr) * (D3 * Dr'))) := by
-    ipra_le 𝔞 (D3 * D3) * sl p with ((-𝔞 D3 * 𝔞 Dr * 𝔞 Dr' * 𝔞 N3 * 𝔞 P * 𝔞 a * 𝔞 b')) * e1 + (((𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Nr' * 𝔞 a * 𝔞 b') + (-(𝔞 D3) ^ 2 * 𝔞 Dr' * 𝔞 Nr * 𝔞 a * 𝔞 b')) * e2
-  exact mul_le_cancel_at hP c
+  have eqExponent := natEq e1
+  have eqPower := natEq e2
+  refine mul_le_cancel_at hP ?_
+  ipra_le 𝔞 (D3 * D3) * sl p using
+    rw [eqExponent, eqPower]
+    ring
 
 theorem same_low {e e' N3 D3 Nr Dr Nr' Dr' a b a' b' P P' D G : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P))
     (e1 : Γ ⊢[PRAAx] e' ≐ e) (e2 : Γ ⊢[PRAAx] P' ≐ P)
@@ -55,15 +55,23 @@ theorem same_low {e e' N3 D3 Nr Dr Nr' Dr' a b a' b' P P' D G : PTm n} (hP : Γ 
     Γ ⊢[PRAAx] le ((e * N3 * Dr + Nr * D3) * (D3 * Dr') * ((a' * b) * (a * b' * G)) +
         D * (D3 * Dr) * (D3 * Dr') * (a * b' * G))
       ((e' * N3 * Dr' + Nr' * D3) * (D3 * Dr) * ((a' * b) * (a * b' * G)) + D * (D3 * Dr) * (D3 * Dr') * (a' * b)) := by
-  have e1 := natEq e1
-  have e2 := natEq e2
-  have c : Γ ⊢[PRAAx] le (P * P * ((e * N3 * Dr + Nr * D3) * (D3 * Dr') * ((a' * b) * (a * b' * G)) +
-        D * (D3 * Dr) * (D3 * Dr') * (a * b' * G)))
-      (P * P * ((e' * N3 * Dr' + Nr' * D3) * (D3 * Dr) * ((a' * b) * (a * b' * G)) +
-        D * (D3 * Dr) * (D3 * Dr') * (a' * b))) := by
-    ipra_le 𝔞 (D3 * D3) * sl p with ((𝔞 D3 * 𝔞 Dr * 𝔞 Dr' * 𝔞 G * 𝔞 N3 * (𝔞 P) ^ 2 * 𝔞 a * 𝔞 a' * 𝔞 b * 𝔞 b')) * e1 + ((𝔞 D * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 G * 𝔞 P * 𝔞 a * 𝔞 b') + (-(𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 G * 𝔞 Nr' * 𝔞 P * 𝔞 a * 𝔞 a' * 𝔞 b * 𝔞 b') + ((𝔞 D3) ^ 2 * 𝔞 Dr' * 𝔞 G * 𝔞 Nr * 𝔞 P * 𝔞 a * 𝔞 a' * 𝔞 b * 𝔞 b')) * e2
-  have hPP := pos_mul hP hP
-  exact mul_le_cancel_at hPP c
+  have eqExponent := natEq e1
+  have eqPower := natEq e2
+  refine mul_le_cancel_at (pos_mul hP hP) ?_
+  ipra_le 𝔞 (D3 * D3) * sl p using
+    rw [eqExponent, eqPower]
+    ring
+
+/-- After scaling to the common binade, the cross gap includes the product of the two split gaps. -/
+private theorem boundary_gap {a b a' b' P P' D Dy1 Dy2 : PTm n}
+    (e2 : Γ ⊢[PRAAx] P' ≐ two * P) (eD : Γ ⊢[PRAAx] a' * b ≐ a * b' + D)
+    (h1 : Γ ⊢[PRAAx] two * (b * P) ≐ a + Dy1)
+    (h2 : Γ ⊢[PRAAx] a' * one ≐ one * (b' * P') + Dy2) :
+    Γ ⊢[PRAAx] (D * P' ≐ Dy1 * (b' * P') + Dy2 * a + Dy1 * Dy2) ⋏
+      (Dy1 * a' + Dy2 * (two * (b * P)) ≐ D * P' + Dy1 * Dy2) := by
+  have gap : Γ ⊢[PRAAx] D * P' ≐ Dy1 * (b' * P') + Dy2 * a + Dy1 * Dy2 := by
+    ipra_lc -(𝔞 P') * natEq eD + 𝔞 (a' * b) * natEq e2 + 𝔞 a' * natEq h1 + 𝔞 (a + Dy1) * natEq h2
+  exact .andI gap (by ipra_lc 𝔞 Dy1 * natEq h2 + 𝔞 Dy2 * natEq h1 - natEq gap)
 
 theorem adj_up {e e' N3 D3 Nr Dr Nr' Dr' N0 D0 a b a' b' P P' D Dy1 Dy2 : PTm n}
     (hM : Γ ⊢[PRAAx] D0 * (b' * P') ≐ succ (pred (D0 * (b' * P'))))
@@ -74,17 +82,14 @@ theorem adj_up {e e' N3 D3 Nr Dr Nr' Dr' N0 D0 a b a' b' P P' D Dy1 Dy2 : PTm n}
     (p2 : Γ ⊢[PRAAx] le (Nr' * D0 * (one * (b' * P'))) (N0 * Dr' * (one * (b' * P')) + Dy2 * D0 * Dr')) :
     Γ ⊢[PRAAx] le ((e' * N3 * Dr' + Nr' * D3) * (D3 * Dr) * (a * b'))
       ((e * N3 * Dr + Nr * D3) * (D3 * Dr') * (a * b') + D * (D3 * Dr) * (D3 * Dr')) := by
-  have e1 := natEq e1
-  have e0 := natEq e0
-  have e2 := natEq e2
-  have eD := natEq eD
-  have h1 := natEq h1
-  have h2 := natEq h2
-  have c : Γ ⊢[PRAAx] le (D0 * (b' * P') * ((e' * N3 * Dr' + Nr' * D3) * (D3 * Dr) * (a * b')))
-      (D0 * (b' * P') * ((e * N3 * Dr + Nr * D3) * (D3 * Dr') * (a * b') + D * (D3 * Dr) * (D3 * Dr'))) := by
-    ipra_le 𝔞 (D3 * Dr' * b' * D0 * (b' * P')) * sl p1 + 𝔞 (D3 * D3 * Dr * a * b') * sl p2 +
-      𝔞 (D3 * D3 * Dr * Dr' * D0 * b' * Dy1 * Dy2) with ((-𝔞 D0 * 𝔞 D3 * 𝔞 Dr * 𝔞 Dr' * 𝔞 N3 * 𝔞 P' * 𝔞 a * (𝔞 b') ^ 2)) * e1 + ((-(𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 P' * 𝔞 a * (𝔞 b') ^ 2)) * e0 + ((𝔞 D * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 b') + (-𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 Dy1 * (𝔞 b') ^ 2) + (2 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 P * 𝔞 b * (𝔞 b') ^ 2)) * e2 + ((-2 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 P * 𝔞 b')) * eD + ((𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 Dy2 * 𝔞 b') + (2 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 P * (𝔞 b') ^ 2)) * h1 + ((2 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 P * 𝔞 b * 𝔞 b')) * h2
-  exact mul_le_cancel_at hM c
+  let V := b' * P'
+  let H := D3 * D3 * Dr * Dr'
+  have gap := natEq (Prf.andE₁ (boundary_gap e2 eD h1 h2))
+  refine mul_le_cancel_at hM ?_
+  ipra_le 𝔞 (D3 * Dr' * b' * D0 * V) * sl p1 + 𝔞 (D3 * D3 * Dr * a * b') * sl p2 +
+    𝔞 (H * D0 * b' * Dy1 * Dy2) using
+    ipra_lc [V, H] -𝔞 (D0 * V * D3 * Dr * Dr' * N3 * (a * b')) * natEq e1 -
+      𝔞 (H * (a * b') * V) * natEq e0 + 𝔞 (H * D0 * b') * gap
 
 theorem adj_low {e e' N3 D3 Nr Dr Nr' Dr' N0 D0 a b a' b' P P' D Dy1 Dy2 G : PTm n}
     (hM : Γ ⊢[PRAAx] two * (b * P) * (b' * P') * D0 ≐ succ (pred (two * (b * P) * (b' * P') * D0)))
@@ -98,20 +103,21 @@ theorem adj_low {e e' N3 D3 Nr Dr Nr' Dr' N0 D0 a b a' b' P P' D Dy1 Dy2 G : PTm
     Γ ⊢[PRAAx] le ((e * N3 * Dr + Nr * D3) * (D3 * Dr') * ((a' * b) * (a * b' * G)) +
         D * (D3 * Dr) * (D3 * Dr') * (a * b' * G))
       ((e' * N3 * Dr' + Nr' * D3) * (D3 * Dr) * ((a' * b) * (a * b' * G)) + D * (D3 * Dr) * (D3 * Dr') * (a' * b)) := by
-  have e1 := natEq e1
-  have e0 := natEq e0
-  have e2 := natEq e2
-  have eD := natEq eD
-  have h1 := natEq h1
-  have h2 := natEq h2
-  have c : Γ ⊢[PRAAx] le (two * (b * P) * (b' * P') * D0 * ((e * N3 * Dr + Nr * D3) * (D3 * Dr') *
-        ((a' * b) * (a * b' * G)) + D * (D3 * Dr) * (D3 * Dr') * (a * b' * G)))
-      (two * (b * P) * (b' * P') * D0 * ((e' * N3 * Dr' + Nr' * D3) * (D3 * Dr) * ((a' * b) * (a * b' * G)) +
-        D * (D3 * Dr) * (D3 * Dr') * (a' * b))) := by
-    ipra_le 𝔞 (D3 * Dr' * a' * b * b' * (b' * P') * D0) * sl q1 + 𝔞 (D3 * D3 * Dr * b * a * b' * two * (b * P)) * sl q2 +
-      𝔞 (D3 * D3 * Dr * Dr' * b * a * b' * G * (b' * P') * D0 * Dy1 * Dy2) +
-      𝔞 (D3 * D3 * Dr * Dr' * a' * b * b' * two * (b * P) * D0 * Dy1 * Dy2) with ((2 * 𝔞 D0 * 𝔞 D3 * 𝔞 Dr * 𝔞 Dr' * 𝔞 G * 𝔞 N3 * 𝔞 P * 𝔞 P' * 𝔞 a * 𝔞 a' * (𝔞 b) ^ 2 * (𝔞 b') ^ 2)) * e1 + ((2 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 G * 𝔞 P * 𝔞 P' * 𝔞 a * 𝔞 a' * (𝔞 b) ^ 2 * (𝔞 b') ^ 2)) * e0 + ((-2 * 𝔞 D * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 G * 𝔞 P * 𝔞 a * 𝔞 b * (𝔞 b') ^ 2) + (2 * 𝔞 D * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 P * 𝔞 a' * (𝔞 b) ^ 2 * 𝔞 b') + (-𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 Dy1 * 𝔞 Dy2 * 𝔞 G * 𝔞 a * 𝔞 b * (𝔞 b') ^ 2) + (𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 Dy1 * 𝔞 G * 𝔞 a * 𝔞 a' * 𝔞 b * (𝔞 b') ^ 2) + (-2 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 Dy1 * 𝔞 P * 𝔞 a' * (𝔞 b) ^ 2 * (𝔞 b') ^ 2) + (2 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 Dy2 * 𝔞 G * 𝔞 P * 𝔞 a * (𝔞 b) ^ 2 * (𝔞 b') ^ 2) + (-2 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 G * 𝔞 P * (𝔞 a) ^ 2 * 𝔞 b * (𝔞 b') ^ 3) + (4 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * (𝔞 P) ^ 2 * 𝔞 a' * (𝔞 b) ^ 3 * (𝔞 b') ^ 2)) * e2 + ((4 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 G * (𝔞 P) ^ 2 * 𝔞 a * 𝔞 b * (𝔞 b') ^ 2) + (-4 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * (𝔞 P) ^ 2 * 𝔞 a' * (𝔞 b) ^ 2 * 𝔞 b')) * eD + ((2 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 Dy2 * 𝔞 G * 𝔞 P * 𝔞 a * 𝔞 b * (𝔞 b') ^ 2) + (2 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 Dy2 * 𝔞 P * 𝔞 a' * (𝔞 b) ^ 2 * 𝔞 b') + (-2 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 G * 𝔞 P * 𝔞 a * 𝔞 a' * 𝔞 b * (𝔞 b') ^ 2) + (4 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * (𝔞 P) ^ 2 * 𝔞 a' * (𝔞 b) ^ 2 * (𝔞 b') ^ 2)) * h1 + ((-2 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * 𝔞 G * 𝔞 P * (𝔞 a) ^ 2 * 𝔞 b * (𝔞 b') ^ 2) + (4 * 𝔞 D0 * (𝔞 D3) ^ 2 * 𝔞 Dr * 𝔞 Dr' * (𝔞 P) ^ 2 * 𝔞 a' * (𝔞 b) ^ 3 * 𝔞 b')) * h2
-  exact mul_le_cancel_at hM c
+  let U := two * (b * P)
+  let V := b' * P'
+  let H := D3 * D3 * Dr * Dr'
+  let X := a' * b
+  let Y := a * b'
+  have gaps := boundary_gap e2 eD h1 h2
+  have upperGap := natEq (Prf.andE₁ gaps)
+  have lowerGap := natEq (Prf.andE₂ gaps)
+  refine mul_le_cancel_at hM ?_
+  ipra_le 𝔞 (D3 * Dr' * X * b' * V * D0) * sl q1 + 𝔞 (D3 * D3 * Dr * b * Y * U) * sl q2 +
+    𝔞 (H * D0 * b * Y * G * V * Dy1 * Dy2) + 𝔞 (H * D0 * X * b' * U * Dy1 * Dy2) using
+    ipra_lc [U, V, H, X, Y] 𝔞 (U * V * D0 * D3 * Dr * Dr' * N3 * X * Y * G) * natEq e1 +
+      𝔞 (H * X * Y * G * U * V) * natEq e0 +
+      𝔞 (H * D0 * X * U * b') * upperGap +
+      𝔞 (H * D0 * b * Y * V * G) * (lowerGap + 𝔞 D * natEq e2)
 
 /-! ## Binary exponents of nearby arguments -/
 
