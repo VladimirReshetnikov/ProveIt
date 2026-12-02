@@ -37,10 +37,8 @@ variable {k : Nat} {Γ : List (Fm PTm k)}
 /-! ## The packet remainder is below the modulus and is the library's -/
 
 theorem pmod_eq_rem (x p : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) :
-    Γ ⊢[PRAAx] pmod x p ≐ rem x p := by
-  have hpp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le hp
-  exact (pmod_congr (.eqRefl x) hpp).eqTrans
-    ((mod_eq x (pred p)).eqTrans (congrAp2 remF (.eqRefl _) hpp.eqSymm))
+    Γ ⊢[PRAAx] pmod x p ≐ rem x p :=
+  mod_eq_at x (Common.pos_of_one_le hp)
 
 theorem rem_lt (x p : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) : Γ ⊢[PRAAx] lt (rem x p) p :=
   Prf.andE₂ (div_mod_at (x := x) (Common.pos_of_one_le hp))

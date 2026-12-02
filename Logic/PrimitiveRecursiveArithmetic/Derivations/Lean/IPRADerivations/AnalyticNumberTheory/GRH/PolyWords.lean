@@ -77,15 +77,9 @@ abbrev coef (p w j : PTm k) : PTm k := rem (quo w (pw p j)) p
 
 /-- The packet's digit is `coef` at every base `p ≥ 1`. -/
 theorem digit_lib (p w j : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) :
-    Γ ⊢[PRAAx] pmod (ap2 quotientR w (pw p j)) p ≐ coef p w j := by
-  have hP : Γ ⊢[PRAAx] pw p j ≐ succ (pred (pw p j)) := Common.pos_of_one_le (pw_one_le hp j)
-  have hpp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le hp
-  have q1 : Γ ⊢[PRAAx] ap2 quotientR w (pw p j) ≐ quo w (pw p j) :=
-    (congrAp2 quotientR (.eqRefl _) hP).eqTrans
-      ((quotient_eq w (pred (pw p j))).eqTrans (congrAp2 quoF (.eqRefl _) hP.eqSymm))
-  refine (pmod_congr q1 (.eqRefl p)).eqTrans ?_
-  exact (pmod_congr (.eqRefl _) hpp).eqTrans
-    ((mod_eq (quo w (pw p j)) (pred p)).eqTrans (congrAp2 remF (.eqRefl _) hpp.eqSymm))
+    Γ ⊢[PRAAx] pmod (ap2 quotientR w (pw p j)) p ≐ coef p w j :=
+  (mod_eq_at _ (Common.pos_of_one_le hp)).eqTrans
+    (congrAp2 remF (quotient_eq_at w (Common.pos_of_one_le (pw_one_le hp j))) (.eqRefl _))
 
 /-- Below the degree, `monicAt` is `coef`. -/
 theorem monic_coef {p d w j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (h : Γ ⊢[PRAAx] lt j d) :

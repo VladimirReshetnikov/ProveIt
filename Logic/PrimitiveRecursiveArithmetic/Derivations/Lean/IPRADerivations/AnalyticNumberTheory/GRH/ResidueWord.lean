@@ -47,30 +47,29 @@ theorem pmod_of_zero {x y : PTm k} (hx : Γ ⊢[PRAAx] x ≐ zero) : Γ ⊢[PRAA
 theorem pquo_zero_left (b : PTm k) : Γ ⊢[PRAAx] ap2 quotientR zero b ≐ zero := by
   refine .orE (zero_or_succ b) ?_ ?_
   · exact (congrAp2 quotientR (.eqRefl _) Prf.hyp0).eqTrans (quotient_zero zero)
-  · exact (congrAp2 quotientR (.eqRefl _) Prf.hyp0).eqTrans ((quotient_eq zero _).eqTrans (quo_zero _))
+  · exact (quotient_eq_at zero Prf.hyp0).eqTrans (quo_zero _)
 
 theorem pmod_of_lt {x y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) (h : Γ ⊢[PRAAx] lt x y) :
-    Γ ⊢[PRAAx] pmod x y ≐ x := by
-  have hy' : Γ ⊢[PRAAx] y ≐ succ (pred y) := Common.pos_of_one_le hy
-  exact (pmod_congr (.eqRefl x) hy').eqTrans ((mod_eq x (pred y)).eqTrans
-    (Prf.andE₂ (Division.div_mod_of_lt (.eqRefl _) (lt_congr (.eqRefl _) hy' h))))
+    Γ ⊢[PRAAx] pmod x y ≐ x :=
+  (mod_eq_at x (Common.pos_of_one_le hy)).eqTrans
+    (Prf.andE₂ (Division.div_mod_of_lt (Common.pos_of_one_le hy) h))
 
 theorem pquo_of_lt {x y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) (h : Γ ⊢[PRAAx] lt x y) :
-    Γ ⊢[PRAAx] ap2 quotientR x y ≐ zero := by
-  have hy' : Γ ⊢[PRAAx] y ≐ succ (pred y) := Common.pos_of_one_le hy
-  exact (congrAp2 quotientR (.eqRefl _) hy').eqTrans ((quotient_eq x (pred y)).eqTrans
-    (Prf.andE₁ (Division.div_mod_of_lt (.eqRefl _) (lt_congr (.eqRefl _) hy' h))))
+    Γ ⊢[PRAAx] ap2 quotientR x y ≐ zero :=
+  (quotient_eq_at x (Common.pos_of_one_le hy)).eqTrans
+    (Prf.andE₁ (Division.div_mod_of_lt (Common.pos_of_one_le hy) h))
 
-theorem pmod_self {y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) : Γ ⊢[PRAAx] pmod y y ≐ zero := by
-  have hy' : Γ ⊢[PRAAx] y ≐ succ (pred y) := Common.pos_of_one_le hy
-  have e : Γ ⊢[PRAAx] succ (pred y) ≐ succ (pred y) * succ zero + zero := by ipra_ring
-  exact (pmod_congr hy' hy').eqTrans ((mod_eq (succ (pred y)) (pred y)).eqTrans
-    (Prf.andE₂ (div_mod_unique_at (.eqRefl _) e (zero_lt_succ _))))
+/-- Dividing a positive term by itself gives quotient one and remainder zero. -/
+private theorem div_mod_self_at {y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) :
+    Γ ⊢[PRAAx] (quo y y ≐ succ zero) ⋏ (rem y y ≐ zero) :=
+  div_mod_unique_at (Common.pos_of_one_le hy)
+    ((congrAdd (Common.mul_one_right y) (.eqRefl _)).eqTrans (add_zero y)).eqSymm hy
 
-theorem pquo_one_one : Γ ⊢[PRAAx] ap2 quotientR (succ zero : PTm k) (succ zero) ≐ succ zero := by
-  have e : Γ ⊢[PRAAx] (succ zero : PTm k) ≐ succ zero * succ zero + zero := by ipra_ring
-  exact (quotient_eq (succ zero) zero).eqTrans
-    (Prf.andE₁ (div_mod_unique_at (.eqRefl _) e (zero_lt_succ _)))
+theorem pmod_self {y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) : Γ ⊢[PRAAx] pmod y y ≐ zero :=
+  (mod_eq_at y (Common.pos_of_one_le hy)).eqTrans (Prf.andE₂ (div_mod_self_at hy))
+
+theorem pquo_one_one : Γ ⊢[PRAAx] ap2 quotientR (succ zero : PTm k) (succ zero) ≐ succ zero :=
+  (quotient_eq (succ zero) zero).eqTrans (Prf.andE₁ (div_mod_self_at (le_refl _)))
 
 /-- `digitE word base index` reads as `pmod(quotientR(word, base^index), base)`. -/
 theorem readDigit {a b c : E ctx} {w} {x y z : PTm k}

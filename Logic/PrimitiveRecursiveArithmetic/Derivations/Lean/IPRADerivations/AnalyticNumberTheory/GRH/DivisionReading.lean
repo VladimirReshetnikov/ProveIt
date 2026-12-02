@@ -10,8 +10,8 @@ The packet language divides by a bounded search,
 
 and builds `modE` and `digitE` on it; the polynomial words of the factor count (`residueWord`,
 `monicAt`, `productEquals`, `divides`) all go through it. This module proves inside iPRA that, at
-every positive divisor, the compiled quotient is the library's `quo` (`quotient_eq`), and that
-`modE` is the library's `rem` (`mod_eq`). Then every statement of `Core/Division` applies to
+every positive divisor, the compiled quotient is the library's `quo` (`quotient_eq_at`), and
+`modE` is the library's `rem` (`mod_eq_at`). Then every statement of `Core/Division` applies to
 the compiled terms. The proof is one quantifier-free induction on the running maximum, as for
 the binary logarithm (`GRH/LogReading`), with `2^i` replaced by `i·b`. Uniqueness of the quotient
 (`Division.le_quo_of_mul_le`, `Division.quo_lt_of_lt_mul`) identifies the two.
@@ -147,14 +147,25 @@ theorem quotient_eq (a c : PTm k) : Γ ⊢[PRAAx] ap2 quotientR a (succ c) ≐ q
 theorem quotient_zero (a : PTm k) : Γ ⊢[PRAAx] ap2 quotientR a zero ≐ zero :=
   (readQuotient a zero).eqTrans (ite_of_zero (.eqRefl _))
 
+/-- The quotient comparison with a divisor known to be positive. -/
+theorem quotient_eq_at (a : PTm k) {b c : PTm k} (hb : Γ ⊢[PRAAx] b ≐ succ c) :
+    Γ ⊢[PRAAx] ap2 quotientR a b ≐ quo a b :=
+  (congrAp2 quotientR (.eqRefl _) hb).eqTrans
+    ((quotient_eq a c).eqTrans (congrAp2 quoF (.eqRefl _) hb.eqSymm))
+
+/-- The packet remainder agrees with the library remainder at a positive divisor. -/
+theorem mod_eq_at (a : PTm k) {b c : PTm k} (hb : Γ ⊢[PRAAx] b ≐ succ c) :
+    Γ ⊢[PRAAx] monus a (ap2 quotientR a b * b) ≐ rem a b := by
+  have dm := Prf.andE₁ (div_mod_at (x := a) hb)
+  have e : Γ ⊢[PRAAx] a ≐ rem a b + ap2 quotientR a b * b :=
+    dm.eqTrans ((add_comm _ _).eqTrans
+      (congrAdd (.eqRefl _) ((mul_comm _ _).eqTrans (congrMul (quotient_eq_at a hb).eqSymm (.eqRefl _)))))
+  exact (congrMonus e (.eqRefl _)).eqTrans (add_monus _ _)
+
 /-- `a ∸ quo a B · B` is the library's remainder. -/
 theorem mod_eq (a c : PTm k) :
-    Γ ⊢[PRAAx] monus a (ap2 quotientR a (succ c) * succ c) ≐ rem a (succ c) := by
-  have dm := Prf.andE₁ (div_mod_at (Γ := Γ) (x := a) (.eqRefl (succ c)))
-  have e : Γ ⊢[PRAAx] a ≐ rem a (succ c) + ap2 quotientR a (succ c) * succ c :=
-    dm.eqTrans ((add_comm _ _).eqTrans
-      (congrAdd (.eqRefl _) ((mul_comm _ _).eqTrans (congrMul (quotient_eq a c).eqSymm (.eqRefl _)))))
-  exact (congrMonus e (.eqRefl _)).eqTrans (add_monus _ _)
+    Γ ⊢[PRAAx] monus a (ap2 quotientR a (succ c) * succ c) ≐ rem a (succ c) :=
+  mod_eq_at a (.eqRefl (succ c))
 
 /-! ## Readers for `divE` and `modE` -/
 
