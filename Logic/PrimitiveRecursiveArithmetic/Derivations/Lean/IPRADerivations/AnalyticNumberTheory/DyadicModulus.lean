@@ -45,15 +45,10 @@ theorem modulus_exponent (r : PTm n) :
 /-- `8 (r + 1) ≤ k = 8q + ρ` with `ρ < 8` gives `r + 1 ≤ q`. -/
 theorem floor_bound {r q ρ k : PTm n} (hk : Γ ⊢[PRAAx] le (num 8 * succ r) k)
     (hd : Γ ⊢[PRAAx] k ≐ num 8 * q + ρ) (hρ : Γ ⊢[PRAAx] lt ρ (num 8)) : Γ ⊢[PRAAx] le (succ r) q := by
-  refine .orE (lt_or_le q (succ r)) ?_ Prf.hyp0
-  have hk' : (lt q (succ r) :: Γ) ⊢[PRAAx] le (num 8 * succ r) k := hk.wk
-  have hd' : (lt q (succ r) :: Γ) ⊢[PRAAx] k ≐ num 8 * q + ρ := hd.wk
-  have hρ' : (lt q (succ r) :: Γ) ⊢[PRAAx] lt ρ (num 8) := hρ.wk
-  have big : (lt q (succ r) :: Γ) ⊢[PRAAx] le (succ k) (num 8 * succ r) := by
-    refine le_of_eq_add (d := monus (num 8) (succ ρ) + num 8 * monus (succ r) (succ q)) ?_
-    ipra_lc 8 * natEq (eq_add_of_le (Prf.hyp0 : (lt q (succ r) :: Γ) ⊢[PRAAx] le (succ q) (succ r))) - natEq hd' +
-      natEq (eq_add_of_le hρ')
-  exact not_succ_le_self k _ (le_trans big hk')
+  have remainder : Γ ⊢[PRAAx] lt (num 8 * q + ρ) (num 8 * q + num 8) :=
+    le_congr (add_succ _ _) (.eqRefl _) (add_le_add_left (num 8 * q) hρ)
+  have bound := lt_congr hd.eqSymm (mul_succ _ _).eqSymm remainder
+  exact Order.le_of_lt_succ (Order.lt_of_mul_lt_mul_left (lt_of_le_of_lt hk bound))
 
 /-- `r + 1 ≤ q` gives `2 · 2^r ≤ 2^q`. -/
 theorem dyadic_rate {r q : PTm n} (h : Γ ⊢[PRAAx] le (succ r) q) :
