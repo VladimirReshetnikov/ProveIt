@@ -106,7 +106,7 @@ private theorem weight_product (f g : ZB) {a b m N y : PTm n}
     simp only [ZB.toZ_val, natEq (congrInst2 g.pos h (.eqRefl y)), natEq (congrInst2 g.neg h (.eqRefl y))]
   rw [weight_true f g (pos_mul' hm hN) (Prf.andE₁ es), weight_true f g hm ha, weight_true f g hN hb, ge,
     product_law_at hf ha hb, product_law_at hg (complement_divisor hm ha) (complement_divisor hN hb)]
-  ring
+  exact _root_.mul_mul_mul_comm _ _ _ _
 
 private def both (transform : PTm 2 → PTm 2) (w : ZB) : ZB := ⟨transform w.pos, transform w.neg⟩
 

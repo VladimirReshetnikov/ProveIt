@@ -86,8 +86,8 @@ theorem quotient_product {a b m N : PTm n}
   have pa := pos_of_dvd hm ha
   have pb := pos_of_dvd hN hb
   have pp := pos_mul' pa pb
-  have prod : Γ ⊢[PRAAx] m * N ≐ (a * b) * (quo m a * quo N b) := by
-    ipra_lc 𝔞 N * natEq (eq_of_dvd' pa ha) + 𝔞 (a * quo m a) * natEq (eq_of_dvd' pb hb)
+  have prod := (congrMul (eq_of_dvd' pa ha) (eq_of_dvd' pb hb)).eqTrans
+    (EulerProduct.mul_mul_mul_comm _ _ _ _)
   exact .andI (dvd_of_eq' pp prod) (Division.quo_eq_mul pp prod)
 
 /-- The weight on a split divisor is the product of the original weights
@@ -102,9 +102,8 @@ theorem weight_product (f g : PTm 2) {a b m N y : PTm n}
   have feq := product_law_at hf ha hb
   have geq := (congrInst2 g (Prf.andE₂ eqs) (.eqRefl _)).eqTrans
     (product_law_at hg (complementary_divisor hm ha) (complementary_divisor hN hb))
-  refine (weight_true f g (pos_mul' hm hN) (Prf.andE₁ eqs)).eqTrans
-    ((congrMul feq geq).eqTrans ?_)
-  refine .eqTrans ?_ (congrMul (weight_true f g hm ha) (weight_true f g hN hb)).eqSymm
-  ipra_ring
+  exact (weight_true f g (pos_mul' hm hN) eqs.andE₁).eqTrans ((congrMul feq geq).eqTrans
+    ((EulerProduct.mul_mul_mul_comm _ _ _ _).eqTrans
+      (congrMul (weight_true f g hm ha) (weight_true f g hN hb)).eqSymm))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionDivisorWeights
