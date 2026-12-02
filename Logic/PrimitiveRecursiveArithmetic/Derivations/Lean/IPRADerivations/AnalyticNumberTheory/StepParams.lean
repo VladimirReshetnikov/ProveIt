@@ -63,6 +63,11 @@ theorem mu_le_complement (x : PTm n) : Γ ⊢[PRAAx] le (muP x) (monus (ell x) (
     split.eqTrans (by ipra_ring)
   exact le_congr (.eqRefl _) (Common.monus_of_eq e).eqSymm (le_add_right _ _)
 
+/-- The next even multiple above the half quotient bounds the successor. -/
+theorem succ_le_twice_succ_quo (s : PTm n) : Γ ⊢[PRAAx] le (succ s) (two * succ (quo s two)) := by
+  have d := div_mod_at (Γ := Γ) (x := s) (y := two) (c := one) (.eqRefl _)
+  ipra_le sl d.andE₂ with natEq d.andE₁
+
 /-- `B = ⌊(ℓ − μ − σ₀)/P⌋`. -/
 abbrev BP (x s0 P : PTm n) : PTm n := quo (monus (monus (ell x) (muP x)) s0) P
 
@@ -92,7 +97,7 @@ theorem params_spec {x s0 P : PTm n} (hs0 : Γ ⊢[PRAAx] le one s0) (hP : Γ �
   refine .andI hms (.andI (.andI ?_ ?_) (.andI (.andI ?_ ?_) (.andI ?_ ?_)))
   · ipra_le sl hs0 + sl r1 + 𝔞 (rem (monus (monus (ell x) (muP x)) s0) P) with f1 - e1 + f2 + e2
   · ipra_le sl r2 + 𝔞 (rem (ell x) two) + 1 with f1 - e1 + f2 + e2
-  · ipra_le sl r1 with e1
+  · exact le_congr (.eqRefl _) (by ipra_ring) (succ_le_twice_succ_quo (ell x))
   · ipra_le 𝔞 (rem (monus (monus (ell x) (muP x)) s0) P) with f2 + e2 - f3
   · ipra_le sl r2 with f2 + e2 - f3
   · ipra_lc -f1 - f3

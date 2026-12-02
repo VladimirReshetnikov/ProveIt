@@ -19,6 +19,7 @@ Together: `q|π(x)u_x − Fx| ≤ 4Fx`.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.PiAlg
 
 open_ipra exports
+open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (succ_le_twice_succ_quo)
 
 set_option autoImplicit false
 
@@ -63,19 +64,16 @@ theorem pi_upper_alg {D A q F x psi th pi u m s Y T : PTm n}
 
 /-- `4c ≤ σ` gives `c(σ + 1) ≤ 2^σ` (from `(k + 1)² ≤ 4^k`, `ZetaFiniteContract.sq_le_pow`). -/
 theorem pow_growth {c s : PTm n} (h : Γ ⊢[PRAAx] le (num 4 * c) s) : Γ ⊢[PRAAx] le (c * succ s) (pw two s) := by
-  have dm := div_mod_at (Γ := Γ) (x := s) (y := two) (c := one) (.eqRefl _)
-  have e := natEq (Prf.andE₁ dm)
-  have r := Prf.andE₂ dm
-  have h2c : Γ ⊢[PRAAx] le (two * (two * c)) (two * succ (quo s two)) := by ipra_le sl h + sl r + 1 with e
-  have h2 := mul_le_cancel (d' := one) h2c
-  have a := LeanProofs.IPRA.AnalyticNumberTheory.ZetaFiniteContract.sq_le_pow (Γ := Γ) (quo s two)
-  have b := le_scale (succ (quo s two)) h2
-  have p2 : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep.pos_of_one_le (le_succ_self one)
-  have hk : Γ ⊢[PRAAx] le (quo s two + quo s two) s := by ipra_le 𝔞 (rem s two) with e
-  have c2 := le_congr (pw_add two _ _) (.eqRefl _) (pw_le_exp p2 hk)
-  have hs : Γ ⊢[PRAAx] le (c * succ s) (c * (two * succ (quo s two))) := by
-    have q := le_scale c (show Γ ⊢[PRAAx] le (succ s) (two * succ (quo s two)) by ipra_le sl r with e)
-    exact q
-  ipra_le sl hs + sl b + sl a + sl c2
+  let k := quo s two
+  have h2c : Γ ⊢[PRAAx] le (two * c) k :=
+    Division.le_quo_of_mul_le (c := one) (.eqRefl two) (le_congr (by ipra_ring) (.eqRefl _) h)
+  have hs := mul_le_mul_left c (succ_le_twice_succ_quo (Γ := Γ) s)
+  have hb := mul_le_mul_right (succ k) (le_trans h2c (le_succ_self k))
+  have hsq := LeanProofs.IPRA.AnalyticNumberTheory.ZetaFiniteContract.sq_le_pow (Γ := Γ) k
+  have hk : Γ ⊢[PRAAx] le (k + k) s :=
+    le_congr (by change Γ ⊢[PRAAx] two * k ≐ k + k; ipra_ring) (.eqRefl _) (Division.mul_quo_le (c := one) (.eqRefl two))
+  have hp := le_congr (pw_add two _ _) (.eqRefl _) (pw_le_exp Common.two_pos hk)
+  exact le_trans hs (le_trans (le_congr (by change Γ ⊢[PRAAx] two * c * succ k ≐ c * (two * succ k); ipra_ring)
+    (.eqRefl _) hb) (le_trans hsq hp))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.PiAlg
