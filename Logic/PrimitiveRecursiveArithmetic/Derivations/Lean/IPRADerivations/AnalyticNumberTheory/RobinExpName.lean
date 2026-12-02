@@ -23,6 +23,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinExpName
 
 open_ipra exports
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
+open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
 
@@ -46,16 +47,17 @@ theorem F_succ (K : PTm n) : Γ ⊢[PRAAx] Fv (succ K) ≐ succ K * Fv K := by
   rw [e] at h
   exact h
 
-theorem F_pos (K : PTm n) : Γ ⊢[PRAAx] Fv K ≐ succ (pred (Fv K)) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (Fv (var 0) ≐ succ (pred (Fv (var 0)))) := by
+/-- The exponential denominator uses the canonical factorial. -/
+theorem Fv_eq_fact (K : PTm n) : Γ ⊢[PRAAx] Fv K ≐ fact K := by
+  have hall : Γ ⊢[PRAAx] Fm.all (Fv (var 0) ≐ fact (var 0)) := by
     ipra_qfind (trivial) [subst_ap2]
-    · exact F_zero.eqTrans (congrSucc ((pred_succ _).eqSymm.eqTrans (congrPred F_zero.eqSymm)))
-    · have h0 := F_succ (Γ := (Fv (var 0) ≐ succ (pred (Fv (var 0)))) :: Γ.map Fm.shift) (var 0)
-      have p := pos_mul (Γ := (Fv (var 0) ≐ succ (pred (Fv (var 0)))) :: Γ.map Fm.shift)
-        (a := succ (var 0)) (Common.succ_pos _) Prf.hyp0
-      exact h0.eqTrans (p.eqTrans (congrSucc (congrPred h0.eqSymm)))
-  have r := Prf.allE K hall
-  simpa using r
+    · exact F_zero.eqTrans (fact_zero _).eqSymm
+    · refine (F_succ _).eqTrans ((congrMul (.eqRefl _) Prf.hyp0).eqTrans ?_)
+      exact (mul_comm _ _).eqTrans (fact_succ _ _).eqSymm
+  simpa using Prf.allE K hall
+
+theorem F_pos (K : PTm n) : Γ ⊢[PRAAx] Fv K ≐ succ (pred (Fv K)) :=
+  pos_of_eq_succ ((Fv_eq_fact K).eqTrans (Primes.fact_pos K))
 
 /-- `e_{K+1} = (K+1) q e_K + p^{K+1}` at the parameter `⟨p, q⟩`. -/
 def Ef : PR 2 := rec2 (succ zero) (succ (var 0) * sndT (var 2) * var 1 + pw (fstT (var 2)) (succ (var 0)))

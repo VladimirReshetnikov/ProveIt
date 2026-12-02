@@ -80,11 +80,11 @@ theorem lo_le_pred {a b : PTm n} (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRA
 
 /-! ## `lo(4) ≤ 3/2` -/
 
-theorem pw_two_two : Γ ⊢[PRAAx] pw two (two : PTm n) ≐ num 4 := by
-  ipra_lc natEq (pw_succ (two : PTm n) one) + 2 * natEq (pw_succ (two : PTm n) zero) + 4 * natEq (pw_zero (two : PTm n))
+theorem pw_two_two : Γ ⊢[PRAAx] pw two (two : PTm n) ≐ num 4 :=
+  pw_numeral 2 2
 
 theorem pw_two_three : Γ ⊢[PRAAx] pw two (succ (two : PTm n)) ≐ num 8 :=
-  (pw_succ _ _).eqTrans ((congrMul pw_two_two (.eqRefl _)).eqTrans (by ipra_ring))
+  pw_numeral 2 3
 
 theorem lo_four (K : PTm n) : Γ ⊢[PRAAx] le (two * loN (num 4) one K) (succ two * loD (num 4) one K) := by
   have h4 : Γ ⊢[PRAAx] le one (num 4 : PTm n) := by ipra_le 3

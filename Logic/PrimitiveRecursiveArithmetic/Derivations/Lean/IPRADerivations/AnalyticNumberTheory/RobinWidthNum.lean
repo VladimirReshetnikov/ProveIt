@@ -18,7 +18,7 @@ exponential precision `K_e = 32 + 2r` and the Euler-constant parameters `t = 2^{
 namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinWidthNum
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinExpName (Fv F_zero F_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinExpName (Fv Fv_eq_fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaWidth (Zg)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval (eb eb_spec c3)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinThreePos (rr tg Kg)
@@ -33,20 +33,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 abbrev FG (K : PTm n) : Fm PTm n := le (pw two K) (Fv (succ K))
 
-theorem fact_ge (K : PTm n) : Γ ⊢[PRAAx] FG K := by
-  have hall : Γ ⊢[PRAAx] Fm.all (FG (var 0 : PTm (n + 1))) := by
-    ipra_qfind (le_QF _ _) [subst_le, subst_ap2]
-    · have e0 := natEq (pw_zero (Γ := Γ) (two : PTm n))
-      have f1 := natEq (F_succ (Γ := Γ) (zero : PTm n))
-      have f0 := natEq (F_zero (Γ := Γ) (n := n))
-      ipra_le 0 with -e0 + f1 + f0
-    · let Δ : List (Fm PTm (n + 1)) := FG (var 0 : PTm (n + 1)) :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] FG (var 0 : PTm (n + 1)) := Prf.hyp0
-      have e1 := natEq (pw_succ (Γ := Δ) (two : PTm (n + 1)) (var 0))
-      have f := natEq (F_succ (Γ := Δ) (succ (var 0 : PTm (n + 1))))
-      ipra_le 2 * sl ih + 𝔞 ((var 0 : PTm (n + 1)) * Fv (succ (var 0 : PTm (n + 1)))) with -e1 + f
-  have r := Prf.allE K hall
-  simpa using r
+theorem fact_ge (K : PTm n) : Γ ⊢[PRAAx] FG K :=
+  le_congr (.eqRefl _) (Fv_eq_fact (succ K)).eqSymm (BinomialThree.two_pow_le_fact K)
 
 /-! ## Powers of two -/
 
@@ -58,7 +46,7 @@ theorem n_le {N : PTm n} (hN1 : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx] le N (pw
   ipra_le sl s + 1
 
 theorem pw2_five : Γ ⊢[PRAAx] pw two (succ (four : PTm n)) ≐ (num 32 : PTm n) :=
-  (pw_succ _ _).eqTrans ((congrMul pw2_4 (.eqRefl _)).eqTrans (by ipra_ring))
+  pw_numeral 2 5
 
 /-- `30·2^k ≤ 2^r`. -/
 theorem n_four (N k : PTm n) : Γ ⊢[PRAAx] le (num 30 * pw two k) (pw two (rr N k)) := by
