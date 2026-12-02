@@ -1,0 +1,815 @@
+% Required packages: amsmath, amssymb, amsthm, mathtools (optional).
+% Required theorem environments: theorem, lemma, proposition, corollary,
+% definition, remark. No custom mathematical macros are used.
+% Bibliography keys: RepoIntermittency, RepoRenewal, OpenAIPD.
+
+\section{The common-environment model}\label{je:sec:model}
+
+Let $U_1,U_2,\ldots$ be independent random variables, each uniform on
+$(0,1)$. Define
+\begin{equation}\label{je:eq:sticks}
+ R_0=1,\qquad R_n=\prod_{j=1}^nU_j,\qquad
+ B_j=R_{j-1}(1-U_j),\qquad S_n=-\log R_n.
+\end{equation}
+Almost surely, $R_n\to0$ and $\sum_{j\ge1}B_j=1$.
+For $i=1,\ldots,m$, let $A_i\subset[0,1]$ be a finite set containing
+both endpoints, with strictly positive probabilities
+$(w_{i,b})_{b\in A_i}$. This normalization covers every nondegenerate
+finite real digit law after an affine change of coordinates.
+Let $\xi_{i,j}$ have law $w_i$, independently for all $i,j$ and
+independently of the environment $U=(U_j)_{j\ge1}$. Put
+\begin{equation}\label{je:eq:measures}
+ \mu_{i,U}=\operatorname{Law}\left(
+       \sum_{j\ge1}B_j\xi_{i,j}\,\middle|\,U\right),\qquad
+ a_i=\sum_{b\in A_i}w_{i,b}^{2},\qquad h_i=-\log a_i.
+\end{equation}
+The same sequence $U$ is used for every measure. Thus the random
+measures, and their density energies, are generally dependent. The
+independence of the digit sequences is only a way of defining the
+conditional marginal laws; none of the arguments below treats the
+energies as independent.
+
+Throughout this paper we assume
+\begin{equation}\label{je:eq:smoothing}
+ h_i>1\qquad(1\le i\le m).
+\end{equation}
+The proof below includes the assertion that, almost surely,
+$\mu_{i,U}$ has a density $f_{i,U}\in L^2([0,1])$.
+We write
+\begin{equation}\label{je:eq:energies}
+ Z_i=\int_0^1 f_{i,U}(x)^2\,dx.
+\end{equation}
+Since $f_{i,U}$ is a probability density on an interval of length one,
+$Z_i\ge1$ by Cauchy--Schwarz.
+
+The scalar density-energy theory and the overlap identity used below
+are developed in \cite{RepoIntermittency}. The earlier common renewal
+clock in \cite{RepoRenewal} concerns finite-scale small-ball masses,
+and its mixed-moment theorem assumes $h_i<1$. Here the objects are the
+limiting density energies in the complementary regime
+\eqref{je:eq:smoothing}. The dependence on an entire ordered collection
+of digit laws is essential.
+
+\section{An exact joint moment domain}\label{je:sec:moments}
+
+For a vector $q=(q_1,\ldots,q_m)\in[0,\infty)^m$ and a subset $J$,
+write
+\begin{equation}\label{je:eq:subsetparameters}
+ Q_J=\sum_{i\in J}q_i,\qquad
+ H_J=\sum_{i\in J}h_iq_i,\qquad A_J=e^{-H_J}.
+\end{equation}
+The empty sums are zero and $A_{\varnothing}=1$.
+
+\begin{theorem}[Joint density-energy moments]\label{je:thm:joint}
+Under \eqref{je:eq:smoothing}, all the measures in
+\eqref{je:eq:measures} have $L^2$ densities almost surely.
+For $q\in[0,\infty)^m$, one has
+\begin{equation}\label{je:eq:momentcriterion}
+ \mathbb E\prod_{i=1}^m Z_i^{q_i}<\infty
+ \quad\Longleftrightarrow\quad
+ Q_J<1-e^{-H_J}
+ \quad\hbox{for every nonempty }J\subseteq\{i:q_i>0\}.
+\end{equation}
+In particular, equality in any of these inequalities makes the moment
+infinite. The zero vector has moment one.
+
+After ordering the coordinates so that $h_1\le\cdots\le h_m$, the
+right side of \eqref{je:eq:momentcriterion} is equivalent to the
+following list of at most $m$ tests:
+\begin{equation}\label{je:eq:prefixcriterion}
+ \boxed{\quad
+  \sum_{i=1}^k q_i
+   <1-\exp\left(-\sum_{i=1}^k h_iq_i\right)
+  \quad\text{whenever }\sum_{i=1}^kq_i>0,
+  \qquad 1\le k\le m.\quad}
+\end{equation}
+Thus the entire domain depends on the digit laws only through the
+collision probabilities $a_i$, and is independent of the locations
+of the digits.
+\end{theorem}
+
+We first prove the subset criterion. The reduction to ordered prefixes
+is proved in Section~\ref{je:sec:prefixes}.
+
+\subsection{Finite-stage probability densities}
+
+Let $V_i$ be uniform on $[0,1]$, independent of the digits and the
+environment. For $n\ge0$ define
+\begin{equation}\label{je:eq:finiteapprox}
+ \mu_{i,n,U}
+  =\operatorname{Law}\left(
+       \sum_{j=1}^nB_j\xi_{i,j}+R_nV_i\,\middle|\,U\right).
+\end{equation}
+Its density $f_{i,n,U}$ is a finite mixture of uniform interval
+densities, all of interval length $R_n$, and is supported on $[0,1]$.
+Set
+\[
+ Z_{i,n}=\int_0^1 f_{i,n,U}(x)^2\,dx.
+\]
+At stage zero $Z_{i,0}=1$. Also
+\begin{equation}\label{je:eq:finitebound}
+ 1\le Z_{i,n}\le R_n^{-1}.
+\end{equation}
+Indeed $f_{i,n,U}\le R_n^{-1}$ and its integral is one.
+For any total exponent $Q=\sum_iq_i<1$, every finite-stage moment
+exists, with
+\begin{equation}\label{je:eq:finitestagemoment}
+ \mathbb E\prod_iZ_{i,n}^{q_i}
+   \le\mathbb E R_n^{-Q}=(1-Q)^{-n}<\infty.
+\end{equation}
+For fixed $U$, the measures $\mu_{i,n,U}$ converge weakly to
+$\mu_{i,U}$, since the omitted tail and its uniform replacement both
+lie in an interval of length $R_n\to0$. No monotonicity of their
+energies is needed.
+
+\begin{lemma}[An overlap remainder with a uniform conditional bound]
+\label{je:lem:overlap}
+Write $u=U_1$, and use a prime for quantities formed from the suffix
+$(U_2,U_3,\ldots)$. Then
+\begin{equation}\label{je:eq:energyrecursion}
+ Z_{i,n}=\frac{a_i}{u}Z'_{i,n-1}+D_{i,n}(u),
+ \qquad D_{i,n}(u)\ge0.
+\end{equation}
+For every fixed suffix environment,
+\begin{equation}\label{je:eq:conditionaloverlap}
+ \int_0^1D_{i,n}(u)\,du\le\beta_i,
+ \qquad
+ \beta_i=\sum_{\substack{b,c\in A_i\\b<c}}
+                    \frac{w_{i,b}w_{i,c}}{c-b}<\infty.
+\end{equation}
+The bound is uniform in both $n$ and the suffix.
+\end{lemma}
+
+\begin{proof}
+The density recursion reads
+\[
+ f_{i,n,U}(x)=\frac1u\sum_{b\in A_i}w_{i,b}
+ f'_{i,n-1}\left(\frac{x-(1-u)b}{u}\right).
+\]
+Let
+\[
+ K_i(v)=\int_{\mathbb R}f'_{i,n-1}(x)f'_{i,n-1}(x+v)\,dx.
+\]
+The autocorrelation $K_i$ is nonnegative and even, and Tonelli gives
+$\int_0^\infty K_i(v)\,dv=1/2$.
+Squaring the density and changing variables proves
+\eqref{je:eq:energyrecursion} with
+\begin{equation}\label{je:eq:remainderformula}
+ D_{i,n}(u)=\frac1u\sum_{\substack{b,c\in A_i\\b\ne c}}
+          w_{i,b}w_{i,c}
+          K_i\left(\frac{(1-u)(b-c)}u\right).
+\end{equation}
+For $d>0$, the substitution $v=d(1-u)/u$ yields
+\begin{align*}
+ \int_0^1\frac1uK_i\left(\frac{d(1-u)}u\right)\,du
+  &=\int_0^\infty\frac{K_i(v)}{d+v}\,dv\\
+  &\le\frac1d\int_0^\infty K_i(v)\,dv=\frac1{2d}.
+\end{align*}
+Combining the two ordered terms for each unordered pair gives
+\eqref{je:eq:conditionaloverlap}.
+\end{proof}
+
+The remainders for different $i$ need not be independent. Each can
+depend on every feature of its suffix density. The conditional estimate
+in Lemma~\ref{je:lem:overlap}, followed by H\"older's inequality,
+is what controls that dependence.
+
+\subsection{Sufficiency without an assumed limiting moment}
+
+Assume all the inequalities on the right of
+\eqref{je:eq:momentcriterion}. Delete zero coordinates, so $q_i>0$.
+The full-set inequality implies $Q=\sum_iq_i<1$; in particular every
+$q_i\in(0,1)$. Put
+\[
+ M_n(q)=\mathbb E\prod_iZ_{i,n}^{q_i}.
+\]
+Applying $(x+y)^{q_i}\le x^{q_i}+y^{q_i}$ to
+\eqref{je:eq:energyrecursion} and multiplying expands the product into
+terms indexed by $K\subseteq[m]$, the set where the diagonal term is
+selected. For $K=[m]$, independence of $U_1$ from its suffix gives
+\begin{equation}\label{je:eq:diagonalcoefficient}
+ \mathbb E\prod_i\left(\frac{a_i}{U_1}Z'_{i,n-1}\right)^{q_i}
+   =r(q)M_{n-1}(q),\qquad
+ r(q)=\frac{e^{-H_{[m]}}}{1-Q}<1.
+\end{equation}
+
+For a strict subset $K$, let $J=[m]\setminus K$. Conditional on
+the entire suffix, generalized H\"older, with exponents $1/q_i$
+for $i\in J$ and $1/(1-Q_J)$ for the remaining factor, gives
+\begin{align}
+ &\int_0^1u^{-Q_K}\prod_{i\in J}D_{i,n}(u)^{q_i}\,du\notag\\
+ &\quad\le
+ \left(\int_0^1u^{-Q_K/(1-Q_J)}\,du\right)^{1-Q_J}
+       \prod_{i\in J}\left(\int_0^1D_{i,n}(u)\,du\right)^{q_i}
+       \notag\\
+ &\quad\le
+ \left(\frac{1-Q_J}{1-Q}\right)^{1-Q_J}
+       \prod_{i\in J}\beta_i^{q_i}.
+ \label{je:eq:holderbound}
+\end{align}
+The integral is finite because $Q_K+Q_J=Q<1$.
+The bound is deterministic and independent of the suffix. It follows
+that, for finite constants $C(q,K)$,
+\begin{equation}\label{je:eq:momentrecursion}
+ M_n(q)\le r(q)M_{n-1}(q)
+       +\sum_{K\subsetneq[m]}C(q,K)M_{n-1}(q_K),
+\end{equation}
+where $q_K$ is obtained by setting the other coordinates to zero.
+One may take
+\[
+ C(q,K)=e^{-H_K}
+ \left(\frac{1-Q_J}{1-Q}\right)^{1-Q_J}
+ \prod_{i\in J}\beta_i^{q_i},\qquad J=[m]\setminus K.
+\]
+
+Induct on the number of positive coordinates of $q$. Every proper
+subvector satisfies the same subset inequalities, so its moments
+$M_n(q_K)$ are uniformly bounded in $n$ by induction. The empty
+subvector has moment one. Since $r(q)<1$ and $M_0(q)=1$, the elementary
+geometric recursion \eqref{je:eq:momentrecursion} then proves
+\begin{equation}\label{je:eq:uniformmixedbound}
+ \sup_{n\ge0}M_n(q)<\infty.
+\end{equation}
+All quantities used in the finite-stage recursion were finite by
+\eqref{je:eq:finitestagemoment}; no infinite expectation has been
+subtracted from another.
+
+To pass to limiting measures, use the $L^2$ energy functional on
+probability measures on $[0,1]$, with value $+\infty$ when no $L^2$
+density exists. It has the variational representation
+\begin{equation}\label{je:eq:lsc}
+ \mathcal E_2(\mu)=
+ \sup_{g\in C([0,1])}
+ \left\{2\int g\,d\mu-\int_0^1g(x)^2\,dx\right\}.
+\end{equation}
+For an $L^2$ density this follows by completing the square and density
+of continuous functions in $L^2$. If the supremum is finite, optimizing
+over scalar multiples of $g$ bounds the functional $g\mapsto\int g\,d\mu$
+in the $L^2$ norm; the Riesz representation theorem then gives an $L^2$
+density. Thus \eqref{je:eq:lsc} also covers the infinite case.
+As a supremum of weakly continuous functions of $\mu$,
+$\mathcal E_2$ is lower semicontinuous.
+
+For each single coordinate, $h_i>1$ guarantees a sufficiently small
+$q_i>0$ with $q_i<1-e^{-h_iq_i}$. Apply
+\eqref{je:eq:uniformmixedbound}, lower semicontinuity, and Fatou to
+this one-coordinate exponent. It follows that
+$\mathcal E_2(\mu_{i,U})<\infty$ almost surely. This proves density
+existence without importing a separate theorem.
+
+For the original vector $q$, weak convergence and lower
+semicontinuity give $Z_i\le\liminf_nZ_{i,n}$. Since the number of
+coordinates is finite and all energies are nonnegative,
+\[
+ \prod_i Z_i^{q_i}\le\liminf_{n\to\infty}\prod_i Z_{i,n}^{q_i}.
+\]
+Fatou and \eqref{je:eq:uniformmixedbound} prove the required finite
+limiting moment.
+
+\subsection{Necessity and every equality boundary}
+
+Intersecting countably many probability-one events gives $L^2$
+densities simultaneously for every suffix environment. The same
+calculation as in Lemma~\ref{je:lem:overlap} therefore gives
+\begin{equation}\label{je:eq:limitrecursion}
+ Z_i=\frac{a_i}{U_1}Z_i'+D_i,\qquad D_i\ge0,
+\end{equation}
+for the limiting energies. Suppose the full mixed moment is finite,
+and fix a nonempty subset $J$ of its positive support. Since every
+$Z_i\ge1$, its submoment
+\[
+ M_J=\mathbb E\prod_{i\in J}Z_i^{q_i}
+\]
+is finite and at least one. If $Q_J\ge1$, the diagonal lower bound in
+\eqref{je:eq:limitrecursion} and independence of the first environment
+variable from the suffix give $M_J=\infty$, a contradiction.
+If $Q_J<1$, they give
+\[
+ M_J\ge\frac{e^{-H_J}}{1-Q_J}M_J.
+\]
+Thus $e^{-H_J}/(1-Q_J)>1$ is impossible.
+
+The equality case is also impossible. Fix any suffix for which all
+the required densities exist. Its autocorrelation $K_i$ is continuous,
+since translations are continuous in $L^2$, and
+$K_i(0)=Z_i'>0$. For $u$ sufficiently close to one all the finitely
+many shifts $(1-u)(b-c)/u$ lie in a neighborhood where $K_i$ is positive.
+Each digit law is nondegenerate, so $D_i(u)>0$ throughout an interval
+of positive length near one, simultaneously for all $i\in J$.
+Consequently
+\[
+ \prod_{i\in J}Z_i^{q_i}
+   >U_1^{-Q_J}e^{-H_J}\prod_{i\in J}(Z_i')^{q_i}
+\]
+on a set of positive probability. Under the assumed finite moment,
+taking expectations is legitimate and yields
+$M_J>e^{-H_J}M_J/(1-Q_J)$, contradicting equality of the coefficient
+to one. All inequalities in \eqref{je:eq:momentcriterion} are
+therefore strict. This completes the proof of its subset form.
+
+\section{Why only ordered prefixes matter}\label{je:sec:prefixes}
+
+The reduction is a finite convexity fact, independent of the random
+model.
+
+\begin{lemma}[Prefix reduction]\label{je:lem:prefix}
+Let $h_1\le\cdots\le h_m$ be positive, and let $q_i>0$.
+Then
+\[
+ Q_J<1-e^{-H_J}\quad(\varnothing\ne J\subseteq[m])
+\]
+holds if and only if it holds for $J=\{1,\ldots,k\}$,
+$1\le k\le m$.
+\end{lemma}
+
+\begin{proof}
+Necessity is immediate. Assume the prefix inequalities and put
+$Q_k=\sum_{i\le k}q_i$, $H_k=\sum_{i\le k}h_iq_i$, with
+$Q_0=H_0=0$. The final inequality implies $Q_m<1$.
+On $[0,Q_m]$ let $L$ be the polygonal function joining
+$(Q_k,H_k)$. Its successive slopes are $h_1,\ldots,h_m$.
+Define the strictly convex function
+\[
+ \phi(x)=-\log(1-x),\qquad 0\le x<1.
+\]
+The prefix inequalities say $H_k>\phi(Q_k)$ for $k\ge1$.
+On every segment, the linear interpolation of the endpoint values
+of $\phi$ lies above $\phi$ by convexity. The corresponding values
+of $L$ are strictly larger, including the first segment away from
+zero, since its right endpoint inequality is strict. Hence
+\begin{equation}\label{je:eq:polygonabove}
+ L(x)>\phi(x)\qquad(0<x\le Q_m).
+\end{equation}
+
+For a subset $J$ let $x=Q_J$, and choose $r$ with
+$Q_{r-1}\le x\le Q_r$. Filling the smallest slopes first minimizes
+the weighted sum, so $H_J\ge L(x)$. Explicitly,
+\begin{align*}
+ H_J-L(x)
+  ={}&\sum_{i<r}(h_i-h_r)
+             (q_i\mathbf1_{\{i\in J\}}-q_i)\\
+     &+\sum_{i>r}(h_i-h_r)q_i\mathbf1_{\{i\in J\}}
+  \ge0.
+\end{align*}
+Each summand is nonnegative. Thus
+$H_J\ge L(Q_J)>-\log(1-Q_J)$ for nonempty $J$, equivalent to the
+desired strict inequality. Zero coordinates can simply be deleted.
+\end{proof}
+
+Lemma~\ref{je:lem:prefix} proves the prefix form of
+Theorem~\ref{je:thm:joint}. It reduces checking an exponential list
+to sorting followed by a linear scan. This is a statement about
+arithmetic operations and explicit inequalities; it is not a claim
+that equality of arbitrary real inputs is algorithmically decidable.
+
+\begin{corollary}[Equal collision probabilities]\label{je:cor:equal}
+If $h_1=\cdots=h_m=h>1$, let $\kappa(h)\in(0,1)$ solve
+\begin{equation}\label{je:eq:kappa}
+ 1-\kappa(h)=e^{-h\kappa(h)}.
+\end{equation}
+Then
+\[
+ \mathbb E\prod_i Z_i^{q_i}<\infty
+ \quad\Longleftrightarrow\quad
+ \sum_iq_i<\kappa(h).
+\]
+The digit locations may differ between the measures.
+\end{corollary}
+
+\begin{proof}
+The strictly concave function $g_h(s)=1-e^{-hs}-s$ has
+$g_h(0)=0$, $g_h'(0)=h-1>0$, and $g_h(1)<0$.
+It therefore has a unique positive zero $\kappa(h)\in(0,1)$ and
+is positive exactly for $0<s<\kappa(h)$.
+The full-sum condition then implies every sub-sum condition, while
+the full-sum condition itself is necessary.
+\end{proof}
+
+\section{Exact power exponents for weighted products}\label{je:sec:tails}
+
+For positive weights $\theta_1,\ldots,\theta_m$, define
+\begin{equation}\label{je:eq:weightedproduct}
+ Y_\theta=\prod_{i=1}^mZ_i^{\theta_i}.
+\end{equation}
+Ordering the $h_i$ increasingly, put
+\begin{equation}\label{je:eq:tailparameters}
+ \Theta_k=\sum_{i=1}^k\theta_i,\qquad
+ \overline h_k=\frac{\sum_{i=1}^k\theta_ih_i}{\Theta_k},\qquad
+ s_*(\theta)=\min_{1\le k\le m}
+                         \frac{\kappa(\overline h_k)}{\Theta_k}.
+\end{equation}
+
+\begin{theorem}[A hierarchy of product-tail phases]\label{je:thm:tails}
+For every positive $s$,
+\begin{equation}\label{je:eq:productmoments}
+ \mathbb E Y_\theta^s<\infty
+ \quad\Longleftrightarrow\quad s<s_*(\theta).
+\end{equation}
+Moreover
+\begin{equation}\label{je:eq:logtail}
+ \boxed{\qquad
+ \lim_{z\to\infty}\frac{\log\mathbb P(Y_\theta>z)}{\log z}
+      =-s_*(\theta).\qquad}
+\end{equation}
+If a prefix $k$ attains the minimum in
+\eqref{je:eq:tailparameters}, then for every $z\ge1$,
+\begin{equation}\label{je:eq:explicittaillower}
+ \mathbb P(Y_\theta>z)
+       \ge\bigl(1-\kappa(\overline h_k)\bigr)z^{-s_*(\theta)}.
+\end{equation}
+The theorem asserts a logarithmic tail asymptotic in every phase.
+Theorem~\ref{je:thm:pareto} below strengthens it to a full power-tail
+asymptotic when the full prefix is uniquely controlling.
+\end{theorem}
+
+We give the elementary exact random-walk calculation behind the
+lower bound.
+
+\begin{lemma}[The maximum of an exponential walk with negative drift]
+\label{je:lem:maximum}
+Let $E_1,E_2,\ldots$ be independent exponential random variables of
+rate one, let $h>1$, and set
+$W_n=\sum_{j=1}^nE_j-hn$, with $W_0=0$.
+Then, for every $x\ge0$,
+\begin{equation}\label{je:eq:maximumlaw}
+ \mathbb P\left(\sup_{n\ge0}W_n>x\right)
+    =(1-\kappa(h))e^{-\kappa(h)x}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $\kappa=\kappa(h)$ and $\lambda=1-\kappa=e^{-h\kappa}$.
+Define a new probability law $\mathbb Q$ under which the increments
+$E_j$ are independent exponentials of rate $\lambda$.
+On the first $n$ increments its likelihood ratio is
+\[
+ \frac{d\mathbb Q}{d\mathbb P}
+   =\lambda^n\exp\left(\kappa\sum_{j=1}^nE_j\right)
+   =e^{\kappa W_n}.
+\]
+The derivative of $g_h(s)=1-e^{-hs}-s$ at its positive zero is
+negative, so $h(1-\kappa)<1$. Thus under $\mathbb Q$ the shifted
+increments have positive mean $\lambda^{-1}-h$.
+The first crossing time
+\[
+ T_x=\inf\{n\ge1:W_n>x\}
+\]
+is therefore finite $\mathbb Q$-almost surely.
+
+On $\{T_x>n-1\}$, crossing at step $n$ requires
+$E_n>h+x-W_{n-1}>0$. The memoryless property of the exponential law
+shows that the overshoot $W_{T_x}-x$ has distribution
+$\operatorname{Exp}(\lambda)$ under $\mathbb Q$.
+Change measure separately on each event $\{T_x=n\}$ and sum the
+nonnegative terms:
+\begin{align*}
+ \mathbb P(T_x<\infty)
+  &=\sum_{n\ge1}\mathbb E_{\mathbb Q}
+       [e^{-\kappa W_n}\mathbf1_{\{T_x=n\}}]\\
+  &=e^{-\kappa x}\mathbb E_{\mathbb Q}
+                       e^{-\kappa(W_{T_x}-x)}\\
+  &=e^{-\kappa x}\frac{\lambda}{\lambda+\kappa}
+    =(1-\kappa)e^{-\kappa x}.
+\end{align*}
+This calculation avoids an optional-stopping interchange at an
+unbounded time.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{je:thm:tails}]
+Apply Theorem~\ref{je:thm:joint} with $q_i=s\theta_i$.
+The $k$th prefix condition becomes
+\[
+ s\Theta_k<1-e^{-\overline h_k s\Theta_k},
+\]
+equivalent to $s\Theta_k<\kappa(\overline h_k)$ by the sign
+description of $g_h$. This proves \eqref{je:eq:productmoments},
+including divergence at the endpoint.
+
+For the tail lower bound, iterate the diagonal part of
+\eqref{je:eq:limitrecursion}. All suffix energies are at least one,
+so simultaneously for all $n\ge0$ and all $i$,
+\begin{equation}\label{je:eq:iteratedlower}
+ Z_i\ge\frac{a_i^n}{R_n}=e^{S_n-h_in}.
+\end{equation}
+Keeping the first $k$ coordinates and using $Z_i\ge1$ for the others
+gives
+\[
+ Y_\theta\ge
+ \exp\left(\Theta_k\sup_{n\ge0}(S_n-\overline h_kn)\right).
+\]
+The increments of $S_n$ are exponential of rate one. Apply
+Lemma~\ref{je:lem:maximum} with $x=(\log z)/\Theta_k$.
+For a minimizing prefix this is precisely
+\eqref{je:eq:explicittaillower}.
+
+For every $0<s<s_*(\theta)$, Markov's inequality and the finite
+moment in \eqref{je:eq:productmoments} give
+\[
+ \mathbb P(Y_\theta>z)\le z^{-s}\mathbb E Y_\theta^s.
+\]
+The lower bound gives the lower logarithmic exponent $-s_*$;
+letting $s\uparrow s_*$ in the upper bound gives the matching upper
+exponent. This proves \eqref{je:eq:logtail}.
+\end{proof}
+
+\subsection{A full Pareto law in the full-prefix phase}
+
+For completeness we use the classical nonnegative implicit renewal
+theorem of Goldie \cite{Goldie}, in the tail-difference formulation
+recorded in \cite[Theorem~5 and Lemma~9]{Wong}. If independent
+nonnegative variables $A,R$ satisfy
+$\mathbb EA^s=1$, $0<\mathbb E[A^s\log A]<\infty$,
+$\log A$ is nonarithmetic, and
+\[
+ \int_0^\infty
+  |\mathbb P(R>z)-\mathbb P(AR>z)|z^{s-1}\,dz<\infty,
+\]
+then the tail has exponent $s$ with constant given by the signed
+tail-difference integral divided by $\mathbb E[A^s\log A]$.
+The coupled difference estimate below verifies the required
+integrability and strict positivity of that constant.
+
+\begin{theorem}[Regular variation in the full-prefix phase]
+\label{je:thm:pareto}
+Use the notation of \eqref{je:eq:tailparameters}, and assume
+\begin{equation}\label{je:eq:fullphase}
+ \frac{\kappa(\overline h_m)}{\Theta_m}
+   <\frac{\kappa(\overline h_k)}{\Theta_k}
+       \qquad(1\le k<m).
+\end{equation}
+For $m=1$ this condition is empty.
+Put
+\[
+ \Theta=\Theta_m,\qquad H=\sum_i\theta_ih_i,
+ \qquad\kappa=\kappa(H/\Theta),\qquad s=\kappa/\Theta,
+ \qquad A=e^{-H}U_1^{-\Theta}.
+\]
+Let $Y_\theta'$ be the weighted product formed from the suffix
+environment. Then
+\begin{equation}\label{je:eq:productpareto}
+ \mathbb P(Y_\theta>z)\sim C_\theta z^{-s}\qquad(z\to\infty),
+\end{equation}
+where
+\begin{equation}\label{je:eq:paretoconstant}
+ C_\theta=
+ \frac{\mathbb E\left[Y_\theta^s-(A Y_\theta')^s\right]}
+ {s\left(\Theta/(1-\kappa)-H\right)}
+ \quad\text{satisfies}\quad 1-\kappa\le C_\theta<\infty.
+\end{equation}
+The expectation is of a nonnegative integrable difference, not a
+difference of two infinite expectations.
+\end{theorem}
+
+\begin{proof}
+Set $q_i=s\theta_i$. Then $Q=\sum_iq_i=\kappa<1$ and the
+full-set inequality of Theorem~\ref{je:thm:joint} is at equality.
+Every proper-prefix inequality is strict by \eqref{je:eq:fullphase}.
+Moreover every proper-subset inequality is strict. To see this,
+repeat the polygon argument in Lemma~\ref{je:lem:prefix}: the final
+vertex is now on $\phi(x)=-\log(1-x)$, while all internal nonzero
+vertices lie strictly above it. Consequently $L(x)>\phi(x)$ for
+$0<x<Q$, by convexity (strict convexity also covers a single
+segment). Every proper subset has total exponent less than $Q$,
+and hence lies strictly above the graph as well.
+Thus all proper-subset moments at this $q$ are finite.
+
+From \eqref{je:eq:limitrecursion},
+$Y_\theta\ge A Y_\theta'$. Applying the same product expansion
+and conditional H\"older estimate as in
+\eqref{je:eq:holderbound}, now subtracting the full diagonal term
+pointwise before taking expectations, gives
+\begin{equation}\label{je:eq:finitedefect}
+ 0\le\mathbb E\left[Y_\theta^s-(A Y_\theta')^s\right]
+    \le\sum_{K\subsetneq[m]}C(q,K)
+          \mathbb E\prod_{i\in K}Z_i^{q_i}<\infty.
+\end{equation}
+The near-$u=1$ positivity argument from the equality-boundary proof
+shows that the left expectation is strictly positive.
+
+The variable $A$ depends only on $U_1$ and is independent of
+$Y_\theta'$, whose law equals that of $Y_\theta$.
+The defining equation for $\kappa$ gives
+\[
+ \mathbb EA^s=\frac{e^{-sH}}{1-\kappa}=1,\qquad
+ \mathbb E[A^s\log A]=\frac{\Theta}{1-\kappa}-H>0.
+\]
+The second expectation is finite, and the logarithm of $A$ has a
+density, so it is nonarithmetic. Finally, since the coupled variables
+are ordered, Tonelli gives
+\begin{align*}
+ &\int_0^\infty
+  |\mathbb P(Y_\theta>z)-\mathbb P(A Y_\theta'>z)|z^{s-1}\,dz\\
+ &\hspace{2cm}=\frac1s\mathbb E\left[
+                 Y_\theta^s-(A Y_\theta')^s\right]<\infty.
+\end{align*}
+The implicit renewal theorem therefore yields
+\eqref{je:eq:productpareto}--\eqref{je:eq:paretoconstant}.
+The lower bound on $C_\theta$ follows by multiplying
+\eqref{je:eq:explicittaillower} for the full prefix by $z^s$ and
+taking the limit.
+\end{proof}
+
+\begin{corollary}[Pareto products for a common collision entropy]
+\label{je:cor:equalpareto}
+If $h_1=\cdots=h_m=h>1$ and all $\theta_i>0$, then
+\[
+ \mathbb P\left(\prod_iZ_i^{\theta_i}>z\right)
+    \sim C_\theta z^{-\kappa(h)/(\sum_i\theta_i)},
+ \qquad 0<C_\theta<\infty.
+\]
+In particular, when the weights sum to one, every such geometric
+mean has the same Pareto exponent $\kappa(h)$ as each individual
+energy, even for different digit locations.
+\end{corollary}
+
+\begin{proof}
+All prefix mean entropies equal $h$ and $\Theta_k$ increases
+strictly, so the full prefix uniquely minimizes the tail exponent.
+Apply Theorem~\ref{je:thm:pareto}.
+\end{proof}
+
+\subsection{A proper pair can control all three energies}
+
+Choose uniform digit laws of cardinalities $4,4,64$, respectively.
+For example, the first two alphabets can be
+\[
+ A_1=\{0,1/3,2/3,1\},\qquad
+ A_2=\{0,1/5,4/5,1\},
+\]
+and the third can be the $64$ equally spaced points of $[0,1]$.
+Thus the first two measures need not coincide, although
+$h_1=h_2=\log4$ and $h_3=\log64$.
+Take
+\[
+ \theta=(3/10,3/10,2/5).
+\]
+Since $\kappa(\log4)=1/2$, the first two prefix exponents are
+$5/3$ and $5/6$. At $s=5/6$ the exponent vector is
+$q=(1/4,1/4,1/3)$. The full-set diagonal factor is
+\[
+ e^{-H_{[3]}}=4^{-1/2}64^{-1/3}=\frac18
+       <\frac16=1-Q_{[3]},
+\]
+so the full prefix still has a finite moment threshold strictly
+larger than $5/6$. Consequently
+\begin{equation}\label{je:eq:explicitexample}
+ s_*(\theta)=\frac56,\qquad
+ \mathbb P(Y_\theta>z)\ge\frac12z^{-5/6}\quad(z\ge1).
+\end{equation}
+The moment at $s=5/6$ diverges because the pair $\{1,2\}$ is exactly
+on its boundary. All three scalar moment tests are strict:
+\[
+ 4^{-1/4}=2^{-1/2}<\frac34,
+ \qquad64^{-1/3}=\frac14<\frac23.
+\]
+The remaining pairs are also strict, since
+$1/(4\sqrt2)<5/12$.
+Thus testing the full set together with each individual coordinate
+would give the wrong answer. A proper intermediate prefix is essential.
+
+\begin{proposition}[Every prefix phase occurs]\label{je:prop:allphases}
+For every $m\ge1$ and every $1\le k\le m$, there are finite positive
+digit laws satisfying \eqref{je:eq:smoothing} such that, for equal
+weights $\theta_i=1/m$, the unique minimizing prefix in
+\eqref{je:eq:tailparameters} has length $k$. The same conclusion
+persists on an open neighborhood of the resulting entropy and weight
+parameters.
+\end{proposition}
+
+\begin{proof}
+The root $\kappa(h)$ is continuous for $h>1$, tends to zero as
+$h\downarrow1$, and tends to one as $h\to\infty$. These assertions
+follow from strict concavity of $g_h$, or from its defining equation
+and its negative derivative at the positive root.
+Choose $h_0>1$ so close to one that $\kappa(h_0)<k/m$.
+Set $h_i=h_0$ for $i\le k$ and $h_i=H$ for $i>k$.
+For $r\le k$ the prefix exponent is
+\[
+ \frac{m\kappa(h_0)}r,
+\]
+uniquely minimized among these prefixes at $r=k$. Its value is
+less than one. For $r>k$, as $H\to\infty$ the mean entropy of that
+prefix tends to infinity, so its exponent tends to $m/r\ge1$.
+Choose $H$ sufficiently large that all later prefixes have strictly
+larger exponents. If $k=m$ there are no later prefixes.
+All comparisons are strict, and continuity gives the open-neighborhood
+assertion; small perturbations can make the entropies distinct if desired.
+
+Finally, every finite $h>1$ can be realized by a finite digit law.
+Choose an integer $N>e^h$ and use weights
+\[
+ t,\frac{1-t}{N-1},\ldots,\frac{1-t}{N-1}.
+\]
+As $t$ increases from $1/N$ toward one, their collision probability
+varies continuously from $1/N$ to one and hence takes the value
+$e^{-h}$. Choose any $N$ distinct digit locations spanning $[0,1]$.
+All required probabilities are positive.
+\end{proof}
+
+\section{Joint arithmetic collision limits}\label{je:sec:arithmetic}
+
+We now use the accepted prime-predecessor Poisson--Dirichlet theorem
+from the \texttt{web} catalog \cite{OpenAIPD}. The transfer from ranked
+factor partitions to uniform-divisor measures is stated and proved
+in the cited source package \cite{RepoIntermittency}. The exact
+arithmetic input needed here is the following convergence of random
+probability measures:
+\begin{equation}\label{je:eq:arithmeticinput}
+ \nu_p=\frac1{\tau(p-1)}\sum_{d\mid p-1}
+              \delta_{\log d/\log(p-1)}
+ \ \Longrightarrow\
+ \nu_U=\operatorname{Law}\left(
+       \sum_{j\ge1}B_j\zeta_j\,\middle|\,U\right),
+\end{equation}
+where $p$ is chosen uniformly among odd primes at most $X$,
+$X\to\infty$, and the $\zeta_j$ are independent fair bits.
+Convergence is in distribution for the weak topology on probability
+measures on $[0,1]$.
+
+For fixed $k\ge1$, condition on $p$. Draw two independent lists
+of $k$ uniform divisors of $p-1$, with replacement, denoted
+$d_1,\ldots,d_k$ and $e_1,\ldots,e_k$. Define
+\begin{equation}\label{je:eq:arithcollision}
+ F_{k,p}(t)=\mathbb P\left(
+ \left|\log\frac{d_1\cdots d_k}{e_1\cdots e_k}\right|
+   \le k e^{-t}\log(p-1)\,\middle|\,p\right),\qquad t>0.
+\end{equation}
+These are ordinary conditional probabilities, hence deterministic
+functions of $p$ and $t$.
+The limiting law of the average of $k$ independent logarithms has
+digit alphabet and weights
+\begin{equation}\label{je:eq:binomialdigits}
+ A_k=\{0,1/k,\ldots,1\},\qquad
+ w_{k,j}=2^{-k}\binom{k}{j},\qquad
+ a_k=4^{-k}\binom{2k}{k},\qquad h_k=-\log a_k.
+\end{equation}
+Vandermonde's identity gives the formula for $a_k$.
+Since $a_3=5/16<e^{-1}$ and
+$a_{k+1}/a_k=(2k+1)/(2k+2)<1$, one has $h_k>1$ for every $k\ge3$.
+Write $Z_{k,U}$ for the corresponding limiting density energy.
+
+\begin{theorem}[Arithmetic collision moments]
+\label{je:thm:arithmetic}
+Assume \eqref{je:eq:arithmeticinput}. Let $k_1,\ldots,k_m$ be fixed
+integers at least three, and let $q_1,\ldots,q_m$ be nonnegative exponents,
+with $Q=\sum_iq_i$. Then, as an extended real limit,
+\begin{equation}\label{je:eq:arithmeticlimit}
+ \lim_{t\to\infty}\left(\frac{e^t}{2}\right)^Q
+ \left(\lim_{X\to\infty}
+       \mathbb E_{\substack{3\le p\le X\\p\ \mathrm{prime}}}
+               \prod_{i=1}^m F_{k_i,p}(t)^{q_i}\right)
+   =\mathbb E\prod_{i=1}^m Z_{k_i,U}^{q_i}.
+\end{equation}
+Order the $k_i$ increasingly and put
+$h_i=-\log(4^{-k_i}\binom{2k_i}{k_i})$.
+The limit in \eqref{je:eq:arithmeticlimit} is finite exactly when
+the prefix inequalities \eqref{je:eq:prefixcriterion} hold; it is
+infinite at every excluded equality boundary and everywhere outside
+that domain. For $q=0$ it equals one.
+
+All coordinates use the same prime $p$. The limits take
+$X\to\infty$ first and $t\to\infty$ second.
+\end{theorem}
+
+\begin{proof}
+Taking the law of an average of $k$ independent samples is a weakly
+continuous operation on probability measures on $[0,1]$. Thus
+\eqref{je:eq:arithmeticinput} gives the convergence of all $k_i$
+measures jointly, as functions of the single measure $\nu_p$.
+For the limiting measure, summing the $k$ fair bits at each index
+gives exactly the binomial digit law in \eqref{je:eq:binomialdigits}.
+
+Fix $t>0$. The collision functional at radius $e^{-t}$ is continuous
+at every measure whose self-product gives zero mass to
+$\{|x-y|=e^{-t}\}$. The limiting measures have $L^2$ densities
+almost surely, by Theorem~\ref{je:thm:joint}, and therefore have this
+boundary-zero property. The continuous mapping theorem gives joint
+convergence of the collision probabilities. Since all coordinates
+lie in $[0,1]$, every product with nonnegative fixed exponents is a
+bounded continuous function of that vector. Consequently
+\[
+ \lim_{X\to\infty}
+       \mathbb E_{\substack{3\le p\le X\\p\ \mathrm{prime}}}
+                  \prod_i F_{k_i,p}(t)^{q_i}
+    =\mathbb E\prod_i F_{k_i,U}(t)^{q_i}.
+\]
+
+For any probability density $f\in L^2$, its autocorrelation
+$K(v)=\int f(x)f(x+v)\,dx$ is continuous, satisfies $K(0)=\|f\|_2^2$,
+and obeys $0\le K(v)\le\|f\|_2^2$ by Cauchy--Schwarz. Therefore,
+almost surely for each of our finitely many coordinates,
+\[
+ \frac{e^t}{2}F_{k_i,U}(t)\longrightarrow Z_{k_i,U},\qquad
+ \frac{e^t}{2}F_{k_i,U}(t)\le Z_{k_i,U}.
+\]
+If the joint energy moment is finite, dominated convergence proves
+\eqref{je:eq:arithmeticlimit}. If it is infinite, Fatou forces the
+lower limit of the nonnegative expectations to be infinite, which
+proves divergence as an extended real limit. The exact criterion
+and all equality cases follow from Theorem~\ref{je:thm:joint}.
+\end{proof}
+
+No rate in $X$, simultaneous choice of a shrinking radius depending
+on $X$, or interchange of the two limits is asserted. The result
+classifies the joint iterated limits allowed by the accepted
+arithmetic input.

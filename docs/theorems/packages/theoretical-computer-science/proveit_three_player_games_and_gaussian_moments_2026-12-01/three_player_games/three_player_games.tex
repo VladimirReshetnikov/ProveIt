@@ -1,0 +1,671 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,xcolor,xurl,hyperref,enumitem}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,pdftitle={The three-player threshold for rational symmetric equilibrium}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}\newcommand{\N}{\mathbb N}
+\newcommand{\norm}[1]{\lVert#1\rVert}\newcommand{\abs}[1]{\lvert#1\rvert}
+\DeclareMathOperator{\supp}{supp}
+\title{The three-player threshold for\\rational symmetric equilibrium\\[5pt]\large Cubic arithmetic gates in anonymous common-payoff games}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct, in polynomial time, a rational three-player game with identical
+payoffs and complete player symmetry whose rational symmetric Nash equilibria
+encode an arbitrary rational quadratic feasibility problem. Every rational
+symmetric equilibrium is fully mixed, is arbitrarily close to the uniform
+strategy, and has the same prescribed rational payoff. A real symmetric
+equilibrium over $\Q(\sqrt2)$ is supplied independently of the input
+coefficients. The rational equilibrium set is exactly an affine image of a
+compact quadratic encoding of the source equations. The new ingredient is a
+cubic gate whose stationary equations lie on $y^2=x^3-x$, together with a
+paired-action argument that excludes all unwanted rational boundary
+equilibria. The reduction is unconditional. Accepting the catalogued negative
+solution of Hilbert's tenth problem over $\Q$ makes rational symmetric
+equilibrium existence undecidable already for three-player anonymous team
+games, with Turing degree $0'$ under the source's degree refinement. Two-player
+symmetric rational games always admit a rational symmetric equilibrium, so
+the player threshold is exact. The construction resolves the three-player
+case left unaddressed by the supplied four-player package; its guarantees
+about irrational equilibria and welfare maxima are deliberately stated
+separately. Complete proofs, an exact rational compiler, explicit games, and
+independent algebraic certificates accompany the paper.
+\end{abstract}
+\tableofcontents
+
+\section{The result and its precise scope}
+Let $[N]=\{1,\ldots,N\}$ and let
+$\Delta_N=\{p\in\R^N:p_i\ge0,\ \sum_i p_i=1\}$.
+A three-player \emph{anonymous common-payoff game} is specified here by a
+rational tensor $A=(A_{ijk})$ invariant under every permutation of its three
+indices. Every player receives $A_{ijk}$ at the pure profile $(i,j,k)$.
+Thus all players have the same actions, their interests agree at every
+outcome, and a pure outcome's payoff depends only on its multiset of actions.
+Write
+\[
+ U_A(p,q,r)=\sum_{i,j,k}A_{ijk}p_iq_jr_k.
+\]
+A \emph{symmetric Nash equilibrium} is a profile $(p,p,p)$ satisfying
+$U_A(q,p,p)\le U_A(p,p,p)$ for all $q\in\Delta_N$.
+It is rational when $p\in\Q^N$. These are exact equilibrium conditions.
+
+Let $\mathsf{Quad}_{\Q}$ denote the decision problem of whether a finite
+list of integer quadratic polynomials has a common rational zero. The
+quadratics are given explicitly, with coefficients in binary; their numbers
+of variables and equations belong to the input.
+
+\begin{theorem}[Cubic rational universality]\label{thm:main}
+Given $q_1,\ldots,q_s\in\Z[Y_1,\ldots,Y_n]$, of degree at most two, with
+$n,s\ge1$, and rational $0<\epsilon\le1$, $0<\eta\le1/4$, one can construct
+in polynomial time an anonymous common-payoff three-player rational game
+with
+\begin{equation}\label{eq:actions}
+ N=2(n+3s+19)
+\end{equation}
+actions and the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item It has a rational symmetric Nash equilibrium if and only if the
+source equations have a common rational zero.
+\item Every rational symmetric equilibrium $p$ has full support and obeys
+\[
+ \max_{1\le j\le N}\abs{Np_j-1}\le\epsilon/4<\epsilon.
+\]
+\item Every pure-profile payoff lies in
+$[1/2-\eta,1/2+\eta]$. Every rational symmetric equilibrium has common
+payoff exactly $1/2$.
+\item An explicit fully mixed symmetric equilibrium over $\Q(\sqrt2)$
+is supplied. Its probability vector depends on $n,s,\epsilon$ and is
+independent of the coefficients of the source quadratics.
+\item The rational symmetric equilibrium set is in an explicit affine
+bijection with the rational points of a compact quadratic encoding $C$ of
+the source system. The rational decoding from $C(\Q)$ onto the source
+solution set has infinitely many points in every nonempty fiber.
+\end{enumerate}
+The output may be given as its complete table of $\binom{N+2}{3}$ multiset
+payoffs, or as an equivalent rational cubic formula.
+\end{theorem}
+
+The theorem itself uses only classical arithmetic and the explicit arguments
+below. The supplied ProveIt package \cite{four} motivates the compact
+encoding and asks about the three-player common-payoff case. Its four-player
+construction has stronger guarantees for the entire \emph{real}
+equilibrium set; our theorem concerns all \emph{rational} symmetric
+equilibria. The distinction is essential.
+
+\begin{corollary}[Exact player threshold]\label{cor:threshold}
+For every rational symmetric two-player game a rational symmetric equilibrium
+exists. For every fixed integer $r\ge3$, rational symmetric equilibrium
+existence in anonymous common-payoff $r$-player games is polynomial-time
+equivalent to $\mathsf{Quad}_{\Q}$. The hardness holds with the rational
+support, near-uniformity, and explicit real-witness promises above.
+
+Consequently, accepting OpenAI family 004.1 in the supplied \texttt{web}
+catalog \cite{h10}, the problem is undecidable for every fixed $r\ge3$.
+Accepting that source's degree refinement, its Turing degree is $0'$.
+Three is therefore the exact player threshold for this undecidability
+phenomenon.
+\end{corollary}
+
+\begin{corollary}[No computable denominator bound]\label{cor:height}
+Under the same undecidability premise, fix any admissible positive rational
+$\epsilon,\eta$. There is no total computable function of game-description
+length that bounds the least common denominator of some rational symmetric
+equilibrium on every soluble instance of the constructed three-player family.
+\end{corollary}
+
+\paragraph{What the theorem does not assert.}
+Some irrational symmetric equilibria can lie on the boundary of the simplex.
+The rational equilibria need not maximize the diagonal payoff
+$p\mapsto U_A(p,p,p)$. No fixed number of actions is asserted. Unrestricted
+equilibrium existence is easy in every finite common-payoff game: a
+pure profile of greatest common payoff is a Nash equilibrium. The result
+concerns the additional requirement that all players use the same rational
+mixed strategy. Approximate equilibria are a different problem.
+
+\section{Why cubic stationary equations are the right language}
+For a symmetric $r$-linear payoff $U$, let $H(p)=U(p,\ldots,p)$.
+Differentiation gives
+\begin{equation}\label{eq:directional}
+ DH(p)[q-p]=r\bigl(U(q,p,\ldots,p)-U(p,\ldots,p)\bigr).
+\end{equation}
+It follows that symmetric Nash equilibria are precisely the points
+satisfying the first-order constrained maximum condition for $H$ on the
+simplex. This statement does not require a local maximum of $H$.
+In particular, for an interior point it suffices that all action derivatives
+are equal. Equivalently, there is a scalar $\lambda$ such that
+\begin{equation}\label{eq:kkt}
+ \partial_jH(p)=\lambda\quad(p_j>0),\qquad
+ \partial_jH(p)\le\lambda\quad(p_j=0).
+\end{equation}
+This elementary identity is the common-payoff instance of the
+symmetry/stationarity relationship studied in \cite{tewolde}.
+
+Conversely, let $F$ be any rational polynomial of degree at most $r$ in
+action probabilities. Write $F=\sum_{d=0}^r F_d$ for its homogeneous
+parts and $S=\sum_jp_j$. Then
+\begin{equation}\label{eq:hom}
+ H=\sum_{d=0}^rS^{r-d}F_d
+\end{equation}
+is homogeneous of degree $r$ and agrees with $F$ on $\Delta_N$.
+For a multi-index $\alpha$ of total degree $r$, assign every ordered action
+profile of multiplicity $\alpha$ the payoff
+\begin{equation}\label{eq:polarize}
+ A_\alpha=\frac{[p^\alpha]H}{\binom r\alpha}.
+\end{equation}
+This defines an anonymous common-payoff game with diagonal payoff $H$.
+Because $F=H$ along every simplex line, their feasible directional
+derivatives coincide. Thus \eqref{eq:kkt} can be checked with $F$ itself.
+
+\paragraph{A small illustration.}
+For three players and two actions, give the common payoff
+$0,1/3,2/3,1/3$ when respectively $0,1,2,3$ players select action 1.
+If each uses action 1 with probability $p$, the diagonal payoff is
+$f(p)=p-\tfrac23p^3$. The payoff advantage of action 1 over action 2 is
+$(1-2p^2)/3$. Neither endpoint is an equilibrium, and the unique symmetric
+equilibrium is $p=1/\sqrt2$. This example shows how irrationality can
+appear with three players. Encoding arbitrary arithmetic while controlling
+all rational boundary equilibria requires the construction that follows.
+
+\section{Compact quadratic arithmetic without a witness bound}
+This section reproduces the compactness mechanism of \cite{four} in the
+form needed here. Its purpose is to encode arbitrarily large rational
+solutions in a bounded region without introducing rational points at the
+homogenizing boundary.
+
+\begin{lemma}[Compact encoding]\label{lem:compact}
+From $q_1,\ldots,q_s$ one can construct $m=s+2$ quadratics
+$L_1,\ldots,L_m$ in $d=n+10$ variables, such that
+\[
+ C=\{X\in\R^d:\norm X^2=1,\ L_1(X)=\cdots=L_m(X)=0\}
+\]
+has an explicit $\Q(\sqrt2)$ point independent of the input coefficients,
+and $C(\Q)$ maps effectively onto the rational source solutions with
+infinite nonempty fibers.
+\end{lemma}
+\begin{proof}
+Use coordinates $X=(t,h,w,\zeta,v)$, with $h\in\R^n$ and
+$w,v\in\R^4$. For $1\le j\le s$ let $L_j$ be the expanded polynomial
+\[
+ L_j=t^2q_j(h/t).
+\]
+It is defined at $t=0$ by homogenization. Add
+\begin{equation}\label{eq:compact-residuals}
+ L_{s+1}=t-\norm h^2-\norm w^2,\qquad
+ L_{s+2}=2t+2\zeta^2-1.
+\end{equation}
+At a rational point of $C$, the first additional equation implies $t\ge0$.
+If $t=0$, the second gives $\zeta^2=1/2$, which is impossible over $\Q$.
+Hence $t>0$, and $Y=h/t$ is a rational source solution.
+
+For the converse, fix a rational source solution $Y$. Choose rational
+$0\le\zeta<1/\sqrt2$ sufficiently close to $1/\sqrt2$ that
+$t=1/2-\zeta^2>0$ and $t\norm Y^2\le1$. Set $h=tY$.
+The nonnegative rational number $t-t^2\norm Y^2$ is a sum of four
+rational squares, so choose $w$ with this squared norm. To justify this
+use of Lagrange's four-square theorem, write a nonnegative rational as
+$a/b$ with nonnegative integers $a,b$ and $b>0$, represent $ab$ as four
+integer squares, and divide those four integers by $b$.
+The squared norm of the coordinates chosen so far is
+\[
+ t^2+\norm h^2+\norm w^2+\zeta^2=t^2+\tfrac12\le\tfrac34.
+\]
+Choose four rational coordinates $v$ whose squared norm fills the
+remaining deficit to one. This yields a point of $C(\Q)$.
+There are infinitely many permissible rational $\zeta$, giving distinct
+lifts of the same $Y$. A lift can be found effectively by enumeration;
+no polynomial-time bound for producing a rational source witness is claimed.
+
+Finally set $t=h=w=0$, $\zeta=v_1=1/\sqrt2$, and $v_2=v_3=v_4=0$.
+This point $X^*$ belongs to $C$, independently of every source coefficient.
+\end{proof}
+
+\section{The arithmetic behind the cubic gate}
+We use a classical rational-point calculation, including its elementary
+proof so that no elliptic-curve rank computation is needed.
+
+\begin{lemma}[Fermat's square-area obstruction]\label{lem:fermat}
+A right triangle with positive rational sides cannot have area one.
+Consequently the affine rational points of $y^2=x^3-x$ are exactly
+$(0,0),(1,0),(-1,0)$.
+\end{lemma}
+\begin{proof}
+A rational triangle of area one can be scaled to an integral right triangle
+whose area is a positive integer square. Dividing the common divisor of its
+sides preserves the square-area property: its area is an integer and the
+square of a rational number, hence the square of an integer. Choose such
+a primitive triangle of least hypotenuse. Its sides have the form
+\[
+ 2uv,\quad u^2-v^2,\quad u^2+v^2,
+\]
+where $u>v>0$ are coprime and have opposite parity. Its square area is
+$uv(u+v)(u-v)$. These four positive factors are pairwise coprime, so
+each is a square. Write
+\[
+ u=r^2,\quad v=s^2,\quad u+v=t^2,\quad u-v=w^2.
+\]
+The integers $t,w$ are odd. Thus
+$A=(t+w)/2$ and $B=(t-w)/2$ are positive integers satisfying
+\[
+ A^2+B^2=u=r^2,\qquad AB=v/2=s^2/2.
+\]
+Since $AB$ is integral, $s$ is even. The new integral right triangle
+$(A,B,r)$ has square area $(s/2)^2$ and smaller hypotenuse, a contradiction
+after making it primitive if necessary.
+
+If $y\ne0$ and $y^2=x^3-x$ with $x,y\in\Q$, the three absolute values
+\[
+ \abs{\frac{x^2-1}{y}},\quad
+ \abs{\frac{2x}{y}},\quad
+ \abs{\frac{x^2+1}{y}}
+\]
+form a right triangle of area one. The legs are nonzero because $y\ne0$.
+The first conclusion rules this out. When $y=0$, the three listed points
+are the only possibilities.
+\end{proof}
+
+For a quadratic residual $Q(x)$ introduce three auxiliary variables and set
+\begin{equation}\label{eq:gate}
+ g_Q(x,a,b,c)=-\tfrac12a^2-c^2+ab^2+ca^2-b^2+bQ(x).
+\end{equation}
+It has total degree at most three. Its gate derivatives are
+\begin{equation}\label{eq:gate-derivatives}
+ g_a=-a+b^2+2ca,\qquad
+ g_b=2(a-1)b+Q(x),\qquad
+ g_c=-2c+a^2.
+\end{equation}
+
+\begin{lemma}[Cubic rational gate]\label{lem:gate}
+At a rational point with $\abs a<1$, the equations
+$g_a=g_b=g_c=0$ force $a=b=c=Q(x)=0$.
+Conversely, these four vanishings imply gate stationarity and also kill
+the $x$-derivative of the gate.
+\end{lemma}
+\begin{proof}
+From $g_c=0$ one gets $c=a^2/2$. From $g_a=0$ one then gets
+$b^2=a-a^3$. Thus $(-a,b)$ is a rational point of $y^2=x^3-x$.
+Lemma~\ref{lem:fermat} and $\abs a<1$ imply $a=b=0$, and hence $c=0$.
+The middle equation of \eqref{eq:gate-derivatives} gives $Q(x)=0$.
+The converse follows from those equations and
+$\nabla_xg_Q=b\nabla Q$.
+\end{proof}
+
+The additional variable $c$ replaces the fourth-degree arithmetic term in
+the earlier four-player construction by a cubic expression. This degree
+reduction alone is insufficient: boundary equilibria could avoid the gate
+equations. The next section enforces those equations at every real
+equilibrium in the auxiliary coordinates.
+
+\section{A paired-action construction that controls the boundary}
+Let $d,m,C$ be as in Lemma~\ref{lem:compact}, and put
+\[
+ k=d+3(m+1)=n+3s+19,\qquad N=2k,\qquad r=\frac{\epsilon}{4k}.
+\]
+The $N$ actions are grouped into $k$ ordered pairs. For their probabilities
+define the pair masses and differences
+\begin{equation}\label{eq:pairs}
+ s_j=p_{j,+}+p_{j,-},\qquad z_j=p_{j,+}-p_{j,-}.
+\end{equation}
+On the simplex these satisfy $\sum_js_j=1$ and $\abs{z_j}\le s_j$.
+Use the first $d$ difference coordinates as $x$, and the remaining
+$3(m+1)$ coordinates as $(a_i,b_i,c_i)$ for $0\le i\le m$.
+
+For a polynomial $P$, let $\norm P_{\mathrm{coeff},1}$ be the sum of the
+absolute values of its monomial coefficients. Define
+\begin{align}
+ Q_0(x)&=\frac{\norm x^2-r^2}{64k(d+1)},\label{eq:q0}\\
+ Q_i(x)&=\frac{L_i(x/r)}{64k\max(1,\norm{L_i(x/r)}_{\mathrm{coeff},1})}
+ \quad(1\le i\le m).\label{eq:qi}
+\end{align}
+These are rational quadratics with the same respective zero sets as the
+unscaled expressions. Since $r<1$, every one satisfies
+\begin{equation}\label{eq:boundsq}
+ \norm{Q_i}_{\mathrm{coeff},1}\le\frac1{64k},\qquad
+ \abs{Q_i(x)}\le\frac1{64k},\qquad
+ \abs{\partial_jQ_i(x)}\le\frac1{32k}\quad(x\in[-1,1]^d).
+\end{equation}
+Let
+\begin{equation}\label{eq:potential}
+ \begin{split}
+ G(z)&=\sum_{i=0}^m g_{Q_i}(x,a_i,b_i,c_i),\\
+ F(p)&=G(z)-M\sum_{j=1}^k(s_j-1/k)^2,\qquad M=20k.
+ \end{split}
+\end{equation}
+Both are polynomials of degree at most three. The second term controls pair
+masses; it leaves the intended difference coordinates free to encode the
+arithmetic system.
+
+\begin{lemma}[A global derivative bound]\label{lem:gradient}
+On $[-1,1]^k$, $\norm{\nabla G}_\infty\le5$.
+\end{lemma}
+\begin{proof}
+Equation~\eqref{eq:gate-derivatives} bounds the absolute $a,c,b$
+derivatives by $4,3,4+1/(64k)$ respectively. For an input coordinate,
+\[
+ \partial_{x_j}G=\sum_{i=0}^m b_i\partial_jQ_i,
+ \qquad
+ \abs{\partial_{x_j}G}\le\frac{m+1}{32k}\le\frac1{96},
+\]
+because $k\ge3(m+1)$. These bounds imply the claim.
+\end{proof}
+
+\begin{lemma}[Mass bounds at every real equilibrium]\label{lem:masses}
+At every point satisfying the first-order constrained maximum condition
+for $F$ on $\Delta_N$, all pairs have positive mass and
+\begin{equation}\label{eq:massbounds}
+ \ell:=\frac3{4k}\le s_j\le\frac5{4k}=:h.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $g_j=\partial_{z_j}G$. The two derivatives for pair $j$ are
+\begin{equation}\label{eq:actionderivs}
+ \partial_{p_{j,+}}F=g_j-2M(s_j-1/k),\qquad
+ \partial_{p_{j,-}}F=-g_j-2M(s_j-1/k).
+\end{equation}
+Let $\lambda$ be their common value on supported actions, as in
+\eqref{eq:kkt}. Some pair has mass at least $1/k$ and contains a supported
+action. By Lemma~\ref{lem:gradient}, its derivative is at most $5$,
+so $\lambda\le5$.
+If another pair had zero mass, the larger of its two derivatives would be
+$\abs{g_j}+2M/k\ge40$. Both actions would be unused, contradicting
+their required derivative upper bound $\lambda\le5$. Thus every pair
+contains a supported action.
+
+Choose one supported sign $\sigma_j\in\{-1,1\}$ from each pair. Then
+\[
+ \lambda+2M(s_j-1/k)=\sigma_jg_j.
+\]
+Summing over pairs gives $k\lambda=\sum_j\sigma_jg_j$, so
+$\abs\lambda\le5$. Each displayed equality now gives
+$2M\abs{s_j-1/k}\le10$, which is exactly \eqref{eq:massbounds}.
+\end{proof}
+
+\begin{lemma}[Every gate pair is interior]\label{lem:gateinterior}
+At every real first-order constrained maximum point for $F$, both actions
+in each gate pair have positive probability. Hence all equations in
+\eqref{eq:gate-derivatives} hold for every gate.
+\end{lemma}
+\begin{proof}
+The bounds \eqref{eq:massbounds} give $\abs a,\abs b,\abs c\le h$.
+If a difference coordinate $z_j=s_j$, only the positive action is
+supported. Comparing it with the negative action in \eqref{eq:actionderivs}
+requires $g_j\ge0$. At $z_j=-s_j$ the corresponding requirement is
+$g_j\le0$. We prove the opposite strict signs for all gate boundaries.
+
+At the positive boundaries, \eqref{eq:boundsq} and
+\eqref{eq:gate-derivatives} give
+\begin{align*}
+ a=s_a:\quad g_a&\le-\ell(1-2h)+h^2
+       =\frac{55-12k}{16k^2}<0,\\
+ c=s_c:\quad g_c&\le-2\ell+h^2
+       =\frac{25-24k}{16k^2}<0,\\
+ b=s_b:\quad g_b&\le-2(1-h)\ell+\frac1{64k}
+       =\frac{120-95k}{64k^2}<0.
+\end{align*}
+All inequalities hold for $k\ge5$, whereas our construction has $k\ge23$.
+At negative boundaries the lower bounds are respectively
+\[
+ \ell(1-2h)>0,\qquad 2\ell>0,\qquad
+ 2(1-h)\ell-\frac1{64k}>0.
+\]
+Thus no gate difference can equal either extreme of its pair.
+With both actions supported, subtraction of their equal derivatives
+forces the difference derivative to vanish.
+\end{proof}
+
+\section{All rational equilibria, exactly}
+\begin{proposition}[Exact rational locus]\label{prop:locus}
+The rational first-order constrained maximum points of $F$ on $\Delta_N$
+are exactly
+\begin{equation}\label{eq:locus}
+ p_{j,\pm}=\frac{1/k\pm z_j}{2},\qquad
+ z=(rX,0,\ldots,0),\qquad X\in C(\Q).
+\end{equation}
+Every such point is fully mixed. The same formula maps any real $X\in C$
+to a real symmetric equilibrium, though it need not exhaust the real set.
+\end{proposition}
+\begin{proof}
+Let $p$ be a rational first-order point. Lemma~\ref{lem:gateinterior}
+enforces every gate equation. Moreover $\abs{a_i}\le h<1$.
+Lemma~\ref{lem:gate} therefore gives
+\[
+ a_i=b_i=c_i=Q_i(x)=0\quad(0\le i\le m).
+\]
+Equation~\eqref{eq:q0} implies $\norm x=r$. Thus each input difference
+satisfies $\abs{x_j}\le r\le1/(4k)<\ell\le s_j$, so both actions
+of each input pair are also supported.
+All components of $\nabla G$ now vanish: the gate components vanish by
+stationarity, and the input components vanish because all $b_i=0$.
+Equation~\eqref{eq:actionderivs} gives
+$\lambda=-2M(s_j-1/k)$ for all $j$. Summing shows $\lambda=0$,
+and therefore $s_j=1/k$ for every pair. The scaled residual equations
+say precisely that $X=x/r$ lies in $C(\Q)$, establishing necessity.
+
+Conversely, let $X\in C$ and use \eqref{eq:locus}. Because
+$\abs{rX_j}\le r<1/k$, this defines a fully mixed strategy.
+All pair masses equal $1/k$, all gate coordinates vanish, and every
+$Q_i(x)$ vanishes. Hence $\nabla_pF=0$. Equations
+\eqref{eq:directional}--\eqref{eq:polarize} show that this is a
+symmetric Nash equilibrium. The formula is affine and injective in $X$,
+and its inverse on the described locus is $X=x/r$.
+\end{proof}
+
+For every rational equilibrium,
+\[
+ \abs{Np_{j,\pm}-1}=k\abs{z_j}\le kr=\epsilon/4.
+\]
+Also $F(p)=0$ there. The fixed real point $X^*$ from
+Lemma~\ref{lem:compact} yields the promised explicit real equilibrium.
+Its only nonzero differences are the input $\zeta$ and $v_1$ coordinates,
+both equal to $r/\sqrt2$; all pair masses are $1/k$.
+
+\paragraph{An explicit homogeneous formula.}
+If $\widehat Q_i(x,S)$ denotes the degree-two homogenization of $Q_i$, a
+homogeneous cubic agreeing with $F$ on the simplex is
+\begin{equation}\label{eq:explicit-h}
+ \begin{split}
+ H(p)={}&\sum_{i=0}^m\bigl[-\tfrac12Sa_i^2-Sc_i^2+a_ib_i^2
+            +c_i a_i^2-Sb_i^2+b_i\widehat Q_i(x,S)\bigr]\\
+       &-MS\sum_{j=1}^k(s_j-S/k)^2.
+ \end{split}
+\end{equation}
+All $s_j,x_j,a_i,b_i,c_i$ here are linear forms in the action probabilities.
+Use \eqref{eq:polarize} with $r=3$ to obtain raw tensor entries $A^0$.
+Let
+\[
+ B=\max\left(1,\sum_{\abs\alpha=3}\abs{[p^\alpha]H}\right),\qquad
+ A_{ijk}=\tfrac12+\frac\eta B A^0_{ijk}.
+\]
+Since each multinomial divisor is at least one, $\abs{A^0_{ijk}}\le B$.
+Positive rescaling and a common constant shift preserve all equilibria,
+place all payoffs in the required interval, and give common payoff $1/2$
+where $F=0$. This completes the mathematical assertions of
+Theorem~\ref{thm:main}.
+
+\paragraph{Construction complexity.}
+The compact transformation has $n+10$ variables and $s+2$ residuals.
+All subsequent substitutions have fixed degree at most three. The binary
+lengths of $r$, of the coefficient sums in \eqref{eq:qi}, and of their
+rational reciprocals are polynomial in the input length and the binary
+lengths of $\epsilon,\eta$. Expanding \eqref{eq:explicit-h} produces at
+most $\binom{N+2}{3}$ distinct monomials. Summing their rational absolute
+values and dividing by multinomial coefficients also has polynomial bit
+complexity. Formula~\eqref{eq:actions} and the polynomial-time claim follow.
+This complexity claim concerns building the game from the equations; it
+does not concern solving either problem.
+
+\section{Decision equivalence, the player threshold, and heights}
+\subsection{The reverse reduction}
+For a rational three-player game, set
+$u_i(p)=U_A(e_i,p,p)$, a rational quadratic polynomial. A rational symmetric
+equilibrium is described by existential rational variables $p,v$ satisfying
+\begin{equation}\label{eq:reverse}
+ \sum_i p_i=1,\quad p_i\ge0,\quad v-u_i(p)\ge0,\quad
+ p_i\bigl(v-u_i(p)\bigr)=0\quad(1\le i\le N).
+\end{equation}
+Every nonnegative rational is a sum of four rational squares, and every
+such sum is nonnegative. Replace each inequality in \eqref{eq:reverse}
+by this equality representation. Introduce a variable for each arithmetic
+circuit multiplication and assert its quadratic defining relation. The
+result is a polynomial-size quadratic system; clearing denominators makes
+its coefficients integral. This establishes a polynomial many-one
+reduction to $\mathsf{Quad}_{\Q}$.
+
+The same argument applies to any fixed number of players. Fully mixed
+requirements can also be encoded, because a positive rational $a$ is
+equivalent to $a=b_1^2+\cdots+b_4^2$ and $at=1$ for some rational
+$b_1,\ldots,b_4,t$. Rational bounds on distance from uniformity introduce
+only additional inequalities of the same kind.
+
+\subsection{Why two players are different}
+For a symmetric two-player rational game, write $A$ for the first player's
+payoff matrix; the second player's matrix is $A^{\mathsf T}$. A real
+symmetric equilibrium exists. Choose its support $S$. In variables $p,v$,
+impose
+\[
+ p_i=0\ (i\notin S),\quad p_i\ge0,\quad\sum_i p_i=1,\quad
+ (Ap)_i=v\ (i\in S),\quad (Ap)_i\le v\ (i\notin S).
+\]
+These are rational linear constraints with a real solution. The resulting
+nonempty rational polytope has a rational point. Here $v$ is automatically
+bounded between the least and greatest payoff entries, so boundedness
+causes no difficulty. Such a rational point remains an equilibrium even
+if its actual support is smaller than $S$. This proves the first part of
+Corollary~\ref{cor:threshold}; a one-player rational game also has a rational
+pure optimum.
+
+\subsection{Every fixed number of players at least three}
+Given the homogeneous cubic $H$, define $H_r=S^{r-3}H$ for fixed $r\ge3$.
+Its restriction to the simplex and all feasible first derivatives agree
+with those of $H$. Polarization therefore gives an anonymous common-payoff
+$r$-player game with exactly the same symmetric equilibrium set.
+Its full table has $\binom{N+r-1}{r}$ multiset entries, polynomial in $N$
+for each fixed $r$. Normalizing the new coefficients as above preserves
+the interval and equilibrium-payoff promises. Combining this reduction
+with \eqref{eq:reverse} proves the stated equivalence for every fixed $r$.
+
+\subsection{The exact role of the accepted source theorem}
+The catalogued family 004.1 \cite{h10} asserts that rational polynomial
+solvability is undecidable and gives a Turing-degree-$0'$ normal form for
+rational quadratic systems. The present paper accepts those results as
+requested; it does not re-prove or audit them. Applying our unconditional
+reductions gives the undecidability and degree conclusions.
+Independently, rational equilibrium existence is computably enumerable:
+enumerate rational probability vectors and check their finitely many exact
+polynomial comparisons. The degree assertion is a Turing equivalence;
+we do not infer many-one completeness for the halting problem from a source
+that states only a Turing degree.
+
+For Corollary~\ref{cor:height}, suppose a computable denominator bound were
+available. Given a constructed game, calculate that bound, enumerate every
+integer denominator up to it and every probability vector with that
+denominator, and check the equilibrium conditions exactly. The enumeration
+is finite, and by the bound it answers both positive and negative instances.
+Together with Theorem~\ref{thm:main}, this would decide rational quadratic
+feasibility, contradicting the accepted premise.
+
+\section{Novelty comparison, evidence, and reproducibility}
+The contribution is the cubic arithmetic gate and its paired-action
+boundary control in \emph{anonymous common-payoff} games. General
+three-player equilibrium universality is an established subject.
+Datta \cite{datta} realizes real algebraic varieties as totally mixed
+equilibrium sets in general games. Berthelsen--Hansen \cite{bert},
+Theorems 9 and 15 of the cited preprint, reduce bounded rational quadratic
+feasibility to rational equilibrium existence in three-player zero-sum and
+symmetric settings. Their boundedness issue can already be addressed using
+the compact encoding inherited here from the repository. Neither that
+general transfer nor the equivalence between symmetric team equilibrium
+and first-order stationarity is claimed as new. Work on symmetric
+common-payoff computation, including \cite{tewolde,ghosh}, also precedes
+this note.
+
+The immediate comparison is with the supplied four-player package
+\cite{four}, which explicitly leaves the three-player anonymous-team case
+unaddressed. The following table records the precise tradeoff.
+\begin{center}
+\small
+\begin{tabular}{p{0.43\linewidth}p{0.20\linewidth}p{0.24\linewidth}}
+\toprule
+Property & Earlier package & Present paper\\
+\midrule
+Anonymous identical payoffs & Four players & Three players\\
+Rational feasibility encoded exactly & Yes & Yes\\
+Every rational symmetric equilibrium interior and near uniform & Yes & Yes\\
+Every real symmetric equilibrium interior and near uniform & Yes & Not asserted\\
+Rational equilibria are diagonal welfare maxima & Yes & Not asserted\\
+Explicit coefficient-independent real equilibrium & Yes & Yes\\
+Exact minimum player threshold & Left open & Two versus three\\
+\bottomrule
+\end{tabular}
+\end{center}
+The source snapshot was pinned at ProveIt commit
+\texttt{2df1f4df10406ce14a833d94e6b42984e5020495}. The catalog, including
+the \texttt{web} hierarchy and all statements in \texttt{RESULTS.md}, was
+screened for overlapping three-player claims. The complete source paths,
+blob identifiers, and literature links are recorded in the accompanying
+source ledger. A targeted primary-literature search did not identify the
+same common-payoff theorem; worldwide priority is not established by that
+search.
+
+\subsection{Executable artifacts}
+The standard-library Python compiler takes an explicit rational quadratic
+list and outputs the exact scaled residuals, the cubic specification,
+the payoff normalization, and optionally the entire multiset-indexed
+payoff tensor. Rational coefficients are stored as exact fractions.
+The examples include $Y=1$ and $Y^2=2$, the latter having no rational
+source solution but still having the supplied real equilibrium.
+For $n=s=1$, the output has $46$ actions and $17{,}296$ multiset entries.
+
+In the positive example take
+\[
+ t=h=w_1=v_1=\tfrac12,
+\]
+with all other compact coordinates zero. This explicitly satisfies the
+compact equations and supplies a rational equilibrium through
+\eqref{eq:locus}. For the negative example the absence of a rational
+equilibrium follows from the theorem and the irrationality of $\sqrt2$;
+finite numerical experiments are not used to establish that absence.
+
+The checks verify the compiler against independently evaluated cubic
+polarization, evaluate the real witness using exact arithmetic in
+$\Q(\sqrt2)$, evaluate every pure unilateral payoff of the positive
+game, and check the normalization bounds. A separate symbolic checker
+certifies the gate identities and all three boundary estimates uniformly
+in $k\ge5$. The full mathematical argument also received a separate
+internal review. These checks are not a proof-assistant formalization,
+and no Lean, Rocq, or external peer-review verification is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{four} ProveIt theorem collection, \emph{Undecidable rational symmetric
+equilibria in four-player team games}, December 1, 2026. Pinned source:
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems/packages/rational_team_games/paper.tex}.
+\bibitem{h10} OpenAI, \emph{Hilbert's tenth problem over the rational numbers},
+catalog family 004.1, main theorem and degree normal form. Pinned catalog:
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q/004.1-hilberts-tenth-problem-over.md}.
+Upstream snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{datta} R. S. Datta, Universality of Nash equilibria,
+\emph{Mathematics of Operations Research} 28 (2003), 424--432.
+\url{https://doi.org/10.1287/moor.28.3.424.16397}.
+\bibitem{bert} M. L. T. Berthelsen and K. A. Hansen,
+On the computational complexity of decision problems about multi-player Nash
+equilibria, arXiv:2001.05196v1 (2020), Theorems 9 and 15;
+\emph{Theory of Computing Systems} 66, 519--545.
+\url{https://arxiv.org/html/2001.05196v1}.
+\bibitem{tewolde} E. Tewolde, B. H. Zhang, C. Oesterheld, T. Sandholm,
+and V. Conitzer, Computing game symmetries and equilibria that respect them,
+AAAI 2025, pp. 14148--14157.
+\url{https://doi.org/10.1609/aaai.v39i13.33549}.
+\bibitem{ghosh} A. Ghosh and A. Hollender, The complexity of symmetric
+bimatrix games with common payoffs, \emph{ACM Transactions on Economics
+and Computation} (2026). \url{https://doi.org/10.1145/3820246}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,316 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\Phi}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cost}{\rho}
+\title{Deterministic subexponential approximation and\protect\\ certified energy histograms for dense quadratic Boolean systems}
+\author{Research derivation from the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove a uniform deterministic transfer from the catalogued subexponential counting algorithms to dense, rationally weighted quadratic Boolean optimization. For a quadratic objective on $n$ spins with coefficient scale $W$, an arbitrary fixed-width hard CNF with $m$ clauses, and $0<\eps\le 1$, we compute an assignment within $\eps W$ of the constrained optimum, or certify infeasibility. More strongly, we compute an exact histogram of a sparse surrogate that differs from the original objective by at most $\eps W/2$ on \emph{every} assignment. The histogram certifies shifted threshold counts, all cardinality-constrained optima, quantiles, and log partition functions. One time bound is $\operatorname{poly}(L,\eps^{-1})2^{O((n\eps^{-2}+m)/\sqrt{\log(2+n\eps^{-2}+m)})}$, using the rank-sensitive counting theorem in ProveIt. Another is polynomial-space and remains subexponential even for arbitrarily dense fixed-width hard CNFs. For $m=O(n)$ and error $(\log n)^{-a}$, $0<a<1/4$, the first bound is $2^{O(n/(\log n)^{1/2-2a})}\operatorname{poly}(L)$. Applications include unrestricted weighted Max-2-SAT, Max-Cut, Max-Bisection, and signed Ising spin glasses, with no restriction on graph density or rational coefficient precision. We also prove a matching-order lower bound for uniform additive cut sparsifiers of the complete graph, give an exact rational implementation argument for spectral sparsification, and supply finite checks of the reductions. All nonclassical source theorems are accepted as instructed; their proofs are not independently certified here.
+\end{abstract}
+\tableofcontents
+
+\section{Main statements and scope}
+All logarithms in complexity estimates are base two. Put
+\[
+ \cost(t)=\frac{t}{\sqrt{\log(2+t)}},\qquad
+ \cost_1(t)=\frac{t\log\log(4+t)}{\sqrt{\log(2+t)}}\quad(t\ge1).
+\]
+Let $s=(s_1,\ldots,s_n)\in\{-1,1\}^n$, $s_0=1$, and write
+\begin{equation}\label{eq:objective}
+ F(s)=c+\sum_{0\le i<j\le n} c_{ij}s_i s_j,
+ \qquad W=2\sum_{i<j}|c_{ij}|.
+\end{equation}
+The coefficients are explicitly specified rationals; duplicate terms are collected and zero terms dropped. Constants and linear terms are included. Alternatively, any specified list of quadratic terms can be used before collection, with the corresponding (possibly larger) $W$. A hard CNF $H$ of fixed width $k$ defines a feasible set $\mathcal X\subseteq\{-1,1\}^n$; the bit corresponding to $s_i$ is $x_i=(1+s_i)/2$. The CNF may be empty, or may have arbitrarily many clauses of width at most $k$. Let $m$ denote its clause count after removal of tautologies and repetitions, and let $L\ge n$ be the full bit length, including the precision parameter. The option of an additional cardinality restriction $\sum_i x_i=b$ is available. All the statements below hold for every rational $0<\eps\le1$.
+
+\begin{theorem}[Dense-to-sparse transfer]\label{thm:main}
+Assume the rank-sensitive exact partition-function theorem of ProveIt (Input R in Section~\ref{sec:inputs}). There is a deterministic algorithm with bit time
+\begin{equation}\label{eq:fast}
+ (L+\eps^{-1})^{O_k(1)}
+ 2^{O_k(\cost(n\eps^{-2}+m+1))}
+\end{equation}
+that constructs a rational $C$, a positive rational $\Delta$, and a nonnegative integer score $J(s)$ consisting of at most $O(n\eps^{-2})$ weighted two-spin parity predicates, such that
+\begin{equation}\label{eq:uniform}
+ |F(s)-(C+\Delta J(s))|\le E:=\eps W/2\quad\text{for all }s.
+\end{equation}
+The degree bound $A=\max_s J(s)$ may be replaced by an explicit integer $A_0=O(n\eps^{-3})$. The algorithm computes every coefficient of
+\begin{equation}\label{eq:hist}
+ P(Z,Y)=\sum_{s\in\mathcal X}Z^{J(s)}Y^{\sum_i x_i}\in\Z[Z,Y],
+\end{equation}
+where $\mathcal X$ is defined by $H$ alone (before any optional cardinality restriction). In particular, it detects infeasibility and finds a feasible assignment within $\eps W$ of the maximum or minimum, including under a specified cardinality restriction. All output coefficients are exact. The degenerate case $W=0$ uses $J=0$ and $\Delta=1$.
+\end{theorem}
+
+\begin{theorem}[Polynomial-space transfer for dense hard constraints]\label{thm:space}
+Assume the fixed-width, polynomial-space counting theorem of OpenAI (Input S in Section~\ref{sec:inputs}). The same outputs as Theorem~\ref{thm:main} can be computed in space polynomial in $L+\eps^{-1}$ and deterministic bit time
+\begin{equation}\label{eq:space}
+ (L+\eps^{-1})^{O_k(1)}2^{O_k(\cost_1(U))},
+ \qquad U=1+n\eps^{-2}(1+\log(1/\eps)).
+\end{equation}
+When $m=O(U)$, with a fixed implicit constant, $\cost_1(U)$ can be replaced by $\cost(U)$ (with the constant in the time bound allowed to depend on the density bound). More generally, the density-case exponent $O_k(\cost(U+m))$ is always available by adding forced variables. No hypothesis about the density of $H$ is needed for \eqref{eq:space}.
+\end{theorem}
+
+\begin{corollary}[Vanishing error in subexponential time]\label{cor:asymptotic}
+For fixed $0<a<1/4$, take $\eps\asymp(\log(2+n))^{-a}$. With $m=O(n)$, \eqref{eq:fast} becomes
+\[
+ L^{O_k(1)} 2^{O_k(n/(\log n)^{1/2-2a})}.
+\]
+Even with dense hard constraints, the polynomial-space bound is
+\[
+ L^{O_k(1)}2^{O_k(n(\log\log n)^2/(\log n)^{1/2-2a})}.
+\]
+Both exponential factors are $2^{o(n)}$. For sparse hard constraints the faster, possibly exponential-space bound also works at the logarithmic boundary $\eps\asymp(\log n)^{-1/4}(\log\log n)^b$ for any fixed $b>0$, with exponential factor $2^{O(n/(\log\log n)^{2b})}$. One may choose rational dyadic approximations to these precisions within a factor two.
+\end{corollary}
+These are statements in the number of original Boolean variables, not the number of interactions, which can be $\Theta(n^2)$. In all cases the polynomial input-reading factor is retained. As usual, ``subexponential'' in $n$ for the entire runtime presumes polynomial (or suitably subexponential) total input length. We do not claim a general exact optimizer for arbitrary dense weighted objectives, nor a polynomial-time approximation scheme. The loss is absolute in the scale $W$; relative approximation needs a separate lower bound on the optimum, given below for several standard problems.
+
+\section{Accepted inputs and provenance}\label{sec:inputs}
+The user instructed us to assume the results in \texttt{docs/theorems} are correct. We use two independent black boxes, not an assumption of P=NP or an unrestricted transfer of ETH failure through polynomial-size reductions.
+
+\paragraph{Input R (from the package catalog).}
+Theorem~1.1 (label \texttt{thm:main}) of \emph{Subexponential exact partition functions for low-rank interaction systems} \cite{rank} gives the following bit bound. A graph has explicitly listed finite domains, rational unary weights and rational pairwise interaction matrices. Its partition function is the sum over all vertex states of the product of unary and pairwise weights. After deleting rank-one edges and performing exact degree-zero, one, and two reductions, let $s_*=\sum_e\lceil\log\operatorname{rank}(A_e)\rceil$ for surviving edges. With $B$ the sum of $\log q_v$ over surviving vertices of weighted degree greater than $\lceil s_*^{9/10}\rceil$, the bit time is
+\[
+ L'^{O(1)}2^{O(\cost(s_*)+B)}.
+\]
+The source shows $B\le2s_*^{1/10}\log q_{\max}$ (for $s_*\ge2$); the transformations do not increase edge counts or the largest interaction rank. Hence with bounded domains and $M$ original edges the bound is $L'^{O(1)}2^{O(\cost(M+1))}$. This is all we use. Arbitrary rational bit lengths, signs, zero factors, and multiedges are allowed. The source derives R from Anthropic's uniform clique-contraction theorem with bounded counted-state size, via grouping and Chinese remaindering. R is a package theorem, not an assertion of an independent Lean proof. We do not infer polynomial space from R.
+
+\paragraph{Input S (from the web catalog).}
+OpenAI family 378.1, Theorem \texttt{thm:main} of \emph{The Exponential Time Hypothesis is False} \cite{eth}, states that for every fixed $k\ge2$ the exact number of satisfying assignments of a $k$-CNF on $N$ declared variables and $M$ clauses can be computed in polynomial space and time
+\[
+ (N+M)^{O_k(1)}2^{O_k(\cost_1(N))}.
+\]
+If $M\le D N$ for fixed $D$, the exponential factor improves to $2^{O_{k,D}(\cost(N))}$. Small $N$ can be handled directly. The original logarithm convention and small-size cutoff do not affect these bounds. The source states polynomial \emph{bit} complexity and polynomial bits of space. The Anthropic catalog entries AF-E01--02 \cite{anthropic} independently give a uniform clause/variable-sensitive exact counting algorithm (we do not assume its workspace bound from its time alone). We use S for the separate polynomial-space result.
+
+The classical spectral sparsification method of Batson, Spielman and Srivastava (BSS) \cite{bss} is used in a rational, slackened form. We prove the required version, including the bit-model details, in Section~\ref{sec:sparse}. This makes the new proof independent of any real-RAM interpretation of BSS.
+
+\section{Exact rational spectral compression}\label{sec:sparse}
+\begin{lemma}[Rational BSS with controlled coefficients]\label{lem:bss}
+Suppose $b_1,\ldots,b_M\in\Q^d$ and $w_e>0$ are rational, and $Q=\sum_e w_e b_e b_e^\top$ has rank $r>0$. For a rational $0<\delta\le1/4$, one can compute rational $\widetilde w_e\ge0$ with at most $O(r/\delta^2)$ nonzero entries and
+\begin{equation}\label{eq:loewner}
+ (1-\delta)Q\preceq \sum_e\widetilde w_e b_e b_e^\top\preceq(1+\delta)Q
+\end{equation}
+in deterministic bit time polynomial in the entire rational input length and $\delta^{-1}$. Here $A\preceq B$ means $B-A$ is positive semidefinite. If $r=0$, take all new weights zero.
+\end{lemma}
+\begin{proof}
+Choose $r$ coordinate rows giving an injective projection on the span of the $b_e$, by rational elimination. Every $b_e$ is a fixed linear image of its restricted vector; proving \eqref{eq:loewner} on the restricted vectors thus proves it on the original space. We can suppose $Q$ is positive definite and $d=r$. Introduce, only in the proof, $v_e=\sqrt{w_e}Q^{-1/2}b_e$, so $\sum_e v_e v_e^\top=I_r$. Zero vectors may be deleted.
+
+Set $\eta=\delta/8\le1/32$, $T=\lceil r/\eta^2\rceil$, and maintain a real symmetric matrix $D$ (initially zero) with upper and lower barriers $u,l$ starting at $r/\eta,-r/\eta$. Define the two potentials
+\[
+ \ph^u(D)=\tr((uI-D)^{-1}),\qquad
+ \ph_l(D)=\tr((D-lI)^{-1}).
+\]
+We maintain $lI\prec D\prec uI$ and both potentials at most $\eta$. At each step set $u'=u+1+4\eta$, $l'=l+1$. The lower potential bound ensures every eigenvalue $\lambda$ satisfies $\lambda-l\ge1/\eta>1$, hence $D-l'I\succ0$. Define
+\begin{align*}
+ U_e&=\frac{v_e^\top(u'I-D)^{-2}v_e}{\ph^u(D)-\ph^{u'}(D)}
+       +v_e^\top(u'I-D)^{-1}v_e,\\
+ L_e&=\frac{v_e^\top(D-l'I)^{-2}v_e}{\ph_{l'}(D)-\ph_l(D)}
+       -v_e^\top(D-l'I)^{-1}v_e.
+\end{align*}
+If $U_e\le\tau\le L_e$, with $\tau>0$, add $\tau^{-1}v_e v_e^\top$ to $D$ and shift the barriers. The Sherman--Morrison identity gives the new upper potential as
+\[
+ \ph^{u'}(D)+\frac{v_e^\top(u'I-D)^{-2}v_e}{\tau-v_e^\top(u'I-D)^{-1}v_e}\le\ph^u(D).
+\]
+The denominator is positive by the positive first term of $U_e$, which also ensures the upper barrier remains strict (the rank-one update criterion). Similarly the new lower potential is
+\[
+ \ph_{l'}(D)-\frac{v_e^\top(D-l'I)^{-2}v_e}{\tau+v_e^\top(D-l'I)^{-1}v_e}\le\ph_l(D).
+\]
+The lower barrier remains strict because the update is positive semidefinite. These computations prove the invariants.
+
+To show a rational update exists with a fixed-size grid, sum the upper expressions and use the identity resolution. For $d_u=1+4\eta$, the upper potential difference is
+\[
+ d_u\sum_i((u-\lambda_i)(u'-\lambda_i))^{-1}
+ \ge d_u\sum_i(u'-\lambda_i)^{-2}.
+\]
+Thus $\sum_e U_e\le 1/d_u+\eta$. For the lower side, write $a_i=\lambda_i-l'>0$, $b_i'=a_i+1$, and $D_l=\sum_i1/(a_i b_i')=\ph_{l'}(D)-\ph_l(D)>0$. Then
+\[
+ \sum_e L_e=1+\frac{\sum_i1/(a_i^2b_i')}{D_l}-\ph_{l'}(D)\ge1-\ph_l(D)\ge1-\eta.
+\]
+The middle inequality follows from Cauchy--Schwarz:
+$D_l^2\le(\sum_i1/(a_i^2b_i'))(\sum_i1/b_i')\le\sum_i1/(a_i^2b_i')$.
+It follows that
+\[
+ \sum_e(L_e-U_e)\ge 1-2\eta-\frac1{1+4\eta}\ge \eta,
+\]
+where $\eta\le1/32$ suffices. Select an edge with $L_e-U_e\ge\eta/M$, using deterministic tie breaking. With grid spacing $g=\eta/(2M)$ let $\tau=g(\lfloor U_e/g\rfloor+1)$. Then $U_e<\tau\le U_e+g\le L_e$ and $0<\tau\le1+\eta+g$. In particular each $\tau$ is a rational of polynomial bit length: the grid index is $O(M/\eta)$. All $T$ updates exist.
+
+At the end, $l_T=T-r/\eta\ge(1-\eta)T$ and $u_T=(1+4\eta)T+r/\eta\le(1+5\eta)T$. Therefore $(1-\delta)I\preceq D/T\preceq(1+\delta)I$. Reversing the congruence gives \eqref{eq:loewner}, with each $\widetilde w_e$ equal to the sum of that edge's update coefficients $w_e/\tau$, divided by $T$. There are at most $T$ nonzero edges.
+
+For the bit implementation store $D_{\rm raw}=Q^{1/2}DQ^{1/2}$, initially zero, and add $(w_e/\tau)b_e b_e^\top$. In either upper or lower formula let $M_b=u'Q-D_{\rm raw}$ or $D_{\rm raw}-l'Q$, as appropriate. The first-order forms in $v_e$ are $w_e b_e^\top M_b^{-1}b_e$ and the second-order forms are $w_e b_e^\top M_b^{-1}Q M_b^{-1}b_e$. The potentials are $\tr(M_b^{-1}Q)$, also at the old barriers. All are exact rational operations, comparisons and floors. No matrix square root or algebraic-number arithmetic is required. The barrier numerators and denominators have polynomial bit length; each update coefficient is a product of an input rational and the reciprocal of a grid rational of polynomial bit length. A sum of at most $T$ such rational matrices has polynomial bit length in the input and $\delta^{-1}$ (multiply the denominators to obtain an explicit bound). Matrix inversion and trace evaluation are polynomial-bit rational linear algebra by the determinant/cofactor bounds and fraction-free elimination. There are polynomially many edges and iterations. This proves the bit bound rather than merely an arithmetic-operation bound.
+\end{proof}
+
+\section{Uniform compression of the objective}\label{sec:compression}
+For every nonzero term of \eqref{eq:objective}, use index $e=(i,j)$, put $\sigma_e=\operatorname{sgn}(c_{ij})$ and $w_e=2|c_{ij}|$. Let
+\[
+ I_e(s)=\frac{1+\sigma_e s_i s_j}{2}\in\{0,1\},\quad
+ C=c-\sum_{i<j}|c_{ij}|,
+ \quad b_e=e_i+\sigma_e e_j\in\Z^{n+1}.
+\]
+Here $e_i$ is the standard basis vector, not an interaction label. Then
+\begin{equation}\label{eq:signed}
+ F(s)=C+\sum_e w_e I_e(s),\qquad
+ I_e(s)=\frac{(b_e^\top \bar s)^2}{4},\quad \bar s=(1,s_1,\ldots,s_n)^\top.
+\end{equation}
+This is a single positive semidefinite quadratic form for \emph{all} the signed interactions, including fields, not an assertion that a signed graph is an ordinary nonnegative Laplacian. The trace identity $\tr Q=2W$ holds for $Q=\sum_e w_e b_e b_e^\top$ because $i\ne j$.
+
+For $W>0$ apply Lemma~\ref{lem:bss} with $\delta=\eps/4$. Let $h$ be the number of nonzero resulting weights, so $1\le h=O(n\eps^{-2})$ for $n\ge1$ and $\widetilde W=\sum_e\widetilde w_e\le(1+\eps/4)W$ by taking traces in \eqref{eq:loewner}. Every assignment satisfies
+\[
+ \left|\sum_e (w_e-\widetilde w_e) I_e(s)\right|
+ \le\frac{\eps}{4}\sum_e w_e I_e(s)\le\frac{\eps W}{4}.
+\]
+Take the common grid spacing and integer weights
+\begin{equation}\label{eq:round}
+ \Delta=\frac{\eps W}{4h},\quad a_e=\left\lfloor\frac{\widetilde w_e}{\Delta}\right\rfloor,
+ \quad J(s)=\sum_e a_e I_e(s),\quad A_0=\sum_e a_e\le\frac{4h(1+\eps/4)}{\eps}.
+\end{equation}
+Rounding down loses at most $h\Delta=\eps W/4$. This proves \eqref{eq:uniform} and $A_0=O(n\eps^{-3})$. Drop zero integer weights. If $W=0$, use the constant surrogate; if $n=0$, evaluate the unique possible assignment directly. The $C$ used above is never rounded, so large offsets or negative objective values cause no difficulty. All preprocessing is polynomial in $L+\eps^{-1}$.
+
+\section{From compression to an exact bivariate histogram}\label{sec:hist}
+\subsection{Fast rank-sensitive evaluation}
+At nonnegative integer evaluation points $z,y$, impose unary weights $y^{x_i}$ and pairwise weights $z^{a_e I_e(s)}$ on the spins; use $0^0=1$. The anchor has a singleton domain. Each hard clause in $H$ on $t\le k$ distinct variables is represented by a new vertex with domain consisting of the $2^t$ bit strings on those variables that satisfy the clause. Connect it to each of its $t$ variables by the zero-one consistency matrix. An empty clause gives infeasibility immediately. Repeated literals may be simplified; tautologies dropped. For a fixed assignment of the original spins the clause vertex has exactly one consistent state if the clause is satisfied, and none otherwise. Multiplying weights and summing over all vertices therefore gives precisely $P(z,y)$ in \eqref{eq:hist}. The construction is parsimonious even when different clauses share all their variables.
+
+All domains are bounded by $2^k$ (or two for spins); every interaction has rank at most two since it touches a binary or singleton vertex. There are at most $h+km$ pairwise factors. Applying Input R in the bounded-domain case gives the time in \eqref{eq:fast} per evaluation up to a polynomial factor. The hard clauses need not be geometrically local and the degrees of the graph are unrestricted. Parallel factors may be kept. Unused spins retain their unary weights. The bit length of the evaluation instance for $0\le z\le A_0$, $0\le y\le n$ is polynomial in $L+\eps^{-1}$: for $z\ge1$, $z^{a_e}$ has at most $1+a_e\log(2+A_0)$ bits, and $\sum_e a_e=A_0$. Evaluation at zero is defined explicitly, not by an undefined logarithm.
+
+Interpolate at the integer grid $0,1,\ldots,A_0$ and $0,1,\ldots,n$ in the two variables. The degrees of $P$ are at most $A_0,n$, so the values uniquely determine it. The number of calls is $(A_0+1)(n+1)$, polynomial in $L+\eps^{-1}$. The coefficients are nonnegative integers of at most $n+1$ bits, and each evaluation has bit length $O(n+A_0\log(2+A_0)+n\log(2+n))$. Ordinary rational interpolation is polynomial-bit: e.g., invert each Vandermonde matrix by exact linear algebra with entry and determinant bit lengths polynomial in its dimension and the point bit lengths, and solve successively in each coordinate. This also works for $A_0=0$ and $y=0$. The coefficient of $Z^jY^b$ equals the exact number of feasible original assignments with surrogate score $j$ and cardinality $b$. Summing over $b$ gives the unrestricted histogram. This proves the histogram portion of Theorem~\ref{thm:main}.
+
+\subsection{Polynomial-space exact histogram with arbitrary dense constraints}
+We give an independent direct CNF construction avoiding the space requirements of Input R. Each $I_e(s)$ is a constant-size Boolean circuit (a literal at the anchor, or XOR/XNOR of two bits). Write $a_e$ in binary and regard $a_e I_e$ as one copy of the indicator at each position with a set bit of $a_e$. The number of bit tokens is bounded by
+\begin{align*}
+ B_0&\le \sum_{e:a_e>0}(1+\log_2 a_e)\\
+ &\le h+h\log_2(1+A_0/h)=O(h(1+\log(1/\eps))).
+\end{align*}
+The second inequality follows by extending the sum with zero weights and concavity of $\log(1+t)$. The bound also holds when $h=0$ by taking zero tokens. It is essential not to allocate $\log A_0$ bits per edge.
+
+A carry-save circuit adds three tokens of the same place using a fixed fan-in-two full adder, replacing them by one sum token and one carry token at the next place. Each step decreases the total number of tokens by one. The formal sum of the place weights of the tokens, disregarding their Boolean values, is invariant and starts at $A_0$. Thus no token can move above place $\lfloor\log_2 A_0\rfloor$ if $A_0>0$. Finish the at-most-two tokens per column by a ripple-carry adder of $O(1+\log(2+A_0))$ gates, with absent bits zero. The computed integer is exactly $J(s)$. The gate count is $O(h+B_0+1+\log(2+A_0))$. A second such circuit on the $n$ original input bits gives their Hamming weight with $O(n+1)$ gates. For $A_0=0$ use the constant zero score instead.
+
+For each desired pair $(j,b)$, impose the output bits of these circuits equal to the binary expansions of $j,b$. Introduce one variable per gate and include its truth-table consistency clauses; fan-in at most two yields clauses of width at most three, and each input assignment has a unique extension to all gate variables. Append the original CNF $H$. If it had width $k$, the result has width at most $\max(k,3)$, at most $O(U)$ variables and $m+O(U)$ clauses. Constants are enforced by unit clauses. The exact count is exactly $[Z^jY^b]P$. No approximation or weighting enters this CNF count.
+
+Apply Input S, using its general bound even if $m\gg U$. The total cost of all $(j,b)$ queries is the bound \eqref{eq:space}. Polynomial space follows because the query descriptions, counters, and entire histogram occupy polynomial space and only one count is needed at a time. For $m=O(U)$, padding with forced unit variables if necessary gives a bounded-density instance on $O(U)$ variables, with no effect on the counts. For arbitrary $m$, padding to $O(U+m)$ variables instead gives the optional bound $2^{O_k(\cost(U+m))}$. Use the cheaper estimate when applicable. This proves the counting portion of Theorem~\ref{thm:space}.
+
+\subsection{Witnesses, extrema and exact surrogate sampling}
+If the feasible histogram (or its desired cardinality slice) is zero, the algorithm certifies infeasibility. Otherwise let $j_*$ be the greatest index with nonzero count. A satisfying assignment with $J=j_*$ can be recovered by fixing variables in sequence, using the same histogram algorithm on each prefix with unit clauses or unary indicators for fixed values. The sparsifier and rounding are not recomputed. At most $n$ calls suffice, the number of additional constraints is $O(n)$, and the time/space estimates are unchanged up to polynomial factors. If $s_*$ maximizes $F$ and $\hat s$ maximizes the surrogate on the same feasible set,
+\[
+ F(\hat s)\ge C+\Delta J(\hat s)-E\ge C+\Delta J(s_*)-E\ge F(s_*)-2E.
+\]
+The inequality with signs reversed proves the minimum version. This completes both main proofs. Counts under prefixes also permit exact uniform sampling of the assignments at any fixed surrogate score (or any nonempty set of scores, optionally with a cardinality restriction): at each step choose the next bit with probability proportional to its two exact conditional counts. Sampling uses independent fair random bits and rejection for rational probabilities, with polynomial expected overhead. Optimization, histograms and infeasibility detection themselves are deterministic.
+
+\section{Consequences beyond a single optimizer}\label{sec:consequences}
+\begin{corollary}[Certified counting and thermodynamics]\label{cor:counts}
+Let $\mathcal Y$ be the nonempty feasible set, possibly a cardinality slice. Let $D(t)=|\{s\in\mathcal Y:F(s)\ge t\}|$ and $\widetilde D(t)=|\{s\in\mathcal Y:C+\Delta J(s)\ge t\}|$. The output histogram computes $\widetilde D$ exactly and satisfies, simultaneously for all real $t$,
+\begin{equation}\label{eq:tails}
+ \widetilde D(t+E)\le D(t)\le\widetilde D(t-E).
+\end{equation}
+For any $\beta\in\R$, let $Z_\beta=\sum_{s\in\mathcal Y}\exp(\beta F(s))$ and $\widetilde Z_\beta$ the same sum with the surrogate. Then
+\begin{equation}\label{eq:logZ}
+ |\log_{\rm e}Z_\beta-\log_{\rm e}\widetilde Z_\beta|\le |\beta|E.
+\end{equation}
+All ordered empirical quantiles of $F$ and the surrogate differ by at most $E$. In particular the optimal value lies in $[C+\Delta j_*-E,C+\Delta j_*+E]$.
+\end{corollary}
+\begin{proof}
+The pointwise inequality \eqref{eq:uniform} gives both set inclusions in \eqref{eq:tails}. Applying the exponential function to the inequality and summing gives \eqref{eq:logZ}, since $e^{-|\beta|E}\widetilde Z_\beta\le Z_\beta\le e^{|\beta|E}\widetilde Z_\beta$. Sorting the two matched lists of values cannot increase their maximum pointwise distance: at least the first $j$ original entries are at most the $j$th original entry plus $E$ in the surrogate, and vice versa. This proves the order-statistic statement. The maximum is the last order statistic.
+\end{proof}
+The same argument says that the two normalized empirical distributions, coupled by the identical uniformly chosen assignment, have $W_\infty$ distance at most $E$ (the essential supremum transport distance). For a finite interval $[a,b]$, the count of surrogate values in $[a+E,b-E]$ is a lower bound on the true count, and that in $[a-E,b+E]$ is an upper bound; interpret the lower count as zero if the interval is reversed. These are horizontal error guarantees, not multiplicative approximations to counts at discontinuities. They give a certified microcanonical profile with no sampling error. Under a standard Ising normalization $W=O(n)$, the free energy per spin, at any positive temperature, has absolute error at most $E/n=O(\eps)$ (using the negative sign of $\beta$ for a physical energy). One may report the log partition estimate symbolically as
+\[
+ \beta C+\log_{\rm e}\sum_{j=0}^{A_0}p_j\exp(\beta\Delta j),
+\]
+where $p_j$ are exact counts in the slice. The finite-sum certificate avoids any assumptions about real arithmetic or exponent range; numerical evaluation can use log-sum-exp with separately specified precision. We do not assert constant relative error in the partition function for arbitrary extensive energies and temperatures.
+
+\begin{corollary}[Dense weighted Boolean 2-CSP]\label{cor:2csp}
+Consider arbitrary nonnegative rational unary and binary payoff tables, with objective $G(s)=\sum_f f(s)$, no hard constraints. Put $W_0=\sum_f\max f$. For $0<\xi\le1$, there is a deterministic $(1-\xi)$-approximation to the optimum in the time bounds of Theorems~\ref{thm:main} and~\ref{thm:space} with $\eps=\xi/24$ and $m=0$. This includes nonnegative rational weighted Max-2-SAT and Max-2-LIN. The method additionally computes the certified histogram of Corollary~\ref{cor:counts}. With hard fixed-width constraints, the additive bound $\xi W_0$ is still available (use $\eps=\xi/6$), without a general relative guarantee.
+\end{corollary}
+\begin{proof}
+Use the degree-two Fourier expansion on the spins of each payoff table. A binary table has three nonconstant coefficients (unary tables have one), each of magnitude at most its maximum, since it is the average of signed table entries. Collect coefficients and use the triangle inequality: $W\le6W_0$. For a random independent uniform assignment the expected payoff of each table is at least one quarter its maximum, so $\operatorname{OPT}\ge W_0/4$ even if the constraints overlap. If a table repeats a variable simplify it first; the one-variable statement still holds. If $W_0=0$, all payoffs are zero. Otherwise the additive loss $\eps W\le\xi W_0/4\le\xi\operatorname{OPT}$ proves the result. With hard constraints the first inequality remains available, but the expected payoff bound over feasible assignments can fail.
+\end{proof}
+
+\begin{corollary}[Dense Max-Bisection and all cut sizes]\label{cor:bisection}
+For arbitrary undirected graphs with nonnegative rational weights, not necessarily sparse, the same algorithm approximates simultaneously the maximum cut value of every prescribed part cardinality with additive error $\eps W_0$, where $W_0$ is the total edge weight. In particular, Max-Bisection admits a deterministic $(1-\xi)$-approximation with $\eps=\xi/2$ in the stated time bounds. For fixed $0<a<1/4$, this allows a relative error $O((\log n)^{-a})$ in subexponential time, even for dense graphs with arbitrary weight precision.
+\end{corollary}
+\begin{proof}
+For the cut objective $F(s)=\sum_{ij}w_{ij}(1-s_i s_j)/2$ the scale in \eqref{eq:objective} is $W=W_0$ after merging parallel nonnegative edges. The single bivariate histogram gives a certified optimum for every size $b$, and if desired witnesses for all sizes by at most polynomially many prefix calls. A uniformly random subset of size $b=\lfloor n/2\rfloor$ separates an edge with probability $2b(n-b)/(n(n-1))\ge1/2$ for $n\ge2$. Thus the optimum bisection value is at least $W_0/2$. The asserted relative error follows; the cases $n\le1$ are trivial. The same argument applies to ordinary Max-Cut.
+\end{proof}
+
+\section{A sharp support-size obstruction for uniform additive coresets}\label{sec:lower}
+The quadratic error dependence of the compression step cannot be improved in order of magnitude if one insists on preserving every cut by a nonnegatively reweighted subgraph. This holds even though the additive tolerance here is weaker than the usual relative-to-the-cut tolerance.
+
+\begin{theorem}[Uniform additive cut lower bound]\label{thm:lower}
+Let $K_n$ have unit edge weights, $n\ge2$, $W=\binom n2$. If a nonnegatively weighted graph $G$ on the same vertices, with $h$ nonzero edges, satisfies
+\[
+ |\operatorname{cut}_G(S)-|S|(n-|S|)|\le\eps W
+ \quad\text{for every }S\subseteq[n],\qquad 0<\eps\le1/16,
+\]
+then
+\begin{equation}\label{eq:lower}
+ h\ \ge\ n\left(\frac{5/16}{16\sqrt3\,\eps+2/\sqrt{n-1}}\right)^2
+ =\Omega\!\left(\min\{n\eps^{-2},n^2\}\right).
+\end{equation}
+Consequently the worst-case support-size order in this model is exactly $\Theta(\min\{n\eps^{-2},n^2\})$, by Lemma~\ref{lem:bss} and the option of retaining every edge. The lower bound is unconditional.
+\end{theorem}
+\begin{proof}
+Write $A$ for the unit complete-graph adjacency matrix, $B$ for the symmetric weighted adjacency matrix of $G$ (both have zero diagonal), and $D=B-A$. Let $W_G$ be the total weight of $G$. Uniformly random independent signs cut every edge with probability $1/2$, so averaging the hypothesis yields $|W_G-W|\le2\eps W$. For every sign vector $x$, the cut difference is $(W_G-W)/2-x^\top D x/4$. Thus
+\[
+ Q_*:=\max_{x\in\{\pm1\}^n}|x^\top D x|\le8\eps W.
+\]
+For any sign vectors $x,y$, put $u=(x+y)/2$ and $v=(x-y)/2$. These have entries in $\{0,\pm1\}$, and symmetry gives $x^\top D y=u^\top D u-v^\top D v$. For any ternary vector $u$, fill its zero entries with independent uniform signs. Zero diagonal implies that the expected quadratic form of the resulting sign vector is $u^\top D u$, whence $|u^\top D u|\le Q_*$. Therefore the bilinear norm satisfies
+\[
+ B_*:=\max_{x,y\in\{\pm1\}^n}x^\top D y\le2Q_*\le16\eps W.
+\]
+For independent uniform $y$, maximizing over $x$ first gives $\sum_i|(Dy)_i|$. If $X=\sum_j a_j y_j$, then $\mathbb E X^2=\|a\|_2^2$ and $\mathbb E X^4\le3\|a\|_2^4$. H\"older's inequality $\mathbb E X^2\le(\mathbb E|X|)^{2/3}(\mathbb E X^4)^{1/3}$ gives $\mathbb E|X|\ge\|a\|_2/\sqrt3$. Applying this to the rows of $D$ shows
+\begin{equation}\label{eq:rownorm}
+ \sum_i\|D_{i,*}\|_2\le\sqrt3 B_*\le16\sqrt3\,\eps W.
+\end{equation}
+
+The assumed tolerance rules out $h=0$. Let $T$ be the vertices of support degree greater than $4h/n$ and $U=[n]\setminus T$. The degree sum $2h$ implies $|T|\le n/2$. Assign independent uniform signs on $U$ and set every sign on $T$ equal to $1$. The expected cut weight is half the weight of edges touching $U$; the number of such complete-graph edges is at least $3W/4$, since $\binom{|T|}{2}\le W/4$. Averaging the hypothesis over this restricted family gives
+\[
+ W_G(\text{edges touching }U)\ge(3/4-2\eps)W\ge5W/8.
+\]
+In particular $\sum_{i\in U}\|B_{i,*}\|_1\ge5W/8$ by nonnegativity. Every such row has at most $4h/n$ nonzero entries, so Cauchy--Schwarz yields
+\[
+ \sum_i\|D_{i,*}\|_2
+ \ge \sum_{i\in U}\|B_{i,*}\|_2-\sum_i\|A_{i,*}\|_2
+ \ge \frac5{16}W\sqrt{n/h}-n\sqrt{n-1}.
+\]
+Combining with \eqref{eq:rownorm} and dividing by $W=n(n-1)/2$ proves \eqref{eq:lower}. Finally, $(\eps+1/\sqrt{n-1})^{-2}=\Theta(\min\{\eps^{-2},n\})$ for $n\ge2$. The upper bound follows by choosing the error parameter proportional to $\eps$ in Lemma~\ref{lem:bss}, or retaining $\binom n2$ edges.\end{proof}
+
+Theorem~\ref{thm:lower} is a lower bound on explicit uniform additive \emph{edge-support coresets}, not on the running time of optimizing a dense objective or computing its histogram by other methods. It also does not rule out encodings with auxiliary variables, nonlinear features, signed synthetic weights, or an approximation guarantee only on the optimum. The classical literature gives matching-order lower bounds for relative cut sparsifiers; our proof uses only the weaker total-weight additive hypothesis. We do not assert priority for this weaker-error bound.
+
+\section{Asymptotics, novelty and limitations}\label{sec:novelty}
+To verify Corollary~\ref{cor:asymptotic}, for $m=O(n)$ and fixed $a<1/4$, $n\eps^{-2}+m=\Theta(n(\log n)^{2a})$, with logarithm $\Theta(\log n)$. Moreover $U=O(n(\log n)^{2a}\log\log n)$ and $\log U=\Theta(\log n)$. Substitution gives the two bounds. The boundary with $b>0$ follows from $\eps^{-2}\asymp(\log n)^{1/2}/(\log\log n)^{2b}$. For the general-density space bound, $m$ affects only the polynomial prefactor, via Input S. For fixed precision both bounds improve on exhaustive enumeration asymptotically. For very small $\eps$, the estimates may cease to beat $2^n$; enumeration is always an available fallback. No practical crossover is established.
+
+The underlying use of cut sparsification to approximate Max-Cut in subexponential time is \emph{not} new: the earlier conditional implication in Jonsson, Lagerkvist and colleagues' line of work on the relative complexity of optimization and logical reasoning explicitly combines a subexponential sparse solver with BSS \cite{relative}. Nor do we claim novelty for exact sparse weighted counting, interpolation or the BSS barrier method themselves. The October 29, 2026 note \emph{Subexponential Weighted Counting and Exact Optimisation} \cite{bhatt} reports exact sparse Max-Cut/Max-$k$-SAT, bounded-degree Ising/Potts density of states, and exact Max-Cut for some dense blow-up-like graphs. The ProveIt rank-interaction package already gives exact weighted sparse partition functions. OpenAI family 378.1 gives randomized additive approximation of Max-$k$-SAT at fixed error. The combined contribution here is a quantitative \emph{deterministic} transfer for all dense signed quadratic objectives, arbitrary rational precision, exact feasible cardinality profiles, an all-threshold histogram certificate, a separate polynomial-space bound allowing dense hard CNFs, and an explicit polynomial-bit coreset construction. A targeted search for that combination did not establish a prior identical statement; priority is not certified. The classical fixed-error Max-Cut implication is included for context, not as an independent breakthrough.
+
+The construction is restricted to two-spin objectives. Pelleg and Zivn\'y already established additive sparsification for all fixed-arity CSP predicates, with a support bound $O_k(n\eps^{-2}\log(1/\eps))$ in their unweighted setting \cite{pelleg}; their error notion uses degree volume. We do not import a deterministic weighted construction of that generality. For higher arity, optimal-size binary-code sparsifiers are known at the level of existence \cite{code}; the construction time in that result is polynomial in the ambient group size, which is exponential for an $n$-dimensional binary code. It cannot simply replace the deterministic polynomial-bit BSS step here. We do not assert an arbitrary dense Max-$k$-SAT deterministic approximation scheme for $k>2$ from our argument. The hard constraints, in contrast, can have any fixed width. The results are conditional on Inputs R or S in the precise ways stated. This manuscript is an AI-assisted human-readable derivation, not a new Lean verification or an independently peer-reviewed proof. The supplied reference tests exercise finite mathematical identities, not the imported fast solvers.
+
+\section{Further research questions}
+\begin{enumerate}[leftmargin=*]
+\item Can one construct additive code sparsifiers of size $O(n/\eps^2)$ in deterministic subexponential time in the code dimension, using the catalogued counting engine as a separation or verification subroutine? Such a result for bounded-weight generator rows would extend this approach to arbitrary dense fixed-arity objectives.
+\item Can exact histogram evaluation after rounding be made polynomial-space in $2^{O(\cost(n\eps^{-2}))}$ time, without the logarithmic loss from the carry-save encoding? One obstacle is that the dyadic-residue contraction theorem has a precision restriction; interpolation must not hide a larger precision parameter.
+\item Can the exponent boundary $\eps\asymp(\log n)^{-1/4}$ be improved by a sparsification method specialized to the hypercube or to optimization rather than full uniform energy approximation? The BSS support bound itself is quadratic in $1/\eps$.
+\item Can additional linear or modular constraints be handled with the same leading exponent and polynomial-size output, particularly exact weighted cardinality constraints with arbitrarily large weights?
+\item Can one formalize the rational barrier lemma and parsimonious histogram construction in Lean, isolating the accepted counting theorems as explicit axioms?
+\end{enumerate}
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{2pt}
+\bibitem{rank} ProveIt, \emph{Subexponential exact partition functions for low-rank interaction systems}, 1 Dec. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/rank_interaction_counting/main.tex}{package manuscript}, blob \texttt{3423122e62bd1606bdf20d3245bcff151a7347c2}. See Theorems \texttt{thm:main}, \texttt{thm:clique} and the bound on heavy vertices.
+\bibitem{eth} OpenAI, \emph{The Exponential Time Hypothesis is False}, 25 Oct. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/378-disproof-of-the-exponential-time}{ProveIt web family 378}, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/main_full_version.tex#L73-L85}{pinned theorem statement}.
+\bibitem{anthropic} Anthropic, \emph{A subexponential algorithm for $k$-CNF counting}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{web catalog AF-E01--02}, \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}{pinned main results}.
+\bibitem{bss} J. Batson, D. A. Spielman, N. Srivastava, Twice-Ramanujan sparsifiers, \emph{SIAM J. Comput.} 41 (2012), 1704--1721. \href{https://doi.org/10.1137/090772873}{doi:10.1137/090772873}.
+\bibitem{relative} \emph{The Exponential-Time Hypothesis and the Relative Complexity of Optimization and Logical Reasoning Problems}, 2021, \href{https://victorlagerkvist.github.io/assets/pdf/tcs2021.pdf#page=34}{discussion on p. 34} (conditional cut-sparsification transfer).
+\bibitem{bhatt} D. Bhattacharjee, \emph{Subexponential Weighted Counting and Exact Optimisation}, 29 Oct. 2026, \href{https://hexagonmath.org/search?advanced=1&msc=68Q25}{hexagon:2610.00594v1}, \href{https://hub.valency.io/works/W_k8mwz4m8_v1}{work page}.
+\bibitem{code} A. Basu, P. K. Kothari, R. Meka, S. Tudose, Optimal sparsifiers for abelian Cayley graphs, \href{https://arxiv.org/abs/2607.08261}{arXiv:2607.08261v2}, 3 Nov. 2026, Theorem 1.5 and Remark 1.6.
+\bibitem{pelleg} E. Pelleg and S. \v{Z}ivn\'y, Additive sparsification of CSPs, \emph{ACM Trans. Algorithms} 20(1), 2023; \href{https://arxiv.org/abs/2106.14757}{arXiv:2106.14757}.
+\end{thebibliography}
+\end{document}

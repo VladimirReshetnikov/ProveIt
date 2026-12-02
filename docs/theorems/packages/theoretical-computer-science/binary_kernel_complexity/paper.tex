@@ -1,0 +1,364 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black,pdftitle={The Logarithmic Exponent of Binary Tensor-Product Transforms},pdfsubject={Research note on asymptotic arithmetic circuit complexity}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\K}{\overline K}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Cl}{\operatorname{cl}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\C}{\mathcal C}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\oa}{\textnormal{\cite{fourier}}}
+\title{The Logarithmic Exponent of Binary Tensor-Product Transforms\\[4pt]\large Characteristic-two degenerations, robust direct sums, and Boolean-lattice convolutions}
+\author{Research note prepared for the ProveIt project}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the November 24, 2026 spectral-plane and fast-transform theorems in the ProveIt web catalog, we determine the logarithmic exponent of every tensor product of invertible binary kernels. If $T=\bigotimes_{i=1}^d A_i$ with $A_i\in\mathrm{GL}_2(K)$ and $k$ of the factors nonmonomial, the optimal unrestricted binary linear-circuit size is $2^d k^{1/2+o(1)}$ for $k\to\infty$, uniformly over every field. More precisely, the lower bound $\Omega(h\sqrt{k})$ holds for a batch of independent products with a common number $k$ of active axes and total dimension $h$, even for a border of feedback systems with a small global rank correction. The upper bound is $O_\epsilon(h k^{1/2+\epsilon})$ for every $\epsilon>0$. The main new step is a characteristic-two degeneration: two diagonal phases from a one-parameter family of binary kernels have a swap in their closure despite the absence of a split Fourier transform on the binary group. This yields a spectral-price saturation witness, and a four-call reduction transports its lower bound to arbitrary nonmonomial binary kernels. Consequences include a sharp logarithmic exponent for Boolean-lattice zeta and M\"obius transforms and union/intersection convolution, an $O_\epsilon(2^d d^{3/2+\epsilon})$ arithmetic circuit for disjoint subset convolution, and lower bounds valid even in rational arithmetic circuits. The results are relative to the catalogued inputs; no independent verification of those inputs or formalization of this note is claimed.
+\end{abstract}
+\section{Results and significance}
+All logarithms in the price calculations are base two. Let $K$ be any field. A \emph{binary linear gate} computes $au+bv$ from two previously available values, with arbitrary $a,b\in K$. An output may choose and scale one input or gate value or be zero. Constants in the gate coefficients and output readouts are unrestricted. The complexity $C_K(T)$ of a matrix is the minimum number of gates computing its linear map. In this model monomial matrices (invertible diagonal matrices times permutations) are free, also at intermediate interfaces: absorb each scaling into its consumers and compose permutations with the wiring. A monomial matrix does not mix coordinates.
+
+We will also use the feedback model $\C_s(h)$ from the November 24 Fourier paper \cite{fourier}: a system of at most $s$ states, each a weighted sum of at most two inputs or states, with a unique solution for every input in $K^h$. Outputs follow the same readout convention. We take Zariski closures after extending the ground field to an algebraic closure. In particular, our lower bounds for this model imply lower bounds on ordinary acyclic linear circuits.
+
+\begin{theorem}[Binary-kernel classification, robust batch version]\label{thm:classification}
+Let $T_j=\bigotimes_{i=1}^{d_j} A_{ji}$, with each $A_{ji}\in\mathrm{GL}_2(K)$, for $1\le j\le J$. Suppose each $T_j$ has exactly $k\ge1$ nonmonomial factors, and let $h=\sum_{j=1}^J 2^{d_j}$. Set $T=\bigoplus_j T_j$. There are absolute $c,\beta>0$ such that if
+\[
+ T\in\Cl\{M+B:M\in\C_s(h),\ \rank B\le \beta h\},
+\]
+then $s\ge c h\sqrt{k}$. Conversely, for every $\alpha>1/2$,
+\[
+ C_K(T)\le C_\alpha h k^\alpha,
+\]
+where the constant depends only on $\alpha$, not on $K,J,d_j$ or the entries of the factors. If $k=0$, $T$ is monomial and has zero linear-gate cost.
+\end{theorem}
+
+In particular, with $d=k$ and $N=2^d$, the exponent of $\log N$ is exactly $1/2$. The statement is uniform in the number of simultaneous independent transforms. It includes mixed factors at different axes, not merely powers of one fixed matrix. The lower bound permits cross-instance mixing and arbitrary coefficients, even in characteristic two, and does not require a uniform family of circuits.
+
+\begin{corollary}[Boolean lattice transforms and convolutions]\label{cor:main}
+Let $N=2^d$, $d\ge1$, and let $J\ge1$. For each of the following operations on $J$ independent pairs or arrays of length $N$, the indicated bounds hold over every field, uniformly in $J$:
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Operation & Lower bound & Upper bound ($\alpha>1/2$)\\
+\midrule
+Subset zeta or M\"obius & $cJN\sqrt d$ & $O_\alpha(JN d^\alpha)$\\
+Union or intersection convolution & $cJN\sqrt d$ & $O_\alpha(JN d^\alpha)$\\
+Disjoint subset convolution & $cJN\sqrt d$ & $O_\alpha(JN d^{1+\alpha})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The convolution bounds count binary field operations. The lower bounds remain valid for exact formal rational circuits (division allowed); the upper bounds are division-free. For the linear transforms the stronger feedback and global-rank statement of Theorem~\ref{thm:classification} holds.
+\end{corollary}
+
+The last upper bound improves the classical $O(2^d d^2)$ ranked-transform algorithm of Bj\"orklund, Husfeldt, Kaski and Koivisto \cite{subset} in the unrestricted field-operation model. We do not determine the optimal exponent for \emph{disjoint} convolution. For union and intersection convolution the gap is only the endpoint $\alpha=1/2$. These are circuit-size results, not assertions about floating-point stability, uniform bit time, or the practical crossover. In particular a field-operation improvement does not automatically accelerate arbitrary-ring or min-plus implementations.
+
+The source of the new lower bound is a rectangle-price construction which works even when $2=0$. In characteristic other than two (including zero), the familiar relation between a Walsh matrix and two zeta matrices is enough. In characteristic two the Walsh matrix is singular, so that argument cannot work. Section~\ref{sec:degeneration} supplies the missing saturation by a two-phase algebraic degeneration. Sections~\ref{sec:lists}--\ref{sec:classification} turn it into a robust lower bound and classify binary kernels.
+
+\section{Imported results and assumptions}\label{sec:inputs}
+We take as premises the statements of OpenAI's \emph{The logarithmic exponent of finite Fourier transforms} (November 24, 2026), in the source snapshot linked by ProveIt's web catalog \cite{catalog,fourier}. We use the exact models of that paper. The following is a restatement of the specific inputs, not a new proof of them. Work over an algebraically closed field $k_0$ when using prices.
+
+\subsection{Spectral plane}
+A finite set $S$ of sites has semiperimeter $\delta(S)$ (for a segment it is its length). The source supplies a price $H$ on nonzero tensors at those sites, with $H=\delta(S)\log\Phi_S$, where $\Phi_S$ is a restriction-monotone semiring homomorphism: tensor products multiply, direct sums add, and $\Phi_S(0)=0$. Price sublevels with zero adjoined are Zariski closed. Local maps and contractions cost no extra price. Inserting trivial legs does not change the price. A common label of $r$ values at sites $S$ costs $\delta(S)\log r$. In particular a wire of dimension $r$ between two sites costs their distance times $\log r$. The price of a tensor assembled from constituents is bounded by the sum of their prices. For ordinary sums at fixed sites, $\Phi_S(\sum T_i)\le\sum\Phi_S(T_i)$, since the sum is a restriction of the direct sum. The label-copying and force statements in the source justify its following rectangle theorem.
+
+For an $N\times N$ nonzero matrix $M$, let $C_M$ be the four-leg tensor of the diagonal operator $e_x\otimes e_y\mapsto M_{xy}e_x\otimes e_y$, and put its two row-label legs on the left corners, its two column-label legs on the right corners of a rectangle of height $L$ and width $W$. Write $P_M(L,W)$ for its price. The source's Theorem \texttt{geo:saturation} states
+\begin{equation}\label{eq:rectupper}
+ P_M(L,W)\le (L+\sqrt{L^2+W^2})\log N,
+\end{equation}
+with equality for a character table of a split abelian group of invertible order $N$. The source's Proposition \texttt{geo:first-phase} states the following more general implication. A \emph{two-phase construction} applies $C_M$ and then another diagonal phase $C_D$, with separate linear maps on the two registers before, between and after. If a fixed weighted swap $e_x\otimes e_y\mapsto w_{xy}e_y\otimes e_x$ ($w_{xy}\ne0$) lies in the Zariski closure of constructions whose first phase belongs to a family $\mathcal A$ of matrices, then
+\begin{equation}\label{eq:force}
+ \sup_{M\in\mathcal A}P_M(L,W)\ge (L+\sqrt{L^2+W^2})\log N.
+\end{equation}
+In fact the source proves a four-site inequality of which this is the rectangular specialization. This implication holds in every characteristic. See \texttt{geometry.tex}, labels \texttt{geo:spectrum}, \texttt{geo:copy}, \texttt{geo:saturation}, \texttt{geo:first-phase}.
+
+\subsection{Two linear-system lemmas}
+At a rectangle of width $1$ and height $L>0$, put a vector leg at the center and two copies of a list label at the left corners. Let $\delta=(L+\sqrt{1+L^2})/2$ be the triangle semiperimeter and set $p=L/\delta$. For a matrix $U$ with columns $u_i$ define its list tensor $\mathcal D(U)=\sum_i u_i\otimes e_i\otimes e_i$, and its left triangle value $V_-(U)=\Phi(\mathcal D(U))$. Define $V_+(U)$ by the analogous right triangle; both send zero to zero.
+
+We import two lemmas of \texttt{quotient.tex} of \cite{fourier}, with their full generality. The first uses no Fourier-specific assumption on the lists.
+\begin{enumerate}
+\item \textbf{Row quotient} (\texttt{bch:quotient-test}). Fix $0<p<1$. If $A=\bigoplus_i U_i$ has $h$ rows, blocks with $n_i$ rows, and lies in the closure of matrices $B+P$ with $\rank B\le r<h$, $|\supp P|\le T_0$, then there are square $Q_i$ of size $n_i$ satisfying
+\begin{equation}\label{eq:quotient}
+ \sum_i(n_i-\rank Q_i)\le r,\qquad
+ \sum_i V_-(Q_iU_i)\le h(T_0/h)^p.
+\end{equation}
+Here $T_0$ counts entries over the entire matrix. The proof annihilates the rank correction, bounds the sum of row sparsities raised to $p$ by concavity, uses projectivity of the Grassmannian to pass to the closure, and separates the list blocks by an echelon degeneration. Importantly, $Q_i$ can be chosen even when the original corrections mix all blocks.
+\item \textbf{Time expansion} (\texttt{bch:time-expansion}). For $M\in\C_s(h)$ and any integer $\ell\ge1$, $I_\ell\otimes M$ lies in the closure of matrices $B+P$ with $\rank B\le s$ and at most $\ell 2^{\ell-1}$ nonzero entries in each row of $P$. This follows by replacing a time shift by a nilpotent shift at rank cost one per state. The statement holds for uniquely solvable feedback systems, not only DAGs.
+\end{enumerate}
+
+\subsection{Fast upper bounds}
+The geometric-grid theorem (\texttt{up:grid}, \texttt{up:fourier}) in \texttt{grids.tex} states that a tensor product of invertible triangular Toeplitz matrices, geometric evaluation matrices at distinct nodes, or their indicated inverses, of total dimension $N$, has a linear circuit of size $O_\alpha(N(1+\log N)^\alpha)$ for every $\alpha>1/2$, uniformly over fields and factors. Also the formal polynomial multiplication theorem (\texttt{thm:conv}, \texttt{packing.tex}) gives a division-free circuit of size $O_\alpha(n(1+\log n)^\alpha)$ for two length-$n$ polynomials over every field, uniformly. These inputs, together with the price and linear-system statements above, are the only nonclassical premises needed below. We use the uniform constants in the premises as stated; we make no claim to have independently checked them.
+
+\section{A characteristic-two swap degeneration}\label{sec:degeneration}
+For a scalar $t$ write
+\[
+ L_0=\begin{pmatrix}1&0\\1&1\end{pmatrix},\quad
+ D_t=\begin{pmatrix}1&0\\0&t\end{pmatrix},\quad
+ A(t)=\begin{pmatrix}1&1\\1&1+t\end{pmatrix}=L_0D_tL_0^{\mathsf T}.
+\]
+We use $t\ne0,-1$, so $A(t)$ is nonsingular and has full support. The factorization, valid in every characteristic, will connect saturated rectangle prices to Boolean zeta complexity. Let $M_m(t)=A(t)^{\otimes m}$ and $N=2^m$.
+
+\begin{lemma}[Full rectangle supremum in characteristic two]\label{lem:sat}
+Over an algebraically closed field of characteristic two, for every $m\ge1$ and $L,W\ge0$,
+\[
+ \sup_{t\ne0,1} P_{M_m(t)}(L,W)=(L+\sqrt{L^2+W^2})m.
+\]
+Over any algebraically closed field of characteristic different from two the same identity holds, with equality already at $t=-2$.
+\end{lemma}
+\begin{proof}
+The upper bound is \eqref{eq:rectupper}. In characteristic other than two $A(-2)$ is the two-point Walsh character table, so its powers attain equality by the imported rectangle theorem. We now work in characteristic two.
+
+For one bit, the phase $C_{A(t)}$ is a controlled diagonal operation: it is the identity on the second bit if the first bit is $0$, and acts by $\diag(1,1+t)$ if the first bit is $1$. Put
+\[
+ S_t=\begin{pmatrix}1&t^{-1}\\0&1\end{pmatrix},\quad
+ J_0=\begin{pmatrix}1&0\\1&1\end{pmatrix},\quad
+ X=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+Direct multiplication gives
+\[
+ S_t\diag(1,1+t)S_t^{-1}=\begin{pmatrix}1&1\\0&1+t\end{pmatrix},\qquad
+ J_0\begin{pmatrix}1&1\\0&1\end{pmatrix}J_0^{-1}=X.
+\]
+Consequently conjugating $C_{A(t)}$ on the second register by $J_0S_t$ has a well-defined specialization at $t=0$, the controlled bit flip. The two-register phase for $M_m(t)$ is the product of these coordinate phases after rearranging tensor factors. Conjugation on its target register by $(J_0S_t)^{\otimes m}$ therefore specializes to the controlled translation
+\[
+ U(e_x\otimes e_y)=e_x\otimes e_{x+y},\qquad x,y\in\F_2^m.
+\]
+By symmetry of $M_m(t)$, conjugating instead on the first register yields the reverse controlled translation in the limit. The product of the two conjugated phases (in this order) specializes to the map $(x,y)\mapsto(y,x+y)$, that is, $UP$ for the ordinary swap $P$.
+
+A further degeneration is essential: $UP$ itself is not a weighted swap. For $u\ne0$ let
+\[
+ B_u=\bigl(\diag(u,1)J_0^{-1}\bigr)^{\otimes m}.
+\]
+On one bit, the conjugate of $X$ by $\diag(u,1)J_0^{-1}$ is $\begin{pmatrix}1&u\\0&1\end{pmatrix}$, which tends to the identity at $u=0$. All controlled translations $X^{x_1}\otimes\cdots\otimes X^{x_m}$ are thereby simultaneously specialized to the identity. For fixed $u\ne0$ the separate input and output maps give
+\[
+ (I\otimes B_u)UP(B_u^{-1}\otimes I)
+  =[(I\otimes B_u)U(I\otimes B_u^{-1})]P.
+\]
+For each such $u$ this is in the closure of the two-phase constructions: it is a fixed local transform of the first degeneration. Its entries specialize at $u=0$ to those of $P$. Since the closure is closed, $P$ belongs to it. This argument uses two successive Zariski specializations, not a claim about analytic convergence over a finite field. We may omit $t=1$ in the first family without affecting the specialization, since the algebraically closed parameter field is infinite. Applying \eqref{eq:force} proves the assertion.
+\end{proof}
+
+\begin{remark}
+This avoids substituting a singular characteristic-two Fourier matrix into a theorem that assumes the group order is invertible. Neither a primitive binary root of unity in characteristic two nor an extension of characteristic zero is used. The parameter $t$ is needed only for a lower-bound witness over the algebraic closure; we need not compute it, and the algorithmic upper bounds remain over the original field.
+\end{remark}
+
+\section{From price saturation to robust batch lower bounds}\label{sec:lists}
+We extend the projected-character-table test of \cite{fourier} to the family in Lemma~\ref{lem:sat}. Its key feature is the use of two different lists. In characteristic two, the Gram matrix of a general $M_m(t)$ with itself need not have sparse diagonal blocks.
+
+Set $L=3/\sqrt m$, $W=1$, $\delta=(L+\sqrt{1+L^2})/2$, $\Delta=1+L$, and $\kappa=10^{-3}$. For each $m$ choose $t\ne0,-1$ so that the symmetric nonsingular matrix $M=M_m(t)$ satisfies
+\begin{equation}\label{eq:nearprice}
+ P_M(L,1)\ge 2\delta m-\kappa.
+\end{equation}
+This is possible by Lemma~\ref{lem:sat}; no attainment of the supremum is needed. Choose any allowed $t$ instead for the finitely many small $m$ if desired. We will use the following lemma for sufficiently large $m$.
+
+\begin{lemma}[Dual-list projection test]\label{lem:projection}
+With $M$ as in \eqref{eq:nearprice}, $U_1=[I_N\ M]$, and $\eps_0=2^{-100}$, any $Q$ with $N$ columns and $\rank Q\ge(1-\eps_0)N$ satisfies $V_-(QU_1)\ge1.8N$ for all sufficiently large $m$. The threshold is absolute.
+\end{lemma}
+\begin{proof}
+Set $U_2=[I_N\ M^{-\mathsf T}]$. Both lists have at most $2N$ columns, so their triangle values are at most $2N$, by supplying a shared label and locally mapping the vector leg. Contract their vector legs at the center by the bilinear pairing. The remaining rectangle tensor has matrix
+\[
+ G=U_1^{\mathsf T}U_2=\begin{pmatrix}I_N&M^{-\mathsf T}\\ M^{\mathsf T}&I_N\end{pmatrix}.
+\]
+The two diagonal blocks together have rectangle value $2N$. The off-diagonal blocks form a direct sum up to a label permutation. Their two prices equal $P_M(L,1)$: the matrix is symmetric, and
+\[
+ A(t)^{-\mathsf T}=t^{-1}\begin{pmatrix}1+t&-1\\-1&1\end{pmatrix}
+\]
+is obtained from $A(t)$ by exchanging both row and column labels and multiplying by nonzero row and column scalars. Tensoring preserves these equivalences. Thus contraction and the sum inequality give
+\[
+ (V_-(U_1)V_+(U_2))^{\delta/\Delta}\ge
+        2\cdot 2^{(2\delta m-\kappa)/\Delta}-2N.
+\]
+Let $a=m(2\delta-\Delta)/\Delta$. Using $V_+(U_2)\le2N$ and $N=2^m$, rearrange to get
+\begin{equation}\label{eq:listlim}
+ \frac{V_-(U_1)}N\ge \frac{[2(2^{-\kappa/\Delta}-2^{-a})]^{\Delta/\delta}}2
+\end{equation}
+for all sufficiently large $m$. As $m\to\infty$, $a\to9/2$, $\Delta/\delta\to2$ and the right-hand side tends to $2(2^{-\kappa}-2^{-9/2})^2>1.82$. Hence $V_-(U_1)>1.82N$ eventually, uniformly in the field and the chosen $t$.
+
+For completeness, the loss from projection is bounded by the same geometric estimate as in the source, which does not use character tables. Choose a map $E$ so that $EQ$ is a projection with kernel $\ker Q$ and put $W_1=(I-EQ)U_1$. Then $r=\rank W_1\le\eps_0N$. If $r=0$ its list value is zero. Otherwise place a supplier halfway from the rectangle center to the midpoint of the left side. Its common label with the left corners has semiperimeter
+\[
+ \tau=L/2+\sqrt{1/16+L^2/4}.
+\]
+Send an $r$-dimensional wire over distance $1/4$ to the vector leg. This supplies $\mathcal D(W_1)$, so
+\begin{align*}
+ \delta\log V_-(W_1)&\le\tau\log(2N)+\tfrac14\log r\\
+ &\le\delta m+\tfrac92+\tau-25.
+\end{align*}
+The last inequality follows from $\tau+1/4-\delta\le L^2/2=9/(2m)$, using $\sqrt{1+4L^2}\le1+2L^2$. Since $\delta\to1/2$ and $\tau\to1/4$, this yields $V_-(W_1)<0.01N$ for large $m$. Now $U_1=EQU_1+W_1$ and local restriction and subadditivity imply $V_-(QU_1)\ge V_-(U_1)-V_-(W_1)>1.8N$, as required.
+\end{proof}
+
+\begin{theorem}[Robust saturated binary kernels]\label{thm:saturated}
+There exist absolute $c_0,\beta_0,\eta_0>0$ with the following property. For every algebraically closed field and integer $m\ge1$, one can choose $t\ne0,-1$ such that for every $J\ge1$, $N=2^m$, $h=JN$, if
+\begin{equation}\label{eq:robustM}
+ I_J\otimes M_m(t)\in\Cl\{M'+B+Z': M'\in\C_s(h),\ \rank B\le\beta_0h,\ |\supp Z'|\le\eta_0 h2^{\sqrt m/8}\},
+\end{equation}
+then $s\ge c_0 h\sqrt m$. The rank and support corrections may mix all blocks.
+\end{theorem}
+\begin{proof}
+For large $m$ take the witness of \eqref{eq:nearprice}. Let $\ell=\lceil\sqrt m/8\rceil$, $h_\ell=\ell h$, and $p=L/\delta$. For an actual sum on the right of \eqref{eq:robustM}, apply time expansion to $M'$, repeat the two corrections on each of the $\ell$ time slots, transpose, and adjoin an identity matrix of size $h_\ell$ as input columns. The resulting matrix lies in the closure of rank-plus-sparse matrices with respective budgets
+\begin{align*}
+ r&=s+\ell\lfloor\beta_0h\rfloor,\\
+ T_0&=h_\ell(1+\ell2^{\ell-1})+\ell\lfloor\eta_0h2^{\sqrt m/8}\rfloor.
+\end{align*}
+The operation taking the original sum to the list matrix is affine; a closed target set containing the images of actual sums contains the image of their closure. At our target the list matrix is, up to permutation, $\ell J$ independent copies of $[I_N\ M_m(t)]$, since $M_m(t)$ is symmetric. Apply the imported row-quotient lemma \eqref{eq:quotient}.
+
+Take $\beta_0=\eps_0/400$, $\eta_0\le1$, and suppose $s\le\eps_0 h_\ell/400$. Then $r\le\eps_0h_\ell/200<h_\ell$. At least $199/200$ of the equally sized blocks have rank deficit at most $\eps_0 N$. Lemma~\ref{lem:projection} bounds their total list value from below by $1.8(199/200)h_\ell>1.79h_\ell$. On the other hand, the row-quotient bound gives
+\[
+ \sum_i V_-(Q_iU_i)\le h_\ell(1+\ell2^{\ell-1}+2^{\sqrt m/8})^p.
+\]
+As $m\to\infty$, $p\sqrt m\to6$ and $\log(1+\ell2^{\ell-1}+2^{\sqrt m/8})/\sqrt m\to1/8$. The factor on the right tends to $2^{3/4}<1.79$, a contradiction. Hence $s>\eps_0 h\sqrt m/3200$ for large $m$. The thresholds are independent of the field, the number of blocks, and $t$ satisfying \eqref{eq:nearprice}.
+
+For the finitely many smaller $m$, choose any $t\ne0,-1$. Take the output rows whose first bit is $1$ in each block, a set of $h/2$ rows. On either input column set defined by first bit $0$ or $1$, the corresponding square submatrix is a block sum of nonzero scalar multiples of $A(t)^{\otimes(m-1)}$, hence invertible. Every selected output readout of a feedback system either uses a state or uses one input; its direct-input contribution misses at least one of these two disjoint column sets. On at least $h/4$ rows one common column set is missed. The restriction of $M'$ there has rank at most $s$, since the readout factors through the states. Rank and sparse corrections add at most their respective budgets to rank. The assertion that there exists such a row subset and column set with restricted rank at most this total budget is closed, being a finite union of determinantal closed conditions. Thus at the target
+\[
+ h/4\le s+\beta_0h+\eta_0 h2^{\sqrt m/8}.
+\]
+Reduce $\eta_0>0$ once so that the last two terms total at most $h/8$ throughout this finite range, and reduce $c_0>0$ to handle it. This proves the theorem.
+\end{proof}
+
+\section{The zeta exponent and classification of binary kernels}\label{sec:classification}
+Let $Z_m=L_0^{\otimes m}$, the Boolean-lattice subset zeta matrix: $(Z_m)_{S,T}=1$ if $T\subseteq S$, zero otherwise. A tensor product of $m$ bit-swap matrices exchanges the two labels on every axis. Denote this permutation by $P_m$; then $Z_m^{\mathsf T}=P_mZ_mP_m$. The inverse $Z_m^{-1}$ is diagonally equivalent to $Z_m$ by $\diag((-1)^{|S|})$, also in characteristic two.
+
+\begin{lemma}[Composition with rank errors]\label{lem:compose}
+Suppose $T\in\Cl\{M+B:M\in\C_s(h),\rank B\le r\}$. If $V=U_0 T U_1\cdots T U_b$ is a product with $b$ occurrences of $T$ and fixed monomial matrices $U_i$, then $V\in\Cl\{M'+B':M'\in\C_{bs}(h),\rank B'\le br\}$.
+\end{lemma}
+\begin{proof}
+In a product with actual perturbed factors $M_i+B_i$ from the indicated set, replace each perturbed factor in turn by $M_i$. The difference between the two products is a sum of $b$ matrices, each of rank at most $r$. The unperturbed product has a feedback system with at most $bs$ states: solve the $b$ systems in order, substituting each earlier output readout for a later input. Monomial interfaces change only wiring and coefficients; uniqueness persists. The product map is polynomial in the factor entries. The product of closures is contained in the closure of the product set: any polynomial vanishing on a Cartesian product vanishes first on one factor's closure, then on the others. Continuity therefore proves the claim at the border point. This also handles repeated use of the same target; the approximating factors need not be equal.
+\end{proof}
+
+\begin{theorem}[Zeta direct-sum lower bound]\label{thm:zeta}
+Over any field $K$ there are absolute $c_1,\beta_1>0$ such that for $h=J2^m$, $m,J\ge1$, if $I_J\otimes Z_m$ is in the closure of sums of $s$-state systems and rank-$\le\beta_1 h$ errors, then $s\ge c_1h\sqrt m$. Moreover $C_K(I_J\otimes Z_m)=O_\alpha(h m^\alpha)$ for every $\alpha>1/2$.
+\end{theorem}
+\begin{proof}
+Extend scalars to an algebraic closure. The lower bound can only become harder to prove there, and will descend to $K$. With the witness $t$ of Theorem~\ref{thm:saturated}, the identity
+\[
+ M_m(t)=Z_m D_t^{\otimes m} P_m Z_m P_m
+\]
+uses two copies of $Z_m$ with monomial interfaces. Apply Lemma~\ref{lem:compose} to the block sum. With $\beta_1=\beta_0/2$, the resulting transfer has at most $2s$ states and rank error at most $\beta_0 h$. Theorem~\ref{thm:saturated} (zero sparse error) gives $2s\ge c_0 h\sqrt m$. The upper bound follows from the imported geometric-grid theorem with each factor $L_0$ invertible triangular Toeplitz; separate independent transforms suffice.
+\end{proof}
+
+\begin{lemma}[Four-use binary reduction]\label{lem:four}
+Over an algebraically closed field, for every nonmonomial $A\in\mathrm{GL}_2$ there are monomial matrices $U_0,\ldots,U_4$ such that
+\[
+ L_0=U_0 A U_1 A U_2 A U_3 A U_4.
+\]
+For every invertible $A$ (monomial or not), the same form with four occurrences can realize the identity. Moreover $A$ has a factorization using monomial interfaces and at most two factors from $\{L_0,L_0^{\mathsf T}\}$.
+\end{lemma}
+\begin{proof}
+First note that $A^{-1}$ is always monomially equivalent to $A$. If $A$ is monomial this is immediate. If it has exactly three nonzero entries, permutations and scalings normalize it to $L_0$, whose inverse $L_0(-1)$ is a diagonal conjugate. Here $L_0(v)=\begin{pmatrix}1&0\\v&1\end{pmatrix}$. If $A$ is dense, row and column scaling normalize it to $B(q)=\begin{pmatrix}1&1\\1&q\end{pmatrix}$ with $q\ne0,1$. Its inverse is monomially equivalent to $B(q)$ by the inverse formula used for $A(t)$ above. Therefore $A^{-1}A$ is a product of exactly two occurrences of $A$ with monomial interfaces. Two such pairs give identity, and a pair can pad a two-use reduction to four uses.
+
+If $A$ has three nonzero entries, use the normalization and $L_0(v)L_0(w)=L_0(v+w)$ with $v,w\ne0$, $v+w=1$; such scalars exist in any algebraically closed field. Each $L_0(v)$ is a diagonal conjugate of $L_0$. This uses two occurrences, and padding gives four.
+
+If $A$ is dense, normalize to $B(q)$. Write $P_1=\begin{pmatrix}0&1\\1&0\end{pmatrix}$. For $q\notin\{0,1,-1\}$,
+\begin{equation}\label{eq:two}
+ B(q)\diag(-1/q,1)P_1 B(q)=
+ \begin{pmatrix}1-1/q&0\\ q-1/q&q-1\end{pmatrix}.
+\end{equation}
+The right-hand side has three nonzero entries and is invertible, so it is monomially equivalent to $L_0$. This case covers every dense invertible kernel in characteristic two.
+
+The only remaining case is $q=-1$ in characteristic other than two. The product
+\[
+ B(-1)\diag(1,u)B(-1)=\begin{pmatrix}1+u&1-u\\1-u&1+u\end{pmatrix}
+\]
+can be normalized to $B(q')$, $q'=((1+u)/(1-u))^2$. Choose $u$ avoiding the finite forbidden set making this product singular, zero in an entry, or $q'\in\{0,1,-1\}$. Such a choice exists over the infinite algebraic closure, since characteristic is not two. Using \eqref{eq:two} on this two-use product gives four occurrences of $A$ in total.
+
+Finally the upper-bound factorization does not require any extension field. Three-entry matrices normalize over the original field to $L_0$, and a dense matrix normalizes to $B(q)=L_0\diag(1,q-1)L_0^{\mathsf T}$. Monomial matrices need no such factor. This proves all statements.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:classification}]
+For the lower bound work over the algebraic closure. Use Lemma~\ref{lem:four} on each axis of each block, converting all $k$ active axes to $L_0$ and the other axes to the identity, always with exactly four occurrences. Take tensor products of the local monomial interfaces and then direct sums over blocks; the mixed identities are products of exactly four occurrences of $T$. A permutation within each block turns the output into independent $Z_k$ blocks. Their number is $\sum_j 2^{d_j-k}$, and their total dimension remains $h$. Thus Lemma~\ref{lem:compose} and Theorem~\ref{thm:zeta} imply
+\[
+ 4s\ge c_1 h\sqrt k \qquad\text{if }4\beta h\le\beta_1h.
+\]
+Choose $\beta=\beta_1/4$, $c=c_1/4$. This proves the lower bound and its robustness to global errors. Extension of scalars causes no problem since the lower statement is about any circuit over the original field, which is also a circuit over its algebraic closure.
+
+For the upper bound, factor each axis over $K$ using the last assertion of Lemma~\ref{lem:four}. Align the two nonmonomial stages (the first uses $L_0$ on some axes, the second $L_0^{\mathsf T}$ on others); all interface factors can be combined into monomial maps. In a stage with $u$ active axes, permutation of axes reduces it to $2^{d_j-u}$ independent $Z_u$ transforms or their transposes. The geometric-grid theorem costs $O_\alpha(2^{d_j}(1+u)^\alpha)$ when $u\ge1$; a stage with $u=0$ is free. Since $u\le k$, summing the at most two stages over all $j$ yields $O_\alpha(h k^\alpha)$. All constants are uniform.
+\end{proof}
+
+\begin{corollary}[Unequal active dimensions]\label{cor:hetero}
+For blocks with varying active counts $k_j$ let $h_u=\sum_{j:k_j\ge u}2^{d_j}$ and $k_{\max}=\max_j k_j$. If $k_{\max}\ge1$, then
+\[
+ c\max_{1\le u\le k_{\max}}h_u\sqrt u\ \le\ C_K(T)\ \le\ C_\alpha\sum_{j:k_j\ge1}2^{d_j}k_j^\alpha.
+\]
+The same threshold lower bound applies to a rank-corrected border whenever its global error budget is at most $\beta h_u$ for that threshold. In particular the uncorrected lower bound controls $\sum_j2^{d_j}\sqrt{k_j}$ up to a factor $1+\log k_{\max}$.
+\end{corollary}
+\begin{proof}
+Restrict inputs and outputs to blocks with $k_j\ge u$. In a feedback system unused inputs can be set to zero and unused outputs dropped without increasing state count; uniqueness is unchanged. The restricted rank correction has no larger rank and the restriction maps closures to closures. In each retained block convert exactly $u$ nonmonomial axes to $L_0$, and every other axis to identity, using the four-use lemma. Apply the same proof as Theorem~\ref{thm:classification}. The upper bound is blockwise. For the final estimate set $B=\max_u h_u\sqrt u$. By summation over levels,
+\[
+ \sum_j 2^{d_j}\sqrt{k_j}=
+ \sum_{u=1}^{k_{\max}}h_u(\sqrt u-\sqrt{u-1})
+ \le B(1+\log k_{\max}),
+\]
+using $(\sqrt u-\sqrt{u-1})/\sqrt u\le1/u$ and the harmonic sum bound (natural logarithm is even smaller). This does not establish a sharp weighted direct-sum bound for widely varying $k_j$.
+\end{proof}
+
+\section{Consequences for exact convolution}\label{sec:conv}
+\subsection{Rational-circuit linearization}
+The field-operation model now counts binary additions, subtractions, multiplications, and, for lower bounds, divisions, with arbitrary scalar and variable inputs. We require identities of formal rational functions; a circuit must not divide by a rational function that is identically zero. A linear gate can be simulated by at most three ordinary field operations. In the other direction, differentiating a rational circuit at a point at which all its denominators are nonzero gives a binary weighted linear gate per arithmetic gate for its first-order variation: multiplication differentiates to $v_0\,du+u_0\,dv$, division to $(v_0\,du-u_0\,dv)/v_0^2$. Constants give zero and selected variables give free input differentials. These formulas hold in every characteristic.
+
+\begin{lemma}[Specialization even in the presence of divisions]\label{lem:jet}
+Suppose an $s$-gate rational circuit computes an $h$-output bilinear polynomial map $F(x,y)$ with $h$ coordinates of $x$ (and any number of coordinates of $y$). For every specialization $y=y_*$ over the algebraic closure, the matrix of $x\mapsto F(x,y_*)$ lies in the closure of acyclic linear circuits with at most $s$ gates on $h$ inputs and outputs.
+\end{lemma}
+\begin{proof}
+Over the algebraic closure the original rational circuit is well-defined on a nonempty Zariski open subset of the $(x,y)$ space (take the complement of the finitely many zero sets of nonzero denominator polynomials). Differentiating with respect to $x$ at a point in this open set gives the matrix of $F(\cdot,y)$, by bilinearity, with at most $s$ weighted gates. The projection of this open set onto the $y$ space is dense: a polynomial in $y$ vanishing on the projection vanishes on a dense subset of the product and hence identically. The matrix of $F(\cdot,y)$ is polynomial in $y$, so its value at any $y_*$ lies in the closure of those linear maps. This avoids assuming that the original circuit is evaluable on the special slice. The same differentiation argument, without a second input, gives a linear circuit for any rational circuit computing a linear map.
+\end{proof}
+
+\subsection{Union and intersection convolution}
+For $f,g:2^{[d]}\to K$ define
+\[
+ (f\vee g)(S)=\sum_{A\cup B=S} f(A)g(B),\qquad
+ (f\wedge g)(S)=\sum_{A\cap B=S} f(A)g(B).
+\]
+The zeta transform diagonalizes union convolution:
+\[
+ (Z_d(f\vee g))(S)=(Z_df)(S)(Z_dg)(S).
+\]
+Indeed $A\cup B\subseteq S$ is equivalent to $A\subseteq S$ and $B\subseteq S$. This proves the upper bound via two zeta transforms, $N$ products and one inverse transform. Complementing every subset exchanges union and intersection, so both have the same complexity.
+
+For the lower bound extend scalars to an algebraic closure and choose $v\ne0,-1$, which is possible even over the closure of $\F_2$. Fix $g(B)=v^{|B|}$. For a given $A\subseteq S$, the sets $B$ with $A\cup B=S$ are exactly $(S\setminus A)\cup D$ with $D\subseteq A$. Thus
+\begin{align*}
+ (f\vee g)(S)&=\sum_{A\subseteq S} f(A)v^{|S\setminus A|}(1+v)^{|A|}\\
+ &=v^{|S|}\sum_{A\subseteq S} f(A)\left(\frac{1+v}{v}\right)^{|A|}.
+\end{align*}
+This linear map is $Z_d$ with invertible diagonal matrices on its input and output. Apply Lemma~\ref{lem:jet} to the $J$-block bilinear map, with the same specialization in every block. The resulting linear map is monomially equivalent to $I_J\otimes Z_d$, in the border of $s$-gate linear circuits. Theorem~\ref{thm:zeta} applies with zero rank error. Therefore the lower bound is $s\ge c_1JN\sqrt d$. It holds over every field even though the lower-bound specialization may require an extension.
+
+\subsection{Disjoint subset convolution}
+The usual disjoint subset convolution is
+\[
+ (f*g)(S)=\sum_{A\subseteq S} f(A)g(S\setminus A).
+\]
+Fixing $g=1$ on every subset immediately gives the zeta map, so Lemma~\ref{lem:jet} and Theorem~\ref{thm:zeta} prove the same lower bound. For the upper bound define polynomials in a formal indeterminate $z$ by
+\[
+ F_S(z)=\sum_{A\subseteq S}f(A)z^{|A|},\qquad
+ G_S(z)=\sum_{B\subseteq S}g(B)z^{|B|}.
+\]
+Compute their $d+1$ coefficient arrays using $d+1$ zeta transforms on the inputs masked by cardinality. At each $S$, multiply $F_S G_S$ and truncate above degree $d$. Compute the inverse zeta transform of the coefficient arrays of these products. The inverse transform keeps precisely the pairs whose union is $S$: indeed for any $A,B\subseteq S$, the alternating sum over intermediate $X$ with $A\cup B\subseteq X\subseteq S$ is $1$ if $A\cup B=S$ and zero otherwise, in any field. Taking the coefficient of $z^{|S|}$ then enforces $|A|+|B|=|S|$, which together with $A\cup B=S$ means $A\cap B=\varnothing$. This is exactly the desired convolution.
+
+The $O(d)$ forward and inverse zeta transforms cost $O_\alpha(Nd^{1+\alpha})$; polynomial products of length $d+1$ cost $O_\alpha(Nd(1+\log(d+1))^\alpha)$ by the imported multiplication bound. Both are within $O_\alpha(Nd^{1+\alpha})$ (adjust the constant for $d=1$). Independent runs give the claimed factor $J$. This proves Corollary~\ref{cor:main}.
+
+\section{Scope, novelty, and further research}
+\paragraph{What is imported and what is derived.} The price axiomatics, full-price implication from a two-phase swap, projected-list infrastructure, time expansion, and fast-grid and multiplication algorithms are imported from the catalogued Fourier paper. Its character-table lower bound does not cover the binary group in characteristic two. The new derivation here is the two successive characteristic-two specializations in Lemma~\ref{lem:sat}, the dual-list replacement of the Gram test, the four-use reduction and its mixed-axis consequence, and the transfers to Boolean-lattice convolutions (including rational circuits). The upper bound for zeta alone is a direct application of the imported triangular-Toeplitz grid theorem; we do not claim that application as a deep independent breakthrough. The logarithmic exponent for all binary kernels and the rank-robust lower bound are the main new results.
+
+\paragraph{Prior-art checks.} The ProveIt top-level theorem index and result inventory, as well as the web subcatalog's theoretical-computer-science entries, were consulted. The local inventory did not exhibit a section on subset/union convolution or Boolean-lattice zeta/M\"obius transforms in a targeted text search; this is not an exhaustive proof that no related statement occurs in a package. The classic ranked subset-convolution bound appears in \cite{subset}; the recent November 9 subspace-convolution paper \cite{subspace} discusses the $O(N\log N)$ Boolean zeta baseline and distinguishes addition-only and bounded-coefficient results. Alman and Li \cite{almanli} study depth-two Kronecker transforms, a different circuit model. These checks did not establish publication priority. The claims should be regarded as a proposed research extension relative to the assumed source theorems, not independently refereed results or a resolution of a named longstanding conjecture.
+
+\paragraph{Limits.} The rank-robust lower bound of Theorem~\ref{thm:classification} does not assert sparse-error robustness for all binary kernels: a sparse perturbation can densify after composition. Sparse-error robustness is proved only for the selected saturated witness in Theorem~\ref{thm:saturated}. The present argument also leaves the exact endpoint $O(N\sqrt{\log N})$ open, and does not establish a matching upper and lower exponent for disjoint convolution. The upper bounds are nonuniform arithmetic/linear gate bounds, as supplied by the imported grid theorem; no uniform bit-complexity or numerical-conditioning guarantee follows. The finite exact tests in the archive verify algebraic identities only, not spectral axioms or asymptotic complexity.
+
+\paragraph{Further questions.} Can the four-use reduction be made two-use for all kernels, including the Walsh exception, and can the rank-error budget be enlarged? Can the price method prove an $\Omega(Nd^{3/2-o(1)})$ lower bound for disjoint subset convolution, or can one avoid the factor $d$ from the ranked transforms? Can a heterogeneous batch be charged the sum $\sum_j 2^{d_j}\sqrt{k_j}$ without the logarithmic loss? Can similar phase degenerations classify higher-dimensional kernels or transforms over nonsemisimple group algebras? Finally, the finite identities in this note are suitable for Lean formalization separately from the imported spectral theory.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{catalog} ProveIt, \emph{Theorem catalog}, snapshot consulted 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Top-level directory}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/RESULTS.md}{local result inventory}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.4-the-logarithmic-exponent-of-finite.md}{entry 379.4} (blob SHA \texttt{fc13d1e4f44df4700e55339fa6f79122024ff9f9}).
+\bibitem{fourier} OpenAI, \emph{The logarithmic exponent of finite Fourier transforms}, 24 November 2026. Source snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026}{Manuscript directory}. Specific sources: \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/geometry.tex}{geometry.tex}, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/quotient.tex}{quotient.tex}, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/grids.tex}{grids.tex}, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/packing.tex}{packing.tex}.
+\bibitem{subset} A. Bj\"orklund, T. Husfeldt, P. Kaski and M. Koivisto, \emph{Fourier meets M\"obius: fast subset convolution}, 2006/2007. \href{https://arxiv.org/abs/cs/0611101}{arXiv:cs/0611101}.
+\bibitem{subspace} S. A. Perles and O. Weinstein, \emph{A Fast Algorithm for Subspace Convolution}, 9 November 2026. \href{https://arxiv.org/abs/2611.13134}{arXiv:2611.13134}.
+\bibitem{almanli} J. Alman and B. Li, \emph{Kronecker Powers, Orthogonal Vectors, and the Asymptotic Spectrum}, 2025. \href{https://arxiv.org/abs/2509.14489}{arXiv:2509.14489}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xurl,xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black,pdftitle={Fractal dimensions and analytical-hierarchy hardness on nearly round algebraic spheres},pdfauthor={Research note for the ProveIt theorem collection}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\N}{\mathbb N}\newcommand{\Z}{\mathbb Z}
+\newcommand{\hd}{\dim_{\mathrm H}}\newcommand{\HH}{\mathcal H}
+\newcommand{\ce}{\mathrm{c.e.}}\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\WF}{\mathrm{WF}}
+\title{\textbf{Fractal dimensions and analytical-hierarchy hardness\\on nearly round algebraic spheres}\\[5pt]\large An exact dimension spectrum and a zero-dimensional countability barrier}
+\author{Research note for the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give two extensions of the marked rational-point universality theorem in the ProveIt catalog. Fix any prescribed finite order of near-roundness and tolerance. Subject to the catalogued marked-octic construction and the November 2026 Diophantine definition of $\Z$ in $\Q$, a single fixed ambient dimension suffices for the following results on smooth geometrically integral affine hypersurfaces of degree eight, with integral points over every $\Z_p$ and nonempty rational locus. First, the Hausdorff dimensions of one-coordinate projections of rational-point closures are exactly the reals in $[0,1]$ left-computably enumerable relative to $0''$. In particular a single octic has a projected Hausdorff dimension of Turing degree $0'''$. The strict greater-than and less-than dimension comparisons have sharp $\Sigma^0_3$ and $\Sigma^0_4$ complexities, respectively. Second, deciding countability of the projected closure is $\Pi^1_1$-complete, even for uniformly computably compact, Hausdorff-dimension-zero projections contained in a fixed thin Cantor set. The reduction distinguishes countable compact sets from sets of cardinality continuum, with no promise-recognition oracle. The two effective fractal constructions and the upper bounds are proved independently of the arithmetic inputs. All dimension and cardinality assertions refer to the marked projection, not to the full ambient rational-point closure. No new formal verification or historical priority is claimed.
+\end{abstract}
+\tableofcontents
+
+\section{Statements and dependency boundaries}
+Write $J=[0,1/4]$. For an integer polynomial $H$ in $d$ variables and a specified coordinate $y$, put
+\[
+ V_H=\{H=0\}\subset\mathbb A^d_\Q,\qquad
+ K_H=\pr_y\overline{V_H(\Q)},
+\]
+where the closure is in $\R^d$. Fix an integer $k\ge2$ and a rational $0<\epsilon\le1/2$. The geometric promise $\mathcal P$ in this note is: $H$ has degree exactly eight; $V_H$ is smooth and geometrically integral; its real locus is a compact strictly convex real-analytic radial sphere with radial function $C^k$-within $\epsilon$ of one and principal curvatures within $\epsilon$ of one (in the norms of the source); $V_H(\Z_p)\ne\varnothing$ for every prime $p$; $V_H(\Q)\ne\varnothing$; and $K_H\subset J$. We do not require recognizing this promise algorithmically. All rational points of our constructed instances lie on the exact unit sphere.
+
+We use the following two recent inputs, expressly as premises.
+\begin{description}
+\item[Input M (marked universality).] Theorem \texttt{thm:marker} of the ProveIt package \emph{Undecidable Hasse principles and fractal rational-point closures on nearly round octics} \cite{marked} gives an effective map from a Diophantine rational set in the radius-$1/4$ ball to an octic with the geometric and local guarantees above. The marked coordinates are ordinary ambient coordinates; their projections of the rational locus and its closure equal respectively the input set and its closure. The construction uses a fixed number of auxiliary variables per quadratic-system variable, gate or mark. Its higher-order radial estimate is in the main theorem and its proof. We only use one mark.
+\item[Input Z (integer definability).] The result of Bhargava--Burungale \cite{BB}, also cited and used in \cite{marked}, asserts that there is a fixed integral polynomial $D$ such that $z\in\Z$ iff $D(z,\mathbf u)=0$ for some rational tuple $\mathbf u$. The input is stronger than mere undecidability of $\mathrm{H10}(\Q)$ (OpenAI family 004 \cite{h10}); we do not infer it from that theorem.
+\end{description}
+The web catalog \cite{webcat} and package index \cite{catalog} identify these inputs. The geometric source itself states its independence from the new arithmetic theorems. We have not rebuilt or independently verified either recent input. The GRH article was not used as a mathematical input; no GRH assumption is needed. The unconditional parts below are the computability and fractal arguments, using classical computability theory, the Cantor perfect-set theorem and elementary Hausdorff measure facts.
+
+Use $0^{(n)}$ for the $n$th Turing jump, and the lightface hierarchies $\Sigma^0_n,\Pi^0_n,\Sigma^1_1,\Pi^1_1$ for index sets. A real is left-c.e. relative to $A$ if its strict rational lower cut is c.e. with oracle $A$ (equivalently, it is the supremum of an $A$-computable increasing sequence of rationals). The superscript 1 in $\Pi^1_1$ is the analytical hierarchy, not the arithmetic hierarchy. Completeness below means computable many-one completeness; upper bounds for promise problems refer to predicates agreeing with the indicated property on every promised input.
+
+\begin{theorem}[Fixed-dimensional dimension spectrum]\label{thm:spectrum}
+Assume M and Z. There exist a fixed $d$ and a computable family of polynomials $H_e$ with mark $y$, satisfying $\mathcal P$ in this same $d$, such that
+\[
+ \{\hd K_{H_e}:e\in\N\}
+ =\{\alpha\in[0,1]:\alpha\text{ is left-c.e. relative to }0''\}.
+\]
+The right side is also an upper bound for \emph{every} octic satisfying $\mathcal P$, in any dimension. Some $K_{H_e}$ has Hausdorff dimension of Turing degree exactly $0'''$ (as a real given by arbitrarily accurate approximations).
+\end{theorem}
+
+\begin{theorem}[Sharp arithmetic hierarchy]\label{thm:arith}
+Under the same inputs, on $\mathcal P$ the following comparisons have the indicated exact complexities. All lower bounds hold already on the fixed-dimensional family in Theorem~\ref{thm:spectrum}.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Comparison & Range of fixed rational $r$ & Complete class\\\midrule
+$\hd K_H>r$ & $0\le r<1$ & $\Sigma^0_3$\\
+$\hd K_H\le r$ & $0\le r<1$ & $\Pi^0_3$\\
+$\hd K_H<r$ & $0<r\le1$ & $\Sigma^0_4$\\
+$\hd K_H\ge r$ & $0<r\le1$ & $\Pi^0_4$\\
+$\hd K_H=r$ & $0<r\le1$ & $\Pi^0_4$\\
+$\hd K_H=0$ & -- & $\Pi^0_3$\\\bottomrule
+\end{tabular}
+\end{center}
+In the first two rows the reductions can be made with dimension either zero or one: in the zero case the compact set is countable, and in the one case it contains a nondegenerate interval. For the fourth and fifth rows the hard instances always have dimension at most $r$.
+\end{theorem}
+
+\begin{theorem}[Analytical hierarchy at dimension zero]\label{thm:analytic}
+Assume M and Z. Deciding whether $K_H$ is countable is $\Pi^1_1$-complete on $\mathcal P$; its complement is $\Sigma^1_1$-complete. The hardness persists on a single fixed-dimensional computable subfamily for which every $K_H$ is contained in a fixed compact set of Hausdorff dimension zero, and for which there is a uniform computable algorithm giving finite rational $2^{-m}$-Hausdorff approximations to $K_H$ from its family index and $m$. Every projection is nonempty; an uncountable projection has cardinality $2^{\aleph_0}$ and contains a homeomorphic copy of Cantor space. On this subfamily even an oracle for any fixed finite Turing jump is insufficient to decide countability.
+\end{theorem}
+
+The last statement actually follows from nonarithmetical completeness; the standard stronger conclusion is that no hyperarithmetical decision procedure exists. The restriction is on an indexed computable family, so the net algorithm need not reconstruct an index from an arbitrary polynomial code. The results make a qualitative jump beyond the previous example of continuum many connected components and a coordinate supremum of degree $0'$ in \cite{marked}. We distinguish a geometric transfer of effective descriptive-set-theoretic hardness from a new foundational theorem of descriptive set theory; the latter is not a priority claim.
+
+\section{Uniform arithmetic-to-geometric transfer}\label{sec:transfer}
+Fix an effective enumeration of programs enumerating rational numbers (using exact numerator--denominator pairs). Let $S_e$ consist of zero and all rational outputs of program $e$ in $J$. Then each $S_e$ is nonempty, $S_e\subset J$, and every nonempty c.e. subset of $J$ containing zero occurs. The single relation
+\[
+ U(e,y)\ \Longleftrightarrow\ e\in\N,\ y\in S_e
+\]
+is c.e. on rational tuples; equivalently it is c.e. on integer codes. We need uniformity in $e$, not just a separate unspecified Diophantine representation for each $S_e$.
+
+\begin{lemma}[Fixed compiler]\label{lem:compiler}
+Assuming Z, there is one fixed polynomial $F(E,y,\mathbf w)$ with integer coefficients such that for every $e\in\N$,
+\[
+ y\in S_e\quad\Longleftrightarrow\quad
+ \exists\mathbf w\in\Q^a\; F(e,y,\mathbf w)=0.
+\]
+Consequently under M there exists a fixed $d$ and a total computable map $e\mapsto H_e$ satisfying $\mathcal P$ and $K_{H_e}=\overline{S_e}$.
+\end{lemma}
+\begin{proof}
+Represent a rational $y$ by $(a-b)/(c+1)$, with $a,b,c\in\N$. The relation on $(e,a,b,c)$ that this number is in $S_e$ is c.e. Classical DPRM \cite{DPRM} supplies a single polynomial with nonnegative integer existential witnesses for this four-variable relation. This uses the theorem for the universal program relation, not a different polynomial for each program. Regard each natural variable, including the DPRM witnesses, as the sum of four squares of integer variables. Lagrange's theorem ensures precisely the nonnegative integers are obtained. Use a fresh copy of $D$ from Input Z to force each such square-root variable to be an integer, with independent rational witnesses. Add the equation $(c+1)y=a-b$. All of these polynomial equalities are simultaneously enforced by summing their squares over $\Q$, an ordered field. The result is a fixed $F$. No rational witnesses for the integer-definition polynomial are assumed unique.
+
+Use a fixed division-free circuit for $F(E,y,\mathbf w)$ with one gate variable per operation. Impose $E-e=0$ and the final gate value zero. Every residual has degree at most two; the number of variables and gates is independent of $e$. In particular, even for an index with special coefficient cancellations we keep the same circuit, not a reoptimized circuit. Over $\Q$, each original solution has a uniquely determined gate extension. Applying M with $y$ first gives the claimed octic: its ambient dimension depends only on this fixed circuit and one mark, and the scale search in M is total for each input. Compactness ensures $K_{H_e}=\overline{S_e}$: projection of the compact closure is closed and contains $S_e$, while continuity gives the reverse inclusion. Zero belongs to $S_e$, so the rational locus is nonempty. All promised real and local properties are inherited from M.
+\end{proof}
+
+There is no numeric bound for $d$ here: the proof fixes a DPRM polynomial and a valid integer-definition polynomial, without expanding them into a coefficient table. Existence of such fixed polynomials suffices for the computable reduction (they can be hardcoded). The companion code exercises the effective fractal constructions prior to this arithmetic compiler; it is not a full implementation of DPRM or the geometric scale search.
+
+Conversely, for \emph{any} input satisfying $\mathcal P$, enumerate all rational tuples in $\Q^d$, test $H=0$ by exact arithmetic, and output their marked coordinate. This gives a uniform c.e. enumeration of $S=\pr_y V_H(\Q)\subset J$ with $K_H=\overline S$. This observation supplies all upper bounds. For index-set purposes one may filter outputs into $J$ on arbitrary codes; on promised inputs this does not change $S$. Hence a total enumeration procedure exists without recognizing the promise.
+
+\section{Exact dimension spectrum for c.e. compact closures}\label{sec:dim}
+The following part is unconditional. In all of it $K=\overline S$ for a nonempty c.e. subset $S$ of $J$.
+\begin{lemma}[Upper cut complexity]\label{lem:upper}
+For each positive rational $s$, the assertion $\HH^s(K)=0$ is $\Pi^0_3$ uniformly in $s$ and an enumerator for $S$. The strict rational lower cut of $\hd K$ is $\Sigma^0_3$ uniformly.
+\end{lemma}
+\begin{proof}
+For a positive integer $m$, consider a finite family $\mathcal I$ of closed rational intervals such that
+\begin{equation}\label{eq:cover}
+ \max_{I\in\mathcal I}|I|<2^{-m},\qquad
+ \sum_{I\in\mathcal I}|I|^s<2^{-m}.
+\end{equation}
+Both inequalities are decidable: $s$ is rational, and the powers of the nonnegative rational lengths are nonnegative real algebraic numbers. Exact real algebraic comparison suffices. The inclusion $K\subseteq\bigcup\mathcal I$ is equivalent to the inclusion of every enumerated point of $S$, because the union is closed. At any finite stage this is a decidable test.
+
+We claim $\HH^s(K)=0$ iff for every $m$ there exists a family satisfying \eqref{eq:cover} that covers $K$. The backwards implication is the definition of zero Hausdorff measure. For the forward direction choose a countable cover of mesh smaller than $2^{-m-1}$ and cost less than $2^{-m-1}$. Enlarge each nonempty covering set to an open interval with rational endpoints, making its length slightly larger than the set's diameter; the extra $s$-power costs can be chosen to sum to less than $2^{-m-1}$, and every length remains below $2^{-m}$. Singleton sets cause no problem since $s>0$. Compactness gives a finite subcover; taking the closures preserves lengths. This proves the equivalence. With $S_t$ the finite set output by stage $t$, its logical form is
+\[
+ \forall m\ \exists\mathcal I\ \forall t\;
+ [\mathcal I\text{ satisfies \eqref{eq:cover} and } S_t\subseteq\bigcup\mathcal I].
+\]
+It is $\Pi^0_3$. For $0\le r<1$,
+\[
+ \hd K>r\quad\Longleftrightarrow\quad
+ \exists s\in\Q,\ s>r,\ s>0,\ \HH^s(K)\ne0.
+\]
+Indeed below dimension the Hausdorff measure is infinite, above dimension it is zero; the value at dimension does not matter since the comparison is strict. The right side is $\Sigma^0_3$. For $r<0$ or $r\ge1$ the lower cut membership is trivial. By Post's theorem, a $\Sigma^0_3$ lower cut is c.e. relative to $0''$. This also implies a uniform $0'''$-oracle approximation algorithm via rational bisection.
+\end{proof}
+
+\subsection{An activated Cantor construction}
+For a rational $q=a/b\in(0,1)$, with integers $0<a<b$, let $B=2^b$, $M=2^a$, and set
+\[
+ C_q=\left\{\sum_{h\ge1}d_hB^{-h}:0\le d_h<M\right\}\subset[0,1].
+\]
+Write $D_{q,n}$ for the finite set of sums truncated after $n$ digits (zeros thereafter), including $D_{q,0}=\{0\}$. The sets are nested; their union is dense in $C_q$. For $q=1$ use $B=M=2$ and $C_1=[0,1]$. The dimension is $\log M/\log B=q$. To check it directly, at level $n$ the set is covered by $M^n$ intervals of length at most $B^{-n}$, giving zero $s$-measure for $s>q$. For $q<1$ the level-$n$ cylinders have positive gaps at least $(1-(M-1)/(B-1))B^{-n}$. The product probability measure with uniform digits puts mass $M^{-n}$ on each cylinder. An interval of length $\ell$, with $B^{-(n+1)}<\ell\le B^{-n}$, intersects at most a constant (depending only on $q$) number of level-$n$ cylinders. Its mass is $O(M^{-n})=O(\ell^q)$. The mass distribution argument (sum over any small-diameter cover of the support) gives $\HH^q(C_q)>0$. At $q=1$ the assertion follows from the dimension of an interval.
+
+For $j\in\N$ set $a_j=2^{-(j+4)}$, $b_j=2^{-(j+6)}$ and $I_j=[a_j,a_j+b_j]\subset J$. These intervals are pairwise disjoint, and their only accumulation as $j\to\infty$ is at zero. Let $q_j\in(0,1]\cap\Q$ be a computable sequence and let $P_j$ be a uniform family of $\Pi^0_2$ assertions
+\[
+ P_j\quad\Longleftrightarrow\quad\forall n\ \exists u\ R(j,n,u)
+\]
+with $R$ computable. At stage $t$ define
+\[
+ L_j(t)=\max\{\ell\le t:\forall n<\ell\ \exists u\le t\ R(j,n,u)\}.
+\]
+Enumerate zero, and for $j\le t$ all $a_j+b_j D_{q_j,L_j(t)}$. The resulting set $S$ is c.e. and lies in $J$; each stage is finite and effective, regardless of its computational cost.
+
+\begin{lemma}[Activation identity]\label{lem:activation}
+The compact closure $K$ is exactly $\{0\}\cup\bigcup_j K_j$, where
+\[
+ K_j=\begin{cases}
+ a_j+b_j C_{q_j},&P_j\text{ true},\\
+ a_j+b_j D_{q_j,N_j},&P_j\text{ false},
+ \end{cases}
+\]
+for a finite integer $N_j$ in the false case. In particular
+\begin{equation}\label{eq:dim}
+ \hd K=\sup\bigl(\{0\}\cup\{q_j:P_j\}\bigr).
+\end{equation}
+If no assertion is true then $K$ is countable. If an assertion with $q_j=1$ is true then $K$ contains a nondegenerate interval.
+\end{lemma}
+\begin{proof}
+The sequence $L_j(t)$ is nondecreasing. If $P_j$ holds it tends to infinity, since any finite prefix has finitely many witnessing $u$'s. If $P_j$ fails, the first $n$ without a witness bounds $L_j(t)$ and the sequence stabilizes. This proves the formula for each individual interval. Any convergent sequence with terms in infinitely many different slots tends to zero along a subsequence, so no additional points appear in the closure. The Hausdorff dimension of a countable union is the supremum of the dimensions of its members (countable subadditivity of $\HH^s$ gives the upper bound, and monotonicity the lower bound). Finite sets and the singleton zero have dimension zero, and nonzero similarities preserve Hausdorff dimension. This proves \eqref{eq:dim} and the remaining assertions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:spectrum}]
+The upper bound follows from Lemma~\ref{lem:upper} and the rational enumeration in Section~\ref{sec:transfer}. Conversely, let $\alpha\in[0,1]$ have $\Sigma^0_3$ strict lower cut. Uniformly over rational $q\in(0,1)\cap\Q$, there is a computable predicate $R_0$ such that
+\[
+ q<\alpha\quad\Longleftrightarrow\quad
+ \exists i\ \forall n\ \exists u\ R_0(q,i,n,u).
+\]
+Enumerate all pairs $(q,i)$ as the slots, with $q_j=q$ and $P_j=\forall n\exists u\ R_0(q,i,n,u)$. Equation \eqref{eq:dim} gives $\hd K=\sup(\{0\}\cup\{q:0<q<\alpha\})=\alpha$, including both endpoints. No oracle is needed by the enumerator: the $\Sigma^0_3$ formula has a computable matrix, and the stage construction uses only finite searches. Apply Lemma~\ref{lem:compiler} to this program index.
+
+For an explicit extremal degree, write $A=0'''$ and choose
+\[
+ \alpha_* =\sum_{j\in A}4^{-(j+2)}\in[0,1/12].
+\]
+This is left-c.e. in $0''$, because $A$ is c.e. relative to $0''$. It is computable relative to $A$ by truncation and the geometric tail bound. Conversely, suppose earlier membership bits are already known and subtracted. With $w_j=4^{-(j+2)}$, the remaining sum is at most $w_j/3$ if $j\notin A$, and at least $w_j$ if $j\in A$. An approximation to error $w_j/6$ distinguishes the alternatives using threshold $2w_j/3$. Induction recovers $A$. Thus $\alpha_*$ has exactly degree $0'''$.
+\end{proof}
+
+\section{Sharp threshold complexity}\label{sec:thresholds}
+\begin{proof}[Proof of Theorem~\ref{thm:arith}]
+Lemma~\ref{lem:upper} gives the first two upper bounds. For $0<r\le1$ use
+\[
+ \hd K<r\quad\Longleftrightarrow\quad
+ \exists s\in\Q\ (0<s<r\ \land\ \HH^s(K)=0).
+\]
+This is $\Sigma^0_4$; its complement is $\Pi^0_4$. For positive $r$, equality is the conjunction of the $\Pi^0_4$ lower bound and the $\Pi^0_3$ upper bound (trivial when $r=1$), hence $\Pi^0_4$. For zero, equality is equivalent to not being positive.
+
+For hardness of the first two rows, take an arbitrary $\Sigma^0_3$ set $A$ and write
+\[
+ e\in A\iff\exists i\ \forall n\ \exists u\ R(e,i,n,u),
+\]
+with computable $R$. Apply Lemma~\ref{lem:activation} to $q_i=1$ and the displayed $\Pi^0_2$ assertions for each $i$. If $e\in A$, one interval survives; otherwise all slots are finite. The dimensions are precisely one and zero, respectively. The map from $e$ to the enumerator index is computable by the parameter theorem, followed by the fixed compiler. Complements give the second row and equality to zero.
+
+For the fourth and fifth rows take an arbitrary $\Pi^0_4$ set $B$ written as
+\[
+ e\in B\iff\forall h\ \exists i\ \forall n\ \exists u\ R(e,h,i,n,u).
+\]
+For $m\ge0$, define $r_m=r(1-2^{-(m+1)})$. For each slot indexed by a pair $(m,\mathbf i)$ with $\mathbf i=(i_0,\ldots,i_m)$, set $q_j=r_m$ and activate precisely when
+\[
+ \forall h\le m\ \forall n\ \exists u\ R(e,h,i_h,n,u).
+\]
+This is uniformly $\Pi^0_2$ (encode $(h,n)$ as one universal natural number, accepting automatically for $h>m$). If $e\in B$, for every $m$ there is an activated slot of dimension $r_m$; the supremum is $r$. If $e\notin B$, let $h_*$ be the least failed outer index. No slot with $m\ge h_*$ activates. If $h_*=0$ the dimension is zero, otherwise it is at most $r_{h_*-1}<r$. Every output has dimension at most $r$. Thus both $\hd K\ge r$ and $\hd K=r$ are $\Pi^0_4$-hard, and their strict-lower complement is $\Sigma^0_4$-hard. Again the compilation is uniform and the ambient dimension unchanged.
+\end{proof}
+
+\section{Countability beyond all finite Turing jumps}\label{sec:analytic}
+The preceding examples exploit positive dimension. We now remove it altogether. The classical $\Pi^1_1$-complete well-foundedness problem for computable trees on $\N^{<\N}$ can be taken on a uniform primitive-recursive tree family \cite{Sacks,Kechris}. We use trees containing the empty node and closed under prefixes; adding a root if necessary is harmless. Well-founded means having no infinite branch. Infinitely branching trees are essential: for finitely branching trees the existence of a branch is an arithmetical property by K\"onig's lemma.
+
+For a finite sequence $\sigma=(n_1,\ldots,n_l)\in T$ and a bit string $\tau=(b_1,\ldots,b_l)\in\{0,1\}^l$, form the binary word
+\[
+ w(\sigma,\tau)=0^{n_1}1b_1\;0^{n_2}1b_2\cdots0^{n_l}1b_l.
+\]
+For a finite word, append infinitely many zeros. For any infinite binary sequence $v$ define
+\begin{equation}\label{eq:code}
+ c(v)=\frac14\sum_{j\ge1}2v_j3^{-j^2}.
+\end{equation}
+The value for an eventually zero word is rational and can be computed exactly. The map $c$ is continuous and injective: at the first differing position $j$, the leading difference $2\cdot 3^{-j^2}/4$ strictly exceeds the sum of all later possible differences (even filling every later ternary place would give only $3^{-j^2}/4$). Compactness of binary sequence space makes it a homeomorphism onto its image $C_*$, a fixed compact subset of $J$.
+
+\begin{lemma}[A fixed zero-dimensional host]\label{lem:host}
+$\hd C_*=0$. Moreover, for each $m$, sequences agreeing on their first $m$ bits have images at distance at most $\frac14 3^{-m^2}$.
+\end{lemma}
+\begin{proof}
+The tail $\frac14\sum_{j>m}2\cdot3^{-j^2}$ is bounded by filling all ternary places strictly greater than $m^2$, giving $\frac14 3^{-m^2}$. Fixing the first $m$ bits produces a cover of $C_*$ by $2^m$ intervals of that length. For every $s>0$ the total $s$-cost $2^m4^{-s}3^{-sm^2}$ tends to zero, proving the claim.
+\end{proof}
+
+Let $S(T)$ be the rationals $c(w(\sigma,\tau)0^\infty)$ for every finite $\sigma\in T$ and every $\tau$ of matching length. In particular $0\in S(T)$. It is uniformly c.e. for a computable tree. Set $K(T)=\overline{S(T)}\subset C_*$. The following is the central reduction.
+\begin{lemma}[Tree-to-compact cardinality]\label{lem:tree}
+If $T$ is well-founded, then $K(T)$ is countable; if $T$ has an infinite branch, $K(T)$ contains a copy of Cantor space and is uncountable. In both cases finite rational Hausdorff nets for $K(T)$ are uniformly computable from a tree index and their target precision.
+\end{lemma}
+\begin{proof}
+Work in binary sequence space using the homeomorphism $c$. Parse a sequence by reading zeros until a delimiter 1, then the next bit, and repeat. An infinite sequence has either finitely many complete blocks (then its remaining tail is all zeros), or infinitely many blocks. The first class is countable, since each such sequence is determined by a finite word. If a limit of padded finite tree words parses into infinitely many blocks, every prefix ending after a complete block occurs as a prefix of an enumerated tree word. To see this, take the corresponding open cylinder neighborhood. A padded word in it must have at least that many blocks: padding supplies no delimiters, and a final bit has already been consumed before reading the next delimiter. Thus every finite prefix of the sequence of parsed naturals is in $T$. Infinitely many blocks in a limit would give an infinite branch. This proves countability in the well-founded case, including trees with arbitrarily long finite branches.
+
+Conversely, fix a branch $(n_j)_{j\ge1}$. For each infinite bit sequence $(b_j)_{j\ge1}$, the concatenated infinite word belongs to the closure, by taking truncations at complete blocks. Its image under $c$ depends continuously and injectively on the bits $b_j$, and hence defines a homeomorphic Cantor copy. This proves uncountability and continuum cardinality, the upper bound being automatic in $\R$.
+
+For the net statement, list all $\sigma\in T$ whose encoded length $\sum_{j=1}^{|\sigma|}(n_j+2)$ is at most $m+1$, and all matching bit strings. This is a finite effective list: length and each $n_j$ are bounded by $m+1$, and tree membership is decidable. The corresponding rational values form a subset $F_m$ of $S(T)$. For any padded word from an arbitrary node, take the longest prefix of complete blocks ending by position $m+1$. If the next delimiter occurred by position $m$, its bit would also occur by $m+1$, contradicting maximality. Therefore the padded prefix agrees with the original on the first $m$ positions. Its node belongs to $T$ by prefix closure. Lemma~\ref{lem:host} bounds their image distance by $3^{-m^2}/4$. Since distance to the finite set $F_m$ is continuous, the same bound holds on $K(T)$. The other Hausdorff inclusion is exact as $F_m\subset K(T)$. For $m\ge1$, $3^{-m^2}/4<2^{-m}$, as required. This is a uniform algorithm for rational finite nets, not just positive information about the compact set.
+\end{proof}
+
+\subsection{Upper bound and transfer}
+\begin{lemma}\label{lem:coanalytic}
+For a c.e. rational set $S\subset J$, countability of its compact closure is a $\Pi^1_1$ property of its index.
+\end{lemma}
+\begin{proof}
+Uncountability of a compact subset of the line is equivalent to containing a Cantor subset by the perfect-set theorem. An explicit arithmetical witness relative to one function is a family of nonempty closed rational intervals $I_\sigma$ indexed by finite binary strings, with each child contained in its parent, disjoint sibling intervals, length at most $2^{-|\sigma|}$, and $K\cap I_\sigma\ne\varnothing$ for all $\sigma$. If $K$ is uncountable, choose a nonempty perfect subset; recursively pick disjoint rational subintervals in the interiors of their parents meeting that perfect subset in points interior to the children, with shrinking lengths. Start with an interval containing $J$ in its interior. A perfect set has no isolated points, so the recursive choices exist. If such intervals exist, compactness and the nested interval property give a point of $K$ for each infinite binary branch, distinct for different branches.
+
+The relation $K\cap I\ne\varnothing$ is arithmetical in the enumerator: it is equivalent to $\forall n\exists t\exists x\in S_t\,[\operatorname{dist}(x,I)<2^{-n}]$. One implication is density, and the other follows by compactness (or closedness and boundedness of $I$). All other interval-tree checks quantify over natural numbers and are computable on the interval codes. Existential quantification over the single function coding the intervals is therefore $\Sigma^1_1$. Complementation gives $\Pi^1_1$ for countability.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:analytic}]
+For the upper bound use Section~\ref{sec:transfer} and Lemma~\ref{lem:coanalytic}. For hardness, start with the standard uniform family of computable trees whose well-foundedness index set is $\Pi^1_1$-complete. Construct the enumerator for $S(T)$ and apply the fixed compiler in Lemma~\ref{lem:compiler}. This gives a computable reduction from $\WF$ to countability. Lemmas~\ref{lem:host} and \ref{lem:tree} give the extra promises, including an explicit uniform algorithm for finite nets. Complements give $\Sigma^1_1$-hardness and completeness for uncountability. By the strictness of the effective analytical hierarchy (or the nonhyperarithmetical nature of the well-foundedness problem), no finite Turing jump decides the resulting countability problem, even with the supplied net algorithm.
+\end{proof}
+
+\section{Consequences, scope, and further research}
+\paragraph{Separation of geometric and arithmetic information.}
+The full real locus of every constructed hypersurface is a smooth compact sphere with almost constant positive curvature. Its rational points lie on the exact round unit sphere. Nonetheless one ordinary coordinate of the closure of those rational points admits every dimension with a $\Sigma^0_3$ lower cut, and its countability can encode arbitrary well-foundedness problems. The local witnesses and the existence of a rational point are guaranteed in both outcomes. The analytical-hierarchy result even supplies a uniformly computable compact metric approximation to the projected closure. It is therefore not merely a consequence of the difficulty of finding rational points or computing the real hypersurface. The one-coordinate projection is essential to the proof: in a fiber, the auxiliary witnesses can contribute additional dimension or uncountably many points. A countable projected set need not imply countability of the full rational-point closure.
+
+\paragraph{Relation to nearby work.}
+The ProveIt degree-twelve and degree-eight constructions \cite{sphere12,octic,marked} establish rational solvability undecidability under strong geometric conditions. The marked paper already proves exact realization of c.e. rational closures under Z, with an example involving a Cantor set and a halting-complete coordinate supremum. Our additional arguments classify the dimension spectrum exactly, exhibit third-jump dimension, prove sharp arithmetic hierarchy bounds, and transfer a complete analytical-hierarchy problem under a zero-dimension and computable-net promise. The underlying recursion-theoretic facts about well-founded trees and perfect subsets are classical (see \cite{Sacks,Kechris}); the proposed contribution is the specific quantified fractal classification and bounded-degree geometric realization. A limited literature search does not establish worldwide novelty. In particular, general descriptive complexity of compact sets predates this note.
+
+\paragraph{A distinction from an undecidable Hasse principle.}
+The class here has rational points by construction. The new hardness results describe topology and dimension of their closure, not deciding whether the Hasse principle holds. They use Z, which is not a consequence established by the family 004 catalog entry alone. They are conditional on the accuracy of the recent inputs M and Z; the reductions, upper bounds and fractal arguments themselves are ordinary mathematical proofs. The paper does not assert a new solution of an unrelated open conjecture.
+
+\paragraph{Further research questions.}
+Can one control the full closure, rather than only its image, and preserve its dimension or Cantor--Bendixson rank? Can one bound the universal ambient dimension numerically using an explicit integer-definition polynomial and a small DPRM compiler? Can the same sharp classification be realized on smooth projective varieties with a fixed explicit embedding degree, or in smaller affine degree? Can analogous exact spectra be obtained for packing dimension and the two box dimensions? Can the activation and tree lemmas be formalized together with the arithmetic-to-geometric transfer in Lean? These questions are not resolved here.
+
+\paragraph{Reproduction.}
+The accompanying standard-library Python verifier checks exact Cantor truncations, the bounded-slot geometry, finite activation examples, sparse ternary coding, prefix parsing and the uniform net estimate on finite examples and initial portions of infinite computable trees. The proofs, not the finite tests, justify the asymptotic and undecidability statements. The program does not decide well-foundedness or synthesize the universal DPRM polynomial. See \texttt{README.md} and \texttt{sources.md} for reproduction and source provenance.
+
+\begin{thebibliography}{99}\small
+\bibitem{catalog} ProveIt, \emph{Theorem catalog}, December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{webcat} ProveIt, \emph{Web theorem catalog}, same snapshot. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+\bibitem{marked} ProveIt, \emph{Undecidable Hasse principles and fractal rational-point closures on nearly round octics}, Theorem \texttt{thm:marker}, Lemma \texttt{lem:ce}, December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/number-theory/octic_hasse_and_fractal_closures}. Source blob \texttt{8eda02e43c336b3b84770c934077af2e38719d3c}.
+\bibitem{BB} M. Bhargava and A. Burungale, \emph{A Diophantine definition of $\Z$ in $\Q$}, arXiv:2611.16130v2, November 19, 2026. \url{https://arxiv.org/abs/2611.16130v2}.
+\bibitem{h10} OpenAI, \emph{Hilbert's tenth problem over the rational numbers}, family 004, October 6, 2026, catalogued at \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q}. Not used as a replacement for Input Z.
+\bibitem{sphere12} ProveIt, \emph{Undecidability of the Hasse principle on smooth algebraic spheres of degree twelve}, November 30, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/number-theory/algebraic_spheres_degree12}.
+\bibitem{octic} ProveIt, \emph{Undecidable Hasse principles on nearly round smooth algebraic spheres of degree eight}, December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/number-theory/octic_spheres_research}.
+\bibitem{Sacks} G. E. Sacks, \emph{Higher Recursion Theory}, Springer, 1990. Standard effective analytical hierarchy and well-founded tree normal form.
+\bibitem{Kechris} A. S. Kechris, \emph{Classical Descriptive Set Theory}, Springer, 1995. Perfect-set and well-founded-tree results.
+\bibitem{DPRM} Y. Matiyasevich, \emph{Hilbert's Tenth Problem}, MIT Press, 1993. Davis--Putnam--Robinson--Matiyasevich theorem.
+\end{thebibliography}
+\end{document}

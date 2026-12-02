@@ -1,0 +1,129 @@
+# Independent audit of cubic elliptic-rank fluctuation notes
+
+Auditor: separate probability research agent, 2026-12-01.
+Reviewed: `research/arithmetic/cubic_rank_fluctuations.md`, Sections 1--8.
+
+The finite-field and probabilistic arguments checked below are sound.
+The arithmetic realization is an explicitly accepted source premise;
+this review does not independently establish that upstream premise.
+No substantive mathematical correction was identified.
+
+## Gaussian-mixture formula
+
+The 3-by-h rank counts are correct:
+1, 7(t-1), 7(t-1)(t-2), (t-1)(t-2)(t-4), with t=2^h.
+They sum to t^3. Conditional on rank d, the solvability probability
+for the uniformly random radical-linear target is 2^(d-h).
+The surviving u values form an affine space of dimension 3-d.
+The independent random quadratic in u, including the auxiliary constant,
+restricts uniformly onto all quadratic functions on that affine space.
+For dimensions at most two these are all functions. At dimension three,
+the fixed nonzero cubic coefficient gives exactly the 128 truth tables
+of odd Hamming weight, yielding the claimed (+/-6,+/-2) distribution.
+The Gaussian scaling factor is exactly 2^((h-3)/2).
+
+## Removing the randomized constant
+
+For any fixed cubic leading part, F(x)->F(x+a)+F(a) is an affine
+bijection of the set of zero-constant quadratic remainders, so the
+uniform distribution is invariant. At fixed |W|=w the probability of
+positive W is (1+w/2^n)/2. Thus the total variation distance to the
+symmetrized law is E|W|/2^(n+1), and the stated bound follows from
+E W^2=2^n. The normalized odd-moment identity has the correct factor
+2^(-n/2). This addresses actual zero-base-rank patterns, not only the
+auxiliary symmetrized ensemble.
+
+## Normalization, support, and moments
+
+The alternating-nullity weights pi_h have mass one on each parity:
+their generating product H(z)=product_(j>=0)(1+z2^-j) satisfies
+C H(1)=2 and H(-1)=0. The inverse-power identities follow from
+H(2^-j)=B_j/C and H(-2^-j)=A/P_(j-1). The nonzero-mass polynomial
+8/t-42/t^2+(315/4)/t^3-(175/4)/t^4 is correct.
+Its parity-independent contribution is 17/27; its parity contribution
+is (-1)^delta Delta/3. Since delta=epsilon-3 mod2, the asserted zero
+masses and total variation distance have the correct signs.
+
+The nonzero support descriptions are correct even at their smallest
+points: h=1 gives the even-epsilon values 1,2,3; h=0 gives the
+odd-epsilon values 1/sqrt2 and 3/sqrt2. Later h supply every listed
+power and no additional forms. The nonzero supports are disjoint.
+
+The conditional even-moment polynomial formula and its first four
+specializations are correct. Using E t=3, E t^2=15, E t^3=135 gives
+the eighth moment (135+441*15+13230*3+12600)/512=1845/16.
+The Gaussian nullity tail bound is strong enough for all fixed absolute
+moments, hence for the total-variation-plus-uniform-integrability
+transfers to actual flags.
+
+## Marked coupling along an entire prefix
+
+The B-dual mark span has dimension three. When U_j intersects it
+trivially, the j+3 observed linear functionals are independent.
+Parseval gives sum_b T_b^2=2^r and therefore TV at most
+(1/2)2^((j+3-r)/2). Summing this over j=0,...,k-1 gives exactly
+sqrt2/(sqrt2-1)*(2^(k/2)-1)*2^(-r/2).
+Conditioning the new vector to lie outside U_j costs 2^(j-r).
+The union bound over seven nonzero mark vectors gives
+7(2^j-1)/(2^r-1), with sum 7(2^k-1-k)/(2^r-1).
+All three coefficients in delta_3(r,k) are therefore correct.
+The k<=r-2 restriction ensures independence is dimensionally possible
+at every good step. Dependence along the flag is handled by averaging
+conditional error over the actual prefix law; no independent bad-event
+assumption is needed.
+
+Conditional on full mark rank the uniform quadratic is invariant under
+the mark-dependent coordinate change, giving the fixed cubic model.
+If the marks are linearly dependent, their product is Boolean degree at
+most two and is absorbed into the uniform quadratic. The deficiency
+bound 7*2^-k is correct.
+
+## Ambient radical bounds
+
+The supplied exact radical count is consistent with the boundary cases
+and small dimensions (for example r=4,k=2 gives nullity probabilities
+4/7 and 3/7 at d=0 and d=2). The uniform Gaussian tail follows from
+the positive infinite product denominators.
+The Walsh expansion of (-1)^(ABC) has coefficient l1 norm
+3/4+7/4=5/2, so the bound (5/2)2^(D_U/2) is correct.
+Together with the accepted exact incidence bound E2^(D_U)<=3 this
+gives EX^2<=75/4 uniformly, including the final flag levels.
+
+## Martingale and terminal dimensions
+
+The new quadratic diagonal coefficient and cross coefficients are
+independent fresh bits. After conditioning on all old coefficients and
+new mark bits, the fresh constant sign kills the first and third moments
+of eta. Parseval in the fresh cross vector gives exact conditional
+variance 1/2. The unconditional fourth moment is at most 3/4.
+The fourth-moment identity for an arbitrary fixed Boolean perturbation
+is valid: linear averaging forces a parallelogram, quadratic averaging
+forces its two edge directions to be dependent, and every surviving
+tuple has even multiplicities. There are 2^k(3*2^k-2) such ordered
+tuples.
+
+The fourth-power recursion over a block gives at most (3/4)h^2,
+which together with Doob proves tightness. Alternatively the standard
+martingale FCLT applies directly: conditional quadratic variation is
+deterministic, and the Lindeberg sum tends to zero in L1 by the uniform
+fourth-moment bound. The identity relating cumulative Y to cumulative
+eta has the correct boundary term rho(Y_0-Y_m), and its uniform
+negligibility follows by the fourth-moment union bound.
+The variance 1/[2(1-1/sqrt2)^2]=3+2sqrt2 is correct.
+
+Removing the last ceil(log2 r)+3 levels leaves coupling error
+O(r^-1/2). Their maximal cumulative contribution has expected size
+at most (5sqrt3/2)L_r/sqrt r, which tends to zero. The same argument
+controls the ideal tail. Thus the proof really covers C[0,1], including
+the endpoint, rather than only compact subintervals of [0,1).
+
+## Presentation guardrails
+
+Retain the specified nonsingular quadratic part and independent cubic
+marks, the requirement k and r-k both diverge for the local law, and
+the dependence of the arithmetic realizing curve on r. The law is for
+the accepted constructed families, not for arbitrary elliptic curves.
+The new eighth moment is not Gaussian and differs from the prior
+quadratic law, while the cumulative Brownian variance is unchanged.
+No proof-assistant verification or global priority certification was
+performed by this audit.

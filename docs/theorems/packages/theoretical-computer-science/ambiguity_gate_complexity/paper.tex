@@ -1,0 +1,329 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\usepackage[pdftitle={Superlinear lower bounds for circuits with bounded-ambiguity existential gates},pdfauthor={Research note for the ProveIt theorem collection},colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ENP}{\mathsf E^{\mathsf{NP}}}
+\newcommand{\NTIME}{\mathsf{NTIME}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cost}{\mathcal Q}
+\newcommand{\Ht}{H}
+\newcommand{\hhfun}{h}
+\title[Ambiguity-sensitive gate complexity]{Superlinear lower bounds for circuits with bounded-ambiguity existential gates\\\vspace{2pt}\large Signed witness-subset compilation and a uniform width--ambiguity tradeoff}
+\author{Research note for the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\begin{abstract}
+Assuming the uniform subexponential $k$-CNF counting theorem (AF-E01) in the ProveIt web catalog, we prove a gate-complexity lower bound for an arbitrary-depth model substantially richer than the usual unbounded-fan-in AND/OR basis. A gate is specified by a width-$k$ CNF in earlier wire values and $a$ private Boolean witnesses, with at most $B$ satisfying witnesses for every earlier-wire assignment reached in a circuit evaluation. The gate outputs the existential predicate or its complement. For a circuit $C$ with $g$ gates, let $\cost(C)=g+\sum_i B_i(a_i+1)$, and set $K=\max(3,k+1)$. There exist a single language $W\in\ENP$ and $c>0$ such that at infinitely many lengths $N$, every admissible circuit for $W$ satisfies
+\[
+ K^2(N+\cost(C))>c\,N\frac{\sqrt{\log N}}{\log\log N}.
+\]
+The same lengths work simultaneously for all widths and ambiguity budgets. In particular, for fixed $k$ and bounded average witness budget this is a superlinear lower bound on the number of gates, even when each gate has an unrestricted number of clauses and incoming wires. The key is a signed subset identity: sort up to $B_i$ witnesses in a gate, and sum over active prefixes with alternating signs. The resulting signed extension count is exactly the truth table of the existential gate. Two ordinary CNF counts, using only $O(N+\cost(C))$ variables, suffice for circuit counting; the reachable-input ambiguity promise itself can be verified within the same asymptotic bound, using cancellation at the first inconsistent gate. As a second consequence, projected model counting for bounded-fiber CNFs has a deterministic subexponential algorithm, with exact uniform sampling of distinct projections. All new reductions are proved here; the upstream counting theorem is accepted as a premise. Novelty is a candidate, not a certified priority claim.
+\end{abstract}
+\maketitle
+
+\section{Background, scope, and main results}
+
+The ProveIt collection includes the Anthropic uniform $k$-CNF counting theorem, OpenAI's fixed-width counting theorem, a signed projection construction for minimal multicovers, and an $\ENP$ circuit lower bound derived from local reductions \cite{AF,OA,Multicover,ProveItLB}. The first two are the computational inputs to this note. The latter two supply the two ideas to combine: eliminating large constraint descriptions by signed extensions, and turning a fast satisfiability test into a circuit lower bound. We extend the signed construction from deterministic Boolean predicates to existential predicates with a certified ambiguity budget. In this setting it is important both to avoid paying for every clause of a gate and to reject falsely advertised ambiguity bounds in a guessed circuit.
+
+The November paper of Wu and Wang \cite{WW} already obtains a lower bound of order $N\Ht(N)$ (with $\Ht$ defined below) for arbitrary-depth circuits over unbounded AND/OR and binary XOR by a signed long-clause construction. It also studies symmetric gates under an exceptional-gate budget. We do not claim the AND/OR special case as new. Our target is the larger model of CNF-described gates with private existential witnesses, variable width, arbitrary clause count, and verified reachable-input bounded ambiguity. The extra expressive power can be very large: even a width-two CNF gate can express an arbitrary conjunction of quadratically many binary relations at unit gate cost when there are no private witnesses. When witnesses are allowed, gate evaluation is a projected satisfiability predicate, not merely an explicit truth-table lookup.
+
+\subsection{Conventions}
+All logarithms in the proofs are base two. Define for $v\ge1$
+\[
+ \Ht(v)=\frac{\sqrt{\log(v+16)}}{\log\log(v+16)},\qquad
+ \hhfun(v)=\frac{v}{\Ht(v)}.
+\]
+Thus $\hhfun(v)=o(v)$. For fixed $A\ge1$, uniformly for $n\le v\le A n\Ht(n)$, $\Ht(v)\asymp\Ht(n)$ as $n\to\infty$. Indeed $\log v=\log n+O(\log\log n)$ in this range. The same comparison holds with a fixed constant multiple of either endpoint, and $\hhfun(v)=O(\hhfun(u))$ for $1\le v\le Au$. The latter follows from eventual monotonicity of $\hhfun$ and its asymptotic invariance under constant rescalings (the bounded initial segment is immaterial).
+
+A clause is a disjunction of literals (allowing the empty clause), and a CNF is a conjunction of clauses (allowing the empty conjunction). Constants and signed wires are allowed. Remove repeated literals, tautological clauses, and duplicate clauses when desired. The class $\ENP$ consists of languages decided by a deterministic multitape Turing machine in $2^{O(N)}$ time with an NP oracle; exponential-length oracle queries are permitted.
+
+\begin{definition}[Admissible existential gate circuits]\label{def:model}
+A circuit on $N$ Boolean inputs is an acyclic sequence of $g$ noninput gates. Gate $i$ has a relation $F_i(z,u)$ expressed as an explicit CNF of width at most $k$, where $z$ consists of available primary inputs and earlier outputs and $u\in\bits^{a_i}$ is a private witness. It is equipped with an integer $B_i\ge1$ and a sign (positive or negative). It is \emph{admissible} if for every assignment $z$ of the earlier wires reached in its actual evaluation on a primary input,
+\[
+ r_i(z):=\#\{u:F_i(z,u)=1\}\le B_i.
+\]
+Its output is $[r_i(z)>0]$ for a positive gate and $[r_i(z)=0]$ for a negative gate, irrespective of the advertised budget. This defines evaluation on every primary input even for a nonadmissible circuit. A circuit whose promises hold on all earlier-wire assignments is a special case; we impose only the reachable-input promise. The circuit output is a designated signed wire or constant. Set
+\[
+ \cost(C)=g+\sum_{i=1}^g B_i(a_i+1),\qquad K=\max\{3,k+1\}.
+\]
+The witness cost is an explicit resource measure, not a claim that all such gates take unit time on ordinary Boolean hardware. No restriction is placed on depth, fan-in, fan-out, or the number of distinct clauses in $F_i$.
+\end{definition}
+
+Ordinary $k$-CNF gates use $a_i=0$, $B_i=1$; negative gates then include $k$-DNF gates. Every Boolean function of at most $k$ inputs is also such a gate, by forbidding its zero inputs. In particular the model includes all binary gates and arbitrary-fan-in AND/OR/NOT for $k\ge2$. Constants may be eliminated before compiling clauses by direct substitution. Each gate may mention all earlier wires; its description is explicit but is not charged clause by clause in $\cost(C)$.
+
+\begin{theorem}[Counting and checking]\label{thm:count}
+Assume AF-E01. There is a single deterministic algorithm which, given a circuit description of bit length $L$, its width bound $k$, and its budgets, either rejects a nonadmissible circuit or returns the exact number of primary input strings for which the output is one. Its bit time is
+\begin{equation}\label{eq:count}
+ (L+N+\cost(C)+2)^{O(1)}\,2^{O(K^2\hhfun(N+\cost(C)+1))},
+\end{equation}
+with absolute implied constants once AF-E01 is fixed. The algorithm works for growing $k$. If $k$ is fixed, assuming also the OpenAI fixed-width model-counting theorem, there is a polynomial-working-space version with time
+\[
+ (L+N+\cost(C)+2)^{O_k(1)}2^{O_k(\hhfun(N+\cost(C)+1))}.
+\]
+Both results also count completions of prescribed primary input bits.
+\end{theorem}
+
+\begin{theorem}[Simultaneous width--ambiguity lower bound]\label{thm:main}
+Assume AF-E01. There are one language $W\in\ENP$, a constant $c>0$, and an infinite set of lengths $\mathcal I$ such that for every $N\in\mathcal I$, every width $k\ge1$, and every admissible circuit $C$ of that width computing $W$ on $N$-bit inputs,
+\begin{equation}\label{eq:main}
+ \boxed{\ K^2(N+\cost(C))>c\,N\Ht(N).\ }
+\end{equation}
+The constant and the hard lengths do not depend on $k$, the ambiguity budgets, or the gate descriptions. The language is obtained by the usual exponential-time witness-bit construction, not by assuming its circuits are easy to find.
+\end{theorem}
+
+\begin{corollary}[CNF/DNF and few-witness gate lower bounds]\label{cor:gate}
+For each fixed $k$, the language of Theorem~\ref{thm:main} needs $\Omega_k(N\Ht(N))$ gates on infinitely many lengths in the following models:
+\begin{enumerate}
+\item arbitrary-depth circuits whose gates compute arbitrary width-$k$ CNFs or DNFs on earlier wires, without a limit on the number of clauses or terms;
+\item admissible width-$k$ existential or complemented existential gates satisfying $\sum_i B_i(a_i+1)\le A g$ for any fixed $A$ (the constant also depends on $A$).
+\end{enumerate}
+More generally, on the same hard lengths, if $k=O((\log N)^\alpha)$ and $\sum_i B_i(a_i+1)=O(g(\log N)^\beta)$, with $\alpha,\beta\ge0$ and $2\alpha+\beta<1/2$, then
+\[
+ g=\Omega\left(\frac{N(\log N)^{1/2-2\alpha-\beta}}{\log\log N}\right).
+\]
+\end{corollary}
+
+For example, $k=2$ allows arbitrary dense 2-CNF and 2-DNF gates. These include an unbounded-fan-in gate which tests whether a chosen set is independent in any fixed graph on its incoming wires. For fixed $t\ge1$, an unbounded-fan-in threshold gate testing whether at least $t$ of its input literals are true is a $t$-DNF gate (take all $t$-subsets). A threshold within $t$ of the opposite endpoint is obtained by complementing inputs or output. For growing $t$, the width tradeoff applies, without a charge proportional to the number of subsets in that gate.
+
+\section{Imported results}
+
+The following are the exact features of the upstream results needed for the proof. We accept the stated AI-assisted results as hypotheses, as requested; we do not verify their internal proofs or rebuild their Lean projects.
+
+\begin{theorem}[AF-E01, uniform bounded-width model counting, assumed]\label{in:af}
+There is one deterministic finite-alphabet machine and an absolute constant $C_0$ which, for every $k\ge1$, counts the satisfying assignments of a width-$k$ CNF with $v\ge4$ occurring variables and $m\ge2$ distinct clauses within
+\[
+ 2^{C_0\min\{km/\sqrt{\log m},\ k^2 v\log\log v/\sqrt{\log v}\}}
+\]
+steps in its specified encoding. In particular the second bound alone is uniform in $k$.
+\end{theorem}
+
+This is AF-E01 from the Anthropic portion of ProveIt's \texttt{web} directory \cite{AF}; its exact machine and encoding are defined in the linked \texttt{MainResults.lean}. We use only the variable-count term. The passage to ordinary multitape bit time incurs at most a fixed polynomial overhead (simulate a fixed finite-stack machine by tapes), which changes only an absolute constant in the exponent. Inessential unused declared variables can be removed and their contribution $2^u$ restored; formulas with fewer than four occurring variables or fewer than two distinct clauses are counted directly. Renaming, sorting and normalizing clauses and handling constants all take polynomial time in their explicit encoding length. The counter can be given the actual normalized width (or one if it is zero), so an excessively large advertised width need not be expanded in the source encoding. Consequently a CNF with at most $v$ declared variables, width $K$, and length $L'$ can be counted in time $(L'+v+2)^{O(1)}2^{O(K^2\hhfun(v+1))}$. This includes empty clauses and empty conjunctions.
+
+\begin{theorem}[OpenAI 378.1, fixed width, assumed]\label{in:oa}
+For each fixed $k\ge2$, a width-$k$ CNF with $v$ declared variables and $m$ clauses can be counted in $(v+m)^{O_k(1)}2^{O_k(v\log\log v/\sqrt{\log v})}$ bit operations and $(v+m)^{O_k(1)}$ bits of workspace, for $v$ sufficiently large. The sparse bound in the source is stronger, but is not needed here.
+\end{theorem}
+
+This is Theorem \texttt{thm:main} in OpenAI's October 25 manuscript as catalogued in family 378 \cite{OA}. We use it only for the optional space bound.
+
+\begin{theorem}[Local reductions, Jahanjou--Miles--Viola]\label{in:jmv}
+For each fixed nondeterministic machine running in time $2^{O(n)}$, on input $x\in\bits^n$ one can construct in $\poly(n)$ time a circuit $D_x$ with $\ell(n)=O(n)$ index bits and $O(n)$ binary gates, describing a 3-CNF $\varphi_x$ by its indexed clauses, such that $\varphi_x$ is satisfiable exactly when the machine accepts $x$. Each clause is represented by three variable names of $v(n)=O(n)$ bits and three signs. The lengths can be fixed as functions of $n$ by padding. The list can be padded with tautologies to have $2^{\ell(n)}$ clauses.
+\end{theorem}
+
+This is the $T\ge 2^n$ regime of the local reduction theorem \cite{JMV}, in the form used in ProveIt's existing binary-gate transfer \cite{ProveItLB}. In that regime, each output bit of the clause-index circuit depends on only a constant number of index bits, giving the linear circuit size. Padding the running-time bound to be at least $2^n$ is harmless. We also use the classical nondeterministic time hierarchy theorem \cite{Zak}: for suitable time-constructible bounds $t_1(n+1)=o(t_2(n))$, $\NTIME(t_1)\subsetneq\NTIME(t_2)$.
+
+\section{Signed witness-subset compilation}
+
+\subsection{The local identity}
+A useful distinction is between a witness-counting function and its support indicator. If $r$ witnesses exist, then $r$ is the output of a natural model-counting reduction; the existential gate instead needs $[r>0]$. The finite binomial identity supplies precisely this conversion.
+
+\begin{lemma}[Signed local extension]\label{lem:local}
+Fix a width-$k$ relation $F(z,u)$ with $a$ witness bits, a positive integer $B$, and fix $z$ with $r(z)\le B$. Let $b\in\bits$ be a candidate bit for $[r(z)>0]$. There is a single width-$K$ CNF $G(z,b,\xi)$, constructed independently of the choice of $z$, on the original wires and $O(B(a+1))$ additional variables, and a parity of a subset of its literals $p(b,\xi)$, such that for every fixed $z,b$ with $r(z)\le B$,
+\begin{equation}\label{eq:local}
+ \sum_{\xi:G(z,b,\xi)=1}(-1)^{p(b,\xi)}=\ind\{b=[r(z)>0]\}.
+\end{equation}
+The construction time and description length are polynomial in the input length and $B(a+1)$. Its variable count is independent of the number of clauses in $F$ and the number of earlier wires.
+\end{lemma}
+
+\begin{proof}
+Make $B$ private witness slots $u^{(j)}\in\bits^a$ and $B$ activity bits $e_1,\ldots,e_B$. Enforce a prefix of active slots by the clauses $\neg e_{j+1}\vee e_j$. Require $b\Rightarrow e_1$ by $\neg b\vee e_1$. (If $b$ is a signed wire in a larger circuit, this is just substitution of a literal.) For each slot $j$ impose the following:
+\begin{enumerate}
+\item If $e_j=1$, then $F(z,u^{(j)})$ holds. For each clause $D$ of $F$, use the single guarded clause $\neg e_j\vee D(z,u^{(j)})$ of width at most $k+1$.
+\item If $e_j=0$, pin every bit of $u^{(j)}$ to zero using $e_j\vee\neg u^{(j)}_s$.
+\item For $j<B$, if $e_{j+1}=1$, require $u^{(j)}<_{\rm lex}u^{(j+1)}$.
+\end{enumerate}
+A strict lexicographic comparator on two $a$-bit words uses $O(a+1)$ binary gates: scan bits from most to least significant, maintaining the equal-prefix and already-less flags. Every gate can be imposed by its constant number of 3-CNF truth-table clauses; for fixed operands, all auxiliary values are unique. Enforce its output by a two-literal implication from $e_{j+1}$. The comparator is always computed, even on inactive slots, so it never contributes a spurious multiplicity. For $a=0$, two empty words are never strictly ordered; the comparator is the constant false. Thus the construction also covers witness-free gates. All constraints have width at most $K=\max(3,k+1)$.
+
+If $s$ slots are active, their witness words are strictly increasing; hence there is exactly one assignment to the slots and comparator variables per $s$-element subset of the $r(z)$ valid witnesses. Inactive slots and all auxiliaries have unique extensions. Conversely every extension corresponds to exactly one such subset. The prefix condition permits $s=0$ when $b=0$ and requires $s\ge1$ when $b=1$. Use the parity
+\[
+ p(b,\xi)=b+\sum_{j=1}^B e_j \pmod 2.
+\]
+The left side of \eqref{eq:local} is therefore
+\[
+ \sum_{s=b}^B(-1)^{b+s}\binom{r(z)}s
+ =\begin{cases}
+ (1-1)^{r(z)},& b=0,\\
+ 1-(1-1)^{r(z)},& b=1,
+ \end{cases}
+\]
+where $0^0=1$ and the terms above $r(z)$ are zero. This is exactly the right side. Counting witness slots, flags and comparator gates gives $O(B(a+1))$ new variables, as required.
+\end{proof}
+
+\begin{remark}[Why the hypotheses matter]
+If $r>B$, the sum is truncated and is not generally zero or one. A nondeterministic verifier must not trust a guessed ambiguity bound on reachable assignments. Also, sorting and inactive-slot pins are necessary: counting arbitrary ordered tuples, or leaving inactive words unconstrained, would destroy the binomial coefficients. The construction uses signs, not a parsimonious CNF representation of existential quantification.
+\end{remark}
+
+\subsection{Composing all gates at once}
+
+\begin{lemma}[Two ordinary counts]\label{lem:two}
+For an admissible circuit $C$ in Definition~\ref{def:model}, two ordinary CNFs $G_0,G_1$ can be constructed with width at most $K$ and $O(N+\cost(C)+1)$ variables, such that
+\[
+ \#\{x:C(x)=1\}=\#G_0-\#G_1.
+\]
+The construction, including any primary input pins, takes polynomial time in $L+N+\cost(C)+1$.
+\end{lemma}
+
+\begin{proof}
+Introduce a bit $y_i$ for each gate output. For a positive gate set $b_i=y_i$; for a negative gate set $b_i=1-y_i$. Apply Lemma~\ref{lem:local} to the relation in gate $i$, substituting earlier $y_j$ and primary inputs for its earlier wires, and the signed literal $b_i$ for its candidate bit. Use disjoint private slots and auxiliaries for different gates. Conjoin all these local CNFs and require the designated output to be one. Also conjoin any primary input pins.
+
+The total parity is $p=\sum_i(b_i+\sum_j e_{ij})\pmod2$. Compute it with a chain of binary XOR gates, each imposed by 3-CNF truth-table clauses, so every assignment to the terms has a unique parity-chain extension. Let $G_d$ be the conjunction with final parity pinned to $d\in\bits$. The parity chain costs $O(g+\sum_i B_i+1)$ additional variables. (For an empty list use a pinned zero.) Thus the total number of variables is $O(N+\cost(C)+1)$, with the stated width. Descriptions can be generated by copying each gate's clause list once per active-slot position, which is polynomial in the stated input and resource measures.
+
+For any fixed primary and output bits $(x,y)$ with the output pin satisfied, the difference of the two parity counts is the signed sum over all private extensions. Since, conditional on $(x,y)$, local extensions are independent, it factors as
+\[
+ \prod_{i=1}^g\left(\sum_{\xi_i:G_i=1}(-1)^{p_i}\right).
+\]
+If $y$ is the actual output vector on $x$, every local input is reachable and each factor equals one by Lemma~\ref{lem:local}. Otherwise take the first gate where $y_i$ disagrees with the actual value. Its input is reachable, so its ambiguity bound holds and its factor is zero. The later factors are finite integers, even if their local input is unreachable and their truncated sums do not have indicator semantics. Their product with the first zero factor is still zero. This earliest-error argument is why no promise on unreachable assignments is needed. Summing over $x,y$ proves the identity. Both model counts are integers with $O(N+\cost(C)+1)$ bits, so exact subtraction is inexpensive. There is no numerical cancellation issue.
+\end{proof}
+
+\subsection{Checking the ambiguity promise}
+\begin{lemma}[Reachable-input promise test]\label{lem:promise}
+Assume gates $1,\ldots,i-1$ are already verified admissible. Whether gate $i$ admits more than $B_i$ witnesses on some reachable input reduces to the difference of two ordinary CNF counts, of width at most $K$ and with $O(N+\cost(C)+1)$ variables. Both descriptions can be constructed in polynomial time in $L+N+\cost(C)+1$.
+\end{lemma}
+\begin{proof}
+Take the signed compilation of the prefix of gates $1,\ldots,i-1$ from Lemma~\ref{lem:two}, but omit the output-one pin. Keep all primary inputs and prefix-output bits. Add $B_i+1$ new witness slots for gate $i$, requiring $F_i$ on each slot with the same earlier wire values. Require the slots to be strictly increasing, using the uniquely extended lexicographic comparators of Lemma~\ref{lem:local} with their outputs pinned to one. These additional constraints and comparator variables do not enter the parity; use the parity of the prefix alone. If the prefix is empty, its parity is identically zero.
+
+For any assignment of primary and prefix-output bits, the newly added constraints have exactly $\binom{r_i(z)}{B_i+1}$ extensions. This factor is independent of the signed private auxiliaries of the prefix. By the earliest-error argument, summing over the prefix's signed auxiliaries kills every incorrect prefix-output vector and gives one for the correct vector. Consequently the difference of the two ordinary counts is precisely
+\[
+ \sum_{x\in\bits^N}\binom{r_i(z_i(x))}{B_i+1},
+\]
+where $z_i(x)$ is the reachable earlier-wire vector at gate $i$. This nonnegative integer is positive exactly when the gate violates its budget. No assumption on $r_i$ is used at this step; in particular the tested gate itself is not signed-compiled using a possibly false bound. The extra variables cost $O((B_i+1)(a_i+1))=O(B_i(a_i+1))$, and the prefix compilation costs $O(N+\cost(C)+1)$ altogether. The width and construction-length estimates follow as before. When $a_i=0$, two empty witnesses cannot be strictly ordered, as required.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:count}]
+Check syntax, then perform the promise test of Lemma~\ref{lem:promise} in topological order using Theorem~\ref{in:af}; reject if any test has positive signed count. If all tests pass, count $G_0,G_1$ from Lemma~\ref{lem:two} and subtract. There are at most $2g+2$ calls to the counter, every formula has $O(N+\cost(C)+1)$ declared variables and width $K$, and total explicit construction length is polynomial in $L+N+\cost(C)+2$. The growth estimates of Section~1 and Theorem~\ref{in:af} yield \eqref{eq:count}. For fixed $k$, replace the counter by Theorem~\ref{in:oa}, running calls sequentially. This gives the space bound since formulas and intermediate counts have polynomial length in the stated resource measures. Pins are handled by unit clauses.
+\end{proof}
+
+\section{The lower bound}
+\subsection{A single hard witness-bit language}
+Choose, by the nondeterministic time hierarchy, a fixed language
+\[
+ L_0\in\NTIME(2^n)\setminus\NTIME(2^{\lfloor n/2\rfloor}).
+\]
+The local reduction of Theorem~\ref{in:jmv} supplies $D_x$ for this fixed language, producing 3-CNF clauses on names in $\bits^{v(n)}$. For $x\in\bits^n$ let $w_x:\bits^{v(n)}\to\bits$ be the lexicographically first satisfying assignment to $\varphi_x$, viewed as the bit function on all variable names in increasing order. If $\varphi_x$ is unsatisfiable let $w_x$ be identically zero. Define
+\[
+ W=\{0^n1xu:n\ge1,\ x\in\bits^n,\ u\in\bits^{v(n)},\ w_x(u)=1\}.
+\]
+Write $N(n)=2n+1+v(n)$; then $n\le N(n)\le\kappa n$ for some fixed $\kappa$ and all sufficiently large $n$. Malformed strings are rejected.
+
+\begin{lemma}\label{lem:w}
+$W\in\ENP$.
+\end{lemma}
+\begin{proof}
+Compute $D_x$, enumerate its indexed clauses, and materialize $\varphi_x$ in time $2^{O(n)}$. Ask an NP oracle whether it is satisfiable. If it is, find its lexicographically least satisfying assignment on the occurring names by successive prefix constraints and NP queries, choosing zero whenever possible. Unused names receive zero. There are at most $2^{v(n)}$ names, so the number and length of queries, and the total deterministic work, are $2^{O(n)}$. Since $N(n)\ge n$, this proves the class membership.
+\end{proof}
+
+\subsection{Description length is not free computation}
+A potential pitfall is that the gate count ignores its clause list. The verifier still has to guess and read a circuit's entire description. Here this can be done well within exponential time, even for growing width.
+
+\begin{lemma}[Encoding bound]\label{lem:encoding}
+There is a canonical encoding of every circuit on $N$ inputs of resource $q=\cost(C)$ and width at most $k$ having length at most
+\[
+ 2^{O((k+1)\log(N+q+2))}.
+\]
+The constant is absolute. The encoding retains each $a_i,B_i$ and sign. It preserves the gate semantics, promise and resource.
+\end{lemma}
+\begin{proof}
+Each gate has at most $N+g+a_i\le N+2q$ variables available. Normalize its clauses, removing tautologies and duplicates, and put literals and clauses into a fixed order. The number of different width-at-most-$k$ clauses on $P$ variables is bounded by $(2P+1)^{k+1}$ (including the empty clause). A clause needs at most $O(k\log(P+2)+1)$ bits, and budgets and indices require $O(\log(N+q+2))$ bits per numerical item. Multiply by at most $q$ gates, and absorb all factors into the displayed exponential. Normalization leaves the actual set of valid witnesses unchanged. Constants are simplified. If a width bound larger than the number of local variables is supplied, the same bound is still valid.
+\end{proof}
+
+\subsection{From the counting algorithm to a faster verifier}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix the language $W$ above. Suppose, for some sufficiently small constant $c>0$ to be chosen, that all sufficiently large lengths $N$ admit an admissible circuit for $W$ with some width bound $k$ and resource $q$ satisfying
+\begin{equation}\label{eq:bad}
+ K^2(N+q)\le c N\Ht(N).
+\end{equation}
+We describe a nondeterministic algorithm for $L_0$ that is faster than allowed by its choice.
+
+Given $x\in\bits^n$, compute $D_x$ and $N=N(n)$. Guess a normalized circuit description $A$ on $N$ inputs together with its width and budgets. Reject malformed descriptions or resource violations. The budget in \eqref{eq:bad} can be enforced with a computable rational upper approximation to $\Ht(N)$ within a factor of two (e.g. integer logarithms and integer square roots); choose the time constants below allowing that factor. One can equivalently use such a rational approximation throughout. From the budget, for a fixed $c\le1$,
+\[
+ q=O(n\Ht(n)),\qquad k=O(\sqrt{\Ht(n)})=O((\log n)^{1/4}).
+\]
+By Lemma~\ref{lem:encoding}, the description has length $2^{O((\log n)^{5/4})}=2^{o(n)}$. The guess can be time-capped, for instance by $2^{\lceil\log(n+16)\rceil^2}$ bits for all sufficiently large $n$. Syntactic checks, sorting and reading take $2^{o(n)}$ time. Use Lemma~\ref{lem:promise} and the uniform model counter to verify in order that every gate of $A$ meets its advertised reachable-input ambiguity bound; reject otherwise.
+
+Next fix the first $2n+1$ inputs of $A$ to $0^n1x$, obtaining a candidate assignment function $a(u)$. Form a circuit $E$ on the clause indices $j\in\bits^{\ell(n)}$ that uses $D_x(j)$ to compute the three names $u_1,u_2,u_3$ and the corresponding literal signs. Evaluate three copies of $a$ on these names. Output one exactly if all three literals of that clause are false under the candidate assignment. The Boolean circuitry for $D_x$ and the final test uses $O(n)$ binary gates; each such gate is a width-two CNF predicate with $a_i=0,B_i=1$. Each copy of $A$ uses a fresh set of private witnesses. Constants, repeated inputs and substitutions of names by wires are permitted. Each copy of $A$ is evaluated on some actual $N$-bit input (a fixed prefix and a computed name), so all earlier-wire vectors inside that copy are reachable in $A$. Thus admissibility is preserved under this composition, including the weaker reachable-input promise. The combined circuit's promises can also be checked directly by the counting algorithm.
+
+The resulting circuit $E$ has width bound $k'=\max(k,2)$, so $\max(3,k'+1)=K$. It has $O(n)$ primary inputs and resource
+\[
+ \cost(E)\le3q+C_1 n
+\]
+for an absolute-to-this-reduction constant $C_1$. Hence its total declared resource $U=\ell(n)+\cost(E)+1$ satisfies $U\le C_2(N+q)$. Its explicit description length is $2^{o(n)}$ by the same encoding estimate (or by copying the guessed circuit a constant number of times). Apply Theorem~\ref{thm:count} to compute $\#\{j:E(j)=1\}$. Accept if and only if this count equals zero.
+
+\emph{Soundness.} Every admitted guess has genuinely well-defined existential gate semantics. If $x\notin L_0$ then $\varphi_x$ is unsatisfiable, so every assignment function $a$ violates some clause. The exact count of violations is positive, and all branches reject. In particular a guessed circuit with a false ambiguity claim cannot create a spurious accepting branch.
+
+\emph{Completeness.} If $x\in L_0$ and $n$ is sufficiently large, use the circuit for $W$ at length $N(n)$ postulated by \eqref{eq:bad}. Its restriction is precisely $w_x$, hence it satisfies all clauses. It is admissible, so this guess passes the promise test and yields a zero violation count. The finitely many small inputs can be decided by a fixed table.
+
+\emph{Time.} The promise tests of $A$ are bounded by \eqref{eq:count} as well. For $u\le C_2(N+q)$, the estimates in Section~1 give $\hhfun(u)=O((N+q)/\Ht(n))$: here $N+q\ge n$ and $N+q=O(n\Ht(n))$, so $\Ht(N+q)\asymp\Ht(n)$. Thus every invocation has an exponent bounded by a constant times
+\[
+ K^2\frac{N+q}{\Ht(n)}\le 2c\frac{N\Ht(N)}{\Ht(n)}=O(c n).
+\]
+The factor two allows for computable rounding. The constants are independent of $k$, $q$, $n$ and $c\le1$ because AF-E01 is uniform in width and the local reduction is fixed. All polynomial factors in the explicit lengths, the number of calls, and nondeterministic guessing are $2^{o(n)}$. A fixed multitape implementation therefore runs in time $2^{C_3 c n+o(n)}$. Choose $c>0$ rational small enough that $C_3 c<1/4$. Then for large $n$ the algorithm is within $2^{\lfloor n/2\rfloor}$ time, contrary to the hierarchy choice of $L_0$.
+
+It follows that it is not the case that all sufficiently large $N$ have even one circuit satisfying \eqref{eq:bad}. Negating that assertion gives an infinite set $\mathcal I$ on which \emph{every} circuit, with every width and admissible budget, violates \eqref{eq:bad}. This establishes the simultaneous statement, not merely a different hard language for each fixed width.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:gate}]
+For fixed $k$, \eqref{eq:main} gives $q>cN\Ht(N)/K^2-N=\Omega_k(N\Ht(N))$. For witness-free gates, $q=2g$. For the bounded-average model, $q\le(1+A)g$. In the growing-width setting, $K^2=O((\log N)^{2\alpha})$ and $q=O(g(\log N)^\beta)$. Since $2\alpha<1/2$, the quantity $N\Ht(N)/K^2$ is $\omega(N)$, so the $N$ term can be absorbed for large $N\in\mathcal I$. Substitution gives the displayed exponent. The constants may depend on the hidden width and witness-budget constants, but $W$ and $\mathcal I$ do not.
+\end{proof}
+
+\section{Projected model counting and sampling}
+
+\begin{theorem}[Bounded-fiber projection]\label{thm:project}
+Let $F(x,u)$ be any width-$k$ CNF on $n$ visible and $a$ hidden Boolean variables, with input length $L$, and suppose that $r(x)=\#\{u:F(x,u)\}$ is at most $B$ for every $x$. Under AF-E01, the promise can be checked and the exact number
+\[
+ P(F)=\#\{x\in\bits^n:\exists u\ F(x,u)\}
+\]
+can be computed deterministically in
+\begin{equation}\label{eq:projtime}
+ (L+n+B(a+1)+2)^{O(1)}2^{O(K^2\hhfun(n+B(a+1)+1))}.
+\end{equation}
+The same holds with arbitrary visible-bit pins. With fixed $k$, the OpenAI premise gives the polynomial-space alternative of Theorem~\ref{thm:count}. In particular, if $B,k$ are fixed, $a=O(n)$ and $L=\poly(n)$, this is deterministic $2^{O(n\log\log n/\sqrt{\log n})}$ time and polynomial space (using both premises for the space claim), even for arbitrarily dense relations.
+\end{theorem}
+\begin{proof}
+Use one positive gate with relation $F$ and output pin one. Its cost is $1+B(a+1)$; the claims follow from Theorem~\ref{thm:count}. Alternatively Lemma~\ref{lem:local} with $b=1$ directly computes the sum of the support indicators over visible assignments. For this one-gate circuit, every visible input is reachable, so the test checks the fiber promise globally. Visible-bit pins cannot increase fiber sizes.
+\end{proof}
+
+\begin{corollary}[Exact uniform sampling of distinct projections]\label{cor:sample}
+Under the hypotheses of Theorem~\ref{thm:project}, either detect that the projection is empty or sample exactly uniformly from it in expected time polynomially larger than \eqref{eq:projtime}. The algorithm does not weight a projected assignment by its number of witnesses. Deterministic lexicographic ranking and unranking of the distinct projections have the same bound up to polynomial factors.
+\end{corollary}
+\begin{proof}
+Compute the total. At a visible prefix $p$, compute the counts of its two children $p0$ and $p1$ using pins. For unranking, compare a given integer rank with the first count, choose the corresponding child, and subtract the first count when moving right. For ranking, add the first count at each right branch. For sampling, choose a uniform integer from $0$ to $P(F)-1$ by rejection from the next power of two (expected fewer than two attempts) and unrank. The rank-to-projection map is a bijection and requires at most $O(n)$ calls. All arithmetic uses $O(n)$-bit counts.
+\end{proof}
+
+\begin{corollary}[Images of bounded-to-one local maps]
+Let $f:\bits^a\to\bits^n$ have each output bit specified by a truth table on at most $d$ input coordinates, and assume every fiber has size at most $B$. The cardinality of $\operatorname{im}f$ and exact uniform sampling from this image are computable by Theorem~\ref{thm:project} with $k=d+1$. The bound is subexponential in $n+a$ for fixed $d,B$ and polynomial input length, even though sampling a uniform input need not sample the image uniformly.
+\end{corollary}
+\begin{proof}
+For each output coordinate, forbid every local input/output pattern inconsistent with its truth table. The resulting conjunction has width at most $d+1$ and exactly the relation $x=f(u)$. Its fibers are the assumed fibers of $f$; apply Theorem~\ref{thm:project} and Corollary~\ref{cor:sample}.
+\end{proof}
+
+\section{Significance, limitations, and further research}
+
+\textbf{What is stronger than the earlier results.} The existing ProveIt $\ENP$ theorem gives the better rate $N\sqrt{\log N}$ for bounded fan-in Boolean gates \cite{ProveItLB}; the dense-gate AND/OR result of Wu--Wang gives the rate $N\Ht(N)$ \cite{WW}. Here every gate can itself be a bounded-width CNF or DNF of unrestricted description density, or an existential predicate with a private witness relation and bounded ambiguity. The rate $N\Ht(N)$ for fixed width and bounded average witness cost is retained under this much larger gate basis. Moreover, the simultaneous resource inequality treats growing width and nonuniform ambiguity allocations. The lower bound is not on the number of ordinary binary gates needed to expand the input descriptions; those can be much larger. The proof extends the signed constraint idea already present in ProveIt's multicover package rather than claiming that idea as new. The key additional ingredient is the exact binomial support identity with sorted private witnesses, and verification of the ambiguity promise at comparable cost.
+
+\textbf{No hidden promise in the lower bound.} A circuit is measured only if its budget is correct, but the nondeterministic hierarchy contradiction checks that correctness. The counter never assumes the alternating identity at a gate whose promise has not been checked. Unreachable local inputs can have arbitrary ambiguity: a preceding zero factor cancels their contributions exactly. No oracle is needed for the faster verifier of $L_0$; the NP oracle is used only in establishing $W\in\ENP$. This distinction is essential.
+
+\textbf{Scope.} The lower bound holds infinitely often, not necessarily almost everywhere. It is a resource bound on $g+\sum B_i(a_i+1)$; it becomes a bare gate-count bound only with the budget conditions in Corollary~\ref{cor:gate}. The proof does not separate P from NP, give a superpolynomial lower bound for unrestricted Boolean circuits, or handle unbounded witness ambiguity at no cost. It makes no unconditional claim independent of the stipulated source results. We have not established bibliographic priority, nor supplied a Lean formalization. The accompanying Python implementation tests finite instances of the signed reduction, promise checking, and projected count, not the AF-E01 time bound or the time-hierarchy theorem.
+
+\textbf{Research directions.} (1) Can one reduce the $B(a+1)$ witness cost to a function sublinear in $B$ while keeping an exact signed support indicator? A polynomial in the witness count that equals zero at zero and one at each of $1,\ldots,B$ has degree at least $B$ (subtract one and count its roots); a successful improvement would need additional structure or a different representation. (2) Can a subexponential count for the special dense signed CNFs remove the $\log\log N$ loss and reach $N\sqrt{\log N}$ for this richer basis? (3) Can a useful promise on average ambiguity, rather than worst-case reachable ambiguity, be substituted while retaining exact or certified approximate counts? (4) Can a related signed construction handle gates whose witnesses have a bounded number of distinct projected values rather than bounded total multiplicity? (5) It would be valuable to formalize Lemmas~\ref{lem:local}--\ref{lem:promise} in Lean, then combine with the exact machine theorem and a formal local reduction.
+
+\begin{thebibliography}{9}
+\bibitem{AF} Anthropic, \emph{A subexponential algorithm for $k$-CNF counting}, main theorem AF-E01, ProveIt web catalog: \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{statements.md}. Upstream \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}{MainResults.lean}, snapshot 487d55985d80f85f6b749248c513ec43eae38336 (2026).
+\bibitem{OA} OpenAI, \emph{The Exponential Time Hypothesis is False}, October 25, 2026, Theorem \texttt{thm:main}. ProveIt family \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/378-disproof-of-the-exponential-time/378.1-the-exponential-time-hypothesis-is-false.md}{378.1}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/main_full_version.tex}{upstream source}.
+\bibitem{Multicover} ProveIt, \emph{Subexponential exact counting of minimal dominating sets and minimal multicovers}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/signed_multicover_research/paper.tex}{signed\_multicover\_research/paper.tex}, theorem collection (2026).
+\bibitem{ProveItLB} ProveIt, \emph{A superlinear circuit lower bound for $\mathsf E^{\mathsf{NP}}$ from sub-exponential satisfiability}, December 1, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/ai_theorem_consequences_2026-12-01/enp_circuits/paper.tex}{enp\_circuits/paper.tex}.
+\bibitem{JMV} H. Jahanjou, E. Miles and E. Viola, \emph{Local reductions}, \href{https://arxiv.org/abs/1311.3171}{arXiv:1311.3171}, 2013; ICALP 2015.
+\bibitem{Zak} S. Žák, \emph{A Turing machine time hierarchy}, Theoretical Computer Science 26 (1983), 327--333. See also the standard nondeterministic time hierarchy theorem.
+\bibitem{WW} M. Wu and M. Wang, \emph{Circuit Lower Bounds for Extended Gate Bases from Subexponential Counting}, \href{https://arxiv.org/abs/2611.02560}{arXiv:2611.02560}, November 2, 2026. Comparison based on the publicly indexed abstract and main-result summary.
+\end{thebibliography}
+\end{document}

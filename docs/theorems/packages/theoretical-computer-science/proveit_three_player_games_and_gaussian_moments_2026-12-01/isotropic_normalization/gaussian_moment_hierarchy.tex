@@ -1,0 +1,770 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,enumitem,xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{Gaussian moments and hard normalization}\fancyhead[R]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}\newcommand{\per}{\operatorname{perm}}
+\newcommand{\op}{\mathrm{op}}\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\DeclareMathOperator{\diag}{diag}
+\title{Gaussian moments with hard normalization\\[3pt]\large An explicit hierarchy of nearly Gaussian analytic densities,\\ exact moment matching, and a sharp curvature obstruction}
+\author{Research note prepared for Vladimir Reshetnikov\\\small Developed with AI assistance}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every pair of integers $n,L\ge1$, we construct an explicit real-analytic
+potential on $\R^{2Ln}$, with known minimizer at zero and Hessian arbitrarily
+close to the identity. The associated probability law agrees exactly with
+the standard Gaussian on \emph{every} polynomial of total degree less than
+$4L$. Nevertheless its Gaussian-relative normalizer is
+$Z(A)=1+\lambda\per(A)$ for an arbitrary real matrix
+$A\in[-1,1]^{n\times n}$, where $\lambda>0$ is an explicitly specified
+rational constant. Its first designated unmatched coordinate moment is
+\[
+ \frac{\E X_1^{4L}}{(4L-1)!!}
+ =1-\rho_L+\frac{\rho_L}{Z(A)},\qquad
+ \rho_L=\frac{2^{4L}}{\binom{4L}{2L}^2}.
+\]
+The construction combines positive Gaussian quadrature with a parity filter
+that isolates permutations. Its size and the precision needed to recover a
+$0$--$1$ permanent are polynomial in $n,L$ and the parameter bit lengths.
+It follows that both scalar observables are \#P-hard; accepting the permanent
+circuit lower bound cataloged by ProveIt gives superpolynomial arithmetic
+lower bounds as well. The case $L=1$ has dimension $2n$ and uses only rational
+parameters, exponentials and a logarithm: exact isotropy, a hard normalizer
+and a hard fourth moment hold simultaneously. This resolves an explicit
+extension proposed in the source package on near-Gaussian inference.
+We also prove the sharp endpoint obstruction: an exactly isotropic density
+whose potential Hessian lies everywhere on one side of the identity must
+itself be Gaussian. All new analytic identities and reductions are proved
+here; global historical priority is not asserted.
+\end{abstract}
+
+\tableofcontents
+
+\section{The result and its scope}
+Let $\gamma_N$ denote standard Gaussian probability measure on $\R^N$.
+For a potential $U$ we use the Gaussian-relative normalizer
+\[
+ Z(U)=(2\pi)^{-N/2}\int_{\R^N} e^{-U(x)}\,dx.
+\]
+The probability law with density proportional to $e^{-U}$ is denoted
+$\pi_U$. We normalize potentials by $U(0)=0$; this prevents an unknown
+additive constant from carrying the claimed computational difficulty.
+The permanent is
+\[
+ \per(A)=\sum_{\sigma\in S_n}\prod_{i=1}^n a_{i,\sigma(i)}.
+\]
+No symmetry, positivity or invertibility assumption on $A$ is imposed in
+the analytic construction.
+
+\begin{theorem}[Finite Gaussian moments with two hard observables]
+\label{thm:main}
+Fix integers $n,L\ge1$ and a rational $0<\eta\le1/2$. Put
+$d=2L$, $N=dn$ and $m=2n$. There are an explicit integer $M_L\ge1$ and
+real-analytic potentials $U_A:\R^N\to\R$, indexed by
+$A\in[-1,1]^{n\times n}$, with the following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The origin is the known unique minimizer, $U_A(0)=0$, and
+\[
+ (1-\eta)I_N\preceq\nabla^2 U_A(x)\preceq(1+\eta)I_N
+ \quad\text{for every }x\in\R^N.
+\]
+\item With $\delta=\eta/(4m^2d)$ and
+$\lambda=\delta n^{-n}M_L^{-2dn}$, the exact normalizer is
+\[
+ Z_A:=Z(U_A)=1+\lambda\per(A).
+\]
+The density satisfies
+\[
+ \left|\frac{d\pi_{U_A}}{d\gamma_N}-1\right|\le4\delta,
+ \qquad \norm{\pi_{U_A}-\gamma_N}_{\TV}\le2\delta.
+\]
+\item For every polynomial $p$ of total degree less than $4L$,
+\begin{equation}\label{eq:momentmatch}
+ \E_{\pi_{U_A}}p(X)=\E_{\gamma_N}p(X).
+\end{equation}
+In particular the entire law is centered and exactly isotropic.
+\item Every individual coordinate, and in particular $X_1$, satisfies
+\begin{equation}\label{eq:nextmoment}
+ T_A:=\frac{\E_{\pi_{U_A}}X_1^{4L}}{(4L-1)!!}
+ =1-\rho_L+\frac{\rho_L}{Z_A},
+ \qquad \rho_L=\frac{2^{4L}}{\binom{4L}{2L}^2}.
+\end{equation}
+For $\per(A)\ne0$ this moment differs from its Gaussian value.
+\item The potential has a description using
+$O(n^2+nL^2)$ arithmetic, exponential, square-root and logarithm operations,
+with real algebraic constants of polynomial description length. Moreover
+$\log_2 M_L=O(L+\log(L+1))$. For rational $A$, both $Z_A$ and $T_A$ are
+rational numbers.
+\end{enumerate}
+\end{theorem}
+
+The standard-Gaussian scale in (iii) matters. One may rescale coordinates
+to make the Hessian lower bound exactly $I_N$, but the covariance then
+becomes a known scalar multiple of $I_N$. Theorem~\ref{thm:rigidity}
+explains why a non-Gaussian construction cannot have exact isotropy and a
+global Hessian lower bound of $I_N$ at the same scale.
+
+The first coordinate moment in (iv) is a single local observable. The
+theorem therefore says more than that a large collection of moments is
+insufficient to identify a probability law: an arbitrary prescribed finite
+moment order can be exactly Gaussian while both normalization and the next
+specified local moment encode a difficult algebraic computation.
+
+\subsection{Imported premise and the new contribution}
+The ProveIt package \emph{Exact Inference Is Hard Arbitrarily Close to a
+Gaussian} constructs near-Gaussian laws with a hard normalizer, and separately
+constructs exactly isotropic laws with a known normalizer and a hard higher
+moment. Its last section proposes the simultaneous combination as an open
+extension \cite{prior}. The present construction achieves that combination
+and extends it to all joint moments below an arbitrary order.
+
+There is also substantial earlier literature on Gaussian integral
+representations of permanents. Barvinok represents the permanent of a
+positive-definite Hermitian matrix with spectrum in $[1,2]$ as the integral
+of an explicit log-concave function on $\R^{2n}$, and obtains an FPRAS
+\cite{barvinok}. Thus neither a Gaussian integral representation of a
+permanent nor generic difficulty of exact normalization is a novelty claim
+here. The new conjunction is an arbitrary bounded real matrix, exact
+whole-law isotropy, exact agreement of all joint moments below a prescribed
+order, an explicit first unmatched local moment, and uniformly near-identity
+curvature, while the normalizer remains hard.
+Finite Gaussian moment matching by itself is not a priority claim of this
+note; the contribution is its simultaneous realization with the two explicit
+permanent encodings and the quantitative curvature and precision bounds.
+
+The only recent claimed theorem needed for the superpolynomial conclusion
+is the following accepted premise, AF-V01/AF-V05 in the web catalog
+\cite{cataloglower}: for some absolute $c>0$ and all sufficiently large $n$,
+every real arithmetic circuit for $\per_n$ has more than
+$n^{c(\log_2 n)^{1/3}}$ gates. We do not re-prove this premise. The
+construction, its identities and curvature estimates do not depend on it.
+The separate \#P-hardness conclusion uses the classical counting-complexity
+theorem for the $0$--$1$ permanent \cite{valiant}.
+
+\section{A positive quadrature feature with Gaussian weighted moments}
+The main ingredient is a bounded odd analytic function whose square, used
+as a Gaussian weight, preserves many ordinary Gaussian moments.
+
+\subsection{Positive quadrature on the square of a uniform variable}
+Let $\mu$ be probability measure on $(0,1)$ with
+\[
+ d\mu(s)=\frac{ds}{2\sqrt{s}},\qquad
+ \int_0^1 s^j\,d\mu(s)=\frac{1}{2j+1}.
+\]
+Let $P_{2L}$ be the Legendre polynomial normalized by $P_{2L}(1)=1$.
+The $L$ positive zeros $t_\ell$ of $P_{2L}$ give distinct nodes
+$s_\ell=t_\ell^2\in(0,1)$. Pairing the positive and negative nodes in
+$2L$-point Gauss--Legendre quadrature gives positive algebraic weights
+$w_\ell$ satisfying
+\begin{equation}\label{eq:quad}
+ \sum_{\ell=1}^L w_\ell s_\ell^j=\frac{1}{2j+1}
+ \quad(0\le j\le2L-1),\qquad \sum_\ell w_\ell=1.
+\end{equation}
+For completeness, polynomial division by $P_{2L}$ proves exactness of
+Gauss--Legendre quadrature through degree $4L-1$: the quotient has degree
+at most $2L-1$ and is orthogonal to $P_{2L}$, while the remainder is
+determined by its values at the nodes. Positivity follows by integrating
+the squares of the cardinal interpolation polynomials. Applying that
+rule to $f(t^2)$ gives~\eqref{eq:quad}. Thus no numerical quadrature
+approximation enters the construction.
+
+Define
+\begin{equation}\label{eq:alpha}
+ a_L=2^{-2L}\binom{4L}{2L},\qquad
+ \Pi_L(s)=a_L^{-1}P_{2L}(\sqrt{s}).
+\end{equation}
+The expression $\Pi_L$ is a monic polynomial of degree $L$ with roots
+$s_1,\ldots,s_L$. The exact first quadrature error is
+\begin{equation}\label{eq:quaderror}
+ \frac1{4L+1}-\sum_\ell w_\ell s_\ell^{2L}
+ =\int\Pi_L(s)^2\,d\mu(s)
+ =\frac1{(4L+1)a_L^2}.
+\end{equation}
+Indeed $s^{2L}-\Pi_L(s)^2$ has degree at most $2L-1$, and
+$\Pi_L$ vanishes at all quadrature nodes. The last equality follows
+from the Legendre norm
+$\frac12\int_{-1}^1P_{2L}(t)^2dt=1/(4L+1)$.
+This also shows that no positive quadrature rule with these $L$ nodes
+can preserve the next moment: its value on $\Pi_L^2$ is zero whereas
+the true integral is strictly positive.
+
+\subsection{The analytic feature}
+Write
+\[
+ \alpha_\ell=s_\ell^{-1}-1>0,\qquad
+ c_\ell=w_\ell s_\ell^{-3/2}>0,
+ \qquad S_L(x)=\sum_{\ell=1}^L c_\ell e^{-\alpha_\ell x^2/2},
+\]
+and set
+\begin{equation}\label{eq:q0}
+ q_0(x)=x\sqrt{S_L(x)}.
+\end{equation}
+Since $S_L$ is positive on the real line, its positive square root is
+real analytic. Consequently $q_0$ is odd and real analytic. The strict
+inequality $s_\ell<1$ ensures that $q_0$ and its derivatives decay at
+infinity.
+
+\begin{lemma}[Exact weighted Gaussian moments]\label{lem:feature}
+For $G\sim N(0,1)$ and $0\le j\le2L-1$,
+\begin{equation}\label{eq:qmoments}
+ \E[G^{2j}q_0(G)^2]=(2j-1)!!.
+\end{equation}
+At the next even moment,
+\begin{equation}\label{eq:qfirsterror}
+ \E[G^{4L}q_0(G)^2]
+ =(4L-1)!!(1-\rho_L),\qquad \rho_L=a_L^{-2}.
+\end{equation}
+Odd moments against $q_0^2\,d\gamma_1$ vanish.
+\end{lemma}
+\begin{proof}
+For every $\alpha>-1$ and $j\ge0$, Gaussian rescaling gives
+\[
+ \E[G^{2j+2}e^{-\alpha G^2/2}]
+ =(2j+1)!!(1+\alpha)^{-j-3/2}.
+\]
+Substituting~\eqref{eq:q0} therefore gives
+\[
+ \E[G^{2j}q_0(G)^2]
+ =(2j+1)!!\sum_\ell w_\ell s_\ell^j.
+\]
+Equation~\eqref{eq:quad} yields~\eqref{eq:qmoments}, including
+$\E q_0(G)^2=1$. Equation~\eqref{eq:quaderror} yields
+\eqref{eq:qfirsterror}. Odd moments vanish by parity.
+\end{proof}
+
+\subsection{Explicit uniform derivative bounds}
+An explicit integer rescaling makes the feature, its first derivative
+and its second derivative all bounded by one. We provide deliberately
+conservative bounds so that every parameter has a short exact description.
+Put
+\begin{equation}\label{eq:M}
+ H_L=2^{6L},\qquad e_L=\frac1{H_L(L+1)^2},\qquad
+ M_L=16 e_L^{-5}.
+\end{equation}
+The number $M_L$ is an integer.
+
+\begin{lemma}[Bounded feature]\label{lem:bounded}
+For $q=q_0/M_L$,
+\[
+ |q(x)|\le1,\qquad |q'(x)|\le1,\qquad |q''(x)|\le1
+ \quad(x\in\R).
+\]
+Moreover $\log_2 M_L=O(L+\log(L+1))$.
+\end{lemma}
+\begin{proof}
+The integer polynomial $Q_L(s)=2^{2L}P_{2L}(\sqrt{s})$ has degree $L$,
+nonzero integer constant coefficient, and all coefficients at most
+$H_L$ in absolute value. This follows directly from the formula
+\[
+ 2^{2L}P_{2L}(t)
+ =\sum_{j=0}^{L}(-1)^j\binom{2L}{j}\binom{4L-2j}{2L}t^{2L-2j}.
+\]
+For a root $s\in(0,1)$, the constant coefficient and the triangle inequality
+give $1\le LH_Ls$. Also $Q_L(1)=2^{2L}\ne0$ and the mean-value theorem give
+$1\le H_LL(L+1)(1-s)/2$. Hence
+\[
+ e_L\le s_\ell\le1-e_L,
+ \quad e_L\le\alpha_\ell\le e_L^{-1},
+ \quad C:=\sum c_\ell\le e_L^{-3/2}.
+\]
+Let $a=\min\alpha_\ell$ and $b=\max\alpha_\ell$. Then
+\[
+ S_L\le C e^{-a x^2/2},\quad
+ |S_L'|\le b|x|S_L,\quad
+ |S_L''|\le(b+b^2x^2)S_L.
+\]
+Differentiating $q_0=x\sqrt{S_L}$ gives the bounds
+\begin{align*}
+ |q_0|&\le\sqrt C |x|e^{-ax^2/4},\\
+ |q_0'|&\le\sqrt C(1+bx^2/2)e^{-ax^2/4},\\
+ |q_0''|&\le\sqrt C\bigl(3b|x|/2+3b^2|x|^3/4\bigr)e^{-ax^2/4}.
+\end{align*}
+The bound
+$\sup_x |x|^j e^{-ax^2/4}\le(2j/a)^{j/2}$ for $j>0$ now yields,
+respectively, upper bounds $2e_L^{-2}$, $3e_L^{-3}$ and $16e_L^{-5}$.
+They are all at most $M_L$. Formula~\eqref{eq:M} gives the bit-length bound.
+\end{proof}
+
+\section{A parity filter that preserves all lower joint moments}
+Write the $N=dn$ coordinates as $x_{ja}$, with $1\le j\le n$ and
+$1\le a\le d=2L$. Define block features and the permanent gadget by
+\begin{equation}\label{eq:gadget}
+ z_j(x)=\prod_{a=1}^d q(x_{ja}),\qquad
+ H_A(x)=\prod_{i=1}^n\left(\frac1n\sum_{j=1}^n a_{ij}z_j(x)\right)
+             \prod_{j=1}^n z_j(x).
+\end{equation}
+Every factor has absolute value at most one, so $|H_A|\le1$.
+
+\begin{lemma}[Joint-moment permanent filter]\label{lem:filter}
+Put $c_{n,L}=n^{-n}M_L^{-2dn}$. If $X\sim\gamma_N$, then
+\begin{align}
+ \E H_A(X)&=c_{n,L}\per(A),\label{eq:meanH}\\
+ \E[p(X)H_A(X)]&=c_{n,L}\per(A)\E p(X)
+ \quad(\deg p<4L),\label{eq:filter}\\
+ \E[X_1^{4L}H_A(X)]
+ &=(4L-1)!!(1-\rho_L)c_{n,L}\per(A).
+ \label{eq:filterfirst}
+\end{align}
+\end{lemma}
+\begin{proof}
+It suffices to prove~\eqref{eq:filter} for a monomial
+$p(x)=\prod_{j,a}x_{ja}^{b_{ja}}$. Expand the first product
+in~\eqref{eq:gadget}. A term indexed by a map
+$\sigma:[n]\to[n]$ is
+\[
+ n^{-n}\prod_i a_{i,\sigma(i)}\prod_{j=1}^n z_j^{e_j},
+ \qquad e_j=1+|\sigma^{-1}(j)|,\qquad \sum_j e_j=2n.
+\]
+If $e_j$ is odd, then all $d$ factors $q(x_{ja})^{e_j}$ are odd.
+For a nonzero Gaussian integral, every corresponding exponent $b_{ja}$
+must be odd, costing at least $d$ in the total degree of $p$.
+The number of odd $e_j$ is even because their sum is even. Thus, if
+there is any odd $e_j$, at least two blocks require rescue by $p$,
+costing at least $2d=4L$ degrees. This is impossible when $\deg p<4L$.
+
+All surviving $e_j$ are therefore even. Since each is at least two
+and they sum to $2n$, each is exactly two. Equivalently,
+$\sigma$ is a permutation. For such a term, independence and
+Lemma~\ref{lem:feature} give
+\[
+ \E\prod_{j,a}X_{ja}^{b_{ja}}q(X_{ja})^2
+ =M_L^{-2dn}\prod_{j,a}\E X_{ja}^{b_{ja}}.
+\]
+Each individual even exponent is at most $4L-2$; an odd exponent
+gives zero on both sides. Summing the permutation terms proves
+\eqref{eq:filter}; taking $p=1$ proves~\eqref{eq:meanH}.
+
+For $p=X_1^{4L}$, every coordinate exponent is even. Any odd $e_j$
+still leaves an odd integrand, so only permutation terms survive.
+Use~\eqref{eq:qfirsterror} in the designated coordinate and
+$\E q^2=M_L^{-2}$ in all the others. This proves
+\eqref{eq:filterfirst}.
+\end{proof}
+
+The paired-block observation is responsible for the dimension $2Ln$.
+Checking one block in isolation would unnecessarily double it.
+
+\begin{lemma}[Derivative bounds]\label{lem:Hder}
+With $m=2n$ and $d=2L$,
+\[
+ \norm{\nabla H_A}\le m\sqrt d,\qquad
+ \norm{\nabla^2H_A}_{\op}\le m^2d.
+\]
+\end{lemma}
+\begin{proof}
+Each block feature has gradient norm at most $\sqrt d$. Every entry
+of its Hessian has absolute value at most one, so its Hessian operator
+norm is at most $d$. A row factor
+$n^{-1}\sum_j a_{ij}z_j$ has the same bounds by the triangle inequality
+and $n^{-1}\sum_j|a_{ij}|\le1$. For a product of $m$ factors bounded
+by one, the product rule gives at most $m$ gradient terms and
+$m+m(m-1)$ second-derivative terms. Their norms are at most
+$\sqrt d$ and $d$, respectively.
+\end{proof}
+
+\section{Proof of the analytic and moment hierarchy}
+Set
+\begin{equation}\label{eq:potential}
+ R_A(x)=1+\delta H_A(x),\qquad
+ U_A(x)=\frac{\norm{x}^2}{2}-\log R_A(x),\qquad
+ \delta=\frac{\eta}{4m^2d}.
+\end{equation}
+The multiplier lies in $[1-\delta,1+\delta]$ and is positive. All
+functions are real analytic on the real domain. Because $q(0)=0$,
+$H_A(0)=0$ and $U_A(0)=0$. Simultaneously reversing every coordinate
+changes each $z_j$ by $(-1)^d$ and changes $H_A$, a homogeneous
+degree-$2n$ polynomial in the $z_j$, by the factor one. Thus $U_A$
+is even and $\nabla U_A(0)=0$.
+
+\paragraph{Curvature and the minimizer.}
+By Lemma~\ref{lem:Hder},
+\begin{align*}
+ \norm{\nabla^2\log R_A}_{\op}
+ &\le\frac{\delta m^2d}{1-\delta}
+      +\frac{\delta^2m^2d}{(1-\delta)^2}
+  =\frac{\delta m^2d}{(1-\delta)^2}.
+\end{align*}
+Here $\delta\le1/64$, since $m\ge2$, $d\ge2$ and $\eta\le1/2$.
+Consequently the last bound is less than $2\delta m^2d=\eta/2$.
+This proves the stated, slightly weaker, Hessian sandwich. Uniform
+strict convexity makes zero the unique minimizer and ensures all
+moments exist.
+
+\paragraph{Normalizer and density ratio.}
+Equation~\eqref{eq:meanH} gives
+\[
+ Z_A=\E_{\gamma_N}R_A=1+\delta c_{n,L}\per(A).
+\]
+In particular $1-\delta\le Z_A\le1+\delta$. Moreover
+\[
+ \left|\frac{R_A}{Z_A}-1\right|
+ =\frac{\delta|H_A-\E H_A|}{Z_A}
+ \le\frac{2\delta}{1-\delta}\le4\delta.
+\]
+Taking half the Gaussian integral yields the total-variation estimate.
+
+\paragraph{All lower joint moments.}
+For $\deg p<4L$, Lemma~\ref{lem:filter} yields
+\[
+ \E_{\pi_{U_A}}p
+ =\frac{\E p+\delta\E[pH_A]}{Z_A}
+ =\frac{(1+\delta c_{n,L}\per(A))\E p}{Z_A}
+ =\E p.
+\]
+This is exact equality, without any limiting step. It includes all
+mixed moments, rather than only coordinatewise moments.
+
+\paragraph{The next coordinate moment.}
+Equation~\eqref{eq:filterfirst} gives
+\[
+ T_A=\frac{1+(1-\rho_L)\delta c_{n,L}\per(A)}
+                 {1+\delta c_{n,L}\per(A)}
+ =1-\rho_L+\frac{\rho_L}{Z_A}.
+\]
+Since $\rho_L>0$, this differs from one when $\per(A)\ne0$.
+For example, $A=I_n$ proves that the matching order in this construction
+cannot be extended to all polynomials of degree $4L$.
+
+\paragraph{Description and parameters.}
+There are $dn$ feature evaluations, each using $L$ exponentials,
+and the row factors use $O(n^2)$ arithmetic operations. The nodes are
+ordered real roots of the explicit integer polynomial $Q_L$ from
+Lemma~\ref{lem:bounded}. The weights can be specified by
+\[
+ w_\ell=\frac{2^{4L-1}}
+ {s_\ell(1-s_\ell)Q_L'(s_\ell)^2}.
+\]
+These are exact real algebraic constants, described by a degree-$L$
+polynomial of $O(L)$ coefficient bits, root indices, and the displayed
+rational expression. Such descriptions have polynomial length. The
+remaining rational constants, including $M_L$, $\delta$, $\lambda$
+and $\rho_L$, have the asserted bit bounds. This completes the proof
+of Theorem~\ref{thm:main}.
+
+\begin{remark}[Finite orders and the input model]
+For every finite $L$ the theorem gives a different family in dimension
+$2Ln$. It does not produce a non-Gaussian law with all Gaussian moments
+at once. The density description includes exponentials, a positive square
+root and a logarithm. The arithmetic lower bounds below concern the
+parameter-to-answer map in the $n^2$ entries of $A$, with constants
+depending on $n,L,\eta$ allowed. They are not claims about arbitrary
+algorithms with unrestricted transcendental or integration oracles.
+\end{remark}
+
+\section{An elementary exactly isotropic specialization}
+For the first level, the large conservative $M_L$ and algebraic constants
+can be removed completely.
+
+\begin{corollary}[Dimension $2n$, rational data, hard kurtosis]
+\label{cor:elementary}
+Let $0<\eta\le1/2$ be rational and $A\in[-1,1]^{n\times n}$. Write
+$x=(x_1,y_1,\ldots,x_n,y_n)$ and set
+\[
+ q(t)=t e^{-t^2/2},\qquad z_j=q(x_j)q(y_j),\qquad
+ H_A=\prod_i\left(\frac1n\sum_j a_{ij}z_j\right)\prod_jz_j,
+\]
+\[
+ \delta=\frac{\eta}{128n^2},\qquad
+ U_A(x)=\frac{\norm{x}^2}{2}-\log(1+\delta H_A(x)).
+\]
+The origin is the known unique minimizer, $U_A(0)=0$, and
+$\nabla^2U_A$ lies between $(1-\eta)I$ and $(1+\eta)I$.
+All joint moments of degree at most three are exactly Gaussian.
+Furthermore
+\begin{equation}\label{eq:elementary}
+ Z_A=1+\frac{\delta}{(27n)^n}\per(A),\qquad
+ \frac{\E_{\pi_{U_A}}X_1^4}{3}
+ =\frac59+\frac4{9Z_A}.
+\end{equation}
+The pointwise density-ratio and total-variation estimates in
+Theorem~\ref{thm:main} remain valid with this $\delta$.
+\end{corollary}
+\begin{proof}
+Gaussian rescaling gives
+\[
+ \E q(G)^2=3^{-3/2},\quad
+ \E[G^2q(G)^2]=3^{-3/2},\quad
+ \E[G^4q(G)^2]=\frac53\,3^{-3/2}.
+\]
+Odd moments vanish. Every surviving permutation term contains two
+coordinates per block, so its mean is $3^{-3n}$; this gives
+$\E H_A=(27n)^{-n}\per(A)$. The paired-block proof of
+Lemma~\ref{lem:filter}, with $d=2$, establishes every joint moment
+through degree three and the displayed fourth-moment identity.
+
+For the curvature bound, $|q|\le1$, $|q'|\le2$ and $|q''|\le4$ follow
+from the derivatives
+\[
+ q'(t)=(1-t^2)e^{-t^2/2},\qquad
+ q''(t)=(t^3-3t)e^{-t^2/2}.
+\]
+The proof of Lemma~\ref{lem:Hder} now gives
+$\norm{\nabla H_A}\le2m\sqrt d$ and
+$\norm{\nabla^2H_A}_{\op}\le4m^2d$ for $m=2n,d=2$.
+Hence
+\[
+ \norm{\nabla^2\log(1+\delta H_A)}_{\op}
+ \le\frac{4\delta m^2d}{(1-\delta)^2}<\eta.
+\]
+The remaining claims follow exactly as above.
+\end{proof}
+
+\begin{remark}[A one-dimensional explanation]
+The identity preserving the second moment has an especially short form.
+For $q(t)=te^{-t^2/2}$ and bounded smooth $f$,
+\[
+ \E[(G^2-1)f(q(G))]
+ =-\frac1{\sqrt{2\pi}}\int_{\R}q'(t)f(q(t))\,dt=0.
+\]
+An antiderivative of $f$ has the same value at both endpoints because
+$q(t)\to0$ as $t\to\pm\infty$. This ancillary identity preserves each
+variance. The two-coordinate blocks and the paired parity argument
+also eliminate every off-diagonal covariance; the one-dimensional
+identity alone would not establish that assertion.
+\end{remark}
+
+\section{Complexity and a quantitative precision separation}
+The inverse formulas are explicit:
+\begin{equation}\label{eq:inverse}
+ \per(A)=\frac{Z_A-1}{\lambda}
+ =\frac{\rho_L/(T_A-1+\rho_L)-1}{\lambda}.
+\end{equation}
+The second denominator is nonzero because it equals $\rho_L/Z_A>0$.
+
+\begin{theorem}[Bit-complexity and required precision]\label{thm:precision}
+For every fixed $L\ge1$ and rational $0<\eta\le1/2$, exact evaluation
+of either $Z_A$ or $T_A$ from the displayed potential descriptions is
+\#P-hard on $0$--$1$ matrix inputs. The same holds if one only requests
+additive accuracies
+\[
+ \varepsilon_Z=\lambda/4,\qquad
+ \varepsilon_T=\rho_L\lambda/16,
+\]
+respectively. Either approximation determines the exact integer permanent
+by one oracle call and rational arithmetic followed by rounding.
+The specified accuracies require at most
+\[
+ O(nL^2+n\log n+\log(1/\eta))
+\]
+bits after the binary point. This bound also holds when $L$ is supplied
+as a parameter; in particular it is polynomial when $L$ and
+$\log(1/\eta)$ are polynomially bounded in $n$.
+\end{theorem}
+\begin{proof}
+For a $0$--$1$ matrix, $0\le c_{n,L}\per(A)\le1$ because this quantity
+equals $\E H_A$ and $H_A$ is bounded by one. Thus
+$1\le Z_A\le1+\delta\le5/4$. An approximation to $Z_A$ within
+$\lambda/4$ gives the permanent within $1/4$ using~\eqref{eq:inverse}.
+
+Put $w=T_A-1+\rho_L=\rho_L/Z_A\ge4\rho_L/5$.
+If $|\widehat T-T_A|\le\rho_L\lambda/16$, then, since
+$\lambda\le\delta\le1/4$, the corresponding
+$\widehat w$ is at least $3\rho_L/4$. Consequently
+\[
+ \left|\frac{\rho_L}{\widehat w}-Z_A\right|
+ \le\frac{2|\widehat T-T_A|}{\rho_L}
+ \le\lambda/8.
+\]
+The recovered permanent is within $1/8$ of its correct integer value.
+The classical \#P-hardness of the $0$--$1$ permanent now gives the
+claim. This is a standard hardness reduction, not an assertion that
+$\mathsf P\ne\#\mathsf P$ has been established.
+
+Finally,
+\[
+ \log(1/\lambda)=\log(1/\delta)+n\log n+2dn\log M_L
+ =O(nL^2+n\log n+\log(1/\eta)).
+\]
+The central binomial formula for $\rho_L$ contributes $O(L)$ further
+bits. The potential and the requested accuracy have polynomial-length
+exact descriptions. For the hardness assertion one may keep $L=1$,
+where Corollary~\ref{cor:elementary} uses only rational parameters.
+\end{proof}
+
+\begin{theorem}[Arithmetic lower bounds from the accepted premise]
+\label{thm:circuits}
+Assume the real permanent lower bound AF-V01/AF-V05 cataloged in
+ProveIt \cite{cataloglower}. For all sufficiently large $n$, every exact
+rational arithmetic circuit computing either $A\mapsto Z_A$ or
+$A\mapsto T_A$ throughout the open cube $(-1,1)^{n^2}$ has size
+\[
+ n^{\Omega((\log n)^{1/3})}.
+\]
+The constants of the circuit may depend arbitrarily on $n,L,\eta$.
+Division-free circuits computing the polynomial $Z_A$ also inherit
+the corresponding border lower bound when AF-V02 is accepted.
+\end{theorem}
+\begin{proof}
+Either circuit, followed by the constant-size transformation
+\eqref{eq:inverse}, gives a rational circuit for $\per(A)$ on a
+nonempty open set. Clearing denominators makes the identity global
+as an identity of rational functions.
+
+We recall the degree-dependent division elimination needed here. A
+rational circuit of size $s$ computing a polynomial $F$ of degree at
+most $n$ can be converted to a division-free circuit of size
+$O(n^2(s+n^2))$. Choose a point $A_0$ at which every intermediate
+denominator is nonzero; the finitely many forbidden proper algebraic
+sets do not cover the open cube. Substitute
+$A=A_0+t(A-A_0)$ and carry every intermediate expression as a formal
+power series in $t$ through degree $n$. Products use truncated
+convolution. For inversion of $u(t)$, the constant coefficient is
+a nonzero scalar and the usual coefficient recurrence constructs
+the inverse without variable divisions. Each gate costs $O(n^2)$
+arithmetic operations. Since $F$ has degree at most $n$, summing
+its retained coefficients evaluates it exactly at $t=1$.
+
+Apply the imported permanent bound to this division-free circuit.
+The polynomial overhead does not change
+$n^{\Omega((\log n)^{1/3})}$. For the border assertion about $Z_A$,
+the affine transformation $(Z_A-1)/\lambda$ is already division-free
+after treating $1/\lambda$ as a scalar constant, and carries any
+approximating circuit to an approximating circuit for the permanent.
+\end{proof}
+
+\begin{remark}[What is easy and what is hard]
+The Gaussian reference already approximates the constructed law in
+total variation by $2\delta$, with no evaluation of the potential.
+Also $|Z_A-1|\le\delta$ and $|T_A-1|\le\rho_L\delta/(1-\delta)$.
+Thus the theorems do not give a fixed-accuracy sampling lower bound.
+They locate the exact difficulty in a specified fine precision regime
+and in exact scalar arithmetic. The bit precision is explicitly
+polynomial, although it grows with the size of the encoded matrix.
+The normalizer is easy to estimate coarsely and difficult to determine
+exactly in the stated models.
+\end{remark}
+
+\section{Why the curvature bounds must straddle the identity}
+The following endpoint theorem prevents an apparently stronger but
+impossible formulation of the result.
+
+\begin{theorem}[Isotropic curvature rigidity]\label{thm:rigidity}
+Let $U\in C^2(\R^N)$ define an everywhere positive probability density
+proportional to $e^{-U}$. Assume it is centered and has covariance
+$I_N$, and that the integration-by-parts identities
+$\E[X_i\partial_j U(X)]=\delta_{ij}$ hold. These identities hold,
+in particular, for uniformly strongly convex potentials with bounded
+Hessian. If either
+\[
+ \nabla^2U(x)\succeq I_N\quad\text{for all }x,
+ \qquad\text{or}\qquad
+ \nabla^2U(x)\preceq I_N\quad\text{for all }x,
+\]
+then $U(x)=\norm{x}^2/2+C$ and the law is exactly $\gamma_N$.
+If additionally $U(0)=0$, its Gaussian-relative normalizer is one.
+\end{theorem}
+\begin{proof}
+Put $h(x)=U(x)-\norm{x}^2/2$. Suppose first that $h$ is convex.
+Gradient monotonicity gives
+\[
+ g(x):=x\cdot(\nabla h(x)-\nabla h(0))\ge0.
+\]
+The centering, covariance and integration-by-parts identities yield
+\[
+ \E g(X)=\E[X\cdot\nabla U(X)]-\E\norm{X}^2
+              -\E X\cdot\nabla h(0)=N-N=0.
+\]
+The continuous nonnegative function $g$ has zero integral against an
+everywhere positive density, so $g(x)=0$ for every $x$. Applying this
+to $tx$ and dividing by $t>0$ gives
+$x\cdot\nabla h(tx)=x\cdot\nabla h(0)$. Integration in $t$ gives
+$h(x)=h(0)+\nabla h(0)\cdot x$. The probability law is therefore a
+Gaussian of covariance $I_N$ and mean $-\nabla h(0)$. Centering forces
+$\nabla h(0)=0$.
+
+If $h$ is concave, $g\le0$ and the identical argument applies after
+changing its sign. The final normalization statement is immediate.
+\end{proof}
+
+For instance $A=I_n$ in Theorem~\ref{thm:main} gives $T_A\ne1$,
+so the density is not Gaussian. Some Hessian eigenvalue must therefore
+be below one at some point, and some Hessian eigenvalue must be above
+one at some point. The amplitude of both deviations can be made
+arbitrarily small. This is a structural
+necessity rather than a loss in the curvature estimate.
+
+\section{Verification, comparison and remaining questions}
+The accompanying Python script uses exact rational arithmetic to check
+the Gauss--Legendre moment mechanism, its first error, the permanent
+filter on finite examples, and the inverse formulas. The quadrature
+checks use the rational monic-Legendre Jacobi matrix, avoiding numerical
+root approximations. Finite checks supplement the proofs; they do not
+replace them and are not a Lean formalization.
+
+\begin{center}
+\begin{tabular}{p{0.27\textwidth}p{0.29\textwidth}p{0.33\textwidth}}
+\toprule
+Feature & Earlier near-Gaussian package & Present hierarchy\\
+\midrule
+Hard normalizer & Yes & Yes\\
+Exact whole-law isotropy with hard normalizer & Proposed extension & Achieved in dimension $2n$\\
+All lower joint Gaussian moments with known normalizer & Yes & Hard normalizer retained\\
+Matching order & Adjustable local or joint filter & Every joint degree below $4L$\\
+First designated unmatched moment & Affine permanent with known normalizer & Exact $1-\rho_L+\rho_L/Z_A$\\
+Near-identity curvature & Yes & Yes, with endpoint rigidity proved\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The inspected sources are pinned to the ProveIt commit listed below.
+The new part is the simultaneous construction and its exact hierarchy,
+not the general observation that integration or normalization can be
+computationally difficult. We have not established worldwide priority
+for the combined theorem. The main remaining improvements would be
+reducing the description to bounded-degree algebraic potentials,
+imposing bounded-degree local interaction graphs, or making the
+curvature/moment hierarchy dimension-optimal outside this particular
+parity construction. None of these stronger statements is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{prior}
+ProveIt research package, \emph{Exact Inference Is Hard Arbitrarily Close
+to a Gaussian: A permanent encoding with bounded analytic features and
+invisible lower moments}. The final paragraph of its context section
+proposes a simultaneously hard normalizer and exact isotropy.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems/packages/gaussian_inference_research/paper.tex}.
+
+\bibitem{cataloglower}
+ProveIt web catalog, Anthropic, \emph{Arithmetic circuit lower bounds and
+VP versus VNP}, statements AF-V01, AF-V02 and AF-V05.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}.
+The source theorem is accepted as a premise in this note.
+
+\bibitem{upstream}
+Anthropic, formal mathematics repository, \texttt{vp-vnp/Statement.lean},
+snapshot identified by the ProveIt catalog.
+\url{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Statement.lean}.
+
+\bibitem{valiant}
+L.~G. Valiant, \emph{The complexity of computing the permanent},
+Theoretical Computer Science \textbf{8} (1979), 189--201.
+\url{https://doi.org/10.1016/0304-3975(79)90044-6}.
+
+\bibitem{barvinok}
+A.~Barvinok, \emph{A remark on approximating permanents of positive
+definite matrices}, arXiv:2005.06344, 2020.
+\url{https://arxiv.org/abs/2005.06344}.
+
+\bibitem{catalog}
+Vladimir Reshetnikov, \emph{ProveIt theorem collection}, including the
+\texttt{web} subdirectory, snapshot
+\texttt{2df1f4df10406ce14a833d94e6b42984e5020495}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems}.
+\end{thebibliography}
+\end{document}

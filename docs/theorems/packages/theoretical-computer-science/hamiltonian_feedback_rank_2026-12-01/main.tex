@@ -1,0 +1,582 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable}
+\usepackage{graphicx,xcolor}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\definecolor{inkblue}{RGB}{25,61,91}
+\hypersetup{pdftitle={Exact Hamiltonian-cycle sums with a low-rank part and few feedback edges},pdfauthor={AI-assisted research prepared for Vladimir Reshetnikov}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.25em}
+\setlist{itemsep=0.15em,topsep=0.35em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}[theorem]{Accepted input}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\HP}{\operatorname{HP}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\ff}{\mathfrak f}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\bits}{\operatorname{bits}}
+\title{\textcolor{inkblue}{Exact Hamiltonian-cycle sums with a low-rank part and few feedback edges}\\[0.4em]\large A uniform subexponential bound in the cycle structure of a sparse correction}
+\author{AI-assisted research prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $A=S+UV^{\mathsf T}\in\Q^{n\times n}$ be given explicitly, with $r$ columns in each factor. Form the simple undirected graph $G_S$ by putting an edge $\{i,j\}$ precisely when $i\ne j$ and at least one of $S_{ij},S_{ji}$ is nonzero, and write $\beta=|E(G_S)|-n+c(G_S)$. Accepting the clique tensor-contraction theorem used in the ProveIt catalog, we prove that the exact directed Hamiltonian-cycle sum of $A$ is computable deterministically in bit time
+\[
+ (L+1)^{O(1)}\,2^{O(\beta/\sqrt{\log_2(\beta+2)})}
+ \binom{n+r}{r}^{O(1)}.
+\]
+For $1\le r\le n$ the logarithm of the binomial factor is $O(r\log(2+n/r))$. This replaces the number of nonzero sparse entries in the existing Hamiltonian theorem by the feedback edge number of their simple undirected support. In particular, arbitrary signed rational forest corrections admit polynomial-time evaluation at every fixed rank, and fixed-rank corrections with $\beta=O(\log n\sqrt{\log\log n})$ do as well. Opposite directed entries share one support edge: bidirected trees have $\beta=0$.
+
+The new reduction compresses trees and long corridors while retaining a finite blue-path routing state and one minus sign per closed blue cycle. A permutation on selected boundary arcs makes the remaining global signs compatible with the imported clique algorithm. Exhaustive evaluation of this kernel also gives the unconditional bound $L^{O(1)}2^{O(\beta)}\binom{n+r}{r}^{O(1)}$; in particular, the fixed-rank forest result does not require the imported theorem. We also obtain exact weighted Hamiltonian-path sums and all edge participation weights with the same asymptotic exponential factor. The algebraic reductions and kernelization are proved here; the fast clique solver is the explicitly accepted source premise. No new Lean verification or global priority certification is asserted.
+\end{abstract}
+\clearpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+\newpage
+
+\section{Result and significance}\label{sec:main}
+All logarithms are base two. Define
+\[
+ \ff(t)=\frac{t}{\sqrt{\log(t+2)}}\quad(t\ge0),
+ \qquad \cD(n,r)=\binom{n+r}{r}.
+\]
+The value of $\ff$ at zero is zero. For a matrix over a commutative ring,
+\begin{equation}\label{eq:HC}
+ \HC(A)=\sum_{\substack{\pi\in\mathfrak S_n\\\pi\text{ has one cycle}}}
+                 \prod_{i=1}^n A_{i,\pi(i)}.
+\end{equation}
+Thus directed cycles are counted up to cyclic rotation. For $n\ge3$, a symmetric zero-one matrix counts each undirected Hamiltonian cycle twice. We use the convention $\HC([a])=a$.
+
+\begin{definition}[The sparse structural parameter]
+For $S\in\Q^{n\times n}$, let $G_S$ be the simple undirected graph on $[n]$ with edge $\{i,j\}$, $i\ne j$, when $S_{ij}\ne0$ or $S_{ji}\ne0$. Put
+\[
+ \beta(S)=|E(G_S)|-n+c(G_S),
+\]
+where isolated vertices count as components. This is the minimum number of undirected edges whose deletion makes $G_S$ a forest. It is not the differently defined directed-graph parameter sometimes also called cycle rank.
+\end{definition}
+
+\begin{theorem}[Feedback edges and rank]\label{thm:main}
+Assume Accepted Input~\ref{inp:clique}. There is one deterministic algorithm and absolute constants $a,C,c$ such that, given $S\in\Q^{n\times n}$ and $U,V\in\Q^{n\times r}$ with $n\ge1$ and $0\le r\le n$, it computes $\HC(S+UV^{\mathsf T})$ exactly in at most
+\begin{equation}\label{eq:main}
+ (L+1)^a\,2^{C\ff(\beta(S))}\,\cD(n,r)^c
+\end{equation}
+bit operations. Here $L$ is the complete explicit binary input length; the $n$ vertex labels (equivalently $n$ row delimiters) are explicitly represented, so $L\ge n$. The matrix $S$ may be supplied as a sparse list. Entries may have arbitrary signs and arbitrarily large numerators and denominators. If more than $n$ columns are supplied, polynomial-time rational linear algebra first replaces the low-rank part by a factorization with at most $n$ columns. The bound may use the actual rank of that part after this preprocessing.
+\end{theorem}
+
+The complete proof occupies Sections~\ref{sec:algebra}--\ref{sec:bits}. It accepts the claimed source theorem as instructed. Consequently, under the question's assumptions, \eqref{eq:main} is a proved consequence, not a conjectured running time.
+
+\begin{theorem}[Unconditional structural algorithm]\label{thm:unconditional}
+Without Accepted Input~\ref{inp:clique}, the same exact quantity is computable deterministically in
+\[
+ (L+1)^{O(1)}2^{O(\beta(S))}\cD(n,r)^{O(1)}.
+\]
+In particular, arbitrary rational forest corrections and every fixed low-rank width admit an unconditional polynomial-time algorithm. The clique premise improves the feedback-edge exponent from $\beta$ to $\ff(\beta)$.
+\end{theorem}
+
+\subsection{What changes from the existing paper}
+The catalog's \emph{Subexponential exact Hamiltonian-cycle sums for sparse-plus-low-rank matrices} proves
+\begin{equation}\label{eq:previous}
+ (L+1)^{O(1)}2^{O(\ff(m))}\cD(n,r)^{O(1)},
+ \qquad m=|\supp S|,
+\end{equation}
+and explicitly leaves the replacement of $m$ by a cycle-rank or feedback-edge parameter as Research Question~(1) \cite{priorhc}. The present theorem resolves that question for the simple undirected support parameter above. It preserves the rank dependence, the exact output, and the bit-complexity model. The related permanent/hafnian package already uses a cycle parameter for matchings \cite{perhaf}; the additional difficulty here is the one-cycle connectivity condition.
+
+A long subdivision or an arbitrarily large attached tree can increase $m$ without increasing $\beta$. The improvement changes the stated upper bound from subexponential to polynomial on substantial structured families. For fixed $r$ and a forest correction on $n$ vertices, \eqref{eq:previous} can have a factor $2^{O(n/\sqrt{\log n})}$, whereas \eqref{eq:main} is polynomial. This comparison is to the catalog's stated theorem, not a claim that every forest special case was previously unknown.
+
+For example, take $A=\mathbf1\mathbf1^{\mathsf T}+S$, where the only nonzero entries of $S$ are $S_{i,i+1}=a_i>0$. Then $\beta=0$ and $r=1$, yet $A$ is dense, strictly positive, and full rank: subtracting the last row from every earlier row gives
+$\det A=(-1)^{n-1}\prod_{i=1}^{n-1}a_i\ne0$.
+The unconditional algorithm is polynomial on this family. This is an illustration of the scope, not a separate novelty claim for path corrections.
+
+\begin{corollary}[Polynomial and subexponential regimes]\label{cor:regimes}
+Under Accepted Input~\ref{inp:clique}:
+\begin{enumerate}
+\item For every fixed $r$, forest corrections and, more generally, corrections with
+$\beta=O(\log(n+2)\sqrt{\log\log(n+4)})$ have polynomial bit complexity in $L$.
+\item If $L=n^{O(1)}$, $\beta=O(n)$ and $r=o(n)$, the running time is $2^{o(n)}$.
+\item With fixed $r$ and $\beta=O(n^\delta)$ for fixed $0<\delta\le1$, the running time is
+$L^{O(1)}2^{O(n^\delta/\sqrt{\log(n+2)})}$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+For $r\ge1$,
+$\log\cD(n,r)\le r\log(e(n+r)/r)=O(r\log(2+n/r))$;
+for $r=0$ the binomial factor is one. If $r=o(n)$, then
+$r\log(2+n/r)=o(n)$, by $x\log(2+1/x)\to0$ as $x\downarrow0$.
+The stated logarithmic feedback threshold makes $\ff(\beta)=O(\log(n+2))$.
+For the third assertion one can use that $\ff$ is increasing, and evaluate it at a constant multiple of $n^\delta$. Small $n$ changes only constants.
+\end{proof}
+
+\begin{corollary}[Complements of graphs with few feedback edges]\label{cor:complement}
+Let $F$ specify forbidden directed arcs on $[n]$, $n\ge2$, and let $\beta$ be the feedback edge number of the simple undirected union of their endpoints. The number of directed Hamiltonian cycles avoiding all forbidden arcs is computable in
+\[
+ (L+1)^{O(1)}2^{O(\ff(\beta))}.
+\]
+For an undirected forbidden graph and $n\ge3$, division by two gives the undirected count. In particular, deleting the edges of an arbitrary forest from a complete graph has polynomial exact counting complexity by this construction.
+\end{corollary}
+\begin{proof}
+Write $A=\mathbf1\mathbf1^{\mathsf T}-F$. Take $S=-F$ and $r=1$; diagonal entries do not affect \eqref{eq:HC} for $n\ge2$. The factor $\cD(n,1)=n+1$ is polynomial.
+\end{proof}
+
+\section{Source assumptions and comparison}\label{sec:input}
+We inspected the package index and full result catalog, and the \texttt{web} catalog, at ProveIt commit
+\begin{center}\small\texttt{fb9efe1678db6a9ceede3563b54f7865100fa959}.\end{center}
+The latter catalogs the Anthropic bounded-width counting results, the OpenAI tensor and algorithmic results, and the AxiomMath number-theory results \cite{catalog,web}. We use the stronger internal clique interface actually stated in the Hamiltonian and permanent/hafnian packages, not merely the conclusion that ETH is false. Its cited origin is the Anthropic ETH development \cite{anthropic}.
+
+\begin{assumption}[Uniform clique tensor contraction]\label{inp:clique}
+There is a computable increasing sequence $K_0,K_1,\ldots$, $K_0\ge2$, with
+$\log K_\ell=\Theta(2^\ell)$, and a uniform procedure with the following property. For $K=K_\ell$, give each unordered pair $\{i,j\}\subseteq[K]$ a shared $\lambda$-bit label $z_{ij}=z_{ji}$. Given query access to integer tables $W_i$ of the labels incident to $i$, with $|W_i|<2^B$, the procedure computes
+\begin{equation}\label{eq:clique}
+ \sum_{(z_{ij})}\prod_{i=1}^K W_i((z_{ij})_{j\ne i})
+\end{equation}
+in at most
+\begin{equation}\label{eq:cliquecost}
+ 2^{O(K^2\lambda/\sqrt{\log K})}
+       \bigl(K(\lambda+B+1)\bigr)^{O(K^2)}
+\end{equation}
+operations, with the same bound on maximum state size. Each operation is a table query or is simulable in a fixed polynomial in the state size. The largest available level below a supplied bound is found in polynomial time in that bound, with unary level sizes.
+\end{assumption}
+
+All constants in this paper are absolute once that procedure is fixed. No additional unproved mathematical statement is needed for our reduction. We do not replay its Lean proof or claim to have implemented its fast backend. The source catalog's top-level $\#k$-CNF theorem is useful context but is not substituted for Accepted Input~\ref{inp:clique}.
+
+There is established work on exact Hamiltonian counting via determinants, treewidth, and matrix rank \cite{bodlaender,curticapean}. Tulsyan's recent conditional result treats sparse Hamiltonian counting using the claimed fast counting technology \cite{tulsyan}; Li gives a general $2^{n-\Omega(\sqrt n)}$ bound \cite{li}. None of these descriptions is a claim that those methods fail on every structured instance treated here. The contribution is the explicit simultaneous parameter bound \eqref{eq:main}, with a proof of the compression of the signed low-rank connectivity filter.
+
+\section{Removing the dense part}\label{sec:algebra}
+We give the algebraic reduction to specify exactly what the new compression must preserve. These identities are also used in \cite{priorhc}. Fix a root $o\in[n]$. Empty determinants and permanents equal one.
+
+\begin{lemma}[One-cycle filter]\label{lem:filter}
+Over every commutative ring,
+\begin{equation}\label{eq:filter}
+ \HC(A)=\sum_{B\subseteq[n]\setminus\{o\}}
+                  (-1)^{|B|}\det A_{B,B}\;\per A_{R,R},
+ \qquad R=[n]\setminus B.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix a permutation occurring after both expansions. The blue set $B$ must be a union of cycles excluding the cycle through $o$. A blue cycle of length $s$ contributes
+$(-1)^s(-1)^{s-1}=-1$. If the permutation has $c$ cycles, its coefficient is $(1-1)^{c-1}$, equal to one for a single cycle and zero otherwise.
+\end{proof}
+
+Write $D=UV^{\mathsf T}$. For $I,J\subseteq B$ of equal size, let
+$\iota_{I,J}:I\to J$ be the increasing bijection. If
+$\tau:B\setminus I\to B\setminus J$ is a bijection, then
+$\pi_B=\tau\cup\iota_{I,J}$ is a permutation of $B$.
+
+\begin{lemma}[Truncated determinant expansion]\label{lem:truncated}
+\begin{equation}\label{eq:truncated}
+ \det A_{B,B}=
+ \sum_{\substack{I,J\subseteq B\\|I|=|J|\le r}}
+ \det D_{I,J}
+ \sum_{\tau:B\setminus I\overset\sim\longrightarrow B\setminus J}
+       \sgn(\tau\cup\iota_{I,J})\prod_{i\in B\setminus I}S_{i,\tau(i)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand each determinant entry as $S+D$. The rows taking $D$ form $I$ and their image columns form $J$. Once the sparse bijection $\tau$ is fixed, summing over the dense bijections $I\to J$ gives the ordered minor $\det D_{I,J}$ multiplied by the sign of the increasing completion. Minors of order greater than $r$ vanish.
+\end{proof}
+The increasing completion will be represented by $|I|$ fixed artificial blue arcs, of weight one. Keeping these arcs distinct from sparse arcs with the same endpoints is essential.
+
+For $x,y\in\Q^r$, put
+$u_i(x)=\sum_aU_{ia}x_a$ and $v_j(y)=\sum_aV_{ja}y_a$.
+On monomials define the linear functional
+\begin{equation}\label{eq:functional}
+ \Phi(x^\alpha y^\gamma)=
+ \begin{cases}\prod_a\alpha_a!,&\alpha=\gamma,\\0,&\alpha\ne\gamma.\end{cases}
+\end{equation}
+If $r=0$, both linear forms are zero and $\Phi$ is the identity on constants. For $R\subseteq[n]$, define
+\begin{equation}\label{eq:redpoly}
+ P_R(x,y)=\sum_{M}
+ \left(\prod_{ij\in M}S_{ij}\right)
+ \prod_{i\in R\setminus\operatorname{row}M}u_i(x)
+ \prod_{j\in R\setminus\operatorname{col}M}v_j(y),
+\end{equation}
+where $M$ ranges over sparse partial matchings from the row copy of $R$ to its column copy.
+
+\begin{lemma}[Factorial completion]\label{lem:factorial}
+$\Phi(P_R)=\per A_{R,R}$.
+\end{lemma}
+\begin{proof}
+After selecting sparse entries $M$, expand the remaining dense entries by their $r$ colors. Equal multiplicities $\alpha_a$ of color $a$ on unmatched rows and columns admit exactly $\prod_a\alpha_a!$ bijections; unequal multiplicities admit none. These are precisely the coefficients supplied by \eqref{eq:functional}.
+\end{proof}
+
+For fixed $I,J\subseteq[n]\setminus\{o\}$ of equal size, let $Q_{I,J}(x,y)$ be the sum over the following colored configurations:
+\begin{itemize}
+\item each vertex is red or blue, with $o$ red and $I\cup J$ blue;
+\item each sparse directed entry is absent, red, or blue, and a selected arc has both endpoints of its color;
+\item red arcs have at most one incoming and one outgoing arc at each red vertex;
+\item blue arcs, including the fixed artificial arcs $i\to\iota_{I,J}(i)$, have exactly one incoming and one outgoing arc at each blue vertex.
+\end{itemize}
+A selected sparse arc contributes $S_{ij}$. A red vertex with no red outgoing arc contributes $u_i(x)$ and one with no red incoming arc contributes $v_i(y)$. Every blue directed cycle contributes $-1$. The artificial arcs contribute no additional weight.
+
+\begin{proposition}[Polynomial reduction]\label{prop:reduction}
+Set
+\begin{equation}\label{eq:master}
+ P(x,y)=\sum_{\substack{I,J\subseteq[n]\setminus\{o\}\\|I|=|J|\le r}}
+                    \det D_{I,J}\,Q_{I,J}(x,y).
+\end{equation}
+Then $\HC(A)=\Phi(P)$. The total degree in each of the $x$ and $y$ blocks is at most $n$. There are at most $\cD(n,r)^2$ pairs $(I,J)$.
+\end{proposition}
+\begin{proof}
+The first assertion follows from the preceding lemmas and
+$(-1)^{|B|}\sgn(\pi_B)=(-1)^{c(\pi_B)}$.
+Each unmatched red row or column contributes one linear form, giving the degree bound. A subset of $[n]$ of size at most $r$ embeds in the multisets of size $r$ from $\{0,1,\ldots,n\}$ by padding with zeros. This bounds each subset list by $\binom{n+r}{r}$.
+\end{proof}
+
+\section{Compressing trees and corridors without losing signs}\label{sec:kernel}
+For $n\ge2$ we may set all $S_{ii}=0$: this changes only the diagonal of $A$, which does not enter \eqref{eq:HC}. The resulting matrix has the same $G_S$. The case $n=1$ is evaluated directly.
+
+Fix $I,J$, a numerical evaluation point $(x,y)$, and a coefficient ring. Protect
+\[
+ T=\{o\}\cup I\cup J,\qquad |T|\le2r+1.
+\]
+Artificial arcs have protected endpoints and will not be put in an eliminated interior. Each undirected support edge is one bond carrying its one or two directed sparse entries. Each entry has the three states absent, red, blue. Thus a bond has at most nine states, regardless of whether both orientations exist.
+
+\subsection{The finite routing record}
+Consider a connected piece whose interior vertices are unprotected and which meets the rest of the graph through at most two undirected boundary bonds. A boundary bond is an original support edge, including its distinct directed ports. In any valid interior configuration, selected blue arcs form disjoint directed cycles and directed paths. Each such path starts at an entering boundary arc and ends at an exiting boundary arc. There are at most two entrances and two exits.
+
+\begin{definition}[Routing record]\label{def:record}
+A record for a piece consists of the absent/red/blue states on all boundary directed ports, together with the bijection from its entering selected blue ports to its exiting selected blue ports. Its coefficient is the sum of the products of all local weights for configurations giving this record, multiplied by $(-1)^c$, where $c$ counts blue cycles entirely in the piece. Each sparse arc weight is assigned to exactly one piece or retained factor.
+\end{definition}
+There are an absolute constant number of records: at most four boundary directed ports, three states per port, and at most $2!$ routings once those states are fixed. Dummy or impossible records get zero coefficient. Crucially, a path may return through the same boundary bond. Two simultaneous returns at opposite ends are also permitted. Discarding these records would make compression incorrect even on a bidirected path.
+
+\begin{lemma}[Composition of routing records]\label{lem:compose}
+Routing tables compose exactly by matching the states on a shared boundary, joining the blue routes, and multiplying by $-1$ for every newly closed blue directed circuit. Internal red connections need not be remembered. When all interior vertices have been eliminated, gluing the remaining routes preserves the product of the signs of all original blue cycles.
+\end{lemma}
+\begin{proof}
+Every original colored configuration determines a unique boundary state and routing. Conversely, agreeing records and their realizing interior configurations glue uniquely as colored configurations. At a blue vertex the incoming and outgoing selected arc are unique, so concatenation has no branching or choice. A blue cycle is either already closed in a piece or is formed at exactly one later gluing step; it therefore receives exactly one minus sign. Red feasibility depends only on the at-most-one incoming/outgoing conditions and on monomer weights at vertices, so no red connectivity partition is required.
+\end{proof}
+
+\subsection{Polynomial evaluation on the eliminated pieces}
+Every component of the eliminated region is a tree with at most two boundary bonds. It can have arbitrarily large degree and arbitrarily many vertices. Its routing table is nevertheless computable in polynomial time in its binary description.
+
+Root such a tree at a boundary endpoint, or at any vertex for a component with no boundary. Process children in succession. A partial state records the color and incoming/outgoing capacity used at the current vertex, any blue path endpoints on the fixed external boundary, and their pairing. The temporary interface has at most the two fixed boundary bonds and one parent bond, an absolute constant. A vertex uses at most one incoming and one outgoing selected arc, both of one color. Thus there are only constantly many capacity and routing states; if a selected arc is a loop, it uses both capacities, though sparse loops have already been removed here. Child choices that exceed a capacity or mix colors are rejected. Join blue routes as in Lemma~\ref{lem:compose}. At finalization, multiply the appropriate red monomer factors for unused capacities. Each child update is a contraction of constant-size tables. Even the more direct method of selecting the at most two nonempty child incidences takes only a polynomial in the vertex degree. This proves the polynomial bound without a bounded-degree assumption. It works over the integers, rationals, or a finite ring.
+
+\subsection{The size bound and the pendant-tree issue}
+Repeatedly remove unprotected vertices of degree zero or one from $G_S$. In the remaining graph retain all protected vertices and all vertices of degree at least three. In a connected component consisting entirely of unprotected degree-two vertices, retain one extra anchor. Suppress the remaining degree-two corridors. This is only a description of where pieces are cut; their coefficients are computed by the routing dynamic program, not by replacing a path by an ordinary scalar edge.
+
+There may be arbitrarily many trees attached by one bond to a retained vertex. A star is the basic example. We \emph{absorb all such one-boundary trees into that vertex's local capacity table}, using the same capped-degree convolution. Otherwise a false $O(\beta+r)$ kernel-size claim would result. An internally returning blue route, once closed through the retained vertex, is given its minus sign there. It consumes both blue capacities and cannot coexist with an external selected arc at that vertex. Closed components with no boundary give scalar factors. Only two-boundary corridor tables remain as separate nodes.
+
+Here is an explicit division-free formula for that absorption. For a pendant piece attached at $v$, let $a_{00},a_{10},a_{01},a_{11}$ be its four coefficients for red outgoing/incoming occupancies at $v$, and let $b$ be its blue return coefficient, including the weights of all selected arcs on its boundary bond. The no-boundary-selection coefficient $a_{00}$ is compatible with either color at $v$. Internal cycle signs have already been included. Over all pendant pieces compute
+\[
+ A(z,w)=\prod_j(a^{(j)}_{00}+a^{(j)}_{10}z+a^{(j)}_{01}w+a^{(j)}_{11}zw)
+          \pmod{z^2,w^2},\qquad
+ B=\sum_j b^{(j)}\prod_{k\ne j}a^{(k)}_{00}.
+\]
+The update for the second expression is $B_{\rm new}=B a_{00}+A_{00}b$, using the old $A_{00}$. Thus zero coefficients pose no division problem. If the remaining red external occupancies are $(s_o,s_i)$, the decorated red factor is
+\[
+ \sum_{\substack{t_o\le1-s_o\\t_i\le1-s_i}}
+ A_{t_o,t_i}\,u_v^{1-s_o-t_o}v_v^{1-s_i-t_i}.
+\]
+A blue traversal with one external incoming and one external outgoing dart uses $A_{00}$. A closed blue return uses $-B$ and is allowed only when there are no selected external incidences and the vertex may be blue. Root and forced-color rules are imposed as before. This closes the return locally, so it must not be signed again in the residual dart permutation.
+
+\begin{lemma}[Linear structural kernel]\label{lem:kernel}
+For fixed $I,J$, $Q_{I,J}(x,y)$ is exactly the value of a signed routing network with $O(\beta(S)+r+1)$ bonds and vertices, multiplied by polynomially computable scalars. Its bond alphabet is bounded by an absolute constant. Its nodes have two forms:
+\begin{enumerate}
+\item a decorated original vertex, with a polynomial-time local evaluator and at most two selected directed incidences in every nonzero external configuration;
+\item a corridor node of degree two, with a constant-size weighted routing table.
+\end{enumerate}
+Fixed artificial arcs are retained as distinct prescribed blue bonds; loops and parallel bonds are allowed. The construction and all local numerical tables require polynomial bit work in $L$ at an integer evaluation point of polynomial bit length, or polynomial work modulo a supplied small prime.
+\end{lemma}
+\begin{proof}
+The preceding dynamic program proves the evaluation and equality assertions. We prove the combinatorial bound. In a nontrivial surviving connected component with $t$ marked vertices and cycle number $b$, the identity
+\[
+ \sum_v(\deg(v)-2)=2b-2
+\]
+shows that the number of unmarked vertices of degree at least three is at most $2b+2t$. Marked vertices supply at worst $-2$ each to the sum. Components with no marked vertex and all degrees two each use one unit of cycle number and need only one anchor. Isolated marked vertices contribute at most $|T|$ in total. It follows that the suppressed multigraph has $O(\beta+|T|)$ vertices and edges; equivalently use $|E|=|V|-c+\beta$ after suppression. A direct edge needs no corridor node, and each remaining corridor replaces one suppressed edge by a constant-size two-bond construction. Zero-boundary pieces are scalars and one-boundary pieces have already been absorbed.
+
+Adding the at most $r$ artificial bonds gives $O(\beta+r+1)$ in total. They do not meet eliminated interiors. A decorated original vertex still has at most one incoming and one outgoing selected external arc; decorations can only consume capacities. Its table is succinct because it depends on the constant residual capacity state, with the identities and weights of external selected arcs supplied at their ports. No table of exponential size in its degree is stored. The routing node has degree two regardless of the length or branching of its original interior. Coefficients are sums of products over at most exponentially many original configurations, each with polynomial-bit factors, so their bit lengths are polynomial in $L$.
+\end{proof}
+
+\begin{remark}[What compression must not erase]
+A reciprocal blue pair can close in a pendant tree, can return from a corridor to one endpoint, or can return at both endpoints. All are included in the routing record. A loop or two-edge cycle in the \emph{compressed} network can represent a long original blue cycle; it must not be discarded or assigned a fresh combinatorial interpretation as a sparse dimer. The general routing construction avoids that error automatically.
+\end{remark}
+
+\section{A fast solver for the signed kernel}\label{sec:solver}
+An ordinary scalar tensor contraction does not by itself keep the blue-cycle signs. We now show how to pass them through Accepted Input~\ref{inp:clique} with only a subleading overhead.
+
+\subsection{A permutation on selected blue darts}
+A \emph{dart} is a selected directed blue channel on a kernel bond. Its tail and head are its two incident nodes, with distinct port IDs also for loops. At each node, the routing record bijects entering darts to exiting darts. Following this bijection at the head of a dart defines a permutation $\pi$ of the full selected dart set $D_\mathrm b$. The cycles of this permutation are exactly the blue cycles not already closed in an eliminated piece. Hence
+\begin{equation}\label{eq:dartcycle}
+ (-1)^{c(\pi)}=(-1)^{|D_\mathrm b|}\sgn(\pi).
+\end{equation}
+The first factor is local: charge $-1$ once at the tail of each selected dart.
+
+Partition the kernel nodes into ordered groups $G_1,\ldots,G_K$. Order the elements of $D_\mathrm b$ by the group of their head, then by a fixed dart ID. Give the permutation arc $d\mapsto\pi(d)=b$ the ID of its target dart $b$. Its source group is the group of $\operatorname{head}(d)=\operatorname{tail}(b)$, and its target group is the group of $\operatorname{head}(b)$. Thus both group labels can be read directly from the physical dart $b$.
+
+Let $h_{ij}$ be, modulo two, the number of selected physical blue darts from $G_i$ to $G_j$. For each group define:
+\begin{itemize}
+\item $a_i$: the sign of reordering its incoming dart objects from their object order to increasing (group of the head of their routed output, ID of that output);
+\item $b_i$: the sign of reordering the permutation arcs arriving at its object block from increasing (source group, target-dart ID) to the target-object order.
+\end{itemize}
+The local routes determine $a_i$. For $b_i$, the group needs only the selected physical darts entering it and their tail groups. In particular, it does \emph{not} need to know the remote predecessor of a dart.
+
+\begin{lemma}[Local sign factorization]\label{lem:sign}
+\begin{equation}\label{eq:sign}
+ \sgn(\pi)=
+ (-1)^{\sum_{i<i',\,j>j'}h_{ij}h_{i'j'}}\prod_{i=1}^K a_i b_i.
+\end{equation}
+All factors other than the displayed parity-matrix factor are evaluable from the local group configuration and its incident bond labels.
+\end{lemma}
+\begin{proof}
+List permutation arcs in source-object order. First reorder locally to row-major group-pair order, paying $\prod_i a_i$. Transpose the group-pair blocks to column-major order, preserving target-dart IDs inside a block. Exactly the pairs of blocks $(i,j),(i',j')$ with $i<i'$ and $j>j'$ reverse order. A block swap of lengths $s,t$ has sign $(-1)^{st}$, so only their parities matter. Finally reorder within each target group, paying $\prod_i b_i$. These three reorderings give the permutation sign. The preceding observation about target-dart IDs proves locality.
+\end{proof}
+
+\subsection{The contraction bound}\label{sec:grouping}
+\begin{lemma}[Signed routing contraction]\label{lem:solver}
+Let a routing network of Lemma~\ref{lem:kernel}'s two node types have $M$ bonds and polynomially encoded rational or integer local weights, with input length $L'$. Under Accepted Input~\ref{inp:clique}, its exact value is computable in
+\[
+ (L'+1)^{O(1)}2^{O(\ff(M))}
+\]
+bit operations. The same bound holds for evaluation modulo a prime of magnitude polynomial in $L'$.
+\end{lemma}
+\begin{proof}
+We first work modulo such a prime $p$. For bounded $M$ use direct enumeration. For large $M$, set $d_* =\lceil\log^2(M+2)\rceil$. At each node of degree $d>d_*$, enumerate its at most two occupied directed incidences, their colors, and local routing choices. There are $O((d+1)^2)$ possibilities up to an absolute constant, including the all-empty exterior. Fixed artificial channels simply rule out inconsistent choices. Check agreement when both endpoints are conditioned. Since $\sum d=2M$, the logarithm of the number of branches is
+\begin{equation}\label{eq:highbound}
+ O\!\left(\frac{M\log(d_*+2)}{d_*}\right)=O(\ff(M)).
+\end{equation}
+All remaining free bonds have low-degree endpoints. Fixed labels and high-node constraints remain in the subsequent evaluator; they are not dropped.
+The degree weights used below are the original kernel incident degrees, including bonds already fixed by this conditioning. This also bounds the number of low nodes whose local routing choices must be summed.
+
+Choose the largest available $K\le M^{1/20}$ in Accepted Input~\ref{inp:clique}. Then $\log K=\Theta(\log M)$ and $K\ge M^\eta$ for some absolute $\eta>0$, once $M$ exceeds a fixed threshold. Split the low nodes into $g=3K^8$ initial clusters by greedily balancing their incident degrees. Each cluster has degree sum
+$P_*=O(M/g)$, because each low degree is at most $d_*$ and $d_*=o(M/g)$.
+Assign clusters to $K$ groups. There is an assignment for which each group has $O(M/K)$ low incidences and each distinct group pair has $O(M/K^2)$ free bonds. Here are sufficient explicit estimates. If $c_{ab}$ counts the bonds between initial clusters, each row sum is at most $P_*$. With independent uniform group assignments, the number $Y_{ij}$ of crossing bonds has mean at most $gP_*/K^2$ and variance at most $4gP_*^2$. The chance that it exceeds its mean by $gP_*/K^3$ is at most $4K^6/g$. The chance that a group gets more than $2g/K$ initial clusters is at most $K/g$. The union bound over unordered pairs and groups is at most
+$2K^8/g+K^2/g<1$. Enumerating all $K^g$ assignments finds a valid one in
+$2^{O(K^8\log K)}\poly(L')=2^{O(\ff(M))}\poly(L')$ time.
+Internal cluster edges become internal group edges and do not affect $Y_{ij}$.
+Put all high nodes and isolated scalar nodes into the first group. Their already fixed states cause no new free choices.
+
+For every parity matrix $h\in\{0,1\}^{K\times K}$, place a shared binary label on each pair of groups, encoding its free crossing-bond states with zero padding. A bond takes a constant number of bits, so
+$\lambda=O(1+M/K^2)$. Invalid encodings or nonzero padding are rejected. Given the labels incident to a group, sum over its internal free states and its constant local routing choices, check all constraints and the outgoing blue parity row, and multiply the original local factors by $a_i b_i$ and the local part of $(-1)^{|D_\mathrm b|}$. A table query uses
+$\poly(L')2^{O(M/K)}$ time. Reduce its value modulo $p$ and return the representative in $[0,p)$, so $B=O(\log(L'+2))$.
+
+Apply the clique procedure and then multiply by the external parity sign in \eqref{eq:sign}. Sum over $h$ and all high-node branches. Every valid routing configuration contributes exactly once, and Lemma~\ref{lem:sign} gives its correct cycle sign.
+
+For the cost, $K^2\lambda=O(M)$ and $\log K=\Theta(\log M)$. The first factor in \eqref{eq:cliquecost} is $2^{O(\ff(M))}$. The logarithm of its second factor is
+\[
+ O\bigl(K^2(\log(M+2)+\log\log(L'+3))\bigr)
+       =O(\ff(M)+\log(L'+3)).
+\]
+For the last equality, use $a\log(1+x)=O(a\log(a+2)+x)$ with
+$a=K^2$, $x=\log(L'+3)$. The $2^{K^2}$ parity matrices, local evaluation costs, and \eqref{eq:highbound} fit in the same bound. A fixed polynomial simulation overhead in the source's operation count and state size does also.
+
+Finally, clear rational denominators if needed. The exact output has polynomial bit length in the input description of the weights and network. Evaluate modulo polynomially many polynomial-sized primes and reconstruct with the Chinese remainder theorem using a signed magnitude bound. Section~\ref{sec:bits} spells out such a bound for the networks used here. This adds only a polynomial factor.
+\end{proof}
+
+\section{Exact arithmetic, interpolation, and completion}\label{sec:bits}
+We first assume all entries of $S,U,V$ are integers. Evaluate $P$ on
+\[
+ \cA\times\cA,\qquad
+ \cA=\{\alpha\in\N^r:|\alpha|\le n\},\qquad |\cA|=\cD(n,r).
+\]
+For fixed $(I,J)$ and a grid point, Lemmas~\ref{lem:kernel} and \ref{lem:solver} give a modular evaluation of $Q_{I,J}$ in
+\begin{equation}\label{eq:qcost}
+ (L+1)^{O(1)}2^{O(\ff(\beta+r+1))}.
+\end{equation}
+The determinant $\det D_{I,J}$ is computed by field elimination modulo the same prime. The kernel construction and local tree arithmetic may be repeated for each evaluation; their cost is polynomial and does not change this bound.
+
+\subsection{A magnitude bound independent of cancellation}
+Let $H\ge2$ bound the magnitudes of integral input entries, $r'=\max(1,r)$, and let $m$ be the number of directed nonzero sparse entries after removing the diagonal. At the chosen grid points, $|u_i|,|v_i|\le nr'H$ and $|D_{ij}|\le r'H^2$. There are at most $4^n$ subset pairs, $2^n$ colorings and $3^m$ sparse arc labelings. Each configuration has at most $n$ selected sparse factors and $2n$ monomer factors. Bounding every minor by $n!(r'H^2)^n$ gives, conservatively,
+\begin{equation}\label{eq:mag}
+ |P(x,y)|\le
+ 8^n3^m n!(r'H^2)^n(1+nr'H+H)^{3n}.
+\end{equation}
+Its logarithm is polynomial in $L$. A comparable bound applies to each local piece coefficient. Choose a polynomial-size bit bound $b$ larger than the logarithm of the right side. The first $b+2$ primes have product greater than $2^{b+1}$, and each has polynomial magnitude in $L$. They can be generated in polynomial time. Reconstruct each integer $P(x,y)$ as the centered representative of its residues. Small primes may divide factorials; this causes no problem because interpolation is performed afterwards over $\Q$, not by inverting factorials modulo those primes.
+
+\begin{lemma}[Interpolation and the factorial functional]\label{lem:interp}
+A polynomial of total degree at most $n$ in each block of $r$ variables is determined by its values on $\cA\times\cA$. From the exact values, $\Phi(P)$ can be computed in $\cD(n,r)^{O(1)}(L+1)^{O(1)}$ bit time when the value bit lengths are polynomial in $L$.
+\end{lemma}
+\begin{proof}
+Use the product Newton basis
+$N_\alpha(x)N_\gamma(y)$ with
+$N_\alpha(x)=\prod_a\binom{x_a}{\alpha_a}$.
+Its evaluation matrix on the integer simplex is triangular under any linear extension of coordinatewise order, with diagonal entries one. The coefficient at $(\alpha,\gamma)$ is
+\[
+ \sum_{\substack{\beta'\le\alpha\\\delta\le\gamma}}
+ (-1)^{|\alpha|-|\beta'|+|\gamma|-|\delta|}
+ \binom{\alpha}{\beta'}\binom{\gamma}{\delta}\,P(\beta',\delta).
+\]
+The absolute sum of the binomial multipliers is at most $2^{2n}$. Expanding the falling factorials in the Newton polynomials takes polynomial time in the number of monomials, and their denominators divide $(n!)^2$. The factorial multipliers in $\Phi$ are at most $n!$. Thus there are polynomially many operations in $\cD(n,r)$, each on polynomial-bit rational numbers. For $r=0$ there is one grid point and no interpolation.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Enumerate at most $\cD(n,r)^2$ pairs $(I,J)$ at each of $\cD(n,r)^2$ grid points. Apply \eqref{eq:qcost}, modular minors, and integer reconstruction, then Lemma~\ref{lem:interp} and Proposition~\ref{prop:reduction}. This gives
+\[
+ (L+1)^{O(1)}\cD(n,r)^{O(1)}2^{O(\ff(\beta+r+1))}.
+\]
+For nonnegative $s,t$, $\ff(s+t)\le\ff(s)+\ff(t)$ because its denominator is increasing. Hence
+$\ff(\beta+r+1)\le\ff(\beta)+r+1$.
+If $1\le r\le n$, then
+$\cD(n,r)=\prod_{j=1}^r(n+j)/j\ge2^r$.
+The additional $2^{O(r+1)}$ is absorbed in the binomial factor; for $r=0$ it is a constant. This proves \eqref{eq:main} for integer input.
+
+For rational input, let $d_S,d_U,d_V$ be the products of denominators in the three supplied matrices, and put $q=d_Sd_Ud_V$. Then
+\[
+ S'=qS,\qquad U'=d_UU,\qquad V'=d_Sd_VV
+\]
+are integral and $qA=S'+U'(V')^{\mathsf T}$. Support, $\beta$, and rank width are unchanged; bit lengths grow only polynomially. Homogeneity gives
+$\HC(A)=\HC(qA)/q^n$. Rational reduction by gcd is polynomial bit work. A supplied factorization with excessive width can first be compressed by exact rational linear algebra on its explicitly computable product; this also has polynomial bit cost. Finally, $n=1$ is direct.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unconditional}]
+Use exactly the same algebraic expansion, structural kernel, and interpolation, but enumerate all constant-alphabet kernel bond states and local routing choices instead of using Lemma~\ref{lem:solver}. The kernel has $O(\beta+r+1)$ bonds and vertices, so enumeration takes $2^{O(\beta+r+1)}$ times a polynomial factor. Compute the global dart permutation and its cycle count directly. The same absorption $2^{O(r)}\le\cD(n,r)^{O(1)}$, denominator clearing, and bit bounds give the claimed result. None of these steps uses the clique premise.
+\end{proof}
+
+\section{Weighted paths and edge participation}\label{sec:consequences}
+The new parameter is stable under adding a constant number of low-rank columns. This yields useful outputs beyond the total cycle sum.
+
+\begin{theorem}[All edge participation weights]\label{thm:marginal}
+In the setting of Theorem~\ref{thm:main}, for $n\ge2$ all quantities
+\[
+ C_{ij}=\sum_{\substack{\pi\text{ one cycle}\\\pi(i)=j}}
+                     \prod_k A_{k,\pi(k)}
+\]
+are computable within the same asymptotic bound \eqref{eq:main}, with possibly different absolute polynomial exponents. If $A$ is entrywise nonnegative and $\HC(A)>0$, all edge inclusion probabilities in the distribution proportional to cycle weight are therefore obtained exactly as $C_{ij}/\HC(A)$.
+\end{theorem}
+\begin{proof}
+The polynomial $\HC$ is affine in every entry. With $E_{ij}=e_ie_j^{\mathsf T}$,
+\[
+ C_{ij}=A_{ij}\bigl(\HC(A+E_{ij})-\HC(A)\bigr).
+\]
+The perturbation increases the low-rank width by at most one and leaves $S$ and $\beta$ unchanged. Moreover
+$\cD(n,r+1)/\cD(n,r)=(n+r+1)/(r+1)$ is polynomial in the explicit dimensions. Compress rank again if necessary. The $n^2$ evaluations and rational divisions are polynomial overhead. This proof does not require nonnegative factors $S,U,V$; nonnegativity of $A$ is needed only for the probability interpretation.
+\end{proof}
+
+\begin{theorem}[Weighted Hamiltonian paths]\label{thm:paths}
+Given additionally $a,b\in\Q^n$, the quantity
+\[
+ \HP_{a,b}(A)=\sum_{(v_1,\ldots,v_n)\text{ a permutation of }[n]}
+ a_{v_1}\left(\prod_{k=1}^{n-1}A_{v_k,v_{k+1}}\right)b_{v_n}
+\]
+is computable with the exponential factor in \eqref{eq:main} and polynomial additional work in the enlarged input length. This includes all ordered endpoint counts, by polynomially many evaluations with unit vectors.
+\end{theorem}
+\begin{proof}
+Add a new vertex $*$ and form
+\[
+ \widehat A=\begin{pmatrix}A&b\\a^{\mathsf T}&0\end{pmatrix},\qquad
+ \widehat S=\begin{pmatrix}S&0\\0&0\end{pmatrix}.
+\]
+Removing $*$ from a Hamiltonian cycle of $\widehat A$ gives exactly one path term. Thus
+$\HC(\widehat A)=\HP_{a,b}(A)$. The low-rank part has width at most $r+2$, while $\beta(\widehat S)=\beta(S)$. The ratio
+\[
+ \frac{\cD(n+1,r+2)}{\cD(n,r)}=
+ \frac{(n+r+3)(n+r+2)(n+r+1)}{(r+2)(r+1)(n+1)}
+\]
+is polynomial in the explicit dimensions. Apply Theorem~\ref{thm:main}, compressing rank if needed.
+\end{proof}
+
+\begin{remark}[Scope of these consequences]
+Theorems~\ref{thm:marginal} and \ref{thm:paths} are consequences of the structural theorem, not independent claims of historically new reductions. We do not infer a minimum-weight TSP algorithm for arbitrary binary costs: replacing entries by cost monomials need not preserve the supplied rank. Nor do we assert exact uniform sampling with this parameter from the edge marginals alone; conditioning many edges requires a separate parameter-stability argument.
+Both output theorems also hold with the unconditional $2^{O(\beta)}$ factor of Theorem~\ref{thm:unconditional}. The weighted routing kernel is constructed separately for each minor pair; we do not claim a polynomial kernel for the original input in the parameterized-complexity sense, or fixed-parameter tractability in the rank $r$ alone.
+\end{remark}
+
+\section{Algorithm, verification, and novelty assessment}\label{sec:validation}
+\subsection{Executable structure}
+The mathematical algorithm is the following.
+\begin{enumerate}
+\item Compress the supplied low-rank factors if needed, clear rational denominators, and handle $n=1$.
+\item Build $G_S$, find its components and $\beta$, and remove the irrelevant sparse diagonal.
+\item For each simplex grid point and each minor pair $(I,J)$, protect $\{o\}\cup I\cup J$.
+\item Peel unprotected leaves, choose cycle anchors, absorb all pendant pieces, and compute the constant routing tables of the remaining corridors by tree dynamic programming.
+\item Evaluate the signed kernel modulo small primes using the high-degree branching, group construction, parity matrix, and accepted clique solver. Multiply by the appropriate low-rank minor and sum.
+\item Reconstruct integer evaluations; perform simplex interpolation and apply $\Phi$; restore the denominator $q^n$.
+\end{enumerate}
+No optimization over possible decompositions $A=S+UV^{\mathsf T}$ is part of the theorem.
+
+\subsection{What the supplied program verifies}
+The accompanying standard-library Python program uses exact integers and rational arithmetic. It independently compares direct Hamiltonian enumeration, the determinant/permanent one-cycle filter, the rank-truncated expansion, and factorial completion. It also compares the full colored-arc sum with piece routing tables and a reduced kernel, including negative weights, both orientations of an edge, artificial arcs parallel to sparse arcs, artificial loops, isolated roots, empty supports, and zero rank. Focused checks cover simultaneous corridor returns and the dart-permutation sign factorization. The recorded output states the exact check counts.
+The final run passed 286 cases: 48 algebra cases, 185 full-sum versus kernel comparisons, one explicit simultaneous-return signature, 40 dart-sign cases, and 12 edge-perturbation/path cases.
+
+The program is a small-instance reference. It exhaustively enumerates piece interiors and the kernel, and may leave pendant pieces separate for checking. It therefore verifies identities but does not implement or benchmark the polynomial tree dynamic program or the imported subexponential clique solver. Those complexity bounds are established by the proofs above. This distinction is part of the deliverable, not an implementation claim hidden in a test result.
+
+\subsection{Novelty and limits}
+We searched the pinned package index and result catalog for Hamiltonian, sparse-plus-low-rank, cycle-rank, and feedback-edge results; inspected the relevant packages and web entries; and searched public mathematical literature for related parameterized counting algorithms. The existing Hamiltonian package asks for this strengthening, while the matching package has a related cycle-rank result without the one-cycle condition. We found no statement of \eqref{eq:main} in the sources inspected. The documented novelty claim is therefore: a new-to-the-inspected-catalog resolution of that package's structural-parameter question, with a complete reduction from its accepted clique premise. A finite search does not establish worldwide priority.
+
+The formal theorem is about exact weighted sums, not numerical approximation, and is uniform in rank, graph size, and rational precision. Its polynomial exponents and upstream constants are not optimized for practice. There is no claim of polynomial workspace: the clique interface used here only bounds state size at its own running-time scale. No new Lean or Rocq proof has been checked. A formalization roadmap and a source manifest accompany the paper.
+
+\appendix
+\section{A local sign example}\label{app:example}
+Suppose a corridor connects retained vertices $u$ and $v$ through $p,q$.
+The two reciprocal pairs $u\to p\to u$ and $v\to q\to v$ may both be blue, with the middle sparse bond unused. The piece has two blue return routes, one at each end, and no internally closed blue cycle. On gluing to the retained vertices, there are two cycles, so the sign is $(-1)^2=1$. A table that keeps only transmission $u\to v$ or $v\to u$ would omit this legal contribution.
+
+Conversely, two distinct long corridors from $u$ to $v$ can carry a blue route in each direction and together form one original long cycle. The compressed picture has two directed darts between the same retained endpoints, but its contribution is $-1$, exactly as dictated by its dart permutation. The length of the original corridors is irrelevant. This illustrates why a routing state, and not merely a scalar path weight, is needed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/routing_kernel.pdf}
+\caption{A corridor state with two blue returns. Eliminating $x,y$ retains two distinct boundary pairings, with coefficient $S_{ax}S_{xa}S_{yb}S_{by}$. Neither cycle closes wholly inside the piece. Closing the returns at the retained endpoints contributes two minus signs.}
+\label{fig:returns}
+\end{figure}
+
+\clearpage
+\section{Dependency and proof-status ledger}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}@{}}
+\toprule
+Component & Role & Status in this deliverable\\\midrule
+\endhead
+Uniform clique contraction & Supplies the $1/\sqrt{\log}$ improvement & Accepted source theorem; not rerun\\
+One-cycle filter and rank expansion & Remove connectivity multiplicity and dense blue arcs & Reproved; known ingredients from the source package\\
+Factorial completion & Accounts for dense red matching completions & Reproved; source-package ingredient\\
+Protected feedback kernel & Replaces $m$ by $O(\beta+r)$ & New reduction proved here\\
+Finite blue routing & Preserves signs through arbitrary fringe trees and corridors & New reduction proved here; exact checks supplied\\
+Dart sign locality & Makes the signed kernel compatible with clique tables & Proved here; exact checks supplied\\
+Bit recovery and interpolation & Returns an exact rational with no unit-cost large integers & Proved here, with source-inspired interpolation\\
+Edge and path outputs & Extract further quantities at constant rank overhead & Proved corollaries; elementary transfers\\
+Global novelty & Historical priority across all literature & Not certified\\
+Lean verification & Machine-checked theorem for this extension & Not supplied; roadmap only\\
+\bottomrule
+\end{longtable}
+
+\begin{thebibliography}{10}
+\small
+\bibitem{priorhc}
+ProveIt, \emph{Subexponential exact Hamiltonian-cycle sums for sparse-plus-low-rank matrices}, December 1, 2026. Main theorem and Research Question (1), pinned snapshot.\newline
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/fb9efe1678db6a9ceede3563b54f7865100fa959/docs/theorems/packages/sparse_lowrank_hamiltonian/main.tex}.
+\bibitem{perhaf}
+ProveIt, \emph{Subexponential exact permanents and hafnians of sparse-plus-low-rank matrices}, December 1, 2026.\newline
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/fb9efe1678db6a9ceede3563b54f7865100fa959/docs/theorems/packages/sparse_lowrank_exact_research/main.tex}.
+\bibitem{catalog}
+ProveIt, \emph{Theorems} and \emph{Results in the research packages}, pinned snapshot containing 170 packages.\newline
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/fb9efe1678db6a9ceede3563b54f7865100fa959/docs/theorems}.
+\bibitem{web}
+ProveIt, \emph{Web theorem catalog}; Anthropic entry A3 and related algorithmic entries.\newline
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/fb9efe1678db6a9ceede3563b54f7865100fa959/docs/theorems/web}.
+\bibitem{anthropic}
+Anthropic, \emph{A subexponential algorithm for $k$-CNF counting}, ETH development. The clique interface is imported as stated in \cite{priorhc,perhaf}; source theorem index:\newline
+\url{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/proof/PaperIndex.lean}.
+\bibitem{tulsyan}
+V. Tulsyan, \emph{Counting Hamiltonian cycles in sparse graphs in subexponential time, assuming the new \#SAT algorithms}, October 31, 2026, Hexagon 2610.00672v1.\newline
+\url{https://hexagonmath.org/2610.00672v1}.
+\bibitem{bodlaender}
+H. L. Bodlaender, M. Cygan, S. Kratsch, and J. Nederlof,
+\emph{Solving weighted and counting variants of connectivity problems parameterized by treewidth deterministically in single exponential time}, arXiv:1211.1505; ICALP 2013.\newline
+\url{https://arxiv.org/abs/1211.1505}.
+\bibitem{curticapean}
+R. Curticapean, N. Lindzey, and J. Nederlof,
+\emph{A tight lower bound for counting Hamiltonian cycles via matrix rank}, SODA 2018; arXiv:1709.02311.\newline
+\url{https://arxiv.org/abs/1709.02311}.
+\bibitem{li}
+B. Li, \emph{Counting Perfect Matchings and Hamiltonian Cycles Faster}, ICALP 2026, LIPIcs 374, 138:1--138:16.\newline
+\url{https://doi.org/10.4230/LIPIcs.ICALP.2026.138}.
+\end{thebibliography}
+\end{document}

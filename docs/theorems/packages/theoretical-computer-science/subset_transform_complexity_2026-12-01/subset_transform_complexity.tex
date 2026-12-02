@@ -1,0 +1,1050 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!50!black,pdftitle={Faster Subset Convolution and Component Polynomials},pdfauthor={Research prepared for Vladimir Reshetnikov}}
+\urlstyle{same}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=3pt,topsep=5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Subset transforms and component polynomials}
+\fancyhead[R]{\small December 1, 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{inputthm}{Accepted input}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\K}{K}
+\newcommand{\Zt}{\mathsf Z}
+\newcommand{\Mt}{\mathsf M}
+\newcommand{\Wt}{\mathsf H}
+\newcommand{\Bell}{\mathcal B}
+\newcommand{\Conn}{\mathcal C}
+\newcommand{\Inv}{\mathcal I}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\charac}{\operatorname{char}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\comp}{\mathsf R}
+\newcommand{\cost}{\mathsf M_{\eps}}
+\newcommand{\pinned}{84212edfe024cdd2fc755feff6429e866edf877b}
+\newcommand{\upstream}{3344da59991ed94f9ba711217b29c1d760badfa6}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=single,breaklines=true,showstringspaces=false}
+
+\title{\textbf{Faster Subset Convolution and Component Polynomials}\\[5pt]
+\large Sharp Boolean-lattice transform complexity and a square-root saving\\
+in partition calculus, conditional on the catalogued Fourier bounds}
+\author{Research prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We accept the finite-Fourier circuit theorems catalogued in ProveIt's
+\texttt{docs/theorems/web} as stipulated inputs. They imply that Boolean-lattice
+zeta and M\"obius transforms have logarithmic arithmetic-circuit exponent
+exactly $1/2$ in every characteristic other than two, with a lower bound
+uniform in arbitrarily large batches. The zeta lower bound persists for
+uniquely solvable binary linear feedback systems, fractional-rank corrections,
+and algebraic border limits. Over every field, including characteristic two,
+disjoint subset convolution on $n$ elements has division-free circuit size
+$O_\eps(2^n(n+1)^{3/2+\eps})$ for each fixed $\eps>0$.
+We transfer this bound, without factorial denominators, to weighted partition
+transforms, their inverses, normalized inversion in the squarefree algebra,
+arbitrary block-count kernels, and complete partition-size profiles.
+Consequently the entire chromatic polynomial of an $n$-vertex graph, and the
+entire component-count polynomial of a graph with supplied edge weights,
+have the same arithmetic bound. All induced-subgraph evaluations at one
+supplied parameter also fit within it. The improvement over the classical
+$O(n^2 2^n)$ constructions is a factor $n^{1/2-\eps}$.
+The older ranked-convolution and composition/transposition constructions are
+explicitly credited; our contribution is their stronger complexity consequence
+from the stipulated source, together with sharp and robust lower-bound
+transfers. These are field-operation/circuit bounds, not uniform bit-time or
+numerical-stability claims.
+\end{abstract}
+
+\section{Results, interpretation, and source boundary}
+\label{sec:overview}
+
+Let $[n]=\{1,\ldots,n\}$ and $N=2^n$. A subset table is a vector
+$(f(S))_{S\subseteq[n]}$ over a field $\K$. Its length is $N$; the parameters
+$n$ and $N$ should not be confused. We prove the following consequences of
+the accepted inputs stated in Section~\ref{sec:inputs}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.36\textwidth}p{0.31\textwidth}p{0.25\textwidth}@{}}
+\toprule
+Problem & Derived upper bound & Derived lower bound\\
+\midrule
+Zeta and M\"obius transforms & $O_\eps(N(n+1)^{1/2+\eps})$ & $\Omega(N\sqrt n)$ if $\charac\K\ne2$\\[3pt]
+Union/intersection convolution & $O_\eps(N(n+1)^{1/2+\eps})$ & $\Omega(N\sqrt n)$ if $\charac\K\ne2$\\[3pt]
+Disjoint subset convolution & $O_\eps(N(n+1)^{3/2+\eps})$ & $\Omega(N\sqrt n)$ if $\charac\K\ne2$\\[3pt]
+Bell transform, inverse Bell, normalized unit inverse & $O_\eps(N(n+1)^{3/2+\eps})$ & $\Omega(N\sqrt n)$ if $\charac\K\ne2$\\[3pt]
+Complete partition-size profile & $O_\eps(N(n+1)^{3/2+\eps})$ & No matching bound claimed\\[3pt]
+Whole chromatic polynomial; whole weighted component polynomial & $O_\eps(N(n+1)^{3/2+\eps})$ & No matching bound claimed\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All upper bounds hold over \emph{every} field, with implied constants
+independent of that field. The lower bounds concern formal, division-free
+arithmetic circuits and hold for arbitrarily many independent instances,
+even when the circuit mixes the instances. For the transforms, the exponent
+$1/2$ is matched in the infimum-of-exponents sense. We do not prove an
+$O(N\sqrt n)$ endpoint upper bound. For disjoint convolution and partition
+calculus, the gap between exponents $1/2$ and $3/2$ remains open here.
+
+The most concrete algorithmic consequence is the following.
+
+\begin{theorem}[Whole component polynomials and graph coloring]
+\label{thm:headline}
+Assume Accepted inputs~\ref{in:toeplitz} and~\ref{in:poly}.
+For every $\eps>0$, every field $\K$, and every simple graph $G=(V,E)$
+with $|V|=n$, the following tasks admit division-free arithmetic circuits of
+size $O_\eps(2^n(n+1)^{3/2+\eps})$:
+\begin{enumerate}[label=(\roman*)]
+\item Given edge weights $w_e\in\K$, compute all $n+1$ coefficients of
+\[
+ Z_G(q,\mathbf w)=\sum_{A\subseteq E}
+                q^{k(V,A)}\prod_{e\in A}w_e
+\]
+as a \emph{formal polynomial in $q$}, where $k(V,A)$ counts connected
+components, including isolated vertices.
+\item Given also $q\in\K$, compute $Z_{G[S]}(q,\mathbf w)$ simultaneously
+for every $S\subseteq V$.
+\item Compute the entire chromatic polynomial $\chi_G(q)$ in the monomial
+basis. Alternatively, compute every $\chi_{G[S]}(q)$ at one supplied $q$.
+\end{enumerate}
+For fixed $n$, $\K$, and $\eps$, the circuits can be chosen independently
+of the input graph: use all $\binom n2$ potential edge positions and
+represent an absent edge by weight zero. For chromatic input adjacency
+bits $a_{uv}\in\{0,1\}$, specialize these weights to $-a_{uv}$.
+The statement about the whole polynomial concerns one graph; it does not
+assert the same bound for the full coefficient list of every induced graph.
+The edge weights are input field values; we do not output a full expansion
+in all edge variables.
+\end{theorem}
+
+The proof occupies Sections~\ref{sec:subset}--\ref{sec:graphs}. It is
+division-free in the data and remains valid when $1+w_e=0$, when $q=0$,
+and in small characteristic. This last point requires a partition-based
+formulation rather than division by factorials.
+
+\subsection{Computational model}
+
+A formal arithmetic circuit uses binary addition, subtraction, and
+multiplication, including multiplication by a prescribed scalar.
+Inputs are independent indeterminates and outputs are polynomial
+identities, also over finite fields. The cost is the number of arithmetic
+gates; reading and listing the $N$ coordinates contributes at most the
+displayed bounds in an algebraic RAM interpretation.
+A binary linear gate forms $au+bv$ with fixed $a,b\in\K$. We use the
+source's convention allowing an output to select and scale one available
+value, or to be zero. A weighted linear gate is simulated by at most
+three ordinary arithmetic gates. Charging all output scalings adds only
+$O(N)$ per instance.
+
+\emph{Uniformity boundary.} The accepted upper bounds supply arithmetic
+circuits with field-uniform size constants. Our reductions explicitly
+compose those circuits and have the stated evaluation cost once the
+source circuits and constants are fixed. We do not infer an equally fast
+Turing machine for constructing circuits over every encoded field. In
+particular, construction of auxiliary field constants, bit growth over
+$\mathbb Q$, and numerical conditioning are not included in these bounds.
+The supplied Python program uses classical primitives to check the
+reductions; it is not an implementation of the stipulated fast backend.
+
+\subsection{What is new, and what is inherited}
+
+The ranked subset-convolution method is due to Bj\"orklund, Husfeldt,
+Kaski, and Koivisto~\cite{bhkk}; it uses $O(n^2 2^n)$ ring operations.
+Stoian's FFT reformulation also has that bound~\cite{stoian}.
+The last-variable composition recurrence, the geometrically weighted
+cost summation, transposition, and the application to the whole chromatic
+polynomial are already explicit in Elegia's 2021 account~\cite{elegia}.
+Component decomposition and vertex-exponential computation of Tutte-type
+invariants are established methods~\cite{tutte}.
+
+We therefore claim neither invention of subset convolution nor invention
+of those recurrences. The contribution is the improved exponent after
+substituting the accepted transform theorem, its characteristic-free
+partition-profile implementation, and the sharp/batched/robust lower-bound
+transfers. The direct zeta upper bound is a specialization of the imported
+Toeplitz theorem. The substantial algorithmic consequence is that the
+whole composition and component-polynomial pipeline retains the same
+$3/2+\eps$ exponent without an additional factor of $n$.
+
+The repository was pinned to commit \texttt{\pinned}.
+Its package index, result catalog, package tree, and \texttt{web} tree were
+inspected, with focused review of related counting and convolution material.
+The targeted literature search found no prior instance of the resulting
+$O_\eps(2^n n^{3/2+\eps})$ general field-arithmetic bound. This is a
+research-level novelty assessment, not a proof of worldwide priority.
+All source claims are accepted as requested; this paper checks the new
+deductions and does not reprove their upstream inputs.
+
+\section{Accepted source inputs}
+\label{sec:inputs}
+
+The necessary source is \emph{The logarithmic exponent of finite Fourier
+transforms}, catalogued as item~379.4 in ProveIt's \texttt{web} directory.
+The catalog points to OpenAI commit \texttt{\upstream}; we also read
+the actual \texttt{build/grids.tex} and \texttt{build/intro.tex} there.
+The machine-readable provenance file records exact URLs and hashes.
+
+\begin{inputthm}[Tensor products of triangular Toeplitz maps]
+\label{in:toeplitz}
+For any field $\K$, let $T_i$ be an invertible triangular Toeplitz matrix
+of side $a_i\ge2$, and let $L=\prod_i a_i$. For every $\alpha>1/2$,
+$\bigotimes_i T_i$ has a binary linear circuit over $\K$ of size
+$O_\alpha(L(1+\log_2 L)^\alpha)$, with an implied constant uniform in
+the field, the dimensions, and the factors.
+\end{inputthm}
+
+This is the triangular-Toeplitz part of the source's
+\texttt{up:grid}/\texttt{up:fourier}; no geometric-evaluation factor is
+needed here.
+
+\begin{inputthm}[Formal univariate polynomial multiplication]
+\label{in:poly}
+For every field $\K$ and every $\alpha>1/2$, multiplying two polynomials
+of degree less than $r$ has division-free arithmetic circuit size
+$O_\alpha(r(1+\log_2 r)^\alpha)$, uniformly over $\K$.
+\end{inputthm}
+
+This is the source's \texttt{thm:conv}. A conventional quasi-linear
+polynomial multiplier would also suffice for our final $3/2+\eps$
+bound; using the catalogued result keeps the input boundary explicit.
+
+\begin{inputthm}[Batched Walsh lower bound]
+\label{in:walsh}
+Suppose $\charac\K\ne2$ and set
+$H=\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$.
+For every $J\ge1$, any binary linear circuit for
+$I_J\otimes H^{\otimes n}$ has at least $cJ2^n\sqrt n$ gates, for an
+absolute $c>0$. Gates may mix different instances.
+\end{inputthm}
+
+This specializes the source's \texttt{thm:main} to the groups
+$(\mathbb Z/2\mathbb Z)^n$. Every field of characteristic other than two
+contains the required second root of unity $-1$.
+
+\begin{inputthm}[Robust Walsh lower bound]
+\label{in:robust}
+Let $h=J2^n$ and let $\mathcal F_s(h)$ consist of the $h$-input,
+$h$-output matrices computed by at most $s$ scalar-state linear systems.
+Each state is a weighted sum of at most two inputs or states; the system
+has a unique solution for every input; the output convention is the
+linear readout convention above. There are absolute $c,\beta>0$ such
+that, if $\charac\K\ne2$ and
+\[
+ I_J\otimes H^{\otimes n}\in
+ \overline{\{M+B:M\in\mathcal F_s(h),\ \rank B\le\beta h\}},
+\]
+then $s\ge ch\sqrt n$. Closure is Zariski closure over $\overline\K$.
+\end{inputthm}
+
+This is the zero-sparse-error specialization of
+\texttt{bch:uniform-robust}. Our later transfer uses only low-rank errors;
+it does not transport the source's sparse-entry error budget.
+
+\section{Sharp complexity of Boolean-lattice transforms}
+\label{sec:zeta}
+
+Define
+\[
+ (\Zt_n f)(S)=\sum_{T\subseteq S}f(T),\qquad
+ (\Mt_n f)(S)=\sum_{T\subseteq S}(-1)^{|S\setminus T|}f(T).
+\]
+The two maps are inverse: for $A\subseteq S$ the coefficient of $f(A)$
+in their composition is
+$\sum_{A\subseteq T\subseteq S}(-1)^{|S\setminus T|}$, which is one
+if $A=S$ and zero otherwise. This identity holds over any ring.
+
+\begin{theorem}[Sharp logarithmic exponent, uniformly in batching]
+\label{thm:zeta}
+For every field and every $\eps>0$, $J$ independent zeta or M\"obius
+transforms admit division-free arithmetic circuits of size
+\[
+ O_\eps\bigl(J2^n(n+1)^{1/2+\eps}\bigr).
+\]
+If $\charac\K\ne2$, every such formal arithmetic circuit has size
+$\Omega(J2^n\sqrt n)$, uniformly in $J$. Thus the logarithmic exponent
+in the table length is exactly $1/2$ in these characteristics.
+\end{theorem}
+
+\begin{proof}
+In bitmask order, set
+\[
+ L=\begin{pmatrix}1&0\\1&1\end{pmatrix},\qquad
+ D=\begin{pmatrix}1&0\\0&-2\end{pmatrix},\qquad
+ P=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+Then $\Zt_n=L^{\otimes n}$ and $\Mt_n=(L^{-1})^{\otimes n}$.
+Both $L$ and $L^{-1}$ are invertible triangular Toeplitz matrices,
+including in characteristic two. Accepted input~\ref{in:toeplitz}
+gives the upper bound for one instance; take $J$ copies.
+
+For the lower bound, the exact identities
+\begin{equation}\label{eq:ldl}
+ H=LDL^{\mathsf T},\qquad L^{\mathsf T}=PLP
+\end{equation}
+give
+\begin{equation}\label{eq:walsh-zeta}
+ H^{\otimes n}=\Zt_n D_n\Zt_n^{\mathsf T},\qquad
+ D_n(S,S)=(-2)^{|S|}.
+\end{equation}
+Subset complementation is the permutation $P^{\otimes n}$, so the
+transpose zeta map costs the same as zeta. Two copies of an $s$-gate
+batched zeta circuit, with intervening diagonal scaling, compute the
+batched Walsh transform in at most $2s$ weighted linear gates. Scalings
+are absorbed into the adjacent gates and output readouts. Accepted
+input~\ref{in:walsh} implies $s\ge(c/2)J2^n\sqrt n$.
+
+Let $E_n(S,S)=(-1)^{|S|}$. Since $\Mt_n=E_n\Zt_n E_n$, the same
+lower bound holds for M\"obius. Finally, a division-free arithmetic
+circuit for a linear map can be linearized at zero. If $u=u_0+u_1+\cdots$
+and $v=v_0+v_1+\cdots$, the first-degree part of a product is
+$u_0v_1+v_0u_1$, one weighted linear gate. Addition and subtraction
+are already linear. Thus nonlinear intermediate values cannot defeat
+the lower bound.
+\end{proof}
+
+\begin{corollary}[The number of active coordinates]
+\label{cor:active}
+Fix $w_1,\ldots,w_n\in\K$ and let
+\[
+ T_{\mathbf w}=\bigotimes_{i=1}^n
+       \begin{pmatrix}1&0\\w_i&1\end{pmatrix},\qquad
+ r=|\{i:w_i\ne0\}|.
+\]
+It has circuit size $O_\eps(2^n(1+r)^{1/2+\eps})$ over every field.
+If $\charac\K\ne2$, its size is $\Omega(2^n\sqrt r)$ for $r\ge1$.
+When $r=0$ the map is the identity.
+\end{corollary}
+
+\begin{proof}
+For $w\ne0$, conjugation of $L$ by $\diag(1,w)$ gives the displayed
+factor; for $w=0$ the factor is $I_2$. Permuting coordinates and applying
+invertible diagonal scalings therefore gives $2^{n-r}$ independent
+$r$-dimensional zeta transforms. The batched theorem applies. In the
+ordinary arithmetic model the diagonal work is $O(2^n)$.
+\end{proof}
+
+\subsection{Feedback, algebraic limits, and low-rank corrections}
+
+\begin{theorem}[Robust zeta lower bound]
+\label{thm:robust-zeta}
+Suppose $\charac\K\ne2$ and put $h=J2^n$,
+$Z=I_J\otimes\Zt_n$. There are absolute $c_0,\beta_0>0$ such that
+\[
+ Z\in\overline{\{M+B:M\in\mathcal F_s(h),\ \rank B\le\beta_0h\}}
+ \quad\Longrightarrow\quad s\ge c_0h\sqrt n.
+\]
+Thus a free correction of fixed positive fractional rank, arbitrary
+binary linear feedback, and algebraic border limits still cannot reduce
+the logarithmic exponent below $1/2$.
+\end{theorem}
+
+\begin{proof}
+Let $R=I_J\otimes P^{\otimes n}$ and $D'=I_J\otimes D_n$.
+The polynomial map on $h$-by-$h$ matrices
+\[
+             F(A)=AD'RAR
+\]
+sends $Z$ to the batched Walsh matrix by~\eqref{eq:walsh-zeta}.
+Write $A=M+B$. Then
+\begin{equation}\label{eq:robust-expand}
+ F(A)=MD'RMR+BD'RAR+MD'RBR.
+\end{equation}
+The last two summands have combined rank at most $2\rank B$.
+The first term is implemented by cascading two copies of the feedback
+system for $M$, with only permutations and coordinate scalings between
+them. Its state count is at most $2s$. The combined equations are
+block triangular in the two sets of states: solve the first system,
+then the second. Unique solvability is preserved.
+
+A polynomial map is Zariski continuous, hence
+$F(\overline{\mathcal S})\subseteq\overline{F(\mathcal S)}$.
+Taking $\beta_0=\beta/2$ in Accepted input~\ref{in:robust},
+equation~\eqref{eq:robust-expand} places the Walsh matrix in the closure
+of systems with $2s$ states plus corrections of rank at most $\beta h$.
+The input gives $2s\ge ch\sqrt n$; take $c_0=c/2$.
+\end{proof}
+
+\begin{remark}
+This is an algebraic approximation statement, not an operator-norm
+or floating-point approximation claim. A sparse error may become dense
+under the products in~\eqref{eq:robust-expand}; no sparse-error extension
+is asserted.
+\end{remark}
+
+\section{Subset convolution with a square-root saving}
+\label{sec:subset}
+
+Define disjoint subset convolution by
+\begin{equation}\label{eq:subset}
+ (f*g)(S)=\sum_{A\subseteq S}f(A)g(S\setminus A).
+\end{equation}
+This is multiplication in the squarefree algebra
+\begin{equation}\label{eq:algebra}
+ A_n=\K[x_1,\ldots,x_n]/(x_1^2,\ldots,x_n^2),
+ \qquad x_S=\prod_{i\in S}x_i.
+\end{equation}
+The coefficient of $x_S$ in the product is precisely~\eqref{eq:subset}.
+
+\begin{theorem}[Rank-truncated subset multiplication]
+\label{thm:subset}
+For $0\le r\le n$, all coefficients $(f*g)(S)$ with $|S|\le r$ can
+be computed over every field by a division-free circuit of size
+\begin{equation}\label{eq:truncated-cost}
+ O_\eps\bigl(2^n(r+1)(n+1)^{1/2+\eps}\bigr).
+\end{equation}
+In particular full multiplication has size
+\begin{equation}\label{eq:main-cost}
+ \cost(n)=O_\eps\bigl(2^n(n+1)^{3/2+\eps}\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $0\le i\le r$ let $f_i(A)=f(A)$ if $|A|=i$, and zero otherwise;
+define $g_i$ similarly. Compute the $2(r+1)$ transforms
+$\widehat f_i=\Zt_n f_i$ and $\widehat g_i=\Zt_n g_i$.
+For every subset $S$, multiply the two rank-generating polynomials
+\[
+ F_S(t)=\sum_{i=0}^r\widehat f_i(S)t^i,\qquad
+ G_S(t)=\sum_{i=0}^r\widehat g_i(S)t^i
+\]
+and retain degrees through $r$. Write $h_k(S)=[t^k]F_S(t)G_S(t)$,
+and compute $u_k=\Mt_n h_k$ for $0\le k\le r$.
+
+Before inversion,
+\[
+ h_k(S)=\sum_{\substack{A,B\subseteq S\\|A|+|B|=k}}f(A)g(B).
+\]
+M\"obius inversion isolates the exact union:
+\begin{equation}\label{eq:exact-union}
+ u_k(S)=\sum_{\substack{A\cup B=S\\|A|+|B|=k}}f(A)g(B).
+\end{equation}
+Indeed, the coefficient of a fixed pair is
+$\sum_{A\cup B\subseteq T\subseteq S}(-1)^{|S\setminus T|}$.
+At $k=|S|$, the equality
+$|A|+|B|=|A\cup B|+|A\cap B|$ forces $A\cap B=\varnothing$.
+Thus $u_{|S|}(S)=(f*g)(S)$, proving correctness in every characteristic.
+
+There are $3(r+1)$ zeta/M\"obius transforms. By
+Theorem~\ref{thm:zeta}, their cost is bounded by~\eqref{eq:truncated-cost}.
+The $2^n$ univariate products cost
+\[
+ O_\eps\bigl(2^n(r+1)(1+\log_2(r+1))^{1/2+\eps}\bigr)
+\]
+by Accepted input~\ref{in:poly}. This is no larger than the transform
+budget. Forming rank layers and selecting outputs takes $O(2^n(r+1))$
+additional work.
+\end{proof}
+
+\begin{remark}[The saving is polynomial in $n$]
+For any fixed $0<\eps<1/2$,~\eqref{eq:main-cost} is asymptotically
+smaller than $n^2 2^n$ by a factor $n^{1/2-\eps}$. It does not reduce
+the exponential base below two. The input already contains $2N$ field
+values. We use ``for every fixed $\eps>0$'' rather than silently turning
+the statement into a uniform $n^{3/2+o(1)}$ running-time claim.
+\end{remark}
+
+\begin{proposition}[A transpose with no extra asymptotic cost]
+\label{prop:transpose}
+Fix a table $a$ and let $C_a(b)=a*b$. With
+$(\comp_n w)(S)=w([n]\setminus S)$,
+\begin{equation}\label{eq:transpose}
+                    C_a^{\mathsf T}=\comp_n C_a\comp_n.
+\end{equation}
+The transpose product therefore has the same arithmetic cost as subset
+convolution.
+\end{proposition}
+
+\begin{proof}
+The coefficient at $B$ on the left is
+$\sum_{T\subseteq[n]\setminus B}a(T)w(B\cup T)$.
+The right side evaluates $a*\comp_n w$ at $[n]\setminus B$, giving
+exactly that sum. Address complementation is a permutation.
+\end{proof}
+
+\subsection{Union and intersection convolution}
+
+Let $(f\vee g)(S)=\sum_{A\cup B=S}f(A)g(B)$, allowing overlap.
+Then $\Zt_n(f\vee g)=(\Zt_n f)(\Zt_n g)$ pointwise. Consequently
+union convolution uses two zeta transforms, pointwise multiplication,
+and a M\"obius transform. Intersection convolution follows by
+complementing all subset addresses.
+
+\begin{corollary}\label{cor:or}
+Union and intersection convolution have circuit size
+$O_\eps(2^n(n+1)^{1/2+\eps})$ over every field. In characteristic
+other than two their logarithmic arithmetic-circuit exponent is exactly
+$1/2$, uniformly under batching.
+\end{corollary}
+
+\begin{proof}
+Only the lower bound remains. Set $g(B)=1$ for every $B$. For fixed
+$A\subseteq S$, exactly $2^{|A|}$ subsets $B$ have $A\cup B=S$.
+Hence $(f\vee g)(S)=\sum_{A\subseteq S}2^{|A|}f(A)$.
+The diagonal factors are invertible in characteristic other than two,
+so zeta reduces to this specialization. Apply Theorem~\ref{thm:zeta}.
+\end{proof}
+
+\section{Partition calculus over every field}
+\label{sec:bell}
+
+Write $\Pi(S)$ for the set of unordered partitions of $S$ into
+nonempty blocks, and include the unique empty partition of $\varnothing$.
+For $f(\varnothing)=0$ define
+\begin{equation}\label{eq:bell}
+ \Bell(f)(S)=\sum_{\pi\in\Pi(S)}\prod_{B\in\pi}f(B).
+\end{equation}
+Thus $\Bell(f)(\varnothing)=1$. The term $f(S)$ occurs with coefficient
+one, and every other term uses proper subsets. Hence $\Bell$ is a
+polynomial bijection between zero-constant tables and constant-one tables,
+over every commutative ring. Denote its inverse by $\Conn$.
+
+Every $a\in A_n$ with $a(\varnothing)=1$ is a unit: its positive-degree
+part is nilpotent. Denote its subset-product inverse by $\Inv(a)$.
+
+\begin{theorem}[Division-free Bell calculus]
+\label{thm:bell}
+The three maps $\Bell$, $\Conn$, and $\Inv$ have division-free circuit
+size $O_\eps(2^n(n+1)^{3/2+\eps})$ over every field.
+Moreover, $\Conn(a)$ and $\Inv(a)$ can be computed jointly using
+exactly two smaller subset products at each recursive level.
+\end{theorem}
+
+\begin{proof}
+Split the last element and write $f=f^0+x_n f^1$, where both coefficient
+tables are indexed by $[n-1]$. In a partition containing $n$, the
+unique block containing $n$ has weight $f^1(T)$, while the complement
+is an arbitrary partition counted by $\Bell(f^0)$. Therefore
+\begin{equation}\label{eq:bell-rec}
+ \Bell(f)^0=\Bell(f^0),\qquad
+ \Bell(f)^1=f^1*\Bell(f^0).
+\end{equation}
+For a constant-one table $a=a^0+x_na^1$, recursively obtain
+$c^0=\Conn(a^0)$ and $h^0=\Inv(a^0)$. Set
+\begin{equation}\label{eq:joint-rec}
+             c^1=a^1*h^0,\qquad h^1=-h^0*c^1.
+\end{equation}
+Equation~\eqref{eq:bell-rec} gives $\Bell(c^0+x_nc^1)=a$.
+Multiplication in $A_n$, using $x_n^2=0$, gives
+$(a^0+x_na^1)(h^0+x_nh^1)=1$.
+The base cases are $\Bell(0)=1$, $\Conn(1)=0$, and $\Inv(1)=1$.
+
+For Bell there is one convolution in dimension $j$ for each
+$0\le j<n$; for the joint procedure there are two. Thus the work is
+\[
+ O\left(\sum_{j=0}^{n-1}\cost(j)+2^n\right)
+ =O_\eps(2^n(n+1)^{3/2+\eps}),
+\]
+because the powers of two sum geometrically. No division, factorial,
+or inverse of an input-dependent scalar occurs.
+\end{proof}
+
+\begin{proposition}[Additive weights become multiplicative units]
+\label{prop:bell-group}
+For zero-constant tables $f,g$ over any commutative ring,
+\[
+                  \Bell(f+g)=\Bell(f)*\Bell(g).
+\]
+Consequently, for any field scalar $q$, the operation
+$a^{[q]}=\Bell(q\Conn(a))$ on constant-one tables obeys
+$a^{[q+r]}=a^{[q]}*a^{[r]}$ and
+$(a^{[q]})^{[r]}=a^{[qr]}$.
+For nonnegative integer $q$, it agrees with the $q$-fold subset product.
+\end{proposition}
+
+\begin{proof}
+Expand the product over each partition block in~\eqref{eq:bell} for
+$f+g$. Assign each block its $f$-term or its $g$-term. The union of the
+$f$-blocks is a subset $A$, and the remaining blocks partition its
+complement. This gives exactly the subset product on the right.
+The assertions about $a^{[q]}$ follow from this identity and the
+inverse relation between $\Bell$ and $\Conn$.
+\end{proof}
+
+\begin{remark}[A genuine characteristic-two exception]
+If $\charac\K=2$ and $u(\varnothing)=0$, then $u^2=0$ in $A_n$:
+the cross terms vanish and every nonempty squarefree monomial has square
+zero. Therefore $(1+u)^{-1}=1+u$. The normalized unit-inverse map is
+the identity in characteristic two. Its upper bound above is valid but
+far from sharp there; its odd-characteristic lower bound cannot extend.
+\end{remark}
+
+\section{Whole partition profiles without an additional factor of \texorpdfstring{$n$}{n}}
+\label{sec:profiles}
+
+For $\phi=(\phi_0,\ldots,\phi_n)$ and $f(\varnothing)=0$, define
+\begin{equation}\label{eq:kernel}
+ E_\phi(f)(S)=\sum_{\pi\in\Pi(S)}
+                     \phi_{|\pi|}\prod_{B\in\pi}f(B).
+\end{equation}
+The coefficient $\phi_k$ specifies the weight for exactly $k$ blocks.
+For a further table $w$, define the aggregate profile
+\begin{equation}\label{eq:profile}
+ b_k(f,w)=\sum_{S\subseteq[n]}w(S)
+                 \sum_{\pi\in\Pi_k(S)}\prod_{B\in\pi}f(B),
+ \qquad 0\le k\le n.
+\end{equation}
+In particular $w=\mathbf1_{S=[n]}$ selects the profile of the full universe.
+
+\begin{theorem}[Kernel evaluation and complete profiles]
+\label{thm:profiles}
+Over every field, all coordinates of $E_\phi(f)$ can be computed in
+$O_\eps(2^n(n+1)^{3/2+\eps})$ arithmetic gates. The entire vector
+$(b_0(f,w),\ldots,b_n(f,w))$ has the same bound.
+Both constructions are division-free and require no factorial inverses.
+\end{theorem}
+
+\begin{proof}
+For $S\subseteq[j]$, keep only the necessary shifted kernels
+\[
+ E_{j,s}(S)=\sum_{\pi\in\Pi(S)}\phi_{s+|\pi|}
+                          \prod_{B\in\pi}f(B),
+ \qquad 0\le s\le n-j.
+\]
+At $j=0$ the table is the scalar $\phi_s$. Let $f_j^1(T)=f(T\cup\{j\})$
+for $T\subseteq[j-1]$. The unique block containing $j$ gives
+\begin{equation}\label{eq:shift-rec}
+ E_{j,s}^0=E_{j-1,s},\qquad
+ E_{j,s}^1=f_j^1*E_{j-1,s+1}.
+\end{equation}
+At level $j$, there are $n-j+1$ convolutions in dimension $j-1$.
+Putting $p=3/2+\eps$, the total convolution budget is at most a
+constant times
+\begin{align*}
+ \sum_{j=1}^n(n-j+1)2^{j-1}j^p
+ &\le 2^{n-1}(n+1)^p
+       \sum_{r=0}^{n-1}(r+1)2^{-r}\\
+ &\le 2^{n+1}(n+1)^p.
+\end{align*}
+The extra table additions and copies are also covered. This proves the
+kernel bound; computing each $\phi$ coordinate separately would have
+lost the crucial factor of $n$.
+
+For the profile, the linear map $\phi\mapsto E_\phi(f)$ has entries
+given by the inner partition sums in~\eqref{eq:profile}; the desired
+profile is its transpose applied to $w$. We transpose the recurrence
+explicitly. Begin with the adjoint table $w$ at $(j,s)=(n,0)$.
+At a reverse step, split the adjoint at node $(j,s)$ into its low and
+high halves $v^0,v^1$. Add $v^0$ to the adjoint at $(j-1,s)$ and add
+\begin{equation}\label{eq:profile-reverse}
+        C_{f_j^1}^{\mathsf T}(v^1)
+          =\comp_{j-1}C_{f_j^1}\comp_{j-1}(v^1)
+\end{equation}
+to the adjoint at $(j-1,s+1)$. Proposition~\ref{prop:transpose} makes
+each reverse step one subset convolution. At level zero the scalar
+adjoints are exactly $b_0,\ldots,b_n$. There are the same number of
+convolutions as in the forward recurrence, hence the same bound.
+This is a combinatorial transposition proof over the coefficient ring;
+it does not rely on dividing by $k!$ or on interpolation over a large field.
+\end{proof}
+
+\begin{remark}[Relation to established composition algorithms]
+The shifted recurrence and its transposition are the same structural
+construction as the set-power-series composition method of
+Elegia~\cite{elegia}. Formulating the coefficients as block-count
+weights makes the identity valid even when $n!$ vanishes in the field.
+The new complexity exponent follows from Theorem~\ref{thm:subset}.
+\end{remark}
+
+\section{Connected components, Potts sums, and full chromatic polynomials}
+\label{sec:graphs}
+
+\subsection{A division-free component compiler}
+
+Fix edge weights $w_e\in\K$. For every vertex subset $S$, set
+\begin{align}
+ a(S)&=\prod_{e\in E(G[S])}(1+w_e),\label{eq:all-subgraphs}\\
+ c(S)&=\sum_{\substack{A\subseteq E(G[S])\\(S,A)\text{ connected}}}
+                      \prod_{e\in A}w_e\quad(S\ne\varnothing),
+ \qquad c(\varnothing)=0.\label{eq:connected}
+\end{align}
+For a singleton, the empty edge set is connected and contributes one.
+
+\begin{lemma}[Connected-component identity]
+\label{lem:components}
+The tables in~\eqref{eq:all-subgraphs}--\eqref{eq:connected} satisfy
+$a=\Bell(c)$. For every supplied scalar $q$,
+\[
+              Z_{G[S]}(q,\mathbf w)=\Bell(qc)(S).
+\]
+For the full graph, the coefficient of $q^k$ in $Z_G$ equals
+$b_k(c,\mathbf1_{S=V})$.
+\end{lemma}
+
+\begin{proof}
+Expanding $a(S)$ chooses an arbitrary edge subset $A$ and gives it
+weight $\prod_{e\in A}w_e$. Its connected components partition $S$.
+Within each block $B$, the chosen edges form a connected spanning
+subgraph counted by $c(B)$; conversely such choices determine $A$
+uniquely, since no cross-block edge is selected. This proves $a=\Bell(c)$.
+Multiplying the weight of every component by $q$ proves the second
+identity, and collecting partitions by their number of blocks proves
+the coefficient statement. All are identities with integer coefficients.
+\end{proof}
+
+\begin{lemma}[Fast graph initialization]
+\label{lem:init}
+For a simple $n$-vertex graph, all values $a(S)$ can be constructed in
+$O(2^n+n^2)$ field operations, without division.
+\end{lemma}
+
+\begin{proof}
+Order vertices $1,\ldots,n$ and put $u_{iv}=1+w_{iv}$ on an edge and
+$u_{iv}=1$ otherwise. For each $v$, build
+\[
+ p_v(T)=\prod_{i\in T}u_{iv},\qquad T\subseteq[v-1],
+\]
+using $p_v(\varnothing)=1$ and one multiplication per nonempty subset
+after deleting, for example, its least element. The total table size is
+$\sum_{v=1}^n2^{v-1}=2^n-1$. For every nonempty $S$, with $v=\max S$,
+\[
+                  a(S)=a(S\setminus\{v\})p_v(S\setminus\{v\}).
+\]
+Build these layers in increasing $v$. Creating the edge-factor array
+costs $O(n^2)$, and the remaining field work is $O(2^n)$. Zero factors
+cause no problem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:headline}, parts (i) and (ii)]
+Construct $a$ using Lemma~\ref{lem:init}. Compute
+$c=\Conn(a)$ with Theorem~\ref{thm:bell}. Then
+Theorem~\ref{thm:profiles} with $w=\mathbf1_{S=V}$ gives every
+coefficient in (i), by Lemma~\ref{lem:components}. For (ii), compute
+$\Bell(qc)$ using one additional Bell transform. The initialization
+cost is dominated by the claimed bound.
+\end{proof}
+
+\subsection{The chromatic polynomial, including small characteristic}
+
+For every positive integer $q$, inclusion--exclusion over violated
+edge-coloring constraints gives
+\begin{equation}\label{eq:chromatic}
+       \chi_G(q)=\sum_{A\subseteq E}(-1)^{|A|}q^{k(V,A)}.
+\end{equation}
+To see this directly, begin with all $q^n$ vertex colorings. Requiring
+the endpoints of each edge in $A$ to have the same color permits
+exactly $q^{k(V,A)}$ colorings. Inclusion--exclusion leaves precisely
+the proper ones. Both sides of~\eqref{eq:chromatic} are polynomials
+over $\mathbb Z$; equality at every positive integer proves a polynomial
+identity, which may then be reduced to any field. Substituting $w_e=-1$
+in part (i) proves part (iii), even though $1+w_e=0$ on every edge.
+
+There is also a direct partition proof useful for implementation and
+attribution. Set $f(S)=1$ for a nonempty independent set and zero
+otherwise. Its full profile $b_k$ counts partitions into $k$ independent
+nonempty color classes. Thus
+\[
+                    \chi_G(q)=\sum_{k=0}^n b_k(q)_k,
+\qquad (q)_k=q(q-1)\cdots(q-k+1).
+\]
+The falling-factorial basis is monic and unitriangular in every
+characteristic. Successively multiply by $q-k$ and accumulate to obtain
+all monomial coefficients in $O(n^2)$ extra field operations. This is
+the whole-polynomial application already described at the classical
+$O(n^2 2^n)$ complexity in~\cite{elegia}; our faster convolution gives
+the displayed improvement.
+
+\begin{example}
+For the four-cycle, the algorithm returns the ascending coefficient list
+\[
+                    (0,-3,6,-4,1),
+\]
+that is, $\chi_{C_4}(q)=q^4-4q^3+6q^2-3q$.
+The same formal coefficient computation over $\mathbb F_2$ gives
+$(0,1,0,0,1)$; over $\mathbb F_3$ it gives $(0,0,0,2,1)$.
+These are coefficient statements, not interpolation from the few
+available field points.
+\end{example}
+
+\subsection{Hypergraphs and component-dependent weights}
+
+The argument extends to an explicitly supplied hypergraph with $m$
+nonempty hyperedges. A selected hyperedge connects all of its incident
+vertices; singleton edges are allowed. Put
+\[
+ h(T)=\prod_{e:\,e=T}(1+w_e),\qquad
+ a(S)=\prod_{T\subseteq S}h(T).
+\]
+Initialize $h$ in $O(m+2^n)$ field operations and use the ordinary
+multiplicative subset transform to obtain $a$ in $O(n2^n)$ more.
+The unique component decomposition again gives $a=\Bell(c)$.
+
+\begin{corollary}[Explicit hypergraphs]
+\label{cor:hyper}
+The entire component-count polynomial of a weighted hypergraph, and all
+its induced-subhypergraph evaluations at one scalar $q$, have arithmetic
+circuit size
+\[
+                O_\eps\bigl(m+2^n(n+1)^{3/2+\eps}\bigr)
+\]
+over every field. This is a field-operation bound; reading an incidence
+encoding additionally costs its actual bit length.
+\end{corollary}
+
+More generally, given a table $\lambda(S)$ of arbitrary component
+weights, $\Bell(\lambda c)(S)$ counts selected-edge configurations with
+the factor $\lambda(B)$ for every component $B$. Thus one may forbid
+particular component sizes, distinguish marked vertices, or attach
+an arbitrary supplied weight to each vertex block within the same
+arithmetic bound. A profile weight $\phi_k$ can simultaneously impose
+a condition on the total number of components via $E_\phi(\lambda c)$.
+
+\section{Lower bounds for nonlinear subset operations}
+\label{sec:nonlinear}
+
+The upper exponent $3/2$ need not be optimal. Nevertheless the accepted
+Fourier obstruction transfers to several nonlinear maps and rules out
+linear-size formal circuits for them in characteristic other than two.
+
+\begin{lemma}[First-order circuit extraction]
+\label{lem:jacobian}
+If a polynomial map has a division-free arithmetic circuit of size $s$,
+then its derivative at any prescribed point has a weighted binary
+linear circuit of at most $s$ gates, with constants determined by the
+point and circuit. The conclusion holds over every field and for
+arbitrary nonlinear intermediate values.
+\end{lemma}
+
+\begin{proof}
+Substitute $a+th$ and keep coefficients through degree one in $t$.
+For multiplication the tangent value is
+$u(a)\,Dv_a[h]+v(a)\,Du_a[h]$; addition and subtraction propagate
+the tangent values linearly. All base values are constants in this
+linear circuit. This is formal coefficient extraction, not an analytic
+differentiability argument.
+\end{proof}
+
+\begin{theorem}[Batched nonlinear lower bounds]
+\label{thm:nonlinear}
+Suppose $\charac\K\ne2$. For every $J\ge1$, any division-free
+formal arithmetic circuit computing $J$ independent instances of
+disjoint subset convolution, Bell transformation, inverse Bell
+transformation, or normalized unit inversion has
+$\Omega(J2^n\sqrt n)$ gates for sufficiently large $n$, uniformly in $J$.
+\end{theorem}
+
+\begin{proof}
+For subset convolution, specialize the second operand to the all-ones
+table. Then $(f*\mathbf1)(S)=\sum_{A\subseteq S}f(A)=\Zt_n f(S)$.
+The zeta lower bound applies directly.
+
+For Bell, choose a base table $a$ with $a(\{i\})=1$ and all other
+entries zero. Its Bell transform is the all-ones table $b$. For a
+tangent $h$ with $h(\varnothing)=0$, distinguish the one differentiated
+partition block. All remaining blocks must be singletons, so
+\begin{equation}\label{eq:bell-derivative}
+          D\Bell_a[h](S)=\sum_{\varnothing\ne B\subseteq S}h(B).
+\end{equation}
+This is zeta on the nonempty coordinates. The omitted empty input
+coordinate can be restored by adding one fresh input to every output,
+using $O(2^n)$ gates per instance. Lemma~\ref{lem:jacobian} and
+Theorem~\ref{thm:zeta} give the lower bound.
+
+For inverse Bell, differentiating $\Conn\circ\Bell=\mathrm{id}$
+shows that $D\Conn_b$ is M\"obius on the nonempty-coordinate
+subspace. Its missing empty column can be restored by adding
+$(-1)^{|S|}h(\varnothing)$ at each output, again $O(2^n)$ work.
+
+For normalized unit inversion, choose the constant-one element
+\[
+                    a=\prod_{i=1}^n(1-x_i/2)\in A_n.
+\]
+Formal differentiation of $aa^{-1}=1$ gives
+$D\Inv_a[h]=-a^{-2}h$. Since $x_i^2=0$,
+\[
+                    a^{-2}=\prod_i(1+x_i).
+\]
+Multiplication by this element is zeta. Restricting to zero-constant
+tangents and restoring the missing column gives the same lower bound.
+
+For $J$ instances, take these base points independently in every block.
+The extracted derivative is the direct sum of the indicated maps even
+if the original gates mix instances. Column restoration costs $O(J2^n)$,
+which is absorbed in $\Omega(J2^n\sqrt n)$ as $n$ grows.
+\end{proof}
+
+\begin{remark}
+These lower bounds count additions and multiplications together; they
+are not bilinear-rank lower bounds. No lower bound for the graph-specific
+chromatic or component-polynomial algorithm is inferred from them.
+\end{remark}
+
+\section{Algorithms, checks, and reproducibility}
+\label{sec:verification}
+
+The archive contains a reference module, two independent finite
+checkers, a focused checker for the delivered implementation, provenance,
+and a proof audit. The module's subset product uses classical butterfly
+zeta/M\"obius transforms and quadratic short polynomial products. It
+checks the algebraic interfaces and recurrences with exact arithmetic.
+Substituting the accepted source primitives yields the proved circuit
+bound. The delivered implementation does not claim that asymptotic
+performance and is not a benchmark of the upstream theorem.
+
+The independent histogram checker compares reverse profiles with
+canonical enumeration of unordered partitions, compares weighted
+component coefficients with explicit edge-subset enumeration, and checks
+the whole chromatic polynomials of $K_1,\ldots,K_6$. The independent
+graph checker compares every induced-subgraph evaluation and connected
+weight against edge-subset enumeration, including negative weights and
+characteristics two, three, five, and seven. Their recorded reports are
+included verbatim except for delivery filenames. The focused checker
+also verifies the ranked-product interface, truncation, transposition,
+the characteristic-two inversion collapse, and hypergraph cases.
+
+These finite tests can detect coding errors and missing signs; they do
+not prove an asymptotic lower bound or validate the accepted source.
+The mathematical proofs in the preceding sections supply the general
+deductions. No Lean or Rocq kernel verification is claimed.
+
+\subsection{High-level pseudocode}
+
+Here \texttt{Multiply} denotes the division-free subset-product circuit
+of Theorem~\ref{thm:subset}, and concatenation uses the last bit.
+
+\begin{lstlisting}
+Bell(f):                         # f[empty] = 0
+    if dimension(f) == 0: return [1]
+    split f = (f0, f1)
+    b0 = Bell(f0)
+    return concatenate(b0, Multiply(f1, b0))
+
+ConnectedAndInverse(a):           # a[empty] = 1
+    if dimension(a) == 0: return ([0], [1])
+    split a = (a0, a1)
+    (c0, h0) = ConnectedAndInverse(a0)
+    c1 = Multiply(a1, h0)
+    h1 = -Multiply(h0, c1)
+    return (concatenate(c0,c1), concatenate(h0,h1))
+
+TransposeMultiply(a, w):
+    return reverse(Multiply(a, reverse(w)))
+
+ComponentPolynomial(G, edge_weights):
+    a[S] = product of (1+w_e) over edges inside S
+    c = ConnectedAndInverse(a).first
+    return ReverseProfile(c, weight supported at the full set)
+\end{lstlisting}
+
+\subsection{What the result leaves unresolved}
+
+The endpoint $O(N\sqrt{\log N})$ upper bound for zeta is not obtained.
+For disjoint subset multiplication, we leave a full logarithmic-exponent
+gap between $1/2$ and $3/2$. We do not claim a practical crossover,
+a reduction in the base $2$ of the vertex-exponential bound, a matching
+graph-polynomial lower bound, uniform bit complexity, or numerical
+stability. These distinctions are essential: field arithmetic can hide
+large integer outputs and expensive coefficient construction, and the
+source theorem is used at its actual circuit boundary.
+
+\appendix
+\section{Dependency and attribution ledger}
+
+\begin{longtable}{@{}p{0.31\textwidth}p{0.61\textwidth}@{}}
+\toprule
+Conclusion & Exact dependency and new step\\
+\midrule
+\endhead
+Zeta/M\"obius upper & Imported tensor-Toeplitz bound; substitute the two-by-two triangular factors.\\[4pt]
+Sharp batched transform lower & Imported batched Walsh bound; new transfer via $H=LDL^{\mathsf T}$ and linearization.\\[4pt]
+Robust zeta lower & Imported robust Walsh bound; polynomial map $A\mapsto AD'RAR$, doubled state count and doubled rank budget.\\[4pt]
+Faster disjoint convolution & Classical ranked-convolution construction~\cite{bhkk}; substitute fast zeta/M\"obius and univariate multiplication.\\[4pt]
+Bell and inverse calculus & Established last-variable construction~\cite{elegia,hitonanode}; characteristic-free recurrences; geometric cost transfer.\\[4pt]
+Full profiles & Established shifted composition and transposition~\cite{elegia}; explicit complement identity and fast convolution give new exponent.\\[4pt]
+Component polynomials & Established connected-component decomposition~\cite{tutte}; fast profile extraction and zero-safe initialization.\\[4pt]
+Full chromatic polynomial & Existing composition/profile route~\cite{elegia}; the new claim is the stronger arithmetic bound.\\[4pt]
+Nonlinear lower bounds & Batched zeta lower; specialization and explicit Jacobians of Bell, inverse Bell, and unit inverse.\\
+\bottomrule
+\end{longtable}
+
+Only Accepted inputs~\ref{in:toeplitz} and~\ref{in:poly} are needed
+for the algorithmic upper bounds. Accepted input~\ref{in:walsh} is
+needed for the matching transform and nonlinear lower bounds.
+Accepted input~\ref{in:robust} is needed only for
+Theorem~\ref{thm:robust-zeta}. No ETH, GRH, matrix-multiplication exponent,
+or unproved new lemma is added to this dependency boundary.
+
+\begin{thebibliography}{9}
+
+\bibitem{catalog}
+Vladimir Reshetnikov, \emph{ProveIt theorem catalog},
+\texttt{docs/theorems}, pinned commit \texttt{84212edfe024}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/84212edfe024cdd2fc755feff6429e866edf877b/docs/theorems}{Pinned catalog},
+including its \texttt{web} subdirectory. Inspected December 1, 2026
+(client date).
+
+\bibitem{fourier}
+OpenAI, \emph{The logarithmic exponent of finite Fourier transforms},
+November 24, 2026, pinned commit \texttt{3344da59991e}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026}{Primary source directory}.
+Inputs: \texttt{build/grids.tex}, labels \texttt{up:grid} and
+\texttt{thm:conv}; \texttt{build/intro.tex}, labels \texttt{thm:main}
+and \texttt{bch:uniform-robust}. Catalog item 379.4.
+
+\bibitem{bhkk}
+A. Bj\"orklund, T. Husfeldt, P. Kaski, and M. Koivisto,
+\emph{Fourier meets M\"obius: fast subset convolution},
+STOC 2007, pp.~67--74; preprint
+\href{https://arxiv.org/abs/cs/0611101}{arXiv:cs/0611101}.
+
+\bibitem{stoian}
+M. Stoian, \emph{Did Fourier Really Meet M\"obius? Fast Subset
+Convolution via FFT}, 2024,
+\href{https://arxiv.org/abs/2404.18522}{arXiv:2404.18522}.
+
+\bibitem{elegia}
+Elegia, \emph{Optimal Algorithm on Polynomial Composite Set Power
+Series}, original author account accompanying a China Team Selection
+2021 report,
+\href{https://codeforces.com/blog/entry/92183}{Codeforces entry 92183}.
+Contains the last-variable exponential/composition recurrence, geometric
+cost sum, transposition, and whole chromatic-polynomial application.
+
+\bibitem{tutte}
+A. Bj\"orklund, T. Husfeldt, P. Kaski, and M. Koivisto,
+\emph{Computing the Tutte polynomial in vertex-exponential time},
+\href{https://arxiv.org/abs/0711.2585}{arXiv:0711.2585}, version 4,
+April 14, 2008.
+
+\bibitem{hitonanode}
+Hitonanode, \emph{Set power series implementation},
+\href{https://github.com/hitonanode/cplib-cpp/blob/master/set_power_series/subset_convolution.hpp}{Primary source file}.
+Primary implementation illustrating the known subset exponential and
+logarithm recurrences; consulted for attribution, not used as an assumed
+complexity theorem.
+
+\bibitem{brand}
+C. Brand, R. Curticapean, B. Li, and K. Pratt,
+\emph{Faster Convolutions: Yates and Strassen Revisited},
+\href{https://arxiv.org/abs/2505.22410}{arXiv:2505.22410}, 2025.
+Related product-domain convolution work inspected in the novelty review.
+
+\end{thebibliography}
+\end{document}

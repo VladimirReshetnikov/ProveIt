@@ -1,0 +1,1102 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem*{inputA}{Input A}
+\newtheorem*{inputB}{Input B}
+\newtheorem*{inputC}{Input C}
+\newtheorem*{inputD}{Input D}
+\newtheorem*{inputE}{Input E}
+\newtheorem*{inputF}{Input F}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{remarks}{Remarks}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Ql}{\Q_\ell}
+\newcommand{\kbar}{\bar k}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\cl}{\mathrm{cl}}
+\newcommand{\Gal}{\mathrm{Gal}}
+\newcommand{\vol}{\mathrm{vol}}
+\newcommand{\Isom}{\mathrm{Isom}}
+\newcommand{\confdim}{\mathrm{confdim}_{\mathrm{AR}}}
+\newcommand{\Lob}{\Lambda}
+\newcommand{\cE}{\mathcal E}
+
+\title[Six cross-field consequences]{Six cross-field consequences of the ProveIt theorem catalog\\[2pt]
+\normalsize Ground states, planar boundaries, hyperbolic volumes, Tate classes,\\ bosonic capacities and free group factors}
+\date{1 December 2026}
+
+\begin{document}
+\begin{abstract}
+The ProveIt theorem catalog records several hundred recently claimed theorems.
+Each source manuscript lists the consequences that are natural inside its own
+subject. This note collects six consequences that cross a subject boundary and
+that neither the catalog nor the 170 research packages built on it state.
+Assuming the catalogued inputs, we show:
+(1) the two-dimensional disordered Ising ferromagnet has exactly two ground
+states, and its domain walls leave every fixed window;
+(2) the Kapovich--Kleiner conjecture on hyperbolic groups with Sierpi\'nski
+carpet boundary, Wall's problem for hyperbolic three-dimensional Poincar\'e
+duality groups, the toral relative Cannon conjecture, and Ha\"issinsky's
+planar-boundary conjecture for groups without $2$-torsion;
+(3) the first hyperbolic $3$-manifolds of provably irrational volume, among
+them the Whitehead link and Borromean rings complements and infinitely many
+commensurability classes of closed manifolds;
+(4) the Tate conjecture, in every codimension, for abelian varieties with
+complex multiplication over number fields;
+(5) the classical capacity region of the pure-loss bosonic broadcast channel
+and the trade-off capacity regions of the pure-loss channel;
+(6) $L(G*H)\cong L(\F_2)$ for all nontrivial countable amenable groups with
+$|G|+|H|\ge5$, in particular $L(\mathrm{PSL}_2(\Z))\cong L(\F_2)$, and
+universality of $L(\F_2)$ for subfactor standard invariants.
+Each deduction is short: one catalogued theorem, one or two published
+theorems that were waiting for it, and a few lines of glue, which we write
+out. For (1) the argument is self-contained.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+\subsection*{Status of the results}
+Everything here is conditional. The inputs are theorems \emph{claimed} in
+manuscripts of the repository \texttt{openai/math}, as transcribed in the
+directory \texttt{docs/theorems/web} of the ProveIt repository (snapshot of
+1 December 2026). The catalog itself says that these manuscripts have not been
+independently reviewed, and we have not reviewed them either. We use each input
+as a black box, exactly as stated, and we say which statement we use. What we
+add is the deductions. They are complete, and they use only published
+mathematics besides the inputs.
+
+The published theorems we use as bridges were checked against their sources
+for this note; where we cite a numbered statement of a preprint, the number is
+that of the arXiv version named in the bibliography.
+
+\subsection*{The six transfers}
+Table~\ref{tab:summary} lists, for each section, the catalogued input, the
+published bridge, and the problem that the combination settles.
+
+\begin{table}[h]
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.6cm}p{3.6cm}p{4.3cm}p{5.6cm}@{}}
+\toprule
+\S & Input (catalog family) & Bridge & Consequence\\
+\midrule
+\ref{sec:ferro} & No bigeodesics in planar first-passage percolation (212) &
+Newman's duality between domain walls and geodesics (proved in full below) &
+Exactly two ground states for the planar disordered ferromagnet; walls avoid
+every window; zero-temperature limits\\
+\ref{sec:cannon} & Cannon's conjecture (246) &
+Bestvina--Mess; Kapovich--Kleiner; Groves--Manning--Sisto; Ha\"issinsky &
+Hyperbolic $\mathrm{PD}(3)$ groups are $3$-manifold groups; carpet conjecture;
+toral relative Cannon; planar boundaries without $2$-torsion\\
+\ref{sec:volume} & Irrationality of Catalan's constant (005) &
+Humbert and Borel volume formulas; Thurston's octahedral decompositions &
+First irrational hyperbolic $3$-manifold volumes\\
+\ref{sec:tate} & Hodge conjecture for CM abelian varieties (032) &
+Pohlmann; Deligne &
+Tate conjecture for CM abelian varieties over number fields\\
+\ref{sec:bosonic} & Entropy photon-number inequality (273) &
+Guha--Shapiro--Erkmen; Wilde--Hayden--Guha &
+Capacity region of the bosonic broadcast channel; trade-off regions\\
+\ref{sec:free} & $L(\F_2)\cong L(\F_3)$ (287) &
+Dykema; Popa--Shlyakhtenko; Guionnet--Shlyakhtenko &
+$L(\mathrm{PSL}_2(\Z))\cong L(\F_2)$; universality of $L(\F_2)$ for subfactors\\
+\bottomrule
+\end{tabular}
+\caption{Inputs, bridges and consequences.}\label{tab:summary}
+\end{table}
+
+\subsection*{Novelty}
+We searched the catalog (all statement files under \texttt{web/}) and the 170
+research packages (all \texttt{.tex} and \texttt{.md} files under
+\texttt{packages/}) for each consequence and found none of them. The source
+manuscript of family 212 does not mention ground states or ferromagnets; that
+of family 246 mentions neither Poincar\'e duality groups nor carpet groups nor
+the relative conjecture; that of family 005 does not mention volumes; that of
+family 032 derives the Tate conjecture over \emph{finite} fields (through
+Milne) but says nothing over number fields; that of family 273 records the
+constrained minimum-output-entropy bound but no capacity theorem; that of
+family 287 records the isomorphism of all interpolated free group factors and
+the failure of invariance of free entropy dimension, but none of the
+consequences in \S\ref{sec:free}.
+
+The novelty is in the identification. The bridges are other people's theorems,
+and several of them were proved precisely in order to make these implications
+available; we cite them at each use. Section~\ref{sec:scope} lists implications
+that we examined and that do \emph{not} follow, or that are already recorded.
+
+\subsection*{Verification material}
+The directory \texttt{verify/} contains three scripts and their recorded
+outputs. They enumerate small disordered Ising systems exhaustively and
+simulate larger ones (\S\ref{sec:ferro}), check the volume identities
+numerically (\S\ref{sec:volume}), and check the convexity lemma and the
+capacity formulas (\S\ref{sec:bosonic}). They are sanity checks, not parts of
+any proof.
+
+\section{The planar disordered ferromagnet}\label{sec:ferro}
+
+\subsection{Setting and results}
+Let $\mathcal E$ be the set of nearest-neighbour edges of $\Z^2$, and let
+$J=(J_e)_{e\in\mathcal E}$ be independent random variables with a common law
+$G$ on $[0,\infty)$. The \emph{disordered Ising ferromagnet} with couplings $J$
+has the formal Hamiltonian $H(\sigma)=-\sum_{\{x,y\}\in\mathcal E}J_{xy}\sigma_x\sigma_y$
+on configurations $\sigma\in\{-1,+1\}^{\Z^2}$. For a finite set $A\subset\Z^2$
+let $\partial A$ be the set of edges with exactly one endpoint in $A$, let
+$\sigma^A$ be $\sigma$ with the spins in $A$ reversed, and put
+\[
+\Delta_A(\sigma)=H(\sigma^A)-H(\sigma)=2\sum_{\{x,y\}\in\partial A}J_{xy}\,\sigma_x\sigma_y ,
+\]
+a finite sum. A configuration is a \emph{ground state} if
+$\Delta_A(\sigma)\ge0$ for every finite $A$. The two constant configurations
+are always ground states. Whether there are others is a well-known problem,
+discussed in Newman's monograph \cite[Ch.~1]{Ne97} and by Wehr \cite{We97}; in
+two dimensions the expected answer is no, and by an observation of Newman the
+question is equivalent to the absence of bigeodesics in first-passage
+percolation \cite[Props.~1.1--1.2]{Ne97}, \cite[\S2.3]{DH17}.
+
+\begin{inputA}[{\cite[Theorem \texttt{thm:main}]{C212}}]
+Let the edges of $\Z^2$ carry independent weights $t_e$ with common law $G$ on
+$[0,\infty)$. Suppose $G$ has no atoms and
+$\E[\min\{X_1,X_2,X_3,X_4\}^2]<\infty$ for independent $X_i$ with law $G$.
+Then, with probability one, there is no sequence $(v_i)_{i\in\Z}$ of pairwise
+distinct vertices, consecutive ones adjacent, with
+$\sum_{k=i}^{j-1}t_{\{v_k,v_{k+1}\}}=T(v_i,v_j)$ for all $i<j$, where $T$ is the
+first-passage metric.
+\end{inputA}
+
+Such a sequence is called a \emph{bigeodesic}. Throughout this section $G$
+satisfies the two hypotheses of Input~A. They hold for every atomless law with
+finite second moment, and for atomless laws with $G((t,\infty))\le Ct^{-\alpha}$,
+$\alpha>1/2$.
+
+\begin{theorem}[Two ground states]\label{thm:two}
+Assume Input~A. Almost surely, the only ground states of the disordered Ising
+ferromagnet on $\Z^2$ with couplings $J$ are $\sigma\equiv+1$ and
+$\sigma\equiv-1$.
+\end{theorem}
+
+The proof is Lemma~\ref{lem:wall} below. We also record two consequences that
+are phrased in finite volume and at positive temperature, since these are the
+forms in which the question is usually asked.
+
+\subsection{Domain walls are bigeodesics}
+Write $(\Z^2)^*=\Z^2+(\tfrac12,\tfrac12)$ for the dual lattice. Each edge
+$e\in\mathcal E$ crosses exactly one dual edge $e^*$, and $e\mapsto e^*$ is a
+bijection onto the nearest-neighbour edges of $(\Z^2)^*$. Give $e^*$ the weight
+$t_{e^*}=J_e$. The dual lattice with these weights is a copy of the model in
+Input~A. For a configuration $\sigma$ let
+\[
+\Gamma(\sigma)=\{e^*:\ e=\{x,y\}\in\mathcal E,\ \sigma_x\ne\sigma_y\}
+\]
+be its set of \emph{domain walls}.
+
+\begin{lemma}[Newman]\label{lem:wall}
+Fix couplings with $J_e>0$ for all $e$. If $\sigma$ is a non-constant ground
+state, then $\Gamma(\sigma)$ contains a bigeodesic of the dual lattice for the
+weights $t$.
+\end{lemma}
+
+\begin{proof}
+Since $\Z^2$ is connected and $\sigma$ is not constant, $\Gamma=\Gamma(\sigma)$
+is not empty.
+
+\emph{Step 1: even degrees.} A dual vertex is the centre of a unit square with
+corners $x_1,x_2,x_3,x_4$ in cyclic order, and its four dual edges cross the
+four sides. The number of sides $\{x_i,x_{i+1}\}$ with
+$\sigma_{x_i}\ne\sigma_{x_{i+1}}$ is even. So every dual vertex has degree $0$,
+$2$ or $4$ in $\Gamma$.
+
+\emph{Step 2: finite even subgraphs are boundaries.} Let $D$ be a finite
+non-empty set of dual edges in which every dual vertex has even degree. Then
+$D=\{e^*:e\in\partial A\}$ for a finite non-empty $A\subset\Z^2$. Indeed, $D$ is
+an edge-disjoint union of simple cycles $C_1,\dots,C_m$. Let $A_k$ be the set
+of points of $\Z^2$ enclosed by $C_k$; it is finite and non-empty, and an edge
+$e$ crosses $C_k$ exactly when $e\in\partial A_k$. The map
+$A\mapsto\partial A$ is additive modulo~$2$, because $e=\{x,y\}\in\partial A$
+means $1_A(x)+1_A(y)\equiv1$. Hence $A=A_1\triangle\cdots\triangle A_m$ has
+$\{e^*:e\in\partial A\}=C_1\triangle\cdots\triangle C_m=D$.
+
+\emph{Step 3: an energy identity.} For finite $A$ and
+$D=\{e^*:e\in\partial A\}$,
+\begin{equation}\label{eq:energy}
+\tfrac12\Delta_A(\sigma)=\sum_{e^*\in D\setminus\Gamma}J_e-\sum_{e^*\in D\cap\Gamma}J_e ,
+\end{equation}
+because $\sigma_x\sigma_y=-1$ exactly on the edges with $e^*\in\Gamma$.
+
+\emph{Step 4: no cycles.} If $\Gamma$ contained a simple cycle $C$, Step~2
+with $D=C\subset\Gamma$ and \eqref{eq:energy} would give
+$\tfrac12\Delta_A(\sigma)=-\sum_{e^*\in C}J_e<0$, contradicting the ground
+state property.
+
+\emph{Step 5: a bi-infinite path.} Start from an edge of $\Gamma$ and extend it
+in both directions inside $\Gamma$, never reusing an edge. By Step~1 the
+extension never stops, and by Step~4 it never returns to a vertex already
+visited. This gives pairwise distinct dual vertices $(v_i)_{i\in\Z}$ with
+$\{v_i,v_{i+1}\}\in\Gamma$.
+
+\emph{Step 6: the path is a bigeodesic.} Suppose that for some $i<j$ there is
+a dual path $\gamma$ from $v_i$ to $v_j$ with $t(\gamma)<t(\pi)$, where $\pi$ is
+the segment $v_i,\dots,v_j$ and $t(\cdot)$ is the sum of the weights. Removing
+loops does not increase $t(\gamma)$, so we may take $\gamma$ self-avoiding. Let
+$P$ and $Q$ be the edge sets of $\pi$ and $\gamma$ and $D=P\triangle Q$. Then
+$D\neq\emptyset$, and all degrees in $D$ are even, since $P$ and $Q$ have odd
+degree exactly at $v_i$ and $v_j$. Take $A$ from Step~2. Because
+$P\subset\Gamma$ we have $D\cap\Gamma\supseteq P\setminus Q$ and
+$D\setminus\Gamma\subseteq Q\setminus P$, so \eqref{eq:energy} gives
+\[
+\tfrac12\Delta_A(\sigma)\le t(Q\setminus P)-t(P\setminus Q)=t(\gamma)-t(\pi)<0,
+\]
+a contradiction. Hence $t(\pi)=T(v_i,v_j)$ for all $i<j$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}]
+Since $G$ has no atom at $0$ and $\mathcal E$ is countable, almost surely
+$J_e>0$ for all $e$. By Input~A applied to the dual lattice, almost surely
+there is no bigeodesic. On the intersection of these two events
+Lemma~\ref{lem:wall} shows that every ground state is constant.
+\end{proof}
+
+For completeness we record the converse, which shows that
+Theorem~\ref{thm:two} is equivalent to Input~A and not merely implied by it.
+
+\begin{proposition}[Newman]\label{prop:converse}
+Fix couplings with $J_e>0$. If the dual lattice has a bigeodesic
+$\pi=(v_i)_{i\in\Z}$, then there is a non-constant ground state whose set of
+domain walls is exactly $\pi$.
+\end{proposition}
+
+\begin{proof}
+Every dual vertex has degree $0$ or $2$ in the edge set $P$ of $\pi$. Fix
+$x_0\in\Z^2$ and let $\sigma_x=(-1)^{c(x)}$, where $c(x)$ is the number of edges
+$e$ with $e^*\in P$ on a nearest-neighbour path from $x_0$ to $x$. The parity
+of $c(x)$ does not depend on the path, because the cycle space of $\Z^2$ is
+generated by unit squares and each unit square has an even number of sides
+whose dual edge is in $P$. By construction $\Gamma(\sigma)=P$. Let $A$ be
+finite and $D=\{e^*:e\in\partial A\}$, decomposed into edge-disjoint simple
+cycles. For one such cycle $C$ meeting $P$, let $a$ and $b$ be the first and the
+last vertex of $\pi$ on $C$. Both arcs of $C$ from $a$ to $b$ cost at least
+$T(a,b)=t(\pi[a,b])$, and $C\cap P\subset\pi[a,b]$, so
+$t(C\setminus P)=t(C)-t(C\cap P)\ge 2t(\pi[a,b])-t(\pi[a,b])\ge t(C\cap P)$.
+Summing over the cycles and using \eqref{eq:energy} gives
+$\Delta_A(\sigma)\ge0$.
+\end{proof}
+
+\subsection{Finite volume: walls avoid every window}
+For a finite $\Lambda\subset\Z^2$ and a boundary condition
+$\eta\in\{-1,+1\}^{\Z^2\setminus\Lambda}$, a \emph{finite-volume ground state} is
+a configuration $\sigma$ that agrees with $\eta$ off $\Lambda$ and minimises
+$-\sum J_{xy}\sigma_x\sigma_y$, the sum being over the edges that meet
+$\Lambda$. Put $B_R=\{-R,\dots,R\}^2$.
+
+\begin{theorem}[Domain walls leave every window]\label{thm:window}
+Assume Input~A. Almost surely the following holds: for every finite
+$W\subset\Z^2$ there is $R=R(J,W)<\infty$ such that, for every finite
+$\Lambda\supseteq B_R$ and every boundary condition $\eta$, every finite-volume
+ground state in $\Lambda$ with boundary condition $\eta$ is constant on $W$.
+\end{theorem}
+
+\begin{proof}
+Work on the almost sure event of Theorem~\ref{thm:two}, and suppose the claim
+fails for some finite $W$. Then for each $n$ there are $\Lambda_n\supseteq B_n$, $\eta_n$ and a
+finite-volume ground state $\sigma_n$ that is not constant on $W$. By
+compactness of $\{-1,+1\}^{\Z^2}$ a subsequence converges pointwise to some
+$\sigma$, and $\sigma$ is not constant on $W$. Let $A$ be finite. For large $n$
+the set $A$ and its neighbours lie in $B_n\subseteq\Lambda_n$ and $\sigma_n$
+agrees with $\sigma$ there. The configuration $\sigma_n^A$ still agrees with
+$\eta_n$ off $\Lambda_n$, and its finite-volume energy exceeds that of $\sigma_n$
+by $\Delta_A(\sigma_n)$, so $\Delta_A(\sigma_n)\ge0$ by minimality. Since $\Delta_A$ depends only on the spins in $A$ and its
+neighbours, $\Delta_A(\sigma)\ge0$. Thus $\sigma$ is a non-constant ground
+state, which contradicts Theorem~\ref{thm:two}.
+\end{proof}
+
+For the Dobrushin boundary condition ($+$ above a horizontal line, $-$ below)
+the finite-volume ground state is almost surely unique and its domain wall is
+the minimal-weight dual path joining the two boundary defects.
+Theorem~\ref{thm:window} says that this wall is eventually disjoint from any
+fixed window, uniformly over the shape of the volume. The script
+\texttt{verify/ground\_state\_duality.py} confirms the wall--geodesic identity
+by exhaustive enumeration of $4\times4$ boxes and illustrates the escape of the
+wall on boxes of side up to $256$, where the observed transversal displacement
+is close to $0.48\,n^{2/3}$.
+
+\subsection{Zero-temperature limits}
+For fixed couplings and $\beta>0$ let $\mathcal G_\beta(J)$ be the set of
+infinite-volume Gibbs measures (in the DLR sense) for $\beta H$.
+
+\begin{theorem}[Zero-temperature limits]\label{thm:zero}
+Assume Input~A. Almost surely the following holds. If $\beta_n\to\infty$ and
+$\mu_n\in\mathcal G_{\beta_n}(J)$, then every weak limit point of $(\mu_n)$ is
+of the form $\alpha\delta_{+}+(1-\alpha)\delta_{-}$ with $\alpha\in[0,1]$, where
+$\delta_\pm$ are the point masses at the constant configurations. The same
+holds for finite-volume Gibbs measures in volumes $\Lambda_n\uparrow\Z^2$ with
+arbitrary boundary conditions.
+\end{theorem}
+
+\begin{proof}
+Fix a finite $A$ and $\varepsilon>0$, and let
+$S=\{\sigma:\Delta_A(\sigma)\le-\varepsilon\}$, a cylinder event. Let $\mu$ be a
+Gibbs measure at inverse temperature $\beta$. Conditionally on the spins
+outside $A$, the weight of a configuration $\xi$ on $A$ is proportional to
+$e^{-\beta H_A(\xi)}$, where $H_A$ collects the terms that involve $A$. The
+global flip $\xi\mapsto-\xi$ of $A$ is an involution, and for $\sigma\in S$ the
+weight of $\sigma$ is at most $e^{-\beta\varepsilon}$ times the weight of
+$\sigma^A$. Hence $\mu(S)\le e^{-\beta\varepsilon}$. If $\mu_{n_k}\to\mu$ weakly,
+then $\mu(S)=\lim_k\mu_{n_k}(S)=0$ because $S$ is open and closed. Taking the
+union over $\varepsilon=1/m$ and over the countably many finite $A$ shows that
+$\mu$ is carried by the set of ground states, and Theorem~\ref{thm:two}
+applies. In finite volume the same estimate holds as soon as
+$A\subset\Lambda_n$.
+\end{proof}
+
+\begin{remarks}
+(i) The statements concern ground states. They do not say that every Gibbs
+measure at low positive temperature is a mixture of two pure phases.
+
+(ii) The argument is special to the Ising ferromagnet on $\Z^2$. With signed
+couplings (spin glasses) domain walls are not geodesics. For the disordered
+Potts ferromagnet with $q\ge3$ colours domain walls may branch, a ground state
+corresponds to a locally minimal network, and the two-point comparison in
+Step~6 gives no information; see \S\ref{sec:scope}.
+\end{remarks}
+
+\section{Hyperbolic groups with planar boundary}\label{sec:cannon}
+
+\begin{inputB}[{\cite[Theorem \texttt{thm:main}, Corollary \texttt{cor:torsion-free}]{C246}}]
+Let $G$ be a hyperbolic group with $\partial G$ homeomorphic to $S^2$. There
+is a homomorphism $\rho\colon G\to\Isom(\HH^3)$ with finite kernel whose
+action on $\HH^3$ is proper and cocompact. If $G$ is torsion-free, then $G$
+is the fundamental group of a closed hyperbolic $3$-manifold.
+\end{inputB}
+
+A \emph{Kleinian group} is a discrete subgroup of $\Isom(\HH^3)$; it is
+\emph{convex-cocompact} if it acts cocompactly on the convex hull of its limit
+set. Several conjectures in the literature are known to follow from Cannon's
+conjecture, sometimes in a ``virtual'' form. We begin with that form.
+
+\begin{lemma}[Virtual form]\label{lem:virtual}
+Assume Input~B. Every hyperbolic group $G$ with $\partial G\cong S^2$ has a
+finite-index subgroup isomorphic to the fundamental group of a closed
+hyperbolic $3$-manifold.
+\end{lemma}
+
+\begin{proof}
+Let $F=\ker\rho$ and $\Gamma=\rho(G)$, a uniform lattice. By Selberg's lemma
+$\Gamma$ has a torsion-free subgroup $\Gamma_0$ of finite index. By Kahn and
+Markovic \cite{KM12}, $\Gamma_0$ contains quasiconvex surface subgroups whose
+limit sets are quasicircles arbitrarily close to any given round circle, so
+any two distinct points of $S^2$ are separated by the limit set of one of
+them. Their preimages in $G$ are quasiconvex codimension-one subgroups with the
+same limit sets in $\partial G=S^2$. By the boundary criterion of Bergeron and
+Wise \cite{BW12}, $G$ acts properly and cocompactly on a $\mathrm{CAT}(0)$ cube
+complex, and by Agol's theorem \cite[Thm.~1.1]{Ag13} $G$ is virtually special;
+in particular $G$ has a torsion-free subgroup $G_1$ of finite index. Then
+$G_1\cap F=1$, so $\rho$ maps $G_1$ isomorphically onto a torsion-free uniform
+lattice.
+\end{proof}
+
+\subsection{Poincar\'e duality groups}
+A group $G$ is a $\mathrm{PD}(3)$ group if it is of type $\mathrm{FP}$ and
+$H^i(G;\Z G)$ is $\Z$ for $i=3$ and zero otherwise. Wall asked whether every
+finitely presented $\mathrm{PD}(n)$ group is the fundamental group of a closed
+aspherical $n$-manifold \cite{Wa79}; for $n=3$ this is open, and Cannon's
+conjecture is its hyperbolic case \cite[\S9]{AFW15}.
+
+\begin{theorem}[Hyperbolic $\mathrm{PD}(3)$ groups]\label{thm:pd3}
+Assume Input~B. For a torsion-free hyperbolic group $G$ the following are
+equivalent:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $G$ is a $\mathrm{PD}(3)$ group;
+\item $\partial G$ is homeomorphic to $S^2$;
+\item $G$ is the fundamental group of a closed hyperbolic $3$-manifold.
+\end{enumerate}
+In particular every hyperbolic $\mathrm{PD}(3)$ group is the fundamental group
+of a closed aspherical $3$-manifold, which is unique up to isometry.
+\end{theorem}
+
+\begin{proof}
+(iii)$\Rightarrow$(i) holds for every closed aspherical manifold.
+(i)$\Rightarrow$(ii) is due to Bestvina and Mess \cite[Cor.~1.3]{BM91}: the
+boundary of a hyperbolic $\mathrm{PD}(n)$ group is a homology manifold with the
+\v{C}ech cohomology of $S^{n-1}$, and for $n=3$ it is a $2$-sphere.
+(ii)$\Rightarrow$(iii) is Input~B. A $\mathrm{PD}(3)$ group has finite
+cohomological dimension and is therefore torsion-free, which gives the last
+sentence together with Mostow rigidity.
+\end{proof}
+
+\subsection{Sierpi\'nski carpet boundaries}
+Kapovich and Kleiner proved that the boundary of a hyperbolic group which has
+one-dimensional boundary and does not split over a virtually cyclic group is a
+circle, a Sierpi\'nski carpet or a Menger curve, and conjectured that carpet
+groups are Kleinian \cite{KK00}.
+
+\begin{theorem}[Kapovich--Kleiner conjecture]\label{thm:carpet}
+Assume Input~B. Let $G$ be a hyperbolic group whose boundary is homeomorphic to
+the Sierpi\'nski carpet. Then $G$ acts properly discontinuously, cocompactly
+and isometrically on a convex subset of $\HH^3$ with non-empty totally
+geodesic boundary.
+\end{theorem}
+
+\begin{proof}
+Kapovich and Kleiner showed that this statement follows from Cannon's
+conjecture \cite[Thm.~5 and Cor.~13]{KK00}; see also \cite[\S1]{Ha15} and
+\cite[\S1]{GMS19}. The idea is that the stabilisers of the peripheral circles
+of $\partial G$ are finitely many conjugacy classes of quasiconvex virtually
+Fuchsian subgroups, and that the double of $G$ along them is a hyperbolic group
+with boundary $S^2$ in which $G$ is quasiconvex. Input~B applies to the double.
+The doubling involution is realised by an isometry, whose fixed planes bound a
+convex set on which $G$ acts cocompactly.
+\end{proof}
+
+\subsection{The toral relative Cannon conjecture}
+For a relatively hyperbolic pair $(G,\mathcal P)$ let $\partial(G,\mathcal P)$
+be its Bowditch boundary. Tshishiku and Walsh proved that
+$\partial(G,\mathcal P)\cong S^2$ if and only if $(G,\mathcal P)$ is a
+$\mathrm{PD}(3)$ pair \cite{TW20}.
+
+\begin{theorem}[Relative Cannon conjecture, toral case]\label{thm:relative}
+Assume Input~B. Let $(G,\mathcal P)$ be a relatively hyperbolic pair with
+$\partial(G,\mathcal P)\cong S^2$ and all elements of $\mathcal P$ free abelian.
+Then $G$ is Kleinian.
+\end{theorem}
+
+\begin{proof}
+This is \cite[Conjecture~1.3]{GMS19}. Groves, Manning and Sisto prove that it
+follows from the Cannon conjecture in its virtual form
+\cite[Cor.~1.4]{GMS19}. Roughly, they show that sufficiently long Dehn
+fillings of $(G,\mathcal P)$ are hyperbolic groups with boundary $S^2$, and
+recover $G$ from the resulting Kleinian fillings. The virtual form of Cannon's
+conjecture is Lemma~\ref{lem:virtual}.
+\end{proof}
+
+\subsection{Planar boundaries}
+Ha\"issinsky conjectured that every hyperbolic group whose boundary is planar,
+that is, homeomorphic to a subset of $S^2$, is virtually a convex-cocompact
+Kleinian group \cite[Conjecture~1.6]{Ha15}.
+
+\begin{theorem}[Planar boundaries without $2$-torsion]\label{thm:planar}
+Assume Input~B. Let $G$ be a non-elementary hyperbolic group with planar
+boundary and without elements of order two. Then $G$ has a finite-index
+subgroup isomorphic to a convex-cocompact Kleinian group.
+\end{theorem}
+
+\begin{proof}
+If $\partial G\cong S^2$ this is Lemma~\ref{lem:virtual}. Otherwise, by
+\cite[Theorem~1.13]{Ha15}, it suffices to show that every quasiconvex subgroup
+$H\le G$ with Sierpi\'nski carpet boundary has Ahlfors-regular conformal
+dimension $\confdim(H)<2$. (If there is no such subgroup the condition is
+empty.) By Theorem~\ref{thm:carpet}, $H$ acts geometrically on a convex set
+$C\subset\HH^3$ through a convex-cocompact Kleinian group $\Gamma_H$ whose limit
+set $\Lambda$ is not all of $S^2$. The boundary of $H$ with a visual metric is
+quasisymmetric to $\Lambda$ with the chordal metric. By Sullivan \cite{Su84},
+$\Lambda$ is Ahlfors regular of dimension equal to the critical exponent
+$\delta(\Gamma_H)$, and $\delta(\Gamma_H)<2$ because $\Lambda\neq S^2$. Hence
+$\confdim(H)\le\delta(\Gamma_H)<2$.
+\end{proof}
+
+\begin{remarks}
+(i) Theorems~\ref{thm:pd3}--\ref{thm:planar} settle, respectively, Wall's
+problem for hyperbolic groups in dimension three, the Kapovich--Kleiner
+conjecture, Conjecture~1.3 of \cite{GMS19}, and Conjecture~1.6 of \cite{Ha15}
+for groups without $2$-torsion. Ha\"issinsky notes that Cannon's conjecture does
+not by itself give his Theorems~1.9, 1.10 and~1.13; the proof above uses his
+Theorem~1.13, not a reduction of it to Cannon's conjecture.
+
+(ii) The hyperbolic groups in Theorems~\ref{thm:pd3}, \ref{thm:carpet}
+and~\ref{thm:planar} are virtually compact special by the work of Wise and
+Agol \cite{Ag13} on convex-cocompact Kleinian groups; hence they are
+residually finite and linear over $\Z$.
+\end{remarks}
+
+\section{Irrational hyperbolic volumes}\label{sec:volume}
+
+\begin{inputC}[{\cite[Theorem \texttt{thm:main}]{C005}}]
+Catalan's constant $G=\sum_{j\ge0}(-1)^j/(2j+1)^2=L(2,\chi_{-4})$ is irrational.
+\end{inputC}
+
+By Mostow rigidity the volume of a finite-volume hyperbolic $3$-manifold is a
+topological invariant. Volumes are values of the Lobachevsky function
+$\Lob(\theta)=-\int_0^\theta\log|2\sin t|\,dt$ at algebraic arguments, and for
+arithmetic manifolds they are rational multiples of values
+$|\Delta_k|^{3/2}\zeta_k(2)/(4\pi^2)^{[k:\Q]-1}$. As far as we know, no value of
+either kind had been proved irrational, so that no hyperbolic $3$-manifold was
+known to have irrational volume (and none rational volume).
+
+\begin{theorem}[Irrational volumes]\label{thm:volume}
+Assume Input~C.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item The regular ideal octahedron in $\HH^3$ has volume $4G$. Every
+hyperbolic $3$-manifold that decomposes into $m$ regular ideal octahedra has
+volume $4mG$, which is irrational. Examples are the Whitehead link complement
+($4G$), the $(-2,3,8)$ pretzel link complement ($4G$) and the Borromean rings
+complement ($8G$).
+\item Let $\Gamma$ be an arithmetic Kleinian group whose invariant trace field
+is $\Q(i)$. Then $\vol(\HH^3/\Gamma)\in\Q^\times\cdot G$; in particular it is
+irrational. For example $\vol(\HH^3/\mathrm{PSL}_2(\Z[i]))=G/3$.
+\item There are infinitely many commensurability classes of closed
+orientable hyperbolic $3$-manifolds all of whose members have irrational
+volume.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) The regular ideal octahedron has volume $8\Lob(\pi/4)$
+\cite[\S7.2]{Th79}, and the Fourier series
+$\Lob(\theta)=\tfrac12\sum_{n\ge1}\sin(2n\theta)/n^2$ gives
+$\Lob(\pi/4)=\tfrac12\sum_{j\ge0}(-1)^j/(2j+1)^2=G/2$. The three examples
+decompose into one, one and two regular ideal octahedra
+\cite[\S\S3.3--3.4]{Th79}, \cite{Ag10}.
+
+(b) Let $A$ be the invariant quaternion algebra of $\Gamma$, a quaternion
+algebra over $k=\Q(i)$, and let $\mathcal O$ be a maximal order of $A$. By
+definition of arithmeticity $\Gamma$ is commensurable, up to conjugation, with
+the image $P\rho(\mathcal O^1)$ of the group of elements of reduced norm one,
+so the two covolumes have rational ratio. Borel's formula
+\cite[Theorem~11.1.3]{MR03} for a field with one complex place reads
+\[
+\mathrm{covol}\,P\rho(\mathcal O^1)
+=\frac{|\Delta_k|^{3/2}\,\zeta_k(2)\,\prod_{\mathfrak p\mid\Delta(A)}(N\mathfrak p-1)}{(4\pi^2)^{[k:\Q]-1}} .
+\]
+For $k=\Q(i)$ we have $|\Delta_k|^{3/2}=8$ and
+$\zeta_k(2)=\zeta(2)L(2,\chi_{-4})=\pi^2G/6$, so the covolume is
+$\tfrac13G\prod_{\mathfrak p\mid\Delta(A)}(N\mathfrak p-1)$. For
+$A=M_2(\Q(i))$ and $\mathcal O=M_2(\Z[i])$ this is Humbert's value $G/3$.
+
+(c) Quaternion algebras over $\Q(i)$ are classified by their ramification sets,
+the finite sets of primes of $\Z[i]$ of even cardinality. Arithmetic Kleinian
+groups with non-isomorphic invariant quaternion algebras are not commensurable,
+and the groups attached to a division algebra are cocompact
+\cite[Ch.~8]{MR03}. Each such group has a torsion-free subgroup of finite
+index contained in $\mathrm{PSL}_2(\C)$ by Selberg's lemma. So each non-empty
+ramification set gives a commensurability class of closed orientable
+hyperbolic $3$-manifolds, and by (b) every manifold in it has volume in
+$\Q^\times G$.
+\end{proof}
+
+\begin{remarks}
+(i) Equivalent formulations of Input~C in this language: $\Lob(\pi/4)=G/2$ and
+the Bloch--Wigner dilogarithm value $D(i)=G$ are irrational.
+
+(ii) The theorem gives no information on ratios of volumes. Thurston's
+question whether hyperbolic volumes are not all rationally related, and
+Milnor's conjecture on the rational independence of Lobachevsky values, are
+untouched, as is the irrationality of the volume
+$2.0298\ldots=6\Lob(\pi/3)$ of the figure-eight knot complement, which involves
+$L(2,\chi_{-3})$.
+
+(iii) The script \texttt{verify/hyperbolic\_volumes.py} checks
+$8\Lob(\pi/4)=4G$, $\zeta_{\Q(i)}(2)=\pi^2G/6$ and the values $G/3$, $4G$, $8G$
+numerically, and tabulates Borel's formula for some ramification sets.
+\end{remarks}
+
+\section{The Tate conjecture for CM abelian varieties over number fields}\label{sec:tate}
+
+\begin{inputD}[{\cite[Theorem \texttt{thm:cm}]{C032}}]
+Let $A$ be a complex abelian variety of CM type. For every $r\ge0$ the cycle
+class map $\CH^r(A)_\Q\to H^{2r}(A,\Q)\cap H^{r,r}(A)$ is surjective.
+\end{inputD}
+
+The source manuscript derives from this, through theorems of Milne, the Tate
+conjecture for all abelian varieties over \emph{finite} fields. In
+characteristic zero the corresponding step is older: Pohlmann proved in 1968
+that for abelian varieties of CM type the Hodge and Tate conjectures are
+equivalent \cite{Po68}.
+
+Let $k$ be a number field with algebraic closure $\kbar$ and
+$G_k=\Gal(\kbar/k)$. For a smooth projective variety $X$ over $k$, a prime
+$\ell$ and $r\ge0$, the Tate conjecture $T^r(X/k,\ell)$ asserts that
+\[
+\cl\colon\CH^r(X)\otimes\Ql\longrightarrow H^{2r}_{\mathrm{et}}(X_{\kbar},\Ql(r))^{G_k}
+\]
+is surjective.
+
+\begin{theorem}[Tate conjecture for CM abelian varieties]\label{thm:tate}
+Assume Input~D. Let $A$ be an abelian variety over a number field $k$ such that
+$A_{\kbar}$ is of CM type. Then $T^r(A/k,\ell)$ holds for every $r\ge0$ and
+every prime $\ell$. The same is true over every finite extension of $k$ and
+for every power of $A$.
+\end{theorem}
+
+\begin{proof}
+Fix an embedding $\kbar\subset\C$ and write
+$V=H^{2r}_{\mathrm{et}}(A_{\kbar},\Ql(r))=H^{2r}(A(\C),\Q)(r)\otimes\Ql$. Let
+$B^r\subset H^{2r}(A(\C),\Q)(r)$ be the space of Hodge classes and
+$T=\bigcup_{k'}V^{G_{k'}}$, the union over the finite extensions $k'$ of $k$ in
+$\kbar$.
+
+\emph{Step 1: $T=B^r\otimes\Ql$.} By Deligne's theorem Hodge classes on abelian
+varieties are absolutely Hodge, so each element of $B^r$ is fixed by an open
+subgroup of $G_k$ \cite[Thm.~2.11 and Prop.~2.9]{De82}; thus
+$B^r\otimes\Ql\subset T$. Conversely, for $A$ of CM type the Mumford--Tate
+conjecture holds: after a finite extension of $k$, the image of Galois in
+$\mathrm{GL}(H^1_{\mathrm{et}}(A_{\kbar},\Ql))$ is an open subgroup of the
+$\Ql$-points of the Mumford--Tate torus of $A$ \cite{Po68}. The classes in
+$V$ fixed by an open subgroup of the Galois image are fixed by its Zariski
+closure, hence by the Mumford--Tate group, and the invariants of the
+Mumford--Tate group in $H^{2r}(A(\C),\Q)(r)$ are exactly $B^r$. Taking
+invariants commutes with the extension of scalars to $\Ql$, so
+$T\subset B^r\otimes\Ql$.
+
+\emph{Step 2: Hodge classes are classes of cycles defined over $\kbar$.} By
+Input~D, $B^r$ is spanned by classes of subvarieties $Z\subset A_\C$. Such a
+$Z$ is defined over a finitely generated extension of $\kbar$, so it is a
+fibre of a flat family $\mathcal Z\subset A_{\kbar}\times S$ over a smooth
+connected $\kbar$-variety $S$. The class of the fibre $\mathcal Z_s$ in
+$H^{2r}(A(\C),\Q)$ is locally constant in $s\in S(\C)$, hence constant, and
+$S(\kbar)\ne\emptyset$. So $\cl(Z)=\cl(\mathcal Z_s)$ for a cycle defined over
+$\kbar$, hence over a finite extension of $k$.
+
+\emph{Step 3: descent.} Let $x\in V^{G_k}$. By Steps~1 and~2,
+$x=\sum_ia_i\cl(Z_i)$ with $a_i\in\Ql$ and cycles $Z_i$ defined over a finite
+Galois extension $L/k$. Averaging over $\Gal(L/k)$ gives
+$x=\sum_ia_i\,\cl\bigl([L:k]^{-1}\sum_{\tau}\tau Z_i\bigr)$, and
+$\sum_\tau\tau Z_i$ is a cycle on $A$ defined over $k$.
+
+Finite extensions and powers are covered because the hypothesis is stable
+under both.
+\end{proof}
+
+\begin{corollary}[Varieties dominated by CM abelian varieties]\label{cor:cmtype}
+Assume Input~D. Let $X$ be a smooth projective variety over a number field
+$k$. Suppose there are a finite extension $k'/k$, an abelian variety $B$ over
+$k'$ with $B_{\kbar}$ of CM type, and algebraic correspondences
+$\alpha\in\CH^*(X_{k'}\times B)_\Q$, $\beta\in\CH^*(B\times X_{k'})_\Q$ such that
+$\beta_*\circ\alpha_*$ is the identity on $H^*_{\mathrm{et}}(X_{\kbar},\Ql)$.
+Then $T^r(X/k,\ell)$ holds for all $r$. This applies to products of curves
+whose Jacobians are of CM type, and to Fermat hypersurfaces
+$x_0^m+\dots+x_{n+1}^m=0$ of every degree and dimension.
+\end{corollary}
+
+\begin{proof}
+A Tate class $x$ on $X$ over $k$ is a Tate class over $k'$, and the components
+of $\alpha_*x$ are Tate classes on $B$ over $k'$, because correspondences
+defined over $k'$ commute with $G_{k'}$. By Theorem~\ref{thm:tate} they are
+algebraic, so $x=\beta_*\alpha_*x$ is algebraic over $k'$. Enlarging $k'$ we
+may assume it Galois over $k$, and averaging as in Step~3 gives a cycle over
+$k$. Correspondences of mixed codimension are allowed, so Tate twists cause no
+difficulty. For a curve $C$
+the motive of $C$ is a direct summand of that of its Jacobian. For Fermat
+hypersurfaces the inductive structure of Shioda and Katsura \cite{SK79}
+exhibits their motives, through algebraic correspondences, as direct summands
+of motives of products of Fermat curves of the same degree up to Tate twists,
+and the Jacobians of Fermat curves are of CM type; compare \cite{Sh79}.
+\end{proof}
+
+\begin{remarks}
+(i) For a CM abelian variety the Galois representation $V$ is semisimple and
+potentially abelian. By Brauer induction its $L$-function is a product of
+integral powers of Hecke $L$-functions of unitary characters, which neither
+vanish nor have poles at $s=1$ unless the character is trivial. Since CM
+abelian varieties have potentially good reduction everywhere, the bad Euler
+factors do not affect the order at $s=1$. Hence
+$-\mathrm{ord}_{s=r+1}L(H^{2r}(A),s)=\dim V^{G_k}$, and with
+Theorem~\ref{thm:tate} this equals the rank of the group of codimension-$r$
+cycles on $A$ modulo homological equivalence. This is the second half of
+Tate's conjecture for $A$.
+
+(ii) Theorem~\ref{thm:tate} does not extend to abelian varieties without
+complex multiplication by this argument; Step~1 uses the Mumford--Tate
+conjecture and Step~2 uses Input~D.
+\end{remarks}
+
+\section{Bosonic broadcast and trade-off capacities}\label{sec:bosonic}
+
+Let $g(x)=(x+1)\log(x+1)-x\log x$ for $x>0$ and $g(0)=0$; this is the entropy
+of a thermal state with mean photon number $x$. The function $g$ is an
+increasing concave bijection of $[0,\infty)$. For $0\le\eta\le1$ let
+$\cE_{\eta}$ be the one-mode pure-loss channel with transmissivity $\eta$: the
+input mode $a$ is mixed with a vacuum mode $e$ and the output mode is
+$\sqrt\eta\,a+\sqrt{1-\eta}\,e$.
+
+\begin{inputE}[{\cite[Theorem \texttt{thm:epni}, Corollary \texttt{cor:thermal-attenuator}]{C273}}]
+Let $n\ge1$ and $0\le\eta\le1$. Every state $\rho$ on $n$ modes with finite
+mean photon number satisfies
+\[
+\frac1nS\bigl(\cE_{\eta}^{\otimes n}(\rho)\bigr)\ \ge\ g\Bigl(\eta\,g^{-1}\bigl(S(\rho)/n\bigr)\Bigr).
+\]
+\end{inputE}
+
+This is the case $N_B=0$ of the corollary in the source, which treats thermal
+environments as well. It is the statement that Guha, Shapiro and Erkmen called
+\emph{Strong Conjecture~2} \cite[App.~A]{GSE07}; they showed that it follows
+from the entropy photon-number inequality \cite{GES08}, which the source proves
+for all finite numbers of modes.
+
+\subsection{The broadcast channel}
+In the pure-loss bosonic broadcast channel Alice controls a mode $a$; Bob
+receives $b=\sqrt\eta\,a+\sqrt{1-\eta}\,e$ and Charlie receives
+$c=\sqrt{1-\eta}\,a-\sqrt\eta\,e$, where $e$ is in the vacuum state. A code for
+$n$ uses encodes a pair of independent uniform messages into an $n$-mode state
+whose mean photon number, averaged over the messages, is at most $n\bar N$;
+Bob and Charlie decode their respective messages with arbitrary measurements.
+The capacity region is the closure of the set of rate pairs $(R_B,R_C)$
+achievable with vanishing error probability.
+
+\begin{theorem}[Capacity region of the bosonic broadcast channel]\label{thm:broadcast}
+Assume Input~E. For $\tfrac12\le\eta\le1$ and $\bar N>0$ the capacity region
+of the pure-loss bosonic broadcast channel is
+\[
+\mathcal R=\bigcup_{0\le\beta\le1}\Bigl\{(R_B,R_C):\ 0\le R_B\le g(\eta\beta\bar N),\ \
+0\le R_C\le g\bigl((1-\eta)\bar N\bigr)-g\bigl((1-\eta)\beta\bar N\bigr)\Bigr\}.
+\]
+For $\eta<\tfrac12$ the same holds with the roles of Bob and Charlie exchanged.
+\end{theorem}
+
+Guha, Shapiro and Erkmen proved that $\mathcal R$ is achievable with
+coherent-state encoding, and that it is the capacity region if Strong
+Conjecture~2 holds \cite[\S IV]{GSE07}. So Theorem~\ref{thm:broadcast} follows
+from Input~E. We repeat the converse, since it shows exactly how the input
+enters.
+
+\begin{lemma}\label{lem:convex}
+For $0\le\eta\le1$ the function $f_\eta(x)=g(\eta\,g^{-1}(x))$ is increasing and
+convex on $[0,\infty)$.
+\end{lemma}
+
+\begin{proof}
+With $k=g^{-1}(x)$ and $g'(k)=\log(1+1/k)$ we have
+$f_\eta'(x)=\eta g'(\eta k)/g'(k)=:h(k)>0$. Since $k$ increases with $x$ it
+suffices that $h$ is non-decreasing. Now
+$\frac{d}{dk}\log h(k)=\frac1k\bigl(\varphi(\eta k)-\varphi(k)\bigr)$ with
+$\varphi(k)=kg''(k)/g'(k)=-1/u(k)$ and $u(k)=(k+1)\log(1+1/k)$. Because
+$u'(k)=\log(1+1/k)-1/k<0$, $u$ is decreasing, so $\varphi$ is decreasing and
+$\varphi(\eta k)\ge\varphi(k)$.
+\end{proof}
+
+\begin{proof}[Proof of the converse in Theorem~\ref{thm:broadcast}]
+Let $\eta\ge\tfrac12$ and put $\eta''=(1-\eta)/\eta\in[0,1]$. Charlie's channel
+from Alice is a pure-loss channel of transmissivity $1-\eta=\eta''\eta$ up to a
+fixed phase, so for every input the marginal state of Charlie is
+$\cE_{\eta''}^{\otimes n}$ applied to the marginal state of Bob, up to a
+product unitary. The channel is therefore degraded, and by the converse for
+degraded quantum broadcast channels \cite{YHD11}, as applied in
+\cite[\S IV]{GSE07}, a code of rates $(R_B,R_C)$ with error $\varepsilon_n\to0$
+yields a probability vector $(p_i)$ and $n$-mode input states $\rho^i$ with
+outputs $\rho^i_B,\rho^i_C$ and averages $\rho_B,\rho_C$ such that
+\[
+n(R_B-\varepsilon_n')\le\sum_ip_iS(\rho^i_B),\qquad
+n(R_C-\varepsilon_n')\le S(\rho_C)-\sum_ip_iS(\rho^i_C),
+\]
+with $\varepsilon_n'\to0$. A state on $n$ modes with total mean photon number
+$E$ has entropy at most $ng(E/n)$. With the photon number constraint and the
+concavity of $g$ this gives $S(\rho_C)\le ng((1-\eta)\bar N)$ and
+$\sum_ip_iS(\rho^i_B)\le ng(\eta\bar N)$, so there is $\beta\in[0,1]$ with
+$\sum_ip_iS(\rho^i_B)=ng(\eta\beta\bar N)$. Each $\rho^i_B$ has finite mean photon
+number, so Input~E applies to it with transmissivity $\eta''$, and by
+Lemma~\ref{lem:convex} and Jensen's inequality
+\[
+\sum_ip_iS(\rho^i_C)\ \ge\ n\sum_ip_if_{\eta''}\bigl(S(\rho^i_B)/n\bigr)
+\ \ge\ nf_{\eta''}\bigl(g(\eta\beta\bar N)\bigr)=ng\bigl((1-\eta)\beta\bar N\bigr).
+\]
+Hence $R_B\le g(\eta\beta\bar N)+\varepsilon_n'$ and
+$R_C\le g((1-\eta)\bar N)-g((1-\eta)\beta\bar N)+\varepsilon_n'$, and letting
+$n\to\infty$ gives $(R_B,R_C)\in\mathcal R$.
+\end{proof}
+
+\subsection{Trade-off regions}
+Wilde, Hayden and Guha determined achievable regions for two triple trade-offs
+over the pure-loss channel $\cE_\eta$ with mean photon number $N_S$ per use
+\cite{WHG12a,WHG12b}. For classical communication ($C$), quantum
+communication ($Q$) and entanglement consumption or generation ($E$) the
+region is the union over $\lambda\in[0,1]$ of
+\begin{align*}
+C+2Q&\le g(\lambda N_S)+g(\eta N_S)-g\bigl((1-\eta)\lambda N_S\bigr),\\
+Q+E&\le g(\eta\lambda N_S)-g\bigl((1-\eta)\lambda N_S\bigr),\\
+C+Q+E&\le g(\eta N_S)-g\bigl((1-\eta)\lambda N_S\bigr),
+\end{align*}
+and for public classical ($R$), private classical ($P$) and secret-key ($S$)
+rates it is the union over $\lambda\in[0,1]$ of
+\begin{align*}
+R+P&\le g(\eta N_S),\\
+P+S&\le g(\eta\lambda N_S)-g\bigl((1-\eta)\lambda N_S\bigr),\\
+R+P+S&\le g(\eta N_S)-g\bigl((1-\eta)\lambda N_S\bigr).
+\end{align*}
+
+\begin{theorem}[Trade-off capacity regions]\label{thm:tradeoff}
+Assume Input~E. For $\eta\ge\tfrac12$ the two regions above are the full
+trade-off capacity regions of the pure-loss bosonic channel.
+\end{theorem}
+
+\begin{proof}
+The converses in \cite[Sec.~III]{WHG12b} are complete except for one
+ingredient, which the authors identify as Strong Conjecture~2 of \cite{GSE07}
+applied to $n$ uses of the channel and of its complementary channel. Both are
+pure-loss channels, of transmissivities $\eta$ and $1-\eta$, and the states to
+which the conjecture is applied have finite mean photon number. So both
+applications are instances of Input~E.
+\end{proof}
+
+\begin{remark}
+The script \texttt{verify/bosonic\_capacity.py} checks Lemma~\ref{lem:convex}
+on a grid, tests the converse inequality on random thermal ensembles, and
+tabulates the boundary of $\mathcal R$ for $\eta=0.8$, $\bar N=5$, where the
+region exceeds time-sharing by up to $0.14$ nats per use.
+\end{remark}
+
+\section{Free group factors}\label{sec:free}
+
+\begin{inputF}[{\cite[Theorem \texttt{thm:main}, Corollary \texttt{cor:all-interpolated}]{C287}}]
+$L(\F_2)\cong L(\F_3)$. Consequently the interpolated free group factors
+$L(\F_r)$, $1<r\le\infty$, are all isomorphic.
+\end{inputF}
+
+The interpolated factors were introduced by Dykema and R\u{a}dulescu so that
+free products and compressions of free group factors could be computed. Many
+theorems identify a von Neumann algebra as ``$L(\F_r)$ for some explicit $r$''
+or as $L(\F_\infty)$. With Input~F each of them identifies it as $L(\F_2)$.
+
+\begin{theorem}\label{thm:free}
+Assume Input~F.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item Let $G$ and $H$ be countable amenable groups with $|G|\ge2$ and
+$|H|\ge3$. Then $L(G*H)\cong L(\F_2)$. In particular
+$L(\mathrm{PSL}_2(\Z))\cong L(\F_2)$, and $L(\Z/2*\Z/q)\cong L(\F_2)$ for every
+Hecke group, $q\ge3$.
+\item More generally, let $A$ and $B$ be finite hyperfinite von Neumann
+algebras with faithful normal tracial states, $\dim A\ge2$ and $\dim B\ge3$.
+Then the free product $A*B$ is isomorphic to $L(\F_2)\oplus D$ with $D$
+finite-dimensional, possibly zero.
+\item Every standard invariant of a finite-index subfactor (standard
+$\lambda$-lattice, subfactor planar algebra) is the standard invariant of a
+subfactor $N\subset M$ with $N\cong M\cong L(\F_2)$.
+\item For every $n\ge2$ there is $q_0(n)>0$ such that the $q$-Gaussian
+algebras $\Gamma_q(\R^n)$ with $|q|<q_0(n)$ are isomorphic to $L(\F_2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a), (b): Dykema proved that the free product of two such algebras is the
+direct sum of a finite-dimensional algebra and an interpolated free group
+factor, and that for amenable groups $L(G*H)$ is an
+interpolated free group factor $L(\F_r)$ with $r=2-1/|G|-1/|H|$, where
+$1/\infty=0$ \cite{Dy93}. Under the hypothesis of (a), $r\ge7/6>1$. For
+$\mathrm{PSL}_2(\Z)\cong\Z/2*\Z/3$ one gets $r=7/6$.
+
+(c): Popa and Shlyakhtenko proved that every standard lattice is realised as
+the system of higher relative commutants of a subfactor
+$P_{-1}\subset P_0$ with both factors isomorphic to $L(\F_\infty)$ \cite{PS03}.
+
+(d): Guionnet and Shlyakhtenko proved
+$\Gamma_q(\R^n)\cong L(\F_n)$ for $|q|$ small depending on $n$ \cite{GS14}.
+
+In each case Input~F replaces the factor by $L(\F_2)$.
+\end{proof}
+
+\begin{remarks}
+(i) Part (c) gives $L(\F_2)$ a property that the hyperfinite factor is not
+known to have: not every standard invariant is known to be realised by a
+subfactor of the hyperfinite $\mathrm{II}_1$ factor. For a finite-depth
+subfactor planar algebra, the construction of Guionnet, Jones and Shlyakhtenko
+\cite{GJS11} gives a whole Jones tower of interpolated free group factors, and
+Hartglass treated infinite depth \cite{Ha13}; with Input~F every factor in
+these towers is $L(\F_2)$.
+
+(ii) Part (a) shows that the group von Neumann algebra does not see the
+difference between $\mathrm{PSL}_2(\Z)$ and its free subgroup of index six,
+or between any two Hecke groups, although these groups are distinguished by
+their first $\ell^2$-Betti numbers $r-1=1-1/|G|-1/|H|$. This is the
+$\ell^2$-Betti form of the failure of invariance noted for free entropy
+dimension in the source manuscript.
+\end{remarks}
+
+\section{Scope: what was examined and does not follow, or is already recorded}\label{sec:scope}
+
+We list the neighbouring implications that we looked at and set aside, so that
+they are not attempted again without a new idea.
+
+\begin{itemize}[leftmargin=1.4em]
+\item \emph{Potts ground states} (family 212). For $q\ge3$ colours the walls of
+a ground state form a locally minimal planar network that may branch. Growing
+one colour gives only a one-sided minimality for each wall, and comparing the
+two one-sided inequalities across a triple point gives $2t(\gamma)\ge0$. The
+absence of bigeodesics does not exclude such networks.
+\item \emph{Hadwiger-type consequences} (family 157). The linear list bound
+$\chi_{\mathrm{list}}\le C\,h(G)$ implies the linear odd Hadwiger bound through
+Steiner's equivalence, but this is already in the published literature on the
+linear Hadwiger conjecture and is not a new transfer.
+\item \emph{Seymour's second neighbourhood theorem} (family 173). The directed
+triangle corollary for minimum in- and out-degree $n/3$ is in the source
+manuscript, as an earlier ProveIt package already notes.
+\item \emph{Euler's idoneal numbers, Vinogradov's least non-residue bound,
+Miller's test} (families 003 and AxiomMath). These are recorded in the
+quasi-Riemann-hypothesis manuscript 003.2.
+\item \emph{Kakeya, restriction and Bochner--Riesz in all dimensions}
+(family 079). Recorded in the source.
+\item \emph{Artin's conjecture with Hooley's asymptotic density} (family 029
+together with the real/CM extended Riemann hypothesis). The Kummer fields
+$\Q(\zeta_q,a^{1/q})$ are neither totally real nor CM, and the zero-free strip
+of width $10^{-6}$ for Hecke $L$-functions over cyclotomic fields in family 029
+controls only $q\le x^{10^{-6}}$ in Hooley's sieve. The asymptotic does not
+follow.
+\item \emph{Fermat's last theorem over imaginary quadratic fields}
+(family 030). Modularity of elliptic curves over these fields does not supply
+the level-lowering step, which needs a mod-$p$ Serre conjecture over the field.
+\item \emph{Aldous--Lyons} (family 197). A non-sofic group refutes the
+Aldous--Lyons conjecture, but that conjecture has already been refuted by
+other means.
+\item \emph{Ratios of hyperbolic volumes} (family 005). See the remark after
+Theorem~\ref{thm:volume}.
+\item \emph{Thompson's group $F$} (family 248 with 251 and 214).
+Non-unitarisability, $C^*$-simplicity of $F$ and $T$, failure of the Ore
+condition for the group ring, and $p_c<p_u$ on Cayley graphs are immediate and
+partly recorded in the source.
+\end{itemize}
+
+\begin{thebibliography}{WHG12b}\small
+
+\bibitem[C005]{C005} \emph{Catalan's constant is irrational}, manuscript
+005.1 in \texttt{openai/math} (commit \texttt{3344da5}); ProveIt catalog,
+\path{docs/theorems/web/openai/number-theory/005-irrationality-of-catalans-constant}.
+
+\bibitem[C032]{C032} \emph{The rational Hodge conjecture for CM abelian
+varieties}, manuscript 032.1 in \texttt{openai/math}; ProveIt catalog,
+\path{web/openai/algebraic-and-complex-geometry/032-the-rational-hodge-conjecture-for-cm}.
+
+\bibitem[C212]{C212} \emph{No bigeodesics in planar first-passage
+percolation}, manuscript 212.1 in \texttt{openai/math}; ProveIt catalog,
+\path{web/openai/probability-and-statistical-mechanics/212-planar-first-passage-geometry}.
+
+\bibitem[C246]{C246} \emph{A modulus proof of Cannon's conjecture}, manuscript
+246.1 in \texttt{openai/math}; ProveIt catalog,
+\path{web/openai/group-theory/246-cannons-conjecture}.
+
+\bibitem[C273]{C273} \emph{The entropy photon-number inequality}, manuscript
+273.1 in \texttt{openai/math}; ProveIt catalog,
+\path{web/openai/mathematical-physics/273-the-entropy-photon-number-inequality}.
+
+\bibitem[C287]{C287} \emph{An isomorphism of the free group factors},
+manuscript 287.1 in \texttt{openai/math}; ProveIt catalog,
+\path{web/openai/operator-algebras/287-isomorphism-of-the-free-group-factors}.
+
+\bibitem[Ag10]{Ag10} I.~Agol, The minimal volume orientable hyperbolic
+2-cusped 3-manifolds, \emph{Proc. Amer. Math. Soc.} 138 (2010), 3723--3732.
+
+\bibitem[Ag13]{Ag13} I.~Agol, The virtual Haken conjecture, with an appendix
+by I.~Agol, D.~Groves and J.~Manning, \emph{Doc. Math.} 18 (2013), 1045--1087.
+
+\bibitem[AFW15]{AFW15} M.~Aschenbrenner, S.~Friedl and H.~Wilton,
+\emph{3-manifold groups}, EMS Series of Lectures in Mathematics, 2015;
+arXiv:1205.0202.
+
+\bibitem[BM91]{BM91} M.~Bestvina and G.~Mess, The boundary of negatively
+curved groups, \emph{J. Amer. Math. Soc.} 4 (1991), 469--481.
+
+\bibitem[BW12]{BW12} N.~Bergeron and D.~T.~Wise, A boundary criterion for
+cubulation, \emph{Amer. J. Math.} 134 (2012), 843--859.
+
+\bibitem[DH17]{DH17} M.~Damron and J.~Hanson, Bigeodesics in first-passage
+percolation, \emph{Comm. Math. Phys.} 349 (2017), 753--776; arXiv:1512.00804.
+
+\bibitem[De82]{De82} P.~Deligne, Hodge cycles on abelian varieties (notes by
+J.~S.~Milne), in \emph{Hodge cycles, motives, and Shimura varieties}, Lecture
+Notes in Math. 900, Springer, 1982, 9--100.
+
+\bibitem[Dy93]{Dy93} K.~Dykema, Free products of hyperfinite von Neumann
+algebras and free dimension, \emph{Duke Math. J.} 69 (1993), 97--119;
+arXiv:funct-an/9211013.
+
+\bibitem[GES08]{GES08} S.~Guha, B.~I.~Erkmen and J.~H.~Shapiro, The entropy
+photon-number inequality and its consequences, \emph{Information Theory and
+Applications Workshop}, 2008; arXiv:0710.5666.
+
+\bibitem[GJS11]{GJS11} A.~Guionnet, V.~F.~R.~Jones and D.~Shlyakhtenko, A
+semi-finite algebra associated to a subfactor planar algebra, \emph{J. Funct.
+Anal.} 261 (2011), 1345--1360.
+
+\bibitem[GMS19]{GMS19} D.~Groves, J.~F.~Manning and A.~Sisto, Boundaries of
+Dehn fillings, \emph{Geom. Topol.} 23 (2019), 2929--3002; arXiv:1612.03497.
+
+\bibitem[GS14]{GS14} A.~Guionnet and D.~Shlyakhtenko, Free monotone transport,
+\emph{Invent. Math.} 197 (2014), 613--661.
+
+\bibitem[GSE07]{GSE07} S.~Guha, J.~H.~Shapiro and B.~I.~Erkmen, Classical
+capacity of bosonic broadcast communication and a minimum output entropy
+conjecture, \emph{Phys. Rev. A} 76 (2007), 032303; arXiv:0706.3416.
+
+\bibitem[Ha13]{Ha13} M.~Hartglass, Free product von Neumann algebras
+associated to graphs, and Guionnet, Jones, Shlyakhtenko subfactors in infinite
+depth, \emph{J. Funct. Anal.} 265 (2013), 3305--3324; arXiv:1208.2933.
+
+\bibitem[Ha15]{Ha15} P.~Ha\"issinsky, Hyperbolic groups with planar
+boundaries, \emph{Invent. Math.} 201 (2015), 239--307; statement numbers as in
+arXiv:1302.2219.
+
+\bibitem[KK00]{KK00} M.~Kapovich and B.~Kleiner, Hyperbolic groups with
+low-dimensional boundary, \emph{Ann. Sci. \'Ecole Norm. Sup.} 33 (2000),
+647--669; arXiv:math/9806059.
+
+\bibitem[KM12]{KM12} J.~Kahn and V.~Markovic, Immersing almost geodesic
+surfaces in a closed hyperbolic three manifold, \emph{Ann. of Math.} 175
+(2012), 1127--1190.
+
+\bibitem[MR03]{MR03} C.~Maclachlan and A.~W.~Reid, \emph{The arithmetic of
+hyperbolic 3-manifolds}, Graduate Texts in Math. 219, Springer, 2003.
+
+\bibitem[Ne97]{Ne97} C.~M.~Newman, \emph{Topics in disordered systems},
+Lectures in Mathematics ETH Z\"urich, Birkh\"auser, 1997.
+
+\bibitem[Po68]{Po68} H.~Pohlmann, Algebraic cycles on abelian varieties of
+complex multiplication type, \emph{Ann. of Math.} 88 (1968), 161--180.
+
+\bibitem[PS03]{PS03} S.~Popa and D.~Shlyakhtenko, Universal properties of
+$L(\mathbf F_\infty)$ in subfactor theory, \emph{Acta Math.} 191 (2003),
+225--257.
+
+\bibitem[Sh79]{Sh79} T.~Shioda, The Hodge conjecture and the Tate conjecture
+for Fermat varieties, \emph{Proc. Japan Acad. Ser. A} 55 (1979), 111--114.
+
+\bibitem[SK79]{SK79} T.~Shioda and T.~Katsura, On Fermat varieties,
+\emph{T\^ohoku Math. J.} 31 (1979), 97--115.
+
+\bibitem[Su84]{Su84} D.~Sullivan, Entropy, Hausdorff measures old and new, and
+limit sets of geometrically finite Kleinian groups, \emph{Acta Math.} 153
+(1984), 259--277.
+
+\bibitem[Th79]{Th79} W.~P.~Thurston, \emph{The geometry and topology of
+three-manifolds}, lecture notes, Princeton University, 1979.
+
+\bibitem[TW20]{TW20} B.~Tshishiku and G.~Walsh, On groups with $S^2$ Bowditch
+boundary, \emph{Groups Geom. Dyn.} 14 (2020), 791--811; arXiv:1710.09018.
+
+\bibitem[Wa79]{Wa79} C.~T.~C.~Wall (ed.), List of problems, in
+\emph{Homological group theory}, London Math. Soc. Lecture Note Ser. 36,
+Cambridge Univ. Press, 1979, 369--394.
+
+\bibitem[We97]{We97} J.~Wehr, On the number of infinite geodesics and ground
+states in disordered systems, \emph{J. Statist. Phys.} 87 (1997), 439--447.
+
+\bibitem[WHG12a]{WHG12a} M.~M.~Wilde, P.~Hayden and S.~Guha, Information
+trade-offs for optical quantum communication, \emph{Phys. Rev. Lett.} 108
+(2012), 140501; arXiv:1206.4886.
+
+\bibitem[WHG12b]{WHG12b} M.~M.~Wilde, P.~Hayden and S.~Guha, Quantum trade-off
+coding for bosonic communication, \emph{Phys. Rev. A} 86 (2012), 062306;
+arXiv:1105.0119.
+
+\bibitem[YHD11]{YHD11} J.~Yard, P.~Hayden and I.~Devetak, Quantum broadcast
+channels, \emph{IEEE Trans. Inform. Theory} 57 (2011), 7147--7162.
+
+\end{thebibliography}
+\end{document}

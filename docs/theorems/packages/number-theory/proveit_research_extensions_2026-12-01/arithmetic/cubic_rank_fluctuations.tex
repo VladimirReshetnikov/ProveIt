@@ -1,0 +1,658 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,graphicx,microtype}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{25,56,68}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Cubic rank fluctuations}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}\newcommand{\Q}{\mathbb Q}\newcommand{\E}{\mathbb E}\newcommand{\PP}{\mathbb P}
+\newcommand{\rk}{\operatorname{rank}}\newcommand{\rad}{\operatorname{rad}}\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Law}{\mathcal L}\newcommand{\GB}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{\!2}}
+\newcommand{\repo}[1]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems/#1}{pinned source}}
+\hypersetup{pdftitle={Cubic elliptic-rank fluctuations and Brownian field flags},pdfauthor={AI-assisted research note}}
+\title{\textcolor{ink}{Cubic elliptic-rank fluctuations\\and Brownian field flags}\\[6pt]
+\large Exact cubic marginal laws, equal parity moments,\\and an invariance principle under growing Boolean perturbations}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+
+\begin{document}
+\maketitle\thispagestyle{plain}
+\begin{abstract}
+Accept the ProveIt theorem realizing Boolean patterns $Q+ABC$ as minimal quadratic-twist ranks of elliptic curves in totally real multiquadratic extensions. We determine the limiting rank fluctuations over random subfields when $Q$ is nonsingular and the cubic factors are independent. The cubic term changes the individual limiting laws: their nonzero supports acquire three times powers of $\sqrt2$, their zero masses are $10/27\pm\Delta/3$, and their eighth moment is $1845/16$, instead of the quadratic predecessor's $135$. Here $\Delta=\prod_{j\ge1}(1-2^{-j})\prod_{j\ge1}(1-2^{-(2j-1)})$. The two parity laws are distinct but have the same moments of every order, beginning $1,3,15,1845/16$ in even orders. An exact mixture of alternating-matrix nullities, ranks of three-row binary matrices, and four small core laws describes them completely.
+
+Nevertheless the cumulative fluctuations along an entire random field flag have the same Brownian limit as in the quadratic case, with variance $3+2\sqrt2$. We prove stronger finite-field statements for fixed and growing Boolean cores: if a core has $b_r$ linear marks and Walsh coefficient $\ell^1$ norm $M_r$, the condition $M_r(b_r+\log r)=o(\sqrt r)$ suffices. This includes arbitrary cores below $(1-\varepsilon)\log_2r$ marks and monomial cores of degree $o(\sqrt r)$. A marked Parseval estimate controls the full restriction process, and a martingale identity controls the cumulative path. The arithmetic realization is the explicit accepted input; the finite-field and probability arguments are proved here. Exact checks exhaust $2{,}131{,}008$ quadratics in dimensions three through six.
+\end{abstract}
+
+\section{The arithmetic results and their scope}
+
+Let $K/\Q$ be totally real multiquadratic of degree $2^r$, with independent positive squareclasses $d_1,\ldots,d_r$. Identify its character space with $V=\F^r$ and write $d_x$ for the squareclass of $\prod_i d_i^{x_i}$. For $U\le V$ let
+\[
+ K_U=\Q(\sqrt{d_u}:u\in U),\qquad [K_U:\Q]=2^{\dim U}.
+\]
+A pair $(E,K)$ is called \emph{minimal} here if every quadratic-character constituent has coinciding analytic and algebraic ranks in $\{0,1\}$. Write their common value as $q(x)$. Character decomposition gives
+\begin{equation}\label{eq:rank}
+ \rk E(K_U)=\sum_{x\in U}q(x),\qquad
+ X(U)=\frac{2^{\dim U}-2\rk E(K_U)}{2^{\dim U/2}}
+ =2^{-\dim U/2}\sum_{x\in U}(-1)^{q(x)}.
+\end{equation}
+The sum defining the rank is an integer sum. Polynomial operations in $q$ take place in $\F$.
+
+\paragraph{Accepted arithmetic input.}
+The classification and universality theorem in \cite{pattern} asserts that precisely the patterns
+\begin{equation}\label{eq:allowed}
+ q=Q+ABC,\qquad \deg Q\le2,
+\end{equation}
+with $A,B,C$ homogeneous linear, occur in this regime. For each $r$ and $c\in\{0,1\}$, one curve $E_{r,c}/\Q$ realizes every such pattern with $q(0)=c$ in infinitely many collectively linearly disjoint totally real degree-$2^r$ extensions. Full BSD holds over every intermediate field in these realizations. We use this theorem as stipulated in the research request. Its upstream inputs are the Goldfeld-density and low-Selmer-corank full-BSD results recorded in the \texttt{web} catalogue \cite{goldfeld,bsd}. We do not independently verify those inputs or replace their Selmer hypotheses by a rank bound.
+
+For our main theorem, $r\ge6$ is even, $Q_r(0)=0$, the polar form
+\[
+ B_r(x,y)=Q_r(x+y)+Q_r(x)+Q_r(y)
+\]
+is nonsingular, and $L_{r,1},L_{r,2},L_{r,3}$ are independent linear forms. Put
+\begin{equation}\label{eq:cubic}
+ q_r=Q_r+L_{r,1}L_{r,2}L_{r,3}.
+\end{equation}
+Choose an accepted arithmetic realization $(E_r,K_r)$. Choose uniformly a complete flag
+\[
+ 0=U_0<U_1<\cdots<U_r=V_r,\qquad \dim U_k=k,
+\]
+and write $X_{r,k}=X(U_k)$. Equivalently choose a uniform ordered basis and take its successive spans. This is randomness over subfields of a fixed realized extension.
+
+Define the positive constants
+\begin{equation}\label{eq:constants}
+ A_\infty=\prod_{i\ge1}(1-2^{-i}),\quad
+ C=\prod_{i\ge1}(1-2^{-(2i-1)}),\quad
+ \Delta=A_\infty C=0.1211242080025805\ldots.
+\end{equation}
+
+\begin{theorem}[Cubic marginal laws]\label{thm:marginal}
+For any sequence satisfying \eqref{eq:cubic}, if $k\to\infty$ and $r-k\to\infty$, then
+\[
+ d_{\TV}\bigl(\Law(X_{r,k}),\nu_{k\bmod2}\bigr)\longrightarrow0,
+\]
+where the two symmetric measures $\nu_0,\nu_1$ are specified exactly in Definition~\ref{def:law}. Every fixed absolute moment is uniformly bounded, and all moments converge. The two measures have the same moments of every order; their even moments begin
+\begin{equation}\label{eq:firstmoments}
+ 1,\quad3,\quad15,\quad\frac{1845}{16},\quad\frac{22545}{16},\quad\frac{1884465}{64}.
+\end{equation}
+Their zero masses are
+\begin{align}\label{eq:zeros}
+ \nu_0\{0\}&=\frac{10}{27}+\frac\Delta3
+       =0.4107451063712305\ldots,\\
+ \nu_1\{0\}&=\frac{10}{27}-\frac\Delta3
+       =0.3299956343695102\ldots.\nonumber
+\end{align}
+Their nonzero supports are respectively
+\begin{equation}\label{eq:supports}
+ \{\pm2^j,\ \pm3\cdot2^j:j\ge0\},\qquad
+ \{\pm2^{j-1/2},\ \pm3\cdot2^{j-1/2}:j\ge0\}.
+\end{equation}
+In particular
+\[
+ d_{\TV}(\nu_0,\nu_1)=\frac{17}{27}+\frac\Delta3.
+\]
+Every realized curve satisfies full BSD over all the subfields in question, by the accepted arithmetic input.
+\end{theorem}
+
+The prior quadratic result in \cite{flags} has nonzero supports consisting only of powers of $\sqrt2$, zero masses $(1\mp\Delta)/2$, and eighth moment $135$. Both its laws and ours have Gaussian moments through order six. The change at order eight is substantial: the cubic law has eighth moment $115.3125$, while a standard Gaussian has eighth moment $105$. Figure~\ref{fig:laws} compares the actual atomic measures.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{cubic_laws.pdf}
+\caption{The limiting laws of the absolute normalized rank deficit. Each nonzero stem combines both signs. Exact probabilities are supplied by Definition~\ref{def:law}; the quadratic predecessor is \cite{flags}.}\label{fig:laws}
+\end{figure}
+
+\begin{theorem}[Brownian law for the entire arithmetic flag]\label{thm:arithmeticFCLT}
+Define a linearly interpolated random function on $[0,1]$ by
+\[
+ \mathcal H_r(j/r)=\frac1{\sqrt r}\sum_{i=1}^jX_{r,i}.
+\]
+Under the hypotheses above,
+\[
+ \mathcal H_r\Longrightarrow\sqrt{3+2\sqrt2}\,\mathcal B
+ \quad\hbox{in }C[0,1],
+\]
+where $\mathcal B$ is standard Brownian motion.
+\end{theorem}
+
+An explicit admissible pattern, for $r=2N$ and $N\ge3$, is
+\[
+ Q_r(x,y)=\sum_{i=1}^Nx_iy_i,\qquad
+ q_r(x,y)=\sum_{i=1}^Nx_iy_i+x_1x_2x_3.
+\]
+The accepted theorem supplies the arithmetic realizations. We do not assert that a single elliptic curve works for every ambient dimension.
+
+\section{Classical binary counts used in the proof}
+
+Set
+\[
+ P_m=\prod_{i=1}^m(1-2^{-i}),\qquad
+ E_m=\prod_{i=1}^m(1-2^{-2i}),
+\]
+with empty products equal to one. Their limits are positive. The alternating-matrix distributions below are classical; see \cite{FG}, and the related parity moment identities in \cite{PR}. We include their elementary derivation and do not claim them as new.
+
+\begin{lemma}[Alternating nullity]\label{lem:nullity}
+For a uniformly random alternating form on $\F^m$, the radical dimension $H_m$ has distribution
+\begin{equation}\label{eq:finitep}
+ p_{m,h}=\PP(H_m=h)
+ =2^{-h(h-1)/2}\frac{P_m}{P_hE_{(m-h)/2}}
+\end{equation}
+for $0\le h\le m$, $h\equiv m\pmod2$, and zero otherwise. For each parity, this converges in total variation to
+\begin{equation}\label{eq:pi}
+ \pi_h=C\frac{2^{-h(h-1)/2}}{P_h}
+ \quad(h\hbox{ of that parity}).
+\end{equation}
+The even terms of $\pi_h$ sum to one, as do the odd terms. Uniformly in $m,h$,
+\begin{equation}\label{eq:tail}
+ p_{m,h}\le (P_\infty E_\infty)^{-1}2^{-h(h-1)/2}.
+\end{equation}
+For every integer $j\ge0$, under either parity law,
+\begin{equation}\label{eq:hmoments}
+ \E 2^{jH}=\prod_{i=1}^j(1+2^i).
+\end{equation}
+\end{lemma}
+\begin{proof}
+An alternating form with radical a specified $h$-space is a nonsingular alternating form on its $(m-h)$-dimensional quotient. In dimension $2s$, the latter forms number
+\[
+ \frac{|\mathrm{GL}_{2s}(2)|}{|\mathrm{Sp}_{2s}(2)|}
+ =2^{s(2s-1)}\prod_{i=1}^s(1-2^{-(2i-1)}).
+\]
+Indeed a symplectic basis is counted by choosing a nonzero first vector, a partner having pairing one, and then a symplectic basis in their orthogonal complement; this gives
+$|\mathrm{Sp}_{2s}(2)|=2^{s^2}\prod_{i=1}^s(2^{2i}-1)$.
+Multiply by $\GB mh$ and divide by the $2^{m(m-1)/2}$ alternating forms. Simplification gives \eqref{eq:finitep}. The bound \eqref{eq:tail} and the pointwise limit prove total-variation convergence by dominated convergence.
+
+For normalization and moments use the entire product
+\begin{equation}\label{eq:H}
+ H(z):=\sum_{h\ge0}\frac{2^{-h(h-1)/2}}{P_h}z^h
+      =\prod_{i\ge0}(1+z2^{-i}).
+\end{equation}
+To verify its coefficients, expand the product: the coefficient of $z^h$ is the sum of $2^{-i_1-\cdots-i_h}$ over $0\le i_1<\cdots<i_h$. Subtracting $0,1,\ldots,h-1$ and summing the remaining nondecreasing increments gives $2^{-h(h-1)/2}/P_h$. Since
+\[
+ H(1)=2/C,\quad H(-1)=0,
+\]
+the parity sums of $C H$ each equal one. For $j\ge0$,
+\[
+ H(-2^j)=0,\qquad H(2^j)=\frac2C\prod_{i=1}^j(1+2^i).
+\]
+Taking parity parts proves \eqref{eq:hmoments}.
+\end{proof}
+
+\begin{lemma}[Quadratic Gauss sums]\label{lem:gauss}
+Let $q:\F^m\to\F$ be quadratic, with polar radical $R$ of dimension $h$. If $q(0)=0$, its restriction to $R$ is linear. Its signed sum is zero when this restriction is nonzero, and otherwise is $\pm2^{(m+h)/2}$. The same magnitude assertion holds with a constant term.
+\end{lemma}
+\begin{proof}
+A radical translation on which $q$ is one negates the sum. If there is no such translation, $q$ descends to the nonsingular quotient. On a nonsingular space of dimension $2s$, the square of its signed sum is
+\[
+ \sum_{x,u}(-1)^{q(x)+q(x+u)}
+ =\sum_u(-1)^{q(u)}\sum_x(-1)^{B_q(x,u)}=2^{2s}.
+\]
+Multiply by $|R|$ before squaring, or equivalently by $|R|$ in the original sum. A constant only changes the sign.
+\end{proof}
+
+\section{The exact cubic mixture}
+
+For $t=2^h$, define
+\begin{align}\label{eq:Nd}
+ N_0(t)&=1,&N_1(t)&=7(t-1),\nonumber\\
+ N_2(t)&=7(t-1)(t-2),&N_3(t)&=(t-1)(t-2)(t-4).
+\end{align}
+These count the rank-$d$ matrices of size $3\times h$. For rank one choose its one-dimensional image and a nonzero map onto it. For rank two choose its two-dimensional image and a surjection onto it. There are seven choices of either image. For rank three count three independent row vectors. The four counts sum to $t^3$.
+
+Let $S_d$ have the symmetric distributions in Table~\ref{tab:core}.
+\begin{table}[h]
+\centering
+\begin{tabular}{ccl}
+\toprule
+$d$ & Values & Probability of each listed value\\
+\midrule
+0 & $+6,-6$; $+2,-2$ & $1/16$; $7/16$\\
+1 & $+4,-4$; $+2,-2$; $0$ & $1/16$; $1/4$; $3/8$\\
+2 & $+2,-2$; $0$ & $1/4$; $1/2$\\
+3 & $+1,-1$ & $1/2$\\
+\bottomrule
+\end{tabular}
+\caption{The four core signed-sum distributions.}\label{tab:core}
+\end{table}
+
+\begin{definition}[The measures $\nu_\epsilon$]\label{def:law}
+Draw $H$ with probabilities \eqref{eq:pi} on $h\equiv\epsilon-3\pmod2$. Given $H=h$, choose $d$ with probabilities $N_d(2^h)/2^{3h}$. With probability $1-2^{d-h}$ output zero; otherwise output
+\begin{equation}\label{eq:output}
+ 2^{(h-3)/2}S_d.
+\end{equation}
+All further randomness is conditionally independent. The output law is $\nu_\epsilon$.
+\end{definition}
+Impossible ranks have zero probability, so $d\le h$ whenever used and every probability is valid.
+
+\begin{proposition}[Exact finite law up to a controlled sign bias]\label{prop:finitecubic}
+Let $n\ge3$, let $Q_n$ be a uniform quadratic on $\F^n$ with zero constant term, and put
+\[
+ F_n=Q_n+x_1x_2x_3,\qquad W_n=\sum_x(-1)^{F_n(x)},\qquad Y_n=2^{-n/2}W_n.
+\]
+The symmetrization of $Y_n$ is exactly the mixture of Definition~\ref{def:law} with $p_{n-3,h}$ in place of $\pi_h$. Its absolute-value law is already that of the mixture. For each $w>0$ in the support of $|W_n|$,
+\begin{equation}\label{eq:signbias}
+ \PP(W_n=\pm w\mid |W_n|=w)=\frac{1\pm w/2^n}{2}.
+\end{equation}
+The total-variation distance from symmetrization is at most $2^{-n/2-1}$.
+\end{proposition}
+\begin{proof}
+First randomize the constant coefficient as well. Split $x=(u,v)$ with $u\in\F^3$, $v\in\F^m$, $m=n-3$, and write
+\[
+ Q_n(u,v)=q(u)+q_0(v)+u^TMv.
+\]
+All coefficient blocks are independent and uniform; the constant is assigned to $q$. Let $R$ be the polar radical of $q_0$, $h=\dim R$, $2s=m-h$. Conditional on its polar form, $q_0|_R=\ell$ is a uniform functional. The restriction $M_R$ is a uniform $3\times h$ matrix, independently of $\ell$.
+
+Summing over the radical annihilates a fiber $u$ unless
+\begin{equation}\label{eq:compat}
+ M_R^Tu=\ell.
+\end{equation}
+If $d=\rk M_R$, this system is soluble with probability $2^{d-h}$. When soluble, its solutions form an affine $(3-d)$-plane $T$. Choose a complement of $R$ on which the polar form is nonsingular. Completing the square there gives the sum
+\begin{equation}\label{eq:fibersum}
+ 2^{m-s}\sum_{u\in T}(-1)^{u_1u_2u_3+q_{\rm eff}(u)}.
+\end{equation}
+For clarity, each linear functional on the nonsingular complement has the form $B(z,\cdot)$, with $z$ depending affinely on $u$. Translating by $z$ multiplies its Gauss sum by $(-1)^{q_0(z)}$, a quadratic function of $u$. This proves the degree assertion in \eqref{eq:fibersum}.
+
+Conditional on every other choice, the independent coefficients of $q(u)$ make $q_{\rm eff}|_T$ a uniform quadratic function on $T$. Restriction from the ambient three-space surjects onto all quadratics on an affine subspace, by extending affine coordinates. If $\dim T\le2$, these are all functions, so the sum consists of $2^{\dim T}$ independent fair signs. These give rows $d=1,2,3$ of Table~\ref{tab:core}. If $d=0$, $T=\F^3$ and the coefficient of $u_1u_2u_3$ is one. Exactly the odd-weight truth tables have this coefficient. Their counts at weights $1,3,5,7$ are $8,56,56,8$, giving row zero. Finally
+\[
+ 2^{-n/2}2^{m-s}=2^{(h-3)/2},
+\]
+and Lemma~\ref{lem:nullity} supplies the exact mixing weights.
+
+It remains to remove the randomized constant. More generally, for any fixed homogeneous cubic $C(x)$, the uniform family $F=Q+C$ with $Q(0)=0$ is invariant under
+\[
+ F(x)\longmapsto F(x+a)+F(a).
+\]
+Translation changes the cubic part only by a quadratic remainder with zero constant, and acts bijectively on that remainder. For a uniform independent $a$, the corresponding signed sum becomes $(-1)^{F(a)}W$. Conditional on $F$, this multiplier is positive with probability $(1+W/2^n)/2$. If $p(w)=\PP(W=w)$, invariance gives
+\[
+ p(w)=\frac{1+w/2^n}{2}\bigl(p(w)+p(-w)\bigr),
+\]
+which proves \eqref{eq:signbias}. Symmetrization costs $\E|W|/2^{n+1}$. Averaging the independent linear coefficients gives $\E W^2=2^n$, and Cauchy--Schwarz proves the stated bound.
+\end{proof}
+
+\begin{corollary}[Cubic coefficient limits]\label{cor:coefficientlimit}
+Along $n\equiv\epsilon\pmod2$, the variables $Y_n$ of Proposition~\ref{prop:finitecubic} converge in total variation to $\nu_\epsilon$, with convergence of every absolute moment. All odd limiting moments vanish.
+\end{corollary}
+\begin{proof}
+The nullity laws converge in total variation. Their uniform bound \eqref{eq:tail}, together with the output bound $6\cdot2^{(h-3)/2}$, dominates every fixed absolute moment. Equation~\eqref{eq:signbias} also implies
+\[
+ \E Y_n^{2j+1}=2^{-n/2}\E Y_n^{2j+2},
+\]
+which tends to zero.
+\end{proof}
+
+\section{Zero masses, supports, and the complete moment sequence}
+
+\begin{proposition}[Explicit evaluation]\label{prop:evaluation}
+The measures in Definition~\ref{def:law} have the zero masses and supports in \eqref{eq:zeros}--\eqref{eq:supports}. They have identical moments of every order. For $m\ge1$, their common $2m$-th moment is obtained by applying the linear functional
+\begin{equation}\label{eq:momentfunctional}
+ \mathcal L(t^j)=\prod_{i=1}^j(1+2^i),\qquad j\ge0,
+\end{equation}
+to the polynomial
+\begin{align}\label{eq:Tm}
+ T_m(t)=\frac{t^{m-4}}{2^{3m}}\bigg\{&
+ \frac{6^{2m}+7\cdot2^{2m}}8
+ +\frac{14(t-1)(4^{2m}+4\cdot2^{2m})}{8}\nonumber\\
+ &+28(t-1)(t-2)2^{2m-1}
+ +8(t-1)(t-2)(t-4)\bigg\}.
+\end{align}
+For $m=1,2,3$, the apparent negative powers cancel.
+\end{proposition}
+\begin{proof}
+Given $H=h$, $t=2^h$, the nonzero probabilities of the four core laws are $1,5/8,1/2,1$. Substitution in the mixture gives
+\begin{equation}\label{eq:nonzero}
+ \PP(X\ne0\mid H=h)=\frac8t-\frac{42}{t^2}
+             +\frac{315}{4t^3}-\frac{175}{4t^4}.
+\end{equation}
+For $j\ge1$ and $H$ drawn from parity $\delta$, the parity parts of \eqref{eq:H} give
+\begin{equation}\label{eq:negmom}
+ \E 2^{-jH}=\frac12\left(B_j+(-1)^\delta\frac\Delta{P_{j-1}}\right),
+ \qquad B_j=\prod_{i=1}^{j-1}(1+2^{-i})^{-1}.
+\end{equation}
+The needed values are
+\[
+ (B_1,B_2,B_3,B_4)=(1,2/3,8/15,64/135),\quad
+ (P_0,P_1,P_2,P_3)=(1,1/2,3/8,21/64).
+\]
+Consequently \eqref{eq:nonzero} has mean $17/27+(-1)^\delta\Delta/3$. In Definition~\ref{def:law}, $\delta\equiv\epsilon-3$, giving \eqref{eq:zeros}.
+
+The event $d=0$ has positive probability for every $h$ and gives magnitudes $2^{(h-1)/2}$ and $3\cdot2^{(h-1)/2}$. The other rows yield only powers already in \eqref{eq:supports}; the condition $d\le h$ prevents any smaller power. This proves exactness of the supports. Their only common point is zero, so total variation is one minus the smaller zero mass.
+
+For moments, multiply each core $2m$-th moment by $2^{m(h-3)}$, by the compatibility factor $2^{d-h}$, and by $N_d(2^h)/2^{3h}$. The result is exactly $T_m(2^h)$. Direct simplification gives
+\begin{align}\label{eq:firstT}
+ T_1(t)&=1,& T_2(t)&=(t+21)/8,\nonumber\\
+ T_3(t)&=(t^2+105t+630)/64,&
+ T_4(t)&=(t^3+441t^2+13230t+12600)/512.
+\end{align}
+For $m\ge4$, \eqref{eq:Tm} is visibly a polynomial. Lemma~\ref{lem:nullity} identifies its expectation with \eqref{eq:momentfunctional}, independently of parity. Inserting $\mathcal L(t)=3$, $\mathcal L(t^2)=15$, $\mathcal L(t^3)=135$ gives the first four even moments; the next two follow from the same formula. Symmetry gives zero odd moments.
+\end{proof}
+
+\begin{remark}
+Every convex mixture of $\nu_0$ and $\nu_1$ has their common moments. Thus this explicit cubic moment sequence is indeterminate. The general phenomenon and the parity identities behind it are classical; the distinction from the previous arithmetic sequence is the different cubic law and its different higher moments.
+\end{remark}
+
+\begin{proposition}[Finite even moments]\label{prop:finitemoments}
+For $Y_n$ in Proposition~\ref{prop:finitecubic}, put $D=2^n$. Then
+\begin{align}\label{eq:finiteeven}
+ \E Y_n^2&=1,& \E Y_n^4&=3-2/D,\nonumber\\
+ \E Y_n^6&=15-30/D+16/D^2,\nonumber\\
+ \E Y_n^8&=1845/16-630/D+1008/D^2-512/D^3.
+\end{align}
+\end{proposition}
+\begin{proof}
+If $H_m$ is the radical dimension of a uniform alternating form, $2^{jH_m}$ counts ordered $j$-tuples in its radical. A specified $d$-space is contained in the radical with probability
+\[
+ 2^{-dm+d(d+1)/2},
+\]
+by counting the forms pulled back from the quotient. The number of ordered $j$-tuples of rank $d$ is
+$\GB md\prod_{i=0}^{d-1}(2^j-2^i)$.
+Therefore
+\begin{equation}\label{eq:finiteradmom}
+ \E2^{jH_m}=\sum_{d=0}^{\min(j,m)}
+ \GB md\prod_{i=0}^{d-1}(2^j-2^i)2^{-dm+d(d+1)/2}.
+\end{equation}
+For $z=2^{-m}$, the first three expressions are
+\[
+ 3-2z,\quad15-30z+16z^2,\quad135-630z+1008z^2-512z^3.
+\]
+These formulas remain valid at $m=0,1,2$ because the corresponding product terms vanish. Substitute them in \eqref{eq:firstT}, with $m=n-3$ and $z=8/D$. The absolute-value formula in Proposition~\ref{prop:finitecubic} makes the computation exact even with the constant fixed.
+\end{proof}
+
+\section{Marked restrictions of a nonsingular quadratic}
+
+The next estimate is the main comparison step. It controls a whole flag prefix rather than only its separate marginals.
+
+\begin{lemma}[Marked Parseval comparison]\label{lem:marked}
+Let $Q$ be a Boolean quadratic with $Q(0)=0$ and nonsingular polar form $B$ on $\F^r$, and let $L_1,\ldots,L_b$ be independent linear forms, with $0\le b\le r$. Choose a uniform ordered independent tuple $v_1,\ldots,v_k$. The joint array
+\[
+ Q(v_i),\quad B(v_i,v_j)\ (i<j),\quad L_a(v_i)
+\]
+is within total variation
+\begin{align}\label{eq:delta}
+ \delta_b(r,k)={}&\frac{2^{(b-r)/2}}2
+                  \frac{2^{k/2}-1}{\sqrt2-1}
+ +(2^k-1)2^{-r}\nonumber\\
+ &+(2^b-1)\frac{2^k-1-k}{2^r-1}
+\end{align}
+of independent fair bits, for $k\le r-b$. In particular, for fixed $b$ the bound is $O_b(2^{-(r-k)/2})$. The displayed bound itself is valid also when $b$ varies with $r$.
+\end{lemma}
+\begin{proof}
+Let $M\le V$ be the $b$-space of $B$-dual vectors to the marks. Given the first $j$ vectors, let $U_j$ be their span. If $U_j\cap M=0$, the $j+b$ functionals
+\[
+ B(v_1,\cdot),\ldots,B(v_j,\cdot),L_1,\ldots,L_b
+\]
+are independent. Call their joint surjection $T:V\to\F^{j+b}$. For uniform $v\in V$ set
+\[
+ Z_u=\sum_{T(v)=u}(-1)^{Q(v)}.
+\]
+Every Fourier coefficient of $Z$ is the Gauss sum of $Q$ plus a linear form, hence has magnitude $2^{r/2}$. Parseval gives $\sum_u Z_u^2=2^r$. Because all fibers of $T$ have equal size, the distance of $(T(v),Q(v))$ from uniform is exactly
+\[
+ 2^{-r-1}\sum_u|Z_u|\le\tfrac12 2^{(j+b-r)/2}.
+\]
+Conditioning $v$ to lie outside $U_j$ costs at most $2^{j-r}$.
+
+A uniform $j$-space contains any specified nonzero vector with probability $(2^j-1)/(2^r-1)$. A union bound over $M\setminus\{0\}$ gives
+\[
+ \PP(U_j\cap M\ne0)\le(2^b-1)\frac{2^j-1}{2^r-1}.
+\]
+At these bad histories use the trivial conditional distance bound one. Sequential coupling, averaging over the actual histories, bounds the entire array distance by the sum of these three terms for $j=0,\ldots,k-1$. This sum is \eqref{eq:delta}.
+\end{proof}
+
+For $b=3$, the ideal coherent array defines
+\begin{equation}\label{eq:ideal}
+ F_k=Q_k+A_kB_kC_k,
+\end{equation}
+where the zero-constant quadratic coefficients and the three infinite sequences of linear coefficients are all independent fair bits. At each level $k\ge3$, the mark matrix has rank three with probability
+\[
+ \prod_{i=0}^2(1-2^{i-k}).
+\]
+Conditional on rank three, a linear change of coordinates, together with invariance of uniform quadratics, gives exactly the distribution of $Q_k+x_1x_2x_3$. Conditional on smaller rank, the product has Boolean degree at most two, so its addition leaves a uniform quadratic. The latter event has probability at most $7\cdot2^{-k}$.
+
+It follows from Corollary~\ref{cor:coefficientlimit}, Lemma~\ref{lem:marked}, and \eqref{eq:rank} that the actual marginal laws converge in total variation as asserted in Theorem~\ref{thm:marginal}. To transfer unbounded moments and to control the final levels of a flag, we next prove uniform bounds valid through the top dimension.
+
+\section{Radical tails and uniform moment bounds}
+
+\begin{lemma}[Radicals of random subspaces]\label{lem:subspaces}
+Let $U$ be a uniform $k$-subspace in a nonsingular alternating space $V$ of even dimension $r$. Put $D_U=\dim(U\cap U^\perp)$. On the admissible range $0\le d\le\min(k,r-k)$, $d\equiv k\pmod2$,
+\begin{equation}\label{eq:subspacedist}
+ \PP(D_U=d)=
+ \frac{2^{-d(d-1)/2}E_{r/2}P_kP_{r-k}}
+      {P_rP_dE_{(k-d)/2}E_{(r-k-d)/2}},
+\end{equation}
+and the probability is zero elsewhere. Thus it is at most $K_0 2^{-d(d-1)/2}$ for an absolute constant $K_0$. Also
+\begin{equation}\label{eq:radexpect}
+ \E2^{D_U}=1+\frac{(2^k-1)(2^{r-k}-1)}{2^{r-1}-1}\le3.
+\end{equation}
+\end{lemma}
+\begin{proof}
+An ordered independent isotropic tuple of length $d$ has
+\[
+ \prod_{i=0}^{d-1}(2^{r-i}-2^i)
+\]
+choices: after an isotropic $i$-space has been selected, choose its next vector in its orthogonal complement and outside itself. Divide by $\prod_{i=0}^{d-1}(2^d-2^i)$ to count isotropic $d$-spaces. For a fixed such space $R$, those $U$ with radical exactly $R$ correspond to nonsingular $(k-d)$-spaces in the symplectic quotient $R^\perp/R$. In a symplectic $2n$-space the number of nonsingular $2a$-spaces is
+\[
+ |\mathrm{Sp}_{2n}(2)|\big/
+ \bigl(|\mathrm{Sp}_{2a}(2)|\,|\mathrm{Sp}_{2n-2a}(2)|\bigr),
+\]
+since the symplectic group is transitive and the stabilizer preserves the orthogonal decomposition. Multiply these counts and divide by $\GB rk$. Substituting the group orders from Lemma~\ref{lem:nullity} yields \eqref{eq:subspacedist}. All denominator products have positive lower bounds independent of their indices, proving the tail bound.
+
+For \eqref{eq:radexpect}, count nonzero $x$ in $U\cap U^\perp$. The probability that $x\in U$ is $(2^k-1)/(2^r-1)$. Given this, $U/\langle x\rangle$ is uniform in $V/\langle x\rangle$, and its probability of lying in $x^\perp/\langle x\rangle$ is
+\[
+ \frac{\GB{r-2}{k-1}}{\GB{r-1}{k-1}}
+ =\frac{2^{r-k}-1}{2^{r-1}-1}.
+\]
+Summing over $2^r-1$ nonzero $x$ gives the equality. The inequality is immediate, including the endpoint cases $k=0,r$.
+\end{proof}
+
+For any fixed Boolean function $\psi:\F^b\to\F$, expand
+\begin{equation}\label{eq:fouriercore}
+ (-1)^{\psi(z)}=\sum_{a\in\F^b}c_a(-1)^{a\cdot z},\qquad
+ M_\psi=\sum_a|c_a|\le2^{b/2}.
+\end{equation}
+The bound follows from Parseval and Cauchy--Schwarz. Each term after substituting $z=(L_1x,\ldots,L_bx)$ is the sign of $Q$ plus a linear form, with the same polar form. Consequently
+\begin{equation}\label{eq:corebound}
+ \left|2^{-k/2}\sum_{x\in U}(-1)^{Q(x)+\psi(Lx)}\right|
+ \le M_\psi 2^{D_U/2}.
+\end{equation}
+Lemma~\ref{lem:subspaces} gives uniform bounds for every absolute moment. In the cubic case, the constant Fourier coefficient of $(-1)^{z_1z_2z_3}$ is $3/4$ and its other seven coefficients are $\pm1/4$, so $M_\psi=5/2$. In particular
+\begin{equation}\label{eq:arithmeticsecond}
+ \E X_{r,k}^2\le75/4
+\end{equation}
+at every level. This proves the required uniform integrability and completes the proof of Theorem~\ref{thm:marginal}, including all moment assertions.
+
+\section{Brownian theorems for fixed and growing Boolean cores}
+
+The Brownian statement admits a useful formulation independent of arithmetic.
+
+\begin{theorem}[Bounded-core invariance principle]\label{thm:generalFCLT}
+Fix $b\ge0$ and a Boolean function $\psi:\F^b\to\F$. In each even dimension $r$, let $Q_r$ be a Boolean quadratic with $Q_r(0)=0$ and nonsingular polar form, and let $L_{r,1},\ldots,L_{r,b}$ be independent linear forms. Along a uniform complete flag define
+\[
+ Z_{r,k}=2^{-k/2}\sum_{x\in U_k}(-1)^{Q_r(x)+\psi(L_{r,1}x,\ldots,L_{r,b}x)}.
+\]
+The linearly interpolated cumulative paths $r^{-1/2}\sum_{k\le rt}Z_{r,k}$ converge in $C[0,1]$ to $\sqrt{3+2\sqrt2}\,\mathcal B$.
+\end{theorem}
+
+The same argument has a quantitative extension that permits the core itself to grow.
+
+\begin{theorem}[Growing-core invariance principle]\label{thm:growingFCLT}
+For each even $r$, let $0\le b_r\le r$, let $\psi_r:\F^{b_r}\to\F$ be any Boolean function, let $Q_r$ be a Boolean quadratic with $Q_r(0)=0$ and nonsingular polar form, and let $L_{r,1},\ldots,L_{r,b_r}$ be independent linear forms. Define
+\[
+ c_{r,a}=2^{-b_r}\sum_{z\in\F^{b_r}}(-1)^{\psi_r(z)+a\cdot z},
+ \qquad M_r=\sum_{a\in\F^{b_r}}|c_{r,a}|.
+\]
+Suppose that
+\begin{equation}\label{eq:growingcondition}
+ \frac{M_r(b_r+\log_2r)}{\sqrt r}\longrightarrow0.
+\end{equation}
+Along a uniform complete flag put
+\[
+ Z_{r,k}=2^{-k/2}\sum_{x\in U_k}
+ (-1)^{Q_r(x)+\psi_r(L_{r,1}x,\ldots,L_{r,b_r}x)}.
+\]
+The path whose values at $j/r$ are $r^{-1/2}\sum_{k=1}^jZ_{r,k}$, linearly interpolated between those points, converges in $C[0,1]$ to $\sqrt{3+2\sqrt2}\,\mathcal B$.
+\end{theorem}
+
+\begin{corollary}[Many marks and growing monomials]\label{cor:growingcores}
+The conclusion of Theorem~\ref{thm:growingFCLT} holds in each of the following regimes:
+\begin{enumerate}
+\item For any fixed $\varepsilon\in(0,1)$, $b_r\le(1-\varepsilon)\log_2r$ eventually and $\psi_r$ is arbitrary.
+\item $b_r\ge1$, $b_r=o(\sqrt r)$, and $\psi_r(z)=z_1\cdots z_{b_r}$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+In the first case Parseval gives $M_r\le2^{b_r/2}$, so the left side of \eqref{eq:growingcondition} is $O(r^{-\varepsilon/2}\log r)$. In the second case
+\[
+ (-1)^{\psi_r(z)}=1-2\boldsymbol{1}_{\{(1,\ldots,1)\}}(z),
+ \qquad M_r=3-2^{2-b_r}<3,
+\]
+including $M_r=1$ when $b_r=1$. Thus \eqref{eq:growingcondition} holds.
+\end{proof}
+
+These are finite-field probability statements. Arithmetic realization of arbitrary or growing cores is not claimed. The cubic core and \eqref{eq:rank} give Theorem~\ref{thm:arithmeticFCLT}; the fixed-core theorem is also an immediate special case of Theorem~\ref{thm:growingFCLT}.
+
+\subsection{Exact innovations in the coefficient model}
+
+Use independent infinite coefficient arrays and put
+\[
+ F_k(x)=Q_k(x)+\psi(L_{k,1}x,\ldots,L_{k,b}x),\qquad
+ Y_k=2^{-k/2}\sum_x(-1)^{F_k(x)},\qquad \rho=2^{-1/2}.
+\]
+Let $\mathcal F_k$ contain all coefficients chosen through level $k$.
+
+\begin{lemma}[Universal innovation identities]\label{lem:innovation}
+For $\eta_{k+1}=Y_{k+1}-\rho Y_k$,
+\begin{equation}\label{eq:innovation}
+ \E(\eta_{k+1}\mid\mathcal F_k)=0,\quad
+ \E(\eta_{k+1}^2\mid\mathcal F_k)=\tfrac12,\quad
+ \E(\eta_{k+1}^3\mid\mathcal F_k)=0,
+\end{equation}
+and $\E\eta_{k+1}^4\le3/4$. Also
+\begin{equation}\label{eq:ideal24}
+ \E Y_k^2=1,\qquad \E Y_k^4=3-2^{1-k}\le3.
+\end{equation}
+These assertions hold for every core $\psi$, with bounds independent of $b$ and $\psi$.
+\end{lemma}
+\begin{proof}
+Write the new coordinate as $t$. The $t=0$ slice contributes $\rho Y_k$. Conditional on the old data and the new mark bits, the other slice contributes
+\[
+ \eta_{k+1}=2^{-(k+1)/2}(-1)^a
+ \sum_{x\in\F^k}(-1)^{Q_k(x)+\psi(L_kx+\alpha)+b'\cdot x},
+\]
+where $a$ is a fresh fair bit and $b'$ a fresh uniform vector, independent of everything else. The fair sign gives zero conditional first and third moments. Parseval in $b'$ gives conditional second moment $1/2$, because the function inside the Walsh transform has modulus one.
+
+For any deterministic Boolean perturbation $G$, averaging the independent linear coefficients of $Q_k$ kills every pair of distinct arguments in the second moment. In the fourth moment it forces the four arguments to have the form
+\[
+ u,\quad u+v,\quad u+w,\quad u+v+w.
+\]
+Averaging quadratic coefficients then forces $v_iw_j+v_jw_i=0$ for every $i<j$, meaning $v,w$ are dependent. Each surviving quadruple has even multiplicities, so the $G$-sign cancels. There are $2^k(3\cdot2^k-2)$ such ordered quadruples. This proves \eqref{eq:ideal24}, uniformly over the marks and hence after averaging them. Applying the same fourth-moment identity to the new slice gives
+\[
+ \E\eta_{k+1}^4=\tfrac14(3-2^{1-k})\le\tfrac34.
+\]
+\end{proof}
+
+\subsection{Functional convergence of the coefficient model}
+
+Let $M_n=\sum_{j=1}^n\eta_j$. We give the functional argument to make explicit the role of the unchanged conditional variance. For $T_{m,h}=M_{m+h}-M_m$, expansion of a fourth power one step at a time, using \eqref{eq:innovation}, yields
+\[
+ \E T_{m,h}^2=h/2,\qquad \E T_{m,h}^4\le3h^2/4.
+\]
+Doob's $L^4$ inequality gives
+\begin{equation}\label{eq:maxblock}
+ \E\max_{0\le u\le h}|T_{m,u}|^4\le C_1h^2.
+\end{equation}
+The usual proof of this inequality needs only first crossing of a threshold, integration, and H\"older's inequality; no independence of the innovations is used.
+
+For fixed times $t_a$ and real coefficients $c_a$, a linear combination of the scaled partial sums is
+$n^{-1/2}\sum_j w_{n,j}\eta_j$ with bounded deterministic $w_{n,j}$. Conditional Taylor expansion and \eqref{eq:innovation} give
+\[
+ \E\!\left(e^{iw_{n,j}\eta_j/\sqrt n}\mid\mathcal F_{j-1}\right)
+ =1-\frac{w_{n,j}^2}{4n}+R_{n,j},\qquad
+ \sum_j\E|R_{n,j}|=O(n^{-1/2}),
+\]
+using the uniform fourth-moment bound. Iteration of this deterministic second-order term gives the limiting characteristic function
+\[
+ \exp\left(-\frac14\sum_{a,b}c_ac_b\min(t_a,t_b)\right).
+\]
+Thus the finite-dimensional limits are those of $\mathcal B/\sqrt2$.
+
+For tightness, partition the grid into blocks of length $h=\lceil\delta n\rceil$. Equation~\eqref{eq:maxblock}, Markov's inequality, and a union bound over $O(1/\delta)$ blocks bound the probability of a normalized oscillation greater than $\eta$ in any block by $O(\eta^{-4}\delta)$ in the limit superior as $n\to\infty$. An interval of length at most $\delta$ crosses at most three adjacent blocks. Letting $\delta\downarrow0$ proves tightness of the linearly interpolated paths in $C[0,1]$. Interpolation errors vanish by the same fourth-moment bound. We have therefore proved
+\[
+ n^{-1/2}M_{\lfloor nt\rfloor}\Longrightarrow\mathcal B(t)/\sqrt2.
+\]
+
+At every grid point the exact summation identity is
+\begin{equation}\label{eq:sumidentity}
+ (1-\rho)\sum_{j=1}^mY_j=M_m+\rho(Y_0-Y_m).
+\end{equation}
+The endpoint error vanishes uniformly after division by $\sqrt n$, since
+\[
+ \PP\!\left(\max_{j\le n}|Y_j|>\eta\sqrt n\right)
+ \le\frac{3(n+1)}{\eta^4n^2}\longrightarrow0.
+\]
+Thus the ideal cumulative path has Brownian variance
+\begin{equation}\label{eq:variance}
+ \frac{1}{2(1-1/\sqrt2)^2}=3+2\sqrt2.
+\end{equation}
+
+\subsection{Restoring the actual entire flag}
+
+Take $L_r=\lceil\log_2r\rceil+b+1$ and delete the last $L_r$ increments. Lemma~\ref{lem:marked} compares the complete remaining array, hence the shortened cumulative path, with the ideal model in total variation by $O_b(r^{-1/2})$. By \eqref{eq:corebound} and \eqref{eq:radexpect}, the removed increments change the path in uniform norm by a quantity of expectation at most
+\[
+ \frac{\sqrt3 M_\psi L_r}{\sqrt r}\longrightarrow0.
+\]
+The corresponding ideal deletion has expected error at most $L_r/\sqrt r$ by \eqref{eq:ideal24}. The ideal functional limit and these comparisons prove Theorem~\ref{thm:generalFCLT}. Taking $b=3$, $\psi(z)=z_1z_2z_3$ proves Theorem~\ref{thm:arithmeticFCLT}.
+
+\paragraph{Proof of the growing-core theorem.}
+For each $r$ form its own coherent ideal coefficient process with core $\psi_r$ and $b_r$ rows of independent mark bits. Lemma~\ref{lem:innovation}, the fourth-moment block bound, the conditional Taylor estimate, and the endpoint bound all have constants independent of the core and its number of marks. Their proofs therefore apply verbatim to this triangular array, giving the same ideal functional limit.
+
+Set $L_r=b_r+\lceil\log_2r\rceil+1$ and $k_r=r-L_r$. Since Parseval implies $M_r\ge1$, condition \eqref{eq:growingcondition} gives $L_r=o(\sqrt r)$ and hence $k_r\ge0$ eventually. Directly in \eqref{eq:delta}, the three terms at $(b,k)=(b_r,k_r)$ are bounded respectively by
+\[
+ \frac{2^{(b_r-L_r)/2}}{2(\sqrt2-1)},\qquad
+ 2^{-L_r},\qquad 2^{b_r-L_r+1}.
+\]
+Their sum is $O(r^{-1/2})$ with an absolute implied constant. Thus the entire actual prefix couples to the ideal prefix with probability tending to one. Equations~\eqref{eq:corebound} and \eqref{eq:radexpect} bound the expected uniform-norm effect of the last $L_r$ actual increments by $\sqrt3 M_rL_r/\sqrt r=o(1)$. For the ideal increments the bound is $L_r/\sqrt r=o(1)$. These comparisons prove Theorem~\ref{thm:growingFCLT}.
+
+\section{Arithmetic transfer, verification, and the novelty boundary}
+
+\paragraph{Why \eqref{eq:rank} is an actual rank identity.}
+The rationalized Mordell--Weil group $E(K)\otimes\Q$ splits under the commuting involutions of $\operatorname{Gal}(K/\Q)$ into character eigenspaces. The eigenspace corresponding to $x$ identifies with $E^{(d_x)}(\Q)\otimes\Q$. The invariants under the subgroup fixing $K_U$ are exactly the spaces indexed by $U$. Summing their dimensions gives \eqref{eq:rank}. The only recent arithmetic input needed by our proofs is the existence of the stipulated rank patterns, with the additional full-BSD conclusion inherited exactly as stated.
+
+\paragraph{Executed exact verification.}
+The accompanying \texttt{verify\_cubic.py} exhausts every zero-constant Boolean quadratic in dimensions $3,4,5,6$, for a total of $2{,}131{,}008$ functions. Truth tables are updated in Gray-code order using exact bit operations. For each dimension, the full signed-sum histogram agrees exactly, as rational numbers, with Proposition~\ref{prop:finitecubic}, including its nonuniform sign probabilities. The script checks \eqref{eq:finiteeven}, simplifies \eqref{eq:Tm} symbolically through the sixteenth moment, checks the two rational coefficients in the zero-mass formula, and evaluates both limiting measures at high precision. The recorded output is \texttt{verification.json}. The figure is generated from those series by \texttt{make\_figure.py}. These finite checks support the algebra; they do not prove the asymptotic or arithmetic statements and do not constitute a Lean formalization.
+
+\paragraph{What is added to the inspected collection.}
+The source collection already contains the exact total-rank spectrum, index-two subfield censuses, and random-flag laws for nonsingular quadratic patterns \cite{census,quadratic,flags}. Those are predecessors, not new results here. In particular, \cite{flags} explicitly leaves cubic patterns outside its theorem because they retain additional marks in the restriction process. The present work determines their marginal laws completely, including the altered eighth moment and the exact zero masses, and proves that the entire cumulative flag retains its Brownian limit. The marked comparison and bounded-core formulation explain why both phenomena coexist.
+
+\paragraph{Coding-theory prior art and priority limits.}
+The finite coefficient model is a standard coding-theory object. If $R_n=\operatorname{RM}(2,n)$ includes the constant term, then the symmetrized law in Proposition~\ref{prop:finitecubic} is exactly the pushforward of the uniform coset $x_1x_2x_3+R_n$ by
+\[
+ f\longmapsto 2^{-n/2}\bigl(2^n-2\operatorname{wt}(f)\bigr).
+\]
+Kasami, Fujiwara, and Desaki computed weight distributions of every cubic coset modulo $\operatorname{RM}(2,n)$ for $n\le7$ \cite{KFD}; thus the small-dimensional weight data checked here are classical. Khoruzhii, Gel\ss, and Pokutta report all such coset enumerators in dimension ten \cite{KGP}. The Walsh spectra and normal forms of highly resilient cubic functions were also classified earlier \cite{BBNP}. These are relevant predecessors, even though a random coset element and a restriction along a nested random flag are different probability models.
+
+The alternating-matrix counts, parity identities, and Gaussian-sum techniques are classical \cite{FG,PR}. We give the cubic mixture and its asymptotics explicitly because they are needed for the arithmetic transfer; we do not claim worldwide priority for an equivalent finite coset formula or for the parity constants in isolation. The contribution relative to the inspected ProveIt collection is the source-dependent cubic arithmetic fluctuation theorem, together with the marked whole-flag comparison and its fixed- and growing-core invariance principles. We do not claim a new general moment-indeterminacy phenomenon or a new proof of Goldfeld or BSD. A focused literature search does not establish worldwide priority.
+
+\paragraph{Scope.}
+These results are not distribution laws for arbitrary elliptic curves or arbitrary number fields. The minimal-constituent promise, nonsingular quadratic part, and independent cubic marks are explicit. We do not extract numerical curve equations or field generators from the existence theorem. The nonsingularity condition leaves interesting degenerate ambient cases open; those may produce other limits. No such extension is assumed in the arguments above.
+
+\begin{thebibliography}{99}
+\bibitem{pattern} ProveIt, \emph{A sharp classification of minimal elliptic-curve rank patterns in real multiquadratic extensions}, Theorem ``Classification and universality'', \repo{packages/multiquadratic_rank_patterns/rank_patterns.tex}.
+\bibitem{goldfeld} OpenAI, \emph{Goldfeld's analytic density conjecture and the 2-converse for elliptic curves}, October 2026; catalogue statement 006.1, \repo{web/openai/number-theory/006-goldfelds-conjecture-densities-and-mean/006.1-goldfelds-analytic-density-conjecture.md}.
+\bibitem{bsd} OpenAI, \emph{Exact Birch--Swinnerton-Dyer Formula from Low Selmer Corank}, October 2026; catalogue statement 002.1, \repo{web/openai/number-theory/002-the-full-bsd-formula-from-low-selmer/002.1-exact-birch-swinnerton-dyer-formula.md}.
+\bibitem{census} ProveIt, \emph{A two-scale law for elliptic ranks across multiquadratic subfields}, \repo{packages/proved_extensions_rank_and_recombination/rank_spectrum/rank_spectrum.tex}.
+\bibitem{quadratic} ProveIt, \emph{Elliptic rank fluctuations with two limiting laws and one moment sequence}, \repo{packages/proveit_extensions_2026-12-01/papers/rank_fluctuations/paper.tex}.
+\bibitem{flags} ProveIt, \emph{Universal rank fluctuations along multiquadratic field flags}, with its functional extension, \repo{packages/proveit_fluctuation_theorems_2026-12-01/papers/arithmetic_rank_flags.tex} and \repo{packages/proveit_fluctuation_theorems_2026-12-01/papers/functional_extension.tex}.
+\bibitem{FG} J.~Fulman and L.~Goldstein, \emph{Stein's method and the rank distribution of random matrices over finite fields}, Annals of Probability \textbf{43} (2015), 1274--1314. \href{https://doi.org/10.1214/13-AOP889}{doi:10.1214/13-AOP889}; \href{https://arxiv.org/abs/1211.0504}{arXiv:1211.0504}.
+\bibitem{PR} B.~Poonen and E.~Rains, \emph{Random maximal isotropic subspaces and Selmer groups}, Journal of the American Mathematical Society \textbf{25} (2012), 245--269. \href{https://doi.org/10.1090/S0894-0347-2011-00710-8}{doi:10.1090/S0894-0347-2011-00710-8}; \href{https://arxiv.org/abs/1009.0287}{arXiv:1009.0287}.
+\bibitem{KFD} T.~Kasami, T.~Fujiwara, and Y.~Desaki, \emph{The weight distributions of cosets of the second-order Reed--Muller code of length 128 in the third-order Reed--Muller code of length 128}, IEICE Transactions on Fundamentals \textbf{E79-A}(4) (1996), 600--608. \href{https://globals.ieice.org/en_transactions/fundamentals/10.1587/e79-a_4_600/_p}{Publisher abstract and bibliographic record}.
+\bibitem{BBNP} A.~Braeken, Y.~Borissov, S.~Nikova, and B.~Preneel, \emph{Classification of cubic $(n-4)$-resilient Boolean functions}, IEEE Transactions on Information Theory \textbf{52}(4) (2006), 1670--1676. \href{https://doi.org/10.1109/TIT.2006.871063}{doi:10.1109/TIT.2006.871063}; \href{https://eprint.iacr.org/2005/332}{Cryptology ePrint 2005/332}.
+\bibitem{KGP} K.~Khoruzhii, P.~Gel\ss, and S.~Pokutta, \emph{The weight distribution of the third-order Reed--Muller code of length 2048}, preprint, 2 July 2026. \href{https://arxiv.org/abs/2607.02365}{arXiv:2607.02365}.
+\end{thebibliography}
+\end{document}

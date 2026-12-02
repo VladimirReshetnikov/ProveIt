@@ -1,0 +1,146 @@
+# Verified full Pareto law when the full collection is the sole critical subset
+
+Independent mathematical review, 1 December 2026.
+
+## Result
+
+Use the model, collision entropies, and energies of `joint_energy_theorem.md`.
+Let all theta_i>0, set
+
+    V = product_i Z_i^{theta_i},
+    Theta = sum_i theta_i,   B = sum_i h_i theta_i,
+
+and let s>0 satisfy
+
+    exp(-s B)=1-s Theta.
+
+Put q_i=s theta_i, Q=sum_i q_i=s Theta, H_J=sum_{i in J}h_i q_i,
+and Q_J=sum_{i in J}q_i. Assume every nonempty proper subset J satisfies
+
+    Q_J < 1-exp(-H_J).
+
+Thus the full collection is the sole critical subset, and Q<1. Then
+
+    P(V>z) ~ C_theta z^{-s},
+
+with the finite, strictly positive constant
+
+    C_theta = E[V^s-(A V')^s] / (s m),
+    A=exp(-B) U_1^{-Theta},
+    V'=product_i Z_i(suffix U)^{theta_i},
+    m=Theta/(1-s Theta)-B > 0.
+
+The expectation is of the coupled nonnegative difference; it is never a
+difference of two infinite expectations. The random variables A and V' are
+independent, and V' has the distribution of V. No independence of any
+overlap remainder from V' is assumed.
+
+The random-walk lower bound also gives C_theta >= 1-s Theta >0.
+
+## Primary-source check
+
+The exact distributional form needed here is Goldie's implicit renewal
+theorem, reproduced as Theorem 5 in Section 2.5 of:
+
+Mo Dick Wong, *Universal tail profile of Gaussian multiplicative chaos*,
+Probability Theory and Related Fields 177 (2020), 711-746.
+DOI: https://doi.org/10.1007/s00440-020-00960-3
+Published article: https://link.springer.com/article/10.1007/s00440-020-00960-3
+Open PDF: https://d-nb.info/1209802139/34
+
+Theorem 5 and its accompanying Lemma 9 were opened and inspected. The
+theorem uses an independent multiplier and random variable and an
+integrable weighted difference of their tails. It does not require an
+affine stochastic recursion or an independent additive remainder. Lemma 9
+justifies using any coupling to verify the weighted tail-difference
+condition. Our application proves positivity separately.
+
+Original source: C. M. Goldie, *Implicit renewal theory and tails of
+solutions of random equations*, Annals of Applied Probability 1 (1991),
+126-166, https://doi.org/10.1214/aoap/1177005985.
+
+## Defect integrability: complete argument
+
+Write the exact density-energy recursion as
+
+    Z_i = (a_i/u) Z_i' + R_i(u),   R_i>=0,   u=U_1.
+
+For every fixed suffix environment, integral_0^1 R_i(u)du<=beta_i, where
+
+    beta_i=sum_{b<c} w_{i,b}w_{i,c}/(c-b).
+
+Since Q<1, each q_i lies strictly between zero and one. This is the
+concavity exponent used below. The product exponent s itself need not be
+less than one, and the proof does not apply a false concavity inequality
+with exponent s.
+
+By (x+y)^{q_i}<=x^{q_i}+y^{q_i}, multiplying and removing the all-diagonal
+term gives
+
+    0 <= D := V^s-(A V')^s
+       <= sum_{K proper subset of I}
+          exp(-H_K) u^{-Q_K}
+          (product_{i in K}(Z_i')^{q_i})
+          (product_{j not in K}R_j(u)^{q_j}).
+
+For J=I\K, generalized Holder conditional on the suffix gives
+
+    integral_0^1 u^{-Q_K} product_{j in J}R_j(u)^{q_j}du
+       <= ((1-Q_J)/(1-Q))^{1-Q_J} product_{j in J}beta_j^{q_j}.
+
+All factors on the right are finite. The remaining suffix expectation is
+the proper-subset moment M_K=E product_{i in K}Z_i^{q_i}. It is finite by
+the joint moment theorem and the assumed strictness for every proper
+subset. The empty-subset moment is one. Consequently
+
+    E D <= sum_{K proper subset of I}
+       exp(-H_K) ((1-Q_{I\K})/(1-Q))^{1-Q_{I\K}}
+       product_{j not in K}beta_j^{q_j} M_K < infinity.
+
+This also supplies an explicit finite upper bound for C_theta after
+division by s m.
+
+## Every renewal hypothesis checked
+
+1. U_1 is independent of the full suffix environment, hence A and V' are
+   independent. V' and V have the same law.
+2. E A^s = exp(-sB)/(1-sTheta)=1.
+3. E[A^s log A] = Theta/(1-sTheta)-B. It is finite and positive: putting
+   k=sTheta and h=B/Theta, the positive root satisfies
+   1-k=exp(-hk) and h(1-k)<1.
+4. log A=-B+Theta*(-log U_1) has a continuous density, so it is
+   nonarithmetic. Its tilted positive logarithmic moment is finite because
+   sTheta<1.
+5. The coupling gives V>=A V'. Therefore the tail difference is
+   nonnegative and Tonelli gives
+
+       integral_0^infinity [P(V>z)-P(A V'>z)] z^{s-1} dz
+          = E D/s < infinity.
+
+Applying the distributional implicit renewal theorem yields the claimed
+constant and asymptotic. Conditional on each suffix density, all its
+autocorrelations are positive near zero. For u sufficiently close to one,
+all nondegenerate digit-law overlap remainders are positive. Thus D>0 on
+an event of positive probability, so E D>0 and C_theta>0.
+
+## Useful special case
+
+If all h_i equal the same h>1, the full collection is automatically the
+unique critical subset for every positive theta. Indeed
+
+    s = kappa(h)/Theta,
+
+and every proper subset has total weight smaller than Theta, hence its
+critical scalar exponent kappa(h)/Theta_J is strictly larger. The full
+Pareto conclusion therefore applies to products of energies from entirely
+different digit geometries whenever their collision probabilities agree.
+Their tail exponent depends only on h and total weight; the leading
+constant can still depend on all geometries and weights.
+
+## Boundary of the conclusion
+
+If a proper subset is critical at s, the proper-subset moment in the
+defect estimate may diverge. The above proof then does not establish a
+finite Pareto constant for the full product. It does not rule one out.
+Retain only the separately proved logarithmic tail exponent in that
+regime, unless another argument is supplied.

@@ -1,0 +1,126 @@
+{
+  "scope": "Finite checks, illustrations, and PDF compilation; mathematical proofs are in the manuscripts.",
+  "python": "3.12.16",
+  "packages": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "matplotlib": "3.10.8",
+    "mpmath": "1.3.0",
+    "sympy": "1.14.0"
+  },
+  "steps": [
+    {
+      "name": "probability_checks",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "code/reproduce.py"
+      ],
+      "cwd": "probability",
+      "returncode": 0,
+      "seconds": 2.4038
+    },
+    {
+      "name": "arithmetic_checks",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "verify_cubic.py",
+        "--max-n",
+        "6"
+      ],
+      "cwd": "arithmetic",
+      "returncode": 0,
+      "seconds": 0.8006
+    },
+    {
+      "name": "arithmetic_figure",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "make_figure.py"
+      ],
+      "cwd": "arithmetic",
+      "returncode": 0,
+      "seconds": 1.0905
+    },
+    {
+      "name": "probability_pdf_pass1",
+      "command": [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-output-directory=./build/probability",
+        "joint_density_moments.tex"
+      ],
+      "cwd": "probability",
+      "returncode": 0,
+      "seconds": 3.0998
+    },
+    {
+      "name": "probability_pdf_pass2",
+      "command": [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-output-directory=./build/probability",
+        "joint_density_moments.tex"
+      ],
+      "cwd": "probability",
+      "returncode": 0,
+      "seconds": 3.2448
+    },
+    {
+      "name": "probability_pdf_pass3",
+      "command": [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-output-directory=./build/probability",
+        "joint_density_moments.tex"
+      ],
+      "cwd": "probability",
+      "returncode": 0,
+      "seconds": 3.1062,
+      "latex_warnings": []
+    },
+    {
+      "name": "arithmetic_pdf_pass1",
+      "command": [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-output-directory=./build/arithmetic",
+        "cubic_rank_fluctuations.tex"
+      ],
+      "cwd": "arithmetic",
+      "returncode": 0,
+      "seconds": 3.521
+    },
+    {
+      "name": "arithmetic_pdf_pass2",
+      "command": [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-output-directory=./build/arithmetic",
+        "cubic_rank_fluctuations.tex"
+      ],
+      "cwd": "arithmetic",
+      "returncode": 0,
+      "seconds": 3.007
+    },
+    {
+      "name": "arithmetic_pdf_pass3",
+      "command": [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-output-directory=./build/arithmetic",
+        "cubic_rank_fluctuations.tex"
+      ],
+      "cwd": "arithmetic",
+      "returncode": 0,
+      "seconds": 2.9247,
+      "latex_warnings": []
+    }
+  ],
+  "all_requested_steps_passed": true
+}

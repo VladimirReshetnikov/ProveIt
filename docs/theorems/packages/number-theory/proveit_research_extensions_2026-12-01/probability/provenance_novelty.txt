@@ -1,0 +1,102 @@
+RESEARCH PROVENANCE AND NOVELTY SCOPE
+Date: 2026-12-01 (America/Los_Angeles)
+Source repository: VladimirReshetnikov/ProveIt
+Pinned commit: 2df1f4df10406ce14a833d94e6b42984e5020495
+
+PRIMARY SOURCE USED IN PROOF
+docs/theorems/packages/proveit_memory_and_intermittency_2026-12-01/papers/intermittency_collision.tex
+Local: sources/probability/source1.tex
+Read main statements, moment proof, density proof, random-walk maximum
+proof, full Pareto proof, and arithmetic transfer.
+Imported idea: exact density energy recursion Z=(a/U)Z'+D, D>=0;
+the uniform conditional first-moment bound on D; common exponential
+random-walk lower envelope. The new proof rederives all these facts.
+
+CLOSEST EXISTING MULTIVARIATE RESULT
+docs/theorems/packages/renewal_and_convexity_2026-12-01/probability/renewal_small_balls.tex
+Local: sources/probability/source0.tex
+Read model, renewal theorem, moment theorem, and cor:mixed-moments.
+That corollary gives mixed finite-scale small-ball exponents for h_i<1.
+It does not state the limiting density-energy domain for h_i>1.
+
+OTHER LOCAL CONTEXT READ
+docs/theorems/packages/divisor_ratio_phase_transition/paper.tex
+Local: sources/probability/source2.tex
+docs/theorems/README.md
+docs/theorems/RESULTS.md (keyword novelty search, not complete proof audit)
+Complete package and web tree inventories.
+
+WEB SUBDIRECTORY INPUT FOR ARITHMETIC APPLICATION
+docs/theorems/web/openai/number-theory/011-prime-factor-statistics/011.2-the-poisson-dirichlet-law-for-prime.md
+Local: sources/probability/web_prime_pd.md (also available under the full
+catalogue filename in the root agent's source collection)
+Accepted input: finite-dimensional ranked factor partitions of p-1
+converge to PD(1). The uniform-divisor-measure transfer used explicitly
+in the arithmetic theorem is already provided by the principal ProveIt
+source above, whose hypotheses and limit order are retained.
+Upstream vendor pin appearing in catalog:
+3344da59991ed94f9ba711217b29c1d760badfa6
+Upstream directory:
+https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026
+
+ADDITIONAL WEB SOURCES EXAMINED WHILE CHOOSING THE TOPIC
+web/openai/probability-and-statistical-mechanics/229-exact-three-and-four-state/229.2-a-capacity-criterion-for-four-state.md
+web/openai/real-and-complex-analysis/076-real-ultraflat-littlewood-polynomials/076.1-ultraflat-real-littlewood-polynomials.md
+These are not used in the final theorem.
+
+EXTERNAL PRIMARY LITERATURE FOUND FOR NOVELTY CONTEXT
+Sebastian Mentemeier and Olivier Wintenberger,
+Asymptotic independence ex machina: Extreme value theory for the diagonal
+SRE model, Journal of Time Series Analysis 43(5) (2022), 750-780.
+DOI: https://doi.org/10.1111/jtsa.12637
+Preprint: https://arxiv.org/abs/1907.10379
+The publication studies vector scaling regular variation and asymptotic
+independence for diagonal stochastic recursions sharing scalar random
+inputs. Its existence means that shared-input multivariate heavy tails
+are established background, not a novelty claim. Our overlap remainders
+depend on suffix densities; the proof does not assume independent affine
+innovations. The exact mixed density-energy domain and ordered-prefix
+criterion were not found in the inspected sources.
+
+PROPOSED NEW CONTENT
+1. Necessary and sufficient joint L2-density-energy moment inequalities,
+   with every equality boundary excluded.
+2. Reduction of all subset inequalities to ordered entropy prefixes.
+3. Exact logarithmic power exponent for every weighted product, including
+   an explicit lower tail bound and proof of divergence at the endpoint.
+4. Realization of every prefix as the unique tail-controlling phase.
+5. Exact joint arithmetic iterated-moment classification for near-equal
+   products of divisors of the same prime predecessor.
+6. Full regular variation for every weighted product whose full prefix is
+   uniquely minimizing, with an explicit positive defect-expectation
+   constant; in particular for all equal-entropy geometric means.
+
+CLASSICAL THEOREM USED FOR THE FULL PARETO STRENGTHENING
+C. M. Goldie, Implicit renewal theory and tails of solutions of random
+equations, Annals of Applied Probability 1 (1991), 126-166.
+DOI: https://doi.org/10.1214/aoap/1177005985
+Tail-difference formulation independently read in:
+M. D. Wong, Universal tail profile of Gaussian multiplicative chaos,
+Probability Theory and Related Fields 177 (2020), 711-746,
+Theorem 5 and Lemma 9.
+DOI: https://doi.org/10.1007/s00440-020-00960-3
+https://link.springer.com/article/10.1007/s00440-020-00960-3
+The new application verifies independence of the multiplier from the
+suffix product, integrability of the coupled defect, nonarithmeticity,
+and positivity. Independence of the overlap remainder is not assumed.
+
+NONCLAIMS
+No historical priority certification or claim to solve a named open
+problem. No completed Lean formalization. Full regular variation is
+proved only under the uniquely minimizing full-prefix hypothesis; it
+is not claimed for all weighted products. No complete joint orthant tail
+asymptotic. No simultaneous shrinking-radius prime limit or quantitative
+rate in the prime bound.
+
+INDEPENDENT REVIEW
+The tensor-research agent audited the full proof notes independently and
+found the finite-stage argument, conditional Holder bound, equality
+boundary treatment, and product tail formula sound.
+Audit: research/probability/independent_audit.md
+Parent provided the ordered-prefix reduction; the audit provided an
+independent fractional-knapsack/convexity proof, used in proofs.tex.

@@ -1,0 +1,103 @@
+# Independent mathematical audit: common-environment density energies
+
+Auditor: a separate research agent, 1 December 2026.
+
+Reviewed `joint_energy_theorem.md` against the exact density recursion and
+conditional overlap estimate in `sources/probability/source1.tex`.
+No substantive gap was found in the proposed joint moment theorem, its
+boundary exclusion, the product-tail exponent, or the explicit example.
+This is an independent written-proof audit, not a proof-assistant check.
+
+## Main proof obligations checked
+
+1. **Finite approximants.** Replacing the unexposed suffix by a uniform
+   variable gives a probability density supported on [0,1]. Its energy is
+   at most R_n^{-1}. Therefore all finite-stage mixed moments with total
+   exponent Q<1 are finite, bounded by (1-Q)^{-n}. This explicitly prevents
+   any undefined subtraction during the recursive argument.
+
+2. **Conditional dependence.** The overlap remainders can depend on one
+   another and on every suffix energy. The proof conditions on the entire
+   suffix and integrates only the independent first contraction u. Thus no
+   unproved independence assumption is used.
+
+3. **Hölder bound.** For diagonal indices K and remainder indices J, the
+   Hölder exponents 1/q_j (j in J) and 1/(1-Q_J) sum reciprocally to one.
+   The residual integral is integral_0^1 u^{-Q_K/(1-Q_J)}du, finite because
+   Q_K+Q_J=Q<1. Its resulting factor is exactly
+   ((1-Q_J)/(1-Q))^{1-Q_J}. The remaining factors are beta_j^{q_j}.
+
+4. **Subset induction.** The coefficient on the only term with the full
+   mixed moment is exp(-H)/(1-Q), strictly below one under the proposed
+   condition. Every other term involves a strict subset. Induction gives
+   a uniform finite-stage bound without presupposing the limiting moment.
+
+5. **Passage to the limit.** The L2 energy functional is weakly lower
+   semicontinuous by its variational formula over continuous test
+   functions. For a finite collection of nonnegative energies, the product
+   of coordinatewise lower limits is at most the lower limit of their
+   products. Fatou therefore supplies the limiting mixed moment bound.
+
+6. **Necessity and boundary.** If Q_J>=1, the first-step diagonal term
+   already has infinite mean. If Q_J<1 and exp(-H_J)/(1-Q_J)>1, the
+   diagonal recursion contradicts finite positive expectation. At equality,
+   every nondegenerate law has positive overlap for u sufficiently close
+   to one, because its suffix autocorrelation is continuous and positive at
+   zero. The product inequality is then strict on positive probability,
+   again contradicting finite expectation. This argument is valid although
+   the unconditional expectations under discussion would in fact be
+   infinite: finiteness is assumed only for contradiction.
+
+7. **Tails.** Iterating the diagonal lower bound gives
+   Z_i>=exp(S_n-h_i n) simultaneously for every n. Taking a subset and a
+   common stopping time gives the correct one-dimensional random-walk
+   maximum with drift equal to the weighted mean entropy. Its exact
+   exponential tail gives the stated product-tail lower bound. Markov's
+   inequality from all lower moments gives the matching logarithmic upper
+   exponent. The original notes establish logarithmic product tails.
+   The subsequent full Pareto theorem, under a unique-full-collection
+   criticality hypothesis, is separately checked in
+   `goldie_extension_review.md`.
+
+8. **Explicit example.** For uniform digit laws of sizes 4,4,64 and
+   weights (3/10,3/10,2/5), the product moment boundary is s=5/6. The pair
+   of four-digit laws has Q=1/2 and exp(-H)=1/2. The full collection has
+   Q=5/6 and exp(-H)=1/8<1/6, and every other nonempty subset is strict.
+   The proposed lower tail coefficient 1/2 is correct.
+
+## Verified simplification: only ordered prefixes need be checked
+
+Remove indices with q_i=0 and sort h_1<=...<=h_m. Put
+
+    Q_k=sum_{i<=k}q_i,   H_k=sum_{i<=k}h_i q_i,   phi(x)=-log(1-x).
+
+The all-subset criterion is equivalent to the m prefix inequalities
+
+    Q_k<1 and H_k>phi(Q_k),  1<=k<=m.
+
+The necessity is immediate. For sufficiency, Q_m<1. For each x in
+[0,Q_m], minimize sum_i h_i y_i subject to 0<=y_i<=q_i and sum_i y_i=x.
+An exchange argument fills the smallest h_i first. Hence the minimum is
+the polygonal curve L(x) joining (0,0),(Q_1,H_1),...,(Q_m,H_m).
+On each segment, convexity of phi puts phi below the chord joining its
+endpoint values. Each positive prefix endpoint is strictly above phi;
+therefore L(x)>phi(x) for every x>0. The first segment is also strict
+because its right endpoint is strict and its left endpoint is the common
+zero. For any nonempty subset J, the choice y_i=q_i 1_{i in J} is
+feasible at x=Q_J, so H_J>=L(Q_J)>phi(Q_J). This proves every subset
+inequality, including the required strictness.
+
+For the weighted-product threshold, the sorting is by h_i and does not
+depend on the scalar moment exponent s. Thus the minimum over all
+nonempty subsets can be replaced by a minimum over these same m prefixes.
+The algorithmic work is sorting plus a linear scan and one scalar root
+calculation per prefix (subject to the precision of numerical evaluation).
+
+## Scope of the audit
+
+The mathematics establishes an exact multivariate extension of the
+inspected scalar source. This audit does not establish worldwide priority,
+efficient computation of the densities themselves, a multivariate joint
+tail measure, or a new arithmetic prime-factor limit theorem. The separate
+Goldie review proves a full scalar Pareto tail for weighted products in
+its stated phase; it does not prove that conclusion in every phase.

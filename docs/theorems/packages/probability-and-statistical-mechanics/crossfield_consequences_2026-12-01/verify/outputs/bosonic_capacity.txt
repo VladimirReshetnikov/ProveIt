@@ -1,0 +1,27 @@
+1. Convexity of f_eta(x) = g(eta * g^{-1}(x)).  With k = g^{-1}(x),
+   f'(x) = eta g'(eta k) / g'(k) = eta log(1 + 1/(eta k)) / log(1 + 1/k) =: h_eta(k);
+   f is convex iff h_eta is nondecreasing in k (checked on a logarithmic grid).
+   eta = 0.010: min increment of h =  1.140e-10,  h(1e-8) = 0.012500,  h(1e8) = 1.000000
+   eta = 0.050: min increment of h =  2.188e-11,  h(1e-8) = 0.058131,  h(1e8) = 1.000000
+   eta = 0.100: min increment of h =  1.036e-11,  h(1e-8) = 0.112500,  h(1e8) = 1.000000
+   eta = 0.250: min increment of h =  3.454e-12,  h(1e-8) = 0.268814,  h(1e8) = 1.000000
+   eta = 0.500: min increment of h =  1.151e-12,  h(1e-8) = 0.518814,  h(1e8) = 1.000000
+   eta = 0.750: min increment of h =  3.837e-13,  h(1e-8) = 0.761713,  h(1e8) = 1.000000
+   eta = 0.900: min increment of h =  1.279e-13,  h(1e-8) = 0.905148,  h(1e8) = 1.000000
+   eta = 0.990: min increment of h =  1.121e-14,  h(1e-8) = 0.990540,  h(1e8) = 1.000000
+   eta = 0.999: min increment of h =  6.661e-16,  h(1e-8) = 0.999054,  h(1e8) = 1.000000
+   h_eta increases from eta to 1: consistent with Lemma 6.2
+
+2. Converse inequality on random thermal ensembles
+   20000 random ensembles, violations of R_C <= g((1-eta)N) - g((1-eta) beta N): 0
+
+3. Boundary of the capacity region, eta = 0.8, N = 5 photons per use (nats per use)
+   single-user capacities: Bob g(eta N) = 2.5020,  Charlie g((1-eta) N) = 1.3863
+     beta       R_B       R_C   time-sharing R_C at this R_B     gain
+     0.00    0.0000    1.3863                         1.3863   0.0000
+     0.10    0.8376    1.0512                         0.9222   0.1290
+     0.25    1.3863    0.7608                         0.6182   0.1426
+     0.50    1.9095    0.4315                         0.3283   0.1033
+     0.75    2.2493    0.1912                         0.1400   0.0512
+     0.90    2.4085    0.0719                         0.0518   0.0201
+     1.00    2.5020    0.0000                         0.0000   0.0000

@@ -1,0 +1,201 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}
+\newcommand{\Gal}{\operatorname{Gal}}\newcommand{\Fix}{\operatorname{Fix}}\newcommand{\reg}{\operatorname{reg}}\newcommand{\Pf}{\operatorname{Pf}}
+\setlength{\emergencystretch}{2em}
+\title{Simultaneous extremal prime splitting\\[3pt]\large Partial spreads, central extensions, and sharp family capacities}
+\author{Research note}\date{December 1, 2026}
+\begin{document}\maketitle
+\begin{abstract}
+The sharp lower bound $2/n^2$ for prime discrepancy of two arithmetically inequivalent degree-$n$ fields leads to a multi-field extremal problem. We prove that every pairwise extremal family has a common elementary abelian normal subgroup whose dual contains a partial spread encoding the fields. All pairwise composita of normal closures necessarily have the same degree. For the smallest possible pairwise compositum degree, we obtain exact family capacities for prime and prime-square degrees, and for arbitrary prime-power degrees when the Sylow quotient is elementary abelian. The upper bound in the last case follows from Warning's second theorem applied to a Pfaffian; a finite-field Heisenberg construction attains it. For odd primes the construction is simultaneously extremal for full splitting types. In characteristic two we give a separate sharp bound for full splitting types in the elementary-abelian-quotient class. All constructions can be realized by totally real fields with any prescribed finite set of rational primes split completely. The results are unconditional, using classical group theory and inverse Galois theory, and extend the two-field theorem in the ProveIt collection. Historical priority and formal verification are not claimed.
+\end{abstract}
+
+\section{Problem and principal conclusions}
+For a number field $L$ of degree $n$, let $a_L(q)$ be the number of degree-one primes above a rational prime $q$, ignoring ramification. Write $\delta_1(L_i,L_j)$ for the natural density of primes where these counts differ and $\delta_{\rm type}$ for the density of different full residue-degree multisets. Chebotarev identifies both with finite-group proportions. Yang \cite{yang} proved $\delta_1\ge 2/n^2$ for arithmetically inequivalent fields. The recent ProveIt paper \cite{pair} proves that equality is possible exactly for $n=p^k$ and the smallest pairwise compositum degree of normal closures is $n^2(p-1)$. Its full-type equality examples achieve the same bound. We take its pair structure theorem as an input, and reproduce the character calculations needed below.
+
+We call a family of $t\ge2$ degree-$n$ fields \emph{extremal} if all $\binom t2$ densities $\delta_1$ equal $2/n^2$. We call it \emph{pair-minimal} if, in addition, each pair of normal closures has compositum degree $n^2(p-1)$. This is a stronger requirement than just extremality. Let $M$ be the compositum of all normal closures. Our optimization parameter is $[M:\Q]$, not the discriminant or the degree of each individual normal closure.
+
+\begin{theorem}[Partial-spread structure]\label{thm:struct}
+In every extremal family, $n=p^k$ for a prime $p$ and integer $k\ge1$. There exist integers $1\le e\le k$, $d\ge2e$ and a normal elementary abelian subgroup $K\cong\F_p^d$ of $G=\Gal(M/\Q)$ such that, if $N_i$ is the kernel of the action on embeddings of $L_i$, then
+\begin{enumerate}
+\item $N_i\le K$, $\dim(K/N_i)=e$, $N_i+N_j=K$ for $i\ne j$, and $\bigcap_iN_i=0$.
+\item The dual subspaces $U_i=N_i^\perp\le K^*$ have dimension $e$, intersect pairwise trivially and span $K^*$. In particular
+\[t\le\frac{p^d-1}{p^e-1}.\]
+\item For $g\notin K$ all fixed-point counts are equal. For $g\in K$ the $i$th count is $n$ on $N_i$ and zero elsewhere. Thus the incidence of $K$ with the $N_i$ gives the entire discrepancy pattern.
+\item The common and pairwise compositum degrees are exactly
+\begin{align*}
+[M:\Q]&=p^{d+2(k-e)}(p^e-1),\\
+[\widetilde L_i\widetilde L_j:\Q]&=n^2(p^e-1)\quad(i\ne j).
+\end{align*}
+In particular, pair-minimality is equivalent to $e=1$.
+\end{enumerate}
+\end{theorem}
+
+Set $r=k-1$. For a pair-minimal family write $|K|=p^d$, so $[M:\Q]=p^{d+2r}(p-1)$ and $d\ge2$. A Sylow $p$-subgroup $P$ of $G$ contains $K$, and $|P/K|=p^{2r}$. Define
+\[
+ C_{p,r}(d)=\begin{cases}
+ (p^d-1)/(p-1),&r=0,\\
+ (p^d-p^{\max(d-r,0)})/(p-1),&r\ge1.
+ \end{cases}
+\]
+\begin{theorem}[Sharp capacities]\label{thm:capacity}
+Fix $p,k,d$ with $d\ge2$. For pair-minimal extremal families with elementary abelian $P/K$ (including the trivial group), the largest possible size is exactly $C_{p,r}(d)$. More precisely:
+\begin{enumerate}
+\item Every pair-minimal family, without the Sylow quotient assumption, has $t\le (p^d-1)/(p-1)$.
+\item If $P/K$ is elementary abelian, then $t\le C_{p,r}(d)$, and for every $d\ge2$ a family attaining this bound exists with precisely the specified compositum degree. In fact every $d\le t\le C_{p,r}(d)$ is achievable.
+\item For $k=1$ and $k=2$, the elementary abelian assumption is automatic. For any $k\ge3$ and $2\le d\le k-1$, the upper bound in (1) is attained, so the capacity is exact even with no Sylow quotient assumption.
+\item If $p$ is odd or $k=1$, the constructed families also have $\delta_{\rm type}(L_i,L_j)=2/n^2$ for all pairs. For $p=2$, $k\ge2$, and elementary abelian $P/K$, the exact capacity with this extra full-type condition is $2^{d-1}$, with every $d\le t\le 2^{d-1}$ achievable.
+\end{enumerate}
+All existence assertions can be fulfilled with $M$ totally real and every prime in an arbitrary specified finite list split completely in $M$.
+\end{theorem}
+
+\begin{corollary}[Exact least common closure degree]\label{cor:min}
+For $n=p$ and $t\ge2$, the least common closure degree among extremal families is
+\[
+ (p-1)p^{d_*},\qquad d_* = \min\{d\ge2: (p^d-1)/(p-1)\ge t\}.
+\]
+For $n=p^2$ and $t\ge2$, the least common closure degree among \emph{pair-minimal} extremal families is
+\[
+ (p-1)p^{3+\lceil\log_p t\rceil}.
+\]
+The same formulas hold for full splitting types in these respective classes. For $k\ge3$ and $t$ with $d_*\le k-1$, the exact least common closure degree in the pair-minimal class is $(p-1)p^{2(k-1)+d_*}$; for odd $p$ this also holds for full splitting types.
+\end{corollary}
+The qualifier ``pair-minimal'' is important: for $k\ge2$ a family whose pairs have larger closure degrees may conceivably optimize the total degree differently. We do not assert the optimum for that unrestricted problem.
+
+\section{From a root clique to a partial spread}
+We work with the jointly faithful action of $G$ on the $t$ embedding sets $X_i$. Put $\pi_i(g)=|\Fix_{X_i}(g)|$ and use the normalized complex character inner product. Since the $\pi_i$ are distinct degree-$n$ characters, their pair differences have nonzero integral multiplicity vectors of degree zero; hence their squared norms are at least two. Since $|\pi_i-\pi_j|\le n$, equality in the density bound gives
+\begin{equation}\label{eq:norm}
+\|\pi_i-\pi_j\|^2=2,\qquad \pi_i(g)\ne\pi_j(g)\Rightarrow \{\pi_i(g),\pi_j(g)\}=\{0,n\}.
+\end{equation}
+In the irreducible-character basis every difference is of the form $e_a-e_b$; equality of degrees excludes two coefficients of the same sign.
+
+\begin{lemma}[Common positive constituent]\label{lem:clique}
+There is a character $\theta$ and distinct irreducible characters $\alpha_i$ of the same degree with $\pi_i=\theta+\alpha_i$ for every $i$.
+\end{lemma}
+\begin{proof}
+For $t=2$ this is immediate from \eqref{eq:norm}. For $t\ge3$, fix $\pi_1$; the roots $v_i=\pi_i-\pi_1$ have mutual inner product one, since their norms and the norms of their differences are two. Distinct roots $e_a-e_b$ have inner product one exactly when they share their positive index or their negative index. Two roots sharing their positive index have different negative indices, and any third root having inner product one with both must share their positive index. The argument for a common negative index is identical. Thus the family is either $\theta+\alpha_i$ or $\theta-\alpha_i$, where $\theta$ is a genuine character (take the coordinatewise minimum in the first case and maximum in the second). The $\alpha_i$ are distinct and have the same degree.
+
+Suppose the minus case holds. Every element in $N_j\cap N_k$ ($j\ne k$) is trivial in every constituent of $\theta$, since the union of the constituents of $\theta-\alpha_j$ and $\theta-\alpha_k$ contains them all. Joint faithfulness gives $N_j\cap N_k=1$. Each $N_j$ is nontrivial: in the two-action quotient, the two signs of the nonzero difference each occur (transitivity gives mean zero), and the positive extreme for $\pi_j$ lies in $N_j$. Take distinct $i,j,k$ and nonidentity $g\in N_j$, $h\in N_k$. By \eqref{eq:norm}, $\pi_i(g)=\pi_i(h)=0$. In the representation affording $\pi_i$, $g$ is identity on every constituent except possibly $\alpha_j$ and $h$ is identity except possibly $\alpha_k$, because those are the only constituents that can be absent in $\pi_j$ or $\pi_k$, respectively. The exceptional constituents must indeed be absent in those representations; otherwise the entire representation of $\pi_i$ would be trivial on the respective element. On each isotypic block at least one of $g,h$ is identity, so
+\[\pi_i(gh)=\pi_i(g)+\pi_i(h)-\pi_i(1)=-n,\]
+contradicting nonnegative permutation traces. This excludes the minus case.
+\end{proof}
+
+For a fixed pair $i\ne j$, pass to the quotient by $N_i\cap N_j$. Let $m_{ij}$ be the order of the image of $N_j$ in $H_i=G/N_i$. The two-field equality structure in \cite{pair} states that the two kernel images are elementary abelian of the same order $m_{ij}=p^{e_{ij}}>1$, where $n=p^k$, $e_{ij}\le k$, and that the two-action quotient has order $n^2(m_{ij}-1)$. For clarity, the essential elementary steps are these. The nonidentity elements of either kernel in the faithful pair quotient fix no points in the other action by \eqref{eq:norm}. Their equal counts follow from the mean-zero difference, and the density formula yields the order. In $H_i$, the image $A$ of $N_j$ acts freely, giving $b=n/m_{ij}$ regular orbits. Since $\theta$ is trivial on $A$, normality and irreducibility imply that $\alpha_i$ has no $A$-invariant vectors; thus
+\begin{equation}\label{eq:restriction}
+\theta(1)=b,\quad \alpha_i|_A=b(\reg_A-1),\quad |H_i|=b^2m_{ij}(m_{ij}-1).
+\end{equation}
+All irreducibles of $H_i/A$ inflated to $H_i$ together with $\alpha_i$ exhaust the squared degree sum, since $|H_i/A|+b^2(m_{ij}-1)^2=|H_i|$. Thus every nonidentity element of $A$ has the same character column; all are conjugate in $H_i$. They have prime order by Cauchy's theorem, and the nontrivial center of a finite $p$-group then forces $A$ elementary abelian. Finally, $\alpha_i$ vanishes outside $A$, since its squared values on $A$ sum to $|H_i|$. The assertion that $b$ is a power of the same prime follows by the Sylow argument in \cite{pair}: for any prime $\ell\ne p$ dividing $b$, the $\ell$-Sylow intersects $A$ trivially, so the $\alpha_i$-invariant dimension on it would be $b(m_{ij}-1)/|H_{i,\ell}|$, not an integer by the order in \eqref{eq:restriction}. This also explains why no other degrees are possible.
+
+In the original joint group, $b=\theta(1)$ is independent of the pair, so $m=n/b=p^e$ is independent of it as well. For a fixed $i$, the image of every $N_j$ ($j\ne i$) in $H_i$ is exactly the support of the same character $\alpha_i$, by \eqref{eq:restriction} and the vanishing just proved. Hence all these images are the same subgroup. Define $K=N_1\cdots N_t$, a normal subgroup. Its image in each $H_i$ is that common elementary abelian subgroup $A_i$ of order $m$. Since $\bigcap_iN_i=1$, the map $K\to\prod_i A_i$ is injective, so $K$ is elementary abelian, say of order $p^d$. Moreover, $N_j$ maps onto $K/N_i$ for all $i\ne j$, so $N_i+N_j=K$. Duality yields $U_i\cap U_j=0$ and $\sum_i U_i=K^*$. Counting nonzero vectors in these subspaces gives the bound on $t$. In particular $d\ge2e$.
+
+Each $\alpha_i$ vanishes outside $K$ on pullback to $G$, so the characters agree there. On $K$, the quotient $A_i$ acts freely on $X_i$, whence the values are $n$ or zero as asserted. Finally $[G:K]=|H_i|/m=b^2(m-1)$ by \eqref{eq:restriction}, and $[G:N_i\cap N_j]=[G:K]p^{2e}$ by $N_i+N_j=K$. These are exactly the respective compositum degrees, by the core-stabilizer correspondence. This proves Theorem~\ref{thm:struct}.
+
+\section{The Pfaffian obstruction}
+For the rest of the proof of Theorem~\ref{thm:capacity}, assume $e=1$. In the notation above, $K=\F_p^d$, $N_i=\ker\ell_i$ for a nonzero linear form $\ell_i$, determined up to scalar. The forms define distinct projective points. They span the dual, and $d\le t$. This already gives the universal bound.
+
+Let $P$ be a Sylow $p$-subgroup of $G$. Because $K$ is normal it is contained in $P$. Each $N_i$ is normal and $P$ acts on $K/N_i\cong C_p$ through a $p$-subgroup of $\operatorname{Aut}(C_p)$, hence trivially. Since the intersection of the $N_i$ is trivial, $K\le Z(P)$. Put $Q=P/K$, of order $p^{2r}$.
+
+\begin{lemma}[Central eigenspaces]\label{lem:eigen}
+For every $i$, put $P_i=P/N_i$ and $Z_i=K/N_i\le Z(P_i)$. For each nontrivial linear character $\lambda$ of $Z_i$, the restriction of $\alpha_i$ to $P_i$ contains an irreducible character $\chi_{i,\lambda}$ of degree $p^r$, with values $p^r\lambda(z)$ on $Z_i$ and zero elsewhere. If $r>0$, $Z(P_i)=Z_i$.
+\end{lemma}
+\begin{proof}
+Write $b=p^r$. By \eqref{eq:restriction}, the $\lambda$-eigenspace has dimension $b$, and its trace at $g$ equals
+\[\frac1p\sum_{z\in Z_i}\lambda(z)^{-1}\alpha_i(gz),\]
+by the central character projector. The trace vanishes off $Z_i$ because all the summands do. At $z\in Z_i$ the action is scalar $\lambda(z)$. Its squared character norm over $P_i$ is $pb^2/|P_i|=1$, so it is irreducible. If $g\in Z(P_i)$, Schur's lemma makes its action a nonzero scalar on this representation, and the trace cannot vanish. Thus $g\in Z_i$. (For $r=0$, $P_i=Z_i$ already.)
+\end{proof}
+
+Suppose $Q$ is elementary abelian of dimension $2r$, with $r>0$. The commutator defines an alternating $\F_p$-bilinear map
+\[ B:Q\times Q\longrightarrow K,\qquad B(gK,hK)=[g,h],\]
+where the additive notation for $K$ is understood. This is well-defined because $K$ is central, and bilinear by the class-two commutator identities. Each scalar alternating form $B_i=\ell_i\circ B$ is nondegenerate: a radical vector lifted to $P_i$ would lie in its center and hence in $Z_i$ by Lemma~\ref{lem:eigen}.
+
+Choose bases in $Q,K^*$. Write $A(\ell)$ for the $2r\times2r$ alternating matrix of $\ell\circ B$, with entries linear in the $d$ coordinates of $\ell$. Its Pfaffian $F(\ell)=\Pf A(\ell)$ is homogeneous of degree $r$, and $\det A=F^2$ over every field (the polynomial identity over the integers also holds in characteristic two). All the selected forms lie in $F\ne0$. If $d>r$, Warning's second theorem \cite{warning} gives at least $p^{d-r}$ zeros of $F$, since $F(0)=0$. If $d\le r$, at least the zero form is excluded. Dividing the number of nonzero-Pfaffian vectors by $p-1$ gives $t\le C_{p,r}(d)$. If $r=0$ no condition is needed.
+
+For $k=1$, $Q$ is trivial. For $k=2$, $Q$ has order $p^2$, so it is either elementary abelian or cyclic. In the cyclic case $P_i/Z_i\cong Q$ is cyclic and $Z_i$ central, making $P_i$ abelian, contrary to Lemma~\ref{lem:eigen} (the irreducible character there has degree $p>1$). Thus the assumption is automatic in these two degrees. For $d\le r$ the Pfaffian bound equals the universal projective bound, so the construction below gives an unrestricted optimum for such $d$.
+
+\section{A finite-field construction attaining the bound}\label{sec:construction}
+Let $r\ge1$, $E=\F_{p^r}$, $K=\F_p^d$, and choose a linear map $T:E\to K$ of rank $s=\min(d,r)$, with image $W$. Define a group on quadruples $(u,v,a,z)\in E\times E\times\F_p^\times\times K$ by
+\begin{equation}\label{eq:law}
+(u,v,a,z)(u',v',a',z')=(u+u',\ v+av',\ aa',\ z+az'+T(vu')).
+\end{equation}
+Associativity follows by bilinearity of $(v,u')\mapsto T(vu')$ and the scalar action of $a$. The identity is $(0,0,1,0)$; the inverse has $u'=-u$, $v'=-a^{-1}v$, $a'=a^{-1}$, $z'=a^{-1}(-z+T(vu))$. The subgroup $a=1$ is a $p$-group, with cyclic quotient, so $G$ is solvable. Its order is $p^{2r+d}(p-1)$. Identify the central-in-$P$ subgroup $(0,0,1,z)$ with $K$. Then $P/K$ is elementary abelian of dimension $2r$.
+
+For every projective form $[\ell]\in\mathbb P(K^*)$ with $\ell|_W\ne0$, define an action on $E\times\F_p$ by
+\begin{equation}\label{eq:action}
+ (x,y)\longmapsto(x+u,\ ay+\ell(T(vx))+\ell(z)).
+\end{equation}
+The multiplication in \eqref{eq:law} is exactly composition of these transformations. The action is transitive, by translations in $x$ and $y$. The map $v\mapsto[x\mapsto\ell(T(vx))]$ has trivial kernel, since multiplication by any nonzero $v$ permutes $E$ and $\ell\circ T\ne0$. Thus the kernel of the action is $N_\ell=\{(0,0,1,z):\ell(z)=0\}$. The number of eligible projective forms is $(p^d-p^{d-s})/(p-1)=C_{p,r}(d)$. They span the dual: take a basis of $K^*$ adapted to $W$, with $s$ basis forms nonzero on $W$ and the other $d-s$ in its annihilator. Add the first basis form to each annihilator basis form to obtain a basis consisting entirely of eligible forms. Therefore the complete family is jointly faithful, and so is any subfamily containing this basis. This proves the assertion about every $d\le t\le C_{p,r}(d)$.
+
+For $r=0$, take $E=0$, omit $u,v$ and the product term, use $K\rtimes\F_p^\times$, and allow all nonzero forms up to scalar; the actions are $y\mapsto ay+\ell(z)$. All subsequent formulas hold in this case with $b=1$, ignoring nonexistent $v\ne0$ cases.
+
+To count fixed points for $r\ge1$, first note that $u\ne0$ forces zero; if $u=0,a\ne1$, each $x$ gives one $y$, so there are $b=p^r$ fixed points; if $u=0,a=1,v\ne0$, a nonzero linear functional equation in $x$ has $b/p$ solutions and $y$ is arbitrary, giving $b$ fixed points. In the remaining case, $g\in K$, the count is $n$ or zero according as $\ell(z)=0$ or not. Two distinct projective forms are independent, so there are precisely $2(p-1)p^{d-2}$ vectors of $K$ on which exactly one vanishes. The discrepancy density and pair quotient order are therefore
+\[
+ \frac{2(p-1)p^{d-2}}{p^{d+2r}(p-1)}=\frac{2}{n^2},\qquad
+ \frac{|G|}{p^{d-2}}=n^2(p-1).
+\]
+This proves all claimed fixed-count capacities.
+
+\section{Full splitting types and characteristic two}
+Cycle type of a permutation of a finite set is determined by its fixed-point counts on all positive powers: if $c_j$ counts $j$-cycles, then $\Fix(g^m)=\sum_{j\mid m}jc_j$, and M\"obius inversion recovers $c_j$. Thus outside $K$ a full-type discrepancy can occur only if some power lies in $K$ and the forms do not agree on whether it vanishes.
+
+For $p$ odd, in the construction \eqref{eq:law}, if $a=1$ and $(u,v)\ne(0,0)$, the image of $g$ in $G/K$ has order $p$ and
+\[g^p=(0,0,1,pz+\tbinom p2 T(vu))=1.\]
+For $a\ne1$, let $h$ be its multiplicative order. The element $g^h$ has $a=1$, $v=0$, and $u=hu$. If $u=0$ then the geometric sum of $a$ kills the constant $z$, and no cross terms arise, so $g^h=1$. If $u\ne0$, the image of $g^h$ in $G/K$ has order $p$, and $(g^h)^p=1$ because the $v$-coordinate is zero. In either case every power of $g$ that lies in $K$ is the identity. This proves identical cycle types outside $K$. On $K$, each nontrivial action is a nonzero vertical translation, with all cycles of length $p$, so full-type discrepancy coincides with fixed-count discrepancy. The argument also applies for $r=0$ and any $p$.
+
+\begin{proposition}[Binary full-type obstruction]\label{prop:binary}
+In a pair-minimal extremal family with $p=2$, $r>0$, and elementary abelian $Q=P/K$, simultaneous full-type equality implies $t\le2^{d-1}$.
+\end{proposition}
+\begin{proof}
+For each pair, fixed-count discrepancy is a subset of full-type discrepancy of the same finite cardinality; they are equal as sets. Consequently all actions have the same cycle type on each $g\notin K$. Because $g^2\in K$ for $g\in P$, the values $\ell_i(g^2)$ must all agree (over $\F_2$ the vanishing indicator determines the value); if $g\in K$, then $g^2=1$ and agreement also holds. Choose $i$. There exists $g\in P$ with $\ell_i(g^2)=1$: if every square mapped to zero, $P_i$ would have exponent at most two and thus be abelian, contradicting Lemma~\ref{lem:eigen}. Therefore there is a fixed nonzero $z_0=g^2\in K$ with $\ell_i(z_0)=1$ for every $i$. Exactly $2^{d-1}$ forms on $K$ have this value.
+\end{proof}
+To attain the bound for $p=2$, choose $T$ of rank one, with image $\F_2 z_0$, and take the $2^{d-1}$ forms satisfying $\ell(z_0)=1$. The fixed-count argument remains valid; they span, by the same basis argument. For $g\notin K$, $a=1$ and $g^2$ lies in $\F_2z_0$, so every form has the same value on this square, as on every even power. Odd powers are outside $K$ (the quotient element has order two). Thus no additional full-type discrepancies arise. This proves the last capacity claim.
+
+\section{Arithmetic realization and consequences}
+All our groups are finite solvable. By Fehm--Legrand's strengthened solvable inverse Galois theorem \cite[Theorem 1.1]{FL}, realize each as $\Gal(M/\Q)$ with any finite prescribed set of places, including the real place, totally split. For each transitive action, take $L_i=M^{S_i}$ with $S_i$ a point stabilizer; its degree is the action size $n$. Its normal closure is $M^{N_i}$ because the core of the stabilizer is the action kernel. The intersection of all kernels is trivial, so the common compositum is exactly $M$. Chebotarev gives the densities, not just along a subsequence, since the discrepancy sets are conjugacy-invariant. Distinct permutation characters imply different Dedekind zeta functions by Artin formalism (and conversely); hence the fields are genuinely pairwise arithmetically inequivalent. Prescribed splitting also shows that arbitrary finite initial prime data cannot distinguish these examples without further information such as the discriminant.
+
+For Corollary~\ref{cor:min}, the projective bound makes $d\ge d_*$ when $k=1$, or when $d_*\le r$. The capacity for $r=1$ is $p^{d-1}$, giving $d\ge1+\lceil\log_p t\rceil$. Each indicated minimum admits $t$ spanning eligible forms: $d_*\le t$, since $1+p+\cdots+p^{t-1}\ge t$, and $1+\lceil\log_p t\rceil\le t$, since $p^{t-1}\ge t$. The construction realizes the respective bounds, with the stated full-type variants. For $k=1$ all families are pair-minimal by Theorem~\ref{thm:struct}; for $k\ge2$ the restriction is retained explicitly.
+
+\subsection{Projective geometry visible in prime splitting}
+If $r\ge d\ge2$ (or $r=0$), the full projective family has $t=(p^d-1)/(p-1)$. Every nonzero $z\in K$ belongs to exactly $h=(p^{d-1}-1)/(p-1)$ of the hyperplanes $N_i$. The other $t-h$ counts vanish, and all fields agree off $K$ or at $z=0$. Thus the natural density of primes where \emph{some} pair disagrees is exactly
+\begin{equation}\label{eq:union}
+ \frac{p^d-1}{p^{d+2r}(p-1)}.
+\end{equation}
+At every such prime precisely $h$ fields split completely and the remaining fields have no degree-one factors. In particular the pattern of completely split fields is a projective hyperplane incidence pattern. Conditional on discrepancy, each projective point of $K$ occurs with probability $1/t$: its $p-1$ nonzero vectors contribute that total proportion by Chebotarev, even if those vectors split into several conjugacy classes. For any nonempty chosen subfamily with forms spanning a space of rank $j$, the proportion of elements of $K$ fixing all these actions is $p^{-j}$; the unconditional prime density of simultaneous complete splitting is $p^{d-j}/|G|$, since an element fixing any one action is in its kernel, contained in $K$. Thus the arithmetic joint splitting probabilities recover the represented matroid exactly, including every rank relation. This last observation holds in every extremal family with $e=1$, not just our examples.
+
+\begin{center}\small
+\begin{tabular}{rrrrrl}
+\toprule
+$n$ & $p$ & $d$ & $t_{\max}$ & $[M:\Q]$ & type condition in example\\\midrule
+3 & 3 & 3 & 13 & 54 & full\\
+4 & 2 & 4 & 8 & 64 & full\\
+9 & 3 & 3 & 9 & 486 & full\\
+27 & 3 & 2 & 4 & 1458 & full\\
+27 & 3 & 3 & 12 & 4374 & full (abelian quotient)\\
+8 & 2 & 2 & 3 & 64 & fixed count only\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last row contrasts three fixed-count extremal fields with the maximum two full-type extremal fields in the elementary abelian quotient class for the same $d=2$. The binary obstruction is not asserted for arbitrary nonabelian Sylow quotients.
+
+\section{Scope, provenance, and further research}
+The main new combination is the root-clique rigidity, the partial-spread theorem and its exact capacity consequences, especially the Pfaffian/Warning bound attained by a field multiplication construction. The ProveIt two-field paper ends with questions about extremal pairs; we found no multi-field capacity theorem in the inspected \texttt{RESULTS.md} or the web catalogue. The latter includes the OpenAI, Anthropic and AxiomMath source indices; see \cite{web}. Its AxiomMath ERH result is relevant to effective distinguishing-prime bounds but is unnecessary for the exact density and realization results here. The optional GRH collection was inspected at README level. A targeted external search located Yang and standard supporting results but is not an exhaustive priority search. This manuscript supplies a mathematical proof, not a Lean verification or an independently refereed breakthrough claim.
+
+The accompanying Python program exhaustively checks cycle and fixed-count histograms of small finite groups from the construction, including the characteristic-two failure and repair. It verifies finite examples, not the general theorems. No explicit number-field polynomials are computed; existence uses the inverse Galois theorem.
+
+Further questions include (i) the exact capacity for non-elementary $P/K$ when $d>k-1$; (ii) extending the Pfaffian method to higher-dimensional partial spread members $e>1$; (iii) minimizing $[M:\Q]$ over all $e$ rather than just pair-minimal families; (iv) removing the elementary quotient condition in the binary full-type obstruction; (v) effective simultaneous splitting-pattern witnesses using the AxiomMath zeta theorem with bounds involving only small subfield discriminants; and (vi) classification of equality cases of the Pfaffian zero count and their relation to finite semifields.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{pair} ProveIt, \emph{When two number fields disagree at the fewest primes}, 30 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/number-theory/distinguishing_primes_and_binary_automata/arithmetic/distinguishing_primes.tex}{Source manuscript}; inspected blob \texttt{3e973d2139628b1e1b361d2da656413e5c513956}.
+\bibitem{yang} J. Yang, Density problems related to the ideal counting functions of number fields, \emph{Acta Arith.} 224 (2026), 353--362. \href{https://doi.org/10.4064/aa251014-28-4}{doi:10.4064/aa251014-28-4}.
+\bibitem{warning} E. Warning, Bemerkung zur vorstehenden Arbeit von Herrn Chevalley, \emph{Abh. Math. Sem. Univ. Hamburg} 11 (1935), 76--83. See also D. R. Heath-Brown, A note on the Chevalley--Warning theorems, \href{https://arxiv.org/abs/1009.3764}{arXiv:1009.3764}, equation (3).
+\bibitem{FL} A. Fehm and F. Legrand, A note on finite embedding problems with nilpotent kernel, \emph{J. Th\'eor. Nombres Bordeaux} 34 (2022), 549--562. \href{https://doi.org/10.5802/jtnb.1215}{doi:10.5802/jtnb.1215}.
+\bibitem{web} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{Web theorem catalog}, snapshot 1 December 2026.
+\end{thebibliography}
+\end{document}

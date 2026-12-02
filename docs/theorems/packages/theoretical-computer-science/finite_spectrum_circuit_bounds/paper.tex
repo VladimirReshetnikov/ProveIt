@@ -1,0 +1,344 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.02in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor,xurl,enumitem,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Finite-spectrum circuit lower bounds}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}
+\setlength{\parskip}{0.3em}\setlength{\parindent}{1em}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ENP}{\mathsf{E}^{\mathsf{NP}}}
+\newcommand{\NTIME}{\mathsf{NTIME}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\sg}{\operatorname{gap}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ind}{\mathbf{1}}
+\DeclareMathOperator{\spec}{spec}
+\title{\textbf{Superlinear lower bounds for finite-spectrum\,\\counting and quantum circuits}\\[5pt]\large Exact moments, polynomial decoding, and succinct witness verification}
+\author{Research note based on the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the clause-sensitive exact model-counting theorem AF-E01 in the ProveIt web catalog. We construct a single language $L\in\ENP$ for which, infinitely often, every signed-counting representation with $s$ binary Boolean gates and $r$ distinct attainable gap values satisfies $r(s+1)>c n\sqrt{\log n}$. Each gap may be a difference of exponentially many witnesses; its Boolean decoding is arbitrary on the finite range. For every fixed finite algebraic quantum gate set, the analogous tradeoff holds with $r$ the number of distinct acceptance probabilities. Thus the familiar superlinear deterministic gate lower bound extends to unambiguous nondeterministic circuits, Boolean-valued gap circuits with unlimited cancellation, and finite-spectrum bounded-error quantum circuits. A more general theorem allows polynomial decoding of degree $d$ with polynomial-bit coefficients and pointwise error $2^{-n}$, and replaces $r$ by $d+1$. The key is to certify a guessed witness by two nonnegative polynomial energies, each computed using only polynomially many exact model counts of formulas with $O(n+(d+1)(s+1))$ clauses. The verification does not assume the guessed circuit is Boolean-valued, unambiguous, or accurate.
+\end{abstract}
+\begin{center}\small
+\fbox{\begin{minipage}{0.92\linewidth}
+\textbf{Proof status.} The source counting theorem and the catalogued quantum probability simulation are accepted as premises, in accordance with the research brief. The new reduction and hierarchy argument are proved below. Historical priority, independent review, and Lean verification are not claimed. In particular, this is not a lower bound for unrestricted nondeterministic, parity, or constant-error quantum circuits.
+\end{minipage}}
+\end{center}
+
+\section{Main statements}
+All logarithms are base two. Gate count, not wire count, is the resource. In the classical model each gate is any Boolean function of at most two bits; constants, direct input wires, unrestricted fan-out and two designated outputs are allowed. The input length is $n$. The auxiliary Boolean inputs are called witness bits, even when used merely as summation indices.
+
+\begin{definition}[Signed-counting representation]
+A circuit $C(x,z)$ with $s$ gates, $x\in\bits^n$, $z\in\bits^q$, and outputs $a,b\in\bits$, defines the integer
+\[
+ h_C(x)=\sg_C(x):=\sum_{z\in\bits^q}\bigl(a(x,z)-b(x,z)\bigr).
+\]
+There is no disjointness or uniqueness requirement on the witnesses. A finite-spectrum representation of a Boolean function $f$ consists of $C$ and a map $\lambda:\spec(C)\to\bits$ with $f=\lambda\circ h_C$, where $\spec(C)=\{h_C(x):x\in\bits^n\}$ and $r=\abs{\spec(C)}$. The decoder is not charged in $s$; it need not have any particular circuit implementation.
+\end{definition}
+
+In the quantum model, fix a finite set $G$ of bounded-arity unitary matrices with algebraic complex entries. Classical input bits are computational-basis states, extra qubits start at zero, and one designated output qubit is measured. Arbitrary connectivity, depth, and garbage are permitted. There are no continuously variable gates or supplied advice states. Let $h_C(x)=\Pr[C(x)\text{ outputs }1]$. Define $\spec(C)$ and $r$ using this real-valued function, and again allow any decoder on the attained values. This includes ordinary bounded-error computation with a finite spectrum, by choosing the decoder $\lambda(t)=\ind_{t>1/2}$ on those values.
+
+\begin{theorem}[Finite-spectrum tradeoff]\label{thm:finite}
+Assume Input~\ref{in:count} below. There is one language $L\in\ENP$ and a constant $c>0$ such that, for infinitely many $n$, every signed-counting representation of $L|_{\bits^n}$ satisfies
+\begin{equation}\label{eq:main}
+ r(s+1)>c n\sqrt{\log n}.
+\end{equation}
+Assume also Input~\ref{in:quantum}. For each fixed finite algebraic gate set $G$, the same language satisfies \eqref{eq:main} for quantum finite-spectrum representations, with a constant $c_G>0$ and infinitely many lengths. Moreover, for any fixed finite menu consisting of the classical model and finitely many such gate sets, there are infinitely many common lengths and a single positive constant for which \eqref{eq:main} holds in all models in the menu.
+\end{theorem}
+
+For the signed-counting model, the witness inputs need not be charged in the theorem. After discarding unused witness inputs, at most $2s+2$ remain (two input slots per gate and two direct outputs). Removing $u$ unused bits divides the gap by $2^u$, without changing the spectrum cardinality or the decoded Boolean function. The verifier will guess only this normalized circuit. Similarly, a quantum circuit needs at most $a_Gs+1$ relevant qubits, apart from ignored input wires, where $a_G$ is its fixed gate arity bound.
+
+\begin{corollary}[Unambiguous and bounded-ambiguity circuits]\label{cor:amb}
+At the classical hard lengths of Theorem~\ref{thm:finite}, the following hold simultaneously.
+\begin{enumerate}[label=(\alph*)]
+\item Every unambiguous nondeterministic Boolean circuit computing $L$ (at most one accepting witness per input) has $s+1>\tfrac{c}{2}n\sqrt{\log n}$.
+\item The same lower bound holds for every signed circuit with $h_C(x)=L(x)$, even if both accepting counts are exponentially large.
+\item If a nondeterministic circuit computing $L$ has at most $A$ accepting witnesses per input, then
+\[
+ s+1>\frac{c n\sqrt{\log n}}{A+1}.
+\]
+In particular $A=O((\log n)^\delta)$, $0\le\delta<1/2$, gives $\Omega(n(\log n)^{1/2-\delta})$ gates along these lengths.
+\item If a nondeterministic circuit has exactly $K_n>0$ accepting witnesses on every yes-input and zero on every no-input, it satisfies the bound in (a), with no upper bound on $K_n$ other than the witness space.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Set $b=0$ for ordinary nondeterminism. In (a), (b), and (d), $r\le2$; in (c), $r\le A+1$. The decoder is the nonzero test for ordinary nondeterminism. Apply \eqref{eq:main}.
+\end{proof}
+
+\begin{corollary}[Finite-spectrum probabilistic circuits]\label{cor:random}
+For the same language, the lower bound \eqref{eq:main} holds for classical randomized circuits with $r$ distinct acceptance probabilities and a correct threshold decoder, and for quantum circuits over a fixed finite algebraic gate set with that property. In particular, constant-error circuits whose acceptance probabilities take a fixed number of values require $\Omega(n\sqrt{\log n})$ gates infinitely often. The probabilities themselves may depend on the length and need not be known to the verifier.
+\end{corollary}
+\begin{proof}
+For a classical circuit using $q$ independent fair bits, its acceptance probability is $2^{-q}$ times the accepting count, so its range has the same cardinality as the gap with $b=0$. The quantum case is precisely Theorem~\ref{thm:finite}. Bounded error ensures that probability determines the Boolean output.
+\end{proof}
+
+\paragraph{A more general statement.}
+Use $K=\mathbb Q$ for gaps. For a fixed quantum model, use a fixed number field $K\subset\mathbb C$ containing its gate entries, their conjugates, and the entries of $H$, the Hadamard gate; $K$ is closed under conjugation. Fix a rational basis of $K$ once and for all. A polynomial in $K[t]$ is encoded as a list of its coefficients in this basis, with binary rational coordinates. Denote its total binary encoding length by $\operatorname{bits}(P)$, including degree and delimiters. A constant polynomial, including zero, is assigned degree bound $d=0$.
+
+\begin{theorem}[Polynomial-decoded readouts]\label{thm:poly}
+For the language of Theorem~\ref{thm:finite}, each fixed model as above, and each fixed integer $b_0\ge1$, there is $c_0>0$ such that, infinitely often, every circuit $C$ with $s$ gates (with unused witness bits deleted in the signed model) and every polynomial $P\in K[t]$ of degree at most $d$ satisfying
+\begin{equation}\label{eq:accuracy}
+ \operatorname{bits}(P)\le n^{b_0},\qquad
+ \abs{P(h_C(x))-L(x)}\le 2^{-n}\quad(x\in\bits^n)
+\end{equation}
+obey
+\begin{equation}\label{eq:polybound}
+ (d+1)(s+1)>c_0 n\sqrt{\log n}.
+\end{equation}
+The simultaneous finite-menu version also holds, with one fixed coefficient-length exponent and a common positive constant. Exact decoding is a special case.
+\end{theorem}
+
+Theorem~\ref{thm:poly} is proved first, and Theorem~\ref{thm:finite} follows by interpolation. The error guarantee is pointwise, not average-case. The coefficients may be nonuniform and complex in the quantum model; we never rely on a guessed decoder being real-valued.
+
+\section{Accepted inputs and provenance}\label{sec:inputs}
+\begin{theorem}[AF-E01: exact bounded-width counting, assumed]\label{in:count}
+The catalogued Anthropic theorem provides a single deterministic counting machine and absolute $C$ such that, for width $k$, $v\ge4$ occurring variables and $m\ge2$ distinct clauses, its exact count is returned in at most
+\[
+ 2^{C\min\{km/\sqrt{\log m},\ k^2v\log\log v/\sqrt{\log v}\}}
+\]
+steps in the specified encoding \cite{anthropic,catalogA}. Consequently an explicit 3-CNF of $m$ clauses can be counted in $2^{O(m/\sqrt{\log(m+2)})}$ time, apart from polynomial preprocessing and accounting for free declared variables.
+\end{theorem}
+For the consequence, delete duplicate clauses, deal with tautologies or contradictory empty clauses, remove unused variables and multiply the count by the corresponding power of two. Small cases can be solved directly or padded with forced dummy variables. The source machine is fixed; simulating it in the ordinary multitape model with polynomial overhead only changes the constant in the exponent. When our construction has $M$ declared variables and clauses in total, the bound we use is
+\begin{equation}\label{eq:oracle}
+ \poly(M)\,2^{O(M/\sqrt{\log(M+2)})}.
+\end{equation}
+Renumbering variable names to binary indices of length $O(\log(M+2))$ causes only polynomial preprocessing, not an extra $\log M$ in the clause count. OpenAI family 378 independently states a fixed-density counting bound of this order \cite{openai,catalogO}; the proof here uses AF-E01.
+
+\begin{lemma}[Exact algebraic probability simulation, assumed]\label{in:quantum}
+For each fixed finite bounded-arity algebraic gate set $A$, an $S$-gate circuit on $w$ relevant wires, with specified computational-basis input, has its output-one probability computable exactly in a fixed conjugation-closed number field in time
+\[
+ 2^{O_A((S+w)/\sqrt{\log(S+w+2)})}.
+\]
+Its coordinates and common denominator have $O_A(S+w+1)$ bits. The simulation uses a constant number (depending on $A$) of exact 3-CNF counts of $O_A(S+w+1)$ clauses.
+\end{lemma}
+This is the ``Probability coordinates'' lemma in the ProveIt package on exact and exponentially accurate quantum circuit lower bounds \cite{qsource}. Its mechanism is a doubled path sum, equality of final wire labels, a fixed-dimensional multiplication-matrix basis for the algebraic gate entries, and a sign/multiplicity witness for each integer matrix coefficient. The proof counts paths with fresh output wire labels and hence has only linearly many Boolean gates and auxiliary bits, followed by a parsimonious 3-CNF encoding. We import the lemma in precisely this form; we do not presume that arbitrary constant-error quantum circuits admit a fast satisfiability test. Enlarge $A$ by $H$, CNOT, Toffoli, and NOT when needed. All added gates are fixed and algebraic. Ignored qubits have no effect on the designated output, and can be omitted from $w$.
+
+\paragraph{Standard complexity-theoretic inputs.}
+We use the nondeterministic time hierarchy theorem \cite{zak} and the local reductions theorem of Jahanjou--Miles--Viola (JMV) \cite{jmv}, also stated in the catalog's $\ENP$ lower-bound package \cite{enp}. The relevant consequence of JMV is the following: for a fixed nondeterministic machine running in $2^{O(n)}$ time, given $x\in\bits^n$ one can construct, in polynomial time, a Boolean circuit of $O(n)$ gates that on an $O(n)$-bit index returns a clause (three variable names of $O(n)$ bits and three signs) of a 3-CNF satisfiable exactly when the machine accepts $x$. This follows by applying Theorem 1 of JMV to a deterministic verifier of exponential time with its locality parameter fixed (e.g. 2); each output bit then has a constant-depth decision tree of constant size. This is stronger than a merely polynomial-size clause generator, which would not suffice for our bound. Variable names and index lengths can be padded with zeros or ignored bits, respectively, to fixed linear lengths, repeating clauses if necessary.
+
+\section{The exact moment interface}\label{sec:moments}
+A recurring issue is the exponential number of witness strings. We do not enumerate them. We sum products of the readout function by using independent witnesses for each factor. A counted moment has a small clause generator as input, not a truth table of the readout.
+
+Let $D$ be a Boolean circuit of $O(n)$ gates on a shared index $j\in\bits^\ell$, $\ell=O(n)$, providing a bit $\chi(j)$ and at most three strings $b_i(j)$ of length $O(n)$. Let $C$ have $s$ gates, readout $h=h_C$, and appropriate input length. For $e_1,e_2,e_3\ge0$, with $E=e_1+e_2+e_3$, define
+\begin{equation}\label{eq:moment}
+ M_{\mathbf e}=\sum_{j\in\bits^\ell}\chi(j)\prod_{i=1}^3 h(b_i(j))^{e_i},
+\end{equation}
+where the zeroth power is always 1. One or two arguments can be treated by setting unused exponents to zero. The address strings can contain constants and repeated wires.
+
+\begin{lemma}[Moment bound]\label{lem:mom}
+In the normalized signed-counting model under Input~\ref{in:count}, and in the quantum model under Inputs~\ref{in:count}--\ref{in:quantum}, \eqref{eq:moment} is computable exactly in time
+\begin{equation}\label{eq:momenttime}
+ \poly(n+E+s+1)\;2^{O((n+E(s+1))/\sqrt{\log(n+E(s+1)+2)})}.
+\end{equation}
+The constant is uniform in the exponents and depends only on the fixed model and the $O(n)$ generator bound. The value is an integer or an element of $K$, respectively, with coordinate bit length $O(n+E(s+1))$.
+\end{lemma}
+\begin{proof}[Signed-counting case]
+Normalize $C$ by deleting unused witness bits, so $q\le2s+2$. The readout here refers to the normalized circuit; if the original gap is used, the removed factor of $2^u$ can instead be incorporated in a decoder. For each of the $E$ factors introduce its own $q$-bit witness $z$ and one sign bit $t$. Instantiate the circuit on its corresponding address $b_i(j)$; all copies share the same $j$ and $D$. Impose the clauses
+\[
+ (t\lor a)\qquad\text{and}\qquad(\neg t\lor b).
+\]
+Thus $t=0$ requires the positive output $a=1$ and contributes $+1$, whereas $t=1$ requires $b=1$ and contributes $-1$. If both outputs are one, the two choices cancel. Multiply the signs by a parity chain on the $E$ sign bits, and require $\chi(j)=1$. Count all satisfying assignments with even total sign parity and subtract the count with odd parity. For $E=0$, only the even count is needed. Distributivity proves that the signed result is precisely \eqref{eq:moment}, also if two addresses coincide; witnesses of different factors remain independent.
+
+For completeness, each binary gate $z=g(u,v)$ is enforced by the four clauses that forbid $(u,v,z)=(\alpha,\beta,1-g(\alpha,\beta))$. This encoding fixes every gate output uniquely for every choice of primary inputs. Constants and output pins add unit clauses. XORs for parity cost $O(E)$ gates. The whole construction has $O(n+E(s+1))$ clauses and variables; the index circuit is not replicated $E$ times. Both counts therefore have the claimed bit length and runtime by \eqref{eq:oracle}. No arithmetic on individual gaps is implemented inside the Boolean circuit.
+\end{proof}
+
+\begin{proof}[Quantum case]
+Construct one circuit over the augmented fixed set $A$ of Input~\ref{in:quantum}. Prepare $\ell$ uniform index qubits with Hadamards and retain the index. Reversibly evaluate $D$ in fresh work bits using a constant number of Toffoli/NOT/CNOT gates per binary gate. For each of the $E$ factors, copy the relevant classical address bits into fresh qubits and run $C$ on its own disjoint work register. Each copy needs only $O_A(s+1)$ gates to prepare its relevant input and to run it: of the full input address, only wires touched by the circuit or designated as output need copying. Constant bits can be prepared by NOT gates. Use a reversible AND of the $E$ output bits and $\chi(j)$ as the final measurement. Nothing need be uncomputed.
+
+Conditioned on the index $j$ the circuits have a product state, and their designated outputs are independent. Distinct indices remain orthogonal because the index register is retained. The total output-one probability is exactly $2^{-\ell}M_{\mathbf e}$. For $E=0$ simply measure the predicate $\chi$. Gate count and relevant wire count are $O_A(n+E(s+1))$. Apply Input~\ref{in:quantum} and multiply by $2^\ell$ in the fixed field. This proves \eqref{eq:momenttime} and the bit bound. The same construction works for repeated addresses because each run uses its own fresh copy of the classical bits and independent ancillary registers.
+\end{proof}
+
+\paragraph{Exact arithmetic.}
+A fixed number field has fixed rational structure constants. Addition, multiplication, conjugation and inversion of nonzero elements are polynomial-time in the bit lengths, using rational arithmetic and a fixed-size linear system for inverses. Comparison of real field elements to a rational is also polynomial-time: after denominators are cleared using a fixed integral primitive-element basis, the nonzero numerator has nonzero integer norm; its other conjugates have magnitude $2^{O(B)}$ for $B$-bit coordinates. Thus its specified embedding is separated from zero by $2^{-O(B)}$. Fixed-degree root isolation/refinement at $O(B)$ bits determines the sign; equality is determined by the coordinates. These constants depend on the field, not $n$. The moment calculations below only compare real nonnegative energies.
+
+\section{A sound verifier for polynomially decoded witnesses}\label{sec:verify}
+Consider a 3-CNF $\phi$ indexed by $j\in\bits^\ell$, with variable names $u\in\bits^v$, $v,\ell=O(n)$. A circuit $D$ of $O(n)$ gates returns for each $j$ its three pairs $(u_i(j),\sigma_i(j))$, where literal $i$ is satisfied if and only if its bit equals $\sigma_i(j)\in\bits$. The full indexed list is allowed to repeat clauses and variable names. Let $b(u)$ be an input embedding into a longer string of $O(n)$ bits, given by direct wires and constants. Suppose a proposed circuit $C$ and polynomial $P$ give complex readout
+\[
+ y(u)=P(h_C(b(u))).
+\]
+We do not assume that the proposal is valid. Define two energies
+\begin{align}
+ B(C,P)&=\sum_{u\in\bits^v}\abs{y(u)(1-y(u))}^2,\label{eq:booleanenergy}\\
+ V(C,P)&=\sum_{j\in\bits^\ell}\left|\prod_{i=1}^3 \ell_{\sigma_i(j)}(y(u_i(j)))\right|^2,\label{eq:clauseenergy}\\
+ \ell_0(y)&=y,\qquad \ell_1(y)=1-y.\nonumber
+\end{align}
+Here $\ell_\sigma$ is the indicator of \emph{falsity} when $y$ is Boolean. For general complex $y$, it is a polynomial. The verifier accepts exactly when
+\begin{equation}\label{eq:thresholds}
+ B(C,P)<1/256,\qquad V(C,P)<1/4.
+\end{equation}
+
+\begin{lemma}[Soundness and completeness of the energy tests]\label{lem:sound}
+If \eqref{eq:thresholds} holds, $\phi$ is satisfiable. Conversely, if there is a satisfying Boolean assignment $w$ with $\abs{y(u)-w(u)}\le\varepsilon$ for every $u$, where $0\le\varepsilon\le1$, then
+\begin{equation}\label{eq:complete}
+ B(C,P)\le 4\,2^v\varepsilon^2,\qquad
+ V(C,P)\le 16\,2^\ell\varepsilon^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Every summand of $B$ is nonnegative. The first inequality in \eqref{eq:thresholds} implies $\abs{y(u)(1-y(u))}<1/16$ for every $u$. The triangle inequality gives $\max(\abs{y(u)},\abs{1-y(u)})\ge1/2$. Therefore $\min(\abs{y(u)},\abs{1-y(u)})<1/8$. The nearest of 0 and 1 is unique, and defines an assignment $w$ on all variable names. If some clause is false under $w$, all three false-literal factors at $w$ are one. Their values at $y$ have absolute value greater than $7/8$. That single clause contributes more than $(7/8)^6>1/4$ to $V$, contradicting the second test. This proves soundness even when the decoder is not real, when the guessed witness is highly ambiguous, or when the guessed circuit does not satisfy any promised range restriction.
+
+For completeness, each $u$ has one of $\abs{y(u)}$ and $\abs{1-y(u)}$ at most $\varepsilon$, and the other at most $1+\varepsilon$. This gives the first bound. Every true clause has at least one false-literal factor zero at $w$ and therefore magnitude at most $\varepsilon$ at $y$. The remaining two are at most $1+\varepsilon$. Squaring and summing gives the second bound. Repeated literals and clauses do not affect either reasoning.
+\end{proof}
+
+\begin{lemma}[Fast computation of both energies]\label{lem:energy}
+Under the appropriate accepted inputs, the two tests can be performed deterministically in time
+\begin{equation}\label{eq:verifytime}
+ \poly(n+s+d+\operatorname{bits}(P)+1)\,
+ 2^{O((n+(d+1)(s+1))/\sqrt{\log(n+(d+1)(s+1)+2)})}
+\end{equation}
+for $\deg P\le d$. The implicit exponent constant is independent of $d$ and $P$.
+\end{lemma}
+\begin{proof}
+Since $h$ is real, $\overline{P(h)}=\bar P(h)$, where the bar on a polynomial conjugates its coefficients. The polynomial for a summand of $B$ is
+\[
+ R(t)=P(t)(1-P(t))\,\bar P(t)(1-\bar P(t)),
+\]
+of degree at most $4d$. Compute its sum over $u$ by at most $4d+1$ moments with $\chi=1$ and one address. For $V$ define
+\[
+ Q_0(t)=P(t)\bar P(t),\qquad
+ Q_1(t)=(1-P(t))(1-\bar P(t)).
+\]
+For each $\sigma\in\bits^3$, set $\chi_\sigma(j)=\ind_{(\sigma_1(j),\sigma_2(j),\sigma_3(j))=\sigma}$. Expanding $\prod_i Q_{\sigma_i}(h(b(u_i(j))))$ uses at most $(2d+1)^3$ moments for this pattern. The total number is at most $4d+1+8(2d+1)^3$. Every moment involves at most $6d$ copies of the circuit. Lemma~\ref{lem:mom} gives the exponential factor in \eqref{eq:verifytime}. The coefficient arithmetic, including all sums and exact sign comparisons, has polynomial complexity: all intermediate products contain only a constant number of polynomial coefficients and one moment value, and the sums have polynomially many terms. The moment coordinate bounds and the binary coefficient-length bound control all denominators and numerators. This proves the claim.
+\end{proof}
+
+\paragraph{Why the square matters.}
+It would be unsound to check merely $\sum_u y(u)(1-y(u))=0$: an incorrectly guessed readout may be outside $[0,1]$, or complex. The absolute square makes every contribution nonnegative and bounds every coordinate error individually. Similarly, squaring the clause error prevents cancellation between distinct clauses. This point is essential when guessing an arbitrary decoder and signed-counting circuit.
+
+\section{Hierarchy argument and one canonical hard language}\label{sec:hierarchy}
+By the nondeterministic time hierarchy, fix
+\[
+ L_0\in\NTIME(2^n)\setminus\NTIME(2^{\lfloor n/2\rfloor}).
+\]
+For example the hypothesis $t_1(n+1)=o(t_2(n))$ holds for these time-constructible bounds. Fix a JMV reduction for this machine. For all sufficiently large $n$, choose a fixed positive integer $A$ so that the index length and name length can both be padded to $\ell=v=An$. Duplicating indices or zero-extending names does not change satisfiability. Then, uniformly given $x\in\bits^n$, obtain $D_x$ with $O(n)$ gates generating $\phi_x$, and $\phi_x$ is satisfiable exactly when $x\in L_0$. Finitely many short lengths may be handled by hard-coded generators. The parameters $A,D_x,L_0$ are independent of all readout models.
+
+If $\phi_x$ is satisfiable, let $w_x$ be its lexicographically first satisfying assignment on all $2^v$ names, with unused variables zero; otherwise let $w_x$ be the all-zero assignment. Define the padded slice
+\begin{equation}\label{eq:slice}
+ \iota_x(u)=0^n1\,x\,u\,0^\ell,\qquad N(n)=(2+2A)n+1,
+\end{equation}
+and the language
+\begin{equation}\label{eq:lang}
+ L=\{\iota_x(u):n\ge1,\ x\in\bits^n,\ u\in\bits^v,\ w_x(u)=1\}.
+\end{equation}
+Malformed inputs are rejected. The final padding is used to make the exponentially accurate decoder guarantee more than sufficient for both energy sums. In the actual lower bound argument the verifier guesses a circuit on \emph{all} $N(n)$ input bits, then feeds it the strings \eqref{eq:slice}. In the quantum model, fixed input bits are simply prepared in the moment circuit; there is no $O(N)$ per-copy overhead because only relevant wires are prepared.
+
+\begin{lemma}\label{lem:class}
+$L\in\ENP$, with the standard meaning of deterministic time $2^{O(N)}$ and an NP oracle on queries of length at most $2^{O(N)}$.
+\end{lemma}
+\begin{proof}
+Parse the prefix and verify the lengths and zero padding. Generate $D_x$ and expand its $2^\ell$ indexed clauses. Use SAT queries to determine satisfiability and then lexicographically minimize the assignment, one occurring variable at a time by testing if zero extends the prefix. There are at most $2^v$ queried variable positions; each query consists of the formula plus pins of total length $2^{O(n)}$. Even multiplying all construction and query-writing costs gives $2^{O(n)}=2^{O(N(n))}$. Unused names are set to zero. Return the selected bit. This also works when $\phi_x$ is unsatisfiable.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:poly}]
+Fix the model, coefficient encoding exponent $b_0$, and the constants in the moment algorithm. The verifier on input $x$ of length $n$ constructs $D_x$. It guesses a syntactically valid circuit $C$ on $N(n)$ external bits, and a polynomial $P\in K[t]$ of degree at most $d$, respecting $\operatorname{bits}(P)\le N(n)^{b_0}$. For signed circuits it guesses only the normalization with at most $2s+2$ used witness inputs. For quantum circuits it renumbers relevant ancillas into a list of size $O_G(s+1)$; unused external wires are not initialized individually. These canonical descriptions are polynomial in $n+s+d+N(n)^{b_0}$.
+
+For a small constant $\eta>0$ chosen below, impose the budget
+\begin{equation}\label{eq:budget}
+ (d+1)(s+1)\le \eta n\sqrt{\lfloor\log n\rfloor}.
+\end{equation}
+One may use a rational $\eta$, checking the squared integer inequality, so there is no issue of computing a real parameter. Reject malformed guesses; guess lengths are capped by this budget and the coefficient-length cap. Evaluate \eqref{eq:booleanenergy}--\eqref{eq:clauseenergy} with $b=\iota_x$ using Lemma~\ref{lem:energy}; accept if both inequalities \eqref{eq:thresholds} hold. No NP oracle is used by this nondeterministic verifier.
+
+\emph{Soundness.} If $x\notin L_0$, no branch accepts by Lemma~\ref{lem:sound}. In particular, the verifier does not have to test the promises in \eqref{eq:accuracy} or guess the actual spectrum.
+
+\emph{Completeness under a hypothetical small representation.} Suppose, contrary to the theorem, that for every sufficiently large $N$ the language at length $N$ has an approximate polynomial-decoded representation satisfying \eqref{eq:accuracy} and
+\[
+ (d+1)(s+1)\le c_0 N\sqrt{\log N}.
+\]
+The theorem uses the normalized signed model, so no rescaling of the guessed polynomial is necessary; see Remark~\ref{rem:normalize}. For each $x\in L_0$, guess this circuit on length $N(n)$. Choosing $c_0$ sufficiently small in terms of $A,\eta$ ensures \eqref{eq:budget}. Since $N(n)\ge v+\ell$, the pointwise error $2^{-N(n)}$ in \eqref{eq:accuracy} makes the upper bounds in \eqref{eq:complete} smaller than $1/256$ and $1/4$ for all large $n$. Thus some branch accepts.
+
+\emph{Time.} Let $R=n+(d+1)(s+1)$. Under \eqref{eq:budget},
+\[
+ \frac{R}{\sqrt{\log(R+2)}}\le
+ \frac{n}{\sqrt{\log n}}+\eta n.
+\]
+All guessed descriptions and all arithmetic outside the exponential factor in \eqref{eq:verifytime} have size and time polynomial in $n$ (the fixed exponent $b_0$ is harmless). Choose $\eta$ so small that the hidden constant multiplying $\eta n$ is less than $1/4$. Then for all large $n$, the full branch time is at most $2^{\lfloor n/2\rfloor}$. Finitely many smaller inputs can be handled by a finite lookup table. We obtain $L_0\in\NTIME(2^{\lfloor n/2\rfloor})$, a contradiction. This proves the infinitely-often claim. For any fixed finite menu of models, take the maximum of their verification constants, choose $\eta$ accordingly, and allow guessing a model tag. If at every sufficiently large $N$ even one model admitted a small representation, the same contradiction would hold. Thus infinitely many common hard lengths exist.
+\end{proof}
+
+\begin{remark}[Normalization convention for polynomial decoding]\label{rem:normalize}
+The polynomial-decoded theorem uses a signed circuit with only occurring witness bits (unused bits are excluded from the definition of its gap). This convention is needed because a circuit with arbitrarily many unused bits could rescale a polynomial coefficient to a needlessly huge binary length. The finite-spectrum theorem does \emph{not} require this convention on its input representations: deleting unused bits preserves spectrum cardinality, and the decoder is freely reconstructed by interpolation. For a polynomial-decoded model in which all witness bits are explicitly charged, an alternative formulation uses $s+q+1$ in place of $s+1$; no normalization issue then arises.
+\end{remark}
+
+\section{Finite-spectrum decoding and coefficient bounds}\label{sec:interpolate}
+We now justify that no decoder-complexity or numerical-conditioning assumption was hidden in the main theorem.
+
+\begin{lemma}[Small exact interpolant]\label{lem:interp}
+For a normalized $s$-gate signed-counting circuit or an $s$-gate quantum circuit over fixed $G$, let $a_1,\ldots,a_r$ be its distinct readout values. For any $b_i\in\bits$, there is a polynomial $P\in K[t]$ of degree at most $r-1$ with $P(a_i)=b_i$. Its binary encoding length is
+\begin{equation}\label{eq:height}
+ O_K\bigl(r^3(s+1)+r^2\log(r+2)+1\bigr),
+\end{equation}
+where the constant depends on the model/field. In particular, if $r(s+1)=O(N\sqrt{\log N})$ then $\operatorname{bits}(P)\le N^6$ for all sufficiently large $N$.
+\end{lemma}
+\begin{proof}
+For normalized signed circuits, each gap is an integer of magnitude at most $2^{2s+2}$. For quantum circuits, apply the coordinate-size part of Input~\ref{in:quantum} to the original circuit at a fixed basis input, ignoring untouched input wires and unused ancillas; the relevant wire count is $O_G(s+1)$. Hence in either case each $a_i$ has rational coordinates of $O_K(s+1)$ bits. Construct
+\[
+ P(t)=\sum_{i=1}^r b_i\prod_{j\ne i}\frac{t-a_j}{a_i-a_j}.
+\]
+Distinctness guarantees nonzero denominators, with no assumption on their numerical separation. Here is a bit-size justification. In a fixed rational basis of $K$, multiplication is bilinear with finitely many fixed rational coefficients. A product of $k$ elements of $B$-bit rational coordinates can be written with a common denominator and numerators of $O_K(k(B+1))$ bits (clear denominators for the inputs and the fixed structure constants at each multiplication). The coefficients of $\prod_{j\ne i}(t-a_j)$ have the same bound up to $O_K(r)$ additional bits for the at most $2^{r-1}$ subset products, using common denominators across all terms. Each $a_i-a_j$ has $O_K(s+1)$ bits, so the denominator product has $O_K(r(s+1))$ bits; its inverse has the same order by fixed-dimensional linear algebra. Thus each coefficient of a Lagrange basis polynomial has $O_K(r(s+1))$ bits. Adding at most $r$ such coefficients by common denominators gives $O_K(r^2(s+1)+\log(r+2))$ bits per coefficient. Summing over at most $r$ coefficients and allowing encoding overhead gives \eqref{eq:height}. Finally $r\le r(s+1)$ and $r^3(s+1)\le (r(s+1))^3$, so the bound is polynomial of degree less than 6 in $N$ in the stated regime. The case $r=1$ uses the constant polynomial $b_1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+Apply Theorem~\ref{thm:poly} with $b_0=6$. If a small finite-spectrum representation existed at a hard length with $r(s+1)\le c_0 N\sqrt{\log N}$, first normalize unused witness inputs if necessary; this does not increase $s$ or change $r$. By Lemma~\ref{lem:interp}, its arbitrary Boolean decoder can be replaced by an exact interpolant of degree $d\le r-1$ and at most $N^6$ bits. This violates \eqref{eq:polybound}. The same argument works with the finite-menu version. All finitely many length exceptions from the height estimate can be discarded. This proves \eqref{eq:main}.
+\end{proof}
+
+\begin{remark}[Relation between degree and spectrum]
+For an exact nonconstant Boolean function of a real readout, a nonconstant polynomial decoder of degree $d$ can have at most $2d$ distinct attained inputs, because these lie among the roots of $P$ and $P-1$. Conversely $r$ distinct values always admit a decoder of degree at most $r-1$. Thus the exact polynomial-degree and finite-spectrum parameters are equivalent up to a factor of two for nonconstant decoded functions. The approximate theorem is genuinely broader: a degree-one decoder can handle exponentially many distinct values when they are sufficiently close to the correct bits.
+\end{remark}
+
+\begin{corollary}[Finite-spectrum exact postselection]\label{cor:post}
+Fix a finite algebraic gate set. Suppose an exact postselected circuit computes $L$ upon a positive-probability postselection event, whose probability takes at most $r$ distinct values over all inputs. Assume the postselection event is a designated qubit being one and a second designated bit is the output. At infinitely many lengths, its gate count $s$ satisfies $(r+1)(s+O(1))=\Omega(n\sqrt{\log n})$.
+\end{corollary}
+\begin{proof}
+Append a fixed Toffoli gate (and a fresh zero ancilla) to indicate that both postselection and output are one. The joint acceptance probability is zero on no-inputs and equal to the positive postselection probability on yes-inputs. Its spectrum contains at most $r+1$ values and determines $L$ via the nonzero test. Apply Theorem~\ref{thm:finite} to the augmented finite gate set. This does not cover arbitrary postselection with an unbounded number of possible probabilities.
+\end{proof}
+
+\section{Comparison, scope, and further research}
+\begin{center}
+\small\begin{tabular}{@{}p{0.47\linewidth}p{0.44\linewidth}@{}}
+\toprule
+Model or restriction & Lower bound at infinitely many lengths\\
+\midrule
+Deterministic Boolean (catalogued) & $\Omega(n\sqrt{\log n})$\\
+Unambiguous nondeterministic & $\Omega(n\sqrt{\log n})$\\
+Boolean-valued signed gap & $\Omega(n\sqrt{\log n})$\\
+Ambiguity at most $A$ & $s+1=\Omega(n\sqrt{\log n}/(A+1))$\\
+Arbitrary decoding of $r$ attained gap/probability values & $r(s+1)=\Omega(n\sqrt{\log n})$\\
+Exponentially accurate degree-$d$ decoder & $(d+1)(s+1)=\Omega(n\sqrt{\log n})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The hard language is a canonical witness-bit language, not SAT itself. The result improves the \emph{model} of the lower bound, not the exponent $1/2$ on the logarithm for ordinary deterministic circuits. The input theorem supplies a saving of $\sqrt{\log m}$ in the clause parameter. Our use of $O(d)$ copies, rather than a polynomial-size circuit for evaluating the decoder, is what preserves that saving. Polynomial arithmetic in the coefficients is done outside the \#SAT formulas.
+
+The catalog's existing $\ENP$ lower-bound package \cite{enp} uses the decision version of the counting theorem to validate a deterministic witness. The quantum package \cite{qsource} proves the bound for exact and exponentially accurate quantum circuits. The $d=1$ probability readout of Theorem~\ref{thm:poly} recovers the exponentially accurate case in this framework; the finite-spectrum statement also allows constant error if the spectrum is small. The signed projection in the minimal-multicover package \cite{signed} motivates the cancellation device, though here it is used for moments rather than graph counting. Vyas and Williams \cite{vyas} establish a related general direction of using \#SAT for lower bounds against sparse symmetric compositions. Their result is important prior art for moment/counting techniques. Our specific tradeoff addresses exponentially many implicitly indexed witnesses and the quantitative $n\sqrt{\log n}$ regime for $\ENP$. A limited search of the ProveIt theorem index and related literature did not locate this precise statement; it is a candidate new theorem, not a certified priority claim.
+
+\paragraph{Limitations and open directions.}
+\begin{enumerate}
+\item \textbf{Unrestricted ambiguity.} The positive witness count of a nondeterministic circuit can take exponentially many distinct values. No polynomial of low degree necessarily realizes its zero/nonzero test on this range. The theorem does not yield unrestricted nondeterministic circuit lower bounds of the stated scale.
+\item \textbf{Ordinary bounded-error computation.} A bounded-error probability can take exponentially many distinct values. Constant pointwise error is inadequate for the two unnormalized sums over exponentially many constraints. An efficient succinct constant-gap PCP with a linear-size clause/constraint generator could allow a different verification strategy, but such an input is not established here.
+\item \textbf{Sharper time savings.} If a future uniform exact 3-CNF counter has time $2^{O(m/g(m))}$ with an appropriately regular increasing $g$, the same moment analysis suggests replacing $\sqrt{\log n}$ by $g(n)$ in the product tradeoff. This requires checking the new growth conditions and is not an additional assumed speedup.
+\item \textbf{Weaker uniform classes and frequency.} Moving $L$ from $\ENP$ into $\mathsf{NE}$ or $\mathsf P$, or proving the lower bound at all sufficiently large lengths, would require different witness extraction or hierarchy arguments. None is asserted here.
+\item \textbf{Formalization.} The moment compiler, field-coordinate bounds, and energy soundness lemma are natural targets for Lean. The supplied executable examples check small integer/rational identities and a parsimonious CNF encoding; they are not a formal proof or an implementation of the imported subexponential counter.
+\end{enumerate}
+
+\begin{thebibliography}{99}\small
+\bibitem{anthropic} Anthropic, \emph{A subexponential algorithm for $k$-CNF counting}, fixed revision \texttt{487d55985d80f85f6b749248c513ec43eae38336}. \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}{MainResults.lean}.
+\bibitem{catalogA} ProveIt web catalog, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{AF-E01--AF-E02}, inspected Dec. 1, 2026.
+\bibitem{openai} OpenAI, \emph{The Exponential Time Hypothesis is False}, October 25, 2026, family 378. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}{Pinned source directory}.
+\bibitem{catalogO} ProveIt web catalog, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/378-disproof-of-the-exponential-time/378.1-the-exponential-time-hypothesis-is-false.md}{OpenAI 378.1, theorem and circuit consequences}.
+\bibitem{enp} ProveIt, \emph{A superlinear circuit lower bound for $\mathsf E^{\mathsf{NP}}$ from sub-exponential satisfiability}, Dec. 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/ai_theorem_consequences_2026-12-01/enp_circuits/paper.tex}{Source manuscript}.
+\bibitem{qsource} ProveIt, \emph{Superlinear gate lower bounds for exact and exponentially accurate quantum circuits}, Dec. 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/ai_math_research_extensions_2026-12-01/quantum/quantum_lower_bounds.tex}{Source manuscript}, Lemma ``Probability coordinates.''
+\bibitem{signed} ProveIt, \emph{Subexponential exact counting of minimal dominating sets and minimal multicovers}, Dec. 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/signed_multicover_research/paper.tex}{Source manuscript}.
+\bibitem{jmv} H. Jahanjou, E. Miles, E. Viola, \emph{Local reductions}, \href{https://arxiv.org/abs/1311.3171}{arXiv:1311.3171}, Theorem 1.
+\bibitem{zak} S. \v{Z}\'ak, A Turing machine time hierarchy, \emph{Theoretical Computer Science} 26 (1983), 327--333.
+\bibitem{vyas} N. Vyas and R. R. Williams, Lower bounds against sparse symmetric functions of ACC circuits: expanding the reach of \#SAT algorithms, \emph{Theory of Computing Systems} (2022), \href{https://doi.org/10.1007/s00224-022-10106-8}{doi:10.1007/s00224-022-10106-8}.
+\end{thebibliography}
+\end{document}

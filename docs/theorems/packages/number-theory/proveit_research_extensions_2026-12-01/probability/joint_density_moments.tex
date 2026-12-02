@@ -1,0 +1,186 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,array,graphicx,xcolor,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{bookmark}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\title{Joint density energies under a shared random environment\\[5pt]
+\large Exact moment domains, Pareto products, and arithmetic collisions}
+\author{Research manuscript prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Several random probability densities may be generated from different digit laws
+but the same random stick lengths. We determine exactly which products of their
+$L^2$ energies have finite expectation. If $h_i>1$ is the collision entropy of
+the $i$th digit law, the mixed moment with exponents $q_i\ge0$ is finite precisely
+when $\sum_{i\in J}q_i<1-\exp(-\sum_{i\in J}h_iq_i)$ for every nonempty active
+subset $J$. Every equality boundary diverges. After sorting the entropies, this
+exponential family of tests reduces to the ordered prefixes. We obtain the exact
+logarithmic tail exponent of every weighted product, a full Pareto asymptotic
+when all proper subproducts are below their critical thresholds, and examples
+in which any prescribed prefix uniquely determines the exponent. In a concrete
+three-law example, a strict pair determines the exact exponent $5/6$, although
+all scalar tests and the full-group test are strictly admissible at the critical
+point. The probabilistic argument proves density existence as well as moment
+finiteness through finite-stage densities. Using the accepted prime-predecessor
+Poisson--Dirichlet theorem from the ProveIt web catalog, it yields a joint
+collision-moment classification for products of divisors of the same prime
+predecessor. The arithmetic limits are iterated in a stated order.
+\end{abstract}
+\tableofcontents
+
+\section{Contribution, inputs, and interpretation}\label{sec:context}
+
+The energy $Z=\int f^2$ of a probability density measures how concentrated it is.
+For example, a density uniform on an interval of length $\ell$ has energy
+$1/\ell$. The repository's scalar theory identifies a sharp heavy-tail law for
+such an energy in a random residual-allocation model \cite{RepoIntermittency}.
+The next question is what happens when several different densities use the
+same allocation of random scales. Their individual laws do not determine the
+integrability of products.
+
+The main result answers this question for every finite collection of finite
+digit laws with collision entropy above one. The answer is independent of the
+digit locations, though constants and the actual joint distribution can depend
+on those locations. An unusually concentrated group of the least entropic
+models may control a product even when the remaining models have much better
+individual tail behavior. The prefix criterion identifies exactly which groups
+must be tested.
+
+The proof has three essential steps. First, the density energy has a positive
+diagonal part plus an overlap term whose conditional first moment is uniformly
+bounded. Second, a finite-stage mixed-moment induction controls all dependent
+overlap terms without presupposing the desired moments. Third, a common
+exponential random walk supplies sharp obstructions, while a convexity argument
+reduces arbitrary subsets to prefixes. The renewal argument for the full
+Pareto constant uses the classical implicit renewal theorem
+\cite{Goldie,Wong}; all its hypotheses are checked below.
+
+\paragraph{Exact source dependence.}
+The probabilistic results are proved here from the model and standard analysis;
+no unproved arithmetic assertion is needed for them. The arithmetic application
+uses precisely the divisor-measure limit in Section~\ref{je:sec:arithmetic},
+obtained in the repository from the accepted web-catalog theorem
+\cite{OpenAIPD}. We adopt that input as requested. We do not independently audit
+its upstream proof. The source snapshot is the ProveIt commit
+\texttt{2df1f4df10406ce14a833d94e6b42984e5020495}.
+
+\paragraph{Relation to existing work.}
+Random iterated systems with overlapping images have a substantial literature
+\cite{PSS}. Multivariate heavy tails for diagonal recursions sharing scalar
+inputs are also established background \cite{MW}. Within the inspected ProveIt
+collection, the closest results are the scalar density-energy Pareto theorem
+\cite{RepoIntermittency} and a mixed small-ball theorem in the lower-entropy
+regime \cite{RepoRenewal}. The present contribution is the complete joint
+density-energy moment domain in the smoothing regime, its prefix reduction,
+the product-tail consequences, and the corresponding joint arithmetic limit.
+The source comparison supports this as a research extension of that collection;
+it does not certify worldwide priority or resolution of a named open problem.
+
+\input{proofs}
+
+\section{Geometry of the criterion and verification}\label{sec:verification}
+
+Figure~\ref{fig:domain} illustrates the admissible moment region for two
+four-digit laws and one $64$-digit law, all uniform. Combining the first two
+exponents as $p=q_1+q_2$ leaves two nonredundant restrictions:
+\[
+ p<\tfrac12,\qquad p+q_3<1-4^{-p}64^{-q_3}.
+\]
+The first restriction is responsible for the explicit proper-pair example.
+Figure~\ref{fig:phase} varies the weights of the associated product and shows
+which prefix controls its tail exponent.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.95\linewidth]{figures/moment_domain.pdf}
+\caption{The exact moment domain for collision entropies
+$(\log4,\log4,\log64)$. The boundary curves are evaluations of the proved
+inequalities. Their numerical rendering is illustrative.}
+\label{fig:domain}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.95\linewidth]{figures/product_tail_phases.pdf}
+\caption{Product-tail exponents for weights $(t/2,t/2,1-t)$.
+The envelope is the minimum of the prefix exponents. At $t=3/5$,
+the first two laws determine the exact value $5/6$.}
+\label{fig:phase}
+\end{figure}
+
+The accompanying code uses rational arithmetic to construct finite-stage
+piecewise constant densities and check their masses, energies, and the exact
+diagonal-plus-overlap identity. It certifies the seven subset inequalities in
+the $4,4,64$ example with exact algebra, computes the displayed constants, and
+compares subset and prefix decisions on reproducible diagnostic examples.
+The files explicitly distinguish exact checks from numerical quadrature and
+plotting. These finite checks supplement the proofs; they do not establish
+the infinite-environment assertions. An independent mathematical review of the
+proof is included, and no Lean or other proof-assistant verification is claimed.
+
+\section{Further questions with a precise remaining gap}
+
+The moment domain and every logarithmic product-tail exponent are completely
+determined here. A full Pareto constant for products controlled by a strict
+proper subset, or by several tied prefixes, needs additional work: the
+proper-subset integrability condition used in the implicit renewal step then
+fails. A logarithmic correction may occur at a tied transition, and the present
+proof does not decide its form. The full joint upper-orthant tail asymptotic is
+also not inferred from the moment domain alone. In the arithmetic application,
+a quantitative uniform prime-factor theorem would be needed to replace the
+iterated limit by a prescribed shrinking radius at finite prime bound.
+
+\begingroup\raggedright
+\begin{thebibliography}{10}
+\bibitem{RepoIntermittency}
+ProveIt research collection, \emph{A saturation transition for arithmetic
+collisions: exact environment moments, heavy tails of random density norms,
+and a two-branch large-deviation law}, December 1, 2026.
+Package \texttt{proveit\_memory\_and\_intermittency\_2026-12-01},
+\texttt{papers/intermittency\_collision.tex}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems/packages/proveit_memory_and_intermittency_2026-12-01/papers/intermittency_collision.tex}{Pinned source}.
+\bibitem{RepoRenewal}
+ProveIt research collection, \emph{A common renewal clock for overlapping
+random series}, December 1, 2026. Package
+\texttt{renewal\_and\_convexity\_2026-12-01},
+\texttt{probability/renewal\_small\_balls.tex}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems/packages/renewal_and_convexity_2026-12-01/probability/renewal_small_balls.tex}{Pinned source}.
+\bibitem{OpenAIPD}
+OpenAI, \emph{The Poisson--Dirichlet law for prime predecessors},
+September 24, 2026. Accepted arithmetic input; ProveIt web entry 011.2.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems/web/openai/number-theory/011-prime-factor-statistics/011.2-the-poisson-dirichlet-law-for-prime.md}{Pinned catalog statement}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026}{Pinned upstream source}.
+\bibitem{PSS}
+Y. Peres, K. Simon, and B. Solomyak,
+\emph{Absolute continuity for random iterated function systems with overlaps},
+Journal of the London Mathematical Society 74 (2006), 739--756.
+\href{https://arxiv.org/abs/math/0502200}{arXiv:math/0502200}.
+\bibitem{MW}
+S. Mentemeier and O. Wintenberger,
+\emph{Asymptotic independence ex machina: extreme value theory for the diagonal
+SRE model}, Journal of Time Series Analysis 43 (2022), 750--780.
+\href{https://doi.org/10.1111/jtsa.12637}{doi:10.1111/jtsa.12637}.
+\bibitem{Goldie}
+C. M. Goldie, \emph{Implicit renewal theory and tails of solutions of random
+equations}, Annals of Applied Probability 1 (1991), 126--166.
+\href{https://doi.org/10.1214/aoap/1177005985}{doi:10.1214/aoap/1177005985}.
+\bibitem{Wong}
+M. D. Wong, \emph{Universal tail profile of Gaussian multiplicative chaos},
+Probability Theory and Related Fields 177 (2020), 711--746;
+Section 2.5, Theorem 5 and Lemma 9.
+\href{https://doi.org/10.1007/s00440-020-00960-3}{doi:10.1007/s00440-020-00960-3}.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,159 @@
+# Independent audit of the bounded Boolean-core Brownian theorem
+
+Reviewed the general-core theorem and its supporting arguments in
+`paper.tex`, 1 December 2026. No substantive mathematical gap was found.
+This is a written-proof audit by a separate research agent, not a formal
+proof-assistant verification or a historical novelty certification.
+
+## Fixed number of marks and the coefficient comparison
+
+The theorem fixes b and the Boolean function psi before r tends to
+infinity. Thus its Fourier coefficient norm M_psi is a fixed finite
+constant, bounded by 2^(b/2). Independent marks correspond, through the
+nonsingular polar form, to a fixed b-dimensional space M of dual vectors.
+
+At a history with U_j intersect M={0}, the j+b linear coordinates used in
+the marked comparison are independent. The fiber-signed-sum Fourier
+calculation is correctly normalized: every Fourier coefficient has
+magnitude 2^(r/2), Parseval gives sum_u Z_u^2=2^r, and total variation is
+2^(-r-1) sum_u |Z_u|. The resulting bound is
+(1/2)2^((j+b-r)/2). Conditioning the next vector to avoid U_j costs at
+most 2^(j-r). The bad-history probability and all three geometric sums in
+delta_b(r,k) are correct.
+
+Sequential coupling applies to the entire coefficient array, using the
+actual full basis history at each step. It therefore compares whole flag
+prefixes, not just individual restriction laws. The restrictions to earlier
+flag spaces are deterministic functions of this joint array.
+
+## Uniform integrability and the final flag levels
+
+The Fourier expansion of (-1)^psi gives the pointwise bound
+|Z_{r,k}|<=M_psi 2^(D_U/2). The displayed radical tail is uniform in r and
+k and decays quadratically in the exponent of 2. It consequently controls
+every fixed absolute moment. In particular E|Z_{r,k}|<=sqrt(3) M_psi
+follows from the exact bound E 2^D_U<=3. These estimates remain valid at
+the last flag levels where the independent-coefficient comparison is no
+longer useful.
+
+Thus the moment transfer used for the cubic marginal theorem is legitimate:
+total variation alone is supplemented by uniform higher moments. The
+general Brownian theorem only needs the stated uniform first-moment bound
+for endpoint deletion.
+
+## Universal innovations and the functional limit
+
+The new-coordinate slice of the ideal model has an independent fair sign
+and independent uniform Walsh frequency. This proves the conditional
+mean-zero and third-moment-zero identities and the exact conditional
+variance 1/2 for every fixed psi, including psi(0)=1.
+
+The fourth-moment argument is valid for any deterministic Boolean
+perturbation. Averaging the linear coefficients forces four arguments to
+form an affine parallelogram; averaging the quadratic coefficients forces
+its two direction vectors to be dependent. Every surviving quadruple has
+even multiplicities, so the perturbation cancels. The count
+2^k(3*2^k-2), and hence E Y_k^4=3-2^(1-k), are correct. Applied to the new
+slice, this gives the claimed innovation fourth-moment bound.
+
+The conditional characteristic-function expansion yields the stated
+finite-dimensional Gaussian limit because its second-order coefficient
+is deterministic and its accumulated expected remainder tends to zero.
+The fourth-moment block estimate, Doob inequality and block union bound
+give tightness. The exact autoregressive summation identity is correctly
+signed. Its maximum endpoint error divided by sqrt(n) vanishes by the
+uniform fourth-moment bound. The resulting Brownian variance is exactly
+1/[2(1-1/sqrt(2))^2]=3+2sqrt(2).
+
+## Restoring the complete actual flag
+
+For L_r=ceil(log_2 r)+b+1, the retained prefix has length at most r-b.
+The joint-array comparison error is O_b(r^(-1/2)); the remaining terms in
+delta_b are smaller. Holding the shortened path fixed after the last
+retained grid point changes the actual cumulative path by at most the sum
+of the absolute deleted increments divided by sqrt(r). Its expectation is
+at most sqrt(3) M_psi L_r/sqrt(r), tending to zero. The corresponding ideal
+deletion costs at most L_r/sqrt(r). These bounds also hold between grid
+points under linear interpolation. No independence of the deleted
+increments is needed. This completes a valid transfer to the entire flag.
+
+## One clarity recommendation
+
+State explicitly in the general-core theorem that Q_r is a quadratic
+with Q_r(0)=0. The earlier polar-form convention and ideal coefficient
+array use this normalization. The broader conclusion with a nonzero
+constant remains correct: subtracting Q_r(0) multiplies the complete path
+by a deterministic sign, and Brownian motion is symmetric. Nevertheless,
+explicit normalization avoids making that additional argument implicit.
+This is a statement-clarity issue, not a counterexample to the result.
+
+## Claim scope
+
+The manuscript expressly identifies the general-core theorem as a
+finite-field probability result and does not assert arithmetic realization
+for arbitrary psi. Its elliptic-curve conclusions use only the accepted
+cubic pattern Q+ABC. It also correctly excludes arbitrary elliptic curves,
+arbitrary number fields, degenerate ambient polar forms, numerical
+equations for the realizations, and a single curve working in every
+dimension. No scope overreach was found in the reviewed sections.
+
+## Addendum: growing Boolean cores
+
+The proposed triangular-array extension is valid. In dimension r, let
+b=b_r, choose the quadratic, the independent marks and psi_r before the
+random flag, and let M_r be the normalized Walsh-coefficient l1 norm of
+(-1)^psi_r. A sufficient condition for the same Brownian limit is
+
+    M_r (b_r+log_2 r)/sqrt(r) -> 0.
+
+Parseval implies M_r>=1. Therefore this condition in particular gives
+b_r=o(sqrt(r)), so the proposed retained prefix length is nonnegative for
+all sufficiently large r. Set
+
+    L_r=b_r+ceil(log_2 r)+1,   k_r=r-L_r.
+
+Although the marked comparison was originally presented for fixed b, its
+explicit finite inequality and its proof apply to every integer b with
+k<=r-b. For the above choice, its three terms obey the absolute bounds
+
+    first term <= [2 sqrt(2)(sqrt(2)-1)]^(-1) r^(-1/2),
+    second term <= 1/(2r),
+    third term <= 2/(3r),
+
+for even r>=2 whenever k_r>=0. The third estimate uses
+1-2^(-r)>=3/4. Hence no hidden b-dependent coupling constant remains.
+
+Within each row r, the ideal coefficient process uses the same psi_r and
+its coherently restricted mark array at every level. Its conditional
+innovation mean, variance and third moment, and its unconditional fourth
+moment, have exactly the previously proved universal values. None depends
+on b_r or psi_r. The characteristic-function remainder bounds, block
+maximal inequalities and endpoint estimates are consequently uniform in
+the row. The same proof establishes the triangular martingale functional
+limit without requiring a single process common to different r.
+
+The actual last L_r increments have expected cumulative uniform error
+at most sqrt(3) M_r L_r/sqrt(r), which tends to zero under the condition.
+The ideal error is at most L_r/sqrt(r), also tending to zero because
+M_r>=1. The absolute prefix comparison bound and these deletions therefore
+give the same Brownian limit with variance 3+2sqrt(2).
+
+Two stated sufficient regimes are correct:
+
+- For arbitrary psi_r, M_r<=2^(b_r/2), so any fixed epsilon>0 with
+  b_r<=(1-epsilon)log_2 r gives a vanishing error bound of order
+  r^(-epsilon/2)log r.
+- For the AND core psi_r(z)=z_1...z_b with b>=1, the constant Walsh
+  coefficient is 1-2^(1-b), and all other coefficients have absolute
+  value 2^(1-b). Thus M_r=3-2^(2-b)<3. It is enough that
+  b_r=o(sqrt(r)). For b=0, the empty-product convention gives M_r=1
+  and must be handled separately from that displayed formula.
+
+These are sufficient conditions, not asserted sharp thresholds. When
+M_r grows, the old pointwise estimate does not by itself give a uniform
+bound on every absolute moment of the actual restriction variables.
+The growing-core proof does not need such a statement: it uses the
+explicit first-moment bound for deletion and total variation for the
+retained path. The fixed-cubic marginal moment conclusions remain
+unchanged. Arithmetic realization of growing arbitrary cores, including
+high-degree AND cores, is not supplied by the accepted cubic input.

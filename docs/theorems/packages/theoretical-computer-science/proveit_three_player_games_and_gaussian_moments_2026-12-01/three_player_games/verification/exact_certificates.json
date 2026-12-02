@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "scope": "Exact algebraic certificates; mathematical KKT and descent proofs audited separately.",
+  "sympy_version": "1.14.0",
+  "gate_gradient": [
+    "2*a*c - a + b**2",
+    "2*a*b - 2*b + q",
+    "a**2 - 2*c"
+  ],
+  "elliptic_eliminant": "a**3 - a + b**2",
+  "mass_gap_certificate": {
+    "empty_pair_derivative_at_least": 40,
+    "active_derivative_at_most": 5,
+    "mass_deviation_at_most": "1/(4*k)"
+  },
+  "boundary_certificates": {
+    "a_positive_boundary": {
+      "outward_derivative_bound": "-(12*k - 55)/(16*k**2)",
+      "positive_denominator": "16*k**2",
+      "negated_numerator_at_k_equals_5_plus_t": "12*t + 5",
+      "validity": "all real t >= 0, hence all integers k >= 5"
+    },
+    "c_positive_boundary": {
+      "outward_derivative_bound": "-(24*k - 25)/(16*k**2)",
+      "positive_denominator": "16*k**2",
+      "negated_numerator_at_k_equals_5_plus_t": "24*t + 95",
+      "validity": "all real t >= 0, hence all integers k >= 5"
+    },
+    "b_positive_boundary": {
+      "outward_derivative_bound": "-5*(19*k - 24)/(64*k**2)",
+      "positive_denominator": "64*k**2",
+      "negated_numerator_at_k_equals_5_plus_t": "95*t + 355",
+      "validity": "all real t >= 0, hence all integers k >= 5"
+    }
+  },
+  "parameter_range": "k >= 5; each quadratic Q has coefficient l1 norm <= 1/(64*k)",
+  "fermat_identities": "PASS",
+  "homogenization_example": "PASS (general argument in audit)",
+  "formalized": false
+}
