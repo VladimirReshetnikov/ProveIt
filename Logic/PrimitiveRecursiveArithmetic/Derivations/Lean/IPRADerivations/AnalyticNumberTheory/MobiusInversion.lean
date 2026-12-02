@@ -151,12 +151,12 @@ theorem a_pt (d e Z : PTm n) :
         inst2 GN d (pairT (succ (fstT Z)) (quo (fstT Z) e))) := by
   rw [inst3_aP, inst3_aN]
   have g := G_at (Γ := Γ) d (succ (fstT Z)) (quo (fstT Z) e)
-  have g₁ := natEq (Prf.andE₁ g); have g₂ := natEq (Prf.andE₂ g)
-  refine .andI ?_ ?_
-  · ipra_lc 𝔞 (eqb (sq (succ (fstT Z)) d) zero) * 𝔞 (eqb (rem (om (succ (fstT Z)) d) two) zero) * 𝔞 (inst2 f e Z) * natEq (dv_symm (fstT Z) d e) -
-      𝔞 (sg e) * 𝔞 (eqb (rem (fstT Z) e) zero) * 𝔞 (inst2 f e Z) * g₁
-  · ipra_lc 𝔞 (eqb (sq (succ (fstT Z)) d) zero) * 𝔞 (eqb (rem (om (succ (fstT Z)) d) two) one) * 𝔞 (inst2 f e Z) * natEq (dv_symm (fstT Z) d e) -
-      𝔞 (sg e) * 𝔞 (eqb (rem (fstT Z) e) zero) * 𝔞 (inst2 f e Z) * g₂
+  have reorder {a b a' b' m value : PTm n} (swap : Γ ⊢[PRAAx] a * b ≐ a' * b')
+      (read : Γ ⊢[PRAAx] value ≐ b' * m) :
+      Γ ⊢[PRAAx] (a * m) * (b * inst2 f e Z) ≐ (a' * inst2 f e Z) * value := by
+    ipra_lc 𝔞 m * 𝔞 (inst2 f e Z) * natEq swap - 𝔞 a' * 𝔞 (inst2 f e Z) * natEq read
+  have swap := dv_symm (Γ := Γ) (fstT Z) d e
+  exact .andI (reorder swap g.andE₁) (reorder swap g.andE₂)
 
 theorem col_scale (e Z : PTm n) :
     Γ ⊢[PRAAx] (ap2 (sumF (colB (aP f))) (succ (fstT Z)) (pairT e Z) ≐
@@ -181,33 +181,27 @@ theorem col_scale (e Z : PTm n) :
 theorem col_pt {e Z : PTm n} (hN : Γ ⊢[PRAAx] fstT Z ≐ succ (pred (fstT Z))) :
     Γ ⊢[PRAAx] ap2 (sumF (colB (aP f))) (succ (fstT Z)) (pairT e Z) ≐
       ap2 (sumF (colB (aN f))) (succ (fstT Z)) (pairT e Z) + eqb (fstT Z) e * inst2 f e Z := by
+  let N := fstT Z
+  let indicator := sg e * eqb (rem N e) zero
+  have diagonal : Γ ⊢[PRAAx] indicator * eqb N e ≐ eqb N e := by
+    refine .orE (eq_or_ne N e) ?_ ?_
+    · have h : ((N ≐ e) :: Γ) ⊢[PRAAx] N ≐ e := Prf.hyp0
+      have he := Common.pos_of_succ (h.eqSymm.eqTrans hN.wk)
+      have hd := (congrAp2 remF h (.eqRefl e)).eqTrans (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_self' he)
+      have on : ((N ≐ e) :: Γ) ⊢[PRAAx] indicator ≐ one :=
+        (congrMul ((congrSg he).eqTrans (sg_succ _)) (eqb_of_eq hd)).eqTrans (one_mul _)
+      exact (congrMul on (.eqRefl _)).eqTrans (one_mul _)
+    · have off : (neg (N ≐ e) :: Γ) ⊢[PRAAx] eqb N e ≐ zero := eqb_of_ne Prf.hyp0
+      exact (mul_eq_zero_of_right off).eqTrans off.eqSymm
+  let C : List (Fm PTm n) := dvd e N :: (e ≐ succ (pred e)) :: Γ
+  have he : C ⊢[PRAAx] e ≐ succ (pred e) := Prf.hyp1
+  have factor := eq_of_dvd' he (Prf.hyp0 : C ⊢[PRAAx] dvd e N)
+  have kPos := pos_of_eq_mul hN.wk.wk factor
+  have bound := DivisorCases.quo_lt' (N := N) he
+  have cancel := (cancel_gen kPos bound bound).eqTrans (congrAdd (.eqRefl _) (eqb_quo he factor))
+  have weighted := DivisorCases.divisor_congr (inst2 f e Z) cancel
   have cs := col_scale (Γ := Γ) f e Z
-  refine DivisorCases.divisor_orE (d := e) (N := fstT Z) ?_ ?_
-  · let C : List (Fm PTm n) := (sg e * eqb (rem (fstT Z) e) zero ≐ zero) :: Γ
-    have hc : C ⊢[PRAAx] sg e * eqb (rem (fstT Z) e) zero ≐ zero := Prf.hyp0
-    have hq : C ⊢[PRAAx] eqb (fstT Z) e ≐ zero := by
-      refine eqb_of_ne (.impI ?_)
-      have eN : ((fstT Z ≐ e) :: C) ⊢[PRAAx] fstT Z ≐ e := Prf.hyp0
-      have he := Common.pos_of_succ (eN.eqSymm.eqTrans hN.wk.wk)
-      have hd := (congrAp2 remF eN (.eqRefl e)).eqTrans
-        (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_self' he)
-      have hOne := (congrMul ((congrSg he).eqTrans (sg_succ _)) (eqb_of_eq hd)).eqTrans (one_mul _)
-      exact succ_ne_zero' _ (hOne.eqSymm.eqTrans hc.wk)
-    have z₁ := (Prf.andE₁ cs).wk.eqTrans (zero_mul_l (zero_mul_l hc _) _)
-    have z₂ := (Prf.andE₂ cs).wk.eqTrans (zero_mul_l (zero_mul_l hc _) _)
-    exact z₁.eqTrans (((congrAdd z₂ (zero_mul_l hq _)).eqTrans (add_zero _)).eqSymm)
-  · let C : List (Fm PTm n) := (rem (fstT Z) e ≐ zero) :: (e ≐ succ (pred e)) :: Γ
-    have he : C ⊢[PRAAx] e ≐ succ (pred e) := Prf.hyp1
-    have hd : C ⊢[PRAAx] dvd e (fstT Z) := Prf.hyp0
-    have eN := eq_of_dvd' he hd
-    have hk := pos_of_eq_mul hN.wk.wk eN
-    have hkN := DivisorCases.quo_lt' (N := fstT Z) he
-    have one₁ : C ⊢[PRAAx] sg e * eqb (rem (fstT Z) e) zero ≐ one :=
-      (congrMul ((congrSg he).eqTrans (sg_succ _)) (eqb_of_eq hd)).eqTrans (one_mul _)
-    ipra_lc natEq ((Prf.andE₁ cs).wk.wk : C ⊢[PRAAx] _) - natEq ((Prf.andE₂ cs).wk.wk : C ⊢[PRAAx] _) +
-      𝔞 (sg e) * 𝔞 (eqb (rem (fstT Z) e) zero) * 𝔞 (inst2 f e Z) * natEq (cancel_gen hk hkN hkN) +
-      𝔞 (sg e) * 𝔞 (eqb (rem (fstT Z) e) zero) * 𝔞 (inst2 f e Z) * natEq (eqb_quo he eN) +
-      𝔞 (inst2 f e Z) * 𝔞 (eqb (fstT Z) e) * natEq one₁
+  ipra_lc [N, indicator] natEq cs.andE₁ - natEq cs.andE₂ + natEq weighted + 𝔞 (inst2 f e Z) * natEq diagonal
 
 /-- `[fst (snd y) = e] f(e, snd y)`, over `0 = e`, `1 = y`. -/
 def dltB : PTm 2 := eqb (fstT (sndT (var 1))) (var 0) * Syn.subst ![var 0, sndT (var 1)] f
