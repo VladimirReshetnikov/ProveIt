@@ -119,45 +119,92 @@ theorem reindex_bound (N : PTm n) {d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pr
   Order.succ_le_succ
     (le_congr (Common.mul_one_right N) (.eqRefl _) (mul_le_mul_left N (Common.one_le_of_pos hd)))
 
+/-- `sg(k) G(dk)` over `0 = k`, `1 = ⟨d, P⟩`. -/
+def scaledPositiveBody (G : PTm 2) : PTm 2 :=
+  sg (var 0) * Syn.subst ![fstT (var 1) * var 0, sndT (var 1)] G
+
+/-- `[d ∣ m] sg(m) G(m)` over `0 = m`, `1 = ⟨d, P⟩`. -/
+def divisorIndicatorBody (G : PTm 2) : PTm 2 :=
+  eqb (rem (var 0) (fstT (var 1))) zero * sg (var 0) * Syn.subst ![var 0, sndT (var 1)] G
+
+theorem inst2_scaledPositiveBody (G : PTm 2) (k W : PTm n) :
+    inst2 (scaledPositiveBody G) k W = sg k * inst2 G (fstT W * k) (sndT W) := by
+  simp only [inst2, scaledPositiveBody, PTm.subst_mul, subst_reindex2]
+  simp
+
+theorem inst2_divisorIndicatorBody (G : PTm 2) (m W : PTm n) :
+    inst2 (divisorIndicatorBody G) m W = eqb (rem m (fstT W)) zero * sg m * inst2 G m (sndT W) := by
+  simp only [inst2, divisorIndicatorBody, PTm.subst_mul, subst_reindex2]
+  simp
+
+theorem scaledPositive_at (G : PTm 2) (k d P : PTm n) :
+    Γ ⊢[PRAAx] inst2 (scaledPositiveBody G) k (pairT d P) ≐ sg k * inst2 G (d * k) P := by
+  rw [inst2_scaledPositiveBody]
+  exact congrMul (.eqRefl _) (congrInst2 G (congrMul (fst_pair _ _) (.eqRefl _)) (snd_pair _ _))
+
+private theorem divisorIndicator_at (G : PTm 2) (m d P : PTm n) :
+    Γ ⊢[PRAAx] inst2 (divisorIndicatorBody G) m (pairT d P) ≐ eqb (rem m d) zero * sg m * inst2 G m P := by
+  rw [inst2_divisorIndicatorBody]
+  exact congrMul (congrMul (congrEqb' (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (.eqRefl _)) (.eqRefl _))
+    (congrInst2 G (.eqRefl _) (snd_pair _ _))
+
+/-- Reindex the positive multiples of `d` and discard terms beyond `N`. -/
+theorem reindex_positive_multiples (G : PTm 2) (N P : PTm n) {d : PTm n}
+    (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
+    (hz : Γ.map Fm.shift ⊢[PRAAx] inst2 G (succ (Syn.shift N) + var 0) (Syn.shift P) ≐ zero) :
+    Γ ⊢[PRAAx] ap2 (sumF (shiftBody (scaledPositiveBody G))) N (pairT d P) ≐
+      ap2 (sumF (divisorIndicatorBody G)) (succ N) (pairT d P) := by
+  have dropZero : Γ ⊢[PRAAx] ap2 (sumF (scaledPositiveBody G)) (succ N) (pairT d P) ≐
+      ap2 (sumF (shiftBody (scaledPositiveBody G))) N (pairT d P) :=
+    (sum_shift _ _ _).eqTrans
+      ((congrAdd ((scaledPositive_at G zero d P).eqTrans (mul_eq_zero_of_left sg_zero)) (.eqRefl _)).eqTrans
+        (zero_add _))
+  have count : Γ ⊢[PRAAx] cM (succ (N * d)) d ≐ succ N :=
+    (multiples_upto (Q := N * d) hd).eqTrans (congrSucc (Division.quo_eq_mul hd (mul_comm _ _)))
+  have reindexed := (reindex_eq (scaledPositiveBody G) (x := pairT d P) (succ (N * d)) hd).eqTrans
+    (congrAp2 _ count (.eqRefl _))
+  have readback : Γ ⊢[PRAAx]
+      ap2 (sumF (riB (scaledPositiveBody G))) (succ (N * d)) (pairT d (pairT d P)) ≐
+      ap2 (sumF (divisorIndicatorBody G)) (succ (N * d)) (pairT d P) := by
+    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    simp only [shift_pairT, inst2_riB]
+    refine (congrMul (congrEqb' (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (.eqRefl _))
+      ((congrInst2 (scaledPositiveBody G) (congrAp2 quoF (.eqRefl _) (fst_pair _ _)) (snd_pair _ _)).eqTrans
+        (scaledPositive_at G _ _ _))).eqTrans ?_
+    exact (guarded_quotient G _ _ _ (Common.pos_shift hd).wk).eqTrans (divisorIndicator_at G _ _ _).eqSymm
+  have cut := sum_cut (divisorIndicatorBody G) (x := pairT d P) (reindex_bound N hd) (.allI (by
+    simp only [shift_pairT, shift_succ'']
+    exact (divisorIndicator_at G _ _ _).eqTrans (mul_eq_zero_of_right hz)))
+  exact dropZero.eqSymm.eqTrans (reindexed.eqSymm.eqTrans (readback.eqTrans cut))
+
 /-- The reindexed summand `sg(k) G(dk)` over `0 = k`, `1 = ⟨d, ⟨⟨N, h⟩, y⟩⟩`. -/
 def hB : PTm 2 := sg (var 0) * Syn.subst ![fstT (var 1) * var 0, sndT (var 1)] (GB a)
 
-theorem inst2_hB (k W : PTm n) : inst2 (hB a) k W = sg k * inst2 (GB a) (fstT W * k) (sndT W) := by
-  have hg : Syn.subst ![k, W] (Syn.subst ![fstT (var 1) * var 0, sndT (var 1)] (GB a)) =
-      inst2 (GB a) (fstT W * k) (sndT W) := by
-    simp only [inst2, Syn.subst_subst]; congr 1; funext j; fin_cases j <;> simp
-  simp only [inst2, hB, PTm.subst_mul, hg]
-  simp
+theorem inst2_hB (k W : PTm n) : inst2 (hB a) k W = sg k * inst2 (GB a) (fstT W * k) (sndT W) :=
+  inst2_scaledPositiveBody (GB a) k W
 
 /-- The multiple summand `[d ∣ m] sg(m) G(m)` over `0 = m`, `1 = ⟨d, ⟨⟨N, h⟩, y⟩⟩`. -/
 def dmB : PTm 2 :=
   eqb (rem (var 0) (fstT (var 1))) zero * sg (var 0) * Syn.subst ![var 0, sndT (var 1)] (GB a)
 
 theorem inst2_dmB (m W : PTm n) :
-    inst2 (dmB a) m W = eqb (rem m (fstT W)) zero * sg m * inst2 (GB a) m (sndT W) := by
-  have hg : Syn.subst ![m, W] (Syn.subst ![var 0, sndT (var 1)] (GB a)) = inst2 (GB a) m (sndT W) := by
-    simp only [inst2, Syn.subst_subst]; congr 1; funext j; fin_cases j <;> simp
-  simp only [inst2, dmB, PTm.subst_mul, hg]
-  simp
+    inst2 (dmB a) m W = eqb (rem m (fstT W)) zero * sg m * inst2 (GB a) m (sndT W) :=
+  inst2_divisorIndicatorBody (GB a) m W
 
 theorem hB_at (k d N h y : PTm n) :
-    Γ ⊢[PRAAx] inst2 (hB a) k (pairT d (pairT (pairT N h) y)) ≐ sg k * Apre a (quo N (pw (d * k) h)) y := by
-  rw [inst2_hB]
-  exact congrMul (.eqRefl _) ((congrInst2 (GB a) (congrMul (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
-    (GB_at a _ _ _ _))
+    Γ ⊢[PRAAx] inst2 (hB a) k (pairT d (pairT (pairT N h) y)) ≐ sg k * Apre a (quo N (pw (d * k) h)) y :=
+  (scaledPositive_at (GB a) k d (pairT (pairT N h) y)).eqTrans (congrMul (.eqRefl _) (GB_at a _ _ _ _))
 
 theorem dmB_at (m d N h y : PTm n) :
     Γ ⊢[PRAAx] inst2 (dmB a) m (pairT d (pairT (pairT N h) y)) ≐
-      eqb (rem m d) zero * sg m * Apre a (quo N (pw m h)) y := by
-  rw [inst2_dmB]
-  exact congrMul (congrMul (congrEqb' (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (.eqRefl _)) (.eqRefl _))
-    ((congrInst2 (GB a) (.eqRefl _) (snd_pair _ _)).eqTrans (GB_at a _ _ _ _))
+      eqb (rem m d) zero * sg m * Apre a (quo N (pw m h)) y :=
+  (divisorIndicator_at (GB a) m d (pairT (pairT N h) y)).eqTrans
+    (congrMul (.eqRefl _) (GB_at a _ _ _ _))
 
 /-- `B_h(⌊N/d^h⌋) = Σ_{m<N+1} [d ∣ m] sg(m) G(m)` for `d ≥ 1`, `h ≥ 1`. -/
 theorem row_identity {d h : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hh : Γ ⊢[PRAAx] le one h) (N y : PTm n) :
     Γ ⊢[PRAAx] Bpre a (quo N (pw d h)) h y ≐ ap2 (sumF (dmB a)) (succ N) (pairT d (pairT (pairT N h) y)) := by
   let Z : PTm n := pairT (pairT N h) y
-  have hp : Γ ⊢[PRAAx] h ≐ succ (pred h) := pos_of_one_le hh
   have hdp := Common.pos_pw hd h
   have hdN := Division.quo_le_self (x := N) hdp
   -- (1) the row over `e`
@@ -179,70 +226,15 @@ theorem row_identity {d h : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hh 
       exact b.wk
     refine (btB_at a _ _ _ _).eqTrans ((row_G a hd' (Syn.shift N) (var 0) (Syn.shift y)).eqTrans ?_)
     exact ((one_mul _).eqSymm.eqTrans (congrMul (sg_succ _).eqSymm (.eqRefl _))).eqTrans (hB_at a _ _ _ _ _).eqSymm
-  -- (3) add the vanishing term `k = 0`
-  have s3 : Γ ⊢[PRAAx] ap2 (sumF (hB a)) (succ N) (pairT d (pairT (pairT N h) y)) ≐
-      ap2 (sumF (shiftBody (hB a))) N (pairT d (pairT (pairT N h) y)) := by
-    refine (sum_shift _ _ _).eqTrans ((congrAdd ?_ (.eqRefl _)).eqTrans (zero_add _))
-    exact (hB_at a _ _ _ _ _).eqTrans (mul_eq_zero_of_left sg_zero)
-  -- (4) reindex the multiples of `d` up to `Nd`
-  have cm : Γ ⊢[PRAAx] cM (succ (N * d)) d ≐ succ N :=
-    (multiples_upto (Q := N * d) hd).eqTrans (congrSucc (quo_mul hd (mul_comm _ _)))
-  have s4 : Γ ⊢[PRAAx] ap2 (sumF (riB (hB a))) (succ (N * d)) (pairT d (pairT d (pairT (pairT N h) y))) ≐
-      ap2 (sumF (hB a)) (succ N) (pairT d (pairT (pairT N h) y)) :=
-    (reindex_eq (hB a) (succ (N * d)) hd).eqTrans (congrAp2 _ cm (.eqRefl _))
-  -- (5) the reindexed terms are `[d ∣ m] sg(m) G(m)`
-  have s5 : Γ ⊢[PRAAx] ap2 (sumF (riB (hB a))) (succ (N * d)) (pairT d (pairT d (pairT (pairT N h) y))) ≐
-      ap2 (sumF (dmB a)) (succ (N * d)) (pairT d (pairT (pairT N h) y)) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [show Syn.shift (pairT d (pairT d (pairT (pairT N h) y))) =
-        pairT (Syn.shift d) (pairT (Syn.shift d) (pairT (pairT (Syn.shift N) (Syn.shift h)) (Syn.shift y))) by
-          simp [Syn.shift],
-      show Syn.shift (pairT d (pairT (pairT N h) y)) =
-        pairT (Syn.shift d) (pairT (pairT (Syn.shift N) (Syn.shift h)) (Syn.shift y)) by simp [Syn.shift],
-      inst2_riB]
-    let Λ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift (succ (N * d))) :: Γ.map Fm.shift
-    have hd' : Λ ⊢[PRAAx] Syn.shift d ≐ succ (pred (Syn.shift d)) := by
-      have b : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift d ≐ succ (pred (Syn.shift d)) := by
-        simpa [Fm.shift, Syn.shift] using hd.shift
-      exact b.wk
-    have e0 : Λ ⊢[PRAAx] eqb (rem (var 0) (fstT (pairT (Syn.shift d)
-        (pairT (Syn.shift d) (pairT (pairT (Syn.shift N) (Syn.shift h)) (Syn.shift y)))))) zero ≐
-        eqb (rem (var 0) (Syn.shift d)) zero :=
-      congrEqb' (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (.eqRefl _)
-    have eq0 : Λ ⊢[PRAAx] quo (var 0) (fstT (pairT (Syn.shift d)
-        (pairT (Syn.shift d) (pairT (pairT (Syn.shift N) (Syn.shift h)) (Syn.shift y))))) ≐ quo (var 0) (Syn.shift d) :=
-      congrAp2 quoF (.eqRefl _) (fst_pair _ _)
-    refine (congrMul e0 ((congrInst2 (hB a) eq0 (snd_pair _ _)).eqTrans (hB_at a _ _ _ _ _))).eqTrans ?_
-    refine Prf.eqTrans ?_ (dmB_at a _ _ _ _ _).eqSymm
-    have g₁ := GB_at (Γ := Λ) a (Syn.shift d * quo (var 0) (Syn.shift d))
-      (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    have g₂ := GB_at (Γ := Λ) a (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    exact (congrMul (.eqRefl _) (congrMul (.eqRefl _) g₁.eqSymm)).eqTrans
-      ((guarded_quotient (GB a) (var 0) (Syn.shift d) _ hd').eqTrans (congrMul (.eqRefl _) g₂))
-  -- (6) the terms beyond `N` vanish
-  have hNd := reindex_bound N hd
-  have s6 : Γ ⊢[PRAAx] ap2 (sumF (dmB a)) (succ (N * d)) (pairT d (pairT (pairT N h) y)) ≐
-      ap2 (sumF (dmB a)) (succ N) (pairT d (pairT (pairT N h) y)) := by
-    refine sum_cut (dmB a) hNd (.allI ?_)
-    rw [show Syn.shift (pairT d (pairT (pairT N h) y)) =
-        pairT (Syn.shift d) (pairT (pairT (Syn.shift N) (Syn.shift h)) (Syn.shift y)) by simp [Syn.shift],
-      show Syn.shift (succ N) = succ (Syn.shift N) by simp [Syn.shift]]
-    have hp' : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift h ≐ succ (pred (Syn.shift h)) := by
-      simpa [Fm.shift, Syn.shift] using hp.shift
-    have hl : (Γ.map Fm.shift) ⊢[PRAAx] lt (Syn.shift N) (pw (succ (Syn.shift N) + var 0) (Syn.shift h)) := by
-      have l := lt_succ_pw hp' (Syn.shift N + var 0)
-      have e : (Γ.map Fm.shift) ⊢[PRAAx] succ (Syn.shift N + var 0) ≐ succ (Syn.shift N) + var 0 := by
-        ipra_ring
-      exact le_trans (by ipra_le 𝔞 (var 0)) (le_congr (.eqRefl _) (congrAp2 powF (.eqRefl _) e) l)
-    have hq : (Γ.map Fm.shift) ⊢[PRAAx] pw (succ (Syn.shift N) + var 0) (Syn.shift h) ≐
-        succ (pred (pw (succ (Syn.shift N) + var 0) (Syn.shift h))) := by
-      have e : (Γ.map Fm.shift) ⊢[PRAAx] succ (Syn.shift N) + var 0 ≐ succ (Syn.shift N + var 0) := by
-        ipra_ring
-      exact (congrAp2 powF (.eqRefl _) e).eqTrans ((pw_pos1 _).eqTrans
-        (congrSucc (congrPred (congrAp2 powF (.eqRefl _) e.eqSymm))))
-    refine (dmB_at a _ _ _ _ _).eqTrans ?_
-    refine (congrMul (.eqRefl _) ((congrAp2 _ (quo_small hq hl) (.eqRefl _)).eqTrans (sum_zero _ _))).eqTrans ?_
-    exact mul_zero _
-  exact s1.eqTrans (s2.eqTrans (s3.eqSymm.eqTrans (s4.eqSymm.eqTrans (s5.eqTrans s6))))
+  have vanishes : Γ.map Fm.shift ⊢[PRAAx]
+      inst2 (GB a) (succ (Syn.shift N) + var 0) (Syn.shift Z) ≐ zero := by
+    simp only [Z, shift_pairT]
+    have index := succ_add (Γ := Γ.map Fm.shift) (Syn.shift N) (var 0)
+    have positive := Common.pos_pw (pos_of_eq_succ index) (Syn.shift h)
+    have above := lt_of_le_of_lt (le_add_right (Γ := Γ.map Fm.shift) (Syn.shift N) (var 0))
+      (lt_succ_pw (Common.pos_shift (pos_of_one_le hh)) (Syn.shift N + var 0))
+    have beyond := lt_congr (.eqRefl _) (congrAp2 powF (.eqRefl _) index.eqSymm) above
+    exact (GB_at a _ _ _ _).eqTrans ((congrAp2 _ (quo_small positive beyond) (.eqRefl _)).eqTrans (sum_zero _ _))
+  exact s1.eqTrans (s2.eqTrans (reindex_positive_multiples (GB a) N Z hd vanishes))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow
