@@ -45,39 +45,34 @@ theorem S1_eq (m y : PTm n) :
     Γ ⊢[PRAAx] inst2 (S1B f b) m y ≐ ap2 (sumF (cvF b (dH f))) (succ m) y := by
   rw [inst2_S1]; exact compose f b hm h0 m y
 
+private theorem S1_succ {m : ℕ} {Δ : List (Fm PTm m)} (i y : PTm m) :
+    Δ ⊢[PRAAx] inst2 (S1B f b) (succ i) y ≐ inst2 (S1B f b) i y + inst2 (cvF b (dH f)) (succ i) y :=
+  (S1_eq f b hm h0 (succ i) y).eqTrans ((sum_succ' _ _ _).eqTrans
+    (congrAdd (S1_eq f b hm h0 i y).eqSymm (.eqRefl _)))
+
 theorem S1_mono : Mono (S1B f b) := by
-  unfold Mono; intro m Δ k y
-  have a := natEq (S1_eq (Γ := Δ) f b hm h0 k y)
-  have c := natEq (S1_eq (Γ := Δ) f b hm h0 (succ k) y)
-  have s := natEq (sum_succ' (Γ := Δ) (cvF b (dH f)) (succ k) y)
-  ipra_le 𝔞 (inst2 (cvF b (dH f)) (succ k) y) with c + s - a
+  intro m Δ k y
+  exact le_congr (.eqRefl _) (S1_succ f b hm h0 k y).eqSymm (le_add_right _ _)
 
 theorem S1_zero {m : ℕ} {Δ : List (Fm PTm m)} (y : PTm m) : Δ ⊢[PRAAx] inst2 (S1B f b) zero y ≐ zero := by
-  refine (S1_eq f b hm h0 zero y).eqTrans ((sum_succ' _ _ _).eqTrans ((congrAdd (sum_zero _ _) (.eqRefl _)).eqTrans
-    ((zero_add _).eqTrans ?_)))
-  rw [inst2_cvF]; exact conv_zero _ _ _
+  refine (S1_eq f b hm h0 zero y).eqTrans ((sum_singleton _ _).eqTrans ?_)
+  rw [inst2_cvF]
+  exact conv_zero _ _ _
 
 /-- `ΔH = b * Δf` at every argument. -/
 theorem dS1 {m : ℕ} {Δ : List (Fm PTm m)} (i y : PTm m) :
     Δ ⊢[PRAAx] inst2 (dH (S1B f b)) i y ≐ inst2 (cvF b (dH f)) i y := by
   rw [inst2_dH]
   refine .orE (zero_or_succ i) ?_ ?_
-  · let C := (i ≐ zero) :: Δ
-    have hi : C ⊢[PRAAx] i ≐ zero := Prf.hyp0
-    have z0 : C ⊢[PRAAx] inst2 (S1B f b) i y ≐ zero := (congrInst2 _ hi (.eqRefl _)).eqTrans (S1_zero f b hm h0 y)
-    have g0 : C ⊢[PRAAx] inst2 (cvF b (dH f)) i y ≐ zero := by
-      rw [inst2_cvF]
-      exact (congrAp2 _ (congrSucc hi) (congrPairT hi (.eqRefl _))).eqTrans (conv_zero _ _ _)
-    exact ((congrMonus z0 (.eqRefl _)).eqTrans (zero_monus _)).eqTrans g0.eqSymm
-  · let C := (i ≐ succ (pred i)) :: Δ
-    have hi : C ⊢[PRAAx] i ≐ succ (pred i) := Prf.hyp0
-    have mi : C ⊢[PRAAx] monus (inst2 (S1B f b) i y) (inst2 (S1B f b) (pred i) y) ≐
-        monus (inst2 (S1B f b) (succ (pred i)) y) (inst2 (S1B f b) (pred i) y) :=
-      congrMonus (congrInst2 _ hi (.eqRefl _)) (.eqRefl _)
-    refine mi.eqTrans ?_
-    ipra_lc -natEq (eq_add_of_le (S1_mono f b hm h0 (Δ := C) (pred i) y)) + natEq (S1_eq f b hm h0 (succ (pred i)) y) -
-      natEq (S1_eq f b hm h0 (pred i) y) + natEq (sum_succ' (cvF b (dH f)) (succ (pred i)) y) -
-      natEq (congrInst2 (cvF b (dH f)) hi (.eqRefl y))
+  · have hi : ((i ≐ zero) :: Δ) ⊢[PRAAx] i ≐ zero := Prf.hyp0
+    have z := (congrInst2 (S1B f b) hi (.eqRefl y)).eqTrans (S1_zero f b hm h0 y)
+    refine (monus_eq_zero_of_left_zero z).eqTrans ?_
+    rw [inst2_cvF]
+    exact ((congrAp2 _ (congrSucc hi) (congrPairT hi (.eqRefl _))).eqTrans (conv_zero _ _ _)).eqSymm
+  · have hi : ((i ≐ succ (pred i)) :: Δ) ⊢[PRAAx] i ≐ succ (pred i) := Prf.hyp0
+    have step := (congrInst2 (S1B f b) hi (.eqRefl y)).eqTrans (S1_succ f b hm h0 (pred i) y)
+    exact ((congrMonus step (.eqRefl _)).eqTrans (add_monus' _ _)).eqTrans
+      (congrInst2 (cvF b (dH f)) hi.eqSymm (.eqRefl y))
 
 /-- `Σ_k a(k) Σ_j b(j) f(⌊⌊x/k⌋/j⌋) = Σ_n (a * b)(n) f(⌊x/n⌋)`. -/
 theorem reorder (a : PTm 2) (x y : PTm n) :

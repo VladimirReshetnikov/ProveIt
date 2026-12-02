@@ -22,9 +22,9 @@ separately (`f = ψ` and `f = F · id` in the application). With the harmonic lo
 namespace LeanProofs.IPRA.AnalyticNumberTheory.WeightedSplit
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono wt superadd)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U U_paired delta_paired)
 open LeanProofs.IPRA.AnalyticNumberTheory.SummatoryCompose (Mono hRB inst2_hRB)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedReorder (S1B inst2_S1 reorder)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryBound (quo_pos)
@@ -99,18 +99,11 @@ abbrev dqB : PTm 2 := monus (S (fstT (var 1) * succ (var 0)) (sndT (var 1))) (S 
   quo (sndT (var 1)) (fstT (var 1))
 
 theorem uw_at (k K F : PTm n) : Γ ⊢[PRAAx] inst2 uw k (pairT K F) ≐ U k K F := by
-  rw [show inst2 uw k (pairT K F) = monus (S (fstT (pairT K F) * k) (sndT (pairT K F)))
-    (S (fstT (pairT K F)) (sndT (pairT K F))) by simp [inst2]]
-  exact congrMonus (congrAp2 (sumF hB) (congrMul (fst_pair _ _) (.eqRefl _)) (snd_pair _ _))
-    (congrAp2 (sumF hB) (fst_pair _ _) (snd_pair _ _))
+  simpa [inst2] using (U_paired (Γ := Γ) k K F)
 
 theorem dq_at (k K F : PTm n) : Γ ⊢[PRAAx] inst2 dqB k (pairT K F) ≐
     monus (S (K * succ k) F) (S (K * k) F) + quo F K := by
-  rw [show inst2 dqB k (pairT K F) = monus (S (fstT (pairT K F) * succ k) (sndT (pairT K F)))
-    (S (fstT (pairT K F) * k) (sndT (pairT K F))) + quo (sndT (pairT K F)) (fstT (pairT K F)) by simp [inst2]]
-  exact congrAdd (congrMonus (congrAp2 (sumF hB) (congrMul (fst_pair _ _) (.eqRefl _)) (snd_pair _ _))
-    (congrAp2 (sumF hB) (congrMul (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)))
-    (congrAp2 quoF (snd_pair _ _) (fst_pair _ _))
+  simpa [inst2] using congrAdd (delta_paired (Γ := Γ) k K F) (congrAp2 quoF (snd_pair K F) (fst_pair K F))
 
 theorem hRB_at (h a : PTm 2) (d X y : PTm n) :
     Γ ⊢[PRAAx] inst2 (hRB h a) d (pairT X y) ≐ (sg d * inst2 a d y) * inst2 h (quo X d) y :=
@@ -206,6 +199,9 @@ theorem hKx2 : Γ ⊢[PRAAx] le (K * x) L := by
 theorem shiftK {K : PTm n} (h : Γ ⊢[PRAAx] le one K) : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by
   simpa [Fm.shift, Syn.shift] using h.shift
 
+private theorem shift_U (x K F : PTm n) :
+    Syn.shift (U x K F) = U (Syn.shift x) (Syn.shift K) (Syn.shift F) := by simp [Syn.shift]
+
 include hK hL in
 /-- `T_B + T_{C,1} ≤ u_x Σ_{d≤x} Λ(d) f(⌊x/d⌋)`. -/
 theorem lo_sum :
@@ -213,18 +209,13 @@ theorem lo_sum :
   have hKx := hKx2 hL
   have hKx' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * Syn.shift x) (Syn.shift L) := by
     simpa [Fm.shift, Syn.shift] using hKx.shift
-  have e1 := natEq (sum_add2 (Γ := Γ) (hRB f luB) (hRB (fuB f) lamW) (hRB f luB + hRB (fuB f) lamW)
-    (K := succ x) (x := pairT x (pairT K (fact L))) (x' := pairT x (pairT K (fact L)))
-    (z := pairT x (pairT K (fact L))) (.allI (.impI (by rw [inst2_add]; exact .eqRefl _))))
   have p := sum_le_params (Γ := Γ) (hRB f luB + hRB (fuB f) lamW) (cmB (hRB f lamW)) (pairT x (pairT K (fact L)))
     (pairT (U x K (fact L)) (pairT x (pairT K (fact L)))) (succ x) (.allI (.impI (by
-      simp only [ConvSummatory.shift_succ_x, shift_pairT, shift_fact']
-      rw [show Syn.shift (U x K (fact L)) = U (Syn.shift x) (Syn.shift K) (fact (Syn.shift L)) by simp [Syn.shift]]
+      simp only [ConvSummatory.shift_succ_x, shift_pairT, shift_U, shift_fact']
       have hv : (lt (var 0) (succ (Syn.shift x)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift x) :=
         Order.le_of_lt_succ Prf.hyp0
       exact lo_pt (d := var 0) (x := Syn.shift x) (K := Syn.shift K) (L := Syn.shift L) f (shiftK hK).wk hv hKx'.wk)))
-  have c := natEq (sum_const_mul (Γ := Γ) (hRB f lamW) (succ x) (U x K (fact L)) (pairT x (pairT K (fact L))))
-  ipra_le sl p with e1 - c
+  exact le_congr (sum_add _ _ _ _) (sum_const_mul _ _ _ _) p
 
 include hK hL in
 /-- `u_x Σ_{d≤x} Λ(d) f(⌊x/d⌋) ≤ T_B + T_{C,1} + Σ_{d≤x} Λ(d) f(⌊x/d⌋)(Δ + ⌊F/K⌋)`. -/
@@ -233,21 +224,14 @@ theorem hi_sum :
       (sz (hRB f luB) x K L + sz (hRB (fuB f) lamW) x K L + sz (errB f) x K L) := by
   have hL' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * (two * Syn.shift x)) (Syn.shift L) := by
     simpa [Fm.shift, Syn.shift] using hL.shift
-  have e1 := natEq (sum_add2 (Γ := Γ) (hRB f luB + hRB (fuB f) lamW) (errB f) (hRB f luB + hRB (fuB f) lamW + errB f)
-    (K := succ x) (x := pairT x (pairT K (fact L))) (x' := pairT x (pairT K (fact L)))
-    (z := pairT x (pairT K (fact L))) (.allI (.impI (by rw [inst2_add]; exact .eqRefl _))))
-  have e2 := natEq (sum_add2 (Γ := Γ) (hRB f luB) (hRB (fuB f) lamW) (hRB f luB + hRB (fuB f) lamW)
-    (K := succ x) (x := pairT x (pairT K (fact L))) (x' := pairT x (pairT K (fact L)))
-    (z := pairT x (pairT K (fact L))) (.allI (.impI (by rw [inst2_add]; exact .eqRefl _))))
   have p := sum_le_params (Γ := Γ) (cmB (hRB f lamW)) (hRB f luB + hRB (fuB f) lamW + errB f)
     (pairT (U x K (fact L)) (pairT x (pairT K (fact L)))) (pairT x (pairT K (fact L))) (succ x) (.allI (.impI (by
-      simp only [ConvSummatory.shift_succ_x, shift_pairT, shift_fact']
-      rw [show Syn.shift (U x K (fact L)) = U (Syn.shift x) (Syn.shift K) (fact (Syn.shift L)) by simp [Syn.shift]]
+      simp only [ConvSummatory.shift_succ_x, shift_pairT, shift_U, shift_fact']
       have hv : (lt (var 0) (succ (Syn.shift x)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift x) :=
         Order.le_of_lt_succ Prf.hyp0
       exact hi_pt (d := var 0) (x := Syn.shift x) (K := Syn.shift K) (L := Syn.shift L) f (shiftK hK).wk hv hL'.wk)))
-  have c := natEq (sum_const_mul (Γ := Γ) (hRB f lamW) (succ x) (U x K (fact L)) (pairT x (pairT K (fact L))))
-  ipra_le sl p with -c + e1 + e2
+  exact le_congr (sum_const_mul _ _ _ _)
+    ((sum_add _ _ _ _).eqTrans (congrAdd (sum_add _ _ _ _) (.eqRefl _))) p
 
 omit hm h0 in
 theorem inst2_EfB (k y : PTm n) :
