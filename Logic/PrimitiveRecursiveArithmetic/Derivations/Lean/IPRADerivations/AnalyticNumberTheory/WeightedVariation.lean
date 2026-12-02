@@ -13,7 +13,7 @@ Packet: `analytic-number-theory/pnt_ipra_constructive_2026-11-14`, `selberg.tex`
 * `var_le`: `Σ_{n≤x} n |g_n − g_{n+1}| ≤ Σ_{n≤x} n (h_n ∸ h_{n+1})`;
 * `dn_eq`: `Σ_{n≤x} n (h_n ∸ h_{n+1}) = Σ_{1≤n≤x} h_n` (`AbelParts.abel_parts` with the coefficient `[n ≥ 1]`; `h_{x+1} = 0`);
 * `h_le`: `Σ_{1≤n≤x} h_n ≤ 5x S(x, F)`, since `ψ(m) ≤ 4mF` and `F⌊x/n⌋ ≤ x F/n` exactly (`n ∣ F = L!`);
-* `variation`: `Σ_{n≤x} n |g_n − g_{n+1}| ≤ 5x (u_x + F)` (`harm_one`: `S(x, F) ≤ u_x + F`).
+* `variation`: `Σ_{n≤x} n |g_n − g_{n+1}| ≤ 5x (u_x + F)` (`harm_one_gap`: `S(x, F) ≤ u_x + F`).
 -/
 
 set_option linter.unusedSectionVars false
@@ -27,8 +27,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_le le_absd_l le_absd_r absd_symm absd_triangle adB inst2_adB)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbelParts (agB upB dnB inst2_agB inst2_upB inst2_dnB inst2_g1 abel_parts)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (psiB qB inst2_psiB inst2_qB)
-open LeanProofs.IPRA.AnalyticNumberTheory.ComparisonEnvelope (harm_one)
-open LeanProofs.IPRA.AnalyticNumberTheory.ErrorEquation (eU')
+open LeanProofs.IPRA.AnalyticNumberTheory.ComparisonEnvelope (harm_one_gap)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (Bs inst2_bS)
 open LeanProofs.IPRA.Probability.Lotus (cmB sum_const_mul)
@@ -258,9 +257,7 @@ theorem variation {x K L : PTm n} (hx : Γ ⊢[PRAAx] le one x) (hK : Γ ⊢[PRA
   have hKx : Γ ⊢[PRAAx] le (K * x) L := le_trans (le_scale K (le_Q4 x)) hL
   have hxL := le_trans (le_congr (one_mul x) (.eqRefl _) (mul_le_mul_right x hK)) hKx
   have v := le_congr (.eqRefl _) (dn_eq (Γ := Γ) x K L) (var_le x K L)
-  have endpoint := (congrAdd (eU' (K := K) (L := L) hx) (.eqRefl (fact L))).eqTrans
-    ((add_assoc _ _ _).eqTrans (add_comm _ _))
-  have hlog := le_of_add_le_add_right (le_congr (.eqRefl _) endpoint (harm_one hK hx hKx))
+  have hlog := harm_one_gap hK hx hKx
   exact le_trans (le_trans v (h_le hK hP hxL)) (le_scale (num 5 * x) hlog)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.WeightedVariation

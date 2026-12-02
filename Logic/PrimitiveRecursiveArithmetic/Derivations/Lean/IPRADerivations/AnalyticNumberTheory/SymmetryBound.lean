@@ -29,8 +29,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SymmetryBound
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
-open LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel (CT c_nonneg)
-open LeanProofs.IPRA.AnalyticNumberTheory.ComparisonEnvelope (le_mul2 harm_one)
+open LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel (CT)
+open LeanProofs.IPRA.AnalyticNumberTheory.ComparisonEnvelope (le_mul2 harmonic_correction_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (qr Q4 WB inst2_WB fourth_root_sum)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetrySum (aPB aNB inst2_aP inst2_aN bL GxB symmetry_sum)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusSummatory (bF gS mobius_summatory)
@@ -304,10 +304,8 @@ theorem bound_lower {A Ls w x F C : PTm n}
 
 /-- `C = F (H_x + H_K − H_{Kx}) ≤ F`. -/
 theorem c_le {x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hx : Γ ⊢[PRAAx] le one x) (hL : Γ ⊢[PRAAx] le (K * x) L) :
-    Γ ⊢[PRAAx] le (CT K x (fact L)) (fact L) := by
-  have h := harm_one hK hx hL
-  have e := natEq (eq_add_of_le (c_nonneg hK hx hL))
-  ipra_le sl h with e
+    Γ ⊢[PRAAx] le (CT K x (fact L)) (fact L) :=
+  harmonic_correction_le hK hx hL
 
 section Bound
 variable {x K L : PTm n} (hx : Γ ⊢[PRAAx] le one x) (hK : Γ ⊢[PRAAx] le one K) (hx4 : Γ ⊢[PRAAx] le (Q4 x) K)

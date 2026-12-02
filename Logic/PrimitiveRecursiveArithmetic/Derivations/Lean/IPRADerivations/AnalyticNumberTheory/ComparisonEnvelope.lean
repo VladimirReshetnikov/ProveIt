@@ -24,8 +24,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ComparisonEnvelope
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U S_succ)
-open LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel (CT c_nonneg)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U S_le_scaled)
+open LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel (CT)
 open LeanProofs.IPRA.AnalyticNumberTheory.SelbergComparison (c16 c19 c22)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (qr Q4 Q4_pos)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -42,24 +42,36 @@ theorem harm_one {K X L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hX : Γ ⊢[PRAA
     Γ ⊢[PRAAx] le (S X (fact L) + S K (fact L)) (S (K * X) (fact L) + fact L) :=
   (LogRefinement.harmonic_product_bounds hK hX hL).andE₂
 
+/-- Cancel the common harmonic term in the unit-endpoint inequality. -/
+theorem harm_one_gap {K X L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hX : Γ ⊢[PRAAx] le one X)
+    (hL : Γ ⊢[PRAAx] le (K * X) L) : Γ ⊢[PRAAx] le (S X (fact L)) (U X K (fact L) + fact L) := by
+  have anchor := eq_add_of_le (S_le_scaled K (fact L) hX)
+  have endpoint := (congrAdd anchor (.eqRefl (fact L))).eqTrans
+    ((add_assoc _ _ _).eqTrans (add_comm _ _))
+  exact le_of_add_le_add_right (le_congr (.eqRefl _) endpoint (harm_one hK hX hL))
+
+/-- The correction in the same endpoint inequality is at most one unit. -/
+theorem harmonic_correction_le {K X L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hX : Γ ⊢[PRAAx] le one X)
+    (hL : Γ ⊢[PRAAx] le (K * X) L) : Γ ⊢[PRAAx] le (CT K X (fact L)) (fact L) :=
+  Order.monus_le_of_le_add (harm_one hK hX hL)
+
 /-- `λ_K(r + 1) ≤ r`: `S(K(r+1)) ≤ S(K) + rF`. -/
 theorem lam_succ {K : PTm n} (r F : PTm n) (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) :
     Γ ⊢[PRAAx] le (S (K * succ r) F) (S K F + r * F) := by
-  have endpoint : Γ ⊢[PRAAx] K * (one + r) ≐ K * succ r := by ipra_ring
-  have eq := congrAp2 (sumF hB) endpoint (.eqRefl F)
-  have base := congrAp2 (sumF hB) (Common.mul_one_right (Γ := Γ) K) (.eqRefl F)
-  ipra_le sl (LogElementary.log_upper_scaled one r F hK) with -natEq eq + natEq base
+  have index := (succ_add (Γ := Γ) zero r).eqTrans (congrSucc (zero_add r))
+  have step := congrAp2 (sumF hB) (congrMul (.eqRefl K) index) (.eqRefl F)
+  have anchor := congrAp2 (sumF hB) (Common.mul_one_right (Γ := Γ) K) (.eqRefl F)
+  exact le_congr ((one_mul _).eqTrans step) (congrAdd ((one_mul _).eqTrans anchor) (.eqRefl _))
+    (LogElementary.log_upper_scaled one r F hK)
+
+private theorem sqrt_succ_bound (y : PTm n) :
+    Γ ⊢[PRAAx] le (succ y) (succ (isqrt y) * succ (isqrt y)) := by
+  have step := (add_succ (Γ := Γ) (isqrt y) zero).eqTrans (congrSucc (add_zero _))
+  exact le_congr (.eqRefl _) (congrMul step step) (lt_isqrt_succ_sq y)
 
 /-- `y ≤ (qr(y) + 1)⁴`. -/
-theorem y_le_Q4 (y : PTm n) : Γ ⊢[PRAAx] le y (Q4 (qr y)) := by
-  have a := lt_isqrt_succ_sq (Γ := Γ) y
-  have b := lt_isqrt_succ_sq (Γ := Γ) (isqrt y)
-  have b' : Γ ⊢[PRAAx] le (succ (isqrt y)) (succ (qr y) * succ (qr y)) :=
-    le_congr (.eqRefl _) (by ipra_ring) b
-  have c := sq_le_sq b'
-  have a' : Γ ⊢[PRAAx] le (succ y) (succ (isqrt y) * succ (isqrt y)) :=
-    le_congr (.eqRefl _) (by ipra_ring) a
-  exact le_trans (le_succ_self _) (le_trans a' c)
+theorem y_le_Q4 (y : PTm n) : Γ ⊢[PRAAx] le y (Q4 (qr y)) :=
+  le_trans (le_succ_self _) (le_trans (sqrt_succ_bound y) (sq_le_sq (sqrt_succ_bound (isqrt y))))
 
 /-- `λ_K(y) ≤ 4r + 3` for `r = qr(y)`: `S(Ky) ≤ S(K) + 4rF + 3F`, for `K ≥ 1`, `K (r+1)⁴ ≤ L`. -/
 theorem lam_fourth {y K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * Q4 (qr y)) L) :
@@ -70,9 +82,9 @@ theorem lam_fourth {y K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PR
     FloorTelescope.sq_pos (qr y)
   have mono := S_mono (fact L) (le_scale K (y_le_Q4 (Γ := Γ) y))
   have s2 := subadd (M := K) hKp hRR hRR hL
-  have hL2 : Γ ⊢[PRAAx] le (K * (succ (qr y) * succ (qr y))) L := by
-    refine le_trans (le_of_eq_add (d := K * (succ (qr y) * succ (qr y)) *
-      (qr y * qr y + two * qr y)) (by ipra_ring)) hL
+  have squareLe := le_congr (one_mul _) (.eqRefl _)
+    (mul_le_mul_right (succ (qr y) * succ (qr y)) (Common.one_le_of_pos hRR))
+  have hL2 := le_trans (le_scale K squareLe) hL
   have s1 := subadd (M := K) hKp hR hR hL2
   have ls := lam_succ (Γ := Γ) (qr y) (fact L) hKp
   have qK := le_congr (congrAp2 quoF (.eqRefl _) hKp).eqSymm (.eqRefl _) (quo_le_self (pred K) (fact L))
@@ -87,19 +99,12 @@ theorem env_bounds {y K L X : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hy : Γ ⊢[
     (Γ ⊢[PRAAx] le (CT K X (fact L)) (fact L * succ (qr y))) := by
   have hKy : Γ ⊢[PRAAx] le (K * y) L := le_trans (le_scale K (y_le_Q4 (Γ := Γ) y)) hL4
   have hu0 := lam_fourth (y := y) hK hL4
-  have m1 : Γ ⊢[PRAAx] le (S K (fact L)) (S (K * y) (fact L)) :=
-    S_mono (fact L) (le_trans (by have t := le_scale K hy; ipra_le sl t) (le_refl _))
-  have Eu := natEq (eq_add_of_le m1)
-  have hu : Γ ⊢[PRAAx] le (U y K (fact L)) (two * (two * (qr y * fact L)) + succ two * fact L) := by
-    ipra_le sl hu0 with -Eu
-  have hS0 : Γ ⊢[PRAAx] le (S y (fact L)) (U y K (fact L) + fact L) := by
-    have h := harm_one hK hy hKy; ipra_le sl h with Eu
-  have EC := natEq (eq_add_of_le (c_nonneg hK hX hLX))
-  have hC : Γ ⊢[PRAAx] le (CT K X (fact L)) (fact L) := by
-    have h := harm_one hK hX hLX; ipra_le sl h with -EC
-  have hm : Γ ⊢[PRAAx] le (isqrt y) (succ (qr y) * succ (qr y)) :=
-    le_trans (le_succ_self _) (le_congr (.eqRefl _) (by ipra_ring)
-      (lt_isqrt_succ_sq (isqrt y)))
+  have anchor := eq_add_of_le (S_le_scaled K (fact L) hy)
+  have hu := le_of_add_le_add_right
+    (le_congr (anchor.eqTrans (add_comm _ _)) ((add_assoc _ _ _).eqTrans (add_comm _ _)) hu0)
+  have hS0 := harm_one_gap hK hy hKy
+  have hC := harmonic_correction_le hK hX hLX
+  have hm := le_trans (le_succ_self _) (sqrt_succ_bound (Γ := Γ) (isqrt y))
   have bu : Γ ⊢[PRAAx] le (U y K (fact L)) (two * two * (fact L * succ (qr y))) := by
     ipra_le sl hu + 𝔞 (fact L)
   have bS : Γ ⊢[PRAAx] le (S y (fact L)) (succ (two * two) * (fact L * succ (qr y))) := by
@@ -119,9 +124,7 @@ theorem env_upper {y K L X : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hy : Γ ⊢[P
   have p1 := le_mul2 hm (le_scale (fact L) bu)
   have p2 := le_mul2 hm (le_scale (fact L) bC)
   have p3 := le_scale (fact L) bu
-  have b6 : Γ ⊢[PRAAx] le (U y K (fact L) + two * CT K X (fact L))
-      (two * two * (fact L * succ (qr y)) + two * (fact L * succ (qr y))) := by
-    ipra_le sl bu + 2 * sl bC
+  have b6 := Common.add_le_add bu (le_scale two bC)
   have p4 := le_mul2 b6 bS
   have p5 := le_scale (fact L) bS
   ipra_le 19 * sl p1 + 22 * sl p2 + sl p3 + sl p4 + 2 * sl p5 +
