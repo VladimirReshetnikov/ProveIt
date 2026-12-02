@@ -87,7 +87,7 @@ private theorem inst2_quarticClass (j : Fin 4) (c m : PTm k) :
   · exact inst2_quartC3 c m
 
 /-- Every class already carries the unit bit used in the evaluator table. -/
-private theorem quartic_unit (j : Fin 4) (x : PTm k) {p m : PTm k}
+theorem quartic_unit (j : Fin 4) (x : PTm k) {p m : PTm k}
     (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (hpm : Γ ⊢[PRAAx] p ≐ qchP m) :
     Γ ⊢[PRAAx] inst2 (quarticClass j) (rem x p) m ≐
       eqb (gcd x p) (succ zero) * inst2 (quarticClass j) (rem x p) m := by

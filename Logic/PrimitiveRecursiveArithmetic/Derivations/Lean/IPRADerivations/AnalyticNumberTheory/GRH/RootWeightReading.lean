@@ -1,5 +1,5 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.StandardArithmetic
 import IPRADerivations.AnalyticNumberTheory.GRH.RootWeight
-import IPRADerivations.AnalyticNumberTheory.Riemann.StandardReading
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -15,91 +15,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RootWeightReading
 
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
+open StandardArithmetic (holds_le eval_pw eval_mul eval_succ eval_var eval_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage
 open LeanProofs.ConciseIPRA.PTm (zero succ)
 open LeanProofs.IPRA.PTm (monus)
 open LeanProofs.ConciseIPRA.Syn (var)
 open scoped Fm BigOperators Topology
-
-private theorem eval_eq {k : Nat} {s t : PTm k} (e : Fin k → Nat)
-    (h : ([] : List (Fm PTm k)) ⊢[PRAAx] s ≐ t) : termValue s e = termValue t e :=
-  naturalTerms_sound h e (by simp)
-
-private theorem sym_mul : Sym.mul = mulR := by
-  unfold Sym.mul mulR Sym.zeroK zeroR binary
-  change PR.prec (.comp .zero _) (.comp Sym.add _) = PR.prec (.comp .zero _) (.comp addR _)
-  have h : Sym.add = addR := rfl
-  rw [h]
-  congr 2
-  funext i
-  fin_cases i <;> rfl
-
-private theorem sym_rsub : Sym.rsub = reversedSub := by
-  unfold Sym.rsub reversedSub Sym.pred predR
-  congr 2
-  funext i
-  fin_cases i
-  rfl
-
-private theorem value_reversedSub (x y : Nat) : value reversedSub ![y, x] = x - y := by
-  have h := value_subR ![x, y]
-  rw [subR, binary, value] at h
-  convert h using 1
-  · congr 1
-    funext i
-    fin_cases i <;> rfl
-  · rfl
-
-@[simp] private theorem eval_mul {k : Nat} (s t : PTm k) (e : Fin k → Nat) :
-    termValue (s * t) e = termValue s e * termValue t e := by
-  change value Sym.mul (fun i => termValue (![s, t] i) e) = _
-  rw [sym_mul, value_mulR]
-  rfl
-
-@[simp] private theorem eval_monus {k : Nat} (s t : PTm k) (e : Fin k → Nat) :
-    termValue (monus s t) e = termValue s e - termValue t e := by
-  change value Sym.rsub (fun i => termValue (![t, s] i) e) = _
-  rw [sym_rsub]
-  convert value_reversedSub (termValue s e) (termValue t e) using 2
-  funext i
-  fin_cases i <;> rfl
-
-@[simp] private theorem eval_succ {k : Nat} (s : PTm k) (e : Fin k → Nat) :
-    termValue (succ s) e = termValue s e + 1 := rfl
-
-@[simp] private theorem eval_var {k : Nat} (i : Fin k) (e : Fin k → Nat) :
-    termValue (var i) e = e i := rfl
-
-@[simp] private theorem eval_zero {k : Nat} (e : Fin k → Nat) : termValue zero e = 0 := rfl
-
-@[simp] private theorem eval_two {k : Nat} (e : Fin k → Nat) : termValue two e = 2 := rfl
-
-private theorem eval_ap2 {k : Nat} (f : PR 2) (s t : PTm k) (e : Fin k → Nat) :
-    termValue (ap2 f s t) e = value f ![termValue s e, termValue t e] := by
-  change value f (fun i => termValue (![s, t] i) e) = _
-  congr 1
-  funext i
-  fin_cases i <;> rfl
-
-private theorem eval_powF (x y : Nat) : value powF ![y, x] = x ^ y := by
-  induction y with
-  | zero =>
-    have h := eval_eq (fun _ : Fin 1 => x) (pw_zero (var 0 : PTm 1))
-    simpa only [pw, eval_ap2, eval_succ, eval_zero, eval_var, Nat.pow_zero] using h
-  | succ y ih =>
-    have h := eval_eq ![x, y] (pw_succ (var 0 : PTm 2) (var 1))
-    simpa only [pw, eval_ap2, eval_mul, eval_succ, eval_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Nat.pow_succ, ih] using h
-
-@[simp] private theorem eval_pw {k : Nat} (s t : PTm k) (e : Fin k → Nat) :
-    termValue (pw s t) e = termValue s e ^ termValue t e := by
-  rw [pw, eval_ap2, eval_powF]
-
-private theorem holds_le {k : Nat} (s t : PTm k) (e : Fin k → Nat) :
-    naturalTerms.Holds (le s t) e ↔ termValue s e ≤ termValue t e := by
-  change termValue (monus s t) e = 0 ↔ _
-  rw [eval_monus, Nat.sub_eq_zero_iff_le]
 
 /-- The ordinary natural-number evaluation of the original root-weight term. -/
 def weight (K a b n : Nat) : Nat :=
