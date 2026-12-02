@@ -275,29 +275,45 @@ theorem bits_le (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (M X : PT
 
 /-! ## The two polynomial certificates -/
 
+/-- The allowance before the binary-log factor and the square-root multiplier. -/
+abbrev allowanceBase (m : PTm k) : PTm k :=
+  num 4000 * ((m + num 1) * (m + num 1) * (m + num 1) * (m + num 1))
+
+/-- The backward bound follows from an allowance for twice the cutoff times the degree. -/
+theorem bwd_poly_of_allowance {m n b₁ b₂ h : PTm k}
+    (ha : Γ ⊢[PRAAx] le (num 2 * m * succ n) (h * allowanceBase m))
+    (hb : Γ ⊢[PRAAx] le b₁ b₂) :
+    Γ ⊢[PRAAx] le (((succ b₁ * m) * b₁) * (n + num 1) + ((succ b₁ * m) * b₁) * (n + num 1))
+      (h * (allowanceBase m * ((num 1 + b₂) * (num 1 + b₂)))) := by
+  ipra_le (𝔞 b₂ + 1)^2 * sl ha +
+    2 * 𝔞 m * (𝔞 n + 1) * ((𝔞 b₁ + 1) + 2 * (𝔞 b₁ + 1) * sl hb + sl hb^2)
+
+theorem fwd_poly_of_allowance {m n b h : PTm k}
+    (ha : Γ ⊢[PRAAx] le (num 2 * m * succ n) (h * allowanceBase m)) :
+    Γ ⊢[PRAAx] le (((succ b * m) * b) * (num 2 * n + num 1))
+      (h * (allowanceBase m * ((num 1 + b) * (num 1 + b)))) := by
+  refine le_trans ?_ (bwd_poly_of_allowance ha (le_refl b))
+  ipra_le (𝔞 b + 1) * 𝔞 m * 𝔞 b
+
+private theorem small_allowance {m n h : PTm k} (hlt : Γ ⊢[PRAAx] lt n m)
+    (hh : Γ ⊢[PRAAx] le (succ zero) h) : Γ ⊢[PRAAx] le (num 2 * m * succ n) (h * allowanceBase m) := by
+  ipra_le 2 * 𝔞 m * sl hlt + 4 * 𝔞 m + 2 +
+    (𝔞 m + 1)^2 * (4000 * (𝔞 m + 1)^2 * sl hh + 4000 * 𝔞 m^2 + 8000 * 𝔞 m + 3998)
+
 /-- `(b+1)·m·b·(2n+1) ≤ h·4000(m+1)⁴(1+b)²` when `n < m` and `h ≥ 1`. -/
 theorem fwd_poly {m n b h : PTm k} (hlt : Γ ⊢[PRAAx] lt n m) (hh : Γ ⊢[PRAAx] le (succ zero) h) :
     Γ ⊢[PRAAx] le (((succ b * m) * b) * (num 2 * n + num 1))
       (h * (num 4000 * ((m + num 1) * (m + num 1) * (m + num 1) * (m + num 1)) *
-        ((num 1 + b) * (num 1 + b)))) := by
-  ipra_le sl hh * 𝔞 (num 4000 * ((m + num 1) * (m + num 1) * (m + num 1) * (m + num 1)) *
-      ((num 1 + b) * (num 1 + b))) +
-    (𝔞 b + 1) * (4000 * (𝔞 m + 1) ^ 4 +
-      𝔞 b * (4000 * 𝔞 m ^ 4 + 16000 * 𝔞 m ^ 3 + 23998 * 𝔞 m ^ 2 + 16001 * 𝔞 m + 4000)) +
-    2 * (𝔞 b + 1) * 𝔞 b * 𝔞 m * sl hlt
+        ((num 1 + b) * (num 1 + b)))) :=
+  fwd_poly_of_allowance (small_allowance hlt hh)
 
 /-- `2·(b₁+1)·m·b₁·(n+1) ≤ h·4000(m+1)⁴(1+b₂)²` when `n < m`, `b₁ ≤ b₂` and `h ≥ 1`. -/
 theorem bwd_poly {m n b₁ b₂ h : PTm k} (hlt : Γ ⊢[PRAAx] lt n m) (hb : Γ ⊢[PRAAx] le b₁ b₂)
     (hh : Γ ⊢[PRAAx] le (succ zero) h) :
     Γ ⊢[PRAAx] le (((succ b₁ * m) * b₁) * (n + num 1) + ((succ b₁ * m) * b₁) * (n + num 1))
       (h * (num 4000 * ((m + num 1) * (m + num 1) * (m + num 1) * (m + num 1)) *
-        ((num 1 + b₂) * (num 1 + b₂)))) := by
-  ipra_le sl hh * 𝔞 (num 4000 * ((m + num 1) * (m + num 1) * (m + num 1) * (m + num 1)) *
-      ((num 1 + b₂) * (num 1 + b₂))) +
-    (4000 * 𝔞 m ^ 4 + 16000 * 𝔞 m ^ 3 + 23998 * 𝔞 m ^ 2 + 16000 * 𝔞 m + 4000) * (𝔞 b₁ + 1) ^ 2 +
-    2 * 𝔞 m ^ 2 * (𝔞 b₁ + 1) +
-    4000 * (𝔞 m + 1) ^ 4 * (2 * (𝔞 b₁ + 1) * sl hb + sl hb ^ 2) +
-    2 * (𝔞 b₁ + 1) * 𝔞 b₁ * 𝔞 m * sl hlt
+        ((num 1 + b₂) * (num 1 + b₂)))) :=
+  bwd_poly_of_allowance (small_allowance hlt hh) hb
 
 /-! ## The signed bounds for `m > n` -/
 
@@ -312,23 +328,30 @@ theorem price_eq (d t : PTm k) :
       isqrt (cutoffTm t) * allowPoly (degreeTm d) (cutoffTm t) :=
   congrMul (.eqRefl _) (allowance_poly _ _)
 
+/-- The polynomial allowance gives the two signed bounds at the endpoint. -/
+theorem signed_bounds_of_allowance (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (d t : PTm k)
+    (ha : Γ ⊢[PRAAx] le (num 2 * degreeTm d * succ (cutoffTm t)) (isqrt (cutoffTm t) * allowanceBase (degreeTm d))) :
+    Γ ⊢[PRAAx]
+      le (hiTm d t) ((loTm d t + loTm d t) + isqrt (cutoffTm t) * budgetTm d t) ⋏
+      le (loTm d t + loTm d t) (hiTm d t + isqrt (cutoffTm t) * budgetTm d t) := by
+  have hx : Γ ⊢[PRAAx] le (cutoffTm t) (num 2 * cutoffTm t) := by ipra_le 𝔞 (cutoffTm t)
+  have hhi := bits_le hdeg (degreeTm d) (num 2 * cutoffTm t) (le_trans (cutoff_pos t) hx)
+  have hlo := bits_le (Γ := Γ) hdeg (degreeTm d) (cutoffTm t) (cutoff_pos t)
+  have hp := (price_eq (Γ := Γ) d t).eqSymm
+  exact .andI
+    (le_trans hhi (le_trans (le_congr (.eqRefl _) hp (fwd_poly_of_allowance ha)) (le_add_left _ _)))
+    (le_trans (Common.add_le_add hlo hlo)
+      (le_trans (le_congr (.eqRefl _) hp (bwd_poly_of_allowance ha (blog_mono hx))) (le_add_left _ _)))
+
 theorem trivial_forward (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (d t : PTm k)
     (hlt : Γ ⊢[PRAAx] lt (cutoffTm t) (degreeTm d)) :
-    Γ ⊢[PRAAx] le (hiTm d t) ((loTm d t + loTm d t) + isqrt (cutoffTm t) * budgetTm d t) := by
-  have hx2 : Γ ⊢[PRAAx] le (succ zero) (num 2 * cutoffTm t) := by ipra_le 2 * 𝔞 t + 199
-  have hhi := bits_le hdeg (degreeTm d) (num 2 * cutoffTm t) hx2
-  have hpoly := fwd_poly (b := blog (num 2 * cutoffTm t)) hlt (root_pos t)
-  exact le_trans (le_trans hhi (le_congr (.eqRefl _) (price_eq d t).eqSymm hpoly)) (le_add_left _ _)
+    Γ ⊢[PRAAx] le (hiTm d t) ((loTm d t + loTm d t) + isqrt (cutoffTm t) * budgetTm d t) :=
+  Prf.andE₁ (signed_bounds_of_allowance hdeg d t (small_allowance hlt (root_pos t)))
 
 theorem trivial_backward (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (d t : PTm k)
     (hlt : Γ ⊢[PRAAx] lt (cutoffTm t) (degreeTm d)) :
-    Γ ⊢[PRAAx] le (loTm d t + loTm d t) (hiTm d t + isqrt (cutoffTm t) * budgetTm d t) := by
-  have hlo := bits_le (Γ := Γ) hdeg (degreeTm d) (cutoffTm t) (cutoff_pos t)
-  have hb : Γ ⊢[PRAAx] le (blog (cutoffTm t)) (blog (num 2 * cutoffTm t)) :=
-    blog_mono (by ipra_le 𝔞 (cutoffTm t))
-  have hpoly := bwd_poly hlt hb (root_pos t)
-  exact le_trans (Common.add_le_add hlo hlo)
-    (le_trans (le_congr (.eqRefl _) (price_eq d t).eqSymm hpoly) (le_add_left _ _))
+    Γ ⊢[PRAAx] le (loTm d t + loTm d t) (hiTm d t + isqrt (cutoffTm t) * budgetTm d t) :=
+  Prf.andE₂ (signed_bounds_of_allowance hdeg d t (small_allowance hlt (root_pos t)))
 
 /-! ## The closed judgment from the degree bound and the range `m ≤ n` -/
 
@@ -339,13 +362,11 @@ theorem grh_of_degree_bound (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBoun
     (forward : ([] : List (Fm PTm 2)) ⊢[PRAAx] smallRange ⟶ forwardBound)
     (backward : ([] : List (Fm PTm 2)) ⊢[PRAAx] smallRange ⟶ backwardBound) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] RiemannIPRA.GRH := by
-  apply grh_of_signed_bounds
-  · refine .orE (lt_or_le (cutoffTm (Syn.var 0)) (degreeTm (Syn.var 1))) ?_ ?_
-    · exact trivial_forward hdeg _ _ Prf.hyp0
-    · exact .impE forward.wk Prf.hyp0
-  · refine .orE (lt_or_le (cutoffTm (Syn.var 0)) (degreeTm (Syn.var 1))) ?_ ?_
-    · exact trivial_backward hdeg _ _ Prf.hyp0
-    · exact .impE backward.wk Prf.hyp0
+  have h : ([] : List (Fm PTm 2)) ⊢[PRAAx] forwardBound ⋏ backwardBound :=
+    .orE (lt_or_le (cutoffTm (Syn.var 0)) (degreeTm (Syn.var 1)))
+      (signed_bounds_of_allowance hdeg _ _ (small_allowance Prf.hyp0 (root_pos _)))
+      (.andI (.impE forward.wk Prf.hyp0) (.impE backward.wk Prf.hyp0))
+  exact grh_of_signed_bounds h.andE₁ h.andE₂
 
 /-- The same from classical-PRA derivations: all three premises are quantifier-free. -/
 theorem grh_of_classical_degree_bound

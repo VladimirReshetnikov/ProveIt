@@ -37,17 +37,22 @@ abbrev wideK (m : PTm k) : PTm k := num 500 * ((m + num 1) * (m + num 1) * (m + 
 
 /-! ## The two polynomial certificates -/
 
+/-- If `n < (h+1)^2` and `h ≤ 500(m+1)^3`, the allowance covers the cutoff times the degree. -/
+private theorem wide_allowance {m n h : PTm k}
+    (hn : Γ ⊢[PRAAx] lt n ((h + succ zero) * (h + succ zero)))
+    (hK : Γ ⊢[PRAAx] le h (wideK m)) (hh : Γ ⊢[PRAAx] le (succ zero) h) :
+    Γ ⊢[PRAAx] le (num 2 * m * succ n) (h * allowanceBase m) := by
+  have hs : Γ ⊢[PRAAx] le (succ n) (num 4 * (h * h)) := by
+    ipra_le sl hn + (3 * 𝔞 h + 1) * sl hh
+  ipra_le 2 * 𝔞 m * sl hs + 8 * 𝔞 m * 𝔞 h * sl hK + 4000 * 𝔞 h * (𝔞 m + 1)^3
+
 theorem fwd_poly_wide {m n b h : PTm k}
     (hn : Γ ⊢[PRAAx] lt n ((h + succ zero) * (h + succ zero)))
     (hK : Γ ⊢[PRAAx] le h (wideK m)) (hh : Γ ⊢[PRAAx] le (succ zero) h) :
     Γ ⊢[PRAAx] le (((succ b * m) * b) * (num 2 * n + num 1))
       (h * (num 4000 * ((m + num 1) * (m + num 1) * (m + num 1) * (m + num 1)) *
-        ((num 1 + b) * (num 1 + b)))) := by
-  ipra_le (𝔞 b + 1) ^ 2 *
-      (sl hh * (3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 14996 * 𝔞 m + 4000) +
-        (3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 14995 * 𝔞 m + 4000) +
-        2 * 𝔞 m * 𝔞 h * sl hK + 2 * 𝔞 m * sl hn) +
-    (𝔞 b + 1) * 𝔞 m * (2 * 𝔞 n + 1)
+        ((num 1 + b) * (num 1 + b)))) :=
+  fwd_poly_of_allowance (wide_allowance hn hK hh)
 
 theorem bwd_poly_wide {m n b₁ b₂ h : PTm k}
     (hn : Γ ⊢[PRAAx] lt n ((h + succ zero) * (h + succ zero)))
@@ -55,12 +60,8 @@ theorem bwd_poly_wide {m n b₁ b₂ h : PTm k}
     (hb : Γ ⊢[PRAAx] le b₁ b₂) :
     Γ ⊢[PRAAx] le (((succ b₁ * m) * b₁) * (n + num 1) + ((succ b₁ * m) * b₁) * (n + num 1))
       (h * (num 4000 * ((m + num 1) * (m + num 1) * (m + num 1) * (m + num 1)) *
-        ((num 1 + b₂) * (num 1 + b₂)))) := by
-  ipra_le (𝔞 b₂ + 1) ^ 2 *
-      (sl hh * (3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 14996 * 𝔞 m + 4000) +
-        (3000 * 𝔞 m ^ 4 + 13000 * 𝔞 m ^ 3 + 21000 * 𝔞 m ^ 2 + 14994 * 𝔞 m + 4000) +
-        2 * 𝔞 m * 𝔞 h * sl hK + 2 * 𝔞 m * sl hn) +
-    2 * 𝔞 m * (𝔞 n + 1) * ((𝔞 b₁ + 1) + 2 * (𝔞 b₁ + 1) * sl hb + sl hb ^ 2)
+        ((num 1 + b₂) * (num 1 + b₂)))) :=
+  bwd_poly_of_allowance (wide_allowance hn hK hh) hb
 
 /-! ## The signed bounds for `n ≤ K(m)²` -/
 
@@ -68,24 +69,20 @@ theorem root_le_wide {m n : PTm k} (h : Γ ⊢[PRAAx] le n (wideK m * wideK m)) 
     Γ ⊢[PRAAx] le (isqrt n) (wideK m) :=
   Common.le_of_sq_le (le_trans (isqrt_le n) h)
 
+private theorem cutoff_allowance_wide (d t : PTm k)
+    (hw : Γ ⊢[PRAAx] le (cutoffTm t) (wideK (degreeTm d) * wideK (degreeTm d))) :
+    Γ ⊢[PRAAx] le (num 2 * degreeTm d * succ (cutoffTm t)) (isqrt (cutoffTm t) * allowanceBase (degreeTm d)) :=
+  wide_allowance (lt_isqrt_succ_sq _) (root_le_wide hw) (root_pos t)
+
 theorem wide_forward (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (d t : PTm k)
     (hw : Γ ⊢[PRAAx] le (cutoffTm t) (wideK (degreeTm d) * wideK (degreeTm d))) :
-    Γ ⊢[PRAAx] le (hiTm d t) ((loTm d t + loTm d t) + isqrt (cutoffTm t) * budgetTm d t) := by
-  have hx2 : Γ ⊢[PRAAx] le (succ zero) (num 2 * cutoffTm t) := by ipra_le 2 * 𝔞 t + 199
-  have hhi := bits_le hdeg (degreeTm d) (num 2 * cutoffTm t) hx2
-  have hpoly := fwd_poly_wide (b := blog (num 2 * cutoffTm t)) (lt_isqrt_succ_sq _)
-    (root_le_wide hw) (root_pos t)
-  exact le_trans (le_trans hhi (le_congr (.eqRefl _) (price_eq d t).eqSymm hpoly)) (le_add_left _ _)
+    Γ ⊢[PRAAx] le (hiTm d t) ((loTm d t + loTm d t) + isqrt (cutoffTm t) * budgetTm d t) :=
+  Prf.andE₁ (signed_bounds_of_allowance hdeg d t (cutoff_allowance_wide d t hw))
 
 theorem wide_backward (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (d t : PTm k)
     (hw : Γ ⊢[PRAAx] le (cutoffTm t) (wideK (degreeTm d) * wideK (degreeTm d))) :
-    Γ ⊢[PRAAx] le (loTm d t + loTm d t) (hiTm d t + isqrt (cutoffTm t) * budgetTm d t) := by
-  have hlo := bits_le (Γ := Γ) hdeg (degreeTm d) (cutoffTm t) (cutoff_pos t)
-  have hb : Γ ⊢[PRAAx] le (blog (cutoffTm t)) (blog (num 2 * cutoffTm t)) :=
-    blog_mono (by ipra_le 𝔞 (cutoffTm t))
-  have hpoly := bwd_poly_wide (lt_isqrt_succ_sq _) (root_le_wide hw) (root_pos t) hb
-  exact le_trans (Common.add_le_add hlo hlo)
-    (le_trans (le_congr (.eqRefl _) (price_eq d t).eqSymm hpoly) (le_add_left _ _))
+    Γ ⊢[PRAAx] le (loTm d t + loTm d t) (hiTm d t + isqrt (cutoffTm t) * budgetTm d t) :=
+  Prf.andE₂ (signed_bounds_of_allowance hdeg d t (cutoff_allowance_wide d t hw))
 
 /-! ## The closed judgment with the analytic premises above `250000·(m+1)⁶` -/
 
@@ -97,15 +94,11 @@ theorem grh_of_degree_bound_wide (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degre
     (forward : ([] : List (Fm PTm 2)) ⊢[PRAAx] largeRange ⟶ forwardBound)
     (backward : ([] : List (Fm PTm 2)) ⊢[PRAAx] largeRange ⟶ backwardBound) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] RiemannIPRA.GRH := by
-  apply grh_of_signed_bounds
-  · refine .orE (lt_or_le (wideK (degreeTm (Syn.var 1)) * wideK (degreeTm (Syn.var 1)))
-      (cutoffTm (Syn.var 0))) ?_ ?_
-    · exact .impE forward.wk Prf.hyp0
-    · exact wide_forward hdeg _ _ Prf.hyp0
-  · refine .orE (lt_or_le (wideK (degreeTm (Syn.var 1)) * wideK (degreeTm (Syn.var 1)))
-      (cutoffTm (Syn.var 0))) ?_ ?_
-    · exact .impE backward.wk Prf.hyp0
-    · exact wide_backward hdeg _ _ Prf.hyp0
+  have h : ([] : List (Fm PTm 2)) ⊢[PRAAx] forwardBound ⋏ backwardBound :=
+    .orE (lt_or_le (wideK (degreeTm (Syn.var 1)) * wideK (degreeTm (Syn.var 1))) (cutoffTm (Syn.var 0)))
+      (.andI (.impE forward.wk Prf.hyp0) (.impE backward.wk Prf.hyp0))
+      (signed_bounds_of_allowance hdeg _ _ (cutoff_allowance_wide _ _ Prf.hyp0))
+  exact grh_of_signed_bounds h.andE₁ h.andE₂
 
 /-- The closed judgment from the factor count and the two ratio bounds for `n > K(m)²`. -/
 theorem grh_of_factor_and_ratio_bounds_wide (hf : ([] : List (Fm PTm 3)) ⊢[PRAAx] factorBound)
