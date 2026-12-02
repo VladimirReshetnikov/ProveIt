@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.SieveWeightAbs
 import IPRADerivations.AnalyticNumberTheory.SieveWeightStep
 import IPRADerivations.Foundations.StrongInduction
+import IPRADerivations.AnalyticNumberTheory.Smooth
 
 /-!
 # The weight bound of the Selberg sieve
@@ -37,8 +38,8 @@ The step function of `strong_ind` is quantified over all contexts and cannot ass
 namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightBound
 
 open_ipra exports
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg zero_mul_l)
+open LeanProofs.IPRA.Signum (sg sg_zero)
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrSg)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveDiagonal (Ab Ab_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion (lB)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePrimes (sg_le_one eqb_le1)
@@ -97,61 +98,34 @@ theorem inst2_vB (D P : PTm n) :
     inst2 vB D P = monus (D * inst2 (wS habs) D P) (Asum P) * sg (fstT P) := by
   simp [inst2, vB]
 
+/-- The step of the strong induction: the violation at `N` vanishes when all violations below `N` do. -/
+theorem v_step {k : ℕ} {Δ : List (Fm PTm k)} (N x : PTm k) (hV : Δ ⊢[PRAAx] ap2 (sumF vB) N x ≐ zero) :
+    Δ ⊢[PRAAx] inst2 vB N x ≐ zero := by
+  refine Smooth.factor_zero_step vB hV ?_ ?_ ?_
+  · rw [inst2_vB]
+    exact mul_eq_zero_of_left (zero_le_of (zero_mul _))
+  · rw [inst2_vB]
+    exact mul_eq_zero_of_left (W1_le x)
+  · intro Θ hN cof
+    rw [inst2_vB] at cof ⊢
+    refine .orE (zero_or_succ (fstT x)) ?_ ?_
+    · exact mul_eq_zero_of_right ((congrSg Prf.hyp0).eqTrans sg_zero)
+    · let C := (fstT x ≐ succ (pred (fstT x))) :: Θ
+      have hq : C ⊢[PRAAx] le one (fstT x) := Common.one_le_of_pos Prf.hyp0
+      have hN' : C ⊢[PRAAx] le two N := hN.wk
+      have ih := unit_r cof.wk (sg_q hq)
+      have eN := (Smooth.K_split hN').eqTrans (mul_comm _ _)
+      have step := prime_step hq (Smooth.lpf_two hN').andE₁ (Smooth.cof_pos hN')
+      rw [← inst2_wS habs, ← inst2_wS habs] at step
+      exact mul_eq_zero_of_left (ind_alg eN (congrInst2 (wS habs) eN (.eqRefl x)) step ih)
+
 /-- The induction step for `q ≥ 1`. -/
 theorem bound_step {N P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P))
     (hV : Γ ⊢[PRAAx] ap2 (sumF vB) N P ≐ zero) :
     Γ ⊢[PRAAx] le (N * inst2 (wS habs) N P) (Asum P) := by
-  refine .orE (zero_or_succ N) ?_ ?_
-  · exact zero_le_of (zero_mul_l Prf.hyp0 _)
-  · refine .orE (zero_or_succ (pred N)) ?_ ?_
-    · have e : ((pred N ≐ zero) :: (N ≐ succ (pred N)) :: Γ) ⊢[PRAAx] N ≐ one :=
-        Prf.hyp1.eqTrans (congrSucc Prf.hyp0)
-      exact le_congr (congrMul e.eqSymm (congrInst2 (wS habs) e.eqSymm (.eqRefl _))) (.eqRefl _) (W1_le P)
-    · let C : List (Fm PTm n) := (pred N ≐ succ (pred (pred N))) :: (N ≐ succ (pred N)) :: Γ
-      have hN1 : C ⊢[PRAAx] N ≐ succ (pred N) := Prf.hyp1
-      have e : C ⊢[PRAAx] N ≐ succ (succ (pred (pred N))) := Prf.hyp1.eqTrans (congrSucc Prf.hyp0)
-      have hN2 : C ⊢[PRAAx] le two N :=
-        le_of_eq_add (d := pred (pred N)) (e.eqTrans (by ipra_ring))
-      have hp := lpf_prime' hN2
-      have hpd := lpf_dvd' hN2
-      have hp2 := prime_two hp
-      have hp1 := p_pos hp2
-      have eN : C ⊢[PRAAx] N ≐ lpf N * quo N (lpf N) := eq_of_dvd' hp1 hpd
-      have hD : C ⊢[PRAAx] quo N (lpf N) ≐ succ (pred (quo N (lpf N))) := by
-        refine .orE (zero_or_succ (quo N (lpf N))) ?_ Prf.hyp0
-        have z : ((quo N (lpf N) ≐ zero) :: C) ⊢[PRAAx] N ≐ zero :=
-          eN.wk.eqTrans (mul_eq_zero_of_right Prf.hyp0)
-        exact succ_ne_zero' _ (hN1.wk.eqSymm.eqTrans z)
-      have hlt : C ⊢[PRAAx] lt (quo N (lpf N)) N := by
-        refine le_of_eq_add (d := monus (lpf N) two * quo N (lpf N) + pred (quo N (lpf N))) ?_
-        ipra_lc natEq eN + 𝔞 (quo N (lpf N)) * natEq (eq_add_of_le hp2) + natEq hD
-      have ih0 := sum_zero_elim vB hV.wk.wk hlt
-      rw [inst2_vB] at ih0
-      have ih1 : C ⊢[PRAAx] monus (quo N (lpf N) * inst2 (wS habs) (quo N (lpf N)) P) (Asum P) ≐ zero :=
-        unit_r ih0 (sg_q hq.wk.wk)
-      rw [inst2_wS] at ih1
-      have ih : C ⊢[PRAAx] le (quo N (lpf N) * ap2 (sumF (Ab habs)) (succ (sndT (sndT P)))
-          (pairT (quo N (lpf N)) P)) (Asum P) := ih1
-      have st := prime_step (Γ := C) hq.wk.wk hp hD
-      have eNp : C ⊢[PRAAx] N ≐ quo N (lpf N) * lpf N := eN.eqTrans (mul_comm _ _)
-      have eW : C ⊢[PRAAx] inst2 (wS habs) N P ≐
-          ap2 (sumF (Ab habs)) (succ (sndT (sndT P))) (pairT (quo N (lpf N) * lpf N) P) := by
-        rw [inst2_wS]
-        exact congrAp2 (sumF (Ab habs)) (.eqRefl _) (congrPairT eNp (.eqRefl _))
-      exact ind_alg eNp eW st ih
-
-/-- The step of the strong induction: the violation at `N` vanishes when all violations below `N` do. -/
-theorem v_step {k : ℕ} {Δ : List (Fm PTm k)} (N x : PTm k) (hV : Δ ⊢[PRAAx] ap2 (sumF vB) N x ≐ zero) :
-    Δ ⊢[PRAAx] inst2 vB N x ≐ zero := by
-  rw [inst2_vB]
-  refine .orE (zero_or_succ (fstT x)) ?_ ?_
-  · have s0 : ((fstT x ≐ zero) :: Δ) ⊢[PRAAx] sg (fstT x) ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    exact mul_eq_zero_of_right s0
-  · have hq : ((fstT x ≐ succ (pred (fstT x))) :: Δ) ⊢[PRAAx] le one (fstT x) :=
-      DiophantineNumberTheory.Coprime.one_le_of_pos Prf.hyp0
-    have h0 : ((fstT x ≐ succ (pred (fstT x))) :: Δ) ⊢[PRAAx]
-        monus (N * inst2 (wS habs) N x) (Asum x) ≐ zero := bound_step hq hV.wk
-    exact zero_mul_l h0 _
+  have h := v_step N P hV
+  rw [inst2_vB] at h
+  exact unit_r h (sg_q hq)
 
 /-! ## The bounds -/
 
