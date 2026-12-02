@@ -52,12 +52,20 @@ theorem split_exists {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h
   have cq := coprime_quotients (c := m) hd
   have hk := eq_of_dvd' hd h
   have he := pos_of_eq_mul hd eD
-  have c1 : Γ ⊢[PRAAx] gcd d m * (quo m (gcd d m) * N) ≐ gcd d m * (quo d (gcd d m) * quo (m * N) d) := by
-    refine withEq eM fun h1 => withEq eD fun h2 => withEq hk fun h3 => ?_
-    ipra_lc h3 - 𝔞 N * h1 + 𝔞 (quo (m * N) d) * h2
+  have c1 : Γ ⊢[PRAAx] gcd d m * (quo m (gcd d m) * N) ≐ gcd d m * (quo d (gcd d m) * quo (m * N) d) :=
+    ((mul_assoc _ _ _).eqSymm.eqTrans (congrMul eM.eqSymm (.eqRefl _))).eqTrans
+      (hk.eqTrans ((congrMul eD (.eqRefl _)).eqTrans (mul_assoc _ _ _)))
   have c2 := mul_cancel hu c1
   have hdv : Γ ⊢[PRAAx] dvd (quo d (gcd d m)) (quo m (gcd d m) * N) := dvd_of_eq' he c2
   exact ⟨Prf.andE₂ hud, gauss he cq hdv, eD⟩
+
+private theorem left_factor_dvd {a b a' b' m N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
+    (hc : Γ ⊢[PRAAx] gcd m N ≐ one) (pa : Γ ⊢[PRAAx] a ≐ succ (pred a))
+    (ha : Γ ⊢[PRAAx] dvd a m) (hb' : Γ ⊢[PRAAx] dvd b' N) (h : Γ ⊢[PRAAx] a * b ≐ a' * b') :
+    Γ ⊢[PRAAx] dvd a a' := by
+  have cop := coprime_dvd_left pa ha hc
+  have cross := gcd_comm_one pa (coprime_dvd_left (pos_of_dvd hN hb') hb' (gcd_comm_one hN cop))
+  exact gauss pa cross (dvd_of_eq' pa ((mul_comm _ _).eqTrans h.eqSymm))
 
 /-- `a b = a' b'` with `a, a' ∣ m`, `b, b' ∣ N` and `gcd(m, N) = 1` forces `a = a'`, `b = b'`. -/
 theorem split_unique {a b a' b' m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
@@ -66,20 +74,8 @@ theorem split_unique {a b a' b' m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pre
     (Γ ⊢[PRAAx] a ≐ a') ∧ (Γ ⊢[PRAAx] b ≐ b') := by
   have pa := pos_of_dvd hm ha
   have pa' := pos_of_dvd hm ha'
-  have pb := pos_of_dvd hN hb
-  have pb' := pos_of_dvd hN hb'
-  -- `gcd(a, b') = 1` and `gcd(a', b) = 1`
-  have g1 : Γ ⊢[PRAAx] gcd a N ≐ one := coprime_dvd_left pa ha hc
-  have g1' : Γ ⊢[PRAAx] gcd a' N ≐ one := coprime_dvd_left pa' ha' hc
-  have g2 : Γ ⊢[PRAAx] gcd a b' ≐ one := gcd_comm_one pa (coprime_dvd_left pb' hb' (gcd_comm_one hN g1))
-  have g2' : Γ ⊢[PRAAx] gcd a' b ≐ one := gcd_comm_one pa' (coprime_dvd_left pb hb (gcd_comm_one hN g1'))
-  -- `a ∣ a'` and `a' ∣ a`
-  have d1 : Γ ⊢[PRAAx] dvd a (b' * a') :=
-    dvd_of_eq' pa (w := b) (((mul_comm _ _).eqTrans h.eqSymm))
-  have d2 : Γ ⊢[PRAAx] dvd a' (b * a) :=
-    dvd_of_eq' pa' (w := b') (((mul_comm _ _).eqTrans h))
-  have aa : Γ ⊢[PRAAx] dvd a a' := gauss pa g2 d1
-  have aa' : Γ ⊢[PRAAx] dvd a' a := gauss pa' g2' d2
+  have aa := left_factor_dvd hN hc pa ha hb' h
+  have aa' := left_factor_dvd hN hc pa' ha' hb h.eqSymm
   have e : Γ ⊢[PRAAx] a ≐ a' := le_antisymm (dvd_le' pa aa pa') (dvd_le' pa' aa' pa)
   exact ⟨e, mul_cancel pa (h.eqTrans (congrMul e.eqSymm (.eqRefl _)))⟩
 
@@ -90,11 +86,11 @@ theorem tri {x y z : PTm n} (hx : Γ ⊢[PRAAx] (x ≐ zero) ⋎ (x ≐ one)) (h
     (hz : Γ ⊢[PRAAx] (z ≐ zero) ⋎ (z ≐ one)) :
     Γ ⊢[PRAAx] (x * y * z ≐ zero) ⋎ ((x ≐ one) ⋏ ((y ≐ one) ⋏ (z ≐ one))) := by
   refine .orE hx ?_ ?_
-  · exact .orI₁ (withEq Prf.hyp0 fun e => by apply deriveNat; ipra_simps; rw [e]; ring)
+  · exact .orI₁ (mul_eq_zero_of_left (mul_eq_zero_of_left Prf.hyp0))
   refine .orE hy.wk ?_ ?_
-  · exact .orI₁ (withEq Prf.hyp0 fun e => by apply deriveNat; ipra_simps; rw [e]; ring)
+  · exact .orI₁ (mul_eq_zero_of_left (mul_eq_zero_of_right Prf.hyp0))
   refine .orE hz.wk.wk ?_ ?_
-  · exact .orI₁ (withEq Prf.hyp0 fun e => by apply deriveNat; ipra_simps; rw [e]; ring)
+  · exact .orI₁ (mul_eq_zero_of_right Prf.hyp0)
   exact .orI₂ (.andI Prf.hyp1.wk (.andI Prf.hyp1 Prf.hyp0))
 
 /-- All three tests pass for `(a, b)`: `d ∣ mN`. -/
@@ -103,9 +99,9 @@ theorem pass_dvd {d m N a b : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h
     (hab : Γ ⊢[PRAAx] a * b ≐ d) : Γ ⊢[PRAAx] dvd d (m * N) := by
   have em := eq_of_dvd' (pos_of_dvd hm ha) ha
   have eN := eq_of_dvd' (pos_of_dvd hN hb) hb
-  refine dvd_of_eq' hd (w := quo m a * quo N b) ?_
-  refine withEq em fun h1 => withEq eN fun h2 => withEq hab fun h3 => ?_
-  ipra_lc 𝔞 N * h1 + 𝔞 a * 𝔞 (quo m a) * h2 + 𝔞 (quo m a) * 𝔞 (quo N b) * h3
+  refine dvd_of_eq' hd (w := quo m a * quo N b)
+    ((congrMul em eN).eqTrans (.eqTrans ?_ (congrMul hab (.eqRefl _))))
+  ipra_ring
 
 private abbrev all_one (a b c : PTm n) : Fm PTm n :=
   (a ≐ one) ⋏ ((b ≐ one) ⋏ (c ≐ one))
