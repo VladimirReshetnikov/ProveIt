@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.PhiEvenPow
+import IPRADerivations.Foundations.StrongInduction
 
 /-!
 # The Euler product for `φ`
@@ -93,13 +94,10 @@ theorem inst2_pB (F : PTm 2) (q N : PTm n) : inst2 (pB F) q N = pw (inst2 F q N)
 theorem e_far {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
     Γ ⊢[PRAAx] inst2 eB (succ m + k) m ≐ zero := by
   rw [inst2_e]
-  have hQ : Γ ⊢[PRAAx] succ m + k ≐ succ (pred (succ m + k)) :=
-    eq_succ_pred (y := m + k) (by ipra_ring)
-  have hr := rem_eq' hQ (z := m) (q := zero) (r := m) (by ipra_ring)
-    (le_of_eq_add (d := k) (by apply deriveNat; ipra_simps))
-  have he : Γ ⊢[PRAAx] eqb (rem m (succ m + k)) zero ≐ zero :=
-    (congrEqb hr (.eqRefl _)).eqTrans (eqb_of_ne (.impI (succ_ne_zero' _ (hm.wk.eqSymm.eqTrans Prf.hyp0))))
-  exact mul_eq_zero_of_right he
+  have hlt : Γ ⊢[PRAAx] lt m (succ m + k) := le_add_right _ _
+  have hQ := Common.pos_of_one_le (le_trans (Common.one_le_succ m) hlt)
+  have hr := Prf.andE₂ (Division.div_mod_of_lt hQ hlt)
+  exact mul_eq_zero_of_right ((congrEqb hr (.eqRefl _)).eqTrans (eqb_zero_of_gt (Common.one_le_of_pos hm)))
 
 theorem prod_extend (F : PTm 2) {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
     Γ ⊢[PRAAx] ap2 (prodF (pB F)) (succ m + k) m ≐ ap2 (prodF (pB F)) (succ m) m := by
@@ -108,12 +106,10 @@ theorem prod_extend (F : PTm 2) {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred
     ipra_qfind (trivial) [subst_ap2, Syn.subst_shift, Syn.repl_succ]
     · exact congrAp2 (prodF (pB F)) (add_zero _) (.eqRefl _)
     · refine (congrAp2 (prodF (pB F)) (add_succ _ _) (.eqRefl _)).eqTrans ((prod_succ _ _ _).eqTrans ?_)
-      have t : ((ap2 (prodF (pB F)) (succ (Syn.shift m) + var 0) (Syn.shift m) ≐
-          ap2 (prodF (pB F)) (succ (Syn.shift m)) (Syn.shift m)) :: Γ.map Fm.shift) ⊢[PRAAx]
-          inst2 (pB F) (succ (Syn.shift m) + var 0) (Syn.shift m) ≐ one := by
-        rw [inst2_pB]
-        exact (congrAp2 powF (e_far (shift_pos hm).wk _) (.eqRefl _)).eqTrans (pw_zero _)
-      exact (congrMul Prf.hyp0 t).eqTrans (mul_one' _)
+      refine (congrMul Prf.hyp0 ?_).eqTrans (mul_one' _)
+      change _ ⊢[PRAAx] inst2 (pB F) (succ (Syn.shift m) + var 0) (Syn.shift m) ≐ one
+      rw [inst2_pB]
+      exact (congrAp2 powF (e_far (shift_pos hm).wk _) (.eqRefl _)).eqTrans (pw_zero _)
   have h := Prf.allE k hall
   simp only [Fm.subst_eq, subst_ap2, PTm.subst_add, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
     ConciseIPRA.PTm.subst_succ] at h
@@ -125,6 +121,53 @@ theorem inst3_sub2 (G : PTm 2) (j c x : PTm n) : inst3 (Syn.subst ![var 0, var 2
 theorem inst3_mul' (A B : PTm 3) (j c x : PTm n) : inst3 (A * B) j c x = inst3 A j c x * inst3 B j c x := by
   simp only [inst3, PTm.subst_mul]
 
+private abbrev peelPrefix (F : PTm 2) : PTm 3 :=
+  Syn.subst ![var 0, fstT (var 2)] (pB F)
+
+private abbrev peelFactor (F : PTm 2) : PTm 3 :=
+  Syn.subst ![var 0, var 1, sndT (var 2)] (deltaBody F)
+
+private theorem inst3_peelPrefix (F : PTm 2) (j c x : PTm n) :
+    inst3 (peelPrefix F) j c x = inst2 (pB F) j (fstT x) := by
+  simp only [inst3, inst2, peelPrefix, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+
+private theorem inst3_peelFactor (F : PTm 2) (j c x : PTm n) :
+    inst3 (peelFactor F) j c x = inst3 (deltaBody F) j c (sndT x) := by
+  simp only [inst3, peelFactor, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+
+/-- A pointwise split into the old factors and a delta factor at `p` gives the corresponding product split. -/
+theorem pp_peel_of_split (F : PTm 2) {p a m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
+    (h : (lt (var 0) (Syn.shift (succ (pw p a * m))) :: Γ.map Fm.shift) ⊢[PRAAx]
+      inst2 (pB F) (var 0) (Syn.shift (pw p a * m)) ≐
+        inst2 (pB F) (var 0) (Syn.shift m) *
+          inst3 (deltaBody F) (var 0) (Syn.shift p) (Syn.shift (pw p a * m))) :
+    Γ ⊢[PRAAx] PP F (pw p a * m) ≐ PP F m * inst2 F p (pw p a * m) := by
+  let N := pw p a * m
+  have hP := pw_pos' (prime_eq_succ_pred hp) a
+  have hlt := Order.lt_succ_of_le (dvd_le' (prime_eq_succ_pred hp) (p_dvd_n (m := m) hp ha) (pos_mul hP hm))
+  have e : Γ ⊢[PRAAx] succ N ≐ succ m + pred (pw p a) * m := by
+    dsimp only [N]
+    ipra_lc 𝔞 m * natEq hP
+  have hs : Syn.shift (pairT m N) = pairT (Syn.shift m) (Syn.shift N) := by simp [Syn.shift]
+  refine (Permutation.prod2_eq_prod (pB F) (succ N) p N).eqSymm.eqTrans ?_
+  refine (prod2_congr_bounded _ (peelPrefix F * peelFactor F) p N p (pairT m N) _
+    (.allI (.impI ?_))).eqTrans ?_
+  · rw [inst3_sub2, inst3_mul', inst3_peelPrefix, inst3_peelFactor, hs]
+    exact h.eqTrans (congrMul (congrInst2 (pB F) (.eqRefl _) (fst_pair _ _).eqSymm)
+      (congrInst3 (deltaBody F) (.eqRefl _) (.eqRefl _) (snd_pair _ _).eqSymm))
+  refine (prod2_mul _ _ (succ N) p (pairT m N)).eqTrans (congrMul ?_ ?_)
+  · refine (prod2_congr_bounded _ (Syn.subst ![var 0, var 2] (pB F)) p (pairT m N) p m _
+      (.allI (.impI ?_))).eqTrans ?_
+    · rw [inst3_peelPrefix, inst3_sub2, hs]
+      exact congrInst2 (pB F) (.eqRefl _) (fst_pair _ _)
+    · exact (Permutation.prod2_eq_prod (pB F) (succ N) p m).eqTrans
+        ((congrAp2 (prodF (pB F)) e (.eqRefl _)).eqTrans (prod_extend F hm _))
+  · refine (prod2_congr_bounded _ (deltaBody F) p (pairT m N) p N _ (.allI (.impI ?_))).eqTrans
+      (prod2_delta F hlt)
+    rw [inst3_peelFactor, hs]
+    exact congrInst3 (deltaBody F) (.eqRefl _) (.eqRefl _) (snd_pair _ _)
+
 section PP
 
 variable {p a m : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
@@ -134,25 +177,12 @@ include hp ha hrm hm
 /-- `∏_F(p^a m) = ∏_F(m) · F(p)` for a base `F` not depending on the parameter. -/
 theorem pp_peel (F : PTm 2) (hF : ∀ {k : ℕ} (q x y : PTm k), inst2 F q x = inst2 F q y) :
     Γ ⊢[PRAAx] PP F (pw p a * m) ≐ PP F m * inst2 F p m := by
-  have hP := pw_pos' (prime_eq_succ_pred hp) a
-  have hn := pos_mul hP hm
-  have s₁ := (Permutation.prod2_eq_prod (Γ := Γ) (pB F) (succ (pw p a * m)) p (pw p a * m)).eqSymm
-  have s₂ : Γ ⊢[PRAAx] ap3 (prod2F (Syn.subst ![var 0, var 2] (pB F))) (succ (pw p a * m)) p (pw p a * m) ≐
-      ap3 (prod2F (Syn.subst ![var 0, var 2] (pB F) * deltaBody F)) (succ (pw p a * m)) p m := by
-    refine prod2_congr_bounded _ _ _ _ _ _ _ (.allI (.impI ?_))
-    rw [inst3_mul', inst3_sub2, inst3_sub2, inst3_delta, inst2_pB, inst2_pB,
-      hF _ (Syn.shift (pw p a * m)) (Syn.shift m), shift_mul', shift_pw']
+  refine (pp_peel_of_split F hp ha hm ?_).eqTrans ?_
+  · rw [inst3_delta, inst2_pB, inst2_pB, hF _ (Syn.shift (pw p a * m)) (Syn.shift m), shift_mul', shift_pw']
     exact (congrAp2 powF ((peelE (prime_shift hp).wk (shift_pos ha).wk (shift_rpos hrm).wk (var 0)).eqTrans
       (congrAdd (.eqRefl _) (eqb_comm' _ _))) (.eqRefl _)).eqTrans (pw_add _ _ _)
-  have s₃ := prod2_mul (Γ := Γ) (Syn.subst ![var 0, var 2] (pB F)) (deltaBody F) (succ (pw p a * m)) p m
-  have e : Γ ⊢[PRAAx] succ (pw p a * m) ≐ succ m + pred (pw p a) * m := by
-    ipra_lc Groth.ι (Q.mk _ m) * natEq hP
-  have s₄ := (Permutation.prod2_eq_prod (Γ := Γ) (pB F) (succ (pw p a * m)) p m).eqTrans
-    ((congrAp2 (prodF (pB F)) e (.eqRefl m)).eqTrans (prod_extend F hm _))
-  have hlt : Γ ⊢[PRAAx] lt p (succ (pw p a * m)) :=
-    Order.succ_le_succ (dvd_le' (prime_eq_succ_pred hp) (p_dvd_n (m := m) hp ha) hn)
-  have s₅ := prod2_delta F (x := m) hlt
-  exact s₁.eqTrans (s₂.eqTrans (s₃.eqTrans (congrMul s₄ s₅)))
+  · rw [hF p (pw p a * m) m]
+    exact .eqRefl _
 
 end PP
 
@@ -264,23 +294,10 @@ theorem eu_step {N x : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF euB) N x ≐ zero) :
       have hpN := dvd_congr e.eqSymm (Prf.andE₁ (lpf_dvd (pred (pred N))))
       exact eu_found Prf.hyp1 (lpf_prime _) hpN hV.wk.wk
 
-/-- Variables: `0 = N`, `1 = x`. -/
-private abbrev euF : Fm PTm 2 := ap2 (sumF euB) (var 0) (var 1) ≐ zero
-
-private theorem eu₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] euF := by
-  ipra_ind [subst_ap2]
-  · exact sum_zero _ _
-  · refine (sum_succ' _ _ _).eqTrans ((congrAdd Prf.hyp0 ?_).eqTrans (add_zero _))
-    rw [inst2_eu]
-    exact viol_of_eq (eu_step Prf.hyp0)
-
 /-- `thm:phi-product` (Euler product, denominator-cleared) at an arbitrary `n`:
 `φ(n) ∏_{p ∣ n} p = n ∏_{p ∣ n} (p − 1)`, the products over primes `p ≤ n`. -/
 theorem euler_product_at (N : PTm n) : Γ ⊢[PRAAx] LHS N ≐ RHS N := by
-  have h := inst (Γ := Γ) eu₀ (![succ N, zero] : Fin 2 → PTm n)
-  simp only [Fm.subst_eq, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h
-  have z := sum_zero_elim_last euB h
+  have z := strong_ind (Γ := Γ) euB (fun _ _ hV => by rw [inst2_eu]; exact viol_of_eq (eu_step hV)) N zero
   rw [inst2_eu] at z
   exact eq_of_viol z
 

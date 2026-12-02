@@ -130,21 +130,11 @@ theorem rd_step {N x : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF rdB) N x ≐ zero) :
         N ≐ succ (succ (pred (pred N))) := Prf.hyp1.eqTrans (congrSucc Prf.hyp0)
     exact rd_found Prf.hyp1 (lpf_prime _) (dvd_congr e.eqSymm (Prf.andE₁ (lpf_dvd _))) hV.wk.wk
 
-private abbrev rdF : Fm PTm 2 := ap2 (sumF rdB) (var 0) (var 1) ≐ zero
-
-private theorem rd₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] rdF := by
-  ipra_ind [subst_ap2]
-  · exact sum_zero _ _
-  · refine (sum_succ' _ _ _).eqTrans ((congrAdd Prf.hyp0 ?_).eqTrans (add_zero _))
-    rw [inst2_rd]
-    exact (Common.congrSg (rd_step Prf.hyp0)).eqTrans sg_zero
-
 /-- `rad(n) ∣ n`. -/
 theorem rad_dvd (N : PTm n) : Γ ⊢[PRAAx] dvd (rad N) N := by
-  have h := inst (Γ := Γ) rd₀ (![succ N, zero] : Fin 2 → PTm n)
-  simp only [Fm.subst_eq, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h
-  have z := sum_zero_elim_last rdB h
+  have z := strong_ind (Γ := Γ) rdB (fun _ _ hV => by
+    rw [inst2_rd]
+    exact (Common.congrSg (rd_step hV)).eqTrans sg_zero) N zero
   rw [inst2_rd] at z
   exact PhiDivides.sg_zero_inv z
 
@@ -196,20 +186,10 @@ theorem pr_step {N x : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF prB) N x ≐ zero) :
         N ≐ succ (succ (pred (pred N))) := Prf.hyp1.eqTrans (congrSucc Prf.hyp0)
     exact pr_found Prf.hyp1 (lpf_prime _) (dvd_congr e.eqSymm (Prf.andE₁ (lpf_dvd _))) hV.wk.wk
 
-private abbrev prF : Fm PTm 2 := ap2 (sumF prB) (var 0) (var 1) ≐ zero
-
-private theorem pr₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] prF := by
-  ipra_ind [subst_ap2]
-  · exact sum_zero _ _
-  · refine (sum_succ' _ _ _).eqTrans ((congrAdd Prf.hyp0 ?_).eqTrans (add_zero _))
-    rw [inst2_pr]
-    exact EulerProduct.viol_of_eq (pr_step Prf.hyp0)
-
 theorem phi_rad (N : PTm n) : Γ ⊢[PRAAx] phi (rad N) ≐ PP F₂ N := by
-  have h := inst (Γ := Γ) pr₀ (![succ N, zero] : Fin 2 → PTm n)
-  simp only [Fm.subst_eq, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h
-  have z := sum_zero_elim_last prB h
+  have z := strong_ind (Γ := Γ) prB (fun _ _ hV => by
+    rw [inst2_pr]
+    exact EulerProduct.viol_of_eq (pr_step hV)) N zero
   rw [inst2_pr] at z
   exact EulerProduct.eq_of_viol z
 
