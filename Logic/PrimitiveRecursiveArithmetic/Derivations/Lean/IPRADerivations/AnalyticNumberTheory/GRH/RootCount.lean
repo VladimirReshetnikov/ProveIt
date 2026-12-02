@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SumOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.LinearRoots
 import IPRADerivations.AnalyticNumberTheory.GRH.FirstLayerRead
 import IPRADerivations.AnalyticNumberTheory.GRH.PrimeTest
@@ -102,11 +103,8 @@ theorem rem_pw_of_comb {p x g s A t B : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p
     (hA : Γ ⊢[PRAAx] rem (pw x A) p ≐ succ zero) (hB : Γ ⊢[PRAAx] rem (pw x B) p ≐ succ zero)
     (e : Γ ⊢[PRAAx] g + s * A ≐ t * B) : Γ ⊢[PRAAx] rem (pw x g) p ≐ succ zero := by
   have hM : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le (le_trans le_one_two hp2)
-  have hsA : Γ ⊢[PRAAx] rem (pw x (s * A)) p ≐ rem (succ zero) p :=
-    ((congrAp2 remF (congrAp2 powF (mul_comm s A) (.eqRefl x)) (.eqRefl p)).eqTrans
-      (rem_pw_mul_one hp2 hA s)).eqTrans (rem_one_p hp2).eqSymm
-  have htB : Γ ⊢[PRAAx] rem (pw x (t * B)) p ≐ succ zero :=
-    (congrAp2 remF (congrAp2 powF (mul_comm t B) (.eqRefl x)) (.eqRefl p)).eqTrans (rem_pw_mul_one hp2 hB t)
+  have hsA := (rem_pw_of_dvd hp2 (mul_comm s A) hA).eqTrans (rem_one_p hp2).eqSymm
+  have htB := rem_pw_of_dvd hp2 (mul_comm t B) hB
   -- `x^g ≡ x^g · x^{s A} = x^{g + s A} = x^{t B} ≡ 1`.
   have h1 : Γ ⊢[PRAAx] rem (pw x g) p ≐ rem (pw x g * pw x (s * A)) p :=
     (congrAp2 remF (Common.mul_one_right _).eqSymm (.eqRefl p)).eqTrans
@@ -173,11 +171,8 @@ theorem rem_one_add_pred {p : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) :
 
 /-- `(p − 1) + 1 ≡ 0`. -/
 theorem rem_pred_add_one {p : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) :
-    Γ ⊢[PRAAx] rem (monus p (succ zero) + succ zero) p ≐ zero := by
-  have hM := Common.pos_of_one_le hp
-  have e₁ := eq_add_of_le hp
-  have e : Γ ⊢[PRAAx] zero + p * succ zero ≐ monus p (succ zero) + succ zero := by ipra_lc natEq e₁
-  exact (congrAp2 remF e.eqSymm (.eqRefl p)).eqTrans ((rem_add_mul' hM).eqTrans (rem_zero_left hp))
+    Γ ⊢[PRAAx] rem (monus p (succ zero) + succ zero) p ≐ zero :=
+  (congrAp2 remF (add_comm _ _) (.eqRefl _)).eqTrans (rem_one_add_pred hp)
 
 /-- `y ≡ 1` gives `y + (p − 1) ≡ 0`. -/
 theorem cyc_zero_of_one {p y : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
@@ -191,32 +186,11 @@ theorem one_of_cyc_zero {p y : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     (h : Γ ⊢[PRAAx] rem (y + monus p (succ zero)) p ≐ zero) : Γ ⊢[PRAAx] rem y p ≐ succ zero := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have hM := Common.pos_of_one_le hp
-  have hr : Γ ⊢[PRAAx] lt (rem y p) p := rem_lt _ p hp
-  have h' : Γ ⊢[PRAAx] rem (rem y p + monus p (succ zero)) p ≐ zero :=
-    (rem_add_congr hM (rem_rem' _ hM) (.eqRefl _)).eqTrans h
-  have e₁ := eq_add_of_le hp
-  refine .orE (zero_or_succ (rem y p)) ?_ ?_
-  · -- `y ≡ 0`: the remainder would be `p − 1 ≠ 0`.
-    let Δ : List (Fm PTm k) := (rem y p ≐ zero) :: Γ
-    have hr0 : Δ ⊢[PRAAx] rem y p ≐ zero := Prf.hyp0
-    have hone : Δ ⊢[PRAAx] le (succ zero) (monus p (succ zero)) :=
-      (Common.one_le_monus_of_lt (succ zero) p hp2).wk
-    have hz : Δ ⊢[PRAAx] monus p (succ zero) ≐ zero :=
-      (Prf.andE₂ (Division.div_mod_of_lt hM.wk (pred_word_lt hp).wk)).eqSymm.eqTrans
-        ((congrAp2 remF ((zero_add _).eqSymm.eqTrans (congrAdd hr0.eqSymm (.eqRefl _))) (.eqRefl p)).eqTrans h'.wk)
-    exact lt_zero_absurd _ (le_congr (.eqRefl _) hz hone)
-  · -- `y ≡ r + 1`: then `y + (p − 1) ≡ r`, so `r = 0`.
-    let Δ : List (Fm PTm k) := (rem y p ≐ succ (pred (rem y p))) :: Γ
-    have hrs : Δ ⊢[PRAAx] rem y p ≐ succ (pred (rem y p)) := Prf.hyp0
-    have e₁' : Δ ⊢[PRAAx] p ≐ succ zero + monus p (succ zero) := e₁.wk
-    have hlt : Δ ⊢[PRAAx] lt (pred (rem y p)) p :=
-      le_trans (le_congr hrs (.eqRefl _) (le_refl _)) (le_of_lt hr.wk)
-    have e : Δ ⊢[PRAAx] rem y p + monus p (succ zero) ≐ pred (rem y p) + p * succ zero := by
-      ipra_lc natEq hrs - natEq e₁'
-    have h0 : Δ ⊢[PRAAx] pred (rem y p) ≐ zero :=
-      (Prf.andE₂ (Division.div_mod_of_lt hM.wk hlt)).eqSymm.eqTrans ((rem_add_mul' hM.wk).eqSymm.eqTrans
-        ((congrAp2 remF e (.eqRefl p)).eqSymm.eqTrans h'.wk))
-    exact hrs.eqTrans (congrSucc h0)
+  have e : Γ ⊢[PRAAx] y + p * succ zero ≐ (y + monus p (succ zero)) + succ zero := by
+    ipra_lc natEq (eq_add_of_le hp)
+  exact (rem_add_mul' hM).eqSymm.eqTrans ((congrAp2 remF e (.eqRefl _)).eqTrans
+    ((rem_add_congr hM (h.eqTrans (rem_zero_left hp).eqSymm) (.eqRefl _)).eqTrans
+      ((congrAp2 remF (zero_add _) (.eqRefl _)).eqTrans (rem_one_p hp2))))
 
 /-- `divides(p, 1, a, n, p ∸ 1) = 1` gives `rootOf(a)^n ≡ 1`. -/
 theorem pw_of_bit {p a n : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PRAAx] lt a p)
@@ -242,20 +216,9 @@ theorem bit_eq_of_imp {x y : PTm k} (hx : Γ ⊢[PRAAx] le x (succ zero)) (hy : 
     (hxy : Γ ⊢[PRAAx] (x ≐ succ zero) ⟶ (y ≐ succ zero))
     (hyx : Γ ⊢[PRAAx] (y ≐ succ zero) ⟶ (x ≐ succ zero)) : Γ ⊢[PRAAx] x ≐ y := by
   refine .orE (bit_cases hx) ?_ ?_
-  · refine .orE (bit_cases hy.wk) ?_ ?_
-    · have h1 : ((y ≐ zero) :: (x ≐ zero) :: Γ) ⊢[PRAAx] x ≐ zero := Prf.hyp1
-      have h2 : ((y ≐ zero) :: (x ≐ zero) :: Γ) ⊢[PRAAx] y ≐ zero := Prf.hyp0
-      exact h1.eqTrans h2.eqSymm
-    · have h1 : ((y ≐ succ zero) :: (x ≐ zero) :: Γ) ⊢[PRAAx] x ≐ zero := Prf.hyp1
-      have h2 : ((y ≐ succ zero) :: (x ≐ zero) :: Γ) ⊢[PRAAx] x ≐ succ zero := .impE hyx.wk.wk Prf.hyp0
-      exact succ_ne_zero' _ (h2.eqSymm.eqTrans h1)
-  · refine .orE (bit_cases hy.wk) ?_ ?_
-    · have h1 : ((y ≐ zero) :: (x ≐ succ zero) :: Γ) ⊢[PRAAx] y ≐ zero := Prf.hyp0
-      have h2 : ((y ≐ zero) :: (x ≐ succ zero) :: Γ) ⊢[PRAAx] y ≐ succ zero := .impE hxy.wk.wk Prf.hyp1
-      exact succ_ne_zero' _ (h2.eqSymm.eqTrans h1)
-    · have h1 : ((y ≐ succ zero) :: (x ≐ succ zero) :: Γ) ⊢[PRAAx] x ≐ succ zero := Prf.hyp1
-      have h2 : ((y ≐ succ zero) :: (x ≐ succ zero) :: Γ) ⊢[PRAAx] y ≐ succ zero := Prf.hyp0
-      exact h1.eqTrans h2.eqSymm
+  · refine .orE (bit_cases hy.wk) (Prf.hyp1.eqTrans Prf.hyp0.eqSymm) ?_
+    exact succ_ne_zero' _ ((Prf.impE hyx.wk.wk Prf.hyp0).eqSymm.eqTrans Prf.hyp1)
+  · exact Prf.hyp0.eqTrans (Prf.impE hxy.wk Prf.hyp0).eqSymm
 
 /-- For `m = g c` and a Bézout relation between `g`, `m` and `p − 1`, the rows of `X^m − 1` and
 `X^g − 1` agree. -/
@@ -288,27 +251,13 @@ theorem count_eq_gcd {p m g c s t : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     (hB : Γ ⊢[PRAAx] (g + s * monus p (succ zero) ≐ t * m) ⋎ (g + t * m ≐ s * monus p (succ zero))) :
     Γ ⊢[PRAAx] rootCount p m (monus p (succ zero)) ≐ rootCount p g (monus p (succ zero)) := by
   refine sum_congr_bounded linB linB _ _ p (.allI (.impI ?_))
-  have eX : ∀ d : PTm k, Syn.shift (pairT p (pairT d (monus p (succ zero)))) =
-      pairT (Syn.shift p) (pairT (Syn.shift d) (monus (Syn.shift p) (succ zero))) := fun d => by
-    simp only [shift_pairT, sh_monus, shift_succ'', shf_zero]
-  rw [eX m, eX g]
-  let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift p) :: Γ.map Fm.shift
-  have hp2s : Δ ⊢[PRAAx] le (num 2) (Syn.shift p) := (shift_two_le hp2).wk
-  have hprs : Δ ⊢[PRAAx] Primes.prime (Syn.shift p) := (AnalyticNumberTheory.Fermat.prime_shift hpr).wk
-  have hms : Δ ⊢[PRAAx] le (succ zero) (Syn.shift m) := (Order.shift_one_le hm).wk
-  have hg1s : Δ ⊢[PRAAx] le (succ zero) (Syn.shift g) := (Order.shift_one_le hg1).wk
-  have hgms : Δ ⊢[PRAAx] Syn.shift m ≐ Syn.shift g * Syn.shift c := by
-    have h := Order.shift_eq hgm
-    rw [shf_mul] at h
-    exact h.wk
-  have hBs : Δ ⊢[PRAAx]
-      (Syn.shift g + Syn.shift s * monus (Syn.shift p) (succ zero) ≐ Syn.shift t * Syn.shift m) ⋎
-        (Syn.shift g + Syn.shift t * Syn.shift m ≐ Syn.shift s * monus (Syn.shift p) (succ zero)) := by
-    have h := shift_or_eq hB
-    simp only [shf_add, shf_mul, sh_monus, shift_succ'', shf_zero] at h
-    exact h.wk
-  have ha : Δ ⊢[PRAAx] lt (var 0) (Syn.shift p) := Prf.hyp0
-  exact (lin_term _ _ _ _).eqTrans ((row_gcd hp2s hprs hms hg1s hgms hBs ha).eqTrans (lin_term _ _ _ _).eqSymm)
+  simp only [shift_pairT, sh_monus, shift_succ'', shf_zero]
+  have hgms := Order.shift_eq hgm
+  rw [shf_mul] at hgms
+  have hBs := shift_or_eq hB
+  simp only [shf_add, shf_mul, sh_monus, shift_succ'', shf_zero] at hBs
+  exact (lin_term _ _ _ _).eqTrans ((row_gcd (shift_two_le hp2).wk (AnalyticNumberTheory.Fermat.prime_shift hpr).wk
+    (Order.shift_one_le hm).wk (Order.shift_one_le hg1).wk hgms.wk hBs.wk Prf.hyp0).eqTrans (lin_term _ _ _ _).eqSymm)
 
 /-! ## Step 4a: `X^g − 1` divides `X^{p−1} − 1` -/
 
@@ -592,75 +541,42 @@ theorem count_pair_lower {p g u W N : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     (hJF : Γ ⊢[PRAAx] pmul p N (fullWord p u W) (fullWord p g (monus p (succ zero))) ≐
       fullWord p (monus p (succ zero)) (monus p (succ zero))) :
     Γ ⊢[PRAAx] le (monus p (succ zero)) (rootCount p g (monus p (succ zero)) + rootCount p u W) := by
+  let M := monus p (succ zero)
+  let X := pairT p (pairT g M)
+  let Y := pairT p (pairT u W)
+  let tail := shiftBody linB
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have eXg : Syn.shift (pairT p (pairT g (monus p (succ zero)))) =
-      pairT (Syn.shift p) (pairT (Syn.shift g) (monus (Syn.shift p) (succ zero))) := by
-    simp only [shift_pairT, sh_monus, shift_succ'', shf_zero]
-  have eXJ : Syn.shift (pairT p (pairT u W)) = pairT (Syn.shift p) (pairT (Syn.shift u) (Syn.shift W)) := by
-    simp only [shift_pairT]
-  -- `P(i)`: the rows `a ≤ i` carry at least `i` roots.
-  let P : Fm PTm (k + 1) :=
-    le (var 0) (ap2 (sumF linB) (succ (var 0)) (Syn.shift (pairT p (pairT g (monus p (succ zero))))) +
-      ap2 (sumF linB) (succ (var 0)) (Syn.shift (pairT p (pairT u W))))
-  have hP : P.QF := le_QF _ _
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, subst_le, PTm.subst_add, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift]
-    exact zero_le _
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift (monus p (succ zero))) ⟶
-      P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, subst_le, PTm.subst_add, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-      Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift (monus p (succ zero))) :: P :: Γ.map Fm.shift
-    have ih : Δ ⊢[PRAAx] le (var 0)
-        (ap2 (sumF linB) (succ (var 0)) (Syn.shift (pairT p (pairT g (monus p (succ zero))))) +
-          ap2 (sumF linB) (succ (var 0)) (Syn.shift (pairT p (pairT u W)))) := Prf.hyp1
-    have hp2s : Δ ⊢[PRAAx] le (num 2) (Syn.shift p) := (shift_two_le hp2).wk.wk
-    have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := le_trans le_one_two hp2s
-    have hprs : Δ ⊢[PRAAx] Primes.prime (Syn.shift p) := (AnalyticNumberTheory.Fermat.prime_shift hpr).wk.wk
-    have hg1s : Δ ⊢[PRAAx] le (succ zero) (Syn.shift g) := (Order.shift_one_le hg1).wk.wk
-    have hWs : Δ ⊢[PRAAx] lt (Syn.shift W) (pw (Syn.shift p) (Syn.shift u)) := by
-      have h := Order.shift_lt hW
-      rw [shf_pw] at h
-      exact h.wk.wk
-    have hugs : Δ ⊢[PRAAx] monus (Syn.shift p) (succ zero) ≐ Syn.shift u + Syn.shift g := by
-      have h := Order.shift_eq hug
-      simp only [sh_monus, shift_succ'', shf_zero, shf_add] at h
-      exact h.wk.wk
-    have hNs : Δ ⊢[PRAAx] le (succ (Syn.shift p)) (Syn.shift N) := by
-      have h := Order.shift_le hN
-      rw [shift_succ''] at h
-      exact h.wk.wk
-    have hJFs : Δ ⊢[PRAAx] pmul (Syn.shift p) (Syn.shift N) (fullWord (Syn.shift p) (Syn.shift u) (Syn.shift W))
-        (fullWord (Syn.shift p) (Syn.shift g) (monus (Syn.shift p) (succ zero))) ≐
-        fullWord (Syn.shift p) (monus (Syn.shift p) (succ zero)) (monus (Syn.shift p) (succ zero)) := by
-      have h := Order.shift_eq hJF
-      simp only [shf_pmul, shf_fullWord, sh_monus, shift_succ'', shf_zero] at h
-      exact h.wk.wk
-    -- The row `a = i + 1` lies in `[1, p − 1]`.
-    have hsm : Δ ⊢[PRAAx] Syn.shift (monus p (succ zero)) ≐ monus (Syn.shift p) (succ zero) := by
-      rw [sh_monus, shift_succ'', shf_zero]
-      exact .eqRefl _
-    have hv : Δ ⊢[PRAAx] lt (var 0) (monus (Syn.shift p) (succ zero)) := lt_congr (.eqRefl _) hsm Prf.hyp0
-    have es := eq_add_of_le hps
+  have hpM : Γ ⊢[PRAAx] p ≐ succ M := by
+    dsimp only [M]
+    ipra_lc natEq (eq_add_of_le hp)
+  have rows : Γ ⊢[PRAAx] le M (ap2 (sumF tail) M X + ap2 (sumF tail) M Y) := by
+    refine le_congr ((one_mul _).eqTrans ((sum_const_param M one).eqTrans (Common.mul_one_right _)))
+      (by ipra_ring)
+      (sum_scaled_le_weighted_pair (var 1) tail tail one one one one X Y M (.allI (.impI ?_)))
+    have one_shift : Syn.shift (one : PTm k) = one := by simp [Syn.shift]
+    simp only [X, Y, M, shift_pairT, sh_monus, tail, inst2_shiftBody, one_shift]
+    rw [show inst2 (var 1) (var 0 : PTm (k + 1)) (one : PTm (k + 1)) = one by simp [inst2]]
+    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (monus (Syn.shift p) one) :: Γ.map Fm.shift
+    have hv : Δ ⊢[PRAAx] lt (var 0) (monus (Syn.shift p) one) := Prf.hyp0
+    have hp2s := shift_two_le hp2
+    have hps : Γ.map Fm.shift ⊢[PRAAx] le (succ zero) (Syn.shift p) := le_trans le_one_two hp2s
     have has : Δ ⊢[PRAAx] lt (succ (var 0)) (Syn.shift p) := by
-      show Δ ⊢[PRAAx] le (succ (succ (var 0))) (Syn.shift p)
-      ipra_le sl hv with natEq es
-    have ha1 : Δ ⊢[PRAAx] le (succ zero) (succ (var 0)) := Order.succ_le_succ (zero_le _)
-    have row : Δ ⊢[PRAAx] le (succ zero)
-        (inst2 linB (succ (var 0)) (Syn.shift (pairT p (pairT g (monus p (succ zero))))) +
-          inst2 linB (succ (var 0)) (Syn.shift (pairT p (pairT u W)))) := by
-      rw [eXg, eXJ]
-      exact row_cover_inst hp2s hprs hg1s hWs hugs hNs hJFs ha1 has
-    exact le_congr (.eqRefl _) (congrAdd (sum_succ' linB _ _) (sum_succ' linB _ _)).eqSymm (step_add ih row)
-  have h := qfIndAtMost (P := P) (le_refl (monus p (succ zero))) hP base step
-  simp only [P, subst_le, PTm.subst_add, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at h
-  have e₁ := eq_add_of_le hp
-  have hps : Γ ⊢[PRAAx] p ≐ succ (monus p (succ zero)) := by ipra_lc natEq e₁
-  exact le_congr (.eqRefl _) (congrAdd (congrAp2 (sumF linB) hps.eqSymm (.eqRefl _))
-    (congrAp2 (sumF linB) hps.eqSymm (.eqRefl _))) h
+      ipra_le sl hv with natEq (eq_add_of_le hps.wk)
+    have hWs := Order.shift_lt hW
+    rw [shf_pw] at hWs
+    have hugs := Order.shift_eq hug
+    simp only [sh_monus, shift_succ'', shf_zero, shf_add] at hugs
+    have hNs := Order.shift_le hN
+    rw [shift_succ''] at hNs
+    have hJFs := Order.shift_eq hJF
+    simp only [shf_pmul, shf_fullWord, sh_monus, shift_succ'', shf_zero] at hJFs
+    exact le_congr (one_mul _).eqSymm (congrAdd (one_mul _).eqSymm (one_mul _).eqSymm)
+      (row_cover_inst hp2s.wk (AnalyticNumberTheory.Fermat.prime_shift hpr).wk (Order.shift_one_le hg1).wk
+        hWs.wk hugs.wk hNs.wk hJFs.wk (Common.one_le_succ _) has)
+  have include_zero (z : PTm k) : Γ ⊢[PRAAx] le (ap2 (sumF tail) M z) (ap2 (sumF linB) p z) :=
+    le_of_eq_add (d := inst2 linB zero z)
+      ((congrAp2 (sumF linB) hpM (.eqRefl _)).eqTrans ((sum_shift linB M z).eqTrans (add_comm _ _)))
+  exact le_trans rows (add_le_add₂ (include_zero X) (include_zero Y))
 
 /-- In degree `0` no `X + a` divides: the packet's divisibility bit needs `1 ≤ d`. -/
 theorem bit_deg_zero {p a u W : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PRAAx] lt a p)
@@ -739,10 +655,7 @@ theorem first_layer_gcd {p m : PTm k} (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 p
     lt_of_lt_of_le (pred_word_lt hp) (le_base_pw hg1)
   -- `S(m) = S(g)`, `S(g) ≤ g` and `S(g) ≥ g`.
   have h2 := count_eq_gcd hp2 hpr hm hg1 hgm (bezout_at m (monus p (succ zero)))
-  have hup : Γ ⊢[PRAAx] le (rootCount p (gcd m (monus p (succ zero))) (monus p (succ zero)))
-      (gcd m (monus p (succ zero))) :=
-    le_congr (first_layer_count p (gcd m (monus p (succ zero))) (monus p (succ zero)) hg1) (.eqRefl _)
-      (factor_budget hp2 hpc hgw)
+  have hup := count_le_deg hp2 hpc hgw
   have hlow := count_gcd_lower hp2 hpc hpr hg1 hgt hgp
   exact (first_layer_count p m (monus p (succ zero)) hm).eqTrans (h2.eqTrans (le_antisymm hup hlow))
 
