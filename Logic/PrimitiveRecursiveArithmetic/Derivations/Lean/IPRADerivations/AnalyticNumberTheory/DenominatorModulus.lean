@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.DenominatorRange
+import IPRADerivations.Foundations.BooleanBits
 
 /-!
 # The comparison `S ≤ G` for the product of the primes coprime to `q`
@@ -38,6 +39,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.TotientTermStep (gt gt_dvd)
 open LeanProofs.IPRA.AnalyticNumberTheory.TotientSumStep (Gs GtB Gt_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.DenominatorRange (VaB Cz P3 Va_at le_of_Cz range_step S_zero)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
+open LeanProofs.IPRA.Foundations.BooleanBits (band_bit left_of_band right_of_band)
 open LeanProofs.IPRA.Probability.ProductReplacement (prod_succ')
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
@@ -73,20 +75,14 @@ abbrev AqAppendsPrime (y q : PTm n) : Fm PTm n :=
 /-- The modulus either stays unchanged or appends the next prime coprime to `q`. -/
 theorem Aq_step_cases (y q : PTm n) : Γ ⊢[PRAAx] (Aq (succ y) q ≐ Aq y q) ⋎ AqAppendsPrime y q := by
   have next := Aq_succ (Γ := Γ) y q
-  refine .orE (isP_01 (succ y)) ?_ ?_
-  · exact .orI₁ (next.wk.eqTrans ((congrMul (.eqRefl _) (f_zero Prf.hyp0)).eqTrans (Common.mul_one_right _)))
-  · let Δ := (isP (succ y) ≐ one) :: Γ
-    let bit := eqb (gcd (succ y) q) one
-    have accepted : Δ ⊢[PRAAx] isP (succ y) ≐ one := Prf.hyp0
-    have factor := next.wk.eqTrans (congrMul (.eqRefl _) (f_one accepted))
-    refine .orE (eqb_cases (gcd (succ y) q) one) ?_ ?_
-    · have h : (bit ≐ zero) :: Δ ⊢[PRAAx] bit ≐ zero := Prf.hyp0
-      have excluded := (congrPw (.eqRefl (succ y)) h).eqTrans (pw_zero (succ y))
-      exact .orI₁ (factor.wk.eqTrans ((congrMul (.eqRefl _) excluded).eqTrans (Common.mul_one_right _)))
-    · have h : (bit ≐ one) :: Δ ⊢[PRAAx] bit ≐ one := Prf.hyp0
-      have included := (congrPw (.eqRefl (succ y)) h).eqTrans (pw_one (succ y))
-      exact .orI₂ (.andI (factor.wk.eqTrans (congrMul (.eqRefl _) included))
-        (.andI (prime_of_isP accepted.wk) (eq_of_eqb h)))
+  have hp := isP_01 (Γ := Γ) (succ y)
+  have hg := eqb_cases (Γ := Γ) (gcd (succ y) q) one
+  refine .orE (band_bit hp hg) ?_ ?_
+  · refine .orI₁ (next.wk.eqTrans ((congrMul (.eqRefl _) ?_).eqTrans (Common.mul_one_right _)))
+    exact (congrPw (.eqRefl _) Prf.hyp0).eqTrans (pw_zero _)
+  · refine .orI₂ (.andI (next.wk.eqTrans (congrMul (.eqRefl _) ?_))
+      (.andI (prime_of_isP (left_of_band hp.wk Prf.hyp0)) (eq_of_eqb (right_of_band hg.wk Prf.hyp0))))
+    exact (congrPw (.eqRefl _) Prf.hyp0).eqTrans (pw_one _)
 
 theorem Aq_zero (q : PTm n) : Γ ⊢[PRAAx] Aq zero q ≐ one := by
   have e := prod_succ' (Γ := Γ) (PE totBody) zero q

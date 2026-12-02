@@ -115,8 +115,8 @@ theorem S_zero (a L F : PTm n) : Γ ⊢[PRAAx] Sm a L F (succ zero) ≐ zero :=
   (Sm_succ a L F zero).eqTrans ((congrAdd (sum_zero gB _) (term_zero (.eqRefl _))).eqTrans (zero_add zero))
 
 theorem one_mul_zero {b X : PTm n} (hb : Γ ⊢[PRAAx] b ≐ one) (h : Γ ⊢[PRAAx] b * X ≐ zero) :
-    Γ ⊢[PRAAx] X ≐ zero := by
-  ipra_lc natEq h - 𝔞 X * natEq hb
+    Γ ⊢[PRAAx] X ≐ zero :=
+  (mul_eq_of_left_one hb).eqSymm.eqTrans h
 
 /-! ## The step of the range induction -/
 
@@ -139,7 +139,7 @@ theorem W_succ {p a L z N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[PRA
       refine .orE (zero_or_succ N) ?_ ?_
       · have h0 : ((N ≐ zero) :: C) ⊢[PRAAx] N ≐ zero := Prf.hyp0
         have q0 : ((N ≐ zero) :: C) ⊢[PRAAx] quo N p ≐ zero :=
-          le_antisymm (le_congr (.eqRefl _) h0 (quo_le hp1.wk.wk N)) (zero_le _)
+          (congrAp2 quoF h0 (.eqRefl p)).eqTrans (quo_zero p)
         exact le_zero_of ((congrAp2 (sumF gB) (congrSucc q0) (.eqRefl _)).eqTrans (S_zero _ _ _))
       · have hN : ((N ≐ succ (pred N)) :: C) ⊢[PRAAx] N ≐ succ (pred N) := Prf.hyp0
         have t := sum_zero_elim WB ih.wk.wk (quo_lt hN hp2.wk.wk)
@@ -177,8 +177,8 @@ theorem range_all {p a L z : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[PR
     Matrix.tail_cons, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at i
   exact .impE (.impE (.impE i (isP_of_prime hp)) hc) hA
 
-theorem one_mul_l {b X : PTm n} (hb : Γ ⊢[PRAAx] b ≐ one) : Γ ⊢[PRAAx] X ≐ b * X := by
-  ipra_lc -𝔞 X * natEq hb
+theorem one_mul_l {b X : PTm n} (hb : Γ ⊢[PRAAx] b ≐ one) : Γ ⊢[PRAAx] X ≐ b * X :=
+  (mul_eq_of_left_one hb).eqSymm
 
 /-- **The range step**: `C_z(a) = 0` gives `C_z(a p) = 0`, for a prime `p` with `gcd(p, a) = 1`. -/
 theorem range_step {p a L z : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[PRAAx] gcd p a ≐ one)
@@ -188,16 +188,10 @@ theorem range_step {p a L z : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[P
   rw [inst2_WB]
   have sz : Syn.shift (P3 (a * p) L z) = P3 (Syn.shift (a * p)) (Syn.shift L) (Syn.shift z) := by
     simp [Syn.shift]
-  have ss : Syn.shift (succ z) = succ (Syn.shift z) := by simp [Syn.shift]
   rw [sz]
-  have hlt : (lt (var 0) (Syn.shift (succ z)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (succ (Syn.shift z)) := by
-    have h0 : (lt (var 0) (Syn.shift (succ z)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (var 0) (Syn.shift (succ z)) := Prf.hyp0
-    rw [ss] at h0
-    exact h0
-  have hle : (lt (var 0) (Syn.shift (succ z)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift z) :=
-    Order.le_of_lt_succ hlt
-  exact one_mul_l ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (P3_z _ _ _))).eqTrans (leI_one hle))
+  have hlt := Prf.hyp0 (Ax := PRAAx) (Γ := Γ.map Fm.shift) (φ := lt (var 0) (Syn.shift (succ z)))
+  rw [show Syn.shift (succ z) = succ (Syn.shift z) by simp [Syn.shift]] at hlt
+  exact one_mul_l ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (P3_z _ _ _))).eqTrans
+    (leI_one (Order.le_of_lt_succ hlt)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.DenominatorRange
