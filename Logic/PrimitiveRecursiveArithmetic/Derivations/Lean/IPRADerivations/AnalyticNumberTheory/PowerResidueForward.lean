@@ -30,10 +30,24 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PowerTransfer (transfer TermBound k4 r
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.DiophantineNumberTheory.PrimitiveReduction (pw_zero_base)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (absd_congr)
 
 set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- A bound for the unit branch bounds the power of the difference after masking. -/
+theorem gated_power_bound {u X Y K R : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hu : Γ ⊢[PRAAx] (u ≐ zero) ⋎ (u ≐ one))
+    (h : ((u ≐ one) :: Γ) ⊢[PRAAx] le (pw (absd X Y) K) R) :
+    Γ ⊢[PRAAx] le (pw (absd (u * X) (u * Y)) K) R := by
+  refine .orE hu ?_ ?_
+  · have z : ((u ≐ zero) :: Γ) ⊢[PRAAx] u ≐ zero := Prf.hyp0
+    have a := (absd_congr (mul_eq_zero_of_left (b := X) z) (mul_eq_zero_of_left (b := Y) z)).eqTrans
+      ((congrAdd (monus_self zero) (monus_self zero)).eqTrans (zero_add _))
+    exact le_congr ((congrPw a (.eqRefl _)).eqTrans (pw_zero_base (pos_of_one_le hK.wk))).eqSymm
+      (.eqRefl _) (zero_le _)
+  · have eq (t : PTm n) := (congrMul (Prf.hyp0 : ((u ≐ one) :: Γ) ⊢[PRAAx] u ≐ one) (.eqRefl t)).eqTrans (one_mul t)
+    exact le_congr (congrPw (absd_congr (eq X) (eq Y)) (.eqRefl _)).eqSymm (.eqRefl _) h
 
 variable (aP aN : PTm 2)
 
@@ -55,6 +69,28 @@ theorem inR_at {q y r c : PTm n} (hA : Γ ⊢[PRAAx] InR aP aN q y r c) (t : PTm
     Fin.cases_zero, subst_cons_shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at b
   exact b
 
+/-- Evaluate the residue-uniform input at the inverse residue, with nonunits masked out. -/
+theorem gated_inR_at {q b y r c : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb : Γ ⊢[PRAAx] lt b q)
+    (hc : Γ ⊢[PRAAx] gcd b q ≐ one) (hr : Γ ⊢[PRAAx] le one r)
+    (H : Γ ⊢[PRAAx] InR aP aN q y r c) (D M : PTm (n + 1)) :
+    let bD := res D (Syn.shift q) (Syn.shift b)
+    let x := pairT (pairT (Syn.shift q) bD) (Syn.shift y)
+    let u := eqb (gcd D (Syn.shift q)) one
+    Γ.map Fm.shift ⊢[PRAAx] le (pw (absd (u * Apre (mask aP) M x) (u * Apre (mask aN) M x)) (k4 (Syn.shift r)))
+      (Syn.shift c * pw M (succ (two * Syn.shift r))) := by
+  obtain ⟨hq', _, hc'⟩ := hyps_shift hq hb hc
+  have hk : Γ.map Fm.shift ⊢[PRAAx] le one (k4 (Syn.shift r)) := by
+    ipra_le sl (Order.shift_one_le hr) + 3 * 𝔞 (Syn.shift r)
+  dsimp only
+  refine gated_power_bound hk (eqb_cases _ _) ?_
+  let C : List (Fm PTm (n + 1)) := (eqb (gcd D (Syn.shift q)) one ≐ one) :: Γ.map Fm.shift
+  have hu : C ⊢[PRAAx] gcd D (Syn.shift q) ≐ one := eq_of_eqb Prf.hyp0
+  have i := inR_at aP aN H (res D (Syn.shift q) (Syn.shift b))
+  have h := Prf.allE M (.impE (.impE i.wk (res_lt hq'.wk)) (res_cop hq'.wk hu hc'.wk))
+  simp only [subst_le, subst_ap2, PTm.subst_add, PTm.subst_monus, PTm.subst_mul, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
+  exact h
+
 /-- `|B_{h;q,b}(N)|^{2r} ≤ (c+1)(8r)^{2r} N^{r+1}` from the residue-uniform bound `|A_{q,b'}(M)|^{4r} ≤ c M^{2r+1}`. -/
 theorem forward_res_core {q b h r c : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb : Γ ⊢[PRAAx] lt b q)
     (hc : Γ ⊢[PRAAx] gcd b q ≐ one) (hh : Γ ⊢[PRAAx] le two h) (hr : Γ ⊢[PRAAx] le one r) (y : PTm n)
@@ -67,58 +103,20 @@ theorem forward_res_core {q b h r c : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb :
     rw [show Syn.shift (Zp N h (Xp q b h y)) =
       Zp (Syn.shift N) (Syn.shift h) (Xp (Syn.shift q) (Syn.shift b) (Syn.shift h) (Syn.shift y)) by simp [Syn.shift]]
     let Λ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    obtain ⟨hq', hb', hc'⟩ := hyps_shift hq hb hc
-    have hr' : Λ ⊢[PRAAx] le one (Syn.shift r) := by
-      have b : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift r) := by simpa [Fm.shift, Syn.shift] using hr.shift
-      exact b.wk
-    let M : PTm (n + 1) := quo (Syn.shift N) (pw (succ (var 0)) (Syn.shift h))
-    let D : PTm (n + 1) := pw (succ (var 0)) (Syn.shift h)
-    let bD : PTm (n + 1) := res D (Syn.shift q) (Syn.shift b)
-    let u : PTm (n + 1) := eqb (gcd D (Syn.shift q)) one
-    let xD : PTm (n + 1) := pairT (pairT (Syn.shift q) bD) (Syn.shift y)
-    have eP : Λ ⊢[PRAAx] inst2 (tbtB (tw aP)) (var 0)
-        (Zp (Syn.shift N) (Syn.shift h) (Xp (Syn.shift q) (Syn.shift b) (Syn.shift h) (Syn.shift y))) ≐
-        u * Apre (mask aP) M xD :=
-      (tbtB_at (tw aP) _ _ _ _).eqTrans (tw_A aP _ _ _ _ _ _)
-    have eN : Λ ⊢[PRAAx] inst2 (tbtB (tw aN)) (var 0)
-        (Zp (Syn.shift N) (Syn.shift h) (Xp (Syn.shift q) (Syn.shift b) (Syn.shift h) (Syn.shift y))) ≐
-        u * Apre (mask aN) M xD :=
-      (tbtB_at (tw aN) _ _ _ _).eqTrans (tw_A aN _ _ _ _ _ _)
-    have em := mq_at (Γ := Λ) (var 0) (Syn.shift N) (Syn.shift h)
-      (Xp (Syn.shift q) (Syn.shift b) (Syn.shift h) (Syn.shift y))
-    refine le_congr (congrPw (congrAdd (congrMonus eP eN) (congrMonus eN eP)) (.eqRefl _)).eqSymm
-      (congrMul (.eqRefl _) (congrPw em (.eqRefl _))).eqSymm ?_
-    refine .orE (eqb_cases (Γ := Λ) (gcd D (Syn.shift q)) one) ?_ ?_
-    · -- a nonunit: the term vanishes
-      let C : List (Fm PTm (n + 1)) := (u ≐ zero) :: Λ
-      have z : C ⊢[PRAAx] absd (u * Apre (mask aP) M xD) (u * Apre (mask aN) M xD) ≐ zero := by
-        have z1 : C ⊢[PRAAx] u * Apre (mask aP) M xD ≐ zero :=
-          mul_eq_zero_of_left Prf.hyp0
-        have z2 : C ⊢[PRAAx] u * Apre (mask aN) M xD ≐ zero :=
-          mul_eq_zero_of_left Prf.hyp0
-        exact (congrAdd (congrMonus z1 z2) (congrMonus z2 z1)).eqTrans
-          ((congrAdd (monus_zero _) (monus_zero _)).eqTrans (add_zero _))
-      have hk : C ⊢[PRAAx] k4 (Syn.shift r) ≐ succ (pred (k4 (Syn.shift r))) :=
-        pos_of_one_le (by ipra_le sl hr'.wk + 𝔞 (Syn.shift r) + 𝔞 (Syn.shift r) + 𝔞 (Syn.shift r))
-      exact le_congr ((congrPw z (.eqRefl _)).eqTrans (pw_zero_base hk)).eqSymm (.eqRefl _) (zero_le _)
-    · -- a unit: the input bound at the reduced residue `b_D`
-      let C : List (Fm PTm (n + 1)) := (u ≐ one) :: Λ
-      have hu : C ⊢[PRAAx] gcd D (Syn.shift q) ≐ one := eq_of_eqb Prf.hyp0
-      have hq'' : C ⊢[PRAAx] le two (Syn.shift q) := hq'.wk.wk
-      have i := inR_at aP aN hA bD
-      have iA : C ⊢[PRAAx] InA (mask aP) (mask aN) xD (Syn.shift r) (Syn.shift c) :=
-        Prf.impE (Prf.impE (i.wk.wk : C ⊢[PRAAx] _) (res_lt hq'')) (res_cop hq'' hu hc'.wk.wk)
-      have b := Prf.allE M iA
-      simp only [subst_le, subst_ap2, PTm.subst_add, PTm.subst_monus, PTm.subst_mul, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at b
-      have o1 : C ⊢[PRAAx] u * Apre (mask aP) M xD ≐ Apre (mask aP) M xD :=
-        (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)
-      have o2 : C ⊢[PRAAx] u * Apre (mask aN) M xD ≐ Apre (mask aN) M xD :=
-        (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)
-      exact le_congr (congrPw (congrAdd (congrMonus o1 o2) (congrMonus o2 o1)) (.eqRefl _)).eqSymm (.eqRefl _) b
+    let Z := Xp (Syn.shift q) (Syn.shift b) (Syn.shift h) (Syn.shift y)
+    let D := pw (succ (var 0)) (Syn.shift h)
+    let M := quo (Syn.shift N) D
+    let xD := pairT (pairT (Syn.shift q) (res D (Syn.shift q) (Syn.shift b))) (Syn.shift y)
+    let u := eqb (gcd D (Syn.shift q)) one
+    have term (a : PTm 2) : Λ ⊢[PRAAx] inst2 (tbtB (tw a)) (var 0) (Zp (Syn.shift N) (Syn.shift h) Z) ≐
+        u * Apre (mask a) M xD :=
+      (tbtB_at (tw a) _ _ _ _).eqTrans (tw_A a _ _ _ _ _ _)
+    have em := mq_at (Γ := Λ) (var 0) (Syn.shift N) (Syn.shift h) Z
+    exact le_congr (congrPw (absd_congr (term aP) (term aN)) (.eqRefl _)).eqSymm
+      (congrMul (.eqRefl _) (congrPw em (.eqRefl _))).eqSymm ((gated_inR_at aP aN hq hb hc hr hA D M).wk)
   have tr := transfer (tbtB (tw aP)) (tbtB (tw aN)) mqB hr (arg_bound hh N (Xp q b h y)) ht
   have s1 := masked_B aP hq hb hc hh1 N y
   have s2 := masked_B aN hq hb hc hh1 N y
-  exact le_congr (congrPw (congrAdd (congrMonus s1 s2) (congrMonus s2 s1)) (.eqRefl _)).eqSymm (.eqRefl _) tr
+  exact le_congr (congrPw (absd_congr s1 s2) (.eqRefl _)).eqSymm (.eqRefl _) tr
 
 end LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueForward

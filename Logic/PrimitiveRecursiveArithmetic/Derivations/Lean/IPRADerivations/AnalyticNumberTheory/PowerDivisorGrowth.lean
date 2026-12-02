@@ -20,6 +20,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorPrefix
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow (pw_pos1)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (Zp)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerAbstractInversion (rBg RSg inst2_rBg)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerTransfer (transfer ArgBound TermBound k4 r8)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (RS rB bR bR_at rB_at wP wN inversion)
@@ -169,9 +170,12 @@ def BqB (a : PTm 2) : PTm 2 :=
 abbrev mPB : PTm 2 := muP (succ (fstT (fstT (var 1)))) (succ (var 0))
 abbrev mNB : PTm 2 := muN (succ (fstT (fstT (var 1)))) (succ (var 0))
 
+/-- The Möbius mixture of two row bodies. -/
+abbrev mobiusMix (f g : PTm 2) : PTm 2 := mPB * f + mNB * g
+
 /-- `t⁺ = μ⁺ B⁺ + μ⁻ B⁻` and `t⁻ = μ⁺ B⁻ + μ⁻ B⁺`. -/
-def tPB : PTm 2 := mPB * BqB aP + mNB * BqB aN
-def tNB : PTm 2 := mPB * BqB aN + mNB * BqB aP
+def tPB : PTm 2 := mobiusMix (BqB aP) (BqB aN)
+def tNB : PTm 2 := mobiusMix (BqB aN) (BqB aP)
 
 theorem BqB_at (a : PTm 2) (i N h y : PTm n) :
     Γ ⊢[PRAAx] inst2 (BqB a) i (Zp N h y) ≐ Bpre a (quo N (pw (succ i) h)) h y := by
@@ -187,50 +191,86 @@ theorem mu_at (i N h y : PTm n) :
     congrSucc (Prf.fstE (fst_pair _ _))
   exact congrMu e1
 
+theorem mobius_row_at {f g : PTm 2} {i N h y X Y : PTm n}
+    (hf : Γ ⊢[PRAAx] inst2 f i (Zp N h y) ≐ X) (hg : Γ ⊢[PRAAx] inst2 g i (Zp N h y) ≐ Y) :
+    Γ ⊢[PRAAx] inst2 (mobiusMix f g) i (Zp N h y) ≐
+      muP (succ N) (succ i) * X + muN (succ N) (succ i) * Y := by
+  have mu := mu_at (Γ := Γ) i N h y
+  simpa only [mobiusMix, inst2, PTm.subst_add, PTm.subst_mul] using
+    congrAdd (congrMul mu.andE₁ hf) (congrMul mu.andE₂ hg)
+
 private theorem mixed_at (i N h y : PTm n) :
     Γ ⊢[PRAAx] inst2 (tPB aP aN) i (Zp N h y) ≐
       muP (succ N) (succ i) * Bpre aP (quo N (pw (succ i) h)) h y +
-        muN (succ N) (succ i) * Bpre aN (quo N (pw (succ i) h)) h y := by
-  have mu := mu_at (Γ := Γ) i N h y
-  simpa only [tPB, inst2, PTm.subst_add, PTm.subst_mul] using
-    congrAdd (congrMul mu.andE₁ (BqB_at aP i N h y)) (congrMul mu.andE₂ (BqB_at aN i N h y))
+        muN (succ N) (succ i) * Bpre aN (quo N (pw (succ i) h)) h y :=
+  mobius_row_at (BqB_at aP i N h y) (BqB_at aN i N h y)
 
 /-- The input bound `|B_h(M)|^{4r} ≤ c M^{2r+1}` for every `M`. -/
 abbrev InB (h y r c : PTm n) : Fm PTm n :=
   Fm.all (le (pw (absd (Bpre aP (var 0) (Syn.shift h) (Syn.shift y)) (Bpre aN (var 0) (Syn.shift h) (Syn.shift y)))
     (k4 (Syn.shift r))) (Syn.shift c * pw (var 0) (succ (two * Syn.shift r))))
 
+/-- Remove the zero-index term of an arbitrary weighted row. -/
+theorem weighted_row_shift (R w : PTm 2) (N h y : PTm n) :
+    Γ ⊢[PRAAx] RSg R w N h y ≐ ap2 (sumF (shiftBody (rBg R w))) N (Zp N h y) := by
+  refine (sum_shift _ _ _).eqTrans ((congrAdd ?_ (.eqRefl _)).eqTrans (zero_add _))
+  rw [inst2_rBg]
+  exact mul_eq_zero_of_left (mul_eq_zero_of_left sg_zero)
+
+theorem weighted_row_succ (R w : PTm 2) (i P : PTm n) :
+    Γ ⊢[PRAAx] inst2 (shiftBody (rBg R w)) i P ≐ inst2 w (succ i) P * inst2 R (succ i) P := by
+  rw [inst2_shiftBody, inst2_rBg]
+  exact congrMul ((congrMul (sg_succ _) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _)
+
 /-- `R_w(N) = Σ_{i<N} sg(i+1) w(i+1) B_h(⌊N/(i+1)^h⌋)` (the term `d = 0` vanishes). -/
 theorem rs_shift (a w : PTm 2) (N h y : PTm n) :
-    Γ ⊢[PRAAx] RS a w N h y ≐ ap2 (sumF (shiftBody (rB a w))) N (Zp N h y) := by
-  refine (sum_shift _ _ _).eqTrans ((congrAdd ?_ (.eqRefl _)).eqTrans (zero_add _))
-  exact (rB_at a w _ _ _ _).eqTrans ((congrMul (congrMul sg_zero (.eqRefl _)) (.eqRefl _)).eqTrans
-    (mul_eq_zero_of_left (zero_mul _)))
+    Γ ⊢[PRAAx] RS a w N h y ≐ ap2 (sumF (shiftBody (rB a w))) N (Zp N h y) :=
+  weighted_row_shift (bR a) w N h y
 
 theorem rB_succ (a w : PTm 2) (i N h y : PTm n) :
-    Γ ⊢[PRAAx] inst2 (shiftBody (rB a w)) i (Zp N h y) ≐ inst2 w (succ i) (Zp N h y) * Bpre a (quo N (pw (succ i) h)) h y := by
-  rw [inst2_shiftBody]
-  exact (rB_at a w _ _ _ _).eqTrans (congrMul ((congrMul (sg_succ _) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _))
+    Γ ⊢[PRAAx] inst2 (shiftBody (rB a w)) i (Zp N h y) ≐ inst2 w (succ i) (Zp N h y) * Bpre a (quo N (pw (succ i) h)) h y :=
+  (weighted_row_succ (bR a) w i _).eqTrans (congrMul (.eqRefl _) (bR_at a (succ i) N h y))
 
 theorem inst2_wP_succ (i N h y : PTm n) :
     Γ ⊢[PRAAx] (inst2 (wP : PTm 2) (succ i) (Zp N h y) ≐ muP (succ N) (succ i)) ⋏
       (inst2 (wN : PTm 2) (succ i) (Zp N h y) ≐ muN (succ N) (succ i)) := by
   simpa [inst2] using mu_at (Γ := Γ) i N h y
 
-private theorem mixed_sum (N h y : PTm n) :
-    Γ ⊢[PRAAx] ap2 (sumF (tPB aP aN)) N (Zp N h y) ≐ RS aP wP N h y + RS aN wN N h y := by
-  refine (sum_add2 (shiftBody (rB aP wP)) (shiftBody (rB aN wN)) (tPB aP aN) (.allI (.impI ?_))).eqTrans
-    (congrAdd (rs_shift aP wP N h y).eqSymm (rs_shift aN wN N h y).eqSymm)
+/-- Sum the Möbius mixture of two rows using the weighted row sums. -/
+theorem mobius_row_sum (f g : PTm 2) (N h y : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (mobiusMix (shiftBody f) (shiftBody g))) N (Zp N h y) ≐
+      RSg f wP N h y + RSg g wN N h y := by
+  refine (sum_add2 (shiftBody (rBg f wP)) (shiftBody (rBg g wN)) _ (.allI (.impI ?_))).eqTrans
+    (congrAdd (weighted_row_shift f wP N h y).eqSymm (weighted_row_shift g wN N h y).eqSymm)
   rw [shift_Zp]
-  refine (mixed_at aP aN _ _ _ _).eqTrans (congrAdd ?_ ?_).eqSymm
-  · exact (rB_succ aP wP _ _ _ _).eqTrans (congrMul (inst2_wP_succ _ _ _ _).andE₁ (.eqRefl _))
-  · exact (rB_succ aN wN _ _ _ _).eqTrans (congrMul (inst2_wP_succ _ _ _ _).andE₂ (.eqRefl _))
+  have w := inst2_wP_succ (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
+    (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
+  refine (mobius_row_at (.eqRefl _) (.eqRefl _)).eqTrans (congrAdd ?_ ?_).eqSymm
+  · simpa only [inst2_shiftBody] using
+      (weighted_row_succ f wP _ _).eqTrans (congrMul w.andE₁ (.eqRefl _))
+  · simpa only [inst2_shiftBody] using
+      (weighted_row_succ g wN _ _).eqTrans (congrMul w.andE₂ (.eqRefl _))
+
+private theorem BqB_shift (a : PTm 2) : BqB a = shiftBody (bR a) := by
+  simp [BqB, shiftBody, bR]
 
 /-- `Σ_{i<N} t⁺ = R_{μ⁺}(a⁺) + R_{μ⁻}(a⁻)` and `Σ_{i<N} t⁻ = R_{μ⁺}(a⁻) + R_{μ⁻}(a⁺)`. -/
 theorem t_sums (N h y : PTm n) :
     Γ ⊢[PRAAx] (ap2 (sumF (tPB aP aN)) N (Zp N h y) ≐ RS aP wP N h y + RS aN wN N h y) ⋏
-      (ap2 (sumF (tNB aP aN)) N (Zp N h y) ≐ RS aN wP N h y + RS aP wN N h y) :=
-  .andI (mixed_sum aP aN N h y) (mixed_sum aN aP N h y)
+      (ap2 (sumF (tNB aP aN)) N (Zp N h y) ≐ RS aN wP N h y + RS aP wN N h y) := by
+  rw [tPB, tNB, BqB_shift, BqB_shift]
+  exact .andI (mobius_row_sum (bR aP) (bR aN) N h y) (mobius_row_sum (bR aN) (bR aP) N h y)
+
+/-- The two mixed rows contain the same contribution from the negative weights. -/
+theorem inversion_absd {X Y pP pN nP nN A B : PTm n}
+    (hX : Γ ⊢[PRAAx] X ≐ pP + nN) (hY : Γ ⊢[PRAAx] Y ≐ pN + nP)
+    (hP : Γ ⊢[PRAAx] pP ≐ nP + A) (hN : Γ ⊢[PRAAx] pN ≐ nN + B) :
+    Γ ⊢[PRAAx] absd X Y ≐ absd A B := by
+  have eP : Γ ⊢[PRAAx] X ≐ A + (nP + nN) :=
+    hX.eqTrans ((congrAdd hP (.eqRefl _)).eqTrans (by ipra_ring))
+  have eN : Γ ⊢[PRAAx] Y ≐ B + (nP + nN) :=
+    hY.eqTrans ((congrAdd hN (.eqRefl _)).eqTrans (by ipra_ring))
+  exact (absd_congr eP eN).eqTrans (congrAdd (monus_add_add _ _ _) (monus_add_add _ _ _))
 
 /-- `|A(N)|^{2r} ≤ (c+1)(8r)^{2r} N^{r+1}` from `|B_h(M)|^{4r} ≤ c M^{2r+1}` (`h ≥ 2`, `r ≥ 1`). -/
 theorem backward_core {h r c : PTm n} (hh : Γ ⊢[PRAAx] le two h) (hr : Γ ⊢[PRAAx] le one r)
@@ -254,15 +294,7 @@ theorem backward_core {h r c : PTm n} (hh : Γ ⊢[PRAAx] le two h) (hr : Γ ⊢
     simpa only [PowerBound, inst2_BB, shift_pairT] using hB'.wk
   have tr := transfer (tPB aP aN) (tNB aP aN) mqB hr (arg_bound hh N y) ht
   have ts := t_sums aP aN (Γ := Γ) N h y
-  have iP := inversion aP hh1 N y (Γ := Γ)
-  have iN := inversion aN hh1 N y (Γ := Γ)
-  -- Both mixed sums contain the same contribution from the negative Möbius weights.
-  let D := RS aP wN N h y + RS aN wN N h y
-  have eP : Γ ⊢[PRAAx] ap2 (sumF (tPB aP aN)) N (Zp N h y) ≐ Apre aP N y + D :=
-    ts.andE₁.eqTrans ((congrAdd iP (.eqRefl _)).eqTrans (by dsimp only [D]; ipra_ring))
-  have eN : Γ ⊢[PRAAx] ap2 (sumF (tNB aP aN)) N (Zp N h y) ≐ Apre aN N y + D :=
-    ts.andE₂.eqTrans ((congrAdd iN (.eqRefl _)).eqTrans (by dsimp only [D]; ipra_ring))
-  have e := (absd_congr eP eN).eqTrans (congrAdd (monus_add_add _ _ D) (monus_add_add _ _ D))
+  have e := inversion_absd ts.andE₁ ts.andE₂ (inversion aP hh1 N y) (inversion aN hh1 N y)
   exact le_congr (congrPw e (.eqRefl _)) (.eqRefl _) tr
 
 /-! ## The growth sentences and their equivalence -/
