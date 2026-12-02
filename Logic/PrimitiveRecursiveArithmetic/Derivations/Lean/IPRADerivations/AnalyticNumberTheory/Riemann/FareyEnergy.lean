@@ -39,19 +39,24 @@ private def excess {ctx} (fieldWeights : Bool) (d H u v' q a k c N : E ctx) : E 
   powE (call (energyNumerator fieldWeights) [d,H,u,v',q,a,N]) r -
     c * powE (call Lagarias.factorial [N]) (2*r) * powE N (r+1)
 
-def RH : Fm PTm 0 := allN (ctx := []) "k" <| exN "c" <| allN "t" <| zeroTest <|
+def RH : Fm PTm 0 :=
+  DivisorMatrices.allN (ctx := []) "k" <| DivisorMatrices.exN "c" <| DivisorMatrices.allN "t" <| zeroTest <|
   excess false 1 0 0 1 1 0 (v "k") (v "c") (v "t"+1)
 
-def progressionGRH : Fm PTm 0 := allN (ctx := []) "k" <| exN "c" <| allN "q" <|
-  allN "a" <| allN "t" <| zeroTest <|
+def progressionGRH : Fm PTm 0 :=
+  DivisorMatrices.allN (ctx := []) "k" <| DivisorMatrices.exN "c" <| DivisorMatrices.allN "q" <|
+  DivisorMatrices.allN "a" <| DivisorMatrices.allN "t" <| zeroTest <|
     call reduced [v "q",v "a"] *
       excess false 1 0 0 1 (v "q") (v "a") (v "k") (v "c") (v "t"+1)
 
-def cyclotomicGRH : Fm PTm 0 := allN (ctx := []) "s" <| allN "k" <| exN "c" <|
-  allN "t" <| zeroTest <|
+def cyclotomicGRH : Fm PTm 0 :=
+  DivisorMatrices.allN (ctx := []) "s" <| DivisorMatrices.allN "k" <| DivisorMatrices.exN "c" <|
+  DivisorMatrices.allN "t" <| zeroTest <|
     excess true (v "s"+1) 0 0 1 1 0 (v "k") (v "c") (v "t"+1)
 
-def ERH : Fm PTm 0 := allN (ctx := []) "s" <| allN "H" <| allN "u" <| allN "v" <|
-  allN "k" <| exN "c" <| allN "t" <| zeroTest <|
+def ERH : Fm PTm 0 :=
+  DivisorMatrices.allN (ctx := []) "s" <| DivisorMatrices.allN "H" <|
+  DivisorMatrices.allN "u" <| DivisorMatrices.allN "v" <|
+  DivisorMatrices.allN "k" <| DivisorMatrices.exN "c" <| DivisorMatrices.allN "t" <| zeroTest <|
     excess true (v "s"+1) (v "H") (v "u") (v "v") 1 0 (v "k") (v "c") (v "t"+1)
 end LeanProofs.IPRA.AnalyticNumberTheory.Riemann.FareyEnergy
