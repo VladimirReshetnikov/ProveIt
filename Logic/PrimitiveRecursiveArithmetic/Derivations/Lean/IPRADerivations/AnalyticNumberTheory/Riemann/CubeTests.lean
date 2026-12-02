@@ -1,5 +1,6 @@
 import ConciseIPRA.Interpretation
 import IPRADerivations.AnalyticNumberTheory.Riemann.ZeroTest
+import IPRADerivations.Core.Monus
 import IPRADerivations.Core.Semiring
 import IPRADerivations.AnalyticNumberTheory.Riemann.ObjectForms
 
@@ -46,11 +47,6 @@ private theorem addS (a b : PTm n) : Prf PRAAx Γ (plus (succ a) b ≐ succ (plu
 private def latch : PR 2 := .prec (.proj 0) (PacketLanguage.numeral 1)
 private def join (x a : PTm n) := app latch (cons x fun _ => a)
 
-@[simp] private theorem subJoin (σ : Fin n → PTm m) (s t : PTm n) :
-    subst σ (join s t) = join (subst σ s) (subst σ t) := by
-  apply congrArg (app _)
-  exact funext (Fin.cases rfl fun _ => rfl)
-
 private theorem join0 (a : PTm n) : Prf PRAAx Γ (join zero a ≐ a) :=
   Prf.eqTrans (PRA.precZero _ _ _) (PRA.proj 0 _)
 
@@ -59,21 +55,14 @@ private theorem joinS (x a : PTm n) : Prf PRAAx Γ (join (succ x) a ≐ succ zer
 
 private theorem joinSpec (x a : PTm n) :
     Prf PRAAx Γ (Fm.iff (join x a ≐ zero) ((x ≐ zero) ⋏ (a ≐ zero))) := by
-  let A := Syn.shift a
-  let P := Fm.iff (join (var 0) A ≐ zero) (((var 0) ≐ zero) ⋏ (A ≐ zero))
-  suffices h : Prf PRAAx Γ (P.subst (Syn.inst x)) by simpa [P, A, Fm.iff] using h
-  apply ZeroTest.byCases
-  · simp only [P, A, Fm.iff, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subJoin,
-      subst_var, PTm.subst_zero, inst_zero, subst_inst_shift]
-    exact Prf.iffI (Prf.impI (Prf.andI (Prf.eqRefl _)
-      ((join0 _).eqSymm.eqTrans Prf.hyp0)))
-      (Prf.impI ((join0 _).eqTrans (Prf.andE₂ Prf.hyp0)))
-  · intro t
-    simp only [P, A, Fm.iff, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subJoin,
-      subst_var, PTm.subst_zero, inst_zero, subst_inst_shift]
-    exact Prf.iffI
-      (Prf.impI (succ_ne_zero' _ ((joinS t a).eqSymm.eqTrans Prf.hyp0)))
-      (Prf.impI (succ_ne_zero' _ (Prf.andE₁ Prf.hyp0)))
+  refine .orE (LeanProofs.IPRA.zero_or_succ x) ?_ ?_
+  · have e : Prf PRAAx ((x ≐ zero) :: Γ) (join x a ≐ a) :=
+      (congrApp latch (Fin.cases Prf.hyp0 fun _ => .eqRefl _)).eqTrans (join0 a)
+    exact .iffI (.impI (.andI Prf.hyp1 (e.wk.eqSymm.eqTrans .hyp0))) (.impI (e.wk.eqTrans (.andE₂ .hyp0)))
+  · have e : Prf PRAAx ((x ≐ succ (LeanProofs.IPRA.PTm.pred x)) :: Γ) (join x a ≐ succ zero) :=
+      (congrApp latch (Fin.cases Prf.hyp0 fun _ => .eqRefl _)).eqTrans (joinS _ a)
+    exact .iffI (.impI (succ_ne_zero' _ (e.wk.eqSymm.eqTrans .hyp0)))
+      (.impI (succ_ne_zero' _ (Prf.hyp1.eqSymm.eqTrans (.andE₁ .hyp0))))
 
 private def applyAt (f : PR (k+1)) (x : PTm n) (s : Fin k → PTm n) := app f (cons x s)
 
@@ -90,6 +79,10 @@ private theorem scan0 (f : PR (k+1)) (s : Fin k → PTm n) :
     Prf PRAAx Γ (applyAt (scan f) zero s ≐ zero) :=
   Prf.eqTrans (PRA.precZero _ _ s) (zeroK_eq s)
 
+private theorem stepSample (f : PR (k+1)) (x a : PTm n) (s : Fin k → PTm n) :
+    Prf PRAAx Γ (app (reindex f (cons 0 fun i => i.succ.succ)) (cons x (cons a s)) ≐ applyAt f x s) :=
+  (reindexAt f _ _).eqTrans (congrApp _ (Fin.cases (.eqRefl _) fun _ => .eqRefl _))
+
 private theorem scanS (f : PR (k+1)) (s : Fin k → PTm n) (x : PTm n) :
     Prf PRAAx Γ (applyAt (scan f) (succ x) s ≐ join (applyAt f x s) (applyAt (scan f) x s)) := by
   let args := cons x (cons (applyAt (scan f) x s) s)
@@ -97,8 +90,7 @@ private theorem scanS (f : PR (k+1)) (s : Fin k → PTm n) (x : PTm n) :
   apply Prf.eqTrans (PRA.comp _ _ args)
   apply congrApp latch
   refine Fin.cases ?_ (fun _ => ?_)
-  · apply Prf.eqTrans (reindexAt f _ args)
-    exact congrApp _ (Fin.cases (Prf.eqRefl _) fun _ => Prf.eqRefl _)
+  · exact stepSample f x _ s
   · exact PRA.proj 1 args
 
 private theorem scanStep (f : PR (k+1)) (s : Fin k → PTm n) (x : PTm n) :
@@ -340,6 +332,10 @@ theorem erh_cube : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH erhBlock.diagonal) := di
 
 private abbrev neg (A : Fm PTm n) := RHCounterexamples.neg A
 
+private theorem transferNonzero {x y : PTm n} (e : Prf PRAAx Γ (x ≐ y))
+    (hx : Prf PRAAx Γ (neg (x ≐ zero))) : Prf PRAAx Γ (neg (y ≐ zero)) :=
+  .impI (.impE hx.wk (e.wk.eqTrans .hyp0))
+
 /-- Rightmost bad sample, with default zero for a clean prefix. -/
 private def hit (f : PR (k+1)) : PR (k+1) := .prec PacketLanguage.zeroR
   (.comp ZeroTest.select (cons (reindex f (cons 0 fun i => i.succ.succ)) (cons (.proj 1) fun _ => .proj 0)))
@@ -351,27 +347,22 @@ private theorem hitS (f : PR (k+1)) (s : Fin k → PTm n) (x : PTm n) :
   apply Prf.eqTrans (PRA.comp _ _ args)
   apply congrApp ZeroTest.select
   refine Fin.cases ?_ (fun i => Fin.cases ?_ (fun _ => ?_) i)
-  · apply Prf.eqTrans (reindexAt f _ args)
-    exact congrApp _ (Fin.cases (Prf.eqRefl _) fun _ => Prf.eqRefl _)
+  · exact stepSample f x _ s
   · exact PRA.proj 1 args
   · exact PRA.proj 0 args
 
 private theorem hitStep (f : PR (k+1)) (s : Fin k → PTm n) (x : PTm n)
     (ih : Prf PRAAx Γ (neg (applyAt (scan f) x s ≐ zero) ⟶ neg (applyAt f (applyAt (hit f) x s) s ≐ zero))) :
     Prf PRAAx Γ (neg (applyAt (scan f) (succ x) s ≐ zero) ⟶ neg (applyAt f (applyAt (hit f) (succ x) s) s ≐ zero)) := by
-  apply Prf.impI
-  apply Prf.orE (RHCounterexamples.zero_decidable (applyAt f x s))
-  · let ctx := (applyAt f x s ≐ zero) :: neg (applyAt (scan f) (succ x) s ≐ zero) :: Γ
-    have eqn := (hitS (Γ := ctx) f s x).eqTrans (ZeroTest.selectAt_of_eq_zero _ _ Prf.hyp0)
-    have old : Prf PRAAx ctx (neg (applyAt (scan f) x s ≐ zero)) := Prf.impI (Prf.impE (Prf.hyp (by simp [ctx]) : Prf PRAAx _
-        (neg (applyAt (scan f) (succ x) s ≐ zero)))
-      (Prf.iffMpr (scanStep f s x) (Prf.andI Prf.hyp1 Prf.hyp0)))
-    apply Prf.impI
-    exact Prf.impE (Prf.impE ih.wk.wk old).wk (Prf.eqTrans (Prf.eqSymm (headEq f s eqn.wk)) Prf.hyp0)
-  · let ctx := neg (applyAt f x s ≐ zero) :: neg (applyAt (scan f) (succ x) s ≐ zero) :: Γ
-    have eqn := (hitS (Γ := ctx) f s x).eqTrans (ZeroTest.selectAt_of_ne_zero _ _ Prf.hyp0)
-    apply Prf.impI
-    exact Prf.impE Prf.hyp1 (Prf.eqTrans (Prf.eqSymm (headEq f s eqn.wk)) Prf.hyp0)
+  refine .impI (.orE (RHCounterexamples.zero_decidable (applyAt f x s)) ?_ ?_)
+  · have old : Prf PRAAx
+        ((applyAt f x s ≐ zero) :: neg (applyAt (scan f) (succ x) s ≐ zero) :: Γ)
+        (neg (applyAt (scan f) x s ≐ zero)) :=
+      .impI (.impE Prf.hyp1.wk (.iffMpr (scanStep f s x) (.andI Prf.hyp1 .hyp0)))
+    refine transferNonzero (headEq f s ?_).eqSymm (.impE ih.wk.wk old)
+    exact (hitS f s x).eqTrans (ZeroTest.selectAt_of_eq_zero _ _ Prf.hyp0)
+  · refine transferNonzero (headEq f s ?_).eqSymm Prf.hyp0
+    exact (hitS f s x).eqTrans (ZeroTest.selectAt_of_ne_zero _ _ Prf.hyp0)
 
 private theorem hitWorks (f : PR (k+1)) (s : Fin k → PTm n) (x : PTm n) :
     Prf PRAAx Γ (neg (applyAt (scan f) x s ≐ zero) ⟶ neg (applyAt f (applyAt (hit f) x s) s ≐ zero)) := by
@@ -393,16 +384,16 @@ private theorem badTuple (b : Block k) (N : PTm n) (s : Fin k → PTm n)
   | test t =>
     simp only [Block.bad, Block.form, RHCounterexamples.counter, RHCounterexamples.neg,
       Fm.subst_imp, Fm.subst_eq, Fm.subst_bot, PTm.subst_zero]
-    exact Prf.impI (Prf.impE dirty.wk (Prf.eqTrans (leafEq t N s) Prf.hyp0))
+    exact transferNonzero (leafEq t N s) dirty
   | bind b ih =>
     let f := reindex b.cube swapHead
     let args := cons N s
     let x := applyAt (hit f) N args
     have dirtyScan : Prf PRAAx Γ (neg (applyAt (scan f) N args ≐ zero)) :=
-      Prf.impI (Prf.impE dirty.wk (Prf.eqTrans (bindEq b _ s) Prf.hyp0))
+      transferNonzero (bindEq b _ s) dirty
     have dirtySample := Prf.impE (hitWorks f args N) dirtyScan
     have dirtyChild : Prf PRAAx Γ (neg (valueAt b N (cons x s) ≐ zero)) :=
-      Prf.impI (Prf.impE dirtySample.wk (Prf.eqTrans (swapEq b x N s) Prf.hyp0))
+      transferNonzero (swapEq b x N s) dirtySample
     apply Prf.exI x
     rw [Fm.subst_subst, substUpArgs]
     simpa using ih _ dirtyChild
@@ -474,19 +465,9 @@ def Block.firstRadius (b : Block 0) : Fm PTm 0 :=
 
 private theorem auditDirty (b : Block 0) : Prf PRAAx []
     (Fm.iff (RHCounterexamples.counter b.diagonal) (PacketAudit.anyFailure (cubeSequence b) emptyFields)) := by
-  apply Prf.iffI
-  · apply Prf.impI
-    apply Prf.exE Prf.hyp0
-    apply Prf.exI (var 0)
-    simp only [Fm.subst_up_succ_inst]
-    apply Prf.impI
-    exact Prf.impE Prf.hyp1 (Prf.eqTrans (Prf.eqSymm (cubeSample b _ _ _)) Prf.hyp0)
-  · apply Prf.impI
-    apply Prf.exE Prf.hyp0
-    apply Prf.exI (var 0)
-    simp only [Fm.subst_up_succ_inst]
-    apply Prf.impI
-    exact Prf.impE Prf.hyp1 (Prf.eqTrans (cubeSample b _ _ _) Prf.hyp0)
+  apply PacketAudit.exCongr
+  exact .iffI (.impI (transferNonzero (cubeSample b _ _ _).eqSymm Prf.hyp0))
+    (.impI (transferNonzero (cubeSample b _ _ _) Prf.hyp0))
 
 theorem failure_iff_first_radius (b : Block 0) : Prf PRAAx []
     (Fm.iff (RHCounterexamples.counter b.form) b.firstRadius) :=

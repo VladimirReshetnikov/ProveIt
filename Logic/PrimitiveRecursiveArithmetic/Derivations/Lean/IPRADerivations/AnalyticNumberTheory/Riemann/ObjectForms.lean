@@ -485,19 +485,15 @@ theorem erh_iff (form : Form) : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH (ERH form))
   rw [← pointERH]
   exact Prf.iffAll (Prf.iffAll (Prf.iffAll (Prf.iffAll (equivalence _ form _))))
 
-private theorem exCongr {A B : Fm PTm (n+1)} (h : Prf PRAAx [] (Fm.iff A B)) :
+/-- Lift an iPRA equivalence through an existential quantifier. -/
+theorem exCongr {A B : Fm PTm (n+1)} (h : Prf PRAAx [] (Fm.iff A B)) :
     Prf PRAAx [] (Fm.iff (Fm.ex A) (Fm.ex B)) := by
-  apply Prf.iffI
-  · apply Prf.impI
-    apply Prf.exE Prf.hyp0
-    apply Prf.exI (var 0)
+  have lift {C D : Fm PTm (n+1)} (step : Prf PRAAx [] (C ⟶ D)) :
+      Prf PRAAx [] (Fm.ex C ⟶ Fm.ex D) := by
+    refine .impI (.exE .hyp0 (.exI (var 0) ?_))
     simp only [Fm.subst_up_succ_inst]
-    exact Prf.iffMp (Prf.ofNil h) Prf.hyp0
-  · apply Prf.impI
-    apply Prf.exE Prf.hyp0
-    apply Prf.exI (var 0)
-    simp only [Fm.subst_up_succ_inst]
-    exact Prf.iffMpr (Prf.ofNil h) Prf.hyp0
+    exact .impE (.ofNil step) .hyp0
+  exact .iffI (lift h.andE₁) (lift h.andE₂)
 
 /-- For a counterexample to a family, keep its polynomial parameters and
 extract the first failing cutoff for those parameters. -/
