@@ -37,25 +37,20 @@ theorem inst3_g (i j x : PTm n) : inst3 gB3 i j x = (sg i * sg j) * eqb (gcd i j
 
 theorem cop_symm (i j : PTm n) :
     Γ ⊢[PRAAx] (sg i * sg j) * eqb (gcd i j) one ≐ (sg j * sg i) * eqb (gcd j i) one := by
+  refine .eqTrans ?_ (congrMul (mul_comm (sg i) (sg j)) (.eqRefl _))
   refine .orE (zero_or_succ i) ?_ ?_
-  · have s : ((i ≐ zero) :: Γ) ⊢[PRAAx] sg i ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    exact (zero_mul_l (zero_mul_l s _) _).eqTrans
-      ((congrMul ((congrMul (.eqRefl _) s).eqTrans (by ipra_ring)) (.eqRefl _)).eqTrans
-        (zero_mul_l (.eqRefl _) _)).eqSymm
+  · have mask : ((i ≐ zero) :: Γ) ⊢[PRAAx] sg i * sg j ≐ zero :=
+      mul_eq_zero_of_left ((congrSg Prf.hyp0).eqTrans sg_zero)
+    exact (mul_eq_zero_of_left mask).eqTrans (mul_eq_zero_of_left mask).eqSymm
   · refine .orE (zero_or_succ j) ?_ ?_
-    · have s : ((j ≐ zero) :: (i ≐ succ (pred i)) :: Γ) ⊢[PRAAx] sg j ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-      exact ((congrMul ((congrMul (.eqRefl _) s).eqTrans (by ipra_ring)) (.eqRefl _)).eqTrans
-        (zero_mul_l (.eqRefl _) _)).eqTrans (zero_mul_l (zero_mul_l s _) _).eqSymm
+    · have mask : ((j ≐ zero) :: (i ≐ succ (pred i)) :: Γ) ⊢[PRAAx] sg i * sg j ≐ zero :=
+        mul_eq_zero_of_right ((congrSg Prf.hyp0).eqTrans sg_zero)
+      exact (mul_eq_zero_of_left mask).eqTrans (mul_eq_zero_of_left mask).eqSymm
     · let C : List (Fm PTm n) := (j ≐ succ (pred j)) :: (i ≐ succ (pred i)) :: Γ
       have hj : C ⊢[PRAAx] j ≐ succ (pred j) := Prf.hyp0
       have hi : C ⊢[PRAAx] i ≐ succ (pred i) := Prf.hyp1
-      have e : C ⊢[PRAAx] eqb (gcd i j) one ≐ eqb (gcd j i) one := by
-        refine .orE (eq_or_ne (gcd i j) one) ?_ ?_
-        · exact (eqb_of_eq Prf.hyp0).eqTrans (eqb_of_eq (gcd_comm_one hj.wk Prf.hyp0)).eqSymm
-        · have ne : (neg (gcd i j ≐ one) :: C) ⊢[PRAAx] neg (gcd j i ≐ one) :=
-            .impI (Prf.impE Prf.hyp1 (gcd_comm_one hi.wk.wk Prf.hyp0))
-          exact (eqb_of_ne Prf.hyp0).eqTrans (eqb_of_ne ne).eqSymm
-      exact congrMul (mul_comm _ _) e
+      exact congrMul (.eqRefl _) (GcdFiber.eqb_iff
+        (.impI (gcd_comm_one hj.wk Prf.hyp0)) (.impI (gcd_comm_one hi.wk Prf.hyp0)))
 
 /-! ## One layer -/
 
@@ -93,19 +88,20 @@ theorem col_phi {b x : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
   rw [t₀] at b'
   ipra_lc a - b' + z + s
 
+private theorem gcd_of_right_divisor {a b : PTm n}
+    (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hd : Γ ⊢[PRAAx] dvd b a) : Γ ⊢[PRAAx] gcd a b ≐ b := by
+  have hg := gcd_pos_right (a := a) hb
+  exact le_antisymm (dvd_le' hg (Prf.andE₂ (gcd_dvd_at hg)) hb)
+    (dvd_le' hb (gcd_greatest' hb hd (dvd_self' hb)) hg)
+
 /-- `[gcd(b, b) = 1] = [b = 1]`, in the form needed: zero for `b ≥ 2`, one for `b = 1`. -/
 theorem gcd_self_two {b : PTm n} (hb : Γ ⊢[PRAAx] le two b) : Γ ⊢[PRAAx] eqb (gcd b b) one ≐ zero := by
-  have hp : Γ ⊢[PRAAx] b ≐ succ (pred b) := Mobius.pos_of_two hb
-  refine eqb_of_ne (.impI ?_)
-  let C : List (Fm PTm n) := (gcd b b ≐ one) :: Γ
-  have hp' : C ⊢[PRAAx] b ≐ succ (pred b) := hp.wk
-  have d := gcd_greatest' hp' (dvd_self' hp') (dvd_self' hp')
-  have e := eq_one_of_dvd_one hp' (dvd_congr Prf.hyp0 d)
-  exact lt_irrefl one _ (le_congr (.eqRefl _) e hb.wk)
+  have hp := Mobius.pos_of_two hb
+  refine (congrEqb' (gcd_of_right_divisor hp (dvd_self' hp)) (.eqRefl _)).eqTrans (eqb_of_ne (.impI ?_))
+  exact lt_irrefl one _ (le_congr (.eqRefl _) Prf.hyp0 hb.wk)
 
-theorem gcd_one_one : Γ ⊢[PRAAx] eqb (gcd (one : PTm n) one) one ≐ one := by
-  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
-  exact eqb_of_eq (eq_one_of_dvd_one (gcd_pos h1) (Prf.andE₁ (gcd_dvd' (b := one) h1)))
+theorem gcd_one_one : Γ ⊢[PRAAx] eqb (gcd (one : PTm n) one) one ≐ one :=
+  eqb_of_eq (gcd_of_right_divisor Common.one_pos (dvd_self' Common.one_pos))
 
 /-- The layer at `b`: `L(b) + [b = 1] = 2 φ(b)`. -/
 theorem layer (b x : PTm n) :
@@ -131,31 +127,13 @@ theorem layer (b x : PTm n) :
       (𝔞 (sg b) + 0) * 𝔞 (eqb (gcd b b) one) * e₃
   · let C : List (Fm PTm n) := (b ≐ succ (pred b)) :: Γ
     have hb : C ⊢[PRAAx] b ≐ succ (pred b) := Prf.hyp0
-    refine .orE (lt_or_le one b) ?_ ?_
-    · let D : List (Fm PTm n) := lt one b :: C
-      have h2 : D ⊢[PRAAx] le two b := Prf.hyp0
-      have ez := natEq (Totatives.e_zero h2)
-      have gs := natEq (gcd_self_two h2)
-      have q := natEq (eqb_of_ne (.impI (lt_irrefl one _ (le_congr (.eqRefl _) Prf.hyp0 h2.wk))) :
-        D ⊢[PRAAx] eqb b one ≐ zero)
-      have cp' := natEq ((col_phi (x := x) hb).wk : D ⊢[PRAAx] _)
-      have r'' := natEq (rc.wk.wk : D ⊢[PRAAx] _)
-      ipra_lc 2 * cp' + r'' + q + 𝔞 (sg b) * 𝔞 (sg b) * gs - 2 * ez
-    · let D : List (Fm PTm n) := le b one :: C
-      have e1 : D ⊢[PRAAx] b ≐ one := le_antisymm Prf.hyp0 (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.one_le_of_pos hb.wk)
-      have c1 : D ⊢[PRAAx] ap2 (sumF (colB gB3)) b (pairT b x) ≐ zero := by
-        refine (congrAp2 (sumF (colB gB3)) e1 (.eqRefl _)).eqTrans ((sum_succ' _ _ _).eqTrans ?_)
-        rw [inst2_colB, inst3_g]
-        exact (congrAdd (sum_zero _ _) (zero_mul_l (zero_mul_l sg_zero _) _)).eqTrans (add_zero _)
-      have g1 := natEq ((congrEqb' (congrGcd e1 e1) (.eqRefl _)).eqTrans gcd_one_one : D ⊢[PRAAx] eqb (gcd b b) one ≐ one)
-      have p1 := natEq ((congrAp2 (sumF totBody) e1 e1).eqTrans phi_one : D ⊢[PRAAx] phi b ≐ one)
-      have q1 := natEq ((eqb_of_eq e1) : D ⊢[PRAAx] eqb b one ≐ one)
-      have sb' := natEq (((congrSg hb).eqTrans (sg_succ _)).wk : D ⊢[PRAAx] sg b ≐ one)
-      have r'' := natEq (rc.wk.wk : D ⊢[PRAAx] _)
-      have e₁ := natEq c1
-      apply deriveNat; ipra_simps
-      linear_combination 2 * e₁ + r'' + q1 - 2 * p1 + 𝔞 (sg b) * 𝔞 (sg b) * g1 +
-        (𝔞 (sg b) + 1) * sb'
+    have sb := (congrSg hb).eqTrans (sg_succ _)
+    have diagonal := gcd_of_right_divisor hb (dvd_self' hb)
+    have corner : C ⊢[PRAAx] (sg b * sg b) * eqb (gcd b b) one ≐ eqb b one :=
+      (congrMul ((congrMul sb sb).eqTrans (one_mul _)) (congrEqb' diagonal (.eqRefl _))).eqTrans (one_mul _)
+    have edge := congrEqb' (gcd_of_right_divisor hb (rem_zero b)) (.eqRefl one)
+    ipra_lc natEq (rc.wk : C ⊢[PRAAx] _) + 2 * natEq (col_phi (x := x) hb) +
+      natEq corner - 2 * natEq edge
 
 /-- `thm:summatory-phi`, the counting half: `C_N + 1 = 2 ∑_{b ≤ N} φ(b)` for `N ≥ 1`, where
 `C_N = ∑_{a, b ≤ N} [a, b ≥ 1][gcd(a, b) = 1]`. -/
