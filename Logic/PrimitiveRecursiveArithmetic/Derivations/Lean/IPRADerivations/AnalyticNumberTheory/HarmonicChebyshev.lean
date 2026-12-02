@@ -14,8 +14,8 @@ module carries it to the packet's rational logarithm `λ_M(a) = H_{Ma} − H_M` 
 * `superadd`: `λ_M(ab) ≥ λ_M(a) + λ_M(b)` — the first conjunct of `LogRefinement.log_refine`;
 * `S_mono`: the harmonic sum is monotone in its length;
 * `wt`: the weight `w(q; M, F) = S(Mq) ∸ S(M)`, i.e. `Λ_w(p^a) = λ_M(p)`; `lw_prime`: `L_w(p) = λ_M(p)`;
-* `harmonic_lw`: `L_w(m) ≤ λ_M(m)` for `1 ≤ m`, `Mm ≤ L` — one QF induction along the least-prime-factor
-  trace `x_{i+1} ℓ(x_i) = x_i` (`FactorTrace`) with the invariant `L_w(m) + S(M x_i) ≤ S(Mm) + L_w(x_i)`;
+* `harmonic_lw_bounds`: `L_w(m) ≤ λ_M(m) ≤ L_w(m) + m/M` for `1 ≤ m`, `Mm ≤ L`. A single QF
+  induction along the least-prime-factor trace `x_{i+1} ℓ(x_i) = x_i` (`FactorTrace`) proves both bounds.
 * `psi_le` (`con:global`, Chebyshev form): `ψ_w(N) = ∑_{d ≤ N} Λ_w(d) ≤ 4N`, i.e.
   `∑_{p^a ≤ N} λ_M(p) ≤ 4N` at every mesh `M ≥ 1` with `L ≥ M 2^{4N}` — from `psi_lcm`, `harmonic_lw`,
   `lcmu_upper` and `HarmonicLogPow2.S_pow2` (`λ_M(2^m) ≤ m`).
@@ -129,7 +129,7 @@ theorem tr_pos {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) (i : PTm n) : Γ ⊢[PR
 theorem tr_le {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) (i : PTm n) : Γ ⊢[PRAAx] le (trT i m) m :=
   (trace_interval hm i).andE₂
 
-/-! ## `L_w(m) ≤ λ_M(m)` along the trace -/
+/-! ## The harmonic logarithm enclosure along the trace -/
 
 /-- Read back equal trace positions in the harmonic and weighted Mangoldt sums. -/
 theorem trace_readback_congr (M F : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
@@ -180,40 +180,85 @@ theorem j_zero (m M L : PTm n) : Γ ⊢[PRAAx] J m M L zero := by
   have terms := trace_readback_congr M (fact L) (tr_zero (Γ := Γ) m)
   ipra_le 0 with natEq terms.andE₁ - natEq terms.andE₂
 
-theorem j_step {m M L i : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hM : Γ ⊢[PRAAx] le one M)
-    (hL : Γ ⊢[PRAAx] le (M * m) L) (ih : Γ ⊢[PRAAx] J m M L i) : Γ ⊢[PRAAx] J m M L (succ i) := by
+/-- The harmonic and Mangoldt changes along the trace differ by at most one mesh step. -/
+private theorem trace_step_bounds (i : PTm n) {m M L : PTm n} (hm : Γ ⊢[PRAAx] le one m)
+    (hM : Γ ⊢[PRAAx] le one M) (hL : Γ ⊢[PRAAx] le (M * m) L) :
+    let a := trT i m
+    let b := trT (succ i) m
+    let F := fact L
+    let z := pairT M F
+    Γ ⊢[PRAAx] le (S (M * b) F + Lw wt a z) (S (M * a) F + Lw wt b z) ⋏
+      le (S (M * a) F + Lw wt b z) (S (M * b) F + Lw wt a z + quo F M) := by
   refine .orE (lt_or_le one (trT i m)) ?_ ?_
   · let Δ := lt one (trT i m) :: Γ
-    have hx : Δ ⊢[PRAAx] le two (trT i m) := Prf.hyp0
-    have factor := trace_factor_readback (Γ := Δ) i hm.wk hL.wk hx
-    have bound := superadd (pos_of_lt_zero (Γ := Δ) hM.wk) (lpf_pos _) factor.andE₁ factor.andE₂.andE₁
+    have factor := trace_factor_readback (Γ := Δ) i hm.wk hL.wk Prf.hyp0
+    have bounds := harmonic_log_mul_bounds (pos_of_lt_zero (Γ := Δ) hM.wk) (lpf_pos _)
+      factor.andE₁ factor.andE₂.andE₁
     have terms := factor.andE₂.andE₂
-    ipra_le sl ih.wk + sl bound with natEq terms.andE₁ - natEq terms.andE₂.andE₁ + natEq terms.andE₂.andE₂
+    refine .andI ?_ ?_
+    · ipra_le sl bounds.andE₁ with natEq terms.andE₁ - natEq terms.andE₂.andE₁ + natEq terms.andE₂.andE₂
+    · ipra_le sl bounds.andE₂ with natEq terms.andE₂.andE₁ - natEq terms.andE₁ - natEq terms.andE₂.andE₂
   · have terms := trace_readback_congr M (fact L) (trace_stationary i hm.wk Prf.hyp0)
-    ipra_le sl ih.wk with natEq terms.andE₁ - natEq terms.andE₂
+    refine .andI ?_ ?_
+    · ipra_le 0 with natEq terms.andE₁ - natEq terms.andE₂
+    · ipra_le 𝔞 (quo (fact L) M) with natEq terms.andE₂ - natEq terms.andE₁
+
+theorem j_step {m M L i : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hM : Γ ⊢[PRAAx] le one M)
+    (hL : Γ ⊢[PRAAx] le (M * m) L) (ih : Γ ⊢[PRAAx] J m M L i) : Γ ⊢[PRAAx] J m M L (succ i) := by
+  ipra_le sl ih + sl (trace_step_bounds i hm hM hL).andE₁
+
+/-- The invariant `S(Mm) + L_w(x_i) ≤ S(M x_i) + L_w(m) + i ⌊F/M⌋`. -/
+abbrev _root_.LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertensLower.K (m M L i : PTm n) : Fm PTm n :=
+  le (S (M * m) (fact L) + Lw wt (trT i m) (pairT M (fact L)))
+    (S (M * trT i m) (fact L) + Lw wt m (pairT M (fact L)) + i * quo (fact L) M)
+
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertensLower (K) in
+theorem _root_.LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertensLower.k_zero (m M L : PTm n) : Γ ⊢[PRAAx] K m M L zero := by
+  have terms := trace_readback_congr M (fact L) (tr_zero (Γ := Γ) m)
+  ipra_le 0 with natEq terms.andE₂ - natEq terms.andE₁
+
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertensLower (K k_zero)
+
+theorem _root_.LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertensLower.k_step
+    {m M L i : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hM : Γ ⊢[PRAAx] le one M)
+    (hL : Γ ⊢[PRAAx] le (M * m) L) (ih : Γ ⊢[PRAAx] K m M L i) : Γ ⊢[PRAAx] K m M L (succ i) := by
+  ipra_le sl ih + sl (trace_step_bounds i hm hM hL).andE₂
+
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertensLower (k_step)
 
 /-- Hypotheses of the trace induction. -/
 abbrev Hy (m M L : PTm n) : Fm PTm n := le one m ⋏ (le one M ⋏ le (M * m) L)
 
 /-- Variables: `0 = i`, `1 = m`, `2 = M`, `3 = L`. -/
-private abbrev mainF : Fm PTm 4 := Hy (var 1) (var 2) (var 3) ⟶ J (var 1) (var 2) (var 3) (var 0)
+private abbrev mainF : Fm PTm 4 := Hy (var 1) (var 2) (var 3) ⟶
+  (J (var 1) (var 2) (var 3) (var 0) ⋏ K (var 1) (var 2) (var 3) (var 0))
 
 private theorem main₀ : ([] : List (Fm PTm 4)) ⊢[PRAAx] mainF := by
-  ipra_ind (⟨⟨le_QF _ _, le_QF _ _, le_QF _ _⟩, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT]
-  · exact .impI (j_zero _ _ _)
+  ipra_ind (⟨⟨le_QF _ _, le_QF _ _, le_QF _ _⟩, le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT]
+  · exact .impI (.andI (j_zero _ _ _) (k_zero _ _ _))
   · refine .impI ?_
     have h := (Prf.hyp0 : (Hy (var 1) (var 2) (var 3) :: [mainF]) ⊢[PRAAx] Hy (var 1) (var 2) (var 3))
-    exact j_step (Prf.andE₁ h) (Prf.andE₁ (Prf.andE₂ h)) (Prf.andE₂ (Prf.andE₂ h)) (Prf.impE Prf.hyp1 Prf.hyp0)
+    have ih := Prf.impE Prf.hyp1 h
+    exact .andI (j_step h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂ ih.andE₁)
+      (k_step h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂ ih.andE₂)
+
+/-- The harmonic logarithm is between the weighted Mangoldt sum and that sum plus `m` mesh steps. -/
+theorem harmonic_lw_bounds {m M L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hM : Γ ⊢[PRAAx] le one M)
+    (hL : Γ ⊢[PRAAx] le (M * m) L) :
+    Γ ⊢[PRAAx] le (Lw wt m (pairT M (fact L)) + S M (fact L)) (S (M * m) (fact L)) ⋏
+      le (S (M * m) (fact L)) (S M (fact L) + Lw wt m (pairT M (fact L)) + m * quo (fact L) M) := by
+  have i := inst (Γ := Γ) main₀ (![m, m, M, L] : Fin 4 → PTm n)
+  simp at i
+  have I : Γ ⊢[PRAAx] J m M L m ⋏ K m M L m := Prf.impE i (.andI hm (.andI hM hL))
+  have terms := trace_end_readback M (fact L) hm
+  exact .andI (by ipra_le sl I.andE₁ with natEq terms.andE₂ - natEq terms.andE₁)
+    (by ipra_le sl I.andE₂ with natEq terms.andE₁ - natEq terms.andE₂)
 
 /-- `L_w(m) ≤ λ_M(m)`: `L_w(m) + S(M) ≤ S(Mm)` for `1 ≤ m`, `1 ≤ M`, `Mm ≤ L`, at the mesh `F = L!`. -/
 theorem harmonic_lw {m M L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hM : Γ ⊢[PRAAx] le one M)
     (hL : Γ ⊢[PRAAx] le (M * m) L) :
-    Γ ⊢[PRAAx] le (Lw wt m (pairT M (fact L)) + S M (fact L)) (S (M * m) (fact L)) := by
-  have i := inst (Γ := Γ) main₀ (![m, m, M, L] : Fin 4 → PTm n)
-  simp at i
-  have I : Γ ⊢[PRAAx] J m M L m := Prf.impE i (.andI hm (.andI hM hL))
-  have terms := trace_end_readback M (fact L) hm
-  ipra_le sl I with natEq terms.andE₂ - natEq terms.andE₁
+    Γ ⊢[PRAAx] le (Lw wt m (pairT M (fact L)) + S M (fact L)) (S (M * m) (fact L)) :=
+  (harmonic_lw_bounds hm hM hL).andE₁
 
 /-! ## `con:global`: Chebyshev's bound -/
 

@@ -8,8 +8,7 @@ inequality `sb:mertens-bound` (`|∑_{n≤x} Λ(n)/n − log x| ≤ 6`), lower h
 `HarmonicMertens.mertens_upper` this closes `sb:mertens-bound` for the packet's rational logarithm
 `λ_M(a) = H_{Ma} − H_M` (common denominator `F = L!`), the input of `sb:signed-integral`/`con:signed`.
 
-* `lw_lower`: `λ_M(m) ≤ L_w(m) + m/M` — one QF induction along the least-prime-factor trace with the
-  invariant `S(Mm) + L_w(x_i) ≤ S(M x_i) + L_w(m) + i⌊F/M⌋` (each prime step is `HarmonicMertens.subadd`);
+* `lw_lower`: `λ_M(m) ≤ L_w(m) + m/M` from `HarmonicChebyshev.harmonic_lw_bounds`;
 * `delta_le`: `n (λ_M(n+1) − λ_M(n)) ≤ 1`, from `LogElementary.log_upper` after cancelling `M`;
 * `fact_lower`: `n λ_M(n) ≤ L_w(n!) + n + n²/M`, one QF induction on `n` (`L_w((n+1)!) = L_w(n!) + L_w(n+1)`);
 * `mertens_lower`: `N! S(MN) ≤ ∑_{d≤N} Λ_w(d)⌊N!/d⌋ + N! (S(M) + F + N⌊F/M⌋)`, i.e.
@@ -22,11 +21,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertensLower
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.LogElementary (log_upper_scaled)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev
-  (S_mono wt Hy trace_readback_congr trace_stationary trace_factor_readback trace_end_readback)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertens (subadd le_scale)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt harmonic_lw_bounds)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertens (le_scale)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLambda (Sw harmonic_sandwich)
-open LeanProofs.IPRA.AnalyticNumberTheory.FactorTrace (trT tr_zero lpf_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lw)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (lw_fact_succ)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -37,46 +34,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## `λ_M(m) ≤ L_w(m) + m/M` along the trace -/
 
-/-- The invariant `S(Mm) + L_w(x_i) ≤ S(M x_i) + L_w(m) + i ⌊F/M⌋`. -/
-abbrev K (m M L i : PTm n) : Fm PTm n :=
-  le (S (M * m) (fact L) + Lw wt (trT i m) (pairT M (fact L)))
-    (S (M * trT i m) (fact L) + Lw wt m (pairT M (fact L)) + i * quo (fact L) M)
-
-theorem k_zero (m M L : PTm n) : Γ ⊢[PRAAx] K m M L zero := by
-  have terms := trace_readback_congr M (fact L) (tr_zero (Γ := Γ) m)
-  ipra_le 0 with natEq terms.andE₂ - natEq terms.andE₁
-
-theorem k_step {m M L i : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hM : Γ ⊢[PRAAx] le one M)
-    (hL : Γ ⊢[PRAAx] le (M * m) L) (ih : Γ ⊢[PRAAx] K m M L i) : Γ ⊢[PRAAx] K m M L (succ i) := by
-  refine .orE (lt_or_le one (trT i m)) ?_ ?_
-  · let Δ := lt one (trT i m) :: Γ
-    have hx : Δ ⊢[PRAAx] le two (trT i m) := Prf.hyp0
-    have factor := trace_factor_readback (Γ := Δ) i hm.wk hL.wk hx
-    have bound := subadd (pos_of_lt_zero (Γ := Δ) hM.wk) (lpf_pos _) factor.andE₁ factor.andE₂.andE₁
-    have terms := factor.andE₂.andE₂
-    ipra_le sl ih.wk + sl bound with natEq terms.andE₂.andE₁ - natEq terms.andE₁ - natEq terms.andE₂.andE₂
-  · have terms := trace_readback_congr M (fact L) (trace_stationary i hm.wk Prf.hyp0)
-    ipra_le sl ih.wk + 𝔞 (quo (fact L) M) with natEq terms.andE₂ - natEq terms.andE₁
-
-/-- Variables: `0 = i`, `1 = m`, `2 = M`, `3 = L`. -/
-private abbrev lowF : Fm PTm 4 := Hy (var 1) (var 2) (var 3) ⟶ K (var 1) (var 2) (var 3) (var 0)
-
-private theorem low₀ : ([] : List (Fm PTm 4)) ⊢[PRAAx] lowF := by
-  ipra_ind (⟨⟨le_QF _ _, le_QF _ _, le_QF _ _⟩, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT]
-  · exact .impI (k_zero _ _ _)
-  · refine .impI ?_
-    have h := (Prf.hyp0 : (Hy (var 1) (var 2) (var 3) :: [lowF]) ⊢[PRAAx] Hy (var 1) (var 2) (var 3))
-    exact k_step (Prf.andE₁ h) (Prf.andE₁ (Prf.andE₂ h)) (Prf.andE₂ (Prf.andE₂ h)) (Prf.impE Prf.hyp1 Prf.hyp0)
-
 /-- `λ_M(m) ≤ L_w(m) + m/M`: `S(Mm) ≤ S(M) + L_w(m) + m ⌊F/M⌋` for `1 ≤ m`, `1 ≤ M`, `Mm ≤ L`. -/
 theorem lw_lower {m M L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hM : Γ ⊢[PRAAx] le one M)
     (hL : Γ ⊢[PRAAx] le (M * m) L) :
-    Γ ⊢[PRAAx] le (S (M * m) (fact L)) (S M (fact L) + Lw wt m (pairT M (fact L)) + m * quo (fact L) M) := by
-  have i := inst (Γ := Γ) low₀ (![m, m, M, L] : Fin 4 → PTm n)
-  simp at i
-  have I : Γ ⊢[PRAAx] K m M L m := Prf.impE i (.andI hm (.andI hM hL))
-  have terms := trace_end_readback M (fact L) hm
-  ipra_le sl I with natEq terms.andE₁ - natEq terms.andE₂
+    Γ ⊢[PRAAx] le (S (M * m) (fact L)) (S M (fact L) + Lw wt m (pairT M (fact L)) + m * quo (fact L) M) :=
+  (harmonic_lw_bounds hm hM hL).andE₂
 
 /-! ## The increments and the factorial -/
 
