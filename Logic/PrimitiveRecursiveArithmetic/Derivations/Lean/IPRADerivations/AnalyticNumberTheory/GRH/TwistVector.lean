@@ -102,14 +102,8 @@ abbrev twSerMB (W χp χm : PTm 2) : PTm 2 :=
 theorem inst2_twWB (W κ : PTm 2) (m z : PTm k) :
     inst2 (twWB W κ) m z = inst2 W m (fstT z) * inst2 κ (rem m (fstT (sndT z))) (sndT (sndT z)) := by
   have e : inst2 (twWB W κ) m z = inst2 (rccFstB W) m z * inst2 (rccSndB (liftB κ)) m z := by
-    first
-    | (simp only [twWB, inst2, PTm.subst_mul]; done)
-    | (simp [twWB, inst2]; done)
-  rw [e]
-  first
-  | (rw [inst2_rccFstB, inst2_rccSndB, inst2_liftB]; done)
-  | (simp only [inst2_rccFstB, inst2_rccSndB, inst2_liftB]; done)
-  | (rw [inst2_rccFstB, inst2_rccSndB, inst2_liftB])
+    simp only [twWB, inst2, PTm.subst_mul]
+  rw [e, inst2_rccFstB, inst2_rccSndB, inst2_liftB]
 
 /-- `twWB W κ` at `⟨y, ⟨d, d⟩⟩` reads `W(m, y) · κ(m mod d, d)`. -/
 theorem tw_w_read (W κ : PTm 2) (m y d : PTm k) :
@@ -148,11 +142,7 @@ theorem tw_serP_at (W χp χm : PTm 2) (n Q y d t : PTm k) :
       (eqb (gcd (succ n) Q) (succ zero) * inst2 W (succ n) y) *
         (inst2 quadP (rem (succ n) d) d * inst2 χp (rem (succ n) Q) t +
           inst2 quadM (rem (succ n) d) d * inst2 χm (rem (succ n) Q) t) := by
-  have e0 : inst2 (twSerPB W χp χm) n (twSerPar Q y d t) =
-      inst2 (tabSerB (twWB W quadP) χp) n (pairT Q (pairT (pairT y (pairT d d)) t)) +
-        inst2 (tabSerB (twWB W quadM) χm) n (pairT Q (pairT (pairT y (pairT d d)) t)) :=
-    inst2_addBody _ _ _ _
-  rw [e0]
+  rw [twSerPB, inst2_addBody]
   exact (congrAdd (tw_ser_term W quadP χp n Q y d t) (tw_ser_term W quadM χm n Q y d t)).eqTrans
     (tw_ring_ser _ _ _ _ _ _)
 
@@ -162,14 +152,8 @@ theorem tw_serM_at (W χp χm : PTm 2) (n Q y d t : PTm k) :
     Γ ⊢[PRAAx] inst2 (twSerMB W χp χm) n (twSerPar Q y d t) ≐
       (eqb (gcd (succ n) Q) (succ zero) * inst2 W (succ n) y) *
         (inst2 quadP (rem (succ n) d) d * inst2 χm (rem (succ n) Q) t +
-          inst2 quadM (rem (succ n) d) d * inst2 χp (rem (succ n) Q) t) := by
-  have e0 : inst2 (twSerMB W χp χm) n (twSerPar Q y d t) =
-      inst2 (tabSerB (twWB W quadP) χm) n (pairT Q (pairT (pairT y (pairT d d)) t)) +
-        inst2 (tabSerB (twWB W quadM) χp) n (pairT Q (pairT (pairT y (pairT d d)) t)) :=
-    inst2_addBody _ _ _ _
-  rw [e0]
-  exact (congrAdd (tw_ser_term W quadP χm n Q y d t) (tw_ser_term W quadM χp n Q y d t)).eqTrans
-    (tw_ring_ser _ _ _ _ _ _)
+          inst2 quadM (rem (succ n) d) d * inst2 χp (rem (succ n) Q) t) :=
+  tw_serP_at W χm χp n Q y d t
 
 /-! ## Target 1: the evaluations of the signed twisted vector -/
 
@@ -177,47 +161,19 @@ theorem tw_serM_at (W χp χm : PTm 2) (n Q y d t : PTm k) :
 theorem tw_eval_pos (W χp χm : PTm 2) {N Q y d t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) Q) :
     Γ ⊢[PRAAx] evP (twTabPB W) (twTabMB W) χp χm Q (twPar N Q y d) t ≐
       ap2 (sumF (twSerPB W χp χm)) N (twSerPar Q y d t) := by
-  have h1 : Γ ⊢[PRAAx] evP (twTabPB W) (twTabMB W) χp χm Q (twPar N Q y d) t ≐
-      ap2 (sumF (gaEvB (tabB (twWB W quadP)) χp)) Q (pairT (tabPar N Q (pairT y (pairT d d))) t) +
-        ap2 (sumF (gaEvB (tabB (twWB W quadM)) χm)) Q (pairT (tabPar N Q (pairT y (pairT d d))) t) :=
-    sum_add (gaEvB (tabB (twWB W quadP)) χp) (gaEvB (tabB (twWB W quadM)) χm) Q
-      (pairT (tabPar N Q (pairT y (pairT d d))) t)
-  have h2 : Γ ⊢[PRAAx]
-      ap2 (sumF (gaEvB (tabB (twWB W quadP)) χp)) Q (pairT (tabPar N Q (pairT y (pairT d d))) t) +
-        ap2 (sumF (gaEvB (tabB (twWB W quadM)) χm)) Q (pairT (tabPar N Q (pairT y (pairT d d))) t) ≐
-      ap2 (sumF (tabSerB (twWB W quadP) χp)) N (pairT Q (pairT (pairT y (pairT d d)) t)) +
-        ap2 (sumF (tabSerB (twWB W quadM) χm)) N (pairT Q (pairT (pairT y (pairT d d)) t)) :=
-    congrAdd (tab_weighted (twWB W quadP) χp (N := N) (y := pairT y (pairT d d)) (t := t) hq)
-      (tab_weighted (twWB W quadM) χm (N := N) (y := pairT y (pairT d d)) (t := t) hq)
-  have h3 : Γ ⊢[PRAAx] ap2 (sumF (twSerPB W χp χm)) N (twSerPar Q y d t) ≐
-      ap2 (sumF (tabSerB (twWB W quadP) χp)) N (pairT Q (pairT (pairT y (pairT d d)) t)) +
-        ap2 (sumF (tabSerB (twWB W quadM) χm)) N (pairT Q (pairT (pairT y (pairT d d)) t)) :=
-    sum_add (tabSerB (twWB W quadP) χp) (tabSerB (twWB W quadM) χm) N
-      (pairT Q (pairT (pairT y (pairT d d)) t))
-  exact h1.eqTrans (h2.eqTrans h3.eqSymm)
+  let wp := twWB W quadP
+  let wm := twWB W quadM
+  let weightParam := pairT y (pairT d d)
+  exact (sum_add (gaEvB (tabB wp) χp) (gaEvB (tabB wm) χm) Q (pairT (twPar N Q y d) t)).eqTrans
+    ((congrAdd (tab_weighted wp χp (N := N) (y := weightParam) (t := t) hq)
+      (tab_weighted wm χm (N := N) (y := weightParam) (t := t) hq)).eqTrans
+      (sum_add (tabSerB wp χp) (tabSerB wm χm) N (twSerPar Q y d t)).eqSymm)
 
 /-- Target 1, negative part: `evM (U⁺, U⁻) = Σ_{n<N} twSerMB(n)` for `Q ≥ 1`. -/
 theorem tw_eval_neg (W χp χm : PTm 2) {N Q y d t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) Q) :
     Γ ⊢[PRAAx] evM (twTabPB W) (twTabMB W) χp χm Q (twPar N Q y d) t ≐
-      ap2 (sumF (twSerMB W χp χm)) N (twSerPar Q y d t) := by
-  have h1 : Γ ⊢[PRAAx] evM (twTabPB W) (twTabMB W) χp χm Q (twPar N Q y d) t ≐
-      ap2 (sumF (gaEvB (tabB (twWB W quadP)) χm)) Q (pairT (tabPar N Q (pairT y (pairT d d))) t) +
-        ap2 (sumF (gaEvB (tabB (twWB W quadM)) χp)) Q (pairT (tabPar N Q (pairT y (pairT d d))) t) :=
-    sum_add (gaEvB (tabB (twWB W quadP)) χm) (gaEvB (tabB (twWB W quadM)) χp) Q
-      (pairT (tabPar N Q (pairT y (pairT d d))) t)
-  have h2 : Γ ⊢[PRAAx]
-      ap2 (sumF (gaEvB (tabB (twWB W quadP)) χm)) Q (pairT (tabPar N Q (pairT y (pairT d d))) t) +
-        ap2 (sumF (gaEvB (tabB (twWB W quadM)) χp)) Q (pairT (tabPar N Q (pairT y (pairT d d))) t) ≐
-      ap2 (sumF (tabSerB (twWB W quadP) χm)) N (pairT Q (pairT (pairT y (pairT d d)) t)) +
-        ap2 (sumF (tabSerB (twWB W quadM) χp)) N (pairT Q (pairT (pairT y (pairT d d)) t)) :=
-    congrAdd (tab_weighted (twWB W quadP) χm (N := N) (y := pairT y (pairT d d)) (t := t) hq)
-      (tab_weighted (twWB W quadM) χp (N := N) (y := pairT y (pairT d d)) (t := t) hq)
-  have h3 : Γ ⊢[PRAAx] ap2 (sumF (twSerMB W χp χm)) N (twSerPar Q y d t) ≐
-      ap2 (sumF (tabSerB (twWB W quadP) χm)) N (pairT Q (pairT (pairT y (pairT d d)) t)) +
-        ap2 (sumF (tabSerB (twWB W quadM) χp)) N (pairT Q (pairT (pairT y (pairT d d)) t)) :=
-    sum_add (tabSerB (twWB W quadP) χm) (tabSerB (twWB W quadM) χp) N
-      (pairT Q (pairT (pairT y (pairT d d)) t))
-  exact h1.eqTrans (h2.eqTrans h3.eqSymm)
+      ap2 (sumF (twSerMB W χp χm)) N (twSerPar Q y d t) :=
+  tw_eval_pos W χm χp hq
 
 /-- Target 1, both parts as one formula. -/
 theorem tw_eval (W χp χm : PTm 2) {N Q y d t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) Q) :
@@ -232,36 +188,18 @@ theorem tw_eval (W χp χm : PTm 2) {N Q y d t : PTm k} (hq : Γ ⊢[PRAAx] le (
 /-- At the principal character (`χ⁺ = S`, `χ⁻ = 0`, `t = Q`), `evP (U⁺, U⁻) = Σ_{c<Q} U⁺(c)`. -/
 theorem tw_eval_principal_pos_tab (W : PTm 2) {N Q y d : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) Q) :
     Γ ⊢[PRAAx] evP (twTabPB W) (twTabMB W) gaUnitB (zero : PTm 2) Q (twPar N Q y d) Q ≐
-      ap2 (sumF (twTabPB W)) Q (twPar N Q y d) := by
-  have h1 : Γ ⊢[PRAAx] evP (twTabPB W) (twTabMB W) gaUnitB (zero : PTm 2) Q (twPar N Q y d) Q ≐
-      ap2 (sumF (gaEvB (tabB (twWB W quadP)) gaUnitB)) Q (pairT (twPar N Q y d) Q) +
-        ap2 (sumF (gaEvB (tabB (twWB W quadM)) (zero : PTm 2))) Q (pairT (twPar N Q y d) Q) :=
-    sum_add (gaEvB (tabB (twWB W quadP)) gaUnitB) (gaEvB (tabB (twWB W quadM)) (zero : PTm 2)) Q
-      (pairT (twPar N Q y d) Q)
-  have hT : Γ ⊢[PRAAx] ap2 (sumF (gaEvB (tabB (twWB W quadP)) gaUnitB)) Q (pairT (twPar N Q y d) Q) ≐
-      ap2 (sumF (tabB (twWB W quadP))) Q (twPar N Q y d) :=
-    et_tab_unit_mass (twWB W quadP) (N := N) (y := pairT y (pairT d d)) hq
-  have h0 : Γ ⊢[PRAAx]
-      ap2 (sumF (gaEvB (tabB (twWB W quadM)) (zero : PTm 2))) Q (pairT (twPar N Q y d) Q) ≐ zero :=
-    et_zero_weight (tabB (twWB W quadM)) Q (twPar N Q y d) Q
-  exact h1.eqTrans ((congrAdd hT h0).eqTrans (add_zero _))
+      ap2 (sumF (twTabPB W)) Q (twPar N Q y d) :=
+  (sum_add (gaEvB (twTabPB W) gaUnitB) (gaEvB (twTabMB W) zero) Q (pairT (twPar N Q y d) Q)).eqTrans
+    ((add_eq_of_right_zero (et_zero_weight (twTabMB W) Q (twPar N Q y d) Q)).eqTrans
+      (et_tab_unit_mass (twWB W quadP) (N := N) (y := pairT y (pairT d d)) hq))
 
 /-- At the principal character, `evM (U⁺, U⁻) = Σ_{c<Q} U⁻(c)`. -/
 theorem tw_eval_principal_neg_tab (W : PTm 2) {N Q y d : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) Q) :
     Γ ⊢[PRAAx] evM (twTabPB W) (twTabMB W) gaUnitB (zero : PTm 2) Q (twPar N Q y d) Q ≐
-      ap2 (sumF (twTabMB W)) Q (twPar N Q y d) := by
-  have h1 : Γ ⊢[PRAAx] evM (twTabPB W) (twTabMB W) gaUnitB (zero : PTm 2) Q (twPar N Q y d) Q ≐
-      ap2 (sumF (gaEvB (tabB (twWB W quadP)) (zero : PTm 2))) Q (pairT (twPar N Q y d) Q) +
-        ap2 (sumF (gaEvB (tabB (twWB W quadM)) gaUnitB)) Q (pairT (twPar N Q y d) Q) :=
-    sum_add (gaEvB (tabB (twWB W quadP)) (zero : PTm 2)) (gaEvB (tabB (twWB W quadM)) gaUnitB) Q
-      (pairT (twPar N Q y d) Q)
-  have h0 : Γ ⊢[PRAAx]
-      ap2 (sumF (gaEvB (tabB (twWB W quadP)) (zero : PTm 2))) Q (pairT (twPar N Q y d) Q) ≐ zero :=
-    et_zero_weight (tabB (twWB W quadP)) Q (twPar N Q y d) Q
-  have hT : Γ ⊢[PRAAx] ap2 (sumF (gaEvB (tabB (twWB W quadM)) gaUnitB)) Q (pairT (twPar N Q y d) Q) ≐
-      ap2 (sumF (tabB (twWB W quadM))) Q (twPar N Q y d) :=
-    et_tab_unit_mass (twWB W quadM) (N := N) (y := pairT y (pairT d d)) hq
-  exact h1.eqTrans ((congrAdd h0 hT).eqTrans (zero_add _))
+      ap2 (sumF (twTabMB W)) Q (twPar N Q y d) :=
+  (sum_add (gaEvB (twTabPB W) zero) (gaEvB (twTabMB W) gaUnitB) Q (pairT (twPar N Q y d) Q)).eqTrans
+    ((add_eq_of_left_zero (et_zero_weight (twTabPB W) Q (twPar N Q y d) Q)).eqTrans
+      (et_tab_unit_mass (twWB W quadM) (N := N) (y := pairT y (pairT d d)) hq))
 
 /-- Target 2, positive part: at the principal character,
 `evP (U⁺, U⁻) = Σ_{n<N} [gcd(n+1, Q) = 1] W(n+1, y) κ⁺(n+1)` (summands `tw_mass_at`). -/
@@ -298,66 +236,47 @@ theorem tw_prin_rem (m : PTm k) {Q : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) Q
 /-- The lifted principal negative part vanishes. -/
 theorem tw_prinM_lift (c Q : PTm k) : Γ ⊢[PRAAx] inst2 (liftB prinM) c (pairT Q Q) ≐ zero := by
   refine (rcc_lift_read prinM c Q Q).eqTrans ?_
-  first
-  | (rw [inst2_prinM]; exact .eqRefl _)
-  | (rw [inst2_prinM])
+  rw [inst2_prinM]
+  exact .eqRefl _
 
 /-- `quadTwistP(c) = quadP(c mod d, d) · prinP(c mod Q, Q)`. -/
 theorem tw_twistP_at (c d Q : PTm k) :
-    Γ ⊢[PRAAx] inst2 quadTwistP c (quadTwistPar d Q) ≐ inst2 quadP (rem c d) d * inst2 prinP (rem c Q) Q := by
-  have r : Γ ⊢[PRAAx] inst2 quadTwistP c (quadTwistPar d Q) ≐
-      inst2 (liftB quadP) c (pairT d d) * inst2 (liftB prinP) c (pairT Q Q) +
-        inst2 (liftB quadM) c (pairT d d) * inst2 (liftB prinM) c (pairT Q Q) :=
-    rcc_readP (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM) c (pairT d d) (pairT Q Q)
-  have e : Γ ⊢[PRAAx] inst2 (liftB quadP) c (pairT d d) * inst2 (liftB prinP) c (pairT Q Q) +
-        inst2 (liftB quadM) c (pairT d d) * inst2 (liftB prinM) c (pairT Q Q) ≐
-      inst2 quadP (rem c d) d * inst2 prinP (rem c Q) Q :=
-    (congrAdd (congrMul (rcc_lift_read quadP c d d) (rcc_lift_read prinP c Q Q))
-      (mul_eq_zero_of_right (tw_prinM_lift c Q))).eqTrans (add_zero _)
-  exact r.eqTrans e
+    Γ ⊢[PRAAx] inst2 quadTwistP c (quadTwistPar d Q) ≐ inst2 quadP (rem c d) d * inst2 prinP (rem c Q) Q :=
+  (rcc_readP (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM) c (pairT d d) (pairT Q Q)).eqTrans
+    ((add_eq_of_right_zero (mul_eq_zero_of_right (tw_prinM_lift c Q))).eqTrans
+      (congrMul (rcc_lift_read quadP c d d) (rcc_lift_read prinP c Q Q)))
 
 /-- `quadTwistM(c) = quadM(c mod d, d) · prinP(c mod Q, Q)`. -/
 theorem tw_twistM_at (c d Q : PTm k) :
-    Γ ⊢[PRAAx] inst2 quadTwistM c (quadTwistPar d Q) ≐ inst2 quadM (rem c d) d * inst2 prinP (rem c Q) Q := by
-  have r : Γ ⊢[PRAAx] inst2 quadTwistM c (quadTwistPar d Q) ≐
-      inst2 (liftB quadP) c (pairT d d) * inst2 (liftB prinM) c (pairT Q Q) +
-        inst2 (liftB quadM) c (pairT d d) * inst2 (liftB prinP) c (pairT Q Q) :=
-    rcc_readM (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM) c (pairT d d) (pairT Q Q)
-  have e : Γ ⊢[PRAAx] inst2 (liftB quadP) c (pairT d d) * inst2 (liftB prinM) c (pairT Q Q) +
-        inst2 (liftB quadM) c (pairT d d) * inst2 (liftB prinP) c (pairT Q Q) ≐
-      inst2 quadM (rem c d) d * inst2 prinP (rem c Q) Q :=
-    (congrAdd (mul_eq_zero_of_right (tw_prinM_lift c Q))
-      (congrMul (rcc_lift_read quadM c d d) (rcc_lift_read prinP c Q Q))).eqTrans (zero_add _)
-  exact r.eqTrans e
+    Γ ⊢[PRAAx] inst2 quadTwistM c (quadTwistPar d Q) ≐ inst2 quadM (rem c d) d * inst2 prinP (rem c Q) Q :=
+  (rcc_readM (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM) c (pairT d d) (pairT Q Q)).eqTrans
+    ((add_eq_of_left_zero (mul_eq_zero_of_right (tw_prinM_lift c Q))).eqTrans
+      (congrMul (rcc_lift_read quadM c d d) (rcc_lift_read prinP c Q Q)))
 
 theorem tw_ring_swap (G V A : PTm k) : Γ ⊢[PRAAx] G * (V * A) ≐ V * (A * G) := by ipra_ring
+
+private theorem tw_series_twist_at (W κ : PTm 2) (n : PTm k) {Q V : PTm k} (y d : PTm k)
+    (hq : Γ ⊢[PRAAx] le (succ zero) Q)
+    (h : Γ ⊢[PRAAx] V ≐ inst2 κ (rem (succ n) d) d * inst2 prinP (rem (succ n) Q) Q) :
+    Γ ⊢[PRAAx] inst2 (tabMassB (twWB W κ)) n (pairT Q (pairT y (pairT d d))) ≐
+      inst2 W (succ n) y * V :=
+  (tw_mass_at W κ n Q y d).eqTrans ((tw_ring_swap _ _ _).eqTrans
+    (congrMul (.eqRefl _) (h.eqTrans (congrMul (.eqRefl _) (tw_prin_rem (succ n) hq)))).eqSymm)
 
 /-- Target 3, positive part: the principal summand
 `[gcd(n+1, Q) = 1] W(n+1, y) quadP((n+1) mod d, d)` is `W(n+1, y) · quadTwistP(n+1)` for `Q ≥ 1`. -/
 theorem tw_series_twistP (W : PTm 2) (n : PTm k) {Q : PTm k} (y d : PTm k)
     (hq : Γ ⊢[PRAAx] le (succ zero) Q) :
     Γ ⊢[PRAAx] inst2 (tabMassB (twWB W quadP)) n (pairT Q (pairT y (pairT d d))) ≐
-      inst2 W (succ n) y * inst2 quadTwistP (succ n) (quadTwistPar d Q) := by
-  have l : Γ ⊢[PRAAx] inst2 (tabMassB (twWB W quadP)) n (pairT Q (pairT y (pairT d d))) ≐
-      eqb (gcd (succ n) Q) (succ zero) * (inst2 W (succ n) y * inst2 quadP (rem (succ n) d) d) :=
-    tw_mass_at W quadP n Q y d
-  have r : Γ ⊢[PRAAx] inst2 W (succ n) y * inst2 quadTwistP (succ n) (quadTwistPar d Q) ≐
-      inst2 W (succ n) y * (inst2 quadP (rem (succ n) d) d * eqb (gcd (succ n) Q) (succ zero)) :=
-    congrMul (.eqRefl _) ((tw_twistP_at (succ n) d Q).eqTrans (congrMul (.eqRefl _) (tw_prin_rem (succ n) hq)))
-  exact l.eqTrans ((tw_ring_swap _ _ _).eqTrans r.eqSymm)
+      inst2 W (succ n) y * inst2 quadTwistP (succ n) (quadTwistPar d Q) :=
+  tw_series_twist_at W quadP n y d hq (tw_twistP_at (succ n) d Q)
 
 /-- Target 3, negative part: the principal summand
 `[gcd(n+1, Q) = 1] W(n+1, y) quadM((n+1) mod d, d)` is `W(n+1, y) · quadTwistM(n+1)` for `Q ≥ 1`. -/
 theorem tw_series_twistM (W : PTm 2) (n : PTm k) {Q : PTm k} (y d : PTm k)
     (hq : Γ ⊢[PRAAx] le (succ zero) Q) :
     Γ ⊢[PRAAx] inst2 (tabMassB (twWB W quadM)) n (pairT Q (pairT y (pairT d d))) ≐
-      inst2 W (succ n) y * inst2 quadTwistM (succ n) (quadTwistPar d Q) := by
-  have l : Γ ⊢[PRAAx] inst2 (tabMassB (twWB W quadM)) n (pairT Q (pairT y (pairT d d))) ≐
-      eqb (gcd (succ n) Q) (succ zero) * (inst2 W (succ n) y * inst2 quadM (rem (succ n) d) d) :=
-    tw_mass_at W quadM n Q y d
-  have r : Γ ⊢[PRAAx] inst2 W (succ n) y * inst2 quadTwistM (succ n) (quadTwistPar d Q) ≐
-      inst2 W (succ n) y * (inst2 quadM (rem (succ n) d) d * eqb (gcd (succ n) Q) (succ zero)) :=
-    congrMul (.eqRefl _) ((tw_twistM_at (succ n) d Q).eqTrans (congrMul (.eqRefl _) (tw_prin_rem (succ n) hq)))
-  exact l.eqTrans ((tw_ring_swap _ _ _).eqTrans r.eqSymm)
+      inst2 W (succ n) y * inst2 quadTwistM (succ n) (quadTwistPar d Q) :=
+  tw_series_twist_at W quadM n y d hq (tw_twistM_at (succ n) d Q)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

@@ -79,10 +79,7 @@ def gaSubScPB (xm : PTm 2) : PTm 2 :=
 theorem inst2_gaSubScPB (xm : PTm 2) (i z : PTm k) :
     inst2 (gaSubScPB xm) i z =
       inst2 (Foundations.EigenvalueBound.mB gaIdB) i (fstT z) + inst2 xm i (sndT z) := by
-  rw [show inst2 (gaSubScPB xm) i z =
-      inst2 (FactorialLambda.fB (Foundations.EigenvalueBound.mB gaIdB)) i z + inst2 (FactorialLambda.sB xm) i z from
-    inst2_addBody (FactorialLambda.fB (Foundations.EigenvalueBound.mB gaIdB)) (FactorialLambda.sB xm) i z,
-    FactorialLambda.inst2_fB, FactorialLambda.inst2_sB]
+  rw [gaSubScPB, inst2_addBody, FactorialLambda.inst2_fB, FactorialLambda.inst2_sB]
 
 /-- `(c · e − X)⁺(i) = c · e(i) + X⁻(i)` at `⟨⟨c, q⟩, w⟩`. -/
 theorem ga_subsc_pos_at (xm : PTm 2) (i c q w : PTm k) :
@@ -105,61 +102,45 @@ theorem gct_subsc_term (xp xm P Q : PTm 2) (i c q w t : PTm k) :
         (pairT (pairT (pairT c q) w) t) ≐
       inst2 (Foundations.EigenvalueBound.mB (gaEvB gaIdB P)) i (pairT c (pairT q t)) +
         inst2 (addBody (gaEvB xp Q) (gaEvB xm P)) i (pairT w t) := by
-  rw [inst2_addBody (gaEvB (gaSubScPB xm) P) (gaEvB (gaSubNB xp) Q),
-    inst2_addBody (gaEvB xp Q) (gaEvB xm P)]
-  have hL : Γ ⊢[PRAAx] inst2 (gaEvB (gaSubScPB xm) P) i (pairT (pairT (pairT c q) w) t) +
-        inst2 (gaEvB (gaSubNB xp) Q) i (pairT (pairT (pairT c q) w) t) ≐
-      (c * inst2 gaIdB i q + inst2 xm i w) * inst2 P i t + inst2 xp i w * inst2 Q i t :=
-    congrAdd
-      ((gev_ev_at (gaSubScPB xm) P i (pairT (pairT c q) w) t).eqTrans
-        (congrMul (ga_subsc_pos_at xm i c q w) (.eqRefl _)))
-      ((gev_ev_at (gaSubNB xp) Q i (pairT (pairT c q) w) t).eqTrans
-        (congrMul (ga_sub_neg_at xp i (pairT c q) w) (.eqRefl _)))
-  have hR : Γ ⊢[PRAAx] inst2 (Foundations.EigenvalueBound.mB (gaEvB gaIdB P)) i (pairT c (pairT q t)) +
-        (inst2 (gaEvB xp Q) i (pairT w t) + inst2 (gaEvB xm P) i (pairT w t)) ≐
-      c * (inst2 gaIdB i q * inst2 P i t) + (inst2 xp i w * inst2 Q i t + inst2 xm i w * inst2 P i t) :=
-    congrAdd
-      ((Foundations.EigenvalueBound.mB_at (gaEvB gaIdB P) i c (pairT q t)).eqTrans
-        (congrMul (.eqRefl _) (gev_ev_at gaIdB P i q t)))
-      (congrAdd (gev_ev_at xp Q i w t) (gev_ev_at xm P i w t))
-  exact hL.eqTrans ((gct_ring_sub c (inst2 gaIdB i q) (inst2 xm i w) (inst2 P i t) (inst2 xp i w)
-    (inst2 Q i t)).eqTrans hR.eqSymm)
+  rw [inst2_addBody, inst2_addBody]
+  have hL := congrAdd (Γ := Γ)
+    ((gev_ev_at (gaSubScPB xm) P i (pairT (pairT c q) w) t).eqTrans
+      (congrMul (ga_subsc_pos_at xm i c q w) (.eqRefl _)))
+    ((gev_ev_at (gaSubNB xp) Q i (pairT (pairT c q) w) t).eqTrans
+      (congrMul (ga_sub_neg_at xp i (pairT c q) w) (.eqRefl _)))
+  have hR := congrAdd (Γ := Γ)
+    ((Foundations.EigenvalueBound.mB_at (gaEvB gaIdB P) i c (pairT q t)).eqTrans
+      (congrMul (.eqRefl _) (gev_ev_at gaIdB P i q t)))
+    (congrAdd (gev_ev_at xp Q i w t) (gev_ev_at xm P i w t))
+  exact hL.eqTrans ((gct_ring_sub _ _ _ _ _ _).eqTrans hR.eqSymm)
+
+private theorem ga_eval_subsc (xp xm χp χm : PTm 2) {c q w t K : PTm k}
+    (hq : Γ ⊢[PRAAx] le (succ zero) q)
+    (hunit : Γ ⊢[PRAAx] inst2 χp (rem (succ zero) q) t ≐ K) :
+    Γ ⊢[PRAAx] evP (gaSubScPB xm) (gaSubNB xp) χp χm q (pairT (pairT c q) w) t ≐
+      c * K + evM xp xm χp χm q w t := by
+  let unitBody := gaEvB gaIdB χp
+  refine (FactorialLambda.sum_add2 (Foundations.EigenvalueBound.mB unitBody) (gaEvMB xp xm χp χm)
+    (gaEvPB (gaSubScPB xm) (gaSubNB xp) χp χm)
+    (x := pairT c (pairT q t)) (x' := pairT w t) (.allI (.impI ?_))).eqTrans ?_
+  · simp only [shift_pairT]
+    exact gct_subsc_term xp xm χp χm (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift w) (Syn.shift t)
+  · exact congrAdd
+      ((Foundations.EigenvalueBound.sum_scale unitBody q c (pairT q t)).eqTrans
+        (congrMul (.eqRefl c) (gev_unit_mass χp hq hunit))) (.eqRefl _)
 
 /-- Target 2, positive part: `evP(c · e − X) = c + evM X`, for `X = (X⁺, X⁻)` with parameter `w`. -/
 theorem ga_eval_subsc_pos (xp xm χp χm : PTm 2) {c q w t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
     (h1P : Γ ⊢[PRAAx] inst2 χp (rem (succ zero) q) t ≐ succ zero) :
     Γ ⊢[PRAAx] evP (gaSubScPB xm) (gaSubNB xp) χp χm q (pairT (pairT c q) w) t ≐
-      c + evM xp xm χp χm q w t := by
-  have hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      (inst2 (gaEvPB (gaSubScPB xm) (gaSubNB xp) χp χm) (var 0) (Syn.shift (pairT (pairT (pairT c q) w) t)) ≐
-        inst2 (Foundations.EigenvalueBound.mB (gaEvB gaIdB χp)) (var 0) (Syn.shift (pairT c (pairT q t))) +
-          inst2 (gaEvMB xp xm χp χm) (var 0) (Syn.shift (pairT w t)))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT]
-    exact gct_subsc_term xp xm χp χm (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift w) (Syn.shift t)
-  have hs : Γ ⊢[PRAAx] ap2 (sumF (Foundations.EigenvalueBound.mB (gaEvB gaIdB χp))) q (pairT c (pairT q t)) ≐ c :=
-    (Foundations.EigenvalueBound.sum_scale (gaEvB gaIdB χp) q c (pairT q t)).eqTrans
-      ((congrMul (.eqRefl c) (gev_unit_mass χp hq h1P)).eqTrans (Common.mul_one_right c))
-  exact (FactorialLambda.sum_add2 (Foundations.EigenvalueBound.mB (gaEvB gaIdB χp)) (gaEvMB xp xm χp χm)
-    (gaEvPB (gaSubScPB xm) (gaSubNB xp) χp χm) hp).eqTrans (congrAdd hs (.eqRefl _))
+      c + evM xp xm χp χm q w t :=
+  (ga_eval_subsc xp xm χp χm hq h1P).eqTrans (congrAdd (Common.mul_one_right c) (.eqRefl _))
 
 /-- Target 2, negative part: `evM(c · e − X) = evP X`. -/
 theorem ga_eval_subsc_neg (xp xm χp χm : PTm 2) {c q w t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
     (h1M : Γ ⊢[PRAAx] inst2 χm (rem (succ zero) q) t ≐ zero) :
-    Γ ⊢[PRAAx] evM (gaSubScPB xm) (gaSubNB xp) χp χm q (pairT (pairT c q) w) t ≐ evP xp xm χp χm q w t := by
-  have hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      (inst2 (gaEvMB (gaSubScPB xm) (gaSubNB xp) χp χm) (var 0) (Syn.shift (pairT (pairT (pairT c q) w) t)) ≐
-        inst2 (Foundations.EigenvalueBound.mB (gaEvB gaIdB χm)) (var 0) (Syn.shift (pairT c (pairT q t))) +
-          inst2 (gaEvPB xp xm χp χm) (var 0) (Syn.shift (pairT w t)))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT]
-    exact gct_subsc_term xp xm χm χp (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift w) (Syn.shift t)
-  have hs : Γ ⊢[PRAAx] ap2 (sumF (Foundations.EigenvalueBound.mB (gaEvB gaIdB χm))) q (pairT c (pairT q t)) ≐
-      zero :=
-    (Foundations.EigenvalueBound.sum_scale (gaEvB gaIdB χm) q c (pairT q t)).eqTrans
-      ((congrMul (.eqRefl c) (gev_unit_mass χm hq h1M)).eqTrans (mul_zero c))
-  exact (FactorialLambda.sum_add2 (Foundations.EigenvalueBound.mB (gaEvB gaIdB χm)) (gaEvPB xp xm χp χm)
-    (gaEvMB (gaSubScPB xm) (gaSubNB xp) χp χm) hp).eqTrans ((congrAdd hs (.eqRefl _)).eqTrans (zero_add _))
+    Γ ⊢[PRAAx] evM (gaSubScPB xm) (gaSubNB xp) χp χm q (pairT (pairT c q) w) t ≐ evP xp xm χp χm q w t :=
+  (ga_eval_subsc xp xm χm χp hq h1M).eqTrans (add_eq_of_left_zero (mul_zero c))
 
 /-! ## Target 4: the scaled group certificate inequality -/
 
@@ -186,49 +167,20 @@ theorem ga_certificate_scaled (up um vp vm χp χm : PTm 2) (c : PTm k) {q u v t
       (absd (evP up um χp χm q u t) (evM up um χp χm q u t) * gaNorm vp vm q v +
         gaNorm (gaSubScPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) q
           (pairT (pairT c q) (gaPar q u v))) := by
-  have hPm : Γ ⊢[PRAAx] evP (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t ≐
-      evP up um χp χm q u t * evP vp vm χp χm q v t + evM up um χp χm q u t * evM vp vm χp χm q v t :=
-    ga_eval_mul_pos up um vp vm χp χm hq hmP hmM
-  have hMm : Γ ⊢[PRAAx] evM (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t ≐
-      evP up um χp χm q u t * evM vp vm χp χm q v t + evM up um χp χm q u t * evP vp vm χp χm q v t :=
-    ga_eval_mul_neg up um vp vm χp χm hq hmP hmM
-  have hsP : Γ ⊢[PRAAx] evP (gaSubScPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) χp χm q
-        (pairT (pairT c q) (gaPar q u v)) t ≐
-      c + evM (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t :=
-    ga_eval_subsc_pos (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm hq h1P
-  have hsM : Γ ⊢[PRAAx] evM (gaSubScPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) χp χm q
-        (pairT (pairT c q) (gaPar q u v)) t ≐
-      evP (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t :=
-    ga_eval_subsc_neg (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm hq h1M
-  have hnE : Γ ⊢[PRAAx] le
-      (absd (evP (gaSubScPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) χp χm q
-          (pairT (pairT c q) (gaPar q u v)) t)
-        (evM (gaSubScPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) χp χm q
-          (pairT (pairT c q) (gaPar q u v)) t))
-      (gaNorm (gaSubScPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) q
-        (pairT (pairT c q) (gaPar q u v))) :=
-    ga_eval_le_norm (gaSubScPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) χp χm hb
-  have hnV : Γ ⊢[PRAAx] le (absd (evP vp vm χp χm q v t) (evM vp vm χp χm q v t)) (gaNorm vp vm q v) :=
-    ga_eval_le_norm vp vm χp χm hb
-  have hE : Γ ⊢[PRAAx] le
-      (absd (c + evM (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t)
-        (evP (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t))
-      (gaNorm (gaSubScPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) q
-        (pairT (pairT c q) (gaPar q u v))) :=
-    le_congr (ga_absd_congr hsP hsM) (.eqRefl _) hnE
-  have hX : Γ ⊢[PRAAx] le
-      (absd (evP (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t)
-        (evM (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t))
-      (absd (evP up um χp χm q u t) (evM up um χp χm q u t) * absd (evP vp vm χp χm q v t) (evM vp vm χp χm q v t)) :=
-    le_congr (ga_absd_congr hPm hMm).eqSymm (.eqRefl _)
-      (absd_mul_le (evP up um χp χm q u t) (evM up um χp χm q u t) (evP vp vm χp χm q v t) (evM vp vm χp χm q v t))
-  have hUV : Γ ⊢[PRAAx] le
-      (absd (evP up um χp χm q u t) (evM up um χp χm q u t) * absd (evP vp vm χp χm q v t) (evM vp vm χp χm q v t))
-      (absd (evP up um χp χm q u t) (evM up um χp χm q u t) * gaNorm vp vm q v) :=
-    mul_le_mul_left (absd (evP up um χp χm q u t) (evM up um χp χm q u t)) hnV
-  have h1 := gev_c_le (Γ := Γ) c (evP (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t)
-    (evM (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t)
-  exact le_trans h1 (Common.add_le_add (le_trans hX hUV) hE)
+  let xp := gaSPosB up um vp vm
+  let xm := gaSNegB up um vp vm
+  let productParam := gaPar q u v
+  let residualParam := pairT (pairT c q) productParam
+  have hP := ga_eval_subsc_pos xp xm χp χm (c := c) (w := productParam) hq h1P
+  have hM := ga_eval_subsc_neg xp xm χp χm (c := c) (w := productParam) hq h1M
+  have hR := le_congr (ga_absd_congr hP hM) (.eqRefl _)
+    (ga_eval_le_norm (gaSubScPB xm) (gaSubNB xp) χp χm (u := residualParam) hb)
+  have hV := ga_eval_le_norm vp vm χp χm (u := v) hb
+  refine le_trans (gev_c_le c _ _) (Common.add_le_add (le_trans ?_ (mul_le_mul_left _ hV)) hR)
+  refine le_congr
+    (ga_absd_congr (ga_eval_mul_pos up um vp vm χp χm (u := u) (v := v) hq hmP hmM)
+      (ga_eval_mul_neg up um vp vm χp χm (u := u) (v := v) hq hmP hmM)).eqSymm (.eqRefl _) ?_
+  exact absd_mul_le _ _ _ _
 
 /-! ## Target 6: the verifier's statement -/
 
