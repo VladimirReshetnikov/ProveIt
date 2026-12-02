@@ -160,9 +160,9 @@ theorem sp_found {N p x : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hp : 
   have s4 : Γ ⊢[PRAAx] monus (pw p (succ (val p N))) one ≐ pred p * sig (pw p (val p N)) :=
     (congrMonus (sigma_pow hp (val p N)).eqSymm (.eqRefl _)).eqTrans (add_monus _ _)
   have s5 : Γ ⊢[PRAAx] monus p one ≐ pred p := (congrMonus hp1 (.eqRefl _)).eqTrans (monus_succ_one _)
-  ipra_lc 𝔞 (PP F₂ N) * natEq s1 + 𝔞 (sig (pw p (val p N))) * 𝔞 (sig (quo N (pw p (val p N)))) * natEq s2 +
-    𝔞 (sig (pw p (val p N))) * 𝔞 (sig (quo N (pw p (val p N)))) * 𝔞 (PP F₂ (quo N (pw p (val p N)))) * natEq s5 +
-    𝔞 (sig (pw p (val p N))) * 𝔞 (pred p) * natEq ih - 𝔞 (PP G (quo N (pw p (val p N)))) * natEq s4 - natEq s3
+  refine (congrMul (s1.eqTrans (mul_comm _ _)) (s2.eqTrans (congrMul (.eqRefl _) s5))).eqTrans ?_
+  refine (EulerProduct.mul_mul_mul_comm _ _ _ _).eqTrans ?_
+  exact (congrMul ih ((mul_comm _ _).eqTrans s4.eqSymm)).eqTrans s3.eqSymm
 
 /-- The violation vanishes at every `N`, given it below `N`. -/
 theorem sp_step {N x : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF vB) N x ≐ zero) :

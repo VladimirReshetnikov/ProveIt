@@ -207,6 +207,10 @@ theorem eq_of_viol {A B : PTm n} (h : Γ ⊢[PRAAx] monus one (eqb A B) ≐ zero
 theorem viol_of_eq {A B : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) : Γ ⊢[PRAAx] monus one (eqb A B) ≐ zero :=
   Common.eqb_compl_zero_of_eq h
 
+/-- Group the prime-power and cofactor factors in a product of two products. -/
+theorem mul_mul_mul_comm (a b c d : PTm n) : Γ ⊢[PRAAx] (a * b) * (c * d) ≐ (a * c) * (b * d) := by
+  ipra_ring
+
 /-- The step when the prime `p` divides `n`. -/
 theorem eu_found {N p x : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hp : Γ ⊢[PRAAx] prime p)
     (hpN : Γ ⊢[PRAAx] dvd p N) (hV : Γ ⊢[PRAAx] ap2 (sumF euB) N x ≐ zero) :
@@ -236,14 +240,11 @@ theorem eu_found {N p x : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hp : 
   have hφ := Valuation.phi_prime_power_product hp hN
   have k₁ := (congrAp2 (prodF (pB F₁)) (congrSucc hNe) hNe).eqTrans h₁
   have k₂ := (congrAp2 (prodF (pB F₂)) (congrSucc hNe) hNe).eqTrans h₂
-  ipra_lc Groth.ι (Q.mk _ (PP F₁ N)) * natEq hφ +
-    Groth.ι (Q.mk _ (phi (pw p (val p N)))) * Groth.ι (Q.mk _ (phi (quo N (pw p (val p N))))) * natEq k₁ +
-    Groth.ι (Q.mk _ (phi (pw p (val p N)))) * Groth.ι (Q.mk _ p) * natEq ih +
-    Groth.ι (Q.mk _ (quo N (pw p (val p N)))) * Groth.ι (Q.mk _ (PP F₂ (quo N (pw p (val p N))))) * Groth.ι (Q.mk _ p) * natEq t' -
-    Groth.ι (Q.mk _ N) * natEq k₂ -
-    Groth.ι (Q.mk _ (PP F₂ (quo N (pw p (val p N))))) * Groth.ι (Q.mk _ (monus p one)) * natEq hNe +
-    Groth.ι (Q.mk _ (quo N (pw p (val p N)))) * Groth.ι (Q.mk _ (PP F₂ (quo N (pw p (val p N))))) * natEq ps +
-    Groth.ι (Q.mk _ (quo N (pw p (val p N)))) * Groth.ι (Q.mk _ (PP F₂ (quo N (pw p (val p N))))) * Groth.ι (Q.mk _ (pw p (val p N))) * natEq pq
+  have power_factor : Γ ⊢[PRAAx] phi (pw p (val p N)) * p ≐ pw p (val p N) * monus p one := by
+    ipra_lc Groth.ι (Q.mk _ p) * natEq t' + natEq ps + Groth.ι (Q.mk _ (pw p (val p N))) * natEq pq
+  refine (congrMul hφ (k₁.eqTrans (mul_comm _ _))).eqTrans ?_
+  refine (mul_mul_mul_comm _ _ _ _).eqTrans ((congrMul power_factor ih).eqTrans ?_)
+  exact (mul_mul_mul_comm _ _ _ _).eqTrans (congrMul hNe (k₂.eqTrans (mul_comm _ _))).eqSymm
 
 theorem eu_step {N x : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF euB) N x ≐ zero) : Γ ⊢[PRAAx] LHS N ≐ RHS N := by
   refine .orE (zero_or_succ N) ?_ ?_
