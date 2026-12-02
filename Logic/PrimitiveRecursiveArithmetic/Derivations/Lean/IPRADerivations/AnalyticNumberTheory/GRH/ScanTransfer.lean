@@ -40,54 +40,24 @@ variable {k : Nat} {Γ : List (Fm PTm k)}
 
 /-! ## Products of monic words -/
 
+private theorem succ_width_sum (g h : PTm k) :
+    Γ ⊢[PRAAx] succ g + succ h ≐ succ (succ (g + h)) :=
+  (succ_add _ _).eqTrans (congrSucc (add_succ _ _))
+
 /-- The convolution of monic words of degrees `g` and `h` vanishes above `g + h`. -/
 theorem conv_full_high {p g A h B j : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     (hA : Γ ⊢[PRAAx] lt A (pw p g)) (hB : Γ ⊢[PRAAx] lt B (pw p h)) (hj : Γ ⊢[PRAAx] lt (g + h) j) :
-    Γ ⊢[PRAAx] conv p (fullWord p g A) (fullWord p h B) j ≐ zero := by
-  refine sum_zero_of_bounded convB (pack4 p (fullWord p g A) (fullWord p h B) j) (succ j) (.allI ?_)
-  simp only [pack4, shift_pairT, shift_succ'', shf_fullWord]
-  refine .impI ((conv_term _ _ _ _ _).eqTrans ?_)
-  let Δ : List (Fm PTm (k + 1)) := lt (var 0) (succ (Syn.shift j)) :: Γ.map Fm.shift
-  have hp2s : Δ ⊢[PRAAx] le (num 2) (Syn.shift p) := (shift_two_le hp2).wk
-  have hAs : Δ ⊢[PRAAx] lt (Syn.shift A) (pw (Syn.shift p) (Syn.shift g)) := (shift_lt_pw hA).wk
-  have hBs : Δ ⊢[PRAAx] lt (Syn.shift B) (pw (Syn.shift p) (Syn.shift h)) := (shift_lt_pw hB).wk
-  have hjs := Order.shift_lt hj
-  rw [shf_add] at hjs
-  refine .orE (lt_or_le (Syn.shift g) (var 0)) ?_ ?_
-  · -- `g < i`: the coefficient of the first word vanishes.
-    exact (congrMul (full_above hp2s.wk hAs.wk Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)
-  · -- `i ≤ g`: then `j − i > h` and the coefficient of the second word vanishes.
-    let Δ' : List (Fm PTm (k + 1)) := le (var 0) (Syn.shift g) :: Δ
-    have hi : Δ' ⊢[PRAAx] le (var 0) (Syn.shift g) := Prf.hyp0
-    have e₁ := eq_add_of_le (hjs.wk.wk : Δ' ⊢[PRAAx] lt (Syn.shift g + Syn.shift h) (Syn.shift j))
-    have e₂ := eq_add_of_le hi
-    have hm : Δ' ⊢[PRAAx] monus (Syn.shift j) (var 0) ≐
-        succ (Syn.shift h) + (monus (Syn.shift g) (var 0) +
-          monus (Syn.shift j) (succ (Syn.shift g + Syn.shift h))) :=
-      Common.monus_of_eq (by ipra_lc natEq e₁ + natEq e₂)
-    have hv : Δ' ⊢[PRAAx] lt (Syn.shift h) (monus (Syn.shift j) (var 0)) :=
-      le_congr (.eqRefl _) hm.eqSymm (le_add_right _ _)
-    exact (congrMul (.eqRefl _) (full_above hp2s.wk hBs.wk hv)).eqTrans (mul_zero _)
+    Γ ⊢[PRAAx] conv p (fullWord p g A) (fullWord p h B) j ≐ zero :=
+  conv_high_zero_of_le_succ (le_trans le_one_two hp2) (full_lt hp2 hA) (full_lt hp2 hB)
+    (le_congr (succ_width_sum g h).eqSymm (.eqRefl _) (Order.succ_le_succ hj))
 
 /-- A product of monic words of degrees `g`, `h` with `g + h ≤ d < N` is below `p^{d+1}`. -/
 theorem pmul_full_low {p N g A h B d : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     (hA : Γ ⊢[PRAAx] lt A (pw p g)) (hB : Γ ⊢[PRAAx] lt B (pw p h)) (hd : Γ ⊢[PRAAx] le (g + h) d)
     (hdN : Γ ⊢[PRAAx] lt d N) :
-    Γ ⊢[PRAAx] lt (pmul p N (fullWord p g A) (fullWord p h B)) (pw p (succ d)) := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  refine lt_of_high hp (pmul_lt _ _ _ _ hp) hdN ?_
-  rw [shf_pmul, shf_fullWord, shf_fullWord, shift_succ'']
-  let Δ : List (Fm PTm (k + 1)) :=
-    le (succ (Syn.shift d)) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk.wk
-  have hp2s : Δ ⊢[PRAAx] le (num 2) (Syn.shift p) := (shift_two_le hp2).wk.wk
-  have hds := Order.shift_le hd
-  rw [shf_add] at hds
-  have hj : Δ ⊢[PRAAx] lt (Syn.shift g + Syn.shift h) (var 0) :=
-    lt_of_le_of_lt hds.wk.wk (Prf.hyp0 : Δ ⊢[PRAAx] lt (Syn.shift d) (var 0))
-  exact (pmul_coef _ _ _ _ hps Prf.hyp1).eqTrans
-    ((congrAp2 remF (conv_full_high hp2s (shift_lt_pw hA).wk.wk (shift_lt_pw hB).wk.wk hj) (.eqRefl _)).eqTrans
-      (rem_zero_left hps))
+    Γ ⊢[PRAAx] lt (pmul p N (fullWord p g A) (fullWord p h B)) (pw p (succ d)) :=
+  pmul_low_of_le_succ (le_trans le_one_two hp2) (full_lt hp2 hA) (full_lt hp2 hB)
+    (le_congr (succ_width_sum g h).eqSymm (.eqRefl _) (Order.succ_le_succ (Order.succ_le_succ hd))) hdN
 
 /-- A product below `p^M`, `M ≤ N`, is the same word at the widths `N` and `M`. -/
 theorem pmul_shrink {p N M a b : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hMN : Γ ⊢[PRAAx] le M N)

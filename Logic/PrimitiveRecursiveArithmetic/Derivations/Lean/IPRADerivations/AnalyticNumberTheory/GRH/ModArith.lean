@@ -33,16 +33,6 @@ theorem rem_add_mul' {x M c q : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ c) :
     Γ ⊢[PRAAx] rem (x + M * q) M ≐ rem x M :=
   Prf.andE₂ (Division.div_mod_add_mul hM)
 
-theorem rem_add_rems (x y : PTm k) {M c : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ c) :
-    Γ ⊢[PRAAx] rem (x + y) M ≐ rem (rem x M + rem y M) M :=
-  DiophantineNumberTheory.ModularCertificate.rem_add_congr (Common.pos_of_succ hM)
-    (Division.rem_idempotent (x := x) hM).eqSymm (Division.rem_idempotent (x := y) hM).eqSymm
-
-theorem rem_mul_rems (x y : PTm k) {M c : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ c) :
-    Γ ⊢[PRAAx] rem (x * y) M ≐ rem (rem x M * rem y M) M :=
-  DiophantineNumberTheory.ModularCertificate.rem_mul_congr2 (Common.pos_of_succ hM)
-    (Division.rem_idempotent (x := x) hM).eqSymm (Division.rem_idempotent (x := y) hM).eqSymm
-
 theorem rem_add_congr {x x' y y' M c : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ c)
     (hx : Γ ⊢[PRAAx] rem x M ≐ rem x' M) (hy : Γ ⊢[PRAAx] rem y M ≐ rem y' M) :
     Γ ⊢[PRAAx] rem (x + y) M ≐ rem (x' + y') M :=
@@ -57,6 +47,14 @@ theorem rem_mul_congr {x x' y y' M c : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ c)
 theorem rem_rem' (x : PTm k) {M c : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ c) :
     Γ ⊢[PRAAx] rem (rem x M) M ≐ rem x M :=
   Division.rem_idempotent hM
+
+theorem rem_add_rems (x y : PTm k) {M c : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ c) :
+    Γ ⊢[PRAAx] rem (x + y) M ≐ rem (rem x M + rem y M) M :=
+  rem_add_congr hM (rem_rem' x hM).eqSymm (rem_rem' y hM).eqSymm
+
+theorem rem_mul_rems (x y : PTm k) {M c : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ c) :
+    Γ ⊢[PRAAx] rem (x * y) M ≐ rem (rem x M * rem y M) M :=
+  rem_mul_congr hM (rem_rem' x hM).eqSymm (rem_rem' y hM).eqSymm
 
 /-- Library sums with termwise equal remainders have equal remainders. -/
 theorem rem_sum_congr (f g : PTm 2) (x y N : PTm k) {M c : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ c)

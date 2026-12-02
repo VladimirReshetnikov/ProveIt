@@ -29,55 +29,62 @@ open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
+private theorem le_sub_width {d v N : PTm k} (h : Γ ⊢[PRAAx] le (d + v) N) :
+    Γ ⊢[PRAAx] le v (monus N d) :=
+  le_congr (.eqRefl _) (Common.monus_of_eq ((eq_add_of_le h).eqTrans (add_assoc _ _ _))).eqSymm
+    (le_add_right _ _)
+
 /-! ## Degree bounds for the operations -/
 
-/-- The convolution of `a < p^u` and `b < p^v` vanishes from `u + v` on. -/
-theorem conv_high_zero {p a b u v j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
-    (ha : Γ ⊢[PRAAx] lt a (pw p u)) (hb : Γ ⊢[PRAAx] lt b (pw p v)) (hj : Γ ⊢[PRAAx] le (u + v) j) :
+/-- Terms of the convolution vanish when their two indices cannot both lie below the input widths. -/
+theorem conv_high_zero_of_le_succ {p a b u v j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
+    (ha : Γ ⊢[PRAAx] lt a (pw p u)) (hb : Γ ⊢[PRAAx] lt b (pw p v))
+    (hj : Γ ⊢[PRAAx] le (u + v) (succ j)) :
     Γ ⊢[PRAAx] conv p a b j ≐ zero := by
   refine sum_zero_of_bounded convB (pack4 p a b j) (succ j) (.allI ?_)
   simp only [pack4, shift_pairT, shift_succ'']
   refine .impI ((conv_term _ _ _ _ _).eqTrans ?_)
   let Δ : List (Fm PTm (k + 1)) := lt (var 0) (succ (Syn.shift j)) :: Γ.map Fm.shift
   have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
-  have has := Order.shift_lt ha
-  rw [shf_pw] at has
-  have hbs := Order.shift_lt hb
-  rw [shf_pw] at hbs
   have hjs := Order.shift_le hj
-  rw [shf_add] at hjs
+  rw [shf_add, shift_succ''] at hjs
   refine .orE (lt_or_le (var 0) (Syn.shift u)) ?_ ?_
-  · -- `i < u`: then `j − i ≥ v` and the coefficient of `b` vanishes.
-    let Δ' : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift u) :: Δ
+  · let Δ' : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift u) :: Δ
     have hi : Δ' ⊢[PRAAx] lt (var 0) (Syn.shift u) := Prf.hyp0
-    have e₁ := eq_add_of_le (hjs.wk.wk : Δ' ⊢[PRAAx] le (Syn.shift u + Syn.shift v) (Syn.shift j))
-    have e₂ := eq_add_of_le (le_of_lt hi)
-    have hm : Δ' ⊢[PRAAx] monus (Syn.shift j) (var 0) ≐
-        Syn.shift v + (monus (Syn.shift u) (var 0) + monus (Syn.shift j) (Syn.shift u + Syn.shift v)) :=
-      Common.monus_of_eq (by ipra_lc natEq e₁ + natEq e₂)
-    have hv : Δ' ⊢[PRAAx] le (Syn.shift v) (monus (Syn.shift j) (var 0)) :=
-      le_congr (.eqRefl _) hm.eqSymm (le_add_right _ _)
-    exact (congrMul (.eqRefl _) (coef_high_zero hps.wk hbs.wk.wk hv)).eqTrans (mul_zero _)
-  · -- `u ≤ i`: the coefficient of `a` vanishes.
-    exact (congrMul (coef_high_zero hps.wk has.wk.wk Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)
+    have hs : Δ' ⊢[PRAAx] lt (var 0 + Syn.shift v) (succ (Syn.shift j)) :=
+      le_congr (succ_add _ _) (.eqRefl _) (le_trans (add_le_add_right _ hi) hjs.wk.wk)
+    have hv := le_sub_width (Order.le_of_lt_succ hs)
+    exact (congrMul (.eqRefl _) (coef_high_zero hps.wk (shift_lt_pw hb).wk.wk hv)).eqTrans (mul_zero _)
+  · exact (congrMul (coef_high_zero hps.wk (shift_lt_pw ha).wk.wk Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)
+
+/-- The convolution of `a < p^u` and `b < p^v` vanishes from `u + v` on. -/
+theorem conv_high_zero {p a b u v j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
+    (ha : Γ ⊢[PRAAx] lt a (pw p u)) (hb : Γ ⊢[PRAAx] lt b (pw p v)) (hj : Γ ⊢[PRAAx] le (u + v) j) :
+    Γ ⊢[PRAAx] conv p a b j ≐ zero :=
+  conv_high_zero_of_le_succ hp ha hb (le_trans hj (le_succ_self j))
+
+/-- A product of words of widths `u` and `v` fits in width `w` when `u + v ≤ w + 1`. -/
+theorem pmul_low_of_le_succ {p N a b u v w : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
+    (ha : Γ ⊢[PRAAx] lt a (pw p u)) (hb : Γ ⊢[PRAAx] lt b (pw p v))
+    (huv : Γ ⊢[PRAAx] le (u + v) (succ w)) (hw : Γ ⊢[PRAAx] le w N) :
+    Γ ⊢[PRAAx] lt (pmul p N a b) (pw p w) := by
+  refine lt_of_high hp (pmul_lt _ _ _ _ hp) hw ?_
+  rw [shf_pmul]
+  let Δ : List (Fm PTm (k + 1)) := le (Syn.shift w) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk.wk
+  have huvs := Order.shift_le huv
+  rw [shf_add, shift_succ''] at huvs
+  have hwj : Δ ⊢[PRAAx] le (Syn.shift w) (var 0) := Prf.hyp0
+  have hj := le_trans huvs.wk.wk (Order.succ_le_succ hwj)
+  exact (pmul_coef _ _ _ _ hps Prf.hyp1).eqTrans
+    ((congrAp2 remF (conv_high_zero_of_le_succ hps (shift_lt_pw ha).wk.wk (shift_lt_pw hb).wk.wk hj)
+      (.eqRefl _)).eqTrans (rem_zero_left hps))
 
 /-- `a < p^u`, `b < p^v` and `u + v ≤ N` give `a · b < p^{u+v}`. -/
 theorem pmul_low {p N a b u v : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
     (ha : Γ ⊢[PRAAx] lt a (pw p u)) (hb : Γ ⊢[PRAAx] lt b (pw p v)) (huv : Γ ⊢[PRAAx] le (u + v) N) :
-    Γ ⊢[PRAAx] lt (pmul p N a b) (pw p (u + v)) := by
-  refine lt_of_high hp (pmul_lt _ _ _ _ hp) huv ?_
-  rw [shf_pmul]
-  have hps : (le (Syn.shift (u + v)) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk.wk
-  have has := Order.shift_lt ha
-  rw [shf_pw] at has
-  have hbs := Order.shift_lt hb
-  rw [shf_pw] at hbs
-  have hj : (le (Syn.shift (u + v)) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (Syn.shift u + Syn.shift v) (var 0) := by
-    rw [← shf_add]; exact Prf.hyp0
-  exact (pmul_coef _ _ _ _ hps Prf.hyp1).eqTrans
-    ((congrAp2 remF (conv_high_zero hps has.wk.wk hbs.wk.wk hj) (.eqRefl _)).eqTrans (rem_zero_left hps))
+    Γ ⊢[PRAAx] lt (pmul p N a b) (pw p (u + v)) :=
+  pmul_low_of_le_succ hp ha hb (le_succ_self _) huv
 
 /-- Scalar multiples keep a word below `p^w`, `w ≤ N`. -/
 theorem psmul_low {p N c a w : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha : Γ ⊢[PRAAx] lt a (pw p w))
@@ -141,6 +148,11 @@ abbrev rmod (p N d D A : PTm k) : PTm k := remAt p d (monus N d) D A (monus N d)
 /-- The quotient of `A` by the monic `(d, D)`, at width `N`. -/
 abbrev qmod (p N d D A : PTm k) : PTm k := divQuot p d (monus N d) D A
 
+/-- Transport the divided word in a remainder at fixed modulus and width. -/
+theorem rmod_congr_arg {p N d D A A' : PTm k} (h : Γ ⊢[PRAAx] A ≐ A') :
+    Γ ⊢[PRAAx] rmod p N d D A ≐ rmod p N d D A' :=
+  remAt_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) h (.eqRefl _)
+
 theorem width_eq {d N : PTm k} (hdN : Γ ⊢[PRAAx] le d N) : Γ ⊢[PRAAx] d + monus N d ≐ N :=
   (eq_add_of_le hdN).eqSymm
 
@@ -177,10 +189,8 @@ theorem qmod_lt (A : PTm k) : Γ ⊢[PRAAx] lt (qmod p N d D A) (pw p (monus N d
 
 /-- `d + v ≤ N` and `A < p^{d+v}` give `qmod A < p^v`. -/
 theorem qmod_small {v A : PTm k} (hv : Γ ⊢[PRAAx] le (d + v) N) (hA : Γ ⊢[PRAAx] lt A (pw p (d + v))) :
-    Γ ⊢[PRAAx] lt (qmod p N d D A) (pw p v) := by
-  have e := eq_add_of_le hv
-  have hm : Γ ⊢[PRAAx] monus N d ≐ v + monus N (d + v) := Common.monus_of_eq (by ipra_lc natEq e)
-  exact quot_small p d (monus N d) D A v hp2 hD (le_congr (.eqRefl _) hm.eqSymm (le_add_right _ _)) hA
+    Γ ⊢[PRAAx] lt (qmod p N d D A) (pw p v) :=
+  quot_small p d (monus N d) D A v hp2 hD (le_sub_width hv) hA
 
 /-- `A = R + B · F` at width `N`, `R < p^d`, `B < p^{N ∸ d}`, gives `rmod A = R`. -/
 theorem rmod_eq_of_split {A B R : PTm k} (hA : Γ ⊢[PRAAx] lt A (pw p N))
@@ -240,19 +250,18 @@ theorem red_mul {X Y u v : PTm k} (hX : Γ ⊢[PRAAx] lt X (pw p (d + u))) (hY :
   have hXN : Γ ⊢[PRAAx] lt X (pw p N) := lt_of_lt_of_le hX (pw_le_pw_exp hp hdu)
   have hq : Γ ⊢[PRAAx] lt (qmod p N d D X) (pw p u) := qmod_small hp2 hD hdN hdu hX
   -- `qX · Y < p^{u+v} ≤ p^{N ∸ d}`.
-  have hu : Γ ⊢[PRAAx] le (u + v) N := le_trans (le_congr (.eqRefl _) (add_assoc d u v).eqSymm (le_add_left (u + v) d)) huv
-  have hqY : Γ ⊢[PRAAx] lt (pmul p N (qmod p N d D X) Y) (pw p (monus N d)) := by
-    have e := eq_add_of_le huv
-    have hm : Γ ⊢[PRAAx] monus N d ≐ (u + v) + monus N (d + u + v) := Common.monus_of_eq (by ipra_lc natEq e)
-    exact lt_of_lt_of_le (pmul_low hp hq hY hu)
-      (pw_le_pw_exp hp (le_congr (.eqRefl _) hm.eqSymm (le_add_right _ _)))
+  have huv' : Γ ⊢[PRAAx] le (u + v) (monus N d) :=
+    le_sub_width (le_congr (add_assoc d u v) (.eqRefl _) huv)
+  have hqY : Γ ⊢[PRAAx] lt (pmul p N (qmod p N d D X) Y) (pw p (monus N d)) :=
+    lt_of_lt_of_le (pmul_low hp hq hY (le_trans huv' (Common.monus_le_self N d)))
+      (pw_le_pw_exp hp huv')
   -- `X · Y = rX · Y + (qX · Y) · F`.
   have hXY : Γ ⊢[PRAAx] pmul p N X Y ≐
       padd p N (pmul p N (rmod p N d D X) Y) (pmul p N (pmul p N (qmod p N d D X) Y) (fullWord p d D)) :=
     (four_congr mulProg (.eqRefl _) (.eqRefl _) (msplit hp2 hD hdN X hXN).eqSymm (.eqRefl _)).eqTrans
       ((pmul_add_left _ _ hp _ _ _).eqTrans
         (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (pmul_right_comm _ _ hp _ _ _)))
-  refine (remAt_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) hXY (.eqRefl _)).eqTrans ?_
+  refine (rmod_congr_arg hXY).eqTrans ?_
   refine (red_add hp2 hD hdN (pmul_lt _ _ _ _ hp) (pmul_lt _ _ _ _ hp)).eqTrans ?_
   refine (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (red_mul_zero hp2 hD hdN hqY)).eqTrans ?_
   exact padd_zero_right _ _ hp (rmod_ltN hp2 hD hdN _ (pmul_lt _ _ _ _ hp))

@@ -173,11 +173,6 @@ end
 /-- `A(n) = (n · G) rem H` at width `N`. -/
 abbrev resA (p N e Dh g Dg n : PTm k) : PTm k := rmod p N e Dh (pmul p N n (fullWord p g Dg))
 
-/-- Transport the divided word in a remainder at fixed modulus and width. -/
-theorem rmod_congr_arg {p N d D A A' : PTm k} (h : Γ ⊢[PRAAx] A ≐ A') :
-    Γ ⊢[PRAAx] rmod p N d D A ≐ rmod p N d D A' :=
-  remAt_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) h (.eqRefl _)
-
 /-- Scaling the multiplier scales the residue. -/
 theorem res_scale {p N e Dh g Dg : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hDh : Γ ⊢[PRAAx] lt Dh (pw p e))
     (heN : Γ ⊢[PRAAx] le e N) (c n : PTm k) :
