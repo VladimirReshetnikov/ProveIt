@@ -39,7 +39,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_le le_absd_l le_absd_r)
+open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_le le_absd_l le_absd_r absd_shift_eq)
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
@@ -165,13 +165,10 @@ theorem cps_split (χ : PTm 2) {q : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred 
   refine (congrAp2 (sumF (perB χ)) (div_mod_at (x := x) hq).andE₁ (.eqRefl _)).eqTrans ?_
   exact (sum_split (perB χ) _ _ _).eqTrans (congrAdd (per_block χ (quo x q) t hq) (.eqRefl _))
 
-private theorem cps_absd_shift_eq (a b x : PTm k) : Γ ⊢[PRAAx] absd (a + x) (b + x) ≐ absd a b :=
-  congrAdd (monus_add_add a b x) (monus_add_add b a x)
-
 /-- Dropping a common additive term preserves a bound on the distance. -/
 theorem cps_absd_cancel {U V A B X c : PTm k} (eU : Γ ⊢[PRAAx] U ≐ A + X) (eV : Γ ⊢[PRAAx] V ≐ B + X)
     (h : Γ ⊢[PRAAx] le (absd A B) c) : Γ ⊢[PRAAx] le (absd U V) c :=
-  le_congr ((cps_absd_congr eU eV).eqTrans (cps_absd_shift_eq A B X)).eqSymm (.eqRefl _) h
+  le_congr ((cps_absd_congr eU eV).eqTrans (absd_shift_eq A B X)).eqSymm (.eqRefl _) h
 
 /-- `P = B + u`, `M = B + v`, `u + v ≤ r ≤ c` give `|P − M| ≤ c`. -/
 theorem cps_absd_rest {P M B u v r c : PTm k} (eP : Γ ⊢[PRAAx] P ≐ B + u) (eM : Γ ⊢[PRAAx] M ≐ B + v)
@@ -215,7 +212,7 @@ theorem cps_absd_cut {a b w v A B : PTm k} (eA : Γ ⊢[PRAAx] A ≐ a + w) (eB 
   have e₁ := (congrAdd eA (.eqRefl b)).eqTrans (cps_add_rotate a w b)
   have e₂ := (congrAdd eB (.eqRefl a)).eqTrans
     ((cps_add_rotate b v a).eqTrans (congrAdd (.eqRefl v) (add_comm b a)))
-  exact (cps_absd_congr e₁ e₂).eqTrans (cps_absd_shift_eq w v (a + b))
+  exact (cps_absd_congr e₁ e₂).eqTrans (absd_shift_eq w v (a + b))
 
 /-- `A = a + w`, `B = b + v`, `|A − B| ≤ c` and `|a − b| ≤ c` give `|w − v| ≤ 2c`. -/
 theorem cps_absd_window {a b w v A B c : PTm k} (eA : Γ ⊢[PRAAx] A ≐ a + w) (eB : Γ ⊢[PRAAx] B ≐ b + v)

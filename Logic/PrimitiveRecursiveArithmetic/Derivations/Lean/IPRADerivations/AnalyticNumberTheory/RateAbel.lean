@@ -28,7 +28,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (ell clog_bracket)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
-open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd_add absd_scale absd_symm)
+open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd_add absd_scale absd_symm absd_shift_eq)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (absd_congr)
 export LeanProofs.IPRA.Common (two_pos)
 
@@ -149,16 +149,13 @@ abbrev WBound (r y K : PTm n) : Fm PTm n :=
 abbrev DiffF (r y K N : PTm n) : Fm PTm n :=
   le (absd (Mv aP y N + Wv aN r y N) (Mv aN y N + Wv aP r y N)) (pw two K * uu r N)
 
-private theorem absd_add_same (a b c : PTm n) : Γ ⊢[PRAAx] absd (a + c) (b + c) ≐ absd a b :=
-  congrAdd (monus_add_add a b c) (monus_add_add b a c)
-
 /-- A balanced equation for two signed components bounds their distance by the scaled input distances. -/
 theorem absd_affine_bound {x y a b c d k l : PTm n}
     (h : Γ ⊢[PRAAx] x + (k * b + l * d) ≐ y + (k * a + l * c)) :
     Γ ⊢[PRAAx] le (absd x y) (k * absd a b + l * absd c d) := by
-  have e := (absd_add_same x y (k * b + l * d)).eqSymm.eqTrans
+  have e := (absd_shift_eq x y (k * b + l * d)).eqSymm.eqTrans
     ((absd_congr h (.eqRefl _)).eqTrans
-      ((absd_congr (add_comm _ _) (add_comm _ _)).eqTrans (absd_add_same _ _ _)))
+      ((absd_congr (add_comm _ _) (add_comm _ _)).eqTrans (absd_shift_eq _ _ _)))
   exact le_congr e.eqSymm (.eqRefl _)
     (le_trans (absd_add _ _ _ _) (add_le_add₂ (absd_scale k a b) (absd_scale l c d)))
 
@@ -228,7 +225,7 @@ private theorem absd_unweight (p q wp wq : PTm n) :
     Γ ⊢[PRAAx] le (absd p q) (absd (p + wq) (q + wp) + absd wp wq) := by
   have eP : Γ ⊢[PRAAx] p + wq + wp ≐ p + (wp + wq) := by ipra_ring
   have eN : Γ ⊢[PRAAx] q + wp + wq ≐ q + (wp + wq) := by ipra_ring
-  have e := (absd_congr eP eN).eqTrans (absd_add_same _ _ _)
+  have e := (absd_congr eP eN).eqTrans (absd_shift_eq _ _ _)
   exact le_congr e (.eqRefl _) (absd_add (p + wq) wp (q + wp) wq)
 
 /-- `thm:rate` (2) ⇒ (1), core: `|W(i)| ≤ 2^K u_i` for every `i` gives `|M(N)|^{2r} ≤ 2^{2r(K+1)} N^{r+1}`. -/

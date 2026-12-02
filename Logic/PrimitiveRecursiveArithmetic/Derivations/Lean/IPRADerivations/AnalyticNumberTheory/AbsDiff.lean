@@ -11,7 +11,7 @@ need the distance as a term. This module develops its order calculus once:
 * `absd_le`: `a ≤ b + c` and `b ≤ a + c` give `|a − b| ≤ c`; `le_absd_l`/`le_absd_r`: `a ≤ b + |a − b|`,
   `b ≤ a + |a − b|` — together, `|a − b| ≤ c` is equivalent to the two one-sided bounds;
 * `absd_symm`, `absd_triangle`, `absd_add` (`|(a + b) − (c + d)| ≤ |a − c| + |b − d|`), `absd_scale`
-  (`|ka − kb| ≤ k|a − b|`), `scale_absd` (`k|a − b| ≤ |ka − kb|`), `absd_shift` (`|(a + e) − (b + e)| ≤ |a − b|`);
+  (`|ka − kb| ≤ k|a − b|`), `scale_absd` (`k|a − b| ≤ |ka − kb|`), `absd_shift_eq` (`|(a + e) − (b + e)| = |a − b|`);
 * `absd_sum`: `|Σ f − Σ g| ≤ Σ |f − g|` for two sum bodies with a common parameter.
 -/
 
@@ -57,15 +57,18 @@ theorem absd_add (a b c d : PTm n) : Γ ⊢[PRAAx] le (absd (a + b) (c + d)) (ab
   have p' := le_absd_r (Γ := Γ) a c; have q' := le_absd_r (Γ := Γ) b d
   exact absd_le (by ipra_le sl p + sl q) (by ipra_le sl p' + sl q')
 
-theorem absd_shift (a b e : PTm n) : Γ ⊢[PRAAx] le (absd (a + e) (b + e)) (absd a b) := by
-  have p := le_absd_l (Γ := Γ) a b; have p' := le_absd_r (Γ := Γ) a b
-  exact absd_le (by ipra_le sl p) (by ipra_le sl p')
+/-- Adding the same term to both arguments preserves the distance. -/
+theorem absd_shift_eq (a b e : PTm n) : Γ ⊢[PRAAx] absd (a + e) (b + e) ≐ absd a b :=
+  congrAdd (monus_add_add a b e) (monus_add_add b a e)
+
+theorem absd_shift (a b e : PTm n) : Γ ⊢[PRAAx] le (absd (a + e) (b + e)) (absd a b) :=
+  le_congr (absd_shift_eq a b e).eqSymm (.eqRefl _) (le_refl _)
 
 private theorem scaled_monus (k a b : PTm n) : Γ ⊢[PRAAx] monus (k * a) (k * b) ≐ k * monus a b := by
   refine .orE (le_total a b) ?_ ?_
   · exact (le_scale k Prf.hyp0).eqTrans (mul_eq_zero_of_right Prf.hyp0).eqSymm
   · have h : le b a :: Γ ⊢[PRAAx] le b a := Prf.hyp0
-    exact Common.monus_of_eq (by ipra_lc 𝔞 k * natEq (eq_add_of_le h))
+    exact Common.monus_of_eq ((congrMul (.eqRefl _) (eq_add_of_le h)).eqTrans (mul_add _ _ _))
 
 /-- Scaling both arguments scales their distance. -/
 theorem absd_scale_eq (k a b : PTm n) : Γ ⊢[PRAAx] absd (k * a) (k * b) ≐ k * absd a b :=
@@ -88,19 +91,15 @@ theorem inst2_adB (f g : PTm 2) (k y : PTm n) : inst2 (adB f g) k y = absd (inst
 /-- `|Σ_{k<N} f(k) − Σ_{k<N} g(k)| ≤ Σ_{k<N} |f(k) − g(k)|`. -/
 theorem absd_sum (f g : PTm 2) (N y : PTm n) :
     Γ ⊢[PRAAx] le (absd (ap2 (sumF f) N y) (ap2 (sumF g) N y)) (ap2 (sumF (adB f g)) N y) := by
-  let I : Fm PTm 2 := le (absd (ap2 (sumF f) (var 0) (var 1)) (ap2 (sumF g) (var 0) (var 1)))
-    (ap2 (sumF (adB f g)) (var 0) (var 1))
-  have bound : ([] : List (Fm PTm 2)) ⊢[PRAAx] I := by
-    ipra_ind (le_QF _ _) [I, subst_le, subst_ap2]
-    · exact le_congr ((absd_congr (sum_zero f _) (sum_zero g _)).eqTrans
-          ((congrAdd (monus_zero _) (monus_zero _)).eqTrans (zero_add _))).eqSymm
-        (sum_zero _ _).eqSymm (le_refl _)
-    · have first := absd_congr (sum_succ' (Γ := [I]) f (var 0) (var 1)) (sum_succ' g (var 0) (var 1))
-      have next := sum_succ' (Γ := [I]) (adB f g) (var 0) (var 1)
-      rw [inst2_adB] at next
-      exact le_congr first.eqSymm next.eqSymm
-        (le_trans (absd_add _ _ _ _) (add_le_add₂ Prf.hyp0 (le_refl _)))
-  simpa [I] using inst (Γ := Γ) bound (![N, y] : Fin 2 → PTm n)
+  refine absd_le ?_ ?_
+  · refine le_congr (.eqRefl _) (sum_add g (adB f g) N y)
+      (sum_le_params f (addBody g (adB f g)) y y N (.allI (.impI ?_)))
+    rw [inst2_addBody, inst2_adB]
+    exact le_absd_l _ _
+  · refine le_congr (.eqRefl _) (sum_add f (adB f g) N y)
+      (sum_le_params g (addBody f (adB f g)) y y N (.allI (.impI ?_)))
+    rw [inst2_addBody, inst2_adB]
+    exact le_absd_r _ _
 
 end LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff
 
