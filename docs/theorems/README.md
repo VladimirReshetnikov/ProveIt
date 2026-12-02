@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 205 research packages as delivered,
+- [`packages/`](packages/) holds 212 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -37,23 +37,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (1546 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (1586 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 1479 results have a proof in their paper.
+- 1513 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 62 are imported inputs: published or upstream results that a package
+- 68 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1206 results). The other 278 results
+statement or names its label (1229 results). The other 289 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 205 of them. A
+uses one of the package's imported inputs, and it did for 215 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -87,7 +87,7 @@ authoritative rendering.
 
 ### Number theory
 
-Directory: [`packages/number-theory/`](packages/number-theory/). 66 packages.
+Directory: [`packages/number-theory/`](packages/number-theory/). 68 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -108,6 +108,8 @@ Directory: [`packages/number-theory/`](packages/number-theory/). 66 packages.
 | [effective_fields_undecidable_lattices](RESULTS.md#effective_fields_undecidable_lattices) | Effective Fields with Undecidable Intermediate-Field Lattice Realization — A fixed totally real base, effective Northcott property, and halting-complete witness bounds | 4 |
 | [elliptic_lifting](RESULTS.md#elliptic_lifting) | Universal rational-point lifting through smooth octic hypersurfaces — Undecidability despite trivial real topology and surjective local projections | 7 |
 | [erd_class_numbers_2026-12-01](RESULTS.md#erd_class_numbers_2026-12-01) | Real quadratic fields of extended Richaud–Degert type with class number at most six | 5 |
+| [erdos1140_package](RESULTS.md#erdos1140_package) | Erdős problem 1140 under the Riemann hypothesis for real quadratic fields: the integers $`n`$ with $`n-ax^2`$ always prime, for every $`a\le100`$ | 4 |
+| [erdos1141_package](RESULTS.md#erdos1141_package) | Erdős problem 1141 under the Riemann hypothesis for real quadratic fields: the integers $`n`$ with $`n-k^2`$ always prime | 4 |
 | [extremal_prime_families](RESULTS.md#extremal_prime_families) | Simultaneous extremal prime splitting — Partial spreads, central extensions, and sharp family capacities | 4 |
 | [finite_integral_points_noncomputable](RESULTS.md#finite_integral_points_noncomputable) | Finite Integral Point Sets of Noncomputable Size — A smooth geometrically rational family with weak approximation and local integral sections | 12 |
 | [frobenius_prime_certificates](RESULTS.md#frobenius_prime_certificates) | Polynomial-scale prime certificates for Frobenius identities — Exact conditional moments, arithmetic equivalence, and Galois-group tests after the totally real/CM extended Riemann hypothesis | 7 |
@@ -189,7 +191,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 71 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 76 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -203,6 +205,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [coarsening_barrier](RESULTS.md#coarsening_barrier) | A sharp coarsening barrier in the asymptotic spectrum of tensors — Discrete transport, a lattice–continuum phase transition, and growing-order blindness of exact local restrictions | 6 |
 | [coarsening_spectrum_research](RESULTS.md#coarsening_spectrum_research) | Coarsening-invisible obstructions to asymptotic tensor conversion — A determinantal construction, a nonpolyhedral order cone, and finite-test impossibility over every field | 5 |
 | [coin_degree_research](RESULTS.md#coin_degree_research) | Beyond the square-root barrier: exact-degree coin discrimination and noise-resistant Boolean renormalization | 4 |
+| [complexity_transfers_2026-12-02](RESULTS.md#complexity_transfers_2026-12-02) | Permanent Complexity in Local Inverse Assignment Inference — Quantitative lower bounds for regular smooth computation and maximum-entropy evaluation near uniform marginals / Removing the Exponent Loss in Connected-Subset Counting — Linear-size hashing, parity projections, and almost-uniform generation on dense graphs | 11 |
 | [connected_counting_research](RESULTS.md#connected_counting_research) | Subexponential Relative Counting of Connected Vertex Sets — Modular cancellation, multiaffine fingerprints, and sparse hash buckets | 6 |
 | [cubic_matching_research](RESULTS.md#cubic_matching_research) | Hard perfect matching on logarithmic-girth cubic graphs — Quadratic-size odd-cut-preserving projections, a sharp SDP relaxation threshold, and fast numerical evaluation | 3 |
 | [cubical_tensor_conversion](RESULTS.md#cubical_tensor_conversion) | The square-root law for switched tensor networks — Exact leading conversion rates, entropic corrections, and cubical rigidity over every field | 3 |
@@ -210,6 +213,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [dense_cnf_gate_complexity](RESULTS.md#dense_cnf_gate_complexity) | Dense-CNF gates do not evade superlinear circuit lower bounds — A signed compilation and an adaptive width–gate tradeoff | 7 |
 | [dense_mixed_circuit_research](RESULTS.md#dense_mixed_circuit_research) | Exact counting and superlinear lower bounds for dense mixed-basis Boolean circuits | 7 |
 | [deterministic_global_rigidity](RESULTS.md#deterministic_global_rigidity) | Deterministic recognition of generic global rigidity — in time $`\exp\exp(O(\sqrt{\log n}\,\log\log n))=2^{n^{o(1)}}`$ | 6 |
+| [euler_tour_cycle_rank](RESULTS.md#euler_tour_cycle_rank) | Exact Euler-tour counting below the exponential barrier — A parsimonious incidence-tree reduction, independent of maximum degree, with a cycle-rank parameter | 5 |
 | [exact_degree_statistical_information](RESULTS.md#exact_degree_statistical_information) | Exact degree versus statistical information: a finite certificate, optimal unknown-bias estimation, and sequential simulation lower bounds | 7 |
 | [exact_parametric_stochastic_games](RESULTS.md#exact_parametric_stochastic_games) | Exact Parametric Stochastic Games with Polynomial Delay — An output-sensitive continuation theorem from a polynomial-time game solver | 4 |
 | [expander_cut_research](RESULTS.md#expander_cut_research) | Formal arithmetic hardness on every expander, despite easy evaluation over many finite fields | 4 |
@@ -224,6 +228,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [local_inference_hardness_2026-11-30](RESULTS.md#local_inference_hardness_2026-11-30) | Exact local inference near the uniform assignment model — A single matching probability remains algebraically hard under symmetry, double stochasticity, and a fixed uniform diagonal | 6 |
 | [local_probabilities_and_rational_rank](RESULTS.md#local_probabilities_and_rational_rank) | Local optical probabilities require superpolynomial smooth and algebraic computation / Undecidable Rational Orthogonal Rank with Complete Local Realizability | 11 |
 | [logarithmic_girth_hardcore_circuits](RESULTS.md#logarithmic_girth_hardcore_circuits) | Arithmetic hardness with fast numerical evaluation on logarithmic-girth cubic bipartite graphs — A transfer theorem for the multivariate independence polynomial | 3 |
+| [mass_budget_counting](RESULTS.md#mass_budget_counting) | Subexponential exact counting in nonnegative integer programming — Incidence-mass compression for arbitrary hypergraphs and sparse transportation systems | 6 |
 | [model_checking_tropical_shapley_apsp_2026-12-01](RESULTS.md#model_checking_tropical_shapley_apsp_2026-12-01) | Model checking, max-plus systems, Shapley games and shortest paths below $`n^{5/2}`$ — Consequences of catalogued algorithmic theorems from three sources | 13 |
 | [near_identity_permanent](RESULTS.md#near_identity_permanent) | Permanent Hardness Arbitrarily Close to the Identity — A precision separation on positive definite, symmetric, constant-diagonal stochastic matrices | 3 |
 | [normalization_query_phase_diagram_2026-12-01](RESULTS.md#normalization_query_phase_diagram_2026-12-01) | Optimal query exponents for log-concave normalization — A product sampling reduction and a curvature–accuracy phase diagram | 7 |
@@ -231,6 +236,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [pit-from-permanent-hardness](RESULTS.md#pit-from-permanent-hardness) | Deterministic identity testing in time $`2^{n^{o(1)}}`$ for arithmetic circuits and for the closure of $`\mathsf{VP}`$ | 10 |
 | [proveit_asymptotic_complexity_2026-12-01_2](RESULTS.md#proveit_asymptotic_complexity_2026-12-01_2) | Exact arithmetic complexity of low-rank Gaussian normalization — A curved rank law, a square-root threshold for full inversion, and lower bounds arbitrarily close to the identity / Complete witnesses below quadratic preprocessing — Deterministic thin-product reporting, output-sensitive queries, and dynamic weights on a fixed support envelope | 23 |
 | [proveit_boundary_and_capacity_2026-12-01](RESULTS.md#proveit_boundary_and_capacity_2026-12-01) | The minimum spectral prices of hypergraph shares — Exact asymptotic extraction from tagged networks, a cut-oracle algorithm, and strict catalytic thresholds / Logarithmic displacement of a spectral quantile transition — Sharp conditional laws, an exact critical window, and two spectra with different boundary limits | 17 |
+| [proveit_complexity_2026-12-02](RESULTS.md#proveit_complexity_2026-12-02) | Exact quadratic regularization paths with strongly polynomial delay / One return probability retains matrix-multiplication cost — A sharp $`9/8`$ exponent for almost uniform reversible walks with the first two return probabilities fixed | 6 |
 | [proveit_three_player_games_and_gaussian_moments_2026-12-01](RESULTS.md#proveit_three_player_games_and_gaussian_moments_2026-12-01) | Gaussian moments with hard normalization — An explicit hierarchy of nearly Gaussian analytic densities, exact moment matching, and a sharp curvature obstruction / The three-player threshold for rational symmetric equilibrium — Cubic arithmetic gates in anonymous common-payoff games | 9 |
 | [quadratic_sparsification_research](RESULTS.md#quadratic_sparsification_research) | Deterministic subexponential approximation and certified energy histograms for dense quadratic Boolean systems | 7 |
 | [quantile_product_research](RESULTS.md#quantile_product_research) | A Truly Subcubic Index for Exact Weighted Quantiles of Pairwise Matrix Sums | 5 |
@@ -263,6 +269,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [universal_tensor_sources](RESULTS.md#universal_tensor_sources) | Universal under Every Coarse View — Quantitative obstructions to tensor conversion, an exact spectral optimum, and the size of universal matching libraries | 9 |
 | [weighted_counting_transfer](RESULTS.md#weighted_counting_transfer) | Exact weighted counting without a weight-bit blowup — Digit-sum compilation, dense hard constraints, and postselected quantum simulation | 5 |
 | [weighted_range_quantile_research](RESULTS.md#weighted_range_quantile_research) | Exact All-Pairs Orthogonal Path Queries and Bottleneck Quantiles from Rectangular Matrix Multiplication | 4 |
+| [weighted_threshold_research](RESULTS.md#weighted_threshold_research) | Deterministic weighted threshold products below cubic time — Exact quantiles, reusable witness certificates, and derivatives of shortest-path partition functions | 4 |
 | [welfare_optimization_threshold](RESULTS.md#welfare_optimization_threshold) | The Four-Player Threshold for Rational Welfare Optimization — Effective cubic closures, quartic universality, and undecidability with a known rational optimum | 5 |
 
 ### Dynamical systems and ergodic theory

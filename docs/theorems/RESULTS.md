@@ -1266,6 +1266,79 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 2 lemmas, 1 remarks.</sub>
 
+### erdos1140_package
+
+**Erdős problem 1140 under the Riemann hypothesis for real quadratic fields: the integers $`n`$ with $`n-ax^2`$ always prime, for every $`a\le100`$** — [`erdos1140_grh.tex`](packages/number-theory/erdos1140_package/erdos1140_grh.tex)
+
+Package notes: [`README.md`](packages/number-theory/erdos1140_package/README.md).
+
+**Theorem** (uses Dirichlet GRH) · `thm:main`
+
+> Assume the Riemann hypothesis for $`\zeta_F`$ for every real quadratic field $`F`$. Then for every even $`a\le100`$ the set $`S_a`$ is finite and is the set printed for $`a`$ in *`outputs/search_output.txt`*. The number of nontrivial elements and the largest element are given in Table \[tab:even\]. In particular
+>
+> ```math
+> \begin{aligned}
+> S_2&=\lbrace 2,5,7,13,31,61,181,199\rbrace ,\\
+> S_4&=\lbrace 2,3,7,11,23,47,83,167,227\rbrace ,\\
+> S_6&=\lbrace 2,3,5,11,13,17,19,23,29,37,43,47,53,67,107,113,137,163\rbrace ,\\
+> S_8&=\lbrace 2,3,5,7,11,13,19,31,37,61,79,139,181,199\rbrace .
+> \end{aligned}
+> ```
+
+*Proof uses an imported input. Follows from large-n proposition (Chebotarev bound under Riemann hypothesis for real quadratic fields) plus computer search; depends on GRH input and imported Grenie-Molteni.*
+
+**Proposition** (unconditional) · `prop:odd`
+
+> Let $`a`$ be odd. Then $`S_1=\lbrace 3\rbrace`$, and for $`a\ge3`$ the set $`S_a`$ consists of the primes $`n\le a`$ together with $`a+2`$ if $`a+2`$ is prime.
+
+**Proposition** (uses Dirichlet GRH) · `prop:large`
+
+> Let $`1\le a\le100`$ and let $`n\ge N_0(a)`$ be a prime. Assume the Riemann hypothesis for $`\zeta_F`$, $`F=\mathbb{Q}(\sqrt{an})`$. Then $`n\notin S_a`$.
+
+**Proposition** (unconditional, computer-assisted) · `prop:small`
+
+> For every even $`a\le100`$, the elements of $`S_a`$ in $`[2,N_0(a)]`$ are those printed for $`a`$ in *`outputs/search_output.txt`*.
+
+<sub>Also in `erdos1140_grh.tex`, not listed: 2 lemmas, 2 remarks.</sub>
+
+### erdos1141_package
+
+**Erdős problem 1141 under the Riemann hypothesis for real quadratic fields: the integers $`n`$ with $`n-k^2`$ always prime** — [`erdos1141_grh.tex`](packages/number-theory/erdos1141_package/erdos1141_grh.tex)
+
+Package notes: [`README.md`](packages/number-theory/erdos1141_package/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (\[GM, Corollary 1.2\], case $`K=\mathbb{Q}`$, $`L=F`$, $`C=\lbrace 1\rbrace`$) `thm:GM`.
+
+**Theorem** (uses Dirichlet GRH) · `thm:main`
+
+> Assume $`\mathrm{RH}(F)`$ for every real quadratic field $`F`$. Then $`\mathcal P(n)`$ holds exactly for $`n=1`$ (vacuously) and for the $`41`$ integers listed in the abstract. In particular $`1722`$ is the largest integer with $`\mathcal P(n)`$.
+
+*Proof uses an imported input. Proved via split-prime lemma and window sieve plus computer search, assuming Riemann hypothesis for real quadratic fields and imported Grenie-Molteni bound.*
+
+**Proposition** (uses Dirichlet GRH) · `prop:large`
+
+> Assume $`\mathrm{RH}(\mathbb{Q}(\sqrt n))`$ for an integer $`n\gt 10^{13}`$ that is not a square. Then $`\mathcal P(n)`$ fails.
+
+**Proposition** (unconditional, computer-assisted) · `prop:small`
+
+> The integers $`n\le10^{13}`$ with $`\mathcal P(n)`$ are exactly $`1`$ and the $`41`$ integers of the abstract.
+
+Stated in the paper but not proved there:
+
+**Theorem** (\[GM, Corollary 1.2\], case $`K=\mathbb{Q}`$, $`L=F`$, $`C=\lbrace 1\rbrace`$) · `thm:GM`
+
+> Assume $`\mathrm{RH}(F)`$. For every $`x\ge2`$,
+>
+> ```math
+> \Bigl|2\,\pi_{\mathrm{split}}(F;x)-\int_2^x\frac{du}{\log u}\Bigr|
+> \le\sqrt x\Bigl[\Bigl(\frac1{2\pi}+\frac3{\log x}\Bigr)\log|\Delta_F|
+> +2\Bigl(\frac{\log x}{8\pi}+\frac1{4\pi}+\frac6{\log x}\Bigr)\Bigr].
+> ```
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `erdos1141_grh.tex`, not listed: 7 lemmas, 3 remarks.</sub>
+
 ### extremal_prime_families
 
 **Simultaneous extremal prime splitting — Partial spreads, central extensions, and sharp family capacities** — [`paper.tex`](packages/number-theory/extremal_prime_families/paper.tex)
@@ -8673,6 +8746,164 @@ Package notes: [`README.md`](packages/theoretical-computer-science/coin_degree_r
 
 <sub>Also in `coin_degree.tex`, not listed: 1 definition, 5 lemmas, 1 remark.</sub>
 
+### complexity_transfers_2026-12-02
+
+**Permanent Complexity in Local Inverse Assignment Inference — Quantitative lower bounds for regular smooth computation and maximum-entropy evaluation near uniform marginals** — [`inverse_assignment_inference.tex`](packages/theoretical-computer-science/complexity_transfers_2026-12-02/inverse_assignment_inference.tex)
+
+**Removing the Exponent Loss in Connected-Subset Counting — Linear-size hashing, parity projections, and almost-uniform generation on dense graphs** — [`linear_hash_connectivity.tex`](packages/theoretical-computer-science/complexity_transfers_2026-12-02/linear_hash_connectivity.tex)
+
+Package notes: [`README.txt`](packages/theoretical-computer-science/complexity_transfers_2026-12-02/README.txt).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Input: fixed-width exact counting) `input:count`; Theorem (Input: space bound) `input:space`; Theorem (Classical linear-size hashing) `input:hash`.
+
+#### `inverse_assignment_inference.tex`
+
+**Theorem** (Inverse inference and entropy lower bounds) · `thm:inv-main`
+
+> For each fixed $`r\ge2`$ there is a constant $`A_r`$ with the following properties. If a regular $`C^n`$ circuit or randomized finite tree of worst-case cost $`s`$ computes $`H`$ on any neighborhood of zero with input-uniform positive success probability, then
+>
+> ```math
+> L_{\mathbb R}(\mathop{\mathrm{perm}}_n)
+>  \le A_r(s+1)n^{r+3}.
+> ```
+>
+> If instead a regular $`C^{n+1}`$ circuit or tree of cost $`s`$ computes the single scalar $`S(h)`$ there, then
+>
+> ```math
+> L_{\mathbb R}(\mathop{\mathrm{perm}}_n)
+>  \le A_r(s+1)n^{r+5}.
+> ```
+>
+> In particular, under \[eq:inv-strong-import\], both tasks require
+>
+> ```math
+> \exp\!\left(\Omega\!\left(
+>        \frac{(\log n)^2}{(\log\log n)^2}\right)\right)
+> ```
+>
+> scalar operations. Using only \[eq:inv-import\] still gives $`n^{\Omega((\log n)^{1/3})}`$. The conclusion continues to hold on arbitrarily shrinking neighborhoods and with comparisons allowed to choose candidate paths without cost.
+
+*Proof uses an imported input. Transfer bounds proved by series reversal; the stated lower bounds rest on assumed permanent circuit lower bound from catalog.*
+
+**Corollary** (Hard finite response polynomials) · `cor:inv-polynomial`
+
+> Let $`H_{\le n}`$ be the degree-$`n`$ Taylor polynomial of $`H`$ at zero, and let $`S_{\le n+1}`$ be the degree-$`(n+1)`$ Taylor polynomial of $`S-\log(n!)`$. These are explicit polynomials with rational coefficients in $`(n-1)^2`$ variables. The transfer bounds \[eq:inv-transfer\] and \[eq:inv-entropy-transfer\], and hence the same asymptotic lower bounds, hold for their exact local evaluation in the respective regular smooth models. In particular they hold for ordinary arithmetic circuits computing these polynomials.
+
+**Proposition** (Explicit uniform conditioning) · `prop:inv-conditioned`
+
+> One has
+>
+> ```math
+> z(0)=0,\qquad D z(0)=I,
+>  \qquad D\mathcal H(0)=I,
+>  \qquad -D^2\mathcal S(0)=I.
+> ```
+>
+> Put $`a_n=\log2/[2(n-1)]`$. On $`\|\eta\|\lt a_n`$,
+>
+> ```math
+> \tfrac12 I\preceq D^2\Psi(\eta)\preceq2I.
+> ```
+>
+> The image contains the ball $`\|z\|\lt a_n/2`$, and throughout that ball
+>
+> ```math
+> \tfrac12 I\preceq D\mathcal H(z)=-D^2\mathcal S(z)\preceq2I.
+> ```
+>
+> The superpolynomial lower bounds of Theorem \[thm:inv-main\] hold for $`\mathcal H`$ and $`\mathcal S`$ on every neighborhood of zero contained in this ball.
+
+<sub>Also in `inverse_assignment_inference.tex`, not listed: 3 lemmas.</sub>
+
+#### `linear_hash_connectivity.tex`
+
+**Theorem** (Dense connected families) · `thm:graphs`
+
+> Assume Input \[input:count\]. For every simple undirected graph $`G`$ on $`n`$ vertices, each of the following families admits randomized relative counting with success probability at least $`1-\delta`$ in
+>
+> ```math
+> 2^{O(\mathfrak h(n))}\mathop{\mathrm{poly}}(n,b,\varepsilon^{-1},\log\delta^{-1})
+> ```
+>
+> bit operations: nonempty connected induced vertex sets; connected dominating sets; connected vertex covers; connected vertex sets containing prescribed terminals; ordered or unordered connected bipartitions; and inclusion-minimal dominating sets that additionally induce connected subgraphs. Here $`b`$ is the binary encoding length of the rational accuracy parameters $`0\lt \varepsilon\le1`$, $`0\lt \delta\le1/2`$. The bound holds for every random tape. An empty family always receives estimate zero. Any prescribed membership pins or cardinality restriction can be included. For nonempty families there is an almost-uniform sampler with the same exponential factor and polynomial dependence on inverse total-variation accuracy. Under Input \[input:space\], these procedures use polynomial space in the explicit input length.
+
+*Proof uses an imported input. Proof via parity compilation, isolation, enumeration and counting; rests on accepted fixed-width CNF counting algorithm (imported input).*
+
+**Theorem** (General transfer) · `thm:transfer`
+
+> Under Input \[input:count\], every connected presentation admits a uniform randomized relative estimator of $`|S|`$, with parameters $`\varepsilon,\delta`$ as above, in
+>
+> ```math
+> (L+n+b+1)^{O(1)}\mathop{\mathrm{poly}}(\varepsilon^{-1},\log\delta^{-1})
+>  2^{O(\mathfrak h(n))}
+> ```
+>
+> worst-case bit time. Its output is always nonnegative and is exactly zero on empty families. Under Input \[input:space\], space is polynomial in $`L+n+b`$.
+
+**Corollary** (Counting the support of odd fibers) · `cor:odd-fibers`
+
+> Let $`F(x,y)`$ be an explicitly given fixed-width CNF, with $`n`$ visible bits $`x`$ and $`m`$ other bits $`y`$, and put $`N=n+m`$. Define
+>
+> ```math
+> S_F=\bigl\lbrace x\in\lbrace 0,1\rbrace ^n:\ |\lbrace y:F(x,y)=1\rbrace |\equiv1\pmod2\bigr\rbrace .
+> ```
+>
+> Under Input \[input:count\], $`|S_F|`$ admits relative counting and almost-uniform generation in
+>
+> ```math
+> 2^{O(\mathfrak h(N))}\mathop{\mathrm{poly}}(L+N,b,\varepsilon^{-1},\log\delta^{-1})
+> ```
+>
+> time, with the same zero-on-empty and space guarantees. Here the polynomial factors are interpreted as in the corresponding counting or sampling theorem. In particular, the procedure counts visible assignments with an *odd* number of satisfying extensions, each once.
+
+**Corollary** (Almost-uniform sampling) · `cor:sample`
+
+> For nonempty $`S`$ and rational $`0\lt \eta\le1`$, a bounded-running-time algorithm outputs a member of $`S`$ or $`\bot`$, and its law on $`S\cup\lbrace \bot\rbrace`$ has total variation distance at most $`\eta`$ from the uniform law on $`S`$. It runs in
+>
+> ```math
+> 2^{O(\mathfrak h(n))}\mathop{\mathrm{poly}}(L,n,b_\eta,\eta^{-1})
+> ```
+>
+> time. An always-valid sampler with no failure symbol follows by repetition, with the same expected time scale and total variation at most $`\eta`$.
+
+**Proposition** (Cardinality profiles and optimal sets) · `prop:opt`
+
+> All prescribed cardinalities can be handled with the time exponent in Theorem \[thm:transfer\]. The minimum or maximum feasible cardinality, a realizing witness, and relative counts at every cardinality can be obtained with success at least $`1-\delta`$ in that time scale.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Input: fixed-width exact counting) · `input:count`
+
+> For each fixed $`k`$, an explicitly encoded $`k`$\-CNF on $`N`$ Boolean variables, of bit length $`L'`$, can be counted exactly by a uniform deterministic machine in
+>
+> ```math
+> (L'+1)^{O_k(1)}2^{O_k(\mathfrak h(N))}
+> ```
+>
+> bit operations.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Input: space bound) · `input:space`
+
+> Input \[input:count\] can be implemented in space polynomial in $`L'+N`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Classical linear-size hashing) · `input:hash`
+
+> There is a deterministic polynomial-time construction of a bounded-fan-in Boolean circuit $`H_{a,r}(x;s)`$, with $`O(a+r)`$ gates and $`O(a+r)`$ seed bits, such that, for a uniform seed $`s`$, the function $`h_s:\lbrace 0,1\rbrace ^a\to\lbrace 0,1\rbrace ^r`$ is pairwise independent: for distinct $`x,y`$ and arbitrary $`u,v\in\lbrace 0,1\rbrace ^r`$,
+>
+> ```math
+> \mathbb P_s[h_s(x)=u,\ h_s(y)=v]=2^{-2r}.
+> ```
+>
+> Each single output is uniform as well.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `linear_hash_connectivity.tex`, not listed: 1 definition, 4 lemmas, 1 remark.</sub>
+
 ### connected_counting_research
 
 **Subexponential Relative Counting of Connected Vertex Sets — Modular cancellation, multiaffine fingerprints, and sparse hash buckets** — [`paper.tex`](packages/theoretical-computer-science/connected_counting_research/paper.tex)
@@ -9183,6 +9414,60 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/deterministi
 > In the time form \[eq:time\], one can compute a given graph's complete generic global-rigidity profile for $`d=1,\ldots,n-2`$, with a certificate in every YES dimension. For each fixed integer $`b\ge0`$, one can also decide whether generic global rigidity in a specified dimension survives every deletion of at most $`b`$ edges, or every deletion of at most $`b`$ vertices.
 
 <sub>Also in `deterministic_global_rigidity.tex`, not listed: 1 definition, 3 lemmas.</sub>
+
+### euler_tour_cycle_rank
+
+**Exact Euler-tour counting below the exponential barrier — A parsimonious incidence-tree reduction, independent of maximum degree, with a cycle-rank parameter** — [`paper.tex`](packages/theoretical-computer-science/euler_tour_cycle_rank/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/euler_tour_cycle_rank/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported forest-counting theorem) `thm:import`.
+
+**Theorem** (Cycle-rank Euler-tour counting) · `thm:main`
+
+> Under Theorem \[thm:import\], one deterministic algorithm counts Euler trails from any specified $`s`$ to $`t`$ in every mixed multigraph, including closed tours rooted at $`s=t`$, in
+>
+> ```math
+> (L+1)^{O(1)}2^{O(f(\beta(G)))}
+> ```
+>
+> bit operations and $`(L+1)^{O(1)}`$ bits of working space. The same bound holds for a prescribed first oriented edge of a closed tour and for cyclic Euler circuits with a fixed canonical first edge (with reversal identified for purely undirected graphs if desired). Each edge may have an arbitrary allowed direction set; no maximum-degree, treewidth, or multiplicity bound is required.
+
+*Proof uses an imported input. Reduction proved (last-exit identity, incidence digraph, suppression); relies on imported degree-constrained forest-counting theorem as premise.*
+
+**Theorem** (Exact access and generation) · `thm:access`
+
+> Under the same premise, existence, search, exact prefix counting, lexicographic ranking and unranking of Euler trails, and all single-edge direction counts are available within the bound \[eq:main\]. When there is at least one trail, exact uniform sampling takes expected time of the same order and polynomial working space. The deterministic time bound is worst-case; the sampling bound is expected.
+
+**Corollary** (Degree-independent edge bound) · `cor:edge`
+
+> Every rooted mixed Euler-tour count, with or without a fixed first oriented edge, can be computed in $`(L+1)^{O(1)}2^{O(f(m))}`$ deterministic bit time and polynomial workspace.
+
+**Theorem** (Last-exit constraints and profiles) · `thm:profiles`
+
+> In a loopless mixed graph with $`m\gt 0`$, root $`r`$, and optionally a fixed first oriented edge, let $`A,B`$ be disjoint subsets of edges. Require that every edge of $`A`$ belong to the last-exit arborescence and every edge of $`B`$ not belong to it. Let $`S`$ be any further specified edge subset. All counts by the number of last-exit edges in $`S`$ can be computed deterministically in $`(L+1)^{O(1)}2^{O(f(m))}`$ bit time and polynomial space. In the same bound, with the same last-exit constraints, one may instead compute the profile by the number of edges oriented in a prescribed reference direction (one per edge, or only on a designated subset). These are separate univariate profiles.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported forest-counting theorem) · `thm:import`
+
+> Let $`H`$ be a simple loopless digraph on $`N\ge1`$ vertices and $`M`$ arcs. For every vertex $`v`$, prescribe a list $`D_v\subseteq\lbrace 0,1\rbrace \times\lbrace 0,\dots,N-1\rbrace`$, and a table $`g_v(o,i)\in\lbrace 0,1\rbrace`$. In a spanning directed arc set $`F`$, write $`o_F(v)`$ and $`i_F(v)`$ for its outgoing and incoming degrees. One deterministic algorithm computes every coefficient of
+>
+> ```math
+> P_H(X)=\sum_{\substack{F\subseteq E(H):\ F\text{ has no directed cycle}\\ (o_F(v),i_F(v))\in D_v\ (\forall v)}}X^{\sum_v g_v(o_F(v),i_F(v))}
+> ```
+>
+> in bit time
+>
+> ```math
+> (N+M+2)^{O(1)}2^{O(N\log_2(2+M/N)/\sqrt{\log_2(N+2)})}
+> ```
+>
+> and polynomial workspace. Its constants are independent of $`H,D_v,g_v`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
 ### exact_degree_statistical_information
 
@@ -10249,6 +10534,78 @@ Package notes: [`README.md`](packages/theoretical-computer-science/logarithmic_g
 
 <sub>Also in `paper.tex`, not listed: 7 lemmas, 1 remark.</sub>
 
+### mass_budget_counting
+
+**Subexponential exact counting in nonnegative integer programming — Incidence-mass compression for arbitrary hypergraphs and sparse transportation systems** — [`paper.tex`](packages/theoretical-computer-science/mass_budget_counting/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/mass_budget_counting/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported Boolean tensor contraction) `thm:import`.
+
+**Theorem** (Capacity-mass counting) · `thm:main`
+
+> Assume the imported Boolean contraction theorem of Section \[sec:input\]. There is a uniform deterministic algorithm computing $`|\mathcal F|`$ exactly in
+>
+> ```math
+> L^{O(1)}2^{O(\min\lbrace K,F(K,M)\rbrace )}
+> ```
+>
+> bit operations and $`L^{O(1)}`$ bits of working space. Constants depend only on fixed polynomial bounds for membership and statistic evaluation, not on the matrix dimensions, values, or capacities.
+>
+> For nonzero columns choose either $`g_j(x)=x`$, $`g_j(x)=\mathbf1[x\gt 0]`$, or any fixed-polynomial-time computable integer statistic with $`0\le g_j(x)\le x`$. The same bound computes the exact number of feasible vectors with $`\sum_{j:a_{\cdot j}\ne0}g_j(x_j)=h`$ for any supplied integer $`h`$. When $`K\le L^{O(1)}`$ it can output the entire statistic polynomial in polynomial working space; for arbitrary $`K`$ it can stream its coefficients with the same exponential bound.
+
+*Proof uses an imported input. Proof given via rank-compressed contractions and fallbacks; the main bound assumes the imported Boolean tensor-contraction theorem.*
+
+**Proposition** (Exact identity) · `prop:identity`
+
+> Summing these scaled contractions over all retained branches and metadata yields $`P(X)`$ in $`R_{p,\ell}`$.
+
+**Corollary** (Arbitrary-rank hypergraph exact covers and packings) · `cor:cover`
+
+> Let a finite hypergraph have $`n`$ vertices and $`M=\sum_{e\in E}|e|`$ incidences, with nonempty labelled hyperedges (repetitions are allowed as distinct choices). There is a deterministic algorithm counting all exact covers, or all pairwise disjoint subfamilies, in
+>
+> ```math
+> L^{O(1)}2^{O\left(\min\left\lbrace n,\frac{n\log(2+M/n)}{\sqrt{\log(n+2)}}\right\rbrace \right)}
+> ```
+>
+> bit operations and polynomial working space. The whole distribution by number of chosen edges is available in the same bound. More generally one may give arbitrary admissible local degrees within capacities $`b_v`$ and arbitrary integer edge multiplicity intervals; replace $`n`$ by $`K=\sum_vb_v`$.
+
+**Corollary** (Exact bounded sparse contingency tables) · `cor:tables`
+
+> Suppose a nonnegative integer contingency table has row and column margins with common total $`N`$, and $`m`$ allowed cells, each with an arbitrary individual finite or infinite upper bound and a nonnegative lower bound. Its exact count is deterministically computable in
+>
+> ```math
+> L^{O(1)}2^{O\left(\min\left\lbrace N,\frac{N\log(2+m/N)}{\sqrt{\log(N+2)}}\right\rbrace \right)}
+> ```
+>
+> bit operations and polynomial working space. The same holds for multiple marginal systems, with $`K`$ equal to the sum of all specified margins and $`M`$ the number of cell–margin incidences.
+
+**Corollary** (Exact self-reductions) · `cor:sample`
+
+> Feasibility, finding a solution, lexicographic ranking and unranking of feasible integer vectors, and exact uniform sampling all have the time bound of Theorem \[thm:main\] up to polynomial factors. Sampling uses unbiased random bits, has expected time of the stated order, and is defined for nonempty solution sets. All statements also hold after conditioning on a specified statistic value.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported Boolean tensor contraction) · `thm:import`
+
+> Fix positive constants $`C,A_0,b`$. For an integer $`s\ge2`$, consider a bipartite multigraph with at most $`Cs`$ Boolean wires, polynomially many vertices in $`s`$, maximum degree at most $`\lceil s^{9/10}\rceil`$, and total graph and tensor-description length $`\mathcal L`$. The entries are in
+>
+> ```math
+> R_{p,\ell}=(\mathbb Z/2^p\mathbb Z)[X]/(X^\ell),\qquad 1\le p,\ell\le Cs.
+> ```
+>
+> Suppose each entry is uniformly evaluable in time $`(s+\mathcal L)^b2^{A_0s^{9/10}}`$ and space $`(s+\mathcal L)^b`$. Then the sum, over all assignments of bits to the wires, of the product of the incident tensor entries is computable deterministically in
+>
+> ```math
+> (s+\mathcal L)^{O(1)}2^{O(s/\sqrt{\log s})}
+> ```
+>
+> bit operations and $`(s+\mathcal L)^{O(1)}`$ bits of space. Parallel wires have distinct ports; zero-degree vertices are scalar factors.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
 ### model_checking_tropical_shapley_apsp_2026-12-01
 
 **Model checking, max-plus systems, Shapley games and shortest paths below $`n^{5/2}`$ — Consequences of catalogued algorithmic theorems from three sources** — [`paper.tex`](packages/theoretical-computer-science/model_checking_tropical_shapley_apsp_2026-12-01/paper.tex)
@@ -11223,6 +11580,95 @@ Package notes: [`README.md`](packages/theoretical-computer-science/proveit_bound
 > Both counting functions are regularly varying with index $`1`$ and have the same $`c_0=1,c_*,a_*,b_*`$ and limiting saddle equations after normalization by $`N(u)`$. Thus this leading information does not specify either boundary law.
 
 <sub>Also in `spectral_quantiles/paper.tex`, not listed: 3 lemmas, 2 remarks.</sub>
+
+### proveit_complexity_2026-12-02
+
+**Exact quadratic regularization paths with strongly polynomial delay** — [`papers/quadratic_paths.tex`](packages/theoretical-computer-science/proveit_complexity_2026-12-02/papers/quadratic_paths.tex)
+
+**One return probability retains matrix-multiplication cost — A sharp $`9/8`$ exponent for almost uniform reversible walks with the first two return probabilities fixed** — [`papers/return_probabilities.tex`](packages/theoretical-computer-science/proveit_complexity_2026-12-02/papers/return_probabilities.tex)
+
+Package notes: [`README.txt`](packages/theoretical-computer-science/proveit_complexity_2026-12-02/README.txt).
+
+#### `papers/quadratic_paths.tex`
+
+**Theorem** (Exact continuation with strongly polynomial delay) · `thm:main`
+
+> Assume the accepted solver premise. Given the data in \[eq:problem\] and a finite interval $`[a,b]`$, a deterministic algorithm first finds the feasible parameter interval, or certifies that it is empty. If this interval has positive length, the algorithm outputs $`x(t)`$ as its $`K`$ maximal affine pieces, in parameter order, with exact endpoints and affine coefficients. For a fixed polynomial $`p`$, its arithmetic and control cost is
+>
+> ```math
+> (K+1)p(m,n).
+> ```
+>
+> The same dimension-only polynomial bounds the delay before the first output, between consecutive outputs, and after the last output. Working storage, excluding streamed output, is polynomial. No general-position, strict- complementarity, or constraint-qualification assumption is imposed. Moreover $`K\le 2^m`$.
+>
+> For rational input of total binary length $`L`$, output and intermediate operands have bit length polynomial in $`L,m,n`$, uniformly over all pieces. Total bit complexity is $`(K+1)\mathop{\mathrm{poly}}(L,m,n)`$. A singleton feasible parameter set is returned with its unique optimum.
+
+*Proof uses an imported input. Algorithm and delay bounds proved via lemmas; assumes accepted strongly polynomial LP and convex QP solver premise.*
+
+**Corollary** · `cor:lasso`
+
+> Under the accepted solver premise, the complete Lasso fitted-value path can be output with strongly polynomial arithmetic delay per actual affine piece, for arbitrary real $`X,y`$, including rank-deficient designs and simultaneous activation events. The total cost is $`(K+1)\mathop{\mathrm{poly}}(N,p)`$. For rational input, the total bit cost is $`(K+1)\mathop{\mathrm{poly}}(L,N,p)`$. When $`X`$ has full column rank, the same assertions hold for the unique coefficient path.
+
+<sub>Also in `papers/quadratic_paths.tex`, not listed: 3 lemmas.</sub>
+
+#### `papers/return_probabilities.tex`
+
+**Theorem** (Sharp three-step return exponent) · `thm:main`
+
+> Assume Accepted input \[ass:mm\]. For every $`\eta\gt 0`$ there is an arithmetic algorithm computing $`R_3(p)`$ on $`\mathcal P_{d,\rho}`$ in
+>
+> ```math
+> O_\eta(N^{9/8+\eta})
+> ```
+>
+> operations. Conversely, for every fixed arity bound $`a\ge2`$, an exact $`C^3`$ computation tree as in Definition \[def:model\] requires
+>
+> ```math
+> \Omega_a(N^{9/8})
+> ```
+>
+> operations in the worst case. The lower-bound constant and the threshold in $`d`$ can be chosen independently of $`\rho\in(0,1)`$.
+
+**Theorem** (Every fixed later time) · `thm:latertime`
+
+> Under the same accepted input, for every fixed integer $`t\ge3`$ the infimum arithmetic exponent for $`R_t`$ on $`\mathcal P_{d,\rho}`$ is $`9/8`$. The upper bound is $`O_{t,\eta}(N^{9/8+\eta})`$. The lower bound $`\Omega_{a,t}(N^{9/8})`$ holds for the model of Definition \[def:model\] with $`C^3`$ primitives, uniformly in $`\rho`$.
+
+*Proof uses an imported input. Section on all fixed return times proves it by interpolation reduction; relies on accepted matrix multiplication exponent and border rank input.*
+
+**Proposition** (Explicit recovery of a trilinear product) · `prop:recovery`
+
+> For $`m=\lfloor(D-2)/3\rfloor\ge1`$, the table obtained from \[eq:S\]–\[eq:hardFourier\] satisfies
+>
+> ```math
+> \boxed{\displaystyle
+>  \mathop{\mathrm{tr}}(XYZ)=\frac{N(1+Q)^3}{48D\delta^3}
+>        \left(R_3(p_M)-\frac1N\right).}
+> ```
+>
+> The rational preprocessing and postprocessing in this reduction use $`O(N\log N)`$ arithmetic operations and are smooth for all real entries of $`X,Y,Z`$.
+
+**Proposition** (Mixing and approximation) · `prop:approx`
+
+> Let $`p`$ be a probability distribution on any finite group of order $`N`$, with $`|p(g)-1/N|\le\rho/N`$ for $`0\lt \rho\lt 1`$. For $`t\ge1`$,
+>
+> ```math
+> \left|R_t(p)-\frac1N\right|\le\frac{\rho^t}{N},\qquad
+>  \mathop{\mathrm{TV}}(p^{*t},u)\le\frac{\rho^t}{2},
+> ```
+>
+> where $`u`$ is uniform. Thus the answer $`1/N`$ has relative error at most $`\rho^t/(1-\rho^t)`$. If $`p=p^*`$, every nontrivial transition eigenvalue has absolute value at most $`\rho`$.
+>
+> If also $`p=p^*`$ and $`R_2(p)=\kappa`$, set $`\beta=N\kappa-1`$ and $`\theta=\min\lbrace \rho,\sqrt\beta\rbrace`$. For $`t\ge2`$ the first bound sharpens to
+>
+> ```math
+> \left|R_t(p)-\frac1N\right|
+>  \le\min\left\lbrace \frac{\rho^t}{N},
+>           \theta^{t-2}\left(\kappa-\frac1N\right)\right\rbrace .
+> ```
+>
+> Moreover $`\mathop{\mathrm{TV}}(p^{*t},u)\le\theta^t/2`$, and every nontrivial transition eigenvalue has absolute value at most $`\theta`$.
+
+<sub>Also in `papers/return_probabilities.tex`, not listed: 1 accepted input, 1 definition, 7 lemmas, 1 remark.</sub>
 
 ### proveit_three_player_games_and_gaussian_moments_2026-12-01
 
@@ -14204,6 +14650,48 @@ Package notes: [`README.md`](packages/theoretical-computer-science/weighted_rang
 *Proof uses an imported input. Binary search over thm:threshold with r chosen to balance; conditional on imported rectangular exponent theorem.*
 
 <sub>Also in `manuscript.tex`, not listed: 1 lemma.</sub>
+
+### weighted_threshold_research
+
+**Deterministic weighted threshold products below cubic time — Exact quantiles, reusable witness certificates, and derivatives of shortest-path partition functions** — [`paper.tex`](packages/theoretical-computer-science/weighted_threshold_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/weighted_threshold_research/README.md).
+
+**Theorem** (Main algorithm) · `thm:main`
+
+> Under the thin-product premise in Section \[sec:source\], each of the following is computable deterministically in $`\widetilde O(n^{3-0.0018468})`$, in particular $`O(n^{2.9982})`$ word operations:
+>
+> **(i)** the entire weighted equality matrix $`\mathop{\mathrm{Eq}}`$;
+>
+> **(ii)** the entire weighted comparison matrix $`\mathop{\mathrm{Gt}}`$, or any of $`\lt ,\leq,\geq`$, and the weighted masses of arbitrary pair-dependent intervals;
+>
+> **(iii)** all weighted quantiles, with nonnegative labels and arbitrary valid ranks (invalid ranks are flagged).
+>
+> No bound on the number of genuine ties, no distinctness assumption, and no probabilistic error are required. For fixed $`A,B,C`$, a stored pivot certificate enables each subsequent evaluation of $`\mathop{\mathrm{Eq}}`$ with new polynomial-size labels in $`\widetilde O(n^{3-0.0027})`$ time.
+
+*Proof uses an imported input. Proved via pivot and aggregation lemmas; assumes imported selected-entry matrix multiplication tradeoff (Alman--Vassilevska Williams) from catalog.*
+
+**Theorem** (Optimal-path algebra and gradient) · `thm:path`
+
+> Let $`G`$ be a directed simple graph on $`n`$ vertices, with positive polynomially bounded integer edge lengths, and let $`2\leq m\leq n^K`$ be an arbitrary modulus. Attach a label $`x_e\in\mathbb Z/m\mathbb Z`$ to each edge. Let $`D_{st}`$ be the shortest-path distance, and set
+>
+> ```math
+> Z_{st}=\sum_{P\text{ shortest }s\to t}\prod_{e\in P}x_e\pmod m,
+> ```
+>
+> where the empty path is counted once, and an unreachable pair has $`D=+\infty,Z=0`$. For arbitrary demands $`W_{st}\in\mathbb Z/m\mathbb Z`$, define the polynomial $`F=\sum_{s,t}W_{st}Z_{st}`$ in the edge variables. All $`D_{st}`$, all $`Z_{st}`$, and every edge derivative $`\partial F/\partial x_e`$ evaluated at the given labels can be computed in $`\widetilde O(n^{2.9981532})`$ deterministic word time. This includes composite moduli and zero labels, without division.
+
+*Proof uses an imported input. Proved in section after main theorem using weighted equality products; depends on same imported matrix multiplication tradeoff.*
+
+**Corollary** (Deterministic weighted quantile product) · `cor:quantile`
+
+> For nonnegative integer $`U,V`$, arbitrary rank $`r_{ij}`$ for each output entry, and polynomially bounded integer costs, all quantiles are computable in $`\widetilde O(n^{2.9981532})`$ time.
+
+**Corollary** (All-edge Hessian–vector products)
+
+> For any additional vector of ring elements $`v=(v_e)`$ indexed by the edges, the same time bound suffices to compute $`(\nabla^2 F)v`$ as well as $`F`$ and $`\nabla F`$, all modulo $`m`$. More generally any fixed number of directional Taylor coefficients of the gradient can be computed with the same exponent.
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas, 1 remark.</sub>
 
 ### welfare_optimization_threshold
 
