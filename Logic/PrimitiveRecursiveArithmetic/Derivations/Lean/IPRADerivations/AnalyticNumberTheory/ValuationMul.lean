@@ -75,10 +75,15 @@ theorem not_dvd_one {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) : Γ ⊢[PRAAx] ne
   have l := LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_le' (p_pos hp.wk) Prf.hyp0 (pos_of_eq_succ (c := zero) (.eqRefl _))
   exact lt_irrefl one _ (le_trans hp.wk l)
 
+/-- An input not divisible by the valuation base has valuation zero. -/
+theorem val_zero_of_not_dvd {p m : PTm n} (hp : Γ ⊢[PRAAx] le two p)
+    (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] neg (dvd p m)) :
+    Γ ⊢[PRAAx] val p m ≐ zero :=
+  val_unique hp hm (c := m) ((one_mul _).eqSymm.eqTrans (congrMul (pw_zero _).eqSymm (.eqRefl _))) h
+
 /-- `v_p(1) = 0`. -/
 theorem val_one {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) : Γ ⊢[PRAAx] val p one ≐ zero :=
-  val_unique hp (pos_of_eq_succ (c := zero) (.eqRefl _))
-    ((one_mul one).eqSymm.eqTrans (congrMul (pw_zero p).eqSymm (.eqRefl one))) (not_dvd_one hp)
+  val_zero_of_not_dvd hp Common.one_pos (not_dvd_one hp)
 
 theorem val_congr (p : PTm n) {m m' : PTm n} (h : Γ ⊢[PRAAx] m ≐ m') : Γ ⊢[PRAAx] val p m ≐ val p m' :=
   congrAp2 _ (congrSucc h) (LeanProofs.IPRA.congrPairT (.eqRefl p) h)

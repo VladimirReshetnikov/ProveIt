@@ -32,7 +32,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.Mobius
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 isP_of_prime prime_of_isP eq_of_eqb_ne)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_unique val_mul not_dvd_one p_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_unique val_mul val_zero_of_not_dvd not_dvd_one p_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiDouble (two_pos')
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open LeanProofs.IPRA.Probability.Expectation (mul_one')
@@ -90,8 +90,7 @@ theorem val_pp {q p : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hp : Γ ⊢[PRAAx] pr
     exact v.eqTrans (eqb_of_eq e).eqSymm
   · let C : List (Fm PTm n) := neg (q ≐ p) :: Γ
     have v : C ⊢[PRAAx] val q p ≐ zero :=
-      val_unique hq2.wk hp1.wk (c := p) ((one_mul _).eqSymm.eqTrans (congrMul (pw_zero q).eqSymm (.eqRefl p)))
-        (not_dvd_prime hq.wk hp.wk Prf.hyp0)
+      val_zero_of_not_dvd hq2.wk hp1.wk (not_dvd_prime hq.wk hp.wk Prf.hyp0)
     exact v.eqTrans (eqb_of_ne Prf.hyp0).eqSymm
 
 /-- `v_q(a p) = v_q(a) + [q = p]` for primes `q`, `p` and `a ≥ 1`. -/
@@ -352,14 +351,7 @@ theorem mult_pt (hM : Γ ⊢[PRAAx] le two M) (a : PTm n) :
     refine .orE (eq_or_ne (rem a (lpf M)) zero) ?_ ?_
     · let D : List (Fm PTm n) := (rem a (lpf M) ≐ zero) :: C
       have hd : D ⊢[PRAAx] rem a (lpf M) ≐ zero := Prf.hyp0
-      have hv1 : D ⊢[PRAAx] le one (val (lpf M) a) := by
-        refine .orE (lt_or_le zero (val (lpf M) a)) Prf.hyp0 ?_
-        have v0 : (le (val (lpf M) a) zero :: D) ⊢[PRAAx] val (lpf M) a ≐ zero := le_antisymm Prf.hyp0 (zero_le _)
-        have nd : (le (val (lpf M) a) zero :: D) ⊢[PRAAx] neg (dvd (pw (lpf M) (succ (val (lpf M) a))) a) :=
-          Valuation.val_not_dvd (prime_two hp).wk.wk.wk ha.wk.wk
-        have e : (le (val (lpf M) a) zero :: D) ⊢[PRAAx] pw (lpf M) (succ (val (lpf M) a)) ≐ lpf M :=
-          (congrPw (.eqRefl _) (congrSucc v0)).eqTrans (pw_one _)
-        exact .botE _ (Prf.impE nd ((congrAp2 remF (.eqRefl _) e).eqTrans hd.wk))
+      have hv1 := Common.one_le_of_pos (Valuation.val_eq_succ_pred_of_dvd (prime_two hp).wk.wk ha.wk hd)
       have k := kill (N := succ M) hp.wk.wk hpN.wk.wk ha.wk hv1
       have c1 := Common.eqb_compl_zero_of_eq hd
       have zr : ∀ {x : PTm n}, D ⊢[PRAAx] x * zero ≐ zero := fun {x} => by ipra_ring
@@ -369,34 +361,18 @@ theorem mult_pt (hM : Γ ⊢[PRAAx] le two M) (a : PTm n) :
       have hna : D ⊢[PRAAx] neg (dvd (lpf M) a) := Prf.hyp0
       have c1 := Common.eqb_compl_one_of_ne (a := rem a (lpf M)) (b := zero) hna
       have hv0 : D ⊢[PRAAx] val (lpf M) a ≐ zero :=
-        val_unique (prime_two hp).wk.wk ha.wk (c := a)
-          ((one_mul _).eqSymm.eqTrans (congrMul (pw_zero _).eqSymm (.eqRefl a))) hna
+        val_zero_of_not_dvd (prime_two hp).wk.wk ha.wk hna
       have sw := swap (N := succ M) hp.wk.wk hpN.wk.wk ha.wk hv0
       have hap : D ⊢[PRAAx] a * lpf M ≐ succ (pred (a * lpf M)) := pos_mul' ha.wk hp1.wk.wk
-      have sgap : D ⊢[PRAAx] sg (a * lpf M) ≐ one := (congrSg hap).eqTrans (sg_succ _)
-      have sga : D ⊢[PRAAx] sg a ≐ one := (congrSg ha.wk).eqTrans (sg_succ _)
+      have sgap := Common.sg_of_one_le (Common.one_le_of_pos hap)
+      have sga : D ⊢[PRAAx] sg a ≐ one := Common.sg_of_one_le (Common.one_le_of_pos ha.wk)
       have eqbE : D ⊢[PRAAx] eqb (rem M (a * lpf M)) zero ≐ eqb (rem M a) zero := by
-        refine .orE (eq_or_ne (rem M a) zero) ?_ ?_
-        · let E : List (Fm PTm n) := (rem M a ≐ zero) :: D
-          have hdM : E ⊢[PRAAx] dvd a M := Prf.hyp0
-          have eM := eq_of_dvd' ha.wk.wk hdM
-          have hpk : E ⊢[PRAAx] dvd (lpf M) (quo M a) :=
-            gauss hp1.wk.wk.wk (gcd_prime hp.wk.wk.wk hna.wk)
-              ((congrAp2 remF eM.eqSymm (.eqRefl _)).eqTrans hpd.wk.wk.wk)
-          have eM' := natEq eM
-          have eq2 : E ⊢[PRAAx] M ≐ a * lpf M * quo (quo M a) (lpf M) := by
-            ipra_lc eM' + 𝔞 a * natEq (eq_of_dvd' hp1.wk.wk.wk hpk)
-          have hd2 : E ⊢[PRAAx] dvd (a * lpf M) M := dvd_of_eq' hap.wk eq2
-          exact (eqb_of_eq hd2).eqTrans (eqb_of_eq hdM).eqSymm
-        · let E : List (Fm PTm n) := neg (rem M a ≐ zero) :: D
-          have ne : E ⊢[PRAAx] neg (dvd (a * lpf M) M) := by
-            refine .impI ?_
-            have e := natEq (eq_of_dvd' hap.wk.wk (Prf.hyp0 : (dvd (a * lpf M) M :: E) ⊢[PRAAx] _))
-            have eq3 : (dvd (a * lpf M) M :: E) ⊢[PRAAx] M ≐ a * (lpf M * quo M (a * lpf M)) := by
-              ipra_lc e
-            have hdM : (dvd (a * lpf M) M :: E) ⊢[PRAAx] dvd a M := dvd_of_eq' ha.wk.wk.wk eq3
-            exact Prf.impE Prf.hyp1 hdM
-          exact (eqb_of_ne ne).eqTrans (eqb_of_ne Prf.hyp0).eqSymm
+        refine GcdFiber.eqb_iff (.impI (dvd_trans' ha.wk.wk hap.wk ?_ Prf.hyp0)) (.impI ?_)
+        · exact dvd_mul' ha.wk.wk (lpf M) (dvd_self' ha.wk.wk)
+        · have eM := eq_of_dvd' ha.wk.wk (Prf.hyp0 : (dvd a M :: D) ⊢[PRAAx] dvd a M)
+          have hpk := gauss hp1.wk.wk.wk (gcd_prime hp.wk.wk.wk hna.wk) (dvd_congr eM hpd.wk.wk.wk)
+          refine dvd_of_eq' hap.wk (w := quo (quo M a) (lpf M)) ?_
+          ipra_lc natEq eM + 𝔞 a * natEq (eq_of_dvd' hp1.wk.wk.wk hpk)
       have dvE : D ⊢[PRAAx] sg (a * lpf M) * eqb (rem M (a * lpf M)) zero ≐ sg a * eqb (rem M a) zero :=
         congrMul (sgap.eqTrans sga.eqSymm) eqbE
       have one_l : ∀ {x : PTm n}, D ⊢[PRAAx] monus one (eqb (rem a (lpf M)) zero) * x ≐ x :=
@@ -495,14 +471,12 @@ theorem isP_zero : Γ ⊢[PRAAx] isP (zero : PTm n) ≐ zero :=
   zero_mul_l ((congrSg (zero_monus _)).eqTrans sg_zero) _
 
 theorem om_two_one : Γ ⊢[PRAAx] om (succ one) (one : PTm n) ≐ zero := by
-  refine (sum_succ' _ _ _).eqTrans ((congrAdd ((sum_succ' _ _ _).eqTrans
-    ((congrAdd (sum_zero _ _) ?_).eqTrans (zero_add _))) ?_).eqTrans (add_zero _))
+  refine (sum_two_terms _ _).eqTrans ((congrAdd ?_ ?_).eqTrans (add_zero _))
   · rw [inst2_om]; exact zero_mul_l isP_zero _
   · rw [inst2_om]; exact zero_mul_l isP_one _
 
 theorem sq_two_one : Γ ⊢[PRAAx] sq (succ one) (one : PTm n) ≐ zero := by
-  refine (sum_succ' _ _ _).eqTrans ((congrAdd ((sum_succ' _ _ _).eqTrans
-    ((congrAdd (sum_zero _ _) ?_).eqTrans (zero_add _))) ?_).eqTrans (add_zero _))
+  refine (sum_two_terms _ _).eqTrans ((congrAdd ?_ ?_).eqTrans (add_zero _))
   · rw [inst2_sq]; exact zero_mul_l isP_zero _
   · rw [inst2_sq]; exact zero_mul_l isP_one _
 
@@ -527,11 +501,7 @@ theorem mobius_one :
       (by ipra_ring)
   have p0 : ∀ {X : PTm n}, Γ ⊢[PRAAx] (sg (zero : PTm n) * eqb (rem one zero) zero) * X ≐ zero :=
     fun {X} => zero_mul_l (zero_mul_l sg_zero _) X
-  have two_sum : ∀ (B : PTm 2), Γ ⊢[PRAAx] ap2 (sumF B) (succ one) (one : PTm n) ≐
-      inst2 B zero one + inst2 B one one := fun B =>
-    (sum_succ' _ _ _).eqTrans (congrAdd ((sum_succ' _ _ _).eqTrans
-      ((congrAdd (sum_zero _ _) (.eqRefl _)).eqTrans (zero_add _))) (.eqRefl _))
-  refine .andI ((two_sum PB).eqTrans ?_) ((two_sum NB).eqTrans ?_)
+  refine .andI ((sum_two_terms PB one).eqTrans ?_) ((sum_two_terms NB one).eqTrans ?_)
   · rw [inst2_PB, inst2_PB]
     exact (congrAdd p0 ((congrMul dv1 mp).eqTrans (by ipra_ring))).eqTrans (zero_add _)
   · rw [inst2_NB, inst2_NB]

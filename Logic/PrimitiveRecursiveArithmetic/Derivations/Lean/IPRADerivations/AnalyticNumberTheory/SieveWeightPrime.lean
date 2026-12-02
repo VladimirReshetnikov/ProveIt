@@ -50,7 +50,7 @@ theorem val_pos {p a : PTm n} (hp2 : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[PRAAx]
 /-- `v_p(a) = 0` when `p ∤ a`, for `p ≥ 2` and `a ≥ 1`. -/
 theorem val_zero' {p a : PTm n} (hp2 : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
     (hna : Γ ⊢[PRAAx] neg (dvd p a)) : Γ ⊢[PRAAx] val p a ≐ zero :=
-  val_unique hp2 ha (c := a) ((one_mul _).eqSymm.eqTrans (congrMul (pw_zero _).eqSymm (.eqRefl a))) hna
+  ValuationMul.val_zero_of_not_dvd hp2 ha hna
 
 /-! ## Order facts for `k p` -/
 
