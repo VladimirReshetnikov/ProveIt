@@ -67,52 +67,44 @@ theorem interior (hi0 : Γ ⊢[PRAAx] neg (inst2 (offB loB) i0 (PP x D₁ D₂ A
       neg (inst2 (offB loB) (Syn.shift i0) (Syn.shift (PP x D₁ D₂ A Ds K L)) ≐ zero) := by
     simpa [Fm.shift, Syn.shift, subst_inst2] using hi0.shift
   refine .allI (.impI (.impI (.impI ?_)))
-  -- the three binder hypotheses, with the shifted bounds rewritten
-  have hA : (le (var 0) (Syn.shift (pred (succ D₁ + vT (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L)))) ::
-      lt (Syn.shift (succ D₁ + uT (offB loB) (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L))) (var 0) ::
-      lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (succ (Syn.shift D₁) + uT (offB loB) (offB hiB) (Syn.shift i0) (Syn.shift j0)
-        (Syn.shift (PP x D₁ D₂ A Ds K L))) (var 0) := by
-    have h0 : (le (var 0) (Syn.shift (pred (succ D₁ + vT (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L)))) ::
-        lt (Syn.shift (succ D₁ + uT (offB loB) (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L))) (var 0) ::
-        lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (Syn.shift (succ D₁ + uT (offB loB) (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L))) (var 0) := .hyp (by simp)
-    rw [shift_du, shift_dv] at h0 ⊢; exact h0
-  have hB : (le (var 0) (Syn.shift (pred (succ D₁ + vT (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L)))) ::
-      lt (Syn.shift (succ D₁ + uT (offB loB) (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L))) (var 0) ::
-      lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (var 0) (pred (succ (Syn.shift D₁) + vT (offB hiB) (Syn.shift i0) (Syn.shift j0)
-        (Syn.shift (PP x D₁ D₂ A Ds K L)))) := by
-    have h0 : (le (var 0) (Syn.shift (pred (succ D₁ + vT (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L)))) ::
-        lt (Syn.shift (succ D₁ + uT (offB loB) (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L))) (var 0) ::
-        lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        le (var 0) (Syn.shift (pred (succ D₁ + vT (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L)))) := Prf.hyp0
-    rw [shift_du, shift_dv] at h0 ⊢; exact h0
-  -- the index `i = d − (D₁ + 1)` lies strictly between `u` and `v`
-  have ug : ICtx x D₁ D₂ A Ds K L i0 j0 Γ ⊢[PRAAx]
-      le (Syn.shift i0) (uT (offB loB) (offB hiB) (Syn.shift i0) (Syn.shift j0) (Syn.shift (PP x D₁ D₂ A Ds K L))) :=
+  let Δ := ICtx x D₁ D₂ A Ds K L i0 j0 Γ
+  let d : PTm (n + 1) := var 0
+  let base := succ (Syn.shift D₁)
+  let layout := Syn.shift (PP x D₁ D₂ A Ds K L)
+  let u := uT (offB loB) (offB hiB) (Syn.shift i0) (Syn.shift j0) layout
+  let v := vT (offB hiB) (Syn.shift i0) (Syn.shift j0) layout
+  let offset := monus d base
+  let start := succ D₁ + uT (offB loB) (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L)
+  let stop := pred (succ D₁ + vT (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L))
+  have readLower : Syn.shift start = base + u := shift_du
+  have readUpper : Syn.shift stop = pred (base + v) := shift_dv
+  have lower : Δ ⊢[PRAAx] lt (base + u) d := by
+    rw [← readLower]
+    exact Prf.hyp1
+  have upper : Δ ⊢[PRAAx] le d (pred (base + v)) := by
+    rw [← readUpper]
+    exact Prf.hyp0
+  have idx : Δ ⊢[PRAAx] d ≐ base + offset :=
+    eq_add_of_le (le_trans (le_add_right base u) (le_of_lt lower))
+  have predUpper := (congrPred (succ_add (Γ := Δ) (Syn.shift D₁) v)).eqTrans (pred_succ _)
+  have upper' : Δ ⊢[PRAAx] lt d (base + v) :=
+    lt_congr (.eqRefl _) (succ_add _ _).eqSymm (Order.lt_succ_of_le (le_congr (.eqRefl _) predUpper upper))
+  have cancelBase {a b : PTm (n + 1)} (h : Δ ⊢[PRAAx] lt (base + a) (base + b)) :
+      Δ ⊢[PRAAx] lt a b :=
+    le_of_add_le_add_right (le_congr
+      ((congrSucc (add_comm base a)).eqTrans (succ_add a base).eqSymm) (add_comm base b) h)
+  have hu := cancelBase (lt_congr (.eqRefl _) idx lower)
+  have hv := cancelBase (lt_congr idx (.eqRefl _) upper')
+  have ug : Δ ⊢[PRAAx] le (Syn.shift i0) u :=
     (u_ge (offB loB) (offB hiB) (j0 := Syn.shift j0) hi0').wk.wk.wk
-  have ei := eq_add_of_le (le_trans (le_add_right (succ (Syn.shift D₁)) _) (le_of_lt hA))
-  have e1 := natEq ei
-  have ps : (le (var 0) (Syn.shift (pred (succ D₁ + vT (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L)))) ::
-      lt (Syn.shift (succ D₁ + uT (offB loB) (offB hiB) i0 j0 (PP x D₁ D₂ A Ds K L))) (var 0) ::
-      lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      pred (succ (Syn.shift D₁) + vT (offB hiB) (Syn.shift i0) (Syn.shift j0) (Syn.shift (PP x D₁ D₂ A Ds K L))) ≐
-        Syn.shift D₁ + vT (offB hiB) (Syn.shift i0) (Syn.shift j0) (Syn.shift (PP x D₁ D₂ A Ds K L)) :=
-    (congrPred (by ipra_ring)).eqTrans (pred_succ _)
-  have e3 := natEq (eq_add_of_le (le_congr (.eqRefl _) ps hB))
-  have hu : ICtx x D₁ D₂ A Ds K L i0 j0 Γ ⊢[PRAAx] lt (uT (offB loB) (offB hiB) (Syn.shift i0) (Syn.shift j0) (Syn.shift (PP x D₁ D₂ A Ds K L)))
-      (monus (var 0) (succ (Syn.shift D₁))) := by ipra_le sl hA with e1
-  have hv : ICtx x D₁ D₂ A Ds K L i0 j0 Γ ⊢[PRAAx] lt (monus (var 0) (succ (Syn.shift D₁)))
-      (vT (offB hiB) (Syn.shift i0) (Syn.shift j0) (Syn.shift (PP x D₁ D₂ A Ds K L))) := by
-    ipra_le 𝔞 (monus (Syn.shift D₁ + vT (offB hiB) (Syn.shift i0) (Syn.shift j0) (Syn.shift (PP x D₁ D₂ A Ds K L)))
-      (var 0)) with e1 + e3
-  have hz1 := between_not_high (offB loB) (offB hiB) hi0'.wk.wk.wk hu hv
-  have hz2 := between_not_low (offB hiB) (lt_of_le_of_lt ug hu) hv
-  rw [shift_pp] at hz1 hz2
-  have z1 := ((congrInst2 hiB ei (.eqRefl _)).eqTrans (off_at _ _ _ _).eqSymm).eqTrans hz2
-  have z2 := ((congrInst2 loB ei (.eqRefl _)).eqTrans (off_at _ _ _ _).eqSymm).eqTrans hz1
-  exact mid_fail z1 z2
+  have noHigh := between_not_high (offB loB) (offB hiB) hi0'.wk.wk.wk hu hv
+  have noLow := between_not_low (offB hiB) (lt_of_le_of_lt ug hu) hv
+  have readLayout : layout = pairT base (Psh x D₁ D₂ A Ds K L) := shift_pp
+  have readTest (g : PTm 2) (h : Δ ⊢[PRAAx] inst2 (offB g) offset layout ≐ zero) :
+      Δ ⊢[PRAAx] inst2 g d (Psh x D₁ D₂ A Ds K L) ≐ zero := by
+    rw [readLayout] at h
+    exact ((congrInst2 g idx (.eqRefl _)).eqTrans (off_at g _ _ _).eqSymm).eqTrans h
+  exact mid_fail (readTest hiB noLow) (readTest loB noHigh)
 
 end Interior
 
@@ -163,31 +155,35 @@ theorem blk_C (h1 : Γ ⊢[PRAAx] le one D₁) (h1h : Γ ⊢[PRAAx] le D₁ Dh) 
     (hzh : Γ ⊢[PRAAx] exB (offB hiB) (monus D₂ Dh) (pairT (succ Dh) (Pl x D₁ D₂ A Ds K L)) ≐ one)
     (hzl : Γ ⊢[PRAAx] exB (offB loB) (monus Dh D₁) (PP x D₁ D₂ A Ds K L) ≐ one) :
     Γ ⊢[PRAAx] Concl x D₁ D₂ A Ds K L := by
-  have ew := ex_elim (offB hiB) hzh
-  have el := ex_elim (offB loB) hzl
-  have ar : Γ ⊢[PRAAx] succ Dh + wit (offB hiB) (monus D₂ Dh) (pairT (succ Dh) (Pl x D₁ D₂ A Ds K L)) ≐
-      succ D₁ + (monus Dh D₁ + wit (offB hiB) (monus D₂ Dh) (pairT (succ Dh) (Pl x D₁ D₂ A Ds K L))) := by
+  let layout := Pl x D₁ D₂ A Ds K L
+  let search := PP x D₁ D₂ A Ds K L
+  let i := wit (offB loB) (monus Dh D₁) search
+  let w := wit (offB hiB) (monus D₂ Dh) (pairT (succ Dh) layout)
+  let j := monus Dh D₁ + w
+  let u := uT (offB loB) (offB hiB) i j search
+  let v := vT (offB hiB) i j search
+  have high := ex_elim (offB hiB) hzh
+  have low := ex_elim (offB loB) hzl
+  have sameDivisor : Γ ⊢[PRAAx] succ Dh + w ≐ succ D₁ + j := by
+    dsimp only [j]
     ipra_lc natEq (eq_add_of_le h1h)
-  have hj0 : Γ ⊢[PRAAx] neg (inst2 (offB hiB)
-      (monus Dh D₁ + wit (offB hiB) (monus D₂ Dh) (pairT (succ Dh) (Pl x D₁ D₂ A Ds K L)))
-      (PP x D₁ D₂ A Ds K L) ≐ zero) :=
-    ne_transport ((off_at _ _ _ _).eqTrans ((congrInst2 hiB ar (.eqRefl _)).eqTrans (off_at _ _ _ _).eqSymm))
-      (Prf.andE₂ ew)
-  have hlt : Γ ⊢[PRAAx] lt (wit (offB loB) (monus Dh D₁) (PP x D₁ D₂ A Ds K L))
-      (monus Dh D₁ + wit (offB hiB) (monus D₂ Dh) (pairT (succ Dh) (Pl x D₁ D₂ A Ds K L))) :=
-    lt_of_lt_of_le (Prf.andE₁ el) (le_add_right _ _)
-  have cr := crossing (offB loB) (offB hiB) (Prf.andE₂ el) hj0 hlt
-  have hlo := lo_pass (ne_transport (off_at _ _ _ _) (Prf.andE₁ (Prf.andE₁ cr)))
-  have hhi := hi_pass (ne_transport (off_at _ _ _ _) (Prf.andE₂ (Prf.andE₁ cr)))
-  have huv := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ cr))
-  have hvj := Prf.andE₂ (Prf.andE₂ (Prf.andE₂ cr))
-  have hwl := Prf.andE₁ ew
-  have hint := interior (j0 := monus Dh D₁ + wit (offB hiB) (monus D₂ Dh) (pairT (succ Dh) (Pl x D₁ D₂ A Ds K L)))
-    (Prf.andE₂ el)
-  have eDh := natEq (eq_add_of_le h1h)
-  have eD2 := natEq (eq_add_of_le hh2)
-  refine case_C_core h1 (by ipra_le 𝔞 (uT (offB loB) (offB hiB) (wit (offB loB) (monus Dh D₁) (PP x D₁ D₂ A Ds K L)) (monus Dh D₁ + wit (offB hiB) (monus D₂ Dh) (pairT (succ Dh) (Pl x D₁ D₂ A Ds K L))) (PP x D₁ D₂ A Ds K L)) + 1)
-    (by ipra_le sl huv) (by ipra_le sl hvj + sl hwl with eD2 + eDh) h2x h2L hK1 hP hA1 hA4 hlo hhi hint
+  have atHigh : Γ ⊢[PRAAx] neg (inst2 (offB hiB) j search ≐ zero) :=
+    ne_transport ((off_at _ _ _ _).eqTrans ((congrInst2 hiB sameDivisor (.eqRefl _)).eqTrans (off_at _ _ _ _).eqSymm))
+      high.andE₂
+  have ordered : Γ ⊢[PRAAx] lt i j := lt_of_lt_of_le low.andE₁ (le_add_right _ _)
+  have cr := crossing (offB loB) (offB hiB) low.andE₂ atHigh ordered
+  have lo := lo_pass (ne_transport (off_at _ _ _ _) cr.andE₁.andE₁)
+  have hi := hi_pass (ne_transport (off_at _ _ _ _) cr.andE₁.andE₂)
+  have first : Γ ⊢[PRAAx] le D₁ (succ D₁ + u) := le_trans (le_succ_self D₁) (le_add_right (succ D₁) u)
+  have between : Γ ⊢[PRAAx] lt (succ D₁ + u) (succ D₁ + v) :=
+    le_congr (add_succ (succ D₁) u) (.eqRefl _)
+      (add_le_add_left (succ D₁) cr.andE₂.andE₂.andE₁)
+  have vLe : Γ ⊢[PRAAx] le v j := cr.andE₂.andE₂.andE₂
+  have wLt : Γ ⊢[PRAAx] lt w (monus D₂ Dh) := high.andE₁
+  have last : Γ ⊢[PRAAx] le (succ D₁ + v) D₂ := by
+    dsimp only [j] at vLe
+    ipra_le sl vLe + sl wLt with natEq (eq_add_of_le hh2) + natEq (eq_add_of_le h1h)
+  exact case_C_core h1 first between last h2x h2L hK1 hP hA1 hA4 lo hi (interior (j0 := j) low.andE₂)
 
 /-- Lemma `con:deficit`, finitely: `3 A² F x ≤ 48 D Σ_{D₁<d≤D₂} g + 100 A D F (D₂ + ⌊x/D₁⌋)`. -/
 theorem block_deficit (h1 : Γ ⊢[PRAAx] le one D₁) (h1h : Γ ⊢[PRAAx] le D₁ Dh) (hh2 : Γ ⊢[PRAAx] le Dh D₂)
