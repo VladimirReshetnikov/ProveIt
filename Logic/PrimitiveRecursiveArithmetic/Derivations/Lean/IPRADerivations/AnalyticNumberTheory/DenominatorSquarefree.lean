@@ -27,10 +27,9 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (val_mono)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg congrEqb' zero_mul_l sq sqB inst2_sq om muP
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg congrEqb' zero_mul_l sq sqB inst2_sq muP
   muN)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiDouble (two_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (PE)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightValues (YP YN YP_at YN_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerDomination (le_zero_of)
@@ -110,14 +109,8 @@ theorem sq_zero_of_dvd {d z q : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
     exact mul_eq_zero_of_right ((congrSg l).eqTrans sg_zero)
 
 /-- For `r < 2`: `[r = 0] + [r = 1] = 1`. -/
-theorem bit_sum {r : PTm n} (h : Γ ⊢[PRAAx] lt r two) : Γ ⊢[PRAAx] eqb r zero + eqb r one ≐ one := by
-  refine .orE (lt_succ_cases h) ?_ ?_
-  · have hr : (lt r one :: Γ) ⊢[PRAAx] lt r one := Prf.hyp0
-    have h0 := le_antisymm (Order.le_of_lt_succ hr) (zero_le _)
-    exact (congrAdd (eqb_of_eq h0) (eqb_zero_of_lt hr)).eqTrans (add_zero one)
-  · have h1 : ((r ≐ one) :: Γ) ⊢[PRAAx] r ≐ one := Prf.hyp0
-    have l : ((r ≐ one) :: Γ) ⊢[PRAAx] lt zero r := lt_congr (.eqRefl _) h1.eqSymm (le_refl one)
-    exact (congrAdd (eqb_zero_of_gt l) (eqb_of_eq h1)).eqTrans (zero_add one)
+theorem bit_sum {r : PTm n} (h : Γ ⊢[PRAAx] lt r two) : Γ ⊢[PRAAx] eqb r zero + eqb r one ≐ one :=
+  Mobius.eqb_zero_add_eqb_one_of_lt_two h
 
 theorem mu_alg {E e0 e1 : PTm n} (hE : Γ ⊢[PRAAx] E ≐ one) (hb : Γ ⊢[PRAAx] e0 + e1 ≐ one) :
     Γ ⊢[PRAAx] E * e0 + E * e1 ≐ one := by
@@ -126,7 +119,7 @@ theorem mu_alg {E e0 e1 : PTm n} (hE : Γ ⊢[PRAAx] E ≐ one) (hb : Γ ⊢[PRA
 /-- `μ⁺(d) + μ⁻(d) = 1` when `d` has no square prime factor. -/
 theorem mu_sum_one {d : PTm n} (hs : Γ ⊢[PRAAx] sq (succ d) d ≐ zero) :
     Γ ⊢[PRAAx] muP (succ d) d + muN (succ d) d ≐ one :=
-  mu_alg (eqb_of_eq hs) (bit_sum (rem_lt' two_pos' (om (succ d) d)))
+  (Mobius.mu_parts_sum (succ d) d).eqTrans (eqb_of_eq hs)
 
 /-! ## The comparison with the denominator -/
 

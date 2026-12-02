@@ -229,20 +229,35 @@ theorem sq_kill {N a p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hpN : Γ ⊢[PRAAx
 theorem one_ne_zero' : Γ ⊢[PRAAx] neg ((one : PTm n) ≐ zero) := .impI (succ_ne_zero' _ Prf.hyp0)
 theorem zero_ne_one' : Γ ⊢[PRAAx] neg ((zero : PTm n) ≐ one) := .impI (succ_ne_zero' _ (Prf.hyp0).eqSymm)
 
+/-- Below two, the test for one is the complement of the test for zero. -/
+theorem eqb_zero_add_eqb_one_of_lt_two {r : PTm n} (h : Γ ⊢[PRAAx] lt r two) :
+    Γ ⊢[PRAAx] eqb r zero + eqb r one ≐ one := by
+  have h0 : Γ ⊢[PRAAx] eqb r zero ≐ monus one r :=
+    congrMonus (.eqRefl _) ((congrAdd (monus_zero r) (zero_monus r)).eqTrans (add_zero r))
+  have h1 : Γ ⊢[PRAAx] eqb r one ≐ sg r :=
+    congrMonus (.eqRefl _) ((congrAdd (Order.le_of_lt_succ h) (.eqRefl _)).eqTrans (zero_add _))
+  exact (congrAdd (.eqRefl _) (h1.eqTrans (congrMonus (.eqRefl _) h0.eqSymm))).eqTrans
+    ((add_comm _ _).eqTrans (Common.eqb_compl_add r zero))
+
 /-- The equality tests for zero and one cannot both contribute. -/
 theorem eqb_zero_add_eqb_one_le (r : PTm n) : Γ ⊢[PRAAx] le (eqb r zero + eqb r one) one := by
-  refine .orE (eq_or_ne r zero) ?_ ?_
-  · have ne : ((r ≐ zero) :: Γ) ⊢[PRAAx] neg (r ≐ one) :=
-      .impI (succ_ne_zero' _ (Prf.hyp0.eqSymm.eqTrans Prf.hyp1))
-    exact le_congr ((congrAdd (eqb_of_eq Prf.hyp0) (eqb_of_ne ne)).eqTrans (add_zero _)).eqSymm
-      (.eqRefl _) (le_refl _)
-  · exact le_congr ((congrAdd (eqb_of_ne Prf.hyp0) (.eqRefl _)).eqTrans (zero_add _)).eqSymm
-      (.eqRefl _) (Common.eqb_le_one _ _)
+  refine .orE (lt_or_le one r) ?_ ?_
+  · have h : lt one r :: Γ ⊢[PRAAx] lt one r := Prf.hyp0
+    exact Common.le_of_eq_zero
+      ((congrAdd (eqb_zero_of_gt (lt_of_le_of_lt (zero_le one) h)) (eqb_zero_of_gt h)).eqTrans (zero_add _))
+  · exact le_congr (eqb_zero_add_eqb_one_of_lt_two (Order.succ_le_succ Prf.hyp0)).eqSymm (.eqRefl _) (le_refl _)
+
+/-- The two signed parts sum to the indicator that no square prime factor was counted. -/
+theorem mu_parts_sum (N d : PTm n) : Γ ⊢[PRAAx] muP N d + muN N d ≐ eqb (sq N d) zero :=
+  (mul_add _ _ _).eqSymm.eqTrans
+    ((congrMul (.eqRefl _) (eqb_zero_add_eqb_one_of_lt_two (Multiplicative.rem_lt' two_pos' (om N d)))).eqTrans
+      (Common.mul_one_right _))
 
 /-- The positive and negative parts of the Möbius function sum to at most one. -/
 theorem mu_parts_le_one (N d : PTm n) : Γ ⊢[PRAAx] le (muP N d + muN N d) one :=
   le_congr (mul_add _ _ _) (one_mul one)
     (le_mul_mono (Common.eqb_le_one (sq N d) zero) (eqb_zero_add_eqb_one_le (rem (om N d) two)))
+
 
 /-- The remainder modulo two is the parity bit. -/
 theorem rem_par (w : PTm n) : Γ ⊢[PRAAx] rem w two ≐ par w := by
