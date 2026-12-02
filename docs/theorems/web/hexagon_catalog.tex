@@ -1,0 +1,1921 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.73in,top=0.78in,bottom=0.74in,headheight=15pt,headsep=18pt]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{TeX Gyre Pagella}{\setmainfont{TeX Gyre Pagella}}{\setmainfont{P052}[Path=/usr/share/fonts/opentype/urw-base35/,Extension=.otf,UprightFont=P052-Roman,BoldFont=P052-Bold,ItalicFont=P052-Italic,BoldItalicFont=P052-BoldItalic]}
+\IfFontExistsTF{TeX Gyre Heros}{\setsansfont{TeX Gyre Heros}}{\setsansfont{Nimbus Sans}[Path=/usr/share/fonts/opentype/urw-base35/,Extension=.otf,UprightFont=NimbusSans-Regular,BoldFont=NimbusSans-Bold,ItalicFont=NimbusSans-Italic,BoldItalicFont=NimbusSans-BoldItalic]}
+\IfFontExistsTF{TeX Gyre Cursor}{\setmonofont{TeX Gyre Cursor}[Scale=0.85]}{\setmonofont{DejaVu Sans Mono}[Scale=0.85]}
+\newfontfamily\cjkfont{Noto Serif CJK JP}
+\usepackage{amsmath,amssymb,booktabs,longtable,array,tabularx,xcolor,fancyhdr,enumitem}
+\usepackage{microtype}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{173B46}
+\definecolor{teal}{HTML}{147F88}
+\definecolor{gold}{HTML}{B88939}
+\definecolor{mist}{HTML}{EDF4F4}
+\definecolor{muted}{HTML}{536469}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdfauthor={ChatGPT},pdftitle={Important Mathematics and Computer Science on Hexagon},pdfsubject={A curated catalog of reported research results, 2 December 2026},bookmarksnumbered=true}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\baselinestretch}{1.04}
+\setlist[itemize]{leftmargin=1.3em,itemsep=4pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=4pt,topsep=3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}HEXAGON / RESEARCH CATALOG}
+\fancyhead[R]{\small\sffamily\color{muted}2 DECEMBER 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}Reported results / scope / evidence}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\newcommand{\sectiontitle}[2]{\clearpage\phantomsection\addcontentsline{toc}{section}{#1}\markboth{#1}{}\vspace*{2pt}{\sffamily\bfseries\color{ink}\fontsize{22}{25}\selectfont #1\par}\vspace{6pt}{\color{muted}#2\par}\vspace{12pt}}
+\newcommand{\sectionbar}[1]{{\sffamily\bfseries\large\color{ink}#1\par}\vspace{7pt}\hrule height 0.4pt\vspace{12pt}}
+\begin{document}
+
+
+\begin{titlepage}
+\thispagestyle{empty}
+{\sffamily\bfseries\color{teal}\large RESEARCH CATALOG\par}
+\vspace{0.7in}
+{\sffamily\bfseries\color{ink}\fontsize{35}{40}\selectfont Important mathematics\par and computer science\par on Hexagon\par}
+\vspace{0.3in}
+{\Large A curated map of results, significance,\par dependencies, and proof status.\par}
+\vspace{0.35in}
+{\sffamily\color{muted}\large Snapshot: 2 December 2026\par}
+\vfill
+\noindent\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{13pt}
+\begin{tabularx}{\linewidth}{XXX}
+{\sffamily\bfseries\color{ink}\fontsize{28}{31}\selectfont 50} &
+{\sffamily\bfseries\color{ink}\fontsize{28}{31}\selectfont 21} &
+{\sffamily\bfseries\color{ink}\fontsize{28}{31}\selectfont 4}\\[6pt]
+Principal profiles & Further results & Context and qualified work
+\end{tabularx}\vspace{13pt}}}
+\vspace{0.25in}
+The selection prioritizes broad mathematical consequences, major problem resolutions,
+sharp general theorems, and reusable methods. Entries distinguish the stated theorem
+from its scope and the verification evidence reported by the contributor.
+
+\vspace{0.12in}
+{\small\color{muted}Source: \href{https://hexagonmath.org/}{hexagonmath.org}.
+This catalog evaluates significance; it does not certify the deposited proofs.
+Hexagon states that it does not perform peer review.}\par
+\vspace{0.18in}
+{\sffamily\small Compiled with ChatGPT. All mathematical results remain attributed to their sources.}
+\end{titlepage}
+
+\sectiontitle{How to use this catalog}{Selection method and the meaning of the evidence labels}
+\textbf{The main selection.} The 50 principal profiles form three reading paths:
+number theory, algebra, and arithmetic geometry (N01--N19); computer science and
+quantum information (C01--C18); and analysis, geometry, and probability (A01--A13).
+The additional entries extend coverage without giving every specialist result the
+same prominence. Expositions and reconstructions are labeled as such.
+
+\textbf{Importance is an editorial judgment.} Selection favors results that address
+a major named problem, change a general asymptotic bound, establish a structural
+classification, or supply a method useful across several problems. The order within
+a field groups related ideas; it is not a numerical ranking of correctness or merit.
+
+\textbf{Coverage.} The site's \href{https://hexagonmath.org/search}{all-works page}
+reported 2,255 works during the 2 December 2026 survey. Research combined subject
+listings, targeted searches, individual work records, version histories, and selected
+manuscript passages. This is a curated survey, not an exhaustive audit of all 2,255
+works. In particular, external papers cited by Hexagon are not silently treated as
+Hexagon deposits.
+
+\textbf{Reading a theorem statement.} Every result paragraph summarizes what the
+identified deposit reports. The \emph{Why it matters} paragraph is this catalog's
+assessment of that statement's significance. No general inference of community
+acceptance, priority, or independent proof validation is intended.
+
+\textbf{Reading the evidence.} A complete formalization, a formal deduction from
+explicit hypotheses, a partial development, finite computational certificates,
+author review, and AI review are different kinds of evidence. They are described
+separately whenever the source permits. Neither a tool listed in the record nor a
+successful compilation alone establishes that the entire mathematical claim was
+formalized. No proof-assistant development was rebuilt for this catalog.
+
+\textbf{Versions and attribution.} Every entry has a stable versioned work URL.
+Dates use the version history where checked; otherwise they retain the record's
+listed date. Some Hexagon headings retain an initial date beside a later version.
+Contributor names follow the records and do not imply that an exposition is the
+original discovery. Closely related records are grouped, including the two factoring
+papers and the alternate rational Diophantine proof.
+
+\textbf{Repository policy.} Hexagon's \href{https://hexagonmath.org/about}{About page}
+states that acceptance preserves and disseminates a work and is not a judgment of
+correctness, quality, or novelty. Self-reported human understanding is useful
+provenance; it is not a calibrated confidence score.
+
+\vspace{5pt}
+\sectionbar{Navigation}
+\begin{tabularx}{\linewidth}{p{1.1in}X}
+\textbf{Start here} & The next two pages identify a compact set of high-impact entry points.\\[5pt]
+\textbf{Profiles} & Read the result, importance, scope, and evidence together. Click a Hexagon ID to open its source.\\[5pt]
+\textbf{Dependencies} & Consult the later dependency table before treating a downstream theorem as an independent foundation.\\[5pt]
+\textbf{Index and data} & The final index and the accompanying CSV/JSON make the catalog searchable and reusable.\\
+\end{tabularx}
+
+
+\sectiontitle{Start here}{Fifteen entry points chosen for breadth and consequences, rather than a strict ranking}
+{\sffamily\bfseries\color{ink}\large \hyperref[N01]{N01}\quad RH and Dirichlet GRH\par}
+The central zero-location result, represented by an explicitly credited reading guide. \href{https://hexagonmath.org/2611.00799v2}{2611.00799v2}\par\vspace{10pt}
+{\sffamily\bfseries\color{ink}\large \hyperref[N02]{N02}\quad Totally real and CM Dedekind zeta functions\par}
+Extends critical-line nonvanishing to major classes of number fields. \href{https://hexagonmath.org/2611.01389v1}{2611.01389v1}\par\vspace{10pt}
+{\sffamily\bfseries\color{ink}\large \hyperref[N04]{N04}\quad Hodge classes on CM abelian varieties\par}
+A major algebraic-cycle case, with a human-written redevelopment. \href{https://hexagonmath.org/2610.00259v2}{2610.00259v2}\par\vspace{10pt}
+{\sffamily\bfseries\color{ink}\large \hyperref[N06]{N06}\quad Diophantine integers over totally real fields\par}
+A general existential-definability and undecidability theorem. \href{https://hexagonmath.org/2612.00096v1}{2612.00096v1}\par\vspace{10pt}
+{\sffamily\bfseries\color{ink}\large \hyperref[N07]{N07}\quad Primitive roots of positive lower density\par}
+A qualitative Artin-type conclusion for every admissible integer base. \href{https://hexagonmath.org/2610.00228v1}{2610.00228v1}\par\vspace{10pt}
+{\sffamily\bfseries\color{ink}\large \hyperref[N08]{N08}\quad Zilber--Pink for algebraic tori\par}
+A general finiteness theorem for atypical intersections in the toric setting. \href{https://hexagonmath.org/2611.01093v1}{2611.01093v1}\par\vspace{10pt}
+{\sffamily\bfseries\color{ink}\large \hyperref[C01]{C01}\quad Deterministic subexponential counting\par}
+The \#3-SAT engine underlying a large family of later algorithms. \href{https://hexagonmath.org/2610.00577v1}{2610.00577v1}\par\vspace{10pt}
+{\sffamily\bfseries\color{ink}\large \hyperref[C02]{C02}\quad VP differs from VNP over every field\par}
+A foundational separation in algebraic circuit complexity. \href{https://hexagonmath.org/2611.00954v1}{2611.00954v1}\par\vspace{10pt}
+\sectiontitle{Start here / continued}{Fifteen entry points chosen for breadth and consequences, rather than a strict ranking}
+{\sffamily\bfseries\color{ink}\large \hyperref[C03]{C03}\quad Nondeterministic time versus space\par}
+A general space-saving simulation and strict linear-resource separation. \href{https://hexagonmath.org/2612.00221v1}{2612.00221v1}\par\vspace{10pt}
+{\sffamily\bfseries\color{ink}\large \hyperref[C04]{C04}\quad Polynomial-cost quantum secret disclosure\par}
+Universal low communication cost for arbitrary Boolean conditions. \href{https://hexagonmath.org/2612.00223v1}{2612.00223v1}\par\vspace{10pt}
+{\sffamily\bfseries\color{ink}\large \hyperref[C10]{C10}\quad Sharp Euclidean tensor-composition exponents\par}
+A general exponent law, with both upstream assumptions explicit. \href{https://hexagonmath.org/2611.01066v1}{2611.01066v1}\par\vspace{10pt}
+{\sffamily\bfseries\color{ink}\large \hyperref[A01]{A01}\quad Unforced Navier--Stokes nonuniqueness\par}
+Multiple finite-energy evolutions from one rough initial velocity. \href{https://hexagonmath.org/2611.00143v1}{2611.00143v1}\par\vspace{10pt}
+{\sffamily\bfseries\color{ink}\large \hyperref[A04]{A04}\quad The relative bicentralizer conjecture\par}
+A structural operator-algebra theorem obtained through Poisson boundaries. \href{https://hexagonmath.org/2610.00134v3}{2610.00134v3}\par\vspace{10pt}
+{\sffamily\bfseries\color{ink}\large \hyperref[A05]{A05}\quad Hanner inequalities in noncommutative spaces\par}
+Sharp norm geometry via two-dimensional commutative models. \href{https://hexagonmath.org/2611.01228v1}{2611.01228v1}\par\vspace{10pt}
+{\sffamily\bfseries\color{ink}\large \hyperref[A10]{A10}\quad Talagrand's Ultimate Matching problem\par}
+Critical finite-exponent matching bounds, together with endpoint failure. \href{https://hexagonmath.org/2611.00294v1}{2611.00294v1}\par\vspace{10pt}
+\vfill\textbf{Other strong reading routes.} The foundational algorithms lead naturally to prime counting, factoring, Exact Matching, and tensor lower bounds. The arithmetic route continues through Langlands realization and local--global representation theory. The analysis route also includes smooth Boussinesq blowup, Cowling\textquotesingle s conjecture, and exact mean-value constants.
+
+\sectiontitle{Number theory, algebra, and arithmetic geometry}{Prime distribution, algebraic cycles, Diophantine definitions, and representation theory}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N01}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N01\quad RH and Dirichlet GRH: the Alpöge proof\par}
+\vspace{3pt}{\small\sffamily\color{teal}Analytic number theory and formal proof\enspace /\enspace EXPOSITION\par}
+\vspace{3pt}{\small Manvir Jaswal\par}
+{\small \href{https://hexagonmath.org/2611.00799v2}{2611.00799v2}\enspace |\enspace 25 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape The Riemann hypothesis for Dirichlet L-functions [after Levent Alpöge]\par}
+\vspace{5pt}
+\textbf{Result.} The underlying result is RH for $\zeta(s)$ and GRH for every Dirichlet $L$-function: their nontrivial zeros lie on $\Re s=1/2$. Jaswal supplies a reader's guide to the five main statements and declaration chain in Alpöge's announced Lean archive.
+
+
+\textbf{Why it matters.} This is the principal number-theory landmark around which many subsequent Hexagon applications are organized. The guide makes the analytic zero-exclusion reduction and its arithmetic inputs accessible without treating each later exposition as a separate discovery.
+
+
+\textbf{Scope and dependencies.} This deposit is exposition of Alpöge's proof, not an independent original solution. The original announcement and formal archive are external to Hexagon; Dirichlet GRH does not mean GRH for every automorphic or number-field L-function.
+
+
+{\small \textbf{Evidence.} The guide reports Sutherland's acceptance checks with Lean and two independent kernels. Those checks were not rerun for this catalog.
+
+}
+{\small\textbf{Related record.} \href{https://alpo.ge/remark.pdf}{External original announcement}: External original announcement; the Hexagon guide attributes the theorems and proofs to Alpöge.\par}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N02}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N02\quad ERH for totally real and CM fields\par}
+\vspace{3pt}{\small\sffamily\color{teal}Analytic number theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Axiom Math\par}
+{\small \href{https://hexagonmath.org/2611.01389v1}{2611.01389v1}\enspace |\enspace 29 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape The Extended Riemann Hypothesis for Dedekind zeta functions of totally real fields\par}
+\vspace{5pt}
+\textbf{Result.} For every totally real number field $k$, its Dedekind zeta function has no zeros with real part greater than $1/2$. The result also covers CM fields and finite-order Hecke characters over $k$ having the same sign at every real place.
+
+
+\textbf{Why it matters.} Extends the Dirichlet-GRH method from rational arithmetic to important classes of number fields, with consequences for prime-ideal distribution.
+
+
+\textbf{Scope and dependencies.} Covers totally real fields, CM fields, and the specified Hecke-character parity class; it does not state ERH for every number field. Uses Cureton--Thorner and the named literature results.
+
+
+{\small \textbf{Evidence.} The deduction is reported formalized in Lean 4 from three published inputs not reproved there: averaged Colmez and two Brumer--Stark theorems. No replay was performed here.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Number theory, algebra, and arithmetic geometry}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N03}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N03\quad A uniform Dedekind zero-free half-plane\par}
+\vspace{3pt}{\small\sffamily\color{teal}Analytic number theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Dean Cureton; Jesse Thorner\par}
+{\small \href{https://hexagonmath.org/2610.00200v2}{2610.00200v2}\enspace |\enspace 14 Oct 2026\par}
+\vspace{4pt}{\footnotesize\itshape A quasi-Riemann hypothesis for Dedekind zeta functions\par}
+\vspace{5pt}
+\textbf{Result.} For every number field $K$, its Dedekind zeta function is zero-free in $\Re s>31/32$. Finite-order Hecke $L$-functions over $K$ have the same nonvanishing half-plane wherever they are holomorphic.
+
+
+\textbf{Why it matters.} A fixed-width zero-free region uniform in the choice of number field is a powerful input for subsequent prime-distribution and primitive-root results. Its value in the catalog lies partly in its role as an upstream theorem: later arithmetic arguments can use a single quantitative region across varying fields.
+
+
+\textbf{Scope and dependencies.} Research proof claim for all number fields. This is a quasi-RH bound, not the critical-line assertion Re(s)=1/2.
+
+
+{\small \textbf{Evidence.} Contributor reports proof and Lean formalization generated by AxiomProver.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N04}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N04\quad The Hodge conjecture for CM abelian varieties\par}
+\vspace{3pt}{\small\sffamily\color{teal}Algebraic geometry\enspace /\enspace REDEVELOPMENT\par}
+\vspace{3pt}{\small Pol van Hoften; Jack Sempliner\par}
+{\small \href{https://hexagonmath.org/2610.00259v2}{2610.00259v2}\enspace |\enspace 18 Oct 2026\par}
+\vspace{4pt}{\footnotesize\itshape The Hodge Conjecture for CM abelian varieties\par}
+\vspace{5pt}
+\textbf{Result.} The rational Hodge conjecture holds for abelian varieties with complex multiplication: their rational Hodge classes are algebraic.
+
+
+\textbf{Why it matters.} Resolves a major structured class within the Hodge-conjecture program and supports consequences for algebraic cycles and motives. The geometric assertion says that the specified cohomology classes come from actual algebraic subvarieties, connecting a topological description to geometric objects that can be studied algebraically.
+
+
+\textbf{Scope and dependencies.} Research proof following the October OpenAI preprint, with a human-written redevelopment and new arguments described in the provenance statement. Restricted to CM abelian varieties, not the full Hodge conjecture.
+
+
+{\small \textbf{Evidence.} No complete formalization asserted on the record.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Number theory, algebra, and arithmetic geometry}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N05}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N05\quad Milne's rationality conjecture\par}
+\vspace{3pt}{\small\sffamily\color{teal}Arithmetic geometry\enspace /\enspace REDEVELOPMENT\par}
+\vspace{3pt}{\small Keerthi Madapusi\par}
+{\small \href{https://hexagonmath.org/2610.00226v1}{2610.00226v1}\enspace |\enspace 13 Oct 2026\par}
+\vspace{4pt}{\footnotesize\itshape Milne's rationality conjecture\par}
+\vspace{5pt}
+\textbf{Result.} Reductions of Hodge classes on abelian varieties pair rationally with complementary Lefschetz classes. Reduced Weil classes satisfy a dichotomy: they are orthogonal to all Lefschetz classes or are themselves Lefschetz classes.
+
+
+\textbf{Why it matters.} Addresses the rational compatibility of cycle realizations after reduction, a foundational issue in the theory of motives over finite fields. The key distinction is between rational compatibility of classes and producing every desired algebraic cycle. That distinction keeps its foundational importance separate from stronger cycle conjectures.
+
+
+\textbf{Scope and dependencies.} Cleaned-up research proof of the earlier OpenAI preprint; uses Kisin--Zhou lifting results. The record's human-understanding declaration is all parts.
+
+
+{\small \textbf{Evidence.} No complete formalization asserted on the record.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N06}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N06\quad Diophantine integers in every totally real field\par}
+\vspace{3pt}{\small\sffamily\color{teal}Number theory and computability\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Jack Ryan\par}
+{\small \href{https://hexagonmath.org/2612.00096v1}{2612.00096v1}\enspace |\enspace 1 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Diophantine Definition of the Integers in Every Fixed Totally Real Number Field\par}
+\vspace{5pt}
+\textbf{Result.} For each fixed totally real field $K$, there is a polynomial $D_K\in\mathbb Z[X,Y_1,\ldots,Y_r]$ such that $x\in\mathbb Z$ exactly when $D_K(x,\mathbf y)=0$ has a solution over $K$. Thus Hilbert's tenth problem over $K$, even for integer-coefficient inputs, is undecidable.
+
+
+\textbf{Why it matters.} Extends existential definability and undecidability from rational and low-degree cases to every fixed totally real field. The reduction encodes the ordinary integers by polynomial equations inside a larger field, allowing undecidable integer problems to persist despite the availability of additional field elements.
+
+
+\textbf{Scope and dependencies.} Research proof claim building on Jaswal's odd-contact height estimates and a Bhargava--Burungale rational sufficiency criterion. The polynomial may depend on K; no uniform all-number-fields conclusion.
+
+
+{\small \textbf{Evidence.} Explicitly partial Lean formalization, plus PARI/GP and Python examples; not a formal proof of every step.
+
+}
+{\small\textbf{Related record.} \href{https://hexagonmath.org/2611.00331v3}{2611.00331v3}: Alternate proof of integer definability over the rationals, explicitly crediting the earlier principal result to Glazer and collaborators and OpenAI; replaces a restricted 2-converse input by published results.\par}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Number theory, algebra, and arithmetic geometry}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N07}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N07\quad Positive-density primitive roots for every base\par}
+\vspace{3pt}{\small\sffamily\color{teal}Analytic number theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Manjul Bhargava\par}
+{\small \href{https://hexagonmath.org/2610.00228v1}{2610.00228v1}\enspace |\enspace 14 Oct 2026\par}
+\vspace{4pt}{\footnotesize\itshape Every nonsquare integer not equal to -1 is a primitive root modulo a positive lower density of primes\par}
+\vspace{5pt}
+\textbf{Result.} For each integer $a$ that is neither a square nor $-1$, a positive lower proportion of primes have $a$ as a primitive root. A common Dedekind zero-free half-plane $\Re s>1-1/N$ gives a lower proportion of at least $c_a/(N\log N)$, with $c_a>0$ independent of $N$.
+
+
+\textbf{Why it matters.} Supplies the qualitative positive-density part of Artin's primitive-root prediction simultaneously for every admissible integer base. The distinction between proving many primitive-root primes exist and proving their exact asymptotic frequency is essential: the catalog includes the former quantitative conclusion.
+
+
+\textbf{Scope and dependencies.} Research proof using Cureton--Thorner and OpenAI marked Type-II estimates. Gives a positive lower density, not the exact Artin density.
+
+
+{\small \textbf{Evidence.} Only deductions formalized; the two cited source theorems remain explicit hypotheses in the Lean theorem.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N08}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N08\quad Zilber--Pink for algebraic tori\par}
+\vspace{3pt}{\small\sffamily\color{teal}Diophantine geometry\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Tangli Ge\par}
+{\small \href{https://hexagonmath.org/2611.01093v1}{2611.01093v1}\enspace |\enspace 26 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape The Zilber--Pink conjecture for algebraic tori\par}
+\vspace{5pt}
+\textbf{Result.} Every irreducible complex subvariety of a multiplicative algebraic torus has finitely many optimal subvarieties; intersections with torsion cosets have finitely many maximal atypical components relative to the smallest containing torsion coset.
+
+
+\textbf{Why it matters.} A full claimed resolution of the toric unlikely-intersections problem, substantially broader than isolated curve or bounded-height cases. The finiteness statement controls intersections larger than dimension counting predicts. It provides a global organization of exceptional algebraic behavior, rather than a test for one explicit variety.
+
+
+\textbf{Scope and dependencies.} Research proof claim for algebraic tori over C, not all versions of Zilber--Pink. The record declares no parts human-understood and invites a project to digest the proof.
+
+
+{\small \textbf{Evidence.} No proof-assistant formalization is asserted in the record.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Number theory, algebra, and arithmetic geometry}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N09}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N09\quad Realizing function-field Langlands parameters\par}
+\vspace{3pt}{\small\sffamily\color{teal}Langlands program\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Boyang Hu\par}
+{\small \href{https://hexagonmath.org/2611.00398v1}{2611.00398v1}\enspace |\enspace 12 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Automorphic realization of Langlands parameters for split groups over global function fields, I. Arithmetic foundations and the main theorems\par}
+\vspace{5pt}
+\textbf{Result.} Semisimple elliptic Langlands parameters for split connected reductive groups over global function fields are realized by cusp forms over the original field. Classical groups are covered in every positive characteristic; exceptional groups require $p>3$ for $G_2,F_4$, $p>5$ for $E_6$, and $p>7$ for $E_7,E_8$.
+
+
+\textbf{Why it matters.} A claimed converse to V. Lafforgue's parameterization, upgrading potential realization after a field extension to realization over the given field.
+
+
+\textbf{Scope and dependencies.} Three-paper research program; Part I relies on the existence theorems of Parts II and III. Characteristic restrictions matter; this is not the complete Langlands program.
+
+
+{\small \textbf{Evidence.} No proof-assistant formalization is asserted in the record.
+
+}
+{\small\textbf{Related record.} \href{https://hexagonmath.org/2611.00399v1}{2611.00399v1}: Geometric existence theorem used by Part I, under its characteristic restriction.\par}
+{\small\textbf{Related record.} \href{https://hexagonmath.org/2611.00402v1}{2611.00402v1}: Classical-group existence theorem used by Part I; part of the same three-paper program.\par}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N10}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N10\quad The Galois--McKay conjecture\par}
+\vspace{3pt}{\small\sffamily\color{teal}Finite-group representation theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Shengmin Zhang\par}
+{\small \href{https://hexagonmath.org/2611.00967v2}{2611.00967v2}\enspace |\enspace 2 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape A Proof of the Galois--McKay Conjecture\par}
+\vspace{5pt}
+\textbf{Result.} For every finite group $G$, prime $p$, and Sylow $p$-subgroup $P$, the irreducible characters of degree prime to $p$ in $G$ and in $N_G(P)$ admit a bijection equivariant under the prescribed $p$-power Galois subgroup $H_p$.
+
+
+\textbf{Why it matters.} Strengthens numerical local--global character counting to compatibility with arithmetic Galois symmetries. The equivariance requirement preserves how characters transform under arithmetic symmetries, so the result contains information absent from an equality of the two numbers of characters.
+
+
+\textbf{Scope and dependencies.} Research proof claim, reducing to inductive conditions for all finite simple groups. Current v2 is 368 pages and supersedes 506-page v1.
+
+
+{\small \textbf{Evidence.} No complete formalization asserted on the record.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Number theory, algebra, and arithmetic geometry}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N11}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N11\quad The Alperin--McKay--Navarro conjecture\par}
+\vspace{3pt}{\small\sffamily\color{teal}Finite-group representation theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small {\cjkfont 直樹} {\cjkfont 滝本}\par}
+{\small \href{https://hexagonmath.org/2611.01473v1}{2611.01473v1}\enspace |\enspace 1 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Alperin--McKay--Navarro Conjecture holds true\par}
+\vspace{5pt}
+\textbf{Result.} For every $p$-block $b$ with defect group $D$, its height-zero irreducible characters and those of its Brauer correspondent in $N_G(D)$ admit a bijection equivariant under the stabilizer $(H_p)_b$.
+
+
+\textbf{Why it matters.} A blockwise and Galois-equivariant local--global character correspondence, going beyond the ordinary counting formulation. Its refinement operates inside individual representation-theoretic blocks, retaining both the block decomposition and the arithmetic symmetry information in the corresponding local construction.
+
+
+\textbf{Scope and dependencies.} Research proof claim relying on the simple-group classification, Chen's reduction and recent Galois--McKay/block-theory manuscripts. The record declares no parts human-understood.
+
+
+{\small \textbf{Evidence.} No proof-assistant formalization is asserted in the record.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N12}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N12\quad Broué's conjecture for 2-blocks\par}
+\vspace{3pt}{\small\sffamily\color{teal}Modular representation theory\enspace /\enspace PARTIAL CASE\par}
+\vspace{3pt}{\small Qiyue Tang\par}
+{\small \href{https://hexagonmath.org/2611.00288v3}{2611.00288v3}\enspace |\enspace 14 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Broué's Abelian Defect Group Conjecture for 2-Blocks\par}
+\vspace{5pt}
+\textbf{Result.} Every 2-block of a finite group with an abelian defect group is splendidly Rickard equivalent to its Brauer correspondent.
+
+
+\textbf{Why it matters.} Would provide a structural derived-category explanation for local--global similarities in the entire prime-two abelian-defect case. The proposed equivalence compares entire categories of representations, explaining more structure than an equality of character counts. The stated prime restriction is therefore central to its scope.
+
+
+\textbf{Scope and dependencies.} Research proof claim for p=2, not all primes. The record declares no parts human-understood; v3 leaves the mathematical content unchanged.
+
+
+{\small \textbf{Evidence.} No proof-assistant formalization is asserted in the record.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Number theory, algebra, and arithmetic geometry}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N13}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N13\quad Brauer's character bound at the prime two\par}
+\vspace{3pt}{\small\sffamily\color{teal}Modular representation theory\enspace /\enspace PARTIAL CASE\par}
+\vspace{3pt}{\small Qiyue Tang\par}
+{\small \href{https://hexagonmath.org/2611.00426v2}{2611.00426v2}\enspace |\enspace 17 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape A proof of Brauer's k(B)-conjecture at the prime two\par}
+\vspace{5pt}
+\textbf{Result.} For every 2-block B of every finite group, the number k(B) of ordinary irreducible characters is at most the order of a defect group.
+
+
+\textbf{Why it matters.} A full prime-two case of a fundamental upper-bound conjecture connecting global characters to local p-subgroup data. The inequality limits the number of global characters by the size of a local group. It should be kept separate from the stronger categorical equivalence in the preceding entry.
+
+
+\textbf{Scope and dependencies.} Research proof claim restricted to the prime two. The record declares no parts human-understood and describes AI review rather than formal verification.
+
+
+{\small \textbf{Evidence.} No proof-assistant formalization is asserted in the record.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N14}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N14\quad Mixed Hodge polynomials: the HRV conjecture\par}
+\vspace{3pt}{\small\sffamily\color{teal}Algebraic geometry and representation theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Qiyue Tang\par}
+{\small \href{https://hexagonmath.org/2611.00427v3}{2611.00427v3}\enspace |\enspace 2 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape A proof of the Hausel--Rodriguez-Villegas conjecture\par}
+\vspace{5pt}
+\textbf{Result.} Establishes the conjectured mixed Hodge polynomials of primitive-twisted $\mathrm{GL}_n$ character varieties.
+
+
+\textbf{Why it matters.} Would determine refined cohomological information in all ranks for a central family of moduli spaces, connecting geometry with symmetric-function formulas. Mixed Hodge polynomials retain graded information that is lost when one records only the total number of independent cohomology classes; the formulas are correspondingly more informative.
+
+
+\textbf{Scope and dependencies.} Research proof claim; current v3 has 119 pages. Human-understanding declaration: no parts. Multiple AI manuscript reviews are reported; they are not proof-assistant verification.
+
+
+{\small \textbf{Evidence.} No proof-assistant formalization is asserted in the record.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Number theory, algebra, and arithmetic geometry}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N15}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N15\quad Generic character varieties: the HLRV conjecture\par}
+\vspace{3pt}{\small\sffamily\color{teal}Algebraic geometry and representation theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Qiyue Tang\par}
+{\small \href{https://hexagonmath.org/2611.00441v3}{2611.00441v3}\enspace |\enspace 29 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape A proof of the HLRV conjecture\par}
+\vspace{5pt}
+\textbf{Result.} Establishes the Hausel--Letellier--Rodriguez-Villegas conjecture for mixed Hodge polynomials of generic semisimple $\mathrm{GL}_n$ character varieties.
+
+
+\textbf{Why it matters.} Extends the refined character-variety cohomology program to generic semisimple data, with implications for the bridge between topology and representation theory. The semisimple-data setting extends the family of moduli spaces under study. This is a related theorem family, rather than another version number of the primitive-twisted HRV paper.
+
+
+\textbf{Scope and dependencies.} Research proof claim, developing the contributor's HRV work. Human-understanding declaration: no parts; extensive AI re-audit reported.
+
+
+{\small \textbf{Evidence.} No proof-assistant formalization is asserted in the record.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N16}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N16\quad Christol's conjecture for height-two series\par}
+\vspace{3pt}{\small\sffamily\color{teal}Arithmetic geometry and symbolic computation\enspace /\enspace PARTIAL CASE\par}
+\vspace{3pt}{\small David Jordan\par}
+{\small \href{https://hexagonmath.org/2611.00628v2}{2611.00628v2}\enspace |\enspace 23 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Christol’s Conjecture for Non-Resonant Globally Bounded Hypergeometric Series of Height Two\par}
+\vspace{5pt}
+\textbf{Result.} The specified globally bounded rational-parameter nonresonant hypergeometric series, with one positive integral lower parameter and other lower parameters nonintegral, are diagonals of rational functions in three variables. The class includes Christol's 1987 test case; three variables are optimal.
+
+
+\textbf{Why it matters.} A substantial infinite class and a named test case of the conjectural relationship between arithmetic differential equations and rational diagonals. Representing a power series as a diagonal means recovering its coefficients from the equal-index terms of a multivariable rational function; the existence and explicit-construction questions remain distinct.
+
+
+\textbf{Scope and dependencies.} Partial-class research proof, not full Christol. Explicit diagonals for the two highlighted examples remain open. A separate non-Hadamard-product conclusion assumes Rohrlich--Lang.
+
+
+{\small \textbf{Evidence.} Computational supplements do not verify the whole proof, as the author explicitly notes.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Number theory, algebra, and arithmetic geometry}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N17}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N17\quad From Mumford--Tate to Ogus\par}
+\vspace{3pt}{\small\sffamily\color{teal}Arithmetic geometry\enspace /\enspace CONDITIONAL\par}
+\vspace{3pt}{\small Sihan Chen\par}
+{\small \href{https://hexagonmath.org/2612.00182v1}{2612.00182v1}\enspace |\enspace 2 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape The Mumford--Tate and Ogus conjectures\par}
+\vspace{5pt}
+\textbf{Result.} The Mumford--Tate conjecture implies Ogus's absolute Tate conjecture for every abelian variety over a number field. An unconditional commutant theorem yields Ogus for abelian surfaces and geometrically simple abelian varieties of prime dimension; the comparison extends to stated abelian-type motives.
+
+
+\textbf{Why it matters.} Connects two central conjectural descriptions of cohomological tensors and provides unconditional families where the absolute Tate comparison follows. The general conclusion is an implication between conjectures, while the low-dimensional applications are separate unconditional cases. Keeping those levels distinct prevents a broader conclusion than the paper states.
+
+
+\textbf{Scope and dependencies.} Implication theorem plus unconditional cases, not a proof of Mumford--Tate in general. Contributor reports human review; simplification and attribution remain unfinished.
+
+
+{\small \textbf{Evidence.} No proof-assistant formalization is asserted in the record.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N18}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N18\quad A small exceptional set for binary Goldbach\par}
+\vspace{3pt}{\small\sffamily\color{teal}Additive number theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Andrew D Droll\par}
+{\small \href{https://hexagonmath.org/2611.01394v1}{2611.01394v1}\enspace |\enspace 1 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Goldbach's conjecture holds for all but O(X\textasciicircum{}0.129) even numbers up to X\par}
+\vspace{5pt}
+\textbf{Result.} Let $E(X)$ count even integers up to $X$ that are not sums of two primes. Then $E(X)=O(X^\theta)$ for every $\theta>29/225$. Many representations are guaranteed outside $O(X^\theta)$ exceptions for $\theta>83/641$; an additional Kloosterman-sum hypothesis yields exponent $19/150$.
+
+
+\textbf{Why it matters.} A strong exceptional-set estimate, quantifying how sparse counterexamples would have to be. An exceptional-set bound permits a thin infinite set of unresolved integers. Its significance is the strength of that quantitative restriction, rather than elimination of every possible exception.
+
+
+\textbf{Scope and dependencies.} Uses Dirichlet GRH as an imported theorem. The 19/150 improvement is explicitly conditional. None of these bounds proves binary Goldbach for every even integer.
+
+
+{\small \textbf{Evidence.} Contributor-reported Lean development; a small number of results use explicitly labeled published but unformalized theorems.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Number theory, algebra, and arithmetic geometry}
+\begin{minipage}{\linewidth}
+\phantomsection\label{N19}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont N19\quad An endomorphism criterion for finite representation type\par}
+\vspace{3pt}{\small\sffamily\color{teal}Representation theory of algebras\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Qiyue Tang\par}
+{\small \href{https://hexagonmath.org/2612.00224v1}{2612.00224v1}\enspace |\enspace 2 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Endomorphism rings and finite representation type\par}
+\vspace{5pt}
+\textbf{Result.} An Artin algebra has finitely many indecomposable finitely generated modules up to isomorphism exactly when the Loewy lengths of their endomorphism rings are uniformly bounded.
+
+
+\textbf{Why it matters.} A structural characterization claimed to answer Open Problem (10) of Auslander--Reiten--Smalø (1995). It detects whether there are only finitely many building blocks for modules by a uniform bound on the internal algebraic complexity of their endomorphism rings.
+
+
+\textbf{Scope and dependencies.} Research proof claim; 91-page initial deposit. The contributor says a fuller AI-provenance account will appear later.
+
+
+{\small \textbf{Evidence.} No proof-assistant formalization is asserted in the record.
+
+}
+\end{minipage}
+\vfill
+\sectiontitle{Computer science and quantum information}{Asymptotic algorithms, circuit complexity, learning, logic, and quantum resources}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C01}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C01\quad Subexponential 3-SAT and the ETH refutation\par}
+\vspace{3pt}{\small\sffamily\color{teal}Computational complexity\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Anthropic\par}
+{\small \href{https://hexagonmath.org/2610.00577v1}{2610.00577v1}\enspace |\enspace 27 Oct 2026\par}
+\vspace{4pt}{\footnotesize\itshape A $2^{o(n)}$ Time Algorithm for 3-SAT\par}
+\vspace{5pt}
+\textbf{Result.} A deterministic algorithm counts satisfying assignments of a $3$-CNF on $n$ variables in time $2^{o(n)}$, and therefore decides $3$-SAT within the same subexponential bound.
+
+
+\textbf{Why it matters.} A foundational claimed refutation of ETH, with consequences throughout exact exponential algorithms and fine-grained complexity. It is the origin of a large family of later counting and arithmetic applications.
+
+
+\textbf{Scope and dependencies.} Subexponential time is not polynomial time, and the result does not resolve P versus NP. Do not duplicate explanatory papers as independent discoveries.
+
+
+{\small \textbf{Evidence.} The contributor reports a Lean 4 formalization; no independent replay was performed for this catalog.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C02}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C02\quad $\mathsf{VP}\ne\mathsf{VNP}$ over every field\par}
+\vspace{3pt}{\small\sffamily\color{teal}Algebraic complexity\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Anthropic\par}
+{\small \href{https://hexagonmath.org/2611.00954v1}{2611.00954v1}\enspace |\enspace 23 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape VP $\neq$ VNP over every field\par}
+\vspace{5pt}
+\textbf{Result.} For some $c>0$, sufficiently large $m\times m$ permanents need more than $m^{c(\log m)^{1/3}}$ arithmetic gates over every field of characteristic other than two. The Hamiltonian-cycle polynomial has the analogous bound over every field, giving $\mathsf{VP}\ne\mathsf{VNP}$ in all characteristics.
+
+
+\textbf{Why it matters.} A claimed resolution of the central separation problem in algebraic circuit complexity. It also supplies hardness assumptions for later deterministic polynomial-identity testing and Exact Matching results.
+
+
+\textbf{Scope and dependencies.} This concerns arithmetic circuits over fields and their extensions, not Boolean circuits; it does not prove P $\ne$ NP. The permanent exception in characteristic two is essential.
+
+
+{\small \textbf{Evidence.} The contributor reports a Lean formalization; it was not replayed here.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Computer science and quantum information}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C03}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C03\quad Separating nondeterministic time from deterministic space\par}
+\vspace{3pt}{\small\sffamily\color{teal}Computational complexity\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Charlie Cruz\par}
+{\small \href{https://hexagonmath.org/2612.00221v1}{2612.00221v1}\enspace |\enspace 2 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Separating Nondeterministic Time from Deterministic Space\par}
+\vspace{5pt}
+\textbf{Result.} Every nondeterministic multitape Turing computation taking time $t(n)\ge n$ has a deterministic simulation in space $O(t/\sqrt{\log t})$. Consequently $\mathsf{NTIME}(n)\subsetneq\mathsf{DSPACE}(n)$, with the analogous strict containment for unbounded-error probabilistic linear time.
+
+
+\textbf{Why it matters.} A general time-space simulation theorem and strict complexity-class separation, connecting the new counting algorithms to space complexity.
+
+
+\textbf{Scope and dependencies.} This is a space improvement; it does not provide a polynomial-time deterministic simulation of nondeterminism. Inputs: Grid recursions originating in Anthropic's ETH refutation and new signed Boolean-cube decompositions.
+
+
+{\small \textbf{Evidence.} All proofs are reported formalized in Lean 4 with Mathlib, CSLib and CSLib Frontier.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C04}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C04\quad Polynomial-cost quantum conditional disclosure\par}
+\vspace{3pt}{\small\sffamily\color{teal}Quantum information\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Alex May\par}
+{\small \href{https://hexagonmath.org/2612.00223v1}{2612.00223v1}\enspace |\enspace 2 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Efficient quantum conditional disclosure of secrets for every function\par}
+\vspace{5pt}
+\textbf{Result.} For every Boolean function on pairs of $n$-bit inputs, a $k$-qubit secret admits conditional disclosure of cost $O(kn^4\log n)$ and correctness/privacy errors $2^{-\Omega(k)}$. A one-qubit secret with error $\varepsilon$ costs $O(n^4\log n\log(1/\varepsilon))$.
+
+
+\textbf{Why it matters.} A polynomial-cost universal construction for quantum conditional disclosure, replacing the cited general superpolynomial resource bounds.
+
+
+\textbf{Scope and dependencies.} The resource bound concerns the protocol's communication and randomness. It does not assert efficient evaluation of an arbitrarily specified function. Inputs: Weighted signed-cycle spectral construction, Pauli one-time pads, and an established amplification theorem.
+
+
+{\small \textbf{Evidence.} No formalization is listed; human understanding is self-reported as some parts.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Computer science and quantum information}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C05}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C05\quad Subpolynomial prime counting and prime finding\par}
+\vspace{3pt}{\small\sffamily\color{teal}Computational number theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Jiayan Ni\par}
+{\small \href{https://hexagonmath.org/2612.00123v1}{2612.00123v1}\enspace |\enspace 1 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Exact prime counting and deterministic prime finding in time $N^{o(1)}$\par}
+\vspace{5pt}
+\textbf{Result.} For $b$-bit $N$, exact prime counting, summation of primes up to $N$, and finding a prime in $(N,2N]$ take deterministic time $2^{O(b/\sqrt{\log b})}=N^{o(1)}$. Prime-existence tests for subintervals of $[N,2N]$ have the same bound.
+
+
+\textbf{Why it matters.} Claims a major asymptotic improvement for basic prime computations and a strengthened form of the Polymath4 prime-finding goal.
+
+
+\textbf{Scope and dependencies.} Asymptotic algorithms, without a claim of practical speed or polynomial time in input bit length. Inputs: The subexponential counting engine behind the recent ETH refutation; analytic reductions through Ramanujan sums and rational approximations.
+
+
+{\small \textbf{Evidence.} The record reports Lean 4 proofs of all three results and the counting engine against Mathlib-only specifications. The contributor says professional peer checking has not occurred.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C06}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C06\quad Deterministic subexponential integer factorization\par}
+\vspace{3pt}{\small\sffamily\color{teal}Computational number theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Isaac Rudich; Louis-Martin Rousseau\par}
+{\small \href{https://hexagonmath.org/2610.00600v1}{2610.00600v1}\enspace |\enspace 28 Oct 2026\par}
+\vspace{4pt}{\footnotesize\itshape Deterministic Factoring in Time $N^{o(1)}$\par}
+\vspace{5pt}
+\textbf{Result.} A deterministic Turing machine finds the smallest prime factor of $N$ in $N^{o(1)}$ time: on $n$-bit inputs, each fixed $k\ge1$ permits a bound $C_k2^{n/k}$. A related quantitative update gives complete factorization in $2^{O(n/\sqrt{\log n})}$ time and polynomial space.
+
+
+\textbf{Why it matters.} A central early application of the new counting engines to deterministic integer factorization.
+
+
+\textbf{Scope and dependencies.} This is a deterministic asymptotic guarantee; it is not a demonstrated practical factoring implementation or a polynomial-time claim. Inputs: Prefix-constrained divisor counting, with a locally reproved portion of the ETH counting engine.
+
+
+{\small \textbf{Evidence.} The qualitative precursor reports a 35,000-line Lean proof and a Mathlib-only specification; the authors audited the statement rather than the full proof. The quantitative refinement lists no separate formalization.
+
+}
+{\small\textbf{Related record.} \href{https://hexagonmath.org/2610.00711v1}{2610.00711v1}: Quantitative update: complete factorization of an $n$-bit integer in deterministic time $2^{O(n/\sqrt{\log n})}$ and polynomial space, using the stated recent counting theorem.\par}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Computer science and quantum information}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C07}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C07\quad Truly subcubic deterministic min-plus multiplication\par}
+\vspace{3pt}{\small\sffamily\color{teal}Graph algorithms\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Yilin Liu\par}
+{\small \href{https://hexagonmath.org/2611.01425v1}{2611.01425v1}\enspace |\enspace 30 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Faster deterministic min-plus matrix multiplication\par}
+\vspace{5pt}
+\textbf{Result.} Exact min-plus multiplication of $n\times n$ matrices with arbitrary finite real entries, including a minimizing index for each entry, takes deterministic worst-case time $O(n^{2.991627})$. The same exponent applies to all-pairs shortest paths in real-weighted directed graphs without negative cycles.
+
+
+\textbf{Why it matters.} A concrete truly subcubic deterministic exponent for two foundational algorithmic tasks, improving within the newly developed real 3SUM/APSP framework.
+
+
+\textbf{Scope and dependencies.} The model charges exact real addition, subtraction and comparison at unit cost; auxiliary integer operations and indexed memory access are charged at bit cost. It is not an arbitrary-precision real-input bit-complexity theorem. Inputs: Recent real 3SUM/APSP algorithms and rectangular matrix-multiplication bounds, cited in the paper.
+
+
+{\small \textbf{Evidence.} No formal verification is listed; the contributor marks human understanding: no parts.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C08}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C08\quad Deterministic subexponential Exact Matching\par}
+\vspace{3pt}{\small\sffamily\color{teal}Derandomization and graph algorithms\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Dave Goel\par}
+{\small \href{https://hexagonmath.org/2611.01193v3}{2611.01193v3}\enspace |\enspace 2 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Deterministic Exact Matching in Subexponential Time\par}
+\vspace{5pt}
+\textbf{Result.} Exact Matching, including witness recovery, has deterministic running time $2^{2^{O((\log n)^{3/4})}}=2^{n^{o(1)}}$ on $n$-vertex graphs using the recent permanent lower bound. Polynomially bounded integer weights and labels in polynomial-order finite abelian groups are included.
+
+
+\textbf{Why it matters.} A quantitative hardness-to-randomness application to a long-standing derandomization target, improving the generic $2^{n^\varepsilon}$ guarantees for each fixed $\varepsilon>0$.
+
+
+\textbf{Scope and dependencies.} No polynomial-time derandomization is claimed. The theorem inherits the recent permanent lower bounds. Inputs: Anthropic's November permanent lower bound (or OpenAI's stronger bound), Kabanets-Impagliazzo tradeoffs, and division-free Pfaffian circuits.
+
+
+{\small \textbf{Evidence.} The current record reports Lean verification of test correctness, matching reductions, witness recovery and evaluation counts, taking the permanent lower bounds as input; running-time bounds remain outside the formalization.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Computer science and quantum information}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C09}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C09\quad Sharp noncommutative permanent and determinant bounds\par}
+\vspace{3pt}{\small\sffamily\color{teal}Noncommutative algebraic complexity\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Yilin Liu\par}
+{\small \href{https://hexagonmath.org/2611.00994v2}{2611.00994v2}\enspace |\enspace 26 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Sharp exponential circuit lower bounds for the noncommutative permanent and determinant\par}
+\vspace{5pt}
+\textbf{Result.} The row-ordered noncommutative permanent and determinant of $n\times n$ matrices have exact and border circuit size $2^{n+o(n)}$ over every field, with unrestricted reuse of circuit gates.
+
+
+\textbf{Why it matters.} Claims an essentially optimal exponential circuit lower bound for two canonical explicit noncommutative polynomials, extending far beyond formula or branching-program lower bounds.
+
+
+\textbf{Scope and dependencies.} The determinant here is row-ordered and noncommutative. This does not make ordinary commutative determinant computation exponentially hard. Inputs: A transfer from planar tensor prices to ordered circuits; the references include the recent OpenAI Euclidean tensor-price theorem.
+
+
+{\small \textbf{Evidence.} No formalization claim on the individual record; contributor selects human understanding: no parts.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C10}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C10\quad Euclidean exponents for multiquadratic composition\par}
+\vspace{3pt}{\small\sffamily\color{teal}Tensor complexity and composition of quadratic forms\enspace /\enspace CONDITIONAL\par}
+\vspace{3pt}{\small Suvrit Sra\par}
+{\small \href{https://hexagonmath.org/2611.01066v1}{2611.01066v1}\enspace |\enspace 25 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Euclidean Tensor Prices and Sharp Multiquadratic Composition Bounds\par}
+\vspace{5pt}
+\textbf{Result.} For fixed $k$ and positive $\beta_i$, blocks of dimensions $\lceil n^{\beta_i}\rceil$ have optimal multilinear sum-of-squares composition size $n^{\|\beta\|_2+o(1)}$ over algebraically closed fields of characteristic not two. Equal blocks have exponent $\sqrt{k}$; partial-transpose rank has the same exponent over every field, including border variants.
+
+
+\textbf{Why it matters.} Provides a sharp general exponent law joining Euclidean geometry, composition identities and tensor complexity.
+
+
+\textbf{Scope and dependencies.} The ground-field restriction for sums of squares matters; do not generalize the composition theorem to arbitrary fields. Inputs: Explicitly conditional on OpenAI's Euclidean price theorem and Khoruzhii's integral crossing lemma.
+
+
+{\small \textbf{Evidence.} No formalization is listed; the contributor reports human understanding of no parts and explicitly says the price theorem's proof was not verified.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Computer science and quantum information}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C11}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C11\quad Exponential exact stabilizer rank\par}
+\vspace{3pt}{\small\sffamily\color{teal}Quantum computing\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Yinchen Liu; Huanyi Zhou\par}
+{\small \href{https://hexagonmath.org/2611.01073v1}{2611.01073v1}\enspace |\enspace 25 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape An exponential lower bound on the exact stabilizer rank\par}
+\vspace{5pt}
+\textbf{Result.} The exact stabilizer rank of $n$ copies of the single-qubit $T$ magic state grows as $2^{\Omega(n)}$: every exact linear decomposition into stabilizer states requires exponentially many terms.
+
+
+\textbf{Why it matters.} An exponential barrier for exact stabilizer-decomposition approaches to classical simulation of quantum circuits.
+
+
+\textbf{Scope and dependencies.} The theorem concerns exact stabilizer rank. It does not by itself establish the same bound for approximate rank or for every classical simulation method. Inputs: Tripartite stabilizer normal form and a spectral point obtained from OpenAI's recent Euclidean tensor-spectrum preprint.
+
+
+{\small \textbf{Evidence.} The contributors say they checked all arguments and citations; no formalization is listed.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C12}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C12\quad Perfect quantum XOR games with tiny classical bias\par}
+\vspace{3pt}{\small\sffamily\color{teal}Quantum communication\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Sayed Barez\par}
+{\small \href{https://hexagonmath.org/2612.00042v1}{2612.00042v1}\enspace |\enspace 1 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Perfect quantum XOR games for six players with exponentially small classical bias\par}
+\vspace{5pt}
+\textbf{Result.} For sufficiently large $n$, six-player XOR games with $2n$-bit questions have quantum winning probability one and classical bias at most $2^{-cn}$ for some $c>0$. The construction works for every fixed number of players at least six.
+
+
+\textbf{Why it matters.} An extreme quantum/classical separation answering the cited multiplayer nonlocal-game question; it yields communication tasks requiring Theta(n) randomized classical bits but only a constant number with entanglement.
+
+
+\textbf{Scope and dependencies.} The six-player threshold matters; do not extend the result to three players. Perfect quantum value is compared with classical bias, not with classical success probability tending to zero. Inputs: Graph-state stabilizers and the polynomial inverse theorem for the Gowers $U^3$ norm over $\mathbb F_2$.
+
+
+{\small \textbf{Evidence.} The record describes a verification script and mathematical rederivations; no kernel formalization is listed.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Computer science and quantum information}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C13}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C13\quad Proper compression for every VC class\par}
+\vspace{3pt}{\small\sffamily\color{teal}Learning theory and model theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Artem Chernikov\par}
+{\small \href{https://hexagonmath.org/2612.00060v1}{2612.00060v1}\enspace |\enspace 1 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Proper sample compression schemes for VC classes\par}
+\vspace{5pt}
+\textbf{Result.} Every nonempty binary concept class of VC dimension $d$ has a labeled sample-compression scheme of total size $2^{O(d)}$ whose reconstruction always belongs to that same concept class.
+
+
+\textbf{Why it matters.} A universal properness theorem: reconstruction stays in the original class. Nearly quadratic ordinary compression is already cited in the paper, so the novelty is properness rather than improving unrestricted compression size.
+
+
+\textbf{Scope and dependencies.} The size is exponential in d. The linear-size compression conjecture remains open, and the theorem does not promise efficient computation for arbitrary concept classes.
+
+
+{\small \textbf{Evidence.} The contributor reports checking all arguments and substantially reworking the proof; the record is primarily human-written. No formalization is listed.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C14}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C14\quad Sharp sign-rank of Sylvester Hadamard matrices\par}
+\vspace{3pt}{\small\sffamily\color{teal}Communication complexity\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Kazuyuki Amano\par}
+{\small \href{https://hexagonmath.org/2612.00218v1}{2612.00218v1}\enspace |\enspace 2 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape The sign-rank of Sylvester Hadamard matrices is $\Theta(\sqrt{N})$\par}
+\vspace{5pt}
+\textbf{Result.} For the order-$N=2^n$ Sylvester Hadamard matrix $H$, $\sqrt N\le\operatorname{signrank}(H)\le2^{\lfloor n/2\rfloor}+2^{\lceil n/2\rceil}-1$. More generally, a $p\times q$ grid of rank-one sign blocks has sign-rank at most $p+q-1$, sharply for all positive $p,q$.
+
+
+\textbf{Why it matters.} Determines the asymptotic sign-rank of a fundamental explicit matrix, relevant to unbounded-error communication complexity and geometric representations.
+
+
+\textbf{Scope and dependencies.} Sign-rank permits arbitrary real magnitudes preserving signs and must not be confused with ordinary matrix rank.
+
+
+{\small \textbf{Evidence.} No formalization listed; human understanding is self-reported as all parts.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Computer science and quantum information}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C15}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C15\quad Strong normalization of arbitrary K-extensions\par}
+\vspace{3pt}{\small\sffamily\color{teal}Type theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Francisco R. Villatoro\par}
+{\small \href{https://hexagonmath.org/2612.00215v1}{2612.00215v1}\enspace |\enspace 2 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Strong normalization for the K-extension of arbitrary pure type systems\par}
+\vspace{5pt}
+\textbf{Result.} System-wide weak normalization of an arbitrary pure type system implies strong normalization of Barthe's K-extension, including systems whose axiom and product specifications are nonfunctional.
+
+
+\textbf{Why it matters.} Resolves the stated K-extension normalization question across a broad class of dependent type systems, preserving termination under an erasing extension.
+
+
+\textbf{Scope and dependencies.} Weak normalization is required system-wide; the claim is not a pointwise inference for arbitrary isolated untyped terms. Inputs: Builds on OpenAI's September 2026 weak/strong normalization result and Lean infrastructure.
+
+
+{\small \textbf{Evidence.} The record reports Lean 4 formalization and archived reproducibility materials.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C16}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C16\quad Modular and linear circuit lower bounds\par}
+\vspace{3pt}{\small\sffamily\color{teal}Circuit complexity\enspace /\enspace CONDITIONAL\par}
+\vspace{3pt}{\small Tejasvi Singh Tomar\par}
+{\small \href{https://hexagonmath.org/2612.00225v1}{2612.00225v1}\enspace |\enspace 2 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Lower bounds for inner product and Kronecker powers: composite moduli, threshold gates, and linear circuits of every depth\par}
+\vspace{5pt}
+\textbf{Result.} Inner product modulo a prime $q$ on $k$-bit inputs requires $2^{\Omega(k)}$ gates in the stated restricted depth-two $\mathsf{MOD}_m$ circuits for fixed $m$ coprime to $q$. Conditional linear-circuit bounds give $\Omega(N\sqrt{\log N})$ gates for invertible nonmonomial $2\times2$ Kronecker powers, nearly matching an unconditional $N(\log N)^{1/2+o(1)}$ upper bound.
+
+
+\textbf{Why it matters.} Targets explicit linear and modular circuit lower bounds, with an almost matching logarithmic exponent for a broad Kronecker family.
+
+
+\textbf{Scope and dependencies.} The unconditional modular bounds restrict bottom gates and weights; do not report the whole paper as unconditional. Inputs: Linear-circuit and unrestricted-weight Boolean-inner-product bounds explicitly assume the recent OpenAI Euclidean tensor-price theorem. Restricted modular-gate results are stated unconditional.
+
+
+{\small \textbf{Evidence.} No formalization is listed; contributor reports understanding all parts.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Computer science and quantum information}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C17}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C17\quad Strong counting hardness with unary inputs\par}
+\vspace{3pt}{\small\sffamily\color{teal}Counting complexity and algebraic combinatorics\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Greta Panova\par}
+{\small \href{https://hexagonmath.org/2611.01117v1}{2611.01117v1}\enspace |\enspace 26 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Counting contingency tables, Kostka numbers, and Littlewood--Richardson coefficients with unary inputs is $\#\mathsf{P}$-complete\par}
+\vspace{5pt}
+\textbf{Result.} Counting contingency tables with unary margins is $\#\mathsf P$-complete under polynomial-time Turing reductions for both nonnegative and binary entries. Unary Kostka and Littlewood--Richardson coefficient computation is strongly $\#\mathsf P$-complete; specified Grassmannian Schubert constants are $\#\mathsf P$-hard.
+
+
+\textbf{Why it matters.} Resolves the stated Pak-Panova counting conjecture and establishes hardness without relying on binary-encoded large numerical parameters.
+
+
+\textbf{Scope and dependencies.} The hardness statements use Turing reductions; they are not claims of parsimonious completeness or hardness of deciding coefficient positivity.
+
+
+{\small \textbf{Evidence.} No formalization listed; contributor reports human understanding of all parts.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{C18}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont C18\quad Undecidability of quiver mutation equivalence\par}
+\vspace{3pt}{\small\sffamily\color{teal}Computability and algebraic combinatorics\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Qiyue Tang\par}
+{\small \href{https://hexagonmath.org/2611.00158v2}{2611.00158v2}\enspace |\enspace 16 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Undecidability of Quiver Mutation Equivalence\par}
+\vspace{5pt}
+\textbf{Result.} Quiver mutation equivalence up to relabeling is undecidable, even when one fixes a single source quiver in advance. The paper also proves strong NP-hardness.
+
+
+\textbf{Why it matters.} A computability obstruction for a basic transformation problem in cluster-algebra combinatorics. The fixed-source strengthening places the obstruction inside one mutation class, rather than relying on an unrestricted pair of variable inputs.
+
+
+\textbf{Scope and dependencies.} Undecidability concerns the general input family; it does not exclude algorithms for special classes. Strong NP-hardness is an additional complexity statement, not a claim that this undecidable problem belongs to NP. The source quiver is fixed, while the target varies.
+
+
+{\small \textbf{Evidence.} No proof-assistant formalization is reported. The contributor declares some human understanding and describes AI proof development and auditing; a separate review is described as forthcoming.
+
+}
+\end{minipage}
+\vfill
+\sectiontitle{Analysis, geometry, and probability}{Fluid equations, operator algebras, sharp inequalities, geometric rigidity, and random structures}
+\begin{minipage}{\linewidth}
+\phantomsection\label{A01}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont A01\quad Unforced Navier--Stokes nonuniqueness\par}
+\vspace{3pt}{\small\sffamily\color{teal}Analysis of PDEs\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Tristan Buckmaster; Matei Coiculescu; Chen Li\par}
+{\small \href{https://hexagonmath.org/2611.00143v1}{2611.00143v1}\enspace |\enspace 6 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Non-Uniqueness of Leray-Hopf Solutions to the Unforced Three-Dimensional Navier-Stokes Equations\par}
+\vspace{5pt}
+\textbf{Result.} The unforced incompressible Navier--Stokes equations on $\mathbb R^3$ admit a continuum of suitable Leray--Hopf solutions on a common finite interval $[0,T]$, sharing compactly supported initial velocity in $L^2\cap L^{3,\infty}$ and every $L^q$ for $q<3$, but outside $L^3$. The solutions are axisymmetric without swirl, smooth for positive times in this interval, and satisfy both local and global energy equalities.
+
+
+\textbf{Why it matters.} A major nonuniqueness statement in the physically central finite-energy solution class, implementing a discretely self-similar version of the Jia-Sverak program.
+
+
+\textbf{Scope and dependencies.} The initial datum is singular at the origin and has a strong L$^2$ initial trace. This is neither smooth-data nonuniqueness nor a claim of globally smooth branches.
+
+
+{\small \textbf{Evidence.} Lean formalization is explicitly described as forthcoming, not completed. Primarily AI-generated; human understanding of some parts, including broad construction steps, reported.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{A02}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont A02\quad Nonunique continuation after forced Navier--Stokes blowup\par}
+\vspace{3pt}{\small\sffamily\color{teal}Analysis of PDEs\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Gonzalo Cao-Labora; Ke Chen\par}
+{\small \href{https://hexagonmath.org/2611.01302v1}{2611.01302v1}\enspace |\enspace 28 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Nonunique continuation after blow-up for the forced Navier-Stokes equations\par}
+\vspace{5pt}
+\textbf{Result.} For one smooth compactly supported spacetime forcing, a family of Leray--Hopf solutions starts from zero at a past time, coincides through a common blowup time, and differs at every subsequent positive time in a common finite interval. Its members are smooth except at the shared singular spacetime point and satisfy the energy identity including forcing work.
+
+
+\textbf{Why it matters.} Links singularity formation to loss of determinacy after blowup, rather than merely constructing unrelated rough weak solutions.
+
+
+\textbf{Scope and dependencies.} External forcing is essential to the statement. The paper uses matched backward and forward anisotropic profiles and instability of the forward profile; it is distinct from unforced smooth-data regularity.
+
+
+{\small \textbf{Evidence.} No completed formalization claimed on the work page. Primarily AI-generated; authors report understanding ideas inherited from the earlier forced singularity construction.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Analysis, geometry, and probability}
+\begin{minipage}{\linewidth}
+\phantomsection\label{A03}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont A03\quad Smooth-data blowup for inviscid Boussinesq\par}
+\vspace{3pt}{\small\sffamily\color{teal}Analysis of PDEs\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Xi Chen; Hedong Hou; Haoling Xiang\par}
+{\small \href{https://hexagonmath.org/2611.00792v1}{2611.00792v1}\enspace |\enspace 21 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape On finite-time blow-up of the 2D inviscid Boussinesq equations\par}
+\vspace{5pt}
+\textbf{Result.} For the unforced inviscid Boussinesq system on $\mathbb T^2$, constructs smooth odd mean-zero initial data with finite maximal lifespan and temperature-gradient blowup at the origin. An accelerating shear amplifies successive waves; a correction argument preserves smooth limiting initial data.
+
+
+\textbf{Why it matters.} A singularity theorem for a central inviscid fluid model, with smooth periodic data rather than an imposed nonsmooth initial singularity.
+
+
+\textbf{Scope and dependencies.} Intrinsic buoyancy is part of the system even without external forcing. The theorem concerns the two-dimensional inviscid model and specified smooth periodic data, not viscous Navier--Stokes or arbitrary initial data.
+
+
+{\small \textbf{Evidence.} No formalization claimed on the work page. Mixed human/AI text; human understanding of all parts reported.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{A04}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont A04\quad The relative bicentralizer conjecture\par}
+\vspace{3pt}{\small\sffamily\color{teal}Operator algebras\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Shuoxing Zhou\par}
+{\small \href{https://hexagonmath.org/2610.00134v3}{2610.00134v3}\enspace |\enspace 5 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Poisson boundaries of type III factors and the relative bicentralizer conjecture\par}
+\vspace{5pt}
+\textbf{Result.} For an inclusion $M\subset P$ of countably decomposable von Neumann algebras admitting a normal faithful conditional expectation, the inclusion of $M$ into the continuous core of $P$ has the weak Dixmier property. Known characterizations yield the relative bicentralizer conjecture and another proof of Connes’ bicentralizer conjecture.
+
+
+\textbf{Why it matters.} Connects a general Poisson-boundary framework to several structural questions about noncommutative operator algebras.
+
+
+\textbf{Scope and dependencies.} The expectation and countable-decomposability hypotheses are part of the theorem. The author notes overlapping concurrent OpenAI work, while claiming a different method.
+
+
+{\small \textbf{Evidence.} No formalization claimed on the page. Mixed human/AI text; human understanding of all parts reported.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Analysis, geometry, and probability}
+\begin{minipage}{\linewidth}
+\phantomsection\label{A05}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont A05\quad Joint spectral measures and Hanner inequalities\par}
+\vspace{3pt}{\small\sffamily\color{teal}Operator algebras and functional analysis\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Sihan Chen\par}
+{\small \href{https://hexagonmath.org/2611.01228v1}{2611.01228v1}\enspace |\enspace 27 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Tracial joint spectral measures and Hanner inequalities\par}
+\vspace{5pt}
+\textbf{Result.} Constructs a positive tracial joint spectral measure for every bounded self-adjoint pair in a finite von Neumann algebra with faithful normal trace. Every real two-dimensional subspace of Haagerup $L^p$ of any von Neumann algebra embeds real-linearly and isometrically into commutative $L^p$ for $0<p<\infty$. Hanner inequalities follow for $1\le p<\infty$, with the inequality reversed across $p=2$.
+
+
+\textbf{Why it matters.} Transfers sharp commutative norm geometry to noncommutative $L^p$ spaces; also gives shuffle-trace models and spectral-shift sign consequences.
+
+
+\textbf{Scope and dependencies.} The extension covers arbitrary von Neumann algebras; the earlier matrix/Schatten result is credited to Heinävaara. The embedding concerns two-dimensional real subspaces.
+
+
+{\small \textbf{Evidence.} No formalization claimed; main line checked by relevant human personnel according to contributor. Primarily AI-generated; human understanding of some parts reported.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{A06}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont A06\quad Cowling's conjecture for almost connected groups\par}
+\vspace{3pt}{\small\sffamily\color{teal}Functional analysis and group theory\enspace /\enspace PARTIAL CASE\par}
+\vspace{3pt}{\small Cédric Arhancet\par}
+{\small \href{https://hexagonmath.org/2610.00628v2}{2610.00628v2}\enspace |\enspace 30 Oct 2026\par}
+\vspace{4pt}{\footnotesize\itshape Weak amenability and Cowling's conjecture for almost connected groups\par}
+\vspace{5pt}
+\textbf{Result.} Classifies weak amenability of connected Lie groups and gives a product formula for their Cowling-Haagerup constants. For locally compact groups whose component group is amenable, the Haagerup property is equivalent to weak amenability with constant one.
+
+
+\textbf{Why it matters.} Resolves Cowling's conjecture for connected Lie and almost connected locally compact groups, with stability results for central quotients and consequences for lattices.
+
+
+\textbf{Scope and dependencies.} The component-group hypothesis matters; this is not the general assertion for all discrete groups.
+
+
+{\small \textbf{Evidence.} No formalization claimed. AI assistance in exploration and writing acknowledged; human understanding of some parts reported.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Analysis, geometry, and probability}
+\begin{minipage}{\linewidth}
+\phantomsection\label{A07}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont A07\quad Smale's universal mean-value constant is four\par}
+\vspace{3pt}{\small\sffamily\color{teal}Complex analysis\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Dave Goel\par}
+{\small \href{https://hexagonmath.org/2611.00282v3}{2611.00282v3}\enspace |\enspace 25 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Smale's mean value constant (1981) equals 4\par}
+\vspace{5pt}
+\textbf{Result.} For polynomials normalized by $p(0)=0$ and $p'(0)\ne0$, let $K(d)$ be the worst possible minimum of $|p(c)/(c\,p'(0))|$ over critical points $c$. The paper gives $\sup_dK(d)=4$ and $K(d)\to4$, while each finite-degree value stays strictly below four.
+
+
+\textbf{Why it matters.} Identifies the exact universal constant in Smale's mean-value problem: the classical factor 4 is asymptotically sharp, far from the proposed factor 1.
+
+
+\textbf{Scope and dependencies.} The supremum is approached in growing degree. No effective degree bound is given for reaching a prescribed target below four. It builds on the Jatar--Ng reduction and earlier counterexamples, so it is not the first disproof of the proposed factor one.
+
+
+{\small \textbf{Evidence.} Lean verification reported; PALOMAR-2026-11-12-000015 linked. Mixed human/AI text; human understanding of some parts reported.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{A08}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont A08\quad Matsaev fails at every non-Hilbert exponent\par}
+\vspace{3pt}{\small\sffamily\color{teal}Functional analysis\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Dave Goel\par}
+{\small \href{https://hexagonmath.org/2611.00547v1}{2611.00547v1}\enspace |\enspace 17 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape The Matsaev (1971) conjecture is false for every p unequal to 2\par}
+\vspace{5pt}
+\textbf{Result.} For every $1<p<\infty$ with $p\ne2$, a real $2\times2$ contraction $T$ and a real quadratic $P$ satisfy $\|P(T)\|>\|P(S)\|$, where $S$ is the unilateral shift on $\ell^p$. A Bellman-function argument identifies a sharp shift norm and a perturbed rotation violates the proposed bound.
+
+
+\textbf{Why it matters.} Extends the previously known p=4 counterexample to every non-Hilbert exponent using very small matrices and quadratic polynomials.
+
+
+\textbf{Scope and dependencies.} The Hilbert-space case p=2 remains valid. The paper also identifies a family of quadratics for which the inequality holds.
+
+
+{\small \textbf{Evidence.} The PDF reports Lean 4 proofs of all paper results using standard axioms, with Comparator checks. That claimed coverage and the linked Palomar record were not independently replayed here.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Analysis, geometry, and probability}
+\begin{minipage}{\linewidth}
+\phantomsection\label{A09}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont A09\quad A unified account of the Reinhardt conjecture\par}
+\vspace{3pt}{\small\sffamily\color{teal}Discrete geometry and optimal control\enspace /\enspace SYNTHESIS\par}
+\vspace{3pt}{\small Thomas Hales\par}
+{\small \href{https://hexagonmath.org/2611.01057v1}{2611.01057v1}\enspace |\enspace 25 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Streamlining Three Recent Proofs of the Reinhardt Conjecture\par}
+\vspace{5pt}
+\textbf{Result.} Presents a unified argument for the assertion that the smoothed regular octagon has the smallest optimal packing density among centrally symmetric planar convex disks, with equality exactly for its invertible affine images.
+
+
+\textbf{Why it matters.} A streamlined route to a classical extremal packing problem, valuable as an entry point to a major geometric result.
+
+
+\textbf{Scope and dependencies.} This Hexagon work synthesizes three earlier announced proofs by The-Anh Vu-Le, Lucas Schmutz, and Fei Xue. It should not receive sole discovery credit. The central-symmetry and planar hypotheses are essential to the stated problem.
+
+
+{\small \textbf{Evidence.} An earlier proof's Lean development is cited; this page does not claim that the streamlined manuscript itself is fully formalized. Primarily AI-generated; human understanding of some parts reported.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{A10}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont A10\quad Talagrand's Ultimate Matching problem\par}
+\vspace{3pt}{\small\sffamily\color{teal}Probability and optimal transport\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Michael Goldman; Francesco Grotto; Dario Trevisan\par}
+{\small \href{https://hexagonmath.org/2611.00294v1}{2611.00294v1}\enspace |\enspace 10 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape The Ultimate Matching Theorem\par}
+\vspace{5pt}
+\textbf{Result.} For random uniform points in the square, a single permutation simultaneously controls both coordinate displacements at scale $\sqrt{\log N/N}$ in exponential Orlicz norms with fixed finite exponents $\alpha_1,\alpha_2>2$ and $1/\alpha_1+1/\alpha_2=1/2$. Targets may be Talagrand-evenly-spread deterministic configurations or independent uniform samples.
+
+
+\textbf{Why it matters.} Settles Talagrand's Ultimate Matching problem for all finite critical exponent pairs and connects random matching to a Gaussian-current construction.
+
+
+\textbf{Scope and dependencies.} At hard endpoints $(2,\infty)$ and $(\infty,2)$, normalized optimal mixed anisotropic cost diverges in probability. This endpoint failure concerns the specified mixed cost.
+
+
+{\small \textbf{Evidence.} No formalization claimed. Largely AI-generated and AI-checked; authors report an overall understanding and plan a fully digested account.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Analysis, geometry, and probability}
+\begin{minipage}{\linewidth}
+\phantomsection\label{A11}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont A11\quad Site-percolation nonuniqueness on nonamenable graphs\par}
+\vspace{3pt}{\small\sffamily\color{teal}Probability and graph theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Yan Ru Pei\par}
+{\small \href{https://hexagonmath.org/2611.00251v1}{2611.00251v1}\enspace |\enspace 9 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Nonuniqueness of site percolation on nonamenable quasi-transitive graphs\par}
+\vspace{5pt}
+\textbf{Result.} For connected locally finite nonamenable quasi-transitive graphs, Bernoulli site percolation satisfies $p_c<p_{2\to2}\le p_u$. In particular, a nontrivial parameter interval has infinitely many infinite clusters in the monotone coupling.
+
+
+\textbf{Why it matters.} Establishes the site-percolation form of the Benjamini-Schramm nonuniqueness prediction in a stronger operator formulation.
+
+
+\textbf{Scope and dependencies.} The graph hypotheses are essential. The site theorem extends the cited bond theorem. Its reliance on unrefereed work is a dependency qualification, not an additional conjectural mathematical hypothesis.
+
+
+{\small \textbf{Evidence.} No formal verification was performed. Three unrefereed inputs are disclosed: the OpenAI bond theorem, a critical-site companion, and Tran--Nguyen Section 5 only for the nonunimodular case.
+
+}
+\end{minipage}
+\vfill\vspace{13pt}\hrule height 0.3pt\vspace{13pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{A12}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont A12\quad The exact dimension threshold for Wills' conjecture\par}
+\vspace{3pt}{\small\sffamily\color{teal}Discrete geometry and combinatorics\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Dave Goel\par}
+{\small \href{https://hexagonmath.org/2611.00540v1}{2611.00540v1}\enspace |\enspace 16 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Wills' (1981) conjecture holds if and only if the dimension is at most 4\par}
+\vspace{5pt}
+\textbf{Result.} For centrally symmetric lattice polytopes containing only the origin as an interior lattice point, every Ehrhart coefficient is bounded by the corresponding coefficient of $[-1,1]^n$ exactly for $n\le4$. A five-dimensional, fifty-vertex example has linear coefficient $101/10>10$; products extend failure to larger dimensions.
+
+
+\textbf{Why it matters.} Completes the dimension classification by settling the formerly missing cases 4, 5 and 6, and describes equality for the new four-dimensional linear bound.
+
+
+\textbf{Scope and dependencies.} The positive four-dimensional proof includes an exhaustive enumeration of roughly three million symmetry classes. The short and expanded versions are one result family.
+
+
+{\small \textbf{Evidence.} The PDF reports a Lean derivation retaining six published results and five computer checks as explicit hypotheses. This is conditional/partial formalization, not a closed proof of the whole classification from base axioms; no replay was performed here.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Analysis, geometry, and probability}
+\begin{minipage}{\linewidth}
+\phantomsection\label{A13}
+{\sffamily\bfseries\color{ink}\fontsize{12}{15}\selectfont A13\quad An ellipse characterization through chord dynamics\par}
+\vspace{3pt}{\small\sffamily\color{teal}Differential geometry and dynamical systems\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Dave Goel\par}
+{\small \href{https://hexagonmath.org/2611.01481v2}{2611.01481v2}\enspace |\enspace 1 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape The Genin-Khesin-Tabachnikov (2007) conjecture is true\par}
+\vspace{5pt}
+\textbf{Result.} A strictly convex $C^5$ closed plane curve is an ellipse if composing its parallel-chord endpoint exchanges in any two directions always gives a circle map topologically conjugate to a rotation. A stronger criterion uses only commuting exchanges in paired conjugate directions.
+
+
+\textbf{Why it matters.} Characterizes conics through a simple family of billiards-like dynamics and resolves the cited rigidity conjecture for smooth ovals.
+
+
+\textbf{Scope and dependencies.} Positive curvature is not required, but $C^5$ regularity and strict convexity are. The paper explicitly leaves rough $C^0$ ovals as a further conjecture; this is not the general Birkhoff billiard conjecture.
+
+
+{\small \textbf{Evidence.} Complete Lean 4 verification reported for version 2.00. Mixed human/AI text; human understanding of some parts reported.
+
+}
+\end{minipage}
+\vfill
+
+\sectiontitle{Further significant results}{Specialist advances and complementary directions, with the same source and scope discipline}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S01}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S01\quad Density of blow-up data and regularity at the blow-up time for the three-dimensional Euler equations\par}
+\vspace{3pt}{\small\sffamily\color{teal}Analysis of PDEs\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Manvir Jaswal\par}
+{\small \href{https://hexagonmath.org/2611.00769v2}{2611.00769v2}\enspace |\enspace 25 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Density of blow-up data and regularity at the blow-up time for the three-dimensional Euler equations\par}
+\vspace{5pt}
+Extending the cited Euler singularity construction on the three-torus, smooth divergence-free data producing arbitrarily rapid blowup are dense in $L^\infty$, $H^1$, and $C^\alpha$ for $0<\alpha<5/6$. Velocity extends continuously to the terminal time in these weaker spaces; terminal vorticity lies in no $L^p$ for $p>2$.
+
+
+\textbf{Scope.} Depends on the earlier construction. Density is in topologies where Euler is not well posed; no instability in $C^{1,\alpha}$ or $H^s$, $s>5/2$, is asserted.
+
+
+{\small \textbf{Evidence.} No formalization claimed. AI-produced research system; human understanding of some parts reported.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S02}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S02\quad The asymptotic dual Smale constant equals 1\par}
+\vspace{3pt}{\small\sffamily\color{teal}Complex analysis\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Dave Goel\par}
+{\small \href{https://hexagonmath.org/2611.01386v1}{2611.01386v1}\enspace |\enspace 29 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape The asymptotic dual Smale constant equals 1\par}
+\vspace{5pt}
+For the largest normalized critical-point quotient $D(P,a)$ in degree $d$, the minimum value satisfies $dD_{\min}(d)\to1$. The paper gives $D(P,a)>2/(5d)$ in every degree and $D(P,a)\ge1/d$ for all sufficiently large degrees, together with extremal rigidity.
+
+
+\textbf{Scope.} This is the dual maximum-over-critical-points problem; it does not settle all finite degrees. An unspecified large-degree threshold leaves possible intermediate degrees outside the claim.
+
+
+{\small \textbf{Evidence.} The all-degree 2/(5d) bound, sharp limit, and a specified concentration theorem are reported Lean-verified; do not infer that every theorem is formalized. Mixed human/AI text; some human understanding reported.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S03}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S03\quad The Double Midset Conjecture for Metric Continua\par}
+\vspace{3pt}{\small\sffamily\color{teal}General topology and metric geometry\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Lucas Alves de Almeida\par}
+{\small \href{https://hexagonmath.org/2611.00899v1}{2611.00899v1}\enspace |\enspace 23 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape The Double Midset Conjecture for Metric Continua\par}
+\vspace{5pt}
+A nondegenerate compact connected metric space is topologically a circle if every pair of distinct points has exactly two equidistant points. No Euclidean embedding or convexity condition on the compatible metric is imposed.
+
+
+\textbf{Scope.} Compactness and connectedness are substantive assumptions. The conclusion is homeomorphism to a circle, not an isometry to the ordinary round circle.
+
+
+{\small \textbf{Evidence.} Sections 2-12, including 47 statements, are reported proved in Lean 4 with standard axioms; prose/formal correspondence was checked only by AI. Examples and later questions were not formalized. Some human checking; no independent human referee reported.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Further significant results / continued}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S04}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S04\quad The torus with asymptotically the fewest simple closed geodesics\par}
+\vspace{3pt}{\small\sffamily\color{teal}Hyperbolic geometry and topology\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Phuc Thinh Dang; Trong Toan Dao; Nhat Minh Doan\par}
+{\small \href{https://hexagonmath.org/2610.00159v1}{2610.00159v1}\enspace |\enspace 8 Oct 2026\par}
+\vspace{4pt}{\footnotesize\itshape The torus with asymptotically the fewest simple closed geodesics\par}
+\vspace{5pt}
+Among complete finite-area hyperbolic once-punctured tori, the modular torus uniquely minimizes the area of the stable-norm unit ball. Consequently its count of simple closed geodesics below length L is eventually smaller than that of any fixed nonmodular competitor.
+
+
+\textbf{Scope.} The comparison is asymptotic against each fixed competitor, not a uniform finite-L minimization statement. Quantitative stability and degeneration expansions are also supplied.
+
+
+{\small \textbf{Evidence.} No formalization claimed. Primarily human-written; authors report checking all arguments and computations, with AI used for technical assistance.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S05}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S05\quad Orbit closures of scalene rational triangles: every denominator\par}
+\vspace{3pt}{\small\sffamily\color{teal}Dynamical systems and translation surfaces\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Manvir Jaswal\par}
+{\small \href{https://hexagonmath.org/2611.01028v3}{2611.01028v3}\enspace |\enspace 29 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Orbit closures of scalene rational triangles: every denominator\par}
+\vspace{5pt}
+For every scalene rational triangle outside three explicit infinite families and nine exceptional triangles, its unfolded translation surface has the maximal predicted GL(2,R) orbit closure: a stratum component for odd angle denominator, or the corresponding holonomy-double-cover locus for even denominator.
+
+
+\textbf{Scope.} The quadrilateral conjecture is not established here. Non-density for the exceptional list uses a companion paper and retains a possible exception at angles (3pi/20,pi/5,13pi/20).
+
+
+{\small \textbf{Evidence.} Some computations are certified by independently rerun programs; no Lean formalization claimed. Primarily AI-generated; contributor read the paper and reran computations.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S06}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S06\quad Obstructions to convex-body volume equipartition\par}
+\vspace{3pt}{\small\sffamily\color{teal}Discrete and convex geometry\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Sihan Chen\par}
+{\small \href{https://hexagonmath.org/2611.00588v1}{2611.00588v1}\enspace |\enspace 18 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Convex-body volume counterexamples: Convex-body volume counterexamples to hyperplane equipartition\par}
+\vspace{5pt}
+For every $d\ge4$, arbitrarily smooth, real-analytic positive-curvature perturbations of every ellipsoid can have uniform volume that no $d$ affine hyperplanes split into $2^d$ equal pieces. Centrally symmetric examples exist for $d\ge6$; related orthogonal-partition obstructions begin in dimension three.
+
+
+\textbf{Scope.} Builds on Soberon's cubic-quartic obstruction in dimension four. The lower-dimensional and symmetry thresholds differ and must not be conflated.
+
+
+{\small \textbf{Evidence.} No formal verification claimed; contributor reports checking the main arguments. Primarily AI-generated; human understanding of some parts reported.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Further significant results / continued}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S07}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S07\quad Energy minimization for five points on the sphere\par}
+\vspace{3pt}{\small\sffamily\color{teal}Discrete geometry and energy minimization\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Qiwei Zhang\par}
+{\small \href{https://hexagonmath.org/2612.00111v1}{2612.00111v1}\enspace |\enspace 1 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Energy minimization for five points on the sphere\par}
+\vspace{5pt}
+A five-point spherical arrangement beats the triangular bipyramid and every square pyramid for specified mixtures of inverse-power repulsions with exponents 10 and 64. At mixing weight 1/3, the paper identifies a unique ground-state shape up to rotations and labels, and studies steep-potential phase transitions.
+
+
+\textbf{Scope.} This is a counterexample for mixtures, not a claim that the familiar candidates fail for every individual Riesz potential.
+
+
+{\small \textbf{Evidence.} Lean sources, exact certificates and reproduction instructions are linked; their completeness was not independently checked. Primarily AI-generated; contributor reports understanding and checking all parts.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S08}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S08\quad Essential enhancements of site percolation in every dimension and on periodic lattices\par}
+\vspace{3pt}{\small\sffamily\color{teal}Probability and mathematical physics\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Tejasvi Singh Tomar\par}
+{\small \href{https://hexagonmath.org/2611.00465v2}{2611.00465v2}\enspace |\enspace 29 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Essential enhancements of site percolation in every dimension and on periodic lattices\par}
+\vspace{5pt}
+Every essential local enhancement, activated at any positive density, strictly lowers the site-percolation threshold on $\mathbb Z^d$ for all d>=2. The argument also reaches fourteen additional periodic lattices and honeycomb bond percolation.
+
+
+\textbf{Scope.} The $\mathbb Z^d$ proof is noncomputational, whereas many additional-lattice cases use finite checks. The word essential is a mathematical hypothesis on the enhancement.
+
+
+{\small \textbf{Evidence.} Lean checking is reported for $\mathbb Z^d$ and nine additional lattices, not every extension in the paper. Mixed human/AI text; human understanding of all parts reported.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S09}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S09\quad Lower Bounds for Self-Avoiding Walks\par}
+\vspace{3pt}{\small\sffamily\color{teal}Probability and combinatorics\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Samuel Korsky\par}
+{\small \href{https://hexagonmath.org/2611.00979v1}{2611.00979v1}\enspace |\enspace 24 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Lower Bounds for Self-Avoiding Walks\par}
+\vspace{5pt}
+A uniformly random $n$-step self-avoiding walk on the square lattice has expected endpoint distance at least $c_1n^{1/3}$ for every $n$, and at least $c_2n^{2/5}$ along infinitely many $n$, for positive absolute constants.
+
+
+\textbf{Scope.} The exponent 2/5 is a subsequence result, not an all-n bound. Neither bound gives the conjectured full scaling law.
+
+
+{\small \textbf{Evidence.} No formalization claimed. Mixed human/AI text; human understanding of all parts reported.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Further significant results / continued}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S10}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S10\quad Transitive sets and Graham's radius conjecture\par}
+\vspace{3pt}{\small\sffamily\color{teal}Euclidean Ramsey theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Dömötör Pálvölgyi\par}
+{\small \href{https://hexagonmath.org/2611.00890v1}{2611.00890v1}\enspace |\enspace 23 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Transitive sets and Graham's radius conjecture\par}
+\vspace{5pt}
+Every finite nonempty Euclidean Ramsey configuration of circumradius $\rho$ is Ramsey on sufficiently high-dimensional spheres of any prescribed radius $R>\rho$. The work also supplies an elementary proof that finite transitive Euclidean configurations are Ramsey.
+
+
+\textbf{Scope.} The strict inequality $R>\rho$ matters. The proof uses a solvable dense-block theorem and an argument from OpenAI's classification; the contributor records an earlier independent announcement for the transitive case.
+
+
+{\small \textbf{Evidence.} No formalization claimed. Primarily AI-generated; contributor explicitly says proof review is incomplete.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S11}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S11\quad A cubic variance bound for matching deficiency\par}
+\vspace{3pt}{\small\sffamily\color{teal}Combinatorics and probability\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Matěj Kripner; Václav Rozhoň; Robert Šámal; Martin Šindelář; Adrián Zámečník\par}
+{\small \href{https://hexagonmath.org/2610.00240v1}{2610.00240v1}\enspace |\enspace 14 Oct 2026\par}
+\vspace{4pt}{\footnotesize\itshape A cubic variance bound for matching deficiency\par}
+\vspace{5pt}
+For a uniformly random graph matching, let $D$ be expected deficit from maximum size and $V$ the variance of its size. Then $D\le41V+104V^2+64V^3$. Connected bipartite examples with perfect matchings show that the cubic exponent is optimal.
+
+
+\textbf{Scope.} The bound is uniform over finite graphs and concerns uniformly sampled matchings, not only maximum matchings.
+
+
+{\small \textbf{Evidence.} No formalization claimed. Bolzano project; primarily AI-generated, limited human checking explicitly acknowledged, absolute priority not certified.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S12}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S12\quad Certified upper bounds for two sum-difference exponents\par}
+\vspace{3pt}{\small\sffamily\color{teal}Additive combinatorics and information theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Tejasvi Singh Tomar\par}
+{\small \href{https://hexagonmath.org/2611.00469v1}{2611.00469v1}\enspace |\enspace 15 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Certified upper bounds for two sum-difference exponents\par}
+\vspace{5pt}
+If finite real sets $A,B$ and their restricted sumset have size at most $N$, their restricted difference set has size at most $N^{1.8273}$. The corresponding abelian-group exponent is $1.8295$. For finite integer sets, $|X-Y|\le|X+Y|^{1.4209}$; a transfer gives sum-difference constant at most $1.2962$.
+
+
+\textbf{Scope.} These are exponent improvements with links to Kakeya estimates, not a solution of the Kakeya conjecture.
+
+
+{\small \textbf{Evidence.} All four stated bounds are reported proved in Lean 4. Mixed human/AI text; human understanding of all parts reported.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Further significant results / continued}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S13}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S13\quad Euler's 1747 conjecture on sums of integers with restricted prime factors\par}
+\vspace{3pt}{\small\sffamily\color{teal}Additive number theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Will Howe; Grant Huffman; Jensen Kohlmeyer; Liam Kruer\par}
+{\small \href{https://hexagonmath.org/2611.00370v1}{2611.00370v1}\enspace |\enspace 12 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Euler's 1747 conjecture on sums of integers with restricted prime factors\par}
+\vspace{5pt}
+Every positive integer congruent to 2 modulo 4 is a sum of two positive integers all of whose prime factors are 1 modulo 4, allowing 1 as a summand.
+
+
+\textbf{Scope.} Research proof claim. The analytic threshold is $64^4$; an exact arithmetic certificate covers the 4,194,304 smaller integers in the relevant residue class.
+
+
+{\small \textbf{Evidence.} Exact finite arithmetic certificates; no complete proof-assistant formalization asserted.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S14}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S14\quad A seven-eighths zero-free half-plane for unitary Weil L-functions\par}
+\vspace{3pt}{\small\sffamily\color{teal}Analytic number theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Boyang Hu\par}
+{\small \href{https://hexagonmath.org/2610.00216v2}{2610.00216v2}\enspace |\enspace 7 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape A seven-eighths zero-free half-plane for unitary Weil L-functions\par}
+\vspace{5pt}
+Unitary Weil L-functions over every number field have no zeros in Re(s)>7/8; the rank-one result covers all unitary Hecke characters, including infinite-order characters. The specified poles are at s=1+it with orders given by norm-character multiplicities.
+
+
+\textbf{Scope.} Research proof claim with explicitly larger character scope than the finite-order quasi-RH result; not full GRH.
+
+
+{\small \textbf{Evidence.} The analytic rank-one core, Theorem 1.2, is reported formalized in Lean 4; not a claim that every application is formalized.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S15}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S15\quad Variable-headed continuations in cut-free sequent calculi for pure type systems\par}
+\vspace{3pt}{\small\sffamily\color{teal}Type theory\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Francisco R. Villatoro\par}
+{\small \href{https://hexagonmath.org/2612.00120v1}{2612.00120v1}\enspace |\enspace 1 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Variable-headed continuations in cut-free sequent calculi for pure type systems\par}
+\vspace{5pt}
+Restricting continuations to spines headed by fresh auxiliary variables preserves every cut-free typing judgment in arbitrary pure type systems, including multivalued axiom and product specifications, without assuming global normalization.
+
+
+\textbf{Scope.} Decidability transfers only under the earlier type-membership procedure's hypotheses. The structural equivalence itself is broader.
+
+
+{\small \textbf{Evidence.} The record reports two Lean developments, including a direct derivation-tree formalization whose 19 modules were independently checked with leanchecker; these checks were not replayed here.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Further significant results / continued}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S16}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S16\quad Counting standard increasing tableaux\par}
+\vspace{3pt}{\small\sffamily\color{teal}Counting complexity and algebraic combinatorics\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Igor Pak\par}
+{\small \href{https://hexagonmath.org/2612.00195v2}{2612.00195v2}\enspace |\enspace 2 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Counting standard increasing tableaux\par}
+\vspace{5pt}
+Counts standard increasing tableaux of a Young diagram in polynomial time, with refinement by largest entry. The paper presents the result as a counterexample to a conjectured intractability claim for this family of combinatorial counting problems.
+
+
+\textbf{Scope.} The statement concerns standard increasing tableaux, not every tableau-counting problem.
+
+
+{\small \textbf{Evidence.} Contributor reports no mathematical contribution and no claim of credit, with some human understanding. No formalization listed.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S17}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S17\quad Counting reduced decompositions is \#P-complete\par}
+\vspace{3pt}{\small\sffamily\color{teal}Counting complexity and algebraic combinatorics\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Igor Pak\par}
+{\small \href{https://hexagonmath.org/2612.00176v1}{2612.00176v1}\enspace |\enspace 2 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Counting reduced decompositions is $\#\mathsf{P}$-complete\par}
+\vspace{5pt}
+Counting reduced words of a permutation is $\#\mathsf P$-complete under deterministic polynomial-time Turing reductions, even when the permutation avoids the pattern $4321$. The restriction shows that a highly structured permutation class already carries the stated counting hardness.
+
+
+\textbf{Scope.} The reduction notion is Turing reduction; no parsimonious-completeness claim is made here.
+
+
+{\small \textbf{Evidence.} Contributor explicitly states no effort was made to check validity; human understanding: no parts. No formalization listed.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S18}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S18\quad Cohomological k-Consistency Decides Coset CSPs over All Finite Solvable Groups\par}
+\vspace{3pt}{\small\sffamily\color{teal}Constraint satisfaction and finite groups\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Dave Goel\par}
+{\small \href{https://hexagonmath.org/2612.00186v1}{2612.00186v1}\enspace |\enspace 2 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Cohomological k-Consistency Decides Coset CSPs over All Finite Solvable Groups\par}
+\vspace{5pt}
+For every fixed finite family of finite solvable groups and fixed constraint arity $r$, there is a fixed $k$ for which cohomological $k$-consistency decides all corresponding $r$-ary coset constraint-satisfaction problems. Both the group family and arity are fixed before choosing the algorithm.
+
+
+\textbf{Scope.} Does not establish completeness for all finite groups or all tractable constraint languages.
+
+
+{\small \textbf{Evidence.} Human understanding: some parts. No formalization listed.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Further significant results / continued}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S19}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S19\quad Elliptic Lehmer Bounds over Global Fields\par}
+\vspace{3pt}{\small\sffamily\color{teal}Arithmetic geometry\enspace /\enspace PARTIAL CASE\par}
+\vspace{3pt}{\small Jit Wu Yap\par}
+{\small \href{https://hexagonmath.org/2611.00887v1}{2611.00887v1}\enspace |\enspace 23 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Elliptic Lehmer Bounds over Global Fields\par}
+\vspace{5pt}
+Claims Dobrowolski-type lower bounds for canonical heights on elliptic curves over the rationals, and over number fields admitting a good supersingular prime. It also claims an elliptic-Lehmer analogue over positive-characteristic function fields and relative variants.
+
+
+\textbf{Scope.} The number-field assertion retains the stated reduction hypothesis and is not a general solution of elliptic Lehmer.
+
+
+{\small \textbf{Evidence.} The contributor understands the strategy but explicitly has not thoroughly checked technical details. No formalization is reported.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S20}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S20\quad Vanishing group Lehmer gaps\par}
+\vspace{3pt}{\small\sffamily\color{teal}Operator algebras and dynamical systems\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Sihan Chen\par}
+{\small \href{https://hexagonmath.org/2611.01382v1}{2611.01382v1}\enspace |\enspace 29 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Vanishing group Lehmer gaps\par}
+\vspace{5pt}
+For every prime, constructs a single three-generated torsion-free residually-prime solvable group admitting connected principal actions with positive entropies tending to zero. The construction also gives four group-Lehmer constants equal to one for several named groups.
+
+
+\textbf{Scope.} The group and action classes are specified; this is a group-Lehmer result, distinct from the classical algebraic-number Lehmer conjecture.
+
+
+{\small \textbf{Evidence.} The contributor reports human review of the main argument; simplification and attribution remain unfinished.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{S21}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont S21\quad Universal computation with fifteen tag symbols\par}
+\vspace{3pt}{\small\sffamily\color{teal}Computability and rewriting systems\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Trevor Cappallo\par}
+{\small \href{https://hexagonmath.org/2612.00127v2}{2612.00127v2}\enspace |\enspace 1 Dec 2026\par}
+\vspace{4pt}{\footnotesize\itshape Universal function evaluation by a 15-symbol 2-tag system\par}
+\vspace{5pt}
+Fifteen fixed productions in a deletion-two tag system encode arbitrary programs and inputs. A fixed decoder returns a terminating computation's result before cleanup; divergent runs never produce a decoded result.
+
+
+\textbf{Scope.} The local rewrite/readout identities are formalized; the global simulation and cleanup argument are proved in the paper.
+
+
+{\small \textbf{Evidence.} Partial Lean development and an executable compiler are linked; no replay was performed here.
+
+}
+\end{minipage}
+\vfill
+
+\sectiontitle{Context and qualified work}{Reading guides, a conditional construction, and a completion claim with acknowledged unfinished details}
+\begin{minipage}{\linewidth}
+\phantomsection\label{R01}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont R01\quad A written reconstruction of RH\par}
+\vspace{3pt}{\small\sffamily\color{teal}Analytic number theory\enspace /\enspace EXPOSITION\par}
+\vspace{3pt}{\small Baiying Liu\par}
+{\small \href{https://hexagonmath.org/2611.01134v1}{2611.01134v1}\enspace |\enspace 27 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape On a complete written proof of the Riemann Hypothesis\par}
+\vspace{5pt}
+A 604-page written reconstruction of the Alpöge argument in Sernau's shortened organization, presenting RH through results from the literature without invoking the Lean formalization.
+
+
+\textbf{Scope.} A reconstruction, not a separate discovery of RH. Version history gives November 27 while the record header gives November 28.
+
+
+{\small \textbf{Evidence.} The manuscript claims a complete written account; this catalog did not audit its argument.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{R02}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont R02\quad Context for Hodge, Tate and standard conjectures\par}
+\vspace{3pt}{\small\sffamily\color{teal}Arithmetic geometry\enspace /\enspace EXPOSITION\par}
+\vspace{3pt}{\small James Milne\par}
+{\small \href{https://hexagonmath.org/2611.00244v2}{2611.00244v2}\enspace |\enspace 27 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape On the Hodge, Tate, and standard conjectures for abelian varieties\par}
+\vspace{5pt}
+An eleven-page human-written report placing the OpenAI rationality and CM-Hodge preprints in the context of Hodge, Tate and standard conjectures.
+
+
+\textbf{Scope.} Contextual exposition, not another independent proof or discovery.
+
+
+{\small \textbf{Evidence.} The contributor describes the text as entirely human-written; the catalog does not infer proof certification from that declaration.
+
+}
+\end{minipage}
+\vfill\vspace{10pt}\hrule height 0.3pt\vspace{10pt}
+\begin{minipage}{\linewidth}
+\phantomsection\label{R03}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont R03\quad Logarithmic Kazhdan--Lusztig: qualified completion claim\par}
+\vspace{3pt}{\small\sffamily\color{teal}Quantum algebra\enspace /\enspace RESEARCH\par}
+\vspace{3pt}{\small Andrew Riesen; Simon Lentner\par}
+{\small \href{https://hexagonmath.org/2610.00253v2}{2610.00253v2}\enspace |\enspace 27 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape Concluding the logarithmic Kazhdan--Lusztig conjecture\par}
+\vspace{5pt}
+Claims a ribbon-category realization of the logarithmic Kazhdan--Lusztig correspondence for Feigin--Tipunin vertex algebras in all finite Lie types, completing a categorical reconstruction through two additional vertex-algebra ingredients.
+
+
+\textbf{Scope.} Explicit incompleteness qualification: the provenance says a few technical lemmas still need their details worked out and verified. Retain this qualification despite the completion language of the abstract.
+
+
+{\small \textbf{Evidence.} No complete formalization is asserted. The catalog treats this as a qualified completion claim.
+
+}
+\end{minipage}
+\vfill
+\clearpage\sectionbar{Context and qualified work / continued}
+\begin{minipage}{\linewidth}
+\phantomsection\label{R04}
+{\sffamily\bfseries\color{ink}\fontsize{11}{15}\selectfont R04\quad Yang--Mills construction and its mass-gap boundary\par}
+\vspace{3pt}{\small\sffamily\color{teal}Mathematical physics\enspace /\enspace CONDITIONAL\par}
+\vspace{3pt}{\small Zeng Chunping\par}
+{\small \href{https://hexagonmath.org/2611.00492v1}{2611.00492v1}\enspace |\enspace 15 Nov 2026\par}
+\vspace{4pt}{\footnotesize\itshape From Four-Dimensional Wilson Lattice Gauge Theory to Quantum Yang--Mills Theory: Construction with Proofs from Certified Assumptions, and the Record of Its Independent Validation\par}
+\vspace{5pt}
+Reconstructs a continuum quantum Yang--Mills theory from a stated package of sixteen analytic and renormalization inputs, and compiles the reported validation of the underlying Lean development.
+
+
+\textbf{Scope.} The inputs do not imply a positive mass gap. A separate uniform exponential clustering rate is required; uniqueness of the infinite-volume limit is also outside the conclusion.
+
+
+{\small \textbf{Evidence.} Source-reported kernel and Comparator checks; this catalog did not independently repeat the validation.
+
+}
+\end{minipage}
+\vfill
+
+\sectiontitle{Dependencies and scope}{How the headline families fit together}
+\textbf{A reading map, not a proof graph.} The table records the dependencies that
+the selected sources identify. An arrow means that an input or method is used; it
+does not assert a reduction in both directions or independent verification of the input.
+
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}}
+\toprule
+\textbf{Upstream input} & \textbf{Downstream profiles} & \textbf{Interpretation}\\\midrule
+Subexponential counting and tensor contraction & \hyperref[C01]{C01}; factoring \hyperref[C06]{C06}, prime computations \hyperref[C05]{C05}, time--space simulation \hyperref[C03]{C03} & Some applications use Anthropic's Hexagon work; others use OpenAI's external quantitative engine or reprove needed portions.\\
+Permanent circuit lower bounds & \hyperref[C02]{C02} to deterministic Exact Matching \hyperref[C08]{C08} & The latter invokes hardness--randomness tradeoffs and takes the recent lower bounds as inputs.\\
+External Euclidean tensor-price theorem & Composition \hyperref[C10]{C10}, noncommutative circuits \hyperref[C09]{C09}, stabilizer rank \hyperref[C11]{C11}, linear circuits \hyperref[C16]{C16} & This external paper is not counted as a separate Hexagon deposit here. The composition law additionally needs an integral crossing lemma.\\
+Dedekind quasi-RH & \hyperref[N03]{N03} to primitive roots \hyperref[N07]{N07} and totally-real ERH \hyperref[N02]{N02} & The zero-free field scope and the cited arithmetic inputs must travel with the application.\\
+Alpöge's external RH/GRH proof & Reading route \hyperref[N01]{N01}, extension \hyperref[N02]{N02}, Goldbach exceptional sets \hyperref[N18]{N18} & A reading guide is credited separately from the underlying discovery. Goldbach uses GRH as an imported theorem.\\
+HRV and local--global representation theory & \hyperref[N14]{N14} to \hyperref[N15]{N15}; related \hyperref[N10]{N10}--\hyperref[N13]{N13} & Related conjecture names refer to different families and different strengths. They are not interchangeable.\\
+Recent bond-percolation inputs & Site nonuniqueness \hyperref[A11]{A11} & Three explicitly unrefereed inputs remain part of the stated proof route.\\
+\bottomrule
+\end{longtable}
+
+\textbf{Imported results and conditional statements.} A research theorem may use
+published theorems without becoming a conjectural conditional result. Nevertheless,
+when a Lean theorem leaves those inputs as hypotheses, its formal coverage is a
+deduction from those inputs. Explicitly assumed new theorems and unfinished inputs
+receive stronger qualifications in the relevant profiles. This distinction is essential
+for using the catalog as a research dependency list.
+
+\sectiontitle{Scope distinctions that matter}{A compact guide to reading the strongest claims accurately}
+\begin{enumerate}
+\item \textbf{Arithmetic versus Boolean complexity.} \hyperref[C02]{VP $\ne$ VNP}
+concerns arithmetic circuits. \hyperref[C01]{Subexponential 3-SAT} concerns a runtime
+scale between polynomial and full exponential time. Neither statement alone settles
+Boolean P versus NP.
+\item \textbf{Input length versus numerical magnitude.} A runtime $N^{o(1)}$ in
+\hyperref[C05]{prime computation} or \hyperref[C06]{factoring} is subexponential in
+the bit length $b=\lceil\log_2 N\rceil$; it is not a claim of time polynomial in $b$.
+The \hyperref[C07]{min-plus theorem} uses an explicitly specified exact-real model.
+\item \textbf{Exact versus approximate quantum representations.} The exponential
+\hyperref[C11]{stabilizer-rank bound} concerns exact decompositions. Approximate rank
+and unrestricted classical simulation need their own arguments.
+\item \textbf{Families of $L$-functions.} \hyperref[N01]{Dirichlet GRH},
+\hyperref[N02]{totally-real/CM ERH}, and the all-number-fields
+\hyperref[N03]{quasi-RH half-plane} have different scopes and different zero-free
+boundaries. They should not be merged into a claim covering every $L$-function.
+\item \textbf{Special classes of geometric conjectures.} The selected Hodge result
+is for \hyperref[N04]{CM abelian varieties}; the unlikely-intersections result is
+for \hyperref[N08]{algebraic tori}; the Christol result concerns a
+\hyperref[N16]{specified hypergeometric class}. These restrictions are part of the statements.
+\item \textbf{Which fluid equation, and which initial data?}
+\hyperref[A01]{Unforced Navier--Stokes nonuniqueness} starts with rough data;
+\hyperref[A02]{post-blowup branching} uses forcing; \hyperref[A03]{Boussinesq blowup}
+concerns a different inviscid system. Their scopes cannot be substituted for one another.
+\item \textbf{Asymptotic, partial, and endpoint assertions.}
+\hyperref[A07]{Smale's constant} is a supremum approached with growing degree.
+\hyperref[A10]{Ultimate Matching} includes a positive finite-exponent theorem and
+negative endpoint results. \hyperref[N18]{Goldbach exceptional bounds} permit a sparse
+exceptional set.
+\item \textbf{Proof status belongs to the exact statement.} The
+\hyperref[C08]{Exact Matching} runtime analysis lies outside its reported formal
+coverage; \hyperref[A12]{Wills} retains literature and computational hypotheses;
+the qualified logarithmic Kazhdan--Lusztig entry explicitly acknowledges unfinished
+technical details. These descriptions are more informative than a single verified/unverified label.
+\end{enumerate}
+
+
+\sectiontitle{Complete catalog index}{Click a profile code to navigate within this PDF, or a Hexagon identifier to open the source}
+\small\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}}
+\toprule\textbf{Code} & \textbf{Subject / short title} & \textbf{Source} & \textbf{Date}\\\midrule\endfirsthead
+\toprule\textbf{Code} & \textbf{Subject / short title} & \textbf{Source} & \textbf{Date}\\\midrule\endhead
+\bottomrule\endfoot
+\hyperref[N01]{N01} & RH and Dirichlet GRH: the Alpöge proof & \href{https://hexagonmath.org/2611.00799v2}{2611.00799v2} & 2026-11-25\\
+\hyperref[N02]{N02} & ERH for totally real and CM fields & \href{https://hexagonmath.org/2611.01389v1}{2611.01389v1} & 2026-11-29\\
+\hyperref[N03]{N03} & A uniform Dedekind zero-free half-plane & \href{https://hexagonmath.org/2610.00200v2}{2610.00200v2} & 2026-10-14\\
+\hyperref[N04]{N04} & The Hodge conjecture for CM abelian varieties & \href{https://hexagonmath.org/2610.00259v2}{2610.00259v2} & 2026-10-18\\
+\hyperref[N05]{N05} & Milne's rationality conjecture & \href{https://hexagonmath.org/2610.00226v1}{2610.00226v1} & 2026-10-13\\
+\hyperref[N06]{N06} & Diophantine integers in every totally real field & \href{https://hexagonmath.org/2612.00096v1}{2612.00096v1} & 2026-12-01\\
+\hyperref[N07]{N07} & Positive-density primitive roots for every base & \href{https://hexagonmath.org/2610.00228v1}{2610.00228v1} & 2026-10-14\\
+\hyperref[N08]{N08} & Zilber--Pink for algebraic tori & \href{https://hexagonmath.org/2611.01093v1}{2611.01093v1} & 2026-11-26\\
+\hyperref[N09]{N09} & Realizing function-field Langlands parameters & \href{https://hexagonmath.org/2611.00398v1}{2611.00398v1} & 2026-11-12\\
+\hyperref[N10]{N10} & The Galois--McKay conjecture & \href{https://hexagonmath.org/2611.00967v2}{2611.00967v2} & 2026-12-02\\
+\hyperref[N11]{N11} & The Alperin--McKay--Navarro conjecture & \href{https://hexagonmath.org/2611.01473v1}{2611.01473v1} & 2026-12-01\\
+\hyperref[N12]{N12} & Broué's conjecture for 2-blocks & \href{https://hexagonmath.org/2611.00288v3}{2611.00288v3} & 2026-11-14\\
+\hyperref[N13]{N13} & Brauer's character bound at the prime two & \href{https://hexagonmath.org/2611.00426v2}{2611.00426v2} & 2026-11-17\\
+\hyperref[N14]{N14} & Mixed Hodge polynomials: the HRV conjecture & \href{https://hexagonmath.org/2611.00427v3}{2611.00427v3} & 2026-12-02\\
+\hyperref[N15]{N15} & Generic character varieties: the HLRV conjecture & \href{https://hexagonmath.org/2611.00441v3}{2611.00441v3} & 2026-11-29\\
+\hyperref[N16]{N16} & Christol's conjecture for height-two series & \href{https://hexagonmath.org/2611.00628v2}{2611.00628v2} & 2026-11-23\\
+\hyperref[N17]{N17} & From Mumford--Tate to Ogus & \href{https://hexagonmath.org/2612.00182v1}{2612.00182v1} & 2026-12-02\\
+\hyperref[N18]{N18} & A small exceptional set for binary Goldbach & \href{https://hexagonmath.org/2611.01394v1}{2611.01394v1} & 2026-12-01\\
+\hyperref[N19]{N19} & An endomorphism criterion for finite representation type & \href{https://hexagonmath.org/2612.00224v1}{2612.00224v1} & 2026-12-02\\
+\hyperref[C01]{C01} & Subexponential 3-SAT and the ETH refutation & \href{https://hexagonmath.org/2610.00577v1}{2610.00577v1} & 2026-10-27\\
+\hyperref[C02]{C02} & $\mathsf{VP}\ne\mathsf{VNP}$ over every field & \href{https://hexagonmath.org/2611.00954v1}{2611.00954v1} & 2026-11-23\\
+\hyperref[C03]{C03} & Separating nondeterministic time from deterministic space & \href{https://hexagonmath.org/2612.00221v1}{2612.00221v1} & 2026-12-02\\
+\hyperref[C04]{C04} & Polynomial-cost quantum conditional disclosure & \href{https://hexagonmath.org/2612.00223v1}{2612.00223v1} & 2026-12-02\\
+\hyperref[C05]{C05} & Subpolynomial prime counting and prime finding & \href{https://hexagonmath.org/2612.00123v1}{2612.00123v1} & 2026-12-01\\
+\hyperref[C06]{C06} & Deterministic subexponential integer factorization & \href{https://hexagonmath.org/2610.00600v1}{2610.00600v1} & 2026-10-28\\
+\hyperref[C07]{C07} & Truly subcubic deterministic min-plus multiplication & \href{https://hexagonmath.org/2611.01425v1}{2611.01425v1} & 2026-11-30\\
+\hyperref[C08]{C08} & Deterministic subexponential Exact Matching & \href{https://hexagonmath.org/2611.01193v3}{2611.01193v3} & 2026-12-02\\
+\hyperref[C09]{C09} & Sharp noncommutative permanent and determinant bounds & \href{https://hexagonmath.org/2611.00994v2}{2611.00994v2} & 2026-11-26\\
+\hyperref[C10]{C10} & Euclidean exponents for multiquadratic composition & \href{https://hexagonmath.org/2611.01066v1}{2611.01066v1} & 2026-11-25\\
+\hyperref[C11]{C11} & Exponential exact stabilizer rank & \href{https://hexagonmath.org/2611.01073v1}{2611.01073v1} & 2026-11-25\\
+\hyperref[C12]{C12} & Perfect quantum XOR games with tiny classical bias & \href{https://hexagonmath.org/2612.00042v1}{2612.00042v1} & 2026-12-01\\
+\hyperref[C13]{C13} & Proper compression for every VC class & \href{https://hexagonmath.org/2612.00060v1}{2612.00060v1} & 2026-12-01\\
+\hyperref[C14]{C14} & Sharp sign-rank of Sylvester Hadamard matrices & \href{https://hexagonmath.org/2612.00218v1}{2612.00218v1} & 2026-12-02\\
+\hyperref[C15]{C15} & Strong normalization of arbitrary K-extensions & \href{https://hexagonmath.org/2612.00215v1}{2612.00215v1} & 2026-12-02\\
+\hyperref[C16]{C16} & Modular and linear circuit lower bounds & \href{https://hexagonmath.org/2612.00225v1}{2612.00225v1} & 2026-12-02\\
+\hyperref[C17]{C17} & Strong counting hardness with unary inputs & \href{https://hexagonmath.org/2611.01117v1}{2611.01117v1} & 2026-11-26\\
+\hyperref[C18]{C18} & Undecidability of quiver mutation equivalence & \href{https://hexagonmath.org/2611.00158v2}{2611.00158v2} & 2026-11-16\\
+\hyperref[A01]{A01} & Unforced Navier--Stokes nonuniqueness & \href{https://hexagonmath.org/2611.00143v1}{2611.00143v1} & 2026-11-06\\
+\hyperref[A02]{A02} & Nonunique continuation after forced Navier--Stokes blowup & \href{https://hexagonmath.org/2611.01302v1}{2611.01302v1} & 2026-11-28\\
+\hyperref[A03]{A03} & Smooth-data blowup for inviscid Boussinesq & \href{https://hexagonmath.org/2611.00792v1}{2611.00792v1} & 2026-11-21\\
+\hyperref[A04]{A04} & The relative bicentralizer conjecture & \href{https://hexagonmath.org/2610.00134v3}{2610.00134v3} & 2026-11-05\\
+\hyperref[A05]{A05} & Joint spectral measures and Hanner inequalities & \href{https://hexagonmath.org/2611.01228v1}{2611.01228v1} & 2026-11-27\\
+\hyperref[A06]{A06} & Cowling's conjecture for almost connected groups & \href{https://hexagonmath.org/2610.00628v2}{2610.00628v2} & 2026-10-30\\
+\hyperref[A07]{A07} & Smale's universal mean-value constant is four & \href{https://hexagonmath.org/2611.00282v3}{2611.00282v3} & 2026-11-25\\
+\hyperref[A08]{A08} & Matsaev fails at every non-Hilbert exponent & \href{https://hexagonmath.org/2611.00547v1}{2611.00547v1} & 2026-11-17\\
+\hyperref[A09]{A09} & A unified account of the Reinhardt conjecture & \href{https://hexagonmath.org/2611.01057v1}{2611.01057v1} & 2026-11-25\\
+\hyperref[A10]{A10} & Talagrand's Ultimate Matching problem & \href{https://hexagonmath.org/2611.00294v1}{2611.00294v1} & 2026-11-10\\
+\hyperref[A11]{A11} & Site-percolation nonuniqueness on nonamenable graphs & \href{https://hexagonmath.org/2611.00251v1}{2611.00251v1} & 2026-11-09\\
+\hyperref[A12]{A12} & The exact dimension threshold for Wills' conjecture & \href{https://hexagonmath.org/2611.00540v1}{2611.00540v1} & 2026-11-16\\
+\hyperref[A13]{A13} & An ellipse characterization through chord dynamics & \href{https://hexagonmath.org/2611.01481v2}{2611.01481v2} & 2026-12-01\\
+\hyperref[S01]{S01} & Density of blow-up data and regularity at the blow-up time for the three-dimensional Euler equations & \href{https://hexagonmath.org/2611.00769v2}{2611.00769v2} & 2026-11-25\\
+\hyperref[S02]{S02} & The asymptotic dual Smale constant equals 1 & \href{https://hexagonmath.org/2611.01386v1}{2611.01386v1} & 2026-11-29\\
+\hyperref[S03]{S03} & The Double Midset Conjecture for Metric Continua & \href{https://hexagonmath.org/2611.00899v1}{2611.00899v1} & 2026-11-23\\
+\hyperref[S04]{S04} & The torus with asymptotically the fewest simple closed geodesics & \href{https://hexagonmath.org/2610.00159v1}{2610.00159v1} & 2026-10-08\\
+\hyperref[S05]{S05} & Orbit closures of scalene rational triangles: every denominator & \href{https://hexagonmath.org/2611.01028v3}{2611.01028v3} & 2026-11-29\\
+\hyperref[S06]{S06} & Obstructions to convex-body volume equipartition & \href{https://hexagonmath.org/2611.00588v1}{2611.00588v1} & 2026-11-18\\
+\hyperref[S07]{S07} & Energy minimization for five points on the sphere & \href{https://hexagonmath.org/2612.00111v1}{2612.00111v1} & 2026-12-01\\
+\hyperref[S08]{S08} & Essential enhancements of site percolation in every dimension and on periodic lattices & \href{https://hexagonmath.org/2611.00465v2}{2611.00465v2} & 2026-11-29\\
+\hyperref[S09]{S09} & Lower Bounds for Self-Avoiding Walks & \href{https://hexagonmath.org/2611.00979v1}{2611.00979v1} & 2026-11-24\\
+\hyperref[S10]{S10} & Transitive sets and Graham's radius conjecture & \href{https://hexagonmath.org/2611.00890v1}{2611.00890v1} & 2026-11-23\\
+\hyperref[S11]{S11} & A cubic variance bound for matching deficiency & \href{https://hexagonmath.org/2610.00240v1}{2610.00240v1} & 2026-10-14\\
+\hyperref[S12]{S12} & Certified upper bounds for two sum-difference exponents & \href{https://hexagonmath.org/2611.00469v1}{2611.00469v1} & 2026-11-15\\
+\hyperref[S13]{S13} & Euler's 1747 conjecture on sums of integers with restricted prime factors & \href{https://hexagonmath.org/2611.00370v1}{2611.00370v1} & 2026-11-12\\
+\hyperref[S14]{S14} & A seven-eighths zero-free half-plane for unitary Weil L-functions & \href{https://hexagonmath.org/2610.00216v2}{2610.00216v2} & 2026-11-07\\
+\hyperref[S15]{S15} & Variable-headed continuations in cut-free sequent calculi for pure type systems & \href{https://hexagonmath.org/2612.00120v1}{2612.00120v1} & 2026-12-01\\
+\hyperref[S16]{S16} & Counting standard increasing tableaux & \href{https://hexagonmath.org/2612.00195v2}{2612.00195v2} & 2026-12-02\\
+\hyperref[S17]{S17} & Counting reduced decompositions is \#P-complete & \href{https://hexagonmath.org/2612.00176v1}{2612.00176v1} & 2026-12-02\\
+\hyperref[S18]{S18} & Cohomological k-Consistency Decides Coset CSPs over All Finite Solvable Groups & \href{https://hexagonmath.org/2612.00186v1}{2612.00186v1} & 2026-12-02\\
+\hyperref[S19]{S19} & Elliptic Lehmer Bounds over Global Fields & \href{https://hexagonmath.org/2611.00887v1}{2611.00887v1} & 2026-11-23\\
+\hyperref[S20]{S20} & Vanishing group Lehmer gaps & \href{https://hexagonmath.org/2611.01382v1}{2611.01382v1} & 2026-11-29\\
+\hyperref[S21]{S21} & Universal computation with fifteen tag symbols & \href{https://hexagonmath.org/2612.00127v2}{2612.00127v2} & 2026-12-01\\
+\hyperref[R01]{R01} & A written reconstruction of RH & \href{https://hexagonmath.org/2611.01134v1}{2611.01134v1} & 2026-11-27\\
+\hyperref[R02]{R02} & Context for Hodge, Tate and standard conjectures & \href{https://hexagonmath.org/2611.00244v2}{2611.00244v2} & 2026-11-27\\
+\hyperref[R03]{R03} & Logarithmic Kazhdan--Lusztig: qualified completion claim & \href{https://hexagonmath.org/2610.00253v2}{2610.00253v2} & 2026-11-27\\
+\hyperref[R04]{R04} & Yang--Mills construction and its mass-gap boundary & \href{https://hexagonmath.org/2611.00492v1}{2611.00492v1} & 2026-11-15\\
+\end{longtable}\normalsize
+\textbf{Related records are included in the data and bibliography.} The quantitative factoring update and the alternative rational Diophantine proof are linked within their main profiles. The JSON and CSV preserve statements, scope notes, and evidence separately; the BibTeX file records every cataloged source, including these companions.
+\vspace{8pt}\textbf{Snapshot policy.} New postings and revised versions can change this selection after 2 December 2026. Stable version URLs identify what this catalog describes. The authors\textquotesingle own manuscripts and formalization repositories remain the places to examine proofs and subsequent corrections.
+
+\end{document}

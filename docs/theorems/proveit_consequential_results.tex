@@ -1,0 +1,1840 @@
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=21mm,headheight=15pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}[Scale=0.97]
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.78]
+\usepackage{amsmath,amssymb,mathtools,microtype}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{xcolor,enumitem,needspace,fancyhdr,titlesec}
+\usepackage{xurl,hyperref,bookmark}
+\definecolor{Navy}{HTML}{17374A}
+\definecolor{Teal}{HTML}{006F79}
+\definecolor{Muted}{HTML}{4A5D67}
+\definecolor{Light}{HTML}{EEF4F5}
+\hypersetup{colorlinks=true,linkcolor=Teal,urlcolor=Teal,citecolor=Teal,
+ pdftitle={Most consequential results in the ProveIt research packages},
+ pdfauthor={Research synthesis of VladimirReshetnikov/ProveIt},
+ pdfsubject={40 selected result families; web excluded; 2 December 2026}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\setcounter{tocdepth}{1}
+\setlist[itemize]{leftmargin=*,itemsep=3pt,topsep=4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{Muted}PROVEIT / RESEARCH-PACKAGE SELECTION}
+\fancyhead[R]{\sffamily\footnotesize\color{Muted}2 DECEMBER 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{Muted}40 result families \(\,\cdot\,\) Immutable source links}
+\fancyfoot[R]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\Large\sffamily\bfseries\color{Navy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{Navy}}{\thesubsection}{0.7em}{}
+\newcommand{\profile}[3]{%
+ \Needspace{12\baselineskip}\subsection*{\raggedright #1\quad #2}
+ \phantomsection\label{result:#1}\pdfbookmark[2]{#1 #2}{entry-#1}
+ {\sffamily\small\color{Muted}#3}\par\smallskip}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}\thispagestyle{empty}
+{\sffamily\large\color{Teal}PROVEIT / PRIORITIZED RESEARCH CATALOG}\par
+\vspace{15mm}
+{\sffamily\bfseries\fontsize{29}{35}\selectfont\color{Navy}
+Most consequential results\\[3pt]
+in the ProveIt\\[3pt]
+research packages}\par
+\vspace{9mm}
+{\sffamily\Large A guide to 40 selected result families}\par
+\vspace{7mm}
+{\large Scope: \texttt{docs/theorems}, excluding results cataloged in
+\texttt{web}}\par
+\vspace{11mm}
+\colorbox{Light}{\parbox{0.94\linewidth}{\vspace{4mm}
+\begin{tabularx}{\linewidth}{XXX}
+\sffamily\bfseries\LARGE 205 & \sffamily\bfseries\LARGE 1,546 & \sffamily\bfseries\LARGE 40\\[4pt]
+Research packages & Cataloged statements & Selected result families
+\end{tabularx}\vspace{4mm}}}\par
+\vspace{11mm}
+An editorial assessment of mathematical reach, strength of conclusions,
+and usefulness for further research. Each profile gives the result, its
+consequences, its essential hypotheses, and direct links to the source
+theorems. Related refinements are grouped.\par
+\vspace{6mm}
+\textbf{Reading convention.} These are results asserted and proved in the
+cited research manuscripts. The selection preserves their imported
+assumptions. It is a statement-and-scope review, rather than an independent
+verification of the proofs.
+\vfill
+{\sffamily\large Repository: VladimirReshetnikov/ProveIt}\par
+{\sffamily 2 December 2026}\par\medskip
+{\small Repository snapshot:
+\texttt{e02689573120d7813977bf5340083e43ad3a3af8}}\par
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\clearpage
+\section{Executive assessment}
+The most consequential package contributions fall into four connected
+programs: making algebraic and combinatorial computation faster or more
+precisely measurable; retaining arithmetic universality despite strong
+geometric regularity; determining exact tensor and statistical laws; and
+locating noncomputability inside otherwise well-controlled dynamical and
+physical systems.
+
+\textbf{Part A is my recommended first reading order.} Its twelve entries
+prioritize broad reusable tools, substantial conjectural consequences,
+sharp classifications, and phenomena with consequences across several
+subjects. Part B contains twenty-eight further major results, arranged
+mainly by topic. These tiers are editorial judgments about the stated
+mathematics; they are not numerical scores or assessments of proof reliability.
+
+The profiles distinguish exact computation from approximation, rational
+solutions from real ones, and geometric regularity from arithmetic
+tractability. Each conclusion retains the conditions under which its
+source proves it.
+
+\subsection*{Scope and evidence}
+
+The \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/README.md}{catalog README} describes 205 delivered research packages across
+14 subject categories, with 1,546 theorem, proposition, and corollary
+statements. It classifies 1,479 as having proofs in their papers, five as
+cited without a proof there, and 62 as imported inputs. Our inventory
+reproduces the package and statement totals from the \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/RESULTS.md}{complete statement index}.
+These counts include related statements and repeated consequences, so they
+are not counts of independent discoveries.
+
+The repository expressly says that ProveIt has not yet checked or
+formalized these packages. In this report, a supplied proof, a finite
+verification script, and a machine-checked main theorem are distinct kinds
+of evidence. The review screened the statements of every package, inspected
+the principal sources and scope notes for the candidates, and checked
+the selected summaries against their hypotheses. It did not perform an
+independent proof audit, run the packages' formal developments, or establish
+external acceptance or historical priority.
+
+\subsection*{How the web exclusion is applied}
+Only results developed or applied in the research packages are selected.
+Foundational statements imported from the \texttt{web} collection are
+recorded solely as hypotheses. Thus the list does not separately rank the
+imported matrix-multiplication exponent, satisfiability speedup, rational
+Hilbert-tenth theorem, single-fold Diophantine representation theorem,
+Tate/Hodge inputs, low-corank BSD input, or Euclidean tensor-price theorem.
+The selected entries concern the additional package-level conclusions.
+
+A package contribution can be an important application of an established
+conditional argument. Where that is the source's own description---for
+example the Kahn implications for motives of abelian type---the profile
+retains that attribution. Importance of a consequence and novelty of a
+proof method are separate questions.
+
+\subsection*{Selection rules}
+\begin{itemize}
+\item Prefer a reusable theorem, full tradeoff, exact threshold, or broad
+structural classification over a narrower numerical example.
+\item Preserve fields, dimensions, promises, representations and probability
+guarantees. Distinguish arithmetic gates, bit operations, oracle queries
+and sample size.
+\item Group successive normal forms and overlapping refinements; a new
+directory does not by itself create a new result family.
+\end{itemize}
+\clearpage
+\section{The selection at a glance}
+Each identifier and page number links to the full profile. The titles are
+short navigation labels; the hypotheses appear in the profiles.
+
+\subsection*{First reading: twelve priorities}
+
+\small\setlength{\tabcolsep}{4pt}\begin{longtable}{@{}L{10mm}L{108mm}L{31mm}r@{}}\toprule ID & Selected result & Area & Page\\\midrule\endfirsthead\toprule ID & Selected result & Area & Page\\\midrule\endhead\bottomrule\endfoot
+
+\hyperref[result:A01]{A01} & Derandomization of polynomial tests and rigidity & Algorithms and algebraic complexity & \pageref{result:A01}\\
+
+\hyperref[result:A02]{A02} & Cycles, higher K-theory, and abelian-type motives & Algebraic geometry & \pageref{result:A02}\\
+
+\hyperref[result:A03]{A03} & Undecidable arithmetic on smooth near-spheres & Arithmetic geometry and computability & \pageref{result:A03}\\
+
+\hyperref[result:A04]{A04} & Gapped thermal universality and Hagedorn thresholds & Mathematical physics and computability & \pageref{result:A04}\\
+
+\hyperref[result:A05]{A05} & Square-root overhead for product transforms & Arithmetic circuit complexity & \pageref{result:A05}\\
+
+\hyperref[result:A06]{A06} & Optimal integer Gaussian recovery & Probability, statistics and causal inference & \pageref{result:A06}\\
+
+\hyperref[result:A07]{A07} & Three-player equilibrium and four-stage optimization thresholds & Game theory and computability & \pageref{result:A07}\\
+
+\hyperref[result:A08]{A08} & Exact matrix-multiplication sum formula & Algebraic complexity & \pageref{result:A08}\\
+
+\hyperref[result:A09]{A09} & Elliptic-rank classification and polynomial-time census & Arithmetic geometry and algorithms & \pageref{result:A09}\\
+
+\hyperref[result:A10]{A10} & Superlinear exact quantum-gate lower bounds & Quantum and Boolean complexity & \pageref{result:A10}\\
+
+\hyperref[result:A11]{A11} & Tensor order beyond every proper grouping & Tensors and quantum information & \pageref{result:A11}\\
+
+\hyperref[result:A12]{A12} & Finite integral points beyond local obstructions & Arithmetic geometry and computability & \pageref{result:A12}\\
+
+\end{longtable}\normalsize\setlength{\tabcolsep}{6pt}
+
+\subsection*{Further major results, grouped by topic}
+
+\small\setlength{\tabcolsep}{4pt}\begin{longtable}{@{}L{10mm}L{108mm}L{31mm}r@{}}\toprule ID & Selected result & Area & Page\\\midrule\endfirsthead\toprule ID & Selected result & Area & Page\\\midrule\endhead\bottomrule\endfoot
+
+\hyperref[result:B01]{B01} & Unique polynomial inverses with halting-complete images & Computability and algebra & \pageref{result:B01}\\
+
+\hyperref[result:B02]{B02} & Fractal dimensions beyond finite Turing jumps & Arithmetic geometry and computability & \pageref{result:B02}\\
+
+\hyperref[result:B03]{B03} & A universal tower with exact elliptic-rank growth & Arithmetic geometry & \pageref{result:B03}\\
+
+\hyperref[result:B04]{B04} & Moment-indeterminate rank laws and Brownian limits & Arithmetic probability & \pageref{result:B04}\\
+
+\hyperref[result:B05]{B05} & Exact Frobenius identities from small primes & Algorithmic number theory & \pageref{result:B05}\\
+
+\hyperref[result:B06]{B06} & Explicit Stark finiteness for all CM fields & Analytic number theory & \pageref{result:B06}\\
+
+\hyperref[result:B07]{B07} & Exact information-versus-query law for discrete logs & Complexity and arithmetic probability & \pageref{result:B07}\\
+
+\hyperref[result:B08]{B08} & Three-to-four and density thresholds for divisors & Number theory and probability & \pageref{result:B08}\\
+
+\hyperref[result:B09]{B09} & Equal-gcd asymptotics and the sunflower base & Extremal number theory and combinatorics & \pageref{result:B09}\\
+
+\hyperref[result:B10]{B10} & One scalar retains matrix-multiplication cost & Numerical algebra and complexity & \pageref{result:B10}\\
+
+\hyperref[result:B11]{B11} & Balanced Hamiltonian cycles and positive alpha-permanents & Randomized counting & \pageref{result:B11}\\
+
+\hyperref[result:B12]{B12} & Gaussian moment matching with hard exact normalization & Statistical inference and counting complexity & \pageref{result:B12}\\
+
+\hyperref[result:B13]{B13} & Sparse-plus-low-rank exact counting & Parameterized and exponential-time algorithms & \pageref{result:B13}\\
+
+\hyperref[result:B14]{B14} & Convolution transfer for determinant-parameter ILP & Integer optimization & \pageref{result:B14}\\
+
+\hyperref[result:B15]{B15} & Approximate counting on optimal flow and factor faces & Combinatorial optimization and sampling & \pageref{result:B15}\\
+
+\hyperref[result:B16]{B16} & Optimal query exponents for log-concave normalization & Sampling and oracle complexity & \pageref{result:B16}\\
+
+\hyperref[result:B17]{B17} & Exact extraction and catalytic thresholds on trees & Tensors and quantum information & \pageref{result:B17}\\
+
+\hyperref[result:B18]{B18} & Sharp partial-transpose rank budgets & Algebra and tensor complexity & \pageref{result:B18}\\
+
+\hyperref[result:B19]{B19} & Exact minimax quantum decorrelation & Quantum information & \pageref{result:B19}\\
+
+\hyperref[result:B20]{B20} & Chern topology with an exact unit gap & Mathematical physics and topology & \pageref{result:B20}\\
+
+\hyperref[result:B21]{B21} & Noncomputable averages in a fixed smooth fluid & Partial differential equations and dynamics & \pageref{result:B21}\\
+
+\hyperref[result:B22]{B22} & Hyperbolic groups with planar boundaries & Geometric group theory and three-manifolds & \pageref{result:B22}\\
+
+\hyperref[result:B23]{B23} & Two planar disordered Ising ground states & Probability and statistical mechanics & \pageref{result:B23}\\
+
+\hyperref[result:B24]{B24} & Near-ball geometry without finite SDP lifts & Convex geometry and optimization & \pageref{result:B24}\\
+
+\hyperref[result:B25]{B25} & A universal simple-group characteristic dichotomy & Group theory and symbolic dynamics & \pageref{result:B25}\\
+
+\hyperref[result:B26]{B26} & Exact Euclidean Ramsey-recognition complexity & Combinatorics and computable analysis & \pageref{result:B26}\\
+
+\hyperref[result:B27]{B27} & Rational periodic points in quadratic symplectic dynamics & Dynamical systems and arithmetic geometry & \pageref{result:B27}\\
+
+\hyperref[result:B28]{B28} & Countable self-similar projection spectra & Fractal geometry and harmonic analysis & \pageref{result:B28}\\
+
+\end{longtable}\normalsize\setlength{\tabcolsep}{6pt}
+
+\clearpage\section{Part A: twelve first-priority results}
+
+\setlength{\parskip}{3pt}
+
+\profile{A01}{Deterministic identity testing and certified generic rigidity}{Algorithms and algebraic complexity}
+
+\textbf{Result.} The package constructs integer hitting sets for characteristic-zero arithmetic
+circuits, including the stated border-circuit closure, with variable, size and
+degree bounds at most \(N\), in time
+\[
+T(N)=\exp\!\exp\!\bigl(O(\sqrt{\log N}\,\log\log N)\bigr)
+     =2^{N^{o(1)}}.
+\]
+Consequences include deterministic polynomial identity testing, generic rank of
+affine-linear symbolic matrices, and Exact Matching: a perfect matching with
+exactly a prescribed number of red edges. A companion obtains generic global
+rigidity recognition in \(\R^d\), uniformly for \(1\le d\le n-2\), within
+\(T(n)\) bit time and polynomial space. Every positive answer comes with an
+integer realization and stress certificate of \(O(n^4\log n)\) bits,
+verifiable in polynomial time.
+
+
+\textbf{Why it matters.} A single deterministic replacement for randomized polynomial tests serves
+symbolic linear algebra, combinatorial matching and geometric reconstruction.
+The rigidity certificate establishes the generic graph property and can be
+checked independently of the expensive search. The packages therefore provide
+both an algorithmic consequence and reusable evidence for positive instances.
+
+
+\textbf{Scope and dependencies.} The displayed bound uses an imported permanent border-complexity lower bound.
+A weaker imported version still gives \(2^{N^{o(1)}}\), specifically
+\(\exp\exp(O((\log N)^{3/4}))\). Quasipolynomial identity testing requires
+a separate additional ``ports'' premise. Neither polynomial-time identity
+testing nor polynomial-time generic rigidity recognition is asserted. Constant
+bit lengths enter through polynomial factors; the field is characteristic zero.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/pit-from-permanent-hardness/paper/paper.tex}{\nolinkurl{pit-from-permanent-hardness / paper/paper.tex}}; \texttt{t:main}, \texttt{t:mainA}, \texttt{c:pit-intro}, \texttt{c:edmonds-intro}, \texttt{c:em-intro}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/deterministic_global_rigidity/deterministic_global_rigidity.tex}{\nolinkurl{deterministic_global_rigidity / deterministic_global_rigidity.tex}}; \texttt{thm:main}, \texttt{thm:transfer}, \texttt{prop:verifier}.}
+
+
+\profile{A02}{Beilinson--Parshin consequences and rigidity of abelian-type motives}{Algebraic geometry}
+
+\textbf{Result.} For every smooth projective variety \(X\) of abelian type over \(\mathbb F_q\),
+the package derives
+\[
+\mathrm{CH}^n(X)_{\Q}\cong A^n_{\mathrm{num}}(X)_{\Q},
+\qquad K_i(X)\otimes\Q=0\quad(i>0).
+\]
+Chow ranks equal the corresponding zeta pole orders. Rational Chow motives
+of abelian type form a semisimple abelian category, and two varieties in this
+class have isomorphic Chow motives exactly when their zeta functions agree.
+A separate package transfers the CM Hodge input to the Tate conjecture for
+CM abelian varieties over number fields, in every codimension and over all
+finite extensions, with an extension to the stated CM-type motives.
+
+
+\textbf{Why it matters.} These deductions connect point counts, algebraic cycles, motives, and higher
+algebraic K-theory. In the finite-field class, point counts over all finite
+extensions determine the rational motive, while numerically invisible cycles
+vanish after tensoring with \(\Q\). The class includes abelian varieties,
+products of curves, and Fermat hypersurfaces.
+
+
+\textbf{Scope and dependencies.} The finite-field conclusions assume Input T: Tate for abelian varieties and
+agreement of numerical and homological equivalence. Beilinson--Parshin here
+applies classical theorems of Kahn after extending that input to abelian-type
+motives; it is a consequential transfer. The number-field conclusion uses the
+separate CM Hodge input. Neither claims these conjectures for all varieties.
+Finite Chow rank does not assert finite integral Chow groups. The imported
+Hodge and finite-field Tate theorems are not separately selected.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/algebraic-and-complex-geometry/abelian_type_chow_finite_fields/paper.tex}{\nolinkurl{abelian_type_chow_finite_fields / paper.tex}}; \texttt{thm:A}, \texttt{thm:B}, \texttt{thm:C}, \texttt{prop:tate}. Includes a classical Kahn transfer.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/probability-and-statistical-mechanics/crossfield_consequences_2026-12-01/paper.tex}{\nolinkurl{crossfield_consequences_2026-12-01 / paper.tex}}; \texttt{thm:tate}, \texttt{cor:cmtype}. Separate characteristic-zero CM consequence.}
+
+
+\profile{A03}{Rational arithmetic is universal on nearly round algebraic spheres}{Arithmetic geometry and computability}
+
+\textbf{Result.} A computable construction turns quadratic equations \(q_1=\cdots=q_s=0\)
+in \(n\) variables into a degree-eight integer polynomial \(H\) in \(n+14\)
+variables such that
+\[
+V(H)(\Q)\ne\varnothing
+\quad\Longleftrightarrow\quad
+\{x\in\Q^n:q_1(x)=\cdots=q_s(x)=0\}\ne\varnothing.
+\]
+The complex affine hypersurface is smooth and geometrically integral. Its
+entire real locus is a compact strictly convex analytic sphere, arbitrarily
+\(C^k\)-close to round for any prescribed finite \(k\), and it has integral
+points over every \(\Z_p\). A marked version preserves bounded-coordinate
+projections of rational points and their closures exactly.
+
+
+\textbf{Why it matters.} The reduction shows that bounded degree, smoothness, positive curvature,
+compactness, and local solubility can coexist with unrestricted rational
+Diophantine difficulty. With the stated H10\((\Q)\) input and its degree
+refinement, rational solubility
+and recognizing Hasse-principle failures have oracle degree \(0'\), and no
+computable least-denominator bound exists. A companion construction also
+supplies closed points of degrees two and three, hence index one.
+
+
+\textbf{Scope and dependencies.} The geometric compiler is independent of the recent arithmetic inputs.
+Undecidability uses H10\((\Q)\); fixed dimension and many-one halting
+completeness require the stronger Diophantine definition of \(\Z\) in \(\Q\).
+The displayed \(n+14\) dimension grows with the source. Projective resolution
+preserves the real and rational loci but does not keep a degree-eight
+projective embedding.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/octic_hasse_and_fractal_closures/paper.tex}{\nolinkurl{octic_hasse_and_fractal_closures / paper.tex}}; \texttt{thm:main}, \texttt{thm:marker}, \texttt{cor:undecidable}, \texttt{cor:fixed}, \texttt{cor:projective}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/octic_spheres_research/paper.tex}{\nolinkurl{octic_spheres_research / paper.tex}}; \texttt{main}, \texttt{undec}, \texttt{projective}. Companion index-one construction.}
+
+
+\profile{A04}{Thermal noncomputability with an exact unit gap, and a complete Hagedorn classification}{Mathematical physics and computability}
+
+\textbf{Result.} One fixed Hamiltonian \(H=h(N_1,\ldots,N_R)\), with finitely many bosonic
+modes and integer occupation polynomial of degree at most five, has a known
+unique vacuum, gap exactly one, compact resolvent, positive commuting
+four-mode terms, and finite Gibbs trace at every positive temperature. Yet,
+for every positive computable \(\beta\),
+\[
+Z_H(\beta)\equiv_T\mathbf0',\qquad
+\operatorname{Tr}(\Pi_0\rho_\beta)\equiv_T\mathbf0'
+\]
+for one fixed single-mode projection. Strong dynamics are computable and
+exactly \(2\pi\)-periodic; Gibbs states are separable.
+A companion quintic template, now with uniformly computable finite-energy
+eigenspaces, realizes precisely the critical inverse temperatures whose
+strict upper rational cuts are \(\Sigma^0_2\), including exact degree
+\(\mathbf0''\). At a positive finite critical value \(a\), endpoint
+convergence is possible exactly when \(a\) is left computably enumerable;
+both endpoint choices then occur. Trace finiteness at a fixed rational
+temperature is \(\Sigma^0_2\)-complete, and finiteness at every positive
+temperature is \(\Pi^0_3\)-complete.
+
+
+\textbf{Why it matters.} These results separate computable dynamics and a completely known spectral
+gap from computable equilibrium prediction. The threshold theorem goes
+further: even an algorithm listing every finite-energy eigenspace need not
+compute one system's thermal transition. It classifies the entire attainable
+range of thresholds, rather than giving an isolated undecidable example.
+
+
+\textbf{Scope and dependencies.} Both constructions assume the imported single-fold Diophantine representation
+theorem. Fixed universal mode counts and coefficient lists are existential
+because that input leaves arithmetic constants unspecified. Occupations are
+unbounded; four-mode support is not spatial nearest-neighbour locality.
+The all-temperature construction has infinite positive occupation moments,
+although all Hamiltonian-energy moments are finite. The Hagedorn construction
+is a different family: its individual equilibria strictly beyond the critical
+inverse temperature are computable. Its normalization is
+\(Z(t)=\sum_n m(n)2^{-tn}\).
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/mathematical-physics/noncomputable_thermal_equilibrium/sections/main_result.tex}{\nolinkurl{noncomputable_thermal_equilibrium / sections/main_result.tex}}; \texttt{thm:main}. Fixed-system, all-temperature theorem.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/mathematical-physics/hagedorn_threshold_research/paper.tex}{\nolinkurl{hagedorn_threshold_research / paper.tex}}; \texttt{thm:main}, \texttt{thm:summary-complexity}, \texttt{thm:endpoint}, \texttt{cor:jump}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/mathematical-physics/polynomial_gibbs_trace_2026-11-30/polynomial_gibbs_trace.tex}{\nolinkurl{polynomial_gibbs_trace_2026-11-30 / polynomial_gibbs_trace.tex}}; \texttt{cor:classification}. Exact range of computably enumerable trace degrees.}
+
+
+\profile{A05}{A universal square-root law for product transforms}{Arithmetic circuit complexity}
+
+\textbf{Result.} Fix a local dimension bound \(Q\). For an invertible product transform
+\(T=\bigotimes_i A_i\), with \(2\le\dim A_i\le Q\), total dimension
+\(N\), and \(r\) nonmonomial factors, the package proves, over every field,
+\[
+c_QN\sqrt r\ \le\ C(T)\ \le\ C_{Q,\varepsilon}Nr^{1/2+\varepsilon}
+\qquad(\varepsilon>0).
+\]
+Here \(C(T)\) counts binary linear-circuit gates. The lower bound permits
+uniquely solvable linear feedback, border limits and a small fixed-fraction
+rank correction. For exact circuits computing products with singular factors
+but no zero columns,
+the corresponding bounds are \(N+H\sqrt r\) and
+\(N+Hr^{1/2+\varepsilon}\), where \(H=\operatorname{rank}T\) and \(r\)
+counts the nonmonomial invertible factors. Sufficient accumulated rank loss
+therefore changes the complexity to \(\Theta(N)\).
+
+
+\textbf{Why it matters.} The classification reaches beyond a single transform: it covers nonabelian
+Fourier transforms on powers of a fixed finite group, polynomial evaluation
+and interpolation on bounded Cartesian grids, and zeta and M\"obius transforms
+of product posets. It identifies precisely which local factors cause the
+overhead and quantifies how singular factors suppress it.
+
+
+\textbf{Scope and dependencies.} The proof imports a robust binary-zeta theorem from earlier package work,
+ultimately using the recent Fourier-circuit inputs. Costs are binary linear gates,
+not bit operations or stable numerical computations. The upper bound is for
+every fixed \(\varepsilon>0\); an attained \(O(N\sqrt r)\) algorithm is
+not supplied. Local dimensions are bounded independently of the number of
+factors. Purely monomial maps are free in the weighted-wiring convention.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/ProveIt_Asymptotic_Complexity_2026-12-01/tensor_transform_classification/paper.tex}{\nolinkurl{ProveIt_Asymptotic_Complexity_2026-12-01 / tensor_transform_classification/paper.tex}}; \texttt{thm:main}, \texttt{thm:singular}, \texttt{cor:phase}, \texttt{cor:nonabelian}, \texttt{cor:grid}, \texttt{cor:poset}.}
+
+
+\profile{A06}{Statistically optimal recovery of integer Gaussian sources and causal coefficients}{Probability, statistics and causal inference}
+
+\textbf{Result.} For \(n\ge2\), \(\kappa\ge1\), and \(0<\delta\le1/8\), consider
+\(X=AZ\), where \(A\in\mathrm{GL}_n(\Z)\) has determinant \(\pm1\)
+and \(Z\) has independent centered Gaussian coordinates with positive
+variance ratio at most \(\kappa\), the package identifies \(A\) up to signed
+column permutation with minimax sample order
+\[
+M_*(n,\kappa,\delta)
+=\Theta\!\left(n+\kappa\log\frac n\delta\right).
+\]
+The order also governs exact integer coefficient recovery in acyclic
+Gaussian structural equations. For product-variance minimization over
+integer bases, the sharp covariance perturbation threshold is
+\[
+(1-\alpha)\Sigma\preceq S\preceq(1+\alpha)\Sigma,
+\qquad \alpha<(1+4\kappa)^{-1/2}.
+\]
+Incorrect minimizers can tie at equality and win beyond it. With a known
+causal order, sequential regression and integer rounding attain the sample
+order in \(O(Mn^2+n^3)\) arithmetic operations.
+
+
+\textbf{Why it matters.} Integrality in fixed measurement units removes the usual Gaussian source
+ambiguity. The statistical result makes the dimension and variance-ratio
+costs add, proves a matching lower bound for all estimators, and supplies an
+exact robustness radius. It is a substantial quantitative extension of the
+earlier package's population identifiability and exact-covariance algorithm.
+
+
+\textbf{Scope and dependencies.} The new bounds have proofs within the package and need no conjectural
+arithmetic input. The general unknown-order sample estimator uses finite
+search with no polynomial-time guarantee. The efficient statement assumes
+the order is supplied and counts real arithmetic operations, not uniformly
+bounded bit cost. Arbitrary coordinate rescaling destroys the model, and
+continuous noise variances are not exactly recovered from finite samples.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/probability-and-statistical-mechanics/integer_gaussian_recovery_2026-12-01/paper.tex}{\nolinkurl{integer_gaussian_recovery_2026-12-01 / paper.tex}}; \texttt{thm:headline}, \texttt{thm:radius\_intro}, \texttt{thm:upper}, \texttt{thm:lower}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/probability-and-statistical-mechanics/integer_gaussian_recovery_2026-12-01/notes/known_order.tex}{\nolinkurl{integer_gaussian_recovery_2026-12-01 / notes/known_order.tex}}; \texttt{thm:known-order}. Efficient known-order estimator.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/probability-and-statistical-mechanics/research_theorems_2026-11-30/causal_lattice/causal_lattice.tex}{\nolinkurl{research_theorems_2026-11-30 / causal_lattice/causal_lattice.tex}}; \texttt{thm:main}. Earlier population identifiability and exact covariance algorithm.}
+
+
+\profile{A07}{Sharp rationality thresholds in equilibrium, welfare and control}{Game theory and computability}
+
+\textbf{Result.} A polynomial compiler converts rational quadratic feasibility into rational
+symmetric equilibrium existence for anonymous common-payoff three-player
+games. A real symmetric equilibrium over \(\Q(\sqrt2)\) is supplied; every rational
+symmetric equilibrium has full support, is arbitrarily close to uniform, and has known
+payoff \(1/2\). Every two-player rational symmetric game instead has a
+rational symmetric equilibrium. For rational policies attaining the optimum
+within the stationary randomized policy class in finite-horizon partially
+observed control, horizons at most three are decidable, while horizon four encodes
+rational quadratic feasibility. Four-player welfare optimization remains hard
+even when a rational optimum is supplied and the question is whether a second
+one exists.
+
+
+\textbf{Why it matters.} The packages isolate exact rational implementability from real existence,
+known optimal value and approximation. Their low-degree decidability theorem
+describes rational cubic minimizers by finitely many rational polytopes.
+The high-degree constructions show why supplying real solutions or an existing
+rational optimum need not settle the remaining arithmetic questions.
+
+
+\textbf{Scope and dependencies.} The encodings and cubic decidability arguments are independent of the recent
+undecidability input. Undecidability, degree \(0'\) and absence of computable
+denominator bounds require the imported rational-feasibility premise.
+Three is the equilibrium threshold; four is the global-welfare or control
+horizon threshold. Neither concerns ordinary approximate Nash existence, and
+the low-degree decision procedures have no polynomial-time guarantee.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/three_player_equilibrium/paper.tex}{\nolinkurl{three_player_equilibrium / paper.tex}}; \texttt{thm:main}, \texttt{cor:threshold}, \texttt{cor:height}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/welfare_optimization_threshold/paper.tex}{\nolinkurl{welfare_optimization_threshold / paper.tex}}; \texttt{thm:cubic}, \texttt{thm:switch}, \texttt{cor:threshold}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/rational_optimal_policy_threshold/paper.tex}{\nolinkurl{rational_optimal_policy_threshold / paper.tex}}; \texttt{thm:main}, \texttt{thm:cubic}, \texttt{cor:approx}.}
+
+
+\profile{A08}{An exact asymptotic sum formula for matrix multiplication}{Algebraic complexity}
+
+\textbf{Result.} For a direct sum of rectangular matrix-multiplication tensors, the package obtains
+\[
+\widetilde R_F\!\left(\bigoplus_i\langle A_i,B_i,C_i\rangle\right)
+=\max_{a\in\mathcal A}\sum_i(A_iB_i)^{a_1}(B_iC_i)^{a_2}(C_iA_i)^{a_3},
+\]
+where \(\mathcal A=\{a\ge0:\sum_j a_j-\eta(a)\le1\}\) and
+\(\eta(a)=(a_1^{-1}+a_2^{-1}+a_3^{-1})^{-1}\), extended by zero on the coordinate
+boundary. For nondegenerate rectangles, asymptotic rank is additive precisely
+when the triples \((\log A_i,\log B_i,\log C_i)\) are proportional.
+For a separable finite-dimensional algebra with geometric simple block sizes
+\(d_i\), the resulting exact asymptotic rank is \(\sum_i d_i^{9/4}\).
+
+
+\textbf{Why it matters.} This determines the joint cost of heterogeneous matrix products, rather than
+only the cost of one rectangular product. It also supplies explicit
+constraints on group-algebra constructions and strong uniquely solvable
+puzzles. The curved-simplex optimization organizes several separate
+complexity questions through one exact formula.
+
+
+\textbf{Scope and dependencies.} The sum formula and algebra consequences assume the package's imported
+rectangular asymptotic-rank formula, Input R. The value \(9/4\) for square
+matrix multiplication is an input, and is not a separate selection here.
+Nondegenerate means positive logarithms with strict triangle inequalities for
+their reciprocals. The convex duality theorem itself is independent of Input R.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{\nolinkurl{asymptotic_sum_formula / paper/paper.tex}}; \texttt{thm:A}, \texttt{thm:C}, \texttt{cor:D}, \texttt{thm:algebras}, \texttt{thm:stpp}, \texttt{cor:usp}.}
+
+
+\profile{A09}{Complete minimal-rank patterns and exact censuses of multiquadratic subfields}{Arithmetic geometry and algorithms}
+
+\textbf{Result.} For a real multiquadratic extension of degree \(D=2^r\), suppose every
+quadratic-character constituent has equal analytic and algebraic rank zero
+or one. The possible Boolean rank patterns are exactly
+\[
+q=Q+ABC\quad\text{over }\mathbb F_2,
+\]
+with \(Q\) quadratic and \(A,B,C\) linear. Every pattern is realized,
+with full BSD over every subfield. For \(r\ge3\), the total-rank spectrum has
+only \(4\lceil r/2\rceil+1\) values, and
+\[
+R\in\{0,D\}\quad\text{or}\quad D/8\le R\le7D/8.
+\]
+From the succinct pattern coefficients, a polynomial-time algorithm computes
+exact rank histograms at every intermediate degree, constrained nested-flag
+counts, and exactly uniform conditional samples. At most five ranks occur
+among all index-two subfields.
+
+
+\textbf{Why it matters.} This gives both a structural classification and a compact exact algorithm
+for a huge lattice of fields. Root-number rigidity sharply restricts the
+possible arithmetic outcomes, while the census avoids enumerating the
+exponentially many subfields. One curve per dimension and base rank realizes
+all admissible patterns in infinitely many collectively disjoint extensions.
+
+
+\textbf{Scope and dependencies.} Realization and full BSD use the supplied Goldfeld-density and low-corank
+BSD inputs. Root-number rigidity and the finite-field census algorithms are
+separate combinatorial results. The algorithm starts with a promised minimal
+pair's succinct pattern; it does not compute ranks of arbitrary elliptic
+curves, recognize that promise, or efficiently construct the realizing fields.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/multiquadratic_rank_patterns/rank_patterns.tex}{\nolinkurl{multiquadratic_rank_patterns / rank_patterns.tex}}; \texttt{thm:main}, \texttt{prop:rigid}, \texttt{cor:gap}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/rank_spectra_and_operator_bounds_2026-12-01/papers/rank_spectra.tex}{\nolinkurl{rank_spectra_and_operator_bounds_2026-12-01 / papers/rank_spectra.tex}}; \texttt{thm:spectrum}, \texttt{thm:queries}, \texttt{thm:rigidity}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/rank_flag_census/paper.tex}{\nolinkurl{rank_flag_census / paper.tex}}; \texttt{thm:arith}, \texttt{thm:fpt}. All-degree exact census and constrained flags.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/proveit_rank_and_enclosure_2026-12-01/papers/rank_spectrum.tex}{\nolinkurl{proveit_rank_and_enclosure_2026-12-01 / papers/rank_spectrum.tex}}; \texttt{walsh:five-subfields}, \texttt{histogram:algorithm}.}
+
+
+\profile{A10}{Superlinear lower bounds for highly accurate quantum circuits}{Quantum and Boolean complexity}
+
+\textbf{Result.} There is one language \(F\in\mathsf E^{\mathsf{NP}}\) such that, for every
+fixed finite gate set \(G\) of bounded-arity unitaries with algebraic entries,
+some \(c_G>0\) satisfies
+\[
+\operatorname{QSize}^{\,2^{-N}}_G(F|_{\{0,1\}^N})
+   >c_GN\sqrt{\log N}
+\]
+at infinitely many lengths \(N\). The error requirement holds separately for
+every input. Exact computation is included, while depth, connectivity and
+output garbage are unrestricted and ancillas begin in the zero state. A
+follow-up gives \(r(s+1)=\Omega(N\sqrt{\log N})\) for size-\(s\)
+representations whose acceptance readout has at most \(r\) values, including
+fixed-spectrum constant-error probabilistic and quantum circuits.
+
+
+\textbf{Why it matters.} The package extends a fast-counting-to-circuit-lower-bound method to quantum
+computation. Its probability encoding preserves a linear clause budget, and
+its witness-checking argument handles guessed probabilistic computations.
+The result constrains the number of quantum gates required for a language,
+rather than merely the cost of simulating a supplied circuit.
+
+
+\textbf{Scope and dependencies.} The extension assumes the imported clause-sensitive exact counting theorem.
+The hard language is in exponential time with an NP oracle; it is not claimed
+to be in P or NP. Hard lengths are infinite, not necessarily all sufficiently
+large lengths. There is no unrestricted constant-error quantum-circuit lower
+bound, and the model does not allow arbitrary advice states or continuously
+parameterized gates outside the fixed set.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/ai_math_research_extensions_2026-12-01/quantum/quantum_lower_bounds.tex}{\nolinkurl{ai_math_research_extensions_2026-12-01 / quantum/quantum_lower_bounds.tex}}; \texttt{thm:main}, \texttt{cor:littleo}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/finite_spectrum_circuit_bounds/paper.tex}{\nolinkurl{finite_spectrum_circuit_bounds / paper.tex}}; \texttt{thm:finite}, \texttt{cor:random}, \texttt{thm:poly}.}
+
+
+\profile{A11}{Arbitrary tensor orders invisible under every proper grouping}{Tensors and quantum information}
+
+\textbf{Result.} For every field, every fixed number \(n\ge3\) of parties, and every \(m\ge1\),
+the package constructs concise zero--one tensors \(T_A\), indexed by
+\(A\subseteq[m]\), of identical local dimensions. Every proper grouping of
+the parties makes all these tensors isomorphic, yet
+\[
+\mathcal R(T_A\longrightarrow T_B)=1
+\quad\Longleftrightarrow\quad A\supseteq B.
+\]
+Thus every finite partially ordered set occurs inside the rate-one conversion
+order, despite identical data after all proper groupings. A companion package
+shows that any finite list of spectral tests can miss an obstruction even at
+fixed tensor order.
+
+
+\textbf{Why it matters.} The obstruction is structural: even complete lower-party information can
+discard arbitrarily complicated conversion order. Over the complex numbers
+the construction can preserve every bipartite reduced-density spectrum,
+while genuine multipartite conversion rates differ. This gives a precise
+limitation on approaches based only on flattenings, grouping, or finitely many
+spectral diagnostics.
+
+
+\textbf{Scope and dependencies.} The new order embedding assumes Euclidean spectral prices and strict
+spectral comparison. Conversion is by local linear maps, not deterministic
+local quantum operations. Rate one permits a vanishing fractional loss:
+distinct \(T_A,T_B\) still admit no equal-copy exact conversion with a
+finite exactly returned catalyst. The strict losses also survive the stated
+border and subexponential-diagonal assistance.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/tensor_order_universality/tensor_order_universality.tex}{\nolinkurl{tensor_order_universality / tensor_order_universality.tex}}; \texttt{thm:main}, \texttt{cor:poset}, \texttt{cor:quantum}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/coarsening_spectrum_research/paper.tex}{\nolinkurl{coarsening_spectrum_research / paper.tex}}; \texttt{thm:main}, \texttt{thm:cone}, \texttt{thm:ranking}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/tensor_dimension_hierarchies/paper.tex}{\nolinkurl{tensor_dimension_hierarchies / paper.tex}}; \texttt{thm:main}, \texttt{thm:strict}. Quantitative dimension and grouping refinements.}
+
+
+\profile{A12}{Finite integral-point sets on smooth quartics retain full computability hardness}{Arithmetic geometry and computability}
+
+\textbf{Result.} In a fixed ambient dimension, integral-point existence remains undecidable
+for smooth geometrically integral quartic affine hypersurfaces, rational
+over \(\Q(i)\), with integral local points everywhere and only finitely many
+integer points. The strongest obstruction formulation has
+\(\mathrm{Br}(X)=\mathrm{Br}(\Q)\), trivial geometric etale fundamental group,
+and integral adeles surviving the usual Brauer--Manin and finite-etale
+Brauer--Manin tests. Dropping the finiteness promise, associated universal
+computable families satisfy
+\[
+\text{finite integral locus is }\Sigma^0_2\text{-complete},
+\qquad
+\text{infinite integral locus is }\Pi^0_2\text{-complete}.
+\]
+A separate nonnegative-integer version has at most one complete solution.
+Finite cardinalities and solution heights need not admit computable bounds.
+
+
+\textbf{Why it matters.} Finiteness, uniqueness in the nonnegative version, and strong local
+compatibility do not yield an effective global decision procedure. The result
+identifies a precise limit of attempts to decide integral solubility through
+these obstruction systems. Related compilers preserve arithmetic point sets
+on schemes smooth over \(\Z\), with geometrically integral fibers everywhere.
+
+
+\textbf{Scope and dependencies.} Finite/unique witnesses and the hierarchy consequences use the imported
+single-fold Diophantine theorem. The geometric constructions and ordinary
+unpromised integral undecidability have classical inputs. Signed integer
+witnesses are finite-to-one, not unique. Explicit rational points exist, so
+this is integral-point hardness. The quartics are smooth over \(\Q\);
+everywhere smooth integral models are supplied by a separate quadratic
+complete-intersection construction.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/diophantine_universality_smooth_quartics/paper.tex}{\nolinkurl{diophantine_universality_smooth_quartics / paper.tex}}; \texttt{thm:compiler}, \texttt{thm:undec}, \texttt{thm:universality}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/quartic_integral_points/paper.tex}{\nolinkurl{quartic_integral_points / paper.tex}}; \texttt{thm:main}, \texttt{thm:consequences}. Known-point and weak-approximation variants.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/rational_point_universality_2/paper.tex}{\nolinkurl{rational_point_universality_2 / paper.tex}}; \texttt{thm:all}, \texttt{thm:fixed}. Separate everywhere-smooth relative compiler.}
+
+
+\clearpage\section{Part B: twenty-eight further major results}
+
+\setlength{\parskip}{5pt}
+
+\profile{B01}{Injective birational polynomial maps with undecidable images}{Computability and algebra}
+
+\textbf{Result.} For every computably enumerable set \(S\subseteq\N\), the package constructs
+a fixed integer polynomial birational self-map \(F:\mathbb A^d\to\mathbb A^d\)
+of degree at most five, injective on \(\N^d\) and taking values there, with
+\[
+F(\N^d)\cap\{(a,0,\ldots,0):a\in\N\}
+=\{(a,0,\ldots,0):a\in S\}.
+\]
+Membership and inversion off that coordinate ray are polynomial-time.
+A cubic version permits signed outputs. A scalar polynomial injection
+encodes \(S\) on square targets and is efficiently invertible on nonsquares.
+For universal choices, the maximum inverse-coordinate size below target
+size \(N\) eventually exceeds every computable function of \(N\).
+
+
+\textbf{Why it matters.} The result separates generic algebraic inversion from global discrete
+inversion. One-to-one behavior and an explicit rational inverse on dense
+open sets coexist with undecidable image membership concentrated on a very
+small exceptional set. It also quantifies how extreme the hidden preimages
+can be, despite every bounded target box having finitely many preimages.
+
+
+\textbf{Scope and dependencies.} The assertions assume single-fold Diophantine representability; the
+paper proves equivalent existence reformulations rather than independently
+establishing that input. The source lattice is \(\N^d\), not all real points
+or all signed lattice points. Scalar injections have a different degree bound.
+No explicit universal coefficients or numerical universal dimension are
+extracted, and ordinary birational inversion is not contradicted.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/undecidable_polynomial_inversion/polynomial_inversion.tex}{\nolinkurl{undecidable_polynomial_inversion / polynomial_inversion.tex}}; \texttt{thm:quintic}, \texttt{thm:cubic}, \texttt{thm:scalar}, \texttt{thm:growth}, \texttt{prop:equiv}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/injective_polynomial_research/paper.tex}{\nolinkurl{injective_polynomial_research / paper.tex}}; \texttt{thm:main}, \texttt{cor:power}, \texttt{thm:bb}. Sparse scalar images and inverse growth.}
+
+
+\profile{B02}{Rational-point projections encode the analytical hierarchy}{Arithmetic geometry and computability}
+
+\textbf{Result.} For \(K_H\), a specified one-coordinate projection of the closure of
+rational points on a smooth nearly round octic, one fixed ambient dimension
+already realizes exactly the spectrum
+\[
+\{\dim_{\rm H}K_H\}
+=\{\alpha\in[0,1]:\alpha\text{ is left-c.e. relative to }0''\}.
+\]
+Some dimension has Turing degree \(0'''\). Countability of \(K_H\) is
+\(\Pi^1_1\)-complete even on a fixed-dimensional family whose projections
+have Hausdorff dimension zero and uniformly computable finite rational
+Hausdorff approximations. A companion result makes non-isolation at a
+specified integral point \(\Pi^0_2\)-complete, despite infinitely many
+rational points and an arbitrarily round real locus.
+
+
+\textbf{Why it matters.} The complexity reaches beyond undecidable existence to the geometry of
+arithmetic accumulation sets. Even full effective access to every finite
+Hausdorff scale need not permit deciding countability with any fixed finite
+Turing jump. The smooth ambient geometry can remain uniformly simple
+throughout these computationally extreme families.
+
+
+\textbf{Scope and dependencies.} The premises are the marked-octic construction and the Diophantine
+definition of \(\Z\) in \(\Q\), a stronger assertion than H10\((\Q)\)
+undecidability alone. Dimension and countability concern the marked
+projection, not the full rational-point closure or the smooth real
+hypersurface. No numerical universal dimension or expanded universal
+polynomial is supplied. The geometric promise need not itself be
+algorithmically recognizable.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/octic_fractal_complexity/paper.tex}{\nolinkurl{octic_fractal_complexity / paper.tex}}; \texttt{thm:spectrum}, \texttt{thm:arith}, \texttt{thm:analytic}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/rational_isolation_research/paper.tex}{\nolinkurl{rational_isolation_research / paper.tex}}; \texttt{thm:hierarchy}, \texttt{thm:real}. Second-jump isolation and radius classification.}
+
+
+\profile{B03}{One effective infinite extension gives exact eventual rank growth for every elliptic curve}{Arithmetic geometry}
+
+\textbf{Result.} A single computable multiquadratic tower \(K_\infty/\Q\) can be chosen so
+that for every elliptic curve \(E/\Q\), some finite level \(K_j\) and constants
+\(c_E^{\rm alg},c_E^{\rm an}\) satisfy, for every finite
+\(K_j\subseteq L\subseteq K_\infty\),
+\[
+\begin{aligned}
+\operatorname{rank}E(L)&=\tfrac12[L:\Q]+c_E^{\rm alg},\\
+\operatorname{ord}_{s=1}L(E/L,s)&=\tfrac12[L:\Q]+c_E^{\rm an}.
+\end{aligned}
+\]
+Every later quadratic constituent has rank zero or one and satisfies full
+BSD. The tower has decidable algebraic membership and effective Northcott
+finiteness; \(E(K_\infty)\) is finite torsion plus a free abelian group of
+countable rank. Prescribed finite primes can split throughout.
+
+
+\textbf{Why it matters.} The same arithmetically controlled extension organizes every rational
+elliptic curve, rather than one curve at a time. It gives exact growth over
+all sufficiently large finite subfields, and confines possible rank or BSD
+defects to an initial finite stage. A prescribed finite family of
+analytic-rank-zero-or-one curves satisfies full BSD over every subfield.
+
+
+\textbf{Scope and dependencies.} The construction assumes Goldfeld density and the supplied low-corank BSD
+theorem. It does not establish BSD for all elliptic curves: rank equality,
+finiteness of the Tate--Shafarevich group, and the BSD quotient at later
+levels are equivalent to their initial-stage counterparts. Unknown initial
+ranks need not be computable. The companion full-local-squareclass tower
+has different local prescriptions and should not be conflated with this one.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/universal_arithmetic_tower/tower.tex}{\nolinkurl{universal_arithmetic_tower / tower.tex}}; \texttt{thm:main}, \texttt{cor:initial}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/universal_multiquadratic_tower/universal_tower.tex}{\nolinkurl{universal_multiquadratic_tower / universal_tower.tex}}; \texttt{thm:main}. Companion tower with full local squareclass realization.}
+
+
+\profile{B04}{Elliptic-rank laws with identical moments and Brownian field flags}{Arithmetic probability}
+
+\textbf{Result.} In constructed minimal-rank multiquadratic families, let a degree-\(2^k\)
+intermediate field \(F\) be chosen uniformly and normalize its rank by
+\[
+Z=2^{1-k/2}\bigl(\operatorname{rank}E(F)-2^{k-1}\bigr).
+\]
+As both dimension and codimension grow, even and odd \(k\) give different
+limiting laws, but both satisfy
+\[
+\mathbb E Z^{2h}=\prod_{j=1}^{h-1}(1+2^j),
+\qquad \mathbb E Z^{2h-1}=0.
+\]
+Their zero masses are approximately \(0.43944\) and \(0.56056\).
+Along uniformly random complete field flags in even ambient dimension \(r\),
+the interpolated cumulative process \(r^{-1/2}\sum_{k\le rt}Z_{r,k}\)
+converges to Brownian motion with variance coefficient
+\(3+2\sqrt2\). A decomposable cubic perturbation changes the marginal
+laws but preserves this diffusion coefficient.
+
+
+\textbf{Why it matters.} The examples give genuine arithmetic rank sequences whose every moment
+converges while their distributions do not. Exact finite censuses and
+total-variation estimates explain the parity effect, while the flag theorem
+describes dependence along a whole tower rather than isolated fields.
+
+
+\textbf{Scope and dependencies.} Arithmetic realization and full BSD depend on the accepted rank-pattern
+theorem and its Goldfeld/BSD inputs. The curves vary with ambient dimension;
+the source proves that realizing the growing nonsingular patterns requires
+growing bad reduction. These are special random-subfield ensembles, not
+random twists of one arbitrary curve. The parity moment identity has classical
+Poonen--Rains antecedents; the selected extension is to actual rank ensembles
+and complete field paths.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/rank_fluctuations_2026-12-01/rank_fluctuations.tex}{\nolinkurl{rank_fluctuations_2026-12-01 / rank_fluctuations.tex}}; \texttt{thm:main}, \texttt{thm:quant}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/rank_fluctuations_2026-12-01/sections/census.tex}{\nolinkurl{rank_fluctuations_2026-12-01 / sections/census.tex}}; \texttt{thm:census}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/rank_fluctuations_2026-12-01/sections/fixed_curve.tex}{\nolinkurl{rank_fluctuations_2026-12-01 / sections/fixed_curve.tex}}; \texttt{prop:bad-prime-growth}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/proveit_fluctuation_theorems_2026-12-01/papers/arithmetic_rank_flags.tex}{\nolinkurl{proveit_fluctuation_theorems_2026-12-01 / papers/arithmetic_rank_flags.tex}}; \texttt{thm:main}, \texttt{thm:path}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/proveit_fluctuation_theorems_2026-12-01/papers/functional_extension.tex}{\nolinkurl{proveit_fluctuation_theorems_2026-12-01 / papers/functional_extension.tex}}; \texttt{thm:functional}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/proveit_research_extensions_2026-12-01/arithmetic/cubic_rank_fluctuations.tex}{\nolinkurl{proveit_research_extensions_2026-12-01 / arithmetic/cubic_rank_fluctuations.tex}}; \texttt{thm:marginal}, \texttt{thm:arithmeticFCLT}. Cubic marginal extension.}
+
+
+\profile{B05}{Polynomial-scale prime certificates without normal closures}{Algorithmic number theory}
+
+\textbf{Result.} For monic squarefree integer polynomials whose factor fields are totally
+real or CM, exact bounded-degree identities among Frobenius root counts can
+be recovered by rounding smoothed prime moments. For each fixed degree,
+the identity space and all multiplicative relations among associated
+Dedekind zeta functions are computable in deterministic polynomial bit time
+when the modulus is one. For two fields defined by \(f,h\), of degrees
+\(n,m\), distinct zeta functions are witnessed by a prime at scale
+\[
+O\!\left((n+m)^2(n+m+\log B)^2\right),
+\qquad B=2|\operatorname{disc}f\,\operatorname{disc}h|.
+\]
+The algorithm constructs neither a splitting field nor a common normal
+closure. Fixed-order transitivity and symmetric/alternating group tests
+also follow from prime root counts.
+
+
+\textbf{Why it matters.} The method removes potentially factorial normal-closure degrees from the
+analytic sampling bounds. Integral normalized moments turn approximate
+prime sums into exact algebraic certificates. It produces explicit
+counterexample primes when an identity fails, and supports simultaneous
+recovery of entire relation spaces.
+
+
+\textbf{Scope and dependencies.} The input is the supplied ERH for totally real/CM fields and norm-composed
+Dirichlet twists. The weighted degree of tested Frobenius identities is fixed;
+the input polynomial degrees may grow. With a prescribed residue
+class the time is polynomial in the numerical modulus, not its logarithm.
+Arithmetic equivalence is equality of zeta functions, not field
+isomorphism. The package does not claim that polynomial-time recognition
+of symmetric or alternating Galois groups was previously unavailable.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/frobenius_prime_certificates/frobenius_moments.tex}{\nolinkurl{frobenius_prime_certificates / frobenius_moments.tex}}; \texttt{thm:main}, \texttt{thm:gram}, \texttt{cor:arith}, \texttt{cor:lattice}, \texttt{cor:trans}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/arithmetic_equivalence/paper.tex}{\nolinkurl{arithmetic_equivalence / paper.tex}}; \texttt{main}, \texttt{gram}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/prime_fingerprints/paper.tex}{\nolinkurl{prime_fingerprints / paper.tex}}; \texttt{thm:pair}, \texttt{cor:algorithm}. Prescribed-progressions variant.}
+
+
+\profile{B06}{Effective CM class-number finiteness from a zero-free half-plane}{Analytic number theory}
+
+\textbf{Result.} A uniform zero-free half-plane \(\operatorname{Re}s>\theta\), for any
+fixed \(\theta<1\), for CM-field zeta functions and those of their maximal
+real subfields implies effective finiteness of CM fields with bounded
+relative class number \(h_K^-\). Degree and log discriminant are bounded
+by explicit linear functions of \(\log h_K^-\). The package obtains
+\[
+h_K^-=1\Longrightarrow
+[K:\Q]\le
+\begin{cases}
+182,&\text{under the supplied }31/32\text{ half-plane},\\
+84,&\text{under the supplied real/CM RH}.
+\end{cases}
+\]
+Under RH, for \([K:\Q]=2n\to\infty\), the lower exponential growth base
+is at least \(\sqrt{2/\pi}\,e^{\pi/4+\gamma/2}=2.3355\ldots\).
+
+
+\textbf{Why it matters.} The estimates cover nonnormal CM fields and turn an analytic input into
+effective arithmetic search bounds. The arbitrary-half-plane implication
+and explicit constants are the selected contributions; they make the
+bounded-class-number question quantitative across unbounded degrees.
+
+
+\textbf{Scope and dependencies.} The package assumes the relevant zero-free assertions, rather than proving
+them. The two degree bounds have different hypotheses. Plain GRH-conditional
+Stark finiteness has a classical antecedent attributed to Odlyzko; the
+report treats this as an explicit strengthening and application. Relative
+class number means \(h_K/h_{K^+}\). These bounds are not a complete
+classification of CM class-number-one fields. Numerical constants have
+recorded ball-arithmetic certificates; the new argument is not Lean-verified.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/stark-cm-class-numbers/main.tex}{\nolinkurl{stark-cm-class-numbers / main.tex}}; \texttt{thm:any}, \texttt{cor:stark}, \texttt{thm:qrh}, \texttt{cor:qrh}, \texttt{thm:rh}, \texttt{cor:rh}, \texttt{thm:asymp}.}
+
+
+\profile{B07}{An optimal whole information curve for generic discrete logarithms}{Complexity and arithmetic probability}
+
+\textbf{Result.} For a known factored cyclic-group order \(N\), the optimal normalized Shannon
+information obtained about a uniform secret by \(\lfloor N^t\rfloor\) classical generic
+queries is approximated by the logarithmic mass of prime-power components
+whose underlying primes are at most \(N^{2t}\), with uniform
+\(L^1([0,1/2])\) error \(O(\log\log N/\log N)\).
+For orders \(N=p-1\) with a uniformly sampled prime \(p\), the limiting curve is
+\[
+F(t)=\sum_j V_j\mathbf1_{\{V_j\le2t\}},
+\qquad (V_j)\sim\operatorname{PD}(1).
+\]
+For \(0<t<1/2\), its mean is \(2t\), but
+\(F(t)\in(0,1-2t)\cup\{1\}\) almost surely. The density of primes
+allowing complete deterministic generic recovery within the exact query
+budget is \(\rho(1/(2t))\), with \(\rho\) the Dickman function.
+
+
+\textbf{Why it matters.} This characterizes partial information at every budget, not only the cost
+of recovering the whole discrete logarithm. A transcript-simulation theorem
+also controls every bounded statistical payoff. The random-prime law
+exhibits a macroscopic gap between partial and complete information that
+the mean alone cannot reveal.
+
+
+\textbf{Scope and dependencies.} The deterministic information theorem has classical inputs; random-prime
+limits assume the supplied prime-predecessor Poisson--Dirichlet theorem.
+The model uses fresh random injective encodings and classical group
+queries; ordinary computation is free and preprocessing queries count.
+This is query complexity, not bit complexity, and gives no lower bound for
+nongeneric finite-field or quantum algorithms.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/generic_information_law/generic_information_law.tex}{\nolinkurl{generic_information_law / generic_information_law.tex}}; \texttt{thm:det}, \texttt{thm:sim}, \texttt{thm:prime}, \texttt{thm:gap}, \texttt{cor:recoverydensity}.}
+
+
+\profile{B08}{Sharp intersection and density transitions for divisor fractals}{Number theory and probability}
+
+\textbf{Result.} For \(k\) independent \(\operatorname{PD}(1)\) subsum sets
+\(K_1,\ldots,K_k\), almost surely
+\[
+\dim_{\rm H}\bigcap_{i=1}^kK_i
+=\max\{1-k(1-\log2),0\}.
+\]
+Almost surely, for \(k=2,3\) positive-dimensional common exponents accumulate
+at both endpoints; for \(k\ge4\) the intersection is exactly \(\{0,1\}\).
+Separately, sample \(p\) uniformly among primes \(3\le p\le X\).
+The conditional laws of \(\log(d_1/d_2)/\log(p-1)\), for independent
+uniform divisors \(d_1,d_2\mid p-1\), converge in distribution as random
+measures. Almost surely the limiting density lies in \(L^q\) exactly for
+\(1\le q<q_*\), where \(1<q_*<2\) solves
+\[
+2^{-q_*}+2^{1-2q_*}=e^{1-q_*}.
+\]
+That density is absolutely continuous but not square-integrable, with
+correlation dimension \(\log(8/3)<1\).
+
+
+\textbf{Why it matters.} The results quantify phase changes in approximate shared divisor sizes and
+the regularity of arithmetic limiting distributions. Independent
+environments and repeated sampling from one environment behave differently:
+convolution across two independent environments has an \(L^2\) density,
+whereas the same-environment ratio law crosses a lower integrability threshold.
+
+
+\textbf{Scope and dependencies.} The random-set and random-measure results are package deductions; arithmetic
+transfers use the stated Poisson--Dirichlet/decorrelation inputs and their
+specified limit order. Finite divisor sets themselves have dimension zero.
+The multi-set transfer uses independent prime predecessors, not an asserted
+independence theorem for three or four consecutive integers. The general
+mixed-parameter zero-excess intersection case remains unresolved beyond
+dimension zero; the \(k\ge4\), parameter-one conclusion is away from that boundary.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/common_divisor_exponents/paper.tex}{\nolinkurl{common_divisor_exponents / paper.tex}}; \texttt{thm:mixed}, \texttt{cor:one}, \texttt{thm:arith}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/divisor_ratio_phase_transition/paper.tex}{\nolinkurl{divisor_ratio_phase_transition / paper.tex}}; \texttt{thm:main}, \texttt{thm:random}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/divisor_phase_transition/divisor_phase_transition.tex}{\nolinkurl{divisor_phase_transition / divisor_phase_transition.tex}}; \texttt{prop:ac}, \texttt{thm:main}. Independent-environment comparison.}
+
+
+\profile{B09}{The exact sunflower constant in Erdős's equal-gcd problem}{Extremal number theory and combinatorics}
+
+\textbf{Result.} Fix \(r\ge3\). Let \(f_r(N)\) be the largest subset of \(\{1,\ldots,N\}\) containing no
+\(r\) distinct integers with all their pairwise greatest common divisors
+equal. Let \(M_r(k)\) be the largest \(r\)-sunflower-free family of
+\(k\)-element sets, and \(b_r=\lim_kM_r(k)^{1/k}\). The package proves
+\[
+\lim_{N\to\infty}
+\frac{\log f_r(N)\,\log\log N}{\log N}=\log b_r,
+\]
+including the value \(+\infty\). Thus the fixed-petal sunflower conjecture
+and Erd\H{o}s's equal-gcd upper-bound conjecture are equivalent, with the same
+constant. The extremal size for integers with at most \(k\) prime factors,
+counted with multiplicity, is exactly \(M_r(k)\).
+
+
+\textbf{Why it matters.} This constant-preserving identity identifies a precise shared obstruction in
+two different extremal problems. Substituting the imported exponential
+sunflower bound gives
+\(f_r(N)=N^{(\log b_r+o(1))/\log\log N}\), settling the stated equal-gcd
+conjecture relative to that input. The paper also obtains the corresponding
+exact asymptotic constant for monic polynomials over finite fields.
+
+
+\textbf{Scope and dependencies.} The identity, equivalence and bounded-prime-factor equality do not assume the
+recent sunflower theorem; only the finite-base consequence does. The selected
+result is this new arithmetic bridge, not the excluded imported sunflower
+bound. Earlier implications from sunflower estimates were known, so the
+distinct contribution is the exact base and converse equivalence. The paper
+does not supply a numerical value of \(b_r\), nor certify historical priority
+through its finite literature check.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/ai_theorem_consequences_2026-12-01/equal_gcd/paper.tex}{\nolinkurl{ai_theorem_consequences_2026-12-01 / equal_gcd/paper.tex}}; \texttt{thm:main}, \texttt{cor:equiv}, \texttt{cor:erdos}, \texttt{thm:omega}, \texttt{thm:poly}.}
+
+
+\profile{B10}{Sharp exact complexity of scalar matrix statistics}{Numerical algebra and complexity}
+
+\textbf{Result.} For symmetric \(n\times n\) matrices of half-bandwidth \(b\), diagonal
+one and \(\|A-I\|_2<\eta<1\), computing any one of
+\(\det A\), \(\log\det A\), \((\det A)^{-1/2}\), or
+\(\operatorname{tr}(A^{-1})\) has bounds
+\[
+\Omega(nb^{\omega-1}),\qquad O_{\varepsilon}(nb^{\omega-1+\varepsilon}).
+\]
+The lower bound allows bounded-arity smooth scalar primitives and comparisons.
+For factored \(Q=I_n+XX^T\), \(X\in\R^{n\times r}\),
+\(r=\lfloor n^\rho\rfloor\), \(0\le\rho\le1\), the imported
+rectangular exponent law gives scalar-normalization exponent
+\(\Phi(\rho)=1+\rho+\rho^2/4\), whereas the full inverse has exponent
+\[
+\Psi(\rho)=
+\begin{cases}2,&\rho\le1/2,\\1+\rho+1/(4\rho),&\rho\ge1/2.\end{cases}
+\]
+An explicit subcubic sparse precision-matrix family has determinant exponent
+\(9/8\), under the same numerical premise.
+
+
+\textbf{Why it matters.} These laws show how a single output can preserve matrix-product complexity
+despite sparsity and excellent conditioning. They separate scalar normalization
+from producing an entire inverse, with a sharp square-root rank threshold.
+The sparse family also admits nearly linear work for fixed-accuracy selected
+covariances, making the distinction between exact and approximate computation
+especially concrete.
+
+
+\textbf{Scope and dependencies.} The symbolic-\(\omega\) bandwidth theorem uses classical inputs; the numerical
+exponents require the catalogued rectangular law. Exact exponents are infima,
+with \(n^{a+\varepsilon}\) upper bounds for every fixed positive
+\(\varepsilon\). These are exact scalar/arithmetic models, not general
+bit-complexity or fixed-error lower bounds. The \(9/8\) match is on the
+explicit dyadic family, not every sparse matrix.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01/paper.tex}{\nolinkurl{scalar_matrix_complexity_2026-12-01 / paper.tex}}; \texttt{thm:main}, \texttt{cor:nine}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/proveit_asymptotic_complexity_2026-12-01_2/lowrank_gaussian/paper.tex}{\nolinkurl{proveit_asymptotic_complexity_2026-12-01_2 / lowrank_gaussian/paper.tex}}; \texttt{thm:main}, \texttt{cor:thresholds}, \texttt{thm:smooth}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/sparse_gaussian_9_8/paper.tex}{\nolinkurl{sparse_gaussian_9_8 / paper.tex}}; \texttt{thm:main}, \texttt{thm:cov}, \texttt{thm:approx}.}
+
+
+\profile{B11}{Polynomial approximation of balanced weighted Hamiltonian sums}{Randomized counting}
+
+\textbf{Result.} For a positive rational \(m\times m\) matrix \(A\), let
+\[
+R=\max_{i,k,j,\ell}\frac{A_{ij}A_{k\ell}}{A_{i\ell}A_{kj}}.
+\]
+If \(R\) is bounded by a fixed constant, the directed Hamiltonian-cycle sum
+\(\operatorname{HC}_m(A)\) admits a fully polynomial randomized relative
+approximation scheme. So does
+\(\operatorname{per}_{\alpha}(A)=\sum_{\sigma}\alpha^{c(\sigma)}
+\prod_iA_{i,\sigma(i)}\) for every fixed positive rational \(\alpha\).
+The decisive comparison is
+\[
+\frac{\operatorname{HC}_m(A)}{\operatorname{per}(A)}
+\ge\prod_{j=1}^{m-1}\frac{j}{j+R}=\Omega_R(m^{-R}).
+\]
+For entries in \([1/2,1]\), this ratio is at least
+\(24/[m(m+1)(m+2)(m+3)]\).
+
+
+\textbf{Why it matters.} A scale-invariant balance condition turns weighted Hamiltonian counting into
+an efficiently approximable problem. The comparison ensures that a single
+cycle is sufficiently frequent among weighted permutations to estimate by
+sampling. Row and column rescalings preserve the condition. The same method
+also controls the entire permutation cycle count and supplies relative
+approximation for a constructed family of stationary Gaussian cumulants.
+
+
+\textbf{Scope and dependencies.} This result uses the classical permanent approximation scheme and the
+package's own cycle-exposure argument, without a recent upstream breakthrough
+premise. Its polynomial may depend on the fixed \(R\) and \(\alpha\).
+Every entry must be positive, and the cross-ratio bound must remain fixed as
+dimension grows. Arbitrary zero patterns, unbounded imbalance and exact
+Hamiltonian counting are outside the conclusion. The unrelated exact Gaussian
+arithmetic lower bounds in the same paper do have imported premises.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/number-theory/mathematical_research_notes/sources/gaussian/stationary-cumulants.tex}{\nolinkurl{mathematical_research_notes / sources/gaussian/stationary-cumulants.tex}}; \texttt{sampling}, \texttt{thm}. The selected approximation theorem is label sampling.}
+
+
+\profile{B12}{Hard normalization hidden beyond arbitrarily many Gaussian moments}{Statistical inference and counting complexity}
+
+\textbf{Result.} For every chosen integer \(L\ge1\) and small rational \(\eta>0\), the
+package constructs real-analytic potentials in dimension \(2Ln\) with known
+unique minimizer zero, Hessian between \((1-\eta)I\) and \((1+\eta)I\),
+and densities uniformly close to the standard Gaussian. All polynomial
+moments of degree below \(4L\) are exactly Gaussian. For the Gaussian-relative
+normalizer \(Z_A=(2\pi)^{-Ln}\int_{\R^{2Ln}}e^{-U_A(x)}\,dx\),
+\[
+Z_A=1+\lambda\operatorname{per}(A),\qquad
+\frac{\mathbb E X_1^{4L}}{(4L-1)!!}
+ =1-\rho_L+\frac{\rho_L}{Z_A},
+\quad \rho_L=\frac{2^{4L}}{\binom{4L}{2L}^2}.
+\]
+Exact normalization and the indicated single-coordinate moment are
+\(\#\mathsf P\)-hard. Explicit polynomial-bit additive precisions already
+suffice to recover the integer permanent.
+
+
+\textbf{Why it matters.} Conditioning, isotropy and any prescribed finite collection of low-order
+Gaussian moments can conceal the combinatorial information needed for exact
+inference. The construction separates these familiar statistical diagnostics
+from exact computational simplicity. At \(L=1\), a centered isotropic law
+with Gaussian moments through degree three already has hard kurtosis.
+
+
+\textbf{Scope and dependencies.} The counting-hardness reduction uses classical permanent hardness. A stronger
+superpolynomial arithmetic-circuit consequence separately imports a recent
+permanent lower bound. The hard signal can be exponentially small, so this
+does not rule out efficient fixed-error normalization or sampling. The paper
+also proves a precise boundary: under its integration-by-parts hypotheses, a
+centered isotropic law with Hessian everywhere on either one side of \(I\)
+must be exactly Gaussian.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/proveit_three_player_games_and_gaussian_moments_2026-12-01/isotropic_normalization/gaussian_moment_hierarchy.tex}{\nolinkurl{proveit_three_player_games_and_gaussian_moments_2026-12-01 / isotropic_normalization/gaussian_moment_hierarchy.tex}}; \texttt{thm:main}, \texttt{thm:precision}, \texttt{thm:circuits}, \texttt{thm:rigidity}.}
+
+
+\profile{B13}{Exact cycle and matching counts from rank and feedback structure}{Parameterized and exponential-time algorithms}
+
+\textbf{Result.} For an explicitly supplied rational decomposition \(A=S+UV^T\), with rank
+width \(r\), input length \(L\), and correction-graph feedback-edge number
+\(\beta\), the packages obtain deterministic exact Hamiltonian sums with
+\[
+(L+1)^{O(1)}
+2^{O(\beta/\sqrt{\log(2+\beta)})}
+\binom{n+r}{r}^{O(1)}
+\]
+bit cost under fast contraction. The extension computes complete simple-path
+and simple-cycle length profiles, mandatory-vertex constraints and exact
+weighted samples. Related bounds hold for permanents and hafnians.
+Without the new contraction premise, the papers still obtain the same
+structural bounds with \(2^{O(\beta)}\). Thus fixed-rank forest corrections
+admit polynomial-time exact profiles, including Hamiltonian-cycle counts in
+the complement of an arbitrary forest.
+
+
+\textbf{Why it matters.} These results expose tractable dense instances through a decomposition whose
+complexity is governed by cycles and rank, rather than by the number of
+nonzero matrix entries. Under the faster premise, \(L=n^{O(1)}\),
+\(\beta=O(n)\) and \(r=o(n)\) give subexponential time. The same structure supports enumeration
+and sampling, extending an isolated scalar count into a more useful toolkit.
+
+
+\textbf{Scope and dependencies.} The improved feedback exponent imports clique contraction; the forest
+conclusion does not. Signed rational decompositions are allowed, but actual
+object weights must be nonnegative for sampling, which has expected bit cost.
+The feedback graph is defined differently for Hamiltonian sums and permanents.
+The result does not discover an optimal sparse-plus-low-rank decomposition
+of an arbitrary matrix.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/hamiltonian_feedback_rank_2026-12-01/main.tex}{\nolinkurl{hamiltonian_feedback_rank_2026-12-01 / main.tex}}; \texttt{thm:main}, \texttt{thm:unconditional}, \texttt{cor:complement}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/ProveIt_Asymptotic_Complexity_2026-12-01/counting_extensions/paper.tex}{\nolinkurl{ProveIt_Asymptotic_Complexity_2026-12-01 / counting_extensions/paper.tex}}; \texttt{thm:profiles}, \texttt{thm:sampling}, \texttt{cor:unconditional}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/sparse_lowrank_exact_research/main.tex}{\nolinkurl{sparse_lowrank_exact_research / main.tex}}; \texttt{thm:haf}, \texttt{thm:per}, \texttt{cor:regime}.}
+
+
+\profile{B14}{Subquadratic determinant dependence in integer optimization}{Integer optimization}
+
+\textbf{Result.} For standard-form integer optimization
+\(\min\{c^Tx:Ax=b,\ x\in\Z_{\ge0}^n\}\), let \(r\) be the rank and
+\(\Delta_\Lambda\) the largest full-rank minor divided by the gcd of all
+full-rank minors, after removing dependent rows. The package proves the transfer
+\[
+\text{min-plus convolution in }s^\rho\operatorname{poly}(B+\log s)
+\quad\Longrightarrow\quad
+2^{O(r)}\Delta_\Lambda^{\rho}\operatorname{poly}(L)
+\]
+for exact optimization, \(1\le\rho\le2\). The algorithm returns an optimum,
+infeasibility, or an integer feasible point and an improving ray. The proposed
+numerical specialization is a Las Vegas expected bound with
+\(\rho=1.999\), using the imported min-plus result.
+
+
+\textbf{Why it matters.} The main advance preserves singly exponential dependence on the rank while
+transferring a strict power saving in the determinant parameter. A deterministic
+additive encoding into a cyclic group of order at most
+\(256^r\Delta_\Lambda\) preserves every addition used by the dynamic
+program. The intrinsic determinant is invariant under rescaling equations,
+so the bound measures the underlying lattice rather than arbitrary notation.
+
+
+\textbf{Scope and dependencies.} The transfer inherits determinism or zero-error expected time from convolution.
+Its structural proof needs classical inputs, not the newer Euclidean prefix
+theorem used by the earlier Graver package. The specialization requires the
+stated exact bit-complexity interface. It improves optimization's determinant
+dependence, not the existing linear-determinant feasibility bound. Rank and
+the numerical determinant can be large in binary input length; general
+integer programming does not become polynomial-time.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/subquadratic_determinant_ilp_2026-12-01/subquadratic_determinant_ilp.tex}{\nolinkurl{subquadratic_determinant_ilp_2026-12-01 / subquadratic_determinant_ilp.tex}}; \texttt{thm:transfer}, \texttt{thm:hash}, \texttt{cor:1999}. The transfer is selected; the numerical exponent is an imported-algorithm specialization.}
+
+
+\profile{B15}{Counting optimal submodular flows and quota-constrained factors}{Combinatorial optimization and sampling}
+
+\textbf{Result.} Under the imported polymatroid-intersection approximation theorem, integral
+submodular flows with binary capacities admit fully polynomial randomized
+relative counting and nearly uniform sampling. The guarantees also apply to
+exact minimizers of separable discrete-convex costs and to distinct realizable
+imbalance vectors, independent of their numbers of realizing flows. A companion
+transfers perfect-matching approximation to weighted graph factors with
+at most three consecutive allowed degrees per vertex and laminar exact
+quotas on vertices taking their middle degree, including restriction to optimal costs.
+Both developments locate a sharp obstruction: two independent submodular
+imbalance conditions, or two simultaneous quota partitions, already make
+feasibility NP-complete on simple unit-capacity or disjoint-edge instances.
+
+
+\textbf{Why it matters.} Optimization can reveal a best solution without describing how many equally
+good solutions exist. These packages extend counting and sampling to the
+optimal faces themselves, with applications to networks, path-and-cycle
+packings and endpoint quotas. Their hardness boundaries explain which extra
+constraints destroy the tractable structure and prevent unrestricted extension
+of the counting algorithms.
+
+
+\textbf{Scope and dependencies.} The counting algorithms depend on recent imported approximation schemes;
+deterministic feasibility and optimization are separate classical ingredients.
+Running costs are polynomial in the binary encoding and accuracy parameters,
+with evaluation of supplied submodular and convex oracles charged separately.
+Samples are always feasible and, in the optimal case, always optimal, while
+their distributions are approximate. An FPRAS for the two-constraint
+generalizations would imply \(\mathsf{RP}=\mathsf{NP}\).
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/submodular_flow_research/paper.tex}{\nolinkurl{submodular_flow_research / paper.tex}}; \texttt{thm:main}, \texttt{thm:patterns}, \texttt{thm:hard}, \texttt{thm:convex}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/quota_factor_research/quota_factors.tex}{\nolinkurl{quota_factor_research / quota_factors.tex}}; \texttt{thm:main}, \texttt{thm:hardness}, \texttt{thm:optpm}.}
+
+
+\profile{B16}{The curvature--accuracy phase diagram for normalization queries}{Sampling and oracle complexity}
+
+\textbf{Result.} Consider exact value-and-gradient access to \(C^2\) potentials with known
+minimum \(V(0)=0\), \(\nabla V(0)=0\), and
+\(I\preceq\nabla^2V\preceq(1+\beta)I\). Let \(Q_{\rm norm}\) be the
+query complexity of relative-\(\varepsilon\) estimation of
+\(\int_{\R^d}e^{-V}\). Under the imported sampling theorem, for fixed
+\(a,b\ge0\) and \(0<\varepsilon_0\le1/4\),
+\[
+\lim_{d\to\infty}
+\frac{\log(1+Q_{\rm norm}(d,d^{-b},\varepsilon_0d^{-a}))}{\log d}
+ =\max\{0,1+2a-2b\}.
+\]
+Exactly one query is optimal eventually when \(a+1/2<b<a+1\).
+Zero queries suffice exactly when
+\(\varepsilon\ge\tanh(\tfrac d4\log(1+\beta))\).
+
+
+\textbf{Why it matters.} This gives a matching parameter law linking dimension, closeness of curvature
+to Gaussian and required relative accuracy. At fixed curvature and accuracy,
+the optimal exponent is one. Combining all annealing temperatures into one
+product distribution allows one invocation of a constant-accuracy sampler,
+while the endpoint analysis identifies when even that machinery is unnecessary.
+
+
+\textbf{Scope and dependencies.} The high-dimensional upper exponent uses the recent subpolynomial-query
+sampler. The lower bound permits arbitrary randomized adaptive queries;
+the zero-query and small-curvature conclusions use ordinary Gaussian
+importance sampling and do not require that premise. This is oracle query
+complexity with unrestricted computation between calls, not a near-linear
+running-time or bit-cost claim. The minimum and its value must be known,
+and the zero-query equivalence assumes success probability greater than one half.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/normalization_query_phase_diagram_2026-12-01/sections/01_results.tex}{\nolinkurl{normalization_query_phase_diagram_2026-12-01 / sections/01_results.tex}}; \texttt{thm:main-upper}, \texttt{thm:main-lower}, \texttt{cor:phase}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/normalization_query_phase_diagram_2026-12-01/sections/05_phase.tex}{\nolinkurl{normalization_query_phase_diagram_2026-12-01 / sections/05_phase.tex}}; \texttt{prop:zero}, \texttt{prop:one}.}
+
+
+\profile{B17}{Exact tensor extraction, activation, and a strict catalytic boundary}{Tensors and quantum information}
+
+\textbf{Result.} For a fully tagged direct sum of wire networks on a common finite tree, the
+package computes subrank and partition rank of every tensor power by the same
+finite multinomial formula. For an integer \(q\ge2\), let \(X_{T,q}\)
+be the direct sum of one \(q\)-dimensional wire for each of the tree's
+\(m\ge2\) edges. Then
+\[
+Q(X_{T,q}^{\otimes n})
+=\sum_{n_1+\cdots+n_m=n}
+\binom{n}{n_1,\ldots,n_m}q^{\min_i n_i},
+\qquad \widetilde Q(X_{T,q})=m q^{1/m}.
+\]
+For every \(s\ge1\), exact catalytic extraction has the sharp threshold
+\[
+Q_{\rm cat}(X_{T,q}^{\otimes s})
+=\left\lceil(mq^{1/m})^s\right\rceil-1.
+\]
+
+
+\textbf{Why it matters.} This is a complete finite-copy solution in a substantial structured class.
+It distinguishes asymptotic capacity from an attainable catalytic endpoint,
+identifies the first activation at power \(m\), and gives families whose
+flattening ranks agree at every power although their asymptotic subranks have
+an unbounded ratio.
+
+
+\textbf{Scope and dependencies.} The finite tree formula and strict catalytic boundary use classical
+partition-rank and catalyst results, without the recent Euclidean-price
+input. Some geometric-spectrum companion statements do use that input.
+Every party must carry the direct-sum tag; arbitrary tensor sums or arbitrary
+networks are not covered. Catalysts are finite and returned exactly, with no
+efficiency bound on their size.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/tree_tensor_activation/sections/tree_law.tex}{\nolinkurl{tree_tensor_activation / sections/tree_law.tex}}; \texttt{thm:tree-exact}, \texttt{thm:tree-rate}, \texttt{cor:tree-delay}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/tree_tensor_activation/sections/catalysis.tex}{\nolinkurl{tree_tensor_activation / sections/catalysis.tex}}; \texttt{cor:tree-catalytic-exact}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/tree_tensor_activation/sections/comparison.tex}{\nolinkurl{tree_tensor_activation / sections/comparison.tex}}; \texttt{thm:identical-flattenings}.}
+
+
+\profile{B18}{Sharp rank-allocation frontiers and a Hadamard cut hierarchy}{Algebra and tensor complexity}
+
+\textbf{Result.} For \(k=2^h\) equal-rate wires, any nonempty subset \(C\) of the
+Sylvester--Hadamard cut family has the exact attainable exponent region
+\[
+\sum_{s\in C}a_s^2\ge k^2\tau^2.
+\]
+Consequently the best common exponent with at most \(M\) transversal cut
+types is \(\tau k/\sqrt{\min(M,k)}\), for both exact and algebraic-border
+decompositions over every field. With three equal wires, allowing respectively
+one, two, three, or four cut types gives exponents
+\(3,\sqrt5,2,\sqrt3\).
+
+
+\textbf{Why it matters.} These are full tradeoff laws, including unequal budgets and the price of
+forbidding decomposition types. Only \(k\) Hadamard types suffice to match
+the optimum available from exponentially many cuts, and fewer cannot suffice
+at equal rates. The boundary's rigidity connects optimal tensor
+decompositions to orthogonal sign patterns.
+
+
+\textbf{Scope and dependencies.} The sharp lower and upper matches assume Euclidean spectral prices and the
+simultaneous/shifted crossing input. The wire count is fixed while local
+dimensions grow. The dyadic formula does not settle every non-dyadic case.
+Companion work supplies a simultaneous crossing construction without the
+Euclidean-price assumption, and additional exact three-wire allocation regions.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/algebra/hadamard_rank_allocation/paper.tex}{\nolinkurl{hadamard_rank_allocation / paper.tex}}; \texttt{thm:hadamard}, \texttt{cor:hierarchy}, \texttt{thm:lower}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/algebra/partial_transpose_rank/paper.tex}{\nolinkurl{partial_transpose_rank / paper.tex}}; \texttt{thm:ellipse}, \texttt{cor:hierarchy}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/algebra/tensor_rank_allocation_2026-12-01/paper.tex}{\nolinkurl{tensor_rank_allocation_2026-12-01 / paper.tex}}; \texttt{thm:three-allocation}, \texttt{thm:two-classes}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/algebra/simultaneous_crossing_law_2026-11-30/paper.tex}{\nolinkurl{simultaneous_crossing_law_2026-11-30 / paper.tex}}; \texttt{thm:main-result}, \texttt{thm:finite-fock}.}
+
+
+\profile{B19}{The exact number of copies needed for universal quantum decorrelation}{Quantum information}
+
+\textbf{Result.} For \(n\ge2\) finite-dimensional parties, each of dimension at least two,
+and any integer \(m\ge1\), let \(\mathcal C_m\) consist of all fixed quantum channels taking \(m\)
+independent copies of an unknown state to one output while preserving
+every one-party marginal for every input. With total correlation
+\(I(\rho)=\sum_i S(\rho_i)-S(\rho)\), the package proves
+\[
+\inf_{\Phi\in\mathcal C_m}\sup_{I(\rho)>0}
+\frac{I(\Phi(\rho^{\otimes m}))}{I(\rho)}
+=\frac{(n-m)_+}{n-1}.
+\]
+An explicit randomized routing channel attains the optimum, and rare
+shared classical bits already witness sharpness against all quantum
+channels. Thus exact universal decorrelation requires precisely \(n\)
+copies, and reducing the worst-case fraction to \(\theta\in[0,1]\)
+requires \(\lceil n-\theta(n-1)\rceil\) copies.
+
+
+\textbf{Why it matters.} This solves a resource question over arbitrary collective operations,
+including ancillas, measurements and feedback. The optimal operation is
+simple despite the unrestricted competitor class. The paper also gives
+exact finite-time entropy contraction for repeated random assembly and
+sharp laws for general random partitions, with the same worst-case
+coefficients for quantum and classical binary states.
+
+
+\textbf{Scope and dependencies.} The required entropy inequalities are proved within the package using
+submodularity and strong subadditivity. Independent input copies are
+supplied; no cloning is assumed. The channel must be fixed without knowing
+the state and must preserve local marginals for every density matrix.
+Total correlation counts both classical dependence and entanglement, so
+the theorem is not a formula for an entanglement measure alone.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/mathematical-physics/quantum_decorrelation_2026-11-28/sections/main_result.tex}{\nolinkurl{quantum_decorrelation_2026-11-28 / sections/main_result.tex}}; \texttt{thm:minimax}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/mathematical-physics/quantum_decorrelation_2026-11-28/paper.tex}{\nolinkurl{quantum_decorrelation_2026-11-28 / paper.tex}}; \texttt{thm:partition}, \texttt{thm:profile}, \texttt{thm:pure-minimax}. Further sharp partition, iteration and pure-input results.}
+
+
+\profile{B20}{Uncomputable ground-state topology despite an exactly known spectral gap}{Mathematical physics and topology}
+
+\textbf{Result.} A single fixed-mode Hermitian oscillator template of occupation degree at
+most five, with a five-dimensional internal space and only first torus
+harmonics, realizes every limit-computable binary function as the first
+Chern number of its ground-state line. For every valid input, the ground
+state is unique, the gap is exactly one throughout the parameter torus,
+the resolvent is compact, and all positive-temperature Gibbs traces are
+finite. Moreover \(\|\partial_iH\|\le1\), and dynamics and resolvents are
+uniformly strongly computable. A subfamily satisfies
+\[
+-7\le E_0(k)\le0,\qquad
+\operatorname{Ch}_1(H_a)\in\{0,1\},
+\]
+with deciding the Chern bit many-one equivalent to the halting problem.
+
+
+\textbf{Why it matters.} A spectral gap protects a chosen eigenline against perturbations, but does
+not necessarily let an algorithm locate that eigenline in an infinite
+occupation basis. The package makes that distinction exact and classifies
+the realizable labels in its effective block model. It also supplies a
+positive boundary: a computable ground-energy interval narrower than the
+gap restores computability of the Chern number.
+
+
+\textbf{Scope and dependencies.} The realization assumes single-fold Diophantine representation; the universal
+arithmetic coefficients and mode count are not numerically supplied.
+The invariant belongs to a line bundle over external parameters. This is
+not a claim about finite-dimensional Hamiltonians, spatially local lattice
+topological order, or thermodynamic Hall conductance. The converse
+classification applies to the stated effective block class. Perturbations
+of norm below \(1/2\) preserve the Chern invariant and leave a positive gap.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/mathematical-physics/chern_computability/chern_computability.tex}{\nolinkurl{chern_computability / chern_computability.tex}}; \texttt{thm:main}, \texttt{cor:halting}, \texttt{thm:converse}, \texttt{cor:classes}, \texttt{thm:certificate}.}
+
+
+\profile{B21}{One smooth forced fluid with noncomputable convergent time averages}{Partial differential equations and dynamics}
+
+\textbf{Result.} For every positive computable viscosity, every finite \(k\), and every
+positive rational smallness bound, the package constructs one computably
+smooth divergence-free force on the flat three-torus, stationary after
+time one, whose classical Navier--Stokes solution from rest exists globally.
+The force and velocity satisfy the prescribed \(C^k\) smallness bound.
+For one fixed smooth observable and computable rational particle labels
+\(a_e\) on a fixed line, the Lagrangian trajectories satisfy
+\[
+\lim_{T\to\infty}\frac1T\int_0^T h(\Phi_t(a_e))\,dt
+=\mathbf1_K(e),
+\]
+where \(K\) is the halting set. A fixed computable atomic initial
+distribution has an ensemble limit of exact degree \(\mathbf0'\), although
+every finite-time integral is computable.
+
+
+\textbf{Why it matters.} The transfer upgrades encoded reachability into an actual convergent,
+binary-valued long-time statistic in one fixed smooth PDE. A fixed error
+less than \(1/2\) already makes uniform prediction impossible. The ensemble
+version also proves the absence of a computable convergence modulus, making
+the distinction between finite-time simulation and limiting statistics
+particularly concrete.
+
+
+\textbf{Scope and dependencies.} The construction adapts the imported reversible processor, routing and
+suspension machinery and proves the added persistent-output mechanism.
+The force is designed for the prescribed solution. This is neither a claim
+about unforced Navier--Stokes regularity nor about generic forcing, analytic
+forcing, positive-measure basins, or robustness of the infinite-time coding.
+The noncomputable ensemble uses an explicitly atomic distribution.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/partial-differential-equations/fluid_averages_research/fluid_averages.tex}{\nolinkurl{fluid_averages_research / fluid_averages.tex}}; \texttt{main}, \texttt{ensemble}, \texttt{modulus}.}
+
+
+\profile{B22}{New planar-boundary consequences of the reported Cannon theorem}{Geometric group theory and three-manifolds}
+
+\textbf{Result.} Using the reported Cannon theorem, the package derives the following
+geometric consequences. For a torsion-free hyperbolic group,
+\[
+G\text{ is }\mathrm{PD}(3)
+\quad\Longleftrightarrow\quad\partial G\cong S^2
+\quad\Longleftrightarrow\quad
+G\cong\pi_1(M)
+\]
+for a closed hyperbolic three-manifold \(M\). Hyperbolic groups with
+Sierpi\'nski carpet boundary act geometrically on convex subsets of
+hyperbolic three-space with nonempty totally geodesic boundary. Relatively
+hyperbolic groups with spherical Bowditch boundary and free-abelian
+peripheral groups are Kleinian. A non-elementary hyperbolic group with
+planar boundary and no element of order two has a finite-index subgroup
+isomorphic to a convex-cocompact Kleinian group.
+
+
+\textbf{Why it matters.} These extensions connect abstract group boundaries to concrete
+three-dimensional geometry. They address the hyperbolic case of the
+three-dimensional Poincar\'e-duality group problem, the
+Kapovich--Kleiner carpet conjecture, the toral relative Cannon conjecture,
+and a substantial planar-boundary case. The consequence statements are
+absent from the excluded web catalog according to the package's explicit
+scope audit.
+
+
+\textbf{Scope and dependencies.} The new selected statements are consequences, not a new proof of Cannon's
+theorem. Their deductions use established bridges due to Bestvina--Mess,
+Kapovich--Kleiner, Groves--Manning--Sisto and Ha\"issinsky. Their validity
+therefore depends on the imported Cannon input. The claims do not settle
+the general, non-hyperbolic \(\mathrm{PD}(3)\) problem, arbitrary peripheral
+groups, or every group with planar boundary.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/probability-and-statistical-mechanics/crossfield_consequences_2026-12-01/paper.tex}{\nolinkurl{crossfield_consequences_2026-12-01 / paper.tex}}; \texttt{thm:pd3}, \texttt{thm:carpet}, \texttt{thm:relative}, \texttt{thm:planar}.}
+
+
+\profile{B23}{Exactly two ground states for the planar random Ising ferromagnet}{Probability and statistical mechanics}
+
+\textbf{Result.} Let the nearest-neighbour couplings on \(\Z^2\) be independent with a common
+atomless law \(G\) on \([0,\infty)\). Suppose independent \(X_i\sim G\)
+satisfy
+\[
+\mathbb E\bigl[\min(X_1,X_2,X_3,X_4)^2\bigr]<\infty.
+\]
+Assuming the imported absence-of-bigeodesics theorem, almost surely the
+only infinite-volume ground states are the two constant spin configurations.
+For each finite window, all finite-volume ground states in sufficiently
+large containing boxes are constant on that window, uniformly over boundary
+conditions. Every zero-temperature weak limit of Gibbs states is a mixture
+of the two constant configurations; the package also treats expanding
+finite volumes with arbitrary boundary conditions.
+
+
+\textbf{Why it matters.} This identifies the entire ground-state space of a basic two-dimensional
+disordered model and gives a strong local conclusion that is uniform in
+distant boundary conditions. It also determines the possible limiting
+equilibrium measures as temperature approaches zero. The moment hypothesis
+allows substantially heavier tails than a finite second moment of an
+individual coupling.
+
+
+\textbf{Scope and dependencies.} The decisive input is the recently reported nonexistence of planar
+first-passage bigeodesics under the same law assumptions. The domain-wall
+bridge is classical, due to Newman; this package develops its finite-volume
+and Gibbs-limit consequences. This concerns nonnegative random
+ferromagnetic couplings, not frustrated spin glasses, positive-temperature
+uniqueness, or multistate Potts systems with branching interfaces.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/probability-and-statistical-mechanics/crossfield_consequences_2026-12-01/paper.tex}{\nolinkurl{crossfield_consequences_2026-12-01 / paper.tex}}; \texttt{thm:two}, \texttt{thm:window}, \texttt{thm:zero}.}
+
+
+\profile{B24}{Almost Euclidean hyperbolicity cones with no finite semidefinite lift}{Convex geometry and optimization}
+
+\textbf{Result.} Given a degree-\(d\) hyperbolic polynomial whose cone has no finite
+semidefinite lift, the package constructs degree-\(4d\) hyperbolic
+polynomials with centrally symmetric compact bases \(C_\varepsilon\)
+satisfying
+\[
+(1-\varepsilon)B\subset C_\varepsilon\subset B.
+\]
+The bases are uniformly convex, retain the original cone as a tangent
+cone at a distinguished boundary point, and every cap there has no finite
+semidefinite lift. Their polars are near-ball \(C^{1,1}\) bodies with the
+same obstruction. At each fixed matrix size \(r\), a positive Hausdorff
+neighbourhood of such a body excludes every size-\(r\) lift. The dimension
+and polynomial degree can remain fixed while \(\varepsilon\to0\).
+
+
+\textbf{Why it matters.} The result shows that excellent Euclidean shape, symmetry and quantitative
+convexity do not remove an exact semidefinite-representation obstruction.
+It strengthens the seed counterexample by moving the obstruction arbitrarily
+close to the ball and making its persistence under each fixed lift-size
+budget explicit. A two-way quantitative reduction also compares the seed's
+lift size with that of the constructed body.
+
+
+\textbf{Scope and dependencies.} Existence of a seed uses the imported counterexample to the projected Lax
+conjecture. The compactification, shape bounds, tangent transfer and
+fixed-size closure argument are package contributions. The stated smoothness
+belongs to the polar; the original bases are not asserted smooth. The
+Hausdorff tolerances are existence bounds for each \(r\), not a universal
+effective approximation-complexity rate.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/convex-and-metric-geometry/nearly_euclidean_hyperbolicity/paper.tex}{\nolinkurl{nearly_euclidean_hyperbolicity / paper.tex}}; \texttt{thm:main}, \texttt{thm:robust}, \texttt{thm:transfer}, \texttt{cor:existence}, \texttt{cor:approx}.}
+
+
+\profile{B25}{One simple group exhibiting every positive-characteristic and finite-alphabet obstruction}{Group theory and symbolic dynamics}
+
+\textbf{Result.} The package constructs one infinite simple group \(S\) of type
+\(F_\infty\), containing every word-hyperbolic group, such that for every
+field \(k\),
+\[
+k[S]\text{ directly finite}
+\Longleftrightarrow k[S]\text{ stably finite}
+\Longleftrightarrow\operatorname{char}k=0.
+\]
+For every finite alphabet of size at least two, the full shift over this
+same group admits an injective nonsurjective cellular automaton with a
+finite-local left inverse; its proper image is a shift of finite type.
+A separate unconditional estimate forces every inverse-pair defect
+\(ab=1\ne ba\) in characteristic \(p\) to satisfy, for
+\(s=|\operatorname{supp}a|+|\operatorname{supp}b|\),
+\[
+\log p\le32(s+2)(s+3)(s+10)2^s\log(s+3).
+\]
+
+
+\textbf{Why it matters.} The contribution is the conjunction on one structurally restricted group:
+simplicity, finite presentation, universality, every positive characteristic,
+and every nontrivial finite alphabet. The quantitative estimate adds a
+universal obstruction: witness support must grow at least on the
+\(\log\log p\) scale, even though counterexamples exist for all primes.
+
+
+\textbf{Scope and dependencies.} The existence theorem imports the simple \(F_\infty\)-overgroup theorem
+and an external all-prime hyperbolic counterexample theorem. The web
+catalog's single odd-prime result alone would not suffice. Nonsurjunctivity
+and local inverses already occur upstream; only their strengthened common
+realization is selected here. The support estimate uses the classical
+arithmetic Nullstellensatz independently of those recent inputs. No short
+presentation or numerical universal word-problem bound is supplied.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/group-theory/simple_group_dichotomy_research/sections/main_result.tex}{\nolinkurl{simple_group_dichotomy_research / sections/main_result.tex}}; \texttt{thm:main}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/group-theory/simple_group_dichotomy_research/sections/quantitative_support.tex}{\nolinkurl{simple_group_dichotomy_research / sections/quantitative_support.tex}}; \texttt{thm:quantitative-support}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/group-theory/simple_group_dichotomy_research/sections/audit.tex}{\nolinkurl{simple_group_dichotomy_research / sections/audit.tex}}; . Explicit upstream scope and novelty audit.}
+
+
+\profile{B26}{The exact oracle threshold for recognizing Euclidean Ramsey configurations}{Combinatorics and computable analysis}
+
+\textbf{Result.} For distinct points on a fixed unit sphere affinely spanning \(\R^d\), \(d\ge2\),
+Ramsey recognition from arbitrarily accurate real-coordinate approximations
+has the exact threshold \(n=d+5\). At and above it, recognition is strongly
+Weihrauch equivalent to testing whether a binary stream has finitely many
+ones. On valid computable coordinate names the positive instances are
+\(\Sigma^0_2\)-complete, so the second Turing jump \(\mathbf0''\) is the
+exact uniform oracle requirement. Hardness persists on a compact analytic
+one-parameter family with uniformly separated points and polynomial-time
+coordinate names. In contrast, supplying the full prime ideal of rational
+coordinate relations yields a terminating algebraic recognition algorithm.
+
+
+\textbf{Why it matters.} The theorem measures precisely what numerical coordinate access omits.
+Its companion geometric classification is also sharp: for every \(n\ge7\),
+the Ramsey locus of ordered circle configurations is locally
+\(F_\sigma\)-complete, dense, meager and null, with Hausdorff dimension six
+and locally infinite but sigma-finite six-dimensional measure.
+
+
+\textbf{Scope and dependencies.} Recognition uses the imported tensor-field characterization of Euclidean
+Ramsey sets. The statement that all affinely spanning spherical configurations with
+\(d+1\le n\le d+4\) are Ramsey additionally imports Jones's spherical
+small-set theorem. These antecedents are not selected again. The hardness
+is about approximation-oracle input, and does not establish undecidability
+for rational or algebraic coordinates with full exact relations available.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/combinatorics/ramsey_recognition_research/paper.tex}{\nolinkurl{ramsey_recognition_research / paper.tex}}; \texttt{thm:upper}, \texttt{thm:hard}, \texttt{thm:local}, \texttt{thm:certificate}.}
+
+
+\profile{B27}{Quadratic symplectic maps at the threshold of rational periodic-point undecidability}{Dynamical systems and arithmetic geometry}
+
+\textbf{Result.} The package transforms any rational quadratic system with nonempty compact
+real zero set \(B\) into an exact symplectic polynomial automorphism \(F\)
+whose map and inverse both have degree two, with
+\[
+\operatorname{Fix}(F)(\R)
+=\operatorname{Per}(F)(\R)
+=\operatorname{NW}(F)(\R)\cong B(\R).
+\]
+Rational periodic points correspond exactly to \(B(\Q)\); every nonfixed
+real orbit escapes in at least one time direction. The map and inverse can
+be made arbitrarily close to the identity on any prescribed bounded region.
+Combined with the imported rational Diophantine and spherical normal-form
+inputs, rational periodic-point existence has degree \(\mathbf0'\), even
+with a spherical real nonwandering set and fixed points over every
+\(\Z_p\). Degree-one affine dynamics remain decidable.
+
+
+\textbf{Why it matters.} This locates an exact degree-one/degree-two boundary and isolates arithmetic
+undecidability from complicated real recurrence. The real invariant set can
+be geometrically simple and every recurrent real point fixed. Companion
+constructions retain undecidability when a rational fixed point is supplied,
+or require an additional point of a prescribed exact period.
+
+
+\textbf{Scope and dependencies.} The quadratic dynamical transfer is proved in the package; the undecidability
+consequences depend on the imported status of Hilbert's tenth problem over
+\(\Q\) and appropriate arithmetic normal forms. Dimension generally grows
+with the input; a fixed-dimension assertion needs an extra universal
+arithmetic hypothesis. The compact construction does not assert a smooth
+complex fixed-point scheme or exclude nonreal periodic points.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/dynamical-systems-and-ergodic-theory/symplectic_periodic_points_research/paper.tex}{\nolinkurl{symplectic_periodic_points_research / paper.tex}}; \texttt{thm:transfer}, \texttt{thm:main}, \texttt{cor:threshold}, \texttt{cor:known}, \texttt{thm:exactperiod}, \texttt{cor:fixed}.}
+
+
+\profile{B28}{A countable spectrum and exact exceptional strata for self-similar projections}{Fractal geometry and harmonic analysis}
+
+\textbf{Result.} For a self-similar measure generated by finitely many scalar homotheties
+\(x\mapsto r_i x+a_i\), with positive weights and \(0<|r_i|<1\),
+one-dimensional projection dimensions take only countably many values.
+The package identifies the strata by exact finite-word collision relations.
+Writing \(D_* =\min(1,\dim_H\mu)\), every strict sublevel set
+\[
+\{v\in S^{d-1}:\dim_H(\pi_v\mu)<t\},\qquad t\le D_*,
+\]
+is exactly a countable union of proper linear subspheres, with finite
+collision and entropy certificates. Consequently exceptional planar
+directions are at most countable; in higher dimension their Hausdorff
+dimension is at most \(d-2\). A countable collection of such measures
+simultaneously has maximal projection dimension on a residual,
+full-measure set of directions.
+
+
+\textbf{Why it matters.} The result replaces a bound on an exceptional set with an algebraic
+description of the entire dimension spectrum. Arithmetic product examples
+also separate dimension, absolute continuity and Fourier decay: almost every
+direction can have an \(L^2\) density while a residual set gives singular
+full-dimensional Rajchman projections with arbitrarily slow Fourier decay.
+Explicit computable exceptional slopes are constructed.
+
+
+\textbf{Scope and dependencies.} The package transfers the imported one-dimensional entropy-rate dimension
+formula. Unequal contractions, signs and exact overlaps are allowed, but
+arbitrary rotations are not. The sharper arithmetic/Fourier classification
+uses the additional digit-set and coprimality hypotheses in its stated
+product model; it is not asserted for all self-similar measures or all
+fractals.
+
+
+{\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/real-and-complex-analysis/projection_dimension_research/projection_spectrum.tex}{\nolinkurl{projection_dimension_research / projection_spectrum.tex}}; \texttt{thm:spectrum}, \texttt{cor:simultaneous}, \texttt{thm:arith}, \texttt{thm:effective}.}
+
+
+
+\clearpage\section{Coverage, consolidation, and using the archive}
+The inventory includes every package in the snapshot.
+Its \texttt{selected\_in} field links packages to the profiles citing them.
+An empty field records omission from this selection, not an adverse
+assessment of the mathematics.
+
+\subsection*{Complete package coverage}
+\begin{longtable}{@{}L{107mm}rr@{}}\toprule
+Repository subject category & Packages & Statements\\\midrule\endfirsthead
+\toprule Repository subject category & Packages & Statements\\\midrule\endhead
+\bottomrule\endfoot
+
+Number theory & 66 & 440\\
+
+Algebraic and complex geometry & 3 & 40\\
+
+Real and complex analysis & 2 & 14\\
+
+Convex and metric geometry & 3 & 29\\
+
+Theoretical computer science & 71 & 498\\
+
+Dynamical systems and ergodic theory & 2 & 18\\
+
+Combinatorics & 11 & 79\\
+
+Algebra & 6 & 49\\
+
+Probability and statistical mechanics & 14 & 128\\
+
+Group theory & 2 & 23\\
+
+Mathematical physics & 21 & 198\\
+
+Functional analysis & 1 & 10\\
+
+Differential geometry & 2 & 17\\
+
+Partial differential equations & 1 & 3\\
+
+\midrule\textbf{Total} & \textbf{205} & \textbf{1,546}\\\end{longtable}
+
+
+Categories follow repository filing. Some number-theory packages, for
+example, also contain results selected for their computational consequences.
+
+\subsection*{Consolidations that affect the shortlist}
+Related arithmetic normal forms, sparse-plus-low-rank counting algorithms,
+Gaussian inference results, tensor hierarchies, thermal models and
+elliptic-rank refinements are grouped by contribution. Their differing
+hypotheses remain explicit. Detailed censuses and further applications
+remain in the inventory; this editorial selection is not exhaustive.
+
+\subsection*{Suggested reading paths}
+\begin{itemize}
+\item \textbf{Algorithms:} A01, A05, A07, A08, A10; then B10--B16.
+\item \textbf{Arithmetic and geometry:} A02, A03, A09, A12; then B01--B09.
+\item \textbf{Information and physics:} A04, A06, A11; then B17--B24.
+\end{itemize}
+
+\subsection*{Archive contents and reproducibility}
+The archive contains standalone LaTeX, JSON profiles and inventory,
+a source manifest, build and document-check scripts, verification records
+and checksums. The JSON preserves source labels and immutable links;
+the manifest records Git blob hashes. Run \texttt{build.sh} with Tectonic
+or XeLaTeX. The integrity check validates document structure and source
+metadata, not mathematical proofs. See \texttt{README.txt} for instructions.
+
+Every source citation is pinned to commit
+\texttt{e02689573120d7813977bf5340083e43ad3a3af8}.
+\end{document}

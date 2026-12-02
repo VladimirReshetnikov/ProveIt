@@ -1,0 +1,968 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.73in,headheight=15pt,headsep=15pt,footskip=24pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{fancyhdr,titlesec,needspace}
+\usepackage{hyperref}
+\definecolor{Navy}{HTML}{17324D}
+\definecolor{Teal}{HTML}{006C75}
+\definecolor{Muted}{HTML}{546575}
+\definecolor{Pale}{HTML}{EAF2F5}
+\hypersetup{colorlinks=true,linkcolor=Teal,urlcolor=Teal,citecolor=Teal,
+  pdftitle={A Catalog of Important Asymptotic Complexity Results on Hexagon},
+  pdfauthor={OpenAI ChatGPT},
+  pdfsubject={Thirty selected results and seven related works; December 2, 2026}}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{Muted}HEXAGON \quad ASYMPTOTIC COMPLEXITY}
+\fancyhead[R]{\small\color{Muted}December 2, 2026}
+\fancyfoot[L]{\scriptsize\color{Muted}Versioned source catalog \enspace|\enspace Statements as reported}
+\fancyfoot[R]{\small\color{Muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\titleformat{\section}{\Large\bfseries\color{Navy}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{Navy}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{9pt}
+\titlespacing*{\subsection}{0pt}{11pt}{5pt}
+\newcommand{\field}[2]{\par\textbf{\color{Navy}#1}\ #2}
+\newcommand{\entrytag}[1]{\colorbox{Pale}{\strut\scriptsize\sffamily\bfseries #1}}
+\newcommand{\catalogref}[1]{\hyperref[entry:#1]{\textsf{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{0.55in}
+{\color{Teal}\sffamily\bfseries\large RESEARCH CATALOG\par}
+\vspace{0.32in}
+{\color{Navy}\fontsize{32}{37}\selectfont\bfseries
+Important Results in\\[3pt]Asymptotic Complexity\par}
+\vspace{0.22in}
+{\Large From Hexagon\par}
+\vspace{0.32in}
+{\color{Teal}\rule{\textwidth}{1.4pt}}
+\vspace{0.16in}
+{\large Snapshot: December 2, 2026\par}
+\vspace{0.38in}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+{\Huge\color{Navy}30} & {\Huge\color{Navy}7} & {\Huge\color{Navy}5}\\
+Detailed entries & Related references & Subject areas
+\end{tabularx}\par
+\vspace{0.48in}
+{\large A curated guide to major reported bounds, their computational
+models, consequences, assumptions, and verification status.\par}
+\vfill
+\colorbox{Pale}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{
+\small\textbf{How to read this report.}
+Hexagon is a deposit platform and explicitly does not peer-review its
+papers. This catalog describes the selected manuscripts' claims; it does
+not certify their proofs. Formalization and human-review descriptions
+are attributed to the sources.}}\par
+\vspace{0.35in}
+{\small\color{Muted}Includes a searchable JSON index, standalone LaTeX source,
+BibTeX references, exact version links, and rebuild instructions.}
+\end{titlepage}
+\pagenumbering{arabic}
+\tableofcontents
+\vspace{12pt}
+\section*{Reading paths}
+\textbf{Foundational changes:} C01--C06.
+\quad\textbf{Algorithms:} C08--C19.
+\quad\textbf{Algebraic and quantum resources:} C20--C26.
+\quad\textbf{Learning and specialized applications:} C27--C30.
+
+For a first pass, read the comparison table, then the entries closest to
+your model of computation. The dependency guide explains why several
+apparently separate advances share the same recent inputs.
+\clearpage
+\section{Scope and editorial method}
+
+This report selects 30 principal results and seven related works from
+\href{https://hexagonmath.org/}{Hexagon}, with a snapshot date of
+December 2, 2026. Importance means broad consequences, the significance
+of the underlying problem, the magnitude and generality of the asymptotic
+change, or a sharp result in a central restricted model. It is a curated
+selection, not an exhaustive census or an independently established
+ranking of the site's manuscripts.
+
+The search covered complexity theory, algorithms, symbolic computation,
+tensor complexity, quantum computation, and learning. Versioned records
+were read and selected theorem, hypothesis, and verification passages in
+the linked PDFs were inspected. The catalog was cross-checked for
+quantifiers, computational models, parameter dependence, superseded
+versions, and conditional statements. No proof assistant development,
+numerical certificate suite, or complete paper proof was independently
+replayed.
+
+\subsection{What the evidence labels mean}
+
+Hexagon's own policy states that publication on the platform does not
+certify correctness, significance, or novelty, and that the platform is
+not peer reviewed.\cite{About} Each entry therefore separates the
+\emph{reported result} from its \emph{evidence and dependencies}.
+A reported Lean formalization describes a source claim, not a completed
+verification performed for this catalog. A proof may formalize an
+implication with imported hypotheses, leave runtime outside the formal
+statement, or cover only some endpoints. These distinctions are preserved.
+
+\textbf{Priority A} marks broad foundational or algorithmic impact.
+\textbf{Priority B} marks an important specialized theorem or refinement.
+These are editorial significance bands, not reliability ratings.
+Contributors are attributed as the site lists them; a contributor's
+explicit authorship or verification disclaimer takes precedence over
+any implication from that listing.
+
+\subsection{Reading asymptotic statements correctly}
+
+The resource in a bound is part of the statement. Bit operations,
+unit-cost real operations, field operations, gates, wires, tensor rank,
+communication, and proof size are not interchangeable. Randomized
+success guarantees, expected time, worst-case time, the input encoding,
+and which parameters remain fixed must also be retained.
+
+We use conventional asymptotic notation with logarithms understood up
+to fixed base, except where the source specifies natural logarithms.
+Rates involving $\log\log n$ concern sufficiently large inputs.
+For an integer $N$ with bit length $b=\Theta(\log N)$,
+\[
+  2^{O(b/\sqrt{\log b})}=N^{O(1/\sqrt{\log\log N})}=N^{o(1)}.
+\]
+This is subexponential in the bit length; it is not a polynomial bit-time
+bound. Likewise $2^{n^{o(1)}}$ need not be polynomial in $n$.
+
+For tensor powers, asymptotic rank means
+$\widetilde R(T)=\lim_{s\to\infty}R(T^{\otimes s})^{1/s}$,
+with corresponding tensor factors grouped in each power.
+An existential bound on this quantity does not by itself give a uniform
+algorithm for decomposing an arbitrary input tensor.
+\clearpage
+\section{Comparison of the broadest-impact entries}
+\small
+The table is a navigation aid. The full entries retain the quantifiers,
+models, and qualifications omitted here. Asterisks mark especially
+material imported or explicitly assumed inputs, not a uniform confidence
+rating.
+
+\begin{longtable}{@{}P{0.07\textwidth}P{0.34\textwidth}P{0.51\textwidth}@{}}
+\toprule
+\textbf{Entry} & \textbf{Problem / resource} & \textbf{Reported scale and qualification}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Entry} & \textbf{Problem / resource} & \textbf{Reported scale and qualification}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\catalogref{C01} & Fixed-width SAT and exact counting &
+$2^{O(n\log\log n/\sqrt{\log n})}$; improves to
+$2^{O(n/\sqrt{\log n})}$ on sparse formulas.\\
+\catalogref{C02} & General arithmetic circuits &
+$m^{\Omega((\log m)^{1/3})}$ lower bounds;
+$\mathsf{VP}\ne\mathsf{VNP}$ over every field.\\
+\catalogref{C03} & Nondeterministic-time simulation &
+$O(t/\sqrt{\log t})$ deterministic space; a general
+time--space separation.\\
+\catalogref{C04} & Noncommutative permanent/determinant* &
+Exact and border circuit complexity $2^{n+o(n)}$;
+geometric inputs.\\
+\catalogref{C05} & Approximate graph coloring &
+$\mathsf{NP}$-hard for every fixed target color count
+$q\ge3$; direct LOGSPACE reduction.\\
+\catalogref{C06} & Explicit linear-circuit lower bounds* &
+$\Omega(N\sqrt{\log N})$ gates under Hypothesis F;
+separate unconditional restricted-gate results.\\
+\catalogref{C08} & Deterministic general matching &
+Almost-linear time:
+$H\exp O((\log H)^{4/5}(\log\log H)^{1/5})$,
+$H=n+m+2$.\\
+\catalogref{C12} & Weighted counting and exact optimization &
+Subexponential rates for specified bounded-arity,
+density, and representation regimes.\\
+\catalogref{C15} & Finite-field polynomial factorization* &
+Deterministic $\operatorname{poly}(d,\log q)$ bit time;
+external analytic and algorithmic inputs.\\
+\catalogref{C16} & Integer factorization &
+$2^{O(b/\sqrt{\log b})}$ deterministic time and
+polynomial space; $b$ is bit length.\\
+\catalogref{C17} & Prime counting, summation, finding &
+$2^{O(b/\sqrt{\log b})}=N^{o(1)}$ time;
+exact counting, with very large constants.\\
+\catalogref{C20} & Universal asymptotic tensor rank* &
+$2/\sqrt3\le\alpha_{\mathbb F}\le10161/8503<1.195$;
+not ordinary rank.\\
+\catalogref{C23} & Exact stabilizer rank* &
+$\chi(|T\rangle^{\otimes n})\ge2^{cn}$ for some
+$c>0$; explicit spectral assumptions.\\
+\catalogref{C26} & Quantum conditional disclosure &
+$O(kn^4\log n)$ communication/shared resources;
+no corresponding bound on local computation.\\
+\end{longtable}
+\normalsize
+
+The other entries are not minor by implication. They include a precise
+Subset Sum exponent, subcubic APSP, Exact Matching derandomization,
+restricted black-box PIT, sign-rank, and quantitative learning thresholds.
+The separation into bands avoids a false numerical comparison between
+unrelated resources.
+\clearpage
+\section{Foundations and lower bounds}
+These results concern general complexity classes or lower bounds. The algebraic, noncommutative, linear, and Boolean settings remain distinct.
+
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C01}
+{\large\bfseries\color{Navy}C01\quad Subexponential SAT and exact counting}\hfill\entrytag{A}
+\par{\small\color{Muted}Anthropic \enspace|\enspace October 27, 2026 \\ \texttt{2610.00577v1}\enspace\href{https://hexagonmath.org/2610.00577v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2610.00577v1}{PDF}\enspace\cite{C01}}
+\vspace{-4pt}\[{\color{Teal}2^{O(n\log\log n/\sqrt{\log n})}}\]\vspace{-5pt}
+{\small
+\field{Model.}{Deterministic counting; fixed clause width; variable-count complexity.}
+\field{Result.}{For a duplicate-free $k$-CNF with $n$ occurring variables and $m$ clauses, the stated time for exact counting is $2^{O(\min\{k^2n\log\log n/\sqrt{\log n},\;km/\sqrt{\log m}\})}$. Thus fixed-width SAT and counting SAT take $2^{o(n)}$ time; for $m=O(n)$ the rate improves to $2^{O(n/\sqrt{\log n})}$.}
+\field{Why it matters.}{The central counting result behind many entries below. It removes the asserted variable-count exponential barrier and supplies more than a decision procedure.}
+\field{Limits.}{The displayed upper bound is superpolynomial. It neither establishes $\mathsf{P}=\mathsf{NP}$ nor supplies a useful practical SAT solver. Input reading and duplicate removal must be charged for unreduced encodings.}
+\field{Evidence / inputs.}{Reports Lean formalization. The paper and formal statements use different machine presentations; routine input/model translations are not all inside the reported formal proof.}
+\par{\footnotesize\color{Muted}Source locator: Main quantitative counting theorem; Appendix E machine statements.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C02}
+{\large\bfseries\color{Navy}C02\quad General arithmetic circuits: VP versus VNP}\hfill\entrytag{A}
+\par{\small\color{Muted}Anthropic \enspace|\enspace November 23, 2026 \\ \texttt{2611.00954v1}\enspace\href{https://hexagonmath.org/2611.00954v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.00954v1}{PDF}\enspace\cite{C02}}
+\vspace{-4pt}\[{\color{Teal}m^{\Omega((\log m)^{1/3})}}\]\vspace{-5pt}
+{\small
+\field{Model.}{General commutative arithmetic circuits and border circuits.}
+\field{Result.}{For an absolute $c>0$ and a threshold depending only on the characteristic, Hamiltonian-cycle polynomials of order $m$ require more than $m^{c(\log m)^{1/3}}$ gates over every field. The permanent has the same bound outside characteristic two. The paper also states the corresponding border-complexity separation.}
+\field{Why it matters.}{A superpolynomial lower bound in an unrestricted algebraic circuit model, yielding $\mathsf{VP}\ne\mathsf{VNP}$ over every field.}
+\field{Limits.}{Polynomial identities over fields and extensions are required; Boolean evaluation alone is a different model. This is not a proof of Boolean $\mathsf{P}\ne\mathsf{NP}$. The permanent exception in characteristic two is essential.}
+\field{Evidence / inputs.}{Reports Lean proofs of the principal statements from standard axioms. No proof replay was performed for this catalog.}
+\par{\footnotesize\color{Muted}Source locator: Theorems 1.1 and 1.4; Corollary 1.2.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C03}
+{\large\bfseries\color{Navy}C03\quad Nondeterministic time versus deterministic space}\hfill\entrytag{A}
+\par{\small\color{Muted}Charlie Cruz \enspace|\enspace December 2, 2026 \\ \texttt{2612.00221v1}\enspace\href{https://hexagonmath.org/2612.00221v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2612.00221v1}{PDF}\enspace\cite{C03}}
+\vspace{-4pt}\[{\color{Teal}\mathsf{NTIME}[t]\subseteq\mathsf{DSPACE}[t/\sqrt{\log t}]}\]\vspace{-5pt}
+{\small
+\field{Model.}{Multitape Turing machines; deterministic simulation space.}
+\field{Result.}{Every nondeterministic time-$t(n)$ machine, $t(n)\ge n$, has a deterministic simulation in space $O(t/\sqrt{\log t})$. The same space bound applies to unbounded-error probabilistic time. In particular $\mathsf{NTIME}[n]\subsetneq\mathsf{DSPACE}[n]$.}
+\field{Why it matters.}{A general separation between nondeterministic time and deterministic space. The saving applies to the simulation of arbitrary machines rather than one specially chosen problem.}
+\field{Limits.}{The simulator may take $2^{O(t/\sqrt{\log t})}$ time. The containment needs no constructibility assumption on $t$; the general strict-separation corollary uses space constructibility. It does not collapse polynomial time and polynomial space.}
+\field{Evidence / inputs.}{Reports a Lean formalization using Mathlib and CSLib. The signed-counting argument develops its own proof, borrowing counting-recursion ideas from C01.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1.1 and space-hierarchy corollaries.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C04}
+{\large\bfseries\color{Navy}C04\quad Noncommutative permanent and determinant}\hfill\entrytag{A}
+\par{\small\color{Muted}Yilin Liu \enspace|\enspace November 24, 2026 \\ \texttt{2611.00994v2}\enspace\href{https://hexagonmath.org/2611.00994v2}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.00994v2}{PDF}\enspace\cite{C04}}
+\vspace{-4pt}\[{\color{Teal}2^{n+o(n)}}\]\vspace{-5pt}
+{\small
+\field{Model.}{General noncommutative circuits computing row-ordered target polynomials; unrestricted depth, intermediate degree, constants, and gate reuse.}
+\field{Result.}{The row-ordered permanent and determinant of an $n\times n$ matrix have exact and border circuit size $2^{n+o(n)}$ over every field. The asserted lower bound matches the leading exponential rate of the upper bound.}
+\field{Why it matters.}{Moves from restricted formula lower bounds to sharp exponential complexity for circuits in this noncommutative setting.}
+\field{Limits.}{The variable order and noncommuting multiplication are essential. Ordinary commutative determinant remains a different, efficiently computable polynomial. Version 2 strengthens the earlier stretched-exponential version.}
+\field{Evidence / inputs.}{Paper proof using geometric tensor-price inputs and transfer results. The record declares no parts human-understood; no complete formalization claim was located.}
+\field{Version note.}{Header: November 24; current v2 history and manuscript: November 26.}
+\par{\footnotesize\color{Muted}Source locator: Version 2 main circuit-size theorem.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C05}
+{\large\bfseries\color{Navy}C05\quad Hardness of approximate graph coloring}\hfill\entrytag{A}
+\par{\small\color{Muted}Joshua Brakensiek; Venkatesan Guruswami; Marcin Kozik; Xuandi Ren \enspace|\enspace November 26, 2026 \\ \texttt{2611.01095v1}\enspace\href{https://hexagonmath.org/2611.01095v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.01095v1}{PDF}\enspace\cite{C05}}
+\vspace{-4pt}\[{\color{Teal}\mathsf{NP}\text{-hard for every fixed }q\ge3}\]\vspace{-5pt}
+{\small
+\field{Model.}{Polynomial reductions and promise constraint satisfaction.}
+\field{Result.}{For every fixed $q\ge3$, a direct LOGSPACE reduction maps satisfiable 3-SAT formulas to 3-colorable graphs and unsatisfiable formulas to graphs with no $q$-coloring. Any $q$-coloring decodes a satisfying assignment in LOGSPACE. The work also gives dichotomies for specified digraph and unate Boolean promise CSPs.}
+\field{Why it matters.}{A broad classification of approximation and constraint-satisfaction complexity, with a reduction that avoids the full PCP theorem.}
+\field{Limits.}{This is a polynomial-time hardness classification, not a $2^{\Omega(n)}$ lower bound. The paper cites earlier approximate-coloring hardness; its particular reduction and structural framework should not be credited as the first such hardness announcement.}
+\field{Evidence / inputs.}{Authors report checking some proofs; others still await verification and simplification. The catalog preserves that partial-review status.}
+\par{\footnotesize\color{Muted}Source locator: Approximate-coloring reduction and promise-CSP dichotomy sections.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C06}
+{\large\bfseries\color{Navy}C06\quad Explicit linear and restricted threshold circuits}\hfill\entrytag{A}
+\par{\small\color{Muted}Tejasvi Singh Tomar \enspace|\enspace December 2, 2026 \\ \texttt{2612.00225v1}\enspace\href{https://hexagonmath.org/2612.00225v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2612.00225v1}{PDF}\enspace\cite{C06}}
+\vspace{-4pt}\[{\color{Teal}\Omega(N\sqrt{\log N});\quad N^{(1+\sqrt2)/2}}\]\vspace{-5pt}
+{\small
+\field{Model.}{Binary linear circuits (gates $au+bv$ with field constants $a,b$); $N$ is matrix order. Also depth-two wires and specified modular/threshold gates.}
+\field{Result.}{Assuming the stated spectral-flat input, every invertible nonmonomial $2\times2$ Kronecker power of order $N$ needs $\Omega(N\sqrt{\log N})$ gates in unbounded-depth linear circuits; an unconditional upper bound is $N(\log N)^{1/2+o(1)}$. With all matrix entries nonzero, depth two requires $N^{(1+\sqrt2)/2}$ wires.}
+\field{Why it matters.}{Nearly matches the logarithmic exponent for explicit transforms over every field, including the Sierpinski transform in XOR circuits.}
+\field{Limits.}{The paper separately proves unconditional exponential lower bounds for restricted bounded-weight composite-modulus gates. Do not erase these gate restrictions. Its Boolean inner product is non-disjointness, $\bigvee_i(x_i\wedge y_i)$, not parity inner product.}
+\field{Evidence / inputs.}{Displayed linear lower bounds and arbitrary-weight threshold lower bounds assume the spectral-flat Hypothesis F. Linear upper bounds and bounded-weight composite-modulus Theorem M are unconditional. Formal statements retain imported hypotheses explicitly.}
+\par{\footnotesize\color{Muted}Source locator: Main linear-circuit theorems; Hypothesis F; unconditional Theorem M.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C07}
+{\large\bfseries\color{Navy}C07\quad Tight sign-rank of Hadamard matrices}\hfill\entrytag{B}
+\par{\small\color{Muted}Kazuyuki Amano \enspace|\enspace December 2, 2026 \\ \texttt{2612.00218v1}\enspace\href{https://hexagonmath.org/2612.00218v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2612.00218v1}{PDF}\enspace\cite{C07}}
+\vspace{-4pt}\[{\color{Teal}\operatorname{signrank}(H_N)=\Theta(\sqrt N)}\]\vspace{-5pt}
+{\small
+\field{Model.}{Real sign-rank; a measure underlying unbounded-error communication.}
+\field{Result.}{For $N=2^n$, the upper bound is $2^{\lfloor n/2\rfloor}+2^{\lceil n/2\rceil}-1$; together with the known $\sqrt N$ lower bound it determines the order. More generally, a sign matrix split into a $p\times q$ grid of rank-one blocks has sign-rank at most $p+q-1$, and this is sharp.}
+\field{Why it matters.}{Closes a concrete asymptotic gap for a canonical explicit matrix and gives a reusable block-structure theorem.}
+\field{Limits.}{Sign-rank allows arbitrary real magnitudes with prescribed signs. It is distinct from ordinary matrix rank and from bounded-error communication or general circuit size.}
+\field{Evidence / inputs.}{Paper proof; record declares all parts human-understood. No formal proof replay was performed.}
+\par{\footnotesize\color{Muted}Source locator: Main sign-rank and block-grid theorems.}
+}
+\end{minipage}\par\vspace{14pt}
+\clearpage
+\section{Algorithms and derandomization}
+The leading improvements include deterministic algorithms, exact counting, and quantitative savings in exponential time. Input and arithmetic models are stated separately.
+
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C08}
+{\large\bfseries\color{Navy}C08\quad Deterministic almost-linear general matching}\hfill\entrytag{A}
+\par{\small\color{Muted}Yilin Liu \enspace|\enspace November 19, 2026 \\ \texttt{2611.00652v1}\enspace\href{https://hexagonmath.org/2611.00652v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.00652v1}{PDF}\enspace\cite{C08}}
+\vspace{-4pt}\[{\color{Teal}H\exp O((\log H)^{4/5}(\log\log H)^{1/5})}\]\vspace{-5pt}
+{\small
+\field{Model.}{Deterministic word RAM; H=n+m+2; polynomially bounded integer flow data.}
+\field{Result.}{Maximum-cardinality matching in general graphs and integral minimum-cost flow run in $H^{1+o(1)}$ time with the displayed explicit overhead. The algorithm returns original edges or original-arc integral flows and detects infeasibility.}
+\field{Why it matters.}{The main broad contribution is general-matching derandomization and a common quantitative framework for fundamental graph primitives.}
+\field{Limits.}{Deterministic almost-linear minimum-cost flow already appeared in the cited 2023 literature; this is not the first such flow classification. Long arithmetic is charged by actual word cost. Core routing and matching components come from the linked Algorithm Frontier source.}
+\field{Evidence / inputs.}{Paper proof with imported components; record declares no parts human-understood. No complete formalization claim was located.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1.1 and computational-model discussion.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C09}
+{\large\bfseries\color{Navy}C09\quad Deterministic Exact Matching}\hfill\entrytag{B}
+\par{\small\color{Muted}Dave Goel \enspace|\enspace November 27, 2026 \\ \texttt{2611.01193v3}\enspace\href{https://hexagonmath.org/2611.01193v3}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.01193v3}{PDF}\enspace\cite{C09}}
+\vspace{-4pt}\[{\color{Teal}2^{\,2^{O((\log n)^{3/4})}}=2^{n^{o(1)}}}\]\vspace{-5pt}
+{\small
+\field{Model.}{Deterministic time; prescribed red-edge count, weight, or finite-group label sum.}
+\field{Result.}{The algorithm decides and recovers a perfect matching with a prescribed red-edge count in time $2^{n^{o(1)}}$; polynomially bounded weights and polynomial-order abelian groups are included. Integer arithmetic-circuit PIT takes $2^{s^{o(1)}}$ time when circuit encoding length, total degree, and coefficient bit length are all at most $s$.}
+\field{Why it matters.}{A concrete combinatorial derandomization obtained from quantitative permanent lower bounds. It gives one uniform subexponential algorithm.}
+\field{Limits.}{Uses C02 or a stronger external permanent lower bound. Deterministic polynomial time is not obtained. A stronger cited input improves the nested exponent to $O(\sqrt{\log n}\log\log(n+2))$.}
+\field{Evidence / inputs.}{Lean covers correctness, reductions, witness recovery, and evaluation count under imported inputs; the runtime analysis is expressly outside that verification.}
+\field{Version note.}{Header: November 27; current-version history: December 2; manuscript version 2.20 dated December 1.}
+\par{\footnotesize\color{Muted}Source locator: Version 3 quantitative hardness-randomness bounds.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C10}
+{\large\bfseries\color{Navy}C10\quad Worst-case Subset Sum below the meet-in-the-middle exponent}\hfill\entrytag{B}
+\par{\small\color{Muted}Jennifer Voitle \enspace|\enspace November 18, 2026 \\ \texttt{2611.00558v1}\enspace\href{https://hexagonmath.org/2611.00558v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.00558v1}{PDF}\enspace\cite{C10}}
+\vspace{-4pt}\[{\color{Teal}O(2^{\tau n}),\quad\tau>0.4875754036}\]\vspace{-5pt}
+{\small
+\field{Model.}{Randomized word RAM; n positive integers of polynomial bit length.}
+\field{Result.}{One fixed randomized program succeeds with probability at least $2/3$ on every input. For every fixed $c$ and $\tau>0.4875754036$, every execution takes $O(2^{\tau n})$ time when integer and target bit lengths are at most $n^c$. A safe explicit rate is $O(2^{0.4875755n})$.}
+\field{Why it matters.}{A quantitative improvement over the classical $1/2$ exponent and earlier $0.49$ and $0.4877$ developments. This manuscript supplies written proofs replacing premises in the earlier conditional version.}
+\field{Limits.}{The threshold itself is not attained: do not write $O(2^{0.4875754036n})$ or round downward. Polynomial input bit length is essential to the displayed statement; the practical-size fallback remains classical.}
+\field{Evidence / inputs.}{Written proof plus certified ball-arithmetic inequalities and AI review; not a complete formal verification or refereed result.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1; threshold and certificate discussion.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C11}
+{\large\bfseries\color{Navy}C11\quad Deterministic min-plus product and APSP}\hfill\entrytag{B}
+\par{\small\color{Muted}Yilin Liu \enspace|\enspace November 30, 2026 \\ \texttt{2611.01425v1}\enspace\href{https://hexagonmath.org/2611.01425v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.01425v1}{PDF}\enspace\cite{C11}}
+\vspace{-4pt}\[{\color{Teal}O(n^{2.991627})}\]\vspace{-5pt}
+{\small
+\field{Model.}{Exact real addition, subtraction, and comparison at unit cost.}
+\field{Result.}{The exact min-plus product of two $n\times n$ finite-real matrices, with an attaining inner index per entry, is computed deterministically in $O(n^{2.991627})$ time. The same exponent applies to directed real-weighted all-pairs shortest paths without negative cycles.}
+\field{Why it matters.}{Improves the cited deterministic $2.9929729$ exponent for a central fine-grained problem.}
+\field{Limits.}{This refines already announced truly subcubic algorithms. It is not an unrestricted bit-complexity bound for arbitrary real encodings; auxiliary integer arithmetic is separately charged at bit cost. The proof uses recent min-plus and rectangular-multiplication inputs.}
+\field{Evidence / inputs.}{Paper proof; record declares no parts human-understood. No independent proof replay was performed.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1.1.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C12}
+{\large\bfseries\color{Navy}C12\quad Weighted counting and exact graph optimization}\hfill\entrytag{A}
+\par{\small\color{Muted}Deep Bhattacharjee \enspace|\enspace October 29, 2026 \\ \texttt{2610.00594v1}\enspace\href{https://hexagonmath.org/2610.00594v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2610.00594v1}{PDF}\enspace\cite{C12}}
+\vspace{-4pt}\[{\color{Teal}2^{o(n)};\quad 2^{o(k)}+\operatorname{poly}(n)}\]\vspace{-5pt}
+{\small
+\field{Model.}{Deterministic weighted counting; $n$ counts variables or graph vertices, and $k$ is the Vertex Cover solution-size parameter. Arity, density, and encoding are restricted as stated.}
+\field{Result.}{Sparse bounded-arity weighted counting takes $2^{O(n(\log\log n)^2/\sqrt{\log n})}$ algebra operations. General-graph independent-set polynomials and maximum independent sets have rate $2^{O(n(\log\log n)^2/(\log n)^{1/4})}$. Vertex Cover has the corresponding subexponential dependence on parameter $k$.}
+\field{Why it matters.}{Extends the counting framework to full weight profiles and optimization: sparse Max-Cut, Max-SAT, coding problems, and statistical-mechanical partition functions.}
+\field{Limits.}{Algebra operations must be converted to representation costs. Knapsack and weight-profile consequences need the stated size bounds. Sparse Max-Cut does not automatically imply the same guarantee for every dense graph.}
+\field{Evidence / inputs.}{Written derivation extending the new counting machinery; no independent correctness or formalization audit was performed.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 5.3 and graph/parameterized consequences.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C13}
+{\large\bfseries\color{Navy}C13\quad Growing-domain CSP and treewidth}\hfill\entrytag{B}
+\par{\small\color{Muted}Troy Tri Nguyen \enspace|\enspace November 2, 2026 \\ \texttt{2611.00004v1}\enspace\href{https://hexagonmath.org/2611.00004v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.00004v1}{PDF}\enspace\cite{C13}}
+\vspace{-4pt}\[{\color{Teal}L^{O_\Delta(1)}D^{O_\Delta(k/\sqrt{\log k})}}\]\vspace{-5pt}
+{\small
+\field{Model.}{$k$ variables, domain size $D$, complete-table input length $L$, and fixed maximum primal degree $\Delta$. Deterministic finite-alphabet computation.}
+\field{Result.}{Binary CSP with $k$ variables, domain size $D\ge2$, and complete-table length $L$ admits the displayed counting time, with constants independent of $D$. On a constructed bounded-degree graph class of unbounded treewidth, one globally correct algorithm takes $f(G)\|I\|^{c\,\mathrm{tw}(G)/\sqrt{\log\mathrm{tw}(G)}}$, with $f(G)$ depending only on the primal graph.}
+\field{Why it matters.}{The domain-uniform exponent yields a counterexample to the literal cited treewidth conjecture, beyond a fixed-domain SAT consequence.}
+\field{Limits.}{The treewidth conclusion concerns a specific graph class, not all width-$w$ graphs. Complete tables and sparse tuple-list encodings are related by explicit support pruning, not interchangeable for free. Here $G$ is the primal graph, $\|I\|$ is instance length, and $\operatorname{tw}(G)$ is treewidth.}
+\field{Evidence / inputs.}{Reports Lean proofs of the algorithm, native machine implementation, and conjecture counterexample, with imported counting and graph foundations.}
+\par{\footnotesize\color{Muted}Source locator: Theorems 1.1 and 1.2.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C14}
+{\large\bfseries\color{Navy}C14\quad Polynomial black-box PIT for hidden affine ROABPs}\hfill\entrytag{B}
+\par{\small\color{Muted}Yilin Liu \enspace|\enspace November 19, 2026 \\ \texttt{2611.00634v1}\enspace\href{https://hexagonmath.org/2611.00634v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.00634v1}{PDF}\enspace\cite{C14}}
+\vspace{-4pt}\[{\color{Teal}(nD+1)^{2^{O(w^2)}}}\]\vspace{-5pt}
+{\small
+\field{Model.}{Field operations and oracle queries; width w, total degree D, n variables.}
+\field{Result.}{A polynomial represented by a width-$w$ read-once oblivious algebraic branching program in one unknown order, after an unknown invertible affine change, has an explicit hitting set of the displayed size over a working field with more than $D$ elements. Fixed $w$ therefore gives deterministic polynomial-time black-box identity testing.}
+\field{Why it matters.}{Derandomizes a hidden-coordinate algebraic model; additional theorems sharpen degree dependence and handle every-order width.}
+\field{Limits.}{This is not general arithmetic-circuit PIT in polynomial time. Field operations and supplied evaluation elements are part of the model; width dependence is large.}
+\field{Evidence / inputs.}{Paper proof; record declares no parts human-understood. No formal proof claim was located.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1.1; Theorem 1.2 for every-order variants.}
+}
+\end{minipage}\par\vspace{14pt}
+\clearpage
+\section{Arithmetic and algebraic decision problems}
+Bit length is the relevant scale for integer inputs. Polynomial factorization over a finite field, integer factorization, and interactive feasibility certificates address different problems.
+
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C15}
+{\large\bfseries\color{Navy}C15\quad Deterministic finite-field polynomial factorization}\hfill\entrytag{A}
+\par{\small\color{Muted}Qiyue Tang \enspace|\enspace November 6, 2026 \\ \texttt{2611.00135v3}\enspace\href{https://hexagonmath.org/2611.00135v3}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.00135v3}{PDF}\enspace\cite{C15}}
+\vspace{-4pt}\[{\color{Teal}\operatorname{poly}(d,\log q)}\]\vspace{-5pt}
+{\small
+\field{Model.}{Uniform deterministic bit complexity; dense polynomials over explicitly presented finite fields.}
+\field{Result.}{Complete factorization of every nonzero degree-$d$ polynomial over $\mathbb F_q$ takes time polynomial in $d+1$ and $\log q$. Given a binary order promised to be a prime power, the work also constructs a field presentation in polynomial time in $\log q$.}
+\field{Why it matters.}{A broad derandomization of a basic symbolic-computation primitive, including extension fields and field construction.}
+\field{Limits.}{The proof uses a recent prime-field factorization theorem and a Dedekind-zeta zero-free theorem. It factors polynomials over finite fields; it does not imply polynomial-time factorization of arbitrary integers.}
+\field{Evidence / inputs.}{Derived theorem with explicit external analytic and algorithmic inputs. Record declares some parts human-understood; no full proof replay was performed.}
+\field{Version note.}{Header and manuscript: November 6; current v3 history: November 16.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1.1; Remarks 1.2 and 1.3.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C16}
+{\large\bfseries\color{Navy}C16\quad Deterministic integer factorization with a quantitative rate}\hfill\entrytag{A}
+\par{\small\color{Muted}Joseph Shunia \enspace|\enspace November 2, 2026 \\ \texttt{2610.00711v1}\enspace\href{https://hexagonmath.org/2610.00711v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2610.00711v1}{PDF}\enspace\cite{C16}}
+\vspace{-4pt}\[{\color{Teal}2^{O(b/\sqrt{\log b})},\quad b^{O(1)}\ \mathrm{space}}\]\vspace{-5pt}
+{\small
+\field{Model.}{Worst-case deterministic bit complexity; b is integer input bit length.}
+\field{Result.}{The least prime factor and complete prime factorization of every $b$-bit integer $N\ge2$ can be computed in the displayed time and polynomial space. Prefix-restricted divisor counting and successive prefix recovery supply the reduction.}
+\field{Why it matters.}{Sharpens an earlier qualitative $N^{o(1)}$ deterministic factoring result to an explicit rate and a space guarantee.}
+\field{Limits.}{The rate is still superpolynomial in $b$. It uses the quantitative Boolean tensor-contraction theorem and a parsimonious multiplication encoding. Randomized or heuristic number-field-sieve rates use different guarantees.}
+\field{Evidence / inputs.}{Paper proof taking recent counting/contraction results as inputs; contributor declares all parts human-understood.}
+\field{Version note.}{Header: November 2; version-history submission: October 31; manuscript: October 30.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C17}
+{\large\bfseries\color{Navy}C17\quad Exact prime counting, prime sums, and prime finding}\hfill\entrytag{A}
+\par{\small\color{Muted}Jiayan Ni \enspace|\enspace December 1, 2026 \\ \texttt{2612.00123v1}\enspace\href{https://hexagonmath.org/2612.00123v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2612.00123v1}{PDF}\enspace\cite{C17}}
+\vspace{-4pt}\[{\color{Teal}2^{O(b/\sqrt{\log b})}=N^{o(1)}}\]\vspace{-5pt}
+{\small
+\field{Model.}{Deterministic finite-alphabet multistack Turing machine; b=bit length of N.}
+\field{Result.}{Exact $\pi(N)$, the sum $\sum_{p\le N}p$, and a prime in $(N,2N]$ for $N\ge1$ can each be computed within the displayed bound. Two prime-sum queries decide prime existence in any interval $[A,B]\subseteq[N,2N]$ within the same scale.}
+\field{Why it matters.}{Replaces the cited $N^{1/2+o(1)}$ scale by subpower time, and extends the earlier parity-only result to exact counting and deterministic search.}
+\field{Limits.}{Uses the counting engine behind C01 with an analytic reduction. $N^{o(1)}$ does not mean polynomial time in the bit length. The paper says constants are enormous and gives no practical crossover estimate.}
+\field{Evidence / inputs.}{Reports Lean proofs of the three main machine endpoints against a Mathlib-only specification; interval existence is a paper corollary rather than a separate formal endpoint.}
+\par{\footnotesize\color{Muted}Source locator: Theorems A, B, C; Corollary 1.1.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C18}
+{\large\bfseries\color{Navy}C18\quad Complex feasibility in AM from weaker analytic inputs}\hfill\entrytag{B}
+\par{\small\color{Muted}Floris Alderliefste \enspace|\enspace November 25, 2026 \\ \texttt{2611.01018v2}\enspace\href{https://hexagonmath.org/2611.01018v2}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.01018v2}{PDF}\enspace\cite{C18}}
+\vspace{-4pt}\[{\color{Teal}\mathrm{HN}\in\mathsf{AM}}\]\vspace{-5pt}
+{\small
+\field{Model.}{Randomized interactive proof complexity of integer polynomial systems.}
+\field{Result.}{Deciding whether integer polynomial equations have a common complex solution lies in $\mathsf{AM}$ granted a uniform Dedekind-zeta zero-free half-plane $\Re s>\theta$ with fixed $\theta<1$. The work instantiates this using the cited $7/8$ or $31/32$ preprints.}
+\field{Why it matters.}{Replaces GRH in the Koiran route by a weaker analytic input, with consequences for algebraic geometry and invariant-theory decision problems.}
+\field{Limits.}{Analytic input dependence remains explicit. $\mathsf{AM}$ membership is a verification/class-containment result, not a deterministic polynomial-time solver. The cited zero-free theorems were unrefereed at the snapshot.}
+\field{Evidence / inputs.}{Paper-level reduction; source reports formalizations of the analytic inputs but does not verify those reports. Record declares no parts human-understood.}
+\par{\footnotesize\color{Muted}Source locator: Prime-estimate reduction and Koiran consequences.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C19}
+{\large\bfseries\color{Navy}C19\quad Conditional randomized integer factoring}\hfill\entrytag{B}
+\par{\small\color{Muted}Diana Sulmone \enspace|\enspace November 30, 2026 \\ \texttt{2611.01427v1}\enspace\href{https://hexagonmath.org/2611.01427v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.01427v1}{PDF}\enspace\cite{C19}}
+\vspace{-4pt}\[{\color{Teal}L_N[1/3,1.9431417]}\]\vspace{-5pt}
+{\small
+\field{Model.}{Expected multitape-Turing bit cost for every fixed input N.}
+\field{Result.}{The stated complete-factorization cost is $\exp((1.9431417+o(1))(\ln N)^{1/3}(\ln\ln N)^{2/3})$. The randomization is over execution on each input, not over a distribution of integers.}
+\field{Why it matters.}{Brings a conditional rigorous descent analysis closer to the heuristic number-field-sieve constant, improving the cited KeyBreak constant $2.97$.}
+\field{Limits.}{Explicit assumptions include RH, Dirichlet GRH, corrected KeyBreak estimates, and the cited Dedekind-zeta input. These are substantive premises; the result is not an unconditional or demonstrated practical factoring algorithm.}
+\field{Evidence / inputs.}{AI audits and partial Lean checks of cost ledgers/estimates. The author explicitly reports no human referee review; the complete proof is not kernel-verified.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1; assumptions and Appendix B machine accounting.}
+}
+\end{minipage}\par\vspace{14pt}
+\clearpage
+\section{Tensors and quantum computation}
+These entries measure tensor rank, exact decompositions, quantum gates, classical simulation time, or communication. Their exponents cannot be compared without keeping the resource fixed.
+
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C20}
+{\large\bfseries\color{Navy}C20\quad Universal asymptotic tensor-rank exponent}\hfill\entrytag{A}
+\par{\small\color{Muted}Josh Alman; Mateusz Micha\l{}ek; Virginia Vassilevska Williams \enspace|\enspace November 29, 2026 \\ \texttt{2611.01211v1}\enspace\href{https://hexagonmath.org/2611.01211v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.01211v1}{PDF}\enspace\cite{C20}}
+\vspace{-4pt}\[{\color{Teal}\frac{2}{\sqrt3}\le\alpha_{\mathbb F}\le\frac{10161}{8503}<1.195}\]\vspace{-5pt}
+{\small
+\field{Model.}{Asymptotic rank of balanced three-tensors over every field.}
+\field{Result.}{Let $\alpha_{\mathbb F}$ be the least $a$ such that, for every $n\ge2$, every tensor in $(\mathbb F^n)^{\otimes3}$ has asymptotic rank at most $n^a$. The displayed interval is $[1.154700\ldots,1.194990\ldots]$, improving the preceding upper estimate $\omega/\sqrt3\le1.299038\ldots$.}
+\field{Why it matters.}{A substantial narrowing of the worst-case exponent and a lower bound above the flattening exponent one.}
+\field{Limits.}{Asymptotic rank measures repeated tensor powers, not ordinary rank or the runtime for finding a decomposition of an input tensor. Uses recent geometric spectral theorems and exact finite certificates; the precise exponent remains undetermined.}
+\field{Evidence / inputs.}{Paper proof and exact certificate computation reported; record declares some parts human-understood. No independent certificate or Lean replay was performed.}
+\field{Version note.}{Header: November 29; version history: November 27; manuscript: November 26.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1.1.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C21}
+{\large\bfseries\color{Navy}C21\quad Sharp multiquadratic composition exponents}\hfill\entrytag{B}
+\par{\small\color{Muted}Suvrit Sra \enspace|\enspace November 25, 2026 \\ \texttt{2611.01066v1}\enspace\href{https://hexagonmath.org/2611.01066v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.01066v1}{PDF}\enspace\cite{C21}}
+\vspace{-4pt}\[{\color{Teal}n^{\|\beta\|_2+o(1)}}\]\vspace{-5pt}
+{\small
+\field{Model.}{Partial-transpose rank, border rank, and field-qualified multilinear sums of squares.}
+\field{Result.}{Over every field, the partial-transpose rank and border partial-transpose rank of the identity for fixed $k$ and fixed $\beta_1,\ldots,\beta_k>0$, with block sizes $\lceil n^{\beta_i}\rceil$, have exponent $\|\beta\|_2$. Over $\mathbb C$ this is also the multilinear sum-of-squares exponent: $k$ equal $n$-variable blocks require $n^{\sqrt k+o(1)}$ squares.}
+\field{Why it matters.}{Gives a matching upper/lower exponent law for unequal blocks and general fixed arity, connected to noncommutative complexity.}
+\field{Limits.}{Explicitly assumes the Euclidean-price theorem and an integral crossing lemma. The exact sum-of-squares statement needs the stated field conditions; it must not be transferred unchanged to the real field.}
+\field{Evidence / inputs.}{Contributor states the external Euclidean-price proof was not verified; record declares no parts human-understood.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1.1 with hypotheses EP and CR.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C22}
+{\large\bfseries\color{Navy}C22\quad Ordinary row-wise tensor rank of the permanent}\hfill\entrytag{B}
+\par{\small\color{Muted}Yilin Liu \enspace|\enspace November 26, 2026 \\ \texttt{2611.01113v1}\enspace\href{https://hexagonmath.org/2611.01113v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.01113v1}{PDF}\enspace\cite{C22}}
+\vspace{-4pt}\[{\color{Teal}R(\operatorname{Perm}_n)=2^{n-1}\quad(\operatorname{char}\ne2)}\]\vspace{-5pt}
+{\small
+\field{Model.}{Exact multilinear tensor decomposition, one factor per row.}
+\field{Result.}{Over every field of characteristic different from two, the ordinary row-wise tensor rank of the $n\times n$ permanent is exactly $2^{n-1}$. The rank is strictly larger in characteristic two for $n\ge3$.}
+\field{Why it matters.}{Matches the Glynn upper formula with a general lower bound, determining exponential complexity in a natural multilinear model.}
+\field{Limits.}{This tensor decomposition is more restrictive than a general arithmetic circuit. The result cannot replace the general-circuit argument in C02 or determine the universal asymptotic rank exponent in C20.}
+\field{Evidence / inputs.}{Paper proof; record declares no parts human-understood. No complete formalization claim was found.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1.1; Theorem 1.2 for square-free coefficient maps.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C23}
+{\large\bfseries\color{Navy}C23\quad Exponential exact stabilizer rank}\hfill\entrytag{A}
+\par{\small\color{Muted}Yinchen Liu; Huanyi Zhou \enspace|\enspace November 26, 2026 \\ \texttt{2611.01073v1}\enspace\href{https://hexagonmath.org/2611.01073v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.01073v1}{PDF}\enspace\cite{C23}}
+\vspace{-4pt}\[{\color{Teal}\chi(|T\rangle^{\otimes n})\ge2^{cn},\quad c>0}\]\vspace{-5pt}
+{\small
+\field{Model.}{Exact complex linear decompositions into stabilizer states.}
+\field{Result.}{For $|T\rangle=(|0\rangle+e^{i\pi/4}|1\rangle)/\sqrt2$, the minimum number of stabilizer states in an exact decomposition of $n$ copies grows exponentially. The argument uses tripartite stabilizer normal form and a tensor spectral point.}
+\field{Why it matters.}{Establishes an exponential obstruction for an important family of exact classical simulation methods based on stabilizer decompositions.}
+\field{Limits.}{Theorem 1 explicitly assumes specified Euclidean-price, exact-extension, and geodesic-extension results. The bound concerns exact stabilizer rank; it does not prove an exponential lower bound for every approximate classical simulation algorithm.}
+\field{Evidence / inputs.}{Contributors report checking all arguments and citations. External spectral inputs remain explicit; no formal proof replay was performed.}
+\field{Version note.}{Header: November 26; history and manuscript: November 25.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C24}
+{\large\bfseries\color{Navy}C24\quad Subexponential classical quantum-circuit sampling}\hfill\entrytag{B}
+\par{\small\color{Muted}Alexandru Gheorghiu; Aparna Gupte \enspace|\enspace November 29, 2026 \\ \texttt{2611.01287v1}\enspace\href{https://hexagonmath.org/2611.01287v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.01287v1}{PDF}\enspace\cite{C24}}
+\vspace{-4pt}\[{\color{Teal}n^{O(1)}2^{O(n/\sqrt{\log n})}}\]\vspace{-5pt}
+{\small
+\field{Model.}{Classical bit complexity; linear-size circuits from a fixed algebraic gate set.}
+\field{Result.}{For $n$ qubits and $O(n)$ bounded-arity algebraic gates, exact sampling has the displayed expected time; approximation has a worst-case guarantee. For $\{H,Z,CZ,CCZ\}$ with $h\le An$ Hadamards and $d\le Cn^{11/10}$ diagonal gates (fixed $A,C$), exact worst-case sampling takes $n^{O(1)}2^{O(n\log(2+d/n)/\sqrt{\log n})}$ and polynomial space.}
+\field{Why it matters.}{Transfers quantitative counting to actual samples, extending earlier amplitude computations.}
+\field{Limits.}{Uses precise counting/contraction theorems, not merely the logical negation of ETH. The second rate is subexponential only if $\log(2+d/n)=o(\sqrt{\log n})$. There is no all-polynomial-size-circuit simulation or $\mathsf{BPP}=\mathsf{BQP}$ conclusion.}
+\field{Evidence / inputs.}{Paper proof; record declares some parts human-understood. The expected versus worst-case distinction is explicit.}
+\par{\footnotesize\color{Muted}Source locator: Theorems 1 and 2.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C25}
+{\large\bfseries\color{Navy}C25\quad Nearly linear uniform quantum Fourier transform}\hfill\entrytag{B}
+\par{\small\color{Muted}Kangyun Zhou \enspace|\enspace November 26, 2026 \\ \texttt{2611.01104v1}\enspace\href{https://hexagonmath.org/2611.01104v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.01104v1}{PDF}\enspace\cite{C25}}
+\vspace{-4pt}\[{\color{Teal}O_\delta(q(\log\log q)^{1/2+\delta})}\]\vspace{-5pt}
+{\small
+\field{Model.}{Polynomial-time uniform circuits over elementary Clifford+T gates.}
+\field{Result.}{For every fixed $\delta>0$, the $q$-qubit QFT with fixed or inverse-polynomial error uses the displayed total number of gates, including auxiliary-register preparation and uncomputation.}
+\field{Why it matters.}{Improves the cited multiplication-based $O(q\log\log q)$ scale for a fundamental quantum transform while retaining finite elementary gates and uniform circuit generation.}
+\field{Limits.}{Imports a recent fast integer-multiplication theorem. A separate exact $O(M(q)+q)$ variant uses measurements and unit-cost exact dyadic phase gates; that model is different from approximate Clifford+T circuits.}
+\field{Evidence / inputs.}{Contributor declares all parts human-understood; written proof and input dependencies inspected, not independently formalized.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1; separate exact measured variant.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C26}
+{\large\bfseries\color{Navy}C26\quad Polynomial-resource quantum conditional disclosure}\hfill\entrytag{A}
+\par{\small\color{Muted}Alex May \enspace|\enspace December 2, 2026 \\ \texttt{2612.00223v1}\enspace\href{https://hexagonmath.org/2612.00223v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2612.00223v1}{PDF}\enspace\cite{C26}}
+\vspace{-4pt}\[{\color{Teal}O(k n^4\log n),\quad\mathrm{error}=2^{-\Omega(k)}}\]\vspace{-5pt}
+{\small
+\field{Model.}{Quantum communication and shared-resource complexity, not local computation time.}
+\field{Result.}{For every Boolean function of two $n$-bit inputs, a $k$-qubit secret can be conditionally disclosed with $O(kn^4\log n)$ communication and shared resources, with exponentially small correctness and privacy errors in $k$. One-qubit error $\varepsilon$ costs $O(n^4\log n\log(1/\varepsilon))$.}
+\field{Why it matters.}{Reduces the cited generic subexponential resource upper bound to a polynomial for every function, with consequences for function-controlled quantum routing.}
+\field{Limits.}{The protocol is tailored to the function and its resource accounting does not bound the local work of evaluating an arbitrary function or preparing messages. It is not a universal polynomial-time computation theorem.}
+\field{Evidence / inputs.}{Paper-level spectral construction and amplification; record declares some parts human-understood.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1 and Corollary 2.}
+}
+\end{minipage}\par\vspace{14pt}
+\clearpage
+\section{Learning and specialized algorithmic consequences}
+Locality, accuracy, dimension, representation, and fixed structural parameters control which general advances transfer to these problems.
+
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C27}
+{\large\bfseries\color{Navy}C27\quad The spread-dependent exponent of attention}\hfill\entrytag{B}
+\par{\small\color{Muted}Xiaoyu Li \enspace|\enspace November 6, 2026 \\ \texttt{2611.00132v1}\enspace\href{https://hexagonmath.org/2611.00132v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.00132v1}{PDF}\enspace\cite{C27}}
+\vspace{-4pt}\[{\color{Teal}\min\{ne^W,n^2\}\,n^{o(1)}}\]\vspace{-5pt}
+{\small
+\field{Model.}{Randomized approximate softmax attention: $n$ queries and keys in dimension $d$, values in $[-1,1]$, fixed additive error in $(0,1)$; $W$ is the largest within-row logit gap.}
+\field{Result.}{When $d/\log n\to\infty$ and $d\le n^{o(1)}$, the time exponent at spread $W=\kappa\ln n$ is $1+\min\{\kappa,1\}$: uniform key sampling attains the upper bound. Matching lower bounds assume randomized low-dimensional Orthogonal Vectors (LDOV); their dimension constant may depend on the proposed exponent saving.}
+\field{Why it matters.}{Identifies a quantitative transition at $W=\ln n$, expressed in an instance parameter rather than only entrywise magnitude.}
+\field{Limits.}{The upper algorithm and conditional optimality are separate claims. LDOV is an explicit hypothesis; it is not justified by reusing a refuted SETH premise. Precision and dimension materially change the threshold.}
+\field{Evidence / inputs.}{Source explicitly says no part is formally verified; AI reviews and small-instance checks are reported.}
+\par{\footnotesize\color{Muted}Source locator: Constant-precision spread theorem; hypothesis ledger.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C28}
+{\large\bfseries\color{Navy}C28\quad Locality thresholds for learning and inference}\hfill\entrytag{B}
+\par{\small\color{Muted}Xiaoyu Li \enspace|\enspace October 29, 2026 \\ \texttt{2610.00613v2}\enspace\href{https://hexagonmath.org/2610.00613v2}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2610.00613v2}{PDF}\enspace\cite{C28}}
+\vspace{-4pt}\[{\color{Teal}\operatorname{poly}(m)2^{o(N)}}\]\vspace{-5pt}
+{\small
+\field{Model.}{$N$ hypothesis-description bits; $m$ labeled examples; each label depends on at most $\kappa$ description bits.}
+\field{Result.}{Proper PAC learning, exact version-space counting and sampling, and halving take subexponential time for $\kappa=o((\log N)^{1/4}/\sqrt{\log\log N})$. For constant-accuracy proper PAC learning, the range extends to $\kappa=o(\sqrt{\log N})$.}
+\field{Why it matters.}{Explains which learning tasks inherit gains from quantitative counting, and separates locality, accuracy, and treewidth effects.}
+\field{Limits.}{No blanket efficient-learning claim follows. The surviving lower bounds use separately defined unrestricted-width CNF hypotheses; these must not be identified with the fixed-width ETH claim in C01.}
+\field{Evidence / inputs.}{Uses counting algorithms as imported theorems. Source explicitly states that no part is formally verified.}
+\par{\footnotesize\color{Muted}Source locator: Locality and accuracy transitions; inference consequences.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C29}
+{\large\bfseries\color{Navy}C29\quad Polynomial counting of standard increasing tableaux}\hfill\entrytag{B}
+\par{\small\color{Muted}Igor Pak \enspace|\enspace December 2, 2026 \\ \texttt{2612.00195v2}\enspace\href{https://hexagonmath.org/2612.00195v2}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2612.00195v2}{PDF}\enspace\cite{C29}}
+\vspace{-4pt}\[{\color{Teal}O(nr^3+n^2)\ \mathrm{arithmetic\ operations}}\]\vspace{-5pt}
+{\small
+\field{Model.}{Explicit Young diagrams/unary partition parts; n cells, r rows.}
+\field{Result.}{All counts by maximum entry, and the total number of gapless increasing tableaux of a partition shape, are computed using $O(nr^3+n^2)$ operations on $O(n^2)$-bit integers. A flagged Jacobi--Trudi determinant followed by binomial inversion yields polynomial bit complexity.}
+\field{Why it matters.}{Provides a polynomial algorithm for a problem previously conjectured intractable, using established identities in a new complexity conclusion.}
+\field{Limits.}{The size measure is the number of cells, not a succinct binary encoding of large row lengths. Repeated entries are allowed; this is not merely ordinary standard Young-tableau counting.}
+\field{Evidence / inputs.}{The PDF expressly says the contributor did not check validity and takes no mathematical credit, despite the website label of some human understanding. Cataloged as a deposited, unverified claim.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1.1; PDF disclaimer.}
+}
+\end{minipage}\par\vspace{14pt}
+\par\noindent\begin{minipage}{\textwidth}
+\phantomsection\label{entry:C30}
+{\large\bfseries\color{Navy}C30\quad A smaller polynomial degree for three-machine scheduling}\hfill\entrytag{B}
+\par{\small\color{Muted}David Niedbala Giraudin \enspace|\enspace November 4, 2026 \\ \texttt{2611.00060v1}\enspace\href{https://hexagonmath.org/2611.00060v1}{Record}\enspace/\enspace\href{https://hexagonmath.org/pdf/2611.00060v1}{PDF}\enspace\cite{C30}}
+\vspace{-4pt}\[{\color{Teal}O((L+2)^{275}\log(L+2))}\]\vspace{-5pt}
+{\small
+\field{Model.}{Deterministic multitape bit complexity; input length L; exactly three machines.}
+\field{Result.}{For precedence-constrained unit jobs, deadline feasibility takes $O((L+2)^{275})$. Binary search gives the sharper minimum-makespan bound displayed here; the title states the weaker exponent $276$.}
+\field{Why it matters.}{Reduces the cited earlier polynomial exponent $150020$ dramatically by restricting structural descriptions to the triples and rank thresholds actually needed.}
+\field{Limits.}{Imports the structural correctness and dynamic program of the preceding OpenAI work. This is an improvement inside a previously claimed polynomial-time classification, not a new first proof of membership in $\mathsf P$ or a practical scheduling guarantee.}
+\field{Evidence / inputs.}{Written note with AI reviews and exact checks; source says no professional mathematician had reviewed it.}
+\par{\footnotesize\color{Muted}Source locator: Theorem 1 and Remark 7.}
+}
+\end{minipage}\par\vspace{14pt}
+\clearpage
+
+\clearpage
+\section{Dependency guide and interpretive boundaries}
+
+Several entries share recent inputs. The following is a conceptual map
+of dependencies stated in the manuscripts, not a reconstructed formal
+proof graph. An imported result may itself be conditional; accepting
+the wrapper theorem does not discharge that premise.
+
+\begin{longtable}{@{}P{0.31\textwidth}P{0.19\textwidth}P{0.42\textwidth}@{}}
+\toprule
+\textbf{Input family} & \textbf{Main entries} & \textbf{What must be retained}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Input family} & \textbf{Main entries} & \textbf{What must be retained}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Quantitative counting / contraction &
+C12, C13, C16, C17, C24, C28 &
+The precise counting theorem, arity, encoding size, and quantitative
+rate. Merely negating ETH does not imply these algorithms.\\
+Geometric tensor spectra and Euclidean prices &
+C04, C06, C20, C21, C23 &
+Field conditions, exact versus border notions, transfer theorems,
+and explicit spectral hypotheses.\\
+Permanent circuit lower bounds &
+C09 &
+The strength and model of the lower-bound input; correctness and
+runtime verification have different coverage.\\
+Analytic number theory and finite-field algorithms &
+C15, C18, C19 &
+The actual zero-free or distribution statement. C19 additionally
+assumes RH, Dirichlet GRH, and corrected KeyBreak estimates.\\
+Fast integer multiplication &
+C25 &
+The input theorem's machine model and the distinction between
+approximate finite-gate QFT and exact phase-gate variants.\\
+\end{longtable}
+
+C03 develops its own signed-counting proof inspired by C01; it should
+not be described as merely an application of the logical assertion
+that ETH is false. R07 is a useful ledger of which conditional
+fine-grained routes remain available.
+
+\subsection{Three different permanent results}
+
+\begin{tabularx}{\textwidth}{@{}P{0.08\textwidth}YY@{}}
+\toprule
+\textbf{Entry} & \textbf{Representation} & \textbf{Reported statement}\\
+\midrule
+C02 & General commutative arithmetic circuit &
+Superpolynomial lower bound; permanent excludes characteristic two.\\
+C04 & General noncommutative circuit for a row-ordered polynomial &
+$2^{n+o(n)}$ exact and border size over every field.\\
+C22 & Ordinary row-wise multilinear tensor decomposition &
+Rank $2^{n-1}$ outside characteristic two.\\
+\bottomrule
+\end{tabularx}
+
+There is no conflict between these rates: they count different objects.
+In particular, a tensor decomposition bound does not transfer unchanged
+to a circuit with unrestricted intermediate computations.
+
+\subsection{Other distinctions that affect the conclusion}
+
+\textbf{Worst case and expectation.}
+C10 bounds every random execution while separately giving a success
+probability. C19 gives expected time for each fixed integer. C24 has an
+expected-time exact sampler in its first setting and a worst-case
+algorithm in a more restricted gate setting.
+
+\textbf{Exactness and approximation.}
+C23 concerns exact stabilizer decompositions. It does not bound every
+approximate simulation method. C27 fixes additive approximation error;
+changing accuracy or dimension changes the algorithmic question.
+
+\textbf{Resource and local computation.}
+C26 and R06 bound communication and related resources. Their protocols
+need not compute an arbitrary function in polynomial local time.
+
+\textbf{Source status and theorem status.}
+A conditional theorem can be precise and useful while its antecedents
+remain open or externally supplied. A site label indicating human
+understanding does not override the PDF's explicit disclaimer; C29 is
+an example. Formalization is not a synonym for a complete, independently
+reproduced proof of every runtime, model translation, or numerical claim.
+
+\subsection{What is not counted as a separate Hexagon result}
+
+Recent matrix-multiplication, fast integer-multiplication, and tensor
+spectral-geometry works appear as external inputs to selected papers.
+No standalone Hexagon deposit for each such input was established in
+this survey, so they are not silently added as independent entries.
+Finite-size tensor decompositions and changes to lower-order constants
+were generally excluded when they did not change an asymptotic rate.
+Superseded versions and expanded companion papers are not double-counted.
+\clearpage
+\section{Additional selected references}
+
+These seven records broaden the coverage or preserve useful results
+outside the principal 30. Their inclusion is selective, with the same
+source-status convention as the main entries.
+\Needspace{9\baselineskip}\subsection*{R01\quad Deterministic Integer 3SUM in $O(n^{1.999017})$ Time via a Sharper Binomial-Tail Analysis}
+{\small\color{Muted}Xu Yuxuan\enspace|\enspace\texttt{2610.00221v1}\enspace\cite{R01}}
+
+Deterministic $O(n^{1.999017})$ time for polynomially bounded integers on an $O(\log n)$-word RAM. This sharpens the analysis of an existing subquadratic framework; it does not originate that framework or establish a real-input bound. Exact rational inequalities certify its numerical parameter choices.
+
+\Needspace{9\baselineskip}\subsection*{R02\quad A uniform exponent bound for asymptotic tensor rank}
+{\small\color{Muted}Yilin Liu\enspace|\enspace\texttt{2611.00972v1}\enspace\cite{R02}}
+
+The balanced three-party bound is superseded by C20. Still useful are the odd-order exponent $m+O(m^{-1/3})$ for order $2m+1$, exact flattening-rank regimes, and stabilization after adjoining a high-rank matrix. These remain asymptotic-rank statements, not decomposition algorithms.
+
+\Needspace{9\baselineskip}\subsection*{R03\quad Euclidean prices for tensors and graphs}
+{\small\color{Muted}Tejasvi Singh Tomar\enspace|\enspace\texttt{2612.00226v1}\enspace\cite{R03}}
+
+With local ranks $D,D^a,D^b$, the record asserts exact asymptotic rank $D$ when $a^2+b^2\le4/5$, improving the earlier $5/8$ region. The tensor results explicitly assume recent spectral inputs. The separate Shannon-capacity result is not itself a runtime bound. Here the versioned record and its dependency statement, rather than a full theorem audit, were used.
+
+\Needspace{9\baselineskip}\subsection*{R04\quad Lower Bounds for Algebraic, Space-Bounded, and Semidefinite Proof Systems}
+{\small\color{Muted}Dave Goel\enspace|\enspace\texttt{2611.01492v3}\enspace\cite{R04}}
+
+A specified noncommutative proof family has dynamic refutations of $O(k^2n)$ monomials but requires at least $k^n$ monomials in static two-sided Nullstellensatz form. Further results compare positivity certificates and space. These quantify representation overhead in named proof systems. Four core theorems are reported Lean-verified; the expanded companion is not counted separately.
+
+\Needspace{9\baselineskip}\subsection*{R05\quad Proof-Hierarchy Separations, Width Lifting, and Integer Coefficient Cliffs}
+{\small\color{Muted}Dave Goel\enspace|\enspace\texttt{2612.00197v1}\enspace\cite{R05}}
+
+Fixed-dimensional integer-infeasible polytopes admit one-round binary-coefficient refutations but force exponentially many steps in the stated bounded-coefficient systems. The coefficient bound and encoding length matter. The expanded companion 2612.00196 adds material but duplicates the core results, so is not a separate catalog entry.
+
+\Needspace{9\baselineskip}\subsection*{R06\quad Perfect quantum XOR games for six players with exponentially small classical bias}
+{\small\color{Muted}Sayed Barez\enspace|\enspace\texttt{2612.00042v1}\enspace\cite{R06}}
+
+A fixed six-party promise function requires $\Theta(n)$ public-coin classical communication but only five communicated bits with shared entanglement and zero error. A total-function variant uses fifteen bits with error $1/4$. This is a communication/resource separation, not a five-gate computation; the paper uses the published inverse theorem for the Gowers $U^3$ norm.
+
+\Needspace{9\baselineskip}\subsection*{R07\quad Which Fine-Grained Lower Bounds Survive the Refutation of 3SUM and APSP?}
+{\small\color{Muted}Tejasvi Singh Tomar\enspace|\enspace\texttt{2611.00388v1}\enspace\cite{R07}}
+
+Audits which conditional bounds lose their supporting assumptions and which have replacement premises. It also improves a parameter range in the lopsided-triangle method. Useful context for C11 and C27: a failed hypothesis invalidates that conditional route, while a claimed replacement hardness assumption requires its own justification.
+
+\clearpage\section{Version ledger and reproducibility}
+The main entries use the record header date. Where the linked current version or manuscript carries a different date, the discrepancy is preserved below. A date discrepancy is not resolved by guessing. The versioned URL, rather than an unversioned landing page, is the stable reference used here.
+
+\begin{longtable}{@{}P{0.08\textwidth}P{0.20\textwidth}P{0.64\textwidth}@{}}
+\toprule\textbf{Entry} & \textbf{Version} & \textbf{Date / version note}\\\midrule
+C04 & \texttt{2611.00994v2} & Header: November 24; current v2 history and manuscript: November 26. \\
+C09 & \texttt{2611.01193v3} & Header: November 27; current-version history: December 2; manuscript version 2.20 dated December 1. \\
+C15 & \texttt{2611.00135v3} & Header and manuscript: November 6; current v3 history: November 16. \\
+C16 & \texttt{2610.00711v1} & Header: November 2; version-history submission: October 31; manuscript: October 30. \\
+C20 & \texttt{2611.01211v1} & Header: November 29; version history: November 27; manuscript: November 26. \\
+C23 & \texttt{2611.01073v1} & Header: November 26; history and manuscript: November 25. \\
+\bottomrule\end{longtable}
+
+\subsection{Package contents}
+
+\texttt{catalog.json} is the canonical structured index: each entry includes
+the displayed bound, result, significance, limitations, evidence, theorem
+locator, contributors, date, version, and source URLs.
+\texttt{references.bib} provides reusable bibliographic records.
+\texttt{source\_manifest.json} records the retrieval scope and version inventory.
+
+\texttt{build\_catalog.py} regenerates this standalone
+\texttt{hexagon\_complexity\_catalog.tex} and the supporting metadata from
+the index. The source contains its own bibliography; BibTeX is optional.
+The script does not refresh the sources or verify mathematical proofs.
+\texttt{README.md} gives rebuild instructions, \texttt{validation.txt}
+records the checks performed, and \texttt{SHA256SUMS} provides checksums.
+
+The archive contains original catalog descriptions and bibliographic
+metadata. It does not redistribute the source papers. The versioned
+record and PDF links lead to the original works and their licenses.
+
+\subsection{Limitations of the survey}
+
+This is a fast-moving snapshot. Later versions may strengthen, correct,
+withdraw, or qualify a statement. Some entries depend on recent external
+results whose proof status is not independently resolved here. Search
+coverage was broad but not exhaustive, and a record-level inspection is
+not a theorem-by-theorem audit. The detailed notes identify the most
+consequential qualifications found during the survey.
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{About}
+\small\raggedright
+\bibitem[C01]{C01}
+Anthropic. \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}. Hexagon, October 27, 2026, \texttt{2610.00577v1}.
+\href{https://hexagonmath.org/2610.00577v1}{https://hexagonmath.org/2610.00577v1}.
+\bibitem[C02]{C02}
+Anthropic. \emph{VP $\neq$ VNP over every field}. Hexagon, November 23, 2026, \texttt{2611.00954v1}.
+\href{https://hexagonmath.org/2611.00954v1}{https://hexagonmath.org/2611.00954v1}.
+\bibitem[C03]{C03}
+Charlie Cruz. \emph{Separating Nondeterministic Time from Deterministic Space}. Hexagon, December 2, 2026, \texttt{2612.00221v1}.
+\href{https://hexagonmath.org/2612.00221v1}{https://hexagonmath.org/2612.00221v1}.
+\bibitem[C04]{C04}
+Yilin Liu. \emph{Sharp exponential circuit lower bounds for the noncommutative permanent and determinant}. Hexagon, November 24, 2026, \texttt{2611.00994v2}.
+\href{https://hexagonmath.org/2611.00994v2}{https://hexagonmath.org/2611.00994v2}.
+\bibitem[C05]{C05}
+Joshua Brakensiek; Venkatesan Guruswami; Marcin Kozik; Xuandi Ren. \emph{Approximate Coloring Is a Promise CSP}. Hexagon, November 26, 2026, \texttt{2611.01095v1}.
+\href{https://hexagonmath.org/2611.01095v1}{https://hexagonmath.org/2611.01095v1}.
+\bibitem[C06]{C06}
+Tejasvi Singh Tomar. \emph{Lower bounds for inner product and Kronecker powers: composite moduli, threshold gates, and linear circuits of every depth}. Hexagon, December 2, 2026, \texttt{2612.00225v1}.
+\href{https://hexagonmath.org/2612.00225v1}{https://hexagonmath.org/2612.00225v1}.
+\bibitem[C07]{C07}
+Kazuyuki Amano. \emph{The sign-rank of Sylvester Hadamard matrices is $\Theta(\sqrt{N})$}. Hexagon, December 2, 2026, \texttt{2612.00218v1}.
+\href{https://hexagonmath.org/2612.00218v1}{https://hexagonmath.org/2612.00218v1}.
+\bibitem[C08]{C08}
+Yilin Liu. \emph{Deterministic almost-linear time for general matching and network flow}. Hexagon, November 19, 2026, \texttt{2611.00652v1}.
+\href{https://hexagonmath.org/2611.00652v1}{https://hexagonmath.org/2611.00652v1}.
+\bibitem[C09]{C09}
+Dave Goel. \emph{Deterministic Exact Matching in Subexponential Time}. Hexagon, November 27, 2026, \texttt{2611.01193v3}.
+\href{https://hexagonmath.org/2611.01193v3}{https://hexagonmath.org/2611.01193v3}.
+\bibitem[C10]{C10}
+Jennifer Voitle. \emph{A self-contained proof of the exponent threshold 0.4875754036 for worst-case Subset Sum}. Hexagon, November 18, 2026, \texttt{2611.00558v1}.
+\href{https://hexagonmath.org/2611.00558v1}{https://hexagonmath.org/2611.00558v1}.
+\bibitem[C11]{C11}
+Yilin Liu. \emph{Faster deterministic min-plus matrix multiplication}. Hexagon, November 30, 2026, \texttt{2611.01425v1}.
+\href{https://hexagonmath.org/2611.01425v1}{https://hexagonmath.org/2611.01425v1}.
+\bibitem[C12]{C12}
+Deep Bhattacharjee. \emph{Subexponential Weighted Counting and Exact Optimisation}. Hexagon, October 29, 2026, \texttt{2610.00594v1}.
+\href{https://hexagonmath.org/2610.00594v1}{https://hexagonmath.org/2610.00594v1}.
+\bibitem[C13]{C13}
+Troy Tri Nguyen. \emph{A Sublinear Treewidth Exponent for Binary Constraint Satisfaction}. Hexagon, November 2, 2026, \texttt{2611.00004v1}.
+\href{https://hexagonmath.org/2611.00004v1}{https://hexagonmath.org/2611.00004v1}.
+\bibitem[C14]{C14}
+Yilin Liu. \emph{Black-box identity testing for affine orbits of read-once oblivious algebraic branching programs}. Hexagon, November 19, 2026, \texttt{2611.00634v1}.
+\href{https://hexagonmath.org/2611.00634v1}{https://hexagonmath.org/2611.00634v1}.
+\bibitem[C15]{C15}
+Qiyue Tang. \emph{Deterministic Polynomial-Time Factorization over Finite Fields}. Hexagon, November 6, 2026, \texttt{2611.00135v3}.
+\href{https://hexagonmath.org/2611.00135v3}{https://hexagonmath.org/2611.00135v3}.
+\bibitem[C16]{C16}
+Joseph Shunia. \emph{An Improved Subexponential Bound for Deterministic Integer Factorization}. Hexagon, November 2, 2026, \texttt{2610.00711v1}.
+\href{https://hexagonmath.org/2610.00711v1}{https://hexagonmath.org/2610.00711v1}.
+\bibitem[C17]{C17}
+Jiayan Ni. \emph{Exact prime counting and deterministic prime finding in time $N^{o(1)}$}. Hexagon, December 1, 2026, \texttt{2612.00123v1}.
+\href{https://hexagonmath.org/2612.00123v1}{https://hexagonmath.org/2612.00123v1}.
+\bibitem[C18]{C18}
+Floris Alderliefste. \emph{Hilbert's Nullstellensatz is in AM from a zero-free half-plane of Dedekind zeta functions, after Koiran}. Hexagon, November 25, 2026, \texttt{2611.01018v2}.
+\href{https://hexagonmath.org/2611.01018v2}{https://hexagonmath.org/2611.01018v2}.
+\bibitem[C19]{C19}
+Diana Sulmone. \emph{Factoring every integer $N\ge2$ in expected randomized bit time $L_N[1/3,1.9431417]$ assuming RH, GRH for Dirichlet $L$-functions and the corrected KeyBreak estimates}. Hexagon, November 30, 2026, \texttt{2611.01427v1}.
+\href{https://hexagonmath.org/2611.01427v1}{https://hexagonmath.org/2611.01427v1}.
+\bibitem[C20]{C20}
+Josh Alman; Mateusz Micha\l{}ek; Virginia Vassilevska Williams. \emph{Upper and lower bounds for the universal asymptotic rank exponent}. Hexagon, November 29, 2026, \texttt{2611.01211v1}.
+\href{https://hexagonmath.org/2611.01211v1}{https://hexagonmath.org/2611.01211v1}.
+\bibitem[C21]{C21}
+Suvrit Sra. \emph{Euclidean Tensor Prices and Sharp Multiquadratic Composition Bounds}. Hexagon, November 25, 2026, \texttt{2611.01066v1}.
+\href{https://hexagonmath.org/2611.01066v1}{https://hexagonmath.org/2611.01066v1}.
+\bibitem[C22]{C22}
+Yilin Liu. \emph{The tensor rank of the permanent}. Hexagon, November 26, 2026, \texttt{2611.01113v1}.
+\href{https://hexagonmath.org/2611.01113v1}{https://hexagonmath.org/2611.01113v1}.
+\bibitem[C23]{C23}
+Yinchen Liu; Huanyi Zhou. \emph{An exponential lower bound on the exact stabilizer rank}. Hexagon, November 26, 2026, \texttt{2611.01073v1}.
+\href{https://hexagonmath.org/2611.01073v1}{https://hexagonmath.org/2611.01073v1}.
+\bibitem[C24]{C24}
+Alexandru Gheorghiu; Aparna Gupte. \emph{Subexponential-Time Classical Sampling of Quantum Circuits from Not ETH}. Hexagon, November 29, 2026, \texttt{2611.01287v1}.
+\href{https://hexagonmath.org/2611.01287v1}{https://hexagonmath.org/2611.01287v1}.
+\bibitem[C25]{C25}
+Kangyun Zhou. \emph{Uniform Quantum Fourier Transforms from Fast Integer Multiplication}. Hexagon, November 26, 2026, \texttt{2611.01104v1}.
+\href{https://hexagonmath.org/2611.01104v1}{https://hexagonmath.org/2611.01104v1}.
+\bibitem[C26]{C26}
+Alex May. \emph{Efficient quantum conditional disclosure of secrets for every function}. Hexagon, December 2, 2026, \texttt{2612.00223v1}.
+\href{https://hexagonmath.org/2612.00223v1}{https://hexagonmath.org/2612.00223v1}.
+\bibitem[C27]{C27}
+Xiaoyu Li. \emph{Fast Attention after SETH: The Exact Exponent and the Hypotheses Behind It}. Hexagon, November 6, 2026, \texttt{2611.00132v1}.
+\href{https://hexagonmath.org/2611.00132v1}{https://hexagonmath.org/2611.00132v1}.
+\bibitem[C28]{C28}
+Xiaoyu Li. \emph{What Does the Refutation of the Exponential Time Hypothesis Mean for Learning Theory?}. Hexagon, October 29, 2026, \texttt{2610.00613v2}.
+\href{https://hexagonmath.org/2610.00613v2}{https://hexagonmath.org/2610.00613v2}.
+\bibitem[C29]{C29}
+Igor Pak. \emph{Counting standard increasing tableaux}. Hexagon, December 2, 2026, \texttt{2612.00195v2}.
+\href{https://hexagonmath.org/2612.00195v2}{https://hexagonmath.org/2612.00195v2}.
+\bibitem[C30]{C30}
+David Niedbala Giraudin. \emph{Three-machine unit-job scheduling in time $O((L+2)^{276})$}. Hexagon, November 4, 2026, \texttt{2611.00060v1}.
+\href{https://hexagonmath.org/2611.00060v1}{https://hexagonmath.org/2611.00060v1}.
+\bibitem[R01]{R01}
+Xu Yuxuan. \emph{Deterministic Integer 3SUM in $O(n^{1.999017})$ Time via a Sharper Binomial-Tail Analysis}. Hexagon, October 13, 2026, \texttt{2610.00221v1}.
+\href{https://hexagonmath.org/2610.00221v1}{https://hexagonmath.org/2610.00221v1}.
+\bibitem[R02]{R02}
+Yilin Liu. \emph{A uniform exponent bound for asymptotic tensor rank}. Hexagon, November 24, 2026, \texttt{2611.00972v1}.
+\href{https://hexagonmath.org/2611.00972v1}{https://hexagonmath.org/2611.00972v1}.
+\bibitem[R03]{R03}
+Tejasvi Singh Tomar. \emph{Euclidean prices for tensors and graphs}. Hexagon, December 2, 2026, \texttt{2612.00226v1}.
+\href{https://hexagonmath.org/2612.00226v1}{https://hexagonmath.org/2612.00226v1}.
+\bibitem[R04]{R04}
+Dave Goel. \emph{Lower Bounds for Algebraic, Space-Bounded, and Semidefinite Proof Systems}. Hexagon, December 1, 2026, \texttt{2611.01492v3}.
+\href{https://hexagonmath.org/2611.01492v3}{https://hexagonmath.org/2611.01492v3}.
+\bibitem[R05]{R05}
+Dave Goel. \emph{Proof-Hierarchy Separations, Width Lifting, and Integer Coefficient Cliffs}. Hexagon, December 2, 2026, \texttt{2612.00197v1}.
+\href{https://hexagonmath.org/2612.00197v1}{https://hexagonmath.org/2612.00197v1}.
+\bibitem[R06]{R06}
+Sayed Barez. \emph{Perfect quantum XOR games for six players with exponentially small classical bias}. Hexagon, December 1, 2026, \texttt{2612.00042v1}.
+\href{https://hexagonmath.org/2612.00042v1}{https://hexagonmath.org/2612.00042v1}.
+\bibitem[R07]{R07}
+Tejasvi Singh Tomar. \emph{Which Fine-Grained Lower Bounds Survive the Refutation of 3SUM and APSP?}. Hexagon, November 12, 2026, \texttt{2611.00388v1}.
+\href{https://hexagonmath.org/2611.00388v1}{https://hexagonmath.org/2611.00388v1}.
+
+\bibitem[About]{About}
+Hexagon. \emph{About Hexagon}. Platform purpose, acceptance, and
+peer-review policy. Accessed December 2, 2026.
+\href{https://hexagonmath.org/about}{https://hexagonmath.org/about}.
+\end{thebibliography}
+\end{document}
