@@ -53,7 +53,7 @@ def phaseLimits (N tpos tneg den : Nat) : Prop :=
   ∀ n, 0 < n → n ≤ N →
     Tendsto (fun p => observedPhase p n tpos tneg den) atTop (nhds (exactPhase n tpos tneg den))
 
-private theorem readPhase_terms (p n tpos tneg den : PTm k) (e : Fin k → Nat) :
+theorem readPhase_terms (p n tpos tneg den : PTm k) (e : Fin k → Nat) :
     readGaussian (ComplexPhase.sample p n tpos tneg den) e =
       observedPhase (termValue p e) (termValue n e) (termValue tpos e) (termValue tneg e) (termValue den e) := by
   have h : Syn.subst ![p,n,tpos,tneg,den]
@@ -98,7 +98,7 @@ theorem observedPhase_error {N n tpos tneg den : Nat} (p : Nat) (hn : 0 < n) (hl
     ((hphase n hn hle).sub_const (observedPhase p n tpos tneg den)))
   exact le_of_tendsto h ((eventually_ge_atTop p).mono (fun _ hq => phase_samples_close hn hq))
 
-private theorem read_integer_scale (c z : PTm k) (e : Fin k → Nat) :
+theorem read_integer_scale (c z : PTm k) (e : Fin k → Nat) :
     readGaussianInteger (scale c z) e = (termValue c e : ℂ) * readGaussianInteger z e := by
   have h := read_code (ZT.ofNat c * re z) (ZT.ofNat c * im z) e
   apply Complex.ext
@@ -131,7 +131,7 @@ theorem read_classCode (m n : PTm k) (e : Fin k → Nat) (hm : Nat.Prime (4*term
     readGaussianInteger (classCode m n) e = character (termValue m e) hm (termValue n e : ℕ) :=
   read_class m n e hm
 
-private theorem eval_weight (K a b n : PTm k) (e : Fin k → Nat) :
+theorem eval_weight (K a b n : PTm k) (e : Fin k → Nat) :
     termValue (rootWeight K a b n) e =
       RootWeightReading.weight (termValue K e) (termValue a e) (termValue b e) (termValue n e) := by
   have raw : Syn.subst ![K,a,b,n] (rootWeight (var 0 : PTm 4) (var 1) (var 2) (var 3)) =
@@ -243,7 +243,7 @@ private theorem exact_term_factor (f : Nat → ℂ) (n a b tpos tneg den : Nat) 
   rw [LSeries.term_of_ne_zero hn.ne', LSeries.term_of_ne_zero hn.ne', argument,
     Complex.cpow_add _ _ hnC, ← div_div, div_eq_mul_inv (_ / _) _, e]
 
-private theorem rounded_weight_bound (K a b n : Nat) : ‖(roundedWeight K a b n : ℂ)‖ ≤ 1 := by
+theorem rounded_weight_bound (K a b n : Nat) : ‖(roundedWeight K a b n : ℂ)‖ ≤ 1 := by
   let e : Fin 4 → Nat := ![K,a,b,n]
   have h := (holds_le _ _ e).1 (naturalTerms_sound
     (rw_le (Γ := []) (var 0 : PTm 4) (var 1) (var 2) (var 3)) e (by simp))
@@ -255,7 +255,7 @@ private theorem rounded_weight_bound (K a b n : Nat) : ‖(roundedWeight K a b n
 
 /-- One joint root-and-phase approximation costs at most the sum of one
 unit of each input precision. -/
-private theorem term_error (f : Nat → ℂ) (K p a b n tpos tneg den : Nat)
+theorem term_error (f : Nat → ℂ) (K p a b n tpos tneg den : Nat)
     (hb : 0 < b) (hn : 0 < n) (hf : ‖f n‖ ≤ 1)
     (hp : ‖exactPhase n tpos tneg den - observedPhase p n tpos tneg den‖ ≤ 1 / (2 : ℝ)^p) :
     ‖LSeries.term f (argument a b tpos tneg den) n -
