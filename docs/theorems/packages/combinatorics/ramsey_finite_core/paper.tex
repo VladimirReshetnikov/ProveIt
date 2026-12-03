@@ -1,0 +1,341 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.03in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Finite cores and maximal Euclidean Ramsey families},pdfauthor={Research note}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}\newcommand{\PP}{\mathbb P}
+\newcommand{\K}{\mathbb K}\newcommand{\D}{\mathcal D}\newcommand{\Lft}{\mathrm L}\newcommand{\Rgt}{\mathrm R}
+\newcommand{\rk}{\operatorname{rank}}\newcommand{\Span}{\operatorname{span}}\newcommand{\acl}{\operatorname{acl}_{\R}}
+\newcommand{\cl}{\operatorname{cl}}\newcommand{\Frac}{\operatorname{Frac}}\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\trdeg}{\operatorname{trdeg}}\newcommand{\PGL}{\operatorname{PGL}}
+\newcommand{\sphere}{\mathbb S}\newcommand{\CR}{\operatorname{cr}}
+\title{\bfseries Finite cores and maximal Euclidean Ramsey families\\[4pt]\large Countability, cardinal extraction, and a sharp five-anchor classification on a circle}
+\author{Research note}
+\date{December 2, 2026}
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+\begin{abstract}
+Assuming the finite Euclidean Ramsey tensor classification (OpenAI Math family 172), we extend its algebraic viewpoint to arbitrary, possibly infinite sets. Every finitely Ramsey set in $\R^d$ has a core of at most $(d+1)^2-1$ points over whose coordinate field all its coordinates are algebraic; in particular such a set is countable. Every uncountable set has a subset of the same cardinality containing no Ramsey configuration of $(d+1)^2$ points. A universal diagonal tensor field defines a finite-rank closure operation preserving finite Ramsey-ness. Maximal families are single-certificate zero loci, and a family of maximal possible tensor rank has a unique maximal extension. On the circle, we prove an exact converse to the two-M\"obius-block construction in the presence of five algebraic projective anchors: all remaining nonalgebraic points must belong to a single projective image of the real algebraic numbers. This classifies all maximal families with five such anchors. Four anchors do not suffice, even for an infinite finitely Ramsey set requiring infinitely many algebraic projective blocks. The proofs are mathematical deductions from the accepted classification, not a new Lean formalization or a certified priority claim.
+\end{abstract}
+
+\section{Results and motivation}
+A finite nonempty subset $A$ of Euclidean space is \emph{Ramsey} if for every integer $c\ge2$ there is a dimension $m$ such that every $c$-coloring of $\R^m$ contains a monochromatic congruent copy of $A$, at its original scale. The colorings may be arbitrary. Call $X\subset\R^d$ \emph{finitely Ramsey} if every nonempty finite subset of $X$ is Ramsey. This is a hereditary condition, not the assertion that one monochromatic copy of the entire infinite set exists.
+
+For $B\subset\R^d$ let $F_B$ be the field generated over $\Q$ by all coordinates of points of $B$. For a subfield $E\subset\R$, write $\acl(E)$ for its relative algebraic closure in $\R$. Put $N=(d+1)^2$.
+
+\begin{theorem}[Finite algebraic cores]\label{thm:core}
+Let $d\ge1$ and let $X\subset\R^d$ be nonempty and finitely Ramsey. There exists a nonempty finite $B\subset X$, with $|B|\le N-1$, such that
+\[
+                X\subset \acl(F_B)^d .
+\]
+In particular $X$ is at most countable. Moreover, there is one normalized tensor certificate, with coefficients in the tensor square of a finite algebraic extension of $F_B$, which vanishes on every point of $X$ in the universal diagonal tensor ring defined below.
+\end{theorem}
+
+\begin{theorem}[Cardinal-preserving anti-Ramsey extraction]\label{thm:extract}
+For every uncountable $Y\subset\R^d$, $d\ge1$, there is a subset $Z\subset Y$ with $|Z|=|Y|$ such that no $N$ distinct points of $Z$ form a Ramsey configuration. In fact no finite subset of $Z$ of size greater than $N-1$ is Ramsey.
+\end{theorem}
+The extraction is set-theoretic (using choice) and does not give a uniform avoidance coloring for all the forbidden configurations. The statement applies to arbitrary subsets, including nonmeasurable ones, and to singular uncountable cardinals as well as regular ones. Neither the numerical core bound nor the extraction threshold is asserted to be optimal as a field-generation or avoidance bound.
+
+The next theorem gives the structure underlying these results. The row $r(x)$ and the field $L$ will be defined in Section~\ref{sec:universal}; $r(x)$ has $N$ entries in $L$.
+\begin{theorem}[Finite-rank closure and maximal extensions]\label{thm:closure}
+For any $X\subset\R^d$ set
+\[
+  \cl(X)=\{x\in\R^d:r(x)\in\Span_L\{r(y):y\in X\}\}.
+\]
+This is a monotone, extensive, idempotent closure of finite character. If $X$ is finitely Ramsey, then $\cl(X)$ is finitely Ramsey and is countable. For nonempty $X$, a row basis $B\subset X$ satisfies $|B|\le N-1$ and $\cl(B)=\cl(X)$. Every inclusion-maximal finitely Ramsey family is a flat for this closure and is the zero set of a single normalized tensor certificate. If a finitely Ramsey $X$ has row rank $N-1$, then $\cl(X)$ is its unique inclusion-maximal finitely Ramsey extension. For $d\ge2$, the bound $N-1$ for the size of a row-spanning core is sharp, using the minimal-obstruction theorem in ProveIt~\cite{helly}.
+\end{theorem}
+The closure, maximality, and uniqueness conclusions hold relative to any fixed subset of the ambient space by intersecting the closure and zero loci with that subset. The sharpness assertion for row rank is a different claim from optimality of the number of algebraic generators.
+
+There is a more explicit structural result on a circle. Let $\K=\overline{\Q}\cap\R$ and parametrize the unit circle by
+\[
+ c([u:v])=\left(\frac{v^2-u^2}{u^2+v^2},\frac{2uv}{u^2+v^2}\right),\qquad [u:v]\in\PP^1(\R).
+\]
+A \emph{block} is a set $g(\PP^1(\K))$ for $g\in\PGL_2(\R)$, in projective coordinates. The algebraic block is $A_*=\PP^1(\K)$. Write
+\[
+ \CR(a,b;c,e)=\frac{[a,c][b,e]}{[a,e][b,c]},\qquad [a,b]=a_1b_2-a_2b_1
+\]
+for the cross-ratio of four distinct projective points, using arbitrary nonzero homogeneous representatives.
+\begin{theorem}[Exact five-anchor classification]\label{thm:anchor}
+Let $S\subset\PP^1(\R)$ contain at least five distinct points of $A_*$. The following are equivalent:
+\begin{enumerate}
+\item $c(S)$ is finitely Ramsey.
+\item Every cross-ratio of four distinct points of $S\setminus A_*$ belongs to $\K$ (vacuously if there are fewer than four).
+\item There is a block $B_*$ with $S\subset A_*\cup B_*$.
+\end{enumerate}
+Consequently the inclusion-maximal finitely Ramsey subsets of the unit circle which contain at least five algebraic points are precisely
+\[
+                    c(A_*\cup g(A_*)),\qquad g\in\PGL_2(\R),\quad g(A_*)\ne A_*.
+\]
+These are countably infinite and dense. If there are at least three nonalgebraic points of $S$, the block containing them is unique. The same characterization holds after applying a real projectivity to the anchor block.
+\end{theorem}
+\begin{theorem}[Sharpness of five anchors]\label{thm:four}
+For every transcendental $t\in\R$ there exists a countably infinite finitely Ramsey circle family with exactly four algebraic projective parameters, for which every four nonalgebraic parameters have transcendental cross-ratio. In particular this family cannot be covered by finitely many blocks. Any maximal finitely Ramsey circle extension of it has exactly four algebraic projective parameters. Thus five is the least anchor count forcing the conclusion of Theorem~\ref{thm:anchor}.
+\end{theorem}
+Theorems~\ref{thm:core}--\ref{thm:closure} use family 172; only the row-rank sharpness assertion also invokes the ProveIt Helly theorem. Theorems~\ref{thm:anchor} and~\ref{thm:four} use family 172 and elementary algebra. They are motivated by the ProveIt circle~\cite{circle}, anchored sphere~\cite{anchored}, and Helly~\cite{helly} papers. The latter already establish two-block sufficiency, the three-free-vertex guarantee, and sharp finite Helly bounds in their respective scopes. We do not claim those antecedents as new.
+
+\section{A universal diagonal field}\label{sec:universal}
+\begin{theorem}[Imported classification, family 172~\cite{classification}]\label{thm:input}
+Suppose a finite set $A$ of distinct points affinely spans $\R^d$, $d\ge1$. Write $p(x)=(1,x)^T$, $F=F_A$, and $B_F=F\otimes_\Q F$. Write $z^\Lft=z\otimes1$, $z^\Rgt=1\otimes z$, and let $\mu_F:B_F\to F$ be multiplication. Then $A$ is Ramsey exactly when some $P\in\Mat_{d+1}(B_F)$ satisfies
+\begin{equation}\label{eq:criterion}
+ (p(x)^\Lft)^T Pp(x)^\Rgt=0\quad(x\in A),\qquad
+ \mu_F(P_{ij})=\delta_{ij}\quad(1\le i,j\le d).
+\end{equation}
+No normalization is imposed on the constant row or column. A singleton is Ramsey.
+\end{theorem}
+We accept this theorem as requested, without independently verifying its proof. The following ring makes it possible to compare rows for configurations with different coordinate fields without making any choices of algebraic closures for individual fields.
+
+Set $U=\R\otimes_\Q\R$, $\mathfrak m=\ker(\mu:U\to\R)$, and
+\[
+          \D=U_{\mathfrak m},\qquad L=\Frac(\D).
+\]
+Multiplication extends to $\mu:\D\to\R$ by division by the nonzero multiplied denominator.
+\begin{lemma}[The universal local ring is a domain]\label{lem:domain}
+The ring $\D$ is canonically isomorphic to $(\R\otimes_{\K}\R)_{\ker\mu}$ and is an integral domain. For $a\in\R$, one has $a^\Lft=a^\Rgt$ in $\D$ exactly when $a\in\K$.
+\end{lemma}
+\begin{proof}
+For $a\in\K$, its minimal polynomial $f\in\Q[T]$ is separable. From $f(a^\Lft)-f(a^\Rgt)=0$ obtain
+\[
+ (a^\Lft-a^\Rgt)\,g(a^\Lft,a^\Rgt)=0,\qquad g(s,t)=\frac{f(s)-f(t)}{s-t}.
+\]
+The second factor multiplies to $f'(a)\ne0$ and is inverted in $\D$. Thus balancing over $\K$ changes nothing after localization: the kernel of $U\to\R\otimes_{\K}\R$ is generated by these differences, and the localization inverts precisely elements whose multiplied value is nonzero.
+
+To prove integrality, extend the base $\K$ to the algebraically closed field $k=\K(i)$. Scalar extension identifies
+\[
+   (\R\otimes_{\K}\R)\otimes_{\K}k\cong\C\otimes_k\C.
+\]
+A tensor product of two field extensions of an algebraically closed field is a domain. Here is a proof. For two nonzero elements of such a tensor product, choose expressions for each with linearly independent second-factor terms over $k$, and collect their first-factor coefficients in a finitely generated $k$-subalgebra $A$ of the first field. Choose a nonzero coefficient from each expression. By the weak Nullstellensatz applied to $A$ with the product of the chosen coefficients inverted, there is a homomorphism $A\to k$ not killing either chosen coefficient. Specializing the first factor sends both elements to nonzero elements of the second field (by independence); their product stays nonzero. The inclusion $A\otimes_k E\to E'\otimes_k E$ is injective by flatness over a field. This proves the assertion. As scalar extension is injective, $\R\otimes_\K\R$ and its localization are domains. Finally, if $a\notin\K$, the pair $1,a$ is $\K$-linearly independent, so $a\otimes1-1\otimes a\ne0$ in the balanced tensor product, hence in its localization.
+\end{proof}
+
+A matrix $P\in\Mat_{d+1}(\D)$ is \emph{normalized} when $\mu(P_{ij})=\delta_{ij}$ for $1\le i,j\le d$. Define
+\[
+ E_P=\{x\in\R^d:(p(x)^\Lft)^TPp(x)^\Rgt=0\},\qquad
+ r(x)=\big(p_i(x)^\Lft p_j(x)^\Rgt\big)_{0\le i,j\le d}\in L^N.
+\]
+Flatten matrices in the same order, so $r(x)P$ means the displayed bilinear evaluation. Every normalized $P$ is nonzero, since $d\ge1$.
+
+\begin{lemma}[Finite universality and ambient coordinates]\label{lem:ambient}
+A finite nonempty $A\subset\R^d$ is Ramsey if and only if $A\subset E_P$ for a normalized $P$ in $\D$. In the forward direction, $P$ can be chosen as the image of a matrix in $E\otimes_\Q E$ for a finite algebraic extension $E/F_A$ inside $\R$.
+\end{lemma}
+\begin{proof}
+First suppose $A$ affinely spans $\R^d$. Forward existence follows from Theorem~\ref{thm:input}. For the converse, take a common denominator $s\in U\setminus\mathfrak m$ for the local matrix, say $P=Z/s$, $Z\in\Mat_{d+1}(U)$. For the finitely many vanishing evaluations, choose a single $u\in U\setminus\mathfrak m$ which annihilates all evaluations of $Z$ in $U$, by multiplying the individual annihilators. Then
+\[
+  P'=(\mu(us)^{-1}\otimes1)uZ
+\]
+solves the equations in $U$ and has exactly the required multiplied spatial block. We descend to $F=F_A$ as follows. Choose an $F$-basis $(b_\lambda)$ of $\R$ containing $1$, and an $F$-linear map $\ell:\R\to F$ with $\ell(1)=1$. The tensors $b_\lambda\otimes b_\nu$ form a basis of $U$ over $B_F$. Define a $B_F$-linear map $\rho:U\to B_F$ by
+\[
+ \rho(b_\lambda\otimes b_\nu)=\ell(b_\lambda b_\nu)\otimes1.
+\]
+On a basis expansion one checks $\mu_F\rho=\ell\mu$. Apply $\rho$ entrywise to $P'$; it preserves all zero evaluations, which have coefficients in $B_F$, and the spatial normalization. Theorem~\ref{thm:input} now applies.
+
+For a proper affine span of dimension $e<d$, choose $a_0\in A$ and an orthogonal $d\times d$ matrix $V$ whose first $e$ columns span the directions of $A$. By Gram--Schmidt and extension to an orthonormal basis, its entries lie in a finite real algebraic extension $E$ of $F_A$. Write $x=a_0+V(y,0)$ for $x\in A$. The augmented change of coordinates is $p(x)=T p(y,0)$ with
+\[
+                 T=\begin{pmatrix}1&0\\a_0&V\end{pmatrix}.
+\]
+The intrinsic certificate in dimension $e$ is padded by an identity block of size $d-e$, with zero off-block entries, and transported by $(T^\Lft)^{-T}$ on the left and $(T^\Rgt)^{-1}$ on the right. The spatial block still multiplies to $I_d$, since $V$ is orthogonal and the top row of $T^{-1}$ is $(1,0,\ldots,0)$. For $e=0$, start with the one-by-one zero matrix; a singleton causes no exception. Conversely transport a universal ambient certificate back by $(T^\Lft)^T$ and $T^\Rgt$, and retain only the constant and first $e$ coordinates. Its multiplied spatial block is $I_e$, its evaluations vanish, and the full-span argument gives the intrinsic Ramsey property (or the singleton case). This also proves the finite-field assertion in the forward direction.
+\end{proof}
+
+\section{Algebraic rigidity of a normalized certificate}
+\begin{lemma}[Derivation rigidity]\label{lem:rigidity}
+Let $E\subset\R$ be any subfield. If a normalized $P\in\Mat_{d+1}(\D)$ is the image of a matrix over $E\otimes_\Q E$, then
+\[
+                            E_P\subset\acl(E)^d.
+\]
+The same is true when the coefficients of $P$ belong to the image of the diagonal localization of $E\otimes_\Q E$.
+\end{lemma}
+\begin{proof}
+Let $x\in E_P$. For any derivation $\partial:\R\to\R$ fixing $E$ pointwise, there are commuting derivations $\partial_\Lft,\partial_\Rgt$ of $U$, acting on the left and right factors respectively, and extending uniquely to $\D$. Both kill every entry of $P$, including localized entries if present. Apply $\partial_\Lft\partial_\Rgt$ to the equation defining $E_P$ to obtain
+\[
+       ((\partial p(x))^\Lft)^T P(\partial p(x))^\Rgt=0.
+\]
+Multiplication sends $\partial p(x)$ to the vector with constant entry zero and other entries $\partial x_j$. Consequently
+\[
+                     0=\sum_{j=1}^d (\partial x_j)^2.
+\]
+As this is a sum of squares of real numbers, each $\partial x_j=0$. If some $x_j$ were transcendental over $E$, extend $\{x_j\}$ to a transcendence basis of $\R/E$, prescribe derivative $1$ on $x_j$ and $0$ on the other basis elements, and extend the resulting derivation through the algebraic extension (uniquely in characteristic zero). This contradicts $\partial x_j=0$. Thus every coordinate is algebraic over $E$.
+\end{proof}
+This argument uses the identity spatial block, not merely the nonzero rank of a coefficient polynomial. In particular it works in every ambient dimension, even when an individual coordinate tuple is constrained to a proper algebraic subvariety. The positivity of the real Euclidean metric is essential to this proof.
+
+\begin{proof}[Proof of Theorem~\ref{thm:core}]
+Choose a finite subset $B\subset X$ whose rows form a basis of the span of all $r(x)$ for $x\in X$. Such a basis exists because the dimension is at most $N$; it has at least one row because the constant entry of each row is $1$. Since $B$ is Ramsey, Lemma~\ref{lem:ambient} produces a normalized matrix $P$ over the image of $E\otimes_\Q E$, for a finite algebraic extension $E/F_B$. All basis rows annihilate $P$, hence so do all rows of $X$. Nonzero $P$ lies in the nullspace over $L$, so $|B|=\rk r(X)\le N-1$. By Lemma~\ref{lem:rigidity}, $X\subset\acl(E)^d=\acl(F_B)^d$. As $F_B$ is generated by finitely many reals over a countable field, $F_B$ and its real algebraic closure are countable. This proves both the countability and the uniform certificate assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:extract}]
+Let $\kappa=|Y|$ be uncountable, viewed as an initial ordinal. Choose $x_\alpha\in Y$, for $\alpha<\kappa$, by transfinite recursion, requiring
+\[
+ x_\alpha\notin\acl(F_{\{x_\beta:\beta<\alpha\}})^d .
+\]
+At each step the excluded set has cardinality at most $\max(\aleph_0,|\alpha|)<\kappa$, since a field generated by that many real numbers, and its algebraic extension in $\R$, have at most that cardinality. No regularity of $\kappa$ is needed. The points are distinct. Put $Z=\{x_\alpha:\alpha<\kappa\}$.
+
+Suppose a finite $A\subset Z$ is Ramsey. Order its $n$ points by their selection indices, as $a_1,\ldots,a_n$. All its nonempty subsets are Ramsey. We claim the rows of $A$ are linearly independent over $L$. The first row is nonzero. If $r(a_j)$ lies in the span of the earlier rows, apply Lemma~\ref{lem:ambient} to $B'=\{a_1,\ldots,a_{j-1}\}$. Its normalized certificate is defined over a finite algebraic extension of $F_{B'}$ and also vanishes at $a_j$. Lemma~\ref{lem:rigidity} forces $a_j\in\acl(F_{B'})^d$, contrary to the recursive condition. Thus the rows are independent. Since $A$ itself has a nonzero normalized certificate, $n\le N-1$. This proves the theorem.
+\end{proof}
+
+\section{Closure, maximality, and sharpness}
+\begin{proof}[Proof of Theorem~\ref{thm:closure}]
+The elementary closure axioms follow from linear span; each dependence uses finitely many rows, giving finite character. The empty set has empty closure because each row has constant coordinate $1$. For nonempty finitely Ramsey $X$, take the basis $B$ and certificate $P$ from the proof of Theorem~\ref{thm:core}. By definition, $\cl(X)\subset E_P$. Every finite subset of $E_P$ is Ramsey by Lemma~\ref{lem:ambient}; by Lemma~\ref{lem:rigidity} the entire zero set is countable. Thus $\cl(X)$ is finitely Ramsey, and its row space is precisely the row space of $B$.
+
+If $X$ is maximal, the finitely Ramsey superset $E_P$ must equal $X$; also $\cl(X)=X$. Maximal families exist above any finitely Ramsey family by Zorn's lemma: the union of a chain is finitely Ramsey since every finite subset is in one member of the chain. If $\rk r(X)=N-1$ and $Y$ is any finitely Ramsey extension, $\rk r(Y)\le N-1$ by Theorem~\ref{thm:core}; hence its row span is the same as that of $X$, so $Y\subset\cl(X)$. This proves uniqueness.
+
+For sharpness of row-spanning core size when $d\ge2$, invoke the ProveIt Helly theorem~\cite{helly}, which constructs a set $A\subset\sphere^{d-1}$ of $N$ points that is not Ramsey, all of whose proper subsets are Ramsey. The rows of $A$ must be independent: if their rank were below $N$, a proper row basis $B\subset A$ would have a normalized certificate, and the same matrix would vanish on all of $A$, contradicting Lemma~\ref{lem:ambient}. Deleting one point gives a Ramsey set of rank $N-1$. Its row-spanning cores must have at least that many points. This establishes the asserted sharpness and the existence, in every such dimension, of rank-saturated Ramsey families with a unique maximal extension.
+\end{proof}
+
+\begin{proposition}[Certificate separation]\label{prop:separate}
+For every finitely Ramsey $X\subset\R^d$,
+\[
+ \cl(X)=\bigcap_{P:\,P\text{ normalized},\ X\subset E_P} E_P.
+\]
+For nonempty $X$ of rank $N-1$, all its normalized certificates have the same zero locus $\cl(X)$.
+\end{proposition}
+\begin{proof}
+The inclusion from left to right holds for every certificate by linearity. Choose one normalized certificate $P$ for $X$, using Theorem~\ref{thm:core}, or use $\operatorname{diag}(0,I_d)$ if $X$ is empty. If $x\notin\cl(X)$, there is a linear functional $Q$ over $L$ on the row space ambient vector space $L^N$ which kills $r(X)$ but not $r(x)$. Clear denominators to put $Q$ in $\D^N$ without changing nonvanishing. Choose a nonzero $h\in\ker\mu$, for instance $t^\Lft-t^\Rgt$ with $t$ transcendental (Lemma~\ref{lem:domain}). Then $P+hQ$ is normalized, kills $r(X)$, and if $r(x)P=0$ it does not kill $r(x)$, by integrality. Otherwise $P$ already separates $x$. Finally, when the rank is $N-1$, the annihilator over $L$ is one-dimensional and every normalized certificate is a nonzero scalar multiple of any other. Their kernels coincide.
+\end{proof}
+
+\begin{corollary}[Size of the maximal-family space]
+For every $d\ge2$ there are exactly $2^{\aleph_0}$ inclusion-maximal finitely Ramsey subsets of the unit sphere in $\R^d$. No such family is uncountable.
+\end{corollary}
+\begin{proof}
+Every point lies in some maximal family (start with its singleton and use Zorn's lemma relative to the sphere). Countability and the cardinality $2^{\aleph_0}$ of the sphere show that at least $2^{\aleph_0}$ countable families are needed to cover it: a union of $\lambda$ countable sets has cardinality at most $\max(\lambda,\aleph_0)$ for infinite $\lambda$. There are at most $(2^{\aleph_0})^{\aleph_0}=2^{\aleph_0}$ countable subsets of the sphere.
+\end{proof}
+
+\section{The anchored circle: exact classification}
+We use homogeneous coordinates so that the parameter at infinity needs no exceptional limiting argument. Write $X=(X_1,X_2)^T$, $Y=(Y_1,Y_2)^T$ for independent pairs of indeterminates, and $\Delta(X,Y)=X_1Y_2-X_2Y_1$. The symbol $\mu$ acts on coefficients, not on these indeterminates. Define
+\[
+ b(X)=(X_1^2+X_2^2,\ X_2^2-X_1^2,\ 2X_1X_2)^T,
+ \qquad J=\operatorname{diag}(-1,1,1).
+\]
+Its three entries form a basis of binary quadratic forms over $\D$; $b(X)^TJb(Y)=-2\Delta(X,Y)^2$.
+
+\begin{lemma}[Biquadratic certificates]\label{lem:biq}
+Let $S\subset\PP^1(\R)$ have at least three distinct points. Then $c(S)$ is finitely Ramsey if and only if a bihomogeneous $(2,2)$-form $H\in\D[X_1,X_2,Y_1,Y_2]$ satisfies
+\begin{equation}\label{eq:biq}
+ H(q^\Lft,q^\Rgt)=0\quad(q\in S),\qquad \mu(H)=\Delta^2.
+\end{equation}
+The sufficiency holds also for smaller sets. The condition is invariant under real projectivities of $S$.
+\end{lemma}
+\begin{proof}
+Theorem~\ref{thm:core} supplies one normalized ambient certificate $P$ for the entire family. The tensor swap $\tau:\D\to\D$ preserves $\mu$ and exchanges left and right. Replace $P$ by $(P+\tau(P)^T)/2$; this preserves all evaluations and gives symmetric $\mu(P)$. With spatial block $I_2$, its multiplied evaluations are an affine-linear polynomial in $c(q)$, since $\|c(q)\|=1$. Three distinct points on the circle affinely span the plane, so $\mu(P)=J$. Take $H=-b(X)^TPb(Y)/2$. Conversely, the quadratic basis gives a matrix $P$ representing $-2H$ with $\mu(P)=J$. The factors $u^2+v^2$ of each representative are units in their tensor copies, so the equations give the desired vanishing. Every finite subset is Ramsey by Lemma~\ref{lem:ambient}.
+
+For $g\in\PGL_2(\R)$ choose an invertible representative $G$. Substitute $(G^\Lft)^{-1}X$ and $(G^\Rgt)^{-1}Y$ into $H$, and multiply by the left copy of $(\det G)^2$. Its multiplied polynomial is $\Delta^2$, and it vanishes at the transformed points. Apply the inverse projectivity for the reverse implication.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:anchor}]
+Assume (1) and use Lemma~\ref{lem:biq}. At each algebraic projective anchor we can take a representative $q\in\K^2$; in $\D$, $q^\Lft=q^\Rgt$ by Lemma~\ref{lem:domain}. Thus the binary quartic $H(X,X)$ vanishes at five distinct projective points. Over the field $L$, such a quartic must be identically zero (including a possible root at infinity), and hence it is zero already over $\D$.
+
+It follows that $H=\Delta G$ for a bihomogeneous $(1,1)$-form $G$ over $\D$. To see the coefficient-ring assertion directly, use monomials $X_1^iX_2^{2-i}Y_1^jY_2^{2-j}$ with $0\le i,j\le2$. On the diagonal their images depend only on $i+j$. The kernel of diagonal restriction is generated by differences between adjacent terms with fixed $i+j$; each difference is $\Delta$ times a monomial of bidegree $(1,1)$. Applying $\mu$ to the factorization gives $\Delta\mu(G)=\Delta^2$, so $\mu(G)=\Delta$.
+
+For any nonalgebraic $q$, its chart parameter $a\in\R\setminus\K$ is finite (infinity is algebraic). With representative $(a,1)$, the value $\Delta(q^\Lft,q^\Rgt)=a^\Lft-a^\Rgt$ is nonzero in $\D$. Its being a domain now forces $G(q^\Lft,q^\Rgt)=0$. Write $G(X,Y)=X^TMY$ with a $2\times2$ matrix $M$ over $\D$. Its determinant multiplies to $1$ because $\mu(G)=\Delta$, hence $M$ is invertible over $L$. Over $L$, the equation $X^TMY=0$ describes the graph of a projectivity: for each nonzero $X$, the line of possible $Y$ is generated by the result of applying an invertible linear transformation to $X$ (a fixed $90$-degree rotation of $M^TX$). Thus for all nonalgebraic labels the right projective parameters are obtained from the left by one projectivity over $L$. Cross-ratios are invariant under it. For any four such labels, their left and right cross-ratios are equal. By Lemma~\ref{lem:domain} the real cross-ratio belongs to $\K$. This proves (2).
+
+Assume (2). If there are at least three nonalgebraic points, let $g$ be the unique projectivity sending $0,1,\infty$ to three of them in a fixed order. For any other such point, its inverse image under $g$ is an algebraic cross-ratio (or its elementary fractional-linear transform with rational coefficients). Thus all nonalgebraic points lie in $g(A_*)$. With fewer than three, choose any projectivity sending the corresponding subset of $0,1,\infty$ to them, completing to a triple arbitrarily. This gives (3).
+
+Finally if (3) holds, choose a matrix $G_0\in\Mat_2(\R)$ representing $g$ and put
+\[
+ H(X,Y)=(\det G_0)^\Lft\,\Delta(X,Y)\,
+       \Delta((G_0^\Lft)^{-1}X,(G_0^\Rgt)^{-1}Y).
+\]
+It vanishes at every point of $A_*$ by the first factor, and every point of $g(A_*)$ by the second factor (a homogeneous representative from an algebraic seed may be used). Its multiplied form is exactly $\Delta^2$. Lemma~\ref{lem:biq} proves (1).
+
+Two blocks having three distinct points in common are equal: if they are $g(A_*)$ and $h(A_*)$, then $g^{-1}h$ sends three distinct algebraic points to three algebraic points, so it belongs to $\PGL_2(\K)$ by uniqueness of a projectivity on three ordered points and the explicit algebraic triple normalization. Therefore a block other than $A_*$ contains at most two algebraic points and is uniquely determined by any three of its nonalgebraic points. Such a block contains infinitely many nonalgebraic points. By the equivalence above, $c(A_*\cup g(A_*))$ is maximal if $g(A_*)\ne A_*$: a further point would be nonalgebraic outside the unique block, contradicting (2). Conversely, any maximal family with five algebraic anchors lies in some such union. If its nonalgebraic part is empty, one may choose a nonalgebraic block and enlarge; if it has one or more nonalgebraic points, the block chosen above is not $A_*$. Maximality forces equality with the union. The two blocks are each countable and dense by density of $\K$ and continuity of projectivities. The final assertion follows from projective invariance in Lemma~\ref{lem:biq}.
+\end{proof}
+
+\begin{corollary}[The anchored blocks form a triple design]
+On the set $\PP^1(\R)\setminus A_*$, take the sets $g(A_*)\setminus A_*$ with $g(A_*)\ne A_*$. Every unordered triple of distinct points belongs to exactly one of these infinite countable blocks. Two distinct maximal families containing $A_*$ consequently intersect outside $A_*$ in at most two points.
+\end{corollary}
+\begin{proof}
+Existence is triple transitivity of $\PGL_2(\R)$ on the projective line, and uniqueness is the three-point intersection property just proved.
+\end{proof}
+
+\section{Four anchors: a sharp counterexample}
+We will construct the infinite family in Theorem~\ref{thm:four}. Its finite subsets are quadratic images of algebraic seeds, a construction already proved in the ProveIt circle paper~\cite{circle}. We include a direct resultant certificate to keep the logical dependence of our main results on family 172 explicit.
+
+For a formal parameter $T$ put
+\begin{equation}\label{eq:f}
+ f_T(z)=\frac{(1-11T)z^2+6Tz}{1+T(z^2-6z)}.
+\end{equation}
+At $T=0$ this is $z^2$. For a fixed transcendental $t$, set
+\[
+                 S_t=\{f_t(n):n=0,1,2,\ldots\}\subset\PP^1(\R).
+\]
+All these values are finite: a zero of the denominator for an integer seed would give a rational value of $t$. They are pairwise distinct because the equality of two rational functions of $T$ fails at $T=0$ (distinct nonnegative integers have distinct squares); a nonzero rational polynomial cannot vanish at $t$. The identity
+\begin{equation}\label{eq:difference}
+ f_T(z)-z^2=\frac{-Tz(z-1)(z-2)(z-3)}{1+T(z^2-6z)}
+\end{equation}
+shows that exactly the four seeds $0,1,2,3$ give constant values, namely $0,1,4,9$. For every integer $n\ge4$, $f_T(n)$ is a nonconstant rational function with rational coefficients, hence $f_t(n)$ is transcendental. Indeed if its value were algebraic, clearing denominators would make $t$ algebraic over $\overline\Q$, a contradiction.
+
+\begin{lemma}[A single certificate for all the seeds]\label{lem:res}
+The set $c(S_t)$ is finitely Ramsey.
+\end{lemma}
+\begin{proof}
+Use homogeneous forms $P_T(u,v)=(1-11T)u^2+6Tuv$ and $Q_T(u,v)=v^2+T(u^2-6uv)$. Their homogeneous resultant is a polynomial in $T$ which is nonzero at $T=0$, where the forms are $u^2,v^2$. Thus $P_t,Q_t$ have no common projective root. In $\D$ put $T=t^\Lft$, $U=t^\Rgt$. For projective variables $X=(X_1,X_2)$ and $Y=(Y_1,Y_2)$ form the binary resultant
+\[
+ R(X,Y)=\operatorname{Res}_{u,v}\big(X_2P_T-X_1Q_T,\ Y_2P_U-Y_1Q_U\big).
+\]
+It is a bihomogeneous form of bidegree $(2,2)$ since each resultant of two binary quadratics has degree two in each form's coefficients. At the left and right images of an algebraic seed it vanishes, since the two forms have that same common homogeneous root in $\D$; for rational seeds this also follows directly from the Sylvester determinant. Under multiplication, the standard change-of-two-forms identity for the resultant gives
+\[
+       \mu(R)=\operatorname{Res}(P_t,Q_t)\,\Delta(X,Y)^2.
+\]
+For clarity, this identity follows on the dense open patch $X_2=Y_2=1$ by subtracting the first form from the second in the resultant and pulling out the factor $(X_1-Y_1)^2$; replacing $P_t-X_1Q_t$ by $P_t$ in its resultant with $Q_t$ changes nothing. Bihomogeneity then proves the identity everywhere. The constant $\operatorname{Res}(P_t,Q_t)$ is nonzero. Multiply $R$ by the left copy of its reciprocal to obtain $H$ satisfying Lemma~\ref{lem:biq}. This works for all seeds simultaneously.
+\end{proof}
+
+\begin{lemma}[All moving quartets are nonalgebraic]\label{lem:quartets}
+Every cross-ratio of four distinct parameters $f_t(n)$ with $n\ge4$ is transcendental.
+\end{lemma}
+\begin{proof}
+It suffices to prove that the cross-ratio as a rational function of $T$ has nonzero derivative at $T=0$. We record the elementary infinitesimal fact used here. For distinct real numbers $y_1,\ldots,y_4$ and velocities $w_1,\ldots,w_4$, the directional derivative of their cross-ratio vanishes if and only if a quadratic polynomial $q$ satisfies $q(y_i)=w_i$ for every $i$. To see this, every quadratic velocity $q(y)=a+by+cy^2$ is the derivative at zero of the projectivities
+\[
+                 y\longmapsto \frac{y+T(a+by)}{1-Tcy},
+\]
+which preserve cross-ratios. Interpolate $w_1,w_2,w_3$ by the unique quadratic $q$ and subtract its velocity. The resulting first three velocities vanish; the derivative with respect to the fourth point is nonzero because the cross-ratio with the first three fixed is a nonconstant projectivity of the fourth. Therefore the directional derivative vanishes precisely when the fourth residual velocity is zero.
+
+For $y=n^2$ the velocity of~\eqref{eq:f} at $T=0$ is
+\[
+ w(y)=-y^2-11y+6y^{3/2}+6y^{1/2}.
+\]
+On the interval $y>1$, its third derivative is
+\[
+                    w'''(y)=\frac{9(1-y)}{4y^{5/2}}<0.
+\]
+It cannot coincide with any quadratic polynomial at four distinct points of that interval, by three applications of Rolle's theorem to the difference. For seeds $n\ge4$ all four $y$ values are in this interval. The infinitesimal fact proves that every moving quartet has nonconstant rational cross-ratio as a function of $T$. Evaluating at $t$ makes it transcendental, as explained after~\eqref{eq:difference}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:four}]
+The set $c(S_t)$ has exactly four algebraic parameters and is countably infinite. Lemmas~\ref{lem:res} and~\ref{lem:quartets} give the finite Ramsey property and the claimed cross-ratio condition. Each block contains at most three of the infinitely many moving points because all internal cross-ratios of a block are algebraic. Thus no finite number of blocks covers the family. Every maximal finitely Ramsey extension on the circle exists by Zorn's lemma and contains the four anchors. If it contained any fifth algebraic point, Theorem~\ref{thm:anchor} would force the whole extension into two blocks, impossible already for $S_t$. It therefore has exactly four algebraic points. This proves the sharpness claim even for infinite families.
+\end{proof}
+
+\paragraph{A concrete example.} Take $t=\pi$ and the first eight seeds $0,\ldots,7$. The first four parameters are $0,1,4,9$, the remaining four are transcendental, and the cross-ratio (ordered by the four remaining seeds) is the value at $T=\pi$ of
+\[
+ \frac{32(175T^2-28T+1)(720T^2-124T+5)}
+ {(1680T^2-283T+11)(1800T^2-295T+11)}.
+\]
+Its derivative at zero is $-448/1331$. The complete infinite family is obtained by continuing the same formula for all nonnegative integer seeds. The companion script verifies this identity, the resultant normalization, the fixed-anchor identities, and a rank-eight example in exact symbolic arithmetic. The arbitrary-quartet conclusion rests on the analytic proof above, not on finite sampling.
+
+\section{Scope, comparison, and further questions}
+The \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{ProveIt theorem collection} was screened through its top-level README and result index and its separate \texttt{web} catalog, including the OpenAI combinatorics index. Families 170, 171, 172, and 189 address off-diagonal, hypercube, Euclidean, and cycle--clique Ramsey problems respectively. We chose family 172 because its exact tensor characterization supports extensions about infinite families rather than just a new finite example. The relevant local packages on circle configurations, anchored spheres, Helly numbers, higher-order jets, and recognition were examined selectively; the \texttt{web} Hexagon catalog and external Strinz frontier were also screened. The source inventory accompanying this paper records exact paths and blob IDs where retrieved.
+
+The following distinctions are important.
+\begin{itemize}
+\item The ProveIt Helly paper~\cite{helly} establishes a sharp finite obstruction size $N=(d+1)^2$; its row-basis proof motivates our passage to a universal domain. The additional ingredient here is a mixed derivation acting on both tensor factors, which forces algebraic generation of \emph{every} point in a common certificate locus. Our finite-core, closure, and extraction results use this stronger conclusion. We use the Helly lower bound solely for sharpness of the row-spanning core size.
+\item The anchored spherical theorem~\cite{anchored} establishes a universal three-point extension and a generic four-point obstruction, with a transcendence-degree bound. On a circle the present five-anchor theorem is an exact classification, including nongeneric moving sets and maximal infinite families. Its factorization uses an arbitrary bihomogeneous certificate, not a special first-order approximation.
+\item The circle paper~\cite{circle} proves quadratic-image positivity and unbounded algebraic block covering numbers, and studies cross-ratio moduli. The four-anchor pencil here uses that mechanism with the additional constraint that four distinct outputs remain algebraic and fixed, while every moving quartet still has a transcendental cross-ratio. This supplies the sharp converse threshold for the new classification.
+\item Strinz's two-group theorem~\cite{strinz} already gives the positive direction, and his frontier studies the failure of two-group characterizations without anchors. We do not claim a two-group characterization for arbitrary circle sets. Guo's reported three-dimensional moduli result concerns a different hypothesis; it is not used in our proofs. ProveIt's recognition paper~\cite{recognition} concerns finite input information and the geometry of finite Ramsey loci, not the closure theorem here.
+\end{itemize}
+Possible further directions include finding the smallest uniform algebraic-core size as a function of dimension (the sharp row-rank number need not be sharp for field generation), improving the cardinal-preserving extraction threshold, and classifying all maximal circle families with at most four algebraic anchors. The present results do not imply a uniform finite coloring avoiding all configurations in an extracted set, nor an infinite monochromatic-copy theorem. They also do not supply an effective algorithm for general real coordinates or any new machine-checked Lean proof.
+
+\paragraph{Status.} The imported theorems are accepted as stipulated in the request. The new deductions above are written proofs, accompanied by finite exact checks only. The literature and repository search was targeted, not exhaustive; novelty and significance are provisional, and no previously named open problem is claimed resolved. No repository files have been modified.
+
+\begin{thebibliography}{9}
+\bibitem{classification} OpenAI, \emph{A classification of finite Euclidean Ramsey configurations}, September 23, 2026, Theorem 1.1, family 172. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned original manuscript}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean}{ProveIt web catalog}; \href{https://github.com/openai/math/blob/main/lean/docs/172.md}{Lean scope}.
+\bibitem{helly} ProveIt research note, \emph{The sharp Helly number of Euclidean Ramsey configurations}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_helly_research}{Package}. Source blob \texttt{5a8f3e70386099f800fe30407e3848db71f88b52}.
+\bibitem{circle} ProveIt research note, \emph{Quadratic images and sharp thresholds for Ramsey sets on a circle}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey-circle}{Package}. Source blob \texttt{1ac9e03de20464d8417aa6b186065cecd4ce0fd0}.
+\bibitem{anchored} ProveIt research note, \emph{Three free vertices on algebraic spheres}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/anchored_spherical_ramsey}{Package}. Source blob \texttt{9833622943f9adc301c0640235db6a92f2a36ddf}.
+\bibitem{recognition} ProveIt research note, \emph{The exact information complexity of Euclidean Ramsey recognition}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_recognition_research}{Package}.
+\bibitem{strinz} W. Strinz, \emph{Spherical Ramsey sets: conjecture ledger and research frontier}, October 2026. \href{https://github.com/wstrinz/spherical-ramsey}{Repository}; \href{https://github.com/wstrinz/spherical-ramsey/blob/main/FRONTIER.md}{Frontier}; \href{https://doi.org/10.5281/zenodo.23407788}{Two-group theorem archive}.
+\end{thebibliography}
+\end{document}

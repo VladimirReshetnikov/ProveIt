@@ -1,0 +1,330 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{enumitem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\whp}{\text{with high probability}}
+\DeclareMathOperator{\PG}{PG}
+\DeclareMathOperator{\dist}{dist}
+\title{Sharp logarithmic exponents for mixed\protect\\ multicolour Ramsey numbers}
+\author{Research note prepared for the ProveIt project}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the projective-flag and compression results of OpenAI Math family 170.2, we prove that for fixed $s\ge6$ and $h\ge1$,
+\[
+R(s,\underbrace{3,\ldots,3}_{h},t)=t^{s+h-1}(\log t)^{-(s+h-2)+o(1)}.
+\]
+The lower bound combines the ordered flag construction with the two-blow-up triangle-free model analyzed by Andrades, Campos and Morris. A new transfer argument uses small deterministic families of capturing domains, rare exceptional independent tuples, and product-space concentration to add one triangle colour at a time. Each addition gains a factor of order $t/\log t$. It is essential to use more than the existence of a good two-colour flag graph or a bound on its total number of independent tuples. We extract a high-probability statement from the uniform compression proof and an independent-tuple estimate from its marking argument. All imported nontrivial results are identified; the new arguments are given below.
+\end{abstract}
+
+\section{Statement and significance}
+Write $R(s_1,\dots,s_r,t)$ for the minimum order of a complete graph such that every colouring of its edges in $r+1$ colours contains a clique of size $s_i$ in colour $i$, for some $i\le r$, or a clique of size $t$ in the last colour. All logarithms are natural. Constants may depend on the fixed clique sizes and the fixed accuracy parameters but not on $t$.
+
+\begin{theorem}[Mixed multicolour logarithmic exponent]\label{thm:main}
+For each fixed $s\ge6$, each fixed integer $h\ge1$, and each $\varepsilon>0$, there are positive constants $c=c(s,h,\varepsilon)$, $C=C(s,h)$ and $t_0$ such that for all integers $t\ge t_0$,
+\[
+ c\,\frac{t^{s+h-1}}{(\log t)^{s+h-2+\varepsilon}}
+ \le R(s,\underbrace{3,\ldots,3}_{h},t)
+ \le C\,\frac{t^{s+h-1}}{(\log t)^{s+h-2}}.
+\]
+In particular the limit of
+\[
+\frac{(s+h-1)\log t-\log R(s,3,\ldots,3,t)}{\log\log t}
+\]
+is $s+h-2$.
+\end{theorem}
+
+The upper bound is the known general multicolour bound of He and Wigderson \cite{HW}; we give the short argument in Section~\ref{sec:upper}. The lower bound is the subject of this note. In the case $h=0$, the relevant logarithmic exponent is already obtained by the assumed flag theorem \cite{flag}. In the all-triangle setting, Andrades--Campos--Morris (ACM) \cite{ACM} obtain the order up to constant factors, using the Hefty--Horn--King--Pfender triangle-free model. The mixed setting is different: the crude count of consistent flag tuples has an error of order $q\log^2 q$, too large for a direct first moment argument at the desired logarithmic scale. We do not claim a constant-factor lower bound, a proof for multiple nontriangle fixed clique sizes, or an independent proof of the imported manuscripts.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Fixed clique sizes & exponent of $t$ & exponent in denominator of $\log t$\\
+\midrule
+$6,3$ & $6$ & $5+o(1)$\\
+$6,3,3$ & $7$ & $6+o(1)$\\
+$7,3$ & $7$ & $6+o(1)$\\
+$8,3,3,3$ & $10$ & $9+o(1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Dependency map.} The new lower bound uses (i) the uniform form of the flag compression lemma and its iteration in \cite{flag}, (ii) ACM's two-blow-up model, structural lemma and open-edge probability estimate \cite{ACM}, and (iii) Talagrand's classical product-space convex-distance inequality \cite{Talagrand}. The rest of the transfer, including the counting and induction below, is supplied explicitly. We treat (i) as true under the problem's premise, and use (ii)--(iii) as external mathematical inputs. We do not need to assume that a conclusion of either manuscript automatically holds for a new distribution.
+
+\section{Ordered flag graphs}\label{sec:flag}
+Fix $d=s-1\ge5$ and $0<\eta<1/10$. For primes $q\to\infty$, put
+\[
+ \sigma=\log q,\qquad N_0=\lfloor q^d\sigma\rfloor,
+ \qquad k_0=\lfloor q\sigma^{1+\eta}\rfloor.
+\]
+Take independent uniform incident pairs $(a_i,b_i)$, where $a_i$ is a projective point in $\PG(d,q)$ and $b_i$ is a projective point in the dual, with $a_i\perp b_i$ (the corresponding bilinear pairing vanishes). Draw the edge $ij$, $i<j$, exactly if
+\begin{equation}\label{eq:flag-edge}
+ a_i\perp b_j\quad\hbox{and}\quad a_j\not\perp b_i.
+\end{equation}
+A tuple is called consistent if for every $i<j$ the first condition implies $a_j\perp b_i$; equivalently its positions are independent. In a clique on $u$ ordered positions, each $b_i$, $i<u$, annihilates $a_1,\ldots,a_i$ but not $a_{i+1}$. Thus the $a_i$ are linearly independent as lines; since $b_u$ annihilates them all, $u\le d$. The graph is always $K_{d+1}$-free. Restriction to any fixed subset, in its inherited order, has exactly the original model on that many independent flags.
+
+\begin{lemma}[High-probability flag input]\label{lem:flag-whp}
+For the iid model just defined on $N_0$ positions, $\PP(\alpha\ge k_0)=o(1)$.
+\end{lemma}
+\begin{proof}
+We explain why this strengthens the existence assertion of \cite{flag}, rather than assuming it from the theorem statement. Suppose along a sequence of primes the failure event has probability at least $\rho>0$. The simultaneous rectangle event of Lemma \texttt{base:rectangles} in \cite{flag} has probability $1-o(1)$. Condition on both events and select, deterministically, a consistent $k_0$-tuple. The resulting stream law has pointwise density at most $2/\rho$ relative to the original iid law for all sufficiently large $q$ in this sequence.
+
+The proof in \cite[Section 6, \texttt{end:construction}]{flag} requires only a fixed upper bound on that density, the rectangle event, and a selected consistent tuple. To make this use of the proof explicit, write $\beta=\eta/10^7$ as in the source. With empty initial context the budgets are $\Lambda_0=0$, $\Delta_0=(d-1)\sigma$. In the source's notation
+\[
+ D=\sigma^\beta(1+\Lambda/k_0+\Delta\sigma^{-\eta}).
+\]
+The lemma \texttt{comp:step} of Section 5 is uniform over laws dominated by a fixed constant times iid and supported on the rectangle event. It produces a retained consistent tuple of deterministic length at least a fixed positive fraction of $k_0$, possibly in the reversed dual orientation, by conditioning on an event with probability bounded below. It supplies new context budgets obeying the same numerical bounds in \texttt{end:one-step-budget}, in particular the contraction
+\[
+ D_{\rm new}\le \sigma^{2\beta}+D\sigma^{-\eta/4}.
+\]
+The initial $D_0=O(\sigma^{1-\eta+\beta})$ is admissible; the contraction preserves the admissible interval. Fix $T=\lceil8/\eta\rceil$. For these finitely many stages the source's uniform thresholds can be chosen with initial domination $2/\rho$ instead of $2$, because every conditioning multiplies the domination bound by only a fixed factor. The rectangle event is preserved pointwise. After $T+1$ steps the final selected tuple $F_*$ has deterministic length $\ell=\Theta(k_0)$, domination bounded by a constant and $\Lambda_*=o(k_0)$, $\Delta_*q\sigma=o(k_0)$ (see \texttt{end:final-budgets}). By the marking entropy upper estimate \texttt{mark:entropy-upper},
+\[
+ H(F_*)\le d\sigma\ell+O(k_0).
+\]
+Here $H$ is Shannon entropy in nats. The selected-tuple entropy bound \texttt{base:selection-entropy} holds for any fixed domination factor and either allowed orientation, so gives
+\[
+ H(F_*)\ge d\sigma\ell+\eta\ell\log\sigma-O(k_0).
+\]
+These are incompatible for large $q$. Hence no subsequence of failures has probability bounded below. This proves the lemma. The uniformity in the original compression lemma is the reason that conditioning on failures does not introduce a new unproved hypothesis.
+\end{proof}
+
+We also require a cruder estimate on individual tuples, including tuples longer than $k_0$.
+\begin{lemma}[Consistent-tuple count]\label{lem:flag-count}
+For $L$ independent uniform flags in dimension $d$, the probability that they are consistent is at most
+\[
+ \exp\big(-(d-1)L\log q+O_d(L+q\log^2q)\big).
+\]
+In particular for $L\asymp k_0$, this is $L^{-(d-1-o(1))L}$.
+\end{lemma}
+\begin{proof}
+We give the single-scan counting version of the marking procedure in \cite[Section 4]{flag}. Let $Q_j=1+q+\cdots+q^j$. The two point spaces each have $Q_d$ points and the number of flags is $M=Q_dQ_{d-1}$. Their incidence matrix $J_0$ satisfies
+\[
+ J_0J_0^{\mathsf T}=q^{d-1}I+Q_{d-2}\mathbf1\mathbf1^{\mathsf T}.
+\]
+Indeed every point is incident with $Q_{d-1}$ dual points, and every pair of distinct points with $Q_{d-2}$. For sets $U$ of first points and $V$ of second points, write $e(U,V)$ for their incidence count. Subtracting the mean and using the displayed identity yields
+\begin{align*}
+ \sum_a\left(|\{b\in V:a\perp b\}|-p_0|V|\right)^2 &\le q^{d-1}|V|,\\
+ |e(U,V)-p_0|U||V||&\le q^{(d-1)/2}\sqrt{|U||V|},
+ \qquad p_0=Q_{d-1}/Q_d\asymp q^{-1}.
+\end{align*}
+
+Maintain a subspace $V(y)$ of the dual vector space for every dual point $y$, initially zero. Only expensive steps update it. At the current flag $(a,b)$, consistency implies $a\perp V(b)$, because $V(b)$ is the span of earlier expensive $b'$ with $a'\perp b$. Let $r=\dim V(b)\le d$, $Z_j=\{y:\dim V(y)=j\}$, and choose $j\le r$ with $|Z_j|$ maximal among those ranks (fixed tie-breaking). Since $b\in Z_r$, $Z_j$ is nonempty.
+\begin{enumerate}[label=(\roman*)]
+\item A step is popular if at least $|Z_j|/(16q)$ of $y\in Z_j$ satisfy $b\subseteq V(y)$. At a known state and rank $r$ this allows at most $32q^j$ possible $b$ (none for $j=0$), by counting memberships. Each $b$ allows at most $Q_{d-r}\le2q^{d-r}$ possible $a$ annihilating $V(b)$. Thus there are $O_d(q^d)$ possible flags.
+\item Otherwise it is poor if $a$ is incident with at most $|Z_j|/(8q)$ points of $Z_j$. The variance inequality bounds the number of such $a$ by $O_d(q^{d+1}/|Z_j|)$. There are at most $|Z_j|$ possibilities for $b\in Z_r$. The mixing inequality bounds the number of incident pairs between the two sets by $O_d(q^d)$.
+\item Otherwise it is expensive: for each $y$ incident with $a$ replace $V(y)$ by $V(y)+b$. At least $|Z_j|/(16q)$ of rank-$j$ points increase rank. The nonincreasing cumulative set of points of rank at most $j$ has cardinality at most $(d+1)|Z_j|$, so loses a fraction at least $1/(16(d+1)q)$ at this step. It begins with $Q_d$ points and sizes are integers. The number of such decreases for each $j$ is $O_d(q\log q)$, including the last possible decrease to zero.
+\end{enumerate}
+Record the rank and step type for each position, a mask of at most $[3(d+1)]^L$ possibilities. In a fixed mask, expensive flag values determine all scan states, and each cheap position has $O_d(q^d)$ choices given that state. With at most $O_d(q\log q)$ expensive positions, there are at most
+\[
+ [3(d+1)]^L (C_dq^d)^L M^{O_d(q\log q)}
+\]
+consistent tuples. (This deliberately overcounts expensive slots.) Dividing by $M^L$, and using $\log M=(2d-1)\log q+O_d(1)$, gives the bound. If $L\asymp k_0$, then $q\log^2 q=o(L\log L)$ and $\log q\sim\log L$.
+\end{proof}
+
+\section{A triangle-free layer with capturing domains}\label{sec:triangle}
+The crucial strengthening of the triangle-free independent-set count is the following. A type graph is a finite simple graph $T$ equipped with the uniform distribution on its vertices; sampling types independently at a sequence of positions creates a graph on positions by adjacency of the sampled types. Repeated types are permitted and are nonadjacent. A domain is a subset of the type space, with measure its relative size.
+
+\begin{lemma}[Capture-or-rare triangle layer]\label{lem:triangle}
+There is an absolute $\delta>0$ such that, for every sufficiently large fixed $C$ and every sufficiently large integer $k$, there exist a triangle-free type graph $T_k$ and a deterministic family $\calD_k$ of domains with the following properties. Write $p=C\log k/k$. Then
+\begin{align}
+ \mu(D)&\le10p &&(D\in\calD_k),\label{eq:domain-mass}\\
+ \log|\calD_k|&\le 4k/C &&\text{for all sufficiently large }k,\label{eq:domain-number}\\
+ \PP(I_k)&\le k^{-(1-o(1))k},\label{eq:all-count}\\
+ \PP\big(I_k\ \text{and }\ \forall D\in\calD_k:\#\{j:X_j\in D\}<\delta k\big)&\le k^{-5k/4}.\label{eq:rare-count}
+\end{align}
+Here $X_1,\ldots,X_k$ are iid uniform types and $I_k$ is the event that their positions form an independent set in the sampled graph. The $o(1)$ may depend on $C$; $\delta$ and the domain-mass constant do not.
+\end{lemma}
+
+\paragraph{Imported ingredients.} We use the construction and the structural and open-edge lemmas of ACM \cite{ACM}, Sections 3--9. In their notation take $m=\lfloor 1/(8p^2)\rfloor$ and independent random graphs $A,B\sim G(m,p)$. Equivalently one may choose integral $m$ and replace $p$ by $(8m)^{-1/2}= (1+o(1))C\log k/k$ to satisfy the displayed parameter equality exactly; the estimates below have slack for this rounding. The argument of ACM works with $p^2m\le1/8$, $m\asymp p^{-2}$ and $pk\asymp C\log k$. Let $T$ have type space $[m]^2$. Two types are adjacent if there is an edge in at least one of the two corresponding coordinates and in neither coordinate do the two values have a common neighbour in its base graph. This is the intersection of the union of two blow-ups with both sets of open pairs. It is triangle-free: any triangle in the union has two edges in the same blow-up, so its third edge is removed by the common-neighbour test.
+
+A fibre is the set of types with a specified first or second coordinate. For a tuple or set of positions $J$, let $\tau(J)$ denote the least number of fibres covering it, and $\tau_A(J),\tau_B(J)$ the number of occupied first or second coordinate fibres. An $A$-transversal has distinct first coordinates; similarly for $B$. A pair is $B$-open if its second coordinates have no common neighbour in $B$, and $o_B(J)$ counts such pairs of distinct positions. Write $N_A(v),N_B(v)$ for coordinate-lifted neighbourhoods and $N_*(v)=N_A(v)\cup N_B(v)$.
+
+For clarity we list the exact consequences of the ACM inputs needed here (integer rounding of thresholds is immaterial). With probability $1-o(1)$ over $A,B$, their event $\mathcal A$ holds; in particular both maximum degrees are at most $2pm$. Under this event every $k$-set of distinct positions in a balanced two-partition blow-up satisfies one of the following, with an absolute constant $c>0$ independent of $C$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item At least $2k/3$ positions are covered by at most $L_0=\lceil(\log k)^6\rceil$ fibres.
+\item The positions partition into $U,W$, with $\tau(U)\le L_0$, $|W|\ge k/3$ and $\tau_A(W),\tau_B(W)\le k/4$.
+\item Some $v$ has $\tau(I\setminus N_*(v))\le4pm$.
+\item For one choice $\{X,Y\}=\{A,B\}$, some $X$-transversal $W\subseteq I$ has $o_Y(W)\ge c k^2$.
+\item For one choice $\{X,Y\}=\{A,B\}$, disjoint $S,T'\subseteq I$ have $|S|\ge pm$, $|T'|\ge ck$, $S\cup T'$ is an $X$-transversal, $o_Y(S\cup T')\ge |S||T'|/32$, and some $v$ has $\tau(I\setminus N_Y(v))\le 3|S|$. In the proof of this alternative $T'\subseteq N_Y(v)$.
+\end{enumerate}
+These are ACM Lemma 8.1 (with the witness from its proof of Claim 8.3 and the following paragraph in case (e)); the weaker separate fibre caps in (b) suffice. The event $\mathcal A$ is controlled by Lemmas 4.3 and 4.5. Lemma 4.1 gives the following conditional probability bound: for fixed partitions, fixed $Y$ and an $X$-transversal $W$ of size at most $k$ supporting $e\ge k^{3/2}$ specified $Y$-open pairs,
+\begin{equation}\label{eq:acm-open}
+ \PP_X(W\text{ independent and }\Delta(X)\le2pm)\le \exp(-c_1pe),
+\end{equation}
+where $c_1>0$ is absolute. See also its uses in ACM Lemmas 9.4 and 9.5. We use these probability bounds with the indicated degree event inside the probability, not after conditioning on $\mathcal A$.
+
+The application to repeated types is as follows. Form a balanced blow-up on $km^2$ distinct vertices, $k$ copies of every type. This order exceeds $k^2/\log k$ for large $k$, and both partitions have fibres of identical size. Moreover intersections of $a$ first and $b$ second fibres contain exactly $kab$ vertices, so the partition-counting requirement of ACM Lemma 4.2 is satisfied (the grid also makes that lemma unnecessary in our probability calculation). The proof of Lemma 4.3 uses a uniform property of the base graph and works for these fixed partitions; no random repartition is required. Every $k$-tuple, even with repeats, embeds as a set of distinct vertices in this blow-up, using a different copy per repeated type. Neighbourhoods and open-pair tests agree exactly with the type-graph definitions because every fibre is present. The alternatives and the estimate \eqref{eq:acm-open} therefore apply to this tuple. We may fix a deterministic embedding for each tuple before revealing base graphs.
+
+\begin{proof}[Proof of Lemma~\ref{lem:triangle}]
+We strengthen the counting stage of ACM so that the mass not captured by a short family of domains is genuinely negligible. For $A,B$ with both degrees at most $2pm$, let $\calD$ contain all $N_A(v)$, $N_B(v)$ and all sets of the form
+\[
+ N_*(v)\cup F_1\cup\cdots\cup F_j,
+ \qquad j\le\lceil4pm\rceil,
+\]
+where $F_i$ are fibres. Each has uniform mass at most $4p+\lceil4pm\rceil/m\le10p$ for large $k$. There are at most
+\[
+ 2m + m^2(2m+1)^{\lceil4pm\rceil+1}
+\]
+such domains. Since $4pm\le 1/(2p)$ and $\log(2m+1)\sim2\log k$, this has logarithm $(1+o(1))k/C$, in particular at most $4k/C$. In case (c) all $k$ types lie in a domain. In case (e) at least $ck$ positions belong to a single neighbourhood domain. Fix $0<\delta\le\min(c,1/2)$; all noncaptured tuples satisfying the structural lemma must be in (a), (b) or (d).
+
+\paragraph{Case (a).} Choose the fibres and the positions. Since $m\asymp_C k^2/\log^2 k$, the probability for a uniform tuple, without even requiring independence, is at most
+\[
+ 2^k(2m+1)^{L_0+1}(L_0/m)^{\lceil2k/3\rceil}
+ =k^{-(4/3-o(1))k}.
+\]
+\paragraph{Case (b).} For fixed positions in $U,W$, choose at most $L_0$ covering fibres of $U$ and pad the first and second coordinate sets for $W$ to size $b=\lfloor k/4\rfloor$. The number of choices of these two latter sets is at most $\binom m b^2\le k^{(1/2+o(1))k}$. The probability for these fixed choices is at most
+\[
+ (L_0/m)^{|U|}(b/m)^{2|W|}=k^{-(2-o(1))k}.
+\]
+The choices of position subsets and $U$-fibres cost $2^k(2m+1)^{L_0+1}=k^{o(k)}$. This gives $k^{-(3/2-o(1))k}$ uniformly. The calculation uses uniform independent coordinates, not a heuristic that all pairs of fibres intersect randomly.
+
+\paragraph{Case (d).} Average over $A,B$ and the independent type tuple. For each tuple fix the choice of transversal positions, at most $2^k$ choices per orientation. Conditional on the tuple and $Y$, all specified $Y$-open pairs are known. Apply \eqref{eq:acm-open} to the random $X$ and sum. If both base degrees are good, the mean probability of independent tuples of this case is at most
+\[
+ 2^{k+1}\exp(-c_1 c p k^2)\le k^{-3k},
+\]
+for large enough fixed $C$. Here and below, a degree-good event means that both maximum degree bounds hold; the calculation only needs the $X$-bound in \eqref{eq:acm-open}. By Markov's inequality, except on an event of probability at most $k^{-k}$ over base graphs, the mass of case (d) independent tuples on the degree-good event is at most $k^{-2k}$.
+
+\paragraph{Case (c).} Its entire mass is at most $|\calD|(10p)^k=k^{-(1-o(1))k}$. This estimate is deterministic on the degree-good event.
+
+\paragraph{Case (e).} This case is captured, but we still need the total independent-tuple bound. Average over base graphs. For each orientation, condition on $Y$ with $\Delta(Y)\le2pm$. Sum over $s'=|S|$ from $\lceil pm\rceil$ to $k$, over the centre's $Y$-coordinate (at most $m$), over choices of at most $3s'$ fibres (at most $(2m+1)^{3s'+1}$), and over disjoint position sets $S,T'$ (at most $3^k$). For these choices every type must lie in a domain of mass at most
+\[
+ 2p+3s'/m\le O_C(\log^2 k/k).
+\]
+All types are drawn before revealing $X$. Whenever the stated open-pair and transversal conditions hold, \eqref{eq:acm-open} bounds the probability over $X$ of independence and its degree bound by
+\[
+ \exp(-\gamma p s' k),\qquad \gamma=c_1c/32>0,
+\]
+since $|T'|\ge ck$ and $s'\ge pm\asymp_C k/\log k$ imply $e\gg k^{3/2}$. The domain condition only uses the already fixed $Y$, labels and fibre choices. Thus multiplication of this bound by the probability of the domain condition is justified by conditioning. With $C$ large enough that $\gamma C>10$, the factor $(2m+1)^{3s'+1}\exp(-\gamma p s' k)$ is at most one for every such $s'$ and all large $k$. The remaining factors are at most $2km3^k$ times $(O_C(\log^2 k/k))^k$. This is $k^{-(1-o(1))k}$. Markov with multiplier $e^k$ shows that, except with probability $e^{-k}$, the same logarithmic bound holds for the mass of case (e) on the degree-good event.
+
+Finally fix $A,B$ in the intersection of $\mathcal A$ and the two Markov-good events, which has probability $1-o(1)$ and is nonempty. All cases now apply deterministically to any tuple. The five bounds yield \eqref{eq:all-count}. The noncaptured independent mass is at most the sum of (a), (b), and (d), bounded by $k^{-5k/4}$ for sufficiently large $k$ since $5/4<4/3$. This proves all assertions. The fixed graph and family may depend on $k$; the proof needs no efficient algorithm to find them.
+\end{proof}
+
+\section{A transfer theorem for independent-label models}\label{sec:transfer}
+A finite independent-label graph model is specified by a finite alphabet with a distribution and a deterministic pair rule on labels. The pair rule may use the relative order of the two positions (as in \eqref{eq:flag-edge}), but no absolute position indices or other labels. A union of such layers with independent labels at every position is again such a model on the product alphabet. In particular it is consistent under restriction to a subset of positions in inherited order. In this section all probabilities are with respect to iid position labels; any base type graphs have already been fixed.
+
+Two elementary consequences will be useful.
+\begin{lemma}[Concentration from certificates]\label{lem:tal}
+For an independent-label model on $n$ positions, suppose $\PP(\alpha\le a)\ge1/2$. Then for each integer $b>a$,
+\[
+ \PP(\alpha\ge b)\le2\exp\big(-(b-a)^2/(4b)\big).
+\]
+\end{lemma}
+\begin{proof}
+For the set of inputs $E=\{\alpha\le a\}$ and any input $x$ with an independent set on $b$ positions $J$, every $y\in E$ must differ from $x$ on at least $b-a$ positions of $J$: otherwise the unchanged positions of $J$ remain independent. Give the positions of $J$ weight $1/\sqrt b$ and the others weight zero. By the definition of Talagrand convex distance, $d_T(x,E)\ge(b-a)/\sqrt b$. The product-measure inequality \cite{Talagrand} states $\PP(E)\PP(d_T(X,E)\ge u)\le e^{-u^2/4}$. Substitution gives the assertion. This reasoning is valid for ordered rules and for product-alphabet labels; it uses independence of labels, not independence of edges.
+\end{proof}
+
+\begin{lemma}[Extending a tuple estimate]\label{lem:shearer}
+If a uniform finite type model has independent-tuple probability $P_j$ for length $j$, then for integers $L\ge j$, $P_L\le P_j^{L/j}$. The same statement holds for an order-dependent rule as above.
+\end{lemma}
+\begin{proof}
+Let $\Omega_r$ be the set of independent $r$-tuples in alphabet $\mathcal X$. Take the uniform random variable $Z=(Z_1,\ldots,Z_L)$ on $\Omega_L$ (if empty the claim is trivial). For each $j$-subset $J$ of positions, $H(Z_J)\le\log|\Omega_j|$ by restriction. The entropy chain rule and conditioning reduces entropy give
+\[
+ \sum_{|J|=j} H(Z_J)\ge \binom{L-1}{j-1}H(Z).
+\]
+Indeed expand each left term in increasing order and lower-bound each summand by conditioning on all earlier positions. Hence $\log|\Omega_L|\le(L/j)\log|\Omega_j|$. Subtracting $L\log|\mathcal X|$ and exponentiating proves the assertion.
+\end{proof}
+
+\begin{theorem}[One triangle-colour transfer]\label{thm:transfer}
+Let an independent-label model $G$ depend on a parameter tending to infinity, with order $N$, integer $a\to\infty$, and a fixed real $u>1$. Suppose
+\begin{enumerate}[label=(\roman*)]
+\item $N=a^{u+o(1)}$ and $\PP(\alpha(G[N])<a)=1-o(1)$;
+\item for every fixed $B>1$, a fixed tuple of $b=\lceil Ba\rceil$ positions has probability at most $b^{-(u-1-o(1))b}$ of being independent in $G$.
+\end{enumerate}
+Choose a sufficiently large absolute constant $B$ and then a sufficiently large absolute constant $C$ as in Lemma~\ref{lem:triangle}. Put
+\[
+ b=\lceil Ba\rceil,\qquad p=C\log b/b,\qquad N'=\left\lfloor\frac{N}{40p}\right\rfloor.
+\]
+Adjoin an independent $T_b$-label to every position, and let $G'$ be the union of $G$ and the triangle-free $T_b$ layer. Then $\PP(\alpha(G'[N'])<b)=1-o(1)$ and $N'=b^{u+1+o(1)}$. If the labels of $G$ are uniform on their finite alphabet, so are those of $G'$, and $G'$ satisfies (ii) with $u+1$ and $a$ replaced by $b$.
+\end{theorem}
+\begin{proof}
+Fix $B\ge4/\delta$ so that $r=\lceil\delta b\rceil\ge2a$ for large $a$. Choose $C$ large enough for Lemma~\ref{lem:triangle} and $4/C<\delta/32$. The two sets of labels are independent. For each fixed domain $D\in\calD_b$, the number of positions in $D$ among $N'$ draws of the new labels is binomial with mean at most $10pN'\le N/4$. The usual binomial bound gives
+\[
+ \PP(|J_D|>N)\le(e/4)^N,
+\]
+where $J_D$ denotes those positions. Because $u>1$, $N/b\to\infty$, and the union bound over at most $e^{4b/C}$ domains shows that all these counts are at most $N$ with high probability.
+
+Conditional on the new labels, the old labels on each $J_D$ remain iid. If $|J_D|\le N$, the independence number of the old graph restricted to it is stochastically at most that on $N$ positions: extend the iid stream. By (i), for large $a$ the probability that it is at most $a$ is at least $1/2$. Lemma~\ref{lem:tal} with $r\ge2a$ now gives
+\[
+ \PP(\alpha(G[J_D])\ge r\mid\text{new labels})\le2e^{-r/16}.
+\]
+This holds also when $|J_D|<r$ (the probability is zero). Another union bound, using $4/C<\delta/32$, rules out any such domain with high probability. Consequently no independent $b$-set of $G'$ can be captured in the sense of Lemma~\ref{lem:triangle}, since it would have an independent old-layer subset of size at least $r$ lying in $J_D$.
+
+For every fixed $b$-set of positions the probability of being independent in the old model is at most $b^{-(u-1-o(1))b}$ by (ii). The probability that it is independent and noncaptured in the new layer is at most $b^{-5b/4}$ by \eqref{eq:rare-count}. These events are independent, so the expected number of surviving noncaptured sets is at most
+\begin{align*}
+ \binom{N'}b b^{-(u-1-o(1))b}b^{-5b/4}
+ &\le b^{(u+o(1))b} b^{-(u+1/4-o(1))b}\\
+ &=b^{-(1/4-o(1))b}=o(1).
+\end{align*}
+We used $N'=b^{u+1+o(1)}$, immediate from $N=a^{u+o(1)}$ and $p=C\log b/b$. Markov excludes these exceptional sets with high probability. The captured and noncaptured alternatives exhaust independent $b$-sets.
+
+For the final assertion let $L=\lceil B' b\rceil$ for any fixed $B'>1$. The old model estimate at length $L\asymp a$ follows from (ii) at the fixed limiting ratio (or at length $a' = \lceil B''a\rceil<L$, using Lemma~\ref{lem:shearer} with any fixed $1<B''<B'B$). Thus the old probability is at most $L^{-(u-1-o(1))L}$. By \eqref{eq:all-count} and Lemma~\ref{lem:shearer}, the new layer probability is at most $L^{-(1-o(1))L}$. Independence gives the product $L^{-(u-o(1))L}$, as required. Uniformity of product labels is immediate.
+\end{proof}
+
+\begin{remark}[Why the transfer is stronger than an ordinary overlay]
+Using just an independent-tuple upper estimate with exponent $u-1+o(1)$ would typically force the loss of a subpolynomial factor in $N'$. This factor can exceed every fixed power of $\log b$. The rare-tuple part instead has an explicit exponent gap $1/4$; the captured part is handled by concentration of the old model on $N$ positions. No accuracy of order $o(\log\log b)$ in the flag tuple estimate is required.
+\end{remark}
+
+\section{Iteration and the Ramsey lower bound}\label{sec:iterate}
+The flag model in Section~\ref{sec:flag} satisfies Theorem~\ref{thm:transfer} with $a=k_0$, $N=N_0$ and $u=d$, by Lemmas~\ref{lem:flag-whp} and \ref{lem:flag-count}. Its label space is uniform. Fix the constants $B,C$ of the transfer and for $i=1,\ldots,h$ define
+\[
+ k_i=\lceil B k_{i-1}\rceil,\qquad p_i=C\log k_i/k_i,\qquad
+ N_i=\lfloor N_{i-1}/(40p_i)\rfloor.
+\]
+Inductively we obtain the union of the flag model and $i$ triangle-free layers on $N_i$ positions, whose independence number is less than $k_i$ with probability $1-o(1)$. Each transfer preserves the uniform product label hypothesis and the tuple estimate, increasing $u$ by one. Since $h$ is fixed, a union with the desired independence bound exists for every sufficiently large prime $q$. Its flag layer is $K_{d+1}$-free and each other layer is triangle-free.
+
+Colour the edges of the complete graph by the first layer containing them (flag first, then the triangle-free layers in any fixed order), with one final colour for pairs in none of the layers. Each of the first $h+1$ colour classes is a subgraph of its corresponding layer, so has the requisite forbidden clique. A clique in the final colour is exactly an independent set in the union. We have proved
+\begin{equation}\label{eq:prime-lower}
+ R(d+1,3,\ldots,3,k_h)>N_h.
+\end{equation}
+The floors and ceilings are negligible for fixed $h$; in particular, $k_i\asymp_{B,h}k_0$ and $\log k_i\sim\log q$. Thus
+\begin{align*}
+ N_h &\asymp_{B,C,h} q^d\log q\left(\frac{k_0}{\log k_0}\right)^h\\
+ &\asymp q^{d+h}(\log q)^{1+h\eta}\asymp \frac{k_h^{d+h}}{(\log k_h)^{d+h-1+d\eta}}.
+\end{align*}
+For the last equality note that $k_h\asymp q(\log q)^{1+\eta}$; the contribution of $h\eta$ in the numerator cancels the corresponding part in the denominator, so the entire logarithmic slack is $d\eta$, independent of the number of added colours.
+
+To transfer from prime parameters to all $t$, choose a prime $q$ in a fixed-ratio interval below $x=t/(2B^h(\log t)^{1+\eta})$ (Bertrand's postulate suffices, with harmless endpoint rounding). Then $q\asymp x$, $\log q\sim\log t$, and for large $t$, $k_h\le t$ and $k_h\asymp t$. Monotonicity in the last clique size and \eqref{eq:prime-lower} give
+\[
+ R(d+1,3,\ldots,3,t)\ge c_{d,h,\eta}\frac{t^{d+h}}{(\log t)^{d+h-1+d\eta}}.
+\]
+Choose $\eta<\min(1/10,\varepsilon/d)$ to obtain the lower bound in Theorem~\ref{thm:main}. Notice that no uniformity as $h$ or $d$ tends to infinity is asserted.
+
+\section{Upper bound and the logarithmic limit}\label{sec:upper}
+For completeness we recall the general upper bound of \cite{HW}, using the independence lemma of Ajtai--Koml\'os--Szemer\'edi in the form stated as ACM Lemma 2.2: for a graph on $n$ vertices of maximum degree at most $D$, with at most $D^2 n/\lambda$ triangles and $1\le\lambda\le D\le n$, its independence number is at least $c n\log\lambda/D$ for an absolute $c>0$.
+
+Let fixed small clique parameters be $s_1,\ldots,s_r\ge2$, and set $A=\sum_i(s_i-2)$. We prove by induction on $A$ that
+\[
+ R(s_1,\ldots,s_r,t)=O\left(t^{A+1}/(\log t)^A\right).
+\]
+A parameter equal to 2 can be removed, since in a colouring avoiding its required clique no edge can have that colour. For $A=0$ the claim is immediate. For $A=1$ the single nontrivial small colour is triangle-free, with maximum degree less than $t$ (a neighbourhood is independent); apply the independence lemma with $D=\lambda=t$ if $n\ge t$. We may thus assume $A\ge2$ and all remaining $s_i\ge3$.
+
+Suppose a colouring on $n$ vertices avoids all required cliques. Let $G$ be the union of the small colours. Its independent sets have size less than $t$. For every vertex $v$, its neighbourhood $N_i(v)$ in colour $i$ inherits the same problem with $s_i$ reduced by one; hence the induction bound gives $\Delta(G)\le D=O(t^A/(\log t)^{A-1})$, taking a suitably large deterministic constant. If $n<D$, the desired bound follows directly. Otherwise, to count triangles, observe that a mixed-colour triangle has some two incident edges of distinct colours $i,j$. For its opposite edge $uv$, the third vertex lies in $N_i(u)\cap N_j(v)$, a set avoiding the reduced parameters $s_i-1,s_j-1$ and the unchanged other parameters. Its size is $O(t^{A-1}/(\log t)^{A-2})$ by induction. A monochromatic triangle of colour $i$ can occur only if $s_i\ge4$; the common colour-$i$ neighbourhood of the endpoints of any colour-$i$ edge avoids $K_{s_i-2}$ in that colour, giving the same bound. There are at most $nD/2$ edges and a fixed number of colour combinations. The number of triangles is therefore at most $nD M$, where $M=O(t^{A-1}/(\log t)^{A-2})$, chosen at least one. With constants fixed, $\lambda=D/M\asymp t/\log t$ lies in $[1,D]$ for large $t$. The independence lemma applies and gives $t>c n\log\lambda/D$, so $n=O(t^{A+1}/(\log t)^A)$, closing the induction. Here $A=d-1+h$ yields the upper bound in Theorem~\ref{thm:main}. Taking logarithms of the lower and upper bounds and then sending $\varepsilon\downarrow0$ proves its limit statement.
+
+\section{Audit, novelty, and directions for further research}
+The proof's distinctive elements are the capture-or-rare strengthening (Lemma~\ref{lem:triangle}) and the concentration-based transfer (Theorem~\ref{thm:transfer}). The high-probability strengthening of the flag theorem is derived from the actual uniform compression proof, and the separate crude tuple count uses its deterministic marking mechanism. The classical random-overlay method alone does not give the stated logarithmic precision from that crude flag count. The upper bound and the two unmixed regimes are not claimed as new.
+
+The theorem is a conditional-on-imports mathematical research result. The repository's flagship theorem and its intermediate compression lemma are taken as correct. The ACM paper is used at the level of its explicit lemmas and witnesses; we have not independently re-proved them. The companion files document source locations and the finite checks, which do not replace the asymptotic proof. A targeted search identified the general upper bound, the all-triangle result and the repository's two-colour theorem; it did not establish historical priority of this particular mixed logarithmic exponent. No Lean verification or peer review is claimed. The repository has not been edited.
+
+Three natural questions follow. First, does the five-clique flag proof supply the same uniform probability and tuple-count inputs? The present argument restricts itself to the explicitly verified dimension range $d\ge5$. Second, can a comparable capture-or-rare lemma be constructed for a $K_j$-free layer with $j\ge4$, yielding sharp logarithmic exponents with several large fixed clique sizes? Third, can the logarithmic slack $d\eta$ in the base flag construction be eliminated, giving a constant-factor result throughout the mixed family? The transfer itself loses only constant factors at each fixed stage, so a constant-factor base theorem with the same probabilistic properties would suffice.
+
+\begin{thebibliography}{9}
+\bibitem{flag} OpenAI Math, family 170.2, \emph{Sharp Logarithmic Exponents for Fixed Off-Diagonal Ramsey Numbers}, September 24, 2026. Pinned repository version and exact section identifiers in \texttt{SOURCES.md}. ProveIt \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/170-sharp-logarithmic-exponents-for-off/170.2-sharp-logarithmic-exponents-for-fixed.md}{web catalogue entry}.
+\bibitem{ACM} B. Andrades, M. Campos, R. Morris, \emph{On the multicolour Ramsey numbers $R(3,3,k)$}, 2026, \href{https://arxiv.org/abs/2609.28455}{arXiv:2609.28455}. Especially Lemmas 4.1--4.5, 8.1, 9.1--9.5 and the proof of Claim 8.3.
+\bibitem{HW} X. He and Y. Wigderson, Multicolor Ramsey numbers via pseudorandom graphs, \emph{Electronic J. Combin.} 27 (2020), P1.32. \href{https://doi.org/10.37236/9071}{doi:10.37236/9071}.
+\bibitem{AR} N. Alon and V. R\"odl, Sharp bounds for some multicolor Ramsey numbers, \emph{Combinatorica} 25 (2005), 125--141. \href{https://doi.org/10.1007/s00493-005-0011-9}{doi:10.1007/s00493-005-0011-9}.
+\bibitem{Talagrand} M. Talagrand, Concentration of measure and isoperimetric inequalities in product spaces, \emph{Publ. Math. IH\'ES} 81 (1995), 73--205.
+\end{thebibliography}
+\end{document}

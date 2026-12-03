@@ -1,0 +1,299 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathcal R}
+\newcommand{\AP}{\operatorname{AP}}
+\newcommand{\Var}{\operatorname{Var}}
+\title{A polynomial separation between fixed and adaptive\\arithmetic Ramsey problems\\\large Independent progressions in clique-free graphs on sparse random sets}
+\author{Research note}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the quasipolynomial Szemer\'edi estimate in OpenAI's result family 159. We establish a quantitative arithmetic Ramsey theorem for arbitrary finite edge palettes: if colour $i$ forbids a clique of order $s_i$, a distinguished remaining colour contains many complete graphs on arithmetic progressions in every sufficiently dense subset of the integers. The density threshold is stretched logarithmic, with exponent $\beta^{1+\sum_i(s_i-2)}$ for a suitable input exponent $\beta$. Using the weighted fingerprint idea from ProveIt's sparse Szemer\'edi package, we transfer this result to Bernoulli samples at the classical sparse scale $pN^{1/(k-1)}\to\infty$, uniformly in every graph fixed before sampling. In contrast, for every fixed progression length $k\ge3$, if $p=o(N^{-2/(3k-4)})$ and $pN\to\infty$, then with high probability an adaptively chosen triangle-free graph blocks every $k$-term progression on a subset containing $(1-o(1))$ of the sample. Thus in the polynomial window $2/(3k-4)<\theta<1/(k-1)$, $p=N^{-\theta}$, the order of the graph and random-sample quantifiers changes the answer. We also prove an infinite inverse-probability-weighted Erd\H{o}s recurrence separation. The polynomial separation for any fixed positive relative density is unconditional, using classical Szemer\'edi; the explicit vanishing-density rates and the weighted recurrence theorem use the assumed printed estimate, not just its formalized reciprocal-sum consequence.
+\end{abstract}
+
+\section{Problem and main conclusions}
+Write $[N]=\{1,\ldots,N\}$, and let a $k$-AP be a set $\{a,a+d,\ldots,a+(k-1)d\}$ of $k$ integers with $d>0$. Count each set once. A \emph{blue AP} in an edge-coloured complete graph is an AP all of whose pairs have colour blue. Equivalently, with one other colour, it is an independent AP in the graph of nonblue edges. The graph has arbitrary edges, not just pairs of consecutive terms in a progression.
+
+The classical qualitative independent-progression theorem of Gunderson, Leader, Pr\"omel and R\"odl \cite{GLPR} states that any $K_s$-free graph on the positive integers has an independent AP of every finite length. The dense version via Szemer\'edi's theorem appears in subsequent work \cite{Deuber}; Conlon, Fox and Sudakov \cite{CFS} study independent APs in graphs with few edges. Our objective is not to reprove qualitative existence, but to quantify it and distinguish two random-host models. In the fixed model, the entire graph is specified without seeing the random sample. In the adaptive model, the graph may depend on all sampled vertices.
+
+\paragraph{Imported density hypothesis.}
+For fixed $k\ge3$, let $r_k(n)$ be the largest size of a $k$-AP-free subset of $[n]$. We accept family 159 of the web catalog \cite{OAI159}, as requested. In particular there exist constants $c_0,C_0>0$ and $0<\beta\le 1/2$ such that
+\begin{equation}\label{eq:input}
+ r_k(n)\le C_0 n\exp[-c_0(\log n)^\beta]\quad(n\ge2).
+\end{equation}
+We may take $\beta=\min(\varepsilon_k,1/2)$, adjusting constants at small $n$. All logs are natural. The catalog's Lean scope note \cite{Scope} explicitly excludes the quantitative bound from the selected formal theorem. Our use of \eqref{eq:input} is conditional on the correctness of the printed mathematics.
+
+\paragraph{Notation for palettes.}
+Let the colours be $0,1,\ldots,q$, with $q\ge1$, colour 0 blue, and each colour $i\ge1$ containing no $K_{s_i}$, where $s_i\ge2$. A forbidden $K_2$ simply means that colour is absent. Put
+\[
+ t=\sum_{i=1}^q(s_i-2),\qquad b_t=\beta^{t+1}.
+\]
+For a set $A$ of vertices, $B(A)$ denotes its number of blue $k$-APs. With one nonblue colour and forbidden $K_s$, $b_t=\beta^{s-1}$.
+
+\begin{theorem}[Dense arithmetic Ramsey supersaturation]\label{thm:dense}
+Assume \eqref{eq:input}. There are constants $a>0$ depending only on the density input, and $z_0>1$ depending also on $k,q$, such that for every palette as above and all $x,N$ with
+\[
+ z=x^{\beta^t}\ge z_0,\qquad x\le\log N,
+\]
+every $A\subseteq[N]$ with $|A|\ge N\exp[-a x^{b_t}]$, whose pairs are coloured with the stated forbidden-clique restrictions on $A$, satisfies
+\[
+ B(A)\ge e^{-x}N^2.
+\]
+The constants do not depend on the particular colouring or on the vector $(s_i)$ except through $t$ in the hypotheses and exponent.
+\end{theorem}
+
+\begin{theorem}[Fixed-colouring sparse supersaturation]\label{thm:sparse}
+Assume \eqref{eq:input}; fix $k,q,(s_i)$ and $0<\gamma\le1$. Let $\R=[N]_p$ be obtained by independent vertex retention with probability $p\in(0,1]$. Set
+\[
+ L=pN^{1/(k-1)},\qquad W=pN.
+\]
+For some $a_1,c,L_0>0$ depending only on the fixed data, put $\delta(L)=\exp[-a_1(\log L)^{b_t}]$. For every permitted deterministic colouring of $[N]$, whenever $L\ge L_0$,
+\begin{equation}\label{eq:failure}
+ \Prob\left(\exists A\subseteq\R:\ |A|\ge\delta(L)W,\ B(A)\le L^{-\gamma}p^kN^2\right)
+ \le e^{-c\delta(L)W}.
+\end{equation}
+In particular the upper bound holds uniformly over choices made before sampling, even for a different deterministic colouring at every $N$.
+\end{theorem}
+
+\begin{theorem}[Adaptive triangle-free obstruction]\label{thm:adaptive}
+Fix $k\ge3$; this assertion does not use \eqref{eq:input}. Suppose $pN\to\infty$ and $p=o(N^{-2/(3k-4)})$. With probability tending to one there is a triangle-free graph $G$ on $[N]$, chosen as a function of $\R=[N]_p$, and a set $A\subseteq\R$ of size $(1-o(1))|\R|$ such that every $k$-AP in $A$ contains a $G$-edge. Consequently $A$ has no independent $k$-AP. More quantitatively, for a constant $C_k$ and any $\eta>0$,
+\begin{equation}\label{eq:loss}
+ \Prob(\text{no such pair }(G,A)\text{ with }|\R\setminus A|\le\eta W)
+ \le \frac{C_k}{\eta}\left(N^2p^{3k-4}+Np^{\lceil3k/2\rceil-1}\right).
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Polynomial quantifier separation]\label{cor:gap}
+Let $p=N^{-\theta}$ for any fixed
+\begin{equation}\label{eq:window}
+ \frac{2}{3k-4}<\theta<\frac{1}{k-1}.
+\end{equation}
+For each fixed clique bound $s\ge3$ and each fixed $\epsilon\in(0,1)$,
+\begin{align*}
+ \sup_{G\ K_s\text{-free}}\Prob\big(&\exists A\subseteq\R:\ |A|\ge\epsilon|\R|,\\[-2pt]
+ &\quad A\text{ contains no independent }k\text{-AP in }G\big)\longrightarrow0,\\
+ \Prob\big(&\exists G\ K_3\text{-free},\ \exists A\subseteq\R:\ |A|\ge\epsilon|\R|,\\[-2pt]
+ &\quad A\text{ contains no independent }k\text{-AP in }G\big)\longrightarrow1.
+\end{align*}
+Here all graphs are on $[N]$, and the supremum in the first line is outside the probability. The negative statement even allows $\epsilon=1-o(1)$ with an appropriate deterministic rate. The width of \eqref{eq:window} is $(k-2)/((k-1)(3k-4))>0$.
+\end{corollary}
+\begin{proof}
+In the window $L\to\infty$, $W\to\infty$, and $|\R|/W\to1$ in probability. Under the density input, Theorem~\ref{thm:sparse} with $q=1$, $s_1=s$ and any fixed $\gamma$ proves the first limit since $\delta(L)\to0$ and $\delta(L)W\to\infty$. In fact the fixed-positive-density version, proved unconditionally in Section~\ref{sec:qualitative}, suffices. Theorem~\ref{thm:adaptive} proves the second. Subtract the endpoints to obtain the width.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$k$ & Fixed-model exponent & Adaptive obstruction exponent & Separation interval for $\theta$\\
+\midrule
+3 & $1/2$ & $2/5$ & $(2/5,1/2)$\\
+4 & $1/3$ & $1/4$ & $(1/4,1/3)$\\
+5 & $1/4$ & $2/11$ & $(2/11,1/4)$\\
+6 & $1/5$ & $1/7$ & $(1/7,1/5)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The fixed-model exponent is the sparse scale for vanishing relative independence. The adaptive exponent is only an obstruction bound, not an asserted sharp threshold. In particular, we do not claim that the adaptive property holds at or above the density $N^{-2/(3k-4)}$.
+
+\section{Dense proof: clique descent without a Ramsey-number loss}
+\begin{lemma}[Local AP counting]\label{lem:local}
+Let $2\le m\le N$, $0<d\le1$, and $r_k(m)/m\le d/8$. Every $S\subseteq[N]$ of size $dN$ contains at least $dN^2/(16m^2)$ ordinary $k$-APs. Each pair of distinct vertices of $[N]$ belongs to at most $\kappa=\binom{k}{2}$ such APs.
+\end{lemma}
+\begin{proof}
+Choose a prime $P$ with $2N<P<4N$ by Bertrand's postulate. Regard $S$ as a subset of $\mathbb F_P$. For a uniformly chosen affine injection $j\mapsto u+vj$ ($u\in\mathbb F_P$, $v\ne0$) of $[m]$, the expected fraction of its points in $S$ is $|S|/P\ge d/4$. If $Q$ is the probability that the preimage of $S$ contains more than $r_k(m)$ points, then the expected fraction is at most $Q+r_k(m)/m$, so $Q\ge d/8$. Each such map contains an ordinary $k$-AP in its preimage. Its image has a nonzero constant difference modulo $P$, and all the image points lie in $[N]$. Their ordinary successive differences lie between $-(N-1)$ and $N-1$; equality modulo $P>2N$ forces equality as integers. Reversing the order if necessary gives an ordinary AP.
+
+Any fixed ordinary AP in $S$ arises in at most $2m^2$ affine maps this way: choose its preimage AP (at most $m^2$ choices) and one of two orientations, which determines $u,v$. Hence the number of APs in $S$ is at least $(d/8)P(P-1)/(2m^2)\ge dN^2/(16m^2)$. For the pair bound, specifying the positions of two distinct vertices uniquely determines the increasing AP, if it exists. There are $\kappa$ position pairs.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dense}]
+Choose $0<a\le1/16$ so small that $c_0(a/16)^\beta\ge2a$. Such a choice exists because $\beta<1$. Choose $z_0$ sufficiently large (only in terms of $a,c_0,C_0,\beta,k,q$) so that for all $z\ge z_0$ the integer $m=\lfloor e^{az/8}\rfloor$ satisfies $m\ge2$, $\log m\ge az/16$ and
+\begin{equation}\label{eq:constants}
+ C_0e^{-2az^\beta}\le e^{-az^\beta}/8,\quad
+ e^{3az/4}\ge16\kappa q,\quad
+ \frac{1}{16}e^{-(5a/4)z}\ge 2e^{-z}.
+\end{equation}
+All these inequalities hold eventually. Prove the theorem by induction on $t$, simultaneously for every vector of $s_i$ with the given sum. Put $z=x^{\beta^t}$, $d=|A|/N\ge e^{-az^\beta}$, and choose $m$ as above. Since $1<z\le x\le\log N$, $m\le N$. By \eqref{eq:input} and \eqref{eq:constants}, $r_k(m)/m\le d/8$. Lemma~\ref{lem:local} gives
+\begin{equation}\label{eq:apcount}
+ \AP_k(A)\ge\frac{dN^2}{16m^2}\ge\frac{N^2}{16}e^{-az^\beta-az/4}\ge 2e^{-x}N^2.
+\end{equation}
+The last inequality uses $z^\beta\le z$ and \eqref{eq:constants}.
+
+When $t=0$ every nonblue colour forbids a $K_2$ and is absent, so every AP is blue. For $t\ge1$, suppose towards a contradiction that $B(A)<e^{-x}N^2$. At least half the APs in $A$ then contain a nonblue pair. Each such pair blocks at most $\kappa$ APs by Lemma~\ref{lem:local}, so the total number of nonblue edges of $A$ is at least $dN^2/(32\kappa m^2)$. Some colour $i$ accounts for at least a $1/q$ fraction, and averaging its degrees on $A$ yields a vertex with a colour-$i$ neighbourhood $D\subseteq A$ of size at least
+\[
+ \frac{N}{16\kappa q m^2}\ge Ne^{-az}=N\exp[-a x^{\beta^t}].
+\]
+The inequality uses $m^2\le e^{az/4}$ and \eqref{eq:constants}. Since there is at least one colour-$i$ edge, $s_i\ge3$. The restriction to $D$ contains no colour-$i$ clique of order $s_i-1$, for adjoining the chosen vertex would form a forbidden clique. Other colour bounds are unchanged. The new parameter is $t-1$, and $x^{\beta^{t-1}}\ge z_0$. Apply the induction hypothesis to the colouring on $D$ with the same ambient interval and $x$. We obtain $B(D)\ge e^{-x}N^2$, contradicting $B(D)\le B(A)$. This proves the result.
+\end{proof}
+
+\begin{corollary}[A clique-free reciprocal-sum theorem]\label{cor:recip}
+Assume \eqref{eq:input}. Let $A\subseteq\mathbb N$ have $\sum_{n\in A}1/n=\infty$. In every colouring of the pairs of $A$ with the above fixed forbidden-clique vector there are infinitely many blue $k$-APs. In particular, every $K_s$-free graph on such an $A$ contains infinitely many independent $k$-APs.
+\end{corollary}
+\begin{proof}
+Take $x=\tfrac12\log N$ in Theorem~\ref{thm:dense}. In the absence of a blue AP, for all sufficiently large $N$,
+$|A\cap[N]|<N\exp[-a(\tfrac12\log N)^{b_t}]$. For dyadic blocks $[2^j,2^{j+1})$ the contribution to the reciprocal sum is at most $2\exp[-c_1 j^{b_t}]$ for a constant $c_1>0$. The series converges, a contradiction. Removing finitely many vertices cannot change divergence; if only finitely many APs existed, remove their vertices to obtain a contradiction again.
+\end{proof}
+\begin{remark}
+This does not claim that there is an independent set with divergent reciprocal sum. The conclusion is about infinitely many independent progressions, which may lie in different independent sets.
+\end{remark}
+
+\section{Sparse proof: weighted fingerprints for blue APs}
+The hypergraph of blue APs need not be regular or vertex-transitive. The argument below uses only its total edge count, bounded pair codegrees and dense supersaturation. The weighted union-of-fingerprints method is adapted from the ProveIt package \cite{Sparse}; that package treats the unrestricted AP hypergraph, rather than APs selected by a clique-free edge colouring.
+
+\paragraph{Container input.} We use Saxton--Thomason \cite[Corollary 3.6]{ST}, including the low-edge-set clause. In a $k$-uniform hypergraph $H$ on $N$ vertices of average degree $\bar d>0$, define $d_j(v)$ as the largest degree of a $j$-set containing $v$, and set
+\[
+ \Delta(H,\tau)=2^{\binom{k}{2}-1}\sum_{j=2}^k2^{-\binom{j-1}{2}}
+ \frac{\sum_v d_j(v)}{N\bar d\,\tau^{j-1}}.
+\]
+If $0<\varepsilon,\tau<1/2$ and $\Delta(H,\tau)\le\varepsilon/(12k!)$, then for some $K=K(k)$ and $\ell\le K\log(1/\varepsilon)$ there is a map from tuples $T=(T_1,\ldots,T_\ell)$ with $|T_i|\le K\tau N$ to containers $C(T)$. They satisfy $e(H[C(T)])\le\varepsilon e(H)$; each $A$ with
+\begin{equation}\label{eq:ST}
+ e(H[A])\le24\varepsilon k!k\,\tau^k e(H)
+\end{equation}
+has a tuple with $T_i\subseteq A\subseteq C(T)$ for every $i$. We will use the actual tuple map, not merely an upper bound for the number of containers.
+
+\begin{lemma}[Union-weight bound]\label{lem:weight}
+If $F(T)=\bigcup_i T_i$, and permitted tuples satisfy $|F(T)|\le U$ with $1\le U\le W=pN$, then
+\[
+ \sum_T p^{|F(T)|}\le\exp\{U[2+\ell\log2+\log(W/U)]\}.
+\]
+\end{lemma}
+\begin{proof}
+For union size $j$, choose its vertices and assign each a nonempty subset of $[\ell]$ indicating which tuple components contain it. There are at most $\binom Nj 2^{\ell j}$ choices. Thus the sum is at most $\sum_{j\le U}\binom Nj (p2^\ell)^j$. Use $\binom Nj\le(eN/j)^j$ for $j\ge1$. The function $y\log(eW2^\ell/y)$ is nondecreasing for $0<y\le W$, so each summand including $j=0$ is at most $(eW2^\ell/U)^U$. Finally $\log(\lfloor U\rfloor+1)\le U$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sparse}]
+For the fixed colouring, take $H$ to have vertices $[N]$ and hyperedges precisely the blue $k$-APs. With $t$ fixed, choose a constant $x_0$ with $x_0^{\beta^t}\ge z_0$. Apply Theorem~\ref{thm:dense} to $[N]$ at $x_0$ for $N\ge e^{x_0}$, obtaining $e(H)\ge e^{-x_0}N^2$. Also $e(H)\le N^2$, and by Lemma~\ref{lem:local} all codegrees of order at least two are at most $\kappa$. In particular
+\begin{equation}\label{eq:codegree}
+ e(H)\asymp N^2,\qquad \Delta(H,\tau)\ll (N\tau^{k-1})^{-1}\quad(0<\tau<1/2),
+\end{equation}
+with constants independent of the colouring.
+
+Take $L$ sufficiently large in terms of fixed data, and set
+\[
+ \varepsilon=L^{-\gamma/4},\quad \tau=pL^{-\gamma/(2k)},\quad
+ x=(\gamma/8)\log L,\quad a_1=\tfrac12 a(\gamma/8)^{b_t}.
+\]
+Then $\delta(L)=e^{-a x^{b_t}/2}$. Since $L\le N^{1/(k-1)}$, $x\le\log N$, and eventually $x^{\beta^t}\ge z_0$ and $\delta(L)/8\ge e^{-a x^{b_t}}$. If $|C|\ge\delta(L)N/8$, Theorem~\ref{thm:dense} gives
+\[
+ e(H[C])\ge N^2e^{-x}=N^2L^{-\gamma/8}>\varepsilon e(H).
+\]
+Thus all containers have size less than $\delta(L)N/8$.
+
+The conditions of the container theorem follow from \eqref{eq:codegree}, because
+\begin{align*}
+ N\tau^{k-1}&=L^{(k-1)(1-\gamma/(2k))},\qquad
+ (k-1)(1-\gamma/(2k))>\gamma/4,\\
+ 24\varepsilon k!k\,\tau^k e(H)&\gg p^kN^2 L^{-3\gamma/4}.
+\end{align*}
+Consequently every $A$ with $B(A)\le L^{-\gamma}p^kN^2$ satisfies \eqref{eq:ST}. The tuple length $\ell$ is $O(\log L)$, so each tuple union has size at most
+\[
+ U=K_1 W L^{-\gamma/(2k)}\log L
+\]
+for a sufficiently large fixed $K_1$. Since $W\ge L$ and $b_t<1$, eventually $1\le U\le\delta(L)W/4$. Lemma~\ref{lem:weight} now yields
+\[
+ \log\sum_T p^{|F(T)|}=O\big(WL^{-\gamma/(2k)}(\log L)^2\big)=o(\delta(L)W).
+\]
+All estimates are uniform in $N,p$ in the stipulated range. For each tuple, condition on $F(T)\subseteq\R$, which has probability $p^{|F(T)|}$. The count $|(C(T)\setminus F(T))\cap\R|$ is still binomial with mean at most $\delta(L)W/8$. If the tuple certifies a bad $A$ of size at least $\delta(L)W$, this count is at least $3\delta(L)W/4$. The elementary binomial bound $\Prob(X\ge u)\le(e\E X/u)^u$ gives conditional probability at most $\exp[-c_*\delta(L)W]$, where $c_*=(3/4)\log(6/e)>0$. Sum over tuples with their weights; the $o(\delta W)$ entropy loss is smaller than $c_*\delta W/2$ for all sufficiently large $L$. This proves \eqref{eq:failure}.
+\end{proof}
+
+\begin{remark}[Why the fixed scale is natural]
+In the all-blue colouring, the earlier ProveIt sparse result \cite{Sparse} gives, for bounded $L$ and $pN\to\infty$, an AP-free subset of positive relative size with high probability. Thus the fixed-colouring conclusion with a vanishing relative-density cutoff cannot hold uniformly over all fixed colourings at bounded $L$. The earlier package also gives a stronger lower profile $\exp[-O_k(\sqrt{\log(2+L)})]$; we make no claim that our new upper density exponent is optimal.
+\end{remark}
+
+\subsection{An unconditional fixed-positive-density version}\label{sec:qualitative}
+For clarity, the new quantitative input is not logically necessary for the bare fixed-versus-adaptive separation at a constant relative density. Here is the unconditional reduction using the classical Szemer\'edi theorem.
+
+For any fixed $d_0>0$ and any fixed forbidden-clique vector, we first show that $B(A)\ge c(d_0)N^2$ for all sufficiently large $N$ whenever $|A|\ge d_0N$. Use induction on $t$. Choose a constant integer $m$ with $r_k(m)/m\le d_0/8$, possible by Szemer\'edi. Lemma~\ref{lem:local} then gives at least $dN^2/(16m^2)$ APs, where $d=|A|/N$. For $t=0$ they are all blue. For $t\ge1$, either at least half the APs are blue, or there exists a monochromatic nonblue neighbourhood of size at least $d_1N$, $d_1=1/(16\kappa q m^2)$, just as in the clique descent. Its palette parameter is $t-1$. Take the minimum of $d_0/(32m^2)$ and the positive induction constants for the finitely many possible reduced palettes at $d_1$. This proves the claim, including uniformity in the choice of the colouring.
+
+Now fix a relative threshold $d_0\in(0,1)$ in the sparse model. Repeat the proof of Theorem~\ref{thm:sparse}, replacing $\delta(L)$ by the constant $d_0$. The dense claim at density $d_0/8$ makes all containers smaller than $d_0N/8$ for sufficiently large $L$, because $\varepsilon=L^{-\gamma/4}\to0$. Its instance at density $1$ gives $e(H)\asymp N^2$. The codegree, tuple-size, low-edge, and weighted counting estimates are unchanged, with $o(W)=o(d_0W)$. Thus \eqref{eq:failure} holds at any fixed $d_0>0$ for $L\ge L_0(d_0)$ without \eqref{eq:input}. This proves the unconditional positive-density claim used in Corollary~\ref{cor:gap}. What family 159 adds is the explicit stretched-logarithmic vanishing threshold, the associated uniform tail estimates, and their summability for weighted recurrence.
+
+\section{Adaptive obstruction: arithmetic witnesses for triangles}
+For any finite $R\subseteq[N]$, define the graph $J_k(R)$ on $R$ by joining $u<v$ exactly if
+\begin{equation}\label{eq:witness}
+ P(u,v)=\{u+j(v-u):0\le j\le k-1\}\subseteq R.
+\end{equation}
+Every $k$-AP in $R$ has its first pair joined. We count triangles of this graph. The witness sets remain the original sets in $R$, even if some vertices are later discarded.
+
+\begin{lemma}[Triangle-witness estimate]\label{lem:tri}
+If $T$ is the number of triangles in $J_k([N]_p)$, then
+\[
+ \E T\le C_k\left(N^3p^{3k-3}+N^2p^{\lceil3k/2\rceil}\right).
+\]
+\end{lemma}
+\begin{proof}
+A triangle with $u<v<w$ requires the union $P(u,v)\cup P(u,w)\cup P(v,w)$ to lie in the sample. Its elements are the values of the following $3k-3$ distinct linear forms in $u,v,w$:
+\[
+ u,v,w;\qquad (1-j)u+jv,\ (1-j)u+jw,\ (1-j)v+jw\quad(2\le j\le k-1).
+\]
+If there are no coincidences among these values, the probability of the required event is at most $p^{3k-3}$ (zero if an element is outside $[N]$). There are at most $N^3$ triples.
+
+Otherwise some two distinct forms are equal. Their difference is a nonzero linear form, so for each possible pair of forms there are at most $N^2$ integer triples in $[N]^3$ satisfying the equality: fix two coordinates and solve for the third with nonzero coefficient. The number of pairs of forms depends only on $k$.
+
+For these degenerate triples we need a lower bound on the number of distinct witnesses, not just the number of coincidences. Consider $P(u,w)$ and $P(v,w)$ alone. Their first terms are distinct, each lies below $w$, and both second terms are $w$. After $w$ their respective steps are $D=w-u>d=w-v>0$. A common positive offset requires $iD=jd$ with $1\le i,j\le k-2$. Write $D/d=h/g$ in lowest terms with integers $h>g\ge1$. Then $j$ is divisible by $h\ge2$, and there are at most $\lfloor(k-2)/2\rfloor$ such common offsets. Hence the two progressions have at most $1+\lfloor(k-2)/2\rfloor$ common points. Their union has size at least
+\[
+ 2k-1-\lfloor(k-2)/2\rfloor=\lceil3k/2\rceil.
+\]
+Thus the probability for each degenerate triple is at most $p^{\lceil3k/2\rceil}$. The lower bound on the union is attained, for example, at $(u,v,w)=(1,2,3)$: after translating by $-1$, the union is $[0,k]\cap\mathbb Z$ together with the even integers up to $2(k-1)$, giving $\lceil3k/2\rceil$ points. The sum over the two cases proves the estimate.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:adaptive}]
+Delete from $R$ one vertex from each original triangle of $J_k(R)$, taking the union of all chosen deletions, so that at most $T$ vertices are deleted. Let $A$ be the remainder and $G$ the restriction of $J_k(R)$ to $A$, extended to $[N]$ by isolated vertices outside $A$. The graph is triangle-free, and every AP in $A$ retains its first pair as an edge: its entire witness progression was already in $R$. Therefore the event in \eqref{eq:loss} is contained in $\{T>\eta W\}$. Markov's inequality and Lemma~\ref{lem:tri} prove \eqref{eq:loss}.
+
+Put $h_k=2/(3k-4)$ and $v_k=\lceil3k/2\rceil$. If $p=o(N^{-h_k})$, then $N^2p^{3k-4}=o(1)$, while
+\[
+ h_k(v_k-1)>1
+\]
+because $2(v_k-1)\ge3k-2>3k-4$. Hence the entire parenthesis in \eqref{eq:loss} is $o(1)$. Choose a deterministic $\eta=\eta_N\to0$ slowly enough that its ratio to $\eta_N$ still tends to zero. Since $|R|/W\to1$ in probability for $W\to\infty$, we get $|A|=(1-o(1))|R|$ with high probability.
+\end{proof}
+
+\paragraph{Interpretation.} The graph is not sampled independently of the random set. Its red edges are selected by the arithmetic witness test \eqref{eq:witness}. This is the key obstruction to replacing the fixed graph in Theorem~\ref{thm:sparse} by a graph chosen after sampling. The construction does not contradict the dense theorem: $A$ is sparse in the ambient interval, even though it occupies nearly all of $R$.
+
+\section{Infinite recurrence: a separation on a single probability space}
+For $j\ge1$ let $N_j=4^{j-1}$, $I_j=[4N_j,5N_j-1]\cap\mathbb N$, and $U=\bigcup_j I_j$. Retain each integer in $I_j$ independently with probability $p_j=N_j^{-\theta}$, and let $R$ be the union of the samples. For $A\subseteq R$, define
+\[
+ \mathcal M(A)=\sum_{j\ge1}\sum_{n\in A\cap I_j}\frac1{p_j n}.
+\]
+The expected mass of each block is between $1/5$ and $1/4$. No $k$-AP of length $k\ge3$ in $U$ crosses a block boundary: in a 3-AP $u<v<w$, if $w$ is in a later block than $v$ then $w>2v$; if $v,w$ belong to the same block and $u$ is earlier, then $v-u>w-v$. Every crossing longer AP contains a crossing consecutive triple. This separation is useful for the negative construction.
+
+\begin{theorem}[Almost-sure weighted quantifier reversal]\label{thm:infinite}
+Fix $k\ge3$ and $\theta$ in \eqref{eq:window}. Under \eqref{eq:input}, for every fixed $K_s$-free graph $G$ on $U$, $s\ge3$, almost surely every $A\subseteq R$ of divergent mass has infinitely many independent $k$-APs in $G$. More generally this holds with any fixed forbidden-clique palette and blue APs. In contrast, almost surely there exists a triangle-free graph $G_R$ on $U$ and a subset $A\subseteq R$ with $\mathcal M(A)=\infty$ containing no independent $k$-AP in $G_R$. The second statement is unconditional.
+\end{theorem}
+\begin{proof}
+For a fixed graph or palette, apply Theorem~\ref{thm:sparse} separately in each block, translating it to $[N_j]$. Here $W_j=N_j^{1-\theta}$ and $L_j=N_j^{1/(k-1)-\theta}$ grow geometrically. The thresholds $\delta(L_j)=\exp[-\Omega(j^{b_t})]$ form a summable sequence, and the failure probabilities $\exp[-c\delta(L_j)W_j]$ are summable as well. Borel--Cantelli gives a single event of probability one on which every sufficiently late block satisfies the theorem simultaneously for all subsets of that block. If $A$ has only finitely many blue APs, then all sufficiently late $A\cap I_j$ have size less than $\delta(L_j)W_j$. Their contributions to $\mathcal M(A)$ are at most $\delta(L_j)/4$. Summing proves $\mathcal M(A)<\infty$. This is a pathwise implication for all subsets, not an intersection of uncountably many probability-one events indexed by $A$.
+
+For the negative direction, in each block apply the construction of Theorem~\ref{thm:adaptive} after translation. Since $2-\theta(3k-4)<0$ and $1-\theta(\lceil3k/2\rceil-1)<0$, the bounds \eqref{eq:loss} with $\eta=1/4$ form a summable sequence. Also by Chebyshev or Chernoff the events $|R\cap I_j|<3W_j/4$ have summable probabilities. Thus almost surely, in all sufficiently late blocks the construction gives a set $A_j$ of at least $W_j/2$ vertices and a triangle-free graph blocking every AP in $A_j$. Form $A$ from these $A_j$ (take the empty set in failed blocks) and form $G_R$ as the disjoint union of the corresponding graphs, isolating all other vertices. The graph is triangle-free, and there are no independent APs in $A$, because all APs in $U$ are contained in a single block. Every sufficiently late block contributes at least $1/10$ to $\mathcal M(A)$, giving divergence.
+\end{proof}
+
+\section{Scope, significance and further research}
+The two imported ideas are used at distinct points. Family 159 supplies the quantitative density input, amplified through clique descent; the ProveIt sparse package supplies the weighted-fingerprint strategy, applied here to a new hypergraph of graph-independent APs. The triangle-witness construction, its collision bound, the resulting unconditional polynomial quantifier separation at fixed relative density, the quantitative vanishing-density extension, and the weighted infinite analogue are the proposed contributions of this note. We have not found these precise statements in a targeted literature search, but have not certified priority across all preprints or the full ProveIt collection. The qualitative independent-progression theorem is not new, and the container machinery is standard.
+
+The natural threshold in the adaptive model remains open in this note. In particular:
+\begin{enumerate}
+\item For fixed $k$, determine the transition density at which every triangle-free graph on a random sample must admit an independent $k$-AP in each subset of positive relative size. Our construction supplies only one side of that transition.
+\item Improve the adaptive obstruction using a flexible choice of the blocking pair in each AP, rather than always the first pair. This could reduce the number of triangles and enlarge the polynomial window.
+\item Determine whether the density exponent $\beta^{s-1}$ in the one-colour clique-free theorem can be replaced by an exponent with less dependence on $s$. The proof avoids a Ramsey-number loss, but repeated density inversion is expensive.
+\item Extend the quantifier separation to other translation-invariant linear configurations or to non-clique forbidden graphs. For the negative direction one needs a witness union bound for collisions; for the positive direction one needs quantitative supersaturation and an appropriate descent rule.
+\end{enumerate}
+The supplementary Python code exhaustively checks the finite collision geometry in normalized coordinates for selected $k$ and the deletion construction on all subsets of small intervals. These are consistency checks, not a substitute for the proofs, nor a formal verification of the imported result.
+
+\begin{thebibliography}{9}
+\bibitem{OAI159} OpenAI, \emph{Quasipolynomial Bounds for Arithmetic Progressions}, September 23, 2026, result family 159. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/159-erdoss-reciprocal-sum-conjecture/159.1-quasipolynomial-bounds-for-arithmetic.md}{ProveIt statement catalog}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026/build/sections/00-introduction.tex}{pinned original introduction}, theorem \texttt{ap:main}.
+\bibitem{Scope} OpenAI 159, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/159-erdoss-reciprocal-sum-conjecture/lean.md}{Lean coverage note}; selected reciprocal-sum consequence only.
+\bibitem{Sparse} ProveIt research package, \emph{Quantitative Sparse Szemer\'edi Theorems: A two-scale transfer, supersaturation, and weighted random Erd\H{o}s recurrence}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/sparse_szemeredi_research/main.tex}{LaTeX source}, especially the local-density and weighted-fingerprint lemmas.
+\bibitem{GLPR} D. S. Gunderson, I. Leader, H. J. Pr\"omel, V. R\"odl, \emph{Independent arithmetic progressions in clique-free graphs on the natural numbers}, \href{https://www.cs.umd.edu/~gasarch/TOPICS/vdw/ArithSeqInGraphs.pdf}{paper}, Theorem 2.2.
+\bibitem{Deuber} \emph{Independent Deuber sets in graphs on the natural numbers}, J. Combin. Theory Ser. A (2003), \href{https://doi.org/10.1016/S0097-3165(03)00100-6}{DOI}, section 5.
+\bibitem{CFS} D. Conlon, J. Fox, B. Sudakov, \emph{Independent arithmetic progressions}, \href{https://arxiv.org/abs/1901.05084}{arXiv:1901.05084}; incorporated in \emph{Short proofs of some extremal results III}, Random Structures Algorithms (2020), \href{https://doi.org/10.1002/rsa.20953}{DOI}.
+\bibitem{ST} D. Saxton, A. Thomason, \emph{Hypergraph containers}, Invent. Math. 201 (2015), 925--992, Corollary 3.6. \href{https://arxiv.org/abs/1204.6595}{arXiv:1204.6595}.
+\end{thebibliography}
+\end{document}

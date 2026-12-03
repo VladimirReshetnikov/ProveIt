@@ -1,0 +1,331 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks,pdftitle={Independent rotations and a sharp sampling-dependent Euclidean Ramsey threshold}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}
+\newcommand{\OO}{\mathcal O}\newcommand{\mm}{\mathfrak m}\newcommand{\id}{\mathrm{id}}
+\newcommand{\Rea}{\operatorname{Re}}\newcommand{\Ima}{\operatorname{Im}}
+\newcommand{\rank}{\operatorname{rank}}\newcommand{\Span}{\operatorname{span}}
+\title{Independent rotations and a sharp sampling-dependent\\ Euclidean Ramsey threshold}
+\author{AI-assisted research note for ProveIt}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the tensor-field classification of Euclidean Ramsey configurations (OpenAI Math, family 172). For algebraically independent unit complex numbers $z,w$ and positive real algebraic weights $a,b$, consider the orbit
+$(a\Rea z^n,a\Ima z^n,b\Rea w^n,b\Ima w^n)$, $n\in\Z$.
+Every sample of at most $18$ points is Ramsey, but every $19$-term arithmetic-progression sample is not. Moreover, deleting any single interior index from a $20$-term arithmetic progression gives a Ramsey sample of $19$ points. Thus at the first failing cardinality the answer depends on the sampling pattern, not just cardinality. All $19$-term progression samples are inclusion-minimal non-Ramsey sets. For $k\ge2$ algebraically independent phases in $\R^{2k}$, put $Q=2k^2+2k+1$. Every sample of at most $Q+5$ points is Ramsey and every sample of at least $Q+4k$ points is non-Ramsey. These results extend the single-phase frequency-sumset theorem in ProveIt to independent parameters. The proof combines a multivariable diagonal lifting argument, generalized Hermite interpolation, and an explicit reciprocal polynomial-matrix obstruction. No new Lean verification or claim of publication priority is made.
+\end{abstract}
+
+\section{Results and scope}
+A finite nonempty set $A$ in Euclidean space is \emph{Ramsey} if, for each integer $r\ge2$, there exists an ambient dimension $D$ such that every $r$-coloring of $\R^D$ has a monochromatic congruent copy of $A$. Copies must preserve all distances, without scaling. Colorings need not be measurable. Ramsey-ness is invariant under congruence and inherited by nonempty subsets.
+
+For $k\ge2$, fix positive real algebraic numbers $r_1,\ldots,r_k$ and complex numbers $z_1,\ldots,z_k$ of modulus one that are algebraically independent over $\Q$. Set
+\begin{equation}\label{eq:points}
+p_n=(r_1\Rea z_1^n,r_1\Ima z_1^n,\ldots,r_k\Rea z_k^n,r_k\Ima z_k^n),\qquad n\in\Z,
+\end{equation}
+and write $A_S=\{p_n:n\in S\}$ for finite nonempty $S\subset\Z$. All points have norm $R=(\sum_i r_i^2)^{1/2}$ and are distinct, since no $z_i$ is a root of unity. Define
+\begin{equation}\label{eq:q}
+D=\{0,\pm e_1,\ldots,\pm e_k\}\subset\Z^k,\qquad Q=|D+D|=2k^2+2k+1.
+\end{equation}
+The $e_i$ are the standard coordinate vectors. The notation $Q$ in this paper denotes the integer in \eqref{eq:q}, not the field $\Q$.
+
+\begin{theorem}[Two phases: exact universal guarantee and sampling dependence]\label{thm:main}
+For $k=2$ the following assertions hold.
+\begin{enumerate}
+\item Every $A_S$ with $1\le |S|\le18$ is Ramsey.
+\item For integers $u,v$ with $v\ne0$, the set $A_{\{u,u+v,\ldots,u+18v\}}$ is non-Ramsey, and every proper nonempty subset is Ramsey.
+\item For every $j\in\{1,\ldots,18\}$, the sample
+\[
+ A_{\{u,u+v,\ldots,u+19v\}\setminus\{u+jv\}}
+\]
+is Ramsey. Deleting either endpoint instead gives a non-Ramsey sample.
+\end{enumerate}
+Thus $18$ is the greatest number $m$ such that every sample of size $m$ is Ramsey, and $19$ is the first size at which Ramsey and non-Ramsey samples coexist on this very same orbit.
+\end{theorem}
+
+\begin{theorem}[Many independent phases]\label{thm:general}
+For every $k\ge2$ and every nonempty finite integer sample $S$, one has
+\[
+ |S|\le Q+5\quad\Longrightarrow\quad A_S\text{ is Ramsey},\qquad
+ |S|\ge Q+4k\quad\Longrightarrow\quad A_S\text{ is non-Ramsey}.
+\]
+In particular, if $g_k$ is the largest size for which \emph{all} samples are Ramsey, and $b_k$ the largest size of \emph{some} Ramsey sample, then
+\[
+ 2k^2+2k+6\le g_k\le b_k\le 2k^2+6k.
+\]
+For $k=2$ we have $g_2=18$ and $19\le b_2\le20$.
+\end{theorem}
+The quantities are for any fixed phases and weights satisfying the hypotheses. The stated bounds do not require uniformity over arbitrary real weights. We do not determine $b_2$ or the exact many-phase threshold when $k>2$.
+
+\paragraph{Relation to the catalog.} The imported classification \cite{classification} is documented in the supplied family 172 directory under \texttt{web/openai/combinatorics/}. The ProveIt paper \cite{frequency} proves the single-phase threshold
+\[|D'+D'|+|\{a+b:a,b\in D',a\ne b\}|\]
+for $D'=\{0,\pm f_1,\ldots,\pm f_k\}\subset\Z$. It holds for all integer samples and algebraic weights. That paper explicitly asks about several algebraically independent phases. Our setting has $D\subset\Z^k$, with independent tensor-diagonal variables: a one-variable divided-difference argument cannot directly establish the sufficiency or necessity here. In particular, for two harmonics the old thresholds include $16$ (frequencies $1,2$) and $22$ (frequencies $1,5$); the present independent-phase result has a different guarantee $18$ and genuinely sample-dependent behavior. Related catalog results on Helly numbers, jets and recognition \cite{helly,jets,recognition} do not specify this two-phase threshold. The proof below uses only the classification as a nonclassical imported theorem. Other catalog claims may be assumed correct without being needed.
+
+\section{From the tensor criterion to a local ring}
+\begin{theorem}[Imported tensor-field classification, family 172]\label{thm:input}
+Let distinct points $u_1,\ldots,u_s$ affinely span $\R^d$, with $s\ge2$, and let $F=\Q((u_i)_j:i,j)$, $B=F\otimes_\Q F$, $\mu:B\to F$ the multiplication map. Put $v_i=(1,u_i)^T$. Use $L,R$ for the two tensor embeddings. Then the configuration is Ramsey if and only if some $P\in M_{d+1}(B)$ satisfies
+\[
+ (v_i^L)^TPv_i^R=0\quad(1\le i\le s),\qquad
+ \mu(P_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+\]
+The constant row and column are not normalized.
+\end{theorem}
+We use this theorem under the user's assumption of correctness. Its statement, not its proof, is imported. The transpose in these equations is bilinear, not Hermitian.
+
+\begin{lemma}[Generalized Hermite interpolation]\label{lem:hermite}
+Let $n_1,\ldots,n_m$ be distinct integers. A nonzero real linear combination of the Laurent monomials $t^{n_i}$ has at most $m-1$ positive zeros counted with multiplicity. Thus evaluations of derivatives of orders $0,\ldots,d_j-1$ at distinct positive nodes $\lambda_j$, with total $\sum d_j=m$, are independent on their span. With fewer or more conditions the rank is the minimum of the number of conditions and $m$, if all nodes carry initial derivative segments.
+\end{lemma}
+\begin{proof}
+Use $t=e^s$, which preserves zero multiplicities. A combination of $m$ real exponentials $e^{n_i s}$ has at most $m-1$ zeros counted with multiplicity: divide by one exponential, then differentiate, and induct on the number of nonzero terms. The generalized Rolle bound on a finite interval containing the zeros (including repeated zeros) gives at least one fewer zero after differentiation. A nonconstant combination has a nonzero derivative after the division; the single-term case is immediate. For rank, use the square statement and restrict either to a suitable initial subset of conditions or to a subset of monomials, depending on which side is larger.
+\end{proof}
+
+In all applications our nodes are Laurent monomials $x^q=\prod_i x_i^{q_i}$ with distinct $q\in D+D$, over $K(x_1,\ldots,x_k)$, where $K$ is a number field. The lemma applies to the corresponding symbolic matrices: specialize $x_i$ to distinct positive primes so that the nodes are positive and distinct by unique factorization. A square minor nonzero after this specialization is nonzero as a rational function. Derivatives may equivalently be replaced by powers of $t\,d/dt$ in initial segments (the transition is triangular with nonzero diagonal at nonzero nodes). This also proves the independence of the $2k+1$ affine coordinate columns $1,z_i^{\pm n}$ when $|S|\ge2k+1$: the needed determinant is nonzero as a Laurent polynomial, and the phases are algebraically independent over the algebraic constants. Hence such samples affinely span $\R^{2k}$.
+
+\subsection{Normalization and descent}
+For $|S|\ge2k+1$, subtract $\min S$ from all indices (a common orthogonal rotation in each plane). Divide the translated indices by their positive gcd $g$, and replace $z_i$ by $z_i^g$. The powers remain algebraically independent, by injectivity of substituting monomials with exponents multiplied by $g$ in a nonzero polynomial. We may therefore assume $0\in S$ and $\gcd S=1$.
+
+Let $E=\Q(r_1,\ldots,r_k)$ and $K=E(i)$, where $i^2=-1$. In the normalized setting $E\subset F$ (the point $p_0$ supplies the weights). The real coordinate field satisfies
+\begin{equation}\label{eq:field}
+ F(i)=K(z_1,\ldots,z_k).
+\end{equation}
+Indeed, the coordinates give $z_j^n$ for every $n\in S$ by dividing the complex coordinate by $r_j$. B\'ezout's identity for the indices recovers $z_j$. Conversely the real and imaginary coordinates lie in the displayed field since $\overline z_j=z_j^{-1}$. The phases are independent over $K$ because $K/\Q$ is algebraic (algebraic extensions preserve transcendence degree).
+
+We may use the relative tensor ring $F(i)\otimes_K F(i)$ instead of $B$ to test the existence in Theorem~\ref{thm:input}. Here are the details. First, $F\otimes_\Q F\to F\otimes_E F$ commutes with multiplication. Conversely choose a primitive element $\alpha$ of the finite separable extension $E/\Q$. Its minimal polynomial splits over $E$ as $(T-\alpha)g(T)$ with $g(\alpha)\ne0$. In $E\otimes_\Q E\cong E[T]/((T-\alpha)g(T))$, put $e=g(T)/g(\alpha)$. Then $e^2=e$, $\mu(e)=1$, and $e(c^L-c^R)=0$ for every $c\in E$. The first identity follows by multiplying $e$ by $e-1$ (which is divisible by $T-\alpha$); the last follows from $(T-\alpha)e=0$. Consequently $a\otimes_E b\mapsto e(a\otimes_\Q b)$ is well-defined and multiplicative, with the required compatibility with $\mu$. It takes a relative solution to an absolute solution. The case $E=\Q$ uses $e=1$. Next, because $F$ is real, $F(i)\otimes_K F(i)\cong(F\otimes_E F)\otimes_E K$. Complex conjugation fixes the real relative tensor ring, and averaging a solution with its conjugate gives a real relative solution, since the coordinate entries and prescribed identity are real. These two steps prove the claimed equivalence.
+
+Use the variables $x_j=z_j^L$ and $y_j=z_j^R$. The complex relative ring is the localization of $K[x,y]$ obtained by inverting the nonzero polynomials separately in $x$ and in $y$, by \eqref{eq:field}. Multiplication is the diagonal substitution $y=x$. Put
+\[
+ L=K(x_1,\ldots,x_k),\qquad y_j=x_j(1+h_j),\qquad
+ \OO=L[h_1,\ldots,h_k]_{(h_1,\ldots,h_k)},\qquad \mm=(h_1,\ldots,h_k)\OO.
+\]
+This local ring has residue field $L$ and embeds in $L[[h_1,\ldots,h_k]]$. The relative tensor ring embeds in $\OO$; its denominators have nonzero diagonal residue. Conversely, a solution of the homogeneous evaluation equations over $\OO$ with the required residue gives a solution in the relative tensor ring: write its entries as rational functions of $x,y$, clear all denominators by a common polynomial $b(x,y)\in K[x,y]$ with $b(x,x)\ne0$, and divide the resulting matrix by $b(x,x)$ in the left factor. Homogeneous equations remain zero and the residue is unchanged. Such a denominator exists by the definition of localization, clearing any coefficients rational in $x$ and replacing $h_j$ by $y_j/x_j-1$. This proves the local-ring formulation without assuming that a fraction-field solution has a regular diagonal value.
+
+\subsection{The evaluation columns}
+For multi-indices $a,b\in D$, write $V(x^n)=(x^{an})_{a\in D}$. There is an invertible constant matrix $C\in M_{2k+1}(K)$ such that $v_n=C V(x^n)$, using $r_j(x_j^n+x_j^{-n})/2$ and $r_j(x_j^n-x_j^{-n})/(2i)$ in the $j$th plane. In the variable $W=C^TPC$, the local evaluations are
+\begin{equation}\label{eq:local}
+ \sum_{a,b\in D} W_{ab}c_{ab}(h)=0,\qquad
+ c_{ab}(h)=\bigl(x^{(a+b)n}\textstyle\prod_j(1+h_j)^{b_jn}\bigr)_{n\in S}\in\OO^S.
+\end{equation}
+The natural sphere matrix $J=\operatorname{diag}(-R^2,I_{2k})$ gives the constant target $W^*=C^TJC$, whose only nonzero entries are
+\begin{equation}\label{eq:target}
+ W^*_{00}=-R^2,\qquad W^*_{e_j,-e_j}=W^*_{-e_j,e_j}=r_j^2/2.
+\end{equation}
+Write $G(h)=\sum W^*_{ab}c_{ab}(h)$. Its constant and linear terms vanish, and modulo $\mm^3$,
+\begin{equation}\label{eq:residual}
+ G(h)\equiv\frac{1}{2}(n^2)_{n\in S}\sum_{j=1}^k r_j^2 h_j^2.
+\end{equation}
+This follows by expanding $(1+h_j)^n+(1+h_j)^{-n}-2=n^2h_j^2+O(h_j^3)$, also for negative $n$.
+
+For $q\in D+D$ set $\lambda_q=x^q$ and define $U_q=(\lambda_q^n)_n$ and $T_q=(n\lambda_q^n)_n$. Choose one original column $c_{ab}$ with $a+b=q$ as representative for each group. Its residue is $U_q$. The difference between any two columns in that group has first-order term $T_q\langle b-b',h\rangle$. The possible direction spans $E_q\subset L^k$ are exactly
+\begin{equation}\label{eq:directions}
+\begin{array}{c|c}
+ q&E_q\\\hline
+ 0&L^k\\
+ \pm e_j&L e_j\\
+ \pm 2e_j&0\\
+ \sigma e_i+\tau e_j\ (i<j,\ \sigma,\tau=\pm1)&L(\sigma e_i-\tau e_j).
+\end{array}
+\end{equation}
+For example, the two distinct ordered pairs for a cross sum differ by the indicated direction; at zero, pairs $(0,0),(-e_j,e_j)$ supply all coordinate directions. The sum count \eqref{eq:q} follows from the same table.
+
+\section{A multivariable lifting lemma and its dual}
+Let $H_2=L[h_1,\ldots,h_k]_2$ denote the homogeneous quadratic polynomials in the diagonal variables, and set $M=L^S\otimes_L H_2$. Define the subspace $\mathcal V_S\subset M$ generated by
+\begin{equation}\label{eq:jetspan}
+ U_q f(h)\quad(f\in H_2),\qquad
+ T_q\langle d,h\rangle\ell(h)\quad(d\in E_q,\ \ell\in L[h]_1),
+\end{equation}
+where $q$ ranges over the sumset. This space records the attainable second-order corrections that leave the sphere matrix unchanged at the diagonal.
+
+\begin{lemma}[Sufficient second-order surjectivity]\label{lem:lift}
+If $\mathcal V_S=M$, the local evaluation equations have a solution with residue $W^*$, and $A_S$ is Ramsey (provided $|S|\ge2k+1$).
+\end{lemma}
+\begin{proof}
+Let $I$ be the submodule of $\OO^S$ generated by all columns $c_{ab}$. Inside $\mm^2\OO^S$, consider the submodule $J'$ generated by $\mm^2$ times each representative column, together with $\mm$ times each difference of columns in the same sum group. Each generator belongs to $\mm I$. Its image modulo $\mm^3\OO^S$ is exactly the space \eqref{eq:jetspan}. If that image is all of $\mm^2\OO^S/\mm^3\OO^S$, the quotient $\mm^2\OO^S/J'$ is a finitely generated $\OO$-module equal to its own product by $\mm$. Nakayama's lemma gives $J'=\mm^2\OO^S$. In particular $G\in J'\subset\mm I$ by \eqref{eq:residual}. Hence $-G$ is a combination of the original columns with coefficients in $\mm$, and adding these coefficients to $W^*$ gives an exact solution, not merely a truncated one. Its residue is $W^*$, so that $P=C^{-T}WC^{-1}$ has residue $J$ and the required spatial identity. Apply the descent and Theorem~\ref{thm:input}.
+\end{proof}
+This is where the several-variable argument departs from ordinary divided differences: no direction-specific denominator is inverted at the diagonal. All corrections are constructed in the maximal ideal.
+
+\subsection{Dual polynomial matrices}
+Write $\mathcal L_S=\Span_L\{t^n:n\in S\}\subset L[t,t^{-1}]$, where $t$ is an auxiliary variable unrelated to the diagonal variables. Each linear functional on $M$ is represented by a symmetric matrix $F(t)=(F_{ij}(t))_{i,j=1}^k$ with entries in $\mathcal L_S$. The coefficient of $t^n$ in $F_{ij}$ is its value on the vector supported at index $n$ times the monomial $h_i h_j$ (including $i=j$). The off-diagonal entries are repeated, not divided by two. This convention makes evaluation against $\langle d,h\rangle h_i$ a matrix-vector product with $d$.
+
+\begin{lemma}[Dual conditions]\label{lem:dual}
+The annihilator of $\mathcal V_S$ consists precisely of such symmetric matrices satisfying
+\begin{equation}\label{eq:dual}
+ F(\lambda_q)=0,\qquad F'(\lambda_q)d=0\quad(d\in E_q,\ q\in D+D).
+\end{equation}
+Here $F'$ is the entrywise ordinary derivative. In particular $F(1)=F'(1)=0$. On the second-order residual \eqref{eq:residual} the functional has value
+\begin{equation}\label{eq:pairing}
+ \frac12\sum_{i=1}^k r_i^2 F_{ii}''(1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first family of generators in \eqref{eq:jetspan} pairs with the values $F_{ij}(\lambda_q)$. The second family pairs with $\lambda_q F'(\lambda_q)d$, and $\lambda_q$ is nonzero. The zero group has $E_0=L^k$, so all entries of $F'(1)$ vanish. Finally $\sum_n n^2 [t^n]F_{ii}(t)=F_{ii}''(1)+F_{ii}'(1)$, which proves \eqref{eq:pairing}.
+\end{proof}
+
+\begin{lemma}[Necessary condition from order two]\label{lem:necessary}
+Assume $|S|\ge Q+2k$. If $A_S$ is Ramsey, every matrix satisfying \eqref{eq:dual} has \eqref{eq:pairing} equal to zero.
+\end{lemma}
+\begin{proof}
+Suppose a local solution $W$ exists and write its homogeneous Taylor components through degree two as $W_0,W_1,W_2$. The normalization of $P$ fixes its spatial block at degree zero. At $h=0$, the affine function consisting of its constant entry plus $R^2$ and the sums of the augmented row/column entries vanishes at every point. By full affine span, that function is zero. Consequently $W_0=W^*+A$ with $A$ skew and supported in the $0$th row and column. This uses that $C$ is block diagonal with its constant entry equal to one. Each group sum of $W_0$ is zero.
+
+The degree-one equation has the form
+\[
+ \sum_q U_q\sum_{a+b=q}(W_1)_{ab}
+ +\sum_{b\in D\setminus\{0\}} T_b\, A_{0b}\langle b,h\rangle=0.
+\]
+Indeed $W^*$ has no degree-one residual and only pairs $(0,b),(b,0)$ occur in $A$. The $Q+2k$ columns $U_q$ (all groups) and $T_b$ (the $2k$ nonzero members of $D$) are linearly independent over $L$, by Lemma~\ref{lem:hermite} applied to evaluation and first derivative at those nodes. Comparing each linear coefficient gives $A_{0b}=0$ and $\sum_{a+b=q}(W_1)_{ab}=0$ identically for all $q$.
+
+At order two, the contributions from $W_2$ are $U_q$ times quadratic forms. The contributions from $W_1$ lie in the second family of \eqref{eq:jetspan}: the zero group sums of $W_1$ allow subtracting the representative first-order column term in each group. The only remaining contribution is the sphere residual \eqref{eq:residual}. Thus that residual lies in $\mathcal V_S$ (its negative is canceled), and every functional annihilating this space pairs with it to zero. Apply Lemma~\ref{lem:dual}.
+\end{proof}
+We use Lemma~\ref{lem:lift} for positive results and Lemma~\ref{lem:necessary} for a negative result. They do not assert that vanishing of the pairing for all second-order obstructions is sufficient in all cases; higher-order obstructions may remain when surjectivity fails.
+
+\section{Uniform lower and upper bounds in arbitrary dimension}
+\subsection{All samples through \texorpdfstring{$Q+5$}{Q+5}}
+Suppose first that $2k+1\le |S|\le Q+5$ and normalize the field as above. If $F$ satisfies \eqref{eq:dual}, its entry $F_{ij}$ for $i\ne j$ vanishes at all $Q$ distinct nodes, and its derivative vanishes at $1,x_i,x_i^{-1},x_j,x_j^{-1}$. These are five additional Hermite conditions. All nodes are distinct, and Lemma~\ref{lem:hermite} over $L$ implies $F_{ij}=0$. Now $F$ is diagonal. Its entry $F_{ii}$ vanishes at all $Q$ nodes and its derivative vanishes at $1,x_i,x_i^{-1}$ and at the four nodes $x_i^{\pm1}x_j^{\pm1}$ for any one $j\ne i$, by \eqref{eq:directions}. The total number of conditions is $Q+7$, at least $|S|$. The same lemma forces $F_{ii}=0$. Therefore $\mathcal V_S=M$ by finite-dimensional duality, and Lemma~\ref{lem:lift} proves Ramsey-ness. Smaller samples can be enlarged to size $2k+1$ and handled by heredity. This proves the positive implication of Theorem~\ref{thm:general}.
+
+\subsection{No sample of \texorpdfstring{$Q+4k$}{Q+4k} or more}
+For the upper bound, suppose $m=|S|\ge Q+4k$ and a local solution exists. Lemma~\ref{lem:necessary}'s first-order argument gives $W_0=W^*$ and the zero group sums of $W_1$. Set $h_2=\cdots=h_k=0$ and keep $h_1$; this is a homomorphism of local rings because all denominators have nonzero constant residue. The only groups whose column differences have a nonzero first-order term are
+\[
+ \mathcal A=\{0,\pm e_1\}\cup\{\pm e_1\pm e_j:2\le j\le k\},\qquad |\mathcal A|=4k-1.
+\]
+In the coefficient of $h_1^2$ of the restricted evaluation equation, the first two types of terms span the $Q$ columns $U_q$ and the $4k-1$ columns $T_q$ for $q\in\mathcal A$. The residual term is $(r_1^2/2)(n^2)_{n\in S}$. The augmented matrix with this last column has $Q+4k$ independent columns by Lemma~\ref{lem:hermite}: at the node $1$ this extends its initial segment to order two (since $n^2$ is the second logarithmic derivative). The other nodes have multiplicity one or two. Since $r_1>0$, cancellation is impossible. This proves the negative implication. The inequalities for $g_k,b_k$ follow, using heredity and the infinite orbit.
+
+\section{Two phases: the obstruction at 19 points}
+For the remainder let $k=2$, write $x=x_1,y=x_2$, and set $S=\{0,1,\ldots,18\}$. The $13$ nodes are
+\[
+ \Lambda=\{1,x^{\pm1},y^{\pm1},x^{\pm2},y^{\pm2},x^{\pm1}y^{\pm1}\}.
+\]
+Define
+\[
+ P(t)=\prod_{\lambda\in\Lambda}(t-\lambda),\qquad B(t)=(t-1)P(t).
+\]
+Here $P(t)$ is a scalar polynomial, not the tensor matrix of the imported criterion. Since $S$ is consecutive, $\mathcal L_S$ is the polynomial space of degree at most $18$. Conditions $F(\lambda)=0$ and $F'(1)=0$ are equivalent to $F=B M$, where $M$ is a symmetric $2\times2$ polynomial matrix of degree at most $4$. For $\lambda\ne1$, $B'(\lambda)\ne0$, so the remaining conditions in \eqref{eq:dual} are
+\begin{equation}\label{eq:Mconditions}
+\begin{array}{ll}
+ M(x^{\pm1}) e_1=0,& M(y^{\pm1})e_2=0,\\
+ M((xy)^{\pm1})(e_1-e_2)=0,& M((x/y)^{\pm1})(e_1+e_2)=0.
+\end{array}
+\end{equation}
+There are no derivative conditions at $x^{\pm2},y^{\pm2}$. We construct an explicit nonzero $M$ satisfying these equations.
+
+Put $X=t+t^{-1}$ and
+\[
+ A=x+x^{-1},\quad C=y+y^{-1},\quad D=xy+(xy)^{-1},\quad E=x/y+y/x.
+\]
+The four scalars $A,C,D,E$ are pairwise distinct in $L$. Let $p(X)=(X-A)(X-C)$. Let $u,v$ be the unique polynomials of degree at most two with
+\begin{equation}\label{eq:interpolate}
+\begin{array}{lll}
+ u(A)=0,&u(D)=p(D),&u(E)=-p(E),\\
+ v(C)=0,&v(D)=p(D),&v(E)=-p(E).
+\end{array}
+\end{equation}
+Define the reciprocal matrix
+\begin{equation}\label{eq:obstruction}
+ M(t)=t^2\begin{pmatrix}u(t+t^{-1})&p(t+t^{-1})\\p(t+t^{-1})&v(t+t^{-1})\end{pmatrix}.
+\end{equation}
+Every entry is a polynomial of degree at most four, since $u,p,v$ have degree at most two. At $x^{\pm1}$ the first column is zero, and at $y^{\pm1}$ the second is zero. At $(xy)^{\pm1}$ both columns agree, whereas at $(x/y)^{\pm1}$ they are opposites, by \eqref{eq:interpolate}. This proves \eqref{eq:Mconditions}, and hence $F=B M$ is a functional annihilating $\mathcal V_S$.
+
+Its pairing with the residual is nonzero. Because $B(t)$ has a double root at $1$, $B''(1)=2P'(1)\ne0$. Therefore the pairing is
+\begin{equation}\label{eq:pairing2}
+ P'(1)\bigl(r_1^2 u(2)+r_2^2 v(2)\bigr).
+\end{equation}
+To check the parenthesis is not the zero rational function over $K$, specialize $x=2$, $y=3$. The interpolation nodes become $A=5/2,C=10/3,D=37/6,E=13/6$, and direct interpolation gives
+\begin{equation}\label{eq:spec}
+ u(X)=\frac{(2X-5)(30X+19)}{144},\qquad
+ v(X)=\frac{(3X-10)(30X-53)}{108}.
+\end{equation}
+In particular $u(2)=-79/144$, $v(2)=-7/27$, and the two terms in the parenthesis are strictly negative because the weights are positive. All rational-function denominators used here are nonzero at the specialization (the nodes are distinct). The parenthesis is therefore nonzero in $L$; specialization is a symbolic nonvanishing certificate, not a substitution of the actual unit phases by non-unit phases. Also $P'(1)\ne0$ in $L$. The necessary condition of Lemma~\ref{lem:necessary} applies since $19\ge13+4$, contradicting \eqref{eq:pairing2}. Thus the 19 consecutive points are non-Ramsey. All their proper nonempty subsets are Ramsey by the general lower bound with $Q=13$.
+
+\section{The same size can be Ramsey: every interior deletion}
+We prove a stronger positive statement than the uniform bound. Let $S_j=\{0,1,\ldots,19\}\setminus\{j\}$, where $1\le j\le18$. These samples have $19$ indices, contain $0$, and have gcd one (if $j=1$ use $2$ and $3$; otherwise $1$ occurs). Consequently the same field reduction applies. A functional on this sample, extended by zero at the missing coordinate, is a polynomial matrix of degree at most $19$ whose coefficient of $t^j$ is zero. Its dual conditions \eqref{eq:dual} are exactly those for the full 20-index block, since evaluating a polynomial with a missing monomial is unchanged by the extension by zero.
+
+\begin{lemma}[The full dual space of a 20-index block]\label{lem:fullspace}
+For $S=\{0,1,\ldots,19\}$ the annihilator in Lemma~\ref{lem:dual} is exactly the two-dimensional space
+\[
+ \{(\alpha+\beta t)B(t)M(t):\alpha,\beta\in L\},
+\]
+where $M(t)$ is given by \eqref{eq:obstruction}.
+\end{lemma}
+\begin{proof}
+As before $F=B N$ for a symmetric matrix $N$ with entry degrees at most five. Conditions \eqref{eq:Mconditions} apply to $N$. Its off-diagonal entry must vanish at $x,x^{-1},y,y^{-1}$, so it is divisible by the monic polynomial
+\[
+ M_{12}(t)=(t^2-At+1)(t^2-Ct+1).
+\]
+Thus $N_{12}=(\alpha+\beta t)M_{12}$ for some scalars. The difference $N-(\alpha+\beta t)M$ has off-diagonal zero. By \eqref{eq:Mconditions}, its first diagonal entry vanishes at six distinct nodes $x^{\pm1},(xy)^{\pm1},(x/y)^{\pm1}$; the second at the analogous six nodes with $y^{\pm1}$. Each has degree at most five, hence is zero. Conversely all displayed multiples satisfy the conditions. The two basis matrices are independent because $BM_{12}$ is nonzero.
+\end{proof}
+
+Write $H(t)=B(t)M(t)$ and $H_l=[t^l]H(t)$. If a nonzero dual matrix exists on $S_j$, Lemma~\ref{lem:fullspace} implies a nontrivial relation $\alpha H_j+\beta H_{j-1}=0$. We show these coefficient matrices are independent over $L$ for every interior $j$. It suffices to use the $(1,1)$ and $(1,2)$ entries at the single rational specialization $x=2,y=3$.
+
+Here is a short exact integer certificate. After multiplying by positive constants, the specialized polynomials $H_{11}$ and $H_{12}$ become, respectively, $V(t)$ and $W(t)$ given by
+\begin{align*}
+ B_0(t)={}&(t-1)^2(2t^2-5t+2)(3t^2-10t+3)\\
+ &\cdot(4t^2-17t+4)(9t^2-82t+9)\\
+ &\cdot(6t^2-37t+6)(6t^2-13t+6),\\
+ V(t)={}&B_0(t)(60t^4-112t^3+25t^2-112t+60),\\
+ W(t)={}&B_0(t)(6t^4-35t^3+62t^2-35t+6).
+\end{align*}
+These formulas follow from \eqref{eq:spec} and $M_{12}$ above. Set $V_l=[t^l]V$, $W_l=[t^l]W$ and $\Delta_j=V_jW_{j-1}-W_jV_{j-1}$. Both polynomials are reciprocal of degree $18$, so $\Delta_{19-j}=-\Delta_j$. The first nine determinants, obtained by integer multiplication, are listed in Table~\ref{tab:det}. They are all strictly positive, so no interior determinant vanishes. The accompanying short verification script reproduces these integers by elementary polynomial arithmetic.
+
+\begin{table}[ht]
+\centering
+\caption{Exact nonzero minors at the specialization $x=2,y=3$. Reciprocity gives the other nine with opposite sign.}\label{tab:det}
+\begin{tabular}{rr}
+\toprule
+$j$&$\Delta_j$\\
+\midrule
+1&86345699328\\
+2&50908851350784\\
+3&7066320702940800\\
+4&345445247601316800\\
+5&7082444486138469000\\
+6&66441450467934565821\\
+7&293774841104519394900\\
+8&582848222881519767900\\
+9&351352762975714350942\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each specialized minor is a nonzero rational multiple of the corresponding symbolic minor, and hence each symbolic minor is nonzero. Thus $\alpha=\beta=0$ in every relation $\alpha H_j+\beta H_{j-1}=0$. The annihilator on $S_j$ is zero; by duality $\mathcal V_{S_j}=M$ (here $M$ denotes the ambient quadratic space of Section 3). Lemma~\ref{lem:lift} proves that each sample $S_j$ is Ramsey.
+
+The endpoint deletions are congruent to the 19-index consecutive block and are non-Ramsey. Finally, any index arithmetic progression with step $v\ne0$ is covered by rotating the planes by $z_i^u$ and replacing $z_i$ by $z_i^v$; negative powers also preserve algebraic independence, since a nonzero Laurent polynomial remains nonzero under the substitution. This proves Theorem~\ref{thm:main} and all remaining assertions in Theorem~\ref{thm:general}.
+
+\section{Consequences and explicit examples}
+\begin{corollary}[Explicit spherical configurations]\label{cor:explicit}
+Take $r_1=r_2=1/\sqrt2$ and $z=e^{i}$, $w=e^{i\sqrt2}$. The $19$ points $p_0,\ldots,p_{18}$ lie on the unit sphere in $\R^4$ and are inclusion-minimal non-Ramsey. In contrast, the $19$ points $p_0,\ldots,p_{17},p_{19}$ are Ramsey. Both statements remain true after replacing the unit step by any nonzero integer step and shifting the starting point.
+\end{corollary}
+\begin{proof}
+The Lindemann--Weierstrass theorem implies algebraic independence of $e^{i}$ and $e^{i\sqrt2}$: a nonzero polynomial relation with algebraic coefficients would be a nontrivial linear relation over algebraic numbers among exponentials $e^{i(a+b\sqrt2)}$ of distinct algebraic arguments, which the theorem excludes. The weights are positive algebraic. Apply Theorem~\ref{thm:main}.
+\end{proof}
+\begin{corollary}[Arbitrarily small minimal obstructions and positive samples]
+For any two phases and weights satisfying the hypotheses, every relatively open nonempty patch of the product torus $\{(r_1\cos\theta_1,r_1\sin\theta_1,r_2\cos\theta_2,r_2\sin\theta_2)\}$ contains both a minimal non-Ramsey sample of $19$ orbit points and a Ramsey sample of $19$ orbit points.
+\end{corollary}
+\begin{proof}
+Algebraic independence implies $z^a w^b\ne1$ for every nonzero integer vector $(a,b)$, after clearing negative powers. The orbit is dense in the product torus: the averages of every nonconstant character along $n=0,\ldots,N-1$ tend to zero by the geometric-series formula, which implies equidistribution by density of trigonometric polynomials in continuous functions. Choose a starting index $u$ in the open patch. By continuity, a sufficiently small identity neighborhood in the phase torus has the property that its first $19$ powers, multiplied by the starting phases, stay in the patch. Density gives a nonzero integer $v$ in that neighborhood (indeed there are infinitely many such indices). The $20$ consecutive indices of the progression $u,u+v,\ldots,u+19v$ now lie in the patch. Use the two deletion rules.
+\end{proof}
+
+\paragraph{Asymptotics in ambient dimension.} In even dimension $d=2k$, the general lower and upper bounds give $g_k,b_k=\tfrac12 d^2+O(d)$, with explicit errors in Theorem~\ref{thm:general}. For a single transcendental phase, the earlier ProveIt frequency threshold can range between $4d$ and $d^2+d+2$. The new result is not a monotonicity claim in transcendence degree; changing phase relations changes the orbit family. It shows that fully independent phases still admit quadratically many Ramsey points, but force a much narrower window of possible cardinalities. In dimension four the actual sampling pattern matters, as shown by Theorem~\ref{thm:main}.
+
+\section{Verification, dependencies, and limitations}
+The new proofs use the precise spatial normalization in Theorem~\ref{thm:input}, separable descent, ordinary linear algebra and interpolation, and Nakayama's lemma. The explicit obstruction and interior-deletion certificate are finite polynomial computations. No numerical approximation to the transcendental phases is used. The accompanying \texttt{verify.py} checks the specialization, nine integer minors and their reciprocal counterparts, the direction counts, and several finite second-order ranks over a prime field. Those rank checks are sanity tests, not substitutes for the proofs over rational-function fields. The rank proof for arbitrary integer samples uses the generalized Hermite lemma, not a random specialization. The nine displayed integer minors are the only finite computational identities in the argument for the interior deletions; their defining polynomial products make them independently reproducible without software.
+
+The repository review was targeted rather than exhaustive: I read the root and web indexes, the relevant portions of the statement catalog, the family 172 statement and Lean scope, and the single-phase frequency-threshold paper, including its open problems. The web catalog also includes Anthropic, AxiomMath and Hexagon material; their indexes/catalog were screened for relevance. The additional results from these sources are not needed. The closest known comparison is the catalog's single-phase theorem; the reported circular results and recent Möbius-invariance work do not supply the independent-phase matrix obstruction. A targeted web search for independent-rotation, torus-orbit and trigonometric-moment-curve Ramsey thresholds did not identify this result. This is a provisional novelty assessment, not an exhaustive priority search or peer review.
+
+The main theorem is conditional on the imported classification, as authorized in the task. No Lean kernel check of the new proof is asserted; the imported classification has a documented Lean comparator statement. Neither quantitative ambient dimension bounds for the positive cases nor an explicit finite coloring for the negative cases are derived here. The exact largest Ramsey sample size in the two-phase case ($19$ or $20$), the thresholds for $k\ge3$, the classification of other $19$-index samples, and transcendental weights with possible dependencies on the phases remain open in this note. The proof does not settle any unrelated longstanding Ramsey-number conjecture.
+
+\begin{thebibliography}{9}
+\bibitem{classification} OpenAI, \emph{A classification of finite Euclidean Ramsey configurations}, 23 September 2026, family 172. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned manuscript source}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamsey.lean}{comparator statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md}{Lean scope}.
+\bibitem{frequency} ProveIt, \emph{Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves}, 30 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/ramsey_frequency_threshold/ramsey_frequency_threshold.tex}{LaTeX source} (blob c87fe610155a7cea036d2ae13e215b68ec8c7676).
+\bibitem{helly} ProveIt, \emph{The sharp Helly number of Euclidean Ramsey configurations}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_helly_research}{Research package}.
+\bibitem{jets} ProveIt, \emph{The Higher-Order Obstruction Hierarchy for Euclidean Ramsey Sets}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_jet_hierarchy}{Research package}.
+\bibitem{recognition} ProveIt, \emph{The exact information complexity of Euclidean Ramsey recognition}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_recognition_research}{Research package}.
+\bibitem{strinz} W. Strinz, \emph{The radian nine-gon is Euclidean Ramsey iff $e^{i\theta}$ is algebraic}, 18 October 2026, \href{https://aixiv.online/abs/2610.01909}{aiXiv:2610.01909}; and \href{https://github.com/wstrinz/mobius-ramsey}{M\"obius-invariance formalization}.
+\bibitem{palvolgyi} D. P\'alv\"olgyi, \emph{A cyclic non-Ramsey heptagon}, 20 September 2026, \href{https://arxiv.org/abs/2609.23327}{arXiv:2609.23327}.
+\end{thebibliography}
+\end{document}

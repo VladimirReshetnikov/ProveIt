@@ -1,0 +1,354 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{19384D}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={The correction factor in many-color Ramsey multiplicity},pdfauthor={Research note}]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Ramsey multiplicity and simplex removal}\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Lr}{\mathcal L}
+\newcommand{\Mr}{\mathcal M}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\one}{\mathbf 1}
+\title{\color{ink}\bfseries The correction factor in many-color Ramsey multiplicity\\[4pt]\large An extraction theorem, the Ruzsa--Szemer\'edi problem,\\ and quantitative simplex removal}
+\author{Research note}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the $r$-uniform $r$-force $T_r$ ($r\ge3$), write $c_q(T_r)$ for the limiting minimum monochromatic density in $q$ colors. The recent ProveIt multiplicity theorem gives $c_q(T_r)=q^{-r+o(1)}$ and a divergent correction $q^r c_q(T_r)$. We prove a quantitative converse to the construction from diamond-free graphs: a coloring with correction $L$ yields an $r$-partite hypergraph on $\Theta_r(q/L)$ vertices per part whose $(r-1)$-faces lie in unique edges and whose shadow has no additional simplices, with normalized density $\Omega_r(1/L)$. An analogous extraction works from any one-color host. Consequently, for every fixed $0<\beta\le1$, a stretched-logarithmic lower bound $q^rc_q(T_r)\ge\exp(\Omega((\log q)^\beta))$ is equivalent to the corresponding one-color bound and to $\D_r(n)\le\exp(-\Omega((\log n)^\beta))$ for the associated simplex extremal problem. For $r=3$ this is also equivalent to a quasipolynomial triangle-removal bound with exponent $1/\beta$. A second application of OpenAI family 159 proves a stretched-logarithmic obstruction for every cyclic affine-linear progression template, even with nonzero progression counts. The general triangle-removal question is not settled here. The reverse extraction and equivalence involving multiplicities are the principal candidate new results; the triangle-removal comparison adapts Fox--Zhao's prior method. All new assertions have written proofs and exact finite checks accompany the note.
+\end{abstract}
+
+\section{Problems, definitions and principal results}
+Throughout, $r\ge3$ is fixed and all logarithms are natural. Let $T_r$ have vertices $x_1,\ldots,x_r,y_1,\ldots,y_r$ and edges
+\[
+ e_i=\{x_1,\ldots,x_{i-1},y_i,x_{i+1},\ldots,x_r\},\qquad 1\le i\le r.
+\]
+For $r=3$ this is the six-vertex triforce. A simple $r$-uniform hypergraph $G$ on $N$ vertices has ordered-edge density $p(G)=r!|E(G)|/N^r$ and homomorphism density $t(T_r,G)=\operatorname{hom}(T_r,G)/N^{2r}$. Homomorphisms may identify vertices, but every edge maps to an edge of size $r$.
+
+For $q\ge2$, let $c_q(T_r)$ be the limit as $N\to\infty$ of the minimum fraction of labeled injective maps of $T_r$ into $K_N^{(r)}$ for which all its edges have the same color. Restriction to a random $N$-subset of a larger coloring proves monotonicity of the minima, hence the limit exists. Put
+\[
+ g_r(p)=\inf_{G:\,p(G)\ge p} t(T_r,G)\quad(0<p<1),\qquad
+ \Lr_r(q)=q^r c_q(T_r),\quad \Mr_r(p)=g_r(p)/p^{r+1}.
+\]
+The infimum is over all nonempty finite simple hosts; for every $p<1$ there is such a host. ProveIt~\cite{proveit} and Fox--Sah--Sawhney--Stoner--Zhao~\cite{fsssz} give, respectively, $\Lr_r(q)=q^{o(1)}\to\infty$ and $\Mr_r(p)=p^{-o(1)}\to\infty$. The same paper~\cite{proveit} gives $\Lr_3(q)\le\exp(O(\sqrt{\log q}))$. Our aim is to control the missing correction rather than reprove the exponent.
+
+\begin{definition}[Clean simplex hypergraph]\label{def:clean}
+An $r$-partite $r$-graph $H\subseteq V_1\times\cdots\times V_r$ is \emph{clean} if (i) each $(r-1)$-face extends to at most one edge, and (ii) whenever all $r$ faces of an $r$-tuple (one vertex from each part) extend to edges, the tuple itself is an edge. Let
+\[
+ \D_r(m)=\frac{1}{m^{r-1}}\max\{|H|: H\subseteq[m]^r\text{ is clean}\}.
+\]
+\end{definition}
+Thus $m^{2-r}\le\D_r(m)\le1$: the lower bound uses the $m$ diagonal edges and the upper bound follows by counting the faces missing any given part. For $r=3$, the graph whose edges are the pairs of a triple in $H$ has exactly $|H|$ triangles, every edge in a unique triangle. Conversely every tripartite graph with each edge in exactly one triangle gives a clean $H$. General (not necessarily tripartite) diamond-free graphs can be converted by a random three-part partition, retaining a $2/9$ fraction of their triangles in expectation and padding each part to the original graph order. The two extremal densities agree up to constants and constant changes of scale.
+
+\begin{theorem}[Quantitative extraction from multiplicity]\label{thm:extract}
+For each $r\ge3$ there are constants $a_r,b_r>0$ with the following properties. Define $L=\max(1,\Lr_r(q))$ and $M=\max(1,\Mr_r(p))$.
+\begin{align}
+ \D_r(\lfloor a_r q/L\rfloor)&\ge b_r/L
+     &&\text{if }a_r q/L\ge2,\label{eq:extract-color}\\
+ \D_r(\lfloor a_r/(pM)\rfloor)&\ge b_r/M
+     &&\text{if }a_r/(pM)\ge2.\label{eq:extract-host}
+\end{align}
+Conversely, put $D=\D_r(m)$ and $u_r=r!/r^r$. For every $m\ge1$,
+\begin{equation}\label{eq:host-upper}
+ p_m=u_r D/m,\qquad \Mr_r(p_m)\le C_r D^{-r}.
+\end{equation}
+For all sufficiently large $m$ (uniformly in $D$), there is an explicitly specified integer
+\begin{equation}\label{eq:q-upper}
+ q_m=\left\lceil K_r\frac mD\log\left(2\frac mD\right)\right\rceil,
+ \qquad \Lr_r(q_m)\le C_r D^{-r}\left(\log\left(2\frac mD\right)\right)^{r+1}.
+\end{equation}
+Constants depend only on $r$.
+\end{theorem}
+
+\begin{theorem}[Equivalence of stretched-logarithmic corrections]\label{thm:equiv}
+Fix $r\ge3$ and $0<\beta\le1$. The following three statements are equivalent, allowing different positive constants in each:
+\begin{enumerate}
+ \item $\D_r(m)\le C\exp(-a(\log m)^\beta)$ for all sufficiently large $m$;
+ \item $\Lr_r(q)\ge c\exp(b(\log q)^\beta)$ for all sufficiently large $q$;
+ \item $\Mr_r(p)\ge c'\exp(b'(\log(1/p))^\beta)$ for all sufficiently small $p>0$.
+\end{enumerate}
+When $r=3$, these are also equivalent to the following fourth statement: there is a constant $A>0$ such that every finite simple graph on $n$ vertices requiring at least $\varepsilon n^2$ edge deletions to become triangle-free has at least
+\begin{equation}\label{eq:TRL}
+ n^3\exp\bigl(-A(\log(2/\varepsilon))^{1/\beta}\bigr)
+\end{equation}
+triangles, for all sufficiently small $\varepsilon>0$.
+\end{theorem}
+
+The fourth statement is a particular quasipolynomial triangle-removal bound. In particular, the existence of \emph{some} positive stretched-logarithmic exponent in the triforce Ramsey correction is equivalent to a quasipolynomial triangle-removal lemma. The first implication in Theorem~\ref{thm:extract} is a finite extraction, not an application of a removal lemma. The dependence on the correction $L$ is polynomial. For example, if a sequence of colorings had $\Lr_3(q)=(\log q)^{O(1)}$, it would produce diamond-free graphs with normalized edge density $(\log q)^{-O(1)}$ at order $q^{1-o(1)}$, ruling out every fixed positive stretched-logarithmic exponent in triangle removal.
+
+\section{A sampling and alteration theorem}
+This section proves the key reverse step. We first work on a product of $r$ finite probability spaces, each uniform; equal sizes are not essential. For a partite hypergraph $H$ write $f=\one_H$, and for each $i$ define
+\[
+ d_i(x_{-i})=\E_{x_i} f(x_1,\ldots,x_r),\qquad p=\E_x f(x),\qquad
+ t=\E_x\prod_{i=1}^r d_i(x_{-i}).
+\]
+Here $x_{-i}$ omits coordinate $i$. The quantity $t$ is the part-preserving $T_r$ density: condition on the core $x$ and independently sample $y_i$ in each part. The formulas also hold for an ordinary symmetric $r$-graph by taking each part to be a separate copy of its vertex set and $f$ to be its ordered-edge indicator. With this choice $p=p(G)$ and $t=t(T_r,G)$ exactly.
+
+\begin{lemma}[Face pruning and the second moment]\label{lem:prune}
+If $p>0$, there is a subhypergraph $H'\subseteq H$ of density at least $p/2$ such that every positive face degree of $H'$ is at least $p/(2r)$. With $d_i'$ its normalized face degrees,
+\begin{equation}\label{eq:moments}
+ t\ge \frac{p^{r+1}}{2(2r)^r},\qquad
+ \E_{x_{-i}}(d_i')^2\le (2r/p)^{r-1}t \quad(1\le i\le r).
+\end{equation}
+\end{lemma}
+\begin{proof}
+While some face has positive normalized degree less than $p/(2r)$, delete all its extensions. A face can be processed at most once. For each of the $r$ types of face, the normalized mass removed is at most $p/(2r)$, as the faces of that type partition the product space into fibers. Hence at least half the density remains. Monotonicity gives $t\ge \E_x\prod_i d_i'$. On an edge of $H'$ all $d_i'$ are positive, so the latter expectation is at least $(p/2)(p/(2r))^r$. Moreover for a particular $i$,
+\[
+ t\ge\E_x f'(x)\prod_{j=1}^r d_j'(x_{-j})
+ \ge (p/(2r))^{r-1}\E_x f'(x)d_i'(x_{-i})
+ = (p/(2r))^{r-1}\E_{x_{-i}}(d_i')^2.
+\]
+All bounds apply to partite and symmetric hosts via the preceding identification.
+\end{proof}
+
+\begin{lemma}[Finite clean extraction]\label{lem:sampling}
+Put $\ell=\max(1,t/p^{r+1})$ and $\kappa=1/(16r(2r)^{r-1})$. For every integer $m\ge1$ such that
+\[
+ m\le \frac{\kappa}{p\ell},
+\]
+there is a clean $r$-partite $r$-graph on $m$ vertices per part with at least $p m^r/4$ edges. In particular $\D_r(m)\ge pm/4$.
+\end{lemma}
+\begin{proof}
+Use $H'$ from Lemma~\ref{lem:prune}. In each part sample $m$ labels uniformly and independently with replacement, using distinct new vertices for the sampled positions, even when their labels agree. The sampled hypergraph $J$ contains a tuple of positions if their labels form an edge of $H'$. Its expected edge count is at least $pm^r/2$.
+
+There are two sorts of configurations to delete.
+\begin{enumerate}
+\item Two distinct edges sharing an $(r-1)$-face. For a fixed type $i$, there are $m^{r-1}\binom m2$ candidate pairs, each present with probability $\E(d_i')^2$, since the two labels at the missing coordinate are independently sampled. Thus the expected number $B_1$ of these pairs satisfies
+\[
+ \E B_1\le \tfrac r2(2r)^{r-1}p^2\ell\,m^{r+1}
+ \le \tfrac1{32}pm^r.
+\]
+Here we substituted the second inequality of \eqref{eq:moments} and the upper bound on $m$.
+\item A part-preserving $T_r$ with $x_i\ne y_i$ as sampled positions for every $i$. The $2r$ labels are independent before the edge tests. There are at most $m^{2r}$ candidate maps, each with probability $t(T_r,H')\le t$. Their expected count $B_2$ satisfies
+\[
+ \E B_2\le t m^{2r}\le p^{r+1}\ell m^{2r}
+ \le \kappa^r \ell^{1-r}pm^r\le \tfrac1{32}pm^r.
+\]
+\end{enumerate}
+Delete one edge from each surviving bad configuration in a list of all original bad configurations. Deletion creates no bad configuration. At most $B_1+B_2$ edges have been deleted. The expected number of remaining edges is at least $(1/2-1/32-1/32)pm^r>pm^r/4$, so some realization has the asserted size.
+
+It remains to show cleanliness. There is now at most one extension of every face. If a core $r$-tuple has all its faces in the shadow but is not an edge, each unique extension differs from the core at the missing coordinate. The extensions are distinct edges, because two different faces of the core together determine all its vertices. These $r$ extensions give exactly a $T_r$ counted in the second sort of bad configuration. This is impossible. Conversely a core that is an edge has all faces present. Both defining conditions of cleanliness hold.
+\end{proof}
+
+\paragraph{Why the second-moment bound matters.}
+The obvious estimate $\E d_i^2\le p$ allows only sampling on a constant scale when $p$ is small. After pruning, the triforce bound gives $\E(d_i')^2\ll_r p^2\ell$. This controls overlapping pairs at the desired scale $1/(p\ell)$. The nondegenerate $T_r$ count then controls additional shadow simplices. Both sorts of bad configurations must be removed; deleting only nondegenerate $T_r$'s would not imply face uniqueness.
+
+\section{Passage from one color to many colors}
+Let $\gamma_r=1/(2(2r)^r)$. By Lemma~\ref{lem:prune}, for every host of positive density,
+\begin{equation}\label{eq:lowerbase}
+ t\ge \gamma_r p^{r+1},\qquad
+ p\max(1,t/p^{r+1})\le \gamma_r^{-1}t/p^r.
+\end{equation}
+This also proves $g_r(p)\ge\gamma_r p^{r+1}>0$.
+
+\begin{proof}[Proof of \eqref{eq:extract-host}]
+By the definition of the infimum, choose a finite host of density $p'\ge p$ and density $t\le2g_r(p)$. Then \eqref{eq:lowerbase} implies
+\[
+ p'\max(1,t/(p')^{r+1})\le 2\gamma_r^{-1}pM.
+\]
+Choose $a_r\le\kappa\gamma_r/2$, and put $m=\lfloor a_r/(pM)\rfloor$. Lemma~\ref{lem:sampling} applies at this scale. If $a_r/(pM)\ge2$ then $m\ge a_r/(2pM)$, so $\D_r(m)\ge p'm/4\ge a_r/(8M)$.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:extract-color}]
+Fix $q$, and take a large finite complete $r$-graph colored with $q$ colors. Write $p_i,t_i$ for the ordered edge and $T_r$ homomorphism densities of color $i$; put $T=\sum_i t_i$. The sum $\sum_i p_i=(N)_r/N^r\to1$. The difference between $T$ and the injective monochromatic fraction is at most $\binom{2r}2/N$, by sampling the $2r$ vertices with replacement and conditioning on distinctness. Hence, by taking a minimum coloring for sufficiently large $N$, we have
+\[
+ \sum_i p_i\ge3/4,\qquad T\le2Lq^{-r}.
+\]
+Colors with $p_i<1/(4q)$ have total density at most $1/4$. Among the remaining colors, whose total density is at least $1/2$, at least one satisfies $t_i/p_i\le2T$ by the density-weighted average. In particular
+\[
+ p_i\ge1/(4q),\qquad
+ p_i\max(1,t_i/p_i^{r+1})\le \gamma_r^{-1}\frac{2T}{p_i^{r-1}}
+ \le \gamma_r^{-1}4^r\frac Lq.
+\]
+Choose a common $a_r\le\kappa\gamma_r/4^r$ (also sufficient in the preceding proof). Lemma~\ref{lem:sampling} applies to color $i$ with $m=\lfloor a_r q/L\rfloor$. If $a_r q/L\ge2$, it yields $\D_r(m)\ge p_i m/4\ge a_r/(32L)$. Taking $b_r=a_r/32$ works in both assertions.
+\end{proof}
+
+The argument chooses a color by its density-weighted cost, not its absolute number of copies. It allows an arbitrarily unbalanced palette. Also \eqref{eq:lowerbase} and Jensen yield $\Lr_r(q)\ge\gamma_r$ on passage to the limit.
+
+\section{The forward construction and equivalence}
+\begin{lemma}[Exact density of a clean host]\label{lem:sym}
+Let $H\subseteq[m]^r$ be clean, with $D=|H|/m^{r-1}>0$. Regarding the disjoint union of its $r$ parts as an ordinary $r$-uniform hypergraph $G$, one has
+\begin{equation}\label{eq:sym}
+ p(G)=u_r D/m,\qquad t(T_r,G)=v_r D/m^{r+1},\qquad
+ u_r=r!/r^r,\quad v_r=r!/r^{2r}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each type of face the degree is $0$ or $1/m$. By cleanliness, all $r$ degrees are positive precisely on an edge. Hence the partite density is $(|H|/m^r)m^{-r}=D/m^{r+1}$. For the ordinary homomorphism density, each pair of core vertices occurs together in some edge of $T_r$ (as $r\ge3$). They must therefore map to distinct parts, and the leaf $y_i$ must map to the same part as $x_i$. There are $r!$ assignments of the core parts, each having probability $r^{-2r}$ for core and leaf assignments, and each yields the same partite density by relabeling. The edge-density factor follows from the analogous $r!$ assignments of the $r$ edge vertices.
+\end{proof}
+
+For an arbitrary host of edge density $p$ and pattern density $t$, the following useful covering inequality is already implicit in ProveIt~\cite[Sec.~\textit{Explicit exponents for expanded simplices}]{proveit}:
+\begin{equation}\label{eq:cover}
+ c_q(T_r)\le q t+r(1-p)^q\le q t+r e^{-qp}.
+\end{equation}
+To see this, give every vertex $q$ independent labels in the host. An edge is eligible for color $i$ when its labels in that coordinate form a host edge. Color every edge by some eligible color, if one exists, and arbitrarily otherwise. A fixed injective pattern has an ineligible edge with probability at most $r(1-p)^q$. Here ``ineligible'' means no color is eligible. If it has no such edge and is monochromatic in color $i$, coordinate $i$ maps the entire pattern into the host. The union bound over $q$ colors gives \eqref{eq:cover}, uniformly at every finite order. No independence between intersecting edges is used.
+
+\begin{proof}[Proof of the converse estimates in Theorem~\ref{thm:extract}]
+Take an extremal clean $H$ at size $m$. Lemma~\ref{lem:sym} gives
+\[
+ \Mr_r(p_m)\le v_r u_r^{-(r+1)}D^{-r},
+\]
+which is \eqref{eq:host-upper}. Put $X=m/D$ and $q_m=\lceil K_r X\log(2X)\rceil$. Choose $K_r$ sufficiently large that $K_ru_r\ge 2(r+2)$. For large $X$ one has $\log q_m\le 2\log(2X)$, hence $q_mp_m\ge(r+2)\log q_m$. By \eqref{eq:cover},
+\[
+ \Lr_r(q_m)\le q_m^{r+1} v_r D/m^{r+1}+r q_m^{-2}
+ \le C_rD^{-r}(\log(2X))^{r+1}.
+\]
+Since $D\le1$ and $D\ge m^{2-r}$, one has $m\le X\le m^{r-1}$ and thus the logarithmic scales are comparable. This completes Theorem~\ref{thm:extract}.
+\end{proof}
+
+\begin{proof}[Proof of the first three equivalences in Theorem~\ref{thm:equiv}]
+Assume statement 1. For $L=\max(1,\Lr_r(q))$, if $L\ge q^{1/2}$, the asserted lower bound is immediate for $0<\beta\le1$, with a suitably small constant in the exponent. Otherwise $m=\lfloor a_r q/L\rfloor\ge (a_r/2)q^{1/2}$ for large $q$. Combining \eqref{eq:extract-color} with statement 1 gives
+\[
+ L\ge (b_r/C)\exp\bigl(a(\log m)^\beta\bigr)
+ \ge c\exp\bigl(b(\log q)^\beta\bigr).
+\]
+For large $q$ this tends to infinity, so $L=\Lr_r(q)$. The proof of statement 3 is identical with $q$ replaced by $1/p$ and $L$ by $M$, using \eqref{eq:extract-host}.
+
+Assume statement 2. Apply it at $q_m$ in \eqref{eq:q-upper}; since $\log q_m\ge\log m$ and $\log(2X)=O_r(\log m)$, we get
+\[
+ c\exp(b(\log m)^\beta)
+ \le C_r D^{-r}(\log m)^{r+1}.
+\]
+Rearranging and absorbing the polylogarithmic factor into the exponential (because $\log\log m=o((\log m)^\beta)$ for $\beta>0$) proves statement 1. If statement 3 holds, apply it at $p_m$ in \eqref{eq:host-upper}, with $\log(1/p_m)\ge\log m$, and no polylogarithmic loss is needed. This proves the equivalence.
+\end{proof}
+
+\section{Triangle removal: preserving the stretched-log exponent}
+We include a self-contained quantitative comparison for $r=3$. This section adapts the dyadic pruning and vertex-sampling method of Fox and Zhao~\cite[Sec.~3, Lemmas 3.1--3.2]{foxzhao}. Their paper compares the diamond-free and removal functions. Our claim of novelty is the link from those functions to the Ramsey correction, not the underlying graph removal machinery.
+
+\begin{proposition}\label{prop:triangle}
+For each fixed $0<\beta\le1$, the bound $\D_3(m)\le C\exp(-a(\log m)^\beta)$ for large $m$ holds if and only if \eqref{eq:TRL} holds with some constant $A$.
+\end{proposition}
+\begin{proof}
+First suppose \eqref{eq:TRL}. From a clean tripartite hypergraph with $D=\D_3(m)$, form the pair-shadow graph on $3m$ vertices. It contains exactly $Dm^2$ triangles, edge-disjoint. The minimum number of edge deletions to destroy them is exactly $Dm^2$ (one per triangle, and there are no others). Apply \eqref{eq:TRL} with $\varepsilon=\min(D/9,\varepsilon_0)$, where $\varepsilon_0$ is a fixed small value in the stated range. Then
+\[
+ \frac{D}{27m}\ge \exp\bigl(-A(\log(2/\varepsilon))^{1/\beta}\bigr).
+\]
+For large $m$ this forces $D/9<\varepsilon_0$, since $D\le1$. Taking logarithms now gives $\log m\le A(\log(18/D))^{1/\beta}$, which yields the desired bound on $D$.
+
+Conversely assume the bound on $\D_3$. Let $G$ be a graph on $n$ vertices requiring at least $\varepsilon n^2$ deletions to make it triangle-free, and let $T_0=\delta n^3>0$ be its initial triangle count. Take $0<\varepsilon\le1/10$ and set $B=16$. At any stage with $T>0$ triangles, let $j\ge0$ be the unique integer with $T_0 2^{-j-1}<T\le T_0 2^{-j}$. If some edge belongs to more than
+\[
+ B(j+1)^2 T/(\varepsilon n^2)
+\]
+triangles, delete it; otherwise stop. Throughout stage $j$ each deletion destroys more than $B(j+1)^2T_0 2^{-j-1}/(\varepsilon n^2)$ triangles. The total number destroyed in that stage, including the deletion that might jump over later stages, is at most $T_0 2^{-j}$. Thus the number of deletions in stage $j$ is at most $2\varepsilon n^2/(B(j+1)^2)$. Summing over $j$ gives strictly less than $\varepsilon n^2$ deletions. Since $G$ is $\varepsilon$-far, the finite process stops with a positive number $\alpha n^3$ of triangles, with
+\begin{equation}\label{eq:pruned}
+ \alpha\le\delta 2^{-j},\qquad \text{every edge triangle degree}\le b n,
+ \qquad b=B(j+1)^2\alpha/\varepsilon.
+\end{equation}
+If $b\ge1/100$, then $\delta\ge \varepsilon 2^j/(100B(j+1)^2)$. The quantity $(j+1)^2/2^j$ is bounded independently of $j$, giving $\log(1/\delta)\le O(\log(2/\varepsilon))$, more than sufficient.
+
+Suppose $b<1/100$. Since there is a triangle, $bn\ge1$. Set $N=\lfloor1/(9b)\rfloor$, so $11\le N\le n$ and $N\ge1/(18b)$. Sample a uniformly random $N$-subset of vertices of the remaining graph. A fixed triangle belongs to the sample with probability $(N)_3/(n)_3\ge (N/n)^3/2$. Given that it is included, the probability that another triangle sharing one of its edges is included is at most $3bn(N-3)/(n-3)\le3bN\le1/3$ by a union bound over extra vertices. Call a triangle good if it is included and no other triangle in the sampled graph shares any of its edges. In expectation there are at least $\alpha N^3/3$ good triangles. Some sample has at least this many. Their union of edges is diamond-free: any triangle containing an edge of a good triangle would already be a triangle in the sampled graph, hence must be that good triangle.
+
+Independently partition its vertices into three parts by uniform random labels. Each good triangle survives as a transversal with probability $2/9$. Keep only the edges of transversal good triangles and pad each part to $N$ vertices. The result gives
+\[
+ \D_3(N)\ge (2/27)\alpha N\ge c_0\varepsilon/(j+1)^2
+\]
+for an absolute $c_0>0$. Enlarging the constant $C$ in the assumed bound to include all $N\ge2$, it follows that
+\begin{equation}\label{eq:logN}
+ \log N\le C_1\bigl(\log(C_2/\varepsilon)+2\log(j+1)\bigr)^{1/\beta}.
+\end{equation}
+On the other hand, by \eqref{eq:pruned},
+\[
+ N\ge\frac{\varepsilon}{18B(j+1)^2\alpha}
+ \ge \frac{\varepsilon 2^j}{18B(j+1)^2\delta}.
+\]
+Put $h=1/\beta\ge1$, $z=\log(C_3/\varepsilon)\ge1$, with $C_3$ an adequate fixed constant. Rearranging this last estimate and \eqref{eq:logN} yields
+\[
+ \log(1/\delta)\le C_1(z+2\log(j+1))^h+z+2\log(j+1)-j\log2.
+\]
+Using $(u+v)^h\le2^{h-1}(u^h+v^h)$ for $u,v\ge0$, the terms depending on $j$ are bounded above by a constant: any fixed power of $\log(j+1)$ is $o(j)$. Consequently $\log(1/\delta)\le A(\log(2/\varepsilon))^h$ after adjusting constants. This proves \eqref{eq:TRL} and the proposition.
+\end{proof}
+
+Combining Proposition~\ref{prop:triangle} with the preceding three-way equivalence completes Theorem~\ref{thm:equiv}. No quantitative removal theorem is assumed in the implication from the Ramsey correction to triangle removal.
+
+\section{Affine progression templates and the catalog's arithmetic input}
+We now use the quantitative arithmetic progression theorem in the repository's \texttt{web/} directory. This section gives a genuine application for every fixed $r$, not just $r=3$.
+
+\begin{theorem}[Imported input, OpenAI family 159~\cite{openai159}]
+For each fixed integer $r\ge3$ there are $C_r,c_r,\eta_r>0$ such that the largest nonconstant-$r$-term-progression-free subset of $[N]$ has size at most $C_rN\exp(-c_r(\log N)^{\eta_r})$ for $N\ge2$.
+\end{theorem}
+We take this statement as true under the research premise. The repository's Lean scope page~\cite{lean159} records the reciprocal-sum consequence as the selected formal theorem, not the quantitative bound. The latter is used here at manuscript level. Set $\beta_r=\min(\eta_r,1/2)>0$.
+
+\begin{definition}[Affine progression template]
+Let $m\ge2$, $A\subseteq\Z/m\Z$ be nonempty, $\rho=|A|/m$, and take $r$ disjoint copies of $\Z/m\Z$. Define $H_A\subseteq(\Z/m\Z)^r$ by
+\begin{equation}\label{eq:affine}
+ S(x):=\sum_{i=1}^r x_i=0,\qquad B(x):=\sum_{i=1}^r (i-1)x_i\in A.
+\end{equation}
+Write $P_r(A)$ for the number of pairs $(a,d)\in(\Z/m\Z)^2$ with $a,a+d,\ldots,a+(r-1)d\in A$, including $d=0$ and allowing repeated terms when the group has torsion.
+\end{definition}
+\begin{theorem}[Exact template law and quantitative barrier]\label{thm:affine}
+For every such $A$, the partite edge density and $T_r$ density of $H_A$ are
+\begin{equation}\label{eq:affine-dens}
+ p_{\rm part}=\rho/m,\qquad t_{\rm part}=P_r(A)/m^{r+2}.
+\end{equation}
+Moreover $H_A$ is clean exactly when $A$ has no modular progression with nonzero difference. In that case $D=\rho$. For the ordinary symmetric host $G_A$ on its $rm$ vertices, put $p_A=p(G_A)$. Assuming the imported quantitative input, there are $c,C>0$ depending only on $r$ and that input such that, for all large $m$ and all nonempty $A$,
+\begin{equation}\label{eq:arithmetic-barrier}
+ \frac{t(T_r,G_A)}{p_A^{r+1}}\ge C\exp\bigl(c(\log(1/p_A))^{\beta_r}\bigr).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The map $x\mapsto (S(x),B(x))$ is onto with every fiber of size $m^{r-2}$, even for composite $m$: after fixing $x_3,\ldots,x_r$, the two linear equations determine $x_2$ and then $x_1$ uniquely. Thus $|H_A|=m^{r-2}|A|$ and $p_{\rm part}=\rho/m$.
+
+An $(r-1)$-face missing coordinate $i$ has at most one extension, namely the point obtained by replacing $x_i$ by $x_i-S(x)$. This extension exists if and only if $B(x)-(i-1)S(x)\in A$. Hence the product of face degrees is $m^{-r}$ on precisely those $x$ for which all $B(x)-(i-1)S(x)$ lie in $A$. Surjectivity with equal fibers gives the second formula of \eqref{eq:affine-dens}. The shadow has no additional simplices exactly when all such cores have $S=0$, equivalently $P_r(A)=|A|$. This is the stated modular progression-free condition.
+
+The part assignments in Lemma~\ref{lem:sym} apply to all partite hosts, whether or not clean. In particular $p_A=u_r\rho/m$ and
+\begin{equation}\label{eq:exact-ratio}
+ \frac{t(T_r,G_A)}{p_A^{r+1}}=
+ \frac{v_r}{u_r^{r+1}}\frac{P_r(A)}{m\rho^{r+1}}.
+\end{equation}
+The degenerate progressions give the lower bound $\rho^{-r}$ for the last ratio (without the constant factor).
+
+For the other bound, let $R_r(M)$ denote the interval extremal function from the imported theorem. A useful Varnavides argument, also in ProveIt's sparse Szemer\'edi note~\cite{sparsesz}, is that if $A\subseteq[m]$, $|A|=\rho m$, $2\le M\le m$, and $R_r(M)/M\le\rho/8$, then the number of ordinary positive-step $r$-term progressions in $A$ is at least $\rho m^2/(16M^2)$. Indeed choose a prime $P$ with $2m<P<4m$ by Bertrand's postulate. Among all maps $j\mapsto u+vj$ of $[M]$ into $\mathbb F_P$ with $v\ne0$, the average proportion landing in $A$ is $|A|/P\ge\rho/4$. At least a $\rho/8$ fraction therefore have more than $R_r(M)$ hits. Each such map contains an image of a nonconstant progression; if all its terms lie in $[m]$, their ordinary successive differences agree since they are congruent modulo $P>2m$. A fixed ordinary progression can arise from at most $2M^2$ maps: specify the starting index, positive step and orientation of the preimage, which determine $u,v$. Counting gives the bound. Viewing a modular set $A$ in its interval representatives, all such ordinary progressions also count in $P_r(A)$.
+
+Take $M=\lfloor m^{1/4}\rfloor$. By the imported theorem, $R_r(M)/M\le C_r e^{-c_r(\log M)^{\beta_r}}$ after weakening the exponent if necessary. If $\rho<8C_re^{-c_r(\log M)^{\beta_r}}$, then $P_r(A)/(m\rho^{r+1})\ge\rho^{-r}\ge C'e^{c'(\log m)^{\beta_r}}$. Otherwise the preceding Varnavides bound gives
+\[
+ \frac{P_r(A)}{m\rho^{r+1}}\ge \frac{m}{16M^2}\rho^{-r}\ge \frac{\sqrt m}{16}.
+\]
+In both cases the same stretched-logarithmic lower bound holds. Finally $\rho\ge1/m$, so $\log(1/p_A)\le 2\log m+\log(1/u_r)$. Substitute into \eqref{eq:exact-ratio} to get \eqref{eq:arithmetic-barrier}.
+\end{proof}
+
+Theorem~\ref{thm:affine} is a barrier for a specified, natural family of hosts, including non-clean ones. It does \emph{not} imply the general triangle-removal bound: the clean hypergraphs extracted in Lemma~\ref{lem:sampling} need not be cyclic or arise from linear forms.
+
+\begin{corollary}[Uniform upper correction, all $r$]\label{cor:upper}
+For every fixed $r\ge3$ there is $B_r$ such that for all sufficiently large $q$,
+\[
+ \Lr_r(q)\le\exp(B_r\sqrt{\log q}).
+\]
+This conclusion needs no new AI theorem.
+\end{corollary}
+\begin{proof}
+The classical Behrend construction supplies a $3$-AP-free subset of $[\lfloor m/2\rfloor]$ of density in $[m]$ at least $e^{-B\sqrt{\log m}}$ for large $m$. For completeness, choose $h=\lfloor\sqrt{\log(m/2)}\rfloor$, $b=\lfloor (m/2)^{1/h}/2\rfloor$, encode $h$-tuples in $\{0,\ldots,b-1\}^h$ in base $2b$, and keep a largest squared-norm level. It has at least $b^h/(h(b-1)^2+1)$ vectors. A three-term progression gives a coordinatewise midpoint by absence of carries, impossible among distinct vectors of equal norm. Translation into the interval and the displayed choices give the claimed density. Representatives lying in a half-interval have successive differences in an interval of length less than $m$, so a modular progression with all terms there must be an ordinary progression, possibly reversed. Thus this set is free of nonzero-difference modular $r$-term progressions for every $r\ge3$.
+
+Theorem~\ref{thm:affine} therefore gives a clean $H_A$ with $D\ge e^{-B\sqrt{\log m}}$. Choose $m=\lfloor q\exp(-K\sqrt{\log q})\rfloor$ with a fixed $K>B+1$. For all sufficiently large $q$, Lemma~\ref{lem:sym} gives $q p(G_A)\gg_r \exp((K-B)\sqrt{\log q})$, which exceeds $(r+2)\log q$. Also $q^{r+1}t(T_r,G_A)\ll_r(q/m)^{r+1}$ since $D\le1$. Apply \eqref{eq:cover} to obtain the bound for all $q$, not merely a sequence.
+\end{proof}
+
+\section{Significance, limitations, and reproducibility}
+\begin{itemize}
+\item The new extraction gives a structural consequence of unusually small Ramsey multiplicity: an explicit finite-scale clean simplex system, not just an inequality deduced from a removal function. It applies to unbalanced palettes and arbitrary finite uniform hosts.
+\item The exponent-preserving equivalence converts quantitative questions about a monochromatic six-vertex pattern into graph removal, and vice versa. It identifies a precise obstacle to sharpening the subpolynomial correction obtained in ProveIt. The comparison does not close the gap between the divergent correction and its stretched-log upper bound. In particular, no quasipolynomial triangle-removal theorem is asserted.
+\item The template barrier uses the actual quantitative theorem from family 159, and the exact affine model covers all uniformities. It distinguishes the arithmetic extremal problem from the unrestricted graph extremal problem. Corollary~\ref{cor:upper} extends the elementary covering upper bound to all $r$.
+\item The prior literature includes the single-color extremal exponents and the diamond-free construction~\cite{fsssz}, the many-color exponent and covering argument~\cite{proveit}, and the graph pruning/sampling comparison~\cite{foxzhao}. We did not find the reverse extraction \eqref{eq:extract-color} or the resulting equivalence with the Ramsey correction in the consulted sources. Priority is provisional. The core extraction and equivalence need no newly claimed AI theorem; only \eqref{eq:arithmetic-barrier} uses family 159. This separation makes the central result independently readable.
+\end{itemize}
+The included Python program checks the face-degree and sampling identities, the equivalence of the two forbidden-pattern conditions with cleanliness, and the affine progression formulas on finite examples using integer arithmetic. It is not a machine-checked proof of the general assertions. The LaTeX source is complete; no Lean formalization or independent expert review is claimed. Repository files were not modified. See \texttt{SOURCES.md} for the exact consulted catalog paths and proof-status notes.
+
+\begin{thebibliography}{9}
+\bibitem{proveit} ProveIt research package, \emph{Ramsey multiplicity from the Sidorenko exponent}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/ramsey-multiplicity/paper.tex}{Main source}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/ramsey-multiplicity/examples.tex}{expanded-simplex applications}. Blob IDs in SOURCES.md.
+\bibitem{fsssz} J. Fox, A. Sah, M. Sawhney, D. Stoner and Y. Zhao, \emph{Triforce and corners}, Math. Proc. Cambridge Philos. Soc. 169 (2020), 209--223. \href{https://arxiv.org/abs/1903.04863}{arXiv:1903.04863}, Theorems 1.4--1.5 and Sec.~2.
+\bibitem{foxzhao} J. Fox and Y. Zhao, \emph{Removal lemmas and approximate homomorphisms}, Combin. Probab. Comput. 31 (2022), 721--736. \href{https://doi.org/10.1017/S0963548321000572}{doi:10.1017/S0963548321000572}, Sec.~3.
+\bibitem{openai159} OpenAI, \emph{Quasipolynomial Bounds for Arithmetic Progressions}, September 23, 2026, theorem \texttt{ap:main}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/159-erdoss-reciprocal-sum-conjecture/159.1-quasipolynomial-bounds-for-arithmetic.md}{Catalog statement}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026}{pinned manuscript directory}.
+\bibitem{lean159} OpenAI, \emph{Formalization scope for family 159}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/159.md}{Lean scope page}.
+\bibitem{sparsesz} ProveIt research package, \emph{Quantitative Sparse Szemer\'edi Theorems}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/sparse_szemeredi_research/main.tex}{Main source}, local-density supersaturation lemma and Behrend construction.
+\end{thebibliography}
+\end{document}

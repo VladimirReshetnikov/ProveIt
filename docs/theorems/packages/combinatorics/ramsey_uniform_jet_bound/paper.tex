@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{183C54}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdfauthor={AI-assisted research note},pdftitle={Degree-independent jet bounds for Euclidean Ramsey sets}]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily Uniform jet bounds for Euclidean Ramsey sets}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\OO}{\mathcal O}
+\setlength{\emergencystretch}{2em}
+\title{\color{ink}\bfseries Degree-independent jet bounds for\\Euclidean Ramsey configurations\\[4pt]\large A uniform theorem for coordinate fields of transcendence degree one}
+\author{AI-assisted research note}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the reported tensor-field classification of finite Euclidean Ramsey configurations (OpenAI Math, family 172), we prove that there is an intrinsic finite jet order depending only on affine dimension for all configurations whose coordinate field has transcendence degree at most one. In dimension $d$, order $((d+1)^2)!/((d+1)!)^{d+1}-1$ suffices, regardless of cardinality, algebraic degree, or parametrization. This answers the fixed-dimension boundedness question posed in ProveIt's recent \emph{Higher-Order Obstruction Hierarchy for Euclidean Ramsey Sets}; its previous effective bound depended on the degrees of rational coordinate functions. Our proof combines a differential-field Wronskian lemma, a count of separated terms in maximal minors of the tensor evaluation matrix, and local Smith normal form. We also give rank-sensitive bounds and a fixed-dimensional arithmetic-operation algorithm for rational coordinate functions represented by straight-line programs. The bounds are not claimed sharp, and higher transcendence degree is not covered. The imported classification is a premise; all deductions are proved here.
+\end{abstract}
+
+\section{Main theorem and motivation}
+A nonempty finite set $A$ in Euclidean space is \emph{Ramsey} if for every integer $c\ge2$ there exists a dimension $D$ such that every $c$-coloring of $\R^D$ contains a monochromatic congruent copy of $A$. No measurability is required. Congruence preserves the original distances. We assume the points are distinct and the chosen representative $A=\{a_1,\ldots,a_n\}\subset\R^d$ affinely spans $\R^d$, with $d\ge1$. A singleton is trivial.
+
+Let $p_i=(1,a_i)^\mathsf T$, $m=d+1$, $N=m^2$, and
+\[
+ F=\Q\bigl((a_i)_j:1\le i\le n,\ 1\le j\le d\bigr),\qquad
+ B=F\otimes_\Q F,\qquad \mu:B\longrightarrow F,\quad \mu(x\otimes y)=xy.
+\]
+Write $x^L=x\otimes 1$, $x^R=1\otimes x$, $\mathfrak m=\ker\mu$, and $\OO=B_{\mathfrak m}$, with maximal ideal $\mathfrak j=\mathfrak m\OO$. The residue field of $\OO$ is $F$. The matrix of evaluation equations is the $n\times N$ matrix
+\begin{equation}\label{eq:M}
+ M_{i,(a,b)}=p_{ia}^{L}p_{ib}^{R}\qquad(0\le a,b\le d).
+\end{equation}
+We identify an $m\times m$ matrix with a vector indexed by $(a,b)$.
+
+\begin{theorem}[Imported classification, \cite{classification}]\label{thm:import}
+The set $A$ is Ramsey if and only if there is a vector $v\in B^N$ satisfying
+\begin{equation}\label{eq:condition}
+ Mv=0,\qquad \mu(v_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+\end{equation}
+There is no residue prescription on the constant row or column.
+\end{theorem}
+This is exactly the full-affine-span statement of family 172 in the \texttt{web} catalog. We take it as correct, rather than independently verifying its published proof.
+
+\begin{definition}[Intrinsic jet test, following \cite{jet}]\label{def:test}
+For $q\ge0$, the order-$q$ test passes if there is a vector $v$ over $\OO/\mathfrak j^{q+1}$ for which $Mv=0$ in that quotient and the spatial residue $(v_{ab}\bmod\mathfrak j)_{1\le a,b\le d}$ equals $I_d$. All other residues and higher coefficients are free. In particular order zero is the ordinary multiplied system.
+\end{definition}
+
+\begin{theorem}[Uniform finite-order recognition]\label{thm:main}
+Suppose $\operatorname{trdeg}_{\Q}F\le1$. Define
+\begin{equation}\label{eq:B}
+ \boxed{\displaystyle \B(d)=\frac{((d+1)^2)!}{((d+1)!)^{d+1}}-1.}
+\end{equation}
+Then $A$ is Ramsey if and only if the order-$\B(d)$ test passes. If $F$ is algebraic over $\Q$, order zero suffices.
+\end{theorem}
+The result concerns all configurations in the stated class, not just generic ones, and no bound on the number or algebraic degrees of the coordinates is needed. In particular it applies if all coordinates are algebraic over $\Q(t)$ for a single real transcendental $t$, whether or not $t$ lies in the coordinate field.
+
+\paragraph{Why the question is substantive.}
+The earlier ProveIt jet-hierarchy manuscript \cite{jet} proves an exact test of order $rD$ for rational motions, where $r$ is the generic evaluation rank and $D$ is a row-cleared degree bound. It also constructs examples in every even dimension $d=2b$ whose first failed jet is of order $4b-2$. Thus no absolute constant works in all dimensions, and its first further research question explicitly asks if a dimension-dependent bound independent of degrees exists for one-parameter algebraic configurations. Theorem~\ref{thm:main} answers that question affirmatively. The following numbers are deliberately conservative; we do not determine the optimal order.
+
+\begin{center}
+\begin{tabular}{r r r}
+\toprule
+Affine dimension $d$ & New sufficient order $\B(d)$ & Prior lower bound (\cite{jet})\\
+\midrule
+2 & $1{,}679$ & $2$\\
+3 & $63{,}062{,}999$ & ---\\
+4 & $623{,}360{,}743{,}125{,}119$ & $6$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The numbers in the third column refer to the worst-case sufficient order in the transcendence-degree-one class, not to a generic point configuration. In dimension one the order-zero test suffices by elementary sphericity: a finite full-span subset of a line can be spherical only if it has exactly two points, and every pair is Ramsey by the ordinary finite pigeonhole principle on a sufficiently large equidistant simplex. We keep formula \eqref{eq:B} uniform.
+
+\section{The diagonal local ring and the Taylor map}
+\begin{lemma}[Exact localization]\label{lem:loc}
+Condition \eqref{eq:condition} holds over $B$ if and only if it holds over $\OO$ with the same prescribed spatial residue.
+\end{lemma}
+\begin{proof}
+The forward direction is immediate. Conversely, take a common denominator $s\in B\setminus\mathfrak m$ of a local solution and write it as $z/s$. The finitely many entries of $Mz$ vanish in $\OO$, so there is a product $u\in B\setminus\mathfrak m$ of annihilating denominators with $M(uz)=0$ in $B$. The spatial block of $\mu(uz)$ is $\mu(us)I_d$. Multiplication by $\mu(us)^{-1}\otimes1$ normalizes this block. This argument does not require $B$ to be a domain.
+\end{proof}
+
+\begin{lemma}[The one-dimensional diagonal]\label{lem:dvr}
+Let $F/\Q$ be finitely generated of transcendence degree one. Pick any transcendental $t\in F$, and let $\partial:F\to F$ be the unique derivation extending $d/dt$ on $\Q(t)$. Then:
+\begin{enumerate}
+\item $\OO$ is a discrete valuation ring (DVR) with uniformizer $h=t^R-t^L$ and residue field $F$.
+\item The constants $K=\ker\partial$ are precisely the elements of $F$ algebraic over $\Q$. For $c\in K$ one has $c^L=c^R$ in $\OO$.
+\item The assignment
+\begin{equation}\label{eq:taylor}
+ x^L\mapsto x,\qquad x^R\mapsto \sum_{j\ge0}\frac{\partial^j x}{j!}H^j
+\end{equation}
+induces a ring map $\OO\to F[[H]]$ sending $h$ to $H$, preserving valuation. For each $q\ge0$ it identifies $\OO/(h^{q+1})$ with $F[H]/(H^{q+1})$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Because $F$ is finitely generated of transcendence degree one, $F/\Q(t)$ is a finite extension, separable in characteristic zero. Put $C=\Q(t)\otimes_\Q\Q(t)$. This is a localization of a two-variable polynomial ring and is a Noetherian domain. Choosing a basis of $F$ over $\Q(t)$ on both sides shows that $B$ is a finite free $C$-module. In particular $B$ and $\OO$ are Noetherian; $h$ is a nonzero divisor in $B$ and remains one in $\OO$. The relation $t^R=t^L$ forces equality of the two copies of every rational function of $t$, so
+\[
+ B/(h)\cong F\otimes_{\Q(t)}F.
+\]
+The localization of this ring at its multiplication kernel is $F$: using a primitive element $\alpha$ with minimal polynomial $g$ over $\Q(t)$, identify it with $F[X]/(g(X))$ and retain the factor $X-\alpha$ at the multiplication ideal. Separability gives $g'(\alpha)\ne0$. Consequently $\mathfrak j=(h)$, and $h$ is a nonzero divisor in the Noetherian local ring $\OO$. This is a DVR. Explicitly, Krull intersection gives $\bigcap_{k\ge0}(h^k)=0$, so each nonzero element is $h^k$ times a unit for some finite $k$; the nonzero-divisor property makes products nonzero and the ideals are principal.
+
+The derivation extends uniquely over separable algebraic extensions, as follows by differentiating a minimal polynomial. All algebraic elements over $\Q$ are killed by $\partial$. If $\partial c=0$ for a transcendental $c\in F$, then $F/\Q(c)$ is finite separable and $\partial$ would vanish on $F$ by uniqueness, contradicting $\partial t=1$. Thus $K$ is exactly the algebraic subfield. If $c\in K$ has minimal polynomial $f\in\Q[X]$, factor
+\[
+ 0=f(c^R)-f(c^L)=(c^R-c^L)\,G(c^R,c^L).
+\]
+The second factor reduces to $f'(c)\ne0$ modulo $\mathfrak j$, hence is a unit in $\OO$ and $c^R=c^L$ there.
+
+The Leibniz rule and characteristic zero make the right-hand series in \eqref{eq:taylor} a ring homomorphism from $F$ into $F[[H]]$. Together with the left embedding this defines a homomorphism on $B$; the constant coefficient is $\mu$. All elements inverted in $\OO$ go to units of $F[[H]]$, so the map extends. It sends $h$ to $H$ since $\partial t=1$. The image of a unit has nonzero constant term, so it preserves the DVR valuation. Finally the left copy of $F$ is a coefficient field of $\OO$ and $h$ generates its maximal ideal. Repeated subtraction of residue coefficients gives every element modulo $h^{q+1}$ as a polynomial in $h$ of degree at most $q$ with coefficients in $F$. Valuation preservation gives uniqueness. This proves the quotient identification.
+\end{proof}
+
+If $F/\Q$ is algebraic, finite generation implies it is a number field. The same separable-factor argument gives $\OO\cong F$ directly and $\mathfrak j=0$. Thus the order-zero test is already exact by Lemma~\ref{lem:loc}.
+
+\section{Wronskians bound separated tensors}
+The key is to replace polynomial degree by the number of independent functions of the right variable. We include the needed differential algebra in full.
+
+\begin{lemma}[Wronskian lemma]\label{lem:wr}
+Let $(F,\partial)$ be a characteristic-zero differential field with constant field $K=\ker\partial$. If $f_1,\ldots,f_L\in F$ are linearly independent over $K$, then
+\[
+ \det\bigl(\partial^j f_i\bigr)_{0\le j\le L-1,\ 1\le i\le L}\ne0.
+\]
+\end{lemma}
+\begin{proof}
+Induct on $L$. The case $L=1$ follows from $f_1\ne0$. Write $g_i=f_i/f_1$ so that $g_1=1$. By Leibniz, the Wronskian matrix of the $f_i=f_1g_i$ is the product of a lower triangular matrix with diagonal entries $f_1$ and the Wronskian matrix of the $g_i$. Its determinant is therefore $f_1^L$ times that latter determinant. Expanding along the first column $(1,0,\ldots,0)^\mathsf T$ leaves the Wronskian of $\partial g_2,\ldots,\partial g_L$. These $L-1$ elements are $K$-independent: a dependence $\sum_{i=2}^L c_i\partial g_i=0$ with $c_i\in K$ implies $\sum_{i=2}^L c_i g_i\in K$, a dependence among $1,g_2,\ldots,g_L$. By induction the smaller determinant is nonzero.
+\end{proof}
+
+\begin{proposition}[Separated-tensor order bound]\label{prop:sep}
+In the setting of Lemma~\ref{lem:dvr}, let $z\ne0$ in $\OO$ have a separated expression
+\[
+ z=\sum_{i=1}^s a_i^L b_i^R,\qquad a_i,b_i\in F.
+\]
+If $L=\dim_K\langle b_1,\ldots,b_s\rangle_K$, then
+\begin{equation}\label{eq:sep}
+ \ord_h z\le L-1\le s-1.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Choose a $K$-basis $f_1,\ldots,f_L$ of the span of the $b_i$. Since $K$ balances in $\OO$ by Lemma~\ref{lem:dvr}, rewrite $z=\sum_{i=1}^L c_i^L f_i^R$ with $c_i\in F$. If $z$ vanished to order at least $L$, the first $L$ coefficients in its Taylor series would be zero. Multiplying coefficient $j$ by $j!$ gives
+\[
+ \sum_{i=1}^L c_i\,\partial^j f_i=0\qquad (0\le j<L).
+\]
+The matrix is invertible over $F$ by Lemma~\ref{lem:wr}; all $c_i=0$, contradicting $z\ne0$.
+\end{proof}
+The result is sharp for general separated tensors: with $t$ transcendental,
+\[
+ h^{L-1}=(t^R-t^L)^{L-1}
+  =\sum_{j=0}^{L-1}(-1)^{L-1-j}\binom{L-1}{j}(t^{L-1-j})^L(t^j)^R.
+\]
+Here the superscripts on parenthesized terms denote the left/right embeddings. The right factors $1,t,\ldots,t^{L-1}$ are independent over the algebraic constant field, and the order is exactly $L-1$. This example is not itself a Euclidean Ramsey configuration; it shows why improving the estimate substantially must exploit more than mere separation length.
+
+\section{The dimension bound from tensor minors}
+Assume henceforth $\operatorname{trdeg}_\Q F=1$. Let $r=\rk_{\operatorname{Frac}(\OO)} M$. Because the $(0,0)$ column is all ones, $1\le r\le\min(n,N)$. Fix any nonzero $r\times r$ minor $\Delta$ with row set $I=\{i_1,\ldots,i_r\}$ and column set $C\subset\{0,\ldots,d\}^2$. For each $b\in\{0,\ldots,d\}$ set
+\[
+ c_b=|\{(a,b)\in C\}|,\qquad 0\le c_b\le m,\qquad \sum_b c_b=r.
+\]
+Define
+\begin{equation}\label{eq:mult}
+ T(C)=\binom{r}{c_0,\ldots,c_d}=\frac{r!}{\prod_b c_b!}.
+\end{equation}
+\begin{lemma}[Minor order]\label{lem:minor}
+Let $L(I,C)$ be the $K$-dimension of the span of the products
+\begin{equation}\label{eq:prod}
+ f_\phi=\prod_{j=1}^r p_{i_j,\phi(j)}\in F,
+\end{equation}
+where $\phi:\{1,\ldots,r\}\to\{0,\ldots,d\}$ takes value $b$ precisely $c_b$ times. Then
+\[
+ \ord_h\Delta\le L(I,C)-1\le T(C)-1.
+\]
+\end{lemma}
+\begin{proof}
+Order the selected columns as $(a_1,b_1),\ldots,(a_r,b_r)$. The determinant expansion is
+\[
+ \Delta=\sum_{\pi\in S_r}\operatorname{sgn}(\pi)
+ \Bigl(\prod_{j=1}^r p_{i_j,a_{\pi(j)}}\Bigr)^L
+ \Bigl(\prod_{j=1}^r p_{i_j,b_{\pi(j)}}\Bigr)^R.
+\]
+Group permutations by the assignment $\phi(j)=b_{\pi(j)}$. There are precisely $T(C)$ assignments; each right factor is \eqref{eq:prod}, and its left coefficient is a signed sum of products in $F$. Apply Proposition~\ref{prop:sep}. This proof allows zero coefficients, cancellations, or dependencies among the right products.
+\end{proof}
+
+\paragraph{Bounding the multinomial coefficient.}
+Increasing any $c_b$ by one, as long as $c_b<m$, multiplies \eqref{eq:mult} by $(r+1)/(c_b+1)\ge1$. Filling all columns therefore yields
+\begin{equation}\label{eq:cap}
+ T(C)\le \frac{(m^2)!}{(m!)^m}=\B(d)+1.
+\end{equation}
+For fixed $r$, the sharper maximum occurs when all counts differ by at most one: replacing counts $u,v$ with $u-1,v+1$ for $u\ge v+2$ increases the multinomial by a factor $u/(v+1)>1$. If $r=am+b$ with $0\le b<m$, define
+\begin{equation}\label{eq:rankbound}
+ H_m(r)=\frac{r!}{(a!)^{m-b}((a+1)!)^b}.
+\end{equation}
+Then $T(C)\le H_m(r)\le H_m(N)=\B(d)+1$. In particular the minor bound is substantially better when $r$ is small.
+
+\section{From minor orders to exact solvability}
+We next turn the determinant estimate into a lifting theorem. This step is necessary: it is not enough merely to bound the order at which a nonzero maximal minor appears.
+
+\begin{lemma}[Smith lifting]\label{lem:smith}
+Let $M$ be any rectangular matrix over a DVR $\OO$ with uniformizer $h$, residue field $F$, and rank $r\ge1$. Let $e_1\le\cdots\le e_r$ be the nonnegative exponents of its nonzero Smith invariant factors. For every $q\ge e_r$, the reduction modulo $h$ of the solution space of $Mv\equiv0\pmod{h^{q+1}}$ equals the reduction of the exact kernel $\ker M$. Consequently any specified condition on the residue of $v$ can be tested exactly at that order.
+\end{lemma}
+\begin{proof}
+Choose invertible matrices $U,V$ over $\OO$ with
+\[
+ UMV=\operatorname{diag}(h^{e_1},\ldots,h^{e_r},0,\ldots,0),
+\]
+where the rectangular diagonal has the size of $M$ and unit factors are absorbed in $U,V$. Lift a truncated solution to any vector $v\in\OO^N$. Writing $w=V^{-1}v$, we have $h^{e_i}w_i\in(h^{q+1})$ for $1\le i\le r$. Thus $w_i\in(h^{q+1-e_i})\subseteq(h)$ there. Replacing these first $r$ coordinates by zero gives $w'$ with $MVw'=0$ and $Vw'\equiv v\pmod h$. The converse follows by reducing an exact solution. This also handles partial residue prescriptions, such as the spatial identity in \eqref{eq:condition}.
+\end{proof}
+
+\begin{lemma}[Determinantal valuation]\label{lem:det}
+Let $\Delta$ be any nonzero rank-$r$ minor and $r_0=\rk_F(M\bmod h)$. Then
+\[
+ \sum_{i=1}^r e_i\le\ord_h\Delta,\qquad r_0=|\{i:e_i=0\}|.
+\]
+If $r_0=r$ then $e_r=0$. Otherwise
+\begin{equation}\label{eq:refine}
+ e_r\le \ord_h\Delta-(r-r_0-1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The ideal generated by all $r$-minors is unchanged by multiplication by invertible matrices, by Cauchy--Binet applied in both directions. For the Smith matrix this ideal is generated by $h^{\sum_i e_i}$. Reduction modulo $h$ of the Smith form proves the formula for $r_0$. When $r>r_0$, the other $r-r_0-1$ positive invariant exponents are at least one. Subtract their contribution.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The algebraic case was handled after Lemma~\ref{lem:dvr}. In the transcendence-degree-one case, combine Lemma~\ref{lem:minor}, \eqref{eq:cap} and Lemma~\ref{lem:det} to obtain
+\[
+ e_r\le\sum_i e_i\le\ord_h\Delta\le T(C)-1\le\B(d).
+\]
+If the order-$\B(d)$ test passes, Lemma~\ref{lem:smith} gives an exact local solution with the same spatial residue. Lemma~\ref{lem:loc} gives a tensor solution, and the imported Theorem~\ref{thm:import} gives the Ramsey property. The reverse direction follows from the imported theorem by localization and reduction. The proof is independent of the separating element $t$ because the test uses the intrinsic maximal ideal $\mathfrak j$.
+\end{proof}
+
+\begin{corollary}[Rank and span refinements]\label{cor:rank}
+Order $H_m(r)-1$ always suffices in the transcendence-degree-one case. More precisely, if $r_0=r$ then order zero suffices, and if $r_0<r$ any nonzero maximal-rank minor with row/column sets $I,C$ gives a sufficient order
+\[
+ L(I,C)-r+r_0\ \le\ T(C)-r+r_0\ \le\ H_m(r)-r+r_0.
+\]
+One can use $r_* = \min(n,m^2)$ in place of the unknown $r$ in the simpler bound $H_m(r)-1$.
+\end{corollary}
+\begin{proof}
+Use Lemmas~\ref{lem:minor}, \ref{lem:det}, and \ref{lem:smith}; monotonicity of $H_m$ follows by extending an admissible column profile one column at a time, as in \eqref{eq:cap}.
+\end{proof}
+\begin{remark}
+The diagonal row space is spanned by symmetric rank-one rows $p_i\otimes p_i$. If the configuration is spherical, the sphere equation is a nonzero linear functional vanishing on all these rows, so $r_0\le m(m+1)/2-1$. Thus for full generic rank $r=m^2$ the refined estimate in Corollary~\ref{cor:rank} improves the main bound by at least $m(m-1)/2$. The dimension-only statement does not require spherical input; nonspherical configurations fail at order zero.
+\end{remark}
+
+\section{Effective recognition of rational and algebraic motions}
+The proof gives a finite algorithm once field arithmetic and the separating derivation are available. Use $q=\B(d)$, or the simpler cardinality-sensitive $q=H_m(\min(n,m^2))-1$. Under \eqref{eq:taylor} write
+\[
+ M(H)=\sum_{k=0}^q M_k H^k\pmod{H^{q+1}},\qquad
+ (M_k)_{i,(a,b)}=p_{ia}\,\frac{\partial^k p_{ib}}{k!}.
+\]
+Introduce unknowns $v_j\in F^N$ for $0\le j\le q$. The complete test is the finite linear system
+\begin{equation}\label{eq:linear}
+ \sum_{j=0}^k M_{k-j}v_j=0\quad(0\le k\le q),\qquad
+ (v_0)_{ab}=\delta_{ab}\quad(1\le a,b\le d).
+\end{equation}
+It has $N(q+1)$ unknowns and $n(q+1)+d^2$ equations. The coefficients are in the coordinate field, not in an approximate numerical field. In particular for explicitly presented finite algebraic extensions of $\Q(t)$, derivatives are obtained from implicit differentiation of a separable defining polynomial and exact field operations.
+
+For rational motions, it is convenient to work in the parameter field even if it is larger than the coordinate field. We record the descent to ensure that this is legitimate.
+\begin{lemma}[Finite separable base change]\label{lem:base}
+If $F\subset E$ is a finite separable extension of fields of characteristic zero, the exact local test and every intrinsic order-$q$ test for coordinates in $F$ are unchanged on replacing $F$ by $E$.
+\end{lemma}
+\begin{proof}
+Let $\OO_F,\OO_E$ be the diagonal local rings as above. Choosing a basis in both tensor factors shows that $E\otimes_\Q E$ is free over $F\otimes_\Q F$. The map $\OO_F\to\OO_E$ is flat and local, hence faithfully flat. Its diagonal fiber is
+\[
+ \OO_E/\mathfrak j_F\OO_E\cong (E\otimes_F E)_{\ker\mu_E}\cong E
+\]
+by the finite separable-factor argument used in Lemma~\ref{lem:dvr}. Thus $\mathfrak j_F\OO_E=\mathfrak j_E$. Exact solvability is membership of $(0,\operatorname{vec} I_d)$ in the image of the linear map
+\[
+ \OO_F^N\longrightarrow \OO_F^n\oplus F^{d^2},\qquad
+ v\longmapsto(Mv,\text{spatial residue of }v).
+\]
+Faithful flatness detects the vanishing of this target's class in the cokernel, and base change of the map is precisely the corresponding test over $E$. The same argument over the quotients by $\mathfrak j_F^{q+1}$ proves the jet assertion. This is descent of linear solvability, not descent of each arbitrary solution vector.
+\end{proof}
+
+\begin{corollary}[Degree-independent arithmetic-operation recognition]\label{cor:alg}
+Fix $d$. Let a real number field $K_0$ and rational functions $a_i(T)\in K_0(T)^d$ be specified by arithmetic straight-line programs (SLPs) with total length $L$ using $+,-,\times,/$, with nonzero divisors in every division. Suppose the configurations are distinct and full-affine-span at a transcendental real parameter $t$. Their Ramsey verdict is independent of the choice of transcendental $t$. In the arithmetic model in which an exact operation in $K_0(T)$ has unit cost, recognition uses $O_d(L+n)$ field operations, including forming jets and solving the linear system. This is a field-operation statement, not a polynomial bit-complexity theorem.
+\end{corollary}
+\begin{proof}
+Evaluation at any transcendental $t$ identifies $K_0(T)$ with $K_0(t)$ and preserves all nonzero rational-function identities, including distinctness and affine span. If some coordinate function is nonconstant, $E=K_0(T)$ is finite separable over the coordinate field: $T$ is algebraic over $\Q(f)$ for any nonconstant coordinate $f\in K_0(T)$ after adjoining the finite constant field, and the tower is finite. Lemma~\ref{lem:base} therefore permits the intrinsic test in $E$. Its uniformizer is $H=S-T$ in the right-variable Taylor model. If all coordinates are constant, the field is algebraic and order zero alone suffices, and the same constant linear system is obtained by using higher jets in $E$.
+
+Evaluate each SLP at $T$ and $T+H$ in $K_0(T)[H]/(H^{q+1})$. Addition and multiplication use a bounded number of field operations for fixed $q$; inversion is possible at every division because the constant coefficient of the divisor is nonzero, and is computed recursively with $O((q+1)^2)$ operations. Thus forming jets costs $O_d(L+n)$, with the $n$ term for assembling the rows of \eqref{eq:linear}. Process the linear equations by incremental Gaussian elimination: if there are $U=N(q+1)$ unknowns, each incoming equation requires at most $O(U^2)$ field operations to reduce against an echelon basis. There are $n(q+1)+d^2$ equations, so the cost is $O_d(n)$. Inconsistency is detected by a pivot in the augmented column. Formula \eqref{eq:B} makes $q$ a constant depending only on $d$. No assumption about small expanded degrees is used; for example a large integer exponent encoded in binary can be implemented by repeated squaring in a short SLP. Field elements may themselves require large symbolic representations, which this model does not charge for.
+\end{proof}
+
+\section{Exact finite checks and scope}
+The accompanying \texttt{verify.py} uses exact integer arithmetic and SymPy's rational-function field $\Q(T)$. It checks multinomial monotonicity for all admissible profiles in several dimensions, a Vandermonde Wronskian with degrees as large as $65{,}537$, and sharp separated-tensor identities through ten terms. It also constructs the linear systems \eqref{eq:linear} for circle points. As a control we use the fixed square and its rotations by $\pm2\arctan(T^k)$, a pattern used in \cite{classification} at a specific transcendental parameter. The symbolic rank computations below certify failure at every transcendental $T$ for $k=1$ and its nonconstant reparametrization $k=7$. A second control has five distinct circle points, known to be Ramsey from \cite{classification}. All ranks below are computed over $\Q(T)$, not by specializing $T$ to an algebraic value.
+
+\begin{center}
+\begin{tabular}{l c c c}
+\toprule
+Configuration & order 0 & order 1 & order 2\\
+\midrule
+Three squares, $k=1$ & $(7,7)$ & $(14,14)$ & $(22,23)$\\
+Three squares, $k=7$ & $(7,7)$ & $(14,14)$ & $(22,23)$\\
+Five circle points & $(7,7)$ & $(12,12)$ & $(17,17)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each pair is (rank of coefficient matrix, rank of augmented matrix); unequal ranks mean failure. The positive control only checks orders 0--2 in code; its exact Ramsey property follows from the imported five-point corollary, not from those checks alone. The program does not try to solve the very large worst-case order in \eqref{eq:B}. The written proofs, not the finite checks, establish the universal theorem.
+
+\paragraph{Relation to previous work.}
+The ProveIt package \cite{jet} already contains exact localization, finite separable invariance, the DVR reduction for rational functions, the rank-times-degree estimate, and the unbounded-in-dimension obstruction examples. The Helly package \cite{helly} supplies another degree-dependent finite test and a sharp cardinality theorem. Strinz's frontier \cite{frontier}, F2, records instance-wise finite jet determinacy by Krull intersection and asks about small uniform orders. The recognition package \cite{recognition} gives an ideal-based general exact test; it does not give a dimension-only jet order. Our new step is the separated-tensor valuation bound and its application to the special minors of \eqref{eq:M}. The extension to arbitrary transcendence-degree-one coordinate fields follows using the intrinsic DVR and its derivation, rather than requiring rational parametrizability. This supplies a degree-independent answer to the first open question in \cite{jet}, not the optimum jet order or the general-transcendence-degree case. The general Wronskian criterion and Smith form are classical; their combination here is the claimed contribution.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Determine the smallest sufficient intrinsic order $J(d)$ for one-parameter algebraic configurations. The even-dimensional examples in \cite{jet} give $2d-2\le J(d)\le\B(d)$ for even $d\ge2$. Can the upper bound be made linear or polynomial in $d$? In particular, what is $J(2)$?
+\item Can the use of a single minor be replaced by a simultaneous study of all rank-$r$ minors to bound the largest Smith exponent more tightly? A large determinant valuation need not imply a large largest exponent.
+\item Can one find smaller explicit bounds for points on a fixed algebraic curve or for configurations with symmetry, by calculating the constant-field span of the products in \eqref{eq:prod} rather than merely counting them?
+\item Does any degree-independent bound survive when the coordinate field has transcendence degree at least two? The one-dimensional Smith-form argument fails in higher-dimensional diagonal local rings, so our proof does not establish this.
+\item Can the finite obstruction be turned into a practical coloring avoiding a non-Ramsey configuration with quantitatively controlled number of colors? No such quantitative bound follows from our jet-order estimate alone.
+\item Can the Wronskian, separated-tensor valuation and Smith lifting lemmas be formalized against the family-172 Lean development? Also seek bit-complexity bounds for the SLP input model, rather than unit-cost field arithmetic.
+\end{enumerate}
+
+\paragraph{Status.}
+Both requested catalog directories were inspected through GitHub; the relevant family-172 statement and several existing Ramsey packages were read in detail. The proof above is conditional only on the assumed classification (the cited prior hierarchy is needed for comparison and lower bounds, not the main upper bound). A targeted external search and the cited frontier did not identify an earlier dimension-only upper bound of this kind. Priority is provisional, and no new Lean formalization, peer review, or independent certification of the imported theorem is claimed. No repository was modified.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{classification} OpenAI Math, \emph{A classification of finite Euclidean Ramsey configurations}, September 23, 2026, family 172, Theorem 1.1 (tensor classification). \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned original manuscript}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean}{ProveIt catalog statement}; \href{https://github.com/openai/math/blob/main/lean/docs/172.md}{Lean scope note}. Sole essential nonclassical imported theorem.
+\bibitem{jet} ProveIt, \emph{The Higher-Order Obstruction Hierarchy for Euclidean Ramsey Sets: Sharp moment laws and effective recognition on rational curves}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_jet_hierarchy}{Research package}; source blob \texttt{c84823e1064f6e3086f8e7982c166a7c76854625}. See the first further research question.
+\bibitem{helly} ProveIt, \emph{The sharp Helly number of Euclidean Ramsey configurations}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_helly_research}{Research package}.
+\bibitem{recognition} ProveIt, \emph{The exact information complexity of Euclidean Ramsey recognition}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_recognition_research}{Research package}.
+\bibitem{frontier} W. Strinz, \emph{Spherical Ramsey sets: the open frontier}, v1.1.1, particularly F1, F2, F7. \href{https://github.com/wstrinz/spherical-ramsey/blob/main/FRONTIER.md}{Frontier ledger}; concept DOI \href{https://doi.org/10.5281/zenodo.23366343}{10.5281/zenodo.23366343}.
+\bibitem{catalog} ProveIt, \emph{Theorems} and \emph{Web theorem catalog}, accessed December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Research directory}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{Web directory}.
+\end{thebibliography}
+\end{document}
