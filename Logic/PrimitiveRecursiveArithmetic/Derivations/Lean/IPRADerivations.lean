@@ -714,6 +714,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.TwistCertifiedLower
 import IPRADerivations.AnalyticNumberTheory.GRH.GaussianEval
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalIntegralCertificateSearch
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticTaylorSplitProgram
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticTaylorSplitError
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticTaylorSplitSuccessReading
@@ -976,6 +977,7 @@ import IPRADerivations.Foundations.FiniteRowNormalization
 import IPRADerivations.Foundations.EliminationDegree
 import IPRADerivations.Foundations.InvolutionParity
 import IPRADerivations.Foundations.BoundedDecision
+import IPRADerivations.Foundations.BoundedPairSearch
 import IPRADerivations.Foundations.BoundedCases
 import IPRADerivations.Foundations.GridSums
 import IPRADerivations.Foundations.TermSums
