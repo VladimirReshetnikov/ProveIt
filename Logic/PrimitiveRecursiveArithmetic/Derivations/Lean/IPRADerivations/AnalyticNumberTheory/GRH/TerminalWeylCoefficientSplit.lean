@@ -64,7 +64,7 @@ def identityMinor (P Q h : PTm n) : PTm n :=
 
 ipra_subst identityMinor [subst_scalarDet,subst_identityMinorTable]
 
-private def columnBody : PTm 2 :=
+def identityFillingBody : PTm 2 :=
   identityMinor
     (entry (fstT (var 1)) (var 0))
     (entry (fstT (sndT (var 1))) (var 0))
@@ -72,9 +72,18 @@ private def columnBody : PTm 2 :=
 
 /-- The original product over the stated column heights of the diagram. -/
 def identityFilling (P Q H d : PTm n) : PTm n :=
-  qprod columnBody d (pairT P (pairT Q H))
+  qprod identityFillingBody d (pairT P (pairT Q H))
 
 ipra_subst identityFilling [subst_qprod,subst_pairT]
+
+theorem identity_filling_body_at (P Q H k : PTm n) :
+    Γ ⊢[PRAAx] inst2 identityFillingBody k (pairT P (pairT Q H)) ≐
+      identityMinor (entry P k) (entry Q k) (entry H k) := by
+  simp only [identityFillingBody,inst2,subst_identityMinor,subst_entry,subst_fstT,subst_sndT,Syn.subst_var,
+    Matrix.cons_val_zero,Matrix.cons_val_one]
+  have tail := snd_pair (Γ := Γ) P (pairT Q H)
+  ipra_congr (identityMinor (entry (var 0) (var 3)) (entry (var 1) (var 3)) (entry (var 2) (var 3)) : PTm 4)
+    with [fst_pair P (pairT Q H),tail.fstE,tail.sndE,.eqRefl k]
 
 private def splittingBody : PTm 3 :=
   identityFilling
