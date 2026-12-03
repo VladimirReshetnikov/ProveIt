@@ -35,10 +35,11 @@ these designs.
 | [`weighted-product-indexes/`](weighted-product-indexes/) | entries of A·diag(w)·B and pairwise vector statistics under updates | 3 |
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
-| [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions and modes over ranges of persistent arrays | 5 |
+| [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 6 |
 | [`persistent-collections/`](persistent-collections/) | persistent sequences, strings and interval sets with richer queries than the classical structures they extend | 3 |
-| [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability and partition counts over a tree decomposition under persistent edits | 2 |
-| *(no family)* | persistent four-clique counting; substring Hamming distance oracles | 2 |
+| [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 3 |
+| [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
+| [`string-indexes/`](string-indexes/) | comparisons between substrings or windows of fixed texts | 2 |
 
 ## Linear algebra
 
@@ -233,7 +234,7 @@ or pairwise statistics between mutable vectors. All three assume AF-F14.
 
 ## Range-query indexes
 
-All five answer aggregate queries between ranges of a fixed-length array
+All six answer aggregate queries between ranges of a fixed-length array
 under point assignments, on persistent version histories. The two ForkJoin
 documents are different designs with the same name.
 
@@ -279,6 +280,17 @@ documents are different designs with the same name.
   - Under the rectangular bounds, both operations take worst-case
     O(n^(τ+ε)), where τ = (62 − √977)/47 ≈ 0.6541. This is below the
     published 0.655994 for ephemeral dynamic range mode.
+- [`branch_jaccard/`](range-query-indexes/branch_jaccard/paper/branch_jaccard_paper.tex):
+  **BranchJaccard**: cross-version range set intersection, union,
+  symmetric difference, inclusion and Jaccard similarity between the sets
+  of values in two ranges of two versions.
+  - These are not bilinear, so they don't follow from the join indexes.
+  - A 4D first-occurrence hyperrectangle difference array computes all
+    block-span intersection counts between checkpoints, and a dirty-colour
+    correction handles the boundary blocks.
+  - O(n^(3/4)) amortized updates and O(n^(3/4)·log n) worst-case queries.
+  - Purely combinatorial and unconditional: no fast matrix multiplication
+    and no imported theorem.
 
 ## Persistent collections
 
@@ -322,20 +334,52 @@ no theorem) and include tested reference implementations.
     returns the partition sum modulo a chosen integer or saturated at a
     threshold.
   - Uses the Boolean tensor-contraction theorem of OpenAI family 378.
+- [`sparse_tree_inference/`](tree-structured-counting/sparse_tree_inference/paper.tex):
+  **sparse changes in exact inference on trees**: factor edits and one- or
+  two-site marginals on a fixed tree.
+  - O(log(k+2)) time per operation at a fixed number of states, where k is
+    the number of currently changed factors.
+  - A two-state reduction to dynamic prefix products gives a matching lower
+    bound.
+  - Unconditional. The catalogued ω = 9/4 only improves the dependence on
+    the number of states d.
 
-## Designs without a family
+## Subgraph counting
 
-- [`branchclique_research_2026-12-03/`](branchclique_research_2026-12-03/paper.tex):
-  **BranchClique**, worst-case fully persistent four-clique counting and the
-  induced four-vertex census of a graph under edge insertions and
-  deletions.
+Both maintain small-subgraph counts of a graph on a fixed vertex set under
+edge edits applied to any retained version.
+
+- [`branchclique_research_2026-12-03/`](subgraph-counting/branchclique_research_2026-12-03/paper.tex):
+  **BranchClique**: four-clique counts and the induced four-vertex census.
   - Under the rectangular bound: O(n^(25/16)+ε) worst-case updates and
     potential-edge queries, O(1) clique count, and O(n³ + T·n^(23/16))
     space.
-- [`substring_hamming_oracles/`](substring_hamming_oracles/paper.tex):
+- [`ForkCycle_research/`](subgraph-counting/ForkCycle_research/paper.tex):
+  **ForkCycle**: four-cycle counts and four-relation cyclic join sizes.
+  - Also counts cycles shared by two independently edited versions, and
+    hence the cycles created and destroyed between them.
+  - With ω ≤ 9/4 and the Assadi–Shah algorithm: Õ(M^(11/17)+η) worst-case
+    updates and constant-time counts. The exponent 11/17 ≈ 0.6471 is below
+    the published ephemeral 0.6569.
+
+## String indexes
+
+Both index a static text and compare substrings or windows chosen at query
+time.
+
+- [`substring_hamming_oracles/`](string-indexes/substring_hamming_oracles/paper.tex):
   **exact Hamming distance oracles for arbitrary substrings** of two fixed
   strings.
   - Under the rectangular integer-product bound: O(n^(2/7)) worst-case
     queries and O(n^(12/7)) retained words, at an Õ(n^(7/4)) build budget.
   - A second index uses a compressed selected-entry product (AF-F14,
     AF-F16). OrbitRope compares its preprocessing with this oracle.
+- [`window_substring_index/`](string-indexes/window_substring_index/window_substring_index.tex):
+  **counting shared substrings in two text windows**: the number of distinct
+  length-ℓ words common to two intervals, and their matching occurrence
+  pairs.
+  - Also returns a longest common substring, quantiles of window-clipped
+    common extensions, and a lexicographically selected common word.
+  - With AF-F14: Õ(n²/t^(937/437)) preprocessing and Õ(t) queries for
+    t = n^τ, 0 < τ ≤ 437/18437. Majdoddin's refinement (AF-F12) gives the
+    denominator exponent 898/403.

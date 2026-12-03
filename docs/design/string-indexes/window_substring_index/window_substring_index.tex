@@ -1,0 +1,229 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,margin=.89in,top=.88in,bottom=.88in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,microtype}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{173C48}\definecolor{accent}{HTML}{206A73}\definecolor{mute}{HTML}{52656A}
+\newcommand{\soft}{\widetilde O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\SA}{\mathrm{SA}}
+\newcommand{\lcp}{\operatorname{lcp}}
+\newcommand{\supp}{\operatorname{supp}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{mute}Two-window substring queries}
+\fancyhead[R]{\small\sffamily\color{mute}December 2026}
+\fancyfoot[C]{\small\sffamily\color{mute}\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\setlength{\parindent}{1.15em}\setlength{\parskip}{.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\hypersetup{pdftitle={Counting shared substrings in two text windows},pdfauthor={OpenAI ChatGPT},pdfsubject={Data structures for exact string queries}}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\color{accent}STRING ALGORITHMS \hfill 3 DECEMBER 2026\par}
+\vspace{.46cm}
+{\noindent\LARGE\bfseries\color{ink}Counting shared substrings in two text windows\par}
+\vspace{.12cm}
+{\noindent\large\color{mute}A faster space--query tradeoff for internal longest common substring\par}
+\vspace{.24cm}\noindent\rule{\linewidth}{.45pt}
+\begin{abstract}\noindent
+Given two intervals of a static text and a length $\ell$, we index the exact number of distinct $\ell$-letter words common to both intervals and the number of matching occurrence pairs. Both intervals and $\ell$ arrive online. The index also returns a longest common substring, a specified quantile of the window-clipped longest common extensions, and a lexicographically selected common word. Its construction represents all lengths by $O(n\log n)$ records tracking prefix classes and their previous occurrences. Orthogonal range decomposition turns each query into polylogarithmically many inner products in one sparse matrix. With the Alman--Vassilevska Williams thin-product theorem, the index has $\soft(n^2/t^{937/437})$ preprocessing time and space and $\soft(t)$ query time for $t=n^\tau$, $0<\tau\le437/18437$. Majdoddin's refinement gives the exponent $898/403$ in the denominator for $0<\tau\le403/18403$. Both improve the published $\soft(n^2/t^2)$ space bound for internal longest common substring in their stated ranges.
+\end{abstract}
+\section{The queries and the comparison}
+Let $T[0..n)$ be a string over an ordered, polynomial-size integer alphabet. Let $I=[a,b)$ and $J=[c,d)$ be arbitrary windows. For a length $\ell\ge1$ and a word $w$ of that length, write $f_I(w)$ for the number of occurrences wholly contained in $I$. Define
+\begin{equation}
+ P_\ell(I,J)=\sum_{|w|=\ell}f_I(w)f_J(w),
+ \qquad C_\ell(I,J)=\sum_{|w|=\ell}{\bf1}_{f_I(w)>0}{\bf1}_{f_J(w)>0}.
+ \label{eq:basic}
+\end{equation}
+$P_\ell$ is the inner product of the two word-frequency vectors, also called a spectrum kernel. $C_\ell$ counts the distinct words in their intersection. We include overlaps and the diagonal when the same start belongs to both windows. Empty or too-short windows give zero. Two separate texts can be concatenated with a separator and queried within their original boundaries.
+
+For example, take $T=\mathtt{banana}$, $I=[0,4)$ and $J=[2,6)$. The windows spell $\mathtt{bana}$ and $\mathtt{nana}$. Their common words of length two are $\mathtt{an}$ and $\mathtt{na}$. The second window contains $\mathtt{na}$ twice, so $C_2=2$ and $P_2=3$. The longest match is $\mathtt{ana}$ at positions $1$ and $3$.
+
+\begin{theorem}[Two-window index]\label{thm:main}
+Let $t=n^\tau$ with $\tau>0$ fixed. Each thin-product row of Table~\ref{tab:bounds} gives a deterministic static word-RAM index with preprocessing time and space $\soft(n^2/t^\kappa)$ and worst-case query time $\soft(t)$ throughout its indicated range. The same index supports $P_\ell$, $C_\ell$, lexicographic selection among distinct common words, order statistics of clipped extensions, and a longest common substring with two occurrence positions. A word is returned by its position and length.
+\end{theorem}
+\begin{table}[ht]\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lccc@{}}\toprule
+Source of tradeoff & Space denominator $\kappa$ & Valid $\tau$ up to & Query time\\ \midrule
+Amir et al., Prop.~1 \cite{amir} (LCS) & $2$ & $1/2$ & $\soft(t)$\\
+Catalog AF-F14 \cite{catalog,av} & $937/437=2.14416\ldots$ & $437/18437$ & $\soft(t)$\\
+Majdoddin, Cor.~9.1(a) \cite{majd} & $898/403=2.22828\ldots$ & $403/18403$ & $\soft(t)$\\
+Majdoddin, Cor.~9.1(b) \cite{majd} & $919/421=2.18289\ldots$ & $421/14421$ & $\soft(t)$\\ \bottomrule
+\end{tabular}
+\caption{Comparison at a fixed query-time parameter. The first row concerns internal longest common substring. The last three rows support every operation in Theorem~\ref{thm:main}. Tildes suppress factors polynomial in $\log(n+2)$.}
+\label{tab:bounds}
+\end{table}
+
+At a common space budget of $\soft(n^{1.96})$ words, the published internal LCS tradeoff gives query exponent $0.02$. The AF-F14 row gives $437/(25\cdot937)=0.018655\ldots$, and the next row gives $403/(25\cdot898)=0.017951\ldots$. Thus the space saving translates into a polynomial improvement in the query operation itself. These are comparisons of upper bounds. All three new rows use superlinear space, and the numerical gains in the table occur for small polynomial query times. The model charges unit cost for operations on words of $\Theta(\log(n+2))$ bits, with a sufficiently large constant for indices and polynomially bounded integers.
+
+\section{Representing every factor length}
+The suffix array lists suffixes in lexicographic order. On the path of suffix-array ranks put an edge of weight $\lcp(\SA[r],\SA[r+1])$ between successive ranks. Here $\lcp(i,j)$ denotes the common-prefix length of the suffixes at positions $i,j$. At level $\ell$, keep precisely the edges of weight at least $\ell$. Two suffixes of length at least $\ell$ lie in the same component exactly when their first $\ell$ symbols agree. Indeed, the suffixes with a fixed prefix form one consecutive block, with all internal edges of weight at least $\ell$. A suffix shorter than $\ell$ is an isolated vertex.
+
+Give each component a label. Within its members sorted by \emph{text position}, let $p(i)$ be the predecessor of $i$, or $-1$ for the first member. As $\ell$ decreases, encode intervals on which both the label and $p(i)$ stay fixed. A record is
+\[
+       (i,L,H,g,p), \qquad 1\le L\le H\le n .
+\]
+For each $\ell\in[L,H]$, the start $i$ belongs to label $g$ and has predecessor $p$. A label may denote a larger class at a smaller length. Every comparison in a query uses a single length.
+
+\begin{lemma}[Size of the representation]\label{lem:time}
+All records can be built deterministically in $O(n\log^2(n+2))$ time and $O(n\log(n+2))$ space. Their number is at most $n+2n\lfloor\log_2 n\rfloor$ for $n\ge1$.
+\end{lemma}
+\begin{proof}
+Start with singletons and insert the positive-weight edges in decreasing order. When components of sizes $s\le m$ merge, retain the label of the larger and move the $s$ members of the smaller. Every moving member may need a new label and predecessor. Among the retained members, a predecessor can change only at the old successor, in the retained set, of at least one moving position. There are at most $s$ such successors. For example, merging $\{1,5,9\}$ with $\{3,7\}$ changes the predecessors of both $5$ and $9$ even though they keep their label.
+
+Find the candidate successors before melding the sets, then recompute the predecessors of these candidates and the moving members in the merged set. A moving member joins a class at least twice as large, so it moves at most $\lfloor\log_2 n\rfloor$ times. Charging two changed positions per move and one initial record per position gives the count. All edges of a given weight $h$ act at level $h$. The prior state applies down to $h+1$, and the new state applies starting at $h$ in the descending sweep. Intermediate states at that level have zero duration and are omitted.
+
+Ordered balanced trees permit a successor lookup, insertion or predecessor lookup in $O(\log(n+2))$ time. Maintain a member list per component and an explicit current label per suffix. Reading two labels locates the sets to merge. Suffix-array construction by doubling and comparison sorting takes $O(n\log^2(n+2))$ time, and adjacent common-prefix lengths take linear time after the suffix array \cite{kasai}. The output and workspace fit the asserted bounds.
+\end{proof}
+\clearpage
+\begin{proposition}[Sharpness for explicit label intervals]\label{prop:sharp}
+There are binary texts for which every scheme assigning one equality-class label to each valid start at each length needs $\Omega(n\log n)$ constant-label intervals across all starts.
+\end{proposition}
+\begin{proof}
+Linearize a binary de Bruijn cycle of order $m$ by appending its first $m-1$ letters. The resulting text has $n=2^m+m-1$ letters. On the first $2^m$ starts, every binary $j$-letter word occurs exactly $2^{m-j}$ times for $1\le j\le m$. Such a cycle exists by an Euler tour of the binary overlap graph on $(m-1)$-letter words. Between lengths $j+1$ and $j$, each pair of equal-size sibling classes merges. They had different labels, and at most one old label can agree with the merged label. At least half the core starts change label at each of the $m-1$ transitions. Each change forces an interval boundary for that start.
+\end{proof}
+This bound concerns the representation in Lemma~\ref{lem:time}. It leaves open the size of a different representation with implicit labels.
+\section{From windows to sparse inner products}
+For $I=[a,b)$ define its valid start interval $A_\ell(I)=[a,b-\ell+1)$, interpreted as empty if $b-a<\ell$. At a fixed $\ell$ use two filters on records:
+\begin{align}
+ \mathcal R_\ell(I)&=\{(i,L,H,g,p)\mid i\in A_\ell(I),\ L\le\ell\le H\},\nonumber\\
+ \mathcal F_\ell(I)&=\{(i,L,H,g,p)\in\mathcal R_\ell(I)\mid p<a\}.\label{eq:rect}
+\end{align}
+There is exactly one active record per valid start. A class present in $A_\ell(I)$ has exactly one representative in $\mathcal F_\ell(I)$, its leftmost valid start. Every later member within this interval has a predecessor at or after $a$. This is the previous-occurrence principle from colored range searching \cite{muthu}, applied to classes that vary with $\ell$. The upper bound on $i$ eliminates suffixes shorter than $\ell$.
+
+Use $(i,L,H,p)$ as the four numerical point coordinates, and $g$ as a color. For lexicographic selection also attach $\rho(i)$, the suffix-array rank of $i$, as a fifth coordinate. Both filters in \eqref{eq:rect} are orthogonal boxes. For a box $B$, write $v(B)_g$ for its number of selected records of color $g$. Equation~\eqref{eq:basic} becomes
+\[
+ P_\ell(I,J)=v(\mathcal R_\ell(I))\cdot v(\mathcal R_\ell(J)),\qquad
+ C_\ell(I,J)=v(\mathcal F_\ell(I))\cdot v(\mathcal F_\ell(J)).
+\]
+The predecessor filter on \emph{both} sides matters. Applying it to one side alone still weights a common word by its multiplicity on the other.
+
+\begin{lemma}[One family of histogram rows]\label{lem:pool}
+For fixed dimension $d$, $R$ colored points yield a family of histogram rows with $O(R\log^d(R+2))$ total nonzero entries. The dot product of the histograms of any two orthogonal boxes is a sum of $O(\log^{2d}(R+2))$ requested row products. The sum of all entries across all rows is also $O(R\log^d(R+2))$.
+\end{lemma}
+\begin{proof}
+Compress the coordinate ranks in each dimension and build complete binary interval trees. For each point, take the Cartesian product of its ancestor paths, one per coordinate. For each resulting tuple of interval nodes, increment the entry for the point's color in the tuple's row. Generate the tuples and sort by tuple and color to construct nonempty rows deterministically. Each point generates $O(\log^d(R+2))$ increments. An orthogonal box decomposes disjointly into $O(\log^d(R+2))$ canonical boxes. The sum of their rows is the required histogram. Expand the two sums by bilinearity. Missing boxes contribute zero and can be recognized in a sorted dictionary. All rows, at every depth, share one index.
+\end{proof}
+
+For $d=5$ take $M=\max\{n,1,\text{total number of nonzeros}\}=\soft(n)$ as the sparsity budget. All row entries have polynomial magnitude. A label's degree below counts the rows containing it, independently of its weight in any one of them.
+
+\section{The index for sparse rows}
+The input theorem concerns two dense integer matrices of shapes $N\times D$ and $D\times N$. Suppose deterministic preprocessing takes $\soft(N^2/D^\alpha)$ time and space and permits a subsequently chosen entry to be read in $\soft(D^\beta)$ time for $N\ge D^h$, with entries of magnitude $N^{O(1)}$. Catalog AF-F14 gives $(h,\alpha,\beta)=(18,.063,.437)$ \cite{av,catalog}. Two further triples are $(18,.092,.403)$ and $(14,.077,.421)$ \cite{majd}. All three have $h>1+\alpha$. The construction uses the online entry theorem, so its guarantee applies to adaptively chosen window queries.
+
+\begin{lemma}[Sparse row product]\label{lem:sparse}
+Let $M$ bound the total number of nonzero entries in a family of integer rows. For a degree cutoff $1\le t\le M$, choose a positive integer $D$ and let $N=\lceil M/t\rceil$. Under the dense theorem above, if $N\ge D^h$ and entries are polynomial in $N$, a deterministic index uses
+\begin{align}
+ \text{preprocessing time and space}&=\soft\bigl(M+M^2/D+N^2/D^\alpha\bigr),\label{eq:resource}\\
+ \text{time per dot product}&=\soft\bigl(t+D^\beta\bigr).\nonumber
+\end{align}
+Here each stored row is nonempty. A shared zero row handles empty supports.
+\end{lemma}
+\begin{proof}
+Store each row as a sorted sparse dictionary. A row with at most $t$ nonzero entries can be scanned, using binary searches in its partner. There are at most $N$ remaining heavy rows. Call a label \emph{rare} if its degree $e_g$ is at most $M/D$. For each rare label enumerate all ordered pairs of incident heavy rows, including self-pairs. Accumulate the products of the two entries by the row-pair key. The number of contributions before aggregation is at most
+\[
+          \sum_{g\ {\rm rare}}e_g^2\le(M/D)\sum_g e_g\le M^2/D .
+\]
+Deterministic sorting and aggregation cost only logarithmic overhead. A missing pair key has rare contribution zero.
+
+There are at most $D$ remaining labels. Form a zero-padded $N\times D$ matrix $X$ of their entries on heavy rows and build the dense oracle on $X,X^\top$. Writing the input costs $O(ND)$, absorbed by $O(N^2/D^\alpha)$ since $N\ge D^{1+\alpha}$. A heavy pair uses one rare-table lookup and one oracle call. The disjoint label classes sum to the required dot product. This argument also allows signed integer weights.
+\end{proof}
+The heavy-row / frequent-element split is related to the set-intersection indexes of Kopelowitz and Vassilevska Williams \cite{kw}. Tomar already uses thin-product theorems to improve set disjointness at small polynomial query times \cite{tomar}. Lemma~\ref{lem:sparse} preserves exact multiplicities, handles a sparse unrestricted color universe, and accounts for the construction time of the resulting index.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, resource bounds]
+Take $D=\max\{1,\lfloor t^{1/\beta}\rfloor\}$. If $t=n^\tau$ and $\tau\le\beta/(h+\beta)$, then $t^{h/\beta}\le n/t\le N$. Entries of the pooled rows are polynomial in $n$ and thus in $N$ throughout these ranges. Substituting in \eqref{eq:resource} gives
+\[
+     \kappa=\min\{1/\beta,\ 2+\alpha/\beta\}.
+\]
+In all three cases the second term is smaller. The $M$ term is absorbed since $2-\tau\kappa>1$. Substitution yields Table~\ref{tab:bounds}. Lemmas~\ref{lem:time} and \ref{lem:pool} cost $\soft(n)$ before sparse indexing. Box decompositions, dictionary lookups, and the binary searches below contribute polylogarithmic factors per query.
+\end{proof}
+
+\clearpage
+\begin{corollary}[A wider range]\label{cor:range}
+Let $r_*=\log(4)/(5\log(10))$ under catalog AF-F12, or $r_*=\log(4)/(5\log(5))$ under Majdoddin's Theorem~7.4. For every fixed
+\[
+      0<\tau<r_* /(2+r_*)
+\]
+there is $\delta_\tau>0$ for which all operations of Theorem~\ref{thm:main} take $\soft(n^\tau)$ time after $\soft(n^{2-2\tau-\delta_\tau})$ preprocessing time and space. The two right endpoints are respectively $0.056787\ldots$ and $0.079304\ldots$.
+\end{corollary}
+\begin{proof}
+Both inputs give, for fixed $r<r_*$ and $q>0$, an oracle for $D\le N^r$ with preprocessing $\soft(N^2/D^\gamma)$ and query $\soft(D^q)$ for some $\gamma>0$ \cite{av,majd}. Choose $r<r_*$ and $\eta>0$ satisfying $(2+\eta)\tau<r(1-\tau)$. Set $D=\lfloor t^{2+\eta}\rfloor$ for large $n$, and $q=1/(2+\eta)$. Then $D\le N^r$ and $D^q\le t$. Relative to $\soft(n^2/t^2)$, the two quadratic terms save factors of $t^\eta$ and $t^{(2+\eta)\gamma}$. The proof of Lemma~\ref{lem:sparse} applies, shrinking $\gamma$ if needed so $ND\le N^2/D^\gamma$. Choose $\delta_\tau$ no greater than $\tau\eta$, $\tau(2+\eta)\gamma$ and $1-2\tau$.
+\end{proof}
+\section{Selection, witnesses and exact similarity}
+For starts $i\in I$ and $j\in J$ let
+\[
+       E_{I,J}(i,j)=\min\{\lcp(i,j),b-i,d-j\}.
+\]
+This clipped longest common extension measures the match without crossing a window endpoint. Each ordered pair contributes to $P_\ell$ exactly when its extension reaches $\ell$. Hence
+\begin{equation}
+  P_\ell(I,J)=\#\{(i,j)\in I\times J\mid E_{I,J}(i,j)\ge\ell\}.
+  \label{eq:tail}
+\end{equation}
+Set $P_0=|I||J|$ for this identity. Binary search over $0\le\ell\le\min\{|I|,|J|\}$ for the greatest $\ell$ with $P_\ell\ge r$ gives the $r$-th largest extension, including zeros and ties. Return a missing-rank flag for $r\notin[1,|I||J|]$. The maximum is the internal LCS length, with zero by convention for empty windows. Amir et al.\ used the corresponding clipped-start existence test for LCS \cite{amir}. The tail counts give every order statistic and $P_\ell-P_{\ell+1}$ gives the number of pairs of exact positive match length $\ell$.
+
+For a fixed length with $C_\ell>0$, restrict the \emph{first} distinct-word box by $\rho(i)<u$ and leave the second box unchanged. The resulting count is the number of shared words whose first-window representative has suffix rank less than $u$. All suffixes beginning with the same $\ell$-letter word occupy one suffix-array interval. Thus the order of the representatives in the suffix array agrees with the lexicographic order of their words, even though each representative was chosen by text position. For $1\le r\le C_\ell$, binary search for the smallest $u$ with restricted count at least $r$. Exactly one representative enters at rank $u-1$, so $(\SA[u-1],\ell)$ represents the answer. The representative is chosen before the suffix-rank restriction is applied. Explicitly copying the returned word takes an additional $O(\ell)$ time.
+
+To recover witnesses for a positive LCS length $h$, select the first common $h$-letter word with first-window start $i$. Search for the smallest $e\in[c+h,d]$ such that $P_h([i,i+h),[c,e))>0$. Then $e-h$ is its earliest start in the second window. Each search uses $O(\log(n+2))$ count queries. Together with the resource proof this establishes the remaining operations in Theorem~\ref{thm:main}.
+
+Three counts also give the exact Jaccard similarity of the two sets of length-$\ell$ words. The intersection size is $C_\ell(I,J)$, and the union size is $C_\ell(I,I)+C_\ell(J,J)-C_\ell(I,J)$. One can return the two integers and let the application choose its convention for two empty sets. The analogous three frequency products give the squared Euclidean distance between word-frequency vectors. All these statistics can be recomputed at a different length on the same index.
+
+\clearpage
+\section{Equivalence to two-range equal-pair counting}
+A second consequence of the representation holds independently of thin-matrix bounds. In the \emph{two-range equal-pairs} problem, preprocess an integer array and count equal-value occurrence pairs across two query intervals \cite{range}. We use the convention of ordered pairs, with a copy of the array when disjoint query intervals are required.
+
+\begin{theorem}[Online reductions]\label{thm:equiv}
+Variable-length two-window occurrence-pair counting, variable-length two-window distinct-word intersection counting, and two-range equal-pair counting reduce to one another with $\soft(n)$ preprocessing outside the target index, an instance of length $\soft(n)$, and polylogarithmically many target queries per source query. The converse reductions here use a polynomial-size integer alphabet.
+\end{theorem}
+\begin{proof}
+For either window count, use Lemma~\ref{lem:pool}. Encode each nonempty row as an array block listing each color as many times as its entry value. The total expanded length is $\soft(n)$ by the last assertion of that lemma. Concatenate the blocks and make a second copy. The dot product of any two rows is one equal-pairs query between the corresponding blocks of the first and second copies. Use these products for the two box covers. This proves both forward reductions. Conversely, an ordinary integer array regarded as a text with $\ell=1$ gives the equal-pairs query directly through $P_1$.
+
+For the reduction to $C_1$, decompose an input array's intervals into dyadic intervals. Let $m_B(x)$ count the occurrences of $x$ in dyadic interval $B$. For each $B$ and bit position $j$, store a text block listing once every symbol whose count $m_B(x)$ has bit $j$ set. Across all levels and bits these blocks have length $O(n\log^2(n+2))$ because each positive entry uses at most $O(\log(n+2))$ bits and there are $O(n\log(n+2))$ positive entries. Empty blocks contribute zero. For two canonical intervals $B,F$ their equal-pair count is
+\[
+ \sum_{j,k}2^{j+k}\,C_1\bigl(\mathrm{block}(B,j),\mathrm{block}(F,k)\bigr)
+   =\sum_x m_B(x)m_F(x).
+\]
+Summing over the canonical interval pairs answers the original query. All encodings are fixed before the first query, so adaptive queries are allowed.
+\end{proof}
+
+An analogous existence equivalence links internal LCS with static set disjointness. For the forward direction use the support sets of the canonical rows. A clipped pair count is positive exactly when at least one queried pair of support sets intersects. Binary search obtains the LCS length, and further binary searches on the two ranges of eligible starts isolate an occurrence pair of that fixed length. In the reverse direction concatenate the members of each input set as one window. Two sets intersect exactly when their windows have a positive LCS, as in \cite[Theorem~1]{amir}. That theorem's historical space lower bound assumes Strong SetDisjointness. Tomar's Corollary~4.2 already establishes a polynomial saving for the underlying set problem at small polynomial query times \cite{tomar}. The construction here transfers improvements to text queries and retains multiplicities and representatives.
+
+\paragraph{An elementary linear-space option.}
+Without any fast matrix theorem, one can store all products of heavy rows explicitly. Scanning each heavy row against every heavy partner costs $\soft(M\lceil M/t\rceil)$ time in total, since the sum of heavy-row sizes is at most $M$. The final data structure uses $\soft(M+(M/t)^2)$ words and queries take $\soft(t)$ time. In particular at $t=\sqrt n$ the entire suite has $\soft(n)$ space, $\soft(n^{3/2})$ preprocessing, and $\soft(\sqrt n)$ query time.
+
+\clearpage
+\paragraph{A different operating point.}
+For $n$ queries, a cheaper construction is available. It illustrates the effect of preprocessing cost on the choice of index. Under the catalogued $9/4$ square exponent with its exact integer word-RAM transfer \cite{persistent}, take $t=M^{5/13}$, $D=\lceil M^{8/13}\rceil$ in the sparse row construction, with $N=\lceil M/t\rceil$. Accumulate rare contributions for each heavy pair and explicitly multiply the $N$-by-$D$ dense core by its transpose. Its dimensions are $O(M^{8/13})$, so this product costs $O_\eps(M^{18/13+\eps})$ word operations for every $\eps>0$. Rare contributions cost $\soft(M^2/D)=\soft(M^{18/13})$. The final index needs $\soft(n^{16/13})$ words for the heavy-pair table, the rows, and the box dictionaries. Each query takes $\soft(n^{5/13})$ time by lookup or a light-row scan. Consequently construction and $n$ adaptive queries together cost $O_\eps(n^{18/13+\eps})$ time. This recovers the $2\omega/(\omega+1)$ workload exponent familiar from equal-pair range queries \cite{range}, here for variable-length words in independently chosen windows. Theorem~\ref{thm:main} addresses a different point at which the user allocates more space for faster individual queries.
+
+\section{Related constructions and reproducibility}
+Belazzougui and Cunial compute exact string kernels for two whole strings, including the frequency product in \eqref{eq:basic} \cite{kernel}. Alanko et al.\ operate directly on compact sets of words of a chosen length \cite{sbwt}. In the present problem the two windows and the factor length are arguments to each query. On the longest-match side, Proposition~1 of Amir et al.\ gives the explicit two-window tradeoff in Table~\ref{tab:bounds}, with stronger bounds for special positions of the windows \cite{amir}. The published bounds cited here support the specific comparison in the table. Priority for every equivalent formulation remains open.
+
+The ProveIt theorem catalog's thin-product statement AF-F14 and its more general AF-F12 are the sole imported inputs for the two corresponding bounds \cite{catalog}. Its persistent sparse-product package treats fixed-dimensional orthogonal filters and supplies the integer multiplication transfer for the workload bound \cite{persistent}. In the design collection, pooled persistent product measures index correlations of supplied vector versions by coordinate range \cite{design}. The Versioned Range Join Index in the same collection takes weighted arrays and supports interval equijoins across edited snapshots. In our setting the rows must first be constructed from the text. A query can refer to any factor length. The predecessor information in Lemma~\ref{lem:time} gives a compact representation of the distinct-word filter at all these lengths.
+
+\paragraph{Executable checks.}
+The Python files supplied with this paper construct the suffix classes, store their predecessor histories, form canonical boxes, and implement all operations of Theorem~\ref{thm:main}. The elementary backend builds the heavy-row table described in Section~6 and uses binary search on sorted rows for light queries. The other backend implements the rare/frequent split and evaluates frequent-label dots by ordinary exact arithmetic. These dots cost linear time in their displayed dimension. Python uses hashing to construct the canonical boxes. The paper's deterministic construction sorts the generated records. The fast word-RAM kernel for Table~\ref{tab:bounds} is imported from the cited papers.
+
+The test driver reconstructs substring sets and multisets by slicing the text and computes common extensions by direct symbol comparisons. It tested 321,206 class-equality claims and 68,276 predecessors across 1,032 texts. The end-to-end tests covered 5,288 ordered window pairs, with 15,499 checks each of $P_\ell$ and $C_\ell$, 35,479 lexicographic selections, 19,837 clipped-extension ranks, and 5,288 longest-match witnesses. They include all pairs of windows on each binary text through length four, alongside seeded cases with repeated symbols, ties and empty windows. A separate fixture checks weighted products with both rare and frequent contributions. The elementary backend passed an additional 1,424 window-pair tests, and a binary de Bruijn example checks the interval-boundary argument. The exact counts and reproducing command are in \texttt{verification.txt}.
+
+\paragraph{Further research questions.}
+Can one reduce the polylogarithmic cost of decomposing the two five-dimensional boxes by using the fact that both boxes stab the same length? Can a representation based on text repetitiveness improve the space bound on compressible texts, despite Proposition~\ref{prop:sharp} for explicit labels? Finally, at which larger query exponents can one beat the $n^2/t^2$ space curve? The reduction in Theorem~\ref{thm:equiv} allows an improved index for plain equal-pair counting to transfer to both window statistics.
+
+\begin{thebibliography}{11}\small
+\bibitem{amir} A.~Amir, P.~Charalampopoulos, S.~P.~Pissis, and J.~Radoszewski. Dynamic and internal longest common substring. \emph{Algorithmica} (2020), Section~3, Theorem~1 and Proposition~1. \href{https://doi.org/10.1007/s00453-020-00744-0}{doi:10.1007/s00453-020-00744-0}.
+\bibitem{av} J.~Alman and V.~Vassilevska Williams. Truly subquadratic 3SUM and truly subcubic APSP via triangles in sparse lopsided graphs. Theorem~24 and Corollary~26, 2026. \href{https://arxiv.org/abs/2610.06783v1}{arXiv:2610.06783v1}.
+\bibitem{majd} R.~Majdoddin. Thin matrix products up to $D\le N^{0.172}$ and lossless reductions for 3SUM, Exact Triangle and APSP. Theorem~7.4 and Corollary~9.1, 2026. \href{https://arxiv.org/abs/2610.17420v1}{arXiv:2610.17420v1}.
+\bibitem{tomar} T.~S.~Tomar. Which fine-grained lower bounds survive the refutation of 3SUM and APSP? Section~4, Proposition~4.1 and Corollary~4.2, 2026. \href{https://hexagonmath.org/pdf/2611.00388v1}{Hexagon 2611.00388v1}.
+\bibitem{kw} T.~Kopelowitz and V.~Vassilevska Williams. Towards optimal set-disjointness and set-intersection data structures. \emph{ICALP}, 2020. \href{https://doi.org/10.4230/LIPIcs.ICALP.2020.74}{doi:10.4230/LIPIcs.ICALP.2020.74}.
+\bibitem{range} L.~Duraj, K.~Kleiner, A.~Polak, and V.~Vassilevska Williams. Equivalences between triangle and range query problems. \emph{SODA}, 2020, Theorem~1.2. \href{https://people.csail.mit.edu/virgi/RangeQueriesAndTriangles.pdf}{Author copy}.
+\bibitem{kernel} D.~Belazzougui and F.~Cunial. A framework for space-efficient string kernels. \emph{Algorithmica} 79 (2017), 857--883. \href{https://doi.org/10.1007/s00453-017-0286-4}{doi:10.1007/s00453-017-0286-4}.
+\bibitem{sbwt} J.~N.~Alanko, L.~Depuydt, C.~Marchet, and S.~J.~Puglisi. Fast set operations for compact $k$-mer sets. \emph{WABI}, 2026. \href{https://doi.org/10.4230/LIPIcs.WABI.2026.18}{doi:10.4230/LIPIcs.WABI.2026.18}.
+\bibitem{kasai} T.~Kasai, G.~Lee, H.~Arimura, S.~Arikawa, and K.~Park. Linear-time longest-common-prefix computation in suffix arrays and its applications. \emph{CPM}, 2001. \href{https://doi.org/10.1007/3-540-48194-x_17}{doi:10.1007/3-540-48194-x\_17}.
+\bibitem{muthu} S.~Muthukrishnan. Efficient algorithms for document retrieval problems. \emph{SODA}, 2002, 657--666.
+\bibitem{catalog} V.~Reshetnikov, \emph{ProveIt}, theorem catalog. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/86eb4727a40724b237105380a50f7ad3c584382f/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Fine-grained algorithms, AF-F12 and AF-F14}.
+\bibitem{persistent} \emph{The static complexity of fully persistent sparse products}. ProveIt research package. Fixed algebraic kernel and modular execution lemma, and fixed-dimensional orthogonal filters corollary. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/86eb4727a40724b237105380a50f7ad3c584382f/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research/paper.tex}{Pinned manuscript}.
+\bibitem{design} V.~Reshetnikov, \emph{ProveIt}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/86eb4727a40724b237105380a50f7ad3c584382f/docs/design/README.md}{data structure designs}. Its \href{https://github.com/VladimirReshetnikov/ProveIt/blob/86eb4727a40724b237105380a50f7ad3c584382f/docs/design/versioned_range_join_index_2026-12-03.zip}{Versioned Range Join Index} is supplied as an archive. Repository references use commit \texttt{86eb4727a407}, accessed December 3, 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\C}{\mathcal C_4}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\Set}{\operatorname{SetEdge}}
+\newcommand{\Count}{\operatorname{Count}}
+\newcommand{\Common}{\operatorname{Common}}
+\newcommand{\Diff}{\operatorname{Diff}}
+\newcommand{\Part}{\operatorname{Part}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\tstar}{\frac{11}{17}}
+\newcommand{\gstar}{\frac{13-\sqrt{19}}6}
+\title{\textbf{ForkCycle: Persistent Cyclic-Join Statistics}\\[.3em]\large Worst-case branching updates, exact cycle-set differences,\\and adaptive cross-snapshot queries}
+\author{Research design note}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We design an exact, fully persistent index for the four-cycle count of an undirected graph and for the size of a four-relation cyclic join. Every historical snapshot can be queried or edited; the algorithm also counts cycles shared by two independently edited versions, and hence the exact numbers of cycles created and destroyed between them. Accepting the matrix-multiplication upper bound $\omega\le9/4$ catalogued in ProveIt, and using the parameterized dynamic four-cycle algorithm of Assadi and Shah (PODS 2025), we obtain deterministic $\softO_\eta(M^{11/17+\eta})$ worst-case update time for every $\eta>0$ and constant-time count queries, where $M$ bounds the number of edges in a snapshot. This exponent is $0.6470588\ldots$, improving the published $0.6568557\ldots$ ephemeral bound under the new arithmetic premise. The new design combines forkable microstep memory, a collision-free canonical edge-set trie, and private trial updates. If two snapshots have symmetric difference $d$, smaller one-sided difference $k$, smaller size $s$, and intersection size $c$, their common cycle count costs $\softO_\eta(\min\{d+1+kM^{11/17+\eta},s+1+(c+1)^{(13-\sqrt{19})/6+\eta}\})$, using also ProveIt's static sparse four-cycle theorem. In particular, a one-edge replacement needs one trial deletion (and a containment case needs none). The proof accounts for background computation, branching, exact arithmetic, persistent space and adaptive query selection. A reference implementation and differential tests exercise the new persistence and query layer with a simple, slower counting backend. The result is a conditional research design, not an independently certified upstream theorem or a practical fast-multiplication implementation.
+\end{abstract}
+
+\section{Problem and contribution}
+A network analyst may compare several alternative graph edits. A database may retain multiple hypothetical states of a relation. A version-control or audit system may need to distinguish structures that survived from structures that disappeared. Counting the change in the \emph{number} of motifs is not enough: two versions with the same count can have completely disjoint motif sets. An exact intersection count resolves that ambiguity without enumerating the motifs themselves. For example, a graph with $M$ edges can contain $\Theta(M^2)$ four-cycles, whereas two very similar versions may differ in only a few edges.
+
+The proposed abstraction, \emph{ForkCycle}, extends immutable graph collections with an index for non-induced four-cycles and their changes. We use an established worst-case dynamic algorithm as the low-level counter, retune its phases using the catalogued square exponent, and augment it with a canonical representation of graph content distinct from the low-level counter's execution state. The distinction is crucial: two snapshots with equal edge sets may have completely different phase counters or partially completed products. Their graph roots should compare equal, but their suspended programs must not be confused.
+
+The source review used ProveIt's theorem index, its theoretical-computer-science packages (in particular sparse four-cycle counting), the \texttt{web/openai} family 107 and 379 entries, the \texttt{web/anthropic} CS directory, and the existing design index \cite{provecatalog,webcatalog,designcatalog}. Existing designs include branchable matrix inverses, graph walk series, persistent sparse products, mode, and inner products. The specific interface here is different: a simple-cycle set intersection and an output-independent turnover measure for arbitrary historical graph snapshots. Durable7's immutable graph and exact snapshot conventions motivate the interface \cite{durable}. We do not alter either repository. We use no GRH or complexity-class collapse and no lower-bound claim about matrix multiplication.
+
+\section{Interface and computational model}\label{sec:model}
+Fix a known vertex universe $[N]=\{0,\ldots,N-1\}$, $N\ge2$. A version $v$ denotes a simple undirected loopless graph $G_v=([N],E_v)$. Let $M\ge2$ be an upper bound on $|E_v|$ (including intermediate public or trial states), and let $U$ denote the number of successful retained updates so far. The empty graph is the initial version; build an arbitrary graph by inserting its edges. All vertex IDs fit in one word. We work in a deterministic random-access model with words of $O(\log(N+M+U+2))$ bits (increase the bound for a longer declared execution horizon, including a query's finite scratch computation). A constant number of such words can store a count of up to $N^4$ or $O(M^2)$ cycles. In complexity estimates $\softO$ hides polylogarithms in $N+M+U+2$; $\eta>0$ is arbitrary but fixed. In the conventional polynomial-universe, polynomial-horizon regime these factors can be absorbed into an arbitrarily small power of $M$. Bounds are in terms of the capacity, not the current size of a sparse child of a much denser parent.
+
+A cycle is an unoriented cyclic ordering of four distinct vertices, modulo reversal and rotation, with all four edges present. Chords are permitted. Write $\C(G)$ for the set of such cycles and $f(G)=|\C(G)|$. The principal interface is:
+\begin{center}
+\begin{tabular}{p{.31\linewidth}p{.60\linewidth}}
+\toprule
+Operation & Semantics\\\midrule
+$\Set(v,u,w,b)$ & Return a version with edge $\{u,w\}$ present iff $b=1$; $v$ is unchanged. A no-op returns $v$.\\
+$\Count(v)$ & Return $f(G_v)$.\\
+$\operatorname{HasEdge}(v,u,w)$ & Exact membership in the snapshot.\\
+$\operatorname{Impact}(v,u,w,b)$ & Return the signed count difference of the requested edit without publishing a version.\\
+$\Common(v,w)$ & Return $|\C(G_v)\cap\C(G_w)|$.\\
+$\operatorname{Turnover}(v,w)$ & Return $(\text{lost},\text{shared},\text{gained})$ for the ordered pair of versions.\\
+$\Part(v,F)$ & Count cycles in $G_v$ containing every edge in a specified set $F$.\\
+$\operatorname{Audit}(v)$ & Return participation counts for all present edges (and active vertices).\\\bottomrule
+\end{tabular}
+\end{center}
+For every operation using a vertex or edge, invalid IDs, loops, or an edit exceeding the capacity produce an error before publishing a new snapshot. Set semantics, not a toggle, are the public contract. $F$ is deduplicated; $\Part(v,\varnothing)=\Count(v)$ and $\Part(v,F)=0$ for $|F|>4$. Snapshot handles are immutable, belong to one arena, and can be used in arbitrary order. Cross-arena comparison needs an explicit import. The API is not a confluent-persistence construction for arbitrary merges; it supplies exact cross-version analytics.
+
+\begin{theorem}[ForkCycle, conditional]\label{thm:main}
+Assume the catalogued square multiplication upper bound in \cite{oa107,oa379}, the parameterized Assadi--Shah dynamic algorithm \cite{as}, and the static sparse four-cycle theorem in \cite{static}. Put $t=\tstar$ and $\gamma=\gstar$. For each fixed $\eta>0$, ForkCycle has the following deterministic worst-case bounds. All published versions remain usable. Let $d_v=|E_v\setminus E_w|$, $d_w=|E_w\setminus E_v|$, $d=d_v+d_w$, $k=\min(d_v,d_w)$, $s=\min(|E_v|,|E_w|)$, $c=|E_v\cap E_w|$.
+\begin{align*}
+T_{\rm set},T_{\rm impact},T_{\rm part}&=\softO_\eta(M^{t+\eta})\quad (|F|\le4),\\
+T_{\rm count}&=O(1),\qquad T_{\rm member}=O(\log N),\\
+T_{\rm common},T_{\rm turnover}&=\softO_\eta\!\left(\min\left\{d+1+kM^{t+\eta},\;s+1+(c+1)^{\gamma+\eta}\right\}\right),\\
+T_{\rm audit}&=\softO_\eta((|E_v|+1)^{\gamma+\eta}).
+\end{align*}
+Identical canonical graph roots give $\Common$ and turnover in $O(1)$ time. Retained space is $\softO_\eta(S_0+U(1+M^{t+\eta}))$ words, where $S_0$ is the empty backend's state, which can be allocated lazily or built once with polynomial preprocessing in $M,N$. Temporary query allocations are charged to the query's running time, and are reclaimable on return. Initialization by replay from empty costs $\softO_\eta(m_0 M^{t+\eta})$ for $m_0$ initial edges, in addition to initialization of the backend. No claim of optimal preprocessing is made.
+\end{theorem}
+
+The theorem separates two imported algorithmic facts from the new construction. The first dynamic improvement needs the square bound only; the faster static audit and second branch of the adaptive query need the stronger rectangular hypothesis. Without the static theorem one can substitute any deterministic static exact counter, or omit that branch of the minimum. With the published 2025 multiplication bounds instead of the accepted catalog, the same persistent architecture has the published exponent plus polylogarithmic overhead. Thus the persistence layer is independent of any unproved arithmetic premise.
+
+\section{Retuning the dynamic backend}\label{sec:backend}
+\subsection{Imported parameterized algorithm}
+Assadi and Shah \cite{as} develop an online algorithm for fully dynamic four-cycle counting, via four-layered graphs. In the layered model, a query for an endpoint pair computes a three-edge path count in the other three relations; an insertion or deletion changes the join size by that count, with the appropriate sign. The general-graph reduction counts only simple cycles. We use their parameterized construction and its correctness, rather than claim a new proof of its degree-class maintenance algorithm. It uses signed phase differences, overlapping degree classes with transition work distributed over updates, wedge tables, and dense matrix products scheduled across subsequent updates. In particular the algorithm is \emph{worst-case}, not merely amortized. This property is essential in Section~\ref{sec:persist}.
+
+Here is the relevant parameter interface (Sections 3--7 and Appendix B of \cite{as}, equations (2), (5)--(11)). Denote by $\Omega(a,b,c)$ any upper exponent for multiplication of $M^a\times M^b$ and $M^b\times M^c$ matrices, and by $\omega$ a square upper exponent. For positive parameters $e,e_1,e_2,\delta$, with $e_1\ge e$, the target update exponent is $2/3-e$. The warm-up subroutine freezes the first and third relations and uses chunks of length $M^{2/3-e_1}$. Sufficient inequalities for its matrix-product and enumeration work are
+\begin{align}
+\Omega(1/3+e_1,2/3-e_1,1/3+e_1)&\le 4/3-2e_1,\label{eq:w1}\\
+\Omega(2/3+2e,1/3-e_1+e_2,1/3-e_1+e_2)&\le4/3-2e_1,\label{eq:w2}\\
+3e_1+2e&\le e_2,\quad e_1\le1/6,\quad e_1-e_2\le1/3.\label{eq:w3}
+\end{align}
+The main phase length is $M^{1-\delta}$. The non-tiny layer dimension is $O(M^{2/3+2e})$, and the old-phase products must be finished within a phase. The other constraint limits the number of pairs of high-degree endpoints with one side in the new phase. These give
+\begin{align}
+\omega(2/3+2e)&\le (1-\delta)+(2/3-e),\label{eq:phase}\\
+3e&\le\delta,\qquad e\le1/6.\label{eq:pairs}
+\end{align}
+The tiny-vertex and class-transition arguments in Sections 6--7 use their stated degree bounds; comparisons such as $2/3+2e\le1-3e$ and $2/3-4e\le1-3e$ also hold for our parameters. We take the published parameterized algorithm as a dependency; the proof here checks its numerical requirements rather than reimplementing every auxiliary table. Positive exponent slack is permitted throughout, as is usual when $\omega$ is an infimum. To be conservative one may choose $e<1/51$ arbitrarily close to $1/51$, keep $e_1=1/51$, $e_2=5/51$, and set $\delta=3e$. This gives strict phase slack and $e_1>e$. Equivalently, retain the limiting rational parameters and increase the per-update microstep budget by $M^{\eta}$.
+
+\subsection{The $11/17$ exponent}
+\begin{lemma}[Backend instantiation]\label{lem:backend}
+Under $\omega\le9/4$ over $\mathbb C$, the parameterized Assadi--Shah engine gives a deterministic exact counter with update time $\softO_\eta(M^{11/17+\eta})$ in the stated model, and a constant-time count readout. Its updates admit an elementary-step implementation, including suspension of matrix products.
+\end{lemma}
+\begin{proof}
+Using $\delta=3e$ in \eqref{eq:phase} yields
+\[
+ e\le\frac{5-2\omega}{6\omega+12}.
+\]
+The right side is $1/51$ at $\omega=9/4$. Set the limiting parameters
+\[
+ e=e_1=1/51,\qquad e_2=5/51,\qquad \delta=3/51.
+\]
+The principal exponents (all expressed with denominator 51) are
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Quantity & Exponent\\\midrule
+Tiny degree threshold & $15/51$\\
+Low/medium threshold & $18/51$\\
+High degree threshold / target update & $33/51$\\
+Non-tiny vertex bound & $36/51$\\
+Phase length & $48/51$\\
+Warm-up chunk length & $33/51$\\\bottomrule
+\end{tabular}
+\end{center}
+The square product exponent is $(9/4)(36/51)=81/51$, exactly the budget $(48+33)/51$. The new-high and total-high cardinality exponents are $15/51$ and $18/51$, so the pair budget is $33/51$. The only rectangular shapes needed in \eqref{eq:w1}--\eqref{eq:w2} have two equal shorter dimensions. Splitting the longest dimension into square-size blocks (summing outputs if it is the middle dimension) gives $\Omega(x,y,y)\le x+(\omega-1)y$ for $x\ge y$. Consequently the two warm-up exponents are at most
+\[
+ \frac{33+(5/4)18}{51}=\frac{37}{34},\qquad
+ \frac{36+(5/4)21}{51}=\frac{83}{68}.
+\]
+Both are strictly below $66/51=22/17$. The remaining checks are $3e_1+2e=e_2$, $e_1,e\le1/6$, $e_1-e_2\le1/3$, and $3e=\delta$; the transition comparisons follow immediately. Decreasing $e$ slightly only makes the first phase inequality strict and reduces the second rectangular shape. Absorb all multiplication and polylogarithmic slack into $\eta$. The counter keeps its scalar total after every complete edit. Matrix programs can be stopped at individual arithmetic/memory instructions, so the background-work budget can be enforced at this granularity. The arithmetic justification follows in Section~\ref{sec:arith}.
+\end{proof}
+
+\begin{remark}
+This does not derive an improved exponent merely by plugging $9/4$ into the abstract of \cite{as}; the warm-up rectangular constraints are checked as well. No exact rectangular formula is needed in this part. The value $11/17$ is the limiting solution of the stated phase inequalities with this square bound, not a lower bound on four-cycle counting. We make no claim that it is optimal, or that every later dynamic algorithm has been surveyed.
+\end{remark}
+
+\subsection{Exact integer counts and uniformity}\label{sec:arith}
+Family 107.1 is stated over $\mathbb C$. Treating arbitrary real or complex arithmetic as unit-cost word operations would not justify an exact integer counter. We explain how to use a fixed finite arithmetic program instead. The rank-exponent formulation in the same source (its tensor rank $\nu$) implies that for any positive slack there is a fixed block dimension $q\ge2$ with a bilinear rank decomposition of rank at most $q^{9/4+\xi}$. Existence of a rank decomposition of a specified size is a finite system of polynomial equalities with rational coefficients. If it has a complex point, it has a point over the algebraic closure of $\mathbb Q$ (weak Nullstellensatz). Choose one such decomposition once and for all, in a fixed number field $K$. This yields a uniform algorithm for each fixed $\xi$, by recursion and zero padding. The constants may be enormous; this argument is not a practical method to discover them. If desired, exhaustive enumeration of algebraic coefficient tuples and exact verification is an effective offline search for a fixed witness after a suitable bound on rank has been chosen; its cost is not a claimed runtime improvement.
+
+The fixed linear input and output maps have bounded coefficients and common fixed denominators in a fixed rational basis of $K$. Recursing to depth $O(\log M)$, each input linear combination has numerator and denominator bit length $O(\log M+B)$ for $B$-bit integer input entries. Indeed the coefficient norms and denominators grow by a fixed multiplicative factor per level; each intermediate scalar product multiplies two such forms, and output recombination has another $O(\log M)$ levels. Store rational coordinates with common denominators, use exact integer arithmetic, and reduce outputs to integers. For fixed $K$ the number of coordinates is constant and the bit cost per gate is polylogarithmic in the stated word regime. Square blocks and the rectangular sums have polynomially many terms. The dynamic backend's combinatorial values are path counts of bounded length or signed sums of such contributions; for an execution horizon $H$ with $H$ elementary edits, absolute values are polynomially bounded in $N+M+H$ (phase deltas can be represented as signed update counts). Thus exact arithmetic and address manipulation incur only the suppressed logarithms. No characteristic-dependent cancellation or modular reconstruction assumption is needed. For the static audit we use the already stated word-time version of \cite{static} with all weights one and coordinate-compress active vertices; if labels are larger, add their read/sort cost. This proof uses an accepted existence theorem for asymptotically fast arithmetic, not a measured fast multiplication routine.
+
+\section{Forkable microstep memory}\label{sec:persist}
+An ordinary persistence transformation based on bounded node indegree is awkward for an algorithm with large arrays, shared work buffers and in-flight matrix products. We instead virtualize the entire deterministic RAM state.
+
+\begin{lemma}[Branch-safe RAM lifting]\label{lem:ram}
+Let a deterministic word-RAM data structure start in state $S_0$. Each public operation on a legal history takes at most $T$ elementary operations, and its state uses polynomially bounded word addresses in the model's horizon. Replace mutable memory by an immutable dictionary from virtual address to word; include registers, allocation metadata, work queues, phase counters and suspended program counters in the saved state. Then an operation from any retained handle takes $O((T+1)\log A)$ worst-case time and allocates $O((T+1)\log A)$ new words, where $A$ bounds the virtual address universe (or the number of occupied cells for a balanced dictionary). The original state and every other state remain valid. A scalar cached in the outer handle can be returned in $O(1)$ time.
+\end{lemma}
+\begin{proof}
+A binary radix trie on fixed-width addresses has depth $\lceil\log_2 A\rceil$; an absent address reads zero, and writing a word copies its root-to-leaf path. A persistent balanced search tree gives the analogous logarithmic bound without dense initialization. A bounded number of registers is copied into a new descriptor; a stack or large register array resides in virtual memory. Allocation and deallocation are operations of the simulated machine and their metadata must also reside there. All ordinary instructions use a bounded number of memory accesses; represent long loops, dense initialization, bulk copies and matrix computations as elementary instructions, not free primitives.
+
+Induct on the number of simulated instructions, starting from the root in the supplied handle. A read obtains exactly the cell that the ephemeral machine would read on that history; a write produces the new logical memory and changes no older root. Control state, including the next instruction of a suspended job, follows the same transition. The inductive invariant at return is equality with the ephemeral state obtained by replaying just that version's ancestor operations. Hence the next operation may start from any saved state, independently of all siblings. At most $O(T+1)$ cell writes and control changes each cost logarithmic time and fresh words. One may group local transient changes within a single operation before publishing, but no such optimization is needed for the theorem.
+\end{proof}
+
+\paragraph{Why a phase is safe to fork.}
+Suppose a product of size $M^{27/17+o(1)}$ is only half computed. Its work arrays and instruction pointer are part of the root. Two children can continue the same prefix but write to disjoint new persistent paths. Each update in either child executes at most its allocated budget; the unfinished product is not forced on the first read, and no descendant relies on someone else's progress. This would fail if the source bound were only amortized on an unbranched history and one could fork an expensive impending rebuild. Lemma~\ref{lem:ram} instead preserves an existing per-operation worst-case budget. In particular no global mutable product cache is silently shared across siblings. Query trials run in a private allocation region referencing an immutable base root; all new nodes can be dropped by releasing that region. Reference counting or GC must not perform unbounded recursive work on the public operation's critical path. Monotonic retained allocation is sufficient for the stated space bound; arbitrary version deletion is a separate reclamation policy.
+
+\section{Canonical graph content and exact differences}\label{sec:canon}
+The backend state by itself does not certify equality of two graph contents. We maintain a second root, a canonical binary trie over edge IDs. Encode $u<w$ as $uN+w$, using $h=\lceil\log_2(N^2)\rceil$ bits. Leaves represent presence (one) or absence (zero). The empty subtree at each height has ID 0, the occupied leaf has fixed ID 1. An internal nonempty node of height $i$ has a key $(i,\ell,r)$ consisting of its height and the exact IDs of its two children. An arena-wide interning dictionary maps this tuple to one unique ID; the record stores its child IDs and occupancy count. A deterministic balanced dictionary (not a hash digest) supplies $O(\log L)$ worst-case interning time when $L$ nodes have been retained. All fields are immutable once interned. No probabilistic collision assumptions are needed. A global interner is allowed as auxiliary append-only metadata; its insertion order may affect the numeric IDs, but never the equality of represented sets.
+
+\begin{lemma}[Canonical sparse difference]\label{lem:diff}
+Within one arena, two roots at the same height are equal iff their edge sets are equal. Setting one bit creates at most $h$ interned nodes and uses $O(h\log(L+2))$ time. Given two roots at height $h$, both directed differences can be reported in $O(1+dh)$ time, with $d$ their symmetric difference size, and edge membership takes $O(h)$ time.
+\end{lemma}
+\begin{proof}
+At height zero there are exactly two possible sets. Inductively two nonempty subtrees at height $i$ are equal as sets iff the restrictions to both halves are equal, which is equivalent by induction to equality of their two child IDs. The empty convention is consistent and interning gives equality of IDs exactly in that case. A bit edit affects only one root-to-leaf path; bottom-up interning updates each changed key once. To report the difference, recursively compare roots, stopping immediately when IDs are equal. At a differing leaf output the full edge ID, labeled by its side. Each visited unequal internal pair contains a differing leaf, so each is on one of at most $d$ root-to-leaf paths. There are at most $dh$ such pairs and at most twice as many child inspections; identical root pairs cost one inspection. Membership simply follows the bits. Edge iteration by a depth-first walk takes $O(1+mh)$ for $m$ present edges, or time proportional to visited nonempty trie nodes.
+\end{proof}
+
+The interner stores $O(Uh+1)$ records starting from empty, regardless of version branching. Independently reached equal sets (e.g., inserting the same edges in different orders) have exactly the same root. Structural sharing without interning does not guarantee this property: equal sets could have independently constructed subtrees. Canonicalization is only for the public graph root; it must not identify execution states. A temporary query does not intern transient graph roots, because it has no need to compare them; it operates on private backend handles and, if desired, a private membership overlay. In a multithreaded realization the interner must serialize each get-or-create atomically. The theorem is a sequential worst-case bound, not a lock-free claim.
+
+\section{Cross-snapshot queries}\label{sec:cross}
+\subsection{Intersection identity}
+\begin{lemma}[Cycle intersection]\label{lem:intersection}
+For any two graphs on the same vertex universe,
+\[
+ \C(G_v)\cap\C(G_w)=\C(([N],E_v\cap E_w)).
+\]
+\end{lemma}
+\begin{proof}
+An unoriented simple cycle is uniquely determined by its cyclic order modulo reversal and rotation, equivalently by its set of four edges. It belongs to both cycle sets iff each of its four edges belongs to both edge sets. Chords make no difference because we count non-induced cycles. This equivalence would fail for induced cycles, where absence of chord edges is also required.
+\end{proof}
+
+\paragraph{Method A: fork and subtract.}
+Compute $(D_v,D_w)=\Diff(v,w)$ by Lemma~\ref{lem:diff}. Start from the version with smaller one-sided difference. On a private backend state delete each edge of that side's difference. In either case the remaining graph has exactly the intersection edges. Read the final scalar total and discard the private state. This uses $k$ edits, never increases the number of edges, never publishes a version, and never mutates the source snapshot. Its worst-case time is $\softO_\eta(d+1+kM^{t+\eta})$. When one edge set is contained in the other, $k=0$ and the answer is the smaller graph's cached count after the difference check. When root IDs coincide, skip everything and return the cached count immediately.
+
+\paragraph{Method B: scan and rebuild.}
+Iterate the smaller public edge set, querying membership in the other root. Collect exactly the intersection edge list. Invoke the static theorem \cite{static}, with all weights one, on that list. The theorem supplies deterministic $\softO_\eta((c+1)^{\gamma+\eta})$ word time after coordinate compression; no isolated-vertex scan is necessary. Total time is $\softO_\eta(s+1+(c+1)^{\gamma+\eta})$. For $c<4$, the result is trivially zero. This option is important when versions are substantially different or have a tiny intersection.
+
+\paragraph{Adaptive execution.}
+The cheaper method need not be known in advance because $c,d,k$ are input-dependent. Implement each procedure as a sequence of pausable elementary instructions, including its allocation and initialization. Execute them round-robin one instruction at a time, stop when either returns, and release both private regions. The completed procedure is exact, so the answer is exact. At most twice the smaller actual running time plus constant dispatch work is spent, with temporary allocation bounded by this time. This avoids first scanning the entire difference just to decide to take the static path. No scheduling assumption about relative practical speeds is used. One may use a heuristic policy in production, but the theoretical minimum is justified by this deterministic race.
+
+\begin{corollary}[Exact cycle turnover]\label{cor:turn}
+With $q=\Common(v,w)$, the numbers of lost, shared, and gained cycles are $(\Count(v)-q, q,\Count(w)-q)$. The symmetric difference of the cycle sets has size $\Count(v)+\Count(w)-2q$; their Jaccard similarity is $q/(\Count(v)+\Count(w)-q)$ when the denominator is nonzero.
+\end{corollary}
+\begin{proof}
+Apply the identities for cardinalities of two finite sets and Lemma~\ref{lem:intersection}. A ratio of two exact integers is an exact rational result. When both cycle sets are empty the implementation may report Jaccard similarity as undefined or one, by documented policy.
+\end{proof}
+
+For an example, let $G_v=K_{2,r}$ with $r\ge2$, and let $G_w$ replace one of the $r$ common-neighbor leaves by a fresh leaf (two edge deletions and two insertions). Both graphs have $\binom r2$ cycles, but their intersection has $\binom{r-1}2$ cycles. Thus $r-1$ cycles are lost and $r-1$ gained. Counting only the difference of totals would return zero. ForkCycle uses two trial deletions on the smaller difference side after visiting the sparse trie difference. It need not enumerate the $\Theta(r^2)$ cycles that survive.
+
+\subsection{Single-snapshot intervention and sensitivity}
+A trial edit simulates a normal edit from the supplied backend handle and then discards its private state. The cached count difference gives its impact. For an existing edge the negative impact of deleting it is its participation. For an absent edge the positive impact of inserting it is the number of new cycles that would use it. This takes the update bound. The following extension permits exact joint sensitivity for several existing edges.
+\begin{proposition}[Joint participation]\label{prop:part}
+For $F\subseteq E_v$ and $|F|\le4$, the count of cycles containing every edge of $F$ equals
+\[
+ \Part(v,F)=\sum_{S\subseteq F}(-1)^{|S|}f(G_v-S).
+\]
+It is computable in $\softO_\eta(M^{t+\eta})$ worst-case time without publishing any versions. If a requested edge is absent, the answer is zero.
+\end{proposition}
+\begin{proof}
+Fix a cycle $C$ of $G_v$. Its contribution to the right side is $\sum_{S\subseteq F\setminus E(C)}(-1)^{|S|}$, which is one if $F\subseteq E(C)$ and zero otherwise. For each subset create a private trial from the same base, delete its edges, and read the count. Across all subsets, at most $|F|2^{|F|-1}\le32$ edits are needed, and only one trial need be live at a time. A set with more than four edges cannot be contained in a four-cycle.
+\end{proof}
+
+For a list of $a$ arbitrary hypothetical edits the same scratch interface gives its exact total impact in $\softO_\eta((a+1)M^{t+\eta})$ time, as long as the capacity is respected at every intermediate step. Interactions are not obtained by merely summing the effects of edits evaluated independently at the base graph. For all-edge participation, Hessian-vector statistics, or marked-edge histograms at a single snapshot, the static theorem is faster than $M$ separate hypothetical queries on dense-in-edges snapshots: its exponent is $\gamma\approx1.440184$ versus $1+t\approx1.647059$ for individual trials. The static calculation is optional and does not alter retained states. The same static theorem yields the $\operatorname{Audit}$ bound; all-active-vertex output fits $O(M)$ words. An explicit list of $N$ vertices, including isolates, costs an additional $O(N)$ output time.
+
+\section{Four-relation joins and implementation contract}\label{sec:join}
+For relations $R_i\subseteq X_i\times X_{i+1}$, $i$ modulo four, define the set join
+\[
+ J=\{(x_1,x_2,x_3,x_4):(x_i,x_{i+1})\in R_i\text{ for each }i\}.
+\]
+Use disjoint tagged copies of the four attribute domains as layers. A joined tuple is a simple cycle using all four layers exactly once; choosing the tags fixes its representation. General four-cycle counting in this layered graph also counts some cycles using only two or three layers, so the total general cycle count cannot be used directly. Either invoke Assadi--Shah's native four-layer engine, or maintain one general engine for every $S\subseteq[4]$ on the subgraph induced by layers $S$. By inclusion--exclusion,
+\[
+ |J|=\sum_{S\subseteq[4]}(-1)^{4-|S|}f(G[S]).
+\]
+Each cycle contributes one iff its layer set is $[4]$. An edge edit changes at most 16 counters (in fact only those containing both tags), which is a constant. For cross-version intersection, the joined tuple belongs to both joins iff all four tuples belong to their relation intersections. The canonical trie operates on tagged relation edges, and the private deletions remove exactly the one-sided tuple differences. The static alternative evaluates the same 16 terms on the intersection list. Thus the entire interface and exponents transfer, with $M=\sum_i|R_i|$ as a capacity bound. This assumes set-valued binary relations and equality joins, not arbitrary SQL bag multiplicities, filters, or outer joins. Distinct tags allow the same underlying value to occur in several attributes without conflating vertices.
+
+\paragraph{Reference integration.}
+A Durable7-style implementation can expose immutable \texttt{CycleGraph} and \texttt{CyclicJoin4} handles. The handle stores an arena identity, a canonical graph root, the saved backend memory root and a cached count. The graph root can be used for equality, difference, and membership. The backend interface is \texttt{init}, \texttt{step}, \texttt{getCount}; \texttt{step} must have a pausable, worst-case budget, not simply be a Python call to an amortized routine. Update first validates membership and the capacity, invokes the backend from the saved state, interns the changed graph path, and publishes a handle with the new scalar count. A no-op returns the same handle. For failure atomicity, old handles are never edited; an abandoned allocation can be discarded, except for harmless immutable interner records already inserted. The retained-space theorem assumes successful public operations and valid requests; production implementations should stage or reclaim failed allocations as well. Independent arenas, persistence to disk, byte-identical encodings and authenticated proofs are not supplied by interning alone. Durable7's Merkle policies would be a separate engineering layer.
+
+\section{Complexity, comparison, and evaluation}\label{sec:compare}
+Combining Lemmas~\ref{lem:backend}, \ref{lem:ram}, \ref{lem:diff}, \ref{lem:intersection} and Proposition~\ref{prop:part} proves Theorem~\ref{thm:main}. The arithmetic count register and snapshot root are copied by the public wrapper. Backend initialization may use implicit zeros and lazy allocation; a conservative bound $S_0=\poly(N,M)$ is kept explicit rather than inventing a linear initialization claim for the imported algorithm. Each of $U$ successful updates adds $\softO_\eta(M^{t+\eta})$ words and $O(\log N)$ canonical nodes. Any private query region contains no published handles, so it contributes only transient space. The version-tree shape never enters the cost. For a sequence of $U$ successful updates, total time excluding initialization is $\softO_\eta(UM^{t+\eta})$ regardless of branching.
+
+\begin{center}
+\begin{tabular}{p{.44\linewidth}p{.22\linewidth}p{.22\linewidth}}
+\toprule
+Method & Update exponent & Count query\\\midrule
+Hanauer--Henzinger--Hua (2022), amortized \cite{hhh} & $2/3$ & $O(1)$\\
+Assadi--Shah (2025), worst-case \cite{as} & $0.656856\ldots$ & $O(1)$\\
+ForkCycle, worst-case, catalog premise & $11/17+\eta$ & $O(1)$\\\bottomrule
+\end{tabular}
+\end{center}
+The numerical saving over the published 2025 exponent is about $0.009797$, and over $2/3$ it is $1/51$. Choose $\eta$ and the suppressed polylogarithms sufficiently small for an asymptotic strict improvement in a polynomial universe and horizon. The comparison is conditional on the accepted square theorem and on the published parameterized dynamic backend; the cited earlier algorithms are ephemeral. The improvement is not a claimed unconditional improvement over all implementations or a proof of priority. In particular, the new count-update exponent is a retuning of the known dynamic algorithm, while the exact canonical cross-version query layer is the new data-structure contribution.
+
+At $s,c=\Theta(M)$ and $d,k=O(1)$, ForkCycle's common-count query takes $\softO_\eta(M^{t+\eta})$ instead of scanning $\Theta(M)$ explicitly represented edges and recomputing. If $k=M^a$ and $d=O(M^a)$, the trial bound has exponent $a+t$ and beats the stated static recomputation bound when $a<\gamma-t\approx0.793125$. The two procedures exploit different regimes; neither dominates the other. This is an upper-bound comparison to a specified scan-and-recompute baseline, not a cell-probe lower bound against every historical graph index. The data-structure result does not imply sublinear time to report every gained cycle, since there may be $\Theta(M)$ gained cycles from one edit.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Historical regime & Trial/rebuild choice & Query bound (up to slack)\\\midrule
+Equal roots & immediate & $O(1)$\\
+Containment, $d$ small & canonical difference & $\softO(d+1)$\\
+Few changed edges on each side & trial deletion & $\softO(d+1+k M^{11/17})$\\
+Large differences, small intersection & static & $\softO(s+1+(c+1)^\gamma)$\\\bottomrule
+\end{tabular}
+\end{center}
+A capacity-independent bound in the current graph size, tighter retained space, confluently persistent updates that combine two histories, induced motif intersection (including absence constraints), and an efficient concrete realization of the accepted arithmetic theorem are open engineering or research problems. Memory use of the general RAM lifting is larger than the minimal adjacency representation; it is an explicit tradeoff for worst-case branching updates. For graph workloads with no historical analytics, an ephemeral implementation is preferable.
+
+\paragraph{Reproducibility and scope.}
+The accompanying \texttt{forkcycle.py} implements the canonical trie, path-copied word-memory backend, transactional trial deletion, cycle-set turnover, finite-difference participation and scan-and-recompute reference path. Its counting backend scans existing edges to compute the number of simple length-three paths for a changed edge; it does not implement the Assadi--Shah table/phase algorithm or the catalogued multiplication routines. The reference static oracle uses the common-neighbor identity. The tests compare against independent explicit cycle sets on exhaustive small graphs and seeded branching histories; they also test independently reached equal roots, containment, repeated edits, and four-layer join inclusion--exclusion. The included exact rational exponent checker verifies the inequalities in Lemma~\ref{lem:backend}. The prototype establishes no empirical evidence for the exponent and is not a formal proof in Lean. All new analytic bounds are proved above as reductions to the stated external algorithmic inputs; verification of the upstream proofs is outside the scope requested here.
+
+\section*{Acknowledgments and dependency status}
+The repository results are accepted as premises according to the research brief. The source files were inspected through GitHub; catalog indexes and selected result statements were screened, not every paper in the catalog read in full. The 2025 dynamic result is used as a parameterized construction, and no independent audit of every subroutine in its 39-page proof is asserted. This note supplies the retuning, exact-arithmetic justification, persistence construction, canonical difference index, adaptive cross-version theorem and reference semantics. It makes no claim of peer review or verified novelty priority.
+
+\begin{thebibliography}{99}
+\bibitem{as} S. Assadi and V. Shah, \emph{An Improved Fully Dynamic Algorithm for Counting 4-Cycles in General Graphs Using Fast Matrix Multiplication}, Proc. ACM Manag. Data 3(2), Article 91, 2025. \href{https://doi.org/10.1145/3725228}{doi:10.1145/3725228}. Full parameter proof: \href{https://arxiv.org/abs/2504.10748}{arXiv:2504.10748v1}, Sections 3--8 and Appendix B.
+\bibitem{hhh} K. Hanauer, M. Henzinger, and Q. C. Hua, \emph{Fully Dynamic Four-Vertex Subgraph Counting}, SAND 2022, 18:1--18:17. \href{https://doi.org/10.4230/LIPIcs.SAND.2022.18}{doi:10.4230/LIPIcs.SAND.2022.18}.
+\bibitem{oa107} OpenAI, \emph{An Upper Bound of 9/4 for the Matrix Multiplication Exponent}, October 2, 2026, family 107.1. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/107.1-an-upper-bound-of-9-4-for-the-matrix.md}{ProveIt statement and source links}.
+\bibitem{oa379} OpenAI, \emph{The Matrix Multiplication Exponent Is Nine Fourths}, November 24, 2026, family 379.6. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{ProveIt statement and source links}.
+\bibitem{static} ProveIt, \emph{Sparse Four-Cycle Counting and All-Edge Sensitivity: A deterministic exponent of $(13-\sqrt{19})/6$}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/four_cycle_research}{Package}, theorem 1 and marked-edge extensions. Accepted conditional input.
+\bibitem{provecatalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem catalog}, accessed December 3, 2026.
+\bibitem{webcatalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{Web theorem catalog}, accessed December 3, 2026.
+\bibitem{designcatalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}{Data structure designs}, accessed December 3, 2026.
+\bibitem{durable} Durable7, \href{https://github.com/VladimirReshetnikov/Durable7}{Persistent data structures and authenticated collections}, \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/data-structure-catalog.md}{data-structure catalog}, accessed December 3, 2026.
+\end{thebibliography}
+\end{document}

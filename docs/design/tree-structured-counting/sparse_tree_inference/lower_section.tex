@@ -1,0 +1,64 @@
+\section{Time and space lower bounds}
+
+For two states, the logarithm in Theorem~\ref{thm:main} is necessary in a word-sized field, even when only unary factors change. The lower bound concerns the joint cost of maintaining and reading a scenario. A cached partition leaves the cost with the edits.
+
+\begin{theorem}[Word-sized weights]\label{thm:lower}
+Let $K\ge 3$ be a cap on the number of live changes, and let $n\ge 2K+1$.
+With $b=\Theta(\log n)$ bits per cell, there are fixed two-state paths over
+a prime field with $\log p=\Theta(b)$ on which unary edits and singleton
+marginal queries cannot both take $o(\log K)$ amortized probes. If partition
+reads cost $O(1)$, the edits alone require $\Omega(\log K)$ amortized probes
+on some sequences. All fixed edge matrices can be invertible and all
+coordinates of the base and replacement unaries can be nonzero.
+\end{theorem}
+
+\begin{proof}
+Put $m=K-1$. Reduce dynamic prefix products of $m$ elements of
+$\F_p^{\times}$, choosing an odd prime with $\log_2p=\Theta(b)$ whose
+elements fit in a word. Such primes exist by Bertrand's postulate.
+The partial-sums lower bound of P\u{a}tra\c{s}cu and Demaine applies to any
+fixed group with at least $2^\delta$ elements. Their bound is
+$\Omega((\delta/b)\log m)$ amortized probes for mixed updates and prefix
+queries \cite[Section~5.2]{pd}. Here $\delta=\lfloor\log_2(p-1)\rfloor
+=\Theta(b)$ and $b=\Omega(\log m)$. A group update that multiplies a slot
+by a specified element is implemented as a replacement using a separate
+array of current slot values and $O(1)$ auxiliary probes.
+
+Build a path whose root is boundary $0$ and which then alternates slot $i$ and boundary $i$, for $1\leq i\leq m$. The two fixed edge matrices, in order around each slot, are
+\[
+ S=\begin{pmatrix}1&1\\1&0\end{pmatrix},\qquad
+ Q=S^{-1}=\begin{pmatrix}0&1\\1&-1\end{pmatrix}.
+\]
+Every boundary has base unary $(1,1)$, including the root. Slot $i$ has base unary $(1,1)$ and current unary $(1,t_i)$, with $t_i\in\F_p^{\times}$. Its transfer from one boundary to the next is
+\[
+ K(t)=S\,\mathrm{diag}(1,t)Q
+     =\begin{pmatrix}t&1-t\\0&1\end{pmatrix}.
+\]
+Thus $K(a)K(b)=K(ab)$ and $K(t)(1,1)^{\mathsf T}=(1,1)^{\mathsf T}$. If $T_i=\prod_{j=1}^{i}t_j$, the row reaching boundary $i$ is $(T_i,2-T_i)$ and the untouched suffix contributes a column of ones. The first entry of the unnormalized singleton already gives $T_i$. Alternatively, temporarily replacing that boundary's unary by $(2,1)$ gives partition $2+T_i$. Read the partition, subtract $2$, and restore the base unary. A group update uses one slot edit. A group query uses two unary edits and one partition read.
+
+The all-identity group array is the base model, so no preparatory
+edits are required. At most $m$ slot factors differ from it and at most
+$m+1$ factors differ during a query. Pad the chain to $n$ vertices with
+identity edges and all-one unaries. The suffix continues to map the
+all-one column to itself. The shared preprocessing depends only on public
+parameters and may be included in the initial memory of the group data
+structure. Since $p$ is odd, every unary coordinate used is nonzero.
+The reduction and the group lower bound give both assertions.
+\end{proof}
+
+\paragraph{Nonnegative integer factors.}
+A second reduction gives the same logarithmic obstruction for mixed unary and edge edits with nonnegative integer weights. Use a path of $m$ edges, root unary $(1,0)$, other unaries $(1,1)$, and base edges $U(1)$ as defined below. To store residues $a_j\in\{0,\ldots,2^\delta-1\}$, replace every edge $j$ by
+\[
+ U(1+a_j),\qquad
+ U(x)=\begin{pmatrix}1&x\\0&1\end{pmatrix}.
+\]
+Since $U(x)U(y)=U(x+y)$, the row reaching boundary $i$ is $(1,i+\sum_{j\leq i} a_j)$. Temporarily change this boundary's unary to $(0,1)$. State two remains state two through every subsequent edge with weight one, so the partition is exactly $i+\sum_{j\leq i}a_j$. Subtract $i$, reduce modulo $2^\delta$, then restore the unary. A modular addition at a slot requires one edge replacement and $O(1)$ auxiliary probes to maintain its current residue. The all-zero residue array is the base model. At most $m+1$ overrides are live at any time. For example, take $b=4\lceil\log_2(m+2)\rceil$ and $\delta=\lfloor b/3\rfloor$. All factors and exact partition values on this workload fit in a word, since the unprobed partition is at most $1+m2^\delta$. The same cited group lower bound applies to addition modulo $2^\delta$. These are nonnegative weights. The row sums of $U(x)$ need not equal one.
+
+The field lower bound in Theorem~\ref{thm:lower} uses $\log p=\Theta(b)$. It establishes no logarithmic lower bound by this reduction alone when the field is fixed independently of the word size. Neither reduction is a lower bound on the cost of a partition read in isolation.
+
+\paragraph{Information in one scenario.}
+Consider any fixed tree on $n$ binary sites over $\F_p$, with all-one edge matrices and base unary $(1,0)$ at each site. Choose a support of exactly $k$ vertices. At each chosen $v$, install $(1-a_v,a_v)$ with $a_v\in\F_p^{\times}$. Every unary sums to one and the sites are independent, so the full unnormalized singleton at $v$ is precisely $(1-a_v,a_v)$, with $a_v=0$ off the support. Thus the singleton interface distinguishes all
+\[
+ \binom nk (p-1)^k
+\]
+scenarios on the very same base. Any exact representation therefore needs at least $\log_2\binom nk+k\log_2(p-1)$ bits of distinguishable configuration, up to the rounding of a fixed bit budget. With $b$-bit cells and addresses, a configuration occupying $s$ mutable cells has $O((s+1)b)$ bits of description, including its addresses and handle. For $\log(p-1)=\Theta(b)$ the worst-case scenario space is consequently $\Omega(k)$ words. The support term also applies over fixed fields.

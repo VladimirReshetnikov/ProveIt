@@ -1,0 +1,146 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.89in,top=0.80in,bottom=0.80in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tabularx}
+\usepackage{xcolor,tikz,fancyhdr,enumitem,microtype}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{193448}
+\definecolor{accent}{HTML}{006C66}
+\definecolor{muted}{HTML}{53656F}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdftitle={Sparse changes in exact inference on trees},pdfauthor={OpenAI ChatGPT}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Sparse changes in exact inference on trees}
+\fancyhead[R]{\small\sffamily\color{muted}3 December 2026}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\comp}{\mathbin{\odot}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\setlist{leftmargin=*,topsep=4pt,itemsep=3pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\small\color{accent}\bfseries ALGORITHMS AND DATA STRUCTURES\hfill 3 DECEMBER 2026\par}
+\vspace{13pt}
+{\noindent\sffamily\bfseries\color{ink}\fontsize{27}{30}\selectfont\raggedright Sparse changes in\\exact inference on trees\par}
+\vspace{5pt}
+{\noindent\large\color{muted}A shared index for factor updates, marginals and partition functions\par}
+\vspace{14pt}
+\noindent\textbf{Abstract.}
+Suppose several users of a tree model each change a few factors and ask for exact inferences under their own changes. We construct a shared index for this workload. On an $n$-vertex tree with a fixed number of states per vertex, preprocessing and shared storage are linear. A scenario with $k$ modified unary or edge factors takes $O(k+1)$ additional space. Replacing or restoring a factor and querying any one- or two-vertex marginal take $O(\log(k+2))$ worst-case time. Its partition function is available in $O(1)$ time. A matrix-product index on branching trees compresses unchanged paths even when their transfer matrices are singular. A reduction from dynamic partial products proves that the dependence on $k$ is optimal for word-sized field elements, already on a two-state chain. We give a prime-field implementation, independent correctness tests and a reproducible operation-count experiment.
+
+\section{The workload and the gain}
+A tree with $n$ sites might represent the positions in a hidden Markov model, ancestral states in a phylogeny, or a tree of finite-domain constraints. Across many what-if scenarios the expensive common object is often the model itself. A scenario may have changed the same site a thousand times while currently differing from the base at just one site. Our bounds charge for that one difference. The locations of the next change and of each query can depend on earlier answers.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+\textbf{Operation at fixed alphabet size} & \textbf{Full-tree bound} & \textbf{Sparse index}\\
+\midrule
+Preprocess a fixed tree & $O(n)$ & $O(n)$ shared\\
+Replace a unary factor or edge table & $O(\log n)$ & $O(\log(k+2))$\\
+Read a singleton marginal at any site & $O(\log n)$ & $O(\log(k+2))$\\
+Read the current partition function & cached root value & $O(1)$\\
+Open a fresh scenario at the base & --- & $O(1)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The comparison uses the logarithmic bounds of Delcher et al.\ for causal trees and of S\"umer et al.\ for adaptive inference \cite{delcher,sumer}, restricted to the common operations. Their methods also address other workloads. For $k\le(\log n)^c$ with fixed $c$, an update or marginal costs $O(\log\log n)$ here. For bounded $k$ it costs constant time. For $k=n^{1/3}$ the two logarithms have the same asymptotic order. With $s$ independent scenarios containing $k_1,\ldots,k_s$ changes, total storage at fixed alphabet size is $O(n+s+\sum_i k_i)$.
+
+\section{Model and theorem}
+Root a tree $T$ with $n\ge1$ vertices. Each state $s_v$ belongs to $[d]$, $d\ge1$. The base stores a unary table $h_v$ and a $d\times d$ table $K_{uv}$ on each edge $u\to v$. A scenario independently replaces any of these tables. Write
+\[
+ W(s)=\prod_v h_v(s_v)\prod_{u\to v}K_{uv}(s_u,s_v),\qquad
+ Z=\sum_s W(s),\qquad M_Q(a)=\sum_{s:\,s|_Q=a}W(s).
+\]
+Here $h,K$ denote current factors when evaluating a scenario. A marginal is the \emph{unnormalized} table $M_Q$. For probabilistic weights and $Z>0$, dividing by $Z$ gives the probability marginal. All advertised operations remain defined at $Z=0$. Restoring a factor to its base value removes it from $k$. The tree topology stays fixed. Scenarios can coexist and mutate independently. Constant-time creation starts at the base.
+
+Count exact field operations, equality tests and address-word operations. One field element occupies one arithmetic cell. For rationals the cost in bits depends on the sizes of intermediate values. The static tree address fits in one navigation word. The worst-case construction uses ordered dictionaries. Let $C(d)$ bound square multiplication, rank factorization and inversion, with $C(d)\ge d^2$, and put $S(d)=\sum_{r=1}^d C(r)$.
+
+\begin{theorem}[Sparse scenario index]\label{thm:main}
+Over every field, the shared index takes $O(nS(d))$ preprocessing and $O(nd^3)$ cells. A scenario with $k$ modified factors uses $O((k+1)d^2)$ cells. Replacing or restoring one factor, or obtaining the full marginal table of one or two specified sites, takes deterministic worst-case time
+\[
+                  O\bigl(S(d)+C(d)\log(k+2)\bigr).
+\]
+The partition function takes one read. For fixed $d$ an empty scenario takes constant time and space to create. These bounds allow arbitrary singular edge matrices, zero unary entries and arbitrary sequences of reversions.
+\end{theorem}
+
+With ordinary elimination the time per operation is $O(d^4+d^3\log(k+2))$. Under the catalog premise $\omega_{\F}=9/4$ \cite{web379}, it becomes $O_\varepsilon(d^{13/4+\varepsilon}+d^{9/4+\varepsilon}\log(k+2))$. Only the refined dimension exponents use that premise.
+
+The construction uses at most two children per vertex. To reduce unbounded degree, replace a site by a binary tree of copies tied by identity matrices. Put the unary on one representative and attach each original incident edge to its designated port. Each original assignment extends uniquely to an assignment satisfying the equality constraints, of the same weight. All other extensions contribute zero. Queries use the representative, and an edited original edge uses its two ports. Binarization yields $O(n)$ sites since the sum of the original degrees is $2n-2$.
+
+\subsection*{Five sites, two changes}
+Figure~\ref{fig:example} shows why a path index is needed. The root weights are $h_0=(2,1)$, all other unaries are $(1,1)$, the edges $(0,1)$ and $(2,3)$ carry the identity, and
+\[
+ K_{12}=\begin{pmatrix}1&2\\1&2\end{pmatrix},\qquad
+ K_{14}=\begin{pmatrix}1&1\\1&0\end{pmatrix}.
+\]
+The base has $Z=15$. Pin site 3 to state 1. Eliminating the middle sites and the unchanged side branch gives the table $\left(\begin{smallmatrix}2&4\\1&2\end{smallmatrix}\right)$ between 0 and 3, the root marginal $(8,2)$, and $Z=10$. Now replace $K_{14}$ by the identity in that scenario. The root marginal becomes $(4,2)$ and $Z=6$. Restoring both changes returns $15$. The transfer $K_{12}$ has rank one throughout.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.77cm,y=0.62cm,base/.style={draw=muted,circle,inner sep=2pt,minimum size=5mm,font=\small},keep/.style={base,draw=accent,fill=accent!12,thick},lbl/.style={font=\footnotesize\sffamily,text=muted}]
+\begin{scope}
+\node[keep](a) at (0,2){0};\node[base](b) at (0,1){1};\node[base](c) at (-1,0){2};\node[keep](d) at (-1,-1){3};\node[base](e) at (1,0){4};
+\draw(a)--(b)--(c)--(d) (b)--(e);
+\node[lbl] at (0,-1.9){Base tree};
+\end{scope}
+\begin{scope}[xshift=4.7cm]
+\node[keep](a2) at (0,2){0};\node[keep](d2) at (0,-1){3};
+\draw[thick,accent](a2)--(d2);
+\node[lbl] at (0,-1.9){Unary edit at 3};
+\end{scope}
+\begin{scope}[xshift=9.4cm]
+\node[keep](a3) at (0,2){0};\node[keep](b3) at (0,1){1};\node[keep](d3) at (-1,-1){3};\node[keep](e3) at (1,-1){4};
+\draw(a3)--(b3);\draw[thick,accent](b3)--(d3);\draw[double](b3)--(e3);
+\node[lbl] at (0,-1.9){Also edit edge $(1,4)$};
+\end{scope}
+\end{tikzpicture}
+\caption{The compressed path from 0 to 3 absorbs the unchanged side branch at 1. Replacing the table on $(1,4)$ brings both endpoints into the scenario. Vertex 2 stays compressed.}\label{fig:example}
+\end{figure}
+\input{rank_section}
+\input{overlay_section}
+\input{lower_section}
+\input{related}
+
+\section{Implementation and checks}
+The archive contains dependency-free Python for prime fields. The matrix index implements rank reduction, microblock and ladder level ancestors, full path matrices, and direct row-vector application. The online inference code maintains the virtual tree by local edge changes. An AVL tree indexes the Euler events. A splay-based link-cut tree \cite{splay} maintains the contraction. On a preferred root-to-site path each site stores its incoming edge matrix times the diagonal of its unary and the messages of its off-path children. The ordered product summarizes the preferred path. Exposing a new path transfers a child message into or out of this diagonal. At most two messages are multiplied, so removal works even if a message vanishes. Summing the columns of the exposed product gives the requested marginal.
+
+The executable uses amortized link-cut operations. The worst-case guarantee of Theorem~\ref{thm:main} uses deterministic top trees. The executable obtains a pair marginal by $d$ clamped singleton queries. Python dictionaries hold the site records, with the usual hashing costs and allocator high-water memory. The proved space bound counts live cells in the mathematical data structure.
+
+The verification suite compares the rank oracle with direct ordered multiplication, including a nonzero product that descends all six ranks. It checks partitions and marginals by enumerating every assignment on small trees. On larger trees it compares independent scenarios with full-tree inference after mixed updates. Cases cover singular edges, returning to an empty scenario, nonzero marginal entries when $Z=0$ and the prefix-product reduction. The online tests include 348 small-model states checked by full enumeration and 630 larger scenario states checked by full-tree inference. The archive includes the tests and their recorded run. Finite-field checks certify individual exact examples. Floating-point stability for nearly singular real transfers remains a separate question.
+
+\begin{center}
+\small\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Base sites & Peak edits & Peak virtual sites & Virtual edge lookups & Splay rotations\\
+\midrule
+31 & 8 & 17 & 47 & 99\\
+121 & 8 & 17 & 47 & 99\\
+481 & 8 & 17 & 47 & 99\\
+1,921 & 8 & 17 & 47 & 99\\
+7,681 & 8 & 17 & 47 & 99\\
+\bottomrule
+\end{tabular}
+\end{center}
+The operation-count experiment subdivides each of the 30 edges of a fixed tree into 1, 4, 16, 64 or 256 edges, inserting identity factors. It replays eight edits, eight singleton probes and eight reversions on the original sites. Counts exclude construction. Each retrieval of a virtual edge counts once regardless of its internal rank depth. The experiment isolates online contraction work on a fixed sequence of operations.
+
+\paragraph{Further research questions.}
+Can full-matrix queries on branching trees match the best dependence on $d$ available for a chain? Can scenarios share the edited parts of different versions while retaining worst-case dependence on each version's live support? What is the tight update bound over a fixed two-element field with word packing? The word-sized-field lower bound in Theorem~\ref{thm:lower} leaves that regime open.
+{\small
+\let\origbib\thebibliography
+\renewcommand{\thebibliography}[1]{\origbib{#1}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}
+\input{references}
+}
+\end{document}

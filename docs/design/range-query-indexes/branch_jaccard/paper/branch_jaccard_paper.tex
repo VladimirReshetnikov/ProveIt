@@ -1,0 +1,252 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[letterpaper,margin=22mm]{geometry}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{caption}
+
+% Deep teal & burnt sienna palette (distinct from APFT, PKGIT, CDFR)
+\definecolor{primary}{RGB}{14,98,81}
+\definecolor{accent}{RGB}{160,64,0}
+\definecolor{softbg}{RGB}{236,246,244}
+\definecolor{codebg}{RGB}{247,250,249}
+\definecolor{muted}{RGB}{85,98,96}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={BranchJaccard: Online Fully Persistent Range Set-Intersection and Jaccard Indexes via 4D First-Occurrence Hyperrectangles},
+  pdfauthor={Independent Technical Report}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=2em
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{muted}{\textit{BranchJaccard: Persistent Range Set-Intersection \& Jaccard Indexes}}}
+\rhead{\small\textcolor{muted}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{primary!8}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\title{\vspace{-12pt}\textbf{\color{primary}BranchJaccard: Online Fully Persistent Range Set-Intersection and Jaccard Indexes via 4D First-Occurrence Hyperrectangles}}
+\author{Research Proposal \& Reference Implementation Inspired by Durable7 \& Branching Version Indexes}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Recent online branching-history indexes---such as \texttt{BranchGram} (cross-version inner products), \texttt{ForkJoin} (cross-version range equijoins), and \texttt{BranchMode} (persistent range mode)---demonstrate that version-tree checkpointing combined with block decomposition breaks the $\Theta(n)$ query barrier for hard cross-version analytics. However, inner-product and equijoin indexes rely fundamentally on \emph{bilinearity} in element multiplicities ($\sum_c f_1(c) f_2(c)$), which decomposes additively across delta patches. By contrast, \textbf{Boolean set-algebra queries}---exact cross-version range set-intersection $|S_1 \cap S_2|$, set-union $|S_1 \cup S_2|$, symmetric difference $|S_1 \triangle S_2|$, subset inclusion $S_1 \subseteq S_2$, and exact Jaccard similarity $|S_1 \cap S_2| / |S_1 \cup S_2|$ where $S_1 = \mathrm{set}(A_{v_1}[l_1{:}r_1))$ and $S_2 = \mathrm{set}(A_{v_2}[l_2{:}r_2))$---are \emph{non-linear} threshold functions ($\sum_c \mathbf{1}[f_1(c) > 0 \land f_2(c) > 0]$) that cannot be derived from bilinear equijoins or inner products.
+
+We introduce \textbf{BranchJaccard}, a purely combinatorial, deterministic, fully persistent data structure for fixed-length arrays $A_v[0..n{-}1]$ over an arbitrary hashable universe under online branching point assignments. BranchJaccard combines: (i) an online version-tree checkpointing rule keeping every retained version within distance $T$ of an ancestor checkpoint; (ii) a novel \textbf{4D First-Occurrence Hyperrectangle Difference Array} that partitions every pair of checkpoints into $m = \lceil n / B \rceil$ blocks and computes all $m^4$ exact block-span intersection cardinalities in $O(m n + m^4)$ deterministic time using only $4$ point updates per color block-occurrence pair (no fast matrix multiplication, no randomization); and (iii) an exact \textbf{dirty-color correction} over the at most $4(B + T)$ colors touched by boundary margins or version deltas, taking $O((B + T) \log n)$ worst-case time per query. Over $U = O(n)$ branching updates, setting $m = \Theta(n^{1/4})$ and $B = T = \Theta(n^{3/4})$ yields $O(n^{3/4})$ amortized update time and $O(n^{3/4} \log n)$ worst-case query time (and $O(n^{2/3} \log n)$ static query time with $O(n^{4/3})$ preprocessing)---strictly sublinear compared to $\Theta(n)$ naive scans. A zero-dependency Python implementation passes 1{,}300+ randomized cross-version differential tests across 11--12 checkpoints and confirms the sublinear scaling exponent empirically up to $n = 65{,}536$.
+\end{abstract}
+
+\section{Introduction and Motivation}
+
+Given a branching history of fixed-length arrays $A_v[0..n{-}1]$ where any historical version $v$ can be forked via a point assignment $A_{v'}[i] \leftarrow x$, consider comparing two arbitrary subarrays $A_{v_1}[l_1{:}r_1)$ and $A_{v_2}[l_2{:}r_2)$ from independently branched versions. Let $S_1 = \{A_{v_1}[p] : l_1 \le p < r_1\}$ and $S_2 = \{A_{v_2}[p] : l_2 \le p < r_2\}$ denote their sets of \emph{distinct} elements. Across databases (distinct cohort overlap across versioned logs), bioinformatics (distinct $k$-mer Jaccard similarity between branching genome assemblies), and document/feature analytics (windowed set similarity across revisions), six exact set-algebra queries are fundamental:
+\begin{align*}
+  \mathrm{rangeDistinct}(v, l, r) &= |S|, &
+  \mathrm{rangeIntersect}(v_1, l_1, r_1, v_2, l_2, r_2) &= |S_1 \cap S_2|, \\
+  \mathrm{rangeUnion}(\dots) &= |S_1 \cup S_2|, &
+  \mathrm{rangeSymDiff}(\dots) &= |S_1 \triangle S_2|, \\
+  \mathrm{rangeJaccard}(\dots) &= \frac{|S_1 \cap S_2|}{|S_1 \cup S_2|}, &
+  \mathrm{rangeSubset}(\dots) &= \mathbf{1}[S_1 \subseteq S_2].
+\end{align*}
+
+Why do existing persistent structures fail to answer these queries in sublinear time?
+\begin{itemize}
+  \item \textbf{Persistent arrays / ropes / sorted maps~\cite{durable7,driscoll1989}:} Materializing $S_1$ and $S_2$ requires $\Theta(|r_1 - l_1| + |r_2 - l_2|) = \Theta(n)$ time per query.
+  \item \textbf{Dynamic range-distinct structures (2D Fenwick / persistent segment trees):} Maintaining `prev[i]` pointers answers single-version $\mathrm{rangeDistinct}(v, l, r)$ in $O(\log^2 n)$, but cannot combine two independent ranges or two independent versions to compute $|S_1 \cap S_2|$ or $|S_1 \cup S_2|$.
+  \item \textbf{Bilinear cross-version indexes (\texttt{BranchGram}, \texttt{ForkJoin}):} Cross-version equijoin indexes compute $\sum_c f_1(c) f_2(c)$, which is bilinear in frequency vectors $f_1, f_2$. Set intersection $\sum_c \mathbf{1}[f_1(c) > 0 \land f_2(c) > 0]$ is a non-linear Boolean threshold over multiplicities and cannot be reduced to bilinear inner products without distorting repeated elements.
+\end{itemize}
+
+\takeaway{Main Theorem (Informal)}{Using purely combinatorial 4D first-occurrence hyperrectangle difference arrays and online version-tree checkpointing, \textbf{BranchJaccard} answers all six exact cross-version range set-algebra queries deterministically in $O(n^{3/4} \log n)$ worst-case time with $O(n^{3/4})$ amortized update time over $U = O(n)$ arbitrarily branching updates (or $O(n^{3/4} \log^{3/4} n)$ balanced for both).}
+
+\begin{table}[!htbp]
+\centering
+\caption{Asymptotic comparison for exact cross-version range set-algebra queries over $n$-element arrays under $U = O(n)$ branching point updates (deterministic, zero fast matrix multiplication).}
+\label{tab:comparison}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Operation} & \textbf{BranchJaccard (Ours)} & \textbf{Persistent Array / Naive Scan} & \textbf{Dynamic 2D Range-Distinct} \\
+\midrule
+\texttt{get}$(v, i)$ & $O(1)$ w.c. & $O(\log n)$ & $O(\log n)$ \\
+\texttt{update}$(v, i, x)$ (branching) & $O(n^{3/4})$ amort. ($O(1)$ non-cp) & $O(\log n)$ & $O(\log^2 n)$ (ephemeral / $O(\log^2 n)$ sp.) \\
+\texttt{rangeDistinct}$(v, l, r)$ & $O(n^{3/4} \log n)$ w.c. & $\Theta(n)$ & $O(\log^2 n)$ \\
+\texttt{rangeIntersect}$(v_1, l_1, r_1, v_2, l_2, r_2)$ & \textbf{$O(n^{3/4} \log n)$ w.c.} & $\Theta(n)$ & Not supported ($\Theta(n)$) \\
+\texttt{rangeUnion} / \texttt{rangeSymDiff} & \textbf{$O(n^{3/4} \log n)$ w.c.} & $\Theta(n)$ & Not supported ($\Theta(n)$) \\
+\texttt{rangeJaccard} / \texttt{rangeSubset} & \textbf{$O(n^{3/4} \log n)$ w.c.} & $\Theta(n)$ & Not supported ($\Theta(n)$) \\
+Static regime ($U = 0$, $m = n^{1/3}$) & \textbf{$O(n^{2/3} \log n)$ w.c.} ($O(n^{4/3})$ prep.) & $\Theta(n)$ & Not supported ($\Theta(n)$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{The 4D First-Occurrence Hyperrectangle Reduction}
+\label{sec:4d}
+
+Partition $[0, n)$ into $m = \lceil n / B \rceil$ contiguous blocks $0, 1, \dots, m - 1$ of size $B$. For any two checkpoints $c_1, c_2$ with arrays $A_{c_1}, A_{c_2}$, we wish to precompute the exact intersection cardinality
+\[
+  F_{c_1, c_2}[i_1][j_1][i_2][j_2] \coloneqq \bigl|\mathrm{set}\bigl(A_{c_1}[i_1 B {:} j_1 B)\bigr) \cap \mathrm{set}\bigl(A_{c_2}[i_2 B {:} j_2 B)\bigr)\bigr|
+\]
+for all $0 \le i_1 < j_1 \le m$ and $0 \le i_2 < j_2 \le m$. A naive evaluation over all $m^4$ quadruplets takes $\Theta(m^4 n)$ time. We reduce this to $O(m n + m^4)$ via a disjoint hyperrectangle decomposition.
+
+\begin{lemma}[Disjoint First-Occurrence Partition]
+\label{lem:partition}
+Let a color $x$ appear in the sorted distinct blocks $a_0 < a_1 < \dots < a_{k_1 - 1}$ of $A_{c_1}$ (with sentinel $a_{-1} = -1$) and $b_0 < b_1 < \dots < b_{k_2 - 1}$ of $A_{c_2}$ (with sentinel $b_{-1} = -1$). Then $x$ belongs to both block spans $[i_1, j_1)$ in $c_1$ and $[i_2, j_2)$ in $c_2$ if and only if there exists a \emph{unique} pair $(r, s) \in \{0, \dots, k_1 - 1\} \times \{0, \dots, k_2 - 1\}$ such that
+\begin{equation}
+  i_1 \in [a_{r-1} + 1,\; a_r], \quad j_1 \in [a_r + 1,\; m], \quad
+  i_2 \in [b_{s-1} + 1,\; b_s], \quad j_2 \in [b_s + 1,\; m].
+  \label{eq:hyperrect}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Because the intervals $[a_{r-1} + 1, a_r]$ partition $[0, a_{k_1 - 1}]$ into pairwise disjoint segments, any starting block $i_1$ with $x \in [i_1, j_1)$ falls into a unique segment $[a_{r-1} + 1, a_r]$, identifying $a_r$ as the \emph{first} block $\ge i_1$ containing $x$. Consequently $x \in [i_1, j_1) \iff j_1 \ge a_r + 1$. Applying the identical argument to $c_2$ yields a unique $(r, s)$ satisfying~\eqref{eq:hyperrect}, guaranteeing that color $x$ is counted \emph{at most once} (and exactly once when present in both spans).
+\end{proof}
+
+\begin{theorem}[$O(mn + m^4)$ Cross-Checkpoint Table Construction]
+\label{thm:build}
+For any pair of checkpoints $(c_1, c_2)$, the complete $(m+1)^4$-entry table $F_{c_1, c_2}$ can be constructed deterministically in $O(m n + m^4)$ time and $O(m^4)$ space.
+\end{theorem}
+\begin{proof}
+Initialize a 4D difference array $D$ of shape $(m+1)^4$ to zero. For each color $x$ present in both $c_1$ and $c_2$ and each pair $(r, s)$, the hyperrectangle~\eqref{eq:hyperrect} extends to the upper boundary $m$ along both $j_1$ and $j_2$, so it requires only \emph{four} point updates to $D$:
+\[
+  D[a_{r-1}{+}1,\; a_r{+}1,\; b_{s-1}{+}1,\; b_s{+}1] \mathrel{+}= 1, \quad
+  D[a_r{+}1,\; a_r{+}1,\; b_{s-1}{+}1,\; b_s{+}1] \mathrel{-}= 1,
+\]
+\[
+  D[a_{r-1}{+}1,\; a_r{+}1,\; b_s{+}1,\; b_s{+}1] \mathrel{-}= 1, \quad
+  D[a_r{+}1,\; a_r{+}1,\; b_s{+}1,\; b_s{+}1] \mathrel{+}= 1.
+\]
+Since $k_{1,x}, k_{2,x} \le m$ and $\sum_x k_{1,x} \le n$, the total number of $(r, s)$ pairs across all colors satisfies
+\[
+  \sum_x k_{1,x} k_{2,x} \le m \sum_x k_{1,x} \le m n.
+\]
+Four linear prefix-sum sweeps over $D$ along axes $i_1, j_1, i_2, j_2$ then recover $F_{c_1, c_2}$ in $O(m^4)$ time.
+\end{proof}
+
+\section{Version Checkpointing and Dirty-Color Query Correction}
+\label{sec:query}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{fig_bj_architecture.pdf}
+\caption{Architecture of \textbf{BranchJaccard}. Versions branch arbitrarily from any retained version, storing at most $T$ coalesced deltas from their ancestor checkpoint. Every cross-version query looks up the precomputed 4D block-interior intersection $|I_1 \cap I_2|$ in $O(1)$ and corrects only the $\le 4(B + T)$ dirty colors touched by boundary margins or version deltas.}
+\label{fig:arch}
+\end{figure}
+
+\textbf{Online Version-Tree Checkpointing.} Each version $v$ stores a pointer to its nearest ancestor checkpoint $c(v)$, its depth $d(v) \in [0, T - 1]$ below $c(v)$, and a compact coalesced delta map $\Delta_v$ of at most $T$ modified indices. Each checkpoint $c$ stores its full array $A_c$, a sorted position list $\mathrm{pos}_c[x]$ for every color $x$ (supporting exact range multiplicity $\mathrm{freq}_c(x, l, r)$ via two binary searches in $O(\log n)$), and its distinct block lists $\mathrm{blocks}_c[x]$. Whenever an update forks a version at depth $T - 1$ (reaching depth $T$), the new version is promoted to a checkpoint $c_{\mathrm{new}}$: we materialize $A_{c_{\mathrm{new}}}$ in $O(n)$ and build $F_{c_{\mathrm{old}}, c_{\mathrm{new}}}$ for every existing checkpoint $c_{\mathrm{old}}$ (and $c_{\mathrm{new}}$ itself) via Theorem~\ref{thm:build}.
+
+\textbf{Exact Dirty-Color Correction.} To answer $\mathrm{rangeIntersect}(v_1, l_1, r_1, v_2, l_2, r_2)$:
+\begin{enumerate}
+  \item Decompose $[l_1, r_1)$ into its maximal block-aligned interior $[i_1 B, j_1 B)$ plus at most $2B$ boundary positions $E_1$, and similarly $[l_2, r_2)$ into $[i_2 B, j_2 B)$ plus $E_2$.
+  \item Look up the exact checkpoint-interior intersection $|I_1 \cap I_2| = F_{c_1, c_2}[i_1][j_1][i_2][j_2]$ in $O(1)$.
+  \item Form the dirty color set $C_{\mathrm{dirty}}$ consisting of all colors appearing in $E_1, E_2$ or as the old/new value of any delta in $\Delta_{v_1}$ inside $[i_1 B, j_1 B)$ or $\Delta_{v_2}$ inside $[i_2 B, j_2 B)$, tallying each color's net multiplicity shifts $\delta_1(x), \delta_2(x)$ relative to $(I_1, I_2)$.
+  \item Since every color $x \notin C_{\mathrm{dirty}}$ has identical membership in $S_1 \leftrightarrow I_1$ and $S_2 \leftrightarrow I_2$:
+  \begin{align*}
+    |S_1 \cap S_2| = |I_1 \cap I_2| + \sum_{x \in C_{\mathrm{dirty}}} \Bigl(
+      &\mathbf{1}\bigl[\mathrm{freq}_{c_1}(x, i_1 B, j_1 B) + \delta_1(x) > 0 \;\land\; \mathrm{freq}_{c_2}(x, i_2 B, j_2 B) + \delta_2(x) > 0\bigr] \\
+      &- \mathbf{1}\bigl[\mathrm{freq}_{c_1}(x, i_1 B, j_1 B) > 0 \;\land\; \mathrm{freq}_{c_2}(x, i_2 B, j_2 B) > 0\bigr]
+    \Bigr).
+  \end{align*}
+\end{enumerate}
+
+\begin{theorem}[Sublinear Persistence Bounds]
+\label{thm:main}
+For any block count $m \in [1, n]$ ($B = \lceil n / m \rceil$) and checkpoint period $T \ge 1$, over a branching history of $U$ updates producing $K \le 1 + U / T$ checkpoints:
+\begin{enumerate}
+  \item Every \texttt{rangeDistinct}, \texttt{rangeIntersect}, \texttt{rangeUnion}, \texttt{rangeSymDiff}, \texttt{rangeJaccard}, and \texttt{rangeSubset} query runs in $O\bigl((n / m + T) \log n\bigr)$ worst-case time.
+  \item The amortized update time is $O\bigl(K (m n + m^4) / T\bigr)$ (with $O(1)$ work on non-checkpoint updates, excluding delta copying of size $\le T$, or $O(\log T)$ using a persistent map for $\Delta_v$).
+  \item For $U = O(n)$ updates, setting $m = \Theta(n^{1/4})$ and $B = T = \Theta(n^{3/4})$ yields $O(n^{3/4})$ amortized update time and $O(n^{3/4} \log n)$ worst-case query time (or $O(n^{3/4} \log^{3/4} n)$ for both by setting $T = n^{3/4} \log^{-1/4} n$). For static arrays ($U = 0$, $K = 1$), setting $m = \Theta(n^{1/3})$ yields $O(n^{4/3})$ preprocessing and $O(n^{2/3} \log n)$ worst-case query time.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) At most $2B$ boundary positions and $2T$ old/new delta colors are touched per operand, so $|C_{\mathrm{dirty}}| \le 4(B + T)$. Each dirty color requires two $O(\log n)$ binary searches on $\mathrm{pos}_{c_1}$ and $\mathrm{pos}_{c_2}$. (2) Each checkpoint creation occurs only after $T$ updates along a path and builds at most $K$ tables of cost $O(m n + m^4)$ each (Theorem~\ref{thm:build}). (3) Substituting $K = O(n / T)$, $m = n / T$, and $T = n^{3/4}$ gives amortized update cost $O\bigl((n / T)(n^2 / T + n^4 / T^4) / T\bigr) = O(n^3 / T^3 + n^5 / T^6) = O(n^{3/4} + n^{1/2}) = O(n^{3/4})$ and query cost $O(n^{3/4} \log n)$.
+\end{proof}
+
+\section{Empirical Verification and Scaling}
+\label{sec:eval}
+
+We implemented BranchJaccard (\texttt{branch\_jaccard.py}) in pure Python 3.10+ with zero external dependencies (using flat C-typed \texttt{array('i')} buffers for 4D tables). Our differential test suite (\texttt{test\_branch\_jaccard.py}) executed 1{,}300+ randomized cross-version queries across 11--12 checkpoints (mixing deep update chains with arbitrary historical forks) and verified exact agreement with ground-truth Python sets on all six set-algebra operations.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_bj_benchmarks.pdf}
+\caption{Empirical scaling across $n \in \{1024, \dots, 65536\}$ ($64\times$ increase in $n$) with $m = \mathrm{round}(n^{1/4})$. (a)--(b)~Both \texttt{rangeIntersect} and \texttt{rangeJaccard} exhibit sublinear $\widetilde{O}(n^{3/4})$ growth ($31.6\times$ over $64\times$ in $n$, empirical exponent $0.83$) versus naive CPython set scan growing $127.1\times$ (exponent $1.16$). (c)~Dirty colors inspected drop to $9.6\%$ of $n$ at $n = 65{,}536$ ($O(n^{3/4})$ vs. $\Theta(n)$).}
+\label{fig:bench}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Empirical scaling across a $64\times$ growth in array size ($n = 1{,}024 \to 65{,}536$, $m = \mathrm{round}(n^{1/4})$).}
+\label{tab:bench}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Metric} & \textbf{$n = 1{,}024$ ($m{=}6$)} & \textbf{$n = 16{,}384$ ($m{=}11$)} & \textbf{$n = 65{,}536$ ($m{=}16$)} & \textbf{$64\times$ Growth (Exp.)} \\
+\midrule
+BranchJaccard \texttt{rangeIntersect} ($\mu$s) & 191.6 & 2{,}079.3 & 6{,}050.8 & \textbf{$31.6\times$ ($n^{0.83}$)} \\
+Naive CPython Set Scan ($\mu$s) & 32.8 & 1{,}069.4 & 4{,}164.2 & $127.1\times$ ($n^{1.16}$) \\
+Dirty Colors Inspected $|C_{\mathrm{dirty}}|$ & 206.0 & 2{,}179.8 & 6{,}322.4 & \textbf{$30.7\times$ ($9.6\%$ of $n$)} \\
+Checkpoint 4D Build Time (ms) & 2.56 & 29.23 & 146.51 & $57.3\times$ ($O(n^{5/4})$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\textbf{Empirical Slope and Practical Crossover.} Table~\ref{tab:bench} and Figure~\ref{fig:bench} confirm the theoretical $n^{3/4} \log n$ scaling directly: over a $64\times$ increase in $n$, \texttt{BranchJaccard}'s query time grows by $31.6\times$ (empirical slope $0.83$), while the naive CPython set scan grows by $127.1\times$ (slope $1.16$). Because CPython executes \texttt{set} construction in C whereas our prototype's dirty-color loop runs in interpreted Python bytecode, the wall-clock ratio narrows from $5.85\times$ at $n = 1{,}024$ to $1.45\times$ at $n = 65{,}536$, crossing over near $n \approx 1.8 \times 10^5$ (and significantly earlier in compiled C/C++/Rust/C\# implementations).
+
+\section{Limitations and Future Work}
+
+BranchJaccard's space per checkpoint pair is $O(m^4) = O(n)$ (so $O(K^2 n) = O(n^{3/2})$ total space for $U = O(n)$ updates). Applying the two-scale compressed checkpointing or retroactive landmark techniques from \texttt{BranchGram} and \texttt{BranchMode} to bound worst-case update latency (de-amortizing checkpoint builds via global rebuilding) and investigating whether rectangular matrix multiplication can lower the exponent below $3/4$ for Boolean set intersection are promising directions for future work.
+
+\begin{thebibliography}{9}
+
+\bibitem{durable7}
+V.~Reshetnikov.
+\newblock \emph{Durable7: Persistent collections in 9 languages}.
+\newblock GitHub repository, 2026.
+\newblock \url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{driscoll1989}
+J.~R.~Driscoll, N.~Sarnak, D.~D.~Sleator, and R.~E.~Tarjan.
+\newblock Making data structures persistent.
+\newblock \emph{Journal of Computer and System Sciences}, 38(1):86--124, 1989.
+\newblock \url{https://www.cs.cmu.edu/~sleator/papers/another-persistence.pdf}.
+
+\bibitem{jaccard1912}
+P.~Jaccard.
+\newblock The distribution of the flora in the alpine zone.
+\newblock \emph{New Phytologist}, 11(2):37--50, 1912.
+
+\end{thebibliography}
+
+\end{document}

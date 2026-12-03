@@ -1,0 +1,57 @@
+\section{Related work and scope of the comparison}
+
+\paragraph{Inference under changing evidence.}
+Delcher, Grove, Kasif, and Pearl use tree contraction for logarithmic-time
+changes of evidence and marginal queries on causal trees \cite{delcher}.
+Sümer et al. extend adaptive exact inference to changes in a factor graph
+and its elimination tree \cite{sumer}. Herbster, Pasteris, and Vitale
+bound the cost by the height of an optimal hierarchical cover of the
+original tree \cite{online}, which can already be small on particular
+topologies. At fixed state count, our logarithm depends on the number of
+current overrides. If the same vertex is edited repeatedly, it contributes
+only once to this count. The common base and sparse factor replacements
+are essential to that comparison. INDSEP materializes separator information on a junction tree
+\cite{indsep}. Workload-aware materialization chooses shortcut potentials
+using a distribution over queries \cite{workload}. Our preprocessing
+accepts an arbitrary subsequent choice of override locations.
+
+\paragraph{Shrunk trees and path products.}
+Bilò et al. maintain the same LCA-closed terminal topology for a
+distance problem \cite{bilo}. Their terminal insertion uses a nearest
+marked ancestor in the full tree and takes $O(\log n)$. The ordered
+events here locate the relevant edge using the current terminals and
+branch vertices. To assign its new factor we also need products of
+arbitrary, possibly singular, transfer matrices. Alon and Schieber give
+$O(\alpha(n))$ steps for a generic semigroup path product after linear
+preprocessing \cite{alon}. Their operation model allows only the
+semigroup product. Rank factorization and inversion in
+Theorem~\ref{thm:path} use field coordinates. For a \emph{finite}
+semigroup $S$, Przybyszewski's theorem gives
+$(\log |S|)^{O(1)}$ query time and $n|S|^{O(1)}$ preprocessing and
+space \cite[Theorem~2.4]{finite}. That paper also uses LCA closure and
+cached path summaries to transfer connectivity information across unchanged
+segments of a tree decomposition after vertex failures. The full $d\times d$ matrix monoid over
+$\mathbb F_q$ has $q^{d^2}$ elements. Theorem~\ref{thm:path} has
+polynomial dependence on $d$ and applies to infinite fields as well.
+A chain has additional structure. A type-$A$ quiver admits local bases
+in which its arrows are partial permutation matrices \cite{quiver}.
+Rank-based factorization forests also occur for words of rational matrices
+\cite{factorforest}. Our construction takes the branching tree itself as
+input and contracts invertible components at every decreasing dimension.
+
+\paragraph{Repository designs.}
+The ProveIt design catalogue groups historical matrix, vector,
+convolution, and quantile indices \cite{design}. Its persistent
+separator-contraction index maintains clause changes to any version of a
+fixed tree of bags by path copying \cite{psci}. A separate research note
+on persistent trees with temporary edges gives $O(\log n)$ persistent
+base edits and, at fixed state count, a named-site extraction bound of
+$O(s(1+\log(n/s)))$ for $1\le s\le n$ \cite{temporary}. Here the
+shared base is fixed and each live overlay maintains its own reduced
+tree. Durable7 supplies examples of structurally shared collections
+and independent retained versions \cite{durable}. Our overlays share
+the static inference tables while keeping their own mutable state.
+Among the catalogued theorems, the numerical fast-algebra corollary uses
+the explicit every-field claim in web entry 379.6 \cite{web379}.
+Classical elimination suffices for all dependence on the number of
+vertices and overrides. Our novelty claim concerns this combination of bounds and operations. The comparison is limited to the cited literature and catalogued designs.

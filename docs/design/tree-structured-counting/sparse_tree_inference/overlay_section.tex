@@ -1,0 +1,151 @@
+\section{Eliminating the unchanged part of the tree}
+
+Root the binary model at $r$. Write $h_v(s)$ for the base unary at $v$, $K_{vc}(s,t)$ for the base
+edge factor to a child $c$, and $\widehat h_v,\widehat K_{vc}$ for their
+current values. In one postorder traversal compute the base messages
+\[
+ m_{c\to v}(s)=\sum_t K_{vc}(s,t)h_c(t)
+                    \prod_{z\text{ child of }c}m_{z\to c}(t).
+\]
+For every base edge $v\to c$ store a second, directed label
+\[
+ B_{vc}=\operatorname{diag}\!\left(
+       h_v\prod_{z\text{ child of }v,\ z\ne c}m_{z\to v}\right) K_{vc},
+\]
+where multiplication inside the diagonal is coordinatewise. Build the
+index of Theorem~\ref{thm:path} on the $B$ labels. Denote its ordered
+ancestor-to-descendant product by $B(x,y)$, with $B(x,x)=I$.
+
+A scenario marks the root, each overridden unary site, and both endpoints
+of every overridden edge. A query can temporarily mark one or two more
+sites. Let $V^*$ be these sites together with their pairwise lowest common
+ancestors. The \emph{virtual tree} connects each nonroot member to its
+nearest proper ancestor in $V^*$. Each unmarked member has two virtual
+children, since it separates two occupied child subtrees. Consequently
+the number of such members is at most the number of marked sites minus one.
+For $k$ changed factors the virtual tree has $O(k+1)$ vertices.
+
+For $v\in V^*$ a base child direction is occupied if its subtree contains
+a virtual child of $v$. Assign to $v$ the unary
+\[
+ H_v=\widehat h_v\prod_{c\text{ in unoccupied directions}}m_{c\to v}.
+\]
+For a virtual edge $v\to w$, let $c$ be the first base child on its
+path. Its factor is
+\begin{equation}
+ D_{vw}=\widehat K_{vc}\,B(c,w).
+ \label{eq:virtual-leg}
+\end{equation}
+Here $c$ is found with at most two subtree-containment tests on DFS times.
+If $v\to c$ has an override, then $c$ was marked and necessarily $c=w$.
+Thus every overridden base edge appears directly in the virtual tree.
+
+\paragraph{Contraction identity.}
+Fix the states at every vertex of $V^*$. Summing over a hanging base
+subtree yields its precomputed message, since it contains no overridden
+factor. A subtree hanging from a virtual vertex contributes to $H_v$.
+At an interior vertex $x$ of a virtual edge, let $y$ be the next vertex
+toward its lower endpoint. The unary of $x$, all hanging messages there,
+and the edge to $y$ contribute exactly $B_{xy}$. Summing over the
+interior states in their path order gives \eqref{eq:virtual-leg}, with
+the first edge kept separate so that the upper endpoint's unary is used
+only once. All eliminated subtrees and interiors are disjoint. The
+resulting weight on the fixed states is therefore the product of the
+$H$ and $D$ factors. Summing any of the remaining indices proves equality
+of the partition functions and of all marginals on retained sites. This
+argument uses distributivity and also applies in the presence of zeros.
+
+\section{Online maintenance and query bounds}
+
+Preprocess DFS entry and exit times and an $O(1)$-time base-tree LCA
+index~\cite{lca}. Within a scenario, store the entry and exit events of
+every retained vertex in a balanced search tree ordered by its base DFS
+times. Also store direct virtual parent and child pointers. For an absent
+site $x$, the event immediately before its entry identifies the deepest
+retained ancestor $z$. An entry at $u$ gives $z=u$. An exit at $u$ gives
+the virtual parent of $u$. Indeed, the restricted event sequence is the
+balanced-parenthesis traversal of the retained tree and $z$ is the open
+vertex at the top of its stack. The permanently retained root guarantees
+that this predecessor exists.
+
+There is at most one virtual child $w$ of $z$ in the direction of $x$.
+If there is none, attach $x$ to $z$. If $x$ is an ancestor of $w$,
+subdivide the edge $z\to w$ at $x$. In the remaining case,
+$y=\operatorname{LCA}(x,w)$ lies strictly below $z$ and strictly above
+both $w$ and $x$. Subdivide $z\to w$ at $y$ and attach $x$ to $y$.
+These exhaust the cases because $w$ cannot be an ancestor of $x$ by
+the choice of $z$. Related terminal insertion cases occur in the shrunk
+trees of Bil\`o et al.~\cite{bilo}. Here the predecessor search uses
+only the events of the current scenario.
+
+On removing a mark, retain the vertex if it is still needed or has two
+virtual children. An unnecessary unary vertex is suppressed and an
+unnecessary leaf is removed. Only removal of a leaf can make its parent
+lose a child. Suppressing this parent, when necessary, preserves its
+own parent's child count. Thus deletion changes a constant number of
+vertices and edges. Marks can be reference-counted to account for the
+two ends of overridden edges and temporary query sites. Changing a
+factor or retaining a query site makes $O(1)$ event edits, changes
+$O(1)$ local unaries, and requests $O(1)$ new virtual-edge matrices.
+The event work takes $O(\log(k+2))$ time.
+
+\paragraph{Dynamic contraction.}
+Use a deterministic top tree on the virtual tree, with a permanent
+dummy parent of $r$ whose state space is a singleton. Fold each $H_w$
+into its incoming edge, giving that edge the table
+$D_{vw}(s,t)H_w(t)$. The dummy edge carries $H_r(t)$. This convention
+assigns each factor to exactly one edge. It also leaves a nonempty
+data structure when the root is the only retained vertex.
+
+A top-tree cluster is a connected set of edges meeting the exterior
+in at most two boundary vertices~\cite{top}. Store its product of edge
+tables, summed over all internal states, as a table on the boundary.
+Two joined clusters share precisely one vertex. Multiply the two
+tables and sum over the shared state exactly when that vertex ceases
+to be a boundary. The union of the old boundaries has size at most
+three, since every old boundary other than the shared vertex survives in
+the new boundary. If the shared vertex disappears and one outer boundary
+remains on each side, the join is a matrix multiplication. With fewer outer
+boundaries it is a matrix--vector or scalar operation. If the shared
+vertex stays, at most one outer boundary remains and entrywise products
+suffice. Thus a join costs $O(C(d))$ and stores at most $d^2$ entries. Leaf tables with
+fewer than two exposed endpoints are obtained by summing over their
+internal endpoint states. Splitting a cluster restores the child
+tables already stored beneath it.
+
+A link, cut, table replacement, or change of exposed vertices uses
+$O(\log(k+2))$ cluster modifications in the deterministic top-tree
+interface~\cite{top}. A table replacement can also be performed by a
+cut and a link. With no external boundary the root cluster supplies
+the partition scalar. Cache it after an edit, giving constant-time
+reads. To query one or two arbitrary sites, temporarily retain them,
+expose them as the boundary of the full cluster, and read the resulting
+table. Restore the earlier exposure and remove temporary marks. For a
+repeated site in a two-site query, place its singleton marginal on the
+diagonal of the result and fill the other entries with zeros. These
+operations also work when the partition scalar vanishes.
+
+This proves the sparse operation bounds of Theorem~\ref{thm:main}.
+For variable $d$, rebuilding all newly created virtual edges costs
+$O(\sum_{j=1}^d C(j))$ per operation, in addition to
+$O(C(d)\log(k+2))$ for maintaining contraction. The former term is
+incurred only a constant number of times. The scenario holds
+$O((k+1)d^2)$ field elements and $O(k+1)$ structural records. At
+initialization only $H_r$ and the dummy edge are needed. A new empty
+scenario can therefore be created independently of the base-tree size.
+
+\paragraph{Semiring variant.}
+For a commutative coefficient semiring the base messages, virtual-edge
+identity, and cluster joins remain valid. A generic semigroup path
+product index~\cite{alon} on the directed $B$ matrices gives, at fixed
+$d$, linear preprocessing and $O(\alpha(n)+\log(k+2))$ time per edit
+or marginal. The inverse-Ackermann term is additive because only a
+constant number of virtual edges is built. A straightforward alternative
+with $O(n\log(n+1))$ preprocessing restores the $O(\log(k+2))$ bound. To build it,
+recursively split the tree at a centroid and store all directed products
+from and to that centroid for comparable vertices in its component. For
+ancestor $u$ and descendant $v$, their centroid-decomposition LCA lies
+on their original path. The product is obtained from the two stored
+segments at that centroid. Tables indexed by endpoint and centroid
+depth and an LCA index give constant-time access. Both alternatives
+support zero divisors and the tropical semiring.

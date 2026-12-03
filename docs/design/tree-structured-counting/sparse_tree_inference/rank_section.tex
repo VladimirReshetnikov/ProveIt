@@ -1,0 +1,86 @@
+\section{Path products with singular matrix labels}
+
+Let $T$ be a rooted tree on $N$ vertices. An edge $u\to v$ carries a
+$d\times d$ matrix over a field $\mathbb F$. Write $M(x,y)$ for the
+ordered product on the downward path from $x$ to $y$, with $M(x,x)=I_d$.
+Vectors act on the left. We count field operations, including division
+by a nonzero element, and use a word RAM for tree navigation.
+
+\begin{theorem}[Matrix path index]\label{thm:path}
+Suppose multiplication, inversion, and rank factorization at order $r$
+cost $C(r)\ge r^2$ field operations. A static tree admits a deterministic
+index satisfying the worst-case bounds below.
+\[
+\begin{array}{ll}
+\text{construction} & O\!\left(N\sum_{r=1}^d C(r)\right),\\
+\text{retained space} & O(Nd^3)\text{ field elements and }O(Nd)\text{ navigation words},\\
+\text{return }M(x,y) & O\!\left(\sum_{r=1}^d C(r)\right),\\
+\text{return }zM(x,y)\text{ for a supplied row }z & O(d^3).
+\end{array}
+\]
+Each query uses $O(d)$ navigation operations. Classical elimination gives
+$C(r)=O(r^3)$. Under the catalogued exponent $\omega_{\mathbb F}=9/4$
+\cite{web379}, the construction and full-matrix query bounds become
+$O(Nd^{13/4+\varepsilon})$ and $O(d^{13/4+\varepsilon})$, respectively,
+for every fixed $\varepsilon>0$.
+\end{theorem}
+
+\begin{proof}
+Consider one stage of width $r$. Removing every singular edge leaves
+components of invertible edges. For each vertex $v$, store its component
+$c(v)$, and the product $P_v$ from its component root to $v$ together with
+$P_v^{-1}$. The answer within a component is $P_x^{-1}P_y$.
+Contracting the components gives a rooted quotient tree $Q$. Name each
+nonroot component by its unique incoming singular edge and denote the root
+component by $0$.
+
+For $r>1$, factor each singular edge label as $L_f R_f$, where $L_f$ is
+$r\times(r-1)$ and $R_f$ is $(r-1)\times r$. An ordinary rank
+factorization, padded with zero columns and rows, has these dimensions even
+for the zero matrix. Write $t_f$ and $h_f$ for the tail and head of $f$.
+Store the matrix $H_f=P_{t_f}L_f$. Give each quotient edge $e\to f$ the
+$(r-1)\times(r-1)$ label
+\[
+                 B_{ef}=R_eH_f \quad(e\ne0).
+\]
+The edges $0\to f$ receive the identity. Build this same index on $Q$
+at width $r-1$. A child of $0$ represents a genuine singular edge in
+the original tree. Its incoming identity in $Q$ is never used as a bridge
+from a previous singular edge.
+
+Suppose $c(x)\ne c(y)$. Let $f=c(y)$ and locate $e$, the ancestor of $f$
+in $Q$ at depth $\operatorname{depth}(c(x))+1$. These are the last and first
+singular edges on the query path, respectively. Then
+\begin{equation}
+ M(x,y)=P_x^{-1}H_e\ M_Q(e,f)\ R_fP_y .
+ \label{eq:rank-path-bridge}
+\end{equation}
+Indeed, the segment before $e$ contributes $P_x^{-1}P_{t_e}$.
+Between consecutive singular edges $g,g'$, the intervening invertible
+product is $P_{t_{g'}}$ because $h_g$ is its component root. Expanding
+the quotient product therefore inserts $R_gP_{t_{g'}}L_{g'}$ in precisely
+the required order. The terminal invertible segment is $P_y$. If $e=f$,
+the middle product is the identity. At width one, a query leaving its
+component contains a zero scalar and returns zero. This proves the formula
+by induction on the width.
+
+The quotient contains at most as many vertices as its input. Each vertex
+requires $O(C(r))$ construction work and $O(r^2)$ retained entries at
+width $r$. Rank-revealing elimination and inversion can use matrix
+multiplication time for any admissible exponent above two \cite{fastla}.
+For instance, pivot columns from a rank profile give a column basis $U$.
+Restricting to independent rows of $U$ gives an invertible square minor
+whose solve recovers the right factor. Every rectangular product here
+can also be padded to a square of order $r$.
+
+An explicit-matrix query makes at most one recursive call per width and
+a constant number of multiplications there. To answer a vector query
+instead, apply $P_x^{-1}$ and $H_e$ to the incoming row, pass the resulting
+shorter row through the recursive query, and apply $R_f$ and $P_y$ in that
+order on return. Each of the four operations costs $O(r^2)$.
+Summing over widths yields the stated bounds. Quotient navigation uses
+one level-ancestor lookup per visited width. Linear-size, linear-build
+level-ancestor indices support this lookup in constant worst-case time
+\cite{level}. All query bounds are independent of the number and spacing
+of singular edges on the original path.
+\end{proof}

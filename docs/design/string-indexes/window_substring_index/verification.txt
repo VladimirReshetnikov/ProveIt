@@ -1,0 +1,57 @@
+Command: python3 -B code/verify.py
+Reference backend: exact ordinary dense dot for frequent labels.
+Oracle: direct character comparisons, substring slices, and explicit multisets.
+Deterministic random seed: 731426
+
+Raw timeline: every binary text through length 9, plus 9 edge cases
+  label equivalence checks: 321,206
+  position-length predecessor checks: 68,276
+  timeline records expanded: 18,755
+  timeline texts: 1,032
+
+Exhaustive end-to-end: every binary text through length 4; all ordered window pairs
+  clipped extension quantiles: 16,392
+  distinct-word counts: 13,221
+  lexicographic selections: 29,288
+  longest witness triples: 4,563
+  occurrence-pair counts: 13,221
+  ordered window pairs: 4,563
+  texts: 31
+
+Seeded and targeted end-to-end: longer, repeated, overlapping, empty, Unicode/NUL
+  clipped extension quantiles: 3,445
+  distinct-word counts: 2,278
+  lexicographic selections: 6,191
+  longest witness triples: 725
+  occurrence-pair counts: 2,278
+  ordered window pairs: 725
+  texts: 25
+
+Row-product path counters across the end-to-end queries
+  dense_core_queries: 13,383
+  heavy_pair_queries: 13,405
+  light_row_queries: 126,695
+  rare_nonzero_queries: 22
+
+Independent weighted backend fixture: 26 probes, including mixed frequent/rare
+  dense_core_queries: 5
+  heavy_pair_queries: 5
+  light_row_queries: 21
+  rare_nonzero_queries: 5
+
+Elementary materialized backend: automatic and forced cutoffs; seed 89172
+  clipped extension quantiles: 5,830
+  distinct-word counts: 4,425
+  heavy_pair_queries: 1,515
+  index instances: 12
+  lexicographic selections: 10,031
+  light_row_queries: 27,285
+  longest witness triples: 1,424
+  occurrence-pair counts: 4,425
+  ordered window pairs: 1,424
+
+Binary de Bruijn cycle of order 4, linearized with 16 core starts
+  Label changes at length transitions 2/1, 3/2 and 4/3: 8 8 9
+  Required minimum per transition: 8
+
+PASS
