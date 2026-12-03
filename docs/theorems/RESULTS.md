@@ -618,6 +618,47 @@ Package notes: [`README.md`](packages/number-theory/cubic_class_number_clusters/
 
 <sub>Also in `paper.tex`, not listed: 6 lemmas.</sub>
 
+### cubic_plane_universality_2026-12-02
+
+**Universal extension schemes of planes on smooth cubics — A sharp degree-three threshold for rational maximality and local–global undecidability** — [`paper.tex`](packages/number-theory/cubic_plane_universality_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/cubic_plane_universality_2026-12-02/README.md).
+
+**Theorem** (Universality) · `thm:univ`
+
+> Let $`k`$ be any field of characteristic zero, and let $`Y`$ be a projective $`k`$\-scheme of finite type. There exist a smooth geometrically integral cubic hypersurface $`X\subset\mathbb P^N_k`$ and a coordinate $`(r-1)`$\-plane $`L\subset X`$, with $`r\ge1`$, such that
+>
+> ```math
+> \mathop{\mathrm{Ext}}_X(L)\simeq_k Y.
+> ```
+>
+> The construction can require $`r`$ to exceed any prescribed bound and can arrange that no $`(r+1)`$\-plane in $`X_{\bar k}`$ contains $`L_{\bar k}`$. For $`k=\mathbb Q`$, given homogeneous rational equations for $`Y`$, the construction is total computable and the cubic can be chosen with integral coefficients. The isomorphism is induced by an explicit embedding in the quotient projective space.
+
+**Theorem** (Everywhere locally extendible, globally undecidable) · `thm:arith`
+
+> Assume $`\mathop{\mathrm{H10}}(\mathbb Q)`$ has Turing degree $`0'`$ as stated in OpenAI family 004. Then the following promise problem has Turing degree $`0'`$:
+>
+> Input: a smooth projective cubic hypersurface over $`\mathbb Q`$ and a specified rational $`(r-1)`$\-plane $`L`$. The scheme $`\mathop{\mathrm{Ext}}_X(L)`$ is smooth over $`\mathbb Q`$; it has a point over $`\mathbb R`$ and every $`\mathbb Q_p`$; and no geometric $`(r+1)`$\-plane contains $`L`$. Decide whether $`L`$ is contained in a rational $`r`$\-plane.
+>
+> The cubics can have integral equations and coordinate marked planes. At every finite prime the local extension can be taken to be a primitive integral linear subspace. On this class rational maximality of $`L`$ is undecidable, and there is no total computable bound, in terms of input length, on the height of a smallest rational extension in yes-instances. Even deciding the maximum dimension of a rational linear subspace containing $`L`$ is undecidable, although it is either $`r-1`$ or $`r`$.
+
+**Theorem** (Sharp degree threshold) · `thm:threshold`
+
+> For hyperplanes and smooth quadrics over $`\mathbb Q`$, a rational marked plane extends by one dimension over $`\mathbb Q`$ whenever it extends at every completion. The extension decision on these classes is computable without an arithmetic conjecture. Under the input of Theorem \[thm:arith\], degree three is the first hypersurface degree at which the everywhere-locally-extendible promise problem is undecidable.
+
+**Corollary** (Exact preservation of rational extensions) · `cor:exact`
+
+> For every projective $`\mathbb Q`$\-scheme $`Y`$, one can effectively produce a smooth cubic $`X`$ with a marked plane $`L`$ such that
+>
+> ```math
+> \mathop{\mathrm{Ext}}_X(L)\simeq_{\mathbb Q}Y\sqcup D,
+>  \qquad \mathop{\mathrm{Ext}}_X(L)(\mathbb Q)\simeq Y(\mathbb Q).
+> ```
+>
+> There are extensions over every completion of $`\mathbb Q`$, no geometric two-step extension, and, if $`Y`$ is smooth, the extension scheme is smooth. The map on rational points and its inverse are computable by rational arithmetic in coordinate charts.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
 ### diophantine_geometry
 
 **Diophantine undecidability on smooth, everywhere locally soluble hypersurfaces — Point-preserving degree-eight and degree-five normal forms** — [`paper.tex`](packages/number-theory/diophantine_geometry/paper.tex)
@@ -2381,6 +2422,35 @@ Package notes: [`README.md`](packages/number-theory/partial_prime_splitting_rese
 > Under the assumptions of Lemma \[lem:overlap\], if $`\mu`$ stays bounded, the total variation distance between $`W`$ conditional on $`G=0`$ and $`\mathop{\mathrm{Pois}}(\mu)`$ tends to zero. If $`\mu\to\infty`$, the conditional probability $`\mathbb P(W=0\mid G=0)`$ tends to zero.
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
+
+### power_frequency_gaps_2026-12-02
+
+**Zero-free intervals for power frequencies — An upper bound within a few per cent of the lower bound, for a question of Kozma and Oravecz left open in the ProveIt article on Dirichlet GRH** — [`paper.tex`](packages/number-theory/power_frequency_gaps_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/power_frequency_gaps_2026-12-02/README.md).
+
+**Theorem** · `thm:main`
+
+> For every integer $`d\ge2`$,
+>
+> ```math
+> \limsup_{N\to\infty}N^{d-1}M^{(d),\infty}_N\ \le\ \kappa_d .
+> ```
+>
+> In particular, for squares,
+>
+> ```math
+> \sqrt3-\tfrac32\ \le\ \liminf_{N\to\infty}NM^{(2),\infty}_N\ \le\
+>  \limsup_{N\to\infty}NM^{(2),\infty}_N\ \le\
+>  \kappa_2=\tfrac12\Bigl(1-\tfrac1{\sqrt3}\Bigr)\Bigl(1+\tfrac1{\sqrt3}-\tfrac1{\sqrt5}\Bigr)
+>  =0.238826\ldots
+> ```
+
+**Theorem** · `thm:band`
+
+> Let $`d\ge2`$ and $`H/N\to\tau\in(0,\infty)`$. Then $`\limsup N^{d-1}M^{(d)}_{N,H}\le U_d(\tau)`$.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas, 5 remarks.</sub>
 
 ### prime_constellation_packing
 
@@ -5647,6 +5717,74 @@ Package notes: [`README.md`](packages/number-theory/simultaneous_primitive_rotat
 
 <sub>Also in `rotation_primes.tex`, not listed: 8 lemmas.</sub>
 
+### simultaneous_rank_universality_2026-12-02
+
+**Simultaneous rank universality in multiquadratic fields — A shared cubic obstruction, independent-set lattices, and arithmetic complexity** — [`paper.tex`](packages/number-theory/simultaneous_rank_universality_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/simultaneous_rank_universality_2026-12-02/README.md).
+
+**Theorem** (Shared cubic universality) · `thm:main`
+
+> Assume Inputs G and B below. Given $`r,m\ge1`$ and Boolean functions $`q_1,\ldots,q_m:V\to\mathbb F_2`$, the following are equivalent.
+>
+> **1\.** They are the simultaneous minimal character-rank functions of elliptic curves over one totally real multiquadratic field of degree $`2^r`$.
+>
+> **2\.** There exist three homogeneous linear forms $`A,B,C`$ on $`V`$, Boolean quadratics $`Q_i`$ (degree at most two), and bits $`\epsilon_i`$ such that
+>
+> ```math
+> q_i=Q_i+\epsilon_i ABC\quad(1\le i\le m).
+> ```
+>
+> More strongly, for each fixed $`r,m`$, base-rank vector $`c=(c_i)`$ and dyadic-type vector $`\epsilon=(\epsilon_i)`$, one can fix a tuple of pairwise geometrically nonisogenous rational curves $`E_i`$ of rank $`c_i`$. This tuple realizes *every* pattern \[eq:class\] with $`q_i(0)=c_i`$ and those $`\epsilon_i`$, in infinitely many collectively linearly disjoint totally real fields. Every constituent, every $`E_i/F_U`$, every inherited quadratic twist over $`F_U`$, and the product of the $`E_i`$ over $`F_U`$ satisfy full BSD.
+
+**Theorem** (Exact graph realization) · `thm:graph`
+
+> Under G and B, for every $`r,m\ge1`$ one can fix a product $`X=\prod_{i=1}^m E_i`$ of pairwise geometrically nonisogenous, rank-zero rational elliptic curves, independent of the graph. Every simple graph $`G`$ on $`r`$ vertices with $`m`$ edges has infinitely many collectively linearly disjoint totally real multiquadratic realizations $`K/\mathbb Q`$ for which
+>
+> ```math
+> \mathop{\mathrm{rank}} X(F_U)=0\quad\Longleftrightarrow\quad\mathop{\mathrm{supp}} U\in\mathcal I(G).
+> ```
+>
+> All these fields, including intermediate fields of positive rank, satisfy full BSD for $`X`$ and its individual factors. The maximal rank-zero intermediate fields are precisely $`F_{\mathbb F_2^S}`$ for maximal independent sets $`S`$ of $`G`$, where $`\mathbb F_2^S`$ is the coordinate subspace. In particular the maximum rank-zero degree is $`2^{\alpha(G)}`$.
+
+**Theorem** (Degree census and invertibility) · `thm:census`
+
+> Let $`C_k(G)`$ count the rank-zero intermediate fields of degree $`2^k`$ in Theorem \[thm:graph\]. For $`0\le k\le r`$,
+>
+> ```math
+> \begin{aligned}
+> C_k(G)&=\sum_{s=k}^r I_s(G) A_{s,k},\\
+>  A_{s,k}&=\sum_{j=0}^s(-1)^{s-j}\binom{s}{j}\genfrac{[}{]}{0pt}{}{j}{k}_{\!2}.
+> \end{aligned}
+> ```
+>
+> Here $`\genfrac{[}{]}{0pt}{}{j}{k}_{\!2}`$ is the Gaussian binomial coefficient, zero outside $`0\le k\le j`$. The transform is triangular with $`A_{s,s}=1`$ and invertible over $`\mathbb Z`$. In particular $`C_1(G)=\sum_s I_s(G)-1`$.
+
+**Theorem** (Counting and optimization) · `thm:hard`
+
+> In the succinct graph-pattern model, deciding whether there is a common rank-zero subfield of degree at least $`2^k`$ is NP-complete. Counting the common rank-zero fields of degree $`2^k`$ is #P-complete under polynomial-time Turing reductions for every fixed $`k\ge1`$, as well as when $`k`$ is part of the input. At $`k=1`$ hardness holds under a single-query subtraction/addition reduction, even for bipartite graphs. For each fixed $`0\lt \eta\lt 1`$, estimating the maximum rank-zero degree within multiplicative factor $`2^{r^{1-\eta}}`$ on both sides is NP-hard under polynomial-time reductions.
+
+**Corollary** (Identical marginals, exponential gap) · `cor:gap`
+
+> For every $`m\ge2`$ there are two realizations of the same fixed product of $`m`$ rank-zero rational elliptic curves over fields of degree $`2^{2m}`$, having identical per-factor rank histograms at all degrees, identical per-factor complete flag laws, and identical individual and product total ranks over the top field. Yet the largest rank-zero intermediate-field degrees are $`2^m`$ and $`2^{2m-1}`$ respectively.
+
+**Theorem** (Explicit root-number hardness) · `thm:explicit`
+
+> There is an unconditional deterministic polynomial-bit-time map from a finite graph $`G`$ on $`r`$ vertices with $`m\gt 0`$ edges to $`m`$ integral Weierstrass equations of pairwise geometrically nonisogenous elliptic curves and $`r`$ positive integer squareclass generators of a totally real degree-$`2^r`$ multiquadratic field. It satisfies, for every $`U\le\mathbb F_2^r`$,
+>
+> ```math
+> \bigl[w(E_e/F_L)=+1\ \text{for every }e\text{ and every line }L\le U\bigr]
+>  \quad\Longleftrightarrow\quad\mathop{\mathrm{supp}} U\in\mathcal I(G).
+> ```
+>
+> For fixed $`r,m`$ the curves themselves can be chosen independent of $`G`$. Thus the maximum-degree and exact counting hardness reductions of Theorem \[thm:hard\] apply to this root-number property on explicit arithmetic inputs, with no Goldfeld, BSD or GRH hypothesis. Only hardness, not membership in NP or #P on general arithmetic input, is claimed.
+
+**Theorem** (Fixed-parameter joint census) · `thm:fpt`
+
+> For any tuple of the form \[eq:class\], given succinct coefficients and the common forms, the exact joint distribution of the $`m`$ rank bits on $`V`$, and hence the joint rank distribution of the $`E_i`$ over all quadratic subfields, is computable in $`2^m\mathop{\mathrm{poly}}(r,m)`$ bit operations. For fixed $`m`$ this is polynomial time. The exponential dependence on the number of curves cannot in general be replaced by a polynomial unless $`\mathrm{FP}=\#\mathrm P`$, even if only the all-zero count is requested.
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
+
 ### smooth_diophantine_undecidability
 
 **Undecidability with finite integral loci on smooth rational schemes — Universal arithmetic behind everywhere soluble local projections** — [`paper.tex`](packages/number-theory/smooth_diophantine_undecidability/paper.tex)
@@ -7218,6 +7356,51 @@ Stated in the paper but not proved there:
 <sub>Also in `projection_spectrum.tex`, not listed: 2 lemmas, 2 remarks.</sub>
 
 ## Convex and metric geometry
+
+### near_ball_sdp
+
+**Smooth Near-Euclidean Bodies with Robust Exponential Semidefinite Complexity — Algebraic smoothing, sharp lift exponents, and efficient randomized membership** — [`paper.tex`](packages/convex-and-metric-geometry/near_ball_sdp/paper.tex)
+
+Package notes: [`README.md`](packages/convex-and-metric-geometry/near_ball_sdp/README.md).
+
+**Theorem** (Algebraic near-ball hardness) · `thm:algebraic`
+
+> Let $`0\lt \eta\le1/2`$ be rational, $`h=\eta^2`$, and define
+>
+> ```math
+> k=\left\lceil \sqrt n\right\rceil,\qquad a=\frac{\eta}{2k},\qquad t=\frac{\eta}{2n},\qquad
+>  \lambda=at,\qquad \Delta=\frac{\lambda}{64}=\frac{h}{256nk}.
+> ```
+>
+> There is an explicit rational even polynomial $`F`$ in $`D`$ variables for which $`K=\lbrace F\le L\rbrace`$, with rational $`L`$, satisfies:
+>
+> **(i)** $`\mathbb B\subset K\subset (1+h)\mathbb B`$; its boundary is a connected real-analytic hypersurface with strictly positive principal curvatures. The polynomial has globally positive-definite Hessian.
+>
+> **(ii)** Its degree is $`O\bigl((n+\log(1/\eta))n^{3/4}/\eta\bigr)`$, hence $`O_h(D^{7/8})`$ for fixed $`h`$.
+>
+> **(iii)** Assuming input I, every convex set $`Q`$ with $`K\subseteq Q\subseteq(1+\Delta)K`$ satisfies $`\mathop{\mathrm{xc}}_{\rm psd}(Q)\ge 2^{cn}-1`$. Every compact convex $`Q`$ with $`d_H(Q,K)\le \Delta/2`$ satisfies $`\mathop{\mathrm{xc}}_{\rm psd}(Q)\ge 2^{cn}-D-2`$.
+>
+> **(iv)** There is an exact lift of order $`O(D+2^n\deg F)`$. Consequently, for fixed $`h`$ the exact lift complexity of $`K`$, and the minimum lift complexity in its closed Hausdorff $`\Delta/2`$ neighborhood, both equal $`2^{\Theta(n)}=2^{\Theta(\sqrt D)}`$ under input I.
+>
+> The lower bounds hold for all sufficiently large even $`n`$, uniformly in $`\eta`$; the asymptotic upper exponent is stated for fixed $`h`$.
+
+*Proof uses an imported input. Proved in cap-realization and lift sections; lower bounds (iii),(iv) assume imported shifted-matching PSD-rank bound (input I).*
+
+**Theorem** (Smooth membership versus representation) · `thm:analytic`
+
+> For the same parameters there is another explicit centrally symmetric convex body $`H`$ in $`\mathbb R^D`$ defined by a single real-analytic strongly convex inequality. It has $`\mathbb B\subset H\subset(1+h)\mathbb B`$ and everywhere positive principal curvatures. Its description is uniform in $`n`$ and $`\eta`$.
+>
+> **(i)** Under input I, the same two lower bounds as in Theorem \[thm:algebraic\]\(iii) hold with $`H`$ in place of $`K`$.
+>
+> **(ii)** There is a convex body $`Q_0`$ with $`d_H(Q_0,H)\lt \Delta/2`$ and an exact real PSD lift of order $`O(D+n2^n)`$. Thus the minimum approximate lift order is $`2^{\Theta(n)}`$ at that tolerance.
+>
+> **(iii)** Under input II, given a rational point $`x`$, rational $`0\lt \tau\lt 1`$ and $`0\lt \zeta\lt 1/2`$, a uniform randomized algorithm distinguishes $`x\in H`$ from $`\mathop{\mathrm{dist}}(x,H)\gt \tau`$ with probability at least $`1-\zeta`$; either response is allowed in between. Its worst-case bit time is polynomial in $`n,1/\eta,1/\tau,\log(1/\zeta)`$ and the binary input length.
+>
+> No exact finite-lift assertion is made for $`H`$ itself. The algorithmic result is weak membership, not exact membership or strong optimization.
+
+*Proof uses an imported input. Proved in analytic-body and counting sections; lower bound assumes imported PSD-rank input I, algorithm assumes imported matching-counting FPRAS (input II).*
+
+<sub>Also in `paper.tex`, not listed: 6 lemmas.</sub>
 
 ### nearly_euclidean_hyperbolicity
 
@@ -11432,6 +11615,52 @@ Package notes: [`README.md`](packages/theoretical-computer-science/dynamic_pseud
 
 <sub>Also in `paper.tex`, not listed: 9 lemmas, 1 remark.</sub>
 
+### elliptope_rank_gap_2026-12-02
+
+**The two–three rank barrier in rational correlation matrices — Undecidability inside strictly feasible spectrahedra with explicit local certificates** — [`paper.tex`](packages/theoretical-computer-science/elliptope_rank_gap_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/elliptope_rank_gap_2026-12-02/README.md).
+
+**Theorem** (Uniform rank gap) · `main`
+
+> There is an effective map from any integer polynomial $`f`$ to an instance $`\mathcal S_f`$ as above, with two marked indices $`a,b`$, such that:
+>
+> **1\.** Every feasible matrix satisfies $`C_{ab}=0`$. Every instance contains $`I_N`$ and an explicitly supplied rank-three matrix with entries in $`\lbrace -1,0,1\rbrace`$.
+>
+> **2\.** There are explicitly supplied Gram factorizations of rank two with coordinates in each of the fields $`K_d=\mathbb Q(\sqrt d)`$, $`d=2,17,34`$. Each of the two real embeddings of every certificate satisfies all constraints, with the designated sign inequalities strict.
+>
+> **3\.** The exact rational rank is
+>
+> ```math
+> \boxed{\quad r_\mathbb Q(\mathcal S_f)=
+> \begin{cases}2,&\exists x\in\mathbb Q^n\quad f(x)=0,\\
+> 3,&\text{otherwise.}\end{cases}\quad}
+> ```
+>
+> **4\.** For every rational $`0\lt \epsilon\lt 1`$, a rational feasible positive definite matrix $`C_\epsilon`$ can be computed with all sign inequalities strict, $`\|C_\epsilon-I_N\|_{\max}\le\epsilon`$, and $`\lambda_{\min}(C_\epsilon)\ge1-\epsilon`$.
+>
+> **5\.** Each equation uses at most 162 off-diagonal entries with integer coefficients of absolute value at most $`32768`$. The matrix order and the number of constraints are $`O(L)`$, where $`L`$ is the size of a straight-line arithmetic circuit with constants $`0,1`$ for $`f`$, including input nodes. The constant in the $`O`$ bound is absolute.
+>
+> All five conclusions, as statements about the reduction, hold independently of (H). Under (H), determining $`r_\mathbb Q`$ on these promised inputs has Turing degree $`0'`$, even with the four supplied factorizations.
+
+**Corollary** (Every local field passes the algebraic rank test) · `local`
+
+> The polynomial equalities defining the rank-two correlation problem (unit diagonal, linear equalities, rank two) have a solution over every $`\mathbb Q_p`$, for every input. They also have real positive semidefinite solutions satisfying the signs.
+
+**Theorem** (Extreme-point gap) · `extreme`
+
+> Every rank-two point of $`\mathcal S_f`$ is an extreme point of the full elliptope $`\mathcal E_N`$. The explicitly supplied rational rank-three point is extreme in $`\mathcal S_f`$. Thus, under (H), the least rank of a rational extreme point of $`\mathcal S_f`$ is undecidable even though an explicit rational extreme point is provided.
+
+**Corollary** (No computable denominator bound)
+
+> Assume (H). There is no total computable function of the finite input length (including the supplied certificates), or of the input itself, that bounds the minimum denominator height of a rational rank-two feasible matrix whenever one exists. This remains true despite unit diagonal and the integral rank-three witness.
+
+**Proposition** (Arbitrary precision gives no gap) · `approx`
+
+> For every instance and every positive rational $`\eta`$, one can compute a rational rank-two correlation matrix satisfying the anchor equality and every sign inequality strictly, for which the absolute residual of every linear equality is at most $`\eta`$. No claim is made that this matrix satisfies the equalities exactly.
+
+<sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
+
 ### euler_tour_cycle_rank
 
 **Exact Euler-tour counting below the exponential barrier — A parsimonious incidence-tree reduction, independent of maximum degree, with a cycle-rank parameter** — [`paper.tex`](packages/theoretical-computer-science/euler_tour_cycle_rank/paper.tex)
@@ -13367,6 +13596,123 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
+### matrix_multiplication_obstructions
+
+**Sharp Group-Theoretic, Combinatorial, and Algorithmic Obstructions from the Exact Rectangular Matrix Multiplication Exponent** — [`matrix_multiplication_obstructions.tex`](packages/theoretical-computer-science/matrix_multiplication_obstructions/matrix_multiplication_obstructions.tex)
+
+**Theorem** (Triangular-Reciprocal Identity, Heron Hessian, and Exact Asymmetry Defect) · `thm:geometry`
+
+> Under Imported Input \[ass:A04\], the rectangular matrix multiplication exponent extends uniquely by symmetry to all unordered triples $`(x,y,z)\in\mathbb{R}_{\gt 0}^3`$ via
+>
+> ```math
+> \omega(x,y,z) =
+>   \begin{cases}
+>     \dfrac{(xy+yz+zx)^2}{4xyz} = \dfrac{xyz}{4}\!\left(\dfrac{1}{x}+\dfrac{1}{y}+\dfrac{1}{z}\right)^{\!2} & \text{if } (x,y,z)\in\mathcal{T}, \\[10pt]
+>     x + y + z - \min(x,y,z) & \text{if } (x,y,z)\in\mathbb{R}_{\gt 0}^3\setminus\mathcal{T}.
+>   \end{cases}
+> ```
+>
+> Moreover:
+>
+> **1\.** *(*$`C^1`$\-regularity and global convexity) $`\omega`$ is symmetric, positively homogeneous of degree $`1`$, continuously differentiable on all of $`\mathbb{R}_{\gt 0}^3`$, and convex (hence subadditive) on $`\mathbb{R}_{\gt 0}^3`$. On $`\mathcal{T}`$, the Hessian $`H=\nabla^2\omega(x,y,z)`$ satisfies $`H_{11}=\frac{yz}{2x^3}\gt 0`$, $`\det(H)=0`$, and
+>
+> ```math
+> \det\!\begin{pmatrix} H_{11} & H_{12} \\ H_{21} & H_{22} \end{pmatrix} = z^2\,\mathop{\mathrm{Area}}\!\bigl(\triangle_{x^{-1},y^{-1},z^{-1}}\bigr)^2 \gt  0.
+> ```
+>
+> **2\.** *(Exact asymmetry defect)* For all $`(x,y,z)\in\mathbb{R}_{\gt 0}^3`$,
+>
+> ```math
+> \omega(x,y,z) \ge \frac{3}{4}(x+y+z),
+> ```
+>
+> with equality if and only if $`x=y=z`$. Explicitly, for $`(x,y,z)\in\mathcal{T}`$,
+>
+> ```math
+> \omega(x,y,z) - \frac{3}{4}(x+y+z) = \frac{(xy-yz)^2+(yz-zx)^2+(zx-xy)^2}{8xyz},
+> ```
+>
+> while for $`x\ge y\ge z\gt 0`$ with $`(x,y,z)\notin\mathcal{T}`$ (i.e. $`z\le xy/(x+y)`$),
+>
+> ```math
+> \omega(x,y,z) - \frac{3}{4}(x+y+z) = \frac{1}{4}(x+y-3z) \ge \frac{(x-y)^2+xy}{4(x+y)} \gt  0.
+> ```
+
+**Theorem** (Sharp Asymmetric TPP Obstruction) · `thm:tpp`
+
+> Assume Imported Input \[ass:A04\] over $`\mathbb{C}`$. Let $`G`$ be any finite group and let $`S,T,U\subseteq G`$ be nonempty subsets satisfying the Triple Product Property, with $`a=|S|`$, $`b=|T|`$, $`c=|U|`$.
+>
+> **1\.** If $`a,b,c\ge 2`$, then
+>
+> ```math
+> \exp\!\bigl(\omega(\log a,\log b,\log c)\bigr) \le \sum_{\rho\in\widehat{G}} d_\rho^{9/4} \le d_{\max}(G)^{1/4}\,|G|.
+> ```
+>
+> In particular, whenever $`(\log a)^{-1}, (\log b)^{-1}, (\log c)^{-1}`$ satisfy the triangle inequality,
+>
+> ```math
+> \exp\!\left(\frac{(\log a\log b + \log b\log c + \log c\log a)^2}{4\log a\log b\log c}\right) \le \sum_{\rho\in\widehat{G}} d_\rho^{9/4} \le d_{\max}(G)^{1/4}\,|G|.
+> ```
+>
+> **2\.** For all $`a,b,c\ge 1`$,
+>
+> ```math
+> |S|\cdot|T|\cdot|U| \le \left(\sum_{\rho\in\widehat{G}} d_\rho^{9/4}\right)^{\!4/3} \le d_{\max}(G)^{1/3}\,|G|^{4/3}.
+> ```
+>
+> Whenever $`a,b,c\ge 2`$ are not all equal, \[eq:tpp-asym\] strictly strengthens \[eq:tpp-sym\] by the explicit asymmetry factor $`\exp\!\bigl(\omega(\log a,\log b,\log c)-\frac{3}{4}\log(abc)\bigr)\gt 1`$ given by Theorem \[thm:geometry\].
+
+**Corollary** (Refutation of the Quasi-Abelian $`3/2`$\-Exponent Program) · `cor:quasi-abelian`
+
+> Assume Imported Input \[ass:A04\]. For every family of finite groups $`\lbrace G_m\rbrace`$ with subpolynomial maximum character degree $`d_{\max}(G_m)=|G_m|^{o(1)}`$—in particular, every family possessing an abelian subgroup $`A_m\le G_m`$ of index $`[G_m:A_m]=|G_m|^{o(1)}`$—every TPP triple $`(S_m,T_m,U_m)`$ in $`G_m`$ satisfies
+>
+> ```math
+> |S_m|\cdot|T_m|\cdot|U_m| \le |G_m|^{4/3+o(1)}.
+> ```
+
+**Theorem** (Sharp Simultaneous TPP Sum Obstruction) · `thm:stpp`
+
+> Assume Imported Input \[ass:A04\] over $`\mathbb{C}`$. Let $`G`$ be any finite group and let $`(S_i,T_i,U_i)_{i=1}^r`$ be any collection of triples satisfying the Simultaneous Triple Product Property in $`G`$. Then
+>
+> ```math
+> \sum_{i=1}^r \bigl(|S_i|\cdot|T_i|\cdot|U_i|\bigr)^{3/4} \le \sum_{\rho\in\widehat{G}} d_\rho^{9/4} \le d_{\max}(G)^{1/4}\,|G|.
+> ```
+
+**Theorem** (Explicit Universal Bound on Strong USPs) · `thm:susp`
+
+> Assume Imported Input \[ass:A04\] over $`\mathbb{C}`$. For every integer $`k\ge 1`$ and every strong uniquely solvable $`(s,k)`$\-puzzle $`P\subseteq\lbrace 1,2,3\rbrace ^k`$,
+>
+> ```math
+> s! \le \left(\frac{4}{3^{3/4}}\right)^{\!sk}, \qquad \text{and consequently} \qquad s \lt  e\cdot \left(\frac{4}{3^{3/4}}\right)^{\!k}.
+> ```
+>
+> In particular, the strong USP capacity (and hence the local strong USP capacity) satisfies
+>
+> ```math
+> C_{\mathrm{SUSP}} \le \frac{4}{3^{3/4}} \approx 1.75476535 \lt  \frac{3}{2^{2/3}} \approx 1.88988157,
+> ```
+>
+> establishing an explicit gap of more than $`0.1351`$ below the ordinary USP capacity.
+
+**Theorem** (Exact Zwick Exponent for Small-Weight Directed APSP) · `thm:apsp`
+
+> Assume Imported Input \[ass:A04\]. In Zwick's bridging-set framework \[Zwick2002\] for All-Pairs Shortest Paths in $`n`$\-vertex directed graphs with integer edge weights of bounded absolute value, the balancing equation $`\omega(1,\mu,1)=1+2\mu`$ has the unique solution $`\mu=1/2`$. Consequently, Zwick's algorithm runs in $`\tilde{O}(n^{5/2+o(1)})`$ time, matching the universal lower floor $`\mu\ge 1/2`$ of the bridging-set framework despite $`\omega=9/4\gt 2`$.
+
+**Theorem** (Three-Phase Closed-Form Exponent for Sparse Matrix Multiplication) · `thm:smm`
+
+> Assume Imported Input \[ass:A04\] over a field $`F`$. Let $`A,B\in F^{n\times n}`$ be matrices with at most $`m=n^\gamma`$ nonzero entries each ($`1\le \gamma\le 2`$). Then the matrix product $`AB`$ can be computed in $`O(n^{E_{\mathrm{SMM}}(\gamma)+o(1)})`$ field operations, where
+>
+> ```math
+> E_{\mathrm{SMM}}(\gamma) =
+>   \begin{cases}
+>     2 & \text{if } 1 \le \gamma \le \dfrac{5}{4}, \\[10pt]
+>     \dfrac{6\gamma + 1 - \sqrt{(2\gamma-1)^2 - 2}}{4} & \text{if } \dfrac{5}{4} \le \gamma \le \dfrac{13}{8}, \\[10pt]
+>     \dfrac{9}{4} & \text{if } \dfrac{13}{8} \le \gamma \le 2.
+>   \end{cases}
+> ```
+
+<sub>Also in `matrix_multiplication_obstructions.tex`, not listed: 2 definitions, 1 imported input, 1 remark.</sub>
 
 ### model_checking_tropical_shapley_apsp_2026-12-01
 
@@ -20050,6 +20396,88 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 lemma, 1 remark.</sub>
 
+### fractal_euclidean_ramsey
+
+**Fractal Euclidean Ramsey Theory and Distance-Set Partition Regularity** — [`fractal_euclidean_ramsey.tex`](packages/combinatorics/fractal_euclidean_ramsey/fractal_euclidean_ramsey.tex)
+
+**Theorem** (Monochromatic Distance-Pattern Ramsey Theorem for Fractals) · `thm:fractal-patterns`
+
+> Assume Catalog Input \[hyp:B11\]. Let $`d \ge 2`$, let $`E \subset \mathbb{R}^d`$ be an analytic set with $`\dim_{\mathrm{H}} E \gt d/2`$, and let $`E = \bigcup_{n=1}^\infty E_n`$ be any countable partition of $`E`$ into analytic sets. Then there exists an index $`m \in \mathbb{N}`$ such that $`\mathcal{L}^1(\Delta(E_m)) \gt 0`$. In particular, the monochromatic distance set $`D = \Delta(E_m) \cap (0, \infty)`$ satisfies all conclusions (a)–(c) of Lemma \[lem:density-patterns\].
+
+**Theorem** (Pair-Coloring Distance Ramsey Dichotomy) · `thm:pair-dichotomy`
+
+> Let $`d \ge 2`$.
+>
+> **(a)** *(Positive pair-distance Ramsey theorem, assuming Catalog Input \[hyp:B11\])* For every analytic set $`E \subset \mathbb{R}^d`$ with $`\dim_{\mathrm{H}} E \gt d/2`$ and every countable partition $`E \times E = \bigcup_{n=1}^\infty G_n`$ into analytic sets, there exists $`m \in \mathbb{N}`$ such that $`\mathcal{L}^1(\Delta(G_m)) \gt 0`$. Consequently, $`D = \Delta(G_m) \cap (0, \infty)`$ satisfies conclusions (a)–(c) of Lemma \[lem:density-patterns\].
+>
+> **(b)** *(Sharpness: clique-dimension obstruction, unconditional)* There exists a Borel coloring $`\chi : \binom{[0, 1]^d}{2} \to \lbrace 1, \dots, 2^{d-1}\rbrace`$ of all unordered pairs of distinct points in $`[0, 1]^d`$ such that every monochromatic clique $`K \subseteq [0, 1]^d`$ satisfies $`\dim_{\mathrm{H}} K \le 1`$.
+
+**Theorem** (Robust Borel Kakeya Ramsey Theorem in $`\mathbb{R}^4`$) · `thm:kakeya-ramsey`
+
+> Assume Catalog Inputs \[hyp:B11\] and \[hyp:B12\]. Let $`K \subset \mathbb{R}^4`$ be an analytic Kakeya set (containing a unit segment in every direction), let $`Z \subset \mathbb{R}^4`$ be any Borel set with $`\dim_{\mathrm{H}} Z \lt 4`$, and let $`K \setminus Z = \bigcup_{n=1}^\infty K_n`$ be any countable partition into analytic sets. Then for every $`\varepsilon \gt 0`$ there exists $`m \in \mathbb{N}`$ such that $`\dim_{\mathrm{H}} K_m \gt 4 - \varepsilon`$ and $`\mathcal{L}^1(\Delta(K_m)) \gt 0`$ (and if the partition is finite, there exists $`m`$ with $`\dim_{\mathrm{H}} K_m = 4`$ and $`\mathcal{L}^1(\Delta(K_m)) \gt 0`$). In particular, $`\Delta(K_m) \cap (0, \infty)`$ satisfies all conclusions (a)–(c) of Lemma \[lem:density-patterns\].
+
+**Theorem** (Non-Measurable $`r`$\-Color and Canonical Transfer on Fractal Distance Sets) · `thm:nonmeasurable-transfer`
+
+> Assume Catalog Inputs \[hyp:B11\] and \[hyp:B08\]. Let $`d \ge 2`$, let $`E \subset \mathbb{R}^d`$ be an analytic set with $`\dim_{\mathrm{H}} E \gt d/2`$, and let $`E = \bigcup_{n=1}^\infty E_n`$ be a countable analytic partition. Then there exists a color class $`E_m`$ such that, for every fixed integer $`k \ge 3`$:
+>
+> **(a)** *(Non-measurable*$`r`$\-color van der Waerden with sub-exponential length) There exists a constant $`A_k \gt 0`$ (depending only on $`k`$) such that for every integer $`r \ge 2`$, letting $`N = \lceil \exp(A_k (\log r)^{1/\varepsilon_k}) \rceil`$, there exist $`a \gt 0`$ and $`t_0 \gt 0`$ such that for every scale $`t \in (0, t_0)`$, the progression $`a + t[N]`$ lies in $`\Delta(E_m)`$ and every *arbitrary* (not necessarily measurable) coloring $`\psi : \Delta(E_m) \to \lbrace 1, \dots, r\rbrace`$ contains a monochromatic $`k`$\-AP of distances inside $`a + t[N]`$.
+>
+> **(b)** *(Non-measurable canonical van der Waerden)* For every *arbitrary* coloring $`\psi : \Delta(E_m) \to \mathbb{N}`$ with unboundedly many colors, $`\Delta(E_m)`$ contains either a monochromatic $`k`$\-AP of distances or a rainbow $`k`$\-AP of distances.
+
+<sub>Also in `fractal_euclidean_ramsey.tex`, not listed: 3 catalog inputs, 1 lemma, 1 remark.</sub>
+
+### multiparameter_euclidean_ramsey
+
+**The multiparameter Euclidean Ramsey phase diagram — Generic thresholds in dimensions two through six, and the sharp corank-one transition in every dimension** — [`paper.tex`](packages/combinatorics/multiparameter_euclidean_ramsey/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/multiparameter_euclidean_ramsey/README.md).
+
+**Theorem** (Exact generic phase diagram) · `thm:main`
+
+> For each $`2\le d\le6`$, every $`k\ge1`$ and $`s\ge1`$, there is a nonempty Zariski-open subset of coefficient data in \[eq:family\] such that, for all rational data in it and every algebraically independent $`t`$, the points are distinct and
+>
+> ```math
+> \lbrace x_i(t):i\in I\rbrace \text{ is Ramsey}\quad\Longleftrightarrow\quad 1\le |I|\le T(d,k)
+>  \qquad(\varnothing\ne I\subseteq[s]),
+> ```
+>
+> where
+>
+> ```math
+> T(d,k)=
+>  \begin{cases}
+>  8, &d=2,\ k=1,\\
+>  7, &d=2,\ k=2,\\
+>  6, &d=2,\ k\ge3,\\
+>  D+\left\lfloor \dfrac{2G}{k+1}\right\rfloor,&3\le d\le6,\ 1\le k\le G,\\
+>  D,&3\le d\le6,\ k\ge G+1.
+>  \end{cases}
+> ```
+>
+> The same assertion holds for generic rational coefficient data when each affine chart $`a_i+B_it`$ is replaced by a polynomial chart in $`t`$ of any prescribed degree bound at least one.
+
+**Theorem** (All-dimensional corank-one transition) · `thm:all`
+
+> For every $`d\ge3`$ and $`k\ge1`$, generic rational coefficient data of $`D+1`$ points in \[eq:family\] give a Ramsey configuration at every algebraically independent $`t`$ if and only if $`k\le G`$. For $`k\ge G+1`$ the full assertion of Theorem \[thm:main\] holds in every $`d\ge3`$ with threshold $`D`$. Both conclusions apply also to generic polynomial chart data of any fixed degree bound at least one.
+
+**Corollary** (Dense uniform minimal obstructions) · `cor:dense`
+
+> In each of the regimes of Theorem \[thm:main\], or the $`k\ge G+1`$ regime of Theorem \[thm:all\], there is a single countable sequence of rational affine chart trajectories \[eq:family\] for which $`X_t=\lbrace x_i(t):i\ge1\rbrace`$ is dense in the unit sphere for every real $`t`$. For every algebraically independent $`t`$, the trajectories have distinct values and every finite nonempty subset of $`X_t`$ is Ramsey exactly when its size is at most the corresponding threshold $`T`$. In particular every nonempty open spherical cap contains minimal non-Ramsey sets of size $`T+1`$. For every algebraic parameter tuple all its finite subsets are Ramsey.
+
+**Theorem** (Exact rank implications) · `thm:lift`
+
+> Suppose the distinct spherical points affinely span $`\mathbb R^d`$ and the rational data are as above.
+>
+> **1\.** If $`s\le D`$ and $`S`$ has full row rank, the configuration is Ramsey.
+>
+> **2\.** If $`s\gt D`$, $`S`$ has full column rank, and $`\mathcal L`$ is surjective, the configuration is Ramsey.
+>
+> **3\.** If $`s\gt D`$, $`S`$ has full column rank, and $`b\notin\mathop{\mathrm{im}}\mathcal L`$, the configuration is non-Ramsey.
+>
+> No assertion is made in case $`\mathcal L`$ is not surjective but $`b`$ is in its image.
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas, 1 remark.</sub>
+
 ### ramsey-circle
 
 **Quadratic images and sharp thresholds for Ramsey sets on a circle** — [`ramsey-circle.tex`](packages/combinatorics/ramsey-circle/ramsey-circle.tex)
@@ -20182,6 +20610,58 @@ Package notes: [`README.txt`](packages/combinatorics/ramsey-multiplicity/README.
 > ```
 
 <sub>Also in `paper.tex`, not listed: 1 lemma.</sub>
+
+### ramsey_five_anchor_rigidity
+
+**Five-anchor rigidity for Euclidean Ramsey sets on a circle — An exact two-block classification, sharpness, and anchored minimal obstructions** — [`paper.tex`](packages/combinatorics/ramsey_five_anchor_rigidity/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/ramsey_five_anchor_rigidity/README.md).
+
+**Theorem** (Five-anchor rigidity) · `thm:five`
+
+> Let $`S\subset\mathbb P^1(\mathbb R)`$ be finite and contain at least five distinct real algebraic parameters. Put $`U=S\setminus\mathbb P^1(\overline{\mathbb Q}\cap\mathbb R)`$. Then the following are equivalent:
+>
+> **1\.** $`c(S)`$ is Euclidean Ramsey.
+>
+> **2\.** Every cross-ratio of four distinct members of $`U`$ is algebraic.
+>
+> **3\.** $`U`$ is contained in one algebraic projective line.
+>
+> More intrinsically, if $`|S\cap L|\ge5`$ for an algebraic projective line $`L`$, then $`c(S)`$ is Ramsey iff $`S\setminus L`$ is contained in one algebraic projective line.
+
+*Proof uses an imported input. Section "Proof of five-anchor rigidity" gives full argument, relying on imported tensor criterion (family 172 classification) assumed as given.*
+
+**Corollary** (Canonical two-block structure) · `cor:unique`
+
+> If a Ramsey circle set contains five members in an algebraic projective line $`L`$, it is covered by at most two such lines. If there are at least three points outside $`L`$, the other line is uniquely determined by any three of them. Distinct algebraic projective lines intersect in at most two points. For recognition with the anchor line given, testing the cross-ratios against one fixed triple of outside points requires only $`\max(0,|S\setminus L|-3)`$ algebraicity tests.
+
+*Proof uses an imported input. Uniqueness and test count argued at end of rigidity proof section; rests on imported tensor criterion via Lemma two-block.*
+
+**Theorem** (Four anchors are not enough) · `thm:four`
+
+> Given any four distinct algebraic circle points, there is a sequence of additional points, depending rationally on a real transcendental parameter $`t`$ over a number field, such that, for every such $`t`$:
+>
+> **1\.** all the additional points are distinct, nonalgebraic, and disjoint from the four anchors;
+>
+> **2\.** every finite subset of the combined sequence and anchors is Ramsey;
+>
+> **3\.** every quartet containing at least one additional point has transcendental cross-ratio.
+>
+> For the four anchors and any $`m\ge0`$ additional points the minimum number of algebraic projective lines covering them is $`1+\lceil m/3\rceil`$.
+
+**Theorem** (Anchored minimal nine-point obstructions) · `thm:nine`
+
+> Any five distinct algebraic circle points can be completed by four moving points to an inclusion-minimal non-Ramsey set of nine points, for every transcendental value of a single real parameter. The four moving parameters may be chosen affine in that parameter, after a rational circle rotation avoiding infinity. In particular, for every transcendental $`t\in\mathbb R`$, the set
+>
+> ```math
+> S_t=\lbrace 0,1,2,3,4,5+t,6+t,7+t,8+2t\rbrace
+> ```
+>
+> has $`c(S_t)`$ non-Ramsey, while every proper nonempty subset is Ramsey.
+
+*Proof uses an imported input. Section "Five stationary anchors in a minimal obstruction" gives explicit certificates; uses imported tensor criterion and imported quadratic-image theorem.*
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas, 1 remark.</sub>
 
 ### ramsey_frequency_threshold
 
@@ -20373,6 +20853,115 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas, 2 remarks.</sub>
 
+### ramsey_metric_universality
+
+**Universality of Euclidean Ramsey metric cones — Linear sections, polyhedral realization, and spherical affine rigidity** — [`paper.tex`](packages/combinatorics/ramsey_metric_universality/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/ramsey_metric_universality/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported classification, \[classification\]) `thm:import`.
+
+**Theorem** (Structure) · `thm:structure`
+
+> Let $`F=\mathbb Q(x_{i,j}:i,j)`$. There is an $`F`$\-linear subspace $`S_F(X)\subseteq\mathop{\mathrm{Sym}}_d(F)`$ such that
+>
+> ```math
+> \mathcal R(X)=\mathop{\mathrm{span}}_\mathbb R S_F(X)\cap\lbrace M:M\succ0\rbrace .
+> ```
+>
+> If $`\mathcal R(X)`$ is nonempty, its closure in $`\mathop{\mathrm{Sym}}_d(\mathbb R)`$ is the spectrahedral cone
+>
+> ```math
+> \overline{\mathcal R(X)}=\mathop{\mathrm{span}}_\mathbb R S_F(X)\cap\lbrace M:M\succeq0\rbrace .
+> ```
+>
+> The subspace is explicitly the image of a tensor kernel, intersected with symmetric matrices, and its definition commutes with arbitrary real coordinate-field extensions. It is contained in the linear space of quadratic parts of affine quadratic equations vanishing on $`X`$.
+
+**Theorem** (Polyhedral universality) · `thm:universal`
+
+> Let $`C`$ be a nonzero pointed rational polyhedral cone in a finite-dimensional real vector space with a rational coordinate system. There exist $`b\ge1`$, a finite full-affine-span spherical set $`X\subset\mathbb R^{2b}`$, and a linear isomorphism from $`\mathop{\mathrm{span}} C`$ to $`\mathop{\mathrm{span}}\overline{\mathcal R(X)}`$ taking
+>
+> ```math
+> C\longmapsto\overline{\mathcal R(X)},\qquad
+>  \mathop{\mathrm{relint}} C\longmapsto\mathcal R(X).
+> ```
+>
+> Moreover
+>
+> ```math
+> \mathcal C(X)=\lbrace \mathop{\mathrm{diag}}(w_1I_2,\ldots,w_bI_2):w_j\gt 0\rbrace .
+> ```
+>
+> All the coordinates of $`X`$ belong to $`\mathbb Q(t)`$ for any prescribed transcendental real $`t`$. The set can be made Ramsey in its original metric by an additional block rescaling with algebraic entries (retaining transcendence degree at most one).
+
+**Theorem** (Polynomial-size encoding) · `thm:encoding`
+
+> Let $`A=(a_{ij})\in\mathbb Z^{m\times k}`$, $`k\ge1`$, and suppose $`Ax=0`$ has a solution with every $`x_j\gt 0`$. Put
+>
+> ```math
+> H_j=\max(1,\max_i |a_{ij}|),\qquad K=\sum_{j=1}^k(1+\lfloor\log_2 H_j\rfloor),
+> ```
+>
+> where the empty maximum in $`H_j`$ is taken as zero. There is an explicit configuration as in Theorem \[thm:universal\], with $`b=4K`$ planes, whose Ramsey metrics correspond linearly and bijectively to $`\lbrace x:Ax=0,\ x_j\gt 0\rbrace`$. It has at most
+>
+> ```math
+> 1+7b+49\binom b2+16(b+1)(m+b-k)
+> ```
+>
+> points. The same isomorphism carries the nonnegative solution cone to the closure of the Ramsey metrics. In particular the ambient dimension and number of points are polynomial in the explicit binary presentation of $`A`$ (including its dimensions).
+
+*Proof uses an imported input. Section "Encoding arbitrary homogeneous systems" ends "This proves Theorem"; rests on imported Ramsey tensor classification assumed correct.*
+
+**Corollary** (Subtraction and affine paths) · `cor:subtract`
+
+> If $`M_1,\ldots,M_l\in\mathcal R(X)`$ and $`a_1,\ldots,a_l\in\mathbb R`$ satisfy $`\sum a_jM_j\succ0`$, then $`\sum a_jM_j\in\mathcal R(X)`$, even if some $`a_j`$ are negative. On an affine line of symmetric matrices the Ramsey metrics are either all positive-definite points of the line, at most one point, or empty.
+
+**Theorem** (Binary row law) · `thm:binary`
+
+> For this $`Y`$, the ordinary spherical metrics are exactly the positive block-scalar matrices $`M(w)=\mathop{\mathrm{diag}}(w_j I_2)_{j=1}^b`$, and its Ramsey metrics are exactly those with
+>
+> ```math
+> w\in\mathbb R_{\gt 0}^b,\qquad (e^l-e^0)\cdot w=0\quad(1\le l\le q).
+> ```
+>
+> In fact the complete real subspace $`\mathop{\mathrm{span}}_\mathbb R S_F(Y)`$ is the space of $`M(w)`$ satisfying the equalities in \[eq:binary\], without the positivity restriction.
+
+**Corollary** (Similarity rigidity) · `cor:rigidity`
+
+> For every $`b\ge2`$, there is a finite full-span Ramsey set $`X\subset\mathbb R^{2b}`$ such that for every nonsingular real linear map $`L`$,
+>
+> ```math
+> \begin{aligned}
+> LX\text{ is spherical}&\iff L^TL=\mathop{\mathrm{diag}}(w_1I_2,\ldots,w_bI_2),\quad w_j\gt 0,\\
+>  LX\text{ is Ramsey}&\iff L^TL=w I_{2b},\quad w\gt 0.
+> \end{aligned}
+> ```
+>
+> In particular there are arbitrarily small nonsimilarity stretches of a Ramsey set that remain spherical but are non-Ramsey, in every dimension $`2b\ge4`$ of this family. The real dimensions of the two metric spans are $`b`$ and $`1`$.
+
+**Corollary** (Polytope universality) · `cor:polytope`
+
+> Every nonempty bounded rational polytope $`P`$ is affinely isomorphic to a normalized section of a closed Ramsey metric cone, with $`\mathop{\mathrm{relint}} P`$ corresponding precisely to the positive-definite Ramsey metrics on that section.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported classification, \[classification\]) · `thm:import`
+
+> For $`p_i=(1,x_i)^T`$, let $`B_F=F\otimes_\mathbb Q F`$ and let $`\mu_F:B_F\to F`$ be the multiplication homomorphism $`a\otimes b\mapsto ab`$. Then $`X`$ is Ramsey if and only if there exists $`P\in\mathop{\mathrm{Mat}}_{d+1}(B_F)`$ satisfying
+>
+> ```math
+> \begin{aligned}
+> (p_i\otimes1)^T P(1\otimes p_i)&=0 &&(1\le i\le s),\\
+>  \mu_F(P_{ab})&=\delta_{ab} &&(1\le a,b\le d).
+> \end{aligned}
+> ```
+>
+> There are no prescribed entries in the multiplied constant row and column.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
+
 ### ramsey_recognition_research
 
 **The exact information complexity of Euclidean Ramsey recognition — A second-jump threshold, local Borel completeness, and the six-dimensional locus of Ramsey circle configurations** — [`paper.tex`](packages/combinatorics/ramsey_recognition_research/paper.tex)
@@ -20542,6 +21131,93 @@ Package notes: [`README.md`](packages/combinatorics/sharp_common_core_research_2
 > For a strictly balanced hypergraph this is at most $`\dfrac{\mu_*}{\mu-\mu_*}S\log q`$, with the best possible coefficient. The exact loss $`D\log q`$ is minimal among linear summaries retaining $`Y`$ and conditionally independent given $`Y`$, even if collective information preservation is not demanded of competitors.
 
 <sub>Also in `sharp_common_core.tex`, not listed: 1 definition, 1 example, 2 lemmas.</sub>
+
+### sparse_canonical_ramsey
+
+**Sparse Canonical Ramsey Theory from Quasipolynomial Szemerédi and Fixed-Base Sunflower Bounds** — [`sparse_canonical_ramsey.tex`](packages/combinatorics/sparse_canonical_ramsey/sparse_canonical_ramsey.tex)
+
+**Theorem** (Quantitative Off-Diagonal Sparse Canonical van der Waerden) · `thm:sparse-canonical`
+
+> Assume Catalog Input \[hyp:B08\], with constants $`C_k, c_k, \varepsilon_k`$ and $`C_\ell, c_\ell, \varepsilon_\ell`$ for fixed integers $`k, \ell \ge 3`$ (where $`0 \lt \varepsilon_k, \varepsilon_\ell \le 1/2`$). Let
+>
+> ```math
+> 0 \lt  c^* \lt  c_\ell \left(\frac{c_k}{3}\right)^{\varepsilon_\ell}, \qquad
+>   \eta = c_k - 3 \left(\frac{c^*}{c_\ell}\right)^{1/\varepsilon_\ell} \gt  0.
+> ```
+>
+> There exists $`N_0 = N_0(k, \ell, c^*)`$ such that for every $`N \ge N_0`$ and every subset $`A \subseteq [N]`$ of density
+>
+> ```math
+> \alpha = \frac{|A|}{N} \ge \exp\!\bigl(-c^* (\log N)^{\varepsilon_k \varepsilon_\ell}\bigr),
+> ```
+>
+> every coloring $`\chi : A \to \mathbb{N}`$ either contains a monochromatic $`k`$\-AP or satisfies
+>
+> ```math
+> \Lambda_\ell^{\mathrm{rb}}(A, \chi) \ge \Bigl(1 - \exp\!\bigl(-\tfrac{\eta}{2} (\log N)^{\varepsilon_k}\bigr)\Bigr) \Lambda_\ell(A) \gt  0,
+> ```
+>
+> where $`\Lambda_\ell^{\mathrm{rb}}(A, \chi)`$ denotes the number of rainbow $`\ell`$\-APs in $`A`$.
+
+**Corollary** (Canonical Erdős Reciprocal-Sum Theorem) · `cor:canonical-reciprocal`
+
+> Assume Catalog Input \[hyp:B08\]. Let $`A \subseteq \mathbb{N}`$ satisfy $`\sum_{n \in A} \frac{1}{n} = \infty`$. Then for all integers $`k, \ell \ge 3`$ and every coloring $`\chi : A \to \mathbb{N}`$, $`A`$ contains either a monochromatic $`k`$\-AP or a rainbow $`\ell`$\-AP.
+
+**Theorem** (Canonical Green–Tao Theorem and Short Intervals under RH) · `thm:canonical-primes`
+
+> Let $`k, \ell \ge 3`$ be fixed integers.
+>
+> **(a)** Assuming Catalog Input \[hyp:B08\], there exists $`N_0'(k, \ell)`$ such that for all $`N \ge N_0'(k, \ell)`$, every coloring $`\chi : \mathbb{P} \cap [N] \to \mathbb{N}`$ contains either a monochromatic $`k`$\-AP or a rainbow $`\ell`$\-AP.
+>
+> **(b)** Assuming Catalog Inputs \[hyp:A01\] and \[hyp:B08\], there exists $`N_1(k, \ell)`$ such that for all $`N \ge N_1(k, \ell)`$, setting $`H = \lceil \sqrt{N}(\log N)^2 \rceil`$, every coloring $`\chi : \mathbb{P} \cap [N, N+H] \to \mathbb{N}`$ contains either a monochromatic $`k`$\-AP or a rainbow $`\ell`$\-AP.
+
+**Theorem** (Sub-Exponential $`r`$\-Color Sparse and Prime van der Waerden Bounds) · `thm:vdw-subexp`
+
+> Assume Catalog Input \[hyp:B08\]. Fix $`k \ge 3`$.
+>
+> **(a)** There exist constants $`A_k, A'_k \gt 0`$ depending only on $`k`$ such that for every integer $`r \ge 2`$,
+>
+> ```math
+> W(k; r) \le \exp\!\bigl(A_k (\log r)^{1/\varepsilon_k}\bigr)
+>     \qquad \text{and} \qquad
+>     W_{\mathbb{P}}(k; r) \le \exp\!\bigl(A'_k (\log r)^{1/\varepsilon_k}\bigr).
+> ```
+>
+> **(b)** More generally, if $`A \subseteq [N]`$ has density $`\alpha \gt 0`$ and $`r \lt \frac{\alpha}{C_k} \exp(c_k (\log N)^{\varepsilon_k})`$, then every $`r`$\-coloring of $`A`$ contains a monochromatic $`k`$\-AP.
+>
+> **(c)** Assuming additionally Catalog Input \[hyp:A01\], there exist $`c'_k, N_2(k) \gt 0`$ such that for all $`N \ge N_2(k)`$ and every $`r \le \exp(c'_k (\log N)^{\varepsilon_k})`$, every $`r`$\-coloring of $`\mathbb{P} \cap [N, N + \lceil\sqrt{N}(\log N)^2\rceil]`$ contains a monochromatic $`k`$\-AP.
+
+**Proposition** ($`t`$\-Bounded Rainbow Threshold in Sparse Sets) · `prop:t-bounded`
+
+> Assume Catalog Input \[hyp:B08\]. Fix $`\ell \ge 3`$ and let $`A \subseteq [N]`$ have density $`\alpha = |A|/N \gt 0`$. Set $`M = \lceil \exp\bigl((\frac{\log(4C_\ell/\alpha)}{c_\ell})^{1/\varepsilon_\ell}\bigr) \rceil`$, and assume $`M \ge \ell`$ and $`\alpha N \ge 8M`$. Then every coloring $`\chi : A \to \mathbb{N}`$ in which each color appears at most $`t`$ times contains a rainbow $`\ell`$\-AP whenever
+>
+> ```math
+> t \lt  \frac{\alpha N}{4 \ell(\ell-1) M^3}.
+> ```
+>
+> In particular, for $`A = \mathbb{P} \cap [N]`$, every coloring of $`\mathbb{P} \cap [N]`$ with color classes of size at most $`N / \exp\bigl(B_\ell (\log\log N)^{1/\varepsilon_\ell}\bigr)`$ (for a constant $`B_\ell`$ depending only on $`\ell`$) contains a rainbow $`\ell`$\-AP.
+
+**Proposition** (Single-Exponential Canonical Sunflower Theorem) · `prop:canonical-sunflower`
+
+> Assume Catalog Input \[hyp:B07\] for a fixed integer $`r \ge 3`$. For every integer $`k \ge 1`$ and every family $`\mathcal{F}`$ of distinct sets of size at most $`k`$ satisfying $`|\mathcal{F}| \gt B_r^{2k}`$, every coloring $`\chi : \mathcal{F} \to \mathbb{N}`$ contains either a monochromatic $`r`$\-sunflower or a rainbow $`r`$\-sunflower.
+
+**Theorem** (Canonical Equal-GCD Ramsey Threshold) · `thm:canonical-gcd`
+
+> Assume Catalog Inputs \[hyp:B07\] and \[hyp:C09\] for a fixed integer $`r \ge 3`$, with sunflower growth constant $`b_r = \lim_{k\to\infty} M_r(k)^{1/k} \in [r-1, B_r]`$. Then
+>
+> ```math
+> \log b_r \;\le\; \liminf_{N\to\infty} \frac{\log f_r^{\mathrm{can}}(N) \log\log N}{\log N}
+>   \;\le\; \limsup_{N\to\infty} \frac{\log f_r^{\mathrm{can}}(N) \log\log N}{\log N}
+>   \;\le\; 2 \log b_r.
+> ```
+
+**Corollary** (Sparse Canonical Equal-GCD Ramsey Property) · `cor:sparse-gcd`
+
+> Assume Catalog Inputs \[hyp:B07\] and \[hyp:C09\]. For every fixed $`r \ge 3`$ and $`\delta \gt 0`$, there exists $`N_3(r, \delta)`$ such that for all $`N \ge N_3(r, \delta)`$, every subset $`A \subseteq [N]`$ of size $`|A| \ge N^{(2\log b_r + \delta)/\log\log N}`$ has the property that every coloring $`\chi : A \to \mathbb{N}`$ contains either a monochromatic or a rainbow equal-gcd $`r`$\-tuple.
+
+*Proof uses an imported input. Follows from proved upper bound in canonical equal-GCD theorem; the paper assumes catalog inputs B07 and C09 (sunflower and GCD bounds).*
+
+<sub>Also in `sparse_canonical_ramsey.tex`, not listed: 4 catalog inputs, 3 lemmas, 2 remarks.</sub>
 
 ### sparse_szemeredi_research
 
@@ -21367,6 +22043,186 @@ Stated in the paper but not proved there:
 <sub>Also in `paper/paper.tex`, not listed: 1 definition, 3 lemmas.</sub>
 
 ## Probability and statistical mechanics
+
+### anisotropic_gaussian_propeller
+
+**The anisotropic Gaussian propeller — A sharp two–three cell transition, an exact covariance region, and a cubic finite-noise instability** — [`anisotropic_propeller.tex`](packages/probability-and-statistical-mechanics/anisotropic_gaussian_propeller/anisotropic_propeller.tex)
+
+Package notes: [`README.md`](packages/probability-and-statistical-mechanics/anisotropic_gaussian_propeller/README.md).
+
+**Theorem** (Exact anisotropic optimum) · `thm:main`
+
+> Let $`M`$ be positive semidefinite on $`\mathbb R^d`$, of rank at most two, with nonzero largest eigenvalue $`\lambda\gt 0`$ and second eigenvalue $`\mu\in[0,\lambda]`$ (zero if the rank is one). For any $`k\ge3`$,
+>
+> ```math
+> \mathcal C_k(M)=\Psi(\lambda,\mu):=
+>  \begin{cases}
+>  \lambda/\pi,&0\le\mu\le 2\lambda/3,\\[3pt]
+>  \dfrac{9\mu^2}{4\pi(3\mu-\lambda)},&2\lambda/3\lt \mu\le\lambda.
+>  \end{cases}
+> ```
+>
+> If $`\mu\le 2\lambda/3`$, the optimal partitions, up to null sets and relabelling, consist of the two half-spaces perpendicular to a top eigenvector and empty cells. For $`2\lambda/3\lt \mu\lt \lambda`$, every optimizer has exactly three nonempty cells, depending only on the two weighted coordinates. In coordinates with $`M=\mathop{\mathrm{diag}}(\lambda,\mu,0,\ldots)`$, one cell is the sector of half-angle $`\alpha`$ about the positive or negative second axis, where
+>
+> ```math
+> c:=\cos\alpha=\frac{\lambda}{3\mu-\lambda};
+> ```
+>
+> the remaining two cells are reflections of each other across that axis, split by the opposite ray. At $`\mu=\lambda`$, the optimizers are the equiangular propellers in the weighted plane, with arbitrary in-plane rotation. For $`k=2`$ the optimum is $`\lambda/\pi`$ for every $`M\succeq0`$.
+
+**Theorem** (Complete moment-covariance region) · `thm:region`
+
+> For any $`d\ge2`$, any fixed two-dimensional subspace $`L`$, and any $`k\ge3`$, the eigenvalues $`a\ge b\ge0`$ of the compression of $`S(\mathcal A)`$ to $`L`$ range over precisely
+>
+> ```math
+> 0\le a\le\frac1\pi,\qquad
+>  0\le b\le\begin{cases}
+>  a,&0\le a\le a_*:=\dfrac9{16\pi},\\[2pt]
+>  3\bigl(\sqrt{a/\pi}-a\bigr),&a_*\le a\le1/\pi.
+>  \end{cases}
+> ```
+>
+> Every point is attained by a deterministic partition with at most three nonempty cells, depending only on $`L`$. The nontrivial upper boundary is attained by the sectors of Theorem \[thm:main\]. In particular the top two eigenvalues of the full $`S(\mathcal A)`$ obey \[eq:region\] in any dimension $`d\ge2`$.
+
+**Theorem** (Two-eigenvalue approximation and exact top multiplicity) · `thm:highrank`
+
+> Let $`M\succeq0`$ have ordered eigenvalues $`\lambda_1\ge\lambda_2\ge\lambda_3\ge\cdots`$, padding with zeros. For $`k\ge3`$ and $`\lambda_1\gt 0`$,
+>
+> ```math
+> \Psi(\lambda_1,\lambda_2)\le\mathcal C_k(M)\le
+>  \lambda_3 C_*+\Psi(\lambda_1-\lambda_3,\lambda_2-\lambda_3),
+> ```
+>
+> where $`\Psi(0,0)=0`$. In particular if the top eigenvalue has multiplicity at least two, $`\mathcal C_k(M)=\lambda_1 C_*`$, regardless of the rest of the spectrum. For general spectra the explicit rank-two optimizer has additive error at most $`\lambda_3 C_*`$. These claims use \[eq:import\] as an assumed theorem.
+
+**Theorem** (Exact second-order high-noise law) · `thm:second`
+
+> For fixed $`k\ge3`$ and a rank-at-most-two $`M`$ with eigenvalues $`\lambda\ge\mu\ge0`$, $`\lambda\gt 0`$,
+>
+> ```math
+> \mathcal V_k(t;M)=t\Psi(\lambda,\mu)+t^2 B(\lambda,\mu)+o(t^2)\quad(t\downarrow0).
+> ```
+>
+> The value is independent of the number of uncorrelated ancillary Gaussian coordinates, so the error can be taken independent of their number (for fixed $`k,\lambda,\mu`$). In particular $`B=0`$ at and below the critical anisotropy, whereas $`B(\lambda,\lambda)=9\lambda^2/(16\pi^2)`$.
+
+**Theorem** (Critical cubic gain and one-sided transition shift) · `thm:critical`
+
+> Fix $`\lambda\gt 0`$, $`k\ge3`$, $`d\ge2`$, and a constant $`h`$ with
+>
+> ```math
+> 0\le h\lt \frac{13\lambda^2}{9\pi}.
+> ```
+>
+> Let $`M_t`$ have eigenvalues $`\lambda`$, $`\mu(t)=2\lambda/3-ht`$, and zeros elsewhere (take $`t\gt 0`$ sufficiently small). Define
+>
+> ```math
+> D_h=\frac{13\lambda^2}{6\pi^2}-\frac{3h}{2\pi}\gt 0.
+> ```
+>
+> Then
+>
+> ```math
+> \liminf_{t\downarrow0}\frac{\mathcal V_k(t;M_t)-\mathcal V_2(t;M_t)}{t^3}
+>  \ \ge\ \frac{\pi}{\lambda}D_h^2\gt 0.
+> ```
+>
+> The bound is attained to leading order by the explicit *comparison* sector family with $`c(t)=1-a t`$ and $`a=2\pi D_h/\lambda`$ (no claim of optimality among arbitrary partitions at order three). At $`h=0`$, the gain is at least $`(169\lambda^3/(36\pi^3)+o(1))t^3`$. The third cell has mass $`\arccos(c(t))/\pi=\Theta(\sqrt t)`$.
+
+<sub>Also in `anisotropic_propeller.tex`, not listed: 3 lemmas.</sub>
+
+### anisotropic_propeller_research
+
+**An anisotropic Gaussian propeller law — An exact spectral threshold, optimal partitions, and a cubic noise-stability gain** — [`anisotropic_propeller.tex`](packages/probability-and-statistical-mechanics/anisotropic_propeller_research/anisotropic_propeller.tex)
+
+Package notes: [`README.md`](packages/probability-and-statistical-mechanics/anisotropic_propeller_research/README.md).
+
+**Theorem** (Exact anisotropic propeller) · `thm:main`
+
+> Let $`A\succeq0`$ have rank at most two and largest eigenvalue $`a\gt 0`$, and let its second eigenvalue be $`b\in[0,a]`$, with $`b=0`$ if necessary. For every $`k\ge3`$,
+>
+> ```math
+> C_k(A)=C(A)=C_2^{\rm sp}(a,b):=
+>  \begin{cases}
+>  a/\pi,&0\le b\le 2a/3,\\[2pt]
+>  9b^2/[4\pi(3b-a)],&2a/3\lt b\le a.
+>  \end{cases}
+> ```
+>
+> For two labels, $`C_2(A)=a/\pi`$. In the binary regime, all optimizers are the two halfspaces normal to a top eigenvector, with other cells empty up to null sets. In the strict three-cell regime, all optimizers, up to label permutations and symmetries commuting with $`A`$, are the three planar sectors with openings
+>
+> ```math
+> 2\theta,\ \pi-\theta,\ \pi-\theta,
+>  \qquad \cos\theta=\frac{a}{3b-a}.
+> ```
+>
+> The narrow sector is centered along a minor eigenvector. Orthogonal complements are unrestricted in the sense of Cartesian extension. At $`a=b`$ the plane may be rotated freely. The zero matrix has value zero.
+
+**Theorem** (Sharp spectral envelope in all dimensions) · `thm:envelope`
+
+> Let $`d\ge2`$, $`A\succeq0`$, $`a=\lambda_1\gt 0`$, $`b=\lambda_2`$, $`c=\lambda_3`$ (zero if $`d=2`$), and $`T=\mathop{\mathrm{tr}} A`$. For $`k\ge3`$,
+>
+> ```math
+> \begin{aligned}
+> C_2^{\rm sp}(a,b)&\le C_k(A)\le C_2^{\rm sp}(a-c,b-c)+\frac{9c}{8\pi},\\
+>  &\le\frac{a}{\pi}+\frac{b}{8\pi}.
+> \end{aligned}
+> ```
+>
+> Here $`C_2^{\rm sp}(0,0)=0`$. Over all PSD matrices of dimension $`d`$ with prescribed largest eigenvalue $`a`$ and trace $`T\in[a,da]`$, the exact maximum of $`C_k(A)`$ is
+>
+> ```math
+> \begin{cases}
+>  C_2^{\rm sp}(a,T-a),&a\le T\le 2a,\\
+>  9a/(8\pi),&2a\le T\le da.
+>  \end{cases}
+> ```
+>
+> In particular *every* such matrix with $`T\le 5a/3`$ has value $`a/\pi`$, and every matrix with two equal top eigenvalues $`a`$ has value $`9a/(8\pi)`$. The high-dimensional claims use \[eq:propeller\] as an imported theorem; the rank-two formula and the $`T\le2a`$ envelope do not.
+
+**Proposition** (Uniform first-order law) · `prop:first`
+
+> For $`k\ge2`$, $`0\le ta\le1`$,
+>
+> ```math
+> t C_k(A)\le \mathcal S_k(t,A)\le t C_k(A)+(ta)^2.
+> ```
+>
+> The same optimum holds for two distinct labeling rules on the two observations, where the centering is the product of their respective label probabilities. More generally an arbitrary cross-covariance $`tB`$ between possibly different dimensional standard Gaussians has the same optimum as a PSD diagonal matrix with eigenvalues the singular values of $`B`$ (padding with zeros). In the rank-two case one can optimize over deterministic planar partitions alone, also for finite $`t`$.
+
+**Theorem** (Second-order noise-stability law) · `thm:second`
+
+> Fix $`a\gt 0`$, $`0\le b\le a`$, and $`k\ge3`$. For a matrix of rank at most two with these eigenvalues,
+>
+> ```math
+> \mathcal S_k(t,A)=t C_2^{\rm sp}(a,b)+t^2 B(a,b)+o(t^2)\qquad(t\downarrow0),
+> ```
+>
+> where $`B(a,b)=0`$ for $`b\le 2a/3`$ and, for $`b\gt 2a/3`$, writing $`c_0=a/(3b-a)`$, $`s_0^2=1-c_0^2`$,
+>
+> ```math
+> B(a,b)=\frac{s_0^2}{4\pi^2}\bigl[3(a^2+b^2)c_0^2+2ab s_0^2\bigr].
+> ```
+>
+> In particular $`B(a,a)=9a^2/(16\pi^2)`$. No claim is made that sectors optimize for each positive $`t`$.
+
+**Theorem** (Cubic gain and a one-sided displacement) · `thm:cubic`
+
+> Let $`a\gt 0`$, $`k\ge3`$, and let $`A_t`$ have rank two and eigenvalues $`a`$ and $`b(t)=2a/3-\kappa t`$, where $`\kappa`$ is any fixed real number and $`t\gt 0`$ tends to zero. Set
+>
+> ```math
+> K=\frac{13a^2}{6\pi^2},\qquad \kappa_*=\frac{13a^2}{9\pi}.
+> ```
+>
+> If $`\kappa\lt \kappa_*`$, then
+>
+> ```math
+> \liminf_{t\downarrow0}\frac{\mathcal S_k(t,A_t)-S_{\rm bin}(t,a)}{t^3}
+>  \ \ge\ \frac\pi a\left(K-\frac{3\kappa}{2\pi}\right)^2\gt 0.
+> ```
+>
+> At exact criticality ($`\kappa=0`$), the lower bound is $`169a^3/(36\pi^3)`$. Thus at criticality, and even for $`0\lt \kappa\lt \kappa_*`$ on the binary side of the first-order threshold, no binary partition is globally optimal for all sufficiently small positive $`t`$.
+
+<sub>Also in `anisotropic_propeller.tex`, not listed: 3 lemmas, 1 remark.</sub>
 
 ### binary_convolution_research
 

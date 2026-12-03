@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 270 research packages as delivered,
+- [`packages/`](packages/) holds 283 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -69,23 +69,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (1986 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2051 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 1898 results have a proof in their paper.
+- 1962 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 83 are imported inputs: published or upstream results that a package
+- 84 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1543 results). The other 360 results
+statement or names its label (1598 results). The other 369 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 278 of them. A
+uses one of the package's imported inputs, and it did for 285 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -119,7 +119,7 @@ authoritative rendering.
 
 ### Number theory
 
-Directory: [`packages/number-theory/`](packages/number-theory/). 70 packages.
+Directory: [`packages/number-theory/`](packages/number-theory/). 73 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -131,6 +131,7 @@ Directory: [`packages/number-theory/`](packages/number-theory/). 70 packages.
 | [common_divisor_exponents](RESULTS.md#common_divisor_exponents) | The three-to-four transition for common divisor exponents — Exact dimensions of intersections of Poisson–Dirichlet subsum sets, and arithmetic limit theorems | 4 |
 | [consequences_package](RESULTS.md#consequences_package) | The congruent number problem after the low-corank Birch–Swinnerton-Dyer theorems / Queneau numbers, perfect shuffles, cyclic numbers and all-one polynomials: four infinitude statements from Artin's conjecture | 9 |
 | [cubic_class_number_clusters](RESULTS.md#cubic_class_number_clusters) | Arbitrary class-number contrasts in clusters of almost identical totally real cubic fields — Explicit fundamental units, disjoint ramification, and a smooth full-support joint law | 4 |
+| [cubic_plane_universality_2026-12-02](RESULTS.md#cubic_plane_universality_2026-12-02) | Universal extension schemes of planes on smooth cubics — A sharp degree-three threshold for rational maximality and local–global undecidability | 4 |
 | [diophantine_geometry](RESULTS.md#diophantine_geometry) | Diophantine undecidability on smooth, everywhere locally soluble hypersurfaces — Point-preserving degree-eight and degree-five normal forms | 11 |
 | [diophantine_universality_smooth_quartics](RESULTS.md#diophantine_universality_smooth_quartics) | Diophantine Universality on Smooth Quartics Finite integral-point undecidability beyond local and Brauer–Manin obstructions | 6 |
 | [distinguishing_primes_and_binary_automata](RESULTS.md#distinguishing_primes_and_binary_automata) | When two number fields disagree at the fewest primes / Exponential two-way state complexity on a binary cycle with one branching transition | 4 |
@@ -155,6 +156,7 @@ Directory: [`packages/number-theory/`](packages/number-theory/). 70 packages.
 | [octic_hasse_and_fractal_closures](RESULTS.md#octic_hasse_and_fractal_closures) | Undecidable Hasse principles and fractal rational-point closures on nearly round algebraic spheres of degree eight | 8 |
 | [octic_spheres_research](RESULTS.md#octic_spheres_research) | Undecidable Hasse principles on nearly round smooth algebraic spheres of degree eight — Compact rational universality with index one | 3 |
 | [partial_prime_splitting_research](RESULTS.md#partial_prime_splitting_research) | A common-shock phase transition for arithmetic covering arrays — Partial prime-splitting patterns in growing families of totally real quartic fields | 4 |
+| [power_frequency_gaps_2026-12-02](RESULTS.md#power_frequency_gaps_2026-12-02) | Zero-free intervals for power frequencies — An upper bound within a few per cent of the lower bound, for a question of Kozma and Oravecz left open in the ProveIt article on Dirichlet GRH | 2 |
 | [prime_constellation_packing](RESULTS.md#prime_constellation_packing) | Almost-complete packings by growing polynomial-difference grids | 7 |
 | [prime_fingerprints](RESULTS.md#prime_fingerprints) | Small primes distinguish number fields in prescribed progressions — A normal-closure-free quantitative theorem from totally real ERH | 4 |
 | [prime_polynomial_cubes](RESULTS.md#prime_polynomial_cubes) | Growing-dimensional polynomial Hilbert cubes of completely split primes in short intervals — A power-saving recurrence transfer from pairs to proper cubes | 5 |
@@ -180,6 +182,7 @@ Directory: [`packages/number-theory/`](packages/number-theory/). 70 packages.
 | [sextic-prime-densities](RESULTS.md#sextic-prime-densities) | How often can two sextic fields look alike? — Sharp prime-density thresholds for fixed points and splitting types | 3 |
 | [simultaneous_geometric_holes](RESULTS.md#simultaneous_geometric_holes) | Simultaneous holes in geometric progressions | 4 |
 | [simultaneous_primitive_rotations](RESULTS.md#simultaneous_primitive_rotations) | Simultaneous primitive roots on compact rational tori — Exact densities from the extended Riemann hypothesis for totally real and CM fields | 3 |
+| [simultaneous_rank_universality_2026-12-02](RESULTS.md#simultaneous_rank_universality_2026-12-02) | Simultaneous rank universality in multiquadratic fields — A shared cubic obstruction, independent-set lattices, and arithmetic complexity | 7 |
 | [smooth_diophantine_undecidability](RESULTS.md#smooth_diophantine_undecidability) | Undecidability with finite integral loci on smooth rational schemes — Universal arithmetic behind everywhere soluble local projections | 4 |
 | [smooth_integral_undecidability](RESULTS.md#smooth_integral_undecidability) | Undecidable finite integral-point sets on smooth rational quintic hypersurfaces | 4 |
 | [smooth_quartic_universality](RESULTS.md#smooth_quartic_universality) | Computational universality in locally soluble, smooth geometrically rational quartics — Single-fold witnesses, finite integral fibers, and noncomputable counting | 6 |
@@ -215,17 +218,18 @@ Directory: [`packages/real-and-complex-analysis/`](packages/real-and-complex-ana
 
 ### Convex and metric geometry
 
-Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-geometry/). 3 packages.
+Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-geometry/). 4 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
+| [near_ball_sdp](RESULTS.md#near_ball_sdp) | Smooth Near-Euclidean Bodies with Robust Exponential Semidefinite Complexity — Algebraic smoothing, sharp lift exponents, and efficient randomized membership | 2 |
 | [nearly_euclidean_hyperbolicity](RESULTS.md#nearly_euclidean_hyperbolicity) | Nearly Euclidean hyperbolicity cones without semidefinite lifts — A fixed-degree, centrally symmetric, uniformly convex strengthening of the claimed counterexample to the Projected Lax Conjecture | 7 |
 | [proveit_flat_square_and_companion_theorems](RESULTS.md#proveit_flat_square_and_companion_theorems) | Convex geometry / A flat square that escapes every Hilbert–Schmidt ellipsoid / One list of rational squares with every infinite compact zero-dimensional accumulation space | 11 |
 | [renewal_and_convexity_2026-12-01](RESULTS.md#renewal_and_convexity_2026-12-01) | Sharp information stability for the even $`L_p`$ Minkowski problem — Exact nonlinear moduli, entropy contraction, and near-disk extremizers / A Common Renewal Clock for Overlapping Random Series — Logarithmic errors, Gaussian fluctuations, and exact moment exponents with applications to divisors of prime predecessors | 11 |
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 128 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 130 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -263,6 +267,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [determinant_partition_research](RESULTS.md#determinant_partition_research) | Exact common bases below the exponential scale — A signed tensor compiler for determinant partition functions, regular-matroid intersections, and simultaneous graph forests | 9 |
 | [deterministic_global_rigidity](RESULTS.md#deterministic_global_rigidity) | Deterministic recognition of generic global rigidity — in time $`\exp\exp(O(\sqrt{\log n}\,\log\log n))=2^{n^{o(1)}}`$ | 6 |
 | [dynamic_pseudoinverse_results_2026-12-02](RESULTS.md#dynamic_pseudoinverse_results_2026-12-02) | Dynamic Pseudoinverses Through Rank Changes — A growing-nullity theorem, an exact complexity curve, and Laplacian queries across arbitrary component changes | 4 |
+| [elliptope_rank_gap_2026-12-02](RESULTS.md#elliptope_rank_gap_2026-12-02) | The two–three rank barrier in rational correlation matrices — Undecidability inside strictly feasible spectrahedra with explicit local certificates | 5 |
 | [euler_tour_cycle_rank](RESULTS.md#euler_tour_cycle_rank) | Exact Euler-tour counting below the exponential barrier — A parsimonious incidence-tree reduction, independent of maximum degree, with a cycle-rank parameter | 5 |
 | [exact_connectivity_and_hidden_state_reconstruction_2026-12-02](RESULTS.md#exact_connectivity_and_hidden_state_reconstruction_2026-12-02) | Two Complexity Transfers from the ProveIt Catalog — Exact connectivity and identification of hidden finite-state systems / Exact Connectivity Profiles Below the Exponential Barrier — Bounded independence, component-color interpolation, and unique distance certificates / Exact Identification of Hidden Linear Systems over Every Field — Polynomial matrix probes at the optimal finite horizon | 12 |
 | [exact_degree_statistical_information](RESULTS.md#exact_degree_statistical_information) | Exact degree versus statistical information: a finite certificate, optimal unknown-bias estimation, and sequential simulation lower bounds | 7 |
@@ -290,6 +295,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [low_rank_product_research](RESULTS.md#low_rank_product_research) | The Exact Complexity of Low-Rank Matrix Products — Deterministic rank-adaptive recovery, a heterogeneous chain law, and matching arithmetic lower bounds | 2 |
 | [markov_parallel_complexity](RESULTS.md#markov_parallel_complexity) | A sharp parallel-complexity barrier for rapidly mixing Markov chains — Superpolynomial formulas, optimal circuit depth, and indistinguishable early returns | 7 |
 | [mass_budget_counting](RESULTS.md#mass_budget_counting) | Subexponential exact counting in nonnegative integer programming — Incidence-mass compression for arbitrary hypergraphs and sparse transportation systems | 6 |
+| [matrix_multiplication_obstructions](RESULTS.md#matrix_multiplication_obstructions) | Sharp Group-Theoretic, Combinatorial, and Algorithmic Obstructions from the Exact Rectangular Matrix Multiplication Exponent | 7 |
 | [model_checking_tropical_shapley_apsp_2026-12-01](RESULTS.md#model_checking_tropical_shapley_apsp_2026-12-01) | Model checking, max-plus systems, Shapley games and shortest paths below $`n^{5/2}`$ — Consequences of catalogued algorithmic theorems from three sources | 13 |
 | [near_identity_permanent](RESULTS.md#near_identity_permanent) | Permanent Hardness Arbitrarily Close to the Identity — A precision separation on positive definite, symmetric, constant-diagonal stochastic matrices | 3 |
 | [nonabelian_convolution_complexity](RESULTS.md#nonabelian_convolution_complexity) | The Exact Complexity of Nonabelian Convolution — An entropy–rectangular-exponent law and a rare-representation phase transition | 5 |
@@ -370,7 +376,7 @@ Directory: [`packages/dynamical-systems-and-ergodic-theory/`](packages/dynamical
 
 ### Combinatorics
 
-Directory: [`packages/combinatorics/`](packages/combinatorics/). 13 packages.
+Directory: [`packages/combinatorics/`](packages/combinatorics/). 18 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -379,13 +385,18 @@ Directory: [`packages/combinatorics/`](packages/combinatorics/). 13 packages.
 | [cube_variance_asymptotics_2026-12-01](RESULTS.md#cube_variance_asymptotics_2026-12-01) | All-order variance asymptotics on the Boolean cube — An exact polynomial duality, an algebraic six-level constant, and a sharp symmetry penalty | 8 |
 | [elliptic_ramsey_and_related_results](RESULTS.md#elliptic_ramsey_and_related_results) | Elliptic Ramsey configurations, Fourier extrema, and structured permanents / A fixed rank-one perturbation of symmetric circulants encodes the permanent / Elliptic curves inside the moduli of Euclidean Ramsey sets / Small primes with prescribed character values and Hamming errors | 13 |
 | [equitable_spectral_design](RESULTS.md#equitable_spectral_design) | Equitable spectral designs at every large scale — Sharp binary circulants with prescribed nullspaces, and globally optimal designs from disconnected blocks | 9 |
+| [fractal_euclidean_ramsey](RESULTS.md#fractal_euclidean_ramsey) | Fractal Euclidean Ramsey Theory and Distance-Set Partition Regularity | 4 |
+| [multiparameter_euclidean_ramsey](RESULTS.md#multiparameter_euclidean_ramsey) | The multiparameter Euclidean Ramsey phase diagram — Generic thresholds in dimensions two through six, and the sharp corank-one transition in every dimension | 4 |
 | [ramsey-circle](RESULTS.md#ramsey-circle) | Quadratic images and sharp thresholds for Ramsey sets on a circle | 10 |
 | [ramsey-multiplicity](RESULTS.md#ramsey-multiplicity) | Ramsey multiplicity from the Sidorenko exponent | 6 |
+| [ramsey_five_anchor_rigidity](RESULTS.md#ramsey_five_anchor_rigidity) | Five-anchor rigidity for Euclidean Ramsey sets on a circle — An exact two-block classification, sharpness, and anchored minimal obstructions | 4 |
 | [ramsey_frequency_threshold](RESULTS.md#ramsey_frequency_threshold) | Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves | 6 |
 | [ramsey_helly_research](RESULTS.md#ramsey_helly_research) | The sharp Helly number of Euclidean Ramsey configurations — A generic one-parameter threshold, dense extremal sets, and an effective finite-jet test | 7 |
 | [ramsey_jet_hierarchy](RESULTS.md#ramsey_jet_hierarchy) | The Higher-Order Obstruction Hierarchy for Euclidean Ramsey Sets — Sharp moment laws and effective recognition on rational curves | 5 |
+| [ramsey_metric_universality](RESULTS.md#ramsey_metric_universality) | Universality of Euclidean Ramsey metric cones — Linear sections, polyhedral realization, and spherical affine rigidity | 8 |
 | [ramsey_recognition_research](RESULTS.md#ramsey_recognition_research) | The exact information complexity of Euclidean Ramsey recognition — A second-jump threshold, local Borel completeness, and the six-dimensional locus of Ramsey circle configurations | 7 |
 | [sharp_common_core_research_2026-11-28](RESULTS.md#sharp_common_core_research_2026-11-28) | Sharp common-core stability — Optimal repair of near-extremal subspace arrangements | 5 |
+| [sparse_canonical_ramsey](RESULTS.md#sparse_canonical_ramsey) | Sparse Canonical Ramsey Theory from Quasipolynomial Szemerédi and Fixed-Base Sunflower Bounds | 8 |
 | [sparse_szemeredi_research](RESULTS.md#sparse_szemeredi_research) | Quantitative Sparse Szemerédi Theorems — A two-scale transfer, supersaturation, and weighted random Erdős recurrence | 7 |
 
 ### Algebra
@@ -403,10 +414,12 @@ Directory: [`packages/algebra/`](packages/algebra/). 6 packages.
 
 ### Probability and statistical mechanics
 
-Directory: [`packages/probability-and-statistical-mechanics/`](packages/probability-and-statistical-mechanics/). 15 packages.
+Directory: [`packages/probability-and-statistical-mechanics/`](packages/probability-and-statistical-mechanics/). 17 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
+| [anisotropic_gaussian_propeller](RESULTS.md#anisotropic_gaussian_propeller) | The anisotropic Gaussian propeller — A sharp two–three cell transition, an exact covariance region, and a cubic finite-noise instability | 5 |
+| [anisotropic_propeller_research](RESULTS.md#anisotropic_propeller_research) | An anisotropic Gaussian propeller law — An exact spectral threshold, optimal partitions, and a cubic noise-stability gain | 5 |
 | [binary_convolution_research](RESULTS.md#binary_convolution_research) | Binary convolution under arbitrary nuisance — Sharp noise loss, determinant asymptotics, and boundary estimates from real ultraflat polynomials | 8 |
 | [bipartite_tempering_research](RESULTS.md#bipartite_tempering_research) | Uniform entropy barriers for graph-pattern penalties — A bipartite first-order transition that survives replica exchange | 9 |
 | [critical_stick_intersections](RESULTS.md#critical_stick_intersections) | Critical intersections of random stick sums — A complete boundary theorem, common divisor exponents, and rare macroscopic coincidences in random permutations | 13 |
