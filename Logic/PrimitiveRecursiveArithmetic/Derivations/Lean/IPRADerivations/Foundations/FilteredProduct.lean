@@ -25,7 +25,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def selectedBody (K F : PTm 2) : PTm 2 :=
   inst2 F (sel K (var 0) (fstT (var 1)) (fstT (sndT (var 1)))) (sndT (sndT (var 1)))
 
-private def maskedBody (K F : PTm 2) : PTm 2 :=
+def maskedBody (K F : PTm 2) : PTm 2 :=
   sg (inst2 K (var 0) (fstT (var 1)))*inst2 F (var 0) (sndT (var 1)) +
     monus one (sg (inst2 K (var 0) (fstT (var 1))))
 
@@ -77,7 +77,7 @@ private theorem masked_body_at (K F : PTm 2) (i p x : PTm n) :
   simp only [maskedBody, inst2, sg, PTm.subst_add, PTm.subst_mul, LeanProofs.IPRA.PTm.subst_monus,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_subst, fp, sp]
 
-private theorem masked_factor_at (K F : PTm 2) (i p x : PTm n) :
+theorem masked_factor_at (K F : PTm 2) (i p x : PTm n) :
     Γ ⊢[PRAAx] inst2 (maskedBody K F) i (pairT p x) ≐
       sg (inst2 K i p)*inst2 F i x + monus one (sg (inst2 K i p)) := by
   rw [masked_body_at]

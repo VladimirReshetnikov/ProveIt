@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.PrimePowerComparator
 import IPRADerivations.AnalyticNumberTheory.GRH.PrimeTest
 import IPRADerivations.Foundations.FilteredProduct
+import IPRADerivations.Foundations.BlockedProduct
+import IPRADerivations.Foundations.FiniteSetExponential
 import IPRADerivations.Foundations.BoundedSyntax
 
 /-!
@@ -16,6 +18,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimePowerCutoffTable
 
 open_ipra
+open LeanProofs.IPRA.Signum (sg)
+open LeanProofs.IPRA.PTm (pred)
 open LeanProofs.IPRA.Foundations
 open BoundedSyntax (BFm formula bit bit_subst bit_cases bounded_reflection)
 open MasterCertificate (entry sequence sequence_decode sequence_length)
@@ -199,6 +203,43 @@ theorem cutoff_comparator_eq_scanned (m y : PTm n) :
     exact move.eqTrans (reduce.eqTrans (((selected_body_at keepBody factorBody j (scanBound Y) Y (pairT Y M)).eqTrans
       (factor_body_at s Y M)).eqSymm))
   exact selected.eqTrans (selected_product_eq_masked keepBody factorBody (scanBound y) y (pairT y m))
+
+
+/-- The original masked body, indexed by a flat radix address. -/
+abbrev comparatorScanBody : PTm 2 := FilteredProduct.maskedBody keepBody factorBody
+
+/-- Row factors for the original comparator with one row per base. -/
+abbrev comparatorBaseBody : PTm 2 := BlockedProduct.blockBody comparatorScanBody
+
+/-- Group the direct comparator scan into consecutive blocks of fixed
+base. The inner coordinate then ranges over the original exponents. -/
+theorem cutoff_comparator_eq_blocks (m y : PTm n) :
+    Γ ⊢[PRAAx] comparatorProduct (cutoffTable y) m (retainedCount y) ≐
+      ap2 (prodF comparatorBaseBody) (succ y) (pairT (succ y) (pairT y (pairT y m))) :=
+  (cutoff_comparator_eq_scanned m y).eqTrans
+    (BlockedProduct.flat_product_eq_blocks comparatorScanBody (succ y) (succ y) (pairT y (pairT y m)))
+
+/-- Read a single original masked factor at the encoded base and
+exponent. The original predicate is retained, and the selected factor
+uses the actual base and prime power. -/
+theorem comparator_block_cell (m y p j : PTm n) (hj : Γ ⊢[PRAAx] lt j (succ y)) :
+    let a := p*succ y+j
+    let s := sg (inst2 keepBody a y)
+    Γ ⊢[PRAAx] inst2 (offB comparatorScanBody) j
+      (pairT (p*succ y) (pairT y (pairT y m))) ≐
+        s*gcdFactor p (pw p j) m + monus one s := by
+  let a := p*succ y+j
+  let s := sg (inst2 keepBody a y)
+  have hy : Γ ⊢[PRAAx] succ y ≐ succ (pred (succ y)) :=
+    congrSucc (pred_succ y).eqSymm
+  have hp : Γ ⊢[PRAAx] baseAt y a ≐ p := FiniteSetExponential.pair_fst hy hj
+  have hk : Γ ⊢[PRAAx] exponentAt y a ≐ j := FiniteSetExponential.pair_snd hy hj
+  have e : Γ ⊢[PRAAx] powerAt y a ≐ pw p j := congrAp2 powF hk hp
+  have fac : Γ ⊢[PRAAx] gcdFactor (baseAt y a) (powerAt y a) m ≐ gcdFactor p (pw p j) m := by
+    ipra_congr (gcdFactor (var 0) (var 1) (var 2) : PTm 3) with [hp,e,.eqRefl m]
+  exact (inst2_offB_pair comparatorScanBody j (p*succ y) (pairT y (pairT y m))).eqTrans
+    ((FilteredProduct.masked_factor_at keepBody factorBody a y (pairT y m)).eqTrans
+      (congrAdd (congrMul (.eqRefl s) ((factor_body_at a y m).eqTrans fac)) (.eqRefl _)))
 
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimePowerCutoffTable
