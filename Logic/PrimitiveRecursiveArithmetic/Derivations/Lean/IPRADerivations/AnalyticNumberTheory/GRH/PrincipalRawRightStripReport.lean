@@ -84,7 +84,7 @@ theorem pole_multiplier_lower (J S H i j : PTm n)
   exact lower_from_representation _ _ _ _ _ hS (le_refl _) rep
     (le_congr (by ipra_ring) (by ipra_ring) cap)
 
-private theorem original_precision (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+theorem original_precision (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     let D := resolutionT q L (J+num 8)
     Γ ⊢[PRAAx] le (num 7) (prescribedStage q J L) ⋏ le (num 12) D := by
   let E := precisionExponentT q L (J+num 8)
@@ -121,16 +121,16 @@ private theorem threshold_paid (v D : PTm n) (hD : Γ ⊢[PRAAx] le (num 12) D)
       (le_congr (by ipra_ring) (by ipra_ring) (AnalyticNumberTheory.PhiLower.le_mul_mono cross cross))
   exact RationalArgmin.transitive amount h
 
-/-- Every original scorer sample in the closed right strip satisfies
-the exact raw margin required by the principal acceptance receiver. -/
-theorem scorer_margin (q J L i j : PTm n)
+/-- The pole-corrected raw sample has an absolute one-eighth lower
+bound at every original scorer column with real part at least two. -/
+theorem scorer_uniform_lower (q J L i j : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) :
     let H := J+num 8
     let D := resolutionT q L H
     let S := denominatorT q L H D
     (Γ ⊢[PRAAx] le (two*S) i) →
     let z := centeredVertex J S H i j
-    Γ ⊢[PRAAx] lower (sample q J L i S j (S*H) S z) (num 23) (num 16*D) := by
+    Γ ⊢[PRAAx] lower (sample q J L i S j (S*H) S z) two (num 16) := by
   intro H D S hi z
   let k := prescribedStage q J L
   let s := workingPrecision q J k
@@ -156,9 +156,21 @@ theorem scorer_margin (q J L i j : PTm n)
     le_trans (le_of_eq_add (d := num 15) (by ipra_ring))
       (le_trans (le_congr (pw_numeral 2 5) (.eqRefl _) (unit_monotone h5))
         (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*t)) hq)))
-  exact threshold_paid _ D hD
-    (corrected_lower N q K p i S j (S*H) S (anchor J) z
-      hq length hp hS hi hS (pole_multiplier_lower J S H i j hS hi))
+  exact corrected_lower N q K p i S j (S*H) S (anchor J) z
+    hq length hp hS hi hS (pole_multiplier_lower J S H i j hS hi)
+
+/-- Every original scorer sample in the closed right strip satisfies
+the exact raw margin required by the principal acceptance receiver. -/
+theorem scorer_margin (q J L i j : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) :
+    let H := J+num 8
+    let D := resolutionT q L H
+    let S := denominatorT q L H D
+    (Γ ⊢[PRAAx] le (two*S) i) →
+    let z := centeredVertex J S H i j
+    Γ ⊢[PRAAx] lower (sample q J L i S j (S*H) S z) (num 23) (num 16*D) := by
+  intro H D S hi z
+  exact threshold_paid _ D (original_precision q J L hq).andE₂ (scorer_uniform_lower q J L i j hq hL hi)
 
 theorem report_margin (q N y i j : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N) :

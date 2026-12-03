@@ -85,6 +85,20 @@ private theorem scorer_stage_readback (q J L : PTm n) :
   have h : Γ ⊢[PRAAx] le one (prescribedStage q J L) := le_trans Common.one_le_two (le_add_right two _)
   exact (Common.pos_of_one_le h).eqSymm
 
+/-- The chosen input to the existing splitter reads the literal
+principal scorer source at every centered query. -/
+theorem source_value (q J L z : PTm n) :
+    Γ ⊢[PRAAx] evaluate (source q J (succ (reportSplitStage q J L))) z ≐
+      principalValue q J (prescribedStage q J L) z := by
+  let k := prescribedStage q J L
+  let t := reportSplitStage q J L
+  let B := source q J (succ t)
+  have hStage := scorer_stage_readback (Γ := Γ) q J L
+  have eB : Γ ⊢[PRAAx] B ≐ scheduledTable q J k := by
+    ipra_congr (scheduledTable (var 0) (var 1) (var 2) : PTm 3)
+      with [.eqRefl q,.eqRefl J,hStage] using [B,PrincipalTaylorSplit.source,subst_scheduledTable]
+  exact evaluate_congr (eB.eqTrans (scheduled_table_at q J k).eqSymm) (.eqRefl z)
+
 /-- The existing successful split at the preceding stage supplies
 the counted reference with the exact scorer comparison budget. -/
 theorem vertex_gap (q J L S i j : PTm n)
@@ -109,14 +123,11 @@ theorem vertex_gap (q J L S i j : PTm n)
   let A := splitBuffer q J t
   let B := source q J (succ t)
   have hStage := scorer_stage_readback (Γ := Γ) q J L
-  have eB : Γ ⊢[PRAAx] B ≐ scheduledTable q J k := by
-    ipra_congr (scheduledTable (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl q,.eqRefl J,hStage] using [B,PrincipalTaylorSplit.source,subst_scheduledTable]
   have p : Γ ⊢[PRAAx] evaluate (reference q J t c) w ≐ evaluate A z :=
     (reference_value q J t c w hs).eqTrans (evaluate_congr (.eqRefl A) (vertex_query_readback J S H i j hS))
   have v : Γ ⊢[PRAAx] evaluate (chartTable q J k c) w ≐ evaluate B z :=
     (vertex_value q J k S H i j hS).eqTrans
-      (evaluate_congr ((scheduled_table_at q J k).eqTrans eB.eqSymm) (.eqRefl z))
+      (source_value q J L z).eqSymm
   have native := PrincipalTaylorSplitValueError.scheduled_error q J t z hs hz
   have hU := unit_positive (Γ := Γ) (succ t)
   have hT : Γ ⊢[PRAAx] le one (num 16*D) :=

@@ -13,17 +13,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalTaylorCha
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open ComplexLogarithmRemainder (add code normSq eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (add code normSq zeroCode eval_re_code eval_im_code)
 open CountedDiskRetainedTaylorChart (circleRadius chartPoint degree)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radius_bounded)
-open GaussianRationalHorner (evaluate qadd qmul ofGaussian represents qadd_represents represents_congr
+open GaussianRationalHorner (evaluate qadd qmul qzero ofGaussian represents qadd_represents represents_congr
   canonical_unique ofGaussian_represents ofGaussian_canonical qadd_canonical positive_product)
 open GaussianRationalMetric (bounded bounded_of_cleared)
 open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bounded_product)
-open GaussianRationalSyntheticDivision (qadd_congr)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qzero_canonical)
 open GaussianRationalTranslation (translated translated_length translation_evaluation evaluate_congr)
 open GaussianRationalTravelScaling (inverse ratio inverse_radius)
 open GaussianRootAlgebra (equal_of_values re_add im_add)
@@ -62,6 +62,27 @@ private def horizontalNumerator (S i : PTm n) : PTm n := code ⟨i,two*S⟩ (ZT.
 private def horizontalDisplacement (S i : PTm n) : PTm n := ofGaussian (horizontalNumerator S i) S
 
 def vertexQuery (S i : PTm n) : PTm n := ratio (num 15) (num 8) (horizontalDisplacement S i)
+
+/-- The original column at real part two is the exact origin of
+its same-ordinate normalized chart. -/
+theorem vertex_query_center (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
+    Γ ⊢[PRAAx] vertexQuery S (two*S) ≐ qzero := by
+  let r := horizontalNumerator S (two*S)
+  let d := horizontalDisplacement S (two*S)
+  have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal r zeroCode := by
+    apply equal_of_values
+    · dsimp only [r,horizontalNumerator,zeroCode]
+      rw [eval_re_code,eval_re_code,ZT.toZ_ofNat]
+      simp only [ZT.toZ]
+      ipra_simps
+      ring
+    · dsimp only [r,horizontalNumerator,zeroCode]
+      rw [eval_im_code,eval_im_code]
+  have hd : Γ ⊢[PRAAx] d ≐ qzero :=
+    canonical_unique _ _ zeroCode S (ofGaussian_canonical r S hS) qzero_canonical hS
+      (represents_congr (.eqRefl _) e (.eqRefl _) (ofGaussian_represents r S hS))
+      (GaussianRationalHorner.zero_represents S)
+  exact (qmul_congr (.eqRefl _) hd).eqTrans (qmul_zero_right _)
 
 private theorem add_displacement (J S H i j : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) :
