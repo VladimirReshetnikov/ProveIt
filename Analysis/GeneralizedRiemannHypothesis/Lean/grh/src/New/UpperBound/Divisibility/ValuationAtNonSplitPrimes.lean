@@ -289,24 +289,22 @@ lemma IsMarked.sum_neighborExponent_add_neighborCharge_le (hΛ : D.IsMarked Λ) 
         sum_le_sum h_inducing
     _ = _ := by simp [sum_heckeScalingExponent, sum_add_distrib, mul_sum, inter_comm, mul_comm]
 
-/-- **One lift, evaluated at a neighbor.** Let `Λ` be a marked set of primes of the CM field
-`E = D.E` above `p`, and let `ϑ` be a twist. The finite adelic unitary groups of the definite spaces
-`X_j` and `X_{j+1}` act by the twisted Weil action `ω` on the data of the theta lift
-`D.liftKernel ϑ j` from forms on `X_j` to forms on `X_{j+1}`. Let `φ` be a standard datum of level
-one: a `p`-integral combination of translates of the integral vacuum by points integral above `p`.
-Let the component of `g` at each `l ∈ Λ` lie in the double coset `basicDoubleCoset` of
-`diag(ϖ 1_i, 1)` for some `i ≤ 𝔯`, with `𝔯 = D.ceilLogLifts p`, the least exponent with `m ≤ p ^ 𝔯`
-for `m = D.m` the number of lifts. Then the kernel of the datum `ω (1, g) φ` multiplies `p`-adic
-gauges of weight vectors by at most `p ^ (∑ l ∈ Λ, heckeScalingExponent l + liftLoss Λ j)`
-(`Kernel.raises`). Here `heckeScalingExponent l` is `D.a` times the number of places in `D.aPlaces`
-that induce `l`, and `liftLoss Λ j` is `𝔯` times the number of columns of height below `n_{j+1}` and
-different from one at the places inducing a prime of `Λ`, less `D.divisibilityBound`. -/
-lemma IsMarked.ω_ofSplitPlaces_mem_raises (hΛ : D.IsMarked Λ) (ϑ : D.Twist) {j : ℕ}
+/-- The original neighbor diagonal and box counts absorb a common
+factor in the charged Schur-jet bound. -/
+lemma IsMarked.ω_ofSplitPlaces_mem_raises_of_chargedJet_le (hΛ : D.IsMarked Λ) (ϑ : D.Twist) {j : ℕ}
     {φ : (D.homX j).finitePart} (hφ : φ.val ∈ standardData (D.homX j) 1)
     {g : (l : Λ) → GL (D.X (j + 1)) (LocField l.val)}
-    (hg : ∀ l : Λ, ∃ i ≤ D.ceilLogLifts p, g l ∈ basicDoubleCoset (D.X (j + 1)) l.val i) :
+    (hg : ∀ l : Λ, ∃ i ≤ D.ceilLogLifts p, g l ∈ basicDoubleCoset (D.X (j + 1)) l.val i)
+    {C : ℝ} (hC : 0 ≤ C)
+    (h_bound : ∀ (J : FinPlace D.E → Finset (D.X (j + 1))) {f : 𝒮 (D.homX j)},
+      f ∈ standardData (D.homX j) 1 →
+      ∀ (i' : WeylIndex (D.X (j + 1)) D.columnCount) (i : WeylIndex (D.X j) D.columnCount),
+        ‖ιₚ (schurJet D.columnCount
+          ((D.homX j).jetSeries (star (D.piMBar : ℂ) * P.jetScale D.towerExp) f) i' i)‖ ≤
+          C * (p ^ (fillingCharge (neighborCharge Λ J) i' -
+            D.divisibilityBound p j (placesInducing Λ)) : ℝ)) :
     (D.liftKernel ϑ j).ω (1, ofSplitPlaces hΛ.star_notMem g) φ ∈
-      (D.liftKernel ϑ j).raises 1 1 (p ^ (∑ l ∈ Λ, heckeScalingExponent l + liftLoss Λ j)) := by
+      (D.liftKernel ϑ j).raises 1 1 (C * (p ^ (∑ l ∈ Λ, heckeScalingExponent l + liftLoss Λ j) : ℝ)) := by
   -- Up to integral elements `g` is diagonal, so it suffices to bound the jets weighted by its
   -- entries. The count with charges bounds the jets, and the rest is counted by boxes.
   classical
@@ -328,11 +326,9 @@ lemma IsMarked.ω_ofSplitPlaces_mem_raises (hΛ : D.IsMarked Λ) (ϑ : D.Twist) 
   have h_jet : ‖ιₚ (schurJet D.columnCount
       ((D.homX j).jetSeries (star (D.piMBar : ℂ) * P.jetScale D.towerExp) f) rowFilling
           colFilling)‖ ≤
-      p ^ ((∑ τ, ∑ h, ∑ c, ∑ b, charge τ h.1 ((rowFilling τ).1 h c b) : ℕ) -
-        D.divisibilityBound p j (placesInducing Λ)) := by
-    simp_rw [divisibilityBound, ← card_X]
-    exact norm_schurJet_jetSeries_le_of_charges hΛ.isSmallNonsplit.2 (isLiftWeight_columnCount j).1
-      hf norm_star_piMBar_le_one _ _ (hΛ.neighborCharge_ne_zero_or_partner J) rowFilling colFilling
+      C * (p ^ ((∑ τ, ∑ h, ∑ c, ∑ b, charge τ h.1 ((rowFilling τ).1 h c b) : ℕ) -
+        D.divisibilityBound p j (placesInducing Λ)) : ℝ) :=
+    h_bound J hf rowFilling colFilling
   -- The boxes with their exponents and charges are counted by the long rows and low columns.
   have h_cost : (∑ τ, ∑ h, ∑ c, ∑ b, ((neighborExponent Λ J τ ((rowFilling τ).1 h c b) : ℝ) +
         charge τ h.1 ((rowFilling τ).1 h c b))) ≤
@@ -355,8 +351,35 @@ lemma IsMarked.ω_ofSplitPlaces_mem_raises (hΛ : D.IsMarked Λ) (ϑ : D.Twist) 
     simp only [sum_add_distrib] at h_cost
     push_cast [liftLoss] at h_cost ⊢
     linarith
-  grw [h_weight, h_jet, ← rpow_add hp_pos]
-  exact rpow_le_rpow_of_exponent_le (mod_cast hp.1.pos) h_exponent
+  grw [h_weight, h_jet]
+  rw [mul_left_comm _ C, ← rpow_add hp_pos]
+  exact mul_le_mul_of_nonneg_left
+    (rpow_le_rpow_of_exponent_le (mod_cast hp.1.pos) h_exponent) hC
+
+/-- **One lift, evaluated at a neighbor.** Let `Λ` be a marked set of primes of the CM field
+`E = D.E` above `p`, and let `ϑ` be a twist. The finite adelic unitary groups of the definite spaces
+`X_j` and `X_{j+1}` act by the twisted Weil action `ω` on the data of the theta lift
+`D.liftKernel ϑ j` from forms on `X_j` to forms on `X_{j+1}`. Let `φ` be a standard datum of level
+one: a `p`-integral combination of translates of the integral vacuum by points integral above `p`.
+Let the component of `g` at each `l ∈ Λ` lie in the double coset `basicDoubleCoset` of
+`diag(ϖ 1_i, 1)` for some `i ≤ 𝔯`, with `𝔯 = D.ceilLogLifts p`, the least exponent with `m ≤ p ^ 𝔯`
+for `m = D.m` the number of lifts. Then the kernel of the datum `ω (1, g) φ` multiplies `p`-adic
+gauges of weight vectors by at most `p ^ (∑ l ∈ Λ, heckeScalingExponent l + liftLoss Λ j)`
+(`Kernel.raises`). Here `heckeScalingExponent l` is `D.a` times the number of places in `D.aPlaces`
+that induce `l`, and `liftLoss Λ j` is `𝔯` times the number of columns of height below `n_{j+1}` and
+different from one at the places inducing a prime of `Λ`, less `D.divisibilityBound`. -/
+lemma IsMarked.ω_ofSplitPlaces_mem_raises (hΛ : D.IsMarked Λ) (ϑ : D.Twist) {j : ℕ}
+    {φ : (D.homX j).finitePart} (hφ : φ.val ∈ standardData (D.homX j) 1)
+    {g : (l : Λ) → GL (D.X (j + 1)) (LocField l.val)}
+    (hg : ∀ l : Λ, ∃ i ≤ D.ceilLogLifts p, g l ∈ basicDoubleCoset (D.X (j + 1)) l.val i) :
+    (D.liftKernel ϑ j).ω (1, ofSplitPlaces hΛ.star_notMem g) φ ∈
+      (D.liftKernel ϑ j).raises 1 1 (p ^ (∑ l ∈ Λ, heckeScalingExponent l + liftLoss Λ j)) := by
+  have hRaises := hΛ.ω_ofSplitPlaces_mem_raises_of_chargedJet_le ϑ hφ hg
+    (C := 1) zero_le_one fun J f hf rowFilling colFilling ↦ by
+      simp_rw [one_mul, divisibilityBound, ← card_X]
+      exact norm_schurJet_jetSeries_le_of_charges hΛ.isSmallNonsplit.2 (isLiftWeight_columnCount j).1
+        hf norm_star_piMBar_le_one _ _ (hΛ.neighborCharge_ne_zero_or_partner J) rowFilling colFilling
+  simpa only [one_mul] using hRaises
 
 /-! ## Hecke transfer along the chain of lifts -/
 

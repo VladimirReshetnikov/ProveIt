@@ -242,6 +242,29 @@ theorem norm_jet_minorProd_jetSeries_le
   obtain ⟨ϖ, l, hϖ, h_form⟩ := exists_hasNormalForm_jetSeries hp_nonsplit hf hc
   exact P.norm_jet_minorProd_le_of_hasNormalForm s hp_nonsplit hϖ h_form i' y
 
+/-- The charged minor-product estimate bounds the Schur entry of
+any series with the original non-split normal form. -/
+theorem norm_schurJet_le_of_hasNormalForm_of_charges
+    (hp_nonsplit : chiK P.d p ≠ 1)
+    (hκ : FitsRanks (fun _ : P.Φ s ↦ n) (fun _ : P.Φ s ↦ n') κ)
+    {ϖ : ℂ_[p]} {l : ℕ → ℕ → valRingCp p} {F : MvPowerSeries (P.Φ s × n' × n) ℂ_[p]}
+    (hϖ : ‖ϖ‖ = p ^ (-varpiValuation P.d p))
+    (hForm : HasNormalForm (partnerExponents P.d p) (P.partner s p) ϖ l F)
+    (erasedPlaces : Finset (P.Φ s)) (chargeExp : P.Φ s → ℕ → n' → ℕ)
+    (h_charge : ∀ e ∈ partnerExponents P.d p,
+      IsChargeExponent (P.partner s p e) erasedPlaces chargeExp)
+    (i' : WeylIndex n' κ) (i : WeylIndex n κ) :
+    let N : ℕ := card n'
+    let B : ℕ := boxes κ N
+    ‖schurJet κ F i' i‖ ≤
+      p ^ (fillingCharge chargeExp i' -
+        (predictedDivisibility P.d p (P.partner s p) (eraseHeightOne κ erasedPlaces) N +
+          gammaPrime P.d p * (B - boxes (eraseHeightOne κ erasedPlaces) N) -
+          card (P.Φ s) * N ^ 3 * (1 + Real.logb p (max B 1 : ℕ))) : ℝ) := by
+  obtain ⟨y, h_le_minorProd⟩ := exists_norm_schurJet_le_norm_jet_minorProd hκ F i' i
+  exact h_le_minorProd.trans (P.norm_jet_minorProd_le_of_charges s hp_nonsplit hϖ hForm
+    erasedPlaces chargeExp (fun e he τ h b _ _ ↦ h_charge e he τ h b) i' y)
+
 /-- **Divisibility of Schur entries at a non-split prime `p`.** Let `f` be standard data of level
 one on the space `Hom(stdSpace n, stdSpace n')` of `n' × n` matrices, and `c` a `p`-integral number.
 Let `F` be the Taylor series of the theta function of `f` at `c * jetScale * z`, where
@@ -276,16 +299,13 @@ theorem norm_schurJet_jetSeries_le_of_charges
         (predictedDivisibility P.d p (P.partner s p) (eraseHeightOne κ erasedPlaces) N +
           gammaPrime P.d p * (B - boxes (eraseHeightOne κ erasedPlaces) N) -
           card (P.Φ s) * N ^ 3 * (1 + Real.logb p (max B 1 : ℕ))) : ℝ) := by
-  -- Bound the Schur entry by a derivative along a product of minors, then use the normal form.
-  obtain ⟨ϖ, l, hϖ, h_form⟩ := exists_hasNormalForm_jetSeries hp_nonsplit hf hc
+  obtain ⟨ϖ, l, hϖ, hForm⟩ := exists_hasNormalForm_jetSeries hp_nonsplit hf hc
   set F : MvPowerSeries (P.Φ s × n' × n) ℂ :=
     ((stdSpace (E P s) n).hom (stdSpace (E P s) n')).jetSeries (c * P.jetScale s) f
-  obtain ⟨y, h_le_minorProd⟩ :=
-    exists_norm_schurJet_le_norm_jet_minorProd hκ (F.map ιₚ) i' i
   rw [show ιₚ (schurJet κ F i' i) = schurJet κ (F.map ιₚ) i' i by
     simp [schurJet, map_jet, map_schur hκ]]
-  exact h_le_minorProd.trans (P.norm_jet_minorProd_le_of_charges s hp_nonsplit hϖ h_form
-    erasedPlaces chargeExp (fun e he τ h b _ _ ↦ h_charge e he τ h b) i' y)
+  exact norm_schurJet_le_of_hasNormalForm_of_charges hp_nonsplit hκ hϖ hForm
+    erasedPlaces chargeExp h_charge i' i
 
 end New.Parameters
 
