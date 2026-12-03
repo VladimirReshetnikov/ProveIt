@@ -2,6 +2,7 @@ import Lib.CM.ChowlaSelberg
 import Mathlib.Algebra.Polynomial.BigOperators
 import Lib.General.NumberTheory.PadicLimitsValuation
 import Lib.CM.Integrality.TorsionValues
+import Lib.General.Geometry.FiniteComplexOrbitField
 
 /-!
 # A finite Galois orbit for the base CM jet factors
@@ -120,23 +121,6 @@ theorem isIntegral_curveParameter : IsIntegral (QuadField d) C.a₁ := by
 
 open IntermediateField Module
 
-private theorem exists_conjugation_of_aroot {K : Type} [Field K] [Algebra K ℂ] [Countable K]
-    {a x : ℂ} (ha : IsIntegral K a) (hx : x ∈ (minpoly K a).aroots ℂ) :
-    ∃ σ : Gal(ℂ/K), σ a = x := by
-  let L := K⟮a⟯
-  have : FiniteDimensional K L := IntermediateField.adjoin.finiteDimensional ha
-  have : Countable L := (Module.finBasis K L).equivFun.injective.countable
-  let f : L →ₐ[K] ℂ := (algHomAdjoinIntegralEquiv K ha).symm ⟨x, hx⟩
-  obtain ⟨σ, hσ⟩ := New.exists_ringEquiv_extend rfl L.val.toRingHom f.toRingHom L.val.injective f.injective
-  have hCommutes (a : K) : σ (algebraMap K ℂ a) = algebraMap K ℂ a := by
-    have he := hσ (algebraMap K L a)
-    change σ (L.val (algebraMap K L a)) = f (algebraMap K L a) at he
-    simpa only [AlgHom.commutes] using he
-  let s : Gal(ℂ/K) := {σ with commutes' := hCommutes}
-  refine ⟨s, ?_⟩
-  exact (hσ (AdjoinSimple.gen K a)).trans
-    (algHomAdjoinIntegralEquiv_symm_apply_gen K ha ⟨x, hx⟩)
-
 /-- The field of the actual curve parameter over the quadratic CM field
 has degree bounded explicitly by twelve times the class number. -/
 theorem natDegree_minpoly_curveParameter_le :
@@ -149,7 +133,7 @@ theorem natDegree_minpoly_curveParameter_le :
   obtain ⟨F, hF, hDeg, hEval⟩ := C.exists_curveParameter_orbit_polynomial
   have subset : g.roots.toFinset ⊆ F.roots.toFinset := by
     intro x hx
-    obtain ⟨σ, rfl⟩ := exists_conjugation_of_aroot C.isIntegral_curveParameter (Multiset.mem_toFinset.mp hx)
+    obtain ⟨σ, rfl⟩ := exists_complex_galois_of_minpoly_root C.isIntegral_curveParameter (Multiset.mem_toFinset.mp hx)
     exact Multiset.mem_toFinset.mpr ((mem_roots hF.ne_zero).2 (hEval σ))
   have hd : g.natDegree = G.natDegree :=
     (minpoly.monic C.isIntegral_curveParameter).natDegree_map _
@@ -176,7 +160,7 @@ private theorem mem_range_of_fixed_over_countable_field {K : Type}
       exact monic.natDegree_map _
     have hs : f.roots.toFinset ⊆ {x} := by
       intro y hy
-      obtain ⟨σ, eq⟩ := exists_conjugation_of_aroot h.isIntegral (Multiset.mem_toFinset.mp hy)
+      obtain ⟨σ, eq⟩ := exists_complex_galois_of_minpoly_root h.isIntegral (Multiset.mem_toFinset.mp hy)
       exact Finset.mem_singleton.mpr (eq.symm.trans (fixed σ))
     have le := Finset.card_le_card hs
     rw [card, Finset.card_singleton] at le
