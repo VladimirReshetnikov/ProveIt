@@ -18,7 +18,8 @@ open QuarticCharacterReading (character character_natCast coefficient residueVal
 open scoped BigOperators
 open Filter
 
-private theorem character_ne_principal (m : Nat) (hm : Nat.Prime (4*m+1)) : character m hm ≠ 1 := by
+/-- The compiled quartic character is nonprincipal. -/
+theorem character_ne_principal (m : Nat) (hm : Nat.Prime (4*m+1)) : character m hm ≠ 1 := by
   let M : PTm 1 := var 0
   let A := qchA M
   let e : Fin 1 → Nat := ![m]
