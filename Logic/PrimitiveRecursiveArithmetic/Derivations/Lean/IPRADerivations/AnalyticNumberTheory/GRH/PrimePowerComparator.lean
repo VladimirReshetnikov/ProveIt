@@ -194,7 +194,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open StandardArithmetic (eval_ap2 eval_mul eval_succ eval_var eval_inst2 eval_monus eval_pw eval_zero)
 open StandardGaussianFiniteFolds (eval_numeral)
 
-private theorem eval_prodF (F : PTm 2) (N z : PTm n) (e : Fin n → ℕ) :
+/-- Read a compiled natural product as the corresponding finite product. -/
+theorem eval_prodF (F : PTm 2) (N z : PTm n) (e : Fin n → ℕ) :
     termValue (ap2 (prodF F) N z) e = ∏ i ∈ Finset.range (termValue N e), termValue F ![i,termValue z e] := by
   rw [eval_ap2]
   generalize termValue z e = w

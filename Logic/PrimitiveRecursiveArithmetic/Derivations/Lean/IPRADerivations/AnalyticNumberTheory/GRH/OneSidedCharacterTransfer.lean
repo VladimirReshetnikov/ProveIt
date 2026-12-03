@@ -26,7 +26,8 @@ def primePowerIndices (y : ℕ) : Finset (ℕ × ℕ) :=
   ((Finset.range (y+1)).product (Finset.range (y+1))).filter
     (fun pk => pk.1.Prime ∧ 0 < pk.2 ∧ pk.1 ^ pk.2 ≤ y)
 
-private theorem mem_indices {y : ℕ} {pk : ℕ × ℕ} :
+/-- Membership in the prime and positive exponent table at a given cutoff. -/
+theorem mem_primePowerIndices {y : ℕ} {pk : ℕ × ℕ} :
     pk ∈ primePowerIndices y ↔ pk.1 ≤ y ∧ pk.2 ≤ y ∧ pk.1.Prime ∧ 0 < pk.2 ∧ pk.1 ^ pk.2 ≤ y := by
   rcases pk with ⟨p,k⟩
   simp only [primePowerIndices, Finset.mem_filter, Finset.product_eq_sprod, Finset.mem_product, Finset.mem_range, Nat.lt_succ_iff]
@@ -40,12 +41,12 @@ theorem comparator_eq_primePowerProduct (m y : ℕ) :
   symm
   refine Finset.prod_bij (fun pk _ => pk.1 ^ pk.2) ?_ ?_ ?_ ?_
   · intro pk hp
-    obtain ⟨_,_,prime,hk,hy⟩ := mem_indices.mp hp
+    obtain ⟨_,_,prime,hk,hy⟩ := mem_primePowerIndices.mp hp
     exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hy),
       (isPrimePow_nat_iff _).2 ⟨_,_,prime,hk,rfl⟩⟩
   · intro pk hp uv huv he
-    obtain ⟨_,_,pp,hk,_⟩ := mem_indices.mp hp
-    obtain ⟨_,_,pu,hv,_⟩ := mem_indices.mp huv
+    obtain ⟨_,_,pp,hk,_⟩ := mem_primePowerIndices.mp hp
+    obtain ⟨_,_,pu,hv,_⟩ := mem_primePowerIndices.mp huv
     have ep : pk.1 = uv.1 := by
       simpa only [pp.pow_minFac hk.ne', pu.pow_minFac hv.ne'] using congrArg Nat.minFac he
     exact Prod.ext ep (Nat.pow_right_injective pp.two_le (by rwa [← ep] at he))
@@ -53,10 +54,10 @@ theorem comparator_eq_primePowerProduct (m y : ℕ) :
     obtain ⟨hav, hyp⟩ := Finset.mem_filter.mp ha
     have hay := Nat.le_of_lt_succ (Finset.mem_range.mp hav)
     obtain ⟨p,hp,k,hk,pp,hpositive,hpow⟩ := (isPrimePow_nat_iff_bounded a).1 hyp
-    exact ⟨(p,k), mem_indices.mpr
+    exact ⟨(p,k), mem_primePowerIndices.mpr
       ⟨hp.trans hay, hk.trans hay, pp, hpositive, hpow ▸ hay⟩, hpow⟩
   · intro pk hp
-    obtain ⟨_,_,prime,hk,_⟩ := mem_indices.mp hp
+    obtain ⟨_,_,prime,hk,_⟩ := mem_primePowerIndices.mp hp
     rw [prime.pow_minFac hk.ne']
 
 /-- The von Mangoldt step at an integral cutoff. -/

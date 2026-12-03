@@ -85,7 +85,9 @@ private theorem raw_of_floors (X Y B : ℕ) (hX : 0 < X) (hY : 0 < Y)
       _ = 2^a*2^(B+2) := by rw [Nat.add_assoc, pow_add]
       _ ≤ _ := Nat.mul_le_mul_right _ ax
 
-private theorem prove_closed_le (X Y : PTm 0) (h : termValue X Fin.elim0 ≤ termValue Y Fin.elim0) :
+/-- An inequality between two closed terms can be proved from their exact
+natural values by evaluating the truncated subtraction. -/
+theorem prove_closed_le (X Y : PTm 0) (h : termValue X Fin.elim0 ≤ termValue Y Fin.elim0) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] le X Y := by
   have eq : termValue (monus X Y) Fin.elim0 = termValue zero Fin.elim0 := by
     rw [eval_zero, eval_monus, Nat.sub_eq_zero_iff_le]
@@ -95,6 +97,17 @@ private theorem prove_closed_le (X Y : PTm 0) (h : termValue X Fin.elim0 ≤ ter
   change ([] : List (Fm PTm 0)) ⊢[PRAAx] (monus X Y ≐ zero).subst _ at checked
   rw [id, Fm.subst_id] at checked
   exact checked
+
+/-- The raw numerical comparator inequalities, with the exact cost used for
+the two closed object instances. -/
+theorem comparator_raw_bounds (m n : ℕ) (hm : 0 < m) (hn : 100 ≤ n)
+    (h : HasCharacterBounds m n 6500 (reportL n : ℝ)) :
+    let X := comparator m (2*n)
+    let Y := comparator m n
+    let B := dyadicBudget m n+2
+    2*X ≤ Y^2*2^B ∧ Y^2 ≤ X*2^B :=
+  raw_of_floors _ _ _ (comparator_positive m (2*n)) (comparator_positive m n)
+    (floor_bound m n hm hn h)
 
 /-- At every fixed pair of report cutoffs, the supplied character bounds
 give both closed iPRA raw inequalities for the actual gcd comparator. -/
@@ -111,8 +124,7 @@ theorem prove_comparator_raw_at_numerals (m n₀ : ℕ) (hm : 0 < m) (hn : 100 �
     simpa only [X, compiledComparator, eval_numeral] using read_cutoff_comparator (num m) (num (2*n₀)) Fin.elim0
   have hY : termValue Y Fin.elim0 = comparator m n₀ := by
     simpa only [Y, compiledComparator, eval_numeral] using read_cutoff_comparator (num m) (num n₀) Fin.elim0
-  have bounds := raw_of_floors _ _ _ (comparator_positive m (2*n₀)) (comparator_positive m n₀)
-    (floor_bound m n₀ hm hn h)
+  have bounds := comparator_raw_bounds m n₀ hm hn h
   change ([] : List (Fm PTm 0)) ⊢[PRAAx] le (two*X) (pw Y two*pw two B) ⋏ le (pw Y two) (X*pw two B)
   refine .andI (prove_closed_le _ _ ?_) (prove_closed_le _ _ ?_)
   · simpa only [B, eval_mul, eval_pw, eval_two, hX, hY, eval_numeral] using bounds.1
