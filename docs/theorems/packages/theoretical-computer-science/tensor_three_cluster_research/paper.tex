@@ -1,0 +1,581 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\FW}{\operatorname{FW}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\rk}{\operatorname{R}}
+\newcommand{\ar}{\widetilde{\operatorname{R}}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\title{The three-cluster principle for planar tensor spectra\\[4pt]\large Exact weighted exponents, the odd-order circumradius question,\\and higher-dimensional decomposable hulls}
+\author{Research note}
+\date{3 December 2026}
+\hypersetup{pdftitle={The three-cluster principle for planar tensor spectra},pdfauthor={Research note}}
+\begin{document}
+\maketitle
+\begin{abstract}
+The ProveIt circumradius-law manuscript asks whether its three-cluster lower
+bound for the Euclidean spectral exponent of odd-order tensors is sharp.
+We settle the planar version, in fact for every weighted tensor format.
+The new ingredient is an equal-mean-width convex decomposition of any
+labeled planar placement into placements on at most three sites. It applies
+simultaneously to all convex placement functionals, including Fermat--Weber
+cost and the convex Euclidean tensor prices of OpenAI's recent spectral
+geometry theorem. For $2m+1$ equal legs the optimal planar exponent is exactly
+$2m^2/\sqrt{4m^2-1}$; for $2m$ it is $m$. For general positive integer weights
+we give an exact pseudopolynomial algorithm and an FPTAS. A related
+Minkowski-sum argument proves that placements on zonotopal hulls, in any
+ambient dimension, cannot improve the largest bipartition-rank witness;
+hulls built from triangles and segments cannot improve the best ternary
+regrouping witness. The geometric results are unconditional; their tensor
+consequences use the catalogued spectral theorems as requested. The
+unrestricted higher-dimensional odd-order question remains open here.
+\end{abstract}
+
+\section{Setup and imported inputs}
+Let $r\ge2$, $x=(x_1,\ldots,x_r)\in(\R^D)^r$ and
+$w=(w_1,\ldots,w_r)\in\R_{>0}^r$. Write
+\begin{align*}
+K_x&=\conv\{x_1,\ldots,x_r\},&
+W(x)&=\sqrt{2\pi}\,\mathbb E\max_i\ip{g}{x_i},\quad g\sim N(0,I_D),\\
+\FW_w(x)&=\min_{p\in\R^D}\sum_iw_i\norm{x_i-p},&
+\E_D(w)&=\sup_{W(x)>0}\frac{\FW_w(x)}{W(x)}.
+\end{align*}
+The normalized mean width $W$ is translation invariant, positively
+homogeneous, monotone under inclusion of hulls, and Minkowski additive
+(since the support function of a Minkowski sum is the sum of the support
+functions). For a segment $[a,b]$ it is $\norm{a-b}$; in particular
+$W(x)\ge\operatorname{diam}(K_x)$. For a planar convex polygon it equals half
+its perimeter, with the perimeter of a segment counted twice. This is the
+Cauchy projection formula, also stated in \cite{circumradius}. The median
+minimizer may be taken in $K_x$, since orthogonal projection onto $K_x$
+does not increase any distance. The function $\FW_w$ is convex jointly in
+the positions: use the convex combination of two minimizing centers as a
+candidate center and the triangle inequality. It is also translation
+invariant and positively homogeneous.
+
+For the tensor interpretation we assume the following catalogued results;
+we do not claim to prove their deep underlying inputs in this note.
+\begin{enumerate}[label=\textbf{(I\arabic*)}]
+\item \textbf{Euclidean spectral prices.} Over every field $k$, the OpenAI
+preprint \cite{euclid} (catalog entry 379.1 in \cite{webcat}) supplies a
+compatible price $H(T;x)$ for nonzero tensors and placements in a real
+Hilbert space. A binary wire costs its length, and a $q$-valued common
+label on $S$ costs $W(S)\log_2q$. At a placement of positive width,
+$2^{H(T;x)/W(x)}$ is a spectral point after grouping indices at coincident
+sites. Enlarging the set of sites by trivial factors preserves prices.
+In the homogeneous Euclidean system of that theorem, $H(T;\cdot)$ is a
+seminorm modulo translation, in particular jointly convex and positively
+homogeneous. See the source theorem \texttt{thm:main}, the discussion
+following it, and \texttt{lem:homogenization}.
+\item \textbf{Maximal price in a format.} The ProveIt circumradius-law
+paper \cite{circumradius}, Theorem \texttt{thm:generic}, proves, using
+Euclidean prices, exact extension and CAT(0) geometry, that for nonnegative
+integer $w_i$ and fixed $x$,
+\begin{equation}\label{eq:generic}
+ \lim_{h\to\infty}\frac1h\sup_{0\ne T\in\bigotimes_i k^{2^{hw_i}}}
+ H(T;x)=\FW_w(x).
+\end{equation}
+The corresponding upper bound $H(T;x)\le h\FW_w(x)$ holds at every $h$;
+more generally it holds with $h$ replaced by $\log_2 n$ for leg dimensions
+at most $n^{w_i}$. For this upper bound route the legs by identity wires
+from a single center holding a local tensor, then minimize over the center.
+\item \textbf{Three-party extremal law.} For nonnegative $a,b,c$ let
+$u\le v\le z$ be their sorted values. Theorem \texttt{thm:extremal} of
+\cite{circumradius} gives $\E_2(a,b,c)=G(a,b,c)$ for positive weights, where
+\begin{equation}\label{eq:G}
+G(a,b,c)=
+\begin{cases}
+u+v,&z\ge u+v,\\
+z,&z<u+v,\ z^2\ge u^2+v^2,\\
+\dfrac{uvz}{2A(u,v,z)},&z^2<u^2+v^2.
+\end{cases}
+\end{equation}
+Here $A$ is the area of the weight triangle. The third expression is its
+circumdiameter. The zero-weight convention in \eqref{eq:G} follows by
+continuity or the elementary two-site calculation; no spectral input is
+needed for this geometric theorem. It includes the degenerate two-cluster
+optimum.
+\item \textbf{Rank witnesses.} By spectral monotonicity, multiplicativity,
+additivity and the spectral closure result used in \cite{circumradius},
+Proposition \texttt{prop:rank}, the value $2^{H(T;x)/W(x)}$ is a lower bound
+on asymptotic rank over $k$, and $N2^{H(T;x)/W(x)}$ is a lower bound on rank
+and border rank of $T^{\oplus N}$. Over infinite fields, the fixed-placement
+sublevel sets are Zariski closed in the nonzero locus (Input Z of
+\cite{circumradius}).
+\end{enumerate}
+All tensor results below are relative to these inputs. The optimization
+question is distinct from determining actual worst-case asymptotic rank.
+
+\section{The equal-width decomposition theorem}\label{sec:decomp}
+\begin{theorem}[Three-cluster decomposition]\label{thm:decomp}
+Let $x\in(\R^2)^r$ have $W(x)>0$. There are finitely many tuples
+$y^{(1)},\ldots,y^{(L)}\in(\R^2)^r$ and probabilities $\lambda_j$ such that
+\[
+ x=\sum_{j=1}^L\lambda_j y^{(j)},\qquad
+ W(y^{(j)})=W(x),\qquad
+ 2\le \#\{y_i^{(j)}:1\le i\le r\}\le3.
+\]
+In particular every jointly convex function $J$ on labeled planar
+placements satisfies
+\begin{equation}\label{eq:convex}
+ J(x)\le\sum_j\lambda_jJ(y^{(j)}).
+\end{equation}
+The same decomposition works for every $J$; no invariance under relabeling
+is required. One can choose $L\le2r+1$.
+\end{theorem}
+\begin{proof}
+If the hull is a nondegenerate segment, express each interior point as a
+convex combination of its endpoints, keeping a representative of each
+endpoint fixed. The product of the coordinatewise probabilities expresses
+$x$ as a convex combination of endpoint-valued tuples of the same width.
+If the hull is a polygon, let its distinct vertices in cyclic order be
+$v_1,\ldots,v_s$, with $v_{s+1}=v_1$. Each hull vertex occurs among the
+labeled points. Express every nonvertex coordinate as a convex combination
+of the vertices, keeping all vertex coordinates fixed. Taking products of
+these probabilities reduces the problem to tuples $z$ in which all labels
+are assigned to vertices, with every vertex occupied and the original
+hull unchanged.
+
+Fix one such assignment. Write the polygon edges as
+$v_{i+1}-v_i=\ell_i u_i$ with $\ell_i>0$ and $\norm{u_i}=1$, and put
+$P=\sum_i\ell_i=2W(x)$. Consider the bounded polytope
+\[
+ Q=\{t\in\R_{\ge0}^s:\ \sum_i t_i u_i=0,\ \sum_i t_i=P\}.
+\]
+It contains $\ell=(\ell_i)$. Every vertex $t$ of $Q$ has at most three
+positive coordinates. Indeed if more than three were positive, the
+corresponding columns $(u_i,1)\in\R^3$ would be linearly dependent. A small
+perturbation in both directions of a nonzero dependence would preserve all
+constraints, contradicting extremality. There is no vertex with exactly
+one positive coordinate because no $u_i$ is zero. Express $\ell$ as a
+convex combination of vertices of $Q$.
+
+For each such vertex $t$, set $v_1(t)=v_1$ and
+$v_j(t)=v_1+\sum_{i<j}t_i u_i$. The path closes and has length $P$.
+All but two or three increments vanish, so at most three distinct vertices
+occur. The width of their hull is $P/2$: with two increments the path is a
+segment traversed twice, and with three it is a closed triangle (including
+a collinear triangle, whose length is twice its diameter). Attach each
+label to $v_j(t)$ according to the fixed assignment. Every vertex is
+represented, so the resulting tuple has width $P/2$ exactly. Because each
+$v_j(t)$ is affine in $t$, averaging over the vertices of $Q$ recovers $z$.
+Averaging also over the initial assignments recovers $x$. Finally,
+Carath\'eodory's theorem in $\R^{2r}$ reduces the number of tuples in this
+finite convex combination to at most $2r+1$. Jensen's inequality yields
+\eqref{eq:convex}.
+\end{proof}
+
+\begin{remark}[Why the argument is specific to a plane]
+The linear edge constraints have just three rows, including normalization.
+In higher dimensions a closed walk with a given length need not have mean
+width equal to half its length. A direct replacement of three by $D+1$ in
+the proof is therefore invalid. Section~\ref{sec:minkowski} gives a
+higher-dimensional statement under a different hypothesis.
+\end{remark}
+
+\section{Exact planar exponents for every format}
+Let $\mathcal P_3$ denote the ordered partitions $(A,B,C)$ of $[r]$ into
+three labeled blocks, with empty blocks allowed. Write $w(A)=\sum_{i\in A}w_i$.
+\begin{theorem}[Weighted three-cluster law]\label{thm:weighted}
+For every positive weight profile,
+\begin{equation}\label{eq:main}
+\boxed{\E_2(w)=\max_{(A,B,C)\in\mathcal P_3}G(w(A),w(B),w(C)).}
+\end{equation}
+The maximum is attained, allowing coincident sites. If distinct sites are
+required, the same value is the supremum. The equality is geometric and
+unconditional, using the three-party extremal law \eqref{eq:G}.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:decomp} to the convex function $\FW_w$. Each resulting
+tuple has exactly the original width and its median cost is that of its
+nonempty cluster sites with weights $w(A),w(B),w(C)$. Formula \eqref{eq:G}
+bounds its ratio by the right side of \eqref{eq:main}. Conversely any
+partition can be placed at an extremizing triangle or segment from the
+three-party law; if only one block is nonempty its zero value is irrelevant
+because $r\ge2$ and the weights are positive. This attains the maximum.
+A sufficiently small perturbation of coincident sites makes all sites
+distinct, and continuity of $\FW_w$ and $W$ preserves the limiting ratio.
+\end{proof}
+
+\begin{corollary}[Parity formula]\label{cor:parity}
+For $m\ge1$,
+\begin{equation}\label{eq:parity}
+\boxed{\E_2(1^{2m})=m,\qquad
+\E_2(1^{2m+1})=\frac{2m^2}{\sqrt{4m^2-1}}.}
+\end{equation}
+Here $1^r$ denotes the length-$r$ all-ones vector. The odd-order value is
+$m+1/(8m)+3/(128m^3)+O(m^{-5})$.
+\end{corollary}
+\begin{proof}
+We first give a useful upper bound for arbitrary $D$. Let $S=\sum_iw_i$,
+$B=\max_A\min(w(A),S-w(A))$, and $\mu=B(S-B)$. Choosing a random site $x_j$
+with probabilities $w_j/S$ as center gives
+\[
+\FW_w(x)\le S^{-1}\sum_{i,j}w_iw_j\norm{x_i-x_j}
+ \le \frac{2\mu}{S}W(x).\tag{*}\label{eq:cutupper}
+\]
+For the second inequality, use $\norm{v}=\sqrt{\pi/2}\mathbb E|\ip{g}{v}|$.
+For each $g$, the sum over unordered pairs of weighted projected distances
+is the integral over thresholds of $w(A)(S-w(A))$, at most $\mu$ times
+the projected range. The normalization gives
+$W(x)=\sqrt{\pi/2}\mathbb E(\max_i\ip{g}{x_i}-\min_i\ip{g}{x_i})$.
+This is also Proposition \texttt{prop:orders}(b) of \cite{circumradius}.
+For $2m$ equal weights, $B=m$, and a balanced segment attains $m$.
+
+For odd order put $S=2m+1$. By Theorem~\ref{thm:weighted}, we need only
+consider integer triples $a\le b\le c$ summing to $S$. If $c\ge m+1$,
+\eqref{eq:G} gives $G=S-c\le m$. If $c\le m$ but the weight triangle is
+not acute, the value is at most $c\le m$. Otherwise $S/3\le c\le m$,
+$a+b=S-c$, and $G=c/\sin\theta$, where $\theta$ is the largest angle
+(opposite $c$). The cosine rule gives
+\[
+\cos\theta=\frac{(S-c)^2-c^2}{2ab}-1>0.
+\]
+Keeping $c$ fixed, increase $b$ to $c$ and decrease $a$ to $S-2c$.
+The product $ab$ decreases, so $\cos\theta$ increases. The triangle remains
+nondegenerate since $c<S/2$, and it remains acute since its largest angle
+has positive cosine. Thus $G$ does not decrease. For the resulting weights,
+\[
+ G(S-2c,c,c)=\frac{2c^2}{\sqrt{S(4c-S)}}.
+\]
+Its logarithmic derivative is $2/c-2/(4c-S)\ge0$ for $c\ge S/3$.
+The maximum occurs at $c=m$, with triple $(1,m,m)$, giving
+\eqref{eq:parity}. The expansion is the binomial series.
+\end{proof}
+
+\paragraph{Explicit optimal geometry.}
+For odd order let $A_0=\sqrt{4m^2-1}$. Place $m$ labels at $(-1,0)$, $m$
+at $(1,0)$, and one at $(0,t)$ where
+$t=2A_0/(A_0^2-1)$. The median $p=(0,1/A_0)$ lies below the top vertex,
+and the three weighted unit forces sum to zero, so it is a minimizer.
+Its cost is $A_0+t$, and the half-perimeter is $1+\sqrt{1+t^2}$.
+The ratio equals $(A_0^2+1)/(2A_0)=2m^2/A_0$. This verifies attainability
+without relying on the equality characterization of the three-party law.
+
+\section{Consequences for tensor rank}\label{sec:tensor}
+Fix the convex homogeneous Euclidean price system from input (I1) on
+$\R^2$. For a nonzero $r$-tensor $T$, define its planar witness strength
+\[
+ L_2(T)=\sup_{W(x)>0}\frac{H(T;x)}{W(x)}.
+\]
+When $\mathcal P$ is a partition of the parties, $T_{\mathcal P}$ is the
+regrouped tensor. For $q=2,3$ write $L_2(T_{\mathcal P})$ for the same
+quantity on the grouped parties, using the same compatible price system.
+\begin{theorem}[Ternary sufficiency for arbitrary tensors]\label{thm:tensor}
+For every field and nonzero tensor, under (I1),
+\begin{equation}\label{eq:ternary}
+ L_2(T)=\max_{2\le|\mathcal P|\le3}L_2(T_{\mathcal P})
+ \le \max_{2\le|\mathcal P|\le3}\log_2\ar(T_{\mathcal P}).
+\end{equation}
+Moreover for any finite family of nonzero tensors $T_j$ on the same
+labeled parties and any planar $x$ of positive width, its vector of
+normalized log prices is componentwise dominated by a convex combination
+of vectors from at most three-site placements, with common coefficients
+for the whole family. Thus any coordinatewise nondecreasing convex
+objective in these log prices also has a supremum over at most three-site
+placements.
+\end{theorem}
+\begin{proof}
+Use the equal-width decomposition in Theorem~\ref{thm:decomp} and convexity
+of $H(T;\cdot)$ from (I1). Divide Jensen's inequality by the common width.
+Each tuple in the decomposition groups the parties into two or three
+blocks, and by compatibility its price equals the price of the grouped
+tensor. Hence the supremum for $T$ is bounded by the maximum of the
+suprema for the grouped tensors. The reverse inequality holds because
+any placement of grouped indices is an allowed placement of the original
+indices. By (I4) the normalized log price of each regrouping is bounded by
+its log asymptotic rank. The same geometric decomposition applies to all
+$T_j$, proving vector dominance; monotonicity and Jensen's inequality
+for the objective yield the last assertion.
+\end{proof}
+The conclusion is about \emph{maximal rank witnesses}, not equality of all
+prices at a fixed placement or completeness of planar spectral tests for
+conversion. In particular differences of log prices need not be convex;
+no such conclusion about arbitrary conversion rates is implied.
+
+\begin{theorem}[Exact universal planar exponent]\label{thm:format}
+Let $w_i>0$ be real and put $d_i(n)=\lfloor n^{w_i}\rfloor$. Under
+(I1)--(I4), for every field $k$,
+\begin{equation}\label{eq:limit}
+ \lim_{n\to\infty}\ \sup_{0\ne T\in\bigotimes_i k^{d_i(n)}}
+ \frac{L_2(T)}{\log_2 n}=\E_2(w).
+\end{equation}
+For every $\epsilon>0$ there is a single planar placement $x$ (depending on
+$w,\epsilon$, not on $n$) such that for all sufficiently large $n$ some such
+$T$ has
+\[
+\ar(T)\ge 2^{H(T;x)/W(x)}\ge n^{\E_2(w)-\epsilon}.
+\]
+The last witness also lower-bounds rank and border rank of $T^{\oplus N}$
+after multiplication by $N$. Over an infinite field such tensors are
+Zariski generic for each sufficiently large $n$.
+\end{theorem}
+\begin{proof}
+The star upper bound (I2) gives $H(T;x)/W(x)\le\E_2(w)\log_2 n$.
+For the reverse bound fix an optimal $x$ from Theorem~\ref{thm:weighted}.
+Choose rational $v_i\le w_i$, all positive, with
+$\sum_i(w_i-v_i)<\epsilon/3$. For any profile $a,b$ and fixed $x$,
+\begin{equation}\label{eq:lip}
+ |\FW_a(x)-\FW_b(x)|\le W(x)\sum_i|a_i-b_i|,
+\end{equation}
+because both minima may be taken in the hull of diameter at most $W(x)$.
+Let $v_i=u_i/q$ with integer $u_i,q>0$ and set
+$h=\lfloor (\log_2 n)/q\rfloor$. Then $2^{hu_i}\le d_i(n)$ and
+$hq/\log_2 n\to1$. By \eqref{eq:generic}, for all large $h$ there are
+nonzero tensors with normalized log prices per $h$ arbitrarily close to
+$\FW_u(x)/W(x)$. Pad each leg by zeros to dimension $d_i(n)$; local linear
+maps in both directions ensure no change in price. Scaling the weights
+and using \eqref{eq:lip} gives a witness at least
+$n^{\E_2(w)-\epsilon/2}$ for large $n$ (choose the approximation tolerance
+smaller if necessary). This proves \eqref{eq:limit} and the asserted weaker
+threshold. The rank claims follow from (I4); its Zariski closure statement
+makes the sublevel set at $n^{\E_2(w)-\epsilon}$ proper, proving genericity
+outside that closed set.
+\end{proof}
+
+\paragraph{What this establishes for equal leg dimensions.}
+For $r=2m+1$ each bipartition has smaller block at most $m$, so no
+flattening rank exceeds $n^m$. The catalog already established existence
+of tensors with exponent $\gamma_m=2m^2/\sqrt{4m^2-1}$ using the grouping
+$(m,m,1)$. The new result is the matching \emph{upper bound on every planar
+Euclidean price witness} for every tensor of this format. It proves that
+no more complicated planar placement can improve that exponent. In even
+order the balanced flattening is already optimal, even for arbitrary
+Euclidean dimensions by \eqref{eq:cutupper}.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Order & Flattening exponent & Exact planar exponent & Old all-dimensional upper\\
+\midrule
+3 & 1 & 1.154701 & 1.333333\\
+5 & 2 & 2.065591 & 2.400000\\
+7 & 3 & 3.042555 & 3.428571\\
+9 & 4 & 4.031621 & 4.444444\\
+11 & 5 & 5.025189 & 5.454545\\
+31 & 15 & 15.008340 & 15.483871\\
+\bottomrule
+\end{tabular}
+\end{center}
+The old upper column is $2m(m+1)/(2m+1)$, not an upper bound on actual
+asymptotic rank. The planar uncertainty gap is now zero; an
+all-dimensional gap remains.
+
+\section{Higher-dimensional Minkowski-decomposable hulls}\label{sec:minkowski}
+The equal-width polygon proof also suggests a different decomposition
+that works in any Hilbert space, but only for special hulls.
+\begin{theorem}[Minkowski summand principle]\label{thm:minkowski}
+Suppose a labeled placement $x$ of positive width has hull, up to a common
+translation, $K_x=K_1+\cdots+K_s$, where each $K_j$ is a nonempty polytope
+with at most $b$ vertices ($b\ge2$). If $J$ is a nonnegative, translation
+invariant, convex, positively homogeneous placement functional, then
+\begin{equation}\label{eq:minkowski}
+ \frac{J(x)}{W(x)}\le
+ \sup_{y:\,2\le|\{y_i\}|\le b}\frac{J(y)}{W(y)}.
+\end{equation}
+In particular the same bound holds for $\FW_w$ and for convex Euclidean
+tensor prices in any ambient dimension. All supremum placements on the
+right can be taken in the original ambient space.
+\end{theorem}
+\begin{proof}
+Translate away the common offset. For each label choose a decomposition
+$x_i=\sum_j x_{ij}$ with $x_{ij}\in K_j$. Write $x^{(j)}=(x_{ij})_i$.
+Convexity and homogeneity imply subadditivity, hence
+$J(x)\le\sum_j J(x^{(j)})$. For each summand express its tuple as a convex
+combination of vertex-valued tuples (independent choices for each label).
+Each has at most $b$ sites and width at most $W(K_j)$. If it occupies only
+one site, its value is zero by translation invariance and homogeneity.
+Otherwise it is bounded by $W(K_j)$ times the supremum in
+\eqref{eq:minkowski}. Averaging and summing bounds $J(x)$ by that supremum
+times $\sum_jW(K_j)=W(K_x)$ by Minkowski additivity. Divide by $W(x)$.
+\end{proof}
+\begin{corollary}[Zonotope obstruction]\label{cor:zono}
+Let $K_x$ be a zonotope, i.e. a Minkowski sum of line segments, in any real
+Hilbert space. Then
+\[
+ \frac{\FW_w(x)}{W(x)}\le B(w):=\max_A\min(w(A),w(A^c)).
+\]
+Under (I1), for any tensor placed on such a hull,
+\[
+ 2^{H(T;x)/W(x)}\le \max_{\varnothing\ne A\subsetneq[r]}
+       \operatorname{rank}(\operatorname{Flat}_{A|A^c}T).
+\]
+Both bounds are optimal over the class (choose a two-site placement).
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:minkowski} with $b=2$. For two sites a weighted
+median is at the heavier site, so the cost divided by width is the
+smaller cluster weight. For tensors, the grouped object is a matrix,
+and every nonzero matrix of rank $q$ is locally equivalent to the
+$q$-dimensional identity wire. Its price is $W(y)\log_2 q$ by (I1).
+Optimizing over the bipartitions gives the bound, with equality at a
+maximal-rank cut placed at two distinct sites.
+\end{proof}
+\begin{corollary}[Triangle-decomposable hull obstruction]
+If $K_x$ is a Minkowski sum of segments and triangles, possibly in
+mutually different planes, then $\FW_w(x)/W(x)\le\E_2(w)$, and the
+normalized tensor price is bounded by the best normalized planar price
+of the two- and three-party regroupings (with the same compatible system
+restricted to planes in the Hilbert space). In particular it is at most
+$\max_{2\le|\mathcal P|\le3}\log_2\ar(T_{\mathcal P})$.
+\end{corollary}
+\begin{proof}
+Use $b=3$ in Theorem~\ref{thm:minkowski}. At most three sites always lie in
+a plane, and their median can be taken in that plane. Apply
+Theorem~\ref{thm:weighted} for the first assertion and spectral
+monotonicity for the second. In the distance-invariant system (I1), all
+such planes have identical prices on congruent placements.
+\end{proof}
+For example, a high-dimensional cube, parallelepiped, or sum of planar
+polygons with centrally symmetric hulls cannot improve a flattening-rank
+witness by convex Euclidean placement alone. The restriction is on the
+hull of the occupied points, not on the tensor. It does not prohibit using
+cubical placements to compare two tensors: those comparisons generally
+involve differences of convex prices. For odd order, any counterexample
+to the proposed unrestricted circumradius optimum must have a hull that
+is not a Minkowski sum of triangles and segments. This includes the
+possibility of higher-dimensional indecomposable polytopes, which the
+argument does not control.
+
+\section{Algorithmic consequences for weighted formats}
+\begin{theorem}[Exact dynamic programming and complexity]\label{thm:dp}
+For positive integer weights $w_i$ of sum $S$, the squared exponent
+$\E_2(w)^2$ is rational and can be computed in $O(rS^2)$ arithmetic
+operations using $O(S^2)$ states for its value, or $O(rS^2)$ states with
+backtracking for an optimal partition. Deciding whether $\E_2(w)=S/2$ is
+NP-complete for binary-encoded positive integer weights.
+\end{theorem}
+\begin{proof}
+Use ordered triples of block sums, storing only the first two. Start at
+$(0,0)$; for each weight $w_i$ replace each reachable pair $(a,b)$ by
+$(a+w_i,b)$, $(a,b+w_i)$ and $(a,b)$. At the end the third weight is
+$S-a-b$. This enumerates exactly the feasible block sums. There are at most
+$(S+1)^2$ pairs per layer. In the acute case Heron's identity gives
+\[
+ G(a,b,c)^2=\frac{4a^2b^2c^2}{(a+b+c)(-a+b+c)(a-b+c)(a+b-c)};
+\]
+otherwise the square is an integer. Exact rational comparisons select the
+largest according to \eqref{eq:main}. Integers used in evaluating and
+comparing these expressions have $O(\log S)$ bits; memory bounds count
+states, with standard bit overhead for indices. The sample code retains
+whole assignments for simplicity, rather than implementing minimal-space
+backtracking.
+
+By \eqref{eq:cutupper}, $\E_2(w)\le2B(S-B)/S\le S/2$, with strict inequality
+if $B<S/2$. Conversely if a subset of weight $S/2$ exists, a balanced
+segment gives equality. This is exactly PARTITION; a balanced subset
+certifies a yes instance in polynomial time. This establishes NP-completeness
+(and the above DP is pseudopolynomial).
+\end{proof}
+\begin{theorem}[FPTAS]\label{thm:fptas}
+For positive rational weights and $0<\epsilon<1$, one can compute a
+partition whose value is at least $(1-\epsilon)\E_2(w)$ in
+$O(r^3\epsilon^{-2})$ arithmetic operations on polynomial-bit rational
+numbers. The squared value can be returned exactly for that partition.
+\end{theorem}
+\begin{proof}
+Let $M=\max_iw_i$, $S=\sum_iw_i$. If $M\ge S/2$, then a two-cluster
+partition with the heaviest weight opposite all others has value $S-M$;
+choosing the heaviest site as center for any placement bounds the cost by
+$(S-M)\operatorname{diam}(K_x)\le(S-M)W(x)$. So this case is solved exactly.
+If $M<S/2$, a subset of weight between $S/3$ and $2S/3$ exists: use one
+weight in this interval if possible, otherwise greedily add weights less
+than $S/3$ until crossing $S/3$. Consequently $\E_2(w)\ge S/3$.
+Set $\delta=\epsilon S/(3r)$, $u_i=\lfloor w_i/\delta\rfloor$ and
+$v_i=\delta u_i$. The nonnegative integer weights $u_i$ have sum at most
+$3r/\epsilon$. Zero weights cause no problem: they can be placed at an
+existing site and do not change the optimal ratio for the positive
+weights (the same DP includes them). Formula \eqref{eq:lip} and
+monotonicity in weights imply
+\[
+ \E_2(w)\ge \E_2(v)\ge\E_2(w)-r\delta\ge(1-\epsilon)\E_2(w).
+\]
+Run the DP on $u$ and recover its optimal partition. The original block
+sums are coordinatewise at least the rounded sums. The value of $G$ is
+nondecreasing in each weight, since it is the supremum of weighted median
+ratios. Hence evaluating the recovered partition with original weights
+returns at least $\E_2(v)$ and at most $\E_2(w)$. The state bound yields
+the claimed running time. All floors and comparisons use rational
+arithmetic with bit lengths polynomial in the input length and
+$\log(1/\epsilon)$ (for rational accuracy parameter).
+\end{proof}
+
+\section{Scope, checks, and further research}
+\paragraph{Novelty and source audit.}
+Both the top-level ProveIt index and its \texttt{web} subdirectory were
+inspected via GitHub, including the OpenAI theorem index and entry 379.1,
+and the full source of the circumradius-law package. The latter explicitly
+asks whether the odd-order three-cluster value is optimal in Euclidean
+placements; it reports only numerical searches for planar placements.
+The new proofs here settle that planar subproblem, extend it to arbitrary
+weighted profiles and simultaneous convex objectives, and establish the
+Minkowski-hull obstructions. The planar polygon reduction is a classical
+style of convex-geometric argument; no claim is made of priority for the
+underlying geometry or of resolving the unrestricted question. A targeted
+literature search did not establish whether the exact planar
+Fermat--Weber ratio is already known independently of the tensor context.
+No claim about a new matrix multiplication exponent, an explicit family
+of high-rank tensors, or a full characterization of the tensor spectrum
+is made. The imported 2026 results have been taken as hypotheses, not
+independently certified. No formal proof-assistant verification is claimed.
+
+\paragraph{Reproducible checks.}
+The accompanying \texttt{verify.py} uses Python's rational arithmetic to
+check the DP against exhaustive enumeration on 140 seeded weight
+profiles, the exact parity formula through order 31, the cut, balance and
+FPTAS guarantees on these profiles, an exact labeled pentagon decomposition
+certificate, and the explicit odd-order extremizing coordinates for
+$m\le100$ (floating arithmetic only for the coordinate check). The
+recorded output is in \texttt{verification\_output.txt}. These are checks
+of finite arithmetic consequences, not substitutes for the geometric
+proofs or tests of the spectral-point axioms.
+
+\paragraph{Further research.}
+\begin{enumerate}
+\item Prove or refute $\E_D(1^{2m+1})=2m^2/\sqrt{4m^2-1}$ for $D\ge3$.
+By the hull obstruction a counterexample must have a non-triangle-
+ decomposable hull. The first unresolved nontrivial odd order is five.
+\item Seek a quantitative gap for genuinely high-dimensional configurations,
+perhaps through Gaussian width duality, the structure of indecomposable
+polytopes, or an analysis of extremizing balanced vector forces. The
+universal cut bound is still $2m(m+1)/(2m+1)$.
+\item Classify equality cases in Theorem~\ref{thm:weighted} beyond
+existence of an optimal three-cluster tuple, and study near-extremizers
+when sites must be separated.
+\item Study whether non-Euclidean spectral spaces or higher-dimensional
+indecomposable placements certify larger format exponents, and whether
+explicit tensors realize any of the existential generic witnesses.
+\item Determine the best simultaneous witness for signed (conversion)
+objectives. The convexity proof for nonnegative monotone objectives
+cannot be applied to a difference of log prices.
+\end{enumerate}
+
+\begin{thebibliography}{9}\small
+\bibitem{circumradius} ProveIt, \emph{The circumradius law: Universal lower
+bounds for the asymptotic rank of tensors in every rectangular format and
+every odd order}, 2 December 2026. Source blob
+\texttt{223aba2f746aef99f0d0ab2d8c41d0b7de795c0b}.\newline
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/circumradius_law_2026-12-02/paper.tex}{Full LaTeX source in ProveIt.}
+\bibitem{euclid} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum
+of tensors}, 24 November 2026. Source commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\newline
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Original preprint directory};
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md}{ProveIt entry 379.1} (blob \texttt{f6a58c284d1bd7de5a938ce2659547c8286bfc15}).
+\bibitem{webcat} ProveIt, \emph{Theorem collection},
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{main catalog};
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog};
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/README.md}{OpenAI index}. Inspected 3 December 2026.
+\end{thebibliography}
+\end{document}

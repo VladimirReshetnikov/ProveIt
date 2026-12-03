@@ -1,0 +1,249 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor,hyperref}
+\usepackage[margin=1in]{geometry}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Per}{\operatorname{Per}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\setlength{\emergencystretch}{2em}
+\title{Exact Determinant Hardness at Maximal Incomplete Independence\\[4pt]\large Parity masking, exponentially invisible correlations, and a representation-sensitive boundary}
+\author{Research note for the ProveIt theorem collection}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A recent ProveIt theorem establishes superpolynomial exact complexity of expected determinants of nearly identity diagonal matrices with fixed rank-one updates and $N^{1-o(1)}$-wise independent signs. We strengthen its independence parameter to $N-1$, the largest possible before the determinant expectation identity becomes automatic. A linear-size, logarithmic-depth sampling circuit produces $N$ fair signs whose every proper marginal is exactly uniform and whose joint law has full support and total variation distance at most $2^{-N-1}$ from independence. Only one fixed rank-one update is needed per coordinate. Its expected determinant is an affine rescaling of a weighted permanent. Conditional on the sparse-support circuit lower bound in OpenAI family 379.3, exact rational arithmetic requires $\exp(\Omega((\log N)^2/(\log\log N)^2))$ operations. Independently, exact dyadic evaluation, even on a fixed subcubic graph for each input size, admits a single-call reduction from the binary permanent. Relative accuracy $2^{-5N-3}$ suffices for this reduction, although the constant answer $1$ is already relatively accurate to $2^{-3N}$ for our fixed spectral deviation. The improvement changes the representation of the sign law: a succinct sampler replaces a product of parity blocks with explicit biases. We prove that the latter representation is polynomial-time tractable whenever independence is a fixed positive fraction of dimension. Thus the maximal-independence hardness is both sharp and representation-sensitive.
+\end{abstract}
+
+\section{Results and scope}
+The package \emph{Exact determinant expectations under nearly maximal limited independence} \cite{old} constructs diagonal $N\times N$ matrices using independent blocks of correlated signs. With a subcubic bipartite graph of side size $n$ and block length $r$, it has $N=rn$ and $k=r-1$; its determinant expectation is a matching polynomial. Even when $k=N^{1-o(1)}$, the independence fraction is approximately $1/n$. Its sharpness example at $k=N-1$ establishes failure of the independence identity, but that example uses a directly supplied single parity bias and is easy to evaluate. The present note makes exact evaluation hard at that endpoint using a different, explicit sampler representation.
+
+Let $G=(L,R,E)$ be a finite simple bipartite graph, $|L|=|R|=n$, $m=|E|$, and let
+\[
+ P_G(p)=\sum_{Q\text{ perfect matching of }G}\prod_{e\in Q}p_e,
+ \qquad p\in[0,1]^E.
+\]
+We use an output dimension $N\ge\max\{2,m\}$, a fixed $0<\alpha<1$, and a dilution integer $t\ge 1$. All complexity claims count the description of a sampler, not a table of its exponentially many output probabilities. A biased coin of parameter $p$ means an independent Bernoulli random variable with probability $p$ of one. For the arithmetic theorem this is the symbolic input parameter; for the dyadic bit theorem every coin can be implemented using fair bits. The exact expectation, not a Monte Carlo estimate, is the computational target.
+
+\begin{theorem}[Maximal incomplete independence]\label{thm:main}
+For every $G,N,\alpha,t$ as above there is a sampler for a vector $Z\in\{-1,1\}^N$ such that, for the diagonal matrix
+\[
+ M=(1-\alpha)I_N+\alpha\sum_{i=1}^N(1+Z_i)E_{ii}
+   =I_N+\alpha\diag(Z),
+\]
+where $E_{ii}$ is the coordinate matrix, the following hold:
+\begin{enumerate}
+\item All $N$ signs are fair and every proper subset is jointly independent. Every proper marginal is independent of $G$ and $p$. The law has full support, $\E M=I_N$, and $(1-\alpha)I_N\preceq M\preceq(1+\alpha)I_N$ for every outcome.
+\item The full distribution is
+\begin{equation}\label{eq:law}
+ \Prb(Z=z)=2^{-N}\left(1+\beta(p)\prod_{i=1}^N z_i\right),\qquad
+ \beta(p)=2^{-t-m}P_G(p).
+\end{equation}
+In particular $0\le\beta\le 2^{-t}$, and the total variation distance from the independent uniform law is $\beta/2\le 2^{-t-1}$.
+\item Every proper principal minor has expectation one. The full expected determinant is exactly
+\begin{equation}\label{eq:main}
+ F_G(p)=\E\det M=1+\alpha^N2^{-t-m}P_G(p).
+\end{equation}
+Consequently the constant answer $1$ has relative error at most $\alpha^N2^{-t}$, uniformly in the input.
+\item If $G$ has maximum degree three and no isolated vertices, the sampler uses $O(N+m+t)$ elementary gates and independent coins, with bounded fan-in Boolean depth $O(\log(N+m+t))$. It uses $m$ independent $p_e$-biased coins and $N+m+t$ independent fair bits. For $p_e\in\{0,1/2\}$ it uses at most $N+2m+t$ fair bits and no biased-coin oracle. The graph and the arithmetic update directions can remain fixed while the input parameters change.
+\end{enumerate}
+\end{theorem}
+
+The case $t=N$, $\alpha=1/4$ gives exponentially small total variation and relative approximation error at most $2^{-3N}$. The exact hardness consequences follow in Sections~\ref{sec:arith} and \ref{sec:bit}. All proofs apart from the imported circuit premise are unconditional.
+
+\section{A universal parity-masking transfer}
+\begin{lemma}[Characterization at the endpoint]\label{lem:char}
+For $N\ge2$, a law on $\{-1,1\}^N$ has all proper marginals uniform if and only if it is of the form
+\[
+ \mu_\beta(z)=2^{-N}(1+\beta\chi(z)),\quad
+ \chi(z)=\prod_{i=1}^N z_i,\quad -1\le\beta\le 1.
+\]
+The parameter $\beta=\E\chi(Z)$ is its only possibly nonzero nonconstant squarefree moment. Full support is equivalent to $|\beta|<1$.
+\end{lemma}
+\begin{proof}
+The characters $\chi_S(z)=\prod_{i\in S}z_i$, $S\subseteq[N]$, form an orthogonal basis for real functions on the cube under its uniform law. The Fourier coefficient of the density $2^N\mu(z)$ at $S$ equals $\E_\mu\chi_S$. All proper nonempty coefficients vanish if all proper marginals are uniform, and the empty coefficient is one. Fourier inversion gives the claimed form. Conversely, summing over any missing coordinate cancels the parity term. Nonnegativity and full support follow by considering both parity classes.
+\end{proof}
+
+\begin{lemma}[Sampler compiler]\label{lem:compiler}
+Suppose a Boolean verifier $V$ on independent random bits (possibly of varying biases) accepts with probability $a$. Given $N\ge2$ and $t\ge1$, append $N-1$ independent fair signs $U_1,\ldots,U_{N-1}$, $t$ independent fair bits, and a fair sign $R$, all independent of the verifier randomness. Let $D$ be the event that the $t$ dilution bits are all one. Put
+\[
+ B=\begin{cases}1 & V=1\text{ and }D,\\ R &\text{otherwise},\end{cases}
+ \qquad Z_i=U_i\ (i<N),\qquad
+ Z_N=B\prod_{i<N}U_i.
+\]
+Then $Z$ has law $\mu_{2^{-t}a}$ of Lemma~\ref{lem:char}. The overhead is $O(N+t)$ bounded-fan-in Boolean gates and $O(\log(N+t))$ depth beyond the verifier, using $N+t$ extra fair bits. The sampler never computes the number $a$.
+\end{lemma}
+\begin{proof}
+The sign $B$ is independent of the masks $U$, and $\E B=\Prb(V=1,D)=2^{-t}a$ by the independent fallback sign. For fixed $z$, the first $N-1$ masks are prescribed and the required value of $B$ is $\chi(z)$. Thus
+\[
+ \Prb(Z=z)=2^{-(N-1)}\Prb(B=\chi(z))
+ =2^{-N}(1+2^{-t}a\chi(z)).
+\]
+The gate counts follow by balanced AND and XOR trees and a constant-size multiplexer. All computations concern sampled bits only.
+\end{proof}
+
+This is a transfer of exact acceptance probabilities of efficient verifiers, not a claim that sampling a single vector solves a counting problem. In particular, a polynomial-time sampler need not come with an efficiently computable parity bias. That distinction is essential for the improvement.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use $m$ independent fair selector bits $X_e$ to choose a uniformly random edge subset $Q=\{e:X_e=1\}$. Independently draw $m$ Bernoulli bits $Y_e$ with success probabilities $p_e$. Accept exactly when $Q$ is a perfect matching and $Y_e=1$ for every $e\in Q$. Conditioning on the selected subset gives
+\[
+ a=\Prb(V=1)=2^{-m}\sum_{Q\text{ perfect}}\prod_{e\in Q}p_e
+ =2^{-m}P_G(p).
+\]
+The value lies in $[0,1]$ because it is a probability. In a subcubic graph, perfect matching verification is one constant-size exactly-one test per vertex, followed by a balanced conjunction. The thinning condition is $\bigwedge_e(\neg X_e\lor Y_e)$. With no isolated vertices the number of vertices is at most $2m$, so this is a linear-size verifier of logarithmic depth. If isolated vertices exist, reject immediately; the other conclusions still hold. When $p_e$ is either zero or $1/2$, draw a fair bit for every edge and replace it by zero when $p_e=0$.
+
+Apply Lemma~\ref{lem:compiler}. Formula \eqref{eq:law}, the marginals, and the support claim follow immediately. The distance to uniform is
+\[
+ \tfrac12\sum_z |2^{-N}\beta\chi(z)|=\beta/2.
+\]
+Each matrix coordinate equals $1\pm\alpha$, hence all the claimed spectral and mean properties hold. Expanding the product of the diagonal entries,
+\[
+ \E\det M=\sum_{S\subseteq[N]}\alpha^{|S|}\E\chi_S(Z)
+ =1+\alpha^N\beta.
+\]
+The analogous expansion for a proper principal minor contains no full parity term and equals one. Since $F_G\ge1$, the relative error of $1$ is at most $F_G-1\le\alpha^N2^{-t}$. The sampler counts are the verifier counts plus the overhead in Lemma~\ref{lem:compiler}.
+\end{proof}
+
+\begin{corollary}[Universal acceptance probability embedding]\label{cor:univ}
+For any polynomial-size Boolean verifier with independent input coins, $N$-dimensional diagonal rank-one determinant expectation under maximal incomplete independence encodes its acceptance probability by the affine identity $\E\det M=1+\alpha^N2^{-t}a$. The sampling overhead beyond the verifier is linear in $N+t$. This holds even when the verifier has no connection to matchings.
+\end{corollary}
+\begin{proof}
+Apply Lemmas~\ref{lem:char} and \ref{lem:compiler}, and expand the determinant as above.
+\end{proof}
+
+\section{Conditional arithmetic complexity}\label{sec:arith}
+\paragraph{Imported premise (H).} Theorem \texttt{thm:main} and Corollary \texttt{cor:sparse-support} of the OpenAI manuscript \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, recorded as web catalog family 379.3 \cite{openai}, assert in particular the following over $\R$. For each sufficiently large $n$ there is a bipartite graph $G_n$ with $n$ vertices per side and degree at most three, whose edge-variable perfect matching polynomial has degree-$n$ component border circuit size at least
+\begin{equation}\label{eq:h}
+ \exp\!\left(c\frac{(\log n)^2}{(\log\log n)^2}\right)
+\end{equation}
+for some absolute $c>0$. In this model the homogeneous degree-$n$ part of a division-free circuit's output is the object being approximated in the Zariski closure; other degrees are unrestricted. We accept (H) as instructed and do not independently verify its proof. The lower bound applies a fortiori to exact division-free circuits.
+
+\begin{theorem}[Sharp-independence arithmetic lower bound]\label{thm:arith}
+Assume (H). For every sufficiently large $N$ there is a fixed subcubic graph $G$ with $\Theta(N)$ edges and a sampler as in Theorem~\ref{thm:main}, with $t=N$ and $\alpha=1/4$, whose expectation $F_G(p)$ cannot be computed on any nonempty open box in $(0,1)^E$ by an exact division-free or rational arithmetic circuit of size less than
+\[
+ \exp\!\left(\Omega\left(\frac{(\log N)^2}{(\log\log N)^2}\right)\right).
+\]
+Circuits may use arbitrary real constants. The bound holds even though all proper marginals and all proper principal-minor expectations are fixed and the complete output law is within $2^{-N-1}$ of independent signs in total variation.
+\end{theorem}
+\begin{proof}
+Choose $n=\lfloor N/3\rfloor$ and $G_n$ from (H). Its edge count $m\le3n\le N$, and $m\ge n$ since the hard polynomial is nonzero. There are no isolated vertices for the same reason. Thus the sampler has $O(N)$ gate size and $O(\log N)$ depth, with $m=\Theta(N)$ parameters. By \eqref{eq:main}, $P_G$ is obtained from $F_G$ using a subtraction and multiplication by the nonzero real constant $(\alpha^N2^{-t-m})^{-1}$. A division-free circuit agreeing with $F_G$ on an open box agrees as a polynomial, so its size plus two is at least \eqref{eq:h}.
+
+For rational circuits, let a circuit of size $s$ compute $P_G$ on the box (absorbing the two extra gates). Choose a point $a$ in the box where all denominators at division gates are nonzero. For a circuit that is only defined generically, such a point also exists because a finite union of proper algebraic zero sets has empty interior. Translate its input to $a+Tx$, with $T$ formal, and simulate it modulo $T^{n+1}$. Each input is linear in $T$; each addition and multiplication on coefficient arrays requires $O((n+1)^2)$ arithmetic gates. At a division, a denominator $v(T)$ has constant term $v_0\ne0$. Compute its reciprocal coefficients using
+\[
+ w_0=v_0^{-1},\qquad w_j=-v_0^{-1}\sum_{i=1}^j v_iw_{j-i}\quad(1\le j\le n).
+\]
+The inverses of constant terms may be inserted as fixed real constants. Multiplication by the numerator finishes the division simulation without variable divisions. The coefficient of $T^n$ of $P_G(a+Tx)$ equals $P_G(x)$ because the latter is homogeneous of degree $n$. This gives a division-free circuit of size $O((s+m+1)(n+1)^2)$; applying (H) proves the claimed asymptotic bound for $s$ as $\log n=\log N+O(1)$. The probability and marginal bounds are those of Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Unconditional bit complexity}\label{sec:bit}
+We now avoid the nonuniform graph family in (H). The input is an $h\times h$ binary matrix $A$. We construct a fixed subcubic bipartite graph depending only on $h$; input bits choose which edge parameters vanish. We use the classical \#P-completeness of the binary permanent \cite{valiant}.
+
+\begin{lemma}[Fixed degree-three host]\label{lem:host}
+For $h\ge1$, there is a simple bipartite graph $H_h$ with side size $b=2h^2-h$, edge count $m=5h^2-4h$, and maximum degree three. Its edges divide into internal edges and $h^2$ marked external edges indexed by $(i,j)\in[h]^2$. Giving each internal edge weight $1/2$ and each marked edge weight $A_{ij}/2$ yields
+\begin{equation}\label{eq:host}
+ P_{H_h}(p)=2^{-b}\Per(A).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Start from the fixed complete bipartite graph $K_{h,h}$. Replace every vertex by an alternating path with $h$ ports on the original vertex's side and $h-1$ separators on the opposite side. Consecutive ports are connected via a single separator, so the path has $2h-1$ vertices and $2(h-1)$ internal edges. Assign one port to each original incident edge, then join the corresponding ports across the two gadgets. Every port has at most two internal neighbors and one external neighbor; every separator has degree two. Both sides have $h^2+h(h-1)=b$ vertices. The number of edges is $2h\cdot2(h-1)+h^2=m$.
+
+In any perfect matching, all $h-1$ separators of a gadget must be matched internally to distinct ports. Exactly one port must therefore be matched externally. For any choice of this port, deleting it leaves two even paths, each with a unique perfect matching (successively match its endpoint to its only neighbor). Thus perfect matchings of $H_h$ correspond bijectively to perfect matchings of $K_{h,h}$, preserving the chosen external edges. A surviving nonzero-weight matching uses exactly $b$ edges, each of weight $1/2$, so its contribution is $2^{-b}$. This gives \eqref{eq:host}.
+\end{proof}
+
+\begin{theorem}[Single-query exact and high-precision hardness]\label{thm:bit}
+Fix $\alpha=1/4$, set $N=\max\{2,m\}$ and $t=N$, and use $H_h$ from Lemma~\ref{lem:host}. The sampler uses at most $4N$ fair bits and $O(N)$ gates of logarithmic depth. All its varying parameters are from $\{0,1/2\}$. On these instances
+\begin{equation}\label{eq:bit}
+ F(A)=1+2^{-(3N+m+b)}\Per(A).
+\end{equation}
+Hence one exact rational-value query determines $\Per(A)$ by polynomial-time integer postprocessing. Even a single approximation of relative error at most $2^{-5N-3}$ suffices. Exact expectation is \#P-hard under polynomial-time reductions, and the reduction from the binary permanent is a single-call metric reduction. A scaled-integer version belongs to \#P and is \#P-complete under the usual polynomial-time counting reductions.
+\end{theorem}
+\begin{proof}
+The gate and coin counts are those in Theorem~\ref{thm:main}, because $m\le N$, $t=N$ and the degree is at most three. The only input-specific sampler operations are the choices of whether to zero a fair thinning bit. Combine \eqref{eq:main} and \eqref{eq:host}; $\alpha^N=2^{-2N}$ and the dilution is $2^{-N}$, giving \eqref{eq:bit}. Since $b\le m\le N$, the gap $\Delta=2^{-(3N+m+b)}$ is at least $2^{-5N}$. For an approximation $\widehat F$ with the stated relative error, $F<2$ gives
+\[
+ |\widehat F-F|\le 2^{-5N-2}<\Delta/2.
+\]
+Round $(\widehat F-1)/\Delta$ to the nearest integer. All constants have $O(N)$ bits and the recovered integer has polynomial bit length. Construction and postprocessing are polynomial-time, and the expectation is queried once.
+
+For the membership assertion, consider the same class of polynomial-size samplers with a supplied uniform seed of $s=\operatorname{poly}(N)$ bits and $\alpha=1/4$. For a seed $u$ the determinant equals $4^{-N}D(u)$ where $D(u)=\prod_i(4+Z_i(u))$ is a positive integer at most $5^N$. The integer $2^s4^N\E\det M=\sum_u D(u)$ is a \#P function: guess $u$ and an additional $3N$-bit nonnegative integer $j$, accept iff $j<D(u)$. The product and comparison take polynomial time, and $5^N<2^{3N}$. The scale is explicit and invertible in polynomial time, so the preceding reduction applies to the scaled-integer target as well.
+\end{proof}
+
+\begin{remark}
+The bit-hardness theorem does not depend on (H). It does not establish that deterministic or randomized approximate evaluation at ordinary constant precision is hard. On the contrary, the estimate $1$ has exponentially small relative error. Nor does the sampling circuit compute the probability of its own acceptance event. It checks one proposed matching, which is inexpensive.
+\end{remark}
+
+\section{Why the sampler representation matters}
+The independence parameter is optimal, but the improvement must not be interpreted as a lower bound in the original independent-block representation. We prove a tractability boundary for that representation.
+
+\begin{theorem}[Fixed-fraction independence is easy for explicit parity blocks]\label{thm:block}
+Suppose a diagonal matrix has entries
+\[
+ M_{ii}=d_i+\sum_{a\in A_i} c_a Z_a,
+\]
+where $A_i$ are disjoint sets of sign labels, $d_i,c_a$ are given field elements (or rationals), and signs are partitioned into $B$ mutually independent blocks. Each block $j$ has length $r_j$ and explicit parity bias $\beta_j$: all its nonempty proper squarefree moments vanish and the full moment is $\beta_j$. Assume all active nonzero-bias blocks have $r_j\ge k+1$ (as necessarily holds under $k$-wise independence). Let $d=\lfloor N/(k+1)\rfloor$. Then $\E\det M$ is computable with
+\[
+ O\!\left(\operatorname{poly}(N+\textstyle\sum_i|A_i|)\sum_{\ell=0}^{\min(d,B)}\binom{B}{\ell}\right)
+\]
+field operations. For rational data it is polynomial bit-time whenever $k\ge cN$ for a fixed $c>0$. If $2(k+1)>N$, the answer is affine in the explicit parity biases.
+\end{theorem}
+\begin{proof}
+Expand $\prod_i M_{ii}$. Each term selects at most one sign per coordinate. Independence between blocks and vanishing of proper moments imply that any nonconstant surviving term selects a union of complete nonzero-bias blocks. A block that contains two sign labels attached to the same coordinate can never be selected; discard it. The surviving block sets must have pairwise disjoint coordinate supports. Each selected block contributes its bias times the product of its attached coefficients; unselected coordinates contribute $d_i$. Thus a selected collection $J$ with disjoint supports contributes exactly
+\[
+ \left(\prod_{j\in J}\beta_j\prod_{a\text{ in block }j}c_a\right)
+ \prod_{i\text{ outside selected supports}} d_i.
+\]
+The empty collection gives $\prod_i d_i$. No division by $d_i$ is needed. Each selected block uses at least $k+1$ coordinates, so $|J|\le d$. Enumerate these collections, rejecting overlaps, and add the displayed weights. This proves the operation count. For fixed $c>0$, $d$ is bounded independently of $N$; a polynomial number of rational products and sums has polynomial bit complexity using a common denominator obtained from the product of all input denominators (each input coefficient and bias occurs at most once per term). If $2(k+1)>N$, at most one block contributes and the dependence on the biases is affine.
+\end{proof}
+
+In particular, the independent-block method of \cite{old}, with explicit biases and $k/N$ bounded below, cannot prove the desired superpolynomial lower bound in its own arithmetic representation, since Theorem~\ref{thm:block} supplies a polynomial algorithm. At $k=N-1$, the explicit single parity bias of Lemma~\ref{lem:char} also gives a trivial two-term formula. Our sampler provides that bias implicitly, as an acceptance probability, without evaluating it. This is precisely the new source of hardness.
+
+\section{Endpoint optimality and approximation}
+\begin{proposition}[Sharp universal independence threshold]\label{prop:sharp}
+Let $A,U_1,\ldots,U_q$ be fixed real $N\times N$ matrices with $\operatorname{rank}(U_i)\le1$. If $X_i$ are integrable and $N$-wise independent (all subsets of size at most $N$), then
+\[
+ \E\det(A+\textstyle\sum_i X_iU_i)
+ =\det(A+\textstyle\sum_i (\E X_i)U_i).
+\]
+In the one-sign-per-coordinate model $M=I+\alpha\diag(Z)$, $N-1$-wise independence permits exactly $\E\det M=1+\alpha^N\beta$ for $\beta\in[-1,1]$. The absolute deviation bound $\alpha^N$ is best possible.
+\end{proposition}
+\begin{proof}
+The determinant polynomial in the $X_i$ has total degree at most $N$. It is affine in each single variable: two columns selected from a rank-one direction are linearly dependent. Thus every monomial is squarefree and involves at most $N$ variables. Independence factors each integrable product expectation. This gives the identity. For signs, Lemma~\ref{lem:char} and the determinant expansion give the stated interval and show equality at the pure even or odd parity law ($\beta=\pm1$). With full support the endpoints are approached but not attained.
+\end{proof}
+
+For arbitrary signs at this endpoint, the universal relative error of answering one is at most $\alpha^N/(1-\alpha^N)$, using positivity of the denominator. With the diluted positive-bias construction, $\alpha=1/4$ and $t=N$, the sharper relative error $2^{-3N}$ holds. Theorem~\ref{thm:bit} gives hardness at $2^{-5N-3}$. The constants in this precision window are not claimed optimal. However, the relevant number of precision bits is linear in dimension, and hardness occurs at that same scale as the guaranteed trivial approximation.
+
+\begin{center}
+\begin{tabular}{@{}p{.39\linewidth}p{.25\linewidth}p{.26\linewidth}@{}}
+\toprule
+Property & Explicit parity blocks in \cite{old} & Present sampler \\\midrule
+Independence in hard family & $k=r-1$, $N=rn$ & $k=N-1$ \\
+Updates per coordinate & Three & One \\
+Support & Full for interior biases & Full for all inputs \\
+Proper marginals & Fixed up to order $k$ & All fixed \\
+Expectation & Matching polynomial & Affine permanent \\
+Fixed positive independence fraction & Polynomial-time by Thm.~\ref{thm:block} & Hard under (H) \\
+Exact bit hardness & Prior one-query construction & One query, fixed degree-three host \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Verification, provenance and limitations}
+The accompanying \texttt{verify.py} exhaustively enumerates uniform seeds for small samplers; checks all proper marginals, full support, exact parity densities, expected determinants and total variation using rational arithmetic; checks the fixed-host matching bijection on all binary matrices of orders one, two and three; and tests rational weighted instances. The tests are finite regression checks, not a substitute for the general proofs. The imported circuit premise is not checked by the code.
+
+The repository's main README and the \texttt{web} README and theoretical-computer-science index were inspected, including the Boolean incidence-algebra and rank-two determinant candidates before selecting the limited-independence result. The exact source files and blob identifiers are listed in \texttt{SOURCES.md}. No repository files were changed. Priority relative to all outside literature or all concurrent repository packages is not established. The mathematical novelty asserted here is the strengthening relative to the specified package, together with the explicit representation boundary; parity masking and the classical permanent reductions themselves are elementary and not claimed as new techniques. No Lean proof or independent peer review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{old} ProveIt research package, \emph{Exact determinant expectations under nearly maximal limited independence}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/limited_independence_determinants}{Package}; paper blob \texttt{796aa820c6e814c10f813d260ad3e69939a3627c}.
+\bibitem{openai} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, November 24, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.3-circuit-lower-bounds-for-hamiltonian.md}{Web catalog 379.3}, Theorem \texttt{thm:main} and Corollary \texttt{cor:sparse-support}. Accepted premise for the conditional arithmetic lower bound.
+\bibitem{valiant} L. G. Valiant, The complexity of computing the permanent, \emph{Theoretical Computer Science} 8 (1979), 189--201. \href{https://doi.org/10.1016/0304-3975(79)90044-6}{doi:10.1016/0304-3975(79)90044-6}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,250 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,xcolor,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={The Affine-Defect Law for Matrix Functions on Fixed Spectral Orbits},pdfauthor={Research note},pdfsubject={Exact arithmetic complexity of spectral functions}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\orb}{\mathcal O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Id}{I}
+\title{\bfseries The Affine-Defect Law for Matrix Functions on Fixed Spectral Orbits\\[.45em]\large Sharp arithmetic exponents, a two-branch cancellation gadget, and a square-root threshold}
+\author{Research note}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Knowing the entire spectrum of a symmetric matrix makes the trace and determinant of any prescribed spectral function trivial, but does not in general make its dense matrix value easy to compute. We prove that, for a subpolynomial number of distinct known eigenvalues, the exact arithmetic exponent of a spectral function is determined by its \emph{affine defect}: the minimum rank of the difference from an affine function of the input matrix. If this rank is $n^{r+o(1)}$, the exponent equals the rectangular matrix multiplication exponent $\omega(1,1,r)$. The result holds for exact Las Vegas real arithmetic on the whole orbit, and for deterministic rational arithmetic locally, or on a dense open subset. The lower bound holds on every nonempty relatively open part of the orbit, even for bounded-arity twice continuously differentiable scalar gates and comparisons. The proof cancels the mixed second jet of the input by combining two orthogonal rotation paths while preserving the mixed jet of the output; the latter contains an arbitrary rectangular matrix product. The upper bound sketches a low-rank polynomial correction and reconstructs it with an exact, certified rank test. Using the exact rectangular exponent in the ProveIt web catalog as an assumed theorem, the exponent is $2$ for $r\le1/2$ and $1+r+1/(4r)$ otherwise. In particular, matrix inversion, squaring, and square roots can retain the full exponent $9/4$ on a known three-point positive spectrum arbitrarily close to $1$. No independent validation of the imported theorem or claim of first-publication priority is made.
+\end{abstract}
+
+\section{Problem, models, and main result}
+For each dimension $n$, fix distinct real numbers $\lambda_0,\ldots,\lambda_{k-1}$ with positive integer multiplicities $m_0,\ldots,m_{k-1}$ summing to $n$. Let
+\[
+ D=\operatorname{diag}(\lambda_0 I_{m_0},\ldots,\lambda_{k-1}I_{m_{k-1}}),\qquad
+ \orb_D=\{QDQ^T:Q\in O(n)\}.
+\]
+Fix arbitrary real numbers $f_i$ and write $F=\operatorname{diag}(f_i I_{m_i})$. The required map is $f(QDQ^T)=QFQ^T$. This is well defined: every matrix commuting with $D$ preserves its distinct eigenspaces and commutes with $F$. The complete eigenvalue, multiplicity and function-value tables are supplied or fixed; eigenvectors are not. Inputs are the entries of $A\in\orb_D$, not an eigenbasis. The output is the explicitly materialized dense matrix $f(A)$. Scalar $f$ need not be smooth as a function of its scalar argument: interpolation on the finite spectrum gives a polynomial of degree at most $k-1$.
+
+Define the orbit-invariant integer
+\begin{equation}\label{eq:defect}
+ d=\min_{a,b\in\R}\rank(f(A)-aA-bI)
+   =\min_{a,b\in\R}\sum_{i:f_i\ne a\lambda_i+b}m_i.
+\end{equation}
+Equivalently, $n-d$ is the maximum total multiplicity of points $(\lambda_i,f_i)$ lying on a nonvertical straight line. For $k=1$ or $2$, necessarily $d=0$. We allow tables and eigenvalue gaps to depend arbitrarily on $n$, but assume $k=n^{o(1)}$ (in particular any fixed $k$). Let
+\[
+ r=\limsup_{n\to\infty}\frac{\log\max(1,d)}{\log n}\in[0,1].
+\]
+
+\paragraph{Models.} We count unit-cost exact real scalar arithmetic $+,-,\times,/$, comparisons, index operations, reads and explicit output writes. Constants and exact real registers may have arbitrary magnitudes. Index operations act on discrete counters and fixed or comparison-selected addresses; floor, bit extraction from real registers, or arbitrary scalar-to-address conversion are not permitted. We allow nonuniform constants for lower bounds. A deterministic local algorithm may be specialized to an open chart; a dense-open algorithm may fail on a proper exceptional subset of the orbit. A Las Vegas algorithm uses discrete random bits, is correct whenever it terminates, and has finite expected cost uniformly over promised inputs. We also prove lower bounds in a more powerful scalar model: every gate is a $C^2$ function of at most a fixed number $b_*$ of real registers, defined on an open set containing its arguments; comparisons may branch. This is not a model with unbounded-arity or vector primitives. Smooth-gate lower bounds allow arbitrary constants and arbitrary such functions per gate. No numerical stability or bit complexity is implicit in these models.
+
+\paragraph{Imported result.} Let $\omega(u,v,w)$ be the formal division-free arithmetic exponent for multiplication of $\lceil n^u\rceil\times\lceil n^v\rceil$ and $\lceil n^v\rceil\times\lceil n^w\rceil$ matrices over $\R$. We accept the exact formula from OpenAI families 107 and 379 in the ProveIt \texttt{web} catalog \cite{catalog,exact,comparator}:
+\begin{equation}\label{eq:omega}
+ \W(u,v,w)=x+y+\frac{\big[(x+y)z-xy\big]_+^2}{4xyz},
+\end{equation}
+where $x\ge y\ge z$ are the sorted nonnegative weights and the correction is zero if $z=0$. We use this only to evaluate the exponent numerically; the reductions below give an equivalence with the usual rectangular exponent independently of the formula. An exponent $e$ means cost $O_\eps(n^{e+\eps})$ for every fixed $\eps>0$, and no uniform bound $O(n^{e-\eps})$ for any $\eps>0$.
+
+\begin{theorem}[Affine-defect law]\label{thm:main}
+For the families above, the optimal worst-case expected Las Vegas arithmetic exponent on the whole orbit is $\omega(1,1,r)$. The same exponent is optimal for deterministic arithmetic on a dense relatively open subset (one per $n$), or locally in the sense that every point has a relatively open neighborhood with a deterministic arithmetic circuit attaining the upper exponent, while no nonempty relatively open domain at each $n$ admits a smaller exponent. The lower bounds hold even for bounded-arity $C^2$ scalar gates with comparisons and, in the randomized case, discrete random bits and worst-case expected cost. Under \eqref{eq:omega}, this exponent is
+\begin{equation}\label{eq:curve}
+ E(r)=\begin{cases}
+ 2,&0\le r\le\tfrac12,\\[2pt]
+ 1+r+\dfrac{1}{4r},&\tfrac12<r\le1.
+ \end{cases}
+\end{equation}
+The upper bound does not assert a deterministic worst-case real-arithmetic algorithm on the entire orbit at the same exponent.
+\end{theorem}
+
+The sharp threshold at $\sqrt n$ is about rank of the non-affine part, not rank of $A$. Even a positive-definite full-rank input with three known eigenvalues can be maximally hard for dense exact evaluation. Conversely, many highly nontrivial functions are computable at the dense input/output exponent if their non-affinity is confined to at most $n^{1/2+o(1)}$ dimensions.
+
+\section{The weighted collinearity parameter}
+Reindex so that $m_0=\max_i m_i$, and, when $k\ge2$, $m_1=\max_{i\ne0}m_i$. For $i\ne0$ put $s_i=(f_i-f_0)/(\lambda_i-\lambda_0)$. Let $\ell(x)=f_0+s_1(x-\lambda_0)$. Define $q=\max\{m_i:i\ne0,\ s_i\ne s_1\}$, with maximum of the empty set zero, and $R=\sum_{i\ne0:s_i\ne s_1}m_i$. For $k=1$ put $q=R=0$ and use the constant affine function. If $q>0$, choose an index $j$ attaining it.
+\begin{lemma}[Defect and two incompatible slopes]\label{lem:defect}
+If $q=0$, the function is affine on the spectrum and $d=0$. Otherwise
+\begin{equation}\label{eq:compare}
+ q\le d\le R\le(k-2)q,\qquad m_0\ge n/k,\qquad m_1\ge q.
+\end{equation}
+In particular for $k=n^{o(1)}$ the exponents of $\max(1,d)$, $\max(1,R)$ and $\max(1,q)$ agree.
+\end{lemma}
+\begin{proof}
+Any affine line missing $(\lambda_0,f_0)$ has residual weight at least $m_0\ge q$. A line containing that point has one slope, so it misses at least one of indices $1,j$ with distinct slopes, of weight at least $q$. Thus $d\ge q$. The selected line $\ell$ leaves precisely residual weight $R$; at most $k-2$ points are off it, each of weight at most $q$. The other claims follow from the choice of indices and $\sum m_i=n$. When all slopes coincide, $\ell$ interpolates all values.
+\end{proof}
+This argument avoids assuming that a line through the largest two multiplicity points is exactly optimal. It is exponent-optimal even when many smaller eigenspaces favor a different line. The entire construction works with a weighted point set, not with any analytic assumption on the scalar function.
+
+\section{A mixed jet with invisible input curvature}
+The next lemma is the new lower-bound mechanism. Let $q>0$ and choose $j$ as above. Use $a=\lambda_0$, $b=\lambda_1$, $c=\lambda_j$ and $g=f_0$, $h=f_1$, $l=f_j$. Put $p=\lfloor m_0/2\rfloor$; assume $p\ge1$. Split part of the $a$-eigenspace into orthogonal $p$-dimensional spaces $U,V$. Choose $q$-dimensional subspaces $B,C$ in the $b,c$-eigenspaces, respectively. All remaining coordinates will stay fixed. In the order $U,B,C,V$ choose arbitrary independent matrices $X\in\R^{p\times q}$, $Y\in\R^{q\times p}$ and define two skew-symmetric matrices $K,L$ by their only nonzero upper blocks
+\[
+ K_{UB}=K_{UC}=X,\qquad L_{BV}=Y,\qquad L_{CV}=\gamma Y,\qquad
+ \gamma=-\frac{a-b}{a-c}.
+\]
+Lower blocks are the negatives of transposes. Use the real-analytic orthogonal family $Q(s,t)=\exp(sK+tL)$, with $s,t$ scalar parameters. The exponential is a proof device, not an algorithmic gate. Define $A(s,t)=Q(s,t)DQ(s,t)^T$ and $H(s,t)=Q(s,t)FQ(s,t)^T=f(A(s,t))$.
+\begin{lemma}[Cancellation gadget]\label{lem:jet}
+The first jets $A_s(0,0),A_t(0,0)$ are linear in $X,Y$, respectively, and
+\begin{equation}\label{eq:jet}
+ A_{st}(0,0)=0,\qquad H_{st}(0,0)_{UV}=\eta XY,
+ \quad \eta=(g-h)+\gamma(g-l)\ne0.
+\end{equation}
+All blocks of $H_{st}$ other than $UV,VU$ vanish. At any point $A_*=Q_*DQ_*^T$ the conjugated curve has the same vanishing input jet and its output jet gives $\eta XY$ after a fixed linear output map.
+\end{lemma}
+\begin{proof}
+For any diagonal block matrix $T$, conjugation yields first derivatives $[K,T]$ and $[L,T]$ and mixed derivative
+\begin{equation}\label{eq:comm}
+ \tfrac12\big([K,[L,T]]+[L,[K,T]]\big)
+ =\tfrac12(KL+LK)T+\tfrac12 T(KL+LK)-KTL-LTK.
+\end{equation}
+The only length-two paths using one $K$-edge and one $L$-edge run from $U$ to $V$ or conversely, through $B$ or $C$. The $UV$ block for $T=D$ is $(a-b)XY+(a-c)\gamma XY$, which is zero by choice of $\gamma$. Symmetry gives the other block. Replacing $D$ by $F$ gives the asserted coefficient. Since $(g-h)/(a-b)=s_1$ and $(g-l)/(a-c)=s_j$, we have $\eta=(a-b)(s_1-s_j)\ne0$. Conjugating by the constant $Q_*$ preserves the first-jet linearity and the zero mixed derivative. The inverse conjugation and block extraction are linear in the output entries.
+\end{proof}
+
+\begin{remark}[Why two paths are needed]
+For one intermediate eigenspace the mixed input jet already contains the desired product. An oracle could then simply relay that product, invalidating a complexity transfer. Here the two contributions cancel in \emph{every input entry}, while their output coefficients fail to cancel precisely when the two slopes differ. No full product is ever supplied in a mixed input component. Splitting the largest eigenspace gives two large output dimensions even when the other eigenspaces are much smaller.
+\end{remark}
+
+\section{From a local algorithm to a bilinear tensor}
+For dimensions $(u,v,w)$ write $\mathcal R(u,v,w)$ for the ordinary tensor rank over $\R$ of the bilinear matrix multiplication map $\R^{u\times v}\times\R^{v\times w}\to\R^{u\times w}$. This is the least number of products of a linear form in the first input by a linear form in the second whose fixed linear combinations yield all entries. Linear transformations on inputs or outputs may be free in this rank measure. This does not assert that they are free in the arithmetic model.
+
+\begin{lemma}[Mixed-jet rank bound]\label{lem:rank}
+Suppose a fixed sequence of $S$ bounded-arity $C^2$ scalar gates computes the dense spectral function on a relatively open neighborhood of some $A_*\in\orb_D$. Then
+\begin{equation}\label{eq:ranklower}
+ \mathcal R(p,q,p)\le b_*^2 S
+\end{equation}
+when $q,p>0$. For ordinary field arithmetic one may take $b_*^2=4$ (and multiplication uses only two new bilinear products).
+\end{lemma}
+\begin{proof}
+At each scalar register retain its value at the base point, its first derivatives in $s$ and $t$, and its mixed derivative. All base values are constants; first derivatives are linear forms in the independent entries of $X$ or $Y$ by induction. For a gate $z=\phi(z_1,\dots,z_v)$ with $v\le b_*$,
+\[
+ z_{st}=\sum_i\phi_i\,(z_i)_{st}+\sum_{i,j}\phi_{ij}\,(z_i)_s(z_j)_t,
+\]
+where the derivatives of $\phi$ are evaluated at constant base values. Thus every gate contributes at most $b_*^2$ new products of one $X$-linear form by one $Y$-linear form. The input mixed derivatives are all zero by Lemma~\ref{lem:jet}; constants contribute nothing. Consequently the mixed outputs are fixed linear combinations of at most $b_*^2 S$ such products. Equality of the algorithm and the target holds on the small real curve for every $X,Y$, so their mixed derivatives agree. Apply the constant linear map undoing conjugation and divide by nonzero $\eta$ to obtain $XY$. This proves \eqref{eq:ranklower}. It is important that the inverse conjugation is used only in the tensor-rank argument, not counted as a cheap matrix multiplication.
+\end{proof}
+
+\begin{lemma}[Adaptive paths and random bits]\label{lem:paths}
+A deterministic algorithm with worst-case cost $S$ on a nonempty relatively open subset of $\orb_D$ has a fixed path of cost at most $S$ valid on some nonempty relatively open subdomain. A Las Vegas algorithm with discrete random bits and worst-case expected cost at most $S$ on that subset has such a path of cost at most $2S+1$. The conclusions hold in the smooth model above.
+\end{lemma}
+\begin{proof}
+For a fixed finite tape and path, gate-domain conditions are open and registers are continuous on the resulting open domain of definition. Strict comparisons impose open conditions; equality imposes closed conditions relative to that domain. Refine non-strict comparisons into equality and strict signs. The set realizing the refined path is therefore locally closed in the orbit (an intersection of a relatively open set with a relatively closed set). The same holds after restricting to the initial relatively open subset. Every locally closed set with empty relative interior is nowhere dense: if its closure had a nonempty open subset, the set, being open in its closure, would have nonempty interior there and hence in the orbit. The orbit is a compact smooth manifold, hence every open subset is a Baire space. The deterministic paths cover the domain and form a finite or countable family; one has nonempty interior. For the randomized case Markov's inequality, or simply the expected cost bound, supplies for every input a terminating finite tape of cost at most $2S+1$; correctness is guaranteed on terminating paths by the Las Vegas convention. There are countably many finite bit tapes and finite refined paths, so the same Baire argument applies. A fixed path gives a composition of smooth gates, valid on an open subdomain with a suitable base point. Index and branch decisions are fixed on that path. In a model with only rational operations this proof reduces to the usual generic-path argument; the topological formulation avoids assuming analytic smooth primitives.
+\end{proof}
+
+\paragraph{Finite-size consequence.} In every case the number of arithmetic or smooth gates on the selected path is at least $\mathcal R(p,q,p)/b_*^2$. For a global expected-time algorithm the worst-case expected cost is therefore at least $(\mathcal R(p,q,p)/b_*^2-1)/2$. All models also require $n^2$ explicit output writes. This lower bound is unconditional and remains true when the orbit is restricted to any open patch. It requires neither a generic input spectrum nor positivity nor a uniform eigenvalue gap.
+
+\section{An exact reconstruction algorithm}
+Let $P$ be the polynomial interpolating $(\lambda_i,f_i)$ of degree at most $k-1$. For example,
+\[
+ P(x)=\sum_i f_i\prod_{j\ne i}\frac{x-\lambda_j}{\lambda_i-\lambda_j}.
+\]
+The selected affine line $\ell$ from Section 2 yields a symmetric residual $S=P(A)-\ell(A)$ of known rank $R$. If $R=0$, return $\ell(A)$. Otherwise put $G(x)=P(x)-\ell(x)$ (allow a constant zero polynomial in the affine case). Coefficients can be formed with $O(k^3)$ scalar operations from the tables; all denominators are nonzero by hypothesis. Compute the following, never forming $S$ before reconstruction:
+\begin{enumerate}[nosep,label=\arabic*.]
+\item Choose an $n\times R$ test matrix $T$ with entries independently uniform on $\{1,\ldots,M\}$, for a power of two $M\ge2R$ of size $O(R)$.
+\item Form $Z=G(A)T$ by Horner iteration, using at most $k-1$ products of an $n\times n$ matrix and an $n\times R$ matrix and linear combinations with $T$.
+\item Form $B=T^TZ$. If $B$ is singular, repeat from step 1.
+\item Return $\ell(A)+ZB^{-1}Z^T$.
+\end{enumerate}
+\begin{lemma}[Certified exact sketch]\label{lem:sketch}
+For every real symmetric rank-$R$ matrix $S$, the procedure succeeds with probability at least $1/2$ per independent trial, and whenever $B$ is nonsingular, $S=ZB^{-1}Z^T$.
+\end{lemma}
+\begin{proof}
+Write $S=U\Lambda U^T$ with $U$ an $n\times R$ matrix with orthonormal columns and $\Lambda$ an invertible real diagonal matrix (possibly indefinite). Put $W=U^TT$. Then $B=W^T\Lambda W$; it is nonsingular iff $W$ is. The determinant of $U^TT$ is a nonzero polynomial of degree $R$ in the entries of $T$, since it takes value $1$ at $T=U$. The elementary polynomial grid bound gives probability at most $R/M$ of zero. To recall its proof, induct on the number of variables, expand in the last variable with nonzero leading coefficient, and use the univariate root bound conditional on the other variables; the sum of the two degree bounds is the total degree. When $W$ is invertible,
+\[
+ ZB^{-1}Z^T=U\Lambda W(W^T\Lambda W)^{-1}W^T\Lambda U^T=U\Lambda U^T=S.
+\]
+The test is exact, so a failed trial cannot yield a wrong answer. The expected trial count is at most two. This holds even if $S$ is indefinite, or the eigenvalues are extremely close.
+\end{proof}
+The operations in one trial have shapes $(n,n,R)$, $(R,n,R)$, $(n,R,R)$, $(n,R,n)$ and square order $R$. Singular tests and inversion of $B$ can be performed in $O_\eps(R^{\omega(1,1,1)+\eps})$ arithmetic operations. For completeness, use $B^TB$, which is positive semidefinite, and recursively split into leading and trailing half-size principal blocks: test the leading block for positive definiteness, and if invertible form the Schur complement; the original is positive definite iff both are. For a one-dimensional block use a positivity test. The inverse is obtained by the usual two-by-two block inverse formula. A failed leading test already implies singularity of the positive semidefinite full matrix. At a successful step the Schur complement is positive semidefinite, and all subproblems have at most half the previous size up to rounding. The recursion costs $O_\eps(R^{\omega(1,1,1)+\eps})$ by the geometric recurrence. For nonsingular $B$, $B^{-1}=(B^TB)^{-1}B^T$. This argument uses no unproved deterministic rank-revealing procedure for general real low-rank products.
+
+\begin{proposition}[Deterministic local and generic upper bounds]\label{prop:local}
+Every $A_*$ has a relatively open neighborhood on which one fixed coordinate-column test matrix $T$ works. A fixed such matrix (chosen for any one base point) succeeds on a dense relatively open subset of the whole orbit. Thus local and generic deterministic upper bounds use the same multiplications as the randomized algorithm.
+\end{proposition}
+\begin{proof}
+At $A_*$ select $R$ independent rows of $U$ and take the corresponding columns of the identity as $T$. Then $U^TT$ is nonsingular. The determinant of $T^TG(A)T$ is polynomial in the input entries, nonzero at $A_*$. It stays nonzero on a relative neighborhood. Moreover $\orb_D$ is connected and real analytic: $SO(n)$ acts transitively, since any orthogonal diagonalizer of negative determinant can be multiplied by a reflection commuting with $D$. For $n=1$ the orbit is a point. A real-analytic function nonzero somewhere on a connected analytic manifold cannot vanish on an open set, by the analytic identity theorem in local charts and continuation along paths. Therefore the fixed determinant is nonzero on a dense open subset. The deterministic construction need not discover $T$ from an arbitrary input at the claimed cost; the choice is a specialization of the circuit to its chart. For the generic algorithm one can pick $T$ corresponding to the off-line coordinates at the diagonal matrix $D$ in advance.
+\end{proof}
+
+\section{Matching exponents}
+We record the relation between finite rank and the formal arithmetic exponent to avoid an implicit uniformity assumption. If one bilinear tensor for dimensions $a,b,c$ has rank $L$, its tensor powers have dimensions $a^t,b^t,c^t$ and can be evaluated recursively using the same finite algorithm. For this fixed identity, the linear-map overhead per recursive node is a constant times the largest of the three pairwise products of dimensions at that node. Rank $L$ is at least $\max(ab,bc,ca)$ by flattening, so the recursion costs at most a constant times $t L^t$ (plus reads/writes). Padding arbitrary sizes to the next power of a fixed base gives admissible exponents with arbitrary slack. Conversely a division-free circuit for a bilinear map of size $C$ has rank at most $2C$, by the mixed-jet argument without conjugation. Thus the exponents defined by bilinear rank and formal circuits agree. These facts also show that, for any fixed integer $N>1$,
+\begin{equation}\label{eq:finite}
+ \mathcal R(a,b,c)\ge N^{\omega(\log_N a,\log_N b,\log_N c)}.
+\end{equation}
+Indeed a smaller rank, powered at fixed base $N$, would contradict the defining infimum; padding handles the ceiling convention. This includes dimensions equal to one. The exponent is invariant under permutation of its three weights (tensor transpose), monotone under increasing dimensions (padding), and continuous. To see continuity directly, increasing weights by $\delta_i\ge0$ costs at most $n^{\sum\delta_i+o(1)}$ overhead by splitting each dimension into blocks of the old size and summing partial outputs. The output summation is covered by the flattening bound. Thus changing weights by $\delta$ in each coordinate changes the exponent by at most $3\delta$. For real weights or variable shapes one may round up to a fixed rational grid and hardcode one sufficiently large bilinear identity per grid point. The recursion just described gives a uniform arithmetic algorithm for any fixed slack, without requiring an algorithm to discover optimal circuits at increasing sizes.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For the upper bound, $\max(1,R)\le n^{r+o(1)}$ by Lemma~\ref{lem:defect} and the definition of limsup (the inequality means for all fixed positive slack, eventually). The sketch uses $O(k)$ matrix products of dimensions bounded, up to transposes, by $(n,n,\max(1,R))$, since $R\le n$. The inversions and input/output handling are dominated by this exponent. The factor $k=n^{o(1)}$, polynomial interpolation, random bits, and the bounded expected number of trials do not change it. Proposition~\ref{prop:local} gives the deterministic variants. Affine cases cost $O(n^2)$, including output writes.
+
+For the lower bound, if $r=0$, output writes suffice since $\omega(1,1,0)=2$. Otherwise pass to an infinite subsequence with $q=n^{r+o(1)}>0$ and $m_0\ge n/k=n^{1-o(1)}$. Hence $p=n^{1-o(1)}$. Lemmas~\ref{lem:rank} and \ref{lem:paths}, followed by \eqref{eq:finite} and continuity, force cost at least $n^{\omega(1,1,r)-o(1)}$ along this subsequence, even on an arbitrary sequence of nonempty relative open subsets. This rules out a uniform improvement by any fixed positive exponent. The same argument applies to worst-case expected cost with discrete bits. The lower bound uses arbitrary constant linear maps only in the tensor-rank transfer, so its strength is not compromised by the actual cost of changing eigenbasis.
+
+Finally, under the imported formula \eqref{eq:omega}, for $0<r\le1$ we have $\W(1,1,r)=2+[2r-1]_+^2/(4r)$; at $r=0$ the correction is zero. This is \eqref{eq:curve}.
+\end{proof}
+
+\section{Consequences and examples}
+\begin{corollary}[Three-point spectrum]\label{cor:three}
+Suppose $A$ is symmetric with exactly three distinct known eigenvalues and multiplicities $m_0\ge m_1\ge m_2$. If the three function-value points are not collinear, then the optimal exponent is $E(r)$ for $r=\limsup\log m_2/\log n$. In particular if $m_2=\Theta(n)$ the exponent is $9/4$; if $m_2=O(n^{1/2+o(1)})$ it is $2$. If the points are collinear the exponent is $2$ regardless of multiplicity.
+\end{corollary}
+\begin{proof}
+In the noncollinear case any line contains at most two points and the line through the two largest multiplicities leaves exactly $m_2$. Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{corollary}[Inversion, powers and roots on known well-conditioned spectra]\label{cor:spd}
+Let the three eigenvalues be distinct positive numbers, possibly depending on $n$. For any fixed real $t\notin\{0,1\}$, the exact dense function $A^t$ has the exponent in Corollary~\ref{cor:three}, with the three scalar powers supplied as exact constants. This includes inverse, square, and positive-definite square root. The same conclusion holds for any spectral projector onto exactly one of the three eigenspaces. In particular one may take eigenvalues $1-\delta_n,1,1+\delta_n$ for any $0<\delta_n<1/2$, even $\delta_n\to0$ at an arbitrary rate, and three multiplicities of order $n$. Then the condition number tends to one if $\delta_n\to0$, while the exact exponent remains $9/4$.
+\end{corollary}
+\begin{proof}
+The scalar function $x^t$ is strictly convex or strictly concave on $(0,\infty)$ since its second derivative has constant nonzero sign. Three distinct points are therefore not collinear. For a projector, two points have value zero and the third has value one, so are not collinear. The norm and condition number assertions follow from the specified eigenvalues; the cancellation coefficient in Lemma~\ref{lem:jet} may be small but is nonzero for each $n$, which suffices in the exact model.
+\end{proof}
+
+\begin{corollary}[Strictly convex or concave functions on many eigenvalues]
+For $k\ge3$, if no three graph points are collinear (e.g. $f$ is strictly convex or strictly concave on the spectral interval), then $d=n-m_0-m_1$ with the multiplicities sorted. Under $k=n^{o(1)}$, the exponent depends only on the third-largest multiplicity: $r=\limsup\log m_2/\log n$.
+\end{corollary}
+\begin{proof}
+Any line contains at most two points and the two largest multiplicities are achievable. The sum of the remaining multiplicities is between $m_2$ and $(k-2)m_2$. Use Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Non-affine rank scale & Optimal exponent & Interpretation\\
+\midrule
+$n^{1/3}$ & $2$ & dense-output limited\\
+$n^{1/2}$ & $2$ & threshold\\
+$n^{2/3}$ & $49/24=2.04166\ldots$ & strictly superquadratic\\
+$n^{3/4}$ & $25/12=2.08333\ldots$ & intermediate\\
+$n^{9/10}$ & $98/45=2.17777\ldots$ & intermediate\\
+$\Theta(n)$ & $9/4$ & full square exponent\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The table uses the adopted numeric exponent. For comparison, a fixed polynomial spectral function can be evaluated by $O(k)$ dense products with exponent $9/4$ irrespective of the multiplicities. Our upper bound is strictly better for every fixed $r<1$. A straightforward column-by-column method for dense output does not capture the sharp rank transition either.
+
+\paragraph{Scope boundaries.} A single entry is a different problem. For example, with three eigenvalues its value is an affine combination of $I,A,A^2$ entries, and $(A^2)_{ij}$ is just one length-$n$ dot product. A scalar trace is completely specified by the table. The result is for \emph{dense} output. It does not apply to an oracle that supplies the eigenvectors: in that case the promise representation is different. Nor does it imply approximation hardness. For instance, on a spectrum tending to $1$ the constant approximation $I$ to $A^{-1}$ has error tending to zero in operator norm. Exact scalar constants, no numerical conditioning costs, and no bit-length restrictions are intentional. A rank-zero case and $n=1$ are included by the affine rule.
+
+\section{Relation to the source catalog and research status}
+The root catalog \cite{root} and \texttt{web} index \cite{webindex} were screened, including the OpenAI 107/379 families and the Hexagon complexity index. Three particularly relevant package lines are: the rank-adaptive recovery of a low-rank product \cite{lowrank}; the rank/exponent law for powering an input presented as a low-rank perturbation \cite{power}; and permanent hardness on fixed spectral orbits \cite{permanent}. The first inspires sketch recovery, but its deterministic integer specialization is not needed in the real Las Vegas construction. The second deals with a different input promise (factored low-rank perturbation and a variable exponent). The third motivates studying restricted spectral orbits but concerns permanent, not polynomial functional calculus. The rational trace-invariant classification \cite{trace} also differs: it concerns scalar traces on open spaces, whereas every trace of a single fixed-spectrum function is constant here. The key new argument is Lemma~\ref{lem:jet}, which realizes a hard product in the output's second mixed derivative while canceling the entire input mixed derivative within the orbit. It provides the lower bound that a low-rank sketch alone cannot give.
+
+A targeted external search located classical matrix-multiplication reductions for eigenvector problems, e.g. the appendix of the recent Jacobi paper \cite{jacobi}, and work on diagonalization in nearly matrix multiplication time \cite{shattering}. These are different problems: they compute eigenvectors or an approximate decomposition, rather than a dense polynomial function on a fully specified spectrum. Randomized rank sketches are classical; the exact certificate in Lemma~\ref{lem:sketch} is a simple use of a symmetric rank factorization. The contribution is their combination with the intrinsic affine defect and the mixed-jet lower bound, not a new general-purpose rank sketch. The source survey was selective and not a worldwide priority search. We have not located an identical exponent classification in the inspected material, but do not certify historical novelty or resolution of a named open conjecture. The numerical exponent follows from the assumed source theorem; the reductions and equivalence to the ordinary rectangular exponent do not require that theorem. The source's comparator statements contain placeholders, while the separately linked implementation has explicit proof terms; we did not build or audit that development. This manuscript is a human-readable proof, not Lean-checked or peer-reviewed.
+
+\section{Further research questions}
+\begin{enumerate}[nosep]
+\item Can the global real-arithmetic Las Vegas algorithm be derandomized at the same exponent, without numerator/denominator access, by exploiting a known symmetric polynomial rank? Deterministic local charts do not settle this.
+\item When $k$ grows polynomially rather than subpolynomially, the largest eigenspace may be smaller than $n^{1-o(1)}$ and the weighted collinearity parameter may lose a polynomial factor. Is there a different tensor gadget combining many eigenspaces to give a matching heterogeneous rank law?
+\item What is the exact exponent for a prescribed subset of output entries, or a thin block, rather than a full dense result? The three-eigenvalue single-entry example shows the dense theorem is not a direct answer.
+\item Can one classify analogous maps on fixed singular-value orbits, commuting tuples of symmetric matrices, or nonsymmetric similarity orbits? How does the rank-defect law change for general representations of a compact Lie group?
+\item Can the finite-dimensional jet lemma and exact rank certificate be formalized in Lean, independently of the imported matrix multiplication exponent? Their proofs use elementary block algebra and finite-dimensional calculus.
+\end{enumerate}
+
+\begin{thebibliography}{99}\small
+\bibitem{root} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/README.md}{Theorems: research package index}, accessed December 3, 2026, blob \texttt{2be7fed86049642565e6cf6de3edf3e0537fade4}.
+\bibitem{webindex} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/README.md}{Web theorem catalog}, and \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/README.md}{OpenAI family index}. Snapshot December 1, 2026.
+\bibitem{catalog} ProveIt, OpenAI family \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{107: Lean scope} and \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{379: Euclidean tensor geometry}, exact rectangular exponent entries.
+\bibitem{exact} OpenAI, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{ExactExponent.lean}, theorem \texttt{rectangular\_exponent}, commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. Assumed result.
+\bibitem{comparator} OpenAI, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{MatrixExponent.lean}, definitions of formal admissibility, \texttt{formalOmega}, and comparator statements, same commit.
+\bibitem{lowrank} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/low_rank_product_research}{The Exact Complexity of Low-Rank Matrix Products}, December 2, 2026.
+\bibitem{power} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/sharp_matrix_powering_laws}{Sharp Rank--Exponent Tradeoffs for Matrix Powering}, December 2, 2026.
+\bibitem{permanent} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/spectral_permanent_research}{Permanent Hardness on Fixed Spectral Orbits}, December 1, 2026.
+\bibitem{trace} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/trace_invariant_complexity}{The Sharp Complexity Classification of Rational Matrix Invariants}, December 2, 2026.
+\bibitem{jacobi} \emph{Minimizing the arithmetic and communication complexity of Jacobi's method for eigenvalues and singular values: part one---serial algorithms}, IMA Journal of Numerical Analysis, 2026, Appendix A, \href{https://doi.org/10.1093/imanum/drag104}{doi:10.1093/imanum/drag104}.
+\bibitem{shattering} J. Banks, J. Garza-Vargas, A. Kulkarni, and N. Srivastava, \emph{Pseudospectral Shattering, the Sign Function, and Diagonalization in Nearly Matrix Multiplication Time}, Foundations of Computational Mathematics 23 (2023), 1959--2047, \href{https://doi.org/10.1007/s10208-022-09577-5}{doi:10.1007/s10208-022-09577-5}.
+\end{thebibliography}
+\end{document}

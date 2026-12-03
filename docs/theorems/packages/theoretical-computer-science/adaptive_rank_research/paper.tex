@@ -1,0 +1,260 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{enumitem,fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{Adaptive rank-sensitive contraction}\rhead{2 December 2026}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}
+\newcommand{\rk}{\operatorname{rank}}\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ph}{\Phi}\newcommand{\dd}{\mathcal D}
+\title{Adaptive Rank-Sensitive Contraction\\[3pt]\large Growing alphabets, arbitrary precision in polynomial space,\\ and a barrier for eliminated-site marginals}
+\author{Research derivation from the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We strengthen the catalogued rank-sensitive exact partition-function theorem for explicit rational pair interactions. Let $s$ be the sum of ceiling logarithms of the interaction ranks in its reduced core, let $D$ be the maximum ceiling logarithm of the surviving domain sizes (at least one), and let $L$ be the binary input length. Assuming the catalogued integer clique-contraction theorem, exact evaluation takes
+\[
+ L^{O(1)}2^{O\left(s/\sqrt{\log(2+s/D)}\right)}.
+\]
+The estimate is uniform even when $D$ grows with $s$. In particular, every fixed $\delta>0$ allows the full $L^{O(1)}2^{O_\delta(s/\sqrt{\log(2+s)})}$ bound when $D=O(s^{1-\delta})$, without a maximum-degree restriction. An instance-sensitive refinement optimizes the clique level and conditions on whichever is cheaper, spins or incident rank labels. Using the catalogued precision-extension lemma for Boolean contraction, we also give arbitrary-precision exact evaluation in polynomial space with a reduced high-degree penalty; the penalty vanishes for $D=O(s^{9/10})$. Finally, we prove that one original-site marginal is \#P-hard even for strictly positive rank-two interactions, domain size at most eight, maximum degree three, $Z=1$, and a supplied elimination order with empty core. The last result explains why the cancellation-dependent rank bound cannot automatically be transferred to all original-site marginals. All new reductions are proved; the external contraction theorems are assumptions, not independently certified here.
+\end{abstract}
+\tableofcontents
+
+\section{Setting and main results}
+All logarithms are base two unless indicated otherwise. Put $\ph(t)=t/\sqrt{\log(2+t)}$. Let $G$ be an explicitly described loopless undirected multigraph, with a finite nonempty domain $[q_v]$ and unary $w_v\in\Q^{q_v}$ at each vertex, and a rational $q_u\times q_v$ matrix $A_e$ at each edge $e=uv$. Edge endpoint orders are fixed. The partition function is
+\begin{equation}\label{eq:Z}
+ Z=\sum_{x\in\prod_v[q_v]}\prod_v w_v(x_v)\prod_{e=uv} A_e(x_u,x_v).
+\end{equation}
+Let $L\ge2$ be the complete binary input length. All complexity bounds count bit operations, not arithmetic on unbounded integers at unit cost. Negative, zero and positive weights are all allowed.
+
+We use the polynomial-time integer core reduction of \cite{rank}: clear denominators, absorb rank-one matrices into their endpoint unaries, remove isolated sites and leaves, and suppress degree-two sites, with a scalar multiplier retained. Stop early if a zero factor proves $Z=0$. The resulting graph $G_*$ has minimum degree at least three and edge ranks $r_e\ge2$ (unless empty). Define
+\[
+ b_e=\lceil\log r_e\rceil,\quad s=\sum_{e\in E(G_*)} b_e,\quad
+ d_v=\sum_{e\ni v}b_e,\quad D_v=\lceil\log q_v\rceil,\quad D=\max(1,\max_v D_v).
+\]
+For an empty core set $s=0,D=1$. The core and its parameters depend on the chosen reduction order; use the same order when comparing with \cite{rank}. The original time bound in \cite{rank} is $L^{O(1)}2^{O(\ph(s)+B)}$ with $B=\sum_{d_v>\lceil s^{9/10}\rceil}\log q_v$, plus the option of $2^s$ enumeration. It gives the full $\ph(s)$ rate for bounded weighted degree, and certain large-domain cases. Its polynomial-space result directly controls dyadic residues, not general exact output at arbitrary precision.
+
+\begin{theorem}[Adaptive alphabet bound]\label{thm:main}
+Assume the integer clique-contraction premise in Section~\ref{sec:premises}. One uniform deterministic algorithm computes $Z$ in bit time
+\begin{equation}\label{eq:main}
+ \boxed{L^{O(1)}2^{O(s/\sqrt{\log(2+s/D)})}.}
+\end{equation}
+All hidden constants are independent of $L,s,D$, the graph and rational entry sizes. In particular, for each fixed $\delta>0$, on the class $D\le C_\delta s^{1-\delta}$, the exponent is $O_\delta(\ph(s))$ (with dependence also on $C_\delta$). More generally if $D=o(s)$, the exponential factor is $2^{o(s)}$. If $D\ge s$, direct enumeration takes polynomial time in $L$. No degree bound is required.
+\end{theorem}
+The proof yields a finer profile. Let $\mathcal K$ denote the allowed clique levels, let $s$ be sufficiently large, and define, for $K\in\mathcal K$ with $K\le s^{1/100}$,
+\begin{align}
+ \Delta_K&=\left\lfloor s/(100K^6)\right\rfloor,\\
+ C_K&=\sum_{v:d_v>\Delta_K}\min(D_v,d_v),\\
+ F_K&=s/\sqrt{\log K}+C_K.
+\end{align}
+\begin{theorem}[Instance-sensitive profile]\label{thm:profile}
+Under the same premise, the deterministic bit-time bound is
+\[
+ L^{O(1)}2^{O\left(\min\left\{s,\min_{K\in\mathcal K,\ K\le s^{1/100}} F_K\right\}\right)},
+\]
+where an empty inner minimum is $+\infty$. One may further take the minimum with the bound of \cite{rank}, using the same core.
+\end{theorem}
+The finite exceptional range of $s$ is handled by enumeration. Ceilings on $D_v$ may cost at most one bit per conditioned vertex; this does not affect the uniform estimates. In particular a single very large domain need not make the profile worse if its incident rank budget is small.
+
+\begin{theorem}[Exact evaluation with polynomial workspace]\label{thm:space}
+Assume the precision and coefficient-module extension of \cite{precision} recalled below. For $s\ge2$ set $\Delta=\max(4,\lceil s^{9/10}\rceil)$ and
+\[
+ C_* =\sum_{v:d_v>\Delta,\ D_v>\lfloor\Delta/4\rfloor}\min(D_v,d_v).
+\]
+The exact rational output $Z$ can be computed in
+\begin{equation}\label{eq:space}
+ L^{O(1)}2^{O(\ph(s)+C_*)}\quad\text{bit time and}\quad L^{O(1)}\text{ working bits}.
+\end{equation}
+In particular the full $\ph(s)$ bound with polynomial workspace holds whenever $D=O(s^{9/10})$, with the constant in the runtime allowed to depend on that fixed big-$O$ constant. This holds for arbitrary rational weight precision, not just $O(s)$ output bits. Polynomial time handles the empty or bounded core cases.
+\end{theorem}
+The last assertion uses a constant-factor larger degree threshold and a constant-factor larger source size parameter. The general adaptive result of Theorem~\ref{thm:main} is a time bound only; we do not claim polynomial space across all of its parameter range.
+
+\section{Accepted premises and relation to the web catalog}\label{sec:premises}
+We take the supplied results as correct. In particular, the local paper \cite{rank} derives an integer clique interface from the Anthropic ETH paper catalogued as A3 in the web theorem collection \cite{a3}. The A3 statements page lists the main \#CNF theorems, not the intermediate contraction theorem. For the latter we inspected the pinned Lean paper index \cite{anthropic}: the aliases listed in the accompanying source audit record its counted-operation model, state bounds, rate and uniform level selection. We use the following interface exactly as in \cite{rank}.
+
+\begin{lemma}[Accepted integer clique interface]\label{lem:clique}
+There is an effectively selectable increasing sequence $\mathcal K=(K_j)$ of integers $\ge2$ with $\log K_j=\Theta(2^j)$. Given integer query functions $W_i$ on the incident $\lambda$-bit labels of a complete $K$-site graph, with $|W_i|<2^h$, one uniform algorithm for all levels $K\in\mathcal K$ computes
+\[
+ \sum_{z_{ij}=z_{ji}}\prod_{i=1}^K W_i((z_{ij})_{j\ne i})
+\]
+using a number of counted operations and maximum state size at most
+\begin{equation}\label{eq:clique}
+ T=2^{O(K^2\lambda/\sqrt{\log K})}\bigl(K(\lambda+h+1)\bigr)^{O(K^2)}.
+\end{equation}
+A counted operation is a query or a fixed polynomial-time operation on the state. The largest allowed $K\le M$ can be selected in time polynomial in $M$ whenever such a level exists.
+\end{lemma}
+For space we use the separate ProveIt paper \cite{precision}, Section 3 (``Increasing precision without increasing the exponential rate''), Lemma ``Precision and coefficient-module extension''. It explicitly extends the OpenAI Boolean contraction recursion \cite{openai} to polylogarithmically greater root precision and polynomial truncation degree. Its interface allows entries given by algorithms, not only written-out tables. The subsequent integer-table theorem in that paper assumes explicit tables; below we extend its modular digit-polynomial reduction to uniformly polynomial-time implicit local entries.
+
+\begin{lemma}[Accepted precision-extension interface]\label{lem:prec}
+For a size parameter $u\ge2$, a bipartite Boolean-edge network with at most $C u$ wires, maximum degree at most $\lceil u^{9/10}\rceil$, and polynomially many sites has deterministic contraction time $(u+\mathcal L)^{O(1)}2^{O(\ph(u))}$ and polynomial workspace over
+\[
+ (\Z/2^{P_0}\Z)[V]/(V^\ell),
+\]
+provided $P_0\le Cu(\log(u+2))^c$, $\ell\le(u+\mathcal L+2)^d$ for fixed $c,d,C$, and local entry evaluation is uniform in time $(u+\mathcal L)^b2^{A u^{9/10}}$ and polynomial space for fixed $A,b$. Here $\mathcal L$ includes the entry descriptions. Fixed constants can affect the runtime constants.
+\end{lemma}
+This premise is the accepted precision extension of the recursion, not an inference that an arbitrary \#SAT theorem handles weighted arithmetic or arbitrary coefficient rings. We only need polynomial-time local callbacks, $P_0=O(u\log(u+2))$, and $\ell=O(u^2)$. No ERH premise is used.
+
+\section{Rank labels and hybrid conditioning}\label{sec:rank}
+For clarity we spell out the operations from \cite{rank} used by both new proofs. Denominator clearing multiplies each factor by the product of its entry denominators. Their total binary length is $O(L)$; retain the product of these multipliers. Rank-one absorption of integer matrices uses integer rank-one factorizations (choose a primitive column and integral multiples). A leaf is summed into its neighbor's unary. At a degree-two site with distinct neighbors $u,z$, replace its matrices by $A_{uv}\operatorname{diag}(w_v) A_{vz}$; if both neighbors coincide, sum the product into that neighbor's unary. Rank cannot increase under such suppression. Summing a removed vertex multiplies the product of the maximum absolute entries by at most $q_v$. A rank-one split preserves that product. Hence intermediate nonzero factor bit lengths and scalar length are polynomial in $L$, and the number and size of operations are polynomial. This also explains why one can keep a reduction certificate.
+
+For each surviving integer matrix compute an integral rank factorization
+\[
+ A_e(x,y)=\sum_{j=0}^{r_e-1} F_{u,e}(x,j) F_{v,e}(y,j).
+\]
+Such factorizations of polynomial bit size and polynomial-time construction follow from integer normal forms with multipliers as in \cite{rank,kannan}. Alternatively, for time-only computations one can factor over each CRT prime, padding the rank to $r_e$; reduction modulo a prime cannot increase rank. We use the integral factorization for both algorithms. Expand to obtain
+\begin{equation}\label{eq:expand}
+ Z_* =\sum_{(j_e)}\prod_v T_v((j_e)_{e\ni v}),\qquad
+ T_v=\sum_{x=1}^{q_v} w_v(x)\prod_{e\ni v} F_{v,e}(x,j_e).
+\end{equation}
+Encode $j_e$ by $b_e$ Boolean wires, forcing the local entry to zero on invalid codes. Each tensor has a polynomial-time entry algorithm and polynomial-bit integer entries, even when its full table is exponentially larger than the input. The weighted degree equals the number of its Boolean wires. The total number of wires is $s$.
+
+\begin{lemma}[Hybrid conditioning]\label{lem:hybrid}
+Given any subset $H$ of sites, one can express $Z_*$ as a sum of at most $2^{\sum_{v\in H}\min(D_v,d_v)}$ scalar multiples of rank-expanded networks on $V\setminus H$. Each residual network has a subset of the original edges and polynomial-bit descriptions. Every branch and its scalar is constructed in polynomial bit time and space, and branches can be traversed with polynomial workspace.
+\end{lemma}
+\begin{proof}
+Remove sites in $H$ in a fixed order. At a current site choose either of two exact identities. First expand its spin sum, choosing one $x$, multiply its unary into the scalar and sum each incident rank label into the neighbor's unary via the corresponding row or column of $A_e$. This has $q_v$ branches. Second enumerate all valid incident rank labels, evaluate $T_v$, multiply this into the scalar, and multiply each neighbor's unary by the corresponding $F_{u,e}(\cdot,j_e)$; there are $\prod_{e\ni v}r_e\le2^{d_v}$ branches. In both cases delete the site and all incident edges. Existing unary modifications are simply included in the current $w$. This remains true for parallel edges: each edge label is summed or fixed once. Every identity follows by distributing finite sums, without a nonnegativity assumption. Choose the smaller of $q_v$ and $2^{d_v}$, using the original degree as a safe bound. Residual degrees only decrease. The number of steps, stored factors, and multiplicative bit growth per branch are polynomial in $L$. Depth-first enumeration and a running sum use polynomial bits beyond the backend's workspace; even the sum of absolute branch values has polynomial bit length, by the bound on each branch magnitude and $\sum_v D_v=O(L)$ (or $\sum_v d_v=2s$). Isolated sites are summed directly. This proves the claim.
+\end{proof}
+
+\section{A variable-level balancing lemma}\label{sec:balance}
+Fix an allowed level $K\le s^{1/100}$ and set $\Delta_K=\lfloor s/(100K^6)\rfloor$. Assume $s$ is large enough that $\Delta_K\ge1$ for all such levels. A residual network after conditioning has $m\le s$ Boolean wires, maximum degree at most $\Delta_K$, and polynomial-time integer entry algorithms. Isolated sites are processed separately.
+\begin{lemma}[Deterministic balanced grouping]\label{lem:balance}
+The vertices can be assigned to $K$ groups in polynomial time so that the sum $X_i$ of degrees in group $i$ is less than $3s/K$ and the number $Y_{ij}$ of wires between distinct groups $i,j$ is less than $3s/K^2$.
+\end{lemma}
+\begin{proof}
+Assign each site independently and uniformly to a group. The degree sum is a sum of independent weighted indicators, so $\mathbb E X_i=2m/K$ and $\operatorname{Var}X_i\le2s\Delta_K/K$. Also $\mathbb E Y_{ij}=2m/K^2$. Wire indicators are independent for disjoint endpoints; at most $\sum_v d_v^2\le2s\Delta_K$ ordered pairs of wires have a common endpoint, including repeated wires and diagonal pairs. Bounding each covariance by one gives $\operatorname{Var}Y_{ij}\le2s\Delta_K$. Thus the nonnegative potential
+\[
+ \Psi=\sum_i\frac{(X_i-2m/K)^2}{(s/K)^2}
+ +\sum_{i<j}\frac{(Y_{ij}-2m/K^2)^2}{(s/K^2)^2}
+\]
+has expectation at most $(2\Delta_K K^2+\Delta_K K^6)/s\le3/100<1$.
+Choose group labels successively by minimizing the exact conditional expectation of $\Psi$. Its squared indicators expand into polynomially many terms each depending on at most four vertex group labels; each conditional expectation is computed by enumerating at most $K^4$ assignments. All rational probabilities have polynomial bit size. The final potential is less than one, and each individual term is less than one. Since $m\le s$, the asserted bounds follow.
+\end{proof}
+\begin{lemma}[Variable-level transfer]\label{lem:transfer}
+A network as in Lemma~\ref{lem:balance} with description length polynomial in $L$, polynomial-time integer entry algorithms and computable polynomial bit bounds on entries has exact deterministic bit time
+\[
+ L^{O(1)}2^{O(s/\sqrt{\log K})}.
+\]
+All constants are uniform in the allowed level $K$.
+\end{lemma}
+\begin{proof}
+Put $\lambda=\max(1,\max_{i<j}Y_{ij})$, so $K^2\lambda=O(s)$. Pad each pair of groups to $\lambda$ bits, requiring all padding bits to be zero. The group tensor $W_i$ is the sum over its internal wires of the product of its vertex entries. There are at most $2^{X_i/2}$ terms per query and $2^{(K-1)\lambda}$ possible queries, both $2^{O(s/K)}$. The contraction of the resulting clique is exactly the original sum, because each original wire assignment occurs once, with padding fixed. This is valid over every commutative coefficient ring.
+
+Let $H_0$ be a polynomial-bit upper bound on the number of bits of the absolute integer answer, for example $H_0=2+s+\sum_v\lceil\log(1+M_v)\rceil$ for computable bounds $M_v$ on absolute entries. Here $H_0$ itself is polynomial in $L$. Use the first $H_0+2$ primes (enumerable by a polynomial-size sieve), whose product is greater than $2^{H_0+1}$. For each prime $p$, compute group tables modulo $p$ with least nonnegative representatives and feed those representatives to the \emph{integer} clique algorithm. Its integer output reduced modulo $p$ equals the desired residue. No characteristic extension is assumed. Each table has entry bits $h=O(\log(L+2))$ and costs $L^{O(1)}2^{O(s/K)}$ to construct. Table lookup by scanning has the same upper bound; the counted-state simulation is polynomial in its size, $T$, and $L$.
+
+The leading term of \eqref{eq:clique} is $2^{O(s/\sqrt{\log K})}$. The logarithm of the polynomial factor there is bounded by
+\[
+ O\bigl(K^2\log(s+2)+K^2\log\log(L+3)\bigr).
+\]
+For $a,x\ge1$, $a\log(1+x)=O(a\log(2+a)+x)$, by splitting into $x\le a$ and $x>a$ and using $\log(x/a)=O(x/a)$. With $a=K^2$, $x=\log(L+3)$ the second term is $O(K^2\log(2+K)+\log(L+3))$. Since $K\le s^{1/100}$, $K^2\log(s+2)=O(\ph(s))=O(s/\sqrt{\log K})$. Also $s/K=O(s/\sqrt{\log K})$. Polynomial simulation overhead, the polynomial number of primes, and centered CRT preserve the asserted bit bound. The reconstructed integer is unique since the combined modulus exceeds twice its absolute magnitude. This proves the lemma.
+\end{proof}
+
+\section{Proof of the adaptive bounds}
+\begin{proof}[Proof of Theorem~\ref{thm:profile}]
+For every available $K\le s^{1/100}$, apply Lemma~\ref{lem:hybrid} to $H_K=\{v:d_v>\Delta_K\}$. The remaining network satisfies the degree hypothesis, and Lemma~\ref{lem:transfer} applies on each branch. This gives the exponent $O(F_K)$ with one fixed polynomial input factor. Enumeration of all original rank labels instead gives $2^s L^{O(1)}$. One can compute all candidates in polynomial time: the sequence is increasing, and repeated calls to the largest-level selector with bound $K-1$ enumerate its levels below $s^{1/100}$. The score can be estimated within fixed factors using $\lceil\log K\rceil$ and integer square roots, which suffices for the big-$O$ minimum. Alternatively run the original and new algorithms in interleaved steps if including the older bound. Restore the saved scalar and denominator. These operations preserve the uniform bound, including bounded $s$.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If $D\ge s$ (and $s>0$), the explicit input contains at least $q_v>2^{D-1}$ entries at a maximum-domain vertex, so $2^s=O(L)$ and enumeration is polynomial. For the main range set $R=s/D>1$. Let $K$ be the largest available level at most
+\[
+ M=\left\lfloor\min\{s^{1/100},R^{1/12}\}\right\rfloor.
+\]
+If there is no such level, $R$ is bounded by an absolute constant: $M+1>R^{1/100}$ since $R\le s$. Enumeration then gives the claimed bound, with absolute constants. Likewise bounded $s$ is harmless. For sufficiently large $R$, $\log M=\Theta(\log R)$; by maximality of the level and $\log K_j=\Theta(2^j)$, $\log K=\Theta(\log R)$. The possible finite range of smaller $R$ can again use enumeration.
+
+For large $s$ the cutoff satisfies $\Delta_K\ge s/(200K^6)$, since $s/(100K^6)\ge2$. Because $\sum_v d_v=2s$, the number of conditioned sites is at most $400K^6$. Consequently
+\[
+ C_K\le400K^6D\le400D R^{1/2}=400s/\sqrt R.
+\]
+This is $O(s/\sqrt{\log(2+R)})$. The other term $s/\sqrt{\log K}$ has the same bound, so Theorem~\ref{thm:profile} proves \eqref{eq:main}. The case $D=O(s^{1-\delta})$ follows from $\log(2+s/D)\ge\delta\log s-O(1)$, and $D=o(s)$ gives divergence of the denominator. The selection and constants before specializing $D$ are uniform; no separate algorithm for each $\delta$ is needed.
+\end{proof}
+
+\paragraph{An explicit exponent comparison.}
+For $s=n^{100}$ and $D=n^{95}$, consider a cycle on $n^9$ sites with $n^{91}$ parallel rank-two interactions per adjacent pair. Every site has weighted degree $2n^{91}>s^{9/10}$ for $n\ge2$. Choose domains $2^{n^{95}}$ and explicit positive integer rank-two matrices with bounded entry size (e.g., using two independent repeated row and column patterns). The stated core rules do not remove any site or edge, so $B=n^{104}$ and $\log L=O(n^{95}+\log n)$. The older bound with its enumeration fallback has exponential factor $2^{O(s)}$. The new bound is $2^{O(s/\sqrt{\log s})}$, even including the polynomial input factor. This is a comparison of guarantees for the specified reduction, not a hardness example; the parallel-edge cycle might have much faster specialized methods. The proof works for arbitrary topology and edge matrices. More generally, even for $D=s/(\log s)^a$ with fixed $a>0$, the new exponential factor is $2^{O(s/\sqrt{\log\log s})}$.
+
+\section{Polynomial-space precision lifting and vertex splitting}
+\begin{lemma}[Implicit integer contraction in polynomial space]\label{lem:implicit}
+Under Lemma~\ref{lem:prec}, suppose a Boolean network has $O(u)$ wires, degree at most $\lceil u^{9/10}\rceil$, polynomially many sites, polynomial-time integer entry procedures with polynomial-bit uniform magnitude bounds, and description length $\mathcal L$. With $u$ and $\mathcal L$ included in the input measure $L'\ge2$, its exact contraction takes $(L')^{O(1)}2^{O(\ph(u))}$ bit time and polynomial workspace. A nonbipartite loopless graph is allowed after subdividing every wire with an equality tensor, doubling the wire budget and leaving the old degrees unchanged.
+\end{lemma}
+\begin{proof}
+Normalize to a bipartite network and process isolated sites separately. Write $E=O(u)$ for the number of wires and $N\le2E$ for the nonisolated sites. If $L'\ge2^u$, direct enumeration of $2^E$ assignments is polynomial in $L'$ and uses polynomial space. Otherwise use the digit-polynomial method of \cite{precision} with implicit entries, as follows.
+
+Choose $H=E+\sum_v\lceil\log(1+M_v)\rceil+2$ for polynomial-bit entry bounds $M_v$. Then $H=\poly(L')$ and the answer is strictly below $2^{H-1}$ in magnitude. For each integer $m=2,\ldots,2H+2$, let $b=\lceil\log m\rceil$. Reduce each queried integer entry modulo $m$ to $r\in[0,m)$ and return the digit polynomial $B_r(V)=\sum_{j=0}^{b-1}r_jV^j$ where $r_j\in\{0,1\}$. This is a uniform polynomial-time, polynomial-space \emph{callback}; no full table is formed. Its contraction $F(V)$ satisfies $F(2)\equiv Z\pmod m$, has degree $\le N(b-1)$, and has nonnegative coefficients at most $2^E b^N$. Choose
+\[
+ P_0=E+N\lceil\log(b+1)\rceil+2,\qquad \ell=N(b-1)+1.
+\]
+Then the ring in Lemma~\ref{lem:prec} returns the complete $F$ exactly by least nonnegative coefficient representatives. Since $L'<2^u$, $b=O(u)$, $P_0=O(u\log(u+2))$ and $\ell=O(u^2)$. The coefficient module and the lifted callback descriptions therefore satisfy that lemma. Evaluate $F(2)$ modulo $m$ by Horner evaluation.
+
+For completeness, the lcm of $1,\ldots,2H+2$ is at least $\binom{2H+2}{H+1}>2^{H+1}$: for every prime $p$, the valuation of this central binomial coefficient is a sum of zeros and ones over powers $p^j\le2H+2$, hence at most $\lfloor\log_p(2H+2)\rfloor$. The strict inequality follows from the product formula. Generalized CRT combines compatible residues by solving $(M/g)t\equiv(r-z)/g\pmod{m/g}$ for $g=\gcd(M,m)$, then replacing $z$ by $z+Mt$ and $M$ by $\operatorname{lcm}(M,m)$. The modulus and data have polynomial bit length, and the centered representative recovers the exact signed integer. The $O(H)$ calls are sequential; the running residue and the currently active contraction occupy polynomial space. This proves the claimed time and space. The difference from the explicit-table theorem of \cite{precision} is the entry evaluation interface and the use of computable magnitude bounds rather than scanning the tables.
+\end{proof}
+
+\begin{lemma}[Spin-copy splitting]\label{lem:split}
+In the rank-expanded network \eqref{eq:expand}, let $\Delta\ge4$. Suppose every site of weighted degree $d_v>\Delta$ has $D_v\le\lfloor\Delta/4\rfloor$. There is an equivalent Boolean-edge network with at most $3s$ wires, maximum degree at most $\Delta$, and uniformly polynomial-time integer entry procedures of polynomial bit size. It is constructed in polynomial time and space.
+\end{lemma}
+\begin{proof}
+At a high-degree site we pack incident \emph{whole rank labels}, not individual bits, into chunks. Use greedy next-fit packing with capacity $c=\lfloor\Delta/2\rfloor$. At a split site, $r_e\le q_v$, so $b_e\le D_v\le\lfloor\Delta/4\rfloor\le c/2$ (as real numbers). Therefore every closed chunk has load $>c-b_e\ge c/2$ and there are at most $k_v-1\le2d_v/c$ closed chunks. Replace the site by a chain of $k_v$ sites, connected consecutively by bundles of $D_v$ wires encoding a common spin $x\in[q_v]$. Each new tensor requires valid spin codes and equality of its two incident spin codes, when there are two; it multiplies its local factors $F_{v,e}$ and includes the unary $w_v(x)$ at exactly one distinguished site. The maximum degree at a new chain site is at most $c+2D_v\le\Delta$. The added wire count is at most $(k_v-1)D_v\le d_v$, since $2D_v\le c$. Summing over split sites adds at most $2s$ wires. At an unsplit site use the original local tensor. Invalid rank codes are still rejected and every original incident label appears at exactly one chunk. For a fixed set of original rank labels the chain contraction sums over exactly one common spin and gives precisely the original $T_v$; if $D_v=0$ there is just one spin and no connector is needed. Entry computations are products of explicitly indexed factors or the original polynomial-time sum. The wire count, descriptions and bit bounds are polynomial in $L$. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:space}]
+Condition on the sites with $d_v>\Delta$ and $D_v>\lfloor\Delta/4\rfloor$ by Lemma~\ref{lem:hybrid}. Any remaining site with current degree above $\Delta$ satisfies the spin-copy hypothesis. Apply Lemma~\ref{lem:split}, then subdivide the wires to make the graph bipartite. There are at most $6s$ wires, and degree at most $\max(2,\Delta)$. Use Lemma~\ref{lem:implicit} with $u$ a fixed sufficiently large constant multiple of $\max(2,s)$, so its degree cap holds. Descriptions and magnitude bounds are polynomial in $L$ by the rank-factorization, branching and splitting constructions. The per-branch exact bound is $L^{O(1)}2^{O(\ph(s))}$ with polynomial workspace. Summing branches in depth-first order proves \eqref{eq:space}. For any fixed $C$ with $D\le C s^{9/10}$, take instead $\Delta=\max(4,\lceil (4C+4)s^{9/10}\rceil)$ and enlarge $u$ by a fixed constant factor; there are no expensive sites. One can make this choice uniformly without knowing $C$ by using the alternate algorithm with $\Delta=\max(4,\lceil s^{9/10}\rceil,4D)$ and $u=\max(2,6s,\lceil\Delta^{10/9}\rceil)$, interleaved with the original polynomial-space algorithm (their saved configurations both occupy polynomial space because $D=O(L)$). This proves the claimed regime with one algorithm. Restore the initial rational scaling by exact division, not modular inversion.
+\end{proof}
+
+\paragraph{Strict improvement at the degree threshold.}
+On a cycle with $n$ sites and $n^9$ parallel rank-two interactions per adjacent pair, $s=n^{10}$ and $d_v=2n^9$. Domains with $D_v=\lfloor n^9/8\rfloor$ have old branching penalty $\Theta(s)$. The new polynomial-space algorithm uses $C_*=0$ and $2^{O(\ph(s))}$ exponential factor; $\log L=O(s^{9/10})$ for bounded entry precision. As above the comparison is between general guarantees, not a lower bound on that cycle.
+
+\section{Why an empty core does not control original marginals}
+The paper \cite{rank} gives exact sampling by reverse elimination and notes that pinning an eliminated spin can increase the rank of a suppressed matrix. The following obstruction makes that warning quantitative.
+\begin{theorem}[Empty-core marginal hardness]\label{thm:hard}
+Computing one specified original-site event probability is \#P-hard under a polynomial-time one-query metric reduction, even for nonnegative instances satisfying all of the following: all entries are strictly positive rationals; all edge matrices have rank exactly two; $q_v\le8$; the undirected graph has maximum degree three; $Z=1$; and a valid rank-one/degree-two elimination schedule ending in the empty graph is supplied. In fact the joint distribution has a direct polynomial-expected-time exact sampler. The hardness result is unconditional and concerns exact marginal evaluation, not approximate sampling.
+\end{theorem}
+\begin{proof}
+Given a Boolean formula on $n$ input bits, build a polynomial-size acyclic Boolean circuit of fan-in at most two, with gates of fan-in two having fan-out at most one and gates of fan-in one having fan-out at most two. This is done by inserting binary trees of unary copy gates for fan-out; each binary gate with several consumers feeds one such tree, and repeated inputs of a binary gate can be made distinct by copies. Inputs have fan-out at most two. Thus the underlying undirected graph is simple and subcubic. Constants may be avoided (or implemented as deterministic unary functions).
+
+For input vertices, use domain $\{0,1\}$ and unary $1/2$. For each gate $v$ with $k\in\{1,2\}$ parents, use domain of states $(a_1,\ldots,a_k,b)\in\{0,1\}^{k+1}$. The bit $b$ is the gate output. Set its unary to $1-\epsilon$ when $b=f_v(a_1,\ldots,a_k)$ and $\epsilon$ otherwise, for $0<\epsilon<1/2$ rational. For the edge from parent $u$ to the $i$th input of $v$, define its matrix by $C_\epsilon(b_u,a_i)$, where
+\[
+ C_\epsilon=\begin{pmatrix}1-\epsilon&\epsilon\\\epsilon&1-\epsilon\end{pmatrix}.
+\]
+All entries are positive, and each edge matrix has rank two: it is obtained by duplicating rows and columns of the rank-two $C_\epsilon$, and both bit values occur. Each gate state has at most eight possibilities. For any fixed parent outputs, summing over the gate state gives
+\[
+ \sum_{a_1,\ldots,a_k,b} w_v(a,b)\prod_i C_\epsilon(b_{u_i},a_i)=1,
+\]
+because the sum over $b$ is one and each row sum of $C_\epsilon$ is one. In reverse topological order a remaining gate has degree at most two. Suppression of a two-parent sink produces the all-ones rank-one matrix on its parents, which is absorbed immediately; a one-parent sink gives the all-ones unary multiplier. Each input ultimately sums to one. Thus the supplied order is a valid core-reduction certificate with $s=0$ and $Z=1$. We do not assert that every possible tie-breaking order gives this core.
+
+Equivalently, the joint law is generated by fair independent inputs, then independently flipping each parent bit with probability $\epsilon$ to form $a_i$, and flipping the ideal gate output with probability $\epsilon$ to form $b$. This is a direct exact sampler (for dyadic $\epsilon$, a fixed number of fair random bits suffices per flip). Couple it to the noiseless circuit on the same inputs. Let $M$ be the number of edge and gate flips. The probability of any flip is at most $M\epsilon$, so the output probability $p$ differs from the noiseless accepting fraction $\#\mathrm{SAT}/2^n$ by at most $M\epsilon$. Choose the dyadic $\epsilon=2^{-(n+\lceil\log(4\max(1,M))\rceil+1)}$. Its bit description is polynomial, and $2^nM\epsilon\le1/8$. One exact query for the event $b_{\rm output}=1$, followed by rounding $2^np$ to the nearest integer, returns $\#\mathrm{SAT}$. If an oracle returns single-state marginals instead, at most four such queries and summation suffice; alternatively attach a final binary-output leaf and ask its single-state marginal (see below). All construction, decoding and rational arithmetic have polynomial bit cost; the exact probability has polynomial bit length because the product denominator bound is polynomial in the circuit description. This proves the event-probability claim.
+\end{proof}
+\begin{remark}
+A single-state marginal variant uses a final leaf with domain $\{0,1\}$, unary all ones, and edge matrix $C_\epsilon(b_{\rm output},y)$. Include this extra flip in $M$. The conditional sum over $y$ is one and the maximum degree remains three after arranging the output gate to have no other consumers. Rounding its exact marginal at $y=1$ gives the same reduction. The proof does not contradict the earlier exact marginal theorem in the original \emph{structural} cycle-rank parameter: the original graph can have many cycles even though its rank-cancellation core is empty. Nor does \#P-hardness unconditionally rule out a polynomial-time algorithm without a separation assumption; it says such an algorithm would put \#SAT in FP.
+\end{remark}
+
+\section{Scope, further research and verification}
+The new time profile adapts the variance-based grouping in \cite{rank}; the innovation is to select the allowed clique level as a function of domain size or of the entire degree/domain profile, with hybrid conditioning instead of a fixed degree cutoff. The polynomial-space theorem combines the implicit-entry interface of the precision-extension lemma, its modular digit-polynomial argument, and a rank-label-preserving spin-copy split. The fixed-alphabet block theorem \cite{block} uses a different histogram representation and does not itself give these growing-domain or implicit rank-profile bounds. The use of CP decompositions in graph tensor contraction has prior art, including Wang \cite{wang}; Bayesian-network inference hardness via circuits is classical (see the overview \cite{bayes}). We are not claiming that the individual ingredients (CRT, conditional expectations, tensor copying, or circuit-to-probability reductions) are new. The exact combined bounds and the explicit empty-core obstruction are research extensions relative to the inspected statements, not independently verified historical-priority claims.
+
+The bundled standard-library test program checks hybrid conditioning on signed rank-expanded networks, split tensors and invalid codes, balanced grouping by exact conditional expectations on small graphs, digit-polynomial reconstruction and generalized CRT, and positive noisy circuit examples including the rounding reduction. The test backend enumerates finite assignments; it does not implement the imported asymptotically fast algorithms. No Lean or Rocq proof is claimed. No repository files were changed. The reference code is not optimized for large input alphabets.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Can the adaptive time bound be replaced by $L^{O(1)}2^{O(\ph(s))}$ for all explicit domain sizes, with a fixed polynomial input exponent independent of the alphabet regime? The difficult range is $D=s^{1-o(1)}$ with $D=o(s)$.
+\item Can the precision-lift recursion tolerate arbitrary $s^{1-\delta}$ weighted degree (for fixed $\delta>0$), giving the full adaptive rate with polynomial workspace? The current proof does not change its degree hypothesis.
+\item Can block-cut messages and separators be combined with the adaptive rank profile, so that its maximum over blocks replaces its sum, even in the presence of rank cancellations? What is the best computable parameter for original marginals with a marked observable?
+\item Can the clique balancing step be improved beyond the elementary $K^6$ variance bound, yielding better uniform constants or stronger intermediate-alphabet estimates? Can a comparable lower bound be shown for a precisely restricted contraction model?
+\item Is exact eliminated-site marginal hardness possible with a fixed finite set of positive rational weights and constant gap from zero, while retaining an empty core and a single-state oracle query? The present proof uses polynomial-bit small noise.
+\end{enumerate}
+
+\begin{thebibliography}{9}\small
+\bibitem{rank} ProveIt, \emph{Subexponential exact partition functions for low-rank interaction systems}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/rank_interaction_counting/main.tex}{LaTeX source}; inspected blob \texttt{3423122e62bd1606bdf20d3245bcff151a7347c2}.
+\bibitem{a3} ProveIt web theorem catalog, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{A3: A subexponential algorithm for k-CNF counting}. Catalog blob \texttt{5c346ed84c9aad974741786ddb47d6bb79bf68f1}.
+\bibitem{anthropic} Anthropic, \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/proof/PaperIndex.lean}{pinned paper-to-Lean index}. Blob \texttt{feb17e702ea525781ea3bb4755c3a9d5223e79b5}.
+\bibitem{precision} ProveIt, \emph{Subexponential Exact Quantum Simulation in Interaction Cycle Rank: Arbitrary coefficient precision and polynomial workspace}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/interaction_cycle_rank_simulation/paper.tex}{LaTeX source}; blob \texttt{1147b6e1ab12dfdf8577b2633c5ffa267c064825}.
+\bibitem{openai} OpenAI, \emph{The Exponential Time Hypothesis is False}, 25 Oct. 2026, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{pinned quantitative reduction and Boolean contraction statement}.
+\bibitem{block} ProveIt, \emph{Exact Counting Below the Exponential Scale}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/block_holant_research/paper.tex}{LaTeX source}; blob \texttt{03486340bb12abed0c5b4c3513a66fd3161f00e5}.
+\bibitem{kannan} R. Kannan and A. Bachem, \emph{Polynomial algorithms for computing the Smith and Hermite normal forms of an integer matrix}, SIAM J. Comput. 8 (1979), \href{https://doi.org/10.1137/0208040}{doi:10.1137/0208040}.
+\bibitem{wang} J. Wang, \emph{Exponential time complexity for contracting tensor networks}, The Computer Journal 69 (2026), 613--626, \href{https://doi.org/10.1093/comjnl/bxaf082}{doi:10.1093/comjnl/bxaf082}. Related CP/separator method for planar and minor-free graphs.
+\bibitem{bayes} Princeton LIPS, \href{https://lips.cs.princeton.edu/complexity-of-inference-in-bayes-nets/}{Complexity of Inference in Bayesian Networks}, overview of classical Cooper, Dagum--Luby and Roth hardness results.
+\end{thebibliography}
+\end{document}

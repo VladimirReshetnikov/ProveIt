@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathcal F}
+\newcommand{\bits}{\operatorname{bits}}
+\title{Dense Global Constraints at the Sparse Capacity-Mass Scale\\[3pt]\large Exact finite-difference filters, modular characters, and compressed summary trees}
+\author{Research note and reproducibility supplement}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We strengthen the ProveIt capacity-mass counting theorem, conditional on the Boolean tensor-contraction theorem in OpenAI family 378. For a nonnegative sparse core with $M=O(K)$ incidences and total row capacity $K$, we show that arbitrary dense nonnegative additive constraints of total capacity $J=O(K)$ can be imposed in deterministic bit time
+\[
+ L^{O(1)}2^{O(K/\sqrt{\log(K+2)}+\sum_i\log(b_i+1))},
+\]
+where $b_i$ are the additional capacities and $L$ includes their entire description. In particular $O(K/\sqrt{\log K})$ dense unit-capacity rows do not change the exponent, even though the full matrix can have nearly quadratically many incidences. The proof uses total-degree filtering and exact finite differences with only $J$ extra bits of two-adic precision. A second method handles arbitrary efficiently computable global monoid summaries; with $O(K)$ core incidences, a summary of $O(K^{9/10}/\log K)$ bits costs no extra exponent. A third, character-filter method handles dense modular constraints with $d\log q=O(K/\sqrt{\log K})$ and common modulus $q=O(K^{9/10}/\log K)$ without transmitting every summary bit between blocks. All algorithms use polynomial input space. We obtain exact counting and uniform sampling for sparse-core integer programs with dense signed resource constraints. The transfers are proved here; the upstream contraction result is assumed correct as requested.
+\end{abstract}
+
+\section{Model and quantitative results}
+All logarithms are base two. Let $A\in\N^{r\times m}$ be a nonnegative integer matrix, each column nonzero, with $M$ positive entries. The core consists of bounds $l_j\le x_j\le u_j$ on $x_j\in\N$ and row conditions $(Ax)_i\in S_i\subseteq[0,a_i]\cap\N$. Infinite $u_j$ are allowed. Let
+\[
+ \F=\{x:\text{all core conditions hold}\},\qquad K=\sum_i a_i,
+ \qquad H=K\log(2+M/K) \quad(K\ge1).
+\]
+All data are explicit binary descriptions; every membership test and local function below has a fixed polynomial-time evaluator in the full input length $L\ge2$ and argument bit lengths. Values returned by local functions must have polynomial bit length, or (for monoids) the stipulated code length. Indices and bounds are explicitly listed, including empty rows. Core zero columns are excluded, since their unrestricted choices would not be controlled by $K$ and may affect the global conditions. Fixed zero columns are harmless. If a model has an explicit global bound $\sum x_j\le K_0$, an all-ones core row of capacity $K_0$ gives every column nonempty support. This costs $m$ incidences and $K_0$ capacity. Nonnegativity of the core is essential.
+
+For the general quantitative statements assume $1\le M\le K^{3/2}$; for all $K\ge1$ use the block parameters
+\[
+ B=\max\left(1,\left\lfloor\frac{K^{9/10}}{100\log(K+2)}\right\rfloor\right),\quad
+ C_*=2\lceil M/B\rceil+2,\qquad R=\log(K+2).
+\]
+Rounding can be implemented using integer powers and rounded binary logarithms with a constant-factor change of $B$; the small constant 100 can be increased. We write $T_0=L^{O(1)}2^{O(H/\sqrt R)}$. In the linear-incidence regime $M=O(K)$, $H=\Theta(K)$ and $C_*=O(K^{1/10}\log(K+2)+1)$. All implied constants may depend on fixed evaluator bounds and on fixed constants in the asymptotic hypotheses, not on individual coefficients. The degenerate $K=0$ case fixes every column to zero and is decided by direct evaluation.
+
+\begin{theorem}[Dense nonnegative additive constraints]\label{thm:diff}
+For additional rows indexed by $i=1,\ldots,t$, give arbitrary functions $f_{ij}:\N\to\N$, capacities $b_i\in\N$, and allowed sets $D_i\subseteq[0,b_i]\cap\N$. Count the core solutions that satisfy
+\[
+ z_i(x)=\sum_{j=1}^m f_{ij}(x_j)\in D_i\qquad(1\le i\le t).
+\]
+Put $J=\sum_i b_i$ and $E=\sum_i\log(b_i+1)$. If $J\le cH$ for a fixed constant $c$, the exact count is computable deterministically in
+\[
+ \boxed{L^{O(1)}2^{O(H/\sqrt R+E)}}
+\]
+bit operations and $L^{O(1)}$ bits of working space. In particular, when $M=O(K)$, $J=O(K)$, and $E=O(K/\sqrt R)$, the extra constraints leave the core exponent unchanged, regardless of the number of nonzero incidences in the extra rows. There is no need to assume $f_{ij}(0)=0$ or bounded coefficients.
+\end{theorem}
+
+\begin{theorem}[Global monoid summaries]\label{thm:monoid}
+Let $\mathcal M$ be a finite commutative monoid represented by unique valid codes of length $D$ bits, with a uniformly computable identity, validity test and multiplication, all polynomial in $L+D$. For each column let $g_j(x_j)\in\mathcal M$ be efficiently evaluable, and let $P$ be an efficiently evaluable predicate on the summary. Suppose $D\le K^{9/10}/100$ and $D\le L^{O(1)}$. The exact number of core solutions satisfying $P(\prod_j g_j(x_j))$ is computable in
+\[
+ L^{O(1)}2^{O((H+C_*D)/\sqrt R)}
+\]
+bit operations and polynomial input space. In particular, if $C_*D=O(H)$ the core exponent is unchanged. For $M=O(K)$ this allows $D=O(K^{9/10}/\log(K+2))$, with any fixed implicit constant asymptotically; bounded exceptions can be enumerated.
+\end{theorem}
+
+\begin{theorem}[Dense modular constraints]\label{thm:group}
+Let $q\ge2$ be an integer and $d\ge0$. Suppose $q(C_*+1)=O(H)$. For arbitrary efficiently computable maps $g_j:\N\to(\Z/q\Z)^d$, and an efficiently computable predicate $P$ on this group, count the core solutions with
+\[
+ P\left(\sum_j g_j(x_j)\bmod q\right)=1.
+\]
+The exact count is computable in
+\[
+ \boxed{L^{O(1)}2^{O(H/\sqrt R+d\log q)}}
+\]
+bit operations and polynomial working space. The dimension and coordinate encodings are explicit (in particular $d\log q\le L^{O(1)}$). No primality or oddness assumption on $q$ is necessary. For a single specified target the filter uses $q^d$ contractions up to core metadata; for a general predicate it uses at most $q^{2d}$. In the linear-incidence regime one can use $q=O(K^{9/10}/\log K)$ and $d\log q=O(K/\sqrt R)$ simultaneously.
+\end{theorem}
+
+These are different sufficient conditions, not a classification of optimal complexity. The first is often better for dense nonnegative small-capacity rows, the second allows very large binary capacities and signed statistics, and the third avoids the factor $C_*$ multiplying the number of modular summary bits. The case of no side constraints recovers the sparse-regime exponent in the predecessor. The dense-regime fallback of the predecessor remains available for its original problem.
+
+\section{Imported result and weighted core compiler}
+\label{sec:core}
+The sole nonclassical input is the following theorem, retrieved from the pinned OpenAI source \cite{eth}. Its exact interface is necessary; a bound merely for fixed-width SAT would not justify the proof.
+\begin{theorem}[Imported Boolean tensor contraction]\label{thm:import}
+Fix positive constants $C,A_0,b$. A bipartite multigraph with at most $Cs$ Boolean wires, polynomially many vertices in $s\ge2$, and maximum degree at most $\lceil s^{9/10}\rceil$ has tensor entries in
+\[
+ \mathcal B_{p,\ell}=(\Z/2^p\Z)[T]/(T^\ell),\qquad 1\le p,\ell\le Cs.
+\]
+If entries are uniformly computable from descriptions of total length $\mathcal L$ in time $(s+\mathcal L)^b2^{A_0s^{9/10}}$ and polynomial space in $s+\mathcal L$, the contraction takes $(s+\mathcal L)^{O(1)}2^{O(s/\sqrt{\log s})}$ deterministic bit operations and polynomial space in $s+\mathcal L$.
+\end{theorem}
+The source label is \texttt{thm:tensor-contraction}, in \texttt{build/quantitative-reduction.tex} at the commit in \cite{eth}. Isolated vertices are permitted. The theorem does not require the tensors to be explicitly tabulated. We assume it, not its formal verification. The construction below modifies the local capacity-mass paper \cite{mass}; its rank-compressed incidence construction is reproduced to make the added weighted and summary interfaces precise.
+
+\subsection{Preprocessing and mass}
+For each nonzero column replace $u_j$ by
+\[
+ U_j=\min\left(u_j,\min_{i:A_{ij}>0}\lfloor a_i/A_{ij}\rfloor\right).
+\]
+An empty interval gives zero. Forced zero columns can be removed, with their contribution to side conditions retained as a known constant (or simply keep them). Rows with no incident columns must allow zero. Every feasible $x$ obeys
+\begin{equation}\label{eq:mass}
+ \sum_{(i,j):A_{ij}>0}x_j\le \sum_i(Ax)_i\le K,
+ \qquad \sum_j x_j\le K.
+\end{equation}
+The incidence multiplicity vector determines $x$ uniquely, so the number of core solutions is at most
+\begin{equation}\label{eq:count}
+ N_*=\binom{M+K}{K},\qquad \log N_*=O(H).
+\end{equation}
+The bound follows from stars and bars with a slack coordinate and the elementary estimate $\binom{M+K}{K}\le (e(1+M/K))^K$. Hence a precision $p_*=1+\lceil\log N_*\rceil$ suffices for recovering any nonnegative subset count.
+
+We will treat $K\le M^2$ first. It implies $K\le L^{O(1)}$. When $K>M^2$, enumerate the at most $(K+1)^m\le(K+1)^M$ core candidates using binary counters, evaluate their actual side constraints, and count. This takes polynomial input space, since each counter and the count need $O(M\log(K+1)+1)$ bits in total, and exponent $O(M\log(K+1))=O(K/\sqrt R)$, hence satisfies every displayed bound. This exception also handles enormous binary capacities without pseudopolynomial workspace. All subsequent constructions operate with $K\le M^2$, and a finite bounded-$K$ range can likewise use enumeration. Descriptions and explicit intermediate dimensions are then polynomial in $L$ in all stated regimes.
+
+\subsection{Branches and blocks}
+Call a column heavy if its support exceeds $B$. By \eqref{eq:mass}, at most $K/(B+1)$ heavy columns have positive multiplicity. Enumerate exactly those columns and their positive values, put the other heavy columns to zero, check all their interval bounds, and reject branches whose contributions $h_i$ exceed $a_i$. This costs at most
+\[
+ 2^{O((1+K/B)\log((M+1)(K+1)))}
+ =2^{O(K^{1/10}R^2+R)}.
+\]
+Each feasible vector determines exactly one branch. Heavy columns are now fixed, including those with value zero.
+
+Call a row heavy if its capacity exceeds $B$. There are at most $K/(B+1)$ heavy rows. Partition the light positive-capacity rows into next-fit blocks $R_u$ of total capacity at most $B$, and the nonheavy columns into next-fit blocks $C_v$ of total support at most $B$. Zero-capacity rows may be removed after fixing their incident columns to zero, checking bounds and retaining fixed side contributions. Alternatively they may be tested in a light block; the block count bound uses only positive weights. Empty blocks are omitted. Since consecutive next-fit blocks have combined weight greater than $B$, their respective counts $a,c$ satisfy
+\[
+ a\le 2K/B+1,\qquad c\le 2M/B+1<C_*.
+\]
+All block counts and sizes are uniform across branches if we use the original nonheavy supports and capacities.
+
+For each pair $(u,v)$ let $E_{uv}$ list the positive core incidences in $R_u\times C_v$, and $m_{uv}=|E_{uv}|$. Guess the mass $z_{uv}=\sum_{(i,j)\in E_{uv}}x_j$, with empty pools forced to zero. For every heavy row $i$ and column block $v$ guess the weighted partial sum $d_{iv}=\sum_{j\in C_v}A_{ij}x_j$. All guesses lie in $[0,K]$; require $\sum_v z_{uv}\le\sum_{i\in R_u}a_i$ and $h_i+\sum_v d_{iv}\in S_i$ for heavy rows. The number of guessed entries is $O((1+K/B)(1+M/B))$. Since $M\le K^{3/2}$, their enumeration costs at most
+\begin{equation}\label{eq:metadata}
+ 2^{O(K^{7/10}R^3+R^2)}=2^{o(K/\sqrt R)}.
+\end{equation}
+The heavy branches and records are processed sequentially, not stored in bulk.
+
+\subsection{Wires and local tests}
+A pool of $m_{uv}>0$ positions with total $z_{uv}$ has $n_{uv}=\binom{m_{uv}+z_{uv}-1}{z_{uv}}$ possible multiplicity vectors. If $m_{uv}=0$ the allowed zero record has one possible vector. Encode each vector by its lexicographic composition rank using $w_{uv}=\lceil\log n_{uv}\rceil$ Boolean wires, with invalid ranks rejected. Ranking and unranking are polynomial in $L+K$ by standard binomial counting of completions; for each coordinate one may loop over $0,\ldots,z_{uv}$, which is polynomial here. The total number of wires is at most
+\[
+ ac+\log\prod_{u,v} n_{uv}\le ac+\log\binom{M+K}{K}=O(H).
+\]
+The product bound holds by concatenating the compositions and using the mass bound on retained records. A row block has total mass at most $B$, and each positive-mass pool needs at most $z_{uv}\log(M+K+1)+1$ wires. A column block has at most $B$ incidences, and a pool needs at most $m_{uv}\log(K+1)+1$ wires when it has any nonzero wire count. Zero-mass pools need no wires, so the additive rounding costs in each block are at most $B$. Consequently every tensor degree is at most $B(1+\log(M+K+1))$, less than $K^{9/10}/20$ for sufficiently large $K$ with our choice of $B$.
+
+On the left, a row block decodes its incident ranks, then checks each light row using the decoded incidence multiplicities and the fixed heavy-column contributions. Its tensor is a Boolean indicator. On the right, a column block decodes its incident ranks and enumerates the vectors of values $t_j\in[l_j,U_j]$ for its columns. It retains precisely those matching every decoded light incidence and every guessed heavy-row partial sum. Its tensor entry sums over those local vectors. This sum is necessary even if there are no light incidences, because heavy-row metadata alone may not determine all its columns. Each block has at most $B$ columns, so enumeration costs $(K+1)^B=2^{O(K^{9/10})}$ times a polynomial, and polynomial space.
+
+\begin{lemma}[Weighted block oracle]\label{lem:weighted}
+In the regime $K\le M^2$, for each fixed heavy branch and record, multiply each retained column-block vector by any locally computable weight in $\mathcal B_{p,\ell}$, and multiply the contraction by a locally computable scalar weight for the heavy columns (including any fixed columns). Sum over all branches and records. The result equals the sum over $x\in\F$ of the corresponding product of local weights. For $p,\ell=O(H)$ and polynomial-time weight evaluation (in the explicit ring representation and input), this sum is computable in time $T_0$ and polynomial input space. The block weights may depend on the branch and record. More generally $p,\ell=O(H+J')$ for polynomially bounded $J'$ gives exponent $O((H+J')/\sqrt{\log(H+J'+2)})$.
+\end{lemma}
+\begin{proof}
+Expand each column tensor as a sum of retained vectors. In each expanded term passing the indicator tests every column value is fixed exactly once. Every decoded incidence equals its column value; the light-row tests and heavy-row metadata enforce all core conditions. Conversely every feasible vector induces unique heavy choices, metadata, composition ranks and local vectors. Thus terms correspond bijectively to feasible assignments, even when weights happen to vanish or cancel. The product of weights is preserved.
+
+Take the contraction scale $s=\lceil H\rceil+2$ (or $s=\lceil H+J'\rceil+2$); an integer constant-factor approximation is sufficient. The wire count, local degree and entry-time bounds above verify Theorem~\ref{thm:import}. The number of vertices and descriptions, including shared input and ring elements, is polynomial in $L+K+s$; the number of vertices is polynomial in $s$. All rings have polynomial-sized representations. Since $\log H=\Theta(R)$ for $M\le K^{3/2}$, and the metadata exponent \eqref{eq:metadata} and heavy-branch exponent are negligible compared with $H/\sqrt R$, summing the contractions preserves the bound. Sequential traversal and modular accumulation preserve polynomial input space. The same estimates apply to the larger scale because $y/\sqrt{\log(y+2)}$ is increasing for $y\ge1$.
+\end{proof}
+The lemma is a compiler interface, not a claim that arbitrary weighted sums are automatically recoverable as integers: the modulus and truncation must be selected for the subsequent application. In particular, arbitrary binary weights can be large. The next section exploits modular arithmetic to avoid their bit-size blowup.
+
+\section{Finite differences for dense nonnegative rows}
+\label{sec:diff}
+We prove Theorem~\ref{thm:diff}. Fix a candidate target $b'=(b'_i)\in\prod_i D_i$, put $h=\sum_i b'_i\le J$, and define the formal polynomial
+\[
+ Q(T,Y)=\sum_{x\in\F} T^{\sum_i z_i(x)}\prod_i Y_i^{z_i(x)}.
+\]
+It can have very high degree; we never form it. For each integer grid point $v=(v_i)$ with $0\le v_i\le b'_i$, compute $[T^h]Q(T,v)$ modulo $2^p$, with $p=p_*+J$ and $\ell=h+1$. This is a call to Lemma~\ref{lem:weighted}. For a retained vector in a column block, compute the local sums of the $f_{ij}$, returning zero if their total exceeds $h$; otherwise use $T$ to mark the total and multiply by $\prod_i v_i^{\sum_{j\in C_v} f_{ij}(x_j)}$ (the grid vector is distinct from the block index). The heavy columns give the analogous external factor. Exponents are nonnegative; truncation cannot remove a contribution of total degree $h$. Use $0^0=1$ and modular exponentiation, so large integer weights are never written in full. Because $J=O(H)$, both $p$ and $\ell$ are in the oracle range.
+
+Form the residue
+\begin{equation}\label{eq:diff}
+ A_{b'}=\sum_{0\le v_i\le b'_i}(-1)^{\sum_i(b'_i-v_i)}
+ \left(\prod_i\binom{b'_i}{v_i}\right)[T^h]Q(T,v)\pmod{2^p}.
+\end{equation}
+For a monomial with row exponents $z_i$ and total $h$, a forward difference of order $b'_i$ kills it if $z_i<b'_i$. If every $z_i\ge b'_i$, equality of their sums forces $z=b'$. In that case the forward difference of $Y_i^{b'_i}$ is $b'_i!$. These elementary identities follow by applying $\Delta Y^k=(Y+1)^k-Y^k$, which lowers degree by one with leading coefficient $k$. Therefore
+\begin{equation}\label{eq:factorial}
+ A_{b'}\equiv F_{b'} N_{b'}\pmod{2^p},\qquad
+ F_{b'}=\prod_i b'_i!,\quad N_{b'}=\#\{x\in\F:z(x)=b'\}.
+\end{equation}
+
+It is important that no full factorial bit-length is paid in the contraction parameter. Let $e=v_2(F_{b'})$. By counting multiples of $2,4,8,\ldots$, $v_2(n!)=\sum_{a\ge1}\lfloor n/2^a\rfloor\le n$, so $e\le h\le J$. The canonical residue of $A_{b'}$ is divisible by $2^e$. Divide it by $2^e$ and multiply by the inverse of the odd part $F_{b'}/2^e$ modulo $2^{p-e}$. Such an inverse exists and is computed by the extended Euclidean algorithm. The resulting canonical residue equals $N_{b'}$ exactly, since $N_{b'}\le N_*<2^{p_*}\le2^{p-e}$. The factorial itself has polynomial bit length in $L+K$ here; only its two-adic valuation is needed as extra contraction precision. This is the essential improvement over using enough precision to hold arbitrary evaluated coefficients as full integers.
+
+Finally sum $N_{b'}$ over all allowed targets. Membership tests are polynomial, and the total number of grid points before tests is
+\[
+ \prod_i\sum_{b'=0}^{b_i}(b'+1)=\prod_i\binom{b_i+2}{2}
+ \le\prod_i(b_i+1)^2=2^{2E}.
+\]
+Testing even the excluded targets fits this bound. All outer loops, one oracle call, and one residue accumulator at a time use polynomial space. This proves Theorem~\ref{thm:diff}.
+
+\section{Compressed monoid summary trees}
+We prove Theorem~\ref{thm:monoid}. Use the same branches, records and block compiler, with coefficient ring $\Z/2^{p_*}\Z$ (i.e. $\ell=1$). To each column block append $D$ output ports representing its local summary $\prod_{j\in C_v}g_j(x_j)$. A retained vector contributes one precisely when its computed summary agrees with these ports, with invalid codes rejected. Fixed columns contribute a known summary $m_H$ in each branch.
+
+Construct a binary tree with these block summaries as leaves. Each internal vertex has two input codes and one output code, and its tensor tests validity and equality of the output to the monoid product of its inputs. At the root use a tensor accepting a code $m$ exactly if $P(m_H m)$ holds. If there are no light columns, use the identity and test $P(m_H)$; for a single leaf no multiplication vertex is needed. The graph need not initially be bipartite, but subdividing every edge by a binary equality tensor makes it bipartite without changing the contraction: the two new bits have a unique allowed extension for each old bit. This at most doubles the wire count. The largest old column degree is at most $K^{9/10}/20+D$ for large $K$; tree tensors have at most $3D$ ports. The assumed $D\le K^{9/10}/100$ makes all degrees at most $\lceil s^{9/10}\rceil$ at scale $s=\lceil H+C_*D\rceil+2$. The number of new wires is $O(C_*D)$, and the number of vertices is polynomial in $s$. Each new entry is computable in polynomial time; column entry enumeration has the same time as before times a polynomial in $L+D$. The description and working-space hypotheses of Theorem~\ref{thm:import} hold.
+
+Each feasible assignment determines its leaf summaries and all tree codes uniquely; conversely every nonzero term in the expanded contraction is a feasible core assignment whose computed summary passes the root. There are no extra witness multiplicities. Summing branches and records and recovering the count from its canonical residue proves the theorem. For the stated general exponent note $\log s\ge c_0 R$ for an absolute $c_0>0$, and the metadata enumeration is still negligible. This method does not require a character theory, nor storage of the entire monoid table: succinct operations are sufficient.
+
+\section{Cyclotomic character filters without large summary wires}
+Let $G=(\Z/q\Z)^d$ as in Theorem~\ref{thm:group}. For $u\in G$ write $[u\cdot v]_q$ for the integer in $\{0,\ldots,q-1\}$ representing the dot product mod $q$. For each $u$ use the weighted core oracle with $p=p_*$ and
+\[
+ \ell=(C_*+1)(q-1)+1=O(H).
+\]
+The local weight for a column block is $T^{[u\cdot\sum_{j\in C_v}g_j(x_j)]_q}$; the fixed heavy columns together give one more such monomial. Reducing the exponent \emph{inside each block} is crucial for permitting growing $q$: each term's total degree is at most $(c+1)(q-1)<\ell$, even if $m$ is much larger than $c$. No term is lost. All coefficients are nonnegative counts at most $N_*$, so lift each coefficient from its residue to an exact integer. Reduce the resulting polynomial modulo $T^q-1$ to obtain
+\[
+ H_u(T)=\sum_{x\in\F}T^{[u\cdot\sum_j g_j(x_j)]_q} \pmod{T^q-1}.
+\]
+The reduction simply folds coefficients by degree modulo $q$.
+
+For a target $v\in G$ compute the exact integer polynomial of degree less than $q$
+\[
+ S_v(T)=\sum_{u\in G}T^{[-u\cdot v]_q}H_u(T)\pmod{T^q-1}.
+\]
+Each summand can be generated independently; at most $q$ counters of $p_*+O(d\log q)$ bits are needed, with no exponential table. Let $\zeta$ be a complex primitive $q$th root of unity. For any $w\in G$, the geometric-series identity gives
+\[
+ \sum_{u\in G}\zeta^{u\cdot w}
+ =\prod_{i=1}^d\sum_{a=0}^{q-1}\zeta^{aw_i}
+ =\begin{cases}q^d & w=0,\\0 & w\ne0.\end{cases}
+\]
+This identity holds for composite and even $q$, too. Therefore $S_v(\zeta)=q^d N_v$ where $N_v$ is the count at target $v$. Reduce $S_v(T)$ by the integer monic cyclotomic polynomial $\Phi_q(T)$. Its remainder is precisely the constant $q^d N_v$: the difference vanishes at $\zeta$ and is divisible by its minimal polynomial $\Phi_q$. No complex-number computation or field inverse modulo $2^p$ is used. Exact polynomial division and division by $q^d$ recover $N_v$. For completeness $\Phi_q$ can be obtained recursively from $T^q-1=\prod_{e\mid q}\Phi_e(T)$ by exact monic division. This is polynomial time in $q$ and input precision (coefficients of products of at most $q$ unit-modulus roots have $O(q)$ bits; polynomial long division likewise has polynomial bit growth). Here $q=O(H)$ and $H$ is polynomial in $L$ after the large-capacity case split.
+
+A single target needs $q^d$ calls to the weighted oracle. For general $P$ enumerate the at most $q^d$ targets and retain the accepted counts, for at most $q^{2d}$ calls and polynomial working space. This proves Theorem~\ref{thm:group}. For $q=2$ the construction reduces to the ordinary signed Walsh filter. In particular the use of an even modulus does not require dividing by an even element in a dyadic ring.
+
+\section{Applications and comparison with the predecessor}
+\subsection{A strict improvement for dense nonnegative matrices}
+\begin{corollary}\label{cor:dense}
+Let a sparse hypergraph with nonempty labelled edges on $n$ vertices have $O(n)$ incidences, and count its matchings (or exact covers). Add $t=O(n/\sqrt{\log(n+2)})$ arbitrary dense unit-capacity nonnegative resource rows, each requiring an exact value or allowing any subset of $\{0,1\}$. The exact count is computable in deterministic time $L^{O(1)}2^{O(n/\sqrt{\log(n+2)})}$ and polynomial input space. The same holds for arbitrary additive nonnegative local resource functions, not only linear resource rows.
+\end{corollary}
+\begin{proof}
+Use incidence matrix as the core, vertex capacity one, and binary column variables for chosen edges. Thus $K=n$ and $M=O(n)$. In the dense extension $J=E=t$, so Theorem~\ref{thm:diff} applies.
+\end{proof}
+For the quantitative comparison take $\Theta(n)$ nonempty labelled edges, $t=\lfloor n/\sqrt{\log(n+2)}\rfloor$, and $\Theta(n)$ nonzero coefficients per additional row. The full incidence count is $M'=\Theta(nt)$ and full capacity $K'=n+t=\Theta(n)$. The predecessor's exponent bound
+\[
+ \min\{K',\ K'\log(2+M'/K')/\sqrt{\log(K'+2)}\}
+\]
+is $\Theta(n)$ because $\log(2+M'/K')=\Theta(\log n)$. Our displayed upper bound is $O(n/\sqrt{\log n})$, an unbounded factor improvement in the exponent for this family. This compares guarantees, not actual runtimes or a lower bound. Some dense constraint families may have additional easy structure (e.g. few feasible selected edges); we make no claim of hardness for them. More generally the same improvement is available for dense rows with total $J=O(n)$ and $\sum\log(b_i+1)=O(n/\sqrt{\log n})$, irrespective of incidence density.
+
+\subsection{Dense signed budgets and low-rank perturbations}
+\begin{corollary}[Exact signed resource constraints]\label{cor:signed}
+Let a core have $M=O(K)$ and impose $r$ additional signed integer linear constraints $Vx\in U$, with $V\in\Z^{r\times m}$ arbitrary and $U$ specified by an efficient membership test. Write $W_i=\max_j|V_{ij}|$ and $D=\sum_i\lceil\log(2KW_i+1)\rceil$ (a zero-width coordinate is allowed). If $D=O(K^{9/10}/\log(K+2))$, the count takes $L^{O(1)}2^{O(K/\sqrt{\log(K+2)})}$ time and polynomial space. For coefficients polynomial in $K$, this includes $r=O(K^{9/10}/\log^2(K+2))$ arbitrary dense signed rows.
+\end{corollary}
+\begin{proof}
+By \eqref{eq:mass}, $|(Vx)_i|\le KW_i$. Work in the product of cyclic groups of orders $2KW_i+1$ (order one for $W_i=0$). The residue of the sum has a unique representative in $[-KW_i,KW_i]$, so the target predicate decodes the genuine signed integer vector. Each $x_j$ contributes its column times $x_j$ modulo those orders. Theorem~\ref{thm:monoid} applies, with the product encoded coordinatewise. The dense signed entries never contribute incidence wires individually.
+\end{proof}
+A related application treats a system with dense signed low-rank perturbation $A'=A+UV$ of a sparse nonnegative core $A$. Require independent core caps $(Ax)_i\le a_i$, nonnegative $x$ and column intervals; then require arbitrary row-local membership of $(A'x)_i$. Enumerate the at most $2^D$ possible signed values $y=Vx$ as in Corollary~\ref{cor:signed}, enforce the equality by its monoid, and replace each core row's allowed set by those $z\in[0,a_i]$ satisfying the original core condition and the new test on $z+(Uy)_i$. Each solution has unique $y$. Since $D=o(K/\sqrt R)$ in the displayed regime, the same exponent holds, even when $A'$ is dense. The independent core caps cannot in general be dropped for signed perturbations; for nonnegative $U,V$ and upper bounds on $A'x$ the corresponding caps follow automatically. Saturated sums $s\oplus t=\min(b+1,s+t)$ give another monoid: a dense nonnegative row of capacity $b$ then needs only $\lceil\log(b+2)\rceil$ bits, irrespective of its actual aggregate or whether $b$ is binary-large. This yields an alternative to Theorem~\ref{thm:diff} when $J$ is large but the combined summary width is small.
+
+\subsection{Many modular constraints and exact sampling}
+For any fixed $q\ge2$, impose $d=O(K/\sqrt{\log(K+2)})$ dense modular equations (or any efficiently evaluated predicate of these residues) on the same sparse core. Theorem~\ref{thm:group} gives unchanged time exponent. The columns may contribute arbitrary nonlinear residue vectors. For ordinary linear equations over a prime modulus, Gaussian elimination may first replace the system by independent rows, rejecting inconsistent right-hand sides; thus the bound can use the modular rank instead of the number of listed equalities. This is not a claim of subexponential counting for arbitrary full-rank dense Boolean systems.
+
+Every counting theorem yields exact ranking/unranking and exact uniform sampling: process column variables in a fixed order, use binary search on their finite interval bounds, and call the same count algorithm with a tightened bound to determine how many completions lie in the lower half. There are $O(m\log(K+1))$ such calls, and the original core caps, incidences and summary bounds can be kept, so the exponent is unchanged. A uniform random integer between zero and the count minus one is sampled by rejection from binary strings in expected polynomial overhead, then unranked. If the count is zero report infeasibility. No rejection over full feasible vectors is needed.
+
+\section{Scope, related work, and further questions}
+The finite-difference functional is classical and the predecessor already uses it on \emph{all} rows as a dense fallback. The advance here is to apply that functional only to the added rows while evaluating the sparse core through weighted compressed contractions, and to use valuation-sensitive modular division. The summary tree uses standard deterministic monoid multiplication; the key quantitative choice is to transmit summaries only from blocks, not columns. The character orthogonality is also classical; the new accounting is the combination with compressed incidence mass, reduction of the character exponent within each block, and exact cyclotomic recovery. These yield a family of precise extensions, not a claim to have invented the constituent algebraic identities.
+
+The ProveIt root index, web index, OpenAI family 378 statement, Anthropic uniform CNF-counting statement, and related packages on weighted counting, projected constraints, rank interactions, and block Holant were inspected \cite{catalog,webcat,weighted,projected,holant,rankinteraction}. The latter packages address distinct parameters and some related global constraints; they are not additional premises. A limited public search located related global cardinality CSP work \cite{cardinality} and a reported weighted counting manuscript with one cyclic congruence \cite{weightedweb}; no claim of exhaustive priority or independent peer review is made. Our comparison is to the precise capacity-mass guarantee, not to every known algorithm for each special case.
+
+Further research questions: (1) Can the maximum-degree interface be exploited recursively to raise the general signed summary width from $K^{9/10}/\log K$ to nearly linear, without special group structure? (2) Can large moduli be handled with the character-filter time bound without the condition $qC_*=O(H)$, by a contraction theorem over succinct quotient rings? (3) Can rowwise entropy replace $K\log(2+M/K)$ when incidence density is highly uneven? (4) Can one select the sparse core and dense side rows algorithmically to optimize the combined bound? (5) Can a rigorous bit-model lower bound identify a regime where the summary cost is unavoidable?
+
+The new transfers are human-readable proofs conditional on Theorem~\ref{thm:import}. No Lean formalization, empirical asymptotic speedup, or proof of the imported theorem is claimed. The accompanying standard-library tests exercise exact small-instance identities, including even moduli, signed budgets and heavy rows/columns; they do not implement the imported fast routine. No repository files were changed.
+
+\begin{thebibliography}{10}
+\bibitem{catalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem catalog}, root index, retrieved December 2, 2026.
+\bibitem{webcat} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{Web theorem catalog}, retrieved December 2, 2026.
+\bibitem{mass} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/mass_budget_counting/paper.tex}{Subexponential exact counting in nonnegative integer programming}, December 2, 2026, source blob \texttt{42e6da71eee689e8d9612f2996c75e9d9d6c9aa3}.
+\bibitem{eth} OpenAI, \emph{The Exponential Time Hypothesis is False}, October 25, 2026, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{quantitative reduction, Theorem \texttt{thm:tensor-contraction}}. Pinned blob \texttt{80389ac39d987133b71b2ddc2593e6fcdd99871a}.
+\bibitem{weighted} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/weighted_counting_transfer}{Exact weighted counting without a weight-bit blowup}, December 1, 2026.
+\bibitem{projected} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/projected_constraint_counting}{Projected counting at the subexponential SAT scale}, December 2, 2026.
+\bibitem{holant} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/block_holant_research}{Exact counting below the exponential scale}, December 2, 2026.
+\bibitem{rankinteraction} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/rank_interaction_counting}{Subexponential exact partition functions for low-rank interaction systems}, December 1, 2026.
+\bibitem{cardinality} M. Bannach and M. Hecher, \href{https://proceedings.kr.org/2025/8/kr2025-0008-bannach-et-al.pdf}{Counting Solutions Under Cardinality Constraints: Structure Counts in Counting}, KR 2025.
+\bibitem{weightedweb} \href{https://hub.valency.io/works/W_k8mwz4m8}{Subexponential Weighted Counting and Exact Optimisation}, Valency Hub index, Proposition 6.23 (one congruence), accessed December 2, 2026.
+\end{thebibliography}
+\end{document}

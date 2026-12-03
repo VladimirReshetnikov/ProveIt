@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Rect}{\mathcal R}
+\title{\bfseries A precision staircase for weak random determinants\\[3pt]\large Linear-input-size approximation and an exact fourth-coefficient barrier}
+\author{Research extension of the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A recent ProveIt package identifies the expected determinant of an arbitrarily well-conditioned diagonal random matrix with the matching partition function of a weighted complete bipartite graph, and supplies an $O(n^2/\varepsilon)$ deterministic relative-approximation scheme. We improve the precision dependence at inverse-polynomial accuracies. For the same $2n$-dimensional ensemble, relative error $n^{-3}$ is attainable with $O(n^2)$ rational operations; relative error $n^{-4}$ is attainable with $O_\gamma(n^{\omega+\gamma})$ operations for every $\gamma>0$, where $\omega$ is the square matrix-multiplication exponent. For one fixed determinant-biased inverse entry, error $n^{-5}$ is attainable with $O(n^2)$ operations. The first three logarithmic matching coefficients are computable by row and column sums; the fourth is a local expression plus the weighted four-cycle count. Its exact arithmetic exponent is precisely $\omega$, even on an arbitrarily small nonempty positive open box. Assuming the catalogued exact exponent theorem, this is $9/4$. We give explicit error constants, a zero-free proof for arbitrary weighted graphs, closed formulas, a reduction by differentiation, and exact rational reference tests. The coefficient lower bound is not a lower bound for approximation algorithms.
+\end{abstract}
+
+\section{Main results and relationship to the source}
+Let $P=(p_{ij})\in[0,1]^{n\times n}$, $n\ge2$, and $0<\alpha\le1/(4n)$. For independent signs $\xi_{ij}\in\{-1,1\}$ of equal probabilities define
+\begin{equation}\label{eq:ensemble}
+ M=I_{2n}+\alpha\sum_{i,j=1}^n\xi_{ij}(p_{ij}E_{ii}+E_{n+j,n+j}).
+\end{equation}
+Here $E_{kk}$ is the coordinate projector. Thus $\E M=I$ and all outcomes have eigenvalues in $[3/4,5/4]$. Equivalently, the updates from a fixed positive base are independent nonnegative scalar multiples of fixed positive semidefinite rank-at-most-two directions. Set
+\[
+ F=\E\det M,\qquad h_v=\frac{\E[\det M\,(M^{-1})_{vv}]}{F}.
+\]
+The latter is a single inverse entry under the determinant-biased law. With weights $w_{ij}=\alpha^2p_{ij}$, let $G$ be the bipartite graph on $2n$ vertices with these edge weights (zero weights allowed), and put
+\[
+ Z_G(z)=\sum_{S\text{ matching}}z^{|S|}\prod_{e\in S}w_e.
+\]
+The source package \cite{ranktwo} proves $F=Z_G(1)$ and $h_v=Z_{G-v}(1)/Z_G(1)$, as well as an $O(n^2/\varepsilon)$ deterministic rational-operation approximation bound. For completeness the identities follow by expanding the product of diagonal entries: a used sign must occur at both endpoints to survive expectation, and used edges must be disjoint. Removing a diagonal coordinate removes that vertex from the surviving matching. The cofactor formula gives the second identity.
+
+Write $c_k(G)=[z^k]\log Z_G(z)$, with the formal logarithm at zero. We use exact binary field operations, including scalar operations; no bit cost is hidden inside a field operation. Let $\omega_F$ be the square matrix-multiplication arithmetic exponent over a characteristic-zero field $F$, with rational-function circuits allowed. For the approximation results take $F=\Q$ and rational inputs. For the exact-coefficient complexity theorem take $F=\R$ or $\Q$.
+
+\begin{theorem}[Precision staircase]\label{thm:main}
+For the ensemble \eqref{eq:ensemble}, let $0<\varepsilon\le1$ be rational. The following deterministic rational-output algorithms achieve relative error at most $\varepsilon$.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Sufficient accuracy range & Field-operation bound\\
+\midrule
+$F$ & $\varepsilon\ge4(4n)^{-3}$ & $O(n^2+\log(1/\varepsilon))$\\
+$F$ & $\varepsilon\ge4(4n)^{-4}$ & $O_\gamma(n^{\omega_\Q+\gamma}+\log(1/\varepsilon))$\\
+$h_v$ (one specified $v$) & $\varepsilon\ge8(4n)^{-5}$ & $O(n^2+\log(1/\varepsilon))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\gamma>0$ is arbitrary. The first and third bounds are unconditional and admit polynomial bit complexity. The second admits an unconditional elementary $O(n^3)$ rational-operation implementation of polynomial bit complexity; the improved exponent uses square matrix multiplication over $\Q$ in the arithmetic circuit model. Under the stipulated catalogued theorem $\omega_\Q=9/4$ \cite{mm}, it is $9/4+\gamma$. All constants in the accuracy ranges are independent of $\alpha$ and $P$.
+\end{theorem}
+
+\begin{theorem}[The first nonlinear complexity transition]\label{thm:barrier}
+The first three coefficients $c_1,c_2,c_3$ of the logarithmic weighted bipartite matching polynomial are simultaneously computable in $O(n^2)$ field operations. Computing $c_4$ exactly for an $n\times n$ weight matrix has exponent exactly $\omega_F$. The same exponent holds when rational circuits over $\R$ are required to be correct only on a nonempty open box of positive weights, however small the box is at each $n$. In particular, for any prescribed $\alpha>0$, computing $c_4$ with $w_{ij}=\alpha^2p_{ij}$ on an open amplitude box has exponent $9/4$ conditional on \cite{mm}. On the other hand, the difference $c_4(G-v)-c_4(G)$ for a specified vertex has an $O(n^2)$ algorithm, as do the first three differences.
+\end{theorem}
+
+For example, at $\varepsilon=n^{-3}$ the previously advertised general bound for $F$ is $O(n^5)$, whereas Theorem~\ref{thm:main} gives $O(n^2)$. Even the original proof's more precise depth-dependent bound is $O(n^4)$ in the asymptotic regime where depth three is required. At $\varepsilon=n^{-4}$, the advertised bound is $O(n^6)$, versus $n^{9/4+o(1)}$ in exponent notation. For $h_v$ at $\varepsilon=n^{-5}$ we obtain $O(n^2)$, in contrast to $O(n^4)$ for large $n$ when the original single-ratio recursion uses its tighter local error bound (or $O(n^5)$ if it uses the global depth). These are comparisons of proved upper bounds, not lower bounds on the old problem. The original scheme remains available for arbitrary finer accuracies; we do not claim a new complexity bound uniform over all $\varepsilon$.
+
+\section{A general zero-free estimate and the extra local power}
+The following analytic step applies to any finite simple graph $H$ with nonnegative edge activities and incident sum at most $\delta$, not merely a bipartite graph. It also holds for complex weights if the sum of their absolute values is bounded by $\delta$. Define $R_{H,v}(z)=Z_H(z)/Z_{H-v}(z)$.
+\begin{lemma}[Uniform zero-free disc]\label{lem:disc}
+Let $\delta>0$ and $r=(4\delta)^{-1}$. For every induced subgraph $H$ and every vertex $v$ of $H$, throughout $|z|\le r$, the matching polynomial is nonzero and
+\[
+ |R_{H,v}(z)-1|\le2|z|\delta\le\tfrac12.
+\]
+The analytic logarithm normalized to zero at $z=0$ satisfies $|\log R_{H,v}(z)|\le\log 2$ on this disc, and $|\log Z_H(z)|\le |V(H)|\log 2$.
+\end{lemma}
+\begin{proof}
+Classifying matchings by the edge covering $v$ gives the polynomial identity
+\[
+ Z_H=Z_{H-v}+z\sum_{u\sim_H v} w_{uv}Z_{H-v-u}.
+\]
+Induct on the vertex count, starting from the empty graph. All smaller denominators are nonzero, and the induction hypothesis implies $|R_{H-v,u}|\ge1/2$. Divide the identity by $Z_{H-v}$ to obtain
+\[
+ R_{H,v}=1+z\sum_{u\sim v}w_{uv}/R_{H-v,u}.
+\]
+The sum is bounded in modulus by $2|z|\delta$. The ratio stays within distance $1/2$ of one, so is nonzero and its logarithm is the absolutely convergent series for $\log(1+(R-1))$, bounded by $\sum_{j\ge1}(1/2)^j/j=\log 2$. Telescoping along any vertex deletion order proves the global logarithm bound. The polynomials and ratios are analytic on a neighborhood of the closed disc, since the denominators have no zeros there. The normalized logarithms agree with their formal Taylor expansions.
+\end{proof}
+
+\begin{corollary}[Certified truncation]\label{cor:tail}
+If $r>1$, then for any $k\ge0$,
+\begin{align*}
+ \left|\log Z_H(1)-\sum_{j=1}^k c_j(H)\right|
+ &\le \frac{|V(H)|\log 2}{r^{k+1}(1-r^{-1})},\\
+ \left|\log \frac{Z_{H-v}(1)}{Z_H(1)}-\sum_{j=1}^k(c_j(H-v)-c_j(H))\right|
+ &\le \frac{\log 2}{r^{k+1}(1-r^{-1})}.
+\end{align*}
+\end{corollary}
+\begin{proof}
+Apply Cauchy's coefficient bound on $|z|=r$ to the logarithms in Lemma~\ref{lem:disc} and sum the geometric tail. For complex weights the logarithms are interpreted by analytic continuation from zero. For nonnegative weights their values at one are the ordinary real logarithms.
+\end{proof}
+For \eqref{eq:ensemble}, $\delta\le1/(16n)$. Use $r=4n$, also when all weights are zero. Since $n\ge2$, $\log 2/(1-1/(4n))<2$, and the bounds above simplify to
+\begin{equation}\label{eq:tail}
+ |\log F-\textstyle\sum_{j=1}^kc_j(G)|\le(4n)^{-k},\qquad
+ |\log h_v-\textstyle\sum_{j=1}^k(c_j(G-v)-c_j(G))|\le 2(4n)^{-k-1}.
+\end{equation}
+The extra factor of $n$ in the second estimate is a genuine local effect: it bounds a single deletion ratio rather than the entire extensive log partition function. The disc and error estimates generalize to nonuniform weak weights on arbitrary graphs.
+
+\section{Closed formulas for the first four connected coefficients}
+We give all formulas over $\Q$ (and hence over any characteristic-zero field). Let $G$ be a simple bipartite graph with weights $w_e$, including zero weights if convenient. For each vertex $v$ and edge $e=uv$ define
+\[
+ s_v=\sum_{e\ni v}w_e,\quad b_v=\sum_{e\ni v}w_e^2,\quad S_e=s_u+s_v-w_e,
+ \quad T_e=w_eS_e,\quad t_v=\sum_{e\ni v}T_e.
+\]
+All these arrays are computed in time linear in the edge list plus vertices. A four-cycle or rectangle is a pair of distinct vertices in each side of the bipartition; its weight is the product of the four associated edge weights. Let $\Rect(G)$ be the sum over unordered rectangles, counting each once. Missing edges contribute zero.
+
+\begin{lemma}[Coefficient formulas]\label{lem:formulas}
+The first three coefficients are
+\begin{align*}
+ c_1&=\sum_e w_e,\\
+ c_2&=-\tfrac12\sum_e T_e,\\
+ c_3&=\tfrac12\sum_e w_e S_e^2-\tfrac16\left(\sum_v s_v^3-\sum_e w_e^3\right).
+\end{align*}
+Define the following six local sums:
+\begin{align*}
+ A&=\sum_e w_e S_e^3,& B&=\sum_v t_v^2-\sum_e T_e^2,\\
+ C&=\sum_v s_v^2t_v-\sum_e w_e^3 S_e,&
+ D&=\sum_v s_v^2(s_v^2-b_v)+\sum_e T_e^2,\\
+ E&=\sum_{e=uv}w_e^2(s_u-w_e)(s_v-w_e),&
+ K&=\sum_v s_v^4-\sum_e w_e^4.
+\end{align*}
+Then
+\begin{equation}\label{eq:c4}
+ \boxed{\displaystyle c_4=\frac{-4A-12B+12C-3D+6E+K}{24}+\Rect(G).}
+\end{equation}
+In particular, all terms other than $\Rect(G)$ require only linear work in the input edge list.
+\end{lemma}
+\begin{proof}
+For edge labels $e,f$ write $I_{ef}=1$ if they share an endpoint (including $e=f$), and zero otherwise. The following formal connected expansion is the independence-polynomial cluster identity:
+\begin{equation}\label{eq:cluster}
+ c_k=\frac1{k!}\sum_{e_1,\ldots,e_k}\prod_i w_{e_i}
+ \sum_{\substack{J\text{ connected simple graph}\\\text{on }[k]}}(-1)^{|E(J)|}\prod_{ij\in E(J)} I_{e_ie_j}.
+\end{equation}
+To see it, write the matching polynomial as the exponential generating sum of tuples weighted by $\prod_{i<j}(1-I_{e_ie_j})$. Repeated edges or conflicts make the product zero; surviving tuples enumerate each matching $k!$ times. Expanding the product gives all labelled graphs, each factoring over its connected components. The formal exponential formula follows by grouping according to set partitions: a partition's block weights multiply, and the factor $1/k!$ yields the exponential of the connected series. This proves \eqref{eq:cluster} including repeated edge labels.
+
+For $k=2$ the only connected graph is the edge, giving the negative half of $\sum_e w_eS_e$. For $k=3$ there are three labelled paths and one triangle. The path weight sum is $\sum_e w_eS_e^2$. A pairwise intersecting tuple of edges in a bipartite simple graph shares a vertex: if two distinct edges meet at $v$, an edge meeting both but not containing $v$ would join their other endpoints, on the same side of the bipartition. An all-equal tuple is counted twice by summing over common vertices, so the triangle sum is $\sum_v s_v^3-\sum_e w_e^3$. This proves the first three identities.
+
+For $k=4$, group the labelled connected graphs by isomorphism type. In the next table the ``weight'' is the sum of $\prod_i w_{e_i}$ over assignments satisfying all incompatibility constraints for one fixed labelled representative. Nonedges of the representative impose no restrictions.
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+Graph & labelled count & sign & weight\\
+\midrule
+three-leaf star &4&$-$&$A$\\
+four-vertex path &12&$-$&$B$\\
+triangle with pendant &12&$+$&$C$\\
+four-cycle &3&$+$&$D+2E+8\Rect(G)$\\
+diamond ($K_4$ minus one edge) &6&$-$&$D$\\
+$K_4$ &1&$+$&$K$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The multiplicities are $4!$ divided by automorphism counts $6,2,2,8,4,24$. These exhaust connected graphs: three-edge trees; four-edge unicyclic graphs with a triangle or cycle of length four; and the two denser possibilities.
+
+The star is summed by choosing its central edge label and then the three neighbours independently. For the path, sum over its adjacent internal labels with weights $T_eT_f$; sharing a vertex can be counted by $\sum_v t_v^2$, subtracting the double-counted diagonal $\sum_e T_e^2$. For the triangle with pendant, the triangle's three labels share a vertex, and the distinguished pendant attachment contributes $S_e$. Summing common vertices gives $\sum_v s_v^2t_v$, with the all-equal triangle labels corrected by $\sum_e w_e^3 S_e$. For $K_4$ use the same common-vertex rule on four labels.
+
+For the diamond, first choose the two labels $e,f$ at its degree-three vertices. They must be incompatible. The two remaining labels can be independently chosen among common neighbours of $e,f$. If $e=f$, their weighted sum is $S_e$; if $e\ne f$ meet at $v$, it is $s_v$. This gives exactly $D$. For the four-cycle, choose opposite labels $e,f$. The incompatible pairs give the same $D$. Write a disjoint ordered pair as $e=(i,j)$ and $f=(x,y)$, with $i\ne x,j\ne y$. Its common neighbours can only be $(i,y)$ and $(x,j)$, hence the contribution is
+\[
+ w_{ij}w_{xy}(w_{iy}+w_{xj})^2.
+\]
+Summing the first square term gives $E$, by fixing $(i,y)$ and separately summing the other edge at each endpoint. The second square term gives $E$ by symmetry. The cross term gives $8\Rect(G)$: each unordered rectangle admits four ordered opposite pairs, and the coefficient of the cross term is two. Combining the table with \eqref{eq:cluster} gives \eqref{eq:c4}.
+\end{proof}
+
+\section{The matrix multiplication barrier and the rooted saving}
+For a rectangular weight matrix $W=(w_{ij})$, the ordered rectangle sum, including repeated rows and columns, is $\tr((WW^{\mathsf T})^2)$. Removing the two types of repetitions by inclusion--exclusion gives
+\begin{equation}\label{eq:gram}
+ 4\Rect(G)=\tr((WW^{\mathsf T})^2)
+ -\sum_i\Big(\sum_j w_{ij}^2\Big)^2
+ -\sum_j\Big(\sum_i w_{ij}^2\Big)^2+\sum_{ij}w_{ij}^4.
+\end{equation}
+Each true rectangle has four choices of ordered rows and ordered columns. The trace is the sum of squares of the Gram matrix entries. For $n\times n$ weights this formula uses one square matrix product and $O(n^2)$ other work, yielding the claimed upper exponent. Equations \eqref{eq:c4} and \eqref{eq:gram} also recover the scalar polynomial
+\[
+ g(W)=\tr((WW^{\mathsf T})^2)
+\]
+from any exact circuit for $c_4$ with only $O(n^2)$ overhead.
+
+\begin{lemma}[Scalar quartic is matrix-multiplication complete]\label{lem:quartic}
+Over a characteristic-zero field, if $g$ in size $2m$ has a rational arithmetic circuit of size $s$, there is a rational circuit multiplying two independent $m\times m$ matrices with $O(s+m^2)$ operations. This holds if the initial circuit is only promised correct on a nonempty real open box (over $\R$).
+\end{lemma}
+\begin{proof}
+Correctness on a real open box implies a rational-function identity, by clearing denominators and polynomial identity on an open set. To avoid possible zero denominators on the specialization below, take a generic constant basepoint $W_0$ where every intermediate division is defined, and substitute $W_0+tX$ into the circuit. Compute all gates in $F[X][t]/(t^5)$. Inversion uses constant nonzero $b_0$ and the recurrence $a_0=b_0^{-1}$, $a_i=-b_0^{-1}\sum_{j=1}^ib_ja_{i-j}$. This costs $O(1)$ operations per original gate; the coefficient of $t^4$ is $g(X)$ by homogeneity. It gives a division-free circuit of size $O(s+m^2)$ valid on every input. A basepoint exists because the field is infinite and there are finitely many nonzero denominator polynomials.
+
+Reverse-mode differentiation (the Baur--Strassen argument \cite{bs}) computes every first partial derivative at constant-factor overhead. Explicitly, keep gate values and propagate adjoints backwards: for each binary gate, add its adjoint times the corresponding local derivative to each predecessor. There are at most two incoming edges per gate, and the derivative of addition, subtraction, or multiplication requires only a constant number of operations. Initialize the output adjoint to one. For the quartic polynomial,
+\[
+ \nabla g(W)=4WW^{\mathsf T}W.
+\]
+Indeed, differentiating the trace gives four identical terms after using cyclicity and transposition. At the block substitution
+\[
+ W=\begin{pmatrix}X&0\\I_m&Y\end{pmatrix},
+ \qquad (WW^{\mathsf T}W)_{12}=XY.
+\]
+The upper-right block is therefore the desired product after scaling by $1/4$. The construction preserves the operation bound.
+\end{proof}
+
+The lemma and \eqref{eq:c4}--\eqref{eq:gram} show that the exponent of $c_4$ is at least $\omega_F$. More formally, $\omega_F\le\max(2,\text{exponent}(c_4))$. Since $\omega_F\ge2$ and computing $c_4$ requires $\Omega(n^2)$ operations by genuine dependence on every input (it specializes to $-w_e^4/4$ when other weights vanish), this implies equality even if $\omega_F=2$. For the dependence bound, a single-output fan-in-two circuit whose output depends on $n^2$ distinct variables has at least $n^2-1$ binary gates in its ancestor DAG. Rescaling all variables by a nonzero scalar only changes the homogeneous coefficient by its fourth power. Thus the restriction to any positive box or to weights $\alpha^2P$ does not change the exponent. The catalogued exact matrix multiplication result, Theorem \texttt{thm:square} in \cite{mm}, is the only nonclassical input for the value $9/4$.
+
+\paragraph{A rooted rectangle needs no fast multiplication.}
+If the specified vertex $v$ is row $i$, the rectangles lost on deletion are
+\begin{equation}\label{eq:root}
+ \Rect(G)-\Rect(G-v)=\frac12\sum_{x\ne i}\left[
+ \left(\sum_j w_{ij}w_{xj}\right)^2-\sum_j (w_{ij}w_{xj})^2\right].
+\end{equation}
+For each other row, expand the square to sum over distinct column pairs. The expression requires $O(n^2)$ operations, and transposition handles column vertices. Evaluate the six local sums for $G$ and $G-v$ separately, and use \eqref{eq:root} for their rectangle difference. This proves the rooted assertion of Theorem~\ref{thm:barrier}. In fact the formulas apply to rectangular weight arrays of $a$ rows and $b$ columns, with $O(ab+a+b)$ local cost.
+
+\section{The approximation algorithms and bit model}
+For global evaluation compute $c_1,c_2,c_3$ and, if needed, $c_4$; for the local evaluation compute their differences. Let $k$ be any available truncation order satisfying the corresponding tail bound in \eqref{eq:tail} at most $\varepsilon/4$. Put $t$ equal to the truncated logarithm. We do not assume logarithm or exponential gates.
+
+Since $1\le Z_G(1)\le\prod_e(1+w_e)\le e^{1/16}$ and $1/(1+\delta)\le h_v\le1$, we have $|t|<1$ when the tail is at most $\varepsilon/4$. The latter ratio bound follows from the real positive deletion recurrence. Choose $p\ge1$ with $3\cdot 2^{-p}\le\varepsilon/4$, and return the rational number
+\[
+ \widehat f=\sum_{j=0}^p\frac{t^j}{j!}.
+\]
+A one-term recurrence evaluates this sum in $O(p)$ field operations, and Taylor's theorem bounds $|\widehat f-e^t|\le e/(p+1)!\le3\cdot 2^{-p}$. For the actual target $f=F$ or $h_v$, $f\ge1/2$; hence
+\[
+ \left|\frac{\widehat f}{f}-1\right|
+ \le 2(\varepsilon/4)+e^{\varepsilon/4}-1\le\varepsilon,
+\]
+where $e^{x/4}-1\le x/2$ for $0\le x\le1$. This proves Theorem~\ref{thm:main} and the explicit ranges. Selecting $p$ by doubling powers of two and $k$ by testing four rational inequalities requires only $O(\log(1/\varepsilon))$ additional operations. The formula for $k=4$ can be skipped when not required.
+
+\paragraph{Exact rational computation.}
+The local sums, elementary Gram computation, and rooted formula are constant-degree polynomials in the rational weights, with fixed rational scalar coefficients. Clearing all input denominators gives a common denominator with bit length at most the sum of input denominator lengths. Their intermediate sums and products have polynomial bit lengths using straightforward exact rational arithmetic. The Taylor recurrence increases numerator and denominator lengths by at most $O(p)$ times the bit length of $t$ plus $O(p\log(p+1))$ for factorials, up to polynomial factors if unreduced pairs are used. Reducing fractions as needed gives polynomial bit complexity in the input length and $\log(1/\varepsilon)$ for these bounded-order schemes. For the fast exponent the claim concerns arithmetic over $\Q$. A rational matrix-multiplication circuit can be made division-free with constant-factor overhead by the degree-two version of the generic-basepoint truncation in Lemma~\ref{lem:quartic}, extracting the highest-degree part of each output. Thus exceptional input denominators pose no issue. An arbitrary nonuniform fast circuit is not itself a bit-complexity guarantee. One may instead use an ordinary cubic rational Gram product for a completely explicit polynomial-time implementation. If fixed rational bilinear matrix multiplication schemes realizing the exponent are chosen, their recursive implementations also have polynomial coefficient bit growth, but we do not provide such an implementation here. In particular no claim is made about the bit exponent $9/4$.
+
+\paragraph{Extending beyond the accuracy ranges.}
+For finer precision one can run the original source approximation algorithm \cite{ranktwo}. The present method provides certified improved bounds at the stated accuracies, including $\varepsilon=n^{-3},n^{-4},n^{-5}$ in the respective cases. We have not proved that the exact-coefficient barrier transfers to approximate evaluation at those accuracies. Different approximation methods might avoid calculating $c_4$ exactly. Likewise, the rooted result concerns one specified vertex, not all $2n$ biased inverse entries simultaneously. The global exact-evaluation lower bound in the source is logically separate.
+
+\section{Reproducibility, limitations, and future questions}
+The reference Python code uses exact fractions and a subset recursion for the true matching polynomial. It checks all first four coefficients, rooted differences including the rectangle term, certified approximations at all four thresholds, and the block substitution in Lemma~\ref{lem:quartic}. The test suite covers all binary $2\times3$ supports and seeded rational signed weights, and separately the weak nonnegative regime for numerical guarantees. The tests do not prove the identities; they are independent finite checks of the formulas. The proofs in this manuscript are the justification. No fast matrix multiplication backend, Lean proof, or independent referee verification is provided.
+
+The repository's root and \texttt{web} catalogs were both inspected, including the OpenAI theoretical computer science index, the Hexagon complexity catalog headings, the parent package's source and the matrix-multiplication statements. The source claims are accepted as instructed, not re-proved. The matching identity was also re-derived above. The novelty is the combination of the weak-interaction disc, explicit coefficient decomposition, rooted saving and arithmetic barrier in this ensemble. Classical connected-cluster expansions and reverse-mode differentiation are not claimed as new. A limited external search on cluster coefficients and differentiation was not a systematic priority search; global novelty remains unverified.
+
+Natural next questions are whether higher logarithmic coefficients have a hierarchy governed by weighted connected bipartite subgraph counts; whether the fifth coefficient admits a similarly sharp classification; and whether sufficiently fine approximation can provably force exact matrix-multiplication complexity in an appropriate model. No answer to these questions is asserted here.
+
+\begin{thebibliography}{9}
+\bibitem{ranktwo} ProveIt research package, \emph{A Rank-Two Complexity Threshold for Expected Determinants}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/rank_two_annealed_determinant}{package}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/rank_two_annealed_determinant/paper.tex}{LaTeX source}, accessed 2 December 2026. Source blob \texttt{ffe7dd85a146957c71eee3849f6c72aa44a33bac}.
+\bibitem{mm} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026, Theorem \texttt{thm:square}, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex\#L12-L15}{pinned theorem}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{ProveIt web entry 379.6}. Assumed for the numerical exponent only.
+\bibitem{bs} W.~Baur and V.~Strassen, The complexity of partial derivatives, \emph{Theoretical Computer Science} 22 (1983), 317--330. \href{https://doi.org/10.1016/0304-3975(83)90110-X}{DOI}.
+\end{thebibliography}
+\end{document}

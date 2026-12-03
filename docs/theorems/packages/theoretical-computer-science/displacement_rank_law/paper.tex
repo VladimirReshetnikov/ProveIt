@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\D}{\Delta}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Frob}{\mathrm F}
+\title{The Sharp Displacement-Rank Law for Implicit Matrix Products\\[3pt]\large Full-rank correction, determinant and inverse complexity, and heterogeneous chains}
+\author{Research note prepared for the ProveIt project}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $E=A_1\cdots A_\ell-C$, where $\ell\ge2$ is fixed and the input consists of dense integer matrices. We promise low displacement rank of the \emph{residual}, not low rank or structure of any factor. For the nilpotent down-shift $Z_n$, put $\D(E)=E-Z_n E Z_n^t$. Assuming the exact rectangular matrix-multiplication exponent catalogued in ProveIt, the worst-case deterministic arithmetic exponent for recovering $E$ or its exact-size displacement generator, or computing just $\|E\|_\Frob^2$, under $\rk\D(E)=O(n^\rho)$ is
+\[\boxed{e(\rho)=\begin{cases}2,&0\le\rho\le1/2,\\1+\rho+1/(4\rho),&1/2<\rho\le1.\end{cases}}\]
+The lower bounds hold even when every factor is invertible and the residual is positive definite with condition number at most $5/3$. On this positive-definite class the same exact exponent holds for its determinant and its dense inverse. The upper algorithms discover the displacement rank rather than requiring it as input. A more general theorem gives the exact heterogeneous dense-output exponent for invertible, sparsely separable displacement operators, including Cauchy-like and rectangular Stein structure. The proofs combine the catalog's deterministic Wronskian rank condenser, a displacement compiler, boundary-preserving Schur recursion, and a positive-definite block embedding with derivative recovery. Complexity claims are in exact arithmetic, not bit complexity. The catalogued exponent and rank-product result are assumed as requested; worldwide priority and independent formal verification are not claimed.
+\end{abstract}
+
+\section{Model, imported results, and main statements}
+All inputs are explicit integer arrays, with arithmetic over $\Q$ at unit cost, regardless of scalar height. Charge reads, writes, additions, subtractions, multiplications, divisions by nonzero scalars, equality and order tests, and elementary index operations. No digit extraction, floors of field elements, or conversion of arbitrary scalars into addresses is allowed. Lower bounds also cover nonuniform finite arithmetic computation trees in this model. A rational-pair input variant is possible by clearing denominators of the factors and residual term, but no bit bound follows from this. All dimension and rank exponents and the chain length are fixed. A complexity exponent $e$ means $O_\eps(n^{e+\eps})$ upper bounds for every fixed $\eps>0$, and no $O(n^{e-\eps})$ worst-case bound for any fixed $\eps>0$.
+
+We use the following assumptions from the repository. The full proof of the first premise is not reconstructed here.
+\paragraph{R (exact rectangular exponent).} For the decreasing rearrangement $x\ge y\ge z$ of $a,b,c\ge0$, the formal division-free exponent of rectangular multiplication over $\Q$ is
+\begin{equation}\label{eq:W}
+\W(a,b,c)=x+y+\frac{[(x+y)z-xy]_+^2}{4xyz},\qquad [t]_+=\max(t,0),
+\end{equation}
+with the correction zero for $z=0$. This is the exact scope statement in web family 107 \cite{web107}. In particular $\omega=9/4$. We use upper and lower bounds. The function is symmetric, monotone in each argument (padding), continuous, and at least the sum of the two largest weights. In particular
+\begin{align}
+\W(1,1,\rho)&=\begin{cases}2&\rho\le1/2,\\1+\rho+1/(4\rho)&\rho\ge1/2,\end{cases}\label{eq:curve}\\
+\W(1,\rho,\rho)&=1+\rho+\rho^2/4\quad(0\le\rho\le1).\label{eq:skinny}
+\end{align}
+Fixed finite bilinear algorithms can be recursively applied to blocks to realize uniform algorithms with arbitrary exponent slack; equivalently we use the uniformity argument in the local rank-product paper \cite{rank}. Input/output access is dominated by the pairwise-size lower bounds. For varying shapes in a fixed bounded exponent range one may pad to a fixed finite rational grid and absorb its mesh into the slack.
+
+\paragraph{P (local rank-product theorem).} We use the deterministic integer rank-adaptive chain result from \cite{rank}, which itself assumes R. For $d_i=\lceil n^{a_i}\rceil$, $h=\min_i a_i$, and product $P=A_1\cdots A_\ell$ of rank at most $O(n^t)$, $0\le t\le h$, the exact dense-output exponent is
+\begin{equation}\label{eq:chain}
+F_a(t)=\max\left\{\W(a_0,a_\ell,t),\ \max_{1\le i\le\ell}\W(a_{i-1},a_i,t)\right\}.
+\end{equation}
+It also computes an exact-size rank factorization for square factors in exponent $e(t)=\W(1,1,t)$, without knowing the rank. We reuse its Wronskian and rectangular rank-revealing elimination lemmas in Section~\ref{sec:hetero}. Constant-factor dimension and rank changes do not change exponents, by padding and rescaling the size parameter.
+
+For $n\times n$ matrices let $Z=Z_n$ have ones at $(i+1,i)$ and zeros elsewhere. Set $E=P-C$, $q=\rk\D(E)$ with $\D(X)=X-ZXZ^t$. The rank promise is $q\le K_n=\min(n,\max(5,\lceil n^\rho\rceil))$; the harmless constant 5 ensures the endpoint $\rho=0$ contains the lower-bound family. The algorithm need not be given $K_n$.
+
+\begin{theorem}[Square displacement-rank law]\label{thm:main}
+Under R and P, the following three tasks have exact exponent $e(\rho)$ in \eqref{eq:curve}: (i) materialize $E$ (or correct $C$ to $P$); (ii) return $q$ and explicit $G,H\in\Q^{n\times q}$ with $\D(E)=GH^t$; (iii) return the single scalar $\|E\|_\Frob^2=\sum_{ij}E_{ij}^2$. All three upper bounds are rank adaptive, up to exponent slack. All lower bounds continue to hold on the subclass where each $A_i$ is invertible and $E$ is symmetric positive definite with condition number at most $5/3$.
+\end{theorem}
+\begin{theorem}[Determinant and inverse]\label{thm:det}
+On the positive-definite subclass of Theorem~\ref{thm:main}, the exact exponent for either $\det E$ alone or the dense inverse $E^{-1}$ is also $e(\rho)$. In addition to R and P, the upper bound uses the classical structured-matrix multiplication bound stated in Lemma~\ref{lem:structured}. No generic-pivot or randomization assumption is imposed on the input. The lower bound does not use that classical upper bound.
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}\toprule
+Displacement-rank scale & Exact exponent & Gain over $9/4$\\\midrule
+$O(1)$ or $O(n^{1/2})$ & $2$ & $1/4$\\
+$n^{2/3}$ & $49/24$ & $5/24$\\
+$n^{3/4}$ & $25/12$ & $1/6$\\
+$n^{9/10}$ & $98/45$ & $13/180$\\
+$n$ & $9/4$ & $0$\\\bottomrule
+\end{tabular}
+\end{center}
+The gain holds for any fixed $\rho<1$. The class includes genuinely full-rank and dense matrices: $E=nI+\mathbf1\mathbf1^t$ is positive definite with condition number 2 and displacement rank at most 3, even though its ordinary rank is $n$. The result is not merely an application of low ordinary rank to the requested output. The central issue is that no displacement generator is provided and the product can undergo arbitrary exact cancellation with $C$.
+
+\section{Displacement compiler and square upper bounds}\label{sec:compiler}
+\begin{lemma}[Invertible shift displacement]\label{lem:prefix}
+For a rectangular $m\times d$ matrix $X$, the linear map $\D(X)=X-Z_m X Z_d^t$ is invertible. Writing $Y=\D(X)$, its inverse is
+\begin{equation}\label{eq:prefix}
+X_{ij}=Y_{ij}+X_{i-1,j-1}=\sum_{s=0}^{\min(i,j)-1}Y_{i-s,j-s}\quad (1\le i\le m,\ 1\le j\le d),
+\end{equation}
+where out-of-range entries vanish. It takes $O(md)$ operations for dense reconstruction, or $O(mk)$ when only the first $k$ columns of $Y$ are supplied and requested.
+\end{lemma}
+\begin{proof}
+The shifted matrix at $(i,j)$ is $X_{i-1,j-1}$. The recurrence uniquely determines all entries in increasing row order; the restricted recurrence stays inside the first $k$ columns.
+\end{proof}
+
+For square factors, define a chain with internal dimension $4n$:
+\begin{align*}
+B_1&=[\,A_1\mid -ZA_1\mid -C\mid ZC\,],\\
+B_i&=\operatorname{diag}(A_i,A_i,I,I)\quad(1<i<\ell),\\
+B_\ell&=[\,A_\ell^t\mid (A_\ell Z^t)^t\mid I\mid Z\,]^t.
+\end{align*}
+The last notation means vertical concatenation of $A_\ell,A_\ell Z^t,I,Z^t$. Direct multiplication gives
+\begin{equation}\label{eq:compiler}
+B_1\cdots B_\ell=P-ZPZ^t-C+ZCZ^t=\D(E).
+\end{equation}
+No multiplication of two dense variable matrices is used to construct the blocks. All arrays have $O(n^2)$ entries and construction is integer arithmetic with $O(n^2)$ cost. If a square-chain version of P is desired, embed both endpoints in $4n$ rows or columns with zero padding; the rank is unchanged.
+
+Apply the rank-adaptive algorithm P to the compiled chain. This returns the true rank $q$ and an exact factorization of $\D(E)$ in exponent $e(\rho)$. For full output, multiply the two factors at exponent $\W(1,\rho,1)=e(\rho)$ and use Lemma~\ref{lem:prefix}. For correction, add $C$ in $O(n^2)$ work. For the scalar norm, sum squares of the recovered array in $O(n^2)$ work. These are worst-case upper bounds; the actual $q$ controls the algorithm. If $q=0$, the residual vanishes. This proves the upper part of Theorem~\ref{thm:main}.
+
+\section{Positive-definite lower bounds}\label{sec:lower}
+We first give a reduction that handles all output tasks, including a determinant scalar. The restriction to integer inputs is essential for the deterministic upper condenser, but it does not weaken the formal arithmetic lower bound.
+\begin{lemma}[Generic branch and degree-two extraction]\label{lem:generic}
+Fix dimensions and a polynomial parameterization of promised inputs by integers in a Zariski-dense subset of $\Q^M$. A finite worst-case $S$ arithmetic program with tests has some branch whose rational circuit of size $O(S)$ is correct as a formal rational identity for any polynomial or rational-function output prescribed on that subset. If its rational outputs are used to recover the entries of a bilinear matrix product at total cost $S'$, then a division-free circuit of size $O(S')$ computes that product.
+\end{lemma}
+\begin{proof}
+The bounded computation tree has finitely many paths. Since affine space over an infinite field is irreducible, a finite union of proper algebraic subsets cannot contain a Zariski-dense set. At least one path is taken on a Zariski-dense set. All denominators on that path are nonzero rational functions; clearing denominators proves the formal identity. This argument also accommodates sign comparisons. For the final claim choose rational constants for all variables at a point where the finitely many circuit denominators do not vanish. Replace the two groups of bilinear inputs by $U_0+tU,V_0+tV$, fix the auxiliary variables at their chosen constants, and perform each operation modulo $t^3$. The constant coefficient of every denominator is fixed and nonzero, so truncated division uses a constant number of division-free operations. The $t^2$ coefficient of the desired product is $UV$. This is the usual bounded-degree division removal used in \cite{rank}.
+\end{proof}
+
+\subsection{A uniformly conditioned embedding with invertible factors}
+Let $m=\lfloor n/4\rfloor$, and for large $n$ take $k=\min(m,\lfloor(K_n-1)/4\rfloor)$. Then $k=\Theta(n^\rho)$, including $\rho=0,1$. Partition coordinates into disjoint groups $I,J,L_1,L_2$ of sizes $k,m,m,m$, with $I$ first and any leftover coordinates last. Let $U\in\Z^{m\times m}$, $V,W\in\Z^{m\times k}$, and $D\in\Z^{k\times k}$ symmetric with independent upper-triangular entries. Write $P_*=UV$ and $Q=P_*-W$. Let $K(M)$ denote the symmetric off-diagonal block matrix with $(J,I)$ block $M$, $(I,J)$ block $M^t$, and other entries zero. Let $D_I$ be $D$ embedded on $I\times I$.
+
+Use sparse square-zero matrices $N_1,N_2$ with the only nonzero blocks
+\begin{align*}
+(N_1)_{J,L_1}=U,\quad &(N_1)_{I,L_2}=V^t,\\
+(N_2)_{L_1,I}=V,\quad &(N_2)_{L_2,J}=U^t.
+\end{align*}
+The disjoint supports give $N_1^2=N_2^2=0$ and $N_1N_2=K(UV)$. Set
+\begin{equation}\label{eq:embed}
+\begin{split}
+A_1&=I_n+N_1,\quad A_2=I_n+N_2,\quad A_i=I_n\ (i\ge3),\\
+C&=(1-\lambda)I_n+N_1+N_2+K(W)-D_I,\\
+E&=\lambda I_n+K(Q)+D_I.
+\end{split}
+\end{equation}
+Both nontrivial factors are invertible (indeed unipotent). The entire parameterization costs $O(n^2)$ arithmetic operations; computing $UV$ is \emph{not} part of it. Since the image of $K(Q)+D_I$ is contained in the sum of the $I$-coordinate space and the embedded image of $Q$ in $J$, its rank is at most $2k$. Thus
+\begin{equation}\label{eq:rank}
+\rk\D(E)\le\rk\D(\lambda I_n)+2\rk(K(Q)+D_I)\le1+4k\le K_n.
+\end{equation}
+For
+\[
+H_0=1+\|U\|_\Frob^2+\|V\|_\Frob^2+\|W\|_\Frob^2+\|D\|_\Frob^2,\qquad \lambda\ge16H_0,
+\]
+we have $\|K(Q)+D_I\|_2\le\|U\|_\Frob\|V\|_\Frob+\|W\|_\Frob+\|D\|_\Frob\le(5/2)H_0<\lambda/4$. Hence $E$ is positive definite and $\kappa_2(E)\le5/3$. The integer parameters satisfying this inequality are Zariski dense: for each integer choice of the other variables there are infinitely many integers $\lambda$; a polynomial vanishing on all such points has all its coefficients (as a polynomial in $\lambda$) vanishing on the full integer grid. We may similarly set $D=0$ or $W=0$ and use density in the remaining parameters.
+
+\subsection{The quadratic baseline}
+Even for constant displacement rank and scalar or compressed output, $\Omega(n^2)$ operations are needed. Take $k=1$, $U=0$, $V=\mathbf1$, $W=D=0$, with a fixed integer $\lambda$ large enough for this input and all single-entry changes $U_{ij}=1$. Each of the $m^2$ possible changes affects a nonempty set of input positions in \eqref{eq:embed}, and these sets are pairwise disjoint (the occurrences of $U$ or its transpose). The changed residual has one nonzero off-diagonal pair; it stays positive definite and has displacement rank at most 5. Its dense array, its displacement, its inverse, its squared Frobenius norm and its determinant all differ from the baseline: the squared norm increases by 2 and the determinant becomes $\lambda^{n-2}(\lambda^2-1)$ instead of $\lambda^n$. For a correct generator output, the represented displacement must change. If a deterministic algorithm does not read any position in one of these disjoint sets on the baseline, its transcript and output are unchanged on that perturbation. Therefore it must read at least $m^2$ positions. This proves the desired lower bound for $0\le\rho\le1/2$ and handles the constant-rank endpoint.
+
+\subsection{Dense, generator, and norm outputs}
+For $1/2<\rho<1$, take the above $k=\Theta(n^\rho)$. If $W=D=0$, the $(J,I)$ block of the dense residual is $UV$. Thus dense recovery costs at least $\W(1,1,\rho)$. The $O(n^2)$ preprocessing is strictly below this exponent; Lemma~\ref{lem:generic} handles division and tests.
+
+For exact-size generators, compute just the first $k$ columns of $\D(E)$ from $G H_{I,:}^t$, then apply the restricted recurrence \eqref{eq:prefix}. The additional work has exponent at most $\W(1,\rho,\rho)$ (plus $O(nk)$). This is strictly below the target, since
+\begin{equation}\label{eq:gap}
+e(\rho)-\W(1,\rho,\rho)=\frac{1-\rho^3}{4\rho}>0\qquad(1/2<\rho<1).
+\end{equation}
+Consequently a smaller generator exponent would violate R. The same argument works for any explicitly returned width $O(n^\rho)$ for $\rho<1$.
+
+For the scalar norm use $D=0$ and free $W$. On the Zariski-dense embedded domain,
+\[f(U,V,W,\lambda)=\|E\|_\Frob^2=n\lambda^2+2\|UV-W\|_\Frob^2,\qquad \frac{\partial f}{\partial W_{ij}}=4(W_{ij}-(UV)_{ij}).\]
+Reverse differentiation of a rational straight-line circuit (the Baur--Strassen principle \cite{baur}) computes all these derivatives in $O(S)$ operations plus input/output bookkeeping. Indeed at each binary arithmetic gate one propagates its adjoint to its two arguments using the local sum, product or quotient rule. Holding $\lambda$ independent is legitimate by density. Thus $UV$ is recovered with only $O(S+n^2)$ operations. Lemma~\ref{lem:generic} yields the same lower exponent.
+
+The endpoint $\rho=1$ follows by restricting to all smaller fixed exponents $\rho'<1$ and taking their supremum. For the generator lower bound at this endpoint we require exact size $q$ (or width $O(q)$) so that restricting the input rank also restricts the returned width; an arbitrary width $n$ is not covered. This finishes Theorem~\ref{thm:main}.
+
+\subsection{Determinant and inverse readout}
+Allow arbitrary symmetric $D$ and $W$ as in \eqref{eq:embed}. Let
+\[T=(E^{-1})_{I,I},\qquad R_0=(E^{-1})_{J,I}.\]
+Block inversion (the $J\times J$ block is $\lambda I_m$) gives
+\begin{equation}\label{eq:readout}
+T=(\lambda I_k+D-\lambda^{-1}Q^tQ)^{-1},\qquad R_0=-\lambda^{-1}QT,
+\qquad UV=W-\lambda R_0T^{-1}.
+\end{equation}
+For the dense inverse task, the blocks are already present. Inversion of $T$ and the last skinny product cost at most exponent $\W(1,\rho,\rho)$: $\omega\rho\le\W(1,\rho,\rho)$ by padding (or \eqref{eq:skinny}).
+
+For the determinant task let $g=\det E>0$. Jacobi's formula on the invertible locus gives
+\begin{align*}
+\partial_{D_{ii}}g&=gT_{ii},&\partial_{D_{ij}}g&=2gT_{ij}\quad(i<j),\\
+\partial_{W_{ij}}g&=-2g(R_0)_{ij}.&&
+\end{align*}
+The first set of variables consists of the independent symmetric entries only. Differentiating the generic rational circuit for the determinant, then dividing by $g$ (and by 2 where required), gives $T,R_0$ and hence \eqref{eq:readout}. All divisions are legal as rational identities; $T$ is positive definite on the promised domain. Formula \eqref{eq:gap} gives a strict overhead gap for $1/2<\rho<1$. Lemma~\ref{lem:generic} eliminates divisions from the resulting bilinear product, even though the original determinant polynomial has growing degree: the \emph{recovered} outputs have degree two. The baseline and continuity argument give the other endpoints. This proves the lower part of Theorem~\ref{thm:det}.
+
+\section{Fast structured determinant and inverse after recovery}\label{sec:detupper}
+We supply the missing deterministic postprocessing argument, rather than infer a determinant bound from an unstructured dense output.
+\begin{lemma}[Classical structured application]\label{lem:structured}
+Given a length-$r$ generator of $X-Z_sXZ_s^t$ for a square matrix of order $s$, multiplication of $X$ (or $X^t$) by $b$ explicit right-hand sides costs $\softO(s\max(r,b)\min(r,b)^{\omega-2})$ field operations for $r,b\ge1$. One may pad widths or use dense multiplication when necessary. Here $\omega>2$ is any feasible square multiplication exponent.
+\end{lemma}
+This is the Toeplitz-like case of Bostan--Jeannerod--Mouilleron--Schost \cite[Theorem 1.2]{bostan}, stated explicitly in \cite[Proposition 2.1]{pernet}. We use it over $\Q$, not as a new claimed theorem. The transpose swaps the two Stein generators, so it has the same bound. This is an additional classical algorithmic input only for this section.
+
+Use the commutator $\nabla_s(X)=Z_sX-XZ_s$ (a singular displacement), together with the first column of $X$. It is convenient because inverse and Schur-complement generators are inexpensive. The identities
+\begin{equation}\label{eq:convert}
+\nabla_s(X)=-\D(X)Z_s+Z_sXe_s e_s^t,\qquad
+\D(X)=-\nabla_s(X)Z_s^t+Xe_1e_1^t
+\end{equation}
+follow from $Z_s^t Z_s=I-e_s e_s^t$ and $Z_s Z_s^t=I-e_1e_1^t$. Consequently we can pass from Stein to commutator representation using at most one extra column and a boundary column computed by Lemma~\ref{lem:structured}. Conversely the first column converts a commutator representation to a Stein generator with at most one extra column. Here and below a generator may have redundant columns; its length, not its exact rank, is the complexity parameter.
+
+\begin{lemma}[Deterministic Schur recursion]\label{lem:schur}
+Given a length-$r$ Stein generator of a positive-definite $s\times s$ matrix $X$, one can compute its determinant and a commutator generator plus first column of $X^{-1}$ in $\softO(s(r+\log(2s))^{\omega-1})$ arithmetic operations. The inverse commutator generator has length at most $r+1$.
+\end{lemma}
+\begin{proof}
+First use \eqref{eq:convert} to produce a commutator generator $GH^t=\nabla(X)$ of length at most $r+1$ and the first column. For a recursive node of order $u$, write
+\[
+X=\begin{pmatrix}A&B\\C_0&D_0\end{pmatrix},\quad
+Z_u=\begin{pmatrix}Z_a&0\\J&Z_b\end{pmatrix},\quad J=e_1e_a^t,
+\]
+where $a=\lceil u/2\rceil$, $b=u-a$, and split the generator by rows ($G_1,G_2$ and $H_1,H_2$). The upper-left block of the commutator gives
+\begin{equation}\label{eq:lead}
+\nabla_a(A)=G_1H_1^t+(Be_1)e_a^t.
+\end{equation}
+The vector $Be_1$ is a block of one application of $X$, and the first column of $A$ is known. Recurse on $A$ to get its determinant and inverse representation. Positive definiteness guarantees invertibility of all leading blocks.
+
+Set $S=D_0-C_0A^{-1}B$, $L=[-C_0A^{-1},I_b]$, $M=[-A^{-1}B;I_b]$. Then $LX=[0,S]$ and $XM=[0;S]$. Direct multiplication, using the block shift, gives
+\begin{align*}
+L\nabla_u(X)M&=Z_bS-SZ_b+SJ A^{-1}B,\\
+\nabla_b(S)&=(LG)(M^tH)^t-(Se_1)(e_a^t A^{-1}B).
+\end{align*}
+Thus the Schur complement has a commutator generator of length at most one greater than that of $X$. Its first column $Se_1=D_0e_1-C_0A^{-1}Be_1$ and the boundary row $e_a^tA^{-1}B$ can be computed by a constant number of block applications. Each block application is realized by zero-padding a skinny input to the parent matrix (and extracting rows), or applying the already represented inverse of $A$. The same operations on the generator columns give $LG$ and $M^tH$. Recurse on $S$, which is positive definite. Multiply the two returned determinants, since $\det X=\det A\det S$.
+
+To return the inverse representation of $X$, use the two inverse representations to apply $X^{-1}$ to any skinny right-hand side: solve first with $A^{-1}$, subtract $C_0$ times the result in the lower block, solve with $S^{-1}$, and correct the upper block by $-A^{-1}B$ times the lower solution. Transposed applications work likewise. The identities
+\[\nabla(X^{-1})=-X^{-1}\nabla(X)X^{-1}=(-X^{-1}G)(X^{-t}H)^t\]
+and $X^{-1}e_1$ give the required representation, of the same commutator length as the current input. No recursive accumulation of all child generators is needed.
+
+For the cost, put $R=r+\lceil\log_2(2s)\rceil+4$. At depth $d$ the input generator length is at most $r+1+d$ by the two formulas, and converting any represented matrix to Stein adds at most one. Stop recursion when $u\le4R$; reconstruct densely and use fast dense inversion and determinant (block elimination suffices for positive-definite matrices). Apart from a possible root leaf, leaf orders are $\Theta(R)$ and the total leaf cost is $O_\eps(s R^{\omega-1+\eps})$ with any slack absorbed into a feasible $\omega$. For an internal node, both halves have order at least $R$; all nonrecursive operations use a constant number of structured applications to at most $O(R)$ right-hand sides plus $O(uR)$ arithmetic. By Lemma~\ref{lem:structured} this is $\softO(uR^{\omega-1})$. The sum of orders on each level is at most $s$, and there are $O(\log(2s))$ levels. This proves the claim. When $r=O(s)$ the dense base case alone suffices. All operations are deterministic; divisions occur only in positive-definite block elimination or in the classical application algorithm over its valid domain.
+\end{proof}
+
+Apply Lemma~\ref{lem:schur} to the recovered generator of $E$. With $\omega=9/4+\eps$ its cost exponent is at most $1+5\rho/4$ (with slack). This is no larger than $e(\rho)$: for $\rho\le1/2$ it is at most $13/8<2$; otherwise the difference is $(1-\rho^2)/(4\rho)\ge0$. This proves the determinant upper bound. Convert the inverse generator back to Stein using \eqref{eq:convert} and reconstruct it by one skinny product of shape $(n,q+2,n)$ and \eqref{eq:prefix}, of exponent $e(\rho)$. Together with Section~\ref{sec:lower}, this proves Theorem~\ref{thm:det}.
+
+\section{Heterogeneous displacement compiler}\label{sec:hetero}
+The square block compiler is particularly simple. For unbalanced dimensions, padding every factor to the largest size can lose the exact exponent. We instead use a condenser acting directly on an implicit sum of separable terms.
+
+Let $m=d_0,d=d_\ell$ and let $\mathcal D$ be a fixed family of invertible linear operators on $m\times d$ matrices of the form
+\begin{equation}\label{eq:sep}
+\mathcal D(X)=\sum_{j=1}^{b} L_j X R_j,
+\end{equation}
+where $b$ is fixed; $L_j\in\Z^{m\times m}$, $R_j\in\Z^{d\times d}$ are known (or supplied as sparse arrays) with $O(m)$ and $O(d)$ nonzeros, respectively. Assume a specified exact dense inverse of $\mathcal D$ costs $O(md)$ operations. We require a fixed finite algorithm for these maps and their inverse, not a generic dense linear-system solve. Examples include rectangular shift Stein, with \eqref{eq:prefix}, and separated-node diagonal Sylvester $\mathcal D(X)_{ij}=(x_i-y_j)X_{ij}$ for integer nodes with all $x_i\ne y_j$. The inverse in the latter case is entrywise division. A column reversal conjugation also gives rectangular Hankel-like variants.
+
+\begin{theorem}[Heterogeneous dense-output law]\label{thm:het}
+Assume R and P. Fix a displacement family satisfying \eqref{eq:sep}. For $E=A_1\cdots A_\ell-C$, $d_i=\lceil n^{a_i}\rceil$, promise $\rk\mathcal D(E)\le \min(m,d,\max(b,\lceil n^\rho\rceil))$, $0\le\rho\le\min(a_0,a_\ell)$. The exact dense recovery exponent is
+\begin{equation}\label{eq:het}
+\boxed{F_a(\min(\rho,\min_i a_i))},
+\end{equation}
+with $F_a$ as in \eqref{eq:chain}. It can be achieved without knowing the displacement rank. If $\rho\le\min_i a_i$, the algorithm also returns an exact-size generator of $\mathcal D(E)$ in the same upper exponent. We make no general matching lower bound for generator-only output for all such operators.
+\end{theorem}
+\begin{proof}
+Write $h=\min_i a_i$. The lower bound follows from P: set $C=0$ and restrict the product rank to $\Theta(n^{\min(\rho,h)})$, with a sufficiently small constant factor. Then $\rk\mathcal D(P)\le b\rk P$, so this is a subproblem of the promised task. At exponent zero a rank-one product suffices, by the chosen constant rank bound. If $\rho>h$, the ordinary product has automatic rank at most $\lceil n^h\rceil$; use P to compute it and subtract $C$. This already gives the upper bound $F_a(h)$. We show the sharper adaptive alternative for smaller displacement rank.
+
+Let $Y=\mathcal D(E)$. For a sketch width $k\le\min_i d_i$, define the Wronskian matrix $H_{k,M}(T)$ by entries $(j)_i T^{j-i}$ for $0\le i<k,0\le j<M$, with zeros for $j<i$. The symbolic rank identity from \cite{rank} is
+\[\rk_{\Q(T)} H_{k,m}(T)Y=\min(k,\rk Y),\]
+and likewise for $Y^t$. To recall the argument, choose independent coefficient polynomials and reduce their leading degrees to distinct values. The leading coefficient of their Wronskian is a product of nonzero leading coefficients and a Vandermonde determinant in the distinct degrees, nonzero in characteristic zero. The same holds on the other side.
+
+A large integer seed works deterministically without computing $Y$. Put
+\[U_0=2+b+\max_i d_i+\sum_{x} x^2,\]
+where the sum is over all factor entries, entries of $C$, and nonzero coefficients of all $L_j,R_j$. Each input entry has absolute value at most $U_0$ and each dimension is at most $U_0$. Entries of $P$ are bounded by $U_0^{2\ell}$, of $E$ by $U_0^{2\ell+1}$, and of $Y$ by $U_0^{2\ell+6}$ (two dense contractions and at most $b$ terms suffice for this loose bound). Let $B_0=2\ell+6$. Every entry polynomial of either symbolic sketch has coefficient $\ell^1$ norm at most $U_0^{k+1+B_0}$, since a falling factorial is bounded by $(\max_i d_i)^k$. Every minor of order at most $k$ has coefficient norm at most $U_0^{k(k+2+B_0)}$. Choose
+\[T=U_0^{k(k+2+B_0)+1}.\]
+A nonzero integer polynomial of coefficient norm less than $T$ cannot vanish at $T$ (its leading term dominates the sum of lower terms). Thus the numerical sketches have the desired ranks simultaneously. The seed is computed by repeated squaring in $O(\log(2k))$ field operations; construction of both Wronskians costs $O(k(m+d))$ using their power and derivative recurrences. The model deliberately does not charge the resulting large bit lengths.
+
+Compute the left sketch as
+\[H_{k,m}(T)Y=\sum_j (H_{k,m}(T)L_j)A_1\cdots A_\ell R_j-\sum_j H_{k,m}(T)L_j C R_j,\]
+propagating the $k$ rows through each factor. Compute the right sketch similarly in reverse. Sparse endpoint actions cost $O(k(m+d))$ and the term involving $C$ has exponent $\W(a_0,a_\ell,\log_n k)$. Each chain multiplication has exponent $\W(a_{i-1},a_i,\log_n k)$. Rank-revealing elimination for the $k\times m$ and $k\times d$ sketches uses the local lemma of \cite{rank}; its exponents $\W(a_0,t,t)$ and $\W(a_\ell,t,t)$ are dominated by $F_a(t)$ whenever $t=\log_n k\le h$.
+
+Double $k$ until the sketch rank is less than $k$, or until $k=\min_i d_i$. If the cap is reached and the rank cannot be certified smaller, the dense P algorithm at $F_a(h)$ is a valid fallback. At the cap, if it equals an endpoint dimension and one wants the generator as well, the rank can be certified because $Y$ cannot exceed that dimension. If $\rho\le h$, in the possible constant-factor boundary case where $q$ exceeds the cap, compute the dense product, explicitly form $Y$ using sparse actions, and obtain its rank factorization via rank-revealing elimination. Its cost is dominated by $F_a(h)$ at the boundary $\rho=h$ (or with the actual displacement exponent within $O(1/\log n)$ of $h$). More explicitly, for an explicit $m\times d$ matrix promised rank $q$ one can use the same doubling Wronskians and rank-revealing algorithm without the chain cap; the cost is $\W(a_0,a_\ell,\log_n\max(1,q))$ up to slack. Thus there is no assumption that the displacement rank is bounded by the smallest interior dimension.
+
+When both sketches have the true rank $q$, choose basis columns $J_*$ of the left sketch and basis rows $I_*$ from the right sketch. Compute the actual columns $Y[:,J_*]$ and rows $Y[I_*,:]$ by skinny products, replacing Wronskians by coordinate restrictions in the same sums. For example the selected columns are $\sum_j L_j P(R_j[:,J_*])-\sum_j L_j C(R_j[:,J_*])$, and the sparse actions and skinny passes have the same bounds. Write $Y_c,Y_r$ for these matrices, $M=Y[I_*,J_*]$. The basis property implies $M$ is invertible, and $Y=Y_cM^{-1}Y_r$. Rank-zero output is handled separately. Obtain the exact-size factorization and then dense $Y$ at cost at most $F_a(\log_n\max(1,q))$ with slack, since all inverse/skinny-product terms are dominated by the closing edge. Finally apply $\mathcal D^{-1}$ in $O(md)$. The doubling costs a logarithmic factor. Taking the cap and fallback into account proves \eqref{eq:het} and the stated adaptive upper bound.
+\end{proof}
+
+\section{Consequences and relation to the catalog}
+\paragraph{Structured errors rather than structured inputs.} The rank-product package \cite{rank} gives sharp exponents under low ordinary rank of the entire output; the folded rank-error and correction packages \cite{fold,verifyrank} study rank-bounded residuals. The present compiler uses a displacement of the residual, admitting full-rank, dense and well-conditioned residuals. It preserves the quadratic threshold, and a single scalar determinant on the positive-definite class retains the full rectangular cost rather than just the cost of reading a generator. This contrasts with the catalog's recent Cauchy-displacement paper \cite{cauchy}, which studies complexity when a generator is \emph{already supplied}. Its $n r^{5/4}$ cost scale and the present $n^{e(\rho)}$ scale describe different inputs. Our determinant postprocessing has the former scale (up to slack/logarithms); the additional cost is sharp even if only a determinant is requested. The upper use of classical structured application in Section~\ref{sec:detupper} is not a claim of priority for structured inversion itself.
+
+\paragraph{Scope of related literature.} Classical displacement theory represents Toeplitz-like, Cauchy-like, and related matrices using generators; fast application/inversion algorithms are described in \cite{bostan,pernet,khichane}. Recovery from matrix-vector products has also been studied \cite{halikias}; that literature includes randomized structured recovery, not the exact arithmetic exponent for an implicit chain with arbitrary cancellation proved here. We inspected both catalog directories, the web family 107 statement and the relevant local packages, and searched for displacement-rank recovery and determinant algorithms. This is a targeted, not exhaustive, novelty check. The research contribution is the conjunction of the sharp implicit-input exponent, the displacement promise, well-conditioned lower embeddings, and scalar/dense/encoded output equivalence.
+
+\paragraph{Limitations.} All numerical exponent equalities are conditional on the stipulated catalog results R and P. Section~\ref{sec:detupper} additionally relies on the classical structured application theorem. The block identities, prefix inverse, and reductions have independent algebraic proofs here. The large Wronskian seed prevents this argument from being a bit-complexity or floating-point stability theorem, even on well-conditioned residuals. Generator recovery from arbitrary real oracle inputs, finite-field deterministic recovery, general singular displacements without boundary data, and deterministic determinant on arbitrary nonsymmetric displacement-structured residuals are not claimed. The lower bounds are for exact arithmetic outputs, not arbitrary Boolean verification or approximate computation. The constant-rank lower bound is stated for a bound of at least five; we have not classified the exact rank-one and rank-two promise classes individually.
+
+\paragraph{Further research questions.} Can the deterministic seed be replaced by a height-controlled condenser preserving the same exponent in the bit model? Can low displacement rank and low ordinary rank or sparsity be combined to obtain a genuinely smaller worst-case exponent? Is there a deterministic generator-recovery law over every finite field, including small characteristic, or over unrestricted real inputs? Can the scalar determinant lower bound be made to survive even when the residual is a normalized correlation matrix with prescribed diagonal? Can a similar exact law be proved for singular displacements with a small, implicitly computed boundary? Finally, is there a matching exponent for generator-only recovery for all heterogeneous separable operators, without the initial cap on displacement rank?
+
+\begin{thebibliography}{99}
+\bibitem{web107} ProveIt web catalog, OpenAI family 107, \emph{Matrix multiplication with exponent at most 9/4: exact formalization scope}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{Catalog statement}; upstream commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{rank} ProveIt, \emph{The Exact Complexity of Low-Rank Matrix Products: Deterministic rank-adaptive recovery, a heterogeneous chain law, and matching arithmetic lower bounds}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/low_rank_product_research/paper.tex}{Source}.
+\bibitem{fold} ProveIt, \emph{From low-rank matrix-product verification to exact error correction}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/folded_rank_correction/paper.tex}{Source}.
+\bibitem{verifyrank} ProveIt, \emph{Deterministic matrix-product verification with low-rank errors}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/rank_error_verification/paper.tex}{Source}.
+\bibitem{cauchy} ProveIt, \emph{Scalar hardness at low displacement rank}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/cauchy_displacement_research_2026-12-02}{Package}.
+\bibitem{bostan} A. Bostan, C.-P. Jeannerod, C. Mouilleron, E. Schost, On matrices with displacement structure: generalized operators and faster algorithms, \emph{SIAM J. Matrix Anal. Appl.} 38 (2017), 733--775. \href{https://doi.org/10.1137/16M1062855}{doi:10.1137/16M1062855}.
+\bibitem{pernet} C. Pernet, H. Signargout, P. Karpman, G. Villard, Computing the characteristic polynomial of generic Toeplitz-like and Hankel-like matrices, ISSAC 2021. \href{https://arxiv.org/abs/2104.02497}{arXiv:2104.02497}.
+\bibitem{khichane} S. Khichane, V. Neiger, Matrices with displacement structure: a deterministic approach for linear systems and nullspace bases, 2026. \href{https://arxiv.org/abs/2603.02425}{arXiv:2603.02425}.
+\bibitem{halikias} D. Halikias, A. Townsend, Structured matrix recovery from matrix-vector products, \emph{Numer. Linear Algebra Appl.} 31 (2024), e2531. \href{https://doi.org/10.1002/nla.2531}{doi:10.1002/nla.2531}.
+\bibitem{baur} W. Baur, V. Strassen, The complexity of partial derivatives, \emph{Theor. Comput. Sci.} 22 (1983), 317--330. \href{https://doi.org/10.1016/0304-3975(83)90110-X}{doi:10.1016/0304-3975(83)90110-X}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,11 @@
+# Proof review and verification boundaries
+
+The proof has three main possible failure points; all are addressed explicitly in the manuscript.
+
+1. **Artificial dense arcs can destroy block locality.** Do not insert them in the sparse graph. Fix their row and column sets I,J, remove exactly those generators, and account for their ordered insertion by a fixed shuffle sign. The rank-minor weight is outside the block computation. This preserves the original block decomposition even for cross-block I,J.
+2. **Odd messages cannot commute freely.** The original factors are even, but eliminating a vertex missing exactly one generator produces an odd-parity message. Its parity is determined by the fixed extracted interior mask. Moving all extracted interior generators left contributes the explicit Koszul factor, followed by a fixed interior shuffle. The residual exterior wedge retains all generator-order signs. No path pairing is needed.
+3. **The residual sign must fit the fast solver.** The fixed target masks and the source/target incidence labels make all local source and target sorting signs local; only the group-pair parity transposition is global. Guessing its K^2 bits is subleading at K <= M^(1/20). High-degree vertices are conditioned on at most two occupied ports, and the remaining labels are balanced into a clique. Precision is handled via small-prime CRT and polynomial signed magnitude bounds.
+
+Additional checks: forced colors, overlapping I,J, root color, isolated vertices, disconnected components, returning corridors, arbitrary signed weights, no division by messages, binomial-rank dependence, input denominator scaling, and restriction monotonicity for sampling.
+
+The reference implementation's exact verification output is `verification.json`. It checks the signed algebra and small cases, including artificial arcs between blocks, both orientations, cancellation, rank zero, ranks one and two, disconnected graphs and articulation vertices. It uses NetworkX to form block decompositions and ordinary joins to evaluate the resulting messages. It does not implement the large-instance balanced clique contraction or benchmark asymptotics. The proof is not machine checked; no independent referee or worldwide novelty verification is claimed.

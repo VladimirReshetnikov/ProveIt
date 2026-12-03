@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{183653}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}[theorem]{Accepted input}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\D}{\mathcal D}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ext}{\mathop{\bigwedge}}
+\title{Block-local subexponential Hamiltonian counting\\\large Signed exterior messages for sparse-plus-low-rank matrices}
+\author{Research note for ProveIt}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For an explicitly represented rational matrix $A=S+UV^{\mathsf T}$, let $r$ be the width of the supplied low-rank factorization and let $b$ be the largest cycle rank of any biconnected block of the simple undirected off-diagonal support graph of $S$. We prove an exact deterministic bit-time bound
+\[
+ (L+1)^{O(1)}\binom{n+r}{r}^{O(1)}
+ 2^{O(b/\sqrt{\log_2(b+2)})}
+\]
+for the weighted directed Hamiltonian-cycle sum, conditional on the uniform clique-contraction input already used by ProveIt's feedback-edge Hamiltonian theorem. This replaces the \emph{total} feedback-edge number in that theorem by the \emph{maximum block} feedback-edge number, without changing the rank dependence. Unconditionally the exponential factor is $2^{O(b)}$. The new ingredient is to remove the fixed artificial dense arcs before doing any structural reduction: their determinant sign is represented by a fixed missing-generator mask in an exterior algebra. Even original factors then admit constant-size, possibly odd-parity messages across articulation vertices and degree-two corridors. A grouped inversion identity recovers the residual global sign with a subleading overhead. The same parameter bounds hold for weighted paths, exact edge participation and, with random bits, exact sampling of nonnegative weighted cycles. We supply full reductions and an executable finite-instance verifier; the imported fast backend is not reimplemented or independently certified.
+\end{abstract}
+
+\section{The strengthened bound}
+Let $n\ge1$, $0\le r\le n$, and $S\in\Q^{n\times n}$, $U,V\in\Q^{n\times r}$. Write $D=UV^{\mathsf T}$ and $A=S+D$. For a permutation $\pi$, let $c(\pi)$ count all its cycles (including fixed points). Define
+\[
+ \HC(A)=\sum_{\pi\in\mathfrak S_n:\,c(\pi)=1}\prod_{i=1}^n A_{i,\pi(i)}.
+\]
+The support graph $G=G_S$ has vertex set $[n]$ and an edge $\{i,j\}$ for $i\ne j$ when $S_{ij}\ne0$ or $S_{ji}\ne0$. A block means a maximal biconnected edge block; bridges count as one-edge blocks. Set
+\[
+ b=\max_{B\text{ block of }G} (|E(B)|-|V(B)|+1),\quad
+ \beta=|E(G)|-|V(G)|+c(G),
+\]
+where the empty maximum is zero. Thus $b\le\beta=\sum_B\beta(B)$. Let $L$ be the complete binary length of the explicit input, including vertex delimiters, so $L\ge n$. Put
+\[
+ \D(n,r)=\binom{n+r}{r},\qquad f(t)=\frac{t}{\sqrt{\log_2(t+2)}}.
+\]
+All exponents implicit in $O(1)$ below are absolute once the accepted algorithm is fixed.
+
+\begin{theorem}[Block-local Hamiltonian theorem]\label{thm:main}
+There is a uniform deterministic algorithm for $\HC(A)$ with exact rational output and bit time
+\begin{equation}\label{eq:unconditional}
+ (L+1)^{O(1)}\D(n,r)^{O(1)}2^{O(b)}.
+\end{equation}
+Under Accepted Input~\ref{inp:clique} the bound improves to
+\begin{equation}\label{eq:conditional}
+ \boxed{(L+1)^{O(1)}\D(n,r)^{O(1)}2^{O(f(b))}.}
+\end{equation}
+Neither bound depends exponentially on the number of blocks, the total feedback-edge number, the maximum degree, or the bit precision of the weights. The sparse part can be given as an edge list. Opposite directed entries share one support edge. Signs of rational entries are unrestricted.
+\end{theorem}
+The main comparison is with the package \cite{feedback}, which gives exactly the rank factor in \eqref{eq:conditional} but with $\beta$ in place of $b$. The block-local Holant package \cite{holant} supplies a related unsigned structural reduction, while the cycle-profile package \cite{profile} already uses $b$, with a full-profile bound of $\D(n,\max(1,r)^2)^{O(1)}2^{b+O(f(b)\log(r+2))}\poly(L)$ and additional palette-dependent bounds. Our theorem targets only the Hamiltonian coefficient, not the full cycle polynomial.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.29\linewidth}p{.32\linewidth}p{.29\linewidth}@{}}
+\toprule
+Method & Structural exponential factor (fixed $r$) & Output\\
+\midrule
+Feedback-edge package & $2^{O(f(\beta))}$ & Hamiltonian sum\\
+Cycle-profile package (main bound) & $2^{b+O(f(b))}$ & All cycle coefficients\\
+This note (accepted input) & $2^{O(f(b))}$ & Hamiltonian sum\\
+This note (unconditional) & $2^{O(b)}$ & Hamiltonian sum\\
+\bottomrule
+\end{tabular}
+\end{center}
+For instance take $k$ copies of $K_{2,k+1}$ sharing just a single common vertex, all other vertices disjoint, and let each supported directed weight be arbitrary. Each block has cycle rank $k$, and the graph has $\beta=k^2$, $n=1+k(k+2)$. With fixed $r$, the new bound is $\poly(L)2^{O(k/\sqrt{\log k})}$ instead of $\poly(L)2^{O(k^2/\sqrt{\log k})}$ from the feedback-edge bound. The cycle-profile main guarantee is $2^{k+o(k)}\poly(L)$. These are comparisons of proved upper bounds, not lower bounds on the running times of other algorithms. With bounded $b$ and fixed $r$, exact evaluation is polynomial even with linearly many cyclic blocks. More generally the conditional bound is polynomial for fixed $r$ and $b=O(\log(L+2)\sqrt{\log\log(L+3)})$ (the unconditional regime is $b=O(\log L)$).
+
+\section{Precise imported premise and source scope}
+\begin{assumption}[Uniform clique tensor contraction, as in \cite{feedback}]\label{inp:clique}
+There is a computable increasing sequence $K_\ell\ge2$, $\log K_\ell=\Theta(2^\ell)$, and a uniform procedure which, for $K=K_\ell$, evaluates
+\[
+ \sum_{z_{ij}=z_{ji}}\prod_{i=1}^K W_i((z_{ij})_{j\ne i})
+\]
+where each unordered pair has a shared $\lambda$-bit label and each integer table is available by queries with $|W_i|<2^B$. Its operation count and maximum state size are bounded by
+\begin{equation}\label{eq:clique}
+ 2^{O(K^2\lambda/\sqrt{\log K})}\bigl(K(\lambda+B+1)\bigr)^{O(K^2)}.
+\end{equation}
+Each operation is a table query or has fixed-polynomial simulation cost in the state size. The largest available level below a unary bound can be found in polynomial time in that bound.
+\end{assumption}
+This is the full interface stated as an accepted input in \cite[Section 2]{feedback}; it is not a deduction solely from the headline that ETH fails. The ProveIt \texttt{web} index identifies Anthropic's uniform $k$-CNF counting theorem and its appendix-level network results \cite{web,eth}. We take the explicit clique premise as given, in accordance with the instruction to accept the catalogued claims. We also inspected the OpenAI theoretical-computer-science index and the Hexagon complexity survey in \texttt{web}. Blob identifiers of all directly used repository sources are in \texttt{SOURCES.md}. The exterior-algebra transfer below is proved independently of that premise, except for its accelerated evaluation step.
+
+\section{The rank reduction and the missing-generator trick}\label{sec:rank}
+For $n=1$ return $A_{11}$. Henceforth $n\ge2$; erase the diagonal of $S$ (only diagonal entries of $A$ change, and no Hamiltonian term uses one). Fix a root $o\in[n]$.
+\begin{lemma}[Cycle filter]\label{lem:filter}
+For any commutative ring,
+\begin{equation}\label{eq:filter}
+ \HC(A)=\sum_{B\subseteq[n]\setminus\{o\}} (-1)^{|B|}\det A_{B,B}\per A_{R,R},\qquad R=[n]\setminus B.
+\end{equation}
+\end{lemma}
+\begin{proof}
+A full permutation appears for precisely the subsets $B$ that are unions of its cycles other than the root cycle. Each blue cycle of length $s$ contributes $(-1)^s(-1)^{s-1}=-1$. Thus its multiplicity is $(1-1)^{c(\pi)-1}$, which is one exactly when $c(\pi)=1$.
+\end{proof}
+For $I,J\subseteq B$, $|I|=|J|\le r$, let $\iota:I\to J$ be the increasing bijection. Expanding the blue determinant by sparse and dense rows gives
+\begin{equation}\label{eq:minor}
+ \det A_{B,B}=\sum_{I,J}\det D_{I,J}
+ \sum_{\tau:B\setminus I\overset\sim\longrightarrow B\setminus J}
+ \sgn(\tau\cup\iota)\prod_{i\in B\setminus I}S_{i,\tau(i)}.
+\end{equation}
+Indeed the dense bijections $I\to J$ sum to the minor relative to the increasing bijection; all minors of order above $r$ vanish. Empty minors are one. For red vertices use
+\[
+ u_i(x)=\sum_{a=1}^r U_{ia}x_a,\qquad v_i(y)=\sum_{a=1}^r V_{ia}y_a,
+ \qquad \Phi(x^\alpha y^\gamma)=\mathbf 1_{\alpha=\gamma}\prod_a\alpha_a!.
+\]
+For $r=0$ the linear forms vanish and $\Phi$ is the identity on constants. A red sparse partial matching leaves an unmatched outgoing port of vertex $i$ with weight $u_i(x)$ and an unmatched incoming port with weight $v_i(y)$. Applying $\Phi$ completes the dense red arcs: a chosen color with multiplicity $\alpha_a$ admits $\alpha_a!$ bijections. This is the same rank reduction as in \cite{feedback}.
+
+For fixed $I,J\subseteq[n]\setminus\{o\}$ of equal size, we now avoid adding their artificial arcs to the sparse support graph. Use an exterior algebra over the coefficient ring, with $2n$ generators in the canonical order
+\[
+ \rho_1,\kappa_1,\rho_2,\kappa_2,\ldots,\rho_n,\kappa_n .
+\]
+For a set $E$ of generators write $e_E$ for their canonical wedge product. The defining rules are $ab=-ba$ for distinct generators and $a^2=0$. Let $T$ be all generators except $\{\rho_i:i\in I\}\cup\{\kappa_j:j\in J\}$, and let $T_v=T\cap\{\rho_v,\kappa_v\}$. Form
+\[
+ F_{I,J}=\prod_{i\in I\text{ increasing}}(\rho_i\kappa_{\iota(i)}),\qquad
+ \epsilon_{I,J}=[e_{\mathrm{all}}]F_{I,J}e_T\in\{1,-1\}.
+\]
+The sign $\epsilon_{I,J}$ is computed directly in polynomial time. The omitted generators are never used again.
+
+Define a weighted colored configuration on the original support graph. Each vertex is red or blue; $o$ is red and $I\cup J$ blue. Each nonzero directed sparse entry is absent, red, or blue; selected arcs must have both endpoints of their color. At every vertex there is at most one selected incoming and one selected outgoing arc. We use these rules and the following original factors:
+\begin{itemize}
+\item A selected red arc $i\to j$ contributes $S_{ij}$ and red capacities; a selected blue arc contributes $S_{ij}\rho_i\kappa_j$ (zero if either generator is omitted). An absent arc contributes one. Combine the two orientations of a support edge into one even factor.
+\item At a red vertex, the local factor contributes $\rho_i\kappa_i$ times the two red monomer weights for unused ports, as appropriate. At a blue vertex it contributes $-1$. A color violating the forced rules is disallowed. No vertex factor contributes an omitted generator.
+\end{itemize}
+All factors have even exterior degree in each term, so their products commute, including over characteristic two under the exterior-algebra convention. Sum their products over the configurations to obtain $Z_{I,J}(x,y)$, an exterior-algebra element. Define $Q_{I,J}=\epsilon_{I,J}[e_T]Z_{I,J}$.
+
+\begin{proposition}[Exact masked exterior reduction]\label{prop:master}
+\begin{equation}\label{eq:master}
+ \HC(A)=\Phi\left(\sum_{I,J\subseteq[n]\setminus\{o\},\,|I|=|J|\le r}
+             \det D_{I,J}\,Q_{I,J}(x,y)\right).
+\end{equation}
+Each $Q_{I,J}$ has total degree at most $n$ in each variable block. There are at most $\D(n,r)^2$ pairs $(I,J)$.
+\end{proposition}
+\begin{proof}
+The coefficient extraction requires all and only the available generators exactly once. For a blue vertex its row generator is supplied by a sparse outgoing arc unless $i\in I$, and its column generator by a sparse incoming arc unless $i\in J$. Thus the blue arcs are exactly a bijection $\tau$ as in \eqref{eq:minor}. After multiplying by $F_{I,J}$, the red dummy loops and the blue arcs form a full permutation $\sigma$ equal to $\tau\cup\iota$ on $B$ and the identity on $R$. Order its even arc factors by source vertex; their product is $\prod_i\rho_i\kappa_{\sigma(i)}$. Its coefficient in the canonical full wedge is $\sgn(\sigma)$, by permuting the column generators of the identity product. This equals $\sgn(\tau\cup\iota)$. The factor $-1$ at each blue vertex gives the other determinant sign in \eqref{eq:filter}. The red monomers yield the permanent under $\Phi$, as explained above. The coefficient $\epsilon_{I,J}$ exactly accounts for reinserting the fixed artificial arcs. Each red port has at most one linear-form monomer. The number of subsets of size at most $r$ is at most $\binom{n+r}{r}$, by padding a subset with zeros to a multiset of size $r$ from $\{0,1,\ldots,n\}$.
+\end{proof}
+\begin{remark}
+One must not add edges $i\to\iota(i)$ and then compute the largest block of the enlarged graph. Even one added edge can merge arbitrarily many cyclic blocks. Here their entire effect on the sign is the single fixed mask and the scalar $\epsilon_{I,J}$.
+\end{remark}
+
+\section{Exterior message composition}\label{sec:messages}
+We work at fixed numerical $(x,y)$ and over a commutative coefficient ring (ultimately integers or a small prime field). A piece consists of a specified set of original edge and vertex factors with interior vertices and a boundary of at most two vertices when used as a message. Interior vertices have all their factors and incidences in the piece and are finalized; boundary vertex factors are excluded unless specifically owned by the piece. For composition it is also convenient to permit a unary decoration that owns a boundary vertex factor, but keeps its generators unextracted. The state on a boundary vertex records its color, the two red port usage bits, and the subset of its available generators used by the piece. If the vertex factor is owned by a decoration, its red dummy loop consumes both generators; red usage bits still only count red arcs. A vertex factor may be evaluated with supplied external red port totals. Colors must agree, red port sums must be at most one in each direction, and generator masks must be disjoint. In blue state there is no red usage; in red state no blue arcs are permitted. These constant-size records suffice to check local validity.
+
+For a piece with interior required-generator set $U$ (the union of all $T_v$ there), and boundary emitted mask $H$, store the coefficient in the order $e_U e_H$ after demanding all of $U$ exactly once. The coefficient is indexed also by its ordinary boundary state. For an owned boundary factor the table can depend on the external ordinary usage bits. Every nonzero coefficient has
+\begin{equation}\label{eq:parity}
+ |H|\equiv |U|\pmod 2,
+\end{equation}
+because each original factor is even. This parity is fixed for the piece, even though the actual boundary mask may vary. In particular one may not assume that all messages are even.
+
+\begin{lemma}[Masked composition law]\label{lem:compose}
+Suppose pieces $P_1,\ldots,P_s$ own disjoint original factors, their interior generator sets $U_i$ are disjoint, and no other piece touches an interior vertex. They can be composed by ordinary agreement of boundary records and signed wedge multiplication of their boundary masks. In a chosen order of the pieces the scalar for pulling the interior generators to the left is
+\begin{equation}\label{eq:koszul}
+ (-1)^{\sum_{i<j}|U_i||U_j|}.
+\end{equation}
+After this, extract the prescribed generator sets of newly internal vertices in the boundary wedge, and reorder $U_1,\ldots,U_s$ followed by those newly internal generators to canonical interior order, using its fixed shuffle sign. This computes the composed message exactly. Both scalar signs outside the boundary wedge are independent of the variable boundary masks.
+\end{lemma}
+\begin{proof}
+A term from each message is $c_i e_{U_i}e_{H_i}$. The sign when moving $e_{U_j}$ left across $e_{H_i}$ is $(-1)^{|H_i||U_j|}$, equal to $(-1)^{|U_i||U_j|}$ by \eqref{eq:parity}. Duplicate boundary generators vanish. Thus the result is the interior concatenation times the boundary wedge times \eqref{eq:koszul}. Newly internal generators are extracted with their prescribed order before the surviving boundary generators. Reordering the full interior concatenation into canonical interior order depends only on the fixed interior sets. No term omitting an already internal generator could have been completed by another piece, so the intermediate extractions discard exactly the terms that never contribute. Ordinary port agreement and vertex-factor evaluation enforce exactly the original configuration constraints. Original factors commute because they are even, allowing any piece order. This proves the composition formula including signs.
+\end{proof}
+
+\subsection{Block-cut recursion and high-degree articulation vertices}
+Root the block--vertex incidence tree of each connected component of $G$ at any vertex (include the nonarticulation vertices as leaves). For each block $B$ with parent vertex $v$, compute a message to $v$ that owns all edges and all vertex factors in its descendant subtree except the factor at $v$. Its interior generators are exactly the prescribed generators of every vertex in that subtree other than $v$. Each entry has the constant record described above, and its order is interior first, boundary last.
+
+When processing $B$, each vertex $w\ne v$ has zero or more already processed child blocks. Absorb their messages into a unary decoration at $w$, also owning the original vertex factor at $w$. To do so, process children successively: combine two tables by checking equal color, disjoint masks, adding red usages subject to capacity, and taking the signed wedge on the two generators at $w$; include the constants of Lemma~\ref{lem:compose}. For each possible external red usage from $B$ and color, evaluate the vertex factor once, with the appropriate total red usage; the red dummy consumes its two generators and the blue factor is $-1$. This uses only a constant number of states, irrespective of the number of children. The resulting table emits a mask at $w$ of fixed parity (the parity of the eliminated interior), with weights depending on external red usage. All duplicated generators are rejected. At the parent $v$, do not absorb any other blocks or finalize its vertex factor: the requested boundary state prescribes color, red usage, and exactly the generator mask to be emitted. It also prescribes the extraction target at $v$ for this message, not the full $T_v$.
+
+After all child blocks of the root vertex are evaluated, combine their messages and its local factor in the same manner, now extracting its full $T_v$. For disconnected components, their original factors are disjoint and even; apply Lemma~\ref{lem:compose} with empty final boundary. A component with odd total required degree automatically contributes zero. The sign of grouping the component generator sets in canonical global order is included. Isolated vertices require only a local evaluation. No dense arc appears in this block-cut recursion.
+
+\subsection{Compression inside a block}
+\begin{lemma}[Linear block kernel]\label{lem:kernel}
+For a block of cycle rank $b_B$, after absorbing descendant messages its value for any fixed parent-boundary state is an exterior signed factor contraction on $O(b_B+1)$ nodes and incidence bonds with constant-size alphabets. It is obtained in polynomial work (aside from calls computing the descendant messages). Every retained vertex has at most two incident factors with nonzero occupancy in a valid configuration. Its target generator mask is fixed. Factor emissions each have fixed parity, and the sign connecting their contracted value to the required message is computable as in Lemma~\ref{lem:compose}.
+\end{lemma}
+\begin{proof}
+A bridge is already constant size. A nontrivial biconnected block has minimum degree two. Retain its parent vertex and every vertex of degree at least three; if necessary retain one anchor in an all-degree-two block. The identity
+\[
+ \sum_{w\in B}(\deg_B(w)-2)=2b_B-2
+\]
+bounds the number of high-degree vertices by $2b_B-2$. Suppress all remaining degree-two corridors, including a corridor returning to its starting retained vertex. The suppressed multigraph has $O(b_B+1)$ vertices and edges, since its cycle rank is unchanged. A direct edge is treated as a corridor with no interior. A returning corridor uses two distinct ports at the same retained vertex.
+
+For each corridor compute a table on its two endpoint ports: absorb the internal vertex decorations and original corridor edge factors by successive elimination along the path, extracting the full required mask of every eliminated vertex. Keep the two fixed endpoints (or their distinct ports) and the current frontier, so every step uses constant-size tables. Lemma~\ref{lem:compose} supplies all signs, even if an eliminated vertex has only one required generator. For a returning corridor, keep the shared retained vertex throughout the elimination, with two distinct incidence ports, and reject duplicate generator uses and conflicting colors or capacities. No generator at that vertex is extracted early. The resulting message may equivalently be represented on two port labels whose disjoint masks have the same signed canonical wedge. The port-specific occupancies can be retained throughout the path computation, a constant-size addition to the state. A corridor may include closed signed blue configurations: their signs are already in its table, not discarded.
+
+The remaining graph is represented as a bipartite incidence graph with a node for each corridor and for each retained vertex, and one bond per port. A corridor node emits the boundary generator mask of each incident port, in canonical order jointly (for two ports at the same retained vertex, the port masks must be disjoint). A retained vertex owns its unary decoration and emits the remaining required generators at that vertex; at the parent vertex it emits none. Given incident labels, its weight is obtained from its unary table and color and capacity checks. The emission is uniquely the complement of the corridor masks in the fixed target mask, or is rejected. There is no need to expose internal child choices. The parent mask is the prescribed boundary subset, whereas the masks of other retained vertices are their full $T_w$. All generators from internal sets of these pieces are fixed and disjoint. Use Lemma~\ref{lem:compose} to pull those to the front; the rest of the sign is reordering emitted generators into the target order (retained interior generators first, parent boundary generators last).
+
+Each bond label consists of a color, two red usage bits and a subset of two generators, so its alphabet is absolute constant. Each retained vertex has at most one occupied incoming and one occupied outgoing port in either color, hence at most two incidences with nonzero usage. (The local red dummy uses no arc port.) A mask at a corridor endpoint is the blue usage there. At a vertex of incidence degree $d$, there are therefore $O((d+1)^2)$ possible nonzero incident label patterns after choosing its color. Every other port has the unique zero-usage label of that color. Corridor nodes have degree two. The messages have fixed parity by \eqref{eq:parity}, including unary decorations. This proves the kernel size and all claimed properties.
+\end{proof}
+
+\section{Solving the signed kernel below the exponential scale}\label{sec:solver}
+Direct enumeration of the constant-alphabet incidence labels in Lemma~\ref{lem:kernel} costs $2^{O(b_B+1)}\poly(L)$: each valid assignment determines all residual emissions (a vertex color is determined by any incident bond; isolated cases are handled separately), the ordinary weight and the sign. This yields the unconditional block bound. We now prove the faster version. We give the sign and grouping details because arbitrary partial permutations and odd messages cannot be treated as unsigned tensors.
+
+\begin{lemma}[Group inversion identity]\label{lem:sign}
+Suppose each source node emits an ordered list of distinct generator IDs at its incident target vertices (or at itself); globally each required generator is emitted exactly once. Partition all nodes, including target vertices, into ordered groups $1,\ldots,K$. Order source factors by group, then by a fixed order within groups. For each group $i$ let $a_i$ be the sign of sorting its emission list by (target group, generator ID). Let $b_j$ be the sign of sorting the generator list at target group $j$ from (source group, generator ID) order into target canonical order within that group. Put $h_{ij}$ equal to the number of generators emitted from group $i$ into group $j$, modulo two. The global reordering sign, for the target order grouped by target group, is
+\begin{equation}\label{eq:group-sign}
+ \left(\prod_i a_i b_i\right)
+ (-1)^{\sum_{i<i',\,j>j'}h_{ij}h_{i'j'}}.
+\end{equation}
+The two local signs and the outgoing parity row are functions of a group's local states and incident labels alone.
+\end{lemma}
+\begin{proof}
+First apply $a_i$ within each source group. The list is now row-major in blocks $(i,j)$, each internally sorted by generator ID. Transpose to column-major order: the pairs of blocks that cross are exactly those in the exponent of \eqref{eq:group-sign}. Swapping lists of lengths $u,v$ costs $(-1)^{uv}$. Finally apply $b_j$ within each target group. Each source knows its emitted IDs, each target knows which incident factor emitted each of its generators, and the group of that source; thus local computation is possible without a remote matching or path permutation. For a self-emission the source is the vertex itself.
+\end{proof}
+In the kernel, we may choose source piece order grouped as in the lemma: original factors commute, and Lemma~\ref{lem:compose} then gives its fixed interior scalar. The target order change from the desired extraction order to grouped order is another fixed shuffle, since the target masks are prescribed. This accounts for all signs. In particular the odd parities of decorations and corridors do not silently disappear on changing source order.
+
+\begin{lemma}[Signed block solver]\label{lem:solver}
+Assume Input~\ref{inp:clique}. A kernel as in Lemma~\ref{lem:kernel} with $M$ incidence bonds can be evaluated modulo a prime $p$ of polynomial magnitude in $L$ in bit time
+\[
+ (L+1)^{O(1)}2^{O(f(M))}.
+\]
+The result includes the sign of all emitted generators in the prescribed target order.
+\end{lemma}
+\begin{proof}
+For bounded $M$ enumerate. Let $d_*=\lceil\log_2^2(M+2)\rceil$. Condition on incident label patterns at all retained vertices of degree exceeding $d_*$. There are $O((d+1)^2)$ patterns at a degree-$d$ vertex, including color; require consistency on all fixed incidences. The log of the branch count is
+\[
+ O\left(\sum_{d>d_*}\log(d+1)\right)
+ =O(M\log(d_*+2)/d_*)=O(f(M)),
+\]
+because the sum of degrees is $2M$. All remaining free bonds have low-degree endpoints. High-degree vertices retain their local weights and signs with fixed incident labels.
+
+Choose the largest available $K\le M^{1/20}$. For all sufficiently large $M$, $\log K=\Theta(\log M)$ and $K\ge M^\eta$ for some fixed $\eta>0$ by the level-growth condition. We need a grouping of low-degree nodes into $K$ groups with $O(M/K)$ original low-degree incidences per group and $O(M/K^2)$ free bonds per distinct group pair. Here is a deterministic construction (the same balancing method as in \cite{feedback}). Greedily balance the nodes by their original incidence degrees into $g=\lceil 100 K^8\rceil$ clusters; each has weight at most $P=O(M/g)$ since $d_*=o(M/g)$. Empty clusters are permitted. Assign clusters independently uniformly to the $K$ groups for the existence proof. A distinct-pair crossing count has mean at most $2M/K^2$ and variance $O(gP^2)$: weighted cluster-pair indicators are independent unless they share a cluster, and the incident weight per cluster is at most $P$. For a threshold exceeding the mean by $gP/K^3$, Chebyshev gives failure probability $O(K^6/g)$ per pair. More explicitly, the variance is at most $4gP^2$, since the sum of weights of all ordered overlapping cluster-pairs is bounded by $4\sum_a P^2$. The number of clusters in each group exceeds $2g/K$ with probability at most $K/g$. A union bound is below one for this choice of $g$. Enumerate $K^g$ assignments until the asserted bounds hold. This costs $2^{O(K^8\log K)}\poly(L)=2^{O(f(M))}\poly(L)$. Place high-degree vertices in the first group; their incident labels are fixed, so they add no free choices or free crossing bonds.
+
+For each guessed matrix $h\in\{0,1\}^{K\times K}$, give each group pair a shared binary label encoding the free crossing-bond labels, padded with zeros to a common length $\lambda=O(1+M/K^2)$. Invalid encodings have zero weight. A query to a group table sums all internal free labels, enforcing the local tensors, prescribed outgoing parity row, and all relevant fixed labels; multiply each term by its $a_i b_i$. Each query costs $2^{O(M/K)}\poly(L)$ using the degree balance; all high-node choices have been conditioned. The computation is modulo $p$, and the returned integer representative lies in $[0,p)$, so $B=O(\log(L+2))$. Any necessary vertex color is read from a label, or in the constant-size isolated case summed explicitly. Each assignment gives exactly one $h$. The clique procedure contracts these ordinary tables. Multiply its output modulo $p$ by the external sign in \eqref{eq:group-sign}, sum over $h$ and branches, and multiply the fixed shuffle signs (computed for the chosen source/target orders). This is exactly the signed contraction by the preceding lemma. The fixed signs can be computed separately for each grouping, and are independent of internal label assignments.
+
+For the cost, $K^2\lambda=O(M)$ and the first factor of \eqref{eq:clique} is $2^{O(f(M))}$. The logarithm of the second factor is bounded by
+\[
+ O\bigl(K^2(\log(M+2)+\log\log(L+3))\bigr)
+ =O(f(M)+\log(L+3)).
+\]
+For example $a\log(1+x)=O(a\log(a+2)+x)$ for $a\ge1,x\ge0$ (split at $x=a$), with $a=K^2$ and $x=\log(L+3)$. The guesses $2^{K^2}$, group search, high-degree patterns, and query cost $2^{O(M/K)}$ all fit within the same bound, as does fixed-polynomial state simulation. This proves the lemma.
+\end{proof}
+
+\section{Interpolation and bit complexity}\label{sec:bits}
+We give the exact algorithm including the rank and bit factors. If input entries are rational, let $m$ be the product of their positive denominators, and scale to $S'=m^2S,\ U'=mU,\ V'=mV$. These are integer matrices; $A'=m^2A$ and $\HC(A')=m^{2n}\HC(A)$. Scaling leaves the graph and width unchanged and takes polynomial bit work. In what follows use integer data, and divide by $m^{2n}$ at the end. If more than $n$ columns were supplied, one may first factor the rational low-rank part by standard polynomial-bit linear algebra to width at most $n$.
+
+At every interpolation point $x,y$ with nonnegative integer coordinates summing to at most $n$ in each block, all original numerical local factors have polynomial bit length in $L$. The absolute value of any coefficient extracted from original configurations (including any piece message) is bounded by the number of configurations times the largest absolute product of original weights. There are at most $2^n 3^{n(n-1)}$ assignments and at most $O(n^2)$ original factors, each of polynomial bit length. This deliberately crude bound is $2^{\poly(L)}$; it applies before cancellation and gives a uniform computable signed magnitude bound. Coefficients of each $Q_{I,J}$ at these evaluation points are integers. Minors and their products and sums have polynomial bit length too by the determinant expansion and the number of pairs ($\log\D(n,r)=O(n)$ for $r\le n$).
+
+For each fixed pair and point, compute block messages from leaves to root. There are at most $O(n^2)$ blocks and only constantly many boundary states per block. In the unconditional algorithm perform exact integer table operations; in the accelerated one perform the entire recursion modulo a small prime. The number of messages and all polynomial preprocessing are polynomial in $L$, and $M=O(b_B+1)$ in each block. Since $f(C(b+1))=O(1+f(b))$ for fixed $C$, the sum of the times is bounded by $\poly(L)2^{O(f(b))}$, not a product of exponential factors over blocks. Reconstruct the signed integer result modulo polynomially many distinct polynomial-sized primes by CRT using a product exceeding twice the magnitude bound (such primes can be found by trial division in polynomial time using elementary prime-count bounds). The unconditional bound analogously uses $2^{O(b)}$. All exact integers manipulated outside the clique backend have polynomial bit length; within the backend use its stated state-size bound. We make no separate polynomial-workspace assertion.
+
+It remains to apply $\Phi$ without paying $(n+1)^{2r}$ evaluations. Let $\mathcal A=\{a\in\Z_{\ge0}^r:|a|\le n\}$, of size $\D(n,r)$. The polynomials $\prod_i\binom{x_i}{a_i}$ indexed by $\mathcal A$ are a basis for total degree at most $n$. The evaluation matrix at $\mathcal A$ is triangular with diagonal one when ordered by increasing total degree (a nonzero entry requires componentwise domination). Recover coefficients of the two-block polynomial of Proposition~\ref{prop:master} by two such triangular solves, or finite differences, on $\mathcal A\times\mathcal A$. Convert to monomials and apply $\Phi$. Each basis denominator divides $n!$ per variable block since $\prod_i a_i!\mid n!$. Integer finite differences and rational conversion have polynomial-size coefficients in $L$ (the number of terms has logarithm $O(n)$). Ordinary polynomial arithmetic in the number of basis elements suffices, so the interpolation and factorial functional cost $\D(n,r)^{O(1)}\poly(L)$. The $\D(n,r)^2$ minor pairs and $\D(n,r)^2$ points fit this same factor. This completes the proof of Theorem~\ref{thm:main}.
+
+\section{Additional consequences and limitations}
+\begin{corollary}[Weighted Hamiltonian paths, edge participation, and exact sampling]\label{cor:extras}
+Both bounds of Theorem~\ref{thm:main} hold, up to polynomial factors, for
+\begin{enumerate}
+\item the weighted ordered Hamiltonian-path sum $\sum_{(v_1,\ldots,v_n)} a_{v_1}\prod_{j<n}A_{v_j,v_{j+1}}b_{v_n}$ for arbitrary rational endpoint vectors $a,b$ (here the vector $b$ is distinct from the block parameter);
+\item all edge participation weights $C_{ij}=\sum_{c(\pi)=1,\,\pi(i)=j}\prod_k A_{k,\pi(k)}$;
+\item exact sampling of cycles from their normalized weights if $A$ is entrywise nonnegative and $\HC(A)>0$, with expected bit time including random-bit generation.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+For paths, add a dummy vertex with no sparse edges. The augmented matrix is $\begin{psmallmatrix}A&b\\a^{\mathsf T}&0\end{psmallmatrix}$, whose dense part has width at most $r+2$. Cycles through the dummy vertex correspond bijectively to ordered Hamiltonian paths. The sparse support adds only an isolated vertex. For participation, add a single unit $E_{ij}$ to the \emph{dense} part (width at most $r+1$), leaving sparse blocks unchanged. By multiaffinity, $C_{ij}=A_{ij}(\HC(A+E_{ij})-\HC(A))$. The $n=1$ case is direct. These operations increase $\D$ by at most polynomial factors: the ratio of $\binom{n+r+3}{r+2}$ to $\binom{n+r}{r}$ is bounded by $(2n+3)^3$; cap width by matrix size if needed. Input lengths grow only polynomially.
+
+For exact sampling, start at a fixed vertex $o$. With a prefix ending at $w$ and unused set $W$, compute for each $v\in W$ the nonnegative weight
+\[
+ A_{wv}\,\operatorname{HP}_{e_v,(A_{j,o})_{j\in W}}(A_{W,W}).
+\]
+This is exactly the total continuation weight for choosing $v$ next, with the prefix product removed. Choose among these weights proportionally using integer scaling and uniform random bits by rejection, and repeat. The final return arc is forced. There are polynomially many path queries. Submatrix restriction does not increase the supplied width or the largest block cycle rank: any block of the induced subgraph lies within an original block (a biconnected subgraph cannot straddle an articulation), and its cycle space injects into that original block's cycle space. Weights have polynomial bit lengths, so sampling has polynomial expected bit overhead per query. The conditional probabilities telescope to the normalized cycle weights. Positive total weight ensures a continuation at every visited prefix.
+\end{proof}
+
+\paragraph{What is new and what is not.} The determinant/permanent cycle filter, rank-minor expansion, factorial completion and group transposition method are inherited ideas. The block-local compression depends on replacing nonlocal artificial arcs by omitted generators, the composition law for fixed-parity signed messages, and applying the group sign identity to generator emissions rather than to completed blue cycles. Without the mask trick, contracting a block-cut tree fails in general when artificial arcs connect distant blocks. Earlier Hamiltonian algorithms use determinant identities and treewidth \cite{li,rank}; a recent sparse Hamiltonian counting manuscript also employs Grassmann reordering for the conditional network algorithm \cite{tulsyan}. We do not claim invention of exterior-algebra signs, global historical priority, optimality, or a new proof of the clique premise. The precise comparison here is to the explicitly cited ProveIt package bounds. The supplied tests comprise 1,000 group-inversion checks, 1,000 masked-composition checks, 147 comparisons of block messages with independent determinant/permanent sums, and 21 end-to-end comparisons of simplex interpolation with direct Hamiltonian enumeration. All use exact arithmetic. They do not implement the asymptotic clique backend, nor provide a formal Lean replay.
+
+\begin{thebibliography}{9}\small
+\bibitem{feedback} ProveIt, \emph{Exact Hamiltonian-cycle sums with a low-rank part and few feedback edges}, \texttt{hamiltonian\_feedback\_rank\_2026-12-01/main.tex}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/hamiltonian_feedback_rank_2026-12-01}{Repository package}.
+\bibitem{profile} ProveIt, \emph{Exact cycle profiles of dense matrices with sparse block corrections}, \texttt{cycle\_profile\_research/paper.tex}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/cycle_profile_research}{Repository package}.
+\bibitem{holant} ProveIt, \emph{Exact Counting Below the Exponential Scale}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/block_holant_research}{block\_holant\_research}.
+\bibitem{web} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{Web theorem catalog}, including the Anthropic and OpenAI indices and Hexagon complexity survey.
+\bibitem{eth} Anthropic, \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, \href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/eth}{pinned source development}; ProveIt catalog \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth}{A3}.
+\bibitem{li} B. Li, \emph{Counting Perfect Matchings and Hamiltonian Cycles Faster}, ICALP 2026, \href{https://doi.org/10.4230/LIPIcs.ICALP.2026.138}{doi:10.4230/LIPIcs.ICALP.2026.138}.
+\bibitem{rank} R. Curticapean, N. Lindzey and J. Nederlof, \emph{A Tight Lower Bound for Counting Hamiltonian Cycles via Matrix Rank}, SODA 2018, \href{https://doi.org/10.1137/1.9781611975031.70}{doi:10.1137/1.9781611975031.70}.
+\bibitem{tulsyan} \emph{Counting Hamiltonian cycles in sparse graphs in subexponential time, assuming the new \#SAT algorithms}, \href{https://hub.valency.io/works/W_v7renkdc}{Valency Hub manuscript record}, consulted December 2026.
+\end{thebibliography}
+\end{document}

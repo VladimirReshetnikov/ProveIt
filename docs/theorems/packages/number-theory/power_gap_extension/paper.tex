@@ -1,0 +1,337 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\dd}{\,\mathrm d}
+\title{A certified improvement for zero-free intervals of square frequencies\\[4pt]\large A continuous covering principle and rational Fourier-block certificates}
+\author{Research note prepared for the ProveIt collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a finite set $A$ of positive integers let $M(A)$ be the supremal length, in circle units, of a zero-free interval of a nonzero real trigonometric polynomial with spectrum in $\pm A$. The recent ProveIt power-frequency paper bounds the square-frequency asymptotic constant by $0.238826\ldots$ and suggests, without a certificate, a smaller value from a discretized linear program. We prove the improved upper bound $0.23621$ with a rational covering certificate comprising 2,280 nonzero density intervals, 16 types of positive annihilating measures, and 20,697 exact coverage checks. This reduces the gap to the reported lower bound $\sqrt3-3/2$ by about 38.6\%. A general continuum-to-discrete theorem proves that feasible covering densities give rigorous asymptotic bounds for any increasing positive integer sequence $a_n\sim c n^d$, $d>1$. In particular the improved square bound applies to every asymptotically quadratic frequency sequence, after normalization. The proof of the upper bound is independent of RH and of the numerical LP solver. The certificate is checked by a standalone exact-arithmetic program; the result is not a claim of the exact limit or of publication priority.
+\end{abstract}
+
+\section{Statement and comparison}
+For finite nonempty $A\subset\N$, write
+\[
+ M(A)=\sup\{|I|: P\text{ has no zero on }I,\quad
+ P(t)=\sum_{a\in A}(u_a\cos(2\pi at)+v_a\sin(2\pi at))\ne0\}.
+\]
+Here $I$ is an interval on $\R/\mathbb Z$ and coefficients are real. Define
+$M_N(a)=\sup_{K\ge0}M(\{a_N,\ldots,a_{N+K}\})$.
+The original question of Kozma and Oravecz concerns squares \cite{KO}. The
+ProveIt article cited in \cite{Power} reports the lower bound
+$\ell_2=\sqrt3-3/2=0.2320508\ldots$ and an upper bound $21/62$. Theorem 1.1
+of \cite{Power} improves the upper bound to
+\[
+ \kappa_2=\tfrac12(1-3^{-1/2})(1+3^{-1/2}-5^{-1/2})
+ =0.238826\ldots.
+\]
+Its Remark 5.2 suggests using three-point measures but does not certify
+its discretized LP. We supply a rigorous certificate and a general lifting theorem.
+\begin{theorem}[Certified square bound]\label{thm:main}
+For $a_n=n^2$,
+\[
+ \limsup_{N\to\infty} N M_N(a)\le \frac{23621}{100000}=0.23621.
+\]
+More generally, if $a_n$ is a strictly increasing sequence of positive integers with
+$a_n\sim c n^2$, $c>0$, then $\limsup_{N\to\infty} c N M_N(a)\le 0.23621$.
+\end{theorem}
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Bound for the square sequence & Constant\\
+\midrule
+Original article's upper bound (reported in \cite{Power}) & $0.338710$\\
+Previous ProveIt upper bound \cite{Power} & $0.238826$\\
+New certified upper bound & $0.236210$\\
+Previously reported lower bound & $0.232051$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The remaining gap decreases by $(\kappa_2-0.23621)/(\kappa_2-\ell_2)\approx38.6\%$.
+The new constant is about 1.79\% above $\ell_2$. The lower bound is imported for comparison only; the proof below does not depend on it.
+
+\section{Positive measures and stability}
+For a compactly supported probability measure $\mu$ on $\R$ let
+$\widehat\mu(s)=\int e^{2\pi ist}\dd\mu(t)$, and call the diameter of its
+support its length. A measure annihilates $s$ if $\widehat\mu(s)=0$.
+\begin{lemma}[Convolution and zero-free intervals]\label{lem:measure}
+If a probability measure of length at most $L$ annihilates $A$, then $M(A)\le L$.
+The convolution of measures annihilating $A_1,\ldots,A_m$ annihilates their union
+and has length at most the sum of their lengths. Dilating the support by $1/u$
+changes a zero at $s$ into a zero at $us$.
+\end{lemma}
+\begin{proof}
+The integral of $P(x+t)$ against an annihilating measure vanishes for every $x$,
+since positive and negative Fourier frequencies both vanish. If $P$ is strictly
+of one sign on an interval longer than $L$, translate the support into it, contradicting the vanishing integral. The convolution and dilation identities follow directly from the Fourier transform.
+\end{proof}
+\begin{lemma}[Stability of arbitrary finite zero patterns]\label{lem:stable}
+Suppose a compactly supported probability measure of length $b$ annihilates
+finitely many distinct positive real numbers $z_1,\ldots,z_m$. For every
+$\eta>0$ there is $\delta>0$ such that whenever $|z_i'-z_i|<\delta$ for every $i$,
+some probability measure of length at most $b+\eta$ annihilates all $z_i'$.
+The same holds for every subset of the pattern, with the same tolerance.
+\end{lemma}
+\begin{proof}
+Translate the initial measure to an interval of length $b$ and convolve with
+the uniform probability measure on an interval of length $\eta$. The result
+is supported on an interval $J$ of length $b+\eta$, annihilates all $z_i$,
+and has positive density on a nonempty open interval. For the last assertion,
+choose a support point of the initial measure and a sufficiently small neighborhood
+having positive mass; the convolved density is bounded below on a smaller open interval.
+Let $\Phi(t)$ be the vector of the $2m$ cosine and sine coordinates at the frequencies $z_i$.
+The origin belongs to the interior of $\operatorname{conv}\Phi(J)$: otherwise a
+nonzero separating functional gives a nonnegative trigonometric exponential
+sum on $J$ whose integral is zero, hence which vanishes on an open interval.
+By analyticity and linear independence of the exponentials at distinct
+frequencies $\pm z_i$, this functional is zero, a contradiction. The convex
+hull therefore contains a ball about zero. A uniformly sufficiently small
+perturbation of $\Phi$ cannot move the origin outside the convex hull, by separation.
+Compactness and continuity give a uniform tolerance for the perturbations of
+frequencies. A convex combination of points of the perturbed curve gives the
+annihilating measure. For a subset, leave the omitted coordinates at their
+original frequencies and apply the same result.
+\end{proof}
+
+\section{A general continuum-to-discrete theorem}
+\subsection{The covering model}
+A block type $j$ is a compact probability measure of length $b_j$ with a
+specified locally finite set $Z_j\subset[1,\infty)$ of positive zeros. Locally
+finite means that its intersection with every bounded interval is finite.
+Fix a finite family of types and bounded, nonnegative, piecewise constant
+functions $f_j$ supported on a common compact subinterval of $[1,\infty)$.
+A scale $u$ of type $j$ carries a slot at $zu$ for each $z\in Z_j$ and costs
+$b_j/u$. The continuous covering density and cost are
+\begin{align}
+ C(y)&=\sum_j\sum_{z\in Z_j}\frac{f_j(y/z)}{z},\label{eq:cover}\\
+ B&=\sum_j b_j\int_1^\infty\frac{f_j(u)}u\dd u.\label{eq:cost}
+\end{align}
+The factor $1/z$ is the Jacobian of dilation. The density counts multiplicity;
+slots from different blocks or multipliers are separate even if they coincide.
+\begin{theorem}[Covering transfer]\label{thm:transfer}
+Let $d>1$, $c>0$, and $a_n\sim c n^d$ be a strictly increasing sequence of positive
+integers. If the covering functions above satisfy, almost everywhere on $[1,\infty)$,
+\begin{equation}\label{eq:demand}
+ C(y)\ge g_d(y):=\frac1d y^{1/d-1},
+\end{equation}
+then $\limsup_{N\to\infty} c N^{d-1}M_N(a)\le B$.
+\end{theorem}
+\begin{proof}
+Fix $R>1$ and $\eta>0$. The normalized target frequencies are
+$y_{n,N}=a_n/(cN^d)$, for $n\ge N$. For every fixed interval $[v,w)\subset[1,R]$,
+\begin{equation}\label{eq:count}
+ \#\{n\ge N:y_{n,N}\in[v,w)\}=N(w^{1/d}-v^{1/d})+o(N).
+\end{equation}
+Indeed, $a_n/(cn^d)\to1$ uniformly over $n\ge N$, so counts are squeezed
+between the counts for the thresholds $(v/(1\pm\epsilon))^{1/d}N$ and
+$(w/(1\pm\epsilon))^{1/d}N$, with truncation at $N$. The frequencies with
+$y_{n,N}<1$ number $o(N)$ by the same argument.
+
+Split each density into finitely many constant-density interval pieces
+$[p,q)$ of height $h$. For each piece use $\lfloor Nh(q-p)\rfloor$ scales,
+equally spaced at the midpoints of equal subintervals of $[p,q)$ (none if
+this integer is zero). A fixed interval contains $Nh$ times its intersection
+length with $[p,q)$ plus $O(1)$ such scales. Their Riemann sums satisfy
+\begin{equation}\label{eq:riemann}
+ \frac1N\sum_{u\text{ of type }j}\frac1u\longrightarrow\int_1^\infty\frac{f_j(u)}u\dd u.
+\end{equation}
+For each scale use only the finitely many multipliers $z\le R$, since scales
+are at least one. The number of slots in any fixed interval $J\subset[1,R)$ is
+$N\int_J C(y)\dd y+O(1)$, by applying the interval-count estimate to $J/z$.
+If densities overlap, generate scales for each piece separately; all estimates
+are additive.
+
+For each type apply Lemma~\ref{lem:stable} to the finite pattern $Z_j\cap[1,R]$.
+Use the smallest of the resulting positive tolerances (ignore empty patterns).
+Partition $[1,R)$ into finitely many half-open intervals of lengths less than
+this tolerance. In each interval match distinct normalized target frequencies
+to distinct slots, arbitrarily, until one list is exhausted. Equations
+\eqref{eq:count} and \eqref{eq:demand} imply that at most $o(N)$ targets in each
+interval remain unmatched, since the slot count is at least the target count
+up to $o(N)$. The number of intervals is fixed independently of $N$, so the
+total number unmatched is $o(N)$. Matches of different intervals cannot reuse
+slots, and a single block uses at most one target per specified multiplier.
+If a target $y_{n,N}$ is matched to slot $zu$, then
+$|y_{n,N}/u-z|\le |y_{n,N}-zu|$ (because $u\ge1$), less than the tolerance.
+Lemma~\ref{lem:stable} gives a measure of length $b_j+\eta$ for the perturbed
+ratios of each block, including when only a subset is used. Scale its support
+by $1/(cN^d u)$ to annihilate the assigned actual frequencies $a_n$.
+
+Annihilate unmatched targets and the $o(N)$ targets below one individually
+with a two-point measure of length $1/(2a_n)$. After multiplying lengths by
+$cN^{d-1}$ their total cost tends to zero, since $a_n\ge a_N\sim cN^d$.
+For frequencies with $y_{n,N}\ge R$ use individual two-point measures, only
+through the finite upper index $N+K$. The sum of all their lengths, after
+normalization, has limsup at most
+\[
+ \frac12\int_{R^{1/d}}^\infty t^{-d}\dd t
+ =\frac{R^{(1-d)/d}}{2(d-1)}.
+\]
+This follows by the uniform asymptotic $a_n\sim cn^d$ on the tail, the
+threshold squeeze used in \eqref{eq:count}, and the integral test. This
+bound is independent of $K$.
+
+Convolve the measures, using all blocks if necessary even for a shorter band.
+Lemma~\ref{lem:measure} bounds every $M(\{a_N,\ldots,a_{N+K}\})$ by the same
+length bound. Taking the supremum before the limsup is therefore justified.
+By \eqref{eq:riemann},
+\[
+ \limsup_N cN^{d-1}M_N(a)\le B+\eta\sum_j\int_1^\infty f_j(u)u^{-1}\dd u
+ +\frac{R^{(1-d)/d}}{2(d-1)}.
+\]
+First send $\eta$ to zero for fixed $R$, then send $R$ to infinity. Neither
+the tolerance nor the number of intervals has to be uniform in $R$ or $\eta$.
+\end{proof}
+\begin{remark}
+The scale of a block need not itself be a frequency. Overcovering is harmless:
+unused slots are discarded. This allows rational continuous certificates that
+are not exact partitions of the integer frequency indices. No matching solver
+or asymptotic limit of finite LP optima is required.
+\end{remark}
+
+\section{Two block families and the exact certificate}
+\subsection{The measures}
+The odd block has measure $\tfrac12(\delta_{-1/4}+\delta_{1/4})$, length $1/2$,
+and $Z=\{1,3,5,\ldots\}$. For every rational $1<r<3$ set
+$L=1+r$, $v=\cos(2\pi/L)<0$ and define the three-point block by
+\[
+ \mu_r=\frac{-v}{1-v}\delta_0+
+ \frac{1}{2(1-v)}(\delta_{-1/L}+\delta_{1/L}).
+\]
+Its weights are positive and sum to one. Its length is $2/L$, and its transform
+is $(\cos(2\pi s/L)-v)/(1-v)$. Thus it annihilates the distinct positive
+frequencies in
+\[
+ Z_r=\{1+kL,\ r+kL:k=0,1,2,\ldots\}.
+\]
+These are exactly the two- and three-point patterns discussed in \cite{Power}.
+We use the odd type and 15 ratios:
+\[
+ \frac54,\frac{11}8,\frac32,\frac{13}8,\frac74,\frac{15}8,2,\frac{17}8,
+ \frac94,\frac{19}8,\frac52,\frac{21}8,\frac{11}4,\frac{23}8,\frac{47}{16}.
+\]
+\subsection{Rational certificate format}
+The accompanying \texttt{certificate.json} is part of the proof. Each of its
+2,280 rows consists of a type (\texttt{odd} or a rational ratio), rational
+endpoints $1\le a<b\le5$, and a positive integer $m$. It adds
+$f_j(u)=m/10^8$ on $[a,b)$ to the indicated density. Endpoints are chosen from
+a grid of step $1/120$; all three-point intervals lie below or at $3$.
+Additive interpretation suffices, so disjointness within a type need not be
+trusted. For example, the first two rows can be inspected directly in the
+JSON. Densities are generated by a numerical LP and then rounded upward;
+no solver statement is used in the proof.
+
+\begin{proposition}[Exact finite verification]\label{prop:cert}
+For the attached rational certificate the following statements hold:
+\begin{enumerate}
+\item $C(y)\ge 1/(2\sqrt y)$ for almost every $1\le y<64$.
+\item The odd density $f_{\mathrm{odd}}(u)\ge1/5$ for $1\le u<3$.
+\item The rational trapezoidal cost bound
+\begin{equation}\label{eq:trap}
+ T=\sum_{\text{rows }(j,a,b,m)} b_j\frac{m}{10^8}
+ (b-a)\frac{a^{-1}+b^{-1}}2
+\end{equation}
+satisfies $T<23621/100000$; more precisely
+$236207038449/10^{12}\le T<236207038450/10^{12}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Exact computational proof]
+The standalone Python verifier \texttt{verify\_certificate.py} implements the following finite calculation using rational arithmetic (integers and
+\texttt{fractions.Fraction}). For each row and each specified multiplier
+$z\le64$, add an event of weight $m/(10^8z)$ at $za$ and its negative at
+$\min(zb,64)$, omitting empty intervals. Sorting all event coordinates and
+summing weights cumulatively gives the exact constant value $s$ of $C(y)$
+on each half-open interval $[x,x')$. Since $g_2(y)$ decreases, the condition
+on this entire interval is equivalent to the two rational comparisons
+\[
+ s\ge0,\qquad 4x s^2\ge1.
+\]
+The script checks these at all 20,697 intervals. It similarly sweeps the odd
+rows, restricted to $[1,3)$, and checks the 240 floor intervals. Finally it
+computes \eqref{eq:trap} using exact fractions and verifies the strict rational
+upper bound and the displayed decimal bracket (the bracket is obtained by
+integer division). All checks passed; the actual output is in
+\texttt{verification.txt}. No floating-point number is used in a pass/fail
+comparison. The certificate and verifier together are a finite, reproducible
+proof of the proposition rather than an assertion of numerical feasibility.
+\end{proof}
+\begin{lemma}[Unbounded tail]\label{lem:tail}
+If the odd density satisfies the floor in Proposition~\ref{prop:cert}, then
+$C(y)\ge1/(2\sqrt y)$ for all $y\ge64$.
+\end{lemma}
+\begin{proof}
+Every odd positive integer $h$ with $y/3<h\le y$ contributes at least
+$(1/5)/h\ge1/(5y)$. An interval of length $2y/3$ contains at least $y/3-1$
+odd integers (spacing two). Consequently
+\[
+ C(y)\ge\tfrac15(\tfrac13-\tfrac1y)\ge\tfrac15(\tfrac13-\tfrac1{64})
+ =\tfrac{61}{960}>\tfrac1{16}\ge\frac1{2\sqrt y}.
+\]
+The strict lower endpoint ensures $y/h<3$, and $h\le y$ ensures $y/h\ge1$,
+so the half-open density convention causes no issue.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:cert} and Lemma~\ref{lem:tail} establish
+\eqref{eq:demand} for $d=2$ on the whole half-line. The convexity of $1/u$
+shows its integral on $[a,b]$ is bounded by the trapezoid area in
+\eqref{eq:trap}, hence $B\le T<0.23621$. Apply Theorem~\ref{thm:transfer}.
+\end{proof}
+
+\section{What has been proved and further directions}
+The new contribution is the continuum-to-discrete transfer, the explicit rational
+covering, and the analytic infinite-tail certificate. The proof improves the
+specific constant of \cite{Power}, not just an estimate at accessible values of
+$N$. The certificate is not claimed optimal even among the chosen block types.
+The stability argument is qualitative; it gives no useful numerical threshold
+in $N$. The existence of the limit and equality with the reported lower bound
+remain unresolved. The upper bound is independent of the accepted catalog
+claims; only the comparison with the lower bound and earlier results uses them.
+No independent peer review, Lean formalization, or exhaustive priority search
+has been performed.
+
+The transfer theorem suggests several concrete directions. First, replace the
+grid by a nonuniform rational mesh and include more ratios. Second, add other
+positive Fourier patterns, with proofs of their zero sets and support lengths.
+Third, optimize the analogous demand $g_d$ for each $d>2$, using rational upper
+bounds for $g_d$ on each event interval. Fourth, seek a dual lower bound for the
+continuous covering model, which would quantify how far finite-block constructions
+can approach $\ell_d$. Fifth, seek effective perturbation bounds for fixed
+finite block families to obtain useful finite-$N$ estimates. These are research
+questions, not asserted results.
+
+\paragraph{Reproducibility and source scope.}
+Run \texttt{python3 verify\_certificate.py} from the archive. It requires only
+the standard library. The optional \texttt{search\_certificate.py} reconstructs
+the numerical LP with NumPy/SciPy and writes a separate candidate; its output
+must be independently verified. The delivered certificate is the exact data
+that passed the checker. Source selection inspected both \texttt{docs/theorems}
+and its \texttt{web} catalog (vendor index and selected theoretical-computer-science
+entries), as well as several internal package abstracts. The selected
+power-frequency package was read in full as LaTeX, including its verification
+script. A limited literature search confirmed the bibliographic record of
+Kozma--Oravecz; it is not an exhaustive novelty check. No repository was modified.
+
+\begin{thebibliography}{9}
+\bibitem{KO} G. Kozma and F. Oravecz, \emph{On the gaps between zeros of
+trigonometric polynomials}, Real Analysis Exchange 28 (2002/03), 447--454.
+\href{https://arxiv.org/abs/math/0601021}{arXiv:math/0601021}.
+\bibitem{Power} ProveIt research collection, \emph{Zero-free intervals for power
+frequencies}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/number-theory/power_frequency_gaps_2026-12-02/paper.tex}{Source manuscript},
+Theorem 1.1 and the remark on three-point blocks; blob SHA
+\texttt{83978414e67ff7f2108c823966cc6a3734c8f332} (retrieved from main).
+\bibitem{Catalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem collection} and
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web theorem catalog}, snapshot consulted 2 December 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{Spectral-moment hiding}\rhead{Research note}\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\SO}{\operatorname{SO}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\coeff}[1]{\left[#1\right]}
+\title{\bfseries Spectral-moment hiding:\\the first unknown moment is as hard as matrix multiplication}
+\author{Research note for the ProveIt collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the catalogued matrix multiplication theorem $\omega=9/4$, we establish a sharp exact arithmetic exponent for computing the first unknown spectral moment of a correlation matrix, even when arbitrarily many earlier moments are given exactly and the matrix is arbitrarily close to the identity. For every fixed $\ell\ge3$ there are explicit moment values $c_1,\ldots,c_{\ell-1}$ such that computing $\tr M^\ell$ on the corresponding promised family requires $\Omega(N^{9/4})$ bounded-arity $C^3$ scalar operations and admits an $O_\varepsilon(N^{9/4+\varepsilon})$ arithmetic algorithm. The same holds for the first unknown characteristic-polynomial coefficient. A second construction yields the exponent for the $k$th moment of a product of two correlation matrices whose individual spectra, determinants, and first $k-1$ joint moments are all fixed, for every fixed $k\ge2$. The analogous statement holds for two half-rank orthogonal projections. The proof places independent orthogonal block rotations on a cycle; short closed walks cannot detect its holonomy, but a mixed third jet of the first winding trace is an invertible copy of the matrix multiplication tensor. A direct jet-rank argument handles arbitrary bounded-arity smooth scalar gates and adaptive comparisons on the thin promise manifold. The new reductions are proved here; the numerical exponent uses the upstream result as an assumption.
+\end{abstract}
+
+\section{Statements and computational model}
+For a real square matrix $M$ let $p_j(M)=\tr(M^j)$ and let $e_j(M)$ be the elementary symmetric polynomial of its eigenvalues, so $\det(zI-M)=\sum_{j=0}^N(-1)^j e_j(M)z^{N-j}$, $e_0=1$. A correlation matrix means a real symmetric positive definite matrix with unit diagonal. All norms below are spectral norms. A size bound counts scalar operations and comparisons in a finite deterministic computation tree; each operation is a scalar function of at most $b$ scalar arguments, $C^3$ on an open domain, for a fixed $b\ge2$. Arithmetic operations, including division at nonzero denominators, are allowed. Inputs are explicit entries, and constants can be arbitrary real numbers depending on the size and the promise. A comparison is a sign test of a previously available scalar (or of a difference, at constant overhead). We also allow unrestricted linear preprocessing for the lower bound; its use is only a rank argument and does not enter the upper bound. A bounded worst-case execution can be unrolled into a finite such tree. No claim is made for unrestricted discontinuous primitives, bit operations, or approximate answers.
+
+\paragraph{Imported assumption (A).} We assume OpenAI family 379.6, as recorded in ProveIt \cite{mm}: for every $m\ge2$ the geometric border rank of the matrix multiplication tensor $T_m=\sum_{i,j,h}e_{ij}\otimes e_{jh}\otimes e_{hi}$ is at least $m^{9/4}$, and square multiplication over $\R$ has arithmetic exponent $9/4$. In particular ordinary real tensor rank satisfies $R(T_m)\ge m^{9/4}$. For the upper bounds we may use division-free bilinear recursion: the same source states that the asymptotic rank of $T_m$ is $m^{9/4}$. A fixed-size tensor decomposition of a sufficiently high tensor power, followed by recursive block multiplication and padding, gives size $O_\varepsilon(N^{9/4+\varepsilon})$ with real constants and no input-dependent divisions. The derivations below work with $R(T_m)$ in the lower bound and with the actual multiplication exponent in the upper bound; we do not re-prove (A).
+
+\begin{theorem}[Single-matrix moment hiding]\label{thm:one}
+Fix an integer $\ell\ge3$ and a gate arity $b\ge2$. For $N\ge6\ell$, put $m=\lfloor N/(3\ell)\rfloor$, $d=3m$, $r=N-\ell d$. For any $0<\eta<1/2$, set
+\[
+ a_{j,h}=[z^h](1+\eta(z+z^{-1}))^j,\qquad c_j=(N-r)a_{j,0}+r.
+\]
+On the promise
+\[
+ M=M^\top\succ0,\quad M_{ii}=1,\quad \|M-I\|\le2\eta,
+ \qquad p_j(M)=c_j\quad(1\le j<\ell),
+\]
+exact computation of $p_\ell(M)$ requires at least
+\[
+ \frac{R(T_m)}{3b^2+b^3}
+\]
+smooth scalar gates in the worst case. The bound also holds on the explicit block-cycle subfamily constructed in Section~\ref{sec:cycle}, even when the block pattern and all $c_j$ are given in advance. Under (A) the sharp arithmetic exponent (infimum of exponents) is $9/4$, for every fixed $\ell$. The same bound and exponent apply to $e_\ell(M)$, up to one scalar affine output operation, with $e_1,\ldots,e_{\ell-1}$ given. The parameter $\eta$ may depend arbitrarily on $N$, provided it is positive.
+\end{theorem}
+
+\begin{theorem}[Two fixed-spectrum matrices]\label{thm:two}
+Fix $k\ge2$, $b\ge2$, and $0<\delta<1$. For $N=6km$ with $m\ge2$ there are two correlation matrices $A,B$ of size $N$, varying over an explicit block-cycle family, with
+\[
+ \operatorname{spec}(A)=\operatorname{spec}(B)=
+ \{(1-\delta)^{[N/2]},(1+\delta)^{[N/2]}\},
+\]
+where brackets denote multiplicity. The determinants of $A,B,AB$ are fixed; the first $k-1$ moments $p_j(AB)$ have explicit fixed values (Section~\ref{sec:pair}). Computing $p_k(AB)$, even with all those data given, requires at least $R(T_m)/(3b^2+b^3)$ smooth scalar gates. Under (A) its optimal arithmetic exponent is $9/4$. The same conclusion holds for $e_k(AB)$ and for $p_k(PQ)$ or $e_k(PQ)$ with $P,Q$ orthogonal projections of rank $N/2$ and diagonal $1/2$, and all preceding joint moments fixed. For $A,B$, the bound is uniform in $\delta>0$; both can be made arbitrarily close to $I$.
+\end{theorem}
+
+The novelty sought here is the restriction to exact moment level sets, not hardness on an ambient open ball. In particular the promise forbids independently perturbing the entries of $M$ in an open subset of all symmetric matrices. The catalog's trace-invariant result \cite{trace} and scalar matrix result \cite{scalar} motivate the use of mixed jets but do not themselves supply this constrained construction. The following proof is independent of their conclusions.
+
+\section{A cycle with an invisible holonomy}\label{sec:cycle}
+Take $\ell$ consecutive block sites numbered $0,\ldots,\ell-1$, each of dimension $d$. For $U_i\in\SO(d)$ define the orthogonal block cyclic shift $W$ by $W_{i,i+1}=U_i$ (indices modulo $\ell$), with all other blocks zero. Let
+\[
+ H=U_0 U_1\cdots U_{\ell-1},\qquad
+ M=(I_{\ell d}+\eta(W+W^\top))\oplus I_r.
+\]
+The orthogonal blocks are variable data, not an oracle. The displayed $M$ is a valid correlation matrix: $\ell\ge3$ ensures $W$ and $W^\top$ have disjoint off-diagonal block positions, $\|W+W^\top\|\le2$, and $1-2\eta>0$. Its condition number is at most $(1+2\eta)/(1-2\eta)$.
+
+\begin{lemma}[Exact first winding identity]\label{lem:winding}
+For the above family, $p_j(M)=c_j$ for $1\le j<\ell$, whereas
+\[
+ p_\ell(M)=c_\ell+2\ell\eta^\ell\tr H.
+\]
+\end{lemma}
+\begin{proof}
+For every integer $h$ not divisible by $\ell$, $W^h$ shifts block sites by a nonzero residue and has zero trace. $W^0=I_{\ell d}$. The diagonal blocks of $W^\ell$ are cyclic rotations of the product $H$, so $\tr W^\ell=\ell\tr H$. Because $W^{-\ell}=(W^\ell)^\top$, its trace is the same. Since $W$ commutes with its inverse, expand the Laurent polynomial defining $a_{j,h}$ to obtain
+\[
+ \tr M^j=r+\sum_{h=-j}^j a_{j,h}\tr W^h.
+\]
+For $j<\ell$ only $h=0$ contributes; for $j=\ell$ the two extreme terms each have coefficient $\eta^\ell$ and give the stated formula.
+\end{proof}
+
+For example, for $\ell=3$ and $r=0$,
+\[
+ p_1=N,\quad p_2=N(1+2\eta^2),\quad
+ p_3=N(1+6\eta^2)+6\eta^3\tr H.
+\]
+For $\ell=4$, $p_3=N(1+6\eta^2)$ is fixed as well and the first variation occurs in $p_4=N(1+12\eta^2+6\eta^4)+8\eta^4\tr H$. All shorter moments fail to distinguish any two choices of orthogonal edges. This is the exact finite-dimensional mechanism behind the result.
+
+\section{A rank bound for separated third jets}
+Let $x,y,z$ range over three finite-dimensional real vector spaces. A scalar jet of a function depending on parameters $t,u,v$ at zero is recorded by eight coefficients indexed by subsets of $\{1,2,3\}$. The singleton coefficients are derivatives in the respective parameters, the pair coefficients mixed second derivatives, and the triple coefficient the mixed third derivative. These are the coefficients in the commutative algebra $\R[t,u,v]/(t^2,u^2,v^2)$; no factorial occurs for squarefree monomials. Only these coefficients, not a full convergent power series, are needed for $C^3$ gates.
+
+\begin{lemma}[Separated-jet rank]\label{lem:jet}
+Suppose along a smooth parameterized input, every input scalar depends on at most one of $t,u,v$, and its first derivative in that parameter is linear in the corresponding variable group $x,y,z$. Constants may be arbitrary. If a fixed path of $s$ scalar gates of arity at most $b$, all $C^3$ at the encountered points, is evaluated on the input, then the output triple coefficient is a trilinear form of tensor rank at most $(3b^2+b^3)s$.
+\end{lemma}
+\begin{proof}
+For any wire $f$, denote its coefficient on subset $J$ by $f_J$. All $f_\varnothing$ are constants, singleton coefficients are linear, pair coefficients bilinear and the triple coefficient trilinear, by the multivariable chain rule. At a gate $g=F(f^1,\ldots,f^q)$ with $q\le b$, derivatives $F_a,F_{ac},F_{ace}$ are evaluated at constant inputs. For distinct $i,j$,
+\[
+ g_{ij}=\sum_a F_a f^a_{ij}+\sum_{a,c}F_{ac} f^a_i f^c_j.
+\]
+For each of the three pairs $ij$ collect, over all gates, the at most $b^2s$ rank-one bilinear forms $f^a_i f^c_j$. All pair coefficients belong to the span of this collection, because input pairs vanish. The triple coefficient satisfies
+\begin{align*}
+ g_{123}={}&\sum_a F_a f^a_{123}\\
+ &+\sum_{a,c}F_{ac}(f^a_{12}f^c_3+f^a_{13}f^c_2+f^a_{23}f^c_1)\\
+ &+\sum_{a,c,e}F_{ace} f^a_1 f^c_2 f^e_3.
+\end{align*}
+Consequently all triple coefficients lie in the sum of (i) each pair collection tensored with the full dual space of the remaining group, and (ii) the span of at most $b^3s$ rank-one triple products. A vector in (i) can be written using one arbitrary linear form in the remaining group per collected bilinear form, by grouping coefficients. It therefore has tensor rank at most $3b^2s$ after summing over pairs. Part (ii) contributes at most $b^3s$. The input triple coefficients vanish, completing the induction. This argument also allows arbitrarily many free linear operations: they introduce neither pair nor triple products.
+\end{proof}
+
+\begin{lemma}[A regular execution cell]\label{lem:cell}
+If a finite smooth computation tree computes a target exactly on a family parameterized continuously by a nonempty open patch of a smooth manifold, it has a single execution path valid on a nonempty relatively open subpatch. Along that path the gates are smooth in neighborhoods of the encountered scalar inputs.
+\end{lemma}
+\begin{proof}
+At every operation keep the current nonempty open patch; the operation is defined there because it is encountered on the actual path, and its composition with the parameterization is continuous. At a sign test of a continuous scalar, if that scalar is identically zero on the current patch, take the zero branch. Otherwise choose a point where it is nonzero and restrict to a nonempty open neighborhood on which its sign is constant. Repeat until a leaf, which takes finitely many steps by the worst-case bound. The gate domains are open by hypothesis. No assertion that the promise has ambient interior is used.
+\end{proof}
+
+\section{The holonomy contains matrix multiplication}\label{sec:lower}
+The key point is to lower-bound $\tr(U_0\cdots U_{\ell-1})$ when each input entry comes from only one orthogonal edge. The base point of an exact algorithm need not be the all-identity tuple: comparisons or divisions may make that point singular. We instead work on a small open patch of $\SO(d)^\ell$ where $\|H-I\|<1/2$. By Lemma~\ref{lem:cell}, pick a base $(U_i^0)$ in a relatively open execution cell there. Write $G_0=I$ and $G_{i+1}=G_i U_i^0$ for $0\le i<\ell$; thus $G_\ell=H^0$.
+
+Identify $\R^d$ with three consecutive $m$-dimensional spaces $a,b,c$. For arbitrary real $m\times m$ matrices $X,Y,Z$ put
+\[
+ K_X=\begin{pmatrix}0&X&0\\-X^\top&0&0\\0&0&0\end{pmatrix},\quad
+ K_Y=\begin{pmatrix}0&0&0\\0&0&Y\\0&-Y^\top&0\end{pmatrix},\quad
+ K_Z=\begin{pmatrix}0&0&-Z^\top\\0&0&0\\Z&0&0\end{pmatrix}.
+\]
+All three are skew-symmetric. Define the first three edge paths by
+\begin{align*}
+ U_0(t)&=G_0^{-1}\exp(tK_X)G_1,\\
+ U_1(u)&=G_1^{-1}\exp(uK_Y)G_2,\\
+ U_2(v)&=G_2^{-1}\exp(vK_Z)G_3,
+\end{align*}
+and keep every later edge fixed. These paths lie in $\SO(d)$, and for sufficiently small parameters (for each fixed $X,Y,Z$) stay in the chosen cell. The product telescopes to
+\[
+ H(t,u,v)=\exp(tK_X)\exp(uK_Y)\exp(vK_Z)H^0.
+\]
+Every matrix entry of the input family depends on at most one parameter, with first derivative linear in $X,Y$ or $Z$. The same is true for entries from transposed edges. No matrix exponential has to be computed by the algorithm: the paths are used solely to differentiate its identity on the promise.
+
+A direct block multiplication gives $K_XK_YK_Z$ with just one potentially nonzero block, $(a,a)=XYZ$. Hence
+\begin{equation}\label{eq:jet}
+ [tuv]\tr H(t,u,v)=\tr(K_XK_YK_ZH^0)=\tr(XYZH^0_{aa}).
+\end{equation}
+The principal block $H^0_{aa}$ is invertible, since its distance to $I_m$ is at most $\|H^0-I\|<1/2$. The invertible linear change $Z\mapsto ZH^0_{aa}$ therefore identifies this trilinear tensor with $T_m$. Multiplication by any nonzero scalar also preserves rank.
+
+\begin{proposition}[Holonomy transfer]\label{prop:transfer}
+Suppose a scalar target on a parameterized family is $c+\gamma\tr H$, where $c$ is fixed and $\gamma\ne0$, and each input coordinate depends on at most one edge with a smooth dependence. Any exact arity-$b$ smooth tree on the family needs at least $R(T_m)/(3b^2+b^3)$ scalar gates, provided the family contains the tuples in a neighborhood of the identity and the input first jets satisfy the separated linearity condition.
+\end{proposition}
+\begin{proof}
+Choose the regular cell as above and apply the paths and equation~\eqref{eq:jet}. All gate constants are evaluated at one base, so Lemma~\ref{lem:jet} bounds the rank of the output triple coefficient by $(3b^2+b^3)s$. Its actual rank is $R(T_m)$ by the invertible change and $\gamma\ne0$. The inequality follows. This argument works even if arbitrary additional fixed constants, such as lower moments or spectral coefficients, are supplied to the computation.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:one}]
+Lemma~\ref{lem:winding} and Proposition~\ref{prop:transfer} give the lower bound, with $\gamma=2\ell\eta^\ell\ne0$. For fixed $\ell$, $m=\Theta(N)$; under (A) the bound is $\Omega_{b,\ell}(N^{9/4})$. The upper bound follows by computing $M^\ell$ using a fixed number of matrix multiplications and summing the diagonal, in $O_{\ell,\varepsilon}(N^{9/4+\varepsilon})$ operations. Reads and writes add only $O(N^2)$ if counted. Newton's identity
+\[
+ \ell e_\ell=\sum_{j=1}^{\ell}(-1)^{j-1}e_{\ell-j}p_j
+\]
+expresses $e_\ell$ on the promise as a known constant plus $(-1)^{\ell-1}p_\ell/\ell$. In particular the same rank lower bound follows directly by Proposition~\ref{prop:transfer}; the upper bound adds at most a fixed number of operations. All arguments use only nonzero $\eta$, so the lower constant is independent of its size.
+\end{proof}
+
+\section{Two matrices: fixed spectra and hidden joint moments}\label{sec:pair}
+Now use $L=2k\ge4$ block sites, $d=3m$, $N=Ld$. Color the cycle edges alternately even and odd. Let $S$ be the symmetric block matrix with $S_{i,i+1}=U_i$ and $S_{i+1,i}=U_i^\top$ for even $i$ and zero elsewhere. Let $T$ do the same for odd $i$, including the wrap edge. Each is a direct sum (after permutation) of $k$ two-site blocks $\bigl(\begin{smallmatrix}0&U\\U^\top&0\end{smallmatrix}\bigr)$. Thus $S^2=T^2=I$, both have diagonal zero, and both have $N/2$ eigenvalues $+1$ and $N/2$ eigenvalues $-1$. In particular
+\[
+ A=I+\delta S,\quad B=I+\delta T,\qquad
+ P=\frac{I+S}{2},\quad Q=\frac{I+T}{2}
+\]
+have the properties in Theorem~\ref{thm:two}. The product $AB$ is similar to the positive definite symmetric matrix $A^{1/2}BA^{1/2}$, so its moments and characteristic coefficients are genuine positive spectral data. Its determinant is $(1-\delta^2)^N$. The eigenvalues of $AB$ lie in $[(1-\delta)^2,(1+\delta)^2]$ by the quadratic-form bounds for $A^{1/2}BA^{1/2}$.
+
+Define the polynomial $D_j(x)$ by expanding the formal product $(1+x s)(1+x t)\cdots(1+x s)(1+x t)$ with $j$ pairs in the group algebra of the free product of two groups of order two, with $s^2=t^2=1$. Take the coefficient of the identity. Equivalently, sum $x^{|J|}$ over subsets $J$ of the $2j$ positions whose selected letters reduce to the empty word by deleting adjacent equal letters. This is an explicit finite constant, for example $D_1=1$, $D_2=1+2x^2$. It can be precomputed from $j$ and $x$; for fixed $j$ its computation is constant-sized.
+
+\begin{lemma}[Alternating first winding]\label{lem:pair}
+Writing $H=U_0\cdots U_{L-1}$, for $j<k$ one has
+\[
+ p_j(AB)=N D_j(\delta),\qquad
+ p_j(PQ)=4^{-j} N D_j(1).
+\]
+At $j=k$,
+\begin{align*}
+ p_k(AB)&=N D_k(\delta)+2k\delta^{2k}\tr H,\\
+ p_k(PQ)&=4^{-k}\bigl(N D_k(1)+2k\tr H\bigr).
+\end{align*}
+\end{lemma}
+\begin{proof}
+Expand $(AB)^j$. Each selected word has coefficient $\delta$ to its selected length. Delete adjacent repetitions of $S$ or $T$ using their involution identities. A nonempty reduced word is alternating. Acting on a block site, each successive letter moves to the next site in the same direction around the cycle: after the first step the other matching edge is the unique continuation without backtracking. This holds also for the wrap edge. A reduced word of length $h$ therefore has no diagonal blocks unless $h$ is a multiple of $L$. For $j<k$, only the empty reduced word contributes, yielding $N D_j(\delta)$. For $j=k$, the only word of length $L$ is the fully selected $(ST)^k$; no cancellations occur. Its diagonal blocks are cyclically shifted products of all the $U_i$ along one orientation or their transposes along the opposite orientation. Their traces all equal $\tr H$ since trace is invariant under cyclic rotation and transpose. Summing over $L$ sites gives $L\tr H$. The projection identities follow by substituting $\delta=1$ and multiplying by $4^{-j}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}]
+All promise properties were proved above, including the fixed preceding moments. For either target, Lemma~\ref{lem:pair} gives a nonzero multiple of $\tr H$ plus a known constant. Every entry of $A,B,P,Q$ is constant or linear in one edge entry or its transpose, so Proposition~\ref{prop:transfer} applies. The upper bound uses a fixed number of matrix multiplications and a diagonal sum. Newton's identity again gives the characteristic coefficient as an affine function of the first unknown moment, with nonzero slope. The same proof applies on the full set of promised pairs, since any algorithm on it must work on this subfamily.
+\end{proof}
+
+For $k=2$, for example, $\tr AB=N$ and
+\[
+ \tr((AB)^2)=N(1+2\delta^2)+4\delta^4\tr H.
+\]
+For projections, $\tr PQ=N/4$ and $\tr((PQ)^2)=3N/16+\tr H/4$. Hence even knowing the total squared overlap of two subspaces, the sum of the fourth powers of their principal-angle cosines retains full matrix-multiplication complexity. Indeed, if $P=VV^\top$ with orthonormal columns, the nonzero spectral data (with zero padding) of $PQ$ are those of $V^\top QV$, whose eigenvalues are squared cosines of principal angles. This follows from the equality of nonzero eigenvalues of rectangular products. No algorithm is given the principal angles themselves.
+
+\section{Consequences and boundaries}
+\begin{corollary}[Arbitrarily long constant prefix]
+For every fixed $q\ge2$, there is an explicit family of SPD correlation matrices with the first $q$ coefficients of the characteristic polynomial fixed, for which the next coefficient has exact arithmetic exponent $9/4$ under (A). These matrices have condition number tending to $1$ if desired.
+\end{corollary}
+\begin{proof}
+Take $\ell=q+1$, choose any $\eta_N\downarrow0$, and use Theorem~\ref{thm:one} and the condition bound.
+\end{proof}
+\begin{corollary}[A sharp transition on a thin family]
+On the single-matrix family the first $\ell-1$ moments can be returned from known constants without inspecting the input, while the $\ell$th requires $\Omega_{b,\ell}(N^{9/4})$ gates under (A). On the pair family the analogous transition is at $k$, even when the individual spectra and joint determinant are supplied.
+\end{corollary}
+\begin{proof}
+The constant formulas and the lower bounds were proved in the preceding sections.
+\end{proof}
+
+\paragraph{Finite-size and growing-order caution.}
+Without fixing $\ell$, the single-matrix lower bound is still $R(T_{\lfloor N/(3\ell)\rfloor})/(3b^2+b^3)$, and repeated squaring gives the upper bound $O_\varepsilon(N^{9/4+\varepsilon}\log\ell)$ under (A). These need not match for growing $\ell$. The exact exponent asserted in the main results is for fixed order. We assert no endpoint $O(N^{9/4})$ algorithm. The lower constants are independent of the positive perturbation parameters because the proof uses an exact, nonzero coefficient. This very feature prevents a straightforward approximation lower bound: as $\eta$ or $\delta$ shrinks the signal can become tiny.
+
+\paragraph{Relation to the catalog.}
+The trace-invariant classification \cite{trace} concerns rational trace expressions, including on ambient open domains of symmetric and correlation matrices; the scalar complexity paper \cite{scalar} studies bandwidth and Gram restrictions. The fixed-spectrum permanent packages \cite{perm} concern different polynomial targets. Our contribution is the cycle construction with a prescribed constant prefix of spectral invariants, plus the holonomy transfer that works on an open chart of that constrained family. Closed-walk trace counting and the relation between trilinear tensor rank and multiplicative complexity are classical \cite{walk,raz}. The particular constrained transfer is a candidate new result, not a certified historical priority claim. The targeted source comparison is recorded in \texttt{SOURCES.md}.
+
+\paragraph{Verification.}
+The companion Python program checks the exact winding identities with rational orthogonal matrices, validates the projection and fixed-spectrum constraints, checks the skew-block jet at a generic base, and checks the Newton coefficient relation on small examples. These are finite identity tests, not a proof of the upstream exponent or a substitute for the proof above. No proof-assistant formalization is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{mm} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026. ProveIt web catalog, family 379.6, statements \texttt{thm:square} and \texttt{cor:tight}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex}{Pinned upstream statement}. Assumed as requested, not independently verified.
+\bibitem{trace} ProveIt, \emph{The sharp complexity classification of rational matrix invariants}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/trace_invariant_complexity}{Catalog package}.
+\bibitem{scalar} ProveIt, \emph{One scalar retains matrix-multiplication cost}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01}{Catalog package}.
+\bibitem{perm} ProveIt, \emph{Permanent hardness at every balanced two-point spectrum}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/spectral_permanent_no_exceptions_2026-12-01}{Catalog package} (title screened).
+\bibitem{walk} \emph{Exponentially many graphs are determined by their spectrum}, Quart. J. Math. 75 (2024), spectral moments discussion, \href{https://doi.org/10.1093/qmath/haae030}{doi:10.1093/qmath/haae030}.
+\bibitem{raz} \emph{Lower bounds for matrix product in bounded depth circuits with arbitrary gates}, SIAM J. Comput., \href{https://doi.org/10.1137/S009753970138462X}{doi:10.1137/S009753970138462X}. Related scalar trace lower-bound context; no result from it is needed.
+\end{thebibliography}
+\end{document}

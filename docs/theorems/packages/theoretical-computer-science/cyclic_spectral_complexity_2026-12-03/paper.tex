@@ -1,0 +1,280 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype,lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{183B56}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Cyclic spectral complexity}\rhead{\small Research note}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\tr}{\operatorname{tr}}\newcommand{\SO}{\operatorname{SO}}\newcommand{\Id}{\mathrm I}\newcommand{\rank}{\operatorname{rank}}\newcommand{\brank}{\underline{\operatorname R}}
+\DeclareMathOperator{\diag}{diag}
+\allowdisplaybreaks[2]
+\title{\vspace{-1.1cm}\bfseries Global spectral hardness invisible to every proper block spectrum\\[0.5ex]\large An exact girth threshold for individual characteristic coefficients and power traces}
+\author{Research manuscript developed from the ProveIt theorem catalog}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the catalogued matrix multiplication theorem of OpenAI family 379.6: the square exponent is $9/4$ and the geometric border rank at size $m$ is at least $m^{9/4}$. For every fixed $k\ge3$ we construct an explicit connected family of $N\times N$ positive definite correlation matrices with strictly positive entries and a fixed row sum, arbitrarily close to identity. The matrices are partitioned into $k$ equal blocks. Every proper principal block submatrix is orthogonally similar to a fixed matrix, independently of the input. Yet each individual elementary characteristic coefficient $e_j$, for \emph{every} $k\le j\le N$, has exact arithmetic exponent $9/4$; the coefficients $e_0,\ldots,e_{k-1}$ are constant. Likewise $\tr A^\ell$ is constant for $\ell<k$ and has exponent $9/4$ for $\ell\ge k$ (fixed or polynomially bounded $\ell$). The lower bound allows arbitrary bounded-arity $C^3$ scalar operations and finite adaptive comparisons, even on any nonempty relatively open subset of the promise manifold. A cyclic orthogonal connection hides the input in its holonomy. A single third mixed jet of each nonconstant invariant contains the full matrix multiplication tensor, and a positivity argument prevents cancellation in \emph{every} higher characteristic coefficient. The spectral and reduction identities are unconditional; the numerical exponent is conditional on the accepted catalog input.
+\end{abstract}
+
+\section{Main results and scope}
+Write
+\[
+\det(s\Id_N+A)=\sum_{j=0}^N e_j(A)s^{N-j},\qquad e_0(A)=1,
+\quad p_\ell(A)=\tr(A^\ell).
+\]
+The exponent of an exact scalar task is the infimum of $a$ for which, for every $\epsilon>0$, there are algorithms of cost $O(N^{a+\epsilon})$. Size means the number of scalar gates/tests, not bit complexity. Constants may depend on the dimension and public promise parameters. Returning a public constant costs at most one operation; we call its exponent zero.
+
+\paragraph{Accepted input (MM).} Theorem \texttt{thm:square} and Corollary \texttt{cor:tight} of family 379.6 in the ProveIt \texttt{web} catalog \cite{MM} assert that over $\R$ square matrix multiplication has arithmetic exponent $9/4$, and its size-$m$ tensor $T_m$ has geometric border rank $\brank_\C(T_m)\ge m^{9/4}$. We use both assertions as hypotheses, as requested. In fact, our reductions work with the actual finite-size border rank in place of $m^{9/4}$.
+
+\begin{theorem}[Exact global spectral threshold]\label{thm:main}
+Fix $k\ge3$, $d\ge12$, $N=kd$, and $0<\eta<1$. There is an explicitly specified family $\mathcal F_{k,d,\eta}$ of real symmetric matrices, parametrized injectively by $\SO(d-1)^k$, with the following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Every $A\in\mathcal F_{k,d,\eta}$ has diagonal $1$, all entries strictly positive, a fixed row sum, and $\|A-\Id_N\|_2\le\eta/4$. In particular it is positive definite and has condition number at most $(1+\eta/4)/(1-\eta/4)$.
+\item For each proper subset of the $k$ block indices, the corresponding principal submatrix is orthogonally similar, by a block-diagonal orthogonal transformation, to a fixed reference matrix. Consequently all such spectra, with multiplicities, may be provided as free side information.
+\item The functions $e_j$ are constant for $0\le j<k$; the functions $p_\ell$ are constant for $0\le\ell<k$. Every individual $e_j$ with $k\le j\le N$ and every individual $p_\ell$ with $\ell\ge k$ is nonconstant. In the computational model below, an exact algorithm for any one of these nonconstant functions on any nonempty relatively open subset requires at least
+\begin{equation}\label{eq:finite}
+ \frac{\brank_\C(T_{\lfloor d/6\rfloor})}{6K_b}
+ \quad\text{scalar gates},\qquad K_b=54(1+b+b^2+b^3),
+\end{equation}
+where $b\ge2$ is the gate arity bound. The constant is uniform in $j,\ell,\eta$ and in the relatively open subset. The bound also holds for worst-case depth of finite smooth computation trees.
+\item Under (MM), for fixed $k$ as $d\to\infty$, the optimal exact exponent is $9/4$ for each $e_j$ with $j\ge k$, including any dimension-dependent index $j=j(N)$. It is $9/4$ for each $p_\ell$ with $k\le\ell\le N^C$ for fixed $C$, and for the full characteristic polynomial. The determinant $e_N$ is one instance.
+\end{enumerate}
+The assertions remain valid when $\eta=\eta_N$ tends to zero arbitrarily fast. The construction, the spectral identities, and the finite transfer bound in terms of actual border rank are independent of (MM).
+\end{theorem}
+
+\paragraph{Model.} Input consists of entries of $A$ (or equivalently of the $k$ orthogonal edge matrices below). A scalar gate evaluates a $C^3$ function of at most $b$ real arguments, defined on an open neighborhood of its actual arguments. A finite computation tree may branch on signs or zeros of computed scalars. We charge each gate and each test, allow arbitrary real constants, and require exact correctness on the stated domain. Arithmetic gates, with divisions only where their denominators are nonzero, are included. The proof of the lower bound permits free linear operations in the extracted arithmetic circuit; no assumption on algebraic degree, numerical conditioning, or the choice of smooth gate functions is imposed. A finite worst-case bound for a program with loops gives such a tree by unrolling. This is not a claim about discontinuous scalar oracles or approximate algorithms.
+
+\section{A dense correlation matrix with a hidden cyclic connection}
+Let $u=d^{-1/2}\mathbf 1_d$, $E=uu^\top$, and $W=u^\perp$. Set $q=d-1$. Let $U_1,\ldots,U_k\in\SO(d)$ satisfy $U_i u=u$. The restriction of each $U_i$ to $W$ is an arbitrary element of $\SO(q)$. Index the blocks cyclically by $1,\ldots,k$, and use each oriented edge $i\to i+1$ once, with $k+1=1$. Define a real symmetric block matrix $C=C(U)$ by
+\begin{equation}\label{eq:C}
+ C_{i,i+1}=U_i-E,\qquad C_{i+1,i}=U_i^\top-E,
+\end{equation}
+all other blocks, including the diagonal blocks, being zero. For $k=3$ the three distinct unoriented edges are still assigned exactly once. Write $J_r=\mathbf 1_r\mathbf 1_r^\top$ and put
+\begin{equation}\label{eq:A}
+ \beta=\frac{\eta}{4N},\qquad \alpha=\frac{\beta}{2},\qquad t=1-\beta,\qquad
+ A(U)=t\Id_N+\beta J_N+\alpha C(U).
+\end{equation}
+We use the name $\beta$ for the scalar offset to distinguish it from the arity $b$.
+
+\begin{lemma}[Positivity and geometry]\label{lem:pos}
+The map $U\mapsto A(U)$ is an injective affine embedding of the product of orthogonal groups just specified. It satisfies Theorem~\ref{thm:main}(i), and its image is a connected real-analytic manifold in the space of symmetric matrices.
+\end{lemma}
+\begin{proof}
+Each $U_i-E$ annihilates $u$ and is orthogonal on $W$, hence has operator norm one. Each coordinate entry therefore has absolute value at most one. All off-diagonal entries of $A$ are at least $\beta-\alpha=\beta/2>0$ and all diagonal entries equal $t+\beta=1$. The block sums of $C$ vanish, so the row sum is $t+\beta N=1+(N-1)\beta$.
+
+For a block vector $v=(v_i)$,
+$\|(Cv)_i\|\le\|v_{i-1}\|+\|v_{i+1}\|$; squaring and summing gives $\|C\|_2\le2$. Thus
+\[
+ \|A-\Id_N\|_2\le\beta\|J_N-\Id_N\|_2+2\alpha
+ =\beta(N-1)+\beta=\eta/4.
+\]
+The claimed eigenvalue and condition bounds follow. The edge blocks recover the $U_i$ by an affine map, since $\alpha>0$. The group fixing $u$ inside $\SO(d)$ is isomorphic to $\SO(q)$, a connected real-analytic manifold for $q\ge2$. The product and its affine embedding have the asserted properties.
+\end{proof}
+
+\begin{lemma}[All proper block spectra are fixed]\label{lem:local}
+If $S\subsetneq\{1,\ldots,k\}$, the principal submatrix $A(U)[S]$ formed from complete blocks is block-orthogonally similar to $A(\Id,\ldots,\Id)[S]$. More explicitly, writing $r=|S|$ and letting $B_S$ be the ordinary adjacency matrix of the induced subgraph of the cycle,
+\begin{equation}\label{eq:localspec}
+ A(U)[S]\ \simeq_{\rm orth}\ (t\Id_r+\beta dJ_r)\ \oplus\ \big((t\Id_r+\alpha B_S)\otimes\Id_q\big).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The blockwise common-vector subspace $\bigoplus_{i\in S}\R u$ and its perpendicular complement $\bigoplus_{i\in S}W$ are invariant. On the former, $C$ vanishes and $J_N[S]$ becomes $dJ_r$. On the latter, $J_N[S]$ vanishes; the edge maps are orthogonal restrictions $V_i=U_i|_W$.
+
+The proper induced subgraph of a simple cycle is a disjoint union of paths and isolated vertices. Choose a root in each path. Starting from the root gauge $G_i=\Id_q$, choose the next gauge so that $G_i^\top V_iG_{i+1}=\Id_q$ along every oriented edge (use the inverse recurrence when moving backward). There is no cycle, hence no consistency condition. Extend each $G_i$ by fixing $u$. The block-diagonal orthogonal conjugation leaves $J_N[S]$ unchanged and replaces all edge maps on $W$ by identities. This gives \eqref{eq:localspec}.
+\end{proof}
+
+\paragraph{Why the promise matters.} Even supplying the entire list of local block spectra cannot reveal any variable of the input, because it is the same list for all inputs. This is substantially more restrictive than prescribing a small condition number or restricting to an open set of positive definite matrices. No claim is made that arbitrary coordinate submatrices obtained by splitting a block have fixed spectra.
+
+\section{An exact characteristic-polynomial formula}
+The only remaining invariant of the cyclic connection under block gauges is the ordered orthogonal product
+\[
+ H=V_1V_2\cdots V_k\in\SO(q),\qquad V_i=U_i|_W.
+\]
+Indeed, set $G_1=\Id_q$ and $G_{i+1}=V_i^\top G_i$ for $i<k$. Then the last transformed edge is $G_k^\top V_kG_1=H$ and all others are identity. The word ``holonomy'' refers to this ordered product around the cycle.
+
+Let $m_{k,h}$ be the number of matchings of size $h$ in the simple cycle $C_k$. Set
+\begin{align}
+ P(s)&=\sum_{h=0}^{\lfloor k/2\rfloor}(-1)^h m_{k,h}(s+t)^{k-2h}\alpha^{2h},\label{eq:poly}\\
+ c&=(-1)^{k-1}\alpha^k,\qquad D(s)=P(s)+2c,\nonumber\\
+ L(s)&=(s+t+\beta N)(s+t)^{k-1}.\nonumber
+\end{align}
+One may use $m_{k,h}=\frac{k}{k-h}\binom{k-h}{h}$. To see this, count matchings on a path when the closing edge is omitted, and when it is included and its two endpoints removed: the counts are $\binom{k-h}{h}$ and $\binom{k-h-1}{h-1}$, respectively, whose sum gives the formula, with the second term zero for $h=0$.
+
+\begin{theorem}[Holonomy characteristic identity]\label{thm:char}
+For every $U$ in the promise family,
+\begin{equation}\label{eq:char}
+ \boxed{\ \det(s\Id_N+A(U))=L(s)\det\big(P(s)\Id_q+c(H+H^\top)\big).\ }
+\end{equation}
+The polynomial $D(s)$ is $\det((s+t)\Id_k+\alpha B_{C_k})$. Both $D$ and $L$ are monic degree-$k$ polynomials with strictly positive coefficients.
+\end{theorem}
+\begin{proof}
+The common-vector sector gives $L(s)$. On the $W$ sector, after gauging the first $k-1$ edges to identity, diagonalize $H$ over $\C$ by a unitary transformation and apply that same transformation at every block. For each eigenvalue $z$ of $H$, the resulting $k\times k$ matrix has diagonal $s+t$, path edge entries $\alpha$, and closing edge entries $\alpha z,\alpha z^{-1}$. In its Leibniz determinant expansion, a nonzero permutation is a collection of disjoint fixed points and edge transpositions, or one of the two full oriented cycles. A collection of $h$ transpositions contributes $(-1)^h(s+t)^{k-2h}\alpha^{2h}$, since closing-edge transposition weights multiply to $\alpha^2$. Each full oriented cycle contributes its sign $(-1)^{k-1}$ times $\alpha^k z$ or $\alpha^k z^{-1}$. Hence its determinant is $P(s)+c(z+z^{-1})$. Multiplying over all $q$ eigenvalues gives \eqref{eq:char}; the identity holds over the reals since $H^\top=H^{-1}$.
+
+For $H=\Id_q$ the scalar cycle determinant equals $D(s)$. The adjacency norm of $C_k$ is at most $2$, and $t>2\alpha$, so all eigenvalues of $t\Id_k+\alpha B_{C_k}$ are positive. Thus $D(s)$ factors into $k$ factors of the form $s+\lambda$ with $\lambda>0$. The same is visibly true of $L(s)$. All coefficients are strictly positive.
+\end{proof}
+
+\begin{corollary}[Local-to-global obstruction and initial constancy]\label{cor:constant}
+The coefficients $e_0,\ldots,e_{k-1}$ are independent of $U$. For $j\ge k$ their possible dependence is entirely through $H+H^\top$. The complete local block spectra do not suffice to recover the full characteristic polynomial.
+\end{corollary}
+\begin{proof}
+Expand the second determinant of \eqref{eq:char} as
+$\sum_{h=0}^q P(s)^{q-h}c^h e_h(H+H^\top)$, where $e_h$ is now applied to the $q\times q$ matrix. The $h=0$ term is fixed, and every $h\ge1$ term, after multiplication by $L$, has degree at most $k+k(q-1)=N-k$. Hence the first $k-1$ coefficients are fixed. Nonconstancy of every remaining coefficient is proved in the next section, which completes the last assertion.
+\end{proof}
+
+\section{The cubic jet and the noncancellation theorem}
+Use three independent scalar parameters $x,y,z$. For any skew-symmetric $X,Y,Z$ on $W$, take the first three edge matrices in the $W$ sector to be
+\[
+ V_1(x)=\mathrm{cay}(xX),\quad V_2(y)=\mathrm{cay}(yY),\quad
+ V_3(z)=\mathrm{cay}(zZ),\qquad
+ \mathrm{cay}(K)=(\Id+K/2)(\Id-K/2)^{-1},
+\]
+and all later edges identity. This map is orthogonal with determinant one for real skew $K$, since $\Id-K/2$ is invertible, transpose gives the inverse, and the determinant is continuously $+1$ from $K=0$. Its linear term is $\Id+K$. It extends by fixing $u$ on each full block. Only first order in each of $x,y,z$ is needed. Denote the coefficient of $xyz$ in the Taylor expansion by $[xyz]$; it is the mixed third derivative with no factorial.
+
+Let $\Delta=H+H^\top-2\Id_q$. There is no constant or linear term in $\Delta$; in particular every entry has total degree at least two. By multiplying the three factors and their transposed reverse product,
+\begin{equation}\label{eq:delta}
+ [xyz]\Delta=XYZ-ZYX,\qquad [xyz]\tr\Delta=2\tr(XYZ).
+\end{equation}
+The trace identity uses $\tr(ZYX)=\tr((ZYX)^\top)=-\tr(XYZ)$ for skew matrices.
+
+\begin{theorem}[All higher coefficients contain matrix multiplication]\label{thm:jet}
+At the all-identity connection,
+\begin{equation}\label{eq:jet}
+ [xyz]\det(s\Id_N+A(U))=2cL(s)D(s)^{q-1}\tr(XYZ).
+\end{equation}
+In particular for $k\le j\le N$,
+\begin{equation}\label{eq:kappa}
+ [xyz]e_j(A(U))=\kappa_j\tr(XYZ),\qquad
+ \kappa_j=2c[s^{N-j}]L(s)D(s)^{q-1}\ne0.
+\end{equation}
+The polynomial multiplying $2c$ has degree $N-k$, and \emph{every} coefficient from degree zero through degree $N-k$ is strictly positive.
+\end{theorem}
+\begin{proof}
+By \eqref{eq:char}, the determinant on the right is $\det(D(s)\Id_q+c\Delta)$. Its constant-in-$\Delta$ term is $D(s)^q$ and its linear-in-$\Delta$ term is $cD(s)^{q-1}\tr\Delta$. Every higher term has degree at least four in $x,y,z$, so it has zero $xyz$ coefficient. Equation~\eqref{eq:delta} proves \eqref{eq:jet}. The degree is $k+k(q-1)=N-k$. By Theorem~\ref{thm:char}, $L D^{q-1}$ is a product of $N-k$ linear factors $s+\lambda$ with $\lambda>0$. All its coefficients are strictly positive. Since $c\ne0$, this proves \eqref{eq:kappa}, simultaneously for all indicated $j$.
+\end{proof}
+
+\paragraph{The full tensor, not merely a nonzero derivative.} Set $m=\lfloor d/6\rfloor$. Choose $3m$ orthonormal vectors in $W$ via disjoint coordinate contrasts $(e_{2h-1}-e_{2h})/\sqrt2$ for $1\le h\le3m$. On their span, split into three $m$-dimensional blocks and, for arbitrary real $m\times m$ matrices $B_1,B_2,B_3$, take
+\begin{equation}\label{eq:skew}
+ X_0=\begin{pmatrix}0&B_1&0\\-B_1^\top&0&0\\0&0&0\end{pmatrix},\quad
+ Y_0=\begin{pmatrix}0&0&0\\0&0&B_2\\0&-B_2^\top&0\end{pmatrix},\quad
+ Z_0=\begin{pmatrix}0&0&-B_3^\top\\0&0&0\\B_3&0&0\end{pmatrix}.
+\end{equation}
+Extend these by zero on the orthogonal complement in $W$ to obtain $X,Y,Z$. Block multiplication gives
+\begin{equation}\label{eq:MM}
+ \tr(XYZ)=\tr(B_1B_2B_3)=\sum_{i,j,h=1}^m (B_1)_{ij}(B_2)_{jh}(B_3)_{hi}.
+\end{equation}
+This is precisely $T_m$, the matrix multiplication trilinear tensor under the trace pairing. The embedding in ambient coordinates is a rational linear map (entries of each pair of contrast vectors contribute a factor $1/2$). The first jets of the matrix input are linear in the entries of the independent $B_i$, and there are no mixed input jets because different scalar parameters belong to different edge blocks. Equation~\eqref{eq:kappa} therefore proves nonconstancy of each coefficient $j\ge k$ and exhibits a scaled copy of the entire tensor in its mixed third derivative.
+
+\section{Power traces: a sharp winding-number transition}
+\begin{theorem}[All higher moments]\label{thm:moment}
+For integers $\ell\ge0$, $p_\ell(A(U))$ is constant when $\ell<k$. For every $\ell\ge k$ its mixed jet at the identity connection is a strictly positive scalar multiple of $\tr(XYZ)$. At the threshold,
+\begin{equation}\label{eq:threshold}
+ [xyz]p_k(A(U))=2k\alpha^k\tr(XYZ).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The common-vector sector contributes only constants. In the gauged $W$ sector, expand the trace of the matrix power as a sum over closed walks of length $\ell$ in the cycle, allowing stays of scalar weight $t$ and edge traversals of weight $\alpha$. The product of orthogonal blocks along a walk is $H^w$, with $w$ the signed number of crossings of the closing edge, i.e. the winding number. All other blocks are identity. Pair a walk of winding $w$ with its reverse, of winding $-w$ and identical scalar weight. Thus, for nonnegative constants $a_{\ell,w}$ independent of $U$,
+\begin{equation}\label{eq:walk}
+ p_\ell(A(U))=a_{\ell,0}+\sum_{1\le w\le\lfloor\ell/k\rfloor}a_{\ell,w}\tr(H^w+H^{-w}).
+\end{equation}
+Here $a_{\ell,0}$ includes the common-vector sector and the trace of all zero-winding contributions. The bound $|w|\le\ell/k$ follows by lifting the cycle to the integer line, where an edge step changes position by $\pm1$ and a stay by zero. A positive-winding walk of length $\ell\ge k$ exists by traversing the cycle once and inserting $\ell-k$ stays. As $t,\alpha>0$, $a_{\ell,1}>0$. When $\ell=k$, there are exactly $k$ positively winding walks, one for each starting vertex, with no stays; $a_{k,1}=k\alpha^k$.
+
+For $S=H+H^{-1}=2\Id_q+\Delta$, the matrices $S_w=H^w+H^{-w}$ satisfy $S_0=2\Id_q$, $S_1=S$, $S_{w+1}=SS_w-S_{w-1}$. Induction to first order in $\Delta$ yields $S_w=2\Id_q+w^2\Delta+O(\Delta^2)$: the coefficient sequence starts at $0,1$ and satisfies $v_{w+1}=2+2v_w-v_{w-1}$. Here the error is a matrix polynomial divisible by $\Delta^2$, hence contributes no cubic term in the scalar parameters. By \eqref{eq:delta},
+\[
+ [xyz]p_\ell(A(U))=2\left(\sum_{w\ge1} w^2 a_{\ell,w}\right)\tr(XYZ).
+\]
+The sum is zero for $\ell<k$ (and the invariant itself is constant by \eqref{eq:walk}); it is strictly positive for $\ell\ge k$. This proves all assertions.
+\end{proof}
+\begin{corollary}
+For any polynomial $f(s)=\sum_{\ell=0}^M f_\ell s^\ell$ with fixed nonnegative coefficients, the statistic $\tr f(A)$ is constant if $\deg f<k$, and otherwise has the same finite lower bound \eqref{eq:finite}. For fixed $f$, its optimal exponent under (MM) is $9/4$ in the latter case.
+\end{corollary}
+\begin{proof}
+The cubic coefficient is a sum of nonnegative multiples of the common tensor $T_m$, with a strictly positive summand if some $f_\ell>0$ with $\ell\ge k$. The lower bound is proved in Section~\ref{sec:lower}; repeated multiplication for fixed $f$ gives the upper bound.
+\end{proof}
+
+\section{From a third derivative to an exact circuit lower bound}\label{sec:lower}
+This section gives the transfer with all constants explicit. In particular the cost of finding the local parameterization or multiplying edge matrices is \emph{not} charged to a reduction that purports to compute matrix multiplication faster. We extract formal jets at a fixed base, and every input jet is a linear form.
+
+\begin{lemma}[Square-free jet simulation]\label{lem:jet}
+Consider a scalar circuit with $g$ gates of arity at most $b$, all $C^3$ at their realized base arguments. Suppose the input jets at that base in three independent parameters have only constant and single-parameter terms, and each such linear coefficient is a linear form in a corresponding independent variable group. Then the output $xyz$ coefficient is computed by a division-free arithmetic circuit with at most $K_b g$ nonscalar multiplications, where $K_b=54(1+b+b^2+b^3)$, with arbitrary linear operations free.
+\end{lemma}
+\begin{proof}
+Work in the eight-dimensional commutative algebra $\mathcal J=\R[x,y,z]/(x^2,y^2,z^2)$. The eight entries of a jet are the coefficients indexed by subsets of $\{x,y,z\}$. Multiplying two jets requires at most $3^3=27$ scalar products: for each parameter, it can belong to the first factor, the second, or neither; a parameter in both factors gives zero. Coefficient additions are linear.
+
+At a gate of arity $a\le b$ with base values $v$, expand its $C^3$ function to total order three in the input increments $\delta_i$. The coefficients of this Taylor expansion at $v$ are real constants. There are at most $1+a+a^2+a^3$ terms if indexed by ordered sequences, and each term is a product of at most three jets, requiring at most $54$ scalar products. In $\mathcal J$ terms of degree $>3$ vanish, and the Taylor remainder does not affect any of the eight coefficients. The finite-dimensional Taylor chain rule thus produces each output jet by a circuit with at most $K_b$ nonscalar products per gate. Base values and input linear forms are constants or linear functions; their initialization requires no nonscalar multiplication. The claim follows by composition along the circuit.
+\end{proof}
+
+\begin{lemma}[Trilinear rank bound]\label{lem:rank}
+A trilinear form $T(a,b,c)$ computed by a division-free arithmetic circuit with $M$ nonscalar multiplications and any number of linear operations has ordinary real tensor rank at most $6M$. Hence its geometric complex border rank is at most $6M$.
+\end{lemma}
+\begin{proof}
+Reverse differentiation of the circuit, in the sense of Baur--Strassen \cite{BS}, computes the gradient with respect to the $c$ variables with at most $3M$ nonscalar multiplications including the forward pass. For completeness, each forward nonscalar product $w=uv$ requires at most two additional products to accumulate the adjoints $\bar u\mathrel{+}=v\bar w$ and $\bar v\mathrel{+}=u\bar w$. Linear gates require only linear adjoint updates. Set $c=0$ to obtain the bilinear map $\partial_cT$ of the independent groups $a,b$.
+
+Extract the bidegree $(1,1)$ part of every intermediate polynomial. At a product, this part is the sum of the two previously available bilinear parts multiplied by scalar constants, plus at most two products of linear forms, one in $a$ and one in $b$. Linear operations introduce no new products. Consequently all output bilinear forms are linear combinations of at most $2(3M)$ rank-one bilinear forms. Grouping their output coefficients gives a tensor decomposition with at most $6M$ rank-one terms. Real tensor rank bounds complex border rank from above.
+\end{proof}
+
+\begin{lemma}[A lower bound on any relative open set]\label{lem:open}
+Let $f(A)$ be a polynomial scalar function of the input entries. For a base connection $V=(V_1,\ldots,V_k)$, multiply the first three edge matrices on the right by the three Cayley curves of \eqref{eq:skew} (on $W$), leaving the other edges fixed. Let $\mathcal T_f(V)$ be the mixed third derivative tensor of $f(A)$ in the variables $B_1,B_2,B_3$ at that base. If at the all-identity base it is a nonzero scalar multiple of $T_m$, every smooth computation tree correct on any nonempty relatively open subset of $\mathcal F_{k,d,\eta}$ has worst-case depth at least $\brank_\C(T_m)/(6K_b)$.
+\end{lemma}
+\begin{proof}
+At any base $V$, all input first jets of $A$ are linear forms in one group, with no mixed jets, by \eqref{eq:C}--\eqref{eq:A} and the separation of edge variables. In particular the entries of $\mathcal T_f(V)$ are polynomials in the real entries of the base edge matrices: the derivative of each Cayley curve at zero is its skew direction, and $f$ is polynomial. Thus the tensor-valued map is real analytic on the connected group product $\SO(q)^k$.
+
+Suppose a finite tree has worst-case depth $g$ on a nonempty relatively open domain. There is a single path valid on a nonempty relatively open subset: at a test, if the tested continuous value is nonzero anywhere in the current open set, restrict to a nonempty open sign region; otherwise it vanishes identically there. At each finite step gate domains remain open around actual values. Repeat until a leaf is reached. This path is a fixed smooth circuit with at most $g$ gates, correct on that open subset. At each base of that subset, the small Cayley perturbations stay in the same subset and its jet equals the true jet. Lemmas~\ref{lem:jet} and \ref{lem:rank} give
+\[
+ \brank_\C(\mathcal T_f(V))\le6K_b g
+\]
+on a nonempty relatively open set of the connected parameter manifold.
+
+For any integer $r$, the locus of complex tensors of geometric border rank at most $r$ is the Zariski closure of tensors of rank at most $r$, hence is cut out by complex polynomial equations. Apply every defining polynomial for $r=6K_b g$ to $\mathcal T_f(V)$. Its real and imaginary parts are real-analytic functions on the connected manifold and vanish on the nonempty open set. The identity theorem for real-analytic functions implies that they vanish on the entire manifold. In particular the all-identity base belongs to that border-rank locus. Nonzero scaling preserves border rank, so $\brank_\C(T_m)\le 6K_b g$. This proves the lemma. (No continuity of a selected tensor decomposition is required.)
+\end{proof}
+
+Apply Lemma~\ref{lem:open} to $f=e_j$ using Theorem~\ref{thm:jet} and \eqref{eq:MM}, and to $f=p_\ell$ using Theorem~\ref{thm:moment}. They are polynomial functions, even when their index depends on the dimension. This proves the finite lower bound in Theorem~\ref{thm:main}. Under (MM), $m=\lfloor d/6\rfloor\ge2$, so for fixed $k$ and $b$ it is $\Omega_{k,b}(N^{9/4})$. Even if $\eta_N$ shrinks or $j,\ell$ grow, the extracted scalar is nonzero and the argument uses no quantitative size estimate on it. The lower bound also applies when the proper block spectra, row sum, and all other public constants are supplied for free: they are identical across the family.
+
+\section{Upper bounds, implications and comparison}
+The deterministic Keller--Gehrig branching characteristic-polynomial algorithm \cite[Theorem 5.1]{KG} computes all coefficients of an arbitrary $N\times N$ matrix over a field in $O(M(N)\log N)$ operations/tests, where $M(N)$ is a feasible matrix multiplication bound with exponent greater than two. It uses only scalar arithmetic and valid divisions on its branches. The accepted multiplication exponent therefore gives, for every fixed $\epsilon>0$, an upper bound $O_\epsilon(N^{9/4+\epsilon})$, including for any one requested coefficient. The entire determinant can also be computed without pivot tests on the SPD promise by recursive Schur complements, using fast matrix products and positive definite diagonal blocks. For a power trace, repeated squaring costs $O(M(N)\log(2+\ell))$ plus the trace. This gives the same exponent for polynomially bounded $\ell\ge k$. If an explicit list of the fixed local spectra is requested, output transfers may of course cost its length; the fixed spectra are treated as free side information, not as a variable numerical task. The upper exponent is an infimum; no exact endpoint $O(N^{9/4})$ algorithm is asserted. This completes Theorem~\ref{thm:main}.
+
+\begin{corollary}[Positive stochastic matrices]\label{cor:stoch}
+The same threshold and lower bounds hold after rescaling each matrix by its common row sum $r=t+\beta N$. The new matrices are strictly positive symmetric doubly stochastic and positive definite, with diagonal $1/r$ and all proper principal block spectra fixed. They can be chosen arbitrarily close to identity.
+\end{corollary}
+\begin{proof}
+Rescale by the fixed positive constant $r$. Then $e_j(A/r)=r^{-j}e_j(A)$ and $p_\ell(A/r)=r^{-\ell}p_\ell(A)$; nonzero scale factors preserve all jet rank bounds. The row sum becomes one, symmetry gives column sums one, and the proper block spectra are scaled by the same factor. Also $\|A/r-\Id\|\le(\eta/4+|r-1|)/r<\eta/2$.
+\end{proof}
+
+\paragraph{Sharpness and significance.} For $k=3$, even knowing all two-block spectra cannot eliminate the full multiplication exponent from a single $e_j$ with $j\ge3$. By increasing fixed $k$, one can defer the first hard coefficient or trace moment to any prescribed order: for instance, with $k=10$ all nine-block principal spectra are fixed, and $e_1,\ldots,e_9$ are constants, while each of $e_{10},\ldots,e_N$ retains exponent $9/4$. The scalar lower bound is not explained by output size or by a difficult-to-find local block. It is the global cyclic obstruction, despite entrywise positivity and arbitrarily mild conditioning. For $k$ growing with $d$, the finite bound \eqref{eq:finite} still holds, but we do not claim exponent $9/4$ in the total size $N=kd$ without a fixed-$k$ assumption.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & index & exact exponent under (MM)\\\midrule
+Proper principal block spectra & any proper block set & public constants\\
+$e_j(A)$ & $0\le j<k$ & $0$\\
+$e_j(A)$ & $k\le j\le N$ & $9/4$\\
+$\tr(A^\ell)$ & $0\le\ell<k$ & $0$\\
+$\tr(A^\ell)$ & $k\le\ell\le N^C$ & $9/4$\\
+$\det(A)$ & $j=N$ & $9/4$\\
+Full characteristic polynomial & all coefficients & $9/4$\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Relationship to the repository.} The direct nonclassical dependency is (MM) from \texttt{web/openai/\allowbreak theoretical-computer-science/379-\ldots/379.6-\ldots.md}. The ProveIt package \emph{The Sharp Complexity Classification of Rational Matrix Invariants} \cite{trace} establishes hard trace-word expressions even on open sets of near-identity correlation matrices and uses mixed jets. The present family has empty ambient interior; that ambient open-set result does not imply hardness on this thin promise. Our additional argument combines an explicit cyclic connection, a coefficient identity, a positivity/noncancellation proof, and analytic continuation along the promise manifold. The ProveIt ring-holonomy package \cite{ring} suggests the analogous phenomenon that local gauge elimination leaves a global twist. Classical vector-bundle Laplacian work \cite{Kenyon,Kassel} already relates determinants and holonomies; neither the general gauge idea nor the scalar cycle determinant identity is claimed as new. The proposed contribution is the simultaneous coefficient-by-coefficient complexity threshold with all proper block spectra fixed, plus its uniform smooth-model lower bound and higher-power-trace analogue.
+
+\paragraph{Limitations and verification.} This note gives a complete mathematical reduction conditional on (MM). It is not a machine-checked or peer-reviewed proof; no independent verification of the imported breakthrough is attempted. We make no unconditional numerical exponent claim, no approximation lower bound, no uniform bit-complexity claim, and no historical priority claim. A targeted comparison with the repository and publicly indexed literature was performed, not a comprehensive priority search. The accompanying \texttt{verify.py} runs exact rational matrix computations, including characteristic-polynomial identities on random rational Cayley rotations, every proper block spectrum for tested cycles, independent cubic determinant jets, and direct square-free power-trace jets. The recorded run has 235 passing checks; they are sanity checks, not a replacement for the proof.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{MM} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, November 24, 2026. Theorem \texttt{thm:square} and Corollary \texttt{cor:tight}. Source snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex}{Manuscript introduction}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{ProveIt catalog statement}. Accepted input, not independently established here.
+\bibitem{trace} ProveIt, \emph{The Sharp Complexity Classification of Rational Matrix Invariants}, Dec. 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/trace_invariant_complexity}{Research package}.
+\bibitem{ring} ProveIt, \emph{Exact ring functionals and quantum permutation queries}, Dec. 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/mathematical-physics/proveit_holonomy_and_quantum_queries_2026-12-01}{Research package}.
+\bibitem{BS} W. Baur and V. Strassen, The complexity of partial derivatives, \emph{Theoretical Computer Science} 22 (1983), 317--330. \href{https://doi.org/10.1016/0304-3975(83)90110-X}{DOI}.
+\bibitem{KG} W. Keller-Gehrig, Fast algorithms for the characteristic polynomial, \emph{Theoretical Computer Science} 36 (1985), 309--317, Theorem 5.1.
+\bibitem{Kenyon} R. Kenyon, Spanning forests and the vector bundle Laplacian, \emph{Annals of Probability} 39 (2011), 1983--2017. \href{https://arxiv.org/abs/1001.4028}{arXiv:1001.4028}.
+\bibitem{Kassel} A. Kassel and T. L\'evy, Trace identities for quiver representations, 2026. \href{https://arxiv.org/abs/2603.22156}{arXiv:2603.22156}.
+\end{thebibliography}
+\end{document}

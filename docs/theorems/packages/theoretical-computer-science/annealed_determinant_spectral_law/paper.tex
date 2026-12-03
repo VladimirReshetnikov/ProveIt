@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,hyperref,xcolor}
+\usepackage[margin=1in]{geometry}
+\definecolor{navy}{HTML}{173B53}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\tr}{\operatorname{tr}}\newcommand{\Per}{\operatorname{Per}}\newcommand{\norm}[1]{\left\lVert#1\right\rVert}\newcommand{\ii}{\mathrm i}
+\setlength{\emergencystretch}{3em}
+\title{\vspace{-1em}\color{navy}\bfseries A Spectral Law for Annealed Determinants\\[4pt]\large\normalfont Arbitrary-rank noncommuting updates, a deterministic approximation scheme, and exact hardness even at full rank}
+\author{Research note prepared with ChatGPT}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The ProveIt catalog proves a rank-two hardness threshold and a deterministic approximation scheme for expected determinants of diagonal matrices with independent signed updates. We remove the commuting and rank restrictions from a weak-update approximation theorem. For arbitrary positive semidefinite matrices $A_e$ and independent fair signs, write $Z(t)=\E\det(I+\sqrt t\sum_e\xi_e A_e)$, $\tau=\max_e\tr A_e$, and $V=\|\sum_e(\tr A_e)A_e\|$. We prove that $Z(t)=\prod_j(1+\theta_jt)$ with $0<\theta_j\le 4V+2\tau^2$. The proof uses an imaginary-translation barrier lemma with displacement $\tan b$ rather than the first-derivative operator of mixed characteristic polynomials. This yields a uniform deterministic relative FPTAS whenever a bound $4V+2\tau^2\le m^{-\gamma}$ is certified for fixed $\gamma>0$ and $m$ updates, with accuracy exponent at most $1/\gamma$ up to polynomial input factors. We also transfer the catalogued permanent lower bound to dense, genuinely noncommuting rank-two directions and to full-rank positive definite directions, all with mean identity and uniformly well-conditioned outcomes. The spectral and approximation theorems are independent of the catalogued lower bound. Finite exact-rational checks and Sturm root counts accompany the proof; historical priority is not certified.
+\end{abstract}
+
+\section{Problem and main results}
+The source package \emph{A rank-two complexity threshold for expected determinants} \cite{source} treats a $2n$-dimensional diagonal ensemble driven by $n^2$ independent fair bits. Its expected determinant is a weighted matching polynomial. It proves exact hardness, and a deterministic $O(n^2/\varepsilon)$ arithmetic relative approximation using deletion of graph vertices. The graph argument does not apply when the direction matrices do not commute or when a direction has rank greater than two. We retain its fair-sign model but allow arbitrary positive semidefinite (PSD) direction matrices.
+
+Let $A_1,\ldots,A_m\in\R^{N\times N}$ be symmetric PSD, let $\xi_e$ be independent uniform signs in $\{-1,1\}$, and define
+\begin{align*}
+ B(\xi)&=\sum_{e=1}^m\xi_e A_e,& M(\xi)&=I+B(\xi),\\
+ Z(t)&=\E\det(I+\sqrt{t}\,B(\xi)),&
+ \mu(x)&=\E\det(xI+\ii B(\xi)),\\
+ \tau&=\max_e\tr A_e,& V&=\norm{\sum_e(\tr A_e)A_e}.
+\end{align*}
+The norm is the operator norm. The square root in $Z$ is formal: averaging removes every odd power. Empty families are allowed with $\tau=V=0$. Rank-zero or rank-one directions can be discarded in all determinant expectations (the determinant is affine in each such scalar). The following bound can be applied after this deletion.
+
+\begin{theorem}[Spectral law]\label{thm:spectral}
+There exist $d\le\lfloor N/2\rfloor$ positive reals $\theta_1,\ldots,\theta_d$ such that
+\begin{equation}\label{eq:factor}
+ Z(t)=\prod_{j=1}^d(1+\theta_j t),\qquad
+ \mu(x)=x^{N-2d}\prod_{j=1}^d(x^2-\theta_j),\qquad
+ \max_j\theta_j\le 4V+2\tau^2.
+\end{equation}
+Moreover $\sum_j\theta_j=S$, where
+\begin{equation}\label{eq:S}
+ S=\frac12\sum_e\big((\tr A_e)^2-\tr(A_e^2)\big).
+\end{equation}
+A more flexible upper bound for every $\sqrt{\theta_j}$ is
+\begin{equation}\label{eq:flex}
+ \inf_{s>2\tau/\pi}\left[s+\norm{\sum_e\tan\!\left(\frac{\tr A_e}{s}\right)A_e}\right].
+\end{equation}
+If $\sum_e A_e\preceq\eta I$, then $V\le\eta\tau$, and the squared-root bound is at most $4\eta\tau+2\tau^2$. No rank, sparsity or commutativity assumption is needed.
+\end{theorem}
+\begin{theorem}[Weak-update approximation]\label{thm:alg}
+Suppose the matrices have rational entries, of total binary input length $L$, and a rational $q\in[0,1)$ is supplied satisfying $q\ge4V+2\tau^2$. For rational $0<\varepsilon\le1$, let $k$ be the least nonnegative integer with $S q^k\le\varepsilon/8$ (when $S=0$, return $1$). Put $h=\min(k,\lfloor N/2\rfloor)$. There is a deterministic algorithm returning a rational $\widehat Z$ with $|\widehat Z/Z(1)-1|\le\varepsilon$ in bit time
+\begin{equation}\label{eq:cost}
+ \operatorname{poly}(L,N,m,\operatorname{bits}(q,\varepsilon))
+ \sum_{j=0}^{\min(h,m)}3^j\binom mj.
+\end{equation}
+One may also stop choosing $k$ at $\lfloor N/2\rfloor$, since the exact polynomial can then be evaluated. Thus for each fixed $\gamma>0$, under $q\le m^{-\gamma}$ and $m\ge2$, the algorithm has bit time $\operatorname{poly}(L,N,m,\operatorname{bits}(\varepsilon))\,(1/\varepsilon)^{1/\gamma}$, with the polynomial's degree allowed to depend on $\gamma$. More precisely, the accuracy exponent is $\log m/\log(1/q)$, by the binomial estimate in Section~\ref{sec:complexity}. For fixed $q<1$ the bound is quasipolynomial in the input and inverse accuracy.
+\end{theorem}
+The accuracy exponent statement follows from an elementary bound on the binomial sum. The weaker $m^{O(\log(N/\varepsilon))}$ regime does not constitute an FPTAS for fixed $q$ without decay in $m$.
+
+\paragraph{Conditional hardness input.} Theorem \texttt{thm:main} in OpenAI web family 379.3 \cite{catalog,openai} asserts the degree-component border lower bound for the permanent over characteristic zero:
+\begin{equation}\label{eq:H}
+ \underline L_{\R}^{[n]}(\Per_n)\ge
+ \exp\!\left(\Omega\!\left(\frac{(\log n)^2}{(\log\log n)^2}\right)\right).
+\end{equation}
+Here circuits have binary $+,-,\times$ gates, arbitrary real constants, and unrestricted other output degrees. We assume this theorem as requested, without independently validating the source. Section~\ref{sec:hardness} proves its transfer to a new dense, noncommuting family, including full-rank directions. None of the spectral or approximation statements uses \eqref{eq:H}.
+
+\section{An imaginary-shift barrier lemma}
+\label{sec:barrier}
+A real polynomial $p$ in several variables is \emph{real stable} if it is nonzero whenever all variables have positive imaginary parts. A real point $a$ is \emph{above the roots} if $p(a+u)>0$ for all real coordinatewise nonnegative $u$. Write $\Phi_j^p(a)=\partial_j p(a)/p(a)$. We use the standard multivariate barrier framework \cite{mss}, but prove the shift estimate directly for the operator relevant to the sign average:
+\begin{equation}\label{eq:C}
+ (C_i p)(z)=\tfrac12[p(z+\ii e_i)+p(z-\ii e_i)].
+\end{equation}
+Real specialization preserves stability or gives the zero polynomial, by Hurwitz's theorem (apply the nonvanishing limit statement on the product of upper half-planes, or restrict to complex lines). A nonzero real univariate stable polynomial has only real roots.
+
+\begin{lemma}[Partial fractions for barriers]\label{lem:partial}
+Let $p$ be real stable and $a$ above the roots. Fix all coordinates except $i$ at their values in $a$. For each $j$ the rational function of $u$ obtained from $\Phi_j^p$ has the form
+\[
+ \Phi_j^p(a+(u-a_i)e_i)=c+\sum_{\ell}\frac{c_\ell}{u-r_\ell},
+ \quad c_\ell\ge0,\quad r_\ell<a_i,\quad c\ge0,
+\]
+where the poles are among the distinct roots of the univariate restriction of $p$. In particular every barrier is nonnegative and nonincreasing along each positive coordinate direction above the roots.
+\end{lemma}
+\begin{proof}
+For $j=i$ this is the logarithmic derivative of a real-rooted polynomial, with multiplicities as residues. For $j\ne i$, specialize the other coordinates to real values and use stability. The denominator, as a univariate polynomial in $u$, is nonzero (at $u=a_i$) and real-rooted; none of its roots lies at or above $a_i$. For $\operatorname{Im}u>0$, the resulting polynomial in variable $z_j$ has no zeros in the upper half-plane, and is nonzero at $a_j$. Its logarithmic derivative there is a sum of reciprocals of $a_j$ minus roots whose imaginary parts are nonpositive. Each reciprocal has nonpositive imaginary part. Thus the rational function of $u$ maps the upper half-plane into the closed lower half-plane. Its coefficients are real. At a real pole, varying the angle of approach in the upper half-plane rules out poles of order greater than one and forces a nonnegative residue. After subtracting these simple partial fractions, a polynomial part of degree greater than one is ruled out by varying the angle of $u$ on a large upper semicircle; any linear coefficient must be nonpositive. On the real ray $u\ge a_i$, the barrier is nonnegative: the univariate restriction in $z_j$ has only roots strictly below $a_j$, or is constant. This rules out a negative linear coefficient, and the limit at infinity shows $c\ge0$. The displayed formula proves monotonicity. All these arguments apply to the actual specialized degrees, including constants and repeated roots.
+\end{proof}
+
+\begin{lemma}[Tangent shift]\label{lem:shift}
+The operator $C_i$ preserves real stability. If $a$ is above the roots of $p$ and $\Phi_i^p(a)\le b<\pi/2$, with $b\ge0$, then $a'=a+\delta e_i$ is above the roots of $C_i p$ for $\delta\ge\tan b$. At this point,
+\begin{equation}\label{eq:barrier}
+ \Phi_j^{C_i p}(a')\le\Phi_j^p(a)\qquad\text{for every }j.
+\end{equation}
+\end{lemma}
+\begin{proof}
+First fix the other coordinates in the open upper half-plane. The polynomial in $z_i$ is not identically zero and all its roots $r$ satisfy $\operatorname{Im}r\le0$. If its degree is positive and $\operatorname{Im}z_i>0$, each factor satisfies $|z_i+\ii-r|>|z_i-\ii-r|$, since $\operatorname{Im}(z_i-r)>0$. Multiplying over roots shows the two summands of \eqref{eq:C} cannot cancel. In degree zero both are the same nonzero constant. The operator has real coefficients on real polynomials, proving stability.
+
+For a real $y\ge a$, let the roots of the $i$-restriction (with multiplicities) be $r_\ell$. Put $d_\ell=y_i-r_\ell>0$. Factoring the restriction gives
+\[
+ p(y+\ii e_i)=p(y)\prod_\ell(1+\ii/d_\ell),\qquad
+ 0\le\phi:=\sum_\ell\arctan(1/d_\ell)\le\Phi_i^p(y)\le b.
+\]
+Consequently $C_i p(y)=\operatorname{Re}p(y+\ii e_i)>0$. This proves the above-root property for $a'$ (indeed for $a$). At $y=a'$, differentiation of \eqref{eq:C} and taking the real part gives
+\[
+ \Phi_j^{C_i p}(a')=\operatorname{Re}\Phi_j^p(a'+\ii e_i)
+ -\tan\phi\,\operatorname{Im}\Phi_j^p(a'+\ii e_i).
+\]
+Apply Lemma~\ref{lem:partial} along the line from $a$ to $a'$ (the fixed other coordinates are the same). For each pole set $d=a'_i-r>\delta$. Its contribution after the shift is its nonnegative residue times $(d+\tan\phi)/(d^2+1)$. The original contribution at $a$ is the residue times $1/(d-\delta)$. Because $0\le\tan\phi\le\tan b\le\delta$, we have
+\[
+ (d+\tan\phi)(d-\delta)
+ =d^2+d(\tan\phi-\delta)-\delta\tan\phi\le d^2<d^2+1.
+\]
+The constant part is unchanged. Summing proves \eqref{eq:barrier}, including the case of no poles. This argument avoids differentiating moving roots or assuming simple roots.
+\end{proof}
+
+\section{Proof of the spectral law}
+\begin{proof}[Proof of Theorem~\ref{thm:spectral}]
+Consider the determinant polynomial $p(x,z)=\det(xI+\sum_e z_e A_e)$. It is real stable: when all imaginary parts are positive, its matrix has positive definite imaginary part and is invertible. The independent sign average gives
+\begin{equation}\label{eq:op}
+ \mu(x)=\left.\prod_e C_e p(x,z)\right|_{z=0}.
+\end{equation}
+By Lemma~\ref{lem:shift}, then real specialization, $\mu$ is real-rooted. It is monic of degree $N$, and the joint sign symmetry gives $\mu(-x)=(-1)^N\mu(x)$. Pairing its nonzero roots as $\pm\sqrt{\theta_j}$ proves the factorization of $\mu$ with positive $\theta_j$. The coefficient relation $\mu(x)=x^N Z(-x^{-2})$ holds as a polynomial identity after clearing powers of $x$, so it gives the factorization of $Z$ as well. The coefficient of $t$ is the expectation of the second elementary symmetric function of $B$. The identity $e_2(B)=((\tr B)^2-\tr B^2)/2$ and independence of the centered signs leave just the terms with equal update indices, giving \eqref{eq:S}. This also shows rank-one directions make no contribution, and determinant multiaffinity in each rank-one direction removes them from the entire average.
+
+To bound the largest root, fix $s>2\tau/\pi$, set $b_e=\tr A_e/s$ and $\delta_e=\tan b_e$. Start at the real point $(x,z)=(x,-\delta_1,\ldots,-\delta_m)$ with
+\[
+ x>s+\norm{\sum_e\delta_e A_e}.
+\]
+The determinant matrix there is strictly greater than $sI$, so the point is above the roots. Jacobi's formula shows $\Phi_e^p\le\tr A_e/s=b_e$ there. Apply $C_1,\ldots,C_m$ successively, shifting coordinate $e$ from $-\delta_e$ to $0$ at step $e$. Lemma~\ref{lem:shift} preserves the above-root condition and never increases any barrier, so all steps are valid. At the end $\mu(x)>0$. Since this holds for every $x$ above the displayed threshold and all roots are real, the largest positive root is at most that threshold. Symmetry bounds the negative roots as well. Taking the infimum proves \eqref{eq:flex}.
+
+For the explicit bound, the zero-update case is trivial. Otherwise $V>0$, and set $s=\sqrt{V+\tau^2/2}$. Then $\tau/s<\sqrt2<\pi/2$. For $0\le b<\sqrt2$ we have $\tan b\le b/(1-b^2/2)$ by $\sin b\le b$ and $\cos b\ge1-b^2/2$. Hence in PSD order
+\[
+ \sum_e\delta_e A_e\preceq
+ \frac{s}{s^2-\tau^2/2}\sum_e(\tr A_e)A_e,
+ \qquad\norm{\sum_e\delta_e A_e}\le s.
+\]
+This proves $\sqrt{\theta_j}\le2s$ and the explicit squared-root bound. If $\sum A_e\preceq\eta I$, then $\sum(\tr A_e)A_e\preceq\tau\sum A_e\preceq\eta\tau I$. The stated corollary follows.
+\end{proof}
+
+\paragraph{Two necessary scales.} For one direction $A=aI_r$, $\mu(x)=\operatorname{Re}(x+\ii a)^r$ on the real axis. Its largest root is $a\cot(\pi/(2r))\sim 2ar/\pi$, while $V=ra^2$ and $\tau=ra$. Thus the $\tau^2$ term cannot be dropped uniformly over rank. For a star on $D+1$ coordinates, set $A_e=a(E_{00}+E_{ee})$ for $e=1,\ldots,D$. The matching expansion gives $\mu(x)=x^{D-1}(x^2-Da^2)$. Here $V=2Da^2$ and $\tau=2a$, so a term of order $V$ is needed as $D$ grows. The combined order $V+\tau^2$ is therefore optimal up to absolute constants across these two regimes. We do not claim the constant in \eqref{eq:factor} is optimal.
+
+\begin{corollary}[Exact degree distribution and log bounds]\label{cor:stats}
+The coefficient law $\Pr(K=j)=[t^j]Z(t)/Z(1)$ is a Poisson-binomial law: $K$ is distributed as a sum of independent Bernoulli variables with probabilities $\theta_i/(1+\theta_i)$. For any bound $q\ge\max\theta_i$, 
+\[
+ \frac{S}{1+q}\le\E K\le S,\qquad
+ \frac{S}{(1+q)^2}\le\operatorname{Var}K\le S,
+ \qquad \frac{S}{1+q}\le\log Z(1)\le S.
+\]
+In fact $0\le S-\log Z(1)\le Sq/2$.
+\end{corollary}
+\begin{proof}
+Normalize the product in \eqref{eq:factor}. The variance is the sum of $\theta_i/(1+\theta_i)^2$; bound each summand. Integrate $(1+u)^{-1}$ from 0 to $\theta_i$ for the log bounds, using $0\le u/(1+u)\le u$ for the last inequality.
+\end{proof}
+This is a law for the polynomial coefficients, not a claim that the original random signs remain independent after determinant biasing. Also, fair signs are essential to this proof. For a symmetric variable equal to $0$ with probability $0.99$ and $\pm1$ each with probability $0.005$, the single-direction example $A=I_4$ gives $x^4-0.06x^2+0.01$ with nonreal roots. Arbitrary symmetric scalar distributions are not covered. Sums of independent fair signs along repeated PSD directions are covered by treating each sign separately.
+
+\section{Deterministic relative approximation}\label{sec:complexity}
+We give an exact-rational coefficient algorithm, followed by certified approximation of an exponential. The method is a specialized form of zero-free polynomial interpolation \cite{barvinok}; the spectral bound makes its radius grow with the number of weak updates.
+
+\subsection{Truncation in the effective eigenvalues}
+Write $Z(t)=\sum_{j=0}^{d}c_jt^j$, $c_0=1$, and $P_j=\sum_i\theta_i^j$. Newton's identities recover $P_1,\ldots,P_h$ from $c_1,\ldots,c_h$ (padding with zeros):
+\[
+ P_j=(-1)^{j-1}j c_j+\sum_{r=1}^{j-1}(-1)^{r-1}c_r P_{j-r}.
+\]
+For $h<d_0:=\lfloor N/2\rfloor$, define $R_h=\sum_{j=1}^h (-1)^{j-1}P_j/j$. Integration of the finite geometric expansion of $1/(1+u)$ gives
+\begin{equation}\label{eq:tail}
+ |R_h-\log Z(1)|\le \frac{\sum_i\theta_i^{h+1}}{h+1}\le\frac{Sq^h}{h+1}.
+\end{equation}
+The $h=0$ sum is zero. If $q<1$, each partial logarithmic sum is nonnegative and at most $S\le d_0q$. Select $h$ by repeated rational multiplication until $Sq^h\le\varepsilon/8$, or $h=d_0$. At $h=d_0$ compute $Z(1)$ exactly instead of exponentiating a truncated logarithm. If $S=0$, all effective eigenvalues are absent and $Z=1$. This also handles $q=0$.
+
+\subsection{Recovering low coefficients without enumerating all signs}
+For $T\subseteq[m]$ let $F_T(y)=\E_{\xi_T}\det(I+y\sum_{e\in T}\xi_e A_e)$, an even polynomial of degree at most $N$. Regard $F_T(y)=Z_T(y^2)$. The difference
+\[
+ D_U(y)=\sum_{T\subseteq U}(-1)^{|U|-|T|}F_T(y)
+\]
+selects precisely monomials whose support of used update variables is $U$: expand $\det(I+\sum_e z_e A_e)$, average signs and set absent directions to zero. A surviving monomial of degree $2j$ has even positive degree in each used variable, hence $|U|\le j$. Therefore
+\begin{equation}\label{eq:mobius}
+ c_j=[y^{2j}]\sum_{|U|\le h} D_U(y)\quad(0\le j\le h).
+\end{equation}
+For each $T\subseteq U$ enumerate its $2^{|T|}$ sign patterns. With $H=\sum_{e\in T}\xi_e A_e$, compute the first $2h$ coefficients of $\det(I+yH)$ by Newton's identities using $\tr H^j$, $1\le j\le2h$. Computing the powers by successive multiplication costs $O(hN^3)$ rational arithmetic operations, plus polynomial bookkeeping and constructing $H$. Averaging and summing as in \eqref{eq:mobius} costs at most $\sum_{j\le \min(h,m)}\binom mj 3^j$ times a polynomial in the input size. Only one matrix and one coefficient vector need be stored at a time, together with the subset indices and the running sum.
+
+\paragraph{Exact bit size.} If $D$ is the product of the denominators of all input entries, its bit length is at most $L$. Entries of $H$ have common denominator $D$ and numerators of polynomial bit length in $L+\log m$. Each degree-$r$ determinant coefficient has denominator dividing $D^r$ and is a sum of at most $\binom Nr r!$ products of entries. Sign averaging adds a power-of-two denominator of exponent at most $m$; all sums in \eqref{eq:mobius} share the denominator $2^mD^{2j}$ for coefficient $j$. There are at most $4^m$ elementary sign contributions, so bit length increases by at most $O(m)$ beyond these common-denominator bounds (or use the tighter actual number of terms). Trace powers and Newton recurrences similarly involve only polynomial bit lengths, using reduced rationals or fixed common denominators; the intermediate expressions for $P_j$ have weighted degree $j$ in $c_r$ with weight $r$, and denominators dividing $(2^m D^2)^j$. All quantities have polynomial bit length in $L,N,m$; summing $P_j/j$ introduces at most $\log(h!)$ additional bits. Thus the arithmetic ledger gives the claimed bit bound, with polynomial working space.
+
+\paragraph{Computing the exponential.} If $h<d_0$, $R_h$ is nonnegative and at most $N$. Set $H_0=\lceil R_h\rceil+1$ and $u=R_h/H_0\le1$. The partial sum $T_J=\sum_{j=0}^J u^j/j!$ has absolute error at most $3/(J+1)!\le3\,2^{-J}$ for $e^u$, for $J\ge1$. Choose $J$ so that $3H_0 2^{-J}\le\varepsilon/8$. Then $T_J^{H_0}$ is a rational lower approximation to $e^{R_h}$ with relative deficit at most $\varepsilon/8$ (Bernoulli's inequality, since $e^u\ge1$). Combining with \eqref{eq:tail} gives $|T_J^{H_0}/Z(1)-1|\le\varepsilon$. The integer power and rational Taylor sum have polynomial bit complexity in $N$, the bit length of $R_h$ and the requested accuracy bits. No transcendental oracle is required.
+
+\subsection{The uniform accuracy exponent}
+For $0<q<1$ the first stopping index $k$ is at most $1+\log(\max(1,8S/\varepsilon))/\log(1/q)$. We bound the binomial sum more carefully than $(3m+1)^h$. For all $h\ge0$,
+\begin{equation}\label{eq:comb}
+ \sum_{j=0}^{\min(h,m)}3^j\binom mj
+ \le\sum_{j=0}^h\frac{(3m)^j}{j!}
+ \le e^3 m^h\qquad(m\ge1).
+\end{equation}
+Indeed $m^j\le m^h$, and the remaining sum is bounded by $e^3$. Thus the accuracy exponent is actually $\log m/\log(1/q)$, not $\log(3m+1)/\log(1/q)$. If $q\le m^{-\gamma}$ then $m^h\le m^k\le m\max(1,8S/\varepsilon)^{1/\gamma}$; here $S\le N/2$. This proves Theorem~\ref{thm:alg}, including exponent $1/\gamma$ exactly. For $m=1$ direct averaging uses just two determinants. If $q$ is bounded strictly below one but does not decay, the same inequality gives quasipolynomial complexity. The cost formula explicitly accounts for the $h=d_0$ exact fallback.
+
+\paragraph{Certificates and an arbitrary base.} It suffices to supply a rational $v\ge0$ such that $\sum_e(\tr A_e)A_e\preceq vI$, and to set $q=4v+2\tau^2$ or use a larger certified bound below one. A rational PSD test by symmetric elimination is polynomial time; alternatively $v=\eta\tau$ works when $\sum A_e\preceq\eta I$. A general rational positive definite mean $G$ reduces by congruence to $G^{-1/2}A_eG^{-1/2}$, multiplying the expectation by $\det G$. No irrational arithmetic is necessary: compute normalized coefficient polynomials via $\det(I+yG^{-1}\sum\xi A_e)$; compute traces as $\tr(G^{-1}A_e)$; and verify $\sum_e\tr(G^{-1}A_e)A_e\preceq vG$. All previous bit bounds hold with polynomial overhead for rational inversion.
+
+\begin{corollary}[Determinant-biased inverse entries]\label{cor:local}
+If $\sum A_e\preceq\eta I$ with $\eta<1$, then every $M(\xi)$ is SPD. The determinant-biased expectation of any fixed diagonal entry of $M^{-1}$ admits the same approximation bound \eqref{eq:cost}, up to polynomial factors, with the same root certificate $q<1$.
+\end{corollary}
+\begin{proof}
+The biased expectation of entry $(v,v)$ equals $\E\det M_{-v,-v}/\E\det M$, by the cofactor formula. Principal compression $Q^T A_e Q$ satisfies $\tr(Q^T A_e Q)\le\tr A_e$ and $\sum \tr(Q^T A_e Q)Q^T A_e Q\preceq Q^T(\sum\tr A_e A_e)Q$, so neither $V$ nor $\tau$ increases. Apply the algorithm to numerator and denominator at relative accuracy $\varepsilon/4$ and divide; the relative error is at most $(\varepsilon/2)/(1-\varepsilon/4)\le\varepsilon$.
+\end{proof}
+
+\section{Exact hardness without commuting directions}\label{sec:hardness}
+We now construct a dense family to which both the new approximation theorem and the old permanent lower bound apply. Fix $0<\eta\le1/4$, $n\ge2$, $N=2n$, $m=n^2$, and rational $\eta$ for bit claims. Let
+\[
+ T=I+\frac{\mathbf1\mathbf1^T}{2N},\qquad u_v=Te_v,\qquad \alpha=\frac{\eta}{5n}.
+\]
+The largest eigenvalue of $T$ is $3/2$, all others are 1. For $P\in(0,1)^{n\times n}$ and $0\le t\le\eta/(4mN)$ define
+\begin{equation}\label{eq:family}
+ A_{ij}(P,t)=\alpha(p_{ij}u_i u_i^T+u_{n+j}u_{n+j}^T)+tI.
+\end{equation}
+At $t=0$ all directions have rank exactly two. At $t>0$ they are all full rank. Every entry of the rank-two part is positive. There are pairs with disjoint index supports; their two-dimensional ranges at $t=0$ intersect trivially since $T$ is invertible. Their product is nonzero since the vectors $u_v$ have positive pairwise inner products. If two PSD matrices with disjoint ranges commute, their product has range in the intersection and is zero. Thus these pairs do not commute. Adding scalar identities preserves the commutator. The mean matrix $I$ is not obtained by whitening a common congruence of the old ensemble; it is fixed independently of $T$.
+
+The bound $\sum A_{ij}(P,0)\preceq \alpha n TT^T\preceq(9\eta/20)I$ and $mt\le\eta/(4N)$ imply $\sum A_{ij}\preceq\eta I$. Consequently $\E M=I$, and $(1-\eta)I\preceq M(\xi)\preceq(1+\eta)I$ for every sign outcome, as in the source. Also $\tau\le 2\alpha(9/4)+tN\le (9/10)\eta/n+\eta/(4n^2)\le(41/40)\eta/n$ for $n\ge2$. Therefore $4V+2\tau^2\le C\eta^2/n$ with an absolute constant $C$ (e.g. $C=6$ for $n\ge2$). This is a rational certificate below one for $\eta\le1/4$, and $S\le Nq/2=O(1)$. With $m=n^2$, the approximation cost is polynomial in the input times $(1/\varepsilon)^{2+O(1/\log n)}$ for fixed $\eta$ as $n\to\infty$. In particular a uniform FPTAS holds on this entire family including full rank. This is a scope generalization, not a claim to beat the old $O(n^2/\varepsilon)$ diagonal algorithm.
+
+\begin{lemma}[Congruence with fixed mean]\label{lem:match}
+At $t=0$ let $F(P,0)=\E\det(I+\sum\xi_{ij}A_{ij}(P,0))$. For a matching $J$ in $K_{n,n}$, let $U(J)$ be its endpoint set. Then
+\begin{equation}\label{eq:match}
+ F(P,0)=\sum_{J\text{ matching}}\alpha^{2|J|}\left(\prod_{ij\in J}p_{ij}\right)
+ \det(T_{U(J)}^T T_{U(J)}).
+\end{equation}
+In particular $[F(P,0)]_n=\alpha^{2n}\det(T)^2\Per_n(P)$, where $[\cdot]_n$ denotes homogeneous degree $n$ in the amplitudes.
+\end{lemma}
+\begin{proof}
+Use the expansion $\det(I+VCV^T)=\sum_K \det(V_K^TV_K)\prod_{a\in K}C_{aa}$ for diagonal $C$ (Sylvester's determinant identity and principal minors, valid even when $C$ is signed). Take two columns $u_i,u_{n+j}$ for each edge, with diagonal coefficients $\alpha p_{ij}\xi_{ij}$ and $\alpha\xi_{ij}$. Averaging signs retains precisely choices of both columns of an edge or neither. If two chosen edges share an endpoint, the Gram determinant has duplicate columns and vanishes. Otherwise the selected columns form $T_{U(J)}$. For size-$n$ matchings all columns of $T$ occur, so the Gram determinant is $\det(T)^2$. This proves both claims.
+\end{proof}
+
+\begin{theorem}[Conditional arithmetic hardness and unconditional bit hardness]\label{thm:hard}
+Assume \eqref{eq:H}. For the rank-two family \eqref{eq:family} at $t=0$, exact division-free circuits (including the degree-component border model for its top form) and exact rational circuits on any nonempty open amplitude box require size $\exp(\Omega((\log n)^2/(\log\log n)^2))$. The same asymptotic lower bound holds for exact rational or division-free circuits for $F(P,t)$ on any product of an open amplitude box and a nonempty open interval of permitted positive $t$. Exact rational evaluation on each of the two families is \#P-hard under polynomial-time Turing reductions, without \eqref{eq:H}; for this bit claim use, e.g., the prescribed box $(1/4,3/4)^{n^2}$ and the entire permitted positive $t$ interval, with $\eta=1/4$.
+\end{theorem}
+\begin{proof}
+For rank two, scale the degree-$n$ component in Lemma~\ref{lem:match} by the nonzero constant $\alpha^{-2n}\det(T)^{-2}$ and apply \eqref{eq:H}. The same argument transports degree-component border size because multiplying by a scalar is a polynomial map on coefficients. An exact polynomial circuit on an open box agrees as a polynomial everywhere. For rational circuits we use the following explicit conversion. A size-$s_0$ rational circuit for a polynomial of degree at most $d$ can be evaluated at $a+yX$ modulo $y^{d+1}$ for a constant point $a$ avoiding all nonzero denominators. Every division is computed by the reciprocal recurrence $b_0^{-1}$, $c_k=-b_0^{-1}\sum_{j=1}^k b_j c_{k-j}$ with constant $b_0\ne0$. Truncated multiplication and division each cost $O((d+1)^2)$ arithmetic gates. The coefficient of $y^d$ is the top form; initialization costs polynomially many gates in the number of variables and $d$. Thus polynomial overhead suffices. Rational equality on a real open box implies rational-function equality by clearing denominators. Polynomial overhead is absorbed by the superpolynomial lower bound \eqref{eq:H}.
+
+For full rank, $F(P,t)$ has degree at most $N$ in $t$ (each matrix entry is affine in $t$). Choose $N+1$ distinct constants in the permitted open interval and interpolate to $t=0$ by a fixed linear combination of their evaluations. This recovers $F(P,0)$ at cost $O(N(s_0+1))$ using a circuit of size $s_0$ for $F(P,t)$. All substituted circuits represent rational functions because the original circuit is defined on the product box. The previous argument applies. This is a lower bound for the family with the common perturbation as an input, not for every single fixed positive $t$.
+
+For the bit claim, given a binary $n\times n$ matrix $X$, set $P(z)=\tfrac12\mathbf1\mathbf1^T+zX$. Evaluate at $n+1$ distinct rational $z$ in $(0,1/8)$ with $O(\log n)$ bits and interpolate in $z$. Its top coefficient is $\alpha^{2n}\det(T)^2\Per_n(X)$. For the full-rank family use additionally $N+1$ rational positive $t$ nodes, e.g. equally spaced strictly inside the prescribed interval. All amplitudes and directions have polynomial bit lengths. Output rational values have polynomial bit length: take a common denominator of the direction entries, expand determinants of dimension $N$, and use sign averaging with denominator $2^m$. All interpolation and rescaling take polynomial bit time. Valiant's permanent counting theorem \cite{valiant} completes the reduction.
+\end{proof}
+
+\section{Comparison, scope and further questions}
+\begin{center}\small
+\begin{tabular}{@{}p{.29\linewidth}p{.31\linewidth}p{.31\linewidth}@{}}
+\toprule
+Feature & Catalogued result \cite{source} & This note\\\midrule
+Positive coefficient structure & Diagonal rank-two: weighted matchings & Arbitrary PSD rank: exact negative-root factorization\\
+Approximation & $O(n^2/\varepsilon)$ arithmetic in the diagonal model & Uniform FPTAS for arbitrary noncommuting ranks if $q\le m^{-\gamma}$; accuracy exponent $1/\gamma$\\
+Exact arithmetic hardness & Rank two, diagonal & Dense rank two or full-rank directions, noncommuting; same conditional bound\\
+Bit hardness & One exact query on a special two-amplitude diagonal family & Polynomial-query reduction for dense noncommuting and full-rank families\\
+Local determinant-biased inverse & Diagonal matching ratio & Arbitrary noncommuting coordinate compression FPTAS\\\bottomrule
+\end{tabular}
+\end{center}
+The approximation extension does not require the recent circuit lower bound. It relies on real stability, a tangent-shift barrier estimate, and truncated coefficient computation. The source's more efficient diagonal recursion and its stronger one-query bit-hardness result are not superseded. The new contribution is the structural and quantitative extension to noncommuting matrices and arbitrary rank, and the corresponding conditional exact--approximate separation.
+
+The proof is inspired by the barrier analysis of Marcus, Spielman and Srivastava \cite{mss}, but their ordinary mixed characteristic polynomial uses $1-\partial_i$ rather than the imaginary-translation average. Polynomial-interpolation approximation is classical \cite{barvinok}. We inspected both catalog indexes, the Hexagon complexity survey's LaTeX headings, selected nearby package summaries, the original rank-two paper and the exact web theorem. This is a targeted rather than exhaustive literature review; the general real-rootedness mechanism may have other known formulations. We claim neither priority nor optimal constants nor resolution of a named open problem. The reference implementation checks exact coefficients and small rational examples, with exact Sturm root counts as a finite diagnostic. The proofs, not the tests, establish the bounds. No Lean formalization or independent peer review has been performed.
+
+\paragraph{Further research questions.} Can the tangent bound be sharpened to the best universal constant in terms of $V$ and $\tau$? For rank-two directions, can the spectral radius be bounded sharply by the operator norm of $\sum_e((\tr A_e)A_e-A_e^2)$, the natural pair-variance matrix? Can one exploit connected expansions or low-rank structure to reduce the accuracy exponent below $1/\gamma$, or extend the FPTAS to fixed nonvanishing root bounds? Can exact hardness hold at every prescribed positive full-rank perturbation, and with a single oracle query? Finally, can the tangent-shift proof be formalized using an existing real-stability library?
+
+\begin{thebibliography}{9}\small
+\bibitem{source} ProveIt, \emph{A rank-two complexity threshold for expected determinants}, Dec. 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/rank_two_annealed_determinant/paper.tex}{Paper source}; blob \texttt{ffe7dd85a146957c71eee3849f6c72aa44a33bac}.
+\bibitem{catalog} ProveIt web family 379.3, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.3-circuit-lower-bounds-for-hamiltonian.md}{Statement catalog}; blob \texttt{a96dc83692307ec16a3f01b75e42f55440d3d06b}.
+\bibitem{openai} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, Nov. 24, 2026, Theorem \texttt{thm:main}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/build/intro.tex#L22-L32}{Pinned source}. Assumed here.
+\bibitem{mss} A. Marcus, D. Spielman, N. Srivastava, Interlacing families II: Mixed characteristic polynomials and the Kadison--Singer problem, \emph{Ann. Math.} 182 (2015), 327--350. \url{https://doi.org/10.4007/annals.2015.182.1.8}.
+\bibitem{barvinok} A. Barvinok, \emph{Combinatorics and Complexity of Partition Functions}, Springer, 2016. See also \href{https://simons.berkeley.edu/sites/default/files/docs/11170/barvinok.pdf}{polynomial interpolation lecture notes}.
+\bibitem{valiant} L. Valiant, The complexity of computing the permanent, \emph{Theoret. Comput. Sci.} 8 (1979), 189--201.
+\end{thebibliography}
+\end{document}

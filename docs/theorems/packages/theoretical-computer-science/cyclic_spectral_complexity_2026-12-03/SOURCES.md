@@ -1,0 +1,17 @@
+# Source and dependency record
+
+Repository accessed through GitHub, December 3, 2026. Observed `main` head: `3438d4ddd562420f4615c5dafb4720aea60e14b6`. Source blob SHAs below identify the returned documents, independently of branch movement.
+
+- [Main theorem directory](https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems): `README.md` blob `2be7fed86049642565e6cf6de3edf3e0537fade4` (347 packages at the retrieved snapshot); `RESULTS.md` blob `589b7d2213a9dbc2666c6f8ceb1c19c9a7eff5ed`. Matrix-related entries and the local spectral/holonomy keywords were screened.
+- [Web theorem catalog](https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web): `README.md` blob `7c6887e3d6f9ab18c41c51a935a7d66ac425dd01`. The OpenAI index, family 107 overview, family 379 overview and Hexagon complexity catalog were consulted. The web catalog covers Anthropic, OpenAI, AxiomMath and separately Hexagon; no claim of exhaustive reading of thousands of statements.
+- **Sole nonclassical input**: [OpenAI family 379.6 catalog manuscript](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md), blob `03bd503e376165221cec01f6d41f6672a0232268`, theorem `thm:square` and corollary `cor:tight`. [Pinned upstream source](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex). We assume the stated finite-size geometric border rank >= m^(9/4) and matching upper exponent, not merely a square algorithm upper bound.
+- [Trace invariant complexity package](https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/trace_invariant_complexity), README blob `954c9d86ff26f2fe71125619ac43a6f6082be39e`. Motivates smooth gate and jet techniques; its lower bound on ambient open sets does not directly imply the thin-promise result. We rederive the jet transfer.
+- [Ring holonomy package](https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/mathematical-physics/proveit_holonomy_and_quantum_queries_2026-12-01), README blob `4d2c584f7897bfac79b39fa280b0429c9fe32227`. Conceptual inspiration for retaining a cyclic twist after local gauges; no theorem from it is needed.
+
+## Classical and related references
+
+- Baur–Strassen (1983), [The complexity of partial derivatives](https://doi.org/10.1016/0304-3975(83)90110-X). Reverse differentiation is proved directly in the manuscript in the form used.
+- Keller-Gehrig (1985), *Fast algorithms for the characteristic polynomial*, TCS 36, 309–317, Theorem 5.1. Classical deterministic computation tree upper bound O(M(N) log N), including matrices with repeated eigenvalues. [Related implementation paper](https://arxiv.org/abs/cs/0501074).
+- Kenyon (2011), [Spanning forests and the vector bundle Laplacian](https://arxiv.org/abs/1001.4028), and Kassel–Lévy (2026), [Trace identities for quiver representations](https://arxiv.org/abs/2603.22156). Connections, holonomy and determinant identities are established concepts. Our cycle formula is proved directly.
+
+The proposed new result is the exact coefficient/moment threshold, with every proper block spectrum fixed and a lower bound on every relatively open subset of this restricted family. A targeted search is not a proof of historical novelty. Numerical exponents are conditional on the catalog result as requested.

@@ -1,0 +1,277 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,hyperref,fancyhdr}
+\definecolor{ink}{RGB}{24,64,89}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={One Principal-Angle Statistic Retains Matrix Multiplication Complexity}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\textsc{Principal-angle complexity}}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\tr}{\operatorname{tr}}\newcommand{\St}{\operatorname{St}}\newcommand{\RR}{\widetilde{\operatorname{R}}}\newcommand{\rank}{\operatorname{R}}\newcommand{\eps}{\varepsilon}\newcommand{\T}{\mathsf T}\newcommand{\MM}{\mathsf M}\newcommand{\ip}[2]{\langle #1,#2\rangle_F}
+\title{\textcolor{ink}{\textbf{One Principal-Angle Statistic Retains Matrix Multiplication Complexity}}\\[4pt]\large A sharp rectangular law on products of Stiefel manifolds}
+\author{Research note based on the ProveIt theorem collection}
+\date{December 3, 2026}
+\begin{document}\maketitle\thispagestyle{plain}
+\begin{abstract}
+Given orthonormal frames $U\in\R^{N\times r}$ and $V\in\R^{N\times s}$, $r\le s$, consider just one scalar $\tr f(U^\T VV^\T U)$, for a fixed nonconstant rational function $f$ regular on $[0,1]$. We prove that its exact arithmetic complexity has the \emph{full rectangular matrix multiplication exponent}, provided $N-r-s=\Omega(N)$. The lower bound is valid on every nonempty relatively open set of frames, for arbitrary bounded-arity $C^3$ scalar primitives and comparisons. It requires neither independent input entries nor any cost for validating orthonormality. With the exact rectangular exponent accepted from the ProveIt web catalog, ranks $r=\Theta(N^\alpha)$ and $s=\Theta(N^\beta)$ give the sharp exponent
+\[
+1+\beta+\frac{\bigl[(1+\beta)\alpha-\beta\bigr]_+^2}{4\alpha\beta},\qquad 0<\alpha\le\beta\le1.
+\]
+The boundary at $\alpha=0$ is $1+\beta$. We prove a more general Hessian transfer for analytic functions of a cross Gram matrix, extend the lower bound to every nonconstant analytic spectral sum on $(0,1)$ (including the exceptional nuclear norm), and obtain the same exact law for principal-angle volume determinants. For positive integer spectral moments, randomized relative approximation takes near-input-linear time at fixed accuracy. The main new mechanism is a squarefree third jet of two \emph{genuinely orthonormal} frames: the normalization disappears, leaving a matrix multiplication tensor paired with a spectral Hessian. All reductions are proved here; the numerical exponents depend on the explicitly identified catalog input.
+\end{abstract}
+
+\section{Problem, model, and results}
+Write $\St(N,r)=\{U\in\R^{N\times r}:U^\T U=I_r\}$. Throughout, $1\le r\le s$, $m=N-r-s\ge1$, and the input consists of the entries of the two orthonormal frames, not coordinates in a parameterization or two dense $N\times N$ projection matrices. Let
+\[
+ C=U^\T V,\qquad G=CC^\T,\qquad P_U=UU^\T,\quad P_V=VV^\T.
+\]
+The eigenvalues of $G$ are $\cos^2\theta_i$ where $\theta_i$ are the $r$ principal angles. Define $\mathcal D=\{C:\|C\|_2<1,\ \operatorname{rank} C=r\}$ and let $\mathcal S$ denote the subset of frame pairs with cross Gram matrix in $\mathcal D$. In particular all angles of pairs in $\mathcal S$ are strictly between zero and $\pi/2$.
+
+\begin{definition}[Exact computation model]
+An algorithm is a finite computation tree for the fixed dimensions, with arbitrary real constants, scalar primitives of arity at most a fixed $a\ge2$, and comparisons of scalar registers. Each primitive is $C^3$ on an open neighborhood of every argument tuple at which it is used on the promised domain. Cost is the worst-case number of scalar operations and comparisons; allowing input reads and output writes as additional costs does not weaken our lower bounds. The promise $U^\T U=I$, $V^\T V=I$ is given for free. The upper algorithms use ordinary field arithmetic (and, in a specified example, a scalar logarithm). The exponents are nonuniform arithmetic exponents; no bit-time or floating-point stability conclusion is intended.
+\end{definition}
+
+For positive integers $A,B,C_*$, denote by $\MM_{A,B,C_*}$ the trilinear tensor of an $A\times B$ by $B\times C_*$ matrix product, paired with its output; its asymptotic rank over $\R$ is $\RR(\MM_{A,B,C_*})=\lim_{k\to\infty}\rank(\MM_{A,B,C_*}^{\otimes k})^{1/k}$. Tensor rank is invariant under invertible factorwise linear maps and is monotone under restriction. The same statements hold for asymptotic rank.
+
+\begin{theorem}[Main exact phase law]\label{thm:main}
+Let $f\in\R(t)$ be fixed, nonconstant, and without poles on $[0,1]$. Let $\mathcal O$ be any nonempty relatively open subset of $\St(N,r)\times\St(N,s)$. Every algorithm in the above model that computes
+\[ S_f(U,V)=\tr f(CC^\T) \]
+exactly on $\mathcal O$ has worst-case cost at least
+\begin{equation}\label{eq:finite}
+ c_a\RR(\MM_{r,m,s}),
+\end{equation}
+where $c_a>0$ depends only on the fixed arity bound. This part does not assume the catalog's numerical exponent.
+
+Assume the catalog input in Section~\ref{sec:input}. If $m\ge cN$ for a fixed $c>0$, $r=\Theta(N^\alpha)$, $s=\Theta(N^\beta)$, and $0\le\alpha\le\beta\le1$, the optimal exact exponent is
+\begin{equation}\label{eq:law}
+ E(\alpha,\beta)=\begin{cases}
+ 1+\beta,&\alpha=0,\\[2pt]
+ 1+\beta+\displaystyle\frac{[(1+\beta)\alpha-\beta]_+^2}{4\alpha\beta},&\alpha>0.
+ \end{cases}
+\end{equation}
+More precisely the lower bound is $\Omega(N^{E(\alpha,\beta)})$ and, for every $\eps>0$, there is an algorithm using $O_{f,\eps}(N^{E(\alpha,\beta)+\eps})$ arithmetic operations on the entire promised domain (constants may depend on the fixed shape parameters). If $f$ is constant, the answer is constant at fixed dimensions and requires at most constant cost.
+\end{theorem}
+
+For $r=s=\Theta(N^\rho)$ the exponent is $1+\rho+\rho^2/4$. In particular, at constant-fraction ranks the exact cost of a single scalar has exponent $9/4$, not the input-size exponent $2$. The regime in which the exponent equals the input-size exponent $1+\beta$ is exactly $\alpha\le \beta/(1+\beta)$ (including zero). Examples are shown below; all equalities refer to exponents, not endpoint big-O algorithms.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}\toprule
+Ranks $(r,s)$ & Input exponent & Exact exponent & Excess\\\midrule
+$(N^{1/4},N^{1/4})$ & $5/4$ & $81/64$ & $1/64$\\
+$(N^{1/2},N^{1/2})$ & $3/2$ & $25/16$ & $1/16$\\
+$(N^{3/4},N^{3/4})$ & $7/4$ & $121/64$ & $9/64$\\
+$(N^{1/2},c_1N)$ & $2$ & $2$ & $0$\\
+$(N^{3/4},c_1N)$ & $2$ & $25/12$ & $1/12$\\
+$(c_1N,c_2N)$ & $2$ & $9/4$ & $1/4$\\\bottomrule
+\end{tabular}
+\end{center}
+Here constant fractions satisfy the ambient slack condition. Powers in the table stand for integer-rounded sizes. The result holds on arbitrarily small open neighborhoods, even if the radius is allowed to tend to zero with $N$, so the cost is not caused by near-singular input matrices.
+
+\begin{theorem}[Analytic extension and additional statistics]\label{thm:extension}
+The finite-size lower bound~\eqref{eq:finite}, up to an absolute factor, remains valid for $S_f$ for every nonconstant real analytic $f:(0,1)\to\R$, on any nonempty relatively open subset of $\mathcal S$. If $f$ is a fixed rational function regular on $(0,1)$, the upper bound of Theorem~\ref{thm:main} holds on $\mathcal S$ as well. In particular the lower bound applies to $f(t)=\sqrt t$, $\arccos\sqrt t$, $(\arccos\sqrt t)^2$, and $\log t$. No rational-arithmetic upper bound is asserted for the nonrational examples.
+
+The same sharp exponent~\eqref{eq:law} holds for each of $\det G$, $\det(I_r-G)$, and $\det(I_r+\gamma G)$ for every fixed nonzero $\gamma> -1$. It holds also for $\log\det(I_r-G)$ on $\mathcal S$ when a scalar logarithm is available. The three determinant cases admit the arithmetic upper bound even at singular endpoints of $G$ or $I_r-G$.
+\end{theorem}
+
+These include squared subspace affinity $\tr(P_U P_V)=\tr G$, fixed moments $\tr G^k$, and squared chordal distance $r-\tr G$ for equal-dimensional subspaces. Unlike Gram statistics of unrestricted data, the two frames here individually have completely fixed singular spectra: every singular value is exactly one.
+
+\section{Imported results and scope}\label{sec:input}
+We use the following results as requested premises, not as independently validated theorems.
+\begin{quote}
+\textbf{Input R.} The exact rectangular arithmetic exponent is symmetric in its three weights; for $x\ge y\ge z>0$ it is
+\begin{equation}\label{eq:rect}
+ \Omega(x,y,z)=x+y+\frac{[(x+y)z-xy]_+^2}{4xyz}.
+\end{equation}
+Moreover the logarithm of the asymptotic rank of $\MM_{A,B,C_*}$ is $\Omega(\log A,\log B,\log C_*)$. At zero weights the formula extends by continuity to the sum of the two largest weights.
+\end{quote}
+The first assertion is recorded in the \texttt{web/openai} family 107 Lean scope note~\cite{web107}; the finite-shape asymptotic-rank form is explicitly recorded as Input R in \texttt{asymptotic\_sum\_formula}~\cite{sum}. Family 379.6 states the exact square exponent $9/4$ and finite-size geometric border-rank lower bounds~\cite{web379}. We do not need its stronger geometric border-rank conclusion: ordinary asymptotic rank suffices. Zero-weight cases also follow directly from flattening rank and the naive algorithm for a tensor with one index of size one.
+
+Our proof builds on the mixed-jet lower-bound methodology in the scalar matrix complexity note~\cite{scalar} and the trace-invariant classification~\cite{trace}. The new step is not an application of their independent-entry theorems: an open set of frames has empty interior in the ambient matrix space, and arbitrary independent entry perturbations violate the promise. We construct a different jet that stays on the manifold, including at an arbitrary generic pair of frames. Other neighboring results in the catalog include exact log-determinant curvature and low-rank matrix products~\cite{barrier,lowrank}. The accompanying \texttt{SOURCES.md} identifies the inspected files and records the scope of the novelty check.
+
+\section{Extracting a tensor from a smooth computation}\label{sec:jets}
+For three real parameters $t,u,v$ use the algebra
+\[
+ \mathcal J=\R[t,u,v]/(t^2,u^2,v^2).
+\]
+The squarefree mixed jet of a $C^3$ function is its Taylor polynomial through total degree three, reduced in this algebra. It has eight coefficients, one per subset of the three parameters. Composition obeys the truncated Taylor rule, since any product of four positive-degree terms is zero in $\mathcal J$.
+
+\begin{lemma}[Constant-overhead trilinear extraction]\label{lem:jet}
+Suppose a scalar computation of cost $L$ is followed along a fixed execution branch on a neighborhood of a base input. The input mixed jets are constants plus arbitrary linear forms in three independent variable groups $x,y,z$, appearing respectively as the coefficients of $t,u,v$, with no higher mixed coefficients. If the output coefficient of $tuv$ is the trilinear form $T(x,y,z)$, then
+\[\rank(T)\le K_a L,\]
+where $K_a$ depends only on $a$. Linear forms at the input may have arbitrary sizes; they need not be efficiently computable in the original coordinate representation. The analogous two-parameter statement bounds the rank of the resulting bilinear form by $K_a L$.
+\end{lemma}
+\begin{proof}
+At every gate use its Taylor expansion at the fixed base register values. For a primitive of arity $k\le a$, the Taylor coefficients through order three are real constants. The eight coefficients of the result can be computed by a bounded number (depending only on $a$) of additions, constant multiplications and products of two registers. For example one can expand every monomial of degree at most three using the eight-coefficient multiplication table of $\mathcal J$. Thus the output coefficient is computed by a division-free arithmetic circuit with $O_a(L)$ nonscalar multiplications, and unrestricted linear operations. The input constant and linear forms are free for this lower-bound argument. This construction does not assume that the original primitive itself was algebraic.
+
+For clarity, the standard differentiation argument still works when linear operations are free. Reverse differentiation of a division-free scalar circuit uses one adjoint register per forward register. At a linear gate it propagates only linear operations; at a product $h=pq$ it adds the two products $\bar h q$ and $\bar h p$ to the adjoints of $p$ and $q$. Hence all derivatives in the $z$ variables are obtained with at most a constant multiple of the forward nonscalar multiplications. Input linear forms are differentiated by constant linear maps. Set $z=0$; the resulting output vector is a bilinear map in $x,y$, with tensor $T$ (the coefficient of each $z_i$). Retain at every register only the four bidegrees $(0,0),(1,0),(0,1),(1,1)$ in $x,y$. Each multiplication contributes at most two new products of a linear form in $x$ and a linear form in $y$ to the $(1,1)$ components; all propagation of existing $(1,1)$ terms is linear. Therefore every bilinear output is a linear combination of $O_a(L)$ such products, giving a rank decomposition with at most that many terms. The two-parameter version is just this bidegree argument without reverse differentiation. All constants are independent of the dimensions and of the base point.
+\end{proof}
+
+\begin{lemma}[An open branch]\label{lem:branch}
+On any nonempty relatively open promised set on which a finite smooth computation tree is correct, some complete execution branch is followed on a nonempty relatively open subset.
+\end{lemma}
+\begin{proof}
+Start with the given open set. At each primitive gate the register values are continuous locally on the current set. At a comparison, if one of the strict sign outcomes has a nonempty relatively open region, keep that region; otherwise the compared difference is identically zero and the equality outcome holds throughout the current set. Continue along this branch. Because the tree is finite, a leaf is reached after finitely many restrictions. A primitive with a domain restriction is legitimate at each execution point by hypothesis and admits a $C^3$ neighborhood there. We may further shrink around the chosen base to use its ordinary Taylor expansion. This argument does not rely on the ambient interior of the promised domain.
+\end{proof}
+
+\section{The orthonormal-frame jet}\label{sec:frame}
+\begin{lemma}[A generic cross Gram matrix]\label{lem:generic}
+The subset $\mathcal S$ is dense and open in the product of Stiefel manifolds. At each pair in $\mathcal S$ the cross Gram map is locally onto a neighborhood of $C$ in $\R^{r\times s}$. Consequently the image of every nonempty relatively open subset of $\mathcal S$ contains a nonempty open subset of $\mathcal D$.
+\end{lemma}
+\begin{proof}
+The two exceptional conditions are the zeros of the analytic functions $\det(CC^\T)$ and $\det(I_s-C^\T C)$, respectively. Both are nonzero for frames with $C=\lambda[I_r\ 0]$, $0<\lambda<1$; such frames exist when $N\ge r+s$. Each Stiefel manifold is connected for column count strictly less than $N$: $SO(N)$ acts transitively by extending frames to oriented orthonormal bases. Thus their product is connected, and each nonzero real analytic function has zero set with empty interior. This proves density. For local surjectivity at $(U,V)$, set
+\[
+ Q=(V-UC)(I_s-C^\T C)^{-1/2}.
+\]
+It satisfies $Q^\T Q=I_s$ and $U^\T Q=0$. Keeping $U$ fixed, the frames
+\[
+ V(D)=UD+Q(I_s-D^\T D)^{1/2},\qquad \|D\|_2<1,
+\]
+satisfy $U^\T V(D)=D$, $V(D)^\T V(D)=I_s$, and $V(C)=V$. They depend continuously (indeed analytically) on $D$. Restricting to a small neighborhood of $C$ stays in the given open set.
+\end{proof}
+
+\begin{lemma}[Three-group frame jet]\label{lem:frame}
+At any frame pair with $\|C\|_2<1$, there is a genuine real analytic family of orthonormal frame pairs parameterized near $(t,u,v)=0$ whose input mixed jets are affine in the three variable groups
+\[X\in\R^{m\times r},\quad Y\in\R^{m\times s},\quad Z\in\R^{r\times s},\]
+and whose cross Gram mixed jet is exactly
+\begin{equation}\label{eq:crossjet}
+ C(t,u,v)\equiv C+vZ+tuX^\T Y\pmod{(t^2,u^2,v^2)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since $\|C\|_2<1$, the columns of $[U\ V]$ are independent: the block Gram matrix with diagonal blocks $I_r,I_s$ is positive definite by the Schur complement $I_s-C^\T C$. Choose an orthonormal basis matrix $E\in\R^{N\times m}$ of its orthogonal complement. Define
+\[
+ W=(I_N-VV^\T)U(I_r-CC^\T)^{-1}.
+\]
+Then $V^\T W=0$, $U^\T W=I_r$, and $E^\T W=0$ because $W$ lies in the span of $[U\ V]$. Construct
+\begin{align*}
+ U_t&=(U+tEX)(I_r+t^2 X^\T X)^{-1/2},\\
+ V_{u,v}&=(V+uEY+vWZ)\bigl(I_s+u^2Y^\T Y+v^2Z^\T W^\T WZ\bigr)^{-1/2}.
+\end{align*}
+The two expressions are exactly orthonormal: their right factors are inverse square roots of their Gram matrices, with no cross $uv$ term because $E^\T W=0$. The inverse square roots are real analytic near the identity. For every fixed $X,Y,Z$, sufficiently small parameters stay in any prescribed open frame neighborhood of the base.
+
+In the squarefree jet algebra the two normalizing factors are the identity, because their arguments differ from identity by multiples of $t^2$, $u^2$ or $v^2$. Hence the input jets consist only of the affine parts. Multiplying them gives $U^\T V=C$, $vU^\T WZ=vZ$, $tuX^\T E^\T EY=tuX^\T Y$; all remaining linear and mixed terms vanish by the stated orthogonalities. This proves~\eqref{eq:crossjet}.
+\end{proof}
+
+\begin{theorem}[Hessian transfer]\label{thm:transfer}
+Let $F$ be real analytic on $\mathcal D$. Suppose its Hessian, as a bilinear form on $\R^{r\times s}$, is nondegenerate on a dense open subset of $\mathcal D$. Then computing the single scalar $F(U^\T V)$ on any nonempty relatively open subset of $\mathcal S$ costs at least $c_a\RR(\MM_{r,m,s})$ in the model of Definition 1.1. The same lower bound holds on any nonempty relatively open subset of the entire product if $F$ extends there and correctness is required there.
+
+More generally let $I\subseteq[r]$, $J\subseteq[s]$ have sizes $p,q\ge1$. If the restriction of the Hessian to matrices supported on $I\times J$ is generically nondegenerate on $\mathcal D$, the same conclusion holds with $\MM_{p,m,q}$.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:branch} to select an open branch, intersect with $\mathcal S$ using Lemma~\ref{lem:generic}, and choose a base point on that branch with nondegenerate Hessian by the local surjectivity of the cross Gram map. For every fixed set of directions the family of Lemma~\ref{lem:frame} stays on that branch for small parameters. Applying the Taylor expansion of $F$ to~\eqref{eq:crossjet} gives
+\begin{equation}\label{eq:trijet}
+ [tuv]F(C(t,u,v))=D^2F(C)[X^\T Y,Z].
+\end{equation}
+Indeed the first derivative has no $tuv$ term, the second derivative pairs $tuX^\T Y$ and $vZ$ twice with a factor $1/2$, and all higher terms vanish in the squarefree algebra. If the Hessian is invertible, its pairing is obtained from the Frobenius pairing $\ip{X^\T Y}{Z}$ by an invertible linear map on $Z$. That trilinear form is $\MM_{r,m,s}$, up to the standard permutation/transposition of factors. Lemma~\ref{lem:jet} yields
+\[
+ K_a L\ge \rank(\MM_{r,m,s})\ge\RR(\MM_{r,m,s}).
+\]
+For the restricted case, allow only the columns $I$ of $X$, the columns $J$ of $Y$, and the entries $I\times J$ of $Z$ to vary. Then~\eqref{eq:trijet} pairs matrices in precisely the chosen subspace, and the same argument gives the smaller tensor. No cost for evaluating the change of basis of $Z$ is needed: tensor rank is invariant under arbitrary invertible factorwise linear maps.
+\end{proof}
+
+\section{Spectral Hessians and the exceptional square root}\label{sec:spectral}
+Let $F(C)=\tr f(CC^\T)$ with $f$ real analytic on $(0,1)$. It is real analytic on $\mathcal D$: around the spectrum at any fixed $C$, locally extend $f$ to a holomorphic function on neighborhoods of the finitely many eigenvalues and apply the resolvent contour formula for the matrix function. Equivalently this follows locally from analytic functional calculus for real symmetric matrices. At $C_0=\lambda[I_r\ 0]$, $0<\lambda<1$, it is enough to use the convergent power series of $f$ about $h=\lambda^2$.
+
+\begin{lemma}[Hessian at a uniform spectrum]\label{lem:hessian}
+Write $H=[H_1\ H_2]$, $K=[K_1\ K_2]$ with first blocks of width $r$. Then at $C_0$,
+\begin{equation}\label{eq:hessian}
+ D^2F(C_0)[H,K]=2f'(h)\ip{H}{K}
+ +h f''(h)\tr\bigl((H_1+H_1^\T)(K_1+K_1^\T)\bigr).
+\end{equation}
+As a linear map under Frobenius pairing it has eigenvalues $2f'(h)$ on skew first blocks and on second blocks, and $2(f'(h)+2h f''(h))$ on symmetric first blocks.
+\end{lemma}
+\begin{proof}
+The linear increment of $CC^\T$ at $C_0$ in direction $H$ is $\lambda(H_1+H_1^\T)$, and the mixed second increment in $H,K$ is $HK^\T+KH^\T$. Expand $f(hI_r+\Delta)$ in powers of $\Delta$ and take the mixed derivative after tracing. This gives~\eqref{eq:hessian}. The orthogonal decomposition into symmetric, skew and second blocks gives the stated eigenvalues, with zero-dimensional blocks ignored.
+\end{proof}
+
+\begin{lemma}[Generic Hessian criterion]\label{lem:components}
+If a full or fixed-coordinate restricted Hessian determinant of a spectral function invariant under left and right orthogonal multiplication is nonzero at $C_0=\lambda[I_r\ 0]$, then it is nonzero on a dense open subset of $\mathcal D$.
+\end{lemma}
+\begin{proof}
+Every $C\in\mathcal D$ can be continuously deformed, through full-row-rank strict contractions, by singular-value interpolation to $\lambda Q$ with $QQ^\T=I_r$. If $r<s$ this row Stiefel manifold is connected, by the same oriented extension argument as above. If $r=s$, it has two components corresponding to the determinant sign, each connected. Thus $\mathcal D$ is connected in the first case and has two components in the second. Multiplying on the left by a diagonal orthogonal reflection changes the determinant sign in the square case, preserves every fixed-coordinate rectangular support space, and conjugates the corresponding Hessian by an invertible sign map. The determinant is therefore nonzero at a point in each component. Its analyticity gives the result by the identity theorem for real analytic functions.
+\end{proof}
+
+\begin{proof}[Proof of the lower bounds for spectral sums]
+If $f$ is nonconstant, $f'$ is not identically zero. Unless $f'(h)+2h f''(h)$ vanishes identically, choose $h\in(0,1)$ outside the union of the two discrete zero sets. Lemmas~\ref{lem:hessian} and~\ref{lem:components} yield a generically nondegenerate full Hessian. Apply Theorem~\ref{thm:transfer}. In particular no nonconstant rational function can be exceptional: solving the differential equation $f'+2h f''=0$ gives $f(h)=b+a_0\sqrt h$; a rational function cannot equal this with $a_0\ne0$ on an interval (squaring the rational difference gives a rational square with a zero of odd order at zero).
+
+In the exceptional case $f(h)=b+a_0\sqrt h$, $a_0\ne0$. Suppose $s\ge2$. Let $p=\max(1,\lfloor r/2\rfloor)$ and $q=s-p$, and restrict the Hessian to entries with rows $1,\ldots,p$ and columns $p+1,\ldots,s$. In the first block of width $r$ such a matrix has nonzero entries only above the diagonal, so for two such matrices
+\[
+ \tr((H_1+H_1^\T)(K_1+K_1^\T))=2\ip{H_1}{K_1}.
+\]
+The restricted Hessian eigenvalues are $2f'+2h f''=f'\ne0$ on these first-block entries, and $2f'\ne0$ on the second block. Lemma~\ref{lem:components} and the restricted version of Theorem~\ref{thm:transfer} apply. We have $r\le3p$ and $s\le2q$. The tensor $\MM_{r,m,s}$ is a restriction of $\MM_{3p,m,2q}\simeq\MM_{p,m,q}\otimes\MM_{3,1,2}$. The second tensor has rank at most six by the naive decomposition. Asymptotic rank is submultiplicative under tensor product (take tensor powers and use ordinary rank submultiplicativity), so the lower bound loses at most a factor of six.
+
+If $r=s=1$ the exceptional statistic is $a_0|C|+b$ on $\mathcal D$. Its first derivative in $C$ is nonzero. In Lemma~\ref{lem:frame} set $v=0$ and take the $tu$ coefficient of the output. It is a nonzero multiple of the $m$-dimensional inner product. The bilinear form version of Lemma~\ref{lem:jet} gives $\Omega_a(m)$, precisely the desired asymptotic rank. This completes the lower bound for all nonconstant analytic spectral sums. The rational theorem on the whole Stiefel product follows from density of $\mathcal S$ and regularity of $f$ at the endpoints.
+\end{proof}
+
+\section{Volume determinants and the matching algorithm}\label{sec:upper}
+\begin{proof}[Proof of the determinant lower bounds in Theorem~\ref{thm:extension}]
+For $F(C)=\det(CC^\T)$, the expansion at $C_0$ uses
+\[
+ \det(hI+\Delta)=h^r+h^{r-1}\tr\Delta+
+ \tfrac12 h^{r-2}((\tr\Delta)^2-\tr\Delta^2)+O(\|\Delta\|^3).
+\]
+(The formula is also valid for $r=1$ where its quadratic coefficient vanishes.) The same increment calculation as in Lemma~\ref{lem:hessian} yields the bilinear form
+\[
+ h^{r-1}\bigl(2\ip{H}{K}+4\tr(H_1)\tr(K_1)
+ -\tr((H_1+H_1^\T)(K_1+K_1^\T))\bigr).
+\]
+After division by $h^{r-1}$ its eigenvalues on skew, second-block, symmetric traceless, and scalar first-block subspaces are respectively $2,2,-2,4r-2$ (omit absent subspaces). All are nonzero. For $F(C)=\det(I+\gamma CC^\T)$ with $\gamma\ne0$, its Hessian at zero is $2\gamma$ times the Frobenius pairing; by continuity its Hessian is nondegenerate at $C_0$ for sufficiently small positive $\lambda$. This includes $\gamma=-1$. For $F(C)=\log\det(I-CC^\T)$, its Hessian at zero is $-2$ times that pairing, and the identical argument applies within its analytic domain. In all cases use Lemma~\ref{lem:components} and Theorem~\ref{thm:transfer}.
+\end{proof}
+
+\begin{proof}[Upper bound and numerical exponent in Theorems~\ref{thm:main} and~\ref{thm:extension}]
+Form $C=U^\T V$ using a rectangular product of shape $(r,N,s)$; next form $G=CC^\T$ with shape $(r,s,r)$. For a rational function $f=P/Q$ of fixed degrees, evaluate the two matrix polynomials using a constant number of $r\times r$ products and compute $Q(G)^{-1}P(G)$, then trace. Since $G$ is real symmetric with eigenvalues in the stated regularity interval, $Q(G)$ is symmetric invertible. Its inverse can be computed as $Q(G)(Q(G)^2)^{-1}$; the square is positive definite.
+
+For completeness, positive definite inversion is achievable in $O(r^{\omega+\eps})$ by splitting into two principal blocks, recursively inverting the first and its Schur complement, and assembling the block inverse using a constant number of matrix products at each node. The recurrence $T(r)\le2T(\lceil r/2\rceil)+O(r^{\omega+\eps})$ (balanced splits or padding) gives the stated bound. The same recursion gives determinants of positive semidefinite matrices, allowing singularity: if the leading principal block is singular then the entire PSD matrix is singular (extend a null vector by zeros; a zero quadratic form implies a null vector), so return zero. Otherwise invert that block, recurse on the PSD Schur complement, and multiply determinants. This proves the determinant upper bounds for $G$, $I-G$, and $I+\gamma G$ in their stated ranges. For the log determinant add one scalar logarithm on the positive domain. For rational functions regular only on $(0,1)$ use the same construction on $\mathcal S$.
+
+Since $r\le s\le N$, padding and monotonicity of the rectangular exponent imply that both the second multiplication and $r\times r$ arithmetic have exponent at most that of the first multiplication. Input reading, trace summation and intermediate additions also fit that exponent: $\Omega(1,\beta,\alpha)\ge1+\beta$. Formula~\eqref{eq:rect} with $(x,y,z)=(1,\beta,\alpha)$ gives~\eqref{eq:law}. At zero exponents, ordinary rectangular multiplication with bounded dimension has cost $O(Ns)$, or equivalently one can pad to an arbitrarily small positive weight. This establishes the upper bound with arbitrary positive slack.
+
+For the lower bound, use Input R for the asymptotic rank of $\MM_{r,m,s}$. Since $m=\Theta(N)$, $r=\Theta(N^\alpha)$, $s=\Theta(N^\beta)$, replacing the logarithms of these sizes by $(1,\alpha,\beta)\log N$ changes the result by $O(1)$. One justification avoiding derivatives at the curved boundary is componentwise padding by constant-size matrix multiplication tensors: dimensions within a fixed constant factor of each other change asymptotic rank by at most a constant multiplicative factor by the same tensor-product restriction used in the exceptional case. Alternatively, at positive fixed weights the piecewise formula has bounded derivatives in a neighborhood of that shape; the zero-weight case here follows from flattening rank $ms$ and bounded $r$. Thus~\eqref{eq:finite} is $\Omega(N^E)$, with the constant depending only on $a$ and shape constants. Together these bounds give the sharp infimum exponent.
+\end{proof}
+
+\section{Exact versus approximate: a separation}\label{sec:approx}
+\begin{theorem}[Relative approximation of every positive moment]\label{thm:approx}
+For each positive integer $k$, all orthonormal frames (including endpoint angles), $0<\eps<1$, and $0<\delta<1/2$, there is a randomized algorithm returning an $\eps$-relative approximation to $S_k=\tr G^k$ with probability at least $1-\delta$, using
+\[
+ O\bigl(k N(r+s)\eps^{-2}\log(1/\delta)\bigr)
+\]
+real arithmetic operations and $O(N+r+s)$ extra scalar workspace, besides the input and a list of $O(\log(1/\delta))$ group averages. If $S_k=0$, it returns zero on every random outcome. No formation of $C$ or $G$ is necessary.
+\end{theorem}
+\begin{proof}
+Use the classical Rademacher trace estimator~\cite{avron,musco}, included here with its elementary proof. For a symmetric PSD $A=G^k$, let $z\in\{-1,1\}^r$ be uniform with independent signs. Then
+\[
+ \mathbb E(z^\T A z)=\tr A,\qquad
+ \operatorname{Var}(z^\T A z)=2\sum_{i\ne j} A_{ij}^2
+ \le2\|A\|_F^2\le2(\tr A)^2.
+\]
+The variance identity follows by expanding the off-diagonal sum and using independence; the final inequality follows from nonnegative eigenvalues. If $S_k=0$, then $A=0$. Otherwise an average of at least $8\eps^{-2}$ independent samples is within relative error $\eps$ with probability at least $3/4$ by Chebyshev's inequality. The median (using linear-time selection) of $O(\log(1/\delta))$ independent group averages amplifies the success probability to $1-\delta$ by the elementary Chernoff bound for independent Bernoulli failures. Each application of $G$ to a vector $w$ is
+\[
+ w\mapsto U w\mapsto V^\T U w\mapsto VV^\T U w\mapsto U^\T VV^\T U w,
+\]
+using only matrix-vector products and $O(N(r+s))$ operations. Iterate $k$ times and take a dot product. Reuse the vector storage. The stated cost follows.
+\end{proof}
+
+In particular for constant-fraction ranks and fixed $k,\eps,\delta$, the relative approximation costs $O(N^2)$, whereas exact evaluation has exponent $9/4$ under Input R. This is an upper-bound separation from exact smooth arithmetic, not a claimed lower bound for approximate algorithms. It holds without any positive lower bound on $S_k$. More sophisticated trace estimation methods can improve the accuracy dependence, but are not needed for the exponent separation.
+
+\section{Audit, boundaries, and future directions}
+\paragraph{Why the promise matters.} Without orthonormality, rectangular Gram or trace lower bounds already occur in the catalog. Simply restricting such a theorem to isometries is invalid. Lemma~\ref{lem:frame} solves this obstruction by normalizing both families exactly and arranging that every normalization term has a repeated parameter. The key dimension is the common unused ambient space of dimension $N-r-s$. The Hessian transfer is independent of the numerical matrix multiplication premise and uses neither a spectral point at an input frame nor a computationally efficient parameterization of the Stiefel manifold. The frame directions are only used for a tensor-rank lower bound; they are not an algorithm for producing arbitrary promised instances.
+
+\paragraph{Limitations.} We do not claim a sharp law when $N-r-s=o(N)$, nor when the input consists of two explicit dense projectors, arbitrary spanning vectors, or compressed encodings. The endpoint $r+s>N$ requires a different argument. Exact real arithmetic with fixed arity smooth primitives is not bit complexity, quantum complexity, or arbitrary nonsmooth computation. The nonrational analytic functions in Theorem~\ref{thm:extension} receive lower bounds only unless a matching postprocessing algorithm is separately supplied. The source premise is assumed correct as instructed; no upstream Lean proof was replayed. The new proofs are mathematical arguments, not a proof-assistant formalization. The supplied finite exact tests check the critical identities, not the imported asymptotic rank law or all possible smooth trees.
+
+\paragraph{Novelty scope.} The inspected catalog contains multiple independent-entry scalar Gram, trace and attention complexity results; none of the inspected statements gives this orthonormal-frame Hessian transfer. A targeted repository and external keyword search was performed; this is a candidate original conditional result, not a certified worldwide first or peer-reviewed breakthrough. Possible further problems include the exact near-full-dimensional phase law, quantitative conditioning of the Hessian reduction for approximate computation, and analogous constraints on symplectic or unitary frames.
+
+\begin{thebibliography}{9}\small
+\bibitem{web107} ProveIt web catalog, OpenAI family 107, \emph{Matrix multiplication with exponent at most 9/4: Lean proofs and exact formalization scope}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{Catalog statement}; OpenAI/math source pinned to commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{web379} ProveIt web catalog, OpenAI family 379.6, \emph{The matrix multiplication exponent is nine fourths}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalog statement and manuscript links}.
+\bibitem{sum} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, December 1, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{research package}, Input R.
+\bibitem{scalar} ProveIt, \emph{One scalar retains matrix-multiplication cost: Sharp exact complexity of banded and rectangular Gram statistics}, December 1, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01}{research package}.
+\bibitem{trace} ProveIt, \emph{The sharp complexity classification of rational matrix invariants}, December 2, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/trace_invariant_complexity}{research package}.
+\bibitem{barrier} ProveIt, \emph{Sharp arithmetic complexity of log-determinant curvature}, December 2, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/barrier_curvature_research}{research package}.
+\bibitem{lowrank} ProveIt, \emph{The exact complexity of low-rank matrix products}, December 2, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/low_rank_product_research}{research package}.
+\bibitem{avron} H. Avron and S. Toledo, \emph{Randomized algorithms for estimating the trace of an implicit symmetric positive semi-definite matrix}, J. ACM 58(2), Article 8 (2011). \href{https://doi.org/10.1145/1944345.1944349}{DOI}.
+\bibitem{musco} R. A. Meyer, C. Musco, C. Musco, and D. P. Woodruff, \emph{Hutch++: Optimal stochastic trace estimation}, SOSA (2021). \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC8553228/}{Open manuscript}.
+\end{thebibliography}
+\end{document}

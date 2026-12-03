@@ -1,0 +1,222 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,needspace}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,hyperref}
+\definecolor{navy}{HTML}{17324D}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy,pdftitle={Fixed-coupling hardness of expected determinants}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Per}{\operatorname{Per}}
+\newcommand{\FP}{\mathsf{FP}}
+\newcommand{\sharpP}{\#\mathsf P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\hard}{\exp\!\left(\Omega\!\left(\frac{(\log N)^2}{(\log\log N)^2}\right)\right)}
+\setlength{\emergencystretch}{2em}
+\title{\color{navy}\bfseries Fixed-coupling hardness of expected determinants\\[5pt]\large\normalfont A path-substitution identity, near-linear girth, and an exponential precision gap}
+\author{Research note extending the ProveIt theorem collection}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A recent ProveIt package encodes the permanent in the expected determinant of a diagonal random positive-definite matrix using exponentially close input amplitudes. We replace numerical precision by graph topology. For every fixed integer $q\ge12$ and $k\ge1$, exact expected-determinant evaluation is \#P-hard via one rational-value query on simple bipartite subcubic interaction graphs of girth $\Omega(N^{k/(k+1)})$. Every update uses the same two constant-size positive rational multipliers, has rank two in both outcomes, and affects only two coordinates; the mean is identity and every sample lies between $(1-3/q)I$ and $(1+3/q)I$. An explicit path identity converts the desired quantity to a matching polynomial at the reciprocal of an integer base $B$ of bit length $\Theta(N^{k/(k+1)})$. All its matching numbers are recoverable as base-$B$ digits. In contrast, polynomial-time deterministic approximation with relative error $2^{-\Omega(N^{k/(k+1)})}$ is possible on the very same promised family; hardness returns at $O(N)$ precision bits. We also transfer the catalogued sparse permanent border lower bound to continuously weighted versions of these high-girth graphs, and derive an exact $2^{O(N^{1/(k+1)}/\sqrt{\log N})}\operatorname{poly}(N)$ algorithm using the catalogued clause-sensitive counting theorem. The fixed-coupling reduction and precision separation use only classical counting hardness, not the recent imported results.
+\end{abstract}
+
+\section{Problem and main result}
+Let $G=(V,E)$ be a finite simple undirected graph with $N=|V|$ and maximum degree at most three. Graphs are given by adjacency lists, with vertices numbered consecutively. Fix an integer $q\ge12$ once and for all, put $t=q^{-2}$, and let $D_v$ denote the diagonal matrix with a single 1 at coordinate $v$. For each edge $e=uv$, set $U_e=D_u+D_v$. For independent fair signs $\xi_e\in\{-1,1\}$ define
+\begin{equation}\label{eq:random}
+ M_G=I+q^{-1}\sum_{e\in E}\xi_e U_e
+ = A_G+\sum_{e\in E}\frac{2+\xi_e}{q}U_e,
+ \qquad A_G=I-\frac2q\sum_e U_e.
+\end{equation}
+The base is positive definite, with diagonal entries in the four-element set $\{1,1-2/q,1-4/q,1-6/q\}$. The independent updates are positive semidefinite of rank exactly two in \emph{both} outcomes, with multipliers $1/q$ and $3/q$. There are no dimension-dependent or high-precision numerical inputs. We have
+\begin{equation}\label{eq:condition}
+ \E M_G=I,\qquad (1-3/q)I\preceq M_G\preceq(1+3/q)I.
+\end{equation}
+In particular, the condition number is at most $5/3$. For any fixed spectral tolerance $\eta>0$, choose $q\ge\max(12,\lceil3/\eta\rceil)$ to meet that tolerance.
+Write $F_q(G)=\E\det M_G$. The problem is exact rational evaluation, with ordinary binary integer arithmetic; $q$ is a fixed constant, not an input.
+
+\Needspace{8\baselineskip}
+\begin{theorem}[Fixed-coupling single-query hardness]\label{thm:main}
+Fix integers $q\ge12$ and $k\ge1$. There is a polynomial-time recognizable family $\mathcal G_k$ of simple bipartite graphs of maximum degree three, such that:
+\begin{enumerate}
+\item Every $G\in\mathcal G_k$ has girth at least $4(N/3)^{k/(k+1)}$ (forests have infinite girth).
+\item The binary permanent has a polynomial-time metric reduction to one exact query to $F_q(G)$ with $G\in\mathcal G_k$. In particular, exact evaluation is \#P-hard under polynomial-time Turing reductions. The integer $q^NF_q(G)$ is a \#P function, on this family and indeed on all simple graphs of maximum degree three.
+\item There is a deterministic polynomial-bit-time algorithm which, on this same family, returns an approximation of relative error at most $2^{-c_q N^{k/(k+1)}}$ for all sufficiently large $N$, for some $c_q>0$. Yet an explicitly specified relative error $2^{-O_q(N)}$ suffices for the single-query hardness reduction. The latter statement specifies a sufficient accuracy, not a necessary threshold.
+\end{enumerate}
+\end{theorem}
+
+For every fixed $\delta>0$, take $k$ sufficiently large that $k/(k+1)\ge1-\delta$. The result gives arbitrarily high polynomial girth and a precision gap between almost-linear and linear numbers of bits. It answers a sparse-support version of Question 3 of the source package \cite{annealed}: the graph support carries the information, and every nonzero update has identical coefficients. Equivalently, in a fixed list of potential edge directions one may use a binary presence/absence alphabet (both endpoint coefficients are zero for an absent edge). We do not claim fixed coupling for the original dense asymmetric template with a nonzero second coefficient on every potential edge.
+
+\section{The path identity}
+For a graph $H$ with $v$ vertices and $e$ edges, write
+\[
+ Z_H(z)=\sum_{S\text{ matching of }H}z^{|S|}
+       =\sum_{j=0}^{\lfloor v/2\rfloor}a_j(H)z^j.
+\]
+Here a matching is an edge set with no shared vertices, including the empty set. The following identity is the starting point of \cite{annealed}, restated for general subcubic support.
+\begin{lemma}[Sign averaging]\label{lem:sign}
+For the ensemble \eqref{eq:random}, $F_q(G)=Z_G(t)$.
+More generally, replacing the coefficient at one arbitrarily chosen endpoint of each edge by $p_e$ replaces its matching activity by $tp_e$.
+\end{lemma}
+\begin{proof}
+Expand the product of the diagonal factors $1+q^{-1}\sum_{e\ni v}\xi_e$ (with the indicated endpoint coefficient in the weighted case). Each sign can occur zero, one, or two times, once from each of its endpoints. Independence and $\E\xi_e=0$, $\E\xi_e^2=1$ imply that a surviving term uses each selected sign exactly twice. No vertex can supply two signs in one term, so the selected edges form a matching. Conversely each matching supplies exactly one term, of weight $t^{|S|}$ or $\prod_{e\in S}tp_e$. This proves both assertions.
+\end{proof}
+
+For $j\ge0$ let $P_j=Z_{\mathrm{Path}_j}(t)$ be the matching partition function of the path on $j$ vertices. Then
+\begin{equation}\label{eq:rec}
+ P_0=P_1=1,\qquad P_j=P_{j-1}+tP_{j-2}\quad(j\ge2).
+\end{equation}
+For an odd integer $L\ge3$, form $G=\mathcal S_L(H)$ from a simple subcubic graph $H$ as follows:
+\begin{enumerate}
+\item Replace each old edge by a path of length $L$ edges, with $L-1$ fresh internal vertices.
+\item For each old vertex $u$, attach $3-d_H(u)$ disjoint dangling paths of length $L-1$ edges. Each has $L-1$ fresh vertices, including its leaf.
+\end{enumerate}
+All old vertices now have degree three; fresh vertices have degree one or two. If $p=3v-2e$ is the number of dangling paths, then
+\begin{equation}\label{eq:size}
+ N=v+(e+p)(L-1)=v+(3v-e)(L-1),\qquad |E(G)|=eL+p(L-1).
+\end{equation}
+The old graph is bipartite if and only if $G$ is bipartite (the odd subdivision preserves parity of cycles). Any cycle of $G$ consists of whole edge paths, and no dangling path can lie on a cycle. Thus girth is multiplied by $L$, with the convention for forests. For the family in Theorem~\ref{thm:main}, $H$ is bipartite with $v\ge1$, and $L$ is the smallest odd integer at least $\max(3,v^k)$. The input $G$ determines $H$ and $L$: trace the maximal chains between vertices of degree three, or from a degree-three vertex to a leaf. Check that all vertices are included, the resulting $H$ is simple and bipartite, and lengths and dangling multiplicities meet the definition. A cycle component containing only degree-two vertices is rejected. When there are no old edges, dangling lengths determine $L$. These checks take polynomial time and give an unambiguous reconstruction up to relabeling. Since $N\le3vL\le3L^{1+1/k}$, girth is at least $4L\ge4(N/3)^{k/(k+1)}$.
+
+\begin{theorem}[Exact renormalization into an integer radix]\label{thm:identity}
+For $q\ge12$, $t=q^{-2}$ and odd $L\ge3$, set
+\begin{align*}
+ A&=P_{L-1},& b&=tP_{L-2}/A,& R&=A+3tP_{L-2},\\
+ C&=A^{2v-e}R^v,& J&=q^{L-1}R,& B&=q^2J^2.
+\end{align*}
+Then $J$ and $B$ are positive integers, $B\ge q^{2L}$, and
+\begin{equation}\label{eq:identity}
+ \boxed{\displaystyle F_q(\mathcal S_L(H))=C\,Z_H(1/B).}
+\end{equation}
+Both $C$ and $B$ can be computed in polynomial time in the size of the expanded graph, with $O_q(N)$ and $O_q(L)$ bits, respectively.
+\end{theorem}
+\begin{proof}
+Temporarily treat the two original endpoints of an edge path as boundary vertices. A local matching of this path has boundary states $0$ and $1$ at each endpoint, according to whether the adjacent path edge is used. The table of total weights is
+\[
+ W=\begin{pmatrix}P_{L-1}&tP_{L-2}\\ tP_{L-2}&t^2P_{L-3}\end{pmatrix}.
+\]
+Indeed, with neither adjacent edge used all $L-1$ internal vertices remain; with one used there remain $L-2$; with both used there remain $L-3$. This is valid also for $L=3$, when no internal vertices remain in the last case. A dangling path has the one-endpoint table $(P_{L-1},tP_{L-2})$.
+
+The recurrence \eqref{eq:rec} gives the Cassini identity
+\begin{equation}\label{eq:cassini}
+ P_jP_{j-2}-P_{j-1}^2=(-1)^j t^{j-1}\qquad(j\ge2).
+\end{equation}
+For $j=2$ it reads $t=t$; the next left-hand side is the previous one multiplied by $-t$, by substituting \eqref{eq:rec}. Since $L$ is odd, $L-1$ is even. Therefore
+\[
+ W=A\left[\begin{pmatrix}1\\b\end{pmatrix}\begin{pmatrix}1&b\end{pmatrix}
+             +\lambda\begin{pmatrix}0&0\\0&1\end{pmatrix}\right],
+ \qquad \lambda=\frac{t^L}{A^2}>0.
+\]
+The first summand describes independent boundary states weighted $1,b$; the second forces both endpoints occupied. Expand the product of these decompositions over all old edges, and factor out $A$ for each edge path and dangling path. The edges for which the second summand is selected must form a matching $S$ of $H$, because at each old vertex at most one incident path may occupy its endpoint. Each vertex covered by $S$ has no other occupied incident paths, yielding weight 1 after accounting for $\lambda$. Each uncovered vertex has exactly three incident paths and may be unoccupied or occupied by exactly one of them; its local sum is $1+3b$. These local choices are independent after selecting $S$, even across paths in the first summand, because that summand is a product. Hence
+\begin{align*}
+ Z_G(t)&=A^{e+p}\sum_{S\text{ matching}}\lambda^{|S|}(1+3b)^{v-2|S|}\\
+ &=A^{e+p}(1+3b)^v Z_H\!\left(\frac{t^L}{R^2}\right)
+ = A^{2v-e}R^v Z_H\!\left(\frac{t^L}{R^2}\right).
+\end{align*}
+Use Lemma~\ref{lem:sign}. Because $P_{L-1}$ has degree at most $(L-1)/2$ in $t$ and $tP_{L-2}$ has degree at most $(L-1)/2$, $J=q^{L-1}R$ is an integer. Also $R\ge1$, so $B=q^{2L}R^2\ge q^{2L}$ and $t^L/R^2=1/B$. The path polynomials have nonnegative integer coefficients and $1\le P_j\le(1+t)^{j}$, since the matching sum is bounded by the sum over all edge subsets. Thus $\log B=\Theta_q(L)$, and numerator and denominator bit lengths for $A$ and $R$ are $O_q(L)$. The powers in $C$ have nonnegative integer exponents ($e\le3v/2$), giving $O_q(vL)=O_q(N)$ bits. The recurrence and integer powers can be evaluated exactly in polynomial bit time. No spectral or asymptotic estimate is needed for the equality itself.
+\end{proof}
+
+\section{One query, all matching numbers}
+Let $h=\lfloor v/2\rfloor$ and $L$ be as in $\mathcal G_k$. Then $a_j(H)\le2^e$ and
+\begin{equation}\label{eq:radix}
+ B\ge q^{2L}\ge144^v>16\cdot 2^e
+\end{equation}
+using $e\le3v/2$ and $v\ge1$. Consequently $B$ is a legitimate common radix for every matching coefficient. In particular, the exact query $F=F_q(G)$ yields
+\begin{equation}\label{eq:decode}
+ T=B^h F/C=\sum_{j=0}^h a_j(H)B^{h-j}\in\Z,
+ \qquad a_j(H)=\left\lfloor\frac{T}{B^{h-j}}\right\rfloor\bmod B.
+\end{equation}
+\paragraph{A numerical check of the radix.} Take $H=K_2$, $q=12$ and $L=3$. Then $v=2$, $e=1$, $N=12$ and $Z_H(z)=1+z$. We have $A=145/144$, $R=148/144$, and $J=148$, giving
+\[
+ B=144\cdot148^2=3{,}154{,}176,\qquad T=B+1.
+\]
+Although every physical update uses just $1/12$ or $1/4$, the effective activity is $1/3{,}154{,}176$. The two matching coefficients are the base-$B$ digits $(1,1)$. The approximation $C$ has relative error exactly $1/(B+1)$.
+
+All arithmetic in \eqref{eq:decode} is binary-integer or rational arithmetic with polynomial bit lengths. In fact $T$ has $O_q(N)$ bits. Also $q^N F=\sum_S q^{N-2|S|}$, an integer of at most $O_q(N)$ bits, since each term is at most $q^N$ and there are at most $2^{|E(G)|}$ terms. This normalized integer belongs to \#P: guess a subset of edges, reject unless a matching, and for each unmatched vertex guess one of $q$ labels using a fixed number of bits and rejecting out-of-range strings. Force matched vertices to have one fixed label (or make no guess for them), so each matching contributes exactly $q^{N-2|S|}$ accepting branches.
+
+\begin{lemma}[Parsimonious degree reduction]\label{lem:split}
+Given a bipartite graph $K$ with no isolated vertices, replace each vertex of degree $d$ by a path on $2d-1$ vertices, with its $d$ odd positions used as ports, one port for each old incident edge. Join corresponding ports by the old edges. The resulting graph $H$ is simple, bipartite, subcubic, has $v=4|E(K)|-|V(K)|$ vertices, and perfect matchings of $H$ and $K$ are in bijection.
+\end{lemma}
+\begin{proof}
+Within each gadget the $d-1$ even positions have no external neighbors. A perfect matching must match them to distinct odd positions; exactly one odd position is left for an external edge. Thus the external edges of a perfect matching of $H$ project to a perfect matching of $K$. Conversely the port selected by an old perfect matching leaves two disjoint even-vertex paths inside its gadget, each with exactly one perfect matching. This uniquely lifts the old matching. Color ports by the color of their original vertex and even positions by the opposite color. This proves bipartiteness. Port degrees are at most three and the vertex count follows by summing $2d-1$.
+\end{proof}
+
+Given a binary $n\times n$ matrix, build its bipartite graph $K$. If $K$ has an isolate, the permanent is zero and can be returned without using the oracle (or after one dummy valid query); $n=0$ is handled similarly. Otherwise apply Lemma~\ref{lem:split}, form $G=\mathcal S_L(H)$, query $F_q(G)$ and return $T\bmod B$. Indeed $v$ is even and $a_{v/2}(H)=\Per(K)$ by the lemma. The size is $N=O((|E(K)|+n)^{k+1})$ for fixed $k$, and the query and decoding take polynomial time. The binary permanent is \#P-complete under polynomial-time Turing reductions by Valiant \cite{valiant}; this proves the hardness and membership assertions of Theorem~\ref{thm:main}. We specifically establish one-query metric reducibility \emph{from the binary permanent}, not a new one-query parsimonious reduction from every \#P function.
+
+\section{The precision separation and a digit-by-digit law}
+Write $Z=Z_H(1/B)$. By nonnegative coefficients and the edge-subset bound,
+\begin{equation}\label{eq:bound}
+ 1\le Z\le (1+B^{-1})^e\le \exp(e/B)<2.
+\end{equation}
+In particular, $C$ by itself is an approximation of $F=CZ$ with relative error
+\[
+ 0\le\frac{F-C}{F}=1-\frac1Z\le1-e^{-e/B}\le e/B\le e q^{-2L}.
+\]
+Since $L\ge (N/3)^{k/(k+1)}$ and $e=O(N)$, this is at most $2^{-c_q N^{k/(k+1)}}$ for all sufficiently large $N$, e.g. $c_q=(\log_2 q)/3$ works after a threshold depending on $k,q$. The algorithm recognizes the structural promise and computes the rational $C$ exactly. This proves the easy side of the precision gap, despite the extreme accuracy requested. It does not evaluate $Z$ exactly.
+
+\begin{theorem}[Progressive extraction of the matching profile]\label{thm:precision}
+Under the hypotheses of Theorem~\ref{thm:main}, for any integer $0\le r\le h$, a relative approximation $\widehat F$ of $F$ with error at most $(8B^r)^{-1}$ determines $a_0,\ldots,a_r$ by rounding $B^r\widehat F/C$ to the nearest integer and reading its radix-$B$ digits. Conversely, knowing these $r+1$ coefficients gives an approximation with relative error at most $2^e/(B^r(B-1))$. Thus for every fixed $r$, the family admits a polynomial-time algorithm with relative error $2^{-\Theta_q((r+1)L)}$ (as an upper bound on the error), and $r=h$ suffices to recover the permanent using $O_q(N)$ accuracy bits.
+\end{theorem}
+\begin{proof}
+The tail after the integer prefix is bounded by
+\[
+ 0\le B^r Z-\sum_{j=0}^r a_j B^{r-j}
+ \le 2^e\sum_{i=1}^\infty B^{-i}=\frac{2^e}{B-1}<\frac18,
+\]
+where \eqref{eq:radix} is used. From \eqref{eq:bound}, the error in $B^r\widehat F/C$ is at most $B^r Z/(8B^r)<1/4$. Their sum is less than $1/2$, proving the unique rounding claim (with exact rational arithmetic). For the converse, truncate the expansion of $F/C$ and bound its omitted tail using the same geometric series; relative error is no larger since $Z\ge1$. For fixed $r$ one can enumerate edge subsets of size at most $r$, reject those sharing an endpoint, and obtain the coefficients in $O_r((e+1)^r\operatorname{poly}(v))$ bit time. Since $e=O(v)$, $L\ge v$, and $\log_2 B=\Theta_q(L)$, the stated accuracy follows. The number of accuracy bits needed at $r=h$ is $O_q(h\log B)=O_q(vL)=O_q(N)$, and \eqref{eq:decode} then recovers the permanent. If an algorithm with time polynomial in input length and requested accuracy bits were correct for all precision requests on this family, it would imply $\FP=\sharpP$.
+\end{proof}
+
+\section{Conditional arithmetic lower bounds on the same geometry}
+The web catalog's family 379.3, Corollary \texttt{cor:sparse-support}, states that for every sufficiently large $n$ there is a simple bipartite graph $H_n$ with $n$ vertices on each side, maximum degree three, whose degree-$n$ permanent form $\Per_{H_n}(x)$ has degree-component border circuit size
+\begin{equation}\label{eq:import}
+ \exp\!\left(\Omega\!\left(\frac{(\log n)^2}{(\log\log n)^2}\right)\right)
+\end{equation}
+over $\mathbb R$; see \cite{web379}. Here the model allows the Zariski closure of degree-$n$ components of division-free circuits with arbitrary other degrees. We accept this stated result as a premise, not as independently verified. It is stronger than what is needed for a division-free exact lower bound.
+
+\begin{theorem}[High-girth weighted arithmetic hardness]\label{thm:arithmetic}
+Assume \eqref{eq:import}. For each fixed $k,q$ there is a sequence $G_n\in\mathcal G_k$ with $N=\Theta_k(n^{k+1})$ for which the weighted expected determinant from Lemma~\ref{lem:sign}, with independent amplitudes $p_f\in(0,1)$ for the edges $f$ of $G_n$, has exact arithmetic circuit size $\hard$. Its degree-$N/2$ homogeneous component has degree-component border size $\hard$. The exact lower bound also applies to rational arithmetic circuits defined and correct on any nonempty open amplitude box. The graph support is fixed at each $n$; the amplitudes vary continuously. The samples satisfy the same spectral bounds \eqref{eq:condition} and rank-two conditions.
+\end{theorem}
+\begin{proof}
+Take $G_n=\mathcal S_L(H_n)$, where $v=2n$ and $L$ has the prescribed value. Formula \eqref{eq:size} gives $N=\Theta_k(n^{k+1})$ and even $N$ (since $L-1$ is even). For each old edge, choose one edge of its replacement path incident to an old endpoint; put the old variable $x_e$ on it, and put 1 on all other amplitudes, including all dangling paths. In a perfect matching of the expanded graph, an edge path either matches both of its old endpoints or neither: matching exactly one leaves an odd number of its internal vertices. Both viable configurations have a unique alternating completion. On a dangling path of even edge length, occupying its old endpoint leaves an odd number of fresh vertices, impossible in a perfect matching; not occupying that endpoint gives a unique completion. Hence every expanded perfect matching corresponds bijectively to an old perfect matching, and the product of selected amplitude variables equals the old matching monomial. The degree-$D$ component, $D=N/2$, of the weighted expected determinant (a polynomial by Lemma~\ref{lem:sign}) therefore specializes to $t^D\Per_{H_n}(x)$.
+
+If a division-free circuit of size $s$ produces that component, or a polynomial whose degree-$D$ component is that target, extracting homogeneous degrees $0,\ldots,D$ gate by gate costs $O((D+1)^2(s+1))$ gates: additions are componentwise and multiplication is truncated convolution. Then specialize the amplitudes as above and scale by $t^{-D}$ to obtain the permanent. For the border claim, the same component extraction and specialization defines a polynomial (indeed linear on the homogeneous output coefficients) map into the degree-$n$ component after specialization. Polynomial maps send a Zariski closure into the closure of the image, and the transformed circuits obey the same polynomial-overhead bound. Thus the imported lower bound gives $s\ge \exp(\Omega((\log n)^2/(\log\log n)^2))/\operatorname{poly}(N)$, which is $\hard$ because $n$ and $N$ are polynomially related. The same argument applies to exact division-free circuits.
+
+For rational circuits correct on a nonempty open box, choose a point $a$ in that box at which every division is defined. Substitute $p=a+z(y-a)$ and carry each gate's coefficients through degree $D$ in the formal variable $z$. All inverse series have nonzero constant coefficient; inversion uses the usual recursive coefficient formula with constant scalar divisions, and costs $O((D+1)^2)$ gates. The resulting coefficients are polynomials in $y$. Since correctness on the box implies a rational identity with the degree-at-most-$D$ target polynomial, summing these coefficients at $z=1$ recovers that polynomial exactly. Input preparation and all gate costs are polynomial in $N$ and $s$. Extract the top component and use the preceding specialization. Finally, $p_f\in(0,1)$ leaves both endpoint coefficients positive and at most one; the mean, base and spectral estimates from \eqref{eq:random}--\eqref{eq:condition} still apply. This proves the assertions.
+\end{proof}
+The numerical restriction to one fixed alphabet in Theorem~\ref{thm:main} is a discrete bit-model result; Theorem~\ref{thm:arithmetic} is a different, continuously weighted statement. We do not infer circuit lower bounds for a fixed graph with no free variables.
+
+\section{Conditional exact algorithms using clause-sensitive counting}
+Another web input is Anthropic's AF-E01 \cite{anthropic}, stating a uniform deterministic exact counting algorithm on duplicate-free fixed-width CNFs with $m$ clauses in $2^{O(m/\sqrt{\log m})}$ time, in its specified stack-machine encoding. Accept this premise as requested.
+\begin{corollary}[Exact upper bound on the hard family]\label{cor:algorithm}
+Under AF-E01, exact $F_q(G)$ on $\mathcal G_k$ can be computed in deterministic time
+\[
+ 2^{O_{q,k}(N^{1/(k+1)}/\sqrt{\log(N+2)})}\operatorname{poly}(N).
+\]
+Without the premise, enumerating edge subsets of the recovered graph takes $2^{O(N^{1/(k+1)})}\operatorname{poly}(N)$ time. On arbitrary simple subcubic graphs, AF-E01 gives exact bit time
+\[
+ 2^{O(N/\sqrt{\log(N+2)})}\operatorname{poly}(N).
+\]
+\end{corollary}
+\begin{proof}
+For the recovered $H$ use one Boolean variable per edge. Clauses $\neg x_e\vee\neg x_f$ for incident distinct edges enforce a matching; there are $O(v)$ such clauses. For each $j$, count assignments with exactly $j$ selected edges. A balanced binary tree of ripple-carry adders sums $e$ input bits with $O(e)$ Boolean gates: at level $i$ there are $O(e/2^i)$ additions of $O(i)$ bits, and $\sum_{i\ge1}i/2^i<\infty$. Pad by fixed zero bits up to a power of two. Encode the bounded fan-in gates by constant-width truth-table clauses enforcing each output uniquely, including constants and prescribed sum bits. This yields $O(v)$ variables and clauses and a bijection between admissible input assignments and satisfying assignments. Remove repeated clauses, and ensure every variable occurs by adding a tautological clause for any free variable (or multiply by its free factor); handle finitely small degenerate instances directly. Convert to the imported encoding in polynomial time. Query AF-E01 for every $0\le j\le h$ and use \eqref{eq:identity}. The polynomially many calls and arithmetic on $O_q(N)$-bit integers give $2^{O(v/\sqrt{\log(v+2)})}\operatorname{poly}(N)$. Standard polynomial simulation overhead between the finite-stack and multitape models preserves this exponential scale. Since \eqref{eq:size} implies $N=\Theta(v^{k+1})$, the first bound follows. Enumerating all $2^e$ subsets gives the unconditional alternative. For arbitrary subcubic $G$, use the identical CNF encoding directly with $O(N)$ clauses and compute $q^NF_q(G)=\sum_j a_j(G)q^{N-2j}$.
+\end{proof}
+
+\section{Scope, novelty, and reproducibility}
+The source package \cite{annealed} already gives the sign-averaging identity, exact hardness using two exponentially close numerical amplitudes, and a deterministic approximation scheme in a dense weak-interaction regime. Our new contribution relative to that baseline is the explicit integer-radix identity \eqref{eq:identity}, the constant-coupling degree-three reduction, and the precision hierarchy on the same high-girth family. Path substitution and counting reductions have classical antecedents; the alternating-port degree reduction also appears in an OpenAI matching manuscript \cite{ports}. We do not claim priority for these individual devices, for fixed-activity matching hardness in general, or for a solution of a named open problem in complexity theory. The nontrivial new conjunction is the elimination of numerical precision together with the geometric and accuracy promises, as established by the displayed identities. A targeted literature search, not an exhaustive priority search, was conducted. The two recent web inputs are used only in Section 5 and Section 6, respectively; the main theorem uses neither. All proofs here are ordinary mathematical proofs; no new Lean proof or independent replay of the imported theorems is claimed.
+
+The accompanying \texttt{verify.py} uses Python's exact integer and rational arithmetic to test the path identity against independent matching recursion, verify small sign ensembles by direct enumeration, check the degree-reduction bijection numerically, test digit extraction (including noisy approximations), and check weighted perfect-matching specialization on small cases. The finite tests are not substitutes for the general proofs. See \texttt{README.md}, \texttt{sources.md}, and \texttt{verification.json} for reproduction and source snapshot details.
+
+\begin{thebibliography}{9}\small
+\bibitem{annealed} ProveIt, \emph{A Rank-Two Complexity Threshold for Expected Determinants}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/rank_two_annealed_determinant}{Package}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/rank_two_annealed_determinant/paper.tex}{LaTeX source}, blob \texttt{ffe7dd85a146957c71eee3849f6c72aa44a33bac}.
+\bibitem{web379} ProveIt web catalog, OpenAI family 379.3, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, November 24, 2026, Corollary \texttt{cor:sparse-support}, Theorem \texttt{thm:main}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.3-circuit-lower-bounds-for-hamiltonian.md}{Catalog statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/build/comparison.tex\#L298-L307}{Sparse-support source}.
+\bibitem{anthropic} ProveIt web catalog, Anthropic A3, \emph{A subexponential algorithm for k-CNF counting}, AF-E01. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{Catalog statement}; \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}{Statement source}.
+\bibitem{valiant} L. G. Valiant, The complexity of computing the permanent, \emph{Theoretical Computer Science} 8 (1979), 189--201. \href{https://doi.org/10.1016/0304-3975(79)90044-6}{DOI}.
+\bibitem{ports} OpenAI, \emph{Almost-Linear-Time Maximum-Cardinality Matching in Sparse General Graphs}, September 24, 2026. \href{https://github.com/openai/math/blob/main/preprints/Almost-Linear-Time-Maximum-Cardinality-Matching-in-Sparse-General-Graphs-September-24-2026/build/sections/09-uniformization.tex}{Uniformization section}.
+\bibitem{bayati} M. Bayati, D. Gamarnik, D. Katz, C. Nair and P. Tetali, Simple deterministic approximation algorithms for counting matchings, \emph{STOC} (2007), 122--127. Related classical correlation-decay work.
+\end{thebibliography}
+\end{document}

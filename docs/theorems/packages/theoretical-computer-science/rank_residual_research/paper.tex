@@ -1,0 +1,317 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,enumitem,xcolor}
+\usepackage[margin=1.02in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!50!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\W}{\mathcal W}
+\newcommand{\E}{\mathcal E}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pos}[1]{[#1]_+}
+\title{\bfseries Sharp Rank-Sensitive Matrix Residual Correction\\[.4em]\large Optimal deterministic arithmetic exponents, compressed versus dense output, and arbitrary cancellation in sums of matrix chains}
+\author{Research note derived from the ProveIt theorem collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For explicit integer matrices $A,B,C$ of order $n$, suppose only that $E=AB-C$ has rank at most $n^\rho$. Assuming the catalogued exact rectangular matrix-multiplication law, we prove that the optimal deterministic arithmetic exponent for recovering all of $E$, or a minimal rank factorization of $E$, is $2$ for $0\le\rho\le 1/2$ and $1+\rho+1/(4\rho)$ thereafter. The algorithm is rank-adaptive, does not require a supplied rank bound, and applies to arbitrary cancellations. This improves the earlier folded-syndrome correction upper bound on integer inputs at every fixed $0<\rho<1$ and supplies matching lower bounds on the promised domain. The main generalization treats a fixed sum of heterogeneous matrix chains minus an independent dense matrix: we obtain the exact dense-output exponent for every rank budget and the exact skeleton and minimal-factorization exponents when every intermediate dimension is at least the rank budget. Fast structured Taylor shifts eliminate the apparent matrix-multiplication cost of sketching the dense correction matrix. Consequently compressed correction can be input-linear even when dense correction provably is not; for square endpoints and one rectangular product the maximum separation in the common rank range is $(17\sqrt2-23)/8$. All claims concern exact rational unit-cost arithmetic with integer inputs, not bit time or numerical stability. A bounded-error real/complex variant and unconditional input-linear equality verification in the integer model are also given.
+\end{abstract}
+
+\section{Problem, premise, and main theorems}
+\paragraph{Model.} Fix a positive integer $J$ and chain lengths $\ell_j\ge2$ independent of $n$. For fixed nonnegative exponents $a,c,a_{j,i}$ with $a_{j,0}=a$, $a_{j,\ell_j}=c$, put $d_{j,i}=\lceil n^{a_{j,i}}\rceil$, $m=\lceil n^a\rceil$, $p=\lceil n^c\rceil$. The inputs are independent, explicitly stored integer matrices $A_{j,i}\in\Z^{d_{j,i-1}\times d_{j,i}}$ and $C\in\Z^{m\times p}$. Define
+\begin{equation}\label{eq:E}
+ P_j=A_{j,1}\cdots A_{j,\ell_j},\qquad E=\sum_{j=1}^J P_j-C.
+\end{equation}
+There is no constraint on the ranks of the individual summands, except their dimensional bounds. Promise $\rk E\le K=\lfloor n^\rho\rfloor$ where $0\le\rho\le\min(a,c)$. All exact arithmetic over $\Q$, equality tests, scalar input reads, scalar output writes, and elementary index operations are counted at unit cost. Register sizes are unbounded; bit extraction, floor, and addressing by an arbitrary scalar are not allowed. Inputs are arbitrary integers (not a finite alphabet). Lower bounds allow nonuniform arithmetic programs with equality tests and divisions by nonzero quantities. Upper bounds are uniform for fixed profile and exponent slack. An exponent $e$ denotes upper bounds $O_\eps(n^{e+\eps})$ for every fixed $\eps>0$ and excludes $O(n^{e-\eps})$ for every $\eps>0$. No bit-time inference is intended.
+
+We distinguish three explicit outputs: (i) the full dense array $E$ (equivalently $\sum_jP_j$ after adding $C$); (ii) an actual-entry skeleton, consisting of $q=\rk E$, index sets $I,J_0$ of size $q$, actual columns $U=E[:,J_0]$, actual rows $V=E[I,:]$, and $M^{-1}$ for $M=E[I,J_0]$ nonsingular; (iii) a minimal-width factorization $E=XY$, $X\in\Q^{m\times q}$, $Y\in\Q^{q\times p}$. For $q=0$ the last two outputs are empty with rank zero. Factors must be explicitly materialized, not an unevaluated expression. We use $J_0$ for column indices to distinguish them from the number of summands $J$.
+
+\paragraph{Imported premise R.} For $u,v,w\ge0$ let $x\ge y\ge z$ be their decreasing rearrangement and define
+\begin{equation}\label{eq:W}
+ \W(u,v,w)=x+y+\frac{\pos{(x+y)z-xy}^2}{4xyz},\qquad \pos{t}=\max(t,0),
+\end{equation}
+with the correction zero if $z=0$. Assume this is the exact formal arithmetic exponent for rectangular matrix multiplication over $\Q$ in dimensions $n^u,n^v,n^w$; the web catalog's OpenAI family 379 links the exact Lean declaration \texttt{rectangular\_exponent} \cite{web,lean,rect}, which states the formula for the formal exponent over every field. In particular $\W(1,1,1)=9/4$. We take this premise as requested, rather than claim to have independently established it. The printed square-exponent manuscript also states $\omega=9/4$ \cite{square}, but the exact rectangular formula, not just the square statement, is needed below. We use no other unproved complexity conjecture.
+
+Put $h_j=\min_{0\le i\le\ell_j}a_{j,i}$, $t_j=\min(\rho,h_j)$, and
+\begin{align}
+ L&=\max\left\{a+c,\ \max_{j,i}(a_{j,i-1}+a_{j,i})\right\},\\
+ F(\rho)&=\max\left\{a+c,\ \max_{j,i}\W(a_{j,i-1},a_{j,i},\rho)\right\}.\label{eq:F}
+\end{align}
+\begin{theorem}[Exact dense residual law, all dimensional profiles]\label{thm:dense}
+Under R, the exact deterministic arithmetic exponent for dense recovery of \eqref{eq:E} is
+\begin{equation}\label{eq:dense}
+ \boxed{\E(\rho)=\max\left\{a+c,\ \max_j\left\{\max_i\W(a_{j,i-1},a_{j,i},t_j),\ \W(a,c,t_j)\right\}\right\}.}
+\end{equation}
+The algorithm does not require $K$ as input. For actual rank $q$, it attains the corresponding upper bound with $\rho=\log_n\max(1,q)$, up to arbitrary exponent slack uniformly over $q$ and input values (the dimension exponents remain fixed).
+\end{theorem}
+
+\begin{theorem}[Exact compressed residual law]\label{thm:factor}
+If $0\le\rho\le\min_j h_j$, then under R the actual-entry skeleton and minimal-width factorization both have exact exponent $F(\rho)$ from \eqref{eq:F}. The algorithm is rank-adaptive as in Theorem~\ref{thm:dense}. In this common rank range the dense exponent simplifies to
+\begin{equation}\label{eq:factor_dense}
+ \boxed{\E(\rho)=\max\{F(\rho),\W(a,c,\rho)\}.}
+\end{equation}
+This allows the dense correction matrix $C$ to have completely arbitrary structure and rank. The common-rank restriction is not needed for Theorem~\ref{thm:dense}.
+\end{theorem}
+
+\begin{corollary}[Square-product correction]\label{cor:square}
+For $A,B,C\in\Z^{n\times n}$, both exponents equal
+\begin{equation}\label{eq:square}
+ E_{\rm sq}(\rho)=\begin{cases}
+ 2,&0\le\rho\le1/2,\\
+ 1+\rho+1/(4\rho),&1/2<\rho\le1.
+ \end{cases}
+\end{equation}
+Thus rank at most $\sqrt n$ permits deterministic full correction in $n^{2+o(1)}$ arithmetic operations, and every fixed $\rho<1$ admits a strict polynomial exponent saving over unrestricted multiplication. The onset above $1/2$ is quadratic: $E_{\rm sq}(\rho)-2=(\rho-1/2)^2/\rho$.
+\end{corollary}
+
+\paragraph{What is new relative to the sources?} The collection \cite{index} contains a local low-rank-product package \cite{lowrank} that addresses a single chain and proves the Wronskian method with a height-controlled seed. The local folded-correction package \cite{folded} treats $AB-C$ over arbitrary real/complex inputs and gives only an upper bound from folded measurements; it explicitly asks for a matching lower bound on the rank-promise domain and improved correction through all $\rho<1$. The present integer-model result resolves those two questions in a restricted arithmetic model and adds the exact compressed/dense separation for rectangular correction. Applying the local low-rank-product theorem to $[A\ -C][B;I]$ already yields the square upper bound. That observation alone loses the rectangular separation, because the dense $C$ becomes a full-sized multiplication factor. The stronger results below avoid that loss by using structured sketches of $C$ and proving separate lower bounds for all chain edges. The source result's arbitrary-real deterministic guarantee is not subsumed. The new proof is a mathematical derivation from the stated premise, not a newly formalized Lean theorem.
+
+\section{Arithmetic primitives}
+\paragraph{Rectangular arithmetic.} Formula \eqref{eq:W} is symmetric, continuous, positively homogeneous, and nondecreasing in each argument (also by zero-padding of products). It is at least each pairwise sum and at most $u+v+w$. For $b\ge s\ge0$,
+\begin{equation}\label{eq:skinny}
+ \W(b,s,s)=b+s+\frac{s^2}{4b}
+\end{equation}
+when $b>0$, and zero if $b=s=0$. If $u\ge s>0$, $v\ge s$, then $\W(u,v,s)$ is strictly increasing in $v$ on $[s,\infty)$. Indeed it is $u+v$ on the flat region; in the curved region it equals $(uv+us+vs)^2/(4uvs)$ with derivative $(u+s)^2/(4us)-us/(4v^2)\ge 1/2+s/(4u)>0$. The two formulas agree at the transition. These facts will justify the strict overhead inequalities in the lower bound.
+
+The exponent premise yields uniform algorithms with arbitrary fixed slack: for rational dimension exponents use a sufficiently large fixed base size, choose a division-free circuit attaining the desired exponent slack there, extract its bilinear part by keeping the two input degrees at most one, and recursively use that finite bilinear identity on blocks. The overhead is bounded by a logarithmic factor times the power of the rank of that identity; the rank is at least the largest pairwise size. Pad to the next power of the chosen base. For variable sizes in the algorithms below, round dimension exponents upward to a finite rational grid in a bounded interval. Uniform continuity of \eqref{eq:W} permits a sufficiently fine fixed grid for any fixed slack. There is thus no assumption of an efficient search for growing optimal multiplication circuits. The same argument accounts for ceilings, constant-factor dimensions, and logarithmic numbers of trials.
+
+\begin{lemma}[Skinny rank-revealing elimination]\label{lem:elim}
+Under R, for a matrix with $O(n^s)$ rows and $O(n^b)$ columns, $0\le s\le b$, the rank, independent row and column sets, and the inverse of their nonsingular intersection can be found in $O_\eps(n^{\W(b,s,s)+\eps})$ arithmetic operations.
+\end{lemma}
+\begin{proof}
+Split the rows in half. Recursively find pivot sets $I_1,J_1$ and the inverse of their intersection $B$ for the top half. Subtract $X_{\rm bot,J_1}B^{-1}X_{I_1,:}$ from the bottom half, then recursively find its pivots. Pivot columns in $J_1$ vanish in this residual. The union of pivots is independent and spans because of the Schur-complement identity. In pivot order the selected square intersection is $\left(\begin{smallmatrix}B&D\\G&H\end{smallmatrix}\right)$; its inverse follows by block elimination with $S=H-GB^{-1}D$:
+\[
+ \begin{pmatrix}B^{-1}+B^{-1}DS^{-1}GB^{-1}&-B^{-1}DS^{-1}\\-S^{-1}GB^{-1}&S^{-1}\end{pmatrix}.
+\]
+Empty blocks are omitted. At a one-row leaf scan the row for a nonzero entry. At a node of height $O(n^v)$ all operations have exponent at most $\W(b,v,v)$, including the input/output sizes. At depth $j$ the number of nodes is at most $2^j$ and $v=\max(0,s-j/\log_2 n)$, up to constant factors. By \eqref{eq:skinny} the total level exponent is at most $s-v+\W(b,v,v)=b+s+v^2/(4b)\le\W(b,s,s)$. The logarithmic number of levels and rounding are absorbed in slack; $b=0$ is constant size. The returned inverse uses the selected row and column order. This is the skinny elimination argument of \cite{lowrank}, included here for completeness.
+\end{proof}
+
+\begin{lemma}[Cheap polynomial convolution]\label{lem:poly}
+Two length-$d$ polynomials over $\Q$ can be multiplied in $O_\eps(d^{1+\eps})$ operations for every $\eps>0$, uniformly in $d$.
+\end{lemma}
+\begin{proof}
+For a fixed integer $k\ge2$, split each polynomial into $k$ blocks of length $\lceil d/k\rceil$. Treat the block index as a second variable. Evaluate at $2k-1$ distinct fixed rational points, recursively multiply the resulting length-$\lceil d/k\rceil$ polynomials, interpolate the block coefficients of the product, and substitute the block power of the original variable. Evaluation, interpolation and recombination cost $O_k(d)$, because $k$ is fixed. Padding to powers of $k$ yields the recurrence $T(d)\le(2k-1)T(d/k)+O_k(d)$ and exponent $\log_k(2k-1)\to1$ as $k\to\infty$. Choose $k$ large enough for the desired slack. This elementary Toom--Cook argument needs no additional new Fourier or integer-multiplication premise.
+\end{proof}
+
+\section{A height-controlled rank condenser and fast structured sketches}
+For $1\le k\le d$, let $H_{k,d}(T)$ be the $k\times d$ matrix indexed from zero with
+\begin{equation}\label{eq:H}
+ H_{k,d}(T)_{ij}=(j)_iT^{j-i}\ (j\ge i),\qquad H_{k,d}(T)_{ij}=0\ (j<i),
+\end{equation}
+where $(j)_i=j(j-1)\cdots(j-i+1)$ and $(j)_0=1$. It evaluates the first $k$ derivatives of a coefficient polynomial at $T$.
+
+\begin{lemma}[Wronskian rank preservation]\label{lem:Wronskian}
+For $Z\in\Q^{d\times b}$, the rank of $H_{k,d}(T)Z$ over $\Q(T)$ is $\min(k,\rk Z)$. The same statement holds over any characteristic-zero field.
+\end{lemma}
+\begin{proof}
+Let $q=\min(k,\rk Z)$; the zero case is immediate. Choose $q$ independent columns, interpret them as polynomials of degree below $d$, and take invertible linear combinations with distinct leading degrees $e_1<\cdots<e_q$ and nonzero leading coefficients $c_1,\ldots,c_q$. The determinant of their first $q$ derivative rows has leading candidate coefficient
+\[
+ \left(\prod_j c_j\right)\det((e_j)_i)_{0\le i<q,\,1\le j\le q}
+ =\left(\prod_j c_j\right)\prod_{j<l}(e_l-e_j)\ne0
+\]
+at degree $\sum_j e_j-q(q-1)/2$. The identity holds because falling factorials are monic polynomials of consecutive degrees; terms with a zero derivative vanish, and lower-degree contributions cannot reach the candidate degree. Thus a $q$-minor is nonzero. Rank cannot exceed $q$. Invertible column combinations preserve this conclusion for the original columns.
+\end{proof}
+
+\begin{lemma}[A single deterministic seed for the residual]\label{lem:seed}
+Let $D=\max_{j,i}d_{j,i}$, $\ell=\max_j\ell_j$, and set
+\begin{equation}\label{eq:seed}
+ U_0=2+D+J+\sum_{x\,\mathrm{an\ input\ entry}}x^2,\qquad
+ T_k=U_0^{\,k(k+2\ell+3)+1}.
+\end{equation}
+For $1\le k\le\min(m,p)$, both $H_{k,m}(T_k)E$ and $EH_{k,p}(T_k)^T$ have rank $\min(k,\rk E)$. Constructing the seed and the two sketch matrices costs $O(N_{\rm in}+k(m+p)+\log(2+k))$ arithmetic operations, with $U_0$ reusable. Here $N_{\rm in}=mp+\sum_{j,i}d_{j,i-1}d_{j,i}$.
+\end{lemma}
+\begin{proof}
+Every input entry has absolute value at most $U_0$. A chain entry is bounded by $D^{\ell_j-1}U_0^{\ell_j}\le U_0^{2\ell-1}$; summing $J$ terms and subtracting $C$ gives $|E_{uv}|\le U_0^{2\ell+1}$. An entry polynomial in the left or right sketch has coefficient $\ell^1$-norm at most $D^{k+1}U_0^{2\ell+1}\le U_0^{k+2\ell+2}$. Every determinant of size $b\le k$ therefore has coefficient norm at most $b!U_0^{b(k+2\ell+2)}\le U_0^{k(k+2\ell+3)}$ since $b!\le D^b\le U_0^b$. These polynomials have integer coefficients. If a nonzero integer polynomial $f$ has $\|f\|_1<T_k$, its leading term at $T_k$ has absolute value at least $T_k^{\deg f}$, whereas all smaller terms together have absolute value at most $\|f\|_1T_k^{\deg f-1}<T_k^{\deg f}$; constants are immediate. Thus no nonzero minor certified by Lemma~\ref{lem:Wronskian} is lost. The upper bound on rank is immediate. The input sum is linear work; repeated squaring forms $T_k$ with logarithmically many operations; successive powers form the first derivative row and the recurrence $H_{i,j}=(j-i+1)H_{i-1,j}/T_k$ forms the rest. Transposition gives the right sketch.
+\end{proof}
+
+The seed bound is deliberately conservative; its important feature is that it is computable from the supplied factors and $C$, without forming $E$. This extends the source's height specialization to independent dense correction and sums of products. It also shows why this technique is limited to integer (or suitably encoded rational) inputs. Over arbitrary real inputs a nonzero leading coefficient need not have absolute value at least one.
+
+\begin{lemma}[Fast sketching of a dense correction matrix]\label{lem:shift}
+For any explicitly stored $m\times p$ rational matrix $C$, both $H_{k,m}(T)C$ and $CH_{k,p}(T)^T$ can be computed in $O_\eps(mp\max(m,p)^\eps)$ operations, for arbitrary $T\in\Q$, using Lemma~\ref{lem:poly}. This includes constructing needed factorials and powers. The result holds over any characteristic-zero field.
+\end{lemma}
+\begin{proof}
+For one column with coefficients $c_0,\ldots,c_{m-1}$, define $f_j=j!c_j$ and $g_s=T^s/s!$. Then
+\[
+ (H_{k,m}(T)c)_i=\sum_{j=i}^{m-1}f_jg_{j-i}
+ = [X^{m-1-i}]\left(\sum_{j=0}^{m-1}f_jX^{m-1-j}\right)
+                      \left(\sum_{s=0}^{m-1}g_sX^s\right).
+\]
+The second polynomial is shared across columns; factorials and powers take linear work. One convolution per column gives $O_\eps(pm^{1+\eps})$ arithmetic cost; the transpose gives the other sketch. The factorial divisions are by fixed nonzero field elements. Since the matrix is already explicit, this is input-linear in the exponent sense.
+\end{proof}
+
+This last lemma is the crucial refinement: treating $C$ as just another generic matrix factor would add a cost of exponent $\W(a,c,\rho)$ even to the compressed output. The structured transform removes that closing-edge cost until dense reconstruction is actually requested.
+
+\section{Upper bounds, including arbitrary cancellations}
+\subsection{Common rank range: compressed output}
+Choose a sketch height $k$ by doubling from one, capped at $\min(m,p)$, or at a supplied $K$ if desired. For each $k$, compute the left sketch
+\begin{equation}\label{eq:left}
+ L_k=\sum_j\bigl((H_{k,m}(T_k)A_{j,1})A_{j,2}\cdots A_{j,\ell_j}\bigr)-H_{k,m}(T_k)C.
+\end{equation}
+Evaluate products left-to-right with a thin left factor, and use Lemma~\ref{lem:shift} for $C$. Find the rank of $L_k$ by Lemma~\ref{lem:elim}. If it is below $k$, the exact rank $q$ is known by Lemma~\ref{lem:seed}. At the cap the rank is also conclusive (at $K$ this uses the promise). Otherwise double. The final $k$ is at most $2\max(1,q)$. If $q=0$, return empty factors or a zero array.
+
+With the final $k$, compute $R_k=EH_{k,p}(T_k)^T$ similarly, from right to left, using the same seed. The left sketch is injective on the column space of $E$, and the transposed right sketch is injective on the row space, since both sketches have rank $q$. Select a column basis $J_0$ of $L_k$ and a column basis $I$ of $R_k^T$ via Lemma~\ref{lem:elim}. These are actual column and row bases of $E$. Compute
+\begin{align*}
+ U&=\sum_j A_{j,1}\cdots A_{j,\ell_j}[:,J_0]-C[:,J_0],\\
+ V&=\sum_j A_{j,1}[I,:]\cdots A_{j,\ell_j}-C[I,:],
+\end{align*}
+by thin passes, with the restriction applied only to the last or first factor respectively. If $E=UZ$ in its column basis, then $Z[:,J_0]=I_q$ and $Z$ has full row rank. The row basis condition forces $M=U[I,:]$ to be nonsingular, since $V=MZ$ has rank $q$. Consequently
+\begin{equation}\label{eq:cur}
+ E=UM^{-1}V.
+\end{equation}
+Invert $M$ using Lemma~\ref{lem:elim}, undoing any pivot permutations; return the skeleton. For two factors take $X=UM^{-1},Y=V$ (or $X=U,Y=M^{-1}V$). No part of this reconstruction assumes the individual summands have low rank, share column spaces, or are separately recoverable at the promised rank. All cancellations are retained in the two sketches.
+
+\paragraph{Cost.} Fix $\rho\le\min_j h_j$. Every thin chain pass at $k=O(n^\rho)$ has exponent at most the adjacent-edge maximum in \eqref{eq:F}. The same bound covers extraction of actual rows/columns. The two rectangular rank revelations have exponents $\W(c,\rho,\rho)$ and $\W(a,\rho,\rho)$, dominated by the corresponding adjacent chain edges, since every neighboring dimension exponent is at least $\rho$. Inversion and forming $UM^{-1}$ are also dominated by those bounds. Computing $U_0$, creating sketches, subtracting their values and evaluating the dense-$C$ Taylor shifts are bounded by $F(\rho)$, using the input-size terms in \eqref{eq:F}. The logarithmic number of trials is absorbed in slack. If $k$ exceeds an intermediate dimension by at most a constant factor, the uniform padding convention applies. For the dense array, multiply the factors in \eqref{eq:cur} at exponent $\W(a,c,\rho)$; the zero case costs at most the explicit output size. This proves the upper bounds of Theorem~\ref{thm:factor} and \eqref{eq:factor_dense}.
+
+\subsection{All rank ranges: absorb small structural bottlenecks}\label{sec:all}
+If some chain has $h_j<\rho$, choose an index where its smallest dimension occurs. Compute the product to the left of that index by thin right-to-left passes and the product to its right by thin left-to-right passes. These two factors have inner dimension $d_{\min}$. Multiplying them yields $P_j$ at exponent
+\begin{equation}\label{eq:fan}
+ G_j(h_j)=\max\{\max_i\W(a_{j,i-1},a_{j,i},h_j),\W(a,c,h_j)\}.
+\end{equation}
+If the minimum is at an endpoint, there is only one nontrivial pass. This is an ordinary chain fan and does not depend on the rank of its actual output. Absorb all such $P_j$ into $C'=C-\sum_{h_j<\rho}P_j$. The residual is unchanged. If no chains remain, $E=-C'$ is explicit. Otherwise every remaining chain has $h_j\ge\rho$ and we can apply the common-rank algorithm with $C'$ in place of $C$. Lemma~\ref{lem:seed} may use the original input height, because it bounds $E$ itself, or it may recompute the height for the new representation. The total exponent is precisely bounded above by \eqref{eq:dense}; each absorbed term contributes \eqref{eq:fan} and each remaining term contributes the adjacent-edge terms at $\rho$ and the one closing edge. Reading or writing $C'$ is covered by $a+c$.
+
+For rank adaptivity without knowing $K$, start at $k=1$ as above; before a trial permanently absorb any chain whose actual minimum dimension is less than $k$, using the fan. Keep $C'$ explicitly; the original height suffices for all seeds. If all chains disappear, return $-C'$ at once without a rank computation (dense output). Otherwise use the left sketch and rank test. At every reached trial $k\le2\max(1,q)$, since the preceding trial, if any, had full sketch rank. An absorbed chain has minimum dimension $<k$, hence its fan dimension is at most twice $\min(\max(1,q),d_{\min})$. A surviving chain has every dimension at least $k$; its thin passes use width at most twice that same minimum. These constant-factor comparisons imply the exponent \eqref{eq:dense} evaluated at $\rho=\log_n\max(1,q)$, up to fixed slack. More explicitly, if a surviving chain's dimensional exponent is just below $\rho$, the inequality $k\le d_{\min}$ implies that the trial width is also bounded by its bottleneck; at final reconstruction $q\le k$ ensures any surviving chain has bottleneck at least $q$ in actual dimensions. The rank-revelation and final multiplication costs are then dominated by that surviving chain's adjacent and closing terms, respectively. Ceiling effects are constant factors. An absorbed chain is computed only once and there are at most $O(\log D)$ trials. This proves the upper bound of Theorem~\ref{thm:dense} for all ranks.
+
+\section{Matching lower bounds on the actual promise domain}
+\subsection{Reduction to formal arithmetic circuits}
+\begin{lemma}[Generic integer inputs and scalar trace]\label{lem:generic}
+Suppose a worst-case $S$-operation exact algorithm with equality tests and divisions is correct on an integer-polynomially parametrized family inside its promise domain. Its symbolic generic path yields a rational-function circuit of size $O(S)$ computing the prescribed outputs as identities on a nonempty Zariski-open subset. In particular, if it computes $\tr(UVW)$ for independent integer matrices of shapes $u\times v$, $v\times w$, $w\times u$, there is a division-free circuit for $UV$ of size $O(S)$, with input/output bookkeeping covered whenever $S$ includes the trace inputs.
+\end{lemma}
+\begin{proof}
+Run symbolically, answering equality tests by identity of rational functions. At any finite prefix exclude all zeros of nonzero denominators and nonzero test polynomials. Their product is nonzero and cannot vanish on all integer tuples, by induction on the number of variables. Thus every finite prefix is realized on integer inputs. The symbolic path ends by the worst-case bound and gives a rational circuit correct on a Zariski-dense set of integer points of the open subset; clearing denominators establishes any polynomial output identity. One may intersect with any further nonempty polynomial open condition (such as a full-rank minor). On the fixed path, discrete index choices are constants or determined by that path, not arbitrary scalar-to-address conversions.
+
+For the trace claim, reverse-mode differentiation of a rational circuit uses a constant number of extra arithmetic operations per gate (differentiate addition, multiplication and division and propagate adjoints backward). The derivatives with respect to $W_{ji}$ give $(UV)_{ij}$. Fix the entries of $W$ to generic rational constants, and choose a rational basepoint $(U_*,V_*)$ where all denominators are nonzero. Substitute $U_*+tU,V_*+tV$ and calculate modulo $t^3$. Inverting a series with nonzero constant term uses a constant number of division-free operations with fixed rational coefficients. The $t^2$ coefficient of the output is precisely $UV$. The same truncation removes divisions from a rational circuit for the bilinear product itself. Output bookkeeping is bounded by the number of dependent trace input variables. This is the usual Baur--Strassen derivative and bilinear extraction argument \cite{baur}; it is included to handle adaptive algorithms without assuming that their branch paths are globally polynomial.
+\end{proof}
+
+\paragraph{Reading every input is necessary.} On the input consisting of all-ones factors and $C=\sum_jP_j$, $E=0$. Changing a single entry of $C$ or of any one factor by one changes $E$ to a nonzero rank-one matrix (the latter difference is a product with a rank-one elementary matrix, and all other factors are all-ones). Both inputs satisfy any rank promise $K\ge1$. If the changed entry is not read on the original input, the execution and output cannot distinguish them. Thus $L$ is a lower exponent for all three output problems. This argument includes rank zero on the original input and the promised radius $n^0=1$.
+
+\subsection{Dense and skeleton lower bounds}
+For dense output, fix any term $j$, set all other products to zero by zeroing one of their factors, and put $C=0$. Suppress $j$ in the notation. For any $0<s\le t_j$ let $k=\lfloor n^s\rfloor$. Every dimension is at least $k$. Rectangular identities below mean the identity on the first $k$ coordinates with all other entries zero. All parameterizations below have integer polynomial entries, in fact only independent variables, zeros and ones. In each case the whole residual has rank at most $k\le K$.
+
+\paragraph{First edge.} Let $A_1=U\in\Z^{d_0\times d_1}$ and let $A_2$ be $V\in\Z^{d_1\times k}$ in its first $k$ columns and zero elsewhere; all later factors are rectangular identities. The output is $UV$ in the first $k$ columns, zero elsewhere. A dense output computes this multiplication. An actual-entry skeleton also yields $UV$ on the open set where $UV$ has rank $k$: its column basis necessarily consists of precisely these $k$ columns. Rank $k$ is possible by identity choices of $U,V$. The last edge is symmetric by transposition. The resulting lower exponents are $\W(a_0,a_1,s)$ and $\W(a_{\ell-1},a_\ell,s)$, by Lemma~\ref{lem:generic} and R. In the dense case one need not write the inactive zero padding into the reduced circuit; its values are constants. In the skeleton case reordering the active columns costs no more than their materialization.
+
+\paragraph{Interior edge.} For $1<i<\ell$ use independent $U\in\Z^{d_{i-1}\times d_i}$, $V\in\Z^{d_i\times k}$, $W\in\Z^{k\times d_{i-1}}$. Put $U$ at position $i$, $V$ in the first $k$ columns of $A_{i+1}$, $W$ in the first $k$ rows of $A_{i-1}$, and rectangular identities at every other position. Now the only potentially nonzero block is the leading $k\times k$ block $WUV$. A dense output gives its trace in linear additional work. A skeleton gives the same trace on the open set where $WUV$ has rank $k$, since its columns are exactly the active columns. Lemma~\ref{lem:generic} converts this trace circuit to a circuit for $UV$. Hence the lower exponent for this edge is $\W(a_{i-1},a_i,s)$. Input/output access overhead is covered: the trace depends on all entries of $U,V,W$, and forming it from the active block does not cost more than reading the relevant output or, if necessary, the input-size bound.
+
+\paragraph{Closing edge.} Choose the first factor with $U\in\Z^{m\times k}$ in its first $k$ columns, the last factor with $V\in\Z^{k\times p}$ in its first $k$ rows, and all intervening factors as rectangular identities. This yields an arbitrary product $UV$ of shape $(m,k,p)$. Dense recovery therefore has lower exponent $\W(a,c,s)$. We do not assert this for a compressed output, which can avoid forming $UV$.
+
+For $t_j>0$ take $s=t_j$ (or $s\uparrow t_j$ by continuity); if $t_j=0$, the adjacent and closing exponents are pairwise sums, already forced by the read bound. Taking the maximum over terms and edges gives \eqref{eq:dense}. For skeleton output in the common rank range, take $t_j=\rho$ for every $j$ and omit the closing edge to obtain $F(\rho)$. This proves the matching dense and skeleton lower bounds. These are reductions on the rank-constrained inputs themselves, rather than lower bounds for a linear syndrome on unrestricted matrices.
+
+\subsection{Lower bound for arbitrary minimal factorizations}\label{sec:factlower}
+The output factors need not contain any actual entries of $E$. We show they still have exponent at least $F(\rho)$ in the common rank range. The input-size argument covers $\rho=0$. Suppose $\rho>0$ and choose $0<s<\rho$, arbitrarily close to $\rho$. The padded families above have rank at most $k=\lfloor n^s\rfloor$. For a minimal factorization the returned width is at most $k$ (pad with zeros to $k$ if needed). In the first-edge family, recover its first $k$ columns by multiplying the output factor $X$ with the first $k$ columns of $Y$, in exponent $\W(a_0,s,s)$. Since $a_1\ge\rho>s$ and $a_0\ge\rho$, strict monotonicity from Section 2 gives
+\[
+ \W(a_0,s,s)<\W(a_0,a_1,s).
+\]
+The same holds for the last edge by transposition. In an interior-edge family, recover only the leading $k\times k$ block of $XY$, using exponent $\W(s,s,s)$, strictly less than $\W(a_{i-1},a_i,s)$ because both edge exponents exceed $s$. Then take its trace and use Lemma~\ref{lem:generic}. All postprocessing is strictly cheaper in exponent than the target multiplication; the factor output is explicit, and rank zero or smaller ranks can be padded. The symbolic generic path fixes the rank and output format. If a claimed factorization algorithm had exponent below an adjacent-edge term at $\rho$, continuity would give some $s<\rho$ with the target still strictly larger than that exponent, contradicting R after the foregoing reductions. This proves Theorem~\ref{thm:factor} for minimal factors, including its boundary $\rho=\min_j h_j$.
+
+The minimal-width condition matters in this last proof. An algorithm allowed to return an arbitrary unevaluated product, or redundant factors of width $K$ even when the true rank is much smaller, need not obey the same argument at a boundary. We do not claim the factorization lower bound for that alternate output model.
+
+\section{Quantitative consequences}
+\subsection{Correction of square products}
+For one square product, all adjacent and closing terms are $\W(1,1,\rho)$. Substitution in \eqref{eq:W} gives \eqref{eq:square}. In particular, the earlier local folded-decoder bound \cite{folded} (in a model allowing arbitrary real or complex inputs) restricts to integer inputs as the upper exponent
+\[
+ c_{\rm old}(\rho)=\min\left\{\frac94,\max\left(2+\frac{\rho^2}{4},1+2\rho\right)\right\}.
+\]
+Our integer-model result is strictly smaller than this bound for every fixed $0<\rho<1$. For $\rho\le1/2$, this is immediate. For $1/2<\rho<1$, $E_{\rm sq}(\rho)<9/4$ and
+\[
+ 2+\frac{\rho^2}{4}-E_{\rm sq}(\rho)
+ =\frac{(\rho-1)(\rho^2-3\rho+1)}{4\rho}>0.
+\]
+The earlier decoder and verifier require no integer-height assumptions and remain valuable in their own model. Our lower bound is for correction (or the explicit outputs in the theorem), not for computing the old folded syndrome or for arbitrary Boolean verifiers.
+
+\begin{center}
+\begin{tabular}{@{}rcc@{}}\toprule
+Rank exponent $\rho$ & Earlier correction upper & New exact exponent\\\midrule
+$0$ & $2.000000$ & $2.000000$\\
+$1/4$ & $2.015625$ & $2.000000$\\
+$1/2$ & $2.062500$ & $2.000000$\\
+$3/5$ & $2.200000$ & $2.016667$\\
+$5/8$ & $2.250000$ & $2.025000$\\
+$3/4$ & $2.250000$ & $2.083333$\\
+$9/10$ & $2.250000$ & $2.177778$\\
+$1$ & $2.250000$ & $2.250000$\\\bottomrule
+\end{tabular}
+\end{center}
+The earlier bound guarantees a strict saving over $9/4$ only for $\rho<5/8$; the new bound guarantees it throughout $\rho<1$. At $\rho=3/4$, the exact saving is $1/6$ in the power of $n$. These are asymptotic arithmetic exponents, not performance benchmarks.
+
+\subsection{A sharp separation between compressed and dense correction}
+Take $A\in\Z^{n\times\lceil n^\kappa\rceil}$, $B\in\Z^{\lceil n^\kappa\rceil\times n}$, $C\in\Z^{n\times n}$ and $0\le\rho\le\min(1,\kappa)$. The exact compressed and dense exponents are
+\begin{align}
+ F_\kappa(\rho)&=\max\{2,\W(1,\kappa,\rho)\},\label{eq:rectfact}\\
+ E_\kappa(\rho)&=\max\{F_\kappa(\rho),\W(1,1,\rho)\}.\label{eq:rectdense}
+\end{align}
+For $\kappa\le1$ the dense exponent is $E_{\rm sq}(\rho)$ by monotonicity. For $\kappa\ge1$ the two exponents coincide. In the former range, a quadratic compressed algorithm may coexist with a provably superquadratic dense algorithm. For example at $\kappa=\rho=4/5$, the adjacent term is $1+4/5+(4/5)^2/4=49/25<2$, so the compressed exponent is exactly $2$, while the dense exponent is $1+4/5+5/16=169/80=2.1125$.
+
+\begin{corollary}[Exact maximum compressed/dense gap]\label{cor:gap}
+Among all $\kappa\ge0$ and $0\le\rho\le\min(1,\kappa)$ with square endpoints, the maximum difference $E_\kappa(\rho)-F_\kappa(\rho)$ is
+\begin{equation}\label{eq:gap}
+ \boxed{\frac{17\sqrt2-23}{8}=0.1302038200\ldots,}
+\end{equation}
+attained at $\kappa=\rho=2(\sqrt2-1)$.
+\end{corollary}
+\begin{proof}
+There is no gap for $\kappa\ge1$. For fixed $\rho$ with $\rho\le\kappa\le1$, the dense exponent is independent of $\kappa$ and the compressed exponent is minimized by $\kappa=\rho$, by monotonicity. Hence maximize
+\[
+ g(\rho)=E_{\rm sq}(\rho)-\max\{2,1+\rho+\rho^2/4\}.
+\]
+For $\rho\le1/2$ it is zero. Let $\rho_*=2(\sqrt2-1)$ be the positive solution of $1+\rho+\rho^2/4=2$. On $(1/2,\rho_*]$, $g(\rho)=\rho-1+1/(4\rho)$, strictly increasing. On $[\rho_*,1]$, $g(\rho)=1/(4\rho)-\rho^2/4$, strictly decreasing. Substituting $\rho_*$ gives \eqref{eq:gap}.
+\end{proof}
+
+The entire quadratic compressed region for $0\le\kappa\le1$ is also explicit. If $\kappa\le\rho_*$, every $\rho\le\kappa$ qualifies. For $\rho_*<\kappa\le1$, the condition is
+\begin{equation}\label{eq:threshold}
+ \rho\le\frac{\kappa\left(3-\kappa+\sqrt{8(1-\kappa)}\right)}{(1+\kappa)^2}.
+\end{equation}
+Indeed, on the curved branch $\W(1,\kappa,\rho)\le2$ reduces to $((1+\kappa)\rho-\kappa)^2\le4\kappa(1-\kappa)\rho$. The plus root is \eqref{eq:threshold}; the lower root lies at or below the flat-to-curved threshold $\kappa/(1+\kappa)$, where $\W=1+\kappa\le2$. For $\kappa\ge1$, the input exponent is $1+\kappa$, and the input-linear region is $\rho\le\kappa/(1+\kappa)$ (if $\rho$ is in the common rank range). These are exact thresholds, not just sufficient regions.
+
+For the case $\kappa<\rho\le1$, the general dense law in Theorem~\ref{thm:dense} still applies: the exponent is $\W(1,\kappa,1)$, since the product itself has structural rank at most $n^\kappa$. We make no corresponding exact compressed-output claim outside the common rank range. More generally, for many chains, \eqref{eq:dense} gives a separate structural-rank saturation for each summand. This is different from applying a single global rectangular bound to a padded sum.
+
+\subsection{Integer equality verification does not need a rank promise}
+\begin{proposition}[Unconditional optimal verification]\label{prop:verify}
+In the integer-input exact-rational arithmetic model, equality $\sum_jP_j=C$ can be tested deterministically using $O(N_{\rm in})$ operations without any rank promise. The bound is optimal up to constants for arbitrary independent entries, and even under a rank-at-most-one promise on the residual.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{lem:seed} with $k=1$. The left sketch is the row vector with entries $T_1^i$ times $E$. It vanishes exactly when $E=0$, by the lemma (equivalently each nonzero column gives an integer polynomial that cannot vanish at the chosen seed). Compute it by a row-vector pass through each chain and one row-vector multiplication against $C$. Every pass costs at most a constant times the number of entries of the associated matrix; computing the seed and its powers costs linear input work. Test all entries of the final row vector for zero. The read argument from Section 5 yields the matching lower bound, even on rank-one-promised inputs. No matrix-multiplication exponent premise is needed.
+\end{proof}
+This proposition is not a deterministic near-quadratic verifier in a bounded-bit model. For instance, even with small input entries, $T_1^i$ can have bit length of order $i\log U_0$; treating that as a unit-cost scalar is essential. The older folded-syndrome verifier \cite{verify} works in a different, arbitrary-real/complex setting without the integer leading-coefficient bound.
+
+\section{Other fields, limitations, and checks}
+\paragraph{Bounded-error extension over characteristic zero.} For real or complex inputs, with supplied $K\le\min_{j,i}d_{j,i}$, choose a seed $T$ uniformly from $\{1,\ldots,8KD\}$ and use $k=K$. Lemma~\ref{lem:Wronskian} works in characteristic zero. A nonzero $q$-minor in either sketch is a polynomial of degree at most $q(D-1)\le KD$, so each has failure probability at most $1/8$. With probability at least $3/4$, both sketches have full residual rank and the algorithm in Section 4 returns the correct skeleton, factors or dense output. On inconsistent sketch ranks or a singular selected intersection, abort and return a failure flag; otherwise the same bounded-error statement holds even if a bad seed goes undetected. The structured shifts and all arithmetic costs are identical in the characteristic-zero field. Under R for that field the corresponding common-rank upper exponents follow. This is only a bounded-error upper bound, not a deterministic guarantee or a Las Vegas certification. It does not use the height seed for general reals. The lower-bound statements above are deterministic integer-model statements.
+
+\paragraph{Rational-pair inputs.} If rational entries are supplied as explicit integer numerator/denominator pairs with nonzero denominators, clear denominators separately in each matrix. Let $d_{j,i}'$ be the product of denominators in that matrix and $d_C'$ the corresponding scalar for $C$. Multiply the entire residual by the product of all these scalars. Each scaled chain and the scaled $C$ then have integer factors after distributing a known scalar multiplier into one factor per chain; integer arithmetic and exact divisions in this conversion cost linear input work. The common nonzero scale preserves rank, and the outputs can be rescaled. Thus the same exponent results extend to that input representation. This does not imply a rational-height oracle for arbitrary scalar registers.
+
+\paragraph{Bit length and numerical stability.} For integer inputs of maximum bit length $B$, the seed has bit length $O((k+1)^2(B+\log(2+D)+\log(2+N_{\rm in})))$ for fixed chain lengths, and powers in the derivative sketch can be larger by a factor $D$. Other rational intermediates can also be large. No matching bit-time bound, floating-point stability claim, or finite-field deterministic version follows from this proof. The arithmetic assumptions are stated up front so the strict exponent comparison is not confused with a practical algorithmic speed claim.
+
+\paragraph{Reproducibility.} The accompanying \texttt{check.py} is a small-case exact-rational implementation of the rank-adaptive method, including the input-height seed, the convolution identity for the dense correction, actual skeleton recovery, cancellation in multiple chains, and absorption of narrow bottlenecks. It uses schoolbook multiplication and convolution for testing rather than the fast asymptotic primitives. It compares with direct products and independent rank computation, verifies the lower-bound embeddings, and checks the exponent formulas. The output log is \texttt{check-results.json}; the table of exponent comparisons is \texttt{exponents.csv}. These are sanity checks, not a proof of R, a Lean kernel check, or an asymptotic benchmark.
+
+\paragraph{Source and novelty status.} We inspected the main theorem index and aggregate statements, the \texttt{web} index including OpenAI family 379, the exact Lean declaration linked there, and the local low-rank-product and folded-correction manuscripts. The web complexity catalog also lists other matrix and tensor complexity results. A targeted public literature search was used to distinguish this rank-promise task from output-sparse multiplication and average-case error correction, which address other promises \cite{outputSparse,hirahara}. The exact result here is a candidate new extension relative to the inspected catalog; absolute publication priority and peer review have not been established. In particular, the Wronskian method and skinny rank elimination are source methods, not claimed as discoveries here. The sharp combined dense/skeleton law, efficient treatment of the independent dense correction, promise-preserving lower bounds, and the explicit compressed/dense separation are the contributions of this note.
+
+\section{Further research questions}
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item Can the deterministic height seed be replaced by small-bit sketches without losing the arithmetic exponent? In particular, can the square $\rho=1/2$ threshold be preserved in a realistic bit model?
+\item Is the folded-decoder complexity over arbitrary real and complex inputs reducible to the same sharp exponent by a deterministic algorithm that does not use integer heights? The randomized upper bound here does not settle this.
+\item Determine the exact compressed-output exponent when the promised residual rank exceeds one or more chain bottlenecks. The dense law already handles this regime, but the cheap sketch of $C$ alone does not settle rank-revealing factorization there.
+\item Can the structured-sketch method be extended to matrix polynomials with shared factors, or rational matrix expressions, without assuming independence of the adjacent edges? In the presence of shared inputs the edge-isolation lower bound needs replacement.
+\item What can be established for growing chain length, for finite fields of fixed cardinality, or for numerical low rank with controlled approximation? These require different specialization or stability arguments.
+\end{enumerate}
+
+\begin{thebibliography}{10}
+\bibitem{index} ProveIt, \emph{Research theorem collection}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{main index and package collection}, inspected 3 Dec. 2026. The \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web subdirectory} includes vendor snapshots and complexity catalogs.
+\bibitem{web} ProveIt web catalog, \emph{OpenAI 379: Euclidean tensor geometry and its applications to complexity and combinatorics}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{catalog entry}, snapshot 1 Dec. 2026. Lean index blob \texttt{c2802f8ff071abfd34153f02e615880af1e6e360}.
+\bibitem{lean} OpenAI, \emph{ExactExponent.lean}, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{pinned source}, theorem \texttt{OAI.LinearAlgebra.SpectralBooks.}\allowbreak\texttt{rectangular\_exponent}; blob \texttt{c0a1bc6519c86e87e9672b3cdf7b8e766acd3a37}. This is premise R.
+\bibitem{rect} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/RESULTS.md#asymptotic_sum_formula}{aggregate statement and linked package}; imported rectangular input and explicit curved formula.
+\bibitem{square} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 Nov. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{catalog statement 379.6}. Blob \texttt{03bd503e376165221cec01f6d41f6672a0232268}.
+\bibitem{lowrank} ProveIt, \emph{The Exact Complexity of Low-Rank Matrix Products}, 2 Dec. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/low_rank_product_research/paper.tex}{paper.tex}. Blob \texttt{28f73b191375b02a4053d3173ac3993efda5d6e6}. Source of the Wronskian, height specialization and skinny elimination method.
+\bibitem{folded} ProveIt, \emph{From low-rank matrix-product verification to exact error correction}, 2 Dec. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/folded_rank_correction/paper.tex}{paper.tex}. Blob \texttt{cc16c20e1ec4d5b620bededff93ba00e62d069cf}. Earlier folded-decoder exponent and open correction lower-bound question.
+\bibitem{verify} ProveIt, \emph{Deterministic matrix-product verification with low-rank errors}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/RESULTS.md#rank_error_verification}{aggregate statement}, 2 Dec. 2026. Its unrestricted syndrome exponent is not a lower bound for all Boolean verifiers.
+\bibitem{baur} W. Baur and V. Strassen, The complexity of partial derivatives, \emph{Theoretical Computer Science} 22 (1983), 317--330.
+\bibitem{outputSparse} \emph{Output-Sparse Matrix Multiplication Using Compressed Sensing}, APPROX/RANDOM 2026, \href{https://drops.dagstuhl.de/storage/00lipics/lipics-vol392-approx-random2026/html/LIPIcs.APPROX-RANDOM.2026.40/LIPIcs.APPROX-RANDOM.2026.40.html}{Theorem 14 and surrounding discussion}. Output sparsity is not the rank promise of this note.
+\bibitem{hirahara} S. Hirahara and N. Shimizu, \emph{Error-Correction of Matrix Multiplication Algorithms}, ECCC TR25-031 (2025), \href{https://eccc.weizmann.ac.il/report/2025/031/}{abstract}. Average-case to worst-case reductions, rather than correction of an explicit low-rank residual.
+\end{thebibliography}
+\end{document}

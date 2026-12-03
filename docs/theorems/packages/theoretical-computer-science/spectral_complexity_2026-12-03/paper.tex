@@ -1,0 +1,363 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{microtype,xcolor,hyperref,fancyhdr,enumitem}
+\definecolor{ink}{HTML}{19344A}
+\definecolor{accent}{HTML}{006D77}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdftitle={Exact spectral statistics on every bounded-degree expander},pdfauthor={AI-assisted research derivation}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink} SPECTRAL STATISTICS ON EXPANDERS}\fancyhead[R]{\small 3 December 2026}\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\rank}{\operatorname{R}}\newcommand{\brank}{\underline{\operatorname{R}}_{\C}}
+\newcommand{\MM}{\mathsf M}\newcommand{\ones}{\mathbf 1}\newcommand{\eps}{\varepsilon}
+\newcommand{\diag}{\operatorname{diag}}\newcommand{\norm}[1]{\lVert #1\rVert}
+\title{\color{ink}\bfseries Exact spectral statistics on every bounded-degree expander\\[0.5em]
+\large Graph-minor contraction of analytic differentials, thermal entropy hardness, and near-linear deterministic approximation}
+\author{AI-assisted research derivation from the ProveIt theorem collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the finite-size matrix-multiplication border-rank bound in OpenAI family 379.6, as catalogued in ProveIt. We prove that the exact heat trace, Gibbs entropy, every fixed positive-order quantum R\'enyi entropy, thermal heat capacity and the entropy of a trace-normalized positive definite matrix each require $\Omega(N^{9/8})$ bounded-arity $C^3$ scalar operations on every bounded-degree expander topology. The $N\times N$ matrices have only $O(N)$ nonzeros, independently variable positive edge weights and condition numbers arbitrarily close to one. The lower bound holds even on any nonempty open subregion, with affine operations free. A new analytic contraction lemma shows that divided differences with at least one diverging eigenvalue disappear when the relevant scalar derivative decays at infinity. A mass-weighted zero-sum embedding then suppresses all normalization terms in the mixed third differential of entropy, exposing a matrix-multiplication tensor on the minor. More generally we obtain a structural direct-sum border-rank bound for analytic trace statistics. In contrast, on all bounded-degree topologies with bounded thermal spectral width, the heat trace and all the specified thermal statistics admit deterministic $N^{1+o(1)}$ arithmetic approximation to absolute error $N^{-b}$ for every fixed $b>0$. This is an exact-versus-approximate separation, not a matching exact upper bound or a bit-complexity claim. The upstream border-rank result is assumed, not independently verified.
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\newpage
+
+\section{Main results and model}
+Let $G=(V,E)$ be a fixed finite simple graph, $N=|V|$, with independently variable conductances $c_e>0$. Orient each edge arbitrarily, set $b_e=e_u-e_v$ for $e=uv$, and define
+\begin{equation}\label{eq:matrix}
+ L(c)=\sum_{e\in E}c_e b_e b_e^T,\qquad A(c)=aI_N+\eta L(c),\qquad a,\eta>0.
+\end{equation}
+The graph, the positive scalars and all parameters below are fixed structural data at each dimension; the edge weights are the inputs. For maximum degree $\Delta$ and $c\in(1,2)^E$,
+\begin{equation}\label{eq:condition}
+ aI\preceq A(c)\preceq(a+4\eta\Delta)I.
+\end{equation}
+Indeed $x^TL(c)x\le2\sum_v\sum_{e\ni v}c_e x_v^2\le4\Delta\norm{x}_2^2$. There are at most $\Delta+1$ nonzeros per row. Given any $\delta>0$, choose $a=1,\eta=\delta/(4\Delta)$ to obtain $I\preceq A\preceq(1+\delta)I$; $\delta$ may depend on $N$ and tend to zero arbitrarily quickly.
+
+For inverse temperature $\beta>0$, let
+\begin{align*}
+ Z_\beta(A)&=\tr e^{-\beta A},& \rho_\beta(A)&=e^{-\beta A}/Z_\beta(A),\\
+ S_\beta(A)&=-\tr(\rho_\beta\log\rho_\beta),&
+ S_{\beta,\alpha}(A)&=\frac{\log\tr(\rho_\beta^\alpha)}{1-\alpha}\quad(\alpha>0,\ \alpha\ne1),\\
+ C_\beta(A)&=\beta^2\bigl[\tr(A^2\rho_\beta)-(\tr(A\rho_\beta))^2\bigr],&
+ S_{\rm norm}(A)&=-\tr\left(\frac A{\tr A}\log\frac A{\tr A}\right).
+\end{align*}
+All logarithms are natural. The scalar $Z_\beta$ is a heat trace or partition function; $-\beta^{-1}\log Z_\beta$ is a free energy. The last entropy concerns a different density matrix, not a Gibbs state.
+
+\begin{definition}[Exact computation]
+Fix an arity bound $h\ge2$. A program is a finite computation tree with comparisons (sign or equality of differences of continuous registers), arbitrary real constants and affine operations free, and scalar non-affine primitives of at most $h$ arguments, each $C^3$ on an open domain containing its executed arguments. Its nonlinear cost $s$ is the maximum number of non-affine primitive calls on any execution in the promised set. Programs may be nonuniform and use different primitives at different dimensions. All operations are scalar; an entire matrix exponential or eigensolver is not a primitive. Correctness means exact equality throughout a nonempty open set of inputs. Ordinary arithmetic, regular logarithms, exponentials and square roots are allowed; arbitrary discontinuous bit operations are not.
+\end{definition}
+
+\begin{theorem}[Universal expander obstruction]\label{thm:main}
+Assume Input~\ref{in:mm} below. Fix $\Delta\ge3$, $\gamma>0$, and $h$. Suppose that $G$ has maximum degree at most $\Delta$ and edge expansion
+\[
+ |E(U,V\setminus U)|\ge\gamma|U|\qquad(0<|U|\le N/2).
+\]
+For all sufficiently large $N$, a permitted exact program for any one of
+\begin{equation}\label{eq:targets}
+ Z_\beta,\quad \log Z_\beta,\quad S_\beta,\quad S_{\beta,\alpha},\quad C_\beta,\quad S_{\rm norm}
+\end{equation}
+as a function of $c$ on any nonempty open subset of $(1,2)^E$ satisfies
+\[
+ \boxed{s+2\ge c_{\Delta,\gamma,h}\,N^{9/8}.}
+\]
+Here $a,\eta,\beta>0$ and $\alpha>0$, $\alpha\ne1$, may be arbitrary known constants at each dimension. The lower-bound constant does not deteriorate as these parameters vary. Free energy and the normalized heat trace have the same bound by affine rescaling. In particular the result holds under the conditioning promise in \eqref{eq:condition} for every $\delta>0$.
+\end{theorem}
+
+\begin{theorem}[Near-linear absolute approximation]\label{thm:approx}
+Fix $\Delta$, a constant $W>0$, $b>0$, and a fixed $\alpha>0$, $\alpha\ne1$. On any graph of maximum degree at most $\Delta$, with $c\in(1,2)^E$, assume $4\beta\eta\Delta\le W$ and $a>0$. There is a deterministic scalar-arithmetic algorithm that approximates each of $Z_\beta,\log Z_\beta,S_\beta,S_{\beta,\alpha},C_\beta$ to absolute error at most $N^{-b}$ in
+\[
+ N\exp\!\left(O_{\Delta,W,b,\alpha}\left(\frac{\log N}{\log\log N}\right)\right)=N^{1+o(1)}
+\]
+operations, allowing a constant number of scalar logarithm/exponential calls. The approximations to the required traces are polynomials evaluated using sparse walks. No stochastic trace estimation is used. The entropy $S_{\rm norm}$ admits the same approximation complexity if $a=1$ and $4\eta\Delta\le 1/\log N$ for all sufficiently large $N$.
+\end{theorem}
+
+The lower bound in Theorem~\ref{thm:main} is a function-computation result with $\Theta(N)$ input coordinates on these graphs, not an assertion about the cost of computing a particular matrix whose answer could be hard-coded. The approximation theorem is stronger than fixed accuracy in the entropy per vertex: it gives inverse-polynomial absolute accuracy of the scalar itself, even of the unnormalized heat trace. It remains unconditional if the upstream matrix-multiplication claim is false.
+
+\subsection{Accepted input and the relation to the catalog}
+\newtheorem{inputassumption}{Input}
+\begin{inputassumption}[OpenAI family 379.6]\label{in:mm}
+For every $m\ge2$, the geometric border rank over $\C$ of the square matrix-multiplication tensor is at least $m^{9/4}$. In the notation used here,
+\[
+ \MM_{p,q,r}(X,Y,Z)=\sum_{i=1}^p\sum_{j=1}^q\sum_{k=1}^r X_{ij}Y_{jk}Z_{ik}.
+\]
+The catalog also states that $\brank(\MM_{p,q,r})\ge\max\{pq,qr,rp,(pqr)^{3/4}\}$.
+\end{inputassumption}
+This is precisely Corollaries \texttt{cor:tight} and \texttt{cor:rectangular} in the manuscript linked by \cite{webmm}. We use the lower bounds only. We do not claim to validate the source's proof or its formalization. In particular the numerical exponent is conditional on this accepted catalog assertion.
+
+The local package \cite{expander} establishes graph-minor lower bounds for the Gaussian log normalizer, using a third-differential argument and rational continuation; \cite{sparse} gives the related explicit sparse determinant result. The rational trace invariant classification \cite{invariants} concerns fixed rational expressions in traces of words. Our extension addresses genuinely non-rational spectral functions and the nonlinear normalization in quantum entropies, and adds a high-accuracy deterministic approximation result. The essential new ingredient is contraction of analytic spectral differentials via divided differences, followed by a weighted traceless embedding. The proof of the new transfer is given below, including the circuit lemma for completeness. This is a proposed research contribution relative to the inspected sources, not a certified priority claim.
+
+\section{Rank constraints from exact smooth programs}
+For a trilinear form, tensor rank is the minimum number of terms $u(X)v(Y)w(Z)$ in a decomposition into products of linear forms. Geometric border rank over $\C$ is the minimum $r$ for membership in the Zariski closure $\mathcal V_r$ of tensors of complex rank at most $r$. This closure is Euclidean closed because it is defined by polynomial equations.
+
+\begin{lemma}[Third differential bound]\label{lem:jet}
+Suppose a permitted straight-line program of nonlinear cost $s$ computes a scalar $F$ on a neighborhood of a point $c$. For any three fixed linear direction maps $H_X,H_Y,H_Z$,
+\[
+ \rank_{\R}\bigl(D^3F(c)[H_X(X),H_Y(Y),H_Z(Z)]\bigr)\le K_hs,
+ \qquad K_h=(1+2h)\max(h,2)^2.
+\]
+\end{lemma}
+\begin{proof}
+After collecting affine gates, each nonlinear gate is a function $g(u_1,\ldots,u_d)$, $d\le h$, where each argument is affine in the original inputs and previous nonlinear registers. At a fixed point a $C^2$ vector-valued computation of cost $S$ and arity at most $b$ has mixed second derivative rank at most $b^2S$. To see this, propagate a common list of products of an $X$-linear form and a $Y$-linear form. At a nonlinear gate the chain rule is
+\[
+ D_XD_Yg(u)=\sum_i g_i(u)D_XD_Yu_i+\sum_{i,j}g_{ij}(u)D_Xu_iD_Yu_j.
+\]
+The first sum uses the existing list; the second adds at most $b^2$ products. All coefficients evaluated at the base point are real constants. Each output is a linear combination of the same list, so pairing each list entry with its vector of coefficients gives a tensor decomposition. Affine gates add no products.
+
+Now compute the gradient of the original scalar by reverse differentiation. The forward gates are reused. At a gate $z=g(u)$ with scalar adjoint $\bar z$, evaluate the $d$ partial derivatives $g_i(u)$ and form $\bar z g_i(u)$, costing at most $2h$ gates per original nonlinear gate. These derivative functions are $C^2$ on the relevant domains and have arity at most $h$; products have arity two. Propagating adjoints through affine forms and summing is free. Thus the gradient has a $C^2$ realization with at most $(1+2h)s$ nonlinear gates of arity at most $\max(h,2)$. Apply the vector-valued second-derivative bound and pair the output with $H_Z(Z)$. This yields the third differential and the displayed constant. The auxiliary derivative primitives need not be available to the original program: they only certify the algebraic rank bound.
+\end{proof}
+
+\begin{lemma}[Analytic continuation of a border-rank bound]\label{lem:continue}
+Let $D\subset\R^M$ be connected and open, and let $B:D\to U\otimes V\otimes W$ be a real-analytic tensor-valued map between finite-dimensional spaces. If $\brank B(c)\le r$ on a nonempty open subset of $D$, the same bound holds throughout $D$ and at all finite coefficientwise limits along sequences in $D$.
+\end{lemma}
+\begin{proof}
+For each complex polynomial $P$ vanishing on $\mathcal V_r$, the real and imaginary parts of $P(B(c))$ are real analytic. Both vanish on the open subset. By the real-analytic identity theorem both vanish on connected $D$. The defining polynomials characterize $\mathcal V_r$, which is Euclidean closed, proving the limit assertion.
+\end{proof}
+
+A finite computation tree correct on a nonempty open set has a fixed root-to-leaf execution on some nonempty open subset: inductively, a continuous comparison difference either vanishes throughout the current open set or has a strict sign on a smaller open set. The executed primitive domains are open, so they can also be maintained. Combining this observation with Lemmas~\ref{lem:jet} and \ref{lem:continue} shows that for any real-analytic target on the positive orthant, the restricted third differential has complex border rank at most $K_hs$ at all positive weights, including finite limits at nonnegative weights with positive definite $A$. The continuation is of polynomial equations on the target's differential, never of the program. This distinction is essential for arbitrary $C^3$ primitives and comparisons.
+
+\section{Contraction of analytic spectral differentials}
+\subsection{A divided-difference identity}
+If $f:(0,\infty)\to\R$ is real analytic, $F_f(A)=\tr f(A)$ is real analytic on the cone of real symmetric positive definite matrices. Locally this follows by extending $f$ holomorphically to a complex neighborhood of the finite spectrum and applying the holomorphic functional calculus (or its resolvent integral around the spectrum). This also works at repeated eigenvalues. We need the following explicit derivative formula.
+
+\begin{lemma}[Trace derivatives]\label{lem:divided}
+In an orthonormal eigenbasis of $A$, with eigenvalues $\lambda_i>0$, for symmetric directions $H_1,\dots,H_r$, $1\le r\le3$,
+\begin{align}
+ D^r F_f(A)[H_1,\ldots,H_r]
+ =\sum_{\sigma}\sum_{i_1,\ldots,i_r}
+ f'[\lambda_{i_1},\ldots,\lambda_{i_r}]
+ (H_1)_{i_1 i_2}(H_{\sigma(2)})_{i_2 i_3}\cdots(H_{\sigma(r)})_{i_r i_1},\label{eq:dd}
+\end{align}
+where $\sigma$ runs over the permutations of $2,\ldots,r$. For $r=1$ interpret the product as $(H_1)_{i_1i_1}$. Repeated arguments in the divided difference have their continuous (Hermite) interpretation. Moreover
+\begin{equation}\label{eq:hg}
+ f'[x_1,\ldots,x_r]=\int_{\Delta_{r-1}} f^{(r)}\!\left(\sum_{i=1}^r t_i x_i\right)dt,
+\end{equation}
+where $t_i\ge0$, $\sum_i t_i=1$, and $dt$ is ordinary coordinate measure in $t_1,\ldots,t_{r-1}$ (volume $1/(r-1)!$); for $r=1$ it is evaluation at $t_1=1$.
+\end{lemma}
+\begin{proof}
+For an analytic $g$, the resolvent formula for $g(A)$ and differentiation of $(zI-A)^{-1}$ give a sum over all permutations of the inserted directions. In an eigenbasis, the scalar contour integral of $g(z)/\prod_j(z-\lambda_{i_j})$ is $g[\lambda_{i_1},\ldots,\lambda_{i_j}]$ by residues for distinct nodes, and by continuity for repeated nodes. Differentiating the trace once gives $DF_f(A)[H_1]=\tr(f'(A)H_1)$ (diagonal entries of the first derivative, or the same resolvent formula). Differentiate $r-1$ more times, using $g=f'$ and cycling the trace to start with $H_1$, to obtain \eqref{eq:dd}.
+
+For completeness, \eqref{eq:hg} at $r=2$ is the fundamental theorem of calculus along a line segment. For $r=3$, integrate over $0\le u\le1$, $0\le v\le1-u$ the function $f'''(ux_1+vx_2+(1-u-v)x_3)$. Multiplying by $x_2-x_3$ and integrating in $v$ gives
+\[
+ \int_0^1\!\left(f''(ux_1+(1-u)x_2)-f''(ux_1+(1-u)x_3)\right)du
+ = f'[x_1,x_2]-f'[x_1,x_3].
+\]
+The divided-difference recursion and continuity give the claimed formula for all nodes.
+\end{proof}
+
+\subsection{The analytic contraction lemma}
+Let $B\succeq0$ be any fixed real symmetric matrix. Let $P$ have orthonormal columns spanning $\ker B$ of dimension $d>0$; write $\widehat H=P^THP$ for the compression of a direction to the kernel. Consider $A_t=aI+tB$ for $t\to\infty$. The low eigenvalues of $A_t$ all equal $a$, and every other eigenvalue tends to $+\infty$.
+
+\begin{lemma}[Decoupling of spectral jets]\label{lem:decouple}
+Fix $r\in\{1,2,3\}$. If $f^{(r)}(x)\to0$ as $x\to+\infty$, then for all fixed symmetric $H_1,\ldots,H_r$,
+\begin{equation}\label{eq:jetlimit}
+ \lim_{t\to\infty}D^r F_f(A_t)[H_1,\ldots,H_r]
+ =D^r F_f(aI_d)[\widehat H_1,\ldots,\widehat H_r].
+\end{equation}
+For $r=0$ the analogous value limit holds if $f(x)\to0$. In particular, the limits in all orders $0,1,2,3$ hold if $f,f',f'',f'''$ tend to zero.
+\end{lemma}
+\begin{proof}
+Choose one fixed eigenbasis of $B$. In \eqref{eq:dd} terms involving only kernel indices agree exactly with the derivative on $aI_d$. In a term with at least one high index, the corresponding node $\lambda_{i_j}(t)$ tends to infinity. For almost every point of the integration simplex in \eqref{eq:hg}, its weight $t_j$ is positive, so the argument of $f^{(r)}$ tends to infinity. The integrand is bounded on $[a,\infty)$ since the derivative is continuous and tends to zero. Dominated convergence shows that this divided difference tends to zero. There are finitely many terms and the direction entries are fixed. This proves the result including repeated eigenvalues. For $r=0$ simply sum $f$ on the low and high eigenvalues.
+\end{proof}
+
+This argument treats functions such as $x\log x$ directly at order three, even though the function and its lower derivatives can diverge. For normalized thermal functions all needed derivatives decay, allowing the contraction of their entire third jets. There is no exchange between the large-matrix limit and $t\to\infty$: for each fixed finite graph we first take the latter limit.
+
+\section{The minor-packing transfer}
+A model of a $K_{p,q,r}$ minor comprises disjoint connected nonempty branch sets $A_i,B_j,C_k$ with a crossing edge between every pair of sets in different classes. Other edges and unused vertices are allowed. Select a spanning tree in each branch set and a representative crossing edge per required pair, and make all choices simultaneously for a collection of vertex-disjoint minor models. Let $\mathcal T$ be the forest of selected trees, and define auxiliary conductances by setting tree weights to $t$ and all other weights to zero. Then
+\[
+ A_t=aI+\eta tL_{\mathcal T}.
+\]
+These centers are nonnegative, so $A_t\succ0$. They are limits of points in the positive orthant. Let $P$ consist of the normalized indicator vectors of the branch sets and the singleton unused vertices. Its columns are orthonormal and span $\ker L_{\mathcal T}$. The compressed dimension $d$ is the number of branch sets plus unused vertices; it does not depend on $t$.
+
+For crossing edges $AB$, write $X=(X_{ij})$ for their variable direction weights, and put $E_X=\eta\sum X_{ij}b_{ij}b_{ij}^T$. Let $D_A=\diag(|A_i|)$ and likewise $D_B,D_C$. The compressed $AB$ off-diagonal block is $-\eta D_A^{-1/2}XD_B^{-1/2}$ and the diagonal blocks consist of the row sums divided by branch sizes and the column sums divided by branch sizes, multiplied by $\eta$. Similar descriptions hold for $Y$ on $BC$ and $Z$ on $AC$.
+
+\begin{theorem}[Pure trace transfer]\label{thm:pure}
+Suppose $f$ is real analytic on $(0,\infty)$, $f'''(x)\to0$ at infinity and $f'''(a)\ne0$. If $G$ contains vertex-disjoint $K_{p_\ell,q_\ell,r_\ell}$ minor models, then every permitted exact program for $\tr f(A(c))$ on a nonempty positive open set satisfies
+\[
+ K_h s\ge \brank\left(\bigoplus_\ell \MM_{p_\ell,q_\ell,r_\ell}\right).
+\]
+This bound is independent of the numerical matrix-multiplication input.
+\end{theorem}
+\begin{proof}
+Use the three direction families supported on the chosen crossing edges. By the rank and continuation lemmas, their mixed third differential has border rank at most $K_hs$ at the auxiliary centers and in the contraction limit. By Lemma~\ref{lem:decouple}, the limit is the third differential at $aI_d$, i.e.
+\[
+ f'''(a)\tr(\widehat E_X\widehat E_Y\widehat E_Z),
+\]
+since all six trace permutations of symmetric matrices coincide by cyclicity and transposition. In an ordered trace for one minor, three diagonal factors cannot meet because no class belongs to all three edge types, one off-diagonal cannot close a walk, and two distinct off-diagonal edge types cannot close a walk. Only the triangle $A_i\to B_j\to C_k\to A_i$ remains. The result is
+\[
+ -\eta^3 f'''(a)\sum_{i,j,k}\frac{X_{ij}Y_{jk}Z_{ik}}{|A_i|\,|B_j|\,|C_k|}.
+\]
+Rescaling each direction entry by the size of its first endpoint class in cyclic order (for $Z_{ik}$ use $|C_k|$) makes this a nonzero scalar multiple of the multiplication tensor. Disjoint models have disjoint compressed supports, so the limits form their direct sum. Border rank is unchanged by invertible linear coordinate changes and nonzero scalar multiplication. This proves the result.
+\end{proof}
+
+Examples include $f(x)=e^{-\beta x}$, $x\log x$, $\log x$, $x^{-u}$ for $u>0$, and $x^v$ for real $v<3$ with $v\notin\{0,1,2\}$. If $f'''(x)$ tends to a finite limit $\ell$ instead, one may subtract $\ell x^3/6$; on bounded-degree graphs its trace costs $O_\Delta(N)$ by sparse walks. If $f'''(a)\ne\ell$, the same expander asymptotic lower bound follows after this linear-cost preprocessing. By contrast the trace of any fixed polynomial has $O_\Delta(N)$ cost; we do not claim a dichotomy for arbitrary analytic functions not satisfying the indicated derivative hypothesis.
+
+\subsection{A weighted traceless embedding for normalization}
+The entropy and heat capacity are not pure traces. Their third derivatives contain terms from scalar normalization. We remove these terms by working inside zero-sum subspaces, losing only one index per class.
+
+\begin{lemma}[Traceless compression]\label{lem:traceless}
+For a $K_{p,q,r}$ model with $p,q,r\ge2$, there are fixed linear direction maps on its crossing-edge weights, with independent variables $U\in\R^{(p-1)\times(q-1)}$, $V\in\R^{(q-1)\times(r-1)}$, $W\in\R^{(p-1)\times(r-1)}$, such that all three compressed directions have trace zero and
+\begin{equation}\label{eq:traceless}
+ \tr(\widehat E_U\widehat E_V\widehat E_W)=-\eta^3\MM_{p-1,q-1,r-1}(U,V,W).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $Q_A$ have orthonormal columns spanning the orthogonal complement of $D_A^{1/2}\ones$ in $\R^p$; define $Q_B,Q_C$ analogously. Choose
+\begin{align*}
+ X&=D_A^{1/2}Q_AUQ_B^TD_B^{1/2},\\
+ Y&=D_B^{1/2}Q_BVQ_C^TD_C^{1/2},\\
+ Z&=D_A^{1/2}Q_AWQ_C^TD_C^{1/2}.
+\end{align*}
+Every row sum and column sum of $X,Y,Z$ vanishes, by the orthogonality defining the $Q$'s. Thus the compressed diagonal blocks vanish. The off-diagonal blocks are $-\eta Q_AUQ_B^T$, $-\eta Q_BVQ_C^T$, and $-\eta Q_AWQ_C^T$, with their transposes. In the ordered trace only the triangle survives, and $Q_A^TQ_A=I$, etc., give $-\eta^3\tr(UVW^T)$. This is \eqref{eq:traceless}. The linear direction maps may have negative coefficients: they are infinitesimal directions at regular positive points, not promised positive weights at a finite displaced input.
+\end{proof}
+
+\begin{theorem}[Analytic composition transfer]\label{thm:composition}
+Let $f_1,\dots,f_k$ be real analytic on $(0,\infty)$ with all derivatives of orders $0,1,2,3$ tending to zero at infinity. Put
+\[
+ F(A)=\Phi(\tr f_1(A),\ldots,\tr f_k(A)),
+\]
+where $\Phi$ is real analytic on an open set containing these trace vectors for every positive definite matrix of order $N$, and also on a neighborhood of $v_d=(d f_1(a),\ldots,d f_k(a))$ for the compressed dimension $d$. Suppose $G$ contains vertex-disjoint $K_{p_\ell,q_\ell,r_\ell}$ minor models with each part at least two. If
+\begin{equation}\label{eq:kappa}
+ \kappa_d=\sum_{j=1}^k \partial_j\Phi(v_d) f_j'''(a)\ne0,
+\end{equation}
+then an exact program for $F(A(c))$ on any nonempty positive open set satisfies
+\begin{equation}\label{eq:compositionrank}
+ K_h s\ge \brank\left(\bigoplus_\ell\MM_{p_\ell-1,q_\ell-1,r_\ell-1}\right).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Use the directions of Lemma~\ref{lem:traceless} for every model. By Lemma~\ref{lem:decouple}, the third jet of each trace along these directions converges to its corresponding jet at $aI_d$. The ordinary chain rule, using the analyticity of $\Phi$ at $v_d$, gives convergence of the third differential of the composition. In the limit, all first derivatives of all constituent traces vanish because each direction has trace zero and $D\tr f_j(aI_d)[H]=f_j'(a)\tr H$. Every third-order composition term involving $D^2\Phi$ or $D^3\Phi$ therefore vanishes. The only remaining term is $\kappa_d\tr(\widehat E_U\widehat E_V\widehat E_W)$. By \eqref{eq:traceless} and disjoint support, this is a nonzero scalar multiple of the direct sum in \eqref{eq:compositionrank}. The rank and analytic-continuation lemmas apply as before, proving the result.
+\end{proof}
+
+\paragraph{Optional direct-sum refinement.} The local package \cite{sumformula} states the exact asymptotic sum formula for rectangular multiplication tensors. If that additional catalog result is accepted, the right sides of Theorems~\ref{thm:pure} and \ref{thm:composition} are at least $\sum_\ell(p_\ell q_\ell r_\ell)^{3/4}$ and $\sum_\ell((p_\ell-1)(q_\ell-1)(r_\ell-1))^{3/4}$, respectively, by evaluating its support formula at the balanced spectral point. Asymptotic rank is bounded above by geometric border rank. The main expander conclusion needs only one square tensor and does not require the sum formula or rank additivity.
+
+\section{Thermal and information-theoretic applications}
+\subsection{Computing the surviving cubic coefficient}
+Write $z_j=\tr(A^j e^{-\beta A})$, $j=0,1,2$, and $z_\alpha=\tr e^{-\alpha\beta A}$. The functions in these traces and their first three derivatives decay at infinity. The thermal scalars are real analytic functions of the traces on the open set with $z_0,z_\alpha>0$; in particular their formulas are valid near the uniform compressed vector. The cubic coefficients in \eqref{eq:kappa} can be read from a scalar expansion at $aI_d$. Let $H$ be symmetric and traceless, put $T_j=\tr H^j$, and expand in $H$ at zero (with $d,\beta$ fixed). We have
+\begin{align*}
+ Z_\beta(aI_d+H)&=e^{-\beta a}\left(d+\frac{\beta^2}{2}T_2-\frac{\beta^3}{6}T_3+O(\norm H^4)\right),\\
+ \log Z_\beta(aI_d+H)&=\log d-\beta a+\frac{\beta^2}{2d}T_2-\frac{\beta^3}{6d}T_3+O(\norm H^4),\\
+ \beta\frac{\tr(He^{-\beta H})}{\tr(e^{-\beta H})}&=-\frac{\beta^2}{d}T_2+\frac{\beta^3}{2d}T_3+O(\norm H^4),\\
+ \beta^2\frac{\tr(H^2e^{-\beta H})}{\tr(e^{-\beta H})}&=\frac{\beta^2}{d}T_2-\frac{\beta^3}{d}T_3+O(\norm H^4).
+\end{align*}
+The constants in the local remainder may depend on dimension; only the cubic term matters. The square of the thermal expectation of $\beta H$ has order at least four. The entropy identities
+\begin{align*}
+ S_\beta&=\log Z_\beta+\beta z_1/z_0,\\
+ S_{\beta,\alpha}&=(\log z_\alpha-\alpha\log Z_\beta)/(1-\alpha),\\
+ C_\beta&=\beta^2(z_2/z_0-(z_1/z_0)^2)
+\end{align*}
+now give all the coefficients. For a general mixed cubic term of the form $b_3\tr H^3$, the mixed derivative is $6b_3\tr(H_1H_2H_3)$; hence the following table gives $\kappa_d=6b_3$ exactly.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statistic & $\kappa_d$ at $aI_d$ on traceless directions\\
+\midrule
+$Z_\beta$ & $-\beta^3 e^{-\beta a}$\\
+$\log Z_\beta$ & $-\beta^3/d$\\
+$S_\beta$ & $2\beta^3/d$\\
+$S_{\beta,\alpha}$ & $\alpha(\alpha+1)\beta^3/d$\\
+$C_\beta$ & $-6\beta^3/d$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular all are nonzero at every positive $\beta$ and every stated $\alpha$, including the order-one entropy separately. Although their magnitudes may be arbitrarily small, border rank is invariant under nonzero scalar multiplication. For the heat trace one can also use the stronger pure-trace theorem with no loss of one index per part.
+
+For $S_{\rm norm}$, use the exact identity
+\[
+ \tr(A\log A)=(\tr A)\bigl(\log\tr A-S_{\rm norm}(A)\bigr).
+\]
+The trace of $A(c)$ is affine in the conductances. Appending one logarithm and one multiplication to an entropy computation recovers the pure trace $\tr f(A)$ for $f(x)=x\log x$. Here $f'''(x)=-x^{-2}$, nonzero at $a$ and tending to zero. Thus Theorem~\ref{thm:pure} applies with cost $s+2$. If the input instead consists of the sparse entries of the density matrix $A/\tr A$, preparing them uses $O_\Delta(N)$ arithmetic operations (one division per entry and affine preprocessing); the same asymptotic lower bound follows for algorithms correct on a relatively open subregion of that family. For $a=1$ and condition bound $1+\delta$, the eigenvalues of the density matrix lie in $[1/(N(1+\delta)),(1+\delta)/N]$, so the obstruction persists arbitrarily close to the maximally mixed state.
+
+\subsection{All expanders, not just specially constructed graphs}
+We use the established graph-theoretic theorem of Krivelevich and Nenadov \cite[Theorem 1.2]{kn}: for every $\xi>0$ there are $c_\xi>0,N_\xi$ such that a graph of order $N\ge N_\xi$ with maximum degree at most $D\ge3$ and edge Cheeger constant at least $\xi D$ contains a complete minor of order at least $c_\xi\sqrt N$. Here the edge Cheeger constant is the minimum of $|E(U,V\setminus U)|/|U|$ over $0<|U|\le N/2$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply that theorem with $D=\Delta$, $\xi=\gamma/\Delta$. Partition the labels of a clique minor into three classes of size $m=\lfloor c_\xi\sqrt N/3\rfloor$, discarding extra branch sets and within-class edges. This gives a $K_{m,m,m}$ model. For the pure traces use Theorem~\ref{thm:pure}; for normalized thermal functions apply Theorem~\ref{thm:composition} with the nonzero coefficients in the table. For sufficiently large $N$, $m-1\ge c'_{\xi}\sqrt N\ge2$. Input~\ref{in:mm} gives
+\[
+ K_h(s+2)\ge (m-1)^{9/4}\ge (c'_{\xi})^{9/4}N^{9/8}.
+\]
+For the normalized positive definite entropy use the preceding two-gate reduction. The claimed conditioning follows from \eqref{eq:condition}. The constants involve only the expansion, degree and arity bounds, not the nonzero scalar factors removed by rank invariance.
+\end{proof}
+
+\begin{corollary}[Rectangular and spectral expansion variants]\label{cor:rect}
+A single $K_{p,q,r}$ minor with $p,q,r\ge2$ forces, for each thermal statistic in \eqref{eq:targets},
+\[
+ K_h(s+2)\ge\max\{(p-1)(q-1),(q-1)(r-1),(r-1)(p-1),[(p-1)(q-1)(r-1)]^{3/4}\}.
+\]
+On $D$-regular graphs whose second-largest adjacency eigenvalue is at most $(1/2-\xi)D$ for fixed $\xi>0$, the lower bound strengthens to $s+2=\Omega_{\xi,h}((ND/\log D)^{9/8})$ for $D\ge3$ and sufficiently large $N$. The spectral promise uses $\eta=\delta/(4D)$ if $a=1$.
+\end{corollary}
+\begin{proof}
+The first assertion follows from Input~\ref{in:mm} and the transfer theorem. For the second, \cite[Corollary 1.3]{kn} guarantees a clique minor of order $\Omega_\xi(\sqrt{ND/\log D})$ (apply it with a slightly smaller positive spectral gap parameter if necessary). Partition into three equal classes and use the same argument as in Theorem~\ref{thm:main}. No bounded-degree approximation cost is asserted for growing $D$.
+\end{proof}
+
+\section{Deterministic approximation at inverse-polynomial error}
+The thermal functions depend on $B=\beta(A-aI)=\beta\eta L(c)$ except for the known scalar factor $e^{-\beta a}$ in the heat trace and its known additive logarithm. Thus $0\preceq B\preceq WI$ by assumption. For $u\in\{1,\alpha\}$ and $j\in\{0,1,2\}$ define
+\[
+ M_{u,j}=\tr(B^j e^{-uB}),\qquad p_K(x)=\sum_{k=0}^K\frac{(-x)^k}{k!}.
+\]
+Only $M_{1,0},M_{1,1},M_{1,2},M_{\alpha,0}$ are needed. Taylor's theorem on $[0,uW]$ yields
+\begin{equation}\label{eq:error}
+ |\tr(B^jp_K(uB))-M_{u,j}|\le N W^j\frac{(uW)^{K+1}}{(K+1)!}.
+\end{equation}
+This follows from the scalar remainder bound $|p_K(x)-e^{-x}|\le x^{K+1}/(K+1)!$ for $x\ge0$ and orthogonal diagonalization. For fixed $W,u,j,b$, take for example
+\[
+ K=\left\lceil \frac{(b+4)\log N}{\log\log N}\right\rceil
+\]
+for sufficiently large $N$ (and enlarge the constant or choose by the explicit bound for smaller $N$). The inequality $k!\ge (k/e)^k$, from the integral estimate of $\log(k!)$, shows that \eqref{eq:error} is $o(N^{-b-1})$. This is a uniform bound over all promised weights. In particular the approximation is for unnormalized traces.
+
+\begin{lemma}[Sparse walks]\label{lem:walk}
+If a real $N\times N$ matrix has at most $D_0\ge2$ nonzeros per row, all diagonal entries of all powers of degree at most $J$ can be accumulated by $O(N D_0^{J+1})$ arithmetic operations. The same bound applies to the traces, with no need to store the full matrix powers.
+\end{lemma}
+\begin{proof}
+For each start vertex $v$, recursively enumerate all walks of lengths $0,1,\ldots,J$ along nonzero entries, including self-loops when present. Maintain the product of their matrix entries and add the product to $(B^k)_{vv}$ if a length-$k$ walk returns to $v$. Each extension costs one multiplication and at most one addition. There are at most $1+D_0+\cdots+D_0^J\le2D_0^J$ walks per start. Their sums are precisely the matrix-power entries by the definition of matrix multiplication. Summing the diagonal, or accumulating any fixed polynomial along the way, gives the desired bound. A fixed support with zeros permitted can be used instead of testing each entry.
+\end{proof}
+
+For $B$ we may take $D_0=\max(2,\Delta+1)$. Evaluate $\tr B^k$ for $0\le k\le K+2$, then form the four trace approximations using the Taylor coefficients. The total cost is $N\exp(O_\Delta(K))$, with an additional $O(K)$ scalar operations to combine traces and construct coefficients (all structural constants may also be supplied).
+
+The reconstruction formulas are
+\begin{align*}
+ Z_\beta&=e^{-\beta a}M_{1,0},& \log Z_\beta&=-\beta a+\log M_{1,0},\\
+ S_\beta&=\log M_{1,0}+M_{1,1}/M_{1,0},&
+ S_{\beta,\alpha}&=\frac{\log M_{\alpha,0}-\alpha\log M_{1,0}}{1-\alpha},\\
+ C_\beta&=M_{1,2}/M_{1,0}-(M_{1,1}/M_{1,0})^2.
+\end{align*}
+All $M_{u,0}\ge N e^{-uW}$ and $|M_{1,j}|\le NW^j$. For sufficiently large $N$, approximated denominators are at least half these lower bounds. The elementary mean value estimate for the logarithm, the identity $x/y-x'/y'=(x-x')/y+x'(y'-y)/(yy')$, and the difference-of-squares identity show that the postprocessing errors are $O_{W,\alpha}(N^{-1})$ times the maximum moment error, except for $Z_\beta$, whose error is at most the corresponding moment error because $a,\beta>0$. All errors are therefore at most $N^{-b}$, after the indicated truncation (or a finite adjustment at small $N$). The algorithm allows scalar log and exp evaluation; the polynomial trace computations themselves are purely rational arithmetic. It is not a bound on bit operations with arbitrary real inputs.
+
+For $S_{\rm norm}$ in its stated shrinking neighborhood, write $A=I+B_0$ with $0\preceq B_0\preceq (\log N)^{-1}I$. The alternating Taylor series for $\log(1+x)$ on $0\le x\le1/\log N$ has remainder after degree $K$ at most $x^{K+1}/(K+1)$. Multiplying by $(1+x)$ and summing eigenvalues shows that $\tr(A\log A)$ can be approximated with absolute error at most $2N(\log N)^{-(K+1)}$. The same $K$ as above suffices. Evaluate the resulting degree-$K+1$ polynomial by Lemma~\ref{lem:walk}. Since $\tr A\ge N$ is computed exactly, $S_{\rm norm}=\log\tr A-\tr(A\log A)/\tr A$ has the required error. This completes the proof of Theorem~\ref{thm:approx}.
+
+\section{Scope, checks and research significance}
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.46\linewidth}>{\raggedright\arraybackslash}p{.43\linewidth}@{}}
+\toprule
+Problem on bounded-degree expanders & Proven complexity statement\\
+\midrule
+Heat trace, Gibbs and fixed positive-order R\'enyi entropies, heat capacity & Exact $\Omega(N^{9/8})$ under Input~\ref{in:mm}; deterministic absolute $N^{-b}$ approximation in $N^{1+o(1)}$ for bounded thermal width\\
+Entropy of trace-normalized SPD matrix & Same exact lower bound; same approximation bound in a $1/\log N$ spectral neighborhood of $I$\\
+Trace of any fixed polynomial & Unconditional $O(N)$ exact arithmetic (bounded degree)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The separation is notable because there are only linearly many independent weights, the output is a single scalar, and the lower bound applies to every expander of the specified quality. It also works on every nonempty open input region, not just special graph weights. Unlike for log determinant, the analytic differential may be transcendental. Lemma~\ref{lem:decouple} makes it possible to use analytic continuation of rank constraints in that setting.
+
+The result is a lower bound for exact programs if such a bounded-arity smooth realization exists; no matching exact algorithm or existence claim for all the transcendental targets is made. In particular it is not a bit-complexity lower bound, a lower bound for numerical approximation, a claim about black-box matrix-valued gates, or a proof that the upstream matrix-multiplication assertion is true. The explicit approximation construction is unconditional and does not depend on expansion. Neither the new proof nor the upstream source has been independently machine-formalized here.
+
+The companion \texttt{verify.py} checks the compressed triangle identity for unequal branch sizes using exact rational arithmetic, the cubic normalization coefficients by symbolic expansions, spectral-jet contraction numerically via a multivariate block-matrix exponential, and the sparse-walk approximation with an exact rational moment test. These checks are reproducible sanity tests of the transfer identities, not substitutes for the proofs above. The source inventory in \texttt{SOURCES.md} records the catalog entries actually inspected.
+
+\begin{thebibliography}{9}
+\bibitem{webmm} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026. ProveIt web entry 379.6, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{catalog statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex#L56-L84}{pinned upstream statement}. Accepted premise.
+\bibitem{expander} ProveIt, \emph{Every Expander Is Hard for Exact Gaussian Normalization}, 2 December 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_complexity_2026-12-02/papers/expander_gaussian_hardness.tex}{source}. Graph-minor and smooth-jet method.
+\bibitem{sparse} ProveIt, \emph{The exact 9/8 exponent for sparse Gaussian determinants}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/sparse_gaussian_9_8/paper.tex}{source}.
+\bibitem{invariants} ProveIt, \emph{The Sharp Complexity Classification of Rational Matrix Invariants}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/trace_invariant_complexity/paper.tex}{source}.
+\bibitem{sumformula} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{package}. Optional strengthening only.
+\bibitem{kn} M. Krivelevich and R. Nenadov, Complete minors in graphs without sparse cuts, \emph{International Mathematics Research Notices} 2021(12), 8996--9015, \href{https://doi.org/10.1093/imrn/rnz086}{doi:10.1093/imrn/rnz086}; \href{https://arxiv.org/abs/1812.01961}{arXiv:1812.01961}. Theorem 1.2 and Corollary 1.3.
+\end{thebibliography}
+\end{document}

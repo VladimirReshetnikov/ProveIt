@@ -1,0 +1,303 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.04in,headheight=15pt]{geometry}
+\usepackage{microtype,booktabs,tabularx,xcolor,fancyhdr,hyperref,enumitem}
+\definecolor{ink}{HTML}{17344A}
+\definecolor{accent}{HTML}{08786E}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdftitle={The exact cost of structured Moore--Penrose inversion}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink} STRUCTURED GENERALIZED INVERSES}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\Cau}{\mathcal C}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\T}{^{\mathsf T}}
+\begin{document}
+{\small\sffamily\bfseries\color{accent} PROVEIT RESEARCH EXTENSION \hfill 3 DECEMBER 2026\par}
+\vspace{0.4em}
+{\LARGE\bfseries\color{ink} The exact cost of structured Moore--Penrose inversion\par}
+\vspace{0.35em}
+{\large A rank-independent deterministic algorithm, sharp output exponents, and a scalar least-squares lower bound\par}
+\vspace{0.6em}\hrule\vspace{0.6em}
+\textbf{Abstract.} A real Cauchy-like matrix $A$ is specified by two disjoint repetition-free node lists $x,y$ and generators $G,H$ of width $r$ satisfying $D_xA-AD_y=GH\T$. We prove that, regardless of the ordinary rank of $A$, a reverse-displacement generator for its Moore--Penrose inverse can be computed deterministically with width at most $3r$ in $\softO((m+n)r^{\omega_0-1})$ operations, for every feasible square matrix multiplication exponent $\omega_0>2$. The same bound holds for $r$ simultaneous minimum-norm least-squares solutions. The key is a structured nullspace construction in which a singular augmented system is made reconstructible by independent block Cauchy changes of coordinates, and only a thin selection of its nullspace basis is expanded. Assuming the ProveIt catalog's exact square and rectangular exponent claims, the optimal exponent for square matrices with $r=n^{\alpha+o(1)}$ is $1+5\alpha/4$ for the compressed inverse, balanced least-squares batches and even one scalar pairing of such a batch. The dense pseudoinverse has exponent $2$ for $\alpha\le1/2$ and $1+\alpha+1/(4\alpha)$ otherwise. These lower bounds persist on matrices of fixed ordinary rank $2\lfloor n/4\rfloor$. We separate the new reductions from the adopted catalog results and the external deterministic nullspace theorem on which the algorithm relies.
+
+\section{Statements and computational model}
+For a list $x$ of $m$ scalars, write $D_x=\diag(x)$ and define
+\[
+ \DD_{x,y}(A)=D_xA-AD_y,\qquad
+ \Cau(x,y)_{ij}=\frac{1}{x_i-y_j}.
+\]
+Throughout, $x$ and $y$ are internally distinct and mutually disjoint. An input generator pair is $G\in\R^{m\times r}$, $H\in\R^{n\times r}$, and
+\begin{equation}\label{eq:representation}
+ A=\Cau(x,y)\circ(GH\T),\qquad \DD_{x,y}(A)=GH\T,
+\end{equation}
+where $\circ$ denotes entrywise multiplication. The width $r$ need not equal the displacement rank, and neither is an ordinary rank bound: already an ordinary square Cauchy matrix has width one and full rank. Assume $1\le r\le\min(m,n)$; larger widths can be compressed or padded. The real Moore--Penrose inverse $B=A^+$ is the unique matrix satisfying
+\[
+ ABA=A,\quad BAB=B,\quad (AB)\T=AB,\quad (BA)\T=BA.
+\]
+For every right-hand side $f$, $Bf$ is the minimum-Euclidean-norm vector among the minimizers of $\|Au-f\|_2$.
+
+We count exact real scalar field operations, zero tests, comparisons, and scalar input/output accesses. Constants may be nonuniform; all algorithms are deterministic in this model. $\softO$ suppresses polylogarithmic factors in the dimensions. A feasible $\omega_0>2$ means an algorithm with $O(t^{\omega_0})$ field operations for $t\times t$ multiplication. Infimal exponents below allow arbitrary positive slack; they do not claim endpoint bounds. Rational data remain rational in the proposed algorithms. We make no numerical-stability, bit-complexity, or uniform machine-time claim.
+
+\begin{theorem}[Rank-independent structured pseudoinversion]\label{thm:algorithm}
+Put $N=m+n$. From \eqref{eq:representation}, for every ordinary rank of $A$ (including zero), the following can be computed deterministically:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item Given $F\in\R^{m\times k}$, $1\le k\le r$, the two matrices $BF$ and $(I_m-AB)F$, in $\softO(Nr^{\omega_0-1})$ operations.
+\item Two matrices $L\in\R^{n\times3r}$ and $R\in\R^{m\times3r}$ with
+\begin{equation}\label{eq:target}
+ D_yB-BD_x=LR\T,\qquad B=\Cau(y,x)\circ(LR\T),
+\end{equation}
+in $\softO(Nr^{\omega_0-1})$ operations. In particular, the output is a lossless compressed representation of $B$ of size $O(Nr)$.
+\end{enumerate}
+The algorithm uses the deterministic Cauchy-like nullspace theorem of Khichane and Neiger \cite{KN}, but does not require generic rank profile, regularization, random preconditioning, or a rank promise.
+\end{theorem}
+
+\begin{theorem}[Sharp square exponent laws]\label{thm:phase}
+Assume the catalogued exact matrix multiplication exponent claims and the catalogued low-displacement-width scalar lower bounds specified in Section~\ref{sec:inputs}. Let $A$ be $n\times n$ with width $r=n^{\alpha+o(1)}$, $0\le\alpha\le1$. For each target below, the infimal worst-case arithmetic exponent is as indicated:
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Target & Optimal exponent\\
+\midrule
+A reverse Sylvester generator of width $O(r)$ for $A^+$ & $C(\alpha)=1+5\alpha/4$\\
+$A^+F$, with $F\in\R^{n\times r}$ & $C(\alpha)$\\
+$\tr(W\T A^+F)$, with $F,W\in\R^{n\times r}$ & $C(\alpha)$\\
+All $n^2$ entries of $A^+$ & $D(\alpha)$ below\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Here
+\begin{equation}\label{eq:dphase}
+ D(\alpha)=\begin{cases}2,&0\le\alpha\le1/2,\\[2pt]
+ 1+\alpha+\dfrac{1}{4\alpha},&1/2<\alpha\le1.
+ \end{cases}
+\end{equation}
+The lower exponents already hold for input matrices of fixed ordinary rank $2\lfloor n/4\rfloor$; for each lower-bound construction its node lists may be fixed rational constants. The upper algorithms cover all allowed node lists and all ranks. The compressed-output lower bound is for actual reverse Sylvester generators of width at most a fixed constant times $r$, not for arbitrary encodings or implicit query oracles.
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$\alpha$ & Generator/batch/scalar & Dense pseudoinverse & Input size exponent\\
+\midrule
+$0$ & $1$ & $2$ & $1$\\
+$1/4$ & $21/16$ & $2$ & $5/4$\\
+$1/2$ & $13/8$ & $2$ & $3/2$\\
+$3/4$ & $31/16$ & $25/12$ & $7/4$\\
+$1$ & $9/4$ & $9/4$ & $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At the square-root width $r\asymp\sqrt n$, producing the entire pseudoinverse is optimal at the output-size exponent two, even when half the singular values are zero. A single scalar of $r$ least-squares solutions nevertheless has strictly greater exponent than its input size (for $\alpha>0$), and a compressed inverse has the same exponent as a balanced batch. These are worst-case exact arithmetic statements, not practical performance predictions.
+
+\section{Inputs and comparison with existing results}\label{sec:inputs}
+We use the following separate mathematical inputs. The catalog claims are adopted as requested, not established in this note.
+
+\textbf{M (catalog: matrix multiplication).} The web catalog's family 379, manuscript 379.6 \cite{M}, gives $\omega=9/4$ over every field. The family 107 and 379 formalization-scope entries, together with the main catalog's \emph{Exact asymptotic sum formula} package \cite{R}, state the exact rectangular exponent $\Omega(a,b,c)$ for multiplication of shapes $n^a\times n^b$ and $n^b\times n^c$. For $x\ge y\ge z>0$ the sorted exponents, it is
+\begin{equation}\label{eq:omega}
+ \Omega(a,b,c)=x+y+\frac{\max\{0,(x+y)z-xy\}^2}{4xyz}.
+\end{equation}
+On coordinate planes the correction is zero. We use this equality over $\R$, in its formal division-free arithmetic sense; the square bound implies that every $\omega_0>9/4$ is feasible. In particular $\Omega(1,\alpha,1)=D(\alpha)$ by substitution. We rely on the catalog's scope statement and its stated theorem, not on interpreting a comparator statement with a proof placeholder as a verified proof.
+
+\textbf{L (catalog: scalar displacement lower bounds).} The package \emph{Scalar hardness at low displacement rank} \cite{L}, Theorem 1.1 (items 2--3), proves, conditional on M's square claim, a lower bound $c p s^{5/4}$ on exact computation of either $\tr(M_0^{-1})$ or $\tr(V\T M_0 U)$, where $M_0$ is $p\times p$ Cauchy-like of generator width $s\le p$ and $U,V\in\R^{p\times s}$. The bound holds for some fixed distinct rational nodes and a fixed one-hot second generator, on any nonempty open set of the remaining data (nonsingular locus for the inverse). We use its stated finite arithmetic computation-tree version. The determinant-nonzero locus is nonempty for these nodes and that fixed generator: for each column group, choose a matching row group with the corresponding generator coordinate one and the others zero, yielding invertible square Cauchy blocks. Thus this lower bound is applicable to the full-rank core in our padding construction.
+
+\textbf{K (external: deterministic structured nullspace).} Khichane--Neiger, arXiv:2603.02425v2, Theorem 1.1 and Proposition 5.14 \cite{KN}, give a deterministic $\softO((a+b)s^{\omega_0-1})$ algorithm for the nullspace of an $a\times b$ Cauchy-like matrix with distinct disjoint node lists and generator width $s$. Importantly, the returned basis has an accessible mosaic representation: if $z$ is its column-node list, its columns are
+\begin{equation}\label{eq:mosaic}
+ \big(p_i(z_j)z_j^h\big)_{j=1}^{b},\qquad
+ 1\le i\le\ell\le s+1,\quad 0\le h<t_i,
+\end{equation}
+where $p_i$ are polynomials of degree at most $b-t_i$, and $\sum_i t_i$ is the nullity. This is a basis, not merely a spanning multiset. Their Algorithm 5.3 gives the polynomials and $t_i$; evaluating each $p_i$ at all nodes by fast multipoint evaluation costs $\softO(bs)$. If the width is larger than the smaller dimension, standard rank compression or dense linear algebra for dimensions comparable to $s$ handles the case. We only use K in this form. The preprint was revised 30 October 2026; its external proof is not reproduced or formally certified here.
+
+\textbf{Classical tools.} Fast polynomial multiplication and multipoint evaluation/interpolation give a Cauchy matrix-vector product in $\softO(a+b)$ field operations (see Lemma~\ref{lem:matvec}). Dense deterministic rank-profile elimination and inversion cost $O(t^{\omega_0})$ for square matrices \cite{CUP}. We use these results with their standard exact arithmetic hypotheses. The structured multiplication/inversion literature includes Bostan--Jeannerod--Mouilleron--Schost \cite{BJMS}, Pan--Zheng \cite{PZ}, and Rodriguez's full-rank least-squares approach \cite{Rod}. The low displacement of generalized inverses is a classical topic \cite{Comon}; the new contribution here is the explicit rank-independent batched construction at the fast structured cost, and matching exponent transfers for all four output models.
+
+\section{A structured nullspace compiler for least squares}
+\begin{lemma}[Cauchy matvec]\label{lem:matvec}
+If $x$ and $y$ are distinct and disjoint as above, multiplication by $\Cau(x,y)$ or its transpose takes $\softO(m+n)$ operations. Multiplying a matrix of width $r$ as in \eqref{eq:representation} by one vector, or by its transpose, takes $\softO((m+n)r)$ operations.
+\end{lemma}
+\begin{proof}
+Let $q(t)=\prod_j(t-y_j)$. For a vector $v$, interpolate the degree-$<n$ polynomial $p$ satisfying $p(y_j)=v_jq'(y_j)$. Then $p(t)/q(t)=\sum_jv_j/(t-y_j)$: the two numerators agree at all $y_j$, hence agree identically. Evaluate at all $x_i$ and divide by $q(x_i)\ne0$. Product trees, fast interpolation and evaluation give the stated quasilinear cost; transpose changes the sign and interchanges the lists. Finally $A=\sum_{a=1}^r\diag(G_{:a})\Cau(x,y)\diag(H_{:a})$; apply the preceding formula $r$ times.
+\end{proof}
+
+\begin{lemma}[Separating repeated block labels]\label{lem:separate}
+Let $K$ be an $a\times b$ matrix, with its rows and columns partitioned into a constant number of blocks. Each block of row or column labels is repetition-free, though labels may recur across blocks. Let $\lambda,\mu$ be the concatenated lists. Suppose $\DD_{\lambda,\mu}(K)=UV\T$ is supplied with width $s$, and $K,K\T$ can each be applied to one vector at cost $\softO((a+b)s)$. There are invertible block-diagonal $L_0,R_0$ for which $\widehat K=L_0KR_0$ has a reconstructible Cauchy displacement with distinct disjoint new lists, and a width-$s+O(1)$ generator can be computed in $\softO((a+b)s)$ operations. A block of columns may be left unchanged if its labels are fresh.
+\end{lemma}
+\begin{proof}
+For each row block with old list $v$, choose a fresh list $v'$ of the same length and use the square Cauchy block $\Cau(v',v)$ in $L_0$. For each column block with old list $w$, choose a fresh list $w'$ and use $\Cau(w,w')$ in $R_0$. The new labels are all distinct, mutually disjoint, and disjoint from the old lists; if a column block is left unchanged it uses its already fresh labels. These choices can be made deterministically by finding an upper bound on the old real labels and taking consecutive larger integers translated by that bound. A square Cauchy block is invertible: if $\Cau(v',v)a=0$, then the rational numerator of Lemma~\ref{lem:matvec} vanishes at all $v'$ and has degree smaller than their number, so all residues $a_j$ vanish. Its displacement between the corresponding lists is the all-ones matrix. Consequently
+\[
+ \DD_{\lambda',\lambda}(L_0)=U_LV_L\T,\qquad
+ \DD_{\mu,\mu'}(R_0)=U_RV_R\T
+\]
+have width bounded by the number of transformed blocks (an unchanged identity block contributes zero). The rectangular product rule for Sylvester displacements gives
+\begin{align*}
+ \DD_{\lambda',\mu'}(\widehat K)
+ &=\DD_{\lambda',\lambda}(L_0)KR_0
+    +L_0\DD_{\lambda,\mu}(K)R_0
+    +L_0K\DD_{\mu,\mu'}(R_0)\\
+ &=U_L(R_0\T K\T V_L)\T
+   +(L_0U)(R_0\T V)\T+(L_0KU_R)V_R\T.
+\end{align*}
+Compute the middle factors by $s$ block Cauchy matvecs and the other factors by a constant number of applications of $K$ and $K\T$ plus block Cauchy matvecs. The stated bound follows. No dense copy of $K$ or $\widehat K$ is needed. The separation also avoids having to recover missing diagonal entries of a noninvertible displacement map.
+\end{proof}
+
+\begin{proposition}[Batched minimum-norm solutions from one nullspace]\label{prop:batch}
+For $1\le k\le N$ and $F\in\R^{m\times k}$, one can compute $A^+F$ and $(I_m-AA^+)F$ deterministically in $\softO(N(r+k)^{\omega_0-1})$ operations. In particular, $k\le r$ gives Theorem~\ref{thm:algorithm}(i).
+\end{proposition}
+\begin{proof}
+Use variables $u\in\R^n$, $e,z\in\R^m$, and $t\in\R^k$. Consider the homogeneous system
+\begin{equation}\label{eq:K}
+ K\begin{bmatrix}u\\e\\z\\t\end{bmatrix}=0,\qquad
+ K=\begin{bmatrix}
+ A&I_m&0&-F\\
+ 0&A\T&0&0\\
+ I_n&0&-A\T&0
+ \end{bmatrix}.
+\end{equation}
+For any $t$, the first two equations say $Ft=Au+e$ with $e\perp\col(A)$. The third says $u\in\col(A\T)=\ker(A)^\perp$. These determine $u=A^+Ft$ and $e=(I_m-AA^+)Ft$ uniquely: the orthogonal decomposition determines $Au$ and $e$, and $A$ is injective on $\ker(A)^\perp$. Conversely for every $t$, these $u,e$ satisfy the equations with some $z$, because $u\in\col(A\T)$. Thus the projection of $\ker K$ onto its last $k$ coordinates is onto. The multiplier $z$ need not be unique, and we will not try to compute a unique one.
+
+Give the three row blocks the lists $(x,y,y)$, and the four column blocks $(y,x,x,w)$, where $w$ is a fresh list of $k$ distinct labels. The identity blocks contribute zero displacement. Each of the three occurrences of $A$ or $\pm A\T$ contributes width at most $r$ (transpose reverses the sign). The block $-F$ contributes width at most $k$: form its displaced entries directly and use the $k$ corresponding coordinate columns as the second factor. Hence $K$ has width at most $3r+k$ with respect to these repeated-block lists. By Lemma~\ref{lem:matvec}, $K$ and $K\T$ have matvec cost $\softO(N(r+k))$. All generator factors can be formed within this cost.
+
+Apply Lemma~\ref{lem:separate} with $t$'s column block unchanged, to obtain $\widehat K=L_0 K R_0$ of size $(m+2n)\times(n+2m+k)$, reconstructible with width at most $3r+k+6$. The new lists are internally distinct and mutually disjoint. Since $R_0$ fixes $t$, the projection from $\ker\widehat K$ onto its last $k$ coordinates is still surjective. Input K (Section~\ref{sec:inputs}) now gives a mosaic basis $Z$ of $\ker\widehat K$ in $\softO(N(r+k)^{\omega_0-1})$ operations. Its number of columns $d$ is at most $n+2m+k=O(N)$; this may be much larger than $k$. We do \emph{not} expand the whole basis.
+
+Write $Z_t$ for the last $k$ rows of $Z$. From the mosaic description \eqref{eq:mosaic}, form only $Z_t$ using $O(kd)$ arithmetic once the $p_i$ evaluations are available. At a given row, powers within a block can be generated successively. Since the projection is surjective, $\rank Z_t=k$. Choose $k$ independent columns, with index set $J$, and set $T=Z_t[:,J]$ (a nonsingular $k\times k$ matrix). This costs $O(N k^{\omega_0-1})$: partition the columns into panels of size $k$, retain an independent basis from the previous panels, and use fast dense rank elimination on at most $2k$ columns per panel. The retained columns span all processed columns by induction. This avoids any $O(N^2)$ pivot scan on the full nullspace.
+
+Expand only the $k$ columns $Z[:,J]$; each entry is of the form $p_i(z_j)z_j^h$, so repeated squaring costs $O(\log N)$ per entry, and the expansion costs $\softO(Nk)$ total. Recover the corresponding vectors of $\ker K$ by multiplying by $R_0$, a block Cauchy transformation of cost $\softO(Nk)$. Denote the $u$ and $e$ blocks of this thin matrix by $U_J,E_J$. Its last block is exactly $T$. By the uniqueness argument above, $U_J=A^+FT$ and $E_J=(I-AA^+)FT$. Compute $T^{-1}$ and output
+\begin{equation}\label{eq:extract}
+ U_J T^{-1}=A^+F,\qquad E_J T^{-1}=(I-AA^+)F.
+\end{equation}
+The products cost $O(N k^{\omega_0-1})$ by grouping their rows into panels of size $k$ (padding a short panel). Every cost is bounded by $\softO(N(r+k)^{\omega_0-1})$.
+
+The case of a generator width larger than a constant fraction of the smaller dimension of $\widehat K$ does not create a gap in this ledger: both dimensions of $\widehat K$ are comparable to $N$, and this case has $r+k=\Omega(N)$. One can reconstruct $A$ by a dense square product of its padded generators and use an ordinary exact dense nullspace algorithm for $K$ at $O(N^{\omega_0})$ cost. Equations \eqref{eq:extract} still apply. At rank zero the same proof works, because surjectivity is independent of rank and the least-squares solution is simply zero.
+\end{proof}
+
+\section{The inverse displacement identity and algorithm}
+\begin{lemma}[Moore--Penrose displacement identity]\label{lem:identity}
+Let $B=A^+$, $P=AB$, $Q=BA$, $E=D_xA-AD_y$. Then
+\begin{equation}\label{eq:mpidentity}
+ D_yB-BD_x=-BEB-(I_n-Q)E\T B\T B-BB\T E\T(I_m-P).
+\end{equation}
+In particular, $\rank\DD_{y,x}(B)\le3\rank E$.
+\end{lemma}
+\begin{proof}
+$P,Q$ are orthogonal projectors and $BP=QB=B$. Expanding the first term on the right gives
+\[
+ -BEB=Q D_yB-BD_xP.
+\]
+It remains to account for $(I-Q)D_yB-BD_x(I-P)$. Since $E\T=A\T D_x-D_yA\T$ and $(I-Q)A\T=0$,
+\[
+ (I-Q)E\T B\T B=-(I-Q)D_yA\T B\T B=-(I-Q)D_yB,
+\]
+using $A\T B\T=Q$ and $QB=B$. Similarly $A\T(I-P)=0$ and $B B\T A\T=B$ give
+\[
+ BB\T E\T (I-P)=BB\T A\T D_x(I-P)=BD_x(I-P).
+\]
+Combine the three expressions. Rank subadditivity and the rank bound for products prove the inequality. This identity holds at every rank, without differentiating through a rank change.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:algorithm}(ii)]
+Apply Proposition~\ref{prop:batch} four times, twice to $A$ and twice to $A\T$ (transpose swaps node lists and changes one generator's sign). First use $G$ as right-hand sides for $A$, and $H$ for $A\T$. Obtain the four thin matrices
+\[
+ U=BG,\quad S=(I_m-P)G,\qquad V=B\T H,\quad T=(I_n-Q)H.
+\]
+Then obtain $V_2=B\T U$ from $A\T$ with right-hand sides $U$, and $U_2=BV$ from $A$ with right-hand sides $V$. Substitution of $E=GH\T$ into \eqref{eq:mpidentity} gives the explicit output
+\begin{equation}\label{eq:output}
+ L=[-U\mid -T\mid -U_2],\qquad R=[V\mid V_2\mid S].
+\end{equation}
+Indeed $LR\T=-UV\T-TV_2\T-U_2S\T$ is exactly \eqref{eq:mpidentity}. The reversed lists $y,x$ are distinct and disjoint, so the displacement operator is invertible entrywise and \eqref{eq:target} reconstructs $B$ uniquely. There are a constant number of width-$r$ least-squares calls and $O(Nr)$ auxiliary operations. No ordinary-rank test, square root, limiting procedure, or dense inverse is required. This proves the theorem.
+\end{proof}
+
+\begin{corollary}[Preprocessed least squares]\label{cor:reuse}
+The compressed output of Theorem~\ref{thm:algorithm} permits further arbitrary right-hand sides to be solved in $\softO(Nr)$ operations per vector, and any individual entry of $A^+$ to be evaluated in $O(r)$ operations. A rank test or knowledge of ordinary rank is unnecessary for these queries.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:matvec} to the width-$3r$ reverse generator, or evaluate a single dot product divided by $y_i-x_j$. The residual for a new right-hand side can also be formed by one additional structured multiplication by $A$. These are upper bounds, not single-query lower bounds.
+\end{proof}
+
+\section{Matching lower bounds and the dense phase transition}
+\subsection{Upper exponents}
+Theorem~\ref{thm:algorithm} with $\omega_0=9/4+\epsilon$ gives $C(\alpha)$ for compressed output and balanced batches, and the scalar pairing costs only another $O(nr)$ operations. For dense output, compute $LR\T$ by rectangular multiplication, then divide each entry by $y_i-x_j$. The cost has exponent at most $\max\{C(\alpha),\Omega(1,\alpha,1),2\}$. If $\alpha\le1/2$, then $C(\alpha)\le13/8<2$. If $\alpha\ge1/2$,
+\[
+ D(\alpha)-C(\alpha)=\frac{1-\alpha^2}{4\alpha}\ge0.
+\]
+Thus the maximum is $D(\alpha)$. A constant factor in the generator width is absorbed by padding or splitting into a constant number of products. For $r=n^{\alpha+o(1)}$ rather than exact powers, pad to a slightly larger fixed exponent and use continuity of \eqref{eq:omega}; at $\alpha=0$ ordinary multiplication costs $n^{2+o(1)}$, and at $\alpha=1$ use square padding. This justifies all infimal-exponent statements, including the endpoints.
+
+\subsection{Compressed output and balanced batches}
+Fix $p=2\lfloor n/4\rfloor$ and $s=\min(r,p)$. Choose the hard $p\times p$ nonsingular Cauchy-like matrix $M_0$ of width $s$ from Input L. Embed it as
+\begin{equation}\label{eq:padding}
+ A=\diag(M_0,0_{n-p}),\qquad B=A^+=\diag(M_0^{-1},0_{n-p}).
+\end{equation}
+All padded nodes are distinct and disjoint from the core labels. Append zero rows to the core generators, and zero columns to reach width $r$ if necessary. This has fixed ordinary rank $p$ for all nonsingular core data and displacement width at most $r$.
+
+If an algorithm supplies a reverse generator of width $O(r)$ for $B$, compute $\tr(B)$ from it using $O(nr)$ arithmetic (sum the $n$ diagonal dot products divided by the paired node differences). This is precisely $\tr(M_0^{-1})$. By Input L its computation takes $\Omega(p s^{5/4})$ in the worst case. Therefore
+\begin{equation}\label{eq:genlower}
+ \text{cost of compressed inversion}+O(nr)\ \ge\ c p s^{5/4}.
+\end{equation}
+For $\alpha>0$, the added term has smaller exponent than $p s^{5/4}$, because $p=\Theta(n)$ and $s=\Theta(r)$. Hence the lower exponent is $C(\alpha)$. In fact for all sufficiently large $r$ this proves a finite-size $\Omega(nr^{5/4})$ bound; for bounded $r$, the required explicit generator has at least one column and takes $\Omega(n)$ output accesses in our model. A zero-width generator cannot encode the nonzero inverse in \eqref{eq:padding}, since the displacement is reconstructible.
+
+For the balanced batch target, two calls (on $A$ and $A\T$) with padded $G$ and $H$ as right-hand sides supply $U=BG$ and $V=B\T H$. For the padded nonsingular core, $P,Q$ are the coordinate projectors onto the first $p$ indices, so $(I-P)G=(I-Q)H=0$. By \eqref{eq:mpidentity}, $\DD_{y,x}(B)=-UV\T$. The same trace computation gives the lower bound \eqref{eq:genlower}, with twice the batch cost in place of the generator cost. Both calls use the same rank promise and width; all input construction costs are $O(nr)$. At $\alpha=0$, explicit output or the input reads give exponent at least one. This proves the two sharp compressed/batch lower exponents, including on the singular class.
+
+\subsection{A single scalar and the dense output}
+The following gadget is useful for both remaining lower bounds. Let $q=\lfloor n/4\rfloor$ and $s=\min(r-2,q)$, for $r\ge3$. Choose two sets of $q$ row nodes $x_1,x_2$ and two sets of $q$ column nodes $y_1,y_2$, all disjoint and internally distinct. The matrix $M$ below has row nodes $x_1$ and column nodes $y_2$ and width $s$. Set $C_i=\Cau(x_i,y_i)$, which are invertible, and form the block matrix (with an additional zero block of size $n-2q$)
+\begin{equation}\label{eq:gadget}
+ A=\begin{bmatrix}C_1&-M&0\\0&C_2&0\\0&0&0\end{bmatrix},\qquad
+ A^+=\begin{bmatrix}C_1^{-1}&C_1^{-1}MC_2^{-1}&0\\0&C_2^{-1}&0\\0&0&0\end{bmatrix}.
+\end{equation}
+The displayed pseudoinverse is the ordinary block-triangular inverse on the nonsingular $2q$ core and zero on the orthogonal padding. This follows also from the four Penrose equations. The two ordinary Cauchy diagonal blocks each use width one, and the signed off-diagonal block uses width $s$. Therefore $A$ has width at most $s+2\le r$ and ordinary rank exactly $2q$, independently of $M$. Constructing its input generators costs $O(nr)$ and does not require forming the entries of $M$.
+
+\textbf{Scalar pairing.} Choose $M$ as the hard Cauchy-like matrix from the scalar-pairing part of Input L. Its node lists can be used as $x_1,y_2$, and choose the other lists fresh. For arbitrary $U,V\in\R^{q\times s}$, feed
+\[
+ F=\begin{bmatrix}0\\C_2 U\\0\end{bmatrix},\qquad W=\begin{bmatrix}C_1\T V\\0\\0\end{bmatrix}
+\]
+to a scalar least-squares-pairing algorithm, padded with zero columns to width $r$. Equation \eqref{eq:gadget} implies exactly
+\begin{equation}\label{eq:scalar}
+ \tr(W\T A^+F)=\tr(V\T M U).
+\end{equation}
+Forming these right-hand sides and test weights costs $\softO(nr)$ by Cauchy matvecs. The right side needs $\Omega(qs^{5/4})$ gates by L. If $\alpha>0$, then $s=\Theta(r)$ eventually, and the preprocessing exponent $1+\alpha$ is strictly smaller than $1+5\alpha/4$. This gives the scalar lower exponent. For $\alpha=0$, even a fixed rank-$2q$ padded Cauchy core and a fixed $F$ can make every active coordinate of a column of $A^+F$ nonzero (choose that column in the image of the core); then the scalar is a linear form in at least $2q$ independent entries of $W$. Computing it requires at least a linear number of reads. This is the required exponent one. No uniform finite-size scalar bound after subtraction of polylogarithmic preprocessing is claimed for subpolynomial $r$.
+
+\textbf{Dense pseudoinverse.} Let $X,Y\in\R^{q\times s}$ be arbitrary, and let
+\begin{equation}\label{eq:MMencode}
+ M=\Cau(x_1,y_2)\circ (XY\T).
+\end{equation}
+The off-diagonal block $B_{12}$ of the dense pseudoinverse in \eqref{eq:gadget} yields the exact recovery identity
+\begin{equation}\label{eq:MMdecode}
+ XY\T=D_{x_1}(C_1 B_{12} C_2)-(C_1 B_{12}C_2)D_{y_2}.
+\end{equation}
+Multiplication by fixed Cauchy matrices from the left or right on a dense $q\times q$ array costs $\softO(q^2)$ by applying Lemma~\ref{lem:matvec} to each column or row. The final displacement is entrywise $O(q^2)$. Input generators and extraction therefore cost only $\softO(n^2)$ operations besides the dense pseudoinverse call. The shape of the recovered product is $(q\times s)(s\times q)$.
+
+For completeness, a deterministic arithmetic-and-comparison algorithm for this product with worst-case cost $L_0$ gives a formal division-free program of size $O(L_0+n^2)$ for it. For fixed dimensions the decision tree is finite (worst-case bounded depth). Some open execution cell exists: on each reachable regular branch its comparisons of rational functions partition into strict signs or identically zero equalities, and nonidentical zero loci have empty interior. On one such cell the output rational functions equal the bilinear product. Choose a regular base point in that cell. Substitute $X=X_0+uX'$, $Y=Y_0+vY'$ into the branch and evaluate in $\R[u,v]/(u^2,v^2)$. Each divisor has nonzero constant term, so inversion in this fixed-dimensional ring uses a constant number of field operations with base values as constants. The coefficient $uv$ is exactly $X'(Y')\T$. This is a division-free circuit with at most constant overhead (inverses of the constant terms are constants). Thus formal exponent lower bounds transfer to our arithmetic model even when a proposed algorithm uses tests and division.
+
+If $\alpha>1/2$, then $s=\Theta(r)$ and the exponent of this rectangular product is $D(\alpha)>2$ by M. The $\softO(n^2)$ recovery cost is strictly below it. If the dense inversion exponent were smaller than $D(\alpha)$, so would be the product exponent, a contradiction. Constant factors and $n^{o(1)}$ in the dimensions do not change this deduction: for any sufficiently small $\delta>0$ one can pad an input of inner dimension $q^{\alpha-\delta}$ into $s$, and let $\delta\downarrow0$ using continuity of \eqref{eq:omega}. For $\alpha\le1/2$, the lower exponent two follows from the $n^2$ explicit output accesses. Even in a model with free output wires, the width-one family $M_0=\diag(g)\Cau(x,y)\diag(h)$ on a nonsingular $p\times p$ core has $p^2$ distinct nonconstant inverse entries of the form $c_{ij}/(h_i g_j)$, with $c_{ij}\ne0$ by the Cauchy minor formula. On an open execution cell none is a raw input wire, so $\Omega(p^2)$ scalar gates are necessary. Width one is admissible for all $r$. This establishes the lower bound in the whole flat regime and completes Theorem~\ref{thm:phase}.
+
+\section{Discussion and limitations}
+\begin{enumerate}[leftmargin=2em,label=\arabic*.]
+\item \textbf{What is new relative to the immediate catalog sources?} The December 2 low-displacement package \cite{L} treats determinant, inverse trace and direct balanced application, with a generic-pivot rational inversion upper bound. Its lower bound supplies a sharp obstruction but does not itself yield an all-rank deterministic pseudoinverse algorithm. The dynamic pseudoinverse package \cite{Dyn} treats rank changes for PSD matrices under updates, a different input and complexity model. The present reduction handles arbitrary real rectangular Cauchy-like matrices, including singular and nonsymmetric ones, using compressed input, exact zero tests and no pivot genericity. The two different output exponents follow from independent transfers, not from the output size alone.
+\item \textbf{Why the singular case matters.} Applying a nonsingular structured solver to normal equations is insufficient in general: $A\T A$ can be singular, and equal left/right node lists cause unreconstructible diagonal entries. The block Cauchy coordinate changes in Lemma~\ref{lem:separate} and the surjective thin projection in Proposition~\ref{prop:batch} avoid both issues. Merely materializing a dense nullspace basis would also lose the target exponent when nullity is large.
+\item \textbf{What is unconditional relative to ordinary external tools?} The algebraic identity \eqref{eq:mpidentity}, the graph-of-solutions reduction, generator construction and block lower-bound encodings do not use a numerical matrix multiplication exponent. The algorithmic bound with any feasible $\omega_0>2$ relies on K and standard polynomial/dense algorithms. The numerical sharp exponents use M and L as adopted hypotheses. No new proof of the catalog's exponent, no resolution of a bit-complexity question, and no claim about numerical approximation follows.
+\item \textbf{What remains open here?} The best exponent for only one or $o(r)$ right-hand sides is not determined by the balanced lower bound. Highly unbalanced rectangular input dimensions may have sharper laws than the bound in Theorem~\ref{thm:algorithm}. The constant three in the generator-width bound may be reducible on special subclasses. Extending the all-rank construction to other displacement operators requires appropriate reconstructibility and nullspace representations. A fast implementation and independent proof formalization are worthwhile next steps.
+\end{enumerate}
+
+\textbf{Novelty status.} We inspected the main catalog and the web hierarchy through the GitHub connector, including the named matrix families and several neighboring packages; we also screened relevant structured-matrix literature. The underlying low displacement of generalized inverses, augmented least-squares systems and fast nullspace algorithms have prior art. We have not established worldwide historical priority or independently machine-checked the new proof. The intended contribution is the rank-independent algorithmic compiler and conditional sharp exponent separation, not the assertion that a verified major open problem in structured linear algebra has been settled. The accompanying exact rational tests exercise the new identities and extraction mechanism, not the asymptotic algorithms.
+
+\begin{thebibliography}{99}\small
+\bibitem{M} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 Nov. 2026, catalog family 379.6. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{Pinned upstream manuscript}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{web catalog}.
+\bibitem{R} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 Dec. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{package and imported input R}. See also \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/107.md}{pinned upstream formalization scope} and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent}{web family 107}.
+\bibitem{L} ProveIt, \emph{Scalar hardness at low displacement rank}, 2 Dec. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/cauchy_displacement_research_2026-12-02}{package}, Theorem 1.1.
+\bibitem{Dyn} ProveIt, \emph{Dynamic pseudoinverses through rank changes}, 2 Dec. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/dynamic_pseudoinverse_results_2026-12-02}{package}.
+\bibitem{KN} S. Khichane and V. Neiger, \emph{Matrices with displacement structure: a deterministic approach for linear systems and nullspace bases}, \href{https://arxiv.org/abs/2603.02425v2}{arXiv:2603.02425v2}, 30 Oct. 2026, Theorem 1.1, Algorithm 5.3, Proposition 5.14.
+\bibitem{CUP} C.-P. Jeannerod, C. Pernet and A. Storjohann, Rank-profile revealing Gaussian elimination and the CUP matrix decomposition, \emph{J. Symbolic Comput.} 56 (2013), 46--68. \href{https://doi.org/10.1016/j.jsc.2013.04.005}{DOI}.
+\bibitem{BJMS} A. Bostan, C.-P. Jeannerod, C. Mouilleron and E. Schost, On matrices with displacement structure: generalized operators and faster algorithms, \emph{SIAM J. Matrix Anal. Appl.} 38 (2017), 733--775. \href{https://doi.org/10.1137/16M1062855}{DOI}.
+\bibitem{PZ} V. Y. Pan and A. Zheng, Superfast algorithms for Cauchy-like matrix computations and extensions, \emph{Linear Algebra Appl.} 310 (2000), 83--108. \href{https://doi.org/10.1016/S0024-3795(00)00041-0}{DOI}.
+\bibitem{Rod} G. Rodriguez, Fast solution of Toeplitz- and Cauchy-like least-squares problems, \emph{SIAM J. Matrix Anal. Appl.} 28 (2006), 724--748. \href{https://doi.org/10.1137/050629148}{DOI}.
+\bibitem{Comon} P. Comon, \emph{Structured matrices and inverses}, discussion of displacement bounds for full-rank and generalized inverses, Corollary 3.9 and Definition 3.11. \href{https://citeseerx.ist.psu.edu/document?doi=e13edf2774b69ef931d3cbee1f05704f2e0abf67&repid=rep1&type=pdf}{Accessible manuscript}.
+\end{thebibliography}
+\end{document}
