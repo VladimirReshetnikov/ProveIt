@@ -1,0 +1,123 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.NonprincipalOuterTaylorWeight
+import IPRADerivations.AnalyticNumberTheory.GRH.NonprincipalOuterGainDrop
+import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
+
+/-!
+# Absolute convergence weights on a wider Taylor disk
+
+The existing outer-radius estimate is available at any positive
+integral anchor. Reserving an integral part of the original anchor
+therefore gives exactly that inverse power of the row number as a
+majorant. In particular, reserving two gives an inverse-square bound
+uniformly in the Taylor degree.
+-/
+
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalTaylorWideWeight
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open GaussianCoefficientNameBounds (bounded_radius_mono)
+open GaussianDominantPairAlgebra (radiusPoint radius_represents radius_bounded radius_multiply radius_congr)
+open GaussianRationalHorner (qmul canonical canonical_unique ofGaussian_canonical positive_product)
+open GaussianRationalMetric (bounded)
+open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle power_product)
+open GaussianRationalReciprocal (power powerF bounded_power bound_congr bounded_product_one_left)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianReciprocalHorner (qmul_associative)
+open NonprincipalOuterExponentialStep (outerScale)
+open NonprincipalOuterGainDrop (numerator denominator denominator_positive numerator_le_denominator)
+open NonprincipalTaylorWeightBounds (weight)
+open Products (fact)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+def radiusNumerator (a : PTm n) : PTm n := num 128*a+num 127
+
+def scaledWeight (p A j N z : PTm n) : PTm n := qmul (power z j) (weight p A j N)
+
+ipra_subst radiusNumerator
+ipra_subst scaledWeight
+
+private theorem outer_point (a : PTm n) :
+    Γ ⊢[PRAAx] radiusPoint (radiusNumerator a) (num 128) ≐ outerScale a := by
+  let p := radiusNumerator a
+  let d : PTm n := num 128
+  let r := RationalCubeMidpoint.fraction p d
+  have hd : Γ ⊢[PRAAx] le one d := Common.one_le_succ (num 127)
+  exact canonical_unique _ _ _ _ (ofGaussian_canonical _ _ hd) (RationalGaussianEmbedding.embed_canonical r) hd
+    (radius_represents p d hd)
+    (RationalGaussianEmbedding.embed_from_representation r _ _ (RationalCubeMidpoint.fraction_represents p d hd))
+
+private theorem rescale_point (a z : PTm n) (hc : Γ ⊢[PRAAx] canonical z)
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128)) :
+    let u := GaussianRationalTravelScaling.ratio (radiusNumerator a) (num 128) z
+    Γ ⊢[PRAAx] (qmul u (outerScale a) ≐ z) ⋏ bounded u one one := by
+  let p := radiusNumerator a
+  let d : PTm n := num 128
+  let r := GaussianRationalTravelScaling.radius p d
+  let i := GaussianRationalTravelScaling.inverse p d
+  let u := qmul i z
+  have hp : Γ ⊢[PRAAx] le one p :=
+    le_trans (Common.one_le_succ (num 126)) (le_add_left (num 127) (num 128*a))
+  have hd : Γ ⊢[PRAAx] le one d := Common.one_le_succ (num 127)
+  have hpd := positive_product p d hp hd
+  have hi := GaussianRationalTravelScaling.inverse_radius p d hp hd
+  have er := (qmul_commutative i r).eqSymm.eqTrans hi
+  have back := GaussianRationalInvertibleNorm.qmul_roundtrip r i z er hc
+  have prod := GaussianRationalReciprocal.bounded_product i z d p p d hp hd (radius_bounded d p hp) hz
+  have unit : Γ ⊢[PRAAx] bounded u one one :=
+    bounded_radius_mono _ _ _ _ _ hpd (le_refl one)
+      (le_congr (by ipra_ring) (by ipra_ring) (le_refl (p*d))) prod
+  exact .andI ((qmul_congr (.eqRefl u) (outer_point a).eqSymm).eqTrans
+    ((qmul_commutative u r).eqTrans back)) unit
+
+private theorem weight_split (p a e j N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] weight p (succ a+e) j N ≐ qmul (radiusPoint one (pw N e)) (weight p (succ a) j N) := by
+  let A := succ a
+  let E := pw N e
+  let D := pw N A*fact j
+  let W := pw N (A+e)*fact j
+  have hD := positive_product _ _ (pw_one_le hN A) (GaussianRationalPolynomialExponential.factorial_positive j)
+  have split : Γ ⊢[PRAAx] W ≐ E*D :=
+    (congrMul (pw_add N A e) (.eqRefl _)).eqTrans (by dsimp only [E,D]; ipra_ring)
+  have product : Γ ⊢[PRAAx] qmul (radiusPoint one E) (radiusPoint one D) ≐ radiusPoint one W :=
+    (radius_multiply one E one D (pw_one_le hN e) hD).eqTrans (radius_congr (one_mul _) split.eqSymm)
+  exact (qmul_congr product.eqSymm (.eqRefl _)).eqTrans (qmul_associative _ _ _)
+
+theorem scaled_weight_decay (p a e j N z : PTm n) (hN : Γ ⊢[PRAAx] le one N)
+    (hc : Γ ⊢[PRAAx] canonical z) (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128)) :
+    Γ ⊢[PRAAx] bounded (scaledWeight p (succ a+e) j N z) one (pw N e) := by
+  let Q := GammaEulerConstantName.mesh p
+  let E := pw N e
+  let r := outerScale a
+  let u := GaussianRationalTravelScaling.ratio (radiusNumerator a) (num 128) z
+  let U := power u j
+  let R := power r j
+  let W := weight p (succ a) j N
+  let F := radiusPoint one E
+  have hE := pw_one_le hN e
+  have cap := NonprincipalOuterTaylorWeight.literal_scaled_weight_bound p a j N hN
+  have drop := numerator_le_denominator Q N (GammaEulerConstantName.mesh_positive p) hN
+  have radial : Γ ⊢[PRAAx] bounded (qmul R W) one one :=
+    bounded_radius_mono _ (numerator Q N) (denominator Q N) one one (denominator_positive Q N) (le_refl one)
+      (le_congr (Common.mul_one_right _).eqSymm (one_mul _).eqSymm drop) cap
+  have scale := rescale_point a z hc hz
+  have hu : Γ ⊢[PRAAx] bounded U one one :=
+    bound_congr (.eqRefl _) (pw_base_one j) (pw_base_one j) (bounded_power _ _ _ _ (le_refl one) scale.andE₂)
+  have powerEq : Γ ⊢[PRAAx] power z j ≐ qmul U R :=
+    (congrAp2 powerF (.eqRefl j) scale.andE₁.eqSymm).eqTrans (power_product u r j)
+  have literal : Γ ⊢[PRAAx] scaledWeight p (succ a+e) j N z ≐ qmul (qmul U F) (qmul R W) :=
+    (qmul_congr powerEq (weight_split p a e j N hN)).eqTrans (qmul_shuffle U R F W)
+  exact bound_congr literal.eqSymm (one_mul one) (Common.mul_one_right E)
+    (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ hE (le_refl one)
+      (bound_congr (.eqRefl _) (one_mul one) (.eqRefl _)
+        (bounded_product_one_left hE hu (radius_bounded one E hE))) radial)
+
+theorem scaled_weight_inverse_square (p a j N z : PTm n) (hN : Γ ⊢[PRAAx] le one N)
+    (hc : Γ ⊢[PRAAx] canonical z) (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128)) :
+    Γ ⊢[PRAAx] bounded (scaledWeight p (succ a+two) j N z) one (N*N) :=
+  bound_congr (.eqRefl _) (.eqRefl _) (Common.pw_two N) (scaled_weight_decay p a two j N z hN hc hz)
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalTaylorWideWeight
