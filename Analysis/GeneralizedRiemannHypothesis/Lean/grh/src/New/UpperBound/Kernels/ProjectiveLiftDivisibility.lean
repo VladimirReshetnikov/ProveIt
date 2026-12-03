@@ -131,4 +131,20 @@ theorem IsWeakChainDatum.exists_projectiveRaises_neg_divisibilityBound
   exact ⟨b, u₀, fun j ↦ ⟨hb j, hu₀ j, hNonzero j⟩, fun x hx j d ↦
     hRaise j x (hΨ.translateDatum_mem_standardData hQ hN hx j (.inr hM)) d⟩
 
+/-- The projective stage estimates give the original restricted-chain
+gauge with the empty-erasure divisibility at every stage. Each stage
+can use any nonzero integer denominator. -/
+theorem IsWeakChainDatum.gaugeLe_restrictedChain_projective_levelOne
+    {D : Data P} {ϑ : D.Twist} {Ψ : D.Translations →₀ ℂ} (hΨ : IsWeakChainDatum ϑ Ψ)
+    (hp : chiK P.d p ≠ 1) (hQ : p.Coprime ϑ.normQ) (hN : p ≠ D.N) (hM : ¬p ∣ D.M)
+    (d : ℕ → ℤ) (hd : ∀ j < D.m, d j ≠ 0)
+    {v : D.SourceForm} (hv : v ∈ D.integralSourceForms) :
+    GaugeLe 1 (p ^ ∑ j ∈ Finset.range D.m, -D.divisibilityBound p j ∅)
+      (restrictedChain ϑ Ψ v) := by
+  obtain ⟨b, u₀, hu₀, hRaise⟩ :=
+    IsWeakChainDatum.exists_projectiveRaises_neg_divisibilityBound D hΨ hp hQ hN hM
+  exact hΨ.gaugeLe_restrictedChain_of_projectiveRaises hQ hN
+    (r := fun j ↦ -D.divisibilityBound p j ∅) u₀ d
+    (fun j _ ↦ (hu₀ j).2.2) hd (fun x hx j _ ↦ hRaise x hx j (d j)) hv
+
 end New.Data
