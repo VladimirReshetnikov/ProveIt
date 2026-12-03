@@ -130,7 +130,7 @@ theorem read_qadd (q r : PTm k) (e : Fin k → Nat) :
     _ / Complex.ofReal (termValue A e : ℝ) + _ / Complex.ofReal (termValue B e : ℝ)
   field_simp
 
-private theorem read_inst2 (C : PTm 2) (x y : PTm k) (e : Fin k → Nat) :
+theorem read_inst2 (C : PTm 2) (x y : PTm k) (e : Fin k → Nat) :
     readGaussian (inst2 C x y) e = readGaussian C ![termValue x e, termValue y e] := by
   rw [inst2, readGaussian_subst]
   congr 1
@@ -156,7 +156,7 @@ private theorem read_inverseFactorial (j : PTm k) (e : Fin k → Nat) :
     readInteger_nat, readInteger_nat, eval_factF, eval_zero, Nat.cast_zero, _root_.zero_div]
   apply Complex.ext <;> simp [one]
 
-private theorem read_qone (e : Fin k → Nat) :
+theorem read_qone (e : Fin k → Nat) :
     readGaussian (GaussianRationalSyntheticDivision.qone : PTm k) e = 1 := by
   rw [← readGaussian_congr e GaussianRationalPolynomialExponential.inverse_factorial_zero,
     read_inverseFactorial, eval_zero, Nat.factorial_zero, Nat.cast_one, _root_.div_one]
@@ -181,7 +181,7 @@ private theorem read_power_body (j q : Nat) :
     rw [← h, readGaussian_congr _ (GaussianRationalReciprocal.power_succ _ _), read_qmul, ih,
       readGaussian_term (var 1) ![j,q], eval_var, Matrix.cons_val_one, Matrix.cons_val_zero, pow_succ]
 
-private theorem read_power (q j : PTm k) (e : Fin k → Nat) :
+theorem read_power (q j : PTm k) (e : Fin k → Nat) :
     readGaussian (power q j) e = readGaussian q e ^ termValue j e := by
   have h := read_inst2 (power (var 1 : PTm 2) (var 0)) j q e
   simp only [inst2, GaussianRationalReciprocal.subst_power, Syn.subst_var, Matrix.cons_val_zero,
