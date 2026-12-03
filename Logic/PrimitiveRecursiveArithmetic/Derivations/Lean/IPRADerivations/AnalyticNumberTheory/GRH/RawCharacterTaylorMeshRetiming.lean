@@ -22,7 +22,7 @@ open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalReciprocal (bound_congr bounded_product_one)
-open GaussianRationalRoundedPower (multiply_distance_bound)
+open GaussianRationalRoundedPower (distance_mul_left_one multiply_distance_bound)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open QuarticTaylorCoefficientProgram (negativeLog)
 open RawCharacterNamedAnchorExponential (inversePower)
@@ -44,34 +44,65 @@ def actualRowMesh (p N A z : PTm n) : PTm n := meshClock (anchorClock p N A z) N
 
 def actualRowDegree (p N A z : PTm n) : PTm n := cutoff (anchorClock p N A z) N z
 
+theorem row_input_bound_at_radius (j N z B L : PTm n) (hz : Γ ⊢[PRAAx] bounded z L one)
+    (hj : Γ ⊢[PRAAx] bounded (negativeLog j N) B one) :
+    Γ ⊢[PRAAx] bounded (rowInput j N z) (B*L) one :=
+  bounded_product_one hj hz
+
 theorem row_input_bound (j N z B : PTm n) (hz : Γ ⊢[PRAAx] bounded z one one)
     (hj : Γ ⊢[PRAAx] bounded (negativeLog j N) B one) :
     Γ ⊢[PRAAx] bounded (rowInput j N z) B one :=
-  bound_congr (.eqRefl _) (Common.mul_one_right B) (.eqRefl _) (bounded_product_one hj hz)
+  bound_congr (.eqRefl _) (Common.mul_one_right B) (.eqRefl _) (row_input_bound_at_radius j N z B one hz hj)
+
+theorem ordered_row_input_distance_at_radius (v j N z L : PTm n) (hN : Γ ⊢[PRAAx] le one N)
+    (hz : Γ ⊢[PRAAx] bounded z L one) (hvj : Γ ⊢[PRAAx] le v j) :
+    Γ ⊢[PRAAx] distanceBounded (rowInput j N z) (rowInput v N z) (L*two) (unit v) :=
+  distance_congr (qmul_commutative z (negativeLog j N)) (qmul_commutative z (negativeLog v N))
+    (.eqRefl _) (.eqRefl _)
+    (distance_mul_left_one (unit_positive v) hz
+      (NonprincipalTaylorLogStage.negative_log_distance N v j hN hvj))
 
 theorem ordered_row_input_distance (v j N z : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hz : Γ ⊢[PRAAx] bounded z one one) (hvj : Γ ⊢[PRAAx] le v j) :
     Γ ⊢[PRAAx] distanceBounded (rowInput j N z) (rowInput v N z) two (unit v) :=
-  distance_congr (qmul_commutative z (negativeLog j N)) (qmul_commutative z (negativeLog v N))
-    (.eqRefl _) (.eqRefl _)
-    (multiply_distance_bound _ _ _ _ _ (unit_positive v) hz
-      (NonprincipalTaylorLogStage.negative_log_distance N v j hN hvj))
+  distance_congr (.eqRefl _) (.eqRefl _) (one_mul two) (.eqRefl _)
+    (ordered_row_input_distance_at_radius v j N z one hN hz hvj)
+
+theorem row_input_distance_at_radius (v j k N z L : PTm n) (hN : Γ ⊢[PRAAx] le one N)
+    (hz : Γ ⊢[PRAAx] bounded z L one)
+    (hvj : Γ ⊢[PRAAx] le v j) (hvk : Γ ⊢[PRAAx] le v k) :
+    Γ ⊢[PRAAx] distanceBounded (rowInput j N z) (rowInput k N z) (L*two) (unit v) := by
+  refine .orE (lt_or_le j k) ?_ ?_
+  · exact distance_radius_mono_den (unit_positive v) (GaussianExponentialReference.unit_monotone hvj.wk)
+      (distance_symmetric _ _ _ _ (unit_positive j)
+        (ordered_row_input_distance_at_radius j k N z L hN.wk hz.wk (le_of_lt Prf.hyp0)))
+  · exact distance_radius_mono_den (unit_positive v) (GaussianExponentialReference.unit_monotone hvk.wk)
+      (ordered_row_input_distance_at_radius k j N z L hN.wk hz.wk Prf.hyp0)
 
 theorem row_input_distance (v j k N z : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hz : Γ ⊢[PRAAx] bounded z one one)
     (hvj : Γ ⊢[PRAAx] le v j) (hvk : Γ ⊢[PRAAx] le v k) :
-    Γ ⊢[PRAAx] distanceBounded (rowInput j N z) (rowInput k N z) two (unit v) := by
-  refine .orE (lt_or_le j k) ?_ ?_
-  · exact distance_radius_mono_den (unit_positive v) (GaussianExponentialReference.unit_monotone hvj.wk)
-      (distance_symmetric _ _ _ _ (unit_positive j)
-        (ordered_row_input_distance j k N z hN.wk hz.wk (le_of_lt Prf.hyp0)))
-  · exact distance_radius_mono_den (unit_positive v) (GaussianExponentialReference.unit_monotone hvk.wk)
-      (ordered_row_input_distance k j N z hN.wk hz.wk Prf.hyp0)
+    Γ ⊢[PRAAx] distanceBounded (rowInput j N z) (rowInput k N z) two (unit v) :=
+  distance_congr (.eqRefl _) (.eqRefl _) (one_mul two) (.eqRefl _)
+    (row_input_distance_at_radius v j k N z one hN hz hvj hvk)
 
 theorem inverse_power_bound (A N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] bounded (inversePower A N) one one :=
   GaussianCoefficientNameBounds.bounded_radius_mono_den (le_refl one) (pw_one_le hN A)
     (GaussianDominantPairAlgebra.radius_bounded one (pw N A) (pw_one_le hN A))
+
+/-- Two finite exponential rows on a disk of integral radius have the
+same degree-independent modulus after multiplying both harmonic inputs. -/
+theorem row_mesh_distance_at_radius (v j k K N A z B L : PTm n) (hN : Γ ⊢[PRAAx] le one N)
+    (hz : Γ ⊢[PRAAx] bounded z L one) (hvj : Γ ⊢[PRAAx] le v j) (hvk : Γ ⊢[PRAAx] le v k)
+    (hj : Γ ⊢[PRAAx] bounded (negativeLog j N) B one) (hk : Γ ⊢[PRAAx] bounded (negativeLog k N) B one) :
+    Γ ⊢[PRAAx] distanceBounded (rowAt j K N A z) (rowAt k K N A z)
+      (pw (num 3) (B*L)*(L*two)) (unit v) :=
+  multiply_distance_bound _ _ _ _ _ (unit_positive v) (inverse_power_bound A N hN)
+    (GaussianRationalUniformExponentialLipschitz.scalar_sum_lipschitz (rowInput j N z) (rowInput k N z)
+      (B*L) (L*two) (unit v) K (unit_positive v)
+      (row_input_bound_at_radius j N z B L hz hj) (row_input_bound_at_radius k N z B L hz hk)
+      (row_input_distance_at_radius v j k N z L hN hz hvj hvk))
 
 theorem row_mesh_distance (v j k K N A z B : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hz : Γ ⊢[PRAAx] bounded z one one) (hvj : Γ ⊢[PRAAx] le v j) (hvk : Γ ⊢[PRAAx] le v k)
