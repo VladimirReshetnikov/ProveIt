@@ -198,6 +198,22 @@ theorem returned_monic_length (S bound t : PTm n) (h : Γ ⊢[PRAAx] status S bo
     ((congrFst (GaussianMonicApplications.returned_polynomial _ _ _ _)).eqTrans
       (GaussianMonicApplications.product_length _ _ _ _))
 
+
+/-- The successful monic coefficient buffer is the reconstruction of
+the actual returned root list at its computed degree. -/
+theorem returned_monic_reconstruct (S bound t : PTm n)
+    (h : Γ ⊢[PRAAx] status S bound ≐ one) :
+    Γ ⊢[PRAAx] returnedMonic S bound t ≐
+      GaussianRationalReconstruction.reconstruct (returnedRoots S bound t) (degree S bound) (degree S bound) := by
+  have roots := (success_roots_code S bound t h).eqTrans (GaussianMonicApplications.returned_roots _ _ _ _)
+  refine (success_monic_code S bound t h).eqTrans ((GaussianMonicApplications.returned_polynomial _ _ _ _).eqTrans ?_)
+  let d := degree S bound
+  change Γ ⊢[PRAAx] GaussianRationalReconstruction.reconstruct
+      (GaussianMonicApplications.rootList (monic S bound) d one (pw two t)) d d ≐
+    GaussianRationalReconstruction.reconstruct (returnedRoots S bound t) d d
+  ipra_congr (GaussianRationalReconstruction.reconstruct (var 0) (var 1) (var 2) : PTm 3)
+    with [roots.eqSymm,.eqRefl d,.eqRefl d]
+
 theorem returned_product_evaluation (S bound t z : PTm n) (h : Γ ⊢[PRAAx] status S bound ≐ one) :
     Γ ⊢[PRAAx] evaluate (returnedPolynomial S bound t) z ≐
       qmul (returnedLead S bound t)
