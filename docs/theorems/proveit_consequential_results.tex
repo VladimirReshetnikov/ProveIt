@@ -2827,15 +2827,19 @@ consequence of Jones's spherical small-set theorem. The cases
 \(d\ge4\) is proved uniformly. For \(d\ge7\) the formula is not claimed when
 \(2\le k<\lfloor2G/C_d\rfloor\). The generic statements concern Zariski-open
 rational chart data, not arbitrary subvarieties. Three orbit packages agree
-for two phases. For \(k\ge3\) phases, two packages make mutually incompatible
-claims about which samples of \(2k^2+4k+3\) points are Ramsey, so no
-higher-phase threshold is selected.
+for two phases. For \(2\le k\le11\) phases a further package proves, by exact
+modular rank certificates, that every sample of at most \(2k^2+6k-2\) points
+is Ramsey, every \((2k^2+6k-1)\)-term progression is a minimal non-Ramsey
+sample, and every sample of at least \(2k^2+6k\) points is non-Ramsey, with
+\(b_3=35\). A competing package's higher-phase upper bounds were found invalid
+by the audit recorded in the closing section.
 
 {\small\color{Muted}\textbf{Sources.} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/5af676b37eb6fe1ee69743f153d83f9ae79c3e43/docs/theorems/packages/combinatorics/multiparameter_euclidean_ramsey/paper.tex}{\nolinkurl{multiparameter_euclidean_ramsey / paper.tex}}; \texttt{thm:main}, \texttt{thm:all}, \texttt{cor:dense}, \texttt{thm:lift}.\par
 \href{https://github.com/VladimirReshetnikov/ProveIt/blob/5af676b37eb6fe1ee69743f153d83f9ae79c3e43/docs/theorems/packages/combinatorics/ramsey_phase_extension/paper.tex}{\nolinkurl{ramsey_phase_extension / paper.tex}}; \texttt{thm:main}, \texttt{thm:threshold}, \texttt{thm:highrank}, \texttt{thm:generic}.\par
 \href{https://github.com/VladimirReshetnikov/ProveIt/blob/5af676b37eb6fe1ee69743f153d83f9ae79c3e43/docs/theorems/packages/combinatorics/ramsey_orbit_exact_2026-12-02/paper.tex}{\nolinkurl{ramsey_orbit_exact_2026-12-02 / paper.tex}}; \texttt{thm:main}, \texttt{cor:min}.\par
 \href{https://github.com/VladimirReshetnikov/ProveIt/blob/5af676b37eb6fe1ee69743f153d83f9ae79c3e43/docs/theorems/packages/combinatorics/independent_phase_ramsey_exact_threshold/paper.tex}{\nolinkurl{independent_phase_ramsey_exact_threshold / paper.tex}}; \texttt{thm:two}, \texttt{thm:20}, \texttt{thm:decision}, \texttt{cor:sym}.\par
-\href{https://github.com/VladimirReshetnikov/ProveIt/blob/5af676b37eb6fe1ee69743f153d83f9ae79c3e43/docs/theorems/packages/combinatorics/independent_rotation_ramsey_2026-12-02/paper.tex}{\nolinkurl{independent_rotation_ramsey_2026-12-02 / paper.tex}}; \texttt{thm:main}, \texttt{cor:explicit}.}
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/5af676b37eb6fe1ee69743f153d83f9ae79c3e43/docs/theorems/packages/combinatorics/independent_rotation_ramsey_2026-12-02/paper.tex}{\nolinkurl{independent_rotation_ramsey_2026-12-02 / paper.tex}}; \texttt{thm:main}, \texttt{cor:explicit}.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/5af676b37eb6fe1ee69743f153d83f9ae79c3e43/docs/theorems/packages/combinatorics/independent_rotation_ramsey_sharp_thresholds/paper.tex}{\nolinkurl{independent_rotation_ramsey_sharp_thresholds / paper.tex}}; \texttt{thm:main}, \texttt{prop:cert}, \texttt{prop:deletion}.}
 
 
 \clearpage\section{Coverage, consolidation, and using the archive}
@@ -2891,14 +2895,19 @@ elliptic-rank refinements are grouped by contribution. Their differing
 hypotheses remain explicit. Detailed censuses and further applications
 remain in the inventory; this editorial selection is not exhaustive.
 
-\subsection*{A recorded inconsistency}
-Two combinatorics packages make incompatible claims about the \(k\)-phase rotation
+\subsection*{An audited inconsistency}
+Two combinatorics packages made incompatible claims about the \(k\)-phase rotation
 orbit for \(3\le k\le11\): \texttt{independent\_rotation\_ramsey\_sharp\_thresholds}
 (\texttt{thm:main}) asserts that every sample of at most \(2k^2+6k-2\) points is Ramsey,
 while \texttt{independent\_phase\_ramsey\_exact\_threshold} (\texttt{thm:general})
-asserts that every centrally symmetric sample of \(2k^2+4k+3\) points is non-Ramsey. They
-agree for two phases, where \hyperref[result:B39]{B39} cites them. No higher-phase
-threshold is selected until the conflict is resolved.
+asserts that every centrally symmetric sample of \(2k^2+4k+3\) points is non-Ramsey.
+An audit on 3 December 2026 found the second claim invalid. Its reduced dual system
+keeps only rows \(i\) and \(j\) of each cross-node derivative condition, and for
+\(k\ge3\) the omitted third-row conditions make the constructed obstructions
+non-solutions. Centrally symmetric samples of \(33\) points (\(k=3\)) and \(51\)
+points (\(k=4\)) have zero dual kernel and are therefore Ramsey, conditional on the
+classification as before. The two-phase results of that package are unaffected. See
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/audits/2026-12-03-rotation-orbit-ramsey.md}{\nolinkurl{docs/theorems/audits/2026-12-03-rotation-orbit-ramsey.md}}.
 
 \subsection*{Suggested reading paths}
 \begin{itemize}

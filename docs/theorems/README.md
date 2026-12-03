@@ -17,6 +17,10 @@ yet checked or formalized:
   PDF, a delivery README, verification code and recorded outputs.
 - [`RESULTS.md`](RESULTS.md) lists the results proved in those packages, with
   full statements. The rest of this file explains that list.
+- [`audits/`](audits/) holds audits of specific package claims, with their
+  verification scripts. At present it has one:
+  [`2026-12-03-rotation-orbit-ramsey.md`](audits/2026-12-03-rotation-orbit-ramsey.md)
+  settles a contradiction between two Euclidean Ramsey packages.
 - [`web/`](web/README.md) catalogs main results published in public
   repositories by Anthropic, OpenAI and AxiomMath. Results are grouped by
   vendor, then by category, with natural-language statements and Lean
@@ -82,8 +86,11 @@ in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 2418 results have a proof in their paper.
+- 2417 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
+- 1 has a proof in its paper that an audit found invalid. It is
+  listed under "Proved in the paper, but an audit found the proof invalid",
+  with the audit's finding.
 - 109 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
@@ -93,7 +100,7 @@ them.
 A proof was found mechanically when a `proof` environment follows the
 statement or names its label (1978 results). The other 445 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 346 of them. A
+uses one of the package's imported inputs, and it did for 345 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
