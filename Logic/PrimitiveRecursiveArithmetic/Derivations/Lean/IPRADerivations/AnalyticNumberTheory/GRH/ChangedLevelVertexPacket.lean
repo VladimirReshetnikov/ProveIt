@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevelExponentPacketBounds
+import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevelExponentPacketValidity
 import IPRADerivations.AnalyticNumberTheory.GRH.GeneratedVertexNormSamples
 
 /-!
@@ -19,6 +19,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GeneratedExponentTables (count retention)
 open ChangedLevelExponentPacket (changedRaw changedIndex)
 open ChangedLevelExponentPacketBounds (changedIndex_lookup_of_dvd)
+open ChangedLevelExponentPacketValidity (changedRaw_retained)
 open RawExponentTableProgram (totientT rawTable)
 open GeneratedVertexNormSamples (values values_succ values_length samples
   samples_length samples_qnormSq nonprincipalValue subst_nonprincipalValue)
@@ -60,5 +61,23 @@ theorem changed_norm_sample_at (q Q i J k w : PTm n)
   have length_eq := (values_length (Γ := Γ) Q J k w).eqTrans (samples_length Q J k w).eqSymm
   exact .andI (lt_congr (.eqRefl _) length_eq target.andE₁)
     ((samples_qnormSq Q J k w _ target.andE₁).eqSymm.eqTrans (qnormSq_congr target.andE₂))
+
+/-- The genuine inflated value is available from a live source packet at any positive divisible levels. -/
+theorem changed_values_at_of_dvd (q Q i J k w : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
+    (hdiv : Γ ⊢[PRAAx] dvd q Q) (hi : Γ ⊢[PRAAx] lt i (count q)) :
+    Γ ⊢[PRAAx] lt (succ (changedIndex q Q i)) (length (values Q J k w)) ⋏
+      entry (values Q J k w) (succ (changedIndex q Q i)) ≐
+        nonprincipalValue (rawTable (changedRaw q Q i) Q (totientT Q)) Q (totientT Q) J k w :=
+  changed_values_at q Q i J k w hq hQ hdiv hi (changedRaw_retained hq hQ hdiv hi)
+
+/-- The matching stored squared norm follows from the same arithmetic input. -/
+theorem changed_norm_sample_at_of_dvd (q Q i J k w : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
+    (hdiv : Γ ⊢[PRAAx] dvd q Q) (hi : Γ ⊢[PRAAx] lt i (count q)) :
+    Γ ⊢[PRAAx] lt (succ (changedIndex q Q i)) (length (samples Q J k w)) ⋏
+      entry (samples Q J k w) (succ (changedIndex q Q i)) ≐
+        qnormSq (nonprincipalValue (rawTable (changedRaw q Q i) Q (totientT Q)) Q (totientT Q) J k w) :=
+  changed_norm_sample_at q Q i J k w hq hQ hdiv hi (changedRaw_retained hq hQ hdiv hi)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelVertexPacket
