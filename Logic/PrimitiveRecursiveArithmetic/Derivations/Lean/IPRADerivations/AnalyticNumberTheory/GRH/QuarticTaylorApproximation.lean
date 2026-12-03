@@ -118,10 +118,10 @@ theorem cauchy_coefficient_norm_le (m J : ℕ) (hm : Nat.Prime (4*m+1)) (j : ℕ
   exact mul_le_of_le_one_right (by positivity)
     (pow_le_one₀ (by positivity) ((inv_le_one₀ (zero_lt_one.trans_le hR)).2 hR))
 
-/-- The exact rectangle of the one-sided endpoint lies in the inner disk. -/
-theorem mem_inner_disk_of_rectangle (J : ℕ) {z : ℂ}
+/-- The report's rectangle leaves radius 1/256 for a Cauchy derivative estimate. -/
+theorem mem_inner_disk_margin_of_rectangle (J : ℕ) {z : ℂ}
     (hleft : 1/32 ≤ z.re) (hright : z.re ≤ 4) (hheight : |z.im| ≤ (J : ℝ)+8) :
-    ‖z-(anchor J : ℂ)‖ ≤ innerRadius J := by
+    ‖z-(anchor J : ℂ)‖ ≤ innerRadius J-1/256 := by
   let a : ℝ := anchor J
   have ha : 1024 ≤ a := anchor_ge J
   have hrel : |z.re-a| ≤ a-1/32 := abs_le.2 ⟨by linarith only [hleft], by linarith only [hright,ha]⟩
@@ -129,10 +129,10 @@ theorem mem_inner_disk_of_rectangle (J : ℕ) {z : ℂ}
     simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hrel 2
   have h₂ : z.im^2 ≤ ((J : ℝ)+8)^2 := by
     simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hheight 2
-  have hgeom : (a-1/32)^2+((J : ℝ)+8)^2 ≤ (a-1/64)^2 := by
+  have hgeom : (a-1/32)^2+((J : ℝ)+8)^2 ≤ (a-1/64-1/256)^2 := by
     have heq : a = 1024*((J : ℝ)+12)^2 := by simp [a,anchor]
     nlinarith only [heq, Nat.cast_nonneg (α := ℝ) J, sq_nonneg (J : ℝ)]
-  change ‖z-(a : ℂ)‖ ≤ a-1/64
+  change ‖z-(a : ℂ)‖ ≤ a-1/64-1/256
   have hnorm : ‖z-(a : ℂ)‖^2 = (z.re-a)^2+z.im^2 := by
     rw [Complex.sq_norm,Complex.normSq_apply,Complex.sub_re,Complex.sub_im,
       Complex.ofReal_re,Complex.ofReal_im,sub_zero]
@@ -140,6 +140,13 @@ theorem mem_inner_disk_of_rectangle (J : ℕ) {z : ℂ}
   apply le_of_pow_le_pow_left₀ (by decide : (2 : ℕ) ≠ 0) (by linarith only [ha])
   rw [hnorm]
   exact (add_le_add h₁ h₂).trans hgeom
+
+/-- The exact rectangle of the one-sided endpoint lies in the inner disk. -/
+theorem mem_inner_disk_of_rectangle (J : ℕ) {z : ℂ}
+    (hleft : 1/32 ≤ z.re) (hright : z.re ≤ 4) (hheight : |z.im| ≤ (J : ℝ)+8) :
+    ‖z-(anchor J : ℂ)‖ ≤ innerRadius J :=
+  (mem_inner_disk_margin_of_rectangle J hleft hright hheight).trans
+    (sub_le_self _ (by norm_num))
 
 private theorem grid_payment (q J k : ℕ) :
     (terms q J k : ℝ)*(2/(denominator q J k : ℝ))*((anchor J : ℝ)+1)^(terms q J k) ≤
