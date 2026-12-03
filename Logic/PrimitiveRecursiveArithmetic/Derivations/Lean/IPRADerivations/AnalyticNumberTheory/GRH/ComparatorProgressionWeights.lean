@@ -24,7 +24,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- Dyadic logarithm of a prime base admitted by the residue class of
 the retained prime-power integer. -/
-private def progressionBody : PTm 2 :=
+def progressionBody : PTm 2 :=
   let z := var 1
   let row := entry (fstT (sndT z)) (var 0)
   blog (pw (fstT row) (fstT z)) *
@@ -42,7 +42,8 @@ private def matrixBody : PTm 3 :=
   (blog (pw (fstT row) (fstT z)) * eqb (rem (monus (sndT row) one) i) zero) *
     divisorWeight (sndT (sndT z)) i
 
-private theorem progression_body_at (i D R r : PTm n) :
+/-- Read the dyadic weight and exact residue test at a retained-row index. -/
+theorem progression_body_at (i D R r : PTm n) :
     Γ ⊢[PRAAx] inst2 progressionBody i (pairT D (pairT R r)) ≐
       blog (pw (fstT (entry R i)) D) * eqb (rem (monus (sndT (entry R i)) one) r) zero := by
   have h := snd_pair (Γ := Γ) D (pairT R r)
