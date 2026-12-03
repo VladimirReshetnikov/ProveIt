@@ -1,3 +1,4 @@
+import Lib.General.Algebra.HeckeTransferComposition
 import Lib.General.Algebra.PowerSeriesInversePrefix
 import New.UpperBound.Divisibility.ChainValuation
 import New.UpperBound.Objects.CharactersAtLevel
@@ -792,6 +793,81 @@ lemma IsWeakChainDatum.exists_sum_heckeSplit_lift_eq_pow_smul (H : IsWeakChainDa
   simp only [c]
   simp [mul_smul]
 
+/-- A bounded composition of specified stage tables gives the transfer
+identity on the original chain. -/
+lemma sum_heckeSplit_chain_eq_pow_smul_of_stageTable
+    {p : ℕ} [hp : Fact p.Prime] [PadicPlace p] {l : FinPlace D.E} (hl_split : star l ≠ l)
+    (stage : ℕ → ℕ → ℕ → embValRing)
+    (hStage : ∀ (e : ℕ), ∀ x ∈ Ψ.support,
+      ∀ φ ∈ sphericalAt (algFormRep D.columnCount (D.lastEntry e) (n := D.X e)) l,
+        (D.liftKernel ϑ e).lift (D.translateDatum x e) φ ∈
+          sphericalAt (algFormRep D.columnCount (D.lastEntry (e + 1))) l ∧
+        ∀ i ≤ D.ceilLogLifts p,
+          ∑ i' ≤ i, (stage e i i' : ℂ) •
+              heckeSplit (algFormRep D.columnCount (D.lastEntry (e + 1))) hl_split i'
+                ((D.liftKernel ϑ e).lift (D.translateDatum x e) φ) =
+            (p : ℂ) ^ (D.f * D.ceilLogLifts p * D.t) •
+              (D.liftKernel ϑ e).lift (D.translateDatum x e)
+                (heckeSplit (algFormRep D.columnCount (D.lastEntry e)) hl_split i φ))
+    (e : ℕ) :
+    ∀ x ∈ Ψ.support,
+      ∀ φ ∈ sphericalAt (algFormRep D.columnCount (D.lastEntry 0) (n := D.X 0)) l,
+        chain (D.liftKernel ϑ) (D.translateDatum x) e φ ∈
+          sphericalAt (algFormRep D.columnCount (D.lastEntry e)) l ∧
+        ∑ i ≤ D.ceilLogLifts p,
+            ((triangularTransferPrefix stage (D.ceilLogLifts p) e).getD i 0 : ℂ) •
+            heckeSplit (algFormRep D.columnCount (D.lastEntry e)) hl_split i
+              (chain (D.liftKernel ϑ) (D.translateDatum x) e φ) =
+          (p : ℂ) ^ (e * (D.f * D.ceilLogLifts p * D.t)) •
+            chain (D.liftKernel ϑ) (D.translateDatum x) e
+              (heckeSplit (algFormRep D.columnCount (D.lastEntry 0)) hl_split
+                (D.ceilLogLifts p) φ) := by
+  set r : ℕ := D.ceilLogLifts p
+  induction e with
+  | zero =>
+    intro x _ φ hφ
+    refine ⟨hφ, ?_⟩
+    calc
+      ∑ i ≤ r, ((triangularTransferPrefix stage r 0).getD i 0 : ℂ) •
+            heckeSplit (algFormRep D.columnCount (D.lastEntry 0)) hl_split i
+              (chain (D.liftKernel ϑ) (D.translateDatum x) 0 φ) =
+          ∑ i ≤ r, ((Pi.single r (1 : embValRing) : ℕ → embValRing) i : ℂ) •
+            heckeSplit (algFormRep D.columnCount (D.lastEntry 0)) hl_split i
+              (chain (D.liftKernel ϑ) (D.translateDatum x) 0 φ) := by
+        refine sum_congr rfl fun i hi ↦ ?_
+        rw [triangularTransferPrefix_zero_getD stage (mem_Iic.1 hi), Pi.single_apply]
+      _ = _ := by simp [chain, compUpTo, Pi.single_apply, apply_ite]
+  | succ e ih =>
+    -- Apply the next lift `Θ` to the identity for `e` lifts, multiply by `p ^ (f r t)`, and move
+    -- each `T_i` through `Θ`.
+    intro x hx φ hφ
+    let c (i : ℕ) := (triangularTransferPrefix stage r e).getD i 0
+    let d := stage e
+    obtain ⟨h_sph, h_chain⟩ := ih x hx φ hφ
+    obtain ⟨h_sph', h_lift⟩ := hStage e x hx _ h_sph
+    refine ⟨h_sph', ?_⟩
+    let Θ : D.FormX e →ₗ[ℂ] D.FormX (e + 1) := (D.liftKernel ϑ e).lift (D.translateDatum x e)
+    let F : D.FormX 0 →ₗ[ℂ] D.FormX e := chain (D.liftKernel ϑ) (D.translateDatum x) e
+    let T (j i : ℕ) : Module.End ℂ (D.FormX j) :=
+      heckeSplit (algFormRep D.columnCount (D.lastEntry j)) hl_split i
+    -- By definition, the chain of `e + 1` lifts is `Θ` after `F`.
+    calc ∑ i' ≤ r, ((triangularTransferPrefix stage r (e + 1)).getD i' 0 : ℂ) •
+          T (e + 1) i' (Θ (F φ))
+        = ∑ i' ≤ r, ((∑ i ∈ Icc i' r, c i * d i i' : embValRing) : ℂ) •
+            T (e + 1) i' (Θ (F φ)) := by
+          refine sum_congr rfl fun i' hi' ↦ ?_
+          rw [triangularTransferPrefix_succ_getD stage (mem_Iic.1 hi') e]
+      _ = ∑ i ≤ r, (c i : ℂ) • ∑ i' ≤ i, (d i i' : ℂ) • T (e + 1) i' (Θ (F φ)) := by
+          simp only [smul_sum, smul_smul]
+          rw [sum_comm' (t' := Iic r) (s' := fun i' ↦ Icc i' r) (by simp; omega)]
+          simp [sum_smul]
+      _ = (p : ℂ) ^ (D.f * r * D.t) • Θ (∑ i ≤ r, (c i : ℂ) • T e i (F φ)) := by
+          rw [map_sum, smul_sum]
+          refine sum_congr rfl fun i hi ↦ ?_
+          rw [h_lift i (mem_Iic.1 hi), map_smul, smul_comm]
+      _ = (p : ℂ) ^ ((e + 1) * (D.f * r * D.t)) • Θ (F (T 0 r φ)) := by
+          rw [h_chain, map_smul, smul_smul, ← pow_add, Nat.succ_mul, add_comm (e * _)]
+
 /-- **Iteration over the lifts.** Let `ϑ` be a twist and `Ψ` a weak chain datum for `ϑ`: the
 coefficients, on tuples `x = (x_j)` of finite adelic matrices, of a jointly invariant sum of the
 tensors `⊗_j D.translateDatum x j`. Let `p` be a prime coprime to the norm of `ϑ.Q`, and let `Λ` be
@@ -818,36 +894,9 @@ lemma IsWeakChainDatum.exists_sum_heckeSplit_chain_eq_pow_smul (H : IsWeakChainD
             chain (D.liftKernel ϑ) (D.translateDatum x) e
               (heckeSplit (algFormRep D.columnCount (D.lastEntry 0)) hl_split
                 (D.ceilLogLifts p) φ) := by
-  set r : ℕ := D.ceilLogLifts p
-  induction e with
-  | zero =>
-    refine ⟨Pi.single r 1, fun x _ φ hφ ↦ ⟨hφ, ?_⟩⟩
-    simp [chain, compUpTo, Pi.single_apply, apply_ite]
-  | succ e ih =>
-    -- Apply the next lift `Θ` to the identity for `e` lifts, multiply by `p ^ (f r t)`, and move
-    -- each `T_i` through `Θ`.
-    obtain ⟨c, h_chain⟩ := ih
-    obtain ⟨d, h_lift⟩ := H.exists_sum_heckeSplit_lift_eq_pow_smul hQ hΛ hl hl_split e
-    refine ⟨fun i' ↦ ∑ i ∈ Icc i' r, c i * d i i', fun x hx φ hφ ↦ ?_⟩
-    obtain ⟨h_sph, h_chain⟩ := h_chain x hx φ hφ
-    obtain ⟨h_sph', h_lift⟩ := h_lift x hx _ h_sph
-    refine ⟨h_sph', ?_⟩
-    let Θ : D.FormX e →ₗ[ℂ] D.FormX (e + 1) := (D.liftKernel ϑ e).lift (D.translateDatum x e)
-    let F : D.FormX 0 →ₗ[ℂ] D.FormX e := chain (D.liftKernel ϑ) (D.translateDatum x) e
-    let T (j i : ℕ) : Module.End ℂ (D.FormX j) :=
-      heckeSplit (algFormRep D.columnCount (D.lastEntry j)) hl_split i
-    -- By definition, the chain of `e + 1` lifts is `Θ` after `F`.
-    calc ∑ i' ≤ r, ((∑ i ∈ Icc i' r, c i * d i i' : embValRing) : ℂ) • T (e + 1) i' (Θ (F φ))
-        = ∑ i ≤ r, (c i : ℂ) • ∑ i' ≤ i, (d i i' : ℂ) • T (e + 1) i' (Θ (F φ)) := by
-          simp only [smul_sum, smul_smul]
-          rw [sum_comm' (t' := Iic r) (s' := fun i' ↦ Icc i' r) (by simp; omega)]
-          simp [sum_smul]
-      _ = (p : ℂ) ^ (D.f * r * D.t) • Θ (∑ i ≤ r, (c i : ℂ) • T e i (F φ)) := by
-          rw [map_sum, smul_sum]
-          refine sum_congr rfl fun i hi ↦ ?_
-          rw [h_lift i (mem_Iic.1 hi), map_smul, smul_comm]
-      _ = (p : ℂ) ^ ((e + 1) * (D.f * r * D.t)) • Θ (F (T 0 r φ)) := by
-          rw [h_chain, map_smul, smul_smul, ← pow_add, Nat.succ_mul, add_comm (e * _)]
+  choose stage hStage using fun j ↦ H.exists_sum_heckeSplit_lift_eq_pow_smul hQ hΛ hl hl_split j
+  exact ⟨fun i ↦ (triangularTransferPrefix stage (D.ceilLogLifts p) e).getD i 0,
+    sum_heckeSplit_chain_eq_pow_smul_of_stageTable (ϑ := ϑ) (Ψ := Ψ) hl_split stage hStage e⟩
 
 omit hp in
 /-- With `𝔯 = D.ceilLogLifts p`, the exponent `j f 𝔯 t` of the power of `p` needed for `j ≤ m` lifts
