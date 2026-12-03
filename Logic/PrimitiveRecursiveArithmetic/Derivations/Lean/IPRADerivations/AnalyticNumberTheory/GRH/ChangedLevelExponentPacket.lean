@@ -97,6 +97,27 @@ private theorem liftDigitBody_at (C q Q i : PTm n) :
     Matrix.cons_val_zero,Matrix.cons_val_one,liftData]
   ipra_congr (liftDigit (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hC,hq,hQ,.eqRefl i] using [subst_liftDigit]
 
+/-- Equality of the computed lifted digits at all target indices gives
+equality of their packed raw codes, independently of the source levels. -/
+theorem liftRaw_congr_digits (C D q M Q : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift Q) ⟶
+      liftDigit (Syn.shift C) (Syn.shift q) (Syn.shift Q) (var 0) ≐
+        liftDigit (Syn.shift D) (Syn.shift M) (Syn.shift Q) (var 0))) :
+    Γ ⊢[PRAAx] liftRaw C q Q ≐ liftRaw D M Q := by
+  let K := succ (totientT Q)
+  refine sum_congr_bounded _ _ (pairT K (liftData C q Q)) (pairT K (liftData D M Q)) Q (.allI (.impI ?_))
+  let sh (u : PTm n) := Syn.shift u
+  let j : PTm (n+1) := var 0
+  let Δ := lt j (sh Q) :: Γ.map Fm.shift
+  have digits : Δ ⊢[PRAAx] liftDigit (sh C) (sh q) (sh Q) j ≐ liftDigit (sh D) (sh M) (sh Q) j :=
+    .impE h.allOpen.wk Prf.hyp0
+  have readLeft := (weighted_digit_body_at (Γ := Δ) liftDigitBody j (liftData (sh C) (sh q) (sh Q)) (sh K)).eqTrans
+    (congrMul (liftDigitBody_at (sh C) (sh q) (sh Q) j) (.eqRefl _))
+  have readRight := (weighted_digit_body_at (Γ := Δ) liftDigitBody j (liftData (sh D) (sh M) (sh Q)) (sh K)).eqTrans
+    (congrMul (liftDigitBody_at (sh D) (sh M) (sh Q) j) (.eqRefl _))
+  simpa only [sh,j,Δ,Syn.shift,subst_pairT,liftData] using
+    readLeft.eqTrans ((congrMul digits (.eqRefl _)).eqTrans readRight.eqSymm)
+
 /-- Every target digit fits in its radix. -/
 def liftDigitsBounded (C q Q : PTm n) : Fm PTm n :=
   Fm.all (lt (var 0) (Syn.shift Q) ⟶
