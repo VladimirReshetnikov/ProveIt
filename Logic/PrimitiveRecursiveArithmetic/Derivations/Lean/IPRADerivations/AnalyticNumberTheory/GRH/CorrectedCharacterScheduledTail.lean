@@ -12,7 +12,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GeneratedExponentTables (block count)
-open RetainedCharacterDyadicCycle (cycleSamplePrecision cycle_dyadic_at_sample)
+open RetainedCharacterDyadicCycle (cycleSamplePrecision cycle_dyadic cycle_dyadic_at_sample)
 open RetainedCharacterCycle (cycleSum)
 open CharacterMeanZeroTable (rowBody row_body_at correctedTable subst_correctedTable correctedTable_entry_distance)
 open NonprincipalExponentCoefficient (valueTable subst_valueTable)
@@ -236,17 +236,17 @@ theorem literal_corrected_raw_cutoff_distance (start N q ordinal u K p a b tpos 
       (correction_denominator_positive q u hq) hd (literal_cycle_correction_bound q ordinal u hq hOrdinal))
 
 set_option maxHeartbeats 300000 in
-/-- The raw literal evaluator inherits the geometric band estimate at a common
-root clock covering both the band scale and the requested dyadic decay. -/
-theorem literal_raw_window_geometric (J L q ordinal u K p a b tpos tneg den R d t S : PTm n)
+/-- The raw literal evaluator inherits the geometric band estimate at any literal
+root clock above the floor for the band scale and dyadic decay. -/
+theorem literal_raw_window_geometric_at_clock (J L q ordinal c u K p a b tpos tneg den R d t S : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hOrdinal : Γ ⊢[PRAAx] lt ordinal (count q))
     (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a)) (hd : Γ ⊢[PRAAx] le one den)
     (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
     (hRs : Γ ⊢[PRAAx] le R (q*J)) (ht : Γ ⊢[PRAAx] le (unit (d*t)) (q*J))
     (hL : Γ ⊢[PRAAx] le (q*L) (S*unit (d*t))) (hP : Γ ⊢[PRAAx] le (d*t) p)
-    (hClock : Γ ⊢[PRAAx] le ((d+one)*t) u) :
+    (hClock : Γ ⊢[PRAAx] le ((d+one)*t) u)
+    (hRoot : Γ ⊢[PRAAx] le (cycleSamplePrecision q u) c) :
     let T := entry (block q) ordinal
-    let c := cycleSamplePrecision q u
     let cap := two*(q*(pw (num 3) (num 8)+one))
     Γ ⊢[PRAAx] bounded
       (qsub (rawFiniteValue (q*J+q*L) (sndT T) q (fstT T) c K p a b tpos tneg den)
@@ -267,15 +267,43 @@ theorem literal_raw_window_geometric (J L q ordinal u K p a b tpos tneg den R d 
     exact le_trans (le_congr (by ipra_ring) (by ipra_ring)
       (Common.mul_le_mul (le_refl (num 3)) (mul_le_mul_right (unit t) hL)))
       (mul_le_mul_left (num 3*S) (le_trans hPowLe hQN))
-  have correction := literal_corrected_raw_cutoff_distance (q*J) (q*L) q ordinal u K p a b tpos tneg den hq hOrdinal hd
-  have er := GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _ hF hT strong correction
-  have norm := literal_retained_window_geometric J L q ordinal u K p a b tpos tneg den R d t S
-    hq hOrdinal hb hab hd hR hRs ht hL hP
+  let T := entry (block q) ordinal
+  have hCycle : Γ ⊢[PRAAx] bounded (cycleSum (sndT T) q (fstT T) c) (q*one) F :=
+    bounded_radius_mono _ _ _ _ _ (unit_positive u) hF
+      (le_of_eq_add (d := zero) (by dsimp only [F]; unfold correctionDenominator; ipra_ring))
+      (cycle_dyadic q ordinal c u (Common.pos_of_one_le hq) hOrdinal hRoot)
+  have correction := corrected_raw_cutoff_distance (q*J) (q*L) (sndT T) q (fstT T) c
+    K p a b tpos tneg den one F hq hF hd hCycle
+  have er := GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _ hF hT strong
+    (distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) correction)
+  have norm := CorrectedCharacterWeightedTail.retained_aligned_window_geometric J L q ordinal c
+    K p a b tpos tneg den R d t one F S hq hOrdinal hF hF hCycle
+    hb hab hd hR hRs ht hL hP
   have dc := (GaussianReconstructionRoots.distance_zero_iff _ _ _ hT).iffMpr norm
   exact (GaussianReconstructionRoots.distance_zero_iff _ _ _ hT).iffMp
     (distance_congr (.eqRefl _) (.eqRefl _) (add_comm _ _) (.eqRefl _)
       (GaussianRationalDistanceOrder.distance_triangle_same _ _ z _ _ _ hT
         (GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ hT er) dc))
+
+set_option maxHeartbeats 300000 in
+/-- The raw literal evaluator inherits the geometric band estimate at a common
+root clock covering both the band scale and the requested dyadic decay. -/
+theorem literal_raw_window_geometric (J L q ordinal u K p a b tpos tneg den R d t S : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hOrdinal : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a)) (hd : Γ ⊢[PRAAx] le one den)
+    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
+    (hRs : Γ ⊢[PRAAx] le R (q*J)) (ht : Γ ⊢[PRAAx] le (unit (d*t)) (q*J))
+    (hL : Γ ⊢[PRAAx] le (q*L) (S*unit (d*t))) (hP : Γ ⊢[PRAAx] le (d*t) p)
+    (hClock : Γ ⊢[PRAAx] le ((d+one)*t) u) :
+    let T := entry (block q) ordinal
+    let c := cycleSamplePrecision q u
+    let cap := two*(q*(pw (num 3) (num 8)+one))
+    Γ ⊢[PRAAx] bounded
+      (qsub (rawFiniteValue (q*J+q*L) (sndT T) q (fstT T) c K p a b tpos tneg den)
+        (rawFiniteValue (q*J) (sndT T) q (fstT T) c K p a b tpos tneg den))
+      (cap*(num 3+S*(num 9*R+two))+num 3*S) (unit t) :=
+  literal_raw_window_geometric_at_clock J L q ordinal (cycleSamplePrecision q u) u K p a b tpos tneg den R d t S
+    hq hOrdinal hb hab hd hR hRs ht hL hP hClock (le_refl _)
 
 set_option maxHeartbeats 300000 in
 /-- The raw literal evaluator inherits the dyadic band estimate at a common
