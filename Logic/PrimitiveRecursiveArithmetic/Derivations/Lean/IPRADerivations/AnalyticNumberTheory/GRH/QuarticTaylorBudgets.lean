@@ -107,7 +107,8 @@ private theorem read_binaryLength_minimal (x : PTm n) (e : Fin n → ℕ)
   rw [holds_le,eval_pw,eval_two,show termValue u e = i from eval_numeral i e] at h
   exact h
 
-private theorem read_binaryLength (x : PTm n) (e : Fin n → ℕ) :
+/-- The bounded binary search reads back the ceiling of the base-two logarithm. -/
+theorem read_binaryLength (x : PTm n) (e : Fin n → ℕ) :
     termValue (binaryLength x) e = Nat.clog 2 (termValue x e) := by
   have htwo : 1 < (2 : ℕ) := by decide
   apply Nat.le_antisymm
