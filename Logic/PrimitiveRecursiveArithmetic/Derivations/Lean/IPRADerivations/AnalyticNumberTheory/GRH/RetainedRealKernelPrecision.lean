@@ -46,12 +46,12 @@ theorem point_real_lower (x S a b A B : PTm n)
     (le_congr (by ipra_ring) (.eqRefl _)
       (le_trans hsq (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (B*B) hx))))
 
-/-- A real abscissa at least one quarter is enough for the actual
-reciprocal, even at signed height zero. -/
-theorem kernel_inverse_bound (h x S a b : PTm n)
+/-- The actual kernel denominator has norm at least one quarter
+at every height if its real abscissa is at least one quarter. -/
+theorem kernel_denominator_real_lower (h x S a b : PTm n)
     (hh : Γ ⊢[PRAAx] le one h) (hS : Γ ⊢[PRAAx] le one S)
     (hx : Γ ⊢[PRAAx] le S (num 4*x)) :
-    Γ ⊢[PRAAx] bounded (reciprocal (kernelDenominator h x S a b)) (num 4) one := by
+    Γ ⊢[PRAAx] lower (kernelDenominator h x S a b) one (num 4) := by
   have h₀ := point_real_lower h one zero zero one one (le_refl one) (le_refl one)
     (le_congr (one_mul _).eqSymm (one_mul _).eqSymm hh)
   have h₁ := point_real_lower x S a b one (num 4) hS (Common.one_le_succ (num 3))
@@ -61,9 +61,15 @@ theorem kernel_inverse_bound (h x S a b : PTm n)
   have hpair := product_lower _ _ _ _ _ _ (le_refl one) (Common.one_le_succ (num 3)) h₀ h₁
   have pair := lower_congr (.eqRefl _) (one_mul _) (one_mul _) hpair
   have hprod := product_lower _ _ _ _ _ _ (Common.one_le_succ (num 3)) (le_refl one) pair h₂
-  have hlow : Γ ⊢[PRAAx] lower (kernelDenominator h x S a b) one (num 4) :=
-    lower_congr (.eqRefl _) (one_mul _) (Common.mul_one_right _) hprod
-  exact inverse_bound _ _ _ (le_refl _) (Common.one_le_succ (num 3)) hlow
+  exact lower_congr (.eqRefl _) (one_mul _) (Common.mul_one_right _) hprod
+
+/-- The inverse of the actual positive-real-part kernel denominator
+has norm at most four, including at signed height zero. -/
+theorem kernel_inverse_bound (h x S a b : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hS : Γ ⊢[PRAAx] le one S)
+    (hx : Γ ⊢[PRAAx] le S (num 4*x)) :
+    Γ ⊢[PRAAx] bounded (reciprocal (kernelDenominator h x S a b)) (num 4) one :=
+  inverse_bound _ _ _ (le_refl _) (Common.one_le_succ (num 3)) (kernel_denominator_real_lower h x S a b hh hS hx)
 
 /-- Error numerator for the same kernel sample at two phase clocks. -/
 def precisionNumerator (y h : PTm n) : PTm n := num 16*phaseBudget y h
