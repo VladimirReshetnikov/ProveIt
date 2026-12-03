@@ -153,6 +153,72 @@ private theorem read_step (S : PTm n) (e : Fin n → ℕ) (hS : 0 < termValue S 
   rw [read_point _ _ _ _ e hS,h1,eval_zero]
   exact Complex.ext (by simp [horizontalPoint]) (by simp [horizontalPoint,imaginaryArgument])
 
+/-- The kernel is sampled at the exact rational point. A lower bound
+on the norm of its denominator converts the numerator error into the
+kernel error, including at real points away from the poles. -/
+theorem kernel_error_of_denominator (p y h x S a b : PTm n) (e : Fin n → ℕ)
+    (hy : 0 < termValue y e) (hS : 0 < termValue S e)
+    (hx : termValue x e ≤ 2*termValue S e) (d : ℝ) (hd₀ : 0 < d)
+    (hd : let z := horizontalPoint (termValue x e) (termValue S e) (termValue a e) (termValue b e)
+      d ≤ ‖(termValue h e : ℂ)*z*(z+1)‖) :
+    let z := horizontalPoint (termValue x e) (termValue S e) (termValue a e) (termValue b e)
+    let Y := termValue y e+termValue h e
+    ‖smoothingKernel (termValue y e) Y (termValue h e) z-readGaussian (kernel p y h x S a b) e‖ ≤
+      2*((Y : ℝ)^3+(termValue y e : ℝ)^3)/(d*(2 : ℝ)^(termValue p e)) := by
+  let s := termValue S e
+  let z := horizontalPoint (termValue x e) s (termValue a e) (termValue b e)
+  let Y := termValue y e+termValue h e
+  let D := (termValue h e : ℂ)*z*(z+1)
+  let P := fun N => roundedPower (termValue p e) N (termValue x e) s (termValue a e) (termValue b e)
+  have hn : readGaussian (kernelDenominator h x S a b) e ≠ 0 := by
+    rw [read_denominator _ _ _ _ _ e hS]
+    exact norm_pos_iff.1 (hd₀.trans_le hd)
+  have hy' := power_error (termValue p e) (termValue y e) (termValue x e) s
+    (termValue a e) (termValue b e) hy hS hx
+  have hY' := power_error (termValue p e) Y (termValue x e) s
+    (termValue a e) (termValue b e) (Nat.add_pos_left hy _) hS hx
+  have numBound :
+      ‖((Y : ℂ)^(z+1)-(termValue y e : ℂ)^(z+1))-(P Y-P (termValue y e))‖ ≤
+      2*((Y : ℝ)^3+(termValue y e : ℝ)^3)/(2 : ℝ)^(termValue p e) := by
+    rw [show ((Y : ℂ)^(z+1)-(termValue y e : ℂ)^(z+1))-(P Y-P (termValue y e)) =
+        ((Y : ℂ)^(z+1)-P Y)-((termValue y e : ℂ)^(z+1)-P (termValue y e)) by ring]
+    exact (norm_sub_le _ _).trans ((add_le_add hY' hy').trans_eq (by ring))
+  dsimp only
+  rw [kernel,read_qmul,read_qsub,read_reciprocal _ e hn,
+    read_denominator _ _ _ _ _ e hS,read_power,read_power,eval_add,smoothingKernel,← div_eq_mul_inv]
+  change ‖((Y : ℂ)^(z+1)-(termValue y e : ℂ)^(z+1))/D-(P Y-P (termValue y e))/D‖ ≤ _
+  rw [← sub_div,norm_div]
+  have hnum : 0 ≤ 2*((Y : ℝ)^3+(termValue y e : ℝ)^3)/(2 : ℝ)^(termValue p e) := by positivity
+  exact (div_le_div_of_nonneg_right numBound (norm_nonneg D)).trans
+    ((div_le_div_of_nonneg_left hnum hd₀ hd).trans_eq (by ring))
+
+/-- The real-part bound for a crossed report root also pays the kernel
+error when that root lies on the real axis. -/
+theorem kernel_error_of_real_lower (p y h x S a b : PTm n) (e : Fin n → ℕ)
+    (hy : 0 < termValue y e) (hh : 0 < termValue h e) (hS : 0 < termValue S e)
+    (hx : termValue x e ≤ 2*termValue S e) (hlo : (1 : ℝ)/4 ≤ (termValue x e : ℝ)/termValue S e) :
+    let z := horizontalPoint (termValue x e) (termValue S e) (termValue a e) (termValue b e)
+    let Y := termValue y e+termValue h e
+    ‖smoothingKernel (termValue y e) Y (termValue h e) z-readGaussian (kernel p y h x S a b) e‖ ≤
+      8*((Y : ℝ)^3+(termValue y e : ℝ)^3)/((termValue h e : ℝ)*(2 : ℝ)^(termValue p e)) := by
+  let z := horizontalPoint (termValue x e) (termValue S e) (termValue a e) (termValue b e)
+  have hz : (1 : ℝ)/4 ≤ ‖z‖ := hlo.trans ((le_abs_self z.re).trans (Complex.abs_re_le_norm z))
+  have hz₁ : (1 : ℝ) ≤ ‖z+1‖ := by
+    have hr : (1 : ℝ) ≤ (z+1).re := by
+      change (1 : ℝ)/4 ≤ z.re at hlo
+      rw [Complex.add_re,Complex.one_re]
+      linarith only [hlo]
+    exact hr.trans ((le_abs_self (z+1).re).trans (Complex.abs_re_le_norm (z+1)))
+  have hd₀ : 0 < (termValue h e : ℝ)/4 := by positivity
+  have hd : (termValue h e : ℝ)/4 ≤ ‖(termValue h e : ℂ)*z*(z+1)‖ := by
+    rw [norm_mul,norm_mul,Complex.norm_natCast]
+    have hm := mul_le_mul hz hz₁ (show (0 : ℝ) ≤ 1 from zero_le_one) (norm_nonneg z)
+    calc
+      (termValue h e : ℝ)/4 = (termValue h e : ℝ)*(1/4*1) := by ring
+      _ ≤ (termValue h e : ℝ)*(‖z‖*‖z+1‖) := mul_le_mul_of_nonneg_left hm (Nat.cast_nonneg _)
+      _ = _ := by ring
+  exact (kernel_error_of_denominator p y h x S a b e hy hS hx _ hd₀ hd).trans_eq (by ring)
+
 /-- The actual horizontal cell weight is within the dyadic sampling
 error of the smoothing kernel at the same rational query, multiplied by
 the real contour step. Both signs of the nonzero height are covered. -/
@@ -173,7 +239,6 @@ theorem row_weight_error (p y h x S a b : PTm n) (e : Fin n → ℕ)
   let Y := termValue y e+termValue h e
   let D := (termValue h e : ℂ)*z*(z+1)
   let d := (termValue h e : ℝ)*t^2
-  let P := fun N => roundedPower (termValue p e) N (termValue x e) s (termValue a e) (termValue b e)
   have ht₀ : t ≠ 0 := div_ne_zero
     (sub_ne_zero.2 (by exact_mod_cast ht : (termValue a e : ℝ) ≠ termValue b e)) (by positivity)
   have hd₀ : 0 < d := mul_pos (by positivity) (sq_pos_of_ne_zero ht₀)
@@ -186,31 +251,10 @@ theorem row_weight_error (p y h x S a b : PTm n) (e : Fin n → ℕ)
     rw [norm_mul,norm_mul,Complex.norm_natCast]
     have hc := mul_le_mul hz hz' (abs_nonneg _) (norm_nonneg _)
     exact (mul_le_mul_of_nonneg_left hc (by positivity)).trans_eq (by ring)
-  have hn : readGaussian (kernelDenominator h x S a b) e ≠ 0 := by
-    rw [read_denominator _ _ _ _ _ e hS]
-    exact norm_pos_iff.1 (hd₀.trans_le hd)
-  have hy' := power_error (termValue p e) (termValue y e) (termValue x e) s
-    (termValue a e) (termValue b e) hy hS hx
-  have hY' := power_error (termValue p e) Y (termValue x e) s
-    (termValue a e) (termValue b e) (Nat.add_pos_left hy _) hS hx
-  have numBound :
-      ‖((Y : ℂ)^(z+1)-(termValue y e : ℂ)^(z+1))-(P Y-P (termValue y e))‖ ≤
-      2*((Y : ℝ)^3+(termValue y e : ℝ)^3)/(2 : ℝ)^(termValue p e) := by
-    rw [show ((Y : ℂ)^(z+1)-(termValue y e : ℂ)^(z+1))-(P Y-P (termValue y e)) =
-        ((Y : ℂ)^(z+1)-P Y)-((termValue y e : ℂ)^(z+1)-P (termValue y e)) by ring]
-    exact (norm_sub_le _ _).trans ((add_le_add hY' hy').trans_eq (by ring))
+  have err := kernel_error_of_denominator p y h x S a b e hy hS hx d hd₀ hd
   dsimp only
-  rw [rowWeight,read_qmul,read_step _ e hS,kernel,read_qmul,read_qsub,read_reciprocal _ e hn,
-    read_denominator _ _ _ _ _ e hS,read_power,read_power,eval_add,smoothingKernel,← div_eq_mul_inv]
-  change ‖((1/(s : ℝ) : ℝ) : ℂ)*(((Y : ℂ)^(z+1)-(termValue y e : ℂ)^(z+1))/D)-
-    ((1/(s : ℝ) : ℝ) : ℂ)*((P Y-P (termValue y e))/D)‖ ≤ _
-  rw [← mul_sub,← sub_div,norm_mul,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (by positivity)]
-  have hnum : 0 ≤ 2*((Y : ℝ)^3+(termValue y e : ℝ)^3)/(2 : ℝ)^(termValue p e) := by positivity
-  calc
-    _ ≤ (1/(s : ℝ))*(2*((Y : ℝ)^3+(termValue y e : ℝ)^3)/(2 : ℝ)^(termValue p e)/d) :=
-      mul_le_mul_of_nonneg_left
-        ((div_le_div_of_nonneg_right numBound (norm_nonneg D)).trans (div_le_div_of_nonneg_left hnum hd₀ hd))
-        (by positivity)
-    _ = _ := by dsimp only [d]; ring
+  rw [rowWeight,read_qmul,read_step _ e hS,← mul_sub,norm_mul,Complex.norm_real,
+    Real.norm_eq_abs,abs_of_nonneg (by positivity)]
+  exact (mul_le_mul_of_nonneg_left err (by positivity)).trans_eq (by dsimp only [d]; ring)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalContourKernelReading
