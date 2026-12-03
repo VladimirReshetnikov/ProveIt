@@ -30,7 +30,7 @@ noncomputable def computedApproximant (m J k : ℕ) : Polynomial ℂ :=
   shifted (computedCoefficient m J (coefficientPrecision (4*m+1) J k))
     (anchor J : ℂ) (terms (4*m+1) J k)
 
-private theorem coefficient_payment (q J k : ℕ) :
+theorem coefficient_payment (q J k : ℕ) :
     let N := terms q J k
     (N : ℝ)*((anchor J : ℝ)+1)^N/(2 : ℝ)^(coefficientPrecision q J k) ≤
       (1/2 : ℝ)^k/2 := by

@@ -17,7 +17,7 @@ at most (2^{-k}/2). -/
 def terms (M ν k : ℕ) : ℕ :=
   ν*(k+(Nat.log 2 (2*M*ν)).succ)
 
-private theorem pow_block_le_half {ρ : ℝ} {ν : ℕ} (hν : 0 < ν) (hρ : 0 ≤ ρ)
+theorem pow_block_le_half {ρ : ℝ} {ν : ℕ} (hν : 0 < ν) (hρ : 0 ≤ ρ)
     (hgap : (1 : ℝ)/ν ≤ 1-ρ) : ρ^ν ≤ 1/2 := by
   have hνr : 0 < (ν : ℝ) := by exact_mod_cast hν
   let u : ℝ := 1/(ν : ℝ)

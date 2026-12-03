@@ -6,6 +6,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.GaussianTaylorSplitCoreReading
 -/
 
 set_option autoImplicit false
+set_option maxRecDepth 4096
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorDiskError
 
@@ -43,7 +44,7 @@ private theorem read_diskCost (q J k : PTm n) (e : Fin n → ℕ) :
   rw [diskCost,eval_mul,eval_mul,eval_two,eval_succ,read_magnitude,eval_pw,eval_succ,
     QuarticTaylorCoefficientReading.eval_anchor,QuarticTaylorBudgets.read_termCountFor,eval_succ]
 
-private theorem source_eval (q J k : PTm n) (e : Fin n → ℕ) (x : ℂ) :
+theorem source_eval (q J k : PTm n) (e : Fin n → ℕ) (x : ℂ) :
     (bufferPolynomial (source q J k) e).eval x =
       (computedApproximant (termValue q e) (termValue J e) (termValue k e)).eval
         (x+(anchor (termValue J e) : ℂ)) := by
@@ -52,7 +53,7 @@ private theorem source_eval (q J k : PTm n) (e : Fin n → ℕ) (x : ℂ) :
     computedApproximant,eval_shifted_eq_eval_centered _ (anchor (termValue J e) : ℂ),add_sub_cancel_right]
   rfl
 
-private theorem leading_l1_bound (q J K : PTm n) (e : Fin n → ℕ)
+theorem leading_l1_bound (q J K : PTm n) (e : Fin n → ℕ)
     (hq : 0 < termValue q e)
     (h : naturalTerms.Holds (GaussianTaylorSplitCore.status (source q J K) (horizon q J K) ≐ one) e) :
     readRational (GaussianRationalL1.qL1 (GaussianTaylorSplitCore.lead (source q J K) (horizon q J K))) e ≤
@@ -92,15 +93,13 @@ private theorem leading_l1_bound (q J K : PTm n) (e : Fin n → ℕ)
   rw [hentry]
   exact ((norm_le_norm_sub_add _ _).trans (_root_.add_le_add herr htrue)).trans_eq (_root_.add_comm _ _)
 
-/-- The common rational split schedule pays the disk charge using the
-actual buffer horizon and an L1 bound on its selected leading value. -/
-theorem split_disk_payment_of_lead_bound (q J k C B : PTm n) (e : Fin n → ℕ)
-    (hlen : termValue (succ B) e = terms (termValue q e) (termValue J e) (termValue k e+1))
-    (hℓ : readRational (GaussianRationalL1.qL1 (GaussianTaylorSplitCore.lead C B)) e ≤
-      2*((magnitude (termValue q e) (termValue J e) : ℝ)+1)) :
-    readRational (GaussianRationalL1.qL1 (GaussianTaylorSplitCore.lead C B)) e/
-      (2 : ℝ)^(termValue (splitStage q J k) e)*
-        ((anchor (termValue J e) : ℝ)+1)^(termValue (succ (GaussianTaylorSplitCore.degree C B)) e) ≤
+set_option maxHeartbeats 300000 in
+/-- The common split clock pays a coefficient error even at the
+nominal horizon's power of its budget radius. -/
+theorem split_schedule_payment (q J k : PTm n) (e : Fin n → ℕ) (ℓ : ℝ)
+    (hℓ : ℓ ≤ 2*((magnitude (termValue q e) (termValue J e) : ℝ)+1)) :
+    ℓ/(2 : ℝ)^(termValue (splitStage q J k) e)*
+      ((anchor (termValue J e) : ℝ)+1)^(terms (termValue q e) (termValue J e) (termValue k e+1)) ≤
       (1/2 : ℝ)^(termValue k e+1) := by
   let p := termValue q e
   let hgt := termValue J e
@@ -115,19 +114,12 @@ theorem split_disk_payment_of_lead_bound (q J k C B : PTm n) (e : Fin n → ℕ)
     simpa only [Nat.cast_mul,Nat.cast_add,Nat.cast_one,Nat.cast_pow,Nat.cast_ofNat,M,r,N,p,hgt,l] using ht
   have hstage : termValue (splitStage q J k) e = termValue k e+1+l := by
     rw [splitStage,eval_add,eval_succ]
-  have hdeg : termValue (succ (GaussianTaylorSplitCore.degree C B)) e ≤ N := by
-    have hd := (holds_le _ _ e).1 (naturalTerms_sound
-      (GaussianRationalPolynomialDegree.degree_le (Γ := []) C B) e (by simp))
-    change termValue (succ B) e = N at hlen
-    rw [← hlen,eval_succ,eval_succ]
-    exact Nat.succ_le_succ hd
-  have hr : 1 ≤ r := le_add_of_nonneg_left (Nat.cast_nonneg _)
-  have hproduct : readRational (GaussianRationalL1.qL1 (GaussianTaylorSplitCore.lead C B)) e*
-      r^(termValue (succ (GaussianTaylorSplitCore.degree C B)) e) ≤ 2^l :=
-    (mul_le_mul hℓ (pow_le_pow_right₀ hr hdeg) (pow_nonneg (zero_le_one.trans hr) _)
-      (mul_nonneg zero_le_two (add_nonneg (Nat.cast_nonneg _) zero_le_one))).trans hc
-  change _ / (2 : ℝ)^termValue (splitStage q J k) e *
-    r^(termValue (succ (GaussianTaylorSplitCore.degree C B)) e) ≤ _
+  have lead : ℓ ≤ 2*(M+1) := hℓ
+  have pr : 0 ≤ r^N := pow_nonneg (add_nonneg (Nat.cast_nonneg (anchor hgt)) zero_le_one) N
+  have hproduct : ℓ*r^N ≤ 2^l :=
+    (_root_.mul_le_mul_of_nonneg_right lead pr).trans hc
+  change ℓ / (2 : ℝ)^termValue (splitStage q J k) e *
+    r^N ≤ _
   rw [div_mul_eq_mul_div,hstage,pow_add]
   have he : (1/2 : ℝ)^(termValue k e+1) = 1/(2 : ℝ)^(termValue k e+1) := by
     simp only [_root_.one_div,inv_pow]
@@ -135,6 +127,33 @@ theorem split_disk_payment_of_lead_bound (q J k C B : PTm n) (e : Fin n → ℕ)
   apply (div_le_div_iff₀ (by positivity) (by positivity)).2
   rw [_root_.one_mul]
   exact (mul_le_mul_of_nonneg_right hproduct (by positivity)).trans_eq (_root_.mul_comm _ _)
+
+/-- The common rational split schedule pays the disk charge using the
+actual buffer horizon and an L1 bound on its selected leading value. -/
+theorem split_disk_payment_of_lead_bound (q J k C B : PTm n) (e : Fin n → ℕ)
+    (hlen : termValue (succ B) e = terms (termValue q e) (termValue J e) (termValue k e+1))
+    (hℓ : readRational (GaussianRationalL1.qL1 (GaussianTaylorSplitCore.lead C B)) e ≤
+      2*((magnitude (termValue q e) (termValue J e) : ℝ)+1)) :
+    readRational (GaussianRationalL1.qL1 (GaussianTaylorSplitCore.lead C B)) e/
+      (2 : ℝ)^(termValue (splitStage q J k) e)*
+        ((anchor (termValue J e) : ℝ)+1)^(termValue (succ (GaussianTaylorSplitCore.degree C B)) e) ≤
+      (1/2 : ℝ)^(termValue k e+1) := by
+  let N := terms (termValue q e) (termValue J e) (termValue k e+1)
+  let R : ℝ := (anchor (termValue J e) : ℝ)+1
+  let ℓ := readRational (GaussianRationalL1.qL1 (GaussianTaylorSplitCore.lead C B)) e
+  have hdeg : termValue (succ (GaussianTaylorSplitCore.degree C B)) e ≤ N := by
+    have hd := (holds_le _ _ e).1 (naturalTerms_sound
+      (GaussianRationalPolynomialDegree.degree_le (Γ := []) C B) e (by simp))
+    change termValue (succ B) e = N at hlen
+    rw [← hlen,eval_succ,eval_succ]
+    exact Nat.succ_le_succ hd
+  have hR : 1 ≤ R := le_add_of_nonneg_left (Nat.cast_nonneg _)
+  have hℓ₀ : 0 ≤ ℓ := by
+    dsimp only [ℓ]
+    rw [StandardGaussianCoefficientError.read_qL1]
+    positivity
+  exact (_root_.mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hR hdeg) (by positivity)).trans
+    (split_schedule_payment q J k e ℓ hℓ)
 
 private theorem disk_payment (q J k : PTm n) (e : Fin n → ℕ)
     (hq : 0 < termValue q e)
