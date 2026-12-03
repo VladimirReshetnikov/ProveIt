@@ -276,6 +276,29 @@ lemma exists_finHeisenbergOp_rho_eq_smul (x y : n → 𝔸f (P.E s)) (F : 𝒮 V
     smul_smul,
     ← AddChar.map_add_eq_mul, Subring.smul_def]
 
+omit [V.IsStd] [PadicPlace p] [Fact p.Prime] in
+/-- The rational translates of the theta test vector have the specified
+product of one-curve theta jets along the tight frame. -/
+def IsVacuumTestProduct (V : Space (P.E s) n ε) (b : ℕ) {I : Type} [Fintype I]
+    (w : I → P.E s) (F : 𝒮 V) : Prop :=
+    ∀ (γ : n → P.E s) (c : ℂ),
+    V.jetSeries (c * (P.areaScale / P.cmPeriod)) (V.ϱ (finVec (finiteImage γ)) F) =
+      ∏ i : I × n, (taylorAtZero (P.cmCurve.twistedTranslate 1
+        (-(P.cmPeriod / b * ∑ τ : InfinitePlace (P.E s), Φ τ (γ i.2) * conj (Φ τ (w i.1))))
+        P.cmCurve.θ)).subst (linearSeries (c • dagger (resolutionVectors w b i)))
+
+variable (V p) in
+/-- The tight theta test frame used by both vacuum normalizations. -/
+structure IsVacuumTestFrame (b : ℕ) {I : Type} [Fintype I] (w : I → P.E s) (F : 𝒮 V) : Prop where
+  /-- The period denominator is prime to the marked prime. -/
+  coprime : p.Coprime b
+  /-- The frame has length `b²`. -/
+  isTightFrame : IsTightFrame w 1 (b * b)
+  /-- The test vector is in the finite part of the representation. -/
+  mem_finitePart : F ∈ V.finitePart
+  /-- The rational translates of the test vector have the claimed jet product. -/
+  jetSeries_eq_prod : IsVacuumTestProduct V b w F
+
 variable (V p) in
 /-- An expansion of the integral vacuum of a standard space `V` (of rank `n`, with signs `ε` at the
 infinite places) along a tight frame in `E = P.E s`. The frame `w` has length `b²` with `b` prime
@@ -301,11 +324,7 @@ structure IsVacuumExpansion (b : ℕ) {I : Type} [Fintype I] (w : I → P.E s) (
   the period `Ω₀` of `K = ℚ(√-d)`, is a product of twisted translates of the function `θ` of the
   curve `ℂ / Ω₀ 𝓞_K` along the forms `c u† z`, over the vectors `u` of
   `resolutionVectors w b`. -/
-  jetSeries_eq_prod (γ : n → P.E s) (c : ℂ) :
-    V.jetSeries (c * (P.areaScale / P.cmPeriod)) (V.ϱ (finVec (finiteImage γ)) F) =
-      ∏ i : I × n, (taylorAtZero (P.cmCurve.twistedTranslate 1
-        (-(P.cmPeriod / b * ∑ τ : InfinitePlace (P.E s), Φ τ (γ i.2) * conj (Φ τ (w i.1))))
-        P.cmCurve.θ)).subst (linearSeries (c • dagger (resolutionVectors w b i)))
+  jetSeries_eq_prod : IsVacuumTestProduct V b w F
 
 open scoped Pointwise in
 /-- Retain the actual finite sample list of Fourier inversion for a normalized
@@ -382,16 +401,13 @@ lemma exists_intVacuum_eq_sum_of_isThetaFunction {b : ℕ} (hb : p.Coprime b) {F
 end VacuumExpansion
 
 open scoped Pointwise in
-/-- The integral vacuum `intVacuum V` of a standard space `V` has an expansion along a tight frame,
-`IsVacuumExpansion p V b w F y a`. There are vectors `w i` in `𝔞₀` whose matrix
-`(∑ τ(w i) conj σ(w i))` is `b²` times the identity, with `b` prime to `p`. There is a vector `F` in
-the finite part of `𝒮 V`, and there are points `y j` with `b y j` integral. The integral vacuum is a
-combination, with coefficients `a j` in `embValRing`, of the translates of `F` by the `y j`. -/
-lemma exists_isVacuumExpansion {P : Parameters} {s : ℕ} {n : Type} (p : ℕ) [Fact p.Prime]
+/-- The normalized theta test vector along the original tight frame.
+It can be used with any integral Fourier expansion along this frame. -/
+lemma exists_isVacuumTestFrame {P : Parameters} {s : ℕ} {n : Type} (p : ℕ) [Fact p.Prime]
     [Fintype n] [DecidableEq n] {ε : n → ℤˣ} (V : Space (E P s) n ε) [V.IsStd] [PadicPlace p] :
-    ∃ (b : ℕ) (I : Type) (_ : Fintype I) (w : I → P.E s) (F : 𝒮 V)
-      (J : Type) (_ : Fintype J) (y : J → n → 𝔸f (P.E s)) (a : J → embValRing),
-      IsVacuumExpansion p V b w F y a := by
+    ∃ (b : ℕ) (I : Type) (_ : Fintype I) (w : I → P.E s) (F : 𝒮 V),
+      IsVacuumTestFrame p V b w F ∧ V.θ F = 1 ∧
+      IsThetaFunction ((b : P.E s) • idealLattice (P.E s) n) (entireTheta F) := by
   obtain ⟨b, hb, I, _, w, hw⟩ : ∃ b : ℕ, p.Coprime b ∧
       ∃ (I : Type) (_ : Fintype I) (w : I → P.E s), IsTightFrame w 1 (b * b) :=
     exists_coprime_isTightFrame_sq P s p
@@ -410,15 +426,8 @@ lemma exists_isVacuumExpansion {P : Parameters} {s : ℕ} {n : Type} (p : ℕ) [
     exact ⟨F, hF, by simpa using h_periods⟩
   have hF_value : V.θ F = 1 := by
     simpa [monomialSection, resolutionShift] using hF.theta_translate 0
-  obtain ⟨J, _, y, a, hy, h_vacuum⟩ :
-      ∃ (J : Type) (_ : Fintype J) (y : J → n → 𝔸f (P.E s)) (a : J → embValRing),
-        (∀ j : J, b • y j ∈ stdLattice (P.E s) n) ∧
-        intVacuum V = ∑ j : J, a j • V.ϱ (finVec (y j)) F :=
-    exists_intVacuum_eq_sum_of_isThetaFunction hb hF_value hF_theta
-  refine ⟨b, I, inferInstance, w, F, J, inferInstance, y, a,
-    { coprime := hb, isTightFrame := hw, mem_finitePart := hF.mem_finitePart,
-      nsmul_mem_stdLattice := hy, intVacuum_eq_sum := h_vacuum,
-      jetSeries_eq_prod := fun γ c ↦ ?_ }⟩
+  refine ⟨b, I, inferInstance, w, F, ⟨hb, hw, hF.mem_finitePart, ?_⟩, hF_value, hF_theta⟩
+  intro γ c
   -- `F` is a product along the frame; it remains to match the linear forms and the shifts.
   refine (hF.jetSeries_translate γ _).trans (Finset.prod_congr rfl fun i _ ↦ ?_)
   have h_form : resolutionFormCoeff (P.cmPeriod / conj ((b : 𝓞 P.K) : ℂ) / P.areaScale *
@@ -427,6 +436,24 @@ lemma exists_isVacuumExpansion {P : Parameters} {s : ℕ} {n : Type} (p : ℕ) [
     by_cases hx : x.2 = i.2 <;> simp [resolutionFormCoeff, dagger_resolutionVectors, hx, field]
   rw [h_form]
   simp [monomialSection, resolutionShift]
+
+open scoped Pointwise in
+/-- The integral vacuum `intVacuum V` of a standard space `V` has an expansion along a tight frame,
+`IsVacuumExpansion p V b w F y a`. There are vectors `w i` in `𝔞₀` whose matrix
+`(∑ τ(w i) conj σ(w i))` is `b²` times the identity, with `b` prime to `p`. There is a vector `F` in
+the finite part of `𝒮 V`, and there are points `y j` with `b y j` integral. The integral vacuum is a
+combination, with coefficients `a j` in `embValRing`, of the translates of `F` by the `y j`. -/
+lemma exists_isVacuumExpansion {P : Parameters} {s : ℕ} {n : Type} (p : ℕ) [Fact p.Prime]
+    [Fintype n] [DecidableEq n] {ε : n → ℤˣ} (V : Space (E P s) n ε) [V.IsStd] [PadicPlace p] :
+    ∃ (b : ℕ) (I : Type) (_ : Fintype I) (w : I → P.E s) (F : 𝒮 V)
+      (J : Type) (_ : Fintype J) (y : J → n → 𝔸f (P.E s)) (a : J → embValRing),
+      IsVacuumExpansion p V b w F y a := by
+  obtain ⟨b, I, _, w, F, hFrame, hF_value, hF_theta⟩ := exists_isVacuumTestFrame p V
+  obtain ⟨J, _, y, a, hy, hVacuum⟩ :=
+    exists_intVacuum_eq_sum_of_isThetaFunction hFrame.coprime hF_value hF_theta
+  exact ⟨b, I, inferInstance, w, F, J, inferInstance, y, a,
+    ⟨hFrame.coprime, hFrame.isTightFrame, hFrame.mem_finitePart, hy, hVacuum,
+      hFrame.jetSeries_eq_prod⟩⟩
 
 variable {P : Parameters} {s : ℕ} {n : Type} {p : ℕ} [Fact p.Prime] [Fintype n] [DecidableEq n]
   {ε : n → ℤˣ} {V : Space (E P s) n ε} [V.IsStd] [PadicPlace p]
@@ -498,6 +525,79 @@ lemma mem_thetaMultiples_of_jetSeries_eq_prod {δ : 𝓞 P.K} {N : ℕ} (hδ_ne 
   rw [PowerSeries.map_subst (hasSubst_linearSeries _),
     map_linearSeries_smul_dagger_resolutionVectors w b hk]
 
+/-- The theta-product factorization uses the same tight frame for a
+scalar-normalized vacuum whenever its Fourier coefficients are integral. -/
+lemma exists_jetSeries_map_eq_thetaProd_pow_mul_of_scaled_expansion {δ : 𝓞 P.K} {N : ℕ}
+    (hδ_ne : δ ≠ 0) (hN : δ * conj (δ : ℂ) = N)
+    {b : ℕ} {I J : Type} [Fintype I] [Fintype J]
+    {w : I → P.E s} {F : 𝒮 V} (hFrame : IsVacuumTestFrame p V b w F)
+    {y : J → n → 𝔸f (P.E s)} {a : J → embValRing}
+    (hy : ∀ j, b • y j ∈ stdLattice (P.E s) n)
+    {z : ℂ} (hExpansion : z • intVacuum V = ∑ j : J, a j • V.ϱ (finVec (y j)) F)
+    {f : 𝒮 V} (hf : f ∈ standardData V δ) :
+    ∃ (J : Type) (_ : Fintype J) (u : J → n → P.E s) (m : J → ℕ),
+      IsResolution u m ∧
+      (∀ j : J, finiteImage (u j) ∈
+        integralAfter (1 : 𝓞 P.K) fun v : FinPlace (P.E s) ↦ ↑p ∈ v.asIdeal) ∧
+      ∃ H ∈ P.cmCurve.multiSeriesRing (daggerForms u),
+        (V.jetSeries (conj (δ : ℂ) * (P.areaScale / P.cmPeriod)) (z • f)).map ιₚ =
+          P.cmCurve.thetaProd (daggerForms u) m ^ N * H := by
+  have hb : p.Coprime b := hFrame.coprime
+  have hw_int : ∀ i : I, finiteImage w i ∈ Ô (P.E s) := hFrame.isTightFrame.finiteImage_mem
+  -- `M k` consists of the vectors for which the claim holds with the resolution `w / (b k)`.
+  let μ (k : ℕ) : I × n → InfinitePlace (P.E s) × n → ℂ_[p] :=
+    daggerForms (resolutionVectors w (b * k))
+  let M (k : ℕ) : Submodule embValRing (𝒮 V) := thetaMultiples V (μ k)
+    (conj (δ : ℂ) * (P.areaScale / P.cmPeriod)) (P.cmCurve.thetaProd (μ k) (fun _ ↦ k * k) ^ N)
+  have hb_ne : b ≠ 0 := ne_zero_of_prime_coprime hb
+  -- A translate of `F` by a point `x` with `δ x` integral above `p` is the translate by a rational
+  -- `γ` with `m δ γ` in the lattice, so its series is a product of translates of `θ` by points
+  -- that `m b δ` takes to periods. It lies in `M k` for the nonzero multiples `k` of `m b`.
+  have h_translate (x : n → 𝔸f (P.E s)) (hx : x ∈ integralAfter δ fun u ↦ ↑p ∈ u.asIdeal) :
+      ∃ m : ℕ, p.Coprime m ∧ ∀ k : ℕ, k ≠ 0 → m ∣ k → V.ϱ (finVec x) F ∈ M k := by
+    obtain ⟨γ, m, h_eq, hm, hγ⟩ : ∃ (γ : n → P.E s) (m : ℕ),
+        V.ϱ (finVec (finiteImage γ)) F = V.ϱ (finVec x) F ∧ p.Coprime m ∧
+        ∀ c : n, finiteImage id (m * (algebraMap P.K (P.E s) δ * γ c)) ∈ Ô (P.E s) :=
+      exists_rho_finiteImage_eq_and_coprime_mul_mem hFrame.mem_finitePart hx
+    refine ⟨m * b, hm.mul_right hb, fun k hk h_dvd ↦ ?_⟩
+    rw [← h_eq]
+    exact mem_thetaMultiples_of_jetSeries_eq_prod hδ_ne hN hk
+      (fun i ↦ mul_neg_sum_mul_conj_mem_cmCurve_lattice (hγ i.2) (hw_int i.1) hb_ne h_dvd)
+      (hFrame.jetSeries_eq_prod γ (conj δ))
+  obtain ⟨m, hm, hf_mem⟩ : ∃ m : ℕ, p.Coprime m ∧ ∀ k : ℕ, k ≠ 0 → m ∣ k → z • f ∈ M k := by
+    induction hf using Submodule.span_induction with
+    | mem _ hx =>
+      obtain ⟨x, hx, rfl⟩ := hx
+      -- A generator is a combination of the translates of `F` by the `x + y j`, and the `y j` are
+      -- integral above `p`. Take the product over `j` of the numbers given by `h_translate`.
+      choose m hm h_mem using fun j : J ↦ h_translate (x + y j)
+        (add_mem hx (mem_integralAfter_of_nsmul_mem hb (hy j)))
+      refine ⟨∏ j : J, m j, .prod_right fun j _ ↦ hm j, fun k hk h_dvd ↦ ?_⟩
+      rw [← map_smul, hExpansion, map_sum]
+      refine sum_mem fun j _ ↦ ?_
+      obtain ⟨c, hc⟩ : ∃ c : embValRing,
+          V.finHeisenbergOp x (V.ϱ (finVec (y j)) F) = c • V.ϱ (finVec (x + y j)) F :=
+        exists_finHeisenbergOp_rho_eq_smul x (y j) F
+      rw [(V.finHeisenbergOp x).map_smul_of_tower, hc]
+      exact (M k).smul_mem (a j) <| (M k).smul_mem c <|
+        h_mem j k hk ((Finset.dvd_prod_of_mem m (Finset.mem_univ j)).trans h_dvd)
+    | zero => exact ⟨1, by simp, fun k _ _ ↦ by simpa only [smul_zero] using zero_mem (M k)⟩
+    | add g g' _ _ hg hg' =>
+      rcases hg, hg' with ⟨⟨m, hm, hg⟩, ⟨m', hm', hg'⟩⟩
+      exact ⟨m * m', hm.mul_right hm', fun k hk h_dvd ↦ by
+        rw [smul_add]
+        exact add_mem (hg k hk (dvd_of_mul_right_dvd h_dvd))
+          (hg' k hk (dvd_of_mul_left_dvd h_dvd))⟩
+    | smul c g _ hg =>
+      exact hg.imp fun m ⟨hm, hg⟩ ↦ ⟨hm, fun k hk h_dvd ↦ by
+        rw [smul_comm z c g]
+        exact (M k).smul_mem c (hg k hk h_dvd)⟩
+  have hm_ne : m ≠ 0 := ne_zero_of_prime_coprime hm
+  -- Membership of `f` in `M m` is the asserted factorization for the resolution `w / (b m)`.
+  exact ⟨I × n, inferInstance, resolutionVectors w (b * m), fun _ ↦ m * m,
+    hFrame.isTightFrame.isResolution hb_ne hm_ne,
+    finiteImage_resolutionVectors_mem hw_int (hb.mul_right hm), hf_mem m hm_ne dvd_rfl⟩
+
 /-- Let `f` be standard data of level `δ ≠ 0` on a standard space `V`, that is, an integral
 combination of images of the integral vacuum under the finite Heisenberg operators of points that
 `δ` makes integral above `p`, and let `N = δ δ̄`. There are vectors `u j` with multiplicities `m j`
@@ -514,61 +614,13 @@ lemma exists_jetSeries_map_eq_thetaProd_pow_mul {δ : 𝓞 P.K} {N : ℕ} (hδ_n
       ∃ H ∈ P.cmCurve.multiSeriesRing (daggerForms u),
         (V.jetSeries (conj (δ : ℂ) * (P.areaScale / P.cmPeriod)) f).map ιₚ =
           P.cmCurve.thetaProd (daggerForms u) m ^ N * H := by
-  obtain ⟨b, I, _, w, F, J, _, y, a, h_exp⟩ :
-      ∃ (b : ℕ) (I : Type) (_ : Fintype I) (w : I → P.E s) (F : 𝒮 V) (J : Type) (_ : Fintype J)
-        (y : J → n → 𝔸f (P.E s)) (a : J → embValRing), IsVacuumExpansion p V b w F y a :=
-    exists_isVacuumExpansion p V
-  have hb : p.Coprime b := h_exp.coprime
-  have hw_int : ∀ i : I, finiteImage w i ∈ Ô (P.E s) := h_exp.isTightFrame.finiteImage_mem
-  -- `M k` consists of the vectors for which the claim holds with the resolution `w / (b k)`.
-  let μ (k : ℕ) : I × n → InfinitePlace (P.E s) × n → ℂ_[p] :=
-    daggerForms (resolutionVectors w (b * k))
-  let M (k : ℕ) : Submodule embValRing (𝒮 V) := thetaMultiples V (μ k)
-    (conj (δ : ℂ) * (P.areaScale / P.cmPeriod)) (P.cmCurve.thetaProd (μ k) (fun _ ↦ k * k) ^ N)
-  have hb_ne : b ≠ 0 := ne_zero_of_prime_coprime hb
-  -- A translate of `F` by a point `x` with `δ x` integral above `p` is the translate by a rational
-  -- `γ` with `m δ γ` in the lattice, so its series is a product of translates of `θ` by points
-  -- that `m b δ` takes to periods. It lies in `M k` for the nonzero multiples `k` of `m b`.
-  have h_translate (x : n → 𝔸f (P.E s)) (hx : x ∈ integralAfter δ fun u ↦ ↑p ∈ u.asIdeal) :
-      ∃ m : ℕ, p.Coprime m ∧ ∀ k : ℕ, k ≠ 0 → m ∣ k → V.ϱ (finVec x) F ∈ M k := by
-    obtain ⟨γ, m, h_eq, hm, hγ⟩ : ∃ (γ : n → P.E s) (m : ℕ),
-        V.ϱ (finVec (finiteImage γ)) F = V.ϱ (finVec x) F ∧ p.Coprime m ∧
-        ∀ c : n, finiteImage id (m * (algebraMap P.K (P.E s) δ * γ c)) ∈ Ô (P.E s) :=
-      exists_rho_finiteImage_eq_and_coprime_mul_mem h_exp.mem_finitePart hx
-    refine ⟨m * b, hm.mul_right hb, fun k hk h_dvd ↦ ?_⟩
-    rw [← h_eq]
-    exact mem_thetaMultiples_of_jetSeries_eq_prod hδ_ne hN hk
-      (fun i ↦ mul_neg_sum_mul_conj_mem_cmCurve_lattice (hγ i.2) (hw_int i.1) hb_ne h_dvd)
-      (h_exp.jetSeries_eq_prod γ (conj δ))
-  obtain ⟨m, hm, hf_mem⟩ : ∃ m : ℕ, p.Coprime m ∧ ∀ k : ℕ, k ≠ 0 → m ∣ k → f ∈ M k := by
-    induction hf using Submodule.span_induction with
-    | mem _ hx =>
-      obtain ⟨x, hx, rfl⟩ := hx
-      -- A generator is a combination of the translates of `F` by the `x + y j`, and the `y j` are
-      -- integral above `p`. Take the product over `j` of the numbers given by `h_translate`.
-      choose m hm h_mem using fun j : J ↦ h_translate (x + y j)
-        (add_mem hx (mem_integralAfter_of_nsmul_mem hb (h_exp.nsmul_mem_stdLattice j)))
-      refine ⟨∏ j : J, m j, .prod_right fun j _ ↦ hm j, fun k hk h_dvd ↦ ?_⟩
-      rw [h_exp.intVacuum_eq_sum, map_sum]
-      refine sum_mem fun j _ ↦ ?_
-      obtain ⟨c, hc⟩ : ∃ c : embValRing,
-          V.finHeisenbergOp x (V.ϱ (finVec (y j)) F) = c • V.ϱ (finVec (x + y j)) F :=
-        exists_finHeisenbergOp_rho_eq_smul x (y j) F
-      rw [(V.finHeisenbergOp x).map_smul_of_tower, hc]
-      exact (M k).smul_mem (a j) <| (M k).smul_mem c <|
-        h_mem j k hk ((Finset.dvd_prod_of_mem m (Finset.mem_univ j)).trans h_dvd)
-    | zero => exact ⟨1, by simp, fun k _ _ ↦ zero_mem (M k)⟩
-    | add g g' _ _ hg hg' =>
-      rcases hg, hg' with ⟨⟨m, hm, hg⟩, ⟨m', hm', hg'⟩⟩
-      exact ⟨m * m', hm.mul_right hm', fun k hk h_dvd ↦ add_mem
-        (hg k hk (dvd_of_mul_right_dvd h_dvd)) (hg' k hk (dvd_of_mul_left_dvd h_dvd))⟩
-    | smul c g _ hg =>
-      exact hg.imp fun m ⟨hm, hg⟩ ↦ ⟨hm, fun k hk h_dvd ↦ (M k).smul_mem c (hg k hk h_dvd)⟩
-  have hm_ne : m ≠ 0 := ne_zero_of_prime_coprime hm
-  -- Membership of `f` in `M m` is the asserted factorization for the resolution `w / (b m)`.
-  exact ⟨I × n, inferInstance, resolutionVectors w (b * m), fun _ ↦ m * m,
-    h_exp.isTightFrame.isResolution hb_ne hm_ne,
-    finiteImage_resolutionVectors_mem hw_int (hb.mul_right hm), hf_mem m hm_ne dvd_rfl⟩
+  obtain ⟨b, I, _, w, F, J, _, y, a, hExp⟩ := exists_isVacuumExpansion p V
+  have hFrame : IsVacuumTestFrame p V b w F :=
+    ⟨hExp.coprime, hExp.isTightFrame, hExp.mem_finitePart, hExp.jetSeries_eq_prod⟩
+  have hExpansion : (1 : ℂ) • intVacuum V = ∑ j : J, a j • V.ϱ (finVec (y j)) F := by
+    simpa only [one_smul] using hExp.intVacuum_eq_sum
+  simpa only [one_smul] using exists_jetSeries_map_eq_thetaProd_pow_mul_of_scaled_expansion
+    hδ_ne hN hFrame hExp.nsmul_mem_stdLattice hExpansion hf
 
 end Parameters
 
