@@ -15,9 +15,9 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry entry_congr sequence sequence_length sequence_decode subst_entry subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition
-  (length flatten flattenedPrefix flatten_length flatten_lookup subst_flattenedPrefix)
+  (length flatten flattenedPrefix flatten_length flatten_lookup subst_flattenedPrefix flatMap subst_flatMap)
 open TerminalBorderingFillings (borderFilling subst_borderFilling)
-open TerminalInterlacingWords (interlacingWords interlacingCount)
+open TerminalInterlacingWords (interlacingWords interlacingCount subst_interlacingWords subst_interlacingCount)
 
 open scoped Fm
 
@@ -58,6 +58,8 @@ stored at position `b`. -/
 def borderedBlocks (p X Q : PTm n) : PTm n :=
   sequence blocksBody (interlacingCount p) (pairT p (pairT (interlacingWords p) (pairT X Q)))
 
+ipra_subst borderedBlocks [subst_sequence, subst_interlacingWords, subst_interlacingCount]
+
 theorem bordered_blocks_length (p X Q : PTm n) :
     Γ ⊢[PRAAx] length (borderedBlocks p X Q) ≐ interlacingCount p :=
   sequence_length _ _ _
@@ -79,6 +81,8 @@ def branchStart (p X Q b : PTm n) : PTm n :=
 
 def nextFamily (p X Q : PTm n) : PTm n :=
   flatten (borderedBlocks p X Q)
+
+ipra_subst nextFamily [flatten, subst_flatMap, subst_borderedBlocks]
 
 theorem next_family_length (p X Q : PTm n) :
     Γ ⊢[PRAAx] length (nextFamily p X Q) ≐ branchStart p X Q (interlacingCount p) := by

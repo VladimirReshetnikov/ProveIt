@@ -18,7 +18,7 @@ open MasterCertificate (entry)
 open SequenceComposition (length)
 open TerminalBorderingColumns
   (heightBound columnCount exponentRadix exponentDigit heightCount subst_heightBound subst_columnCount
-    subst_exponentDigit subst_heightCount)
+    subst_exponentDigit subst_heightCount subst_exponentRadix)
 
 open scoped Fm
 
@@ -67,6 +67,10 @@ def interlacingWords (p : PTm n) : PTm n :=
   FilteredEnumerationCode.list keepBody (wordBound p) p
 
 def interlacingPosition (p w : PTm n) : PTm n := FilteredEnumeration.rank keepBody w p
+
+ipra_subst wordBound [subst_exponentRadix, subst_heightBound]
+ipra_subst interlacingCount [FilteredEnumerationCode.subst_count, subst_wordBound]
+ipra_subst interlacingWords [FilteredEnumerationCode.subst_list, subst_wordBound]
 
 theorem interlacing_words_length (p : PTm n) :
     Γ ⊢[PRAAx] length (interlacingWords p) ≐ interlacingCount p :=
