@@ -169,7 +169,8 @@ theorem prefix_ordinate_error (N K p q m a b tpos tneg den spos sneg sden R A B 
   exact distance_congr (ComplexQuarticEvaluator.body_at _ _ _ _ _ _ _ _ _).eqSymm
     (ComplexQuarticEvaluator.body_at _ _ _ _ _ _ _ _ _).eqSymm (.eqRefl _) (.eqRefl _) sumstep
 
-private theorem lower_across_margin (center point D : PTm k) (hD : Γ ⊢[PRAAx] le one D)
+/-- A distance error of `1/D` spends at most half of a center lower margin `2/D`. -/
+theorem lower_across_margin (center point D : PTm k) (hD : Γ ⊢[PRAAx] le one D)
     (hcenter : Γ ⊢[PRAAx] GaussianRationalLowerBounds.lower center two D)
     (hclose : Γ ⊢[PRAAx] distanceBounded center point one D) :
     Γ ⊢[PRAAx] GaussianRationalLowerBounds.lower point one D := by
