@@ -21,7 +21,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode sequence_length subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GeneratedExponentTables (block count)
-open GaussianRationalHorner (qadd qmul ofGaussian)
+open GaussianRationalHorner (qadd qmul ofGaussian positive_product)
 open GaussianRationalMetric (qsub)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -109,13 +109,10 @@ theorem physical_query (J S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     hS hrep (ofGaussian_represents _ _ hS)
 
 
-private theorem mesh_point_lower (a S H j : PTm n) (ha : Γ ⊢[PRAAx] le one a)
-    (hS : Γ ⊢[PRAAx] le one S) : Γ ⊢[PRAAx] GaussianRationalLowerBounds.lower (meshPoint a S H j) one one := by
+private theorem mesh_point_lower (a S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
+    Γ ⊢[PRAAx] lower (meshPoint a S H j) a one := by
   let A := pointNumerator a S H j
   let B := code (ZT.ofNat zero) (⟨j,S*H⟩ : ZT n)
-  have hAS : Γ ⊢[PRAAx] le S (a*S) :=
-    le_congr (one_mul S) (.eqRefl _) (mul_le_mul_right S ha)
-  have hsquare := AnalyticNumberTheory.PhiLower.le_mul_mono hAS hAS
   have hnorm : Γ ⊢[PRAAx] (a*S)*(a*S)+ComplexLogarithmRemainder.normSq B ≐
       ComplexLogarithmRemainder.normSq A := by
     have hA := ComplexLogarithmRemainder.normSq_eval (Γ := Γ) A
@@ -126,9 +123,9 @@ private theorem mesh_point_lower (a S H j : PTm n) (ha : Γ ⊢[PRAAx] le one a)
     simp only [A,B,pointNumerator,eval_re_code,eval_im_code,ZT.toZ_ofNat]
     ipra_simps
     ring
-  have cap : Γ ⊢[PRAAx] le (S*S) (ComplexLogarithmRemainder.normSq A) :=
-    le_trans hsquare (le_congr (.eqRefl _) hnorm (le_add_right _ _))
-  exact lower_from_representation (meshPoint a S H j) A S one one hS (le_refl one)
+  have cap : Γ ⊢[PRAAx] le ((a*S)*(a*S)) (ComplexLogarithmRemainder.normSq A) :=
+    le_congr (.eqRefl _) hnorm (le_add_right _ _)
+  exact lower_from_representation (meshPoint a S H j) A S a one hS (le_refl one)
     (ofGaussian_represents _ _ hS) (le_congr (by ipra_ring) (by ipra_ring) cap)
 
 private theorem mesh_point_succ (a S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
@@ -153,33 +150,37 @@ private theorem mesh_point_succ (a S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S) 
   exact canonical_unique _ _ (pointNumerator (succ a) S H j) S (qadd_canonical _ _)
     (ofGaussian_canonical _ _ hS) hS hrep (ofGaussian_represents _ _ hS)
 
-/-- The original rational smoothing denominator has its actual inverse
-at every right-mesh row when the averaging width is positive. -/
-theorem kernel_denominator_inverse (h S H j : PTm n)
-    (hh : Γ ⊢[PRAAx] le one h) (hS : Γ ⊢[PRAAx] le one S) :
-    Γ ⊢[PRAAx] qmul (kernelDenominator h S H j) (reciprocal (kernelDenominator h S H j)) ≐
-      GaussianRationalSyntheticDivision.qone := by
-  have h₀ : Γ ⊢[PRAAx] lower (naturalPoint h) one one := by
+/-- The literal denominator h*z*(z+1) has norm at least 6h on Re z = 2. -/
+theorem kernel_denominator_lower (h S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
+    Γ ⊢[PRAAx] lower (kernelDenominator h S H j) (num 6*h) one := by
+  have h₀ : Γ ⊢[PRAAx] lower (naturalPoint h) h one := by
     apply lower_from_representation _ _ _ _ _ (le_refl _) (le_refl _)
       (GaussianRationalNaturalScale.natural_point_represents h)
-    have square := AnalyticNumberTheory.PhiLower.le_mul_mono hh hh
     have e : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq (scale h oneCode) ≐ h*h := by
       apply deriveNat
       simp only [ComplexLogarithmRemainder.normSq_eval,re_scale,im_scale,re_one,im_one]
       ipra_simps
       ring
-    have he : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq (scale h oneCode) ≐
-        one*one*ComplexLogarithmRemainder.normSq (scale h oneCode) := by ipra_ring
-    exact le_congr (by ipra_ring) (e.eqSymm.eqTrans he) square
-  have h₁ := mesh_point_lower two S H j Common.one_le_two hS
+    have he : Γ ⊢[PRAAx] h*h ≐ one*one*ComplexLogarithmRemainder.normSq (scale h oneCode) :=
+      e.eqSymm.eqTrans (by ipra_ring)
+    exact le_congr (by ipra_ring) he (le_refl _)
+  have h₁ := mesh_point_lower two S H j hS
   have h₂ := GaussianRationalLowerBounds.lower_congr (mesh_point_succ two S H j hS).eqSymm
-    (.eqRefl one) (.eqRefl one) (mesh_point_lower (succ two) S H j (Common.one_le_succ two) hS)
+    (.eqRefl (succ two)) (.eqRefl one) (mesh_point_lower (succ two) S H j hS)
   have hprod := GaussianRationalLowerBounds.product_lower _ _ _ _ _ _ (le_refl one) (le_refl one) h₀ h₁
-  have hpair := GaussianRationalLowerBounds.lower_congr (.eqRefl _) (one_mul one) (one_mul one) hprod
+  have hpair := GaussianRationalLowerBounds.lower_congr (.eqRefl _) (.eqRefl _) (one_mul one) hprod
   have hfull := GaussianRationalLowerBounds.product_lower _ _ _ _ _ _ (le_refl one) (le_refl one) hpair h₂
-  exact GaussianRationalLowerBounds.reciprocal_identity_of_lower _ _ _ (le_refl one) (le_refl one)
-    (GaussianRationalLowerBounds.lower_congr (.eqRefl (kernelDenominator h S H j))
-      (one_mul one) (one_mul one) hfull)
+  exact GaussianRationalLowerBounds.lower_congr (.eqRefl (kernelDenominator h S H j))
+    (by ipra_ring) (one_mul one) hfull
+
+/-- The original rational smoothing denominator has its actual inverse
+at every right-mesh row when the averaging width is positive. -/
+theorem kernel_denominator_inverse (h S H j : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hS : Γ ⊢[PRAAx] le one S) :
+    Γ ⊢[PRAAx] qmul (kernelDenominator h S H j) (reciprocal (kernelDenominator h S H j)) ≐
+      GaussianRationalSyntheticDivision.qone :=
+  GaussianRationalLowerBounds.reciprocal_identity_of_lower _ _ _
+    (positive_product _ _ (Common.one_le_succ (num 5)) hh) (le_refl one) (kernel_denominator_lower h S H j hS)
 
 private def queryData (J S H : PTm n) := pairT J (pairT S H)
 private def queryBody : PTm 2 :=
