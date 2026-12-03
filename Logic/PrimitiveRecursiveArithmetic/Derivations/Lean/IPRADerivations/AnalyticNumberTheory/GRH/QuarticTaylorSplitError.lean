@@ -71,6 +71,46 @@ private theorem difference_after_unscaling (C D N : PTm n)
     GaussianRationalCoefficientScaling.subst_scaled,GaussianRationalMonicNormalization.subst_normalized,
     GaussianRationalMonicNormalization.subst_head] using h
 
+private theorem unscale_coefficient_error (C D P N η : PTm n)
+    (hC : Γ ⊢[PRAAx] length C ≐ N) (hD : Γ ⊢[PRAAx] length D ≐ N)
+    (hc : Γ ⊢[PRAAx] canonicalCoefficients C)
+    (hhead : Γ ⊢[PRAAx] le one (normNumerator (head C)))
+    (hscale : Γ ⊢[PRAAx] P ≐ scaled D (head C))
+    (herr : Γ ⊢[PRAAx] rationalLE (coefficientNorm (subCoefficients (normalized C) D N)) η) :
+    Γ ⊢[PRAAx] rationalLE (coefficientNorm (subCoefficients C P N))
+      (multiply (qL1 (head C)) η) := by
+  have hn : Γ ⊢[PRAAx] coefficientNorm (subCoefficients C P N) ≐
+      coefficientNorm (subCoefficients C (scaled D (head C)) N) := by
+    ipra_congr (coefficientNorm (subCoefficients (var 0) (var 1) (var 2)) : PTm 3)
+      with [.eqRefl _,hscale,.eqRefl _]
+  have he := hn.eqTrans (difference_after_unscaling C D N hC hc hhead)
+  have hb := GaussianPolynomialCoefficientDifferences.scaled_difference_norm (normalized C) D N (head C)
+    ((GaussianRationalMonicNormalization.normalized_length C).eqTrans hC) hD
+  exact RationalArgmin.transitive (RationalArgmin.rationalLE_congr he.eqSymm (.eqRefl _) hb)
+    (RationalArithmetic.multiply_monotone _ _ _ (qL1_nonnegative _) herr)
+
+/-- The same unscaling budget for any supplied descending source table. -/
+theorem returned_coefficient_error_for (S bound t : PTm n)
+    (h : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status S bound ≐ one)
+    (hd : Γ ⊢[PRAAx] le one (GaussianTaylorSplitCore.degree S bound)) :
+    Γ ⊢[PRAAx] rationalLE
+      (coefficientNorm (subCoefficients (GaussianTaylorSplitCore.trim S bound)
+        (GaussianTaylorSplitCore.returnedPolynomial S bound t) (succ (GaussianTaylorSplitCore.degree S bound))))
+      (multiply (qL1 (GaussianTaylorSplitCore.lead S bound)) (GaussianFactorBudget.eta one (pw two t))) := by
+  let C := GaussianTaylorSplitCore.trim S bound
+  let D := GaussianTaylorSplitCore.returnedMonic S bound t
+  let N := succ (GaussianTaylorSplitCore.degree S bound)
+  have hC : Γ ⊢[PRAAx] length C ≐ N := GaussianRationalPolynomialDegree.trimmed_length _ _
+  have hc : Γ ⊢[PRAAx] canonicalCoefficients C := GaussianRationalPolynomialDegree.trimmed_canonical _ _
+  have hD : Γ ⊢[PRAAx] length D ≐ N := GaussianTaylorSplitCore.returned_monic_length S bound t h
+  have hlead : Γ ⊢[PRAAx] GaussianTaylorSplitCore.returnedLead S bound t ≐ head C :=
+    GaussianTaylorSplitCore.success_lead S bound t h
+  have hscale : Γ ⊢[PRAAx] GaussianTaylorSplitCore.returnedPolynomial S bound t ≐ scaled D (head C) := by
+    change Γ ⊢[PRAAx] scaled D (GaussianTaylorSplitCore.returnedLead S bound t) ≐ scaled D (head C)
+    ipra_congr (scaled (var 0) (var 1) : PTm 2) with [.eqRefl D,hlead]
+  exact unscale_coefficient_error C D _ N _ hC hD hc (GaussianTaylorSplitCore.lead_positive S bound h)
+    hscale (GaussianTaylorSplitCore.coefficient_error S bound t h hd)
+
 /-- For a successful positive-degree input, the literal output polynomial
 has an L1 coefficient error at most the original lead norm times (2^{-t}). -/
 theorem returned_coefficient_error (m J k t : PTm n)
@@ -89,14 +129,7 @@ theorem returned_coefficient_error (m J k t : PTm n)
   have hscale : Γ ⊢[PRAAx] returnedPolynomial m J k t ≐ scaled D (head C) := by
     change Γ ⊢[PRAAx] scaled D (returnedLead m J k t) ≐ scaled D (head C)
     ipra_congr (scaled (var 0) (var 1) : PTm 2) with [.eqRefl D,hlead]
-  have hn : Γ ⊢[PRAAx] coefficientNorm (subCoefficients C (returnedPolynomial m J k t) N) ≐
-      coefficientNorm (subCoefficients C (scaled D (head C)) N) := by
-    ipra_congr (coefficientNorm (subCoefficients (var 0) (var 1) (var 2)) : PTm 3)
-      with [.eqRefl _,hscale,.eqRefl _]
-  have he := hn.eqTrans (difference_after_unscaling C D N hC hc (lead_positive m J k h))
-  have hb := GaussianPolynomialCoefficientDifferences.scaled_difference_norm (normalized C) D N (head C)
-    (monic_length m J k) hD
-  exact RationalArgmin.transitive (RationalArgmin.rationalLE_congr he.eqSymm (.eqRefl _) hb)
-    (RationalArithmetic.multiply_monotone _ _ _ (qL1_nonnegative _) (coefficient_error m J k t h hd))
+  exact unscale_coefficient_error C D _ N _ hC hD hc (lead_positive m J k h)
+    hscale (coefficient_error m J k t h hd)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorSplitError

@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.GaussianTaylorSplitCore
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticTaylorScheduledTable
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialDegree
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.GaussianRationalMonicNormalization
@@ -49,9 +50,7 @@ def monicSplit (m J k t : PTm n) : PTm n :=
 /-- The tag is the exact least-nonzero-coefficient scan. The success
 payload contains the original leading coefficient and the centered split. -/
 def output (m J k t : PTm n) : PTm n :=
-  pairT (status m J k) (RationalArithmetic.select (status m J k)
-    (pairT qzero (pairT empty GaussianRationalPolynomialDegree.zeroPolynomial))
-    (pairT (lead m J k) (monicSplit m J k t)))
+  GaussianTaylorSplitCore.output (source m J k) (horizon m J k) t
 
 def outputF : PR 4 :=
   PTm.toPR (output (var 0) (var 1) (var 2) (var 3) : PTm 4)
@@ -74,8 +73,7 @@ ipra_subst trim [GaussianRationalPolynomialDegree.subst_trimmed]
 ipra_subst lead [LeanProofs.IPRA.Foundations.MasterCertificate.subst_entry]
 ipra_subst monic [GaussianRationalMonicNormalization.subst_normalized]
 ipra_subst monicSplit [GaussianMonicApplications.subst_run]
-ipra_subst output [RationalArithmetic.subst_select,GaussianRationalPolynomialDegree.subst_zeroPolynomial,
-  LeanProofs.IPRA.Foundations.SequenceComposition.subst_empty]
+ipra_subst output [GaussianTaylorSplitCore.subst_output]
 ipra_subst run
 ipra_subst returnedStatus
 ipra_subst returnedLead
