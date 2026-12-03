@@ -61,6 +61,10 @@ the upward differential and the original sampled kernel. -/
 abbrev quotientSample (p y h q ordinal J k S L U : PTm n) : PTm n :=
   quotientFold (buffer q ordinal J k) (queryRows J S L U) (weightRows p y h S L U) (two*U)
 
+ipra_subst meshData
+ipra_subst queryRows
+ipra_subst weightRows
+
 theorem query_lookup (J S L U j : PTm n) (hj : Γ ⊢[PRAAx] lt j (two*U)) :
     Γ ⊢[PRAAx] entry (queryRows J S L U) j ≐ centered J L S j U := by
   refine (sequence_decode queryBody hj).eqTrans ?_

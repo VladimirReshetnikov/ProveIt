@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedRectangleRootSelection
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedHorizontalContourKernelReading
+import IPRADerivations.AnalyticNumberTheory.GRH.RetainedRealKernelPrecision
+import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
 
 /-! # Direct kernel sampling at each retained residue occurrence -/
 
@@ -17,7 +19,7 @@ open StandardGaussian (readGaussian readGaussian_represented readInteger readGau
 open StandardGaussianFiniteFolds (read_qzero read_sum read_eq_of_value_eq)
 open RetainedRectangleRootSelection (physicalRoot crossingBit subst_crossingBit crossing_bit_cases
   crossingCount sum_crossed_eq_masked read_crossing_count meshDenominator leftNumerator heightNumerator
-  read_selected_mesh)
+  read_selected_mesh crossing_bit_iff crossingSyntax)
 open OneSidedRectangleResidues (crossed)
 open OneSidedRectangleIntegral (region)
 open OneSidedHorizontalError (smoothingKernel)
@@ -32,6 +34,12 @@ open RationalArithmetic (select subst_select)
 open QuarticTaylorCoefficientReading (eval_anchor)
 open GeneratedExponentTables (block)
 open NonprincipalExponentTaylorSplit (roots)
+open GaussianRationalMetric (distanceBounded)
+open GaussianRationalDistanceOrder (distance_congr)
+open GaussianRationalPowerDifference (distance_refl_zero)
+open GaussianRationalRiemannRefinement (termsDistance sum_distance)
+open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open RetainedRealKernelPrecision (precisionNumerator kernel_later subst_precisionNumerator)
 open scoped BigOperators Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -157,6 +165,74 @@ private theorem fold_body_at (p y h J S L U R i : PTm n) :
       (entry (var 7) (var 8)) : PTm 9)
     with [py.fstE,py.sndE,hj.fstE,hj.sndE,sl.fstE,sl.sndE,ur.fstE,ur.sndE,.eqRefl i]
     using [foldData]
+
+ipra_subst foldData
+
+/-- A selected root lies to the right of the actual cleared abscissa,
+so its report kernel is evaluated at real coordinate at least one quarter. -/
+private theorem root_real_lower (J S L U r : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hL : Γ ⊢[PRAAx] le S (num 4*L))
+    (hit : Γ ⊢[PRAAx] crossingBit J S L U r ≐ one) :
+    Γ ⊢[PRAAx] le (rawDen r) (num 4*realNumerator J r) := by
+  let D := rawDen r
+  let a := positiveRealNumerator J r
+  let b := (re (rawGaussian r)).neg
+  let x := realNumerator J r
+  have hit' := Prf.impE (crossing_bit_iff (Γ := Γ) J S L U r).andE₁ hit
+  have ordered : Γ ⊢[PRAAx] le (L*D+S*b) (S*a) := hit'.andE₁
+  have hcancel {v w : PTm n} (p : Γ ⊢[PRAAx] le (S*v) (S*w)) : Γ ⊢[PRAAx] le v w :=
+    mul_le_cancel_at (Common.pos_of_one_le hS) p
+  have hba : Γ ⊢[PRAAx] le b a := hcancel (le_trans (le_add_left _ _) ordered)
+  have hx : Γ ⊢[PRAAx] b+x ≐ a := (eq_add_of_le hba).eqSymm
+  have cle : Γ ⊢[PRAAx] le (L*D) (S*x) := by
+    apply le_of_add_le_add_right (c := S*b)
+    exact le_congr (.eqRefl _) ((congrMul (.eqRefl S) hx.eqSymm).eqTrans (by ipra_ring)) ordered
+  apply hcancel
+  exact le_congr (by ipra_ring) (by ipra_ring)
+    (le_trans (mul_le_mul_right D hL) (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 4) cle)))
+
+private theorem residue_row_later (p t y h J S L U r : PTm n)
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
+    (hS : Γ ⊢[PRAAx] le one S) (hL : Γ ⊢[PRAAx] le S (num 4*L))
+    (hpt : Γ ⊢[PRAAx] le p t) :
+    Γ ⊢[PRAAx] distanceBounded (residueRow t y h J S L U r)
+      (residueRow p y h J S L U r) (precisionNumerator y h) (unit p) := by
+  refine .orE (crossing_bit_cases J S L U r) ?_ ?_
+  · have miss : (crossingBit J S L U r ≐ zero) :: Γ ⊢[PRAAx] crossingBit J S L U r ≐ zero := .hyp0
+    have dz := distance_refl_zero qzero (unit p) (unit_positive (Γ := (crossingBit J S L U r ≐ zero) :: Γ) p)
+    have d := GaussianRationalDistanceOrder.distance_radius_mono qzero qzero zero (unit p)
+      (precisionNumerator y h) (unit p) (unit_positive p) (unit_positive p)
+      (le_congr (zero_mul (unit p)).eqSymm (.eqRefl _) (zero_le _)) dz
+    exact distance_congr (residue_row_rejected t y h J S L U r miss).eqSymm
+      (residue_row_rejected p y h J S L U r miss).eqSymm (.eqRefl _) (.eqRefl _) d
+  · have hit : (crossingBit J S L U r ≐ one) :: Γ ⊢[PRAAx] crossingBit J S L U r ≐ one := .hyp0
+    have d := kernel_later p t y h (realNumerator J r) (rawDen r)
+      (im (rawGaussian r)).pos (im (rawGaussian r)).neg
+      hy.wk hh.wk (raw_den_positive r) (root_real_lower J S L U r hS.wk hL.wk hit) hpt.wk
+    exact distance_congr (residue_row_selected t y h J S L U r hit).eqSymm
+      (residue_row_selected p y h J S L U r hit).eqSymm (.eqRefl _) (.eqRefl _) d
+
+/-- Retiming the original crossed-root fold charges one exact row budget
+for each occurrence in the returned root table. -/
+theorem residue_fold_later (p t y h J S L U R : PTm n)
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
+    (hS : Γ ⊢[PRAAx] le one S) (hL : Γ ⊢[PRAAx] le S (num 4*L))
+    (hpt : Γ ⊢[PRAAx] le p t) :
+    Γ ⊢[PRAAx] distanceBounded (residueFold t y h J S L U R) (residueFold p y h J S L U R)
+      (length R*precisionNumerator y h) (unit p) := by
+  refine sum_distance foldBody foldBody (length R) (foldData t y h J S L U R)
+    (foldData p y h J S L U R) _ _ (unit_positive p) (.allI (.impI ?_))
+  let s (z : PTm n) := Syn.shift z
+  let i : PTm (n+1) := var 0
+  let Δ := lt i (length (s R)) :: Γ.map Fm.shift
+  have hL' : Δ ⊢[PRAAx] le (s S) (num 4*s L) := by
+    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,PTm.subst_num] using hL.shift.wk
+  have d := residue_row_later (Γ := Δ) (s p) (s t) (s y) (s h) (s J) (s S) (s L) (s U) (entry (s R) i)
+    (Order.shift_one_le hy).wk (Order.shift_one_le hh).wk (Order.shift_one_le hS).wk hL' (Order.shift_le hpt).wk
+  have e (v : PTm n) := fold_body_at (Γ := Δ) (s v) (s y) (s h) (s J) (s S) (s L) (s U) (s R) i
+  simpa only [termsDistance,s,i,Δ,Syn.shift,subst_foldData,subst_precisionNumerator,subst_unit,
+    LeanProofs.IPRA.Foundations.SequenceComposition.subst_length] using
+    distance_congr (e t).eqSymm (e p).eqSymm (.eqRefl _) (.eqRefl _) d
 
 private theorem read_mask (b v : PTm n) (e : Fin n → ℕ)
     (hb : termValue b e = 0 ∨ termValue b e = 1) :
