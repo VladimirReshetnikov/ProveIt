@@ -57,6 +57,43 @@ theorem smoothingKernel_right (y Y h : ℝ) (hy : 0 < y) (hY : 0 < Y) (hh : 0 < 
 
 variable {n : ℕ}
 
+/-- The kernel residue identity on the report rectangle applies to any
+split whose polynomial is nonzero along the selected edges. -/
+theorem split_report_signed_residues {ι : Type*} (ids : Finset ι) (α : ι → ℂ) (lead : ℂ)
+    {σ T y Y h : ℝ} (hσ : σ ∈ Icc (1/4 : ℝ) (3/8)) (hT : 0 ≤ T)
+    (hy : 0 < y) (hY : 0 < Y) (hh : 0 < h)
+    (hleft : ∀ t : ℝ, (OneSidedSplitPolynomial.splitPolynomial ids α lead).eval ⟨σ,t⟩ ≠ 0)
+    (hhoriz : ∀ x : ℝ, (OneSidedSplitPolynomial.splitPolynomial ids α lead).eval ⟨x,T⟩ ≠ 0 ∧
+      (OneSidedSplitPolynomial.splitPolynomial ids α lead).eval ⟨x,-T⟩ ≠ 0)
+    (hright : ∀ t : ℝ, |t| ≤ T →
+      (OneSidedSplitPolynomial.splitPolynomial ids α lead).eval ⟨2,t⟩ ≠ 0) :
+    let K := smoothingKernel y Y h
+    rectIntegral (fun z => phi ids α lead 0 z*K z) σ 2 (-T) T =
+      -((2 : ℂ)*Real.pi*I)*(∑ i ∈ crossed ids α σ 2 (-T) T, K (α i)) := by
+  let K := smoothingKernel y Y h
+  have hbox : region σ 2 (-T) T ⊆ {z : ℂ | 0 < z.re} := by
+    intro z hz
+    have hz₁ : σ ≤ z.re := ((mem_reProdIm.1 hz).1).1
+    change 0 < z.re
+    linarith [hσ.1]
+  have hσ₂ : σ ≤ 2 := by linarith [hσ.2]
+  have hT₂ : -T ≤ T := by linarith
+  refine split_weighted_residues ids α lead hσ₂ hT₂
+    (isOpen_lt continuous_const continuous_re) hbox (smoothingKernel_right y Y h hy hY hh) ?_
+  intro z hz
+  simp only [boundary,mem_union,mem_reProdIm,mem_insert_iff,mem_singleton_iff] at hz
+  have he : (⟨z.re,z.im⟩ : ℂ) = z := Complex.ext rfl rfl
+  rw [← he]
+  rcases hz with ⟨_, hbot | htop⟩ | ⟨hL | hR, him⟩
+  · rw [hbot]
+    exact (hhoriz z.re).2
+  · rw [htop]
+    exact (hhoriz z.re).1
+  · rw [hL]
+    exact hleft z.im
+  · rw [hR]
+    exact hright z.im (abs_le.2 him)
+
 /-- The contour identity holds for the actual split at the given selected
 edges. The right-edge margin from the grid check pays for nonvanishing. -/
 theorem report_signed_residues (m J k : PTm n) (e : Fin n → ℕ) {σ T y Y h : ℝ}
@@ -72,35 +109,8 @@ theorem report_signed_residues (m J k : PTm n) (e : Fin n → ℕ) {σ T y Y h :
     let lead := readGaussian (leading m J k) e
     let K := smoothingKernel y Y h
     rectIntegral (fun z => phi ids α lead 0 z*K z) σ 2 (-T) T =
-      -((2 : ℂ)*Real.pi*I)*(∑ i ∈ crossed ids α σ 2 (-T) T, K (α i)) := by
-  let R := reportRoots m J k
-  let ids := Finset.range (termValue (length R) e)
-  let α := fun i => readGaussian (entry R (num i)) e
-  let lead := readGaussian (leading m J k) e
-  let K := smoothingKernel y Y h
-  have hbox : region σ 2 (-T) T ⊆ {z : ℂ | 0 < z.re} := by
-    intro z hz
-    have hz₁ : σ ≤ z.re := ((mem_reProdIm.1 hz).1).1
-    change 0 < z.re
-    linarith [hσ.1]
-  have hσ₂ : σ ≤ 2 := by linarith [hσ.2]
-  have hT₂ : -T ≤ T := by linarith
-  refine split_weighted_residues ids α lead hσ₂ hT₂
-    (isOpen_lt continuous_const continuous_re) hbox (smoothingKernel_right y Y h hy hY hh) ?_
-  intro z hz
-  change (reportPolynomial m J k e).eval z ≠ 0
-  simp only [boundary,mem_union,mem_reProdIm,mem_insert_iff,mem_singleton_iff] at hz
-  have he : (⟨z.re,z.im⟩ : ℂ) = z := Complex.ext rfl rfl
-  rw [← he]
-  rcases hz with ⟨_, hbot | htop⟩ | ⟨hL | hR, him⟩
-  · rw [hbot]
-    exact (hhoriz z.re).2
-  · rw [htop]
-    exact (hhoriz z.re).1
-  · rw [hL]
-    exact hleft z.im
-  · rw [hR]
-    exact hright z.im (abs_le.2 him)
+      -((2 : ℂ)*Real.pi*I)*(∑ i ∈ crossed ids α σ 2 (-T) T, K (α i)) :=
+  split_report_signed_residues _ _ _ hσ hT hy hY hh hleft hhoriz hright
 
 /-- The same finite mesh indices supplied by the contour theorem also
 supply the signed kernel identity, under the original finite grid guard. -/
