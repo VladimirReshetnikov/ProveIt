@@ -22,7 +22,7 @@ open CountedGridResolutionTerm (resolutionT read_resolutionT)
 open WiderBoxCountedMargin (resolution_pos)
 open StandardArithmetic (holds_lt holds_le eval_shift eval_var)
 open RightGridAcceptance (nonprincipalBit nonprincipal_verify read_nonprincipalBit)
-open ReportGridAcceptance (divisorFamilySyntax holds_divisorFamily_formula)
+open ReportGridAcceptance (divisorFamilySyntaxUpTo holds_divisorFamily_formula_upTo)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -87,20 +87,31 @@ theorem holds_packetSyntax (tables q i N : PTm n) (e : Fin n → ℕ) :
   unfold packetSyntax
   exact holds_order_and_bits _ _ _ e
 
-/-- The bounded scan of every supplied packet on every positive divisor. -/
-def familySyntax (tables m N : PTm n) : BFm n :=
+/-- The bounded scan of all supplied packets on positive divisors up to U. -/
+def familySyntaxUpTo (tables m U N : PTm n) : BFm n :=
   let up := fun t : PTm n => Syn.shift (Syn.shift t)
-  divisorFamilySyntax m (.all (length (entry (Syn.shift tables) (var 0)))
+  divisorFamilySyntaxUpTo m U (.all (length (entry (Syn.shift tables) (var 0)))
     (packetSyntax (up tables) (var 1) (var 0) (up N)))
 
-/-- Primitive-recursive acceptance for the whole supplied family. -/
-def familyBit (tables m N : PTm n) : PTm n := bit (familySyntax tables m N) var
+/-- The scan of all supplied packets on every positive divisor. -/
+def familySyntax (tables m N : PTm n) : BFm n := familySyntaxUpTo tables m m N
 
-/-- At arbitrary object inputs the executable scan has exactly its bounded specification. -/
+/-- Primitive-recursive acceptance for the supplied family up to U. -/
+def familyBitUpTo (tables m U N : PTm n) : PTm n := bit (familySyntaxUpTo tables m U N) var
+
+/-- Primitive-recursive acceptance for the whole supplied family. -/
+def familyBit (tables m N : PTm n) : PTm n := familyBitUpTo tables m m N
+
+/-- At arbitrary object inputs the bounded scan has exactly its supplied-packet specification. -/
+theorem family_verify_upTo (tables m U N : PTm n) :
+    Γ ⊢[PRAAx] Fm.iff (familyBitUpTo tables m U N ≐ one) (formula (familySyntaxUpTo tables m U N)) := by
+  simpa only [familyBitUpTo,Fm.subst_id] using
+    bounded_reflection (Γ := Γ) (familySyntaxUpTo tables m U N) var
+
+/-- At arbitrary object inputs the full scan has exactly its supplied-packet specification. -/
 theorem family_verify (tables m N : PTm n) :
-    Γ ⊢[PRAAx] Fm.iff (familyBit tables m N ≐ one) (formula (familySyntax tables m N)) := by
-  simpa only [familyBit,Fm.subst_id] using
-    bounded_reflection (Γ := Γ) (familySyntax tables m N) var
+    Γ ⊢[PRAAx] Fm.iff (familyBit tables m N ≐ one) (formula (familySyntax tables m N)) :=
+  family_verify_upTo tables m m N
 
 private theorem holds_all_packets (T N : PTm n) (q : ℕ) (e : Fin n → ℕ) :
     let up := fun t : PTm n => Syn.shift (Syn.shift t)
@@ -112,7 +123,29 @@ private theorem holds_all_packets (T N : PTm n) (q : ℕ) (e : Fin n → ℕ) :
     (Fin.cases i (Fin.cases q e)) → _) ↔ _
   simp only [holds_lt,eval_shift,eval_var,Fin.cases_zero]
 
-/-- Standard semantics of the executable scan over the actual supplied packets. -/
+/-- Standard semantics of the executable bounded scan over the supplied packets. -/
+theorem read_familyBitUpTo (T m U N : PTm n) (e : Fin n → ℕ) (hm : 0 < termValue m e) :
+    let up := fun t : PTm n => Syn.shift (Syn.shift t)
+    termValue (familyBitUpTo T m U N) e = 1 ↔
+      ∀ q ∈ (termValue m e).divisors, q ≤ termValue U e →
+        ∀ i < termValue (length (entry (Syn.shift T) (var 0))) (Fin.cases q e),
+          naturalTerms.Holds (formula (packetSyntax (up T) (var 1) (var 0) (up N)))
+            (Fin.cases i (Fin.cases q e)) := by
+  let up := fun t : PTm n => Syn.shift (Syn.shift t)
+  let B := BFm.all (length (entry (Syn.shift T) (var 0))) (packetSyntax (up T) (var 1) (var 0) (up N))
+  have hbit := naturalTerms_sound (family_verify_upTo (Γ := []) T m U N) e (by simp)
+  have hspec := holds_divisorFamily_formula_upTo m U B e
+  constructor
+  · intro ha q hq hqU i hi
+    have h := hspec.1 (hbit.1 ha) q (Nat.pos_of_mem_divisors hq) hqU (Nat.dvd_of_mem_divisors hq)
+    exact (holds_all_packets T N q e).1 h i hi
+  · intro ha
+    apply hbit.2
+    apply hspec.2
+    intro q _ hqU hq
+    exact (holds_all_packets T N q e).2 (ha q (Nat.mem_divisors.2 ⟨hq,hm.ne'⟩) hqU)
+
+/-- Standard semantics of the full executable scan over the supplied packets. -/
 theorem read_familyBit (T m N : PTm n) (e : Fin n → ℕ) (hm : 0 < termValue m e) :
     let up := fun t : PTm n => Syn.shift (Syn.shift t)
     termValue (familyBit T m N) e = 1 ↔
@@ -120,19 +153,10 @@ theorem read_familyBit (T m N : PTm n) (e : Fin n → ℕ) (hm : 0 < termValue m
         ∀ i < termValue (length (entry (Syn.shift T) (var 0))) (Fin.cases q e),
           naturalTerms.Holds (formula (packetSyntax (up T) (var 1) (var 0) (up N)))
             (Fin.cases i (Fin.cases q e)) := by
-  let up := fun t : PTm n => Syn.shift (Syn.shift t)
-  let B := BFm.all (length (entry (Syn.shift T) (var 0))) (packetSyntax (up T) (var 1) (var 0) (up N))
-  have hbit := naturalTerms_sound (family_verify (Γ := []) T m N) e (by simp)
-  have hspec := holds_divisorFamily_formula m B e
-  constructor
-  · intro ha q hq i hi
-    have h := hspec.1 (hbit.1 ha) q (Nat.pos_of_mem_divisors hq)
-      (Nat.le_of_dvd hm (Nat.dvd_of_mem_divisors hq)) (Nat.dvd_of_mem_divisors hq)
-    exact (holds_all_packets T N q e).1 h i hi
-  · intro ha
-    apply hbit.2
-    apply hspec.2
-    intro q _ _ hq
-    exact (holds_all_packets T N q e).2 (ha q (Nat.mem_divisors.2 ⟨hq,hm.ne'⟩))
+  refine (read_familyBitUpTo T m m N e hm).trans ⟨?_,?_⟩
+  · intro h q hq
+    exact h q hq (Nat.le_of_dvd hm (Nat.dvd_of_mem_divisors hq))
+  · intro h q hq _
+    exact h q hq
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalReportGridAcceptance

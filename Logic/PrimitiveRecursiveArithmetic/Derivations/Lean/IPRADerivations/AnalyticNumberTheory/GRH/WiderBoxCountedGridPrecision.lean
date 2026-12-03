@@ -64,23 +64,21 @@ theorem principal_gridCertified (q J L H : ℕ) [NeZero q] (hL : 0 < L) (hHJ : H
   simpa only [majorant,Nat.cast_mul,Nat.cast_pow,Nat.cast_add,Nat.cast_one,Nat.cast_ofNat] using
     DirichletWiderBoxBounds.norm_principal_le q (Nat.cast_nonneg (α := ℝ) H) hz hn
 
-/-- The arbitrary nonprincipal exponent-table grid passes at the sharper Jensen resolution. -/
-theorem nonprincipal_holds_gridFormula {k : ℕ} (C q h J L H : PTm k) (e : Fin k → ℕ)
+/-- The arbitrary nonprincipal grid passes for any term that reads as the Jensen resolution. -/
+theorem nonprincipal_holds_gridFormula_at_resolution {k : ℕ} (C q h J L H D : PTm k) (e : Fin k → ℕ)
     [NeZero (termValue q e)] (χ : DirichletCharacter ℂ (termValue q e)) (hχ : χ ≠ 1)
     (hh : 0 < termValue h e) (hrows : TableMatches C q h e χ)
     (hL : 0 < termValue L e) (hHJ : termValue H e ≤ termValue J e+8)
+    (hd : termValue D e = resolution (termValue q e) (termValue L e) (termValue H e))
     (hnz : ∀ z, InWiderBox (termValue L e) (termValue H e) z → χ.LFunction z ≠ 0) :
-    naturalTerms.Holds (NonprincipalExponentGridFormula.gridFormula C q h J L H
-      (num (resolution (termValue q e) (termValue L e) (termValue H e)))) e := by
+    naturalTerms.Holds (NonprincipalExponentGridFormula.gridFormula C q h J L H D) e := by
   let Q := termValue q e
   let L' := termValue L e
   let H' := termValue H e
-  let d : PTm k := num (resolution Q L' H')
-  have hd : termValue d e = resolution Q L' H' := eval_numeral _ _
-  have hd' : 0 < termValue d e := by rw [hd]; exact resolution_pos Q L' H'
+  have hd' : 0 < termValue D e := by rw [hd]; exact resolution_pos Q L' H'
   have hQ : 0 < Q := Nat.pos_of_ne_zero (NeZero.ne Q)
-  apply (NonprincipalExponentGridFormula.holds_gridFormula_iff C q h J L H d e hQ hL hd').2
-  refine NonprincipalRightGridCompleteness.gridCertified_of_margin C q h J L H d e χ hχ hh
+  apply (NonprincipalExponentGridFormula.holds_gridFormula_iff C q h J L H D e hQ hL hd').2
+  refine NonprincipalRightGridCompleteness.gridCertified_of_margin C q h J L H D e χ hχ hh
     hrows hL hd' hHJ ?_
   rw [hd]
   intro z hz
@@ -89,5 +87,16 @@ theorem nonprincipal_holds_gridFormula {k : ℕ} (C q h J L H : PTm k) (e : Fin 
   intro w hw hn
   simpa only [majorant,Nat.cast_mul,Nat.cast_pow,Nat.cast_add,Nat.cast_one,Nat.cast_ofNat] using
     DirichletWiderBoxBounds.norm_nonprincipal_le χ hχ (Nat.cast_nonneg (α := ℝ) H') hw hn
+
+/-- The same grid at the literal numeral for the sharper Jensen resolution. -/
+theorem nonprincipal_holds_gridFormula {k : ℕ} (C q h J L H : PTm k) (e : Fin k → ℕ)
+    [NeZero (termValue q e)] (χ : DirichletCharacter ℂ (termValue q e)) (hχ : χ ≠ 1)
+    (hh : 0 < termValue h e) (hrows : TableMatches C q h e χ)
+    (hL : 0 < termValue L e) (hHJ : termValue H e ≤ termValue J e+8)
+    (hnz : ∀ z, InWiderBox (termValue L e) (termValue H e) z → χ.LFunction z ≠ 0) :
+    naturalTerms.Holds (NonprincipalExponentGridFormula.gridFormula C q h J L H
+      (num (resolution (termValue q e) (termValue L e) (termValue H e)))) e :=
+  nonprincipal_holds_gridFormula_at_resolution _ _ _ _ _ _ _ e χ hχ hh hrows hL hHJ
+    (eval_numeral _ _) hnz
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WiderBoxCountedGridPrecision

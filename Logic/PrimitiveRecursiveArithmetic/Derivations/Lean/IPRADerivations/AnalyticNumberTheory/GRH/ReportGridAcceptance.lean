@@ -63,10 +63,13 @@ theorem read_principalAt (q N y : PTm n) (e : Fin n → ℕ) (hq : 0 < termValue
   have h := read_principalBit q J L H (resolutionT q L H) e hq hL hD
   simpa only [principalAt,J,L,H,read_resolutionT,read_reportLT,read_reportJT,eval_add,eval_numeral] using h
 
-/-- Scan one bounded body over the positive divisors of the modulus. -/
-def divisorFamilySyntax (m : PTm n) (B : BFm (n+1)) : BFm n :=
+/-- Scan one bounded body over positive divisors up to an independent limit. -/
+def divisorFamilySyntaxUpTo (m U : PTm n) (B : BFm (n+1)) : BFm n :=
   let q : PTm (n+1) := var 0
-  .all (succ m) (.imp (.le one q) (.imp (.eq (rem (Syn.shift m) q) zero) B))
+  .all (succ U) (.imp (.le one q) (.imp (.eq (rem (Syn.shift m) q) zero) B))
+
+/-- Scan one bounded body over the positive divisors of the modulus. -/
+def divisorFamilySyntax (m : PTm n) (B : BFm (n+1)) : BFm n := divisorFamilySyntaxUpTo m m B
 
 private def principalFamilyBody (N : PTm n) : BFm (n+1) :=
   let q : PTm (n+1) := var 0
@@ -84,11 +87,11 @@ theorem principalFamily_verify (m N : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (principalFamilyBit m N ≐ one) (formula (principalFamilySyntax m N)) := by
   simpa only [principalFamilyBit,Fm.subst_id] using bounded_reflection (Γ := Γ) (principalFamilySyntax m N) var
 
-theorem holds_divisorFamily_formula (m : PTm n) (B : BFm (n+1)) (e : Fin n → ℕ) :
-    naturalTerms.Holds (formula (divisorFamilySyntax m B)) e ↔
-      ∀ q, 0 < q → q ≤ termValue m e → q ∣ termValue m e →
+theorem holds_divisorFamily_formula_upTo (m U : PTm n) (B : BFm (n+1)) (e : Fin n → ℕ) :
+    naturalTerms.Holds (formula (divisorFamilySyntaxUpTo m U B)) e ↔
+      ∀ q, 0 < q → q ≤ termValue U e → q ∣ termValue m e →
         naturalTerms.Holds (formula B) (Fin.cases q e) := by
-  change (∀ q, naturalTerms.Holds (lt (var 0) (Syn.shift (succ m))) (Fin.cases q e) →
+  change (∀ q, naturalTerms.Holds (lt (var 0) (Syn.shift (succ U))) (Fin.cases q e) →
     naturalTerms.Holds (le one (var 0)) (Fin.cases q e) →
     termValue (rem (Syn.shift m) (var 0)) (Fin.cases q e) = 0 →
     naturalTerms.Holds (formula B) (Fin.cases q e)) ↔ _
@@ -102,6 +105,12 @@ theorem holds_divisorFamily_formula (m : PTm n) (B : BFm (n+1)) (e : Fin n → �
     exact h q hqm hq (by rw [hrem q hq,Nat.mod_eq_zero_of_dvd hdiv])
   · intro h q hqm hq hdiv
     exact h q hq hqm (Nat.dvd_of_mod_eq_zero ((hrem q hq) ▸ hdiv))
+
+theorem holds_divisorFamily_formula (m : PTm n) (B : BFm (n+1)) (e : Fin n → ℕ) :
+    naturalTerms.Holds (formula (divisorFamilySyntax m B)) e ↔
+      ∀ q, 0 < q → q ≤ termValue m e → q ∣ termValue m e →
+        naturalTerms.Holds (formula B) (Fin.cases q e) :=
+  holds_divisorFamily_formula_upTo m m B e
 
 private theorem holds_pair (a b u : PTm n) (e : Fin n → ℕ) :
     naturalTerms.Holds (formula (.and (.eq a u) (.eq b u))) e ↔
