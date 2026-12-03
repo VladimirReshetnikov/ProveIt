@@ -163,6 +163,17 @@ theorem aligned_window_zero (f : PTm 2) (K L q x : PTm n)
     ((qsub_congr h (whole_periods_zero f K q x hq hzero)).eqTrans
       (GaussianRationalReconstruction.qsub_zero_right qzero GaussianRationalSyntheticDivision.qzero_canonical))
 
+/-- Any window with length divisible by the period has exact zero sum,
+including when the start is in the interior of a period. -/
+theorem whole_window_zero (f : PTm 2) (A L q x : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hzero : Γ ⊢[PRAAx] sum f q x ≐ qzero) : Γ ⊢[PRAAx]
+    periodicWindow f A (q*L) q x ≐ qzero := by
+  have hr := (Division.div_mod_add_mul (x := A) (k := L) (Common.pos_of_one_le hq)).andE₂
+  have equalPrefixes := (prefix_remainder f (A+q*L) q x hq hzero).eqTrans
+    ((sum_index_congr f hr (.eqRefl x)).eqTrans (prefix_remainder f A q x hq hzero).eqSymm)
+  exact (window_eq_prefix_difference f A (q*L) q x).eqSymm.eqTrans
+    ((qsub_congr equalPrefixes (.eqRefl _)).eqTrans (GaussianCoefficientNormOrder.qsub_self _))
+
 /-- An arbitrary shifted window is the difference of two bounded prefixes. -/
 theorem window_bound (f : PTm 2) (A N q x R D : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hD : Γ ⊢[PRAAx] le one D) (hzero : Γ ⊢[PRAAx] sum f q x ≐ qzero)

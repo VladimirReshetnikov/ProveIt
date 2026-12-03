@@ -97,22 +97,22 @@ theorem sum_bound_of_monotone_drops (f g : PTm 2) (N x y P C D : PTm k) (hD : Γ
   exact .impE inst (le_refl _)
 
 private def abelBody : PTm 2 := dropBody (offB classBody) (offB phaseBody)
-private def rootData (start K a b : PTm k) : PTm k := pairT (succ start) (pairT K (pairT a b))
+def rootData (start K a b : PTm k) : PTm k := pairT (succ start) (pairT K (pairT a b))
 
 ipra_subst rootData
 
-private theorem root_at (start i K a b : PTm k) : Γ ⊢[PRAAx]
+theorem root_at (start i K a b : PTm k) : Γ ⊢[PRAAx]
     inst2 (offB rwG) i (rootData start K a b) ≐ rootWeight K a b (succ (start+i)) :=
   (offB_at rwG i (succ start) (pairT K (pairT a b))).eqTrans
     ((rwG_at K a b (succ start+i)).eqTrans (by
       ipra_congr (rootWeight (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl _,.eqRefl _,.eqRefl _,by ipra_ring]))
 
-private theorem root_at_zero (start K a b : PTm k) : Γ ⊢[PRAAx]
+theorem root_at_zero (start K a b : PTm k) : Γ ⊢[PRAAx]
     inst2 (offB rwG) zero (rootData start K a b) ≐ rootWeight K a b (succ start) :=
   (root_at start zero K a b).eqTrans (by
     ipra_congr (rootWeight (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl _,.eqRefl _,.eqRefl _,by ipra_ring])
 
-private theorem phase_at (i K p m a b tpos tneg den : PTm k) : Γ ⊢[PRAAx]
+theorem phase_at (i K p m a b tpos tneg den : PTm k) : Γ ⊢[PRAAx]
     inst2 phaseBody i (data K p m a b tpos tneg den) ≐ weightedPhase K p a b tpos tneg den (succ i) := by
   let x := pairT (pairT K m) (pairT a b)
   let y := pairT (pairT p den) (pairT tpos tneg)
@@ -130,7 +130,7 @@ private theorem phase_at (i K p m a b tpos tneg den : PTm k) : Γ ⊢[PRAAx]
       (congrFst ht).eqTrans (fst_pair tpos tneg), (congrSnd ht).eqTrans (snd_pair tpos tneg),
       (congrSnd hPd).eqTrans (snd_pair p den), .eqRefl _]
 
-private theorem next_root_at (start i K a b : PTm k) : Γ ⊢[PRAAx]
+theorem next_root_at (start i K a b : PTm k) : Γ ⊢[PRAAx]
     inst2 (offB rwG) (succ i) (rootData start K a b) ≐ rootWeight K a b (succ (succ (start+i))) :=
   (root_at start (succ i) K a b).eqTrans (by
     ipra_congr (rootWeight (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl _,.eqRefl _,.eqRefl _,by ipra_ring])
@@ -146,7 +146,7 @@ ipra_subst dropScale [qchP, GaussianCoefficientNameBounds.subst_unit]
 ipra_subst allowance [qchP, GaussianCoefficientNameBounds.subst_unit]
 ipra_subst shellDen [GaussianCoefficientNameBounds.subst_unit]
 
-private theorem den_positive (K p t : PTm k) : Γ ⊢[PRAAx] le one (shellDen K p t) := by
+theorem den_positive (K p t : PTm k) : Γ ⊢[PRAAx] le one (shellDen K p t) := by
   have hT := unit_positive (Γ := Γ) t
   exact positive_product _ _ (unit_positive K)
     (positive_product _ _ (positive_product _ _ (positive_product _ _ hT hT) hT) (unit_positive p))

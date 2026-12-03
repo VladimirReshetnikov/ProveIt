@@ -52,14 +52,14 @@ private theorem prefix_at (c : PTm 2) (N x R E i : PTm n)
 
 /-- The weighted finite sum has an explicit bound when its unweighted
 boundary term vanishes and the weight differences have a summable budget. -/
-theorem zero_boundary_bound (c g v : PTm 2) (N x y R E C D : PTm n)
+theorem zero_boundary_scaled_bound (c g v : PTm 2) (N x y R E P C D : PTm n)
     (hE : Γ ⊢[PRAAx] le one E) (hD : Γ ⊢[PRAAx] le one D)
     (hzero : Γ ⊢[PRAAx] sum c N x ≐ qzero)
     (hPrefix : Γ ⊢[PRAAx] prefixRadius c N x R E)
-    (hDrops : Γ ⊢[PRAAx] monotoneDropRows (weightDifference g) v N x y one C D) :
+    (hDrops : Γ ⊢[PRAAx] monotoneDropRows (weightDifference g) v N x y P C D) :
     Γ ⊢[PRAAx] bounded (sum (productBody c g) N x)
-      (R*monus (inst2 v zero y) (inst2 v N y)+N*(R*C)) (E*D) := by
-  have hRows : Γ ⊢[PRAAx] monotoneDropRows (dropBody c g) v N x y R (R*C) (E*D) := by
+      (R*P*monus (inst2 v zero y) (inst2 v N y)+N*(R*C)) (E*D) := by
+  have hRows : Γ ⊢[PRAAx] monotoneDropRows (dropBody c g) v N x y (R*P) (R*C) (E*D) := by
     refine .allI (.impI ?_)
     let Δ := Γ.map Fm.shift
     let sh (a : PTm n) := Syn.shift a
@@ -68,7 +68,7 @@ theorem zero_boundary_bound (c g v : PTm 2) (N x y R E C D : PTm n)
     have hs : Δ ⊢[PRAAx] prefixRadius c (sh N) (sh x) (sh R) (sh E) := by
       simpa only [Δ,sh,Fm.shift,subst_prefixRadius,Syn.shift] using hPrefix.shift
     have hw : Δ ⊢[PRAAx] monotoneDropRows (weightDifference g) v
-        (sh N) (sh x) (sh y) one (sh C) (sh D) := by
+        (sh N) (sh x) (sh y) (sh P) (sh C) (sh D) := by
       simpa only [Δ,sh,Fm.shift,subst_monotoneDropRows,Syn.shift,one,
         ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hDrops.shift
     have hi : Δi ⊢[PRAAx] lt i (sh N) := Prf.hyp0
@@ -77,17 +77,28 @@ theorem zero_boundary_bound (c g v : PTm 2) (N x y R E C D : PTm n)
     have denE : Δi ⊢[PRAAx] le one (sh E) := (Order.shift_one_le hE).wk
     have denD : Δi ⊢[PRAAx] le one (sh D) := (Order.shift_one_le hD).wk
     have prod : Δi ⊢[PRAAx] bounded (inst2 (dropBody c g) i (sh x))
-        (sh R*monus (inst2 v i (sh y)) (inst2 v (succ i) (sh y))+sh R*sh C) (sh E*sh D) := by
+        (sh R*sh P*monus (inst2 v i (sh y)) (inst2 v (succ i) (sh y))+sh R*sh C) (sh E*sh D) := by
       rw [drop_at, ← weight_at g]
       exact bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
         (bounded_product _ _ _ _ _ _ denE denD hc hg.andE₂.andE₂)
     simpa only [Δi,Δ,sh,Syn.shift,i,LeanProofs.IPRA.PTm.subst_mul] using
       (Prf.andI hg.andE₁ (Prf.andI hg.andE₂.andE₁ prod))
-  have hb := sum_bound_of_monotone_drops (dropBody c g) v N x y R (R*C) (E*D)
+  have hb := sum_bound_of_monotone_drops (dropBody c g) v N x y (R*P) (R*C) (E*D)
     (positive_product _ _ hE hD) hRows
   have he := (finite_abel_eq c g x N).eqTrans
     ((qadd_congr ((qmul_congr hzero (.eqRefl _)).eqTrans (qmul_zero_left _)) (.eqRefl _)).eqTrans
       (qzero_add _ (sum_canonical _ _ _)))
   exact bound_congr he.eqSymm (.eqRefl _) (.eqRefl _) hb
+
+/-- Unit-slope specialization of the Abel bound. -/
+theorem zero_boundary_bound (c g v : PTm 2) (N x y R E C D : PTm n)
+    (hE : Γ ⊢[PRAAx] le one E) (hD : Γ ⊢[PRAAx] le one D)
+    (hzero : Γ ⊢[PRAAx] sum c N x ≐ qzero)
+    (hPrefix : Γ ⊢[PRAAx] prefixRadius c N x R E)
+    (hDrops : Γ ⊢[PRAAx] monotoneDropRows (weightDifference g) v N x y one C D) :
+    Γ ⊢[PRAAx] bounded (sum (productBody c g) N x)
+      (R*monus (inst2 v zero y) (inst2 v N y)+N*(R*C)) (E*D) :=
+  bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (zero_boundary_scaled_bound c g v N x y R E one C D hE hD hzero hPrefix hDrops)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianAbelVariation
