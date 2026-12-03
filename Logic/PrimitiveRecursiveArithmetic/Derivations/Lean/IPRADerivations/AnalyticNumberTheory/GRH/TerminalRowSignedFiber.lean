@@ -158,7 +158,8 @@ theorem left_columns_of_permuted_word (A b N s t : PTm n) (hb : Γ ⊢[PRAAx] le
   exact (scalar_det_congr _ _ _ (left_columns_readback A b N s w hb)).eqTrans
     (selection_permutation L N w (retained_bound N t ht) valid)
 
-private def orderedFiberData (A B b N s : PTm n) : PTm n := pairT A (rightFiberData B b N s)
+/-- Data for a fixed subset word and its two input tables. -/
+def orderedFiberData (A B b N s : PTm n) : PTm n := pairT A (rightFiberData B b N s)
 
 ipra_subst orderedFiberData [subst_pairT, subst_rightFiberData]
 
@@ -167,7 +168,8 @@ private def orderedFiberTerm (A B b N s t : PTm n) : PTm n :=
 
 ipra_subst orderedFiberTerm [subst_inst2, subst_permutedWord, subst_wordCode, subst_orderedData]
 
-private def orderedFiberBody : PTm 2 :=
+/-- The original ordered summand at a retained permutation of the fixed subset. -/
+def orderedFiberBody : PTm 2 :=
   let d := sndT (var 1)
   orderedFiberTerm (fstT (var 1)) (fstT d) (fstT (sndT d)) (fstT (sndT (sndT d)))
     (sndT (sndT (sndT d))) (var 0)
@@ -183,6 +185,12 @@ private theorem ordered_fiber_at (A B b N s t : PTm n) :
   have tail := rest.sndE
   ipra_congr (orderedFiberTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
     with [first, inner.fstE, rest.fstE, tail.fstE, tail.sndE, .eqRefl t] using [subst_orderedFiberTerm]
+
+/-- The fiber summand is the original ordered summand of the composed word. -/
+theorem ordered_fiber_body_at (A B b N s t : PTm n) :
+    Γ ⊢[PRAAx] inst2 orderedFiberBody t (orderedFiberData A B b N s) ≐
+      inst2 orderedBody (permutedWord b N s (wordCode N t)) (orderedData A B b N) :=
+  ordered_fiber_at A B b N s t
 
 /-- Sum the original ordered summand once for each permutation of a fixed subset word. -/
 def orderedFiberSum (A B b N s : PTm n) : PTm n :=
