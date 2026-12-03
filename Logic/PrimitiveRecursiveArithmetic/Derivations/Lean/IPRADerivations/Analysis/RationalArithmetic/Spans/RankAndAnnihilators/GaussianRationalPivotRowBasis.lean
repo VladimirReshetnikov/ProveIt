@@ -34,7 +34,8 @@ set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def rowIndex (H N i : PTm n) : PTm n := pivotRow H (retainedColumn H N i)
+/-- The original slot of the selected pivot row in the final elimination matrix. -/
+def rowIndex (H N i : PTm n) : PTm n := pivotRow H (retainedColumn H N i)
 
 ipra_subst rowIndex [subst_pivotRow, retainedColumn, Foundations.FilteredEnumerationCode.subst_sel]
 
@@ -52,7 +53,8 @@ def pivotRows (A R N : PTm n) : PTm n :=
 
 ipra_subst pivotRows [subst_sequence, subst_rank, subst_basisData]
 
-private theorem pivot_rows_lookup (A R N i : PTm n) (hi : Γ ⊢[PRAAx] lt i (rank A R N)) :
+/-- Read a pivot row directly from its slot in the final elimination matrix. -/
+theorem pivot_rows_lookup (A R N i : PTm n) (hi : Γ ⊢[PRAAx] lt i (rank A R N)) :
     Γ ⊢[PRAAx] entry (pivotRows A R N) i ≐
       entry (finalMatrix A R N) (rowIndex (finalHistory A R N) N i) := by
   refine (sequence_decode basisBody hi).eqTrans ?_
@@ -66,7 +68,8 @@ private theorem pivot_rows_lookup (A R N i : PTm n) (hi : Γ ⊢[PRAAx] lt i (ra
     with [(congrFst tail).eqTrans (fst_pair _ _), (congrSnd tail).eqTrans (snd_pair _ _), .eqRefl i]
     using [subst_rowIndex]
 
-private theorem row_index_bound (A R N i : PTm n) (hi : Γ ⊢[PRAAx] lt i (rank A R N)) :
+/-- Each selected pivot row names a live slot in the final elimination matrix. -/
+theorem row_index_bound (A R N i : PTm n) (hi : Γ ⊢[PRAAx] lt i (rank A R N)) :
     Γ ⊢[PRAAx] lt (rowIndex (finalHistory A R N) N i) R := by
   let H := finalHistory A R N
   let j := retainedColumn H N i
