@@ -36,12 +36,12 @@ set_option maxHeartbeats 250000
 
 variable {k : ℕ}
 
-private theorem read_eqb (a b : PTm k) (e : Fin k → ℕ) :
+theorem read_eqb (a b : PTm k) (e : Fin k → ℕ) :
     termValue (eqb a b) e = if termValue a e = termValue b e then 1 else 0 := by
   simp only [eqb, eval_monus, eval_add, eval_succ, eval_zero]
   split <;> omega
 
-private theorem read_sg (a : PTm k) (e : Fin k → ℕ) :
+theorem read_sg (a : PTm k) (e : Fin k → ℕ) :
     termValue (sg a) e = if termValue a e = 0 then 0 else 1 := by
   simp only [sg, eval_monus, eval_succ, eval_zero]
   split <;> omega
