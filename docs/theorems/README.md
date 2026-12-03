@@ -35,12 +35,17 @@ yet checked or formalized:
   statements in detail. It did not check the proofs.
 - [`proveit_consequential_results.pdf`](proveit_consequential_results.pdf),
   from [`proveit_consequential_results.tex`](proveit_consequential_results.tex),
-  is a 27-page companion review titled *Most consequential results in the
+  is a 43-page companion review titled *Most consequential results in the
   ProveIt research packages*. It covers the research packages only, not the
-  `web/` catalog, at the snapshot with 205 packages. It selects 40 result
-  families:
-  - Part A: 12 first-priority results;
-  - Part B: 28 further major results.
+  `web/` catalog. Its second edition (3 December 2026) is based on the
+  snapshot with 377 packages and selects 55 result families:
+  - Part A: 16 first-priority results;
+  - Part B: 39 further major results.
+
+  The first edition chose 40 families from 205 packages. The second adds
+  A13–A16 and B29–B39 from the packages delivered since, and appends dated
+  update paragraphs to 13 earlier profiles. It also records an inconsistency
+  between two Euclidean Ramsey packages.
 
   Each profile gives the result, its consequences, its essential hypotheses
   and links to the sources. Results imported from `web/` appear only as
