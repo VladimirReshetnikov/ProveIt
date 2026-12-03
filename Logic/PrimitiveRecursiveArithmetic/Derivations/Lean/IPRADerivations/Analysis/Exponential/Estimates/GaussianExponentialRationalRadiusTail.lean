@@ -146,4 +146,41 @@ theorem finite_remainder (q A B N k : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     distanceBounded (scalarPrefix q (N+k)) (scalarPrefix q N) (two*pw A N) (pw B N*fact N) :=
   bound_congr (prefix_difference q N k).eqSymm (.eqRefl _) (.eqRefl _) (tail_bound q A B N k hB hq h)
 
+/-- Advancing an admissible starting cut by j supplies j additional bits.
+The radius continues to use only the powers and factorial of the starting cut. -/
+theorem finite_remainder_after (q A B N j k : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (hq : Γ ⊢[PRAAx] bounded q A B) (h : Γ ⊢[PRAAx] le (two*A) (B*succ N)) : Γ ⊢[PRAAx]
+    distanceBounded (scalarPrefix q ((N+j)+k)) (scalarPrefix q (N+j))
+      (two*pw A N) (pw B N*fact N*pw two j) := by
+  have rise : Γ ⊢[PRAAx] le (succ N) (succ (N+j)) :=
+    le_congr (.eqRefl _) (by ipra_ring) (le_add_right (succ N) j)
+  have later := finite_remainder q A B (N+j) k hB hq (le_trans h (mul_le_mul_left B rise))
+  have hD := positive_product _ _ (pw_one_le hB N) (factorial_positive N)
+  refine GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
+    (positive_product _ _ (pw_one_le hB (N+j)) (factorial_positive (N+j)))
+    (positive_product _ _ hD (pw_one_le (le_succ_self one) j)) ?_ later
+  have f := factorial_ratio A B N j h
+  unfold factorialRatio at f
+  refine le_congr ?_ ?_ (mul_le_mul_right (two*pw A N*pw B N) f)
+  · have e := natEq (pw_mul_bases (Γ := Γ) two A j)
+    have a := natEq (pw_add (Γ := Γ) A N j)
+    apply deriveNat; ipra_simps; rw [e,a]; ring
+  · have b := natEq (pw_add (Γ := Γ) B N j)
+    apply deriveNat; ipra_simps; rw [b]; ring
+
+/-- A dyadic budget for the starting-tail magnitude pays its reserve c
+once. At cut N+c+p the residual is at most 2^-p. -/
+theorem dyadic_remainder_after (q A B N c p k : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (hq : Γ ⊢[PRAAx] bounded q A B) (h : Γ ⊢[PRAAx] le (two*A) (B*succ N))
+    (hcap : Γ ⊢[PRAAx] le (two*pw A N) (pw two c*(pw B N*fact N))) : Γ ⊢[PRAAx]
+    distanceBounded (scalarPrefix q ((N+(c+p))+k)) (scalarPrefix q (N+(c+p))) one (pw two p) := by
+  have hD := positive_product _ _ (pw_one_le hB N) (factorial_positive N)
+  have oneTwo : Γ ⊢[PRAAx] le one two := le_succ_self one
+  refine GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
+    (positive_product _ _ hD (pw_one_le oneTwo (c+p))) (pw_one_le oneTwo p) ?_
+    (finite_remainder_after q A B N (c+p) k hB hq h)
+  refine le_congr (.eqRefl _) ?_ (mul_le_mul_right (pw two p) hcap)
+  have e := natEq (pw_add (Γ := Γ) two c p)
+  apply deriveNat; ipra_simps; rw [e]; ring
+
 end LeanProofs.IPRA.Analysis.GaussianExponentialRationalRadiusTail
