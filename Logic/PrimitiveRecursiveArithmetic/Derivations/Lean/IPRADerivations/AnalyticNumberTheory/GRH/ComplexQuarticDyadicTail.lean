@@ -80,6 +80,58 @@ theorem geometric_step (z y x C t j : PTm k)
   exact le_congr (congrMul (.eqRefl _) den).eqSymm (congrMul numEq (.eqRefl _)).eqSymm
     (le_of_eq_add (d := zero) (by dsimp only [A, U]; ipra_ring))
 
+/-- Adjacent observations of a primitive-recursive path on consecutively
+finer dyadic denominators. -/
+def geometricPathRows (f : PTm 2) (x t steps C : PTm k) : Fm PTm k :=
+  .all (lt (var 0) (Syn.shift steps) ⟶
+    distanceBounded (inst2 f (Syn.shift t+succ (var 0)) (Syn.shift x))
+      (inst2 f (Syn.shift t+var 0) (Syn.shift x)) (Syn.shift C) (unit (Syn.shift t+var 0)))
+
+private def pathLaw (f : PTm 2) (x t steps C j : PTm k) : Fm PTm k :=
+  le j steps ⟶ distanceBounded (inst2 f (t+j) x) (inst2 f t x)
+    (two*C*pred (unit j)) (unit (t+j))
+
+ipra_subst geometricPathRows [GaussianCoefficientNameBounds.subst_unit, Syn.subst_shift, Syn.shift_subst]
+ipra_subst pathLaw [GaussianCoefficientNameBounds.subst_unit]
+
+private theorem path_step_at (f : PTm 2) (x t steps C j : PTm k)
+    (h : Γ ⊢[PRAAx] geometricPathRows f x t steps C) (hj : Γ ⊢[PRAAx] lt j steps) :
+    Γ ⊢[PRAAx] distanceBounded (inst2 f (t+succ j) x) (inst2 f (t+j) x) C (unit (t+j)) := by
+  have he := h.allE j
+  simp only [Fm.subst_imp, subst_lt, GaussianRationalMetric.subst_distanceBounded, subst_inst2,
+    GaussianCoefficientNameBounds.subst_unit, PTm.subst_add, ConciseIPRA.PTm.subst_succ,
+    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at he
+  exact .impE he hj
+
+/-- The exact finite dyadic telescope keeps the finite geometric
+numerator and the last dyadic denominator. -/
+theorem geometric_path_bound (f : PTm 2) (x t steps C : PTm k)
+    (h : Γ ⊢[PRAAx] geometricPathRows f x t steps C) :
+    Γ ⊢[PRAAx] distanceBounded (inst2 f (t+steps) x) (inst2 f t x) (two*C*pred (unit steps)) (unit (t+steps)) := by
+  let Δ := Γ.map Fm.shift
+  let sh (v : PTm k) := Syn.shift v
+  have hs : Δ ⊢[PRAAx] geometricPathRows f (sh x) (sh t) (sh steps) (sh C) := by
+    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_geometricPathRows] using h.shift
+  have all : Γ ⊢[PRAAx] .all (pathLaw f (sh x) (sh t) (sh steps) (sh C) (var 0)) := by
+    ipra_qfind (by simp [pathLaw,distanceBounded,bounded,RationalArgmin.rationalLE,Fm.QF,le_QF]) [sh,subst_pathLaw]
+    · refine .impI ?_
+      have eq : (le zero steps :: Γ) ⊢[PRAAx] inst2 f (t+zero) x ≐ inst2 f t x :=
+        congrInst2 f (add_zero t) (.eqRefl x)
+      exact distance_congr eq.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+        (GaussianRationalDistanceOrder.distance_radius_mono_same (unit_positive (t+zero)) (zero_le _)
+          (GaussianRationalPowerDifference.distance_refl_zero (inst2 f t x) (unit (t+zero)) (unit_positive (t+zero))))
+    · refine .impI ?_
+      let j : PTm (k+1) := var 0
+      let Δj := lt j (sh steps) :: pathLaw f (sh x) (sh t) (sh steps) (sh C) j :: Δ
+      have hj : Δj ⊢[PRAAx] lt j (sh steps) := Prf.hyp0
+      have ih : Δj ⊢[PRAAx] pathLaw f (sh x) (sh t) (sh steps) (sh C) j := Prf.hyp1
+      exact geometric_step _ _ _ (sh C) (sh t) j
+        (path_step_at f _ _ _ _ j hs.wk.wk hj) (.impE ih (le_trans (le_succ_self j) hj))
+  have last : Γ ⊢[PRAAx] pathLaw f x t steps C steps := by
+    simpa only [subst_pathLaw,sh,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE steps
+  exact .impE last (le_refl steps)
+
+
 private def atMultiple (q M x : PTm k) : PTm k := GaussianRationalFiniteSum.sum ComplexQuarticEvaluator.body (q*M) x
 
 ipra_subst atMultiple [GaussianRationalFiniteSum.subst_sum]
