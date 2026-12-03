@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.StandardGaussian
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalL1
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerBounds
 import Mathlib.Analysis.Complex.Norm
 
 /-!
@@ -118,5 +119,36 @@ theorem distance_sound {Γ : List (Fm PTm k)} {q r A B : PTm k} (e : Fin k → N
   have hd : 0 ≤ a * d := mul_nonneg an dpos.le
   have cmp : (‖u‖ * b)^2 ≤ (a*d)^2 := by nlinarith only [hsq]
   nlinarith only [cmp, hn, hd]
+
+/-- Soundness of an object norm lower bound in the ordinary complex norm. -/
+theorem lower_sound {Γ : List (Fm PTm k)} {q A B : PTm k} (e : Fin k → Nat)
+    (valid : ∀ φ ∈ Γ, naturalTerms.Holds φ e) (hB : Γ ⊢[PRAAx] le one B)
+    (h : Γ ⊢[PRAAx] GaussianRationalLowerBounds.lower q A B) :
+    (termValue A e : ℝ) / termValue B e ≤ ‖readGaussian q e‖ := by
+  let D := rawDen q
+  let z := rawGaussian q
+  let a : ℝ := termValue A e
+  let b : ℝ := termValue B e
+  let d : ℝ := termValue D e
+  let u := readGaussianInteger z e
+  have hD : ([] : List (Fm PTm k)) ⊢[PRAAx] le one D := raw_den_positive q
+  have dp : 0 < termValue D e := (holds_le one D e).1 (naturalTerms_sound hD e (by simp))
+  have dpos : 0 < d := Nat.cast_pos.mpr dp
+  have bpos : 0 < b := Nat.cast_pos.mpr ((holds_le one B e).1 (naturalTerms_sound hB e valid))
+  have an : 0 ≤ a := Nat.cast_nonneg _
+  have clear := GaussianRationalLowerBounds.lower_to_cleared q z D A B (raw_den_positive q) hB (raw_represents q) h
+  have hs := (holds_le _ _ e).1 (naturalTerms_sound clear e valid)
+  simp only [eval_mul] at hs
+  have hsq : a^2 * d^2 ≤ b^2 * ‖u‖^2 := by
+    rw [Complex.sq_norm, ← read_norm_sq]
+    simp only [pow_two, a, b, d]
+    exact_mod_cast hs
+  rw [read_represented_div q z D e (raw_represents q) dp, Complex.norm_div, Complex.norm_natCast]
+  change a / b ≤ ‖u‖ / d
+  apply (div_le_div_iff₀ bpos dpos).2
+  have hleft : 0 ≤ a * d := mul_nonneg an dpos.le
+  have hright : 0 ≤ ‖u‖ * b := mul_nonneg (norm_nonneg _) bpos.le
+  have compare : (a*d)^2 ≤ (‖u‖*b)^2 := by nlinarith only [hsq]
+  nlinarith only [compare, hleft, hright]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardGaussianDistance
