@@ -21,7 +21,7 @@ open GaussianAbelVariation (weightDifference)
 open ComplexQuarticAbel (productBody phaseBody)
 open ComplexQuarticShellTail (rootData root_at root_at_zero next_root_at phase_at monotoneDropRows subst_rootData)
 open ComplexQuarticVariation (weightedPhase subst_weightedPhase weighted_phase_geometric_shell_at weight_relative_decay)
-open PrincipalMeanFreeTable (centeredTable windowBody windowData window_row weighted_window
+open PrincipalMeanFreeTable (centeredTable windowBody windowData window_row weighted_window weighted_window_half
   subst_windowData subst_centeredTable)
 open PrincipalMeanFreePrefix (centeredHead baseRegularized regularizingFactor regularized_split)
 open PrincipalTaylorCommonClock (add_distances)
@@ -144,6 +144,32 @@ private theorem drop_row (q start i K p a b tpos tneg den R d t B : PTm n)
     ipra_ring).eqTrans ?_
   exact congrAdd (congrMul (.eqRefl _) (congrMonus e.eqSymm e'.eqSymm)) (.eqRefl _)
 
+private theorem shell_drop_rows (q start L K p a b tpos tneg den R d t B : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a))
+    (hd : Γ ⊢[PRAAx] le one den) (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
+    (hRs : Γ ⊢[PRAAx] le R start) (ht : Γ ⊢[PRAAx] le (unit (d*t)) start)
+    (hB : Γ ⊢[PRAAx] le one B) (hBs : Γ ⊢[PRAAx] le B start) :
+    Γ ⊢[PRAAx] monotoneDropRows (weightDifference weightBody) (offB rwG)
+      (q*L) (windowData q (succ start) (phaseData start K p a b tpos tneg den)) (rootData start K a b)
+      (bandScale p B t) (bandAllowance K p R B) (bandDen K p B t) := by
+  let N := q*L
+  let x := phaseData start K p a b tpos tneg den
+  let y := rootData start K a b
+  let E := bandDen K p B t
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  let s (u : PTm n) := Syn.shift u
+  have habs : Δ ⊢[PRAAx] le (s b) (s d*s a) := by simpa [Δ,Fm.shift,Syn.shift,s] using hab.shift.wk
+  have hR' : Δ ⊢[PRAAx] bounded (ComplexPhase.coefficient (s tpos) (s tneg) (s den)) (s R) one := by
+    simpa [Δ,Fm.shift,Syn.shift,s] using hR.shift.wk
+  have ht' : Δ ⊢[PRAAx] le (unit (s d*s t)) (s start) := by
+    simpa [Δ,Fm.shift,Syn.shift,s,subst_unit] using ht.shift.wk
+  simpa only [Δ,s,x,y,E,Syn.shift,subst_windowData,subst_phaseData,subst_rootData,subst_bandScale,
+    subst_bandAllowance,subst_bandDen,ConciseIPRA.PTm.subst_succ] using
+    drop_row (s q) (s start) (var 0) (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den) (s R) (s d) (s t) (s B)
+      (Order.shift_one_le hb).wk habs (Order.shift_one_le hd).wk hR' (Order.shift_le hRs).wk ht'
+      (Order.shift_one_le hB).wk (Order.shift_le hBs).wk
+
 /-- On one geometric band, the literal mean-free cutoff change is
 paid by an explicit geometric radius. -/
 theorem shell_distance_at (q start L K p a b tpos tneg den R d t B S : PTm n)
@@ -160,21 +186,7 @@ theorem shell_distance_at (q start L K p a b tpos tneg den R d t B S : PTm n)
   let x := phaseData start K p a b tpos tneg den
   let y := rootData start K a b
   let E := bandDen K p B t
-  have drops : Γ ⊢[PRAAx] monotoneDropRows (weightDifference weightBody) (offB rwG)
-      N (windowData q (succ start) x) y (bandScale p B t) (bandAllowance K p R B) E := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    let s (u : PTm n) := Syn.shift u
-    have habs : Δ ⊢[PRAAx] le (s b) (s d*s a) := by simpa [Δ,Fm.shift,Syn.shift,s] using hab.shift.wk
-    have hR' : Δ ⊢[PRAAx] bounded (ComplexPhase.coefficient (s tpos) (s tneg) (s den)) (s R) one := by
-      simpa [Δ,Fm.shift,Syn.shift,s] using hR.shift.wk
-    have ht' : Δ ⊢[PRAAx] le (unit (s d*s t)) (s start) := by
-      simpa [Δ,Fm.shift,Syn.shift,s,subst_unit] using ht.shift.wk
-    simpa only [Δ,s,x,y,E,Syn.shift,subst_windowData,subst_phaseData,subst_rootData,subst_bandScale,
-      subst_bandAllowance,subst_bandDen,ConciseIPRA.PTm.subst_succ] using
-      drop_row (s q) (s start) (var 0) (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den) (s R) (s d) (s t) (s B)
-        (Order.shift_one_le hb).wk habs (Order.shift_one_le hd).wk hR' (Order.shift_le hRs).wk ht'
-        (Order.shift_one_le hB).wk (Order.shift_le hBs).wk
+  have drops := shell_drop_rows q start L K p a b tpos tneg den R d t B hb hab hd hR hRs ht hB hBs
   have result := weighted_window weightBody (offB rwG) q (succ start) L x y (bandScale p B t)
     (bandAllowance K p R B) E hq (den_positive K p B t hB) drops
   have er := root_at_zero (Γ := Γ) start K a b
@@ -218,6 +230,42 @@ theorem short_shell_distance (q start L K p a b tpos tneg den R d t : PTm n)
   bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (shell_distance_at q start L K p a b tpos tneg den R d t start one hq hb hab hd hR hRs ht
       (le_trans (unit_positive _) ht) (le_refl _) (le_congr (.eqRefl _) (one_mul _).eqSymm hL) hP)
+
+/-- On an interval of length at most its start, the exact
+centered prefix discrepancy puts the Abel bound at q/2. -/
+theorem short_shell_distance_half (q start L K p a b tpos tneg den R d t : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a))
+    (hd : Γ ⊢[PRAAx] le one den) (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
+    (hRs : Γ ⊢[PRAAx] le R start) (ht : Γ ⊢[PRAAx] le (unit (d*t)) start)
+    (hL : Γ ⊢[PRAAx] le (q*L) start) (hP : Γ ⊢[PRAAx] le start (unit p)) :
+    Γ ⊢[PRAAx] distanceBounded (centeredHead (start+q*L) q K p a b tpos tneg den)
+      (centeredHead start q K p a b tpos tneg den)
+      (q*(num 9*R+num 5)) (two*unit t) := by
+  let N := q*L
+  let x := phaseData start K p a b tpos tneg den
+  let y := rootData start K a b
+  let E := bandDen K p start t
+  have hStart := le_trans (unit_positive (Γ := Γ) (d*t)) ht
+  have hE := den_positive K p start t hStart
+  have drops := shell_drop_rows q start L K p a b tpos tneg den R d t start hb hab hd hR hRs ht hStart (le_refl _)
+  have result := weighted_window_half weightBody (offB rwG) q (succ start) L x y (bandScale p start t)
+    (bandAllowance K p R start) E hq hE drops
+  have er := root_at_zero (Γ := Γ) start K a b
+  have leDrop := le_congr (.eqRefl _) er (Common.monus_le_self _ (inst2 (offB rwG) N y))
+  have hd' : Γ ⊢[PRAAx] le one (two*E) := positive_product _ _ Common.one_le_two hE
+  have down := bounded_radius_mono_same hd'
+    (add_le_add_right (N*(q*bandAllowance K p R start)) (mul_le_mul_left (q*bandScale p start t) leDrop)) result
+  have hW := weight_relative_decay K a b (succ start) d t hb hab (le_trans ht (le_succ_self _))
+  have hNV := le_trans hL hP
+  refine bounded_radius_mono _ _ _ _ _ hd' (positive_product _ _ Common.one_le_two (unit_positive t)) ?_
+    (bound_congr (cutoff_eq q start N K p a b tpos tneg den).eqSymm (.eqRefl _) (.eqRefl _) down)
+  let scalar := fun u => Groth.ι (IPRA.Q.mk Γ u)
+  ipra_le 6*scalar q*scalar (unit t)*scalar start*scalar (unit p)*sl hW +
+    18*scalar q*scalar (unit K)*scalar R*scalar (unit p)*scalar (unit t)*sl hL +
+    4*scalar q*scalar (unit K)*scalar (unit t)*scalar start*sl hNV using
+    dsimp only [bandScale,bandAllowance,bandDen,scalar,N,E]
+    ipra_simps
+    ring
 
 /-- On the same geometric band, the only additional cutoff error
 for the pole-corrected principal value is the unrestricted boundary
