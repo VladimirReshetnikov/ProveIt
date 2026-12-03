@@ -25,8 +25,9 @@ open PrincipalTaylorHarmonicIncrement (input)
 open PrincipalTaylorBoundaryWeight (bareBoundary)
 open PrincipalTaylorPoleLinear (weightedCoefficient weighted_coefficient_at)
 open PrincipalTaylorPoleDefect (boundary)
-open PrincipalTaylorPoleTail (suffix original_pole_suffix_bound)
-open NonprincipalTaylorWideWeight (radiusNumerator)
+open PrincipalTaylorPoleTail (suffix original_pole_suffix_bound_at)
+open NonprincipalTaylorWideWeight (radiusNumerator radiusNumeratorAt)
+open NonprincipalOuterGainDyadicRate (blockWidth)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -54,18 +55,18 @@ theorem boundary_readback (q p A z N j : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
 /-- The positive-degree mean contribution of the original pole
 coefficient has the same cutoff payment, including its literal stored
 boundary change. -/
-theorem mean_pole_suffix_bound (q p a z H L j s : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) (hc : Γ ⊢[PRAAx] canonical z)
-    (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator (succ a)) (num 128))
-    (hH : Γ ⊢[PRAAx] le (unit (num 257*s)) H) :
+theorem mean_pole_suffix_bound_at (f : ℕ) (q p a z H L j s : PTm n)
+    (hf : Γ ⊢[PRAAx] le one (num f)) (hq : Γ ⊢[PRAAx] le one q) (hc : Γ ⊢[PRAAx] canonical z)
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumeratorAt f (succ a)) (succ (num f)))
+    (hH : Γ ⊢[PRAAx] le (unit (blockWidth f*s)) H) :
     let A := succ (succ a)
     let Z := power z (succ j)
     let B₁ := qmul Z (boundaryCoefficient q (H+L) p A (succ j))
     let B₀ := qmul Z (boundaryCoefficient q H p A (succ j))
     Γ ⊢[PRAAx] bounded (qadd (qsub B₁ B₀) (qmul (mean q) (suffix p a z (succ H) L j)))
-      (num 1028*A*A+num 4*A) (unit s) := by
+      ((num 4*blockWidth f)*A*A+num 4*A) (unit s) := by
   let A := succ (succ a)
-  let C := num 1028*A*A+num 4*A
+  let C := (num 4*blockWidth f)*A*A+num 4*A
   let M := mean q
   let B := boundary p A z (H+L) (succ j)
   let E := boundary p A z H (succ j)
@@ -81,6 +82,26 @@ theorem mean_pole_suffix_bound (q p a z H L j s : PTm n)
         (.eqRefl _)).eqTrans (GaussianRationalCoefficientScaling.qmul_add M _ _).eqSymm
   exact bound_congr read.eqSymm (one_mul C) (.eqRefl _)
     (GaussianRationalReciprocal.bounded_product_one_left (unit_positive s) (mean_bounded q hq)
-      (original_pole_suffix_bound p a z H L j s hc hz hH))
+      (original_pole_suffix_bound_at f p a z H L j s hf hc hz hH))
+
+theorem mean_pole_suffix_bound (q p a z H L j s : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hc : Γ ⊢[PRAAx] canonical z)
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator (succ a)) (num 128))
+    (hH : Γ ⊢[PRAAx] le (unit (num 257*s)) H) :
+    let A := succ (succ a)
+    let Z := power z (succ j)
+    let B₁ := qmul Z (boundaryCoefficient q (H+L) p A (succ j))
+    let B₀ := qmul Z (boundaryCoefficient q H p A (succ j))
+    Γ ⊢[PRAAx] bounded (qadd (qsub B₁ B₀) (qmul (mean q) (suffix p a z (succ H) L j)))
+      (num 1028*A*A+num 4*A) (unit s) := by
+  let A := succ (succ a)
+  have h : Γ ⊢[PRAAx] le (unit (blockWidth 127*s)) H :=
+    le_congr (congrAp2 powF (by change Γ ⊢[PRAAx] num 257*s ≐ succ (two*succ (num 127))*s; ipra_ring)
+      (.eqRefl two)) (.eqRefl _) hH
+  have factor : Γ ⊢[PRAAx] num 4*blockWidth 127 ≐ (num 1028 : PTm n) := by
+    change Γ ⊢[PRAAx] num 4*succ (two*succ (num 127)) ≐ num 1028
+    ipra_ring
+  exact bound_congr (.eqRefl _) (congrAdd (congrMul (congrMul factor (.eqRefl A)) (.eqRefl A)) (.eqRefl _)) (.eqRefl _)
+    (mean_pole_suffix_bound_at 127 q p a z H L j s (Common.one_le_succ (num 126)) hq hc hz h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorMeanPoleReadback

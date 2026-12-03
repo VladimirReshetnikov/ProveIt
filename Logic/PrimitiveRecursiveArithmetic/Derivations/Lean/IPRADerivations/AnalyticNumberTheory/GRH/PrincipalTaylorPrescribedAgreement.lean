@@ -44,7 +44,7 @@ private theorem product {x y a b : PTm n} (hx : Γ ⊢[PRAAx] le x (unit a)) (hy
     Γ ⊢[PRAAx] le (x*y) (unit (a+b)) :=
   le_congr (.eqRefl _) (pw_add two a b).eqSymm (le_mul_mono hx hy)
 
-private theorem cost_bits (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+theorem cost_bits (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (binaryLength (comparisonCost q (anchor J))) (num 4*majorantBits q J) := by
   let A := anchor J
   let B := majorantBits q J
@@ -156,7 +156,7 @@ theorem scorer_vertex (q J L s i j : PTm n)
         .eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,e] using [subst_rawCorrected]
   exact distance_congr readRaw read (.eqRefl _) (.eqRefl _) raw
 
-private theorem report_length_paid (N : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N) :
+theorem report_length_paid (N : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N) :
     Γ ⊢[PRAAx] le (num 8) (reportLT N) := by
   let X := two*N
   let L := reportLT N

@@ -57,6 +57,16 @@ structure Guards (Γ : List (Fm PTm n)) (q J s k : PTm n) : Prop where
   suffix : Γ ⊢[PRAAx] le (unit (num 257*suffixPrecision q J s k)) (cutoff q J s k)
   sumPaid : Γ ⊢[PRAAx] le (termCountFor q J k*unit s) (unit (suffixPrecision q J s k))
 
+structure WindowGuards (Γ : List (Fm PTm n)) (q J s k t e : PTm n) : Prop where
+  radiusCap : Γ ⊢[PRAAx] le (shortCutoff q t) (unit (binaryLength q+two*t))
+  shorter : Γ ⊢[PRAAx] le (shortCutoff q t) (PrincipalTaylorCoefficientProgram.cutoff J (coefficientPrecisionFor q J k))
+  mesh : Γ ⊢[PRAAx] le (meshPrecisionAtRadius (inputPrecision s (shortCutoff q t)) (binaryLength q+two*t) (anchor J))
+    (commonClock q J k)
+  adjacent : Γ ⊢[PRAAx] le (inputPrecision s (shortCutoff q t)+one+num 4*((binaryLength q+two*t)*anchor J))
+    (pred (termCountFor q J k))
+  suffix : Γ ⊢[PRAAx] le (unit (e*suffixPrecision q J s k)) (shortCutoff q t)
+  sumPaid : Γ ⊢[PRAAx] le (termCountFor q J k*unit s) (unit (suffixPrecision q J s k))
+
 private theorem product {x y a b : PTm n} (hx : Γ ⊢[PRAAx] le x (unit a)) (hy : Γ ⊢[PRAAx] le y (unit b)) :
     Γ ⊢[PRAAx] le (x*y) (unit (a+b)) :=
   le_congr (.eqRefl _) (pw_add two a b).eqSymm (le_mul_mono hx hy)
@@ -107,12 +117,13 @@ private theorem mesh_le (P B A : PTm n) (hA : Γ ⊢[PRAAx] le two A) (hB : Γ �
 
 /-- All finite cutoff and row guards follow from the one linear
 payment and positivity of the original modulus. -/
-theorem guards (q J s k : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hpay : Γ ⊢[PRAAx] payment q J s k) :
-    Guards Γ q J s k := by
-  let H := cutoff q J s k
-  let t := shell q J s k
-  let B := radius q J s k
-  let P := phasePrecision q J s k
+theorem window_guards (q J s k t e : PTm n) (hq : Γ ⊢[PRAAx] le one q) (he : Γ ⊢[PRAAx] le one e)
+    (hpay : Γ ⊢[PRAAx] le (s+num 5*(binaryLength q+two*t)+two) (num 128*(k+offset q J)))
+    (hexponent : Γ ⊢[PRAAx] le (e*suffixPrecision q J s k) (two*t)) :
+    WindowGuards Γ q J s k t e := by
+  let H := shortCutoff q t
+  let B := binaryLength q+two*t
+  let P := inputPrecision s H
   let r := suffixPrecision q J s k
   let A := anchor J
   let M := termCountFor q J k
@@ -156,24 +167,30 @@ theorem guards (q J s k : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hpay : Γ ⊢[PR
     have toOne := (congrAp2 powF eq (.eqRefl two)).eqTrans (pw_zero two)
     exact not_succ_le_self one _ (le_trans Mtwo.wk
       (le_congr (.eqRefl _) toOne (binary_length_correct M).andE₁)))
-  have grow : Γ ⊢[PRAAx] le r (two*t) := by
-    dsimp only [t,shell]
-    ipra_le 257*sl (zero_le r)
+  have grow : Γ ⊢[PRAAx] le r (two*t) :=
+    le_trans (le_congr (one_mul r) (.eqRefl _) (mul_le_mul_right r he)) hexponent
   have hB : Γ ⊢[PRAAx] le one B := le_trans (le_trans bit (le_add_left (binaryLength M) s))
     (le_trans grow (le_add_left (two*t) (binaryLength q)))
   have mesh : Γ ⊢[PRAAx] le (meshPrecisionAtRadius P B A) (commonClock q J k) :=
     le_trans (mesh_le P B A (anchor_two J) hB) (le_trans hm
       (le_trans reserve (le_trans (le_add_right _ _) (le_add_right _ _))))
-  have exponent : Γ ⊢[PRAAx] le (num 257*r) (two*t) := by
-    dsimp only [t,shell,r]
-    ipra_le sl (zero_le (suffixPrecision q J s k))
-  have tail : Γ ⊢[PRAAx] le (unit (num 257*r)) H :=
-    le_trans (unit_monotone exponent)
+  have tail : Γ ⊢[PRAAx] le (unit (e*r)) H :=
+    le_trans (unit_monotone hexponent)
       (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*t)) hq))
   have sum : Γ ⊢[PRAAx] le (M*unit s) (unit r) :=
     le_congr (.eqRefl _) (congrAp2 powF (add_comm _ _) (.eqRefl two))
       (product (binary_length_correct M).andE₁ (le_refl (unit s)))
   exact ⟨cap,H_fit,mesh,degree,tail,sum⟩
+
+/-- All finite cutoff and row guards follow from the one linear
+payment and positivity of the original modulus. -/
+theorem guards (q J s k : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hpay : Γ ⊢[PRAAx] payment q J s k) :
+    Guards Γ q J s k := by
+  have exponent : Γ ⊢[PRAAx] le (num 257*suffixPrecision q J s k) (two*shell q J s k) := by
+    unfold shell
+    ipra_le sl (zero_le (suffixPrecision q J s k))
+  have fit := window_guards q J s k (shell q J s k) (num 257) hq (Common.one_le_succ (num 256)) hpay exponent
+  exact ⟨fit.radiusCap,fit.shorter,fit.mesh,fit.adjacent,fit.suffix,fit.sumPaid⟩
 
 open CountedGridResolutionTerm (majorantT precisionExponentT resolutionT)
 open PrincipalRightGridFormula (samplingPrecisionT)
@@ -264,16 +281,17 @@ private theorem offset_bound (q J B : PTm n) (hA : Γ ⊢[PRAAx] le (anchor J) (
   have all := product (product twoCap mag) step
   exact le_congr (.eqRefl _) (by ipra_ring) (strict_cap all)
 
-/-- The unchanged original report stage pays the sharper comparison
-at every requested precision up to seven times the majorant bit length. -/
-theorem prescribed_payment (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
-    (hL : Γ ⊢[PRAAx] le (num 8) L) (hs : Γ ⊢[PRAAx] le s (num 7*majorantBits q J)) :
-    Γ ⊢[PRAAx] payment q J s (prescribedStage q J L) ⋏ le s (prescribedStage q J L) := by
+private theorem prescribed_caps (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hL : Γ ⊢[PRAAx] le (num 8) L) :
+    let B := majorantBits q J
+    let v := binaryLength (num 128*L)
+    let k := prescribedStage q J L
+    Γ ⊢[PRAAx] le (num 10) B ⋏ le (num 10) v ⋏ le (binaryLength (termCountFor q J k)) (two*B+v+num 13) ⋏
+      le (binaryLength q) B := by
   let B := majorantBits q J
   let v := binaryLength (num 128*L)
   let k := prescribedStage q J L
   let w := offset q J
-  let M := termCountFor q J k
   let E := B*(num 13+num 11*v)
   have caps := majorant_caps q J hq
   have hB : Γ ⊢[PRAAx] le (num 10) B :=
@@ -299,10 +317,27 @@ theorem prescribed_payment (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
       (product (le_refl (unit (num 6))) (RationalClosure.succ_le_two_pow v)))
   have kcap := le_trans kw (product base linear)
   have stride := product (le_refl (unit (num 7))) caps.andE₂.andE₁
-  have mcap : Γ ⊢[PRAAx] le M (unit (two*B+v+num 13)) :=
+  have mcap : Γ ⊢[PRAAx] le (termCountFor q J k) (unit (two*B+v+num 13)) :=
     le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _)) (product stride kcap)
   have mbit := length_paid mcap
   have qbit := length_paid (le_trans (le_succ_self q) caps.andE₂.andE₂)
+  exact .andI hB (.andI hv (.andI mbit qbit))
+
+/-- The unchanged original report stage pays the sharper comparison
+at every requested precision up to seven times the majorant bit length. -/
+theorem prescribed_payment (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hL : Γ ⊢[PRAAx] le (num 8) L) (hs : Γ ⊢[PRAAx] le s (num 7*majorantBits q J)) :
+    Γ ⊢[PRAAx] payment q J s (prescribedStage q J L) ⋏ le s (prescribedStage q J L) := by
+  let B := majorantBits q J
+  let v := binaryLength (num 128*L)
+  let k := prescribedStage q J L
+  let w := offset q J
+  let E := B*(num 13+num 11*v)
+  have caps := prescribed_caps q J L hq hL
+  have hB := caps.andE₁
+  have hv := caps.andE₂.andE₁
+  have mbit := caps.andE₂.andE₂.andE₁
+  have qbit := caps.andE₂.andE₂.andE₂
   have initial : Γ ⊢[PRAAx] le (s+num 5*radius q J s k+two) (num 11622*B+num 1290*v+num 16772) := by
     unfold radius shell suffixPrecision
     ipra_le 1291*sl hs + 5*sl qbit + 1290*sl mbit
@@ -319,5 +354,45 @@ theorem prescribed_payment (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     ipra_le 6*sl (zero_le B) + 11*sl (zero_le (B*v))
   exact .andI (le_trans initial (le_trans tail (le_trans count (mul_le_mul_left (num 128)
     (le_trans E_le (le_add_right k w)))))) (le_trans hs (le_trans s_le E_le))
+
+
+/-- The active report radius allows the short pole-corrected cutoff
+with geometric exponent ten times the suffix precision. -/
+def activeShell (q J s k : PTm n) : PTm n := num 5*suffixPrecision q J s k
+
+/-- The precision for the quarter-gap tail can exceed the original sample
+stage by the budget for the finite prefix and suffix numerators. -/
+theorem active_guards (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hs : Γ ⊢[PRAAx] le s (prescribedStage q J L+num 4*majorantBits q J)) :
+    let k := prescribedStage q J L
+    WindowGuards Γ q J s k (activeShell q J s k) (num 9) := by
+  let k := prescribedStage q J L
+  let B := majorantBits q J
+  let v := binaryLength (num 128*L)
+  let E := B*(num 13+num 11*v)
+  let w := offset q J
+  let t := activeShell q J s k
+  have caps := prescribed_caps q J L hq hL
+  have hB := caps.andE₁
+  have mbit := caps.andE₂.andE₂.andE₁
+  have qbit := caps.andE₂.andE₂.andE₂
+  have kLower : Γ ⊢[PRAAx] le E k :=
+    le_congr (.eqRefl _) (prescribed_stage_eq q J L).eqSymm (le_add_right E (num 4))
+  have estimate : Γ ⊢[PRAAx] le (s+num 5*(binaryLength q+two*t)+two)
+      (num 51*k+num 309*B+num 50*v+num 652) := by
+    dsimp only [t,activeShell,suffixPrecision]
+    ipra_le 51*sl hs + 50*sl mbit + 5*sl qbit
+  have pay : Γ ⊢[PRAAx] le (num 309*B+num 50*v+num 652) (num 77*E) := by
+    have bv := mul_le_mul_right v hB
+    dsimp only [E]
+    ipra_le 66*sl hB + 5*sl bv + 842*sl (zero_le (B*v)) + 626*sl (zero_le B) + 8*sl (zero_le one)
+  have total : Γ ⊢[PRAAx] le (num 51*k+num 309*B+num 50*v+num 652) (num 128*(k+w)) := by
+    have rest := le_trans pay (mul_le_mul_left (num 77) kLower)
+    ipra_le sl rest + 128*sl (zero_le w)
+  have geom : Γ ⊢[PRAAx] le (num 9*suffixPrecision q J s k) (two*t) := by
+    dsimp only [t,activeShell]
+    ipra_le sl (zero_le (suffixPrecision q J s k))
+  exact window_guards q J s k t (num 9) hq (Common.one_le_succ (num 8)) (le_trans estimate total) geom
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorPrescribedBudget
