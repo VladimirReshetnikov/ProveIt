@@ -20,17 +20,15 @@ open OneSidedSplitPolynomial Metric Polynomial
 
 /-- A bound on the full Taylor disk also pays for the first derivative
 on the actual rectangle with a factor of 256. -/
-theorem derivative_error_of_disk_approximation (m J : ℕ) (hm : Nat.Prime (4*m+1))
+theorem derivative_error_of_entire_disk_approximation (J : ℕ) {L : ℂ → ℂ}
+    (hL : Differentiable ℂ L)
     (P : Polynomial ℂ) {ε : ℝ}
     (happrox : ∀ z, ‖z-(anchor J : ℂ)‖ ≤ innerRadius J →
-      ‖P.eval z-(character m hm).LFunction z‖ ≤ ε)
+      ‖P.eval z-L z‖ ≤ ε)
     {z : ℂ} (hleft : 1/32 ≤ z.re) (hright : z.re ≤ 4)
     (hheight : |z.im| ≤ (J : ℝ)+8) :
-    ‖P.derivative.eval z-deriv (character m hm).LFunction z‖ ≤ 256*ε := by
-  let L := (character m hm).LFunction
+    ‖P.derivative.eval z-deriv L z‖ ≤ 256*ε := by
   let f := fun w => P.eval w-L w
-  have hL : Differentiable ℂ L :=
-    DirichletCharacter.differentiable_LFunction (character_ne_principal m hm)
   have hf : Differentiable ℂ f := P.differentiable.sub hL
   have hderiv : deriv f z = P.derivative.eval z-deriv L z := by
     exact ((P.hasDerivAt z).sub (hL z).hasDerivAt).deriv
@@ -46,6 +44,19 @@ theorem derivative_error_of_disk_approximation (m J : ℕ) (hm : Nat.Prime (4*m+
     (by norm_num : (0 : ℝ) < 1/256) hf.diffContOnCl hlocal
   rw [hderiv] at hc
   exact hc.trans_eq (by ring)
+
+/-- A bound on the full Taylor disk also pays for the first derivative
+on the actual rectangle with a factor of 256. -/
+theorem derivative_error_of_disk_approximation (m J : ℕ) (hm : Nat.Prime (4*m+1))
+    (P : Polynomial ℂ) {ε : ℝ}
+    (happrox : ∀ z, ‖z-(anchor J : ℂ)‖ ≤ innerRadius J →
+      ‖P.eval z-(character m hm).LFunction z‖ ≤ ε)
+    {z : ℂ} (hleft : 1/32 ≤ z.re) (hright : z.re ≤ 4)
+    (hheight : |z.im| ≤ (J : ℝ)+8) :
+    ‖P.derivative.eval z-deriv (character m hm).LFunction z‖ ≤ 256*ε :=
+  derivative_error_of_entire_disk_approximation J
+    (DirichletCharacter.differentiable_LFunction (character_ne_principal m hm))
+    P happrox hleft hright hheight
 
 /-- One rational split pays both errors at the requested precision. The
 eight extra value bits pay the derivative on the contour rectangle. -/

@@ -18,7 +18,8 @@ open GaussianTaylorGrid OneSidedSplitPolynomial
 open QuarticCharacterReading (character)
 open ComplexQuarticTableReading (character_ne_principal)
 
-private theorem norm_quotient_difference_le (p p' f f' : ℂ) {μ ε ε' B : ℝ}
+/-- Compare the logarithmic quotients when both denominators have uniform margins. -/
+theorem norm_quotient_difference_le (p p' f f' : ℂ) {μ ε ε' B : ℝ}
     (hμ : 0 < μ) (hp : μ/2 ≤ ‖p‖) (hf : μ ≤ ‖f‖)
     (hval : ‖p-f‖ ≤ ε) (hder : ‖p'-f'‖ ≤ ε') (hB : ‖f'‖ ≤ B) :
     ‖p'/p-f'/f‖ ≤ 2*ε'/μ+2*B*ε/μ^2 := by
