@@ -12011,52 +12011,6 @@ Package notes: [`README.md`](packages/theoretical-computer-science/fast-matrix-a
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
-#### dynamic_pseudoinverse_results_2026-12-02
-
-**Dynamic Pseudoinverses Through Rank Changes — A growing-nullity theorem, an exact complexity curve, and Laplacian queries across arbitrary component changes** — [`paper.tex`](packages/theoretical-computer-science/fast-matrix-algorithms/dynamic_pseudoinverse_results_2026-12-02/paper.tex)
-
-Package notes: [`README.md`](packages/theoretical-computer-science/fast-matrix-algorithms/dynamic_pseudoinverse_results_2026-12-02/README.md).
-
-**Theorem** (Rank-changing PSD matrices) · `thm:main`
-
-> Assume \[eq:W\]. For every fixed $`h\in[0,1]`$ and $`\varepsilon\gt 0`$, there is a deterministic data structure for PSD $`n\times n`$ matrices under updates \[eq:update\], with nullity always $`O(n^h)`$, having preprocessing cost $`O_\varepsilon(n^{9/4+\varepsilon})`$ and the following worst-case costs:
->
-> | Operation | Arithmetic cost |
-> | --- | --- |
-> | Sparse rank-one update | $`O_\varepsilon(n^{R(h)+\varepsilon})`$ |
-> | Entry of $`A^+`$ or of the orthogonal projector onto $`\ker A`$ | $`O_\varepsilon(n^{R(h)+\varepsilon})`$ |
-> | Rank, nullity, $`\mathop{\mathrm{pdet}}(A)`$, or $`\mathop{\mathrm{tr}}(A^+)`$ | $`O(1)`$ |
->
-> The pseudodeterminant is the product of the nonzero eigenvalues, with the empty product equal to one. No positive lower bound on the nonzero eigenvalues is required. All intermediate matrices supplied to the inverse backend are nonsingular.
-
-*Proof uses an imported input. Proved via anchors, ledger and exponent curve sections; assumes imported rectangular multiplication bound and the dynamic inverse algorithm of van den Brand et al.*
-
-**Theorem** (Arbitrary disconnected graph Laplacians) · `thm:graph`
-
-> Assume \[eq:W\]. An undirected weighted graph on $`n`$ fixed vertices, with nonnegative weights in $`\mathbb F`$, can be maintained deterministically under edge insertions, deletions, and weight changes with preprocessing $`O_\varepsilon(n^{9/4+\varepsilon})`$ and worst-case update cost $`O_\varepsilon(n^{\rho+\varepsilon})`$. The data structure answers an entry of its Laplacian Moore–Penrose inverse, or a finite effective resistance, in $`O_\varepsilon(n^{\rho+\varepsilon})`$ worst-case operations. It also maintains, with constant query cost, rank, pseudodeterminant, $`\mathop{\mathrm{tr}}(L^+)`$, and the product of the weighted spanning-tree sums of its components. Component membership, sizes, and entries of the kernel projector have constant query cost. There is no bound on the number of components. Disconnected effective resistance is reported as $`+\infty`$.
-
-*Proof uses an imported input. Proved in the graph Laplacian section ending "this proves" it; relies on imported rectangular multiplication bound and dynamic inverse backend.*
-
-**Proposition** (General transfer ledger) · `prop:ledger`
-
-> For nullity $`O(n^h)`$, the construction has update and entry-query exponent at most
->
-> ```math
-> C(a,b,h)=\max\lbrace U(a,b),\ b+h,\ 2h\rbrace .
-> ```
-
-**Theorem** (Exact exponent curve of the ledger) · `thm:curve`
-
-> For every $`h\in[0,1]`$,
->
-> ```math
-> \min_{0\le a\le b\le1}C(a,b,h)=R(h),
-> ```
->
-> where $`C`$ and $`R`$ are defined in \[eq:ledger\] and \[eq:Rcurve\]. This is an optimality statement for this cost ledger, not a general complexity lower bound.
-
-<sub>Also in `paper.tex`, not listed: 9 lemmas, 1 remark.</sub>
-
 #### exact_rectangular_matrix_exponents
 
 **Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $`\omega = 9/4`$** — [`exact_rectangular_matrix_exponents.tex`](packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents/exact_rectangular_matrix_exponents.tex)
@@ -12760,69 +12714,6 @@ Package notes: [`README.md`](packages/theoretical-computer-science/fast-matrix-a
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas, 1 remark.</sub>
 
-#### quantile_product_research
-
-**A Truly Subcubic Index for Exact Weighted Quantiles of Pairwise Matrix Sums** — [`quantile_product.tex`](packages/theoretical-computer-science/fast-matrix-algorithms/quantile_product_research/quantile_product.tex)
-
-Package notes: [`README.md`](packages/theoretical-computer-science/fast-matrix-algorithms/quantile_product_research/README.md).
-
-**Theorem** (Index for weighted sum distributions) · `thm:main`
-
-> Under the selected-entry data-structure premise in Section \[sec:premise\], set
->
-> ```math
-> \delta=\frac7{3000},\qquad \beta=\frac{479}{18000}.
-> ```
->
-> There is a randomized preprocessing algorithm taking $`\widetilde O(n^{3-\delta})`$ worst-case time and space. After preprocessing, a deterministic query algorithm answers interval masses and weighted selections exactly for every input and every preprocessing tape. With probability at least $`1-n^{-12}`$, simultaneously all queries take $`\widetilde O(n^{1-\delta})`$ time; on the complementary event every query still takes $`\widetilde O(n)`$ time. Consequently any sequence of $`Q`$ queries, even adaptive to the index, takes total expected time
->
-> ```math
-> \widetilde O\bigl(n^{3-\delta}+Qn^{1-\delta}\bigr).
-> ```
->
-> The same total bound holds with the stated high probability. The guarantee is for each fixed input, not for a single random family working for all possible real inputs.
-
-*Proof uses an imported input. Sections 3–6, combining Lemmas lem:prob, lem:local, lem:prefix, lem:prune; uses the imported selected-entry premise (Alman–Vassilevska Williams, Corollary 26).*
-
-**Corollary** (Batched quantile product) · `cor:batch`
-
-> Given a rank matrix $`R_{ij}`$ (one admissible rank for each pair) and/or a pair of threshold matrices, all $`n^2`$ requested quantiles and interval masses can be computed in $`\widetilde O(n^{3-7/3000})`$ expected time, with the same simultaneous high-probability bound. The same is true for any polylogarithmic number of queries per pair. The unweighted median-plus product is a special case, as is exact weighted all-pairs negative-triangle counting in a complete tripartite graph with real weights and factored integer masses.
-
-*Proof uses an imported input. Immediate from Theorem thm:main, which uses the imported selected-entry premise.*
-
-**Proposition** (Tradeoff) · `prop:trade`
-
-> More generally, for any fixed $`437/1000\lt \theta\lt 1/2`$, taking $`D=\lfloor n^{1/18}\rfloor`$ and $`d=\lfloor D^\theta\rfloor`$ gives
->
-> ```math
-> P=\widetilde O\left(n^{3-\min(0.063,1-2\theta)/18}\right),\qquad
->  T=\widetilde O\left(n^{1-(\theta-0.437)/18}\right).
-> ```
->
-> In this construction $`\theta=0.479`$ maximizes the common saving for $`n^2`$ queries.
-
-**Corollary** (Long-integer bit-cost bound) · `cor:bit`
-
-> Suppose the input values and queried real thresholds are signed integers of at most $`L`$ bits. In a random-access bit-cost model (with address overhead charged), the index has worst-case preprocessing bit cost
->
-> ```math
-> \widetilde O(n^{3-\delta}+Ln^{2+\beta})
-> ```
->
-> and exact queries have expected bit cost $`\widetilde O(n^{1-\delta}+Ln^{1-\beta})`$. Here polylogarithmic factors may depend on $`n+L`$. Thus for one query per pair the total expected bit cost is
->
-> ```math
-> \widetilde O(n^{3-\delta}+Ln^{3-\beta}).
-> ```
->
-> These claims are not a multitape Turing-machine bound.
-
-**Corollary** (Exact interval-conditioned sampling)
-
-> Given $`(i,j)`$ and a real interval of positive mass, sample a middle index with probability exactly proportional to $`w_{ij}(k)`$ among the keys whose values belong to that interval. This takes $`\widetilde O(n^{1-\delta})`$ expected time per sample after the same preprocessing.
-
-<sub>Also in `quantile_product.tex`, not listed: 5 lemmas.</sub>
-
 #### random_access_space_2026-12-02
 
 **Random-access time in two-thirds-power space — A paging theorem for weighted-path evaluation, a dimension-free bound for multidimensional machines, and $`n^{3/2}`$ time lower bounds for linear space** — [`paper.tex`](packages/theoretical-computer-science/fast-matrix-algorithms/random_access_space_2026-12-02/paper.tex)
@@ -13330,50 +13221,6 @@ Package notes: [`README.md`](packages/theoretical-computer-science/fast-matrix-a
 > The same worst-case exponent \[eq:phase\] holds for the explicit $`C_i`$ and for the single scalar $`\sum_i\langle W_i,C_i\rangle`$, also after dividing $`C_i`$ by $`|P_i|`$ or by $`|P_i|-1`$ when paths have length at least two. The lower bound holds on every nonempty open data domain for fixed hard workloads. The sharp worst case for symmetric covariance of $`2p`$ features (with arbitrary independent scalar readout entries) likewise has the equal-feature exponent.
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
-
-#### weighted_range_quantile_research
-
-**Exact All-Pairs Orthogonal Path Queries and Bottleneck Quantiles from Rectangular Matrix Multiplication** — [`manuscript.tex`](packages/theoretical-computer-science/fast-matrix-algorithms/weighted_range_quantile_research/manuscript.tex)
-
-Package notes: [`README.md`](packages/theoretical-computer-science/fast-matrix-algorithms/weighted_range_quantile_research/README.md).
-
-**Theorem** (Independent range-intersection oracle) · `thm:range`
-
-> Assume the rectangular exponent theorem stated in Section \[sec:source\]. For every fixed rational $`r\in(0,1]`$ and every $`\varepsilon\gt 0`$, there is a uniform deterministic algorithm that preprocesses the input of \[eq:query\] in
->
-> ```math
-> O_\varepsilon(n^{4-2r+r^2/4+\varepsilon})
-> ```
->
-> word operations, retains $`\widetilde O(n^{4-2r})`$ words and answers each subsequent query exactly in $`\widetilde O(n^r)`$ worst-case word operations. Peak space during construction is $`O_\varepsilon(n^{4-2r+\varepsilon})`$ words. The preprocessing is independent of the queries.
-
-*Proof uses an imported input. Assume the rectangular exponent theorem (OpenAI family 379); construction and query algorithm proved from it.*
-
-**Corollary** (All-pairs queries) · `cor:batch`
-
-> For one independently specified box pair per $`(i,j)`$, the total running time is
->
-> ```math
-> O_\varepsilon(n^{8-2\sqrt7+\varepsilon})=O_\varepsilon(n^{2.7084973778\ldots+\varepsilon}),
-> ```
->
-> with peak space $`O_\varepsilon(n^{4\sqrt7-8+\varepsilon})`$. The same time bound holds for $`n^2\mathop{\mathrm{polylog}}(n)`$ queries, including adaptive ones.
-
-*Proof uses an imported input. Exponent balancing of thm:range (r chosen to give 8-2sqrt7); conditional on same imported theorem.*
-
-**Theorem** (Shared scalar threshold oracle) · `thm:threshold`
-
-> Under the same assumption, for fixed rational $`0\lt r\le1`$ one can preprocess either shared-threshold query family in $`O_\varepsilon(n^{13/4-r+\varepsilon})`$ time, retaining $`O(n^{3-r})`$ words, with peak space $`O_\varepsilon(n^{3-r+\varepsilon})`$. Each query is exact and takes $`O(n^r+\log(n+2))`$ worst-case time. The signed-weight setting is allowed.
-
-*Proof uses an imported input. Same imported rectangular exponent theorem; "This proves Theorem threshold" in bucket section.*
-
-**Corollary** (Bottleneck quantiles) · `cor:quantile`
-
-> If the weights $`u_{ik}v_{kj}`$ are nonnegative integers (in particular if $`u,v`$ are nonnegative), an arbitrary valid descending rank of the bottleneck multiset can be selected for each pair $`(i,j)`$ in total time $`O_\varepsilon(n^{21/8+\varepsilon})`$ and peak space $`O_\varepsilon(n^{19/8+\varepsilon})`$. Multiplicities are the weights. The algorithm reports invalid ranks; it also handles ascending ranks for the corresponding max statistic. With additional fixed-dimensional orthogonal filters on both edges, all-pairs quantile selection is possible in $`O_\varepsilon(n^{8-2\sqrt7+\varepsilon})`$ time instead.
-
-*Proof uses an imported input. Binary search over thm:threshold with r chosen to balance; conditional on imported rectangular exponent theorem.*
-
-<sub>Also in `manuscript.tex`, not listed: 1 lemma.</sub>
 
 #### weighted_threshold_research
 
@@ -17545,6 +17392,64 @@ Package notes: [`README.md`](packages/theoretical-computer-science/permanent-har
 
 <sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
 
+#### ising_screened_correlation_research
+
+**One exponentially screened Ising correlation retains permanent complexity — Fixed logarithmic-girth cubic graphs, arbitrary weak ferromagnetism, and subpolynomial precision cost** — [`paper.tex`](packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/ising_screened_correlation_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/ising_screened_correlation_research/README.md).
+
+**Theorem** (Screened arithmetic hardness) · `thm:main`
+
+> Fix rational constants $`0\lt \tau\lt \eta\lt 1/3`$. For every even $`n\ge32`$, there is a deterministic polynomial-time construction of a connected bridgeless simple cubic graph $`H_n`$ with a designated edge $`p_n`$, on
+>
+> ```math
+> N=n(2n-3),\qquad m=3N/2,\qquad M=mN=3N^2/2
+> ```
+>
+> vertices, with girth at least $`g=\lfloor\log_2 n\rfloor-2`$. Set $`x_{p_n}=\tau`$ and let all other weights vary in $`(0,\eta)`$. Let $`f_n`$ be the endpoint correlation of $`p_n`$. Then:
+>
+> **(i)** Assuming the cited permanent lower bound, for every nonempty open subset $`U\subset(0,\eta)^{3M/2-1}`$, any rational arithmetic circuit computing $`f_n`$ on $`U`$ has size at least
+>
+> ```math
+> \exp\!\left(c\frac{(\log M)^2}{(\log\log M)^2}\right)
+> ```
+>
+> for all sufficiently large $`n`$, for an absolute $`c\gt 0`$. In particular, the promise may restrict every variable to an arbitrarily small open interval about $`\tau`$. The probe weight is not an input.
+>
+> **(ii)** For some $`c_\eta\gt 0`$ and all sufficiently large $`n`$, uniformly on the box,
+>
+> ```math
+> 0\lt f_n(x)-\tau\le \exp(-c_\eta\sqrt M\log M).
+> ```
+>
+> Moreover, the rational function $`f_n-\tau`$ is analytic at the origin of the nonprobe variables and its first nonzero homogeneous term has degree at least $`mg-1=\Omega(\sqrt M\log M)`$.
+>
+> **(iii)** Given rational nonprobe weights in $`(0,\eta)`$, with at most $`B`$ bits per weight, and $`0\lt \varepsilon\lt 1/2`$, there is a deterministic additive-$`\varepsilon`$ approximation algorithm with bit cost
+>
+> ```math
+> \mathop{\mathrm{poly}}(M,B,\mathop{\mathrm{len}}(\varepsilon))
+>  \exp\!\left(O_\eta\left(\frac{L}{\log(2+L)}\right)\right),
+>  \qquad L=\log(1/\varepsilon).
+> ```
+>
+> Here $`\varepsilon`$ is rational and $`\mathop{\mathrm{len}}`$ denotes encoding length. Thus the precision-dependent factor is $`(1/\varepsilon)^{o(1)}`$. If only a conventional fully polynomial approximation scheme is desired, this is more than enough. Relative error follows by replacing $`\varepsilon`$ by $`\tau\varepsilon`$.
+>
+> The constants in (ii) and (iii) may depend on the fixed upper bound $`\eta`$; the exact lower bound is independent of the size of the promised open set.
+
+**Proposition** (Hard normalized Ising partition polynomial) · `prop:partition`
+
+> Let $`G_n`$ be the cubic graph of the cited matching construction, on $`N=n(2n-3)`$ vertices, $`n`$ even. Assuming \[eq:source\], its $`E_{G_n}`$ has rational circuit size
+>
+> ```math
+> \mathop{\mathrm{Rat}}(E_{G_n})\ge \exp\!\left(\Omega\left(\frac{(\log N)^2}{(\log\log N)^2}\right)\right).
+> ```
+
+**Proposition** (Fixed-probe compiler) · `prop:compiler`
+
+> For every connected bridgeless cubic $`G`$, the rational size of $`E_G`$ is at most $`O(m(s+1))`$ if a rational circuit of size $`s`$ evaluates $`C_{H(G),p}`$ with the probe fixed to $`\tau\in(0,\eta)`$ on any nonempty open subset of the remaining positive box.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
 #### limited_independence_determinants
 
 **Exact Determinant Expectations under Nearly Maximal Limited Independence — Fixed rank-one updates, sparse parity blocks, and an exact–approximate separation** — [`paper.tex`](packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/limited_independence_determinants/paper.tex)
@@ -18526,6 +18431,173 @@ Package notes: [`README.md`](packages/theoretical-computer-science/permanent-har
 > Fix $`n`$ and the balanced code of Section 4, with $`d=n\ell`$. Consider division-free straight-line circuits using only addition, subtraction, ordered multiplication in $`\mathop{\mathrm{Mat}}_{d+1}(\mathbb F)`$, and scalar constants $`\lambda I`$. The two inputs are $`U_w,V_w`$. The required output, observed at the $`(0,d)`$ entry only, is $`1`$ for a concatenation of the $`n`$ distinct codewords in any order and $`0`$ otherwise; in the signed case replace $`1`$ by the permutation sign. A single circuit must work on every length-$`d`$ word $`w`$. Assuming \[eq:premise\], the minimum number of ring arithmetic gates is $`2^{n+o(n)}`$ for either task. The same leading rate holds for the Zariski-border version of the vector of all observed entries, over the algebraic closure.
 
 <sub>Also in `row_code_complexity.tex`, not listed: 1 lemma.</sub>
+
+#### shared_interaction_hardness
+
+**One shared stochastic interaction retains superpolynomial arithmetic complexity — A characteristic-free tagging transfer, positive-definite grid models, and a sharp fourth-order approximation law** — [`paper.tex`](packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/shared_interaction_hardness/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/shared_interaction_hardness/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported grid bound, source theorem `thm:grid`) `thm:import`.
+
+**Theorem** (Shared-interaction hardness) · `thm:field`
+
+> Assume the grid lower bound of Theorem \[thm:import\]. Over every field $`K`$, the polynomial $`P_{\widehat{\mathsf G}_r,N}`$ restricted to symmetric matrices with zero diagonal has degree-component border circuit size
+>
+> ```math
+> N^{\Omega((\log N)^{1/12})}.
+> ```
+>
+> If $`\mathop{\mathrm{char}}K\ne 2`$, the same conclusion holds for $`P_{\mathsf G_r,N}`$, with no decoration. Both families have exact arithmetic circuit upper bound $`N^{O((\log N)^{1/6})}`$ and polynomially bounded arity and degree. Both lie in $`\mathsf{VNP}`$ and, under the premise, outside $`\mathsf{VP}`$.
+
+**Theorem** (Positive stochastic grids) · `thm:positive`
+
+> Assume Theorem \[thm:import\]. For $`r`$ as in \[eq:parameters\], exact evaluation of the single scalar $`P_{\mathsf G_r,N}(A)`$ on any nonempty relatively open subset of $`\mathcal D_{N,\delta}`$ requires
+>
+> ```math
+> N^{\Omega((\log N)^{1/12})}
+> ```
+>
+> arithmetic circuit gates over $`\mathbb R`$, even with arbitrary affine input forms. The same bound holds for rational circuits with division defined on an open set of correctness. More precisely, in any affine coordinates on $`\mathcal L`$, the homogeneous degree-$`e`$ part of the restricted polynomial has this degree-component border lower bound. The assertion is uniform in $`0\lt \delta\le1/2`$, which may tend to zero with $`N`$ at any rate.
+
+**Theorem** (Fourth-order stability and sharpness) · `thm:fourth`
+
+> Let $`H=\mathsf G_r`$, $`r\ge2`$, $`d=r^2`$, and $`0\lt \delta\lt 1/16`$. For every symmetric row-stochastic matrix satisfying $`|NA_{ij}-1|\le\delta`$,
+>
+> ```math
+> |R_H(A)-1|\le \exp\!\left(\frac{d(16\delta)^4}{1-16\delta}\right)-1.
+> ```
+>
+> For even $`N\ge4`$ and $`0\lt \delta\le1/32`$, there exist matrices in $`\mathcal D_{N,\delta}`$ for which
+>
+> ```math
+> \log_{\!e} R_H(A)\ge c_0 d\delta^4
+> ```
+>
+> with an absolute constant $`c_0\gt 0`$. Here $`\log_e`$ is the natural logarithm. In particular the supremum of the upward log deviation over the positive-definite, fixed-diagonal promise is $`\Theta(d\delta^4)`$ uniformly in even $`N`$, $`r`$, and this range of $`\delta`$.
+
+**Corollary** (Exact hardness versus zero-query relative approximation) · `cor:zero`
+
+> For $`0\lt \epsilon\le1/2`$, if $`\delta\le \frac1{32}(\epsilon/(4d))^{1/4}`$, the estimator $`N^{d-e}`$ has relative error at most $`\epsilon`$ on $`\mathcal D_{N,\delta}`$, without inspecting any entry of $`A`$. The exact lower bound of Theorem \[thm:positive\] still applies, under its imported premise.
+
+**Corollary** (Randomized approximation on fixed promises) · `cor:random`
+
+> For fixed $`0\lt \delta\lt 1`$, an $`r\times r`$ grid with $`r`$ given by \[eq:parameters\] admits relative-$`\epsilon`$ approximation, with failure probability at most $`\eta`$, using
+>
+> ```math
+> O\!\left(e\epsilon^{-2}\left(\frac{1+\delta}{1-\delta}\right)^{2e}\log(2/\eta)\right)
+>  =N^{o(1)}\,O(\epsilon^{-2}\log(2/\eta))
+> ```
+>
+> random-access matrix-entry queries under the entrywise promise \[eq:entry\]. Stochasticity and positive definiteness are not needed for this estimate. For rational entries of bounded bit length $`L`$, this is a randomized relative approximation scheme in time polynomial in $`N,L,\epsilon^{-1},\log(1/\eta)`$, with expected polynomial overhead for sampling uniform labels.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported grid bound, source theorem `thm:grid`) · `thm:import`
+
+> Over every field, for $`r\ge2`$, $`r^2\le(\log q)^{1/3}`$ and sufficiently large $`q`$, the degree-component border circuit size of $`Z_{\mathsf G_r,q}`$ is at least $`q^{c\sqrt r}`$ for an absolute constant $`c\gt 0`$ (uniformly in the indicated range).
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
+#### spanning_tree_overlap_research_2026-12-03
+
+**Exact complexity of random spanning-tree overlap — A fixed-fugacity dichotomy, permanent encodings exponentially close to uniformity, and a deterministic approximation scheme** — [`paper.tex`](packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/spanning_tree_overlap_research_2026-12-03/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/spanning_tree_overlap_research_2026-12-03/README.md).
+
+**Theorem** (Fixed-fugacity dichotomy) · `thm:main`
+
+> Fix a rational $`\lambda\ge0`$. If $`\lambda=1`$, then $`H_1=1`$ and $`F_1=Z(w)Z(v)`$ are polynomial-time computable. Otherwise:
+>
+> **1\.** There is a polynomial-time one-query metric reduction from the $`m\times m`$ zero–one permanent to exact evaluation of $`H_\lambda`$ on $`K_{2m+2}`$ with rational weights in $`[1-2^{-N^2},1]`$. The vector $`v`$ in that query depends only on $`m,\lambda`$, not on the permanent input. The same statement holds for exact evaluation of $`F_\lambda`$.
+>
+> **2\.** Under AF-V01, for some $`c_\lambda\gt 0`$ and all sufficiently large even $`N`$, every real straight-line arithmetic circuit with gates $`+,-,\times,/`$ computing $`H_\lambda`$ exactly on $`[1-\delta_N,1]^{2|E|}`$ has at least
+>
+> ```math
+> N^{c_\lambda(\log_2 N)^{1/3}}
+> ```
+>
+> gates, for *any* $`0\lt \delta_N\lt 1`$. The circuit may be nonuniform and use arbitrary real constants. The same lower bound holds for exact circuits computing $`F_\lambda`$.
+>
+> **3\.** Under AF-V02 the polynomial family $`F_\lambda`$ has the same superpolynomial lower bound in division-free border arithmetic complexity over $`\mathbb R`$.
+>
+> The bit reduction is unconditional apart from the standard use of Valiant's permanent theorem to conclude #P-hardness. Parts 2–3 are conditional on the catalogued lower bounds.
+
+**Theorem** (Individual overlap probabilities) · `thm:coeff`
+
+> For every fixed integer $`j\ge0`$, the conclusions of Theorem \[thm:main\]\(1)–(3), with $`F^{[j]},H^{[j]}`$ in place of $`F_\lambda,H_\lambda`$, hold on $`N=2m+2+j`$. More generally the explicit reduction from an $`m\times m`$ permanent works for any $`m\ge1,j\ge0`$ with this value of $`N`$. The bit postprocessing and the arithmetic overhead are polynomial in $`N`$. Thus for $`j`$ growing with $`N`$ the conditional lower bound is still $`N^{\Omega((\log N)^{1/3})}`$ whenever $`m=\Theta(N)`$.
+
+**Theorem** (Exact and approximate upper bounds) · `thm:upper`
+
+> For arbitrary positive rational weights and rational $`\lambda\ge0`$, exact evaluation of $`F_\lambda,H_\lambda`$ and of the full overlap distribution takes $`2^{O(N)}\mathop{\mathrm{poly}}(L)`$ bit operations and space, where $`L`$ is the binary input length (including $`\lambda`$ when appropriate). For weights in $`[1-2^{-N},1]`$ there is a deterministic FPTAS for $`H_\lambda`$ and for each $`H^{[j]}`$, with running time polynomial in $`L,N,1/\varepsilon`$; it returns zero exactly if the target is zero. In addition, for any fixed $`0\lt a\le b\lt \infty`$ and fixed $`\lambda\ge0`$, there is an FPRAS for $`H_\lambda`$ on $`[a,b]^{2|E|}`$, using $`O_{a,b,\lambda}(\varepsilon^{-2}\log(1/\eta))`$ independent tree samples for failure probability $`\eta`$, with polynomial expected bit work per sample. Here $`0\lt \varepsilon,\eta\lt 1`$.
+
+**Corollary** (Hard individual coefficient) · `cor:coeff`
+
+> With the same gadget,
+>
+> ```math
+> [z^k]F^{[j]}(A_X(z),B(z))=(-1)^m\mathop{\mathrm{per}} X.
+> ```
+>
+> For $`j=0`$, Lemma \[lem:gadget\] gives the entire fixed-fugacity family, including $`\lambda=0`$.
+
+**Proposition** (Conditional exact circuit lower bound) · `prop:arithmetic`
+
+> Assume AF-V01 over $`\mathbb R`$. For every choice of positive box width $`\delta_N\lt 1`$, circuits computing $`G`$ on the box as above satisfy a lower bound $`m^{\Omega((\log m)^{1/3})}/\mathop{\mathrm{poly}}(N)`$. In particular, if $`m=\Theta(N)`$, this is $`N^{\Omega((\log N)^{1/3})}`$.
+
+**Proposition** (Conditional border lower bound) · `prop:border`
+
+> Assume AF-V02 over $`\mathbb R`$. The division-free Laurent-series border circuit complexity of $`P`$ satisfies the same asymptotic bound as in Proposition \[prop:arithmetic\].
+
+**Proposition** (Four exterior powers) · `prop:exterior`
+
+> Let $`V=\mathbb Q^r`$, $`\mathcal A=(\bigwedge V)^{\otimes 4}`$ with componentwise wedge multiplication (no extra cross-factor signs), and define
+>
+> ```math
+> x_e=b_e\otimes b_e\otimes 1\otimes1,\qquad
+>  y_e=1\otimes1\otimes b_e\otimes b_e.
+> ```
+>
+> For a fixed basis orientation let $`\omega`$ be the top exterior basis vector. Then
+>
+> ```math
+> F_\lambda(w,v)=[\omega^{\otimes4}]
+>  \prod_{e\in E}(1+w_ex_e+v_ey_e+\lambda w_ev_ex_ey_e).
+> ```
+>
+> The coefficient can be evaluated in $`O(N^2 16^{N-1})`$ arithmetic operations and $`O(16^{N-1})`$ scalar storage. Computing all $`\lambda`$ coefficients increases these bounds by a polynomial factor in $`N`$.
+
+**Proposition** (Uniform law in polynomial time) · `prop:uniform`
+
+> For each fixed $`N\ge2`$, define $`a_0=1`$ and
+>
+> ```math
+> a_l=\sum_{s=1}^l\binom{l-1}{s-1}s^s
+>        \left(\frac{\lambda-1}{N^2}\right)^{s-1}a_{l-s}
+>  \quad(1\le l\le N).
+> ```
+>
+> Then $`a_N=H_\lambda^0(N)`$. This is an exact $`O(N^2)`$\-arithmetic recurrence for fixed $`\lambda`$; computing all overlap probabilities $`[\lambda^j]a_N`$ costs polynomial time, including bit complexity for rational $`\lambda`$ or polynomial coefficients.
+
+**Theorem** (Uniformly relative deterministic scheme) · `thm:fptas`
+
+> Assume $`w_e,v_e\in[1-2^{-N},1]`$. For any requested nonnegative overlap observable $`f:[0,r]\to\mathbb Q_{\ge0}`$ whose values are supplied with total bit length $`L_f`$, the expectation $`\mathbb E[f(K)]`$ has a deterministic FPTAS, polynomial in $`N,L,L_f,1/\varepsilon`$. This includes $`H_\lambda`$ and every $`H^{[j]}`$.
+
+**Corollary** (Fixed moments are easy) · `cor:moments`
+
+> For each fixed nonnegative integer $`d`$, the exact moments $`\mathbb E[K^d]`$ on arbitrary positive rational weights are computable in polynomial bit time. In particular
+>
+> ```math
+> \mathbb E[K]=\sum_{e\in E} w_e v_e
+>   (\tilde b_e^{\mathsf T}L_w^+\tilde b_e)
+>   (\tilde b_e^{\mathsf T}L_v^+\tilde b_e).
+> ```
+>
+> The first moment uses $`O(N^3)`$ classical arithmetic operations by computing reduced inverse Laplacians and all edge effective resistances.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
 #### spectral_permanent_no_exceptions_2026-12-01
 
@@ -20048,6 +20120,58 @@ Package notes: [`README.md`](packages/theoretical-computer-science/exact-and-app
 > Theorem \[thm:main\] remains true over a number field given as $`K=\mathbb Q[\alpha]`$ with a supplied monic irreducible $`f\in\mathbb Z[t]`$ and $`f(\alpha)=0`$, matrix entries given by rational coordinates in the power basis. The parameter $`L`$ includes the full field and entry encodings.
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas.</sub>
+
+#### gibbs_flow_research
+
+**Gibbs partition functions of binary-capacity integer flows — A polynomial-size multiplicity compiler for discrete-convex energies** — [`paper.tex`](packages/theoretical-computer-science/exact-and-approximate-counting/gibbs_flow_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/exact-and-approximate-counting/gibbs_flow_research/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported input, family 115.2) `thm:input`.
+
+**Theorem** (Binary-capacity convex Gibbs FPRAS) · `thm:main`
+
+> Assume the cell-bounded contingency table FPRAS of OpenAI Math family 115.2. There exist uniform algorithms with the following guarantees.
+>
+> **1\.** Given rational $`0\lt \varepsilon,\delta\lt 1`$, the counting algorithm reports infeasibility exactly, or returns the exact $`C_*`$ and a nonnegative rational $`\widehat Z`$ such that
+>
+> ```math
+> \Pr\bigl((1-\varepsilon)Z_\beta\le\widehat Z\le(1+\varepsilon)Z_\beta\bigr)\ge1-\delta.
+> ```
+>
+> Its number of oracle calls and bit operations outside the oracles on *every* execution are polynomial in the above input parameters, $`\varepsilon^{-1}`$ and $`\log(\delta^{-1})`$.
+>
+> **2\.** Given rational $`0\lt \tau\lt 1`$, the sampling algorithm reports infeasibility exactly, or returns a feasible integral flow on every execution, with output law at total-variation distance at most $`\tau`$ from $`\mu_\beta`$. Its worst-case resource bounds are polynomial in the input parameters and $`\tau^{-1}`$.
+>
+> Neither algorithm expands an arc into one object per capacity unit or depends polynomially on the magnitude of $`\beta`$, $`C_*`$, or the energy oscillation.
+
+**Theorem** (Exact integer-weight to unweighted compilation) · `thm:compiler`
+
+> For each arc $`e`$ restrict its original throughput to any integer subinterval $`[L_e,H_e]\subseteq[0,U_e]`$. Prescribe an explicitly listed product of hinge factors on its throughput, with repetitions $`J\ge0`$ allowed (the expanded size is measured in $`J`$). There is a directed network $`G'`$ with fixed balances and integer bounds, of size linear in the total number of factors including repetitions plus the original graph size, and a projection $`\pi`$ onto original flows in the restricted box, such that
+>
+> ```math
+> |\pi^{-1}(f)|=\prod_e\prod_j w_{q_{ej},t_{ej}}^{\sigma_{ej}}(f_e)^{J_{ej}}.
+> ```
+>
+> In particular its unweighted count is exactly the weighted partition sum. All bound bit lengths grow at most polynomially in the original and factor data.
+
+**Corollary** · `cor:hinge`
+
+> Assuming Theorem \[thm:input\], all such hinge-product partition sums have an FPRAS, and their positive-weight flow laws admit polynomial-time approximate sampling, with resource bounds polynomial in the expanded factor-description size and binary capacities. Zero is detected exactly.
+
+**Corollary** (Succinct convex-energy contingency tables)
+
+> Let a cell-bounded contingency table have binary row and column margins and cell bounds. Let each cell have a rational discrete-convex energy on its integer domain, specified by a polynomial-time exact evaluation algorithm with polynomial output-bit bounds. For any binary rational inverse temperature, its normalized Gibbs partition function has an FPRAS and the associated Gibbs law has a worst-case polynomial-time approximate sampler, under Theorem \[thm:input\].
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported input, family 115.2) · `thm:input`
+
+> For a nonnegative integer table with given row margins, column margins, and arbitrary cell upper bounds (all binary encoded), the number of such tables has an FPRAS. It returns zero on every execution for an empty family. Its total bit cost on every execution is bounded by a fixed polynomial in the binary input length, inverse relative error, and logarithm of inverse failure probability.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 6 lemmas.</sub>
 
 #### hamiltonian_feedback_rank_2026-12-01
 
@@ -22719,6 +22843,97 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 6 lemmas, 2 remarks.</sub>
 
+#### inverse_fisher_population_recovery_2026-12-03
+
+**A sharp inverse-Fisher law for population recovery — Removing polynomial losses and optimizing correlated observations** — [`paper.tex`](packages/theoretical-computer-science/circuits-query-complexity-and-learning/inverse_fisher_population_recovery_2026-12-03/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/circuits-query-complexity-and-learning/inverse_fisher_population_recovery_2026-12-03/README.md).
+
+**Theorem** (Universal local inverse-Fisher law) · `thm:main`
+
+> For every identifiable finite channel and strictly positive reference law,
+>
+> ```math
+> \frac{\mathcal A}{1843200\varepsilon^2}\lt  m(\mathcal C_0,\varepsilon)
+>  \le \left\lceil\frac{9\mathcal A}{2\varepsilon^2}\right\rceil,
+>  \qquad 0\lt \varepsilon\le\frac{B}{30 L_N\sqrt{v_*}}.
+> ```
+>
+> The upper bound holds for every $`\varepsilon\gt 0`$. The constants are absolute, independent of the output alphabet, the condition number of $`F`$, the reference law and the latent dimension. In particular, the theorem is uniform for growing or increasingly ill-conditioned experiments.
+
+**Corollary** (Closing the spectral-trace gap) · `cor:binary`
+
+> For $`0\lt \varepsilon\le1/(100\sqrt k)`$, uniformly over all identifiable binary product channels,
+>
+> ```math
+> m(\mathcal C_0,\varepsilon)=\Theta\!\left(\frac{\prod_i(1+J_i^{-1})-1}{\varepsilon^2}\right).
+> ```
+>
+> If $`T_i=0`$ for every $`i`$, the same formula holds for the full probability simplex. All implied constants are absolute. In particular there is no polynomial loss in $`k`$, even for unequal or vanishingly small $`J_i`$.
+
+**Theorem** (Global transitive-channel law) · `thm:trans`
+
+> Suppose a finite group acts transitively on $`\mathcal X`$, acts by permutations on $`\mathcal Y`$, and $`Q(gy\mid gx)=Q(y\mid x)`$ for every group element $`g`$. With uniform reference and $`F`$ invertible, let $`\mathcal T=\mathop{\mathrm{tr}}(F^{-1})`$. For $`0\lt \varepsilon\le1/(30L_N)`$,
+>
+> ```math
+> m(\text{all populations},\varepsilon)=\Theta(\mathcal T/\varepsilon^2).
+> ```
+>
+> The upper bound $`\lceil3\mathcal T/\varepsilon^2\rceil`$ holds for all positive accuracies.
+
+**Corollary** (Correlated-noise formula) · `cor:corr`
+
+> If $`\lambda_S=\mathbb E_E[\widehat q_E(S)^2]\gt 0`$ for every nonempty $`S`$, then for all populations and $`0\lt \varepsilon\le1/(100\sqrt k)`$,
+>
+> ```math
+> m=\Theta\left(\varepsilon^{-2}\sum_{S\ne\varnothing}\frac1{\mathbb E_E[\widehat q_E(S)^2]}\right).
+> ```
+>
+> If some $`\lambda_S=0`$, the corresponding Walsh contrast is unidentifiable. If the environment is hidden, replace $`\lambda_S`$ by $`(\mathbb E_E\widehat q_E(S))^2`$; in particular hiding it cannot improve the spectral parameter.
+
+**Theorem** (Simultaneously optimal coupling) · `thm:couple`
+
+> Fix arbitrary marginal distributions $`\mu_i`$ of the observed reliabilities. Among all joint couplings, the comonotone coupling $`R_i=Q_i(U)`$, where $`U`$ is uniform on $`(0,1)`$ and $`Q_i`$ is the marginal quantile function, maximizes every $`\lambda_S=\mathbb E\prod_{i\in S}R_i^2`$ simultaneously. Hence it minimizes \[eq:rel\] exactly, and achieves a universally constant-optimal population learning budget among all these couplings at high accuracy whenever the problem is identifiable.
+
+**Corollary** (An exponential dependence advantage) · `cor:exp`
+
+> For identical nontrivial marginals let $`J=\mathbb E R^2\gt 0`$ and $`r_*=\mathop{\mathrm{ess\,sup}}\limitsR\gt 0`$. Independent reliabilities yield $`\mathcal T_{\rm ind}=(1+J^{-1})^k-1`$, while the optimal comonotone spectral value is
+>
+> ```math
+> \mathcal T_{\rm com}=\sum_{d=1}^k\binom{k}{d}(\mathbb E R^{2d})^{-1},\qquad
+>  \lim_{k\to\infty}\mathcal T_{\rm com}^{1/k}=1+r_*^{-2}.
+> ```
+>
+> For a fixed nonconstant reliability law this is a strict improvement in exponential base. If $`r_*=1`$, even when $`J`$ is very small, optimal coupling has base two, the noiseless base.
+
+**Theorem** (All-or-nothing revelation) · `thm:mask`
+
+> The minimum of $`\mathcal T`$ over all such mask designs is exactly $`(2^k-1)k/b`$. It is attained by revealing the entire word with probability $`b/k`$ and no coordinate otherwise. For $`0\lt b\lt k`$ this is the unique minimizing mask distribution. If a hard per-individual cap $`|M_0|\le r\lt k`$ is imposed, no design is identifiable on the full simplex.
+
+**Proposition** (Hard segmented populations) · `prop:del`
+
+> Fix $`q`$ and $`0\lt c_0\lt 1/(4\log2)`$. For all sufficiently large $`L`$ there exist distinct length-$`L`$ seeds $`u,v`$ such that the following holds. Each latent word is the concatenation of $`k`$ choices from $`\lbrace u,v\rbrace`$, and an individual provides $`b\ge1`$ independent deletion traces of each seed, with block boundaries observed. Let $`J_b`$ be the equal-mixture discrimination of the two $`b`$\-trace seed laws. At $`0\lt \varepsilon\le1/(100\sqrt k)`$, local population learning has exact order
+>
+> ```math
+> m=\Theta\left(\varepsilon^{-2}[(1+J_b^{-1})^k-1]\right),\qquad
+>  J_b\le 2b\exp[-c_0\log L\log\log L].
+> ```
+>
+> In particular $`m\ge C\varepsilon^{-2}(\exp[c_0\log L\log\log L]/(2b))^k`$ with universal $`C\gt 0`$. This last lower bound also holds when the $`b`$ traces of the concatenated word are observed without block boundaries, with individuals still grouped.
+
+**Proposition** (A localized ill-conditioned direction)
+
+> For $`N\ge3`$, let a channel distinguish all inputs except that inputs 1 and 2 are mapped to one common symbol with probability $`1-\eta`$, and each retains its own symbol with probability $`\eta\in(0,1]`$. The uniform-reference $`F`$ has eigenvalue $`\eta`$ on the contrast between 1 and 2 and eigenvalue 1 on the orthogonal mean-zero subspace. In particular
+>
+> ```math
+> \mathcal T=N-2+\eta^{-1},\qquad v_1=v_2=N-1+\tfrac N2(\eta^{-1}-1),\quad
+>  v_x=N-1\ (x\gt 2).
+> ```
+>
+> As $`\eta\downarrow0`$ with $`N`$ fixed, $`\mathcal A/\mathcal T\to 2/N`$.
+
+<sub>Also in `paper.tex`, not listed: 1 lemma.</sub>
+
 #### ising_query_phase_transition_2026-12-03
 
 **Two sharp thresholds for exact Ising sampling on trees — Sparse adaptive queries, fractional-moment obstructions, and quantitative approximation** — [`paper.tex`](packages/theoretical-computer-science/circuits-query-complexity-and-learning/ising_query_phase_transition_2026-12-03/paper.tex)
@@ -22861,6 +23076,105 @@ Package notes: [`README.md`](packages/theoretical-computer-science/circuits-quer
 > Let $`\pi`$ be any nondegenerate probability law on a finite alphabet and let $`P_\theta=\theta I+(1-\theta)\mathbf 1\pi^{\mathsf T}`$, $`0\le\theta\lt 1`$, be the copy-or-resample transition kernel. Its stationary tree broadcast law admits an equivariant exact finite-mean query implementation if and only if $`\theta\lt 1/b`$. It has a terminating implementation at equality. For every $`0\lt p\le1`$ with $`b^p\theta\ge1`$, no exact implementation can have finite $`p`$th query moment. This includes the free $`q`$\-state ferromagnetic Potts broadcast law after writing its transition in the copy-or-resample form with uniform $`\pi`$.
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 3 lemmas, 1 remark.</sub>
+
+#### noisy_channel_minimax_2026-12-03
+
+**The sharp minimax law for finite noisy channels — All-direction Bayesian lower bounds, inverse Fisher geometry, and an exponential separation at identical one-bit information** — [`paper.tex`](packages/theoretical-computer-science/circuits-query-complexity-and-learning/noisy_channel_minimax_2026-12-03/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/circuits-query-complexity-and-learning/noisy_channel_minimax_2026-12-03/README.md).
+
+**Theorem** (Exact product sample complexity) · `thm:productintro`
+
+> For absolute constants $`c,C,c_0\gt 0`$, every $`k\ge1`$, all channels with $`J_i\gt 0`$, and $`0\lt \varepsilon\le c_0/\sqrt{k}`$,
+>
+> ```math
+> c\,\frac{\mathcal T}{\varepsilon^2}\le m(\mathcal P_0,\varepsilon)
+>  \le \left\lceil C\frac{\mathcal T}{\varepsilon^2}\right\rceil,
+>  \qquad
+>  \mathcal P_0=\lbrace \pi:1/2\le 2^k\pi(x)\le3/2\ \forall x\rbrace .
+> ```
+>
+> The lower bound holds on the full simplex as well. If $`\mathbb E_{M_i} h_i^3=0`$ for every $`i`$, the matching upper bound holds on the full simplex. No comparability of the $`J_i`$ is required, and they may depend arbitrarily on $`k`$ and $`\varepsilon`$.
+
+**Theorem** (Local inverse-Fisher law) · `thm:local`
+
+> For every finite identifiable channel as above, let $`m_0(\varepsilon)`$ denote the least nonnegative integer $`m`$ such that an estimator from $`m`$ independent outputs achieves $`\mathop{\mathrm{TV}}(\widehat\pi,\pi)\le\varepsilon`$ with probability at least $`2/3`$, uniformly over $`\pi\in\mathcal P_0(\mu)`$. Whenever
+>
+> ```math
+> 0\lt \varepsilon\le\frac{A}{8000 L\sqrt{\log(4N)}},
+> ```
+>
+> one has
+>
+> ```math
+> \boxed{\quad \frac{A^2}{257\cdot10^6\varepsilon^2}\lt m_0(\varepsilon)
+>        \le\left\lceil\frac{14 A^2}{\varepsilon^2}\right\rceil .\quad}
+> ```
+>
+> The upper bound holds at every positive accuracy. The lower bound also holds for any population class containing $`\mathcal P_0(\mu)`$ and for any observation obtained from the outputs by a common stochastic postprocessing. The constants do not depend on the alphabet sizes, channel, reference distribution, or eigenvalues.
+
+**Theorem** (Transitive channel law) · `thm:transitive`
+
+> Suppose a group acts transitively by permutations on $`\mathcal X`$ and by permutations on $`\mathcal Y`$, preserving the channel: $`Q(gy\mid gx)=Q(y\mid x)`$. Take $`\mu=\mathsf U`$, the uniform distribution. If $`K`$ is injective, then
+>
+> ```math
+> A=L=\sqrt{\mathcal T},\qquad
+>  m(\mathcal P,\varepsilon)=\Theta(\mathcal T/\varepsilon^2)
+>  \quad\text{for }0\lt \varepsilon\le\frac1{8000\sqrt{\log(4N)}}.
+> ```
+>
+> Here $`\mathcal P`$ is the full simplex and the constants are universal. The same order holds on $`\mathcal P_0(\mathsf U)`$.
+
+**Corollary** (Arbitrary additive cube noise) · `cor:additive`
+
+> Let $`X\in\lbrace -1,1\rbrace ^k`$ have an unknown law and observe $`Y=X\odot Z`$, where $`Z`$ has any known law $`\nu`$ on the cube, independent of $`X`$. Use independent fresh copies of $`Z`$ and $`X`$ for each observation. Define $`a_S=\mathbb E_\nu\prod_{i\in S} Z_i`$. If every $`a_S\ne0`$ for $`S\ne\varnothing`$, then, uniformly for $`0\lt \varepsilon\le c_0/\sqrt k`$,
+>
+> ```math
+> \boxed{\quad m(\mathcal P,\varepsilon)=\Theta\left(\frac1{\varepsilon^2}
+>                \sum_{\varnothing\ne S\subseteq[k]} a_S^{-2}\right).\quad}
+> ```
+>
+> If some nonconstant $`a_S=0`$, arbitrary populations are not identifiable and recovery at every sufficiently small accuracy is impossible.
+
+**Theorem** (Hidden common-noise trace) · `thm:common`
+
+> Uniformly for all such reliability laws (which may vary with $`k`$) and $`0\lt \varepsilon\le c_0/\sqrt{k}`$, the sample complexity of recovering the entire population is
+>
+> ```math
+> m(\mathcal P,\varepsilon)=\Theta\big(\varepsilon^{-2}F_k\big),\qquad
+>  F_k=\sum_{d=1}^k\binom{k}{d}\,(\mathbb E R^d)^{-2}.
+> ```
+>
+> At fixed mean reliability $`\rho\in(0,1]`$, the exact extremal values of the functional $`F_k`$ are
+>
+> ```math
+> \rho^{-2}(2^k-1)\ \le\ F_k\ \le\ (1+\rho^{-2})^k-1.
+> ```
+>
+> The left endpoint is achieved by $`R=1`$ with probability $`\rho`$ and $`R=0`$ otherwise; the right endpoint is achieved by constant $`R=\rho`$. For $`k\ge2`$ and $`0\lt \rho\lt 1`$ these are the only equality laws for the respective endpoints.
+
+**Theorem** (Endpoint law and polynomial correction) · `thm:endpoint`
+
+> Fix the reliability law independently of $`k`$. Let $`r=\mathop{\mathrm{ess\,sup}}R\gt 0`$ and $`p=1/(1+r^2)`$. Then
+>
+> ```math
+> \lim_{k\to\infty}(F_k+1)^{1/k}=1+r^{-2}.
+> ```
+>
+> Suppose additionally that for some $`a\gt 0`$ and $`\gamma\ge0`$,
+>
+> ```math
+> \mathbb P\lbrace R/r\ge1-u\rbrace \sim a u^\gamma\qquad(u\downarrow0).
+> ```
+>
+> Then
+>
+> ```math
+> F_k\sim\frac{(pk)^{2\gamma}}{a^2\Gamma(\gamma+1)^2}
+>                    (1+r^{-2})^k.
+> ```
+>
+> Consequently $`m(\mathcal P,\varepsilon)=\Theta(\varepsilon^{-2}k^{2\gamma}(1+r^{-2})^k)`$ throughout the high-accuracy range, with law-dependent constants in this last display. When $`\gamma=0`$, $`a`$ is exactly the atom at the essential maximum.
 
 #### normalization_query_phase_diagram_2026-12-01
 
@@ -31194,6 +31508,59 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `thermal_degrees/thermal_degrees.tex`, not listed: 4 lemmas.</sub>
+
+### robust_integer_unmixing_2026-12-03
+
+**Optimal Robust Integer Unmixing: A Sharp Moment–Contamination Phase Diagram** — [`paper.tex`](packages/probability-and-statistical-mechanics/robust_integer_unmixing_2026-12-03/paper.tex)
+
+Package notes: [`README.md`](packages/probability-and-statistical-mechanics/robust_integer_unmixing_2026-12-03/README.md).
+
+**Theorem** (Sharp robust sample order) · `thm:main`
+
+> In either class there is a finite-search estimator such that, for some positive constants $`c,C`$ depending only on the indicated moment parameters, if $`0\lt \delta\le1/8`$,
+>
+> ```math
+> M\ge C\big(n+\kappa\log(n/\delta)\big),
+> ```
+>
+> then with probability at least $`1-\delta`$ over the original sample it recovers $`[A]`$ *simultaneously for all admissible replacements*, provided
+>
+> ```math
+> \epsilon\le c\begin{cases}
+>  \kappa^{-p/(2(p-2))},&\mathcal M_p(K),\vphantom{\dfrac11}\\[2pt]
+>  (\sqrt\kappa\log(e\kappa))^{-1},&\mathcal S(K).
+>  \end{cases}
+> ```
+>
+> For classes containing the Gaussian subclass (in particular for the constants in Theorem \[thm:impossible\]), any estimator with uniform error at most $`\delta`$ requires $`M\ge\frac16(n+\kappa\log(n/\delta))`$, even without contamination. Consequently the sample order is minimax optimal for fixed moment parameters in the stated contamination range.
+
+*Proof uses an imported input. Upper bound proved unconditionally in Secs 2-5 (coarse oracle, clipped test, theta-series lattice lemma, exchange lemma); the clean-sample converse M&gt;=(n+kappa log(n/delta))/6 is the stipulated ProveIt integer\_gaussian\_recovery\_2026-12-01 thm:lower (Sec 6.1).*
+
+**Theorem** (Sharp contamination scale) · `thm:impossible`
+
+> For each fixed $`p\ge4`$, there is a finite $`K_p`$ independent of $`n,\kappa`$ such that for all $`K\ge K_p`$, $`\kappa\ge16`$, and $`n\ge2`$, uniform recovery over $`\mathcal M_p(K)`$ with error $`\delta\lt 3/8`$ is impossible, for every $`M`$, if
+>
+> ```math
+> \epsilon\ge4\kappa^{-p/(2(p-2))}.
+> ```
+>
+> For $`\mathcal S(K)`$ the same impossibility holds for $`K\ge512`$ and
+>
+> ```math
+> \epsilon\ge\frac{4}{\sqrt\kappa\log(e\sqrt\kappa)}.
+> ```
+>
+> In both cases the two indistinguishable models can have the *same known diagonal source covariance*, and may be embedded in the integer acyclic structural-equation subclass with the same known topological order. The bounds are relevant whenever the displayed fraction is at most one.
+
+**Corollary** (Unknown location) · `cor:mean`
+
+> Both optimal sample and contamination orders hold for $`X=\mu+AZ`$ with arbitrary unknown mean $`\mu`$, with moment conditions imposed on the centered law.
+
+**Corollary** (Unknown-order integer structural equations) · `cor:causal`
+
+> Consider $`X=WX+Z`$ with $`W`$ integer, zero diagonal, and a directed acyclic nonzero pattern. Assume the centered latent vector has diagonal covariance of ratio at most $`\kappa`$ and belongs to either directional moment class. With the same sample and contamination orders one recovers $`W`$ exactly without being given a topological order.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 5 lemmas.</sub>
 
 ### sharp_random_rank_laws
 
