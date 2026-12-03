@@ -423,13 +423,13 @@ theorem signed_term_at_other_degree (E b m t e : PTm n)
   (qmul_congr (.eqRefl _) (RationalArithmetic.select_zero _ _ _ (eqb_of_ne h))).eqTrans
     (qmul_zero_right _)
 
-private def signedBody : PTm 2 :=
+def signedBody : PTm 2 :=
   signedTermAtDegree (fstT (var 1)) (fstT (sndT (var 1)))
     (fstT (sndT (sndT (var 1)))) (var 0) (sndT (sndT (sndT (var 1))))
 
-private theorem signed_body_at (E b m t e : PTm n) :
-    Γ ⊢[PRAAx] inst2 signedBody t (addressData E b m e) ≐ signedTermAtDegree E b m t e := by
-  simp only [signedBody, addressData, inst2, subst_signedTermAtDegree, subst_fstT, subst_sndT, Syn.subst_var,
+theorem signed_body_at (E b m t e : PTm n) :
+    Γ ⊢[PRAAx] inst2 signedBody t (pairT E (pairT b (pairT m e))) ≐ signedTermAtDegree E b m t e := by
+  simp only [signedBody, inst2, subst_signedTermAtDegree, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   have tail := snd_pair (Γ := Γ) E (pairT b (pairT m e))
   have rest := tail.sndE

@@ -17,7 +17,7 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cel
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit digit_bound
-  distinct distinct_at count retained_valid checker_reflection)
+  distinct distinct_at count retained_valid checker_reflection permutationBit)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInverse (digit_injective)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open TerminalBorderingColumns (heightAt shorterHeight removed shorter_height_balance)
@@ -95,37 +95,26 @@ private theorem chosen_place_bound (p w P j : PTm n) (chosen : Γ ⊢[PRAAx] rem
   lt_congr (.eqRefl _) (restored_height p w j chosen).eqSymm
     (Order.lt_succ_of_le (selected_column_le p w P j chosen))
 
-/-- At each label of the restored row, the digit read from the full
-Kronecker address is 1 precisely when the retained determinant word
-selected that column. -/
-theorem restored_row_digit (E R p w P j c T N : PTm n)
-    (chosen : Γ ⊢[PRAAx] removed p w j ≐ one)
-    (wordValid : Γ ⊢[PRAAx] lt (entry P j) (count (heightAt p j)))
-    (paired : Γ ⊢[PRAAx] pairedPrefix E R (heightAt p j))
-    (distinctRows : Γ ⊢[PRAAx] distinct R (heightAt p j))
-    (range : Γ ⊢[PRAAx] labelRange
-      (selectedLabelWord E (heightAt p j) (determinantWord p P j) (heightAt p j)) (heightAt p j) N)
-    (radix : Γ ⊢[PRAAx] le (heightAt p j) T) (hc : Γ ⊢[PRAAx] lt c (heightAt p j))
-    (ha : Γ ⊢[PRAAx] lt (pairT (entry R (shorterHeight p w j)) c) N) :
-    Γ ⊢[PRAAx] dg (succ T) (pairT (entry R (shorterHeight p w j)) c)
-      (termAddress E (succ T) (heightAt p j) (determinantWord p P j) (heightAt p j)) ≐
-      eqb (selectedColumn p w P j) c := by
-  let m := heightAt p j
-  let W := determinantWord p P j
-  let s := shorterHeight p w j
-  let k := selectedColumn p w P j
+/-- A retained word reads the paired label of the given row at
+exactly the column assigned to it by its permutation. -/
+theorem row_label_digit (E R m W s k c T N : PTm n)
+    (perm : Γ ⊢[PRAAx] permutationBit m W ≐ one)
+    (matchRow : Γ ⊢[PRAAx] digit m W k ≐ s)
+    (hk : Γ ⊢[PRAAx] lt k m)
+    (paired : Γ ⊢[PRAAx] pairedPrefix E R m)
+    (distinctRows : Γ ⊢[PRAAx] distinct R m)
+    (range : Γ ⊢[PRAAx] labelRange (selectedLabelWord E m W m) m N)
+    (radix : Γ ⊢[PRAAx] le m T) (hc : Γ ⊢[PRAAx] lt c m)
+    (ha : Γ ⊢[PRAAx] lt (pairT (entry R s) c) N) :
+    Γ ⊢[PRAAx] dg (succ T) (pairT (entry R s) c) (termAddress E (succ T) m W m) ≐ eqb k c := by
   let a := pairT (entry R s) c
   let S := selectedLabelWord E m W m
-  have matchRow : Γ ⊢[PRAAx] digit m W k ≐ s :=
-    selected_column_reads_restored_row p w P j chosen wordValid
-  have hk : Γ ⊢[PRAAx] lt k m := chosen_place_bound p w P j chosen
   have hr := digit_bound m W c hc
   have hs := lt_congr matchRow (.eqRefl _) (digit_bound m W k hk)
   have coeff := term_address_digit E T m W m N a range radix ha
   have bucket := label_count_at_column S (succ T) m N a c ha hc (snd_pair _ _) (column_layout E R m W paired)
   have label := (selected_label_at E m W m c hc).eqTrans (paired_prefix_at E R m (digit m W c) c paired hr hc)
   refine coeff.eqTrans (bucket.eqTrans ((Common.congrEqb label (.eqRefl a)).eqTrans ?_))
-  have perm := (checker_reflection m W).iffMpr (retained_valid m (entry P j) wordValid)
   refine .orE (eq_or_ne k c) ?_ ?_
   · have dr : (k ≐ c) :: Γ ⊢[PRAAx] digit m W c ≐ s := by
       have h : (k ≐ c) :: Γ ⊢[PRAAx] digit m W c ≐ digit m W k := by
@@ -140,6 +129,27 @@ theorem restored_row_digit (E R p w P j c T N : PTm n)
       have choice := source_row_injective R m (digit m W c) s distinctRows.wk.wk hr.wk.wk hs.wk.wk rowEq
       exact digit_injective m W k c perm.wk.wk hk.wk.wk hc.wk.wk (matchRow.wk.wk.eqTrans choice.eqSymm)
     exact (eqb_of_ne noLabel).eqTrans (eqb_of_ne Prf.hyp0).eqSymm
+
+/-- At each label of the restored row, the digit read from the full
+Kronecker address is 1 precisely when the retained determinant word
+selected that column. -/
+theorem restored_row_digit (E R p w P j c T N : PTm n)
+    (chosen : Γ ⊢[PRAAx] removed p w j ≐ one)
+    (wordValid : Γ ⊢[PRAAx] lt (entry P j) (count (heightAt p j)))
+    (paired : Γ ⊢[PRAAx] pairedPrefix E R (heightAt p j))
+    (distinctRows : Γ ⊢[PRAAx] distinct R (heightAt p j))
+    (range : Γ ⊢[PRAAx] labelRange
+      (selectedLabelWord E (heightAt p j) (determinantWord p P j) (heightAt p j)) (heightAt p j) N)
+    (radix : Γ ⊢[PRAAx] le (heightAt p j) T) (hc : Γ ⊢[PRAAx] lt c (heightAt p j))
+    (ha : Γ ⊢[PRAAx] lt (pairT (entry R (shorterHeight p w j)) c) N) :
+    Γ ⊢[PRAAx] dg (succ T) (pairT (entry R (shorterHeight p w j)) c)
+      (termAddress E (succ T) (heightAt p j) (determinantWord p P j) (heightAt p j)) ≐
+      eqb (selectedColumn p w P j) c :=
+  row_label_digit E R (heightAt p j) (determinantWord p P j) (shorterHeight p w j)
+    (selectedColumn p w P j) c T N
+    ((checker_reflection _ _).iffMpr (retained_valid _ _ wordValid))
+    (selected_column_reads_restored_row p w P j chosen wordValid) (chosen_place_bound p w P j chosen)
+    paired distinctRows range radix hc ha
 
 /-- A word placing the restored variable below the final column has
 zero signed contribution at a degree with the final-column digit 1. -/
