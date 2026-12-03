@@ -1,0 +1,293 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=19mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{18, 66, 98}
+\definecolor{accent}{RGB}{156, 62, 24}
+\definecolor{boxbg}{RGB}{238, 245, 250}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under omega = 9/4},
+  pdfauthor={AI-Assisted Mathematical Research}
+}
+
+\setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} Exact Closed-Form Exponents for Matrix Algorithms under $\omega = 9/4$}
+\fancyhead[R]{\small\color{gray} \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\nnz}{\operatorname{nnz}}
+\newcommand{\rank}{\operatorname{rank}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\title{\vspace{-12pt}\textbf{\color{primary}Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $\omega = 9/4$}}
+\author{Mathematical Research Paper\\[2pt]\small Algorithmic Consequences of the Exact Rectangular Matrix Multiplication Law (Catalog Entry A04)}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Catalog Entry~\textbf{A04} determines the exact square matrix multiplication exponent $\omega(F) = 9/4$, dual exponent $\alpha(F) = 1/2$, and full rectangular exponent formula $\omega(x, y, z) = x + y + \max\{0, (x+y)z - xy\}^2/(4xyz)$ ($x \ge y \ge z > 0$) over every field $F$. We observe that across the entire range $\mu \ge 1/2$ (both $\mu \le 1$ and $\mu \ge 1$), the balanced rectangular exponent collapses to a single smooth rational function, $\omega(1, \mu, 1) = 1 + \mu + \frac{1}{4\mu}$. Consequently, classical matrix algorithms whose complexity previously depended on implicit numerical optimizations in $\omega(1, \mu, 1)$ admit exact closed-form algebraic exponents:
+\begin{enumerate}
+  \item \textbf{Dynamic matrix inverse, determinant, and transitive closure:} Maintaining the determinant, nonsingularity, and single-entry inverse queries of an $n \times n$ matrix under single-entry updates via Woodbury batching achieves exact update/query exponent $\frac{1+\sqrt{3}}{2} \approx 1.36603$ (at optimal batch size $\mu^* = \frac{1+\sqrt{3}}{4}$).
+  \item \textbf{Directed APSP with small weights:} Zwick's bridging-set algorithm achieves exact exponent $\theta_{\mathrm{APSP}}(\gamma) = 2 + \frac{\gamma + \sqrt{\gamma^2 + 1}}{2}$ for edge weights in $[-n^\gamma, n^\gamma]$ ($0 \le \gamma < 3/4$). Remarkably, unweighted directed APSP ($\gamma = 0$) hits the $\omega = 2$ limit exponent $5/2$ exactly even though $\omega = 9/4 > 2$, and the algorithm remains strictly subcubic up to the exact cutoff $\gamma < 3/4$.
+  \item \textbf{Dominance and max-min (bottleneck) matrix products:} Computing the dominance product $D_{ij} = |\{k : A_{ik} \le B_{kj}\}|$ and the max-min (All-Pairs Bottleneck Paths) product $(A \star B)_{ij} = \max_k \min(A_{ik}, B_{kj})$ achieves exact exponent $\frac{13 - \sqrt{7}}{4} \approx 2.58856$ (at optimal bucket parameter $\mu^* = \frac{\sqrt{7}-1}{4}$).
+  \item \textbf{Exact three-regime phase diagram for sparse matrix multiplication:} Multiplying two $n \times n$ matrices with $m = n^\gamma$ nonzeros ($1 \le \gamma \le 2$) exhibits sharp rational phase transitions at $\gamma = 5/4$ and $\gamma = 13/8$, with exact exponent $2$ on $[1, 5/4]$, $\frac{6\gamma + 1 - \sqrt{4\gamma^2 - 4\gamma - 1}}{4}$ on $[5/4, 13/8]$, and $9/4$ on $[13/8, 2]$.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Fast rectangular matrix multiplication is the engine behind the fastest known algorithms in linear algebra, graph theory, and formal language parsing. Until recently, only numerical upper bounds on $\omega(1, \mu, 1)$ were known, so the running times of flagship algorithms---such as Sankowski's dynamic matrix inverse~\cite{San04}, Zwick's directed all-pairs shortest paths (APSP)~\cite{Zwi02}, dominance and max-min matrix products~\cite{Mat91,VWY09}, and Yuster--Zwick sparse matrix multiplication~\cite{YZ05}---could only be expressed as implicit numerical solutions to transcendental or piecewise-linearized equations.
+
+Entry~\textbf{A04} of the ProveIt catalog~\cite{A04} resolves the exact exponent for every rectangular shape over every field.
+
+\begin{theorem}[Imported input: Exact square and rectangular matrix multiplication exponents, Entry~\textbf{A04}~\cite{A04}]\label{thm:A04}
+For every field $F$, the square matrix multiplication exponent is $\omega(F) = 9/4$, the dual exponent is $\alpha(F) = 1/2$, and for positive weights ordered $x \ge y \ge z > 0$, the exponent $\omega(x, y, z)$ of multiplying an $n^x \times n^y$ matrix by an $n^y \times n^z$ matrix over $F$ is
+\begin{equation}\label{eq:A04}
+  \omega(x, y, z) = x + y + \frac{\max\{0,\, (x+y)z - xy\}^2}{4xyz}.
+\end{equation}
+\end{theorem}
+
+Our starting observation is that the two branches $0 < \mu \le 1$ and $\mu \ge 1$ of $\omega(1, \mu, 1)$ unify into a single closed-form rational expression for all $\mu \ge 1/2$.
+
+\begin{proposition}[Unified balanced rectangular law]\label{prop:rect-law}
+Assume Theorem~\ref{thm:A04}. Over every field $F$ and for every $\mu > 0$, the exponent $\omega(1, \mu, 1)$ of multiplying an $n \times n^\mu$ matrix by an $n^\mu \times n$ matrix is
+\begin{equation}\label{eq:rect-law}
+  \omega(1, \mu, 1) =
+  \begin{cases}
+    2, & 0 < \mu \le \tfrac{1}{2},\\[4pt]
+    1 + \mu + \dfrac{1}{4\mu}, & \mu \ge \tfrac{1}{2}.
+  \end{cases}
+\end{equation}
+In particular, $\omega(1, \mu, 1)$ is $C^1$-smooth at $\mu = 1/2$, strictly convex on $[1/2, \infty)$, and satisfies $\omega(1, \mu, 1) - \mu = 1 + \frac{1}{4\mu}$ for all $\mu \ge 1/2$.
+\end{proposition}
+
+\takeaway{Algebraic Collapse}{Because $\omega(1, \mu, 1) = 1 + \mu + \frac{1}{4\mu}$ is a single rational function on $[1/2, \infty)$, every classical rectangular-MM balance equation reduces to a quadratic equation in $\mu$, yielding exact closed-form algebraic exponents and sharp rational phase boundaries.}
+
+\begin{theorem}[Exact dynamic matrix inverse, determinant, and $s$--$t$ reachability]\label{thm:dynamic}
+Assume Theorem~\ref{thm:A04}. Let $A \in F^{n \times n}$ be an invertible matrix over a field $F$, subject to single-entry updates $A \leftarrow A + \delta e_i e_j^T$ that preserve invertibility. Using Woodbury batch rebuilding at optimal batch size $k = \lceil n^{\mu^*} \rceil$ with $\mu^* = \frac{1+\sqrt{3}}{4} \approx 0.68301$:
+\begin{enumerate}
+  \item[\textup{(i)}] Single-entry updates to the maintained data structure take amortized time $O\bigl(n^{\frac{1+\sqrt{3}}{2} + o(1)}\bigr) = O(n^{1.36603})$ field operations.
+  \item[\textup{(ii)}] Queries to $\det(A)$ take $O(1)$ time, and queries to any single entry $(A^{-1})_{pq}$ take $O\bigl(n^{\frac{1+\sqrt{3}}{2}}\bigr)$ time.
+  \item[\textup{(iii)}] By Sankowski's algebraic reduction~\cite{San04}, dynamic $s$--$t$ reachability (and single-pair transitive closure queries) in a directed $n$-vertex graph under edge insertions/deletions is maintained with randomized one-sided error in $O\bigl(n^{\frac{1+\sqrt{3}}{2} + o(1)}\bigr)$ amortized update time and $O(1)$ query time (for fixed $s,t$) or $O\bigl(n^{\frac{1+\sqrt{3}}{2}}\bigr)$ query time (for arbitrary pairs).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact directed APSP exponents and subcubic weight cutoff]\label{thm:apsp}
+Assume Theorem~\ref{thm:A04}. Let $G = (V, E, w)$ be a directed $n$-vertex graph with integer edge weights in $\{-M, \dots, M\}$ where $M = \lfloor n^\gamma \rfloor$ ($0 \le \gamma < 3/4$) and no negative cycles. Then Zwick's bridging-set algorithm computes all-pairs shortest-path distances in time $O\bigl(n^{\theta_{\mathrm{APSP}}(\gamma) + o(1)}\bigr)$, where
+\begin{equation}\label{eq:apsp-exp}
+  \theta_{\mathrm{APSP}}(\gamma) = 2 + \frac{\gamma + \sqrt{\gamma^2 + 1}}{2}, \qquad \mu^*(\gamma) = \frac{\gamma + \sqrt{\gamma^2 + 1}}{2}.
+\end{equation}
+In particular:
+\begin{itemize}
+  \item \textbf{Unweighted directed APSP ($\gamma = 0$):} $\theta_{\mathrm{APSP}}(0) = \frac{5}{2} = 2.5$ (attaining the $\omega = 2$ limit exponent despite $\omega = 9/4 > 2$);
+  \item \textbf{Square-root weights ($\gamma = 1/2$):} $\theta_{\mathrm{APSP}}(1/2) = \frac{9 + \sqrt{5}}{4} \approx 2.80902$;
+  \item \textbf{Exact subcubic cutoff:} $\theta_{\mathrm{APSP}}(\gamma) < 3$ if and only if $\gamma < \frac{3}{4}$.
+\end{itemize}
+\end{theorem}
+
+\begin{theorem}[Exact dominance product and max-min / APBP exponent]\label{thm:dominance}
+Assume Theorem~\ref{thm:A04}. Given two matrices $A, B \in \R^{n \times n}$:
+\begin{enumerate}
+  \item[\textup{(i)}] Their dominance product $D_{ij} = |\{k \in \{1,\dots,n\} : A_{ik} \le B_{kj}\}|$ is computed deterministically in time
+  \begin{equation}\label{eq:dom-exp}
+    O\!\left(n^{\frac{13 - \sqrt{7}}{4} + o(1)}\right) = O(n^{2.58857}),
+  \end{equation}
+  attained at optimal bucket parameter $\mu^* = \frac{\sqrt{7} - 1}{4} \approx 0.41144$.
+  \item[\textup{(ii)}] Their max-min (bottleneck) matrix product $(A \star B)_{ij} = \max_{1 \le k \le n} \min(A_{ik}, B_{kj})$---and hence All-Pairs Bottleneck Paths (APBP) on any edge-weighted directed graph---is computed in time $O\bigl(n^{\frac{13 - \sqrt{7}}{4} + o(1)}\bigr)$ (via binary search over distinct weights or Vassilevska--Williams--Yuster witness extraction~\cite{VWY09}).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact three-regime phase diagram for sparse matrix multiplication]\label{thm:sparse}
+Assume Theorem~\ref{thm:A04}. Let $A, B \in F^{n \times n}$ be two matrices over a field $F$ each having at most $m = \lfloor n^\gamma \rfloor$ nonzero entries ($1 \le \gamma \le 2$). Then the product $AB$ is computed deterministically in time $O\bigl(n^{\theta_{\mathrm{sparse}}(\gamma) + o(1)}\bigr)$, where
+\begin{equation}\label{eq:sparse-exp}
+  \theta_{\mathrm{sparse}}(\gamma) =
+  \begin{cases}
+    2, & 1 \le \gamma \le \dfrac{5}{4},\\[6pt]
+    \dfrac{6\gamma + 1 - \sqrt{4\gamma^2 - 4\gamma - 1}}{4}, & \dfrac{5}{4} \le \gamma \le \dfrac{13}{8},\\[8pt]
+    \dfrac{9}{4}, & \dfrac{13}{8} \le \gamma \le 2.
+  \end{cases}
+\end{equation}
+The exponent $\theta_{\mathrm{sparse}}(\gamma)$ is continuous across both sharp rational phase transitions $\gamma = 5/4$ and $\gamma = 13/8$ (for instance, at $\gamma = 3/2$, $\theta_{\mathrm{sparse}}(3/2) = \frac{10 - \sqrt{2}}{4} \approx 2.14645$).
+\end{theorem}
+
+\begin{corollary}[Exact $O(n^{9/4 + o(1)})$ square-MM benchmarks]\label{cor:square}
+Assume Theorem~\ref{thm:A04}. Over any field $F$, the following classical matrix-algebra and graph problems all admit $O(n^{9/4 + o(1)})$ arithmetic complexity: matrix inversion and determinant, characteristic polynomial and Frobenius normal form~\cite{KG85,Sto01}, maximum-cardinality matching in general $n$-vertex graphs (randomized~\cite{MS04,Har09}), Seidel's unweighted undirected APSP~\cite{Sei95}, and Valiant's context-free grammar recognition for length-$n$ strings~\cite{Val75}.
+\end{corollary}
+
+Table~\ref{tab:matrix} collects the exact closed-form algebraic exponents established in Theorems~\ref{thm:dynamic}--\ref{thm:sparse}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact closed-form matrix-algorithm exponents derived from Entry~\textbf{A04} ($\omega = 9/4$, $\alpha = 1/2$).}\label{tab:matrix}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Matrix Problem} & \textbf{Optimal Parameter $\mu^*$} & \textbf{Exact Closed-Form Exponent} & \textbf{Numeric} \\
+\midrule
+Dynamic inverse / $\det(A)$ (Thm.~\ref{thm:dynamic}) & $\frac{1+\sqrt{3}}{4} \approx 0.6830$ & $\frac{1+\sqrt{3}}{2}$ & $1.36603$ \\
+Unweighted directed APSP (Thm.~\ref{thm:apsp}) & $\frac{1}{2}$ & $\frac{5}{2}$ (matches $\omega=2$ limit) & $2.50000$ \\
+Directed APSP, $|w| \le n^{1/2}$ (Thm.~\ref{thm:apsp}) & $\frac{1+\sqrt{5}}{4} \approx 0.8090$ & $\frac{9+\sqrt{5}}{4}$ (cutoff $\gamma < 3/4$) & $2.80902$ \\
+Dominance / Max-Min / APBP (Thm.~\ref{thm:dominance}) & $\frac{\sqrt{7}-1}{4} \approx 0.4114$ & $\frac{13-\sqrt{7}}{4}$ & $2.58856$ \\
+Sparse MM, $\nnz = n^\gamma$ (Thm.~\ref{thm:sparse}) & $2\gamma-2$ / $\frac{2\gamma-1+\sqrt{4\gamma^2-4\gamma-1}}{4}$ / $1$ & $2$ on $[1,\frac{5}{4}]$; $\frac{6\gamma+1-\sqrt{4\gamma^2-4\gamma-1}}{4}$ on $[\frac{5}{4},\frac{13}{8}]$; $\frac{9}{4}$ on $[\frac{13}{8},2]$ & $2.14645$ ($\gamma=\frac{3}{2}$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Proofs of the Unified Law and Matrix-Algorithm Exponents}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rect-law}]
+By symmetry of the matrix multiplication tensor, $\omega(1, \mu, 1)$ depends only on the sorted triple of $(1, \mu, 1)$.
+\begin{itemize}
+  \item If $0 < \mu \le 1$, the sorted triple is $(x, y, z) = (1, 1, \mu)$, so $(x+y)z - xy = 2\mu - 1$. For $0 < \mu \le 1/2$, $\max\{0, 2\mu - 1\} = 0$, giving $\omega(1, \mu, 1) = 1 + 1 = 2$. For $1/2 \le \mu \le 1$,~\eqref{eq:A04} yields
+  \[
+    \omega(1, \mu, 1) = 2 + \frac{(2\mu - 1)^2}{4\mu} = 2 + \frac{4\mu^2 - 4\mu + 1}{4\mu} = 1 + \mu + \frac{1}{4\mu}.
+  \]
+  \item If $\mu \ge 1$, the sorted triple is $(x, y, z) = (\mu, 1, 1)$, so $(x+y)z - xy = (\mu + 1)\cdot 1 - \mu\cdot 1 = 1 > 0$. Substituting into~\eqref{eq:A04} yields
+  \[
+    \omega(1, \mu, 1) = \mu + 1 + \frac{1^2}{4\cdot\mu\cdot 1\cdot 1} = 1 + \mu + \frac{1}{4\mu}.
+  \]
+\end{itemize}
+Both branches agree identically on $[1/2, \infty)$. At $\mu = 1/2$, $\frac{d}{d\mu}(1 + \mu + \frac{1}{4\mu})\big|_{\mu=1/2} = 1 - \frac{1}{4(1/4)} = 0$, confirming $C^1$-smoothness, and $\frac{d^2}{d\mu^2}(1 + \mu + \frac{1}{4\mu}) = \frac{1}{2\mu^3} > 0$, confirming strict convexity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dynamic}]
+Fix a batch parameter $\mu \in [1/2, 1)$ and set $k = \lceil n^\mu \rceil$. Divide the sequence of single-entry updates into epochs of length $k$. At the start of an epoch, we hold the explicit inverse $B = A_0^{-1} \in F^{n \times n}$ and $\det(A_0) \in F^\times$. After $t \le k$ single-entry updates $A_t = A_0 + U_t V_t^T$ (where $U_t, V_t \in F^{n \times t}$ have columns $e_{i_s}$ and $\delta_s e_{j_s}$), the Sherman--Morrison--Woodbury identity gives
+\[
+  A_t^{-1} = B - (B U_t) M_t^{-1} (V_t^T B), \qquad M_t \coloneqq I_t + V_t^T B U_t \in F^{t \times t}, \qquad \det(A_t) = \det(A_0)\det(M_t).
+\]
+On each update $t \in \{1,\dots,k\}$, the new row and column of $M_t$ are read directly from $B$ in $O(t) = O(k)$ time, and $M_t^{-1}$ and $\det(M_t)$ are updated from $M_{t-1}^{-1}$ by bordering (one rank-1 Schur-complement step) in $O(t^2) = O(n^{2\mu})$ field operations. Reading $\det(A_t)$ takes $O(1)$ time, and querying any single entry $(A_t^{-1})_{pq} = B_{pq} - (BU_t)_{p,\cdot} M_t^{-1} (V_t^T B)_{\cdot, q}$ takes $O(t^2) = O(n^{2\mu})$ time.
+
+At the end of the epoch ($t = k$), we rebuild $B_{\mathrm{new}} = A_k^{-1}$ explicitly by computing $(B U_k) M_k^{-1}$ (cost $O(n^{\omega(1, \mu, \mu)}) \le O(n^{\omega(1,\mu,1)})$) and multiplying the resulting $n \times k$ matrix by the $k \times n$ matrix $V_k^T B$ in $O(n^{\omega(1, \mu, 1) + o(1)})$ field operations. Amortized over the $k = \lceil n^\mu \rceil$ updates in the epoch, the rebuild cost per update is $O(n^{\omega(1,\mu,1) - \mu + o(1)}) = O(n^{1 + \frac{1}{4\mu} + o(1)})$ by Proposition~\ref{prop:rect-law}. Balancing the per-update cost $n^{2\mu}$ against the amortized rebuild cost $n^{1 + \frac{1}{4\mu}}$ gives
+\[
+  2\mu = 1 + \frac{1}{4\mu} \;\Longleftrightarrow\; 8\mu^2 - 4\mu - 1 = 0 \;\Longrightarrow\; \mu^* = \frac{1 + \sqrt{3}}{4} \in \Bigl(\frac{1}{2}, 1\Bigr),
+\]
+yielding exact exponent $2\mu^* = \frac{1+\sqrt{3}}{2} \approx 1.36603$. Part~(iii) follows directly by applying parts~(i)--(ii) to the symbolic adjacency matrix $I - X \circ A_G$ over a large finite field $\F_p$ ($p = \Theta(n^3)$) via Sankowski's reduction~\cite{San04}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:apsp}]
+In Zwick's bridging-set algorithm~\cite[Section~4]{Zwi02} for a directed graph with integer edge weights in $\{-M, \dots, M\}$ ($M = \lfloor n^\gamma \rfloor$) and bridging parameter $\mu \in [1/2, 1)$:
+\begin{enumerate}
+  \item \emph{Short paths (up to $\ell \le n^{1-\mu}$ edges):} For geometrically increasing hop counts $\ell = \lceil (3/2)^r \rceil \le n^{1-\mu}$, a random (or deterministically hit) bridging set $B_\ell$ of size $\tilde{O}(n/\ell)$ hits every shortest path of $\ell$ edges; computing the min-plus product of the $n \times |B_\ell|$ and $|B_\ell| \times n$ distance matrices with entries in $\{-M\ell, \dots, M\ell\}$ via Alon--Galil--Margalit polynomial-encoding rectangular matrix multiplication takes $\tilde{O}(M\ell \cdot n^{\omega(1, 1 - \log_n \ell, 1)})$ time. By Proposition~\ref{prop:rect-law}, for $\beta = 1 - \log_n \ell \ge \mu \ge 1/2$, the exponent is
+  \[
+    \gamma + (1 - \beta) + \omega(1, \beta, 1) = \gamma + 1 - \beta + \Bigl(1 + \beta + \frac{1}{4\beta}\Bigr) = 2 + \gamma + \frac{1}{4\beta},
+  \]
+  which is strictly decreasing in $\beta$ and therefore maximized at the smallest $\beta$, namely $\beta = \mu$, giving total Phase~1 time $O(n^{2 + \gamma + \frac{1}{4\mu} + o(1)})$.
+  \item \emph{Long paths (more than $n^{1-\mu}$ edges):} A single bridging set $B$ of size $\tilde{O}(n^\mu)$ hits every shortest path of $> n^{1-\mu}$ edges; computing the naive min-plus product of $(n \times |B|)$ with $(|B| \times n)$ (and running Floyd--Warshall on $B$ in $O(|B|^3) = O(n^{3\mu}) \le O(n^{2+\mu})$) takes $\tilde{O}(n^{2+\mu})$ time.
+\end{enumerate}
+Balancing $2 + \gamma + \frac{1}{4\mu} = 2 + \mu$ yields $4\mu^2 - 4\gamma\mu - 1 = 0$, whose unique positive root is $\mu^*(\gamma) = \frac{\gamma + \sqrt{\gamma^2 + 1}}{2} \ge \frac{1}{2}$ for all $\gamma \ge 0$. Substituting gives $\theta_{\mathrm{APSP}}(\gamma) = 2 + \frac{\gamma + \sqrt{\gamma^2 + 1}}{2}$. At $\gamma = 0$, $\mu^*(0) = 1/2$ and $\theta_{\mathrm{APSP}}(0) = 5/2$. Finally, $\theta_{\mathrm{APSP}}(\gamma) < 3 \iff \sqrt{\gamma^2 + 1} < 2 - \gamma \iff \gamma^2 + 1 < 4 - 4\gamma + \gamma^2 \iff \gamma < 3/4$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dominance}]
+\emph{(i)} Fix $\mu \in (0, 1)$ and set $g = \lceil n^\mu \rceil$. For each $k \in \{1,\dots,n\}$, sort the $2n$ real numbers $\{A_{1k},\dots,A_{nk}, B_{k1},\dots,B_{kn}\}$ in nondecreasing order and partition them into $g$ consecutive buckets $S_{k,1}, \dots, S_{k,g}$ of size at most $\lceil 2n/g \rceil$ (total sorting cost $O(n^2 \log n)$). For any pair $(i, j)$ and index $k$, either $A_{ik}$ and $B_{kj}$ lie in \emph{strictly different} buckets ($A_{ik} \in S_{k,b}$ and $B_{kj} \in S_{k,b'}$ with $b < b'$) or in the \emph{same} bucket ($b = b'$).
+\begin{itemize}
+  \item \emph{Different buckets:} Define binary matrices $L \in \{0,1\}^{n \times ng}$ and $R \in \{0,1\}^{ng \times n}$ by $L_{i,(k,b)} = 1 \iff A_{ik} \in S_{k,b}$ and $R_{(k,b),j} = 1 \iff B_{kj} \in \bigcup_{b' > b} S_{k,b'}$. Then $(LR)_{ij}$ equals the exact count of $k$ with $A_{ik}$ in a strictly earlier bucket than $B_{kj}$. Since $ng = O(n^{1+\mu})$, computing $LR$ takes $O(n^{\omega(1, 1+\mu, 1) + o(1)})$ time.
+  \item \emph{Same bucket:} For each $k \in \{1,\dots,n\}$ and $b \in \{1,\dots,g\}$, directly check all pairs $(i,j)$ with $A_{ik}, B_{kj} \in S_{k,b}$ and increment $D_{ij}$ whenever $A_{ik} \le B_{kj}$. Total cost is $O(n \cdot g \cdot (n/g)^2) = O(n^3/g) = O(n^{3-\mu})$.
+\end{itemize}
+By Proposition~\ref{prop:rect-law} (applied to $1 + \mu > 1/2$), $\omega(1, 1+\mu, 1) = 2 + \mu + \frac{1}{4(1+\mu)}$. Balancing against $3 - \mu$ gives
+\[
+  2 + \mu + \frac{1}{4(1+\mu)} = 3 - \mu \;\Longleftrightarrow\; 8\mu^2 + 4\mu - 3 = 0 \;\Longrightarrow\; \mu^* = \frac{\sqrt{7} - 1}{4} \in (0, 1),
+\]
+yielding exact exponent $3 - \mu^* = \frac{13 - \sqrt{7}}{4} \approx 2.58856$.
+
+\emph{(ii)} As shown by Vassilevska--Williams--Yuster~\cite[Theorem~2.1]{VWY09}, computing the max-min product $A \star B$ reduces in $O(\log n)$ calls (or a single bucket-thresholded pass with witness finding) to dominance products of $n \times n$ matrices, achieving the same exponent $\frac{13-\sqrt{7}}{4} + o(1)$; repeated squaring of the bottleneck matrix yields APBP in $O(\log n)$ max-min products.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sparse}]
+Fix a threshold parameter $\mu \in [0, 1]$ and set $\Delta = 2 n^{\gamma - \mu}$. Call an index $k \in \{1,\dots,n\}$ \emph{heavy} if $\nnz(A_{\cdot, k}) \ge \Delta$ or $\nnz(B_{k, \cdot}) \ge \Delta$, and \emph{light} otherwise. Because $\sum_{k=1}^n (\nnz(A_{\cdot, k}) + \nnz(B_{k, \cdot})) \le 2m \le 2 n^\gamma$, the set $H$ of heavy indices has size $|H| \le \min(n,\, 2m/\Delta) \le n^\mu$. Write $AB = \sum_{k \in H} A_{\cdot,k} B_{k,\cdot} + \sum_{k \notin H} A_{\cdot,k} B_{k,\cdot}$:
+\begin{itemize}
+  \item \emph{Heavy part:} Multiplying the $n \times |H|$ submatrix $A_{\cdot, H}$ by the $|H| \times n$ submatrix $B_{H, \cdot}$ takes $O(n^{\omega(1, \mu, 1) + o(1)})$ field operations.
+  \item \emph{Light part:} Computing all nonzero products $A_{ik} B_{kj}$ for $k \notin H$ takes time
+  \[
+    O\!\left(\sum_{k \notin H} \nnz(A_{\cdot, k}) \cdot \nnz(B_{k, \cdot})\right) \le O\!\left(\Delta \sum_{k=1}^n \nnz(A_{\cdot, k})\right) = O(m \Delta) = O\bigl(n^{2\gamma - \mu}\bigr).
+  \]
+\end{itemize}
+We minimize $\max\{\omega(1, \mu, 1),\, 2\gamma - \mu\}$ over $\mu \in [0, 1]$ using Proposition~\ref{prop:rect-law}:
+\begin{enumerate}
+  \item For $1 \le \gamma \le 5/4$: choose $\mu = 2\gamma - 2 \in [0, 1/2]$. Then $\omega(1, \mu, 1) = 2$ and $2\gamma - \mu = 2$, achieving the optimal output-size exponent $2$.
+  \item For $5/4 \le \gamma \le 13/8$: here $\mu \in [1/2, 1]$, so balancing $1 + \mu + \frac{1}{4\mu} = 2\gamma - \mu$ gives $8\mu^2 - 4(2\gamma - 1)\mu + 1 = 0$. The root in $[1/2, 1]$ is $\mu^*(\gamma) = \frac{2\gamma - 1 + \sqrt{4\gamma^2 - 4\gamma - 1}}{4}$ (satisfying $\mu^*(5/4) = 1/2$ and $\mu^*(13/8) = 1$), giving
+  \[
+    \theta_{\mathrm{sparse}}(\gamma) = 2\gamma - \mu^*(\gamma) = \frac{6\gamma + 1 - \sqrt{4\gamma^2 - 4\gamma - 1}}{4}.
+  \]
+  \item For $13/8 \le \gamma \le 2$: choosing $\mu = 1$ (standard square multiplication) gives $\omega(1, 1, 1) = 9/4$ while $2\gamma - 1 \ge 9/4$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{A04}
+\emph{Exact matrix multiplication exponent $9/4$ and full rectangular exponents}, ProveIt Theorem Catalog, Entry~\textbf{A04} (OpenAI math / Lean formalization), 2026.
+
+\bibitem{Har09}
+N.~J.~A.~Harvey, \emph{Algebraic algorithms for matching and matroid problems}, SIAM J.~Comput.\ \textbf{39} (2009), no.~2, 679--702.
+
+\bibitem{KG85}
+W.~Keller-Gehrig, \emph{Fast algorithms for the characteristic polynomial}, Theoret.\ Comput.\ Sci.\ \textbf{36} (1985), 309--317.
+
+\bibitem{Mat91}
+J.~Matou\v{s}ek, \emph{Computing dominances in $E^n$}, Inform.\ Process.\ Lett.\ \textbf{38} (1991), no.~5, 277--278.
+
+\bibitem{MS04}
+M.~Mucha and P.~Sankowski, \emph{Maximum matchings via Gaussian elimination}, Proc.\ 45th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2004), pp.~248--255.
+
+\bibitem{San04}
+P.~Sankowski, \emph{Dynamic transitive closure via dynamic matrix inverse}, Proc.\ 45th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2004), pp.~509--517.
+
+\bibitem{Sei95}
+R.~Seidel, \emph{On the all-pairs-shortest-path problem in unweighted undirected graphs}, J.~Comput.\ System Sci.\ \textbf{51} (1995), no.~3, 400--403.
+
+\bibitem{Sto01}
+A.~Storjohann, \emph{Deterministic computation of the Frobenius form}, Proc.\ 42nd Annual IEEE Symposium on Foundations of Computer Science (FOCS 2001), pp.~368--377.
+
+\bibitem{Val75}
+L.~G.~Valiant, \emph{General context-free recognition in less than cubic time}, J.~Comput.\ System Sci.\ \textbf{10} (1975), no.~2, 308--315.
+
+\bibitem{VWY09}
+V.~Vassilevska, R.~Williams, and R.~Yuster, \emph{All pairs bottleneck paths and max-min matrix products in truly subcubic time}, Theory Comput.\ \textbf{5} (2009), 173--189.
+
+\bibitem{YZ05}
+R.~Yuster and U.~Zwick, \emph{Fast sparse matrix multiplication}, ACM Trans.\ Algorithms \textbf{1} (2005), no.~1, 2--13.
+
+\bibitem{Zwi02}
+U.~Zwick, \emph{All pairs shortest paths using bridging sets and rectangular matrix multiplication}, J.~ACM \textbf{49} (2002), no.~3, 289--317.
+\end{thebibliography}
+
+\end{document}

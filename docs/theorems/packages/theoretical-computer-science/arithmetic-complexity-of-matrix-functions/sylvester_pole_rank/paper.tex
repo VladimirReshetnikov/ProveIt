@@ -1,0 +1,403 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\br}{\underline{\operatorname{R}}_{\C}}
+\newcommand{\ar}{\widetilde{\operatorname{R}}_{\C}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\e}{\varepsilon}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\RR}{\mathsf{R}}
+\newcommand{\sym}{\operatorname{Sym}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\U}{\mathcal U}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\pol}{\operatorname{polypart}}
+\setlength{\emergencystretch}{2em}
+\title{\textbf{One entry of a rank-one Sylvester solution\texorpdfstring{\\}{ } retains matrix-multiplication complexity}\\[4pt]\large A pole-rank law for local resolvent statistics}
+\author{Research note derived from the ProveIt theorem collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For positive definite real symmetric matrices $A,B$ and fixed coordinate vectors $u,v$, let $X$ be the unique solution of $AX+XB=uv^T$. We prove that computing just $u^TXv$ has the full square matrix-multiplication exponent when the two orders are comparable. This remains true when $B$ is a fixed known rational tridiagonal correlation matrix, when $A$ has prescribed unit diagonal and is arbitrarily close to the identity, and when the algorithm is required to work only on a nonempty relatively open subset of that input space. The lower bound applies to bounded-arity $C^3$ scalar computation trees, not just arithmetic circuits. Its mechanism is an exact pole-rank law: the mixed cubic jet of a local resolvent sum contains a rectangular matrix-multiplication tensor whose third dimension is the number of active distinct poles, capped by the size of a chosen block. The matching algorithm uses two cyclic Krylov spaces and a univariate polynomial inverse, without computing eigenvalues or forming the Kronecker sum. Under the accepted ProveIt rectangular and square matrix-multiplication inputs, the sharp exponent is $9/4$ for a linear number of poles; with $m$ variable positive shifts, $m\gtrsim N$, the optimal joint cost is $N^{9/4}+m$ up to exponent slack and polylogarithms. We also classify every possible cubic-jet rank under nonzero signed residues, give a rectangular lower-bound curve for fewer poles, and prove a quadratic-exponent absolute-approximation algorithm. The transfer of complexity to the Sylvester problem is proved here; the numerical matrix-multiplication exponent is an imported premise, not independently established in this note.
+\end{abstract}
+
+\section{Statements, model, and significance}
+Write $\omega$ for the usual exponent of square matrix multiplication over $\R$ (equivalently over $\C$), and let $T_{a,b,c}$ be the tensor of multiplying an $a\times b$ matrix by a $b\times c$ matrix. We use $\br(T)$ for geometric border rank over $\C$. The following two inputs are taken from the specified repository, as requested.
+\begin{itemize}
+\item[\textbf{M.}] The web catalog, OpenAI family 379.6, states $\omega=9/4$, including the finite-size bound $\br(T_{k,k,k})\ge k^{9/4}$ and arithmetic upper bounds $O_\e(k^{9/4+\e})$ \cite{mmcat,mmupstream}.
+\item[\textbf{R.}] The local asymptotic sum formula package, imported input R, states $\log\ar(T_{a,b,c})=\Omega(\log a,\log b,\log c)$, where for $x,y,z\ge0$
+\begin{equation}\label{eq:omega}
+\Omega(x,y,z)=\begin{cases}
+\dfrac{(xy+yz+zx)^2}{4xyz},&x,y,z>0,\\[-2pt]
+&1/x,1/y,1/z\text{ satisfy triangle inequalities},\\[3pt]
+\max(x+y,y+z,z+x),&\text{otherwise}.
+\end{cases}
+\end{equation}
+The formula is symmetric and continuous, with the two expressions agreeing on the transition boundary \cite{rectcat}.
+\end{itemize}
+The proof of the new tensor transfer below is independent of M and R; these are used only to give numerical exponents. We use standard division-free multiplication algorithms at any feasible exponent above $\omega$; this is equivalent to the ordinary matrix multiplication exponent. For clarity, the main statements are over real arithmetic. The fixed-coefficient lower-bound examples can have rational entries, and the scalar answer is rational when the data are rational.
+
+For $0<\eta<1$ let
+\[
+\U_N(\eta)=\{A=A^T\in\R^{N\times N}: A_{ii}=1,\ \|A-I\|_{\op}<\eta\}.
+\]
+It is open relative to the affine space of symmetric unit-diagonal matrices. Its elements are positive definite. The radius $\eta$ may depend on $N$ and need not be bounded below. If $A,B\succ0$, $AX+XB=uv^T$ has a unique solution, because the eigenvalues of its linear operator are the positive sums of eigenvalues of $A$ and $B$. In this note, $u=e_N$, $v=e_M$ unless stated otherwise, and
+\begin{equation}\label{eq:F}
+\F(A,B)=u^TXv,\qquad AX+XB=uv^T.
+\end{equation}
+This is one specified entry of $X$, not a trace or a determinant. For a fixed symmetric $B\succ0$, its distinct \emph{active eigenvalues} are the distinct values $b_j$ such that the orthogonal spectral projection $P_jv$ is nonzero. Their weights $w_j=\|P_jv\|^2$ are positive and sum to $1$. Spectral decomposition of $B$ gives
+\begin{equation}\label{eq:res}
+\F(A,B)=\sum_{j=1}^{m}w_j\,u^T(A+b_j I)^{-1}u.
+\end{equation}
+We use the same notation $F_{b,w}(A)$ for the expression on the right even when its shifts and weights are specified directly.
+
+\paragraph{Complexity model.} Each scalar arithmetic operation costs one, constants and input references are free, and all equalities for formal rational circuits are rational identities. The lower bounds also hold for finite computation trees with comparisons and scalar gates of arity at most a fixed $h\ge2$, each a $C^3$ function on an open neighborhood of its arguments at execution. Count each comparison or invocation as one; a program of worst-case cost $s$ has depth at most $s$. This includes arbitrary smooth scalar primitives of bounded arity, with no bound on their derivatives. The algorithms attaining the upper bounds use arithmetic and zero tests, with formal rational circuits of the same asymptotic size on a generic open locus. Bit complexity, numerical stability and approximate smooth-gate lower bounds are not asserted.
+
+\begin{theorem}[Exact rank-one Sylvester complexity]\label{thm:main}
+Let $N\ge3$, $B\succ0$ be fixed and known, and let $m$ be its number of active eigenvalues at $v$. For any positive integers $a,b,c$ with $a+b+c\le N$, every permitted exact program computing \eqref{eq:F} on any nonempty relatively open subset of $\U_N(\eta)$ has worst-case cost $s$ satisfying
+\begin{equation}\label{eq:general-lb}
+ K_h s\ \ge\ \br\bigl(T_{a,b,\min(c,m)}\bigr),
+\end{equation}
+where $K_h$ is independent of the dimensions, the weights, the shifts, $\eta$, and the open subset. The same statement holds for $F_{b,w}(A)$ with fixed distinct positive shifts and positive weights. In particular, if $m\ge\lfloor N/3\rfloor$, then
+\begin{equation}\label{eq:square-lb}
+s\ge K_h^{-1}\br(T_{k,k,k}),\qquad k=\lfloor N/3\rfloor.
+\end{equation}
+For $M=O(N)$ there is a deterministic arithmetic algorithm, with tests, for \eqref{eq:F} on \emph{all} positive definite symmetric inputs of cost $O_\e(N^{\omega+\e})$ (and a formal rational circuit of this size on a generic open locus). This upper bound also holds for fixed shifts with $m=O(N)$.
+
+Consequently the exact exponent whenever $m=\Omega(N)$ and $M=O(N)$ (or $m=O(N)$ in the shift model) is $\omega$, and under M it is exactly $9/4$; for $m<\lfloor N/3\rfloor$ of linear order take $a=b=c=m$ in \eqref{eq:general-lb}. It holds in particular when $M=N$ and $B=I+\delta J_N$ is a fixed rational matrix, where $J_N$ is the adjacency matrix of the path on $N$ vertices and $0<\delta<\eta/2$ is rational. Both coefficient matrices can be arbitrarily close to $I$, and both can have unit diagonal. The lower bound holds even if the off-diagonal entries of $A$ are all strictly positive, or all strictly negative, in addition to the norm bound.
+\end{theorem}
+
+\begin{theorem}[Joint size and shift-count law]\label{thm:joint}
+Let $m\ge1$, and consider the scalar
+\[
+G_{N,m}(A,b)=\sum_{j=1}^{m}u^T(A+b_j I)^{-1}u
+\]
+where the $m$ distinct positive shifts $b_j$ are input variables. Arbitrary fixed positive weights may be inserted as well. There is an arithmetic algorithm of cost
+\begin{equation}\label{eq:joint-upper}
+ O_\e\bigl(N^{\omega+\e}+(N+m)\log^2(2+N+m)\bigr).
+\end{equation}
+The lower bound \eqref{eq:general-lb} holds on every nonempty open subset of the joint domain, and in addition $s\ge(m-1)/(h-1)$. In particular if $m\ge\lfloor N/3\rfloor$, under M the lower bound is $\Omega_h(N^{9/4}+m)$. Thus for $m=N^{\gamma+o(1)}$ with $\gamma\ge1$ the optimal exponent is exactly $\max(9/4,\gamma)$.
+For $m=N^{\beta+o(1)}$, $0\le\beta\le1$, R yields the lower-bound exponent
+\begin{equation}\label{eq:beta}
+ E(\beta)=\Omega(1,1,\beta)=\begin{cases}2,&0\le\beta\le1/2,\\[2pt]
+ 1+\beta+\dfrac1{4\beta},&1/2<\beta\le1.
+ \end{cases}
+\end{equation}
+We do not claim a matching general upper bound in the sublinear-pole regime $\beta<1$.
+\end{theorem}
+
+\begin{theorem}[Absolute approximation on a uniformly conditioned ball]\label{thm:approx}
+For unit vectors $u,v$, $\|A-I\|_{\op},\|B-I\|_{\op}\le\eta<1$, and $L\ge0$, a polynomial approximation to \eqref{eq:F} has absolute error at most $\eta^{L+1}/(2(1-\eta))$ and costs
+\[
+O\bigl((N^2+M^2)(L+1)+(L+1)^2\bigr)
+\]
+real arithmetic operations. In particular, with $M=O(N)$, fixed $\eta<1$, and tolerance $N^{-d}$ for any fixed $d>0$, the cost is $O_{\eta,d}(N^2\log N)$. Under M this separates exact exponent $9/4$ from approximation exponent at most $2$ on the fixed-$B$ hard family. It is an upper bound for approximation, not a lower bound.
+\end{theorem}
+
+\paragraph{Why this is a distinct transfer.} A rank-one right-hand side has only one nonzero entry in the coordinate-vector example. The second coefficient matrix can be supplied in advance, with only $O(M)$ nonzero entries. Nevertheless the scalar answer encodes the entire multiplication of two independent dense matrices in its third derivative. The result is about a local entry of a Sylvester inverse, not the usual determinant/inversion equivalence, a global trace, or a dense matrix-function output. The pole-count parameter isolates the algebraic source of the hardness.
+
+\section{A mixed-jet lower-bound lemma}\label{sec:jet}
+We give the reduction in a form that handles poles in intermediate arithmetic circuits and open domains of arbitrary smooth primitives.
+
+\begin{lemma}[Local jets and border rank]\label{lem:jet}
+Let $f$ be a rational scalar function of the coordinates of an affine real input space, and suppose a permitted program of cost $s$ computes it on a nonempty relatively open set where $f$ is regular. Let $H_X,H_Y,H_Z$ be fixed direction maps, with independent variable sets $X,Y,Z$, such that each input coordinate of $P+\alpha H_X+\beta H_Y+\gamma H_Z$ is a constant plus at most three variable terms, each a constant multiple of one variable. Define the trilinear polynomial
+\[
+\tau_P(X,Y,Z)=[\alpha\beta\gamma]f(P+\alpha H_X+\beta H_Y+\gamma H_Z).
+\]
+Then $\br(\tau_P)\le K_h s$ at every real basepoint $P$ at which $f$ and this jet are regular. In particular, $P$ need not belong to the promised open set or be a point at which the program's divisions are defined.
+\end{lemma}
+\begin{proof}
+First choose an open subdomain on which a single execution path is used. At a comparison of continuous registers, if a strict sign occurs one can shrink to a nonempty open set with that sign; otherwise equality holds on the current open set. Repeating finitely many times and shrinking to where every gate is defined gives such a subdomain. For a formal rational circuit, remove the finitely many intermediate denominator zero sets, which have empty interior. All computations on this subdomain are $C^3$.
+
+Fix a point $P$ in it. Propagate truncated Taylor expansions in the eight-dimensional algebra
+\[
+\R[\alpha,\beta,\gamma]/(\alpha^2,\beta^2,\gamma^2).
+\]
+An input accessed by the program needs only a bounded number of scalar operations to initialize its eight coefficients. At a gate $g$ of arity at most $h$, write its arguments as their constant terms plus increments in the nilpotent ideal $(\alpha,\beta,\gamma)$. Their fourth-order products vanish. Taylor's formula through degree three is therefore exact for the mixed coefficient, with all derivatives at the basepoint treated as constants. The eight coefficients of the output are computed by a polynomial arithmetic circuit with $O_h(1)$ operations per gate. The same construction works for $+,-,\times,/$ with nonzero constant denominator. It yields a polynomial circuit of size $O_h(s)$ for the trilinear $\tau_P$.
+
+Differentiate this circuit with respect to all $Z$ variables using reverse-mode accumulation. For every operation $z=x+y$, $z=x-y$, or $z=xy$, propagate the adjoint of $z$ to its two arguments with the ordinary chain rule. There are a bounded number of operations per edge, hence $O_h(s)$ operations in total. This elementary form of the Baur--Strassen principle \cite{baur} produces the vector of bilinear forms $\partial \tau_P/\partial Z$, independent of $Z$. Substitute $Z=0$ if necessary. In any polynomial circuit for these bilinear forms, retain only bidegrees $(0,0),(1,0),(0,1),(1,1)$ in $X,Y$. Each multiplication introduces at most two new products of a linear form in $X$ and a linear form in $Y$ in its $(1,1)$ part; the remaining contributions are constant multiples of earlier bilinear parts. Additions add no such products. Induction over the circuit shows that all output bilinear forms lie in the span of at most $O_h(s)$ such products. Thus the tensor rank, over $\R$ and hence over $\C$, is at most $K_hs$.
+
+The tensor coordinates of $\tau_P$ are rational functions of $P$, since they are derivatives of a rational function along fixed directions. The set of complex tensors of border rank at most $K_hs$ is Zariski closed (round the constant up to an integer). Every polynomial vanishing on that set, composed with $P\mapsto\tau_P$, vanishes on our nonempty real open set. Clearing denominators gives a polynomial identity in affine coordinates: a polynomial zero on a real open set is identically zero. Hence these same polynomials vanish at every regular $P$, including the structured basepoint we use next. This proves the claim without specializing the original program at a possibly singular intermediate division.
+\end{proof}
+
+\section{The pole-rank identity}\label{sec:pole}
+Let $a,b,c\ge1$ with $a+b+c\le N$, and use disjoint index blocks of these sizes. Put the observed coordinate $u=e_N$ at the last index of the third block; any unused indices form an additional isolated block. Choose $0<\delta<\eta/2$ and put
+\[
+D=I_c+\delta J_c,\qquad A_*=\diag(I_a,I_b,D,I_{N-a-b-c}),
+\]
+with the blocks positioned as above. Since $\|J_c\|_{\op}\le2$, $A_*\in\U_N(\eta)$. Its unit diagonal is unchanged by the three symmetric off-diagonal directions. For independent matrices $P\in\R^{a\times b}$, $Q\in\R^{b\times c}$, and $Z\in\R^{a\times c}$, write
+\begin{equation}\label{eq:block}
+H(\alpha,\beta,\gamma)=
+\begin{pmatrix}0&\alpha P&\gamma Z\\
+\alpha P^T&0&\beta Q\\
+\gamma Z^T&\beta Q^T&0\end{pmatrix},
+\end{equation}
+with zeros on unused coordinates. For every fixed choice of $P,Q,Z$, sufficiently small parameters preserve positive definiteness and the norm promise. The direction maps meet Lemma~\ref{lem:jet}'s coordinate condition.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small},box/.style={draw=blue!50!black,rounded corners=3pt,fill=blue!4,minimum width=34mm,minimum height=12mm,align=center},edge/.style={draw=blue!60!black,thick}]
+\node[box] (a) at (0,1.65) {$I_a$\\first block};
+\node[box] (b) at (5.6,1.65) {$I_b$\\second block};
+\node[box] (c) at (2.8,-.45) {$D$\\observed block};
+\draw[edge] (a)--node[above] {$\alpha P$} (b);
+\draw[edge] (b)--node[right,sloped,above] {$\beta Q$} (c);
+\draw[edge] (c)--node[left,sloped,above] {$\gamma Z$} (a);
+\node[below=2mm of c] {$u=e_c$, $r_j=(D+b_jI)^{-1}e_c$};
+\end{tikzpicture}
+
+\small The only mixed cubic closed walks from the observed block traverse all three edges, in the two orientations.
+\end{center}
+
+\begin{lemma}[Cyclic resolvent vectors]\label{lem:cyclic}
+For $D=I_c+\delta J_c$, $\delta\ne0$, the vectors $e_c,De_c,\ldots,D^{c-1}e_c$ form a basis of $\R^c$. If $b_1,\ldots,b_m$ are distinct positive shifts and $D\succ0$, the matrix with columns $r_j=(D+b_jI)^{-1}e_c$ has rank $\min(c,m)$.
+\end{lemma}
+\begin{proof}
+For $0\le k<c$, $D^ke_c$ has zero entries at indices less than $c-k$, and entry $\delta^k\ne0$ at $c-k$. This proves independence by triangularity. Now consider $c$ distinct positive shifts. If a vector $y$ is orthogonal to all corresponding resolvents, the rational function
+\[
+h(t)=y^T(D+tI)^{-1}e_c
+\]
+has numerator of degree at most $c-1$ when written over $\det(D+tI)$. It vanishes at all $c$ shifts, so its numerator is zero. Expansion at infinity gives $y^TD^ke_c=0$ for all $k$, and thus $y=0$. For $m<c$, extend the shift list to $c$ distinct positive shifts and use the independence just proved. For $m>c$, select any $c$ shifts.
+\end{proof}
+
+\begin{theorem}[Exact pole-rank law for the mixed cubic jet]\label{thm:pole}
+For fixed distinct $b_j>0$ and fixed $w_j>0$, put
+\begin{equation}\label{eq:W}
+ W=\sum_{j=1}^m \frac{w_j}{(1+b_j)^2}r_jr_j^T,\qquad r_j=(D+b_j I)^{-1}e_c.
+\end{equation}
+The mixed jet at $A_*$ satisfies
+\begin{equation}\label{eq:jetid}
+[\alpha\beta\gamma] F_{b,w}(A_*+H(\alpha,\beta,\gamma))
+=-2\tr(Z^TPQW).
+\end{equation}
+Moreover $W\succeq0$ has rank $r=\min(c,m)$. The trilinear tensor in \eqref{eq:jetid}, after invertible changes of coordinates and discarding zero coordinates, is exactly $T_{a,b,r}$. In particular its rank and border rank are those of that multiplication tensor.
+\end{theorem}
+\begin{proof}
+Fix $j$ and let $R_j=(A_*+b_j I)^{-1}$. In the formal Taylor expansion
+\[
+(A_*+b_j I+H)^{-1}=R_j-R_jHR_j+R_jHR_jHR_j-R_jHR_jHR_jHR_j+\cdots,
+\]
+only the cubic term contributes to $[\alpha\beta\gamma]$. The endpoint vectors $R_ju$ are $r_j$ on block three and zero elsewhere. The only two walks using each of the three different edges and starting and ending at block three are $3\to2\to1\to3$ and $3\to1\to2\to3$. On the first two blocks, $R_j=(1+b_j)^{-1}I$. Their combined contribution is
+\[
+-\frac{r_j^T Z^TPQr_j+r_j^T Q^TP^TZr_j}{(1+b_j)^2}
+=-\frac{2}{(1+b_j)^2}\tr(Z^TPQ r_jr_j^T).
+\]
+The two scalars are transposes of one another. Summing the weighted identities proves \eqref{eq:jetid}. Because all weights are positive, $\ker W$ is the orthogonal complement of the span of the $r_j$, and Lemma~\ref{lem:cyclic} proves its rank.
+
+Choose an orthogonal $O$ with $W=O\diag(d_1,\ldots,d_r,0,\ldots,0)O^T$ and $d_i>0$. Replacing $Q$ and $Z$ by $QO$ and $ZO$ is invertible. By cyclic invariance of trace, the expression becomes $-2\sum_{i=1}^r d_i (ZO)_{:,i}^T P (QO)_{:,i}$. Absorb the nonzero constants in the first $r$ columns of $ZO$. The other columns do not occur. The surviving trilinear form is precisely the pairing of $P(QO)_{:,1:r}$ with the third variable. Tensor rank and border rank are invariant under invertible changes and adjoining zero coordinates (restriction back gives the reverse inequality). This proves the asserted equivalence.
+\end{proof}
+
+\begin{proof}[Proof of the lower bounds in Theorem~\ref{thm:main}]
+Apply Lemma~\ref{lem:jet} to the directions \eqref{eq:block}. The target is rational on the affine input space and regular at $A_*$, since each $A_*+b_j I$ is positive definite. Theorem~\ref{thm:pole} gives exactly \eqref{eq:general-lb}. Taking all three dimensions equal to $\lfloor N/3\rfloor$ gives \eqref{eq:square-lb}. The case of a fixed $B$ follows from \eqref{eq:res}.
+
+For $B=I+\delta J_M$, Lemma~\ref{lem:cyclic} shows that $v=e_M$ is cyclic; because $B$ is real symmetric, this means exactly $M$ distinct active eigenvalues. (A symmetric matrix decomposes the cyclic space into the span of its nonzero projected vectors, one per distinct eigenvalue.) Thus the explicit fixed coefficient has $m=M$. Choose $\delta$ rational and sufficiently small for any prescribed ball, including a radius tending to zero. The norm ball also contains nonempty open subsets with all off-diagonal entries positive, or all negative: for example choose each entry of the indicated sign with magnitude strictly less than $\eta/(2N)$, so the maximum absolute row sum is less than $\eta$. Lemma~\ref{lem:jet} applies on each such set, whether or not $A_*$ itself lies there. No conditioning constant or derivative magnitude enters the rank argument.
+\end{proof}
+
+\begin{corollary}[Two independently varying correlation matrices]\label{cor:two}
+If $M=\Theta(N)$ and $B$ is also a variable in $\U_M(\eta')$, the exponent of computing $\F(A,B)$ is $\omega$ on every nonempty relatively open subset of the product affine space, for any positive radii $\eta,\eta'<1$. Under M it is $9/4$.
+\end{corollary}
+\begin{proof}
+The scalar is rational jointly in $A,B$ by the Kronecker-sum inverse formula. Apply Lemma~\ref{lem:jet} to directions in $A$ alone in the joint affine space and evaluate at the regular basepoint whose second matrix is the fixed cyclic path matrix $I+\delta'J_M$ with $0<\delta'<\eta'/2$. Choose $a=b=c=\min(M,\lfloor N/3\rfloor)=\Theta(N)$. The lower bound follows as before, and the upper bound is given in Section~\ref{sec:alg}.
+\end{proof}
+
+\paragraph{Numerical and unconditional interpretations.} For any fixed tensor $T$, $\ar(T)\le\br(T)$. One elementary justification over $\C$ is to take the linear span of $S^{\otimes j}$ with tensor rank $\operatorname{R}(S)\le r$ and $r=\br(T)$. This span is Zariski closed, so contains $T^{\otimes j}$; its dimension is bounded by $\binom{d+j-1}{d-1}$ for fixed ambient dimension $d$. Therefore $\operatorname{R}(T^{\otimes j})\le\binom{d+j-1}{d-1}r^j$, and taking $j$th roots proves the inequality. In particular $\br(T_{k,k,k})\ge k^{\omega}$ by tensor-power recursion for bilinear algorithms: a rank-$R$ algorithm at size $k^j$ recursively gives square exponent at most $\log_{k^j}R$, and real and complex exponents agree by simulating complex operations with real pairs. This explains why the exponent identification in Theorem~\ref{thm:main} does not itself require the numerical claim M. Under M it gives the explicit exponent $9/4$. Under R, the same argument bounds $\br(T_{a,b,c})$ below by $\exp(\Omega(\log a,\log b,\log c))$.
+
+
+\section{A sharp signed-residue cancellation spectrum}\label{sec:signed}
+The positivity of the weights in Theorem~\ref{thm:pole} cannot simply be dropped. There is nevertheless a complete finite-dimensional characterization of the possible loss of the third dimension of the hidden multiplication tensor. This result does not use M or R.
+
+\begin{theorem}[All possible pole ranks with nonzero signed weights]\label{thm:signed}
+Fix the cyclic clock block $D=I_c+\delta J_c\succ0$, $\delta\ne0$, and fix $m$ distinct positive shifts $b_1,\ldots,b_m$. Allow each $w_j$ to be an arbitrary \emph{nonzero} real number, and define $W$ by \eqref{eq:W}. Then
+\[
+\{\rank W: w\in(\R\setminus\{0\})^m\}=
+\begin{cases}
+\{m\},&m\le c,\\
+\{\max(0,2c-m),\ldots,c\},&m\ge c.
+\end{cases}
+\]
+Every displayed rank is attained by explicit weights. For each choice of signed weights the mixed cubic jet \eqref{eq:jetid} is equivalent to $T_{a,b,\rank W}$ (or is zero if $W=0$). In particular, $2c$ distinct poles are necessary and sufficient to cancel the entire mixed jet with all residues nonzero. For rational $D$ and rational shifts, the realizing weights can be rational.
+\end{theorem}
+\begin{proof}
+The expansion leading to \eqref{eq:jetid} did not require positivity. Since $W$ is real symmetric, diagonalize it orthogonally; absorb its nonzero eigenvalues, of either sign, into the third tensor factor. This gives exactly the tensor equivalence already proved for positive weights.
+
+Let $R$ be the matrix of columns $r_j$. Then $W=R\diag(w_j/(1+b_j)^2)R^T$. If $m\le c$, $R$ has full column rank, so $R^T$ is surjective onto $\R^m$ and $W$ has rank $m$. If $m\ge c$, $R$ has full row rank. Sylvester's rank inequality gives $\rank W\ge 2c-m$; nonnegativity gives the lower endpoint if this is negative.
+
+We prove that every integer between that endpoint and $c$ is possible. Write $L(t)=\det(D+tI)$ and let $\lambda_1,\ldots,\lambda_c$ be the distinct eigenvalues of $D$. Cyclicity means that the observed vector has nonzero coordinate $z_i$ in each corresponding orthonormal eigendirection. In this basis the $i$th component of $r_j$ is $z_i/(\lambda_i+b_j)$. The $c$ polynomials $z_i L(t)/(t+\lambda_i)$ form a basis of the polynomials of degree less than $c$: evaluation at $-\lambda_i$ isolates the $i$th polynomial and gives a nonzero value. Hence, for some fixed invertible real matrix $S$, in the original physical basis
+\[
+ R=S V\diag\left(\frac1{L(b_j)}\right),\qquad
+ V_{ij}=b_j^i\quad(0\le i<c).
+\]
+It follows that $W$ is congruent to the Hankel matrix
+\begin{equation}\label{eq:signed-hankel}
+ H_{ik}=\sum_{j=1}^m\nu_j b_j^{i+k},\qquad
+ \nu_j=\frac{w_j}{(1+b_j)^2L(b_j)^2},\quad 0\le i,k<c.
+\end{equation}
+As the $w_j$ range through nonzero real numbers, the $\nu_j$ do also.
+
+Fix a desired rank $r\in\{\max(0,2c-m),\ldots,c\}$ and let $d=m-2c+r\ge0$. Put $P(t)=\prod_{j=1}^m(t-b_j)$, and set
+\begin{equation}\label{eq:bary}
+ \nu_j=\frac{(1+b_j)^d}{P'(b_j)},\qquad
+ w_j=\nu_j(1+b_j)^2 L(b_j)^2.
+\end{equation}
+All entries are nonzero. The coefficient of $t^{m-1}$ in the Lagrange interpolation formula gives the identity
+\[
+ \sum_{j=1}^m\frac{f(b_j)}{P'(b_j)}=
+ \begin{cases}0,&\deg f<m-1,\\1,&f\text{ monic of degree }m-1.\end{cases}
+\]
+Apply it to $f(t)=t^\ell(1+t)^d$. The moment $\sum_j\nu_j b_j^\ell$ is zero for $\ell<2c-r-1$ and equals one for $\ell=2c-r-1$. If $r=0$, all entries of $H$ vanish. If $r>0$, the first $c-r$ rows and columns of $H$ vanish. The remaining $r\times r$ Hankel block has zero entries before its antidiagonal and ones on its antidiagonal. Reversing its columns gives a triangular matrix with unit diagonal, so it has rank $r$. Thus $\rank W=r$. Formula \eqref{eq:bary} uses only rational operations when the data are rational.
+\end{proof}
+
+The lower bound in Theorem~\ref{thm:main} applies to signed local resolvent sums with $\min(c,m)$ replaced by the actual rank of $W$, using the same proof. Theorem~\ref{thm:signed} is a sharp statement about a specific cubic obstruction, not a claim that vanishing of this obstruction makes evaluation of the original rational function easy. For example, when $m=2c$ the explicit barycentric residues annihilate the cubic jet at the chosen basepoint while the associated scalar function $f(t)=\sum_jw_j/(t+b_j)$ still has $2c$ distinct poles.
+
+\section{Fast exact algorithms without eigenvalues}\label{sec:alg}
+We prove the upper bounds, including nongeneric inputs (e.g. repeated eigenvalues and noncyclic coordinate vectors).
+
+\begin{lemma}[Cyclic moments and minimal polynomial]\label{lem:moments}
+For a real symmetric $n\times n$ matrix $C$ and a nonzero vector $w$, let $\mu_i=w^TC^i w$. In $O_\e(n^{\omega+\e})$ arithmetic operations and tests one can find the cyclic dimension $r$, the monic polynomial
+\[
+p_C(t)=t^r+c_{r-1}t^{r-1}+\cdots+c_0,\qquad p_C(C)w=0,
+\]
+and the first $2n$ moments. Here $p_C$ is the product of $t-\lambda$ over the distinct active eigenvalues of $C$ at $w$. The algorithm works for every real symmetric matrix.
+\end{lemma}
+\begin{proof}
+Compute $K_{2n}=[w,Cw,\ldots,C^{2n-1}w]$. Starting from $K_1=[w]$, double via $K_{2d}=[K_d,C^d K_d]$ and square the running power $C^d$. Pad rectangular matrices to square order at most a constant multiple of $n$ and stop as soon as $2n$ columns are available. There are $O(\log n)$ multiplication stages, of total cost $O_\e(n^{\omega+\e})$ with a smaller exponent slack at each stage. Multiplying by $w^T$ gives the moments in $O(n^2)$ work. This is the elementary doubling version of fast Krylov computation; see also \cite{krylov}.
+
+The $d\times d$ leading Hankel Gram matrix $G_d=(\mu_{i+j})_{0\le i,j<d}$ equals $K_d^TK_d$. It is positive semidefinite, and is positive definite exactly when $d\le r$, since the first linear dependence in the Krylov sequence prevents any subsequent increase in its span. Determine $r$ by binary search on this monotone predicate. For completeness, an exact positive-definiteness test for a promised positive semidefinite matrix uses block recursion. Test and invert its leading half. If this is singular the whole matrix is not positive definite. Otherwise take its Schur complement (also positive semidefinite) and test that recursively; if both halves are positive definite, the block inverse formula gives the inverse if requested. At order one the test is scalar positivity or nonzero. Splitting into halves gives a recurrence bounded by $2T(\lceil d/2\rceil)+O_\e(d^{\omega+\e})$ (constant-size endpoints handled separately), hence the test and inversion cost $O_\e(d^{\omega+\e})$. Another logarithmic factor for binary search is absorbed into slack. No pivot is inverted unless nonsingular.
+
+Solve the $r\times r$ positive definite system
+\begin{equation}\label{eq:hankel}
+ G_r(c_0,\ldots,c_{r-1})^T=-(\mu_r,\ldots,\mu_{2r-1})^T.
+\end{equation}
+The residual $C^rw+\sum_{i<r}c_i C^i w$ lies in the cyclic space and is orthogonal to its basis, so is zero. The polynomial has minimal degree by independence of the preceding columns. Spectral decomposition identifies its roots as claimed, including in the presence of repeated eigenvalues. All costs are as stated.
+\end{proof}
+
+\begin{lemma}[Scalar rational transfer function]\label{lem:transfer}
+For $C\succ0$ and $w\ne0$, let $p_C$ be as above, of degree $r$, and define
+\begin{align}
+ d_C(t)&=(-1)^r p_C(-t),\\
+ n_C(t)&=\pol\left(d_C(t)\sum_{i=0}^{r-1}(-1)^i\mu_i t^{-i-1}\right),\label{eq:num}
+\end{align}
+where $\pol$ retains the nonnegative powers of $t$. Then
+\begin{equation}\label{eq:frac}
+ w^T(C+tI)^{-1}w=\frac{n_C(t)}{d_C(t)},\qquad \deg n_C<r.
+\end{equation}
+\end{lemma}
+\begin{proof}
+On the cyclic space, $p_C$ vanishes and its distinct roots are precisely the active eigenvalues. The left side is a sum of weighted simple fractions with denominator dividing the monic $d_C(t)$. Its Laurent expansion at infinity is $\sum_{i\ge0}(-1)^i\mu_i t^{-i-1}$. Multiplication by $d_C$ gives a polynomial of degree at most $r-1$. Only the displayed first $r$ coefficients can contribute nonnegative powers, proving \eqref{eq:num} and \eqref{eq:frac}.
+\end{proof}
+
+\begin{proof}[Upper bound for the scalar Sylvester problem]
+Apply Lemma~\ref{lem:moments} to $(A,u)$ and $(B,v)$, giving $p_A,p_B$ and the moments. Use Lemma~\ref{lem:transfer} to get $n_A,d_A$. Roots of $d_A$ are negative, while roots of $p_B$ are positive. Thus $d_A$ is a unit in $\R[t]/(p_B)$. Use the extended Euclidean algorithm to compute
+\begin{equation}\label{eq:q}
+ q(t)\equiv n_A(t)d_A(t)^{-1}\pmod{p_B(t)},\qquad \deg q<\deg p_B.
+\end{equation}
+For every active eigenvalue of $B$, $q(b_j)=n_A(b_j)/d_A(b_j)$. From \eqref{eq:res}, or by spectral decomposition,
+\begin{equation}\label{eq:final-alg}
+\F(A,B)=v^Tq(B)v=\sum_i q_i\mu_i(B,v).
+\end{equation}
+All polynomial operations in \eqref{eq:num}--\eqref{eq:q} can be done by schoolbook multiplication and classical extended Euclid in $O((N+M)^2)$ field operations (the sum of the degree drops bounds the total cost of polynomial long divisions and coefficient updates). This is no larger than the matrix-multiplication bound. The total is $O_\e(N^{\omega+\e}+M^{\omega+\e})$. In particular $M=O(N)$ gives the claimed cost. No eigenvalues, square roots or Kronecker-sized matrices are computed. On the generic open locus the test outcomes can be fixed, so the algorithm supplies a rational circuit there. For fixed $B$, its polynomial and moments can also be precomputed.
+\end{proof}
+
+\begin{proof}[Upper bound for shifted sums]
+Compute the rational function \eqref{eq:frac} of $(A,u)$ once. If $m=O(N)$, Horner evaluation of numerator and denominator at each $b_j$ costs $O(N^2)$ in total. For arbitrary $m$ use fast multipoint evaluation of these two polynomials at the $m$ shifts. Over $\R$, ordinary exact FFT polynomial multiplication (complex pairs and fixed roots-of-unity constants) takes $O(d\log(2+d))$ real operations at degree $d$. Newton division by monic polynomials and balanced product/remainder trees give $O((N+m)\log^2(2+N+m))$ evaluation operations: each level costs $O((N+m)\log(2+N+m))$, and there are logarithmically many levels \cite{multipoint}. The denominator is nonzero at positive shifts. Divide and sum with the specified weights in $O(m)$ work. This proves \eqref{eq:joint-upper}.
+\end{proof}
+
+\begin{corollary}[Dense solution with comparable orders]\label{cor:full}
+When $N$ and $M$ are comparable and both positive definite symmetric, the \emph{whole} rank-one Sylvester solution can be computed in $O_\e(N^{\omega+\e})$ operations. On the fixed-$B$ family of Theorem~\ref{thm:main}, its exact exponent is already forced by one entry.
+\end{corollary}
+\begin{proof}
+Let $r=\deg p_A$, $s=\deg p_B$ and $K_A,K_B$ be the cyclic Krylov bases. The equation is the multiplication-by-$(x+y)$ operator in the quotient $\R[x,y]/(p_A(x),p_B(y))$, under the linear map $x^iy^j\mapsto A^iu(B^jv)^T$. The identity
+\[
+Q(x,y)=\frac{p_A(x)-p_A(-y)}{x+y}\in\R[x,y]
+\]
+shows that $Z(x,y)\equiv-Q(x,y)p_A(-y)^{-1}\pmod{(p_A(x),p_B(y))}$ is the inverse of $x+y$. Its coefficients $Z_{ij}$ in the basis $0\le i<r,0\le j<s$ yield $X=K_A(Z_{ij})K_B^T$. The bivariate difference quotient has degree less than $r$ in each variable and can be formed in $O(r^2)$ operations by the geometric-sum identity for each monomial. Find the univariate inverse once by extended Euclid, then reduce and multiply the $r$ row polynomials in $y$ using fast polynomial division and multiplication, costing $\softO((N+M)^2)$ in total. The final two dense matrix multiplications take $O_\e(N^{\omega+\e})$ when the orders are comparable. The coefficient-space equation proves exactness by uniqueness of the Sylvester solution.
+\end{proof}
+
+\section{Joint exponents, pole threshold, and approximation}
+\begin{proof}[Lower bounds in Theorem~\ref{thm:joint}]
+The target is rational in all matrix and shift coordinates. Lemma~\ref{lem:jet} applied on the joint open domain (only directions in $A$ are used) transfers the bound to the regular basepoint with any prescribed distinct positive shifts. Hence \eqref{eq:general-lb} holds uniformly. Every shift is an essential variable since
+\[
+\frac{\partial G_{N,m}}{\partial b_j}=-u^T(A+b_j I)^{-2}u<0
+\]
+(and with a fixed positive weight, multiply by that weight). On an open execution path, every shift must therefore enter the scalar's dependency graph. In a connected rooted DAG with fan-in at most $h$ and $g$ operation nodes, the number of distinct variable input nodes is at most $(h-1)g+1$: the edge count is at most $hg$ and at least the total number of nodes minus one. This gives $s\ge(m-1)/(h-1)$. Combining it with \eqref{eq:square-lb} proves the sum bound for $m\ge\lfloor N/3\rfloor$.
+
+For $m=N^{\beta+o(1)}$, $0\le\beta\le1$, choose $c=\min(m,\lfloor N/3\rfloor)$, $a=b=\lfloor(N-c)/2\rfloor$, so $a,b=\Theta(N)$ and $c=N^{\beta+o(1)}$. From R and continuity and homogeneity of $\Omega$, the lower bound is $N^{\Omega(1,1,\beta)-o(1)}$. For positive $\beta\le1$, the reciprocal triangle condition is $1/\beta\le2$, hence the stated curve \eqref{eq:beta}; $\beta=0$ uses the boundary value. At $\beta=1$ the exponent is $9/4$, even if $m/N\to0$ subpolynomially. For $\gamma>1$ the dependency lower bound and the square obstruction together match \eqref{eq:joint-upper} up to exponent slack. This completes the proof.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Shift count $m$ & Lower exponent & Upper exponent & Status under M,R\\
+\midrule
+$N^{o(1)}$ & $2$ & $9/4$ & gap not resolved\\
+$N^{1/2+o(1)}$ & $2$ & $9/4$ & gap not resolved\\
+$N^{3/4+o(1)}$ & $25/12$ & $9/4$ & gap not resolved\\
+$N^{1+o(1)}$ & $9/4$ & $9/4$ & sharp\\
+$N^{2+o(1)}$ & $9/4$ & $9/4$ & sharp (variable shifts)\\
+$N^{3+o(1)}$ & $3$ & $3$ & sharp (variable shifts)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, at $m=N^{3/4+o(1)}$ the calculation is $1+3/4+1/3=25/12$. The lower exponent $E(\beta)$ in the table describes the mixed-jet obstruction and not necessarily the true complexity below linear pole count. For fixed (non-input) shifts with very large $m$, the dependence-on-$m$ lower bound is not applicable.
+
+\begin{proof}[Proof of Theorem~\ref{thm:approx}]
+Write $A=I+E$ and $B=I+G$, and vectorize the Sylvester equation in column-major order. The operator is
+\[
+I_M\otimes A+B^T\otimes I_N=2(I+K),\qquad K=\tfrac12(I_M\otimes E+G\otimes I_N).
+\]
+Its two summands commute and $\|K\|_{\op}\le\eta$. The vectorized right-hand side is $v\otimes u$ of norm one, so
+\[
+\F(A,B)=\tfrac12(v\otimes u)^T(I+K)^{-1}(v\otimes u).
+\]
+Truncate the geometric series at degree $L$. Its tail in operator norm is at most $\eta^{L+1}/(1-\eta)$. By the binomial formula the scalar polynomial is explicitly
+\begin{equation}\label{eq:approx}
+\frac12\sum_{k=0}^{L}\frac{(-1)^k}{2^k}\sum_{i=0}^k\binom{k}{i}\bigl(u^TE^iu\bigr)\bigl(v^TG^{k-i}v\bigr).
+\end{equation}
+Generate the two scalar moment sequences by successive matrix-vector multiplication in $O((N^2+M^2)(L+1))$ operations, then form the binomial sums in $O((L+1)^2)$. The error bound and choice $L=O_{\eta,d}(\log N)$ follow immediately. Neither the proof nor the algorithm uses numerical eigenvalue computations or random sampling.
+\end{proof}
+
+\section{Provenance, novelty, and open directions}
+\paragraph{Source connection.} The two repository inputs are explicit. Family 379.6 in the OpenAI theoretical-computer-science section of the web catalog supplies the square exponent and geometric border-rank bound \cite{mmcat}. The local asymptotic sum formula package supplies the exact rectangular asymptotic-rank formula (imported input R) \cite{rectcat}. The jet technique is motivated by the local packages on trace-invariant complexity and stationary variance \cite{tracecat,stationcat}; the latter treats the special equation $AX+XA=uu^T$, rather than a fixed independent second coefficient. The new elements are the exact signed-residue cancellation spectrum in Theorem~\ref{thm:signed}, the resolvent-vector pole-rank identity \eqref{eq:jetid}--\eqref{eq:W}, the resulting fixed-$B$ lower bound for one entry with fixed one-entry forcing, and its combination with the cyclic-polynomial algorithm for independently specified coefficient matrices and growing shift lists. No claim is made to have proved any imported matrix-multiplication result itself.
+
+\paragraph{Comparison with prior work.} We inspected the main catalog's README and theorem statements, the web README and directory listings, the relevant OpenAI 379.1 and 379.6 records, and the local matrix complexity packages listed in the accompanying source notes. A targeted literature search found classical shifted Sylvester/Krylov algorithms and recent fast exact Krylov basis algorithms \cite{krylov,shifted}; the upper-bound ingredients are classical. The exact rank-one scalar lower bound with a fixed tridiagonal independent second matrix, and the explicit pole-rank transition, were not located in that search. This is a research-level candidate for novelty, not a claim of exhaustive priority or independent peer review. The short exact-rational verification script in the archive tests the block identity, ranks, scalar algorithm, and approximation formula on finite examples; the general proof is the argument above, not the experiments.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Determine the true exponent for one or a sublinear number of resolvents. In particular, can the bound $E(\beta)$ be matched for $\beta<1$, or can a higher-degree obstruction improve it? Even a single entry of the inverse of a general dense SPD matrix is not settled by our cubic method.
+\item For signed residues, Theorem~\ref{thm:signed} gives all possible ranks at a fixed clock block. Describe the exceptional weight loci geometrically, characterize the best clock block for prescribed signed or complex residues, and extend the pole-rank law to repeated poles.
+\item Seek a sparse-graph analogue with a fixed observed vertex, rather than a trace, perhaps using connected minor models supplying a cyclic observed block.
+\item Analyze bit complexity and condition-sensitive algorithms. The exact-arithmetic proof is uniform even when the weights and singular values of $W$ are tiny; it does not imply a numerical lower bound under rounding.
+\item Formalize the cubic-jet identity, cyclicity lemma, and modular transfer algorithm in Lean. The full complexity theorem would additionally require formal development of arithmetic circuits, geometric border rank, and the imported inputs.
+\end{enumerate}
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{mmcat} ProveIt, web catalog, OpenAI theorem 379.6, \emph{The matrix multiplication exponent is nine fourths}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalog statement} (accessed 3 Dec. 2026).
+\bibitem{mmupstream} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 Nov. 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{Source directory at the catalogued commit}.
+\bibitem{rectcat} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, especially Theorem \texttt{thm:inputR}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Local manuscript}.
+\bibitem{tracecat} ProveIt, \emph{The Sharp Complexity Classification of Rational Matrix Invariants}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/trace_invariant_complexity}{Local package}.
+\bibitem{stationcat} ProveIt, \emph{One Stationary Variance Is as Hard as Matrix Multiplication}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/stationary_variance_complexity_2026-12-02}{Local package}.
+\bibitem{baur} W. Baur and V. Strassen, \emph{The complexity of partial derivatives}, Theoretical Computer Science 22 (1983), 317--330. \href{https://doi.org/10.1016/0304-3975(83)90110-X}{DOI}.
+\bibitem{krylov} V. Neiger, C. Pernet and G. Villard, \emph{Computing Krylov iterates in the time of matrix multiplication}, 2024. \href{https://arxiv.org/abs/2402.07345}{arXiv:2402.07345}.
+\bibitem{shifted} \emph{Error bounds for the approximation of matrix functions with rational Krylov methods}, Numerical Linear Algebra with Applications. \href{https://doi.org/10.1002/nla.2571}{DOI}.
+\bibitem{multipoint} FLINT documentation, \emph{Multipoint evaluation and interpolation}, product and remainder trees. \href{https://flintlib.org/doc/algorithms/polynomials/subproduct-tree.html}{Algorithm notes}. See also J. von zur Gathen and J. Gerhard, \emph{Modern Computer Algebra}, Cambridge University Press.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,310 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Budgeted tensor sums and truncated quiver algebras}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\MM}[3]{\langle #1,#2,#3\rangle}
+\newcommand{\ar}{\widetilde{\operatorname R}}
+\newcommand{\rk}{\operatorname R}
+\newcommand{\Om}{\Omega}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\Mat}{\operatorname{Mat}}
+\title{A budgeted asymptotic sum theorem for matrix multiplication\\[5pt]\large Sharp output-sensitive complexity of radical products and truncated quiver algebras}
+\author{Research note}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the exact rectangular matrix-multiplication exponent and the exact asymptotic sum formula recorded in the ProveIt theorem collection. We prove a resource-constrained extremal theorem for arbitrary heterogeneous batches of rectangular matrix products. Any fixed list of monomial budgets gives a four-variable polytope; the maximum asymptotic rank among all feasible batches is, up to an absolute constant, the exponential of the maximum of a specified convex function on that polytope. One batch of equal-shaped products is always extremal to within that constant. When every budget has degree at most two, a single rectangular product suffices. The proof uses linear programming duality inside the tensor spectrum and a generalized H\"older inequality, rather than a shape-discretization loss.
+
+As an application, multiplication of two homogeneous path layers in arbitrary matrix-valued truncated quiver algebras has a complete four-budget law in the two input dimensions, output dimension and semisimple dimension. If both input dimensions are at most $N$, the output at most $N^\tau$, and the semisimple dimension at most $N^\sigma$ ($0\le\sigma,\tau\le1$), then with $h=\sigma/2$ the sharp exponent is $h+\tau$ for $\tau\le1-h$, exactly $1$ for $1-h\le\tau\le1-h^2$, and $1+(\tau-1+h^2)^2/[4h(1-h)(\tau-1+h)]$ above that threshold. All points are realized by radical--radical products in length-two, three-vertex quivers. For arbitrary cyclic or acyclic quivers with cutoff $D^{o(1)}$, the whole algebra's instance exponent is determined by its homogeneous products, and its sharp worst-case exponent in dimension $D$, at semisimple dimension $D^{\sigma+o(1)}$, is $1+\sigma^2/[8(2-\sigma)]$. The last curve specializes the previously catalogued square-zero result; the budget theorem, higher radical layers, and output-sensitive transition are the contributions of this note. All numerical complexity conclusions are relative to the stipulated premises.
+\end{abstract}
+
+\section{Model and accepted inputs}
+Fix a field $F$. A rectangular multiplication tensor $\MM{A}{B}{C}$ represents the map $F^{A\times B}\times F^{B\times C}\to F^{A\times C}$ multiplying matrices. We use the leg order $AB,BC,CA$ (the output leg is dual to the output coordinate space when evaluating the trilinear form). All dimensions are positive integers unless otherwise indicated. Tensor rank is denoted $\rk$, and asymptotic rank is
+\[
+\ar(T)=\lim_{k\to\infty}\rk(T^{\otimes k})^{1/k}.
+\]
+The limit exists by submultiplicativity. Tensor restrictions are independent linear maps on the three legs. They cannot increase rank or asymptotic rank. The direct sum $\oplus$ uses disjoint variables and outputs in all three legs.
+
+We count scalar additions, subtractions and multiplications in nonuniform division-free arithmetic circuits computing formal polynomial identities, including over finite fields. Coordinates and algebra structure are supplied in the prescribed block/path basis; the cost of constructing a change of basis or discovering structure from arbitrary constants is not included. All fields are fixed for an arithmetic upper bound. The notation $N^{\gamma+o(1)}$ for an optimal exponent means a lower bound $N^{\gamma-o(1)}$ and an upper bound $O_{F,\eps}(N^{\gamma+\eps})$ for every $\eps>0$, with the same fixed scaling parameters. No bit-complexity statement is intended.
+
+\paragraph{Accepted input R (exact rectangular law).}
+For $x,y,z\ge0$, write $u\ge v\ge w$ for their rearrangement. Define
+\begin{equation}\label{eq:omega}
+\Om(x,y,z)=u+v+\frac{[\max\{0,(u+v)w-uv\}]^2}{4uvw},
+\end{equation}
+where the fraction is zero for $w=0$. We assume the exact rectangular arithmetic exponent is $\Om(x,y,z)$ over every field, and
+$\ar(\MM{A}{B}{C})=\exp\Om(\log A,\log B,\log C)$.
+Here and throughout $\log$ is natural, unless the base is explicitly written. This is the web catalog's family 107, statement \texttt{rectangular\_exponent}, with the asymptotic-rank formulation from the ProveIt sum-formula paper \cite{openai107,sum}. The square specialization is $9/4$, also explicitly stated in web family 379.6 \cite{openai379}. We do not re-prove or independently certify these sources.
+
+\paragraph{Accepted input S (exact asymptotic sum).}
+For $a=(a_1,a_2,a_3)\in\R_{\ge0}^3$, set
+\[
+\eta(a)=\begin{cases}(a_1^{-1}+a_2^{-1}+a_3^{-1})^{-1},&a_1a_2a_3>0,\\0,&\text{otherwise},\end{cases}\quad
+\cK=\{a\ge0:a_1+a_2+a_3-\eta(a)\le1\}.
+\]
+We assume the two formulas of \cite[Theorems 1.1 and 1.2]{sum}:
+\begin{align}
+\Om(x,y,z)&=\max_{a\in\cK} c(a)\cdot(x,y,z),\label{eq:support}\\
+\ar\left(\bigoplus_{i=1}^m\MM{A_i}{B_i}{C_i}\right)
+&=\max_{a\in\cK}\sum_{i=1}^m(A_iB_i)^{a_1}(B_iC_i)^{a_2}(C_iA_i)^{a_3},\label{eq:sum}
+\end{align}
+where $c(a)=(a_1+a_3,a_1+a_2,a_2+a_3)$.
+The source proves \eqref{eq:support} by convex duality independently of the numerical exponent. The maximum in either equation can be taken on the outer boundary $a_1+a_2+a_3-\eta(a)=1$: every nonzero interior point can be radially increased, and the summands are nondecreasing in $a$. The zero point is dominated by any boundary point. On that boundary,
+\begin{equation}\label{eq:mass}
+1\le\sum_j a_j\le9/8,\qquad 2\le\sum_j c_j(a)\le9/4.
+\end{equation}
+Indeed $\eta(a)\le (\sum_j a_j)/9$ by the arithmetic--harmonic mean inequality, including the boundary convention. In particular $\Om$ is convex, homogeneous, nondecreasing in every coordinate, and changing each of its three arguments by at most $\delta$ changes its value by at most $(9/4)\delta$ on the nonnegative orthant. These simple properties are central to the proof.
+
+\section{The budgeted asymptotic sum theorem}
+A resource is a monomial in the three index dimensions. Specify a finite list of nonnegative exponent rows $v_1,\ldots,v_k\in\R_{\ge0}^3$ and real budgets $M_j\ge1$. Assume every coordinate occurs positively in at least one row, so that the dimensions are bounded. A nonempty batch $T=\bigoplus_{i=1}^m\MM{A_i}{B_i}{C_i}$ is feasible when
+\begin{equation}\label{eq:budgets}
+\sum_{i=1}^m A_i^{v_{j1}}B_i^{v_{j2}}C_i^{v_{j3}}\le M_j\quad(1\le j\le k).
+\end{equation}
+A zero row is allowed and then bounds the number of products. The important point is that resource constraints are sums, not just per-block bounds. Let $b_j=\log M_j$, and put
+\begin{align*}
+\cP_4(b)&=\{(t,x,y,z)\ge0:\ t+v_j\cdot(x,y,z)\le b_j\ (1\le j\le k)\},\\
+E(b)&=\max_{(t,x,y,z)\in\cP_4(b)}[t+\Om(x,y,z)].
+\end{align*}
+It is a nonempty compact polytope, since the origin is feasible and the rows bound every coordinate; the maximum exists. The variable $t$ is a logarithmic multiplicity, not an additional matrix dimension.
+
+\begin{theorem}[Budgeted sums]\label{thm:budget}
+Under inputs R and S, for arbitrary resource rows and budgets as above,
+\begin{equation}\label{eq:extremal}
+2^{-13/4}\exp E(b)\ \le\ \max_{T\ \mathrm{feasible}}\ar(T)\ \le\ \exp E(b).
+\end{equation}
+The lower bound is attained to this accuracy by a batch of identical matrix multiplication tensors. Both bounds hold over every field. For scaling budgets $M_j=N^{b_j}$, the sharp exponent is exactly $E(b)$. It is computable by evaluating the objective on the vertices of $\cP_4(b)$.
+\end{theorem}
+\begin{proof}
+Fix an outer-boundary spectral parameter $a\in\cK$ and abbreviate $c=c(a)$. The linear program
+\[
+L_a=\max\{t+c\cdot(x,y,z):(t,x,y,z)\in\cP_4(b)\}
+\]
+has the dual
+\[
+\min\left\{\sum_j\lambda_j b_j:\lambda_j\ge0,\quad
+\sum_j\lambda_j\ge1,\quad \sum_j\lambda_j v_j\ge c\right\}.
+\]
+The last inequality is coordinatewise. Strong finite-dimensional linear programming duality applies: the primal is feasible and bounded; the dual has a minimizer with value $L_a$. Fix such a $\lambda$ and let $\Lambda=\sum_j\lambda_j\ge1$. For the $i$th product, put
+$r_{ij}=A_i^{v_{j1}}B_i^{v_{j2}}C_i^{v_{j3}}$. Since dimensions are at least one, the coordinate inequalities in the dual give
+\[
+(A_iB_i)^{a_1}(B_iC_i)^{a_2}(C_iA_i)^{a_3}\le\prod_j r_{ij}^{\lambda_j}.
+\]
+Normalize $q_{ij}=r_{ij}/M_j$. Then $0<q_{ij}\le1$, and $\sum_iq_{ij}\le1$ for each $j$. Generalized H\"older, with exponents corresponding to the weights $w_j=\lambda_j/\Lambda$, gives (omit zero weights)
+\[
+\sum_i\prod_j q_{ij}^{\lambda_j}
+\le \sum_i\prod_j q_{ij}^{w_j}
+\le \prod_j\left(\sum_i q_{ij}\right)^{w_j}\le1.
+\]
+Consequently the spectral sum at $a$ is at most $\exp(\sum_j\lambda_j b_j)=\exp L_a\le\exp E(b)$. Maximizing in \eqref{eq:sum} proves the upper bound. Notice that the dual is solved separately for each spectral point, so no unsupported exchange of a maximum and minimum is involved.
+
+For the lower bound take a maximizer $(t,x,y,z)$ and choose
+\[
+m=\lfloor e^t\rfloor,\quad A=\lfloor e^x\rfloor,\quad B=\lfloor e^y\rfloor,\quad C=\lfloor e^z\rfloor.
+\]
+Nonnegative resource rows ensure $m$ identical copies obey every budget. Formula \eqref{eq:sum} gives their asymptotic rank exactly $m\ar(\MM ABC)$. Each log dimension and log multiplicity drops by at most $\log2$. By \eqref{eq:mass} and \eqref{eq:support}, the loss in the log rank is at most $(1+9/4)\log2$. This proves the lower bound. Finally $t+\Om(x,y,z)$ is convex; every point of a compact polytope is a convex combination of vertices, and Jensen's inequality proves that some vertex maximizes the objective. Homogeneity gives the scaling assertion.
+\end{proof}
+
+\begin{corollary}[One-block extremizers]\label{cor:merge}
+Suppose every resource row satisfies $\sum_{r=1}^3 v_{jr}\le2$. Then
+\begin{equation}\label{eq:3poly}
+E(b)=\max\{\Om(x,y,z):(x,y,z)\ge0,\ v_j\cdot(x,y,z)\le b_j\ \forall j\}.
+\end{equation}
+The lower factor in \eqref{eq:extremal} improves to $2^{-9/4}$, witnessed by a single rectangular tensor, not a batch.
+\end{corollary}
+\begin{proof}
+Given a feasible $(t,u)$ with $u=(x,y,z)$, replace it by $(0,u+(t/2)(1,1,1))$. The new point is feasible because $v_j\cdot u+(t/2)\sum_rv_{jr}\le v_j\cdot u+t$. Choose an outer-boundary maximizer in \eqref{eq:support} for $u$; by \eqref{eq:mass}, its evaluation increases by at least $t$. Thus $\Om(u+(t/2)\mathbf1)\ge\Om(u)+t$. This proves \eqref{eq:3poly}, and the lower-bound rounding no longer loses a factor two in multiplicity.
+\end{proof}
+
+\begin{remark}[Why the degree bound is meaningful]
+For higher-degree resources, multiplicities can matter even at the exponent level. Take the three budgets $\sum_i A_i^4,\sum_i B_i^4,\sum_i C_i^4\le N$. A single product has all three log indices at most $1/4$ in base $N$, hence exponent at most $9/16$. In contrast, $\lfloor N\rfloor$ scalar products have asymptotic rank $\lfloor N\rfloor$. The general four-variable program proves this is optimal: at multiplicity exponent $t\in[0,1]$ all three index exponents are at most $(1-t)/4$, so its objective is at most $t+(9/16)(1-t)\le1$. This also illustrates why multiplicity is retained in Theorem~\ref{thm:budget}.
+\end{remark}
+
+\paragraph{Algorithmic significance.}
+The vertex formula is finite even if the number of blocks of the extremal batch is exponential. For rational scaling exponents $b_j$ and rational resource rows, every vertex is rational and is obtained from four linearly independent active constraints (or three after consolidation). Enumerating at most $\binom{k+4}{4}$ candidate intersections, checking feasibility, and evaluating the rational formula \eqref{eq:omega} computes the exponent exactly in polynomial bit time in the rational input. This is an exponent certificate, not an algorithm for constructing optimal finite bilinear circuits.
+
+\section{From asymptotic rank to total arithmetic operations}\label{sec:arithmetic}
+We record the uniformity needed when both block count and shapes vary with the size parameter.
+\begin{lemma}[Uniform rectangular upper bound]\label{lem:uniform}
+For every fixed field and $\eps>0$, if $A,B,C\le N$, $N\ge2$, the rectangular product has a division-free circuit of size at most
+\[
+C_{F,\eps}N^\eps\exp\Om(\log A,\log B,\log C).
+\]
+\end{lemma}
+\begin{proof}
+Put $u=(\log_N A,\log_N B,\log_N C)\in[0,1]^3$. Round each coordinate up to a positive multiple of a fixed mesh $\delta>0$ (round zero to $\delta$). There are finitely many resulting triples $u'$, independent of $N$. Input R gives an algorithm for the padded sizes $\lfloor N^{u'_i}\rfloor$ with size $O_{F,u',\eps}(N^{\Om(u')+\eps/2})$; take the maximum of the finitely many constants. Padding and coordinate restriction require no additional arithmetic. By \eqref{eq:mass}, $\Om(u')\le\Om(u)+(9/4)\delta$. Choose $\delta\le2\eps/9$.
+\end{proof}
+\begin{lemma}[Heterogeneous blocks]\label{lem:bins}
+If every index dimension of a batch $T$ is at most $N$, then
+\[
+\sum_i\ar(\MM{A_i}{B_i}{C_i})\le
+2^{9/4}(1+\lfloor\log_2 N\rfloor)^3\ar(T).
+\]
+\end{lemma}
+\begin{proof}
+Group the triples into dyadic boxes by $\lfloor\log_2 A_i\rfloor$, $\lfloor\log_2 B_i\rfloor$, $\lfloor\log_2 C_i\rfloor$. In a box choose a spectral parameter maximizing the lower corner's value. By \eqref{eq:mass}, the asymptotic rank of each product is at most $2^{9/4}$ times that corner's value, and its value at the chosen parameter is at least the corner's value. By \eqref{eq:sum}, the sum of these values in the box is at most $\ar(T)$. Sum over the boxes. This elementary loss suffices for exponents; the stronger general logarithmic amortization result of \cite{batches} could be substituted.
+\end{proof}
+\begin{lemma}[Bilinear lower bound]\label{lem:bilin}
+If a division-free circuit with $C$ gates computes a bilinear map with tensor $T$, then $\ar(T)\le\rk(T)\le2C$. This also bounds the number of nonscalar multiplication gates alone.
+\end{lemma}
+\begin{proof}
+For every gate retain the homogeneous bidegrees $(0,0),(1,0),(0,1),(1,1)$ in the two input groups. The bidegree $(1,1)$ component of a product gate is a linear combination of the preceding $(1,1)$ components plus at most two new products of linear forms, one from each group. The other gate types add no such products. Inductively all bilinear outputs lie in the span of at most twice the number of nonscalar multiplication gates of these scalar products. This is a tensor rank decomposition, valid over every field without division by integers.
+\end{proof}
+\begin{corollary}[Arithmetic budget exponent]\label{cor:arbudget}
+For fixed resource rows, scaling budgets $M_j=N^{b_j}$ with $b_j\ge0$, the worst-case arithmetic complexity exponent of feasible batches is $E(b)$ (with the convention that a bounded instance has exponent zero). More precisely, each batch can be computed in $O_{F,\eps,b,v}(N^{E(b)+\eps})$ operations, and the extremal batches in Theorem~\ref{thm:budget} require $\Omega(N^{E(b)})$ operations when the exponent is positive.
+\end{corollary}
+\begin{proof}
+Each dimension is at most $N^K$ for some fixed $K$ because every coordinate has positive coefficient in some constraint. Apply Lemmas~\ref{lem:uniform} and \ref{lem:bins} at $\max(2,N^K)$, absorbing the logarithms and the fixed $K$ into arbitrary slack. The upper bound follows from Theorem~\ref{thm:budget}. The lower bound is Lemma~\ref{lem:bilin} applied to the rounded extremizer. Constant dimensions, including the case $K=0$, are immediate from the budgets.
+\end{proof}
+
+\section{A four-resource law for truncated quiver algebras}
+Let $Q$ be any finite directed multigraph, allowing loops and cycles. Attach a positive integer $d_i$ to each vertex $i$. Fix a finite cutoff $H\ge1$. For every directed path $p$ of length $\ell\le H$ (including length-zero paths $e_i$), store a matrix of shape $d_{s(p)}\times d_{t(p)}$, where $s(p),t(p)$ are its initial and terminal vertices. Denote this vector space in degree $\ell$ by $A_\ell$. Its graded algebra multiplication is
+\begin{equation}\label{eq:path}
+(XY)_p=\sum_{p=uv}X_uY_v\qquad (|p|\le H),
+\end{equation}
+with products exceeding the cutoff set to zero. Concatenation is defined only for matching endpoints. Associativity follows because both bracketings sum over ordered triples of consecutive subpaths; truncation cannot discard a partial product of an allowed final length. The identity has identity matrices on all trivial paths and zeros elsewhere. The positive-degree ideal $J=\oplus_{\ell=1}^H A_\ell$ is nilpotent, and the quotient $A/J=\prod_i\Mat_{d_i}(F)$ is semisimple. Thus $J$ is the Jacobson radical. In particular its cube need not vanish, and neither acyclicity nor bounded degree is required.
+
+Write
+\[
+S=\dim A_0=\sum_i d_i^2,\qquad D_\ell=\dim A_\ell,
+\qquad D=\sum_{\ell=0}^H D_\ell.
+\]
+For a legal split $a,b\ge0$, $a+b\le H$, let $T_{a,b}$ be the bilinear multiplication tensor $A_a\times A_b\to A_{a+b}$; even if $a=b$, the two inputs are independent. Define
+\begin{align*}
+L_{i,a}&=\sum_{p:|p|=a,\ t(p)=i}d_{s(p)},&
+R_{i,b}&=\sum_{q:|q|=b,\ s(q)=i}d_{t(q)}.
+\end{align*}
+In particular $L_{i,0}=R_{i,0}=d_i$.
+\begin{theorem}[Exact layer decomposition]\label{thm:layer}
+Over every field, after deleting unused input coordinates and permuting the remaining coordinates, $T_{a,b}$ is exactly the direct sum
+\begin{equation}\label{eq:layer}
+\bigoplus_{i:L_{i,a}R_{i,b}>0}\MM{L_{i,a}}{d_i}{R_{i,b}}.
+\end{equation}
+The statement is an exact tensor isomorphism up to trivial zero coordinates, not merely an upper-bound algorithm. In particular the four resource sums for this batch satisfy
+\begin{align}
+\sum_i d_i^2&\le S,&\sum_i L_{i,a}d_i&\le D_a,\nonumber\\
+\sum_i d_iR_{i,b}&\le D_b,&\sum_i L_{i,a}R_{i,b}&=D_{a+b},\label{eq:layerbudgets}
+\end{align}
+where the sums are over active middle vertices.
+\end{theorem}
+\begin{proof}
+For a fixed middle vertex $i$, vertically stack the matrices $X_p$ of paths ending at $i$ into an $L_{i,a}\times d_i$ matrix. Horizontally stack the matrices $Y_q$ of paths starting at $i$ into a $d_i\times R_{i,b}$ matrix. The product has one block $X_pY_q$ per pair of matching paths. Concatenation is a bijection from such pairs (over all middle vertices) to paths of length $a+b$, because the split position $a$ is fixed, including the cases $a=0$ or $b=0$. This remains true when a path revisits a vertex. No two different middle vertices share any active input coordinates or output coordinates for this split. The block product is exactly the homogeneous part of \eqref{eq:path}. Counting its rows, columns and output entries proves \eqref{eq:layerbudgets}. If no middle vertex is active the tensor is zero; all upper bounds below hold trivially in that case.
+\end{proof}
+
+Use four positive budgets $S_0,P,Q_0,U$ for semisimple dimension, first input, second input, and output, respectively. Define
+\begin{align*}
+\cP_3(s,p,q,u)=\{(x,y,z)\ge0:\ 2y\le s,\ x+y\le p,\ y+z\le q,\ x+z\le u\},\\
+G(s,p,q,u)=\max_{(x,y,z)\in\cP_3(s,p,q,u)}\Om(x,y,z).
+\end{align*}
+Here $s,p,q,u$ denote logarithmic budgets, not paths. All four rows have degree two. The resource $d_i^2$ is essential; it is the cost of the common inner index in the semisimple quotient, and is not usually one of the three tensor legs.
+\begin{theorem}[Four-resource frontier]\label{thm:four}
+Assume R and S. Under the exact resource constraints
+\[
+\sum_i B_i^2\le S_0,\quad \sum_i A_iB_i\le P,\quad
+\sum_i B_iC_i\le Q_0,\quad \sum_i A_iC_i\le U,
+\]
+the maximum asymptotic rank of rectangular batches lies between $2^{-9/4}\exp G$ and $\exp G$, where $G=G(\log S_0,\log P,\log Q_0,\log U)$. It is attained to that accuracy by a single product. In scaling budgets $(N^s,N^p,N^q,N^u)$ the exact arithmetic exponent is $G(s,p,q,u)$. For any homogeneous product of a truncated quiver algebra with those budgets on its corresponding dimensions, the same upper bound holds. The exponent is sharp already for multiplication of two designated subspaces of $J/J^2$ into $J^2$ in length-two quivers, with dimensions bounded by constant multiples of the budgets.
+\end{theorem}
+\begin{proof}
+Apply Corollary~\ref{cor:merge} to the four resource rows $(0,2,0),(1,1,0),(0,1,1),(1,0,1)$, and Corollary~\ref{cor:arbudget} to arithmetic costs. Theorem~\ref{thm:layer} proves the application to path algebras.
+
+For sharpness choose dimensions $A,B,C$ by rounding an extremizing point as in Corollary~\ref{cor:merge}. Build an acyclic quiver with three vertices $v_-,v_0,v_+$ of dimensions $1,B,1$, with $A$ parallel arrows from $v_-$ to $v_0$ and $C$ parallel arrows from $v_0$ to $v_+$. There are no other arrows. The cutoff is two. Let the first input be supported on the first set of arrows and the second on the second set. These are independent spaces of dimensions $AB$ and $BC$; the output consists of $AC$ distinct length-two paths. Their product is exactly $\MM ABC$. The semisimple dimension is $B^2+2\le3 S_0$. The two input and output budgets hold exactly, and the harmless factor three does not change scaling exponents. If $S_0\ge3$ and an exact semisimple budget is desired, reduce $B$ to $\min(B,\lfloor\sqrt{S_0-2}\rfloor)$; this decreases it by at most a constant factor and preserves the other inequalities. In the scaling statement, constant factors at exponent zero are explicitly allowed. All nonzero radical products in this example are precisely concatenations of the two types of arrows; the radical has cube zero and square nonzero. Hence the lower bound does not use semisimple input coordinates.
+\end{proof}
+\begin{remark}
+For arbitrary layer products the equality \eqref{eq:layer} yields an exact instance-specific rank formula via \eqref{eq:sum}, even when the cut is not worst-case. Theorem~\ref{thm:four} is an extremal assertion under aggregate resource bounds, not a claim that every batch attains the upper envelope. For path algebras with additional monomial or linear relations that identify or delete concatenations, \eqref{eq:layer} need not hold; such relations are outside the claim.
+\end{remark}
+
+\section{Closed output-sensitive phase diagram}\label{sec:phase}
+The four-resource law is explicit via at most $\binom73=35$ intersections of active constraints. In a symmetric and useful regime it reduces to a closed formula.
+\begin{theorem}[Output threshold]\label{thm:phase}
+Let $0\le\sigma,\tau\le1$, and set $h=\sigma/2$. Under the semisimple budget $N^\sigma$, two input budgets $N$, and output budget $N^\tau$, the optimal exponent is
+\begin{equation}\label{eq:phase}
+\boxed{\displaystyle G(\sigma,1,1,\tau)=
+\begin{cases}
+ h+\tau,&0\le\tau\le1-h,\\[2pt]
+ 1,&1-h\le\tau\le1-h^2,\\[2pt]
+ 1+\dfrac{(\tau-1+h^2)^2}{4h(1-h)(\tau-1+h)},&1-h^2<\tau\le1.
+\end{cases}}
+\end{equation}
+When $h=0$ only the first case is needed. The exponents hold for homogeneous radical products; all are sharp for length-two quivers with the whole degree-one dimension at most $2N$ and the output dimension at most $N^\tau$. In particular, superlinear complexity is possible exactly when $\tau>1-\sigma^2/4$.
+\end{theorem}
+\begin{proof}
+Fix the inner logarithmic index $y\in[0,h]$, so $x,z\le1-y$ and $x+z\le\tau$. Since $y\le1/2$ and $\tau\le1$, we have $\tau\le2(1-y)$. The feasible polygon in $(x,z)$ has a coordinatewise maximal boundary on $x+z=\tau$. Every feasible pair can be increased to that boundary, and $\Om$ is nondecreasing. Its restriction to the boundary segment is convex; a maximum is at an endpoint. By symmetry in $x,z$, we may select
+\[
+x=\min(\tau,1-y),\qquad z=\tau-x.
+\]
+For $0\le y\le1-\tau$, the shape is $(\tau,y,0)$, and its exponent is $\tau+y$, increasing in $y$. For $1-\tau\le y\le h$ the shape is $(1-y,y,\tau-1+y)$, affine in $y$. The exponent is convex in $y$, so a maximum on this interval occurs at an endpoint. At $y=1-\tau$ it is $1$. At $y=h$ it is at least $1$ since the sum of the largest two log indices is $1$ (indeed $1-h\ge h\ge\tau-1+h\ge0$). Thus $y=h$ always attains the maximum, also if the second interval is empty. In the first regime the result is $h+\tau$. In the second interval the sorted positive log indices are $1-h,h,\tau-1+h$. Formula \eqref{eq:omega} gives a zero correction when $\tau-1+h^2\le0$ and the last line of \eqref{eq:phase} otherwise. At $\tau=1-h$ the zero-index convention gives $1$. The sharp lower example of Theorem~\ref{thm:four} has $AB,BC\le N$, so its entire degree-one dimension is at most $2N$. Its full $A_1\times A_1\to A_2$ map restricts to the hard subspaces. Conversely the full map for any such quiver has a bound with these same exponent budgets, since constant factors can be absorbed into arbitrary exponent slack. This proves the sharp phase statement.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}\toprule
+$\sigma$ & end of sublinear regime & onset of superlinear & exponent at $\tau=1$\\\midrule
+$0$ & $1$ & $1$ & $1$\\
+$1/4$ & $7/8$ & $63/64$ & $225/224$\\
+$1/2$ & $3/4$ & $15/16$ & $49/48$\\
+$3/4$ & $5/8$ & $55/64$ & $169/160$\\
+$1$ & $1/2$ & $3/4$ & $9/8$\\\bottomrule
+\end{tabular}
+\end{center}
+For example, with semisimple dimension $N^{1/2}$, superlinear arithmetic is impossible for a homogeneous product whose output has dimension at most $N^{15/16}$, despite input budgets $N$. The threshold is tight: slightly above that output exponent there is an explicit three-vertex length-two example requiring superlinear size. Below the first threshold the upper bound can be sublinear in $N$ because $N$ is a cap, not a promise that every allowed input coordinate is active. The claim does not concern finding the nonzero entries of a sparse unknown output; it concerns a fixed, known output space.
+
+\section{Full algebra multiplication and scalar readouts}
+For each legal split, let $B_{a,b}=\ar(T_{a,b})$, with zero for an empty component, and write $B_* =\max_{a+b\le H} B_{a,b}$. Under input S, every $B_{a,b}$ has the exact formula \eqref{eq:sum} applied to \eqref{eq:layer}. Let $\mu_A$ be full algebra multiplication.
+\begin{theorem}[Full instance profile]\label{thm:full}
+Unconditionally in terms of the component ranks, for any finite cutoff $H$,
+\[
+ B_*\le\ar(\mu_A)\le\sum_{a+b\le H} B_{a,b}\le\tfrac{(H+1)(H+2)}2 B_*.
+\]
+Under R and S, full multiplication has division-free arithmetic cost at least $B_*/2$ and at most $O_{F,\eps}((H+1)^2D^\eps B_*)$ for every $\eps>0$. Consequently for cutoff $H=D^{o(1)}$ the exact exponent is the exponent of $B_*$, for arbitrary growing cyclic or acyclic quivers and weights.
+\end{theorem}
+\begin{proof}
+Each component is a restriction of full multiplication, by fixing all other input degrees to zero and projecting onto the appropriate output degree. Conversely, extend each component tensor by zeros to full spaces and sum them, as in \eqref{eq:path}. Asymptotic rank is subadditive on ordinary tensor sums: for two tensors the expansion of $(T+U)^{\otimes n}$ has $\binom{n}{j}$ terms of ranks at most $\rk(T^{\otimes j})\rk(U^{\otimes(n-j)})$; for each $\delta>0$ bound these ranks by fixed constants times $(\ar(T)+\delta)^j$ and $(\ar(U)+\delta)^{n-j}$. Take $n$th roots, then $\delta\downarrow0$. Iteration proves the upper bound for any fixed finite list. This applies for each algebra separately, regardless of how $H$ grows across instances.
+
+The arithmetic lower bound follows from Lemma~\ref{lem:bilin}. For the upper bound compute the products of \eqref{eq:layer} independently for each split using Lemmas~\ref{lem:uniform} and \ref{lem:bins} with $N=\max(2,D)$. All active index dimensions are at most $D$. Combining the output layers costs at most $HD$ additions, since every path of length $\ell$ has $\ell+1$ splitting positions. Also $B_*\ge\max_\ell D_\ell\ge D/(H+1)$, since the degree-zero identity acting on any degree realizes the identity map there and the output flattening of $T_{0,\ell}$ has rank $D_\ell$. Thus combination overhead is $O((H+1)^2 B_*)$. Absorb the fixed power of $\log D$ in the arbitrary exponent slack. This proves the claim.
+\end{proof}
+\begin{corollary}[Radical-height extension of the semisimple-dimension law]\label{cor:fullphase}
+For cutoff $H=D^{o(1)}$ with $H\ge2$, and $S=D^{\sigma+o(1)}$, $0\le\sigma\le1$, the sharp worst-case arithmetic exponent for full multiplication is
+\[
+\gamma(\sigma)=1+\frac{\sigma^2}{8(2-\sigma)}.
+\]
+The matching lower bound is witnessed by a radical--radical product in a length-two quiver, and remains valid for any larger permitted cutoff. The same exponent holds for the single scalar trilinear form $\langle Z,XY\rangle$ with independent full dual input $Z$.
+\end{corollary}
+\begin{proof}
+All degree dimensions are bounded by $D$, and every split obeys Theorem~\ref{thm:four} with $\tau=1$. Apply Theorem~\ref{thm:full} and continuity of the phase curve (or monotonicity and arbitrary slack for $S=D^{\sigma+o(1)}$). At $\tau=1$, the last line of \eqref{eq:phase} simplifies to $1+h^2/[4(1-h)]$, giving the displayed formula. For the lower bound use the quiver of Theorem~\ref{thm:four} with $A=\lfloor N^{1-h}\rfloor$, $B=C=\lfloor N^h\rfloor$. Its semisimple dimension is $B^2+2=N^{\sigma+o(1)}$, and total dimension is $B^2+2+AB+BC+AC=\Theta(N)$, even at $\sigma=0$ or $1$. The restriction to the radical--radical product has the asserted complexity by input R and Lemma~\ref{lem:bilin}. No paths longer than two exist, so larger cutoffs do not change this example. If a fixed larger actual nilpotency index is required, adjoin a disjoint scalar chain of the appropriate length; for fixed length the extra dimensions are bounded and do not affect exponents.
+
+For a scalar readout, computing $XY$ followed by a dot product costs an additional $O(D)$ operations. Conversely differentiation with respect to every coordinate of $Z$ recovers $XY$. Reverse accumulation through a division-free scalar circuit costs a constant times its gate count plus output overhead: at an addition or subtraction propagate the adjoint with the corresponding signs, and at a product multiply the adjoint by each other operand. These are formal polynomial derivatives in every characteristic. The scalar depends on all $3D$ input coordinates because the algebra is unital and the pairing is nondegenerate. A binary single-output circuit with this dependence needs at least $3D-1$ gates (in the ancestor graph, connectivity requires at least number-of-vertices minus one edges). Thus the $O(D)$ overhead is absorbed, proving the matching exponent for the scalar.
+\end{proof}
+\begin{remark}
+The curve for $J^2=0$ is already a consequence of the December 2 square-zero law \cite{squarezero}: its semisimple rank parameter is $Q=\sum_i d_i^{9/4}\le S^{9/8}$, and substituting $q=9\sigma/8$ into its frontier gives $\gamma(\sigma)$. We do not claim novelty for this specialization. Here the upper bound extends to higher nilpotency and cycles with subpolynomial cutoff, and the lower bound uses no degree-zero input. The new output-sensitive phase boundary is stronger than the dimension-only curve and is not a direct substitution in that square-zero result.
+\end{remark}
+
+\section{Scope, comparisons, and checks}
+The key new step is the budgeted sum theorem: the dual multipliers dominate each spectral monomial, and their total mass is at least one. This makes aggregate resource constraints compatible with direct-sum additivity. The consolidation argument then shows that heterogeneous batches cannot improve the extremal exponent whenever all resource rows have total degree at most two. Neither claim presumes that asymptotic rank itself is additive in arbitrary direct sums. The use of the exact sum formula is necessary for the stated unconditional-in-shape upper bound on asymptotic rank; accepting only the square exponent is not enough for the numerical phase diagram.
+
+The closest catalogued results inspected were the exact asymptotic sum formula \cite{sum}, the heterogeneous batching theorem \cite{batches}, the square-zero profile \cite{squarezero}, the weighted acyclic path algebra complexity and instance laws \cite{path,pathinstance}, and output-sparse dense matrix chains \cite{sparse}. The latter concerns unknown sparse outputs of dense products, not a known path layer. The acyclic path-algebra papers allow large path height and use heavy-chain decompositions; they are stronger in the large-cutoff acyclic regime, but do not give the four-resource envelope for fixed split products in cyclic truncated algebras. The new theorem does not replace those results. In particular no claim is made for arbitrary large cutoff independent of $H$, for algebras with general relations, for arbitrary unsupplied bases, for exact endpoint $O(N^\gamma)$ circuits, or for bit complexity. The finite rank bound concerns asymptotic rank, not an exact finite tensor rank formula.
+
+The accompanying standard-library Python code enumerates rational polytope vertices, checks the closed symmetric phase diagram and the consolidation identity on deterministic finite rational samples, and compares the exact path compiler with direct concatenation over small prime fields, including cyclic quivers and repeated middle vertices. These tests are regression checks of the reductions and identities, not experimental verification of an asymptotic complexity bound or of the imported inputs. No Lean proof is claimed. The repository's root catalog, its web catalog, and relevant package texts were inspected; this is a targeted novelty comparison, not an exhaustive priority search or independent peer review. The original repository is unchanged.
+
+\begin{thebibliography}{9}\small
+\bibitem{openai107} OpenAI, \emph{Matrix multiplication with exponent at most 9/4}, family 107, exact comparator and scope note, repository snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/107.md}{Scope note}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{Lean statement}. Catalog: \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent}{107}.
+\bibitem{openai379} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalog entry 379.6}.
+\bibitem{sum} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 December 2026, Theorems 1.1--1.3. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{Package}.
+\bibitem{batches} ProveIt, \emph{Sharp logarithmic amortization for heterogeneous matrix multiplication batches}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/heterogeneous_matrix_batches}{Package}.
+\bibitem{squarezero} ProveIt, \emph{Multiplication and inversion beyond the semisimple quotient}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/proveit_complexity_results_2026-12-02/algebra}{Package}.
+\bibitem{path} ProveIt, \emph{Sharp complexity of acyclic path algebras}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/path_algebra_complexity_2026-12-02}{Package}.
+\bibitem{pathinstance} ProveIt, \emph{Instance-optimal exponents for acyclic path algebras}; \emph{Instance-optimal multiplication in acyclic path algebras}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/path_algebra_instance_law}{First package}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/path_algebra_instance_law_2}{second package}.
+\bibitem{sparse} ProveIt, \emph{The exact complexity of output-sparse matrix chains}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/sparse_chain_complexity}{Package}.
+\end{thebibliography}
+\end{document}

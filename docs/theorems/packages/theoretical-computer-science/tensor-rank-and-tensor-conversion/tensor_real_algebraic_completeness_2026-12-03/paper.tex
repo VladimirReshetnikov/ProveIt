@@ -1,0 +1,612 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{18324F}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy]{hyperref}
+\usepackage{enumitem}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ETR}{\exists\mathbb R}
+\newcommand{\coETR}{\operatorname{co}\exists\mathbb R}
+\newcommand{\T}{\mathcal T}
+\newcommand{\Rate}{\mathcal R}
+\newcommand{\dom}{\succeq}
+\newcommand{\adom}{\gtrsim}
+\DeclareMathOperator{\rank}{rank}
+\title{\textbf{Real-algebraic completeness of asymptotic tensor conversion}\\[3pt]\large Sparse binary tensors indistinguishable by grouped basis permutations}
+\author{Research note}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Under the catalogued Euclidean spectral-price theorem, the asymptotic
+rate-one comparison problem for explicit sparse direct sums of binary
+star-wire tensors is $\coETR$-complete over every field. This resolves the
+real-algebraic completeness question left open by the December 2 ProveIt
+note on hard asymptotic tensor conversion. A contractive repeated-squaring
+chain implements an extremely small feasibility tolerance without large
+integer coefficients, producing a quartic strict-sign reduction of linear
+coefficient mass. A squared Vandermonde mask then makes the two tensors
+identical in format and equivalent by local basis permutations after
+\emph{every} grouping into at most $k$ parties, while preserving the full
+comparison hardness. For fixed $k\ge2$, there are at most $k(k+1)+4$ binary
+wires per summand and linearly many nonzero entries in the number of source
+variables and constraints. The masking works for $k=\Theta(\sqrt{\log L})$
+with polynomial sparse output size. A separate explicit family has a
+strict conversion-rate deficit of doubly exponentially small magnitude and
+requires exponentially many bits in any rational star-coordinate spectral
+obstruction. All reductions are field-independent; the real numbers occur
+in the spectral evaluation and decision problem, not as tensor coefficients.
+\end{abstract}
+
+\section{Statements and scope}
+The companion note \cite{cube} proved a spectral cube formula, obtained
+coNP-hardness with equal bipartition ranks, and explicitly left
+$\coETR$-completeness open (end of Sections 3 and 7). Here we solve that
+question on the same sparse star-block model and strengthen the geometric
+invisibility statement. Throughout, $\ETR$ is the class of decision
+problems polynomial-time many-one reducible to the existential theory of
+the ordered real field, and $\coETR$ is its complement class. We assume the
+Euclidean theorem from the OpenAI manuscript as requested, together with
+standard asymptotic spectral comparison; no claim about equality or
+inequality of NP and $\ETR$ is needed.
+
+\begin{theorem}[Main classification]\label{thm:main}
+For each field $\F$, on the canonical explicit sparse star-block class
+(defined in Section~\ref{sec:star}), deciding whether
+$S\adom T$, equivalently $\Rate(S\to T)\ge1$, is $\coETR$-complete.
+Hardness already holds for summands of at most four binary wires. For each
+fixed $k\ge2$, hardness persists for pairs with the following properties:
+\begin{enumerate}[label=(\roman*),nosep]
+\item Both tensors are concise, have exactly the same format, and have
+only zero and one as entries.
+\item After any partition of the original parties into at most $k$
+nonempty groups, the two grouped arrays are carried to one another by
+permutations of the coordinate bases, one permutation per group.
+\item Every summand contains at most $k(k+1)+4$ binary wires. For an input
+with $n$ variables and $m$ constraints to the bounded ETR-INV problem,
+the number of parties, nonzeros, summands and every local dimension are
+$O_k(n+m+1)$.
+\item On these masked pairs the rate is always at most one; hence deciding
+whether it is \emph{exactly} one is also $\coETR$-complete on the promised
+class (with membership on the encompassing star-block threshold problem).
+\end{enumerate}
+In particular all grouped ranks agree and, over $\R$ or $\mathbb C$, all
+bipartition singular values agree. The hardness reduction is uniform in the
+field. If the source size parameter is $L=n+m+16$, one can instead take
+$k=\lfloor\sqrt{\log_2 L}\rfloor$, with polynomial-size explicit sparse
+outputs and with (i), (ii), (iv) unchanged.
+\end{theorem}
+
+The result is a completeness classification in a precisely specified
+representation, not a decision procedure for arbitrary tensors of growing
+order, nor a claim of hardness for a fixed number of parties. In particular,
+we do not charge for a dense array containing all the zero entries. We do
+not assert that the grouping promise itself can be checked in polynomial
+time; membership of the threshold problem is proved without using it.
+
+\begin{theorem}[Extreme precision obstruction]\label{thm:precision-intro}
+There is an explicit family $(S_\ell,T_\ell)$ in the class of
+Theorem~\ref{thm:main} with $k=2$, $O(\ell+1)$ parties and nonzero entries,
+and at most ten wires per summand, such that every bipartition is
+permutation-equivalent, but $\Rate(S_\ell\to T_\ell)<1$ and
+\[
+ 1-\Rate(S_\ell\to T_\ell)=2^{-\Theta(2^\ell)}.
+\]
+Every rational vector of star-wire spectral values witnessing
+$f(S_\ell)<f(T_\ell)$ has a coordinate whose denominator in lowest terms
+requires $\Omega(2^\ell)$ bits. This is a lower bound on this particular
+certificate representation, not a lower bound on all NP certificates.
+\end{theorem}
+
+\section{Spectral cube and sparse tensor conventions}\label{sec:star}
+We give the details of the source input to make clear what is used.
+For a finite labeled party set, write $S\dom T$ for restriction by one
+linear map per party. All products below are partywise tensor products and
+all direct sums use disjoint summand spaces at every party. Write
+$\mathbf 1$ for the scalar tensor with one-dimensional factors, and
+$\Delta(b)=\bigoplus_{j=1}^b\mathbf 1$ for the full diagonal. We use the
+unassisted asymptotic rate
+\[
+ \Rate(S\to T)=\sup\left\{\lim_{j\to\infty} b_j/a_j:
+ a_j\to\infty,\ S^{\otimes a_j}\dom T^{\otimes b_j}\right\},
+\]
+with positive integers $a_j$ and nonnegative integers $b_j$ for which the
+limit exists. The notation $S\adom T$ allows subexponential full-diagonal
+overhead for conversion of equal powers, as in \cite{cube}.
+
+A spectral point $f$ is a normalized monotone semiring homomorphism:
+$f(\mathbf1)=1$, $f(0)=0$, it is additive on direct sums, multiplicative on
+products, and $S\dom T$ implies $f(S)\ge f(T)$. In particular
+$f(\Delta(b))=b$. The imported Strassen comparison theorem identifies
+$S\adom T$ with the inequalities $f(S)\ge f(T)$ for every spectral point.
+The Euclidean theorem \cite{euclid,web}, for every field and finite set of
+distinct Euclidean sites $x_i$, supplies a spectral point satisfying
+\[
+ f_x(E_{ij}(2))=2^{\|x_i-x_j\|/W(x)},
+\]
+where $E_{ij}(2)$ is a binary identity wire on parties $i,j$ with all
+other factors one-dimensional and $W(x)$ is the segment-normalized mean
+width of the convex hull. We use this result only on a line segment.
+It is an accepted recent input, not independently re-proved here.
+
+Let there be $r$ leaves, a hub $0$, and an inactive anchor $\ast$. Put
+$E_i=E_{0i}(2)$ for leaf $i$, and for $a=(a_1,\ldots,a_r)\in\N^r$ define
+\[
+ G_a=\bigotimes_{i=1}^r E_i^{\otimes a_i},\qquad
+ \T(p)=\bigoplus_a\ \bigoplus_{j=1}^{c_a}G_a,
+ \quad p(t)=\sum_a c_a t^a\in\N[t_1,\ldots,t_r].
+\]
+The coefficients $c_a$ are literal branch multiplicities, not field
+scalars. For a monomial of total degree $d=|a|$, $G_a$ has exactly $2^d$
+nonzero entries, all one. Its hub dimension is $2^d$, its leaf $i$
+dimension is $2^{a_i}$, and its anchor dimension is one. Distinct nonzero
+entries have distinct hub coordinates. All these tensors and their direct
+sums are concise: for every party the rows of its one-party flattening have
+nonempty, pairwise disjoint supports. At a leaf this follows from the hub
+label; at the hub it follows from the combined leaves; the anchor and the
+direct-sum labels distinguish branches. The one-party flattening ranks
+therefore equal the original local dimensions, over every field.
+
+\begin{lemma}[Source cube formula, recalled]\label{lem:cube}
+For any field and any $r\ge1$, the projection of the spectrum onto
+$(f(E_i))_{i=1}^r$ is exactly $[1,2]^r$. If $p,q\in\N[t]$ have constant
+coefficients at least two, then
+\begin{equation}\label{eq:cube}
+ \Rate(\T(p)\to\T(q))=\min_{t\in[1,2]^r}
+           \frac{\log p(t)}{\log q(t)}.
+\end{equation}
+In particular the threshold $\T(p)\adom\T(q)$ is equivalent to
+$p-q\ge0$ throughout the cube.
+\end{lemma}
+\begin{proof}
+This is Theorem 3.2 and the preceding lemma of \cite{cube}; we reproduce
+the argument (using their equivalent asymptotic comparison convention).
+Each $E_i$ lies between the unit and $\Delta(2)$ under restriction, so
+$f(E_i)\in[1,2]$. Given a cube vector $t$, place the hub at 0, anchor at 1,
+and leaf $i$ at $\log_2 t_i$. For distinct interior coordinates the sites
+are distinct and their width is one. Thus the Euclidean spectral point has
+the prescribed values. Such choices are dense; the spectrum is compact
+in its coordinate topology (each coordinate is in $[0,\rank_{\rm tensor}]$
+and the defining constraints are closed). Hence the projected cube is
+closed and the endpoints and coincident values follow by limits.
+
+Since $f(\T(p))=p(t)$ and $f(\T(q))=q(t)$, every spectral point bounds the
+rate from above by the corresponding ratio, and spectral comparison gives
+the threshold equivalence for $\adom$. To see the lower bound for the
+unassisted rate, choose positive integers $a,b$ such that $b/a$ is strictly
+below the minimum. Spectral comparison supplies $h_N$ with
+$\log h_N=o(N)$ and
+\[
+ \Delta(h_N)\otimes\T(p)^{\otimes aN}\dom\T(q)^{\otimes bN}.
+\]
+As $\T(p)\dom\Delta(2)$, use $c_N=\lceil\log_2 h_N\rceil=o(N)$ extra copies
+of $\T(p)$ to supply the overhead. This yields rates approaching $b/a$.
+The minimum is positive by compactness and $p,q\ge2$; taking rational
+$b/a$ up to it proves the equality.
+\end{proof}
+
+\paragraph{Input representation and membership.}
+A canonical star-block tensor is specified by its list of branches $a$,
+with binary wires within each branch (one may equivalently give the
+explicit sparse tensor with its hub/leaf/anchor labels and branch offsets).
+We use the representation in which the actual nonzeros can be listed in
+polynomial time in the output size; all hardness outputs below have this
+property, even when $k$ grows. On canonical explicit arrays one can recover
+the polynomial by partitioning the listed support by its anchor index;
+within each branch, the number of different indices at each leaf is
+$2^{a_i}$. Thus the exponent vector is recovered in polynomial time.
+The canonical format can also be validated by comparing the support with
+the labeled star-block construction; one can abort if the predicted
+number of entries exceeds the supplied list length. At least two constant
+branches are part of the input class. For valid inputs, the complement of
+the rate-one threshold is precisely the existential real sentence
+\[
+ \exists t_1,\ldots,t_r:\quad 1\le t_i\le2\ (1\le i\le r),\quad p(t)<q(t).
+\]
+Its length is polynomial in the sparse input description (powers can also
+be expressed using arithmetic gates and auxiliary real variables). Thus
+membership in $\coETR$ follows for the full canonical comparison problem.
+If an ordinary language instead of a promise is desired, reject malformed
+canonical inputs, which are polynomial-time recognizable under the stated
+encoding. No restriction to a finite field of characteristic zero is used.
+
+\section{A quartic strict-sign reduction with small coefficients}
+\label{sec:quartic}
+The crucial obstacle is that nonexistence of an exact real zero need not
+imply an inverse-polynomial lower bound on the sum of squared residuals.
+A fixed numerical tolerance would not give a sound reduction. The
+following construction encodes a doubly exponentially small tolerance with
+only linearly many low-degree integer terms.
+
+We use the standard $\ETR$-complete bounded ETR-INV problem \cite{etr}:
+variables $x_1,\ldots,x_n$ lie in $[1/2,2]$, with $m$ equations of the types
+$x_i=1$, $x_i+x_j=x_h$, and $x_ix_j=1$. We may pad to $n\ge2$ with an
+unused variable. Put $x_i=(1+3u_i)/2$, where $0\le u_i\le1$.
+The integer residuals for these equations are respectively
+\begin{equation}\label{eq:residuals}
+ 3u_i-1,\qquad 1+3u_i+3u_j-3u_h,\qquad
+ (1+3u_i)(1+3u_j)-4.
+\end{equation}
+Let $Q(u)$ be the sum of their squares. It is nonnegative everywhere,
+vanishes on the cube exactly at solutions, and has degree at most four.
+For a polynomial $A$, write $\|A\|_1$ for the sum of absolute values of
+its integer coefficients. Since the residuals have coefficient masses at
+most 4, 10 and 20, we have $\|Q\|_1\le400m$. Repeated variable indices
+cause no issue with these upper bounds.
+
+\begin{lemma}[Effective gap on the cube]\label{lem:gap}
+Put $H=\max(400m,6n,1)$, $h=\lceil\log_2 H\rceil$, and
+$\ell=5n+h+10$. If the ETR-INV instance is infeasible, then
+\[
+ Q(u)\ge 2^{-2^\ell}\qquad (u\in[0,1]^n).
+\]
+\end{lemma}
+\begin{proof}
+By compactness the minimum is positive. Apply Jeronimo--Perrucci--Tsigaridas
+\cite[Theorem 1]{jpt} to the connected compact cube defined by the $2n$
+linear inequalities $u_i\ge0$, $1-u_i\ge0$, and the integer polynomial $Q$.
+With degree bound $d=4$ and coefficient bound $\max(400m,1)$, their
+$\widetilde H$ can be taken as $H$. Their lower bound, weakened by replacing
+$2^{4-n/2}$ by 16, gives
+\[
+ \min Q\ \ge (16H\,4^n)^{-n8^n}
+ \ \ge 2^{-n8^n(4+h+2n)}.
+\]
+For $n\ge2$, $h\ge1$, we have $n\le2^n$ and
+$4+h+2n\le2^{n+h+3}$. The exponent on the right is at most
+$2^{5n+h+3}<2^\ell$, as claimed. The huge gap number is used only in the
+proof, never written into the output coefficients.
+\end{proof}
+
+Introduce $\ell+1$ new cube variables $z_0,\ldots,z_\ell$. Define the
+contractive chain penalty
+\begin{equation}\label{eq:chain}
+ C_\ell(z)=(2z_0-1)^2+\sum_{j=0}^{\ell-1}(4z_{j+1}-z_j^2)^2,
+ \qquad A(u,z)=16\bigl(Q(u)+C_\ell(z)\bigr)-z_\ell^2.
+\end{equation}
+The exact chain starts at $\delta_0=1/2$ and iterates
+$\delta_{j+1}=\delta_j^2/4$. Explicitly,
+\begin{equation}\label{eq:delta}
+ \delta_j=2^{-(3\cdot2^j-2)}.
+\end{equation}
+
+\begin{lemma}[A stable tolerance generator]\label{lem:chain}
+For any $Q\ge0$ on its domain, and $z_j\in[0,1]$, if $A(u,z)<0$, then
+\[
+ 0<z_\ell<2\delta_\ell,\qquad Q(u)<\delta_\ell^2/4.
+\]
+Conversely if $Q(u)=0$, the exact chain gives $A(u,\delta)=-\delta_\ell^2<0$.
+\end{lemma}
+\begin{proof}
+Let $s=z_\ell$. Negativity implies $s>0$,
+$|2z_0-1|<s/4$, and $|4z_{j+1}-z_j^2|<s/4$ for all $j$.
+Thus $|z_0-\delta_0|<s/8$. The map $v\mapsto v^2/4$ is $1/2$-Lipschitz
+on $[0,1]$. Inductively, if $|z_j-\delta_j|<s/8$, then
+\[
+ |z_{j+1}-\delta_{j+1}|
+ \le |z_{j+1}-z_j^2/4|+\tfrac12|z_j-\delta_j|
+ < s/16+s/16=s/8.
+\]
+Consequently $|s-\delta_\ell|<s/8$, so $s<(8/7)\delta_\ell<2\delta_\ell$.
+The inequality $16Q(u)<s^2$ now proves the bound on $Q$. At the exact chain
+all chain residuals vanish, proving the converse.
+\end{proof}
+
+\begin{theorem}[Quartic negativity with linear coefficient mass]\label{thm:quartic}
+From an ETR-INV instance one can compute an integer polynomial $P$ on a
+cube $[1,2]^{n+\ell+1}$ such that
+\[
+ \text{the instance is feasible}\quad\Longleftrightarrow\quad
+ \exists t\in[1,2]^{n+\ell+1}\ P(t)<0.
+\]
+It has degree at most four, $O(n+m+1)$ coefficient mass, and polynomial
+construction time. Therefore deciding nonnegativity on this cube is
+$\coETR$-complete even with this coefficient bound.
+\end{theorem}
+\begin{proof}
+Use $P(t)=A(t_1-1,\ldots,t_n-1,t_{n+1}-1,\ldots,t_{n+\ell+1}-1)$.
+Feasibility yields a strict negative value by Lemma~\ref{lem:chain}.
+If infeasible, negativity would give
+$Q<\delta_\ell^2/4<2^{-2^\ell}$, contradicting Lemma~\ref{lem:gap}.
+For the size bound, $\|C_\ell\|_1\le9+25\ell$ and
+$\|A\|_1\le16(400m+9+25\ell)+1$. Substitution $v=t-1$ multiplies the
+coefficient mass by at most $2^4=16$ since the degree is at most four.
+Also $\ell=O(n+\log(m+2))$. Each original residual has a constant number
+of terms; expansion and coefficient collection have polynomial cost. The
+complement is visibly an existential real formula, proving completeness.
+\end{proof}
+
+For $P=P^+-P^-$, the positive and negative parts refer to integer
+coefficients after collecting like monomials. Apply Lemma~\ref{lem:cube}
+to $p=2+P^+$, $q=2+P^-$. Their tensor threshold is equivalent to
+infeasibility. There are $O(n+m+1)$ branches and at most 16 nonzeros per
+branch. This proves the unmasked quartic hardness and membership claimed
+in Theorem~\ref{thm:main}. It is a strict sign reduction, not a reduction to
+nonpositivity with possible isolated zero witnesses.
+
+\section{Permutation-invisibility under grouping}\label{sec:mask}
+The key extra observation is that the full grouped pattern is controlled
+by a polynomial substitution that keeps track of \emph{internal} as well
+as crossing wires. Specializing internal wires to 1 is insufficient to
+obtain equality up to permutations.
+
+Let $\mathcal B=\{B_1,\ldots,B_b\}$ be a partition of the original parties,
+including hub and anchor. For a branch exponent vector $a$ define
+\[
+ c_j(a)=\sum_{i:\ \text{leaf }i\in B_j}a_i,\qquad
+ c(a)=(c_1(a),\ldots,c_b(a)).
+\]
+The group containing the hub is denoted by $B_{j_0}$. Define the polynomial
+substitution
+\begin{equation}\label{eq:substitution}
+ \pi_{\mathcal B}:\Z[t_1,\ldots,t_r]\longrightarrow
+ \Z[y_1,\ldots,y_b],\qquad t_i\longmapsto y_j\quad(i\in B_j).
+\end{equation}
+Here $y_{j_0}$ is a genuine variable, not the number 1. The coefficient of
+$y^c$ in $\pi_{\mathcal B}p$ counts branches of profile $c$.
+
+\begin{lemma}[Grouped permutation criterion]\label{lem:perm}
+Suppose $p,q$ are nonzero nonnegative integer polynomials and
+$\pi_{\mathcal B}p=\pi_{\mathcal B}q$. If the ungrouped tensor formats agree,
+then the grouped arrays $\T(p)_{\mathcal B},\T(q)_{\mathcal B}$ are related
+by local basis permutations. If the substitution equality holds for every
+bipartition, the ungrouped formats necessarily agree.
+\end{lemma}
+\begin{proof}
+Match the branches bijectively by their profiles $c$. In a branch, there
+are $c_{j_0}$ internal wires with both endpoints in the hub group, and
+$c_j$ wires between the hub group and group $j$ for $j\ne j_0$. Reordering
+the binary basis factors in each grouped space puts the branch in a
+canonical form determined by $c$ alone: internal wires give copies of
+$e_0\otimes e_0+e_1\otimes e_1$ viewed as a single local vector in dimension
+four, whereas each cross-group wire is a binary identity between the two
+groups. More explicitly, the hub group has branch dimension
+$2^{|c|+c_{j_0}}$ and each non-hub group $j$ has branch dimension $2^{c_j}$.
+The anchor contributes a one-dimensional factor. Permutations of the
+binary factors are literal permutations of product basis coordinates.
+
+There is a subtlety about grouping a direct sum. For each group $B_j$,
+the original grouped ambient space is the tensor product of the original
+local direct sums. Only coordinates in which every party of that group
+uses the same branch label occur in the tensor support. The span of those
+basis vectors is the direct sum, over branches, of the grouped branch
+spaces. The branch matching just constructed gives a permutation between
+these designated basis subsets, including any unused coordinates inside
+an individual branch. Under equal ungrouped formats, the two grouped
+ambient dimensions agree. Thus the complements of the designated subsets
+have equal cardinalities, and we can extend each permutation arbitrarily
+to a bijection on its entire ambient coordinate basis. The resulting
+product of permutations carries one grouped tensor to the other exactly.
+
+To establish the last assertion without circularity, apply substitution
+equality to the bipartition with a fixed party as a singleton. The matched
+branch dimensions on the singleton are identical; their sum is precisely
+its original local dimension. Repeating this for every party proves format
+equality. No appeal to a field-dependent normal form is needed.
+\end{proof}
+
+\begin{theorem}[Squared Vandermonde mask]\label{thm:mask}
+Let $P$ be any integer polynomial in $r_0$ variables. For $k\ge2$ adjoin
+$k+1$ fresh leaf variables $v_0,\ldots,v_k$, and define
+\begin{equation}\label{eq:mask}
+ V_k(v)=\prod_{0\le i<j\le k}(v_i-v_j)^2,\qquad H_P(t,v)=V_k(v)P(t).
+\end{equation}
+Put $p=2+H_P^+$, $q=2+H_P^-$. Then:
+\begin{enumerate}[label=(\alph*),nosep]
+\item $\Rate(\T(p)\to\T(q))=1$ if and only if $P\ge0$ on its cube.
+\item For every grouping into at most $k$ blocks, the grouped tensors are
+related by local basis permutations, in identical ambient dimensions.
+\item If $P$ has degree at most $d$ and coefficient mass $M$, each branch
+has at most $d+k(k+1)$ binary wires; each tensor has at most
+$2+M2^{k(k+1)}$ branches and at most
+$2+M2^{d+2k(k+1)}$ nonzero entries. Its local dimensions are bounded by
+the same latter number.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The mask is everywhere nonnegative on the cube and strictly positive
+whenever the fresh coordinates are distinct. Because they are independent
+of $t$, $H_P$ is negative somewhere exactly when $P$ is negative somewhere.
+For any grouping with at most $k$ groups, at least two of the $k+1$ fresh
+leaves belong to the same group. Their variables are identified by
+\eqref{eq:substitution}, so $\pi_{\mathcal B}V_k=0$ and
+$\pi_{\mathcal B}p=\pi_{\mathcal B}q$ as formal polynomials. This includes
+all bipartitions, so Lemma~\ref{lem:perm} proves the format and permutation
+claims. Each nontrivial cut-rank spectral point gives the same value on
+both tensors, and this value is at least two due to the two scalar branches.
+Hence the rate is at most one. The cube formula gives a strict obstruction
+if $P$ is negative somewhere and rate at least one otherwise, proving (a).
+
+Finally $V_k$ has degree $D=k(k+1)$ and coefficient mass at most
+$4^{\binom{k+1}{2}}=2^D$, by submultiplicativity of the coefficient mass.
+Therefore $\|H_P\|_1\le M2^D$ and the degree is at most $d+D$. Summing the
+number of nonzero entries of each branch gives (c). These bounds also
+control all local dimensions since every local basis coordinate occurs
+in a nonzero tensor entry.
+\end{proof}
+
+\paragraph{Completion of the classification.}
+Apply Theorem~\ref{thm:mask} to Theorem~\ref{thm:quartic}, with $d=4$ and
+$M=O(n+m+1)$. For fixed $k$ all degree, mass multipliers and entries per
+branch are constant. This proves the promised hardness in
+Theorem~\ref{thm:main}; membership follows from Lemma~\ref{lem:cube} on the
+whole canonical threshold class. In particular equality to one on the
+masked promise is the same threshold. It can also be decided without the
+promise using two real quantifier tests: the minimum log-ratio is one
+exactly when $p\ge q$ everywhere and $p=q$ somewhere. We only claim the
+$\coETR$ classification for the threshold, and for rate equality on the
+promise.
+
+For growing $k$, put $L=n+m+16$ and
+$k=\lfloor\sqrt{\log_2 L}\rfloor\ge2$. Then
+$D=k(k+1)\le2\log_2 L$. In particular the mask and its product can be
+expanded explicitly with polynomially many integer terms, even if
+multiplicities are expanded into separate branches. By (c) there are
+$O(L^5)$ nonzero entries per tensor; their $O(L)$ coordinates each have
+$O(\log L)$ bits, so a full sparse encoding has $O(L^6\log L)$ bits.
+Intermediate multiplication of the mask factors uses polynomial-sized
+lists by the same coefficient-mass bound (each prefix has mass at most
+$2^D$), with elementary integer arithmetic of polynomial bit size.
+Thus construction time and output size are polynomial. In terms of the
+output bit length $B_{\rm out}$, the constructed indistinguishability
+threshold is also $\Omega(\sqrt{\log B_{\rm out}})$ (with absolute constants
+and for large instances). This is a lower guarantee, not a claim of an
+optimal growing threshold.
+
+\paragraph{A smaller mask for rank-only invisibility.}
+If only equal bipartition ranks are required, use a single fresh leaf
+variable $v$ and the factor $(v-1)(2-v)$ instead of $V_k$. Every cut evaluates
+each wire at 1 or 2, so the ranks agree, and conciseness gives format
+equality. The factor is nonnegative on the cube and positive in its
+interior; the same sign and rate arguments apply. This proves
+$\coETR$-hardness with at most six wires per summand and linear
+sparse size, matching the degree bound of the earlier coNP-hard construction
+\cite{cube}. Unlike the squared Vandermonde mask, this smaller mask need
+not preserve the singular-value multiset or the grouped coordinate pattern.
+
+\section{Doubly exponential rate precision and rational witnesses}
+\label{sec:precision}
+Take $Q=0$ in \eqref{eq:chain} and an arbitrary chain length $\ell\ge1$,
+without an ETR-INV instance. Let $P_\ell$ be the shifted chain polynomial
+$16C_\ell-z_\ell^2$ on the spectral cube, and use the mask $V_2$ in
+\eqref{eq:mask}. Write $H_\ell=V_2P_\ell$, $p_\ell=2+H_\ell^+$,
+$q_\ell=2+H_\ell^-$, and $S_\ell=\T(p_\ell)$, $T_\ell=\T(q_\ell)$.
+There are $\ell+1+3+2=\ell+6$ original parties, and the degree is at most
+ten. The number of branches and nonzeros is $O(\ell+1)$ by the preceding
+size bounds. All bipartitions are permutation-equivalent.
+
+\begin{proof}[Proof of Theorem~\ref{thm:precision-intro}]
+On the spectral cube $0\le V_2\le1$ because every pairwise difference has
+absolute value at most one. At the exact chain and at fresh values
+$(1,3/2,2)$, $V_2=1/16$ and $H_\ell=-\delta_\ell^2/16$.
+Thus the rate $\rho_\ell=\Rate(S_\ell\to T_\ell)$ is strictly below one.
+Conversely, whenever $H_\ell<0$, we have $P_\ell<0$, so Lemma~\ref{lem:chain}
+gives $0<z_\ell<2\delta_\ell$. In this region
+\[
+ 0<q_\ell-p_\ell=-H_\ell\le z_\ell^2<4\delta_\ell^2.
+\]
+At every point with $p_\ell<q_\ell$,
+\[
+ 1-\frac{\log p_\ell}{\log q_\ell}
+ =\frac{\log(1+(q_\ell-p_\ell)/p_\ell)}{\log q_\ell}
+ \le \frac{q_\ell-p_\ell}{2\log 2}
+ <3\delta_\ell^2.
+\]
+Here and in what follows logarithms of positive real numbers in inequalities
+are natural logarithms. Let $B_\ell=2+2^{10}\|H_\ell\|_1=O(\ell+1)$; both
+polynomials are bounded by $B_\ell$ on the cube. At the exact-chain
+witness, $q_\ell-p_\ell=\delta_\ell^2/16$. Using
+$\log(1+w)\ge w/(1+w)$ for $w\ge0$ gives
+\begin{equation}\label{eq:precision}
+ \frac{\delta_\ell^2}{16 B_\ell\log B_\ell}
+ \le 1-\rho_\ell \le 3\delta_\ell^2.
+\end{equation}
+Inserting \eqref{eq:delta} proves the double exponential statement.
+
+If a rational star-coordinate vector is a strict obstruction, its last
+chain coordinate is $t_\ell=1+z_\ell$, and necessarily
+$0<z_\ell<2\delta_\ell$. A positive rational with denominator $b$ in lowest
+terms is at least $1/b$. Subtraction of one preserves that denominator.
+It follows that $b>1/(2\delta_\ell)=2^{3\cdot2^\ell-3}$, so its binary
+length is at least $3\cdot2^\ell-2$. Rational witnesses do exist (for
+example the exact chain and the three specified fresh coordinates), but
+none can be written as a full ordinary rational vector of polynomial bit
+length in the sparse input length, which is $O(\ell^2\log(\ell+2))$.
+This does not exclude compressed rational descriptions, algebraic-number
+witnesses, or unrelated certificates of polynomial length.
+\end{proof}
+
+The precision obstruction explains why a reduction based on a numerical
+tolerance of inverse-polynomial scale would lose information. It does not
+imply $\ETR\ne\mathsf{NP}$, or a general running-time lower bound for exact
+symbolic comparison. The prior paper's inverse-polynomial gap for its
+Boolean reduction remains valid and is a different guarantee.
+
+\section{Dependencies, novelty, and reproducibility}
+\begin{center}
+\begin{tabular}{p{0.31\linewidth}p{0.61\linewidth}}
+\toprule
+Imported or established fact & Role in this note\\
+\midrule
+Euclidean prices \cite{euclid,web} & Realizes all independent star-wire
+spectral coordinates in the cube, over every field.\\
+Strassen comparison / prior cube theorem \cite{cube,strassen} & Converts
+pointwise spectral inequalities into asymptotic conversion; gives the
+exact rate formula.\\
+Bounded ETR-INV \cite{etr} & Complete real-algebraic source problem.\\
+Effective minimum bound \cite{jpt} & Gives a sound extremely small gap
+for infeasible bounded systems.\\
+\midrule
+Contractive chain (new derivation) & Represents the strict sign test with
+constant-size coefficients per constraint and degree four.\\
+Grouped substitution and Vandermonde (new derivation) & Preserves grouped
+coordinate patterns for up to $k$ groups and polynomial sparse size.\\
+Precision family (new derivation) & Explicit quantitative separation of
+strict asymptotic order from finite-precision rational witnesses.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The GitHub repository was inspected using the top-level theorem index,
+\texttt{RESULTS.md}, the \texttt{web} catalog and its OpenAI family 379.1,
+and the full source of \cite{cube}. The inspected branch was reported at
+commit \texttt{fdcc22f0be577dd61bc98bca8ee1ac8bb2d31e55}; the two
+central file blob IDs are recorded in \texttt{SOURCES.md}. The predecessor
+states coNP-hardness and real-algebraic membership for star sums, and
+explicitly does not claim $\coETR$-hardness. Its all-proper-grouping result
+uses a succinct tensor-circuit representation. Our result closes the
+completeness question in the explicit sparse star class and gives
+permutation-equivalence for bounded and growing grouping counts, rather than
+claiming polynomial sparse invariance under \emph{all} proper groupings.
+Related masking constructions in the catalog \cite{coarse} motivate the
+substitution method, but have different invisibility and encoding goals.
+
+The proof is conditional on the accepted recent spectral input, as
+requested. The remaining arguments are elementary apart from the two
+classical real-algebraic results explicitly cited. Novelty is relative to
+the inspected repository and targeted literature; historical priority and
+independent peer review are not established. We have not formally checked
+the proof in Lean or Rocq. The accompanying exact-arithmetic script checks
+polynomial expansions, chain identities and finite examples, and grouping
+profiles as well as grouped support permutations. These checks are not a
+replacement for the universally quantified proofs above. The code and
+source files can be used independently of the compiled PDF.
+
+\begin{thebibliography}{9}
+\bibitem{cube} ProveIt, \emph{Hard asymptotic tensor conversion: An exact
+cube formula, sparse coNP-hardness, and identical data across every
+bipartition}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/fdcc22f0be577dd61bc98bca8ee1ac8bb2d31e55/docs/theorems/packages/theoretical-computer-science/asymptotic_complexity_research_2026-12-02_3/papers/tensor_order_complexity.tex}{LaTeX source}, especially Theorem~\texttt{thm:cube-rate},
+Corollary~\texttt{cor:real} and the final open questions.
+\bibitem{euclid} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum
+of tensors}, 24 November 2026. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex#L39-L58}{Main theorem}, pinned source commit \texttt{3344da59991e}.
+\bibitem{web} ProveIt, web catalog, \emph{379.1 --- Euclidean geometry in the
+asymptotic spectrum of tensors}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/fdcc22f0be577dd61bc98bca8ee1ac8bb2d31e55/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md}{Pinned catalog statement}.
+\bibitem{strassen} V. Strassen, \emph{The asymptotic spectrum of tensors},
+J. Reine Angew. Math. 384 (1988), 102--152.
+\bibitem{etr} M. Abrahamsen, A. Adamaszek and T. Miltzow,
+\emph{The Art Gallery Problem is $\exists\mathbb R$-complete},
+J. ACM 69(1) (2022), Article 4.
+\href{https://doi.org/10.1145/3486220}{doi:10.1145/3486220}.
+The bounded ETR-INV problem is introduced and proved complete therein.
+\bibitem{jpt} G. Jeronimo, D. Perrucci and E. Tsigaridas,
+\emph{On the minimum of a polynomial function on a basic closed
+semialgebraic set and applications}, SIAM J. Optim. 23(1) (2013), 241--255.
+\href{https://doi.org/10.1137/110857751}{doi:10.1137/110857751}, Theorem 1.
+\href{https://mate.dm.uba.ar/~perrucci/On_the_minimum_pol_funct.pdf}{Author preprint}.
+\bibitem{coarse} ProveIt, \emph{Coarsening-invisible obstructions to
+asymptotic tensor conversion},
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/fdcc22f0be577dd61bc98bca8ee1ac8bb2d31e55/docs/theorems/packages/theoretical-computer-science/coarsening_spectrum_research/paper.tex}{LaTeX source}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,366 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{xcolor,hyperref,enumitem,fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,pdftitle={Sharp complexity of linear sketches of matrix products}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Matrix-product sketches}\fancyhead[R]{\small Research note, December 2026}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\K}{\mathbb K}
+\newcommand{\R}{\operatorname{R}}
+\newcommand{\ar}{\widetilde{\operatorname{R}}}
+\newcommand{\br}{\underline{\operatorname{R}}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\MM}{\mathsf M}
+\newcommand{\cost}{\operatorname{cost}}
+\title{Sharp complexity of linear sketches of matrix products\\[3pt]\large A shape-sensitive compression theorem and rigidity of optimal measurement spaces}
+\author{Research note for the ProveIt theorem collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given two $n\times n$ matrices, suppose only $r$ independent linear measurements of their product are required, with the measurement space allowed to be completely arbitrary. Assuming the exact rectangular matrix multiplication exponent recorded in the ProveIt web catalog, we prove that the asymptotic rank of the resulting bilinear tensor, and hence its geometric border rank and ordinary rank, is at least
+\[
+ n\sqrt r\exp\left(\frac{(\ln r)^2}{16\ln n}\right).
+\]
+For $r=k^2$, equality in asymptotic rank occurs precisely when the measurement space is the tensor product of two $k$-dimensional subspaces of the row and column dual spaces. The optimal arithmetic exponent for $r=n^{2\beta+o(1)}$ measurements is therefore $1+\beta+\beta^2/4$. The proof first degenerates an arbitrary measurement space to a coordinate support, then uses biregular type classes, independent hashing, and a logarithmic cover to recover full rectangular products. This yields a stronger entropy-dependent rank bound for coordinate patterns and an almost exact finite-size optimization for rectangular matrices. All new structural reductions are independent of the numerical exponent premise; the numerical formulas are conditional on that premise.
+\end{abstract}
+
+\section{Results and the precise imported input}
+Let $a,b,c$ be positive integers, and $F$ any field. We study the bilinear map
+\begin{equation}\label{eq:map}
+(A,B)\longmapsto L(AB),\qquad A\in\Mat_{a,b}(F),\quad B\in\Mat_{b,c}(F),
+\end{equation}
+where $L:\Mat_{a,c}(F)\to F^r$ is a surjective linear map. The word ``sketch'' here means an exact linear measurement, not a randomized approximation. Let $W=\operatorname{im} L^*$ in the dual of the output matrix space. Write $U=(F^a)^*$, $V=(F^c)^*$, so this dual is $U\otimes V$. The tensor $T_W$ of \eqref{eq:map} is defined up to change of output basis by $W$. We do not charge for choosing the fixed measurement space; the arithmetic model is nonuniform scalar computation over $F$ with formal identities, even over finite fields.
+
+For a tensor $T$, let $\R_F(T)$ denote its ordinary tensor rank, and let
+\[
+\ar_F(T)=\lim_{h\to\infty}\R_F(T^{\otimes h})^{1/h},
+\]
+where corresponding tensor factors are grouped. The limit exists by submultiplicativity. We use geometric border rank $\br(T)$ over an algebraic closure $\overline F$. Standard interpolation (the border-rank/asymptotic-rank inequality of Bini) gives
+\begin{equation}\label{eq:bini}
+\R_F(T)\ge\br(T)\ge\ar_{\overline F}(T),\qquad
+\R_F(T)\ge\ar_F(T)\ge\ar_{\overline F}(T).
+\end{equation}
+These inequalities do not assert that border rank over $\overline F$ is at least asymptotic rank over $F$; that stronger statement is not needed. For the middle inequality, a border-rank-$q$ tensor over an algebraically closed field admits a Laurent-series rank-$q$ approximation with finite error order (equivalently a polynomial approximate decomposition after clearing poles). Taking $h$th powers and extracting the leading coefficient by interpolation gives rank at most $\operatorname{poly}(h)q^h$; see \cite{Bini,BCS}.
+
+The full matrix multiplication tensor $\MM(a,b,c)$ has the form
+\begin{equation}\label{eq:mm}
+\MM(a,b,c)=\sum_{i=1}^a\sum_{j=1}^b\sum_{k=1}^c
+ e_{ij}\otimes f_{jk}\otimes g_{ik}.
+\end{equation}
+All three dimension parameters may be permuted, up to permuting tensor legs and basis indices. We isolate exactly the recent result used here.
+
+\paragraph{Input R (accepted catalog theorem).}
+Over every field, for positive integers $a,b,c$,
+\begin{equation}\label{eq:input}
+\ln\ar_F(\MM(a,b,c))=\Omega(\ln a,\ln b,\ln c),
+\end{equation}
+where for $x\ge y\ge z\ge0$ the symmetric function $\Omega$ is
+\begin{equation}\label{eq:omega}
+\Omega(x,y,z)=x+y+\frac{\bigl(\max\{0,(x+y)z-xy\}\bigr)^2}{4xyz},
+\end{equation}
+with the correction defined to be zero when $xyz=0$. The associated exact division-free arithmetic exponent for matrix dimensions $N^x,N^y,N^z$ is the same $\Omega(x,y,z)$, meaning an upper bound $O_{F,x,y,z,\epsilon}(N^{\Omega+\epsilon})$ for every $\epsilon>0$ (ceilings or floors have no effect on exponents). The ProveIt package \cite{asum} states \eqref{eq:input} as Input R and proves the equivalence of the asymptotic-rank and formal-circuit formulations. Its provenance is the OpenAI comparator statement \texttt{rectangular\_exponent} and the linked scope note and proof development, indexed in families 107 and 379 of the web catalog \cite{catalog107,catalog379,exactlean}. The printed 379.6 square theorem alone is not enough for our exact curve. We take the stronger rectangular statement as a hypothesis, as requested; no new verification of the upstream claims is asserted.
+
+The formula is continuous on the closed positive orthant. For example, the correction is bounded by $z$ in the active region, since there $0<(x+y)z-xy\le yz$ for $z\le y\le x$ (use $xz-xy\le0$); the denominator then gives a bound at most $yz/(4x)\le z/4$ for positive $x$. It is homogeneous of degree one. It is also convex and subadditive: for integer dimension triples tensor products multiply dimensions, and asymptotic rank is submultiplicative. Apply this to $\lfloor e^{h x_i}\rfloor$ and $\lfloor e^{h y_i}\rfloor$ (with zeros yielding dimension one), divide logarithms by $h$, and take limits using continuity. Homogeneity then gives convexity. It is coordinatewise nondecreasing by padding/restriction, by the same density argument, and $\Omega(t,0,0)=t$. Consequently increasing one or more arguments by a nonnegative vector $d$ increases $\Omega$ by at most $\sum_i d_i$.
+
+\begin{theorem}[Rectangular sketch law]\label{thm:rectangle}
+Assume Input R. Put $s=\ln r$, $B_0=\ln b$, and
+\begin{equation}\label{eq:balance}
+ x_* = \operatorname{clamp}\left(\frac{s}{2},\ \max(0,s-\ln c),\ \min(s,\ln a)\right),\qquad z_*=s-x_*.
+\end{equation}
+Here $\operatorname{clamp}(v,\ell,u)=\min(u,\max(\ell,v))$. Every $r$-dimensional measurement space satisfies
+\begin{equation}\label{eq:rect}
+\ar_F(T_W),\ \br(T_W),\ \R_F(T_W)\ \ge\ \exp\Omega(x_*,B_0,z_*).
+\end{equation}
+Writing $m_F(a,b,c;r)$ for the minimum asymptotic rank among such spaces, one has
+\begin{equation}\label{eq:sandwich}
+\exp\Omega(x_*,B_0,z_*)\le m_F(a,b,c;r)
+\le \exp\Omega(\ln p,B_0,\ln q),
+\end{equation}
+where $p=\lceil e^{x_*}\rceil\le a$ and $q=\lceil e^{z_*}\rceil\le c$. The upper bound differs from the lower by a factor at most $pq/r\le4$. In particular, if $e^{x_*}$ and $e^{z_*}$ are integers, the lower bound is attained by a $p\times q$ block.
+\end{theorem}
+
+\begin{theorem}[Square law and rigidity]\label{thm:square}
+For $a=b=c=n\ge2$, under Input R,
+\begin{equation}\label{eq:square}
+\boxed{\ar_F(T_W),\ \br(T_W),\ \R_F(T_W)\ \ge\ 
+ n\sqrt r\exp\left(\frac{(\ln r)^2}{16\ln n}\right).}
+\end{equation}
+Equality in the asymptotic-rank inequality holds if and only if $r=k^2$ for some integer $1\le k\le n$ and
+\begin{equation}\label{eq:rigid}
+ W=U_0\otimes V_0,\qquad U_0\subseteq U,\ V_0\subseteq V,\quad
+ \dim U_0=\dim V_0=k.
+\end{equation}
+Thus every optimal measurement space at square $r$ is equivalent, by independent invertible changes of row and column coordinates, to the coordinate space of a $k\times k$ block. At nonsquare $r$ the lower bound is strict for every $W$, and the minimum is at most the lower bound times $(1+1/\sqrt r)^2$.
+\end{theorem}
+
+\begin{corollary}[Sharp arithmetic complexity]\label{cor:circuit}
+For any fixed $L$ as above, a formal arithmetic circuit with rational gates for \eqref{eq:map} must use at least
+\[
+ \frac12\exp\Omega(x_*,B_0,z_*)
+\]
+nonscalar multiplication or division gates. In the square setting, suppose $1\le r(n)\le n^2$ and $\ln r(n)/\ln n\to2\beta$ for some $\beta\in[0,1]$. The optimal exponent over all measurement maps is
+\begin{equation}\label{eq:exp}
+ E(\beta)=1+\beta+\frac{\beta^2}{4}.
+\end{equation}
+The same exponent is a lower bound on the gate count of any bounded-arity $C^2$ scalar computation tree that computes an arbitrary such sketch on a nonempty open set of real inputs. The exponent upper bound is for ordinary exact arithmetic, with arbitrary fixed positive exponent slack; we do not claim an endpoint big-$O$ bound or a uniform bit-complexity result.
+\end{corollary}
+
+For example, $r=n$ independent measurements require $n^{25/16-o(1)}$ arithmetic operations, not merely the minimum flattening scale $n^{3/2}$. This is a lower bound even if the measurements are specially designed for cheap exact computation. A single measurement can have much greater cost than the lower bound: $\operatorname{tr}(AB)$ is a bilinear form of rank $n^2$, whereas one selected product entry has rank $n$.
+
+\section{From arbitrary linear spaces to coordinate patterns}
+Use bases of $U$ and $V$, and regard $W$ as a space of coefficient matrices of linear forms on the product. If $w_1,\ldots,w_r$ is any basis, the sketch tensor is
+\begin{equation}\label{eq:tensorw}
+ T_W=\sum_{i,j,k,h} (w_h)_{ik}\,e_{ij}\otimes f_{jk}\otimes g_h.
+\end{equation}
+For a set $D\subseteq[a]\times[c]$ of output positions define
+\[
+ T_D=\sum_{(i,k)\in D}\sum_{j=1}^b e_{ij}\otimes f_{jk}\otimes g_{ik}.
+\]
+Unused coordinates do not matter for rank. Independent changes of row and column bases of $W$ correspond to invertible changes of the first two legs of \eqref{eq:tensorw}. A change of the chosen basis of $W$ acts invertibly on the third leg.
+
+\begin{lemma}[Torus pivot degeneration]\label{lem:pivot}
+Over an infinite field, for every choice of row and column bases and every ordering of positions by distinct additive integer weights $d_{ik}=u_i+v_k$, there is an $r$-element pivot set $D$ for which $T_D$ is a polynomial degeneration of $T_W$. In particular
+\[
+ \ar(T_W)\ge\ar(T_D).
+\]
+The same conclusion over an algebraic closure applies to arbitrary fields. Both row-major and column-major orders are admissible.
+\end{lemma}
+\begin{proof}
+Row-reduce a basis of $W$ with positions ordered by increasing $d_{ik}$. Let $(i_h,k_h)$ be the distinct leading position of row $h$, normalized to coefficient one. Every nonzero coefficient in that row is at weight at least $d_{i_h k_h}$, and equality occurs only at the pivot. Apply to the three legs the diagonal maps
+\[
+ e_{ij}\mapsto t^{u_i}e_{ij},\quad f_{jk}\mapsto t^{v_k}f_{jk},\quad
+ g_h\mapsto t^{-d_{i_h k_h}}g_h.
+\]
+For nonzero $t$ these are invertible. The resulting tensor has entries which are polynomials in $t$, since the exponent at a nonzero term is $d_{ik}-d_{i_h k_h}\ge0$. The constant coefficient is $T_D$ after identifying $g_h$ with $g_{i_h k_h}$. Row-major order uses $u_i=(i-1)c,v_k=k-1$; column-major uses $u_i=i-1,v_k=(k-1)a$.
+
+For completeness, if the polynomial degree is at most $d$, the $m$th tensor power has degree at most $md$. Interpolating its constant coefficient from $md+1$ distinct nonzero values yields
+\[
+ \R(T_D^{\otimes m})\le(md+1)\R(T_W^{\otimes m}).
+\]
+Take $m$th roots and limits. No assumption on the characteristic is required. If $F$ is finite, apply the argument over $\overline F$; scalar extension cannot increase exact or asymptotic rank.
+\end{proof}
+
+The degeneration is useful because it applies after \emph{any} changes of the two coordinate systems. That flexibility will force the equality classification, not merely the lower bound.
+
+\section{Recovering dense products from a sparse output pattern}
+Think of $D$ as a bipartite graph, with the row and column sets as its shores. The next construction is valid over every field and does not assume Input R.
+
+\begin{lemma}[Hashing a biregular pattern]\label{lem:hash}
+Let a nonempty finite simple bipartite graph have $A_0$ nonisolated rows, $C_0$ nonisolated columns, $N$ edges, and be biregular (each row has degree $N/A_0$, each column degree $N/C_0$). If integers $p,q\ge1$ satisfy $p\le A_0$, $q\le C_0$, $pq\le N$, there are maps of rows to $[p]$ and columns to $[q]$ with at least $pq/4$ distinct occupied output pairs. For any inner dimension $b'$, the tensor $T_D$ restricts to the coordinate-output tensor for this occupied set, with inner dimension still $b'$.
+\end{lemma}
+\begin{proof}
+Hash each row independently uniformly into $[p]$, and each column independently uniformly into $[q]$, independently of row hashes. Let $X_{uv}$ count edges hashed to bucket $(u,v)$ and $J=\sum_{uv}X_{uv}^2$. The $N$ identical-edge pairs contribute $N$ to $\mathbb EJ$. For ordered pairs of different edges, those sharing a row number at most $N^2/A_0$, and collide with probability $1/q$; those sharing a column number at most $N^2/C_0$ and collide with probability $1/p$. The remaining pairs number at most $N^2$ and collide with probability $1/(pq)$. Hence
+\[
+\mathbb E J\le N+\frac{N^2}{A_0q}+\frac{N^2}{C_0p}+\frac{N^2}{pq}
+\le \frac{4N^2}{pq}.
+\]
+Choose a hash with $J$ at most its expectation. If $K$ buckets are occupied, Cauchy--Schwarz gives $N^2\le KJ$, so $K\ge pq/4$.
+
+To realize the hash tensor, send $e_{ij}\mapsto e'_{f(i),j}$ and $f_{jk}\mapsto f'_{j,g(k)}$ on the first two legs (here $f,g$ are the two hashing maps). In each occupied bucket pick one representative edge; on the third leg send its basis vector to the new bucket vector and send all other edge vectors to zero. Each occupied coefficient is then exactly one, including in positive characteristic. The inner index is untouched.
+\end{proof}
+
+\begin{lemma}[Logarithmic covering]\label{lem:cover}
+If $D'\subseteq[p]\times[q]$ has size at least $pq/4$, then the full rectangular multiplication tensor $\MM(p,b',q)$ is an ordinary sum of at most
+\[
+ h_{p,q}=1+\left\lceil\frac{\ln(pq)}{\ln(4/3)}\right\rceil
+\]
+restrictions of $T_{D'}$. In particular $\R(\MM(p,b',q))\le h_{p,q}\R(T_{D'})$.
+\end{lemma}
+\begin{proof}
+Independently permute the rows and columns of $D'$ in each trial. A fixed cell is covered with probability $|D'|/(pq)\ge1/4$. With $h_{p,q}$ trials the union bound on the probability that some cell is uncovered is at most $pq(3/4)^{h_{p,q}}<1$. Fix a cover. Assign each cell to its first covering copy. In each copy restrict the third leg to its assigned output cells, and sum the resulting tensors. There are no duplicate contributions. Rank is subadditive under ordinary sum, giving the claim.
+\end{proof}
+
+\begin{theorem}[Shape-sensitive entropy compression]\label{thm:entropy}
+Let $D\subseteq[a]\times[c]$ be nonempty and let $P$ be any probability distribution on its edges, with row and column marginals $P_I,P_K$. Write $H$ for natural-log entropy. Let $x,z\ge0$ satisfy
+\begin{equation}\label{eq:entropy}
+ x\le H(P_I),\qquad z\le H(P_K),\qquad x+z\le H(P).
+\end{equation}
+For rational $P$, there are integers $p_m,q_m$ with $(\ln p_m)/m\to x$, $(\ln q_m)/m\to z$ along the positive multiples of a fixed denominator, such that
+\begin{equation}\label{eq:simulation}
+ \R_F(\MM(p_m,b^m,q_m))\le O(m+1)\R_F(T_D^{\otimes m}).
+\end{equation}
+For arbitrary $P$, under Input R one has
+\begin{equation}\label{eq:entlower}
+ \boxed{\ln\ar_F(T_D)\ge\Omega(x,\ln b,z).}
+\end{equation}
+The rank simulation is unconditional. The probability distribution and the target aspect ratio are freely choosable within \eqref{eq:entropy}.
+\end{theorem}
+\begin{proof}
+Suppose first that $P$ is rational, with $m$ a multiple of a common denominator. Regrouping $m$ powers of $T_D$ gives a tensor for output pattern $D^m$ on row strings and column strings, with inner dimension $b^m$. Keep only edges of joint type $P$: each $(i,k)$ occurs exactly $mP(i,k)$ times. Their number $N_m$ is the multinomial coefficient of the joint type. All row strings of marginal type $P_I$ occur, since coordinate permutations act transitively on that type and preserve the joint type. Likewise all column strings of type $P_K$ occur. Transitivity on each shore also proves biregularity. Their numbers $A_m,C_m$ satisfy, by elementary multinomial estimates (or Stirling's formula),
+\[
+ \frac{\ln N_m}{m}\to H(P),\quad
+ \frac{\ln A_m}{m}\to H(P_I),\quad
+ \frac{\ln C_m}{m}\to H(P_K).
+\]
+When $H(P)>0$, choose
+\[
+ p_m=\min\left(A_m,\lfloor N_m^{x/H(P)}\rfloor\right),\qquad
+ q_m=\min\left(C_m,\lfloor N_m^{z/H(P)}\rfloor\right).
+\]
+They are positive integers, $p_mq_m\le N_m$, and their logarithms divided by $m$ tend to $x,z$. If $H(P)=0$, take both equal to one, which is the only admissible rate pair. The type restriction uses only the third leg and deletion of unused input variables. Lemmas \ref{lem:hash} and \ref{lem:cover} give \eqref{eq:simulation}, since $\ln(p_mq_m)=O(m)$. All maps are defined over $F$, including finite fields.
+
+Apply Input R to the left-hand tensor in \eqref{eq:simulation}, use $\ar\le\R$, take logs, divide by $m$, and take the limit using homogeneity and continuity of $\Omega$. The rank on the right tends to $\ln\ar_F(T_D)$ even along the chosen subsequence. This proves \eqref{eq:entlower} for rational $P$. For a real distribution approximate by rational distributions. If $x,z$ are on the entropy boundary, first replace them by $(1-\epsilon)x,(1-\epsilon)z$ to preserve all positive inequalities for close approximations; coordinates equal to zero automatically satisfy the corresponding inequality. Continuity of entropy and $\Omega$, followed by $\epsilon\downarrow0$, proves the asserted bound.
+\end{proof}
+
+\begin{remark}[Relation to partial matrix multiplication]
+Classical partial-to-total compression due to Sch\"onhage \cite{Schoenhage}, and recent extensions including the general partial/weighted volume bound discussed in ECCC TR26-298 \cite{ECCC}, recover large multiplication volume. A recent rank-speedup paper \cite{AlmanLi} also develops compression under small-codimension subspace restrictions. The point of Theorem \ref{thm:entropy} is to keep the inner dimension $b^m$ unchanged while controlling the two outer dimensions separately by marginal and joint entropies. A volume-only bound would not yield the square sketch curve or its rigidity. We do not claim that type classes, hashing, or partial-to-total compression themselves are new.
+\end{remark}
+
+\section{Proof of the universal lower bound and the finite sandwich}
+Work initially over $\overline F$, so Lemma \ref{lem:pivot} applies even if $F$ is finite. For any $W$, choose a pivot pattern $D$ of $r$ edges. Use the uniform distribution on $D$, and set $s=\ln r$, $h_I=H(P_I)$, $h_K=H(P_K)$. Since $H(P)=s$ and entropy is subadditive, $h_I+h_K\ge s$. Also $h_I\le\ln a$, $h_K\le\ln c$, and each marginal entropy is at most $s$. Thus the interval
+\begin{equation}\label{eq:interval}
+ \max(0,s-h_K)\le x\le\min(s,h_I),\qquad z=s-x,
+\end{equation}
+is nonempty. Every such pair is admissible in Theorem \ref{thm:entropy}. It lies in the possibly larger interval
+\[
+ J=[\max(0,s-\ln c),\min(s,\ln a)].
+\]
+The function $x\mapsto\Omega(x,B_0,s-x)$ is convex and symmetric about $s/2$. Its minimum on $J$ occurs at the point of $J$ closest to $s/2$, namely $x_*$ of \eqref{eq:balance}. Combining the pivot degeneration and entropy lower bound therefore proves
+\[
+ \ar_{\overline F}(T_W)\ge\ar_{\overline F}(T_D)\ge e^{\Omega(x_*,B_0,z_*)}.
+\]
+The claimed bounds for all three ranks over the appropriate fields follow from \eqref{eq:bini}.
+
+For the upper bound take $p=\lceil e^{x_*}\rceil$ and $q=\lceil e^{z_*}\rceil$. These are within the input dimensions and $pq\ge r$. Select any $r$ distinct output entries from a $p\times q$ block. Their tensor is a restriction of $\MM(p,b,q)$. By Input R and monotonicity this gives the upper estimate in \eqref{eq:sandwich}. The 1-Lipschitz estimate on $\Omega$ established after Input R gives
+\[
+ \frac{\exp\Omega(\ln p,B_0,\ln q)}{\exp\Omega(x_*,B_0,z_*)}
+ \le e^{\ln p-x_*+\ln q-z_*}=\frac{pq}{r}\le4.
+\]
+The last inequality follows from $\lceil t\rceil\le2t$ for $t\ge1$. This proves Theorem \ref{thm:rectangle}.
+
+In the square case $B_0=\ln n$, $x_*=z_*=s/2\le B_0$. Substitution into \eqref{eq:omega}, including $s=0$ by continuity, yields
+\[
+ \Omega(s/2,B_0,s/2)=B_0+\frac{s}{2}+\frac{s^2}{16B_0},
+\]
+which proves \eqref{eq:square}. The same upper construction gives $p=q=\lceil\sqrt r\rceil$, and $pq/r\le(1+1/\sqrt r)^2$. If $r=k^2$, the $k\times k$ block tensor is exactly $\MM(k,n,k)$ up to unused variables, so equality holds in asymptotic rank. We next prove that these are the only optimizers.
+
+\section{Rigidity of optimal sketches}
+\begin{lemma}[Strict balance for the square model]\label{lem:strict}
+Fix $B_0>0$ and $s\in(0,2B_0]$. On the segment $x+z=s$, $0\le x,z\le B_0$, the function $\Omega(x,B_0,z)$ has its unique minimum at $x=z=s/2$.
+\end{lemma}
+\begin{proof}
+By symmetry consider $x\ge z$. The claim is immediate if the segment is a singleton. Otherwise at balance the correction in \eqref{eq:omega} is positive. The quantity deciding whether it is positive is $B_0(z-x)+xz$, strictly decreasing as $x$ increases from $s/2$. In the positive region use the algebraically equivalent formula (expand the square)
+\[
+ \Omega(x,B_0,z)=\frac{(B_0s+xz)^2}{4B_0xz}.
+\]
+Its derivative with respect to $u=xz>0$ is $(1-(B_0s/u)^2)/(4B_0)<0$, because $u\le s^2/4\le B_0s/2$. Since $xz$ strictly decreases away from balance, $\Omega$ strictly increases there. In the zero-correction region $\Omega=B_0+x$, again strictly increasing. Continuity at the transition and at the endpoints proves uniqueness.
+\end{proof}
+
+\begin{lemma}[Coordinate rigidity]\label{lem:coordrigid}
+In the square setting under Input R, if $T_D$ attains the lower bound \eqref{eq:square} in asymptotic rank, then $D=I\times J$ with $|I|=|J|$ (and $r$ is a square).
+\end{lemma}
+\begin{proof}
+The case $r=1$ is immediate. For $r>1$, apply the uniform-edge entropy compression with all pairs from \eqref{eq:interval}. If any such pair is unbalanced, Lemma \ref{lem:strict} yields a strict lower bound. The interval must therefore consist of the single point $s/2$. Its endpoints, and $0<s/2<s$, force $h_I=h_K=s/2$. In particular $H(P)=H(P_I)+H(P_K)$. Equality in entropy subadditivity means independence (by nonnegativity and strictness of relative entropy). The support is thus the Cartesian product of the two marginal supports. Uniformity on $D$ makes both marginals uniform, so their entropies are the logarithms of their cardinalities. They are equal, proving the claim. The converse is the rectangular input.
+\end{proof}
+
+We require one elementary linear-algebra lemma. In it the field is infinite; the eventual descent to finite fields will be straightforward.
+
+\begin{lemma}[Constant projection dimension forces product support]\label{lem:spaces}
+Let $W\subseteq U\otimes V$ have dimension $k^2$, $k\ge2$. Suppose for every $\ell\in U^*$ the evaluation $E_\ell=(\ell\otimes\mathrm{id}_V)|_W$ has rank at most $k$. Suppose also that there exist $k$ functionals $\ell_1,\ldots,\ell_k$ for which the combined evaluation $W\to V^k$ is injective. Then there is a $k$-dimensional subspace $S\subseteq V$ such that $W\subseteq U\otimes S$.
+\end{lemma}
+\begin{proof}
+Let $S_i=E_{\ell_i}(W)$. The combined map has rank $k^2$ and image in $\bigoplus_{i=1}^k S_i$, of dimension at most $k^2$. It is therefore an isomorphism onto that direct sum, and all $\dim S_i=k$. For $i\ne j$, surjectivity of the combined map shows $E_{\ell_i+\ell_j}(W)=S_i+S_j$. The rank bound gives $\dim(S_i+S_j)\le k$, so all $S_i$ are the same $k$-dimensional space $S$.
+
+Identify $W$ with $S^k$ via the combined evaluation. For any $\ell$, write its evaluation in these coordinates as
+\[
+ E_\ell(s_1,\ldots,s_k)=\sum_{i=1}^k A_i(s_i),\qquad A_i:S\to V.
+\]
+Fix $i$ and choose $j\ne i$. For every scalar $t$, the map $E_{\ell+t\ell_j}$ has rank at most $k$. Its image contains $A_i(S)$ and $(A_j+t\iota)(S)$, where $\iota:S\hookrightarrow V$ is inclusion. For a basis $s_1',\ldots,s_k'$ of $S$ and any $v\in A_i(S)$, the wedge
+\[
+ v\wedge(A_j+t\iota)s_1'\wedge\cdots\wedge(A_j+t\iota)s_k'
+\]
+is identically zero as a polynomial in $t$: it vanishes for every $t$ in an infinite field. Its leading coefficient is $v\wedge s_1'\wedge\cdots\wedge s_k'$, hence $v\in S$. (If $V=S$, this is automatic.) Thus every $A_i$ maps into $S$. Every row evaluation of every $w\in W$ lies in $S$, which in a basis of $U$ means exactly $w\in U\otimes S$.
+\end{proof}
+
+\begin{proof}[Proof of the equality assertion of Theorem \ref{thm:square}]
+Assume equality in $\ar_F(T_W)$. The lower bound over $\overline F$ and scalar extension give equality there too. Work over this infinite field for the moment. By Lemmas \ref{lem:pivot} and \ref{lem:coordrigid}, \emph{every} pivot support in every pair of coordinate bases and either lexicographic order must be a square rectangle: its asymptotic rank is no greater than $\ar(T_W)$ and no less than the common bound. In particular $r=k^2$.
+
+First let $k\ge2$. For any nonzero $\ell\in U^*$, choose a row coordinate system whose first row functional is $\ell$. In row-major echelon form, the number of pivots in the first row equals the rank of the projection onto that row (the rank of the initial block of columns of the echelon coefficient matrix). Since the pivot pattern is a $k\times k$ rectangle, this number is $0$ or $k$. Thus $\rank E_\ell\le k$ for all $\ell$. Now fix any bases and take the $k$ row functionals corresponding to the active rows of a pivot rectangle. The projection to those $k$ full rows is injective, because the restriction to the $k^2$ pivot coordinates is already injective (the pivot-column matrix is invertible). Lemma \ref{lem:spaces} applies and gives $W\subseteq U\otimes V_0$ for a $k$-dimensional $V_0$. Repeat the argument with columns and column-major order to obtain $W\subseteq U_0\otimes V$ with $\dim U_0=k$. The intersection is $U_0\otimes V_0$, as is seen by choosing bases extending bases of $U_0,V_0$. Dimension $k^2$ gives equality.
+
+For $k=1$, write $W=\spn(M)$ for a nonzero coefficient matrix $M$. The bilinear form is $\sum_{i,j,k}M_{ik}A_{ij}B_{jk}$, whose matrix, grouped by inner index $j$, is the direct sum of $n$ copies of $M$. Thus its ordinary and asymptotic tensor ranks (the third leg has dimension one) both equal $n\rank M$. The bound is $n$, so equality means $\rank M=1$, again precisely product support.
+
+Finally the product-space property descends to the original field: define the minimal row and column support spaces of $W$ as the spans of all contractions by linear functionals on the opposite factor. Their dimensions are unchanged by extension of scalars, since they are ranks of matrices over $F$. Over $\overline F$ both have dimension $k$, so over $F$ they do too. Expanding in bases shows $W$ lies in their tensor product; dimensions then force equality over $F$. Conversely if \eqref{eq:rigid} holds over $F$, independent row and column basis changes reduce $T_W$ to $\MM(k,n,k)$ with unused coordinates. Input R gives equality. This also proves that at nonsquare $r$ the lower bound is never attained.
+\end{proof}
+
+\begin{remark}[A finite, uniform strict gap]
+For each fixed $n,r>1$, a non-product $W$ has some nonsquare-rectangle pivot pattern after base changes over $\overline F$, by the preceding linear-algebra argument. There are only finitely many $r$-element coordinate supports. The largest entropy lower bound using \eqref{eq:interval} for each non-square-rectangle support is strictly above \eqref{eq:square}; the smallest of these finitely many gaps is positive whenever such patterns exist. Thus the strict rank separation is uniform in $W$ and in the field for fixed $n,r$, though we make no assertion of a useful asymptotic gap as $n,r$ grow. For $r=1$ the non-product gap is the elementary factor at least two from $\rank M\ge2$.
+\end{remark}
+
+\section{Transfer to arithmetic computation}
+We include a direct proof of the circuit claim because it also explains the precise division and finite-field conventions. It is the bilinearization mechanism used in the catalogued square matrix multiplication paper \cite{catalog379}.
+
+\begin{proposition}[Bilinearization on a generic affine chart]\label{prop:jet}
+Let a formal arithmetic circuit over $F$ compute any bilinear map $Q(X,Y)$, and let $g$ be its number of nonscalar multiplications and divisions (a multiplication with both operands nonconstant, or a division with nonconstant divisor). Then
+\[
+ \R_{\overline F}(T_Q)\le2g.
+\]
+Over $\mathbb R$, a circuit of $g$ bounded-arity $C^2$ scalar gates, on an open set where it computes $Q$, has $\R_{\mathbb R}(T_Q)\le C_d g$ for an absolute constant depending only on the maximum gate arity $d$.
+\end{proposition}
+\begin{proof}
+Extend scalars to $\overline F$ and choose a point at which all gate rational functions are defined and all divisor values are nonzero. Such a point exists in the infinite field $\overline F$, because finitely many nonzero denominator/numerator polynomials must be avoided. Translate both input groups to this point. Work in the truncated algebra of formal increments in $X,Y$ in which all products containing at least two $X$ increments or at least two $Y$ increments vanish. The four components of a gate $u$ are $u_{00},u_{10},u_{01},u_{11}$. The pure components of degree one are linear forms in their own group. The mixed component of $u v$ is
+\[
+ (uv)_{11}=u_{00}v_{11}+v_{00}u_{11}+u_{10}v_{01}+v_{10}u_{01}.
+\]
+Only the last two terms introduce new separated products of linear forms. For division $h=f/g_0$ with $g_0$ here denoting a gate, use the identity $f=g_0h$. Its constant divisor component is nonzero, so solving the mixed equation for $h_{11}$ expresses it as a linear combination of previously available mixed components and at most two separated products. The first-order components of $h$ are determined from the constant and linear components of the operands; they are linear forms. Additions, subtractions, scalar multiplications, and division by a constant introduce none. By induction all mixed components lie in the linear span of at most $2g$ separated products, counted across the entire circuit, including when intermediate results are reused. Since the mixed component of $Q(X_0+X,Y_0+Y)$ is precisely $Q(X,Y)$, the output tensor has a rank decomposition of length at most $2g$.
+
+For a $C^2$ gate $\phi$ of arity at most $d$, the mixed differential at a fixed point is a linear combination of input mixed differentials plus at most $d^2$ products of input first derivatives, by the chain rule. The same span argument applies with $C_d=d^2$. If the computation includes finitely many comparisons of continuous gate outputs on a finite computation tree, restrict to a nonempty open subset with a fixed execution path: at each comparison either a strict sign occurs somewhere and persists on an open subset, or the compared difference is identically zero on the current open subset. Continue finitely many times. All gates used on the selected path are defined and $C^2$ on that set, so the differential argument applies. This proves the statement for worst-case gate count on the open promise.
+\end{proof}
+
+Apply Proposition \ref{prop:jet} to \eqref{eq:map} and the lower bound over $\overline F$ in Theorem \ref{thm:rectangle}. This yields the first assertion of Corollary \ref{cor:circuit}. For $a=b=c=n$ write $\beta_n=(\ln r)/(2\ln n)$. The lower bound is exactly $\frac12 n^{1+\beta_n+\beta_n^2/4}$. For the upper choose the $r$ measurements inside the $\lceil\sqrt r\rceil\times\lceil\sqrt r\rceil$ block. Computing that block is a rectangular matrix multiplication, with limiting logarithmic shape $(\beta,1,\beta)$. The exponent upper bound of Input R (pad to dimensions $n^{\beta+\delta}$ if necessary, then let $\delta\downarrow0$) matches \eqref{eq:exp}. At $\beta=0$, the same padding gives exponent one as an infimum; for constant $r$ ordinary dot products already suffice. At $\beta=1$, use the square upper bound. No fast decomposition for arbitrary $W$ is claimed; this is a minimum over measurement spaces, with a universal lower bound for every space.
+
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+$r$ (up to subpolynomial factors) & Minimum flattening exponent & Exact optimal exponent\\
+\midrule
+$1$ & $1$ & $1$\\
+$n^{1/2}$ & $5/4$ & $81/64$\\
+$n$ & $3/2$ & $25/16$\\
+$n^{3/2}$ & $7/4$ & $121/64$\\
+$n^2$ & $2$ & $9/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The volume-only bound $(nr)^{3/4}$ from the balanced multiplication exponent has logarithmic exponent $3(1+2\beta)/4$. The new exponent exceeds this by $(1-\beta)^2/4$ for $\beta<1$, and exceeds the minimum flattening scale by $\beta^2/4$ for $\beta>0$.
+
+The flattening baseline follows already from output dimension $r$ and the fact that the first and second input support spaces have sizes $n\dim U_W$ and $n\dim V_W$, with $\dim U_W\dim V_W\ge r$. Coordinate square blocks (for square $r$) show that $n\sqrt r$ is the minimum possible largest flattening. Our new super-flattening term is exponential in $(\ln r)^2/(16\ln n)$.
+
+\section{Further consequences and scope}
+\paragraph{One-leg restrictions.} By the symmetry of the multiplication tensor, the same theorem applies to a restriction on any single leg of a rectangular multiplication tensor, not just an output sketch: permute the three tensor factors and dimension parameters first. It does not apply to simultaneous arbitrary independent restrictions of two or three legs without further compatibility hypotheses.
+
+\paragraph{Pattern-sensitive certificates.} Theorem \ref{thm:entropy} may be optimized over $P$ and the admissible $(x,z)$. For a complete rectangular coordinate pattern $D=I\times J$, take the uniform distribution and $x=\ln|I|$, $z=\ln|J|$; the bound is exact by Input R. For a matching of $r$ output cells take $x=\ln r$, $z=0$; the resulting $br$ lower bound is also exact by evaluating $r$ disjoint length-$b$ dot products. The uniform distribution alone need not be optimal for a general irregular pattern; no exact formula for all patterns is asserted. For an arbitrary linear $W$, one may maximize these certificates over all torus pivot degenerations and add ordinary flattening bounds, which can improve substantially on the universal minimum.
+
+\paragraph{Almost all single measurements are expensive.} Over an infinite field a generic single coefficient matrix has rank $\min(a,c)$, so even one generic measurement has asymptotic rank $b\min(a,c)$. The minimum theorem, by contrast, is realized by rank-one coefficients when $r=1$. The distinction is important: the displayed exponent is an optimum over all measurement spaces, not an estimate of a generic dense sketch.
+
+\paragraph{Rectangular exponent in growing dimensions.} Suppose $a=N^{\alpha+o(1)}$, $b=N^{\gamma+o(1)}$, $c=N^{\delta+o(1)}$, and $r=N^{\rho+o(1)}$ with $0\le\rho\le\alpha+\delta$. Dividing \eqref{eq:balance} by $\ln N$ yields the optimal asymptotic-rank exponent $\Omega(\xi,\gamma,\rho-\xi)$, where $\xi=\operatorname{clamp}(\rho/2,\max(0,\rho-\delta),\min(\rho,\alpha))$. The factor-four finite sandwich vanishes on this logarithmic scale. The same arithmetic exponent is optimal using the block construction and the generic-chart lower bound. One can pad each target dimension by arbitrarily small fixed exponent slack to apply the catalogued algorithm. This includes zero logarithmic dimensions (subpolynomial size) by continuity.
+
+\paragraph{No approximation claim.} The proof is algebraic. It gives exact rank, geometric border rank, asymptotic rank, and formal arithmetic/smooth exact computation lower bounds in their stated models. It does not imply lower bounds for random approximate sketches, floating-point computation, bit complexity, or algorithms allowed to choose measurements after seeing the input matrices. The latter are not the fixed linear maps of \eqref{eq:map}.
+
+\paragraph{Novelty and evidence.} Both the main ProveIt theorem index and the \texttt{web} subdirectory were inspected via GitHub, including the exact exponent entries and the existing asymptotic sum, principal-angle, spectral-moment and trace-invariant research packages. The latter concern distinct computation tasks. A targeted external comparison found the classical partial-to-total compression line and recent work on partial/weighted multiplication volume and small-codimension compression \cite{Schoenhage,ECCC,AlmanLi}; the present manuscript provides a direct shape-sensitive compression argument, the arbitrary linear output-space optimization, and its equality classification. Worldwide novelty and peer-reviewed status are not established. The supplied verification program checks finite identities, type counts, hashing and covers, numerical exponent inequalities, and examples of the rigidity mechanism. It does not test the asymptotic theorem, the assumed exponent, or independently formalize the proof.
+
+\begin{thebibliography}{12}\small
+\bibitem{asum} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 December 2026. Input R, Theorem 3.2 and Appendix A.\newline
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/IMPORTED_INPUT.md}{Imported input};\quad\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{full source}.
+\bibitem{catalog107} ProveIt web catalog, OpenAI family 107, \emph{Matrix multiplication with exponent at most 9/4}, Lean statement and proof index.\newline
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{Catalog file}.
+\bibitem{catalog379} ProveIt web catalog, OpenAI family 379, particularly manuscript 379.6, \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026, and the bilinearization lemma.\newline
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Statement catalog};\quad\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Lean index}.
+\bibitem{exactlean} OpenAI, exact rectangular exponent, source snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\newline
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/107.md}{Scope note};\quad\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean#L121-L131}{Comparator statement};\quad\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{Linked proof development}.
+\bibitem{Bini} D. Bini, \emph{Relations between exact and approximate bilinear algorithms. Applications}, Calcolo 17 (1980), 87--97.
+\bibitem{BCS} P. B\"urgisser, M. Clausen, M. A. Shokrollahi, \emph{Algebraic Complexity Theory}, Springer, 1997.
+\bibitem{Schoenhage} A. Sch\"onhage, \emph{Partial and total matrix multiplication}, SIAM J. Comput. 10 (1981), 434--455. \href{https://doi.org/10.1137/0210032}{DOI}.
+\bibitem{ECCC} ECCC report TR26-298 (2026), Section 2, Theorem 2.11, partial and weighted matrix multiplication volume. \href{https://eccc.weizmann.ac.il/report/2026/298/}{Report page}. Consulted via the indexed excerpt, not a full-text comparison.
+\bibitem{AlmanLi} J. Alman and B. Li, \emph{Asymptotic Rank Speedup Theorems, Revisited}, CCC 2026. \href{https://arxiv.org/abs/2605.21738}{arXiv:2605.21738}; \href{https://drops.dagstuhl.de/storage/00lipics/lipics-vol383-ccc2026/html/LIPIcs.CCC.2026.36/LIPIcs.CCC.2026.36.html}{conference version}.
+\end{thebibliography}
+\end{document}

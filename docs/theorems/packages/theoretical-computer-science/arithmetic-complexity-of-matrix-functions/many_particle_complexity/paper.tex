@@ -1,0 +1,308 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,xcolor,fancyhdr,hyperref}
+\definecolor{navy}{RGB}{24,55,82}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={One many-particle overlap retains rectangular matrix multiplication complexity}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Many-particle arithmetic complexity}}
+\fancyhead[R]{\small\textsc{Research note}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Catalog input}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\W}{\mathcal W}
+\newcommand{\SO}{\operatorname{SO}}
+\newcommand{\rank}{\operatorname{R}}
+\newcommand{\brank}{\underline{\operatorname{R}}}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Tr}{\operatorname{tr}}
+\title{\vspace{-1em}\textbf{\color{navy}One Many-Particle Overlap Retains Rectangular Matrix Multiplication Complexity}\\[4pt]\large Sharp exponents on all fixed permutation-symmetry sectors, even on isospectral and orthogonal promises}
+\author{Research note derived from the ProveIt theorem catalog}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+Let $k\ge2$ be fixed, and let $W_n$ be the image of any fixed nonzero element of the real group algebra of $S_k$ acting by permutation of the slots of $(\R^n)^{\otimes k}$. This includes the bosonic, fermionic, and mixed Young symmetry sectors. For $B=\Theta(n^\rho)$, $\rho\ge0$, we prove that the full action of $A^{\otimes k}\otimes I_B$ and even one overlap or return amplitude of unit vectors in $W_n^{\oplus B}$ have the sharp arithmetic exponent
+\[
+ E(k,\rho)=k+\rho+\frac{1}{4(k-1+\rho)}.
+\]
+The sole nonclassical input is the exact rectangular multiplication exponent recorded in ProveIt's web catalog (OpenAI families 107 and 379), accepted here as a premise. The lower bound is valid on every nonempty relatively open set of input matrices in $\SO(n)$, and on every open subset of any two-eigenvalue real symmetric orbit with both multiplicities linear in $n$. In particular one probability of an arbitrary normalized many-particle state under a rank-half orthogonal projector has the same exponent, as does a return amplitude on a positive-definite fixed-spectrum orbit arbitrarily close to the identity. The proof extracts a rectangular multiplication tensor from a third mixed derivative, using a regular permutation orbit with one active index and $k-1$ spectators. Analytic continuation of geometric border-rank constraints extends the obstruction from a special witness to every local promise domain. The reduction and finite-shape rank inequalities are established independently of the imported numerical exponent.
+\end{abstract}
+
+\section{Statement and significance}
+For $n$ single-particle modes, $k$ identical particles have state spaces $\bigwedge^k\R^n$ or $\operatorname{Sym}^k\R^n$, of dimensions $\binom nk$ and $\binom{n+k-1}{k}$ respectively. The induced action on a fermionic state has matrix entries given by $k\times k$ minors of the one-particle transformation. Forming this entire compound matrix is wasteful: even writing it takes order $n^{2k}$ entries. Applying the one-particle matrix successively in each tensor slot is much cheaper. The question here is whether one can do strictly better by computing only a scalar, exploiting particle symmetry, orthogonality, or a fixed spectrum.
+
+We prove a negative answer in the exact scalar arithmetic model, and identify the sharp exponent. The novelty candidate is the combination of arbitrary fixed permutation symmetry, a single return amplitude, and lower bounds on every local domain of a thin isospectral promise. The proof does not use generic unrestricted input entries on that promise.
+
+\begin{definition}[Symmetry sector and batch]
+Fix $k\ge2$ and $0\ne p=\sum_{\pi\in S_k}c_\pi\pi\in\R[S_k]$, independent of $n$. Write $P_n=\sum c_\pi\pi$ for the corresponding slot-permutation operator, $W_n=\operatorname{im}P_n$, and $\W_{n,B}=W_n^{\oplus B}$. Use the inherited Euclidean inner product on the tensor space and its orthogonal direct sum. Let
+\[
+ L_A=\bigoplus_{b=1}^B (A^{\otimes k}|_{W_n}),\qquad
+ f(A,u,v)=\ip{v}{L_Au},\qquad g(A,u)=\ip{u}{L_Au}.
+\]
+The space $W_n$ is invariant under $A^{\otimes k}$ since each slot permutation commutes with it. For $n\ge k$, $\dim W_n=\Theta_{k,p}(n^k)$ (proved below). A batch is a single vector in an orthogonal direct sum; the unit-norm promise is joint, not separate normalization of each component.
+\end{definition}
+
+\begin{definition}[Model and promises]
+The input is the dense array of entries of $A$, and the coordinates of the state(s) in a fixed orthonormal basis of $\W_{n,B}$ described in Section~\ref{sec:upper}. Unit vectors are specified by a promise, not by a parameterization. A scalar computation is a finite computation tree, with real constants, bounded-arity $C^3$ scalar gates (on open domains containing their evaluated arguments), and comparisons with finitely many outcomes. The cost is the maximum number of gates and comparisons along paths on the specified domain. A gate can be any such smooth function, with arity bounded by an absolute constant; the lower bound is uniform in the functions. Arithmetic upper bounds use division-free scalar operations on the supplied entries. Programs are nonuniform, and the exponent is the infimum of $e$ for which $O(n^{e+\epsilon})$ cost is achievable for all fixed $\epsilon>0$.
+
+The matrix domain $\mathcal M_n$ is one of the following:
+\begin{enumerate}[label=(\roman*),nosep]
+\item $\R^{n\times n}$;
+\item $\SO(n)$;
+\item the full real symmetric orbit
+\begin{equation}\label{eq:orbit}
+ \mathcal O_n(a,b;p_0,q_0)=\{Q\diag(aI_{p_0},bI_{q_0})Q^T:Q\in\SO(n)\},
+\end{equation}
+where $p_0+q_0=n$, $p_0,q_0\ge\eta n$ for some fixed $\eta>0$, and $a\ne b$. The eigenvalues can depend on $n$; relabel them so that $a\ne0$.
+\end{enumerate}
+A local domain means any nonempty relatively open subset of the product of $\mathcal M_n$ with one or two unit spheres (or, for the unrestricted-state variant, the full vector spaces). Its radius may depend arbitrarily on $n$.
+\end{definition}
+
+\begin{assumption}[Exact rectangular exponent, R]\label{ass:R}
+For each field $F$, the exponent of multiplying an $\lceil N^a\rceil\times\lceil N^b\rceil$ matrix by an $\lceil N^b\rceil\times\lceil N^c\rceil$ matrix using division-free formal arithmetic is the symmetric function $\Omega(a,b,c)$ whose value for sorted weights $x\ge y\ge z>0$ is
+\begin{equation}\label{eq:rect}
+ \Omega(a,b,c)=x+y+\frac{\max\{0,(x+y)z-xy\}^2}{4xyz}.
+\end{equation}
+We use this only over $\R$ for upper bounds and $\C$ for lower bounds. This is the exact rectangular law in the ProveIt web catalog and the upstream scope note \cite{web107,web379,scope379}; the package \cite{sumformula} also isolates it as an imported input. It is assumed correct at the user's request, not reproved or independently certified here.
+\end{assumption}
+
+\begin{theorem}[Sharp scalar and vector law]\label{thm:main}
+Fix $k,p,\rho,\eta$ as above, and let $B=\Theta(n^\rho)$ with $B\ge1$. Under Assumption~\ref{ass:R}, for every matrix promise (i)--(iii), the exact computation of any of the following has exponent
+\begin{equation}\label{eq:main}
+ \boxed{E(k,\rho)=\Omega(1,1,k-1+\rho)=k+\rho+\frac{1}{4(k-1+\rho)}.}
+\end{equation}
+\begin{enumerate}[label=(\alph*),nosep]
+\item $f(A,u,v)$ with arbitrary jointly normalized independent states;
+\item $g(A,u)$ with a single jointly normalized state;
+\item the vector $L_Au$ with a jointly normalized state.
+\end{enumerate}
+The same holds with arbitrary unnormalized states. Upper bounds hold on the full input space with arbitrary positive exponent slack. Lower bounds $\Omega_{k,p,\rho,\eta}(n^{E(k,\rho)})$ hold for bounded-arity smooth computation trees on every local domain, uniformly in its choice and, in (iii), uniformly in the distinct eigenvalues. The constants also depend on the fixed batch-size comparison constants and the bound on gate arity.
+\end{theorem}
+
+\begin{corollary}[Two physical specializations]\label{cor:physical}
+For $B=1$, the exponent is $k+1/[4(k-1)]$. This applies to both symmetric and alternating $k$-particle states. For a rank-$\lfloor n/2\rfloor$ real orthogonal projector $A$ and a unit state $u$, the probability $\|L_Au\|^2=g(A,u)$ has this exponent on every local domain. For $A$ with eigenvalues $1-\delta_n$ and $1+\delta_n$, each of linear multiplicity, where $0<\delta_n<1$ can tend to zero at any rate, the same exponent holds for the return amplitude. Its condition number is $(1+\delta_n)/(1-\delta_n)$.
+\end{corollary}
+\begin{proof}
+A symmetric orthogonal projector satisfies $L_A^2=L_A=L_A^T$; restriction to an invariant sector preserves these identities. The second promise is exactly (iii). No lower-bound constant depends on the eigenvalue gap; the nonzero factor arising in the witness is a freely rescalable scalar.
+\end{proof}
+
+\begin{corollary}[Squared overlaps]\label{cor:square}
+On all three promises the squared real overlap $f(A,u,v)^2$ or squared return amplitude $g(A,u)^2$ has the same exponent. In particular on $\SO(n)$ these are transition and return probabilities for real unit states.
+\end{corollary}
+\begin{proof}
+The upper bound adds one multiplication. On the product of each connected matrix domain with the relevant sphere(s), the analytic function being squared is not identically zero: for (i),(ii) take $A=I$ and equal unit vectors; for (iii) use a nonzero state supported on the $a$-eigenspace, whose dimension is at least $k$ for sufficiently large $n$. Its nonzero locus therefore meets every open domain. Restrict to a smaller open set of constant sign and recover the original scalar using one smooth square-root gate and that sign. Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$k$ & $\rho$ & state dimension exponent & exact arithmetic exponent\\
+\midrule
+2&0&2&$9/4=2.25$\\
+3&0&3&$25/8=3.125$\\
+4&0&4&$49/12\approx4.08333$\\
+5&0&5&$81/16=5.0625$\\
+2&1&3&$25/8=3.125$\\
+3&2&5&$81/16=5.0625$\\
+10&0&10&$361/36\approx10.02778$\\
+\bottomrule
+\end{tabular}
+\caption{Sample cases of the sharp law. The strict excess over the input-state exponent is $1/[4(k-1+\rho)]$.}
+\end{table}
+
+\section{Upper bound and coordinates}\label{sec:upper}
+Partition the standard basis of $(\R^n)^{\otimes k}$ according to the multiset of its $k$ labels. Each orbit of slot permutations has at most $k!$ basis vectors and is invariant under $P_n$. Its image is a subspace with a fixed orthonormal basis, chosen once for each multiset; the union is an orthonormal basis of $W_n$. Expansion from these coordinates to the full array and compression back cost $O_k(n^k)$ scalar operations, since every block has size at most $k!$. This remains valid for arbitrary real coefficients $c_\pi$: the basis entries are constants in the nonuniform model. On a multiset of distinct labels, the orbit consists of $k!$ distinct elementary tensors, so $P_n$ applied to any one of them is a nonzero vector (its coefficients are the $c_\pi$). Consequently $\binom nk\le\dim W_n\le n^k$, proving the claimed dimension order.
+
+For the batch, expand all states. Apply $A$ in one slot at a time, for $k$ slots. At each step, permute indices so that the slot being acted on is the row index and the remaining $k-1$ slots and batch form the column index. This is one product of an $n\times n$ matrix by an $n\times (B n^{k-1})$ matrix. The number of entries moved between steps is $O(Bn^k)$, and compression and scalar inner products have that same cost. By Assumption~\ref{ass:R}, padding constant factors in dimensions gives cost
+\[
+ O_{\epsilon,k,p}(n^{\Omega(1,1,k-1+\rho)+\epsilon}).
+\]
+For $c=k-1+\rho\ge1$, the sorted weights in \eqref{eq:rect} are $(c,1,1)$, and $(c+1)-c=1$, so $\Omega(1,1,c)=1+c+1/(4c)$. This proves the upper bound and its strict separation from the state dimension. The algorithm works directly with the entries of $A$; no factorization, diagonalization, or eigenbasis is supplied or required. It also works for arbitrary $A$, regardless of any promise.
+
+\section{Algebraic lower-bound tools}\label{sec:tools}
+For a trilinear form, its rank $\rank(T)$ is the smallest number of products of three linear forms expressing it. Its complex geometric border rank $\brank_{\C}(T)$ is the least $r$ for which the complexified coefficient tensor lies in the Zariski closure of the rank-at-most-$r$ tensors. Linear restrictions in the three variable groups cannot increase either rank. The asymptotic rank is $\arank(T)=\lim_{h\to\infty}\rank(T^{\otimes h})^{1/h}$, with like factors grouped; the limit exists by submultiplicativity.
+
+\begin{lemma}[Border rank bounds asymptotic rank]\label{lem:border}
+Over $\C$, $\arank(T)\le\brank(T)$.
+\end{lemma}
+\begin{proof}
+Suppose $T$ lies in the Zariski closure of the tensors of rank at most $r$ in a fixed ambient vector space $V$ of dimension $d$. For any positive integer $h$, let $U_h$ be the linear span of the vectors $S^{\otimes h}$ for such $S$. Any linear functional vanishing on $U_h$ yields a polynomial $S\mapsto\ell(S^{\otimes h})$ that vanishes on rank-at-most-$r$ tensors, hence at $T$. Thus $T^{\otimes h}\in U_h$. Since $U_h\subseteq\operatorname{Sym}^h(V)$, it has dimension at most $\binom{h+d-1}{d-1}$. Choose a basis from the generating vectors. Each has grouped tensor rank at most $r^h$, giving
+\[
+ \rank(T^{\otimes h})\le\binom{h+d-1}{d-1}r^h.
+\]
+Taking $h$th roots with $V$ fixed proves the assertion. This standard closure argument also appears in the upstream finite-rank discussion \cite{consequences}.
+\end{proof}
+
+Define the rectangular multiplication form
+\begin{equation}\label{eq:mmform}
+ \MM(m,d)(X,U,V)=\sum_{i,j=1}^m\sum_{h=1}^d V_{ih}X_{ij}U_{jh}.
+\end{equation}
+It is the tensor of the $m\times m$ by $m\times d$ product; $X,U,V$ are independent groups.
+
+\begin{lemma}[Finite-shape rectangular lower bound]\label{lem:mm}
+Under Assumption~\ref{ass:R}, for integers $d\ge m\ge2$,
+\begin{equation}\label{eq:finiterank}
+ \brank_{\C}(\MM(m,d))\ \ge\ md\exp\left(\frac{(\log m)^2}{4\log d}\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For any fixed integers $m,d\ge2$, a rank-$r$ decomposition of $\MM(m,d)$ computes its grouped $h$th power in $O(h r^h)$ operations by block recursion. In detail, apply the fixed decomposition at the outer level, linearly combining blocks of shapes $m^{h-1}\times m^{h-1}$ or $m^{h-1}\times d^{h-1}$, compute $r$ subproducts, and linearly combine output blocks. The recurrence is $C_h\le r C_{h-1}+C_0(m^{2(h-1)}+(md)^{h-1})$, for a constant $C_0$ depending on the base algorithm. Flattening ranks imply $r\ge\max(m^2,md)$, giving the claimed bound. A decomposition for any fixed power gives the analogous bound by recursion in that power. For an arbitrary large $N$, padding to the next power of the fixed base covers sizes $\lceil N^{\log m}\rceil$ and $\lceil N^{\log d}\rceil$ with only constant factors in each dimension. Hence
+\[
+ \Omega(\log m,\log m,\log d)\le\log\arank_{\C}(\MM(m,d)).
+\]
+Here logarithms are natural; the base of the recursion can be $e$ or any other fixed real base with the corresponding weights. More explicitly, recursion on the $j$th tensor power gives exponents at most $j^{-1}\log\rank(\MM(m,d)^{\otimes j})$, and taking the infimum over $j$ proves the displayed inequality. For $d\ge m$, formula \eqref{eq:rect} makes its left side $\log d+\log m+(\log m)^2/(4\log d)$. Combine with Lemma~\ref{lem:border} and exponentiate.
+\end{proof}
+
+The next two facts concern smooth computation, rather than any specific tensor sector.
+\begin{lemma}[A trilinear jet has low tensor rank]\label{lem:jet}
+Fix a scalar computation path of $s$ bounded-arity $C^3$ gates, valid in a neighborhood of a basepoint on a smooth input promise. Suppose inputs have the form $z(t_1,t_2,t_3)$, where the coefficients of $t_1,t_2,t_3$ in each input are linear functions of three independent variable groups $x,y,z$, respectively, and all mixed input coefficients vanish. Then the coefficient of $t_1t_2t_3$ in the scalar output, as a trilinear polynomial in $x,y,z$, has tensor rank at most $C_q(s+1)$, where $q$ is the arity bound. Input linear combinations may be arbitrary and free.
+\end{lemma}
+\begin{proof}
+Use the ring $\R[t_1,t_2,t_3]/(t_1^2,t_2^2,t_3^2)$, retaining eight coefficients per scalar. For each gate $\phi$ at its fixed base value $b$, write its Taylor polynomial of degree at most three in the nilpotent increment. The real derivatives at $b$ are constants, and with arity at most $q$ this expansion takes a bounded number of scalar arithmetic operations per gate. The chain rule for mixed derivatives, or the Taylor formula modulo the three squares, makes this computation exact for the required coefficient. Thus a division-free arithmetic program with $M=O_q(s+1)$ nonscalar multiplications and arbitrary free affine maps computes the trilinear polynomial.
+
+For completeness, such a program has rank at most $6M$ for its trilinear output. Differentiate the program in reverse mode with respect to the third variable group. An addition or affine map propagates adjoints linearly; a multiplication of two scalars contributes at most two new multiplications via its two product-rule terms. Setting the third variables to zero gives the bilinear map in the first two groups, with at most $O(M)$ nonscalar multiplications (the original forward products may also be retained; $3M$ suffices in total). Retain only bidegrees $(0,0),(1,0),(0,1),(1,1)$ in this bilinear program. Each product gate adds at most two new products of a linear form in the first group and a linear form in the second group to the span of its $(1,1)$ components; all other contributions to that component are scalar multiples of earlier components. The final bilinear outputs are linear combinations of at most $6M$ such rank-one bilinear forms. Their coefficient vectors in the outputs give a rank decomposition of the original trilinear tensor. In particular the rank is $O_q(s+1)$, as required; the precise constant is unimportant.
+\end{proof}
+
+\begin{lemma}[Local paths and analytic continuation]\label{lem:local}
+Let $\mathcal M$ be a connected real-analytic manifold, and let $J_A$ be a trilinear tensor whose coefficients are real-analytic in $A\in\mathcal M$. Suppose an exact computation tree of bounded cost yields, by the jet extraction of Lemma~\ref{lem:jet}, $\rank_{\R}(J_A)\le r$ on a nonempty relatively open subset of $\mathcal M$. Then $\brank_{\C}(J_A)\le r$ for all $A\in\mathcal M$.
+\end{lemma}
+\begin{proof}
+For the continuation statement, every polynomial over $\C$ vanishing on complex rank-at-most-$r$ tensors vanishes on $J_A$ in the open set. Its composition with $J_A$ is real-analytic (with real and imaginary parts analytic), so it vanishes throughout the connected manifold. This is precisely membership in the complex Zariski closure at every point.
+
+To obtain an open computation path from a tree correct on an open set, start with that set. At a comparison the compared continuous scalar is either identically zero on the current open set or nonzero at some point; in the latter case choose a smaller open set of a fixed sign. The same applies to each finite collection of tests. Smooth gates are continuous on their domains. The bounded path length guarantees termination, leaving a nonempty open set on which one path is valid. On a product manifold this open set contains a product neighborhood. The argument applies to the relative topology, without requiring a branch to be smooth across a boundary of its cell.
+\end{proof}
+
+\section{A rectangular tensor hidden in every symmetry sector}\label{sec:witness}
+The following construction is the central reduction. It uses only a fixed nonzero group-algebra element, not representation-theoretic classification.
+
+Choose disjoint coordinate sets $P,Q,S$ with $|P|=|Q|=m$, $|S|=s_0\ge k-1$. Denote coordinate vectors in $P$ by $e_j$, those in $Q$ by $e'_i$, and those in $S$ by $e_t$. For every $(k-1)$-subset $J=\{t_1<\dots<t_{k-1}\}\subseteq S$ and active label $z\in P\cup Q$, put
+\begin{equation}\label{eq:active}
+ w_{z,J}=\frac{P_n(e_z\otimes e_{t_1}\otimes\cdots\otimes e_{t_{k-1}})}{\big(\sum_{\pi\in S_k}c_\pi^2\big)^{1/2}}\in W_n.
+\end{equation}
+All $k$ labels are distinct. The permuted elementary tensors in the numerator are mutually orthogonal. Distinct pairs $(z,J)$ use different multisets, so the $w_{z,J}$ are orthonormal. Let $H$ be the space with orthonormal basis indexed by the $J$'s, $L=\dim H=\binom{s_0}{k-1}$. The subspaces spanned by the vectors with $z$ in $P$ or in $Q$ identify with $\R^m\otimes H$. In the batch direct sum, the spectator space has dimension $d=B L$.
+
+Let $K_X$ be the skew-symmetric matrix which maps $P\to Q$ by an arbitrary $m\times m$ matrix $X$, maps $Q\to P$ by $-X^T$, and vanishes on the remaining coordinates. On tensors let
+\begin{equation}\label{eq:DK}
+ D(K)=\sum_{\ell=1}^k I^{\otimes(\ell-1)}\otimes K\otimes I^{\otimes(k-\ell)}.
+\end{equation}
+This is the derivative of $A^{\otimes k}$ at $I$ in direction $K$. It commutes with $P_n$. Because only one slot in every term of \eqref{eq:active} has an active label,
+\begin{equation}\label{eq:replace}
+ D(K_X)w_{j,J}=\sum_i X_{ij}w_{i',J},\qquad
+ D(K_X)w_{i',J}=-\sum_j X_{ij}w_{j,J}.
+\end{equation}
+The same identity holds in each batch component, with no mixing. Let $u(U)$ and $v(V)$ denote the linear embeddings of coefficient arrays $U,V\in\R^{m\times d}$ into the two active subspaces, using the spectator and batch labels as the common column index. Then
+\begin{equation}\label{eq:witness}
+ \ip{v(V)}{\bigoplus_b D(K_X)u(U)}=\MM(m,d)(X,U,V).
+\end{equation}
+Thus every nonzero fixed symmetry sector contains the same multiplication tensor in its infinitesimal action. No antisymmetry cancellation is possible because all labels in each witness orbit are distinct.
+
+\section{Local lower bounds, including return amplitudes}\label{sec:lower}
+We first eliminate normalization without assuming that a path is defined at a convenient special state. Let $D_n=\dim\W_{n,B}=\Theta(B n^k)$. If a tree computes the overlap on a local unit-state domain, extend it locally to nonzero arbitrary states by feeding $u/\|u\|,v/\|v\|$ and multiplying the result by $\|u\|\|v\|$. For the return amplitude use $u/\|u\|$ and multiply by $\|u\|^2$. These extensions equal the bilinear and quadratic polynomials in the state variables on the corresponding open radial cones, use $O(D_n)$ extra bounded-arity smooth gates, and are valid near the original unit states. For unrestricted-state algorithms no extension is required. This is a lower-bound device only; the arithmetic upper bound never needs square roots.
+
+Choose an open branch of the original tree by Lemma~\ref{lem:local}, and use its normalized extension on a product neighborhood. For each of our matrix domains choose the following one-parameter curves through $A$:
+\begin{alignat}{2}
+ \text{(i)}\quad &\gamma_A(t;K)=A+tK, && K\in\R^{n\times n},\label{eq:curve1}\\
+ \text{(ii)}\quad &\gamma_A(t;K)=A\exp(tK),&&K^T=-K,\label{eq:curve2}\\
+ \text{(iii)}\quad &\gamma_A(t;K)=\exp(tK)A\exp(-tK),&&K^T=-K.\label{eq:curve3}
+\end{alignat}
+Define $L'_A(K)=\left.\frac{d}{dt}L_{\gamma_A(t;K)}\right|_{t=0}$. Its matrix entries are polynomials in the entries of $A$ and linear in $K$. For (i) differentiate the $k$ factors, for (ii) use $L'_A(K)=L_A\bigoplus_b D(K)$, and for (iii) differentiate each factor in direction $[K,A]=KA-AK$. We use the following trilinear tensors on the ambient tangent parameter group and two state-coordinate groups:
+\begin{align}
+ J_A^f(K,h,j)&=\ip{j}{L'_A(K)h},\label{eq:Jf}\\
+ J_A^g(K,h,j)&=\ip{j}{L'_A(K)h}+\ip{h}{L'_A(K)j}.\label{eq:Jg}
+\end{align}
+These are, respectively, the coefficient of $t_1t_2t_3$ when evaluating $f(\gamma_A(t_1;K),u_0+t_2h,v_0+t_3j)$ or $g(\gamma_A(t_1;K),u_0+t_2h+t_3j)$. They are independent of the base state(s). The input matrix curve may have higher pure $t_1$ derivatives; these vanish modulo $t_1^2$, and the states have no mixed input coefficients. Thus Lemma~\ref{lem:jet} applies to the extended path. If the original cost is $s_{\rm alg}$, it gives
+\begin{equation}\label{eq:localrank}
+ \rank_{\R}(J_A^f)\text{ or }\rank_{\R}(J_A^g)\le C_q(s_{\rm alg}+D_n+1)
+\end{equation}
+on an open set of matrix basepoints. The curve is a mathematical differentiation device: the algorithm is not charged for computing exponentials; its input first jet is the free linear map $K\mapsto K,AK$, or $[K,A]$ at the chosen basepoint. This distinction is essential.
+
+Each matrix domain is connected and real-analytic. For (i) this is immediate; $\SO(n)$ is connected by decomposing orthogonal rotations into planar rotations. The orbit (iii) is the connected homogeneous real-analytic manifold $\SO(n)/\big(S(O(p_0)\times O(q_0))\big)$, embedded by orthogonal conjugation. Equivalently, analytic continuation can be performed on $\SO(n)$ via the orbit map, whose inverse image of a nonempty relatively open subset is nonempty and open. Applying Lemma~\ref{lem:local} to \eqref{eq:localrank}, the same upper bound holds for complex geometric border rank at every matrix basepoint of the promise. We now choose convenient witnesses. The analytic continuation is applied to polynomial rank equations, not to the algorithm or to its computation path.
+
+\subsection{Unrestricted matrices}
+At $A=I$ use a matrix $K$ mapping $P\to Q$ by $X$ and vanishing on all other coordinates, including $Q$. Equation \eqref{eq:replace} with the second expression replaced by zero gives a restriction of $J_I^f$ and also of $J_I^g$ equal to $\MM(m,d)$: the second term in \eqref{eq:Jg} is zero. Take $m=\lfloor n/8\rfloor$ and $s_0=n-2m$.
+
+\subsection{Orthogonal transformations}
+For $J^f$ use $A=I$ and $K=K_X$. Equation \eqref{eq:witness} gives the desired restriction. The return amplitude needs a different point: at $I$, the derivative of an orthogonal action is skew-symmetric, so $J_I^g=0$. To avoid this cancellation, choose $m=2\lfloor n/16\rfloor$ even and $s_0=n-2m$. Let $A_*$ be $-I$ on $Q$ and $+I$ on all other coordinate axes. It has determinant $+1$ and lies in $\SO(n)$. Since each witness vector has exactly one active label and all spectators have sign $+1$, $L_{A_*}$ acts as $+I$ on the $P$ witness subspace and $-I$ on the $Q$ witness subspace. Therefore $L'_{A_*}(K_X)$ has cross actions $-X$ and $-X^T$ between those subspaces, tensored with the identity on the spectator/batch space. Consequently
+\begin{equation}\label{eq:returnwitness}
+ J_{A_*}^g(K_X,u(U),v(V))=-2\MM(m,d)(X,U,V).
+\end{equation}
+This is nonzero and has the same complex border rank as $\MM(m,d)$. This sign-flip witness is used only to establish rank; the actual computational domain can be an arbitrarily small open neighborhood of the identity, far from $A_*$.
+
+\subsection{Prescribed two-eigenvalue symmetric orbit}
+Take $m=\lfloor\eta n/4\rfloor$, $P$ in the $a$-eigenspace, $Q$ in the $b$-eigenspace, and $S$ all remaining axes in the $a$-eigenspace. Then $s_0=p_0-m=\Theta(n)$. At the diagonal representative $A_*$ of the orbit, $[K_X,A_*]$ maps $P\to Q$ by $(a-b)X$ and $Q\to P$ by $(a-b)X^T$; it vanishes on $S$. In the derivative of $A^{\otimes k}$, only the one active slot contributes, and the other $k-1$ factors act by $a$. Hence
+\begin{align}
+ J_{A_*}^f(K_X,u(U),v(V))&=(a-b)a^{k-1}\MM(m,d)(X,U,V),\label{eq:orbitf}\\
+ J_{A_*}^g(K_X,u(U),v(V))&=2(a-b)a^{k-1}\MM(m,d)(X,U,V).\label{eq:orbitg}
+\end{align}
+The scalar is nonzero even for an arbitrarily small eigenvalue gap. If one eigenvalue is zero, choose the other as $a$. The rank argument requires neither an inverse of $A$ nor a uniform positive gap. Equations \eqref{eq:orbitf}--\eqref{eq:orbitg} are also valid for a rank-half orthogonal projector.
+
+\subsection{Finish of the lower bound}
+In all cases $m=\Theta(n)$, $s_0=\Theta(n)$, and $d=B\binom{s_0}{k-1}=\Theta(Bn^{k-1})$. We have $d\ge m$ for all sufficiently large $n$: for $k=2$ this follows already from $s_0\ge m$ and $B\ge1$, and for $k>2$ it follows by growth. Rank is nonincreasing under linear restriction and invariant under nonzero scalar multiplication, so \eqref{eq:localrank} and the three witnesses imply the unconditional transfer inequality
+\begin{equation}\label{eq:transfer}
+ C_q(s_{\rm alg}+D_n+1)\ \ge\ \brank_{\C}(\MM(m,d)).
+\end{equation}
+The same proof with unrestricted states omits the $O(D_n)$ normalization overhead. Under Assumption~\ref{ass:R}, insert Lemma~\ref{lem:mm}:
+\begin{equation}\label{eq:bound}
+ s_{\rm alg}+D_n+1\ \ge\ C_q^{-1} md\exp\left(\frac{(\log m)^2}{4\log d}\right).
+\end{equation}
+Writing $c=k-1+\rho$, we have $\log m=\log n+O(1)$ and $\log d=c\log n+O(1)$, so the right-hand side is $\Theta(n^{1+c+1/(4c)})$. The additive $D_n=\Theta(n^{k+\rho})=\Theta(n^{1+c})$ is lower order by the fixed positive exponent $1/(4c)$. Thus $s_{\rm alg}=\Omega(n^{E(k,\rho)})$, uniformly over the chosen local domain. This proves the lower bounds for (a),(b).
+
+For (c), append to the output vector an inner product with an independent unit vector $v$ in the same basis. This costs $O(D_n)$ and computes (a) on a nonempty relatively open product domain. The same positive exponent gap absorbs the added cost. Together with Section~\ref{sec:upper}, this completes the proof of Theorem~\ref{thm:main}.
+
+\section{Consequences, boundaries, and further questions}
+\paragraph{Fermionic and bosonic actions.}
+For $p$ the alternating or symmetrizing element of the group algebra, the state coordinates have the usual wedge or normalized symmetric occupation basis. The proof works for every fixed $k$, not only $k=2$ or $3$. It also works for mixed symmetry without an irreducibility hypothesis on $W_n$. In particular it covers every nonzero fixed Young symmetrizer's image, even if the particular symmetrizer is not self-adjoint.
+
+\paragraph{Input size and scalar compression.}
+Writing $D_n=\Theta(n^{k+\rho})$, the sharp exponent in terms of dense state dimension is
+\[
+ 1+\frac{1}{4(k-1+\rho)(k+\rho)}.
+\]
+Even a single real return probability is not computable in $D_n^{1+o(1)}$ scalar gates for fixed $k,\rho$. This conclusion uses the exact rectangular lower law, not just the square $9/4$ theorem. For $k>2$, cycling rectangular shapes to obtain a square lower bound would not generally recover the small strict excess over input size.
+
+\paragraph{What is not claimed.}
+These are worst-case exact scalar operation counts on arbitrary dense input states and variable matrix entries. They are not gate counts for a quantum circuit, nor bit complexity, approximate simulation hardness, a lower bound for Slater determinants or other compact state descriptions, a fixed-matrix preprocessing lower bound, or a lower bound when $k$ grows with $n$. Orthogonal and isospectral promises describe supplied matrices, not supplied generators, eigenvectors, or factorizations. The constants in the arithmetic model may depend on $n$ and the orbit's eigenvalues; the lower-bound rank is unaffected by such rescalings. The tiny-gap statement is an exact, not a conditioning or numerical-stability, result. Real gates are assumed $C^3$ on open domains; arbitrary discontinuous oracle gates are excluded. Upper bounds are exponent bounds with positive slack, not claimed endpoint $O(n^E)$ algorithms.
+
+\paragraph{Relation to the source collection.}
+The main imported exponent is recorded in web families 107 and 379 and in the package \cite{sumformula}. Several packages already prove scalar hardness for trace invariants, principal angles, stationary variance, or hidden spectral moments \cite{traceinvariants,principal,hidden,stationary}. The present result addresses induced tensor actions on arbitrary dense many-particle states, all fixed slot symmetries, and thin orthogonal or fixed-spectrum promises. The tensor-transform package \cite{tensortransforms} addresses fixed local matrices of bounded dimension and a growing number of tensor factors in linear circuits; here the number of factors is fixed, the variable local dimension grows, and the matrix itself is an input. The special witness with one active index, the sign flip for a return amplitude, and the use of two-point spectral orbits are the distinct transfers in this note. A targeted catalog and literature search did not identify the combined theorem; this is not a proof of worldwide priority. The upstream theorem is assumed, and the new derivation is not independently peer reviewed or proof-assistant checked.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Determine the optimal exponent when the particle number grows slowly with $n$, so the orbitwise basis conversion and the fixed-exponent separation can no longer be treated as constants.
+\item Classify lower-rank projectors with rank $n^\alpha$ rather than linear multiplicity. The spectator multiplicity shrinks to order $n^{\alpha(k-1)}$, whereas a naive mode-contraction upper bound still sees a dense input; whether the two bounds meet is open here.
+\item Obtain an analogous classification for rectangular one-particle maps and for compact tensor-network state inputs, which may bypass the dense-state obstruction.
+\item Establish numerical approximation upper and lower bounds at fixed precision, especially on nearly scalar fixed-spectrum orbits, where exact rank is insensitive to the gap but approximation is not.
+\item Formalize the orbitwise witness, squarefree Taylor-jet extraction, and Zariski closure transfer in Lean, using the catalog's exact rectangular exponent as an explicit imported theorem.
+\end{enumerate}
+
+\begin{thebibliography}{99}\small
+\bibitem{web107} ProveIt web catalog, OpenAI family 107, \emph{Matrix multiplication with exponent at most 9/4}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{exact formalization scope}.
+\bibitem{web379} ProveIt web catalog, OpenAI family 379, \emph{Euclidean tensor geometry and its applications to complexity and combinatorics}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{exact formalization scope}.
+\bibitem{scope379} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, November 24, 2026; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/379.md}{Lean scope note at pinned revision}, and \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{ExactExponent.lean}.
+\bibitem{consequences} OpenAI, same manuscript, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/consequences.tex}{finite-rank consequences}.
+\bibitem{sumformula} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/IMPORTED_INPUT.md}{imported input R}.
+\bibitem{traceinvariants} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/trace_invariant_complexity}{\emph{The sharp complexity classification of rational matrix invariants}}, Dec. 2, 2026.
+\bibitem{principal} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/principal_angle_complexity_2026-12-03}{\emph{One principal-angle statistic retains matrix multiplication complexity}}, Dec. 3, 2026.
+\bibitem{hidden} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/spectral_moment_hiding_2026-12-03}{\emph{Spectral-moment hiding}}, Dec. 3, 2026.
+\bibitem{stationary} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/stationary_variance_complexity_2026-12-02}{\emph{One stationary variance is as hard as matrix multiplication}}, Dec. 2, 2026.
+\bibitem{tensortransforms} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/ProveIt_Asymptotic_Complexity_2026-12-01}{\emph{Universal square-root complexity of tensor transforms}}, Dec. 1, 2026.
+\end{thebibliography}
+\end{document}
