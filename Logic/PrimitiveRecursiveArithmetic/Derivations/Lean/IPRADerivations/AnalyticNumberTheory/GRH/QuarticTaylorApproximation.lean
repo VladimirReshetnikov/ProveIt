@@ -45,12 +45,12 @@ theorem approximant_degree_le (m J k : ℕ) (hm : Nat.Prime (4*m+1)) :
     (approximant m hm J k).natDegree ≤ terms (4*m+1) J k :=
   shifted_degree_le _ _ _
 
-private theorem anchor_ge (J : ℕ) : (1024 : ℝ) ≤ (anchor J : ℝ) := by
+theorem anchor_ge (J : ℕ) : (1024 : ℝ) ≤ (anchor J : ℝ) := by
   unfold anchor
   push_cast
   nlinarith [sq_nonneg (J : ℝ), Nat.cast_nonneg (α := ℝ) J]
 
-private theorem radius_facts (J : ℕ) :
+theorem radius_facts (J : ℕ) :
     0 ≤ innerRadius J ∧ innerRadius J < outerRadius J ∧ outerRadius J < (anchor J : ℝ) := by
   have ha := anchor_ge J
   unfold innerRadius outerRadius
@@ -58,7 +58,7 @@ private theorem radius_facts (J : ℕ) :
   · linarith only [ha]
   exact ⟨by linarith only, by linarith only⟩
 
-private theorem relative_gap (J : ℕ) :
+theorem relative_gap (J : ℕ) :
     1/((128*anchor J : ℕ) : ℝ) ≤ 1-innerRadius J/outerRadius J := by
   have ha : 0 < (anchor J : ℝ) := (by norm_num : (0 : ℝ) < 1024).trans_le (anchor_ge J)
   have hR : 0 < outerRadius J := (radius_facts J).1.trans_lt (radius_facts J).2.1
@@ -155,7 +155,7 @@ theorem mem_inner_disk_of_rectangle (J : ℕ) {z : ℂ}
   (mem_inner_disk_margin_of_rectangle J hleft hright hheight).trans
     (sub_le_self _ (by norm_num))
 
-private theorem grid_payment (q J k : ℕ) :
+theorem grid_payment (q J k : ℕ) :
     (terms q J k : ℝ)*(2/(denominator q J k : ℝ))*((anchor J : ℝ)+1)^(terms q J k) ≤
       (1/2 : ℝ)^k/2 := by
   unfold denominator
