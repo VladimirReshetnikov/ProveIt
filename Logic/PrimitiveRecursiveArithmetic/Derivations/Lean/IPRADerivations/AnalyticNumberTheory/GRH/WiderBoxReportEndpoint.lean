@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.WiderBoxGridPrecision
+import IPRADerivations.AnalyticNumberTheory.GRH.WiderBoxCountedGridPrecision
 import IPRADerivations.AnalyticNumberTheory.GRH.LiteralCharacterBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.LiteralPrimeProductEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.CharacterExponentTables
@@ -16,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WiderBoxReportEndpoint
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open DirichletCharacter
 open scoped Fm
 open StandardGaussianFiniteFolds (eval_numeral)
@@ -24,7 +25,8 @@ open OneSidedReportScale (reportJ reportL)
 open OneSidedCharacterTransfer (HasCharacterBounds)
 open LiteralCharacterBounds (hasCharacterBounds_of_gridEvidence characterAtNumeral
   characterAtNumeral_ne_one characterAtNumeral_LFunction)
-open WiderBoxMargin (InWiderBox resolution resolution_pos)
+open WiderBoxMargin (InWiderBox)
+open NonprincipalExponentCoefficient (TableMatches)
 
 /-- Qualitative exclusion on the report's wider rectangles at the two actual cutoffs. -/
 def ReportWiderBoxesZeroFree (m n : ℕ) : Prop :=
@@ -35,9 +37,19 @@ def ReportWiderBoxesZeroFree (m n : ℕ) : Prop :=
       (∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
         ∀ z, InWiderBox (reportL n) (reportJ q y+8) z → χ.LFunction z ≠ 0)
 
-/-- The divisor-family character bound obtained with the explicit resolution at each cutoff. -/
-theorem hasCharacterBounds_of_wider_zero_free (m n : ℕ) (hm : 0 < m) (hmn : m ≤ n)
-    (hn : 100 ≤ n) (hz : ReportWiderBoxesZeroFree m n) :
+private theorem hasCharacterBounds_at_resolution (resolution : ℕ → ℕ → ℕ → ℕ)
+    (resolution_pos : ∀ q L H, 0 < resolution q L H)
+    (principal_grid : ∀ (q J L H : ℕ) [NeZero q], 0 < L → H ≤ J+8 →
+      (∀ z, InWiderBox L H z → LFunctionTrivChar₁ q z ≠ 0) →
+        PrincipalRightRationalGrid.GridCertified q J L H (resolution q L H))
+    (nonprincipal_grid : ∀ (C q h J L H : PTm 0) (e : Fin 0 → ℕ)
+      [NeZero (termValue q e)] (χ : DirichletCharacter ℂ (termValue q e)), χ ≠ 1 →
+      0 < termValue h e → TableMatches C q h e χ → 0 < termValue L e →
+      termValue H e ≤ termValue J e+8 →
+      (∀ z, InWiderBox (termValue L e) (termValue H e) z → χ.LFunction z ≠ 0) →
+        naturalTerms.Holds (NonprincipalExponentGridFormula.gridFormula C q h J L H
+          (num (resolution (termValue q e) (termValue L e) (termValue H e)))) e)
+    (m n : ℕ) (hm : 0 < m) (hmn : m ≤ n) (hn : 100 ≤ n) (hz : ReportWiderBoxesZeroFree m n) :
     HasCharacterBounds m n 6500 (reportL n : ℝ) := by
   refine hasCharacterBounds_of_gridEvidence m n hm hmn hn ?_ ?_
   · intro q hq y hy
@@ -45,7 +57,7 @@ theorem hasCharacterBounds_of_wider_zero_free (m n : ℕ) (hm : 0 < m) (hmn : m 
     let H := reportJ q y+8
     have hL : 0 < reportL n := Nat.succ_pos _
     exact ⟨resolution q (reportL n) H,resolution_pos q (reportL n) H,
-      WiderBoxGridPrecision.principal_gridCertified q (reportJ q y) (reportL n) H hL le_rfl
+      principal_grid q (reportJ q y) (reportL n) H hL le_rfl
         (hz q hq y hy).1⟩
   · intro q hq χ hχ y hy
     let e : Fin 0 → ℕ := Fin.elim0
@@ -71,10 +83,24 @@ theorem hasCharacterBounds_of_wider_zero_free (m n : ℕ) (hm : 0 < m) (hmn : m 
       change (characterAtNumeral χ).LFunction z ≠ 0
       rw [characterAtNumeral_LFunction]
       exact (hz q hq y hy).2 χ hχ z (by simpa only [LT,HT,eval_numeral] using hw)
-    have hg := WiderBoxGridPrecision.nonprincipal_holds_gridFormula C qT hT JT LT HT e χT hχT
+    have hg := nonprincipal_grid C qT hT JT LT HT e χT hχT
       hhT hC hLT hHT hzT
     refine ⟨C,q.totient,resolution q (reportL n) H,hh,resolution_pos q (reportL n) H,hC,?_⟩
     simpa only [qT,LT,HT,eval_numeral] using hg
+
+/-- The divisor-family character bound obtained with the explicit Harnack resolution. -/
+theorem hasCharacterBounds_of_wider_zero_free (m n : ℕ) (hm : 0 < m) (hmn : m ≤ n)
+    (hn : 100 ≤ n) (hz : ReportWiderBoxesZeroFree m n) : HasCharacterBounds m n 6500 (reportL n : ℝ) :=
+  hasCharacterBounds_at_resolution WiderBoxMargin.resolution WiderBoxMargin.resolution_pos
+    WiderBoxGridPrecision.principal_gridCertified WiderBoxGridPrecision.nonprincipal_holds_gridFormula
+    m n hm hmn hn hz
+
+/-- The divisor-family character bound obtained with the sharper Jensen resolution. -/
+theorem hasCharacterBounds_at_counted_precision (m n : ℕ) (hm : 0 < m) (hmn : m ≤ n)
+    (hn : 100 ≤ n) (hz : ReportWiderBoxesZeroFree m n) : HasCharacterBounds m n 6500 (reportL n : ℝ) :=
+  hasCharacterBounds_at_resolution WiderBoxCountedMargin.resolution WiderBoxCountedMargin.resolution_pos
+    WiderBoxCountedGridPrecision.principal_gridCertified
+    WiderBoxCountedGridPrecision.nonprincipal_holds_gridFormula m n hm hmn hn hz
 
 /-- Each fixed numeral instance in the report range has a closed iPRA proof
 under the standard-model wider-box zero-free hypotheses. -/
@@ -84,5 +110,13 @@ theorem prove_grh_matrix_at_numerals_of_wider_zero_free (d t : ℕ) (hmn : d+1 �
       RHHierarchy.atom RiemannIPRA.excess (num d) zero zero (succ zero) (num t) :=
   LiteralPrimeProductEndpoint.prove_grh_matrix_at_numerals d t
     (hasCharacterBounds_of_wider_zero_free (d+1) (t+100) (Nat.succ_pos _) hmn (by omega) hz)
+
+/-- The same closed iPRA instance using the sharper resolution at both cutoffs. -/
+theorem prove_grh_matrix_at_numerals_at_counted_precision (d t : ℕ) (hmn : d+1 ≤ t+100)
+    (hz : ReportWiderBoxesZeroFree (d+1) (t+100)) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx]
+      RHHierarchy.atom RiemannIPRA.excess (num d) zero zero (succ zero) (num t) :=
+  LiteralPrimeProductEndpoint.prove_grh_matrix_at_numerals d t
+    (hasCharacterBounds_at_counted_precision (d+1) (t+100) (Nat.succ_pos _) hmn (by omega) hz)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WiderBoxReportEndpoint

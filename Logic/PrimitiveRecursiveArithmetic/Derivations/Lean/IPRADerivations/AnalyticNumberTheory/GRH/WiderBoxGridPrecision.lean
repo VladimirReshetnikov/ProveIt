@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.WiderBoxMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.DirichletRightStripMargin
-import IPRADerivations.AnalyticNumberTheory.GRH.PrincipalApproximantBounds
+import IPRADerivations.AnalyticNumberTheory.GRH.DirichletWiderBoxBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.NonprincipalRightGridCompleteness
 
 /-!
@@ -26,7 +26,7 @@ open DirichletRightStripMargin (half_le_norm_LFunction_of_two_le
   half_le_norm_regularized_principal_of_two_le)
 
 private theorem upper_inputs (L H : ℕ) {z : ℂ} (hz : InWiderBox L H z) :
-    (1/4 : ℝ) ≤ z.re ∧ ‖z‖ ≤ (H : ℝ)+8 := by
+    (1/8 : ℝ) ≤ z.re ∧ ‖z‖ ≤ (H : ℝ)+8 := by
   have hδ : 0 ≤ WiderBoxMargin.offset L := by unfold WiderBoxMargin.offset; positivity
   have hre : 1/2+WiderBoxMargin.offset L/2 ≤ z.re := hz.1
   have hpos : 0 ≤ z.re := by linarith
@@ -39,35 +39,17 @@ private theorem upper_inputs (L H : ℕ) {z : ℂ} (hz : InWiderBox L H z) :
 /-- The report's common magnitude majorant applies to the actual principal function. -/
 theorem principal_norm_le (q L H : ℕ) [NeZero q] {z : ℂ} (hz : InWiderBox L H z) :
     ‖LFunctionTrivChar₁ q z‖ ≤ (majorant q H : ℝ) := by
-  let B := (H : ℝ)+8
-  have hB : 8 ≤ B := by dsimp [B]; linarith only [Nat.cast_nonneg (α := ℝ) H]
   obtain ⟨hre,hn⟩ := upper_inputs L H hz
-  have h := PrincipalApproximantBounds.norm_principal_positive_half_plane q
-    (by norm_num : (0 : ℝ) < 1/4) hre hn
-  have hh : B+3+(B+1)*B/(1/4) ≤ 256*B^2 := by
-    nlinarith [sq_nonneg (B-8)]
-  exact h.trans <| calc
-    _ ≤ (q : ℝ)*(256*B^2) := mul_le_mul_of_nonneg_left hh (Nat.cast_nonneg _)
-    _ ≤ ((q : ℝ)+1)*(256*B^2) := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-    _ = _ := by simp only [majorant,Nat.cast_mul,Nat.cast_add,Nat.cast_pow,Nat.cast_one,
-      Nat.cast_ofNat]; unfold B; ring
+  simpa only [majorant,Nat.cast_mul,Nat.cast_add,Nat.cast_pow,Nat.cast_one,Nat.cast_ofNat] using
+    DirichletWiderBoxBounds.norm_principal_le q (Nat.cast_nonneg (α := ℝ) H) hre hn
 
 /-- The report's common magnitude majorant applies to every nonprincipal character. -/
 theorem nonprincipal_norm_le {q L H : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ ≠ 1) {z : ℂ} (hz : InWiderBox L H z) :
     ‖χ.LFunction z‖ ≤ (majorant q H : ℝ) := by
-  let B := (H : ℝ)+8
-  have hB : 8 ≤ B := by dsimp [B]; linarith only [Nat.cast_nonneg (α := ℝ) H]
   obtain ⟨hre,hn⟩ := upper_inputs L H hz
-  have h := NonprincipalApproximantDiskBounds.norm_on_positive_half_plane χ hχ
-    (by norm_num : (0 : ℝ) < 1/4) hre hn
-  have hh : 1+B/(1/4) ≤ 256*B^2 := by
-    nlinarith [sq_nonneg (B-8)]
-  exact h.trans <| calc
-    _ ≤ (q : ℝ)*(256*B^2) := mul_le_mul_of_nonneg_left hh (Nat.cast_nonneg _)
-    _ ≤ ((q : ℝ)+1)*(256*B^2) := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-    _ = _ := by simp only [majorant,Nat.cast_mul,Nat.cast_add,Nat.cast_pow,Nat.cast_one,
-      Nat.cast_ofNat]; unfold B; ring
+  simpa only [majorant,Nat.cast_mul,Nat.cast_add,Nat.cast_pow,Nat.cast_one,Nat.cast_ofNat] using
+    DirichletWiderBoxBounds.norm_nonprincipal_le χ hχ (Nat.cast_nonneg (α := ℝ) H) hre hn
 
 private theorem margin_value (q L H : ℕ) :
     2/(resolution q L H : ℝ) = ((2 : ℝ)^precisionExponent q L H)⁻¹ := by
