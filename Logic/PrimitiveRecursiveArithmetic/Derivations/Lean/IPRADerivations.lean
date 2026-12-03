@@ -714,6 +714,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.TwistCertifiedLower
 import IPRADerivations.AnalyticNumberTheory.GRH.GaussianEval
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalHeightMean
 import IPRADerivations.AnalyticNumberTheory.GRH.RootWeightExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.ComplexQuarticExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.ComplexQuarticRectangle
@@ -891,6 +892,8 @@ import IPRADerivations.Combinatorics.BellWindowBackward
 import IPRADerivations.Combinatorics.BellPeriodExists
 import IPRADerivations.Foundations.ProductSumDomination
 import IPRADerivations.Foundations.FiniteAMGM
+import IPRADerivations.Foundations.FinitePowerComparison
+import IPRADerivations.Foundations.FiniteRowNormalization
 import IPRADerivations.Foundations.EliminationDegree
 import IPRADerivations.Foundations.InvolutionParity
 import IPRADerivations.Foundations.BoundedDecision
