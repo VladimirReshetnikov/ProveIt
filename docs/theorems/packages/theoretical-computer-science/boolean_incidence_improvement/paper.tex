@@ -1,0 +1,249 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black,pdftitle={Incidence-algebra multiplication below 3.5 to the n},pdfauthor={Research note for the ProveIt theorem collection}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rank}{\operatorname{R}}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\C}{\mathcal C}
+\title{Incidence-algebra multiplication below $3.5^n$\\[3pt]\large Adaptive endpoint partitions of Boolean-lattice tensor powers}
+\author{Research note for the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The ProveIt incidence-algebra paper bounds the asymptotic rank of the multiplication tensor of the two-element chain by $3.5187786\ldots$, conditional on the catalogued exact rectangular matrix multiplication theorem and its simultaneous spectral-price hull. We strengthen this to a strict bound of $3.4982$ over every field. The resulting exact algorithm multiplies arbitrary incidence-algebra elements on the $n$-dimensional Boolean lattice in $O_F(3.4982^n)$ field operations, or $O_F(N^{1.139846})$ for input dimension $N=3^n$. The central construction is a partition of the support of a tensor power which chooses endpoint or middle-vertex boxes according to the cardinalities of the endpoints of an interval. The proof gives a general family of asymmetric and symmetric threshold bounds. Six small block types, together with the original two decompositions, yield a rigorous global certificate on the spectral region, using only integer arithmetic. The monotone lower bound $4^n$ remains unchanged. The new argument is a conditional improvement of the earlier upper bound, not a determination of the unrestricted asymptotic rank.
+\end{abstract}
+
+\section{Main theorem and prior bound}
+For a finite poset $P$, the incidence algebra $I_F(P)$ over a fixed field $F$ has a coordinate for every weak interval $(x,z)$, $x\le z$. Its product is
+\begin{equation}\label{eq:product}
+ (fg)(x,z)=\sum_{x\le y\le z} f(x,y)g(y,z).
+\end{equation}
+Write $B_n=\{S:S\subseteq[n]\}$, ordered by inclusion. It has $3^n$ weak intervals and $4^n$ weak triples $S\subseteq T\subseteq U$. The multiplication tensor of $I_F(B_n)$ is
+\begin{equation}\label{eq:tensor}
+ M_n=\sum_{S\subseteq T\subseteq U} X_{S,T}\otimes Y_{T,U}\otimes Z_{S,U},
+\end{equation}
+where the last factor is the output-dual coordinate factor. The natural coordinate correspondence identifies $M_n$ with the grouped tensor power $M_1^{\otimes n}$ over every field.
+
+\begin{theorem}[Improved Boolean-lattice multiplication]\label{thm:main}
+Assume the catalogued simultaneous spectral-price bound (Input R below). For every field $F$,
+\[
+ 3\le \arank_F(M_1)<\frac{17491}{5000}=3.4982.
+\]
+For every fixed $F$ there is an exact division-free arithmetic algorithm computing \eqref{eq:product} on $B_n$ with $O_F(3.4982^n)$ additions, subtractions, and multiplications. In terms of the number $N=3^n$ of coefficients in one input, this is $O_F(N^{1.139846})$.
+\end{theorem}
+
+The earlier paper \cite{incidence} proves the bound $c_*=3.5187786\ldots$, defined by the intersection of
+\begin{equation}\label{eq:old}
+ 2^{3/2+\sqrt{1-r}/2}=2+2^r=c_*.
+\end{equation}
+It also gives a rectangular-only algorithm with base $3.519$ and arbitrary fixed slack. Our result improves its stronger spectral bound, not just its explicit rectangular-only algorithm. Table~\ref{tab:compare} compares exponential bases. The new exponent is approximately $1.13984575$; its decrease of about $0.005339$ in the input-size exponent is a genuine asymptotic improvement. The earlier theorem's monotone lower bound remains valid, because our algorithms permit cancellation.
+
+\begin{table}[ht]
+\centering
+\caption{Arithmetic complexity bounds for general interval inputs.}\label{tab:compare}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Method & Base in $n$ & Exponent in $N=3^n$\\
+\midrule
+Direct / monotone optimum & $4$ & $1.261860$\\
+Earlier two-decomposition spectral bound & $3.5187786\ldots$ & $1.145185$\\
+New adaptive threshold bound & $3.4982$ & $1.139846$\\
+Dimension lower bound & $3$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Input R (accepted, not reproved).}
+Use the exact rectangular matrix multiplication exponent, as recorded in family 379 of the web catalogue \cite{web379}, and the simultaneous spectral hull in the ProveIt asymptotic sum-formula paper \cite{sumformula}. In the form needed here, for every spectral point $\phi$ of the asymptotic spectrum of three-tensors over $F$, there are nonnegative $a,b,c$ with
+\begin{equation}\label{eq:arms}
+ a+b+c-\left(a^{-1}+b^{-1}+c^{-1}\right)^{-1}\le 1
+\end{equation}
+(the harmonic term is zero if an arm is zero), such that the three two-party wire tensors of dimension $m$ have $\phi$-values at most $m^p,m^q,m^r$, respectively, for
+\[
+ p=a+b,\qquad q=a+c,\qquad r=b+c.
+\]
+The same prices apply simultaneously to all positive integer dimensions $m$. We label the wires by the free set indices $S,U,T$ respectively (between the first and third, second and third, first and second factors). This relabeling is permitted by permutation symmetry. We use no additivity assertion for ordinary sums. A spectral point is multiplicative on grouped tensor products, additive on direct sums, normalized by $\phi(\Delta_m)=m$, and monotone under restriction. Thus $\phi(\sum_i T_i)\le\sum_i\phi(T_i)$ when the ordinary sum is defined: the sum is a restriction of the direct sum. Strassen's theorem \cite{strassen} gives $\arank_F(T)=\sup_\phi\phi(T)$. These are the only spectral facts used here. The accepted numerical hypothesis is stronger than the square exponent $\omega=9/4$ alone. The new partition construction below is independent of this numerical hypothesis.
+
+\section{A new family of support decompositions}
+\subsection{Endpoint-adaptive partitions}
+Let $k\ge 1$. Choose any thresholds $h,l\in\{-1,0,\ldots,k\}$. For an interval $(S,U)$ define $C=[k]\setminus U$; thus $S\cap C=\varnothing$. Divide all weak triples in $B_k$ into the following disjoint classes:
+\begin{itemize}
+\item \textbf{Endpoint class:} $|S|\le h$ or $|C|\le l$. For each such pair $(S,U)$, take one box with $S,U$ fixed and $T$ arbitrary in $[S,U]$.
+\item \textbf{Middle class:} $|S|>h$ and $|C|>l$. For each fixed $T$, take one box consisting of all $S\subseteq T$ satisfying the first inequality and all $U\supseteq T$ satisfying the second, independently. Omit empty boxes.
+\end{itemize}
+Every triple belongs to precisely one class and precisely one box. In the endpoint class there is one wire, with $2^{|U\setminus S|}$ values of $T$. In the middle class the box is a grouped product of two wires: the $S$ and $U$ choices are independent. All terms in either box have the correct coefficients and the maps into $M_k$ are coordinate injections on its three factors. When boxes overlap in input or output variables, the ordinary-sum inequality, not direct-sum equality, applies. This is valid also in characteristic two.
+
+For $j\ge 0$ define
+\[
+ f_h(j)=\sum_{i=h+1}^{j}\binom ji,
+\]
+where $f_{-1}(j)=2^j$ and empty sums are zero. For $0\le d\le k$ put
+\begin{equation}\label{eq:coeff}
+ b_{k,h,l}(d)=\binom kd\sum_{s=0}^{k-d}\binom{k-d}{s}\,\mathbf 1\{s\le h\text{ or }k-d-s\le l\}.
+\end{equation}
+For the endpoint class, choose the $d=|U\setminus S|$ free positions, then the $s$ positions in $S$; the rest are in $C$. For the middle class, choose the $j=|T|$ positions in $T$, giving $f_h(j)$ choices of $S$ and $f_l(k-j)$ choices of $U$. It follows that the sum of all box volumes is precisely $4^k$.
+
+\begin{theorem}[Threshold compiler]\label{thm:compiler}
+For every $k,h,l$ as above and every spectral point with prices $(p,q,r)$ satisfying Input R,
+\begin{align}
+ \phi(M_1)^k &\le E_{k,h,l}(p,q,r),\label{eq:E}\\
+ E_{k,h,l}(p,q,r)
+ &=\sum_{d=0}^k b_{k,h,l}(d)2^{rd}
+ +\!\sum_{\substack{0\le j\le k\\ f_h(j)f_l(k-j)>0}}
+ \binom kj f_h(j)^p f_l(k-j)^q.\notag
+\end{align}
+In particular, for every finite nonempty set $\mathcal H$ of threshold blocks,
+\begin{equation}\label{eq:envelope}
+ \arank_F(M_1)\le
+ \sup_{(a,b,c)\in\A}\min\left\{2^p+2^q,\ 2+2^r,\
+ \min_{(k,h,l)\in\mathcal H} E_{k,h,l}(p,q,r)^{1/k}\right\},
+\end{equation}
+where $\A$ is the region \eqref{eq:arms}.
+\end{theorem}
+\begin{proof}
+Apply the wire price bounds and the ordinary-sum inequality separately to the two classes. The endpoint price is at most $(2^d)^r$, while the middle price is at most $f_h(j)^p f_l(k-j)^q$ by multiplicativity. Counting boxes as above proves \eqref{eq:E}, since $\phi(M_k)=\phi(M_1)^k$. Taking $k=1,h=l=-1$ gives $2^p+2^q$; taking $k=1,h=l=1$ gives $2+2^r$. For each fixed $\phi$, all bounds apply to the same prices. Taking their minimum then the supremum over the hull and invoking Strassen's theorem proves \eqref{eq:envelope}.
+\end{proof}
+
+\subsection{Why the partition improves the bound}
+The original decompositions treat each coordinate independently (or apply one of the two partitions to every coordinate). The new decomposition changes the type of the box depending on a statistic of the entire block. It removes the inexpensive endpoint part of the middle decomposition while preserving the rectangular structure of the remaining middle boxes. For example, taking $k=2$, $h=0,l=-1$ yields
+\[
+ E_{2,0,-1}=(1+2^r)^2+2\cdot 2^q+3^p.
+\]
+At the symmetric critical prices of \eqref{eq:old}, $p=q=(1+\sqrt{1-r})/2$ and $r\approx0.6029116$, its square root is about $3.50877$, already strictly smaller than the old maximum. The rigorous improvement below uses symmetric threshold rules with larger blocks. It is not based on the numerical observation at a single point.
+
+More generally, the same compiler works with arbitrary families $\mathcal L,\mathcal R$ of subsets of $[k]$ in place of the small-cardinality families: assign an endpoint pair to the endpoint class when $S\in\mathcal L$ or $[k]\setminus U\in\mathcal R$. The middle class is still a Cartesian product for every $T$. The price of the middle box is the product of the two allowed-family counts to powers $p,q$. The threshold version permits those counts to be computed using binomial coefficients. No monotonicity or closure property of the families is required.
+
+\section{A rigorously certified bound of 3.4982}
+\subsection{Reduction to a two-dimensional square}
+The harmonic term in \eqref{eq:arms} is no greater than any of $a,b,c$; consequently $0\le p,q,r\le1$. Let $s=p+q$, and for $r>0$ write $u=|b-c|/r\in[0,1]$. We claim
+\begin{equation}\label{eq:sbound}
+ s\le 1+\sqrt{(1-r)(1-ru^2)},\qquad |p-q|=ru.
+\end{equation}
+For $r=0$, the same inequalities hold with $u=0$. To prove the first inequality for $r>0$, put $P=bc=r^2(1-u^2)/4$. When $ar+P>0$, the harmonic term is $aP/(ar+P)$, with the appropriate continuous interpretation for zero arms. Multiplying \eqref{eq:arms} by $ar+P$ gives
+\[
+ ar(a+r-1)+(r-1)P\le 0.
+\]
+Solving the quadratic in $a$ gives $2a+r\le 1+\sqrt{(1-r)(1-r+4P/r)}$, which is \eqref{eq:sbound}. If $ar+P=0$, then $a=0$ and $s=r\le 1$. When $r=0$ we have $b=c=0$ and $a\le1$. Thus all feasible prices are covered by the unit square of $(r,u)$, with the bound \eqref{eq:sbound}; it is harmless that the certificate includes prices not attained by any spectral point.
+
+For the rest of the proof use only symmetric thresholds $h=l$. Denote $E_{k,h,h}$ by $E_{k,h}$. The second sum in \eqref{eq:E} is symmetric in $p,q$: the term at $j$ is exchanged with the term at $k-j$. For positive integers $x,y$, with $s=p+q$ and $d=|p-q|$,
+\begin{equation}\label{eq:paired}
+ x^p y^q+x^q y^p
+ =2(xy)^{s/2}\cosh\!\left(\tfrac d2\ln(x/y)\right).
+\end{equation}
+This expression increases weakly with both $s$ and $d$ for $s,d\ge0$. A self-paired term with $x=y$ is independent of $d$. Thus, to bound $E_{k,h}$ over a rectangular region of $(r,u)$, one may bound $s,d$ independently and use the two prices corresponding to those upper endpoints, despite a possibly smaller price for the lesser exponent. The symmetry of the whole sum is essential here. The expression $2^p+2^q$ has the same property.
+
+\subsection{The finite covering certificate}\label{sec:cert}
+Set
+\[
+ \mathcal K=\{(9,1),(10,1),(11,1),(12,1),(13,2),(12,2)\},
+ \qquad L=17491/5000.
+\]
+We certify the following strict inequality for all prices in the hull:
+\begin{equation}\label{eq:cert}
+ \min\left\{2^p+2^q,2+2^r,\min_{(k,h)\in\mathcal K} E_{k,h}(p,q,r)^{1/k}\right\}<L.
+\end{equation}
+The certificate is finite and exact; no approximate optimizer, floating-point equality, or extrapolation from a sample of points is used in the proof. The accompanying \texttt{verify.py} reproduces all inequalities with integer and rational arithmetic, and emits \texttt{spectral\_cover.csv}. We describe it fully so the result is independently reproducible.
+
+Take the grid denominator $G=2^{18}$ and the fixed-point scale $Q=10^{14}$. Each square or rectangle in the certificate has endpoints in $G^{-1}\mathbb Z$. For a closed rectangle $[r_0,r_1]\times[u_0,u_1]$, use
+\begin{align}
+ r^+&=r_1, & s^+&=1+\sqrt{(1-r_0)(1-r_0u_0^2)}, & d^+&=r_1u_1,\
+ p^+&=(s^++d^+)/2, & q^+&=(s^+-d^+)/2.\notag
+\end{align}
+The root bound is obtained because both factors under the square root are nonincreasing in $r,u$ on the square. All numbers $r^+,s^+,d^+$ are rounded upward to multiples of $1/Q$ first, then $p^+,q^+$ are formed and rounded individually upward. Although the rounding of $d^+$ lowers the derived $q^+$ before the last rounding, \eqref{eq:paired} proves that the symmetric sum still increases. Both derived prices remain nonnegative because $s^+\ge1$ and $d^+\le1$.
+
+For each rectangle, test the following bounds in order and accept as soon as one passes:
+\begin{enumerate}
+\item $2+2^{r^+}<L$ (endpoint decomposition).
+\item $2+2^{\sqrt{1-r_0}}<L$ (coarse middle bound). Indeed $p,q\le1$ and $p+q\le1+\sqrt{1-r_0}$, so the convex sum $2^p+2^q$ is at most this quantity.
+\item $2^{p^+}+2^{q^+}<L$ (paired middle bound).
+\item $E_{k,h}(p^+,q^+,r^+)<L^k$ for the six types of $\mathcal K$, in the displayed order.
+\end{enumerate}
+Every tested expression is upper-enclosed, not rounded to nearest. If none passes, bisect the longer side of the rectangle (ties in favor of the $r$ side). Start from the entire unit square. The algorithm asserts failure if both widths reach $1/G$ without a passing test. It terminates with the following ledger:
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Passing method & Number of terminal rectangles\\
+\midrule
+Endpoint & 23\\
+Coarse middle & 5\\
+Paired middle & 22\\
+Block $(9,1)$ & 1,273\\
+Block $(10,1)$ & 1,080\\
+Block $(11,1)$ & 82\\
+Block $(12,1)$ & 5\\
+Block $(13,2)$ & 11\\
+Block $(12,2)$ & 39\\
+\midrule
+Total & 2,540\\
+\bottomrule
+\end{tabular}
+\end{center}
+There are 5,079 tree nodes and the maximum bisection depth is 25. The leaf rectangles cover the unit square by construction. The program also checks that the total integer-scaled area of the leaves is $G^2$. The CSV stores each terminal rectangle, its depth, its passing method, the integer upper bound and the exponent $k$ (one for the first three methods); all comparisons are of the form $U\,5000^k<Q\,17491^k$, where $U/Q$ is the upper enclosure.
+
+\subsection{Exact elementary-function enclosures}
+For clarity, here are the formulas behind the verifier. Let $\lceil x\rceil_Q=\lceil Qx\rceil/Q$. Positive integer logarithms are upper-bounded as follows. Write $m=2^e z$ with $1\le z<2$. For $z\in[1,2]$ let $y=(z-1)/(z+1)\in[0,1/3]$. Then
+\begin{equation}\label{eq:logcert}
+ \ln z\le 2\sum_{j=0}^{23}\frac{y^{2j+1}}{2j+1}
+       +\frac{2y^{49}}{49(1-y^2)}.
+\end{equation}
+The bound follows by summing the positive power series of $2\operatorname{artanh}y$ and upper-bounding the remaining denominators by $49$. Apply it to $2$ and $z$ to bound $\ln m$, then round upward with scale $Q$. The case $m=1$ is exact. The right side is a rational number, evaluated using rational arithmetic.
+
+For $0\le x\le 30$, evaluate an upper enclosure of $e^x$ by Taylor terms $T_0=1$ and $T_j=\lceil T_{j-1}x/j\rceil_Q$ for $1\le j\le61$. Then
+\begin{equation}\label{eq:expcert}
+ e^x\le \sum_{j=0}^{60} T_j+2T_{61}.
+\end{equation}
+Indeed, the ratios from the true term 61 onward are at most $30/62<1/2$. Every recurrence term upper-bounds the true term by induction. The program asserts the stated argument range whenever it calls this routine; no out-of-range calls are used. Compute $m^p n^q$ as $\exp(p\ln m+q\ln n)$ using the upper enclosures and nonnegativity of all quantities. For square roots, use integer square root of the scaled rational followed by one-unit upward correction if necessary. All additions, multiplications and powers of integer coefficients in \eqref{eq:E} are exact. Strict comparisons are integer comparisons after cross-multiplication. The source code, formula \eqref{eq:logcert}, formula \eqref{eq:expcert}, and the coverage ledger give a reproducible computer-assisted proof of \eqref{eq:cert}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, rank claim]
+Apply \eqref{eq:envelope} with the specified symmetric block family. On each terminal rectangle of the finite covering, a bound strictly smaller than $L$ applies to every point of the hull in that rectangle. The finite maximum of the certified upper bounds after taking $k$th roots is itself strictly less than $L$, so the supremum over spectral points is strictly below $L$. The lower bound $3$ is the rank of a flattening of $M_1$: setting the first input to the identity gives the identity linear map of the three-dimensional incidence algebra. Flattening rank multiplies under grouped tensor powers. This concludes the rank claim.
+\end{proof}
+
+\section{Arithmetic algorithms and consequences}
+\subsection{Turning the rank bound into an algorithm}
+For every fixed field $F$, submultiplicativity of rank gives
+\[
+ \arank_F(M_1)=\inf_{b\ge1}\rank_F(M_b)^{1/b}.
+\]
+Since this infimum is strictly below $L$, there is a fixed block length $b$ and a rank decomposition of $M_b$ with $R^{1/b}<L$. A rank-$R$ decomposition of a bilinear map consists of two fixed linear transforms $F^{3^b}\to F^R$, pointwise products, and a fixed linear transform $F^R\to F^{3^b}$. Also $R\ge3^b$. To multiply on $B_{bt}$ apply the tensor powers of these three transforms, one block at a time. During each transform the arrays have at most $R^t$ entries. The fixed dimension of the one-block transforms bounds the cost per fiber by a constant depending on the chosen scheme. Thus the operation count is $O_F(tR^t)$, not $O_F(R^t3^{bt})$. A remainder of fewer than $b$ coordinates can be handled by padding to the next multiple of $b$ with a fixed rank-one tensor coordinate and then restricting, or by a fixed small scheme. Since $R^{1/b}<L$, the factor $t$ and all fixed remainder costs are absorbed into $O_F(L^n)$. This proves the algorithm claim of Theorem~\ref{thm:main}.
+
+The algorithm uses fixed-field arithmetic circuits with formal polynomial identities, even for finite fields. It is nonuniform in the field and in the constant-size scheme. The block length $b$ and rank decomposition need not be the threshold block lengths of the certificate: Strassen's theorem guarantees a rank rate, not an explicit rank-$R$ decomposition. Over $\mathbb Q$ or a fixed finite field one can enumerate finite candidate decompositions, verify their bilinear identities, and dovetail over $b,R$ until $R^{1/b}<L$. This terminates under the accepted input; its cost is independent of $n$, though potentially enormous. The threshold partition construction itself is explicit, but the fast rank scheme is not instantiated in the accompanying code. In particular, the result does not claim a practical speedup at moderate $n$.
+
+\begin{corollary}[Integer entries]\label{cor:bits}
+Over $\mathbb Q$, if the integer entries of the inputs have at most $B$ bits, the product can be computed in $O(\operatorname{poly}(B+n)L^n)$ bit operations.
+\end{corollary}
+\begin{proof}
+The fixed rational linear transforms in the rank scheme have a fixed common denominator and fixed bounds on scaled row sums. Each coordinatewise stage increases the logarithm of a common denominator and the numerator bit lengths by at most a constant, when using a common denominator across each array. Pointwise multiplication adds the operand bit lengths. With $O(n)$ stages, all intermediate integer numerators and common denominators have $O(B+n)$ bits. Integer arithmetic therefore introduces at most polynomial overhead per operation. Since the target product has integer coordinates, the final divisions by the common denominator are exact.
+\end{proof}
+
+\begin{corollary}[Inversion and powers]
+Invertible elements of $I_F(B_n)$ can be inverted in $O_F(L^n)$ field operations (allowing divisions). A nonnegative integral power $f^m$ can be computed in $O_F(L^n(1+\log(m+1)))$ field operations.
+\end{corollary}
+\begin{proof}
+An incidence element is invertible if and only if all diagonal entries are nonzero. Let $D$ be its diagonal and write $f=D(1+V)$, where $V$ is strictly upper triangular in the inclusion order. Every strict inclusion increases cardinality, so $V^{n+1}=0$. Compute the geometric sum $1-V+V^2-\cdots+(-V)^n$ using doubling, which takes $O(\log(n+1))$ products and additions. Multiplication by $D^{-1}$ is diagonal scaling. The proof of the main theorem gives an exponential rate strictly below $L$, so the logarithmic factor is absorbed. For powers use binary powering with the proved multiplication algorithm. These statements concern field operations only; they do not bound bit growth for large powers or inverses.
+\end{proof}
+
+\section{Verification, scope, and further questions}
+The included standard-library verifier enumerates all weak triples for ten block types (including all six used by the certificate), tests that the boxes are pairwise disjoint and exhaustive, and independently verifies the shape multiplicities in \eqref{eq:coeff}. In total it checks 106,169,680 triple occurrences. The certificate then checks the global strict inequality using only integer and rational arithmetic. These computations verify the new finite combinatorial and numerical claims, not the accepted upstream theorem or the asymptotic rank algorithms themselves. The proof does not depend on enumerating the triples for the combinatorial identity: the partition argument supplies an analytic proof for all $k,h,l$.
+
+We inspected the main ProveIt index, the separate web index including the OpenAI and Anthropic theoretical computer science indexes, the Hexagon complexity catalog's section structure, the earlier incidence paper, the sum-formula dependency, and the family-379 scope notes. The web catalog records an exact rectangular result, not merely a square upper bound. We accept it as stipulated and make no claim of a new independent Lean build. Related work on asymptotic-rank improvements and spectral calculus includes Alman and Li \cite{almanli}. Our contribution is the endpoint-adaptive support partition and its explicit stricter certified envelope for this particular multiplication tensor. The limited related-work search did not establish publication priority. We have not proved that the new upper bound is optimal or that it improves every possible specialized algorithm outside the inspected material.
+
+Several follow-up directions are suggested by the compiler. First, optimize arbitrary endpoint families rather than just symmetric cardinality cutoffs, possibly using dynamic programming or exact cover in small tensor powers. Second, find a direct recursive rectangular-multiplication algorithm attaining the new base without invoking a rank-scheme existence theorem. Third, extend the endpoint criterion to products of non-Boolean height-two posets, including irregular graphs. Finally, obtain a nontrivial unrestricted lower bound above the dimension $3$ for this algebra, or investigate whether the asymptotic rank might in fact equal the dimension. All are open directions here, not results of this note.
+
+\begin{thebibliography}{9}
+\bibitem{incidence} ProveIt theorem collection, \emph{Faster multiplication in incidence algebras of product posets}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/incidence_complexity/paper.tex}{LaTeX source}, blob \texttt{4b95fa2cedcc91faa9157addd625a214570a4a48}.
+\bibitem{sumformula} ProveIt theorem collection, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{LaTeX source}, blob \texttt{7fab5eef0c437e5b5d4e0fdb051f63b4f440f40c}.
+\bibitem{web379} ProveIt web catalogue, OpenAI family 379, \emph{Euclidean tensor geometry and its applications to complexity and combinatorics}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Lean coverage and exact rectangular exponent}, blob \texttt{c2802f8ff071abfd34153f02e615880af1e6e360}. Upstream \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean\#L121-L131}{comparator statement} and \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{proof file}.
+\bibitem{strassen} V. Strassen, The asymptotic spectrum of tensors, \emph{J. Reine Angew. Math.} 384 (1988), 102--152.
+\bibitem{almanli} J. Alman and B. Li, \emph{Asymptotic Rank Speedup Theorems, Revisited}, CCC 2026, \href{https://drops.dagstuhl.de/storage/00lipics/lipics-vol383-ccc2026/html/LIPIcs.CCC.2026.36/LIPIcs.CCC.2026.36.html}{conference article}. Related framework, not a premise of the new bound.
+\end{thebibliography}
+\end{document}

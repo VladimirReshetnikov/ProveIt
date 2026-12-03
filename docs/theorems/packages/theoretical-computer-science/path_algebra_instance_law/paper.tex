@@ -1,0 +1,288 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[letterpaper,margin=.95in]{geometry}
+\usepackage{xcolor,hyperref}
+\definecolor{navy}{HTML}{17364D}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Instance-optimal exponents for acyclic path algebras}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\rk}{\operatorname{R}}
+\newcommand{\ar}{\widetilde{\operatorname{R}}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\mm}[3]{\langle #1,#2,#3\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\prof}{\mathcal P}
+\newcommand{\spec}{\mathcal S}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\title{\bfseries Instance-optimal exponents for acyclic path algebras\\[4pt]\large A reversible rectangular compiler and a sharp branching transition}
+\author{Research note for the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A recent ProveIt package bounds multiplication of a matrix-valued acyclic path algebra of dimension $D$ and weighted longest-path size $H$ by $DH^{\omega-2}$ up to subpolynomial factors, with a matching worst-case lower bound. Its finer, quiver-dependent list of rectangular matrix products has no matching lower bound. We close this gap at the exponent level. For the same list $\B$ of rectangular blocks, form the direct sum $U=\bigoplus_{b\in\B}\mm{r_b}{t_b}{c_b}$. We prove, unconditionally over every field, that the algebra multiplication tensor and $U$ have both ordinary and asymptotic ranks within a factor $O((1+\log H)^2(1+\log D))$. The reverse reduction groups the blocks by two binary-tree depths, then uses binary masks to resolve shared output coordinates with only logarithmically many independent copies. Accepting the collection's exact rectangular exponent and asymptotic sum formula, this yields an instance-optimal arithmetic exponent even for highly heterogeneous quivers. The additive profile has a constant-factor approximation computable in polynomial time from the succinct quiver, without enumerating its possibly exponentially many paths. For a connected hourglass quiver with $h$ central vertices and $h^a$ leaves on each side, $a\ge1$, the exponent in $D$ is $1+(2-a)_+^2/(8a)$, becoming linear at $a=2$, although the longest path grows polynomially. Finite checks confirm the compiler and reverse reduction over four prime fields; the theorem is a formal arithmetic result, not a bit-complexity or priority claim.
+\end{abstract}
+
+\section{Results and what is strengthened}
+Let $Q$ be a finite nonempty acyclic directed multigraph. Parallel arrows are distinct. For a vertex $v$ let $d_v\ge1$ be an integer. Every directed path $p$, including the empty path at each vertex, carries a matrix of dimension $d_{s(p)}\times d_{t(p)}$. The path algebra $\A(Q,d)$ is their direct sum. Its multiplication is
+\begin{equation}\label{eq:prod}
+ (xy)_p=\sum_{p=uv}x_u y_v,
+\end{equation}
+where all cuts at vertices are included. A path's empty subpaths have the obvious vertex labels. Write
+\[
+ D=\sum_p d_{s(p)}d_{t(p)},\qquad
+ H=\max_{p}\sum_{v\text{ on }p}d_v.
+\]
+The directed paths cannot revisit vertices. The subpaths of a longest weighted path give $D\ge H(H+1)/2$. We fix the topology and coordinate layout before choosing the field inputs. The cost $C_F(Q,d)$ is the smallest number of binary $+,-,\times$ gates in a formal circuit over the fixed field $F$ for \eqref{eq:prod}; constants and copies of inputs are allowed. This is a polynomial identity model, also over finite fields. No charge for enumerating the graph or the paths is implicit in this definition.
+
+The predecessor \cite{path} proves the worst-case law
+\[
+ C_F(Q,d)\le O_{F,\eps}(DH^{\omega_F-2+\eps}(1+\log D)(1+\log H)),
+\]
+with worst-case examples requiring $\Omega(DH^{\omega_F-2})$. It also gives an explicit rectangular product list and a finer upper bound, without a matching lower bound for that list. Our theorem establishes the missing converse. In Sections~\ref{sec:compiler}--\ref{sec:reverse} we specify the same list, including a deterministic choice of balanced intervals.
+
+For a bilinear map let $T$ be its multiplication tensor, $\rk_F(T)$ its ordinary tensor rank, and $\ar_F(T)=\lim_{k\to\infty}\rk_F(T^{\otimes k})^{1/k}$ its asymptotic rank. Here $\mm rtc$ denotes the tensor of an $r\times t$ matrix times a $t\times c$ matrix. Let $T_Q$ be the tensor of \eqref{eq:prod} and
+\[
+ U_Q=\bigoplus_{b\in\B}\mm{r_b}{t_b}{c_b},\qquad
+ L_H=1+\ceil{\log_2 H},\quad L_D=1+\ceil{\log_2(D+1)}.
+\]
+\begin{theorem}[Unconditional reversal]\label{thm:rank}
+Over every field, $T_Q$ is a linear restriction of $U_Q$, and $U_Q$ is a linear restriction of a direct sum of at most $K_0=O(L_H^2L_D)$ copies of $T_Q$. In particular, for $R_*=\rk_F$ or $\ar_F$,
+\[
+ R_*(T_Q)\le R_*(U_Q)\le K_0 R_*(T_Q).
+\]
+The constants in $K_0$ are absolute. The second restriction exists over the original field, including $\mathbb F_2$.
+\end{theorem}
+This result is not a claim of exact rank additivity; the direct sum is a tensor, not a sum of individual ranks. The proof works without any new matrix multiplication result.
+
+To turn it into an explicit numerical law we accept two linked premises from the collection, as requested. Define, for sorted $x\ge y\ge z\ge0$,
+\begin{equation}\label{eq:omega}
+ \Omega(x,y,z)=x+y+\frac{[(x+y)z-xy]_+^2}{4xyz},
+\end{equation}
+with the last term zero if $z=0$, and extend symmetrically. Here $[u]_+=\max(u,0)$. In addition to the exact formal circuit exponent of positive fixed shapes, the accepted input R of \cite{sum}, sourced to web item 107 \cite{web}, gives
+\begin{equation}\label{eq:R}
+ \rho(r,t,c):=\ar_F(\mm rtc)=\exp\Omega(\ln r,\ln t,\ln c).
+\end{equation}
+Theorem~1.2 of \cite{sum}, conditional on input R, gives the exact direct-sum evaluation
+\begin{equation}\label{eq:S}
+ \spec(Q,d):=\ar_F(U_Q)=\max_{a\in\mathcal K}\sum_{b\in\B}(r_bt_b)^{a_1}(t_bc_b)^{a_2}(c_br_b)^{a_3},
+\end{equation}
+where $\mathcal K=\{a\in\R_{\ge0}^3:\sum_i a_i-(\sum_i a_i^{-1})^{-1}\le1\}$, with the reciprocal expression zero if any coordinate vanishes. The set is compact, and the same paper proves that $\Omega$ is the support function of this set on the three log leg dimensions. We also define the simpler additive profile
+\[
+ \prof(Q,d)=\sum_{b\in\B}\rho(r_b,t_b,c_b).
+\]
+Both profiles depend only on the integer list of block shapes. Unlike ordinary rank, neither definition requires searching for a circuit. The profile $\prof$ can be evaluated term by term, to arbitrary numerical precision; exact real comparisons at equality are not needed.
+
+\begin{theorem}[Instance-optimal arithmetic exponent]\label{thm:main}
+Assume \eqref{eq:R}--\eqref{eq:S} and the exact formal rectangular exponent stated in \cite{web}. For every fixed field $F$ and every $\eps>0$, uniformly in the weighted quiver,
+\begin{align}
+ \frac{\spec}{2K_0}&\le C_F(Q,d)\le O_{F,\eps}(D^\eps\spec),\label{eq:mainS}\\
+ \frac{\prof}{16K_0L_D^3}&\le C_F(Q,d)\le O_{F,\eps}(D^\eps\prof).\label{eq:mainP}
+\end{align}
+Moreover $D\le\spec\le\prof\le8 L_D^3\spec$. The same exponent holds for the scalar test $\sum_p\langle z_p,(xy)_p\rangle$ with an independent coefficient matrix $z_p$ (entrywise pairing). Thus on every sequence with $D\to\infty$, the optimal exponent, in the sense of bounds with arbitrary fixed positive slack, equals the exponent of either explicit profile.
+\end{theorem}
+The lower bound holds against circuits mixing all paths, all matrix indices and all blocks, not just algorithms using the displayed compiler. This is a per-instance classification at exponent resolution, whereas the old $D,H$ law is a worst-case classification. We do not claim the removal of all polylogarithmic or subpolynomial factors.
+
+\section{The forward compiler}\label{sec:compiler}
+For clarity we reproduce the structural part of \cite{path}. For each vertex let
+\[
+ P(v)=\sum_{p:t(p)=v}d_{s(p)},\qquad S(v)=\sum_{p:s(p)=v}d_{t(p)}.
+\]
+The recurrences $P(v)=d_v+\sum_{e:u\to v}P(u)$ and $S(u)=d_u+\sum_{e:u\to v}S(v)$ imply $1\le P,S\le D$. Call $e:u\to v$ heavy if $2P(u)>P(v)$ and $2S(v)>S(u)$; call it light otherwise. At most one incoming arrow and at most one outgoing arrow at a vertex can be heavy. Their connected components are directed chains, including singleton vertices. Along a path $P$ strictly increases and $S$ strictly decreases; each light arrow doubles $P$ or halves $S$. Thus each path consists of at most
+\begin{equation}\label{eq:g}
+ g=1+2\floor{\log_2 D}
+\end{equation}
+maximal consecutive heavy runs, separated by light arrows. A run may contain only one vertex. Even if the path re-enters a heavy chain, its maximal runs are treated separately.
+
+Fix a heavy chain $C=(v_0,\ldots,v_{m-1})$ with its designated arrows. Denote its subpath from $i$ to $j$ by $C[i,j]$. Let $E_i$ be paths ending at $v_i$ which are empty or end with a light arrow; let $F_k$ be paths starting at $v_k$ which are empty or start with a light arrow. Every path ending at $v_j$ has a unique trailing-run representation $u C[i,j]$ with $u\in E_i$, and every path starting at $v_j$ has a unique leading-run representation $C[j,k]v$ with $v\in F_k$. Each cut of a path belongs to a unique run and has the form
+\[
+ p=uC[i,k]v,\quad u\in E_i,\quad v\in F_k,\quad i\le j\le k.
+\]
+The contribution at cut $j$ is $x_{uC[i,j]}y_{C[j,k]v}$. The run is maximal because the boundary arrows, when present, are light. Acyclicity guarantees that concatenation is a path; there are no repeated vertices.
+
+Construct a balanced binary tree over $[0,m-1]$, splitting a non-singleton interval into its two halves. At each internal node put one rectangle $I\times J$ with first interval the left child and second interval the right child; at each leaf put $\{i\}\times\{i\}$. Label every rectangle by the depth of its node (root depth zero). These rectangles partition $i\le j$ by the least common ancestor for $i<j$ and by the leaf for equality. Each index belongs to at most one first interval and at most one second interval at each depth, and the total number of possible depths is at most $L_H$.
+
+For each ordered rectangle pair $(I,J_1)$ and $(J_2,K)$ with $J=J_1\cap J_2\ne\varnothing$, create one block $b=(C,I,J,K)$, retaining the rectangle-pair identity and depth labels $(d_1,d_2)$. Blocks partition all ordered triples $i\le j\le k$ of a chain. Their dimensions are
+\begin{align*}
+ r_b&=\sum_{i\in I}\sum_{u\in E_i}d_{s(u)},&
+ t_b&=\sum_{j\in J}d_{v_j},&
+ c_b&=\sum_{k\in K}\sum_{v\in F_k}d_{t(v)}.
+\end{align*}
+Rows are $(i,u,\alpha)$, inner indices $(j,\gamma)$ and columns $(k,v,\beta)$, with matrix indices in their natural ranges. Form matrices
+\begin{align}
+ X_b[(i,u,\alpha),(j,\gamma)]&=x_{uC[i,j]}[\alpha,\gamma],\notag\\
+ Y_b[(j,\gamma),(k,v,\beta)]&=y_{C[j,k]v}[\gamma,\beta].\label{eq:blocks}
+\end{align}
+Route $(X_bY_b)[(i,u,\alpha),(k,v,\beta)]$ to output coordinate $(uC[i,k]v,\alpha,\beta)$ and add all contributions. Every cut and every inner matrix index appears exactly once, proving the forward compiler and the restriction $T_Q\preceq U_Q$. Linear maps at the two input legs duplicate coordinates, while the output map adds them. All these maps have coefficients in $\{0,1\}$.
+
+\begin{lemma}[Coordinate ledger]\label{lem:ledger}
+With $\ell=L_H$, one has
+\[
+ \sum_b r_bt_b\le D\ell,\quad \sum_b t_bc_b\le D\ell,\quad
+ \sum_b r_bc_b\le Dg(2\ell-1).
+\]
+Every individual dimension is at most $D$. Output accumulation requires $O(\sum_b r_bc_b)$ additions.
+\end{lemma}
+\begin{proof}
+Fix an input coordinate at a path ending at $v_j$. Its trailing run determines $C,i,u$, and the rectangle for $(i,j)$ is unique. The other rectangle has first interval containing $j$, hence at most $\ell$ choices. The second inequality is the leading-run dual. For a fixed output path, consider one run $[i,k]$. The second intervals of rectangles with $i$ in their first interval partition $[i,m-1]$; the first intervals of rectangles with $k$ in their second interval partition $[0,k]$. Restrict to $[i,k]$. Their common refinement has at most $2\ell-1$ parts (add the internal cut boundaries). These are exactly the nonempty intersections indexing blocks that contain the run's output. There are at most $g$ runs by \eqref{eq:g}. All dimensions are at most $D$: rows and columns count subsets of distinct coordinates after fixing an inner index, and $t_b\le H\le D$. The same argument, with the output route fixed, proves the accumulation bound.
+\end{proof}
+
+\section{Reversing the compiler}\label{sec:reverse}
+Two obstructions prevent simply asserting that the list of products gives a direct-sum restriction: input coordinates are reused across different blocks, and a path may receive output contributions from several of its runs. We handle the first by grouping and the second by linear decoding.
+
+\begin{lemma}[Depth-group separation]\label{lem:depth}
+Group all blocks (over all chains) by the ordered pair of rectangle depths. Within a group:
+\begin{enumerate}
+ \item no first-input coordinate occurs in two block matrices $X_b$, and no second-input coordinate occurs in two block matrices $Y_b$;
+ \item setting all other input coordinates to zero, a surviving monomial of \eqref{eq:prod} is precisely a monomial of a single block, with both factors from that block;
+ \item each output coordinate receives at most one matrix entry from a given block and at most $g$ entries in the group.
+\end{enumerate}
+There are at most $L_H^2$ nonempty groups.
+\end{lemma}
+\begin{proof}
+An $X$ coordinate determines its trailing run and end vertex $v_j$. At depth $d_1$ its rectangle is uniquely determined by $(i,j)$, and at depth $d_2$ there is at most one rectangle whose first interval contains $j$. Thus it occurs in at most one block, and within that block only once because the trailing-run representation and matrix indices are unique. The leading-run argument for $Y$ is symmetric. Now suppose an active $X$ coordinate and an active $Y$ coordinate concatenate at $v_j$ with matching inner matrix index. The chain containing $v_j$ is unique. The rectangles in the group must have $j$ in their second and first intervals respectively. There is at most one such rectangle of each prescribed depth, so both coordinates belong to the same block, which includes their product at that cut. Conversely all its products are valid. This proves (2), ruling out mixed-block monomials, not just duplicated inputs.
+
+For an output path and one of its runs with endpoints $i,k$, the first interval at depth $d_1$ containing $i$ and the second interval at depth $d_2$ containing $k$ each determine at most one rectangle. The run therefore contributes at most one entry in the group. Two different runs of the same output path cannot contribute to the same block: both would contain every vertex of the nonempty interval $J$, contradicting acyclicity. Within one run, its prefix, suffix and outer matrix indices are determined by the path and output coordinate. This proves (3). Depths are bounded by $\ell-1$ on every chain.
+\end{proof}
+
+\begin{lemma}[Simultaneous binary mask lemma]\label{lem:mask}
+Let there be finitely many labels $b$ and at most $D$ sets $S_z$ of these labels, each of size at most $g$. Over any field $F$, there exist $K=4(g+\ceil{\log_2(D+1)})$ binary masks $\lambda^{(j)}=(\lambda_b^{(j)})_b$ such that, for each nonempty $S_z$, the $K\times|S_z|$ submatrix of mask columns has full column rank over $F$.
+\end{lemma}
+\begin{proof}
+Choose all bits independently and uniformly. For a fixed set of size $k$, a proper subspace of $F^k$ of dimension $r<k$ contains at most $2^r$ binary vectors: some $r$ coordinates project injectively on the subspace (take pivot columns). Until the row rank reaches $k$, each new binary row increases the rank with conditional probability at least $1/2$. Define $W_j$ to be one if this happens, or if the rank was already full; otherwise set it to zero. Thus the conditional expectation of $2^{-W_j}$ is at most $3/4$. By iterated expectation,
+\[
+ \mathbb E 2^{-\sum_{j=1}^K W_j}\le(3/4)^K.
+\]
+On failure of full rank, $\sum W_j\le k-1$. Markov's inequality bounds its probability by $2^{k-1}(3/4)^K$. Since $(3/4)^4<1/2$, the probability is less than $1/(D+1)$ for the stated $K$. A union bound over at most $D$ sets leaves positive probability of simultaneous success. This proof holds in every characteristic; no large-field Vandermonde assumption is needed. The masks and left inverses can be fixed for the topology and field. The argument is existential, not a uniform randomized lower bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rank}]
+Fix one depth group $G$. Give every block in $G$ independent matrices $X_b,Y_b$. By Lemma~\ref{lem:depth}(1) embed these in $x,y$, respectively, setting unused coordinates to zero. For one mask $\lambda^{(j)}$, multiply the embedded first-input coordinates of block $b$ by the bit $\lambda_b^{(j)}$. Leave the second input unchanged. By Lemma~\ref{lem:depth}(2), the original product's output at scalar coordinate $z$ is exactly
+\begin{equation}\label{eq:masked}
+ f_z^{(j)}=\sum_{b\in S_z}\lambda_b^{(j)} w_{b,z},
+\end{equation}
+where $w_{b,z}$ is the uniquely corresponding entry of $X_bY_b$. By part (3), $|S_z|\le g$. Apply Lemma~\ref{lem:mask}. For every $z$, the $K$ masked values in \eqref{eq:masked} determine all $w_{b,z}$ by a fixed linear left inverse. Thus the direct sum of all block tensors of $G$ is a linear restriction of $K$ independent copies of $T_Q$. In this restriction the same block input is copied into the different masked evaluations; this is permitted by the two input linear maps. Decoding is solely a linear map on the output leg. No product between recovered values is used.
+
+Take a direct sum of these restrictions over the depth groups, giving $U_Q\preceq\bigoplus_{j=1}^{K_0}T_Q$ for $K_0=K\,|\{G\}|\le K L_H^2$. The first restriction was proved in Section~\ref{sec:compiler}. Rank is monotone under linear restrictions and subadditive under direct sums. For asymptotic rank the bound $\ar(\bigoplus_{j=1}^k T)\le k\ar(T)$ follows directly by taking tensor powers, which form $k^m$ independent copies of $T^{\otimes m}$ at power $m$. Taking $m$th roots proves the desired rank comparison. No assertion of general rank additivity enters the argument.
+\end{proof}
+
+\section{From the reversible compiler to an exact exponent}
+We now use the accepted rectangular results. For every bilinear map with a division-free circuit of $s$ arithmetic gates its tensor rank is at most $2s$. To see this, retain at each gate its components of bidegree $(0,0),(1,0),(0,1),(1,1)$ in the two variable groups. A multiplication introduces at most two products between linear forms of different groups, while the other bilinear terms are scalar multiples of prior ones. At the outputs the bilinear components are linear combinations of these products. This argument holds for formal polynomials in any characteristic. Hence Theorem~\ref{thm:rank} and \eqref{eq:S} give $C_F\ge\spec/(2K_0)$. Also $\ar(T_Q)\ge D$ by the input flattening (the algebra has a unit, and the same flattening rank multiplies under tensor powers). Since $T_Q\preceq U_Q$, we have $\spec\ge D$.
+
+\begin{lemma}[A heterogeneous list loses only polylogarithms]\label{lem:bins}
+For all the blocks, $\spec\le\prof\le8 L_D^3\spec$.
+\end{lemma}
+\begin{proof}
+The first inequality follows by maximizing a sum in \eqref{eq:S} instead of maximizing each term. Bin the blocks by the three integers $\floor{\log_2 r_b},\floor{\log_2 t_b},\floor{\log_2 c_b}$. There are at most $L_D^3$ bins by Lemma~\ref{lem:ledger}. In a nonempty bin with base sizes $r_0,t_0,c_0$ powers of two, every dimension lies between its base and twice its base. By monotonicity of asymptotic rank under padding and submultiplicativity under tensor products, and $\rk(\mm222)\le8$, every $\rho_b\le8\rho(r_0,t_0,c_0)$. Take a point of $\mathcal K$ maximizing the base summand; such a point exists and evaluates it to $\rho(r_0,t_0,c_0)$ by the single-term case of \eqref{eq:S}. Its coordinates are nonnegative, so the sum at this point is at least the bin population times the base value. Thus the sum of the individual $\rho_b$ in that bin is at most $8\spec$. Summing over bins proves the bound. The estimate never assumes that distinct rectangular shapes have a common maximizing spectral point.
+\end{proof}
+
+\begin{lemma}[Uniform slack across rectangular dimensions]\label{lem:uniform}
+For every $\eps>0$ and fixed field $F$ there is a constant $C_{F,\eps}$ such that, for all integer $1\le r,t,c\le D$, the product costs at most $C_{F,\eps}D^\eps\rho(r,t,c)$ in formal division-free arithmetic.
+\end{lemma}
+\begin{proof}
+A fixed-shape exponent cannot be applied with an unbounded set of changing shapes without a uniformity argument. Choose an integer $q>12/\eps$, and let $N=\max(2,D)$. Round each of $\log_N r,\log_N t,\log_N c$ up to the nearest multiple of $1/q$ in $[1/q,1]$, including rounding zero up. Denote the resulting fixed-grid triple by $(a,b,c')$ and padded dimensions by $r'=\ceil{N^a},t'=\ceil{N^b},c''=\ceil{N^{c'}}$. Each padded dimension is at most its original times $2N^{1/q}$. For every triple in the finite grid, the accepted exponent \cite{web} gives an upper bound $O_{F,\eps,q}(N^{\Omega(a,b,c')+\eps/4})$ for the padded product. The maximum of finitely many constants is independent of the original dimensions. By \eqref{eq:R} and homogeneity and monotonicity,
+\[
+ N^{\Omega(a,b,c')}\le\rho(r',t',c'')
+ \le f^3\rho(r,t,c),\qquad f=\ceil{2N^{1/q}}.
+\]
+The last inequality follows from padding to $(fr,ft,fc)$, tensor factorization of multiplication shapes and the naive rank bound $f^3$ for $\mm fff$. Since $3/q+\eps/4<\eps$, this proves the claimed uniform-slack upper bound. In the first inequality one may use directly the nonnegative-coordinate support formula for $\Omega$ in \cite{sum}; rounding up the dimensions cannot decrease it.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Lemma~\ref{lem:uniform} to every block, then add the outputs as in the compiler. The total overhead for additions is bounded by $O(\prof)$, since the tensor rank of each product, even asymptotically, is at least its output flattening rank $r_bc_b$. The total cost is $O_{F,\eps}(D^\eps\prof)$. Combining this with Lemma~\ref{lem:bins} and applying the upper bound with slack $\eps/2$ proves \eqref{eq:mainS}. The lower bound was proved at the beginning of this section and yields \eqref{eq:mainP} by the same lemma. For the scalar test, the upper bound adds an entrywise dot product with $z$ at cost $O(D)$. Conversely, reverse differentiation with respect to every $z$ coordinate extracts all outputs of \eqref{eq:prod} at constant-factor gate overhead. Indeed each binary gate propagates at most two adjoint updates using the formal chain rule, after a forward evaluation. This works in every characteristic and makes no approximation. Hence the scalar test has the same exponent.
+\end{proof}
+
+\section{A succinct, polynomial-time complexity certificate}
+\begin{theorem}[No path enumeration]\label{thm:compact}
+Given the explicit acyclic multigraph with positive vertex weights in binary, one can compute an integer $E$ in deterministic polynomial bit time in the graph and weight encoding length such that
+\[
+ E\le\prof(Q,d)\le16E.
+\]
+The conclusion about $\prof$ is conditional on the accepted formula \eqref{eq:R}. The integer computation itself uses only graph traversal and rational and integer arithmetic. In particular the instance exponent from Theorem~\ref{thm:main} is determined up to subpolynomial factors by a certificate obtainable without enumerating the $D$ scalar coordinates.
+\end{theorem}
+\begin{proof}
+Compute $P(v)$ and $S(v)$ by the two topological dynamic programs of Section~\ref{sec:compiler}. Compute the heavy arrows and chains. The weighted entry and exit counts are
+\[
+ e(v)=d_v+\sum_{u\to v\ \mathrm{light}}P(u),\qquad
+ f(v)=d_v+\sum_{v\to w\ \mathrm{light}}S(w).
+\]
+Indeed a nonempty entry path ends in one particular light arrow; deleting it yields an arbitrary incoming path at its tail. The exit identity is dual. On a chain the block dimensions are just interval sums of $e$, $d$ and $f$, so prefix sums and interval intersections compute every triple $(r_b,t_b,c_b)$. There are at most $2m-1$ rectangles on a chain of $m$ vertices and hence at most $(2m-1)^2$ candidate pairs. The total number of candidates is at most $4|V(Q)|^2$. Also $D=\sum_v d_vP(v)$ and $H$ is computed by the weighted longest-path dynamic program. All integer counts have polynomial bit length: each nonempty path is determined by its set of arrows (the topological order fixes their sequence), and therefore $D\le (|V(Q)|+2^{|E(Q)|})\max_v d_v^2$. In particular the binary length of $D$ is polynomial in the explicit input length.
+
+For each block put $u=\floor{\log_2 r_b}$, $v=\floor{\log_2 t_b}$ and $w=\floor{\log_2 c_b}$, which are obtained by integer bit lengths. Define
+\[
+ E=\sum_{b\in\B}2^{\floor{\Omega(u,v,w)}}.
+\]
+Equation~\eqref{eq:omega} gives a rational number exactly for integer $u,v,w$, including the zero-coordinate case. By homogeneity and the accepted formula,
+\[
+ 2^{\floor{\Omega(u,v,w)}}\le\rho(2^u,2^v,2^w)
+ \le\rho(r_b,t_b,c_b)\le8\rho(2^u,2^v,2^w)
+ <16\,2^{\floor{\Omega(u,v,w)}}.
+\]
+The last padding inequality is the same as in Lemma~\ref{lem:bins}. Summing proves the claim. Every summand has $O(\log D)$ bits because $\rho(r_b,t_b,c_b)\le r_bt_bc_b\le D^3$; the sum has only polynomially many terms. Thus exact integer and rational arithmetic suffices in polynomial bit time. The output estimates the profile, not the optimal finite-size gate count within a constant factor: the comparison with circuit complexity still carries the factors of Theorem~\ref{thm:main}.
+\end{proof}
+
+The companion \texttt{profile.py} implements this certificate. It accepts any vertex ordering, allows parallel arrows, and rejects directed cycles. It can output the entire shape list on request. The regression suite compares this compact shape computation with the path-enumerating reference on all tested quivers, including reversed vertex labels. This is an algorithm for predicting the arithmetic exponent of a succinctly given family, not for performing a multiplication of exponentially large inputs in polynomial time.
+
+\section{A connected branching phase transition}\label{sec:hourglass}
+The instance law is useful because the cost of an unbalanced rectangle is not dictated by its shortest side alone. We give an explicit family with a particularly simple sharp formula.
+
+\begin{theorem}[Hourglass quivers]\label{thm:hourglass}
+Take a directed chain of $h\ge2$ vertices, attach $r$ distinct sources by arrows into its first vertex, and $c$ distinct sinks by arrows out of its last vertex. All weights are one. For $r,c\ge h$, under the accepted rectangular exponent, its multiplication cost satisfies
+\[
+ \tfrac12\rho(r,h,c)\le C_F\le O_{F,\eps}(D^\eps\rho(r,h,c)),
+ \quad D=rc+h(r+c)+\tfrac12h(h+1)+r+c,\quad H=h+2.
+\]
+In particular for $r=c=\ceil{h^a}$, fixed $a\ge1$, the exact arithmetic exponent in $D$ is
+\begin{equation}\label{eq:phase}
+ \boxed{\quad 1+\frac{(2-a)_+^2}{8a}.\quad}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Every comparable vertex pair has exactly one path. The displayed coordinate count lists chain subpaths, source-to-chain and chain-to-sink paths, source-to-sink paths, and the empty source/sink paths. All cuts at a source or a sink can be evaluated in $O(D)$ operations: these are endpoint cuts. For central cuts form one matrix with rows indexed by the $r+h$ source and chain vertices, columns by the $h$ central vertices, and entries of the first input on their unique paths, zero on incomparable pairs. Likewise form a matrix of the second input with central rows and $h+c$ chain/sink columns. Their product gives exactly the sum of central-cut contributions, because there is at most one path for a comparable pair and any composable pair concatenates to it. Ignore invalid outputs. No central cut of a source or sink empty path is included. As $r,c\ge h$, the padded shape is at most $(2r,h,2c)$, whose asymptotic rank is at most $4\rho(r,h,c)$ by multiplication with the trivial shape $(2,1,2)$. Lemma~\ref{lem:uniform} supplies the upper bound; $D=\Theta(rc)$ and $\rho\ge rc$ absorbs the endpoint work. For the lower bound keep only first-input source-to-central paths and second-input central-to-sink paths, and project onto source-to-sink outputs. This is the full $r\times h$ by $h\times c$ product, so bilinearization and \eqref{eq:R} give the lower bound.
+
+For $r=c=h^a$ at exponent resolution the log-shape in units of $\ln h$ is $(a,a,1)$. Equation~\eqref{eq:omega} gives $2a+(2-a)_+^2/4$. Since $\ln D=(2a+o(1))\ln h$, dividing by $2a$ proves \eqref{eq:phase}; ceiling changes only constant padding factors.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Leaf exponent $a$ & $H$ in terms of $D$ & Prior worst-case exponent & Exact instance exponent\\
+\midrule
+$1$ & $D^{1/2+o(1)}$ & $9/8$ & $9/8$\\
+$5/4$ & $D^{2/5+o(1)}$ & $11/10$ & $169/160$\\
+$3/2$ & $D^{1/3+o(1)}$ & $13/12$ & $49/48$\\
+$2$ & $D^{1/4+o(1)}$ & $17/16$ & $1$\\
+$3$ & $D^{1/6+o(1)}$ & $25/24$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The transition at $a=2$ is sharp for this family. At $a=3/2$ the improvement over the general longest-path exponent is $D^{1/16}$ at exponent resolution. At $a=2$ it is again $D^{1/16}$. These are connected graphs with many longest paths, not chains hidden among isolated vertices. The table compares with the global worst-case bound of \cite{path}; its more refined rectangular algorithm already suggests the fast upper bound. The new contribution is the converse for general quivers, and the sharp branching law including a direct lower bound for this family.
+
+The two coarse parameters cannot characterize individual instances. For example take integers $k\to\infty$, $H=k^4$, $D=k^{12}$. One $H$-vertex chain plus enough isolated vertices has complexity $\Theta(D)$: the chain is upper triangular matrix multiplication, bounded by $O_{F,\eps}(H^{9/4+\eps})=O(D)$ for any fixed $\eps<3/4$, and the isolated products take linear work. The unit flattening gives the matching lower bound. Instead take $\floor{D/(H(H+1)/2)}$ disjoint chains of length $H$ in vertices and fill the remainder with isolated vertices. The predecessor's worst-case construction and bound give exponent $13/12$ for these very same $D,H$. Thus the information added by the profile can change the polynomial exponent, not just constants.
+
+\section{Scope, reproducibility, and further questions}
+The mathematical novelty of the proposed extension is the unconditional reverse restriction of the entire rectangular compiler. Depth grouping is essential: merely counting input multiplicities across all blocks would not rule out unwanted cross terms. Binary decoding is also essential: simply treating output entries routed to the same path as independent would not prove a direct-sum lower bound. Together they give a per-quiver rank comparison and the conditional exponent theorem. The predecessor supplies the forward decomposition; the asymptotic sum package supplies its spectral evaluation; the web item supplies exact rectangular circuit exponents. None of those accepted results is independently re-proved or re-verified here.
+
+The companion \texttt{verify.py} enumerates the formal cut monomials and the compiler monomials independently. It checks their equality, the coordinate ledgers, the absence of mixed-block monomials in each group, and masked recovery for random independent block inputs. It treats parallel arrows as different path labels, and tests nontrivial matrix-valued vertices. The recorded run covers 77 quivers, 417 blocks, 134 depth groups, 5,205 symbolic cut terms, and 12,616 decoded block output coordinates across fields of orders 2, 3, 5 and 101. It performs 14,816 masked original product evaluations and 154 compact-profile comparisons. The small examples use direct multiplication, not a fast rectangular backend. Finite tests are regression checks, not proof of asymptotic bounds. The new proof is written mathematics, not a Lean or Rocq development.
+
+The root and web indices, the web exact-exponent statement, and several relevant package papers or README files were inspected through the GitHub connector. The source manifest records their paths and relevant hashes. A targeted literature query found standard path-algebra and rank-complexity background, but was not a comprehensive priority search. We make no worldwide novelty or peer-review claim. The statement is conditional on the stipulated catalogued results wherever numerical exponents are asserted; the structural theorem is independent of them. The repository was not changed. Circuit constants may depend on the fixed field and slack, and the topology is fixed for each circuit. The manuscript makes no claim about bit complexity, numerical stability, rational circuits with poles, the cost of generating full multiplication circuits from succinct graph encodings, or the full per-instance inversion problem.
+
+\paragraph{Further research questions.}
+Can the logarithmic mask and depth overhead be reduced or removed, perhaps by a direct degeneration of $T_Q$? Can the reverse restriction be generalized to incidence algebras (which identify parallel paths), or to quotients by monomial relations without exponential path lists? Is there a sharp per-instance inversion law, where the quadratic term of a formal inverse is $XY+YX$ rather than the ordered product $XY$? Can the succinct certificate be refined to predict finite-size gate counts, or compute the spectral maximum with a small certified relative error? Finally, can the combinatorial restriction be formalized in Lean independently of the rectangular exponent hypothesis?
+
+\begin{thebibliography}{9}
+\bibitem{path} ProveIt, \emph{Sharp complexity of acyclic path algebras: A longest-path law, two-sided heavy chains, and optimal inversion}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/path_algebra_complexity_2026-12-02/paper.tex}{Source manuscript}, especially Sections 3--5 and the finer profile (Eq.\ \texttt{eq:local}).
+\bibitem{sum} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Source manuscript}, Theorems 1.1--1.3 and input R.
+\bibitem{web} OpenAI math, exact square, dual and rectangular exponent claims, catalogued in ProveIt web item 107. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{Catalog statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean#L121-L131}{pinned rectangular comparator}. See also \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{item 379.6} for the square statement and its model.
+\bibitem{strassen} V. Strassen, The asymptotic spectrum of tensors, \emph{J. Reine Angew. Math.} 384 (1988), 102--152.
+\bibitem{bs} W. Baur and V. Strassen, The complexity of partial derivatives, \emph{Theoret. Comput. Sci.} 22 (1983), 317--330.
+\end{thebibliography}
+\end{document}

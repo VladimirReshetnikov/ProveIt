@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,geometry,microtype,xcolor,hyperref}
+\geometry{margin=1in}
+\definecolor{navy}{HTML}{173B55}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy,pdftitle={Instance-optimal multiplication in acyclic path algebras}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\R}{\operatorname{R}}
+\newcommand{\AR}{\widetilde{\operatorname{R}}}
+\newcommand{\MM}{\mathsf{M}}
+\newcommand{\C}{\mathsf C}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\op}{\operatorname}
+\title{\bfseries Instance-optimal multiplication in acyclic path algebras\\[4pt]\large Independent rectangular products from a monotone logarithmic potential}
+\author{Research note extending the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The ProveIt path-algebra theorem gives a sharp worst-case bound in the dimension $D$ and weighted longest-path length $H$, but leaves its finer rectangular cost profile without a matching lower bound. We prove that the latter profile is instance-optimal up to subpolynomial factors, for every acyclic quiver with arbitrary positive vertex dimensions over every fixed field. Write $\Phi$ for the sum of the asymptotic ranks of the rectangular matrix products in the predecessor's heavy-chain decomposition. Then the exact arithmetic complexity is between $\Omega(\Phi/(1+\log D)^6)$ and $O_\eps(D^\eps\Phi)$, without any numerical matrix multiplication conjecture. Under the catalogued exact rectangular exponent and exact asymptotic sum formula, the logarithmic loss improves to fifth power, and an explicit grouped spectral certificate approximates the asymptotic rank of the entire algebra within a cubic logarithmic factor. The new ingredient is a monotone logarithmic potential that isolates direct sums of matrix products by coordinate restriction, despite overlaps of paths in the original decomposition. The law applies also to one scalar trilinear readout. We exhibit connected quivers with the same dimension and height scales but different exact exponents, including a near-linear regime versus the previous worst-case $D^{17/16}$. All reductions are proved here; the catalogued numerical exponents are taken as stipulated, not independently certified.
+\end{abstract}
+
+\section{Problem and statements}
+Let $Q$ be a finite nonempty directed acyclic multigraph (parallel arrows are allowed). A path includes an empty path $e_v$ at each vertex. Assign positive integer weights $d_v$ to vertices and let
+\[
+ \A=\bigoplus_{p\in\mathcal P(Q)}\F^{d_{s(p)}\times d_{t(p)}},\qquad
+ (ab)_p=\sum_{p=uv}a_u b_v.
+\]
+Here the sum includes cuts at both endpoints, only once for the empty path. This is the matrix-valued path algebra, not the incidence algebra obtained by identifying distinct paths with the same endpoints. Write $D=\dim\A=\sum_p d_{s(p)}d_{t(p)}$, $H=\max_p\sum_{v\in p}d_v$, and $L=1+\lfloor\log_2 D\rfloor$. We use formal division-free straight-line circuits over a fixed field $\F$ (binary additions, subtractions and multiplications, constants allowed); identities are polynomial identities even over finite fields. The topology and coordinate indexing are fixed before the algebra inputs. Arithmetic operations, rather than bit complexity, are the measure. The unit is the element with identity matrices on empty paths and zero elsewhere.
+
+Let $T_\A$ be the bilinear multiplication tensor, $\C(\A)$ the minimum circuit size for the full product, and $\R(T)$ and $\AR(T)=\lim_{n\to\infty}\R(T^{\otimes n})^{1/n}$ ordinary and asymptotic tensor rank. Put $\MM(r,t,c)=\sum_{i,j,k} x_{ij}\otimes y_{jk}\otimes z_{ik}$, with ranges $r,t,c$, and $\rho(r,t,c)=\AR(\MM(r,t,c))$. The same notation applies when a dimension is one. We use standard tensor restriction (linear maps on the three legs), and the standard spectral theorem for asymptotic rank \cite{strassen}. In particular, $\AR$ is monotone under restriction, submultiplicative under tensor products and subadditive under direct sums; $\AR(\bigoplus_{j=1}^k T)=k\AR(T)$ for identical tensors, by the maximum-over-spectral-points characterization. These facts hold over the fixed field of the tensor. They do not assert additivity for heterogeneous direct sums.
+
+The predecessor \cite{predecessor} proves an upper bound $O_\eps(DH^{\omega-2+\eps}(1+\log D)(1+\log H))$, with a matching worst-case power. Its refined profile, defined by the heavy-chain rectangular decomposition recalled in Section~\ref{sec:blocks}, is a list $\mathcal B$ of rectangular products with dimensions $(r_b,t_b,c_b)$, and permits using the exact rectangular exponent instead of square blocking. Define
+\begin{equation}\label{eq:phi}
+ \Phi=\sum_{b\in\mathcal B}\rho(r_b,t_b,c_b).
+\end{equation}
+It is important that this is the \emph{original}, unsplit list of blocks; it is not chosen adaptively using the unknown optimal multiplication circuit.
+
+\begin{theorem}[Instance-optimal path multiplication]\label{thm:main}
+For every fixed field and every $\eps>0$, there are constants $c>0$ and $C_{\F,\eps}>0$ independent of the quiver and weights such that
+\begin{equation}\label{eq:main}
+ \frac{c\Phi}{L^6}\le \frac{\AR(T_\A)}{2}\le \C(\A)
+ \le C_{\F,\eps}D^\eps\Phi.
+\end{equation}
+In particular $\C(\A)=D^{o(1)}\AR(T_\A)$ in the exponent sense: for every positive slack the ratio is bounded by a constant times $D^\eps$. The same upper and lower orders hold for computing the single scalar $\sum_{p,\alpha,\beta}z_{p,\alpha,\beta}(ab)_{p,\alpha,\beta}$ with independent readout variables $z$.
+\end{theorem}
+The constants in the lower estimate may be chosen absolute. The statement makes no claim about finite-field function complexity, bit complexity, bounded-depth circuits, or numerical stability. In particular, the $o(1)$ in exponent notation is not a uniform assertion about the cost constants as $\eps\downarrow0$.
+
+The catalog supplies the following two stronger numerical inputs \cite{rectangular,sumformula}. For sorted real $x\ge y\ge z\ge0$ put
+\begin{equation}\label{eq:omega}
+ \Omega(x,y,z)=x+y+\frac{[\max(0,(x+y)z-xy)]^2}{4xyz},
+\end{equation}
+with excess zero if $z=0$. Extend by symmetry. The claimed exact rectangular exponent gives
+\begin{equation}\label{eq:rho}
+ \rho(r,t,c)=2^{\Omega(\log_2 r,\log_2 t,\log_2 c)}.
+\end{equation}
+For the direct-sum claim define the compact curved simplex
+\[
+ \mathcal K=\{a\in\mathbb R_{\ge0}^3: a_1+a_2+a_3-h(a)\le1\},\quad
+ h(a)=\bigl(a_1^{-1}+a_2^{-1}+a_3^{-1}\bigr)^{-1},
+\]
+where $h(a)=0$ when any coordinate is zero. For a family of rectangular products the stipulated exact sum formula is
+\begin{equation}\label{eq:sum}
+ \AR\left(\bigoplus_b\MM(r_b,t_b,c_b)\right)
+ =\max_{a\in\mathcal K}\sum_b(r_bt_b)^{a_1}(t_bc_b)^{a_2}(c_br_b)^{a_3}.
+\end{equation}
+This includes the single-block formula. We explicitly distinguish this premise from classical direct-sum inequalities; heterogeneous asymptotic ranks need not add.
+
+\begin{theorem}[Grouped spectral certificate]\label{thm:spectral}
+There is a combinatorially explicit splitting and coloring of $\mathcal B$ into at most $K=(2L-1)(L+1)^2$ colors such that, writing $T_g$ for the direct sum of the split rectangular products in color $g$ and $\Psi=\sum_g\AR(T_g)$, one has unconditionally
+\begin{equation}\label{eq:psi}
+ \max_g\AR(T_g)\le\AR(T_\A)\le\Psi\le K\AR(T_\A).
+\end{equation}
+Under \eqref{eq:sum}, $\Psi$ is given by a sum of explicit three-variable maximizations, and
+\begin{equation}\label{eq:improved}
+ \Phi\le4(L+1)^2\Psi\le4(L+1)^2K\AR(T_\A).
+\end{equation}
+Thus the lower bound in \eqref{eq:main} improves to $\Omega(\Phi/L^5)$. Both $\Phi$ (under \eqref{eq:rho}) and $\Psi$ (under \eqref{eq:sum}) determine the exact exponent for each growing family of quivers. No enumeration of individual paths is required to construct their shape lists from the weighted quiver.
+\end{theorem}
+
+\section{The predecessor's blocks}\label{sec:blocks}
+We recall the structural decomposition in \cite{predecessor}, giving details needed for the restriction argument. Define weighted path counts
+\begin{equation}\label{eq:ps}
+ P(v)=d_v+\sum_{e:u\to v}P(u),\qquad S(v)=d_v+\sum_{e:v\to w}S(w).
+\end{equation}
+Equivalently $P(v)=\sum_{p:t(p)=v}d_{s(p)}$ and $S(v)=\sum_{p:s(p)=v}d_{t(p)}$. Thus $\sum_v d_vP(v)=\sum_v d_vS(v)=D$. Each count lies between one and $D$. Along an arrow $u\to v$, $P(v)>P(u)$ and $S(u)>S(v)$.
+
+An arrow is doubly heavy when $2P(u)>P(v)$ and $2S(v)>S(u)$. At most one such arrow enters or leaves any vertex, by \eqref{eq:ps}; the arrows form disjoint directed chains, including singleton vertices. Every path has at most $2L-1$ maximal consecutive heavy runs (including single vertices), since a nonheavy arrow doubles $P$ or halves $S$. A path can leave and reenter a heavy chain through nonheavy arrows, so one must distinguish runs from chains.
+
+Fix a heavy chain $C=(v_0,\ldots,v_{m-1})$; denote its subpath by $C[i,j]$. Let $E_i$ be the paths ending at $v_i$ that are empty or have nonheavy last arrow, and $F_k$ the paths starting at $v_k$ that are empty or have nonheavy first arrow. Every path ending at $v_j$ decomposes uniquely as $aC[i,j]$ with $a\in E_i$, and every path starting at $v_j$ uniquely as $C[j,k]b$ with $b\in F_k$. Each pair $(a,b)\in E_i\times F_k$ for $i\le k$ specifies the path $aC[i,k]b$ with a marked maximal heavy run; every such run arises this way.
+
+Use a balanced binary tree of intervals of the indices of $C$, halving a nonsingleton interval into consecutive left and right child intervals. At an internal node of depth $u$ include the rectangle $(I,J_1)$ of its left and right children; at a leaf include the singleton diagonal rectangle at the leaf's depth. The collection partitions all ordered pairs $(i,j)$ with $i\le j$. The two coordinates lie at the lowest common ancestor's opposite children when distinct and at a leaf otherwise. For each rectangle pair $(I,J_1),(J_2,K')$ with $J=J_1\cap J_2$ nonempty, take the block $(I,J,K')$. (The notation $K'$ is an interval, not the color bound $K$.) These blocks partition ordered triples $i\le j\le k$ on each chain. Let $u_b,w_b$ be the depths of the two underlying rectangles. At every fixed depth, intervals from distinct nodes are disjoint, and each position belongs to at most one first interval and at most one second interval at that depth. Depths are at most $\lceil\log_2 m\rceil\le L$.
+
+The row set of block $b$ is $(a,\alpha)$ with $a\in E_i,\ i\in I,\ 1\le\alpha\le d_{s(a)}$; the middle set is $(j,\gamma)$ with $j\in J,\ 1\le\gamma\le d_{v_j}$; the column set is $(b',\beta)$ with $b'\in F_k,\ k\in K',\ 1\le\beta\le d_{t(b')}$. We retain the original names $(r_b,t_b,c_b)$ for the corresponding dimensions. The matrices of the block are
+\[
+ X_{(a,\alpha),(j,\gamma)}=(a^{\rm in}_{aC[i,j]})_{\alpha\gamma},\quad
+ Y_{(j,\gamma),(b',\beta)}=(b^{\rm in}_{C[j,k]b'})_{\gamma\beta}.
+\]
+The output of their product is accumulated at $(aC[i,k]b',\alpha,\beta)$ in $ab$. Each summand of algebra multiplication corresponds to exactly one cut, heavy run and rectangle pair, so the sum of these block computations is the required product.
+
+Within a block the two input maps are injective by the unique maximal trailing and leading heavy runs. The output map is also injective: choose any $j\in J$; the specified maximal run contains $v_j$, which occurs at most once in an acyclic path. Hence the run and both entry/exit paths are determined. In particular $r_bt_b,t_bc_b,r_bc_b\le D$. Also $\sum_b r_bc_b\ge D$, since every output has a cut. Flattenings of $\MM(r,t,c)$ give $\rho\ge\max(rt,tc,rc)$; thus $\Phi\ge D$. These observations will cover all linear copying and accumulation overheads.
+
+\section{New ingredient: isolating all blocks of a color}\label{sec:isolation}
+The obstacle to a matching lower bound is that the original block sum is not itself a direct sum. Input paths are reused at different rectangle depths, and output paths can cross many heavy runs. We solve both issues by coloring and, crucially, choosing a potential that is constant only along heavy arrows.
+
+\begin{lemma}[One-dimensional separator]\label{lem:pot}
+Define $\lambda(v)=\lfloor\log_2 P(v)\rfloor-\lfloor\log_2 S(v)\rfloor$. Along every directed path, $\lambda$ is nondecreasing and lies in $[-(L-1),L-1]$. If an arrow preserves $\lambda$, it is doubly heavy. Consequently the positions on any path with a fixed value of $\lambda$ form an interval contained in one maximal heavy run.
+\end{lemma}
+\begin{proof}
+The first floor is nondecreasing along arrows and the second is nonincreasing. Equality of their difference forces equality of both floors. Thus the endpoints of an arrow preserving $\lambda$ have their $P$ counts in the same dyadic half-open interval, and similarly their $S$ counts. It follows that $P(v)<2P(u)$ and $S(u)<2S(v)$, exactly the two heavy inequalities. Monotonicity gives contiguity of equal-value positions along a path, and preservation of the potential gives the heavy-run conclusion. The stated range follows from $1\le P,S\le D$.
+\end{proof}
+
+Split every original block $b$ into nonempty middle subsets $J_{b,h}=\{j\in J:\lambda(v_j)=h\}$. Each subset is consecutive, but consecutiveness is not needed for the matrix indexing. Keep the row and column sets unchanged and let the new inner dimension be $t_{b,h}=\sum_{j\in J_{b,h}}d_{v_j}$. Assign the split block the color
+\begin{equation}\label{eq:color}
+ g=(h,u_b,w_b).
+\end{equation}
+There are at most $(2L-1)(L+1)^2=K$ colors globally, not per chain. Splitting the middle dimension just partitions the sum over cuts, so the full algebra product is still the sum of split block products.
+
+\begin{lemma}[Exact colored direct-sum restriction]\label{lem:direct}
+For each color $g$, let $T_g$ be the direct sum of its split matrix multiplication tensors. Then $T_g\le T_\A$ by coordinate restriction. In fact zeroing all first and second input coordinates outside those used by this color, and deleting unused output coordinates, gives precisely the independent products, without cancellation, interpolation, or border degeneration.
+\end{lemma}
+\begin{proof}
+Fix $g=(h,u,w)$. First consider a middle vertex $v_j$ in a heavy chain. At depth $u$, at most one rectangle has $j$ in its second interval; at depth $w$, at most one rectangle has $j$ in its first interval. Thus $v_j$ is a middle vertex of at most one block of this color, including across chains since chains partition vertices. Within that block, each scalar input label in either input has a unique representation. Different blocks of this color cannot share a first input coordinate because the path ends at its middle vertex, and cannot share a second input coordinate because the path starts at its middle vertex.
+
+We next check that the output labels of all blocks of this color are disjoint. If a path $p$ is an output of two such blocks, it has a cut at a vertex of potential $h$ in each marked run. By Lemma~\ref{lem:pot} these cuts belong to the same maximal heavy run of $p$. Its entry and exit positions $i,k$ and paths $a,b'$ are then the same. At depth $u$, at most one rectangle has $i$ in its first interval; at depth $w$, at most one rectangle has $k$ in its second interval. The rectangle pair is therefore the same, as is the split middle subset with potential $h$. This is one block, whose output map is injective as already proved.
+
+Finally suppose a nonzero term remains when all unused input coordinates are set to zero. The first path must end at the same vertex where the second path starts, and their internal matrix index must agree, by the definition of path multiplication. Since that middle vertex belongs to at most one block of the color, the two input coordinates belong to the same block. Their concatenation is exactly the output coordinate assigned by that block. Conversely all products appearing in its matrix multiplication survive. This proves the exact restriction with mutually disjoint labels in all three legs. It also shows that all other output coordinates vanish under this input restriction.
+\end{proof}
+
+The key difference from the worst-case chain argument is that \emph{all} blocks of a fixed color, including different shapes and different chains, are extracted at once. Selecting a single large chain or a single large rectangular product would not suffice to account for a heterogeneous collection of many modest blocks.
+
+\section{Rank bounds and the instance-specific cost}\label{sec:rank}
+By Lemma~\ref{lem:direct}, $\AR(T_g)\le\AR(T_\A)$ for every color. In the other direction the original multiplication tensor is a restriction of the direct sum of all split products: the first two legs duplicate algebra input coordinates as needed, and the third accumulates the output coordinates. These linear maps exist even if coordinates overlap across colors. Subadditivity for direct sums yields
+\[
+ \AR(T_\A)\le\AR(\bigoplus_g T_g)\le\sum_g\AR(T_g)=\Psi.
+\]
+This proves \eqref{eq:psi}. It is an unconditional structural statement.
+
+Write $\Phi'=\sum_{b,h}\rho(r_b,t_{b,h},c_b)$ for the split list. The tensor of each unsplit product is a restriction of the direct sum of its split products (the corresponding inner ranges are partitioned); hence $\Phi\le\Phi'$. All shapes have each side at most $D$. Within a color, group shapes by the three integers $\lfloor\log_2 r\rfloor,\lfloor\log_2 t\rfloor,\lfloor\log_2 c\rfloor$; there are at most $L^3$ groups. If a group has $k$ members, let $r_0,t_0,c_0$ be its dyadic lower endpoints. Its direct sum restricts to $k$ independent copies of $\MM(r_0,t_0,c_0)$. Each member's asymptotic rank is at most $8\rho(r_0,t_0,c_0)$: pad each side to twice its lower endpoint and use tensor multiplication by $\MM(2,2,2)$, whose ordinary rank is at most eight. By the identical-summand property from the spectral theorem, $\AR(T_g)\ge k\rho(r_0,t_0,c_0)$. Summing across shape groups gives
+\begin{equation}\label{eq:uncond}
+ \Phi\le\Phi'\le 8L^3\Psi\le 8L^3K\AR(T_\A).
+\end{equation}
+Since $K=O(L^3)$, this is the unconditional sixth-power loss. No rectangular exponent formula is used.
+
+\paragraph{Improvement using the catalogued sum formula.}
+The compact set $\mathcal K$ of \eqref{eq:sum} is contained in $[0,1]^3$: $h(a)$ is at most each nonzero coordinate, so the defining expression is at least any one coordinate. It is downward closed. In the positive octant, its defining expression has partial derivative $1-(h(a)/a_i)^2\ge0$; continuity gives the assertion at the boundary. For every pair $(i/L,j/L)$ with integers $0\le i,j\le L$ for which a point in $\mathcal K$ exists, retain the point with these first two coordinates and maximal third coordinate. Compactness ensures it exists. The resulting grid $\mathcal N$ has at most $(L+1)^2$ points. For each $a\in\mathcal K$ there is $a'\in\mathcal N$ with $a'_1,a'_2$ at most $1/L$ below $a_1,a_2$, and $a'_3\ge a_3$. Since all three leg dimensions of a split block are at most $D<2^L$, its spectral value at $a'$ is at least one quarter of its value at $a$. By \eqref{eq:sum} applied to one block, $\rho_b$ is at most four times the maximum of its spectral values on $\mathcal N$. Therefore in each color
+\begin{align*}
+ \sum_{b\text{ of color }g}\rho_b
+ &\le 4\sum_{a'\in\mathcal N}\sum_{b\text{ of color }g}
+ (r_bt_b)^{a'_1}(t_bc_b)^{a'_2}(c_br_b)^{a'_3}\\
+ &\le4(L+1)^2\AR(T_g).
+\end{align*}
+Here the notation $b$ in the sum denotes a split block. Sum over colors and use $\Phi\le\Phi'$ to obtain \eqref{eq:improved}. The improvement uses the actual heterogeneous sum formula, not a false assumption that asymptotic rank adds over arbitrary tensors.
+
+\paragraph{From formal circuit size to tensor rank.}
+For a circuit of size $s$ computing a bilinear map, retain its components of bidegrees $(0,0),(1,0),(0,1),(1,1)$ in the two groups of inputs. At a multiplication gate the new bilinear component is a linear combination of prior bilinear components and at most two products of linear forms, one from each group. Thus all bilinear outputs are linear combinations of at most $2s$ rank-one bilinear forms. This proves $\R(T_\A)\le2\C(\A)$, hence $\AR(T_\A)/2\le\C(\A)$. The argument holds in every characteristic. Combining with \eqref{eq:uncond} and \eqref{eq:improved} proves the lower bounds.
+
+\section{Uniform exponent upper bound}\label{sec:upper}
+A small technical point matters: asymptotic rank concerns tensor powers of a fixed tensor, whereas the block shapes may vary arbitrarily with the quiver. We supply a uniform-in-shape arithmetic bound with arbitrary exponent slack.
+
+\begin{lemma}[Uniform rectangular bound in terms of asymptotic rank]\label{lem:uniform}
+For each fixed field and $\eps>0$ there is a constant $C_{\F,\eps}$ such that for all $D\ge2$ and integers $1\le r,t,c\le D$ the rectangular product can be computed with at most $C_{\F,\eps}D^\eps\rho(r,t,c)$ arithmetic operations.
+\end{lemma}
+\begin{proof}
+Choose a fixed integer $q$ sufficiently large relative to $1/\eps$. Put $s=\lceil\log_2 D/q\rceil$. Round each dimension $d\in\{r,t,c\}$ up to $2^{s m(d)}$, where $m(d)=\lceil\log_2 d/s\rceil\in\{0,\ldots,q\}$. The padded tensor is the $s$th tensor power of a fixed-shape tensor $U=\MM(2^{m(r)},2^{m(t)},2^{m(c)})$ from a finite list. The ratio of each padded dimension to the original is at most $2^s\le2D^{1/q}$. By padding once more to integer multiples of the original dimensions, monotonicity and submultiplicativity give that the padded asymptotic rank is at most $(2^s)^3\rho(r,t,c)$ (the integer $2^s$ suffices for each multiplicative padding). Thus $\AR(U)^s\le 8D^{3/q}\rho(r,t,c)$.
+
+For every tensor $U$ in the finite list and every fixed $\eta>0$, choose one positive integer $k$ and a rank decomposition of $U^{\otimes k}$ with rank $R\le 2^{\eta k}\AR(U)^k$; existence follows from the defining limit. Recursively apply this fixed bilinear matrix product algorithm to blocks, padding the tensor power from $s$ up to the next multiple of $k$. The fixed linear maps at each recursive node cost a constant times the input/output block dimensions. These dimensions at level with $j$ powers remaining are at most $R^j$ by flattening lower bounds for the base matrix product tensor. A recursion with $R$ child products per node therefore costs at most $O((1+s)R^{\lceil s/k\rceil})$, with constants depending on the chosen finite scheme. This also holds for the scalar case. It is $O_{U,\eta}((1+s)2^{\eta s}\AR(U)^s)$. Since $s\le1+\log_2 D/q$, choose $q$ large and then $\eta$ fixed small enough that $D^{3/q+\eta/q}(1+\log D)=O(D^\eps)$. There are only finitely many base tensors, so the maximum of the constants works for every shape. Zero padding and output projection do not require extra arithmetic beyond this bound. The proof is nonuniform only in the choice of finitely many fixed field constants/decompositions; there is no need to choose a new base scheme depending on the quiver.
+\end{proof}
+Apply Lemma~\ref{lem:uniform} to each original block and sum. Accumulating block outputs costs at most $\sum_b r_bc_b\le\Phi$. For $D=1$ the single scalar multiplication is trivial. This proves the upper bound in Theorem~\ref{thm:main}. Combining it with \eqref{eq:uncond} and using a smaller slack absorbs the powers of $L$, proving $\C(\A)\le O_{\F,\eps}(D^\eps\AR(T_\A))$. Likewise $\C(\A)\le O_{\F,\eps}(D^\eps\Psi)$ and $\C(\A)\ge\Psi/(2K)$. This certifies the exponent, not the exact gate count of an optimal circuit.
+
+The scalar readout $f(a,b,z)=\sum z_{p,\alpha,\beta}(ab)_{p,\alpha,\beta}$ can be computed from the product with $O(D)$ additional arithmetic operations, and $\Phi\ge D$. Conversely the vector of partial derivatives $\partial f/\partial z_{p,\alpha,\beta}$ is the product. Formal reverse-mode differentiation of a division-free scalar circuit takes a constant-factor arithmetic overhead \cite{baur}: store each gate value, seed the final adjoint with one, and propagate adjoints using the sum and product rules. The resulting derivatives may be evaluated at $z=0$. This proves the asserted scalar law over every field, with no analytic differentiability assumption.
+
+\section{A compactly computable structural certificate}\label{sec:predict}
+The dimensions of the rectangles can be found without constructing the path set. Compute $P,S,D$ by dynamic programming in topological order. On a heavy chain the weighted numbers of entries and exits are
+\begin{align*}
+ e_i&=P(v_i)-\mathbf 1_{i>0}P(v_{i-1}),\\
+ f_k&=S(v_k)-\mathbf 1_{k<m-1}S(v_{k+1}).
+\end{align*}
+Indeed the subtracted term counts all paths arriving via the unique heavy incoming arrow, or leaving via the unique heavy outgoing arrow. Then
+\[
+ r_b=\sum_{i\in I}e_i,\quad t_b=\sum_{j\in J}d_{v_j},\quad c_b=\sum_{k\in K'}f_k,
+\]
+with $t_{b,h}$ obtained by summing only at vertices of potential $h$. Iterate over chain vertices $j$ and the at most $(L+1)^2$ depth pairs for which the two rectangles exist; aggregate by rectangle pair, and additionally by $h$ for the split shapes. This produces exactly the nonempty blocks, at most $|V|(L+1)^2$ in either list. Chain prefix sums give row and column dimensions. All counts have $O(L)$ bits. Moreover $\log D$ is polynomially bounded by the binary size of an explicitly given acyclic quiver and vertex dimensions: each path has at most $|V|-1$ arrows and there are at most $|V|(|E|+1)^{|V|}$ paths, each weighted by at most $\max_v d_v^2$. Thus the shape lists can be constructed in polynomial time in the binary graph input length, even when $D$ is exponential. This is a structural prediction algorithm, not a claim that an explicit $D$-coordinate product can be output in polynomial graph-size time.
+
+Under \eqref{eq:rho}, the log of each summand of $\Phi$ is an elementary function of the logs of three integers, with a continuous boundary convention; it can be approximated from the shape list. Formula \eqref{eq:sum} likewise admits the grid evaluation described above for a polynomial-log-factor approximation. For example, the largest admissible third coordinate for a grid pair can be computed by monotone one-dimensional search, or by the defining quadratic after clearing denominators; boundary cases with a zero coordinate reduce to the linear simplex face. A small downward rounding of that coordinate changes spectral values only by a constant factor if the precision is $O(1/L)$. The accompanying Python script computes the original and split lists, and numerical estimates of $\Phi$; its floating-point output is illustrative, not a certified evaluation of arbitrary transcendental values.
+
+\section{A new connected-family phase diagram}\label{sec:examples}
+The predecessor's longest-path law is sharp only in the worst case. The following family shows a strict gap even among connected ordinary (scalar) path algebras. Assume the exact rectangular exponent \eqref{eq:rho} for the displayed numerical rates.
+
+\begin{definition}
+Let $B(M,h,N)$ consist of $M$ source leaves each pointing to the first vertex of a directed chain of $h\ge1$ vertices, and $N$ sink leaves each reached by an arrow from the last chain vertex. All weights are one, and $M,N\ge1$. The underlying undirected graph is connected.
+\end{definition}
+There is at most one path between any ordered vertex pair, so multiplication can be represented by the upper triangular block matrices
+\[
+ \begin{pmatrix}D_s&X&Z\\0&T&Y\\0&0&D_t\end{pmatrix},
+\]
+where $D_s,D_t$ are diagonal of sizes $M,N$, $T$ is triangular of size $h$, and $X,Y,Z$ are arbitrary rectangular matrices of sizes $M\times h,h\times N,M\times N$. Its parameters are
+\begin{equation}\label{eq:broom}
+ D=M+N+Mh+hN+MN+\tfrac{h(h+1)}2,\qquad H=h+2.
+\end{equation}
+\begin{proposition}[Exact bottleneck law]\label{prop:broom}
+For $M,N\ge h$, multiplication in $\A(B(M,h,N))$ has complexity between $\rho(M,h,N)/2$ and $O_{\F,\eps}(D^\eps\rho(M,h,N))$ for every $\eps>0$, without any numerical exponent premise. If $M=N=\lceil h^\beta\rceil$ for fixed $\beta\ge1$ and $h\to\infty$, the catalogued exponent gives
+\begin{equation}\label{eq:curve}
+ \C(\A)=D^{\,1+(2-\beta)_+^2/(8\beta)+o(1)}.
+\end{equation}
+Here $(u)_+=\max(u,0)$.
+\end{proposition}
+\begin{proof}
+Retain only $X$ in the first input and $Y$ in the second. The $Z$ output is an unrestricted $M\times h$ times $h\times N$ product. This gives the lower bound by bilinearization. For the upper bound, compute the two diagonal products, the triangular product, the source-to-chain block and chain-to-sink block, and the source-to-sink block. The only nontrivial dense products have shapes $(h,h,h),(M,h,h),(h,h,N),(M,h,N)$. All are coordinate restrictions of the last shape when $M,N\ge h$. All remaining work is $O(D)$ diagonal scalings and additions. Since $D=O(MN)$ and $\rho(M,h,N)\ge MN$, Lemma~\ref{lem:uniform} gives the upper estimate. In the equal-leaf regime $D=\Theta(h^{2\beta})$. In \eqref{eq:omega}, $(x,y,z)=(\beta,\beta,1)$ has value $2\beta+(2-\beta)_+^2/4$. Divide by $2\beta$ to obtain \eqref{eq:curve}; rounding by constant factors changes asymptotic rank by at most a constant factor.
+\end{proof}
+
+For comparison, take $k=\lceil h^{2\beta-2}\rceil$ disjoint scalar chains of $h$ vertices and attach a new common source with one arrow to each first vertex. This is another connected acyclic quiver, with $D'=1+k[h(h+1)/2+h]=\Theta(h^{2\beta})$ and $H'=h+1$. Its product restricts to the direct sum of $k$ independent triangular matrix algebras by zeroing all paths involving the common source. Each chain has a rectangular square product of side $\lfloor h/3\rfloor$ as a coordinate restriction, by using three consecutive disjoint vertex intervals of that length and multiplying paths from the first to the second interval by paths from the second to the third. The identical-summand property gives $\C\ge k\lfloor h/3\rfloor^{9/4}/2$. The predecessor's upper bound matches the exponent, or one can separately compute each chain and the common-source path rows using square matrix products. The resulting exponent in $D'$ is
+\[
+ 1+\frac{1}{8\beta}.
+\]
+Both examples have $D,D'=\Theta(h^{2\beta})$ and $H,H'=\Theta(h)$, with no isolated vertices. For $1<\beta<2$ the first exponent is strictly smaller, and for $\beta\ge2$ it is one. At $\beta=2$ the contrast is near-linear versus $17/16$, under the same numerical premise. These are exponent-scale comparisons, not exact equality of the integer parameters of the two graphs.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+$\beta$ & Two-sided fan & Common-source chains\\
+\midrule
+$1$ & $9/8$ & $9/8$\\
+$5/4$ & $169/160$ & $11/10$\\
+$3/2$ & $49/48$ & $13/12$\\
+$7/4$ & $225/224$ & $15/14$\\
+$2$ & $1$ & $17/16$\\
+$3$ & $1$ & $25/24$\\
+\bottomrule
+\end{tabular}
+\caption{Exponents in the dimension $D$ under the catalogued rectangular formula. ``One'' means $D^{1+o(1)}$, not necessarily an exact linear bound.}
+\end{table}
+
+\section{Scope, evidence, and further questions}
+The structural theorems strengthen the specific instance-sensitive upper bound in the predecessor, rather than merely substituting a numerical matrix multiplication exponent. The new argument is an exact coordinate restriction based on a potential with only $O(\log D)$ values. The unconditional form uses classical asymptotic rank theory; the numerical formula and sharper heterogeneous certificate use the stipulated catalogued results. A selective search of the catalog's theoretical computer science entries and a public literature search did not identify this particular instance law. This is a candidate research contribution, not a certification of worldwide priority, independent verification of the recent claims, or a peer-reviewed breakthrough.
+
+The companion finite verifier exhaustively checks the tensor support decomposition and every color restriction for small ordered DAGs, and tests random weighted multiquivers. It checks the shapes computed without path enumeration against explicitly enumerated paths. These are regression tests of identities, not a proof of asymptotic rank bounds or a Lean verification. The proofs above supply the general argument. Arithmetic constants in the fast multiplication schemes are not instantiated by the Python code. No repository changes were made.
+
+Natural next questions are whether the polylogarithmic loss in \eqref{eq:psi} can be removed, whether a canonical potential or different interval cover gives fewer colors, and whether there is an exact spectral formula for the entire path tensor instead of an exponent-accurate certificate. Another question is whether analogous restrictions work for incidence algebras, in which different paths with the same endpoints are identified and the crucial output uniqueness may fail. Finally, the scalar-readout result suggests studying the exact inverse map; this note does not claim a matching per-instance inversion lower bound, since the second derivative of inversion yields the symmetrized product rather than the ordered product.
+
+\begin{thebibliography}{9}
+\bibitem{predecessor} ProveIt, \emph{Sharp complexity of acyclic path algebras: A longest-path law, two-sided heavy chains, and optimal inversion}, 2 Dec 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/path_algebra_complexity_2026-12-02/paper.tex}{Source}; blob \texttt{9b7b4f2a6081e10eb08876a339c1163aa067b296}.
+\bibitem{rectangular} OpenAI, matrix exponent declarations, catalogued in ProveIt web family 107, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{exact formalization scope}; upstream \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{comparator, pinned revision}. See also family 379.6, \emph{The matrix multiplication exponent is nine fourths}, Nov 24, 2026. The numerical claim is a stipulated premise.
+\bibitem{sumformula} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 Dec 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/README.md}{Theorem 1.2 and Input R}, blob \texttt{e28c0c9cb08a7fac5651e87661f94bc1ba0544a0}.
+\bibitem{strassen} V. Strassen, The asymptotic spectrum of tensors, \emph{J. Reine Angew. Math.} 384 (1988), 102--152.
+\bibitem{baur} W. Baur and V. Strassen, The complexity of partial derivatives, \emph{Theoret. Comput. Sci.} 22 (1983), 317--330.
+\end{thebibliography}
+\end{document}

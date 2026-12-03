@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\definecolor{navy}{HTML}{17324D}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Hardness of approximating an asymptotic tensor rank exponent},pdfauthor={AI-assisted research note},pdfsubject={Conditional graph tensor rank hardness}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\textsc{Graph tensors and computational complexity}}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\rank}{\operatorname{R}}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\GT}{\operatorname{GT}}
+\newcommand{\mc}{\operatorname{MaxCut}}
+\newcommand{\mcThree}{\operatorname{Max3Cut}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\Pclass}{\mathsf P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\D}{\mathcal D}
+\title{\vspace{-1.1em}\color{navy}\bfseries Hardness of approximating an asymptotic tensor rank exponent\\[.4em]\large\normalfont Quantitative triangle rigidity and a binary, bounded-degree reduction}
+\author{AI-assisted research note}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the exact square matrix multiplication exponent $\omega_{\F}=9/4$ and the spectral CAT(0) theorem catalogued in ProveIt, together with the recent complete-graph tensor upper bound, we prove a uniform gap-hardness theorem for asymptotic tensor rank over every field. Given a simple graph $G$ with $m$ edges, attach a private vertex to each edge to make a triangle, obtaining $H$. If $C$ is the maximum number of edges of $G$ crossed by a three-coloring and $\Gamma=\log_2\arank_{\F}(\GT_2(H))$, then
+\[
+ \frac{m-C}{1600}\ \le\ \frac94m-\Gamma\ \le\ \frac34(m-C).
+\]
+The same upper bound on $\Gamma$ holds even for an explicit polynomial-size semialgebraic relaxation. In particular, the maximum possible exponent is attained exactly on three-colorable instances. We transfer the perfect-completeness gap for Max-3-Cut to show NP-hardness of constant-additive approximation of the normalized exponent, even though the maximum bipartition rank is always $2^{2m}$. A degree-reduction construction gives hardness when the graph has maximum degree at most $34$, and all local tensor dimensions are at most $2^{34}$. Our central new ingredient is a quantitative four-point rounding inequality, which synchronizes nearly optimal triangles without any global geometric reconstruction. This is a conditional research result; the new proof is written out, not kernel-formalized.
+\end{abstract}
+
+\section{Main statements and input model}
+A graph tensor places a two-party identity tensor on each edge, grouping all edge labels incident with a vertex into its local factor. For a finite simple graph $H=(V,E)$ and an integer $q\ge2$, write
+\begin{equation}\label{eq:graph}
+ \GT_q(H)=\sum_{\ell:E\to[q]}\ \bigotimes_{v\in V}e_{(\ell(e):e\ni v)}.
+\end{equation}
+Here the local space at $v$ is $\F^{q^{\deg(v)}}$ and any fixed order of incident edges may be used. The rank is the minimum number of pure tensors in an exact sum. Write $T^{\boxtimes t}$ for the $t$-fold Kronecker power with corresponding legs combined, and
+\[
+ \arank_{\F}(T)=\lim_{t\to\infty}\rank_{\F}(T^{\boxtimes t})^{1/t},\qquad
+ \Gamma_{\F}(H)=\log_2\arank_{\F}(\GT_2(H)).
+\]
+The limit exists by submultiplicativity and Fekete's lemma. For dyadic $q=2^t$, this is the exponent of the rank as a function of $q$. Padding to the next dyadic integer gives the same exponent for arbitrary $q$. The input to the complexity problem is the graph, not the exponentially large array of coefficients in \eqref{eq:graph}. The field is fixed, not part of the input.
+
+For a graph $G$ with $m>0$ edges, let $H=\mathcal E(G)$ be its \emph{triangle expansion}: retain each edge $uv$ and add a fresh vertex $z_{uv}$ and the two edges $uz_{uv},vz_{uv}$. The $m$ designated triangles partition $E(H)$. Let $C=\mcThree(G)$ be the largest number of edges with differently colored endpoints among all maps $V(G)\to\{1,2,3\}$.
+
+\begin{theorem}[Rank versus coloring deficit]\label{thm:main}
+Under the algebraic inputs in Section~\ref{sec:inputs}, for every field $\F$ and every finite simple graph $G$ with $m>0$ edges, its triangle expansion $H$ satisfies
+\begin{equation}\label{eq:main}
+  \frac{m-C}{1600}\le \frac94m-\Gamma_{\F}(H)\le\frac34(m-C).
+\end{equation}
+In addition, $\mc(H)=2m$ and $\Gamma_{\F}(H)\ge2m$. Consequently
+\[
+ \Gamma_{\F}(H)=\tfrac94m\quad\Longleftrightarrow\quad G\text{ is three-colorable}.
+\]
+The constants and reductions are independent of $\F$.
+\end{theorem}
+\begin{theorem}[Gap hardness with known maximum cut]\label{thm:hard}
+Under the same inputs, for any fixed field $\F$, the following promise problem is NP-hard: given $H=\mathcal E(G)$ and its designated triangle partition of size $m$, distinguish
+\begin{equation}\label{eq:gap}
+ \Gamma_{\F}(H)=\tfrac94m\qquad\text{from}\qquad
+ \Gamma_{\F}(H)\le\left(\tfrac94-\frac1{192000}\right)m.
+\end{equation}
+Thus no polynomial-time algorithm can approximate $\Gamma_{\F}(H)/m$ with absolute error at most $1/500000$ unless $\Pclass=\NP$. In particular, a PTAS for the exponent is impossible unless $\Pclass=\NP$. On these instances $\mc(H)=2m$, regardless of the answer.
+\end{theorem}
+\begin{theorem}[Bounded local dimension]\label{thm:degree}
+The analogous promise problem is NP-hard for $\Delta(H)\le34$ with the soundness gap $m/25760000$ in place of $m/192000$. All edge dimensions are two and local dimensions are at most $2^{34}$. In particular there is no polynomial-time approximation of $\Gamma_{\F}(H)/m$ with absolute error at most $1/60000000$, unless $\Pclass=\NP$.
+\end{theorem}
+These are value-estimation results, not simply hardness of finding a decomposition. They concern a succinct family of highly structured tensors. In particular, the usual maximum-cut flattening bound is available for free and cannot distinguish the two cases.
+
+\section{Precisely stated imported theorems}\label{sec:inputs}
+The ProveIt catalog is used as a hypothesis bank, not as evidence of independent peer review. We use the following results. The first two are in its \texttt{web/openai} subtree, family 379; the third is a separately cited recent preprint result used explicitly here.
+\begin{enumerate}[label=\textbf{I\arabic*.},leftmargin=2.4em]
+\item \textbf{Square matrix multiplication.} Over every field, the asymptotic rank of the square matrix multiplication tensor of side $q$ is $q^{9/4}$. This is the rank-exponent form of family 379.6 \cite{mm}; the standard equivalence of bilinear rank exponent and arithmetic matrix multiplication exponent is understood. No exact rectangular exponent is needed.
+\item \textbf{Spectral geometry.} A spectral wire pseudometric, normalized using the two-valued diagonal tensor, embeds into a complete geodesic CAT(0) spectral space (family 379.1, curvature theorem \cite{geometry}). In particular it satisfies Ptolemy's inequality. The normalization and graph-tensor interpretation are made explicit in \cite[Proposition 3]{wang}.
+\item \textbf{Complete-graph upper bound.} Over every field and for every integer $N\ge2$, $\Gamma_{\F}(K_N)\le N^2/4$ \cite{zhou}. Equivalently for the present argument, we may assume the quadratic mass inequality of \cite[Proposition 3]{wang}. This is an additional recent input, not a theorem we independently establish. Below we derive the mass inequality from the complete-graph bound.
+\end{enumerate}
+The other external inputs are classical: Strassen's asymptotic spectrum theorem \cite{strassen}, the perfect-completeness Max-3-Cut hardness theorem of Austrin--O'Donnell--Tan--Wright \cite[Theorem 1.1]{aotw}, and, for Theorem~\ref{thm:degree} only, the Margulis--Gabber--Galil explicit expander theorem \cite{expanders}. The proof of the new implication does not assume the two-deletion conjecture, a general three-block formula, a conjectured classification of spectral metrics, or the Exponential Time Hypothesis.
+
+\subsection{The metric upper bound}
+Let $\phi$ be a normalized spectral point of the semiring of tensors on a fixed number of legs over $\F$; it is monotone under linear restriction, multiplicative for $\boxtimes$, and additive for direct sums. Let $E_{uv}$ be a binary identity wire between $u,v$ with trivial other legs. Define
+\[
+ d_\phi(u,v)=\log_2\phi(E_{uv}),\qquad d_\phi(u,u)=0.
+\]
+By Strassen duality and the edge product factorization of \eqref{eq:graph},
+\begin{equation}\label{eq:spectrum}
+ \Gamma_{\F}(H)=\max_{\phi}\sum_{uv\in E(H)}d_\phi(u,v).
+\end{equation}
+Taking a supremum would also suffice. The metric is a pseudometric (distinct vertices may have zero distance). By I2,
+\begin{equation}\label{eq:ptolemy}
+ d(a,b)d(c,e)\le d(a,c)d(b,e)+d(a,e)d(b,c)
+\end{equation}
+for any four vertices, including coincidences. By I3 it also satisfies, for all nonnegative masses $u_v$,
+\begin{equation}\label{eq:mass}
+ 4\sum_{v<w}u_vu_w d(v,w)\le\left(\sum_v u_v\right)^2.
+\end{equation}
+Indeed for integer masses $u_v$, group the vertices of $K_{\sum u_v}$ into fibers of sizes $u_v$, fixing internal edge coordinates and combining crossing coordinates. The resulting tensor has $u_vu_w$ parallel binary wires between $v,w$; spectral monotonicity and I3 give \eqref{eq:mass}. If a fiber is empty, add a trivial leg. Cases with total mass at most one are trivial. Rational scaling and continuity prove the general inequality. Taking two unit masses gives $d(v,w)\le1$.
+
+\section{Quantitative triangle synchronization}\label{sec:rigid}
+The core argument is purely geometric. Throughout this section $d$ is any finite pseudometric satisfying \eqref{eq:ptolemy} and \eqref{eq:mass}, not necessarily realizable by tensors. Write the perimeter of a triangle $A$ as $Y_A=\sum_{\{a,b\}\subset A}d(a,b)$. Unit masses at the three vertices give $Y_A\le9/4$. Set
+\[
+ h=\frac1{40},\quad \eps_0=h^2=\frac1{1600},\quad
+ L=\frac34-h-h^2=\frac{1159}{1600}.
+\]
+Call a triangle \emph{good} when $Y_A\ge9/4-\eps_0$.
+\begin{lemma}[Row and edge bounds]\label{lem:row}
+For a good triangle $A$ and any vertex $x$, $\sum_{a\in A}d(x,a)\le3/2+h$. All three edges of $A$ have length at least $L$.
+\end{lemma}
+\begin{proof}
+Put unit mass on the three vertices and add mass $s=2h$ at $x$. This is allowed even if $x\in A$. The energy in \eqref{eq:mass} is $Y_A+s\sum_{a\in A}d(x,a)$ because $d(x,x)=0$. Hence
+\[
+ \sum_{a\in A}d(x,a)\le\frac{(3+s)^2/4-Y_A}{s}
+ \le\frac32+\frac{s}{4}+\frac{h^2}{s}=\frac32+h.
+\]
+For an edge $ab$ of $A=\{a,b,c\}$, use $d(a,b)=Y_A-d(a,c)-d(b,c)$ and the row bound at $c$.
+\end{proof}
+\begin{lemma}[Two good triangles match]\label{lem:matching}
+Let $A=\{a_1,a_2,a_3\}$ and $B=\{b_1,b_2,b_3\}$ be good triangles. There is a unique permutation $\pi$ of $\{1,2,3\}$ such that
+\[
+ d(b_i,a_{\pi(i)})\le 3/10\qquad(i=1,2,3).
+\]
+The triangles may overlap.
+\end{lemma}
+\begin{proof}
+Consider the normalized $3\times3$ cross-distance matrix $C_{ij}=(4/3)d(b_i,a_j)$. Lemma~\ref{lem:row} gives each row and column sum at most $B_0=61/30=2+\eta$, where $\eta=1/30$. For any two distinct rows $i,k$ and distinct columns $j,\ell$, Ptolemy and the edge lower bound give
+\begin{equation}\label{eq:permanent}
+ C_{ij}C_{k\ell}+C_{i\ell}C_{kj}\ge \left(\frac{1159}{1200}\right)^2=:\lambda^2.
+\end{equation}
+Fix a row. For any two of its entries $a,b$, sum \eqref{eq:permanent} over the other two rows. The column sum bound gives
+\[
+ 2\lambda^2\le a(B_0-b)+b(B_0-a)=B_0(a+b)-2ab.
+\]
+Thus, using $a+b\le B_0$ and nonnegativity,
+\begin{equation}\label{eq:product}
+ (1-a)(1-b)\le1-\lambda^2+\frac{\eta B_0}{2}
+ =\frac{145519}{1440000}=:K_0.
+\end{equation}
+Suppose the row contains no entry at most $2/5$. Order its entries as $a\le b\le c$. Then $2/5<a\le B_0/3$ and $b\le(B_0-a)/2<1$. Therefore
+\[
+ (1-a)(1-b)\ge\frac{(1-a)(a-\eta)}2.
+\]
+The quadratic on the right is concave. Its minimum on $[2/5,B_0/3]$ is the smaller of $11/100$ and $841/8100$, namely $841/8100$. The strict rational inequality
+\[
+ \frac{841}{8100}-K_0=\frac{35929}{12960000}>0
+\]
+contradicts \eqref{eq:product}. So each row contains a normalized entry at most $2/5$, i.e. an actual distance at most $3/10$. No row contains two such entries: the triangle inequality would give an edge of $A$ of length at most $3/5<L$. No two rows can choose the same column, by the same argument for $B$. This proves existence, uniqueness and bijectivity.
+\end{proof}
+\begin{theorem}[A single coloring captures all good triangles]\label{thm:round}
+Let $\mathcal T$ be a finite collection of triangles with nonnegative weights $\mu_T$, and write $M=\sum_T\mu_T$ and $P=\sum_T\mu_TY_T$. Then there exists a coloring of all vertices by three colors whose total weight of non-rainbow triangles is at most $(9M/4-P)/\eps_0$. More strongly, one coloring makes every good triangle rainbow.
+\end{theorem}
+\begin{proof}
+If there is no good triangle, every triangle has deficit greater than $\eps_0$ and the claim is immediate for any coloring. Otherwise fix a good anchor $A=\{a_1,a_2,a_3\}$. Assign color $i$ to each vertex within distance $3/10$ of $a_i$, and color arbitrarily if no such anchor exists. The assignment is well defined by the separation of the anchors. Lemma~\ref{lem:matching} implies every good triangle uses all three colors, independently of how it intersects any other triangle. Each remaining triangle has deficit greater than $\eps_0$; their total weight is at most $(9M/4-P)/\eps_0$.
+\end{proof}
+\begin{remark}[Exact rigidity, for context]
+If two triangles attain perimeter $9/4$ exactly, their distances within each triangle are all $3/4$ (Lemma~\ref{lem:row} with $h\downarrow0$). The same row argument with $B_0=2,\lambda=1$ gives $(1-a)(1-b)\le0$ for every pair of normalized cross entries. At least one entry in each row equals 1 (otherwise two entries are strictly on the same side of 1). Nonnegativity and row sum at most 2 then force a permutation of $(0,1,1)$: if an entry exceeds 1, the sum exceeds 2; among the other two, at least one must equal 1. The triangles therefore coincide up to zero-distance identifications. A related exact saturation observation is recorded in \cite[Section 7.2]{wang}. The quantitative estimate here is what enables a constant gap reduction.
+\end{remark}
+
+\section{Rank bounds and a finite relaxation}
+\begin{lemma}[Three-block lower bound without rectangular formulas]\label{lem:lower}
+For any three-coloring $c$ of a graph $H$, let $X(c)$ be the number of edges with different endpoint colors. Then $\Gamma_{\F}(H)\ge(3/4)X(c)$.
+\end{lemma}
+\begin{proof}
+Fix the labels of all monochromatic edges to a particular value by local coordinate restriction. Merge all legs of each color into one leg. A pure tensor remains pure after merging; hence rank, and therefore asymptotic rank, cannot increase. Writing $a,b,c'$ for the crossing counts of the three unordered color pairs, the resulting three-party tensor is a rectangular matrix multiplication tensor $S$ with edge dimensions $2^a,2^b,2^{c'}$; empty color blocks may be treated as trivial legs. The product of $S$ and its two cyclic leg permutations is a square matrix multiplication tensor of side $2^{a+b+c'}$. By submultiplicativity of asymptotic rank and I1,
+\[
+ \arank(S)^3\ge 2^{(9/4)(a+b+c')},
+\]
+which gives the assertion. Submultiplicativity follows by taking simultaneous Kronecker powers of two tensors and using submultiplicativity of ordinary rank.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For the upper bound take any $d_\phi$ in \eqref{eq:spectrum}, with $P=\sum_{e\in E(H)}d_\phi(e)$. Theorem~\ref{thm:round} colors every good designated triangle rainbow. In particular, the original endpoints of every good triangle's retained edge have different colors. Therefore at least $m-C$ designated triangles are bad (if there are none good, this remains true). Summing their deficits yields $9m/4-P\ge\eps_0(m-C)$. Maximize over spectral points.
+
+For the lower bound take an optimal three-coloring of $G$. If an original edge is crossed, give its private vertex the third color; otherwise give it any color different from that of its endpoints. A crossed original edge contributes three crossed edges to $H$, and an uncrossed edge contributes two. Thus $X=3C+2(m-C)$, and Lemma~\ref{lem:lower} gives $\Gamma\ge(3/4)(2m+C)=9m/4-(3/4)(m-C)$.
+
+Every cut crosses at most two edges of a triangle. The cut separating all original vertices from all private vertices crosses exactly $2m$ edges. A cut flattening of a graph tensor has rank $2^{\#\mathrm{crossing\ edges}}$: internal wire tensors are fixed nonzero local factors and each crossing wire contributes an independent binary identity. The flattening rank also lower bounds asymptotic rank, proving $\Gamma\ge2m$. Equality characterization in \eqref{eq:main} follows since $\eps_0>0$.
+\end{proof}
+\begin{corollary}[Triangle systems]\label{cor:general}
+For any graph whose edge weights are the sum of nonnegative integer weights of designated triangles (parallel binary bonds are combined), let $M$ be the sum of triangle weights, and let $R$ be the maximum weight of rainbow triangles over three-colorings. Then
+\[
+ \eps_0(M-R)\le\tfrac94 M-\Gamma_{\F}\le\tfrac94(M-R).
+\]
+In particular $\Gamma_{\F}=9M/4$ exactly when all positive-weight designated triangles can simultaneously be rainbow. The same statement extends to nonnegative real logarithmic bond weights by rational scaling and continuity.
+\end{corollary}
+\begin{proof}
+The lower bound on the deficit is Theorem~\ref{thm:round} and spectral maximization with multiplicities. For the upper bound on the deficit, take a coloring attaining $R$. It crosses at least $3R$ units of weighted edges, and the proof of Lemma~\ref{lem:lower} applies with multiplicities. For rational weights clear denominators; for real weights use continuity of the spectral support function, since $0\le d\le1$. The normalized maximum rainbow weight is also continuous, being a maximum of finitely many linear functions.
+\end{proof}
+\begin{corollary}[Hardness of a local geometric relaxation]\label{cor:relax}
+For the triangle expansion, replace the spectral maximization by the following explicit optimization. Maximize $\sum_{e\in E(H)}d_e$ over symmetric tables $0\le d_{ij}\le1$, $d_{ii}=0$, satisfying all triangle inequalities and all Ptolemy inequalities, and, for each designated triangle $A$ and vertex $x$, the two linear tests
+\[
+ 4Y_A\le9,\qquad 4\left(Y_A+\frac1{20}\sum_{a\in A}d(x,a)\right)\le(3+1/20)^2.
+\]
+Write the optimum as $B(H)$. Then $\Gamma_{\F}(H)\le B(H)$ and the two inequalities \eqref{eq:main} hold also with $B(H)$ in place of $\Gamma_{\F}(H)$. Consequently the gap-hardness theorem also holds for $B(H)$. This relaxation has only $O(|V(H)|^4)$ polynomial inequalities of degree at most two, with rational coefficients.
+\end{corollary}
+\begin{proof}
+Every spectral table is feasible, by \eqref{eq:mass}. The proof of Lemma~\ref{lem:row} used exactly the displayed local mass tests with $s=1/20$, and all subsequent rounding used only these tests, Ptolemy and the triangle inequality. Thus its upper bound applies verbatim. The lower bound follows from $B(H)\ge\Gamma_{\F}(H)$. The feasible set is closed and bounded, so the maximum exists. The variable count is quadratic and the constraint count is as asserted.
+\end{proof}
+
+\section{Gap reduction, explicit error constants}\label{sec:gap}
+The standard perfect-completeness 3-coloring gap theorem \cite[Theorem 1.1]{aotw} states that for every fixed $\zeta>0$ it is NP-hard to distinguish graphs with all edges three-colorable from instances with at most $(16/17+\zeta)$ of edges three-colorable. Choose $\zeta=3/340$, so the soundness threshold is $19/20$. We treat the constraints as an explicit list of unweighted edge occurrences. To remove any ambiguity about parallel edges in CSP encodings, the following elementary gadget makes the graph simple.
+\begin{lemma}[Simplifying edge occurrences]\label{lem:simple}
+For an instance of $r$ edge occurrences, a simple graph $G$ with $6r$ edges can be constructed in polynomial time whose minimum number of monochromatic edges equals that of the instance.
+\end{lemma}
+\begin{proof}
+For an occurrence $uv$, create three private vertices $x,p,q$. Add $up,uq,xp,xq,pq$ and $xv$. The five-edge subgraph on $u,x,p,q$ forces $u$ and $x$ to have the same color if all five edges are crossed: $p,q$ must have distinct colors different from both. If $u=x$ in color, both private neighbors can indeed be colored with the other colors. Thus when $u,v$ differ in color all six edges can be crossed, by choosing $x$ the color of $u$. When $u,v$ have the same color, all six cannot be crossed, but exactly one violation is attainable by taking $x$ the color of $u$ and coloring $p,q$ properly. All private vertices are fresh per occurrence; no duplicate edge arises, even if an input occurrence is a loop. Optimizing each gadget independently for fixed original colors proves the exact deficit identity.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:hard}]
+Start from the $19/20$-soundness gap instance, and apply Lemma~\ref{lem:simple}. In the yes case $C=m$, where $m=6r$. In the no case $m-C\ge r/20=m/120$. Triangle-expand and use Theorem~\ref{thm:main}: the no exponent is at most $9m/4-m/(1600\cdot120)$, proving \eqref{eq:gap}. The construction has linear size in the number of listed edge occurrences and the number of their endpoints. Isolated vertices can be discarded. The midpoint of the two normalized thresholds distinguishes the promise cases given absolute error $1/500000<1/384000$. A multiplicative PTAS for the positive exponent would provide such accuracy on the normalized value (which is at most $9/4$) by taking a sufficiently small constant parameter. All comparisons can be made with fixed rational thresholds. The maximum cut statement is independent of satisfiability.
+\end{proof}
+If the starting hard graph is already simple and unweighted, no simplification is needed, and the same computation gives the larger gap $m/32000$. We use the weaker, encoding-independent constant in the main theorem. Exact recognition of $\Gamma=9m/4$ on the promised family is NP-complete: Theorem~\ref{thm:main} identifies a three-coloring as an NP witness, and the ordinary 3-colorability problem reduces by triangle expansion. This assertion is about recognition on the stated family with designated triangles supplied, not arbitrary real-value exact-rank computation.
+
+\section{Keeping the graph degree bounded}\label{sec:degree}
+We use the standard eight-regular Margulis--Gabber--Galil multigraph on $k^2$ vertices, polynomial-time constructible for each $k$, with second adjacency eigenvalue at most $5\sqrt2$ (\cite[Section 8]{expanders}). Its edge expansion, counting multiplicities, is at least $(8-5\sqrt2)/2>2/5$. One can see this directly by applying the spectral gap to the centered indicator of a set of size at most half the vertices. Loops do not affect cuts. The one-vertex case has no nontrivial set. No expander is required as part of the input.
+\begin{lemma}[Bounded-degree gap transfer]\label{lem:degree}
+An explicit list of $r$ edge occurrences can be transformed in polynomial time into a simple graph $G'$ with $m\le161r$ edges and maximum degree at most $17$. If all input edges can be crossed, so can all edges of $G'$. If every coloring of the input misses at least $r/20$ edges, every coloring of $G'$ misses at least $r/100\ge m/16100$ edges.
+\end{lemma}
+\begin{proof}
+For each original vertex $v$ with $d_v>0$ incident occurrences (counting both ends of loops), create $N_v=\lceil\sqrt{d_v}\rceil^2$ copies and attach the incident endpoints to distinct copies; any extra copies are dummy. Each occurrence becomes one edge between its two endpoint copies. Thus the occurrence edges form a matching. On the $N_v$ copies construct the above eight-regular expander; replace each nonloop expander edge $ab$ by a fresh equality gadget on $a,b,p,q$ with the five edges $ap,aq,bp,bq,pq$ of Lemma~\ref{lem:simple}. Discard expander loops, and use distinct fresh $p,q$ for each parallel expander edge. All edges in the new graph are simple. A copy has at most one occurrence edge and at most $16$ gadget edges; private vertices have degree three. The number of copies is at most $4\sum_v d_v=8r$. There are at most four expander edge occurrences per copy, hence at most $32r$ equality gadgets and $m\le r+5(32r)=161r$ edges. If the input is colorable, give every copy the original color and extend through all gadgets.
+
+For soundness fix any coloring of $G'$. Let $U$ be the number of violated occurrence edges and $Z$ the number of violated equality-gadget edges. In each expander, let $B_v$ count nonloop edges whose two copies have different colors, including multiplicities. Every such edge forces at least one violation in its own gadget, so $\sum_vB_v\le Z$. Round all copies of $v$ to a plurality color (ties arbitrary). Each of the other two color classes has size at most $N_v/2$. Summing the two expansion inequalities shows that the number of copies whose colors change is at most $2B_v/(2/5)=5B_v$: an expander edge can be counted in at most two of the two boundaries. Thus the rounded original coloring misses at most $U+5\sum_vB_v\le5(U+Z)$ original occurrences, since each copy is used by at most one occurrence edge. Soundness of the input implies $U+Z\ge r/100$. This proves the claim.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:degree}]
+Apply Lemma~\ref{lem:degree} to the same hard gap problem instead of Lemma~\ref{lem:simple}; then triangle-expand $G'$. Degrees of its existing vertices double and all new vertices have degree two, so $\Delta(H)\le34$. In the no case $m-C\ge m/16100$ and Theorem~\ref{thm:main} gives a gap $m/(1600\cdot16100)=m/25760000$. The claimed approximation error is strictly less than half this normalized gap. The construction and gap constants do not depend on the field.
+\end{proof}
+
+\section{Consequences, comparison, and limits}
+\paragraph{Exponential approximation factors in rank.}
+The gap of Theorem~\ref{thm:hard} is a multiplicative gap $2^{m/192000}$ for $\arank$ itself. In particular, an estimate of rank within two-sided factor $2^{m/500000}$ would distinguish the cases (assuming a standard binary or log-value output representation that permits the comparison in polynomial time). With the bounded-degree construction the corresponding factor is $2^{m/60000000}$. These are hardness claims in the size of the graph description, not of a dense coefficient array. No unproved $\Pclass\ne\NP$ assumption is needed for the reductions themselves; that assumption is needed only to rule out polynomial algorithms.
+
+\paragraph{A separation from cut-based information.}
+On every output instance, $\Gamma\in[2m,9m/4]$, and the largest cut flattening has asymptotic rank $2^{2m}$. At the upper endpoint the ratio of true asymptotic rank to the best flattening is $2^{m/4}$. The no instances have a quantitatively smaller exponent despite an identical normalized maximum-cut value. This does not assert that the entire family of all individual flattening ranks is identical across different instances.
+
+\paragraph{Relationship to the catalog and literature.}
+The ProveIt index and its \texttt{web} complexity catalogs were inspected; the specific imported statements are the family 379.1 curvature result and family 379.6 exact exponent. The recent weighted-graph tensor paper \cite{wang} establishes a three-block lower bound, exact results for several graph classes, and a related exact saturation observation. Our reduction does not require three-block exactness for all graphs; it uses the new quantitative synchronization estimate to bound \emph{all} spectral points and even the finite relaxation of Corollary~\ref{cor:relax}. The recent graph tensor literature \cite{zhou,wang} concerns the rank exponent and its geometric bounds. The search also located rank hardness for other tensor invariants and the ProveIt package on hard asymptotic tensor conversion. Those are different problems from computing the graph-tensor rank exponent with a constant gap and known maximum cut. A targeted search did not identify the exact reduction or quantitative gap given here. This is a candidate novelty assessment, not a proof of priority; the entire 324-package collection was not exhaustively read.
+
+\paragraph{What remains unproved.}
+This note does not verify the imported 2026 theorems, provide a Lean kernel proof of the new result, prove the best hardness gap, settle the two-deletion conjecture, or establish an exponential running-time lower bound. The bounded-degree gap is intentionally conservative. The proof is a conditional mathematical implication with explicit hypotheses. The supplied script checks rational arithmetic, finite gadgets and examples; it does not numerically compute asymptotic tensor ranks and is not a substitute for the general proof. Natural next questions include optimizing the robust threshold, proving stronger hardness gaps, and identifying the smallest local tensor dimension at which gap-hardness holds.
+
+\begin{thebibliography}{9}
+\bibitem{geometry} OpenAI. \emph{Euclidean geometry in the asymptotic spectrum of tensors}. Nov. 24, 2026. ProveIt web catalog family 379.1, curvature theorem. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md}{Catalog statement}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{pinned upstream source}.
+\bibitem{mm} OpenAI. \emph{The matrix multiplication exponent is nine fourths}. Nov. 24, 2026. ProveIt web catalog family 379.6. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalog statement}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{pinned upstream source}.
+\bibitem{zhou} H. Zhou. \emph{Asymptotic Rank of Weighted Graph Tensors via Completely Positive Bounds}. arXiv:2610.34273v3, 2026. \url{https://arxiv.org/abs/2610.34273v3}.
+\bibitem{wang} Z. Wang, Y. Cao, H. Li, X.-S. Gao. \emph{Three-Block Bounds for the Asymptotic Rank of Weighted Graph Tensors}. arXiv:2611.37796v1, Nov. 27, 2026. \url{https://arxiv.org/abs/2611.37796v1}. In particular Proposition 3 and Section 7.2.
+\bibitem{strassen} V. Strassen. The asymptotic spectrum of tensors. \emph{J. Reine Angew. Math.} 384 (1988), 102--152.
+\bibitem{aotw} P. Austrin, R. O'Donnell, L.-Y. Tan, J. Wright. New NP-hardness results for 3-Coloring and 2-to-1 Label Cover. \emph{ACM Trans. Comput. Theory} 6 (2014). Theorem 1.1. \url{https://arxiv.org/abs/1210.5648}.
+\bibitem{expanders} S. Hoory, N. Linial, A. Wigderson. Expander graphs and their applications. \emph{Bull. Amer. Math. Soc.} 43 (2006), 439--561. Section 8 (Margulis--Gabber--Galil construction and eigenvalue bound).
+\end{thebibliography}
+\end{document}

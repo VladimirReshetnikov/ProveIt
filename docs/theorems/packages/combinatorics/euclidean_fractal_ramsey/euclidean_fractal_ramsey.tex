@@ -1,0 +1,262 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=18mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{44, 48, 108}
+\definecolor{accent}{RGB}{146, 52, 68}
+\definecolor{boxbg}{RGB}{241, 242, 250}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Euclidean and Fractal Ramsey Theory from the All-Dimensional Falconer Theorem},
+  pdfauthor={AI-Assisted Mathematical Research}
+}
+
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} Euclidean and Fractal Ramsey Theory from the All-Dimensional Falconer Theorem}
+\fancyhead[R]{\small\color{gray} \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Leb}{\mathcal{L}}
+\newcommand{\dimH}{\dim_{\mathrm{H}}}
+\newcommand{\Dist}{\Delta}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\title{\vspace{-12pt}\textbf{\color{primary}Euclidean and Fractal Ramsey Theory from the All-Dimensional Falconer Theorem: Countable Colorings, Canonical Distance Progressions, and Projections}}
+\author{Mathematical Research Paper\\[2pt]\small Combining Falconer's Distance Theorem (B11), 4D Kakeya Dimension (B12), and Quasipolynomial Szemer\'edi (B08)}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We develop a continuous and fractal Ramsey theory for Euclidean distance sets by combining the all-dimensional Falconer distance theorem (Catalog Entry~\textbf{B11}: $\dimH E > d/2 \Rightarrow \Leb^1(\Dist(E)) > 0$), the four-dimensional Kakeya dimension theorem (Entry~\textbf{B12}), and the quasipolynomial Szemer\'edi theorem (Entry~\textbf{B08}). We prove five theorems:
+\begin{enumerate}
+  \item \textbf{Countable-color fractal distance Ramsey:} For every $d \ge 2$ and every Borel set $E \subset \R^d$ with $\dimH E > d/2$, every countable Borel coloring $E = \bigcup_{n=1}^\infty E_n$ has a color class $E_m$ with $\Leb^1(\Dist(E_m)) > 0$, so $\Dist(E_m) - \Dist(E_m)$ contains an interval $(-\delta,\delta)$, $\Dist(E_m)/\Dist(E_m)$ contains $(1-\delta,1+\delta)$, and $\Dist(E_m)$ contains arbitrarily long arithmetic and geometric progressions. By~\textbf{B12}, this holds in particular for every compact Kakeya set $K \subset \R^4$ (even of zero $4$-dimensional measure).
+  \item \textbf{Projected-distance Ramsey at threshold $\dimH E > k/2$:} For any $2 \le k \le d$ and any Borel $E \subset \R^d$ with $\dimH E > k/2$, every countable Borel coloring of $E$ has a color class $E_m$ such that $\Leb^1(\Dist(\pi_V(E_m))) > 0$ for almost every $k$-plane $V \in G(d, k)$; in particular, $\dimH E > 1$ suffices in every ambient dimension $d \ge 2$ for almost every $2$-plane projection.
+  \item \textbf{Joint vertex-and-distance Ramsey for non-measurable colorings:} Given any countable Borel vertex-coloring of $E$ ($\dimH E > d/2$) and any \emph{arbitrary (possibly non-measurable)} $r$-coloring of $(0,\infty)$, some vertex color $E_m$ and distance color $c$ realize monochromatic $k$-term arithmetic progressions, $k$-term geometric progressions, and nontrivial solutions to every translation-invariant Rado equation inside $\Dist(E_m) \cap \chi^{-1}(c)$.
+  \item \textbf{Canonical unbounded-color distance Ramsey:} Under any arbitrary (possibly non-measurable, unbounded-color) coloring of $(0,\infty)$, some vertex color $E_m$ realizes a canonical (monochromatic or rainbow) $k$-term arithmetic progression and a canonical $k$-term geometric progression of distances.
+  \item \textbf{Multi-fractal simultaneous differences and ratios:} Any finite family of Borel sets $E^{(1)},\dots,E^{(s)} \subset \R^d$ with $\dimH E^{(j)} > d/2$ under countable Borel colorings admits color classes $E^{(j)}_{m_j}$ sharing a common open interval of realized distance differences and a common open interval of realized distance ratios.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Euclidean Ramsey theory~\cite{EGMRSS73,Bou86,FKW90} investigates which geometric configurations must appear monochromatically in every finite (or measurable) coloring of $\R^d$. While classical Euclidean Ramsey theorems color the full ambient space $\R^d$ (which has full Hausdorff dimension $d$ and positive $d$-dimensional Lebesgue measure), a central modern question is how sparse a \emph{fractal} subset $E \subset \R^d$ of measure zero can be while still supporting rich monochromatic and canonical distance structures---even under \emph{countable} vertex colorings and \emph{non-measurable} distance colorings.
+
+For any subset $A \subset \R^d$, denote its Euclidean distance set by $\Dist(A) \coloneqq \{\|x - y\| : x, y \in A\} \subset [0,\infty)$, and write $\Dist^+(A) \coloneqq \Dist(A) \setminus \{0\}$. We take as inputs three flagship theorems from the ProveIt catalog~\cite{B08,B11,B12}.
+
+\begin{theorem}[Imported input: Falconer distance conjecture in every dimension, Entry~\textbf{B11}~\cite{B11}]\label{thm:B11}
+For every integer $d \ge 2$ and every compact set $E \subset \R^d$ with $\dimH E > d/2$, the distance set $\Dist(E)$ has positive one-dimensional Lebesgue measure: $\Leb^1(\Dist(E)) > 0$.
+\end{theorem}
+
+\begin{theorem}[Imported input: Four-dimensional Kakeya dimension, Entry~\textbf{B12}~\cite{B12}]\label{thm:B12}
+Every subset $K \subset \R^4$ containing a unit line segment in every direction has Hausdorff dimension $\dimH K = 4$.
+\end{theorem}
+
+\begin{theorem}[Imported input: Quasipolynomial Szemer\'edi bounds, Entry~\textbf{B08}~\cite{B08}]\label{thm:B08}
+For each fixed integer $k \ge 3$, there exist constants $C_k, c_k > 0$ and $\varepsilon_k \in (0, 1]$ such that $r_k(N) \le C_k N \exp(-c_k(\log N)^{\varepsilon_k})$ for all $N \ge 2$.
+\end{theorem}
+
+\takeaway{Core Mechanism}{Combining Theorem~\ref{thm:B11} with Davies's inner regularity of Hausdorff dimension, Marstrand--Mattila projection theory, and a Fubini Lebesgue-density embedding of finite intervals $\{1,\dots,N\}$ into positive-measure distance sets transfers discrete Ramsey theorems (van der Waerden, Rado, and Canonical van der Waerden from Theorem~\ref{thm:B08}) directly into arbitrary non-measurable distance colorings of measure-zero fractals.}
+
+\begin{theorem}[Countable-color fractal distance Ramsey theorem and 4D Kakeya corollary]\label{thm:fractal-ramsey}
+Assume Theorem~\ref{thm:B11}. Let $d \ge 2$ and let $E \subset \R^d$ be any Borel (or analytic) set with $\dimH E > d/2$. For every countable partition $E = \bigcup_{n=1}^\infty E_n$ into Borel sets, there exists an index $m \ge 1$ such that:
+\begin{enumerate}
+  \item[\textup{(i)}] $\Leb^1(\Dist(E_m)) > 0$;
+  \item[\textup{(ii)}] there exists $\delta > 0$ such that $(-\delta, \delta) \subseteq \Dist(E_m) - \Dist(E_m)$ and $(1-\delta, 1+\delta) \subseteq \Dist^+(E_m) / \Dist^+(E_m)$;
+  \item[\textup{(iii)}] for every $k \ge 3$, $\Dist^+(E_m)$ contains nontrivial $k$-term arithmetic progressions $\{t, t+h, \dots, t+(k-1)h\}$ and nontrivial $k$-term geometric progressions $\{t, \lambda t, \dots, \lambda^{k-1} t\}$ ($h > 0$, $\lambda > 1$).
+\end{enumerate}
+Moreover, assuming Theorem~\ref{thm:B12}, conclusions~\textup{(i)}--\textup{(iii)} hold for every countable Borel coloring of any compact Kakeya set $K \subset \R^4$ (including those with $\Leb^4(K) = 0$).
+\end{theorem}
+
+\begin{theorem}[Projected-distance Ramsey theorem at threshold $\dimH E > k/2$]\label{thm:proj-ramsey}
+Assume Theorem~\ref{thm:B11}. Let $2 \le k \le d$ be integers, let $E \subset \R^d$ be any Borel set with $\dimH E > k/2$, and let $E = \bigcup_{n=1}^\infty E_n$ be any countable Borel coloring of $E$. Then there exists an index $m \ge 1$ such that for $\gamma_{d,k}$-almost every $k$-dimensional linear subspace $V \in G(d, k)$ (with respect to the unique rotation-invariant probability measure $\gamma_{d,k}$ on the Grassmannian $G(d, k)$), the orthogonal projection $\pi_V(E_m)$ satisfies $\Leb^1(\Dist(\pi_V(E_m))) > 0$, and hence obeys conclusions~\textup{(i)}--\textup{(iii)} of Theorem~\ref{thm:fractal-ramsey}. In particular, $\dimH E > 1$ suffices in every ambient dimension $d \ge 2$ for almost every $2$-plane projection.
+\end{theorem}
+
+\begin{theorem}[Joint vertex-and-distance Ramsey theorem for non-measurable colorings]\label{thm:joint-ramsey}
+Assume Theorems~\ref{thm:B11} and~\ref{thm:B08}. Let $d \ge 2$, let $E \subset \R^d$ be any Borel set with $\dimH E > d/2$, let $E = \bigcup_{n=1}^\infty E_n$ be any countable Borel vertex-coloring, and let $\chi : (0,\infty) \to \{1,\dots,r\}$ be any \emph{arbitrary (possibly non-measurable)} $r$-coloring of the positive reals. Then there exists a vertex color $m \ge 1$ such that:
+\begin{enumerate}
+  \item[\textup{(i)}] For every $k \ge 3$, there exists a distance color $c \in \{1,\dots,r\}$ such that $\Dist^+(E_m) \cap \chi^{-1}(c)$ contains a nontrivial $k$-term arithmetic progression and (for some $c' \in \{1,\dots,r\}$) a nontrivial $k$-term geometric progression.
+  \item[\textup{(ii)}] For every translation-invariant homogeneous linear equation $\sum_{i=1}^s a_i t_i = 0$ ($s \ge 3$, $a_i \in \Z \setminus \{0\}$, $\sum a_i = 0$), there exists a distance color $c \in \{1,\dots,r\}$ such that $\Dist^+(E_m) \cap \chi^{-1}(c)$ contains a nontrivial solution (not all $t_i$ equal).
+\end{enumerate}
+Moreover, the arithmetic progression in~\textup{(i)} is found inside a finite progression of length $N = \exp(O_k((\log r)^{1/\varepsilon_k}))$ contained entirely in $\Dist^+(E_m)$.
+\end{theorem}
+
+\begin{theorem}[Canonical unbounded-color distance Ramsey theorem for fractals]\label{thm:canon-fractal}
+Assume Theorems~\ref{thm:B11} and~\ref{thm:B08}. Let $d \ge 2$, let $E \subset \R^d$ be a Borel set with $\dimH E > d/2$, let $E = \bigcup_{n=1}^\infty E_n$ be any countable Borel vertex-coloring, and let $\chi : (0,\infty) \to \mathcal{C}$ be any \emph{arbitrary (possibly non-measurable)} coloring with an arbitrary (possibly infinite) color set $\mathcal{C}$. Then there exists a vertex color $m \ge 1$ such that for every $k \ge 3$, $\Dist^+(E_m)$ contains:
+\begin{enumerate}
+  \item[\textup{(i)}] a canonical $k$-term arithmetic progression (either monochromatic or rainbow under $\chi$); and
+  \item[\textup{(ii)}] a canonical $k$-term geometric progression (either monochromatic or rainbow under $\chi$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Multi-fractal simultaneous differences/ratios and threshold sharpness]\label{thm:multi-fractal}
+Assume Theorem~\ref{thm:B11}.
+\begin{enumerate}
+  \item[\textup{(i)}] Let $E^{(1)},\dots,E^{(s)} \subset \R^d$ ($d \ge 2$) be finitely many Borel sets with $\dimH E^{(j)} > d/2$ for all $j = 1,\dots,s$, and let $E^{(j)} = \bigcup_{n=1}^\infty E^{(j)}_n$ be a countable Borel coloring of each $E^{(j)}$. Then there exist indices $m_1,\dots,m_s \ge 1$ and $\delta > 0$ such that
+  \[
+    (-\delta, \delta) \subseteq \bigcap_{j=1}^s \bigl(\Dist(E^{(j)}_{m_j}) - \Dist(E^{(j)}_{m_j})\bigr), \qquad (1-\delta, 1+\delta) \subseteq \bigcap_{j=1}^s \bigl(\Dist^+(E^{(j)}_{m_j}) / \Dist^+(E^{(j)}_{m_j})\bigr).
+  \]
+  \item[\textup{(ii)}] The dimension threshold $d/2$ in Theorems~\ref{thm:fractal-ramsey}, \ref{thm:joint-ramsey}, \ref{thm:canon-fractal}, and~\ref{thm:multi-fractal}(i) cannot be replaced by any $s < d/2$ in any dimension $d \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:euclid} summarizes the five Euclidean and fractal Ramsey theorems.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of Euclidean and fractal Ramsey theorems derived from Entries~\textbf{B11}, \textbf{B12}, and~\textbf{B08}.}\label{tab:euclid}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Theorem} & \textbf{Geometric / Coloring Setting} & \textbf{Inputs} & \textbf{Ramsey Conclusion} \\
+\midrule
+Thm.~\ref{thm:fractal-ramsey} & Countable Borel coloring, $\dimH E > d/2$ (or 4D Kakeya) & \textbf{B11} (+\textbf{B12}) & $\Leb^1(\Dist(E_m)) > 0$, diff./ratio intervals, $k$-APs \& geom.\ $k$-APs \\
+Thm.~\ref{thm:proj-ramsey} & Countable Borel coloring, $\dimH E > k/2$ ($2 \le k \le d$) & \textbf{B11} & $\Leb^1(\Dist(\pi_V(E_m))) > 0$ for $\gamma_{d,k}$-a.e.\ $k$-plane $V$ \\
+Thm.~\ref{thm:joint-ramsey} & Countable vertex + non-measurable $r$-color distance & \textbf{B11}+\textbf{B08} & Monochromatic $k$-APs, geom.\ $k$-APs, trans.-inv.\ Rado \\
+Thm.~\ref{thm:canon-fractal} & Countable vertex + unbounded non-measurable distance & \textbf{B11}+\textbf{B08} & Canonical (monochromatic or rainbow) $k$-APs \& geom.\ $k$-APs \\
+Thm.~\ref{thm:multi-fractal} & $s$ fractals $\dimH E^{(j)} > d/2$, countable colorings & \textbf{B11} & Common open intervals of distance differences \& ratios \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Fubini Embedding Lemma and Proofs of Theorems~\ref{thm:fractal-ramsey} and~\ref{thm:proj-ramsey}}
+
+The bridge between positive Lebesgue measure of a distance set and discrete finite Ramsey theory is the following elementary Fubini--Lebesgue-density embedding lemma.
+
+\begin{lemma}[Full finite arithmetic progressions inside positive-measure sets]\label{lem:fubini}
+Let $S \subset (0,\infty)$ be any Lebesgue measurable set with $\Leb^1(S) > 0$. Then for every integer $N \ge 1$, there exist $x > 0$ and $h > 0$ such that the entire $N$-term arithmetic progression $\{x + jh : j = 1,\dots,N\}$ is contained in $S$. Likewise, there exist $t > 0$ and $\lambda > 1$ such that the entire $N$-term geometric progression $\{t \lambda^j : j = 1,\dots,N\}$ is contained in $S$.
+\end{lemma}
+
+\begin{proof}
+By the Lebesgue density theorem, $S$ has a density point $t_0 > 0$: for $\eta = \frac{1}{4N}$, there exists $\delta \in (0, t_0/2)$ such that
+\[
+  \Leb^1\bigl(S \cap [t_0 - \delta, t_0 + \delta]\bigr) > (1 - \eta)\cdot 2\delta.
+\]
+Set $h = \delta / N > 0$. For $x \in [t_0 - \delta, t_0]$ and $1 \le j \le N$, we have $x + jh \in [t_0 - \delta, t_0 + \delta]$. Integrating the number of missed points over $x \in [t_0 - \delta, t_0]$ by Fubini's theorem gives
+\begin{align*}
+  \int_{t_0 - \delta}^{t_0} \sum_{j=1}^N \mathbf{1}_{\R \setminus S}(x + jh)\,dx
+  &= \sum_{j=1}^N \Leb^1\bigl((\R \setminus S) \cap [t_0 - \delta + jh,\, t_0 + jh]\bigr) \\
+  &\le N \cdot \Leb^1\bigl([t_0 - \delta, t_0 + \delta] \setminus S\bigr) < N \cdot 2\eta\delta = \frac{\delta}{2}.
+\end{align*}
+Since the domain of integration has length $\delta$, the average number of missed points is strictly less than $1/2 < 1$. Therefore, there exists $x \in [t_0 - \delta, t_0]$ (note $x \ge t_0 - \delta > t_0/2 > 0$) for which $\sum_{j=1}^N \mathbf{1}_{\R \setminus S}(x + jh) = 0$, i.e., $\{x + jh : 1 \le j \le N\} \subseteq S$.
+
+For the geometric progression, the diffeomorphism $u \mapsto \log u$ maps $S \subset (0,\infty)$ to a measurable set $\log S \subset \R$ of positive Lebesgue measure. Applying the arithmetic-progression result to $\log S$ yields $a \in \R$ and $b > 0$ with $\{a + jb : 1 \le j \le N\} \subseteq \log S$; setting $t = e^a > 0$ and $\lambda = e^b > 1$ gives $\{t\lambda^j : 1 \le j \le N\} \subseteq S$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fractal-ramsey}]
+Since $E = \bigcup_{n=1}^\infty E_n$ and Hausdorff dimension is countably stable ($\dimH(\bigcup_{n=1}^\infty E_n) = \sup_{n \ge 1} \dimH E_n$), there exists $m \ge 1$ such that $\dimH E_m > d/2$. By Davies's theorem~\cite{Dav52} (inner regularity of Hausdorff dimension for Borel/analytic sets), $E_m$ contains a \emph{compact} subset $K_m \subseteq E_m$ with $\dimH K_m > d/2$. Applying Theorem~\ref{thm:B11} to $K_m$ yields $\Leb^1(\Dist(K_m)) > 0$, hence $\Leb^1(\Dist(E_m)) > 0$ (and $\Leb^1(\Dist^+(K_m)) > 0$), proving~(i).
+
+For~(ii), Steinhaus's theorem~\cite{Ste20} applied to the compact positive-measure set $\Dist^+(K_m) \subset (0,\infty)$ guarantees $\delta_1 > 0$ with $(-\delta_1, \delta_1) \subseteq \Dist^+(K_m) - \Dist^+(K_m) \subseteq \Dist(E_m) - \Dist(E_m)$. Applying Steinhaus's theorem to $\log \Dist^+(K_m)$ gives $\delta_2 > 0$ such that $(-\delta_2, \delta_2) \subseteq \log \Dist^+(K_m) - \log \Dist^+(K_m)$, and exponentiating yields $(e^{-\delta_2}, e^{\delta_2}) \subseteq \Dist^+(K_m)/\Dist^+(K_m)$; taking $\delta = \min(\delta_1, 1 - e^{-\delta_2}) > 0$ proves~(ii).
+
+For~(iii), applying Lemma~\ref{lem:fubini} to $S = \Dist^+(K_m)$ with $N = k$ directly yields nontrivial $k$-term arithmetic and geometric progressions in $\Dist^+(K_m) \subseteq \Dist^+(E_m)$. Finally, if $K \subset \R^4$ is any compact Kakeya set, Theorem~\ref{thm:B12} gives $\dimH K = 4 > 4/2$, so conclusions~(i)--(iii) apply immediately.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:proj-ramsey}]
+As in the proof of Theorem~\ref{thm:fractal-ramsey}, countable stability of $\dimH$ and Davies's theorem~\cite{Dav52} yield an index $m \ge 1$ and a compact subset $K_m \subseteq E_m$ with $\dimH K_m > k/2$. By the Marstrand--Mattila projection theorem~\cite[Theorem~9.7]{Mat95}, for $\gamma_{d,k}$-almost every $k$-plane $V \in G(d, k)$,
+\[
+  \dimH\bigl(\pi_V(K_m)\bigr) = \min\bigl(k,\, \dimH K_m\bigr) > \frac{k}{2}.
+\]
+Because $\pi_V$ is continuous and $K_m$ is compact, $\pi_V(K_m)$ is a compact subset of $V \cong \R^k$ with $\dimH(\pi_V(K_m)) > k/2$. Applying Theorem~\ref{thm:B11} in dimension $k$ gives $\Leb^1(\Dist(\pi_V(K_m))) > 0$, whence $\Leb^1(\Dist(\pi_V(E_m))) > 0$ and conclusions~(i)--(iii) of Theorem~\ref{thm:fractal-ramsey} hold for $\pi_V(E_m)$ for $\gamma_{d,k}$-a.e.\ $V \in G(d, k)$. Taking $k = 2$ gives the threshold $\dimH E > 1$ in every ambient dimension $d \ge 2$.
+\end{proof}
+
+\section{Non-Measurable Distance Colorings, Canonical Progressions, and Multi-Fractal Ramsey}
+
+\begin{proof}[Proof of Theorem~\ref{thm:joint-ramsey}]
+By Theorem~\ref{thm:fractal-ramsey}(i), there exists a vertex color $m \ge 1$ and a compact $K_m \subseteq E_m$ such that $S \coloneqq \Dist^+(K_m) \subset (0,\infty)$ satisfies $\Leb^1(S) > 0$.
+
+\emph{(i)} Set $N = \lceil \exp((\log(2 C_k r)/c_k)^{1/\varepsilon_k}) \rceil$. By Theorem~\ref{thm:B08}, $r_k(N) \le C_k N \exp(-c_k(\log N)^{\varepsilon_k}) \le \frac{N}{2r} < \frac{N}{r}$, so every $r$-coloring of $\{1,\dots,N\}$ contains a monochromatic nontrivial $k$-term arithmetic progression. By Lemma~\ref{lem:fubini}, there exist $x > 0$ and $h > 0$ such that $P = \{x + jh : j = 1,\dots,N\} \subseteq S$. Pulling back the arbitrary $r$-coloring $\chi : (0,\infty) \to \{1,\dots,r\}$ along $j \mapsto x + jh$ produces an $r$-coloring of $\{1,\dots,N\}$, which contains a monochromatic $k$-AP; its image under $j \mapsto x + jh$ is a monochromatic $k$-term arithmetic progression in $S \cap \chi^{-1}(c) \subseteq \Dist^+(E_m) \cap \chi^{-1}(c)$. Repeating the argument with a geometric progression $\{t\lambda^j : 1 \le j \le N\} \subseteq S$ from Lemma~\ref{lem:fubini} yields a monochromatic $k$-term geometric progression in $\Dist^+(E_m) \cap \chi^{-1}(c')$.
+
+\emph{(ii)} For $\sum_{i=1}^s a_i t_i = 0$ with $s \ge 3$, $a_i \ne 0$, and $\sum_{i=1}^s a_i = 0$, pick $i_0, j_0$ with $a_{i_0} > 0$ and $a_{j_0} < 0$, and set $K = \max(3, 1 + \max_i |a_i|)$. By~(i), $\Dist^+(E_m) \cap \chi^{-1}(c)$ contains a monochromatic $K$-term arithmetic progression $\{u, u+h, \dots, u+(K-1)h\}$ ($h > 0$). Setting $t_{i_0} = u + |a_{j_0}| h$, $t_{j_0} = u + a_{i_0} h$, and $t_\ell = u$ for $\ell \notin \{i_0, j_0\}$ yields a monochromatic nontrivial solution in $\Dist^+(E_m) \cap \chi^{-1}(c)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:canon-fractal}]
+As above, pick $m \ge 1$ and compact $K_m \subseteq E_m$ such that $S = \Dist^+(K_m)$ satisfies $\Leb^1(S) > 0$. Choose
+\[
+  N \coloneqq \max\!\left\{4k,\ \left\lceil \exp\!\left(\left(\frac{\log(2 k^3 C_k)}{c_k}\right)^{1/\varepsilon_k}\right) \right\rceil\right\}.
+\]
+We claim that \emph{every} coloring $\tilde{\chi} : \{1,\dots,N\} \to \mathcal{C}$ with an arbitrary color set $\mathcal{C}$ contains either a monochromatic or a rainbow nontrivial $k$-term arithmetic progression. Indeed, if $\tilde{\chi}$ has no monochromatic $k$-AP, then by Theorem~\ref{thm:B08} every color class $C_i$ has size $|C_i| \le r_k(N) \le \frac{N}{2k^3}$. Since $\{1,\dots,N\}$ contains at least $\frac{N^2}{4k}$ nontrivial $k$-APs ($N \ge 4k$) and each color class $C_i$ can destroy at most $\binom{k}{2}\binom{|C_i|}{2} \le \frac{k^2}{4}|C_i|^2$ of them (two elements $x < y$ in $C_i$ and their positions $u < v$ uniquely determine the progression), the number of non-rainbow $k$-APs is at most $\frac{k^2}{4}\sum_i |C_i|^2 \le \frac{k^2}{4}\cdot\frac{N}{2k^3}\cdot N = \frac{N^2}{8k}$, leaving at least $\frac{N^2}{8k} \ge 1$ rainbow $k$-APs.
+
+Applying Lemma~\ref{lem:fubini} to $S$ embeds an $N$-term arithmetic progression $\{x + jh : 1 \le j \le N\} \subseteq S$ and an $N$-term geometric progression $\{t\lambda^j : 1 \le j \le N\} \subseteq S$. Pulling back $\chi : (0,\infty) \to \mathcal{C}$ along each embedding yields~(i) and~(ii).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:multi-fractal}]
+\emph{(i)} Applying Theorem~\ref{thm:fractal-ramsey}(ii) independently to each Borel set $E^{(j)}$ ($j = 1,\dots,s$) yields indices $m_j \ge 1$ and $\delta_j > 0$ such that $(-\delta_j, \delta_j) \subseteq \Dist(E^{(j)}_{m_j}) - \Dist(E^{(j)}_{m_j})$ and $(1-\delta_j, 1+\delta_j) \subseteq \Dist^+(E^{(j)}_{m_j}) / \Dist^+(E^{(j)}_{m_j})$. Setting $\delta = \min_{1 \le j \le s} \delta_j > 0$ yields~(i).
+
+\emph{(ii)} For every $d \ge 2$ and every $0 < s < d/2$, Falconer's classical lattice-neighborhood construction~\cite{Fal85} produces a compact set $E \subset \R^d$ with $\dimH E = s$ and $\Leb^1(\Dist(E)) = 0$ (in fact, $\Dist(E)$ is contained in a countable union of shrinking intervals of total measure zero around $\{\sqrt{m}/q\}$). Even for a trivial $1$-coloring, conclusion~(i) of Theorem~\ref{thm:fractal-ramsey} fails.
+\end{proof}
+
+\begin{remark}[Open problems]
+Two natural geometric Ramsey problems remain open: (1) whether every countable Borel coloring of a compact $E \subset \R^d$ with $\dimH E > d/2$ admits a color class $E_m$ containing a monochromatic \emph{simplex} (or $k$-chain) of every sufficiently small scale, or whether the threshold strictly exceeds $d/2$; and (2) whether Theorem~\ref{thm:fractal-ramsey} extends to the endpoint $\dimH E = d/2$ under positive $\mathcal{H}^{d/2}$-measure.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{B08}
+\emph{Erd\H{o}s reciprocal-sum conjecture and quasipolynomial Szemer\'edi bounds}, ProveIt Theorem Catalog, Entry~\textbf{B08} (OpenAI math), 2026.
+
+\bibitem{B11}
+\emph{Falconer distance conjecture in every dimension}, ProveIt Theorem Catalog, Entry~\textbf{B11} (OpenAI math / Lean formalization), 2026.
+
+\bibitem{B12}
+\emph{Three-dimensional Kakeya maximal theorem and four-dimensional full dimension}, ProveIt Theorem Catalog, Entry~\textbf{B12} (OpenAI math), 2026.
+
+\bibitem{Bou86}
+J.~Bourgain, \emph{A Szemer\'edi type theorem for sets of positive density in $\R^k$}, Israel J.~Math.\ \textbf{54} (1986), no.~3, 307--316.
+
+\bibitem{Dav52}
+R.~O.~Davies, \emph{Subsets of finite measure in analytic sets}, Indag.\ Math.\ \textbf{14} (1952), 488--489.
+
+\bibitem{EGMRSS73}
+P.~Erd\H{o}s, R.~L.~Graham, P.~Montgomery, B.~L.~Rothschild, J.~Spencer, and E.~G.~Straus, \emph{Euclidean Ramsey theorems.~I}, J.~Combin.\ Theory Ser.~A \textbf{14} (1973), 341--363.
+
+\bibitem{Fal85}
+K.~J.~Falconer, \emph{On the Hausdorff dimensions of distance sets}, Mathematika \textbf{32} (1985), no.~2, 206--212.
+
+\bibitem{FKW90}
+H.~Furstenberg, Y.~Katznelson, and B.~Weiss, \emph{Ergodic theory and configurations in sets of positive density}, Mathematics of Ramsey Theory, Algorithms and Combinatorics, vol.~5, Springer, 1990, pp.~184--198.
+
+\bibitem{Mat95}
+P.~Mattila, \emph{Geometry of Sets and Measures in Euclidean Spaces}, Cambridge Studies in Advanced Mathematics, vol.~44, Cambridge University Press, 1995.
+
+\bibitem{Ste20}
+H.~Steinhaus, \emph{Sur les distances des points dans les ensembles de mesure positive}, Fund.\ Math.\ \textbf{1} (1920), 93--104.
+\end{thebibliography}
+
+\end{document}

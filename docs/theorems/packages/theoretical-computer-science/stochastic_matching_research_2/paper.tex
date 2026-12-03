@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,geometry,hyperref,xcolor}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black,pdftitle={Stochastic Matching on Almost-Acyclic Graphs},pdfsubject={Exact complexity and local approximation}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}\newcommand{\Pp}{\mathbb P}\newcommand{\R}{\mathbb R}\newcommand{\Perm}{\operatorname{Perm}}\newcommand{\size}{\operatorname{size}}\newcommand{\girth}{\operatorname{girth}}
+\newcommand{\F}{\mathcal F}\newcommand{\D}{\mathcal D}
+\title{\bfseries Stochastic Matching on Almost-Acyclic Graphs:\\ Exact Complexity versus Local Approximation}
+\author{Research note derived from the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the quantitative real permanent circuit lower bound in the catalogued Anthropic result AF-V01. We prove that expected maximum-matching cardinality, and even its marginal with respect to one pendant-edge probability, have superpolynomial exact smooth-circuit complexity on explicit fixed subcubic bipartite hosts. All probabilities may lie in any prescribed nonempty open interval inside $(0,1)$. For every $\alpha<1$ the hosts can have girth $\Omega(N^\alpha)$ while the lower bound is $\exp(\Omega((\log N)^{4/3}))$; a second family has girth $N^{1-o(1)}$ and lower bound $\exp(\Omega((\log N)^{8/7}))$. In contrast, both families have a deterministic relative FPTAS for expected cardinality, and a local deterministic additive approximation scheme for the pendant marginal with complexity independent of $N$. We also give a polynomial-time Turing reduction from the binary permanent for exact rational evaluation, and an almost-linear randomized approximation from OpenAI 120.1 and concentration. The main ingredients are a deficiency-preserving degree-reduction identity, a pendant-edge reliability extraction, Taylor-jet compilation and uniform exponential component tails on long subdivisions. All transfers are proved here; the imported complexity claims are assumptions, not independently verified results.
+\end{abstract}
+
+\section{Scope, results and source assumptions}
+For a finite simple undirected graph $H=(V,E)$ and $p\in[0,1]^E$, retain edges independently, writing $H_p$ for the resulting graph. Put
+\begin{equation}\label{eq:F}
+ F_H(p)=\E\nu(H_p)=\sum_{S\subseteq E}\nu(V,S)\prod_{e\in S}p_e\prod_{e\notin S}(1-p_e),
+\end{equation}
+where $\nu$ is maximum matching cardinality. The right side extends to a multilinear polynomial on all of $\R^E$. For a pendant edge $e_*$ put $D_{H,e_*}=\partial F_H/\partial p_{e_*}$. It does not depend on $p_{e_*}$, is nonnegative on the cube and is bounded above by one there. Thus the objective is a scalar, not the full distribution or a list of all matchings.
+
+\paragraph{Imported input A (AF-V01).} The ProveIt web catalog, Anthropic arithmetic-circuit lower bounds, states that for some absolute $c>0$ and sufficiently large $n$, every real arithmetic circuit computing the $n\times n$ permanent has more than $n^{c(\log_2 n)^{1/3}}$ gates \cite{af}. We use the division-free real specialization, with arbitrary real constants. It is taken as true under the problem's explicit premise. The stronger approximation claim AF-V02 is not required.
+
+\paragraph{Imported input B (OpenAI 120.1, optional).} The catalog reports one uniform randomized algorithm for maximum cardinality matching in any simple graph in $(|V|+|E|)^{1+o(1)}$ logarithmic-word operations, success at least $2/3$, with the time bound on every path \cite{oa}. This is used only for the randomized algorithm in Section~\ref{sec:random}. Our deterministic approximation scheme is self-contained, except for elementary polynomial-time matching or brute force on small components.
+
+\begin{definition}[Exact smooth model]\label{def:model}
+A circuit consists of scalar gates of fan-in at most a fixed integer $r$ (at least two), each evaluating a real function that is $C^d$ on an open neighborhood of its actual input at a specified interior base point, where $d$ is the total degree bound of the target polynomial. It may use arbitrary real constants and arbitrary such gate functions, even varying with the host. There is no branching. The output must equal the target on a neighborhood of that base point. The gate count is the cost. This includes ordinary exact arithmetic circuits and straight-line compositions of smooth elementary functions with divisions defined locally. The arity bound is fixed across the family; constants and derivatives have no bit-size restriction.
+\end{definition}
+
+\begin{theorem}[Main separation]\label{thm:main}
+Fix $0<a<b<1$ and $0<\alpha<1$. Under input A there is an explicit infinite family of fixed simple bipartite graphs $H_n$ with $N_n$ vertices, maximum degree three, a distinguished pendant edge $e_*$, no isolated vertices and girth $\Omega(N_n^\alpha)$, such that:
+\begin{enumerate}
+\item On \emph{any} nonempty open subbox of $(a,b)^{E(H_n)}$, the exact smooth complexity (fixed fan-in) of either $F_{H_n}$ or $D_{H_n,e_*}$ is at least
+\[\exp\bigl(\Omega((\log N_n)^{4/3})\bigr).\]
+The marginal may omit its irrelevant input $p_{e_*}$.
+\item For rational input probabilities in $[a,b]$, there is a deterministic algorithm computing $\widehat F$ with $(1-\varepsilon)F\le\widehat F\le F$ in $N_n(1/\varepsilon)^{O_{a,b}(1)}$ arithmetic operations for $0<\varepsilon<1$, and polynomial bit complexity. In particular it is linear in $N_n$ in the arithmetic model at fixed accuracy.
+\item With adjacency-list access and local access to probabilities, there is a deterministic algorithm returning $\widehat D$ with $D-\varepsilon\le\widehat D\le D$ using $(1/\varepsilon)^{O_b(1)}$ local operations and queries, independent of $N_n$.
+\item Exact rational evaluation of either scalar, restricted to the family and to probabilities in any fixed rational closed interval of positive width contained in $(0,1)$, is \#P-hard under polynomial-time Turing reductions. This part does not depend on input A.
+\end{enumerate}
+There is also a family with girth $N_n^{1-o(1)}$, with the same approximation guarantees and exact smooth lower bound $\exp(\Omega((\log N_n)^{8/7}))$. The polynomial-time Turing-hardness claim is only made for the polynomial-size families.
+\end{theorem}
+The lower bound is conditional on the imported theorem, and concerns a symbolic real-input model, not a bit-time lower bound for all Turing machines. Exact evaluation at a single all-equal vector is not claimed hard. The rational exact-evaluation reduction is a separate classical hardness statement.
+
+\section{The pendant-edge extraction}
+Let $B$ be an arbitrary realized subgraph of $K_{n,n}$ with parts $L,R$. Add a new left vertex $u$ joined to every vertex of $R$, and add a new right leaf $z$ with potential edge $uz$. Denote the graph without this last edge by $B^-$, and with it by $B^+$.
+\begin{lemma}[One-edge reliability identity]\label{lem:pendant}
+For every $B$, $\nu(B^+)=\nu(B)+1$ and
+\[\nu(B^-)=\min\{n,\nu(B)+1\},\qquad \nu(B^+)-\nu(B^-)={\bf1}_{\{\nu(B)=n\}}.\]
+\end{lemma}
+\begin{proof}
+The pendant edge extends every maximum matching of $B$ by one. Removing the unique edge incident to $u$ from any matching decreases its size by at most one, proving the upper bound for either graph. In $B^-$, if $\nu(B)<n$, a maximum matching misses some right vertex, which can be matched to $u$. If $\nu(B)=n$, the only nonisolated right vertices are the $n$ old vertices. These facts give the identity.
+\end{proof}
+Let $x=(x_{ij})$ denote probabilities of the $n^2$ original edges, the edges $uR$ be deterministic, and $uz$ have probability $q$. By averaging Lemma~\ref{lem:pendant},
+\begin{equation}\label{eq:rel}
+ \partial_q F(x,q)=R_n(x):=\Pp[\text{the random subgraph of }K_{n,n}\text{ has a perfect matching}].
+\end{equation}
+This holds as a polynomial identity. For the reliability polynomial,
+\begin{equation}\label{eq:perm}
+ [t^n]R_n(tx)=\Perm_n(x)=\sum_{\pi\in S_n}\prod_{i=1}^n x_{i,\pi(i)}.
+\end{equation}
+Indeed a spanning perfect matching requires at least $n$ retained edges; an $n$-edge successful subgraph is exactly a perfect matching. In the probability expression its term has lowest homogeneous part the product of these $n$ probabilities. Terms with more retained edges cannot contribute to degree $n$. No approximation or probabilistic asymptotic is involved.
+
+\section{Preserving deficiency through graph transformations}
+The host of Section 2 has large degrees. We need an identity for \emph{maximum cardinality}, not merely a reduction preserving perfect-matching existence. This distinction matters because the observable is an expectation.
+\begin{lemma}[Degree splitting]\label{lem:split}
+Let $G$ have no isolated vertices. Replace each vertex $v$ of degree $d_v$ by the alternating path
+\[v_1,w_1,v_2,w_2,\ldots,w_{d_v-1},v_{d_v},\]
+and attach each original incident edge to its own distinct $v_i$ port. Write $G^\sharp$ for the host and $G^\sharp(S)$ for the realization retaining every internal path edge and exactly the old edges $S\subseteq E(G)$. Then
+\begin{equation}\label{eq:split}
+ \nu(G^\sharp(S))=\sum_v(d_v-1)+\nu(V(G),S).
+\end{equation}
+The host is simple, subcubic and bipartite whenever $G$ is simple and bipartite; it has $4|E(G)|-|V(G)|$ vertices.
+\end{lemma}
+\begin{proof}
+For a maximum matching of $(V,S)$ use its external edges in the split host. A path with no port used externally matches $d_v-1$ internal edges. If one port is used, deleting it leaves two even paths, which together also match $d_v-1$ edges. This proves the lower bound.
+
+For any matching of the split host let $T\subseteq S$ be the external edges used and $k_v$ the number of its ports used. At most $\min(d_v-1,d_v-k_v)=d_v-1-(k_v-1)_+$ internal edges can be used. Hence the excess over the baseline is at most
+\[|T|-\sum_v(k_v-1)_+=|V(T)|-|T|.\]
+In the graph formed by $T$ on its incident vertices, each tree component contributes one to $|V(T)|-|T|$; each other component contributes at most zero. Choosing one edge from every tree component is a matching of $(V,S)$, proving the upper bound. The size and structural claims follow from the construction, placing ports in the original side and connectors in the opposite side.
+\end{proof}
+\begin{lemma}[Odd subdivision]\label{lem:sub}
+Replace each edge of a graph $J$ by an internally disjoint path of odd length $\ell=2h+1$. Designate the first edge at one endpoint as the representative of the old edge, and make every other path edge deterministic. For any old edge set $S$, with exactly its representatives present,
+\begin{equation}\label{eq:sub}
+ \nu(J^{(\ell)}(S))=h|E(J)|+\nu(V(J),S).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Every path has $2h$ internal vertices, matchable with $h$ internal edges regardless of representative status. If an old edge is in a chosen matching, its complete path can instead match all $2h+2$ vertices with $h+1$ edges. This gives the lower bound. Any path used for $h+1$ matching edges must use both old endpoints and must have its representative present. Such paths correspond to a matching in $(V(J),S)$. Every other path contributes at most $h$, proving the reverse inequality.
+\end{proof}
+
+\paragraph{Explicit hosts and the specialization.}
+Take $G$ to be the complete host from Section 2, including $uz$. Its sizes are $v=2n+2$ and $m=n^2+n+1$. Split all vertices by Lemma~\ref{lem:split}; the resulting $J_n$ has $v_J=4m-v$ vertices and $m_J=m+2\sum_v(d_v-1)=5m-2v$ edges. Subdivide all edges by the same odd $\ell\ge3$ using Lemma~\ref{lem:sub}. Thus
+\begin{equation}\label{eq:N}
+ N=v_J+(\ell-1)m_J=\Theta(n^2\ell),\qquad |E(H_n)|=\ell m_J=\Theta(N).
+\end{equation}
+The degree-one original leaf survives both operations. Choose the representative on its incident path to be the first edge at that leaf, denoted $e_*$. The graph is connected, simple, bipartite, has no isolates and maximum degree three. Each cycle traverses whole subdivided paths, so $\girth(H_n)\ge4\ell$ (the host has cycles for $n\ge2$). We have $\#\{v:\deg(v)=3\}=O(n^2)$ and average degree $2+O(1/\ell)$.
+
+Let $\sigma(x,q)$ be the assignment of all final probabilities: set every internal edge introduced by splitting or subdivision to one (including their representatives when appropriate), set representatives of old $uR$ edges to one, set those of $L\times R$ to $x_{ij}$, and set $p_{e_*}=q$. Combining the two lemmas with Lemma~\ref{lem:pendant},
+\begin{align}
+ F_{H_n}(\sigma(x,1))-F_{H_n}(\sigma(x,0))&=R_n(x),\
+ D_{H_n,e_*}(\sigma(x,q))&=R_n(x).\label{eq:transfer}
+\end{align}
+The added baselines are constants independent of $S$ and cancel. Although this formal specialization uses probabilities equal to one, the eventual exact lower bound will hold even if no such values are in the computation's promised domain.
+
+\section{Local exact computation implies a global arithmetic circuit}
+\begin{lemma}[Taylor compilation]\label{lem:taylor}
+Let $P\in\R[z_1,\dots,z_M]$ have total degree at most $d\ge1$. If a smooth circuit of size $s$ and fan-in at most $r$ computes $P$ on a neighborhood of $z^0$, then a division-free arithmetic circuit with real constants computing $P$ globally has size
+\[O_r\bigl((s+M)(d+1)^{r+2}\bigr).\]
+\end{lemma}
+\begin{proof}
+In the truncated ring $\R[z_1,\ldots,z_M][t]/(t^{d+1})$, feed each gate the univariate jet of its input under the substitution $z=z^0+t(z-z^0)$. The constant coefficient of each wire is its actual real value at $z^0$; these constants may be supplied for free. A gate $g$ of arity $k\le r$ with incoming jets $u_i=u_i^0+\Delta_i(t)$ is replaced by
+\[\sum_{\beta\in\mathbb N^k,\ |\beta|\le d}
+ \frac{\partial^\beta g(u^0)}{\beta!}\prod_{i=1}^k\Delta_i(t)^{\beta_i}\pmod{t^{d+1}}.\]
+All coefficients in this expression are real constants or computed jet coefficients. The powers of each $\Delta_i$ up to $d$ are precomputed using truncated convolution. There are $O_r((d+1)^r)$ multi-indices; each term needs $O_r(1)$ truncated products, each costing $O((d+1)^2)$ scalar operations. Precomputations cost $O_r((d+1)^3)$, absorbed for $r\ge2$. Taylor's theorem and the chain rule (or the order-$d$ Peano remainder on each fixed direction) justify the jet equality. Local equality gives the jet of $P(z^0+t(z-z^0))$ for every real $z$ since small $t$ stays in the neighborhood. This polynomial has degree at most $d$ in $t$, so summing its coefficients gives its value at $t=1$, namely $P(z)$. The construction uses only addition, subtraction and multiplication.
+\end{proof}
+The size bound counts scalar gates; arbitrary derivatives are nonuniform real constants, permitted in input A. It does not require effective evaluation of derivatives or analytic continuation of a gate. In particular smooth functions such as $\exp$ are allowed, but nonsmooth or unbounded-fan-in black boxes are not covered.
+
+\begin{proof}[Proof of the exact lower bounds in Theorem~\ref{thm:main}]
+Set $M=|E(H_n)|=\Theta(N)$ and $d=M$ (or $M-1$ for the marginal). Apply Lemma~\ref{lem:taylor} at a point of the promised open box, yielding a global division-free circuit. Specialize its inputs as in \eqref{eq:transfer}; for $F$ use two copies, for $D$ one. This computes $R_n$. Replace each $x_{ij}$ by $t x_{ij}$ and take the coefficient of $t^n$ using the same elementary truncated-polynomial arithmetic (cost $O((n+1)^2)$ per gate). By \eqref{eq:perm} this computes the permanent. Consequently for some fixed $C_r$ and all sufficiently large $n$,
+\[\size(\Perm_n)\le (s+N)N^{C_r},\qquad
+ s+N\ge N^{-C_r}\exp\bigl(c_0(\log n)^{4/3}\bigr)\]
+with $c_0>0$ from A. The lower bound remains valid for any nonempty open subbox, including a width that shrinks arbitrarily fast with $n$.
+
+For fixed $\alpha\in(0,1)$, choose an integer $k>2\alpha/(1-\alpha)$ and odd $\ell=2\lceil n^k\rceil+1$. Then $N=\Theta(n^{k+2})$ and $\girth(H_n)=\Omega(N^\alpha)$. All polynomial overhead is absorbed in the exponent $\Omega((\log N)^{4/3})$, including the additive $N$. For almost-linear girth choose $\ell=2^{\lceil (\log_2 n)^{7/6}\rceil}+1$ (for a computable integer formula one can equivalently use $\lceil (\lceil\log_2 n\rceil)^{7/6}\rceil$). Now $\log N=\Theta((\log n)^{7/6})$ and $\log(\girth(H_n))/\log N\to1$. Since $(4/3)/(7/6)=8/7>1$, the polynomial overhead is still absorbed and the claimed lower bound follows.
+\end{proof}
+
+\paragraph{Border circuits.} If one additionally assumes AF-V02 and works with its Laurent-series approximation model, the same polynomial substitutions and truncated coefficient extraction can be applied over the Laurent-series coefficient field. An approximating circuit whose leading finite output coefficient is $F$ or $D$ yields one for $\Perm_n$ with polynomial overhead. Thus the same exponents hold for that specified border model. This assertion is about formal approximation, not about numerical relative approximation with a fixed error.
+
+\section{Deterministic fully polynomial approximation}\label{sec:approx}
+Long subdivisions give an independent source of tractability. The next argument is uniform in the subdivision length, including the almost-linear-girth family.
+\begin{lemma}[Uniform cluster tail]\label{lem:tail}
+Fix $b<1$ and an integer $L\ge2$ with $9b^L\le1/2$. Let $H$ be obtained by replacing each edge of a simple subcubic host by a path of length at least $L$. If $p_e\le b$ for every edge, then for every vertex $v$ and integer $j\ge1$, its random open component $C_v$ satisfies
+\[\Pp(|C_v|>6Lj)\le 2\cdot2^{-j}.\]
+The same bound holds after deleting any fixed set of edges.
+\end{lemma}
+\begin{proof}
+Partition each long path into segments of lengths between $L$ and $2L-1$: write its length as $qL+r$ with $q\ge1$ and $0\le r<L$, use $q-1$ segments of length $L$ and one of length $L+r$. Contract the segments conceptually to coarse edges, leaving original vertices and segment endpoints as coarse vertices. The coarse graph has degree at most three. Its edge is declared open exactly if every edge of the segment is retained; these events are independent, with probabilities at most $b^L$.
+
+For any coarse vertex $w$, if its coarse open component has at least $j+1$ vertices, there is an open rooted tree of $j$ edges containing $w$. Such a tree has a depth-first traversal of length $2j$ starting at $w$. There are at most $3^{2j}$ walks of this length in the coarse host, and each tree walk requires $j$ distinct coarse edges open. A union bound gives probability at most $(9b^L)^j\le2^{-j}$. The count is an upper bound on tree traversals, not an independence assertion about different walks.
+
+If $C_v$ includes no coarse vertex then it is contained inside a single segment, of size less than $2L$. Otherwise its coarse vertices form one open coarse component: travel between coarse vertices must use full segments. If that component has $s$ vertices, $C_v$ has at most $s+3s(2L-2)\le6Ls$ vertices. If $v$ is coarse the relevant coarse component is its own; if it is interior to a segment, a coarse component reached must contain one of its two endpoints. A union bound over those two choices proves the result. Edge deletion can only decrease component sizes under the natural coupling.
+\end{proof}
+
+\begin{theorem}[Component truncation]\label{thm:trunc}
+In the setting of Lemma~\ref{lem:tail} with $H$ having no isolated vertices and $p_e\in[a,b]$, the sum of the expected matching contributions of components of size at most $K=6Lj$ is a polynomial $F_{\le K}$ of degree at most $3K$, with
+\[0\le F_H-F_{\le K}\le N2^{-j},\qquad F_H\ge aN/10.\]
+It can be evaluated exactly using $N\exp(O(K))$ arithmetic operations, with constants independent of the long path lengths.
+\end{theorem}
+\begin{proof}
+For a nonempty connected vertex set $U\subseteq V(H)$ of size at most $K$, let $E(U)$ be its induced edges and $\partial U$ its edge boundary. Sum over $T\subseteq E(U)$ such that $(U,T)$ is connected (the singleton case included). The contribution of $U$ is
+\begin{equation}\label{eq:component}
+ \sum_{T:(U,T)\text{ connected}}\nu(U,T)
+ \prod_{e\in T}p_e\prod_{e\in E(U)\setminus T}(1-p_e)
+ \prod_{e\in\partial U}(1-p_e).
+\end{equation}
+This is the expected contribution of the event that $U$ is an actual connected component with internal open edges $T$. Distinct component sets can occur simultaneously; linearity of expectation counts each actual component once, regardless. The number of distinct variables in a term is $|E(U)|+|\partial U|\le3|U|\le3K$. Summing over $U$ defines $F_{\le K}$. For large components the discarded matching size is at most half the number of their vertices. Lemma~\ref{lem:tail} thus gives error at most $\tfrac12\sum_v\Pp(|C_v|>K)\le N2^{-j}$.
+
+A greedy maximal matching in $H$ has at least $|E(H)|/5$ edges, since each selected edge removes at most five candidate edges. As $H$ has no isolates, $|E(H)|\ge N/2$. Retain this fixed matching's surviving edges to obtain $F_H\ge aN/10$.
+
+To enumerate $U$, root it at its least vertex and enumerate depth-first traversals of rooted trees of size at most $K$, at most $\sum_{k=1}^K3^{2k-2}$ per root. Keep distinct vertex sets, discard those whose least vertex is not the root, and enumerate at most $2^{3K/2}$ internal edge subsets per set. One may compute $\nu(U,T)$ by brute force over all internal subsets, still $\exp(O(K))$. Membership, connectivity and deduplication cost at most polynomial factors in $K$ and the enumeration size. Use local adjacency lists and vertex identifiers; no scan of the host per root is needed. This gives the claimed operation count.
+\end{proof}
+For sufficiently large $n$ the subdivisions in both families exceed $L$; the finitely many initial cases can be omitted. Choose $j=\lceil\log_2(10/(a\varepsilon))\rceil$. Theorem~\ref{thm:trunc} proves the one-sided deterministic FPTAS. Exact rational arithmetic also gives polynomial bit complexity: every probability product has denominator dividing the product of all input denominators, and the sum is nonnegative and at most $N/2$. Reduced intermediates can therefore use polynomially many bits. This is not a claim of linear bit complexity for arbitrary-length rational inputs.
+
+For a more local implementation round each probability down to a multiple of $2^{-B}$ with $2^{-B}\le a\varepsilon/30$. Coupling two independent-edge models with common uniforms gives $0\le F(p)-F(p')\le\sum_e(p_e-p'_e)\le(3N/2)2^{-B}\le a\varepsilon N/20$. Truncation with $j=\lceil\log_2(20/(a\varepsilon))\rceil$ gives another error $\le a\varepsilon N/20$. All terms then have a common dyadic denominator $2^{3KB}$; $O(KB+\log N)$-bit integer arithmetic suffices for the summation. This provides a near-linear-in-$N$ implementation at fixed accuracy, apart from reading the input and vertex-label arithmetic.
+
+\begin{theorem}[Local pendant marginal]\label{thm:local}
+In the same subdivided graph, let $e_*=zv$ with $z$ a leaf. There is an additive one-sided approximation to $D_{H,e_*}$ with error at most $2\cdot2^{-j}$ using $\exp(O(Lj))$ local queries and arithmetic operations independent of $N$.
+\end{theorem}
+\begin{proof}
+In the random graph with $e_*$ deleted, let $C$ be the component of $v$. Adding $e_*$ cannot affect the matching number outside $C\cup\{z\}$, and its increment is
+\[\delta(C)=\nu(C+zv)-\nu(C)\in\{0,1\}.\]
+Conditioning on all other edges shows $D_{H,e_*}=\E\delta(C)$. Enumerate connected sets containing $v$ of size at most $6Lj$ and their internal connected edge subsets in $H-e_*$, as in \eqref{eq:component}, now replacing $\nu(U,T)$ by the corresponding $\delta(U,T)$. There is only one root and no need for a global least-vertex test. This exactly sums the events with $|C|\le6Lj$. The lost expectation is at most the probability of the complementary event, bounded by Lemma~\ref{lem:tail}. Each enumeration reads a bounded neighborhood, including its edge boundary. For $j=\lceil\log_2(2/\varepsilon)\rceil$, the stated FPTAS-type local complexity follows. For exact rational inputs the accessed bit lengths and arithmetic costs are polynomial in the local input length and $1/\varepsilon$.
+\end{proof}
+This is additive, not relative, for $D$: the marginal can be extremely small. The degree-$O(\log(1/\varepsilon))$ polynomial approximation to $F$ is also valid uniformly on the entire probability box; the analogous approximation to $D$ has the same degree bound. Neither result contradicts the exact or formal border lower bounds.
+
+\section{Exact rational evaluation: a distinct hardness theorem}
+We give a reduction that uses only rational probability queries in the promised interval. Fix rational $a<b$ inside $(0,1)$ and choose a rational center $c\in(a,b)$. Suppose there is an exact evaluator for either scalar on the fixed host $H_n$ and that interval. Given any rational target $y\in[0,1]^M$ (not necessarily in the interval), consider
+\[h(s)=P(c\mathbf1+s(y-c\mathbf1)),\quad P=F_{H_n}\text{ or }D_{H_n,e_*}.\]
+It has degree at most $M$. Choose a fixed positive rational $\lambda$ with $\lambda\le1$ and $\lambda<\min(c-a,b-c)$. Evaluate $h$ at $M+1$ distinct rational points $s_i=i\lambda/(M+1)$, $0\le i\le M$. All query coordinates belong to $(a,b)$ since $|y_e-c|\le1$. Exact univariate interpolation yields $h(1)=P(y)$. If all coordinates of $y$ have polynomial bit length, so do queries; their exact answers have polynomial bit length by the product-denominator bound above (and the marginal difference). Lagrange interpolation at these equally spaced nodes can be done in polynomial bit time.
+
+Given a binary matrix $A$, evaluate $R_n(tA)$ at $n^2+1$ distinct rational $t\in[0,1]$ using \eqref{eq:transfer} and the preceding interpolation procedure. Extract its $t^n$ coefficient by interpolation, giving $\Perm_n(A)$ by \eqref{eq:perm}. The number of oracle calls and intermediate bit lengths are polynomial in $n$ when $\ell=n^{O(1)}$. The classical \#P-completeness of the binary permanent \cite{valiant} proves the hardness claim without input A. This is a Turing reduction and not a parsimonious one; the exact output is a rational number.
+
+\section{A second catalog consequence: fast randomized estimates}\label{sec:random}
+We can also combine the degree bound with input B, for word-sized dyadic probabilities. A random realization can be generated in $O(N)$ word operations and its matching size found in $N^{1+o(1)}$ operations with success probability $2/3$. Repeated independent runs and majority/median amplification give the correct cardinality with failure probability $\eta$ at overhead $O(\log(1/\eta))$. This step uses B and not A.
+
+For $r$ independent realized graphs, their average maximum matching cardinality is $\overline X$. Changing one edge bit in any sample changes $\overline X$ by at most $1/r$. The bounded-differences inequality \cite{mcdiarmid} yields
+\[\Pp(|\overline X-F|\ge \varepsilon F)\le 2\exp(-2r\varepsilon^2 F^2/M)
+ \le 2\exp(-r a^2\varepsilon^2 N/75),\]
+using $M\le3N/2$ and $F\ge aN/10$. Thus take
+\[r=\max\left\{1,\left\lceil\frac{75\log(4/\delta)}{a^2\varepsilon^2 N}\right\rceil\right\}.
+\]
+Compute each cardinality with failure at most $\delta/(2r)$ and union bound the two sources of error. This yields a randomized relative approximation with success at least $1-\delta$, in time
+\[O\!\left(N^{1+o(1)}r\log(2r/\delta)\right).
+\]
+For fixed $a$, the factor $Nr$ is $O(N+\varepsilon^{-2}\log(4/\delta))$. This is nearly linear in graph size at fixed accuracy and confidence, and even a single realization is enough in the high-$N$ concentration regime. Probability sampling assumes a dyadic representation in $O(1)$ logarithmic-size words; other rational encodings require separately charged bit work. The deterministic method in Section~\ref{sec:approx} needs neither B nor concentration.
+
+\section{A sharp maximum-degree threshold}
+\begin{corollary}[Degree two versus degree three]\label{cor:threshold}
+For every graph of maximum degree at most two, $F_H$ and every single-edge probability derivative admit division-free circuits of size $O(N^2)$, for all input probabilities. Under A, degree three is the smallest constant maximum degree at which the fixed-host exact smooth-circuit complexity can be superpolynomial. This remains true even in the high-girth families of Theorem~\ref{thm:main}.
+\end{corollary}
+\begin{proof}
+A degree-two graph is a disjoint union of paths, cycles and isolated vertices. On a path, process edges from one endpoint, taking each retained edge whenever its predecessor was not taken. This greedy matching is maximum: in each nontrivial open path, choosing its first edge is compatible with a maximum matching (exchange the edge at its second vertex if necessary); induction proves optimality. If $p_i$ is the retention probability of edge $i$ in path order, the probability $u_i$ it is chosen satisfies $u_0=0$ and $u_i=p_i(1-u_{i-1})$, by independence of the current edge from the preceding decisions. Thus the exact expectation is $\sum_i u_i$ in linear arithmetic size.
+
+For a cycle of $k$ edges, partition outcomes into the all-retained event and the $k$ events in which the first absent edge in a fixed cyclic numbering is $j$. The latter event has probability $(1-p_j)\prod_{i<j}p_i$. Under that event the cycle cut at edge $j$ is a path, with earlier edges certainly retained and later edges still independent. Evaluate its conditional expectation by the path recurrence. This description also gives a polynomial formula at zero-probability conditioning events by multiplying their assigned contribution by zero, with no division. The all-retained contribution is $\lfloor k/2\rfloor\prod_i p_i$. Summing gives a circuit of size $O(k^2)$, using prefix products. Sum across components to obtain $O(N^2)$. For any edge $e$, multilinearity gives its derivative by evaluating at $p_e=1$ and $p_e=0$ and subtracting, at most doubling the size. Theorem~\ref{thm:main} gives the contrasting degree-three lower bound.
+\end{proof}
+
+\section{Relation to the catalog and limitations}
+The source inventory included both \path{docs/theorems/README.md} and \path{docs/theorems/web/README.md}, the Anthropic fine-grained, counting and arithmetic lower-bound statements, OpenAI's theoretical-computer-science index and matching-family summaries, and headings of the Hexagon complexity catalog. The closest indexed ProveIt themes include \path{cubic_matching_research}, \path{reliability_research}, \path{local_inference_hardness_2026-11-30}, and \path{quota_factor_research}. Their indexed topics concern matching polytopes, network connectivity reliability, partition-function local inference or counting optimal factors. The present observable is instead the \emph{expectation of a realized optimum}, with a pendant-edge derivative detecting perfect-matching reliability. The degree-splitting proof uses an alternating-port gadget also familiar from the matching literature and the OpenAI 120.1 reduction; our identity is for every realization and preserves maximum cardinality up to an additive constant.
+
+Stochastic matching research commonly asks how few edges must be queried before seeing outcomes while retaining much of the expected optimum (see Behnezhad \cite{behnezhad}). Our question is evaluation of that expectation, not construction of a sparsifier. The novelty candidate is the combined quantitative exact/local-approximate separation and nearly linear girth, rather than the general idea of using matchings or reliability as a counting problem. A targeted literature search did not establish a prior theorem with all these features; neither that search nor the catalog index is exhaustive. No claim of priority or independently certified breakthrough is made.
+
+\paragraph{What is not proved.} The results do not settle P versus NP, exclude all polynomial-time numerical algorithms in a bit model, or prove exact hardness for a single homogeneous retention probability. The graph family is not planar, and the approximation scheme is not claimed fully polynomial uniformly in $b\to1$. Its exponent depends on a fixed $L$ satisfying $9b^L\le1/2$. The smooth lower bound is nonuniform with fixed fan-in and local $C^M$ gates, not arbitrary comparisons, oracle primitives or discontinuous operations. The polynomial-size family supports the Turing reduction; the almost-linear-girth family is used only for the asymptotic algebraic separation. The finite tests supplied separately are regression checks, not a substitute for the proofs or a Lean formalization.
+
+\paragraph{Reproducibility.} The accompanying Python program checks the pendant identity, degree splitting, odd subdivision, polynomial coefficient extraction, component truncation and local marginal on small examples using exact rational computations. The README specifies the commands. All arguments above are ordinary mathematical proofs under the explicit imported hypotheses.
+
+\begin{thebibliography}{9}
+\bibitem{af} ProveIt web catalog, Anthropic A4, AF-V01--AF-V05, \emph{Arithmetic circuit lower bounds and VP versus VNP}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}{Catalog statements}. Blob SHA \texttt{9fe17b4108f523032e234f928483f233a8d5b1f3}. Imported as an assumption.
+\bibitem{oa} ProveIt web catalog, OpenAI 120.1, \emph{Almost-Linear-Time Maximum-Cardinality Matching in General Graphs}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/120-almost-linear-time-exact-matching/README.md}{Catalog family}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6}{Pinned source repository}. Imported as an assumption.
+\bibitem{valiant} L. G. Valiant, The complexity of computing the permanent, \emph{Theoretical Computer Science} 8 (1979), 189--201. \href{https://doi.org/10.1016/0304-3975(79)90044-6}{DOI}.
+\bibitem{mcdiarmid} C. McDiarmid, On the method of bounded differences, in \emph{Surveys in Combinatorics 1989}, LMS Lecture Note Series 141, 148--188.
+\bibitem{behnezhad} S. Behnezhad, \emph{Stochastic Matching with Polynomial Degree}, arXiv:2611.03367 (2 November 2026). \url{https://arxiv.org/abs/2611.03367}. Cited for context, not used in the proof.
+\end{thebibliography}
+\end{document}

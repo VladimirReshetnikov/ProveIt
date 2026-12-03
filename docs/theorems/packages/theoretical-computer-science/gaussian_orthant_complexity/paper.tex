@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Per}{\operatorname{per}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ph}{\varphi}
+\newcommand{\jet}[1]{[t^{#1}]}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\title{\textbf{One Gaussian Orthant Retains Permanent Complexity}\\[5pt]\large Common-factor separation, near-orthogonal solid angles, and a one-query bit-hardness theorem}
+\author{Research note derived from the ProveIt theorem collection}
+\date{2 December 2026}
+\hypersetup{pdftitle={One Gaussian Orthant Retains Permanent Complexity},pdfauthor={ProveIt research note},pdfsubject={Gaussian orthant probabilities, permanent lower bounds, and bit complexity}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We answer the single-orthant extension explicitly left open by the ProveIt Gaussian parity paper. Accepting the catalogued quantitative real-permanent circuit lower bound AF-V05, exact evaluation of one centered Gaussian orthant probability in dimension $d$ requires $d^{\Omega((\log d)^{1/3})}$ gates in every fixed-arity scalar smooth-circuit model regular to order $\lfloor d/2\rfloor$ at the specified equicorrelation bases. The result holds with all correlations strictly positive and comparable within a factor of two, and arbitrarily close to independence. It also applies to normalized solid angles of nearly orthogonal simplicial cones. The key is to separate the full-support matching term from the lower-support Hermite diagrams by a rank-one common Gaussian factor, using an injective Laplace transform and only $O(d^2)$ fixed parameter values. Separately, without AF-V05, we give a deterministic polynomial-time, one-query reduction from the binary permanent to polynomial-bit evaluation of one shifted Gaussian orthant, with unit marginal variances and positive, almost equal cross-correlations. A two-scale integer-digit decoder extracts the permanent from a single approximate real number. Elementary density bounds exhibit an exact-versus-relative-approximation separation in the centered setting. No unrestricted bit-model lower bound or hardness at constant numerical accuracy is asserted.
+\end{abstract}
+
+\section{Statements and provenance}
+Let $d=2n$, $n\ge2$, and let $D(A)=\left(\begin{smallmatrix}0&A\\A^{\mathsf T}&0\end{smallmatrix}\right)$ for a real $n\times n$ matrix $A$. Write $J_d=\one\one^{\mathsf T}$. For a positive definite correlation matrix $C$, set
+\[
+  p_d(C)=\Prob_{X\sim N(0,C)}\{X_1\le0,\ldots,X_d\le0\}.
+\]
+The choice of signs is immaterial under joint negation. The main assumption is precisely AF-V05 (also a consequence of AF-V01) from the \texttt{web} catalog \cite{af}: for some absolute $c>0$ and all sufficiently large $n$,
+\begin{equation}\label{eq:af}
+  L_{\RR}(\Per_n)> n^{c(\log_2 n)^{1/3}},
+\end{equation}
+where $L_{\RR}$ counts ordinary arithmetic gates over $\RR$ with real constants. As requested, we accept this statement rather than attempt to certify its upstream proof. The new transfer is independent of the rest of that proof.
+
+The closest local precedent \cite{parity} establishes the permanent jet for the product of Gaussian signs and obtains smooth-circuit and bit lower bounds for parity agreement. Its section ``Exact expansion and the permanent jet'' explicitly distinguishes one orthant from parity: lower-support diagrams contaminate the degree-$n$ coefficient of an orthant. Our contribution removes this contamination by adding a single shared Gaussian factor; it neither sums over exponentially many sign patterns nor uses a union of orthants.
+
+\begin{definition}[Circuit and promise]
+A scalar circuit is a finite directed acyclic graph with real inputs and constants, and gates of arity at most a fixed integer $r$. Each gate may be an arbitrary real scalar function, including dimension-dependent functions; all non-input gates are counted (constant inputs are free). A circuit is $C^n$-regular at a base input if every gate is defined and $C^n$ on an open neighborhood of the tuple of values that reaches it at that input. There is no data-dependent branching. For $0<\delta<1/2$, put
+\begin{align*}
+\mathcal U_d(\delta)=\{C=C^{\mathsf T}\succ0:\;& C_{ii}=1,\quad 0<C_{ij}\ (i\ne j),\\
+ & \max_{i\ne j}C_{ij}<2\min_{i\ne j}C_{ij},\quad \norm{C-I}_\op<\delta\}.
+\end{align*}
+This is relatively open in the affine space of symmetric unit-diagonal matrices. An equicorrelation matrix in this set is a legitimate interior base input.
+\end{definition}
+
+\begin{theorem}[One centered orthant]\label{thm:centered}
+Assume \eqref{eq:af}. For every sequence $0<\delta_d<1/2$ (with no lower bound on its rate of decay) and every fixed arity $r$, any scalar circuit which computes $p_d$ on $\mathcal U_d(\delta_d)$ and is $C^n$-regular at the equicorrelation matrices in that set has size
+\[
+     d^{\Omega((\log d)^{1/3})}\qquad (d=2n\longrightarrow\infty).
+\]
+It suffices to assume regularity at at most $d(d-1)/2$ equicorrelation matrices chosen independently of the circuit. In fact it suffices to agree to order $n$ along the one-sided cross-block perturbations of these bases, as specified in Theorem~\ref{thm:jet} below. The same result holds when the input is the cross block and a shared scalar, with the within-block correlations determined by that scalar. In odd dimensions the same lower bound holds with regularity order $\lfloor d/2\rfloor$.
+\end{theorem}
+
+\begin{theorem}[One-call bit complexity, independent of AF-V05]\label{thm:bit}
+Given a $0$--$1$ matrix $A$ of order $n$, one can construct in deterministic polynomial bit time a rational positive definite correlation matrix $C=I+tD(M)$ of order $2n$ and an integer threshold $a=10n^2$ with these properties:
+\begin{itemize}
+\item Within-block off-diagonal entries are zero; every cross-block entry is strictly positive and their ratio is at most $1+2^{-n^2}$. The norm $\norm{C-I}_\op$ is at most $2^{-\Omega(n^5)}$.
+\item From any rational number within $2^{-P}$ of $\Prob_{X\sim N(0,C)}\{X_i\le a\text{ for all }i\}$, with $P=4000n^6$, the binary permanent $\Per(A)$ can be recovered in polynomial bit time (it suffices that the oracle returns a dyadic approximation of $O(P)$ bits).
+\end{itemize}
+Thus polynomial-bit evaluation of one common-threshold Gaussian orthant is $\#\mathsf P$-hard under deterministic one-query function reductions, already under the stated correlation promises. The nonzero common threshold is essential to this particular bit reduction; it can instead be encoded as a common mean $-a$ and threshold zero.
+\end{theorem}
+
+\begin{corollary}[Solid angle and approximation]\label{cor:cone}
+Under \eqref{eq:af}, the same centered lower bound holds for the normalized solid angle of a full-dimensional simplicial cone, specified by its unit inward normals (or by its generating rays), arbitrarily close to the positive orthant. For the Gaussian promise one nevertheless has
+\begin{equation}\label{eq:squeeze}
+ 2^{-d}\left(\frac{1-\delta}{1+\delta}\right)^{d/2}
+ \le p_d(C)\le
+ 2^{-d}\left(\frac{1+\delta}{1-\delta}\right)^{d/2}.
+\end{equation}
+For instance $\delta_d=d^{-2}$ makes the constant answer $2^{-d}$ a deterministic $1+O(1/d)$ multiplicative approximation. The exact lower bound continues to hold even on this promise.
+\end{corollary}
+
+\section{The Hermite diagram identity}\label{sec:diagram}
+Write $\ph(x)=(2\pi)^{-1/2}e^{-x^2/2}$, $\Phi(x)=\int_{-\infty}^x\ph(u)\,du$, and let $H_j$ denote the probabilists' Hermite polynomials, defined by $H_j(x)\ph(x)=(-1)^j\ph^{(j)}(x)$. Set
+\[
+ b_0(x)=\Phi(x),\qquad b_j(x)=-H_{j-1}(x)\ph(x)\quad(j\ge1).
+\]
+Then $b_j(x)=\int_{-\infty}^x H_j(u)\ph(u)\,du$ by differentiation and the vanishing of the derivatives at $-\infty$.
+For real $t$ near zero, define
+\[
+ F_A(t,x)=\Prob_{W\sim N(0,I+tD(A))}\{W_i\le x\ \forall i\}.
+\]
+We use the Taylor coefficient convention $[t^k]f(t)=f^{(k)}(0)/k!$. For a nonnegative integer matrix $E=(e_{ij})$, write $|E|=\sum e_{ij}$, $E!=\prod e_{ij}!$, $A^E=\prod a_{ij}^{e_{ij}}$, and $r_i(E),c_j(E)$ for the row and column sums.
+
+\begin{lemma}[Exact Taylor coefficients]\label{lem:diagram}
+For $k\ge0$,
+\begin{equation}\label{eq:diagram}
+ [t^k]F_A(t,x)=\sum_{|E|=k}\frac{A^E}{E!}
+  \prod_{i=1}^n b_{r_i(E)}(x)\prod_{j=1}^n b_{c_j(E)}(x).
+\end{equation}
+The function is analytic in $t$ near zero. In particular,
+\begin{equation}\label{eq:group}
+ [t^n]F_A(t,x)=\sum_{s=2}^{d}\ph(x)^s\Phi(x)^{d-s}P_s(A;x),
+\end{equation}
+where $P_s(A;x)$ is a polynomial in $x$ of degree at most $d-s$ with coefficients homogeneous of degree $n$ in $A$. Moreover $P_d(A;x)=\Per(A)$.
+\end{lemma}
+\begin{proof}
+The Fourier transform of the density of $W$ is
+$\exp(-\norm{\xi}^2/2-t\sum a_{ij}\xi_i\xi_{n+j})$. Its $t^k$ coefficient is obtained by expanding the second exponential. Under inverse Fourier transform, $(-1)^k\prod\xi_i^{r_i}\xi_{n+j}^{c_j}$ is the multiplier for the corresponding $2k$ mixed partial derivative. At independence the density is a product of $\ph$'s. The total differentiation order is even, hence the product of Hermite factors has positive overall sign. Integrating coordinatewise gives \eqref{eq:diagram}. Differentiation under the integrals is justified by Gaussian domination on a sufficiently small complex disk: the inverse covariance has real quadratic form bounded below by a positive multiple of $\norm{w}^2$, and the determinant factor is bounded. An explicit bound appears in Lemma~\ref{lem:analytic}. Alternatively this is the repeated covariance-derivative form of Price's theorem \cite{price}.
+
+For $k=n$, let $s$ count the nonzero row and column sums. Every nonzero degree contributes one factor $\ph$ and a signed Hermite polynomial; all zero degrees contribute $\Phi$. The sum of the nonzero degrees is $2n=d$, giving polynomial degree at most $d-s$. With $s=d$ every degree is one, so $E$ is a permutation matrix, every $E!=1$, and the $d$ minus signs cancel. This gives exactly $\Per(A)$.
+\end{proof}
+The formula is classical in its Gaussian derivative content. The issue is extraction: at $x=0$ terms with $s<d$ generally do not vanish. For example at $n=3$ a matrix with a single edge of multiplicity three contributes to the $t^3$ coefficient even though it has no perfect matching. The following separation is designed to eliminate every such term with only polynomial overhead.
+
+\section{Common-factor separation}\label{sec:separate}
+For $\lambda>0$, take $Z\sim N(0,1)$ independent of $W$, and set
+\begin{equation}\label{eq:cov}
+ V=\frac{W+\lambda Z\one}{\sqrt{1+\lambda^2}},\qquad
+ C_{\lambda,t}(A)=\frac{I+\lambda^2J_d+tD(A)}{1+\lambda^2}.
+\end{equation}
+Conditioning on $Z$, and using its symmetry, gives the exact identity
+\begin{equation}\label{eq:condition}
+ p_d(C_{\lambda,t}(A))=\E F_A(t,\lambda Z).
+\end{equation}
+Define functions for $2\le s\le d$, $0\le k\le d-s$ by
+\[
+ g_{s,k}(x)=x^k\ph(x)^s\Phi(x)^{d-s},\qquad
+ h_{s,k}(\lambda)=\E g_{s,k}(\lambda Z).
+\]
+There are $L=\sum_{s=2}^d(d-s+1)=d(d-1)/2$ such functions. In particular
+\begin{equation}\label{eq:target}
+ h_{d,0}(\lambda)=(2\pi)^{-d/2}(1+d\lambda^2)^{-1/2}.
+\end{equation}
+Even though some $x^k$ are odd, the functions $h_{s,k}$ in this list are independent: the factor $\Phi^{d-s}$ breaks the parity except in the last column, where $k=0$.
+
+\begin{lemma}[Linear independence on every positive interval]\label{lem:indep}
+The $L$ real functions $h_{s,k}$ are linearly independent on each nonempty open interval $I\subset(0,\infty)$.
+\end{lemma}
+\begin{proof}
+For polynomials $Q_s$ of degree at most $d-s$, let
+$g(x)=\sum_{s=2}^d Q_s(x)\ph(x)^s\Phi(x)^{d-s}$. Suppose $\E g(\lambda Z)=0$ on $I$. Substitution $x=\lambda z$ gives
+\[
+ 0=\frac1{\sqrt{2\pi}\lambda}\int_0^\infty (g(x)+g(-x))e^{-x^2/(2\lambda^2)}\,dx.
+\]
+The integral as a function of $u=1/(2\lambda^2)$ is a Laplace transform after $y=x^2$. It is holomorphic for $\Re u>0$ by Gaussian decay; it vanishes there by the identity theorem. Uniqueness of the Laplace transform implies $g(x)+g(-x)=0$ for $x>0$. For completeness, the transformed density is $(g(\sqrt y)+g(-\sqrt y))/(2\sqrt y)$, locally integrable at $0$ and integrable after any positive exponential tilt. On $u=u_0+iv$ its transform is the Fourier transform of the tilted density, extended by zero to negative $y$. Fourier uniqueness gives vanishing almost everywhere and continuity gives the asserted pointwise identity.
+
+Suppose some $Q_s$ is nonzero and let $s_0$ be the smallest such index. If $s_0<d$, divide the even part by $\ph(x)^{s_0}$ and let $x\to+\infty$. Since $\Phi(x)\to1$, the contribution from $g(x)$ is $Q_{s_0}(x)(1+o(1))+o(1)$; more precisely the difference from $Q_{s_0}(x)$ tends to zero, using the Gaussian tail bound. For $s<d$ and $x>0$,
+\[
+ |Q_s(-x)\ph(x)^s\Phi(-x)^{d-s}|
+ \le |Q_s(-x)|x^{-(d-s)}\ph(x)^d,
+\]
+by $\Phi(-x)\le\ph(x)/x$. The factor in front of $\ph^d$ is bounded for large $x$; the $s=d$ term also has this bound. Hence the entire contribution from $g(-x)$ tends to zero after division by $\ph^{s_0}$. A nonzero polynomial cannot tend to zero at $+\infty$, a contradiction. If $s_0=d$, $g$ is a nonzero constant times the even positive function $\ph^d$, again impossible. All $Q_s$ vanish, proving independence.
+\end{proof}
+
+\begin{lemma}[Finite separation]\label{lem:sample}
+In any open interval $I\subset(0,\infty)$ one can choose $L$ distinct rational $\lambda_1,\ldots,\lambda_L\in I$ and real constants $w_1,\ldots,w_L$ such that
+\begin{equation}\label{eq:filter}
+ \sum_{\ell=1}^L w_\ell h_{s,k}(\lambda_\ell)=
+ \begin{cases}1&(s,k)=(d,0),\\0&\text{otherwise.}\end{cases}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The row vectors $\big(h_{s,k}(\lambda)\big)_{s,k}$ for rational $\lambda\in I$ span $\RR^L$: otherwise a nonzero linear functional annihilates them, and continuity extends the annihilation to $I$, contradicting Lemma~\ref{lem:indep}. Choose a basis of $L$ such rows, and solve the invertible linear system with right-hand side the last coordinate functional. These are nonuniform constants; we make no bound on their bit lengths or condition numbers.
+\end{proof}
+
+\begin{theorem}[A polynomial-size permanent filter]\label{thm:jet}
+Fix $d=2n$ and any interval $I\subset(0,\infty)$. With the constants in Lemma~\ref{lem:sample}, for every real $A$,
+\begin{equation}\label{eq:perfilter}
+ \boxed{\displaystyle \Per(A)=\sum_{\ell=1}^L w_\ell\,[t^n]p_d(C_{\lambda_\ell,t}(A)).}
+\end{equation}
+This is a polynomial identity in $A$. Suppose a circuit output $G(C)$ is $C^n$-regular at each $C_{\lambda_\ell,0}$ and, for every $A$ in some nonempty open subset of $\RR^{n\times n}$,
+\[
+ G(C_{\lambda_\ell,t}(A))-p_d(C_{\lambda_\ell,t}(A))=o(t^n)
+ \quad(t\downarrow0),\qquad 1\le\ell\le L.
+\]
+Then the same filter applied to $G$ computes $\Per(A)$ as a polynomial, without any uniform remainder assumption.
+\end{theorem}
+\begin{proof}
+Apply \eqref{eq:group} inside \eqref{eq:condition}. Coefficient extraction and expectation commute: the complex disk bound for $F_A(t,x)$ is independent of real $x$, so Cauchy's formula and Fubini apply. Expanding each $P_s(A;x)$ in powers of $x$ gives a linear combination of the $h_{s,k}(\lambda)$, with the last coefficient $\Per(A)$. Equation \eqref{eq:filter} kills all other coefficients. For a $C^n$ circuit the stated one-sided little-oh error forces equality of Taylor coefficients through order $n$ for each such $A$. Its coefficient is a polynomial in $A$ (Lemma~\ref{lem:compile} below), so agreement on an open set implies polynomial equality everywhere.
+\end{proof}
+
+\section{Circuit transfer and geometric consequences}\label{sec:circuit}
+\begin{lemma}[Jet compilation]\label{lem:compile}
+Let $G$ be a scalar circuit with $S$ gates of fixed arity at most $r$, $C^n$-regular at a base input $x_0$ independent of $A$. If its input path is $x_0+t\mathcal L(A)$, where each component of $\mathcal L(A)$ is an input entry or a fixed scalar multiple (or zero), then $[t^n]G(x_0+t\mathcal L(A))$ is computable by an arithmetic circuit of size
+\[
+ O_r\big((S+1)(n+1)^{r+3}+d^2\big).
+\]
+\end{lemma}
+\begin{proof}
+Represent each wire by its truncated Taylor polynomial in $\RR[A][t]/(t^{n+1})$. All constant terms are numerical constants independent of $A$. If a gate of arity $q\le r$ has function $f$ and base input $u$, substitute the truncated input increments (zero constant terms) into the degree-$n$ multivariate Taylor polynomial of $f$ at $u$. Its $\binom{n+q}{q}=O_r((n+1)^r)$ coefficients are allowed real constants. Compute every truncated product using schoolbook $O(n^2)$ arithmetic; precompute the powers through $n$ for each input and then multiply at most $r$ powers per monomial. This costs at most the stated polynomial per gate. Taylor's theorem with Peano remainder and induction along the circuit identify the output with its actual $n$-jet. The initial affine substitutions cost $O(d^2)$ operations. No differentiability of a branch selector or data-dependent constants is presumed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:centered}]
+Choose a positive interval $I$ so small that $d\lambda^2<\delta_d/4$ for all $\lambda\in I$. At $t=0$, all off-diagonal entries of \eqref{eq:cov} equal $\rho=\lambda^2/(1+\lambda^2)$ and $\norm{C_{\lambda,0}-I}_\op=(d-1)\rho<\delta_d/4$. For each fixed $\lambda\in I$ and $A\in(0,1)^{n\times n}$, all sufficiently small positive $t$ satisfy $0<t<\lambda^2/2$ and $t\norm A_\op<\delta_d/4$. The off-diagonals lie between $\rho$ and $1.5\rho$; the covariance is in $\mathcal U_d(\delta_d)$. The finite bases are independent of $A$ and of the circuit. Regularity at these bases and exactness on the promise imply the hypotheses of Theorem~\ref{thm:jet}.
+
+Compile one jet at each of the $L=O(n^2)$ bases using Lemma~\ref{lem:compile} and sum with the fixed real weights. The resulting arithmetic circuit for the permanent has size
+\[
+ O_r\big((S+1)(n+1)^{r+5}+n^4\big).
+\]
+By \eqref{eq:af}, $S\ge n^{c(\log_2 n)^{1/3}-O_r(1)}$ up to a fixed positive factor, hence $S\ge d^{c'(\log d)^{1/3}}$ for a suitable $c'>0$ and all sufficiently large $d$. For the alternative input format $(\lambda,B)$, take $B=tA$ and fix $\lambda$ at each sampled value; the same jet argument applies. For odd dimensions the same result follows by adding one independent standard coordinate to $W$ \emph{before} adding the shared factor $\lambda Z$. Then the extra coordinate contributes an additional factor $\Phi(x)$ to \eqref{eq:group}. With $d=2n+1$ the top support is $s=d-1$, its coefficient is still $\Per(A)$, and the full basis of Lemma~\ref{lem:indep} for this odd $d$ separates the column $(d-1,0)$ instead of $(d,0)$. The covariance at $t=0$ is still equicorrelated, and the extra coordinate has strictly positive correlations with every other coordinate after adding the shared factor. Thus the same lower bound also holds in odd dimensions with regularity order $n=\lfloor d/2\rfloor$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:cone}]
+For any real SPD correlation matrix $C=LL^{\mathsf T}$ choose its Cholesky factor $L$. If $G\sim N(0,I)$ then $LG\sim N(0,C)$. The cone $K=\{x:Lx\ge0\}$ has normalized solid angle $p_d(C)$ by radial symmetry of $G$ and joint sign reversal. The rows of $L$ are unit inward normals, and the columns of $L^{-1}$ generate the cone. Both parametrizations tend to the identity as $C\to I$ by continuity. Cholesky and triangular inversion cost $O(d^3)$ scalar arithmetic and square-root gates, regular at all SPD bases. A smaller regular angle circuit would therefore violate Theorem~\ref{thm:centered}. If one demands unit generating rays, normalize each column by its positive length, also using polynomially many regular gates. The cone is full-dimensional and simplicial since $L$ is invertible. The angles between distinct inward normals have cosines equal to the positive off-diagonal entries of $C$.
+
+The eigenvalues of $C$ are in $[1-\delta,1+\delta]$. In its density, bound the determinant and inverse quadratic form separately using these endpoints. Integrating each resulting spherical Gaussian over the orthant gives \eqref{eq:squeeze}. With $\delta=d^{-2}$ both multiplicative factors are $1+O(1/d)$ (for the lower factor, its reciprocal has this form). Outputting the dyadic $2^{-d}$ uses $O(d)$ bits and no covariance-dependent arithmetic. This statement is an approximation on a promise, not a general deterministic FPTAS.
+\end{proof}
+
+\section{One-call high-precision hardness}\label{sec:bit}
+This section does not assume \eqref{eq:af}. The core idea is to encode two integer indices into well-separated magnitude scales rather than perform $O(d^2)$ ill-conditioned interpolation. Large common threshold separates support sizes, while very small correlation separates Taylor degrees. All required precision is polynomial in $n$.
+
+\begin{lemma}[Complex analytic bound]\label{lem:analytic}
+For any real matrix $M$ with $\norm M_\op\le K$, $K\ge1$, define $r_0=(4K)^{-1}$. For every real threshold $a$, the function $F_M(t,a)$ extends holomorphically to a neighborhood of $|t|\le r_0$ and satisfies $|F_M(t,a)|\le2^n$ there on the closed disk. Consequently
+\begin{equation}\label{eq:cauchy}
+ |[t^k]F_M(t,a)|\le 2^n r_0^{-k},\qquad
+ \left|F_M(t,a)-\sum_{k=0}^n[t^k]F_M(t,a)t^k\right|
+ \le \frac{2^n(|t|/r_0)^{n+1}}{1-|t|/r_0}
+\end{equation}
+for $|t|<r_0$ in the second inequality.
+\end{lemma}
+\begin{proof}
+The real symmetric $D(M)$ has eigenvalues of absolute value at most $K$. For $|t|\le r_0$, each $1+t\mu$ lies within distance $1/4$ of $1$. Use the analytic square root of the determinant continued from $1$. Its inverse modulus is at most $(4/3)^{d/2}$. Also $\norm{(I+tD(M))^{-1}-I}_\op\le1/3$, so for real $x$ the real part of its inverse quadratic form is at least $(2/3)\norm x^2$. Integrate the absolute density over the whole space to get $(4/3)^{d/2}(3/2)^{d/2}=2^n$. The estimates hold with positive Gaussian domination on a slightly larger disk too. Holomorphic integration and Cauchy's coefficient bound give the result.
+\end{proof}
+
+\subsection{Integer coefficients and magnitude scales}
+Given $A\in\{0,1\}^{n\times n}$, set
+\begin{equation}\label{eq:parameters}
+ Q=2^{n^2},\quad M=QJ_n+A,\quad a=10n^2,\quad
+ t=2^{-1000n^5},\quad P=4000n^6,\quad q=\frac{\ph(a)}{\Phi(a)}.
+\end{equation}
+Here $Q>n!$, so $\Per(M)\bmod Q=\Per(A)$: each product expands into a constant term from $A$ plus multiples of $Q$. For $0\le k\le n$, group the diagrams in \eqref{eq:diagram} by support size $s$ (the number of nonzero degrees) and define the integers
+\begin{equation}\label{eq:R}
+ R_{k,s}=n!\sum_{\substack{|E|=k\\s(E)=s}}
+ \frac{M^E}{E!}(-1)^s
+ \prod_{v:\,\deg_E(v)>0}H_{\deg_E(v)-1}(a),\qquad 0\le s\le 2k.
+\end{equation}
+The empty diagram contributes $R_{0,0}=n!$. Each $E!$ divides $k!$ which divides $n!$; the Hermite values at the integer $a$ are integers. There are $D_0=(n+1)^2$ ordered pairs $(k,s)$ in this triangular list. Define the normalized output and its truncated model by
+\begin{equation}\label{eq:encoding}
+ U=\frac{n! F_M(t,a)}{\Phi(a)^d},\qquad
+ U=\sum_{k=0}^n\sum_{s=0}^{2k}R_{k,s}t^kq^s+T.
+\end{equation}
+By the full-support matching identity $R_{n,2n}=n!\Per(M)$.
+
+We record convenient explicit bounds (the constants are deliberately loose). For $n\ge2$ let
+\[
+ H=n!\big(n^2(Q+1)\big)^n(a+n)^{2n}.
+\]
+Then $|R_{k,s}|\le H$, because the Hermite recurrence $H_{j+1}(a)=aH_j(a)-jH_{j-1}(a)$ gives $|H_j(a)|\le(a+n)^j$ for $j\le n$, and $\sum_{|E|=k}1/E!=(n^2)^k/k!$. Also
+\begin{equation}\label{eq:bounds}
+ \log_2 H\le 20n^3,\qquad 2^{-100n^4}\le q\le e^{-50n^4},\qquad 2Hq<1/64.
+\end{equation}
+Indeed $\log_2(Q+1)\le n^2+1$, $\log_2(a+n)\le4+2\log_2 n$, $\log_2(n!)\le n\log_2 n$, and $\log_2 n\le n$ give the first bound. The bounds on $q$ follow from $1/2\le\Phi(a)\le1$ and $1/3<(2\pi)^{-1/2}<1/2$. In particular $\log(2Hq)\le\log2+20(\log2)n^3-50n^4<\log(1/64)$.
+
+Set $K=n(Q+1)$, so $\norm M_\op\le K$, and $r_0=(4K)^{-1}$. For $n\ge2$, $\log_2(1/r_0)\le 3n^2$. Lemma~\ref{lem:analytic}, $\Phi(a)\ge1/2$, and $t/r_0<1/2$ give
+\begin{equation}\label{eq:tail}
+ |T|\le n!2^{3n+1}(t/r_0)^{n+1}.
+\end{equation}
+Relative to the smallest weight $v_*=t^nq^{2n}$ this yields
+\begin{align*}
+ \frac{|T|}{v_*}&\le n!2^{3n+1}t\,r_0^{-(n+1)}q^{-2n}\\
+ &\le 2^{n\log_2 n+3n+1-1000n^5+3n^2(n+1)+200n^5}
+ <2^{-2n-10}.
+\end{align*}
+All promised correlations and positive definiteness follow since $tK<1/4$ and $Q\le M_{ij}\le Q+1$; in fact $tK=2^{-\Omega(n^5)}$.
+
+\subsection{Robust digit extraction from one approximate value}
+Suppose the probability oracle returns a dyadic $\widehat F$ with absolute error at most $2^{-P}$. Compute dyadic approximations $\widehat U$ to $n!F_M(t,a)/\Phi(a)^d$ and $\widehat q$ to $q$ with errors at most $\epsilon=2^{-3000n^6}$. This is possible in polynomial bit time from the oracle: compute $\Phi(a)$ and $\ph(a)$ to, say, $P$ bits with suitable guard bits, and use $\Phi(a)\ge1/2$ and $|F_M|\le1$. The normalization has amplification at most $2^{O(n\log n)}$ for these inputs, far below the available precision gap. Standard elementary series suffice: integrate the Taylor series of $e^{-x^2/2}$ on $[0,a]$ with a remainder bounded by $a(a^2/2)^{m+1}/(m+1)!$, use a polynomial number of terms for $a=10n^2$ and $P=O(n^6)$, and use any elementary polynomial-bit algorithm for $\pi$ and the positive square root. Rational summation or interval arithmetic with polynomial guard precision gives certified absolute errors. All thresholds and covariance entries have polynomial-size binary representations.
+
+List the pairs $(k,s)$ lexicographically, starting at $(0,0)$, and let $\widehat v_{k,s}=t^k\widehat q^s$. Every weight is positive: $q/2\le\widehat q\le2q$ by \eqref{eq:bounds}. Inside each degree, the ratio of the next weight to the preceding one is $\widehat q\le2q$; between successive degrees it is $t/\widehat q^{2k}$, also at most $2q$, since
+\[
+ t/\widehat q^{2k}\le2^{-1000n^5+200n^5+2n}<2^{-100n^4}\le q.
+\]
+Consequently the contribution of all later digits after division by any current weight is at most $2Hq/(1-2q)<1/16$. The smallest approximate weight is at least $2^{-2n}v_*$, so the normalized Taylor tail is less than $2^{-10}$. Finally, the deviation from substituting $\widehat q$ into the entire truncated model is bounded by $D_0dH\epsilon$ using $|x^s-y^s|\le s|x-y|$ on $[0,1]$. Together with the error in $\widehat U$, this is less than $\widehat v_{n,2n}/16$: indeed $\widehat v_{n,2n}\ge2^{-1000n^6-200n^5-2n}$, whereas $(1+D_0dH)\epsilon\le2^{O(n^3)-3000n^6}$, and the explicit $H$ bound in \eqref{eq:bounds} makes the inequality valid for $n\ge2$.
+
+Start with residual $\widehat U$. At step $(k,s)$ divide the current residual by $\widehat v_{k,s}$, round to the nearest integer, and subtract the recovered integer times $\widehat v_{k,s}$. All arithmetic here can be performed exactly on rationals. By induction all previous digits are correct: the difference from $R_{k,s}$ is at most $1/16+2^{-10}+1/16<1/2$, so rounding is unambiguous. The weights are dyadic with bit length $O(nP)$, the coefficients have $O(n^3)$ bits, and there are $(n+1)^2$ steps, so the decoder runs in polynomial bit time. The final digit gives $R_{n,2n}/n!=\Per(M)$, which reduced modulo $Q$ is $\Per(A)$. This proves Theorem~\ref{thm:bit} using the classical $\#\mathsf P$-completeness of the binary permanent \cite{valiant}.
+
+\section{What is new, and what is not claimed}
+\begin{itemize}
+\item \textbf{New transfer relative to the inspected catalog.} The local Gaussian parity report explicitly does not treat a single orthant. Equations \eqref{eq:cov}--\eqref{eq:perfilter} remove its stated obstruction while staying within centered, strictly positively correlated Gaussian models. The common-factor interpolation uses $O(n^2)$ points; direct sign polarization uses $2^{2n}$ sign patterns. The separation applies to one convex chamber, rather than a disconnected parity event. The near-orthogonal solid-angle consequence follows with polynomial overhead.
+\item \textbf{Independent bit result.} The one-call reduction is constructive and uses ordinary rational inputs and polynomial-bit approximations. It exploits a growing common threshold. We do not claim that the centered, comparable-correlation promise itself is $\#\mathsf P$-hard in the bit model. The common-factor weights used in the centered proof are nonuniform real constants, and their numerical conditioning is not bounded here. Nor does $\#\mathsf P$-hardness unconditionally prove a superpolynomial bit-time lower bound.
+\item \textbf{Model limitations.} The exact lower bound depends on AF-V05 and bounded arity, regularity at the finite set of equicorrelation bases, real constants, and scalar circuits without input-dependent branching. It is not a lower bound on arbitrary real-RAM or Turing programs, or on exact circuits using singular intermediate gates at every selected base. The approximation result is deliberately limited to the stated shrinking promise.
+\item \textbf{Priority and verification.} We inspected both theorem-directory indexes, the web complexity indexes and Hexagon complexity catalog headings, the AF-V01/V05 statements, and the directly related parity manuscript. Targeted public searches found the classical covariance-derivative framework, solid-angle/Gaussian correspondences, and numerical integration literature \cite{price,ghk,sch}. We did not establish an exact prior match for this common-factor filter or the two-scale one-call decoder. This is a research contribution candidate, not a certification of historical priority or a peer-reviewed breakthrough. No new Lean proof was constructed. The mathematical arguments above are the general proof; the accompanying code checks finite instances only. No repository writes were made.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{af} ProveIt web catalog, Anthropic A4, AF-V01 and AF-V05, \emph{Arithmetic circuit lower bounds and VP versus VNP: statements}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}{Catalog statement}; upstream snapshot \href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336}{487d5598}. Source blob \texttt{9fe17b4108f523032e234f928483f233a8d5b1f3}. Accepted premise.
+\bibitem{parity} ProveIt, \emph{Gaussian parity correlations: sharp rigidity and hidden permanent complexity}, 2 December 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/probability-and-statistical-mechanics/gaussian_parity_research_2026-12-02}{package}, source blob \texttt{c80cbdda3aa45396b788314fe7add0ab7d0a07e5}. See the paragraph after the graph-series proof distinguishing a single positive orthant.
+\bibitem{price} F. Voigtlaender, A general version of Price's theorem, \emph{J. Theoret. Probab.} 34 (2021), 1474--1485. \href{https://doi.org/10.1007/s10959-020-01017-w}{DOI}.
+\bibitem{ghk} V. A. Hajivassiliou, D. L. McFadden and P. A. Ruud, \emph{Simulation of multivariate normal orthant probabilities: theoretical and computational results}, Cowles Foundation discussion paper, 1992. \href{https://cowles.yale.edu/node/140562}{Source}.
+\bibitem{sch} P. Schange, \emph{Solid-angle formulas for simplicial cones and random shifted sections of polytopes}, arXiv:2610.28084, 2026. \href{https://arxiv.org/abs/2610.28084}{Preprint abstract}; related geometric context only.
+\bibitem{valiant} L. G. Valiant, The complexity of computing the permanent, \emph{Theoret. Comput. Sci.} 8 (1979), 189--201.
+\end{thebibliography}
+\end{document}
