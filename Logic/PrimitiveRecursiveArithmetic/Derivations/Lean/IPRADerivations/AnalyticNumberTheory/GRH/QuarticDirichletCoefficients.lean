@@ -66,7 +66,7 @@ theorem prefix_iteratedDeriv_div (f : ℕ → ℂ) (a N j : ℕ) :
   · intro i _
     exact ((term_contDiff f i).of_le le_top).contDiffAt
 
-private theorem coefficient_eq_iteratedDeriv_div {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+theorem coefficient_eq_iteratedDeriv_div {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (a : ℂ) {R : ℝ} (hR : 0 < R) (j : ℕ) :
     coefficient f a R j = iteratedDeriv j f a/j.factorial := by
   let r : ℝ≥0 := ⟨R,hR.le⟩
