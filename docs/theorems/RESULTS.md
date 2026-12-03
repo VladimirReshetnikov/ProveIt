@@ -4229,6 +4229,66 @@ Package notes: [`README.md`](packages/number-theory/prime-splitting-and-number-f
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
 
+#### prime_covering_transition
+
+**A Poisson–Gumbel–Gaussian transition in repeated arithmetic covering arrays — Growing multiplicity, common shocks, and an exact fluctuation law** — [`paper.tex`](packages/number-theory/prime-splitting-and-number-fields/prime_covering_transition/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/prime-splitting-and-number-fields/prime_covering_transition/README.md).
+
+**Theorem** (Finite common-shock law) · `thm:finite`
+
+> Suppose $`uH\to c\in[0,\infty)`$ and put $`\gamma=bc`$. Let $`G\sim\mathop{\mathrm{Pois}}(\gamma)`$ and let $`V`$ be an independent standard Gumbel random variable, with CDF $`\exp(-e^{-x})`$. Then
+>
+> ```math
+> h(\alpha J-B_r)\ \xrightarrow{d}\ V+h\gamma+G\log z.
+> ```
+>
+> Equivalently, the CDF converges at every real $`x`$ to
+>
+> ```math
+> \sum_{g=0}^\infty e^{-\gamma}\frac{\gamma^g}{g!}
+>  \exp\lbrace -e^{-x+h\gamma}z^g\rbrace .
+> ```
+>
+> At cutoff $`N=\lfloor\alpha^{-1}(B_r+x/h)\rfloor`$, let $`G_N`$ count completely split full rows and $`W_N`$ count all deficient partial requirements (counts $`\lt m`$). Then
+>
+> ```math
+> (G_N,W_N)\xrightarrow{d}(G,W),\qquad
+>  W\mid G=g\ \sim\ \mathop{\mathrm{Pois}}(e^{-x+h\gamma}z^g).
+> ```
+>
+> For $`c=0`$ this is the ordinary Gumbel law. For $`c\gt 0`$ it is a nontrivial, continuous Poisson-shifted Gumbel law, not the defective Gumbel law for one-fold coverage.
+
+**Theorem** (Many common shocks) · `thm:gauss`
+
+> If $`uH\to\infty`$, then
+>
+> ```math
+> \frac{h(\alpha J-A_r)}{|\log z|\sqrt{u A_r}}
+>  \ \xrightarrow{d}\ N(0,1).
+> ```
+>
+> Both $`A_r/H`$ and $`B_r/H`$ tend to $`b`$. Moreover,
+>
+> ```math
+> A_r-B_r=-\frac{-h-\log z}{h}\,uB_r+o(uH).
+> ```
+>
+> The scale in \[gauss\] diverges in normalized row units; thus an ordinary Gumbel centering with bounded fluctuations cannot describe this regime.
+
+**Corollary** (Arithmetic transfer) · `cor:arith`
+
+> Both theorems, including the joint cutoff law, hold for the specified totally real field family in the iterated limit $`T\to\infty`$ and then $`r\to\infty`$. In every regime with the standing hypotheses,
+>
+> ```math
+> \frac{J_T}{24^t H}\longrightarrow b,\qquad
+>  \frac{p_{J_T}}{24^t\,t\log24\,H}\longrightarrow b
+> ```
+>
+> in iterated probability. No simultaneous-height rate is asserted.
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
 #### prime_fingerprints
 
 **Small primes distinguish number fields in prescribed progressions — A normal-closure-free quantitative theorem from totally real ERH** — [`paper.tex`](packages/number-theory/prime-splitting-and-number-fields/prime_fingerprints/paper.tex)
@@ -9171,6 +9231,121 @@ Package notes: [`README.md`](packages/theoretical-computer-science/tensor-rank-a
 > for every polynomial $`f`$ and every rational function $`f=p/q`$ with $`q(a)\ne0`$. If coefficients are inputs, the cost is $`O(D_n+\deg p+\deg q)`$ allowing a scalar reciprocal for rational evaluation. Their left multiplication operators also have identical characteristic polynomial $`(t-a)^{D_n}`$, determinant $`a^{D_n}`$, and trace $`D_na`$. Nevertheless their ordinary multiplication and scalar-triple exponents can differ by arbitrarily nearly $`\alpha_{\mathbb F}-1`$, and their asymptotic multiplication ranks have the analogous separation. Under Input U this gap is at least $`2/\sqrt3-1-\epsilon`$ for every prescribed $`\epsilon\gt 0`$ along fixed-base families.
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas, 2 remarks.</sub>
+
+#### graph_tensor_amortization_research
+
+**The exponential amortization law for graph tensor libraries — A sharp library-size transition, uniform over fields, and constant-factor rank bounds for forest ensembles** — [`paper.tex`](packages/theoretical-computer-science/tensor-rank-and-tensor-conversion/graph_tensor_amortization_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/tensor-rank-and-tensor-conversion/graph_tensor_amortization_research/README.md).
+
+**Theorem** (Optimal finite library tradeoff) · `thm:tradeoff`
+
+> Assume Input M of Section \[sec:inputs\]. Let $`1\le N\le |\mathcal U|`$. Every $`N`$\-element sublibrary $`\mathcal L\subseteq\mathcal U`$ satisfies, over every field,
+>
+> ```math
+> \widetilde{\mathop{\mathrm{R}}}_\mathbb F(X_{\mathcal L,q})\ge \max\lbrace q^k,N a^k\rbrace .
+> ```
+>
+> For every integer $`s\ge1`$, a uniformly sampled $`N`$\-element sublibrary (sampling without replacement) satisfies, with probability at least $`1-2^{-s}`$, *simultaneously for all fields*,
+>
+> ```math
+> \widetilde{\mathop{\mathrm{R}}}_\mathbb F(X_{\mathcal L,q})\le 2\big(2 C N a^k+(B+s)q^k\big).
+> ```
+>
+> For the full library a sharper bound holds without sampling:
+>
+> ```math
+> |\mathcal U|a^k\le\widetilde{\mathop{\mathrm{R}}}_\mathbb F(X_{\mathcal U,q})\le C|\mathcal U|a^k.
+> ```
+>
+> The loss factors obey $`C_{\mathcal T},C_{\mathcal F^{\rm rt}}\le e^b\lt e`$ and
+>
+> ```math
+> C_{\mathcal M}\le\min\left\lbrace e^b(2k-1)^{b/2},\ \exp\!\left(\frac{bk}{n-2k+1}\right)\right\rbrace .
+> ```
+
+*Proof uses an imported input. Lower bound (Lemma cut) is unconditional; full-library and sampled upper bounds (Lemmas match, tree, forest, sample) rest on Input M, the quadratic spectral mass bound from Zhou's all-field complete-graph bound.*
+
+**Corollary** (Sharp exponential transition) · `cor:phase`
+
+> For a fixed $`q\ge2`$, take $`n\to\infty`$, $`k=k(n)`$ admissible with $`k/\log n\to\infty`$, and $`N=N(n)\le |\mathcal U|`$ with $`k^{-1}\ln N\to\sigma\in[0,\infty)`$. Let $`R_{\min}(n,k,N,q)`$ be the smallest joint asymptotic rank among all such libraries over a given field. Then
+>
+> ```math
+> \begin{aligned}
+> \lim_{n\to\infty}\frac{\ln R_{\min}}{k}&=\max\lbrace \ln q,\sigma+\ln a\rbrace ,\\
+>  \lim_{n\to\infty}\frac1k\ln\frac{Nq^k}{R_{\min}}&=\min\lbrace \sigma,\ln(q/a)\rbrace .
+> \end{aligned}
+> ```
+>
+> A single sequence of libraries can attain these rates over every field. In particular the optimal amortization factor grows exponentially in $`k`$ for every $`\sigma\gt 0`$. For perfect matchings $`n=2k`$ each branch has the same local dimension $`q`$ at every party. For instance, at $`q=2`$ the transition is at $`N=(4/3)^k`$: below it one can save essentially the whole library-size factor at exponential scale, and above it the optimal exponential saving saturates at $`(4/3)^k`$.
+
+**Theorem** (Balanced-cut certificate for complete forest ensembles) · `thm:constant`
+
+> Let $`n\ge2`$ be even and $`1\le k\le n-1`$. For the complete rooted-forest library let
+>
+> ```math
+> H_{n,k}=\binom{n-1}k(na)^k\left(1+\frac{bk}{n-1}\right).
+> ```
+>
+> Then, uniformly in $`n,k,q`$ and the field,
+>
+> ```math
+> H_{n,k}\le\widetilde{\mathop{\mathrm{R}}}_\mathbb F(X_{\mathcal F^{\rm rt}_{n,k},q})\le
+>  H_{n,k}\frac{(1+b/(n-1))^k}{1+bk/(n-1)}\le \frac e2 H_{n,k}.
+> ```
+>
+> For all labeled spanning trees (not rooted), put $`H^{\rm tree}_n=q(na)^{n-2}`$. Then
+>
+> ```math
+> H^{\rm tree}_n\le\widetilde{\mathop{\mathrm{R}}}_\mathbb F(X_{\mathcal T_{n,n-1},q})\le
+>  H^{\rm tree}_n\frac{(1+b/(n-1))^{n-1}}{1+b}\le \frac e2 H^{\rm tree}_n.
+> ```
+
+**Proposition** (Explicit perfect-matching bounds) · `prop:perfect`
+
+> Let $`n=2m`$ and $`k=m`$. Define
+>
+> ```math
+> Z_m(q)=(m!)^2\sum_{j=0}^{\lfloor m/2\rfloor}
+>  \frac{q^{m-2j}}{(m-2j)!\,4^j(j!)^2}.
+> ```
+>
+> Then
+>
+> ```math
+> Z_m(q)\le\widetilde{\mathop{\mathrm{R}}}_\mathbb F(X_{\mathcal M_{2m,m},q})\le\prod_{j=1}^m((q+1)j-1).
+> ```
+>
+> For fixed $`q`$, as $`m\to\infty`$,
+>
+> ```math
+> Z_m(q)\sim (2m-1)!!\,a^m\sqrt{(q+1)/2}.
+> ```
+>
+> If $`q=q(m)`$ with $`q/m\to\infty`$, the joint rank is asymptotic to $`m!q^m`$, uniformly over fields. In particular the ratio of the sum of individual asymptotic ranks to the joint rank is then asymptotic to $`2^m/\sqrt{\pi m}`$.
+
+**Theorem** (Union bipartiteness criterion) · `thm:add`
+
+> Let $`\mathcal L=(G_1,\ldots,G_N)`$ be any nonempty finite list of bipartite graphs on $`[n]`$, each with $`k\ge1`$ edges. Repeated supports are allowed as separate tags. Under Input M,
+>
+> ```math
+> \boxed{\ \widetilde{\mathop{\mathrm{R}}}_\mathbb F(X_{\mathcal L,q})=Nq^k\quad\Longleftrightarrow\quad
+>  \bigcup_{j=1}^N G_j\text{ is bipartite}.\ }
+> ```
+>
+> If the union has an odd cycle of length $`\ell`$, then
+>
+> ```math
+> \widetilde{\mathop{\mathrm{R}}}_\mathbb F(X_{\mathcal L,q})\le q^k\left(N-1+q^{-1/(2\ell-1)}\right)\lt Nq^k.
+> ```
+>
+> In particular, whether the direct sum realizes any strict savings at all is decidable by a linear-time bipartiteness test on the union support.
+
+**Corollary** (Smallest matching obstruction and exact four-party example) · `cor:k4`
+
+> Any two matchings, even if not perfect, have additive asymptotic rank when they have the same number of edges. Three perfect matchings can already be strictly nonadditive. On four parties the complete library of the three perfect matchings has exact joint rank $`2q^2+1`$ over every field.
+
+<sub>Also in `paper.tex`, not listed: 6 lemmas, 1 remark.</sub>
 
 #### graph_tensor_rigidity
 
@@ -14389,6 +14564,72 @@ Package notes: [`README.md`](packages/theoretical-computer-science/multiplicatio
 
 <sub>Also in `subset_transform_complexity.tex`, not listed: 4 accepted inputs, 1 example, 3 lemmas, 5 remarks.</sub>
 
+#### symmetric_operator_complexity_2026-12-03
+
+**The sharp exponent of permutation-invariant matrix multiplication — A fast Schur-coordinate transform, an exact tensor-rank law, and a scalar trace lower bound** — [`paper.tex`](packages/theoretical-computer-science/multiplication-in-algebras-and-convolution/symmetric_operator_complexity_2026-12-03/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/multiplication-in-algebras-and-convolution/symmetric_operator_complexity_2026-12-03/README.md).
+
+**Theorem** (Fast symmetric multiplication) · `thm:main`
+
+> For $`d=2`$ and any fixed local basis, the exact arithmetic exponent of multiplication in $`\mathcal S_2(n)`$ equals $`1+\omega_{\mathbb F}`$. The exact rank law is
+>
+> ```math
+> \widetilde R(T_{\mathcal S_2(n)})=\sum_{k=0}^{\lfloor n/2\rfloor}(n-2k+1)^{\omega_{\mathbb F}}.
+> ```
+>
+> Every formal multiplication circuit has at least half this many nonscalar multiplications or divisions. Under the accepted input $`\omega_{\mathbb F}=9/4`$ this rank is $`(2/13+o(1))n^{13/4}`$; the circuit exponent is $`13/4`$, or $`13/12`$ measured in $`D_2(n)`$. The basis conversion used in the upper bound costs $`O_\varepsilon(n^{3+\varepsilon})`$ in either direction and requires no nonconstant divisions.
+
+**Theorem** (One scalar) · `thm:scalar`
+
+> In the same input model, computing just $`\mathop{\mathrm{Tr}}(XYZ)`$ for three arbitrary operators in $`\mathcal S_2(n)`$ has exact arithmetic exponent $`1+\omega_{\mathbb F}`$. Here $`\mathop{\mathrm{Tr}}`$ is the usual trace on the full $`2^n`$\-dimensional physical space.
+
+**Proposition** (Fast weight transform) · `prop:weight`
+
+> The map $`u\mapsto v`$ and its inverse each use $`O_\varepsilon((R+1)^{1+\varepsilon})`$ arithmetic operations, with known constants depending on $`n,r,s`$. In particular the full transform and inverse cost $`O_\varepsilon(n^{3+\varepsilon})`$.
+
+**Theorem** (Exact symmetric-power rank and its leading constant) · `thm:general`
+
+> For every $`n\ge0`$,
+>
+> ```math
+> \widetilde R(T_{B_n})=\sum_{\substack{\lambda^{(i)}:\,\ell(\lambda^{(i)})\le d_i\\
+> \sum_i |\lambda^{(i)}|=n}}
+> \prod_i w_{d_i}(\lambda^{(i)})^{\omega_{\mathbb F}}.
+> ```
+>
+> As $`n\to\infty`$ this is $`C(A,\omega_{\mathbb F})n^e(1+O(n^{-1}))`$, with
+>
+> ```math
+> C(A,\omega)=\frac{1}{\Gamma(L+\omega P)}\prod_{i=1}^s
+> \frac{\displaystyle\prod_{j=1}^{d_i}\Gamma(1+(d_i-j)\omega/2)
+> \Gamma(1+j\omega/2)}{\displaystyle d_i!\,\Gamma(1+\omega/2)^{d_i}
+> \prod_{1\le a\lt b\le d_i}(b-a)^\omega}.
+> ```
+>
+> If $`L=1`$ then $`A=\mathbb F`$ and the statement has the evident constant value 1. In precomputed split-block coordinates the full scalar arithmetic multiplication exponent is $`e`$. No fast natural-coordinate transform for general $`A`$ is assumed. Under the accepted $`\omega=9/4`$ the exponent is $`D-1+(D-L)/8`$, and since $`\dim B_n=\binom{n+D-1}{D-1}`$, the exponent in the compressed dimension for $`D\gt 1`$ is
+>
+> ```math
+> 1+\frac{D-L}{8(D-1)}.
+> ```
+
+**Corollary** (Fixed local dimension) · `cor:d`
+
+> For $`A=\mathop{\mathrm{Mat}}_d(\mathbb F)`$, the block-coordinate exponent under the accepted input is $`d-1+9d(d-1)/8`$. The rank overhead relative to the compressed dimension has exponent $`d/(8(d+1))`$ for $`d\ge2`$. In particular:
+>
+> | Local $`d`$ | Dimension exponent | Multiplication exponent | Relative exponent |
+> | --- | --- | --- | --- |
+> | 2 | 3 | $`13/4`$ | $`13/12`$ |
+> | 3 | 8 | $`35/4`$ | $`35/32`$ |
+> | 4 | 15 | $`33/2`$ | $`11/10`$ |
+> | 5 | 24 | $`53/2`$ | $`53/48`$ |
+>
+> Only the $`d=2`$ assertion is proved here for arbitrary fixed local orbit-sum coordinates. The other rows describe tensor rank and the arithmetic exponent in split-block coordinates.
+
+*Proof uses an imported input. Follows from Theorem general (Schur-Weyl sector decomposition plus Lemma sum) with L=d, D=d^2; exponent arithmetic and table rows check, but the numerical values rest on the accepted omega=9/4 of family 379.6.*
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas, 1 remark.</sub>
+
 ### Arithmetic complexity of matrix functions
 
 #### affine_defect_arbitrary_spectra
@@ -15152,6 +15393,60 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/arithmetic-c
 > If a rooted forest is sampled with probability proportional to its edge weight, its edge-inclusion probability is $`p_e=\eta c_e R_e`$.
 
 <sub>Also in `planar_laplacian_complexity.tex`, not listed: 1 lemma, 1 remark.</sub>
+
+#### planar_spanning_tree_complexity
+
+**Graph-minor barriers for exact weighted spanning trees — The sharp $`9/8`$ grid exponent, local marginals, and a treewidth law** — [`paper.tex`](packages/theoretical-computer-science/arithmetic-complexity-of-matrix-functions/planar_spanning_tree_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/arithmetic-complexity-of-matrix-functions/planar_spanning_tree_complexity/README.md).
+
+**Theorem** (Finite graph-minor transfer) · `thm:finite`
+
+> For $`r\ge1`$, let $`H_r`$ be the explicit double disk graph of Section \[sec:disk\], with $`N_r=(2r+1)(4r+1)`$ vertices and maximum degree four. Suppose $`G`$ is any connected graph containing $`H_r`$ as a minor. Set $`m=\lfloor4r/3\rfloor`$. If a rational circuit of nonlinear cost $`s`$ computes $`\tau_G`$ on a nonempty positive open set, then
+>
+> ```math
+> \underline{\mathrm R}_{\mathbb C}(\mathrm{MM}_m)\le 6s.
+> ```
+>
+> If it instead computes all $`p_e`$, or all $`R_e`$, then
+>
+> ```math
+> \underline{\mathrm R}_{\mathbb C}(\mathrm{MM}_m)\le 2s.
+> ```
+>
+> In the vector statements it already suffices to return the edge representatives of one disk of a fixed $`H_r`$ minor model.
+
+**Theorem** (Grid and treewidth law) · `thm:grid`
+
+> For every connected graph $`G`$ containing a $`k\times k`$ square grid minor with $`k\ge9`$, Theorem \[thm:finite\] applies with
+>
+> ```math
+> r=\left\lfloor\frac{k-3}{6}\right\rfloor,\qquad
+>  m=\left\lfloor\frac{4r}{3}\right\rfloor.
+> ```
+>
+> Consequently, under \[eq:mm\], each of $`\tau_G`$, $`(p_e)_e`$ and $`(R_e)_e`$ has nonlinear cost $`\Omega(k^{9/4})`$ as $`k\to\infty`$. For every fixed proper minor-closed graph class, the lower bound is $`\Omega(\mathop{\mathrm{tw}}(G)^{9/4})`$ as treewidth tends to infinity, with a class-dependent constant. In particular this holds uniformly for planar graphs.
+
+*Proof uses an imported input. Section 5.1-5.2: explicit (6r+3)-grid embedding of H\_r and Demaine-Hajiaghayi grid-minor theorem give the r,m applicability unconditionally; the Omega(k^{9/4}) and treewidth bounds rest on the stipulated omega=9/4 / border-rank input (379.6).*
+
+**Theorem** (Matching upper bounds) · `thm:upper`
+
+> For every fixed $`\epsilon\gt 0`$, each of the three tasks can be computed on connected bounded-degree planar graphs on $`N`$ vertices in $`O_\epsilon(N^{9/8+\epsilon})`$ total arithmetic operations under \[eq:mm\]. Thus the exact arithmetic exponent is $`9/8`$ on square grids and on every bounded-degree planar family with treewidth $`\Theta(\sqrt N)`$. There also exists an explicit planar bipartite subcubic family with this exponent.
+
+*Proof uses an imported input. Section 5.3: nested dissection (Alon-Yuster) with square exponent 9/4+2eps plus reverse differentiation, and the subdivided split H\_r family; rests on the stipulated omega=9/4 of web entry 379.6 (lower half via thm:grid/thm:finite).*
+
+**Proposition** (Dense marginal limit) · `prop:marg`
+
+> Let $`p_e^+(t,Y)`$ and $`R_e^+(t,Y)`$ be the edge marginals and endpoint resistances of the first disk under \[eq:weights\], interpreted as rational functions. In independent symmetric coordinates, write $`\ell^*`$ for the transpose of the matrix of $`\ell`$. Then on a neighborhood of $`I_d`$,
+>
+> ```math
+> t\ell^*p^+(t,Y)\longrightarrow\nabla_Y\log\det Y,
+>  \qquad t\ell^*R^+(t,Y)\longrightarrow\nabla_Y\log\det Y,
+> ```
+>
+> with all fixed-order derivatives.
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
 
 #### principal_angle_complexity
 
@@ -17190,6 +17485,66 @@ Package notes: [`README.md`](packages/theoretical-computer-science/permanent-har
 
 <sub>Also in `paper.tex`, not listed: 10 lemmas, 1 remark.</sub>
 
+#### homogeneous_parity_research_2026-12-03
+
+**Hidden global complexity under exact local independence — Homogeneous symmetric local rules, maximally independent marginals, and one-query permanent recovery** — [`paper.tex`](packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/homogeneous_parity_research_2026-12-03/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/homogeneous_parity_research_2026-12-03/README.md).
+
+**Theorem** (Main theorem) · `thm:main`
+
+> For $`H_L,Q,S`$ as above, let
+>
+> ```math
+> K_L(S)=Q^{-2N}\sum_{a:E(H_L)\to[Q]}\prod_{v\in V(H_L)} S_{a|_{E(v)}}.
+> ```
+>
+> Then:
+>
+> **1\.** The distribution has the exact form
+>
+> ```math
+> \mathbb P(Y=y)=2^{-N}\left(1+K_L(S)\prod_{v}y_v\right).
+> ```
+>
+> Every proper marginal is uniform, $`|K_L(S)|\le\eta^N`$, and $`\mathop{\mathrm{TV}}(\mathcal L(Y),U_N)=|K_L(S)|/2`$. The upper bound is attained, and the law has full support. Sampling is possible in expected polynomial bit time for explicitly given rational $`S`$.
+>
+> **2\.** Over $`\mathbb C`$, the polynomial family $`K_L`$ on the complexification of $`\mathcal W_Q`$ is $`\mathsf{VNP}`$\-complete under polynomial-size affine substitutions followed by nonzero scalar rescaling. More precisely, an explicit linear-plus-constant map $`S=\Phi_L(X)`$, with Gaussian rational coefficients and zero leg sums, satisfies
+>
+> ```math
+> K_L(\Phi_L(X))=Q^{-2N}(8N)4^{2N}\mathop{\mathrm{Per}}_{L-2}(X).
+> ```
+>
+> The substitution need not be a real stochastic rule. The identity is a polynomial reduction; a separate real rational reduction is given in part 4.
+>
+> **3\.** Assuming \[eq:input\], the ordinary border circuit size of $`K_L`$, of each prescribed complete-output probability, and of the probability of one prescribed sign conditioned on the other $`N-1`$ signs, is
+>
+> ```math
+> \exp\!\left(\Omega\!\left(\frac{(\log N)^2}{(\log\log N)^2}\right)\right).
+> ```
+>
+> The same lower bound holds for exact arithmetic computation on every nonempty relatively open subset of the strict promise $`\|S\|_\infty\lt \eta`$. Division and bounded worst-case comparison control do not remove this lower bound. The measure is scalar arithmetic complexity, not a bit-time lower bound.
+>
+> **4\.** Without \[eq:input\], exact evaluation of a complete-output probability for real rational promised inputs is $`\#\mathsf P`$\-hard under a polynomial-time reduction with one exact rational query. The reduction always uses the same torus and the same symmetric rule at all vertices. The rational entries have polynomial bit lengths. The same holds for $`K_L`$ and the indicated conditional probability.
+>
+> **5\.** There is an unconditional deterministic fully polynomial-time relative approximation scheme for any complete-output probability or indicated conditional probability, for fixed $`\eta`$. There is also an additive approximation scheme for $`K_L`$. These are polynomial in the full input length and $`1/\varepsilon`$.
+
+**Theorem** (Homogenization by half-edge tags) · `thm:tag`
+
+> Take $`Q=4q|E(H)|`$. There is an explicit linear map $`X\mapsto S_H(X)`$ over $`\mathbb Q(\mathrm i)`$ into symmetric $`d`$\-tensors with zero sum in each leg, such that
+>
+> ```math
+> \mathcal Z_H(S_H(X))=|\mathop{\mathrm{Aut}}(H)|\,4^{|E(H)|} Z_{H,q}(X).
+> ```
+>
+> Every coordinate of $`S_H(X)`$ is zero or a fourth root of unity times a single variable $`X_{v,\alpha}`$. For fixed $`d`$, the map has polynomial description size in $`|V(H)|+q`$.
+
+**Proposition** (Real open domains and division) · `prop:div`
+
+> The exact lower bound holds for arithmetic circuits with addition, subtraction, multiplication, division, and arbitrary real constants which compute $`P_L`$ on any nonempty open set in the real coordinate space. It also holds for algorithms with comparisons and a finite worst-case bound on scalar operations and comparisons per $`L`$ on that set.
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
 #### limited_independence_determinants
 
 **Exact Determinant Expectations under Nearly Maximal Limited Independence — Fixed rank-one updates, sparse parity blocks, and an exact–approximate separation** — [`paper.tex`](packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/limited_independence_determinants/paper.tex)
@@ -18362,6 +18717,73 @@ Package notes: [`README.md`](packages/theoretical-computer-science/permanent-har
 > For every fixed rational $`0\lt \gamma\lt 1`$, the fully variable witnesses of Theorem \[thm:main\] can additionally be chosen with girth $`\Omega_\gamma(N^\gamma)`$ (forests have infinite girth), without changing the displayed asymptotic lower-bound forms or upper-class memberships. This claim does not impose the same girth exponent on the pinned witnesses.
 
 <sub>Also in `paper.tex`, not listed: 7 lemmas.</sub>
+
+#### spin_threshold_research
+
+**One bit of high-temperature inference is hard — Randomized exact marginal decisions at every vertex, arbitrarily close to independent spins** — [`paper.tex`](packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/spin_threshold_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/spin_threshold_research/README.md).
+
+**Theorem** (Every vertex, one bit, randomized lower bound) · `thm:main`
+
+> Assume AF-V02 in \[afcatalog,afstatement\]. There are absolute $`a\gt 0`$ and $`n_0`$ and explicit connected simple bipartite graphs $`H_n`$ of maximum degree three, for $`n\ge2`$, with
+>
+> ```math
+> N_n=|V(H_n)|=n^2(25n-36),
+> ```
+>
+> such that for every $`n\ge n_0`$, every $`\lambda\gt 1`$, every vertex $`v`$ of $`H_n`$, and every positive open box $`\mathcal U`$ meeting the hypersurface $`p_v=1/2`$, the following holds. If an algorithm correctly decides the strict threshold on $`\mathcal U`$ with probability at least $`1/2+\delta`$ at each off-boundary input, where $`0\lt \delta\le1/2`$, then
+>
+> ```math
+> \sup_{z\in\mathcal U,\ p_v(z)\ne1/2}\mathbb E T(z)
+>  \ \ge\ 2\delta\, t_N,\qquad
+>  t_N=\left\lfloor\exp\!\big(a(\log N)^{4/3}\big)\right\rfloor.
+> ```
+>
+> In particular for fixed error below $`1/2`$ this is $`N^{\Omega((\log N)^{1/3})}`$. The constants are independent of $`\lambda`$, of the box, and of the observed vertex.
+>
+> More precisely write $`x=z_{V\setminus\lbrace v\rbrace }`$ and let $`z_v=r_v(x)`$ denote the boundary. For almost every $`x`$ in its projection within $`\mathcal U`$,
+>
+> ```math
+> \liminf_{h\downarrow0}\Pr\lbrace T(x,r_v(x)+h)\gt t_N\rbrace \ge2\delta,
+>  \quad
+>  \liminf_{h\downarrow0}\Pr\lbrace T(x,r_v(x)-h)\gt t_N\rbrace \ge2\delta.
+> ```
+>
+> The measure is ordinary Lebesgue measure in the $`N-1`$ coordinates $`x`$. No claim is made about a fixed nonzero distance from the boundary.
+
+**Corollary** (Arbitrarily weak interactions and near-uniform laws) · `cor:weak`
+
+> Let $`0\lt \eta_N\lt 1/2`$ be any prescribed sequence. Choose any real $`1\lt \lambda_N\le1+\eta_N/10`$. The box $`(1-\eta_N,1+\eta_N)^N`$ meets the boundary at every vertex, and the bound of Theorem \[thm:main\] holds on that box. On the entire box,
+>
+> ```math
+> \mathop{\mathrm{TV}}(\Pr_z,\mathop{\mathrm{Unif}}(\lbrace 0,1\rbrace ^N))
+>  \le \min\lbrace 1,(e^{4N\eta_N}-1)/2\rbrace .
+> ```
+>
+> For example, $`\eta_N=2^{-N^2}`$ gives convergence to the independent uniform law faster than exponentially in $`N`$ without weakening the arithmetic lower bound. For every fixed $`\lambda\gt 1`$ one may alternatively take arbitrarily small neighborhoods of any positive threshold point.
+
+**Theorem** (Approximation and bit-complexity contrast) · `thm:bit`
+
+> For $`1\lt \lambda\le2`$ rational, on every simple graph of maximum degree three the marginal has a deterministic additive approximation scheme polynomial in the bit length of the rational instance and in the inverse requested accuracy, uniformly in $`\lambda`$. Hence a margin promise $`|p_v-1/2|\ge\varepsilon`$ permits polynomial-time decision in these parameters.
+>
+> For every fixed rational $`0\lt \eta\lt 1/2`$ and fixed rational $`1\lt \lambda\le1+\eta/10`$, the exact strict comparison problem on rational fields in $`(1-\eta,1+\eta)`$ on connected simple bipartite subcubic graphs is #P-hard under deterministic polynomial-time Turing reductions. The queries avoid equality. This last assertion concerns a class of graph inputs and a freely specified observed vertex, not a single fixed graph or a many-one reduction.
+
+**Proposition** (Uniform lower bound for the entire polynomial) · `prop:Z`
+
+> Under Input A, for all sufficiently large $`n`$ and all $`\lambda\gt 1`$,
+>
+> ```math
+> \underline L(Z_{H_n,\lambda})\ge \exp(c_Z(\log N_n)^{4/3})
+> ```
+>
+> for an absolute $`c_Z\gt 0`$ independent of $`\lambda`$.
+
+**Theorem** (Boundary-tail transfer) · `thm:transfer`
+
+> Under \[eq:budget\], let a randomized arithmetic algorithm decide the strict sign of $`y-A(x)/B(x)`$ on $`\mathcal U`$ with pointwise success probability $`1/2+\delta`$. For almost every $`x\in D`$ the two one-sided limits of $`\Pr(T(x,A/B+h)\gt t)`$ as $`h\to0^\pm`$ exist, and are equal to a number at least $`2\delta`$. In particular the worst-case expected cost off the boundary is at least $`2\delta t`$.
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
 
 #### stochastic_matching_research
 
@@ -21574,6 +21996,131 @@ Stated in the paper but not proved there:
 >
 > field operations. The bound is uniform in the graph, its maximum degree, and all its bond dimensions. It requires $`O(S)`$ field-element workspace for scalar evaluation. The graph schedule can be obtained with $`O(|E|+|V|\log |V|)`$ adjacency-dictionary operations, in addition to the elementary integer operations on the encoded dimensions. No exponent bound depending on $`S`$ alone is asserted here.
 
+#### binary_information_channels_2026-12-03
+
+**A Universal Sharp Binary-Information Contraction Law — Symmetric channels, comonotone noise, and exact rigidity** — [`paper.tex`](packages/theoretical-computer-science/circuits-query-complexity-and-learning/binary_information_channels_2026-12-03/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/circuits-query-complexity-and-learning/binary_information_channels_2026-12-03/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported sharp soft-channel theorem) `thm:input`.
+
+**Theorem** (Information supermodularity) · `thm:supermod`
+
+> For every finite-valued randomized summary $`U`$ of independent fair bits, $`F_U`$ is coordinatewise nondecreasing and supermodular on $`[0,1]^n`$. In fact, there is a coupling of the four experiments in \[eq:supermod\] for which the gap on its right minus its left is precisely a conditional mutual information.
+
+**Corollary** (General summary comparison) · `cor:gen`
+
+> Let $`R`$ be independent of $`(U,X)`$, with arbitrary dependence among its coordinates. Conditional on $`(R,U,X)`$, generate independent signs $`Y_i`$ satisfying $`\mathbb P(Y_i=y\mid R,U,X)=(1+r_i x_i y)/2`$. The observer sees $`(R,Y)`$. For every finite-valued $`U`$,
+>
+> ```math
+> I(U;R,Y)=\mathbb E F_U(R)\le\int_0^1 F_U(Q_{\mu_1}(t),\ldots,Q_{\mu_n}(t))\,dt.
+> ```
+>
+> If the marginals agree, the right side is the information obtained when a common reliability is drawn from their marginal law and revealed to the observer.
+
+**Theorem** (Universal sharp information curve) · `thm:main`
+
+> In the model of Corollary \[cor:gen\] with identical marginals $`\mu`$ and binary $`U`$, put $`J=I(U;X)`$. Then
+>
+> ```math
+> I(U;R,Y)\le \Phi_\mu(J):=\int_0^1 \psi(r\psi^{-1}(J))\,d\mu(r).
+> ```
+>
+> For every $`J\in[0,L]`$ equality is attained by $`\mathbb E[U\mid X=x]=\psi^{-1}(J)x_i`$, for any $`i`$. Thus \[eq:main\] gives the exact information–information tradeoff, not merely a uniform bound.
+
+**Corollary** (Nonidentical channels) · `cor:ordered`
+
+> For arbitrary reliability marginals $`\mu_i`$,
+>
+> ```math
+> I(U;R,Y)\le\int_0^1 \psi\left(\psi^{-1}(J)\max_i Q_{\mu_i}(t)\right)dt.
+> ```
+>
+> If a coordinate $`j`$ satisfies $`Q_{\mu_j}(t)\ge Q_{\mu_i}(t)`$ almost everywhere for all $`i`$, the exact optimum is $`\Phi_{\mu_j}(J)`$, attained by a soft copy of $`X_j`$.
+
+**Corollary** (BMS Courtade–Kumar theorem) · `cor:bms`
+
+> For $`n`$ independent uses of any one posterior-symmetric binary-input channel, with fair independent inputs, every Boolean function $`f`$ satisfies
+>
+> ```math
+> I(f(X);V_1,\ldots,V_n)\le I(X_1;V_1)=\int_0^1\psi(r)\,d\mu(r).
+> ```
+>
+> More precisely, the bound is $`\Phi_\mu(H(f(X)))`$, where $`H`$ is Shannon entropy in nats. The first bound is attained by signed coordinates. If the channel is informative, all nonconstant biased Boolean functions satisfy a strict inequality in \[eq:ck\].
+
+**Theorem** (Rigidity of the comonotone comparison) · `thm:rigidity`
+
+> Suppose $`U`$ is binary, $`I(U;X)\gt 0`$, and the $`R_i`$ are independent with the same non-point-mass law $`\mu`$. Then equality in the comparison of Corollary \[cor:gen\] holds if and only if $`U`$ depends stochastically on at most one coordinate: there exist $`i`$, $`b,a\in\mathbb R`$, $`|b|+|a|\le1`$, such that
+>
+> ```math
+> \mathbb E[U\mid X=x]=b+a x_i.
+> ```
+>
+> Here positive information forces $`a\ne0`$.
+
+**Theorem** (Exact optimizers for nonconstant reliability) · `thm:optimizers`
+
+> Assume the hypotheses of Theorem \[thm:main\] with independent reliabilities, $`\mu`$ not a point mass and $`J\gt 0`$.
+>
+> **•** If $`\mu((0,1))\gt 0`$, equality in \[eq:main\] holds exactly for the kernels $`u(x)=\pm\psi^{-1}(J)x_i`$.
+>
+> **•** If $`\mu`$ is supported on $`\lbrace 0,1\rbrace`$, equality holds exactly for the one-coordinate kernels $`u(x)=b+a x_i`$ with initial information $`J`$.
+>
+> In particular, in either case the only deterministic Boolean functions attaining \[eq:ck\] are signed coordinates.
+
+**Theorem** (Sharp universal two-level coefficient) · `thm:quant`
+
+> Let $`n\ge2`$, $`0\le\ell\lt h\le1`$, $`0\lt p\lt 1`$, and suppose $`R_i=h`$ with probability $`p`$, otherwise $`R_i=\ell`$, independently. Generate $`H,C`$ as above, with high correlation $`h`$ and low correlation $`\ell`$. For *every* finite-valued $`U`$,
+>
+> ```math
+> \begin{aligned}
+> &(1-p)F_U(\ell,\ldots,\ell)+p F_U(h,\ldots,h)-\mathbb E F_U(R)\\
+> &\qquad\ge\frac{(1-p)-(1-p)^n}{n-1}\,\mathop{\mathrm{TC}}(H\mid U,C).
+> \end{aligned}
+> ```
+>
+> The coefficient cannot be increased uniformly over all finite-valued summaries and pairs of levels (and is sharp for binary summaries when $`n=2`$).
+
+**Corollary**
+
+> For binary $`U`$ under the two-level model, the right side of \[eq:quant\] is also a lower bound for $`\Phi_\mu(J)-I(U;R,Y)`$, where $`\mu=(1-p)\delta_\ell+p\delta_h`$.
+
+**Theorem** (Fixed-capacity extremizers) · `thm:capacity`
+
+> Write $`C=\int\psi(r)\,d\mu(r)`$, the mutual information of one fair input bit and its channel output. For every $`J\in[0,L]`$,
+>
+> ```math
+> \frac{CJ}{L}\ \le\ \Phi_\mu(J)\ \le\ \psi\bigl(\psi^{-1}(C)\psi^{-1}(J)\bigr).
+> ```
+>
+> The lower bound is attained by the erasure law $`(1-C/L)\delta_0+(C/L)\delta_1`$, and the upper bound by the point mass $`\delta_{\psi^{-1}(C)}`$. If $`0\lt J\lt L`$ and $`0\lt C\lt L`$, these are the unique reliability laws attaining the respective bounds.
+
+**Theorem** (The entire reliability law is identifiable) · `thm:inverse`
+
+> The curve $`\Phi_\mu`$ uniquely determines the law $`\mu`$. More precisely, if $`K_\mu(a)=\Phi_\mu(\psi(a))`$ for $`a\in[0,1]`$, then
+>
+> ```math
+> K_\mu(a)=\sum_{k\ge1}\frac{m_k}{2k(2k-1)}a^{2k},\qquad m_k=\int r^{2k}\,d\mu(r).
+> ```
+>
+> The map $`\mu\mapsto\Phi_\mu`$ is a homeomorphism from probability laws on $`[0,1]`$ in the weak topology onto its image in the uniform topology on $`[0,L]`$.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported sharp soft-channel theorem) · `thm:input`
+
+> For every binary $`U`$ as above, and every $`0\le r\le1`$,
+>
+> ```math
+> F_U(r,\ldots,r)\le \psi(r\psi^{-1}(J)).
+> ```
+>
+> For each $`J\in[0,L]`$, equality for all $`r`$ holds for $`u(x)=a x_i`$, $`a=\psi^{-1}(J)`$, with any coordinate $`i`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 3 lemmas, 1 remark.</sub>
+
 #### coin_degree_research
 
 **Beyond the square-root barrier: exact-degree coin discrimination and noise-resistant Boolean renormalization** — [`coin_degree.tex`](packages/theoretical-computer-science/circuits-query-complexity-and-learning/coin_degree_research/coin_degree.tex)
@@ -22171,6 +22718,149 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 6 lemmas, 2 remarks.</sub>
+
+#### ising_query_phase_transition_2026-12-03
+
+**Two sharp thresholds for exact Ising sampling on trees — Sparse adaptive queries, fractional-moment obstructions, and quantitative approximation** — [`paper.tex`](packages/theoretical-computer-science/circuits-query-complexity-and-learning/ising_query_phase_transition_2026-12-03/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/circuits-query-complexity-and-learning/ising_query_phase_transition_2026-12-03/README.md).
+
+**Theorem** (Sharp finite-mean threshold) · `thm:phase`
+
+> For $`d\ge3`$ and $`0\le\theta\lt 1`$, there is an equivariant exact query implementation of $`\mu_\theta`$ with finite expected query count if and only if $`\theta\lt 1/b`$. Below $`1/b`$ such an implementation can have an exponential moment. At $`\theta=1/b`$ an almost surely terminating implementation exists, but every exact implementation has infinite mean query count. For $`\theta\lt 1/b`$, its optimal mean query count $`M_d(\theta)`$ satisfies
+>
+> ```math
+> \sqrt{\frac{1+\theta}{2(1-b\theta)}}\ \le\ M_d(\theta)\ \le\
+>  (1+d^2)\frac{1+\theta}{1-b\theta},
+> ```
+>
+> where the infimum is over implementations with invariant query law as in Definition \[def:query\]. The threshold also holds for arbitrary root decision trees implementing an equivariant factor (without an invariance assumption on the original query order or law).
+
+**Theorem** (Fractional-moment obstruction) · `thm:fraction`
+
+> Suppose that $`1/b\le\theta\le1/\sqrt b`$ and set
+>
+> ```math
+> a(\theta)=-\log_b\theta\in[1/2,1].
+> ```
+>
+> Every exact adaptive query implementation of an equivariant factor with law $`\mu_\theta`$, if it exists, satisfies
+>
+> ```math
+> \mathbb E N^p=\infty\qquad(p\ge a(\theta)).
+> ```
+>
+> In particular at $`\theta=1/\sqrt b`$ one has $`\mathbb E\sqrt N=\infty`$. The query count $`N`$ counts distinct vertex labels. No bound on jump length, connectivity of the queried set, label entropy, or internal computation is imposed.
+
+**Proposition** (A susceptibility bound) · `prop:sus`
+
+> Suppose that $`Y`$ is an invariant field with $`|Y_v|\le1`$ and an invariant query law on $`T_d`$, with $`m=\mathbb E N\lt \infty`$. Then
+>
+> ```math
+> \sum_{v\in V}|\mathop{\mathrm{Cov}}(Y_o,Y_v)|\le 2m^2.
+> ```
+>
+> The same conclusion holds on any countable transitive unimodular graph with an invariant query law.
+
+**Theorem** (Weighted covariance theorem) · `thm:weighted`
+
+> Let $`Y`$ be a bounded invariant field on $`T_d`$, $`|Y_v|\le1`$, with invariant query law. If $`1/2\le p\le1`$ and $`M_p\lt \infty`$, its radial covariance $`\gamma_k=\mathop{\mathrm{Cov}}(Y_o,Y_v)`$ for $`\mathop{\mathrm{dist}}(o,v)=k`$ satisfies
+>
+> ```math
+> b^{pk}|\gamma_k|\le
+>  4 A_p\sum_{r\ge\lceil k/2\rceil}a_r\longrightarrow0.
+> ```
+>
+> If $`p\gt 1/2`$, additionally
+>
+> ```math
+> \sum_{k=1}^\infty b^{pk}|\gamma_k|
+>  \le\frac{2C_{d,p}^2}{1-b^{-(2p-1)}}M_p^2.
+> ```
+
+**Theorem** (All-moment weighted summability) · `thm:allp`
+
+> For $`0\lt p\lt 1`$ put
+>
+> ```math
+> \begin{aligned}
+> \lambda_p&=\max(0,1/2-p),\quad \delta_p=1-p-\lambda_p\gt 0,\\
+>  D_{b,p}&=\frac1{1-b^{-p}}+\frac{2}{(1-b^{-\delta_p})^2},\\
+>  K_{b,p}&=\frac1{1-b^{-p}}+D_{b,p}^2.
+> \end{aligned}
+> ```
+>
+> Every bounded invariant field with invariant query law and $`|Y_v|\le1`$ satisfies
+>
+> ```math
+> \sum_{k\ge1}b^{pk}|\gamma_k|\le 2K_{b,p}(\mathbb E N^p)^2.
+> ```
+>
+> For $`p=1`$ the same holds with $`K_{b,1}=b/d`$ by Proposition \[prop:sus\]. In particular, for every $`0\lt p\le1`$, finite $`p`$th query moment forces $`b^{pk}\gamma_k\to0`$.
+
+**Corollary** (Moment blow-up below the obstruction boundary) · `cor:blowup`
+
+> For an exact Ising query implementation with $`0\lt p\le1`$ and $`0\lt b^p\theta\lt 1`$,
+>
+> ```math
+> (\mathbb E N^p)^2\ge \frac{b^p\theta}{2K_{b,p}(1-b^p\theta)}.
+> ```
+>
+> If $`b^p\theta\ge1`$, the moment is infinite. In particular, as the reconstruction threshold is approached from below, every exact sampler obeys $`\mathbb E\sqrt N=\Omega_d((1-\sqrt b\theta)^{-1/2})`$.
+
+**Proposition** (Critical moments of the cluster implementation)
+
+> At $`\theta=1/b`$, the above particular implementation satisfies $`\mathbb E N_o^p\lt \infty`$ exactly for $`0\lt p\lt 1/2`$.
+
+**Theorem** (Cost of approximate sampling) · `thm:approx`
+
+> Let $`0\lt \theta\lt 1`$, $`0\lt \varepsilon\lt \theta/10`$, and put
+>
+> ```math
+> L=\left\lfloor \frac{\log(1/(10\varepsilon))}{\log(1/\theta)}\right\rfloor\ge1.
+> ```
+>
+> For every $`0\lt p\le1`$, every sampler satisfying \[eq:err\] has
+>
+> ```math
+> (\mathbb E N^p)^2\ge\frac{1}{4K_{b,p}}\sum_{k=1}^L (b^p\theta)^k.
+> ```
+>
+> For $`1/2\lt p\lt 1`$, the constant $`1/(4K_{b,p})`$ may be replaced by $`(1-b^{-(2p-1)})/(4C_{d,p}^2)`$ if the latter is larger. For $`p=1`$, this is explicitly
+>
+> ```math
+> (\mathbb E N)^2\ge\frac{d}{4b}\sum_{k=1}^L(b\theta)^k.
+> ```
+
+**Corollary** (Polynomial and logarithmic work barriers) · `cor:rates`
+
+> Fix $`1/b\le\theta\le1/\sqrt b`$, put $`a=-\log_b\theta`$, and take $`0\lt p\le1`$. As $`\varepsilon\downarrow0`$, every sampler as above satisfies
+>
+> ```math
+> \mathbb E N^p\ \ge\
+>  \begin{cases}
+>  \Omega_{d,p,\theta}(\varepsilon^{-(p-a)/(2a)}),&p\gt a,\\[2pt]
+>  \Omega_{d,p,\theta}(\sqrt{\log(1/\varepsilon)}),&p=a.
+>  \end{cases}
+> ```
+>
+> In particular, with $`p=1`$ the expected query count is at least $`\Omega_d(\sqrt{\log(1/\varepsilon)})`$ at the uniqueness threshold and $`\Omega_d(\varepsilon^{-1/2})`$ at the reconstruction threshold. At the latter threshold even $`\mathbb E\sqrt N`$ is at least $`\Omega_d(\sqrt{\log(1/\varepsilon)})`$.
+
+**Proposition** (Markov-chain obstruction) · `prop:markov`
+
+> Let $`P`$ be the transition kernel of a stationary reversible finite-state broadcast chain on $`T_d`$. Suppose $`P`$ has a nonconstant real eigenfunction $`h`$ with eigenvalue $`\lambda\ne0`$, centered under the stationary law and with positive variance. If the chain has an invariant exact query implementation with $`\mathbb E N^p\lt \infty`$ for some $`0\lt p\le1`$, then
+>
+> ```math
+> |\lambda|\lt b^{-p}.
+> ```
+>
+> In particular a finite-mean exact implementation requires every such nontrivial eigenvalue to have modulus strictly less than $`1/b`$.
+
+**Corollary** (Sharp finite-mean threshold for reset chains) · `cor:reset`
+
+> Let $`\pi`$ be any nondegenerate probability law on a finite alphabet and let $`P_\theta=\theta I+(1-\theta)\mathbf 1\pi^{\mathsf T}`$, $`0\le\theta\lt 1`$, be the copy-or-resample transition kernel. Its stationary tree broadcast law admits an equivariant exact finite-mean query implementation if and only if $`\theta\lt 1/b`$. It has a terminating implementation at equality. For every $`0\lt p\le1`$ with $`b^p\theta\ge1`$, no exact implementation can have finite $`p`$th query moment. This includes the free $`q`$\-state ferromagnetic Potts broadcast law after writing its transition in the copy-or-resample form with uniform $`\pi`$.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 3 lemmas, 1 remark.</sub>
 
 #### normalization_query_phase_diagram_2026-12-01
 
@@ -27244,6 +27934,60 @@ Package notes: [`README.md`](packages/combinatorics/sharp_common_core_research_2
 
 <sub>Also in `sharp_common_core.tex`, not listed: 1 definition, 1 example, 2 lemmas.</sub>
 
+### sidorenko_expander_amplification
+
+**A universal expander amplification of Sidorenko counterexamples — Fixed regular witnesses, linear edit resilience, and uniform failure of forcing** — [`paper.tex`](packages/combinatorics/sidorenko_expander_amplification/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/sidorenko_expander_amplification/README.md).
+
+**Theorem** (Universal resilient amplification) · `thm:main`
+
+> Assume Input A. There exist a single finite simple connected nonbipartite regular graph $`G`$, positive integers $`L,R`$, and constants $`\kappa,c_0,p_*,\zeta\gt 0`$ with the following properties. For every connected simple bipartite graph $`S`$ with $`N\ge2`$ vertices and $`m\ge1`$ edges, there is a simple bipartite graph $`F=\mathcal A(S)`$ containing $`S`$ as an induced subgraph, satisfying
+>
+> ```math
+> \begin{aligned}
+> v(F)&=N+R(35+2L-2)m,\\
+>  e(F)&=(1+R(66+2L))m,\\
+>  \Delta(F)&\le\max\lbrace (R+1)\Delta(S),7\rbrace .
+> \end{aligned}
+> ```
+>
+> It is bridgeless, and is 2-vertex-connected if $`S`$ is 2-vertex-connected. For $`D=\Delta(S)`$ and $`C=1+R(35+2L-2)D`$,
+>
+> ```math
+> \iota(F)\ge\frac{1}{C\bigl(1+(1+D)/\iota(S)\bigr)}.
+> ```
+>
+> Every simple graph $`F'`$ on $`V(F)`$ at edit distance at most $`\kappa m`$ satisfies
+>
+> ```math
+> \mathcal R(F',G)\le 2^{-m}\le \exp(-c_0 v(F)).
+> ```
+>
+> In particular every bipartite such $`F'`$ violates Sidorenko's inequality with the same host $`G`$. For every such bipartite $`F'`$ and every $`0\lt p\le p_*`$, there is a regular finite-step graphon $`W`$ of mean $`p`$ for which
+>
+> ```math
+> t(F',W)=p^{e(F')},\qquad t(C_4,W)\ge(1+\zeta)p^4.
+> ```
+>
+> All the constants, including $`G`$, are independent of $`S`$ and $`F'`$. Given $`S`$ by an adjacency list, the augmentation takes $`O(N+m)`$ graph-construction operations with these constants fixed (or $`O((N+m)\log(N+m))`$ bit time for writing the labeled edges).
+
+*Proof uses an imported input. Proved in Sections 2-5 (Lemma regular witness, gadget factorization, Lemma expand, edit bound, B\_theta interpolation); rests on assumed Input A, the 35-vertex Sidorenko counterexample of OpenAI family 161 (plus cited Coregliano-Razborov).*
+
+**Corollary** (Induced universality inside counterexample expanders) · `cor:universality`
+
+> Assume Inputs A and B. For every fixed $`D_0`$ there are constants $`a,b,h\gt 0`$ and a deterministic polynomial-bit-time algorithm that takes any simple bipartite graph $`J`$ of maximum degree at most $`D_0`$ on $`n\ge1`$ vertices and produces a simple 2-vertex-connected bipartite graph $`F`$ containing $`J`$ as an induced subgraph, with
+>
+> ```math
+> v(F)\le an,\qquad \Delta(F)\le b,\qquad \iota(F)\ge h.
+> ```
+>
+> The graph $`F`$ satisfies \[eq:gap\] for every edit of at most $`\kappa v(F)/(2+R(35+2L-2))`$ edges, and the same uniform forcing conclusions hold for the bipartite members of this neighborhood. In particular there exist arbitrarily large bounded-degree expander counterexamples, with linear-size edit neighborhoods of counterexamples, all using a single regular finite witness.
+
+*Proof uses an imported input. Proved in Section 6 by building a 2-connected expander skeleton from the double cover of an 8-regular Ramanujan graph and applying thm:main; rests on Inputs A (family 161) and B (family 178 deterministic Ramanujan graphs).*
+
+<sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
+
 ### sparse_canonical_ramsey
 
 **Sparse Canonical Ramsey Theory from Quasipolynomial Szemerédi and Fixed-Base Sunflower Bounds** — [`sparse_canonical_ramsey.tex`](packages/combinatorics/sparse_canonical_ramsey/sparse_canonical_ramsey.tex)
@@ -30450,6 +31194,122 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `thermal_degrees/thermal_degrees.tex`, not listed: 4 lemmas.</sub>
+
+### sharp_random_rank_laws
+
+**Sharp Rank-Deficiency Laws Under Independent Random Observations — Symmetric cores, two-dimensional kernels, and weak positive-semidefinite regularization** — [`paper.tex`](packages/probability-and-statistical-mechanics/sharp_random_rank_laws/paper.tex)
+
+Package notes: [`README.md`](packages/probability-and-statistical-mechanics/sharp_random_rank_laws/README.md).
+
+**Theorem** (Sharp oversampling law for signs) · `thm:sign`
+
+> Let $`A`$ be a symmetric sign core of dimension $`n`$ with fixed bias $`p`$, and let $`X`$ be the $`k\times n`$ matrix of extra sign rows. Then
+>
+> ```math
+> \mathbb P\left(\mathop{\mathrm{null}}\begin{bmatrix}A\\X\end{bmatrix}\ge1\right)
+>  =q(p)^n\prod_{j=1}^k q(t_j)\,\exp(o(n+L_q)),
+> ```
+>
+> uniformly for all $`k\ge0`$ and all $`t_j\in[0,1]`$.
+
+**Theorem** (Sharp two-nullity law for symmetric bits) · `thm:bit`
+
+> Fix $`0\lt p\lt 1/2`$ and put $`b=1-p`$. Suppose $`B`$ is a symmetric bit core with every upper-triangular bias in $`\lbrace p,b\rbrace`$, and $`\mathop{\mathrm{rank}}\mathbb E B\le2`$. For $`d=1,2`$,
+>
+> ```math
+> \mathbb P(\mathop{\mathrm{null}} B\ge d)\le b^{dn}\exp(o(n)),
+> ```
+>
+> uniformly over the bias array. For the homogeneous bias $`p`$ there is equality up to $`\exp(o(n))`$. More generally, append independent extra bit rows with biases $`t_j\in[0,1]`$. Then
+>
+> ```math
+> \mathbb P\left(\mathop{\mathrm{null}}\begin{bmatrix}B\\X\end{bmatrix}\ge d\right)
+>  \le b^{dn}\prod_{j=1}^k b(t_j)^d\,\exp(o(n+L_b)).
+> ```
+>
+> If the core is homogeneous with bias $`p`$ and all $`t_j\le1/2`$, equality holds at the same exponential scale. The estimates are uniform in $`k`$ and the allowed bias arrays.
+
+**Theorem** (A strict second-nullity gap for biased signs) · `thm:gap`
+
+> In the model of Theorem \[thm:sign\], suppose $`p\ne1/2`$, and write $`b=b(p)`$. Then
+>
+> ```math
+> \begin{aligned}
+> h(p)^n\prod_{j=1}^k h(t_j)\,\exp(-O_p(1))
+>  &\le \mathbb P\left(\mathop{\mathrm{null}}\begin{bmatrix}A\\X\end{bmatrix}\ge2\right)\\
+>  &\le b^{2n}\prod_{j=1}^k h(t_j)\,\exp(o(n+L_h)).
+> \end{aligned}
+> ```
+>
+> Consequently, at $`k=0`$,
+>
+> ```math
+> \mathbb P(\mathop{\mathrm{null}} A\ge2\mid \det A=0)
+>  \le \left(\frac{b^2}{q(p)}\right)^n\exp(o(n)).
+> ```
+>
+> For arbitrary extra biases the corresponding conditional probability for the rectangular matrix is exponentially small in $`n+L_q`$; if all extra biases stay in a fixed compact subinterval of $`(0,1)`$, it is exponentially small in $`n+k`$.
+
+**Theorem** (Exact rational regularization) · `thm:regular`
+
+> For any real symmetric integer $`n\times n`$ matrix $`C`$ with entries in $`\lbrace -1,0,1\rbrace`$ and any $`k\times n`$ integer matrix $`X`$ with entries in $`\lbrace -1,0,1\rbrace`$, put
+>
+> ```math
+> H=n!(1+k)^n,\qquad D=H+1,\qquad T=C+D^{-1}X^{\mathsf T}X.
+> ```
+>
+> Then, deterministically for every input,
+>
+> ```math
+> \ker T=\ker C\cap\ker X,\qquad
+>  \mathop{\mathrm{null}} T=\mathop{\mathrm{null}}\begin{bmatrix}C\\X\end{bmatrix}.
+> ```
+>
+> Any integer $`D\gt H`$ works. In particular the update may have arbitrarily small operator norm, and the displayed choice has binary length $`O(n\log(2n(1+k)))`$. Thus the preceding sharp probability laws hold unchanged for a square symmetric random matrix after this positive-semidefinite update.
+
+**Corollary** (Biased signs: strict multiple-zero bound) · `cor:sign2`
+
+> For a homogeneous symmetric sign core of fixed bias $`p\ne1/2`$,
+>
+> ```math
+> \mathbb P(\mathop{\mathrm{null}} A\ge2)\le b(p)^{2n}\exp(o(n)).
+> ```
+
+**Proposition** (Uniform transfer of a sharp core rate) · `prop:transfer`
+
+> Suppose $`C`$ is a symmetric core with independent upper-triangular entries of maximum atom at most some fixed $`b_0\lt 1`$. Let $`d\ge1`$ be fixed. Suppose for a constant $`c\gt 0`$ that
+>
+> ```math
+> \mathbb P(\mathop{\mathrm{null}} C\ge d)\le\exp(-cn+o(n)).
+> ```
+>
+> Assume that, almost surely in $`C`$, each $`d`$\-dimensional subspace of $`\ker C`$ is annihilated by independent extra row $`j`$ with probability at most $`a_j\in[2^{-d},1]`$. The rows are independent of $`C`$ and of each other. Put $`L=-\sum_j\log a_j`$. Then
+>
+> ```math
+> \mathbb P\left(\mathop{\mathrm{null}}\begin{bmatrix}C\\X\end{bmatrix}\ge d\right)
+>  \le \exp(-cn-L+o(n+L)),
+> ```
+>
+> uniformly in $`k\ge0`$ and the allowed row laws, provided the core error is uniform whenever a family of cores is considered.
+
+**Corollary** (Exponential Hamming robustness of conditional simplicity) · `cor:hamming`
+
+> Fix $`p\ne1/2`$, $`b=b(p)`$ and $`q=q(p)`$. Regard a symmetric sign matrix as its $`N=n(n+1)/2`$ independent signs. Let $`\mathcal E_2`$ be the set of matrices with nullity at least two, and use Hamming distance on upper-triangular signs. For any fixed $`0\le\alpha\lt \log(q/b^2)`$ and $`\ell=\lfloor\alpha n/\log n\rfloor`$,
+>
+> ```math
+> \mathbb P\bigl(\mathop{\mathrm{dist}}(A,\mathcal E_2)\le\ell\mid \det A=0\bigr)
+>  \le\exp\bigl(-[\log(q/b^2)-\alpha]n+o(n)\bigr).
+> ```
+
+**Corollary** (Fixed edge counts, with random loops) · `cor:fixed`
+
+> Fix $`0\lt p\lt 1/2`$. Let $`B`$ be uniform among symmetric $`n\times n`$ bit matrices having exactly $`m_n=\lfloor p n(n+1)/2\rfloor`$ ones on and above the diagonal. For $`d=1,2`$,
+>
+> ```math
+> \mathbb P(\mathop{\mathrm{null}} B\ge d)= (1-p)^{dn}\exp(o(n)).
+> ```
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas, 2 remarks.</sub>
 
 ### sharp_reverse_entropy_research_2026-12-01
 
