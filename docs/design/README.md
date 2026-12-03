@@ -30,23 +30,27 @@ these designs.
 
 | Family | Problem | Designs |
 | --- | --- | ---: |
-| [`matrix-inverses/`](matrix-inverses/) | inverse, determinant, pseudoinverse and resolvent series of a matrix under entry updates, persistently or dynamically | 5 |
-| [`inner-product-indexes/`](inner-product-indexes/) | exact inner products, multiway correlations, distances and rank/select between versions of a persistent vector | 6 |
+| [`linear-algebra/`](linear-algebra/) | inverse, determinant, pseudoinverse, rank and resolvent series of a matrix under entry updates, persistently or dynamically | 6 |
+| [`inner-product-indexes/`](inner-product-indexes/) | exact inner products, multiway and offset correlations, distances and rank/select between versions of a persistent vector | 7 |
 | [`weighted-product-indexes/`](weighted-product-indexes/) | entries of A·diag(w)·B and pairwise vector statistics under updates | 3 |
-| [`convolution-indexes/`](convolution-indexes/) | coefficients of products of persistent polynomials and group-algebra elements | 2 |
+| [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
-| *(no family)* | persistent sequences with range actions; persistent range mode; persistent satisfiability | 3 |
+| [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions and modes over ranges of persistent arrays | 5 |
+| [`persistent-collections/`](persistent-collections/) | persistent sequences, strings and interval sets with richer queries than the classical structures they extend | 3 |
+| [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability and partition counts over a tree decomposition under persistent edits | 2 |
+| *(no family)* | persistent four-clique counting; substring Hamming distance oracles | 2 |
 
-## Matrix inverses
+## Linear algebra
 
 Three fully persistent designs answer the same queries: inverse entries and
 the determinant of any historical version of a nonsingular n×n matrix, under
 single-entry updates applied to any version. They differ in how they charge
 replay on a branching version tree. SpectralJet applies the same checkpoint
 technique to a matrix over a truncated polynomial ring, whose inverse holds
-the walk series. The pseudoinverse design is dynamic rather than persistent.
+the walk series. BranchRank builds a rank index on an inverse backend such as
+BranchWood. The pseudoinverse design is dynamic rather than persistent.
 
-- [`BranchInverse_research/`](matrix-inverses/BranchInverse_research/paper.tex):
+- [`BranchInverse_research/`](linear-algebra/BranchInverse_research/paper.tex):
   **BranchInverse**, a real-time persistent inverse.
   - An incremental checkpoint scheduler on the version tree pays for updates,
     and a bordered LDU representation survives checkpoint changes.
@@ -55,14 +59,14 @@ the walk series. The pseudoinverse design is dynamic rather than persistent.
     O(n² + m·n^((7−√3)/4)) space.
   - With only the catalogued square and half-thin bounds: O(n^(7/5)+ε)
     updates.
-- [`branchwood_persistent_matrix_inverse/`](matrix-inverses/branchwood_persistent_matrix_inverse/paper.tex):
+- [`branchwood_persistent_matrix_inverse/`](linear-algebra/branchwood_persistent_matrix_inverse/paper.tex):
   **BranchWood**, a two-scale inverse index.
   - Replay is charged by marking an ancestor halfway along an overlong path,
     and low-rank differences are stored between microcheckpoints.
   - Under the full rectangular bounds: O(n^1.31+ε) amortized updates,
     O(n^(12991/9920)) worst-case entry queries, and O(n² + U·n^(37/31))
     space. With only the square and dual bounds, the exponent is 43/32.
-- [`midpoint_inverse_forests/`](matrix-inverses/midpoint_inverse_forests/paper.tex):
+- [`midpoint_inverse_forests/`](linear-algebra/midpoint_inverse_forests/paper.tex):
   **midpoint inverse forests**, a four-scale hierarchy.
   - Uses midpoint marking plus a Schur-complement suffix identity, which
     rebases an old version without replaying its history.
@@ -70,7 +74,7 @@ the walk series. The pseudoinverse design is dynamic rather than persistent.
     O(n^(21/16)) worst-case entry queries, and O(n² + T·n^(6/5)) space.
   - Also gives an unconditional subquadratic bound via Strassen
     multiplication, and exponent 7/5 from ω = 9/4 alone.
-- [`SpectralJet/`](matrix-inverses/SpectralJet/paper.tex): **SpectralJet**,
+- [`SpectralJet/`](linear-algebra/SpectralJet/paper.tex): **SpectralJet**,
   a persistent index for length- and cost-marked walks,
   characteristic-polynomial prefixes and nonbacktracking zeta functions of a
   dynamically changing graph, with T = (K+1)(C+1) for length cutoff K and
@@ -82,17 +86,27 @@ the walk series. The pseudoinverse design is dynamic rather than persistent.
   - A weighted Ihara–Bass reduction turns each arc assignment into four
     entry edits of an n×n matrix. The construction is valid in every
     characteristic.
-- [`dynamic_pseudoinverse_results_2026-12-02/`](matrix-inverses/dynamic_pseudoinverse_results_2026-12-02/paper.tex):
+- [`dynamic_pseudoinverse_results_2026-12-02/`](linear-algebra/dynamic_pseudoinverse_results_2026-12-02/paper.tex):
   **dynamic pseudoinverses through rank changes**, for positive semidefinite
   matrices under constant-support rank-one updates.
   - Maintains the Moore–Penrose inverse, nullspace projector, rank,
     pseudodeterminant and the trace of the pseudoinverse.
   - When the nullity is O(n^0.503236), updates and entry queries cost
     O(n^1.309914+ε) in the worst case, under the rectangular bounds.
+- [`branchrank_research/`](linear-algebra/branchrank_research/paper.tex):
+  **BranchRank**, rank-sensitive persistent linear algebra for matrices of
+  any shape whose rank is promised at most R. Singular matrices are allowed.
+  - Uses shared sparse random projections and a nonsingular completion. A
+    buffered switch rule never passes a singular matrix to the inverse
+    backend.
+  - Under the rectangular bounds: Õ(R^(1.30992+ε)) worst-case updates and
+    constant-time rank queries.
+  - Exact rank distance and row/column-space join dimensions between any two
+    versions cost O(R^(9/4+ε)).
 
 ## Inner-product indexes
 
-All six maintain a branching history of fixed-dimensional integer vectors
+All seven maintain a branching history of fixed-dimensional integer vectors
 and answer exact queries between two (or, for AnchorTensor, several)
 arbitrary versions. They build on the
 static thin-product oracle AF-F14, with the landmark idea of
@@ -140,6 +154,15 @@ static thin-product oracle AF-F14, with the landmark idea of
     range from a dictionary row, and range copying across versions.
   - O(log D) worst-case updates, and interval inner products between
     dictionary fragments in O(min{D, b + D^0.437}).
+- [`OrbitRope_research/`](inner-product-indexes/OrbitRope_research/paper.tex):
+  **OrbitRope**, offset-aware correlation, extending Persistent Mosaic Gram
+  to independently positioned substrings.
+  - Supports arbitrary-offset splicing, cyclic dictionary paints, reversals
+    and affine range actions in O(log D), with reverse alignments allowed.
+  - A compressed atlas is indexed by the relative dihedral transformation of
+    the two fragments.
+  - With AF-F14 and AF-F16, for N ≥ D^18: O(N²·D^1.5) preprocessing for
+    O(D^0.434) substring-product queries.
 
 ## Weighted-product indexes
 
@@ -166,22 +189,33 @@ or pairwise statistics between mutable vectors. All three assume AF-F14.
     worst-case interval-count queries. A masked variant supports pair
     selection and reporting.
 
-## Convolution indexes
+## Polynomial products
 
-- [`BranchConv_research/`](convolution-indexes/BranchConv_research/paper.tex):
+- [`BranchConv_research/`](polynomial-products/BranchConv_research/paper.tex):
   **BranchConv**, persistent polynomial-product indexes for two coefficient
   arrays.
   - Queries return a product coefficient or a polynomially weighted interval
     sum.
   - With the formal convolution bound (OpenAI 379.4):
     O(√n·(1+log n)^(1/4+ε)) worst-case updates and queries.
-- [`ForkConvolve/`](convolution-indexes/ForkConvolve/paper.tex):
+- [`ForkConvolve/`](polynomial-products/ForkConvolve/paper.tex):
   **ForkConvolve**, the noncommutative analogue: coefficients of ordered
   products of two historical group-algebra elements.
   - Given static convolution cost T(N): O(b) worst-case queries and
     O(log(U+2) + T(N)/b + U·T(N)/b²) amortized updates.
   - With ω = 9/4 on extraspecial 2-groups: cross-version exponent 17/24,
     and same-version exponent 9/16.
+- [`dynamic-symmetric-functions/`](polynomial-products/dynamic-symmetric-functions/paper.tex):
+  **dynamic elementary symmetric functions**: maintain a product of monic
+  linear factors when one root is reassigned, and return a coefficient of an
+  order chosen at query time.
+  - Any order over a field: Õ(n^(2/3)) worst-case updates and queries.
+  - Over a polynomial-size prime field, in bit operations: O(n^(1/2+ε)),
+    deterministically.
+  - One fixed linear readout: Õ(√n) updates and O(1) queries.
+  - These improve the worst-case update of the eager O(n) Frandsen–Hansen–
+    Miltersen comparator. A reusable oracle gives remainders modulo a monic
+    polynomial supplied at query time.
 
 ## Quantile indexes
 
@@ -197,25 +231,83 @@ or pairwise statistics between mutable vectors. All three assume AF-F14.
     Õ(n^r) queries.
   - One query per ordered pair costs O(n^(8−2√7)+ε) in total.
 
-## Designs without a family
+## Range-query indexes
 
-- [`acted_persistent_finger_tree/`](acted_persistent_finger_tree/paper/apft_paper.tex):
-  the **Acted Persistent Finger Tree** (APFT), a fully persistent sequence.
-  - It combines the O(1) amortized endpoint operations and O(log min)
-    concatenation of 2–3 finger trees with lazy monoid-action range updates,
-    including non-invertible ones, and range reversal.
-  - Range updates and reversals are finger-localized, and lookups and range
-    queries allocate nothing.
-  - Unconditional: it uses no imported theorem. It has a Python
-    implementation with differential tests and benchmarks.
+All five answer aggregate queries between ranges of a fixed-length array
+under point assignments, on persistent version histories. The two ForkJoin
+documents are different designs with the same name.
 
-- [`branchmode_research/`](branchmode_research/paper.tex): **BranchMode**,
-  real-time fully persistent exact range mode for a fixed-length array under
-  point assignments.
+- [`ForkJoin_research/`](range-query-indexes/ForkJoin_research/paper.tex):
+  **ForkJoin, a fully persistent range-join index**: weighted equality and
+  dominance joins between two ranges of any two versions.
+  - Signed Euler-event tapes compile each operand, and a block Gram matrix
+    on two independent block axes answers joins.
+  - Unconditionally: Õ(N^β) amortized edits, Õ(N^(1−β)) worst-case queries
+    and Õ(N + N^(2β)) space.
+  - Under the rectangular exponent, bulk import of a branching history takes
+    O(N^((13−√7)/8)+ε).
+- [`forkjoin_research_2026-12-03/`](range-query-indexes/forkjoin_research_2026-12-03/paper.tex):
+  **ForkJoin: compressed range joins and persistent pair selection**:
+  equality-pair counts between intervals of two weighted sequences.
+  - The dense block-pair table of Duraj–Kleiner–Polak–Vassilevska Williams
+    is replaced by a sparse range index for rare keys and a compressed
+    thin-product oracle (AF-F14) for frequent ones.
+  - For b = n^a, 0 < a < 437/18437: Õ(n²/b^(937/437)) preprocessing and
+    Õ(b) worst-case counts.
+  - Extends to strict comparisons and range inversion counts. Versions take
+    O(log² n) point replacements.
+- [`versioned_range_join_index_2026-12-03/`](range-query-indexes/versioned_range_join_index_2026-12-03/paper.tex):
+  **Versioned Range Join Index**: equijoin cardinalities, rank comparisons,
+  weighted absolute differences and histogram similarities between
+  intervals of two versions.
+  - Output-sensitive: a batch of q joins costs
+    O((n+L+q)^(18/13+ε)·polylog H), where L sums the Hamming distances
+    between consecutive selected snapshots. The exponent uses ω = 9/4.
+  - Polylogarithmic updates. A frozen-anchor variant supports adaptive
+    online queries.
+- [`BranchOrderJoin_research_2026-12-03/`](range-query-indexes/BranchOrderJoin_research_2026-12-03/paper.tex):
+  **BranchOrderJoin**: persistent range comparisons with fast transactional
+  updates.
+  - Supports subarray inversion counts and the three comparison outcomes
+    between two ranges.
+  - Õ(√n) single assignments and range queries.
+  - A batch of n assignments costs O(n^((13−√7)/8)+ε) under the
+    rectangular exponent, versus Õ(n^(3/2)) by path copying. Strassen alone
+    still gives an unconditional saving.
+- [`branchmode_research/`](range-query-indexes/branchmode_research/paper.tex):
+  **BranchMode**, real-time persistent exact range mode.
   - Under the rectangular bounds, both operations take worst-case
     O(n^(τ+ε)), where τ = (62 − √977)/47 ≈ 0.6541. This is below the
     published 0.655994 for ephemeral dynamic range mode.
-- [`psci_dynamic_sat_model_counting_2026-12-03/`](psci_dynamic_sat_model_counting_2026-12-03/paper.tex):
+
+## Persistent collections
+
+These extend classical persistent structures from the Durable7 suite with
+operations those structures lack. All three are unconditional (they import
+no theorem) and include tested reference implementations.
+
+- [`acted_persistent_finger_tree/`](persistent-collections/acted_persistent_finger_tree/paper/apft_paper.tex):
+  the **Acted Persistent Finger Tree** (APFT), a persistent sequence.
+  - It combines the O(1) amortized endpoint operations and O(log min)
+    concatenation of 2–3 finger trees with lazy monoid-action range updates,
+    including non-invertible ones, and range reversal.
+- [`content_defined_fingerprint_rope/`](persistent-collections/content_defined_fingerprint_rope/paper/cdfr_paper.tex):
+  the **Content-Defined Fingerprint Rope** (CDFR), a persistent string.
+  - Keeps O(log n) edits and indexing, and adds history-independent O(1)
+    equality (error probability at most n·2^−92).
+  - O(log n) substring-equality and palindrome checks, O(log n) expected
+    LCP and lexicographic comparison, and O(d·log n) expected
+    shift-invariant diffs across d edited regions.
+- [`persistent_klee_gap_interval_tree/`](persistent-collections/persistent_klee_gap_interval_tree/paper/pkgit_paper.tex):
+  the **Persistent Klee–Gap Interval Tree** (PKGIT), a persistent interval
+  set over arbitrary online coordinates.
+  - O(log n) worst-case insertion, deletion, stabbing, windowed Klee
+    measure, peak overlap, longest free gap and first-fit slot search.
+  - O(1) global aggregates.
+
+## Tree-structured counting
+
+- [`psci_dynamic_sat_model_counting_2026-12-03/`](tree-structured-counting/psci_dynamic_sat_model_counting_2026-12-03/paper.tex):
   **persistent separator-contraction indexes** for clause insertions and
   deletions on a fixed tree of variable bags.
   - Assumes AF-E01.
@@ -223,3 +315,27 @@ or pairwise statistics between mutable vectors. All three assume AF-F14.
     queries at any retained version.
   - Further compilers maintain counts modulo a prime, or exact counts when
     the interfaces are small (the latter assuming OpenAI family 107).
+- [`persistent_tree_overlays/`](tree-structured-counting/persistent_tree_overlays/paper.tex):
+  **exact partition queries on a persistent tree with temporary edges**.
+  - Versions of a weighted finite-state tree are edited persistently.
+  - A query adds temporary pair interactions and unary observations, and
+    returns the partition sum modulo a chosen integer or saturated at a
+    threshold.
+  - Uses the Boolean tensor-contraction theorem of OpenAI family 378.
+
+## Designs without a family
+
+- [`branchclique_research_2026-12-03/`](branchclique_research_2026-12-03/paper.tex):
+  **BranchClique**, worst-case fully persistent four-clique counting and the
+  induced four-vertex census of a graph under edge insertions and
+  deletions.
+  - Under the rectangular bound: O(n^(25/16)+ε) worst-case updates and
+    potential-edge queries, O(1) clique count, and O(n³ + T·n^(23/16))
+    space.
+- [`substring_hamming_oracles/`](substring_hamming_oracles/paper.tex):
+  **exact Hamming distance oracles for arbitrary substrings** of two fixed
+  strings.
+  - Under the rectangular integer-product bound: O(n^(2/7)) worst-case
+    queries and O(n^(12/7)) retained words, at an Õ(n^(7/4)) build budget.
+  - A second index uses a compressed selected-entry product (AF-F14,
+    AF-F16). OrbitRope compares its preprocessing with this oracle.

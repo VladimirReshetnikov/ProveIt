@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.91in,top=.84in,bottom=.84in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{152632}
+\definecolor{ocean}{HTML}{11696A}
+\hypersetup{colorlinks=true,linkcolor=ocean,citecolor=ocean,urlcolor=ocean,pdftitle={Dynamic elementary symmetric functions from sparse changes of roots},pdfauthor={ChatGPT}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ocean}Dynamic elementary symmetric functions}
+\fancyhead[R]{\small\sffamily\color{ocean}December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Ot}{\widetilde O}
+\newcommand{\coef}[1]{[x^{#1}]}
+\newcommand{\poly}{\operatorname{pol}}
+\newcommand{\rev}{\operatorname{rev}}
+\newcommand{\cost}{\mathcal A}
+\newcommand{\Lfun}{\mathcal L}
+\newcommand{\source}[2]{\href{#1}{#2}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\sffamily\bfseries\color{ocean} RESEARCH PAPER\quad /\quad ALGORITHMS AND DATA STRUCTURES}\par
+\vspace{11pt}
+\noindent{\LARGE\bfseries\color{ink}Dynamic elementary symmetric functions\\[3pt] from sparse changes of roots}\par
+\vspace{8pt}
+\noindent{\large Exact coefficient, interval, and sensitivity queries}\par
+\vspace{7pt}
+\noindent{\small December 3, 2026}\par
+\vspace{12pt}
+\begin{abstract}
+Maintain $n$ field elements under point assignments and return their elementary symmetric function of any requested order. We give a deterministic data structure with $\Ot(n^{2/3})$ worst-case time for either operation and $\Ot(n^{4/3})$ space in the field-operation model. Over prime fields of polynomially bounded size, a separate construction achieves $O_\eps(n^{1/2+\eps})$ worst-case bit time and $O_\eps(n^{1+\eps})$ bits of space. For a single prescribed linear functional of the coefficients, $\Ot(\sqrt n)$ worst-case update time and constant query time suffice over a field. The finite-field construction also preprocesses a degree-$n$ polynomial for reduction modulo any later monic degree-$h$ divisor in $O_\eps(hn^\eps)$ bit time. The underlying identity reduces the effect of changing $h$ roots to one polynomial remainder of degree less than $h$, including when roots coincide. It also yields entire coefficient windows and exact queries on the distribution of a sum of independent, nonidentical Bernoulli variables.
+\end{abstract}
+
+\section{Problem and bounds}
+Let $P(x)=\prod_{i=1}^n(x-a_i)=\sum_{j=0}^n p_j x^j$. The two online operations are $\mathrm{replace}(i,b)$ and $\mathrm{coefficient}(k)$, with $0\le k\le n$. The equality $e_r(a_1,\ldots,a_n)=(-1)^r p_{n-r}$ permits $r$ to be selected independently at each query. For example, after the probability of one component failure changes, an analyst can ask for the probability of exactly $k$ failures, then the probability of at least $j$ failures for a different threshold.
+
+Frandsen, Hansen, and Miltersen (FHM) maintain all coefficients explicitly in $O(n)$ time per assignment, with $O(1)$ coefficient access, over every commutative ring \cite[Thm.~4, report version]{fhm}. Synthetic division removes the old factor and multiplication inserts the new one. Our comparison is for the same update and single-coefficient interface on fields. Table~\ref{t:main} gives the individual costs. A constant-time read still favors the eager algorithm on workloads dominated by reads. FHM also prove an $\Omega(\sqrt n)$ lower bound on the maximum operation time in their history-dependent algebraic computation-tree model over an infinite field \cite[Thm.~1]{fhm}. Their theorem leaves an exponent gap to our $2/3$ field bound. The finite-field bit algorithm uses a different model.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{.38\linewidth}lll@{}}
+\toprule
+Interface and model & Update & Query & Space\\\midrule
+Any order, eager \cite{fhm} & $O(n)$ & $O(1)$ & $O(n)$\\
+Any order, field arithmetic & $\Ot(n^{2/3})$ & $\Ot(n^{2/3})$ & $\Ot(n^{4/3})$\\
+Any order, $\F_p$, $p\le n^C$ & $O_\eps(n^{1/2+\eps})$ & $O_\eps(n^{1/2+\eps})$ & $O_\eps(n^{1+\eps})$\\
+One fixed linear statistic, field arithmetic & $\Ot(\sqrt n)$ & $O(1)$ & $\Ot(n)$\\
+\bottomrule
+\end{tabular}
+\caption{Worst-case costs after initialization. The third row counts bit operations and bits in a random-access model, for fixed $C$ and every fixed $\eps>0$. The other rows count field-sized cells and unit operations.}\label{t:main}
+\end{table}
+
+\paragraph{Arithmetic assumptions.}
+A field operation, equality test, or indexed access to a field element costs one. Integer indices occupy $O(\log n)$ bits. One can sort canonically ordered field keys to group equal values, as for exact reals or elements of $\F_p$ in their standard representation. Section~\ref{s:jets} gives an equality-only alternative. A soft $O$ suppresses powers of $\log(n+2)$. A deterministic uniform quasi-linear cost $M(d)=\Ot(d)$ for multiplying degree-$O(d)$ polynomials suffices for every field-operation exponent \cite{ck}. Division by a monic polynomial and inversion of a power series with invertible constant term to precision $d$ cost $O(M(d))$ with the usual regularity of $M$ (reversal and Newton doubling). Our bounds count exact arithmetic. Bit growth over the rationals and precision in floating-point implementations are separate costs.
+
+\section{The sparse replacement identity}\label{s:id}
+A patch assigns new roots to $h$ distinct slots in a snapshot. Write
+\[
+ B(x)=\prod_{i\text{ in patch}}(x-a_i),\qquad
+ A(x)=\prod_{i\text{ in patch}}(x-b_i),\qquad P^*(x)=P(x)A(x)/B(x).
+\]
+Here $B\mid P$. Common roots of $A$ and $B$ can be retained. All snapshot patch queries in this paper are read-only. In the formulas for a nonempty patch, $A$ and $B$ are monic of the same degree $h$. An empty patch returns the snapshot answer.
+
+Fix weights $w_0,\ldots,w_n$, set $W(x)=\sum_j w_jx^{-j-1}$ and define $c=\Lfun(P)=\sum_jw_jp_j$. For a Laurent series at infinity, $\poly$ retains its nonnegative powers of $x$. Set $H=\poly(PW)$. A single ordinary coefficient convolution, after reversing the weight list, gives all of $H$ and $c$.
+
+\begin{lemma}[Correction from one remainder]\label{l:correction}
+With $T=H\bmod B$ and $R=(T A)\bmod B$, one has
+\begin{equation}\label{eq:correction}
+ \Lfun(P^*)=c+\coef{h-1}R .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand $PW=H+c x^{-1}+O(x^{-2})$. Since $A/B=1+O(x^{-1})$, the strictly negative part contributes $c$ to the coefficient of $x^{-1}$ after multiplication. Divide $HA$ by $B$. The polynomial quotient contributes zero and the contribution of $R/B$ is $\coef{h-1}R$, as $B$ is monic of degree $h$. Replacing $H$ by $T$ leaves the remainder unchanged.
+\end{proof}
+
+\paragraph{Example with a double root.}
+Take roots $(1,1,2,3)$ and request $p_2$. The base polynomial is $x^4-7x^3+17x^2-17x+6$, so $c=17$ and $H=x-7$. Changing the two copies of $1$ to $0$ and $4$ gives $B=(x-1)^2$, $A=x(x-4)$ and
+\[
+ (x-7)A=(x-9)B+(9x+9).
+\]
+Equation~\eqref{eq:correction} returns $17+9=26$. Multiplying $x(x-4)(x-2)(x-3)$ gives the same coefficient.
+
+\begin{corollary}[All edited-coordinate derivatives]\label{c:grad}
+Write $TA=BJ+R$. The derivative of the patched readout with respect to the new root $b_i$ equals $-J(b_i)$. All $h$ derivatives cost $\Ot(h)$ additional operations.
+\end{corollary}
+\begin{proof}
+Hold the old snapshot and patch positions fixed. The dependence on the new roots is entirely through $A$. Differentiation gives $\partial A/\partial b_i=-A/(x-b_i)$ as a polynomial identity, even at repeated values. The correction is $[x^{-1}]TA/B$. After differentiation, $R/(B(x)(x-b_i))$ has order $O(x^{-2})$, and $[x^{-1}]J(x)/(x-b_i)=J(b_i)$. Use a multipoint evaluation tree for all $b_i$. In the worked example the two derivatives are $9$ and $5$.
+\end{proof}
+
+\section{An index for the deleted factors}\label{s:jets}
+For each distinct base root $v$ of multiplicity $m_v$, store the $m_v$ coefficients of
+\[
+                 H(v+y)\bmod y^{m_v}.
+\]
+These local Taylor coefficients are also called a jet. They use a total of $n$ field elements. If the patch deletes $t_v$ copies of $v$, the first $t_v$ entries give $H\bmod(x-v)^{t_v}$ in local coordinates. The classes for different $v$ have relatively prime moduli. The polynomial Chinese remainder theorem (CRT) recovers the unique $T$ of degree less than $h$ satisfying these residues. In particular a multiple root consumes one stored scalar for each deleted occurrence. Computing these coefficients by dividing ordinary derivatives by factorials would require the factorials to be nonzero.
+
+\begin{proposition}[Snapshot for a prescribed readout]\label{p:fixed}
+A fixed linear readout admits $\Ot(n)$ preprocessing and workspace, $O(n)$ retained scalar data, and $\Ot(h+1)$ time for a patch of size $h$. The bound includes all $h$ derivatives if requested.
+\end{proposition}
+\begin{proof}
+Build $P$ by a product tree. Compute $H$ and $c$, then take simultaneous remainders of $H$ by the powers $(x-v)^{m_v}$ along a remainder tree. Shift each leaf into its local variable. A characteristic-free fast shift splits $f=f_0+x^d f_1$ near its middle and combines the shifted halves with $(v+y)^d$. Powers at the recursion sizes can be precomputed by squaring (or pad to a power of two). This costs $O(M(m)\log(m+2))$ for size $m$. The same bound applies to changing back to the monomial basis.
+
+For completeness, one can reconstruct the patch residue without an extended gcd. Put $D_v=(x-v)^{t_v}$. Take the remainders of $B$ modulo all $D_v^2$, shift at $v$, and discard the lowest $t_v$ zero coefficients. The next $t_v$ coefficients are $(B/D_v)(v+y)\bmod y^{t_v}$, whose constant term is nonzero. Divide the local residue of $H$ by this unit as a truncated power series, then shift back to obtain $E_v$ of degree less than $t_v$. Now
+\[
+                    T=\sum_v E_v(B/D_v).
+\]
+The sum has degree below $h$ and its residues give $H$ at every required prime power. Evaluate this sum up the product tree, combining $(U_1,D_1),(U_2,D_2)$ as $(U_1D_2+U_2D_1,D_1D_2)$. Fast multiplication establishes the asserted cost because the total polynomial degree per level is $O(h)$. Build $A$ and apply Lemma~\ref{l:correction}. Balanced trees by number of leaf groups have logarithmic depth even for unequal multiplicities.
+\end{proof}
+
+\paragraph{Equality-only grouping.}
+If the field has no key order, deduplicate two recursively deduplicated lists $U,V$ as follows. Evaluate $\prod_{u\in U}(x-u)$ on $V$. For each bit position of an index in $U$, interpolate a polynomial taking that bit, as $0$ or $1$, at every $u\in U$ and evaluate it on $V$. Every common element now has the index of its mate. Append the remaining elements and update the slot labels. Each level costs $\Ot(n)$ and there are logarithmically many levels. Later queries group touched slots by integer labels. This removes an ordering assumption from the soft bounds.
+
+\paragraph{Connection to the ProveIt catalog.}
+The BranchConv design uses checkpoints for two arrays of coefficients under additive edits \cite{branchconv}. Replacing one root can change every coefficient of a product. The low-degree ratio $A/B$ supplies the different correction needed here. The proof above, with ordered keys, implements a size-$d$ reconstruction or preprocessing pass in $O(M(d)\log(d+2))$ operations for standard regular multiplication costs. ProveIt's web item 379.4 \cite{catalog} supplies formal multiplication circuits of size $O_\eta(d(1+\log d)^{1/2+\eta})$ for every $\eta>0$. With these circuits and constants supplied, the cost of such a pass is $O_\eta(d(1+\log d)^{3/2+\eta})$, including the tree levels and shifts. The polynomial-exponent improvements in Table~\ref{t:main} already follow from classical uniform multiplication. The circuit substitution gives a more precise logarithmic overhead.
+
+\section{Choosing the coefficient order after the edit}\label{s:stride}
+For the readout $p_k$, the kernel of Lemma~\ref{l:correction} is
+\[
+ H_k=\poly(P/x^{k+1})=\sum_{i=k+1}^n p_i x^{i-k-1}.
+\]
+Keep the base coefficient list. Choose a stride $1\le s\le n$ and store jets only for $H_j$ with $j\in\{0,s,2s,\ldots\}\cap[0,n]$ and for $j=n$. Given $k$, let $j$ be the smallest stored order at least $k$. Splitting the sum at $j$ recovers the missing kernel from a single grid entry,
+\begin{equation}\label{e:grid}
+ H_k=\underbrace{\sum_{i=k+1}^j p_i x^{i-k-1}}_{\text{at most }s\text{ coefficients}}
+                +x^{j-k}H_j .
+\end{equation}
+The reduction of this formula modulo $B$ uses the reconstructed $H_j\bmod B$ and a polynomial of length $O(h+s)$. Consequently a snapshot costs $\Ot(n(1+n/s))$ to construct, retains $O(n(1+n/s))$ field elements, and answers an arbitrary-order query on an $h$-slot patch in $\Ot(1+h+s)$ time. The all-orders static observer can be read through any number of independent counterfactual patches.
+
+\subsection{Entire windows and prefix sums}
+Let $0\le l\le u\le n$, $w=u-l+1$. Recover $T=H_u\bmod B$ and $R=(TA)\bmod B$ once. For $\deg V\le h$, define $\rev_h V(t)=t^h V(1/t)$. At $t=1/x$ the coefficients of degrees $1,\ldots,w$ in
+\begin{equation}\label{eq:window}
+ \frac{\rev_h R(t)+\rev_h A(t)\sum_{v=1}^{w}p_{u+1-v}t^v}
+      {\rev_h B(t)}\pmod{t^{w+1}}
+\end{equation}
+give $p^*_u,p^*_{u-1},\ldots,p^*_l$. Indeed, in $P^*/x^{u+1}$ the product $H_u A/B$ contributes the strictly proper part $R/B$, and the negative powers of $P/x^{u+1}$ contribute the other summand. Series division is valid since $\rev_h B(0)=1$. This returns a window in $\Ot(1+h+s+w)$ time. The output length is an additive cost.
+
+A prefix sum can also be returned in $\Ot(1+h+s)$, independent of the length of the prefix. Write $H^*_k=\poly(P^*/x^{k+1})$. Then $H^*_k=\lfloor H_k A/B\rfloor$, where the floor denotes the polynomial quotient, and
+\begin{equation}\label{eq:prefix}
+ (P^*-H^*_k)B=(P-H_k)A+R,\qquad R=(H_k A)\bmod B .
+\end{equation}
+The value of $P^*-H^*_k$ at $1$ is $\sum_{i=0}^k p^*_i$. When $B(1)\ne0$, use the stored base prefix and return
+\[
+ \frac{A(1)\sum_{i=0}^k p_i+R(1)}{B(1)} .
+\]
+For a zero of order $e>0$ in $B$ at $1$, substitute $x=1+y$ in~\eqref{eq:prefix}. Divide the coefficient of $y^e$ on the right by $[y^e]B(1+y)$, which is nonzero. Store $P(1+y)$ and each grid kernel at $1$ to order $m_1$ inclusive, where $m_1$ is its base root multiplicity in $P$. This adds at most linear space to a single grid entry. Equation~\eqref{e:grid} supplies $H_k(1+y)$ to the needed precision in $\Ot(1+h+s)$ time since $e\le h$. Subtracting two prefix answers gives any interval sum at the same bound.
+
+\subsection{Worst-case update scheduling}\label{s:scheduler}
+\begin{lemma}[Two overlapping snapshots]\label{l:rebuild}
+Suppose a snapshot takes at most $S(n)$ resumable unit steps to construct from $n$ roots, with $S(n)\ge n$, and a query against it with $h$ pending assignments costs $Q(h)$. With an epoch length $b\ge1$, point assignments take $O(1+\log(n+2)+\lceil S(n)/b\rceil)$ worst-case time. A query costs $O(1+Q(h)+h)$ with $h\le\min(n,2b)$.
+\end{lemma}
+\begin{proof}
+Initialize a complete snapshot. At the start of every block of $b$ assignments, freeze the current root array using a path-copied balanced tree. During that block advance a fresh build on the frozen roots by $\lceil S(n)/b\rceil$ steps per assignment. Copying the input from the frozen tree by an ordered traversal costs $O(n)$ and is part of the build. Keep answering from the last completed snapshot. Maintain two position-keyed maps of pending assignments, one relative to the active snapshot and the other relative to the frozen array. Overwrite an existing map entry on a repeated assignment and optionally erase it on reversion. These operations and the array update take $O(\log(n+2))$. At the boundary the new build is complete. Switch one pointer and promote its map, which already contains all changes since the freeze. The active snapshot is always at most two blocks old, including the initial block. Enumerating its map costs $O(h+1)$. An arbitrarily long run of queries requires no rebuilding progress.
+
+Use reusable arenas for build scratch and obsolete snapshot arrays. A retired map or path-copied tree can also be reclaimed incrementally: at most $O(b\log(n+2))$ new tree and map nodes are created per block, and the expired root representations have only $O(n+b\log(n+2))$ reachable cells. A constant number of generations suffices by recycling the expired cells during the next block with the same work budget up to logarithms, or rotating fixed buffers. Thus the field algorithms require the build's workspace plus $\Ot(n+b)$ auxiliary cells. A bounded-step RAM implementation allocates and initializes large arrays as part of the scheduled work.
+\end{proof}
+
+\begin{theorem}[Dynamic elementary symmetric functions]\label{t:dynamic}
+Over a field, any coefficient order, prefix sum, or interval sum can be queried in $\Ot(b+s)$ worst-case time. Updates take $\Ot(1+n(1+n/s)/b)$ worst-case time. Space and initialization are $\Ot(n(1+n/s))$, and a width-$w$ window costs $\Ot(b+s+w)$. Taking $b=s=\lceil n^{2/3}\rceil$ gives the second row of Table~\ref{t:main}. For a prescribed linear readout, a separate structure with $b=\lceil\sqrt n\rceil$ gives $\Ot(\sqrt n)$ updates, constant-time reads, and $\Ot(n)$ space and initialization.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{l:rebuild} to the strided snapshot. For the fixed readout apply it instead to Proposition~\ref{p:fixed} and evaluate the readout after each assignment, storing that one scalar. A subsequent query reads the cached answer.
+\end{proof}
+
+\input{finite-field}
+
+\section{Applications to probability and weighted selections}\label{s:apps}
+\paragraph{Exact probabilities with changing individual risks.}
+Let $S=\sum_i X_i$ for independent Bernoulli variables with success probabilities $q_i$. Its probability-generating polynomial is $G(z)=\prod_i(1-q_i+q_i z)$. To handle even $q_i=0$ and $q_i=1$, define
+\[
+ Z=\#\{i:q_i=0\},\quad D=\prod_{i:q_i\ne0}q_i,\quad
+ a_i=\begin{cases}1-1/q_i,& q_i\ne0,\\0,&q_i=0.\end{cases}
+\]
+Then $D P(z)=z^Z G(z)$. Maintain $D$ and $Z$ in constant time per changed probability, dividing out only nonzero scalars. The mass at $k$ is $D p_{k+Z}$ and the cumulative probability up to $k$ is $D\sum_{i=0}^{k+Z}p_i$, with the natural endpoint conventions. No normalized root equals $1$, so the simpler prefix evaluation with $B(1)\ne0$ always applies. An interval probability needs two prefix queries. Under exact rational or real arithmetic, Theorem~\ref{t:dynamic} gives $\Ot(n^{2/3})$ per update or such query. Z\"ufle describes the eager linear-factor removal and insertion approach for maintaining an entire distribution \cite[Sec.~5.3]{zufle}. Biscarri, Zhao, and Brunner use divide-and-conquer convolution for static probability computation \cite{pb}. The index is designed for selected thresholds between changes.
+
+For a fixed payoff $g$, the scalar $\mathbb E[g(S)]$ even admits the square-root update bound without normalizing any root. Let $P_0(x)=\prod_i(x+q_i)$. The substitution
+\[
+ G(z)=(z-1)^n P_0\bigl(1/(z-1)\bigr)
+      =\sum_{j=0}^n [x^j]P_0(x)\,(z-1)^{n-j}
+\]
+makes any fixed linear functional of $G$ a fixed linear functional of $P_0$. Over the rationals, all transformed weights can be prepared in $\Ot(n)$ operations. The weight on $[x^{n-l}]P_0$ is the alternating binomial transform $\sum_{k=0}^l(-1)^{l-k}\binom{l}{k}g(k)$. After scaling by $1/l!$, this is the convolution of $g(k)/k!$ with $(-1)^k/k!$. For a single fixed mass $k$, the weights are $(-1)^{n-j-k}\binom{n-j}{k}$ for $n-j\ge k$ and zero otherwise. The gradient in Corollary~\ref{c:grad} also gives the effect of changing each nominated probability, with the sign reversed since the stored root is $-q_i$.
+
+For instance, for $(q_1,\ldots,q_5)=(1/2,1/3,1/4,0,1)$ the mass at two is $11/24$ and the cumulative probability through two is $17/24$. Changing only $q_4$ to $2/3$ gives $23/72$ and $29/72$, respectively. These fractions follow independently by multiplying the five probability-generating factors. The companion program checks their reductions modulo a prime.
+
+\paragraph{Weighted selection without replacement.}
+For nonnegative item weights $u_i$, give each size-$r$ subset $I$ weight $\prod_{i\in I}u_i$. The normalizing constant is $e_r(u)$, and $u_i\,\partial e_r/\partial u_i$ is the total weight of subsets containing item $i$. Equation~\eqref{eq:correction} gives the normalization after a batch of price or weight changes. Corollary~\ref{c:grad} gives all inclusion probabilities for nominated items in the same soft-linear patch time, by division by the positive normalization. Include unchanged items in the patch with their current values when their derivatives are requested. A diagonal matrix with these entries has characteristic polynomial $P$, so the same index maintains selected characteristic coefficients under diagonal-entry changes.
+
+\section{Reproducibility and open questions}
+The archive contains independent exact prime-field implementations of the snapshot identities, the strided dynamic index and a small-instance implementation of the multimodular remainder oracle. The Python programs use schoolbook arithmetic and the dynamic demonstration rebuilds synchronously. The complexity theorems use fast arithmetic and the overlapping schedule of Lemma~\ref{l:rebuild}. The tests compare coefficients with full product reconstruction, gradients with independent single-coordinate differences, and probabilities with the full Bernoulli recurrence. They cover small characteristic, repeated roots, full and empty patches, and endpoint thresholds. The README gives commands and the captured test results. Timings of the reference code would measure different algorithms from the fast bounds.
+
+Three questions remain. Can arbitrary orders over an infinite field be supported in $\Ot(\sqrt n)$ time with near-linear space? Can the bit-model remainder oracle be made practical while retaining its dependence on the degree of the query modulus? Finally, is there a numerically stable counterpart for tail probabilities with a relative-error guarantee uniform in the number of updates? Stability is particularly relevant when the exact answer is a small difference of two cumulative probabilities.
+
+\begin{thebibliography}{9}
+\bibitem{fhm} G. S. Frandsen, J. P. Hansen and P. B. Miltersen.
+Lower bounds for dynamic algebraic problems. \emph{Information and Computation} 171 (2001), 333--349.
+\source{https://doi.org/10.1006/inco.2001.3046}{Journal article}.
+\source{https://www.brics.dk/RS/98/11/BRICS-RS-98-11.pdf}{BRICS RS-98-11, Theorems 1 and 4}.
+\bibitem{ck} D. G. Cantor and E. Kaltofen. On fast multiplication of polynomials over arbitrary algebras. \emph{Acta Informatica} 28 (1991), 693--701. \source{https://doi.org/10.1007/BF01178683}{Journal article}.
+\bibitem{ku} K. S. Kedlaya and C. Umans. Fast polynomial factorization and modular composition. \emph{SIAM Journal on Computing} 40 (2011), 1767--1802.
+\source{https://doi.org/10.1137/08073408X}{Journal article}.
+\bibitem{branchconv} ProveIt. \emph{BranchConv}, design paper and source. Repository snapshot \texttt{9aad859d10ab}, December 2026.
+\source{https://github.com/VladimirReshetnikov/ProveIt/blob/9aad859d10ab24b2c10ab5f9cadfa5758d2bf094/docs/design/convolution-indexes/BranchConv_research/paper.tex}{Design source}.
+\bibitem{catalog} OpenAI. \emph{The logarithmic exponent of finite Fourier transforms}, November 2026. Formal convolution corollary, as catalogued by ProveIt.
+\source{https://github.com/VladimirReshetnikov/ProveIt/blob/9aad859d10ab24b2c10ab5f9cadfa5758d2bf094/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.4-the-logarithmic-exponent-of-finite.md}{Web catalog, item 379.4}.
+\bibitem{zufle} A. Z\"ufle. Probabilistic counting in uncertain spatial databases using generating functions. \source{https://arxiv.org/abs/2112.06344}{arXiv:2112.06344}, 2021.
+\bibitem{pb} W. Biscarri, S. D. Zhao and R. J. Brunner. A simple and fast method for computing the Poisson binomial distribution function. \emph{Computational Statistics \& Data Analysis} 122 (2018), 92--100. \source{https://doi.org/10.1016/j.csda.2018.01.007}{Journal article}.
+\end{thebibliography}
+\end{document}

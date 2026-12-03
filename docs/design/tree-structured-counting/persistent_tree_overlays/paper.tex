@@ -1,0 +1,244 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.91in,top=0.85in,bottom=0.86in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,tabularx,array}
+\usepackage{xcolor,tikz,fancyhdr}
+\usepackage[bookmarksnumbered,colorlinks=true,linkcolor=teal!55!black,citecolor=teal!55!black,urlcolor=teal!55!black]{hyperref}
+\definecolor{ink}{HTML}{192C3E}
+\definecolor{accent}{HTML}{096B63}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathcal F}
+\newcommand{\work}{\mathcal W}
+\newcommand{\kernel}{\mathcal K}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rankc}{\beta}
+\newcommand{\cost}{\Phi}
+\newcommand{\elln}{\lambda_n}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\sect}[1]{\section{#1}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}PERSISTENT TREE INFERENCE}
+\fancyhead[R]{\small\sffamily\color{ink}Temporary edge queries}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{1.7em}
+\newcommand{\refURL}[2]{\href{#1}{#2}}
+\hypersetup{pdftitle={Exact partition queries on a persistent tree with temporary edges},pdfauthor={Research note prepared with ChatGPT}}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\sffamily\small\color{accent}ALGORITHMS AND DATA STRUCTURES\hfill 3 DECEMBER 2026\par}
+\vspace{9pt}
+{\noindent\LARGE\bfseries\color{ink}Exact partition queries on a persistent tree\\[2pt]with temporary edges\par}
+\vspace{5pt}
+{\noindent\large A bound in the number and arrangement of added cycles\par}
+\vspace{7pt}
+\noindent\textbf{Abstract.}
+A user keeps several versions of a weighted tree and asks how its partition function changes if selected pairs of vertices interact. We give a linear-space index for a fixed state alphabet. Replacing one factor in any version costs $O(\log n)$ worst-case time and new space. A query naming $s$ distinct sites extracts a tree with at most $2s-2$ vertices for $s\ge2$, in $O(s(1+\log(n/s)))$ time. The extracted tree preserves the entire joint table on the named sites in factored form. After adding $k$ temporary pair factors, the accepted ProveIt contraction theorem gives a query cost subexponential in $k$, with only an additive cost for accessing the original tree. A sharper bound charges each cyclic block separately. Exact modular counts and threshold counts, including existence and uniqueness, use fixed-size tree summaries. We give a fixed-path reduction from arbitrary cubic pair models and two independently implemented tree indexes.
+
+\section{A six-site example}
+Give each site of a path a binary state. Allow all adjacent pairs except $(1,1)$. The partition function counts the independent sets. On the six-site path there are 21. Suppose a query asks that sites 0 and 5 also obey the adjacency rule. The index returns 18 without changing the stored path.
+
+\begin{center}
+\begin{tikzpicture}[x=0.83cm,y=0.75cm,every node/.style={font=\small}]
+\draw[thick,ink] (0,0)--(5,0);
+\foreach \x in {0,...,5}{\node[draw=ink,circle,fill=white,inner sep=2.6pt] at (\x,0){\x};}
+\draw[accent,thick,dashed] (0,.21) .. controls (1,1.30) and (4,1.30) .. (5,.21);
+\node[text=accent,fill=white,inner sep=1.5pt] at (2.5,.95){temporary edge};
+\node at (6.25,0){$\Longrightarrow$};
+\node[draw=ink,circle,fill=white,inner sep=2.6pt] (a) at (7.6,0){0};
+\node[draw=ink,circle,fill=white,inner sep=2.6pt] (b) at (11.1,0){5};
+\draw[ink,thick] (a)--(b) node[midway,above] {$H^5$};
+\draw[accent,thick,dashed] (a.south) .. controls (8,-1) and (10.7,-1) .. (b.south);
+\node[fill=white,text=accent,inner sep=1pt] at (9.4,-0.78){$H$};
+\end{tikzpicture}
+\end{center}
+\noindent The path has pair table $H=\left(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\right)$ and unit unaries. Summing the four interior states gives $H^5=\left(\begin{smallmatrix}8&5\\5&3\end{smallmatrix}\right)$. The extra factor removes the bottom-right contribution $3$. Also pinning site 0 to state 1 gives $5$. A permanent edit forbidding state 1 at site 2 produces a second version whose cycle count is $13$. Querying the first version still returns $18$.
+
+The two-terminal calculation is ordinary matrix multiplication. The difficulty at many terminals is that the joint table has exponentially many entries, and the temporary edges can encode a graph of large treewidth. The index preserves a small factorization of the joint table, then spends work where cycles remain.
+
+\clearpage
+\sect{Interface and main bound}
+Let $T=(V,E)$ be a fixed tree on $n\ge1$ labeled vertices, with state set $[d]$ of fixed size $d\ge2$. A version holds a unary $U_v$ at every site and an oriented $d\times d$ table $P_e$ on each tree edge. For a list $A$ of $k$ extra pair tables and a list $D$ of temporary unary tables, the answer is
+\[
+  \sum_{x\in[d]^V}\;
+  \prod_{v\in V}U_v(x_v)
+  \prod_{e=(u,v)\in E} P_e(x_u,x_v)
+  \prod_{(u,v,H)\in A}H(x_u,x_v)
+  \prod_{(v,h)\in D}h(x_v).
+\]
+The lists may contain repeated sites, loops, parallel edges, asymmetric tables and zeros. A permanent edit replaces a base factor. A query multiplies the listed factors into the selected version for that call. A temporary replacement can also use a disposable edited root. A retained version may be the parent of any number of edits.
+
+Choose one of the following arithmetic domains at construction.
+\begin{itemize}
+\item In $\Z/M\Z$ for fixed $M\ge2$, the answer is an exact residue. $M$ may be composite.
+\item In $\{0,\ldots,C\}$ with fixed $C\ge1$, addition and multiplication saturate at $C$. For nonnegative integer weights the answer is $\min(C,Z)$ where $Z$ is the ordinary count. On indicator factors $C=1$ tests existence and $C=2$ distinguishes zero, one and multiple assignments.
+\end{itemize}
+Let $t=k+|D|$ and let $s$ be the number of distinct sites in both lists. Write $\elln(0)=0$, and $\elln(s)=s(1+\log_2(1+n/s))$ for $s>0$. For a connected graph put $\beta=|E|-|V|+1$. Write $f(b)=b/\sqrt{\log_2(b+2)}$.
+\begin{theorem}[Tree index]\label{thm:index}
+The initial time and storage are $O(n)$. Reading the base partition function costs $O(1)$. One edit takes $O(\log(n+1))$ worst-case time and new words. From $a$ edit records changing $r$ distinct factors, a single batch creates a child version in $O(1+a+\elln(r))$ time and $O(1+\elln(r))$ new words.
+
+A query takes deterministic worst-case time
+\[
+ O\bigl(1+t+\elln(s)\bigr)+
+    \sum_{B\ \mathrm{cyclic}} (b_B+1)^{O(1)}2^{O(f(b_B))},
+ \qquad b_B=\beta(B).                                      \tag{1}
+\]
+Here $B$ ranges over the biconnected blocks of the extracted tree with the overlay added, after folding loops and parallel edges. The sum of their ranks is at most $k$. The exponential term uses the accepted repository theorem. All preceding tree and graph reductions hold unconditionally.
+\end{theorem}
+In particular the second term of (1) is bounded by $(k+1)^{O(1)}2^{O(f(k))}$. For $k=O(\log n)$ and $t=O(\log n)$ the entire query costs $n^{o(1)}$. In a cactus, every cyclic block has rank one and (1) reduces to $O(1+t+\elln(s))$.
+
+Input tables use single-word domain representatives. Larger input integers incur their reading and reduction cost. Bounds count RAM operations on addresses and fixed-size weights. The backend's bit operations also fit this upper bound. Addresses are large enough for retained versions and the input. A single query uses $O(1+t+\elln(s))$ temporary words plus workspace polynomial in the largest block rank. After $u$ individual edits all versions occupy $O(n+u\log(n+1))$ words.
+
+\clearpage
+\sect{A contraction tree that can be opened}
+We first give the construction for maximum degree three. For a higher-degree site, form a tree of copies joined by equality factors. Give each old incident edge its own port, and put the unary on one designated copy. A legal spin extends to the copies in exactly one way. The sum of the degrees of a tree is $2(n-1)$, so this conversion takes linear time and space. Queries name the designated copy, and a permanent edit still touches one factor. In this case the block parameters in (1) are measured on the resulting kernel.
+
+\paragraph{A round.} In the current tree, greedily choose a maximal independent set of vertices of degree at most two. Eliminate all chosen vertices. A leaf $v$ adjacent to $a$ sends $m(a)=\sum_iU_v(i)P_{av}(a,i)$. A degree-two vertex with neighbors $a,b$ replaces its two incident tables by
+\[
+             Q_{ab}(x,y)=\sum_i P_{av}(x,i)U_v(i)P_{vb}(i,y).       \tag{2}
+\]
+In these formulas the table is transposed when its stored orientation requires it. Multiply incoming leaf messages into the surviving unary at each recipient in one gate. On the singleton tree, sum the remaining unary. Each gate stores the output table, its scope (zero, one or two site labels), and immutable pointers to its inputs. The product gates have fan-in at most four.
+
+\begin{lemma}[Read-once contraction]\label{lem:round}
+The construction yields a tree of gates of linear size and logarithmic height. Every original factor occurs in exactly one leaf. A path from a leaf to the root passes through at most two gates created in each ordinary round.
+\end{lemma}
+\begin{proof}
+In a nonsingleton subcubic tree the number of leaves is the number of degree-three vertices plus two. At least half the vertices therefore have degree at most two. Their induced graph has maximum degree two, so a maximal independent set contains at least a third of them. At most $5/6$ of the vertices survive each round. Eliminated vertices share no edge. Equations for two eliminated neighbors of the same survivor condition on its spin, so their contributions can be multiplied there. Each consumed factor feeds one output and is discarded from the active tree. Degree-two suppression preserves the tree and the degree bound. The two stages create $O(n_j)$ gates in round $j$, where $n_j\le n(5/6)^j$. Summing gives linear space and construction time. A single pass over the active adjacency lists suffices for a round.
+\end{proof}
+
+\paragraph{Persistence and batch work.} The topology is common to every version. Static parent and input-slot arrays locate the path from any original factor to the root. Replace the leaf, recompute its ancestors in order and reuse their other children. A batch refreshes the union of those paths. To mark this union, ascend from each changed leaf and stop at the first already marked gate. Rebuild the marked portion using the old version pointer at each step. If $r$ leaves are named, round $j$ contributes $O(\min\{r,n(5/6)^j\})$ gates. Summing up to and beyond $\lceil\log_{6/5}(1+n/r)\rceil$ gives $O(\elln(r))$. The empty batch returns its parent. Repeated assignments to a single slot take their final listed value. All recomputation occurs in the child version.
+
+\clearpage
+\sect{Extracting the joint factorization}
+Let $S$ be the set of requested sites. For $S=\varnothing$ return the root scalar. Otherwise mark the \emph{ancestors} of the unary leaf of each $v\in S$. Starting at the version root, replace a marked gate by its children. Take the tables at the resulting frontier, including any original unary leaves reached. This also works when every site is requested.
+
+\begin{lemma}[Frontier invariant]\label{lem:frontier}
+The frontier is a collection of unary tables and binary tables whose pair scopes form a tree on the exposed sites. It includes $S$. For every assignment on $S$, the product of frontier tables, summed over other exposed spins, equals the corresponding conditional sum of the original tree.
+\end{lemma}
+\begin{proof}
+Initially the scalar represents the whole contraction. Reversing the last summation exposes its single site. Reversing a unary-product gate only splits factors at the same site. Reversing a leaf elimination adds a fresh leaf joined to its former neighbor. Reversing (2) subdivides one exposed edge by a fresh vertex. Freshness follows because the eliminated spin and all its active incident factors were consumed together by its unique elimination gate. Before that gate is opened, no other frontier table can contain this spin. Each reversal restores exactly the local sum that defined the old table. The unique elimination of a requested spin lies above its unary leaf, so that gate is opened. Conditioning on requested spins now gives the asserted identity by distributivity.
+\end{proof}
+
+Multiply unaries at equal sites and give any missing unary the all-ones vector. In a queue, eliminate unmarked leaves and suppress unmarked degree-two sites using (2). Each removal costs constant time for fixed $d$. Only the remaining factors and named sites are passed to the query solver.
+
+\begin{lemma}[Size and extraction cost]\label{lem:size}
+One requested site leaves one unary. For $s\ge2$ the result is a tree on at most $2s-2$ vertices with the same conditional sums. Its construction takes $O(\elln(s))$ time and temporary words.
+\end{lemma}
+\begin{proof}
+Unmarked survivors have degree at least three, and all leaves are marked. In a tree, the number of vertices of degree at least three is at most its number of leaves minus two. Thus at most $s-2$ unmarked sites survive. When $s=1$ leaf stripping stops at that site. The conditional equality follows by marginalizing only unrequested variables. By Lemma~\ref{lem:round}, marking the unary ancestors costs the same as marking a batch of $s$ edits. The frontier has at most one plus a constant times the number of opened gates. Its degrees stay at most three throughout the queue reduction. Each adjacency can therefore be processed in constant time per removal.
+\end{proof}
+
+\paragraph{Deterministic bookkeeping.} A reserved array indexed by gate ID marks opened gates. Keep a list of touched entries and clear only these after the call. Use the same device to group frontier factors by site and assign dense kernel labels. These shared scratch arrays cost $O(n)$ words for sequential queries and do not modify version values. Once endpoints have dense IDs, orient each nonloop pair from the smaller ID to the larger, transposing its table when needed. Two stable counting-sort passes then group parallel pairs in $O(s+t)$ time for entrywise multiplication. A loop contributes its diagonal to one unary. This convention gives a deterministic bound even with arbitrarily many repetitions.
+
+\clearpage
+\sect{Solving the cyclic part}
+The tree kernel has rank zero. Each extra nonloop edge increases rank by at most one. Folding loops and parallel pairs can only reduce it. The block--cut incidence graph is a tree and the sum of the ranks of the blocks equals the rank of the whole connected graph. For instance, attaching a new block at one vertex contributes $e_B-v_B+1$ to the total. Compute the blocks by depth-first search in linear time \cite{tarjan}.
+
+\paragraph{Messages at cut vertices.}
+Use the incidence tree of blocks and sites, with each nonarticulation site appearing as a leaf. A single site is evaluated directly. Root this tree at any site. A child block with parent site $z$ sends a $d$-entry table indexed by $x_z$. Multiply the messages from a child site into its unary before solving the parent block. The outgoing calculation excludes the parent's unary, so each unary is counted once. A bridge sends the usual leaf message. At the root, sum the product with the root unary. This proof uses distributivity and allows zero messages.
+
+\paragraph{Reducing a cyclic block.}
+Hold the parent site $z$ and suppress other degree-two sites by (2). The cost is linear in the input block size. One may keep parallel edges here. Chains returning to the same vertex give a loop, whose diagonal is unary. In a biconnected block of rank $b$, every degree is at least two and
+\[
+                  \sum_v (\deg(v)-2)=2b-2.
+\]
+Hence at most $2b-2$ vertices have degree three or more. The suppressed core contains at most these vertices and $z$, with $O(b+1)$ edges as well. For $b=1$ the block is a cycle and sends one unary directly. Folding parallel factors earlier and removing resulting leaves gives the same sum and can reduce the core further.
+
+\paragraph{The imported step.}
+The ProveIt paper on contraction in interaction cycle rank takes an explicit bounded-degree, bounded-bond tensor network over a fixed number field, with input bit length $L$ and cycle rank $b$. Its deterministic time is $(L+1)^a 2^{A f(b)}$ and its workspace is $(L+1)^a$, with fixed constants $a,A$ \cite{contraction}. The source traces its input to Appendix D of the OpenAI manuscript catalogued in \texttt{docs/theorems/web} as family 378 \cite{web,openai}. We use the contraction statement over $\mathbb Q$.
+
+For one fixed value of $x_z$, insert its indicator. Put each pair table on an edge subdivision, and at each spin use an equality tensor on its incident wires, weighted once by its unary. Split a high-degree equality into a tree of ternary equalities. Splitting a vertex in this way adds equally many edges and vertices, and subdivision does likewise. The network has bounded degree, fixed bond $d$, $O(b+1)$ entries up to fixed factors, and rank at most $b$. Dense local labels give $L=O((b+1)\log(b+2))$ bits for fixed coefficient bounds.
+
+Lift each remaining table entry to its nonnegative integer representative. Residue reduction and saturation are both semiring homomorphisms from $\N$ onto the chosen domain. In particular, saturation respects multiplication even when one factor is zero. Compute the integer contraction, then reduce it. This is valid after every message, so large integers from the original tree never enter the backend. A lifted core answer has $O(b+1)$ bits for fixed $d,M$ or $d,C$. Do this for the $d$ possible parent spins. The input and space bounds above give (1) and complete the proof of Theorem~\ref{thm:index}.
+
+\clearpage
+\sect{When many added cycles are inexpensive}
+
+\begin{proposition}[Width two]\label{prop:two}
+If the simplified query kernel has treewidth at most two, the query takes $O(1+t+\elln(s))$ unconditionally, even when a single block contains a linear number of cycles.
+\end{proposition}
+\begin{proof}
+In a block, keep the specified parent and repeatedly eliminate any other vertex of degree at most two, folding a new edge into any old parallel edge. Suppressing a degree-two vertex is a minor operation on the simple underlying graph (contract one incident edge), so treewidth stays at most two. Any graph of treewidth at most two with at least two vertices has at least two vertices of degree at most two. To see this, take a width-two tree decomposition and contract a bag into its neighbor whenever it is contained there. Each leaf bag then has a vertex which occurs in no other bag, and all its neighbors are in that bag. Two distinct leaves give two such vertices. A one-bag decomposition is immediate. One eligible vertex is therefore different from the parent. Only the parent remains at the end. The queue performs a linear number of eliminations and adjacency operations. The following implementation achieves the stated deterministic time bound.
+\end{proof}
+
+\noindent\emph{Linear-time implementation of the width-two bound.}
+A deterministic alternative to dynamic adjacency lookup uses the standard linear-time SPQR decomposition of each biconnected block \cite{spqr}. A series-parallel block has only edge, cycle and parallel skeletons. A child sends a $d\times d$ table conditioned on the two poles of its parent virtual edge. A cycle with that edge omitted is a path and is contracted by transfer matrices. A parallel bundle multiplies its tables entrywise. Place each original pair on its unique real skeleton edge, and each unary in one skeleton containing its site. The skeletons containing any vertex are connected, so every child operation sums only its internal spins. At the root sum the remaining spins, taking a trace for a cycle. To send a unary to the parent articulation, repeat the block computation for each of its $d$ pinned states. Total skeleton size is linear. Alternatively, use a linear-time width-two decomposition and ordinary constant-bag dynamic programming. The reference implementation uses hash dictionaries and the direct elimination proof.
+
+\begin{corollary}[Triconnected pieces]\label{cor:spqr}
+Let $R$ range over the rigid skeletons of the cyclic blocks and let $r_R=|E(R)|-|V(R)|+1$, including virtual edges. In (1) the sum can be replaced by $\sum_R(r_R+1)^{O(1)}2^{O(f(r_R))}$.
+\end{corollary}
+\begin{proof}
+Apply the same two-pole recursion. In a rigid skeleton, include each child message on its virtual edge and omit the parent virtual edge when computing the outgoing table. Pin both poles. Minimum skeleton degree three gives $|V(R)|\le2r_R-2$ and $|E(R)|\le3r_R-3$. The integer lift and equality-tree construction apply in each of the $d^2$ calls. At most $d$ parent-articulation pins per block add a fixed factor. Edge, cycle and parallel skeletons account for linear work.
+\end{proof}
+
+For example, join each site of a path to the sites one and two positions later. The resulting chain of triangles is a single block of rank $n-2$. Its degree is at most four, so deleting one site reduces cycle rank by at most three. Ordinary cutset enumeration needs at least $d^{(n-2)/3}$ assignments. Proposition~\ref{prop:two} gives linear kernel work, matching width-two dynamic programming. A chain of copies of $K_4$ glued along edges contains rigid pieces, but each such piece has bounded size. Corollary~\ref{cor:spqr} gives the same asymptotic conclusion.
+
+\clearpage
+\sect{Comparisons and a fixed-path reduction}
+Exact inference on changing trees already admits logarithmic updates. S\"umer, Acar, Ihler and Mettu give an adaptive structure for general graphical models \cite{sumer}. Their Theorem 5 recomputes the cluster tree for $\ell$ changes under a fixed elimination tree in $O(d^{3w}\ell\log(n/\ell))$ time in its stated regime, where $w$ is the elimination width. Top trees maintain other bounded-boundary summaries \cite{toptree}. Compressed path trees expose marked sites with batch-sensitive work for a maximum-edge query \cite{path}. Our use of tree contraction, persistence by path copying, and the $s\log(1+n/s)$ shape of the batch bound builds on these ideas. The index differs in the joint factorization it returns and in its cycle-sensitive cost for temporary edge batches.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.32\linewidth}X@{}}\toprule
+Method & Costs relevant to a temporary overlay \\ \midrule
+Fresh static contraction \cite{contraction} & $(L+1)^{O(1)}2^{O(f(k))}$ on a freshly supplied full graph. Its input includes all $n$ tree sites.\\
+Tree index + ordinary cycle-cutset conditioning \cite{cutset} & After the same extraction, $O((s+t+1)d^{c+O(1)})$ given a feedback vertex set of size $c$, by enumerating its assignments and solving the remaining forest.\\
+Persistent tree index, (1) & $O(1+t+\elln(s))$ to read the base and form the overlay, plus a sum of subexponential block costs. \\ \bottomrule
+\end{tabularx}\end{center}
+
+For a strict worst-case comparison with \emph{explicit} conditioning, take a connected cubic graph on $h$ vertices, choose any spanning tree as the base and supply its other $k=h/2+1$ edges. Unit unary records may name all $h$ sites, so the extracted graph retains the whole cubic instance. Removing $c$ vertices deletes at most $3c$ edges. For a nonempty remaining forest, $3h/2-3c\le h-c-1$, hence $c\ge k/2$. Enumeration of all cutset assignments costs at least $d^{k/2}$, even with a minimum cutset. Cubic expanders also give treewidth $\Omega(h)$, so fully materialized width tables can have $d^{\Omega(k)}$ entries \cite{expansion}. Our guaranteed kernel time is $2^{o(k)}$. These comparisons concern the specified algorithms. They give no lower bound on unrestricted inference. Subdividing a base edge into a long chain of equality factors with the old pair table retained at one end pads the instance to $n=2^{\Theta(k)}$. The resulting indexed query costs $n^{o(1)}$ after preprocessing.
+
+\begin{proposition}[Matching queries on a fixed path]\label{prop:matching}
+For each even $h$, a single binary-state path template on $3h$ sites suffices to evaluate the pair partition function of every labeled simple cubic graph on $h$ vertices using $3h/2$ disjoint temporary edges. The same statement holds for any fixed $d$.
+\end{proposition}
+\begin{proof}
+Give each vertex three consecutive ports. Within a triple put equality on consecutive ports. Between triples put an all-ones table. Assign each of the three incident edges to its own port and add the corresponding pair table between the two chosen ports. Every port is used exactly once. Place each input unary on one of its incident pair tables by multiplying the matching row or column. Each assignment on the cubic graph extends uniquely to an equal-spin assignment within triples. Its weight is preserved, and every other path assignment has weight zero. The base tables depend only on $h$. This proves the reduction also with capped or modular arithmetic.
+\end{proof}
+
+\clearpage
+\sect{Implementation, checks and open questions}
+The archive includes two independent ways to build the small tree. The primary implementation uses the elimination hierarchy of Lemma~\ref{lem:round}, supports arbitrary fixed $d$, batch edits, and the two bounded arithmetic domains. Its block solver performs the articulation recursion, folds parallel edges, suppresses low-degree sites and enumerates spins on the residual core. This exercises all front-end identities and the width-two algorithm. The fast integer contraction in (1) and the SPQR refinement in Corollary~\ref{cor:spqr} are theoretical instantiations. Python's adjacency and marking tables use built-in dictionaries and sets. The deterministic RAM accounting uses the arrays and grouping methods specified above.
+
+The independent binary implementation uses heavy-light chains. Matrix products on a chain absorb each off-chain child's unary message. A changed message crosses at most $O(\log n)$ light edges, each requiring a persistent segment-tree operation. It supports $O(\log^2 n)$ single edits and $O((s+1)\log^2 n)$ extraction. It evaluates overlays by conditioning on selected endpoints. Both implementations also permit ordinary integer arithmetic for small checks. Bit lengths can grow with $n$ in that mode. Even the number $2^n$ of unconstrained binary assignments takes $n+1$ bits to print.
+
+\paragraph{Differential and scaling checks.}
+The primary suite checks 577 extracted kernels, all 3,315 requested entries of their conditional tables, 577 public overlay queries and 385 more with unary evidence. It exercises 120 single edits and 48 mixed batches on branching versions. The separate binary suite checks 1,120 overlay answers against exhaustive sums. Block tests include signed weights, composite moduli, caps, loops, repeated ordered pairs, a 4,000-cycle cactus and a 1,000-site block of rank 998. The latter reduces to one site and returns its six proper three-colorings. The fixed-path matching reduction reproduces independent-set counts $5$ on $K_4$ and $15$ on $K_{3,3}$.
+
+The following are operation counts for the primary index on a path. Four sites are marked at $0,\lfloor n/3\rfloor,\lfloor 2n/3\rfloor,n-1$ and two chords are inserted. The input factors forbid adjacent ones. The kernel always contains four sites. These measurements describe tree access and do not measure the imported algorithm.
+
+\begin{center}\small
+\begin{tabular}{rrrrr}\toprule
+Path sites & All gates, including leaves & Opened gates & Frontier factors & $Z\bmod 97$\\\midrule
+32 & 100 & 17 & 23 & 96\\
+128 & 390 & 25 & 35 & 38\\
+512 & 1,544 & 33 & 47 & 80\\
+2,048 & 6,154 & 41 & 59 & 12\\
+8,192 & 24,588 & 49 & 71 & 44\\\bottomrule
+\end{tabular}\end{center}
+
+\paragraph{Further research questions.}
+Can a degree-three core be compiled once for repeated changes of its pair weights while preserving the blockwise subexponential bound? Can one enumerate or sample witnesses for a capped-count query with delay governed by the compressed kernel, when the output is restricted to the named sites? For growing alphabets, what joint dependence on bond dimension, cycle rank and access cost is attainable? The fixed-path matching reduction supplies one family on which any proposed improvement can be tested.
+
+\clearpage
+\begin{thebibliography}{10}\small
+\bibitem{contraction} ProveIt. \emph{Subexponential Exact Quantum Simulation in Interaction Cycle Rank}. 1 December 2026. Exact contraction theorem (labeled \texttt{thm:network} in the source). \refURL{https://github.com/VladimirReshetnikov/ProveIt/blob/03253e547e4dbdfa411bb72e81e7a41774107063/docs/theorems/packages/theoretical-computer-science/exact-and-approximate-counting/interaction_cycle_rank_simulation/paper.tex}{Pinned manuscript source}.
+\bibitem{web} ProveIt. \emph{Web theorem catalog}, OpenAI family 378. \refURL{https://github.com/VladimirReshetnikov/ProveIt/blob/03253e547e4dbdfa411bb72e81e7a41774107063/docs/theorems/web/openai/theoretical-computer-science/378-disproof-of-the-exponential-time/378.1-the-exponential-time-hypothesis-is-false.md}{Statement and links to the original}.
+\bibitem{openai} OpenAI. \emph{The Exponential Time Hypothesis is False}. 25 October 2026. Appendix D. \refURL{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}{Pinned source directory}.
+\bibitem{sumer} \"O. S\"umer, U. A. Acar, A. T. Ihler and R. R. Mettu. Adaptive exact inference in graphical models. \emph{Journal of Machine Learning Research} 12 (2011), 3147--3186. \refURL{https://www.jmlr.org/papers/v12/sumer11a.html}{Article}.
+\bibitem{toptree} S. Alstrup, J. Holm, K. de Lichtenberg and M. Thorup. Maintaining information in fully dynamic trees with top trees. \emph{ACM Transactions on Algorithms} 1 (2005), 243--264. \refURL{https://arxiv.org/abs/cs/0310065}{Author manuscript}.
+\bibitem{path} D. Anderson, G. E. Blelloch and K. Tangwongsan. Work-efficient batch-incremental minimum spanning trees with applications to the sliding window model. \emph{SPAA} (2020). \refURL{https://arxiv.org/abs/2002.05710}{Author manuscript}.
+\bibitem{tarjan} R. E. Tarjan. Depth-first search and linear graph algorithms. \emph{SIAM Journal on Computing} 1 (1972), 146--160. \refURL{https://doi.org/10.1137/0201010}{DOI}.
+\bibitem{spqr} C. Gutwenger and P. Mutzel. A linear time implementation of SPQR-trees. \emph{Graph Drawing}, LNCS 1984 (2001), 77--90. \refURL{https://doi.org/10.1007/3-540-44541-2_8}{DOI}.
+\bibitem{cutset} R. Mateescu and R. Dechter. AND/OR cutset conditioning. \emph{IJCAI} (2005), 230--234. \refURL{https://ijcai.org/proceedings/2005/220}{Article}.
+\bibitem{expansion} M. Grohe and D. Marx. On tree width, bramble size, and expansion. \emph{Journal of Combinatorial Theory, Series B} 99 (2009), 218--228. \refURL{https://doi.org/10.1016/j.jctb.2008.06.004}{DOI}.
+\end{thebibliography}
+\paragraph{Repository comparison.}
+The inspected ProveIt design directory includes a persistent separator-contraction index for CNF with fixed variable bags. It maintains satisfiability or counts under clause edits under its stated interface assumptions. Here arbitrary query endpoints can induce a graph of high width even on a fixed path, as Proposition~\ref{prop:matching} illustrates. Durable7 supplies examples of branching persistent collections and their operation contracts. The novelty claim is the combined query interface, kernel proof and parameter bounds relative to the cited methods. Priority across the full literature remains open.
+\refURL{https://github.com/VladimirReshetnikov/ProveIt/blob/03253e547e4dbdfa411bb72e81e7a41774107063/docs/design/README.md}{Design catalog}.
+\refURL{https://github.com/VladimirReshetnikov/Durable7}{Durable7}.
+\end{document}

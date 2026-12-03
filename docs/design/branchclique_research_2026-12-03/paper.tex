@@ -1,0 +1,347 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx,microtype}
+\usepackage{xcolor,fancyhdr,hyperref}
+\definecolor{navy}{RGB}{24,59,85}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={BranchClique: Worst-case fully persistent four-clique counting and induced four-vertex census}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{navy} BRANCHCLIQUE}\fancyhead[R]{\small Research manuscript}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}
+\newcommand{\wt}{\widetilde O}\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}\newcommand{\cl}{\operatorname{cl}_4}
+\newcommand{\chooseb}[2]{\binom{#1}{#2}}
+\title{\textbf{BranchClique}\\[4pt]\large Worst-case fully persistent four-clique counting\\and the complete induced four-vertex census}
+\author{AI-assisted mathematical research manuscript}
+\date{December 3, 2026}
+\begin{document}
+\maketitle\thispagestyle{plain}
+\begin{abstract}
+We introduce an exact deterministic data structure for online, arbitrarily branching histories of undirected graphs on a fixed $n$-vertex universe. An edge may be inserted or deleted in any retained version, the number of four-cliques is returned in constant time, and the number of potential four-cliques completed by an arbitrary edge can be queried at any version. Assuming the rectangular matrix multiplication upper bound reported in the ProveIt theorem catalog, the structure uses $O_\epsilon(n^{25/16+\epsilon})$ worst-case time per update or potential-edge query, $O_\epsilon(n^{25/8+\epsilon})$ initialization time for a general graph, and $O(n^3+Tn^{23/16})$ words after $T$ accepted updates. An initially empty graph needs no dense initial table. The algorithm extends to polynomially bounded signed integer edge weights and, in the unweighted case, maintains all eleven induced four-vertex subgraph counts with the same bounds. The key is to combine a graph-wide edit clock with two endpoint-sensitive clocks: a quadratic common-neighbor expansion is evaluated at a checkpoint usable by the more recently refreshed endpoint. Resumable checkpoint jobs are attached to retrospective midpoint markers and shared by descendants, making the bound worst case even under adversarial persistent replay. The construction also gives a subquadratic bound using Strassen multiplication alone. We compare against published $O(m)$ dynamic four-clique algorithms in the dense regime $m=\Theta(n^2)$, not against a claimed lower bound for algebraic algorithms. Exact reference implementations and exhaustive small-graph checks accompany the manuscript.
+\end{abstract}
+
+\section{Problem, context, and results}
+Dynamic subgraph statistics are standard primitives for graph analytics and database joins. Four-cliques are particularly interesting: the usual heavy/light algorithms maintain triangles and other four-vertex patterns faster than the $O(m)$ worst-case-in-density bound for four-cliques, and the conditional lower bounds for four-cliques in Hanauer, Henzinger and Hua~\cite{HHH} concern \emph{combinatorial} algorithms. Fast matrix multiplication therefore leaves room for a polynomial improvement. Assadi and Shah~\cite{AS} emphasize this distinction in their work on four-\emph{cycles}. We use fast matrix multiplication, but the target here is the clique, not the cycle.
+
+Persistence is an additional requirement. A chronological batching algorithm that rebuilds after a fixed number of updates can pay the full rebuilding cost over and over when a caller branches repeatedly from an old version just before its threshold. Durable7~\cite{durable} identifies analogous replay hazards in its persistent collection amortization audits. Our design uses the retrospective midpoint idea of the ProveIt midpoint inverse forest~\cite{midpoint}, then adds weighted endpoint clocks and a shared resumable-job discipline. It maintains a nonlinear graph statistic rather than an inverse or a Gram product.
+
+\begin{definition}[Interface]
+A version is a symmetric integer matrix $A\in\Z^{n\times n}$ with $A_{ii}=0$. In the unweighted case $A_{ij}\in\{0,1\}$. Let
+\begin{equation}\label{eq:clique}
+ \cl(A)=\sum_{\substack{S\subseteq[n]\\|S|=4}}\ \prod_{\{i,j\}\subseteq S} A_{ij}.
+\end{equation}
+The structure supports the following operations on any retained version handle $v$:
+\begin{itemize}
+\item $\mathsf{Assign}(v,u,w,a)$: replace $A_{uw}=A_{wu}$ by $a$, returning a new version. The endpoints are distinct. An assignment of the existing value returns $v$ and creates no tree edge.
+\item $\mathsf{Count}(v)$: return $\cl(A)$, the number of four-cliques for binary adjacency.
+\item $\mathsf{Potential}(v,u,w)$: return the sum of the products of the five \emph{other} edges of every four-set containing $u,w$, whether or not $uw$ is currently present.
+\item $\mathsf{EdgeWeight}(v,u,w)$ and $\mathsf{Fork}(v)$: inspect adjacency and retain a handle, respectively. Forking is not a graph edit.
+\end{itemize}
+All versions may be reused arbitrarily often. No future assignments are known. We count accepted nontrivial assignments by $T$. A graph on a fixed universe with isolated vertices is allowed. Confluent merges and changing $n$ are not operations of the interface.
+\end{definition}
+
+\begin{theorem}[Main bound]\label{thm:main}
+Assume the two multiplication upper bounds over $\Q$
+\begin{equation}\label{eq:import}
+ \omega(1,1,1)\le9/4,\qquad \omega(2,1,1)\le25/8,
+\end{equation}
+as reported in the ProveIt catalog~\cite{rect,web379}. For every fixed $\epsilon>0$ and fixed polynomial bound on absolute edge weights, BranchClique has the following deterministic word-RAM bounds:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Operation or resource & Bound \\\midrule
+Initialization, arbitrary graph & $O_\epsilon(n^{25/8+\epsilon})$ \\
+Initialization, symbolic empty graph & $O(n)$ \\
+Assignment, including insert/delete & $O_\epsilon(n^{25/16+\epsilon})$ worst case \\
+Potential-edge query & $\wt(n^{25/16})$ worst case \\
+Total weighted four-clique count & $O(1)$ worst case \\
+Fork; adjacency lookup & $O(1)$; $O(\log(n+1))$ \\
+Retained and working space, arbitrary graph & $O(n^3+Tn^{23/16})$ words \\
+Retained and working space, empty root & $O(n+Tn^{23/16})$ words \\\bottomrule
+\end{tabular}
+\end{center}
+The same asymptotic bounds support the vector of all eleven induced four-vertex counts for binary graphs, with $O(1)$ census queries. A word holds $O(\log(n+T+2))$ bits, with a constant factor depending on the weight bound and the fixed multiplication algorithm.
+\end{theorem}
+
+The exponent $25/16=1.5625$ corresponds to $m^{25/32+\epsilon}$ for a dense graph with $m=\Theta(n^2)$ edges. The improvement against the standard quadratic-in-$n$ per-edge algorithm is a polynomial factor $n^{7/16-o(1)}$. The time is worst case per operation, not an average over a version tree. The dense initial table and the accumulated checkpoint space are material tradeoffs. The bound is not an $m$-parameter improvement on very sparse graphs.
+
+\paragraph{Organization.} Section~\ref{sec:identity} develops the exact correction formula. Section~\ref{sec:clocks} proves the weighted real-time checkpoint theorem, including space charges for unfinished jobs. Sections~\ref{sec:complexity} and~\ref{sec:word} derive the algorithm and its integer model. Section~\ref{sec:census} gives the induced census extension. The closing sections describe prior art and executable checks.
+
+\section{The common-neighbor quadratic expansion}\label{sec:identity}
+Fix distinct endpoints $u,v$ and define $s(A;u,v)_x=A_{ux}A_{vx}$. In particular $s_u=s_v=0$. The five-edge potential is
+\begin{equation}\label{eq:potential}
+ W_A(u,v)=\sum_{x<y} A_{ux}A_{vx}A_{uy}A_{vy}A_{xy}
+        =\tfrac12 s(A;u,v)^\top A s(A;u,v).
+\end{equation}
+Even if $A_{uv}=0$, $W_A(u,v)$ is well defined. Since neither the remaining edge factors nor the allowed $x,y$ depend on $A_{uv}$, changing that entry by $\delta$ changes $\cl(A)$ by exactly $\delta W_A(u,v)$. This identity uses symmetry and the zero diagonal; it is not a walk-count approximation.
+
+For an older checkpoint matrix $B$, let $s_0=s(B;u,v)$, $s=s(A;u,v)$, and $d=s-s_0$. For each possible anchor $a$ define a matrix and a vector
+\begin{align}
+ L_B^a[i,x]&=\sum_y B_{ay}B_{iy}B_{xy}
+             =(B\diag(B_{a,:})B)_{i,x},\label{eq:L}\\
+ H_B^a[i]&=\tfrac12\sum_x B_{ax}B_{ix}L_B^a[i,x]=W_B(a,i)\quad(i\ne a).
+ \label{eq:H}
+\end{align}
+For $i=a$, the expression $H_B^a[a]$ is simply its displayed algebraic formula and is never used as a potential query. For distinct anchors these tables provide the linearized quadratic form at $B$, without imposing any condition on the edge $ai$.
+
+\begin{lemma}[Two endpoint correction]\label{lem:correction}
+Suppose the path from $B$ to $A$ contains $\ell$ single-edge assignments, with signed increments $\delta_e$ and unordered endpoints $i_e,j_e$. If $L_B^u,H_B^u$ are available, then
+\begin{equation}\label{eq:expansion}
+\boxed{\begin{aligned}
+ W_A(u,v)={}& H_B^u[v]+\sum_{x\in\supp(d)} d_x L_B^u[v,x]\\
+ &+\sum_{x<y,\ x,y\in\supp(d)} d_xd_yB_{xy}\\
+ &+\sum_{e=1}^{\ell}\delta_e s_{i_e}s_{j_e}.
+\end{aligned}}
+\end{equation}
+The same formula with $u,v$ exchanged needs only $L_B^v,H_B^v$. If at most $r$ path assignments are incident to either endpoint, then $|\supp(d)|\le\min(n,r)$. With persistent adjacency lookup in $O(\log n)$ time, evaluation costs $\wt(1+\ell+\min(n,r)^2)$ time and $O(1+\ell)$ temporary words.
+\end{lemma}
+\begin{proof}
+Write $A=B+\Delta$, and expand $\frac12(s_0+d)^\top B(s_0+d)+\frac12s^\top\Delta s$. Symmetry combines the two cross terms into $d^\top B s_0$. Its coefficient at coordinate $x$ is exactly $L_B^u[v,x]$. Zero diagonal makes the purely quadratic term a sum over unordered pairs. Finally $\Delta=\sum_e\delta_e(E_{i_ej_e}+E_{j_ei_e})$, so the last term is the final sum in~\eqref{eq:expansion}; it uses the \emph{current} $s$ throughout. This remains true if an edge is changed many times, or changed back to its original value.
+
+A coordinate $x$ can enter the support only if an edit touches $ux$ or $vx$. Scan the path, collect these coordinates, sort and deduplicate them deterministically, and compare their current and checkpoint products. For each log entry the last sum uses four current adjacency lookups, plus bounded-size arithmetic. The linear term uses one table lookup per nonzero; the quadratic term takes one checkpoint adjacency lookup per unordered pair. Sorting and path scanning cost at most logarithmic overhead. There is no scan over all $n$ coordinates when the endpoint changes are sparse.
+\end{proof}
+
+This is the central separation: the potentially long log affects the last term only \emph{linearly}, while the quadratic penalty depends solely on edits incident to the two queried endpoints. A graph-wide checkpoint alone cannot exploit the distinction: a single hot vertex can have $\Theta(n)$ distinct dirty neighbors long before a global batch is full.
+
+\subsection{Checkpoint materialization}
+\begin{lemma}[Local and global tables]\label{lem:tables}
+Suppose square matrix multiplication takes $O_\epsilon(n^{\sigma+\epsilon})$ time, and $n^2\times n$ by $n\times n$ multiplication takes $O_\epsilon(n^{\rho+\epsilon})$ time over $\Q$. A checkpoint for one specified anchor costs $P_l=O_\epsilon(n^{\sigma+\epsilon})$ time and $O(n^2)$ words; a checkpoint for all anchors costs $P_g=O_\epsilon(n^{\rho+\epsilon})$ time and $O(n^3)$ words. These bounds include temporary space for a resumable depth-first multiplication implementation, as justified in Section~\ref{sec:word}.
+\end{lemma}
+\begin{proof}
+For anchor $a$, form $B\diag(B_{a,:})$ in $O(n^2)$ operations, then multiply by $B$ to obtain~\eqref{eq:L}. The vector in~\eqref{eq:H} costs another $O(n^2)$ operations. Alternatively, for all anchors at once form
+\[
+ U_{(a,i),y}=B_{ay}B_{iy},\qquad U\in\Q^{n^2\times n}.
+\]
+The single rectangular product $UB$ gives every $L_B^a[i,x]$. Forming $U$ and all $H$ costs $O(n^3)$ operations, dominated by the multiplication bound since $\rho\ge3$. The initial graph can be materialized from its persistent adjacency root in $O(n^2\log n)$ time; the log factor can be absorbed into $\epsilon$. At any checkpoint all tables are functions of the one immutable graph, so the materialization need not see subsequent updates.
+\end{proof}
+
+For the initial arbitrary graph, the same global table initializes the total:
+\begin{equation}\label{eq:init}
+ \cl(B)=\tfrac16\sum_{u<v}B_{uv}H_B^u[v].
+\end{equation}
+Every four-set contributes its six edge-weighted potentials, even for signed weights. For the symbolic empty root all tables and the total are zero; a distinguished sentinel answers table lookups without allocation.
+
+\section{A weighted real-time checkpoint theorem}\label{sec:clocks}
+We now solve the persistent replay issue. The underlying tree grows by adding a new leaf to any existing vertex; a tree edge has a fixed weight $0$ or $1$. Let $d_w(a,x)$ be the sum of weights on the unique ancestor path from $a$ to $x$. A \emph{clock} consists of a radius $h\ge1$, a set of marked vertices (root included), and checkpoint jobs, each attached to the immutable data of its marked vertex. A mark is either pending or ready. The root is ready. Additional externally supplied ready marks may be introduced at any time at existing vertices, independently of this clock. Marks never disappear; at a position with both types the ready mark takes precedence. A job has at most $P$ elementary steps and takes at most $S$ words of workspace including its eventual result. It may be paused between steps and resumed later. We assume the start operation creates only a constant-size descriptor (plus an optional address-range reservation); all initialization, computation, and output writes are scheduled steps.
+
+\begin{theorem}[Branch-safe weighted clock]\label{thm:clock}
+There is an online scheduler with the following properties, at all times after each completed insertion:
+\begin{enumerate}
+\item Every version has a nearest mark (pending or ready) at weighted distance at most $2h-1$ and a nearest ready mark at distance at most $3h-1$.
+\item Each positive-weight insertion runs at most one chunk of at most $\lceil P/h\rceil$ steps of one previously started job and starts at most one new job; zero-weight insertions need do neither.
+\item After $M$ positive-weight insertions there have been at most $\lfloor M/h\rfloor$ internally started jobs, whether or not they are completed. Their total reserved storage is $O(SM/h)$. Externally supplied marks are not charged to this clock.
+\end{enumerate}
+The scheduler uses only marked-ancestor search, a scan of the path to that ancestor, and bounded job advancement. This is independent of how many times a historical version is used as a parent.
+\end{theorem}
+\begin{proof}
+After a new leaf $x$ is attached, find its nearest mark $a$, giving ready marks priority at the same vertex. Let $d=d_w(a,x)$. Before the insertion the first distance invariant is true for the parent, and external marks can only reduce distances. Hence $d\le2h$. On a positive insertion, if $a$ is pending, advance its job by one chunk of $\lceil P/h\rceil$ steps, or until it terminates. Publish the result at $a$ if complete. If $a$ is now ready and $d=2h$, start a job at an ancestor $p$ on the path from $a$ to $x$ such that
+\begin{equation}\label{eq:midpoint}
+ d_w(a,p)=d_w(p,x)=h.
+\end{equation}
+Choose, for definiteness, the parent of the oldest of the last $h$ positive edges on that path. Mark $p$ pending. It is strictly below $a$ and not already a mark of this clock, as $a$ was nearest. Charge this job to the last $h$ positive edges (strictly below $p$). If $a$ was pending and has not completed, do not start a new job. A zero-weight insertion cannot increase the weighted distance past the old bound.
+
+\emph{Why a pending mark cannot be too far away.} At the moment a job is started at $p$, every existing vertex whose nearest mark becomes $p$ is at weighted distance at most $h$ below $p$. Indeed, its former nearest mark must have been $a$: there were no marks between $a$ and $p$, and a closer mark below $p$ would prevent $p$ from becoming nearest. Prior to the current insertion the old distance was at most $2h-1$, and for the triggering leaf it is exactly $2h$. Subtract $h$ in both cases.
+
+Now consider any subsequently inserted leaf whose nearest mark is still pending $p$. Every positive edge on its path below $p$ that was added since $p$ started has advanced the job of $p$: when that edge was inserted no closer mark on that path could yet exist (marks persist), and the job could not already have been ready unless it is ready now. If the new distance reaches $2h$, there have been at least $h$ such positive insertions. The job must finish on or before the last of them. Thus, whenever the job is still pending after the current advancement, the distance to it is at most $2h-1$.
+
+If the nearest mark is ready and the distance reaches $2h$, the algorithm starts a midpoint job and reduces the nearest-mark distance of the new leaf to $h$. All previously existing vertices either retain their earlier nearest mark or gain a closer one. Completion of a job changes its status but does not remove a mark; even if an external mark supersedes a local pending mark at the same position or deeper, no distance increases. This proves the first invariant by induction.
+
+For the ready-distance invariant, if the nearest mark is pending $p$, its creation-time ancestor $a$ was ready and was at weighted distance $h$. It is still ready. Hence the nearest ready distance is at most $h+(2h-1)$. If the nearest mark is ready, the first bound is stronger. External marks only help. Only one chunk is used on each positive insertion, even if its completion triggers a new job (that new job starts with zero steps executed).
+
+\emph{Disjoint charges.} Suppose the $h$ charged edges of an earlier job at $p$ intersect the charged edges of a later job at $p'$. The shared edge lies on both triggering paths below $p$. Thus $p$ is an ancestor of the later triggering leaf, and its later nearest mark $a'$ before creation must be $p$ or a descendant of $p$. The later marker $p'$ has weighted distance $h$ from $a'$. Every edge charged to it ends at a vertex of weighted distance strictly greater than $h$ below $p$, whereas every edge charged to $p$ ends at distance at most $h$. Contradiction. This proof treats pending marks as marks and does not require any job to finish, including jobs skipped because of a new external mark. Therefore all charged sets are disjoint, giving the count and space bound.
+\end{proof}
+
+\paragraph{A useful distinction.} Starting a new full checkpoint on every leaf near a threshold gives neither worst-case time nor safe branching space. Here jobs are started at retrospective midpoints, so their creation is already charged to distinct old edges. Execution is shared by all later descendants for which the marker is nearest. A pending job may be abandoned in one branch and resumed in another; it is never required to finish solely for accounting purposes. We reserve its bounded workspace until completion or until the entire index is destroyed. This is what permits both the worst-case time and the retained-space guarantee.
+
+\section{The BranchClique construction}\label{sec:complexity}
+Maintain the following objects in an append-only arena.
+\begin{enumerate}
+\item Each immutable logical version stores its parent pointer, its edit $(i,j,\delta)$, a path-copied adjacency root, and the scalar $\cl(A)$. A balanced binary tree on the fixed universe of unordered pairs is enough for adjacency: lookup and update use $O(\log(n+1))$ time and one update allocates $O(\log(n+1))$ words.
+\item One \emph{global} clock of radius $b$ has weight one on every accepted version-tree edge. Its checkpoint jobs produce the full tables of Lemma~\ref{lem:tables}.
+\item For each graph vertex $u$, one \emph{local} clock of radius $k$ assigns weight one to precisely the version-tree edges whose graph edit touches $u$. Its jobs build just the anchor-$u$ table. Every \emph{ready} global mark is an externally supplied ready mark of every local clock. Pending global marks are not usable for a local clock.
+\end{enumerate}
+No per-version array of $n$ mark flags is needed. A version has one global mark slot and a possibly empty balanced map from anchors to local job descriptors. Inserting or looking up a local mark costs $O(\log(n+1))$ time. Global readiness is observed from the same slot by all local clocks, with no $n$-way broadcast. Logical versions never change; only auxiliary mark descriptors can be added or advance monotonically. We give sequential semantics and do not claim a lock-free implementation.
+
+\paragraph{Potential query.} For endpoints $u,v$, climb parent pointers from the query version until encountering a ready global mark, a ready local $u$ mark, or a ready local $v$ mark; take the first such position $c$. At most $3b-1$ edges are traversed by Theorem~\ref{thm:clock}. The closest ready mark in the local $u$ clock is an ancestor of $c$ (or $c$ itself), because the search includes every ready mark of that clock. Therefore at most $3k-1$ edits since $c$ touch $u$, and the same bound holds for $v$. If the selected checkpoint is local, use its anchor as the first endpoint in~\eqref{eq:expansion}. The total path length is $O(b)$ and the number of dirty coordinates is $O(\min(n,k))$. Lemma~\ref{lem:correction} answers in
+\begin{equation}\label{eq:q}
+ Q(b,k)=\wt\bigl(1+b+\min(n,k)^2\bigr)
+\end{equation}
+worst-case time. The query does not advance any job, so arbitrary historical reads do not affect the scheduling analysis. The scalar count and fork require only one handle lookup.
+
+\paragraph{Assignment.} Read the old edge weight from the parent's immutable adjacency. If unchanged, return the old handle. Otherwise query the potential at the parent and set the child's scalar to the parent scalar plus $\delta W_A(u,v)$. Allocate the path-copied adjacency and new version record. Advance the global clock on the new leaf, publishing a global table if a job finishes. Then advance the two local clocks $u,v$ (these are the only positive-weight clocks on this edge). A completed global job is visible to both of them. All other clocks had a zero-weight insertion, and the appearance of a global ready mark cannot hurt their invariants. A local clock can find its nearest mark by a climb of at most $3b-1$ edges, plus one for the newly inserted leaf, since it may always stop at the latest ready global mark. The weighted distance and midpoint are determined by filtering this bounded path for incident edits. Thus only three searches and at most three chunks are used on any update.
+
+\begin{theorem}[Parameterized bounds]\label{thm:parameter}
+For integer radii $b,k\ge1$, let $P_g,P_l$ be the global and local materialization times (including bookkeeping). BranchClique has worst-case assignment time
+\begin{equation}\label{eq:upd}
+ O\bigl(Q(b,k)+\lceil P_g/b\rceil+\lceil P_l/k\rceil\bigr),
+\end{equation}
+worst-case potential-query time $Q(b,k)$, and constant-time count and fork. After $T$ accepted assignments, its space including pending jobs and working memory is
+\begin{equation}\label{eq:space}
+ O\left(S_0+n+T\log(n+1)+\left\lfloor\frac{T}{b}\right\rfloor n^3+
+ \left\lfloor\frac{2T}{k}\right\rfloor n^2\right),
+\end{equation}
+where $S_0=O(n^3)$ for an arbitrary root and $S_0=O(1)$ for the symbolic empty root. An arbitrary initial graph needs $P_g$ preprocessing; the empty root needs no multiplication.
+\end{theorem}
+\begin{proof}
+The query and assignment identities prove exactness by induction on the version tree. The clock theorem bounds one global chunk by $\lceil P_g/b\rceil$ and the two local chunks by $2\lceil P_l/k\rceil$ (absorbed in the big-O). All bounded path searches, deterministic dirty-coordinate sorting and the adjacency update fit within~\eqref{eq:q}. Mark start uses a constant-size descriptor and logarithmic map insertion, not a synchronous dense allocation. This gives~\eqref{eq:upd} for every update, including the update that starts or finishes a checkpoint.
+
+There are at most $T/b$ global jobs. Let $M_u$ denote the number of accepted tree edges editing a graph edge incident to $u$; $\sum_u M_u=2T$. Applying the clock theorem independently to each anchor gives at most $\sum_u\lfloor M_u/k\rfloor\le\lfloor2T/k\rfloor$ local jobs. Each reserves at most $O(n^3)$ or $O(n^2)$ words respectively. The logical graph roots and version metadata need $O(S_0+T\log(n+1))$ words. The query and marker-search scratch space can be capped by the actual path length, at most $T$, and the dirty list is no longer than twice that length. This proves~\eqref{eq:space}, including unfinished jobs, without assuming a linear version history or garbage collection.
+\end{proof}
+
+\subsection{Exponent calculation and density comparison}
+Write $P_g=O_\epsilon(n^{\rho+\epsilon})$, $P_l=O_\epsilon(n^{\sigma+\epsilon})$. Assume $2\le\sigma\le3$ and $3\le\rho\le4$. Taking
+\begin{equation}\label{eq:balance}
+ \tau=\max\{\rho/2,2\sigma/3\},\quad b=\lceil n^\tau\rceil,
+ \quad k=\lceil n^{\tau/2}\rceil
+\end{equation}
+ gives $b,k^2=O(n^\tau)$, $P_g/b=O_\epsilon(n^{\rho-\tau+\epsilon})$ and $P_l/k=O_\epsilon(n^{\sigma-\tau/2+\epsilon})$, each at most $O_\epsilon(n^{\tau+\epsilon})$. The space exponent per update is $\max(3-\tau,2-\tau/2)=3-\tau$ (since $\tau\le2$). This is the minimum balanced exponent of the displayed two-clock time bound when $1\le k\le n$: the pairs $b,P_g/b$ and $k^2,P_l/k$ enforce $\rho/2$ and $2\sigma/3$. This is an optimization of our upper bound, not a data-structure lower bound.
+
+The local ProveIt result~\cite{rect} states that for $x\ge y\ge z>0$ the rectangular exponent over every field is
+\[
+ \omega(x,y,z)=x+y+\frac{\max\{0,(x+y)z-xy\}^2}{4xyz}.
+\]
+At $(1,1,1)$ this gives $9/4$; at $(2,1,1)$ it gives $3+1/8=25/8$. The exact equality is not required, only its upper bound. Thus the choices $b=\lceil n^{25/16}\rceil$, $k=\lceil n^{25/32}\rceil$ give
+\[
+ \rho-\tau=25/16,\qquad \sigma-\tau/2=47/32<25/16,
+ \qquad 3-\tau=23/16.
+\]
+They establish the main theorem's clique bounds, pending the exact-integer model conversion below. We separate the more strongly assumed rectangular law from the square upper bound in the web catalog (family 379.6~\cite{web379}).
+
+\begin{table}[ht]
+\centering\small
+\caption{Balanced worst-case exponents in the vertex parameter. All multiplication-dependent bounds allow arbitrary fixed $+\epsilon$ slack; space per update excludes the initial root.}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Multiplication backend & $\rho$ & Time exponent $\tau$ & Space exponent $3-\tau$ \\\midrule
+Classical & $4$ & $2$ & $1$ \\
+Strassen (square blocks) & $1+\log_2 7$ & $1.90368$ & $1.09632$ \\
+Catalog square $9/4$ (blocks) & $13/4$ & $13/8$ & $11/8$ \\
+Catalog rectangular law & $25/8$ & $25/16$ & $23/16$ \\\bottomrule
+\end{tabular}
+\end{table}
+
+The first three rows use $n$ square block products to obtain all anchor tables, with $\rho=1+\sigma$. In particular the construction is subquadratic without any of the recent imported claims: classical Strassen multiplication over integers~\cite{strassen} gives the stated $1.90368\ldots$ time exponent. If the root is empty, this does not hide a dense initialization cost. The parameter choices trade space for faster updates: raising $b$ lowers global-job space while increasing the worst-case log scan.
+
+\section{Exact integer arithmetic and resumable kernels}\label{sec:word}
+The graph statistic is integer-valued. It would not be sufficient to invoke an arithmetic exponent over $\mathbb C$ and silently charge floating-point operations as exact word operations. Here we use the upper bounds over the fixed field $\Q$, and explain the uniform exact implementation. This also supplies the promised workspace and step scheduling.
+
+\begin{lemma}[Fixed rational bilinear recursion]\label{lem:word}
+If square (respectively $n^2\times n$ by $n\times n$) multiplication over $\Q$ has arithmetic exponent at most $\theta$, then, for every fixed $\epsilon>0$, integer matrices of the corresponding shape with entries of absolute value $n^{O(1)}$ can be multiplied exactly by a fixed program in $O_\epsilon(n^{\theta+\epsilon})$ word operations. The program can be paused after elementary word operations and uses $O(n^2)$ (respectively $O(n^3)$) words, including input and output.
+\end{lemma}
+\begin{proof}
+Use the standard conversion of an arithmetic matrix multiplication algorithm into a bilinear rank decomposition at a fixed size (extract the bidegree $(1,1)$ part of the output, with constant-factor overhead; for a circuit using divisions over the infinite field $\Q$, expand at a rational point avoiding its denominators). For a sufficiently large \emph{fixed} integer $s$, choose a rational bilinear identity for multiplying the base-size matrices of shape $(s,s,s)$ or $(s^2,s,s)$ with rank $r\le s^{\theta+\epsilon/3}$. The constant factor in bilinearization can be absorbed by enlarging $s$. The identity consists of three arrays of rational linear coefficients. They are fixed constants in the program; equivalently, one may enumerate rational identities and check their finite tensor equations once for each fixed accuracy in the exponent. No coefficient search depends on the input size $n$.
+
+Pad $n$ to the next power $s^L$ and apply the identity recursively to block matrices. Choose a fixed common denominator separately for the three coefficient arrays and clear them to integers. At each recursive call, form integer linear combinations for the two factors, recursively compute their exact integer products, then accumulate output linear combinations and divide by the product of the three denominators. The division is exact entrywise because the original rational identity equals the true product. The fixed linear forms and accumulations increase absolute values by at most a fixed multiplicative constant per recursion level, apart from the ordinary inner-dimension factor in a product. With $L=O(\log n)$ and polynomially bounded initial entries, all intermediate integers have $O(\log n)$ bits; this includes signed values and exact divisibility. For example input linear forms down a recursion path grow at most as $C^L n^c$, and their actual product entries at a subproblem have magnitude at most $s^L(C^L n^c)^2$. Each output accumulator at that subproblem sums only a fixed number of fixed-coefficient products. Thus a constant number of machine words suffices, or polylogarithmic overhead with a smaller instruction set.
+
+At each level the work is $O(r^L)$ up to an $O(L)$ factor for linear operations: each block's largest array has size $s^{2L}$ or $s^{3L}$, and $r$ is at least the relevant flattening dimension $s^2$ or $s^3$. Depth-first evaluation stores the parent accumulators and only the current child's arrays, with geometrically decreasing array sizes. The total peak workspace is therefore $O(n^2)$ or $O(n^3)$. A recursion stack and loop counters explicitly describe a resumable RAM program. With $\epsilon$ slack, its step count including input/output materialization and polylogarithmic arithmetic overhead is bounded as claimed.
+\end{proof}
+
+All remaining table construction, queries and update identities use integers of polynomial size in $n$, as $\ell=O(b)$ is polynomial in $n$ and the input weights are polynomially bounded. The clique total is at most $\chooseb n4(n^c)^6$ in absolute value. Version handles and arena addresses fit $O(\log(n+T+2))$ bits. Reserve job address ranges by bump-pointer arithmetic on an abstract RAM; their cells need not be zeroed when reserved and are initialized by the scheduled computation before use. Counting the entire reserved ranges in~\eqref{eq:space} avoids understating space. The reference implementation uses ordinary language-managed allocation, not this low-level word-RAM implementation; it verifies scheduling and arithmetic with a simple resumable classical backend. Lemma~\ref{lem:word} and the clock theorem complete the exact worst-case claim under~\eqref{eq:import}.
+
+\section{The complete four-vertex induced census}\label{sec:census}
+For a simple unweighted graph, define $d_u$ as its degree, $t_u$ as the number of triangles containing $u$, $t=\sum_u t_u/3$, $m$ as its number of edges, and $c_{uv}=\sum_x A_{ux}A_{vx}$ for $u\ne v$. A non-induced count here means the number of distinct spanning edge subsets of the specified isomorphism type on four distinct vertices, with any additional host edges ignored. Isolated vertices in a pattern are allowed. Denote these eleven counts by $N_H$.
+
+\begin{table}[ht]
+\centering\small
+\caption{All eleven non-induced spanning four-vertex pattern counts. The symbol $K_4$ always denotes a clique; $C_4$ denotes a cycle.}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Pattern $H$ & Formula for $N_H$ \\\midrule
+Empty & $\chooseb n4$ \\
+One edge & $m\chooseb{n-2}{2}$ \\
+Two disjoint edges & $\chooseb m2-\sum_u\chooseb{d_u}2$ \\
+Two-edge wedge + isolated vertex & $(n-3)\sum_u\chooseb{d_u}2$ \\
+Three-edge star & $\sum_u\chooseb{d_u}3$ \\
+Three-edge path & $\sum_{uv\in E}(d_u-1)(d_v-1)-3t$ \\
+Triangle + isolated vertex & $(n-3)t$ \\
+Four-cycle & $\frac12\sum_{u<v}\chooseb{c_{uv}}2$ \\
+Paw (triangle with pendant edge) & $\sum_u t_u(d_u-2)$ \\
+Diamond ($K_4$ minus one edge) & $\sum_{uv\in E}\chooseb{c_{uv}}2$ \\
+Four-clique & $\cl(A)$ \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lemma}[Auxiliary dynamic statistics]\label{lem:census}
+All counts in the table except the four-clique can be maintained in $O(n\log(n+1))$ worst-case update time and $O(n\log(n+1))$ additional words per accepted version, using $O(n^2)$ root space and square-multiplication preprocessing (or a symbolic empty root). They are read in constant time from stored scalar aggregates.
+\end{lemma}
+\begin{proof}
+The elementary identities are as follows. The matching formula subtracts pairs of edges sharing a vertex from all edge pairs; a wedge and a triangle have $n-3$ ways to select a fourth vertex. A star is determined by its center and its three chosen neighbors. For the path, use its central edge $uv$, select another neighbor of $u$ and another neighbor of $v$, excluding $v$ and $u$ respectively. The selections coincide exactly for common neighbors; the unwanted sum is $3t$. A cycle is represented by either opposite vertex pair and two distinct common neighbors, so divide by two. A paw has a unique triangle in its chosen edge subset, and a pendant edge from one of its vertices to a vertex outside the triangle; this gives the indicated sum over $t_u(d_u-2)$. A diamond has a unique degree-three central edge and two distinct common neighbors. These formulas count edge subsets rather than induced embeddings and remain valid in the presence of extra host edges.
+
+Use path-copied arrays for $d_u,t_u$ and $c_{uv}$, and store the displayed sums as scalars. In a binary toggle of $uv$ by $\delta\in\{-1,1\}$, only $d_u,d_v$ change. Each current common neighbor $x$ creates or destroys exactly one triangle, changing $t_u,t_v,t_x$ by $\delta$ per such triangle. The common neighbors of $u,v$ themselves do not change. For $x\notin\{u,v\}$,
+\[
+ c'_{ux}=c_{ux}+\delta A_{vx},\qquad c'_{vx}=c_{vx}+\delta A_{ux},
+\]
+with other off-diagonal entries unchanged. Enumerating these $O(n)$ affected pairs updates the common-neighbor table and the triangle counts using $O(n\log(n+1))$ time/space. The path, cycle, and diamond sums change only on pairs incident to $u$ or $v$; subtract their old contributions and add their new ones. Vertex sums can simply be recomputed by scanning $n$ vertices (degrees, triangle counts and scalar products), and $m$ changes by $\delta$. At the root, compute $A^2$ by the square multiplication backend, extract common-neighbor counts and use $t_u=\frac12\sum_v A_{uv}c_{uv}$; all aggregate formulas then take $O(n^2)$ time. The symbolic zero state needs only zero aggregates and empty persistent arrays. This establishes the additional bounds.
+\end{proof}
+
+\begin{corollary}[Induced census]\label{cor:induced}
+The vector of counts $I_H$ of induced four-vertex subgraphs of each of the eleven isomorphism types can be maintained under arbitrary branching with the bounds of Theorem~\ref{thm:main}.
+\end{corollary}
+\begin{proof}
+Order the eleven types by increasing edge count. For fixed representatives of $H,J$, let $M_{HJ}$ be the number of spanning edge subsets of a representative of type $J$ that have type $H$. This is a fixed $11\times11$ integer matrix, computable by checking the $64$ possible edge masks and the $24$ permutations of four vertices. On each four-set, the host induced type $J$ contributes $M_{HJ}$ to $N_H$. Thus $N=MI$. The matrix is upper triangular in the chosen order with diagonal entries one: a same-size spanning subset must be the whole edge set. Back substitution gives all eleven exact induced counts in constant time. The additional costs in Lemma~\ref{lem:census} are dominated by those of BranchClique at the claimed radii. No graph-pattern testing beyond the maintained clique count is needed.
+\end{proof}
+
+\section{Prior art, scope, and comparison}
+The cited 2022 work~\cite{HHH} maintains connected four-vertex non-induced patterns except the clique with $O(m^{2/3})$ amortized update time, and cites the $O(m)$ clique update bound and a conditional combinatorial barrier for the clique and induced patterns. The 2025 four-cycle paper~\cite{AS} obtains improvements using matrix multiplication for cycles and explicitly distinguishes the still-relevant combinatorial clique barrier. Parallel batch-dynamic clique counting~\cite{DLSY} gives algebraic and sparse/arboricity-sensitive algorithms under a different batch/parallel interface. The single-edge specialization of the algebraic work bound stated there does not improve the $O(m)$ dense four-clique baseline at the catalogued square exponent; their sparse results and large-batch parallel depth guarantees are not replaced by this paper. The recent empirical study~\cite{HHHS} reports optimizations of heavy/light approaches. A finite literature screen is not a proof that no better algebraic dynamic bound exists. We claim the displayed improvement relative to the identified bounds and the new persistence design, not publication priority or an optimal exponent.
+
+The direct persistent baseline is particularly simple: enumerate all possible pairs of extra vertices to compute the potential in $O(n^2\log n)$ time, path-copy adjacency and store the updated count. It has small space $O(n^2+T\log n)$ and constant-time counts. BranchClique is faster for dense graphs at the price of more storage. Unlike the combinatorial algorithms covered by the conjectural lower bound in~\cite{HHH}, BranchClique uses matrix multiplication and does not contradict that barrier.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}
+\toprule
+Design & Dense update & Total-count query & Persistence / storage \\\midrule
+Direct pair scan & $\wt(n^2)$ worst case & $O(1)$ & Full; $O(n^2+T\log n)$ \\
+Published $O(m)$ clique baseline & $O(n^2)$ (dense) & $O(1)$ & Ephemeral; different models \\
+BranchClique, Strassen & $O_\epsilon(n^{1.90368\ldots+\epsilon})$ worst case & $O(1)$ & Full; larger checkpoint space \\
+BranchClique, assumed rectangular law & $O_\epsilon(n^{25/16+\epsilon})$ worst case & $O(1)$ & Full; $O(n^3+Tn^{23/16})$ \\\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Relationship to the source catalog.} We inspected the main ProveIt CS index~\cite{catalog}, the web catalog and its theoretical CS families~\cite{web379,web107,anthropic}, and the design index~\cite{design}. The precise rectangular formula used here is stated in the local \textit{Exact Closed-Form Exponents} package~\cite{rect}; the square upper bound is also catalogued in family 379.6. We treat the supplied claims as assumptions, per the research brief. We do not claim to have independently proved these multiplication results or to have checked their Lean coverage. The thin-product oracle AF-F14 was considered but is not needed for this construction. The midpoint scheduling concept is attributed to the existing inverse design~\cite{midpoint}; the new ingredients are the five-edge expansion, the two kinds of weighted clocks and the real-time pending-mark argument, and the application to weighted clique counting and the induced census. Durable7's immutable sharing and replay audits inform the interface and the accounting, but no change to its code is made.
+
+\paragraph{Limitations and next steps.} The universe size is fixed, all versions are retained, and the construction is sequential. The worst-case result assumes a bounded-step resumable multiplication backend, justified existentially by fixed rational bilinear recursion. There is no claim about practical constants, cache behavior, concurrency, cryptographic authentication, garbage collection, or dynamic resizing. The implementation does not realize the imported fast kernels. Improving the cubic root table, the per-version space, or developing density-adaptive bounds for sparse histories would be valuable; no such improvements are asserted here. The complete proof is mathematical, not formalized in Lean.
+
+\section{Executable verification and reproducibility}
+The accompanying Python code uses exact integers and path-copied adjacency, an explicit version-tree arena, pending/ready jobs, and a generator-based classical table construction. It implements precisely the query expansion and job scheduling, with audit-only charge ledgers and invariant checks. It does not implement the asymptotic fast-multiplication kernels; the results below are correctness regressions, not performance benchmarks.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}\toprule
+Differential verification & Executed count \\\midrule
+Clique/weighted-history scenarios & 12 \\
+Accepted assignments across these scenarios & 2,248 \\
+Exhaustive per-version potential-pair checks & 29,299 \\
+Global / local jobs created & 203 / 931 \\
+Global / local jobs still pending at scenario ends & 28 / 196 \\
+Induced and non-induced census profiles compared & 1,505 \\
+Labeled five-vertex graphs, each exhaustive run & 1,024 \\\bottomrule
+\end{tabular}
+\end{center}
+
+Tests include stars, long chains, combs, random historical forks, repeated siblings at a marking threshold, signed edge assignments, complete and empty roots, and unit radii. All historical totals and all vertex pairs in the small cases are checked against direct enumeration; the five-vertex Gray-code run visits every labeled graph. Audits check the weighted nearest-mark and ready-mark bounds, disjoint positive-edge charges, job deadlines and at most three chunks per update. The census code compares its formulas and the triangular inversion against direct enumeration of all spanning submasks of every four-set. The included JSON logs record the full results. Run:
+\begin{verbatim}
+python3 verify.py
+python3 verify_census.py
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+\end{verbatim}
+
+\begin{thebibliography}{99}\small
+\bibitem{HHH} K. Hanauer, M. Henzinger, Q. C. Hua. Fully Dynamic Four-Vertex Subgraph Counting. SAND 2022, LIPIcs 221, article 18. \href{https://doi.org/10.4230/LIPIcs.SAND.2022.18}{DOI: 10.4230/LIPIcs.SAND.2022.18}.
+\bibitem{AS} S. Assadi, V. Shah. An Improved Fully Dynamic Algorithm for Counting 4-Cycles in General Graphs Using Fast Matrix Multiplication. PACMMOD 3(2), 2025. \href{https://doi.org/10.1145/3725228}{DOI: 10.1145/3725228}.
+\bibitem{DLSY} L. Dhulipala, Q. C. Liu, J. Shun, S. Yu. Parallel Batch-Dynamic $k$-Clique Counting. APOCS 2021, pp. 129--143. \href{https://arxiv.org/abs/2003.13585}{arXiv:2003.13585}.
+\bibitem{HHHS} K. Hanauer, S. Heck, M. Henzinger, L. Sidl. Fully Dynamic Triangle and 4-Vertex Subgraph Counting: From Theory to Practice and Back Again. 21 October 2026. \href{https://arxiv.org/abs/2610.29776}{arXiv:2610.29776}.
+\bibitem{strassen} V. Strassen. Gaussian elimination is not optimal. Numerische Mathematik 13 (1969), 354--356.
+\bibitem{catalog} ProveIt. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem catalog}, read December 3, 2026; including its \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web subdirectory}.
+\bibitem{rect} ProveIt. Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $\omega=9/4$. Imported theorem A04, equation (1). \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents/exact_rectangular_matrix_exponents.tex}{LaTeX source}. Blob SHA \texttt{6096ecba029f3947a73e111daf87ddf713a3b4f8}.
+\bibitem{web379} ProveIt web catalog, OpenAI family 379, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{379.6: The matrix multiplication exponent is nine fourths}. Blob SHA \texttt{03bd503e376165221cec01f6d41f6672a0232268}.
+\bibitem{web107} ProveIt web catalog, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent}{OpenAI family 107: Matrix multiplication with exponent at most 9/4}. Its first manuscript is over $\mathbb C$; it is not alone used for the word-RAM claim.
+\bibitem{anthropic} ProveIt web catalog, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Anthropic fine-grained algorithms}, particularly AF-F14 (reviewed, not invoked).
+\bibitem{design} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}{Data structure designs}, index read December 3, 2026.
+\bibitem{midpoint} ProveIt. Midpoint Inverse Forests: Fully Persistent Dynamic Matrix Inversion with Subquadratic Cost. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/midpoint_inverse_forests/paper.tex}{LaTeX source}; midpoint covering and disjoint charges lemma. Blob SHA \texttt{e1e825222d861063230a376663f77689b01bbf8e}.
+\bibitem{durable} Durable7. \href{https://github.com/VladimirReshetnikov/Durable7}{Persistent collections and authenticated collections}, README, read December 3, 2026. Blob SHA \texttt{a8e25464f331843ffff78c4a2b03df86ef592d43}.
+\end{thebibliography}
+\end{document}

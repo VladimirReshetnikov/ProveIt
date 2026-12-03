@@ -1,0 +1,309 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\scshape ForkJoin}\rhead{\small Research note}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\MM}{\operatorname{MM}}
+\newcommand{\Hist}{\operatorname{hist}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\title{\textbf{ForkJoin: a fully persistent range-join index}\\[5pt]\large Online Euler event tapes, fast history import, and rectangular query tradeoffs}
+\author{Research note prepared for the ProveIt collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We design a versioned index for exact weighted equality and dominance joins between two independently chosen positional ranges of any two historical versions of an array. Unlike aligned-coordinate inner products, a join counts all matching pairs of positions. Point assignments may fork from any earlier version. A signed Euler-event tape compiles each query operand into logarithmically many intervals of a single incrementally editable sequence. A block Gram matrix, maintained on two independent balanced block axes, then answers joins without reconstructing any version. With a history-size budget $N$ and a block exponent $\beta$, single-edit time is $\softO(N^\beta)$ amortized, query time is $\softO(N^{1-\beta})$ worst case, and retained space is $\softO(N+N^{2\beta})$. These bounds are unconditional. The rectangular multiplication theorem catalogued in ProveIt gives a faster bulk-import operation: at the balanced setting $\beta=1/2$, it processes an entire branching history in $O_\epsilon(N^{(13-\sqrt7)/8+\epsilon})$ time rather than $\softO(N^{3/2})$ by ordinary block updates. A square-kernel variant takes $O_\epsilon(N^{21/16+\epsilon})$ time with near-linear peak space. We also derive a closed-form static workload exponent that strictly improves the published square-block formula of Duraj, Kleiner, Polak and Vassilevska Williams for every fixed query-count exponent in $(0,2)\setminus\{1\}$, even granting that baseline the new square exponent $9/4$. The contribution is the online persistent compiler and its combination with a fast construction and batch API, not a claim of inventing the underlying static block method. Exact reference code validates the algebra and branching semantics.
+\end{abstract}
+
+\section{Problem and principal results}
+A database join is normally defined on two collections of rows; an array range join is the same operation restricted to two positional windows. A versioned collection needs to compare ranges at different times or on different branches, without flattening those versions. Examples include comparing frequency distributions of historical logs, matching transaction keys in two snapshots, checking rank disagreement of ordinal attributes, and counting pairs of objects with a specified ordering.
+
+Fix a nonempty array of length $n$. Each cell contains a key $x$ and an integer weight $w$ of polynomial magnitude. Zero weight means absent. The key universe is an ordered, polynomially bounded integer universe when dominance is enabled. Write $x_{v,i},w_{v,i}$ for the cell at position $i$ in version $v$. We use half-open ranges. A version is obtained by assigning one cell in any existing version, with the new version a child of the chosen parent. A batch of $k$ assignments may reference earlier versions created in that batch. All created versions remain addressable. Independent arrays of fixed lengths can be concatenated into one array; edits need not copy other arrays, and independent histories can be replayed with disjoint positions or held under a common root. The primitive is arbitrary ranges in arbitrary versions of one forest of edits; no requirement of synchronous version times or aligned positions is imposed.
+
+\begin{definition}[Range joins]
+For a version $v$ and a positional interval $I$, let
+\[
+H_{v,I}(a)=\sum_{i\in I}w_{v,i}\ind\{x_{v,i}=a\}.
+\]
+The two basic operations, for arbitrary retained versions $v,u$ and ranges $I,J$, are
+\begin{align}
+E(v,I;u,J)&=\ip{H_{v,I}}{H_{u,J}},\
+D(v,I;u,J)&=\sum_{i\in I,j\in J}w_{v,i}w_{u,j}\ind\{x_{v,i}>x_{u,j}\}.
+\end{align}
+The pairs are ordered Cartesian-product pairs; overlapping ranges and self-pairs are allowed. In particular $E$ is not multiset intersection size $\sum_a\min(H_{v,I}(a),H_{u,J}(a))$ and is not an aligned Hamming-distance query.
+\end{definition}
+
+We measure size by a known budget $N\ge 2+n+U$, where $U$ is the number of assignments (including no-ops). All identifiers, keys and integer weights are bounded by $N^C$ for a fixed $C$ (signed values can be biased to nonnegative ordered keys). Use a deterministic word RAM with sufficiently large $\Theta(\log N)$-bit words; $\softO$ hides powers of $\log(N+2)$. Each new version has a stable integer handle. The index itself may be updated in place, but it cannot change the logical value of any existing version or its query results. No confluent merge of two versions is assumed. Queries are adaptive and can be interleaved with updates; a batch is a single operation, and all its intermediate version handles are queryable after completion.
+
+\begin{theorem}[Online persistence; unconditional]\label{thm:online}
+For fixed $0<\beta<1$ there is a deterministic fully persistent range-join index with the following bounds, using at most $N$ as budget:
+\begin{center}
+\begin{tabular}{@{}ll@{}}\toprule
+Operation & Cost \\\midrule
+Point read in any version & $O(\log(n+1))$ worst case\\
+Assign at any retained version & $\softO(N^\beta)$ amortized\\
+Equality or strict dominance range join & $\softO(N^{1-\beta})$ worst case\\
+Retained index, including all versions & $\softO(N+N^{2\beta})$ words\\\bottomrule\end{tabular}
+\end{center}
+Ordinary construction costs $\softO(N^{1+\beta})$ for an input history within budget. The query cost is independent of version depth, distance between the versions, and the number of distinct keys. If all cell weights are nonnegative integers, selection of the $k$-th matching pair, in lexicographic positional order and with multiplicity, has the same soft worst-case bound.
+\end{theorem}
+
+\begin{theorem}[Fast import and bulk edits; conditional]\label{thm:build}
+Assume the exact rectangular matrix multiplication exponent from the ProveIt catalog \cite{rect,web379}. Define, for $b,h\ge0$ with $b>0$,
+\[
+R(b,h)=\begin{cases}
+2b,&0\le h\le b/2,\\
+b+h+b^2/(4h),&h\ge b/2.
+\end{cases}
+\]
+For any fixed $0\le\tau\le1$, ForkJoin can be constructed from an entire arbitrary branching history, without knowing any queries, in
+\begin{equation}\label{eq:p}
+ O_\epsilon(N^{P(\beta,\tau)+\epsilon}),\qquad
+ P(\beta,\tau)=\max\{1+\tau, R(\beta,1-\tau),2\beta\}.
+\end{equation}
+It supports all subsequent operations in Theorem~\ref{thm:online}. For every $\delta>0$, peak construction space is $O_\delta(N^{\max\{1,2\beta,\beta+1-\tau\}+\delta})$ words; the extra dense input is discarded after construction. A bulk operation of $k$ assignments costs the lesser of sequential application (amortized $\softO(kN^\beta)$) and one rebuild $O_\epsilon(N^{P+\epsilon})$, in the amortized sense stated in Section~\ref{sec:batch}.
+
+At $\beta=1/2$, choosing $\tau=(5-\sqrt7)/8$ yields time exponent
+\[
+\boxed{p_*=(13-\sqrt7)/8=1.294281\ldots.}
+\]
+A bulk of $\Theta(N)$ assignments therefore costs $O_\epsilon(N^{p_*-1+\epsilon})$ amortized per assignment, with $\softO(\sqrt N)$ worst-case queries afterwards. Peak space is $O_\delta(N^{(7+\sqrt7)/8+\delta})$ for each $\delta>0$ and retained space is $\softO(N)$. Using only the catalogued square exponent $9/4$ and tiling gives the alternative $O_\epsilon(N^{21/16+\epsilon})$ construction time with $\softO(N)$ \emph{peak} space. All conditional claims require the stated multiplication upper bounds, not their lower bounds.
+\end{theorem}
+
+\begin{corollary}[A query-heavy setting]\label{cor:heavy}
+Under the rectangular premise, take $\beta=\sqrt3-1$, $\tau=1/2$. Construction takes $O_\epsilon(N^{3/2+\epsilon})$, joins take $\softO(N^{2-\sqrt3})$ (exponent $0.267949\ldots$), and point edits take $\softO(N^{\sqrt3-1})$ amortized. The retained space is $\softO(N^{2\sqrt3-2})$ and peak space is $O_\delta(N^{2\sqrt3-2+\delta})$ for each $\delta>0$. This is a time/space tradeoff, not a simultaneous improvement in single-edit and query latency.
+\end{corollary}
+
+At a glance, the balanced profile is intended for a mixed read/write workload, while Corollary~\ref{cor:heavy} trades more memory and slower edits for fast historical queries. Large imports of archived branches can use the fast build, then resume ordinary online edits. A read-only historical index can choose the block parameter by the expected number of queries; Section~\ref{sec:frontier} gives an exact closed-form upper-bound curve.
+
+\section{From version trees to an editable signed tape}\label{sec:tape}
+We first describe the representation independently of the query oracle. Fix a complete binary tree on $2^{\lceil\log_2 n\rceil}$ positional leaves (dummy positions have zero weights). For each node $a$ and feature channel $c$, there is an ordered list $L_{a,c}$. Initially use just the equality channel. Let $\phi_c(x)$ be a sparse feature vector whose indices are keys and whose entries are integers; for equality, $\phi_E(x)=e_x$. The number of features per key is $O(\log N)$ at most in our applications.
+
+\paragraph{Stable Euler order.}
+Every version has an entry marker $v^+$ and an exit marker $v^-$. The root initially has its pair. Creating a child $v$ of $p$ inserts $v^+,v^-$ immediately before $p^-$. Thus children are traversed in their creation order. Older markers never exchange relative order. A stable-handle order-statistic balanced tree stores this list: insertion, rank, and comparisons via rank take $O(\log N)$ worst case. The ancestor identity at every stage is
+\begin{equation}\label{eq:ancestor}
+ u\preceq v\quad\Longleftrightarrow\quad u^+\le v^+<u^-.
+\end{equation}
+This does not require the full version tree to be known in advance.
+
+\paragraph{Signed records.}
+For an assignment at version $v$ and position $i$, read the old cell $(x,w)$ from the parent via a path-copied positional segment tree. The new cell $(x',w')$ changes the feature vector by
+\[
+ \Delta_c=w'\phi_c(x')-w\phi_c(x).
+\]
+For every positional ancestor $a$ of $i$, append the signed sparse records of $+\Delta_c$ at marker $v^+$ and of $-\Delta_c$ at $v^-$. Here ``append'' means insert into the ordered list $L_{a,c}$ at the correct Euler position, not necessarily at its end. The root initial array is represented by the same rule relative to all-zero weights. Repeated assignments telescope, and no-op edits can skip zero records. Records with the same marker are ordered by a stable serial number; a prefix through a marker includes every record at that marker.
+
+\begin{lemma}[Euler prefix identity]\label{lem:prefix}
+For every version $v$, positional node $a$, and channel $c$, the weighted feature histogram of the prefix of $L_{a,c}$ through $v^+$ is precisely
+\[
+ \sum_{i\in a}w_{v,i}\phi_c(x_{v,i}).
+\]
+\end{lemma}
+\begin{proof}
+By \eqref{eq:ancestor}, an edit contributes its positive increment to the prefix exactly when its entry has occurred but its exit has not, namely when its version is an ancestor of $v$. An edit outside the ancestor chain contributes zero: either neither record is present or the entry and exit cancel. Summing all surviving increments for a given position yields the value in $v$ by telescoping along the root-to-$v$ path. Every increment belonging to a position in $a$ is recorded once in $L_{a,c}$. The same argument handles the root data.\end{proof}
+
+\paragraph{One tape, not many pair indexes.}
+Order all the pairs $(a,c)$ once and for all, and concatenate the lists $L_{a,c}$ in that order. Put permanent zero-weight sentinels at the boundaries of each list. This gives one tape $T$ of signed key/weight records. Each list prefix in Lemma~\ref{lem:prefix} is a single contiguous interval of $T$, beginning at its left sentinel and ending just before the first record with marker strictly after $v^+$ (or at its right sentinel). A local balanced search tree keyed by (Euler marker, serial number) finds this endpoint in $O(\log^2 N)$ via rank comparisons. Insertion in a local list identifies the successor record in the tape, or the right sentinel. Insert the new record before that stable handle. A global order-statistic tree of tape records, with stable handles and parent pointers, maintains tape order and ranks. Local and global trees use $\softO(N)$ words and time $\operatorname{polylog}N$ per record. Markers and tape records are distinct objects: adding a new marker changes ranks, but never changes the comparison outcome for a pair of older markers or records. Thus a search tree using this comparator remains valid.
+
+For a positional interval $I$, take its canonical dyadic cover $\mathcal C(I)$, consisting of at most $2(1+\log_2 n)$ disjoint nodes. For version $v$, let $\mathcal T(v,I,c)$ denote the corresponding list of tape prefix intervals. The feature histogram of the range is the sum of the histograms of these intervals. Define the signed-tape join
+\[
+ J_T(X,Y)=\sum_{p\in X,q\in Y}\mathrm{wt}(p)\mathrm{wt}(q)\ind\{\mathrm{key}(p)=\mathrm{key}(q)\}.
+\]
+All sentinels have weight zero. The equality range join is exactly
+\begin{equation}\label{eq:compiler}
+ E(v,I;u,J)=\sum_{X\in\mathcal T(v,I,E)}\sum_{Y\in\mathcal T(u,J,E)}J_T(X,Y).
+\end{equation}
+It follows by bilinearity even for negative tape weights, overlapping ranges, and identical versions. An assignment adds only $O(\log n)$ tape records for equality, $O(\log^2 N)$ with dominance. The entire tape has length $M=\softO(N)$, including all sentinels, even if the version tree is a path or a star. No per-version array is materialized. The path-copied point-read tree takes $O(n+U\log(n+1))$ additional words.
+
+\section{The dynamic tape oracle}\label{sec:oracle}
+Set $s=\lceil N^{1-\beta}\rceil$. Maintain the tape in contiguous nonempty blocks of at most $2s$ records. Start by cutting a constructed tape into blocks of size $s$ with a possibly shorter last block. When a block grows to $2s+1$, split it into two consecutive blocks of sizes $s$ and $s+1$. Record insertion never deletes tape events: even a logical deletion inserts signed increments. The number $B$ of blocks is $\softO(N^\beta)$, since every block except possibly the last short initial block has size at least $s$ (one may also regard a short initial block as an exceptional block throughout).
+
+For block $i$, define its signed histogram $h_i(k)$ and store it in a balanced dictionary. Maintain the symmetric integer matrix
+\[
+ G_{ij}=\ip{h_i}{h_j}.
+\]
+The matrix contains ordered block-pair counts including diagonal products. Let a record of key $k$ and weight $w$ be inserted into block $i$. Before changing its histogram, for every block $j\ne i$ add $w h_j(k)$ to both $G_{ij}$ and $G_{ji}$. Add $2w h_i(k)+w^2$ to $G_{ii}$, then change $h_i(k)$ by $w$. This is simply expansion of a rank-one change in one row of the histogram matrix. The same formula with $-w$ removes a record from the histogram when moving it between blocks; the physical tape record can remain in place.
+
+\begin{lemma}[An editable pair-sum matrix]\label{lem:matrix}
+An ordered $B\times B$ matrix supports cell increments and contiguous rectangle sums in $O(\log^2(B+1))$ worst-case time, and insertion of an all-zero row and column at any gap in $O(B\log(B+1))$ worst-case time. It uses $O(B^2)$ words with a preallocated capacity, and can be initialized from its leaf cells in $O(B^2)$ time. Here costs are expressed in the reserved capacity if the backing table is dense.
+\end{lemma}
+\begin{proof}
+Use two separate leaf-oriented AVL trees, one for the row order, one for the column order. Leaves have stable handles; internal nodes have unique recyclable integer slots. For every pair of nodes $(r,c)$ store
+\[
+ A_{r,c}=\sum_{i\text{ leaf of }r}\sum_{j\text{ leaf of }c}G_{ij}.
+\]
+There are $O(B^2)$ slots. A cell increment changes exactly the cross product of the two ancestor chains. A rectangle has $O(\log(B+1))$ canonical nodes on each axis; sum their pair aggregates. To insert a row, add a zero leaf to the row tree. At each changed row node (new leaf, path nodes, and the constant-size rotation neighborhoods at each affected height), recompute its aggregates against every column node, bottom-up, by adding its two children's values. Unchanged row nodes cover unchanged sets of leaves and have correct aggregates. Standard AVL insertion affects $O(\log(B+1))$ nodes; the work is $O(B\log(B+1))$. Now insert the zero column by the symmetric procedure using the updated row tree. This order avoids simultaneous changes on both axes. Recycling a node slot initializes all its affected aggregates. The two trees need not have the same shape. Initialization first computes all column aggregates for row leaves and then all row aggregates for every column node, in a bottom-up pass with $O(B^2)$ additions. For a known capacity reserve slots for the maximal number of blocks; dynamic allocation can instead use balanced maps with logarithmic overhead.\end{proof}
+
+The rank of each tape record is obtained in logarithmic time, and each record has a block handle; linked neighbors or order-statistic navigation give fringe iteration. In addition, for each feature key maintain a balanced tree of its nonzero-weight record handles, ordered by global tape rank. Augment it by signed subtree weight sums. Then the exact weight of a key in a tape interval is the difference of two weighted prefixes in $O(\log^2 M)$ time. Insertions into this occurrence tree are also logarithmic squared; block splits leave the tape order and key occurrence trees unchanged. Balanced dictionaries over keys and block histograms make all such bounds deterministic. Keys of zero total weight can be omitted from histograms, but a zero total does not delete underlying signed tape records.
+
+\begin{lemma}[Fringe and core formula]\label{lem:join}
+For intervals $X,Y$ in the tape, write $X=X_c\sqcup X_f$, $Y=Y_c\sqcup Y_f$, where each core is the maximal union of whole blocks within its interval and each fringe consists of at most two partial blocks. Then
+\begin{equation}\label{eq:fringe}
+ J_T(X,Y)=J_T(X_c,Y_c)+J_T(X_f,Y)+J_T(X_c,Y_f).
+\end{equation}
+A query takes $\softO(s)$ worst-case time with no allocation of a persistent object.
+\end{lemma}
+\begin{proof}
+The three products partition $X\times Y$ as ordered pairs of record positions; in particular fringe--fringe is counted exactly once. The first term is a rectangle sum of $G$ from Lemma~\ref{lem:matrix}. For each record in $X_f$ multiply its weight by the total weight of its key in $Y$. Similarly enumerate records of $Y_f$ and query their keys in $X_c$. Empty cores give zero. Each fringe has at most $4s$ records; endpoint identification, rectangle sum and occurrence prefix queries cost polylogarithmic time per record or endpoint. This proves the bound, with no reliance on cancellation for correctness.\end{proof}
+
+\paragraph{Insertion and splitting.}
+A record insertion costs $\softO(B)$, using the histogram-change formula and Lemma~\ref{lem:matrix}. Maintain the block order with the leaf handles of that lemma, and each block's records with stable tape handles. When splitting a full block, first insert a zero row and column at the appropriate gap. Move its suffix of $s+1$ records, one at a time: subtract the contribution from the old block and add it to the new one, then change the block handle of the record. Do not change global tape order, nor the local list or occurrence tree. The Gram invariant remains true for the temporary histogram partition after each elementary move, although no public query interleaves this internal operation. The split costs $\softO(sB)$. Except for at most a constant adjustment for the $s+1$-sized child, a block requires $\Omega(s)$ subsequent insertions before its next split. Charge the split to those insertions; after any rebuild, start with blocks of length at most $s$. This is a standard chronological amortization over the shared tape, not amortization along a chosen version branch. Repeated forks of a historical version still create new records in the same global tape, so they cannot repeatedly spend the same split credit. In particular, a single split may take $\softO(sB)$ worst-case time: we do not claim worst-case single-edit time.
+
+\begin{proof}[Proof of Theorem~\ref{thm:online}]
+Maintain the marker, local, global and per-key trees described above. Insert the $\operatorname{polylog}N$ records of each assignment via the dynamic tape oracle, obtaining amortized $\softO(B)=\softO(N^\beta)$ per edit. Equation~\eqref{eq:compiler} requires only polylogarithmically many calls to Lemma~\ref{lem:join}, yielding the claimed query time. Space is $\softO(N)$ for records, trees, and path-copied versions, plus $O(B^2)$ for block pair aggregates. Ordinary construction can compute all block pair dot products by scanning every block histogram against the $B$ dictionaries (or insert the events sequentially); each record is charged $\softO(B)$ once. Dominance and pair selection follow from Section~\ref{sec:features}.\end{proof}
+
+\section{A faster build via rectangular multiplication}\label{sec:build}
+The static block-pair preprocessing is a weighted adaptation of the method of Duraj, Kleiner, Polak and Vassilevska Williams \cite[Sec.~5]{duraj}. The new use here is to construct or rebuild the signed, pooled, online-persistent index. The same construction applies to an ordinary unversioned array. We separate the static algebraic cost from the version compiler and dynamic maintenance.
+
+Construct the marker order by DFS of the supplied parent tree; compute every assignment increment using the persistent point tree (or a DFS rollback map), and sort all tape records within their fixed segment by marker rank and serial. This costs $\softO(N)$, including the initialization of per-key and local trees. Partition the tape into blocks of length $s$. Let $f_k$ be the number of nonzero-weight tape records with key $k$ (not the signed sum). Choose $t=\lceil N^\tau\rceil$. A key is light if $f_k\le t$ and heavy otherwise. All contributions for a key are to the outer product of its block-weight column with itself. For light keys, enumerate all ordered pairs of its occurrence records; add $w_p w_q$ to the corresponding block cell. The number of pairs, including self-pairs, is at most
+\[
+ \sum_{k:f_k\le t} f_k^2\le Mt=\softO(N^{1+\tau}).
+\]
+For heavy keys there are at most $M/t$ of them. Form a dense matrix $X$ of shape $B\times H$, $H\le M/t$, with entries $X_{ik}=h_i(k)$. Its product $XX^{\mathsf T}$ accounts for all heavy contributions, including negative weights and cancellations within a block. Add the light matrix and build the editable pair-sum table of Lemma~\ref{lem:matrix}. The total cost, including input/output, is
+\begin{equation}\label{eq:backend}
+ \softO(N+Nt+B^2+BH)+\MM(B,H,B).
+\end{equation}
+An all-zero heavy part need not be multiplied. No future query masks are required.
+
+\subsection{Arithmetic-to-word-RAM transfer}
+The catalog premise is an arithmetic theorem. We make explicit why it suffices for bounded integers. Let $\omega(a,b,c)$ be the exponent for multiplying dimensions $N^a,N^b,N^c$ over $\mathbb Q$ by division-free formal arithmetic. The exact catalog formula over every field is \cite{rect,scope}
+\begin{equation}\label{eq:rect}
+ \omega(a,b,c)=x+y+\frac{(\max\{0,(x+y)z-xy\})^2}{4xyz},
+\end{equation}
+where $x\ge y\ge z>0$ is the sorted triple. It implies $\omega(b,h,b)=R(b,h)$; when $h=0$, the output-size cost $2b$ suffices for the single-column product. In particular $R$ dominates the exponents of both the input and output. Only this upper bound is imported.
+
+\begin{lemma}[Fixed rational kernel]\label{lem:ram}
+For fixed dimensions exponents $a,b,c>0$ and $\epsilon>0$, a formal division-free arithmetic bound $\omega(a,b,c)$ over $\mathbb Q$ gives a deterministic word-RAM integer multiplication algorithm in $O_\epsilon(N^{\omega(a,b,c)+\epsilon})$ time on polynomially bounded integer inputs. For every $\delta>0$, peak space is $O_\delta(N^{\max\{a+b,b+c,a+c\}+\delta})$ words; rational dimension ratios with only polylogarithmic padding admit the corresponding soft bound without exponent slack.
+\end{lemma}
+\begin{proof}
+For rational exponents, take a fixed sufficiently large base $q$ whose powers give integer dimensions $A,B,C$ of the specified ratios. A sufficiently fast division-free circuit over $\mathbb Q$ for that fixed shape yields a bilinear formula of rank at most twice its multiplication count: retain components of bidegrees $(0,0),(1,0),(0,1),(1,1)$ in the two input groups. At each multiplication the only new mixed-degree contributions are the two products of the two linear components, and all previously obtained mixed terms propagate with constant coefficients. Thus the mixed output is a linear combination of a fixed list of products of linear forms, with at most a constant-factor rank overhead. Choose the base large enough that this factor and the exponent slack are absorbed. The formula is fixed for each accuracy parameter. For arbitrary real ratios choose rational ratios within a sufficiently small slack, or a fixed integer base shape whose logarithmic ratios approximate them. Recursive use on blocks of the corresponding geometric dimensions, with zero padding to the next suitable power, gives the desired arithmetic exponent. The identity is valid for block operands: coefficients are central and every product uses a left-input block before a right-input block. For real ratios we use rational-ratio approximation and allow an arbitrarily small exponent slack in workspace.
+
+All fixed rational coefficients have denominators dividing powers of a fixed integer $d$. Choose a fixed prime $p$ not dividing $d$. For inputs of magnitude $N^C$ and dimensions at most $N^{O(1)}$, choose $e=O(\log N)$ such that $p^e$ exceeds twice the maximum absolute output integer. Reduce all coefficients modulo $p^e$, using inverses of the fixed denominators; execute the same polynomial identities over $\Z/p^e\Z$. This is a ring, but the bilinear formulas are identities with rational coefficients and require no input-dependent division. It is legitimate to reduce them modulo this prime power. Intermediate residues use $O(\log N)$ bits and each elementary operation takes $O(1)$ or polylogarithmic word operations. Centered residue decoding yields exact signed integer answers. No uniform bound for a growing family of finite fields is needed.
+
+For space, execute the fixed bilinear formula depth first, forming its two linear-combination inputs for a single recursive subproduct, adding the returned block to the output blocks, then releasing its scratch. The maximum volume at each recursion level decreases geometrically. The sum is bounded by a constant times the largest of the input/output volumes (with a logarithmic or arbitrarily small exponent overhead from padding as above). At each level the linear-combination overhead is dominated by the number of subproducts times their volumes; the formula rank is at least the largest flattening dimension $\max(AB,BC,AC)$, so the total arithmetic cost is at most a logarithmic factor times the rank to the recursion depth. This proves the time and space claims in the stated sense.\end{proof}
+
+\noindent\textbf{Space convention.} In formulas involving irrational shape exponents, an arbitrary positive exponent slack on construction workspace is understood unless a matching exact-shape workspace bound is available. It does not affect the retained-space bounds. The square-tiled balanced alternative below has near-linear peak space without such slack: it can use an arbitrary fixed square kernel on square blocks of the prescribed size, padded to a fixed-base power.
+
+\begin{proof}[Proof of Theorem~\ref{thm:build}]
+Substitute $M=\softO(N)$, $B=\softO(N^\beta)$, $H=\softO(N^{1-\tau})$ into \eqref{eq:backend}, and use \eqref{eq:rect} and Lemma~\ref{lem:ram}. The peak storage for the dense heavy inputs and outputs is the claimed expression, with arbitrarily small exponent slack for irrational shape ratios as in the lemma. The matrix entries are bounded in magnitude by a fixed polynomial in $N$, since every entry is a sum of products of tape weights. After construction only $G$ and its pair-node aggregates, the sparse histograms and the original event metadata remain; the heavy input and scratch are discarded.
+
+For $\beta=1/2$ and $h=1-\tau\ge1/2$, balance
+\[
+ 1+\tau=\tfrac32-\tau+\frac{1}{16(1-\tau)}.
+\]
+Equivalently $32\tau^2-40\tau+9=0$; the feasible smaller root is $(5-\sqrt7)/8$. This gives $p_*=(13-\sqrt7)/8$. The dense input volume exponent is $1/2+1-\tau=(7+\sqrt7)/8$. For the near-linear peak-space alternative, partition the $H$ heavy columns into groups of at most $B$; multiply one square $B\times B$ group by its transpose at a time, add its contribution to $G$, and discard the group. The cost is $\softO((1+H/B)B^{9/4+\epsilon})$ plus the light work. Take $\tau=5/16$, so $H$ has exponent $11/16$ and $1-\tau+\tfrac54\beta=21/16=1+\tau$. All dense arrays now have $\softO(N)$ cells. Heavy occurrence lists can be grouped by key in advance without repeatedly scanning the tape. This proves the peak-space alternative. The batch statement follows in Section~\ref{sec:batch}.\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:heavy}]
+Here $h=1/2$, $\beta=\sqrt3-1$, and $\beta/2<h<\beta$. Hence
+\[
+ R(\beta,1/2)=\beta+1/2+\beta^2/2=3/2.
+\]
+Also $2\beta=2\sqrt3-2<3/2$, and $\beta+1/2<2\beta$. The peak-space exponent is governed by the retained pair table, up to arbitrary positive exponent slack for the rectangular kernel. The update/query exponents follow from Theorem~\ref{thm:online}.\end{proof}
+
+\section{Batch operation, version semantics and practical use}\label{sec:batch}
+A public API can expose point reads, assignments, equality and dominance joins, pair selection, and \texttt{ApplyBatch(edits)}. In a batch, each edit's parent must be an existing version or a version created earlier in that batch; positions and keys must be in bounds. Validate these before mutating the index. The version log holds parent, position, old cell and new cell; the point-read tree gives the old cell and shares unchanged subtrees. Stable version IDs are independent of transient storage slots. For a large batch, create all the logical versions and reconstruct the index from the full log. Swap in the rebuilt index only after construction has completed. All old handles keep the same logical meanings, and intermediate batch handles can be queried after publication. Rebuilding does not rely on previously issued query answers.
+
+Let $B_*=\softO(N^\beta)$ bound the reserved block count and let $P_*=O_\epsilon(N^{P+\epsilon})$ be a fixed construction bound. Choose incremental application or rebuild according to which upper bound $kB_*$ or $P_*$ is smaller. Split credits for incremental insertions are charged exactly once; every rebuild starts with blocks of length $\le s$, so no unpaid split liability is introduced. For any sequence of batches, the total cost (after initialization) is bounded by a constant times the sum of the chosen bounds, with the indicated logarithmic factors. This is a statement about amortized cost across the entire sequence, not a per-batch worst-case bound for the incremental alternative. Rebuilds themselves have the stated worst-case cost. For $\beta=1/2$, a batch of size larger than $N^{p_*-1/2+\epsilon}$ (ignoring logarithms) can have an asymptotic advantage over the $\softO(k\sqrt N)$ sequential upper bound. For $k=\Theta(N)$, it gives the exponent $p_*-1$ per newly created version rather than $1/2$. The difference is $3/2-p_*=(\sqrt7-1)/8>0$. Even the square-tiled near-linear-peak alternative saves exponent $3/16$ over sequential construction.
+
+The fixed budget is an explicit assumption, useful for bounded-size databases, large import transactions, and experiments. For unbounded history, one can double the budget and rebuild on exceeding it. The cost of each such rebuild is charged to the preceding budget epoch, with a geometric sum. This gives bounds as a function of the maximum history size in an epoch; the conditional balanced rebuilding exponent per edit $p_*-1$ is below $1/2$. Old version IDs survive this reparameterization. In the square-tiled alternative the same statement holds. When memory is tight, the square-tiled variant is the preferred theoretical profile. The reference implementation uses the simple exact integer kernel instead of the high-constant fast kernel.
+
+\paragraph{Persistence model.} The index is a single owner of immutable logical version values and mutable auxiliary acceleration tables. An edit to one branch inserts tape events that cancel on every unrelated branch, as Lemma~\ref{lem:prefix} proves. It does not require copying the entire block matrix per version. This is full persistence of the abstract collection, but not a pure immutable object per handle with no shared mutable index. Concurrent lock-free readers, reclamation of arbitrary old versions, and a byte-level authenticated representation would require additional design. In a Durable7-style library \cite{durable}, the version handle can hold its path-copied root and an index-owner reference, with operations serialized by that owner. Do not silently advertise the lock-free semantics of a different Durable7 collection.
+
+\section{Dominance, pair selection, and derived statistics}\label{sec:features}
+For polynomially bounded ordered keys, use $L=O(\log N)$ bits. Add two channels $L,R$ whose shared feature labels are pairs $(j,p)$ consisting of bit index $j$ and the more significant prefix $p$. For a value $x$, set $\phi_L(x)_{(j,p)}=1$ precisely when its $j$-th bit is 1 and its prefix is $p$; $\phi_R(y)$ has the analogous features for 0 bits. Distinguish these keys from ordinary equality-channel keys. Then
+\begin{equation}\label{eq:dominance}
+ \ip{\phi_L(x)}{\phi_R(y)}=\ind\{x>y\}.
+\end{equation}
+Indeed, if $x>y$, the highest differing bit has equal preceding prefixes, $x$'s bit 1 and $y$'s bit 0. It contributes once. No earlier bit differs and no later bit has equal preceding prefixes. If $x\le y$ there is no such bit. This is the usual binary-prefix equality reduction for range comparisons \cite[Sec.~2]{duraj}, here applied to signed persistent features. Store both channels in the pooled tape, with $O(L)$ records per original equality record. The compiler \eqref{eq:compiler} uses left-channel prefixes for the first operand and right-channel prefixes for the second. This proves the dominance query bound without a new independent block matrix or a scan of the value universe.
+
+For nonnegative integer cell weights, $E$ and $D$ are nonnegative pair masses. To select the $k$-th pair in lexicographic order, first binary-search the least $i\in I$ for which the join mass of $I\cap(-\infty,i+1)$ with $J$ is at least $k$. Subtract the join mass before $i$. Then binary-search the least $j\in J$ such that the mass of $\{i\}$ joined with the prefix through $j$ is at least the remaining rank. Every actual pair is returned with multiplicity $w_{v,i}w_{u,j}$. The prefix masses are monotone; at most $O(\log(n+1))$ join queries are needed. This proves the selection part of Theorem~\ref{thm:online}. Witness existence and a first witness follow, and repeated selection reports pairs with multiplicity in output-sensitive time up to the per-pair query bound. Signed weights do not support this monotonicity; the API must reject or exclude selection for signed data. No claim of optimal reporting delay is made.
+
+Other consequences include the exact squared distance between historical frequency vectors,
+\[
+ \|H_{v,I}-H_{u,J}\|_2^2=E(v,I;v,I)+E(u,J;u,J)-2E(v,I;u,J),
+\]
+and strict or weak ordered-pair mass (weak by adding equality). For unit weights, the number of unordered equal-position pairs within one interval is $(E(v,I;v,I)-|I|)/2$. A join between disjoint ranges counts cross inversions when their positional order is fixed; the general single-range inversion statistic additionally imposes $i<j$, so we do not claim it follows from one self-dominance query. For a fixed-dimensional positional grid, replacing positional dyadic nodes by tuples of dyadic nodes yields the same soft exponents for axis-aligned boxes, provided the fixed cells and their initial records are charged to $N$. The number of feature records and canonical pieces grows only polylogarithmically in fixed dimension.
+
+\section{A closed-form static query-workload improvement}\label{sec:frontier}
+The published static online algorithm of Duraj et al. \cite[Theorem~1.2 and Sec.~5]{duraj} splits an array into blocks, materializes the block-pair matrix using rare-key pair enumeration and a frequent-key rectangular product, then uses prefix sums and fringes. Its closed-form bound uses square-block splitting to bound the rectangular product; its authors explicitly allow stronger rectangular bounds. With the new square exponent $9/4$, their displayed total-time exponents for $q=N^r$ online (adaptive) queries, $0\le r\le2$, are
+\begin{equation}\label{eq:old}
+ d_{\rm sq}(r)=\begin{cases}1+5r/13,&0\le r\le1,\\ (10+8r)/13,&1\le r\le2.\end{cases}
+\end{equation}
+These are a generous comparison: the earlier theorem originally used the square exponent available then. We can now replace the square-block bound by the exact catalogued rectangular exponent. The following is also applicable to a frozen branching history by the signed-tape compiler; $N$ then includes the history, not just one array length. Queries need not be supplied in advance, only a workload-size estimate if one wishes to choose the parameter optimally.
+
+\begin{theorem}[Rectangular static workload curve]\label{thm:frontier}
+Assume \eqref{eq:rect}. A static ForkJoin index and $\lceil N^r\rceil$ adaptive queries can be processed in $O_\epsilon(N^{d(r)+\epsilon})$ time, where for $0\le r\le2$
+\begin{equation}\label{eq:curve}
+\boxed{d(r)=\begin{cases}
+1+r-\dfrac{10r-6+2\sqrt{9-4r-r^2}}{13},&0\le r\le7/5,\\[5pt]
+\dfrac{2(1+r)}{3},&7/5\le r\le2.
+\end{cases}}
+\end{equation}
+The endpoints are interpreted by direct scanning at $r=0$ and a full pair-prefix table at $r=2$. For every $0<r<2$ with $r\ne1$, $d(r)<d_{\rm sq}(r)$; at $r=1$ both equal $18/13$. This is a strict improvement over the square-block \emph{bound}, not an optimality theorem or a claim that no other algorithm achieves the same curve.
+\end{theorem}
+\begin{proof}
+The total exponent for the static index and $N^r$ queries is bounded by
+\[
+ \max\{1+\tau,\ R(\beta,1-\tau),\ r+1-\beta\}.
+\]
+Balance the light term and the query term by $\tau=r-\beta$, and put $h=1-r+\beta$. In the curved region $h\ge\beta/2$, the remaining equality is
+\[
+ 3\beta+\frac{\beta^2}{4(1-r+\beta)}=2r,
+\]
+which is equivalent to $13\beta^2+(12-20r)\beta-8r(1-r)=0$. The root
+\[
+ \beta(r)=\frac{10r-6+2\sqrt{9-4r-r^2}}{13}
+\]
+is nonnegative and yields $0\le\tau\le1$ for $0\le r\le7/5$. Here $h\ge\beta/2$: for $r\le1$ this is immediate; for $1\le r\le7/5$, substituting $\beta=2(r-1)$ into the quadratic gives $4(r-1)(5r-7)\le0$, so the larger root is at least that threshold. At $r=7/5$ we have $\beta=4/5$, $h=2/5$ and $d=8/5$. For $7/5\le r\le2$, take $\beta=(1+r)/3$ and $\tau=r-\beta=(2r-1)/3$. Then $h=(4-2r)/3\le\beta/2$, so $R=2\beta=1+\tau=r+1-\beta$. These choices prove \eqref{eq:curve}; the boundary cases follow directly. For $r>2$, the full table can be used at soft time $O(N^2+q)$.
+
+For strictness, the old square-block product exponent is $h+5\beta/4$ when $h\ge\beta$, and $2\beta+h/4$ when $h\le\beta$. For the former case the excess over $R$ is $\beta(1-\beta/h)/4$, strictly positive when $h>\beta>0$. For $\beta/2<h<\beta$, set $x=\beta/h$; the excess is $h(x-1)(3-x)/4>0$. For $0<h\le\beta/2$ the excess is $h/4>0$. At the square-block balanced parameter (the two branches of \eqref{eq:old}), $h=\beta$ occurs only at $r=1$, with $h=0$ or $\beta=0$ only at an endpoint. In every other interior case, the rectangular term has strict slack while the light and query terms equal the old exponent. Increase $\beta$ slightly and decrease $\tau=r-\beta$ accordingly; the light and query terms decrease, while continuity maintains the strict slack in the rectangular term. Alternatively the new balanced solution given above is the crossing of the decreasing light/query term and the nondecreasing rectangular term as $\beta$ increases along $h=1-r+\beta$. Hence \eqref{eq:curve} is strictly smaller than \eqref{eq:old} there.\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}\toprule
+$r$ in $q=N^r$ & Old exponent (square $9/4$) & New exponent & Saving\\\midrule
+0.25 & 1.096154 & 1.085791 & 0.010363\\
+0.50 & 1.192308 & 1.177219 & 0.015089\\
+0.75 & 1.288462 & 1.275870 & 0.012592\\
+1.00 & 1.384615 & 1.384615 & 0.000000\\
+1.25 & 1.538462 & 1.509808 & 0.028654\\
+1.40 & 1.630769 & 1.600000 & 0.030769\\
+1.50 & 1.692308 & 1.666667 & 0.025641\\
+1.75 & 1.846154 & 1.833333 & 0.012821\\\bottomrule\end{tabular}
+\end{center}
+The comparison is between explicit upper-bound exponents, not measured running times. In particular, at $r=1/2$ one can answer $N^{1/2}$ arbitrary online queries on a sealed history in $O_\epsilon(N^{d(1/2)+\epsilon})$ total time. This does not assume that the queries are known during construction. For the same $O_\epsilon(N^{3/2+\epsilon})$ preprocessing budget as Corollary~\ref{cor:heavy}, the square-block build (even with $\omega=9/4$) yields at best $\beta=11/16$ along its standard optimized tradeoff, or query exponent $5/16=0.3125$; the rectangular setting gives $2-\sqrt3=0.267949\ldots$, at the cost of larger space and slower single edits. If equal retained space and update budgets are required, fix the same $\beta$ for both methods and compare construction times instead.
+
+\section{Relation to existing work and scope of novelty}
+\paragraph{ProveIt.} We reviewed the theorem index and selected CS statements, including the rectangular-exponent result in the web catalog and the related fast-matrix-algorithm packages. The design directory already contains BranchGram and its pooled range variants, BranchConv, weighted-product indexes, persistent inverse indexes, BranchMode and separator-contraction indexes \cite{design}. These address coordinate-aligned correlations, products, or other queries, not a range join between two independently chosen positional windows. The closest internal antecedent is \emph{The static complexity of fully persistent sparse products} \cite{persist}, which compiles coefficient lifetimes into dyadic time records and obtains offline masked-product exponents and a thin-product static index. We reuse the lifetime insight but reverse the representation: insert signed Euler events in an order that stays consistent online, pool spatial node lists into a single editable tape, and use one reusable dynamic Gram index to answer future unknown queries. Unlike a static Euler numbering, stable marker order permits insertion into any old branch. Unlike a separate pair index for each pair of spatial nodes, pooling pays for only one matrix. The thin-product theorem AF-F14, reviewed in the Anthropic catalog \cite{thin}, is not required; it would impose a different thin-dimension regime. No imported conjecture or result other than the stated matrix multiplication upper bounds is needed for the conditional exponents.
+
+\paragraph{Range pairs and set intersection.} Duraj et al. \cite{duraj} give the direct static block method and an online-query workload theorem, and relate range pairs to per-edge triangle counting. That static kernel, including the heavy/light split and fringe correction, is established prior art, and we attribute it explicitly. Dynamic set intersection \cite{kpp} and classical persistence \cite{dsst} address different interfaces. Set-intersection reporting is not equal-pair weighted counting, and an ordinary fully persistent map alone does not maintain the cross-version range aggregates. Our improvement over the named static theorem is an explicit use of the exact rectangular exponent, which its authors had identified as an opportunity. Our additional contribution is the full online branching compiler, editable block-pair aggregates and the atomic history-import operation. No claim is made to be the first conceivable versioned join data structure or to beat every later method; the comparison is a proof against identified baseline bounds and a transparent implementation of the same API using sequential updates and square-block builds. The literature search was targeted, not exhaustive.
+
+\paragraph{Limitations.} Costs are in the combined history size $N$, not solely the length of the current version. Worst-case per-edit time is not deamortized. The index supports fixed positions, not insertion/deletion of sequence positions, and full but not confluent persistence. For signed weights, pair selection is excluded. The exact fast arithmetic algorithms are existential fixed-kernel constructions with potentially enormous constants; the executable reference does not instantiate them. The stated conditional improvements are mathematical upper bounds under the supplied premises, not evidence of a practical crossover. No lower bound for ForkJoin's full interface is proved. Further work includes deletion of history, concurrent readers, adaptive block parameters, and faster moderate-size batches that refresh only the affected rows.
+
+\section{Reproducibility}
+The accompanying \texttt{forkjoin.py} implements the signed Euler compiler, exact heavy/light Gram construction with a schoolbook heavy kernel, record insertion and block splitting, a two-dimensional Fenwick sum for block rectangles, and the query and pair selection identities. It uses path-copied cell trees and preserves every version ID. For clarity it substitutes list operations and lazy rank reconstruction for the production balanced order trees, and reconstructs the Fenwick array after a split; consequently its running time is not a demonstration of the theoretical dynamic bounds. The production algorithms are fully specified by the invariant and proofs above, including the two independent editable axes of Lemma~\ref{lem:matrix}. The test driver performs differential tests against explicit Cartesian-product counting, validates every tested Gram and Fenwick cell, exercises branching edits and rebuilds, and exhaustively queries short binary arrays. The separate exponent script verifies the algebraic equalities and generates the numerical workload table. Test counts are recorded in \texttt{verification.txt}; no timing benchmark is used as evidence of an asymptotic theorem.
+
+\begin{thebibliography}{99}
+\bibitem{duraj} L. Duraj, K. Kleiner, A. Polak and V. Vassilevska Williams. Equivalences between triangle and range query problems. \emph{SODA}, 2020, 30--47. \href{https://doi.org/10.1137/1.9781611975994.3}{doi:10.1137/1.9781611975994.3}; \href{https://arxiv.org/abs/1908.11819}{arXiv:1908.11819}.
+\bibitem{rect} ProveIt. \emph{Exact closed-form exponents for dynamic matrix inversion, sparse and dominance products, and shortest paths under $\omega=9/4$}, imported input A04 and balanced rectangular law. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents}{Repository package}, consulted 3 Dec. 2026.
+\bibitem{web379} OpenAI. \emph{The matrix multiplication exponent is nine fourths}, family 379.6 in the \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{ProveIt web catalog}, 24 Nov. 2026.
+\bibitem{scope} OpenAI Math. \emph{Exact square and rectangular matrix multiplication exponents over every field}, \href{https://github.com/openai/math/blob/main/lean/docs/107.md}{formalization scope}; division-free formal arithmetic model. Consulted 3 Dec. 2026.
+\bibitem{persist} ProveIt. \emph{The static complexity of fully persistent sparse products}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research}{Repository package}.
+\bibitem{design} ProveIt. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/README.md}{Data structure designs index}. Consulted 3 Dec. 2026.
+\bibitem{thin} J. Alman and V. Vassilevska Williams. \emph{Truly subquadratic 3SUM and truly subcubic APSP via triangles in sparse lopsided graphs}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms}{ProveIt web catalog}, AF-F14. Context only.
+\bibitem{kpp} T. Kopelowitz, S. Pettie and E. Porat. Dynamic set intersection. \emph{WADS}, 2015. \href{https://web.eecs.umich.edu/~pettie/papers/DynamicSetIntersection.pdf}{Author manuscript}.
+\bibitem{dsst} J. R. Driscoll, N. Sarnak, D. D. Sleator and R. E. Tarjan. Making data structures persistent. \emph{J. Comput. Syst. Sci.} 38(1), 86--124, 1989.
+\bibitem{durable} Durable7. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/README.md}{Project README and complexity parity discussion}. Consulted 3 Dec. 2026.
+\end{thebibliography}
+\end{document}

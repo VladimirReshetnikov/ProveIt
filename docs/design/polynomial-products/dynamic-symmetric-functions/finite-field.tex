@@ -1,0 +1,141 @@
+\section{All orders over a prime field}
+
+The coefficient order can be chosen at query time with a smaller exponent when
+the arithmetic is modulo a word-size prime. The construction uses the
+digit expansion and evaluation--interpolation reduction of Kedlaya and
+Umans~\cite{ku}. We give a direct multimodular implementation to account for
+the work that can be performed before the modulus of a polynomial remainder
+is known. Repeated factors need no special treatment in this section.
+
+\begin{theorem}[Arbitrary order modulo a prime]\label{thm:ff-any}
+Fix $C>0$ and $\varepsilon>0$. For every prime $p\le (n+2)^C$, there is
+a deterministic index for $n$ roots in $\mathbb F_p$ using
+$O_{C,\varepsilon}((n+2)^{1+\varepsilon})$ bits of space and initial
+preprocessing time. Root replacements and individual coefficient queries at
+arbitrary orders each use $O_{C,\varepsilon}((n+2)^{1/2+\varepsilon})$
+worst-case bit operations with random access.
+\end{theorem}
+
+\begin{lemma}[Remainders modulo a query polynomial]\label{lem:querymod}
+Fix an integer $m\ge 2$. Let $F\in\mathbb F_p[x]$ be supplied by a list of
+$1\le L\le n+1$ coefficients. In
+$\widetilde O_{C,m}(L^{1+1/m})$ bit operations and space one can prepare an
+index returning $F\bmod B$ for any subsequently supplied monic $B$ of
+degree $1\le h\le n$ in $\widetilde O_{C,m}(h L^{3/m})$ bit operations.
+Here the hidden logarithms are in $n+2$.
+\end{lemma}
+\begin{proof}
+Set $d=\max(2,\lceil L^{1/m}\rceil)$ and $\Delta=m(d-1)$. Write each
+exponent in radix $d$ using $m$ digits. Placing the corresponding coefficient
+at that digit tuple gives a polynomial $G$ of individual degrees below $d$,
+total degree at most $\Delta$, and
+\[
+ F(x)=G(x,x^d,\ldots,x^{d^{m-1}}).
+\]
+Lift the coefficients of $G$ to integers in $[0,p)$ to obtain $\widehat G$.
+We first build a table for integer evaluations $\widehat G(v)$ at
+nonnegative tuples with entries below $(n+2)^K$, where $K$ is a sufficiently
+large constant depending only on $m,C$. The required value is nonnegative
+and has $O_{C,m,K}(d\log(n+2))$ bits, since there are at most $d^m$ terms.
+Choose $R=\Theta_{C,m,K}(d\log(n+2))$ sufficiently large. The primes
+$r\in [R,2R]$ have product exceeding this bound on the \emph{value}, by
+the prime number theorem applied to $\sum_{R\le r\le 2R}\log r$.
+Constants can cover bounded $R$. Find them by sieving. For each $r$ tabulate
+$\widehat G$ on $\mathbb F_r^m$. Evaluate one variable at a time by
+univariate fast multipoint evaluation on coefficient slices. Since $r\ge d$,
+each of these $m$ transforms costs $\widetilde O_m(r^m)$ bits. Summed over
+the primes the cost and storage are $\widetilde O_{C,m}(d^{m+1})$.
+An integer-tuple evaluation now takes one lookup per prime and fast integer
+Chinese remaindering, or $\widetilde O_{C,m}(d)$ bits of work. The
+product and remainder trees for integer CRT have quasilinear cost in the
+combined bit length of the moduli.
+
+At query time compute $C_0=x\bmod B$ and
+$C_{i+1}=C_i^d\bmod B$ for $0\le i<m-1$ by fast modular powering.
+This costs $\widetilde O_{C,m}(h)$. Lift the at most $h$
+coefficients of each $C_i$ to $[0,p)$, obtaining $\widehat C_i$. The integer
+polynomial
+\[
+ U(x)=\widehat G(\widehat C_0(x),\ldots,\widehat C_{m-1}(x))
+\]
+has degree at most $D=\Delta(h-1)$. Its coefficients are nonnegative and
+their sum is at most $d^mp(hp)^\Delta$, by evaluating at $x=1$. A bound
+$W=O_{C,m}(d\log(n+2))$ on their bit lengths follows.
+
+Take $J=\lceil W\rceil+1$ auxiliary primes $\ell>D$ whose product
+exceeds $2^W$. For clarity, sieve an interval $[S,2S]$ with
+$S$ a sufficiently large constant times $(D+J+2)\log^2(n+2)$.
+It contains at least $J$ primes by the same prime estimate and the sieve
+costs $\widetilde O_{C,m}(hd)$ bit operations. All these primes are
+polynomially bounded in $n+2$, so their residues fit the original choice
+of $K$. For each $\ell$ evaluate the $m$ polynomials $\widehat C_i$
+at $0,\ldots,D$ modulo $\ell$ by fast multipoint evaluation. At each
+point use the table on the tuple of canonical residues and reduce its
+integer answer modulo $\ell$. Interpolating these $D+1$ values recovers
+$U\bmod\ell$. This takes $\widetilde O_{C,m}(h d^2)$ bits of work per
+auxiliary prime, including the cost of reducing the lifted inputs. Fast CRT
+across the $J$ answers for each coefficient then recovers $U$ exactly in
+$\widetilde O_{C,m}(h d^2)$ further work. Reduce its coefficients modulo
+$p$ and the resulting polynomial modulo $B$. The congruences defining the
+$C_i$ and the digit identity show that the result is $F\bmod B$. The
+total query cost is $\widetilde O_{C,m}(h d^3)$. Grid lookup, CRT, and
+interpolation involve no factorization of $B$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ff-any}]
+At a checkpoint write $P=\sum_{i=0}^n c_i x^i$ and build a binary
+interval tree on its coefficient list, splitting each interval at its midpoint.
+For each interval $[u,v)$ use Lemma~\ref{lem:querymod} on
+$\sum_{i=u}^{v-1} c_i x^{i-u}$. At a fixed tree depth the sum of all
+interval lengths is $O(n)$, so the sum of their $(1+1/m)$-powers is
+$O_m(n^{1+1/m})$. The full checkpoint costs
+$\widetilde O_{C,m}(n^{1+1/m})$ bits and bit operations, including the
+initial product tree for $P$.
+
+Given $h$ replacements and any requested order $k$, let $B$ be the product
+of the $h$ old factors and $A$ the product of the new ones. A canonical
+decomposition of $[k+1,n+1)$ has $O(\log(n+2))$ intervals. Obtain the
+residue of each interval polynomial modulo $B$, multiply it modulo $B$ by
+$x^{u-k-1}$ and add. This yields
+$H_k\bmod B$, where $H_k=\sum_{i>k} c_i x^{i-k-1}$. Return
+$c_k+[x^{h-1}]((H_k A)\bmod B)$, returning $c_k$ directly for
+$h=0$. The sparse-change identity proves the answer. This costs
+$\widetilde O_{C,m}((1+h)n^{3/m})$ bit operations. The arithmetic arrays
+used by the query have $\widetilde O_{C,m}((1+h)n^{2/m})$ bits when the
+per-prime results are retained for the final CRT.
+
+Use the overlapping rebuild schedule with epoch length
+$\lceil\sqrt n\rceil$. At most $2\lceil\sqrt n\rceil$ updates separate a
+query from its active checkpoint. Each update pays
+$\widetilde O_{C,m}(n^{1/2+1/m})$ bit operations for the new checkpoint.
+Each query costs $\widetilde O_{C,m}(n^{1/2+3/m})$. Taking
+$m>\max(4,4/\varepsilon)$ absorbs the logarithms and proves both bounds.
+\end{proof}
+
+\begin{corollary}[Weighted coefficient prefixes]
+Let $C(x)$ be any monic polynomial of degree $t\ge1$, with $t\le n$, and write
+$U_k(x)=\sum_{i=0}^k p_i^*x^i$. After the same checkpoint preprocessing,
+$U_k\bmod C$ can be returned on an $h$-slot patch in
+$\widetilde O_{C_0,m}((h+t+1)n^{3/m})$ bit operations, where
+$C_0$ bounds the prime size by $(n+2)^{C_0}$.
+\end{corollary}
+\begin{proof}
+Use the modulus $BC$ of degree at most $2n$ in the interval-tree construction
+(enlarge the ambient bound in Lemma~\ref{lem:querymod} to $2n+2$).
+Compute $PA\bmod BC$ and $H_k A\bmod BC$. For any $V$, dividing
+$V\bmod BC$ by $B$ and taking the polynomial quotient gives
+$\lfloor V/B\rfloor\bmod C$. Indeed, subtracting a multiple of $BC$
+changes the quotient by a multiple of $C$, and the quotient of a remainder
+of degree less than $h+t$ has degree less than $t$. The two quotients
+therefore recover $P^*\bmod C$ and $H_k^*\bmod C$. Subtract the latter
+times $x^{k+1}$ modulo $C$. This gives $U_k\bmod C$, even if $B$ and
+$C$ share factors. For $C=x-z$ the answer is $\sum_{i\le k}p_i^*z^i$.
+Taking $z=1$ gives prefix and interval sums within the time of
+Theorem~\ref{thm:ff-any}.
+\end{proof}
+
+These are exact modular answers. Interpreting the same coefficients as
+integers or rational probabilities requires accounting for their output
+length. The script \texttt{verify\_modular\_oracle.py} checks the two
+integer CRT reconstructions and compares the resulting polynomial remainder
+with schoolbook division, including moduli with repeated roots.

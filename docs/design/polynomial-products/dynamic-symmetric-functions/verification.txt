@@ -1,0 +1,22 @@
+$ python3 verify.py
+exhaustive F_2, n=0..3: 3770 patch values and 7312 derivatives passed
+exhaustive F_3, n=0..2: 3999 patch values and 5913 derivatives passed
+seeded random cases: 1050 patch values and 8560 derivatives passed
+invalid patch arguments rejected
+
+$ python3 verify_any_order.py
+Exhaustive coefficient comparisons passed: 12588
+Exhaustive prefix sums passed: 12588
+Exhaustive contiguous windows passed: 33390
+Interleaved updates with coefficient, prefix, and window checks passed: 2560
+Empty products, repeated factors, reversions, and validation cases passed.
+
+$ python3 verify_modular_oracle.py
+Passed 288 polynomial remainder queries across four primes, including 108 repeated-root moduli.
+Passed 540 dyadic finite-field coefficient queries against signed subset sums.
+
+$ python3 reliability.py
+26795 modular point, threshold and interval queries passed
+P[S=2], P[S<=2], P[2<=S<=3]: ('11/24', '17/24', '17/24'), mod 65537: (13654, 62807, 62807)
+P[S=2], P[S<=2], P[2<=S<=3]: ('23/72', '29/72', '17/24'), mod 65537: (37320, 10013, 62807)
+

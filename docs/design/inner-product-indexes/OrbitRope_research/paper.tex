@@ -1,0 +1,339 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref,fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,pdftitle={OrbitRope: Persistent Offset-Aware Correlation},pdfauthor={AI-assisted research note}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\scshape OrbitRope}\rhead{\small Research manuscript}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb Z/m\mathbb Z}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\op}[1]{\textsf{#1}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Q}{Q_D}
+\title{\textbf{OrbitRope: Persistent Offset-Aware Correlation}\\[6pt]\large A compressed dihedral atlas for exact substring products and sparse-edit histories}
+\author{AI-assisted research note for ProveIt and Durable7}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We present OrbitRope, a deterministic fully persistent data structure for exact inner products of independently positioned substrings of mutable dictionary-derived vectors. Arbitrary-offset splicing, cyclic dictionary paints, reversals, affine range actions, and point assignments take $O(\log D)$ worst-case time and new words on length-$D$ versions. Queries compare any two retained versions, including reverse alignments. The key is a compressed atlas indexed by the \emph{relative} dihedral transformation of two fragments, rather than by both absolute transformations. Assuming the catalogued thin-product entry theorems of Alman and Vassilevska Williams (AF-F14 and AF-F16), for $N\ge D^{18}$ dictionary rows, preprocessing time and space $O(N^2D^{1.5})$ suffice for $O(D^{0.434})$ exact arbitrary-substring product queries between single dictionary fragments. This improves the $\widetilde O(N^2D^{1.566})$ preprocessing bound obtained by instantiating the published constant-alphabet Hamming distance oracle at the same query exponent, and saves a factor $D$ over explicitly lifting all dihedral row variants into the existing Persistent Mosaic Gram design with the same kernel. With a smaller $O(N^2D^{0.934})$ atlas, complete cyclic correlations have the same query exponent. A sparse-edit specialization, OrbitPatch, supports whole rotations, reversals, and affine actions in constant time, point assignments in logarithmic time, and exact full-vector queries in $O(D^{0.434}+k+\log D)$ time, where $k$ counts touched positions in the two compared histories. Proofs cover arbitrary branching and noninvertible affine actions over a residue ring. An executable reference and exact rational exponent certificate accompany the paper. A block decomposition also gives a bounded-length Hamming oracle on two ordinary long strings, with improved preprocessing at the same query time. The imported asymptotic kernel is assumed, not implemented or independently certified here.
+\end{abstract}
+
+\section{Motivation and result}
+A persistent sequence naturally supports branching snapshots, concatenation, splitting, and range actions. Its cached unary summaries, however, do not determine a bilinear statistic of two independently chosen versions. A particularly awkward case occurs when a fragment is copied to a different offset, or reversed: the two operands no longer share a coordinate system. This occurs in versioned signals, image scanlines, feature arrays, and strings, for which a scalar correlation or Hamming distance may be needed without materializing either snapshot.
+
+The ProveIt design catalog~\cite{design} already includes compressed dynamic weighted-intersection indices, BranchGram, a landmark Gram index, and Persistent Mosaic Gram (PMG)~\cite{pmg}. PMG allows affine paints and aligned range copies, but fixes the coordinate axis. Durable7~\cite{durable} supplies immutable measured sequences, range-update sequences, and reversible views. We use these ideas as a starting point, not as new claims about AVL trees or persistence. Our contribution is a coordinate-free cross-fragment index and its integration with persistent structural editing. Unlike the static persistent-product compiler~\cite{hist}, our static work takes place before the version tree exists.
+
+The central observation is that a pair of traversals through dictionary rows is specified, for a bilinear sum, by only one relative rotation or reflection and one physical interval. It is therefore unnecessary to expand the dictionary by all rotations and then index every pair of expanded rows. The atlas of relative maps can be shared by arbitrarily many versions. A second observation gives a separate fast path for sparse edits: keeping the edit representation in an anchor's physical coordinates makes whole-vector reorientation free, and a streaming merge of its exceptional points corrects a single base query.
+
+\begin{theorem}[Main guarantees]\label{thm:main}
+Fix $D\ge2$, $N\ge D^{18}$, and a dictionary of $N$ vectors in $(\R)^D$, with $2\le m\le N^c$ for a fixed $c$. Assume AF-F16 as stated in Section~\ref{sec:premise}. There is a deterministic online persistent index with either of the following static budgets:
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Atlas & Time and space to construct & Single-fragment query\\
+\midrule
+Fine (all equal-length substrings) & $O(N^2D^{1.5})$ & $O(D^{0.434})$\\
+Full (whole cyclic correlations) & $O(N^2D^{0.934})$ & $O(D^{0.434})$ for length $D$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both support OrbitRope's $O(\log D)$ worst-case proper range edits and shifted or reversed copies, $O(1)$ forks, whole affine actions and reversals, and arbitrary-offset products. With the fine atlas a query of length $s>0$ refining the operands into $f$ overlapping pairs of fragments takes
+\[
+O\bigl(\log D+\min\{s,fD^{0.434}\}\bigr).
+\]
+With either atlas the OrbitPatch specialization has $O(1)$ whole rotations, reversals and affine actions, $O(\log D)$ point assignments, and full-vector product queries in $O(D^{0.434}+k+\log D)$, where $k$ is the number of distinct physical positions ever assigned in the two compared histories, counted with multiplicity across the operands. The fine atlas gives this bound also for arbitrary equal-length substrings, with $k$ restricted to the positions in the queried arcs. Retaining all $T$ returned versions uses static space plus $O(T\log D)$ words. All bounds hold under arbitrary online branching.
+\end{theorem}
+The full atlas still answers arbitrary subinterval queries, but it may scan them. Theorem~\ref{thm:main} is an algorithmic conditional improvement over specified bounds, not a lower bound for all competing data structures.
+
+\section{Model and contract}\label{sec:model}
+Let $A_i[t]\in\R$ for $i\in[N]$ and $t\in\Z/D\Z$. Physical coordinates are interpreted modulo $D$; logical coordinates in a version of length $D$ are $0,\ldots,D-1$. Every edit returns a new immutable handle and leaves all inputs unchanged. The two parents of a copy may be any earlier handles, including the same handle. We require the same immutable dictionary for both. Empty ranges are no-ops or return zero, and all public range arguments are valid half-open intervals. Logical intervals do not wrap, but dictionary fragments may wrap. A word RAM uses enough $O(\log(N+T+2))$-bit words for addresses after $T$ operations; for polynomial horizons this is $O(\log N)$. Algebraic values, lengths, intermediate products and input entries use a fixed number of $O(\log N)$-bit words. In particular, multiplication and reduction modulo $m$ cost constant word operations. One can fix a polynomial upper bound on the horizon and choose the word size in advance. We do not require a prime modulus or unit affine multipliers.
+
+\begin{center}
+\begin{tabular}{@{}p{.38\linewidth}p{.56\linewidth}@{}}
+\toprule
+Operation & Meaning\\
+\midrule
+$\op{Base}(i)$, $\op{Fork}(x)$ & Reference dictionary row $i$, or alias a handle.\\
+$\op{Get}(x,t)$, $\op{Set}(x,t,z)$ & Read or assign one value.\\
+$\op{Paint}(x,l,s,i,a,e,u,v)$ & At $l+t$, write $u A_i[a+et]+v$ for $0\le t<s$, with $e\in\{\pm1\}$.\\
+$\op{Affine}(x,l,s,u,v)$ & Replace $x[l+t]$ by $u x[l+t]+v$.\\
+$\op{Copy}(x,l,y,r,s,e)$ & Copy $y[r:r+s]$ into $x[l:l+s]$, reversing the source when $e=-1$.\\
+$\op{Reverse}(x,l,s)$, $\op{Rotate}(x,h)$ & Reverse a range, or rotate the whole version left by $h$.\\
+$\op{Moments}(x,l,s)$ & Return the first and second power sums of the range.\\
+$\op{Dot}(x,l,y,r,s,e)$ & Return the dot product of $x[l:l+s]$ and $y[r:r+s]$, in the indicated orientation of the second range.\\
+\bottomrule
+\end{tabular}
+\end{center}
+This interface includes shifted copying, where $l\ne r$, and rotation-aware comparison without physically shifting either operand. We do not claim general insertion of unrelated dictionary rows or arbitrary coordinate permutations. The primary interface uses length $D$; Section~\ref{sec:long} gives a separate long-rope extension. An unbounded number of edits is allowed subject to the address model, not a bound on the edit count per history.
+
+\section{Imported thin-product premise}\label{sec:premise}
+Let $X\in\Z^{N\times D}$, $Y\in\Z^{D\times N}$ have polynomially bounded integer entries. The catalogued work of Alman and Vassilevska Williams~\cite{avw,af} gives the following deterministic online entry data structures on the word RAM. We take the printed statements as true, as stipulated for this research task. AF-F14 (Corollary 26) gives
+\[
+P_D=O(N^2/D^{0.063}),\qquad Q_D=O(D^{0.437}),\qquad N\ge D^{18}.
+\]
+Here $P_D$ bounds both preprocessing time and words, and $Q_D$ is single-entry query time. AF-F16 (Corollary 31) gives, for constants $c_*>10$ and $0<\theta<0.9$,
+\begin{align*}
+H(x)&=-x\log x-(1-x)\log(1-x),\quad
+\rho=9/(c_*-1),\\
+\gamma&=\theta\log(1/\rho)/\log4,\quad
+q=(H(\theta)+\theta\log9)/\log4,\\
+R_{c_*}(\gamma)&=\frac{\log4}{c_*\log10-(c_*/2)H(1/c_*)-(c_*-1)\log3+\gamma\log4}.
+\end{align*}
+For $D\le N^\eta$ with any fixed $0<\eta<R_{c_*}(\gamma)$, it gives
+\begin{equation}\label{eq:oracle}
+ P_D=O(N^2\log^2 D/D^\gamma),\qquad Q_D=O(D^q\log D).
+\end{equation}
+These are word-RAM premises, not arithmetic-circuit statements. We use the nonnegative integer representatives of $\R$: a product entry is at most $D(m-1)^2$, polynomial in $N$, and reduction modulo $m$ preserves the sum. This deals with integer magnitude and with composite moduli without invoking a field.
+
+\begin{lemma}[A concrete improved parameter choice]\label{lem:exp}
+The rational choice $c_*=107/5$, $\theta=113/1000$ satisfies
+\[
+0.0667<\gamma<0.0668,\quad 0.4335<q<0.4336,\quad
+R_{c_*}(\gamma)>1/18.
+\]
+In particular $Q_D=O(D^{0.434})$, and
+\[
+D^{1-\gamma}\log^2 D=O(D^{0.934}),\qquad
+D^{2-\gamma-0.434}\log^2 D=O(D^{1.5}).
+\]
+\end{lemma}
+\begin{proof}
+Substitution gives, for orientation, $\gamma\approx0.06670233188$, $q\approx0.43355029801$, and $R_{c_*}(\gamma)\approx0.05559348783$. To certify the strict inequalities independently of rounding, range-reduce every rational logarithm by powers of two to $x\in[1,2]$; for $z=(x-1)/(x+1)$ use
+\[
+2\sum_{j=0}^{39}\frac{z^{2j+1}}{2j+1}\le\log x\le
+2\sum_{j=0}^{39}\frac{z^{2j+1}}{2j+1}+\frac{2z^{81}}{81(1-z^2)}.
+\]
+The tail is bounded by a geometric series. Applying interval arithmetic to the rational endpoints yields the stated inequalities (the accompanying \texttt{verify\_exponents.py} performs these exact Fraction comparisons). Since $q<0.4336<0.434$, $1-\gamma<0.9333<0.934$, and $2-\gamma-0.434<1.4993<1.5$, the logarithmic factors are absorbed by strict power slack. Finally take $\eta=1/18$ in AF-F16. No limiting equality in its thinness constraint is used.
+\end{proof}
+Using AF-F14 alone yields a simpler independent instantiation: fine atlas $O(N^2D^{1.5})$ with $Q=O(D^{0.437})$, and full atlas $O(N^2D^{0.937})$ with the same query exponent. We state both to separate the structural ideas from numerical parameter tuning.
+
+\section{Relative-orbit atlas}\label{sec:atlas}
+A fragment of length $s\le D$ is represented by $(i,a,e,u,v,s)$ and denotes
+\[
+F(t)=u A_i[(a+et)\bmod D]+v,\qquad 0\le t<s,
+\]
+where $e\in\{+1,-1\}$ and $u,v\in\R$. Clipping off $k$ initial coordinates replaces $a$ by $a+ek$. Reversal replaces $a$ by $a+e(s-1)$ and $e$ by $-e$. Both take constant time. Ordinary unary prefix sums of $A_i$ and $A_i^2$ require $O(ND)$ construction time and space. A cyclic arc of either orientation is a disjoint union of at most two ascending intervals (for sums, traversal order is immaterial). Its unary moments are therefore available in $O(1)$ time.
+
+For $(\sigma,h)\in\{\pm1\}\times\Z/D\Z$ define
+\[
+C_{ij}^{\sigma,h}(p)=\sum_{t=0}^{p-1}A_i[t]A_j[(\sigma t+h)\bmod D],\qquad 0\le p\le D.
+\]
+Let $B\in[1,D]$ be an integer grid spacing. The positive grid points are multiples of $B$ up to $D$, together with $D$ if necessary. There are $\lceil D/B\rceil$ such points. The value at zero is known.
+
+\begin{lemma}[Atlas construction]\label{lem:atlas}
+With a thin-product index of cost $P_D,Q_D$ as above, the atlas can be built in time and space
+\begin{equation}\label{eq:atlasP}
+ O\left(ND+D\left\lceil D/B\right\rceil P_D\right).
+\end{equation}
+For any two fragments of equal length $s>0$, their exact product sum takes
+\begin{equation}\label{eq:atlasQ}
+ O\bigl(1+\min\{s,B+Q_D,D-s+Q_D\}\bigr)
+\end{equation}
+time. For $s=D$, it takes one entry query and constant extra work. For $s=0$, return zero.
+\end{lemma}
+\begin{proof}
+For each $(\sigma,h)$ and each positive grid point $p$, build an index for the integer matrices
+\begin{align*}
+ X^{(p)}_{it}&=\operatorname{rep}(A_i[t])\,\mathbf1_{t<p},\\
+ Y^{(\sigma,h)}_{tj}&=\operatorname{rep}(A_j[(\sigma t+h)\bmod D]).
+\end{align*}
+Every matrix uses inner dimension $D$, even at a short prefix. Its entry reduced modulo $m$ is $C_{ij}^{\sigma,h}(p)$. Forming the two inputs takes $O(ND)$ work per index, dominated by $P_D$ since $D^{1+\gamma}\le N$ in our parameter range (and similarly for AF-F14). We may build serially, sharing the original rows and discarding temporary arrays; the sum of the index sizes bounds peak construction space as well. There are $2D\lceil D/B\rceil$ calls, proving \eqref{eq:atlasP}. No future edit or query enters this construction.
+
+Consider two unscaled fragments traversing coordinates $a+et$ and $b+ft$, with $e,f\in\{\pm1\}$. Solving for the second coordinate as a function of the first gives
+\begin{equation}\label{eq:relative}
+\boxed{\quad \sigma=fe,\qquad h=b-\sigma a\pmod D.\quad}
+\end{equation}
+Thus their product sum is the sum of $A_i[z]A_j[\sigma z+h]$ over a cyclic arc of length $s$ in physical coordinates of the first row. If $e=-1$, its ascending start is $a-s+1$; otherwise it is $a$. If the arc wraps, split it into two ordinary intervals. This change of variable is bijective because $e=\pm1$ and $s\le D$.
+
+For an ordinary interval $[l,r)$, choose the first grid point $u\ge l$ and the last grid point $w\le r$. If $u<w$, the sum is
+\[
+C_{ij}^{\sigma,h}(w)-C_{ij}^{\sigma,h}(u)+
+\sum_{t=l}^{u-1} A_i[t]A_j[\sigma t+h]+
+\sum_{t=w}^{r-1} A_i[t]A_j[\sigma t+h].
+\]
+Both fringes have length less than $B$, and if $u\ge w$ the interval can be scanned in at most $2B$ operations. At most four entry queries and $4B$ fringe coordinates suffice for a wrapped arc. Alternatively, scan the arc directly in $O(s)$ time, or use the complete correlation and scan its complement in $O(Q_D+D-s)$ time. Select the smallest available bound (a fixed bound for $Q_D$ can be used). If $s=D$, the start is irrelevant and the complete correlation is a single index entry.
+
+Finally if the fragments have scale/offset $(u,v)$ and $(w,z)$, expand pointwise multiplication. Writing $G$ for the unscaled product and $S_i,S_j$ for the corresponding unary arc sums, the answer is
+\begin{equation}\label{eq:affine}
+ uwG+uzS_i+vwS_j+vzs.
+\end{equation}
+All unary sums take constant time. The formulas use no inverse of a ring element, and hold even when a scale is zero. This proves the bound.
+\end{proof}
+
+\begin{corollary}[Two operating points]\label{cor:points}
+Under Lemma~\ref{lem:exp}, $B=\lceil D^{0.434}\rceil$ (capped at $D$) gives $O(N^2D^{1.5})$ preprocessing and words, with $O(D^{0.434})$ fragment queries. With $B=D$, complete correlations take the same query time after $O(N^2D^{0.934})$ preprocessing and words. The AF-F14 alternatives are respectively $O(N^2D^{1.5})$ and $O(N^2D^{0.937})$, both with exponent $0.437$ for query time.
+\end{corollary}
+\begin{proof}
+Substitute \eqref{eq:oracle} and Lemma~\ref{lem:exp} into \eqref{eq:atlasP}. Integer rounding and the additive $ND$ do not change the bounds. The integer grid can be computed without a real-power primitive: $0.434=217/500$, so binary search and fixed-degree integer powering find the smallest $B$ with $B^{500}\ge D^{217}$ in polylogarithmic word work, negligible in construction. The AF-F14 case uses $B=\lceil D^{0.437}\rceil$ and $0.063+0.437=0.5$ exactly.
+\end{proof}
+
+\section{OrbitRope: the structural layer}\label{sec:rope}
+We use a leaf-oriented immutable AVL rope. Every leaf is a nonempty dictionary fragment; each internal node has two children, caches logical length, height and the first two power sums of its concatenation, and satisfies the usual balance condition that child heights differ by at most one. A core is immutable, and a view consists of a core pointer, a lazy affine tag $(a,b)$ and a reversal bit. An additional affine action $(c,d)$ composes as $(ca,cb+d)$; reversing commutes with every pointwise affine action. Thus a view of a view is collapsed to one constant-size view, not an unbounded wrapper chain. On descent into an internal node, if the reversal bit is set, swap its child views and reverse each. Propagate the affine tag by composition. On descent into a leaf, transform its descriptor using the clipping/reversal formulas above. The first and second power sums of a view of length $s$ are
+\begin{equation}\label{eq:moments}
+ aM_1+bs,\qquad a^2M_2+2abM_1+b^2s.
+\end{equation}
+Reversal leaves these moments unchanged. A constant fragment uses $u=0$ and an arbitrary dictionary row. Each allocation or primitive composition costs $O(1)$.
+
+\begin{lemma}[Persistent joins and splits]\label{lem:join}
+Joining two AVL ropes of total length at most $D$ takes $O(1+|h_1-h_2|)$ time and new words for nonempty inputs. Splitting a rope at any logical offset takes $O(\log D)$ worst-case time and new words, including tag propagation. The result heights are no larger than the original height.
+\end{lemma}
+\begin{proof}
+For a join with heights differing by at most one, make a branch with those two inputs and compute its moments by addition. Otherwise descend the inward spine of the taller input until the heights are compatible, propagating tags on the descended views. Join there; on the return path, restore AVL balance by the standard single or double rotation~\cite{avl}. For clarity, if $L$ is taller than $R$, write $L=(A,B)$, recursively join $B$ with $R$ and rebalance the pair $(A,\op{Join}(B,R))$. The symmetric recursion uses the left child of $R$. By induction a join's height is between the maximum input height and that maximum plus one; at each level the new children differ by at most two, so ordinary AVL rotations suffice. They only rearrange consecutive subtrees, and all moments are recomputed in constant work. An empty input is returned by alias. Along the descent height decreases by one or two, so the work and allocation bounds follow. No old node is changed.
+
+For split, descend the unique boundary path, using cached child lengths. If the boundary is inside a leaf, split its descriptor into two, computing their unary moments in constant time. Unwind by joining each unused sibling to the adjacent partial result. These joins do not multiply the cost by the height. Inductively the two pieces of a split have height at most the original height: for an unwind, each input to its join has height at most $h-1$ and the join's output height is at most $h$. At a particular unwind let $s$ be the unused sibling height and $p$ the height of the relevant partial result (zero if empty). If $p>s$, then $p\le s+1$ by the original balance condition, so the join is constant work. If $s\ge p$, its cost is $O(1+s-p)$, while the height of this accumulating output grows by at least $s-p$. The heights of the two accumulating outputs are nondecreasing and at most the original height. Summing over both outputs charges all join height differences to $O(h)$, and the path overhead is also $O(h)$. A full binary AVL tree with nonempty leaves has height $O(\log D)$ because it has at most $D$ leaves. The argument counts allocations as well as work and applies to each operation separately, including repeated use of an old root.
+\end{proof}
+
+Use a pair of splits to isolate any interval. To replace an interval, discard that isolated view and join the prefix, replacement and suffix. The replacement can be a single painted leaf, a lazily transformed isolated subtree, or a subtree from an independently chosen source root. For reversal, reverse the isolated view. For a whole rotation, split at the offset and join in opposite order. For shifted copy, isolate the source interval, optionally reverse it, and splice it at the destination; the source and destination can even be the same root with overlapping intervals, since reads occur on immutable inputs. Repeated copies may share the same subtree in several positions of a logical rope. Its logical height and lengths, not the number of physical DAG nodes, govern the analysis. Every operation uses a constant number of split/join calls; for whole affine action, whole reverse, whole paint, full-length unreflected copy, fork and base, even those calls are unnecessary. Point reads and interval moments descend only boundary paths and use cached summaries for fully contained subtrees.
+
+\begin{proposition}[Structural complexity]\label{prop:struct}
+The operations of Section~\ref{sec:model} other than \op{Dot} have the following worst-case time and new retained storage (apart from a constant-size returned handle).
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Operation & Time & New words\\
+\midrule
+Base, fork, whole affine, whole reverse, whole paint & $O(1)$ & $O(1)$\\
+Get, interval moments & $O(\log D)$ & 0\\
+Set, proper paint/affine/reverse & $O(\log D)$ & $O(\log D)$\\
+Shifted or reversed range copy & $O(\log D)$ & $O(\log D)$\\
+Whole rotation & $O(\log D)$ & $O(\log D)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The whole-vector moments query is constant time. Total retained memory is $O(P+T\log D)$, where $P$ is the atlas budget and $T$ is the number of returned edit or fork handles.
+\end{proposition}
+\begin{proof}
+The preceding construction, Lemma~\ref{lem:join}, and \eqref{eq:moments} establish all edit costs and correctness inductively. For an interval summary, there are at most two partially intersecting nodes at each depth; fully contained subtrees are summarized without traversing them. Each partial leaf uses unary prefix moments. Thus boundary work is logarithmic. Point read is the special length-one case. For memory, charge all reachable new words and each handle to the operation creating them; discarded intermediate nodes only improve the count. Queries do not create persistent nodes and use logarithmic temporary stack space for traversal. The static index is shared unchanged.
+\end{proof}
+
+\section{Cross-version correlation queries}\label{sec:query}
+For a query comparing $x[l:l+s]$ with $y[r:r+s]$, traverse the two intervals in logical order. For a reflected second operand, use its reversed view and start at $D-r-s$. The traversal yields maximal pieces of individual stored leaves intersecting the requested interval (we do not need to coalesce consecutive equal descriptors). Its cost is $O(\log D+f_x)$ for $f_x$ reported pieces, as each boundary path has logarithmic length and a fully visited subtree has fewer internal nodes than leaves. This holds for logical traversal even if several leaves share one physical core. Use two iterators, consuming the smaller residual length of their current pieces at each step. Clipping is constant work. The resulting joint refinement has $f\le f_x+f_y-1$ nonempty pieces of lengths $s_j$ summing to $s$. Evaluate each pair by Lemma~\ref{lem:atlas}, sum in $\R$, and return the answer. With $s=0$, return zero immediately.
+
+\begin{theorem}[Refinement-sensitive bound]\label{thm:refine}
+The query costs
+\[
+O\left(1+\log D+\sum_{j=1}^f\left[1+\min\{s_j,B+Q_D,D-s_j+Q_D\}\right]\right).
+\]
+It uses no new retained words. In particular, the fine atlas yields $O(\log D+\min\{s,fD^{0.434}\})$ worst-case time. The full atlas gives one lookup for a complete single-fragment pair. For heavily fragmented queries one can always scan the logical positions in linear time plus logarithmic boundary work.
+\end{theorem}
+\begin{proof}
+At each iteration at least one of the current two pieces is exhausted, so the iteration count is $f$. The traversal costs $O(\log D+f)$ and its descriptors are passed by value. Equation~\eqref{eq:relative} correctly relates every pair's two physical coordinates, and \eqref{eq:affine} correctly evaluates that segment. The pair intervals form a partition of the logical range, so adding their products is correct. The stated bound follows from Lemma~\ref{lem:atlas} and $f\le s$. The two iterator stacks each have height $O(\log D)$. No root, atlas or persistent core is modified. In the worst case, scanning each paired piece directly costs $O(s+\log D)$; this option does not require per-coordinate tree searches.
+\end{proof}
+
+\section{OrbitPatch: avoid a lookup per sparse edit}\label{sec:patch}
+A fragmented rope may force many expensive lookups even when the differences from a single dictionary row are sparse. We develop a specialization for arbitrary branching sequences of point assignments, whole affine transformations, whole rotations and whole reversals. In this mode every handle has a physical rope $Z$ (logical order of the original dictionary row), row index $i$, affine anchor $(a,b)$, and isometry $g(t)=h+et\pmod D$. Its meaning is $x[t]=Z[g(t)]$ and its anchor is
+\[
+ x_0[t]=a A_i[g(t)]+b.
+\]
+Initially $Z$ is one dictionary leaf, $a=1,b=0,h=0,e=1$. A point assignment at logical $t$ replaces physical position $g(t)$ in $Z$ by a constant singleton, marked \emph{touched}. Marks persist along a branch even if the assigned value equals the anchor. A whole affine action changes the physical rope by a single view tag, and changes $(a,b)$ by the same composition. A rotation left by $u$ replaces $h$ by $g(u)$; a whole reversal replaces $h$ by $g(D-1)$ and $e$ by $-e$. Both leave the physical rope unchanged. Point reads use physical lookup. A patch may be converted to an ordinary rope in $O(\log D)$ by reversing its physical rope if needed and applying the appropriate rotation; the ordinary rope supports the more general edits. Conversion does not assert that the resulting root retains a sparse anchor after a subsequent arbitrary splice.
+
+\begin{lemma}[Physical sparsity invariant]\label{lem:sparse}
+After any branch containing point assignments at $k$ distinct physical coordinates, $Z$ consists of exactly $k$ marked singleton leaves and at most $k+1$ unmarked gap leaves. The unmarked leaves equal the anchor on their physical intervals. All patch rotations, reflections and whole affine actions take constant time and words; an assignment takes $O(\log D)$ time and words. Enumerating exceptions in any logical interval of length $s$ takes $O(1+\log D+k_s)$ time and $O(\log D)$ stack, where $k_s$ counts touched positions in that interval.
+\end{lemma}
+\begin{proof}
+Initially there are no marks and one gap. A point assignment to an untouched position splits its gap into at most two unmarked pieces and inserts a marked singleton. An assignment to an already marked singleton replaces it without adding boundaries. Joining AVL subtrees only rearranges concatenation; no additional leaves are split. Thus no two distinct unmarked leaves are adjacent without an intervening mark, and the stated invariant holds by induction. Whole actions preserve the marks; the affine action applies to both the logical data and anchor, including when the multiplier is zero or noninvertible. The coordinate transforms affect only the handle, not the physical structure. The update costs follow from the structural layer.
+
+A logical interval traverses at most two ascending or descending physical arcs. Iterate the relevant leaves in the correct order, including the lengths of unmarked gaps, and emit $(t,\delta(t))$ at marked coordinates, with $t$ the relative logical offset and $\delta(t)=x[l+t]-x_0[l+t]$. The unmarked leaves intersecting each arc number at most its marked leaves plus two. Hence the iterator visits $O(k_s+1)$ leaves beyond the boundary paths. It emits increasing relative offsets even for reflection or wraparound. Values of the anchor at any physical index take constant time. The claimed cost follows.
+\end{proof}
+
+\begin{theorem}[One anchor query, linear correction]\label{thm:patch}
+For two independently retained patch handles, let $k_x,k_y$ be their touched-coordinate counts within the compared ranges. Their arbitrary-offset product query costs
+\[
+O\bigl(1+\log D+k_x+k_y+\min\{s,B+Q_D,D-s+Q_D\}\bigr).
+\]
+For complete comparisons ($s=D$), one atlas entry query suffices for the base term even if both handles have arbitrarily different orientations and edit histories. The correction uses $O(k_x+k_y+\log D)$ time and no new retained words.
+\end{theorem}
+\begin{proof}
+Let the two anchored fragments on the compared logical intervals be $x_0(t)$ and $y_0(t)$ and their deviations $d_x(t),d_y(t)$, zero off their marked positions. Compute the base sum by Lemma~\ref{lem:atlas}. The remaining sum is exactly
+\begin{equation}\label{eq:correction}
+\sum_{t\in E_x\cup E_y}\bigl(d_x(t)y_0(t)+d_y(t)x_0(t)+d_x(t)d_y(t)\bigr),
+\end{equation}
+where the two exception sets use relative logical coordinates, not physical ones. The two exception iterators emit sorted offsets, so a single merge evaluates \eqref{eq:correction}, using zero for the missing deviation at an offset. Each step takes constant time from dictionary access and affine arithmetic. Lemma~\ref{lem:sparse} bounds iteration cost. Coincident positions, repeated assignments and marks of value zero are handled without special cases; no hashing, randomization, inverse or historical replay is used. The static base term has exactly the query cost of Lemma~\ref{lem:atlas}; complete arcs need one oracle entry. This proves the theorem.
+\end{proof}
+
+Theorems~\ref{thm:refine} and \ref{thm:patch}, Proposition~\ref{prop:struct}, and Corollary~\ref{cor:points} prove Theorem~\ref{thm:main}. An optional optimization could remove a mark when it coincides with its anchor by coalescing adjacent gaps. We do not require this, which is why $k$ counts touched positions rather than currently nonzero deviations. The guarantee is deterministic and does not average over a version path. For $k=O(D^{0.434})$, complete queries remain sublinear independent of the number of earlier operations or forks.
+
+\section{Comparisons and applications}\label{sec:compare}
+\paragraph{Relative versus absolute transforms.}
+One direct way to extend PMG~\cite{pmg} to static offset comparisons is to expand the dictionary to the $2ND$ rows $t\mapsto A_i[a+et]$ and apply its coordinate-aligned sampled-prefix construction to the expanded dictionary. Use the same thin-product kernel and the same grid $B$ in both schemes. The expanded-row method incurs $O((2ND)^2\lceil D/B\rceil D^{-\gamma}\log^2D)$ for its collection of indices, whereas the relative atlas uses $O(2DN^2\lceil D/B\rceil D^{-\gamma}\log^2D)$, a factor $D$ smaller in the stated construction bounds. Expanded input generation is also unnecessary. Both have the same per-fragment query exponent. The relative reduction matters for arbitrary shifted copies, because each comparison may pair fragments with independent offsets. PMG itself is still preferable if all coordinates are aligned and no relative transformations are needed; our larger atlas does not dominate it on its original interface. PMG's fixed-coordinate tree is not an arbitrary-offset rope. Our use of AVL join/split is a standard structural technique, not the source of the algebraic saving.
+
+\paragraph{Explicit sampled tables.}
+An explicit pair-prefix table at every shift and every grid boundary contains $\Theta(N^2D\lceil D/B\rceil)$ entries (up to redundant symmetry). Its fringe-scan algorithm costs $O(B)$ per fragment, even if entries are built by arbitrarily fast multiplication. At budget $O(N^2D^{1.5})$, that scheme uses $B=\Omega(D^{0.5})$ and can scan $\Theta(D^{0.5})$ positions in its worst case. The fine atlas supports $O(D^{0.434})$ at that budget. The full atlas stores $O(N^2D^{0.934})$ words rather than the $\Theta(N^2D)$ entries of an explicit all-pairs full-shift table, at the price of sublinear rather than constant query time. This last comparison is a tradeoff, not domination of the explicit table's query cost. No information-theoretic lower bound is inferred from the number of table entries.
+
+\paragraph{Hamming distance.}
+For binary-valued fragments, take $m>D$ and maintain the same operations restricted to binary output. For two length-$s$ strings $x,y$,
+\[
+\operatorname{Ham}(x,y)=\sum x_t+\sum y_t-2\sum x_ty_t.
+\]
+The result is in $[0,D]$, so its representative modulo $m$ is the exact integer Hamming distance. For an alphabet of fixed size $a_0$, use $a_0$ parallel indicator ropes and indices: the number of matches is $\sum_{z=1}^{a_0}\sum_t\mathbf1_{x_t=z}\mathbf1_{y_t=z}$, and the distance is $s$ minus that sum. Copies, paints, reversals, rotations and symbol assignments update the indicator ropes consistently; arbitrary numerical affine actions are not string operations. Constant alphabet size changes only a constant. The same static and persistent bounds apply. Squared Euclidean distance in the residue ring similarly follows from two unary second moments minus twice the dot product; an integer interpretation requires an adequate non-wrap bound.
+
+Boneh, Fried, Golan, Kraus and Porat's published Hamming Distance Oracles~\cite{hamming} (CPM 2026) gives, for two strings of lengths $n,m'$, constant alphabet, and $1\le x\le\min(n,m')$, a deterministic $\widetilde O(nm'/x)$ preprocessing bound and $O(x)$ query time for equal-length substrings. Concatenate the dictionary rows, their reversals and (if desired) duplicated circular copies into two strings of length $O(ND)$. Any cyclic arc of length at most $D$ in either orientation is a contiguous substring in this encoding. Substring queries to those strings simulate every static dictionary-fragment Hamming query. With $x=D^{0.434}$ (rounding as needed), the published guarantee gives $\widetilde O(N^2D^{1.566})$ preprocessing. Our fine atlas uses $O(N^2D^{1.5})$ time and words for the same query exponent. Conversely, taking the published guarantee at preprocessing exponent $1.5$ in $D$ (ignoring polylogarithmic factors) gives $x=D^{0.5}$, while ours gives $D^{0.434}$. We are comparing the available upper-bound formulas, not proving a lower bound on that oracle or claiming a new bound for unrestricted substrings longer than $D$. For a power-law comparison with polylogarithms in both $N$ and $D$, take $N=D^{\Theta(1)}$, e.g. $N=\lceil D^{18}\rceil$. Our theorem itself only requires the lower bound on $N$. The published oracle is static; one can combine it with the same persistent structural layer to obtain a fair comparison of the fragment backend.
+
+\begin{center}
+\begin{tabular}{@{}p{.43\linewidth}cc@{}}
+\toprule
+Static backend for arbitrary offsets & Construction & Fragment query\\
+\midrule
+Direct scan (dictionary only) & $O(ND)$ & $O(D)$\\
+Explicit samples, $B=D^{0.5}$ & $\Theta(N^2D^{1.5})$ entries & $O(D^{0.5})$\\
+CPM 2026 oracle, $x=D^{0.434}$ & $\softO(N^2D^{1.566})$ time & $O(D^{0.434})$\\
+Expanded PMG, AF-F16, same grid & $O(N^2D^{2.5})$ & $O(D^{0.434})$\\
+OrbitRope fine, AF-F14 & $O(N^2D^{1.5})$ & $O(D^{0.437})$\\
+\textbf{OrbitRope fine, AF-F16} & $\boldsymbol{O(N^2D^{1.5})}$ & $\boldsymbol{O(D^{0.434})}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The expanded PMG row is the upper bound from the same imported parameters on the transformed dictionary; its extra $D$ exponent is not asserted necessary for every possible implementation. The CPM construction time is distinguished from the explicit space count. The conditional algebraic approach does not contradict its conditional lower bound for combinatorial methods. We do not claim any lower bound for bit-parallel methods or priority over all other algebraic variants.
+
+\section{Long strings: a bounded-length Hamming oracle}\label{sec:long}
+The dictionary need not be supplied as a collection of short rows. The next reduction applies to the standard static setting of two long input strings, with the additional restriction that the requested substring length is at most a known parameter $D$. It also extends the structural layer to long persistent ropes.
+
+\begin{theorem}[Bounded-length queries in ordinary texts]\label{thm:long}
+Let two constant-alphabet strings have length at most $L$, with total input length $\Theta(L)$, and choose $2\le D\le L^{1/19}$. Under AF-F16, there is a deterministic exact data structure of preprocessing time and words
+\[
+ O(L^2/D^{1/2})
+\]
+that answers Hamming distances of arbitrary equal-length substrings of length at most $D$ in $O(D^{0.434})$ time. It also supports reversal of the second substring. The corresponding bound from the CPM 2026 oracle at query time $O(D^{0.434})$ is $\widetilde O(L^2/D^{0.434})$ preprocessing. In particular, for $D=\lfloor L^{1/19}\rfloor$, our exponents in $L$ are $2-1/38$ for preprocessing and $0.434/19$ for query time.
+\end{theorem}
+\begin{proof}
+Partition each string into consecutive blocks of length $D$, except for its possibly shorter final block, which is padded for indexing. Keep block identifiers and actual lengths. The dictionary has $N=O(L/D)$ rows, and can be padded with zero rows until $N\ge D^{18}$; this still has $N=O(L/D)$ since $D^{19}\le L$. Construct the fine atlas on the constant number of indicator channels for the alphabet. The cost is $O((L/D)^2D^{1.5})$, as stated.
+
+A valid substring of length at most $D$ intersects at most two blocks. Compute the block descriptors by integer division and remainder (no tree traversal is needed for the static query). The two substrings in their requested orientations have at most three overlapping fragment pairs in their joint refinement. All accessed positions belong to actual input, not padding. Evaluate the number of matching characters using the indicator products of Lemma~\ref{lem:atlas} and subtract from the length. The modulus may be any integer greater than $D$ of polynomial magnitude. Since there are only constantly many atlas calls, the bound follows. For two texts each of length $\Theta(L)$, the comparison substitutes $x=D^{0.434}$ in the published oracle's formula. For highly unequal lengths its bound can be smaller. Choosing $D$ at the indicated endpoint gives a polynomial improvement of $0.066/19$ in the preprocessing exponent at the same query exponent.
+\end{proof}
+
+For long substrings the block atlas alone can also be used: the immutable inputs have at most $O(1+s/D)$ overlapping block pairs for length $s$, so a query costs $O(\min\{s,(1+s/D)D^{0.434}\})$. This is not an improvement over the published unrestricted Hamming oracle at all lengths. If desired, additionally construct that oracle with $x=\lceil D^{1/2}\rceil$ (and on the reversed second text if needed); the combined preprocessing is $\widetilde O(L^2/D^{1/2})$, and static queries can select the better bound
+\[
+ O\bigl(\min\{s,D^{1/2},(1+s/D)D^{0.434}\}\bigr).
+\]
+Thus short queries benefit without increasing the published worst-case query exponent at that preprocessing budget. The hybrid uses the published oracle only on immutable input strings.
+
+\paragraph{Persistent extension to length $L$.} The structural proof never uses the equality of rope length and fragment capacity, except to bound the number of logical leaves by $D$. Allow total rope length at most $L$, with each leaf length at most $D$. Initialize each input from its actual block lengths by a balanced binary concatenation tree in linear time in the number of blocks; permit arbitrary same-length splices, point assignments, whole affine actions, rotations and interval reversals, and paints of length at most $D$. All split/join and range update bounds become $O(\log L)$ instead of $O(\log D)$; the algebraic backend is unchanged. In the numerical version one may choose a modulus $m$ of polynomial magnitude in $L$ when $N=\Theta(L/D)$; for the Hamming variant choose $m>L$ to recover distances of any length. Each query of length $s$ after arbitrary branching edits takes $O(\log L+\min\{s,fD^{0.434}\})$, where $f$ is its refinement count. Static short queries have constant refinement, while edited long ropes can be heavily fragmented. This extension is implemented and tested separately from the sparse-patch mode, which retains the original length-$D$ anchor.
+
+\section{Verification, scope, and further questions}
+The accompanying Python implementation has two exact backend substitutes: an explicit small-instance grid and a scanning-prefix oracle. Neither realizes the fast thin-product theorem. The implementation exercises the same dihedral coordinates, affine expansion, persistent core/view separation, AVL rotations, cut-and-splice operations, exception iteration and correction identities as the proof. The test suite exhaustively checks 362,448 small atlas product cases (including both directions, wrap, all lengths and grid sizes). It performs 37,800 branching rope update/query checks and 25,200 sparse patch update/query checks, with extra moment, invariant, and persistence assertions inside those iterations. Moduli 2, 12 and 101 are used to include zero multipliers and nonunits. It checks that a complete patch comparison makes at most one base grid lookup with zero fringe scanning. An additional 4,800 long-text splice and bounded-length Hamming checks exercise the block extension. A separate operation-count probe on ropes of lengths 32 through 4096 records height and new core allocations for a point edit after fragmentation. These are finite checks of the reductions, not measurements of the claimed asymptotic fast backend. The rational interval certificate checks the numerical hypotheses of Lemma~\ref{lem:exp}. Rebuild and rerun instructions are in the delivery README.
+
+The main limitation is the demanding thinness regime $N\ge D^{18}$ and the superquadratic-in-$N$ storage multiplier for general ranges. In the long-text corollary it becomes the restriction $D\le L^{1/19}$. The design targets dictionaries with exceptionally many short rows and many later comparisons, not typical small dictionaries or practical numerical FFT workloads. The sparse patch bound counts touched positions; if $k=\Theta(D)$, a linear scan can be faster. General OrbitRope queries depend on fragmentation and do not promise a sublinear worst-case bound over all possible histories. The expensive atlas is immutable; adding unrelated base rows is not an advertised online operation. No Lean formalization is supplied, and the paper does not independently establish the upstream theorem. Historical priority is not certified.
+
+\paragraph{Further research questions.}
+Can one replace the $2D$ relative-map atlas by a more compressed transform-domain index while retaining entry latency and deterministic exactness? Can several relative shifts share the AF-F16 recursion without expanding the row set? Can an output-sensitive multiscale atlas give $O(s^q)$ query time for all substring lengths with a comparable total budget? Can one dynamically admit new base rows without rebuilding their entire cross-dictionary atlas? Can interval exceptions, rather than singleton exceptions, be corrected with only a constant number of atlas calls per run and an adaptive choice of anchor? Finally, can the relative-orbit quotient be extended to richer permutation groups, especially affine permutations of a prime coordinate domain, without paying for every possible absolute direction? These are open extensions, not proved claims of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{avw} J. Alman and V. Vassilevska Williams. \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}. arXiv:2610.06783v1 (2026), Corollaries 26 and 31. \url{https://arxiv.org/abs/2610.06783v1}.
+\bibitem{af} ProveIt, \emph{Web theorem catalog: fine-grained algorithms}, AF-F14 and AF-F16. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Catalogued statements}; blob \texttt{d7324932a038d53bf3eb03702dede6b15c693127}.
+\bibitem{pmg} ProveIt, \emph{Persistent Mosaic Gram: Compressed range products across online, branching vector versions}, Dec. 3, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/persistent_mosaic_gram_2026-12-03/paper.tex}{Manuscript}; blob \texttt{dfc206a38b2acf38851663c6776767aa10a92dbd}.
+\bibitem{design} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}{Data structure designs}, and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorems}, including the \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web subcatalog}. Consulted Dec. 3, 2026.
+\bibitem{hist} ProveIt, \emph{The static complexity of fully persistent sparse products}, Dec. 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research}{Research package}.
+\bibitem{durable} Durable7, \href{https://github.com/VladimirReshetnikov/Durable7}{Repository overview} and \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/data-structure-catalog.md}{Data-structure catalog}, particularly Range-Update Sequence and Reversible Deque; consulted Dec. 3, 2026.
+\bibitem{hamming} I. Boneh, D. Fried, S. Golan, M. Kraus, and E. Porat. \emph{Hamming Distance Oracles}. 37th Annual Symposium on Combinatorial Pattern Matching (CPM 2026), LIPIcs 369, 1:1--1:12. \url{https://doi.org/10.4230/LIPIcs.CPM.2026.1}.
+\bibitem{avl} G. M. Adelson-Velsky and E. M. Landis. An algorithm for the organization of information. \emph{Soviet Mathematics Doklady} 3 (1962), 1259--1263.
+\end{thebibliography}
+\end{document}

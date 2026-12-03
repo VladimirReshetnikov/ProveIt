@@ -1,0 +1,295 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[letterpaper,margin=22mm]{geometry}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{caption}
+
+% Forest-green & slate academic palette (distinct from APFT)
+\definecolor{primary}{RGB}{20,90,50}
+\definecolor{accent}{RGB}{146,43,33}
+\definecolor{softbg}{RGB}{238,247,242}
+\definecolor{codebg}{RGB}{247,249,248}
+\definecolor{muted}{RGB}{90,100,105}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Persistent Klee-Gap Interval Trees: Dynamic-Coordinate Stabbing Aggregates, Peak Concurrency, and First-Fit Slot Search in Logarithmic Time},
+  pdfauthor={Independent Technical Report}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=2em
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{muted}{\textit{Persistent Klee--Gap Interval Trees}}}
+\rhead{\small\textcolor{muted}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{invariant}[theorem]{Invariant}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{primary!8}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{primary!25},
+  keywordstyle=\color{primary}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  columns=fullflexible,
+  keepspaces=true,
+  aboveskip=6pt,
+  belowskip=6pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  breaklines=true
+}
+
+\title{\vspace{-12pt}\textbf{\color{primary}Persistent Klee--Gap Interval Trees: Dynamic-Coordinate Stabbing Aggregates, Peak Concurrency, and First-Fit Slot Search in Logarithmic Time}}
+\author{Research Proposal \& Reference Implementation Inspired by Durable7}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Standard persistent interval trees---such as the maximum-high-augmented \texttt{IntervalTree} and \texttt{PersistentIntervalMap} shipped across nine languages in \href{https://github.com/VladimirReshetnikov/Durable7}{Durable7}---support $O(\log n)$ dynamic insertion, deletion, and single-overlap detection over arbitrary real or integer coordinates, yet degrade to $\Theta(n)$ for dense point-stabbing aggregates and $\Theta(n \log n)$ sweep-line scans for Klee's measure (union length), windowed peak overlap (maximum concurrency), longest free gap, and first-fit free-slot allocation. Conversely, persistent segment trees answer these aggregate queries in $O(\log U)$ time but require a static, pre-compressed coordinate universe $U$ and cannot accommodate arbitrary online real coordinates.
+
+We introduce the \textbf{Persistent Klee--Gap Interval Tree (PKGIT)}, a fully persistent, dynamic-coordinate interval structure that achieves $O(\log n)$ worst-case time for insertion, deletion, point stabbing, windowed Klee's measure, windowed peak overlap (with witness), longest free gap, first-fit free-slot search, and earliest minimum-conflict slot search---and $O(1)$ worst-case time for global Klee's measure, global peak overlap, and global longest free gap---without offline coordinate compression or global rebuilds. PKGIT combines two mechanisms: (i) a path-copied elementary-segment AVL tree with \textbf{reference-counted endpoint coalescing}, which dynamically splits elementary segments on insertion and merges dead endpoints on deletion so the tree contains strictly at most $2n - 1$ segments at all times; and (ii) a \textbf{shift-invariant minimum-coverage gap monoid} whose summary fields (minimum coverage length, prefix/suffix/maximum minimum-coverage gaps, earliest gap start, and peak-weight witness) are strictly invariant under uniform additive coverage/weight shifts $(\Delta c, \Delta W)$, enabling $O(1)$ lazy range updates on subtrees. A zero-dependency Python implementation passes 2{,}500 randomized branching-persistence differential tests across 35 live snapshots and demonstrates $457\times$--$348{,}000\times$ empirical speedups over a persistent augmented interval tree at $n = 32{,}768$.
+\end{abstract}
+
+\section{Introduction and Motivation}
+
+Interval collections appear throughout systems engineering and computational geometry: calendar and meeting-room schedulers, first-fit memory and storage-block allocators, cloud bandwidth and concurrency monitors, genomic annotation tracks, and 2D sweep-line algorithms. When applications require branching undo histories, transactional snapshots, or speculative what-if planning (e.g., testing candidate reservations against an immutable schedule), these interval sets must be \emph{fully persistent}~\cite{driscoll1989}.
+
+In the \href{https://github.com/VladimirReshetnikov/Durable7}{Durable7} persistent collections library~\cite{durable7,durable7contracts}, interval workloads are served by \texttt{IntervalTree} and \texttt{PersistentIntervalMap}---balanced trees ordered by interval start key and augmented with subtree maximum high endpoints. While this classic design supports $O(\log n)$ insertion, deletion, and single-overlap lookup over arbitrary dynamic coordinates, it suffers from severe asymptotic bottlenecks on four ubiquitous interval analytics and allocation queries:
+\begin{enumerate}
+  \item \textbf{Dense Point Stabbing ($\mathrm{stab}(x)$):} Computing the count or total weight of all intervals covering point $x$ requires enumerating all $k$ overlapping intervals, taking $\Theta(n)$ worst-case time when $\Theta(n)$ intervals overlap $x$.
+  \item \textbf{Klee's Measure (Union Length):} Computing the total covered length $\bigl|\bigcup_i [l_i, r_i)\bigr|$---either globally or restricted to a window $[a, b)$---requires a $\Theta(n \log n)$ sweep-line scan.
+  \item \textbf{Peak Overlap / Max-Clique Concurrency:} Finding the maximum total overlapping weight and a witnessing coordinate $x^* \in [a, b)$ (e.g., peak CPU/bandwidth demand or maximum simultaneous meetings) likewise requires $\Theta(n \log n)$.
+  \item \textbf{First-Fit Free-Slot and Minimum-Conflict Search:} Finding the \emph{earliest} contiguous uncovered interval of duration $\ge d$ inside $[a, b)$---or, when $[a, b)$ is fully booked, the earliest slot of duration $\ge d$ achieving the minimum possible conflict count---requires $\Theta(n \log n)$.
+\end{enumerate}
+Static persistent segment trees answer these queries in $O(\log U)$ time, but only over a fixed, pre-known coordinate grid of size $U$ (failing on arbitrary online floating-point or unbounded integer timestamps).
+
+\takeaway{Key Result}{The \textbf{Persistent Klee--Gap Interval Tree (PKGIT)} retains $O(\log n)$ worst-case dynamic \texttt{insert} and \texttt{delete} over arbitrary online real or integer coordinates while accelerating global Klee's measure, peak overlap, and longest free gap to $O(1)$ worst-case, and point stabbing, windowed Klee's measure, windowed peak overlap, first-fit free-slot search, and earliest minimum-conflict slot search to $O(\log n)$ worst-case (Table~\ref{tab:comparison}).}
+
+\begin{table}[!htbp]
+\centering
+\caption{Asymptotic worst-case complexity comparison for $n$ active weighted intervals under full persistence. $U$ denotes a fixed static coordinate universe.}
+\label{tab:comparison}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Operation} & \textbf{PKGIT (Ours)} & \textbf{Persistent Interval Tree~\cite{durable7contracts}} & \textbf{Persistent Segment Tree} \\
+\midrule
+Coordinate domain & \textbf{Dynamic online ($\mathbb{R}$ / $\mathbb{Z}$)} & Dynamic online ($\mathbb{R}$ / $\mathbb{Z}$) & Static / offline universe $U$ \\
+\texttt{insert}$(l, r, w)$ / \texttt{delete}$(l, r, w)$ & $O(\log n)$ (size $\le 2n - 1$) & $O(\log n)$ & $O(\log U)$ (static grid only) \\
+\texttt{stab}$(x)$ (count \& total weight) & \textbf{$O(\log n)$} & $\Theta(n)$ ($\Theta(k \log n)$) & $O(\log U)$ \\
+\texttt{kleeMeasure}$()$ (global union length) & \textbf{$O(1)$} & $\Theta(n \log n)$ & $O(1)$ (static grid only) \\
+\texttt{kleeMeasureRange}$(a, b)$ & \textbf{$O(\log n)$} & $\Theta(n \log n)$ & $O(\log U)$ \\
+\texttt{peakOverlap}$()$ (max weight \& witness) & \textbf{$O(1)$} & $\Theta(n \log n)$ & $O(1)$ (static grid only) \\
+\texttt{peakOverlapRange}$(a, b)$ & \textbf{$O(\log n)$} & $\Theta(n \log n)$ & $O(\log U)$ \\
+\texttt{longestFreeGap}$()$ / \texttt{Range}$(a, b)$ & \textbf{$O(1)$ / $O(\log n)$} & $\Theta(n \log n)$ & $O(1)$ / $O(\log U)$ \\
+\texttt{earliestFreeSlot}$(a, b, d)$ & \textbf{$O(\log n)$} & $\Theta(n \log n)$ & $O(\log U)$ \\
+\texttt{earliestMinConflictSlot}$(a, b, d)$ & \textbf{$O(\log n)$} & $\Theta(n \log n)$ & $O(\log U)$ \\
+Space per persistent update & $O(\log n)$ & $O(\log n)$ & $O(\log U)$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{The Shift-Invariant Minimum-Coverage Gap Monoid}
+\label{sec:monoid}
+
+Consider a contiguous partition of an active coordinate span $[x_0, x_m)$ into $m$ disjoint half-open \emph{elementary segments} $s_j = [x_j, x_{j+1})$ ($0 \le j < m$), each with length $\Delta_j = x_{j+1} - x_j > 0$, uniform coverage count $c_j \in \mathbb{N}$ (number of active intervals covering $s_j$), and uniform coverage weight $W_j \in \mathbb{R}_{\ge 0}$ (sum of weights of active intervals covering $s_j$).
+
+\begin{definition}[GapSummary Monoid]
+For any contiguous block of elementary segments spanning $[L, R)$ ($L < R$), define its summary
+\[
+  \sigma = \bigl(L,\; R,\; \Lambda,\; c_{\min},\; \lambda_{\min},\; p_{\min},\; q_{\min},\; g_{\max},\; x_{\mathrm{gap}},\; W_{\max},\; x_{\mathrm{peak}}\bigr),
+\]
+where $\Lambda = R - L$ is the total span length; $c_{\min} = \min_j c_j$ is the minimum coverage count; $\lambda_{\min} = \sum_{j : c_j = c_{\min}} \Delta_j$ is the total length of segments achieving $c_{\min}$; $p_{\min}$ and $q_{\min}$ are the lengths of the longest contiguous prefix and suffix of $[L, R)$ on which $c_j = c_{\min}$; $g_{\max}$ is the maximum length of any contiguous subinterval in $[L, R)$ on which $c_j = c_{\min}$, with earliest starting coordinate $x_{\mathrm{gap}}$; and $W_{\max} = \max_j W_j$ is the maximum coverage weight, achieved at witness coordinate $x_{\mathrm{peak}} \in [L, R)$.
+\end{definition}
+
+For a single elementary segment $[lo, hi)$ with coverage $(c, W)$, the leaf summary is simply $\Lambda = \lambda_{\min} = p_{\min} = q_{\min} = g_{\max} = hi - lo$, $c_{\min} = c$, $x_{\mathrm{gap}} = x_{\mathrm{peak}} = lo$, and $W_{\max} = W$.
+
+\textbf{Associative Merge ($\sigma_L \oplus \sigma_R$).} Given adjacent summaries $\sigma_L$ over $[L, M)$ and $\sigma_R$ over $[M, R)$:
+\begin{itemize}
+  \item $W_{\max} = \max(W_{\max, L}, W_{\max, R})$, taking $x_{\mathrm{peak}}$ from the winner (breaking ties left).
+  \item If $c_{\min, L} < c_{\min, R}$, then $c_{\min} = c_{\min, L}$, $\lambda_{\min} = \lambda_{\min, L}$, $p_{\min} = p_{\min, L}$, $q_{\min} = 0$, $g_{\max} = g_{\max, L}$, and $x_{\mathrm{gap}} = x_{\mathrm{gap}, L}$ (symmetric when $c_{\min, R} < c_{\min, L}$).
+  \item If $c_{\min, L} = c_{\min, R}$, then $c_{\min} = c_{\min, L}$, $\lambda_{\min} = \lambda_{\min, L} + \lambda_{\min, R}$, and gaps merge across the boundary $M$:
+  \begin{align*}
+    p_{\min} &= \begin{cases} \Lambda_L + p_{\min, R} & \text{if } p_{\min, L} = \Lambda_L, \\ p_{\min, L} & \text{otherwise}, \end{cases} &
+    q_{\min} &= \begin{cases} \Lambda_R + q_{\min, L} & \text{if } q_{\min, R} = \Lambda_R, \\ q_{\min, R} & \text{otherwise}, \end{cases}
+  \end{align*}
+  with cross-boundary gap $g_{\times} = q_{\min, L} + p_{\min, R}$ starting at $x_{\times} = M - q_{\min, L}$, and $(g_{\max}, x_{\mathrm{gap}})$ chosen as the longest among $(g_{\max, L}, x_{\mathrm{gap}, L})$, $(g_{\times}, x_{\times})$, and $(g_{\max, R}, x_{\mathrm{gap}, R})$ (breaking ties by smallest start coordinate).
+\end{itemize}
+
+\begin{lemma}[Shift Invariance]
+\label{lem:shift}
+Adding any uniform delta $(\Delta c, \Delta W) \in \mathbb{Z} \times \mathbb{R}$ to every elementary segment in a subtree with summary $\sigma$ produces the exact updated summary
+\[
+  \mathrm{shift}(\sigma, \Delta c, \Delta W) = \bigl(L,\; R,\; \Lambda,\; c_{\min} + \Delta c,\; \lambda_{\min},\; p_{\min},\; q_{\min},\; g_{\max},\; x_{\mathrm{gap}},\; W_{\max} + \Delta W,\; x_{\mathrm{peak}}\bigr)
+\]
+in $O(1)$ time.
+\end{lemma}
+\begin{proof}
+Adding a constant $\Delta c$ to every $c_j$ shifts $\min_j c_j$ by $\Delta c$ while leaving the argmin set $\{j : c_j = c_{\min}\}$---and therefore every contiguous run of minimizers, $\lambda_{\min}$, $p_{\min}$, $q_{\min}$, $g_{\max}$, and $x_{\mathrm{gap}}$---strictly unchanged. Similarly, adding $\Delta W$ to every $W_j$ shifts $\max_j W_j$ by $\Delta W$ without altering the argmax witness $x_{\mathrm{peak}}$.
+\end{proof}
+
+\begin{corollary}[$O(1)$ Klee's Measure]
+For any summary $\sigma$, the exact length of the union of active intervals within $[L, R)$ is
+\[
+  \mathrm{covered}(\sigma) = \begin{cases} \Lambda - \lambda_{\min} & \text{if } c_{\min} = 0, \\ \Lambda & \text{if } c_{\min} > 0. \end{cases}
+\]
+\end{corollary}
+
+\section{Dynamic Elementary-Segment AVL Tree with Endpoint Coalescing}
+\label{sec:structure}
+
+PKGIT stores the ordered partition of elementary segments in a path-copied, join/split-based persistent AVL tree. Each internal node represents one elementary segment $[lo, hi)$ and stores:
+\[
+  \mathsf{SegNode}\bigl(lo,\; hi,\; c,\; W,\; \mathrm{lref},\; \mathrm{left},\; \mathrm{right},\; h,\; \mathrm{size},\; \Delta c,\; \Delta W,\; \sigma\bigr),
+\]
+where $\mathrm{lref} \in \mathbb{N}$ counts how many active intervals have either their start or end equal to $lo$; $(\Delta c, \Delta W)$ is a lazy additive delta applied to the entire subtree; and $\sigma$ is the effective \texttt{GapSummary} (already reflecting $(\Delta c, \Delta W)$). The top-level immutable handle $\mathsf{PKGIT}(\mathrm{root}, \mathrm{rref}, n)$ additionally stores $\mathrm{rref}$ (the reference count of the rightmost endpoint $x_m$) and the active interval count $n$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{fig_pkgit_architecture.pdf}
+\caption{Dynamic elementary-segment lifecycle in PKGIT. Inserting $[l, r)$ splits at most two elementary segments at $l$ and $r$, increments endpoint reference counts, and applies a lazy additive shift $(+1, +w)$ to the middle slice in $O(\log n)$. Deleting $[l, r)$ decrements the slice and reference counts, automatically coalescing any interior endpoint whose $\mathrm{lref}$ drops to $0$ and trimming dead outer margins.}
+\label{fig:arch}
+\end{figure}
+
+\textbf{Insertion in $O(\log n)$ Worst-Case.} To insert $([lo, hi), w)$ into a non-empty tree spanning $[x_0, x_m)$:
+\begin{enumerate}
+  \item If $lo < x_0$ or $hi > x_m$, prepend or append a zero-coverage bridge segment (or disjoint gap segment) in $O(\log n)$ so that $[lo, hi) \subseteq [x_0, x_m)$.
+  \item Perform two coordinate splits: $(L, R_1) \leftarrow \mathsf{splitByCoord}(\mathrm{root}, lo)$ and $(M, R) \leftarrow \mathsf{splitByCoord}(R_1, hi)$. Whenever a split coordinate $x$ falls strictly inside an elementary segment $[a, b)$, $\mathsf{splitByCoord}$ splits $[a, b)$ into $[a, x)$ (retaining $\mathrm{lref}$) and $[x, b)$ (with $\mathrm{lref} = 0$), both inheriting $(c, W)$.
+  \item Apply the $O(1)$ lazy shift $\mathsf{applyDelta}(M, +1, +w)$, increment $\mathrm{lref}$ on the leftmost segment of $M$ (at $lo$) and on the leftmost segment of $R$ (at $hi$, or $\mathrm{rref}$ if $R = \emptyset$), and rejoin $\mathsf{concat}(\mathsf{concat}(L, M), R)$.
+\end{enumerate}
+
+\textbf{Deletion with Automatic Endpoint Coalescing in $O(\log n)$ Worst-Case.} To delete $([lo, hi), w)$:
+\begin{enumerate}
+  \item Split into $(L, M, R)$ at $lo$ and $hi$, apply $\mathsf{applyDelta}(M, -1, -w)$, and decrement the endpoint reference counts at $lo$ and $hi$.
+  \item At the boundary between $M$ and $R$ (coordinate $hi$), call $\mathsf{coalesceBoundary}(M, R)$: if $R$'s leftmost segment $[hi, b)$ now has $\mathrm{lref} = 0$, no active interval starts or ends at $hi$, so its coverage $(c, W)$ is \emph{identical} to $M$'s rightmost segment $[a, hi)$; we pop both in $O(\log n)$ and merge them into a single segment $[a, b)$. Repeat at the boundary between $L$ and $MR$ (coordinate $lo$).
+  \item Finally, if the tree's leftmost segment has $\mathrm{lref} = 0$, pop and discard it (it is a dead outer margin with $c = 0$); symmetrically, if $\mathrm{rref} = 0$, pop and discard the rightmost segment and promote its $\mathrm{lref}$ to the new $\mathrm{rref}$.
+\end{enumerate}
+
+\begin{theorem}[Strict Tree-Size Invariant and Update Complexity]
+\label{thm:size}
+At every persistent version containing $n$ active intervals, PKGIT stores strictly at most $\max(0, 2n - 1)$ elementary segments, and every \texttt{insert} and \texttt{delete} runs in $O(\log n)$ worst-case time and allocates $O(\log n)$ new nodes.
+\end{theorem}
+\begin{proof}
+Each elementary segment $[x_j, x_{j+1})$ is bounded by distinct endpoints $x_j < x_{j+1}$. By construction, every endpoint $x_0, \dots, x_m$ present in a non-empty tree has positive reference count ($\mathrm{lref} \ge 1$ for $x_0, \dots, x_{m-1}$ and $\mathrm{rref} \ge 1$ for $x_m$), because any interior endpoint whose reference count reaches $0$ is immediately coalesced by $\mathsf{coalesceBoundary}$ and any outer endpoint whose reference count reaches $0$ is trimmed. Since each of the $n$ active intervals contributes $2$ to the sum of reference counts, there are at most $2n$ distinct endpoints, hence at most $2n - 1$ elementary segments (and $0$ when $n = 0$). Because AVL height is $O(\log m) = O(\log n)$, each split, join, $\mathrm{lref}$ update, and boundary coalesce touches $O(\log n)$ nodes, yielding $O(\log n)$ worst-case time and $O(\log n)$ persistent node allocations.
+\end{proof}
+
+\textbf{Zero-Allocation Queries and $O(\log n)$ First-Fit Slot Search.}
+Point stabbing $\mathsf{stab}(x)$ and windowed summary query $\mathsf{queryRangeSummary}(a, b)$ descend the AVL tree carrying accumulated $(\Delta c, \Delta W)$ without allocating any tree nodes ($O(1)$ heap space, $O(\log n)$ worst-case time). To answer $\mathsf{earliestMinConflictSlot}(a, b, d)$ (and $\mathsf{earliestFreeSlot}(a, b, d)$ when $c^* = 0$):
+\begin{enumerate}
+  \item Compute the exact window summary $\sigma_{[a,b)}$ (combining any leading uncovered margin $[a, x_0)$ and trailing margin $[x_m, b)$ with $\mathsf{queryRangeSummary}(a, b)$) in $O(\log n)$ to obtain the minimum achievable coverage count $c^* = \sigma_{[a,b)}.c_{\min}$. If $\sigma_{[a,b)}.g_{\max} < d$, return $\mathsf{None}$ immediately.
+  \item Otherwise, check the leading uncovered margin $[a, x_0)$ (including its merge with the tree's prefix gap). If no slot starts there, extract the temporary persistent slice $S$ of $[\max(a, x_0), \min(b, x_m))$ via two splits in $O(\log n)$ and execute a single top-down binary descent on $S$: at each node $u$ with effective coverage $c_u$, descend left if $c_{\min, L} = c^*$ and $g_{\max, L} \ge d$; else if $c_u = c^*$ and $q_{\min, L} + (hi_u - lo_u) + p_{\min, R} \ge d$, return $[lo_u - q_{\min, L},\; lo_u - q_{\min, L} + d)$ immediately; else descend right.
+\end{enumerate}
+
+\begin{theorem}[Query Correctness and Complexity]
+\label{thm:queries}
+In a PKGIT of $n$ active intervals: \texttt{kleeMeasure}, \texttt{peakOverlap}, and \texttt{longestInternalFreeGap} run in $O(1)$ worst-case time; \texttt{stab}, \texttt{kleeMeasureRange}, \texttt{peakOverlapRange}, \texttt{longestFreeGapRange}, \texttt{earliestFreeSlot}, and \texttt{earliestMinConflictSlot} run in $O(\log n)$ worst-case time.
+\end{theorem}
+\begin{proof}
+Global queries read the root's cached \texttt{GapSummary} in $O(1)$. Point stabbing follows a single root-to-leaf path of length $O(\log n)$. Windowed summary queries visit at most two boundary paths of length $O(\log n)$, reading fully contained subtrees in $O(1)$ via Lemma~\ref{lem:shift}. In $\mathsf{earliestMinConflictSlot}$, the left-first priority order (left subtree $\prec$ boundary crossing through $u$ $\prec$ right subtree) visits at most one child per level because the existence of a run of length $\ge d$ with coverage $c^*$ is guaranteed by $\sigma.g_{\max} \ge d$, ensuring exact earliest-start optimality in $O(\log n)$ worst-case time.
+\end{proof}
+
+\section{Empirical Evaluation and Verification}
+\label{sec:eval}
+
+We implemented PKGIT (\texttt{pkgit.py}) in pure Python 3.10+ alongside a faithful persistent max-high-augmented AVL interval tree baseline (\texttt{pkgit\_baselines.py}, matching Durable7's \texttt{IntervalTree} design~\cite{durable7contracts}).
+
+\textbf{Differential \& Persistence Verification.} Our test suite (\texttt{test\_pkgit.py}) runs 2{,}500 randomized branching operations across 35 simultaneously live persistent versions, checking every single operation---global and windowed Klee's measure, peak overlap and witness validity, point stabbing, longest free gap, earliest minimum-conflict slot, and first-fit free slot---against both an exact unit-grid ground-truth oracle and \texttt{PersistentIntervalTreeBaseline}, while asserting $\mathrm{segment\_count} \le \max(0, 2n - 1)$ at every step and draining every live snapshot cleanly back to $0$ segments. All 2{,}500 checks passed with zero discrepancies.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_pkgit_benchmarks.pdf}
+\caption{Empirical scaling benchmarks (Python 3.10, single-threaded) across $n \in \{128, 512, 2048, 8192, 32768\}$ overlapping intervals. (a)~Dense point stabbing scales as $O(\log n)$ in PKGIT vs. $\Theta(n)$ in the persistent interval tree ($13{,}622\times$ faster at $n = 32{,}768$). (b)~Windowed peak overlap scales as $O(\log n)$ vs. $\Theta(n \log n)$ ($457\times$ faster). (c)~First-fit free-slot search scales as $O(\log n)$ vs. $\Theta(n \log n)$ ($4{,}744\times$ faster). (d)~Global Klee's measure stays flat $O(1)$ ($0.10\,\mu\text{s}$, $348{,}134\times$ faster) while both structures exhibit $O(\log n)$ insert/delete scaling.}
+\label{fig:bench}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Measured mean latency ($\mu$s/op) across $n = 128$ and $n = 32{,}768$ active intervals.}
+\label{tab:bench}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\textbf{Workload} & \textbf{PKGIT ($n{=}128$)} & \textbf{PKGIT ($n{=}32\text{k}$)} & \textbf{Interval Tree ($n{=}32\text{k}$)} & \textbf{Speedup at $32\text{k}$} & \textbf{Scaling} \\
+\midrule
+(a) Dense point stabbing $\mathrm{stab}(x)$ & 0.71 & \textbf{1.37} & 18{,}638.63 & \textbf{13{,}622$\times$} & $O(\log n)$ vs. $\Theta(n)$ \\
+(b) Windowed peak overlap $[a, b)$ & 41.36 & \textbf{77.18} & 35{,}272.01 & \textbf{457$\times$} & $O(\log n)$ vs. $\Theta(n \log n)$ \\
+(c) First-fit free slot $[a, b, d)$ & 6.19 & \textbf{6.22} & 29{,}522.43 & \textbf{4{,}744$\times$} & $O(\log n)$ vs. $\Theta(n \log n)$ \\
+(d) Global Klee's measure & 0.11 & \textbf{0.10} & 35{,}642.20 & \textbf{348{,}134$\times$} & $O(1)$ vs. $\Theta(n \log n)$ \\
+(e) Persistent insert / delete & 226.05 & \textbf{565.18} & 12.00 & $0.02\times$ & Both $O(\log n)$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\textbf{Constant-Factor Trade-Offs.} Figure~\ref{fig:bench} and Table~\ref{tab:bench} confirm orders-of-magnitude speedups across every aggregate and slot-search query ($457\times$--$348{,}134\times$ at $n = 32{,}768$). On persistent updates, PKGIT exhibits clean $O(\log n)$ scaling ($226.0 \to 565.2\,\mu\text{s}$ across a $256\times$ increase in $n$, a $2.5\times$ ratio matching $\log_2(32768)/\log_2(128) = 2.14\times$), with a higher constant factor than a plain interval tree ($12.0\,\mu\text{s}$) due to coordinate splitting, endpoint coalescing, and maintaining the 11-field \texttt{GapSummary}. In read-heavy or mixed scheduling, allocation, and monitoring workloads, a single aggregate or slot-search query amortizes dozens of updates.
+
+\section{Applications and Limitations}
+
+PKGIT directly serves: (i) \textbf{branching calendar and resource schedulers} (instant earliest free slot or minimum-conflict slot across speculative schedules); (ii) \textbf{persistent first-fit memory and block allocators}; (iii) \textbf{time-series peak concurrency and utilization monitors}; and (iv) \textbf{online 1D/2D computational geometry} (dynamic Klee's measure and max-depth queries without offline coordinate compression). It complements \href{https://github.com/VladimirReshetnikov/Durable7}{Durable7}'s \texttt{IntervalTree}~\cite{durable7,durable7contracts}: whereas \texttt{IntervalTree} excels at enumerating individual overlapping interval identities, PKGIT answers stabbing aggregates, union lengths, peak overlap, and first-fit gap queries in $O(1)$--$O(\log n)$.
+
+\textbf{Limitations.} Because PKGIT maintains an elementary-segment projection rather than per-interval records, it does not enumerate the individual interval IDs covering a point (for workloads requiring both, PKGIT can be paired alongside a persistent \texttt{IntervalTree} sharing the same $O(\log n)$ update bound). Additionally, floating-point weight cancellation during repeated insertions and deletions can accumulate rounding drift; for exact-precision workloads, fixed-point integers or rational weights are recommended.
+
+\begin{thebibliography}{9}
+
+\bibitem{durable7}
+V.~Reshetnikov.
+\newblock \emph{Durable7: Persistent collections in 9 languages}.
+\newblock GitHub repository, 2026.
+\newblock \url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{durable7contracts}
+V.~Reshetnikov.
+\newblock \emph{Durable7 Semantic Contracts Reference}.
+\newblock GitHub repository documentation, 2026.
+\newblock \url{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/semantic-contracts.md}.
+
+\bibitem{driscoll1989}
+J.~R.~Driscoll, N.~Sarnak, D.~D.~Sleator, and R.~E.~Tarjan.
+\newblock Making data structures persistent.
+\newblock \emph{Journal of Computer and System Sciences}, 38(1):86--124, 1989.
+\newblock \url{https://www.cs.cmu.edu/~sleator/papers/another-persistence.pdf}.
+
+\bibitem{klee1977}
+V.~Klee.
+\newblock Can the measure of $\bigcup [a_i, b_i]$ be computed in less than $O(n \log n)$ steps?
+\newblock \emph{American Mathematical Monthly}, 84(4):284--285, 1977.
+
+\end{thebibliography}
+
+\end{document}

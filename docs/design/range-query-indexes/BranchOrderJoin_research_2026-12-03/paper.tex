@@ -1,0 +1,372 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage{microtype,xcolor,hyperref,fancyhdr}
+\definecolor{inkblue}{RGB}{23,59,88}
+\hypersetup{colorlinks=true,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue,pdftitle={BranchOrderJoin: Persistent Range Comparisons with Fast Transactional Updates}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\textsc{BranchOrderJoin}}\fancyhead[R]{\small Research manuscript $\cdot$ 3 December 2026}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Otil}{\widetilde O}
+\newcommand{\D}{\mathcal D}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\inv}{\operatorname{Inv}}
+\newcommand{\gt}{\operatorname{GT}}
+\newcommand{\set}{\operatorname{Set}}
+\newcommand{\batch}{\operatorname{BatchSet}}
+\newcommand{\MM}{\operatorname{MM}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\RC}{\operatorname{RankCount}}
+\title{\vspace{-1em}\textbf{\color{inkblue}BranchOrderJoin: Persistent Range Comparisons with Fast Transactional Updates}\\[5pt]\large A signed-dominance compiler for bulk edits, inversion counts and exact range joins}
+\author{AI-assisted mathematical research}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+We design an immutable, fully persistent index for a fixed-length ordered array. It supports point assignment, atomic batches of assignments, exact inversion counts on arbitrary subarrays, and exact counts of the three comparison outcomes between any two ranges of a retained version. The key contribution is a signed-dominance compiler that constructs only the changed rows and columns of a block-pair order matrix, using rectangular matrix multiplication and buckets bounded by the number of \emph{changed} atoms rather than by total occupancy. With blocks of size $\Theta(\sqrt n)$, single assignments and arbitrary range queries take $\Otil(\sqrt n)$ worst-case time, and block-aligned queries take $O(\log^2 n)$. A batch of $n$ assignments takes $O_\eps(n^{(13-\sqrt7)/8+\eps})=O_\eps(n^{1.294281\ldots+\eps})$ worst-case time under the exact rectangular exponent reported in ProveIt, versus $\Otil(n^{3/2})$ for sequential path-copying block updates. The saving extends to batches of $k=n^\beta$ changes for every fixed $\beta>5/8$, with a sharper shape-dependent bound for edits concentrated in few blocks. Using only the catalogued square exponent $9/4$ gives $O_\eps(n^{21/16+\eps})$ for dense commits; even classical Strassen multiplication gives an unconditional polynomial saving over the same replay baseline. Retained incremental space is $\Otil(n)$ for a dense commit. All persistence bounds are worst-case and require neither a linear history nor amortized rebuilding. We provide proofs, a word-size analysis, a reference implementation, and reproducible branching-history tests. The comparison is to specified baseline algorithms, not a lower bound on all possible dynamic indexes.
+\end{abstract}
+
+\section{Problem and contributions}
+
+A range inversion query counts pairs of observations in temporal order that are in reverse value order. A more general comparison join asks how many observations in one selected window exceed observations in a second window. These queries arise in rank-based statistics (including the Mann--Whitney count with a separately reported tie count), monitoring and anomaly detection, historical data analysis, and transactional edits of ordered data. A comparison join is a count of all pairs, not a positional inner product: overlapping windows, repeated keys, and ties matter.
+
+Existing measured persistent sequences support associative summaries such as sums or extrema. An inversion summary is different: when concatenating two ranges one must count comparisons across the boundary, a statistic not determined by the inversion counts and lengths alone. We use an explicit coarse block matrix and an exact range-counting fringe correction. The new ingredient is an atomic bulk-update engine that avoids recomputing the same block-pair contributions separately for each changed observation. It is particularly relevant to an immutable collection with transactions or branches, where the caller may want one new snapshot without observing all intermediate states.
+
+\paragraph{Prior work and scope.} Duraj, Kleiner, Polak and Vassilevska Williams~\cite{duraj} established equivalences among static range inversion, range equality-pair and triangle-counting problems, including online query sequences on a static array. Their results motivate the use of matrix products. Their static query problems do not have our arbitrary-parent assignment and transactional interface. Persistent path copying is classical~\cite{dsst}; the baseline here is the explicit block-pair index with pointwise path-copy updates, not a claim that this is a proven optimal dynamic index. ProveIt's existing designs include persistent inverse, Gram, weighted-product, convolution, quantile, mode, and separator-contraction indexes~\cite{design}; the operation here is an order comparison join of observations in ranges of one version. Durable7's immutable sequences and checkpoint-differential vectors~\cite{durable} suggest the transaction interface and sharing discipline, not a claimed implementation in that library.
+
+The quantitative imports are the square multiplication bound from OpenAI's family 107 in the \texttt{web} catalog~\cite{openai107}, the every-field square exponent from family 379.6~\cite{openai379}, and the explicit rectangular law stated in a ProveIt research package~\cite{rectangular}. We use the latter as an assumption, as requested for this study; we do not independently verify these upstream theorems. We also inspected the AF-F14 thin-entry oracle in the Anthropic catalog~\cite{anthropic}. That oracle addresses a different aspect-ratio regime and is not needed for the present construction. The proofs below separate the elementary index and compiler from the multiplication hypotheses.
+
+\section{Interface and computational model}
+
+Fix $n\ge1$ and use half-open intervals of positions in $[0,n)$. A version $v$ represents an array $a^v=(a_0,\ldots,a_{n-1})$ of keys from a totally ordered universe. The public operations are:
+\begin{itemize}
+\item $\operatorname{Build}(a)$, $\operatorname{Get}(v,i)$, and $\set(v,i,x)$, which returns a new version with only position $i$ changed.
+\item $\batch(v,E)$, where $E$ is a list of $L$ assignments, returns one new version after last-write-wins normalization. Let $k$ be the number of distinct positions whose final values differ from the parent, and $r$ the number of blocks containing such positions. A net no-op may return the same handle. Intermediate states are not promised.
+\item For any intervals $I,J$ (possibly empty or overlapping), $\gt(v,I,J)=\sum_{i\in I,j\in J}\ind[a_i>a_j]$. The operation $\operatorname{Compare}$ returns $(\#>,\#=,\#<)$ on the same Cartesian product.
+\item $\inv(v,I)=\sum_{i,j\in I,\, i<j}\ind[a_i>a_j]$.
+\end{itemize}
+Versions are immutable, share unchanged nodes, and any retained version may be the parent of any edit, with no restriction on the branching degree. Queries do not allocate persistent nodes. We do not offer queries across two different versions, insertion/deletion of positions, or confluent merge as primitives. A caller may express a resolved merge as a batch of assignments. The domain comparison is deterministic; no hashing, probabilistic answer, or floating-point rounding is required.
+
+We measure exact arithmetic and comparison operations, with address and comparison operations of unit cost. We later give a word-RAM corollary for polynomially bounded integer keys and fixed rational bilinear multiplication algorithms. All logarithms are at least one in bounds. The notation $\Otil$ hides polylogarithmic factors in the relevant size parameters; an exponent written $+\eps$ allows any fixed positive slack and constants depending on that slack. A bulk operation must at least read its $L$ input records: this cost is displayed separately whenever $k$ may be smaller than $L$. Except where explicitly noted, space refers to retained reachable nodes, not to temporary algebraic workspace.
+
+\section{The persistent block index}
+
+Choose a block size $1\le b\le n$, let $m=\lceil n/b\rceil$, and partition the positions into consecutive blocks $B_0,\ldots,B_{m-1}$ of length $b$ except possibly the last. We use two block matrices:
+\begin{align*}
+Q_{pq}&=\sum_{i\in B_p,j\in B_q}\ind[a_i>a_j],\\
+H_{pq}&=\begin{cases}Q_{pq},&p<q,\\ \inv(a,B_p),&p=q,\\0,&p>q.\end{cases}
+\end{align*}
+In particular $Q_{pp}$ is \emph{not} the diagonal of $H$: a strict dominance count within a block does not enforce index order. Each matrix supports point addition and rectangle sum. A version contains the roots of both matrix indexes and of a positional rank-count tree.
+
+\subsection{Substrate and space}
+
+For the positional structure use a fixed binary segment tree on positions. At every node maintain a persistent balanced order-statistic tree on the keys of that node's interval, with multiplicities and subtree counts. A range count $\RC(I,x)=\#\{i\in I:a_i<x\}$ is obtained by decomposing the positional interval into $O(\log n)$ canonical nodes and taking a strict rank in each. Counts with $\le,>,\ge$ follow similarly. A point assignment changes at most $O(\log n)$ secondary trees by one deletion and one insertion; deterministic balanced trees give $O(\log^2 n)$ time and new nodes, worst case. Keys need not be globally compressed in advance. Initial reachable storage is $O(n\log n)$ (each element contributes at most one key to each ancestor); it can be built by point insertion in $\Otil(n)$ time. A value is also stored at the positional leaf. For a finite polynomial-size integer universe one may instead use a persistent implicit binary count trie, as in the supplied prototype; it incurs at most logarithmic additional space.
+
+For a block matrix, a fixed binary row tree stores at each node a persistent column segment tree giving the column sums over that row interval. To add $d$ to entry $(p,q)$, copy the row path to $p$ and at every copied node add $d$ to column $q$ by path copying. Rectangle queries take a canonical row decomposition and a column sum in each selected node. Both operations take $O(\log^2(m+1))$ time; updates allocate the same number of nodes. A dense $m\times m$ matrix has $O(m^2)$ reachable cells in this representation, since there are $O(m)$ row nodes, each with $O(m)$ column nodes. Building it by $m^2$ point additions costs $\Otil(m^2)$, or one can construct column trees bottom-up in $O(m^2)$.
+
+\subsection{Exact range queries}
+
+Let $I^\circ$ be the union of full blocks contained in $I$, with block index interval $P(I)$, and let $F(I)=I\setminus I^\circ$ be the fringe, of size less than $2b$. Include the last short block when fully contained. Write $\#_v(J,<x)$ and $\#_v(J,>x)$ for rank counts in a version. Then
+\begin{align}
+\gt(v,I,J)={}&\sum_{p\in P(I),q\in P(J)}Q_{pq}\notag\\
+ &+\sum_{i\in F(I)}\#_v(J,<a_i)
+  +\sum_{j\in F(J)}\#_v(I^\circ,>a_j).\label{eq:fringe}
+\end{align}
+The three terms partition pairs according to whether both positions are interior, the first is in the fringe, or just the second is in the fringe. This partition works for overlapping intervals as well. The number of ties is $|I||J|-\gt(v,I,J)-\gt(v,J,I)$, and the reverse count is the second dominance query.
+
+Similarly, writing $I=[l,u)$, we have
+\begin{align}
+\inv(v,I)={}&\sum_{p,q\in P(I)} H_{pq}\notag\\
+ &+\sum_{i\in F(I)}\#_v([i+1,u),<a_i)\notag\\
+ &+\sum_{j\in F(I)}\#_v(I^\circ\cap[0,j),>a_j).\label{eq:invfringe}
+\end{align}
+The masking of $H$ implements chronological order for all interior pairs. The two other terms partition the remaining pairs according to whether their first endpoint is in the fringe or is interior and their second endpoint is in the fringe. Each count is an interval rank query.
+
+\begin{lemma}[Query cost]\label{lem:query}
+Dominance, three-way comparison and inversion queries take $O(b\log^2(n+1))$ worst-case time. For block-aligned query intervals they take $O(\log^2(m+1))$ time. Empty intervals have the obvious zero answers. No persistent allocation is needed.
+\end{lemma}
+\begin{proof}
+Each equation uses one rectangle sum and $O(b)$ rank queries and leaf reads. Block-aligned ranges have empty fringes. The partition arguments establish correctness without assuming distinct keys or disjoint intervals.
+\end{proof}
+
+\section{Signed order matrices and point updates}
+
+\begin{definition}[Signed dominance]
+A labeled atom is $(x,p,w)$ consisting of an ordered key $x$, a block label $p$, and an integer or rational weight $w$. For lists $X,Y$ with row and column labels, define the bilinear matrix
+\[
+\D(X,Y)_{pq}=\sum_{(x,p,w)\in X}\sum_{(y,q,z)\in Y}wz\,\ind[x>y].
+\]
+Lists are interpreted as finite signed measures, so sums, differences, and duplicate atoms have their literal algebraic meanings.
+\end{definition}
+
+Let $A$ and $A'$ be the old and new block-labeled unit atom lists. The signed change list $\Delta=A'-A$ has at most $2k$ atoms: $-1$ at each old key and $+1$ at its new key in the same block. It is supported on $r$ row labels. By bilinearity,
+\begin{equation}
+\boxed{\quad Q'-Q=\D(\Delta,A')+\D(A,\Delta).\quad}\label{eq:delta}
+\end{equation}
+The use of $A'$ in the first term, rather than $A$, includes the quadratic correction $\D(\Delta,\Delta)$ exactly once. This identity also handles updates to both endpoints of the same pair, and changes that cancel in the aggregate histogram. It is essential not to separately add two old-snapshot corrections without the quadratic term.
+
+For one assignment at index $i\in B_p$, old key $x$ and new key $y$, form the new positional root before editing the matrix roots. For every block $B_q$ compute
+\begin{align*}
+u_q &= \#_{v'}(B_q,<y)-\#_{v'}(B_q,<x),\\
+w_q &= \#_{v}(B_q,>y)-\#_{v}(B_q,>x).
+\end{align*}
+Add $u_q$ at $(p,q)$ and $w_q$ at $(q,p)$ of $Q$. At $p=q$ both additions are made; equation~\eqref{eq:delta} justifies this even if their intermediate sum is negative. Apply the same corrections to off-diagonal entries of $H$ only when their row index is smaller than their column index. Its one changed diagonal entry is corrected by the difference in inversion contributions of position $i$ before and after the assignment, obtained from two rank counts on each version restricted to the left and right portions of $B_p$.
+
+\begin{lemma}[Point update]\label{lem:update}
+One assignment takes $O(m\log^2(n+1))$ worst-case time and new nodes. Its child and every old version are correct; the operation returns its input handle on a semantic no-op.
+\end{lemma}
+\begin{proof}
+The positional assignment and diagonal repair cost $O(\log^2 n)$; each of $m$ loop iterations takes a constant number of rank counts and matrix updates. Equation~\eqref{eq:delta} accounts for all entries. All edits act on freshly copied paths, so the bound is independent of parent age and the shape of the version tree.
+\end{proof}
+
+Sequentially applying this operation gives a baseline $\Otil(L+km)$ time for a normalized batch, and $\Otil(km)$ newly allocated nodes. The next section replaces the loop over individual edits by two rectangular products.
+
+\section{The sparse-side bucket compiler}
+
+\begin{lemma}[Signed-dominance compiler]\label{lem:compiler}
+Let one of $X,Y$ have at most $d$ atoms, the other at most $N$, and let their label sets have sizes $p,q$. For any integer $t\ge1$, set $s=\max(1,\lceil d/t\rceil)$. All entries of $\D(X,Y)$ can be computed exactly in
+\begin{equation}
+O\big((N+d)\log(N+d+2)+Nt+(p+q)s+pq+\MM(p,s,q)\big)\label{eq:compiler}
+\end{equation}
+arithmetic and comparison operations. Here $\MM(p,s,q)$ is the cost of an exact multiplication of a $p\times s$ by an $s\times q$ matrix. Empty or singleton buckets are permitted. The non-oracle workspace is $O(N+d+(p+q)s+pq)$ cells.
+\end{lemma}
+\begin{proof}
+Create a sorted event sequence of both lists in increasing key order, using a tie rule that places all $X$ events before all $Y$ events with the same key. Tie order within each role is immaterial. Consequently $x>y$ if and only if the event for $y$ precedes the event for $x$. In particular a strict inequality is never confused with equality even when ties cross a bucket boundary.
+
+Mark events from the side with $d$ atoms. Scan the sequence, starting a new bucket immediately before a marked event that would make the current bucket contain more than $t$ marked events. The resulting $s'$ buckets satisfy $s'\le s$ and each has at most $t$ marked atoms, regardless of its total length. Every $X,Y$ pair is either in one bucket or in distinct buckets.
+
+Number the buckets $0,\ldots,s'-1$. Define
+\[
+U_{ph}=\sum_{x\in X\text{ in bucket }h\text{ with label }p}w_x,
+\qquad V_{hq}=\sum_{y\in Y\text{ in buckets }<h\text{ with label }q}w_y.
+\]
+A pair from distinct buckets contributes if and only if the $Y$ bucket is earlier. Hence its exact aggregate matrix is $UV$. A scan of the events and maintained column-prefix weights constructs $U,V$ in $O(N+d+(p+q)s)$ operations. Zero padding gives the stipulated dimensions. Signed weights require no change to this calculation.
+
+For same-bucket pairs, enumerate just the Cartesian product of $X$ and $Y$ events in that bucket, add $w_x w_y$ to the appropriate entry when the $Y$ event precedes the $X$ event, and ignore the others. The number of enumerated pairs is at most
+\[
+\sum_h (\#\text{marked in }h)(\#\text{unmarked in }h)\le tN.
+\]
+This is the reason for bounding the marked side rather than the total bucket length. It remains true when all keys tie, when one bucket contains nearly all unmarked events, and when some signed contributions cancel. Summing the local matrix with $UV$ completes the answer. Sorting, construction, multiplication, and the local enumeration give~\eqref{eq:compiler}. Storage accounts for the two input factors, output, local accumulator and sorted events; the multiplication engine's own workspace is extra.
+\end{proof}
+
+\paragraph{Small example.} Suppose there are two blocks with old values $(3,1)$ and $(2,4)$, and an edit changes the first $3$ to $0$. Then $Q_{01}=1$ before the edit and $0$ after it. The first term of~\eqref{eq:delta} subtracts the comparison of $3$ with $2$ and adds none for $0$; the second term has support only in column zero. On the changed block's diagonal, both terms act, giving $Q_{00}=1$ before and after (one strictly ordered value pair in each case), while $H_{00}$ changes from $1$ to $0$. The distinction between $Q$ and $H$ is necessary.
+
+\section{The bulk commit engine}
+
+Normalize and validate the input assignments, using deterministic sorting by position and original input order or a balanced map with last-write-wins semantics. This takes $\Otil(L)$ time. Remove net no-ops after reading the parent values. If $k=0$, return the parent. Otherwise obtain $A'$ by the $k$ positional assignments; the old and new arrays can be enumerated in $O(n)$ time by tree traversal. Form $\Delta$ and relabel its $r$ affected blocks consecutively, retaining a map from compact labels to original labels.
+
+Use Lemma~\ref{lem:compiler} twice to construct
+\[
+R=\D(\Delta,A')\in\Q^{r\times m},\qquad S=\D(A,\Delta)\in\Q^{m\times r}.
+\]
+In each case the designated sparse side has at most $2k$ atoms. With $s=\max(1,\lceil 2k/t\rceil)$, use an $r\times s$ by $s\times m$ product and an $m\times s$ by $s\times r$ product. The two shapes have the same exponent in the tensor model; without this symmetry one can use the maximum of their separate costs. Transpose conventions do not reverse the comparison predicate: each product is constructed from its own correctly sorted events.
+
+For each affected row label add the corresponding row of $R$ to $Q$; for each affected column label add the corresponding column of $S$ to $Q$. Do the same to the upper-triangular off-diagonal entries of $H$. For its affected diagonal blocks, compute the new internal inversion counts by merge-sort inversion counting on the block values. The total size of these blocks is at most $n$, and the cost is $O(n\log n)$. Recompute or read their old diagonal values and apply the difference. Every unchanged block has an unchanged diagonal value. Publish the three new roots together; no old root is modified.
+
+\begin{theorem}[General transactional index]\label{thm:general}
+Let $n,b,m,L,k,r,t,s$ be as above, with $1\le k\le n$ and $s=\max(1,\lceil 2k/t\rceil)$. Define
+\[
+M(r,s,m)=\max\{\MM(r,s,m),\MM(m,s,r)\}.
+\]
+There is a deterministic, fully persistent exact index supporting the following worst-case bounds:
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Operation & Time \\\midrule
+Get & $O(\log n)$\\
+Set & $\Otil(m)$\\
+Range comparison or inversion & $\Otil(b)$; $O(\log^2(m+1))$ when aligned\\
+BatchSet, point engine & $\Otil(L+km)$\\
+BatchSet, bucket engine & $\Otil(L+n+nt+(r+m)s+rm+M(r,s,m))$\\
+Build & $\Otil(n+m^2+nt_0+ms_0+\MM(m,s_0,m))$, $s_0=\lceil n/t_0\rceil$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Initial retained space is $O(n\log n+m^2)$. A point assignment allocates $\Otil(m)$ nodes. A bucket batch allocates $\Otil(k+rm)$ persistent nodes, independent of the temporary multiplication workspace. The caller can choose either batch engine and any integer bucket cap $t$; no amortization or bound on the number of retained branches is required.
+\end{theorem}
+\begin{proof}
+Correctness and the first three operation costs are Lemmas~\ref{lem:query} and~\ref{lem:update}. The point engine is repeated point updating after normalization. For the bucket engine Lemma~\ref{lem:compiler} gives two rectangular products, $O(nt)$ local work per product, and factor construction $O((r+m)s)$ beyond sorting. The diagonal repairs cost $\Otil(n)$ and applying $O(rm)$ entry corrections to the matrix roots costs $\Otil(rm)$ time and nodes. The $k$ positional changes cost $\Otil(k)$, absorbed in $\Otil(n)$. Equation~\eqref{eq:delta} and the diagonal repair prove both matrix invariants. Build uses the compiler on $X=Y=A$ with $n$ designated atoms, and separately computes all internal block inversion counts. The space bound follows from the substrates; the version handle itself contains only a constant number of roots and size parameters. Sharing and the fact that every operation's cost is charged to its own input establish the bounds on any version tree.
+\end{proof}
+
+\section{Exponent laws and conditional improvements}
+
+We specialize to $b=\lceil\sqrt n\rceil$, hence $m=\Theta(\sqrt n)$. Write $k=\Theta(n^\beta)$, $r=O(n^\rho)$, where $0\le\beta\le1$, $0\le\rho\le\min(\beta,1/2)$ and nonzero $k$ also imposes $\beta\le\rho+1/2$ in power-law regimes. We may always pad to these upper bounds. In the following exponent statements $L=\Otil(k)$, or an additive $\Otil(L)$ is understood. The case of constant $n$ or $k$ is covered by the elementary index.
+
+\subsection{Square multiplication suffices}
+
+If square multiplication of side $h$ costs $O_\eps(h^{\omega+\eps})$ for $2\le\omega\le3$, split the inner dimension into panels of size $m$, so for $s\ge m$,
+\[
+\MM(m,s,m)\le O_\eps(s m^{\omega-1+\eps}).
+\]
+Pad the $r$ side to $m$. Set $s\asymp n^\sigma$ and $t\asymp n^{\beta-\sigma}$. In the regime $\sigma\ge1/2$, Theorem~\ref{thm:general} gives the exponent
+\[
+\max\{1+\beta-\sigma,\ \sigma+(\omega-1)/2,\ 1\}.
+\]
+The decreasing first term and increasing second term meet at $\sigma=(1+\beta-(\omega-1)/2)/2$. This is admissible ($1/2\le\sigma\le\beta$) when $\beta\ge(\omega-1)/2$, and the point engine is preferable for the stated bound below that threshold.
+
+\begin{corollary}[Square-only batch law]\label{cor:square}
+With the square multiplication hypothesis, a batch of $k=\Theta(n^\beta)$ has worst-case time $O_\eps(n^{f_\omega(\beta)+\eps})+\Otil(L)$, where
+\[
+f_\omega(\beta)=\begin{cases}
+\beta+\tfrac12,&\beta\le(\omega-1)/2,\\[2pt]
+\tfrac\beta2+\tfrac{\omega+1}{4},&\beta\ge(\omega-1)/2.
+\end{cases}
+\]
+The second regime is a strict polynomial improvement over point replay when $\beta>(\omega-1)/2$. For $\beta=1$, the exponent is $(\omega+3)/4$. With the catalogued $\omega\le9/4$ this is $21/16=1.3125$; with Strassen's~\cite{strassen} $\omega\le\log_2 7$ it is $1.4518387\ldots$ without any new conjectural import. The initial build can use the same cap for the $\beta=1$ regime. The square-panel implementation can stream panels, including cumulative bucket weights, in $\Otil(n)$ temporary cells.
+\end{corollary}
+\begin{proof}
+Substitute the intersection into the bound and use point replay outside the admissible regime. Streaming a panel needs at most $O(m^2)$ factor and accumulator cells, plus the sorted events and persistent roots. Process each panel before materializing the next, carry the cumulative column counts forward, and accumulate its product into the output; each within-bucket term is handled exactly once. Fixed-size recursive bilinear square multiplication can also use $O(m^2)$ scratch by depth-first evaluation (see Section~\ref{sec:word}).
+\end{proof}
+
+\subsection{The imported rectangular law}
+
+For clarity, the stronger hypothesis used next is precisely the upper-bound portion of the rectangular law stated in ProveIt's \texttt{exact\_rectangular\_matrix\_exponents.tex}~\cite{rectangular}: for fixed positive $x\ge y\ge z$, multiplication with side exponents $x,y,z$ over $\Q$ admits time $O_\eps(n^{W(x,y,z)+\eps})$, where
+\begin{equation}
+W(x,y,z)=x+y+\frac{\max\{0,(x+y)z-xy\}^2}{4xyz}.\label{eq:W}
+\end{equation}
+The tensor symmetry permits sorting the three exponents. At $z=0$, use the limiting value $x+y$, implemented by a constant number of outer products or ordinary matrix/vector operations. We do not require or assert the matching lower bound for our index. For square outer dimensions $n^{1/2}$ and middle dimension $n^\sigma$, this law simplifies to
+\begin{equation}
+W(1/2,\sigma,1/2)=\begin{cases}
+1,&0\le\sigma\le 1/4,\\[2pt]
+\tfrac12+\sigma+\dfrac{1}{16\sigma},&\sigma\ge1/4.
+\end{cases}\label{eq:balanced}
+\end{equation}
+Indeed, in the second branch substituting the sorted triple into~\eqref{eq:W} gives the same rational expression whether $\sigma$ is smaller or larger than $1/2$. The second branch is nondecreasing, strictly increasing for $\sigma>1/4$.
+
+\begin{theorem}[Rectangular batch law]\label{thm:rect}
+Under~\eqref{eq:W}, for every fixed $0\le\beta\le1$ the batch time is $O_\eps(n^{F(\beta)+\eps})+\Otil(L)$, where
+\begin{equation}
+F(\beta)=\begin{cases}
+\beta+\tfrac12,&0\le\beta\le\tfrac58,\\[3pt]
+1+\beta-\dfrac{\beta+\tfrac12+\sqrt{(\beta+\tfrac12)^2-\tfrac12}}{4},&\tfrac58<\beta\le1.
+\end{cases}\label{eq:phase}
+\end{equation}
+For every fixed $\beta>5/8$, the second branch is strictly below $\beta+1/2$ and strictly below the square-only branch with $\omega=9/4$. In particular
+\[
+\boxed{F(1)=\frac{13-\sqrt7}{8}=1.294281086\ldots.}
+\]
+The same dense bound applies to Build. The arbitrary-range query and point-update bounds remain $\Otil(\sqrt n)$, and a dense commit allocates only $\Otil(n)$ retained nodes.
+\end{theorem}
+\begin{proof}
+For $\beta\le5/8$ use the point engine. Otherwise choose $\sigma\in[1/2,\beta]$ and pad $r$ to $m$. The cost exponent of the bucket engine is bounded by
+\[
+\max\{1+\beta-\sigma,\ \tfrac12+\sigma+\tfrac{1}{16\sigma}\},
+\]
+where all factor and output costs are absorbed, including the $O(n)$ array scan. At $\sigma=1/2$ the first term is larger than $9/8$ precisely when $\beta>5/8$. At $\sigma=\beta$ the second term is at least $\tfrac12+\beta>1$, the first term. Monotonicity implies a unique intersection in $(1/2,\beta)$. It satisfies
+\[
+2\sigma^2-(\beta+\tfrac12)\sigma+\tfrac1{16}=0,
+\qquad \sigma=\frac{\beta+\tfrac12+\sqrt{(\beta+\tfrac12)^2-\tfrac12}}{4}.
+\]
+Use $t=\max(1,\lceil n^{\beta-\sigma}\rceil)$, giving~\eqref{eq:phase}. Because $\sigma>1/2$, $1+\beta-\sigma<\beta+1/2$. For $\sigma>1/2$, the rectangular exponent $\sigma+1/2+1/(16\sigma)$ is strictly smaller than the square-panel exponent $\sigma+5/8$; evaluating at the square balance and, if necessary, increasing $\sigma$ slightly shows strict improvement of the optimized maximum. At $\beta=1$, $\sigma=(3+\sqrt7)/8$; substitution gives the displayed constant. The build uses the same shape on two full lists. The remaining operations and allocation follow from Theorem~\ref{thm:general}.
+\end{proof}
+
+At the dense endpoint the effective cost per edit of an atomic commit is $O_\eps(n^{(5-\sqrt7)/8+\eps})$, with exponent $0.294281\ldots+\eps$. This division by batch length is a throughput statement, not a guarantee on a sequence of individually observable point assignments. The improvement factor over the replay baseline for a dense transaction is $n^{(\sqrt7-1)/8-o(1)}$, approximately $n^{0.205719-o(1)}$.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Time exponents for a normalized batch of $n^\beta$ edits. Each entry is an upper bound with arbitrary positive exponent slack. Square and rectangular columns assume the respective catalogued multiplication inputs.}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$\beta$ & Point replay & Square $9/4$ & Rectangular \\\midrule
+0.500 & 1.000000 & 1.000000 & 1.000000\\
+0.625 & 1.125000 & 1.125000 & 1.125000\\
+0.700 & 1.200000 & 1.162500 & 1.157616\\
+0.750 & 1.250000 & 1.187500 & 1.179806\\
+0.800 & 1.300000 & 1.212500 & 1.202282\\
+0.900 & 1.400000 & 1.262500 & 1.247924\\
+1.000 & 1.500000 & 1.312500 & 1.294281\\
+\bottomrule
+\end{tabular}
+\label{tab:exps}
+\end{table}
+
+\subsection{Locality-aware transactions}
+
+The use of a compact affected-block label set means one need not pad $r$ to $m$. Define $W$ on unsorted arguments by sorting them. A direct consequence of the compiler is the following shape-dependent law.
+\begin{corollary}[Localized batch bound]\label{cor:local}
+Under~\eqref{eq:W}, an admissible batch shape $(\beta,\rho)$ with $k=\Theta(n^\beta)$ and $r=O(n^\rho)$ admits worst-case exponent at most
+\begin{equation}
+G(\beta,\rho)=\min\!\left\{\beta+\tfrac12,\ \inf_{0\le\sigma\le\beta}
+\max\left\{1+\beta-\sigma,\ W(\rho,\sigma,\tfrac12),\ \rho+\tfrac12\right\}\right\}.\label{eq:local}
+\end{equation}
+It allocates $\Otil(n^\beta+n^{\rho+1/2})$ new persistent nodes if the bucket engine is used. For instance, a batch of $\Theta(n^{3/4})$ changes in $O(n^{1/4})$ blocks takes $O_\eps(n^{9/8+\eps})$ time and $\Otil(n^{3/4})$ retained nodes.
+\end{corollary}
+\begin{proof}
+Take $s\asymp n^\sigma$, $t\asymp n^{\beta-\sigma}$ in Theorem~\ref{thm:general}. The cost of reading and writing the factors is bounded by the sum of the two largest side exponents, hence absorbed by $W$. The scan exponent $1$ is absorbed by the local term. For the example choose $\sigma=5/8$. The sorted triple is $(5/8,1/2,1/4)$. Since $(5/8+1/2)(1/4)=9/32<5/16=(5/8)(1/2)$, the correction in~\eqref{eq:W} vanishes. The multiplication exponent is $9/8$, and the local exponent is $1+3/4-5/8=9/8$. The retained-node bound is immediate. The infimum in~\eqref{eq:local} can be approached with fixed rational shape parameters at arbitrary positive exponent slack; it is a bound on this compiler, not an optimality claim for the problem.
+\end{proof}
+
+The caller may use the point engine for small transactions and choose a cap for a known workload shape. A fixed positive exponent tolerance permits a finite rational grid of shapes, by continuity of the expressions on the compact exponent domain with the boundary conventions. Round $\log_n k,\log_n r$ upward to this grid and select a corresponding prechosen cap and exact matrix routine, or use point replay. This implements the stated family uniformly over batch sizes at the cost of the fixed slack. No online prediction of the edit set is used; its size and support are known once the batch has been read.
+
+\section{Exactness, arithmetic size and transient workspace}\label{sec:word}
+
+The statements above are valid in the exact arithmetic/comparison RAM under the stated multiplication algorithms. An arithmetic exponent over complex numbers alone does not imply a word-RAM time bound. There is, however, a useful rational-field instantiation when the imported exponent is interpreted in its usual bilinear tensor sense (as in the every-field/rectangular catalog statement).
+
+\begin{proposition}[Fixed rational bilinear recursion]\label{prop:word}
+Suppose a fixed rectangular matrix multiplication tensor of dimensions $(p,q,r)$, each at least two, has an exact bilinear algorithm of rank $R$ over $\Q$. Its tensor-power recursion on dimensions $(p^h,q^h,r^h)$ can be evaluated on integer inputs of magnitude $n^{O(1)}$, $h=O(\log n)$, using integers of $O(\log n)$ bits and $O(R^h\operatorname{polylog} n)$ word operations, with $O(p^hq^h+q^hr^h+p^hr^h)$ additional cells. Constants may depend on the fixed algorithm.
+\end{proposition}
+\begin{proof}
+Write the fixed algorithm as $R$ products of input linear forms followed by output linear combinations. Multiply each of the three coefficient arrays by a fixed common denominator $D\ge1$, turning their coefficients into integers. For the tensor-power algorithm the resulting output is scaled by $D^{3h}$: each of the two input transformations contributes $D^h$ and the output transformation contributes $D^h$. Every intermediate integer is a sum of at most an exponential-in-$h$ number of products of bounded-in-magnitude fixed coefficients and one or two original inputs. Equivalently, the largest intermediate magnitude is bounded by $n^{O(1)} C^{O(h)}$ for a constant $C$ depending only on the fixed forms; even summing all rank products contributes at most $R^h$. Thus $O(\log n)$ bits suffice, and at the end exact division by $D^{3h}$ recovers the ordinary integer matrix product. A sufficiently large fixed word-size multiplier, or a fixed number of standard words, accommodates these integers. Basic integer operations cost constant or polylogarithmic time on the usual RAM variants.
+
+At each level compute one pair of transformed subblocks at a time, recurse, accumulate its contribution in the output blocks and release the temporary product. All three dimensions shrink by fixed factors at every level, so the per-stack workspace is a geometric sum of the input/output sizes. The rank is at least each of $pq,qr,pr$ by the elementary tensor flattening lower bounds. Consequently the linear-work overhead at each level is at most a fixed constant times $R^h$ summed over $h$ levels. This gives the claimed time and scratch bound.
+\end{proof}
+
+For any fixed positive shape exponents and target slack, the definition of a rational-field asymptotic bilinear exponent supplies a sufficiently large fixed base block algorithm whose tensor powers realize the bound with that slack, padding dimensions within constant factors for rational shapes or using an arbitrarily close rational aspect ratio. Constant-width dimensions are handled directly. Thus under the rational bilinear exponent assumptions, Theorems~\ref{thm:rect} and~\ref{thm:general} have deterministic word-RAM instantiations for polynomially bounded integer keys. For unit weights, all dominance factors and corrections are integer counts of magnitude $O(n^2)$ before fixed-form coefficient growth; neither probabilistic modular recovery nor arithmetic over growing, unverified finite fields is required. This is an existence/asymptotic instantiation; the supplied Python code does not implement the catalogued fast multiplication routines. The simpler unconditional Strassen instantiation uses only integer additions and multiplications.
+
+For the dense rectangular choice $\sigma=(3+\sqrt7)/8$, the factor workspace is $\Otil(n^{1/2+\sigma})=\Otil(n^{(7+\sqrt7)/8})$, about $n^{1.205719}$ cells. With a depth-first fixed-form recursion as above this also bounds the algebraic scratch up to arbitrary slack. The square-only variant can instead stream $m$-wide panels in $\Otil(n)$ scratch and has the slightly larger $21/16$ exponent. Retained space in both cases is $\Otil(n)$ per dense commit; temporary scratch is not falsely counted as persistent storage. For a forest of operations with point updates $P$ and bucket commits $j$ of shapes $(k_j,r_j)$, retaining all handles costs
+\[
+\Otil\!\left(n+m^2+P m+\sum_j(k_j+r_jm)+V\right),
+\]
+where $V$ counts handles, including no-op handles if separately retained. Sequential point-engine batches may instead be accounted for by their constituent point allocations. This is a direct summation, not an amortization argument.
+
+\section{Comparison, limitations and extensions}
+
+\subsection{What is improved}
+
+At $b\asymp\sqrt n$, the conventional block-pair index updates $\Theta(\sqrt n)$ candidate rows/columns entries for each nontrivial edit and performs range queries in $\Otil(\sqrt n)$. Its point replay engine charges $\Otil(k\sqrt n)$ for a batch. There are worst-case inputs for which the direct algorithm's loop performs $\Theta(k\sqrt n)$ iterations, regardless of how many entry changes could later cancel. Our engine retains the same query interface and point bound but avoids that multiplicative loop for large transactions. The following comparisons are of algorithms in the same block-index family, with the respective multiplication hypotheses stated explicitly:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Dense commit engine & Time exponent & Query exponent\\\midrule
+Point replay (classical) & 1.500000 & 0.5\\
+Sparse-side buckets with Strassen (unconditional) & 1.451839 & 0.5\\
+Square-panel buckets, $2.371177$ bound cited in~\cite{openai107} & 1.342794 & 0.5\\
+Square-panel buckets, catalog $9/4$ & 1.312500 & 0.5\\
+Rectangular buckets, imported law & 1.294281 & 0.5\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The published static range-query literature~\cite{duraj} offers sophisticated offline and online algorithms, and newer algebraic bounds may improve those too. We do not claim a new global record for general static range inversion, dynamic online single-update range inversion, or all conceivable batch indexes. In particular the conditional exponent is not an unconditional numerical speedup over tuned code; the improvement is a proved asymptotic upper-bound separation from the explicit replay engine and the square-only instantiations. A batch is one API operation, and a client requiring intermediate queryable states cannot charge all their materialization to the final commit. The paper's new content is the signed sparse-side batch compiler, its integration with two persistent block matrices, and the resulting shape-sensitive worst-case transaction bounds.
+
+\subsection{Weighted observations and statistics}
+
+The algebra admits weights: give each array position a nonnegative polynomially bounded integer weight $w_i$, and let comparison and inversion queries sum $w_i w_j$ over qualifying pairs. Replace positional multiplicity by total weight and the point change list by the old negative and new positive weighted atom, allowing a joint key/weight assignment. Equations~\eqref{eq:fringe}, \eqref{eq:invfringe}, and~\eqref{eq:delta} are unchanged after multiplying each fringe count by its endpoint weight. Weighted internal inversions can be computed by merge sort, summing the weights of the unmerged suffix on the left when a smaller right element is taken. The ties identity uses $\big(\sum_{i\in I}w_i\big)\big(\sum_{j\in J}w_j\big)$; strict comparisons are unchanged. All asymptotic bounds hold in the arithmetic model, and the rational recursion permits polynomially bounded integer weights on the word RAM. This extension is proved by the same identities; the reference index implements unit weights, while the standalone compiler tests signed weights.
+
+Two disjoint ordered windows supply the exact three-way count needed for common rank-test statistics and an empirical probability of superiority. The inversion query gives exact disorder counts, useful for checking large corrected sequences without scanning the full range. All counts remain available at historical snapshots. An arbitrary predicate between keys, cross-version comparison joins, edits changing the length, and approximate summaries need different analysis. These are outside our theorem. It would also be interesting to combine this construction with a persistent sequence substrate for efficient insertions and with a version-aware cost model for cross-snapshot comparisons.
+
+\section{Reproducibility and implementation notes}
+
+The companion \texttt{orderjoin.py} implements path-copied positional value-count tries and two-level matrix range-sum trees, the point and bucket engines, strict comparison queries, three-way counts, and inversion queries. It uses immutable dataclasses and an injectable exact matrix-product routine. Its default schoolbook engine verifies the compiler identity; an optional exact Strassen panel engine realizes the square-panel recursion with a configurable base-case cutoff. The prototype materializes the full factors, rather than implementing the streamed-panel scratch optimization. Neither engine realizes the faster catalogued exponents. The default bucket cap is illustrative; the exponent script provides the theoretical choices. The theoretical dispatcher chooses the point engine when favorable, while the reference API exposes the choice explicitly. All positions are zero-based and intervals half-open; out-of-domain edits fail before publishing a new version. The fixed integer universe in the reference code is a deliberate simplification of the comparison-tree model.
+
+The supplied deterministic tests (seed 20261203) ran successfully. They checked 2,800 signed rectangular compiler instances (including both choices of designated side, repeated keys, negative weights and empty lists), 546 exhaustive small array/block-size cases, and 1,400 transactions across 50 branching histories. There were 4,200 version checks, including historical replay; each compares queries and the block-matrix invariant against independent direct enumeration. No-op identity and the bound on the number of enumerated local candidate pairs are tested. Additional tests cover 250 signed rectangular Strassen products, 24 Strassen-backed transactions with old-root replay, and rejection of an invalid transaction without changing its parent. The script \texttt{exponents.py} independently evaluates the formulas and numerically checks the dense and localized balances, emitting \texttt{exponents.csv}. These are correctness and analytic-bound checks, not wall-clock performance evidence. The new argument is a human-readable proof, not a machine-checked formalization.
+
+\begin{thebibliography}{9}
+\bibitem{duraj} L. Duraj, K. Kleiner, A. Polak, and V. Vassilevska Williams. \emph{Equivalences between triangle and range query problems}. SODA 2020, pp. 30--47. \href{https://doi.org/10.1137/1.9781611975994.3}{DOI: 10.1137/1.9781611975994.3}; \href{https://arxiv.org/abs/1908.11819}{arXiv:1908.11819}.
+\bibitem{dsst} J. R. Driscoll, N. Sarnak, D. D. Sleator, and R. E. Tarjan. \emph{Making data structures persistent}. Journal of Computer and System Sciences 38(1), 86--124, 1989. \href{https://doi.org/10.1016/0022-0000(89)90034-2}{DOI: 10.1016/0022-0000(89)90034-2}.
+\bibitem{strassen} V. Strassen. \emph{Gaussian elimination is not optimal}. Numerische Mathematik 13, 354--356, 1969. \href{https://doi.org/10.1007/BF02165411}{DOI: 10.1007/BF02165411}.
+\bibitem{openai107} OpenAI math, family 107.1. \emph{An Upper Bound of 9/4 for the Matrix Multiplication Exponent}, 2 October 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/107.1-an-upper-bound-of-9-4-for-the-matrix.md}{ProveIt web statement}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026}{upstream snapshot}.
+\bibitem{openai379} OpenAI math, family 379.6. \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{ProveIt web statement}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{upstream snapshot}.
+\bibitem{rectangular} ProveIt research package. \emph{Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $\omega=9/4$}. The imported theorem labeled A04 and its unified balanced rectangular law. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents/exact_rectangular_matrix_exponents.tex}{Exact LaTeX source}; inspected blob \texttt{6096ecba029f3947a73e111daf87ddf713a3b4f8}. This is the source of hypothesis~\eqref{eq:W}, not a claim of independent verification.
+\bibitem{anthropic} Alman and Vassilevska Williams. \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}. \href{https://arxiv.org/abs/2610.06783v1}{arXiv:2610.06783v1}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{ProveIt web, AF-F14}. Reviewed but not used as a hypothesis.
+\bibitem{design} ProveIt. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem catalog}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/README.md}{data structure design index}. Accessed 3 December 2026.
+\bibitem{durable} Durable7. \href{https://github.com/VladimirReshetnikov/Durable7}{Persistent data structures and authenticated collections}; repository README, semantic and performance-contract overview. Accessed 3 December 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,260 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,geometry,microtype,xcolor,hyperref}
+\geometry{margin=1in}
+\definecolor{navy}{HTML}{17466A}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={ForkJoin: Compressed Range Joins and Persistent Pair Selection}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\OO}{\widetilde O}
+\newcommand{\FJ}{\textsc{ForkJoin}}
+\newcommand{\Count}{\operatorname{Count}}
+\newcommand{\Mass}{\operatorname{Mass}}
+\newcommand{\Select}{\operatorname{Select}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\title{\textbf{ForkJoin: Compressed Range Joins\\and Persistent Pair Selection}\\[4pt]\large Thin-product oracles, sparse geometric indexes, and branching edits}
+\author{Research manuscript}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a deterministic data structure for online equality-pair counts between arbitrary intervals of two weighted sequences, including intervals from independently branching historical versions. Its static core replaces the dense block-pair table of Duraj, Kleiner, Polak and Vassilevska Williams (SODA 2020) with a sparse two-dimensional range index for infrequent keys and a compressed thin-product oracle for frequent keys. Assuming the concrete thin-product theorem AF-F14 in ProveIt's web catalog, for $b=n^a$, $0<a<437/18437$, preprocessing time and words of storage are $\OO(n^2/b^{937/437})$ and worst-case count time is $\OO(b)$. At fixed query exponent this saves a factor $b^{63/437}$ over the materialized block-pair table, for unrestricted key distributions. A parameterized thin-product theorem enlarges the regime of polynomial savings. Bit-prefix decompositions extend the same soft bounds to strict key comparisons and position-ordered pairs (in particular, ordinary range inversion counts). Independent versions support point replacements in $O(\log^2 n)$ time and new space, and queries in $\OO(b+k)$ time, where $k$ is the number of net-changed positions inside the two query intervals relative to the base snapshots. We give a joint-version checkpoint variant with uniform worst-case query time, an explicit global amortization proof under branching, and exact rank, selection, sampling, and reporting algorithms. The gains concern a stated near-quadratic-space regime, not an unrestricted dynamic record. Executable specifications and differential tests accompany the paper; the fast imported oracle itself is not implemented.
+\end{abstract}
+
+\section{Problem and contribution}
+Two sequences $A,B$ of lengths $n_A,n_B\ge1$ contain records $(x_i,w_i)$, with a key $x_i$ and a nonnegative integral weight $w_i$. Put $n=n_A+n_B$. A weight may encode multiplicity, or a nonnegative integer-valued measure. A query gives half-open position intervals $I,J$ and asks for
+\begin{equation}\label{eq:query}
+ C_P(A,I;B,J)=\sum_{i\in I,j\in J}w_iw_j\,P(i,x_i,j,x_j).
+\end{equation}
+The predicate is one of four fixed choices: key equality, strict key dominance $x_i>x_j$, or either of these with the additional requirement $i<j$. We allow overlap of intervals and different lengths. For ordinary unweighted range inversion count, choose $A=B$, $I=J$, and the fourth predicate. For the number of unordered equal pairs in an interval choose the third predicate. In a database interpretation, the two intervals filter different ordered tables, and the first predicate counts their equijoin with bag semantics. Neither all join pairs nor all possible intervals need be stored.
+
+\paragraph{Model.} Keys are integers from a fixed ordered universe $[0,U)$ with $U=n^{O(1)}$, and weights are at most $n^{O(1)}$; this includes word-sized timestamps, compressed categorical keys, and polynomially bounded multiplicities. We assume a word RAM with enough bits for polynomially bounded integers and pointers (a constant number of words suffices for sums and products); standard arithmetic and comparison on such words cost constant time. For arbitrarily many retained versions use address words of length $\Omega(\log(n+T))$, where $T$ is the number of updates. Soft-$O$ notation hides polylogarithms in $n$; imported oracle costs are interpreted in their stated polynomially bounded integer model. All algorithms except exact uniform sampling are deterministic. We use no assumption about distribution, distinct-key count, or sparsity of the join output.
+
+\paragraph{Why this is different.} The ProveIt design catalog already contains compressed historical Gram indexes, matrix-inverse indexes, weighted matrix products, convolution, quantile and mode indexes \cite{design}. Our operands are \emph{histograms of arbitrary position intervals}, not arbitrary fixed-coordinate historical vectors or entries of a fixed matrix product. The key difference is a frequency-dependent representation that works with an unrestricted alphabet and does not materialize the frequent-key block-pair matrix. The closest published starting point is the online range-pair algorithm of Duraj et al. \cite{duraj}, Section 5, which stores a dense block-pair prefix table. We retain its sound block-and-fringe strategy while changing both the frequent and infrequent components. Persistence uses path-copying as in Durable7's immutable-collection contract \cite{durable}, and separates logical updates from the static expensive oracle. We make no claim to have implemented a production port of Durable7.
+
+\section{The imported theorem and the static index}
+The only nonstandard input is the following explicitly cataloged claim. As requested, we accept it rather than attempting an independent verification.
+
+\begin{quote}\small
+\textbf{Input AF-F14 (Corollary 26, concrete trade-off).} Given integer matrices $X\in\mathbb Z^{M\times D}$ and $Y\in\mathbb Z^{D\times M}$ of entries of magnitude $M^{O(1)}$, with $M\ge D^{18}$, deterministic preprocessing time and space $O(M^2/D^{0.063})$ suffice to answer any entry $(XY)_{ij}$ in $O(D^{0.437})$ time. See the fine-grained-algorithms statement catalog in \cite{af}.
+\end{quote}
+We also use AF-F12, which gives, for every $\epsilon<\epsilon_*:=\log 4/(5\log 10)$ and $q>0$, some $\gamma>0$ with preprocessing and space $O(M^2\log^2 D/D^\gamma)$ and query $O(D^q\log D)$ for $2\le D\le M^\epsilon$. The value of $\gamma$ depends on $\epsilon,q$; no quantitative value is inferred from this existence statement. The derivations below are independent of the details of the oracle, and can use an explicit product table or direct dot products when the theorem is not assumed. The paper's source basis is the web catalog and design catalog, not the correctness of unrelated claims in either catalog.
+
+\subsection{Heavy and light keys}
+Fix integral parameters $b,D\ge1$. Define $M=\lceil n/b\rceil+1$. A key is heavy if its total number of nonzero-weight occurrences in $A,B$ exceeds $n/D$; otherwise it is light. There are fewer than $D$ heavy keys. Pad the heavy-key dimension to $D$ and the row and column counts to $M$ if needed. Store sorted position lists and prefix sums of weights for every key in both arrays. For a key $x$, let $f_A(x,I)$ denote its total weight in $I$; it is computed by two binary searches in $O(\log n)$ time. Similarly define $f_B$.
+
+For each light key $x$, and each pair $(i,j)$ of its nonzero-weight occurrences in $A,B$, insert the point $(i,j)$ with weight $w_iw_j$ into a static weighted two-dimensional orthogonal range-sum index. If $r_x,s_x$ are its occurrence counts, then $r_x+s_x\le n/D$. The number of inserted points is
+\[
+ K=\sum_{x\text{ light}}r_xs_x\le\frac{n}{4D}\sum_x(r_x+s_x)\le\frac{n^2}{4D}.
+\]
+The inequality uses $4r_xs_x\le(r_x+s_x)^2$. A balanced range tree on first coordinates, with a sorted array of second coordinates and cumulative point weights at each node, requires $O(K\log(n+1))$ words and $O(K\log^2(n+1))$ deterministic build time (sort separately or merge at each node). A rectangle is decomposed into $O(\log n)$ canonical first-coordinate nodes, each answered with two binary searches. Query time is $O(\log^2 n)$, even for an empty index. Weights, not expanded copies, are stored. The range tree directly counts light-key pairs for an arbitrary rectangle; no block-pair table is allocated for them.
+
+\subsection{Compressed heavy-prefix products}
+For block boundaries $p=0,b,2b,\ldots\le n_A$, store
+\[
+ X_{p/b,x}=f_A(x,[0,p)),\qquad Y_{x,r/b}=f_B(x,[0,r)),
+\]
+for the corresponding boundaries of $B$ and heavy keys $x$. The trailing incomplete block needs no additional boundary. The input matrices take $O(MD)$ words and can be constructed in $O(n+MD)$ time after grouping keys. All entries are bounded by the total input weight. In the regimes of interest $M=n^{\Omega(1)}$, so they meet the oracle's polynomial magnitude hypothesis. For aligned cores $I_0=[pb,qb)$, $J_0=[rb,sb)$, the heavy-pair mass is
+\begin{equation}\label{eq:core}
+ (XY)_{q,s}-(XY)_{p,s}-(XY)_{q,r}+(XY)_{p,r}.
+\end{equation}
+Unlike the materialized strategy, these entries are computed only when needed. We pass the \emph{prefix} matrices to AF-F14: applying a prefix sum transform to a black-box entry oracle for ordinary block products would not by itself give constant-many entry lookups.
+
+\begin{lemma}[Exact fringe decomposition]\label{lem:fringe}
+For any $I,J$ let $I_0,J_0$ be the maximal unions of complete blocks with endpoints at multiples of $b$, possibly empty. Let $I_f=I\setminus I_0$, $J_f=J\setminus J_0$. If $C_L$ is the light range-tree answer and $C_H$ is the aligned heavy answer, set to zero if a core is empty, then
+\begin{align*}
+ C_{=}(A,I;B,J)= C_L+C_H
+  &+\sum_{i\in I_f,\, x_i\text{ heavy}} w_i f_B(x_i,J)\\
+  &+\sum_{j\in J_f,\, x_j\text{ heavy}} w_j f_A(x_j,I_0).
+\end{align*}
+The fringe sums use fewer than $4b$ positions in total.
+\end{lemma}
+\begin{proof}
+Light pairs are counted once in the range tree. Heavy pairs partition disjointly into core--core, fringe--all, and core--fringe pairs; the last two terms evaluate precisely the latter two pieces. If no aligned full block fits, the entire interval has length less than $2b$; otherwise each of its two fringes is shorter than $b$. Equation \eqref{eq:core} counts the first piece by bilinearity. This proves correctness, including overlapping intervals, zero weights, and unequal lengths.
+\end{proof}
+
+\begin{theorem}[Generic static compiler]\label{thm:generic}
+Suppose a thin-product oracle on dimensions $M,D$ uses preprocessing time $P(M,D)$, storage $S(M,D)$, and entry-query time $Q(M,D)$. The static equality index has
+\begin{align*}
+ \text{preprocessing}&=\OO(n+MD+n^2/D+P(M,D)),\\
+ \text{space}&=\OO(n+MD+n^2/D+S(M,D)),\\
+ \text{worst-case count}&=O(b\log n+\log^2 n+Q(M,D)).
+\end{align*}
+All intervals and queries are online and may be adaptive.
+\end{theorem}
+\begin{proof}
+Construct the two components and the per-key position lists as above, then use Lemma \ref{lem:fringe} for each query, with four oracle calls if both cores are nonempty. No part of the preprocessing depends on future query endpoints. Dictionary lookup can be deterministic via sorted keys or balanced search trees. This gives the stated costs.
+\end{proof}
+
+\section{Explicit exponents and comparison with prior art}
+\begin{theorem}[Concrete compression law]\label{thm:main}
+Accept AF-F14. For each fixed $a$ with $0<a<437/18437$ and block size $b=\lceil n^a\rceil$, there is an equality-pair index with preprocessing time and space
+\[
+ \OO\left(\frac{n^2}{b^{937/437}}\right),\qquad
+ \text{worst-case query time }\OO(b).
+\]
+The bounds hold for arbitrary sequences in the model of Section 1. The exponent $937/437=2.1441647597\ldots$ is explicit.
+\end{theorem}
+\begin{proof}
+Choose $D=\lfloor b^{1000/437}\rfloor$ (at least one). Then $D^{0.437}=O(b)$. Since $M=\Theta(n/b)$, the strict inequality on $a$ gives $M\ge D^{18}$ for all sufficiently large $n$. Here $MD$ is dominated by $M^2/D^{0.063}$, using $M\ge D^{18}$, and $n$ is dominated in the stated regime. By Theorem \ref{thm:generic}, the nontrivial terms are
+\[
+ \frac{n^2}{D}=O(n^2/b^{1000/437}),\qquad
+ \frac{M^2}{D^{0.063}}=O(n^2/b^{2+63/437}).
+\]
+The second dominates the first. Rounding alters constant factors only. This yields the claim. The finite exceptions for each fixed $a$ can use direct computation.
+\end{proof}
+
+\paragraph{A direct comparison at fixed latency.} In the published online algorithm of Duraj et al. \cite[Section 5]{duraj}, a decomposition with $M$ blocks stores the entire $M\times M$ block-pair table and its two-dimensional prefix sums. Thus it uses $\Theta(M^2)$ words for that table and must write $\Theta(M^2)$ entries, regardless of which matrix multiplication algorithm computes them. Its fringe work is $O(b\log n)$. This baseline applies to two sequences by concatenating them and querying intervals in their respective segments; the same table architecture can be extended to weights. At the same nominal block size and soft query budget, Theorem \ref{thm:main} improves the static space and preprocessing relative to this \emph{explicit table} by a polynomial factor $b^{63/437}$ (up to logarithms). The comparison does not posit a lower bound for all range-pair structures or all possible choices of the baseline's parameters. For example, all-identical keys or a constant alphabet can be handled much more cheaply than either worst-case bound by direct frequency queries.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Method & Count time & Storage (words) & Build time\\
+\midrule
+Explicit block-pair table & $\OO(b)$ & $\Theta(n^2/b^2+n)$ & $\Omega(n^2/b^2)$\\
+Direct key scan & $\OO(U)$ & $\OO(n)$ & $\OO(n)$\\
+\FJ{} static (AF-F14) & $\OO(b)$ & $\OO(n^2/b^{937/437})$ & $\OO(n^2/b^{937/437})$\\
+\bottomrule
+\end{tabular}
+\caption{Comparison of architectures at a common block size. The first row gives a lower bound on the work of explicitly constructing that table, not a lower bound for the problem. The last row is restricted to Theorem \ref{thm:main}'s regime. Direct key scan uses occurrence lists; it can instead scan the smaller interval.}
+\label{tab:compare}
+\end{table}
+
+At $a=1/50$, for example, the exponent of the explicit table is $1.96$, whereas our static exponent is $1.9571167048\ldots$. These are small but strict polynomial improvements, not a prediction of practical speed. Conversely, with space budget $\OO(n^{2-\sigma})$ and $0<\sigma<937/18437$, the new query exponent is $437\sigma/937$, compared with $\sigma/2$ for the block-table trade-off at this budget. The saving in query exponent is $63\sigma/1874$. The explicit table cannot use the smaller blocks while staying within that word budget. These comparisons use the output size of the published architecture and remain valid if its multiplication subroutine is replaced with a faster one.
+
+\begin{theorem}[Larger regime with the parameterized oracle]\label{thm:general}
+Accept AF-F12. For each fixed
+\[
+ 0<a<\frac{\epsilon_*}{2+\epsilon_*}=0.05679\ldots,
+\]
+there is a constant $\delta(a)>0$ such that the static equality index has query time $\OO(n^a)$ and time and space for preprocessing $\OO(n^{2-2a-\delta(a)})$.
+\end{theorem}
+\begin{proof}
+Choose $d$ strictly between $2a$ and $\epsilon_*(1-a)$, set $D=\lfloor n^d\rfloor$, and choose $\epsilon$ strictly between $d/(1-a)$ and $\epsilon_*$. The padded dimension satisfies $D\le M^\epsilon$ eventually. Choose $q>0$ with $dq<a$, then invoke AF-F12 with its corresponding positive $\gamma$. The generic compiler gives query $\OO(n^a)$ and preprocessing exponents at most
+\[
+ 1,\quad 1-a+d,\quad 2-d,\quad 2-2a-\gamma d.
+\]
+Each is strictly below $2-2a$: the input exponent uses $d<\epsilon_*(1-a)<1-a$. The minimum of the four positive gaps yields a valid $\delta(a)$. The statement does not specify its numeric value.
+\end{proof}
+
+\paragraph{Boundaries of the improvement.} The concrete exponent regime is near quadratic space and very small polynomial query latency. The theorem does not improve the low-space or $O(n)$-query workload bounds of \cite{duraj}, does not assert an optimal space--time product, and does not refute a lower bound for generic dynamic matrix multiplication. AF-F14 is a compressed integer-entry oracle, not a faster way to output an entire quadratic-size matrix. This distinction is precisely why it helps a read index. The bounds are conditional on the cataloged results; no assumption of a practically available implementation is made.
+
+\section{Comparison and position-order compilers}
+Suppose keys are represented as fixed-width unsigned integers of $W=\lceil\log_2 U\rceil$ bits. For two unequal keys, the most significant bit where they differ determines their order. For $s\in\{0,\ldots,W-1\}$, make a pair of sequences from $A,B$ with new keys $\lfloor x/2^{s+1}\rfloor$. In the left sequence retain the weight if bit $s$ is one, otherwise set it to zero. In the right retain it if bit $s$ is zero, otherwise set it to zero. Equality of the new keys means agreement of all more significant bits. The equality index on these masked sequences counts exactly the pairs whose highest differing bit is $s$ and whose left key is greater. Each pair with $x_i>x_j$ has exactly one such bit.
+
+Similarly let $L=\lceil\log_2(\max(n_A,n_B))\rceil$. For the predicate $i<j$, a pair has a unique most significant differing position bit $p$, with bit $p$ zero on the left and one on the right. Encode the common position prefix $\lfloor i/2^{p+1}\rfloor$ as an additional component of the equality key, and mask weights by the appropriate position bit. Combining these two reductions gives at most $LW=O(\log^2 n)$ equality-index instances. Compound labels can be encoded by mixed-radix integers of polynomial magnitude. Empty bit families (one possible value or one possible position) produce zero for the corresponding strict predicate.
+
+\begin{corollary}[Four predicates, one trade-off]\label{cor:four}
+All four predicates of Section 1 admit the static preprocessing, space and count bounds of Theorems \ref{thm:main} and \ref{thm:general}, up to the hidden polylogarithmic factors. This includes classical range equality-pair and inversion queries on a single sequence.
+\end{corollary}
+\begin{proof}
+For equality and position-order equality use zero or one position-bit decomposition; for dominance use the key-bit decomposition; for dominance with position order use their Cartesian product. The highest-differing-bit certificates partition the desired pairs disjointly. Query each equality instance on the original position intervals, and sum. Each instance has length $n$ and polynomially bounded weights; masks do not change lengths. The count of instances is polylogarithmic.
+\end{proof}
+This construction is related to the range-query equivalences of \cite{duraj}. We give the explicit order decomposition because it applies directly to unequal weighted sequences, overlapping intervals, and the exact positional predicate needed by the dynamic layer. The base-compression gain already holds for equality without using this reduction.
+
+\section{Independent fully persistent versions}
+The static index is built on two base snapshots $A^0,B^0$. Subsequent versions of each sequence form an arbitrary rooted tree under point replacement of the key and weight. The version trees are independent: an old version of $A$ may be queried with an unrelated version of $B$. No future history is assumed. We retain all roots for all versions.
+
+\subsection{Persistent weighted occurrence service}
+Use an implicit balanced binary segment tree on positions. At each position node maintain a binary sum tree on the key universe $[0,U)$ containing weighted key counts for that positional segment. Point replacement subtracts the old record and adds the new one along a single position path, path-copying the necessary key-tree nodes. Store the actual record at the position leaf. Each update costs $O(\log(n+1)\log(U+1))=O(\log^2 n)$ time and new words, and a rectangle query in position and key space costs the same: decompose the position interval into $O(\log n)$ nodes and query each key range in $O(\log U)$. Old records are retrieved in $O(\log n)$. A no-op may reuse the same immutable handle. Initially construct by inserting records at cost $O(n\log^2 n)$; this is dominated by our static bound. These are ordinary persistent segment trees, not an additional imported theorem. This service computes equality-key mass and mass on either side of an arbitrary key, even a key not present at initialization.
+
+For each independent version maintain a second path-copied segment tree of bits indexed by position, one exactly where the current record differs from the corresponding base record (including weight). On update, adjust only the affected dirty bit. It is essential to compare records to the base, not simply log every edit; an edit followed by its exact undo removes the dirty bit. Enumerate the dirty leaves in a query interval in $O((k+1)\log n)$ time by pruning empty subtrees and those disjoint from the interval. This is deterministic and requires no hashing, no mutable global cache and no replay of old updates.
+
+\subsection{Bilinear sparse correction}
+Treat a record at position $i$ with key $x$ and weight $w$ as a weighted atom $w e_{i,x}$. An entire sequence is a sum of atoms, and \eqref{eq:query} extends by linearity to signed differences in either argument. Use the same notation $C_P(A,I;B,J)$ for this bilinear extension. For versions $A^v,B^u$ define $\Delta A=A^v-A^0$, $\Delta B=B^u-B^0$. The identity
+\begin{equation}\label{eq:delta}
+ C_P(A^v,I;B^u,J)=C_P(A^0,I;B^0,J)
+  +C_P(\Delta A,I;B^u,J)+C_P(A^0,I;\Delta B,J)
+\end{equation}
+is exact. It is crucial that the first correction uses the \emph{current} right version: this automatically includes all mixed terms $C_P(\Delta A,I;\Delta B,J)$, with no explicit cross product of dirty positions. Using both base versions for the corrections would omit those terms.
+
+For each dirty left position $i\in I$, the atom difference is the new weighted record minus the base weighted record; evaluate it against $B^u$ by at most two weighted occurrence rectangle queries. For key dominance the right key range is $[0,x)$; for equality it is $[x,x+1)$. If position order is required, intersect $J$ with $[i+1,n_B)$. The second correction enumerates dirty right positions in $J$, evaluating against $A^0$ with the left key range $(x,U)$ or $\{x\}$ and, for position order, the left position restriction $i<j$. Empty intersections contribute zero. This covers label changes, mass changes, keys introduced after initialization, and arbitrarily repeated replacements.
+
+\begin{theorem}[Edit-sensitive full persistence]\label{thm:persistent}
+Let $P_0,S_0,Q_0$ be the static preprocessing time, space and count time for one of the four predicates. After $T$ updates in total, the independent-version structure has
+\begin{align*}
+ \text{initial time}&=P_0+O(n\log^2 n),\\
+ \text{retained space}&=S_0+O((n+T)\log^2 n),\\
+ \text{worst-case update time and allocation}&=O(\log^2 n),\\
+ \text{worst-case query}&=Q_0+O((k_I+k_J+1)\log^2 n),
+\end{align*}
+where $k_I,k_J$ count net-changed positions relative to the respective base snapshots, \emph{inside} the two query intervals. The query may choose any two retained versions.
+\end{theorem}
+\begin{proof}
+The persistent occurrence service and dirty tree give the update and space bounds. Enumerate the dirty leaves and apply \eqref{eq:delta}; every pair involving a change is accounted for algebraically, including simultaneous changes to both operands. Each changed position needs $O(\log^2 n)$ work. The base query is static and correct by Corollary \ref{cor:four}. No ancestor walks or global version-order assumptions enter the bound.
+\end{proof}
+In particular, for intervals with $k_I+k_J=O(b)$ the conditional query guarantee remains $\OO(b)$, while branching edits cost only polylogarithmic time. This holds regardless of the depth of either version or the number of updates outside the queried intervals. For heavily modified intervals, a fallback enumerates the smaller current interval and queries the other occurrence service per record, giving $O(\min(|I|,|J|)\log^2 n)$ additional choice of algorithm. The dirty-tree counts allow the choice to be made before enumerating. The cost can therefore be bounded by the minimum of this fallback and the static-plus-patch method. This is not a uniform $\OO(b)$ bound across arbitrary distant histories; the next section addresses a restricted version interface where one can provide it.
+
+\section{Uniform queries on joint branching snapshots}
+In some applications one version handle contains both sequences and a query always selects both operands from that handle. We now give an optional synchronous checkpoint scheme for this \emph{joint} interface. Its purpose is to show that branching itself need not cause repeated uncharged checkpoint builds. It is a space--update trade-off, not a faster-update claim against the best dynamic indexes.
+
+Keep the persistent occurrence service for both sequences and store the parent and one old/new record difference on every version-tree edge. Mark the root and build a static index there. Fix an integer $h\ge1$. At creation of a child $v$ find its nearest marked ancestor by walking parents. If its distance is at most $2h$, record that anchor for $v$. Otherwise (necessarily the distance is exactly $2h+1$), mark the ancestor $m$ exactly $h$ edges above $v$ and synchronously build the static index on the pair of arrays at $m$. Record $m$ as $v$'s anchor. Older handles may keep the anchor assigned at their creation; they do not require rewriting. A mark is global for purposes of subsequent parent walks. No background work is assumed.
+
+\begin{lemma}[Disjoint promotion certificates]\label{lem:charges}
+If the version tree has $T$ update edges, there are at most $\lfloor T/h\rfloor$ nonroot marks, for an arbitrary adversarial insertion order.
+\end{lemma}
+\begin{proof}
+Charge the $h$ edges on the triggering path from the new mark $m$ down to $v$. Compare a new mark $m$ with any earlier nonroot mark $z$ and its charged downward segment. If the two marks are incomparable, their descendant subtrees are disjoint. If $m$ is below $z$, the nearest earlier mark above the trigger is at depth at least that of $z$, and $m$ is $h+1$ edges below that nearest mark. Hence $m$ is more than $h$ edges below $z$ and the two charged segments cannot meet. If $m$ is above $z$, the triggering path cannot pass through $z$, since then its nearest earlier mark would be at or below $z$ and $m$ could not be above $z$. It therefore cannot meet the segment charged to $z$, all of whose edges lie strictly below $z$. The marks are distinct by the construction. All charged edges are disjoint, proving the bound.
+\end{proof}
+
+\begin{theorem}[Checkpointed joint persistence]\label{thm:checkpoint}
+For the joint interface and any fixed $h\ge1$, after $T$ point updates the scheme has worst-case count time $Q_0+O(h\log^2 n)$, amortized update time $O(h+\log^2 n+(P_0+n\log n)/h)$, and total retained space $O(S_0(1+T/h)+(n+T)\log^2 n)$.
+\end{theorem}
+\begin{proof}
+Every handle is within $2h$ of its stored anchor. This is preserved on insertion, and global marking can only reduce nearest-anchor distances. Thus the parent walk costs at most $2h+1$. To rebuild at $m$, materialize its two sequences by traversing the persistent trees or by $n$ point reads, at cost at most $O(n\log n)$, then run the static preprocessing. Lemma \ref{lem:charges} bounds the number of builds. The storage bound charges one static index per mark and includes all persistent update nodes, edge records and roots. To query version $v$, use the base index at its anchor and telescope the signed record differences on the at most $2h$ intervening edges separately for $A$ and $B$. Apply \eqref{eq:delta} with this anchor as the base; use the current $B$ and anchor $A$ for the corrections. Bilinearity permits repeated positions in the edge list; no deduplication is required. Every correction costs $O(\log^2 n)$, giving the claimed worst-case query time. The triggering update may take $P_0+O(n\log n)$ time; only the amortized bound is asserted.
+\end{proof}
+Set $h=b$ for uniform $\OO(b)$ queries and amortized update time $\OO(b+P_0/b)$ in the concrete regime. This is expensive for a huge near-quadratic static index. The independent-version interface of Theorem \ref{thm:persistent} is preferable when changes are locally sparse. In particular, Theorem \ref{thm:checkpoint} does not magically build the index between two unrelated marked snapshots; we do not claim the same uniform query cost for independent cross-checkpoint queries. The checkpoint schedule proof is useful separately for any static oracle with inexpensive signed edit corrections.
+
+\section{Ranked access, sampling, and reporting}
+The count service is also a navigable measure on the rectangle. Conceptually sort all qualifying weighted pairs lexicographically by $(i,j,c)$, where $0\le c<w_iw_j$ denotes a unit of mass. In the unweighted case $c=0$. We neither store these tuples nor expand weights.
+
+\begin{lemma}[Unranking by rectangle counts]\label{lem:select}
+If $0\le r<C_P(A,I;B,J)$, the pair and copy of rank $r$ can be found by at most $O(\log n)$ rectangle counts, using only query subintervals of $I,J$.
+\end{lemma}
+\begin{proof}
+Bisect $I$ into a left and right half, count pairs in the left half against all of $J$, and compare this count with $r$. Choose the left half if $r$ is smaller; otherwise subtract its count and choose the right half. This is exactly the contiguous partition of the lexicographic ordering at the first coordinate. Repeat until a singleton $i$ is found. Bisect $J$ analogously with $I=\{i\}$ until a singleton $j$ remains. The residual rank is in $[0,w_iw_j)$ and is the copy number. Nonnegative masses ensure monotonicity and exact integer comparisons; invalid ranks, including an empty join, are rejected.
+\end{proof}
+\begin{corollary}\label{cor:sample}
+A rank query for an existing pair/copy, selection, or exact uniform sampling of a qualifying pair/copy requires at most $O(\log n)$ count calls. Reporting $z$ pair copies uses $O((z+1)\log n)$ count calls and $O(z)$ output. Sampling draws an unbiased uniform integer in the count range by rejection of excess random-bit strings and then unranking; the expected number of trials is less than two.
+\end{corollary}
+\begin{proof}
+Selection is Lemma \ref{lem:select}; rank counts all pairs with a smaller first coordinate, then those with the same first coordinate and smaller second coordinate, and adds the copy number. Check validity by reading the two records. For sampling use the integer rank as a bijection; it requires $O(\log n)$ random bits in expectation because the total mass is polynomially bounded. To report a range of ranks, unrank each requested rank after obtaining the total. Distinct position pairs rather than copies can be reported by selecting the first copy of each next pair and skipping its multiplicity. Each count uses a subrectangle, so the edit-sensitive term never exceeds the term for the original rectangle.
+\end{proof}
+The same soft asymptotic bounds for a single operation hold for rank and selection; uniform sampling has the additional expected random-bit cost. This gives an exact sample of a potentially quadratic number of matching position pairs with arbitrary interval filters, also across snapshots. In a database, sampling uniformly from copies gives bag-weighted sampling rather than uniformity over distinct keys. In an inversion application one may sample an inverted pair without scanning the entire range. Signed weights are compatible with counting but not with the rank and sampling interpretation, and are not part of the stated interface.
+
+\section{Implementation and evidence}
+The companion \texttt{forkjoin.py} is a dependency-free Python executable specification. It implements the light range tree, prefix heavy-vector construction, bit masks for all four predicates, immutable occurrence and dirty trees, independent version queries, weighted selection and sampling, and the optional joint checkpoint scheduler. Two interchangeable heavy-product backends are provided: \texttt{DotOracle}, which computes an entry by a direct dot product, and \texttt{DenseOracle}, which materializes the entries. Neither implements AF-F14. These substitutes test the reduction and algebraic interface, not the advertised conditional time and storage of the imported oracle. In particular, Python's concrete dictionary and list choices are not claims of worst-case word-RAM bounds.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+Test family & Cases passed\\
+\midrule
+Randomized branching histories (all four predicates, two backends) & 17,600\\
+Exhaustive small static range counts & 76,800\\
+Joint-checkpoint branching queries & 15,000\\
+Checkpoint promotions with disjoint charge assertions & 2,959\\
+\bottomrule
+\end{tabular}
+\caption{Executed tests, fixed seed 20261203. Branching cases test counts, selections at several ranks, samples, net-change enumeration and no-op identity. The recorded log is \texttt{verification.txt}.}
+\end{table}
+The tests compare with direct enumeration of the weighted pair multiset and include unequal lengths, repeated edits, undo-to-base, zero weights, empty intervals, empty block cores and historical forks. The checkpoint tests check both the count answers and a literal set of charged edges. They are finite tests, not proofs of asymptotic claims. Run \texttt{python verify.py} in the archive directory to reproduce them. The paper contains the mathematical proof of the compiler; the oracle is assumed, not independently formally verified. No Lean proof is claimed.
+
+\section{Scope, significance, and follow-up questions}
+The main contribution is a reduction from online range-pair queries on unrestricted weighted sequences to compressed thin products plus a sparse geometric count, with a concrete polynomial storage and build saving over the dense block-table design. The use of prefix inputs rather than a materialized product is central. The two independent-version correction identity is a general-purpose device for any bilinear predicate whose one-atom queries admit a persistent range service; it is not specific to equality. For ordered keys and positions the bit-mask construction is an explicit such service. Applications include exact range collision statistics and database cardinality estimation ground truth, historical comparisons of ordered categorical sequences, inversion statistics, and reproducible sampling of joins for inspection. The current model fixes positions and supports replacement, not insert/delete at arbitrary sequence positions, concatenation, merge, or shifting of all indices. The index is not authenticated or concurrent. It is not a claim of a universally superior data structure or of a new global lower bound.
+
+The most useful next steps are to implement the imported compressed oracle, obtain a larger concrete saving from AF-F16's explicit parameters, reduce the checkpoint cost by incremental cross-anchor construction, investigate tight space lower bounds for the range-pair problem, and benchmark against practical direct counting. A particularly important open design question is whether a substantially subquadratic-space structure with $\OO(b)$ \emph{uniform} queries for unrelated historical versions can also have inexpensive worst-case updates. The present sparse-correction interface and the joint-checkpoint variant deliberately separate those requirements rather than implying an unproved solution.
+
+\begin{thebibliography}{9}\small
+\bibitem{af} ProveIt, \emph{A2. Thin matrix products, 3SUM, APSP, and related algorithms: statements}, Anthropic catalog, AF-F12 and AF-F14. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Statement index}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms}{project and Lean links}. Retrieved for this design on 3 December 2026. Accepted inputs, not independently audited here.
+\bibitem{duraj} L. Duraj, K. Kleiner, A. Polak, and V. Vassilevska Williams, \emph{Equivalences between triangle and range query problems}, SODA 2020, pp. 30--47. \href{https://doi.org/10.1137/1.9781611975994.3}{DOI}; \href{https://people.csail.mit.edu/virgi/RangeQueriesAndTriangles.pdf}{author manuscript}, Section 5 (online block-pair construction).
+\bibitem{design} ProveIt, \emph{Data structure designs}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}{design catalog}. See the matrix inverse, inner-product, weighted-product, convolution and quantile families, and BranchMode. Reviewed on 3 December 2026.
+\bibitem{durable} Durable7, \emph{Persistent data structures and authenticated collections}, \href{https://github.com/VladimirReshetnikov/Durable7}{repository README}. Reviewed on 3 December 2026.
+\bibitem{catalog} ProveIt, \emph{Theorems} and \emph{Web theorem catalog}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{theorem catalog}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}, including OpenAI and Anthropic theoretical computer science indexes and the Hexagon complexity catalog. Reviewed selectively on 3 December 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,416 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,geometry,microtype,xcolor,enumitem,hyperref}
+\geometry{margin=1.02in}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!55!black,pdftitle={Versioned Range Join Index}}
+\definecolor{ink}{RGB}{24,49,78}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{0.55em}{}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}[1]{\ensuremath{\mathsf{#1}}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\nnz}{\operatorname{nnz}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Hamm}{\operatorname{Ham}}
+\newcommand{\calP}{\mathcal P}
+\title{\vspace{-1.3em}\textbf{The Versioned Range Join Index}\\[4pt]\large Exact range-pair statistics across branching snapshots,\\ net-change-sensitive batches, and compressed anchor queries}
+\author{Research note for the ProveIt collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We propose a fully persistent collection of weighted, fixed-length sequences, supporting point assignments and aggregate joins between arbitrary intervals of any two versions. Applications include equijoin cardinalities, rank comparisons, weighted absolute differences, histogram similarities and version-aware analytics. Our central result is an output-sensitive compilation: after arbitrary online branching edits, a batch of $q$ range joins involving selected snapshots costs $O_\epsilon((n+L+q)^{18/13+\epsilon}\operatorname{polylog} H)$ deterministic word operations, where $n$ is sequence length, $H$ measures the global history size, and $L$ is the sum of exact Hamming distances between consecutive selected snapshots in a chosen order. Neither the intervening update log nor all historical arrays need be read. Updates take polylogarithmic worst-case time and space. The exponent uses the catalogued $9/4$ matrix-multiplication result; the persistence and reduction are independent of it. A complementary frozen-anchor index supports adaptive online queries on newly edited snapshots: with $A$ anchors, block scale $b$, and $k$ net changed positions in the two queried intervals, a materialized table gives $\softO(b+k+1)$ query time, while a thin-product oracle gives $\softO(D^{0.437}+k+1)$ time with $\softO(A^2n^2/D^{0.937})$ additional space for feature dimension $D$ in its permitted regime. The latter saves a polynomial factor in space at equal query scale relative to a full prefix-pair table. Both variants retain polylogarithmic point updates and have a general-query fallback. We give complete reductions and an exact Python reference; the asymptotically fast upstream kernels are assumptions, not implemented benchmarks.
+\end{abstract}
+
+\section{Problem and contribution}
+
+A persistent vector is excellent at preserving old values; it is not in itself an index for comparing distributions in old intervals. For example, a database may want the number of matching customer identifiers in two report windows from different revisions, the fraction of scores in one experiment that beat scores in another, or the total absolute difference of measurements across two cohorts. These are \emph{all-pairs aggregates}, not aligned-coordinate dot products. A join between two ranges of lengths $p$ and $r$ can have $pr$ matching pairs, but the aggregate answer is one integer. It is natural to ask for a collection that supports such analytics without enumerating the join output and without sacrificing full persistence.
+
+The design is called \emph{Versioned Range Join Index} (VRJI). It has three layers: (i) an exact canonical persistent content tree with sparse feature summaries, (ii) a temporary selected-snapshot batch compiler, and (iii) optional immutable anchor indexes. This separation is important. The online update cost does not include a secretly amortized rebuild of an expensive matrix index. A caller can choose batch throughput, an online anchored query, or the fallback, depending on the workload.
+
+\begin{definition}[Range join]\label{def:join}
+An array $X_v$ at version $v$ has $n\ge1$ records $z_i=(x_i,w_i)$ with key $0\le x_i<U$ and signed integer weight $w_i$. Given intervals $I,J\subseteq[0,n)$ and versions $v,u$, define
+\[
+ \op{Join}_K(v,I,u,J)=\sum_{i\in I}\sum_{j\in J} w_iw_j K(x_i,x_j).
+\]
+The pair set is ordered and may include diagonal pairs if versions and ranges overlap. An empty range has result zero. All intervals in the paper are half-open. The kernel $K$ is fixed when a collection is constructed.
+\end{definition}
+
+Our main examples are $K(x,y)=\ind[x=y]$, $\ind[x<y]$, and $|x-y|$. With nonnegative weights, equality gives weighted join mass; inequality gives rank-comparison mass; absolute difference gives a cross-cohort dispersion statistic. Signed weights permit inclusion--exclusion and correction queries. The self-join with unit weights gives the second frequency moment; subtract the range length and divide by two for unordered equal-key pairs. Normalization by product of total weights gives empirical probabilities or mean distances when the denominator is positive. Counts and the underlying integer totals are exact.
+
+The fixed-size restriction permits a canonical segmentation of coordinates. A larger fixed universe of slots with weight-zero inactive records supports logical insertion/deletion at specified slots. Two distinct sequences of total capacity $n$ may be represented as disjoint fixed coordinate regions of one vector. Arbitrary rank-shifting insertions, splices, and confluent merges are not included in the theorem.
+
+\paragraph{Model.} The word RAM has $O(\log H)$-bit words, with sufficiently large constant, where $H=2+n+U+T+q+A$ for a call after $T$ edits involving $q$ queries and $A$ anchors (omit unused parameters). One may use a known capacity bound for an entire run; only its logarithm enters the bounds. Assume $U$ and weights have polynomial magnitude in $n+2$ (the batch reduction more generally only requires polynomial magnitude in $H$). Exact sums and products in the stated workload have polynomial magnitude, and occupy a constant number of words. Dictionaries in the proof are deterministic balanced search trees or fixed-depth binary tries; no randomized hashing or cryptographic collision assumption is needed. We write $\softO$ for factors polynomial in $\log H$. For matrix-exponent claims an arbitrary fixed $\epsilon>0$ also absorbs powers of local problem-size logarithms. We explicitly distinguish work on the current call from the persistent store accumulated over the whole history.
+
+\subsection{Results at a glance}
+\begin{center}
+\small
+\begin{tabular}{@{}p{.31\linewidth}p{.60\linewidth}@{}}
+\toprule
+Operation & Deterministic cost (time unless stated)\\
+\midrule
+Initialize / retained space & $\softO(n)$ / $\softO(n+T)$\\
+Assign one point in any version & $\softO(1)$ worst case, including new space\\
+Fork / read a point & $O(1)$ handle alias / $O(\log(n+1))$\\
+Single general join & $\softO(1+\min\{D,|I|,|J|\})$\\
+Batch of $q$ joins & $O_\epsilon((n+L+q)^{18/13+\epsilon}\operatorname{polylog}H)$, assuming (M)\\
+Build dense anchor table & $O_\epsilon((n+L_A+B^2)^{18/13+\epsilon}\operatorname{polylog}H)$, assuming (M); $O(B^2)$ retained words\\
+Build compressed anchor index & $\softO(B^2/D^{0.063})$ time and retained space, assuming (F), $B\ge D^{18}$, $b\le D$\\
+Anchored adaptive join & $\softO(1+\min\{D,|I|,|J|,b+k+Q\})$; $Q=1$ dense, $Q=D^{0.437}$ compressed\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $D$ is the feature dimension, $b$ the prefix sampling step, $B=A(1+\lceil n/b\rceil)$ the number of sampled prefixes (for $A$ distinct anchor handles), $L$ the chosen ordering variation of queried versions, $L_A$ its analogue for anchors, and $k$ the net number of changed records in the two queried intervals relative to their specified anchors. The persistent base store is counted separately from any number of optional frozen indexes. The batch and dense construction scratch space is bounded by their time; it is released after the call. There is no bound on $k$ in the correctness statement. In particular, the fallback prevents an ill-chosen anchor from forcing a full history replay.
+
+\section{Two imported results, and their precise use}
+
+The research task permits assuming the results in the supplied ProveIt catalog, including its web subdirectory. We use the following two inputs, not any unproved data-structure conjecture.
+
+\begin{description}[leftmargin=2.5em,style=nextline]
+\item[(M)] Square matrix multiplication over $\mathbb C$ has exact tensor-rank exponent at most $9/4$, equivalently a bilinear arithmetic exponent at most $9/4$. See catalog family 107.1 \cite{mmcat,mm}, with the related family 379 also catalogued. The word-RAM interpretation below uses a fixed algebraic bilinear kernel rather than assuming uniform finite-field algorithms.
+\item[(F)] For $B\ge D^{18}\ge1$ and polynomially bounded integer matrices of shapes $B\times D$ and $D\times B$, one can preprocess deterministically in time and space $O(B^2/D^{0.063})$ and subsequently return any selected product entry in $O(D^{0.437})$ word operations. This is AF-F14 of the Anthropic fine-grained algorithms catalog \cite{fcat,thin}, Corollary 26 in the cited paper. It includes adaptive queries to the fixed product. AF-F12 offers more general tradeoffs.
+\end{description}
+
+The reduction and representation in Sections~\ref{sec:base}--\ref{sec:compiler}, the correction identity, and the table/fringe scheme do not depend on these two inputs. They can use other multiplication or entry-query algorithms. Section~\ref{sec:matrix} supplies the numerical bound for the batch compiler. No claim is made that the underlying upstream results were independently verified or that the exponent is a lower bound for VRJI.
+
+\section{Sparse features and canonical snapshots}\label{sec:base}
+
+\begin{definition}[Sparse bilinear features]\label{def:feature}
+A kernel is admissible if there are explicit maps $\phi,\psi:[0,U)\to\Z^D$ with
+\[
+ K(x,y)=\ip{\phi(x)}{\psi(y)},\qquad
+ |\supp\phi(x)|,|\supp\psi(x)|\le s,
+\]
+where $D$ and feature magnitudes are polynomial in $n+2$, $s=\operatorname{polylog}(n+2)$, and the nonzero feature lists can be generated in polylogarithmic time. Set $F(z)=w\phi(x)$ and $G(z)=w\psi(x)$ for $z=(x,w)$. Dimensions, coefficient bounds and generation costs are part of the kernel specification.
+\end{definition}
+For a range at a version let
+\[
+ F_v(I)=\sum_{i\in I}F(z_i),\qquad G_v(I)=\sum_{i\in I}G(z_i).
+\]
+Then the join equals $\ip{F_v(I)}{G_u(J)}$. Unlike ordinary vector similarity, the two operands aggregate independent sets of positions, and the feature space represents keys, not positions.
+
+\begin{lemma}[Examples]\label{lem:kernels}
+Equality is admissible with $D=U$ and $s=1$. Strict order is admissible with $D=\max(1,P-1)$ and $s\le\log_2P$, where $P=2^{\lceil\log_2 U\rceil}$. Absolute distance is admissible with $D=\max(1,4(P-1))$ and $s\le2\log_2 P$ per side. Any fixed finite linear combination of admissible kernels is admissible using disjoint feature channels.
+\end{lemma}
+\begin{proof}
+For equality, use the standard basis vector $e_x$ on both sides. For order, index one feature by each internal node $h$ of the complete binary tree over $[0,P)$. Write $L_h,R_h$ for its left and right halves. Put $\phi_h(x)=\ind[x\in L_h]$ and $\psi_h(y)=\ind[y\in R_h]$. If $x<y$, the least common ancestor of the two distinct leaves is the unique node with $x\in L_h$, $y\in R_h$. If $x\ge y$, no such node exists. Each leaf has only $\log_2P$ ancestors. A first-differing-bit reduction of this type also appears for static range inversions in \cite{range}.
+
+For absolute distance, give each internal node four channels. On the event $x\in L_h,y\in R_h$, expand $y-x$ as $1\cdot y+(-x)\cdot1$ in two channels, with the appropriate left/right indicators on the factors. For the opposite event expand $x-y=x\cdot1+1\cdot(-y)$ in two other channels, again multiplied by indicators. The unique first-differing node contributes $|x-y|$, and all others zero. Each side uses at most two channels per ancestor. For $U=1$, order and absolute distance are the zero kernel, and the single padded feature is zero. Disjoint coordinate sets and coefficient scaling implement linear combinations.
+\end{proof}
+
+\paragraph{Further kernels.} A fixed-threshold comparison $x<y+c$ can use a common padded integer universe containing both $x$ and $y+c$; the first-differing-bit proof applies to the shifted right-hand map. For nonnegative fixed integer $p$, truncated polynomial moments $(y-x)^p\ind[x<y]$ use $p+1$ channels per internal node via the binomial expansion. The fixed degree and polynomial magnitude promises are necessary. A query-dependent threshold that was not preindexed is not claimed to have the same fast adaptive bounds. More general static piecewise-polynomial range-pair reductions are studied in \cite{range}; the present feature interface requires an explicit sparse factorization, not an appeal to an unspecified feature map.
+
+\begin{lemma}[Exact persistent representation]\label{lem:base}
+For any admissible kernel there is a deterministic fully persistent base store with the following properties:
+\begin{enumerate}[label=(\alph*),itemsep=2pt]
+\item Initialization takes $\softO(n)$ time and space; each assignment to any retained version takes $\softO(1)$ worst-case time and new space. Reading a position takes $O(\log(n+1))$ time.
+\item Range feature access to a single coordinate costs $O(\log(n+1)\log(D+1))$, and pairing a single record against an arbitrary opposite range costs $\softO(1)$.
+\item Given two retained versions and any interval, the positions where records differ, with old and new values, can be enumerated in $O((k+1)\log(n+1))$ time, where $k$ is the number of differences inside the interval. Enumeration may stop early after a prescribed number of differences with the corresponding bound.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Pad positions to a power of two with neutral records. Use a complete binary content tree of fixed height $h=\lceil\log_2 n\rceil$. At a leaf intern the exact record tuple; at an internal node intern the tuple (height, left ID, right ID). IDs are allocated by an exact dictionary on these constant-length tuples. Inductively, two equal-height subtree IDs agree if and only if their entire sequences of records agree. Canonicalization is structural equality, not a fingerprint. A new assignment looks up or creates one node per height on a root-to-leaf path, reusing all unaffected nodes. The dictionary contains at most $O((n+T)\log(n+1))$ content nodes, so every lookup takes $O(\log H)$ time. A neutral initial tree followed by $n$ assignments builds the initial version within the bound.
+
+Every content node stores two immutable feature-map roots, representing sums of $F$ and $G$ over the node's interval. Use a sparse path-copy binary trie on feature coordinates in a power-of-two padded universe of size $D$ (with a null zero subtree). On an assignment from $z$ to $z'$, each affected content node changes its maps by the same sparse difference $F(z')-F(z)$ and $G(z')-G(z)$. Each of at most $4s$ feature updates costs $O(1+\log(D+1))$ time and allocated trie nodes. If the content node already exists, its summaries are already correct and can be reused. All modifications are to new nodes, and the intern table is append-only. A range decomposes into $O(1+\log(n+1))$ canonical nodes. To retrieve a coordinate sum, look it up in each summary and add; to pair one record against a range, use its at most $s$ nonzero features. With the trivial $n=1$ and $D=1$ cases interpreted by $1+\log$, these costs imply (a) and (b).
+
+For (c), traverse the two content trees simultaneously. Stop when the IDs agree or the interval is disjoint from the query. Report unequal leaves. Among nodes whose intervals lie completely inside the query, each expanded unequal node is an ancestor of a reported difference; each such leaf has $O(1+\log n)$ ancestors. Boundary nodes intersecting but not contained in the query lie on at most two root-to-leaf paths. Counting their children yields $O((k+1)(1+\log n))$ visits. A depth-first traversal stopped at the $(k'+1)$st reported difference visits only ancestors of reports, boundary nodes and the current path, so the analogous early-stop bound holds. This uses only the two roots, regardless of their age or genealogy.
+\end{proof}
+
+The space bound permits a strong append-only interner retaining old and intermediate nodes. Reclamation, weak interning, and concurrent writers would require an additional lifetime policy; they are not used in the complexity proof. A fork is a copy of an immutable handle, not a new edit-tree node. Each assignment, including a no-op if a distinct genealogical identity is desired, creates a version record; canonical roots may nonetheless coincide.
+
+\paragraph{Fallback.} Iterate over the shorter interval and pair each record against the opposite range, or evaluate the $D$ feature coordinates of both interval summaries directly. Taking the cheaper choice costs $\softO(1+\min\{D,|I|,|J|\})$. This works with no frozen index and no assumption (M) or (F). Denote this direct-query scale by $F_0=\min\{D,|I|,|J|\}$.
+
+\section{The selected-snapshot compiler}\label{sec:compiler}
+
+Suppose a batch requests $q\ge1$ joins between ranges of retained versions. Let $v_1,\dots,v_r$ be an ordering of the distinct requested version handles ($r\le2q$). Define
+\[
+ L=\sum_{a=1}^{r-1}\Hamm(X_{v_a},X_{v_{a+1}}),
+\]
+where Hamming distance counts unequal complete records, not just unequal keys. This is an instance parameter for the chosen order, not an input promise about the entire history.
+
+\begin{lemma}[A history-free bound on variation]\label{lem:order}
+With $\softO(1)$ additional metadata time and space per edit, VRJI can order selected versions by preorder in $\softO(q)$ time without traversing unselected versions. If $E$ is the number of edges of the minimal undirected subtree of the version tree connecting these selected nodes, this order satisfies $L\le 2E$. A caller may instead supply any permutation, with the complexity expressed in its actual $L$.
+\end{lemma}
+\begin{proof}
+Store depths and binary-lifting ancestor pointers for each new version, costing $O(1+\log(T+1))$ words and time per insertion. Order children by creation ID. A comparison of two versions uses a lowest common ancestor computed with those pointers. If one is the ancestor, it precedes the other. Otherwise compare the child IDs directly below their LCA on the two paths, found by jumps. Sorting the selected handles takes $O(q\log(q+1)(1+\log(T+1)))$ time. The order is the restriction of depth-first preorder. A depth-first traversal of the connecting subtree, from its highest vertex, uses each edge at most twice; the paths between successive selected vertices have total length at most that walk length. Each edit edge changes at most one record, so Hamming distance is at most path length by the triangle inequality. The traversal itself is not executed.
+\end{proof}
+
+For example, two snapshots may be separated by a million edits, but if all except one changed position were restored, the compiler sees only one transition difference. Many snapshots with identical content can be treated as one canonical root, remapping query endpoints; this optional deduplication can reduce variation. The order bound applies without deduplication.
+
+\subsection{Activation rectangles}
+Materialize only the first selected array, in $O(n)$ time. For each successive pair invoke Lemma~\ref{lem:base}(c) on the entire array. For every position maintain its active record and the starting selected-snapshot index. When a change occurs, close its old activation interval and start the new one. At the end close all remaining intervals. This produces exactly $n+L$ records of the form
+\[
+ (p,[a,b),z),\qquad p\in[0,n),\quad 0\le a<b\le r,
+\]
+using zero-based selected-snapshot indices. At every selected time $t$ there is exactly one activation record covering $(t,p)$ for each position $p$. The construction costs $\softO(n+L+q)$ time, and does not read the edit log. It includes even records of zero weight; they need not contribute feature nonzeros.
+
+Let $\mathcal T$ and $\mathcal S$ be complete dyadic trees over padded time and position universes, respectively. For a half-open interval $W$, let $\op{Cover}(W)$ be its disjoint decomposition into maximal dyadic nodes; for a coordinate $p$, let $\op{Chain}(p)$ be the nodes containing it. Both have logarithmic size (plus one), and
+\begin{equation}\label{eq:dyad}
+ \sum_{u\in\op{Cover}(W)}\ind[u\in\op{Chain}(p)]=\ind[p\in W].
+\end{equation}
+
+For every activation record $(p,[a,b),z)$ and every pair $(\tau,\sigma)$ with
+\[
+ \tau\in\op{Cover}_{\mathcal T}([a,b)),\qquad
+ \sigma\in\op{Chain}_{\mathcal S}(p),
+\]
+add $F(z)$ to the sparse row of a matrix $M_F$ labelled $(\tau,\sigma)$, and add $G(z)$ to a sparse row of $M_G$ with that same label. Aggregate duplicate feature entries and remove exact zeros. Unused row labels denote implicit zero rows; their entire Cartesian product is never allocated. The feature dimension is $D$, but unused feature coordinates need not be enumerated.
+
+For a query endpoint at selected time $t$ and range $I$, set
+\[
+ \mathcal R(t,I)=\op{Chain}_{\mathcal T}(t)\times\op{Cover}_{\mathcal S}(I).
+\]
+It follows from two applications of \eqref{eq:dyad} that
+\begin{equation}\label{eq:feature}
+ F_{v_{t+1}}(I)=\sum_{a\in\mathcal R(t,I)} (M_F)_{a,*},\qquad
+ G_{v_{t+1}}(I)=\sum_{a\in\mathcal R(t,I)} (M_G)_{a,*}.
+\end{equation}
+Indeed an activation record contributes exactly once when its time interval contains $t$ and its position lies in $I$, and zero times otherwise. This argument does not require the feature values or record weights to be positive.
+
+The join is thus a sum of entries of the one static product
+\[
+ P=M_F M_G^{\mathsf T}.
+\]
+For every requested join, generate the Cartesian product of its two sets $\mathcal R$ as masks for $P$, deduplicating masks globally and retaining the list of mask IDs belonging to each query. Each endpoint has $O((1+\log r)(1+\log n))$ row labels. Therefore the two operands together have $\softO(n+L)$ nonzeros, and the mask list and decoding map have size $\softO(q)$. Row and feature identifiers are word-sized tuples, and sorting/compression costs only polylogarithmic overhead.
+
+\begin{theorem}[Batch compiler, kernel independent]\label{thm:compiler}
+For every admissible kernel, any $q$ supplied range joins of arbitrary retained versions reduce deterministically in $\softO(n+L+q)$ time and space to a single sparse masked matrix product with total input nonzeros plus requested entries $\softO(n+L+q)$. Decoding takes $\softO(q)$ time. The batch neither replays nor scans the unselected history and is independent of how the selected versions were produced.
+\end{theorem}
+\begin{proof}
+The exact activation intervals are obtained from the canonical differences. Their contributions satisfy \eqref{eq:feature}. Bilinearity gives the requested masked-entry sum. Each activation record contributes $O(s(1+\log r)(1+\log n))$ updates to the sparse operands, and each mask list has $O((1+\log r)^2(1+\log n)^2)$ entries. These bounds and Lemma~\ref{lem:order} prove the claim. For $q=0$ return the empty list immediately.
+\end{proof}
+
+\paragraph{Pseudocode.} The following displays the reduction, including what is temporary. All feature additions are sparse.
+\begin{quote}\small\ttfamily
+BatchJoin(queries):\\
+\quad V := sort distinct endpoint versions by preorder\\
+\quad active := materialize V[0]; starts := all zeros\\
+\quad for t = 1,...,len(V)-1:\\
+\qquad for (p,old,new) in Diff(V[t-1],V[t]):\\
+\qquad\quad Emit(p,[starts[p],t),old)\\
+\qquad\quad starts[p] := t; active[p] := new\\
+\quad for p in positions: Emit(p,[starts[p],len(V)),active[p])\\
+\quad masks, decoder := endpoint chain-cover products\\
+\quad answers := MaskedProduct(sparse F rows, sparse G columns, masks)\\
+\quad return sums according to decoder
+\end{quote}
+\noindent Here \texttt{Emit} loops over the time cover and the position chain and adds the two record feature lists. The reference implementation uses exactly these operations.
+
+\section{Fast masked multiplication and complexity}\label{sec:matrix}
+
+We recall the heavy/light method explicitly, since it identifies the exact dependence on sparse input size and handles signed weights. It is the same static triangle-counting mechanism used in the closely related ProveIt note \cite{ptri} and the static range-query literature \cite{range}.
+
+\begin{lemma}[Sparse masked product]\label{lem:masked}
+Suppose square integer matrix multiplication of side $h$ with entries of polynomial magnitude in $H$ costs $O_\eta(h^{\alpha+\eta}\operatorname{polylog}H)$ deterministic word operations, for every $\eta>0$, with $\alpha\ge2$. If $M=2+\nnz(X)+\nnz(Y)+|W|$ for a product $XY$ and requested set $W$, all entries at $W$ are computable in $O_\epsilon(M^{2\alpha/(\alpha+1)+\epsilon}\operatorname{polylog}H)$ time.
+\end{lemma}
+\begin{proof}
+Sort sparse row, column and middle incidence lists. Use threshold $d$. For a requested pair with either endpoint degree at most $d$, scan that endpoint and look up matching coordinates in the other. The cost is $\softO(Md)$. The remaining requested endpoints are heavy: there are at most $M/d$ rows and at most $M/d$ columns. Restrict middle incidence lists to them. For each middle coordinate with total restricted degree at most $d$, enumerate the Cartesian product of its left and right incidences, adding products only for requested heavy pairs. The enumeration count is at most $Md$ because if degrees are $a,b$ then $ab\le d(a+b)$. The remaining middle coordinates are at most $M/d$ in number. Form the dense subproduct on all three heavy sets, padding to square side $O(1+M/d)$. Add its entries for the remaining requested pairs. The three cases partition contributions. Total cost is
+\[
+ \softO(Md)+O_\eta((1+M/d)^{\alpha+\eta}\operatorname{polylog}H).
+\]
+Dense-array initialization is absorbed since $\alpha\ge2$. Taking $d=\lceil M^{(\alpha-1)/(\alpha+1)}\rceil$, and $\eta$ sufficiently small in terms of $\epsilon$, gives the result. Zero operands and duplicate input masks can be removed first. The memory bound is at most the time bound, with $O((1+M/d)^2)$ dense input/output words aside from multiplication workspace.
+\end{proof}
+
+\begin{lemma}[Exact integer execution of a fixed bilinear kernel]\label{lem:word}
+Assumption (M) supplies the hypothesis of Lemma~\ref{lem:masked} with $\alpha=9/4$ on a word RAM. More generally a complex exact-rank exponent $\alpha$ suffices for polynomially bounded integer inputs.
+\end{lemma}
+\begin{proof}
+This is the modular-execution argument from \cite{ptri}, reproduced to state the model precisely. Fix the desired slack. By the rank exponent choose a constant side $c\ge2$ and a bilinear formula with $r<c^{\alpha+\eta/2}$ products (with slack). Its coefficient identities are polynomial equations with integer coefficients, so solvability over $\mathbb C$ gives solvability over the algebraic closure of $\mathbb Q$. There is a fixed number field containing one solution. By the primitive element theorem and scaling, its coefficients lie in $\Z[\theta,1/d_0]$ for a fixed algebraic integer $\theta$, monic minimal polynomial $f$, and nonzero integer $d_0$. Fix a prime $p\nmid d_0$.
+
+For entries bounded by $H^C$, choose $p^e>2H^{2C+C_1}+1$ where $C_1$ bounds the logarithmic size exponent of the matrix dimensions in $H$. Map the coefficient ring to $(\Z/p^e\Z)[z]/(f(z))$. The map exists by monicity and invertibility of $d_0$. All bilinear identities survive, without requiring that this quotient be a field. Fixed-degree coefficients occupy a constant number of $O(\log H)$-bit words, and ring operations cost a constant number of word operations; preparing constants and modulus takes polylogarithmic time. Recurse with the fixed formula on blocks, padding to powers of $c$; central coefficients allow the same identities over the block algebra. The recurrence has $r$ subproducts and quadratic linear work, so costs $O_\eta(h^{\alpha+\eta}\operatorname{polylog}H)$. Output entries are constant residues of the true integer entries and are uniquely decoded by centered representatives, since the modulus exceeds twice their magnitude. The formula and field are fixed for each accuracy parameter. This is an existential asymptotic kernel, not a practical finite-size implementation.
+\end{proof}
+
+\begin{theorem}[Net-change-sensitive batch]\label{thm:batch}
+Under (M), VRJI has deterministic worst-case time per supplied batch
+\[
+ O_\epsilon\big((n+L+q)^{18/13+\epsilon}\operatorname{polylog}H\big).
+\]
+Without (M), ordinary cubic multiplication gives $\softO((n+L+q)^{3/2})$; any square matrix exponent $\alpha$ with an exact implementation as above gives the corresponding exponent $2\alpha/(\alpha+1)$ (with slack). The online update and retained base-space costs of Lemma~\ref{lem:base} are unchanged.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:masked} to Theorem~\ref{thm:compiler}. Lemma~\ref{lem:word} gives $\alpha=9/4$, hence
+\[
+ (\alpha-1)/(\alpha+1)=5/13,\qquad 2\alpha/(\alpha+1)=18/13.
+\]
+The heavy threshold is $M^{5/13}$ and the dense side is $O(M^{8/13})$. All feature aggregates have polynomial magnitude in $H$: a row is a sum of at most a polynomial number of activation-feature contributions, and the product has at most polynomially many coordinates. Thus the integer transfer is legitimate even when $T$ is much larger than the active batch size. Absorb local logarithms by slack, and retain global polylogarithmic factors explicitly. The cubic case follows directly with threshold $\lceil\sqrt M\rceil$. Scratch data is separate from the immutable store.
+\end{proof}
+
+\begin{corollary}[A throughput regime]\label{cor:throughput}
+If $q=\Theta(n)$ and $L=O(n)$, the amortized cost \emph{within a supplied batch} is $O_\epsilon(n^{5/13+\epsilon}\operatorname{polylog}H)$ per answer. If $T$ is polynomial in $n$, the global logarithms may be absorbed into the exponent slack. The same regime with the cubic backend has square-root amortized query cost.
+\end{corollary}
+This is not an online latency bound: answers in a batch cannot be required before all its masks are supplied. Successive batches may be chosen adaptively, after observing earlier outputs, and edits between them may be fully online and branching.
+
+\begin{proposition}[Connection to static triangles]\label{prop:reverse}
+For equality joins, the worst-case polynomial exponent of the linear-size selected-snapshot batch problem ($q=O(n)$, $L=O(n)$ and $H$ polynomial in $n$) equals that of static per-edge triangle counting, up to polylogarithmic reductions. This is an equivalence of algorithmic exponents, not a numerical lower bound.
+\end{proposition}
+\begin{proof}
+The upper reduction to weighted sparse masked products is Theorem~\ref{thm:compiler}. For signed polynomial-magnitude integer entries, write each operand entry as a signed sum of $O(\log H)$ binary digits; expand the bilinear product into polylogarithmically many Boolean sparse masked products. Each Boolean mask is an edge in a tripartite graph and its product count is the number of triangles through that edge. Conversely, for a tripartite graph with queried edges between parts $A$ and $B$ and middle part $C$, concatenate all adjacency lists from $A$ to $C$ and all adjacency lists from $B$ to $C$ as one array of labels of $C$, with unit weights. A pair of endpoint lists is an equality join between two intervals of the initial version. The sum counts common neighbors exactly, and the array and query count together have size $O(m)$ for $m$ edges. Padding the array to $O(m)$ if needed by neutral records gives the linear-size regime. General undirected per-edge triangle counts reduce to a constant number of tripartite copies with an elementary ordering or by three copies of the vertices and dividing duplicate orientations. This direction already holds in the static setting and is consistent with \cite{range}; no lower bound on the shared exponent follows solely from the equivalence.
+\end{proof}
+
+\section{Frozen anchors: adaptive queries and new edits}\label{sec:freeze}
+
+The batch compiler is useful for large analytic requests. For latency-sensitive workloads, we now add a separate immutable index built over an explicitly chosen collection of $A\ge1$ anchor snapshots. The anchors may be internal nodes, leaves, or unrelated branches of the version tree. They never change, and ordinary edits remain independent of the frozen index. A subsequent query supplies two anchors, not necessarily ancestors of the queried versions. The key parameter is \emph{net} changed positions, not distance in the edit tree.
+
+Choose integer $1\le b\le n$ and sample prefixes at lengths in $\mathcal P_b=\{0,b,2b,\dots,\lfloor n/b\rfloor b,n\}$ with duplicates removed. Let $B=A(1+\lceil n/b\rceil)$. Each anchor-prefix pair labels one row of each feature matrix. Define the fixed entry interface
+\[
+ C((a,i),(c,j))=\ip{F_a([0,i))}{G_c([0,j))},\qquad i,j\in\mathcal P_b.
+\]
+There are two interchangeable implementations.
+
+\subsection{Dense table for arbitrary admissible kernels}
+Generate all $B^2$ prefix-pair joins. Invoke \op{BatchJoin} on precisely the selected anchors, so that preprocessing uses their variation $L_A$, not the entire history. Retain the exact $B\times B$ table of results and the mapping of anchor handles to row indices. Under (M) its construction time is
+\[
+ O_\epsilon((n+L_A+B^2)^{18/13+\epsilon}\operatorname{polylog}H),
+\]
+with $O(B^2)$ retained words and constant-time entry retrieval by direct indexing (a supplied anchor handle in the frozen index or an indexed slot is used; a dictionary lookup is polylogarithmic). The same construction with a cubic masked backend takes $\softO((n+L_A+B^2)^{3/2})$. For a single anchor and $b=\lceil\sqrt n\rceil$, the index has $O(n)$ words and construction time $O_\epsilon(n^{18/13+\epsilon}\operatorname{polylog}H)$, with $L_A=0$. More generally $B^2$ may be budgeted directly by the caller. This option does not need a small feature universe.
+
+\subsection{Compressed table under the thin-product theorem}
+Instead materialize the prefix-feature rows themselves by scanning the $A$ anchors, updating sparse running histograms and writing dense feature arrays at sampled prefixes. This costs $\softO(An+BD)$ time and $O(BD)$ workspace; the two arrays form the shapes $B\times D$ and $D\times B$ required by (F). If $B\ge D^{18}$, $b\le D$ and all weights/features have magnitude polynomial in $n+2$, then the entry magnitudes are polynomial in $B$: $n\le Bb\le BD$. Also $An=O(Bb)$, hence the construction is absorbed by $\softO(B^2/D^{0.063})$. Apply (F), retaining the resulting static oracle. Total preprocessing and retained additional space are $\softO(B^2/D^{0.063})$, and a product entry costs $Q=O(D^{0.437})$. (The $D=1$ case may instead use a trivial single-feature query.) No edits to this oracle are needed. The base store continues to answer point and range-feature queries for both old and newly created versions.
+
+The same reasoning applies to any fixed oracle bound $P(B,D),Q(B,D)$ with the cost of constructing the feature arrays included explicitly. For example, the general AF-F12 tradeoff yields $\softO(B^2/D^\gamma)$ preprocessing and $\softO(D^\nu)$ entry queries in its stated dimension regime. Its constants $\nu,\gamma>0$ and admissible ratio are not chosen independently of that theorem.
+
+\subsection{Two identities that make a frozen index persistent}
+\begin{lemma}[Range cores and fringes]\label{lem:fringe}
+For any two anchors $a,c$, their arbitrary interval join is computable in $\softO(1+b+Q)$ time, given the prefix-entry interface of cost $Q$. It uses at most four product-entry queries and at most $4b$ record-to-range pairings.
+\end{lemma}
+\begin{proof}
+Inside each range take the maximal contiguous interval with endpoints both in $\mathcal P_b$ (possibly empty); denote cores by $I_0,J_0$ and fringes by $I_f,J_f$. The fringe of each interval contains at most $2b$ positions, including the case when the core is empty. The core-core join is an inclusion--exclusion of four prefix products:
+\[
+ C((a,i_2),(c,j_2))-C((a,i_1),(c,j_2))
+ -C((a,i_2),(c,j_1))+C((a,i_1),(c,j_1)).
+\]
+An empty core contributes zero without an oracle call. Partition the remaining Cartesian pairs as $I_f\times J$ and $I_0\times J_f$. They are disjoint and cover exactly all pairs outside $I_0\times J_0$. Scan the at most $4b$ fringe records, using the base point-to-range pairing of Lemma~\ref{lem:base}(b). No materialization of the whole ranges is needed.
+\end{proof}
+
+\begin{lemma}[Exact two-sided correction]\label{lem:correction}
+Let $v,u$ be any two current or historical versions, and $a,c$ their chosen frozen anchors. Let $k$ count the changed records between $(a,v)$ inside $I$ plus the changed records between $(c,u)$ inside $J$. Given the anchored interval join, the true join can be recovered in $\softO(1+k)$ time, with no $k^2$ cross term and without walking the history.
+\end{lemma}
+\begin{proof}
+Write $\Delta F=F_v(I)-F_a(I)$ and $\Delta G=G_u(J)-G_c(J)$. The exact identity is
+\begin{align}
+ \ip{F_v(I)}{G_u(J)}={}&\ip{F_a(I)}{G_c(J)}
+ +\ip{\Delta F}{G_u(J)}+\ip{F_a(I)}{\Delta G}.\label{eq:correction}
+\end{align}
+In particular, the first correction uses the \emph{actual} right range, not its anchor. The mixed term $\ip{\Delta F}{\Delta G}$ is included automatically there. Enumerate the changed records inside $I$ with canonical diff. For each old/new pair use two record-to-range evaluations against the actual right interval. Likewise enumerate the right changes and evaluate against the anchored left interval. By Lemma~\ref{lem:base}, enumeration and all evaluations cost $\softO(1+k)$. Nothing requires $a$ to be an ancestor of $v$ or $c$ of $u$.
+\end{proof}
+
+\begin{theorem}[Adaptive persistent query theorem]\label{thm:near}
+After a frozen index has been built, arbitrary online assignments still cost $\softO(1)$ worst-case time and space per edit. Any adaptive join with specified anchors has deterministic query time
+\[
+ \softO\big(1+\min\{D,|I|,|J|,b+Q+k\}\big).
+\]
+For dense tables $Q=1$ (up to dictionary overhead); for (F) $Q=O(D^{0.437})$. The result holds for edits on old anchors, non-anchor branches, or any newly created version. Every query is exact, including when an anchor is far away.
+\end{theorem}
+\begin{proof}
+The anchored computation is Lemmas~\ref{lem:fringe} and \ref{lem:correction}. To achieve the stated minimum, compute the scale $F_0=\min\{D,|I|,|J|\}$ before starting. If $F_0\le b+Q_0$ for a known upper scale $Q_0$ of the entry oracle, use the base fallback. Otherwise enumerate differences only until the total exceeds $F_0$; if it does, abandon the anchor computation and use the fallback. The early-stop bound of Lemma~\ref{lem:base} ensures total work $\softO(1+F_0)$ in this case. If it does not, compute the anchored result and corrections, costing $\softO(1+b+Q_0+k)$; since $b+Q_0<F_0$ and $k\le F_0$, this is also $\softO(1+F_0)$. Fixed oracle constants and polylogarithms are covered by the notation. Empty intervals return zero. The oracle stores only anchor-prefix products, and updating the persistent store changes none of those inputs; hence no rebuild is charged to ordinary edits.
+\end{proof}
+
+\section{Quantitative comparisons and uses}\label{sec:compare}
+
+\subsection{Batch throughput and independence of history}
+Take $q\asymp n$ and a selected ordering with $L=O(n)$. Compared with the square-root-per-answer scale of cubic heavy/light masking, Theorem~\ref{thm:batch} lowers the exponent to $5/13=0.384615\ldots$, a saving of $3/26=0.115384\ldots$. The classical static range-join/triangle equivalence has bound $m^{2\omega/(\omega+1)}$; using $\omega=2.371177$ yields approximately $1.406735$ for the total exponent and $0.406735$ per answer. Using the assumed $9/4$ kernel gives $1.384615$ and $0.384615$. The numerical improvement is inherited from the new multiplication input, not a claimed improvement of the static exponent formula itself. Our contribution is making the same bound available on selected branching snapshots at a cost that uses net variation instead of a complete log. A replay-based compiler can have cost depending polynomially on $T$ even for a small selected batch; VRJI's polynomial factor need not depend on $T$ at all.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Kernel for masked product & Total exponent & Per answer, $q\asymp n$\\
+\midrule
+Cubic $\alpha=3$ & $1.5$ & $0.5$\\
+Example $\alpha=2.371177$ & $1.406735$ & $0.406735$\\
+Assumed $\alpha=9/4$ & $18/13$ & $5/13$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Exponents omit arbitrarily small slack and polylogarithmic factors. The first and second rows refer to the same compiler with different kernels; they do not assert lower bounds for all other algorithms.
+
+\subsection{A genuine space--query tradeoff for online anchors}
+In the compressed regime choose $b=\lceil D^{0.437}\rceil$ (or cap by $n$; consider $D^{0.437}\le n$ for the comparison). For $A$ anchors and $b\ll n$, $B\asymp An/b$. Suppose $B\ge D^{18}$, so AF-F14 applies, and consider queries with $k=O(D^{0.437})$. Theorem~\ref{thm:near} and (F) give
+\begin{equation}\label{eq:compressed}
+ Q_{\rm near}=\softO(D^{0.437}),\qquad
+ S_{\rm frozen},P_{\rm frozen}=\softO\left(\frac{A^2n^2}{D^{0.937}}\right),
+\end{equation}
+where $0.937=2(0.437)+0.063$. This compares directly to a materialized prefix-pair table with the same sampling scale and query bound, which has $\Theta(A^2n^2/D^{0.874})$ entries. The space ratio is $D^{0.063}$, up to logarithms. At the same asymptotic space budget, a full table with sampling step $b'=\Theta(D^{0.4685})$ achieves query scale $\softO(D^{0.4685}+k)$. The compressed index instead has $\softO(D^{0.437}+k)$, a saving $D^{0.0315}$ in the anchor-fringe regime $k=O(D^{0.437})$. The comparison is with this explicit table/fringe construction and its bounds; it is not a lower bound on every possible index or on optimized fringe algorithms. A scan of all feature dimensions uses far less preprocessing but has query scale $D$, so it is a complementary option, not uniformly dominated.
+
+For a concrete asymptotic regime, take $A=1$, $D\asymp n^{1/20}$, and $k=O(D^{0.437})$. Then $B\asymp n^{0.97815}$ and $D^{18}\asymp n^{0.9}$, so the size promise holds for large $n$. Additional space is $\softO(n^{1.95315})$ and the anchored query scale $\softO(n^{0.02185})$. A full table at that same space budget has its standard fringe scale $\softO(n^{0.023425})$. The saving is small but polynomial. These indexes are deliberately large; the near-linear-space dense-table option and the temporary batch option are likely more useful at modest data sizes or for very large key domains. If a better thin-product oracle becomes available, the tradeoff improves automatically. For a general oracle with exponents $(\gamma,\nu)$ from AF-F12 and $0<\nu<1$, choose $b\asymp D^\nu$ under its applicable size promise: the denominator exponent is $2\nu+\gamma$, and the table/fringe bound at the same space scale uses $b'\asymp D^{\nu+\gamma/2}$ (only when both steps are within $[1,n]$). This algebra does not select unsupported numerical parameters.
+
+\subsection{Practical applications and API}
+\begin{center}
+\small
+\begin{tabular}{@{}p{.27\linewidth}p{.64\linewidth}@{}}
+\toprule
+Workload & Operation\\
+\midrule
+Database analytics & Count weighted matches between two independently revised windows without producing all matching row pairs.\\
+Experiments and ranking & Strict-order and equality joins give cross-group win/tie counts; with nonnegative weights they give empirical AUC with half credit for ties.\\
+Statistics & Absolute-distance joins give exact cross-group mean absolute difference, or self-join dispersion after normalization.\\
+Revision comparisons & Compare snapshots even if their edit path is long, exploiting reversion and exact content sharing.\\
+Interactive dashboards & Freeze popular snapshots, correct for a small number of net changed records per displayed range; use batch mode for larger exports.\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a Durable7-style implementation \cite{durable}, a minimal API is:
+\begin{quote}\small\ttfamily
+store = RangeJoinStore(initialRecords, keyUniverse, kernel)\\
+v2 = store.set(v1, position, newRecord)\\
+answer = store.join(v2, l, r, v0, s, t)\\
+answers = store.batchJoin(requests)\\
+index = store.freeze(anchors, blockSize, backend)\\
+answer = index.joinNear(v2, l, r, v0, s, t, a, c)
+\end{quote}
+The kernel and slot universe are immutable policies. A new version is returned atomically on successful assignment; old handles remain valid. Frozen indexes retain their anchor references. Queries that need a single nearest anchor automatically, arbitrary changing key comparers, numerical floating-point values, cross-store identifier interoperability, Merkle authentication, or deletion of interned IDs are separate engineering or research tasks. In particular, canonical ID equality is local to a store, not a wire format or proof of authenticity. The current paper does not claim a drop-in nine-language implementation.
+
+\section{Prior art and novelty boundary}
+
+The supplied ProveIt theorem index and \texttt{docs/theorems/web} index were read via the GitHub connector. The web fine-grained algorithm statements AF-F03/F12/F14, family 107.1, and the related family 379 index were examined. The existing \texttt{docs/design/README.md} lists persistent matrix inverse designs, weighted intersections, landmark and mosaic Gram indexes, convolution, and separator-contraction SAT structures \cite{design}. The adjacent theorem package \cite{ptri} already reduces two full version histories to sparse masked products and establishes the $18/13$ exponent, and \cite{treepath} groups tree-path matrix workloads by incidence. We reuse the static heavy/light kernel and modular transfer from the former, rather than claim them anew. Persistent Mosaic Gram is for aligned coordinates and dictionary fragments; the current queries are all-pairs over two independently selected ranges of arbitrary edited records. The prior static result in \cite{range} already handles static range equality and inversion and proves the equivalence with per-edge triangle counting. The strict-order feature factorization is explicitly related to its first-differing-bit reduction. Durable7's checkpoint-differential collections and exact map patches motivate a net-change interface rather than update-path replay \cite{durable}.
+
+The proposed combination adds: (1) canonical, exact, history-independent extraction for selected versions; (2) a two-dimensional time--position dyadic compiler for sparse-feature joins with complexity in selected-snapshot Hamming variation; (3) frozen dense and compressed prefix-pair interfaces whose two-sided corrections use only actual net changes and avoid quadratic correction work; (4) a unified persistent collection that supports all three access modes with unchanged polylogarithmic worst-case updates. A frozen index is not a continuously rebuilt index over every possible future version. The online improvement in \eqref{eq:compressed} is scoped to the thin regime and the explicitly compared table scheme. The batch throughput improvement relies on (M) and on a supplied batch; it does not refute online fine-grained lower bounds. The targeted literature check did not establish worldwide publication priority or exclude equivalent designs. It is a candidate research contribution rather than a claimed optimal or independently certified breakthrough.
+
+\section{Executable evidence and open directions}
+
+The archive includes an exact Python reference implementing content interning, persistent feature tries, version-tree LCA/preorder comparison, interval-restricted canonical diff, sparse operand construction, heavy/light masked multiplication, and both anchor variants. It uses Python dictionaries for convenience rather than the deterministic balanced dictionaries in the proof, and naive dense arithmetic and naive static entry lookup instead of the imported fast kernels. A deterministic seed tests signed weights, duplicate keys, non-power-of-two sizes, empty and overlapping ranges, arbitrary branching, alternate selected orders, freeze followed by new edits, and exact content reversion. Results of the run are recorded in \texttt{verification.txt}. Selected counts are:
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Check & Cases\\
+\midrule
+Feature factorizations & 957\\
+Persistent assignments & 4,500\\
+Canonical interval differences & 3,375\\
+Individual joins & 2,250\\
+Batch joins, multiple thresholds & 9,000\\
+Alternate-order batch joins & 2,250\\
+Frozen anchor joins / corrected joins & 2,250 / 2,250\\
+Dense-frozen corrected joins & 750\\
+Post-freeze reversion & 45\\
+Independent masked multiplication cases & 400\\
+\bottomrule
+\end{tabular}
+\end{center}
+The tests validate identities and functional semantics against independently materialized brute-force arrays, not the asymptotic performance of upstream algorithms. In particular, no implementation of the AF-F14 oracle is supplied and no Lean formalization or peer review has been completed. The proof is intended to be directly checkable without relying on the tests.
+
+\paragraph{Open directions.} Selecting anchors automatically with competitive space/latency tradeoffs, optimizing the order of selected roots without spending more than the net differences, supporting rank-shifting edits while retaining canonical comparability, and proving unconditional online lower bounds for range-pair statistics all appear interesting. A practical implementation can start with the materialized prefix table and naive or standard sparse multiplication, keeping the entry-oracle interface replaceable. The modular argument makes the asymptotic integer backend well defined even if a competitive finite bilinear kernel remains unavailable.
+
+\begin{thebibliography}{10}\small
+\bibitem{range} L. Duraj, K. Kleiner, A. Polak, V. Vassilevska Williams. Equivalences between triangle and range query problems. \emph{SODA}, 2020, pp. 30--47. \href{https://doi.org/10.1137/1.9781611975994.3}{DOI:10.1137/1.9781611975994.3}; \href{https://arxiv.org/abs/1908.11819}{arXiv:1908.11819}.
+\bibitem{mm} OpenAI math repository. \emph{An Upper Bound of 9/4 for the Matrix Multiplication Exponent}, 2 Oct. 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026}{Pinned source}.
+\bibitem{mmcat} ProveIt web theorem catalog, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/107.1-an-upper-bound-of-9-4-for-the-matrix.md}{OpenAI 107.1}. Related \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{family 379}.
+\bibitem{thin} J. Alman and V. Vassilevska Williams. Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs. \href{https://arxiv.org/abs/2610.06783v1}{arXiv:2610.06783v1}, 2026, Corollary 26. As catalogued in \cite{fcat}.
+\bibitem{fcat} ProveIt web theorem catalog, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Anthropic fine-grained algorithm statements AF-F01--AF-F23}.
+\bibitem{ptri} ProveIt, \emph{The static complexity of fully persistent sparse products}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research}{Research package}, including the word-RAM transfer lemma and history compiler.
+\bibitem{treepath} ProveIt, \emph{Exact complexity of batched tree-path matrix statistics}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/tree_path_complexity}{Research package}.
+\bibitem{design} ProveIt. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem catalog}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}, and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}{data-structure designs}. Inspected 3 Dec. 2026.
+\bibitem{durable} Durable7. \href{https://github.com/VladimirReshetnikov/Durable7}{Repository README} and \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/data-structure-catalog.md}{data-structure catalog}. Inspected 3 Dec. 2026.
+\end{thebibliography}
+\end{document}

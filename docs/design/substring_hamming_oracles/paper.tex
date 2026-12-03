@@ -1,0 +1,584 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.94in,top=0.86in,bottom=0.87in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,array,xcolor,fancyhdr}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{RGB}{24,51,66}
+\definecolor{teal}{RGB}{0,91,95}
+\definecolor{mute}{RGB}{74,90,96}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Faster exact Hamming distance oracles for arbitrary substrings},
+pdfauthor={OpenAI ChatGPT, research manuscript}}
+\linespread{1.045}
+\setlength{\parskip}{3pt plus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{mute} Exact substring Hamming distance}
+\fancyhead[R]{\footnotesize\sffamily\color{mute} Algorithms and data structures}
+\fancyfoot[R]{\small\sffamily\color{mute}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ot}{\widetilde O}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\hd}{\mathop{\mathrm{HD}}}
+\newcommand{\refsource}[2]{\href{#1}{#2}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{ink}#1}\par\smallskip}
+\newcommand{\smallhead}[1]{\par\smallskip{\bfseries\color{ink}#1}\enspace}
+\newcommand{\repo}{\textsc{ProveIt}}
+\newcommand{\paperdate}{3 December 2026}
+\begin{document}
+\thispagestyle{plain}
+{\footnotesize\sffamily\bfseries\color{teal} RESEARCH MANUSCRIPT\hfill\paperdate\par}
+\vspace{10pt}
+{\LARGE\bfseries\color{ink} Faster exact Hamming distance oracles\\[3pt]for arbitrary substrings\par}
+\vspace{6pt}
+{\sffamily\color{mute} Static indexing over unrestricted word alphabets\par}
+\vspace{9pt}
+\textbf{Abstract.}
+We index two static strings for exact mismatch counts between arbitrary
+equal-length substrings. For two length-\(n\) strings over an unrestricted
+word alphabet, the same \(\ot(n^{7/4})\) preprocessing budget that gives
+\(O(n^{1/2})\) query time in the CPM 2026 oracle of Boneh et al.\ gives
+\(O(n^{2/7})\) here. The retained index occupies \(O(n^{12/7})\) words.
+This result uses the rectangular integer matrix multiplication bound
+catalogued in \repo{}. A second construction for lengths \(n\le m\)
+gives deterministic \(O(x)\) queries with
+\(\ot(nm/x^{500/437})\) preprocessing time and space for
+\(x\le n^{437/18437}\). It uses the selected-entry product theorem of
+Alman and Vassilevska Williams. A classical variant gives
+\(\ot(nm/x)\) preprocessing for \(x\le n^{43/543}\). The common idea
+is to share each rare-symbol match across every substring that contains
+it and to batch frequent-symbol matches across independent alignments.
+
+\head{1\quad Results and comparison}
+Use zero-based half-open intervals. An online query \((i,j,\ell)\) returns
+\(\hd(S[i,i+\ell),T[j,j+\ell))\), provided both intervals are valid.
+The strings may coincide, the intervals may overlap, and the next query
+may depend on previous answers. An arbitrary alphabet consists of word-sized
+identifiers. We count deterministic word-RAM operations with
+\(O(\log(n+m+2))\)-bit words, taking a sufficiently large constant multiplier.
+The notation \(\ot\) hides polylogarithmic factors in \(n+m+2\).
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}X l l l@{}}
+\toprule
+\textbf{Exact oracle} & \textbf{Alphabet} & \textbf{Build time} & \textbf{Range of \(x\)}\\
+\midrule
+Boneh et al.\ \cite{boneh} & constant & \(\ot(nm/x)\) & \(1\le x\le n\)\\
+Boneh et al.\ \cite{boneh} & arbitrary & \(\ot(nm/\sqrt{x})\) & \(1\le x\le n\)\\
+Block products (Thm.~\ref{thm:classical}) & arbitrary & \(\ot(nm/x)\) & \(1\le x\le n^{43/543}\)\\
+Compressed prefixes (Thm.~\ref{thm:concrete}) & arbitrary &
+\(\ot(nm/x^{500/437})\) & \(1\le x\le n^{437/18437}\)\\
+Rectangular blocks (Cor.~\ref{cor:matched}, \(m=n\)) & arbitrary &
+\(\ot(n^{7/4})\) & \(x=\lfloor n^{2/7}\rfloor\)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Every row has \(O(x)\) worst-case query time. At build budget
+\(\ot(n^{7/4})\), the last row saves a factor \(n^{3/14}\) in the query
+bound for arbitrary alphabets. It retains \(O(n^{12/7})\) words, while the
+CPM sampled table at \(x=n^{1/2}\) retains \(O(n^{3/2})\).
+Holding both query time and retained space fixed at the new point instead,
+the CPM build bound is \(\ot(n^{13/7})\), so the new build saves a factor
+\(n^{3/28}\) up to logarithms. For \(m=n\) and \(x=\lfloor n^{1/50}\rfloor\),
+the compressed-prefix build exponent is \(864/437=1.9771167\ldots\).
+The two published exponents at that point are \(1.98\) and \(1.99\).
+In particular, each comparison saves a polynomial factor even with the
+polylogarithms included. The published tradeoffs cover larger query budgets.
+
+\newpage
+\head{2\quad Match counts along one alignment}
+Let \(\delta=j-i\). Every aligned pair in the query lies on the diagonal
+\((p,p+\delta)\). Define its match prefix by
+\[
+ F_\delta(u)=\sum_{0\le p<u}\ind[0\le p+\delta<m]\ind[S[p]=T[p+\delta]] .
+\]
+The summand is defined to be zero outside \(T\). The answer is
+\(\ell-F_\delta(i+\ell)+F_\delta(i)\). This choice of prefix handles a
+negative shift even when a substring starts inside both strings but its
+earlier diagonal points do not. We may exchange the input strings once
+to put the shorter one first. Empty inputs have only empty valid queries.
+
+Choose integers \(1\le h\le B\le n\) with \(h\mid B\), and a budget
+\(1\le H\le n\). Split \(S\) into consecutive blocks of width \(B\), and
+sample every \(h\)-th prefix endpoint. Choose the \(H\) most frequent
+distinct symbols of \(S\), or all of them if there are fewer. Call their set
+\(A\) and fix an injective numbering into \([H]\). The remaining symbols
+are light. Sorting and relabeling all input identifiers deterministically
+takes \(O((n+m)\log(n+m+2))\) time and permits indexed access to a
+symbol's class.
+
+\begin{lemma}[One record per light match]\label{lem:light}
+Light match prefixes \(L_\delta(u)\) can be stored in
+\(O(nm/H+nm/B+n+m)\) words after that relabeling and built within the same
+bound. Their worst-case lookup time is \(O(1+\log(B+1))\).
+\end{lemma}
+\begin{proof}
+Let \(f_S(a),f_T(a)\) count occurrences. Each light \(a\) has
+\(f_S(a)\le n/(H+1)\) whenever light symbols occur in \(S\).
+Thus the number of matching position pairs generated by light letters is
+\[
+ M=\sum_{a\notin A} f_S(a)f_T(a)\le nm/(H+1).
+\]
+Walk through \(S\) in increasing \(p\). For each light \(S[p]\), visit its
+occurrence list in \(T\). For a match at \(q\), append \(p\) to the list
+of diagonal \(q-p\), and increment its bin for block \(\lfloor p/B\rfloor\).
+Prefix sums of the bin sizes give offsets into the sorted list. The number
+of bins is \(O((n+m)\lceil n/B\rceil)=O(nm/B)\). Two deterministic passes,
+one for counts and one for filling preallocated storage, suffice. At a given
+\(u\) one array read gives the number before its block. Binary search among
+the positions in that block counts the rest. There is at most one record
+per \(p\) on a fixed diagonal, hence at most \(B\) positions in this search.
+The endpoint \(u=n\) at an exact block boundary uses the final offset.
+\end{proof}
+
+\smallhead{Why count light matches globally?}
+One rare match can belong to many overlapping sampled windows. Its
+coordinates \((p,q)\) determine a single diagonal and a single bin
+regardless of how many future queries cover it. This is what permits
+the unrestricted-alphabet bound to use the same preprocessing exponent
+as the bounded-alphabet case.
+
+\newpage
+\head{3\quad All coarse prefixes from one rectangular product}
+For a block of \(S\) and a window of \(T\) of length \(B\), give each
+offset \(0\le t<B\) and symbol \(a\in A\) a feature coordinate \((t,a)\).
+A window's vector has a one at \((t,a)\) exactly when that offset
+contains \(a\). Out-of-input positions and light symbols contribute zero.
+The ordinary integer dot product counts exactly the heavy matches.
+
+Write \(R_B=\lceil n/B\rceil\). Form \(R_B\) rows from the full,
+nonoverlapping blocks of \(S\), with a dummy row if necessary. Use a
+column for each start \(s=1-B,\ldots,m-1\) in \(T\), padding on
+either side. There are \(O(m)\) columns and \(BH\) inner coordinates.
+Let \(V[b,s]\) be the resulting block match count, read as zero for a
+start outside this range. The table of heavy-prefix counts is obtained by
+\[
+ C[0,\delta]=0,\qquad
+ C[b+1,\delta]=C[b,\delta]+V[b,bB+\delta]
+       \quad (b<\lfloor n/B\rfloor).
+\]
+There are \(O(nm/B)\) additions. A truncated last block never contributes
+to a coarse boundary. Its positions are still covered by the query method.
+
+\begin{lemma}[Coarse table]\label{lem:coarse}
+Put \(\alpha=0.172=43/250\). If \(BH\le R_B^\alpha\), the table \(C\)
+has a deterministic \(\ot(nm/B)\)-time construction with the same peak
+space bound.
+\end{lemma}
+\begin{proof}
+Split the columns into groups of \(R_B\), padding the final group.
+Coppersmith's rectangular matrix algorithm in the explicit form of
+Williams \cite[Appendix C, Lemma C.1]{williams} computes a product of
+shape \(R_B\times R_B^\alpha\times R_B\) in \(\ot(R_B^2)\) field operations.
+Work modulo a prime \(p>B\) of \(O(\log(B+2))\) bits, found for instance
+by sieving up to \(2\max\{2,B\}\). Every entry lies in \([0,B]\), so its
+residue recovers it exactly. The field size and arithmetic fit the cited
+algorithm and the word model. There are \(O(m/R_B)\) groups. Constructing
+their explicit feature vectors, even if the left rows are recopied for each
+group, costs \(O(mBH)\subseteq O(mR_B)\). Finally \(mR_B=O(nm/B)\).
+\end{proof}
+
+\begin{theorem}[Classical construction]\label{thm:classical}
+For any integer \(1\le x\le n^{43/543}\), arbitrary-alphabet substring
+Hamming queries cost \(O(x)\) in the worst case after \(\ot(nm/x)\) time
+and space.
+\end{theorem}
+\begin{proof}
+Take \(h=B=H=x\). The range assumption is \(x^{2+\alpha}\le n^\alpha\),
+so \(x^2\le R_B^\alpha\). Apply Lemmas~\ref{lem:light} and~\ref{lem:coarse}.
+For a prefix ending at \(u\), read the heavy count at the preceding
+block boundary and scan fewer than \(x\) additional positions for heavy
+matches. Add the light prefix. Two prefix evaluations finish the query.
+\end{proof}
+For polynomial \(x\) in this range the preprocessing saving over the
+published arbitrary-alphabet bound is a factor \(\sqrt x\), up to
+polylogarithms. This result needs only the classical full-product algorithm.
+
+\newpage
+\head{3.1\quad Faster queries at a fixed build budget}
+For the block-only index \(h=B\), the tail scan can count \emph{all} symbol
+matches. We can discard the individual light positions. On enumerating
+\((p,q)\), increment the bin \((\lfloor p/B\rfloor,q-p)\) for its full block.
+Add these counters to the heavy product entries before the diagonal prefix
+sweep. Store the resulting boundary sums and the two strings. Two boundary
+reads and two scans of fewer than \(B\) positions suffice for a query.
+This specialization permits the heavy budget \(H\) to differ from \(B\).
+
+For this section use the word-RAM integer-product bound stated in the
+\repo{} matrix speedups manuscript \cite[opening section]{equality}.
+For sorted nonnegative dimension exponents \(u\ge v\ge t>0\), it supplies
+a matrix product with these three dimension exponents in
+\(O_{\varepsilon}(n^{\omega(u,v,t)+\varepsilon})\) time for every
+fixed \(\varepsilon>0\), where
+\[
+ \omega(u,v,t)=u+v+\frac{\big((u+v)t-uv\big)_+^2}{4uvt},
+ \qquad s_+=\max\{s,0\}.
+\]
+Use permutation invariance to sort the three exponents. This numerical
+input includes the model of computation. The block reduction itself works
+with any full-product upper bound.
+
+\begin{theorem}[Block tradeoff for equal lengths]\label{thm:blockrect}
+Let \(B=\Theta(n^\beta)\), \(H=\Theta(n^\lambda)\), with fixed
+\(0<\beta,\lambda<1\). There is a deterministic oracle with
+\(O(n^\beta)\) queries and \(O(n^{2-\beta})\) retained words. With the
+above product bound, its build time and peak space are
+\(O_\varepsilon(n^{p+\varepsilon})\) for every fixed \(\varepsilon>0\), where
+\[
+ p=\max\{2-\lambda,\ \omega(1,1-\beta,\beta+\lambda)\}.
+\]
+\end{theorem}
+\begin{proof}
+Light matches cost \(O(n^2/H)\) to enumerate. The single heavy product has
+\(\Theta(n/B)\) rows, inner dimension \(BH\), and \(O(n)\) columns. Its
+explicit inputs and outputs fit the product bound, since the formula is
+at least the sum of the two largest dimension exponents. Prefix sums use
+\(O(n^2/B)\) more work. Releasing the product and occurrence lists after
+the build leaves only the claimed index.
+\end{proof}
+
+\begin{corollary}[Matched preprocessing]\label{cor:matched}
+There is an arbitrary-alphabet oracle with \(\ot(n^{7/4})\) build time,
+\(O(n^{12/7})\) retained words, and \(O(n^{2/7})\) worst-case query time.
+\end{corollary}
+\begin{proof}
+Set \(\beta=2/7,\lambda=1/4\). Light matches cost \(O(n^{7/4})\).
+The sorted heavy dimensions have exponents \(1,5/7,15/28\), and their product
+exponent is \(256/147=7/4-5/588\). Choosing
+\(0<\varepsilon<5/588\) absorbs the entire arithmetic slack.
+\end{proof}
+Two other points show the range of this construction. With \(\lambda=\beta\)
+and \(\beta\le(5-\sqrt{17})/4\), one has \(2\beta(2-\beta)\le1-\beta\),
+so the correction term vanishes and \(p=2-\beta\).
+At query exponent \(1/3\), set \(z=1/3+\lambda\) and balance the enumeration
+and product exponents by \(7/3-z=5/3+(5z-2)^2/(24z)\).
+The applicable root is \(z=(18+8\sqrt 2)/49\), giving
+\(\lambda=(5+24\sqrt 2)/147\). This yields build exponent
+\(2-\lambda=1.735094\ldots\), up to arbitrary positive slack, and retained
+space \(O(n^{5/3})\). The published general-alphabet build exponent at this
+query time is \(11/6=1.83333\ldots\).
+
+\newpage
+\head{4\quad Computing a sampled prefix without storing its value}
+For a prefix endpoint \(u\), put
+\[
+ a=B\lfloor u/B\rfloor,\qquad z=h\lfloor u/h\rfloor,\qquad e=z+\delta.
+\]
+Divisibility gives \(a\le z\le u\). The heavy matches split into an old
+prefix \([0,a)\), a sampled piece \([a,z)\), and a tail of length \(u-z<h\).
+The middle piece has a different length for each \(z\). We put its right
+endpoint at feature offset zero to share the same text columns across
+all lengths.
+
+For every sampled \(z\), let \(a_z=B\lfloor z/B\rfloor\). For
+\(0\le t<B\) and \(b\in A\), define
+\[
+ X_{z,(t,b)}=\ind[t<z-a_z]\ind[S[z-1-t]=b],\qquad
+ Y_{(t,b),e}=\ind[0\le e-1-t<m]\ind[T[e-1-t]=b].
+\]
+A masked or invalid coordinate is evaluated as zero. Use columns
+\(0\le e\le m\). For prefix calls arising from valid substrings \(e\le m\).
+When \(e\le0\) the entire middle piece lies before the start of \(T\).
+We can therefore set its dot product to zero without accessing a column.
+For \(e>0\) the product uses \(p=z-1-t\) and \(p+\delta=e-1-t\).
+
+\begin{lemma}[Prefix formula]\label{lem:prefix}
+If \(0\le u+\delta\le m\), the exact match prefix is
+\[
+ F_\delta(u)=L_\delta(u)+ C[a/B,\delta]+(XY)_{z,e}
+ +\sum_{p=z}^{u-1}\ind[S[p]\in A,\ 0\le p+\delta<m,\ S[p]=T[p+\delta]] ,
+\]
+with the zero-column convention above.
+\end{lemma}
+\begin{proof}
+For a heavy match in \([a,z)\), exactly one feature of both vectors is one,
+at \((z-1-p,S[p])\). In the reverse direction a common one gives such a
+match. The old prefix and tail account for the two remaining disjoint
+heavy ranges. Lemma~\ref{lem:light} accounts for all light matches.
+\end{proof}
+
+\smallhead{Example.}
+Take \(S=\texttt{GATTACAGAT}\), \(T=\texttt{TAGATTACAT}\),
+\(B=4,h=2,H=2\). The heavy symbols are \(\texttt A,\texttt T\).
+For \((i,j,\ell)=(5,0,5)\) the substrings are \(\texttt{CAGAT}\)
+and \(\texttt{TAGAT}\) with shift \(-5\).
+At the upper endpoint \(u=10\), the coarse prefix through \(a=8\) contains
+one heavy match, the sampled piece through \(z=10\) contains two, and
+the light list contributes the match of \(\texttt G\) at \(p=7\).
+At \(u=5\) the earlier text lies outside the alignment, so all counts
+are zero. The distance is \(5-(1+2+1)=1\).
+
+\smallhead{Tiling the fine product.}
+Let \(R_h=1+\lfloor n/h\rfloor\), its number of rows. Pad to inner dimension
+\(D\ge BH\) and group the \(m+1\) text columns into slabs of \(R_h\),
+with dummy zero columns in the final slab. An online entry costs one lookup
+in one slab. If a square-outer index takes \(P(R_h,D)\) preprocessing
+time and space and \(Q(D)\) query time, the combined cost is
+\(O((1+m/R_h)(P(R_h,D)+R_hD))\). A Hamming query consequently takes
+\(O(h+\log(B+1)+Q(D))\) worst-case time and at most two matrix entries.
+
+\newpage
+\head{5\quad An explicit polynomial improvement}
+The sole recent input for the following theorem is Corollary 26 of
+Alman and Vassilevska Williams \cite{avw}, catalogued as AF-F14 in
+\repo{} \cite{catalog}. For \(R\ge D^{18}\), it builds a deterministic index
+for an integer \(R\times D\) by \(D\times R\) product using
+\(O(R^2/D^{0.063})\) time and space, with individual entry queries in
+\(O(D^{0.437})\) time. The theorem permits entries of magnitude
+\(R^{O(1)}\). Our indicator matrices are binary.
+
+\begin{theorem}[Compressed prefix oracle]\label{thm:concrete}
+For any two strings of lengths \(1\le n\le m\) and integer
+\(1\le x\le n^{437/18437}\), exact substring Hamming queries on an
+arbitrary word alphabet take \(O(x)\) worst-case time after deterministic
+preprocessing using \(\ot(nm/x^{500/437})\) time and space.
+\end{theorem}
+\begin{proof}
+Set \(h=x\), \(D=\lfloor x^{1000/437}\rfloor\),
+\(B=x\lfloor\sqrt D/x\rfloor\), and \(H=B\). These parameters give
+\(B=\Theta(\sqrt D)\), \(h=\Theta(D^{0.437})\), and \(BH=B^2\le D\).
+The range ensures \(D^{18}\le n/h\le R_h\). Also
+\(n/B\ge D^{18}h/B\ge D^{17.5}\). Hence
+\(B^2\le D\le R_B^{0.172}\). Bounded parameter values can be handled
+directly. Lemmas~\ref{lem:light} and~\ref{lem:coarse} charge
+\(\ot(nm/B)=\ot(nm/D^{1/2})\) together.
+
+The fine matrices use \(O(m/R_h+1)\) slabs. The \(R_hD\) input-building
+term in each fits into \(R_h^2/D^{0.063}\) by \(R_h\ge D^{18}\). Thus all
+slabs cost
+\[
+ O\!\left(\frac{mR_h}{D^{0.063}}\right)
+    =O\!\left(\frac{nm}{hD^{0.063}}\right)
+    =O\!\left(\frac{nm}{D^{0.500}}\right).
+\]
+The sum \(0.437+0.063=0.500\) pays for the same block size as the coarse
+table and the light records. Each prefix needs one predecessor search in a
+bin of width \(B\), at most one \(O(D^{0.437})\) entry, and a tail shorter
+than \(h\). All three costs are \(O(x)\). Finally
+\(D^{1/2}=\Theta(x^{500/437})\).
+\end{proof}
+
+\smallhead{Fixed preprocessing budget.}
+The gain can also be spent on query time. Suppose \(m=n\) and a build
+budget is expressed as \(\ot(n^2/y)\). In the shared range
+\(1\le y\le n^{500/18437}\), Theorem~\ref{thm:concrete} supplies
+\(O(y^{437/500})\) queries, up to integer rounding. The constant-alphabet
+CPM construction at this budget supplies \(O(y)\) queries and its
+arbitrary-alphabet construction supplies \(O(y^2)\).
+For example, at \(y=n^{1/50}\) the three query exponents are \(0.01748\),
+\(0.02\), and \(0.04\), respectively. Even the classical construction
+supplies \(O(y)\) for arbitrary alphabets in this range.
+
+\smallhead{Scope of the numerical bounds.}
+For lengths outside the improvement ranges, one may choose any applicable
+published tradeoff or scan the \(\ell\) characters. In particular direct
+scanning yields \(O(\min\{\ell+1,x\})\) query time when combined with the
+new index. The conditional lower bound in \cite[Thm.~12]{boneh} concerns
+combinatorial algorithms. The products used here are algebraic.
+
+\begin{center}
+\includegraphics[width=0.95\linewidth]{tradeoff.pdf}\\[-2pt]
+{\footnotesize\textbf{Figure 1.} Build exponents for equal lengths.
+The solid curves show Theorems~\ref{thm:classical} and~\ref{thm:concrete} on their proved ranges.}
+\end{center}
+\newpage
+\head{6\quad A tunable tradeoff near quadratic preprocessing}
+The selected-entry exponent comes from one parameter setting. The full matrix
+theorem allows a stronger statement about the shape of the tradeoff.
+
+\begin{theorem}[Arbitrary fixed savings power]\label{thm:tunable}
+For each fixed real \(K\ge1\), there exists \(\delta_K>0\) such that for
+\(1\le x\le n^{\delta_K}\) an arbitrary-alphabet oracle has build time and
+space \(\ot(nm/x^K)\) and worst-case query time \(O(x)\).
+The algorithm and its constants may depend on \(K\).
+\end{theorem}
+\begin{proof}
+It suffices to prove the theorem for integer \(K\), since
+\(\lceil K\rceil\) gives the stated bound for any smaller real \(K\ge1\).
+Use AF-F16, Corollary 31 of \cite{avw}. For fixed \(c>10\),
+\(0<\theta<0.9\) it gives build cost
+\(O(R^2\log^2(D)/D^\gamma)\) and queries \(O(D^q\log D)\) when
+\(2\le D\le R^\epsilon\) for any fixed \(0<\epsilon<R_c(\gamma)\), where
+\begin{align*}
+ q&=\bigl(\mathcal H(\theta)+\theta\ln9\bigr)/\ln4,&
+ \gamma&=\theta\ln((c-1)/9)/\ln4,\\
+ \mathcal H(t)&=-t\ln t-(1-t)\ln(1-t),&
+ R_c(\gamma)&=\frac{\ln4}{c\ln10-\tfrac c2\mathcal H(1/c)
+                              -(c-1)\ln3+\gamma\ln4}.
+\end{align*}
+Choose \(\theta\) small enough that \(q<1/(2K)\), possible since
+\(q\to0\) as \(\theta\downarrow0\). Then choose \(c\) large and fixed to
+give \(\gamma>(K-1)/(2K)\), for example \(\gamma=1/2\). For these
+constants \(R_c(\gamma)>0\). Choose \(0<\epsilon<\min\{R_c(\gamma),1/4\}\).
+
+Take \(h=x,\ B=x\lceil x^{K-1}\rceil,\ H=B,\ D=B^2\). Then \(B=\Theta(x^K)\)
+and \(D=\Theta(x^{2K})\). Choose a positive \(\delta_K\) strictly smaller
+than both \(\alpha/[K(2+\alpha)]\) and \(\epsilon/(2K+\epsilon)\).
+The two strict inequalities absorb rounding and ensure \(D\le R_B^\alpha\)
+and \(D\le R_h^\epsilon\), respectively, for large \(n\). The coarse/light
+cost is \(\ot(nm/x^K)\). The fine cost, including construction of inputs,
+is \(\ot(nm/(xD^\gamma)+mD)\). The first term fits because
+\(1+2K\gamma>K\). For the second term, \(D\le R_B^\alpha\le R_B\) puts
+\(mD\) within \(O(nm/B)\). Finally \(2Kq<1\) absorbs the logarithm in
+\(D^q\log D=O(x)\). Direct handling of bounded sizes completes the proof.
+\end{proof}
+
+The order of the quantifiers matters. Increasing \(K\) can sharply decrease
+the permitted exponent \(\delta_K\). As an illustration, for \(K=2\) the
+choices \(\theta=1/20\) and \(c=36865\) yield
+\(\gamma=0.3,\ q<0.223,\ R_c>0.0000312\). They allow, for instance,
+\(\delta_2=0.0000019\). This proves a family of polynomial savings at
+small query exponents. Theorem~\ref{thm:concrete} gives the more useful
+explicit range at its stated savings power.
+
+\head{7\quad Finding a particular mismatch}
+The mismatch count of a prefix is monotone in its length. To locate the
+\(k\)-th mismatch, first count the entire interval. If it contains at
+least \(k\), binary-search for the smallest prefix length with count
+at least \(k\). Its final position is the answer. This costs
+\(O(x\log(\ell+2))\) worst case and requires no extra index. It applies
+equally to two windows of one sequence.
+
+For strings that often agree, a standard longest-common-prefix index
+gives a second improvement \cite[Lemma 14]{boneh}. Jump across each
+maximal matching run in constant time, stopping at the end or after
+\(x\) mismatches. If the comparison is still unresolved, invoke the
+distance oracle once. With \(d\) the actual distance, the resulting
+exact query costs \(O(1+\min\{d,x\})\). Linear additional space and
+preprocessing after relabeling fit the build bounds.
+
+\newpage
+\head{8\quad When alignments stay within a band}
+Two long sequences are often compared only near a known alignment. If all
+queries satisfy \(|j-i|\le w\), the index can use this restriction even
+when the requested substrings span many blocks.
+\begin{corollary}[Banded shifts]\label{cor:band}
+Let \(|S|=|T|=n\) and \(1\le w\le n\). For \(|j-i|\le w\),
+Theorem~\ref{thm:concrete} gives \(\ot(nw/x^{500/437})\) time and space
+to build an \(O(x)\)-query oracle for \(x\le w^{437/18437}\).
+The classical alternative builds in \(\ot(nw/x)\) for \(x\le w^{43/543}\).
+\end{corollary}
+\begin{proof}
+Split \(S\) into blocks of \(w\) positions. A block starting at \(a\) is
+paired with \(T[a-w,a+2w)\), extended by a fresh sentinel beyond the
+ends. Pad the final \(S\) block for the local size bound with a different
+sentinel, and count only its genuine positions. The local strings have
+lengths \(w,3w\). A local comparison starting at offset \(t\) in \(S\)
+begins at offset \(t+w+\delta\) in the paired text. Build a local oracle
+for each block. For every allowed shift, query each full block once, and
+accumulate its match count into a prefix table at block boundaries.
+There are \(O(n)\) local calls for this step, costing \(O(nx)\).
+For \(s=500/437\) the bound \(x\le w^{437/18437}\) gives
+\(x^{1+s}\le w\), hence \(nx=O(nw/x^s)\). The classical claim uses
+\(x^2\le w\). A query prefix reads one stored boundary count and
+at most one local prefix. A difference of two such prefixes answers a
+query of any valid length.
+\end{proof}
+
+\smallhead{Weighted and masked comparisons.}
+The full-string construction also computes the sum of mismatch weights
+\(u_pv_{p+\delta}\) on a query interval for fixed polynomially bounded
+integer arrays \(u,v\) of magnitudes \(n^{O(1)}\). Store weight-prefix sums with the light lists,
+multiply the indicator features by the corresponding weights, and add a
+symbol-independent offset channel to measure total aligned weight.
+Subtract weighted matches from that total. Selecting zero weights masks
+positions independently in either input. For signed weights recover the
+integer entries of the coarse products by using enough word-sized prime
+moduli that their product exceeds twice the largest absolute dot product.
+The feature width is \(B(H+1)\), a constant-factor change accommodated by
+padding or splitting the extra channel. The primes can be drawn from the first \(O(\log(n+2))\) primes, so
+sieving, modular arithmetic and integer recovery fit polylogarithmic
+overhead. The weight bound ensures that the thin-product input magnitude
+condition holds in each slab. For the banded version, \(w^{O(1)}\)
+bounds on the weights give the same argument on each local panel.
+
+\smallhead{Applications and limits.}
+Fixed-shift comparisons can score candidate ungapped DNA alignments,
+compare token streams, or find discrepancies in time-indexed categorical
+observations. For example, restricting comparisons to offsets within \(w=\lfloor\sqrt n\rfloor\)
+changes the leading size factor from \(n^2\) to \(n^{3/2}\), with the local
+query-budget condition in Corollary~\ref{cor:band}. The full construction pays near-quadratic preprocessing,
+so a single comparison is naturally handled by a scan. The proof gives
+an asymptotic tradeoff for workloads with many exact queries. A practical
+crossover depends on the matrix kernels, the budget, and the input.
+
+\smallhead{Further research.}
+Can one widen the admissible query-exponent range in Theorem~\ref{thm:concrete}
+by exploiting that neighboring text columns are shifted copies? Can an
+index with near-linear space answer exact queries faster than scanning on
+inputs with few distinct windows, while retaining output-sensitive costs
+for rare matches? An implementation of the thin-product kernel would also
+permit direct crossover measurements against packed-word Hamming scans.
+
+\newpage
+\head{9\quad Relation to the source collection and reproducibility}
+Boneh, Fried, Golan, Kraus and Porat introduced the same exact substring
+query interface, with a block-sampled diagonal recurrence
+\cite{boneh}. The outer prefix identity here is an instance of that idea.
+The \repo{} equality-product manuscript \cite{equality} uses matrix
+products for all-pairs Hamming distance on a collection of whole vectors.
+The Persistent Mosaic Gram design \cite{mosaic} compresses sampled
+coordinate-prefix products for a dictionary of aligned vector fragments.
+These are close antecedents for the feature construction. For shifted
+substrings the text endpoint varies independently of the left sampled
+endpoint. A shared text-window matrix handles those independent endpoints,
+and a global list pays for each rare match once. The resulting theorem is
+a comparison against specific published upper bounds. A targeted search
+identified no prior statement of these arbitrary-substring bounds.
+Establishing an optimal tradeoff remains open.
+
+\smallhead{Executable checks.}
+The archive contains the editable source, the compiled paper, and Python
+implementations of the block-only, compressed-prefix and banded indexes.
+The full reference implements both a literal matrix-product coarse table
+and an independent diagonal-scan builder. It evaluates a selected entry
+by an explicit dot product. The block-only implementation also offers a
+packed-bit backend using a sliding window and population counts. The scripts exercise the masking, alignment,
+finite boundaries and heavy/light split on small inputs. The dense and
+selected-entry acceleration is supplied by the cited theorems.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Full-index check against an independent computation} & \textbf{Cases}\\
+\midrule
+Substring distance versus character scan & 321,905\\
+\(k\)-th mismatch versus enumerated mismatch positions & 10,328\\
+Heavy prefix counts / light prefix counts & 351,597 each\\
+Dense-product versus diagonal-scan coarse table cells & 10,401\\
+Block-only oracle distances / boundary cells & 169,233 / 76,329\\
+\bottomrule
+\end{tabular}
+\end{center}
+The exhaustive suite covers all ordered pairs of binary strings through
+length four, plus longer seeded random cases on varied alphabets.
+The banded suite checked 57,544 distances, including 8,359 intervals that crossed a block boundary. A separate script checks the exponent arithmetic.
+Their JSON records contain measured counts from these verifications.
+No wall-clock performance advantage is inferred from them.
+
+{\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{boneh} I. Boneh, D. Fried, S. Golan, M. Kraus and E. Porat.
+\emph{Hamming Distance Oracles}. CPM 2026, LIPIcs 369, article 1.
+\refsource{https://doi.org/10.4230/LIPIcs.CPM.2026.1}{DOI 10.4230/LIPIcs.CPM.2026.1}.
+\bibitem{avw} J. Alman and V. Vassilevska Williams.
+\emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse
+Lopsided Graphs}. 2026, Corollaries 26 and 31.
+\refsource{https://arxiv.org/abs/2610.06783v1}{arXiv:2610.06783v1}.
+\bibitem{williams} R. Williams. \emph{Faster All-Pairs Shortest Paths via
+Circuit Complexity}. SIAM J. Comput. \refsource{https://doi.org/10.1137/15M1024524}{DOI 10.1137/15M1024524}.
+\refsource{https://arxiv.org/abs/1312.6680}{Preprint, Appendix C, Lemma C.1},
+presenting D. Coppersmith's rectangular algorithm.
+\bibitem{catalog} V. Reshetnikov, \repo{} repository.
+\refsource{https://github.com/VladimirReshetnikov/ProveIt/blob/97e9e02012a0ed9bcc045740de56fa67c80a207a/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Fine-grained algorithms, catalog entries AF-F14 and AF-F16}.
+\bibitem{equality} \repo{}.
+\refsource{https://github.com/VladimirReshetnikov/ProveIt/blob/97e9e02012a0ed9bcc045740de56fa67c80a207a/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/matrix_speedups_extended/matrix_speedups_extended.tex}{\emph{Further Exact Matrix-Algorithm Speed-Ups from Rectangular Matrix Multiplication}}, section on equality product and the integer word-RAM specialization of A04.
+\bibitem{mosaic} \repo{}.
+\refsource{https://github.com/VladimirReshetnikov/ProveIt/blob/97e9e02012a0ed9bcc045740de56fa67c80a207a/docs/design/inner-product-indexes/persistent_mosaic_gram_2026-12-03/paper.tex}{\emph{Persistent Mosaic Gram}}, sampled base-row prefix products. Repository sources above share the same pinned commit.
+\end{thebibliography}}
+\end{document}
