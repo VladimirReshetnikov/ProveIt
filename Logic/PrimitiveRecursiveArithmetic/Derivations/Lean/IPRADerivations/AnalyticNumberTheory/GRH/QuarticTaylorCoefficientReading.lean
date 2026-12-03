@@ -50,11 +50,13 @@ private theorem read_negativeLog (p n : PTm k) (e : Fin k → ℕ) (hn : 0 < ter
   push_cast
   ring
 
-/-- Exact readback of one positive-index summand. -/
-theorem read_summand (p m a j n : PTm k) (e : Fin k → ℕ)
-    (hm : Nat.Prime (4*termValue m e+1)) (hn : 0 < termValue n e) :
-    readGaussian (summand p m a j n) e =
-      (character (termValue m e) hm (termValue n e) /
+/-- Read the Taylor summand with an arbitrary Gaussian integer numerator.
+The shared denominator and harmonic observation are independent of the character. -/
+theorem read_weighted_numerator (z p a j n : PTm k) (e : Fin k → ℕ) (hn : 0 < termValue n e) :
+    readGaussian (GaussianRationalHorner.qmul
+      (GaussianRationalHorner.ofGaussian z (pw n a*Products.fact j))
+      (GaussianRationalReciprocal.power (negativeLog p n) j)) e =
+      (readGaussianInteger z e /
         ((termValue n e : ℂ)^(termValue a e)*((termValue j e).factorial : ℂ))) *
       (-(logObservation (termValue p e) (termValue n e) : ℂ))^(termValue j e) := by
   let d := pw n a * Products.fact j
@@ -63,7 +65,6 @@ theorem read_summand (p m a j n : PTm k) (e : Fin k → ℕ)
     rw [eval_mul,eval_pw,eval_factF]
     exact Nat.mul_pos (pow_pos hn _) (Nat.factorial_pos _)
   have hval : naturalTerms.Holds (le one d) e := (holds_le _ _ e).2 (by change 1 ≤ termValue d e; omega)
-  let z := ComplexQuarticEvaluator.classCode m n
   have hrep := GaussianRationalHorner.ofGaussian_represents (Γ := [le one d]) z d Prf.hyp0
   have hr := naturalTerms_sound hrep e (by simpa using hval)
   have hread : readGaussian (GaussianRationalHorner.ofGaussian z d) e =
@@ -72,13 +73,20 @@ theorem read_summand (p m a j n : PTm k) (e : Fin k → ℕ)
     apply Complex.ext
     · exact (Complex.div_natCast_re (readGaussianInteger z e) (termValue d e)).symm
     · exact (Complex.div_natCast_im (readGaussianInteger z e) (termValue d e)).symm
-  rw [summand,read_qmul,read_power,read_negativeLog p n e hn]
-  change readGaussian (GaussianRationalHorner.ofGaussian z d) e * _ = _
-  rw [hread,show z = ComplexQuarticEvaluator.classCode m n from rfl,
-    ComplexQuarticTableReading.read_classCode m n e hm]
+  rw [read_qmul,read_power,read_negativeLog p n e hn,hread]
   dsimp only [d,Products.fact]
   rw [eval_mul,eval_pw,eval_factF]
   simp only [Nat.cast_mul,Nat.cast_pow,Complex.ofReal_neg]
+
+/-- Exact readback of one positive-index summand. -/
+theorem read_summand (p m a j n : PTm k) (e : Fin k → ℕ)
+    (hm : Nat.Prime (4*termValue m e+1)) (hn : 0 < termValue n e) :
+    readGaussian (summand p m a j n) e =
+      (character (termValue m e) hm (termValue n e) /
+        ((termValue n e : ℂ)^(termValue a e)*((termValue j e).factorial : ℂ))) *
+      (-(logObservation (termValue p e) (termValue n e) : ℂ))^(termValue j e) := by
+  rw [summand,read_weighted_numerator _ p a j n e hn,
+    ComplexQuarticTableReading.read_classCode m n e hm]
 
 /-- Exact reading of the original finite fold at arbitrary object inputs. -/
 theorem read_coefficient (N p m a j : PTm k) (e : Fin k → ℕ)
