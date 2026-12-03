@@ -17,15 +17,13 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedFiniteProduct
 
 open_ipra
-open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianNameArithmetic (product_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianRationalFiniteProduct (product_zero product_canonical)
-open GaussianRationalHorner (canonical qmul positive_product)
+open GaussianRationalHorner (canonical qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalReciprocal (qone qone_bounded bounded_product bound_congr)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -76,36 +74,35 @@ theorem row_distance_at (f g : PR 3) (p q N E K x y i : PTm n)
     simpa [rowDistance] using hd.allE i
   exact .impE rule hi
 
-private theorem radius_succ (R i : PTm n) : Γ ⊢[PRAAx] radius R (succ i) ≐ radius R i*(R+one) := pw_succ _ _
-
 private theorem pref_radius (f : PR 3) (p i R x : PTm n)
-    (old : Γ ⊢[PRAAx] bounded (sample f p i x) (radius R i) one)
+    (old : Γ ⊢[PRAAx] bounded (sample f p i x) (pw R i) one)
     (last : Γ ⊢[PRAAx] bounded (ap3 f p i x) R one) :
-    Γ ⊢[PRAAx] bounded (sample f p (succ i) x) (radius R (succ i)) one := by
-  have h : Γ ⊢[PRAAx] le (radius R i*R) (radius R (succ i)) :=
-    le_congr (.eqRefl _) (radius_succ R i).eqSymm (le_mul_mono (le_refl _) (le_add_right R one))
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl _) (le_refl _)) (le_refl _)
-      (le_congr (by ipra_ring) (by ipra_ring) h)
-      (bound_congr (sample_succ f p i x).eqSymm (.eqRefl _) (.eqRefl _)
-        (bounded_product _ _ _ _ _ _ (le_refl _) (le_refl _) old last))
+    Γ ⊢[PRAAx] bounded (sample f p (succ i) x) (pw R (succ i)) one := by
+  have e : Γ ⊢[PRAAx] one*one ≐ (one : PTm n) := one_mul _
+  exact bound_congr (sample_succ f p i x).eqSymm (pw_succ R i).eqSymm e
+    (bounded_product _ _ _ _ _ _ (le_refl _) (le_refl _) old last)
 
-private theorem increment_error (R i E : PTm n) :
-    Γ ⊢[PRAAx] le (amplification R i*E*R+radius R i*E) (amplification R (succ i)*E) := by
-  apply le_of_eq_add (d := (R+i)*radius R i*E)
-  have step : Γ ⊢[PRAAx] amplification R (succ i)*E ≐ (succ i*(radius R i*(R+one)))*E :=
-    congrMul (congrMul (.eqRefl _) (radius_succ R i)) (.eqRefl _)
-  exact step.eqTrans (by unfold amplification; ipra_ring)
+private theorem increment_error (R i E : PTm n) (hR : Γ ⊢[PRAAx] le one R) :
+    Γ ⊢[PRAAx] le ((i*pw R i)*E*R+pw R i*E) ((succ i*pw R (succ i))*E) := by
+  have growth : Γ ⊢[PRAAx] le (pw R i*E) (pw R i*E*R) :=
+    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (pw R i*E) hR)
+  apply le_congr (.eqRefl _) ?_ (add_le_add₂ (le_refl ((i*pw R i)*E*R)) growth)
+  have e := natEq (pw_succ (Γ := Γ) R i)
+  apply deriveNat
+  ipra_simps
+  rw [e]
+  ring
 
-def prefixLaw (f g : PR 3) (p q N R E K x y i : PTm n) : Fm PTm n := le i N ⟶
-  ((bounded (sample f p i x) (radius R i) one ⋏ bounded (sample g q i y) (radius R i) one) ⋏
-    distanceBounded (sample f p i x) (sample g q i y) (amplification R i*E) K)
+private def exactPrefixLaw (f g : PR 3) (p q N R E K x y i : PTm n) : Fm PTm n := le i N ⟶
+  ((bounded (sample f p i x) (pw R i) one ⋏ bounded (sample g q i y) (pw R i) one) ⋏
+    distanceBounded (sample f p i x) (sample g q i y) ((i*pw R i)*E) K)
 
-ipra_subst prefixLaw [one]
+ipra_subst exactPrefixLaw [one]
 
 private theorem prefix_zero (f g : PR 3) (p q N R E K x y : PTm n) (hk : Γ ⊢[PRAAx] le one K) :
-    Γ ⊢[PRAAx] prefixLaw f g p q N R E K x y zero := by
-  have rz : Γ ⊢[PRAAx] one ≐ radius R zero := (pw_zero _).eqSymm
-  have ez : Γ ⊢[PRAAx] zero ≐ amplification R zero*E := by unfold amplification; ipra_ring
+    Γ ⊢[PRAAx] exactPrefixLaw f g p q N R E K x y zero := by
+  have rz : Γ ⊢[PRAAx] one ≐ pw R zero := (pw_zero _).eqSymm
+  have ez : Γ ⊢[PRAAx] zero ≐ (zero*pw R zero)*E := by ipra_ring
   exact .impI (Prf.andI
     (.andI (bound_congr (sample_zero f p x).eqSymm rz (.eqRefl _) qone_bounded)
       (bound_congr (sample_zero g q y).eqSymm rz (.eqRefl _) qone_bounded))
@@ -113,9 +110,9 @@ private theorem prefix_zero (f g : PR 3) (p q N R E K x y : PTm n) (hk : Γ ⊢[
       (distance_refl_zero qone K hk))).wk
 
 private theorem prefix_succ (f g : PR 3) (p q N R E K x y i : PTm n)
-    (hk : Γ ⊢[PRAAx] le one K) (hf : Γ ⊢[PRAAx] rowBoundsAt f p N R x) (hg : Γ ⊢[PRAAx] rowBoundsAt g q N R y)
-    (hd : Γ ⊢[PRAAx] rowDistance f g p q N E K x y) (previous : Γ ⊢[PRAAx] prefixLaw f g p q N R E K x y i) :
-    Γ ⊢[PRAAx] prefixLaw f g p q N R E K x y (succ i) := by
+    (hR : Γ ⊢[PRAAx] le one R) (hk : Γ ⊢[PRAAx] le one K) (hf : Γ ⊢[PRAAx] rowBoundsAt f p N R x) (hg : Γ ⊢[PRAAx] rowBoundsAt g q N R y)
+    (hd : Γ ⊢[PRAAx] rowDistance f g p q N E K x y) (previous : Γ ⊢[PRAAx] exactPrefixLaw f g p q N R E K x y i) :
+    Γ ⊢[PRAAx] exactPrefixLaw f g p q N R E K x y (succ i) := by
   refine .impI ?_
   let Δ := le (succ i) N :: Γ
   have hi : Δ ⊢[PRAAx] lt i N := Prf.hyp0
@@ -124,15 +121,16 @@ private theorem prefix_succ (f g : PR 3) (p q N R E K x y i : PTm n)
   have b := row_bound_at g q N R y i hg.wk hi
   have d := row_distance_at f g p q N E K x y i hd.wk hi
   have raw := product_distance (sample f p i x) (sample g q i y) (ap3 f p i x) (ap3 g q i y)
-    (amplification R i*E) E K R (radius R i) hk.wk prev.andE₂ d a prev.andE₁.andE₂
-  have close := distance_radius_mono_same hk.wk (increment_error R i E) raw
+    ((i*pw R i)*E) E K R (pw R i) hk.wk prev.andE₂ d a prev.andE₁.andE₂
+  have close := distance_radius_mono_same hk.wk (increment_error R i E hR.wk) raw
   exact .andI (.andI (pref_radius f p i R x prev.andE₁.andE₁ a) (pref_radius g q i R y prev.andE₁.andE₂ b))
     (distance_congr (sample_succ f p i x).eqSymm (sample_succ g q i y).eqSymm (.eqRefl _) (.eqRefl _) close)
 
-theorem prefix_control (f g : PR 3) (p q N R E K x y i : PTm n)
-    (hk : Γ ⊢[PRAAx] le one K) (hf : Γ ⊢[PRAAx] rowBoundsAt f p N R x) (hg : Γ ⊢[PRAAx] rowBoundsAt g q N R y)
+private theorem exact_prefix_control (f g : PR 3) (p q N R E K x y i : PTm n)
+    (hR : Γ ⊢[PRAAx] le one R) (hk : Γ ⊢[PRAAx] le one K) (hf : Γ ⊢[PRAAx] rowBoundsAt f p N R x) (hg : Γ ⊢[PRAAx] rowBoundsAt g q N R y)
     (hd : Γ ⊢[PRAAx] rowDistance f g p q N E K x y) :
-    Γ ⊢[PRAAx] prefixLaw f g p q N R E K x y i := by
+    Γ ⊢[PRAAx] exactPrefixLaw f g p q N R E K x y i := by
+  have hR' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift R) := by simpa [Fm.shift,Syn.shift,one] using hR.shift
   have hk' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift,Syn.shift,one] using hk.shift
   have hf' : Γ.map Fm.shift ⊢[PRAAx] rowBoundsAt f (Syn.shift p) (Syn.shift N) (Syn.shift R) (Syn.shift x) :=
     by simpa [Fm.shift,Syn.shift] using hf.shift
@@ -140,24 +138,58 @@ theorem prefix_control (f g : PR 3) (p q N R E K x y i : PTm n)
     by simpa [Fm.shift,Syn.shift] using hg.shift
   have hd' : Γ.map Fm.shift ⊢[PRAAx] rowDistance f g (Syn.shift p) (Syn.shift q) (Syn.shift N)
       (Syn.shift E) (Syn.shift K) (Syn.shift x) (Syn.shift y) := by simpa [Fm.shift,Syn.shift] using hd.shift
-  have all : Γ ⊢[PRAAx] .all (prefixLaw f g (Syn.shift p) (Syn.shift q) (Syn.shift N) (Syn.shift R) (Syn.shift E)
+  have all : Γ ⊢[PRAAx] .all (exactPrefixLaw f g (Syn.shift p) (Syn.shift q) (Syn.shift N) (Syn.shift R) (Syn.shift E)
       (Syn.shift K) (Syn.shift x) (Syn.shift y) (var 0)) := by
     refine PRA.qfInd _ ⟨le_QF _ _,⟨le_QF _ _,le_QF _ _⟩,le_QF _ _⟩ ?_ ?_
-    · simpa only [subst_prefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using prefix_zero f g p q N R E K x y hk
-    · simpa only [subst_prefixLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
-        prefix_succ f g _ _ _ _ _ _ _ _ (var 0) hk'.wk hf'.wk hg'.wk hd'.wk Prf.hyp0
-  simpa only [subst_prefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE i
+    · simpa only [subst_exactPrefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using prefix_zero f g p q N R E K x y hk
+    · simpa only [subst_exactPrefixLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
+        prefix_succ f g _ _ _ _ _ _ _ _ (var 0) hR'.wk hk'.wk hf'.wk hg'.wk hd'.wk Prf.hyp0
+  simpa only [subst_exactPrefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE i
+
+/-- A positive common factor radius gives product error at most
+`N*R^N*E/K` for row error `E/K`. -/
+theorem sample_distance_at_radius (f g : PR 3) (p q N R E K x y : PTm n)
+    (hR : Γ ⊢[PRAAx] le one R) (hk : Γ ⊢[PRAAx] le one K) (hf : Γ ⊢[PRAAx] rowBoundsAt f p N R x) (hg : Γ ⊢[PRAAx] rowBoundsAt g q N R y)
+    (hd : Γ ⊢[PRAAx] rowDistance f g p q N E K x y) :
+    Γ ⊢[PRAAx] distanceBounded (sample f p N x) (sample g q N y) ((N*pw R N)*E) K :=
+  (Prf.impE (exact_prefix_control f g p q N R E K x y N hR hk hf hg hd) (le_refl _)).andE₂
+
+private theorem same_rows (f : PR 3) (p N x : PTm n) : Γ ⊢[PRAAx] rowDistance f f p p N zero one x x := by
+  refine .allI (.impI ?_)
+  simpa [rowDistance,Syn.shift,one] using
+    (distance_refl_zero (ap3 f (Syn.shift p) (var 0) (Syn.shift x)) one (le_refl one))
+
+/-- At a positive common factor radius, the product is bounded by `R^N`. -/
+theorem sample_bound_at_radius (f : PR 3) (p N R x : PTm n) (hR : Γ ⊢[PRAAx] le one R)
+    (hf : Γ ⊢[PRAAx] rowBoundsAt f p N R x) :
+    Γ ⊢[PRAAx] bounded (sample f p N x) (pw R N) one :=
+  (Prf.impE (exact_prefix_control f f p p N R zero one x x N hR (le_refl one) hf hf (same_rows f p N x)) (le_refl _)).andE₁.andE₁
+
+private theorem row_bounds_at_widen (f : PR 3) (p N R x : PTm n)
+    (h : Γ ⊢[PRAAx] rowBoundsAt f p N R x) : Γ ⊢[PRAAx] rowBoundsAt f p N (R+one) x := by
+  refine .allI (.impI ?_)
+  simpa [Syn.shift,one] using
+    GaussianCoefficientNameBounds.bounded_radius_mono_one (le_add_right (Syn.shift R) one)
+      (Prf.impE h.allOpen.wk Prf.hyp0)
+
+/-- The original estimate with a radius widened by one also accepts `R = 0`. -/
+def prefixLaw (f g : PR 3) (p q N R E K x y i : PTm n) : Fm PTm n :=
+  exactPrefixLaw f g p q N (R+one) E K x y i
+
+ipra_subst prefixLaw [one]
+
+theorem prefix_control (f g : PR 3) (p q N R E K x y i : PTm n)
+    (hk : Γ ⊢[PRAAx] le one K) (hf : Γ ⊢[PRAAx] rowBoundsAt f p N R x) (hg : Γ ⊢[PRAAx] rowBoundsAt g q N R y)
+    (hd : Γ ⊢[PRAAx] rowDistance f g p q N E K x y) :
+    Γ ⊢[PRAAx] prefixLaw f g p q N R E K x y i :=
+  exact_prefix_control f g p q N (R+one) E K x y i (le_add_left one R) hk
+    (row_bounds_at_widen f p N R x hf) (row_bounds_at_widen g q N R y hg) hd
 
 theorem sample_distance (f g : PR 3) (p q N R E K x y : PTm n)
     (hk : Γ ⊢[PRAAx] le one K) (hf : Γ ⊢[PRAAx] rowBoundsAt f p N R x) (hg : Γ ⊢[PRAAx] rowBoundsAt g q N R y)
     (hd : Γ ⊢[PRAAx] rowDistance f g p q N E K x y) :
     Γ ⊢[PRAAx] distanceBounded (sample f p N x) (sample g q N y) (amplification R N*E) K :=
   (Prf.impE (prefix_control f g p q N R E K x y N hk hf hg hd) (le_refl _)).andE₂
-
-private theorem same_rows (f : PR 3) (p N x : PTm n) : Γ ⊢[PRAAx] rowDistance f f p p N zero one x x := by
-  refine .allI (.impI ?_)
-  simpa [rowDistance,Syn.shift,one] using
-    (distance_refl_zero (ap3 f (Syn.shift p) (var 0) (Syn.shift x)) one (le_refl one))
 
 theorem sample_bound (f : PR 3) (p N R x : PTm n) (hf : Γ ⊢[PRAAx] rowBoundsAt f p N R x) :
     Γ ⊢[PRAAx] bounded (sample f p N x) (radius R N) one :=

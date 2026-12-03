@@ -108,9 +108,10 @@ theorem raw_at (f : PR 3) (p N x : PTm n) : Γ ⊢[PRAAx] ap2 (rawF f) p (rawDat
 
 theorem clock_later (N R L p : PTm n) : Γ ⊢[PRAAx] le p (clock N R L p) := le_add_right _ _
 
-theorem name_at (f : PR 3) (p N R L x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (nameF f) p (data N R L x) ≐ sample f (clock N R L p) N x := by
-  let q := clock N R L p
+theorem name_at_modulus (f : PR 3) (p N B x : PTm n) :
+    Γ ⊢[PRAAx] ap2 (nameF f) p (GaussianFastValueCut.nameData B (rawData N x)) ≐
+      sample f (GaussianFastValueCut.exponent B p) N x := by
+  let q := GaussianFastValueCut.exponent B p
   let s := sample f q N x
   have read := raw_at (Γ := Γ) f q N x
   have e : Γ ⊢[PRAAx] GaussianFastValueCut.recode (ap2 (rawF f) q (rawData N x)) ≐ GaussianFastValueCut.recode s := by
@@ -119,7 +120,11 @@ theorem name_at (f : PR 3) (p N R L x : PTm n) :
   have fixed : Γ ⊢[PRAAx] GaussianFastValueCut.recode s ≐ s :=
     canonical_unique _ _ _ _ (GaussianFastValueCut.recode_canonical _) (sample_canonical f q N x)
       (raw_den_positive _) (GaussianFastValueCut.recode_represents _) (raw_represents _)
-  exact (GaussianFastValueCut.name_at (rawF f) (modulus N R L) (rawData N x) p).eqTrans (e.eqTrans fixed)
+  exact (GaussianFastValueCut.name_at (rawF f) B (rawData N x) p).eqTrans (e.eqTrans fixed)
+
+theorem name_at (f : PR 3) (p N R L x : PTm n) :
+    Γ ⊢[PRAAx] ap2 (nameF f) p (data N R L x) ≐ sample f (clock N R L p) N x :=
+  name_at_modulus f p N (modulus N R L) x
 
 theorem raw_regular (f : PR 3) (N R L x : PTm n) (hb : Γ ⊢[PRAAx] rowBounds f N R x)
     (hr : Γ ⊢[PRAAx] rowRegular f N L x) :
