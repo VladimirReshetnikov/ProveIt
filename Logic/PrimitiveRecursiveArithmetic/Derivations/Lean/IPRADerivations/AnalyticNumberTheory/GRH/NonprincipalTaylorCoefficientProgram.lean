@@ -79,6 +79,7 @@ ipra_subst summand [subst_entry,subst_unitNumerator,Products.fact,QuarticTaylorC
 ipra_subst data
 ipra_subst coefficient [GaussianRationalFiniteSum.subst_sum]
 ipra_subst cutoff [QuarticTaylorCoefficientProgram.subst_anchor]
+ipra_subst valuePrecision [GaussianRootSchedule.subst_binaryLength]
 ipra_subst scheduledCoefficient [QuarticTaylorCoefficientProgram.subst_logStage,QuarticTaylorCoefficientProgram.subst_anchor]
 
 theorem body_at (i C p q a j : PTm k) : Γ ⊢[PRAAx]
