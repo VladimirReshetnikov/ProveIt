@@ -25,7 +25,8 @@ set_option autoImplicit false
 
 variable {Row Colour : Type} {n m s : ℕ} {colour : Row → Colour} {colourAt : Fin m → Colour}
 
-private def codedPrefixFamily (A : PrefixDiagram Row Colour n m colour colourAt) (T : Fin s → PrefixFilling A)
+/-- Reindex an ordinary finite prefix family at the coded numerical count. -/
+def codedPrefixFamily (A : PrefixDiagram Row Colour n m colour colourAt) (T : Fin s → PrefixFilling A)
     (i : Fin (termValue (num s) Assignment)) :
     SourceFilling (sourceDiagramCode A) (num m) Assignment colour (fun j => colourAt (sourceColumn j)) :=
   prefixFillingEquiv A (T (i.cast (eval_numeral s _)))
@@ -41,18 +42,23 @@ theorem prefix_basis_valid (A : PrefixDiagram Row Colour n m colour colourAt) (T
   source_code_marking_valid A (num s) (codedPrefixFamily A T)
 
 set_option maxHeartbeats 400000 in
-/-- Independence and integral spanning of the finite prefix basis give
-exactly the two polynomial hypotheses for the coded certificate. -/
-theorem prefix_basis_hypotheses (A : PrefixDiagram Row Colour n m colour colourAt)
+/-- Transfer the basis properties through the exact source row and column reindexing. -/
+theorem prefix_basis_source_hypotheses (A : PrefixDiagram Row Colour n m colour colourAt)
     (T : Fin s → PrefixFilling A)
     (independent : ∀ (R : Type) [CommRing R], LinearIndependent R (fun i => prefixMinorProduct R A (T i)))
     (span : ∀ V : PrefixFilling A, ∃ a : Fin s → ℤ,
       ∑ i, a i • prefixMinorProduct ℤ A (T i) = prefixMinorProduct ℤ A V) :
-    diagramMarkingsIndependent (sourceDiagramCode A) (prefixBasisCode A T) (num m) (num s) Assignment ∧
-      diagramIntegerSpan (sourceDiagramCode A) (prefixBasisCode A T) (num m) (num s) Assignment := by
+    let D := sourceDiagramCode A
+    let d : PTm 0 := num m
+    let F := codedPrefixFamily A T
+    (∀ (R : Type) [CommRing R], LinearIndependent R (fun i => sourceMinorProduct R D d Assignment (F i))) ∧
+      (∀ V : SourceFilling D d Assignment colour (fun j => colourAt (sourceColumn j)),
+        ∃ a : Fin (termValue (num s) Assignment) → ℤ,
+          ∑ i, a i • sourceMinorProduct ℤ D d Assignment (F i) =
+            sourceMinorProduct ℤ D d Assignment V) := by
   classical
   let count := finCongr (eval_numeral s Assignment)
-  apply source_basis_hypotheses (sourceCodeLayout A) (source_code_valid A) (num s) (codedPrefixFamily A T)
+  refine ⟨?_, ?_⟩
   · intro R _
     simp only [codedPrefixFamily, read_prefix_product]
     exact (independent R).comp count count.injective
@@ -67,5 +73,18 @@ theorem prefix_basis_hypotheses (A : PrefixDiagram Row Colour n m colour colourA
         (count.sum_comp (fun i => a i • prefixMinorProduct ℤ A (T i))).trans ha
       _ = _ := by
         simpa only [U, Equiv.apply_symm_apply] using (read_prefix_product ℤ A U).symm
+
+/-- Independence and integral spanning of the finite prefix basis give
+exactly the two polynomial hypotheses for the coded certificate. -/
+theorem prefix_basis_hypotheses (A : PrefixDiagram Row Colour n m colour colourAt)
+    (T : Fin s → PrefixFilling A)
+    (independent : ∀ (R : Type) [CommRing R], LinearIndependent R (fun i => prefixMinorProduct R A (T i)))
+    (span : ∀ V : PrefixFilling A, ∃ a : Fin s → ℤ,
+      ∑ i, a i • prefixMinorProduct ℤ A (T i) = prefixMinorProduct ℤ A V) :
+    diagramMarkingsIndependent (sourceDiagramCode A) (prefixBasisCode A T) (num m) (num s) Assignment ∧
+      diagramIntegerSpan (sourceDiagramCode A) (prefixBasisCode A T) (num m) (num s) Assignment := by
+  obtain ⟨independent', span'⟩ := prefix_basis_source_hypotheses A T independent span
+  exact source_basis_hypotheses (sourceCodeLayout A) (source_code_valid A) (num s)
+    (codedPrefixFamily A T) independent' span'
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceDiagramBasis
