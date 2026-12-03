@@ -85,6 +85,11 @@ theorem retained_interlacing (p r : PTm n) (hr : Γ ⊢[PRAAx] lt r (interlacing
     (.botE _ (.impE on.wk Prf.hyp0)) ?_
   exact (interlacing_reflection p (entry (interlacingWords p) r)).iffMp Prf.hyp0
 
+theorem interlacing_words_increasing (p r s : PTm n) (hrs : Γ ⊢[PRAAx] lt r s)
+    (hs : Γ ⊢[PRAAx] lt s (interlacingCount p)) :
+    Γ ⊢[PRAAx] lt (entry (interlacingWords p) r) (entry (interlacingWords p) s) :=
+  FilteredEnumerationCode.increasing keepBody (wordBound p) p r s hrs hs
+
 theorem listed_interlacing (p w : PTm n) (bound : Γ ⊢[PRAAx] lt w (wordBound p))
     (admissible : Γ ⊢[PRAAx] interlacingFormula p w) :
     Γ ⊢[PRAAx] lt (interlacingPosition p w) (interlacingCount p) ⋏
