@@ -1,0 +1,272 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\D}{\Delta}
+\newcommand{\specpt}{\Phi_{\F}}
+\newcommand{\rate}{\mathcal R}
+\newcommand{\cut}{\mathcal R_{\mathrm{cut}}}
+\newcommand{\K}{\mathcal K}
+\newcommand{\A}{\mathcal A}
+\newcommand{\logb}{\log_2}
+\newcommand{\one}{\mathbf 1}
+\title{Exact conversion laws for tripartite shared-label tensors\\\large Sharp cut gaps, heterogeneous direct sums, and quartic rates}
+\author{Research note based on the ProveIt theorem collection}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the asymptotic restriction rate between arbitrary finite direct sums of products of three pairwise identity tensors and a three-way diagonal tensor. The formula, conditional on the catalogued exact rectangular matrix-multiplication exponent, is independent of the field and reduces the full asymptotic spectrum to a three-dimensional compact price region. We prove a sharp factor-two bound on the optimism of all singleton-flattening tests, even for pairs with identical flattening ranks, and improve the factor to $9/8$ for an untagged source. For two untagged resources the general variational problem simplifies to a single signed-deficit criterion, giving algebraic degree at most four for common-base dimensions; an explicit irreducible quartic shows sharpness. We give a polynomial-time approximation scheme for the general succinctly specified rate (polynomial also in inverse accuracy). All rates are for exact local linear restrictions of sufficiently many copies, without external catalysts; the upper obstructions hold even with returned catalysts and subexponential diagonal assistance. We use established spectral duality and interpolation in addition to the accepted catalog input. The spectral price region itself is not claimed as new.
+\end{abstract}
+
+\section{Resources and statements}
+Fix any field $\F$. A restriction $S\succeq T$ means $T=(L_1\otimes L_2\otimes L_3)S$ for local linear maps over $\F$. Products below group corresponding parties, and direct sums use disjoint blocks at all three parties. Put
+\[
+ \D(q)=\sum_{j=1}^q e_j\otimes e_j\otimes e_j,
+ \qquad E_i(q)=\sum_{j=1}^q e_j\otimes e_j
+\]
+where $E_i$ has its two displayed factors on the parties other than $i$, and a one-dimensional factor at $i$. Let
+\[
+ B(g,x)=\D(G)\otimes\bigotimes_{i=1}^3 E_i(X_i),
+ \qquad g=\logb G,\quad x_i=\logb X_i,
+\]
+where $G,X_i$ are positive integers. Write $c_i(x)=\sum_{j\ne i}x_j$, including for signed real vectors. With $G=1$, this is the matrix-multiplication tensor of the three indicated edge dimensions (up to consistent ordering). A \emph{tagged resource} is a finite nonempty direct sum of such $B$'s; a singleton is called untagged. For
+\[
+ U=\bigoplus_{j=1}^m B(g_j,x_j),\qquad
+ L_U(a)=\logb\sum_{j=1}^m 2^{g_j+c(x_j)\cdot a},
+\]
+define, with the boundary convention $\eta(a)=0$ if some $a_i=0$,
+\begin{equation}\label{eq:region}
+ \eta(a)=\left(\sum_i a_i^{-1}\right)^{-1},\qquad
+ D(a)=\sum_i a_i-\eta(a),\qquad
+ \K=\{a\ge0: \textstyle\sum_i a_i\ge1,\ D(a)\le1\}.
+\end{equation}
+Define the exact unassisted conversion rate by
+\begin{equation}\label{eq:rate}
+ \rate(U\to V)=\sup\{r\ge0: U^{\otimes n}\succeq V^{\otimes\lfloor rn\rfloor}
+                    \text{ for all sufficiently large } n\}.
+\end{equation}
+The zeroth tensor power is the rank-one scalar tensor. The target rank-one case has infinite rate. For nontrivial targets, set
+\[
+ \cut(U,V)=\min_{i:L_V(e_i)>0}\frac{L_U(e_i)}{L_V(e_i)},
+\]
+where $e_i$ now denotes the $i$th unit vector of $\R^3$. These are precisely the three singleton-flattening tests.
+
+\begin{theorem}[Complete tagged conversion formula]\label{thm:rate}
+Under the accepted input in Section~\ref{sec:inputs}, for every field and every pair of tagged resources with nontrivial target,
+\begin{equation}\label{eq:formula}
+ \boxed{\displaystyle \rate(U\to V)=\inf_{a\in\K:L_V(a)>0}\frac{L_U(a)}{L_V(a)}.}
+\end{equation}
+In particular, the rate is field-independent. A candidate rate $r$ is at most the optimum if and only if $L_U(a)\ge rL_V(a)$ throughout $\K$. Every strictly smaller nonnegative rate is attainable by exact unassisted local linear maps on all sufficiently large powers. No exactly returned nonzero catalyst, even varying with $n$, or additional common diagonal of dimension $2^{o(n)}$ can improve the rate.
+\end{theorem}
+
+\begin{theorem}[Sharp cut gaps]\label{thm:gap}
+For every pair as in Theorem~\ref{thm:rate},
+\begin{equation}\label{eq:gap}
+ \frac12\cut(U,V)\le\rate(U\to V)\le\cut(U,V).
+\end{equation}
+The constant $1/2$ is best possible, even if all three flattening ranks of the two tensors are equal. If $U$ is untagged, the sharp lower constant improves to $8/9$ (with $V$ still arbitrarily tagged).
+\end{theorem}
+
+\begin{theorem}[Signed-deficit law]\label{thm:sign}
+For $U=B(g,x), V=B(h,y)$, write $z=ry-x$. Then the candidate rate $r\ge0$ is at most the optimum exactly when
+\begin{equation}\label{eq:signed}
+ g-rh\ge \mathcal P(z),\qquad
+ \mathcal P(z)=\begin{cases}
+ \dfrac{(z_1z_2+z_2z_3+z_3z_1)^2}{4z_1z_2z_3},
+ &z_i>0\ (\forall i),\quad (1/z_i)_i\text{ form a strict triangle},\\[3pt]
+ \max_i c_i(z),&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Thus the ordinary cut tests suffice unless all three pairwise labels have strictly positive deficits and the reciprocals of those deficits form a strict triangle. For dimensions that are powers of a common integer $q\ge2$, every finite optimum is algebraic over $\mathbb Q$ of degree at most four, and degree four occurs.
+\end{theorem}
+
+These theorems concern exact restriction (or stochastic local linear conversion, without a lower bound on success probability). They do not assert efficient construction of optimal local maps or rates for deterministic LOCC. The proof of the rate formula uses nonconstructive spectral duality, whereas the numerical approximation of the rate is effective.
+
+\section{Accepted inputs and the full profile}\label{sec:inputs}
+The specific imported mathematical input is the exact rectangular asymptotic rank formula from the ProveIt catalog, which is accepted as stipulated in the research request. In the notation here, for $u_i\ge0$ its log-rank exponent is $\Omega(u)$, equal to the first branch of $\mathcal P(u)$ in \eqref{eq:signed} and otherwise $\max_i c_i(u)$. The catalog's \emph{Exact asymptotic sum formula for matrix multiplication}, Theorems A and B \cite{sum}, deduces the following two spectral facts from that input:
+\begin{enumerate}[label=\textup{(R\arabic*)}]
+\item Every spectral point has pair-wire prices $d_i=\logb\phi(E_i(2))$ dominated coordinatewise by $c_i(b)$ for some $b\ge0$ with $D(b)\le1$.
+\item Every $b>0$ with $D(b)=1$ is attained exactly: some spectral point has $d_i=c_i(b)$ simultaneously.
+\end{enumerate}
+The upstream rectangular statement is linked in OpenAI family 379's Lean scope \cite{lean}, and the square case is stated in family 379.6 \cite{square}. We use these claims conditionally, not as independently verified results. The catalog's geometric paper \cite{geometry} also records the triangle diagonal-extraction argument used below. We examined the root theorem index and the web index, including the two Hexagon survey sources, for relevant antecedents. The direct-sum theorem is a particularly close prior result: it supplies the maximum spectral value, but does not itself state the conversion rates and cut-gap results proved here.
+
+We also use two spectral results not newly proved in this note: Strassen's asymptotic preorder theorem \cite{strassen,wz}, and log-star-convexity of the three pair-wire profile with respect to the triangle of the three cut profiles (Strassen, Corollary 6.6; see \cite{zhou,vrana}). Zhou's Theorem 4.19 \cite{zhou} independently describes the entire profile as a spectrahedron, over every field. We give the profile argument in the catalog's arm coordinates so that the connection and the distinction between the boundary and interior inputs are explicit. In particular, the profile identification itself is prior work, not a novelty claim of this note.
+
+\begin{lemma}[Profile in arm coordinates]\label{lem:profile}
+Every spectral point $\phi\in\specpt$ has unique nonnegative arms $a_i$ with $d_i=c_i(a)$, and its profile lies in $\K$. Conversely, every $a\in\K$ is the arm profile of a spectral point. Consequently $\logb\phi(U)=L_U(a)$ for every tagged resource.
+\end{lemma}
+\begin{proof}
+The function $q\mapsto\phi(E_i(q))$ is multiplicative and nondecreasing, with values between $1$ and $q$. Comparing powers of $q$ with powers of $2$ gives $\phi(E_i(q))=q^{d_i}$. Also $\phi(\D(q))=q$ by normalization and additivity. The three $d_i$ satisfy the triangle inequalities: two wires sharing a party restrict to a single wire connecting the other two by contracting the common party with the equality functional. Thus $a_i=(d_j+d_k-d_i)/2\ge0$ for $\{i,j,k\}=[3]$, and $d_i=c_i(a)$.
+
+For $s\ge0$, $\sum s_i=1$, Cauchy--Schwarz (with the boundary convention) yields
+\begin{equation}\label{eq:D}
+ \eta(a)=\min_s\sum_i a_i s_i^2,\qquad
+ D(a)=\max_s\sum_i a_i(1-s_i^2).
+\end{equation}
+In particular $D$ is convex, continuous, and positively homogeneous. For each $s$, the vector $v=(1-s_i^2)_i$ satisfies the triangle inequalities because $s_j^2+s_k^2\le1$, so $v=c(w)$ for some $w\ge0$. Then $v\cdot a=w\cdot d$. Input (R1) gives $w\cdot d\le w\cdot c(b)=v\cdot b\le D(b)\le1$. Maximizing over $s$ proves $D(a)\le1$.
+
+For the other inequality, the equal-edge triangle $\bigotimes_i E_i(N)$ restricts to a diagonal of dimension $N^{2-o(1)}$. For completeness, take a three-term-progression-free set $H\subseteq[\lfloor N/3\rfloor]$ of size $N^{1-o(1)}$ (the standard Behrend construction). In the three local pairs $(i,j),(j,k),(k,i)$ retain respectively $j-i\in H$, $k-j\in H$, $k-i\in2H$. Every surviving triple has both differences equal to some $h\in H$; its local pairs identify the triple uniquely. Relabeling the retained pairs gives a diagonal of at least $\lfloor N/3\rfloor|H|$ entries. This is a zero-one restriction over every field, as in \cite{geometry}. Applying $\phi$ and letting $N$ grow gives $\sum_i d_i\ge2$, hence $\sum_i a_i\ge1$.
+
+Conversely, the three flattening profiles have arms $e_1,e_2,e_3$. By log-star-convexity every point of their simplex is attained, and the line segment joining any such point to any attainable profile is attained. For $a\in\K$ let $t=\sum a_i$ and $v=a/t$. Then $1\le t\le1/D(v)$. If some $v_i=0$, $D(v)=1$, so $a=v$ belongs to the cut simplex. Otherwise $v/D(v)>0$ is attained by (R2), and $a$ lies on the segment from $v$ to $v/D(v)$. This proves the converse. Finally multiplicativity and additivity of $\phi$ give the displayed evaluation of $U$.
+\end{proof}
+
+\begin{remark}[Size of the region]\label{rem:size}
+Let $t=\sum_i a_i$. The inequality $\eta(a)\le t/9$ follows by taking $s=(1/3,1/3,1/3)$ in \eqref{eq:D}. Thus $1\le t\le9/8$ on $\K$, with the top value attained at $a=(3/8,3/8,3/8)$. Also $c_i(a)\le D(a)\le1$ because $\eta(a)\le a_i$. This last fact confirms $0\le d_i\le1$. The compact region is parametrized radially by $v\ge0$, $\sum v_i=1$, and $1\le t\le1/D(v)$.
+\end{remark}
+
+\section{Proof of the rate theorem}
+\begin{proof}[Proof of Theorem~\ref{thm:rate}]
+If $U^{\otimes n}\succeq V^{\otimes k}$, applying any spectral point yields $n\logb\phi(U)\ge k\logb\phi(V)$. With a nonzero returned catalyst $C_n$, multiplicativity permits cancellation of $\phi(C_n)>0$. Assistance by $\D(M_n)$ adds only $\logb M_n=o(n)$ to the left. Taking limits and using Lemma~\ref{lem:profile} proves necessity and the assisted upper bound.
+
+Suppose first that $U$ contains $\D(2)$ as a restriction. This is true for every tagged resource with at least two summands: select a nonzero simple scalar from each of two distinct blocks. It also holds for any untagged resource with $G\ge2$ or at least two nontrivial wires (copying the shared party's label by the equality projection yields a diagonal of size two). Let $R_*$ denote the right side of \eqref{eq:formula}, and take a positive rational $p/q<R_*$. All spectral points satisfy $\phi(U)^q\ge\phi(V)^p$. By the asymptotic preorder theorem there are integers $M_n\ge1$, $\logb M_n=o(n)$, with
+\[
+ U^{\otimes qn}\otimes\D(M_n)\succeq V^{\otimes pn}
+\]
+for all sufficiently large $n$. Since $U\succeq\D(2)$, $U^{\otimes\lceil\logb M_n\rceil}\succeq\D(M_n)$, so the diagonal can be supplied internally. For any $r<p/q$, choose for a large input copy count $N$ the integer $n=\lceil rN/p\rceil$. Then $qn+o(n)\le N$ eventually, and the produced $pn$ target copies suffice. Extra source or target copies can be restricted to a nonzero scalar. This proves achievability of every $r<R_*$; if $R_*=0$, rate zero is automatic.
+
+The remaining source is a rank-one tensor or a single nontrivial wire $E_i(X)$. For a rank-one source every nontrivial target has positive log value at some flattening, so both the rate and $R_*$ are zero. For the single-wire source, if the target has nontrivial rank at party $i$, that flattening gives zero. Otherwise the target is a bipartite matrix of some rank $Y$ on the two other parties, hence equivalent under local maps to $E_i(Y)$. The rank criterion for matrices gives rate $\logb X/\logb Y$, which is also $R_*$ by the wire evaluation. These arguments cover all exceptional cases. A rank-one target always has infinite rate, as noted earlier.
+\end{proof}
+
+\section{Sharp comparison with all cuts}
+\begin{proof}[Proof of Theorem~\ref{thm:gap}]
+The upper bound follows from the three cut spectral points. Let $a\in\K$, $t=\sum a_i$, and $d_i=c_i(a)$. For any tagged resource $W$, we claim
+\begin{equation}\label{eq:uppercut}
+ L_W(a)\le\sum_i a_i L_W(e_i).
+\end{equation}
+Indeed $t\ge1$ and every common-label width is nonnegative, so termwise $2^{g_j+c(x_j)\cdot a}\le (2^{g_j+c(x_j)\cdot (a/t)})^t$. For nonnegative numbers $b_j$, $\sum b_j^t\le(\sum b_j)^t$. Thus $L_W(a)\le t L_W(a/t)$; convexity of log-sum-exp gives \eqref{eq:uppercut}.
+
+For each $i$ set $k_i=\min_{j\ne i}d_j=a_i+\min_{j\ne i}a_j$. Then $0\le k_i\le1$ and each term's log at $a$ is at least $k_i$ times its log at $e_i$: the common label costs $g_j\ge k_i g_j$ and both incident pair labels have price at least $k_i$. The inequality $\sum b_j^{k_i}\ge(\sum b_j)^{k_i}$ for $0<k_i\le1$ proves
+\begin{equation}\label{eq:lowercut}
+ L_W(a)\ge k_i L_W(e_i).
+\end{equation}
+If $k_i=0$ the inequality is automatic. Write $C=\cut(U,V)$, and assume $C>0$ (otherwise the conclusion is trivial). From \eqref{eq:uppercut}, the defining cut inequalities, and \eqref{eq:lowercut},
+\[
+ L_V(a)\le C^{-1}\sum_i a_i L_U(e_i)
+ \le C^{-1}L_U(a)\sum_{i:a_i>0}\frac{a_i}{k_i}.
+\]
+Sort the arms $a_1\ge a_2\ge a_3$. If $a_2+a_3>0$, the last sum is
+\[
+ \frac{a_1}{a_1+a_3}+\frac{a_2+a_3}{a_2+a_3}\le2.
+\]
+If $a_2+a_3=0$ the sum equals one. Hence $L_U\ge(C/2)L_V$ everywhere. The rate theorem proves the lower bound.
+
+If $U$ has only one summand, $L_U(a)=g+c(x)\cdot a\ge L_U(a/t)=\sum_i(a_i/t)L_U(e_i)$. Thus $L_U(a)\ge C\sum_i(a_i/t)L_V(e_i)\ge(C/t)L_V(a)\ge(8/9) C L_V(a)$, proving the improved bound.
+\end{proof}
+
+\begin{corollary}[Identical cuts, asymptotic factor two]\label{cor:identical}
+Let $s\ge3$ be an odd integer, $q=(s^2+1)/2$ and $b=q+1-s$. Define
+\[
+ U_s=E_1(q)\oplus E_2(q),\qquad
+ V_s=E_3(b)\oplus\big(E_1(s)\otimes E_2(s)\big).
+\]
+Over every field the three flattening ranks of both tensors are $(q+1,q+1,2q)$, and
+\begin{equation}\label{eq:equalgap}
+ \frac12\le\rate(U_s\to V_s)\le\frac{\logb(2\sqrt q)}{\logb(q+1)}\longrightarrow\frac12.
+\end{equation}
+Both tensors are concise, and their every proper grouping gives equivalent tensors under invertible local changes of basis on the grouped factors.
+\end{corollary}
+\begin{proof}
+The flattening ranks of $E_1(q)$ are $(1,q,q)$, those of $E_2(q)$ are $(q,1,q)$. For $V_s$ the summands give $(b,b,1)$ and $(s,s,s^2)$, respectively. Direct sums add these ranks; $b+s=q+1$ and $s^2+1=2q$. Each local dimension equals its flattening rank, hence conciseness. A proper grouping either gives one vector or a matrix; equal dimensions and matrix ranks give the stated equivalence. At $a=(1/2,1/2,0)$ the prices are $d=(1/2,1/2,1)$, an attainable point of the cut simplex. The corresponding values of $U_s,V_s$ are $2\sqrt q,b+s=q+1$. The upper bound follows from \eqref{eq:formula} and the lower from \eqref{eq:gap}. This proves sharpness even under equal ranks.
+\end{proof}
+
+For the untagged-source constant, take $U=\D(q^2)$ and $V=\bigotimes_i E_i(q)$, $q\ge2$. All three cut ratios equal one, and at $a=(3/8,3/8,3/8)$ the ratio is $2/(9/4)=8/9$. This classical rank/subrank comparison under the accepted exponent makes the improved universal bound sharp.
+
+An especially simple two-tag example has an exact rate without any optimization:
+\begin{equation}\label{eq:twotag}
+ \rate(E_1(q)\oplus E_2(q)\to E_3(q))=\frac12+\log_q2.
+\end{equation}
+For $d_3>0$, the triangle inequality and AM--GM imply
+$q^{d_1}+q^{d_2}\ge2q^{(d_1+d_2)/2}\ge2q^{d_3/2}$. Dividing its logarithm by $d_3\logb q$ gives the lower bound, since $d_3\le1$. The point $a=(1/2,1/2,0)$ realizes equality. The cut prediction here is $\log_q(q+1)$, also approaching one.
+
+\section{Signed deficits and an irreducible quartic}
+\begin{lemma}[Signed support function]\label{lem:signed}
+For every $z\in\R^3$, $\max_{a\in\K} c(z)\cdot a=\mathcal P(z)$ as in \eqref{eq:signed}.
+\end{lemma}
+\begin{proof}
+If $z\ge0$, the positive-direction support function over $\A=\{a\ge0:D(a)\le1\}$ is $\Omega(z)$ by the catalog's curved-simplex duality (Theorem A of \cite{sum}). For $z\ne0$ its positive maximum occurs at $D(a)=1$, by homogeneity. This face is contained in $\K$, because $D(a)\le\sum a_i$. For $z=0$ both support functions are zero. Thus the claimed formula holds in the nonnegative orthant.
+
+Now suppose some $z_i<0$ and put $v=c(z)$, $M=\max v_i$. The vertex $e_i$ maximizing $v_i$ gives $M$ as a lower bound. If $M\le0$, then $v\cdot a\le M\sum a_i\le M$. If $M>0$ and some $v_i\le0$, use $\eta(a)\le a_i$ to get $\sum_{j\ne i}a_j\le D(a)\le1$. Hence $v\cdot a\le M$ again.
+
+Finally suppose all $v_j>0$ and $z_i<0$. Then $v_j+v_k-v_i=2z_i<0$ for the other indices, so $M=v_i>v_j+v_k$. Choose $s_i=0$, $s_j=1-v_j/M$, $s_k=v_j/M$. These sum to one; $s_j^2\le 1-v_j/M$, and $s_k^2\le v_j/M<1-v_k/M$. Consequently $v_\ell\le M(1-s_\ell^2)$ for all $\ell$. By \eqref{eq:D}, $v\cdot a\le M D(a)\le M$. This proves the signed formula in all cases.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:sign}]
+For singleton resources the spectral condition is $g+c(x)\cdot a\ge r(h+c(y)\cdot a)$ throughout $\K$. Rearrange and apply Lemma~\ref{lem:signed}. This gives \eqref{eq:signed} without any optimization. If all sizes are powers of $q$, rescale all logarithms by $\logb q$ to have nonnegative integer inputs. If the optimum is strictly below the cut bound, continuity forces the strict-triangle positive branch to hold at the optimum and the inequality to be an equality. Then it satisfies
+\begin{equation}\label{eq:quartic}
+ 4(g-rh)z_1z_2z_3-(z_1z_2+z_2z_3+z_3z_1)^2=0,
+\end{equation}
+a polynomial of degree at most four. It cannot vanish identically on the active branch: there all $y_i>0$, so $L_V(a)$ is uniformly positive on $\K$, making the minimum of $L_U-rL_V$ strictly decreasing. If the optimum equals the cut bound, it is rational. Trivial rank-one targets were excluded. This gives the degree claim.
+\end{proof}
+
+\begin{proposition}[A genuine quartic rate]\label{prop:quartic}
+For every field and integer $q\ge2$, the source and target
+\[
+ U=\D(q^{10})\otimes E_2(q)\otimes E_3(q^2),\qquad
+ V=E_1(q)\otimes E_2(q)\otimes E_3(q)
+\]
+have exact rate $r_*=5.36238308658654\ldots$, the unique root in $(5.36,5.37)$ of the irreducible polynomial
+\begin{equation}\label{eq:p}
+ p(r)=9r^4-76r^3+168r^2-104r+4.
+\end{equation}
+The cut bound is $11/2$.
+\end{proposition}
+\begin{proof}
+Use $q$-logarithms: $g=10,x=(0,1,2),h=0,y=(1,1,1)$. In the indicated interval, $z=(r,r-1,r-2)$ is positive and the largest reciprocal $1/(r-2)$ is less than $1/r+1/(r-1)$. The signed criterion reduces to $10\ge(3r^2-6r+2)^2/[4r(r-1)(r-2)]$, or $p(r)\le0$. Direct rational evaluation gives $p(536/100)<0<p(537/100)$. Strict monotonicity of the minimum spectral surplus for this nontrivial connected target proves uniqueness and optimality. The smallest cut bound is $(10+1)/2$.
+
+For irreducibility, reduce modulo $43$. The leading coefficient remains nonzero, and the Euclidean algorithm gives $\gcd(p(r),r^{43^2}-r)=1$ in $\mathbb F_{43}[r]$. Every monic irreducible of degree one or two divides $r^{43^2}-r$; a reducible quartic necessarily has a factor of degree at most two. The modular check thus proves irreducibility over $\mathbb Q$ by Gauss's lemma. The companion script reproduces the gcd and isolation with exact integer/rational arithmetic.
+\end{proof}
+
+\section{An effective approximation scheme for tagged rates}
+\begin{theorem}[Polynomial in succinct size and inverse accuracy]\label{thm:alg}
+Suppose all positive integer label dimensions are supplied in binary and the summands are given explicitly (repetitions allowed). Given rational $0<\varepsilon\le1$, a deterministic algorithm returns a certified interval of width at most $\varepsilon$ containing any finite conversion rate, in time polynomial in the input bit length and $1/\varepsilon$. It can instead achieve relative error $\varepsilon$ in the same complexity class for positive finite rates. Rank-one targets and zero rates are recognized directly. The claim is numerical approximation, not an exact equality-decision procedure for unrestricted logarithms.
+\end{theorem}
+\begin{proof}
+Handle a rank-one or single-wire source directly using the exceptional cases in the proof of Theorem~\ref{thm:rate}. For every remaining source $U\succeq\D(2)$, so $L_U(a)\ge1$ everywhere. For each input resource $W$, let $L$ be a common integer upper bound, at least one, on $\logb m_W+\max_j(g_j+\sum_i x_{ji})$; take the sum of the binary bit lengths of all label dimensions and summand counts plus two, for example. By Remark~\ref{rem:size}, $L_U,L_V\le L$ on $\K$. On all of $\R^3$, each of these functions has gradient coordinates bounded in absolute value by $L$, since the gradient is a probability-weighted average of the vectors $c(x_j)$. Thus both are $L$-Lipschitz in the $\ell^1$ norm.
+
+For nontrivial target at least one flattening rank is at least two, hence $R_*\le\cut(U,V)\le L$. The minimum in \eqref{eq:formula} is attained: along any bounded-ratio minimizing sequence, the denominator cannot tend to zero because $L_U\ge1$. At a minimizing point $a_*$ the denominator is at least $1/L$. Also $R_*\ge1/L$.
+
+For integer $M\ge1$ make the rational grid
+\[
+ v_i=j_i/M,\quad j_i\in\mathbb Z_{\ge0},\quad \sum_i j_i=M,
+ \qquad a=\left(1+\frac{k}{M}(D(v)^{-1}-1)\right)v,\quad 0\le k\le M.
+\]
+There are $\binom{M+2}{2}(M+1)$ points, all in $\K$. This is a $12/M$-net in $\ell^1$: rounding two simplex coordinates down and letting the third absorb the remainder costs at most $4/M$; rounding the radial interpolation parameter costs at most $1/M$. On the simplex $8/9\le D(v)\le1$ and \eqref{eq:D} shows that $D$ is 1-Lipschitz; therefore $1/D$ is $(9/8)^2$-Lipschitz. Combining the errors in $a=tv$ gives a total at most $(9/8)4/M+(9/8)^2 4/M+1/(8M)<12/M$.
+
+If $\|a-a_*\|_1\le\delta\le1/(2L^2)$, then $L_V(a)\ge1/(2L)$ and
+\[
+ \left|\frac{L_U(a)}{L_V(a)}-R_*\right|
+ \le 2L^2(1+L)\delta.
+\]
+Choose $M$ sufficiently large that $\delta=12/M\le \min\{1/(4L^2),\varepsilon/[8L^2(1+L)]\}$. The nearby grid point has denominator at least $3/(4L)$, and the grid minimum is between $R_*$ and $R_*+\varepsilon/4$. To make the computation certified, evaluate both log-sum-exp values to absolute error at most $\xi=\varepsilon/[128 L^2(1+L)]$ using rational enclosing intervals. Discard a point if its lower bound for the denominator is less than $1/(2L)$. The nearby point is not discarded; for every remaining point, dividing interval endpoints (truncating negative lower numerators at zero) encloses its ratio in width at most $\varepsilon/4$ by the same denominator estimate. Take the minimum of the upper endpoints $b$. Then $b\ge R_*$ and $b\le R_*+\varepsilon/2$, so $[\max(0,b-\varepsilon),b]$ is certified.
+
+Grid coordinates have bit length polynomial in $\log M$ because $D$ is rational at rational vectors. Binary integer logarithms and exponentials on the bounded ranges needed for log-sum-exp admit rational interval approximations in polynomial bit complexity (e.g., range reduction and convergent Taylor series); one may subtract the maximal log term before exponentiation. All exponent magnitudes on the grid are $O(L)$, and precision $O(\log(L/\varepsilon)+\log m)$ suffices with controlled rounding. Enumerating the $O(M^3)$ grid points is therefore polynomial in input size and inverse tolerance. For relative accuracy substitute $\varepsilon/L$ as absolute tolerance using $R_*\ge1/L$. For a single-wire source and nonzero rate, the direct logarithm ratio also has polynomial-time absolute and relative approximation since its denominator is at least one. The zero-rate cases are exactly the disconnected-source cases identified earlier.
+\end{proof}
+
+\section{Scope, dependencies, and novelty}
+\begin{itemize}[leftmargin=*]
+\item The exact exponent and upper spectral hull from ProveIt are accepted as hypotheses. We have not replayed the catalogued Lean development. The only extra spectral inputs are Strassen's preorder theorem and log-star-convexity; Zhou's independent full-profile result \cite{zhou} corroborates Lemma~\ref{lem:profile} and can be substituted for it after translating coordinates. The linear support results for untagged resources, and the upper obstruction for a pure source versus tagged target, need only the convex hull, not the interior-realizability statement.
+\item The new derivations in this note are the tagged-to-tagged conversion formula in arm coordinates and its quantitative consequences: the sharp universal cut factors, the same-cut witness, the signed-deficit simplification, the quartic example and the approximation scheme. Earlier ProveIt packages on higher-party coarsening and tagged extraction \cite{coarse,extract} establish different obstructions or GHZ-target results. We do not claim to have independently surveyed all literature or to have established publication priority for these consequences.
+\item The companion tests check exact support certificates, the quartic, equal-cut dimensions and sample rates; they are not a formal proof. In particular, the proof of the numerical algorithm uses standard interval arithmetic, while the supplied Python implementation of exploratory grid evaluation uses floating-point arithmetic; it is not advertised as a certified production solver. The main mathematical proofs are independent of those tests.
+\end{itemize}
+
+\begin{thebibliography}{10}\small
+\bibitem{sum} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 Dec. 2026, Theorems A--B and imported input R. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Catalogued source} (blob \texttt{7fab5eef0c437e5b5d4e0fdb051f63b4f440f40c}).
+\bibitem{lean} ProveIt web catalog, OpenAI family 379, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Lean scope}, rectangular\_exponent; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean#L121-L131}{upstream comparator}, commit \texttt{3344da5}.
+\bibitem{square} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, Nov. 24, 2026, family 379.6. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalogued statements}.
+\bibitem{geometry} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, Nov. 24, 2026, family 379.1. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md}{Catalogued statements}, common-label copying section.
+\bibitem{strassen} V. Strassen, The asymptotic spectrum of tensors, \emph{J. Reine Angew. Math.} 384 (1988), 102--152, including Corollary 6.6. \href{https://doi.org/10.1515/crll.1988.384.102}{DOI}.
+\bibitem{wz} A. Wigderson and J. Zuiddam, Asymptotic spectra: theory, applications, and extensions, \emph{Bull. Amer. Math. Soc.} 63 (2026), 199--331. \href{https://doi.org/10.1090/bull/1880}{DOI}.
+\bibitem{vrana} P. Vrana and J. Zuiddam, The asymptotic spectrum of tensors is connected, \href{https://arxiv.org/abs/2611.34664}{arXiv:2611.34664}, submitted Nov. 25, 2026; graph/hypergraph profile interpolation.
+\bibitem{zhou} H. Zhou, Asymptotic spectral geometry and the complexity of tensors, \href{https://arxiv.org/html/2611.38525v1}{arXiv:2611.38525v1}, Nov. 28, 2026, Theorem 4.19 and Section 4.2 (full three-party profile and log-star-convexity).
+\bibitem{coarse} ProveIt, \emph{Universal asymptotic tensor orders invisible under every proper grouping}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/tensor_order_universality}{package}.
+\bibitem{extract} ProveIt, \emph{The minimum spectral prices of hypergraph shares}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/proveit_boundary_and_capacity_2026-12-01}{package}.
+\end{thebibliography}
+\end{document}

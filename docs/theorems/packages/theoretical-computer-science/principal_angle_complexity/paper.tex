@@ -1,0 +1,298 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{xcolor,enumitem,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={The exact complexity of principal-angle invariants},pdfauthor={Research note for ProveIt}}
+\pagestyle{fancy}\fancyhf{}\lhead{Principal-angle complexity}\rhead{Research note}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\tr}{\operatorname{tr}}\newcommand{\SO}{\mathrm{SO}}\newcommand{\St}{\mathrm{St}}\newcommand{\Gr}{\mathrm{Gr}}\newcommand{\ar}{\widetilde{\mathrm R}}\newcommand{\br}{\underline{\mathrm R}}\newcommand{\rank}{\operatorname{rank}}\newcommand{\ep}{\varepsilon}\newcommand{\T}{\mathsf T}
+\title{The Exact Complexity of Principal-Angle Invariants\\[4pt]\large A representation-dependent exponent, a complete spectral dichotomy,\\ and lower bounds on every open subset of a Grassmannian}
+\author{Research note for the ProveIt theorem collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove a sharp classification of the exact scalar complexity of functions of the principal angles between two real subspaces. With orthonormal frames of sizes $N\times p$ and $N\times q$ as input, $1\le p\le q\le N/2$, every nonconstant analytic separable spectral statistic retains the full rectangular matrix multiplication exponent. The same holds for every fixed nonconstant rational expression in finitely many spectral moments, once the ranks exceed its fixed moment order. With the two dense orthogonal projection matrices supplied instead, at proportional ranks the complexity is quadratic exactly for nonconstant rational functions of the first moment, and equals the square matrix multiplication exponent for every genuinely higher rational moment invariant. For separable analytic statistics the boundary is precisely affinity. The lower bounds hold even on arbitrary nonempty relatively open subsets of the promised input manifolds, with comparisons and arbitrary bounded-arity $C^3$ scalar primitives. Assuming the exact rectangular exponent in the ProveIt web catalog, for $p=N^{\alpha+o(1)}$, $q=N^{\beta+o(1)}$ the frame exponent is $1+\beta+[(1+\beta)\alpha-\beta]_+^2/(4\alpha\beta)$, with the continuous boundary convention. In particular the squared chordal distance between two equal-dimensional subspaces requires exponent $9/4$ in orthonormal-frame coordinates at proportional ranks, but only $2$ in projector coordinates. We establish the new transfers by constructing exact manifold curves with no mixed input jets, extracting a multiplication tensor from a third mixed derivative, and transporting the obstruction by connected orthogonal-group actions. The numerical exponents are conditional on the requested catalog assumptions; the symbolic reductions are unconditional.
+\end{abstract}
+
+\section{Problem, statements, and implications}
+Let $1\le p\le q<N$. Write $U\in\St(N,p)$ and $V\in\St(N,q)$ for real matrices with orthonormal columns. The corresponding orthogonal projections are $P=UU^\T$ and $Q=VV^\T$. Let
+\[
+ M=U^\T V,\qquad S=MM^\T=U^\T Q U.
+\]
+The eigenvalues $\lambda_1,\ldots,\lambda_p$ of $S$ belong to $[0,1]$ and are the squared cosines of the principal angles. This classical singular-value characterization is due to Bj\"orck and Golub \cite{bg}. We study two types of invariant:
+\begin{align}
+ F_f(P,Q)&=\sum_{i=1}^p f(\lambda_i)=\tr f(S),\label{eq:f}\\
+ F_R(P,Q)&=R(\tau_1,\ldots,\tau_d),\quad
+ \tau_j=\sum_{i=1}^p\lambda_i^j=\tr((PQ)^j),\label{eq:r}
+\end{align}
+where $f$ is real analytic on an open interval containing $[0,1]$, and $R\in\R(z_1,\ldots,z_d)$ is fixed, with $d\ge1$. The rational function is reduced; its domain is the nonzero-denominator locus. We call a variable essential if its formal partial derivative is nonzero. In characteristic zero, $R$ depends only on its essential variables. The first moment is $\tr(PQ)=\|U^\T V\|_F^2$.
+
+\paragraph{Computational model.} We distinguish \emph{frame inputs} (entries of $U,V$) from \emph{projector inputs} (entries of $P,Q$), not a free conversion between them. We count scalar primitive invocations and comparisons, allowing arbitrary constants and input references. For lower bounds, fix a maximum arity $a\ge2$; every primitive is $C^3$ on an open domain around its actual argument values. Algorithms may be nonuniform finite computation trees with comparisons. The algorithm need be correct only on the specified nonempty relatively open set of the relevant product of manifolds (and on the domain of the statistic). Worst-case complexity on that set is measured. For upper bounds we use arithmetic $+,-,\times,/$, adding a scalar logarithm for the stated logarithmic example. These are exact real computations, not bit or floating-point complexity. The exponents below are infima of admissible powers, not claims that the endpoint upper bound is attained.
+
+\paragraph{Imported input and notation.} Let $T_{i,j,k}$ be the trilinear matrix multiplication tensor, with polynomial $\tr(ABC)$ for $A:i\times j$, $B:j\times k$, $C:k\times i$. Let $\Omega(x,y,z)$ denote the exact formal arithmetic exponent for dimensions $N^x,N^y,N^z$ over $\R$ (and the same over $\C$ under the catalog input). We use the ProveIt web family 379.6 for the square theorem, and the exact rectangular input recorded in family 107 and the local asymptotic-sum package \cite{web379,web107,rect}. For sorted $x\ge y\ge z>0$ it asserts
+\begin{equation}\label{eq:omega}
+ \Omega(x,y,z)=x+y+\frac{[(x+y)z-xy]_+^2}{4xyz},\qquad [t]_+=\max(t,0).
+\end{equation}
+On coordinate planes it is the sum of the two largest weights. In its equivalent finite-size asymptotic-rank form, $\log\ar_{\C}(T_{i,j,k})=\Omega(\log i,\log j,\log k)$, where $\ar(T)=\lim_{h\to\infty}\rank(T^{\otimes h})^{1/h}$. The square case gives $\omega=9/4$ and geometric border rank at least $n^{9/4}$ for $T_{n,n,n}$. We accept the catalog claims as instructed, rather than reprove or independently certify them. All reductions in Sections 2--5 hold before this numerical specialization.
+
+\begin{theorem}[Frame representation: every nonconstant spectral statistic]\label{thm:frame}
+Let $1\le p\le q\le N/2$, with $p=N^{\alpha+o(1)}$ and $q=N^{\beta+o(1)}$, $0\le\alpha\le\beta\le1$. For every nonconstant real-analytic $f$ as in \eqref{eq:f}, any exact bounded-arity smooth computation on any nonempty relatively open domain of frames requires, under \eqref{eq:omega},
+\[
+ N^{\Omega(1,\beta,\alpha)-o(1)}\quad\text{operations.}
+\]
+If $f$ is rational with no poles on $[0,1]$, or $f(x)=\log(1+\gamma x)$ with fixed $\gamma>-1$, $\gamma\ne0$, the optimal exponent is exactly
+\begin{equation}\label{eq:frameexp}
+ E(\alpha,\beta)=1+\beta+\frac{[(1+\beta)\alpha-\beta]_+^2}{4\alpha\beta},
+\end{equation}
+with correction zero when $\alpha\beta=0$. The same sharp law holds for $F_R$ for every nonconstant fixed rational $R$ in $d$ moments, provided $p\ge d+2$ eventually, on each nonempty relatively open domain where $R$ is defined. Constant statistics have constant cost.
+\end{theorem}
+
+\begin{theorem}[Projector representation: a complete dichotomy]\label{thm:proj}
+Suppose $\delta N\le p\le q\le(1-\delta)N$ for some fixed $\delta>0$. Under the square exponent input, for every fixed rational $R$ in \eqref{eq:r}, on every nonempty relatively open domain of projector pairs where it is defined, the optimal exponent is
+\[
+ \begin{cases}
+ 0,&R\text{ constant},\\
+ 2,&R\text{ nonconstant and depends only on }z_1,\\
+ 9/4,&R\text{ has an essential }z_j,\ j\ge2.
+ \end{cases}
+\]
+For $F_f$ with real-analytic $f$ the corresponding lower bounds are $0,2,9/4$ for constant, nonconstant affine, and nonaffine $f$, respectively. They are sharp for rational $f$ without poles on $[0,1]$ and for the logarithmic examples in Theorem~\ref{thm:frame}. All lower bounds are valid even for arbitrarily small relatively open sets of promised inputs, with constants independent of that set.
+\end{theorem}
+
+\begin{corollary}[A separation between two encodings]\label{cor:encoding}
+For equal ranks $p=q=\lfloor N/4\rfloor$, the squared chordal distance
+\[
+ d_c^2=p-\tr(PQ)=\tfrac12\|P-Q\|_F^2=p-\|U^\T V\|_F^2
+\]
+has projector exponent $2$ and frame exponent $9/4$. By contrast $\tr((PQ)^2)$, every higher moment, and $\log\det(I_p+\gamma U^\T Q U)$ for fixed $\gamma>-1$, $\gamma\ne0$, have exponent $9/4$ in both representations. No genericity of the subspaces is required of the domain beyond relative openness.
+\end{corollary}
+
+The extra exponent in \eqref{eq:frameexp} appears exactly when $\alpha>\beta/(1+\beta)$. In the equal-rank case $\alpha=\beta=\rho$, the exponent is $1+\rho+\rho^2/4$; it exceeds the number-of-frame-entries exponent $1+\rho$ for every fixed positive $\rho$.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}\toprule
+Rank exponents $(\alpha,\beta)$ & Input & Exact scalar & Naive product\\\midrule
+$(0,1)$ & $2$ & $2$ & $2$\\
+$(1/2,1)$ & $2$ & $2$ & $5/2$\\
+$(3/4,1)$ & $2$ & $25/12$ & $11/4$\\
+$(1/2,1/2)$ & $3/2$ & $25/16$ & $2$\\
+$(3/4,3/4)$ & $7/4$ & $121/64$ & $5/2$\\
+$(1,1)$ & $2$ & $9/4$ & $3$\\\bottomrule
+\end{tabular}
+\end{center}
+The entries are asymptotic predictions under the exact rectangular premise, not numerical benchmarks. The exponents apply also when ranks are fixed fractions of $N$ for the rows with exponent one.
+
+\paragraph{Why the promise matters.} The catalog already proves hardness for Gram statistics on unconstrained data and for trace-word invariants on affine spaces \cite{scalar,trace}. Neither result, on its own, permits specialization to idempotents or orthonormal frames: their defining equations can absorb or destroy the very derivative that encodes a hard product. The essential new ingredient is a choice of manifold paths whose input jets are linear in the separate variable groups, while the statistic has a full multiplication tensor as its mixed output jet. The projector and frame paths are genuinely different.
+
+\section{A local lower-bound principle on promised manifolds}
+\label{sec:local}
+We give the full transfer argument, including the case where an algorithm is not defined at the convenient witness point. For $h=2$ or $3$ use the finite algebra
+\[
+ J_h=\R[t_1,\ldots,t_h]/(t_1^2,\ldots,t_h^2).
+\]
+For a smooth function of the parameters, its jet in $J_h$ consists of the squarefree Taylor coefficients. We treat the $h$ direction vectors as independent groups $X_1,\ldots,X_h$. An admissible input jet has the form
+\begin{equation}\label{eq:inputjet}
+ w(t)=w_0+\sum_{i=1}^h t_i L_i(X_i)\quad\text{in }J_h,
+\end{equation}
+with linear $L_i$; in particular every mixed input coefficient vanishes. The actual input paths must lie in the promised manifold. The linear maps need not be sparse because tensor-rank lower bounds allow linear operations free of charge.
+
+\begin{lemma}[Smooth jets give low-rank tensors]\label{lem:jets}
+If a fixed execution branch with $s$ scalar operations computes a scalar statistic exactly near the base of an admissible jet, then its full mixed coefficient $[t_1\cdots t_h]F(w(t))$ has tensor rank at most $C_a s$ (ordinary matrix rank for $h=2$). Here $C_a$ depends only on the maximum arity and $h\le3$.
+\end{lemma}
+\begin{proof}
+At a fixed base, replace each $C^h$ scalar gate by its Taylor polynomial of order $h$ in its arguments' nilpotent increments. The Taylor coefficients are scalar constants (depending on the base and the gate). In $J_h$ all higher terms vanish. Since $a,h$ are fixed, each gate can be simulated with a constant number of ordinary arithmetic multiplications and additions, using $2^h$ coefficients per value. The chain rule for mixed partials proves this coefficient propagation for $C^h$ gates without assuming that the gates are analytic. Input coefficients are constants or linear forms in their own groups. Hence the resulting multilinear output polynomial has a division-free circuit with $O_a(s)$ multiplications and free linear operations.
+
+For $h=2$, keep bidegrees $(0,0),(1,0),(0,1),(1,1)$ of every gate. A multiplication of two gates produces at most two new products of one linear form from each group in its $(1,1)$ component. Its other terms in that component are scalar multiples of earlier bilinear components. Thus any output bilinear forms are linear combinations of at most twice the number of multiplication gates such products.
+
+For $h=3$, reverse differentiate the scalar polynomial output with respect to the variables of the third group and set that group equal to zero. The reverse rule for each multiplication uses at most two further multiplications; linear maps transpose at no nonlinear cost. The derivatives are the coefficients of the third-group variables in the trilinear form and are bilinear in the first two groups. The preceding bidegree argument yields at most $O_a(s)$ common products of linear forms generating all these coefficients. Pairing the derivative vector with the third group expresses the trilinear form as $O_a(s)$ rank-one tensors. This is the usual scalar reverse-differentiation principle \cite{bs}, written in a model with linear operations free.
+\end{proof}
+
+\begin{lemma}[Transport across connected orbits]\label{lem:transport}
+Let the input manifold $\mathcal M$ be a transitive orbit of a connected real-analytic group $G$, with its action linear in the ambient coordinates. Let $F$ be real analytic on $\mathcal M$, or a rational function of analytic coordinates on its nonzero-denominator locus. Suppose there are analytic input paths realizing an admissible jet at $w_0\in\mathcal M$, where $F$ is defined. The transported jets $g\cdot w(t)$ then give an admissible jet at every $g\cdot w_0$. If the coefficient tensor at $w_0$ is $T$, any exact algorithm on any nonempty relatively open domain of definition has worst-case length at least $\br_\C(T)/C_a$ for $h=3$, or $\rank(T)/C_a$ for $h=2$.
+\end{lemma}
+\begin{proof}
+There is a nonempty relatively open set $O$ of inputs in the domain on which a single branch executes. Indeed, inductively restrict a nonempty open set along the tree. Each computed register is continuous where its preceding gates are defined. A comparison either has a strict outcome on a nonempty open subset, or its difference is identically zero there. Open gate domains and continuity permit the induction. The finite tree (or a finite worst-case depth bound) gives the asserted branch. The result also applies to arbitrary finite nonuniform algorithms at each dimension.
+
+By transitivity and continuity, the inverse image of $O$ under $g\mapsto g\cdot w_0$ is nonempty and open in $G$. The input action preserves \eqref{eq:inputjet}; on this inverse image the full coefficient tensor $T_g$ therefore has rank at most $r=\lfloor C_a s\rfloor$ by Lemma~\ref{lem:jets}. Every polynomial vanishing on the rank-$\le r$ locus vanishes on $T_g$. The tensor entries are real analytic in $g$. For a rational statistic $R=P_0/Q_0$, multiply the whole tensor by $Q_0(g\cdot w_0)^{h+1}$ to clear denominators of all derivatives of order at most $h$; here $P_0,Q_0$ denote the numerator and denominator composed with the analytic moment coordinates. This scalar multiple extends analytically across the excluded points, and its rank is still at most $r$ on the chosen open inverse image. The real-analytic identity theorem on connected $G$ now extends all border-rank polynomial equations to all of $G$. In the rational case the multiplier is nonzero at the identity, so it may be removed there. Thus $T$ belongs to the complex Zariski-closed border-rank-$\le r$ locus. For $h=2$ this locus is exactly the matrix rank locus, defined by minors. The analytic argument uses $F$, not the computation primitives, to extend the obstruction.
+\end{proof}
+
+For frames take $G=\SO(N)\times\SO(N)$ acting by independent left multiplications; for projectors use independent conjugations. Both actions are linear in the entries for fixed rotations. Each is transitive when ranks and coranks are positive: extend an orthonormal frame to an oriented orthonormal basis, adjusting the sign of a complementary column if needed. The real special orthogonal group is connected (for instance, decompose an orthogonal transformation of determinant one into plane rotations). The separable statistic $\tr f(S)$ is analytic on these manifolds. One justification is to extend $f$ holomorphically to a complex neighborhood of the compact interval $[0,1]$ and use the resolvent contour formula for $f(S)$ near any real base matrix. The formula also handles eigenvalue multiplicities and endpoint eigenvalues. In projector entries, $\tr f(PQP)-(N-p)f(0)$ is the same statistic, so the analytic claim does not require a globally chosen frame. Thus Lemma~\ref{lem:transport} applies to both representations.
+
+\begin{lemma}[Finite-size asymptotic-rank lower bound]\label{lem:border}
+For a complex tensor $T$, $\ar_\C(T)\le\br_\C(T)$. In particular, a mixed jet equal to a nonzero scalar multiple of $T_{i,j,k}$ gives cost $\Omega_a(\ar_\C(T_{i,j,k}))$ on every open domain as above.
+\end{lemma}
+\begin{proof}
+Here is a direct proof of the classical border-to-asymptotic inequality, avoiding a choice of degeneration. Let $r=\br_\C(T)$ and let $W$ be its fixed ambient tensor space of dimension $D$. The span of $X^{\otimes h}$ for rank-$\le r$ tensors $X$ is a closed linear subspace of $\mathrm{Sym}^h W$ (viewed inside $W^{\otimes h}$). By the Zariski-closure definition of border rank and polynomiality of $X\mapsto X^{\otimes h}$ it contains $T^{\otimes h}$. Choose a basis from these powers; there are at most $\binom{h+D-1}{D-1}$ of them. Each has rank at most $r^h$ after regrouping the tensor legs. Subadditivity gives $\rank(T^{\otimes h})\le \binom{h+D-1}{D-1}r^h$. Taking $h$th roots proves the inequality. The last statement follows from Lemma~\ref{lem:transport}. The argument is consistent with the classical interpolation formulation of Bini's theorem \cite{almanli}.
+\end{proof}
+
+\section{Frame inputs: a rectangular multiplication tensor}
+\label{sec:frame}
+We construct an exact jet for $F_f$ at one pair of frames. Assume first $q\ge2$, $N\ge16$. Put $r=\max(1,\lfloor p/4\rfloor)$, $k=\max(1,\lfloor q/4\rfloor)$, and $w=\max(p-r,q-r-k)$. Then $r+k\le q$, $w\le q-r$. Partition the ambient Euclidean space into mutually orthogonal coordinate spaces
+\[
+ E\ (r),\quad H\ (r),\quad Z\ (k),\quad L\ (\ell),\quad W\ (w),
+ \qquad \ell=N-2r-k-w.
+\]
+The dimension $\ell\ge N-q-r-k\ge N/4-2\ge N/8$, and $r\ge p/8$, $k\ge q/8$. The space $W$ supplies fixed padding columns in each frame; the two padding frames may share columns.
+
+Choose $0<\lambda<1$ with $f'(\lambda)\ne0$; set $c=\sqrt\lambda$, $e=\sqrt{1-\lambda}$. The active $r$ columns of $U_0$ are the coordinate frame in $E$. The first $r$ active columns of $V_0$ are $cI_r$ in $E$ and $eI_r$ in $H$; the next $k$ active columns are the coordinate frame in $Z$. The other $p-r$ and $q-r-k$ columns of $U_0,V_0$ are fixed coordinate frames in $W$. The active block of $U_0^\T V_0$ is $[cI_r\;0]$.
+
+Let $A\in\R^{\ell\times r}$, $B\in\R^{\ell\times k}$, $C\in\R^{r\times k}$ be independent. Let $\widehat A$ be $A$ in rows $L$, active columns of $U$, and zero elsewhere; $\widehat C$ be $C^\T$ in rows $Z$ and the same active columns. Let $\widehat B$ be $B$ in rows $L$, the last $k$ active columns of $V$. Define analytic paths, for sufficiently small real $t,s,u$,
+\begin{align*}
+ U(t,u)&=(U_0+t\widehat A+u\widehat C)
+ \bigl(I_p+t^2\widehat A^\T\widehat A+u^2\widehat C^\T\widehat C\bigr)^{-1/2},\\
+ V(s)&=(V_0+s\widehat B)(I_q+s^2\widehat B^\T\widehat B)^{-1/2}.
+\end{align*}
+Because the added rows are orthogonal to the original columns and to each other in the first path, the displayed inverse square roots are exactly the inverse square roots of the column Gram matrices. Hence both inputs have orthonormal columns, not merely to first order. The paths' squarefree jets in $J_3=\R[t,s,u]/(t^2,s^2,u^2)$ are simply
+\[
+ U=U_0+t\widehat A+u\widehat C,\qquad V=V_0+s\widehat B.
+\]
+In particular no mixed input terms encode matrix products. Matrix square roots here are only witnesses for the geometry; they are not charged or supplied to a computation algorithm.
+
+In $J_3$ the active cross-Gram block is
+\[
+ M=[cI_r\;\;u C+ts A^\T B].
+\]
+All interactions with padding vanish, and the padding cross-Gram block is constant. Consequently the active block of $S=MM^\T$ is
+\begin{equation}\label{eq:framejet}
+ \lambda I_r+tsu\bigl(A^\T B C^\T+C B^\T A\bigr).
+\end{equation}
+The perturbation squares to zero. Taylor expansion at $\lambda I_r$ gives the exact identity
+\begin{equation}\label{eq:framecoeff}
+ [tsu]F_f=2 f'(\lambda)\tr(A^\T B C^\T).
+\end{equation}
+The last trace is $T_{r,\ell,k}$ up to transposition and permutation of the three variable groups. Every proper nonempty squarefree coefficient is zero. Lemmas~\ref{lem:jets}--\ref{lem:border} prove the unconditional lower bound
+\begin{equation}\label{eq:framefinite}
+ L_{F_f}\ge c_a\,\ar_\C(T_{r,\ell,k})
+\end{equation}
+on every nonempty relatively open set of frame pairs. The constant does not deteriorate when $f'(\lambda)$ is small, since nonzero scalars do not change rank.
+
+If $p=q=1$, choose $U_0=e_1$, $V_0=ce_1+ee_2$ and independent tangent vectors $A,B\in\R^{N-2}$ in the orthogonal complement of $e_1,e_2$. Normalize $U_0+tA$, $V_0+sB$ to unit length. Their squarefree jets have no mixed terms; the squared inner product is $\lambda+2c ts\langle A,B\rangle$. Thus the mixed coefficient has rank $N-2$, giving an unconditional linear lower bound and the endpoint exponent $1$ when the two ranks are one. This proof applies also to a subsequence on which $p=q=1$.
+
+\subsection*{Rational functions of moments}
+Let $R$ be nonconstant in $d$ moments and $p\ge d+2$. Reserve $2d$ coordinate dimensions and $d$ columns in each frame for $d$ independent scalar principal angles. Apply the preceding active construction to $(N-2d,p-d,q-d)$, retaining the same notation $r,k,\ell$ for the reduced dimensions. The condition $q-d\le(N-2d)/2$ holds, and all three active dimensions are comparable to $p,q,N$, respectively, with constants allowed to depend on $d$. The reserved angles have squared cosines $x_1,\ldots,x_d\in(0,1)$, constant along the paths. At the base the moment vector is
+\[
+ z_j=r\lambda^j+b_j+\sum_{i=1}^d x_i^j,\quad j=1,\ldots,d,
+\]
+where $b_j$ is the contribution of the other fixed padding. For any fixed $\lambda$, the Jacobian in the $x_i$ of this map is $(jx_i^{j-1})_{j,i}$, with determinant $d!\prod_{i<k}(x_k-x_i)$ up to the ordering sign. It is nonzero at distinct angles. Hence the possible base vectors contain a nonempty Euclidean open set of $\R^d$ for each fixed $\lambda$.
+
+Since $R$ is nonconstant, the polynomial in $\lambda$ with rational-function coefficients
+\[
+ H_\lambda(z)=\sum_{j=1}^d j\lambda^{j-1}\partial_j R(z)
+\]
+is not identically zero. Choose $\lambda\in(0,1)$ for which it is a nonzero rational function of $z$. On the open set of base moment vectors just constructed there is a point where both the denominator of $R$ and $H_\lambda$ are nonzero, since a nonzero polynomial cannot vanish on a real open set. By \eqref{eq:framejet}, each moment has only its constant and full squarefree coefficient, the latter equal to $2j\lambda^{j-1}\tr(A^\T B C^\T)$. The rational Taylor rule in $J_3$ therefore yields
+\begin{equation}\label{eq:frameR}
+ [tsu]F_R=2 H_\lambda(z)\tr(A^\T B C^\T),
+\end{equation}
+with nonzero multiplier. This proves \eqref{eq:framefinite} for $R$ with the reduced dimensions, and also proves that the domain of definition is nonempty. Fixed-rank spectral identities for $p<d$ are not silently ignored: the theorem for arbitrary $R$ reserves these $d$ angles and does not cover that regime.
+
+\section{Projector inputs: a nonlinear spectral obstruction}
+\label{sec:proj}
+The preceding frame construction cannot be used verbatim for projector coordinates: forming $UU^\T$ from its two directions creates a mixed input term. The following separate construction avoids that defect.
+
+\subsection{Nonaffine separable statistics}
+Let $m=3h$ with $h$ a positive integer, to be chosen below. Use four mutually orthogonal $m$-dimensional blocks $E_1,E_2,H_1,H_2$. Choose positive $a,b$ with $a^2+b^2=1$ and $a^2\ne b^2$; choose $c,e>0$ with $c^2=\lambda$, $e^2=1-\lambda$ and $f''(\lambda)\ne0$. The active projection $P_0$ has rank $m$ and frame $U_0=(aI_m,bI_m,0,0)^\T$. The active projection $Q_0$ has rank $2m$: it is the direct sum, on each $E_i\oplus H_i$, of the projection with frame $(cI_m,eI_m)^\T$.
+
+Let $A,B,C$ be independent symmetric $m\times m$ matrices. For the first projection vary its frame by
+\[
+ U(t)=(U_0+t U_1 A)(I_m+t^2 A^2)^{-1/2},\quad U_1=(bI_m,-aI_m,0,0)^\T,
+ \qquad P(t)=U(t)U(t)^\T.
+\]
+For the second, on $E_1\oplus H_1$ put
+\[
+ V_B(s)=\left(\binom{cI_m}{eI_m}+\frac{s}{2ce}\binom{eI_m}{-cI_m} B\right)
+ \left(I_m+\frac{s^2}{4c^2e^2}B^2\right)^{-1/2}.
+\]
+On $E_2\oplus H_2$ use $V_C(u)$ with $C,u$ in place of $B,s$. Let $Q(s,u)$ be the direct sum of the two resulting projections. All these are exact orthogonal projections of the required active ranks. In $J_3$, $P(t)=P_0+tP_1(A)$ and $Q(s,u)=Q_0+sQ_1(B)+uQ_2(C)$ for linear $P_1,Q_1,Q_2$. There are no mixed input terms because the two directions in $Q$ are on disjoint coordinate blocks. The compressions of the two blocks of $Q$ to $E_1,E_2$ are $\lambda I_m+sB$ and $\lambda I_m+uC$ in this algebra.
+
+For the output statistic use $S=U(t)^\T Q(s,u)U(t)$, which is an identity of the actual analytic paths. In $J_3$ write $S=\lambda I_m+D$. Direct multiplication gives
+\begin{equation}\label{eq:D}
+ D=a^2sB+b^2uC+abts(AB+BA)-abtu(AC+CA).
+\end{equation}
+There is no $t$-linear coefficient: the two blocks have the same baseline compression. The only possible nonzero full mixed coefficient in $\tr f(\lambda I_m+D)$ comes from $\tfrac12 f''(\lambda)\tr(D^2)$, as every term of $D$ contains $s$ or $u$. By cyclicity and symmetry,
+\begin{align}
+ [tsu]\tr f(S)
+ &=ab f''(\lambda)\bigl\{b^2\tr(C(AB+BA))\notag\\
+ &\hspace{3em}-a^2\tr(B(AC+CA))\bigr\}\notag\\
+ &=2ab(b^2-a^2) f''(\lambda)\tr(ABC).\label{eq:projectorcoeff}
+\end{align}
+The sign or magnitude of the prefactor is immaterial, but the unequal weights $a,b$ are essential: equal weights would cancel this derivative.
+
+To turn this symmetric triple into a general multiplication tensor, decompose each $m$-space into three blocks of size $h$. For arbitrary $h\times h$ matrices $X,Y,Z$ set the only nonzero upper/lower blocks of $A,B,C$ as follows:
+\[
+ A_{12}=X,\ A_{21}=X^\T;\quad B_{23}=Y,\ B_{32}=Y^\T;\quad C_{31}=Z,\ C_{13}=Z^\T.
+\]
+All diagonal blocks are zero. Then $\tr(ABC)=\tr(XYZ)$ (only the directed sequence $1\to2\to3\to1$ contributes in the indicated word). Also $\tr A=\tr B=\tr C=0$ and $\tr(AB)=\tr(AC)=\tr(BC)=0$. This last fact is useful for rational moments below.
+
+To achieve target ranks $p,q$ in ambient dimension $N$, choose
+\begin{equation}\label{eq:h}
+ h=\left\lfloor\min\left\{\frac p3,\frac{N-p}{9},\frac q6,\frac{N-q}{6}\right\}\right\rfloor.
+\end{equation}
+Pad the active $4m=12h$ dimensions with constant projectors of ranks $p-m,q-2m$ in the remaining space. These are nonnegative and at most $N-4m$ by \eqref{eq:h}; arbitrary independent coordinate projections suffice. The padding contributes only constant terms. When the ranks and coranks are all at least $\delta N$, $h=\Theta_\delta(N)$ for large $N$. The output mixed jet is a nonzero multiple of $T_{h,h,h}$ by \eqref{eq:projectorcoeff}. Lemmas~\ref{lem:transport} and \ref{lem:border} give the unconditional lower bound $\Omega_a(\ar_\C(T_{h,h,h}))$. The accepted square theorem specializes it to $\Omega_{a,\delta}(N^{9/4})$ on every relatively open domain, including arbitrarily small neighborhoods of pairs of equal or commuting projections.
+
+\subsection{Higher rational moment invariants}
+Reserve $2d$ dimensions and $d$ rank in each projector for independent scalar angles as before. Apply \eqref{eq:h} with $(N-2d,p-d,q-d)$; for proportional ranks $h=\Theta_\delta(N)$ still. The base moment vector now has the form $z_j=m\lambda^j+b_j+\sum_i x_i^j$, with a full-rank Vandermonde Jacobian in the $d$ scalar angles. Assume $R$ has an essential $z_j$ with $j\ge2$. Then
+\[
+ K_\lambda(z)=\sum_{j=2}^d j(j-1)\lambda^{j-2}\partial_j R(z)
+\]
+is nonzero for some $\lambda\in(0,1)$ as a rational function of $z$, by polynomial independence of the powers of $\lambda$. For this choice take the background angles so that $R$ is defined and $K_\lambda(z)\ne0$.
+
+Use the symmetric triangle restriction above. Equation \eqref{eq:D} shows that every nonempty proper squarefree coefficient of each $\tau_j$ vanishes: singleton coefficients involve $\tr B$ or $\tr C$; the $ts,tu$ coefficients involve $\tr AB,\tr AC$; and the $su$ coefficient involves $\tr BC$. The $t$ coefficient is identically zero. Thus the vector of moment perturbations is a multiple of $tsu$ in $J_3$, and the first-order rational Taylor rule suffices. Applying \eqref{eq:projectorcoeff} to $f(x)=x^j$ proves
+\begin{equation}\label{eq:projR}
+ [tsu]F_R=2ab(b^2-a^2)K_\lambda(z)\tr(XYZ).
+\end{equation}
+No derivatives of $R$ of order greater than one occur in this identity. This proves the claimed higher-moment lower bound. In particular $R=z_2-z_1^2$ and $R=z_2/z_1^2$ (where defined) are not made cheap by normalization or cancellation with the first moment.
+
+\subsection{The first-moment tier}
+For the affine statistic it suffices to use a $2h$-dimensional block on which both base projections equal $\operatorname{diag}(I_h,0_h)$. Vary the two projections independently using normalized frames $\binom{I_h}{t A}$ and $\binom{I_h}{s B}$, for arbitrary real $h\times h$ matrices $A,B$. Their squarefree jets as projectors are $P=P_0+t\left(\begin{smallmatrix}0&A^\T\\ A&0\end{smallmatrix}\right)$ and $Q=Q_0+s\left(\begin{smallmatrix}0&B^\T\\ B&0\end{smallmatrix}\right)$. Then
+\[
+ [t]\tau_1=[s]\tau_1=0,\qquad [ts]\tau_1=2\tr(A^\T B).
+\]
+Choose $h=\Theta_\delta(N)$ small enough that both ranks and coranks allow padding (e.g. $h=\lfloor\delta N/2\rfloor$). If $R$ is a nonconstant rational function of $z_1$ alone, reserve one additional two-dimensional block with one angle and vary that base angle so that $R'$ is defined and nonzero at the base value of $\tau_1$. Such a value exists since this angle gives an open interval of possible first moments. The mixed coefficient becomes $2 R'(\tau_1)\tr(A^\T B)$. The coefficient matrix has rank $h^2$, so Lemma~\ref{lem:transport} gives $\Omega_{a,\delta}(N^2)$ operations on every nonempty relatively open domain. This bound does not need the matrix-multiplication premise.
+
+\section{Upper bounds and exact exponents}
+\label{sec:upper}
+For frame inputs compute $M=U^\T V$ and $S=MM^\T$. In the notation of \eqref{eq:omega}, both products fit within rectangular dimensions $(p,N,q)$ by padding, because $p\le q\le N$. With $p=N^{\alpha+o(1)}$, $q=N^{\beta+o(1)}$, the cost under the rectangular premise is $O_\ep(N^{\Omega(1,\beta,\alpha)+\ep})$ for every fixed $\ep>0$ and sufficiently large $N$. More precisely, pad the two growing ranks to fixed powers with arbitrarily small slack, and use continuity of the explicit formula. The remaining work to evaluate a fixed number of powers of $S$, traces, or a rational $f$ is $O_\ep(p^{9/4+\ep})$, bounded by the same exponent because multiplication of $p\times p$ matrices is a restriction of the larger rectangular product. The traces cost only $O(p)$ extra operations each. For a rational scalar function $f=g/h$ with no poles on $[0,1]$, evaluate $g(S),h(S)$ and form $g(S)h(S)^{-1}$. The matrix $h(S)$ is real symmetric definite (up to an overall sign), since the polynomial denominator has constant nonzero sign on the spectral interval. Fast recursive Schur-complement inversion is therefore valid without pivot breakdown. For $f(x)=\log(1+\gamma x)$, compute the positive determinant of $I_p+\gamma S$ by the same block elimination and apply one scalar logarithm.
+
+For completeness the elimination recurrence splits a positive definite $D$ into two comparable diagonal blocks, computes the inverse or determinant of the first block and its Schur complement, and uses a constant number of matrix products and additions of the current size. The Schur complement remains positive definite. This gives $T(n)\le2T(\lceil n/2\rceil)+O_\ep(n^{9/4+\ep})$, hence $O_\ep(n^{9/4+\ep})$. Negative definite denominators may be negated. All real arithmetic gates, including the divisions in inversion, are smooth on the domains used. For fixed rational $R$ compute its moments and apply the fixed scalar expression only on its denominator-nonzero locus. For generic real-analytic $f$, no arithmetic upper bound is claimed: the lower bound alone does not imply efficient exact evaluation of an arbitrary matrix function.
+
+The finite frame lower bounds \eqref{eq:framefinite}, \eqref{eq:frameR} use dimensions $r,\ell,k$ within constant factors of $p,N,q$ (depending on $d$ for $R$). By the assumed finite-size asymptotic-rank form of \eqref{eq:omega}, homogeneity and continuity give
+\[
+ \log_N\ar_\C(T_{r,\ell,k})
+ =\Omega(\log_N r,\log_N\ell,\log_N k)
+ =\Omega(\alpha,1,\beta)+o(1).
+\]
+The case of bounded ranks or zero exponents follows by the continuous coordinate-plane convention. The rank-one case already has the linear lower bound. This proves Theorem~\ref{thm:frame}. It is important that the finite-size input is asymptotic tensor rank, not merely the largest flattening lower bound; the latter would miss the curved part of the exponent.
+
+For explicit projectors, $\tau_1=\sum_{i,j}P_{ij}Q_{ji}$ takes $O(N^2)$ scalar operations. Compute every other fixed moment via a constant number of dense products of $P,Q$, hence $O_\ep(N^{9/4+\ep})$ under the square premise. For separable rational and logarithmic functions, use the symmetric matrix $PQP$, subtract $(N-p)f(0)$ from its trace statistic, and evaluate as above. Its eigenvalues consist of those of $S$ and $N-p$ additional zeros, so this is exact, including when some principal angles are right angles. Section~\ref{sec:proj} supplies the matching lower bounds in every tier, proving Theorem~\ref{thm:proj}. Corollary~\ref{cor:encoding} follows by taking $f(x)=x$ and by $\tr P=p$, $\tr Q=q$, $P^2=P$, $Q^2=Q$.
+
+\section{Consequences, scope, and further research}
+\paragraph{A geometric phase transition.} The frame model has input exponent $1+\beta$ and lower bound at exactly that scale when the smaller rank exponent $\alpha\le\beta/(1+\beta)$. Above the threshold the scalar exact complexity has a strictly positive curvature correction. For $\alpha=\beta=\rho$ it equals $\rho^2/4$. This is a sharp distinction for every nonconstant rational spectral statistic in our theorem, not a peculiarity of one moment.
+
+\paragraph{Conditioning and local information.} The projector matrices have spectra consisting only of zeros and ones; all inputs are already normalized. The frame matrices have every singular value equal to one. The transfer works on every nonempty relative open set, even ones with radii depending on $N$ and tending to zero arbitrarily quickly. Thus lower bounds survive neighborhoods with uniformly bounded principal angles away from $0,\pi/2$, when such neighborhoods are feasible. They also survive neighborhoods of exactly known reference subspaces, or near-commuting pairs. They do not assert a lower bound on the lower-dimensional locus of \emph{exactly} commuting projectors, where the moments coincide and the spectrum is discrete, or on a finite set of promised pairs. All results concern exact scalar computation; approximation can behave very differently.
+
+\paragraph{Statistical and kernel consequences.} Principal angles are canonical correlations between subspaces. The theorem classifies exact sums of powers of their squares, sums of rational filters such as $\sum_i(1+\gamma\lambda_i)^{-1}$, and a log-volume statistic $\sum_i\log(1+\gamma\lambda_i)$. It also applies to rational ratios of fixed moments, such as a normalized second moment. These are single real numbers, yet frame coordinates retain the full rectangular multiplication exponent for all nonconstant cases. It is not an SVD lower bound or a statement that exact algebraic eigenvalues can always be obtained by ordinary field operations.
+
+\paragraph{Source comparison and priority.} The local ProveIt papers \cite{scalar,trace} establish analogous scalar lower bounds on unconstrained or affine matrix spaces, including rational trace words and rectangular Gram statistics. Their mixed-jet idea is a direct inspiration. Our new frame and projector identities \eqref{eq:framecoeff}, \eqref{eq:projectorcoeff} enforce the nonlinear promises exactly, and the transported-jet lemma transfers their obstructions over the entire connected orbit. The distinction between rational functions of the first moment and genuinely higher moments is particular to projector inputs. A targeted review of the two repository indices, selected package sources, the web families 107 and 379, repository code search for principal angles/Grassmannian/orthonormal frames, and public searches for arithmetic complexity of principal angles found classical numerical SVD algorithms and related scalar-invariant hardness, but no matching classification on these promised manifolds. This is a candidate new theorem, not a certification of literature-wide priority or a resolution of an established named open problem. We have not independently validated the catalog's claimed numerical exponents or formally checked the proof in Lean.
+
+\paragraph{Further research questions.} (i) Obtain a sharp rank-sensitive classification for \emph{explicit projector} coordinates when ranks or coranks are sublinear; the construction in \eqref{eq:h} gives a general lower bound but need not be sharp there. (ii) Classify fixed rational invariants when $p<d+2$, using the finite-rank relations among power sums. (iii) Explore simultaneous extraction of multiple rectangular tensors from several independently tagged subspaces, using the exact asymptotic sum formula. (iv) Determine which approximation guarantees admit near-input-linear algorithms and whether a precision-dependent lower bound bridges the exact and approximate settings. (v) Formalize the two squarefree jet identities and the smooth-to-rank transfer independently of the imported matrix multiplication theorem.
+
+\paragraph{Verification artifacts.} The accompanying Python program computes in finite squarefree jet rings using exact rational arithmetic, independently multiplies the promised frame/projector jets, checks their defining identities modulo the jet ideal, and compares the full coefficients of several moments and rational combinations against the displayed tensors. It also verifies the affine mixed coefficient and the Vandermonde Jacobian. These finite checks audit the core algebra, not the general proof, the analytic continuation lemma, or the imported exponent. See \texttt{README.md} and \texttt{verification.txt}.
+
+\begin{thebibliography}{9}
+\bibitem{bg} \AA. Bj\"orck and G. H. Golub, \emph{Numerical methods for computing angles between linear subspaces}, Math. Comp. 27 (1973), 579--594. \href{https://doi.org/10.1090/S0025-5718-1973-0348991-3}{DOI}.
+\bibitem{bs} W. Baur and V. Strassen, \emph{The complexity of partial derivatives}, Theor. Comput. Sci. 22 (1983), 317--330.
+\bibitem{almanli} J. Alman and B. Li, \emph{Asymptotic Rank Speedup Theorems, Revisited}, CCC 2026, \href{https://arxiv.org/abs/2605.21738}{arXiv:2605.21738}. See the border/asymptotic-rank inequality in the introduction.
+\bibitem{web379} ProveIt, web catalog, OpenAI family 379.6, \emph{The matrix multiplication exponent is nine fourths}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{catalog statement}; source snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\label{ref:square}
+\bibitem{web107} ProveIt, web catalog, OpenAI family 107, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{formalization scope and exact rectangular statement}. The comparator statement's proof status is distinguished by the catalog.
+\bibitem{rect} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, package \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{asymptotic\_sum\_formula}, especially \texttt{IMPORTED\_INPUT.md} and Proposition A.1 for the finite-size equivalence.
+\bibitem{scalar} ProveIt, \emph{One scalar retains matrix-multiplication cost}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01/paper.tex}{scalar\_matrix\_complexity\_2026-12-01/paper.tex}, Sections 1--2 and rectangular Gram theorem.
+\bibitem{trace} ProveIt, \emph{The Sharp Complexity Classification of Rational Matrix Invariants}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/trace_invariant_complexity/paper.tex}{trace\_invariant\_complexity/paper.tex}, 2 December 2026. The input models there are affine, not projector/frame manifolds.
+\end{thebibliography}
+\end{document}

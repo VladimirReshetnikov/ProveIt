@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{microtype,lmodern,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ar}{\widetilde{\mathrm R}}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dotp}[2]{\langle #1,#2\rangle}
+\newcommand{\T}{\mathcal T}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\K}{\mathcal K}
+\newcommand{\E}{\mathcal E}
+\title{Sharp heterogeneous Kronecker rank savings\\[4pt]\large An exact three-regime law for matrix multiplication tensor batches}
+\author{Research note prepared for the ProveIt project}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the exact rectangular matrix-multiplication exponent and the exact asymptotic direct-sum formula recorded in ProveIt. We determine the smallest possible asymptotic rank exponent of a Kronecker product of arbitrarily many heterogeneous matrix-multiplication tensor batches, given the individual rank exponents. If $L$ is the largest individual log rank and $S$ is the sum of the others, the sharp lower envelope is $L$ for $S\le L/4$, $S+L/2+L^2/(16S)$ for $L/4\le S\le L/2$, and $3(L+S)/4$ thereafter. The proof uses a one-parameter family of spectral price vectors and a price-replacement argument that works even for log-sum-exp objectives. All regimes are attained at the exponent scale by explicit integer matrix shapes, including when all matrix dimensions are at least two. We also prove that every intermediate exponent up to the separate-cost upper bound is attainable, give exact equality criteria for continuous singleton profiles, and show how entropy from genuine direct sums imposes an additional penalty. This is a conditional extremal result in asymptotic tensor rank, not a claim about the finite-size cost of executing independent matrix products.
+\end{abstract}
+
+\section{Main result and model}
+Fix any field $F$. Write $\MM(A,B,C)$ for the matrix-multiplication tensor
+\[
+ \sum_{i=1}^A\sum_{j=1}^B\sum_{k=1}^C
+ e_{ij}\otimes e_{jk}\otimes e_{ki},
+\]
+with corresponding factor dimensions $AB,BC,CA$. For a nonzero three-tensor $T$, let
+$\ar(T)=\lim_{n\to\infty}R(T^{\otimes n})^{1/n}$, where $R$ is ordinary tensor rank over $F$. Tensor products group corresponding factors (Kronecker products); direct sums take separate coordinate blocks in each factor. Let $\T_F$ be the class of tensors isomorphic to finite nonempty direct sums of $\MM(A,B,C)$, with positive integer dimensions; repeated summands are allowed. It is closed under Kronecker products, because tensor products distribute over direct sums and
+\begin{equation}\label{eq:product}
+ \MM(A,B,C)\otimes\MM(D,E,G)\cong\MM(AD,BE,CG).
+\end{equation}
+This identity follows by pairing the two indices of each of the three kinds. All logarithms are natural.
+
+\begin{theorem}[Sharp Kronecker rank envelope]\label{thm:main}
+For any $T_1,\ldots,T_m\in\T_F$ with $m\ge1$, put
+\[
+ L_i=\log\ar(T_i),\qquad L=\max_i L_i,\qquad S=\sum_iL_i-L.
+\]
+Under the catalogued inputs stated in Section~\ref{sec:input},
+\begin{equation}\label{eq:main}
+ M(L,S)\le\log\ar(T_1\otimes\cdots\otimes T_m)\le L+S,
+\end{equation}
+where $M(0,0)=0$, and for $L>0$,
+\begin{equation}\label{eq:piecewise}
+ M(L,S)=\begin{cases}
+ L & 0\le S\le L/4,\\
+ S+L/2+L^2/(16S)& L/4<S<L/2,\\
+ 3(L+S)/4& S\ge L/2.
+ \end{cases}
+\end{equation}
+For every prescribed finite list $\ell_1,\ldots,\ell_m\ge0$, there exist families of single matrix-multiplication tensors $T_i(N)$, with all three dimensions at least two, such that
+\[
+ \log_N\ar(T_i(N))=\ell_i+o(1),\qquad
+ \log_N\ar\bigl(\bigotimes_iT_i(N)\bigr)=M(\ell,s)+o(1),
+\]
+where $\ell=\max_i\ell_i$ and $s=\sum_i\ell_i-\ell$. Every real exponent in $[M(\ell,s),\ell+s]$ is attained by another such family. In each family the dimensions are explicit up to selecting a point on a continuous interpolation for an intermediate exponent.
+\end{theorem}
+
+For example, if $m$ tensors each have asymptotic rank $N^{1+o(1)}$, for $m\ge2$ the smallest possible product rank is $N^{3m/4+o(1)}$. The saving relative to the separate cost $N^{m+o(1)}$ is a factor $N^{m/4+o(1)}$. This is different from the logarithmic saving for a direct sum studied in~\cite{batches}; the present operation is the Kronecker product. For two factors the small factor is fully absorbed in the rank exponent when its log rank is at most one quarter of the larger one. These assertions concern grouped three-tensors, not a tensor product that leaves $3m$ distinct parties.
+
+\section{Catalogued inputs and spectral coordinates}\label{sec:input}
+The repository's theorem catalog and its web index were retrieved through GitHub. The mathematical assumptions are exactly the following.
+
+\paragraph{Input A (exact rectangular exponent).} For sorted $x\ge y\ge z\ge0$ define
+\begin{equation}\label{eq:omega}
+ \Omega(x,y,z)=x+y+\frac{[\max\{0,(x+y)z-xy\}]^2}{4xyz},
+\end{equation}
+with the correction zero when $z=0$, and extend by symmetry. The reported exponent equals $\Omega$ over every field. The precise formal-arithmetic statement is in web family 107's scope note~\cite{scope}; the rank version and its equivalence to that statement are given in~\cite{sumformula}. In particular $\Omega(1,1,1)=9/4$. We accept the claim as stipulated, without independently certifying the proof.
+
+\paragraph{Input B (exact asymptotic sum formula).} Let
+\[
+ h(a)=\begin{cases}(\sum_{j=1}^3a_j^{-1})^{-1}&a_j>0\ (j=1,2,3),\\0&\text{otherwise},\end{cases}
+\qquad
+ \begin{gathered}D(a)=a_1+a_2+a_3-h(a),\\
+ \K=\{a\in\R_{\ge0}^3:D(a)\le1\}.\end{gathered}
+\]
+For $x_j=(\log A_j,\log B_j,\log C_j)$ and $b(x)=(x_1+x_2,x_2+x_3,x_3+x_1)$, Theorem 1.2 of~\cite{sumformula} states
+\begin{equation}\label{eq:sum}
+ \ar\left(\bigoplus_j\MM(A_j,B_j,C_j)\right)
+ =\max_{a\in\K}\sum_j\exp\bigl(\dotp{a}{b(x_j)}\bigr).
+\end{equation}
+The same paper's Theorem 1.1 gives the support-function identity for all real nonnegative $x$:
+\begin{equation}\label{eq:support}
+ \Omega(x)=\max_{q\in\Q}\dotp{q}{x},\qquad
+ \Q=\{(a_1+a_3,a_1+a_2,a_2+a_3):a\in\K\}.
+\end{equation}
+The sum formula is a previously catalogued consequence of Input A; we invoke it rather than reproving it. The curved-simplex expression also agrees with the tripod price in web family 379~\cite{geometry,tripod}. For our proof, \eqref{eq:sum} and \eqref{eq:support} are sufficient; we do not require that every vector in $\Q$ be the exact restriction of an individual spectral point.
+
+\begin{lemma}[Elementary price geometry]\label{lem:prices}
+The set $\Q$ is compact, permutation invariant, contains zero, and is closed under multiplication by scalars in $[0,1]$. Each $q\in\Q$ has $0\le q_j\le1$. Moreover $q^0=(3/4,3/4,3/4)\in\Q$, and for $3/4\le p\le1$,
+\begin{equation}\label{eq:r}
+ r=4p(1-p),\qquad (p,p,r)\in\Q,\qquad 0\le r\le p.
+\end{equation}
+Finally, $\sum_jq_j\le9/4$ for all $q\in\Q$.
+\end{lemma}
+\begin{proof}
+The harmonic term is continuous on the closed orthant since $0\le h(a)\le\min a_j$. Cauchy--Schwarz gives $h(a)\le\sum a_j/9$, also on the boundary. Thus $D(a)\ge8\sum a_j/9$, so $\K$ is compact; its homogeneity yields radial closure. Permutation invariance follows from the definition and the fact that permuting three $a$ coordinates permutes their pair sums. Since $h(a)\le a_j$, every pair sum of $a$ is at most $D(a)$. Also $\sum q_j=2\sum a_j\le9/4$. The point $a=(3/8,3/8,3/8)$ satisfies $D(a)=1$ and gives $q^0$.
+
+For \eqref{eq:r}, use the nonnegative arm lengths
+\[
+ a_1=p(2p-1),\qquad a_2=a_3=2p(1-p).
+\]
+For $p<1$, their harmonic term is $(2p-1)(1-p)$, since $a_2+2a_1=2p^2$. Subtracting gives $D(a)=1$. At $p=1$ the arm vector is $(1,0,0)$ and the same conclusion holds. Its pair sums are $(p,p,r)$, and $r\le p$ because $p\ge3/4$.
+\end{proof}
+
+\begin{corollary}[Support bounds]\label{cor:support}
+For nonnegative real $x$, writing $|x|_1=\sum_jx_j$,
+\[
+ \max_{j<k}(x_j+x_k)\le\Omega(x)\le |x|_1,
+ \qquad \Omega(x)\ge\tfrac34|x|_1.
+\]
+In addition $\Omega(x)=|x|_1$ iff at least one coordinate of $x$ is zero. The function $\Omega$ is continuous, homogeneous, subadditive, monotone on the nonnegative orthant, and $1$-Lipschitz in the $\ell^1$ norm.
+\end{corollary}
+\begin{proof}
+Use the prices $(1,1,0)$ and permutations, $q^0$, and $0\le q_j\le1$. When all coordinates are positive, equality with $|x|_1$ would require $q=(1,1,1)$ at an attained maximum, contrary to Lemma~\ref{lem:prices}. The support representation proves the stated analytic properties.
+\end{proof}
+
+\section{A price-replacement lemma}\label{sec:replacement}
+The key observation is that a price nearly optimizing one tensor can always be replaced by a price that still values that tensor highly, while uniformly valuing every coordinate of all other tensors.
+
+\begin{lemma}[Simultaneous floor and retention]\label{lem:replace}
+For every $q\in\Q$ and $p\in[3/4,1]$, let $r=4p(1-p)$. There exists $q'\in\Q$ with
+\begin{equation}\label{eq:floor}
+ q'_j\ge p q_j\quad\text{and}\quad q'_j\ge r\qquad(j=1,2,3).
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $pq_j\ge r$ for all $j$, take $q'=pq$ by radial closure. Otherwise choose a coordinate $j$ where $pq_j<r$ and take the permutation of $(p,p,r)$ with its $r$ entry in coordinate $j$. Lemma~\ref{lem:prices} proves membership in $\Q$. On the other two coordinates $pq_k\le p$, and on $j$ the required domination is strict. The floor condition holds in both cases.
+\end{proof}
+
+For singleton shapes $x_1,\ldots,x_m\ge0$, let $L_i=\Omega(x_i)$ and assume $L_1=L$. Choose a maximizing price $q$ for $x_1$, apply Lemma~\ref{lem:replace}, and use Corollary~\ref{cor:support}. We obtain
+\begin{equation}\label{eq:single}
+ \Omega\left(\sum_i x_i\right)\ge pL+r\sum_{i>1}|x_i|_1\ge pL+rS.
+\end{equation}
+This argument does not presume that the individual maximizers agree. In particular a naive use of the largest term of each direct sum at a common price would not suffice for the full theorem.
+
+\section{Arbitrary heterogeneous batches and the entropy refinement}
+For $T_i=\bigoplus_{j=1}^{d_i}\MM(A_{ij},B_{ij},C_{ij})$, put $x_{ij}=(\log A_{ij},\log B_{ij},\log C_{ij})$, and define
+\[
+ f_i(q)=\log\left(\sum_{j=1}^{d_i} e^{\dotp{q}{x_{ij}}}\right).
+\]
+Input B gives $L_i=\max_{q\in\Q}f_i(q)$. By \eqref{eq:product}, the product batch is indexed by tuples $(j_1,\ldots,j_m)$, with shape $\sum_i x_{ij_i}$. The exponential sum factors, so
+\begin{equation}\label{eq:factor}
+ J:=\log\ar\left(\bigotimes_i T_i\right)=\max_{q\in\Q}\sum_i f_i(q).
+\end{equation}
+The upper bound $J\le\sum_iL_i$ is immediate. For each $i$ choose a maximizer $q_i$ and define the probability weights, their entropy, and the mean log shape by
+\begin{align*}
+ P_{ij}&=e^{\dotp{q_i}{x_{ij}}-L_i},&
+ H_i&=-\sum_jP_{ij}\log P_{ij},&
+ u_i&=\sum_jP_{ij}x_{ij}.
+\end{align*}
+These are well defined even for unit tensors and repeated shapes. The entropy identity and Jensen's inequality give, for any $q\in\Q$,
+\begin{equation}\label{eq:tangent}
+ L_i=H_i+\dotp{q_i}{u_i},\qquad
+ f_i(q)\ge H_i+\dotp{q}{u_i}.
+\end{equation}
+Indeed $f_i(q)-L_i=\log\sum_jP_{ij}e^{\dotp{q-q_i}{x_{ij}}}\ge\dotp{q-q_i}{u_i}$. Also $q_i$ maximizes the linear objective $u_i$ over $\Q$: since $f_i(q)\le L_i$, \eqref{eq:tangent} implies $\dotp{q}{u_i}\le\dotp{q_i}{u_i}$. Therefore $\Omega(u_i)=L_i-H_i$.
+
+\begin{theorem}[Entropy-sensitive lower bound]\label{thm:entropy}
+Relabel so $L_1=L$. With the above choices, for every $p\in[3/4,1]$ and $r=4p(1-p)$,
+\begin{equation}\label{eq:entropy}
+ J\ge pL+rS+(1-p)H_1+(1-r)\sum_{i>1}H_i.
+\end{equation}
+The same bound holds with $H_i$ replaced by the readily interpretable nonnegative quantities $L_i-B_i$, where
+$B_i=\max_j\log\ar(\MM(A_{ij},B_{ij},C_{ij}))$.
+\end{theorem}
+\begin{proof}
+Choose $q'$ from Lemma~\ref{lem:replace} applied to $q_1$. Nonnegativity of all $u_i$ gives
+$\dotp{q'}{u_1}\ge p(L-H_1)$ and $\dotp{q'}{u_i}\ge r|u_i|_1\ge r(L_i-H_i)$ for $i>1$. Sum \eqref{eq:tangent}, then use \eqref{eq:factor}. For the second assertion, each $\dotp{q_i}{x_{ij}}\le B_i$, so $P_{ij}\le e^{B_i-L_i}$. Thus $H_i\ge L_i-B_i$. The coefficients of the entropies are nonnegative.
+\end{proof}
+
+Discard the entropy terms and maximize $pL+4p(1-p)S$ on $[3/4,1]$. If $S=0$, the optimum is $p=1$. Otherwise the concave quadratic has stationary point $p=1/2+L/(8S)$. It lies above the interval when $S<L/4$, below it when $S>L/2$, and inside otherwise. Substitution yields precisely \eqref{eq:piecewise}. This proves the universal lower bound of Theorem~\ref{thm:main}. The argument is valid even for batches with unbounded (but finite) numbers of summands as the parameters grow.
+
+\begin{corollary}[A cost of true batching]\label{cor:entropy}
+For $L>0$, in the open transition regime and in the balanced regime, equality in \eqref{eq:main}'s lower bound for a fixed collection of finite batches requires each batch to have exactly one summand (in the specified representation). For a sequence with $L_i=\Theta(\log N)$ or $O(\log N)$, if the maximizing parameter $p$ is bounded away from one, saturation to $o(\log N)$ requires $H_i=o(\log N)$ for every factor. In particular it requires $L_i-B_i=o(\log N)$.
+\end{corollary}
+\begin{proof}
+Here $p<1$ and $r\le3/4$, so all entropy coefficients are strictly positive. Each $P_{ij}$ is positive, hence $H_i=0$ iff $d_i=1$. For the asymptotic claim, use \eqref{eq:entropy} with the maximizing parameter and its uniformly positive coefficients (and a fixed number of factors).
+\end{proof}
+
+\section{Sharp constructions and all attainable exponents}\label{sec:sharp}
+We first work with continuous log shapes $x_i\in\R_{\ge0}^3$ and prescribed $\Omega(x_i)=\ell_i$. Let $\ell=\ell_1=\max_i\ell_i$, $s=\sum_{i>1}\ell_i$, and $t=\ell+s$. When $t=0$, take all shapes zero. Otherwise the following constructions are deterministic.
+
+\subsection{Absorption and transition}
+Take
+\begin{equation}\label{eq:shape1}
+ x_1=(\ell/2,\ell/2,0),\qquad x_i=(0,0,\ell_i)\quad(i>1).
+\end{equation}
+They have the required individual exponents by Corollary~\ref{cor:support}, and the product shape is $(\ell/2,\ell/2,s)$. When $s=0$ its exponent is $\ell$. Otherwise \eqref{eq:omega} gives
+\[
+ \Omega(\ell/2,\ell/2,s)=\ell+\frac{[\max\{0,s-\ell/4\}]^2}{s}.
+\]
+This is the first two pieces of \eqref{eq:piecewise}, and the value at $s=\ell/2$ is $9\ell/8$.
+
+\subsection{Balanced regime}
+Here every $\ell_i\le2t/3$. Partition an interval of length $t$ into three consecutive bins of length $c=t/3$. Place intervals of lengths $\ell_i$ consecutively, in an order chosen as follows. Any interval longer than $c$ is called large. There are at most two. If there are two, put one first and one last; if there is one, put it first. The other intervals, in any order, have length at most $c$. The first and last large intervals have length at most $2c$ and hence intersect at most two bins in positive length. An interval of length at most $c$ cannot meet three bins in positive length, because that would require it to cross the entire middle bin plus additional length. Zero-length intervals may be ignored.
+
+Define $(x_i)_j$ to be the length of overlap of interval $i$ with bin $j$. Each $x_i$ has at most two positive coordinates, $|x_i|_1=\ell_i$, and $\sum_i x_i=(c,c,c)$. Thus
+\[
+ \Omega(x_i)=\ell_i,\qquad\Omega\left(\sum_i x_i\right)=9c/4=3t/4.
+\]
+This is the third piece of \eqref{eq:piecewise}. In particular the construction works for arbitrary unequal profiles, not only a collection whose sizes can be partitioned into exactly three equal groups. It uses sorting and interval intersections, requiring at most $O(m\log m)$ arithmetic and comparison operations (and even a linear scan if only the large intervals are moved).
+
+\subsection{Integer shapes and a complete range theorem}
+Given the continuous shapes, use integer dimensions
+\[
+ A_i(N)=\max\{2,\lceil N^{(x_i)_1}\rceil\},\quad
+ B_i(N)=\max\{2,\lceil N^{(x_i)_2}\rceil\},\quad
+ C_i(N)=\max\{2,\lceil N^{(x_i)_3}\rceil\}.
+\]
+For $N\ge2$, the difference between each actual log dimension and its target $(x_i)_j\log N$ is in $[0,\log2]$. The Lipschitz bound of Corollary~\ref{cor:support} and the singleton case of Input B give
+\begin{align*}
+ 0\le \log\ar(T_i(N))-\ell_i\log N&\le3\log2,\\
+ 0\le\log\ar(\bigotimes_iT_i(N))-M(\ell,s)\log N&\le3m\log2.
+\end{align*}
+This proves sharpness for a fixed finite profile. If one permits dimension one, the rational profiles can instead be realized exactly in logarithmic coordinates by taking a sufficiently high perfect power of an integer base. For arbitrary real exponents the above is an existence construction; the numerical complexity of evaluating arbitrary real parameters is not claimed.
+
+For a nonzero prescribed $\ell_i$, the set $\{x\ge0:\Omega(x)=\ell_i\}$ is a continuous image of the ordinary simplex $\{v\ge0:|v|_1=1\}$ via $v\mapsto \ell_i v/\Omega(v)$, so it is path connected. More explicitly, from a minimizing shape $x_i^*$ above to $(\ell_i,0,0)$, interpolate $w_i(u)=(1-u)x_i^*+u(\ell_i,0,0)$ and set $x_i(u)=\ell_i w_i(u)/\Omega(w_i(u))$ for $0\le u\le1$. Zero profiles stay zero. The joint exponent varies continuously from $M(\ell,s)$ to $t$. The intermediate value theorem and the universal lower and upper bounds show that its set of attainable values is exactly the whole interval $[M(\ell,s),t]$. Rounding as above preserves every chosen value at the exponent scale. This completes Theorem~\ref{thm:main}.
+
+\section{Rigidity of sharp singleton examples}
+The following criteria concern the continuous log shapes, so dimension-one legs are allowed. They also characterize exact equality for actual singleton tensors by substituting their real log dimensions. For positive profiles with all dimensions at least two, exponent-sharp approximations still exist by Section~\ref{sec:sharp}, but exact equality may fail.
+
+\begin{lemma}[Balanced support equality]\label{lem:balanced}
+For $z\ge0$, $\Omega(z)=3|z|_1/4$ iff $z_1=z_2=z_3$.
+\end{lemma}
+\begin{proof}
+The forward direction is trivial for $z=0$. Otherwise equality means $a^0=(3/8,3/8,3/8)$ maximizes the linear objective $b(z)$ on $D(a)\le1$. Near $a^0$, all coordinates are positive and $D$ is smooth, with gradient $(8/9,8/9,8/9)$: in general $\partial_j D=1-(h(a)/a_j)^2$. By the Lagrange multiplier rule, $b(z)$ is proportional to this gradient, hence all its coordinates and all coordinates of $z$ are equal. The reverse direction follows from \eqref{eq:omega}, or Lemma~\ref{lem:prices}'s sum bound and the price $q^0$.
+\end{proof}
+
+\begin{theorem}[Equality for singleton profiles]\label{thm:rigidity}
+Let $x_i\ge0$ with $\Omega(x_i)=L_i$, $L=L_1>0$, $S=\sum_{i>1}L_i$, and $z=\sum_i x_i$. Equality $\Omega(z)=M(L,S)$ holds as follows.
+\begin{enumerate}[label=(\roman*)]
+ \item If $S=0$, equality always holds. If $0<S\le L/4$, it holds iff, after a common permutation of coordinates, $x_1=(a,b,c)$, $a,b>0$, $a+b=L$, all other $x_i=(0,0,L_i)$, and $c+S\le ab/(a+b)$.
+ \item If $L/4<S<L/2$, equality holds iff, after a common permutation, $x_1=(L/2,L/2,0)$ and $x_i=(0,0,L_i)$ for all $i>1$.
+ \item If $S\ge L/2$, equality holds iff all $x_i$ have at most two positive coordinates and $z$ has three equal coordinates.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For (i) with $S>0$, choose a maximizing price $q$ for $x_1$ and put $y=\sum_{i>1}x_i$. If $\Omega(z)=L$, the inequalities $\Omega(z)\ge\dotp{q}{z}=L+\dotp{q}{y}\ge L$ imply $\dotp{q}{y}=0$. Since $y\ne0$, $q$ has a zero coordinate. By its pair-sum representation, the two arms contributing to that coordinate vanish. Thus $q$ is a multiple of a permutation of $(1,1,0)$, and maximizing a positive objective forces the multiple to be one. Permute so $q=(1,1,0)$. Then $a+b=L$ and $y$ is supported in the third coordinate. Nonnegativity gives $x_i=(0,0,L_i)$ for $i>1$. Since the flattening bounds give $L=\Omega(z)\ge a+c+S,b+c+S$, both $a,b$ are positive and $c+S\le\min(a,b)$. Applying \eqref{eq:omega} with $c+S$ the smallest coordinate gives the stated harmonic threshold. Conversely that threshold implies $\Omega(z)=a+b=L$.
+
+For (ii), the optimal $p=1/2+L/(8S)$ has $3/4<p<1$ and $0<r<p$. Choose any maximizing $q$ for $x_1$ and apply the proof of Lemma~\ref{lem:replace}. If all $pq_j\ge r$, the chosen $q'=pq$ cannot attain $\Omega(z)$, since $q\in\Q$ and $\dotp{q}{z}\ge L>0$, so $\dotp{q'}{z}<\dotp{q}{z}$. Therefore a coordinate $j$ satisfies $pq_j<r$. In the replacement $q'=(p,p,r)$ up to permutation, equality throughout \eqref{eq:single} forces $(x_1)_j=0$ by strict domination on $j$, and all other $x_i$ to be supported on $j$ by $p>r$. Consequently $z=(a,b,S)$ with $a+b=L$ and $q'=(p,p,r)$ a maximizing price. Its arm vector from Lemma~\ref{lem:prices} is strictly positive, with $a_2=a_3$ in the arm notation. The Lagrange multiplier rule applied to $b(z)$ on $D=1$ implies the second and third coordinates of $b(z)$ are equal, whence $a=b=L/2$. Sufficiency was checked in \eqref{eq:shape1}.
+
+For (iii), the chain $\Omega(z)\ge3|z|_1/4=3\sum_i|x_i|_1/4\ge3\sum_i L_i/4$ must be entirely equal. Corollary~\ref{cor:support} and Lemma~\ref{lem:balanced} give exactly the two required conditions. They also suffice. At $S=L/4$, (i) in particular forces $a=b=L/2,c=0$; at $S=L/2$, (iii) gives the same construction as (ii) if the largest factor fills exactly two bins. All zero factors are harmless.
+\end{proof}
+
+\section{Consequences and examples}
+\begin{corollary}[Universal multiplicativity-defect bound in $\T_F$]\label{cor:gap}
+For $T_i\in\T_F$, put $R_i=\ar(T_i)$ and $R_*=\ar(\bigotimes_i T_i)$. Then
+\[
+ 1\le\frac{\prod_i R_i}{R_*}\le (\prod_i R_i)^{1/4},
+\]
+and the exponent $1/4$ is best possible, already for two singleton factors. In the small-factor regime, $R_*\ge\max_iR_i$ is the sharp bound instead. The exact strongest exponent envelope for prescribed log ranks is \eqref{eq:piecewise}.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:main} with $p=3/4$ for the upper bound on the ratio, and with equal log profiles for sharpness. The upper product bound gives the other inequality.
+\end{proof}
+
+Here are exact examples using positive integer base $n\ge2$ and allowing dimensions one. The rows report exponents in base $n$. The tensor product of the two shapes has log coordinates obtained by summing.
+\begin{center}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+First log shape & Second log shape & $L$ & $S$ & $J$ & $L+S-J$\\
+\midrule
+$(2,2,0)$ & $(0,0,1)$ & 4 & 1 & 4 & 1\\
+$(2,2,0)$ & $(0,0,3/2)$ & 4 & $3/2$ & $25/6$ & $4/3$\\
+$(2,1,0)$ & $(0,1,2)$ & 3 & 3 & $9/2$ & $3/2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the middle row take $n$ a perfect square, so that $n^{3/2}$ is an integer. Direct substitution verifies all entries. In the first row $\ar(\MM(n^2,n^2,1))=n^4$ and the product with $\MM(1,1,n)$ still has asymptotic rank $n^4$. The two individual ranks in the last row are $n^3$ each; their product tensor is $\MM(n^2,n^2,n^2)$ of asymptotic rank $n^{9/2}$.
+
+For repeated Kronecker powers $T_i^{\otimes k_i}$ with integer $k_i\ge0$, the theorem applies with $L_i$ replaced by $k_iL_i$, since $\ar(T^{\otimes k})=\ar(T)^k$ for $k>0$ directly from the defining limit. Factors with $k=0$ are units. Thus the optimal envelope also gives a scheduling-independent bound for multiplicity-weighted profiles, without expanding the powers into their constituent direct-sum blocks.
+
+\section{Significance, novelty, and limits}
+The upstream square exponent yields the familiar $3/4$ balanced price, but that price alone cannot give the transition formula. The useful new ingredient is Lemma~\ref{lem:replace}: one can protect a fraction $p$ of an adversarially chosen optimum while imposing a floor $4p(1-p)$ on every coordinate. Its extension through the entropy identity lets the result depend only on the individual rank costs of arbitrary heterogeneous batches, not their sizes or shapes. The equality analysis distinguishes all three regimes, and the bin construction shows that the universal bound is not an artifact of using a single price.
+
+The source package~\cite{sumformula} contains the exact sum formula, additivity characterization and spectral hull. The package~\cite{batches} gives sharp logarithmic direct-sum amortization and universal spectral test nets. Neither of the inspected statements contains this Kronecker extremal envelope, its entropy penalty, or the equality classification. A targeted search of the 347-package index and theorem statement catalog, the web index, the Hexagon complexity catalog, and external search results found no exact match. Related recent work~\cite{connected,zhou} studies spectra of rectangular matrix multiplication and broader tensor geometry. Only their publicly surfaced abstracts/metadata were consulted for the novelty screen. No exhaustive priority claim or claim of solving a named open problem is made.
+
+The result is conditional on the accepted catalogued exact exponent and sum formula. In particular it is not an independent proof of $\omega=9/4$, or a new unconditioned bound on arbitrary tensors outside $\T_F$. The ordinary rank of a particular finite tensor can be strictly larger than its asymptotic rank. Also, a Kronecker product of bilinear maps is a grouped bilinear map on tensor-product inputs, not the direct sum of independent matrix multiplication instances. No ordinary-rank, uniform algorithm, runtime, bit complexity, or general circuit lower bound is implied. No Lean formalization or independent peer review was performed; the supplied checks confirm finite rational identities and constructions, not the imported claims or the infinite limiting argument.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+ \item Is there a comparably sharp cost envelope for arbitrary three-tensors, with the universal asymptotic rank exponent replacing the restricted price domain? Can one prove a nontrivial lower bound solely in terms of the individual asymptotic ranks?
+ \item Can the entropy penalty be strengthened to a stability theorem that controls distance from the singleton equality shapes as the gap tends to zero, uniformly near both regime boundaries?
+ \item For restricted integer dimensions (all powers of a fixed base, fixed multiplicities, or dimensions bounded by a common cap), determine the optimal finite logarithmic rounding error or classify all exact equality cases in the absorption regime for genuine batches.
+ \item What analogous tradeoffs hold for joint asymptotic subrank, asymptotic conversion rates, or constrained families of spectral points for higher-order graph tensors?
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{scope} OpenAI math, family 107, exact square and rectangular exponent scope note; mirrored in ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{web catalog, 107/lean.md}. Upstream commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{sumformula} \emph{The exact asymptotic sum formula for matrix multiplication}, ProveIt research package, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{Package}, Theorems 1.1--1.3 and imported input R.
+\bibitem{batches} \emph{Sharp logarithmic amortization for heterogeneous matrix multiplication batches}, ProveIt research package, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/heterogeneous_matrix_batches}{Package}.
+\bibitem{geometry} OpenAI math, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, 24 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md}{Web catalog 379.1}.
+\bibitem{tripod} OpenAI math, \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Web catalog 379.6}.
+\bibitem{connected} P. Vrana and J. Zuiddam, \emph{The asymptotic spectrum of tensors is connected}, 25 November 2026. \href{https://arxiv.org/abs/2611.34664}{arXiv:2611.34664} (abstract consulted).
+\bibitem{zhou} H. Zhou, \emph{Asymptotic Spectral Geometry and the Complexity of Tensors}, 28 November 2026. \href{https://arxiv.org/abs/2611.38525}{arXiv:2611.38525} (abstract consulted).
+\end{thebibliography}
+\end{document}

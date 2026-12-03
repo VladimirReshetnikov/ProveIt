@@ -1,0 +1,26 @@
+# Sources and dependency record
+
+## Repository inspection
+
+GitHub connector read the `docs/theorems` and `docs/theorems/web` directory listings, their READMEs, the main theorem index (targeted search), the OpenAI vendor index, the Hexagon complexity catalog LaTeX, and selected graph-tensor and matrix-complexity packages. The `main` branch reported commit `f0343e44f553cfc63e49658c21b537e91c9ee0c1`. This was a targeted inspection, not a line-by-line audit of hundreds of packages.
+
+Repository: https://github.com/VladimirReshetnikov/ProveIt
+
+### Direct accepted inputs
+
+1. **Graph rank vs coloring deficit and triangle systems.** `docs/theorems/packages/theoretical-computer-science/proveit_graph_tensor_rank_hardness/paper.tex`, fetched blob SHA `54e28a0f4937c93e0756753aa467cc3a91e512e6`. [Pinned source](https://github.com/VladimirReshetnikov/ProveIt/blob/f0343e44f553cfc63e49658c21b537e91c9ee0c1/docs/theorems/packages/theoretical-computer-science/proveit_graph_tensor_rank_hardness/paper.tex). Read the main statements, spectral assumptions, triangle-system corollary, and bounded-degree gap transfer in the source. Input I2 uses the explicit constants `1/1600` and `3/4`; its integer-weight triangle-system corollary is needed for arbitrary permutations that can produce parallel edges. Input I3 uses the source's graph-level bounded-degree gap-transfer lemma (maximum degree 17; coloring deficit at least `m/16100` on no instances). This is before the upstream triangle expansion. The source invokes the classical perfect-completeness Max-3-Cut gap and a Margulis–Gabber–Galil expander. Both consequences are accepted as stipulated; they are not re-proved in this packet.
+2. **Exact square matrix multiplication exponent.** `docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md`, blob SHA `03bd503e376165221cec01f6d41f6672a0232268`. [Pinned catalog entry](https://github.com/VladimirReshetnikov/ProveIt/blob/f0343e44f553cfc63e49658c21b537e91c9ee0c1/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md). Use the exact all-field asymptotic rank of the square matrix multiplication tensor. It is also implicit in I2. The OpenAI catalog pins upstream `3344da59991ed94f9ba711217b29c1d760badfa6`.
+3. **Spectral geometry.** `docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md`. [Pinned catalog entry](https://github.com/VladimirReshetnikov/ProveIt/blob/f0343e44f553cfc63e49658c21b537e91c9ee0c1/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md). The spectral CAT(0) theorem is an upstream hypothesis of the graph-rank theorem, not an additional independently asserted proof here. That package also uses Zhou's complete-graph upper bound and the classical asymptotic-spectrum theorem.
+
+### Comparison sources
+
+The GitHub repository's `web/hexagon_complexity_catalog.tex` (entry C20 and surrounding sections) and packages `asymptotic_sum_formula`, `proveit_complexity_dec02`, `circumradius_law_2026-12-02`, `sparse_chain_complexity`, and `trace_invariant_complexity` were screened. The new result differs from their exponent calculations and from the earlier graph-rank hardness theorem in fixing the tensor family and encoding the entire instance in a permutation between two isomorphic, individually rank-known factors. No exact rectangular exponent is required beyond the square case and I2.
+
+External targeted search (3 December 2026):
+- [Three-Block Bounds for the Asymptotic Rank of Weighted Graph Tensors](https://arxiv.org/html/2611.37796v1), Wang, Cao, Li, Gao, 27 November 2026. HTML introduction/outline and abstract consulted, including discussion of cycles, lifting and near-bipartite graphs.
+- [Asymptotic Rank of Weighted Graph Tensors via Completely Positive Bounds](https://arxiv.org/abs/2610.34273v3), Zhou, November 2026. Abstract/record consulted; cited upstream in the graph-rank package.
+- [Asymptotic Spectral Geometry and the Complexity of Tensors](https://arxiv.org/abs/2611.38525), Zhou, 28 November 2026. Abstract consulted for comparison with graph-format and circuit exponents.
+- [The Asymptotic Rank of the Five-Cycle Tensor](https://arxiv.org/abs/2611.36285), Anand, 26 November 2026. Abstract consulted; exact uniform cycle rank is already studied, so it was not selected as the new theorem.
+- [Beyond Bilinear Complexity: What Works and What Breaks with Many Modes?](https://drops.dagstuhl.de/storage/00lipics/lipics-vol383-ccc2026/html/LIPIcs.CCC.2026.11/LIPIcs.CCC.2026.11.html), CCC 2026. Search results consulted for distinction between asymptotic rank and arithmetic-circuit (non)submultiplicativity.
+
+These were not comprehensive reviews of the literature, and no claim of publication priority is made. No external mathematical theorem beyond the accepted package inputs and standard tensor bookkeeping is needed for the main reduction. The spectral-point corollary invokes Strassen's classical duality as already used by the package.

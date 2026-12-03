@@ -1,0 +1,250 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,geometry,microtype,xcolor,hyperref,enumitem,fancyhdr,needspace}
+\geometry{margin=1.02in}
+\definecolor{navy}{HTML}{153B56}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy,pdftitle={Permutation-induced nonmultiplicativity of asymptotic tensor rank},pdfauthor={AI-assisted research note}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\textsc{Tensor complexity}}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\RR}{\widetilde{\operatorname{R}}}
+\newcommand{\GT}{\operatorname{GT}}
+\newcommand{\MC}{\operatorname{MaxCut}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Pclass}{\mathsf P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bo}{\boxtimes}
+\title{\vspace{-1em}\color{navy}\bfseries Permutation-induced nonmultiplicativity\\of asymptotic tensor rank\\[.4em]\large\normalfont NP-completeness for a fixed family of binary graph tensors}
+\author{AI-assisted research note}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the recent matrix multiplication and spectral-geometry consequences catalogued in ProveIt, in particular its quantitative triangle-system rank-deficit theorem and bounded-degree coloring-gap construction. We construct a predetermined family $T_n\in(\F^{256})^{\otimes k_n}$, with binary coefficients, $k_n=O(n)$, and explicitly known asymptotic ranks. Over every fixed field, deciding whether $\RR(T_n\bo\pi T_n)=\RR(T_n)^2$ is NP-complete when the input is a permutation $\pi$ of the legs. Hardness holds even for fixed-point-free involutions exchanging two equal halves of the tensor. A constant promise gap in the normalized logarithmic defect gives a loss factor $2^{\Omega(k_n)}$ in the no case. The tensor depends only on $n$, not on the hard instance; all instance-specific information is in the pairing of its legs. Even the maximum bipartition flattening rank remains multiplicative on the hard instances. The construction uses a bounded-degree cyclic equality gadget and a doubling identity for graph tensors on disjoint party sets. This is a conditional implication with a written proof, not a newly kernel-checked result or a claim of established publication priority.
+\end{abstract}
+
+\section{Main result}
+For a nonzero tensor $T$ on $k$ ordered parties, $\operatorname R(T)$ is its ordinary rank, and $\bo$ denotes the partywise Kronecker product, so corresponding local factors are combined. Define
+\[
+ \RR(T)=\lim_{t\to\infty}\operatorname R(T^{\bo t})^{1/t}.
+\]
+The limit exists by submultiplicativity and Fekete's lemma. It obeys $\RR(S\bo T)\leq \RR(S)\RR(T)$, and $\RR(T^{\bo r})=\RR(T)^r$ for positive integers $r$. A permutation $\pi$ of the ordered parties acts by moving each leg at $i$ to $\pi(i)$, so $\RR(\pi T)=\RR(T)$. We consider the logarithmic multiplicativity defect
+\[
+ \mathcal L(T,\pi)=\log_2\frac{\RR(T)^2}{\RR(T\bo\pi T)}\geq 0.
+\]
+For integers $n\geq1$, put
+\begin{equation}\label{eq:params}
+ D=17,\qquad M_n=\lfloor Dn/2\rfloor,\qquad Q_n=5Dn+M_n,
+ \qquad k_n=2(8Dn+3M_n).
+\end{equation}
+Our construction gives a deterministic, linear-size graph description of $T_n$; every local space is padded to dimension $256$. The graph description, rather than the exponentially large coefficient array, is the natural input model.
+
+\Needspace{8\baselineskip}
+\begin{theorem}[Hardness of multiplicativity for self-permutations]\label{thm:main}
+Under the accepted inputs in Section~\ref{sec:inputs}, for every fixed field $\F$ the following hold for the same family $T_n$ of $0$--$1$ tensors.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em]
+ \item $\RR(T_n)=2^{9Q_n/4}$ exactly. The family is specified independently of the input permutation.
+ \item The language of explicit pairs $(n,\pi)$ with $\mathcal L(T_n,\pi)=0$ is NP-complete. It remains NP-complete when $\pi$ is required to be an involution exchanging the first and second halves of the $k_n$ parties (hence has no fixed points).
+ \item With $K=1600\cdot4\cdot16100\cdot187=19{,}268{,}480{,}000$, distinguishing the cases
+ \begin{equation}\label{eq:gap}
+ \mathcal L(T_n,\pi)=0\qquad\text{and}\qquad
+ \mathcal L(T_n,\pi)\geq 2Q_n/K
+ \end{equation}
+ is NP-hard, still for the stated involutions. In particular, approximating $\mathcal L(T_n,\pi)/(2Q_n)$ to absolute error $1/40{,}000{,}000{,}000$ is NP-hard in the corresponding promise sense. In the no case
+ \[
+ \RR(T_n\bo\pi T_n)\leq 2^{-2Q_n/K}\RR(T_n)^2.
+ \]
+ \item On the images of the gap reduction, the maximum rank over all bipartition flattenings of $T_n$ is $2^{2Q_n}$, and that of $T_n\bo\pi T_n$ is $2^{4Q_n}$, in both promise cases. The product, after removal of unused local coordinates, has local dimensions at most $2^{10}=1024$.
+\end{enumerate}
+\end{theorem}
+The hard problem is entirely in the relative ordering of the legs. It does not require estimating either individual asymptotic rank. The normalization $2Q_n$ is linear in the number of parties. Thus the gap is a genuine exponential loss in the rank itself, albeit with a small explicit constant. The complementary exact decision language is coNP-complete.
+
+\section{Imported results and assumptions}\label{sec:inputs}
+We use the following precise statements, not any general conjecture about tensor rank. The primary source is the ProveIt package \emph{Hardness of approximating an asymptotic tensor rank exponent} \cite{provehard}, especially its Theorems 1.1 and 1.3, the corollary on triangle systems, and the bounded-degree gap-transfer lemma. Its spectral dependencies include the OpenAI web-catalog results \cite{mm,geom} and the all-field complete-graph bound cited in the package \cite{zhou}. All these claimed results are accepted as stipulated; no independent formal proof of them is supplied here.
+
+For a finite undirected multigraph $H$ (with no loops), let
+\begin{equation}\label{eq:gt}
+ \GT_2(H)=\sum_{\ell:E(H)\to\{0,1\}}
+      \bigotimes_{v\in V(H)} e_{(\ell(e):\,e\ni v)},\qquad
+ \gamma(H)=\log_2\RR(\GT_2(H)).
+\end{equation}
+Each edge is an independent identity wire; parallel edges are independent, and the factors have dimensions $2^{\deg(v)}$. Isolated vertices have one-dimensional factors. A fixed ordering of incident edges is used. Different edge orderings are related by local basis permutations. All coefficients are $0$ or $1$, since a tuple of local edge labels determines at most one assignment to all edges.
+
+For a simple graph $G$, define its coloring deficit $\delta(G)$ as the minimum number of monochromatic edges over all vertex maps into $\{0,1,2\}$. Let $\mathcal E(G)$ be its triangle expansion: for each edge $uv$, keep that edge and append a fresh vertex adjacent to $u$ and $v$. The triangles partition its edge set. The following inputs hold uniformly over every field:
+\begin{enumerate}[label=\textbf{I\arabic*.},leftmargin=2.5em]
+\item \textbf{Square matrix multiplication.} $\gamma(K_3)=9/4$. Equivalently the asymptotic rank of its equal-bond-dimension $q$ tensor is $q^{9/4}$, for integers $q\geq2$ \cite{mm}.
+\item \textbf{Triangle expansion and triangle systems.} If $G$ has $m$ edges and $H=\mathcal E(G)$, then
+\begin{equation}\label{eq:inputgap}
+ \frac{\delta(G)}{1600}\ \leq\ \frac94 m-\gamma(H)\ \leq\ \frac34\delta(G).
+\end{equation}
+More generally, if a multigraph is the sum of $s$ designated triangle edge sets, with multiplicities, and $r$ is the largest number of these triangles simultaneously rainbow under a 3-coloring, then
+\begin{equation}\label{eq:triangleinput}
+ \frac{s-r}{1600}\leq \frac94s-\gamma(H)\leq\frac94(s-r).
+\end{equation}
+In particular its exponent is $9s/4$ exactly if the underlying graph admits a proper 3-coloring. These are the main theorem and triangle-systems corollary of \cite{provehard}.
+\item \textbf{Bounded-degree coloring gap.} It is NP-hard to distinguish a 3-colorable simple graph $G$ of maximum degree at most $17$ from one satisfying
+\begin{equation}\label{eq:pcp}
+ \delta(G)\geq |E(G)|/16100,
+\end{equation}
+with $|E(G)|>0$. This is the graph-level statement of the bounded-degree gap-transfer lemma and its application in \cite{provehard}. In that construction a perfect-completeness Max-3-Cut instance with $r$ edge occurrences and soundness deficit $r/20$ is converted into a graph with at most $161r$ edges and deficit at least $r/100$ in the no case. Isolated vertices may be discarded without changing either $|E(G)|$ or $\delta(G)$.
+\end{enumerate}
+Input I2 is the deep spectral statement; I3 uses the classical gap theorem and explicit bounded-degree expanders, as described in the source package. I1 and I2 are redundant for the exact template-rank calculation (I2 suffices), but I1 makes that calculation transparent. We do not assume the existence of a general formula for the asymptotic rank of a weighted graph tensor, nor a conjectured complete classification of spectral metrics.
+
+\section{Tensor bookkeeping}\label{sec:book}
+\begin{lemma}[Invariance and overlay]\label{lem:overlay}
+Zero-padding a local space does not change ordinary or asymptotic rank. Under local coordinate identification, the Kronecker product of graph tensors on the same party set is the graph tensor of the multigraph obtained by adding their edges, keeping multiplicities. Relabeling vertices is the corresponding permutation of parties.
+\end{lemma}
+\begin{proof}
+A local embedding and a linear left inverse are both local maps; applying them to rank decompositions gives both rank inequalities, including after every tensor power. The overlay assertion follows by independently summing over the two sets of binary edge labels in \eqref{eq:gt} and combining the labels incident to each vertex. Reordering the resulting local bits is a permutation of basis elements. Relabeling is immediate from the definition.
+\end{proof}
+\begin{lemma}[Two disjoint identical graphs]\label{lem:double}
+For two disjoint isomorphic copies of any graph $H$, including multigraphs, $\gamma(H\sqcup H)=2\gamma(H)$.
+\end{lemma}
+\begin{proof}
+Extend each graph tensor by trivial one-dimensional factors on the other copy's party set. Lemma~\ref{lem:overlay} and submultiplicativity give the upper bound. For the reverse bound, merge corresponding pairs of parties into single parties. Every pure tensor on the disjoint sets remains pure after the merging. The resulting tensor is $\GT_2(H)\bo\GT_2(H)$, of asymptotic rank $\RR(\GT_2(H))^2$. The same merging argument applies to every Kronecker power. Thus merging cannot increase asymptotic rank and gives the lower bound. This argument only asserts multiplicativity for disjoint \emph{identical} copies, not for arbitrary disjoint tensors.
+\end{proof}
+\begin{lemma}[Rainbow triangle systems]\label{lem:rainbow}
+A graph formed by the sum of $s$ designated triangle edge sets, all simultaneously rainbow under some 3-coloring, has exponent $9s/4$.
+\end{lemma}
+\begin{proof}
+The graph tensor is a product of $s$ copies of the binary matrix multiplication tensor, each extended by trivial factors and permuted. This gives the upper bound by I1. For the lower bound, merge all parties of each color into one. Each of the three color pairs receives exactly $s$ independent binary wires, so the result is the square matrix multiplication tensor of side $2^s$. Merging cannot increase asymptotic rank, and I1 gives its rank $2^{9s/4}$. Equivalently, the conclusion follows directly from I2.
+\end{proof}
+\begin{lemma}[Maximum flattening rank]\label{lem:cut}
+For a graph tensor, the rank of the flattening across $S\mid S^c$ equals $2^{|E(S,S^c)|}$. In particular if $H$ is a triangle expansion of a graph with $m$ edges, its maximum flattening rank is $2^{2m}$.
+\end{lemma}
+\begin{proof}
+The internal wires on either side yield fixed nonzero vectors in the merged factors. Each crossing wire is an independent rank-two matrix, so the flattening is, after local reordering and multiplication by nonzero internal factors, a Kronecker product of $|E(S,S^c)|$ rank-two matrices. Every cut of a triangle meets at most two edges. For the expansion the cut between the base vertices and all private expansion vertices meets exactly two edges per triangle.
+\end{proof}
+
+\section{A canonical tensor and a variable wiring permutation}\label{sec:construction}
+Fix $n$ and abbreviate $M=M_n$, $Q=Q_n$, $L=8Dn+3M$. We describe a graph $P_n$ on two disjoint labelled halves of size $L$ each. Vertices may be listed lexicographically in the categories below, so every choice is canonical.
+
+\paragraph{Left half: matching triangles.} Take $M$ disjoint triangles with ordered vertices $(a_i,b_i,c_i)$, $1\leq i\leq M$. Add $8Dn$ isolated vertices to obtain a graph $A_n$ on $L$ vertices. The triangles will function as a fixed supply of matching constraints. They are not chosen in response to a particular input graph.
+
+\paragraph{Right half: cyclic equality gadgets.} For each $v=1,\ldots,n$, take $D$ port vertices $p_{v,j}$ with $j\in\mathbb Z/D\mathbb Z$. For each cyclic adjacency $p_{v,j},p_{v,j+1}$ introduce two private vertices $u_{v,j},w_{v,j}$, and include the five edges
+\begin{equation}\label{eq:diamond}
+ p_{v,j}u_{v,j},\ p_{v,j}w_{v,j},\ p_{v,j+1}u_{v,j},\ p_{v,j+1}w_{v,j},\ u_{v,j}w_{v,j}.
+\end{equation}
+There is no direct edge between the two ports. Call the resulting simple base graph $B_n^0$. It has $3Dn$ vertices and $5Dn$ edges. Triangle-expand every edge, adding $5Dn$ fresh private expansion vertices. Finally add $3M$ isolated reserve vertices. The result $B_n$ has exactly $L$ vertices. Each port has degree four in the base graph and eight in its expansion; each private gadget vertex has base degree three; each private expansion vertex has degree two. Thus $\Delta(B_n)=8$.
+
+Define $P_n=A_n\sqcup B_n$ with the ordered left and right halves and set $T_n$ to be $\GT_2(P_n)$, padded on every party to $\F^{256}$. Since $\Delta(P_n)\leq8$, this is possible. The graph descriptions have $O(n)$ vertices and edges, and the entries of $T_n$ are $0$ or $1$ in every field.
+
+\Needspace{7\baselineskip}
+\begin{lemma}[Exact template rank]\label{lem:template}
+$\gamma(P_n)=9Q/4$ and the maximum flattening rank of $T_n$ is $2^{2Q}$.
+\end{lemma}
+\begin{proof}
+In $B_n^0$, color every port with color zero, every $u_{v,j}$ with color one and every $w_{v,j}$ with color two. This is proper. The third color on each expansion vertex makes its triangle rainbow. Independently color the disjoint left triangles rainbow. There are $Q=M+5Dn$ triangles, so Lemma~\ref{lem:rainbow} gives the exponent. A cut of size $2Q$ is obtained by combining a maximum cut on each left triangle with the base/private cut of $B_n$. No cut can meet more than two edges of any triangle. Apply Lemma~\ref{lem:cut} and padding invariance.
+\end{proof}
+
+\paragraph{Encoding an input graph.} Let $G$ be any simple graph on $n$ labelled vertices with maximum degree at most $D$. Write $m=|E(G)|\leq M$. Assign the incident edges at each vertex injectively to its $D$ ports, in the order of the other endpoint's label. For each of the $m$ edges $vw$, join the corresponding ports by a matching edge. The actual matching uses each port at most once. For each of the remaining $M-m$ matching edges, allocate two distinct reserve vertices as endpoints. Allocate a further distinct reserve vertex for the private expansion vertex of each of the $M$ matching edges. This is possible because
+\[
+ 2(M-m)+M\leq 3M.
+\]
+Define a bijection $f$ from the left half to the right half by mapping each triangle $(a_i,b_i,c_i)$ to these prescribed endpoint and private vertices; map the leftover isolated vertices bijectively to the unused right vertices in order. Define the permutation on the full party set by
+\[
+ \pi_G(x)=f(x)\quad(x\text{ in the left half}),\qquad
+ \pi_G(y)=f^{-1}(y)\quad(y\text{ in the right half}).
+\]
+It is a fixed-point-free involution. All of this takes polynomial time (linear after sorting adjacency lists).
+
+Let $J(G)$ be the simple graph obtained from $B_n^0$ by adding the $m$ actual matching edges and the $M-m$ disjoint dummy matching edges, together with isolated vertices as needed. Its $Q$ base edges are all distinct. The overlap on the right half is
+\begin{equation}\label{eq:overlay}
+ B_n\cup f(A_n)=\mathcal E(J(G))=:H_G,
+\end{equation}
+up to isolated vertices. Indeed, the new triangles are precisely the expansions of the actual and dummy matching edges; their private vertices were reserved separately. The two types of matching edges cannot duplicate any equality-gadget edge. The overlap on the left half is $A_n\cup f^{-1}(B_n)$, a copy of $H_G$. All edges remain inside one of the two halves. Lemmas~\ref{lem:overlay} and \ref{lem:double} now give the exact identity
+\begin{equation}\label{eq:defect}
+ \boxed{\mathcal L(T_n,\pi_G)=2\left(\frac94 Q-\gamma(\mathcal E(J(G)))\right).}
+\end{equation}
+In particular this calculation is not an assumption of multiplicativity for the original two overlapping factors. It uses multiplicativity only after the overlap has split into two identical disjoint graphs.
+
+\section{The cyclic equality gadget: quantitative rounding}\label{sec:rounding}
+\begin{lemma}[Equality constraint]\label{lem:gadget}
+For fixed colors of two ports, the minimum number of monochromatic edges among the five edges in \eqref{eq:diamond}, over the colors of its two private vertices, is zero if the ports agree and one otherwise.
+\end{lemma}
+\begin{proof}
+If they agree, color the private vertices with the other two colors. If they disagree, a proper coloring of both private vertices would require two distinct colors each different from both port colors, impossible with three colors. Exactly one violation is attainable by giving one private vertex the color of the second port and the other the third color.
+\end{proof}
+\begin{lemma}[Cyclic majority rounding]\label{lem:round}
+In a cyclic list of $17$ ports colored with three colors, let $b$ count adjacent unequal pairs and let $r$ count the ports that change when recolored to a plurality color. Then $r\leq4b$.
+\end{lemma}
+\begin{proof}
+For $b=0$ all colors agree. The value $b=1$ is impossible on a cycle. For $b=2$ there are two monochromatic runs of different colors, so $r\leq\lfloor17/2\rfloor=8=4b$. For $b\geq3$, the largest color class has at least $\lceil17/3\rceil=6$ members, whence $r\leq11\leq4b$. All cases have been covered. The constant four is sharp for cyclic lists with runs of sizes eight and nine.
+\end{proof}
+\begin{proposition}[Deficit preservation]\label{prop:delta}
+For every simple $G$ of maximum degree at most $17$,
+\begin{equation}\label{eq:delta}
+ \delta(G)/4\leq\delta(J(G))\leq\delta(G).
+\end{equation}
+In particular $G$ is 3-colorable if and only if $J(G)$ is 3-colorable.
+\end{proposition}
+\begin{proof}
+Extend a 3-coloring of $G$ by assigning all ports of each vertex its color. The equality gadgets can all be properly colored by Lemma~\ref{lem:gadget}. Each actual matching edge has the same violation status as the corresponding edge of $G$. Each dummy matching edge can be properly colored independently. This proves the upper bound.
+
+For the lower bound, take any coloring of $J(G)$. Let $U$ count monochromatic actual matching edges, and let $Z$ count monochromatic equality-gadget edges. Write $b_v$ for the number of cyclic adjacencies with different port colors at vertex $v$. Because the gadgets have disjoint edge sets, Lemma~\ref{lem:gadget} gives $\sum_v b_v\leq Z$. Round the ports at each $v$ to a plurality color and use that color at the original vertex $v$. By Lemma~\ref{lem:round}, at most $4Z$ ports change. Since each port is used by at most one actual matching edge, at most $4Z$ previously satisfied original edges become violated. The rounded coloring therefore misses at most $U+4Z\leq4(U+Z)$ original edges. Dummy-edge violations can only increase the total deficit of the chosen coloring of $J(G)$. Minimizing over all such colorings proves the lower bound.
+\end{proof}
+\begin{corollary}[Quantitative transfer of defect]\label{cor:transfer}
+For the explicitly constructed permutation $\pi_G$,
+\begin{equation}\label{eq:strong}
+ \boxed{\frac{\delta(G)}{3200}\leq \mathcal L(T_n,\pi_G)\leq\frac32\delta(G).}
+\end{equation}
+Thus multiplicativity holds exactly if the input graph is 3-colorable.
+\end{corollary}
+\begin{proof}
+Substitute \eqref{eq:delta} into \eqref{eq:inputgap} with $J(G)$ in place of $G$ (its edge count is $Q$). Multiply both sides of the resulting deficit inequality by two and use \eqref{eq:defect}.
+\end{proof}
+
+\section{Complexity consequences and flattening blindness}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part (i) is Lemma~\ref{lem:template}. For hardness, use the bounded-degree graph gap of I3 and remove isolated vertices. Then $n\leq2m$. The construction of $\pi_G$ is polynomial in the length of the graph input, with $k_n=O(n)$. In the yes case Corollary~\ref{cor:transfer} yields zero defect. In the no case,
+\[
+ Q=5Dn+\lfloor Dn/2\rfloor\leq\frac{11}{2}Dn\leq187m,
+ \qquad \delta(G)\geq m/16100.
+\]
+Consequently, using \eqref{eq:strong},
+\[
+ \frac{\mathcal L(T_n,\pi_G)}{2Q}
+ \geq\frac{\delta(G)}{6400Q}
+ \geq\frac{1}{1600\cdot4\cdot16100\cdot187}=\frac1K.
+\]
+The stated approximation tolerance is strictly less than $1/(2K)$, so comparison with the rational midpoint of the two thresholds solves the promise problem. Since $Q\geq85n$ and $k_n\leq323n$, the loss exponent is at least $c k_n$, with $c=170/(323K)>0$.
+
+For membership in NP on \emph{all} valid input permutations, construct the multigraph $P_n+\pi(P_n)$ by overlay. This has $2Q$ designated triangles, counting multiplicities, irrespective of the permutation. By Lemma~\ref{lem:overlay} and I2, its exponent is $9(2Q)/4$ exactly when every designated triangle can simultaneously be rainbow. That is equivalent to a proper 3-coloring of the underlying simple graph. A certificate assigning three colors to the $k_n$ vertices is verifiable in linear time in the graph description. The same certificate works if the input is restricted to involutions exchanging halves; the restriction itself is polynomial-time checkable. This establishes NP-completeness as an exact language, not merely hardness of a real-value oracle problem.
+
+For part (iv), every constructed $H_G$ is the triangle expansion of a graph with $Q$ edges. Lemma~\ref{lem:cut} gives maximum cut $2Q$ per copy, and the disjoint union of two copies has maximum cut $4Q$. Thus the asserted maximum flattening rank is exactly $2^{4Q}$; the one-factor value is Lemma~\ref{lem:template}. In $J(G)$ each port participates in at most one added matching edge, so $\Delta(J(G))\leq5$. Its expansion and the disjoint double have maximum degree at most ten, giving the effective dimension bound $2^{10}$. The ambient padded product space has dimension $256^2$ per party; deleting unused coordinates gives the claimed smaller dimensions without changing rank.
+\end{proof}
+
+\begin{corollary}[Compatibility of rank-maximizing spectral points]\label{cor:spectrum}
+In the setting of the asymptotic spectrum theorem, deciding whether two isomorphic graph tensors $T_n$ and $\pi T_n$ admit a common asymptotic-rank-maximizing spectral point is NP-complete, under the same succinct input model and assumptions.
+\end{corollary}
+\begin{proof}
+Strassen's duality gives $\RR(S)=\max_{\phi}\phi(S)$ over normalized spectral points of the fixed-party tensor semiring, and $\phi$ is multiplicative. If one point maximizes both factors, it certifies equality. Conversely a maximizing point for the product has $\phi(T_n)\phi(\pi T_n)=\RR(T_n)^2$ under equality, while each factor is at most $\RR(T_n)>0$ and nonnegative. Thus both must equal their maxima. Theorem~\ref{thm:main} then applies. The duality and existence of maximizing points are the same spectral framework used in the source package. On no instances, for every spectral point with positive values the sum of the two logarithmic deficits is at least $2Q/K$.
+\end{proof}
+
+\section{Explicit examples, scope and priority}
+Consider $n=4$. The universal graph template is the same whether the original input is the four-cycle $C_4$ or the complete graph $K_4$. Here $M=34$, $Q=374$, $k_4=1292$, and $\RR(T_4)=2^{1683/2}$. For $C_4$, $\delta=0$, so the constructed permutation gives exact multiplicativity. For $K_4$, $\delta=1$ (one repeated color is necessary and sufficient), so the second permutation satisfies
+\[
+ \frac1{3200}\leq \mathcal L(T_4,\pi_{K_4})\leq\frac32.
+\]
+In both examples the maximum flattening ranks are identical before and after the product in the sense of Theorem~\ref{thm:main}(iv). The archive contains both explicit permutations and the graph descriptions, generated by a standard-library Python program. It does not compute the unknown rank of the no instance; the inequalities are mathematical consequences of I2.
+
+\paragraph{Relation to previous results.} The key upstream graph-rank hardness theorem already proves an NP-hard normalized rank gap when the graph itself is input. Our new construction transforms that gap into a multiplicativity decision problem for two isomorphic tensors, fixes the tensor as a function of size alone, places all instance dependence in a leg permutation, and bounds every local dimension. This is not merely a restatement of graph-rank estimation hardness: it is a reduction to an input consisting solely of the relative wiring of two factors of already known rank. Recent weighted graph-tensor work \cite{wang} gives sharp results for cycles and small or structured supports, while Zhou's work \cite{zhou2} describes further spectral and circuit-complexity consequences. These are related but distinct problems. A targeted catalog and literature search did not locate the self-permutation decision theorem; this is not a comprehensive priority search. Classical ordinary tensor-rank hardness and general arithmetic-circuit complexity are not the claims of this paper.
+
+\paragraph{Limitations.} The conclusions are conditional on the specified catalogued theorems and their external dependencies, which were accepted as hypotheses rather than independently audited. The new construction has a complete mathematical proof, supplemented by finite exact tests; it is not a new Lean proof. The graph representation and explicit leg permutation are succinct relative to dense tensor storage, so NP-hardness is in that input model, not in the size of an expanded coefficient array. The order grows linearly with $n$; no fixed-order hardness assertion is made. The gap constant is not optimized. No claim is made that all bipartition ranks agree between different permutations, only that their maximum is exactly as specified on the reduction family. Likewise, no ordinary-rank or border-rank multiplicativity claim follows automatically. The repository was read, not modified.
+
+\begin{thebibliography}{9}\small
+\bibitem{provehard} ProveIt research package, \emph{Hardness of approximating an asymptotic tensor rank exponent: Quantitative triangle rigidity and a binary, bounded-degree reduction}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/f0343e44f553cfc63e49658c21b537e91c9ee0c1/docs/theorems/packages/theoretical-computer-science/proveit_graph_tensor_rank_hardness/paper.tex}{Pinned LaTeX source}. Main theorem, triangle-systems corollary and bounded-degree gap-transfer lemma.
+\bibitem{mm} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/f0343e44f553cfc63e49658c21b537e91c9ee0c1/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{ProveIt web entry 379.6}.
+\bibitem{geom} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, 24 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/f0343e44f553cfc63e49658c21b537e91c9ee0c1/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md}{ProveIt web entry 379.1}.
+\bibitem{zhou} H. Zhou, \emph{Asymptotic Rank of Weighted Graph Tensors via Completely Positive Bounds}, arXiv:2610.34273v3, November 2026. \href{https://arxiv.org/abs/2610.34273v3}{Abstract and record}.
+\bibitem{wang} Z. Wang, Y. Cao, H. Li, X.-S. Gao, \emph{Three-Block Bounds for the Asymptotic Rank of Weighted Graph Tensors}, arXiv:2611.37796, 27 November 2026. \href{https://arxiv.org/html/2611.37796v1}{HTML manuscript}.
+\bibitem{zhou2} H. Zhou, \emph{Asymptotic Spectral Geometry and the Complexity of Tensors}, arXiv:2611.38525, 28 November 2026. \href{https://arxiv.org/abs/2611.38525}{Abstract and record}.
+\bibitem{strassen} V. Strassen, \emph{The asymptotic spectrum of tensors}, J. Reine Angew. Math. 384 (1988), 102--152.
+\end{thebibliography}
+\end{document}

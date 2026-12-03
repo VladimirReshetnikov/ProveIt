@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\operatorname R}
+\newcommand{\AR}{\widetilde{\operatorname R}}
+\newcommand{\MC}{\operatorname{MC}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bb}{\boxtimes}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\title{\textbf{An exact mass law for multipartite graph tensors}\\[3pt]\large Three-block certificates, the partition barrier, and linear rank amortization}
+\author{Research note prepared for the ProveIt theorem collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the catalogued exact rectangular matrix multiplication law and the recently announced complete-graph tensor rank upper bound, we determine the asymptotic rank of every complete multipartite graph tensor whose logarithmic bond dimensions are products of vertex masses. If the total mass is $M$ and the largest independent part has mass $b$, the rank exponent is $M^2/4-(b-M/2)_+^2$, over every field, with an elementary certificate using at most three grouped parties. The largest flattening exponent is $M^2/4-\delta^2$, where $\delta$ is the optimal subset-sum discrepancy of the part masses. The sharp ratio of exponents is $9/8$, with equality exactly at three equal positive parts. On a succinct binary representation, deciding cut-tightness is weakly NP-complete even though the rank exponent has a closed formula. A second result constructs $r$ distinct same-support graph tensors of identical asymptotic rank $q^{(r-1)^2}$ whose direct sum has asymptotic rank between $q^{(r-1)^2}$ and $q^{(r-1)^2}(1+3\sqrt{\pi/\ln q})$. Thus their amortization is $\Theta(r)$ uniformly in the integer alphabet $q\ge2$, with the maximum possible factor approached uniformly as $q\to\infty$. We prove a quantitative spectral rigidity lemma behind this effect. All deductions are explicit; the two recent inputs are not independently proved in this note.
+\end{abstract}
+
+\section{Scope, imported inputs, and notation}
+This paper uses the problem's convention that claims in the ProveIt collection are accepted. We distinguish new deductions here from imported results. In addition to the standard asymptotic spectrum theorem \cite{Strassen,WZ}, we use the following two recent statements as hypotheses.
+
+\begin{description}
+\item[Input R (rectangular law).] For every field $\F$ and positive integers $A,B,C$, the matrix multiplication tensor $\langle A,B,C\rangle$ has
+\[
+\log_q\AR_{\F}(\langle A,B,C\rangle)=\Omega(\log_q A,\log_q B,\log_q C),
+\]
+where $q>1$ is arbitrary. When $x,y,z>0$ and $1/x,1/y,1/z$ satisfy the triangle inequalities,
+\begin{equation}\label{eq:omega}
+\Omega(x,y,z)=\frac{(xy+yz+zx)^2}{4xyz}.
+\end{equation}
+Otherwise the exponent is the sum of the two largest of $x,y,z$. We need only the first case and ordinary flattenings. This is Input R and Theorem A of the catalogued \emph{Exact asymptotic sum formula} \cite{Sum}; its appendix gives the bridge from the formal arithmetic exponent in the OpenAI comparator \cite{Comparator} to the asymptotic-rank formulation. The web catalog lists that comparator in families 107 and 379. We do not assert an independent verification of the comparator's proof.
+\item[Input K (complete-graph upper bound).] For $N\ge2$, the binary complete-graph tensor $K_N$ satisfies
+\begin{equation}\label{eq:complete}
+\AR_{\F}(K_N)\le 2^{N^2/4}.
+\end{equation}
+This follows from the exact complete-graph theorem announced by Zhou \cite{Zhou}, and is also recorded by Wang, Cao, Li and Gao \cite{Wang}. This is an additional external input, not a consequence claimed here of Input R. Only its upper bound is required.
+\end{description}
+The Euclidean spectral-price and curvature results in web family 379 \cite{Euclidean} and the catalogued three-party batching results \cite{Batch} motivate the use of simultaneous spectral evaluations. No assumption that all spectral metrics are Euclidean is made. In particular, the proofs below apply to all spectral points, not just to a subclass of geometric witnesses.
+
+\paragraph{Rank and restriction.} Fix an arbitrary field $\F$ and a party set $V$ of size $r\ge2$. The tensor rank $\R(T)$ is the least number of pure tensors summing to $T$. Products $\bb$ are Kronecker products with corresponding parties combined. For nonzero $T$, the asymptotic rank is
+\[
+\AR(T)=\lim_{h\to\infty}\R(T^{\bb h})^{1/h}=\inf_{h\ge1}\R(T^{\bb h})^{1/h}.
+\]
+We write $S\succeq T$ when $T$ is obtained from $S$ by local linear maps. Grouping parties can also only decrease ordinary rank: every pure tensor is still pure in the grouped format. Grouping commutes with taking powers, so it also cannot increase asymptotic rank. Ordinary rank and asymptotic rank refer to separated tensors, not the time complexity of general multilinear contraction circuits.
+
+\paragraph{Graph tensors.} For distinct $u,v\in V$, let $E_{uv}(d)$ be an identity wire of dimension $d$: its $u,v$ factors carry $\sum_{a=1}^{d}e_a\otimes e_a$, and other factors are one-dimensional. On a nonnegative integer symmetric weight table $w=(w_{uv})_{u<v}$ and integer $q\ge2$ define
+\[
+\GG_q(w)=\mathop{\bb}_{u<v} E_{uv}(q^{w_{uv}}).
+\]
+An unweighted graph has $w_{uv}=1$ on its edges and $0$ elsewhere. In particular, the notation $K_N$ in Input K means $\GG_2(w)$ with all $w_{uv}=1$ on $N$ parties. On a real weight table, use $\GG_q(\lfloor t w\rfloor)$ as $t\to\infty$, rounding coordinatewise. All constructions use genuine tensors over the chosen field, including finite fields.
+
+\section{A mass inequality valid for every spectral point}
+By the standard asymptotic spectrum theorem, for each fixed field and party number the spectral points are the nonnegative semiring homomorphisms $f$ monotone under restriction, normalized by $f(\Delta_r(d))=d$ on the full diagonal tensor. The maximum of $f(T)$ over this spectrum equals $\AR(T)$. In particular, $f$ is additive on direct sums and multiplicative on partywise products. We only require these properties and the maximum formula.
+
+Write $d_{uv}=\log_2 f(E_{uv}(2))$. The relations $\Delta_r(1)\preceq E_{uv}(2)\preceq\Delta_r(2)$ give $0\le d_{uv}\le1$. Since $E_{uv}(a)\bb E_{uv}(b)\cong E_{uv}(ab)$, monotonicity and the inequalities
+\[
+2^{\lfloor h\log_2 q\rfloor}\le q^h\le2^{\lceil h\log_2 q\rceil}
+\]
+imply, on evaluating and taking $h$th roots, that $f(E_{uv}(q))=q^{d_{uv}}$ for every positive integer $q$. Consequently
+\begin{equation}\label{eq:gamma}
+\Gamma(w):=\sup_f\sum_{u<v}w_{uv}d_{uv},\qquad
+\AR(\GG_q(w))=q^{\Gamma(w)}\quad(w\text{ integral}).
+\end{equation}
+The notation suppresses dependence on $\F,V$. The function $\Gamma$ is positively homogeneous and is 1-Lipschitz in the $\ell^1$ norm on edge tables, since every coefficient $d_{uv}$ lies in $[0,1]$.
+
+\begin{lemma}[Quadratic mass bound, from Input K]\label{lem:mass}
+For every spectral point $f$ on $r$ parties and every vector of nonnegative real masses $a=(a_u)_{u\in V}$,
+\begin{equation}\label{eq:mass}
+\sum_{u<v}a_ua_vd_{uv}\le \frac14\Big(\sum_{u\in V}a_u\Big)^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+First take nonnegative integer masses and let $N=\sum_u a_u$. The cases $N=0,1$ are trivial. Split the $N$ vertices of the binary complete graph into groups of sizes $a_u$, and group the corresponding parties. Every wire inside a group is now a nonzero vector belonging to a single factor and can be mapped to $1$ by a local functional. Between groups $u,v$ there are exactly $a_ua_v$ binary wires. Empty groups can be adjoined as scalar factors. The resulting tensor is $\GG_2((a_ua_v)_{u<v})$. Thus grouping, restriction, the spectral evaluation and Input K give
+\[
+2^{\sum_{u<v}a_ua_vd_{uv}}\le
+\AR(\GG_2((a_ua_v)_{u<v}))\le \AR(K_N)\le 2^{N^2/4}.
+\]
+Clear denominators for rational masses and extend to real masses by continuity. The proof makes no supposition on the metric structure of the spectral point.
+\end{proof}
+
+\begin{lemma}[Real logarithmic weights]\label{lem:real}
+For any nonnegative real edge table $w$ and integer $q\ge2$,
+\[
+\lim_{t\to\infty}\frac{\log_q\AR(\GG_q(\lfloor tw\rfloor))}{t}
+=\lim_{t\to\infty}\frac{\log_q\R(\GG_q(\lfloor tw\rfloor))}{t}=\Gamma(w).
+\]
+\end{lemma}
+\begin{proof}
+The first equality follows from \eqref{eq:gamma}, homogeneity and Lipschitz continuity; it also gives the lower bound on the second limit. For an arbitrary coordinatewise rational majorant $v\ge w$, take an integer $D\ge1$ with $Dv$ integral. The tensor $\GG_q(\lfloor tw\rfloor)$ is a restriction of $\GG_q(Dv)^{\bb\lceil t/D\rceil}$, by coordinate projection on each bond. Taking the limsup after dividing logarithms by $t$ gives at most $D^{-1}\log_q\AR(\GG_q(Dv))=\Gamma(v)$. Let $v\downarrow w$ coordinatewise and use Lipschitz continuity.
+\end{proof}
+
+\section{Exact rank law for complete multipartite support}
+\begin{theorem}[Mass law]\label{thm:masslaw}
+Assume Inputs R and K. Let $P_1,\ldots,P_k$ be a partition of $V$ into $k\ge2$ nonempty parts, and give every vertex $u$ a positive real mass $a_u$. Put
+\[
+w_{uv}=\begin{cases}a_ua_v & u,v\text{ in different parts},\\0&\text{otherwise},\end{cases}\qquad
+m_j=\sum_{u\in P_j}a_u,\quad M=\sum_j m_j,\quad b=\max_jm_j.
+\]
+Then over every field, writing $x_+=\max(x,0)$,
+\begin{equation}\label{eq:main}
+\boxed{\quad \Gamma(w)=\frac{M^2}{4}-(b-M/2)_+^2
+=\begin{cases}M^2/4 & b\le M/2,\\ b(M-b)& b\ge M/2.\end{cases}\quad}
+\end{equation}
+If the edge weights are integral this gives the exact asymptotic rank at every integer $q\ge2$ by \eqref{eq:gamma}. For real weights both limits in Lemma~\ref{lem:real} are given by \eqref{eq:main}. Furthermore an optimal lower-bound certificate uses grouping into at most three parties, followed only by local removal of internal wires.
+\end{theorem}
+\begin{proof}
+\emph{Upper bound, balanced case.} Nonnegativity of $d_{uv}$ allows the zeroed intra-part terms to be restored in the sum. Equation \eqref{eq:mass} then yields $\sum w_{uv}d_{uv}\le M^2/4$ for every spectral point.
+
+\emph{Upper bound, dominant part.} Let $P$ have mass $b\ge M/2$ and put $s=M-b\le b$. Replace masses in $P$ by $(s/b)a_u$, leaving all others unchanged. The new total mass is $2s$ and the balanced-case upper bound is $s^2$. The original score exceeds the scaled score by
+\[
+(1-s/b)\sum_{u\in P,\ v\notin P}a_ua_vd_{uv}\le(b-s)s,
+\]
+since $d_{uv}\le1$. Hence the original score is at most $s^2+(b-s)s=bs$.
+
+\emph{Lower bound, dominant part.} A flattening across $P\mid V\setminus P$ has rank $q^{bs}$ when weights are integral. For real weights take the limit in Lemma~\ref{lem:real}, since the logarithmic flattening rank is the sum of the crossing weights up to rounding. This equals the upper bound.
+
+\emph{Lower bound, balanced case.} We first prove a bin lemma. Positive masses $m_j\le M/2$ can be grouped into two or three nonempty bins each of mass at most $M/2$. Start with each part in its own bin and repeatedly merge any two bins with combined mass at most $M/2$. If at termination four or more bins remain, every pair of them has mass strictly larger than $M/2$. Two disjoint pairs would then have total mass exceeding $M$, a contradiction. A single bin is impossible. In the two-bin case the bins each have mass $M/2$, yielding a flattening of exponent $M^2/4$.
+
+In the three-bin case, denote their masses by $x,y,z$. They are positive and satisfy the triangle inequalities, since each is at most $M/2$. For integer edge weights, group each bin into one party and remove all internal wires by local linear functionals. The surviving three bundles have logarithmic dimensions $xy,yz,zx$: every pair of vertices in distinct bins belongs to distinct original parts. Their tensor is the matrix multiplication tensor with bond dimensions $q^{xy},q^{yz},q^{zx}$, up to factor permutations. Because $x,y,z$ satisfy the triangle inequalities, so do the reciprocals of $xy,yz,zx$ (multiply by $xyz$). Input R gives the grouped exponent
+\begin{equation}\label{eq:calc}
+\Omega(xy,yz,zx)=\frac{(xyz(x+y+z))^2}{4x^2y^2z^2}=\frac{M^2}{4}.
+\end{equation}
+Grouping and local restriction cannot increase asymptotic rank. This proves the desired lower bound for integer masses. For rational masses multiply by a common denominator, using homogeneity of $\Gamma$ and the quadratic scaling of \eqref{eq:main}; for real masses use continuity of both sides, or use the same fixed bin grouping and Lemma~\ref{lem:real}. The grouping certificate remains valid for real weights: rounding the original bond exponents changes the three bundle exponents by bounded errors, and Input R is continuous and homogeneous. If a reciprocal triangle lies on the boundary, its value is also the sum of the two largest bond exponents. The formula therefore holds in all cases.
+\end{proof}
+
+\paragraph{A certificate algorithm.} Compute $M,b$. In the dominant case the largest part is a cut certificate. Otherwise sort or repeatedly merge bins as in the proof, keeping lists of their original parts. At most $k-2$ merges and at most $O(k^3)$ elementary comparisons suffice with a naive scan; keeping a min-heap of bin masses improves this to $O(k\log k)$ arithmetic comparisons (merge the two smallest if feasible). The value itself needs only $O(k)$ additions and comparisons after computing the masses. Rational inputs admit exact certificates using rational arithmetic. A certificate for the exponent is not a finite rank decomposition of the original tensor; the latter is not claimed.
+
+\section{The flattening gap and the partition barrier}
+\begin{theorem}[All cuts versus tensor rank]\label{thm:cut}
+Under the notation of Theorem~\ref{thm:masslaw}, set
+\[
+\delta=\min_{I\subseteq\{1,\ldots,k\}}\left|\sum_{j\in I}m_j-M/2\right|.
+\]
+The maximum logarithmic flattening rank (or its real-weight rate) is
+\begin{equation}\label{eq:cut}
+\boxed{\quad C(w)=M^2/4-\delta^2.\quad}
+\end{equation}
+Thus for a balanced instance ($b\le M/2$), $\Gamma(w)-C(w)=\delta^2$. For a dominant instance ($b\ge M/2$), $\Gamma(w)=C(w)$. In all cases
+\begin{equation}\label{eq:gap}
+1\le\frac{\Gamma(w)}{C(w)}\le\frac98.
+\end{equation}
+Equality on the right holds if and only if the part masses consist of three equal positive numbers. The ratio concerns exponents, not ordinary rank itself.
+\end{theorem}
+\begin{proof}
+Each crossing wire contributes its full matrix rank to a flattening and each same-side wire contributes rank one. Therefore the logarithmic flattening rate is the cut weight. For an arbitrary cut let $x_j$ be the mass of part $P_j$ on its left side and $X=\sum_jx_j$. The cut weight is
+\[
+X(M-X)-\sum_jx_j(m_j-x_j).
+\]
+As a function of each $x_j$ separately this expression is affine: the quadratic terms cancel. Holding the other coordinates fixed, choose the better endpoint $0$ or $m_j$. This corresponds to an actual cut, and iterating proves the maximum can be attained with every part unsplit. Maximizing $X(M-X)=M^2/4-(X-M/2)^2$ proves \eqref{eq:cut}. If $b\ge M/2$ then any subset of parts either omits the largest part and has mass at most $M-b$, or includes it and has mass at least $b$. Thus $\delta=b-M/2$ and \eqref{eq:main} agrees with \eqref{eq:cut}.
+
+If $b\le M/2$, the two-or-three-bin certificate in Theorem~\ref{thm:masslaw} has a bin of mass in $[M/3,M/2]$. Its cut has weight at least $2M^2/9$, proving \eqref{eq:gap}. Three equal parts give this value exactly. Conversely, equality requires $b\le M/2$ and no subset sum strictly between $M/3$ and $2M/3$. Any mass above $M/3$ would violate this. If a mass equals $M/3$ and another is smaller, their sum is a forbidden subset mass. If all masses are strictly below $M/3$, add parts until the sum first reaches or exceeds $M/3$. That sum lies in $[M/3,2M/3)$; if it equals $M/3$, add one further part, which exists because the total is $M$. In either case one obtains a forbidden subset. Thus all parts equal $M/3$.
+\end{proof}
+
+\begin{corollary}[Large unweighted examples]
+For the unweighted complete multipartite graph $K_{s_1,\ldots,s_k}$ take $a_u=1$ and $m_j=s_j$. In particular,
+\[
+\AR(\GG_q(K_{s,s,s}))=q^{9s^2/4},\qquad
+\max_{\text{cuts}}\R(\text{flattening})=q^{2s^2}.
+\]
+The multiplicative gap is $q^{s^2/4}$ for $3s$ parties, for every field and integer $q\ge2$. More generally, for $k\ge2$ equal parts of size $s$ the exponents are $k^2s^2/4$ and $\lfloor k^2/4\rfloor s^2$; the two differ for every odd $k$.
+\end{corollary}
+\noindent Some exact values (the base of the logarithm is $q$):
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Part masses & $\Gamma$ & $C$ & $\Gamma-C$\\
+\midrule
+$(1,1,1)$ & $9/4$ & $2$ & $1/4$\\
+$(4,4,4)$ & $36$ & $32$ & $4$\\
+$(2,2,2,2,2)$ & $25$ & $24$ & $1$\\
+$(2,3,4)$ & $81/4$ & $20$ & $1/4$\\
+$(1,2,3,4)$ & $25$ & $25$ & $0$\\
+$(1,2,8)$ & $24$ & $24$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{corollary}[Succinct cut-tightness is weakly NP-complete]\label{cor:np}
+Assume Inputs R and K. Given a list of positive integer part masses written in binary, deciding whether the maximum flattening exponent equals the asymptotic rank exponent is weakly NP-complete, even under the promise $b<M/2$. In contrast, computing the rank exponent itself is polynomial in the binary input length.
+\end{corollary}
+\begin{proof}
+On the balanced promise, Theorem~\ref{thm:cut} says equality holds exactly when some subset of the masses sums to $M/2$. This is the PARTITION problem. To reduce unrestricted PARTITION to the promised version, handle $b=M/2$ (yes) and $b>M/2$ (no) directly, mapping them to the fixed promised yes-instance $(1,1,1,1)$ or no-instance $(1,1,1)$, respectively. Otherwise keep the input. Odd total mass causes no difficulty. NP membership follows by guessing a subset in the balanced case; dominant cases are immediately yes for the cut-tightness question. Subset-sum dynamic programming in $O(kM)$ time gives a pseudopolynomial algorithm, hence the stated weak NP-completeness. The closed formula for $\Gamma$ uses only additions, comparisons, and a bounded number of integer multiplications or division by $4$, so its rational value is computable in polynomial bit time. The hardness concerns succinct binary masses, not a graph written out vertex by vertex with unit weights.
+\end{proof}
+
+\section{Uniform linear amortization for switched tensor batches}
+The catalogued three-party exact sum formula and the logarithmic heterogeneous-batch results \cite{Sum,Batch} suggest a question in growing order: can essentially the entire sum of the individual asymptotic ranks be saved, even when every branch has the same positive edge support? We show that the answer is yes. This section requires only Input K and the standard spectrum theorem; Input R is not needed for the individual ranks because these examples have a balanced dominant-part cut.
+
+Fix $r\ge3$, $n=r-1$, an integer $q\ge2$, and $V=\{1,\ldots,r\}$. For each center $i\in V$ define the mass-star graph tensor
+\begin{equation}\label{eq:star}
+X_i=\Big(\mathop{\bb}_{j\ne i}E_{ij}(q^n)\Big)\bb
+\Big(\mathop{\bb}_{\substack{j<k\\j,k\ne i}}E_{jk}(q)\Big),
+\qquad Z=\bigoplus_{i=1}^{r}X_i.
+\end{equation}
+Every branch has complete support. Its local dimension at the center is $q^{n^2}$, and at each other party it is $q^{2n-1}$. The masses are $n$ at $i$ and $1$ elsewhere. The quadratic mass bound with these masses gives exponent at most $n^2$; the center cut gives exponent $n^2$. Hence
+\begin{equation}\label{eq:individual}
+\AR(X_i)=q^{n^2}\qquad(1\le i\le r).
+\end{equation}
+
+\begin{lemma}[Spectral rigidity for many competing centers]\label{lem:rigid}
+Let $f$ be any spectral point on these $r$ parties. Define
+\[
+\alpha_i=\frac1n\sum_{j\ne i}d_{ij},\qquad
+\beta_i=\frac1{n^2}\sum_{\substack{j<k\\j,k\ne i}}d_{jk},\qquad
+\eta_i=1-\alpha_i-\beta_i.
+\]
+All $\eta_i\ge0$. If $\eta_i<1/4$, then
+\begin{equation}\label{eq:local}
+1-\alpha_i\le\sqrt{\eta_i},\qquad \beta_i\le\sqrt{\eta_i}.
+\end{equation}
+For the nondecreasing rearrangement $\eta_{(1)}\le\cdots\le\eta_{(r)}$ one has
+\begin{equation}\label{eq:order}
+\boxed{\qquad \eta_{(k)}\ge\frac{(k-1)^2}{36n^2}\quad(1\le k\le r).\qquad}
+\end{equation}
+In particular $\eta_i=0$ forces the exact star cut price: $d_{ij}=1$ for $j\ne i$ and $d_{jk}=0$ for $j,k\ne i$. Two different centers cannot both have zero deficit.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:mass} with mass $t\ge0$ at $i$ and $1/n$ at every other party. It yields the one-variable inequality
+\begin{equation}\label{eq:onevar}
+t\alpha_i+\beta_i\le(1+t)^2/4\quad\text{for every }t\ge0.
+\end{equation}
+Taking $t=1$ gives $\eta_i\ge0$. If $\alpha_i\le1/2$, taking $t=0$ gives $\beta_i\le1/4$ and hence $\eta_i\ge1/4$. Otherwise the minimizing value $t=2\alpha_i-1$ is nonnegative, and \eqref{eq:onevar} yields $\beta_i\le\alpha_i(1-\alpha_i)$. Substitution gives $\eta_i\ge(1-\alpha_i)^2$, and $\beta_i\le1-\alpha_i$ since $\alpha_i\le1$. This proves \eqref{eq:local}. The zero-deficit conclusion follows because each edge price lies in $[0,1]$ and the sums defining $\alpha_i,\beta_i$ have nonnegative terms.
+
+For \eqref{eq:order}, fix $k$ and put $e=\eta_{(k)}$. If $e\ge1/4$, the inequality is immediate since $k-1\le n$. Otherwise let $I$ consist of $k$ centers with deficit at most $e$, and choose $i\in I$. Put $s=\sqrt e$. For each $j\in I\setminus\{i\}$,
+\[
+\sum_{\ell\notin\{i,j\}}d_{j\ell}=n\alpha_j-d_{ij}\ge n(1-s)-1.
+\]
+Summing over such $j$ counts any unordered edge in $V\setminus\{i\}$ at most twice. Thus, using \eqref{eq:local} at $i$,
+\[
+2n^2s\ge2n^2\beta_i\ge(k-1)(n(1-s)-1).
+\]
+Rearranging and using $n\ge2$, $k-1\le n$, gives
+\[
+s\ge\frac{(k-1)(n-1)}{n(2n+k-1)}\ge\frac{k-1}{6n}.
+\]
+Squaring proves the claim. Notice that no bound on $r$ is needed and no particular spectral point was selected.
+\end{proof}
+
+\begin{theorem}[Linear amortization at arbitrary fixed alphabet]\label{thm:batch}
+For the tensors \eqref{eq:star}, assume Input K. Over every field and uniformly over $r\ge3$, $q\ge2$,
+\begin{align}
+q^{n^2}+nq^{2n-1}\ &\le\AR(Z)\le q^{n^2}\sum_{h=0}^nq^{-h^2/36}\label{eq:batch}\\
+&\le q^{n^2}\left(1+3\sqrt{\frac{\pi}{\ln q}}\right).\notag
+\end{align}
+Consequently the amortization ratio $\mathcal A_{r,q}=\sum_i\AR(X_i)/\AR(Z)$ satisfies
+\begin{equation}\label{eq:amort}
+\boxed{\quad\frac{r}{1+3\sqrt{\pi/\ln q}}\le\mathcal A_{r,q}\le r.\quad}
+\end{equation}
+For all $r$ it is $\Theta(r)$ at the binary alphabet $q=2$, and as $q\to\infty$,
+\[
+\frac{\mathcal A_{r,q}}{r}=1-O(q^{-1/36})
+\]
+uniformly in $r$. No direct sum of $r$ tensors can give a factor larger than $r$.
+\end{theorem}
+\begin{proof}
+By additivity and the wire evaluation formula, any spectral point satisfies
+\[
+f(Z)=\sum_{i=1}^r f(X_i)=q^{n^2}\sum_{i=1}^r q^{-n^2\eta_i}.
+\]
+Apply \eqref{eq:order} to its sorted deficits and maximize over all spectral points. This proves the upper bound in \eqref{eq:batch}. By comparison with the Gaussian integral,
+\[
+\sum_{h=0}^{n}q^{-h^2/36}\le 1+\int_0^\infty e^{-(\ln q)x^2/36}\,dx=1+3\sqrt{\pi/\ln q}.
+\]
+For the lower bound, flatten across the cut isolating one vertex $i$. The direct sum becomes a block diagonal matrix; the $i$th block has rank $q^{n^2}$ and each other block has rank $q^{2n-1}$. Flattening rank is multiplicative in powers, so it lower-bounds asymptotic rank by their sum.
+
+Equation \eqref{eq:individual} supplies the numerator in \eqref{eq:amort}. Also $q^{-h^2/36}\le q^{-h/36}$ for $h\ge1$, so the upper bound on $\AR(Z)/q^{n^2}$ is at most $(1-q^{-1/36})^{-1}$; the lower bound is at least one. This proves the uniform asymptotic claim. Finally any direct sum restricts to any summand, so $\AR(\bigoplus_iT_i)\ge\max_i\AR(T_i)$ and $\sum_i\AR(T_i)/\AR(\bigoplus_iT_i)\le r$ for nonzero summands. Our construction therefore achieves the sharp order in batch size and approaches the information-theoretic maximum factor.
+\end{proof}
+
+\begin{remark}[What this does and does not establish]
+The amortization is for tensor rank under repeated partywise powers of the fixed direct sum, not for a single finite evaluation or for arbitrary arithmetic circuits. The constants in \eqref{eq:batch} have not been optimized. The number of parties can grow when comparing the resulting asymptotic ranks, but the defining tensor-power limit is taken with $r,q$ fixed. Uniformity means the displayed inequalities hold for every such pair without any hidden dependence on them. This avoids an exchange of asymptotic limits.
+\end{remark}
+
+\section{Novelty screen and limitations}
+The recent complete-graph theorem in \cite{Zhou} gives the global mass constraint used here. The recent three-block paper \cite{Wang} develops the grouped rectangular lower bound, including exactness for certain supports and all unit-weight complete graphs. Our exact product-mass multipartite formula is a further deduction by combining the global constraint with an optimal, elementary bin-merging certificate. It specializes to the known complete-graph formula; it is not presented as a rediscovery of that formula. Its cut-gap and complexity consequences concern this structured family. The direct-sum theorem adds a separate quantitative statement: using only the common mass constraint, the ordered spectral deficits of competing centers must grow quadratically. It differs from the catalogued three-party logarithmic-amortization statements both in the growing number of parties and in the same-support construction with near-maximal amortization.
+
+The literature and repository screen was selective, not a proof of priority. In particular, the multipartite law may be implicit in broader recently developed spectral-geometric methods. We do not claim that it resolves a previously named open problem, or that the constant in the batch bound is optimal. The strongest novelty candidate here is the many-center rigidity estimate and its uniform linear-amortization consequence. The paper is conditional on Inputs R and K, and no Lean proof is supplied. The accompanying exact-rational and finite combinatorial tests check the displayed formulas and proof certificates; they are supplementary to, not replacements for, the mathematical proofs.
+
+\begin{thebibliography}{9}
+\bibitem{Strassen} V. Strassen, \emph{The asymptotic spectrum of tensors}, J. Reine Angew. Math. 384 (1988), 102--152.
+\bibitem{WZ} A. Wigderson and J. Zuiddam, \emph{Asymptotic spectra: Theory, applications, and extensions}, Bull. Amer. Math. Soc. 63 (2026), 199--331. \url{https://doi.org/10.1090/bull/1880}.
+\bibitem{Sum} ProveIt theorem collection, \emph{The exact asymptotic sum formula for matrix multiplication}, Input R, Theorems A--C, and Appendix on the exponent bridge, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Repository source}.
+\bibitem{Comparator} OpenAI, \emph{Exact square and rectangular matrix multiplication exponents over every field}, comparator statement \texttt{rectangular\_exponent}, commit \texttt{3344da5}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean\#L121-L131}{Comparator lines 121--131}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{ProveIt web family 379 Lean index}.
+\bibitem{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, 24 Nov. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md}{web catalog 379.1}; inspiration for simultaneous spectral-price methods.
+\bibitem{Batch} ProveIt theorem collection, \emph{Sharp logarithmic amortization for heterogeneous matrix multiplication batches}, 2 Dec. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/heterogeneous_matrix_batches}{package}; see also \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_complexity_2026-12-02_2}{Sharp amortization constants and certified polynomial-time stochastic games}.
+\bibitem{Zhou} H. Zhou, \emph{Asymptotic Spectral Geometry and the Complexity of Tensors}, arXiv:2611.38525, 28 Nov. 2026. \url{https://arxiv.org/abs/2611.38525}. Input K is the upper half of the complete-graph result stated in the abstract.
+\bibitem{Wang} Z. Wang, Y. Cao, H. Li and X.-S. Gao, \emph{Three-Block Bounds for the Asymptotic Rank of Weighted Graph Tensors}, arXiv:2611.37796, 27 Nov. 2026. \url{https://arxiv.org/abs/2611.37796}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,421 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.93in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor,enumitem}
+\usepackage{hyperref,fancyhdr}
+\definecolor{navy}{HTML}{17344B}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Rigidity and vanishing-gap hardness for graph tensor rank},pdfauthor={AI-assisted research note}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\textsc{Graph tensors: rigidity and complexity}}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rank}{\operatorname{R}}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\GT}{\operatorname{GT}}
+\newcommand{\MC}{\operatorname{MaxCut}}
+\newcommand{\MCt}{\operatorname{Max3Cut}}
+\newcommand{\PZ}{B_{\mathrm{PZ}}}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\calC}{\mathcal C}
+\allowdisplaybreaks[2]
+\title{\vspace{-1.2em}\bfseries\color{navy} Rigidity and vanishing-gap hardness\\for asymptotic graph tensor rank\\[0.5em]\large\normalfont Fractional odd-cycle packings, exact planar-derived families,\\and the geometry of near-saturation}
+\author{AI-assisted mathematical research note}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the recently catalogued all-field rectangular matrix multiplication formula and spectral CAT(0) geometry, together with the complete-graph tensor and odd Ptolemy polygon bounds, we prove a converse to the common-diameter odd-cycle packing bound of Wang--Cao--Li--Gao. Let a weighted graph of total weight $W$ admit a fractional odd-cycle packing of mass $b>0$ whose positive cycles have length strictly less than $2W/b-3$. Its exponent is at most $W-b+b^2/[4(W-2b)]$. We prove that equality holds if and only if its positive support has a proper three-coloring with interclass edge weights $(W-2b,b,b)$. In fact every maximizing Ptolemy--Zhou table is exactly the same three-point metric up to this coloring. This determines the full first-order sensitivity at saturation. As an application, odd subdivisions of any planar graph with sufficient bipartite padding have an explicit exact rank exponent determined solely by a minimum dual $T$-join; these families have unbounded treewidth and unbounded odd-cycle transversal number. Conversely, triangle expansions with bipartite padding yield an NP-hard estimation problem even when the rank exponent exceeds a known maximum-cut bound by $o(1)$. A quantitative rounding theorem proves a gap on the scale of that vanishing excess. The mathematical reductions are proved here; the imported recent results are assumptions as stipulated, not independently certified.
+\end{abstract}
+
+\section{Results and scope}
+Let $G=(V,E)$ be a finite loopless graph with nonnegative logarithmic edge weights $w_e$. Parallel edges may be combined by adding weights. Remove zero-weight edges and isolated vertices when discussing its positive support. Write $W=\sum_e w_e$. The tensor $\GT_q(G)$ assigns a $q$-valued shared label to each edge, and its factor at a vertex contains the labels on the incident edges. More generally, the edge alphabet at scale $t$ has size $2^{\lfloor t w_e\rfloor}$. We study the exponent
+\[
+ \Gamma_{\F}(G,w)=\lim_{t\to\infty}\frac{1}{t}\log_2\rank_{\F}\left(\GT_{(2^{\lfloor tw_e\rfloor})_e}(G)\right).
+\]
+For integer weights this is the base-two logarithm of the asymptotic rank of the corresponding fixed graph tensor. All results below hold over every fixed field $\F$, with the inputs in Section~\ref{sec:inputs}. They concern separated tensor rank, not the size of unrestricted arithmetic circuits evaluating the same contraction.
+
+A fractional odd-cycle packing assigns weights $\lambda_j>0$ to simple odd cycles $C_j$ with $\sum_{j:e\in C_j}\lambda_j\le w_e$. Let $b=\sum_j\lambda_j$, $m_j=|C_j|$, and put
+\begin{equation}\label{eq:parameters}
+ H=W/b,\qquad u=H-2,\qquad B(W,b)=W-b+\frac{b^2}{4(W-2b)}.
+\end{equation}
+We say a partition into three classes $A,B,C$ is \emph{balanced for the packing} if every positive-weight edge crosses classes, and the weights between $A,B$, between $A,C$, and between $B,C$ are $W-2b,b,b$, respectively. The word ``balanced'' refers to the two smaller edge totals, not to the class sizes.
+
+\begin{theorem}[Global rigidity and exact saturation]\label{thm:rigidity}
+Suppose $b>0$ and each $m_j<2H-3$. Then $u>1$ and
+\begin{equation}\label{eq:bound}
+ \MC(G,w)\le\Gamma_{\F}(G,w)\le\PZ(G,w)\le B(W,b).
+\end{equation}
+The following are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item $\Gamma_{\F}(G,w)=B(W,b)$ for some field (hence every field).
+\item $\PZ(G,w)=B(W,b)$.
+\item The positive support admits a balanced partition.
+\end{enumerate}
+In the equality case, every maximizing Ptolemy--Zhou pseudometric, restricted to the positive support, has exactly three zero-distance classes $A,B,C$, with distances
+\begin{equation}\label{eq:pq}
+ p=d(A,B)=1-\frac{1}{4u^2},\qquad
+ q=d(A,C)=d(B,C)=\frac12+\frac{1}{4u}.
+\end{equation}
+Its partition is balanced. Conversely, every balanced partition gives such a table and a spectral witness attaining the bound.
+\end{theorem}
+
+\begin{corollary}[The full first-order variation]\label{cor:derivative}
+At any saturation point as in Theorem~\ref{thm:rigidity}, let $\calC$ denote the balanced partitions and let $h\in\R^E$ be an arbitrary perturbation of the strictly positive weights on the fixed support. Then
+\begin{equation}\label{eq:deriv}
+ \partial_+\Gamma_{\F}(w;h)=p\sum_e h_e+(q-p)\min_{c\in\calC}\sum_{e\in E(A,C)\cup E(B,C)}h_e.
+\end{equation}
+The same holds for $\PZ$. The left derivative replaces the minimum by a maximum. In particular differentiability on this weight space is equivalent to all balanced partitions having the same set of short edges.
+\end{corollary}
+
+Theorem~\ref{thm:rigidity} strengthens the known sufficient criterion for equality in the common-diameter bound \cite[Theorem 23]{wang}. It does not require cycles to be edge-disjoint or their intersection graph to be connected. Its equality classification is the mechanism for the following two applications.
+
+\begin{theorem}[Exact rank on padded odd subdivisions]\label{thm:subdivision}
+Let $G_0$ have positive edge weights, total $W_0$, and cut deficit $b=W_0-\MC(G_0,w)$. Suppose a fractional odd-cycle packing attains $b$. Replace each edge by a path of the same odd length $L\ge3$ with its original weight on every new edge, and add a bipartite graph of total weight $P$ either disjointly or as an attachment at a single original vertex. Let $G'$ be the result and $W=LW_0+P$. If $b>0$ and $2W/b>Ln+3$, where $n=|V(G_0)|$, then
+\begin{equation}\label{eq:planar}
+ \boxed{\Gamma_{\F}(G')=\MC(G')+\frac{b^2}{4(W-2b)}=W-b+\frac{b^2}{4(W-2b)}.}
+\end{equation}
+If $b=0$, the exponent equals $W$ without the size condition. Every planar $G_0$ satisfies the packing hypothesis, by planar duality and the $T$-join theorem.
+\end{theorem}
+
+For the complementary hardness result, let $G_0$ be an arbitrary simple graph with $m>0$ edges. Expand each edge into a triangle by adjoining one private vertex, retaining the original edge. Add a disjoint path with $P$ unit edges (or one disjoint edge of logarithmic weight $P$). Denote the resulting graph by $H_P(G_0)$ and let $C_3=\MCt(G_0)$ be the maximum number of edges crossed by three colors. Set $u=1+P/m$ and $M=2m+P$.
+
+\begin{theorem}[A uniform quantitative gap]\label{thm:gap}
+If $u\ge100$, then $\MC(H_P)=M$ and, over every field,
+\begin{equation}\label{eq:gap}
+ \frac{m-C_3}{10^6u}\ \le\ M+\frac{m}{4u}-\Gamma_{\F}(H_P)\ \le\ \frac{m}{4u}.
+\end{equation}
+The same inequalities hold with $\PZ$ in place of $\Gamma_{\F}$. The upper endpoint $\Gamma_{\F}(H_P)=M+m/(4u)$ is attained precisely when $G_0$ is three-colorable.
+\end{theorem}
+
+Thus, taking $u=100+m^2$ yields a polynomial-size binary-bond family with rank-exponent excess $O(1/m)$ above the explicitly known maximum cut. Estimating this excess to relative-to-envelope constant accuracy remains NP-hard on general graphs; on planar graphs of maximum degree eight, inverse-polynomial absolute approximation is already NP-hard. Precise promise gaps are in Section~\ref{sec:hardness}. Unlike a coarse approximation to the whole exponent, these distinguish the first correction to the maximum-cut law.
+
+\section{Imported theorems and spectral formulation}\label{sec:inputs}
+We explicitly accept the following recent inputs, following the user's premise and the cited ProveIt research packages. The statement of each input, rather than its independent proof, is used.
+\begin{enumerate}[label=\textbf{I\arabic*.},leftmargin=2.5em]
+\item \textbf{Rectangular exponent.} For $x\ge y\ge z\ge0$, the three-party matrix multiplication exponent with index logarithms $x,y,z$ is
+\begin{equation}\label{eq:omega}
+ \Omega(x,y,z)=x+y+\frac{[((x+y)z-xy)_+]^2}{4xyz},
+\end{equation}
+with the correction interpreted as zero if $z=0$. Extend by symmetry. This is the all-field result catalogued in ProveIt web family 379, including its Lean statement \cite{openai-mm,provesum}.
+\item \textbf{Spectral Ptolemy inequality.} The wire distances obtained from a normalized spectral point embed into a CAT(0) spectral space, so they obey Ptolemy's inequality \cite{openai-geometry}. This is the curvature theorem in the November 24 preprint catalogued as family 379.1.
+\item \textbf{Mass bound.} Over every field, the binary complete-graph tensor on $N$ sites satisfies
+\[\log_2\arank(\GT_2(K_N))\le N^2/4.\]
+See \cite{zhou}. This external recent theorem is also an explicit premise of ProveIt's graph-tensor rank hardness package \cite{prove-hard}.
+\item \textbf{Odd polygon bound.} If $x_0,\ldots,x_{2k}$ is an odd polygon of perimeter $Y$ in a Ptolemy pseudometric of diameter at most $D$, then its sum of unordered pair distances $S$ satisfies
+\begin{equation}\label{eq:chord}
+ S\ge kY-k(k-1)D.
+\end{equation}
+This is Theorem 11 of Wang--Cao--Li--Gao \cite{wang}, an additional recent external input, whose proof is purely geometric. Their Lemma 10 and Theorem 23 give the starting argument that we strengthen. We reproduce the relevant exterior-row construction and packing inequality because their slack is essential to the new proof.
+\end{enumerate}
+The classical inputs are Strassen's asymptotic spectrum theorem \cite{strassen}, the Edmonds--Johnson $T$-join theorem \cite{edmonds}, and the coloring hardness results \cite{gjs,aotw}. In particular, our planar and hardness statements are conditional on I1--I4 where used. There is no new Lean formalization or assertion of independent verification of those premises.
+
+\subsection{Wire metrics, mass and three-block lower bounds}
+For integer edge alphabets $Q_e$, the graph tensor in the product of the vertex spaces is
+\[
+ \GT_{(Q_e)}(G)=\sum_{\ell\in\prod_{e\in E}[Q_e]}\bigotimes_{v\in V}e_{(\ell_e:e\ni v)}.
+\]
+A normalized asymptotic spectral point $\phi$ is a monotone semiring homomorphism for local linear restriction, direct sum and legwise tensor product, taking the order-$|V|$ diagonal tensor of size $r$ to $r$. For a binary identity wire $E_{ij}$ between sites $i,j$, with trivial factors elsewhere, write $d_\phi(i,j)=\log_2\phi(E_{ij})$, and $d_\phi(i,i)=0$. Routing through a third site gives the triangle inequality, and I2 gives the four-point inequality
+\begin{equation}\label{eq:ptolemy}
+ d(i,j)d(k,l)\le d(i,k)d(j,l)+d(i,l)d(j,k).
+\end{equation}
+The product factorization of graph tensors and the spectral theorem yield
+\begin{equation}\label{eq:spectral}
+ \Gamma_{\F}(G,w)=\max_\phi\sum_e w_e d_\phi(e).
+\end{equation}
+For integer weights this is immediate from the spectral theorem and submultiplicativity of rank. For rational weights use integer multiples and bound the intervening rounded dimensions by their neighbors; the two resulting exponents converge to the rescaled integer-weight exponent. For arbitrary real weights sandwich each weight between rational approximations and use $0\le d_\phi(i,j)\le1$ (a binary wire is a restriction of the binary diagonal). The right side is Lipschitz in the $\ell_1$ weight norm, so the rounded-dimension limit exists and gives \eqref{eq:spectral}. The spectrum is compact in the pointwise topology: its defining equalities and inequalities are closed and its value on each tensor is between zero and that tensor's rank. Consequently the maximum and compact set of projected distance tables exist. Equivalently one can take the closure of projected tables for the support-function arguments.
+
+For every spectral table and every nonnegative vector $a=(a_v)_{v\in V}$ we have
+\begin{equation}\label{eq:mass}
+ \sum_{i<j} a_i a_j d(i,j)\le\frac14\left(\sum_i a_i\right)^2.
+\end{equation}
+For integral $a$, group the sites of a binary clique on $N=\sum_i a_i$ vertices into fibers of sizes $a_i$. Fix wires within each fiber and merge its factors. Local rank cannot increase under these operations, and the resulting tensor has $a_i a_j$ binary wires between the merged sites $i,j$. I3 bounds its exponent by $N^2/4$, which via \eqref{eq:spectral} gives \eqref{eq:mass}. Empty fibers carry trivial factors. Rational scaling and continuity prove the general inequality. In particular two unit masses imply $d(i,j)\le1$.
+
+Let $\calD_V$ be the compact set of pseudometrics on $V$ satisfying \eqref{eq:ptolemy} and \eqref{eq:mass}, and define $\PZ(G,w)=\max_{d\in\calD_V}\sum_e w_e d(e)$. This is an outer relaxation; we do not assert that every feasible table is spectral. For a bipartition, merging factors gives a matrix whose rank is $2^{\sum_e w_e}$ with the sum restricted to cut edges (at integer weights). Therefore $\Gamma\ge\MC$. More generally, merging into three blocks with crossing weights $x,y,z$ and fixing internal wires gives the three-party rectangular tensor, with exponent $\Omega(x,y,z)$ by I1. Thus
+\begin{equation}\label{eq:group}
+ \Gamma_{\F}(G,w)\ge\max_{\text{three-block partitions}}\Omega(x,y,z).
+\end{equation}
+Grouping also pulls a three-party spectral point back to the original sites: merging commutes with local linear maps, direct sums and legwise products up to canonical identifications. A pulled-back wire metric is zero inside each group and takes its three original distances between groups. These facts are valid for trivial factors as well.
+
+\subsection{A stationarity observation}\label{sec:stationarity}
+For a fixed $d\in\calD_V$, define the nonnegative quadratic slack
+\begin{equation}\label{eq:slack}
+ f_d(a)=\frac14\left(\sum_i a_i\right)^2-\sum_{i<j} a_i a_j d(i,j),\qquad M_a=\sum_i a_i.
+\end{equation}
+Let $r_a(x)=\sum_i a_i d(x,i)$. Perturbing only the mass at $x$ by $s$ gives the exact identity
+\begin{equation}\label{eq:perturb}
+ f_d(a+s e_x)= f_d(a)+s\left(M_a/2-r_a(x)\right)+s^2/4.
+\end{equation}
+If $f_d(a)=0$, then $r_a(x)=M_a/2$ for every $x$ of positive mass, and $r_a(x)\le M_a/2$ elsewhere. If $f_d(a)=s_0\ge0$ and $a_x\ge2\sqrt{s_0}$ with $a_x>0$, then
+\begin{equation}\label{eq:approxstationary}
+ |r_a(x)-M_a/2|\le\sqrt{s_0}.
+\end{equation}
+Indeed evaluate \eqref{eq:perturb} at both signs of $2\sqrt{s_0}$; for $s_0=0$ take the one-sided or two-sided limit as appropriate. No definiteness of the full distance matrix is needed.
+
+\section{An exterior-row slack lemma}\label{sec:row}
+We need a strengthened use of the exterior-diameter argument of \cite[Lemma 10]{wang}. Let $P,Q$ be a diametral pair for $d$ of diameter $D>0$ and let $x_0,\ldots,x_{m-1}$ be the vertices of an odd polygon. Define
+\[
+ a_i=d(P,x_i)/D,\quad b_i=d(Q,x_i)/D,\quad h_i=a_i+b_i-1,\quad h_*=\sum_i h_i.
+\]
+All $a_i,b_i$ lie in $[0,1]$ and $h_i\ge0$. Write $Y=\sum_i d(x_i,x_{i+1})$, $r_P=\sum_i d(P,x_i)$, $r_Q=\sum_i d(Q,x_i)$ (indices cyclic).
+
+\begin{lemma}[Exterior row and its probabilistic slack]\label{lem:row}
+Always $r_P+r_Q\ge Y+D$. If $h_*<1$, there is a random labeling of the cycle vertices by $A,B,O$ with pairwise independent labels and respective marginals $1-a_i,1-b_i,h_i$. At most two vertices have label $O$. Let $N$ be their index set and let $L$ be the nonnegative integer loss
+\[
+ L=m-1+|N|-\sum_i c(X_i,X_{i+1}),
+\]
+where $c(A,A)=c(B,B)=0$, $c(O,O)=2$, and all other costs equal one. Then
+\begin{equation}\label{eq:loss}
+ \mathbb E L\le (r_P+r_Q-Y-D)/D.
+\end{equation}
+On $N=\{i\}$ the remaining vertices are independently labeled $A$ or $B$. The loss is zero exactly when they alternate along the remaining path. Moreover
+$\Pr(N=\{i\})=h_i(1-\sum_{j\ne i}h_j)$.
+\end{lemma}
+\begin{proof}
+For $h_*\ge1$, the row bound follows from $Y\le mD$ and $r_P+r_Q=D(m+h_*)$. Otherwise give $\{i,j\}$ probability $h_i h_j$ for $i<j$, $\{i\}$ probability $h_i(1-\sum_{j\ne i}h_j)$, and $\varnothing$ probability $1-h_*+\sum_{i<j}h_i h_j$. These are nonnegative and sum to one. Conditional on this subset, make its members neutral and label other vertices independently, choosing $A$ with probability $(1-a_i)/(1-h_i)$ and $B$ with probability $(1-b_i)/(1-h_i)$. The neutral indicators are pairwise independent, since their single and pair probabilities are $h_i$ and $h_i h_j$. The independently sampled nonneutral labels then give the asserted pairwise independence and marginals.
+
+Write the edge cost as the sum of the indicators of $(X_i\ne A,X_{i+1}\ne B)$ and $(X_i\ne B,X_{i+1}\ne A)$. Its expectation is $a_i b_{i+1}+b_i a_{i+1}\ge d(x_i,x_{i+1})/D$ by Ptolemy for $P,Q,x_i,x_{i+1}$. If $N=\varnothing$, odd parity forces at least one same-color edge, so total cost is at most $m-1$. If $|N|=1$, each edge costs at most one. If $|N|=2$, at most one cycle edge has two neutral endpoints; hence the sum is at most $m+1$. Thus $L\ge0$ in every outcome. Taking expectations gives
+\[
+ 0\le \mathbb E L\le m-1+h_*-Y/D=(r_P+r_Q-Y-D)/D.
+\]
+For a single neutral vertex, the two incident edges already have cost one, so zero loss requires every edge of the complementary path to cross. This establishes the last claim.
+\end{proof}
+
+The lemma has a useful exact consequence: if $h_*<1$ and the row bound is tight, then whenever $h_i>0$, the event $N=\{i\}$ has positive probability and the complementary path is alternating almost surely. As the path has at least two vertices and its nonneutral choices are independent, every vertex of that path has deterministic conditional color. Indeed, any vertex with both colors possible has a neighbor, and either possible neighbor label creates a positive-probability equal-color edge. If at least two distinct $h_i$ are positive, this forces \emph{every} vertex of positive $h_i$ to be deterministic when it is nonneutral, so at each of them at least one of $a_i,b_i$ equals one. This observation is the starting point of the synchronization proof.
+
+\section{Proof of the global rigidity theorem}\label{sec:rigidity}
+\subsection{A deficit decomposition for the packing}
+Fix a table $d\in\calD_V$ with global diameter $D$ and a diametral pair $P,Q$. Assume $D>0$; the zero table cannot saturate since $B(W,b)>0$. For one cycle $C_j$ of length $m_j=2k_j+1$, put $t_j=u-k_j>0$. The strict length condition is exactly $t_j>0$. Give unit mass to its vertices and additional mass $t_j$ to each of $P,Q$ (add masses at coincident sites). Denote this vector by $a^{(j)}$, its mass energy by $E_j=\sum_{i<l}a^{(j)}_i a^{(j)}_l d(i,l)$, and its slack by $s_j=f_d(a^{(j)})$. The mass is $m_j+2t_j=2u+1$.
+
+Writing $Y_j$ for the perimeter, $S_j$ for the sum of its chords including edges, and $r_P^{(j)},r_Q^{(j)}$ for the unweighted cycle rows, we obtain from I4 and Lemma~\ref{lem:row}
+\begin{align}
+ E_j&=S_j+t_j(r_P^{(j)}+r_Q^{(j)})+t_j^2D\
+ &\ge k_jY_j-k_j(k_j-1)D+t_j(Y_j+D)+t_j^2D\
+ &=u\bigl(Y_j+(H-m_j)D\bigr).
+\end{align}
+The last identity uses $t_j-k_j+1=H-m_j$. Define the cycle deficit and the two geometric slacks
+\begin{align}
+ \delta_j&=H-1+\frac1{4u}-Y_j-(H-m_j)D,\
+ \xi_j&=S_j-k_jY_j+k_j(k_j-1)D,\
+ \eta_j&=r_P^{(j)}+r_Q^{(j)}-Y_j-D.
+\end{align}
+All three are nonnegative and the exact identity is
+\begin{equation}\label{eq:localdeficit}
+ u\delta_j=s_j+\xi_j+t_j\eta_j.
+\end{equation}
+For residual edge weights $r_e=w_e-\sum_{j:e\in C_j}\lambda_j\ge0$, summing gives
+\begin{equation}\label{eq:globaldeficit}
+ B(W,b)-\sum_e w_e d(e)=\sum_j\lambda_j\delta_j+\sum_e r_e(D-d(e)).
+\end{equation}
+This proves the known upper bound, with an explicit decomposition into nonnegative terms. For $D=0$ the same inequalities follow directly (all distances vanish). It also shows that if $d$ saturates then each $\delta_j=0$, every residual edge has length $D$, and, for every cycle and \emph{every} diametral pair, $s_j=\eta_j=0$. Here we have used strict positivity of $t_j$; the proof does not require a quantitative lower bound on it.
+
+\subsection{One packed cycle forces the three-point metric}
+Assume now $d$ saturates, and fix a packed cycle $C_j$. For every diametral pair $P',Q'$, stationarity \eqref{eq:perturb} at any vertex $x_i$ of this cycle gives
+\begin{equation}\label{eq:compare}
+ \sum_{x\in C_j}d(x_i,x)+t_j\bigl(d(x_i,P')+d(x_i,Q')\bigr)=u+\tfrac12.
+\end{equation}
+Comparing two choices of diametral pair shows that the parenthesized sum is independent of the choice, at every cycle vertex.
+
+Use a fixed pair $P,Q$ and the normalized $h_i$ of Section~\ref{sec:row}. If $h_*\ge1$, row equality $\eta_j=0$ and $Y_j\le m_jD$ force $h_*=1$ and all cycle edges to have length $D$. In \eqref{eq:compare} choose consecutive pairs $(x_i,x_{i+1})$ and $(x_{i+1},x_{i+2})$ and evaluate at $x_i$. The comparison yields $d(x_i,x_{i+2})=0$. Repetition of this step around the odd cycle identifies all its vertices at distance zero, impossible because its edges have length $D>0$. Hence $h_*<1$.
+
+If $h_i>0$ and $d(P,x_i)=D$, then $(P,x_i)$ is another diametral pair. Comparing its row with the $(P,Q)$ row at $x_i$ forces $d(x_i,Q)=0$, contradicting $h_i>0$. The same reasoning excludes $d(Q,x_i)=D$. Thus every positive $h_i$ is associated with a genuinely nondeterministic nonneutral color: both $a_i,b_i<1$. If two or more $h_i$ were positive, the exact consequence of Lemma~\ref{lem:row} would force their nonneutral colors to be deterministic, a contradiction. Finally $h_*=0$ would give $Y_j=(m_j-1)D$, so
+\[
+ Y_j+(H-m_j)D=(H-1)D\le H-1<H-1+\frac1{4u},
+\]
+contradicting $\delta_j=0$. There is exactly one positive $h_i$; call its vertex $Z_j$.
+
+On the positive-probability event $N=\{i\}$ for this special vertex, the other vertices have deterministic alternating colors. Their $h$ values vanish, so a deterministic $A$ means $(a,b)=(0,1)$, and a deterministic $B$ means $(a,b)=(1,0)$. Thus they identify with $P$ and $Q$, in equal numbers $k_j,k_j$. Collapsing all equal-distance-zero points, the mass $a^{(j)}$ becomes $(u,u,1)$ at $P,Q,Z_j$. Stationarity gives the three equations
+\[
+ \begin{split}
+ uD+d(P,Z_j)&=u+\tfrac12,\\
+ uD+d(Q,Z_j)&=u+\tfrac12,\\
+ u\bigl(d(P,Z_j)+d(Q,Z_j)\bigr)&=u+\tfrac12.
+ \end{split}
+\]
+Solving gives exactly $D=p$ and $d(P,Z_j)=d(Q,Z_j)=q$ from \eqref{eq:pq}. As $u>1$, $p-q=(2u+1)(u-1)/(4u^2)>0$, and $2q>p$. The cycle has $m_j-2$ long edges of length $p$ and two short edges of length $q$.
+
+\subsection{Synchronization of all cycles and residual edges}
+The preceding argument applies to each packed cycle with the \emph{same} global diametral pair $P,Q$. Its exceptional vertex $Z_j$ always has distances $(q,q)$ from $P,Q$. Fix $Z=Z_1$ and use the saturated mass $(u,u,1)$ supported on $P,Q,Z$. Its row at any other $Z_j$ is
+\[
+ u d(P,Z_j)+u d(Q,Z_j)+d(Z,Z_j)=u+\tfrac12+d(Z,Z_j).
+\]
+By the stationarity inequality at arbitrary vertices this is at most $u+1/2$. Thus $d(Z,Z_j)=0$ for every $j$. The synchronization uses no overlap between the cycles.
+
+Let $xy$ be a residual edge with $r_{xy}>0$. Equation~\eqref{eq:globaldeficit} forces $d(x,y)=D=p$. Compare the diameter pair $(x,y)$ with $(P,Q)$ in \eqref{eq:compare}, at the two vertices of our first cycle identified with $P$ and $Q$. It follows that
+\[
+ d(P,x)+d(P,y)=d(Q,x)+d(Q,y)=p.
+\]
+Writing $v=d(P,x)/p$ and $z=d(Q,x)/p$, Ptolemy for $P,Q,x,y$ yields $1\le v(1-z)+(1-v)z$. But $v,z\in[0,1]$ and
+\[
+ 1-[v(1-z)+(1-v)z]=(1-v)(1-z)+vz\ge0.
+\]
+Equality holds only at $(v,z)=(0,1)$ or $(1,0)$. Hence $x,y$ are identified with $P,Q$ in one order or the other. Every vertex of positive support is incident to a packed or residual edge, so belongs to one of the three classes. Every edge crosses classes, since each positive edge has positive packing load or positive residual weight. Each packed cycle contributes weight $\lambda_j$ to each short-edge class, and weight $(m_j-2)\lambda_j$ to the long class. Residual edges contribute exclusively to the long class. Consequently the totals are $W-2b,b,b$. This proves necessity, including classification of all maximizing tables, even for the larger Ptolemy--Zhou relaxation.
+
+\subsection{Sufficiency and directional derivatives}
+Given any balanced partition, \eqref{eq:group} and I1 give
+\begin{align*}
+ \Gamma_{\F}(G,w)&\ge\Omega(bu,b,b)\
+ &=bu+b+\frac{b^2}{4bu}=B(W,b).
+\end{align*}
+Here $u>1$, so the positive-part expression in \eqref{eq:omega} is positive. Combined with \eqref{eq:bound} this proves equality over every field. A maximizing spectral point on the three sites exists by compactness. Its mass test $(u,u,1)$ must saturate, because the objective at weights $(bu,b,b)$ is $b/u$ times the corresponding mass energy. Stationarity gives the distances \eqref{eq:pq}. Pulling that point back through the grouping gives the claimed spectral witness for every balanced partition. This completes Theorem~\ref{thm:rigidity}.
+
+For completeness, the proposed metric itself satisfies the mass inequality: if $x,y,z$ are masses in its three classes, its slack factors as
+\begin{equation}\label{eq:massfactor}
+ \frac{(x+y+z)^2}{4}-pxy-q(x+y)z
+ =\frac p4(x-y)^2+\frac14\left(z-\frac{x+y}{2u}\right)^2.
+\end{equation}
+The triangle inequality follows from $p<2q$, and Ptolemy on three points follows directly from the repeated-point cases of \eqref{eq:ptolemy}. This independent feasibility check is also used in the accompanying code.
+
+A support function $F(w)=\max_{x\in K}w\cdot x$ of a compact set $K$ has right directional derivative $\max_{x:w\cdot x=F(w)}h\cdot x$. Indeed a maximizing $x$ at $w$ gives the lower bound on the difference quotient, and maximizers at $w+th$ have convergent subsequences as $t\downarrow0$, whose limits maximize at $w$ and give the upper bound. Apply this to the compact spectral and relaxation sets of edge-distance vectors. By the theorem their exposed edge vectors are exactly the vectors with $p$ on long edges and $q$ on short edges of balanced partitions. As $q-p<0$, the maximum is \eqref{eq:deriv}. The left derivative follows by reversing $h$. A convex support function is differentiable exactly when its maximizing edge vector is unique; this also follows directly from the two directional derivative formulas. This proves Corollary~\ref{cor:derivative}.
+
+\section{Exact families from planar graphs}\label{sec:planar}
+\subsection{When fractional odd-cycle packing attains the cut deficit}
+For any graph, a cut leaves at least one edge of every odd cycle uncut. Hence the weight of any fractional odd-cycle packing is at most the weight of the uncut edges of a maximum cut. The following classical planar specialization is particularly useful here.
+\begin{lemma}[Planar packing equality]\label{lem:planar}
+For a finite planar graph with nonnegative weights, the maximum fractional packing weight of odd simple cycles equals $W_0-\MC(G_0,w)$.
+\end{lemma}
+\begin{proof}
+Work component by component, and choose a plane embedding of a connected component. The planar dual has one vertex for each face. Let $T$ be the faces of odd boundary length, counting a bridge twice when appropriate; $|T|$ is even. An edge set $J$ is the complement of a primal cut precisely when its dual has odd-degree set $T$. Indeed, for each face $f$ the parity of $|J\cap\partial f|$ must equal the boundary length parity; this says that the complement of $J$ has even intersection with the face boundary. The face boundaries span the primal cycle space over $\mathbb F_2$, whose orthogonal complement is the cut space. This also handles repeated edges of the face walks by reducing modulo two. The dual statement is exactly the $T$-join condition.
+
+It follows that the cut deficit is the minimum cost of a dual $T$-join (with costs inherited from primal edges). By Edmonds--Johnson \cite{edmonds}, this equals the value of
+\[
+ \min\left\{\sum_e w_e x_e:\ x\ge0,\quad x(\delta(U))\ge1\ \text{for }|U\cap T|\text{ odd}\right\}.
+\]
+Dualizing gives nonnegative coefficients on dual $T$-odd cuts, with total coefficient equal to the cut deficit and edge loads at most $w_e$. A dual cut corresponds to an Eulerian edge set in the primal. Its cardinality is odd for a $T$-odd cut, by summing the degrees of the dual vertices of $U$ modulo two. Decompose this Eulerian set into edge-disjoint simple cycles. At least one has odd length. Replace each packed dual cut by one such primal odd cycle, keeping its coefficient. The replacement can only decrease loads and preserves total packing weight. The general upper bound from any maximum cut then gives equality. Dual loops are irrelevant to cuts and can be omitted from a minimum-cost $T$-join. For disconnected primal graphs take the union of the resulting packings.
+\end{proof}
+
+\subsection{Subdivide, then expose the exact three-color certificate}
+\begin{proof}[Proof of Theorem~\ref{thm:subdivision}]
+An odd path of length $L$ whose endpoints lie in opposite cut shores can have all its edges crossed. When the endpoints are in the same shore, at most $L-1$ of its edges cross, and $L-1$ is attainable. Maximizing over the original vertex colors and then coloring the disjoint or singly attached bipartite padding gives $\MC(G')=LW_0+P-b=W-b$. Every packed base odd cycle lifts to an odd cycle of length multiplied by $L$ with its packing coefficient unchanged. The edge loads remain valid, and the maximum lifted cycle length is at most $Ln$. Our size condition makes Theorem~\ref{thm:rigidity} applicable.
+
+It remains to construct a balanced partition. Color the original vertices $A$ or $B$ according to an optimal base cut. For each crossed base edge alternate $A,B$ along its entire lifted path. For a noncrossed base edge with common endpoint color, put the first internal vertex in class $C$, and color the next vertex with the opposite endpoint color; alternate $A,B$ thereafter. Because $L$ is odd, the last vertex has the specified common endpoint color. This produces exactly one $AC$ edge and one $BC$ edge on this path, both of weight equal to the base edge weight. All other edges cross $AB$. In the padding use $A,B$ colors, consistent with the attached base vertex if any. The total weight of each of $AC,BC$ equals the base cut deficit $b$, and that of $AB$ equals $W-2b$. The equality criterion proves \eqref{eq:planar}. When $b=0$, the positive support is bipartite and the maximum-cut lower bound matches the trivial upper bound $W$ (one summand per edge labeling). Lemma~\ref{lem:planar} proves the planar assertion.
+\end{proof}
+
+\begin{corollary}[Polynomial-size planar binary tensors]\label{cor:planar}
+Let $G_0$ be any simple planar graph with $n$ vertices and $m>0$ unit edges. Replace every edge by a three-edge path and add a disjoint path of $2mn$ edges. Write $b=m-\MC(G_0)$ and $W=3m+2mn$. Then the resulting binary graph tensor $T$ has
+\[
+ \arank_{\F}(T)=2^{W-b+b^2/[4(W-2b)]},
+\]
+where the correction is zero for $b=0$. The exact rational value of $\log_2\arank(T)$ can be computed in polynomial time from a planar embedding (indeed a planar embedding can also be found in polynomial time). This family preserves the base graph as a minor and has size polynomial in $m+n$.
+\end{corollary}
+\begin{proof}
+Since $b\le m$, we have $2W/b\ge6+4n>3n+3$ when $b>0$. Theorem~\ref{thm:subdivision} applies. A minimum-cost planar dual $T$-join is computable by shortest paths and weighted matching; all weights here are integers. The graph remains planar, its maximum degree is at most the larger of two and the base maximum degree, and contracting each lifted path recovers $G_0$ as a minor. The number of edges is $3m+2mn$, proving the size bound. The explicit rational formula can be evaluated with polynomially many bit operations.
+\end{proof}
+
+For example, with $G_0=K_4$, $b=2$ and $W=66$ for the padding in Corollary~\ref{cor:planar}, so the exact exponent is $64+1/62$. More generally, an $r\times r$ planar grid with a private triangle attached at every grid vertex has treewidth at least that of the grid and at least $r^2$ vertex-disjoint odd cycles. The lifted graphs still have unbounded treewidth and require unboundedly many vertices to hit all odd cycles. They lie outside any fixed odd-cycle deletion class. This construction does not assert exact rank for the original, unsubdivided planar graphs: the padding and the subdivision are explicit parts of the input family.
+
+\section{Quantitative rounding near a highly unbalanced optimum}\label{sec:round}
+The strict rigidity result by itself gives a decision reduction without a numerical separation guarantee. We now prove a separation on the same scale as the vanishing excess. The proof uses only mass, Ptolemy, and the probabilistic slack from Section~\ref{sec:row}, with constants independent of the field and graph size.
+
+For $H_P(G_0)$ as in Theorem~\ref{thm:gap}, pack each designated triangle with coefficient one. They are edge-disjoint, so $b=m$, $W=3m+P$, and $H=u+2$. Every triangle contributes at most two cut edges, and the cut separating all private vertices from all original vertices crosses two per triangle. The padding path can be fully cut. Thus $M=W-m=2m+P$ is the exact maximum cut, independently of $C_3$. The upper envelope is $B=M+m/(4u)$.
+
+Fix $d\in\calD_V$, $D=\operatorname{diam}(d)$, and a diametral pair $P_0,Q_0$. To avoid a collision between notation for the padding weight $P$ and the reference point, we use $P_0,Q_0$ throughout this section. The local deficit of a triangle $T$ with perimeter $Y$ is
+\begin{equation}\label{eq:triangledef}
+ \delta(T)=u+1+\frac1{4u}-Y-(u-1)D.
+\end{equation}
+By \eqref{eq:localdeficit} it is nonnegative, with
+\begin{equation}\label{eq:triangleslack}
+ u\delta(T)=s+(u-1)\eta,\qquad
+ s=f_d(a),\quad \eta=r_{P_0}+r_{Q_0}-Y-D,
+\end{equation}
+where $a$ puts unit mass at the triangle vertices and additional mass $u-1$ at each anchor. The chord slack is zero for a triangle. Define a triangle to be \emph{good} if $\delta(T)\le\theta:=1/(10^6u)$. If no triangle is good, the desired lower bound follows directly from the deficit sum. Otherwise fix the anchors and use the following estimates.
+
+\begin{lemma}[All good triangles are rainbow in one coloring]\label{lem:round}
+For $u\ge100$, assign color $A$ to any vertex at distance at most $1/4$ from $P_0$, color $B$ to any vertex at distance at most $1/4$ from $Q_0$, and color $C$ to all remaining vertices. If there is a good triangle, these rules are unambiguous, and every good triangle uses all three colors.
+\end{lemma}
+\begin{proof}
+\emph{Step 1: anchors and neutral probabilities.} Because $Y\le3D$, the existence of a good triangle gives
+\[
+ D\ge\frac{u+1+1/(4u)-\theta}{u+2}\ge\frac{99}{100}.
+\]
+Thus the two radius-$1/4$ balls are disjoint. For any vertex $x$, the mass test with weight one at each anchor and weight $v\ge0$ at $x$ gives
+\[
+ D+v[d(P_0,x)+d(Q_0,x)]\le(2+v)^2/4.
+\]
+Take $v=2\sqrt{1-D}$ (or its limiting value as $D\to1$) to obtain $d(P_0,x)+d(Q_0,x)\le1+\sqrt{1-D}\le11/10$. For the normalized variables of Section~\ref{sec:row}, this implies $0\le h_i\le1/9$ at all triangle vertices; hence $h_*\le1/3$. For any good triangle, $\eta\ge0$ and \eqref{eq:triangledef} imply
+\[
+ u+1+\frac1{4u}-\delta=Y+(u-1)D\le (u+1+h_*)D\le u+1+h_*.
+\]
+Consequently $h_*\ge 1/(5u)$, so at least one index $i$ has $h_i\ge1/(15u)$. Its singleton neutral event has probability
+\begin{equation}\label{eq:event}
+ \Pr(N=\{i\})=h_i\left(1-\sum_{j\ne i}h_j\right)\ge\frac{7}{135u}>\frac{1}{20u}.
+\end{equation}
+
+\emph{Step 2: two vertices near opposite anchors.} By \eqref{eq:triangleslack}, $s\le u\delta\le10^{-6}$ and $\eta\le u\delta/(u-1)\le2\delta$. Lemma~\ref{lem:row} gives $\mathbb E L\le\eta/D\le3\delta$. Conditional on $N=\{i\}$, the other two vertices $j,k$ have independent two-color labels, and the loss is precisely the indicator that they receive equal labels. By \eqref{eq:event}, the conditional same-color probability is at most $60u\delta\le6\cdot10^{-5}=:\eps_0$.
+
+If independent Bernoulli variables with $A$-probabilities $p_j,p_k$ have same-color probability at most $\eps_0<1/2$, then, after swapping indices if necessary, $p_j\ge1-2\eps_0$ and $p_k\le2\eps_0$. Indeed the probabilities must lie on opposite sides of $1/2$ (otherwise agreement is at least $1/2$), and $p_jp_k\le\eps_0$, $(1-p_j)(1-p_k)\le\eps_0$ give the bounds. In our case $1-b_j$ is the unconditional probability of a $B$ label and equals $(1-h_j)(1-p_j)\le2\eps_0$; similarly $1-a_k\le2\eps_0$. Thus $a_j\le1/9+2\eps_0<1/8$ and $b_k<1/8$. As $D\le1$, we have $d(P_0,x_j)<1/8$ and $d(Q_0,x_k)<1/8$. These vertices have colors $A$ and $B$.
+
+\emph{Step 3: the exceptional vertex is away from both anchors.} The anchor masses are at least $u-1\ge99$. Since $s\le10^{-6}$, the approximate stationarity inequality \eqref{eq:approxstationary} applies to both anchors and yields errors at most $10^{-3}$ from the row target $u+1/2$. Subtract their two equations; the contributions of their additional masses cancel. Hence
+\begin{equation}\label{eq:imbalance}
+ \left|\sum_{l\in T}\bigl(d(P_0,x_l)-d(Q_0,x_l)\bigr)\right|\le2\cdot10^{-3}.
+\end{equation}
+Let $f_l=d(P_0,x_l)-d(Q_0,x_l)$. The triangle inequality and global diameter imply $0\le f_j+D\le2d(P_0,x_j)<1/4$ and $-1/4<f_k-D\le0$. Thus $|f_j+f_k|\le1/4$, and \eqref{eq:imbalance} gives $|f_i|\le1/4+2\cdot10^{-3}=0.252$. Also $d(P_0,x_i)+d(Q_0,x_i)\ge D\ge0.99$. Therefore both distances are at least $(0.99-0.252)/2=0.369>1/4$. The remaining vertex has color $C$. This proves that every good triangle is rainbow in the single anchor-defined coloring.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gap}]
+The coloring in Lemma~\ref{lem:round}, restricted to the original vertices of $G_0$, crosses the original edge of each good triangle. There are therefore at most $C_3$ good triangles (the case of no good triangles is automatic). By \eqref{eq:globaldeficit}, the total deficit is at least the sum of the triangle deficits, and at least $m-C_3$ of these exceed $\theta$. Thus $B-w\cdot d\ge(m-C_3)/(10^6u)$ for every feasible table. When $D=0$, all triangles are bad and the same bound follows directly. Maximization gives the lower inequality in \eqref{eq:gap}; the upper inequality follows from $\Gamma\ge M$. For $C_3=m$, extend any proper coloring of $G_0$ by using the missing color at the private vertex of each triangle. Each triangle then contributes one edge of each pair of colors. Choose the padding path to alternate the two heavy-edge colors, giving pair weights $(m+P,m,m)=(W-2b,b,b)$. Theorem~\ref{thm:rigidity} proves saturation. Conversely if $C_3<m$, the quantitative lower bound is positive. This proves the theorem for both the rank and the relaxation.
+\end{proof}
+
+\section{Hardness at a vanishing distance above maximum cut}\label{sec:hardness}
+The numerical problem in this section takes a graph (with the designated triangle expansion and padding size available), not a densely written coefficient tensor, and seeks its exact real rank exponent or an approximation to specified precision. The edge alphabet is binary unless the weighted encoding is explicitly mentioned. The field is fixed. All reductions take polynomial time and use thresholds that are rational numbers with polynomial bit length.
+
+\begin{corollary}[Planar inverse-polynomial gap]\label{cor:planarhard}
+Fix an integer $k\ge2$, set $u=100+m^k$, and add $P=m(u-1)$ binary path edges. For planar $G_0$ of maximum degree four, the resulting $H_P$ is planar of maximum degree at most eight. The maximum cut $M=2m+P$ is known and
+\[
+ 0\le\Gamma_{\F}(H_P)-M\le\frac{m}{4u}=O(m^{1-k}).
+\]
+Nevertheless, approximating $\Gamma_{\F}(H_P)$ (equivalently its excess above $M$) with absolute error at most $1/(3\cdot10^6u)$ is NP-hard. The same holds for $\PZ$.
+\end{corollary}
+\begin{proof}
+Planar three-colorability is NP-complete even at degree at most four \cite{gjs}. A private triangular detour can be embedded beside each edge, doubling original degrees and giving degree two to each private vertex. The padding path is disjoint. Theorem~\ref{thm:gap} gives exponent $B=M+m/(4u)$ in the yes case and at most $B-1/(10^6u)$ in the no case. The midpoint separates the cases at the claimed error. The number of edges is $3m+P=m(u+2)=O(m^{k+1})$, so both the construction and the accuracy parameter have polynomial size in the base input. This is a value-hardness theorem despite exact knowledge of the flattening lower bound. It does not assert hardness at fixed relative error in the full exponent, which is much larger than the correction.
+\end{proof}
+
+\begin{corollary}[Constant fraction of a vanishing excess]\label{cor:pcp}
+On general graphs and the same padding choice, it is NP-hard to distinguish
+\begin{align*}
+ \text{YES:}\qquad &\Gamma_{\F}-M=\frac{m}{4u},\\
+ \text{NO:}\qquad &\Gamma_{\F}-M\le \frac{m}{4u}\left(1-\frac{1}{30\cdot10^6}\right).
+\end{align*}
+In particular, approximating the excess with absolute error at most $m/(360\cdot10^6u)$ is NP-hard. Equivalently, an additive approximation to the excess normalized by $m/(4u)$ within $1/(90\cdot10^6)$ is NP-hard, even though the unnormalized excess tends to zero. All statements also apply to $\PZ$.
+\end{corollary}
+\begin{proof}
+Austrin--O'Donnell--Tan--Wright \cite[Theorem 1.1]{aotw} give a perfect-completeness gap for three-colorable graphs versus graphs with $\MCt\le(16/17+\zeta)$ times the number of edge constraints, for every fixed $\zeta>0$. Choose $\zeta=3/340$, giving threshold $19/20$. If the input is a list of repeated edge occurrences, make the graph simple by the deficit-preserving gadget used in \cite{prove-hard}: for each occurrence $xy$, introduce fresh $v,p,q$ and the six edges $xp,xq,vp,vq,pq,vy$. The five-edge diamond forces $v$ and $x$ to have the same color if every edge is crossed. All six edges cross precisely when the original constraint can be satisfied; otherwise exactly one failure is achievable. Thus for $r$ occurrences the simplified graph has $m=6r$ edges and its minimum number of failures equals the original minimum. This works also for loop constraints. In the no case $m-C_3\ge m/120$ (if the input is simple, the stronger $m/20$ suffices). Theorem~\ref{thm:gap} therefore gives a gap at least $m/(120\cdot10^6u)$ below $B$, which is $1/(30\cdot10^6)$ of the envelope $m/(4u)$. Error at most one third of the absolute gap distinguishes the promised cases. This proves the claims.
+\end{proof}
+
+\paragraph{Weighted encoding.} Replacing the whole padding path by a single edge of integer logarithmic weight $P$ preserves the proof and its conclusions. With weights written in binary, one can even choose exponentially large $P$, making the excess and the promised numerical gap exponentially small in the base size, with polynomial-bit thresholds. The unweighted polynomial-size construction above does not depend on this succinct-weight convention.
+
+\section{Interpretation, limitations and further questions}
+\paragraph{What has been added.} The preprint \cite{wang} established the packing upper bound and a sufficient condition for equality. Its Proposition 18 treats the rigidity and directional derivatives of a single uniform odd cycle. Theorem~\ref{thm:rigidity} gives a global converse, all optimal tables, and first-order sensitivity for arbitrary overlapping or disjoint fractional packings satisfying a strict length condition. Theorem~\ref{thm:subdivision} combines this sharp bound with planar cut duality to cover arbitrarily complex planar-derived families, with exact closed-form exponents. ProveIt's earlier graph-rank hardness package \cite{prove-hard} gives a constant normalized gap at the balanced triangle endpoint ($P=0$). The new Lemma~\ref{lem:round} addresses a different asymptotic regime: the distance geometry is increasingly close to a two-point metric, and the exponent correction itself vanishes. Padding alone would not transfer the earlier hardness guarantee, because the scale and shape of the maximizing metric change with $P$. The new slack analysis proves hardness at that smaller scale.
+
+\paragraph{Dependency and novelty boundary.} The principal new ingredients are the synchronization using positive exterior masses, the exact short-edge characterization, and the neutral-event rounding with a quantitative deficit. The packing bound and the probabilistic labeling construction are credited to \cite{wang}; the complete-graph bound, exact rectangle formula, CAT(0) theorem, and dual $T$-join theorem are imported. The equality criterion is not asserted at the nonstrict boundary $m_j=2H-3$ (although some cases are already known). Nor is there a claim to resolve the general three-block or two-deletion conjectures of \cite{wang}, determine the full spectrum, establish the exact rank at every finite bond dimension, construct a uniform fast decomposition algorithm, or derive unrestricted arithmetic circuit lower bounds. A targeted source and literature screen did not establish worldwide priority. The written proof and finite exact-arithmetic checks are not a new kernel-verified formalization.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[leftmargin=1.7em,itemsep=3pt]
+\item Can the strict condition on each packed cycle be removed? When $t_j=0$, the exterior-row equality no longer follows from mass equality, and the proof requires a new argument for those cycles.
+\item Can one obtain a quantitative rounding theorem for long packed cycles and for overlap systems, with constants polynomial in the maximum length and $u$? This might lead to a general stability theorem near the entire saturation face.
+\item What is the optimal constant in the scaled gap \eqref{eq:gap}? In particular, for a fixed base graph, does $u(B-\Gamma)$ have a limit as $u\to\infty$, and can it be expressed as a coloring or cut invariant?
+\item Can exactness for the planar-derived family be extended to broad classes without odd subdivision, perhaps using a refined packing and a certificate other than three colors? In particular, the unmodified $K_4$ case remains outside our result.
+\item Can the saturated support-face description yield a second-order sensitivity formula, or an efficient separation oracle for the exposed short-edge vectors on particular graph classes?
+\end{enumerate}
+
+\section*{Reproducibility}
+The archive includes the complete source, a compiled PDF, source provenance, and a standard-library Python script. The checks evaluate the exact mass factorization, packing slack identity, Bernoulli loss construction, numerical rounding constants, small-graph cut and triangle-expansion certificates, and explicit planar-subdivision witnesses using rational arithmetic. They do not compute unknown spectral points or establish the imported premises. The general proofs above do not depend on the finite tests.
+
+\begin{thebibliography}{99}\small
+\bibitem{openai-geometry} OpenAI math preprints. \emph{Euclidean geometry in the asymptotic spectrum of tensors}, November 24, 2026. Curvature theorem, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/curvature.tex\#L176-L179}{upstream source}; ProveIt web catalog, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{family 379.1}.
+\bibitem{openai-mm} OpenAI math preprints. \emph{The matrix multiplication exponent is nine fourths}, November 24, 2026. Exact rectangular exponent, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean\#L121-L131}{Lean statement}; ProveIt web catalog, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{family 379.6 and formalization index}.
+\bibitem{provesum} ProveIt research package. \emph{The exact asymptotic sum formula for matrix multiplication}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{Source directory}, Theorem 3.2 and introductory formula.
+\bibitem{prove-hard} ProveIt research package. \emph{Hardness of approximating an asymptotic tensor rank exponent}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/proveit_graph_tensor_rank_hardness}{Source directory}.
+\bibitem{wang} Z. Wang, Y. Cao, H. Li and X.-S. Gao. \emph{Three-Block Bounds for the Asymptotic Rank of Weighted Graph Tensors}. \href{https://arxiv.org/abs/2611.37796v1}{arXiv:2611.37796v1}, November 27, 2026. Lemma 10, Theorems 11 and 23, Proposition 18, and Section 6.4.
+\bibitem{zhou} H. Zhou. \emph{Asymptotic Rank of Weighted Graph Tensors via Completely Positive Bounds}. \href{https://arxiv.org/abs/2610.34273v3}{arXiv:2610.34273v3}, November 11, 2026.
+\bibitem{strassen} V. Strassen. The asymptotic spectrum of tensors. \emph{J. Reine Angew. Math.} \textbf{384} (1988), 102--152.
+\bibitem{edmonds} J. Edmonds and E. L. Johnson. Matching, Euler tours and the Chinese postman. \emph{Mathematical Programming} \textbf{5} (1973), 88--124. The $T$-join dominant theorem.
+\bibitem{gjs} M. R. Garey, D. S. Johnson and L. Stockmeyer. Some simplified NP-complete graph problems. \emph{Theoret. Comput. Sci.} \textbf{1} (1976), 237--267.
+\bibitem{aotw} P. Austrin, R. O'Donnell, L.-Y. Tan and J. Wright. New NP-hardness results for 3-coloring and 2-to-1 label cover. \emph{ACM Trans. Comput. Theory} \textbf{6} (2014). \href{https://arxiv.org/abs/1210.5648}{arXiv:1210.5648}.
+\end{thebibliography}
+\end{document}
