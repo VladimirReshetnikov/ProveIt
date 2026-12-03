@@ -1,0 +1,213 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,geometry,xcolor,hyperref}
+\geometry{margin=0.92in}
+\definecolor{navy}{HTML}{17324D}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Sharp Rank--Exponent Tradeoffs for Matrix Powering},pdfauthor={Research note for ProveIt}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\rk}{\operatorname{R}}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\mm}{\mathsf{MM}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\title{\textbf{Sharp Rank--Exponent Tradeoffs for Matrix Powering}\\[5pt]\large Dense and canonical factored outputs, even for positive-definite matrices}
+\author{Research note prepared for the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the catalogued exact rectangular matrix multiplication exponent, we determine the joint arithmetic complexity exponent of raising a rank-$r$ perturbation of a scalar matrix to an integer power $k\ge2$. For $r=\Theta(n^\alpha)$ and $\log_2 k=n^{\beta+o(1)}$, the exponent is $\max\{D(\alpha),\alpha+\beta\}$ for dense output and $\max\{C(\alpha),\alpha+\beta\}$ for a prescribed factored output, where $D(\alpha)=2$ for $\alpha\le1/2$ and $D(\alpha)=1+\alpha+1/(4\alpha)$ otherwise, while $C(\alpha)=1+\alpha+\alpha^2/4$. These laws hold for arbitrary factors and for symmetric Gram perturbations, even arbitrarily close to the identity. The lower bounds use a mixed-jet degeneration of rational computation paths to rectangular multiplication and a B\'ezout degree argument that charges independently for each of $r$ scalar powers. We also obtain the sharp two-parameter exponent for ordinary dense matrix powering, including on a positive-definite neighborhood of the identity. The deductions are conditional on the stated imported exponent theorem; no claim of independent validation or worldwide priority is made.
+\end{abstract}
+
+\section{Problem and imported input}
+Work over $\R$ in the exact algebraic computation model: scalar $+,-,\times,/$ and comparisons, with arbitrary real constants, binary fan-in, and explicit scalar outputs. An algorithm must be correct on every input in the specified domain; every division actually executed must be defined. We count scalar operations (and may also charge comparisons). Input exponents are positive binary integers; their bit length is $L=1+\lfloor\log_2 k\rfloor$. Reading and processing those bits costs at most the displayed upper bounds. We do not charge for the bit length of real field elements or claim a bit-complexity theorem. Parameters $n,r,k$ and a fixed real $\lambda\ge0$ may be hardwired for lower bounds. Algorithms may branch; upper bounds are deterministic over the real field with hardwired recursive matrix-multiplication kernels for any fixed exponent slack.
+
+We take the following input from the ProveIt web catalog \cite{rect,geometry,local}. If $x\ge y\ge z>0$ are the sorted dimensions' exponents, the exact arithmetic matrix multiplication exponent over $\R$ is
+\begin{equation}\label{eq:omega}
+ \Omega(x,y,z)=x+y+\frac{\max\{0,(x+y)z-xy\}^{2}}{4xyz}.
+\end{equation}
+Here multiplying an $N^a\times N^b$ matrix by an $N^b\times N^c$ matrix has exponent $\Omega(a,b,c)$, with rounding understood. The exponent is symmetric, homogeneous and monotone in the dimensions; zero exponents are handled by the ordinary outer-product and matrix-vector bounds, or continuity. The local package \cite{local} records the equivalent asymptotic-rank version for all positive integer dimensions $a,b,c$:
+\begin{equation}\label{eq:arank}
+ \log \arank(\mm_{a,b,c})=\Omega(\log a,\log b,\log c).
+\end{equation}
+All logarithms in this equation use the same base. Equivalence follows by taking tensor powers of a fixed rectangular tensor (and padding intermediate sizes); conversely an arithmetic algorithm for a bilinear map can be bilinearized at constant cost in multiplication count. The formula is continuous when a dimension is one. In particular, $\omega=9/4$. We use this input as stipulated, not as an independently verified theorem. No complexity assumption about Boolean SAT is needed.
+
+Define
+\begin{align}
+D(\alpha)&=\Omega(1,\alpha,1)=\begin{cases}2&0\le\alpha\le1/2,\\1+\alpha+1/(4\alpha)&1/2<\alpha\le1,\end{cases}\label{eq:d}\\
+C(\alpha)&=\Omega(1,\alpha,\alpha)=1+\alpha+\alpha^2/4,\qquad 0\le\alpha\le1.\label{eq:c}
+\end{align}
+The formula for $C$ follows by substituting $x=1,y=z=\alpha$ in \eqref{eq:omega}; at $\alpha=0$ it follows by continuity.
+
+For $1\le r\le n$ let $U\in\R^{n\times r},V\in\R^{r\times n}$, $B=VU$, and $A=\lambda I_n+UV$. Define the polynomial
+\begin{equation}\label{eq:h}
+ h_k(z)=\frac{(\lambda+z)^k-\lambda^k}{z}
+       =\sum_{j=1}^k\binom{k}{j}\lambda^{k-j}z^{j-1}.
+\end{equation}
+The quotient is a polynomial; no invertibility is assumed. The two output problems are
+\begin{align*}
+ \text{dense: } &A^k=\lambda^k I_n+U h_k(B)V,\\
+ \text{canonical factored: } & (\lambda^k,W,V),\qquad W=U h_k(B).
+\end{align*}
+The Gram variants have $V=U^\top$ and only $U$ supplied. ``Canonical factored'' is important: the lower bound is for this prescribed left factor, not for an arbitrary choice of a low-rank factorization or a lazy expression for the power. In fact the output can be represented by $W$ and the original $V$, without copying $V$ if desired.
+
+\section{Main results}
+\begin{theorem}[Rank--power complexity law]\label{thm:main}
+Fix $\lambda\ge0$, $0\le\alpha\le1$, and $\beta\ge0$. Suppose $r=\Theta(n^\alpha)$ with $1\le r\le n$ and $k\ge2$ with $L=n^{\beta+o(1)}$. Let $T_D,T_C$ be the optimal worst-case exact arithmetic costs for the dense and canonical factored output problems. In the exponent sense,
+\begin{align*}
+ T_D&=n^{\max\{D(\alpha),\alpha+\beta\}+o(1)},\\
+ T_C&=n^{\max\{C(\alpha),\alpha+\beta\}+o(1)}.
+\end{align*}
+Both statements remain true in the Gram variant. In particular when $\lambda>0$, the Gram input always represents a symmetric positive-definite matrix. For every fixed slack $\varepsilon>0$, upper bounds can be taken as
+\begin{align*}
+ O_{\alpha,\varepsilon}\big(n^{D(\alpha)+\varepsilon}+r^{1+\varepsilon}L\big),\\
+ O_{\alpha,\varepsilon}\big(n^{C(\alpha)+\varepsilon}+r^{1+\varepsilon}L\big),
+\end{align*}
+respectively; the lower bounds are $\Omega(n^{D(\alpha)}+rL)$ and $\Omega(n^{C(\alpha)}+rL)$, respectively, with constants allowed to depend on the fixed scaling of $r$. For $\lambda=1$ the Gram conclusions hold even if the algorithm is promised $\|UU^\top\|_2<\delta$ for any fixed $\delta>0$.
+\end{theorem}
+The exponent notation means matching infima: for every positive slack the stated upper exponent plus slack is feasible, and no smaller exponent is feasible. We do not assert a single uniform procedure choosing optimal kernels for all slack values or logarithmically sharp overheads.
+
+\begin{theorem}[Ordinary dense powering]\label{thm:dense}
+Given a dense $n\times n$ real matrix $M$, the optimal exponent for computing $M^k$, with $k\ge2$ and $L=n^{\beta+o(1)}$, is
+\[
+ \max\{9/4,1+\beta\}.
+\]
+The same exponent holds if $M$ is promised symmetric positive-definite and $\|M-I\|_2<\delta$ for any fixed $0<\delta<1$. In particular the transition occurs at $L=n^{5/4+o(1)}$.
+\end{theorem}
+
+\section{Upper bounds: a small core and one assembly}
+The elementary identity $(UV)^j=U(VU)^{j-1}V$ for $j\ge1$ proves \eqref{eq:h} and the claimed outputs by the binomial theorem. It reduces the expensive dependence on $k$ to an $r\times r$ matrix.
+
+\begin{lemma}[Large powers in a Frobenius core]\label{lem:core}
+Given $B\in\R^{r\times r}$ and $k\ge2$, one can compute $h_k(B)$ and $\lambda^k$ deterministically in $O_\varepsilon(r^{9/4+\varepsilon}+r^{1+\varepsilon}L)$ arithmetic operations. The same bound holds for $B^k$.
+\end{lemma}
+\begin{proof}
+Neiger--Pernet--Villard \cite[Corollary 5.2]{npv} give a deterministic Frobenius normal form with a transformation matrix in $O(r^{\omega'}(\log\log r)^2)$ operations for any feasible square multiplication exponent $\omega'>2$. Thus obtain $B=PFP^{-1}$ where $F$ is block diagonal with companion blocks of monic invariant factors $f_i$, of degrees $d_i$ summing to $r$. Inversion and the final similarity cost $O_\varepsilon(r^{9/4+\varepsilon})$ after choosing a smaller slack. Standard fast polynomial multiplication, division by a monic polynomial, and modular multiplication over a field use $d^{1+o(1)}$ operations \cite{ck,gg}.
+
+For each block, compute $(\lambda+z)^k\bmod z f_i(z)$ by binary modular powering. Its constant term is exactly $\lambda^k$. Subtract that term and divide by $z$ (a coefficient shift). The resulting polynomial of degree $<d_i$ is $h_k(z)\bmod f_i(z)$, since the difference before division is a multiple of $zf_i$. Compute $\lambda^k$ once in $O(L)$ operations. The aggregate modular work is $O_\varepsilon(\sum_i(d_i+1)^{1+\varepsilon}L)=O_\varepsilon(r^{1+\varepsilon}L)$.
+
+In the basis $1,z,\ldots,z^{d_i-1}$ of $\R[z]/(f_i)$, the columns of $h_k(F_i)$ are the coefficient vectors of $z^j h_k(z)\bmod f_i(z)$. Successive multiplication by $z$ and reduction cost $O(d_i)$ per column. All blocks cost at most $O(r^2)$ to assemble. Conjugate back. For $B^k$, simply compute $z^k\bmod f_i$. No inversion of $B$ or of $\lambda$ occurs.
+\end{proof}
+
+The core $B=VU$ costs $O_\varepsilon(n^{C(\alpha)+\varepsilon})$ using \eqref{eq:omega}. Multiplying $U h_k(B)$ has the same exponent, and materializing $WV$ costs $O_\varepsilon(n^{D(\alpha)+\varepsilon})$. Since dimensions are monotone, $D\ge C\ge (9/4)\alpha$. Output and scalar-shift work are absorbed in these bounds. The Gram case is the same with a transpose in place of $V$. For $r=O(1)$ use the usual scalar or fixed-dimension algorithms and $O(n)$ or $O(n^2)$ assembly. This proves all upper bounds in Theorem~\ref{thm:main}. Applying Lemma~\ref{lem:core} directly to a general matrix gives the upper bound in Theorem~\ref{thm:dense}.
+
+\section{Two lower-bound tools}
+The important point is that a high-degree output problem may be hard even when a naive specialization hits divisions by zero or a nongeneric branch. The following argument avoids that pitfall.
+
+\begin{lemma}[Mixed-jet transfer]\label{lem:jet}
+Let a polynomial map $F$ on a finite-dimensional real input space be computed on a nonempty Euclidean open set by an algebraic computation tree of worst-case cost $s$. Suppose for some fixed base $a$ and linear maps $X\mapsto u(X)$, $Y\mapsto v(Y)$, a linear selection of the coefficient of $ef$ in
+\[
+ F(a+e u(X)+f v(Y))\pmod{(e^2,f^2)}
+\]
+is a bilinear tensor $T(X,Y)$. Then $\arank(T)\le 2s$. The base need not lie in the promised open set.
+\end{lemma}
+\begin{proof}
+Take one computation path valid on an open subset. Such a path exists: for a bounded-depth algebraic computation tree, comparisons of nonzero rational functions partition the domain into finitely many semialgebraic sets, and a finite union of sets of empty interior cannot contain an open set. The rational functions computed on this path agree identically with the corresponding polynomial outputs, because they agree on an open subset. (If only arithmetic operations are counted, the statement is for finite trees with a bound on path length; our algorithm model charges comparisons as well.)
+
+Choose a point $g$ where all denominators on the path are nonzero. Set $a_t=a+t(g-a)$; all those denominators are nonzero rational functions in $t$, because they are nonzero at $t=1$. Simulate the path over $\R(t)[e,f]/(e^2,f^2)$. Every value is $b_0+e b_X+f b_Y+ef b_{XY}$, with constant, two linear, and bilinear components in the indicated variables. Additions propagate mixed terms linearly. At multiplication, the only new products of linear forms are $b_X c_Y$ and $c_X b_Y$. At division $q=b/c$ use $qc=b$; its mixed part is
+\[
+ q_{XY}=c_0^{-1}(b_{XY}-q_0c_{XY}-q_Xc_Y-q_Yc_X).
+\]
+This also introduces at most two products of linear forms. The constants $c_0$ are invertible in $\R(t)$. Consequently the selected bilinear tensor $T(t)$ has a rank decomposition of length at most $2s$ over $\R(t)$. Because the output map is polynomial, $T(t)$ is polynomial in $t$ and $T(0)=T$.
+
+For completeness, choose a common scalar polynomial denominator $d(t)$ clearing the rank-one summands (clear the denominators in each factor and multiply all required polynomials). Write $d(t)=t^e(d_0+O(t))$, $d_0\ne0$. Then $d(t)T(t)$ is a sum of at most $2s$ polynomial rank-one tensors. Its $m$th tensor power is a polynomial of degree $O(m)$ for fixed original dimensions, whose coefficient at $t^{em}$ equals $d_0^m T^{\otimes m}$. Interpolating that coefficient from $O(m)$ real evaluations shows $\rk(T^{\otimes m})\le O(m)(2s)^m$. Taking $m$th roots proves the assertion. This is the usual interpolation argument for a border-rank degeneration, supplied here to avoid assuming that the original circuit is regular at $a$.
+\end{proof}
+
+\begin{lemma}[Independent degree cost]\label{lem:degree}
+Suppose an algebraic computation tree computes the $r$ separate outputs $p_i(x_i)$ for $x\in\R^r$ on a nonempty Euclidean open set, where each univariate real polynomial $p_i$ has degree $d_i\ge1$. Then its worst-case arithmetic cost satisfies $s\ge\sum_{i=1}^r\log_2 d_i$.
+\end{lemma}
+\begin{proof}
+Choose an open generic path as above and view its rational identities over $\mathbb C$. Introduce an auxiliary variable for every arithmetic gate and impose its graph equation. Each has degree at most two, including division encoded as $cz-b=0$. Output equations fixing $p_i(x_i)=y_i$ are linear in the corresponding input or gate variables. Choose generic $y\in\mathbb C^r$: the coordinatewise map $p=(p_i)$ is finite and dominant; off the discriminants its fibers contain exactly $\prod_i d_i$ distinct points. The image under a finite morphism of the proper algebraic exceptional set where a path denominator vanishes is proper (dimension drops). Thus $y$ can be chosen so every fiber point has uniquely defined intermediate gate variables. These lifted points are isolated solutions of the graph and output equations, even if spurious components exist at vanishing denominators. The affine B\'ezout bound on isolated solutions of a square system gives at most $2^s$ points: there are $r+s$ variables and equations, and only the $s$ graph equations can have degree two. This is the classical degree method \cite{bs}. Hence $\prod_i d_i\le2^s$.
+\end{proof}
+
+\section{Rectangular lower bounds for both representations}
+All coefficient calculations below occur in the ring with $e^2=f^2=0$; in particular we only extract one mixed coefficient, not the full high-degree polynomial. Write $h=h_k$. For $\lambda\ge0$ and $k\ge2$, its coefficient expansion gives $h(1)>0$ and $h'(1)>0$. The latter holds also at $\lambda=0$ since then $h(z)=z^{k-1}$. These nonzero scalars may be divided out in tensor restrictions.
+
+\subsection{Dense output, including Gram inputs}
+Let $m=\lfloor n/3\rfloor$ and $q=\min(r,m)$; assume $n$ is sufficiently large. Partition the rows into a top block of size $m$, an identity block of size $q$, and a bottom block of size $m$, padding with zero rows if needed. Use only the first $q$ factor coordinates. In the nonsymmetric case put
+\[
+ U=\begin{pmatrix}eX\\I_q\\0\end{pmatrix},\qquad
+ V=\begin{pmatrix}0&I_q& fY\end{pmatrix},
+\quad X\in\R^{m\times q},\quad Y\in\R^{q\times m}.
+\]
+The other coordinates are zero. On the active coordinates $B=I_q$. The top-to-bottom output block is $ef\,h(1)XY$. For the Gram case put instead
+\[
+ U=\begin{pmatrix}eX\\I_q\\fY^\top\end{pmatrix}.
+\]
+Now $U^\top U=I_q+e^2X^\top X+f^2 YY^\top=I_q$ on the active coordinates in the jet ring. The same output block is $ef\,h(1)XY$. This is the crucial positive-definite restriction: it needs neither complex isotropic vectors nor an indefinite input matrix. In each case the shift contributes nothing to this off-diagonal block.
+
+Apply Lemma~\ref{lem:jet} to an algorithm for the whole output, then \eqref{eq:arank}. It follows that $2s\ge\arank(\mm_{m,q,m})$. Since $m=\Theta(n)$ and $q=\Theta(r)$, homogeneity, continuity and the explicit expression in \eqref{eq:omega} imply
+\[
+ s=\Omega(n^{D(\alpha)}).
+\]
+More explicitly, changing each side length by a constant factor changes its logarithm by $O(1)$; the exponent function is Lipschitz on the nonnegative octant since it is monotone, subadditive by tensor product restriction, and bounded on the unit cube. Thus the logarithm of the rank changes by $O(1)$, including $\alpha=0$. The tensor with $q=1$ has outer-product rank $m^2$ directly.
+
+\subsection{Canonical factored output, including Gram inputs}
+Assume first $r\ge2$. Set $q=\min(\lfloor r/2\rfloor,\lfloor n/4\rfloor)$ and $m=\lfloor n/2\rfloor$; then $m+2q\le n$. Use two active groups of $q$ factor coordinates and a top block of $m$ rows followed by $2q$ identity rows. Let $X\in\R^{m\times q}$ and $Y\in\R^{q\times q}$. Put
+\[
+ N(Y)=\begin{pmatrix}0&Y\\0&0\end{pmatrix},\qquad \widehat X=(X\;0).
+\]
+In the nonsymmetric case, define on the active coordinates
+\[
+ U=\begin{pmatrix}e\widehat X\\ I_{2q}\end{pmatrix},\quad
+ V=\begin{pmatrix}0&I_{2q}+fN(Y)\end{pmatrix}.
+\]
+Thus $B=I_{2q}+fN(Y)$. In the Gram case set
+\[
+ U=\begin{pmatrix}e\widehat X\\I_{2q}+fN(Y)\end{pmatrix}.
+\]
+Now $B=I_{2q}+f(N(Y)+N(Y)^\top)$ modulo $(e^2,f^2)$. For either choice, $h(B)=h(1)I_{2q}+f h'(1)K$ on the active block, with $K=N(Y)$ or $N(Y)+N(Y)^\top$. Hence the mixed coefficient in the top rows and second group of columns of $W=Uh(B)$ is $h'(1)XY$. Extra coordinates remain zero. Lemma~\ref{lem:jet} and \eqref{eq:arank} give $2s\ge\arank(\mm_{m,q,q})$ and therefore $s=\Omega(n^{C(\alpha)})$.
+
+If $r=1$, the canonical factor has entries $u_i h(v^\top u)$ (or $u_i h(u^\top u)$ in the Gram case). For $k\ge2$ these are $n$ distinct polynomials, none an input coordinate or constant. On an open generic computation path each must be the value of some arithmetic gate, and distinct polynomials require distinct gates. Thus $s\ge n$. This gives the required exponent for bounded rank, including rank one. If $r$ fluctuates between one and bounded larger values, the two arguments cover every case.
+
+\section{The large-exponent lower bound and phase transitions}
+For the nonsymmetric input, restrict $U$ to a diagonal $r\times r$ block with entries $x_i$ and zero remaining rows, and $V$ to the first $r$ coordinate projection. The dense output contains $(\lambda+x_i)^k$ and the canonical left factor contains $(\lambda+x_i)^k-\lambda^k$, each of degree $k$. For the Gram input take the same diagonal $U$. The dense outputs contain $(\lambda+x_i^2)^k$ of degree $2k$; the canonical factor contains $x_i h(x_i^2)$ of degree $2k-1$. Lemma~\ref{lem:degree} gives $s\ge r\log_2 k=\Omega(rL)$ in all cases. It applies on a small open box of diagonal variables even under the near-identity promise. For the mixed-jet lower bounds that promise gives a nonempty open set of full factor inputs; Lemma~\ref{lem:jet} permits the chosen jet base outside it.
+
+The maximum of two nonnegative lower bounds is at least half their sum. Combining this with Section 5 and the upper bounds proves Theorem~\ref{thm:main}. In particular the $k$-dependent work becomes dominant exactly at the respective power thresholds
+\begin{align*}
+ \beta_D(\alpha)&=D(\alpha)-\alpha=\begin{cases}2-\alpha&\alpha\le1/2,\\1+1/(4\alpha)&\alpha\ge1/2,\end{cases}\\
+ \beta_C(\alpha)&=C(\alpha)-\alpha=1+\alpha^2/4.
+\end{align*}
+At equality both contribute the same exponent. The arithmetic saving in compressed output, when $\beta\le\beta_C$, is $D-C$; for $0\le\alpha<1$ it is strictly positive. The saving declines in the intervening regime and vanishes for $\beta\ge\beta_D$. At rank one the two thresholds are $2$ and $1$, respectively; at full rank they meet at $5/4$.
+
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}\toprule
+$\alpha$ & $D(\alpha)$ & $C(\alpha)$ & $\beta_D$ & $\beta_C$\\\midrule
+$0$ & $2$ & $1$ & $2$ & $1$\\
+$1/4$ & $2$ & $81/64$ & $7/4$ & $65/64$\\
+$1/2$ & $2$ & $25/16$ & $3/2$ & $17/16$\\
+$3/4$ & $25/12$ & $121/64$ & $4/3$ & $73/64$\\
+$1$ & $9/4$ & $9/4$ & $5/4$ & $5/4$\\\bottomrule
+\end{tabular}
+\end{center}
+For example, if $r=\Theta(\sqrt n)$ and $L$ is at most $n^{17/16+o(1)}$, the canonical output exponent is $25/16$ while the dense one is $2$. If $L=\Theta(n^{5/4})$ the exponents are $7/4$ and $2$, respectively. These are operation exponents, not explicit finite-size speedup constants.
+
+\section{Dense input matrices: proof of Theorem~\ref{thm:dense}}
+Let $m=\lfloor n/3\rfloor$. In three successive $m$-dimensional blocks put $M=I+eE_X+fE_Y$, where $E_X$ contains $X$ in block $(1,2)$ and $E_Y$ contains $Y$ in block $(2,3)$. If symmetry is required, add $X^\top$ in block $(2,1)$ and $Y^\top$ in block $(3,2)$. In both versions the $(1,3)$ block of the mixed coefficient of $M^k$ is
+\[
+ \binom{k}{2}(E_XE_Y+E_YE_X)_{1,3}=\binom{k}{2}XY.
+\]
+Higher-degree terms in the binomial expansion vanish modulo $(e^2,f^2)$, and the scalar is nonzero. In the symmetric variant the input space is the real vector space of symmetric matrices; a neighborhood of $I$ in that space lies in the required positive-definite domain. Lemma~\ref{lem:jet} applies to this open set and proves $s=\Omega(n^{9/4})$. Finally diagonal inputs, in a small box about the all-ones vector for the promise case, give $n$ independent outputs $x_i^k$; Lemma~\ref{lem:degree} gives $s\ge n\log_2 k$. Together with Lemma~\ref{lem:core}, this proves the theorem.
+
+\section{Scope, relation to prior work, and research directions}
+\paragraph{What is imported.} The only nonclassical premise is the exact rectangular exponent \eqref{eq:omega}, as reported in OpenAI family 107 and its Lean scope, and the equivalent rank version stated in ProveIt's asymptotic sum package. The Frobenius method, polynomial arithmetic, interpolation, and degree method are classical. In particular, Neiger--Pernet--Villard already give the general dense upper bound $O(n^{\omega'}(\log\log n)^2+M(n)\log k)$, with $M$ the polynomial multiplication cost. The dense upper bound and the identity reducing $UV$ powers to $VU$ are not claimed as discoveries. The contribution is the joint matching lower bound, two different rectangular laws for specified outputs, and the mixed-jet construction proving both laws under positive-definite Gram promises. We inspected the local theorem index and web catalog (including the Anthropic algorithm/counting entries and the OpenAI complexity index), the asymptotic-sum and heterogeneous-batch packages, and targeted literature on low-rank matrix powers, Frobenius algorithms and degree bounds. This is not an exhaustive literature or package search; independent novelty and breakthrough status remain unconfirmed.
+
+\paragraph{Important limitations.} The results concern deterministic exact scalar arithmetic over $\R$, not approximate matrix functions, finite-field functional computation, bit cost of huge rational entries, or algorithms with unbounded-arity black-box operations. The prescribed factored representation matters: arbitrary factorizations could move work between factors. A factorized-input matrix is different from a dense matrix merely promised to have low rank; obtaining the factors is not free in the latter model. A proof of the imported exponent is not reproduced or verified here. No formal proof assistant development is included. The finite tests check identities and calculations, not exponent claims. No repository changes were made.
+
+\paragraph{Further research questions.} (1) Does the compressed lower bound persist when an arbitrary explicit rank-$r$ representation is allowed? (2) What is the sharp tradeoff for computing many different powers of one factorized matrix, with shared preprocessing? (3) Can analogous results be established for rational matrix functions specified by sparse high-degree numerators and denominators, with a degree lower bound in terms of their mapping degree? (4) Can one match logarithmic factors under a stronger polynomial multiplication input, or give effective fixed-size kernels from the source theorem? (5) What changes for formal positive-characteristic identities, inseparable powers, and finite-field function evaluation? (6) Is the dense-input low-rank promise reducible to the factored-input model without paying a higher exponent when rank is unknown?
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{rect} OpenAI, \emph{Matrix multiplication with exponent at most 9/4}, family 107, scope statement and rectangular exponent declaration, catalog snapshot 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{ProveIt catalog}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean\#L121-L131}{pinned source declaration}.
+\bibitem{geometry} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 Nov. 2026, family 379.6. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{Pinned manuscript source}.
+\bibitem{local} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 Dec. 2026, imported Input R. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/README.md}{Package README}.
+\bibitem{npv} V. Neiger, C. Pernet and G. Villard, \emph{Computing Krylov iterates in the time of matrix multiplication}, ISSAC 2024, Corollary 5.2 and following discussion. \href{https://arxiv.org/abs/2402.07345}{arXiv:2402.07345}.
+\bibitem{ck} D. G. Cantor and E. Kaltofen, \emph{On fast multiplication of polynomials over arbitrary algebras}, Acta Informatica 28 (1991), 693--701.
+\bibitem{gg} J. von zur Gathen and J. Gerhard, \emph{Modern Computer Algebra}, 3rd ed., Cambridge University Press, 2013 (fast polynomial arithmetic and modular powering).
+\bibitem{bs} W. Baur and V. Strassen, \emph{The complexity of partial derivatives}, Theoretical Computer Science 22 (1983), 317--330. \href{https://doi.org/10.1016/0304-3975(83)90110-X}{doi:10.1016/0304-3975(83)90110-X}.
+\end{thebibliography}
+\end{document}

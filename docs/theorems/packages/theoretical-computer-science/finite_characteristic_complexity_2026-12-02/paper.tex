@@ -1,0 +1,345 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F}\newcommand{\Pf}{\operatorname{Pf}}\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\poly}{\operatorname{poly}}\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\K}{\mathcal K}\newcommand{\E}{\mathcal E}\newcommand{\B}{\mathcal B}
+\newcommand{\mult}{\mathcal M}
+\title{Derandomization in Small Characteristic and Ordered Nonabelian Constraints\\\large From Hamiltonian-cycle circuit lower bounds to general Pfaffian networks}
+\author{Research note prepared with OpenAI ChatGPT}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the all-characteristic Hamiltonian-cycle lower bounds recorded in ProveIt, we prove a uniform black-box identity test for arbitrary-depth arithmetic circuits whose \emph{output} is multiaffine, including in characteristic two, even when intermediate degrees are unrestricted. The hitting sets also apply to ordinary border circuits and, in characteristic $p$, to output polynomials of individual degree below $p$. For size, degree and variable budget $N$, the strong bound is $\exp\exp(O(\sqrt{\log N}\log\log N))=2^{N^{o(1)}}$; the weaker imported bound gives $\exp\exp(O((\log N)^{3/4}))$. The proof avoids inseparable root reconstruction by exploiting the degree of the polynomial being tested. We then transfer the result to general Pfaffian networks over finite fields, with commutative monoid constraints and with genuinely ordered noncommutative group programs. In particular, arbitrary (not necessarily planar or bounded-treewidth) graphs admit deterministic decision and witness recovery for exact ordered group-labeled perfect matching, for each fixed group with a normal Sylow $p$-subgroup and abelian quotient. A quantitative version permits growing unitriangular matrix groups and multiple growing side constraints. All new upper bounds are conditional on the cited lower bounds; the reductions and algebraic identities are proved here.
+\end{abstract}
+
+\section{Main results and scope}
+Write $\log$ for the natural logarithm, and stabilize iterated logarithms using additive constants as needed. Define
+\[
+ \B(R)=\exp\!\exp\bigl(O(\sqrt R\log(R+2))\bigr),\qquad
+ \E(R)=\exp\!\exp\bigl(O(R^{3/4})\bigr),\quad R\ge1.
+\]
+The constants in these upper bounds may depend on a fixed characteristic and the corresponding imported bound, but not on the instance. If $R=O(\log N)$ both are $2^{N^{o(1)}}$. This notation means that for each fixed $\eta>0$ the time is $O(2^{N^\eta})$ for sufficiently large $N$, with one uniform algorithm, rather than a distinct algorithm for each $\eta$.
+
+\paragraph{Imported inputs.} Let $\HC_m$ be the directed Hamiltonian-cycle polynomial in $m^2$ independent arc variables: sum over single-cycle permutations $\pi$ of $\prod_i y_{i,\pi(i)}$. It has total degree $m$, individual degree at most one, and coefficients in $\{0,1\}$. Use binary $+,-,\times$ gates, with scalar inputs free. We accept the following two results from the user's catalog.
+\begin{itemize}
+\item \textbf{H (strong):} OpenAI family 379.3, Theorem \texttt{thm:main} \cite{openai}, states a lower bound $\exp(c(\log m)^2/(\log\log m)^2)$ on the degree-$m$ component border size of $\HC_m$, over every field of characteristic $\chi$ and all $m\ge m_0(\chi)$, for absolute $c>0$.
+\item \textbf{A (weak):} Anthropic AF-V02 \cite{anthropic} states $m^{c(\log_2 m)^{1/3}}$ as a lower bound on the ordinary approximative circuit size of $\HC_m$ over every field of characteristic $\chi$ and all sufficiently large $m$ (threshold depending only on $\chi$). Conversion from a node-count convention to binary gate count changes only constants.
+\end{itemize}
+Only the Hamiltonian-cycle claims are needed; the permanent becomes the determinant in characteristic two. Neither the ports hypothesis nor ETH nor a Boolean circuit lower bound is used. We do not assume any other unresolved statement.
+
+\begin{theorem}[Output-degree derandomization]\label{thm:pit}
+Fix a prime $p$ and assume H. For every finite field $K$ of characteristic $p$, and every integer $N\ge2$, there is a deterministic, explicitly enumerable hitting set in $K'^N$, where $K'/K$ is an extension of degree at most $\lceil\log_2(N+1)\rceil$, for the following class of nonzero formal polynomials over $K$:
+\[
+ \deg f\le N,\quad \deg_{x_i}f<p\ (1\le i\le N),\quad
+ \underline L_K(f)\le N.
+\]
+Here $\underline L$ is ordinary Laurent-series approximative size. In particular this includes every size-$N$ circuit whose output is multiaffine, without any restriction on its intermediate degrees or depth. The number of points and generation time in field operations are at most $\B(\log(N+2))$. The points can be streamed in space polynomial in $N$ and the finite-field encoding length; deterministic bit time is the same bound times a polynomial in that encoding length. Under A alone, replace $\B$ by $\E$. The corresponding existence statement over characteristic-zero fields holds for all polynomials of total degree at most $N$ (using a grid of $N+1$ distinct field elements).
+\end{theorem}
+
+The theorem concerns formal polynomial identity, not testing equality of polynomial functions on a small field. The extension field is used explicitly. Even in characteristic two, the circuit need not be syntactically multilinear. For an explicit circuit, evaluations take polynomial time and space per point. The output degree is a promise, not something the algorithm must verify.
+
+The second result uses a more general perspective. A polynomial $P(x)=\sum_{b\in\{0,1\}^n} a_b x^b$ describes a feasible family by its nonzero coefficients. The aim is to retain precisely the coefficients whose bit strings satisfy an extra condition, without evaluating the full exponential coefficient table. Section~\ref{sec:filter} shows how to do this for low-degree predicates. Sections~\ref{sec:pf}--\ref{sec:groups} then prove the following consequences.
+
+\begin{theorem}[Ordered group-constrained feasibility]\label{thm:headline}
+Assume H. Let $p$ be fixed, $K$ a fixed finite field of characteristic $p$, and $G$ a fixed finite group with a normal Sylow $p$-subgroup and abelian quotient. In a Pfaffian network over $K$ (Definition~\ref{def:network}), add a global ordered product of instructions, each selecting one of two specified elements of $G$ according to any assignment bit. Bits may be read repeatedly. For an explicitly given accepting set $T\subseteq G$, one can decide existence, find a witness, find all attainable group values, and enumerate accepted assignments without repetitions with worst-case delay
+\[
+ \B(\log(L+2))=2^{L^{o(1)}}
+\]
+where $L$ is the complete input length. The algorithm uses polynomial working space. Under A alone the bound is $\E(\log(L+2))$. This includes exact ordered group-labeled perfect matching on arbitrary finite graphs for every such fixed group, including all finite $p$-groups. The same bounds hold for deciding whether all feasible assignments satisfy the group condition.
+\end{theorem}
+
+\begin{corollary}[Growing matrix groups]\label{cor:grow}
+For a fixed prime $p$, allow instructions in the unitriangular group $\mathrm{UT}_a(\F_p)$, supplied as matrices, and a target matrix. Put
+\[
+ D=(p-1)a(a^2-1)/6,\qquad d=\min(n,D),\qquad
+ R=\log(L+2)+d\log(2+n/\max(1,d)).
+\]
+Under H the decision, search, and enumeration-delay bounds are $\B(R)$; under A they are $\E(R)$. No enumeration of the group is required. In particular $a=o((\log L/(\log\log L)^2)^{1/3})$ suffices for $2^{L^{o(1)}}$ time under H. Under A, $a=o((\log L)^{1/9})$ suffices. For growing $a$, polynomial space in $L$ is not asserted.
+\end{corollary}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.31\linewidth}p{.60\linewidth}@{}}
+\toprule
+Previously catalogued & Extension proved here, conditional on H or A\\ \midrule
+Characteristic-zero PIT from permanent hardness \cite{pit} & All fixed positive characteristics, promised individual degree below $p$, ordinary border size; streaming construction\\
+Rational Pfaffian networks with commutative monoids \cite{pfmon} & Finite-field networks; division-free evaluation valid even in characteristic two\\
+Ordered group-labeled matching on bounded treewidth \cite{goel} & Deterministic $2^{L^{o(1)}}$ decision/search on unrestricted graphs for the specified group class; repeated-bit programs and growing unitriangular groups\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last comparison concerns decision and witness recovery, not exact or modular counting. The cited bounded-treewidth algorithms are polynomial-time and are not improved on their own graph class.
+
+\section{A characteristic-safe hardness-to-randomness transfer}
+\subsection{A root reconstruction lemma}
+For an infinite field $F$ we write $F[[\varepsilon]]$ for its power-series ring and $F((\varepsilon))$ for its Laurent-series field. A size-$s$ approximating circuit for $f$ has constants in $F((\varepsilon))$ and output $\widehat f\in F[[\varepsilon]][x]$ reducing to $f$ modulo $\varepsilon$. The exact case is included. We work over an algebraic closure when selecting constants; the imported hardness is uniform over all fields of the fixed characteristic, so the reconstructed circuit may use these constants freely.
+
+\begin{lemma}[Separable reconstruction]\label{lem:root}
+Let $F$ be an infinite field. Suppose a nonzero $Q(y,z)\in F[y,z]$ satisfies $Q(y,h(y))=0$ for a polynomial $h$ of degree at most $m$. Suppose $\deg_z Q\le d$, with $1\le d<\operatorname{char}(F)$ in positive characteristic (no upper restriction in characteristic zero). If $\widehat Q$ approximates $Q$ with size $s$, then $h$ has approximative size bounded by a fixed polynomial in $s,d,m$ and the number $k$ of variables $y$. The exact variant holds for an exact circuit for $Q$.
+\end{lemma}
+\begin{proof}
+The monic factor $z-h$ divides $Q$, by polynomial division in $F[y][z]$. Write $Q=(z-h)^e U$ with maximal $e\ge1$, so $U(y,h)\ne0$ and $e\le d$. Let $J=\partial_z^{[e-1]}Q$ be the Hasse derivative, defined by taking the coefficient of $t^{e-1}$ in $Q(y,z+t)$. Expanding around $h$ gives
+\[
+ J(y,h)=0,\qquad \partial_z J(y,h)=eU(y,h)\ne0.
+\]
+The last step is exactly where the individual-degree promise is used. In the multiaffine case $e=1$, and $Q$ is already linear in $z$; no division by a potentially zero factorial occurs.
+
+Compute the coefficients through degree $d$ in $z$ of $\widehat Q$ by propagating $(d+1)$-tuples of coefficients at each gate, with truncated convolution for products. This costs $O((d+1)^2(s+1))$ gates over $F((\varepsilon))$. Apply the Hasse derivative coefficient formula to that truncation. The resulting $\widehat J$ has size $O((d+1)^2(s+1)+d^2)$ and reduces to $J$. Its coefficients are regular in $\varepsilon$ because the output coefficients of $\widehat Q$ are regular. No assumption on the intermediate degrees of the original circuit is needed.
+
+Choose $\alpha\in F^k$ with $c=\partial_z J(\alpha,h(\alpha))\ne0$, and set $\beta=h(\alpha)$. In variables $u=y-\alpha$, start at $w_0=\beta$ and iterate
+\[
+ w_{j+1}=w_j-c^{-1}\widehat J(\alpha+u,w_j),\qquad 0\le j<m.
+\]
+All output polynomials of this iteration are regular in $\varepsilon$. Reduce modulo $\varepsilon$, and write $H(u)=h(\alpha+u)$. If $w_j\bmod\varepsilon-H$ has order at least $j+1$ in the ideal $(u_1,\dots,u_k)$, then the first-order expansion of $J$ at $H$ has linear coefficient congruent to $c$ modulo $(u)$, and its remaining terms are quadratic or higher in the error. Consequently the next error has order at least $j+2$. The initial error has order at least one, so $w_m\bmod\varepsilon\equiv H\pmod{(u)^{m+1}}$.
+
+Truncate the output in total $u$-degree at $m$, and translate back by $u=y-\alpha$. The truncation is implemented gatewise by retaining homogeneous parts through degree $m$, at cost $O((m+1)^2)$ per gate. Since $H$ has degree at most $m$, the result approximates $h$. For example the size is bounded by
+\[
+ O\bigl((m+1)^2\{k+(m+1)((d+1)^2(s+1)+d^2+1)\}+k\bigr).
+\]
+All shifts and inverses are scalars, and no divisions by variable polynomials occur. The same argument without $\varepsilon$ proves the exact version.
+\end{proof}
+
+\subsection{A design with few seed variables}
+Fix integers $N,m\ge2$, let $q_0$ be the least power of two at least $m^2$, and let $r=\max(1,\lceil\log_{q_0} N\rceil)$. In the design field $\F_{q_0}$ choose a fixed ordered list of $m^2$ distinct elements $a_1,\dots,a_{m^2}$. Choose $N$ distinct polynomials $f_i$ of degree less than $r$ over this field, for example by the base-$q_0$ digits of $i-1$. Define
+\[
+ S_i=\{(a_j,f_i(a_j)):1\le j\le m^2\}.
+\]
+The universe has $m^2q_0<2m^4$ positions (allow equality in the bound), each $S_i$ has $m^2$ ordered elements, and $|S_i\cap S_j|\le r-1\le\log_2 N$. This follows from the root bound for a nonzero univariate polynomial. The design field is solely for combinatorial indexing, regardless of the coefficient characteristic. It can be constructed in time polynomial in $m,N$ by trying binary monic irreducibles of the required degree and testing divisibility. Even exhaustive trials have polynomial cost in $q_0$.
+
+On seed variables $Y$ indexed by the universe, define $g_i(Y)=\HC_m(Y|_{S_i})$ using the ordered positions as arc variables, and let $\mathcal G(Y)=(g_1(Y),\dots,g_N(Y))$. Each coordinate is multiaffine in the seed variables.
+
+\begin{lemma}[Hybrid lemma]\label{lem:hybrid}
+There is an absolute integer $C_0$ such that if the ordinary approximative size of $\HC_m$ over an algebraic closure of $K$ exceeds $(N+m+2)^{C_0}$, then for every nonzero $f$ in the class of Theorem~\ref{thm:pit}, $f(\mathcal G(Y))\ne0$.
+\end{lemma}
+\begin{proof}
+Suppose the substitution annihilates $f$. Set $F_i=f(g_1,\dots,g_i,x_{i+1},\dots,x_N)$. There is a first $i$ with $F_{i-1}\ne0$ and $F_i=0$. Specialize all seed variables outside $S_i$ and all $x_{i+1},\dots,x_N$ to constants in the infinite algebraic closure of $K$ so that $F_{i-1}$ remains a nonzero polynomial $Q(y,z)$ in the $m^2$ seed variables $y$ of $S_i$ and $z=x_i$. It satisfies
+\[
+ Q(y,\HC_m(y))=0,\qquad \deg_z Q\le\deg_{x_i} f.
+\]
+The specialization exists because a nonzero polynomial over an infinite field cannot vanish identically on every specialization of a subset of its variables.
+
+For $j<i$, the specialized $g_j$ is multiaffine in at most $r-1$ variables, since the other seeds are fixed. Any such polynomial has a circuit with $O((r+1)2^{r-1}+1)$ gates by monomial expansion, using its coefficients as scalars. As $2^{r-1}\le N$, substituting these small circuits into a size-$N$ approximating circuit for $f$ yields an approximating circuit for $Q$ of size $O(N^2(1+\log N))$. The specialization is independent of $\varepsilon$, so reduction commutes with it and the output remains regular. Lemma~\ref{lem:root} applies with $d\le N$, $k=m^2$. The degree in $z$ must be positive because otherwise substitution could not kill the nonzero $Q$. The resulting approximative circuit for $\HC_m$ has size at most $(N+m+2)^{C_0}$ for a sufficiently large absolute $C_0$, a contradiction. All constants used in the reconstruction are permitted by the field-uniform hardness hypothesis.
+\end{proof}
+
+\subsection{The hitting set and its bit complexity}
+\begin{proof}[Proof of Theorem~\ref{thm:pit}]
+H implies the ordinary border lower bound needed in Lemma~\ref{lem:hybrid}. Indeed, fix an architecture of an ordinary approximating circuit and regard its scalar inputs as parameters. The homogeneous degree-$m$ output coefficients are polynomial functions of those parameters. Every polynomial vanishing on the image over an infinite algebraic closure also vanishes under Laurent-series substitution of the parameters. When the output coefficients are regular, reduction modulo $\varepsilon$ preserves these identities, so the limit lies in the Zariski closure used by H. A directly supplies ordinary approximative hardness; allowing $-$ changes size by at most a constant factor.
+
+Under H choose $m$ with
+\[
+ \log m=\Theta(\sqrt{\log N}\log\log(N+16)),
+\]
+where the implied constant is large enough that $c(\log m)^2/(\log\log m)^2>C_0\log(N+m+2)$ for all sufficiently large $N$. This is possible: with $m=\lceil\exp(A_0\sqrt{\log N}\log\log N)\rceil$, $m=N^{o(1)}$ and the left side is asymptotic to $4cA_0^2\log N$. Under A take $\log m=\Theta((\log N)^{3/4})$ with a sufficiently large constant, since the logarithm of the lower bound is $\Omega((\log m)^{4/3})$. The unknown constants and thresholds are fixed per characteristic. Finitely many exceptional $N$ use the full grid; hence a single algorithm exists per characteristic, although no numerical threshold is claimed.
+
+Choose $N+1$ distinct elements $D$ in an extension $K'$ of $K$. If $Q=|K|>N$, take $K'=K$. Otherwise take an extension of the smallest degree $e$ with $Q^e>N$, so $Q^e\le Q(N+1)\le N(N+1)$ and $e\le\lceil\log_2(N+1)\rceil$. By enumerating monic polynomials of degree $e$ and testing for proper factors (or using the usual finite-field irreducibility test), this field can be constructed in time polynomial in $N$ and the input field encoding size. The enumeration is polynomial here because $Q^e$ is polynomial in $N$. We take an explicit finite-field presentation with a prime field and irreducible modulus; field operations and enumerating $N+1$ distinct elements have polynomial bit cost. For infinite characteristic-zero fields we only need a grid of distinct constants, not an abstract bit model.
+
+By the hybrid lemma, the composed polynomial is nonzero. Its individual degree in every seed variable is at most $\deg f\le N$, since each $g_i$ is multiaffine. A nonzero polynomial of individual degree at most $N$ cannot vanish on $D^{m^2q_0}$: induct on the number of variables using the univariate root bound. Thus the image of this grid is a hitting set. The number of grid points is at most $(N+1)^{2m^4}$. Enumerating permutations of $[m]$, keeping only single cycles, evaluates $\HC_m$ in $\exp(O(m\log m))$ field operations and polynomial space; no efficient Hamiltonian algorithm is assumed here. The entire enumeration and $N$ coordinate evaluations per point take at most
+\[
+ \exp(O(m^4\log(N+2)+m\log(m+2)))\,\poly(N,m),
+\]
+which is $\B(\log(N+2))$ under H and $\E(\log(N+2))$ under A. Seed storage, design generation and permutation enumeration use polynomial space in $N$ (as $m=N^{o(1)}$) and the field encoding length. Duplicate points may be emitted; the image as a set has at most that size, and no deduplication is required for PIT. Extension field operations cost polynomially many bits. This proves the claims.
+\end{proof}
+
+\paragraph{Boundary.} In positive characteristic an arbitrary output can have an inseparable minimal root relation, e.g. $(z-h(y))^p$. Ordinary differentiation then does not reveal $h$. Our proof does not establish a comparable general PIT theorem without the individual-degree promise. It also makes no uniform quantitative claim as the characteristic itself tends to infinity.
+
+\section{Support filtering without coefficient enumeration}\label{sec:filter}
+For a multiaffine polynomial $P=\sum_b a_b x^b$ over $K$, and a Boolean predicate $\chi:\{0,1\}^n\to K$, define its coefficient filter by
+\[
+ T_\chi P=\sum_b a_b\chi(b)x^b.
+\]
+The field values $0$ and $1$ are distinct in every characteristic. A $0/1$ predicate therefore restricts support exactly, and even a general predicate that is nonzero exactly on accepted bit strings suffices.
+
+\begin{lemma}[Low-degree coefficient filter]\label{lem:filter}
+Let $\chi(b)=\sum_{|S|\le d}c_S\prod_{i\in S}b_i$ on Boolean inputs. Then $T_\chi P$ has a multiaffine output circuit of size at most
+\[
+ O\left((s+1)\sum_{S:c_S\ne0}2^{|S|}\right)
+\]
+where $s$ is the circuit size of $P$. If $\chi$ can be evaluated in time $t$ and its degree bound $d$ is given, such a circuit is constructible in time polynomial in $n,s,t$ times $W(n,d)=\sum_{j=0}^d2^j\binom nj$. For $1\le d\le n$,
+\[
+ \log W(n,d)=O\bigl(d\log(2+n/d)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+For $U\subseteq[n]$, let $Z_U P$ denote setting $x_i=0$ for $i\in U$. Define $E_S=\prod_{i\in S}(1-Z_{\{i\}})$, acting on polynomials. The factors commute and
+\[
+ E_SP=\sum_{U\subseteq S}(-1)^{|U|}Z_UP.
+\]
+On $x^b$ this multiplies its coefficient by $\prod_{i\in S}b_i$. Therefore $T_\chi P=\sum_S c_SE_SP$, with at most $2^{|S|}$ copies of the circuit for $P$ per $S$. In characteristic two the signs all equal one, but the identity still holds since $1-1=0$. The Boolean Möbius inversion formula gives $c_S=\sum_{U\subseteq S}(-1)^{|S|-|U|}\chi(1_U)$, where $1_U$ is the indicator of $U$. This identity follows by evaluating the monomial expansion on every Boolean vector and inverting the subset zeta transform. The stated construction cost follows. For $d\le n/2$, use $W\le(d+1)2^d(en/d)^d$; for $d>n/2$ use $W\le3^n$.
+\end{proof}
+
+\begin{corollary}[Generic low-degree predicates]\label{cor:generic}
+Suppose $P$ has a circuit of size polynomial in $L$, $n\le L$, and $\chi$ is polynomial-time evaluable with Boolean polynomial degree at most $d$. Under H, existence of a monomial with $a_b\ne0$ and $\chi(b)\ne0$ is decidable in time
+\[
+ \B\bigl(\log(L+2)+d\log(2+n/\max(1,d))\bigr).
+\]
+Under A use $\E$. The convention $d=0$ contributes zero to the second summand. For constant $d$, the time is $2^{L^{o(1)}}$ and the working space is polynomial in $L$.
+\end{corollary}
+\begin{proof}
+Build the circuit in Lemma~\ref{lem:filter}, with size at most $N=\poly(L)W(n,d)$, enlarging $N$ to include $n$. It computes a multiaffine formal polynomial. It is identically zero if and only if the desired support is empty. Theorem~\ref{thm:pit} and the bound on $\log W$ give the claim, including construction time. For constant $d$, $N=\poly(L)$ and the streaming generator and explicit circuit fit polynomial space.
+\end{proof}
+
+For example, over a fixed field $\F_q$, simultaneous equations $f_j(b)=0$ for explicitly specified or efficiently evaluable bounded-degree polynomials are filtered by $\chi=\prod_j(1-f_j^{q-1})$. Multilinearizing on Boolean inputs cannot increase degree, so $d\le(q-1)\sum_j\deg f_j$. In characteristic two this includes parity conditions on dense quadratic forms of the selection bits, not just linear sums of selected labels. This uses polynomial-time evaluation of the $f_j$, not a supplied list of all coefficients of $\chi$.
+
+\section{All-characteristic Pfaffian networks}\label{sec:pf}
+\begin{definition}\label{def:network}
+A network over a finite field $K$ has bits $b_1,\dots,b_n$. Each occurs in one or two local constraints, at most once per constraint. At node $v$ let $I_v$ be its bit indices, $A_v$ its private mandatory indices, and $K_v$ an explicitly supplied alternating matrix indexed by $A_v\sqcup I_v$ (zero diagonal and $K_v^\mathsf{T}=-K_v$). Supply a sign bit $\sigma_{vi}$ at each incidence. Node $v$ accepts $b$ if and only if
+\[
+ \Pf K_v[J_v(b)]\ne0,\qquad J_v(b)=A_v\cup\{i\in I_v:b_i\oplus\sigma_{vi}=1\}.
+\]
+The Pfaffian of an odd-order matrix is defined to be zero, that of the empty matrix one. By the polynomial identity $\det K=\Pf(K)^2$, the condition is precisely nonsingularity of the selected principal matrix, in every characteristic. A bit occurring zero times can be represented by two dummy ports, as below.
+\end{definition}
+
+We adapt the switch construction from the rational commutative-monoid network of \cite{pfmon}, then give a division-free Pfaffian circuit, which is essential in small characteristic.
+
+\begin{lemma}[Support-preserving switch compiler]\label{lem:switch}
+From a network of length $L$, construct in polynomial time an alternating matrix $M(x)$ of even order $O(L)$, with entries affine in $x$, whose Pfaffian is multiaffine and satisfies
+\[
+ P(x)=\Pf M(x)=\sum_{b\in\{0,1\}^n}\eta_b
+          \left(\prod_v \Pf K_v[J_v(b)]\right)x^b,
+ \qquad \eta_b\in\{1,-1\}.
+\]
+In particular $a_b\ne0$ exactly for feasible $b$. Fixing arbitrary bits is accomplished by deleting designated switch edges; the resulting polynomial has support restricted to those assignments. These identities remain valid with coefficients in any commutative $K$-algebra if the local entries are scalar and marker weights are multiplied by arbitrary ring elements.
+\end{lemma}
+\begin{proof}
+Create one port per real incidence and a vertex per mandatory index. The local edges are the supplied alternating block entries, with an ordering preserving the local orders. A bit with just one incidence gets a dummy second port of the same sign, and a bit with no incidences gets two dummy ports of equal sign. Each bit thus has two ports $u,v$. For equal signs introduce two private vertices $a,c$ on a path $u-a-c-v$. In any perfect matching covering these vertices either the central edge $ac$ is used (both ports available inside their blocks), or the two outer edges are used (neither port available). Mark the central edge in the first case and the first outer edge in the second. For opposite signs introduce a single private vertex $a$ on the path $u-a-v$. Exactly one path edge is used, leaving exactly one of the ports available. Each edge is its pattern's marker. In both cases the pattern determines the unique bit $b_i$ consistent with the signs; give its marker weight $x_i^{b_i}$, and every unmarked switch edge weight one. Deleting the marker for a forbidden value pins the bit.
+
+Put all dummy ports in a separate block, adding an extra dummy vertex if necessary to make the total order even. Every upper triangular entry of the dummy block is one. The Pfaffian of any even principal submatrix of this block is one: expand along its first index and use $\sum_{j=2}^{2t}(-1)^j=1$ by induction, including the empty case. Opposite entries of every block or switch edge are negatives, even in characteristic two.
+
+For a fixed bit pattern all used switch edges are forced. Delete their endpoints. The remaining matrices are exactly the selected local blocks plus the residual dummy block. Reordering indices to place the forced pairs first and then the residual blocks changes the signed matching sum by one overall sign depending only on the pattern. The forced marker product is $x^b$. If any local block has odd order, the residual matching sum is zero. Otherwise the dummy block is even since forced edges remove pairs, hence contributes one. This proves the displayed identity. Distinct assignments have distinct monomials, so there is no inter-assignment cancellation. The expansion is an integer polynomial identity, hence valid also over commutative algebras.
+\end{proof}
+
+\begin{lemma}[Division-free Pfaffian evaluation]\label{lem:pfalg}
+For an alternating matrix of even order $2r$ over a commutative ring, its Pfaffian has a uniform circuit of size $O((r+1)^6)$ in ring additions, subtractions and multiplications, with no divisions. In particular this is valid over finite fields of all characteristics and over finite-dimensional commutative monoid algebras.
+\end{lemma}
+\begin{proof}
+The case $r=0$ is immediate. Work in the truncated polynomial ring $R[t]/(t^{r+1})$ and let $J=\bigoplus_{i=1}^r\begin{pmatrix}0&1\\-1&0\end{pmatrix}$. For $J+tM$, each leading $2\times2$ pivot in successive alternating Schur elimination has form $A=\begin{pmatrix}0&a\\-a&0\end{pmatrix}$ with $a\equiv1\pmod t$. Its inverse exists, and $a^{-1}=\sum_{j=0}^r(1-a)^j$ in the truncated ring. For the block matrix $\begin{pmatrix}A&B\\-B^\mathsf T&D\end{pmatrix}$, the alternating Schur complement is $S=D+B^\mathsf TA^{-1}B$ and
+\[
+ \Pf\begin{pmatrix}A&B\\-B^\mathsf T&D\end{pmatrix}=a\Pf S.
+\]
+Indeed the congruence by $\begin{pmatrix}I&-A^{-1}B\\0&I\end{pmatrix}$ is block diagonal with blocks $A,S$, and the congruence matrix has determinant one. The Pfaffian congruence identity holds universally over the integers as a polynomial identity, hence over all commutative rings. The Schur complement remains alternating: $A^{-1}$ is alternating and $v^\mathsf TA^{-1}v=0$ even in characteristic two. Modulo $t$, $B=0$ and $D$ is the remaining direct sum of standard blocks, so the pivot property is preserved inductively.
+
+Multiply the pivot entries and take the coefficient of $t^r$, which is precisely $\Pf M$ by homogeneity. Every operation on truncated polynomials is realized by coefficientwise additions or length-$r+1$ truncated convolutions. Each inverse needs at most $O(r)$ truncated multiplications; the Schur updates use $O(r^3)$ such operations in total over all pivots. Even the loose upper bound $O((r+1)^6)$ on scalar ring operations follows. This construction uses no inverse of a field element supplied as input, nor integer division, nor characteristic-zero trace identities.
+\end{proof}
+
+\begin{theorem}[Commutative monoids over finite fields]\label{thm:monoid}
+For a network as above with a finite commutative monoid $C$ of order $q$, given by its table, attach two monoid labels per bit and prescribe an accepting subset of monoid values. For each fixed characteristic, under H all attainable values, accepted feasibility, witness recovery, and enumeration with worst-case delay have deterministic bit time $\B(\log(L+q+2))$ and space polynomial in $L+q$ (the expanded encoding). Under A use $\E$. Here the field presentation is included in $L$, and the table is explicit or constructible in polynomial time and space in $L+q$.
+\end{theorem}
+\begin{proof}
+Use the commutative monoid algebra $K[C]$ with basis $[g]$, product $[g][h]=[gh]$. In the switch compiler multiply the marker for bit $b_i$ by $[g_i(b_i)]$. By Lemma~\ref{lem:switch}, the coordinate polynomial for $g$ contains exactly the feasible assignments whose product is $g$, each with its original nonzero coefficient. Lemma~\ref{lem:pfalg} constructs the coordinates using polynomially many field operations, because multiplication in the algebra costs $O(q^2)$ scalar operations. Each output coordinate is multiaffine even though its circuit may compute higher-degree intermediate polynomials. Apply Theorem~\ref{thm:pit} over the given field, using the same hitting set for every coordinate and every pinned instance. For search and enumeration use the prefix procedure in Section~\ref{sec:search}. All construction and evaluation overheads are polynomial in $L+q$ and fit the stated bounds. No semisimplicity of $K[C]$ is required.
+\end{proof}
+
+\section{Noncommutative ordered programs}\label{sec:groups}
+\subsection{Finite $p$-groups: a bound independent of word length}
+Let the ordered program read bit $b_{i_j}$ at instruction $j$, $1\le j\le \ell$, and output the ordered group element
+\[
+ g(b)=g_{1,b_{i_1}}g_{2,b_{i_2}}\cdots g_{\ell,b_{i_\ell}}.
+\]
+The same bit may occur in arbitrarily many instructions, independently of its one or two local network incidences.
+
+\begin{lemma}[Augmentation nilpotence]\label{lem:nil}
+For a finite $p$-group $G$ of order $q$, the augmentation ideal $I=\ker(\sum a_g[g]\mapsto\sum a_g)$ in $K[G]$ for $\operatorname{char}K=p$ satisfies $I^q=0$.
+\end{lemma}
+\begin{proof}
+Induct on $q$, the trivial group having $I=0$. A nontrivial finite $p$-group has a central element $z$ of order $p$, by the class equation and Cauchy's theorem. The kernel of $K[G]\to K[G/\langle z\rangle]$ is the principal ideal $(z-1)$: group elements within each coset become equal, and their differences are multiples of $z-1$. By induction the image augmentation ideal raised to $q/p$ is zero. Hence $I^{q/p}\subseteq(z-1)$, and as $z$ is central, $(z-1)^p=z^p-1=0$. Taking $p$th ideal powers gives $I^q=0$.
+\end{proof}
+
+\begin{proposition}[Boolean degree of a group program]\label{prop:groupdeg}
+If $I^t=0$, every predicate $\chi(b)=1_{g(b)\in T}$ for $T\subseteq G$ has Boolean polynomial degree at most $t-1$ over $K$, regardless of the program length and repeated reads.
+\end{proposition}
+\begin{proof}
+Write each factor of the ordered product in the group algebra as
+\[
+ [g_{j,0}]+b_{i_j}([g_{j,1}]-[g_{j,0}]).
+\]
+The difference lies in $I$. Any term in the expansion with $k$ differences lies in $I^k$, even though other factors are interspersed, since $I$ is a two-sided ideal. Terms with $k\ge t$ vanish. Reduce powers of each Boolean bit by $b_i^2=b_i$, which cannot increase degree. The linear functional on $K[G]$ taking the sum of the coordinates of $T$ returns exactly zero or one on group basis elements; applying it gives the desired predicate.
+\end{proof}
+
+Thus Corollary~\ref{cor:generic} applies with $d=\min(n,q-1)$ (or the smaller $t-1$ if known), even for growing explicit $p$-groups. The nilpotence index $t$ is computable by linear algebra on successive ideal powers using the table in time polynomial in $q$ and the field encoding. For multiple such programs with a common characteristic, multiply their Boolean indicators: their degree bounds add. For fixed $G$, the algorithm works also over varying finite fields of characteristic $p$, because no extra roots of unity are needed.
+
+\subsection{A larger group class via triangular representations}
+\begin{lemma}[Triangularization]\label{lem:triang}
+Let $G$ have a normal Sylow $p$-subgroup $P_0$ and abelian quotient $G/P_0$. Every finite-dimensional representation of $G$ over an algebraic closure in characteristic $p$ admits a complete invariant flag, and hence a basis in which all group matrices are upper triangular with nonzero diagonal entries.
+\end{lemma}
+\begin{proof}
+The augmentation ideal of $K[P_0]$ is nilpotent by Lemma~\ref{lem:nil}. On any nonzero representation space $V$, let $j$ be maximal with $I^jV\ne0$. Then $I^jV$ is annihilated by $I$, so $V^{P_0}\ne0$. This fixed subspace is $G$-invariant by normality of $P_0$. The quotient $G/P_0$ acts on it by commuting matrices of finite order prime to $p$, hence by simultaneously diagonalizable matrices over the algebraic closure (their minimal polynomials divide separable $X^k-1$). There is a common eigenvector giving a one-dimensional $G$-invariant subspace. Apply the same argument to the quotient representation and induct on dimension. Group matrices are invertible, so their triangular diagonals are nonzero.
+\end{proof}
+
+\begin{lemma}[Ordered triangular filter]\label{lem:tri_filter}
+Suppose $A_{j,0},A_{j,1}$ are upper triangular invertible $h\times h$ matrices over a field $F$. Let $\lambda$ be a linear functional on matrices and $\chi(b)=\lambda(\prod_{j=1}^{\ell}A_{j,b_{i_j}})$. If $h$ is fixed, then $T_\chi P$ for any size-$s$ multiaffine output circuit $P$ has a uniformly constructible circuit of size $\poly(n,s,\ell)$, with exponents depending on $h$. The output is multiaffine. The statement holds whether or not $\chi$ takes Boolean values.
+\end{lemma}
+\begin{proof}
+Expand each product entry by matrix-index paths. A nonzero term follows a nondecreasing path $r_0\le r_1\le\cdots\le r_\ell$, with at most $h-1$ strict steps. There are at most $h^{h+1}\sum_{k=0}^{h-1}\binom{\ell}{k}$ such paths over all endpoints, since we choose the strict positions and the visited indices. Include the appropriate scalar from $\lambda$ in each term.
+
+The weak (diagonal) steps contribute a product of nonzero factors of individual bits. After grouping repeated reads, write it as $\prod_i w_i(b_i)$, with $w_i(0),w_i(1)\ne0$. Applying this weight to coefficients is exactly the polynomial substitution
+\[
+ P(x)\longmapsto \left(\prod_i w_i(0)\right)P\bigl(x_i w_i(1)/w_i(0):1\le i\le n\bigr).
+\]
+The strict steps contribute a product of at most $h-1$ functions of single bits, each expressible as $u+(v-u)b_i$. Expand this product and reduce repeated Boolean powers to get a polynomial of degree at most $h-1$ with at most $2^{h-1}$ terms before collecting. Apply Lemma~\ref{lem:filter} to the scaled circuit. This costs at most $O(4^h(s+n+1))$ gates per path, and uses divisions only by known nonzero field scalars during construction. Sum the resulting circuits over paths. For fixed $h$ the count and all scalar preprocessing are polynomial, as required.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:headline}]
+Use the faithful left regular representation $\rho:G\to\mathrm{GL}_q$ of dimension $q=|G|$, with basis $e_g$. The indicator $1_{g\in T}$ is the linear functional $A\mapsto \sum_{g\in T}(Ae_1)_g$ evaluated on $A=\rho(g)$. By Lemma~\ref{lem:triang}, conjugate the representation simultaneously into upper triangular form, and conjugate the functional accordingly. Since both $K,G$ are fixed, the required finite extension and basis can be hardcoded once; alternatively enumerate finite extensions and bases until simultaneous triangularization succeeds, which must happen by the lemma over the algebraic closure of a finite field. This is finite preprocessing independent of the instance. A scalar field extension preserves nonvanishing of local Pfaffians.
+
+Compile the network into its support polynomial using Lemmas~\ref{lem:switch} and \ref{lem:pfalg}, then apply Lemma~\ref{lem:tri_filter} to the ordered regular matrices, with $h=q$ fixed. The resulting multiaffine polynomial has size polynomial in the input length $L$, and its coefficient at $x^b$ is the old coefficient multiplied by $1_{g(b)\in T}$. Its support is exactly the accepted feasible assignments. Theorem~\ref{thm:pit} decides whether it is zero with the claimed time and space. Test each singleton target to recover attainable values, and the complement of $T$ to detect any violating feasible assignment. Pinning via the compiler and the prefix procedure below gives witnesses and enumeration. The group is not assumed commutative; the matrix paths preserve the supplied order of the instructions throughout.
+\end{proof}
+
+\subsection{Growing unitriangular groups}
+\begin{proof}[Proof of Corollary~\ref{cor:grow}]
+In a program with matrices in $\mathrm{UT}_a(\F_p)$, every factor is $A_{j,0}+b_{i_j}(A_{j,1}-A_{j,0})$ and each difference is strictly upper triangular. Define $U_k$ to consist of upper triangular matrices with entries zero whenever column minus row is less than $k$. Then $U_k U_l\subseteq U_{k+l}$. Diagonal-and-upper triangular factors lie in $U_0$, differences in $U_1$. Every product term with $k$ differences lies in $U_k$. Hence the Boolean polynomial giving the $(i,j)$ entry of the final matrix has degree at most $j-i$ after multilinearization.
+
+For a target $H\in\mathrm{UT}_a(\F_p)$, the predicate
+\[
+ \chi(b)=\prod_{1\le i<j\le a}
+ \bigl[1-(g(b)_{ij}-H_{ij})^{p-1}\bigr]
+\]
+is the exact indicator of equality, by Fermat's theorem, since the diagonal and lower triangular entries already agree. Its Boolean polynomial degree is at most $(p-1)\sum_{i<j}(j-i)=D$. It can be evaluated in time polynomial in the explicit matrix and program encoding by ordinary matrix multiplication. Corollary~\ref{cor:generic} now gives the time bound, with no group table. For a supplied list of distinct targets, sum their indicators; the degree does not increase. Prefix pins do not change the upper bound on degree. If a full list of all attainable matrices is requested, its output size must also be charged; the stated corollary only claims decision, search and enumeration of assignments.
+
+Since $n\le L$, $R=O((1+D)\log(L+2))$. If $D=o(\log L/(\log\log L)^2)$, then $\sqrt R\log(R+2)=o(\log L)$, and $\B(R)=2^{L^{o(1)}}$. If $D=o((\log L)^{1/3})$ then $R^{3/4}=o(\log L)$, giving the weaker-input regime. Substituting the formula for $D$ yields the claimed dimension bounds. For instance $a=\lfloor(\log L)^{1/4}\rfloor$ satisfies the strong bound and describes groups of order $p^{a(a-1)/2}=\exp(\Theta(\sqrt{\log L}))$, not fixed-size groups. The degree-based construction can use superpolynomial space in $L$ when $D$ grows, so we do not claim polynomial space in that regime.
+\end{proof}
+
+\section{Search, enumeration, and applications}\label{sec:search}
+\paragraph{From decision to search.} For a prefix of the assignment, delete the forbidden marker edges in the compiler and rebuild the polynomial and filter. A feasible prefix has at least one feasible extension. Starting with a feasible instance, test the zero branch and choose it if feasible, otherwise choose one. At most $n+1$ decision calls suffice for a witness. Depth-first traversal of the binary prefix tree, pruning infeasible prefixes, visits at most $O(n+1)$ decision nodes between consecutive output leaves, before the first leaf, and after the last leaf: there are at most $n$ ascent and descent levels, and at most one failed sibling at each. This proves worst-case delay (also on empty instances) and no repeated outputs. The prefix stack and decision workspace fit polynomial space whenever the latter does. The polynomial number of calls is absorbed in the displayed time bounds. A single fixed hitting-set budget works for all pins because they only remove edges.
+
+\begin{corollary}[Ordered exact matching]\label{cor:match}
+Let $G$ be a fixed group with a normal Sylow $p$-subgroup and abelian quotient for some prime $p$. Given any finite undirected graph with a fixed total order of its edges, label each edge by an element of $G$. For any target $g_*$, deciding if there is a perfect matching whose selected labels multiply to $g_*$ in that order, and finding one if so, have deterministic bit time $2^{L^{o(1)}}$ and polynomial space under H or A, with the quantitative bounds of Theorem~\ref{thm:headline}. No treewidth, genus, or maximum-degree bound is needed. The same is true of deciding whether all perfect matchings attain the target.
+\end{corollary}
+\begin{proof}
+Use the alternating Tutte matrix over $\F_p$ with each edge carrying a distinct variable and with the sign set by a vertex order. Its Pfaffian has a distinct squarefree monomial for each perfect matching, with coefficient $\pm1$, nonzero even in characteristic two. For parallel edges use a sum of distinct variables in the corresponding entry. Odd-order graphs have no perfect matching. Lemma~\ref{lem:pfalg} computes the polynomial in polynomial size. To pin an edge absent, delete it; to pin it present, delete its competing edges (or remove both endpoints and keep its selection bit fixed in the group program). Alternatively use the equivalent network of exactly-one constraints at vertices, each edge bit occurring twice: a mandatory anchor joined by unit entries to the incident ports accepts exactly one selected port. Apply Theorem~\ref{thm:headline} with program factors equal to identity for absent edges and their labels for present edges. The group order used in the filter is the given total order, not the order in a Pfaffian expansion.
+\end{proof}
+
+\begin{corollary}[Matroid and delta-matroid constraints]
+The same feasibility, witness, and enumeration bounds hold for networks of explicitly represented linear delta-matroids with sign twists and mandatory indices over a fixed finite field. They include common bases of two linear matroids with the same ground set and global ordered group conditions, and perfect matchings or common bases with dense bounded-degree modular polynomial side constraints. If the matroid representations are integer totally unimodular, the same statement holds for the corresponding regular matroids by reduction modulo the chosen prime.
+\end{corollary}
+\begin{proof}
+The principal nonsingularity definition of a linear delta-matroid is exactly Definition~\ref{def:network}. For a full-row-rank $r\times n$ matrix $B$ representing a rank-$r$ matroid, use the alternating block matrix $\begin{pmatrix}0&B\\-B^\mathsf T&0\end{pmatrix}$ with all row indices mandatory and column ports selected by the bit vector. The selected principal submatrix is nonsingular if and only if exactly $r$ columns are selected and the resulting square $B$ submatrix has nonzero determinant: unequal block dimensions give a kernel, and equal dimensions give determinant equal to the square of the minor up to the standard sign convention. Two such constraints use each bit twice. A totally unimodular representation has minors in $\{0,\pm1\}$, so their nonvanishing is preserved in every prime characteristic. Finally apply the generic predicate filter, using the equation indicator following Corollary~\ref{cor:generic}; a fixed number of bounded-degree equations over a fixed field has constant Boolean degree bound. This yields the claimed modular nonlinear constraints.
+\end{proof}
+
+\section{Status, comparison, and limits}
+\paragraph{Dependency ledger.} The only nonclassical complexity inputs used are H or A. The preceding proof supplies the design, separable reconstruction, hitting-set enumeration, coefficient filters, ring-safe Pfaffian evaluation, and the algorithmic transfer. The local-switch construction is adapted from \cite{pfmon}. Classical ingredients are the elementary polynomial root bound, Hasse derivatives, the Pfaffian congruence identity, finite-field existence and the class equation for finite $p$-groups. A stronger structural group input is unnecessary: the triangularization lemma is proved directly.
+
+\paragraph{Related work and novelty scope.} The ProveIt package \cite{pit} derives characteristic-zero hitting sets from permanent hardness; its proof uses a root reconstruction relying on characteristic zero. Our result is different in using Hamiltonian-cycle hardness and a bounded individual-output-degree promise, yielding positive-characteristic hitting sets including $p=2$. Hardness-randomness methods themselves are classical \cite{ki,dsy,andrews}; low individual degree and separability are not claimed to be new general ideas. The new contribution proposed here is the specific quantitative transfer from these accepted all-characteristic lower bounds, including ordinary border outputs, and its combination with ordered filters. The package \cite{pfmon} treats commutative monoids and proves an NP-completeness boundary for arbitrary noncommutative monoids. The recent Goel preprints \cite{goel} study the same ordered group-labeled matching problem, with modular counting and deterministic decision on bounded-treewidth graphs for the normal-Sylow/abelian-quotient class. The unrestricted-graph theorem here uses a slower $2^{L^{o(1)}}$ deterministic time bound and the accepted algebraic hardness assumptions. It also covers arbitrary repeated-bit group programs and matrix constraints beyond graph matching. We do not claim a new counting dichotomy, or world priority for every sublemma. Searches of the catalog and selected literature were targeted, not exhaustive.
+
+\paragraph{Limitations.} These are decision, witness, and enumeration results, not exact counts or modular counts. Nonzero formal coefficients encode assignments but may have arbitrary magnitudes or signs; evaluation at $x=1$ can cancel. No new unconditional lower bound, general positive-characteristic PIT, polynomial-time algorithm for the general-graph problem, or Boolean class separation is asserted. The constants in H and A are not given explicitly; the algorithms are asymptotic existence results with characteristic-dependent cutoff constants. The growing-group result has a stated parameter regime and no polynomial-space guarantee. The manuscript is not formally verified or peer-reviewed. The accompanying finite tests check the algebraic mechanisms and not the imported asymptotic hardness or universal hitting property.
+
+\begin{thebibliography}{9}\small
+\bibitem{openai} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, Nov. 24, 2026, Theorem \texttt{thm:main}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/build/intro.tex\#L22-L32}{Pinned source}; ProveIt web family 379.3.
+\bibitem{anthropic} Anthropic, \emph{Arithmetic circuit lower bounds and VP versus VNP}, AF-V01--V04, 2026. \href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336}{Pinned repository}; ProveIt web A4.
+\bibitem{pit} ProveIt, \emph{Deterministic identity testing in time $2^{n^{o(1)}}$ for arithmetic circuits and for the closure of VP}, Dec. 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/pit-from-permanent-hardness}{Package}.
+\bibitem{pfmon} ProveIt, \emph{Exact global constraints in Pfaffian networks}, Dec. 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/pfaffian_monoid_complexity}{Package}.
+\bibitem{goel} D. Goel, \emph{Exact and Modular Counting Dichotomies for Group-Labeled Perfect Matchings}, version 2, Dec. 1, 2026. \href{https://hexagonmath.org/2611.01450v2}{Record}; \href{https://hexagonmath.org/2611.01449v2}{expanded version} (especially bounded-treewidth derandomization).
+\bibitem{ki} V. Kabanets and R. Impagliazzo, Derandomizing polynomial identity tests means proving circuit lower bounds, \emph{Computational Complexity} 13 (2004), 1--46.
+\bibitem{dsy} Z. Dvir, A. Shpilka and A. Yehudayoff, Hardness-randomness tradeoffs for bounded depth arithmetic circuits, \emph{SIAM J. Comput.} 39 (2009), \href{https://doi.org/10.1137/080735850}{DOI}.
+\bibitem{andrews} R. Andrews, \emph{Algebraic Hardness versus Randomness in Low Characteristic}, ECCC TR20-081, 2020. \href{https://eccc.weizmann.ac.il/eccc-reports/2020/TR20-081/}{Record}.
+\end{thebibliography}
+\end{document}

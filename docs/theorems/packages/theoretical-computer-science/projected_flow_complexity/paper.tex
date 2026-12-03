@@ -1,0 +1,261 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{24,49,78}
+\hypersetup{pdftitle={Counting distinct observations of optimal submodular flows},pdfauthor={Research note}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B}\newcommand{\F}{\mathcal F}\newcommand{\opt}{\operatorname*{argmin}}
+\newcommand{\TV}{\operatorname{TV}}\newcommand{\FPRAS}{\textsc{Fpras}}
+\title{\color{ink}\textbf{Counting Distinct Observations of\newline Optimal Submodular Flows}\\[0.45em]\large An exact elimination law, polynomial-time approximate counting, and a three-family hardness boundary}
+\author{Research note derived from the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the catalogued fully polynomial randomized approximation scheme for common integer polymatroid bases with binary capacities, we prove a projection theorem for bounded integral submodular flows. Arbitrarily many hidden arcs can be removed by adding one explicit cut function to the balance rank. The resulting instance counts \emph{distinct} visible arc vectors, not their completions. A potential-based convex dual certificate extends the theorem to the distinct visible restrictions of global minimizers of separable discrete-convex costs. An incidence-tree construction then handles simultaneous observations of selected edge flows, nodal imbalances, and laminar families of incident-edge totals, with binary bounds and convex costs on these quantities. The projected count has an FPRAS, deterministic extension tests and witness recovery, and a bounded-time almost-uniform sampler that is always extendable. Two arbitrary laminar families on parallel arcs are supported (one at each endpoint); three partition families already make extension NP-complete, even if every pair of families is feasible. The deductions are proved below; the recent approximate-counting input is assumed, not independently verified. Priority for the new combination of statements is not established.
+\end{abstract}
+
+\section{Main results and the distinction from prior work}
+Let $G=(V,A)$ be an explicitly listed directed multigraph; loops, parallel arcs and signed lower bounds are allowed. Define $D$ using the net-inflow convention,
+\[
+ (Df)_v=\sum_{e:h(e)=v} f_e-\sum_{e:t(e)=v} f_e.
+\]
+For $S\subseteq V$ write $x(S)=\sum_{v\in S}x_v$. A normalized, fully submodular function $g:2^V\to\Z$ satisfies $g(\varnothing)=0$ and $g(S)+g(T)\ge g(S\cup T)+g(S\cap T)$. Here $g(V)=0$; negative values are allowed. Its base polytope is
+\[
+ \B(g)=\{y\in\R^V:y(V)=g(V),\ y(S)\le g(S)\ \text{for every }S\subseteq V\}.
+\]
+The bounded integer flow family is
+\begin{equation}\label{eq:family}
+ \F(g,l,u)=\{f\in\Z^A:l\le f\le u,\ Df\in\B(g)\}.
+\end{equation}
+Bounds are finite binary integers. A rank oracle for $g$ returns exact integers of a promised bit bound. Separable costs have exact rational value oracles of promised bit bound, and the successive differences of each coordinate cost are nondecreasing. The oracle model counts oracle calls and all other bit operations, including query and answer encodings; the oracle's internal computation is excluded. Let $L$ denote the total binary input size, including the graph, bounds, sizes of explicitly listed observations, and bit bounds on oracle answers. Polynomial-size accuracy parameters are included as usual. No dependence polynomial in the \emph{numeric} capacities is allowed.
+
+\begin{theorem}[Exact projection and counting]\label{thm:projection}
+Partition $A=P\sqcup H$ into visible and hidden arcs. Set
+\begin{align}
+ q_H(S)&=(D_Hl_H)(S)+\sum_{\substack{e\in H:\ h(e)\in S,\ t(e)\notin S}}(u_e-l_e),\label{eq:q}\\
+ g_P(S)&=g(S)+q_H(V\setminus S).\label{eq:elimination}
+\end{align}
+Then $g_P$ is normalized integral fully submodular, $g_P(V)=0$, and
+\begin{equation}\label{eq:projection}
+ \{f_P:f\in\F(g,l,u)\}=\F_P(g_P,l_P,u_P).
+\end{equation}
+Here $\F_P$ is the flow family on the original vertex set and only the visible arc set. The formula holds over the reals as well, and every integral point on the right has an integral hidden completion. One evaluation of $g_P$ needs one evaluation of $g$ and $O(|H|+|V|)$ elementary operations on polynomial-bit integers.
+
+Assuming the recent common-integer-polymatroid-base FPRAS, the number of distinct vectors on the left admits an FPRAS of worst-case bit and oracle complexity $\operatorname{poly}(L,\epsilon^{-1},\log(1/\delta))$. There is an exact deterministic polynomial-time extension test and witness construction. When the set is nonempty, an $\eta$-almost-uniform sampler has worst-case cost $\operatorname{poly}(L,\eta^{-1})$ and returns an extendable vector on every execution. The same statements hold for restrictions of \emph{globally optimal} flows of any separable discrete-convex cost as specified above, with a polynomial-time preprocessing of the capacities and rank oracle.
+\end{theorem}
+
+The projection count is not the count of flow vectors and is not the count of imbalance vectors. For example, three parallel arcs from $s$ to $t$ have capacities $[0,N]$ and required total flow $N$. Observe only the first arc. The $N+1$ possible observations $j=0,\ldots,N$ have respectively $N-j+1$ completions. The uniform full-flow marginal is proportional to $N-j+1$, not uniform on the observations. The ratio of the largest and smallest fiber sizes is $N+1$, exponential in the bit length of $N$. Thus projecting a uniform flow sampler cannot justify the theorem.
+
+\begin{theorem}[Joint observables and optimal signatures]\label{thm:observables}
+In addition to arbitrary selected arc coordinates and selected nodal imbalances, allow observations of sums $\sum_{e\in S}f_e$, where for each vertex the designated subsets of its outgoing arcs form a laminar family, and independently the designated subsets of its incoming arcs form a laminar family. Each family is explicitly listed; laminar means any two sets are disjoint or nested. Allow arbitrary integer interval restrictions on any of these quantities and separable discrete-convex costs on them or the original arc flows. Then the number of distinct feasible joint observation vectors, and the number of distinct joint observation vectors of globally optimal solutions, have all the counting, testing, lifting and sampling guarantees of Theorem~\ref{thm:projection}. The observation vector can include any subcollection of the listed quantities, and coordinates are not required to be independent.
+\end{theorem}
+
+\begin{theorem}[Two laminar families versus three partitions]\label{thm:boundary}
+On a collection of parallel arcs, two arbitrary laminar families of subset sums, with binary interval restrictions and separable convex costs, fall within Theorem~\ref{thm:observables}. Allowing three independent partition families with prescribed sums already makes feasibility NP-complete, even when all arcs have bounds $[0,1]$, all prescribed sums are $1$, and every pair of the three partition families is jointly feasible (with the same total-flow requirement). The count of feasible original arc vectors is the number of perfect three-dimensional matchings under a parsimonious reduction. An FPRAS for this three-family class, including the promise, would imply $\mathsf{RP}=\mathsf{NP}$.
+\end{theorem}
+
+\paragraph{What is new relative to the inspected catalog.} OpenAI entry 114.1 supplies the difficult FPRAS for common integer polymatroid bases \cite{openai114}. The ProveIt package \texttt{submodular\_flow\_research} already derives counting and sampling of complete feasible and optimal flows, distinct entire imbalance vectors, and a hardness result for two independent imbalance constraints \cite{parent}. Entry 115.2 also covers ordinary bounded flows via contingency tables \cite{openai115}. This note does not claim any of those as new. Instead it eliminates arbitrary hidden arc coordinates, preserves the original flow representation through convex optimization, compiles joint laminar observations, and obtains a two-family/three-family boundary for interval-constrained observations on parallel arcs. The core geometric ingredients are classical; the algorithmic combination is conditional on the new counting input. We have not established a worldwide first result.
+
+\section{Imported results and basic geometric lemmas}
+\paragraph{Recent input (assumed).} Let $r_1,r_2$ be normalized nondecreasing integral submodular functions on a common finite set $E$ with equal total $R$. Given exact rank-value oracles, the family $\B(r_1)\cap\B(r_2)\cap\Z^E$ has a uniform FPRAS. With relative error $0<\epsilon<1$ and failure probability $0<\delta<1$, the time and number of oracle calls on \emph{every} execution are polynomial in $|E|$, the binary input size, $\epsilon^{-1}$ and $\log(1/\delta)$. Empty instances return zero on every execution. This is precisely the main theorem of the binary-capacity paper (not a unary expansion into matroids) \cite{openai114}.
+
+\paragraph{Classical inputs.} We use Edmonds' greedy theorem for fully submodular base polyhedra, integrality of intersection of two integral polymatroid base polytopes, polynomial oracle-time submodular function minimization (SFM), polynomial-bit exact rational linear optimization by strong separation on well-described polyhedra, and integrality of bounded network flows \cite{edmonds,schrijver,iff,gls}. They are not additional recent conjectural premises. We record the relevant reductions to keep the input size explicit.
+
+\begin{lemma}[Minkowski and integral decomposition]\label{lem:minkowski}
+For normalized fully submodular functions $a,b$ on a common finite set $V$, not necessarily nondecreasing,
+\[
+ \B(a+b)=\B(a)+\B(b).
+\]
+If both functions are integer-valued, every integer point of the left side is a sum of integer points of the two bases. Also $-\B(b)=\B(b^-)$ with $b^-(S)=b(V\setminus S)-b(V)$.
+\end{lemma}
+\begin{proof}
+Base polytopes of finite-valued normalized fully submodular functions are nonempty and bounded; the greedy theorem gives their support functions. For a linear functional with weights ordered decreasingly, the support is the weighted telescoping sum of the values on the associated chain, hence linear in the rank function. Thus the two compact convex sets have identical support functions, proving the real Minkowski identity. The negation formula follows directly from total equality and complement inequalities.
+
+For $z\in\B(a+b)\cap\Z^V$ set $t(S)=z(S)+b(V\setminus S)-b(V)$. It is normalized, integral and fully submodular; $t(V)=a(V)$ and $z-\B(b)=\B(t)$. By the real identity $\B(a)\cap\B(t)$ is nonempty. Choose an integer modular vector $w$ with
+\[
+ w_v\ge\max\{0,a(V\setminus\{v\})-a(V),t(V\setminus\{v\})-t(V)\}.
+\]
+Diminishing returns makes $a+w$ and $t+w$ nondecreasing, since the marginal at $V\setminus\{v\}$ is the smallest marginal for element $v$. The common base intersection after translation by $w$ is therefore an integral polymatroid intersection of equal total. It has an integer point. Translating back gives $x\in\B(a)\cap\B(t)\cap\Z^V$, and $z-x\in\B(b)\cap\Z^V$. The same result for finitely many summands follows by induction.
+\end{proof}
+
+\begin{lemma}[Image of a box under incidence]\label{lem:boximage}
+For the function $q_H$ of \eqref{eq:q},
+\[
+ D_H[l_H,u_H]=\B(q_H),\qquad
+ D_H([l_H,u_H]\cap\Z^H)=\B(q_H)\cap\Z^V.
+\]
+\end{lemma}
+\begin{proof}
+Each arc contributes the normalized rank function $q_e(S)=l_e(\mathbf1_{h\in S}-\mathbf1_{t\in S})+(u_e-l_e)\mathbf1_{h\in S,t\notin S}$. The directed-cut indicator is submodular (it is $\mathbf1_{h\in S}-\mathbf1_{\{h,t\}\subseteq S}$ when $h\ne t$), the first term is modular, and a loop contributes zero. The base polytope for a nonloop arc is the segment $\{k(\mathbf e_h-\mathbf e_t):l_e\le k\le u_e\}$: outside its endpoints coordinates are zero by singleton and complement bounds, and the endpoint bounds and total enforce this segment. For a loop the base is the singleton zero, realized by any allowed arc value. Since $q_H=\sum_{e\in H}q_e$, Lemma~\ref{lem:minkowski} gives the two identities, with the integral version using integer endpoints and integer decomposition. The empty sum has base $\{0\}$.
+\end{proof}
+
+\section{The elimination theorem}
+\begin{proof}[Proof of the geometric part of Theorem~\ref{thm:projection}]
+For a fixed visible vector $x$ in its box, a real hidden completion exists precisely when
+\[
+ D_Px\in\B(g)-D_H[l_H,u_H].
+\]
+By Lemmas~\ref{lem:minkowski} and \ref{lem:boximage}, this set is $\B(g)+\B(q_H^-)=\B(g+q_H^-)$, with $q_H^-(S)=q_H(V\setminus S)$ since $q_H(V)=0$. This gives the explicit formula \eqref{eq:elimination}; it is submodular because composition with complement preserves submodularity. Normalization and total zero follow from $q_H(\varnothing)=q_H(V)=0$. If $x$ is integral, the integer decomposition property gives $D_Px=b-c$ for integer $b\in\B(g)$ and $c\in\B(q_H)$. Lemma~\ref{lem:boximage} supplies an integral hidden vector with imbalance $c$. Then $D_Px+D_Hf_H=b$. Conversely every integral completion obviously satisfies the projected constraints. This proves \eqref{eq:projection} exactly.
+\end{proof}
+
+\paragraph{Interpretation and repeated elimination.} Removing an arc adds its reversed imbalance-box rank. Eliminating $H_1$ and then $H_2$ adds $q_{H_1}(V\setminus S)+q_{H_2}(V\setminus S)$, exactly the rank of simultaneous elimination, since the two arc sets are disjoint. No enumeration of hidden assignments, subset cuts, or capacity units is needed. The vertex set need not be reduced; isolated vertices are retained. This is important for submodular constraints involving them.
+
+\paragraph{Extension testing and lifting.} For integer $x$ with correct bounds, the hidden residual problem is a bounded submodular flow with rank $g(S)-(D_Px)(S)$, still normalized, fully submodular and of total zero. A candidate rational hidden vector can be separated from this polytope by minimizing the slack $g(S)-(D_Px+D_Hf_H)(S)$ using SFM and checking box bounds. Rational coefficients have polynomial bit size. The residual polytope is integral: the two-port representation in Lemma~\ref{lem:ports} below applies, and an affine bijection with an integral common-base intersection preserves integrality. Exact rational linear programming from separation can test feasibility and find an integer vertex by successive lexicographic minimization of the hidden coordinates. The hidden box is bounded, so after at most $|H|$ minimizations a point is uniquely specified. Alternatively one can find an integer decomposition in Lemma~\ref{lem:minkowski} and recover a bounded flow with the prescribed imbalance using integral max flow. Both procedures have polynomial bit and oracle cost. This is a deterministic test, not a probabilistic test based on an approximate count.
+
+\section{From submodular flow to the counting input}
+We include a self-contained version of the known two-port reduction \cite{parent}; it also proves real-polytope integrality used in this note.
+\begin{lemma}[Binary-capacity two-port representation]\label{lem:ports}
+Every flow polytope \eqref{eq:family} with real-valued variables instead of integers is empty or is affinely and integrally bijective to an intersection of two integral polymatroid base polytopes on $2|A|$ elements. The two rank oracles and emptiness prechecks require polynomially many calls to the original rank oracle and polynomial bit work.
+\end{lemma}
+\begin{proof}
+Write $c_e=u_e-l_e$, $R=\sum_e c_e$, and $b_v=\sum_{e:t(e)=v}c_e$. Introduce two nonnegative port coordinates per arc: $x_{e^+}=f_e-l_e$, $x_{e^-}=c_e-x_{e^+}$. The head port belongs to $h(e)$ and the tail port to $t(e)$; write $\pi$ for this map, and $z_v$ for the sum of ports at $v$. Then $z=Df-Dl+b$ and $z(V)=R$. Define $h(S)=g(S)-(Dl)(S)+b(S)$. If $h$ is negative anywhere, no feasible nonnegative $z$ exists; SFM detects this. Otherwise let
+\[
+ s(S)=\min_{T\supseteq S}h(T).
+\]
+It is normalized, nondecreasing and submodular: use the intersection and union of minimizing supersets as competitors. It has total $R$, and for nonnegative $z$ of total $R$, the inequalities for $h$ and for $s$ are equivalent (if $z\ge0$, $z(S)\le z(T)$ for $T\supseteq S$). Its oracle is SFM over $V\setminus S$. On the port set $E$ define
+\[
+ r_1(Q)=\sum_{e:\ Q\cap\{e^+,e^-\}\ne\varnothing}c_e,
+ \qquad r_2(Q)=s(\pi(Q)).
+\]
+The first is a weighted coverage rank. The second is submodular by monotonicity of $s$ and the containment $\pi(Q\cap Q')\subseteq\pi(Q)\cap\pi(Q')$; it is also normalized and nondecreasing. If $r_2(E)<R$, no feasible ports exist, since their aggregate is supported on $\pi(E)$; otherwise totals agree. The bases of $r_1$ are exactly the nonnegative port vectors with $x_{e^+}+x_{e^-}=c_e$ on every pair. The bases of $r_2$ are exactly the nonnegative port vectors of total $R$ whose aggregate lies in $\B(s)$: use $x(Q)\le z(\pi(Q))$, and conversely evaluate on $\pi^{-1}(S)$ and use monotonicity. Combining the two gives the claimed bijection and its inverse $f_e=l_e+x_{e^+}$. By integral polymatroid intersection the polytope is integral, including when some coordinates are fixed. All ranks have values between zero and $R$, which has polynomial bit length. All oracle constructions have fixed nesting depth.
+\end{proof}
+
+Apply this lemma to the visible network and rank $g_P$. Every visible vector corresponds to exactly one port vector, regardless of its number of hidden completions. The imported FPRAS therefore estimates the projected count with the claimed relative guarantee and worst-case polynomial bit complexity. The case $P=\varnothing$ is handled by the exact feasibility test (zero or one empty observation); zero capacities also cause no difficulty. This establishes the feasible counting assertion in Theorem~\ref{thm:projection}.
+
+\section{Global convex optima are themselves a flow family}\label{sec:opt}
+It is not sufficient to count visible values after ignoring costs on the hidden arcs: some completions might be expensive. We first characterize \emph{all} global minimizers as the integral points of another submodular flow instance in the \emph{same arc coordinates}. This is the representation needed to apply the elimination law. The proof uses a potential dual, not an equality imposing an arbitrary total cost.
+
+Let $\phi_e:[l_e,u_e]\cap\Z\to\Q$ be discrete convex and let $\widetilde\phi_e$ denote its piecewise linear interpolation. If the flow polytope is nonempty, the continuous minimum of $\sum_e\widetilde\phi_e(f_e)$ equals the integral minimum $M$: at any real optimizer, restrict each coordinate to the box between its floor and ceiling, on which the objective is affine. Lemma~\ref{lem:ports} makes that restricted polytope integral, hence some integral vertex attains the same objective. Fixed coordinates are treated as singletons.
+
+\begin{lemma}[Optimality certificate preserving the graph]\label{lem:opt}
+A deterministic polynomial-time oracle procedure either certifies infeasibility or outputs a rational vertex potential $p\in\Q^V$, integral intervals $[a_e,b_e]\subseteq[l_e,u_e]$, and an exact oracle for an integral fully submodular function $g^p$ of total zero such that
+\begin{equation}\label{eq:optflow}
+ \opt_{f\in\F(g,l,u)}\sum_e\phi_e(f_e)=\F(g^p,a,b).
+\end{equation}
+It also determines the exact optimum value. The new rank oracle uses at most $2|V|$ calls to $g$ per query (up to precomputation), and all new data have polynomial bit length.
+\end{lemma}
+\begin{proof}
+Test feasibility first as above. Let $\mathcal V$ be the finite vertex set of $\B(g)$. Consider the implicit rational linear program
+\begin{align*}
+ \max\quad & s+\sum_{e\in A}t_e\\
+ s&\le p\cdot y\qquad(y\in\mathcal V),\\
+ t_e&\le\phi_e(k)-(p_{h(e)}-p_{t(e)})k
+ \quad(l_e\le k\le u_e,\ k\in\Z).
+\end{align*}
+In these equations $t_e$ is a scalar variable, while $t(e)$ denotes the tail vertex. Finite LP duality identifies the optimum with $M$: represent the imbalance as a convex combination of vertices of $\B(g)$ and each arc-cost point as a convex combination of its integer breakpoints, impose $Df=y$, and minimize the sum of interpolated costs. At a fixed flow, convexity identifies the minimum cost with the interpolation. The potential is the dual multiplier for the coupling constraint. This conceptual primal may be exponentially large; it is never constructed.
+
+The implicit dual has $|V|+|A|+1$ variables and admits strong separation: minimize $p\cdot y$ by greedy ordering in $\B(g)$; minimize the adjusted discrete-convex cost over an arc interval by binary search on its nondecreasing successive differences. The latter uses $O(1+\log(u_e-l_e+1))$ exact rational comparisons. Base vertices are integral greedy differences of polynomial-bit rank values; arc breakpoints and costs have polynomial bit length by assumption. The finite rational LP has an attained finite optimum and all its coefficients have polynomial bit length. The small-rational-solution bound allows a polynomial-bit box containing an optimum even in the presence of lineality. Exact LP via separation therefore returns an optimal potential and scalars in polynomial oracle-bit time.
+
+For every feasible integral $f$ the identity
+\begin{align*}
+ \sum_e\phi_e(f_e)-M
+ ={}&(p\cdot Df-s)\\
+ &+\sum_e\bigl[\phi_e(f_e)-(p_{h(e)}-p_{t(e)})f_e-t_e\bigr]
+\end{align*}
+is a sum of nonnegative terms. It vanishes exactly when the imbalance minimizes $p\cdot y$ over $\B(g)$ and each coordinate minimizes its adjusted cost. Indeed a feasible global optimizer exists, so at an optimal dual certificate each individual lower bound is attained by such a point. The coordinate minimizer set is a nonempty integer interval $[a_e,b_e]$, computable by locating the first nonnegative and first strictly positive successive differences, with endpoint conventions if a search fails. This accounts for flat cost segments and signed bounds.
+
+To describe the balance face, order the distinct potential values increasingly, let $C_1,\ldots,C_j$ be the tied blocks, and let $S_i=C_1\cup\cdots\cup C_i$ with $S_0=\varnothing$. Set
+\begin{equation}\label{eq:face}
+ g^p(T)=\sum_{i=1}^j\left[g(S_{i-1}\cup(T\cap C_i))-g(S_{i-1})\right].
+\end{equation}
+This is the direct sum of restricted-contracted submodular functions, normalized and with total $g(V)=0$. By the greedy theorem and the telescoping expansion of $p\cdot y$, a base minimizes this objective exactly when $y(S_i)=g(S_i)$ for each prefix before the last. Such a point obeys every block's contracted inequalities by subtracting the tight prefix. Conversely a base of the direct sum has the specified prefix totals and, by diminishing returns, its inequality for arbitrary $T$ implies $y(T)\le g(T)$: the sum in \eqref{eq:face} is at most $g(T)$ by adding the blocks of $T$ in order. Thus $\B(g^p)$ is exactly the minimizing face. This argument does not require monotonicity. The gap identity now proves \eqref{eq:optflow}. Formula \eqref{eq:face} needs at most two original rank calls per block; the bit lengths of all sums and differences are polynomial.
+\end{proof}
+
+\paragraph{Optimal projection.} Apply Theorem~\ref{thm:projection}'s geometric part to \eqref{eq:optflow}, using $q_H$ computed with \emph{the new bounds} $[a_e,b_e]$ and the new balance rank $g^p$. The resulting projected instance counts exactly those visible vectors having at least one globally optimal completion. Every witness returned by the residual feasibility procedure is optimal for the original costs. The exact minimum, precomputed globally, never needs to be recomputed per observation. The counting oracle is still applied only to one pair of polymatroids; the costs do not introduce a third rank constraint.
+
+\section{Almost-uniform sampling of distinct signatures}
+Let $\Omega$ denote either the projected feasible family or the projected optimal family after the appropriate preprocessing. A restriction to any binary coordinate subbox is still an instance of the same projected flow problem: tighten its arc bounds, without changing the already computed rank of the projected network. Therefore all subboxes have a deterministic zero test and an FPRAS. (For optimal observations, do not reoptimize after tightening the bounds; retain the globally optimal representation.)
+
+Let $d=\sum_{e\in P}\lceil\log_2(b_e-a_e+1)\rceil$ for the projected box, using the original bounds in the feasible case. There are at most $d$ bisections on any path to a single integer vector. When $d=0$, the exact test suffices. Otherwise the ideal uniform sampler chooses the two children in proportion to their exact counts $Z_0,Z_1$. Test each child's nonemptiness deterministically, and skip empty children. When both are nonempty, independently estimate the counts with tolerance $\alpha=\eta/(16d)$ and failure probability $\beta=\eta/(16d)$. On joint success the ratio $\widehat Z_0/(\widehat Z_0+\widehat Z_1)$ differs from $Z_0/(Z_0+Z_1)$ by at most $2\alpha/(1-\alpha)\le4\alpha$. On an invalid estimate (e.g. zero when the exact count is positive), use probability $1/2$. Round to a dyadic probability with error at most $2^{-k}\le\eta/(4d)$ and use $k$ unbiased bits. This branch remains feasible regardless of the estimates.
+
+Conditioned on any history, fresh estimation randomness bounds the one-step transition deviation from ideal by $4\alpha+2\beta+2^{-k}$. Couple the ideal and implemented paths until their first divergence. Their total variation distance is at most $d(4\alpha+2\beta+2^{-k})\le\eta$. The algorithm uses at most $2d$ approximate-counting calls, at most $2d$ exact child feasibility tests and $O(d\log(d/\eta))$ additional sampling bits, plus polynomial preprocessing and arithmetic. All steps are polynomial in the binary input length and $1/\eta$, and all execution paths end at an extendable observation. A deterministic lift can then supply a representative optimal or feasible completion; we make no uniformity claim about those representative completions.
+
+\section{Compiling joint laminar observations}\label{sec:laminar}
+\begin{proof}[Proof of Theorem~\ref{thm:observables}]
+First handle selected imbalance coordinates. For every vertex $v$ whose net imbalance is to be observed, restricted, or charged a cost, introduce a private copy $v'$ and an arc $v\to v'$ with value $z_v$. The original vertex $v$ is now required to have net imbalance zero. Transfer the original rank constraint from $v$ to $v'$; for unmodified vertices keep their original labels. More precisely the new rank is the relabelled $g$ on the representative vertices, in direct sum with the zero modular rank on the old copies. The base of a direct sum is the Cartesian product of the bases (the total equality and block inequalities force each block total). Thus $z_v=(Df)_v$ in every extended feasible flow. Give the new arc safe bounds equal to the minimum and maximum of $(Df)_v$ over the original arc box, computable by summing appropriate incident lower and upper bounds; exclude loops because they cancel. Intersect with any stipulated interval restriction. These added arc values are uniquely determined by the original flow.
+
+Next handle subset sums at each original vertex. For its outgoing incident arcs, augment the listed laminar family by all singletons and the entire nonempty incidence set. Form the inclusion tree: each proper set's parent is its smallest strict containing set, and all leaves are singleton sets. Connect the original vertex to the full-set node, then each parent to its child, using directed tree arcs away from the vertex. Give the edge into the node $S$ the interval $[\sum_{e\in S}l_e,\sum_{e\in S}u_e]$. Require zero imbalance at every tree node. Reattach the tail of each original arc to its corresponding singleton leaf; preserve its capacity. For incoming incident arcs use a separate tree with all tree edges directed \emph{towards} the original vertex, reattaching the heads of original arcs to their leaves. For loops the outgoing and incoming leaves are distinct. Empty sets have constant sum zero: reject if their prescribed interval excludes zero, add their constant cost to the optimum, and reinsert zero in any observed signature. The added nodes have zero modular balance rank, in direct sum with the preceding rank.
+
+Conservation at leaves and then inductively at internal tree nodes forces each associated tree arc to equal the sum of the original incident arc values in its subtree, in either orientation. The children partition their parent, because singletons were added. Conversely assigning these sums satisfies all new conservation equations and safe bounds. Net imbalance at each original vertex, including the imbalance measurement arc if present, is unchanged. This is an affine integral bijection between original feasible flows and the extended feasible flows before further restrictions. It works for signed flows as well as nonnegative flows. One tree arc per distinct listed group or added tree node suffices; there is no unit-capacity expansion. All new bounds are sums of binary integers of polynomial bit length.
+
+Now intersect each measurement arc's box with the requested observation interval, returning infeasible immediately on an empty interval. Put a supplied convex cost on its corresponding arc; if several costs refer to the same measured coordinate, add them, preserving discrete convexity. Any selected original coordinate is represented by its relocated original arc, and any selected balance or aggregate by its measurement arc. Repeated observations of the same coordinate can be removed and reinserted, since this is a bijection on joint signatures. Apply Lemma~\ref{lem:opt} if globally optimal signatures are required and then project onto precisely the selected arcs using Theorem~\ref{thm:projection}. The entire construction has polynomial explicit size and rank evaluation cost. Its inverse reads the original arcs, so witness recovery and exact extension testing have the required meanings. This proves the theorem.
+\end{proof}
+
+\paragraph{An example beyond separate arc and imbalance observations.} At a distribution hub, observe the total shipment to a region, selected subregion totals nested inside the region, and some individual shipments. At each receiving vertex observe independently selected incoming totals and net inventory change. The two incidence trees may interact through every shipment; their aggregate vectors need not be independent. Even with convex penalties on all these aggregate totals, the theorem counts distinct joint reports of the optimal distribution plans rather than counting the plans themselves.
+
+\begin{corollary}[Binary-size interface networks]\label{cor:interfaces}
+For a system of directed flow modules on disjoint vertex sets, let each interface coordinate occur at exactly two module terminals with opposite signs in their prescribed net-inflow equations. Internal arc bounds, interface bounds and all prescribed offsets are finite binary integers. Then there is an FPRAS for the number of distinct feasible interface vectors, or the distinct interface vectors of globally optimal plans under separable discrete-convex internal and interface costs. Testing and lifting are deterministic polynomial-time, and almost-uniform sampling has the above guarantees. The module coupling graph may have arbitrary cycles and size.
+\end{corollary}
+\begin{proof}
+If a module requires net inflow from its internal arcs $b_v+z$ at one terminal and another requires $b_w-z$ at the other, insert one interface arc $v\to w$ of flow $z$. The combined imbalance is fixed at the vector of offsets $b$. Multiple incident interface coordinates can be summed in the same terminal equation; the same construction works. If the offsets do not sum to zero, the combined instance is infeasible. Otherwise the fixed vector is represented by the modular rank $S\mapsto b(S)$. All costs are separable on the joined graph, and the desired interface signatures are precisely its projections onto the new arcs. Apply Theorem~\ref{thm:projection} and Lemma~\ref{lem:opt}. A coherent simultaneous reversal of a module's sign convention is harmless; arbitrary inconsistent same-sign couplings are not covered.
+\end{proof}
+
+\section{A sharp obstruction: three partition families}\label{sec:hardness}
+\begin{proof}[Proof of Theorem~\ref{thm:boundary}]
+For parallel arcs from $s$ to $t$, use one laminar family on the outgoing incidence at $s$, and the second on the incoming incidence at $t$. This is exactly Theorem~\ref{thm:observables}, so two independent families are supported.
+
+For hardness take an instance of perfect three-dimensional matching: three sets $X,Y,Z$ of size $q$, and a set $T\subseteq X\times Y\times Z$ of allowed triples. For each triple $\tau$ create a parallel arc of flow $f_\tau\in[0,1]\cap\Z$, with total flow prescribed to be $q$. In partition family one, group triples by their $X$ coordinate; in family two, by $Y$; in family three, by $Z$. Each group is required to have flow sum exactly one. The feasible integral arc vectors are precisely the indicator vectors of perfect 3D matchings. This map is parsimonious; feasibility is in NP and NP-hard by the classical 3D matching theorem \cite{karp}. Empty classes imply infeasibility and can be handled before the reduction.
+
+For the pairwise-feasible promise, test perfect matching in each of the three bipartite projections of $T$. Two partition families are jointly feasible exactly when their associated bipartite projection has a perfect matching: for each selected projected pair choose any supporting triple, which yields distinct selected arcs and obeys the two families. If any test fails, the original 3DM count is zero; replace the instance by the fixed no-instance on three sets of size two with triples
+\[
+ (1,1,1),\quad(1,2,2),\quad(2,1,2),\quad(2,2,1).
+\]
+Each bipartite projection is complete, but no pair of triples differs in all three coordinates. Thus it is a no-instance satisfying the promise. If all pair tests pass, keep the original instance. This preserves the count and proves hardness under the promise. An FPRAS that guarantees zero on every empty instance immediately gives an RP algorithm for 3DM: test the projections, apply the approximation with constant relative error less than one and failure probability at most $1/4$, and accept precisely for positive output. For a general FPRAS without this zero guarantee, use the standard self-reduction deleting triples with positive estimated remaining count, testing the pairwise promise at each call, and verify the final matching deterministically. A union bound over polynomially many estimates proves success on yes-instances; no-instances never pass the verification. Hence $\mathsf{RP}=\mathsf{NP}$.
+\end{proof}
+
+The negative result concerns the ability to impose arbitrary prescribed sums from three families, not the count of unconstrained images under three arbitrary linear maps. It does not contradict the positive theorem: the third partition cannot in general be placed on either incidence tree without crossing the first two. The hardness already holds for ordinary fixed-balance flows with zero costs. For interface modules the same example can be expressed using three stars-of-groups networks with one binary variable per triple occurring in three modules, with unit group supplies. It shows why the two-terminal condition of Corollary~\ref{cor:interfaces} is substantive, even when all pairwise module checks pass.
+
+\section{Complexity ledger, evidence, and open problems}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.49\linewidth}p{0.44\linewidth}@{}}
+\toprule
+Problem or operation & Guarantee \\
+\midrule
+Remove any hidden arc set & One cut-rank formula; one original rank query per evaluation \\
+Distinct feasible or globally optimal observations & FPRAS, polynomial in binary input size and accuracy parameters \\
+Test or lift a prescribed signature & Deterministic polynomial oracle-bit time \\
+Almost-uniform distinct signature generation & Worst-case polynomial in $L,1/\eta$; valid on every execution \\
+Two laminar families on parallel arcs & Same positive guarantees \\
+Three partition families with exact group sums & NP-complete feasibility; no FPRAS unless RP=NP \\
+\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{Exact versus approximate.} The exact projected-count problem is already \#P-hard under polynomial-time counting reductions for ordinary unit-capacity networks: take source-to-row and column-to-sink arcs fixed at one, row-to-column arcs for the edges of a bipartite graph, and require zero net imbalance at internal vertices and the corresponding fixed source and sink balances. Observing just the row-to-column arcs identifies perfect matchings bijectively; the permanent is \#P-complete \cite{valiant}. In the explicit polynomial-time rank-oracle setting, projected counts belong to \#P: guess each visible integer coordinate in a fixed-length binary representation, rejecting out-of-range strings, and deterministically test extendability. For the optimal version, preprocess the globally optimal representation and perform the same test. There is one accepting branch per distinct signature, not per completion. Thus exact counting is \#P-complete under the usual counting reductions in this setting. This does not claim a parsimonious reduction from arbitrary \#SAT (which would contradict the deterministic feasibility result unless P=NP).
+
+\paragraph{Crossing-submodular extension.} The inspected ProveIt parent paper proves effective full truncation for finite-valued crossing-submodular balance data with $g(\varnothing)=g(V)=0$: test emptiness and, if nonempty, compute the fully submodular rank $g^*(S)=\max_{y\in\B(g)}y(S)$ using polynomial-bit exact LP and interval-restricted SFM \cite[Section 3]{parent}. Assuming that catalogued result, all our statements extend to this crossing-submodular model by preprocessing with $g^*$; the subsequent proofs use full submodularity only. We do not extend to arbitrary crossing families with missing or infinite set values.
+
+\paragraph{Verification and literature limits.} Both the root and \texttt{web} indexes of ProveIt were inspected, including the OpenAI TCS catalog, Anthropic fine-grained/counting statements, the Hexagon complexity catalog, the full statement of OpenAI 114.1, and the related local submodular-flow paper. The exact parent source explicitly handles full flows and imbalance projections, not arbitrary hidden-arc projection with joint laminar observables. A targeted repository search for projection/submodular-flow terms and public search for projected integral-flow counting found classical submodular-flow and base-polyhedron work, the existing bounded-flow counting corollary, and related convex-flow work \cite{openai115,fair,eg}. The search was not exhaustive. The geometric operations may be familiar in discrete convex analysis; we make no claim that they are themselves new. The conditional complexity classification is the intended contribution. The accompanying Python tests passed 900 projection comparisons, 300 two-port checks, 180 convex-optimum/projection checks, joint laminar-lift checks, and the pairwise-feasible obstruction. They check algebraic identities and finite counterexamples by exhaustive enumeration; they do not implement the imported FPRAS, SFM, the ellipsoid method, or prove asymptotic bounds. No Lean verification has been performed. No repository was modified.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[nosep]
+\item Can the projection/observation FPRAS be made strongly polynomial in the oracle model, except for unavoidable reading, output, and accuracy costs? The imported algorithm currently gives only polynomial bit bounds with unspecified large exponents.
+\item Can the exact sampler for unrestricted contingency tables be adapted to projected submodular flow signatures, giving exact uniformity in polynomial expected time? The FPRAS-based bisection here provides almost-uniformity, not exact uniformity.
+\item Identify classes of crossing aggregate families beyond endpoint-wise laminarity which still admit a polynomial-size unique flow lift. Three partition families show that an unrestricted answer is impossible unless RP=NP.
+\item What is the complexity of counting distinct unconstrained images under three overlapping partition families? The feasibility hardness for prescribed sums does not settle this unconditioned counting problem.
+\item Can we count distinct near-optimal signatures at arbitrary cost thresholds, rather than exact global optima? The certificate used here describes the zero duality-gap set, not a positive gap shell.
+\end{enumerate}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
+\bibitem{openai114} OpenAI math, \emph{An FPRAS for Common Integer Polymatroid Bases with Binary Capacities}, 5 October 2026, main theorem. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/114-approximate-counting-of-common-integer/114.1-an-fpras-for-common-integer-polymatroid.md}{Catalog entry 114.1}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-FPRAS-for-Common-Integer-Polymatroid-Bases-with-Binary-Capacities-October-5-2026/build/sections/introduction.tex#L52-L67}{pinned theorem statement}. Assumed as requested.
+\bibitem{parent} ProveIt, \emph{Approximate counting and sampling of optimal integral submodular flows: Binary capacities, convex costs, and a two-constraint hardness boundary}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e0ead09522a664d375f6b7127c96cd58e9d1f150/docs/theorems/packages/theoretical-computer-science/submodular_flow_research/paper.tex}{Related research package}; see Theorems 1.1--1.3 and Sections 2--6.
+\bibitem{openai115} OpenAI math, \emph{An FPRAS for Cell-Bounded Contingency Tables}, 24 September 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/115-sampling-and-counting-contingency/115.2-an-fpras-for-cell-bounded-contingency.md}{Catalog entry 115.2}; \href{https://github.com/openai/math/blob/main/preprints/An-FPRAS-for-Cell-Bounded-Contingency-Tables-September-24-2026/build/sections/flows.tex}{bounded integral flows corollary}.
+\bibitem{edmonds} J. Edmonds, Submodular functions, matroids, and certain polyhedra, in \emph{Combinatorial Structures and Their Applications}, 1970, pp. 69--87.
+\bibitem{eg} J. Edmonds and R. Giles, A min-max relation for submodular functions on graphs, \emph{Annals of Discrete Mathematics} 1 (1977), 185--204.
+\bibitem{schrijver} A. Schrijver, \emph{Combinatorial Optimization: Polyhedra and Efficiency}, Springer, 2003. Polymatroid intersection, submodular flows and network-flow integrality.
+\bibitem{iff} S. Iwata, L. Fleischer and S. Fujishige, A combinatorial strongly polynomial algorithm for minimizing submodular functions, \emph{J. ACM} 48 (2001), 761--777.
+\bibitem{gls} M. Gr\"otschel, L. Lov\'asz and A. Schrijver, \emph{Geometric Algorithms and Combinatorial Optimization}, Springer, 1988. Exact rational separation and optimization.
+\bibitem{fair} A. Frank and K. Murota, Fair integral submodular flows, \emph{Discrete Applied Mathematics} 320 (2022), 416--434. \href{https://doi.org/10.1016/j.dam.2022.06.015}{DOI}.
+\bibitem{karp} R. M. Karp, Reducibility among combinatorial problems, in \emph{Complexity of Computer Computations}, 1972, pp. 85--103.
+\bibitem{valiant} L. G. Valiant, The complexity of computing the permanent, \emph{Theoretical Computer Science} 8 (1979), 189--201.
+\end{thebibliography}
+\end{document}

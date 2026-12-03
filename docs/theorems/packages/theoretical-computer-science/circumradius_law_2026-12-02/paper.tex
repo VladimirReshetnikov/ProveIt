@@ -1,0 +1,987 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,enumitem,array}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{inputE}{Input E}
+\newtheorem*{inputX}{Input X}
+\newtheorem*{inputC}{Input C}
+\newtheorem*{inputZ}{Input Z}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\FW}{\mathrm{FW}}
+\newcommand{\rk}{\mathrm R}
+\newcommand{\ark}{\widetilde{\mathrm R}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Gc}{G}
+\DeclareMathOperator{\conv}{conv}
+
+\title{The circumradius law\\[4pt]
+\large Universal lower bounds for the asymptotic rank of tensors\\
+in every rectangular format and every odd order}
+\author{Research note prepared for the ProveIt theorem collection}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The asymptotic rank of a tensor measures the cost per copy of computing
+many copies of a bilinear or multilinear map. The asymptotic rank
+conjecture predicts that it never exceeds the largest dimension. The
+preprint \emph{Euclidean geometry in the asymptotic spectrum of tensors}
+(OpenAI family~379.1) constructs, over every field, spectral points indexed
+by placements of the parties in a Hilbert space. Taking its theorems as
+given, we determine exactly what these spectral points say about tensors of
+an arbitrary format $n^{a}\times n^{b}\times n^{c}$. There are tensors of
+asymptotic rank at least $n^{\Gc(a,b,c)-o(1)}$, where $\Gc(a,b,c)$ is the
+diameter of the circle circumscribed about the triangle with side lengths
+$a,b,c$ when that triangle is acute, and the largest of $a,b,c$ when it is
+right or obtuse. For infinite fields this holds for generic tensors, and it
+holds per copy for direct sums. The bound exceeds every flattening rank
+exactly in the acute case, so the prediction ``asymptotic rank equals the
+largest dimension'' fails throughout the region $c^{2}<a^{2}+b^{2}$. We
+prove that no Euclidean placement gives more. The threshold itself, in the
+form that generic tensors beat flattening exactly when the triangle is
+acute, is due to Tomar; this note adds the exact exponent, the optimal
+placement, finite fields and higher orders. For $n\times n\times n^{c}$ the exponent is
+$2/\sqrt{4-c^{2}}$ for $c<\sqrt2$; for $c=1$ this is the known $2/\sqrt3$.
+Regrouping gives tensors of every odd order $2m+1$ with asymptotic rank at
+least $n^{2m^{2}/\sqrt{4m^{2}-1}}$, above the flattening bound $n^{m}$,
+while in even orders the Euclidean spectral points never beat flattening.
+The proof combines a generic-price theorem, that the largest price in a
+format is a Fermat--Weber cost, with the solution of an extremal problem
+comparing Fermat--Weber cost with mean width.
+\end{abstract}
+
+\section{Introduction and results}
+
+\paragraph{Asymptotic rank.}
+Let $k$ be a field. The rank $\rk(T)$ of a tensor
+$T\in k^{d_1}\otimes k^{d_2}\otimes k^{d_3}$ is the least number of product
+tensors that sum to $T$. Up to a factor of two it is the number of essential
+multiplications needed to compute the bilinear map with structure tensor
+$T$ \cite[Ch.~14]{BCS}. The \emph{asymptotic rank}
+$\ark(T)=\lim_N\rk(T^{\otimes N})^{1/N}$ is the cost per copy when many
+copies are computed together in tensor form. The matrix multiplication
+exponent is defined through it. Each flattening gives $\ark(T)\ge$ the
+corresponding matrix rank, and the asymptotic rank conjecture, in the general form that grew out of
+Strassen's conjecture for tight tensors \cite{StrassenAC}, predicts that
+for tensors in $(k^{n})^{\otimes3}$ nothing more is needed:
+$\ark(T)\le n$.
+
+The ProveIt catalogue~\cite{ProveIt} records two claims that contradict this
+prediction. Family~379.6 states that the exponent of matrix multiplication
+is $9/4$. The Hexagon catalogue entry C20 \cite{AMW} states that the least
+$\alpha$ with $\ark(T)\le n^{\alpha}$ for all $T\in(k^{n})^{\otimes3}$
+satisfies $2/\sqrt3\le\alpha\le10161/8503$, the lower bound coming from
+``an exact calculation on an equilateral triangle''. Both rest on the
+preprint reviewed here~\cite{OAIeuclid}. That preprint places the parties of
+a tensor at points of a Hilbert space and constructs prices $H(T;x)$ such
+that, for every finite set $S$ of sites, $2^{H(T;x)/W(S)}$ is a spectral
+point in the sense of Strassen~\cite{Strassen88}; here $W(S)$ is the mean
+width of the convex hull of $S$.
+
+\paragraph{The question.}
+What do these Euclidean spectral points say about \emph{rectangular} formats
+$n^{a}\times n^{b}\times n^{c}$, and about tensors of higher order? Bilinear
+maps are rarely balanced: a family of $n^{c}$ bilinear forms in two
+$n$-dimensional arguments has format $n\times n\times n^{c}$. We answer the
+question completely for order three.
+
+For $a,b,c>0$ let $x\le y\le z$ be $a,b,c$ in increasing order and put
+\begin{equation}\label{eq:G}
+\Gc(a,b,c)=
+\begin{cases}
+x+y, & z\ge x+y,\\[2pt]
+z, & x^{2}+y^{2}\le z^{2}<(x+y)^{2},\\[2pt]
+\dfrac{xyz}{2\,K(x,y,z)}, & z^{2}<x^{2}+y^{2},
+\end{cases}
+\end{equation}
+where $K(x,y,z)$ is the area of the triangle with side lengths $x,y,z$. In
+the third case $\Gc$ is the diameter of its circumscribed circle. The three
+cases fit together continuously.
+
+\begin{theorem}[Circumradius law]\label{thm:main}
+Assume Inputs E, X, C and Z of Section~\ref{sec:inputs}. Let $k$ be a field,
+$a,b,c>0$ and $\varepsilon>0$. There are $n_0$ and a spectral point $F$ on
+three-party tensors over $k$ such that for every $n\ge n_0$ some tensor
+\[
+T\in k^{\lfloor n^{a}\rfloor}\otimes k^{\lfloor n^{b}\rfloor}\otimes
+k^{\lfloor n^{c}\rfloor}
+\quad\text{has}\quad F(T)\ \ge\ n^{\Gc(a,b,c)-\varepsilon}.
+\]
+Consequently, for every such $T$:
+\begin{enumerate}[label=(\roman*),itemsep=1pt,topsep=3pt]
+\item $\ark(T)\ge n^{\Gc(a,b,c)-\varepsilon}$;
+\item $\rk(T^{\oplus N})\ge N\,n^{\Gc(a,b,c)-\varepsilon}$ for every
+ $N\ge1$, and the same holds for border rank;
+\item if $k$ is infinite, the tensors of this format with
+ $F(T)<n^{\Gc(a,b,c)-\varepsilon}$ lie in a proper Zariski-closed subset, so
+ \textup{(i)} and \textup{(ii)} hold for generic tensors.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sharpness for Euclidean placements]\label{thm:sharp}
+Assume Input~E. Let $x=(x_1,x_2,x_3)$ be any placement of three parties in
+a Hilbert space, not all at one point, and let $T\ne0$ have dimensions at
+most $n^{a},n^{b},n^{c}$. Then the Euclidean price satisfies
+\[
+H(T;x)\ \le\ \Gc(a,b,c)\,W(x)\,\log_2 n ,
+\]
+that is, the spectral point of the placement has value at most
+$n^{\Gc(a,b,c)}$ at $T$. By Theorem~\ref{thm:main} the constant
+$\Gc(a,b,c)$ cannot be lowered.
+\end{theorem}
+
+So $n^{\Gc(a,b,c)}$ is exactly what the Euclidean spectral points certify
+for the format. Since $\Gc(a,b,c)>\max\{a,b,c\}$ precisely when the triangle
+with sides $a,b,c$ is acute, we obtain a sharp threshold.
+
+\begin{corollary}[Where the largest flattening is not the answer]\label{cor:acute}
+Assume the inputs. Let $a\le b\le c$.
+\begin{enumerate}[label=(\alph*),itemsep=1pt,topsep=3pt]
+\item If $c^{2}<a^{2}+b^{2}$, there are tensors of format
+ $n^{a}\times n^{b}\times n^{c}$, generic ones if $k$ is infinite, whose
+ asymptotic rank is at least $n^{\Gc-\varepsilon}$ with $\Gc>c$. All their
+ flattening ranks are at most $n^{c}$.
+\item If $c^{2}\ge a^{2}+b^{2}$, no Euclidean placement certifies more than
+ the flattening bound $n^{\min\{c,\,a+b\}}$.
+\item For the format $n\times n\times n^{c}$ the exponent is
+ \[
+ \Gc(1,1,c)=\frac{2}{\sqrt{4-c^{2}}}\quad(0<c<\sqrt2),\qquad
+ \Gc(1,1,c)=\min\{c,2\}\quad(c\ge\sqrt2).
+ \]
+ It equals $2/\sqrt3$ at $c=1$ and is $1+c^{2}/8+O(c^{4})$ as $c\to0$.
+\end{enumerate}
+\end{corollary}
+
+Since $\Gc(1,1,c)\ge1+c^{2}/8$ for $0<c\le2$, part~(c) says that a
+generic family of $n^{c}$ bilinear forms on $k^{n}\times k^{n}$ has rank at
+least $n^{1+c^{2}/8-o(1)}$ per copy, however many copies are computed
+together. For comparison, by the result of Tomar quoted as (T1) below,
+every tensor of format $n\times n\times n^{c}$ with full local ranks has
+asymptotic rank exactly $n^{c}$ when $\sqrt{5/2}\le c\le2$. So in this
+family generic tensors beat flattening for $c<\sqrt2$, flattening is exact
+for $c\ge\sqrt{5/2}$, and the interval $\sqrt2\le c<\sqrt{5/2}$ is open.
+
+\begin{corollary}[Odd and even orders]\label{cor:orders}
+Assume the inputs. Let $m\ge1$.
+\begin{enumerate}[label=(\alph*),itemsep=1pt,topsep=3pt]
+\item There are tensors in $(k^{n})^{\otimes(2m+1)}$, generic ones if $k$
+ is infinite, with asymptotic rank at least $n^{\gamma_m-\varepsilon}$, where
+ \[
+ \gamma_m=\Gc(m,m,1)=\frac{2m^{2}}{\sqrt{4m^{2}-1}}
+ =m+\frac{1}{8m}+O(m^{-3}).
+ \]
+ Every flattening rank of such a tensor is at most $n^{m}$.
+\item For tensors in $(k^{n})^{\otimes r}$ of any order $r$, no Euclidean
+ placement certifies more than $n^{r/2}$ when $r$ is even, which is the
+ flattening bound, or more than $n^{2m(m+1)/(2m+1)}$ when $r=2m+1$.
+\end{enumerate}
+\end{corollary}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Format exponents $(a,b,c)$ & Largest flattening & $\Gc(a,b,c)$ & Trivial bound\\
+\midrule
+$(1,1,1)$ & $1$ & $2/\sqrt3=1.1547$ & $2$\\
+$(1,1,\tfrac12)$ & $1$ & $1.0328$ & $1.5$\\
+$(1,1,1.2)$ & $1.2$ & $1.25$ & $2$\\
+$(1,1,1.5)$ & $1.5$ & $1.5$ & $2$\\
+$(4,5,6)$ & $6$ & $6.0474$ & $9$\\
+$(2,2,1)$, order $5$ regrouped & $2$ & $8/\sqrt{15}=2.0656$ & $3$\\
+$(3,3,1)$, order $7$ regrouped & $3$ & $18/\sqrt{35}=3.0426$ & $4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The entries are exponents of $n$. The last column is the sum of
+the two smaller exponents, the trivial upper bound on the rank of a tensor
+of the format.
+
+\paragraph{Relation to recent work.}
+Three records in the catalogue bear on these statements. We learned of the
+second while checking this note against the catalogue, after the proofs
+were complete.
+
+Liu~\cite{Liu} proves that the asymptotic rank of a three-tensor equals its
+largest local rank $D$ when the other two local ranks are at most
+$D^{\sqrt5/4}$, and gives the worst-case exponent $m+O(m^{-1/3})$ in order
+$2m+1$.
+
+Tomar~\cite{Tomar}, dated the day of this note, considers local ranks
+$D,D^{a},D^{b}$ with $0<a,b\le1$ and derives from~\cite{OAIeuclid}:
+\begin{enumerate}[label=(T\arabic*),itemsep=1pt,topsep=3pt]
+\item the asymptotic rank is exactly $D$ when $a^{2}+b^{2}\le4/5$, and on
+ a further finite union of rectangles;
+\item if $k$ is infinite and $a^{2}+b^{2}>1$, there is $\varepsilon>0$ such
+ that generic tensors of format $D\times\lfloor D^{a}\rfloor\times\lfloor
+ D^{b}\rfloor$ have asymptotic rank at least $D^{1+\varepsilon}$ for
+ infinitely many $D$ (his Proposition~1.1);
+\item $\FW_{(1,a,b)}(x)\le W(x)$ for all triangles $x$ when
+ $a^{2}+b^{2}\le1$ (his Lemmas~4.1 and~4.2), so that Euclidean spectral
+ points beat flattening exactly when $a^{2}+b^{2}>1$;
+\item the star bound is attained at Euclidean spectral points of three
+ planar sites (his Lemma~3.4), by the argument we use for
+ Theorem~\ref{thm:generic}.
+\end{enumerate}
+With $c=1$, the condition $a^{2}+b^{2}>1$ says that the triangle with sides
+$a,b,c$ is acute. So the acute--obtuse threshold of
+Corollary~\ref{cor:acute}(a),(b) is Tomar's (T2), (T3), and
+Theorem~\ref{thm:generic} for three planar sites is his (T4). His paper
+gives the two sides of the threshold but neither the supremum of
+$\FW_w/W$ nor an extremal triangle. The present note adds:
+\begin{itemize}[itemsep=1pt,topsep=3pt]
+\item the exact value $\Gc$ of that supremum and the triangle attaining it
+ (Theorem~\ref{thm:extremal}), hence the exact exponent certified by
+ Euclidean placements in every format, in particular
+ $\varepsilon=\Gc(1,a,b)-1-o(1)$ in (T2);
+\item existence over every field, finite fields included, for all large
+ $n$, with the consequences for direct sums and border rank;
+\item more than three parties: Corollary~\ref{cor:orders} and
+ Proposition~\ref{prop:orders}.
+\end{itemize}
+We read~\cite{Tomar} only through an automated text extraction of its PDF,
+so the statements (T1)--(T4) are as reported there.
+
+\paragraph{How the proof goes.}
+There are two steps. The first (Section~\ref{sec:generic}) identifies the
+largest price in a format. For sites $x_i$ and leg dimensions $2^{hw_i}$ it
+is $h\,\FW_w(x)$ up to $o(h)$, where
+$\FW_w(x)=\min_p\sum_iw_i\|p-x_i\|$ is the weighted Fermat--Weber cost. The
+upper bound is a star of wires. The lower bound uses the exact extension
+theorem of~\cite{OAIeuclid}, its curvature theorem, and the fact that
+nearest-point projection onto a convex set of a CAT(0) space does not
+increase distances. The second step (Section~\ref{sec:extremal}) is
+elementary: for three weighted points,
+\[
+\sup_x\frac{\FW_w(x)}{W(x)}=\Gc(w).
+\]
+The extremal triangle is the one whose incentre is its weighted Fermat
+point. The upper bound comes from a duality between forces at the Fermat
+point and partitions of the circle of directions into arcs.
+
+\paragraph{Status.}
+Every theorem is an implication from the four inputs, which are statements
+of~\cite{OAIeuclid} quoted in Section~\ref{sec:inputs}. We read Part~I of
+that preprint in full and did not verify its Parts~II and~III, which prove
+that the required flats exist. The geometric Section~\ref{sec:extremal}
+uses no input and is checked numerically. The balanced value $2/\sqrt3$ is
+attributed by the catalogue to~\cite{AMW}; we saw only the abstract of that
+paper. The overlap with~\cite{Tomar} is described above. We do not determine the true universal exponents: the bounds here are
+lower bounds, and Theorem~\ref{thm:sharp} limits one method only.
+
+\section{The imported inputs}\label{sec:inputs}
+
+We use the terminology of~\cite{OAIeuclid}. Fix a field $k$. A tensor on a
+finite set $J$ of parties has one finite-dimensional space per party.
+$X\le Y$ means that local linear maps take $Y$ to $X$. A \emph{spectral
+point} on $J$ is a map $F$ from tensors to $[0,\infty)$ that is monotone
+under $\le$, multiplicative under tensor product, additive under direct sum,
+with $F(0)=0$ and $F(1)=1$. Hence $F(\Delta_J(r))=r$ for the diagonal tensor
+of size $r$, and $F(T)\le\rk(T)$ since $T\le\Delta_J(\rk(T))$. A
+\emph{placement} assigns the legs of a tensor to points of a metric space;
+legs at the same point are grouped. A \emph{spectral space} is a metric
+space with prices $H(T;x)\in\R\cup\{-\infty\}$ for all placements, such that
+a binary wire costs the distance between its ends and, on every finite set
+$S$ of positive diameter, $H=\delta(S)\log_2F_S$ for a spectral point $F_S$
+on $S$, where $\delta(S)$ is the price of the binary diagonal on $S$.
+Logarithms are to base two.
+
+For a finite set $S$ in a real Hilbert space, $W(S)$ is the mean width of
+its convex hull, normalised so that a segment has its length:
+$W(S)=\sqrt{2\pi}\,\mathbb E\max_{s\in S}\ip gs$ for a standard Gaussian $g$
+in the span.
+
+\begin{inputE}[\cite{OAIeuclid}, Theorems \texttt{thm:main} and \texttt{thm:hilbert}]
+Let $k$ be a field and $\mathcal K$ a real Hilbert space. There are prices
+$H(T;x)$ making $\mathcal K$ a spectral space over $k$ with
+$\delta(S)=W(S)$ for every finite $S\subset\mathcal K$. In particular:
+\begin{enumerate}[label=(E\arabic*),itemsep=1pt,topsep=3pt]
+\item for each finite $S\subset\mathcal K$ of positive diameter,
+ $F_S(T)=2^{H(T;x)/W(S)}$ is a spectral point on $S$;
+\item a wire of dimension $q$ between $u$ and $v$ has price
+ $\|u-v\|\log_2q$;
+\item a nonzero tensor with all legs at one point has price $0$, and if a
+ product of tensors supplies $T$ by local maps and contractions, then
+ $H(T)$ is at most the sum of their prices.
+\end{enumerate}
+\end{inputE}
+
+\begin{inputX}[\cite{OAIeuclid}, Theorem \texttt{thm:extension}(2), in its form for spectral spaces]
+Let $(X,H)$ be a spectral space over $k$, let $x_1,\dots,x_r\in X$ and let
+$w_1,\dots,w_r\ge0$ be integers. Put
+\[
+g=\sup\Bigl\{\frac{H(T;x)}{h}\ :\ h\ge1,\ 0\ne T\in
+\bigotimes_{i=1}^{r}k^{2^{hw_i}}\Bigr\},
+\]
+the $i$-th leg being placed at $x_i$. Then there is a spectral space
+$X\cup\{p\}$ that contains $X$ with all its prices and satisfies
+$\sum_iw_i\,d(p,x_i)=g$.
+\end{inputX}
+
+\begin{inputC}[\cite{OAIeuclid}, Corollary \texttt{cor:spectral-geodesic} and Theorem \texttt{thm:geometry}]
+Every spectral space embeds, with all prices and hence all distances
+preserved, into a complete geodesic spectral space, and every complete
+geodesic spectral space is CAT(0).
+\end{inputC}
+
+\begin{inputZ}[\cite{OAIeuclid}, Lemma \texttt{lem:spectral-closure}]
+In a fixed tensor format and at a fixed placement, if $H(U;x)\le B$ for all
+nonzero $U$ in a set $\mathcal A$ of tensors, then $H(U;x)\le B$ at every
+nonzero point of the Zariski closure of $\mathcal A$.
+\end{inputZ}
+
+In~\cite{OAIeuclid} the statement behind Input~X is proved for a spectral
+point on finitely many parties, as an identity
+$g_F(w)=\min_{F'}\sum_iw_id_{F'}(p,i)$ over extensions $F'$ by one party,
+and is then extended to arbitrary spectral spaces by an ultralimit, with
+prices in place of logarithms of spectral values. Input~X is that extension.
+From outside the preprint we use two classical facts: in a CAT(0) space the
+nearest-point projection onto a complete convex subset is $1$-Lipschitz
+\cite[Prop.~II.2.4]{BH}, and Fekete's lemma.
+
+\section{The largest price in a format is a Fermat--Weber cost}\label{sec:generic}
+
+For points $x_1,\dots,x_r$ of a Hilbert space $\mathcal K$ and weights
+$w_i\ge0$ let
+\[
+\FW_w(x)=\min_{p\in\mathcal K}\sum_{i=1}^{r}w_i\|p-x_i\| .
+\]
+The minimum is attained in the affine span of the $x_i$, since orthogonal
+projection onto it decreases every term. Let $W(x)$ be the mean width of the
+set $\{x_1,\dots,x_r\}$.
+
+\begin{theorem}[Generic prices]\label{thm:generic}
+Assume Inputs E, X and C. Let $x_1,\dots,x_r\in\mathcal K$ and let
+$w_1,\dots,w_r\ge0$ be integers. For $h\ge1$ let $M(h)$ be the supremum of
+the Euclidean prices $H(T;x)$ over nonzero $T\in\bigotimes_ik^{2^{hw_i}}$
+with the $i$-th leg at $x_i$. Then $M(h)\le h\,\FW_w(x)$ for all $h$, and
+\[
+\lim_{h\to\infty}\frac{M(h)}{h}=\FW_w(x).
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.} Let $p\in\mathcal K$. Take wires of dimensions
+$2^{hw_i}$ from $x_i$ to $p$ and contract their ends at $p$ against $T$,
+viewed as a covector. The result is $T$ at the placement $x$, with a trivial
+leg at $p$. By (E2) and (E3), $H(T;x)\le\sum_ihw_i\|x_i-p\|$. Minimise over
+$p$.
+
+\emph{Superadditivity.} A tensor product of tensors of dimensions
+$2^{hw_i}$ and $2^{h'w_i}$ has dimensions $2^{(h+h')w_i}$ and prices add, so
+$M(h+h')\ge M(h)+M(h')$. As $0\le M(h)\le h\FW_w(x)$, Fekete's lemma gives
+$\lim M(h)/h=\sup_hM(h)/h=:g$.
+
+\emph{Lower bound.} Apply Input~X to the spectral space $\mathcal K$ of
+Input~E. It gives a spectral space $\mathcal K\cup\{p\}$ with the prices of
+$\mathcal K$ unchanged and $\sum_iw_id(p,x_i)=g$. By Input~C this space
+embeds isometrically in a complete CAT(0) space $\widehat X$. The image of
+$\mathcal K$ is complete. It is convex: a straight segment of $\mathcal K$
+is mapped isometrically, hence onto a geodesic of $\widehat X$, and
+geodesics in a CAT(0) space are unique. Let $\pi:\widehat X\to\mathcal K$ be
+the nearest-point projection. It is $1$-Lipschitz and fixes $\mathcal K$,
+so
+\[
+g=\sum_iw_i\,d(p,x_i)\ \ge\ \sum_iw_i\,\|\pi(p)-x_i\|\ \ge\ \FW_w(x). \qedhere
+\]
+\end{proof}
+
+The theorem is not stated in~\cite{OAIeuclid}. For three sites in a
+plane the lower bound is Lemma~3.4 of~\cite{Tomar}, proved in the same way.
+Its content is that the
+cheapest centre of a star may be taken inside the Hilbert space: no
+extension of the Euclidean system by a new point brings that point closer
+to the sites, in weighted total distance, than their Fermat--Weber point.
+
+\begin{proposition}[From prices to ranks]\label{prop:rank}
+Assume Input~E. Let $T\ne0$ be a tensor on $r$ parties placed at
+$x_1,\dots,x_r\in\mathcal K$, not all equal, and let $S$ be the set of
+these points. Then $F(T):=2^{H(T;x)/W(S)}$ is the value at $T$ of a spectral
+point $F$ on $r$-party tensors over $k$. Hence $\ark(T)\ge F(T)$,
+$\rk(T^{\oplus N})\ge N\,F(T)$ for all $N$, and the last bound holds also
+for border rank.
+\end{proposition}
+
+\begin{proof}
+Grouping the parties that share a point turns $r$-party tensors into tensors
+on $S$, compatibly with tensor products, direct sums up to local
+equivalence, and restrictions, and it maps the $r$-party unit tensor of size
+$q$ to the unit tensor of size $q$ on $S$. Composing with the spectral point
+$F_S$ of (E1) gives a spectral point $F$ on $r$-party tensors. For any
+spectral point, $F(T)^{N}=F(T^{\otimes N})\le\rk(T^{\otimes N})$ and
+$N\,F(T)=F(T^{\oplus N})\le\rk(T^{\oplus N})$. For border rank: if $U$ lies
+in the Zariski closure of the tensors of rank at most $\varrho$, then
+$U^{\otimes n}$ is an ordinary sum of at most $\binom{n+D-1}{D-1}$ scalar
+multiples of $n$-th powers of such tensors, where $D$ is the dimension of
+the format; this is the argument of Input~Z. Subadditivity and
+multiplicativity of $F$ give $F(U)^{n}\le\binom{n+D-1}{D-1}\varrho^{n}$,
+hence $F(U)\le\varrho$. For the closure over an algebraic closure
+$\overline k$, apply this to a spectral point over $\overline k$ with the
+same value at $T^{\oplus N}$, which exists by
+\cite[Lemma~\texttt{lem:comparison}]{OAIeuclid}.
+\end{proof}
+
+\section{Fermat--Weber cost against mean width}\label{sec:extremal}
+
+This section is elementary and uses none of the inputs. Three points span a
+plane and both $\FW_w$ and $W$ are computed in it, so we work in $\R^{2}$.
+Let $\sigma$ be the measure $d\varphi/2$ on the unit circle. Then
+$\int|\ip uv|\,d\sigma(u)=2\|v\|$, and for points $x_1,\dots,x_r\in\R^{2}$
+\begin{equation}\label{eq:W}
+W(x)=\int\max_i\ip u{x_i}\,d\sigma(u),
+\end{equation}
+which is half the perimeter of their convex hull, a segment being counted
+twice. Indeed the right side is invariant under translation, equals
+$\|v\|$ for the pair $\{0,v\}$, and agrees with
+$\sqrt{2\pi}\,\mathbb E\max_i\ip g{x_i}$ because a planar standard Gaussian
+has a uniformly distributed direction and mean radius $\sqrt{\pi/2}$.
+
+\begin{theorem}[The extremal problem]\label{thm:extremal}
+For all $w_1,w_2,w_3>0$,
+\[
+\sup\Bigl\{\frac{\FW_w(x)}{W(x)}:\ x_1,x_2,x_3\in\R^{2}
+\text{ not all equal}\Bigr\}=\Gc(w_1,w_2,w_3),
+\]
+and the supremum is attained. If the triangle with side lengths $w_i$ is
+acute, it is attained by the triangle with interior angles
+$\pi-2\beta_i$ at $x_i$, where $\beta_i$ is the angle opposite $w_i$ in the
+triangle of weights; its incentre is its weighted Fermat point. Otherwise
+it is attained by a placement with two coincident points.
+\end{theorem}
+
+Figure~\ref{fig:extremal} shows the acute case. The proof occupies the rest
+of the section.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.92,font=\small]
+% weight triangle with sides a=3 (opposite A'), b=4, c=4 and its circumcircle
+\begin{scope}
+\coordinate (P) at (0,0); \coordinate (Q) at (3,0); \coordinate (Rr) at (1.5,3.708);
+\draw[thick] (P)--node[below,pos=0.25]{$w_3$}(Q)--node[right]{$w_1$}(Rr)--node[left]{$w_2$}cycle;
+\draw[gray] (1.5,1.551) circle (2.157);
+\draw[gray,dashed] (1.5,-0.606)--(1.5,3.708);
+\node at (1.5,-1.3) {weights};
+\end{scope}
+% extremal triangle: angles pi-2beta
+\begin{scope}[xshift=8.6cm,yshift=1.1cm]
+\coordinate (A) at (-2.225,-0.9); \coordinate (B) at (2.225,-0.9); \coordinate (C) at (0,1.252);
+\coordinate (I) at (0,0);
+\draw[thick] (A)--(B)--(C)--cycle;
+\draw (I) circle (0.9);
+\draw[->,>=stealth,blue!60!black,thick] (I)--(A);
+\draw[->,>=stealth,blue!60!black,thick] (I)--(B);
+\draw[->,>=stealth,blue!60!black,thick] (I)--(C);
+\fill (I) circle (1.4pt);
+\node[left] at (A) {$x_1$}; \node[right] at (B) {$x_2$}; \node[above] at (C) {$x_3$};
+\node at (0,-2.4) {sites};
+\end{scope}
+\end{tikzpicture}
+\caption{Left: the triangle with side lengths $w_1,w_2,w_3$. If it is
+acute, the diameter of its circumscribed circle is $\Gc(w)$. Right: the
+placement that maximises $\FW_w/W$. The forces $w_i$ along the arrows are in
+equilibrium at the incentre.}
+\label{fig:extremal}
+\end{figure}
+
+\begin{lemma}[Duality]\label{lem:dual}
+For $x_1,\dots,x_r\in\R^{2}$ and $w_i>0$,
+\[
+\FW_w(x)=\max\Bigl\{\sum_i\ip{f_i}{x_i}:\ f_i\in\R^{2},\ \|f_i\|\le w_i,\
+\sum_if_i=0\Bigr\}.
+\]
+\end{lemma}
+
+\begin{proof}
+For feasible $f$ and any $p$,
+$\sum_i\ip{f_i}{x_i}=\sum_i\ip{f_i}{x_i-p}\le\sum_iw_i\|x_i-p\|$. For the
+converse let $p^{*}$ minimise the convex coercive function
+$\phi(p)=\sum_iw_i\|x_i-p\|$ and let $J=\{i:x_i=p^{*}\}$. For $i\notin J$
+put $f_i=w_i(x_i-p^{*})/\|x_i-p^{*}\|$. If $J=\emptyset$, the gradient of
+$\phi$ at $p^{*}$ vanishes, that is, $\sum_if_i=0$. If $J\ne\emptyset$, the
+one-sided derivative of $\phi$ at $p^{*}$ in a direction $v$ is
+$\sum_{i\in J}w_i\|v\|-\ip{\sum_{i\notin J}f_i}{v}\ge0$, so
+$\|\sum_{i\notin J}f_i\|\le w_J:=\sum_{i\in J}w_i$; put
+$f_i=-(w_i/w_J)\sum_{l\notin J}f_l$ for $i\in J$. In both cases $f$ is
+feasible and $\sum_i\ip{f_i}{x_i-p^{*}}=\phi(p^{*})$.
+\end{proof}
+
+\begin{lemma}[Arcs]\label{lem:arcs}
+Let $I$ be an arc of the unit circle with midpoint $\hat u$ and angular
+length $2\beta\in[0,2\pi]$. Then $\int_Iu\,d\sigma(u)=\sin\beta\;\hat u$.
+\end{lemma}
+
+\begin{proof}
+With $\hat u=(1,0)$,
+$\int_{-\beta}^{\beta}(\cos\varphi,\sin\varphi)\,d\varphi/2=(\sin\beta,0)$.
+\end{proof}
+
+\begin{lemma}[Half circle]\label{lem:half}
+Let $\mathsf H$ be an open half circle with midpoint $\hat e$. The set of
+vectors $\int_{\mathsf H}\lambda(u)\,u\,d\sigma(u)$, where $\lambda$ ranges
+over measurable functions with $0\le\lambda\le1$, is the closed disc with
+diameter $[0,\hat e]$.
+\end{lemma}
+
+\begin{proof}
+The set is convex and compact, being the image of a convex weak-$*$ compact
+set under a weak-$*$ continuous linear map. Its support function at
+$y=(\cos\psi,\sin\psi)$ is $\int_{\mathsf H}\max(0,\ip uy)\,d\sigma(u)$.
+With $\hat e=(0,1)$ and $\mathsf H=\{0<\varphi<\pi\}$ this is
+$\frac12\int_0^{\pi}\max(0,\cos(\varphi-\psi))\,d\varphi$. For
+$|\psi|\le\pi/2$ the integrand is positive on $(0,\psi+\pi/2)$ and the
+integral is $1+\sin\psi$; for $\pi/2\le\psi\le3\pi/2$ it is positive on
+$(\psi-\pi/2,\pi)$ with the same value. So the support function is
+$\tfrac12(1+\sin\psi)=\ip{\tfrac12\hat e}{y}+\tfrac12$, the support function
+of the disc with centre $\hat e/2$ and radius $\tfrac12$.
+\end{proof}
+
+We extend $\Gc$ to triples with zero entries by the same formula
+\eqref{eq:G}; thus $\Gc(0,t,t)=t$.
+
+\begin{lemma}[Forces against directions]\label{lem:gauge}
+Let $f_1,f_2,f_3\in\R^{2}$ with $f_1+f_2+f_3=0$ and put $t_i=\|f_i\|$. Then
+for all $x_1,x_2,x_3\in\R^{2}$,
+\[
+\sum_{i=1}^{3}\ip{f_i}{x_i}\ \le\ \Gc(t_1,t_2,t_3)\,W(x).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\Gamma=\Gc(t_1,t_2,t_3)$; we may assume $\Gamma>0$. It suffices to find
+measurable $\lambda_1,\lambda_2,\lambda_3\ge0$ on the circle with
+$\lambda_1+\lambda_2+\lambda_3=1$ and
+$\int\lambda_i(u)\,u\,d\sigma(u)=f_i/\Gamma$ for each $i$. Then, by
+\eqref{eq:W},
+\[
+\sum_i\ip{f_i}{x_i}=\Gamma\int\sum_i\lambda_i(u)\ip u{x_i}\,d\sigma(u)
+\le\Gamma\int\max_i\ip u{x_i}\,d\sigma(u)=\Gamma\,W(x).
+\]
+
+\emph{Case 1: the largest of the $t_i$, say $t_3$, satisfies
+$t_3^{2}<t_1^{2}+t_2^{2}$.} Then all $t_i$ are positive and
+$t_3<t_1+t_2$, so the $f_i$, placed head to tail, form a nondegenerate acute
+triangle. Let $\beta_i$ be its angle opposite the
+side $f_i$. The angle between the directions $\hat f_i$ and $\hat f_j$ is
+$\pi-\beta_l$, where $l$ is the third index, and
+$\pi-\beta_l=\beta_i+\beta_j$. Hence the arcs $I_i$ with midpoint $\hat f_i$
+and angular length $2\beta_i$ have disjoint interiors and cover the circle.
+Let $\lambda_i$ be the indicator of $I_i$. By Lemma~\ref{lem:arcs} and the
+law of sines, $\int\lambda_iu\,d\sigma=\sin\beta_i\,\hat f_i=f_i/(2R)$,
+where $2R=\Gamma$ is the circumdiameter.
+
+\emph{Case 2: the largest, say $t_3$, satisfies
+$t_3^{2}\ge t_1^{2}+t_2^{2}$.} Since $t_3=\|f_1+f_2\|\le t_1+t_2$, formula
+\eqref{eq:G} gives $\Gamma=t_3$. Let $\lambda_3$ be the
+indicator of the half circle with midpoint $\hat f_3$; by
+Lemma~\ref{lem:arcs}, $\int\lambda_3u\,d\sigma=\hat f_3=f_3/t_3$. On the
+opposite half circle $\mathsf H$, with midpoint $\hat e=-\hat f_3$, we need
+$\lambda_1$ with $0\le\lambda_1\le1$ and
+$\int_{\mathsf H}\lambda_1u\,d\sigma=f_1/t_3$, and we put
+$\lambda_2=1-\lambda_1$ there; then
+$\int_{\mathsf H}\lambda_2u\,d\sigma=\hat e-f_1/t_3=f_2/t_3$. By
+Lemma~\ref{lem:half} such a $\lambda_1$ exists if and only if $q=f_1/t_3$
+lies in the disc with diameter $[0,\hat e]$, that is,
+$\ip q{q-\hat e}\le0$. Now $q-\hat e=(f_1+f_3)/t_3=-f_2/t_3$, so the
+condition is $\ip{f_1}{f_2}\ge0$, which is
+$t_3^{2}=\|f_1+f_2\|^{2}\ge t_1^{2}+t_2^{2}$.
+\end{proof}
+
+\begin{lemma}[Monotonicity]\label{lem:mono}
+On $[0,\infty)^{3}$ the function $\Gc$ is homogeneous of degree one and
+nondecreasing in each argument. Consequently it is continuous on
+$(0,\infty)^{3}$.
+\end{lemma}
+
+\begin{proof}
+Homogeneity is clear. Continuity follows from the other two properties: if
+$(1-\eta)w\le w'\le(1+\eta)w$ coordinatewise, then
+$(1-\eta)\Gc(w)\le\Gc(w')\le(1+\eta)\Gc(w)$. For monotonicity, by symmetry it
+suffices to fix two arguments $p\ge q\ge0$ and vary the third,
+$s\ge0$. If $q=0$ then $\Gc=\min\{p,s\}$. Let $q>0$. From \eqref{eq:G},
+\[
+\Gc(p,q,s)=
+\begin{cases}
+s+q, & 0\le s\le p-q,\\
+p, & p-q\le s\le\sqrt{p^{2}-q^{2}},\\
+2R(p,q,s), & \sqrt{p^{2}-q^{2}}\le s\le\sqrt{p^{2}+q^{2}},\\
+s, & \sqrt{p^{2}+q^{2}}\le s\le p+q,\\
+p+q, & s\ge p+q,
+\end{cases}
+\]
+where $2R$ is the circumdiameter. The pieces agree at the breakpoints: a
+right triangle has circumdiameter equal to its hypotenuse. It remains to see
+that $2R$ increases with $s$ on the third interval. Let $\gamma$ be the
+angle opposite $s$, so $s^{2}=p^{2}+q^{2}-2pq\cos\gamma$ and
+$2R=s/\sin\gamma$. Then $ds/d\gamma=pq\sin\gamma/s$ and
+\[
+\frac{d(2R)}{d\gamma}=\frac{pq\sin^{2}\gamma-s^{2}\cos\gamma}{s\sin^{2}\gamma}
+=\frac{(p-q\cos\gamma)(q-p\cos\gamma)}{s\sin^{2}\gamma}
+=\frac{s\cos\gamma_q\cos\gamma_p}{\sin^{2}\gamma},
+\]
+where $\gamma_p,\gamma_q$ are the angles opposite $p,q$ and we used
+$p=q\cos\gamma+s\cos\gamma_q$ and $q=p\cos\gamma+s\cos\gamma_p$. In an acute
+triangle this is positive, and $\gamma$ increases with $s$.
+\end{proof}
+
+\begin{lemma}[The extremal triangle]\label{lem:extremal}
+Let $w_1,w_2,w_3$ be the sides of an acute triangle with angles $\beta_i$
+opposite $w_i$ and circumdiameter $2R$. Let $x$ be a triangle with interior
+angle $A_i=\pi-2\beta_i$ at $x_i$. Then $\FW_w(x)=2R\,W(x)$.
+\end{lemma}
+
+\begin{proof}
+The $A_i$ are positive and sum to $\pi$. Put the incentre at the origin.
+The directions from the incentre to $x_i$ and $x_j$ enclose the angle
+$\pi-(A_i+A_j)/2=\pi-\beta_l$. This is the angle between two of three
+vectors of lengths $w_1,w_2,w_3$ with sum zero. After a reflection of the
+plane if necessary, we can therefore choose $f_i$ with $\|f_i\|=w_i$,
+$\sum_if_i=0$ and $\hat f_i=x_i/\|x_i\|$. By Lemma~\ref{lem:dual},
+$\FW_w(x)\ge\sum_i\ip{f_i}{x_i}$. The set of directions $u$ for which
+$\ip u{x_i}=\max_j\ip u{x_j}$ is the normal cone of the triangle at $x_i$:
+the arc of angular length $\pi-A_i=2\beta_i$ whose midpoint is the outward
+bisector direction $\hat f_i$. So, with the arcs $I_i$ of
+Lemma~\ref{lem:gauge}, Case~1,
+\[
+W(x)=\sum_i\int_{I_i}\ip u{x_i}\,d\sigma(u)=\sum_i\ip{\sin\beta_i\hat f_i}{x_i}
+=\frac1{2R}\sum_i\ip{f_i}{x_i}\le\frac{\FW_w(x)}{2R}.
+\]
+The reverse inequality is Lemma~\ref{lem:gauge}, since $\Gc(w)=2R$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:extremal}]
+\emph{Upper bound.} Let $x$ be given and let $f$ be a maximiser in
+Lemma~\ref{lem:dual}, with $t_i=\|f_i\|\le w_i$. By
+Lemmas~\ref{lem:gauge} and~\ref{lem:mono},
+$\FW_w(x)=\sum_i\ip{f_i}{x_i}\le\Gc(t)\,W(x)\le\Gc(w)\,W(x)$.
+
+\emph{Attainment.} In the acute case use Lemma~\ref{lem:extremal}.
+Otherwise let $w_3$ be the largest weight, so
+$\Gc(w)=\min\{w_3,w_1+w_2\}$. Put $x_1=x_2=0$ and $\|x_3\|=1$. Then
+$W(x)=1$ and $\FW_w(x)=\min\{w_3,w_1+w_2\}$, the cost of moving the lighter
+end to the heavier one.
+\end{proof}
+
+\begin{remark}[Enclosing discs]\label{rem:disc}
+The smallest disc containing a triangle is its circumscribed disc if the
+triangle is acute, and the disc on its longest side otherwise. By
+Lemma~\ref{lem:mono}, $\Gc(w)$ is therefore the largest diameter of the
+smallest enclosing disc among all triangles, possibly degenerate, with side
+lengths at most $w_1,w_2,w_3$. Lemma~4.2 of~\cite{Tomar} states that
+$\FW_w\le W$ whenever all such triangles fit in a disc of diameter one. By
+homogeneity that lemma gives the upper bound of
+Theorem~\ref{thm:extremal} once the enclosing diameter is identified with
+$\Gc(w)$. The proof above, by arcs of directions, is different and also
+produces the case of equality.
+\end{remark}
+
+\section{Proofs of the main results}\label{sec:proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}]
+Let $T$ have dimensions $d_i\le n^{w_i}$ with $w=(a,b,c)$. The star of
+wires of dimensions $d_i$ from $x_i$ to a point $p$, as in the proof of
+Theorem~\ref{thm:generic}, gives
+$H(T;x)\le\sum_i\log_2d_i\,\|x_i-p\|\le\log_2n\sum_iw_i\|x_i-p\|$. Minimise
+over $p$ and apply Theorem~\ref{thm:extremal}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $\Gamma=\Gc(a,b,c)$ and let $a\le b\le c$.
+
+\emph{The case $c^{2}\ge a^{2}+b^{2}$.} Here $\Gamma=\min\{c,a+b\}$. Let $F$
+be the rank of the flattening that separates the third party from the other
+two. It is a spectral point, and a tensor of dimensions
+$\lfloor n^{a}\rfloor,\lfloor n^{b}\rfloor,\lfloor n^{c}\rfloor$ whose
+flattening has full rank has
+$F(T)=\min\{\lfloor n^{c}\rfloor,\lfloor n^{a}\rfloor\lfloor n^{b}\rfloor\}
+\ge n^{\Gamma-\varepsilon}$ for large $n$. Tensors of smaller flattening
+rank form a proper Zariski-closed set.
+
+\emph{The case $c^{2}<a^{2}+b^{2}$.} By Lemma~\ref{lem:mono} choose a
+positive integer $Q$ and integers $w_i\ge1$ with $w_1/Q\le a$, $w_2/Q\le b$,
+$w_3/Q\le c$, such that the $w_i$ are the sides of an acute triangle and
+$\Gc(w)/Q\ge\Gamma-\varepsilon/6$. Let $x$ be the triangle of
+Lemma~\ref{lem:extremal} for $w$, placed in a Hilbert space $\mathcal K$,
+and let $F$ be the spectral point of Proposition~\ref{prop:rank} for the
+set $S$ of its vertices. By Theorem~\ref{thm:generic} there is $h_0$ such
+that for $h\ge h_0$ some nonzero $T_h$ of dimensions $2^{hw_i}$ has
+\[
+H(T_h;x)\ \ge\ h\,\FW_w(x)\Bigl(1-\frac{\varepsilon}{6\Gamma}\Bigr)
+=h\,\Gc(w)\,W(S)\Bigl(1-\frac{\varepsilon}{6\Gamma}\Bigr).
+\]
+Given $n$, let $h=\lfloor(\log_2n)/Q\rfloor$. Then
+$2^{hw_i}\le n^{w_i/Q}$, so $T_h$ embeds by padding with zeros into
+the format
+$\lfloor n^{a}\rfloor\times\lfloor n^{b}\rfloor\times\lfloor n^{c}\rfloor$,
+and padding does not change the value of a spectral point. Since
+$hQ\ge\log_2n-Q$,
+\[
+\log_2F(T_h)=\frac{H(T_h;x)}{W(S)}\ \ge\
+(\log_2n-Q)\Bigl(\Gamma-\frac\varepsilon6\Bigr)
+\Bigl(1-\frac{\varepsilon}{6\Gamma}\Bigr)
+\ \ge\ \Bigl(\Gamma-\frac\varepsilon2\Bigr)\log_2n
+\]
+for all large $n$.
+
+\emph{Consequences.} Parts (i) and (ii) are Proposition~\ref{prop:rank}.
+For (iii), by Input~Z the tensors $U$ of the format with $U=0$ or
+$H(U;x)\le B$ form a Zariski-closed set, for every $B$. Take
+$B=(\Gamma-\varepsilon)W(S)\log_2n$. The tensor $T_h$ constructed above has
+price at least $(\Gamma-\varepsilon/2)W(S)\log_2n>B$. So the closed set is
+proper,
+and a proper closed subset of an affine space over an infinite field has
+dense complement.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:acute}]
+For $a\le b\le c$ with $c<a+b$, the circumdiameter is $c/\sin\gamma$ with
+$\gamma$ the largest angle, so $\Gc>c$ exactly when $\gamma<\pi/2$. This
+gives (a) and (b) from Theorems~\ref{thm:main} and~\ref{thm:sharp}; a
+flattening rank is at most the dimension of the single party. For (c), the
+triangle with sides $1,1,c$ has area $\frac c4\sqrt{4-c^{2}}$ and is acute
+if and only if $c<\sqrt2$.
+\end{proof}
+
+\subsection{Higher orders}
+
+For a placement $x$ of $r$ parties and weights $w\in(0,\infty)^{r}$ let
+\[
+E_r(w)=\sup_x\frac{\FW_w(x)}{W(x)},
+\]
+the supremum over placements in Hilbert spaces with not all points equal.
+The proofs of Theorems~\ref{thm:main} and~\ref{thm:sharp} apply verbatim
+with Theorem~\ref{thm:generic} for $r$ sites: for tensors of format
+$n^{w_1}\times\dots\times n^{w_r}$ the Euclidean spectral points certify
+$n^{E_r(w)}$ and no more, and tensors with $F(T)\ge n^{E_r(w)-\varepsilon}$
+exist. Theorem~\ref{thm:extremal} says $E_3=\Gc$.
+
+\begin{proposition}\label{prop:orders}
+Let $w\in(0,\infty)^{r}$, $\Omega=\sum_iw_i$ and
+$\mu=\max_{A\subseteq[r]}w(A)\,w([r]\setminus A)$, where
+$w(A)=\sum_{i\in A}w_i$.
+\begin{enumerate}[label=(\alph*),itemsep=1pt,topsep=3pt]
+\item If $A_1,A_2,A_3$ are nonempty sets that partition $[r]$, then
+ \[E_r(w)\ \ge\ \Gc\bigl(w(A_1),w(A_2),w(A_3)\bigr).\]
+\item $E_r(w)\le2\mu/\Omega$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Place the parties of $A_j$ at the $j$-th vertex of a triangle; then
+$\FW_w$ and $W$ are those of the three vertices with weights $w(A_j)$.
+
+(b) We may assume the points lie in $\R^{D}$. Let $\sigma_D$ be the
+rotation-invariant measure on the unit sphere normalised by
+$\|v\|=\frac12\int|\ip uv|\,d\sigma_D(u)$, and let
+$\omega_u=\max_i\ip u{x_i}-\min_i\ip u{x_i}$ be the width of the
+configuration in direction $u$. Then
+\[
+W(x)=\int\max_i\ip u{x_i}\,d\sigma_D(u)=\frac12\int\omega_u\,d\sigma_D(u).
+\]
+Taking $p=x_j$ and averaging over $j$ with weights $w_j/\Omega$,
+\[
+\FW_w(x)\le\frac1\Omega\sum_{i,j}w_iw_j\|x_i-x_j\|
+=\frac1{\Omega}\int\sum_{i<j}w_iw_j\,|\ip u{x_i-x_j}|\,d\sigma_D(u).
+\]
+For fixed $u$ let $\tau_i=\ip u{x_i}$. Then
+$\sum_{i<j}w_iw_j|\tau_i-\tau_j|=\int w(\{i:\tau_i>s\})\,w(\{i:\tau_i\le s\})\,ds
+\le\mu\,\omega_u$. Hence
+$\FW_w(x)\le(\mu/\Omega)\int\omega_u\,d\sigma_D=(2\mu/\Omega)W(x)$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:orders}]
+(a) Group the $2m+1$ parties as $m+m+1$. A tensor in
+$(k^{n})^{\otimes(2m+1)}$ becomes an arbitrary tensor of format
+$n^{m}\times n^{m}\times n$, and the rank and asymptotic rank of the grouped
+tensor are at most those of the original. The triangle with sides $m,m,1$ is
+acute, with area $\frac14\sqrt{4m^{2}-1}$, so
+$\Gc(m,m,1)=2m^{2}/\sqrt{4m^{2}-1}$. Apply Theorem~\ref{thm:main}. A
+flattening of an order-$(2m+1)$ tensor has rank at most $n^{m}$.
+
+(b) For equal weights, $\mu=\lfloor r/2\rfloor\lceil r/2\rceil$ and
+$\Omega=r$ in Proposition~\ref{prop:orders}(b).
+\end{proof}
+
+A numerical search over planar placements of five, seven and nine equally
+weighted points found no value above $\Gc(m,m,1)$ (Section~\ref{sec:checks}). We do
+not know whether $E_{2m+1}(1,\dots,1)=\Gc(m,m,1)$.
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{remark}[Upper bounds]
+Let $\alpha(a,b,c)$ be the least exponent such that every tensor of format
+$n^{a}\times n^{b}\times n^{c}$ has asymptotic rank at most
+$n^{\alpha+o(1)}$. Trivially $\alpha(a,b,c)\le a+b$ for $a\le b\le c$, and
+the circumdiameter of an acute triangle is at most the sum of its two
+shorter sides, so the bounds are consistent. If the upper bound
+$\alpha(1,1,1)\le\alpha_0=10161/8503$ recorded for~\cite{AMW} is granted,
+cutting the two longer legs into blocks of dimension $n^{a}$ writes $T$ as
+an ordinary sum of $n^{b+c-2a}$ balanced tensors. Every spectral point is
+subadditive under ordinary sums, and asymptotic rank is the maximum over the
+asymptotic spectrum~\cite{Strassen88}. Hence
+\[
+\Gc(a,b,c)\ \le\ \alpha(a,b,c)\ \le\ \min\{a+b,\ b+c-(2-\alpha_0)a\},
+\]
+which improves on $a+b$ when $c<(3-\alpha_0)a\approx1.805\,a$. We did not
+verify the input from~\cite{AMW}.
+\end{remark}
+
+\begin{remark}[Matrix multiplication is not the hardest map of its format]
+The tensor of $n^{x}\times n^{y}$ by $n^{y}\times n^{z}$ matrix
+multiplication has format $n^{x+y}\times n^{y+z}\times n^{z+x}$. The
+catalogue records an exact formula for its exponent $\omega(x,y,z)$
+(family~379.6, formalization note). On $4\times10^{5}$ random triples,
+$\omega(x,y,z)\le\Gc(x+y,y+z,z+x)$, and equality occurred only where both
+sides equal the largest of the three format exponents. For square matrices this reads
+$9/4<4/\sqrt3$: granted both statements, generic bilinear maps of format
+$n^{2}\times n^{2}\times n^{2}$ are asymptotically harder than matrix
+multiplication.
+\end{remark}
+
+\begin{remark}[Odd orders]
+The catalogue records for~\cite{Liu} the worst-case exponent
+$m+O(m^{-1/3})$ in order $2m+1$. If this is read as an upper bound, then
+with Corollary~\ref{cor:orders}(a) the worst-case exponent lies between
+$m+\frac1{8m}$ and $m+O(m^{-1/3})$. We saw only the abstract
+of~\cite{Liu}.
+\end{remark}
+
+\begin{remark}[Non-Euclidean spectral points]
+Theorem~\ref{thm:sharp} concerns Euclidean placements. According
+to~\cite{Tomar}, spectral points whose three-point hull is a tripod beat
+flattening for local ranks $D,D^{a},D^{b}$ exactly when
+$\sqrt{1-a}+\sqrt{1-b}<1$. On the boundary of that region, with
+$\sqrt{1-a}=s$, one has $a^{2}+b^{2}=1+2s^{2}(1-s)^{2}\ge1$, so the region
+lies inside the acute region. We do not know whether such points certify
+more than $n^{\Gc(a,b,c)}$ there.
+\end{remark}
+
+\begin{remark}[Why hyperplane cuts are not enough]
+For a tensor product of diagonal tensors the Euclidean price is the
+integral, over hyperplanes, of the logarithms of the flattening ranks across
+them, and by convexity it never beats the best single cut. The gain in
+Theorem~\ref{thm:main} comes from tensors that are not of this form: a
+generic tensor on a triangle has price $\FW_w$, while its hyperplane cuts
+see only the three single-party flattenings, which integrate to
+$\max_iw_i\cdot W$ at best.
+\end{remark}
+
+\section{Limits and scope}
+
+\begin{itemize}[itemsep=3pt,topsep=3pt]
+\item \emph{Conditionality.} Theorems~\ref{thm:main},~\ref{thm:sharp} and
+ \ref{thm:generic} and the corollaries assume the quoted statements of
+ \cite{OAIeuclid}. We did not verify the existence of spectral flats, which
+ occupies most of that preprint. Section~\ref{sec:extremal} is
+ unconditional.
+\item \emph{Existence, not explicitness.} The hard tensors are generic.
+ We give no explicit tensor with price near the Fermat--Weber bound.
+\item \emph{One method.} Theorem~\ref{thm:sharp} bounds the Euclidean
+ spectral points of~\cite{OAIeuclid} only. Other spectral points may give
+ more. In the obtuse region we do not claim that asymptotic rank equals the
+ largest flattening; by (T1) it does, for tensors with full local ranks, when
+ $a^{2}+b^{2}\le\frac45c^{2}$ with $a\le b\le c$, and the rest of that
+ region is open.
+\item \emph{Tensor powers and direct sums.} The lower bounds concern rank,
+ border rank and asymptotic rank. They bound arithmetic circuits only
+ through the standard relation between rank and multiplicative complexity
+ of bilinear maps.
+\item \emph{Novelty.} The balanced case $a=b=c$ of Theorem~\ref{thm:main}
+ is the lower bound of~\cite{AMW}. The acute--obtuse threshold and the
+ three-site case of Theorem~\ref{thm:generic} are in~\cite{Tomar}, as
+ described in the introduction. We found no statement of the function
+ $\Gc$, of the extremal triangle, or of the bounds for odd orders in the
+ catalogue at the cited commit or in what we could read of
+ \cite{AMW,Liu,Tomar}. We saw only the abstracts of~\cite{AMW,Liu} and an
+ extraction of~\cite{Tomar}, and the catalogue cites further preprints on
+ the same preprint that we did not see. We do not claim priority.
+\end{itemize}
+
+\section{Numerical checks}\label{sec:checks}
+
+The directory \texttt{verification/} contains \texttt{geometry.py} and
+\texttt{verify.py}; the recorded output is
+\texttt{verification\_output.txt}. The checks concern
+Section~\ref{sec:extremal} and the arithmetic of the corollaries.
+\begin{enumerate}[itemsep=2pt,topsep=3pt]
+\item For 40 random weight triples in all three regimes, a numerical
+ maximisation of $\FW_w/W$ over triangles agrees with $\Gc(w)$ to relative
+ error below $10^{-9}$.
+\item On $2\times10^{5}$ random pairs of weights and triangles, including
+ nearly degenerate ones, $\FW_w(x)\le\Gc(w)W(x)$ without exception.
+\item For 2000 acute weight triangles the triangle of
+ Lemma~\ref{lem:extremal} gives equality to machine precision, and its
+ weighted Fermat point is its incentre.
+\item The arc moments of Lemma~\ref{lem:arcs}, the tiling of the circle in
+ Lemma~\ref{lem:gauge}, and the support function of Lemma~\ref{lem:half}
+ are confirmed by numerical integration.
+\item Monotonicity and continuity of $\Gc$ on $2\times10^{5}$ random pairs.
+\item For orders $5$, $7$ and $9$ the three-cluster placement gives
+ $\Gc(m,m,1)$, a random search over planar placements finds nothing larger,
+ and the bound of Proposition~\ref{prop:orders}(b) holds on random
+ configurations in dimensions two and five.
+\item The values in the table and the comparison with the catalogued
+ rectangular exponent of matrix multiplication.
+\end{enumerate}
+The inputs from~\cite{OAIeuclid} are not tested: a spectral point cannot be
+evaluated numerically.
+
+\begin{thebibliography}{99}\raggedright
+
+\bibitem{AMW} J. Alman, M. Micha\l ek and V. Vassilevska Williams,
+\emph{Upper and lower bounds for the universal asymptotic rank exponent},
+Hexagon deposit 2611.01211v1, November 2026; entry C20 of the Hexagon
+complexity catalogue in~\cite{ProveIt}. Abstract only.
+
+\bibitem{BH} M. R. Bridson and A. Haefliger, \emph{Metric Spaces of
+Non-Positive Curvature}, Springer, 1999.
+
+\bibitem{BCS} P. B\"urgisser, M. Clausen and M. A. Shokrollahi,
+\emph{Algebraic Complexity Theory}, Springer, 1997.
+
+\bibitem{Liu} Y. Liu, \emph{A uniform exponent bound for asymptotic tensor
+rank}, Hexagon deposit 2611.00972v1, 24 November 2026; entry R02 of the
+Hexagon complexity catalogue in~\cite{ProveIt}. Abstract only.
+
+\bibitem{OAIeuclid} OpenAI, \emph{Euclidean geometry in the asymptotic
+spectrum of tensors}, preprint, 24 November 2026,
+\url{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026},
+commit \texttt{3344da59991e}; catalogued as OpenAI~379.1 in~\cite{ProveIt}.
+
+\bibitem{ProveIt} V. Reshetnikov, \emph{ProveIt theorem catalog},
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems},
+commit \texttt{953ad878a88a}, accessed 2 December 2026.
+
+\bibitem{Strassen88} V. Strassen, \emph{The asymptotic spectrum of tensors},
+Journal f\"ur die reine und angewandte Mathematik 384 (1988), 102--152.
+
+\bibitem{StrassenAC} V. Strassen, \emph{Algebra and complexity}, First
+European Congress of Mathematics, Vol.~II (Paris, 1992), Birkh\"auser, 1994,
+429--446.
+
+\bibitem{Tomar} T. S. Tomar, \emph{Euclidean prices for tensors and
+graphs}, Hexagon deposit 2612.00226v1, 2 December 2026; entry R03 of the
+Hexagon complexity catalogue in~\cite{ProveIt}. Read through an automated
+text extraction.
+
+\end{thebibliography}
+\end{document}

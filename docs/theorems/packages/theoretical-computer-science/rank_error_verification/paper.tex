@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.03in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,microtype,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ar}{\widetilde{\mathrm R}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\pos}[1]{[#1]_+}
+\title{\textbf{Deterministic matrix-product verification\texorpdfstring{\\}{ }with low-rank errors}\\[5pt]\large A quadratic rank-exponent law and an optimal arithmetic exponent for folded syndromes}
+\author{Research note based on the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the exact rectangular matrix-multiplication exponent and asymptotic sum formula catalogued in ProveIt, we give a deterministic exact verifier for $AB=C$ when $\rank(AB-C)\le r=\lceil n^\rho\rceil$, for $n$-square real or complex matrices. Its arithmetic cost is $O_\varepsilon(n^{2+\rho^2/4+\varepsilon})$ for every fixed $\varepsilon>0$, strictly below full multiplication for every fixed $\rho<1$. The error may be dense, signed and adversarial. We prove that this exponent is optimal for computing an explicit folded polynomial syndrome, even after compressing it to the minimum $2nr-r^2$ complex-linear measurements. Over the reals, the same lower bound holds for computing a single nonnegative scalar, its squared Euclidean norm, even with divisions and comparisons. We also obtain the complete two-parameter exponent for $n\times n^\kappa$ by $n^\kappa\times n$ products, including a quadratic-time-exponent region. The algebraic construction is classical; the contribution is a batched banded-product evaluation, a matching direct-sum tensor restriction and the scalar transfer. The lower bound does not cover all promise decision algorithms. All numerical complexity exponents are conditional on the stipulated imported theorems; no bit-complexity or numerical-stability claim is made.
+\end{abstract}
+
+\section{Statements and significance}
+Let $A\in\F^{n\times p}$, $B\in\F^{p\times n}$, $C\in\F^{n\times n}$, and $E=AB-C$. We use exact arithmetic over $\F=\R$ or $\C$. The verifier is given an integer $1\le r\le n$ and the promise $\rank E\le r$. It is not given $E$, its support, or a factorization. The result is about arithmetic, not binary input length. Write $p=\lceil n^\kappa\rceil$, $r=\lceil n^\rho\rceil$, with fixed $\kappa\ge0$, $0\le\rho\le1$. Rounding and multiplicative constant factors do not change exponents.
+
+We count additions, subtractions, multiplications, divisions by nonzero values, exact comparisons (zero tests over $\C$), and scalar input/output accesses. Fixed scalar constants are allowed. Algorithms may be nonuniform in the dimensions, as in the imported arithmetic circuit definition. The complexity exponent is the infimum $e$ such that for each $\varepsilon>0$ there is a family of cost $O_\varepsilon(n^{e+\varepsilon})$. A lower bound $n^{e-o(1)}$ suffices for equality of exponents. No floor, digit extraction, arbitrary discontinuous primitive or unit-cost large-integer bit operation is allowed.
+
+For a matrix $E$ define its bivariate polynomial and folded coefficient polynomials by
+\begin{equation}\label{eq:fold}
+ P_E(X,Y)=\sum_{i,j=0}^{n-1} E_{ij}X^iY^j,\qquad
+ F_k(X)=P_E(X,2^kX),\quad 0\le k<r.
+\end{equation}
+Let $\ell_d=\#\{(i,j):0\le i,j<n,\ i+j=d\}$ and $h_d=\min(r,\ell_d)$ for $0\le d\le2n-2$. The compact syndrome is the linear map
+\begin{equation}\label{eq:syndrome}
+ S_r(E)=\left([X^d] F_k(X):0\le d\le2n-2,\ 0\le k<h_d\right).
+\end{equation}
+The ordering is fixed. Over $\R$ define $Q_r(A,B,C)=\|S_r(AB-C)\|_2^2$, with the ordinary sum of real squares.
+
+\begin{theorem}[Main complexity law]\label{thm:main}
+Under Inputs R and S in Section~\ref{sec:input}, the exact arithmetic exponent of computing $S_r(AB-C)$, or the full coefficient lists of all $F_k$, equals
+\begin{equation}\label{eq:law}
+ e(\kappa,\rho)=\max\{2,\ 1-\rho+\Omega(\rho,\kappa,\rho)\}.
+\end{equation}
+The same exponent holds for computing $Q_r$ over $\R$, even in finite arithmetic computation trees with comparisons and divisions. In closed form,
+\begin{equation}\label{eq:explicit}
+ e(\kappa,\rho)=
+ \begin{cases}
+ 2,&\kappa=0\ \text{or}\ \rho\ge2\kappa,\\
+ \max\{2,1+\kappa+\rho^2/(4\kappa)\},&\kappa>0,\ \rho<2\kappa.
+ \end{cases}
+\end{equation}
+A deterministic verifier with the same upper bound accepts exactly when $E=0$ on the promised input set. It always rejects if the syndrome is nonzero, even outside that set. In general we do not claim the lower bound $e(\kappa,\rho)$ for arbitrary Boolean-output verifiers.
+\end{theorem}
+
+\begin{corollary}[Square case]\label{cor:square}
+For $p=n$, the syndrome and scalar exponent is exactly $2+\rho^2/4$. Consequently, the verifier takes $O_\varepsilon(n^{2+\rho^2/4+\varepsilon})$. For $r=n^{o(1)}$ the upper bound is $n^{2+o(1)}$ in the exponent sense (see Section~\ref{sec:uniform}).
+\end{corollary}
+\begin{corollary}[Quadratic region]\label{cor:quadratic}
+For $\kappa\le1/2$, the syndrome, scalar, and verifier exponents are all two for every $\rho\le1$. For $1/2<\kappa<1$, all three exponents equal two when $\rho\le 2\sqrt{\kappa(1-\kappa)}$. Beyond this curve only the syndrome and scalar lower bound is proved. For $\kappa\ge1$, the formula reduces to $1+\kappa+\rho^2/(4\kappa)$.
+\end{corollary}
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lcc@{}}\toprule
+Rank bound ($p=n$) & Verifier upper / syndrome exponent & Saving vs. $9/4$\\\midrule
+$r=O(1)$ & $2$ & $1/4$\\
+$r=\lceil n^{1/4}\rceil$ & $129/64$ & $15/64$\\
+$r=\lceil n^{1/2}\rceil$ & $33/16$ & $3/16$\\
+$r=\lceil n^{3/4}\rceil$ & $137/64$ & $7/64$\\
+$r=n$ & $9/4$ & $0$\\\bottomrule
+\end{tabular}
+\caption{Exponents, not finite-size operation counts. For rank $n^{1/2}$ the conditional exponent falls from $2.25$ to $2.0625$.}
+\end{table}
+\begin{figure}[ht]
+ \centering\includegraphics[width=.93\linewidth]{figures/phase.pdf}
+ \caption{The proved syndrome exponent and verifier upper exponent. The quadratic region is also optimal for decision under the input-access model. The plotted curves are formulas, not benchmarks.}
+\end{figure}
+
+\section{Imported results and precise dependency}\label{sec:input}
+Use $T_{a,b,c}$ for the bilinear tensor of $(a\times b)(b\times c)$ multiplication. For positive dimensions let $\ar(T)$ be the asymptotic tensor rank over the field in question. We invoke the following two catalogued claims exactly as hypotheses, not as independently verified theorems.
+
+\paragraph{Input R (rectangular exponent).} For $x\ge y\ge z>0$ the sorted exponents of the three dimensions,
+\begin{equation}\label{eq:omega}
+ \Omega(x,y,z)=x+y+\frac{\pos{(x+y)z-xy}^2}{4xyz},\qquad \pos{u}=\max(0,u).
+\end{equation}
+On coordinate planes the correction is zero. The function is symmetric, homogeneous and continuous on the closed nonnegative octant. For every fixed triple of nonnegative weights, formal division-free arithmetic programs multiply matrices of the corresponding power dimensions with exponent $\Omega$. The equivalent tensor statement is
+\[
+ \log \ar(T_{a,b,c})=\Omega(\log a,\log b,\log c).
+\]
+The statement is recorded in OpenAI family 107 (and family 379) in the web catalog \cite{web107,web379}. Its equivalence with the rank form is established in Appendix A of the local package \cite{sum}. We assume both forms as catalogued. In particular $\Omega(1,1,1)=9/4$.
+
+\paragraph{Input S (identical direct sums).} For all positive integers $a,b,c,q$,
+\begin{equation}\label{eq:sum}
+ \ar\left(\bigoplus_{t=1}^{q} T_{a,b,c}\right)=q\ar(T_{a,b,c}).
+\end{equation}
+This special case of the exact asymptotic sum formula (Theorem 1.2 of \cite{sum}) also follows from the usual spectral maximum formula for tensors. We use only the identical-shape case. No direct-sum assertion about ordinary tensor rank is used. For arbitrary tensors $\mathrm R(T)\ge\ar(T)$, and tensor rank cannot increase under linear restrictions of the three legs.
+
+\paragraph{Unconditional parts.} The rank detector, its exact dimension, the band decomposition and all reductions below are independent of R and S. With any available rectangular multiplication algorithm one can replace $\Omega$ in the upper bound by its certified exponent; the band reduction and syndrome rank restriction still hold. The numerical equality in Theorem~\ref{thm:main} is conditional. The original square claim alone would not justify the full rectangular phase law.
+
+\section{Rank detection and the minimal syndrome}
+\begin{lemma}[Folded rank detector]\label{lem:hit}
+Over $\R$ or $\C$, $S_r(E)=0$ and $\rank E\le r$ imply $E=0$. In fact, $S_r(E)=0$ if and only if all the folded polynomials $F_0,\ldots,F_{r-1}$ vanish identically.
+\end{lemma}
+\begin{proof}
+For a fixed anti-diagonal $d$ write its entries as $e_j=E_{d-j,j}$ for the consecutive admissible column indices $j$. The equations on this diagonal are
+\[
+ [X^d]F_k=\sum_j e_j (2^j)^k,\qquad k=0,\ldots,h_d-1.
+\]
+If $h_d=\ell_d$ the square Vandermonde matrix is invertible, hence all entries on that diagonal vanish; if $h_d=r$ all folded equations on that diagonal are already included. This proves the equivalence.
+
+Suppose $E\ne0$ and let $d$ be the smallest total degree containing a nonzero entry. List the $L$ nonzero positions on that anti-diagonal by increasing row index $i_1<\cdots<i_L$ and decreasing column index $j_1>\cdots>j_L$. In the submatrix with these rows and columns in the indicated order, the entry at row $i_a$, column $j_b$ is zero for $a<b$, since $i_a+j_b<d$. The diagonal is nonzero. Thus $\rank E\ge L$. If $L\le r$, the first $L$ folded equations on diagonal $d$ are an invertible Vandermonde system on those $L$ nonzero entries. They cannot all vanish. Contradiction.
+\end{proof}
+
+\begin{lemma}[Exact number of measurements]\label{lem:dim}
+The map $S_r$ is surjective onto $\F^{D}$, where
+\[
+ D=\sum_{d=0}^{2n-2} h_d=2nr-r^2.
+\]
+Its kernel consists of the coefficient matrices of multiples of $\prod_{k=0}^{r-1}(Y-2^kX)$ having separate degrees below $n$. Its dimension is $(n-r)^2$. When $r<n$, the minimum nonzero rank in the kernel is exactly $r+1$.
+\end{lemma}
+\begin{proof}
+The map on each anti-diagonal is a full-row-rank Vandermonde matrix, and different diagonals use disjoint inputs. The lengths are $1,2,\ldots,n-1,n,n-1,\ldots,1$, giving $D$. By Lemma~\ref{lem:hit}, the kernel is characterized by $P_E(X,2^k X)=0$ for all $k<r$. Polynomial division by the monic linear factor $Y-2^kX$ proves divisibility by that factor; distinct factors are relatively prime as irreducibles in the UFD $\F[X,Y]$, so their product divides $P_E$. Degree in each variable adds under multiplication in this domain; the remaining polynomial has each degree below $n-r$. Conversely every such multiple belongs to the kernel. The product itself, if $r<n$, is nonzero with at most $r+1$ nonzero rows, and the detector forces its rank to be at least $r+1$.
+\end{proof}
+\begin{corollary}[Measurement optimality over the complex field]\label{cor:measure}
+No complex-linear map from $\C^{n\times n}$ to $\C^m$ that detects every nonzero matrix of rank at most $r$ can have $m<2nr-r^2$. Hence $S_r$ has the smallest possible complex-linear output dimension.
+\end{corollary}
+\begin{proof}
+The affine determinantal variety $V_r$ of rank at most $r$ has dimension $r(2n-r)$: on a chart with an invertible $r\times r$ corner, the two rectangular off-diagonal blocks and the corner determine the remaining block by a Schur complement. This yields the dimension of the dense rank-$r$ locus; irreducibility follows from the surjective polynomial parameterization $UV$ with $U\in\C^{n\times r}$ and $V\in\C^{r\times n}$. If a kernel is defined by $m$ linear equations, its intersection with this cone has dimension at least $D-m$ (the affine dimension theorem, or Krull's principal ideal theorem applied successively to the homogeneous linear forms). For $m<D$, the intersection contains a nonzero point. The case $r=n$ is immediate as well. Lemma~\ref{lem:dim} achieves equality.
+\end{proof}
+This minimum is for complex-linear detection (or real maps required to work after complexification); purely real linear kernels can behave differently. This is a statement about measurement dimension, not a lower bound on computation time for all conceivable maps. The folded detector is closely related to Forbes--Shpilka's rank-metric constructions \cite{forbes,forbesgur}; no priority is claimed for the detector or its dimension.
+
+\section{Fast evaluation by banded products}\label{sec:algo}
+We give the upper bound without knowing the entries of $E$. Let $M=2n-1$, $L=M+r-1$, and $t_i=2^i$ for $0\le i<L$. Define $V\in\F^{L\times n}$ by $V_{ij}=t_i^j$. Compute
+\begin{equation}\label{eq:transform}
+ U=VA\in\F^{L\times p},\qquad W=BV^T\in\F^{p\times L},\qquad Z=VCV^T\in\F^{L\times L}.
+\end{equation}
+These are structured, not dense generic, matrix products. The $L=O(n)$ nodes are distinct. Multipoint evaluation of a degree-$<n$ polynomial at $O(n)$ given distinct points costs $O(n\log^2 n)$ field operations (up to an additional logarithm if using a more general multiplication backend). For completeness, a balanced tree of products of the linear factors $X-t_i$ is built using FFT polynomial multiplication, and one descends the tree by fast monic polynomial remainders. The product tree and remainder tree have $O(\log n)$ levels with total polynomial size $O(n)$ at each level. Interpolation reverses this using the derivative of the product polynomial at its roots, followed by a sum/product tree; all divisions are by nonzero constants. Over $\R$, the complex FFT can be simulated by pairs of real scalars; fixed roots of unity are allowed. Thus columnwise and rowwise evaluation costs $\softO(np+n^2)$, including both transforms of $C$. Powers of two and nodes require only $O(n)$ scalar multiplications. This is an exact operation model; nodes and intermediate values may be very large.
+
+The relevant outputs of the dense product $UW$ are precisely the upper-band entries
+\begin{equation}\label{eq:band}
+ (UW-Z)_{i,i+k}=P_E(t_i,t_{i+k})=F_k(t_i),\qquad 0\le i<M,\ 0\le k<r.
+\end{equation}
+For each $k$, the degree of $F_k$ is at most $2n-2=M-1$. Consequently all evaluations in \eqref{eq:band} vanish if and only if $S_r(E)=0$. A verifier need not interpolate, but full coefficient recovery costs $\softO(nr)$ using one interpolation per $k$, and the compact syndrome is obtained by dropping redundant coefficients.
+
+\paragraph{Block scheduling.} Partition the index set $0,\ldots,L-1$ into consecutive blocks of $r$ indices, padding the last one. For $j=i+k$ with $0\le k<r$, the column block of $j$ is either the row block of $i$ or the next block. Hence only $O(n/r)$ products of the shape $(r\times p)(p\times r)$ are needed. Compute these block products, subtract corresponding entries of $Z$, keep the band, and discard the rest. The number of kept entries and discarded block outputs together is $O(nr)$. We have proved the general cost estimate
+\begin{equation}\label{eq:cost}
+ \softO(n^2+np)+O\!\left(\frac nr\,\mathrm{MM}(r,p,r)\right),
+\end{equation}
+where $\mathrm{MM}$ is any arithmetic cost upper bound for the block shape, including reading and writing. The scalar $Q_r$ takes $O(nr)$ additional operations from the compact syndrome. This proves the upper bound in Theorem~\ref{thm:main}, since $\Omega(\rho,\kappa,\rho)\ge\rho+\kappa$ and $1+\kappa$ is absorbed into \eqref{eq:law}.
+
+\paragraph{Why one-sided linear probes do not suffice.} A fixed list of $q<n$ right-vector probes misses some nonzero $uv^T$ of rank one (take $v$ orthogonal in the bilinear sense to all probes). The folded measurements instead vary both sides together, allowing $O(nr)$ bilinear measurements and exploiting a band in the transformed coordinates. The savings arise from the rectangular algorithm on each pair of blocks, not from independently evaluating each folded polynomial at each point.
+
+\section{Matching lower bounds}\label{sec:lower}
+\begin{lemma}[Block-diagonal direct-sum restriction]\label{lem:block}
+The bilinear tensor of $(A,B)\mapsto S_r(AB)$ has a linear restriction equal to a direct sum of $q$ independent copies of $T_{s,p,s}$, where $s=\max(1,\lfloor r/2\rfloor)$, $q=\Theta(n/r)$. For $r=1$, take $q=n$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:hit}, the full folded polynomial coefficient vector and every entry of the band \eqref{eq:band} are fixed linear functions of the compact syndrome. We may take these linear functions as an output restriction of its tensor, without paying arithmetic for the restriction.
+
+For $r\ge2$ choose $q=\lfloor n/(2s)\rfloor$. For each $0\le b<q$ choose row indices $I_b=\{2bs,\ldots,2bs+s-1\}$ and column indices $J_b=\{2bs+s,\ldots,2bs+2s-1\}$. Every pair $(i,j)\in I_b\times J_b$ has $1\le j-i\le 2s-1\le r-1$. All these rows and columns lie among the first $n$ evaluation indices, and all blocks in each list are disjoint. For $r=1$, use the singleton pairs $I_b=J_b=\{b\}$.
+
+The first $n$ rows of $V$ form an invertible square Vandermonde matrix. Therefore one can restrict the independent entries of $A$ linearly so that the rows $(VA)_{I_b,:}$ are arbitrary independent $s\times p$ inputs, and restrict the entries of $B$ independently so that $(BV^T)_{:,J_b}$ are arbitrary independent $p\times s$ inputs. Set all unused values among the first $n$ transformed coordinates to zero. Extract the $q$ output blocks from the band. The resulting polynomial map is precisely the stated direct sum; the inner index labels are shared only in name, not as input variables. Since $s=\Theta(r)$ and $2s\le n$, $q=\Theta(n/r)$.
+\end{proof}
+\begin{lemma}[Bilinearization]\label{lem:bilin}
+A rational straight-line circuit with $g$ multiplication or division gates computing a bilinear polynomial map over an infinite field yields a tensor rank bound at most $2g$. A fixed constant factor also suffices after reverse differentiation of a scalar rational circuit.
+\end{lemma}
+\begin{proof}
+Shift the inputs to a point where all denominators on the straight-line circuit are nonzero. Expand every register in the truncated bidegree algebra retaining degrees $(0,0),(1,0),(0,1),(1,1)$ in the two independent input groups. The mixed component of a multiplication is a linear combination of previously computed mixed components and the two products of separate-group linear forms. For a division $h=f/g$, use $f=gh$ and solve for $h_{11}$ using the nonzero constant $g_{00}$; again there are at most two new products of linear forms. Each mixed output is a linear combination of the accumulated products. The mixed component of a bilinear polynomial is independent of the shift and is exactly its defining tensor. Reverse-mode differentiation of a scalar straight-line circuit processes gates backwards, propagating the adjoint via the local derivatives (including $1/g$ and $-f/g^2$ for division). There are a constant number of operations per gate or operand occurrence. Thus all partial derivatives are available with constant-factor arithmetic overhead, apart from writing zeros for unused inputs. This is the Baur--Strassen principle \cite{baur}. 
+\end{proof}
+
+\begin{proof}[Proof of the syndrome lower bound in Theorem~\ref{thm:main}]
+Set $C=0$ in any exact syndrome circuit. By Lemmas~\ref{lem:block} and \ref{lem:bilin}, its cost is at least a fixed constant times
+\[
+ \mathrm R\left(\bigoplus_{b=1}^q T_{s,p,s}\right)\ \ge\ q\ar(T_{s,p,s}).
+\]
+Here the displayed rank is ordinary tensor rank and the inequality uses Input S only for the asymptotic rank. By homogeneity and continuity of Input R, $q\ar(T_{s,p,s})=n^{1-\rho+\Omega(\rho,\kappa,\rho)+o(1)}$. The same argument applies to full folded coefficient or evaluation lists. A finite arithmetic computation tree computing the syndrome has a generic path on a nonempty open input set: exclude all zeros of the nonzero rational functions occurring in its finite collection of path tests and denominators. Over the reals the nonzero tests have locally constant signs. On that path the computed rational functions equal the target polynomials on an open set, hence as rational identities. Take the formal identity and then specialize $C=0$ at the output-polynomial level. If denominators become identically zero under that specialization, instead take the bidegree $(1,1)$ part in $A,B$ after a generic shift of all three input groups and hold $C$ fixed; the mixed component is still $S_r(AB)$. Thus divisions and branch choices cannot escape the rank bound. Over $\C$, zero tests similarly admit a generic path and the identity holds on a Zariski-open set. 
+
+Finally, every entry of $C$ affects the syndrome; more directly on $A=B=C=0$ changing any single entry of $C$ gives a nonzero syndrome by Lemma~\ref{lem:hit}. Any exact algorithm must inspect all $n^2$ entries on this input. Taking the maximum proves \eqref{eq:law}. The lower bound is about computing the actual polynomial outputs on unrestricted inputs, not merely deciding their vanishing on a promise.
+\end{proof}
+
+\begin{proof}[Proof of the scalar lower bound]
+Write the compact syndrome as a real full-row-rank matrix $S$ acting on vectorized matrices, and set $x=\operatorname{vec}(AB-C)$. Then
+\[
+ Q_r=x^T S^T S x,\qquad \nabla_{\operatorname{vec} C}Q_r=-2S^TSx.
+\]
+On a generic open path of any exact real arithmetic computation tree for $Q_r$ the scalar is a rational identity equal to this polynomial. Apply reverse-mode differentiation on this path, giving the gradient as rational identities at constant overhead. Since $S$ has full row rank, $S^T$ is injective and has a fixed linear left inverse. After extracting mixed bidegree $(1,1)$ in $A,B$ at a generic shift with $C$ fixed, the gradient tensor has $S_r(AB)$ as a linear restriction. (No evaluation at a potentially singular intermediate point such as $C=0$ is required.) Thus Lemmas~\ref{lem:block} and \ref{lem:bilin} give the same lower bound. Also at $A=B=C=0$, changing one entry of $C$ changes $Q_r$ from zero to a positive value. Reading all $n^2$ entries is necessary. The upper bound was proved in Section~\ref{sec:algo}.
+\end{proof}
+
+\section{Phase diagram, promise boundary and endpoint checks}\label{sec:uniform}
+For $\kappa>0$, formula \eqref{eq:omega} with the two equal weights $\rho$ gives
+\[
+ \Omega(\rho,\kappa,\rho)=
+ \begin{cases}
+ \kappa+\rho+\rho^2/(4\kappa),&0\le\rho\le2\kappa,\\
+ 2\rho,&\rho\ge2\kappa.
+ \end{cases}
+\]
+Indeed, for $\rho\le\kappa$ the sorted triple is $(\kappa,\rho,\rho)$; for $\kappa\le\rho\le 2\kappa$ it is $(\rho,\rho,\kappa)$ and completing the square gives the same formula; for $\rho\ge2\kappa$ the correction vanishes. At $\kappa=0$ the cost exponent is $2\rho$ for the block, so the global exponent is two. At $\rho=2\kappa$ both expressions coincide; at $\rho=0$ a block is a dot product. The equation $1+\kappa+\rho^2/(4\kappa)=2$ gives the curve of Corollary~\ref{cor:quadratic}. The input access lower bound for any promise verifier holds for all $\kappa,\rho$: on all-ones $A,B$ with $C=AB$, changing a single entry of any of the three matrices yields a nonzero rank-one residual, so every input scalar must be inspected. Hence the decision exponent is at least $\max(2,1+\kappa)$, and equals this in the stated quadratic region and at $\rho=0$. For $r=n^{o(1)}$ the block product can alternatively be computed naively in $O(pr^2)$, giving $\softO(n^2+np+ npr)$ and the claimed exponent at $\rho=0$ without any imported matrix theorem.
+
+For comparison, the full product exponent is $\Omega(1,\kappa,1)=e(\kappa,1)$. With $\kappa=1$, the saving in the upper exponent is $(1-\rho^2)/4$, positive for every $\rho<1$. If $1/2<\kappa<1$ the full product is superquadratic while the verifier is quadratic up to $\rho=2\sqrt{\kappa(1-\kappa)}$. The theorem says nothing about exact verification of arbitrary rank outside the stated promise when $r<n$. In particular $Q_r=0$ may hold for $E\ne0$: Lemma~\ref{lem:dim} constructs an explicit rank-$r+1$ counterexample. For a real verifier $Q_r=0$ can be tested exactly; a near-zero value in floating point is not a reliable implementation of this test.
+
+\paragraph{Variable rank and bounds without exponents.} The block schedule gives \eqref{eq:cost} for every $n,p,r$, independent of asymptotic notation and of a rank estimate. For fixed $\kappa,\rho$ the imported exponent guarantees the claimed $O_\varepsilon$ bounds. We do not assert a uniform constant in all real pairs $(\kappa,\rho)$ or a literal $O(n^{2+\rho^2/4})$ bound with no slack. The rank restriction provides the corresponding pointwise tensor lower bound with $s$ and $q$ as specified, even for non-power dimensions. All uses of $\Omega$ in the limiting expression have fixed exponents.
+
+\section{Further consequences and research directions}
+\paragraph{Rank-error fingerprints and correction data.} The compact syndrome is an exact fingerprint of the residual, and if $r=2t\le n$ then it uniquely identifies every rank-at-most-$t$ matrix: equality of two syndromes would put their difference, of rank at most $2t$, in the kernel. Thus a rank-$t$ correction to a proposed product is determined by $4nt-4t^2$ scalars, computed in the same exponent as Theorem~\ref{thm:main} with $r=2t$ (constant factors do not affect it). This is a data-generation bound, not a matching fast decoding algorithm. Classical rank-metric recovery algorithms are relevant \cite{forbes}; their running time must be charged separately. If $2t>n$, simply use $S_n$, which is injective on all matrices.
+
+\paragraph{No promise on support or individual factors.} The all-ones matrix has rank one and $n^2$ nonzero entries, while an arbitrary nonzero diagonal has rank $n$ and only $n$ entries. The new promise is therefore distinct from entry sparsity. The construction is not a consequence of a guarantee of sparse residuals. Also $A$ and $B$ can each have full rank when $p=n$, even for a rank-one residual, so low-rank \emph{product} reconstruction is a different problem.
+
+\paragraph{Unresolved questions.} (i) Can an arbitrary adaptive Boolean-output promise verifier beat the folded-syndrome exponent? The lower bound here does not settle it. (ii) Can one compute a different optimal-dimension rank-metric syndrome at a smaller exponent? Our lower bound uses the particular folded map, not merely the kernel distance. (iii) Can one decode the rank-$t$ correction at the same cost, including adversarial degenerate cases? (iv) Can the full result be transferred to finite fields in a uniform word/bit model using explicit extension fields, and to bounded-coefficient or stable numerical algorithms? Real-node evaluation at powers of two may be ill-conditioned. (v) Can the approach give exact exponents for genuinely heterogeneous outer dimensions and structured low-rank errors in tensor contractions? These are open directions, not assertions proved here.
+
+\section{Provenance and novelty boundary}
+The main ProveIt theorem directory and its \texttt{web} subdirectory were accessed through GitHub on the task date. The top-level catalog lists 111 theoretical-computer-science packages; the web index covers multiple vendors and Hexagon catalogs. Relevant consulted local packages include the asymptotic sum formula, sparse-chain complexity, low-rank product complexity, and scalar/banded complexity. The latter already uses direct-sum restrictions for sparse matrix patterns; we credit that idea. The new feature here is to use \emph{evaluation of rank-metric checks of an implicit residual} as a banded rectangular multiplication task, and prove the sharp exponent for the specific compact syndrome and its scalar norm.
+
+Forbes--Shpilka \cite{forbes} and Forbes--Guruswami \cite{forbesgur} give closely related folded polynomial measurements and rank-metric code dimensions. Bennett, Gajulapalli, Golovnev and Warton \cite{bennett} derive fast deterministic verification under an entry-sparse residual promise; that assumption is different. Chen's November 2026 preprint \cite{chen} reports a lower bound for unrestricted deterministic real arithmetic matrix verification. It is not invoked, and its unrestricted result is not claimed here. The local packages \cite{lowrank,sparsechain,scalar} study low-rank or sparse outputs and other scalar statistics. None of the inspected abstracts or package descriptions establishes the exact implicit folded-syndrome exponent here. This is a targeted novelty screen, not an exhaustive literature or repository audit and not a claim of historical priority. The research note has not been peer reviewed or independently formalized. The code accompanying this paper checks finite algebraic instances and formulas, not the imported fast algorithms or universal proofs.
+
+\begin{thebibliography}{99}\small
+\bibitem{web107} ProveIt, OpenAI web catalog, family 107, exact formalization scope, blob \texttt{220829f3...}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{Catalog statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/107.md}{pinned upstream scope}.
+\bibitem{web379} ProveIt, OpenAI web catalog, family 379.6, \emph{The matrix multiplication exponent is nine fourths}, blob \texttt{03bd503e...}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalog statement}.
+\bibitem{sum} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 Dec. 2026. Theorems 1.1--1.2 and Appendix A; README blob \texttt{e28c0c9c...}, imported-input blob \texttt{865e21c6...}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{Package}.
+\bibitem{forbes} M. A. Forbes and A. Shpilka, \emph{On identity testing of tensors, low-rank recovery and compressed sensing}, STOC 2012, \href{https://arxiv.org/abs/1111.0663}{arXiv:1111.0663}.
+\bibitem{forbesgur} M. A. Forbes and V. Guruswami, \emph{Dimension expanders via rank condensers}, RANDOM 2015, Proposition B.11 of \href{https://www.ias.edu/sites/default/files/math/csdm/14-15/ForbesGur.pdf}{full version} (folded rank-metric code).
+\bibitem{baur} W. Baur and V. Strassen, \emph{The complexity of partial derivatives}, Theoret. Comput. Sci. 22 (1983), 317--330.
+\bibitem{bennett} H. Bennett, K. Gajulapalli, A. Golovnev and E. Warton, \emph{Matrix multiplication verification using coding theory}, APPROX/RANDOM 2024, \href{https://doi.org/10.4230/LIPIcs.APPROX/RANDOM.2024.42}{doi:10.4230/LIPIcs.APPROX/RANDOM.2024.42}.
+\bibitem{chen} X. Chen, \emph{Deterministic verification and computation of real matrix products have the same arithmetic exponent}, 25 Nov. 2026, \href{https://arxiv.org/abs/2611.34814}{arXiv:2611.34814} (preprint; not used as an input).
+\bibitem{lowrank} ProveIt, \emph{The exact complexity of low-rank matrix products}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/low_rank_product_research}{Package}.
+\bibitem{sparsechain} ProveIt, \emph{The exact complexity of output-sparse matrix chains}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/sparse_chain_complexity}{Package}.
+\bibitem{scalar} ProveIt, \emph{One scalar retains matrix-multiplication cost}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01}{Package}.
+\end{thebibliography}
+\end{document}

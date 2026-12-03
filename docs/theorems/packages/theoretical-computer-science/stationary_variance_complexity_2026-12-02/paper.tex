@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\brank}{\operatorname{brank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sym}{\operatorname{Sym}}
+\newcommand{\eps}{\varepsilon}
+\title{\bf One Stationary Variance Is as Hard as Matrix Multiplication\\[4pt]\large Rank-one forcing, a fixed observed coordinate, and exact complexity arbitrarily close to a scalar matrix}
+\author{Research note prepared with AI assistance}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the catalogued square matrix-multiplication exponent $\omega_{\R}=9/4$ and the geometric border-rank lower bound $\brank(T_n)\ge n^{9/4}$. We prove that the single entry $X_{11}$ of the stationary covariance $AX+XA=e_1e_1^T$, with $A$ symmetric positive definite and diagonal fixed equal to one, has exact arithmetic exponent $9/4$. The same holds for $X-AXA=e_1e_1^T$ with symmetric stable $A$ and any fixed diagonal $\rho\in(-1,1)$. Both lower bounds hold on every nonempty relatively open subset of the corresponding fixed-diagonal affine space within the stability domain, for rational circuits and for bounded-arity $C^3$ scalar computation trees. Thus arbitrarily small neighborhoods of the identity (continuous time) or of $\rho I$ (discrete time) remain hard. The key is a three-block perturbation whose third mixed derivative is a nonsingular linear change of the matrix-multiplication trilinear form; a Cauchy matrix supplies the hidden full-rank clock kernel. A Krylov/quotient-algebra algorithm gives the matching exact upper bound without computing any eigenvalues. At any fixed stability margin, additive error $N^{-b}$ costs only $O_b(N^2\log N)$ arithmetic operations. All new transfer arguments are proved below; the numerical exponent is conditional on the accepted catalog claims.
+\end{abstract}
+
+\section{Results and model}
+For $u=e_1\in\R^N$, define the scalar functions
+\begin{align}
+ F(A)&=u^T X u, & AX+XA&=uu^T, & A=A^T\succ0,\label{eq:continuous}\\
+ G(A)&=u^T Y u, & Y-AYA&=uu^T, & A=A^T,\quad \|A\|_2<1.\label{eq:discrete}
+\end{align}
+The solutions are unique since in an orthonormal eigenbasis the respective linear operators multiply the $(i,j)$ entry by $\lambda_i+\lambda_j$ and $1-\lambda_i\lambda_j$. The two scalars are the variances at the driven coordinate of stationary linear stochastic systems with one scalar white-noise input. Equivalently they are the squared $\mathcal H_2$ norms of the collocated single-input single-output systems with continuous drift $-A$ or discrete transition $A$; see, for general background, \cite{antoulas,fastSylvester}. Explicitly,
+\begin{equation}
+ F(A)=\int_0^\infty (u^Te^{-tA}u)^2\,dt,
+ \qquad G(A)=\sum_{k\ge0}(u^T A^k u)^2.\label{eq:energy}
+\end{equation}
+These identities follow by integrating or summing the rank-one covariance contributions and applying the respective linear equations. No eigenvalues are required by the algorithms below.
+
+\paragraph{Accepted input (M).} For the tensor of the $n$-by-$n$ matrix product $T_n$, the catalogued OpenAI family 379.6 states that its geometric border rank over $\C$ is at least $n^{9/4}$ for every $n\ge2$, and that square matrix multiplication over $\R$ has arithmetic exponent $9/4$ \cite{mm}. We use only these two assertions, not the stronger rectangular or general spectral-geometry statements. For every fixed $\eps>0$, the upper bound means that square multiplication can be carried out in $O_\eps(N^{9/4+\eps})$ field operations. The same source gives asymptotic rank $n^{9/4}$, so fixed-size bilinear rank recursion supplies a pole-free multiplication backend valid on all inputs. The lower bound means that $T_n$ is not in the Zariski closure of tensors of rank smaller than $n^{9/4}$. They are adopted as requested, not independently proved or machine-checked here.
+
+\begin{definition}
+A formal rational circuit is a scalar straight-line program over $\R$ using addition, subtraction, multiplication, and division by a nonzero rational function. We count all operations for the exponent and, in lower bounds, permit linear operations and constants at no cost: a counted nonlinear operation is multiplication of two nonconstant quantities or division by a nonconstant quantity. A smooth computation tree has finite worst-case depth, tests real scalars by comparisons, and uses scalar $C^3$ primitives of arity at most a fixed $b$ (each primitive is defined and $C^3$ on an open neighborhood of its actual arguments). Its cost counts scalar gates and tests. Neither model is a bit model or a floating-point model. For fixed diagonal $a$, the independent input coordinates are the off-diagonal entries of a symmetric matrix. An open set is understood relative to this affine space.
+\end{definition}
+
+\begin{theorem}[Exact complexity of one stationary variance]\label{thm:main}
+Assume (M). Fix $N\ge12$ and set $n$ to the largest power of four not exceeding $N/3$. In each of the following settings, any formal rational circuit computing the indicated scalar on a nonempty relatively open subset of the promised domain has at least $n^{9/4}/276$ nonlinear gates:
+\begin{enumerate}
+ \item $F(A)$ with $A\succ0$, $A=A^T$, $A_{ii}=1$;
+ \item $G(A)$ with $\|A\|_2<1$, $A=A^T$, $A_{ii}=\rho$, for any $|\rho|<1$.
+\end{enumerate}
+A bounded-arity $C^3$ computation tree correct on such an open subset requires $\Omega_b(n^{9/4})$ worst-case cost. For every fixed $\eps>0$, there is an exact arithmetic algorithm, with tests, for all inputs of the indicated domains using $O_\eps(N^{9/4+\eps})$ operations. There is also a formal rational circuit of this size (as a rational identity, not necessarily defined at every point).
+
+In particular the exponent of exact computation is $9/4$. The constant in the lower bound does not depend on the radius of a ball centered at $I_N$ or $\rho I_N$; it also applies to any nonempty open region imposing strict signs on the off-diagonal entries. The matrix dimension may be arbitrary, since $N/12<n\le N/3$.
+\end{theorem}
+
+\begin{corollary}[A sharp exact--approximate separation]\label{cor:approx}
+For a unit vector $u$, a fixed $0<r<1$, and a prescribed tolerance $0<\eta<1$, the continuous scalar is computable to absolute error $\eta$ on $\|A-I\|_2\le r$ using $O_r(N^2(1+\log(1/\eta))+(1+\log(1/\eta))^2)$ real operations. The discrete scalar admits the analogous bound without the quadratic logarithmic term on $\|A\|_2\le r$. In particular fixed accuracy or accuracy $N^{-b}$ for fixed $b$ has exponent at most two, versus the exact exponent $9/4$ under (M). This is an arithmetic approximation upper bound, not a finite-precision lower bound.
+\end{corollary}
+
+\paragraph{Why this is not just the complexity of outputting a matrix.}
+The input has $\Theta(N^2)$ independent real entries but the output has one scalar. Both the driving vector and the measuring vector are the same fixed coordinate; there is no variable matrix of output probes. A single Lyapunov solve with dense forcing would not establish this. The proof below locates a full matrix product in the third derivative of this one fixed scalar.
+
+\section{A rank test for scalar computations}
+We first isolate the transfer mechanism, inspired by the catalog's scalar-matrix complexity package \cite{local}. Denote by $\mathcal A$ a real affine matrix space, and by $L_P,L_Q,L_R$ fixed linear embeddings of three matrix variable spaces into its direction space. For a rational function $f$ regular at a point $B\in\mathcal A$, put
+\begin{equation}
+ \mathcal T_f(B)(P,Q,R)=[xyz] f(B+xL_P(P)+yL_Q(Q)+zL_R(R)).\label{eq:jet}
+\end{equation}
+This is a trilinear form; its coefficients are rational functions of $B$. Here $[xyz]$ denotes coefficient in the square-free jet algebra, equivalently the mixed partial derivative with respect to the three tags at zero (no factorial factor).
+
+\begin{lemma}[Eight-coefficient jet and reverse differentiation]\label{lem:jets}
+Suppose a formal rational circuit with $s$ counted nonlinear gates is defined near $B$ and computes $f$ there. Then the trilinear tensor $\mathcal T_f(B)$ has rank over $\C$ at most $276s$. If a smooth circuit of arity at most $b$ uses $s$ scalar gates, the bound is $C_b s$ for an absolute constant depending only on $b$.
+\end{lemma}
+\begin{proof}
+Work in $\R[P,Q,R][x,y,z]/(x^2,y^2,z^2)$. Write coefficients with subset indices $S\subseteq\{x,y,z\}$. At a gate whose base value is a real constant, addition, subtraction and multiplication by a fixed scalar act linearly. A product of two jets has coefficients
+\[
+ (fg)_S=\sum_{T\subseteq S} f_T g_{S\setminus T}.
+\]
+At most $\sum_S 2^{|S|}=27$ products suffice. A reciprocal with $g_\varnothing\ne0$ uses
+\[
+ (g^{-1})_\varnothing=g_\varnothing^{-1},\qquad
+ (g^{-1})_S=-g_\varnothing^{-1}\sum_{\varnothing\ne T\subseteq S}g_T(g^{-1})_{S\setminus T}.
+\]
+There are $27-8=19$ products in these sums and scalar multiplications are free. A division uses at most $19+27=46$ counted products. A gate with a constant input in the original formal function field remains constant after substitution if it is defined, so does not add to this nonlinear tally when the original gate was linear. Thus the scalar coefficient in \eqref{eq:jet} is a polynomial circuit with at most $46s$ nonscalar multiplications and no nonconstant divisions. Its coefficients are constants once $B$ is fixed.
+
+Reverse differentiation of this scalar with respect to every entry of $R$ computes the associated bilinear map on $(P,Q)$. Each nonscalar product in the forward pass introduces at most two further nonscalar products in the reverse pass; adjoints of linear gates are propagated linearly. This gives at most $138s$ nonscalar products for the map, including the forward pass. One can set $R=0$ in the resulting polynomial circuit; the output is independent of $R$ because the scalar is trilinear. Finally at a product gate of a polynomial circuit, the bidegree $(1,1)$ component in $P,Q$ is a linear combination of earlier mixed components and at most two new products of linear forms (the $(1,0)(0,1)$ and $(0,1)(1,0)$ terms). All components of lower bidegree are constant or linear. Consequently the bilinear map has tensor rank at most $2\cdot138s=276s$. This is the usual bilinearization argument, included here to track the constant. The identification of this map with the trilinear form uses the ordinary coordinate pairing with $R$.
+
+For a $C^3$ primitive of arity at most $b$, replace it in the same algebra by its Taylor polynomial of total degree three at its actual base arguments. Terms of higher order do not contribute to a square-free third jet. Its partial derivatives at the base are arbitrary real constants; the polynomial has $O_b(1)$ monomials and the eight-coefficient operations have constant cost. The resulting polynomial circuit, reverse differentiation and bilinearization give the asserted $C_b s$ bound. No derivatives of order higher than three are needed.
+\end{proof}
+
+\begin{lemma}[Propagation through relative open domains]\label{lem:propagate}
+Let $f$ be rational on $\mathcal A$ and regular at $B_0$. Suppose a circuit or a fixed-arity smooth computation tree computes $f$ on some nonempty relative open set $U$ where it is regular. If the respective bound of Lemma~\ref{lem:jets} is $r$, then $\brank(\mathcal T_f(B_0))\le r$ over $\C$.
+\end{lemma}
+\begin{proof}
+For rational circuits, choose an open subset where all intermediate rational denominators are nonzero; the union of their zero loci cannot exhaust $U$ when the rational functions are nonzero in the coordinate field. For a finite computation tree, choose a nonempty open execution cell. To see that such a cell exists even for smooth tests, start on $U$ and follow a test. If its continuous tested difference is identically zero on the current open region, follow equality. Otherwise there is a point with nonzero difference and a smaller open region of strict fixed sign. Continue through the finite depth. Ordinary gates remain smooth on a neighborhood by the hypotheses and continuity. This leaves a single fixed computation path on a nonempty open set. Lemma~\ref{lem:jets} applies to all its points.
+
+Let $\mathcal Z_r$ be the complex Zariski closure of rank-at-most-$r$ tensors (if necessary round the rank bound down). For any polynomial $p$ vanishing on $\mathcal Z_r$, the rational function $p(\mathcal T_f(B))$ vanishes on a nonempty real relative open subset of $\mathcal A$. Clearing denominators gives a polynomial in independent affine coordinates that vanishes on a real open set, hence vanishes identically, also over $\C$. Since the jet is regular at $B_0$, its value there is in $\mathcal Z_r$. This is precisely the required border-rank bound. In particular no regularity of the computation path at the special matrix $B_0$ is required; this is important for division gates and for promises such as strictly positive entries.
+\end{proof}
+
+\section{The hidden matrix product in a single variance}
+\subsection{Fixed diagonal and a fixed physical coordinate}
+Take $n$ as in Theorem~\ref{thm:main}. Use three blocks of dimension $n$, called $U,V,W$, and $N-3n$ unused coordinates. In an auxiliary orthonormal basis, consider
+\begin{equation}
+ A_0=\diag(a I_n,a I_n,D,aI_{N-3n}),\qquad
+ D=\diag(d_1,\ldots,d_n),\qquad
+ \widetilde u=(0,0,w,0)^T,\quad w_i=n^{-1/2}.\label{eq:base}
+\end{equation}
+The $d_i$ are distinct and have average $a$. In the continuous case take $a=1$ and $d_i>0$. In the discrete case take $a=\rho$, $|d_i|<1$ and $d_i\ne0$. They may be chosen arbitrarily close to $a$; for example use evenly spaced offsets with sum zero, avoiding the finitely many spacings that yield zero in the discrete case. A normalized Sylvester Hadamard matrix $H_n$ (order a power of four) is orthogonal with entries $\pm n^{-1/2}$ and first row all positive. Conjugate the clock block by $H_n$ and use a coordinate permutation placing its first physical coordinate at $1$. The physical diagonal of the clock block is the average of the $d_i$, so the resulting $A_0^{\rm phys}$ has diagonal $a$ throughout. Its distance from $aI$ is $\max_i|d_i-a|$, and the vector $\widetilde u$ becomes the fixed physical $e_1$. This conjugation is fixed and linear, not input-dependent. It can be absorbed into the directions without nonlinear gates.
+
+For independent $n$-by-$n$ matrices $P,Q,R$, introduce the symmetric direction
+\begin{equation}
+ E(P,Q,R)=\begin{pmatrix}
+ 0&R&P&0\\ R^T&0&Q&0\\ P^T&Q^T&0&0\\0&0&0&0
+ \end{pmatrix}.\label{eq:E}
+\end{equation}
+Each block separately defines $L_P,L_Q,L_R$ after the fixed orthogonal change of basis. They are directions within the fixed-diagonal physical affine space, since they are off-block. All computations of derivatives below use the auxiliary basis, where $D$ is diagonal; covariance and scalar evaluation are invariant under this orthogonal change of basis.
+
+\subsection{Continuous time}
+Use tensor coordinates $(i,j)$ for matrix entries and $v=\widetilde u\otimes\widetilde u$. Then
+\begin{equation}
+ F(A)=v^T(A\otimes I+I\otimes A)^{-1}v.\label{eq:kronc}
+\end{equation}
+At $A=A_0+tE$, let $J=(A_0\otimes I+I\otimes A_0)^{-1}$, $B=E\otimes I+I\otimes E$. In the auxiliary basis $J$ is diagonal with entries $(\lambda_i+\lambda_j)^{-1}$, with $\lambda_i$ the diagonal entries of $A_0$. The cubic coefficient of \eqref{eq:kronc} is
+\begin{equation}
+ -v^T J B J B J B Jv.\label{eq:cubicc}
+\end{equation}
+The following walk enumeration is the central observation.
+\begin{lemma}[Continuous clock kernel]\label{lem:ckernel}
+Define $C_{i\ell}=1/(d_i+d_\ell)$, $W=\diag(w_i)$ and
+\begin{equation}
+ K_c=W C\,\diag\!\left(\frac{w_\ell^2}{(a+d_\ell)^2}\right) C^T W.\label{eq:kc}
+\end{equation}
+Then the coefficient of $xyz$ in $F(A_0+E(xP,yQ,zR))$ equals
+\begin{equation}
+ -4\tr(R^T P K_c Q^T).\label{eq:cubicformc}
+\end{equation}
+The matrix $K_c$ is positive definite.
+\end{lemma}
+\begin{proof}
+In \eqref{eq:cubicc}, each occurrence of $B$ takes one step in exactly one tensor factor. The initial and terminal indices of both factors lie in $W$, because $\widetilde u$ is supported there. A path with exactly one step in a factor cannot start and finish in $W$: $E_{WW}=0$. Thus a nonzero three-step path must use all three steps on one factor, leaving the other at one clock index $\ell$. The moving factor must go $W\to U\to V\to W$ or $W\to V\to U\to W$. There are no other three-step closed block walks from $W$, by \eqref{eq:E}.
+
+For the first orientation, with moving clock endpoints $i,j$ and intermediate data indices $p,q$, its contribution before the minus sign is
+\[
+ \sum_{i,j,\ell,p,q}
+ \frac{w_iw_jw_\ell^2 P_{pi}R_{pq}Q_{qj}}
+ {(d_i+d_\ell)(a+d_\ell)^2(d_j+d_\ell)}
+ =\tr(R^T P K_c Q^T).
+\]
+The reverse orientation gives the same value by symmetry of the kernel, and either tensor factor can move. Therefore the factor is $-4$. Every contributing path uses exactly one of $P,Q,R$, so the univariate cubic coefficient is exactly the mixed coefficient in the independently tagged variables, not six times that coefficient.
+
+The Cauchy matrix $C$ is positive definite: for a real vector $c$,
+\[
+ c^T Cc=\int_0^\infty\left(\sum_i c_i e^{-d_it}\right)^2 dt.
+\]
+If this is zero, the continuous integrand is identically zero; differentiating at zero for orders $0,\ldots,n-1$ yields an invertible Vandermonde system, since the $d_i$ are distinct. All diagonal weights in \eqref{eq:kc} are positive and all $w_i\ne0$. Hence $K_c\succ0$.
+\end{proof}
+
+\subsection{Discrete time}
+Now $a=\rho$, and the base eigenvalues are strictly inside $(-1,1)$. Write
+\begin{equation}
+ G(A)=v^T(I-A\otimes A)^{-1}v,\qquad J=(I-A_0\otimes A_0)^{-1},\label{eq:krond}
+\end{equation}
+with diagonal entries $J_{ij,ij}=(1-\lambda_i\lambda_j)^{-1}$. For $A=A_0+tE$, define $B=E\otimes A_0+A_0\otimes E$ and $B_2=E\otimes E$. The inverse is $(J^{-1}-tB-t^2 B_2)^{-1}$; its cubic coefficient in the scalar is
+\begin{equation}
+ v^T(JBJBJBJ+JBJB_2J+JB_2JBJ)v.\label{eq:cubicd}
+\end{equation}
+\begin{lemma}[Discrete clock kernel]\label{lem:dkernel}
+Define $C_{i\ell}=1/(1-d_i d_\ell)$, $W=\diag(w_i)$ and
+\begin{equation}
+ K_d=W C\,\diag\!\left(\frac{w_\ell^2 d_\ell^3}{(1-a d_\ell)^2}\right) C^T W.\label{eq:kd}
+\end{equation}
+Then the coefficient of $xyz$ in $G(A_0+E(xP,yQ,zR))$ equals
+\begin{equation}
+ 4\tr(R^T P K_d Q^T),\label{eq:cubicformd}
+\end{equation}
+with $K_d$ nonsingular. This remains true for $a=0$.
+\end{lemma}
+\begin{proof}
+A $B_2$ step moves both factors at once, so the two terms involving it distribute three $E$-steps between factors as $(2,1)$ or $(1,2)$. Both vanish by the one-step obstruction. In the first term of \eqref{eq:cubicd}, only three steps in a single factor survive. Each $B$ step contributes the stationary eigenvalue $d_\ell$ in the other factor. The same two oriented block paths and two choices of factor as before yield \eqref{eq:cubicformd}, with the four denominators replaced by the discrete resolvent denominators and numerator multiplied by $d_\ell^3$.
+
+The matrix $C$ is positive definite because $C_{i\ell}=\sum_{k\ge0}d_i^k d_\ell^k$. The first $n$ powers already form a full-rank Vandermonde matrix. The central diagonal matrix in \eqref{eq:kd} is invertible since all $d_\ell\ne0$. It may be indefinite when signs differ, which is harmless: the product is nonsingular, and that is all the reduction needs. In particular mean-zero nonzero distinct $d_i$ exist for our even $n$ at $a=0$.
+\end{proof}
+
+\subsection{Conclusion of the lower bound}
+For any nonsingular constant $K$, the trilinear form $\tr(R^T P K Q^T)$ is the square matrix-multiplication tensor $T_n$ up to invertible linear maps on its three factors: apply the invertible map $P\mapsto PK$, transpose $Q$, and identify the output with its coordinate pairing against $R$. Nonzero scalar factors do not affect rank or border rank. Lemmas~\ref{lem:ckernel}--\ref{lem:dkernel} therefore give
+\[
+ \brank(\mathcal T_F(A_0^{\rm phys}))=\brank(T_n),\qquad
+ \brank(\mathcal T_G(A_0^{\rm phys}))=\brank(T_n).
+\]
+Both targets are rational functions on the fixed-diagonal affine space by the inverse formulas, and regular at the respective special base points. Apply Lemma~\ref{lem:propagate} to an arbitrary nonempty relative open domain, then (M). A rational circuit of size $s$ in counted nonlinear gates must satisfy $276s\ge n^{9/4}$; the smooth case gives $C_b s\ge n^{9/4}$. Neither constant depends on $d_i$ or their separation, so the conclusion is uniform for shrinking positive radii. The argument proves hardness for the exact scalar itself; consequently the full stationary covariance and even the list of its diagonal entries inherit the same lower bound. This completes the lower-bound part of Theorem~\ref{thm:main}.
+
+\section{A matching exact algorithm without eigenvalues}\label{sec:algorithm}
+Here the vector forcing and vector measurement may be arbitrary fixed or supplied real vectors. We give a self-contained reduction to fast square multiplication and ordinary polynomial arithmetic. Fast general Sylvester solving is classical \cite{fastSylvester}; fast Krylov basis computation is also well known \cite{neiger}. The construction below is useful because it explains the rank-one case directly, including noncyclic inputs.
+
+\begin{lemma}[Krylov compression]\label{lem:krylov}
+For $A=A^T\succ0$ and nonzero $u$, let $r$ be the dimension of the span of $u,Au,A^2u,\ldots$. Put $K=[u,Au,\ldots,A^{r-1}u]$. Then $K$ has full column rank, there is a monic polynomial $p$ of degree $r$ satisfying $p(A)u=0$, and $AK=KC$, where $C$ is the matrix of multiplication by $x$ in $\R[x]/(p)$ in the basis $1,x,\ldots,x^{r-1}$. All roots of $p$ are positive. From a solution of $CH+HC^T=e_0e_0^T$, where $e_0$ is the first coordinate in $\R^r$, one obtains $X=KHK^T$ solving the original rank-one equation.
+\end{lemma}
+\begin{proof}
+The first dependency among the Krylov columns is a monic relation and all later columns lie in the same span by multiplication by $A$. Thus $AK=KC$ with the specified companion action. This span is invariant and the restriction of $A$ to it is self-adjoint positive definite; $C$ represents this restriction in a possibly nonorthonormal basis. Its characteristic polynomial is $p$, so all roots are positive. Since $Ke_0=u$, $AX+XA=K(CH+HC^T)K^T=uu^T$. Uniqueness of the original Lyapunov solution concludes.
+\end{proof}
+
+\begin{lemma}[Quadratic companion solve]\label{lem:companion}
+Given a monic $p(x)=\sum_{j=0}^r p_jx^j$ with $\gcd(p(x),p(-x))=1$, the companion Lyapunov equation of Lemma~\ref{lem:krylov} can be solved in $O(r^2)$ real field operations and exact tests.
+\end{lemma}
+\begin{proof}
+Identify matrices of coefficients with bivariate polynomials in
+\[
+ \R[x,y]/(p(x),p(y)).
+\]
+Left multiplication by $C$ corresponds to multiplication by $x$ and right multiplication by $C^T$ to multiplication by $y$. The desired polynomial is the inverse of $x+y$ in this quotient. Write
+\[
+ q(x,y)=\frac{p(y)-p(-x)}{y+x},\qquad h(x)=-p(-x)^{-1}\pmod{p(x)}.
+\]
+The first expression is a polynomial. Since $(x+y)q=p(y)-p(-x)$, the product $h q$ represents the desired inverse. Compute $h$ by ordinary extended polynomial Euclid: the degree drops of successive divisions telescope, so classical long division and the corresponding coefficient updates use $O(r^2)$ operations. In fact a division with degree drop $d$ costs $O(r(d+1))$, and the sum of degree drops and number of divisions are $O(r)$; Bezout coefficient updates obey the same estimate.
+
+Writing $q=\sum_{j=0}^{r-1}q_j(x)y^j$, its coefficients satisfy $q_{r-1}=1$ and $q_j=p_{j+1}-xq_{j+1}$. Thus the coefficient columns $h_j=hq_j\bmod p$ satisfy
+\[
+ h_{r-1}=h,\qquad h_j=p_{j+1}h-xh_{j+1}\pmod p.
+\]
+Multiplication by $x$ modulo a monic degree-$r$ polynomial and the linear combination cost $O(r)$ per column. The $r$ columns of $H$ are these coefficient vectors, proving the stated bound.
+\end{proof}
+
+\paragraph{Finding the Krylov relation in matrix-multiplication time.}
+Generate the first $N+1$ columns by doubling: if $K_m=[u,Au,\ldots,A^{m-1}u]$, then $K_{2m}=[K_m,A^m K_m]$ and $A^{2m}=(A^m)^2$. Padding the matrix products to side at most $2N$ and truncating extra columns requires $O(\log N)$ products. Compute the Gram matrix of the first $N$ columns. Its first $j$-by-$j$ principal submatrix is positive definite precisely when $j\le r$. Binary search for $r$ by exact positive-definiteness tests. Such a test and inverse of a positive-definite block can be done in $O_\eps(N^{9/4+\eps})$ operations using recursive Schur complements: test the first half; if it is positive definite, form its Schur complement and recurse; otherwise return failure. For positive semidefinite input this test is valid, and the block-inverse formulas compute the inverse when both tests succeed. With padding the recurrence is $2T(N/2)+O(N^{9/4+\eps})$. With $K=K_r$, solve
+\[
+ (K^TK)c=-K^T A^r u,
+\]
+so that $p(x)=x^r+\sum_{j=0}^{r-1}c_jx^j$. If $u=0$, simply return zero. Each stage costs $O_\eps(N^{9/4+\eps})$ after absorbing the logarithms by choosing a smaller slack for the multiplication backend. Lemmas~\ref{lem:krylov}--\ref{lem:companion} produce $H$ in quadratic cost. Return the full covariance via $KHK^T$ if desired, or, for a measurement vector $z$, only
+\[
+ z^T X z=(K^Tz)^T H(K^Tz),
+\]
+which costs $O(N^2)$ after $K,H$ have been found. The upper bound is valid for all positive definite real inputs. The upper algorithm does not require numerical spectral decomposition.
+
+For formal rational circuits the same asymptotic bound follows by fixing an execution path valid on a nonempty open set: the exact tests become fixed decisions and every rational gate denominator is nonzero in the function field. The output agrees with the target as a rational identity because it agrees on an open set. In particular the generic cyclic case occurs even with fixed diagonal and $u=e_1$: a tridiagonal matrix with nonzero subdiagonal has $j$-th Krylov vector supported in the first $j+1$ positions with nonzero last coordinate, and small off-diagonal entries keep the matrix positive definite. The rational-circuit statement is generic, while the tested algorithm covers singular Krylov matrices too.
+
+\paragraph{Discrete-time upper bound.}
+For symmetric $A$ with $\|A\|_2<1$ let
+\[
+ B=(I-A)(I+A)^{-1},\qquad v=\sqrt2\,(I+A)^{-1}u.
+\]
+The matrix $I+A$ is positive definite, and $B$ is symmetric positive definite by the scalar map $\lambda\mapsto(1-\lambda)/(1+\lambda)$. For any $Y$,
+\[
+ BY+YB=2(I+A)^{-1}(Y-AYA)(I+A)^{-1}.
+\]
+Consequently the discrete solution solves $BY+YB=vv^T$. Compute $B,v$ by fast inversion and multiplication, use the continuous algorithm and measure in direction $u$. The constant $\sqrt2$ is permitted over $\R$ (or solve with $(I+A)^{-1}u$ and multiply the result by two). The same exponent holds for both the exact tested algorithm and its generic rational circuit. This completes Theorem~\ref{thm:main}.
+
+\section{Fast approximation on a uniform stability margin}
+For the continuous scalar, set $E=A-I$, $m_j=u^TE^j u$ with $\|u\|_2=1$. The operator $B=E\otimes I+I\otimes E$ has norm at most $2r$. Since the two summands commute, the resolvent expansion gives the exact convergent series
+\begin{equation}
+ F(A)=\frac12\sum_{k=0}^\infty\left(-\frac12\right)^k
+ \sum_{j=0}^k {\binom{k}{j}}m_j m_{k-j}.\label{eq:seriesc}
+\end{equation}
+Its tail after degree $L$ has absolute value at most $r^{L+1}/(2(1-r))$ by the operator norm geometric series and $\|u\otimes u\|_2=1$. Compute the moments by $L$ successive dense matrix-vector multiplications, and compute the triangular binomial sum in $O(L^2)$ operations (including binomial coefficients by Pascal recursion). The claimed bound follows by choosing $L=O_r(1+\log(1/\eta))$.
+
+For discrete time, truncate the series in \eqref{eq:energy}; its tail is at most $r^{2(L+1)}/(1-r^2)$ because $|u^TA^k u|\le r^k$. The same moment recurrence with $A$ rather than $E$ costs $O(N^2L)$. These proofs also show relative-error bounds at fixed margins: $F(A)\ge 1/(2(1+r))$ by the inverse operator bound, and $G(A)\ge1$ from its first summand. This proves Corollary~\ref{cor:approx}. A numerical implementation would need a separate rounding-error analysis; the arithmetic operation estimates here assume exact real operations on the truncated expressions.
+
+\section{Scope, significance, and audit}
+\paragraph{Consequences.} In the continuous-time setting, $-A$ is a uniformly exponentially stable symmetric drift, and $X_{11}$ is the variance of the one directly forced coordinate. In the discrete setting the same statement holds for a symmetric contraction, even with fixed zero diagonal. The result also concerns an exact collocated SISO $\mathcal H_2$-norm squared, with no variable output probe. The full covariance and its diagonal are equally hard in exponent. On a fixed near-scalar ball, the exact versus polynomial-accuracy arithmetic exponents differ by one quarter under (M). The lower bound uses no conditioning deterioration of the drift and no growing noise rank; the kernel may become poorly conditioned as the clock eigenvalues coalesce, which is why the proof is for exact, not approximate, evaluation.
+
+\paragraph{Relationship to the source collection.} The top-level theorem index and the \texttt{web} index were read, including the relevant family 379.6 statement, the Anthropic fine-grained and bounded-width counting statement files, the OpenAI TCS family list, and the Hexagon complexity catalog headings. The local scalar-matrix complexity package already uses third derivatives, jets, reverse differentiation and border rank for determinant, trace of inverse, and Gram statistics; we do not claim those techniques as new. Here the scalar is a rank-one stationary covariance measurement, and the nontrivial reduction is the continuous and discrete clock-kernel identity with constant physical diagonal and fixed observation. The local dynamic pseudoinverse and scalar-return-probability titles concern different functions. The source audit records the exact blobs actually retrieved. The limited searches for \emph{Lyapunov} in ProveIt and for Lyapunov/$\mathcal H_2$ scalar complexity in public literature did not identify the specific derivative reduction. The upper-bound ingredients and the Lyapunov interpretation are classical; no global priority is asserted.
+
+\paragraph{Limitations.} The exponent $9/4$ and quantitative lower bound depend on the accepted upstream matrix-multiplication results; no unconditional separation of standard complexity classes is claimed. The proofs are mathematical arguments in the specified arithmetic and smooth-gate models, not Lean formalizations. Reference code uses small exact rational examples, checks the clock identities and companion solve against independent linear systems, and does not implement or benchmark fast matrix multiplication. The catalog is very large and was screened selectively, not read in its entirety. The findings should be treated as a candidate research contribution pending independent review.
+
+\begin{thebibliography}{9}
+\bibitem{mm} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, November 24, 2026, Theorem \texttt{thm:square} and Corollary \texttt{cor:tight}. Catalogued in ProveIt family 379.6. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{Pinned source directory}. See also the \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{catalog statement}.
+\bibitem{local} ProveIt, \emph{One scalar retains matrix-multiplication cost: Sharp exact complexity of banded and rectangular Gram statistics arbitrarily close to the identity}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01}{Research package}.
+\bibitem{fastSylvester} P. Kirrinnis, \emph{Fast algorithms for the Sylvester equation}, Theoretical Computer Science 259 (2001), 623--638. \href{https://doi.org/10.1016/S0304-3975(00)00322-4}{doi:10.1016/S0304-3975(00)00322-4}. (Classical upper-bound context; not an imported step in our companion proof.)
+\bibitem{neiger} V. Neiger, C. Pernet, G. Villard, \emph{Computing Krylov iterates in the time of matrix multiplication}, 2024. \href{https://arxiv.org/abs/2402.07345}{arXiv:2402.07345}.
+\bibitem{antoulas} A. C. Antoulas, \emph{Approximation of Large-Scale Dynamical Systems}, SIAM, 2005. \href{https://doi.org/10.1137/1.9780898718713}{doi:10.1137/1.9780898718713}.
+\end{thebibliography}
+\end{document}

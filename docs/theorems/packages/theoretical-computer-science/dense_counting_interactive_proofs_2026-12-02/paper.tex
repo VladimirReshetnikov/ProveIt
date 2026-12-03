@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype,lmodern}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\soft}{\mathcal S}
+\newcommand{\hard}{\mathcal H}
+\newcommand{\front}{\mathfrak f}
+\newcommand{\hh}{h}
+\title{Subexponential honest provers for dense model counting\\\large Residual-scope compression, small-prime sum-check, and signed gate compilation}
+\author{Research derivation from the ProveIt theorem collection}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend subexponential honest-prover algorithms from sparse formulas to dense hard constraints. Assuming the uniform bounded-width Boolean counting theorem AF-E01 cataloged in ProveIt, we prove an information-theoretic interactive proof for exact signed integer partition functions whose honest prover takes subexponential time whenever the number of variables, soft factors, and distinct partially exposed residual scopes is sufficiently small. In particular, for arbitrary $n$-vertex binary constraint systems (including dense 2-CNF, independent-set counting and fixed-color graph coloring), the honest prover runs in $\poly(L)2^{O(n(\log\log n)^3/\sqrt{\log n})}$ bit time, with perfect completeness, soundness error below $1/4$, polynomial verification, and $n$ sum-check rounds for the fixed alphabet formulation. For a growing alphabet of size $q$, subexponential time in the number of sites still holds for $\log q=o((\log n)^{1/6}/(\log\log n)^{1/3})$, assuming polynomial-size input. Signed compilation also handles arbitrary-fan-in AND/OR circuits with $O(n)$ gates and unrestricted wire density, arbitrary-width CNF with $O(n)$ clauses, and dense systems with shared clause cores. The two essential changes are merging partially exposed constraints by their residual scope and using small random prime fields to certify an exact integer claim. A uniform digit-index compiler extends the cataloged weighted-counting idea to growing alphabets. All new implications are proved; the upstream counting result is an accepted premise, not independently audited.
+\end{abstract}
+
+\section{Scope, motivation, and main results}
+All logarithms are base two. The problem is to verify an exact integer count with an information-theoretically sound protocol, not simply to compute the count. The recently posted paper of Goenka and Jhanwar \cite{gj} uses weighted counting to accelerate the classical sum-check honest prover for sparse 3-CNF. Its Section~3 counts one weighted factor per original clause; its subexponential bound is stated for $O(n)$ clauses. This paper keeps unexposed hard factors hard and groups the exposed ones by their \emph{remaining} variable sets. This is the distinction that removes the clause-density restriction in the binary case.
+
+The relevant upstream inputs were inspected through both parts of the requested ProveIt catalog: the web catalog's AF-E01 statement \cite{af}, and the delivered paper on weighted counting \cite{weighted}. The latter introduces digit indices, grouped weights, and a balanced addition tree. The delivered dense-CNF gate compiler \cite{dense} is further motivation for signed representations. Our proof uses AF-E01 as its sole nonclassical imported theorem; the particular weighted compiler needed here and the signed OR/AND identity are established below. The classical sum-check argument \cite{lfkn} is reproduced for the exact-integer, small-prime variant.
+
+\subsection{Input model}
+Let $N\ge1$, $q\ge2$, $\Q=\{0,\ldots,q-1\}$, and let $x\in\Q^N$. A hard factor is an explicit table $f_j:\Q^{I_j}\to\{0,1\}$; a soft factor is an explicit table $w_j:\Q^{I_j}\to\Z$. Scopes $I_j\subseteq[N]$ have size at most a fixed constant $r\ge1$. Empty scopes and repeated scopes are permitted. Let $s$ denote the number of soft factors. The task is to compute and verify
+\begin{equation}\label{eq:Z}
+ Z=\sum_{x\in\Q^N}\prod_{j\in\hard}f_j(x|_{I_j})\prod_{j\in\soft}w_j(x|_{I_j}).
+\end{equation}
+The input includes a variable order $\pi$, or the natural order is used. Let $L$ be the bit length of all the explicit descriptions plus $N+q+16$ (the numeric value of $q$ is charged). For fixed $r$, conversion of succinct local predicates such as clauses or inequality of colors into truth tables is polynomial in this convention. The original number of sites, not the number of bits in the input, is our parameter.
+
+\begin{definition}[Residual-scope frontier]\label{def:front}
+For the first $i$ sites $P_i$ in order $\pi$, define
+\[
+ \mathcal R_i=\{I_j\setminus P_i:j\in\hard,\ I_j\cap P_i\ne\varnothing,\ I_j\setminus P_i\ne\varnothing\},
+ \qquad \front_\pi=\max_{0\le i\le N}|\mathcal R_i|.
+\]
+This is a set of distinct scopes, not a multiset of constraints or a count of crossing edges. Only hard factors enter it; the number of soft factors is charged separately. It is computable in polynomial time from the supplied order.
+\end{definition}
+Define
+\[
+\begin{aligned}
+ a&=\lceil\log q\rceil, & b&=2+\lceil\log\log(L+16)\rceil,\\
+ V&=(N+s+\front_\pi+1)a+b+16, & h(u)&=\frac{\log\log u}{\sqrt{\log u}}\quad(u\ge16).
+\end{aligned}
+\]
+
+\begin{theorem}[Density-sensitive exact counting and verification]\label{thm:main}
+Assume AF-E01. There is a uniform public-coin interactive proof, with the integer claim fixed before any random challenges, for the exact value of \eqref{eq:Z}. Its properties are:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item perfect completeness and soundness error less than $1/4$ against an arbitrary, computationally unbounded prover;
+\item a deterministic algorithm for the honest prover, including computing the exact initial claim, with worst-case bit time
+\begin{equation}\label{eq:main}
+ L^{O_r(1)}\,2^{O_r((a+b)^2 V h(V))};
+\end{equation}
+\item $N$ sum-check rounds after selecting a prime of numerical value $L^{O_r(1)}$, a polynomial-time verifier, and communication $O((D+N+1)\log L+H)$ bits, where
+\[
+ D=(q-1)\sum_j |I_j|,
+ \qquad H=Na+1+\sum_{j\in\soft}\lceil\log(1+\max_u|w_j(u)|)\rceil.
+\]
+The verifier and protocol do not require AF-E01 for their soundness or completeness; the premise is used only for the honest-prover running time.
+\end{enumerate}
+The time is independent of the number of hard factors in its exponential parameter, apart from the input-length term $b$. No probability of a nonzero value or lower bound on a partition function is assumed.
+\end{theorem}
+
+\begin{corollary}[Arbitrary dense binary constraints and growing alphabets]\label{cor:binary}
+For hard factors of arity at most two, and at most $O(N)$ soft factors of any fixed arity, $\front_\pi\le N$ for every order. If $L=N^{O(1)}$ and $q$ is fixed, \eqref{eq:main} becomes
+\begin{equation}\label{eq:fixed}
+ \poly(L)\,2^{O(N(\log\log(N+16))^3/\sqrt{\log(N+16)})}.
+\end{equation}
+If $q$ varies and $L=N^{O(1)}$, the bit time is
+\begin{equation}\label{eq:growing}
+ \poly(L)\,2^{O\left(Na(a+\log\log(N+16))^2
+                 \frac{\log\log(N+16)}{\sqrt{\log(N+16)}}\right)}.
+\end{equation}
+In particular it is $2^{o(N)}\poly(L)$ if
+\[
+ \log q=o\left(\frac{(\log N)^{1/6}}{(\log\log N)^{1/3}}\right).
+\]
+This includes exact counting and verification of graph colorings with $q$ colors, arbitrary lists and pairwise restrictions, independent sets, and all satisfying assignments of arbitrary 2-CNF formulas. Dense graphs with $\Theta(N^2)$ edges are included. Unary integer activities of polynomial encoding length are also allowed.
+\end{corollary}
+
+For pure hard systems of arity at most two, ordinary binary encoding gives the direct counting bound $\poly(L)2^{O(a^2Na h(Na+16))}$. When $a=\Omega(\log\log N)$ and $L=N^{O(1)}$, the prover bound is on the same exponent scale as this particular solver bound. For fixed $q$ it pays two extra powers of $\log\log N$. This comparison is with an explicit upper bound, not with the unknown optimal counting algorithm.
+
+\section{The imported algorithm and a uniform weighted compiler}
+\begin{theorem}[AF-E01; imported, \cite{af}]\label{thm:af}
+There is a single deterministic finite-stack Turing machine and an absolute constant $C$ such that, for every width $k\ge1$, a CNF on $v\ge4$ occurring Boolean variables with $m\ge2$ distinct clauses of width at most $k$, in the source encoding, is counted exactly within
+\[
+ 2^{C\min\{km/\sqrt{\log m},\ k^2v\log\log v/\sqrt{\log v}\}}
+\]
+steps. Both the machine and $C$ are independent of $k,m,v$.
+\end{theorem}
+We use the second term. Remove tautologies, repeated literals and repeated clauses, compact variable indices, and multiply the resulting count by the appropriate power of two for absent declared bits. An empty clause makes the count zero; fewer than four occurring variables or fewer than two distinct clauses are directly countable. These reductions and conversion to the specified encoding have polynomial overhead. Fixed finite-stack machine simulation has polynomial bit overhead, so a fixed constant factor in the exponent suffices. If a constructed formula has at most $O(U)$ variables, its time bound is at most $\poly(L)2^{O(k^2U h(U))}$ for $U\ge16$. Indeed $v\log\log v/\sqrt{\log v}=O(Uh(U))$ uniformly for $4\le v\le O(U)$, by splitting into $v\le\sqrt U$ and $v>\sqrt U$. The uniformity in $k$ is indispensable here.
+
+\begin{lemma}[Modular finite-alphabet weighted counting]\label{lem:compiler}
+Under Theorem~\ref{thm:af}, given any instance of \eqref{eq:Z} and any integer modulus $p\ge2$ of numerical value polynomial in $L$, its residue $Z\bmod p$ can be computed in
+\[
+ L^{O_r(1)}2^{O_r((a+b_p)^2 U h(U))},\qquad
+ U=(N+s+1)a+b_p+16,
+\]
+where $b_p=\max(1,\lceil\log\lceil\log p\rceil\rceil)$. No primality is necessary. The same bound holds for arbitrary declared free sites, zero weights and negative input weights.
+\end{lemma}
+\begin{proof}
+Represent each site by $a=\lceil\log q\rceil$ bits and exclude all invalid codes by hard clauses of width $a$. For every hard table, forbid each Boolean tuple encoding a valid site tuple with value zero, by a clause of width at most $ra$. Empty scopes with value zero can be disposed of immediately. There are at most $2^{ra}$ clauses per table. For fixed $r$ this is polynomial in $q$; no new variables are required. This maintains exactly one Boolean encoding per admissible site tuple.
+
+Reduce each soft table entry modulo $p$ into $[0,p-1]$. Let $\ell=\lceil\log p\rceil$ and $b_p$ as above, so $2^{b_p}\ge\ell$. Set
+\[
+ t=\max(1,\lfloor b_p/a\rfloor).
+\]
+Partition the $s$ soft factors into $J=\lceil s/t\rceil$ nonempty groups (none if $s=0$). Each group has combined scope of at most $rt$ sites. Compute its product table modulo $p$, denoted $A_j$, whose entries lie in $[0,p-1]$. Use arbitrary entries for invalid Boolean codes, already forbidden. Introduce $b_p$ bits for a digit index $z_j$ in each group. Impose the condition
+\[
+ 0\le z_j<\ell,\qquad \text{the binary digit of }A_j(x)\text{ at position }z_j\text{ is }1.
+\]
+Encode every forbidden tuple on the group scope and its index bits as a single clause. This uses width at most $rta+b_p$. All local table generation and clause generation are polynomial: $ta\le\max(a,b_p)$, and $2^{O_r(a+b_p)}$ is polynomial in $q$ and $\log p$.
+
+Introduce a binary output $E=\sum_{j=1}^J z_j$ using a balanced tree of ripple-carry adders. A full adder takes three input bits and has sum and carry outputs; enforce each output separately by the constant-width truth table on at most four bits. A half adder is handled in the same way. All internal bits have a unique extension given the index bits. At level $u$ of a tree padded by constant zeros to a power of two, there are $O(J/2^u)$ adders of length at most $b_p+u$. Thus the number of fresh bits is $O(J(b_p+1))$. For $J=1$ the output is the index itself; for $J=0$ just count the hard formula.
+
+For $0\le e\le J(\ell-1)$ let $C_e$ be the number of Boolean models of the constructed formula with output pinned to $e$. By unique extension and digit expansion,
+\begin{equation}\label{eq:hist}
+ Z\equiv\sum_{e=0}^{J(\ell-1)}2^e C_e\pmod p.
+\end{equation}
+Indeed for a fixed admissible site assignment, choosing a permitted digit from every group and attaching weight $2^{\sum_j z_j}$ sums to the product of the group representatives. Summing over all assignments gives \eqref{eq:hist}. This is valid also for zero groups or residues, and signed input factors were correctly reduced modulo $p$.
+
+The crucial budget is $Jb_p=O(sa+b_p)$. If $a>b_p$, then $t=1$ and $Jb_p=sb_p\le sa$. If $a\le b_p$, then $t\ge b_p/(2a)$, so $Jb_p\le2sa+b_p$. Thus the formula uses at most $Na+O(J(b_p+1))=O(U)$ bits and width at most $\max(ra,rta+b_p,4)=O_r(a+b_p)$. The number of calls $J(\ell-1)+1$ is polynomial in $L$, since $p$ has logarithmic bit length. Apply Theorem~\ref{thm:af}, with the normalization described above, to each pinned formula. Exact integer counts and modular reweighting have polynomial bit length and cost. This proves the lemma.
+\end{proof}
+
+\paragraph{Relationship to the catalog.} The digit-index and addition-tree identity is the method in \cite{weighted}. That paper groups constant-arity Boolean factors to keep the auxiliary budget linear. Here a factor on $r$ sites occupies up to $ra$ bits and we choose the group size $t$ in terms of both $a$ and the digit-index length. The resulting uniform bound is what makes the growing-alphabet result explicit. We do not claim that the underlying digit-index method is new.
+
+\section{Small-prime exact-integer sum-check}
+The usual large-field approach takes $p>2^H$ to distinguish every possible integer answer. That makes $\log p$ potentially linear in the number of sites and is unsuitable for the small-width digit compiler. We instead select a small random prime after the claim has been fixed. This only adds a bounded probability of integer aliasing.
+
+\begin{lemma}[Elementary supply of small primes]\label{lem:primes}
+For nonnegative integers $D,H$ and $q\ge2$, set $B=16(D+H+q+2)$, $M=16B^2$, and let $K$ be the least power of two at least $8(H+2)$. There exist at least $K$ distinct primes in $(B,M]$, and they can be listed deterministically in time polynomial in $B$. Each has $O(\log B)$ bits.
+\end{lemma}
+\begin{proof}
+Every binomial coefficient $\binom{M}{j}$ divides $\operatorname{lcm}(1,\ldots,M)$: for a prime $p$, each nonzero term in the factorial valuation formula contributes at most one at a power $p^u\le M$. The maximal binomial coefficient is at least $2^M/(M+1)$. On the other hand the logarithm of this least common multiple is at most $\pi(M)\log M$, with $\pi(M)$ the number of primes up to $M$. Hence
+\[
+ \pi(M)\ge\frac{M-\log(M+1)}{\log M}\ge4B-2,
+\]
+since $\log M=4+2\log B\le4B$ for $B\ge2$ and $\log(M+1)/\log M<2$. At most $B$ primes are at most $B$. Since $K<16(H+2)\le B$, there are more than $K$ remaining primes. A sieve up to $M$ is polynomial in $B$.
+\end{proof}
+
+For every local factor $f$ (hard or soft) define its extension over $\F_p$ by tensor-product Lagrange interpolation on $\Q$:
+\begin{equation}\label{eq:extension}
+ \widetilde f(X_I)=\sum_{u\in\Q^I}f(u)\prod_{j\in I}\lambda_{u_j}(X_j),\quad
+ \lambda_c(T)=\prod_{d\in\Q\setminus\{c\}}\frac{T-d}{c-d}.
+\end{equation}
+The prime satisfies $p>q$, so all denominators are nonzero. The polynomial $G=\prod_j\widetilde f_j$ can be evaluated in polynomial time from the tables, has degree at most $d_i=(q-1)|\{j:i\in I_j\}|$ in $X_i$, and $\sum_i d_i=D$. It agrees with the product of original factors at all points in $\Q^N$.
+
+\begin{lemma}[Exact-integer protocol]\label{lem:protocol}
+Let $|Z|\le2^H$ be known, and let $G$ be as above, with known individual degree bounds $d_i$ and a polynomial-time point evaluator over all primes selected in Lemma~\ref{lem:primes}. There is a public-coin $N$-round sum-check after one initial prime choice, with perfect completeness, error below $1/4$, and communication $O((D+N+1)\log B+H)$ bits. It verifies the integer $Z$, not merely a fixed residue.
+\end{lemma}
+\begin{proof}
+Reject any purported integer $c$ outside $[-2^H,2^H]$. Fix a deterministic list of $K$ primes from Lemma~\ref{lem:primes} and choose one uniformly with $\log K$ public random bits. Use $c\bmod p$ as the starting value. Write variables in the order $\pi$. In round $i$ the honest message is the polynomial
+\[
+ g_i(T)=\sum_{u\in\Q^{N-i}}G(r_1,\ldots,r_{i-1},T,u),
+\]
+of degree at most $d_{\pi(i)}$. The verifier requires a coefficient vector of length $d_{\pi(i)}+1$ and checks that $\sum_{t\in\Q}g_i(t)$ equals the current claim. Then it selects $r_i$ uniformly from
+\[
+ S_p=\{0,1,\ldots,2^{\lfloor\log p\rfloor}-1\}\subset\F_p
+\]
+and replaces the current claim by $g_i(r_i)$. This takes a fixed number of fair random bits. At the end check the current claim directly against $G(r_1,\ldots,r_N)$. The polynomial and degree check are performed before sampling $r_i$. The verifier uses polynomial time since the table evaluator, all degree bounds, $q$ and the prime list have polynomial size. Communication sums the coefficient lengths, the challenges, the prime and the initial integer.
+
+For a true claim, every check holds identically. For $c\ne Z$, the nonzero integer $c-Z$ has magnitude at most $2^{H+1}$, so at most $H+1$ distinct primes divide it. Thus aliasing modulo the chosen prime has probability at most $(H+1)/K<1/8$. Conditional on a nonaliasing prime, whenever a wrong claim passes a round's consistency check, the submitted polynomial differs from the correct polynomial. A nonzero difference of degree at most $d_{\pi(i)}$ has at most that many roots. Consequently the probability that the wrong value first becomes correct during the protocol is at most
+\[
+ \sum_i\frac{d_i}{|S_p|}\le\frac{2D}{p}<\frac18.
+\]
+If it never becomes correct the final check rejects. This argument conditions on the entire preceding transcript and holds for adaptive, computationally unbounded cheating. The total error is below $1/4$ by the union bound.
+\end{proof}
+
+The specific $H$ in Theorem~\ref{thm:main} is valid since $q^N\le2^{Na}$ and the magnitude of the summand is at most the product of the largest absolute soft table entries, using $1$ in place of any zero maximum. Also $D,H,q=\poly(L)$ and hence all selected primes are $L^{O_r(1)}$. With a fixed alphabet and fixed arity, after prime selection the verifier takes $O(L+D+N)$ field operations by Horner evaluation and direct evaluation of \eqref{eq:extension}; we only claim polynomial total bit time because our elementary prime-list preprocessing is polynomial rather than near-linear.
+
+\section{Residual-scope compression and proof of the main theorem}
+\begin{lemma}[Partial evaluation with a bounded soft frontier]\label{lem:front}
+Fix any prefix $P_i$ in order $\pi$ and any assigned field values on it (not necessarily in $\Q$). The restriction of $G$ to alphabet assignments of the remaining sites can be expressed as a field scalar times a product of hard tables of arity at most $r$ and at most $s+|\mathcal R_i|$ soft tables of arity at most $r$, with entries in $\F_p$. The expression is constructible in polynomial time in $L$ and $\log p$ for fixed $r$.
+\end{lemma}
+\begin{proof}
+A factor whose scope is disjoint from $P_i$ retains exactly its original values on the remaining alphabet. In particular, every such hard factor remains zero-one. A fully exposed factor contributes a scalar; multiply all these scalars together in $\F_p$. A partially exposed hard factor has remaining scope $I_j\setminus P_i$, and evaluating \eqref{eq:extension} on every remaining alphabet tuple defines a table on that scope. It may no longer be zero-one. For every distinct nonempty residual scope, multiply all these tables entrywise in $\F_p$. This produces at most $|\mathcal R_i|$ tables. Each original soft factor either contributes a scalar or one remaining soft table, so the number of these is at most $s$. We may merge them too but do not need to. The operations are on at most $q^r$ entries per table; all original factors are explicitly listed, so the construction has polynomial cost. At every remaining alphabet assignment the product of the new factors equals the product of the original extended factors, as claimed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Lemma~\ref{lem:protocol} to the extensions \eqref{eq:extension}. For each round $i$, evaluate the correct $g_i(T)$ at $d_{\pi(i)}+1$ distinct field elements $0,\ldots,d_{\pi(i)}$, which exist since $p>D$. For a single evaluation, fix the previous random challenges and this interpolation point. By Lemma~\ref{lem:front} the evaluation is a scalar times a modular weighted count on at most $N$ remaining sites with at most $s+\front_\pi$ soft factors. Lift the field table entries to least nonnegative integers; the modular count in Lemma~\ref{lem:compiler} gives exactly the desired field sum, including the multiplicative scalar. If no sites remain, simply evaluate the scalar. Residual tables and their bit lengths are polynomial in $L$, and $b_p=O(b)$ because $p=L^{O_r(1)}$. The compiler's budget $U$ is $O(V)$, so each evaluation costs \eqref{eq:main}. There are exactly $D+N$ such evaluations in all rounds; interpolation over $\F_p$ is polynomial time. The exponent bound holds for every sequence of verifier challenges, not only typical ones.
+
+To compute the exact initial integer claim, run the same modular compiler on the original instance for every prime in the list of Lemma~\ref{lem:primes}. The product of the $K$ primes is larger than $2^{H+1}$ since $K\ge8(H+2)$ and every prime exceeds two. Chinese remaindering and taking the centered representative uniquely recover $Z$, with the stated bound on its magnitude. The number of calls and integer bit lengths are polynomial in $L$. Their budget uses $N+s$ sites and soft factors, no more than $V$. The exact claim can therefore be computed within the same bound. Completeness, soundness and communication follow from Lemma~\ref{lem:protocol}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:binary}]
+If a hard scope of size at most two intersects both a prefix and its complement, its residual scope is a singleton. At most $N$ distinct singleton scopes exist. With $s=O(N)$, $q$ fixed and $L=N^{O(1)}$, we have $a=O(1)$, $b=O(\log\log N)$ and $V=O(N)$, giving \eqref{eq:fixed}. For growing $q$ under the polynomial-input convention, $a=O(\log N)$ and $V=O(Na+\log\log N)$, so $h(V)=\Theta(h(N+16))$, giving \eqref{eq:growing}. When $a=O(\log\log N)$ its exponent is $O(N(\log\log N)^4/\sqrt{\log N})=o(N)$ (for fixed $a$ the sharper cube in \eqref{eq:fixed} applies). Otherwise the exponent divided by $N$ is $O(a^3\log\log N/\sqrt{\log N})$, which tends to zero under the stated condition. Hard graph colorings use one site per vertex, with $0$--$1$ binary inequality factors for edges; independent-set counting is the binary relation excluding two adjacent ones. Arbitrary lists are unary hard factors. The direct hard solver comparison follows from the hard part of the compiler without any digit-index variables or clauses.
+\end{proof}
+
+\section{Two extensions beyond binary scopes}
+\begin{theorem}[Dense higher-arity instances with a sparse core]\label{thm:core}
+Let $A,B$ partition the $N$ sites. Suppose the hard factors of arity at least three all have scopes of the form $\{u\}\cup J$, with $u\in A$ and $J$ in an explicitly listed family $\mathcal J\subseteq2^B$ of size $t$, and $|J|\le r-1$. There may also be arbitrarily many binary or unary hard factors on all sites and $s$ soft factors of bounded arity. With the order $A$ then $B$, $\front_\pi\le N+t$. Thus for fixed alphabet, $L=N^{O(1)}$ and $s+t=O(N)$, the honest prover has time \eqref{eq:fixed}, even with $\Theta(N^2)$ distinct higher-arity constraints.
+\end{theorem}
+\begin{proof}
+While exposing $A$, every partially exposed high-arity factor has residual scope $J$ for some $J\in\mathcal J$. While exposing $B$, its remaining scope is $J\setminus P_i$, one per $J$ if nonempty. At any prefix at most $t$ such residual scopes exist. The binary and unary hard factors contribute at most $N$ further scopes. Apply Theorem~\ref{thm:main}. For example, take $|A|,|B|=\Theta(N)$ and $\mathcal J$ the edges of a path on $B$. For every $u\in A$ and every path edge $J$, allow one or several distinct ternary hard tables on $\{u\}\cup J$. There are $\Theta(N^2)$ distinct scopes; the bounds are not based on duplicate input constraints.
+\end{proof}
+
+\begin{theorem}[Signed compilation of wire-dense circuits]\label{thm:circuit}
+Assume AF-E01. Let a Boolean acyclic circuit have $n$ primary inputs, $g$ gates of arbitrary fan-in AND/OR (negated wires allowed), and optionally gates of a fixed bounded fan-in with arbitrary Boolean truth tables. Require any specified pattern of gate outputs, and optionally impose an arbitrary explicit 2-CNF on the primary inputs and gate outputs. The exact number of accepted primary-input assignments has a public-coin interactive proof with perfect completeness, soundness error below $1/4$, and an honest prover (including computation of the claim) of time
+\begin{equation}\label{eq:circuit}
+ L^{O(1)}2^{O\left((n+g+16)\frac{(\log\log(L+16))^2\log\log(n+g+16)}{\sqrt{\log(n+g+16)}}\right)}.
+\end{equation}
+Here $L$ is the explicit circuit and hard-constraint encoding length, enlarged polynomially to include its local tables; the constant depends on the fixed fan-in bound of the other gates. There are at most $n+2g$ sum-check rounds, polynomial verification, and communication polynomial in $L$. For $g=O(n)$ and $L=n^{O(1)}$ this is $2^{o(n)}\poly(L)$, regardless of wire density.
+\end{theorem}
+\begin{proof}
+Introduce a bit $y$ for each gate output. For an OR gate with input literals $\ell_1,\ldots,\ell_d$, add a fresh selector bit $z$ and hard binary implications
+\[
+ z\Longrightarrow \neg\ell_j\qquad(1\le j\le d).
+\]
+Let the single soft table on $(z,y)$ be
+\[
+\begin{array}{c|rr}
+ &y=0&y=1\\\midrule
+ z=0&0&1\\
+ z=1&1&-1
+\end{array}
+\]
+For fixed gate inputs and $y$, put $A=\prod_j(1-\ell_j)$, the indicator that all literals are false. The sum over $z$ of the table value times the implications is
+\begin{equation}\label{eq:gate}
+ y+(1-2y)A=\mathbf1\{y=\ell_1\lor\cdots\lor\ell_d\}.
+\end{equation}
+This also covers the empty disjunction. An AND gate is the same construction with complemented input literals and complemented output in the table. A bounded-fan-in gate is enforced by one hard truth table on its inputs and output. No selector is shared with another gate. For every assignment of primary inputs and output bits, summing all selectors gives exactly the product of the true gate-relation indicators, by independence of selector sums. By acyclicity, exactly one assignment of gate outputs satisfies all gate relations for each primary assignment. Pins and the optional hard 2-CNF are evaluated on those outputs, so the signed partition function equals the accepted primary count as an integer. This is a signed identity, not a parsimonious extension to selectors.
+
+Before compiling, remove repeated identical literals within AND/OR gates and duplicate clauses in the optional 2-CNF; this preserves the circuit and makes the normalized encoding polynomial in $n+g+16$, with polynomial overhead in the original input length. The compiled model has at most $N=n+2g$ sites, at most $g$ soft tables, and hard binary scopes except for at most $g$ bounded-fan-in gate tables. Every order therefore has $\front_\pi\le N+g$, because each higher-arity hard factor contributes at most one scope at any prefix. All arities are bounded, and the wire count only affects the explicit input length. Apply Theorem~\ref{thm:main} with $q=2$, $s+\front_\pi=O(n+g)$ and $b=O(\log\log L)$, giving \eqref{eq:circuit}. The signed encoding does not weaken soundness: it is a publicly checkable deterministic transformation of the instance, with exact integer identity \eqref{eq:gate}.
+\end{proof}
+
+\begin{corollary}[Arbitrary-width CNF and shared clause cores]\label{cor:cnf}
+An arbitrary-width CNF on $n$ variables with $m$ explicitly given clauses has an exact-count interactive proof with $n+O(m)$ sum-check rounds and prover bound \eqref{eq:circuit} with $g=m+1$. In particular any linear-clause CNF has a subexponential honest prover, without a bound on incidence density or clause width.
+
+More generally suppose a CNF is supplied with a dictionary of $g$ disjunctions of original literals (arbitrary length), such that every original clause is the disjunction of at most two dictionary outputs or original literals. The same bound with $g$ in place of $m$ holds, irrespective of the number of original clauses. For example, every ternary clause containing a signed pair from a given dictionary of $O(n)$ signed literal pairs is covered, even with $\Theta(n^2)$ distinct clauses.
+\end{corollary}
+\begin{proof}
+In the first statement compute each clause by one arbitrary-fan-in OR gate and combine their outputs by one AND gate. In the second compute the dictionary entries by OR gates, and express the remaining clauses as the optional hard 2-CNF on outputs and inputs. The promise about the dictionary is verifiable by comparing explicit literal sets (or the dictionary and binary clauses themselves can define the formula). Apply Theorem~\ref{thm:circuit}. If the original formula is given with arbitrary tautological or repeated literals, either normalize it or keep the literal semantics; both constructions preserve the accepted count.
+\end{proof}
+
+\section{Comparison, limitations, and verification}
+\begin{center}
+\small
+\begin{tabular}{@{}p{.47\linewidth}p{.43\linewidth}@{}}
+\toprule
+Input regime & Conditional honest-prover exponent \\\midrule
+Dense binary hard constraints, fixed alphabet; linear soft factors & $O(N(\log\log N)^3/\sqrt{\log N})$\\[3pt]
+Binary hard constraints, growing alphabet $q$, polynomial input & $O(Na(a+\log\log N)^2h(N+16))$\\[3pt]
+Dense ternary scopes supported on a linear-size late core & Same fixed-alphabet bound\\[3pt]
+Arbitrary-fan-in circuit, linear gate count; arbitrary wire density & Same fixed-alphabet bound\\[3pt]
+Arbitrary-width CNF, linear clause count & Same fixed-alphabet bound\\
+\bottomrule
+\end{tabular}
+\end{center}
+Polynomial input and fixed local arity are understood except where gates are explicitly compiled. For general instances the residual-frontier expression \eqref{eq:main} is the correct bound. If a complete 3-uniform hypergraph is used as the family of hard scopes, every order has $\binom{N-\lfloor N/2\rfloor}{2}$ distinct size-two residual scopes after the first $\lfloor N/2\rfloor$ sites. The scope parameter is then quadratic. This is a limitation of our sufficient condition, not a lower bound on all possible provers. We do not assert a subexponential prover for every dense 3-CNF, nor an improvement of the sparse exponent in \cite{gj}, nor a new separation of complexity classes.
+
+The proof works in the classical information-theoretic interactive model. It is not a noninteractive certificate, a cryptographic proof system, or a zero-knowledge protocol. Exact integer verification uses a claim fixed before the prime; selecting the claim after seeing the prime would invalidate the aliasing analysis. Negative soft weights do not obstruct verification, and no numerical approximation is used. No polynomial-space guarantee is attributed to AF-E01. The transcript is polynomial length, but the honest prover's working space is bounded here only by its running time.
+
+\paragraph{Novelty assessment.} The prior sparse sum-check paper \cite{gj} is close work and explicitly notes that its subexponential guarantee is for sparse formulas. The new contribution presented here is the distinct-residual-scope bound together with the small-prime exact-integer protocol and the uniform growing-alphabet and signed-circuit consequences. The catalog already has the weighted-counting and signed-compilation ingredients; we distinguish those from the interactive proof extension. Historical priority has not been established by an exhaustive literature review. The claimed results are conditional on AF-E01, treated as correct according to the task; no formal verification of the upstream theorem or of this manuscript in Lean was attempted.
+
+\clearpage
+\paragraph{Companion artifacts.} The reference Python implementation checks the digit-histogram CNF compiler on small instances, residual-scope grouping at arbitrary field challenges, the sum-check transcript identities, and signed gate compilation against exhaustive enumeration. It deliberately uses exhaustive finite counting instead of implementing AF-E01; the experiments verify reductions and identities, not asymptotic runtime or the upstream theorem. See \texttt{README.md}, \texttt{verify.py}, \texttt{verification.json}, and \texttt{sources.md}.
+
+\begin{thebibliography}{9}
+\bibitem{af} Anthropic, \emph{A subexponential algorithm for k-CNF counting: statements}, AF-E01, ProveIt web catalog. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/7551e543e5480a87a1fb7071fabc02924769241f/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{Pinned catalog statement}. Source: \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}{MainResults.lean}.
+\bibitem{weighted} ProveIt research package, \emph{Exact weighted counting without a weight-bit blowup: Digit-sum compilation, dense hard constraints, and postselected quantum simulation}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/7551e543e5480a87a1fb7071fabc02924769241f/docs/theorems/packages/theoretical-computer-science/weighted_counting_transfer/paper.tex}{Pinned manuscript}.
+\bibitem{dense} ProveIt research package, \emph{Dense-CNF gates do not evade superlinear circuit lower bounds}, December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/7551e543e5480a87a1fb7071fabc02924769241f/docs/theorems/packages/theoretical-computer-science/dense_cnf_gate_complexity/paper.tex}{Pinned manuscript}.
+\bibitem{gj} V. Goenka and M. P. Jhanwar, \emph{Subexponential-Time Provers for Sparse \#3SAT}, preliminary draft, arXiv:2611.41330v1, November 30, 2026. \href{https://arxiv.org/html/2611.41330v1}{HTML manuscript}. In particular, Sections 3--5 and the stated scope in the introduction.
+\bibitem{lfkn} C. Lund, L. Fortnow, H. Karloff and N. Nisan, Algebraic methods for interactive proof systems, \emph{Journal of the ACM} 39 (1992), 859--868.
+\end{thebibliography}
+\end{document}
