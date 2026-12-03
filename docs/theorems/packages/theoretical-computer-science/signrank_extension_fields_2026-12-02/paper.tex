@@ -1,0 +1,275 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=0.94in,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Closing the sign-rank exponent gap over finite extension fields},pdfauthor={Research derivation for the ProveIt theorem collection}}
+\definecolor{navy}{HTML}{18364B}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{navy}SIGN-RANK OF FINITE INCIDENCE}\rhead{\small Research note}\cfoot{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}\newcommand{\R}{\mathbb R}\newcommand{\sr}{\operatorname{sr}}\newcommand{\PG}{\operatorname{PG}}\newcommand{\AG}{\operatorname{AG}}\newcommand{\rank}{\operatorname{rank}}\newcommand{\one}{\mathbf 1}
+\setlength{\emergencystretch}{2em}
+\title{\vspace{-1.6em}\color{navy}\bfseries Closing the sign-rank exponent gap over finite extension fields\\[5pt]\large\normalfont Polynomial remainder tests, optimal exponents in growing extension degree, and a small-height transfer}
+\author{Research derivation for the ProveIt theorem collection}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The ProveIt projective-incidence paper obtains the sharp real sign-rank exponent for odd-dimensional finite projective spaces and for prime fields, but for even projective dimension $2k$ over $q=p^e$ with fixed $p$ its upper bound is only $q^{k-1/8+o(1)}$, versus a lower bound $q^{k-1/2}$. We close this polynomial gap: the upper bound is $O_p(q^{k-1/2}e^2/\log(e+1))$, with constants independent of $k$. In fact the exponent is optimal along every sequence with $e\to\infty$, even with varying characteristic. The proof uses balanced low-degree polynomial residuals, Chinese remaindering over much smaller fields, a rank-$2Q+1$ integer squared-distance test for an equation over a field of order $Q$, and the catalogued block-localization theorem. The construction yields explicit integer sign realizations. We also prove a complementary transfer from a small-height field multiplication table, including a sharp $O(q^{k-1/2}\sqrt{|a|})$ bound over quadratic extensions with a signed quadratic nonresidue $a$. This gives a constant-factor result for $p\equiv3\pmod4$, and, under the catalogued Dirichlet GRH, an $O(q^{k-1/2}\log p)$ bound for all odd $p$ in degree two. The main polynomial-remainder theorem is independent of GRH. A companion exact-arithmetic implementation tests the reductions and constructs small full incidence sign realizations.
+\end{abstract}
+
+\section{Statement and relation to the catalog}
+For a finite sign matrix $S$ (entries $+1$ and $-1$), $\sr(S)$ is the least real rank of a matrix whose entries are strictly positive or negative at exactly the prescribed positions. Let $S_{d,q}$ have rows indexed by points of $\PG(d,q)$, columns by hyperplanes, and positive entries precisely at incidence. Define $T_{d,q}$ similarly for affine points and affine hyperplanes of $\AG(d,q)$. Put
+\[
+ P(q,j)=\frac{q^j-1}{q-1},\qquad G=P(q,k)+1,\qquad q=p^e.
+\]
+The parameters $p,e,k$ are positive integers, $p$ is prime, and $k\ge1$.
+
+For any $e\ge1$ define a purely finite auxiliary quantity
+\begin{equation}\label{eq:nu}
+ \nu_p(e)=\min\left\{\sum_{f\in\mathcal D}p^{\deg f}:\ \mathcal D\text{ a finite set of distinct monic irreducibles in }\F_p[X],\ \sum_{f\in\mathcal D}\deg f\ge e\right\}.
+\end{equation}
+All irreducibles here have positive degree. The minimum exists, since an irreducible of degree $e$ exists and the costs are positive integers.
+
+\begin{theorem}[Uniform remainder bound]\label{thm:main}
+For every prime $p$ and $e,k\ge1$,
+\begin{align}
+ q^{k-1/2}&\le\sr(T_{2k,q})\le\sr(S_{2k,q})\notag\\
+ &\le (1+2\nu_p(e))\left(G\bigl(p^{\lfloor e/2\rfloor}+p^{\lfloor(e-1)/2\rfloor}\bigr)-1\right).\label{eq:exact}
+\end{align}
+In particular, let $m=\max(1,\lceil\log_p(2e)\rceil)$. Then
+\begin{equation}\label{eq:nuupper}
+ \nu_p(e)\le\lceil e/m\rceil p^m.
+\end{equation}
+For $e\ge2$ there is an absolute constant $C$ such that
+\begin{equation}\label{eq:uniform}
+ \sr(S_{2k,p^e})\le C\frac{p e^2}{m}\,q^{k-1/2}.
+\end{equation}
+All constants in these statements are independent of the projective dimension. The same upper bounds hold for affine incidence.
+\end{theorem}
+
+\begin{corollary}[Optimal polynomial exponent]\label{cor:exp}
+For fixed $p$ and all $k\ge1$,
+\[
+ q^{k-1/2}\le\sr(S_{2k,q})\le O_p\!\left(q^{k-1/2}\frac{e^2}{\log(e+1)}\right),
+ \qquad q=p^e.
+\]
+For any sequence with $e\to\infty$ (even if $p$ and $k$ vary),
+\[
+ \log_q\sr(S_{2k,q})=k-\tfrac12+o(1).
+\]
+In fixed projective dimension $d=2k$ and fixed characteristic, with $N=P(q,d+1)$, this says $\sr(S_{d,q})=N^{1/2-1/(2d)+o(1)}$. All statements also hold for $T_{2k,q}$, except that $N$ in the last formula is the projective matrix order.
+\end{corollary}
+
+The lower bounds are classical. The source package \cite{source}, specifically its Theorem \texttt{thm:extension}, established for even $d=2k$ the upper bound $O(\min(q^k,ep^3q^{k-1/8}))$. It used sparse sets of polynomial coefficients so that each product coefficient involved relatively few scalar products. Our construction replaces that coefficient test by a collection of residue-field equations, whose total cost is polynomial in the extension degree when $p$ is fixed. The result is a strict improvement in the asymptotic regime the source left open.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}\toprule
+Regime & Earlier upper exponent in $q$ & This note \\\midrule
+$d=2k$, fixed $p$, $e\to\infty$ & $k-1/8+o(1)$ & $k-1/2+o(1)$ \\
+$d=2$, $q=2^e$ & $7/8+o(1)$ & $1/2+o(1)$ \\
+$d=2$, $N=q^2+q+1$ & $7/16+o(1)$ in $N$ & $1/4+o(1)$ in $N$ \\
+\bottomrule\end{tabular}
+\end{center}
+
+The source's exact prime-field bound and odd-dimensional bound remain useful, and should be taken in minimum with our bounds where applicable. Neither the remainder theorem nor the source's lower bound implies a constant-factor $O(q^{k-1/2})$ upper bound for every prime power; our polylogarithmic overhead is explicit. Section~\ref{sec:height} treats additional regimes with growing characteristic.
+
+\paragraph{Source audit.} We inspected the local theorem index and the \texttt{web/} catalog via GitHub, including the December 2 Hexagon complexity catalog, entry C07 \cite{catalog} (Amano \cite{amano}), and the full relevant sections of the local projective-incidence paper. Section~\ref{sec:height} additionally uses AxiomMath catalog entry AX-1, only for its GRH consequence. These are distinct from the unconditional remainder argument. All imported claims are accepted as stipulated; the block upper bound is also reproved below. No new Lean formalization or exhaustive priority search is claimed.
+
+\section{Two low-rank tools}
+\begin{lemma}[Integer remainder-equation witness]\label{lem:local}
+Let $A$ be any finite commutative ring of size $Q\ge2$. Suppose a row $x$ determines $s(x),\alpha(x)\in A$, and a column $y$ determines $t(y),\beta(y)\in A$. Fix a bijection $\iota:A\to\{0,\ldots,Q-1\}$. Define the nonnegative integer matrix
+\[
+ D(x,y)=\bigl(\iota(s(x))-\iota(t(y)-\alpha(x)\beta(y))\bigr)^2.
+\]
+It vanishes exactly when $s-t+\alpha\beta=0$ in $A$, and is at least one otherwise. Moreover it admits a decomposition
+\[
+ D=u^2+\sum_{a\in A}\one_{\alpha=a}\,c_a^2
+       -2\sum_{a\in A}u\one_{\alpha=a}\,c_a,
+ \quad u=\iota(s),\quad c_a=\iota(t-a\beta),
+\]
+where $u^2$ denotes a row-only term. In particular $\rank(D)\le1+2Q$.
+
+For a conjunction of any number of such equations over rings $A_j$ of sizes $Q_j$, with arbitrary row and column maps for each, $W=1-2\sum_j D_j$ realizes the conjunction and has integer rank factorization in dimension at most $1+2\sum_j Q_j$. Its entries are exactly $1$ on true inputs and at most $-1$ on false inputs.
+\end{lemma}
+\begin{proof}
+In the displayed expansion exactly one indicator of $\alpha=a$ is one; thus it is the square in the statement. Every summand is a product of a row function and a column function. For the conjunction, combine the constant term and all row-only terms into one coordinate, and keep the two coordinates per $a\in A_j$. This proves the asserted rank and integer factorization; the signs follow from integrality and nonnegativity of every $D_j$.
+\end{proof}
+The important distinction is that one cannot in general add arbitrary sign witnesses to enforce a conjunction. This lemma gives exact zeros, with integer nonzero penalties; the conjunction is therefore valid without any assumption on margins or relative magnitudes of sign witnesses. The cost $O(Q)$, rather than the naive $O(Q^2)$ enumeration of both row values, is essential for the logarithmic overhead.
+
+\begin{lemma}[Block localization, with integer factors]\label{lem:glue}
+Suppose rows and columns are partitioned into $M$ and $N$ nonempty groups, respectively, and each block has sign-rank at most $r$. Then the full sign matrix has sign-rank at most $r(M+N-1)$. If the block sign realizations have integer factors with entries of absolute value at most $H\ge1$, there is an integer realization of this dimension with coordinate bit length $O((M+N)^2\log(rH+2))$.
+\end{lemma}
+\begin{proof}
+Index groups by $i=0,\ldots,M-1$ and $j=0,\ldots,N-1$. For each block choose row and column factors $u_{ij}(x),v_{ij}(y)\in\R^r$, padding with zeros. Let $\mu>0$ be the smallest absolute desired block inner product, and $C\ge1$ bound all possible cross inner products of these factors. Take $0<\rho<1$ so $2C\rho^2/(1-\rho^2)<\mu$.
+
+Use $M+N-1$ copies of $\R^r$ indexed by $h=0,\ldots,M+N-2$. A row in group $i$ has component $\rho^{(h-2i)^2}u_{i,h-i}(x)$ when $0\le h-i<N$, and zero otherwise. A column in group $j$ has component $\rho^{(h-2j)^2}v_{h-j,j}(y)$ when $0\le h-j<M$, and zero otherwise. The identity
+\[
+ (h-2i)^2+(h-2j)^2=2(i-j)^2+2(h-i-j)^2
+\]
+shows that, after division of the full inner product by the positive factor $\rho^{2(i-j)^2}$, the term $h=i+j$ equals the desired inner product. All other terms together have absolute value at most
+\[
+ C\sum_{\delta\in\mathbb Z\setminus\{0\}}\rho^{2\delta^2}
+ \le 2C\rho^2/(1-\rho^2)<\mu.
+\]
+This preserves every sign. For integer block factors take $\mu\ge1$, $C=rH^2$, and $\rho=1/B$ with integer $B^2>1+2C$. Multiplying each global row and column vector by $B^{(M+N)^2}$ clears all denominators (the exponents are bounded by $(M+N)^2$). This yields the stated bit bound.
+\end{proof}
+This is the higher-rank version of the localization in Amano \cite{amano}, already given in the source package \cite{source}; it is included for completeness. It relies on arbitrary integer magnitudes. No bounded-margin or bounded-error communication claim follows from it.
+
+\section{Balanced polynomial residuals and Chinese remaindering}\label{sec:crt}
+Fix any monic irreducible $F\in\F_p[X]$ of degree $e$. Identify $\F_q=\F_p[X]/(F)$, and for $z\in\F_q$ write $\widehat z$ for its unique polynomial representative of degree below $e$. For $1\le a,b\le e$, let $U_a,U_b$ be the subspaces represented by polynomials of degree below $a,b$, respectively. These are additive $\F_p$-subspaces, with sizes $p^a,p^b$.
+
+Represent a projective point by a nonzero vector $(A,\xi,B)$ and a hyperplane by a nonzero normal $(U,\eta,V)$, with $A,B,U,V\in\F_q^k$, and $\xi,\eta\in\F_q$. Normalize points by making the first nonzero entry of $A$ equal to one whenever $A\ne0$; if $A=0$, normalize by the first nonzero remaining entry. Normalize normals analogously by $V$ when $V\ne0$. Then each of the two normalized outer vectors $A,V$ has at most $G=P(q,k)+1$ possible values (including zero).
+
+Partition rows by $(A,\xi+U_a)$ and columns by $(V,\eta+U_b)$. There are at most $M=Gp^{e-a}$ and $N'=Gp^{e-b}$ nonempty groups. Within a block, $A,V$ are fixed; choose fixed representatives $\xi_0,\eta_0$ of the two cosets and write
+\[
+ \xi=\xi_0+\alpha,\qquad \eta=\eta_0+\beta,\qquad \alpha\in U_a,\quad\beta\in U_b.
+\]
+The row and column respectively determine field elements
+\[
+ s=B\cdot V+\eta_0\alpha+\xi_0\eta_0,\qquad t=-A\cdot U-\xi_0\beta.
+\]
+Incidence is equivalent to $s-t+\alpha\beta=0$ in $\F_q$. Crucially, if $a+b\le e+1$, then the ordinary polynomial
+\begin{equation}\label{eq:H}
+ H(X)=\widehat s-\widehat t+\widehat\alpha\,\widehat\beta
+\end{equation}
+has degree below $e$. Indeed the two residual degrees sum to at most $a+b-2\le e-1$. Thus incidence is equivalent to $H=0$ as a polynomial, not merely $H\equiv0\pmod F$. The ``no wrap'' condition is precisely why it is legal to use moduli unrelated to the defining polynomial $F$.
+
+For any admissible family $\mathcal D$ in \eqref{eq:nu}, the polynomial $H$ vanishes if and only if it vanishes modulo each $f\in\mathcal D$: the distinct irreducibles are pairwise coprime, so simultaneous divisibility implies divisibility by their product of degree at least $e$. This argument works even if one modulus happens to equal $F$. In the quotient $A_f=\F_p[X]/(f)$ of order $p^{\deg f}$, reduction of \eqref{eq:H} is the equation
+\[
+ (\widehat s\bmod f)-(\widehat t\bmod f)
+       +(\widehat\alpha\bmod f)(\widehat\beta\bmod f)=0.
+\]
+All row and column data have the required separability of Lemma~\ref{lem:local}; no reduction map from $\F_q$ as a field to $A_f$ is asserted or needed. The maps operate on the chosen polynomial representatives.
+
+Consequently every block has an integer witness of dimension at most $1+2\sum_{f\in\mathcal D}p^{\deg f}$. By Lemma~\ref{lem:glue} the complete sign matrix has sign-rank at most
+\begin{equation}\label{eq:tradeoff}
+ \left(1+2\sum_{f\in\mathcal D}p^{\deg f}\right)
+    \left(G(p^{e-a}+p^{e-b})-1\right).
+\end{equation}
+The balanced choice $a=\lfloor(e+1)/2\rfloor$, $b=\lceil(e+1)/2\rceil$ minimizes the group sum under $a+b\le e+1$: increasing either exponent lowers the sum and, for fixed total, moving the two dimensions toward equality lowers it. This proves the upper bound \eqref{eq:exact}. The affine matrix is a submatrix of the projective one, by using the usual affine chart and projective closures of affine hyperplanes.
+
+\section{Cost of the auxiliary moduli and lower bounds}
+\begin{lemma}[Many small irreducibles]\label{lem:irreducibles}
+Let $I_p(m)$ denote the number of monic irreducible polynomials of degree $m$ over $\F_p$. For all $m\ge1$,
+\[
+ m I_p(m)\ge p^m/2,\qquad m I_p(m)\le p^m.
+\]
+\end{lemma}
+\begin{proof}
+The number of elements of exact degree $m$ in $\F_{p^m}$ is $m I_p(m)$; the roots of an irreducible of degree $m$ are distinct and form an orbit of size $m$. All elements of smaller degree are in proper subfields of degrees dividing $m$, at most $\lfloor m/2\rfloor$. For $m=1$ there are no proper subfields. For $m=2$ the union has size $p\le p^2/2$. For $m\ge3$, the union bound is at most $\sum_{j=1}^{\lfloor m/2\rfloor}p^j\le 2p^{\lfloor m/2\rfloor}\le p^m/2$. The upper bound is immediate from containment in the field.
+\end{proof}
+Taking $m$ as in Theorem~\ref{thm:main}, $p^m\ge2e$, so $m I_p(m)\ge e$. Choose $\lceil e/m\rceil$ distinct degree-$m$ irreducibles; their product has degree at least $e$ and their cost is \eqref{eq:nuupper}. For $e\ge2$, $m\le e$ since $2e\le2^e\le p^e$, hence $\lceil e/m\rceil\le2e/m$. Also $p^m<2pe$, and $G\le2q^{k-1}$ (sum the geometric series, including the extra one). Therefore $\nu_p(e)<4pe^2/m$, while the group sum in \eqref{eq:exact} is at most $4q^{k-1/2}$. This proves \eqref{eq:uniform}, for example with $C=36$. For fixed $p$, $m=\Theta_p(\log(e+1))$. Uniformly in $p\ge2$, the logarithm base $q$ of $Cpe^2/m$ is at most
+\[
+ \frac{\log C+\log p+2\log e}{e\log p}=O\left(\frac{\log(e+1)}e\right),
+\]
+which tends to zero even if the characteristic grows. This proves the claimed upper exponents.
+
+\begin{proposition}[Cost sharpness for this modulus strategy]\label{prop:cost}
+For each fixed prime $p$, $\nu_p(e)=\Theta_p(e^2/\log(e+1))$ as $e\to\infty$.
+\end{proposition}
+\begin{proof}
+The upper bound was just proved. Let $L=\lfloor\log_p(e(p-1)/2)\rfloor$ for sufficiently large $e$, so $L\ge1$. All irreducibles of degree less than $L$ have total degree at most
+\[
+ \sum_{d=1}^{L-1} dI_p(d)\le\sum_{d=1}^{L-1}p^d<\frac{p^L}{p-1}\le e/2.
+\]
+An admissible family must therefore contain total degree at least $e/2$ from degrees $d\ge L$. The ratio $p^d/d$ is nondecreasing for $d\ge1$ because $pd/(d+1)\ge1$. Hence its cost is at least $(e/2)p^L/L$. For fixed $p$, $p^L\ge e(p-1)/(2p)$ and $L=\Theta_p(\log e)$, giving the claim.
+\end{proof}
+This is an optimality statement only about the cost in \eqref{eq:nu}; it is not a lower bound for the sign-rank overhead or for other local witnesses.
+
+\subsection{Spectral lower bounds (classical)}
+For completeness we use the generalized Forster inequality, as quoted and applied in \cite{source,amy,forsteretal}: for a nonzero-entry real $u$-by-$v$ matrix $M$,
+\begin{equation}\label{eq:forster}
+ \sr(\operatorname{sign} M)\ge\frac{\sqrt{uv}\min_{i,j}|M_{ij}|}{\|M\|_{\rm op}}.
+\end{equation}
+For projective incidence let $J$ be the all-ones matrix and $A_0$ the $0/1$ incidence matrix. There are $N_0=P(q,d+1)$ points and hyperplanes, $K=P(q,d)$ hyperplanes through each point, and $\lambda=P(q,d-1)$ through each pair of distinct points. Thus $A_0A_0^{\mathsf T}=(K-\lambda)I+\lambda J$, with $K-\lambda=q^{d-1}$. The centered sign witness $M=(N_0/K)A_0-J$ has smallest entry magnitude one, because $N_0=qK+1$, and its norm is $(N_0/K)q^{(d-1)/2}$: its constant singular direction vanishes and the other singular values are equal. Equation \eqref{eq:forster} yields $\sr(S_{d,q})\ge K/q^{(d-1)/2}\ge q^{(d-1)/2}$.
+
+For affine incidence there are $u=q^d$ points and $v=qP(q,d)$ hyperplanes. The analogous intersection counts are again $K,\lambda$, and each hyperplane has $q^{d-1}$ points. If $A_1$ is the incidence matrix, $M'=qA_1-J$ has zero row and column sums, minimum entry magnitude one, and $(M')(M')^{\mathsf T}$ equals $q^{d+1}I$ on the orthogonal complement of constants. Hence $\|M'\|_{\rm op}=q^{(d+1)/2}$ and \eqref{eq:forster} gives $\sr(T_{d,q})\ge\sqrt{P(q,d)}\ge q^{(d-1)/2}$. This completes Theorem~\ref{thm:main} and Corollary~\ref{cor:exp}.
+
+\section{A complementary small-height theorem}\label{sec:height}
+The remainder method solves the exponent problem for growing extension degree. For bounded $e$ with $p\to\infty$, its explicit factor $p$ in \eqref{eq:uniform} may matter. We give a different construction that applies when the field has a small integer multiplication table. It is useful, in particular, in degree two.
+
+\begin{theorem}[Multiplication-table transfer]\label{thm:height}
+Suppose $\F_{p^e}$ has an $\F_p$-basis $b_1,\ldots,b_e$ such that its multiplication structure constants in that basis admit integer lifts $c_{ij\ell}$ with $|c_{ij\ell}|\le H_0$, $H_0\ge1$. Let
+\[
+ L=\left\lceil\sqrt{p/(e^2H_0)}\right\rceil,\qquad B=\lceil p/L\rceil.
+\]
+Then for every $k\ge1$,
+\[
+ \sr(S_{2k,p^e})\le\left(1+e\binom{e+7}{6}\right)(2GB^e-1)
+       =O_e\!\left(H_0^{e/2}q^{k-1/2}\right).
+\]
+The same applies to affine incidence. In particular any family of fixed degree $e$ with multiplication height $p^{o(1)}$ has the optimal polynomial sign-rank exponent.
+\end{theorem}
+\begin{proof}
+Use the normalized outer vectors of Section~\ref{sec:crt}. Write the middle field scalar as $e$ coordinates in $\{0,\ldots,p-1\}$ in the given basis, and partition each coordinate into consecutive intervals of length at most $L$. Group rows and columns by their respective outer vector and their $e$ interval labels. There are at most $GB^e$ groups on either side. Within a block write $\xi=\xi_0+\alpha$, $\eta=\eta_0+\beta$, with residual digits $0\le\alpha_i,\beta_j<L$. Define $s,t$ as before. If $s_\ell,t_\ell\in\{0,\ldots,p-1\}$ are their coordinate digits, incidence is equivalent to all integers
+\[
+ D_\ell=s_\ell-t_\ell+\sum_{i,j}c_{ij\ell}\alpha_i\beta_j
+\]
+being divisible by $p$. The absolute product contribution is at most $e^2H_0(L-1)^2<p$, so $-2p<D_\ell<2p$. Consequently $D_\ell\equiv0\pmod p$ iff $D_\ell\in\{-p,0,p\}$. The integer witness
+\[
+ W=1-2\sum_{\ell=1}^{e}\bigl(D_\ell(D_\ell-p)(D_\ell+p)\bigr)^2
+\]
+is $1$ exactly at incidence and at most $-1$ elsewhere. For each $\ell$, $D_\ell$ is affine in the $e+1$ row variables $s_\ell,\alpha_1,\ldots,\alpha_e$ with column-dependent coefficients. The degree-six penalty can be collected into at most $\binom{e+7}{6}$ row monomials. Thus $W$ has the stated local rank and integer factors. Apply Lemma~\ref{lem:glue}, using $B\le1+e\sqrt{pH_0}$ and $G\le2q^{k-1}$. The implied constant depends only on $e$.
+\end{proof}
+
+\begin{theorem}[Quadratic extensions, refined height]\label{thm:quadratic}
+Let $p$ be an odd prime and $a$ an integer with $1\le |a|\le p-1$ whose class modulo $p$ is a nonsquare. Set $q=p^2$. Then, with an absolute constant,
+\[
+ q^{k-1/2}\le\sr(T_{2k,q})\le\sr(S_{2k,q})\le O\!\left(q^{k-1/2}\sqrt{|a|}\right).
+\]
+In particular, for all $p\equiv3\pmod4$ the exponent and order are sharp: both ranks are $\Theta(q^{k-1/2})$ with absolute constants.
+\end{theorem}
+\begin{proof}
+Represent $\F_{p^2}=\F_p[\theta]$ with $\theta^2=a$. Choose unequal interval lengths
+\[
+ L_0=\lceil\sqrt{p/2}\rceil,\qquad L_1=\lceil\sqrt{p/(2|a|)}\rceil.
+\]
+The residuals in a block are $x+y\theta$ and $u+v\theta$, with $x,u<L_0$, $y,v<L_1$, all nonnegative integers. The unreduced coefficients of their product are $xu+ayv$ and $xv+yu$. Their absolute values are less than $p$: the first is bounded by $xu+|a|yv<p/2+p/2$, and the second by $p/\sqrt{|a|}\le p$, strictly because the residual bounds are strict. Thus the degree-six witness of the preceding proof works with two tests and three row variables per test; its rank is at most $1+2\binom{9}{6}=169$.
+
+The number of groups on either side is at most $G B_0 B_1$, with $B_i=\lceil p/L_i\rceil$. Since $B_0\le1+\sqrt{2p}$ and $B_1\le1+\sqrt{2p|a|}$, their product is at most $(1+\sqrt2)^2p\sqrt{|a|}$. Localization yields the stated bound. When $p\equiv3\pmod4$, $a=-1$ is a nonsquare; use the classical lower bound to conclude.
+\end{proof}
+
+\begin{corollary}[Quadratic extensions under the catalogued GRH]\label{cor:grh}
+Assume the ProveIt web catalog AxiomMath entry AX-1. Then for every odd prime $p$ and $k\ge1$,
+\[
+ \sr(S_{2k,p^2})=O(p^{2k-1}\log(p+1)),
+ \qquad\sr(T_{2k,p^2})=O(p^{2k-1}\log(p+1)).
+\]
+Thus the exact polynomial exponent is obtained for all quadratic extensions, including $p\to\infty$.
+\end{corollary}
+\begin{proof}
+Specialize AX-1 \cite{axiom} to the totally real field $\mathbb Q$ and the nonprincipal quadratic Dirichlet character modulo $p$. Its nonvanishing to the right of $1/2$, together with the classical functional equation, gives the needed Dirichlet GRH. The classical conditional least-nonresidue bound of Ankeny (in the explicit version of Lamzouri--Li--Soundararajan \cite{lls}) yields a positive nonsquare $a=O((\log p)^2)$ with $a<p$; small primes are covered by increasing the absolute constant. Apply Theorem~\ref{thm:quadratic}. This use of AX-1 is an imported assumption as directed, not an independent proof of GRH.
+\end{proof}
+
+A further example: if an irreducible binomial $X^e-a$ exists with $a$ a signed integer of height $H_0$, the power basis has multiplication constants in $\{0,1,a\}$, so Theorem~\ref{thm:height} applies directly. This is a conditional height statement, not a claim that every degree and prime admit a small irreducible binomial.
+
+\section{Consequences, reproducibility, and limits}
+\paragraph{Communication.} By the classical Paturi--Simon characterization \cite{paturi}, private-coin unbounded-error communication complexity is $\log_2\sr(S)+O(1)$. The remainder theorem therefore determines it for both incidence predicates up to an additive $O_p(\log(e+1))$ at fixed characteristic:
+\[
+ \tfrac{d-1}{2}\log_2q+O_p(\log(e+1)),\qquad d=2k.
+\]
+Uniformly in $p$, the additive uncertainty from \eqref{eq:uniform} is $O(\log p+\log(e+1))$. This is about communication with arbitrarily small positive advantage over random guessing, not bounded-error communication or efficient local computation.
+
+\paragraph{Explicit integer embeddings.} In Lemma~\ref{lem:local} choose the enumeration of a residue polynomial to be its base-$p$ integer code. For a fixed admissible family, let $R=1+2\sum_f p^{\deg f}$ and $Q_{\max}=\max_f p^{\deg f}$. Local factor magnitudes are bounded by $1+2\sum_f (p^{\deg f}-1)^2+2Q_{\max}$, up to taking the maximum with $Q_{\max}^2$; this follows directly by collecting the row-only terms and the two coordinates per residue value. Lemma~\ref{lem:glue} then gives integer coordinates with polynomial bit length in the group count, $R$, and $\log Q_{\max}$, at the claimed rank. In particular all constructions are effective by finite enumeration of irreducibles and field operations. We make no near-linear running-time, numerical-conditioning, or normalized-margin claim for constructing these large representations.
+
+\paragraph{Verification.} The companion \texttt{verify.py} uses only Python's standard library, exact modular polynomial arithmetic, and exact integer inner products. It checks small auxiliary modulus families, exhaustive small polynomial zero tests, residual-product no-wrap identities, exact low-rank block witnesses, and full projective-incidence sign realizations for small fields. It also checks the signed-height quadratic interval witnesses. The recorded results are regression tests, not a proof of the asymptotic statements or an experimental lower bound on sign-rank.
+
+\paragraph{Scope and novelty.} The local paper's even-dimensional extension-field gap is explicitly closed at the exponent level by the remainder construction. The classical lower bound and the higher-rank localization lemma are not new. The small-height transfer and quadratic anisotropic interval bound are additional derivations. The external literature check was targeted to the cited sign-rank and nonresidue results, not exhaustive. No independent expert review or proof-assistant verification has been obtained. The problem of a constant-factor upper bound for all fixed-characteristic fields, and the uniform sharp exponent in every bounded extension degree with growing characteristic without a small-height hypothesis, remain outside the proved result. The original repository was not modified.
+
+\begin{thebibliography}{99}\small
+\bibitem{source} ProveIt research package, \emph{The sharp sign-rank exponent of finite projective incidence}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/projective_signrank_2026-12-02/paper.tex}{LaTeX source}, blob \texttt{c3f4a32b4d92278013d89ba6cd1097eaa9478c8f}. Relevant source labels: \texttt{thm:main}, \texttt{thm:glue}, \texttt{thm:extension}.
+\bibitem{catalog} ProveIt, \emph{A Catalog of Important Asymptotic Complexity Results on Hexagon}, December 2, 2026, entry C07. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/hexagon_complexity_catalog.tex}{LaTeX source}, blob \texttt{ae5b0eff3dfa8c66ec0da52249b22a640444242e}.
+\bibitem{amano} K. Amano, \emph{The sign-rank of Sylvester Hadamard matrices is $\Theta(\sqrt N)$}, Hexagon 2612.00218v1, December 2, 2026, Theorem 2. \url{https://hexagonmath.org/2612.00218v1}.
+\bibitem{amy} N. Alon, S. Moran, A. Yehudayoff, \emph{Sign rank versus VC dimension}, COLT 2016, PMLR 49, 47--80. \url{https://proceedings.mlr.press/v49/alon16.html}.
+\bibitem{forsteretal} J. Forster, M. Krause, S. V. Lokam, R. Mubarakzjanov, N. Schmitt, H. U. Simon, \emph{Relations between communication complexity, linear arrangements, and computational complexity}, FSTTCS 2001, LNCS 2245, 171--182.
+\bibitem{paturi} R. Paturi, J. Simon, \emph{Probabilistic communication complexity}, J. Comput. Syst. Sci. 33 (1986), 106--123.
+\bibitem{axiom} ProveIt web catalog, AxiomMath ERH for totally real fields, AX-1. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/axiommath/number-theory/erh-totally-real/statements.md}{Statement file}, blob \texttt{d7c4fbb591cdb1854df9816a0811032c7eef871e}; upstream commit \texttt{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}.
+\bibitem{lls} Y. Lamzouri, X. Li, K. Soundararajan, \emph{Conditional bounds for the least quadratic non-residue and related problems}, Math. Comp. 84 (2015), 2391--2412. \url{https://arxiv.org/abs/1309.3595}.
+\end{thebibliography}
+\end{document}

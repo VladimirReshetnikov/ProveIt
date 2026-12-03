@@ -1,0 +1,370 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,graphicx,xcolor}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=teal!70!black,urlcolor=teal!70!black,citecolor=teal!70!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\pw}{\operatorname{pw}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\asrank}{\widetilde{\operatorname{R}}}
+\newcommand{\rank}{\operatorname{R}}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\eps}{\varepsilon}
+\title{\textbf{The square-root treewidth transition for full Laplacian inversion}\\[4pt]\large Sharp rectangular complexity, all-pairs resistances, and logarithm-free selected inversion}
+\author{Research derivation from the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the exact rectangular matrix multiplication exponent recorded in the ProveIt web catalog, we determine the worst-case arithmetic exponent of the full shifted Laplacian inverse on $n$-vertex graphs of treewidth $k=n^{\alpha+o(1)}$. It is $2$ for $0\le\alpha\le1/2$ and $1+\alpha+1/(4\alpha)$ for $1/2\le\alpha\le1$. In fact, independently of the numerical catalog premise, full inversion on the graph class is equivalent to rectangular multiplication up to arbitrarily small power loss. This extends a catalogued law for global low-rank Gaussian updates to an entire sparse-graph structural class, without assuming that the perturbation from the identity has low rank. The lower bound holds on connected bipartite graphs of pathwidth at most $k$, with positive weights in any fixed neighborhood of one, and condition numbers arbitrarily close to one. The same law holds for grounded inverses when $k\ge2$ and for all-pairs electrical resistances for every $k\ge1$. The grounded inverse on a tree is the exceptional linear-size case when repeated output wires are free. As a second advance, two weighted centroid bags and boundary recycling remove the separator-depth logarithm from the previous treewidth law for determinants and selected inversion: the upper bound becomes $O_\eps(nk^{5/4+\eps})$, for arbitrary treewidth rather than pathwidth. We prove the reductions, their uniform two-parameter bounds and exact arithmetic identities. Finite checks accompany the manuscript; the imported claims are premises, not independently certified here.
+\end{abstract}
+
+\section{Statements and model}
+Let $G=(V,E)$ be a fixed connected simple graph on $n\ge2$ vertices. Write $w=(w_e)_{e\in E}$ for independent positive real edge conductances and
+\[
+ L(w)=\sum_{uv\in E}w_{uv}(e_u-e_v)(e_u-e_v)^\top.
+\]
+For fixed $\eta>0$ and a designated root $r$, respectively, define the two positive definite matrices
+\[
+ A=I+\eta L(w),\qquad B=L(w)_{V\setminus\{r\},V\setminus\{r\}}.
+\]
+The effective resistance between any pair $u,v$ is $R_{uv}=c_{uv}^\top B^{-1}c_{uv}$, where $c_{uv}$ is $e_u-e_v$ with the root coordinate omitted. This definition also applies to nonedges. The complete resistance output contains all unordered pairs; diagonals are zero.
+
+We count binary arithmetic gates $+,-,\times,/$ with arbitrary real constants. The topology, root, decomposition and shift are structural data, not arithmetic inputs. A circuit must be defined and exact throughout the specified open box of positive weights. In particular, every denominator is nonzero at the all-ones point. Outputs are wires, with repetition and permutation free; writing a dense array in a physical machine is \emph{not} free in general, but is not charged in this circuit model. Upper bounds use circuits regular on the entire positive orthant. We do not count searching for a decomposition, uniform bit costs, precision or numerical stability. Worst-case complexity means the maximum, over fixed graphs in the specified class, of the minimum circuit size. For lower bounds we may use a different topology for each $(n,k)$. Let $1\le k\le n-1$.
+
+Let $C(n,k)$ denote the minimum division-free circuit size of an $n\times k$ by $k\times n$ product over $\R$. (We use $\mathcal C_R$ for the resistance task, not for rectangular multiplication.)
+
+Define
+\begin{equation}\label{eq:scale}
+ H(n,k)=\begin{cases}
+ n^2,& k\le\sqrt n,\\
+ \displaystyle n^2\exp\!\left(\frac{(2\log k-\log n)^2}{4\log k}\right),& k>\sqrt n.
+ \end{cases}
+\end{equation}
+All logarithms in this expression are natural; the formula is base independent if consistently converted. Write $\mathcal C_A(n,k)$, $\mathcal C_B(n,k)$ and $\mathcal C_R(n,k)$ for the worst-case circuit sizes of the full inverse of $A$, the full inverse of $B$, and all-pairs effective resistance, respectively, on connected graphs of treewidth at most $k$. For a lower bound on $A$ the shift may be any specified positive constant per graph. For a conditioned family it is chosen in terms of $n$ and the desired condition number.
+
+\begin{theorem}[Uniform full-output law]\label{thm:main}
+Assume Input R in Section~\ref{sec:input}. For every $\eps>0$ and all sufficiently large $n$, uniformly in $k$,
+\begin{align*}
+ c H(n,k)&\le \mathcal C_A(n,k),\ \mathcal C_R(n,k)\le C_\eps n^\eps H(n,k),\\
+ c H(n,k)&\le \mathcal C_B(n,k)\le C_\eps n^\eps H(n,k)\qquad(2\le k\le n-1).
+\end{align*}
+The first line means that each of the two quantities separately lies between the displayed bounds. For $k=1$, $\mathcal C_B(n,1)=\Theta(n)$ instead. All lower bounds also hold under a pathwidth bound of $k$. For $k\ge2$ the lower bound of order $H(n,k)$ holds even when all linear operations are free and the only charged operations are multiplication and division gates (scalar operations may also be free). Moreover, for every $0<\rho<1$ the lower-bound circuits may be required to be correct only on $(1-\rho,1+\rho)^E$. For every $\delta>0$ the shifted hard family may be chosen with $I\preceq A\preceq(1+\delta)I$ throughout this box.
+\end{theorem}
+
+\begin{theorem}[Structural equivalence, without Input R]\label{thm:equivalence}
+In the same model, for every $\eps>0$, there are constants $c,C_\eps>0$ such that, uniformly in $n,k$,
+\[
+ cC(n,k)\le \mathcal C_T(n,k)\le C_\eps n^\eps C(n,k),
+ \qquad T\in\{A,R\},
+\]
+and the same holds for $T=B$ if $k\ge2$. Lower bounds hold on pathwidth-$k$ graphs, in any fixed open box around unit weights; the shifted family can be chosen arbitrarily well-conditioned. This theorem uses only classical matrix multiplication and the identical-shape asymptotic sum inequality, not the asserted exact exponent. Consequently the critical treewidth exponent for full inversion equals the actual dual matrix multiplication exponent (in the exponent sense), whether or not Input R is true.
+\end{theorem}
+
+\begin{corollary}[Phase transition]\label{cor:phase}
+For $k=n^{\alpha+o(1)}$ with $0\le\alpha\le1$, the shifted-inverse and all-pairs resistance worst-case exponent is exactly
+\begin{equation}\label{eq:phase}
+ f(\alpha)=\begin{cases}2,&0\le\alpha\le1/2,\\
+ 1+\alpha+1/(4\alpha),&1/2<\alpha\le1.
+ \end{cases}
+\end{equation}
+The grounded inverse has the same exponent provided $k\ge2$ eventually. More precisely, the size bounds are $n^{f(\alpha)-o(1)}$ and $O_\eps(n^{f(\alpha)+\eps})$ for each fixed $\eps>0$ (absorbing the $o(1)$ variation of $k$). Thus ``quadratic'' here means exponent two, not a proved uniform $O(n^2)$ bound.
+\end{corollary}
+
+\begin{figure}[ht]
+ \centering\includegraphics[width=.91\linewidth]{figures/phase.pdf}
+ \caption{The exact conditional full-output exponent and the distinct selected-output exponent. The functions are theoretical laws, not numerical benchmarks. For $\alpha>1/2$ the excess over two is $(2\alpha-1)^2/(4\alpha)$.}\label{fig:phase}
+\end{figure}
+
+\begin{theorem}[Logarithm-free selected computation]\label{thm:selected}
+Suppose square matrix multiplication has arithmetic upper bound $O_\eps(h^{\sigma+\eps})$ for some $\sigma\ge2$. Given a fixed symmetric positive definite matrix support graph of treewidth at most $k$, the determinant can be computed by regular rational circuits in $O_\eps(n(k+1)^{\sigma-1+\eps})$ gates. This bound holds for the full vector of inverse entries on any specified query graph whose union with the support graph has treewidth at most $k$, including diagonals. It also holds for any fixed inverse moment $\tr(M^{-p})$, $p\ge1$. Under Input R, $\sigma=9/4$.
+
+In particular, for the determinant, inverse diagonals, edge resistances and fixed inverse moments of shifted or grounded Laplacians, the earlier conditional lower bounds $\Omega(nk^{5/4})$ in \cite{treewidth} now match an upper bound $O_\eps(nk^{5/4+\eps})$ without any separator-depth logarithm, for the entire treewidth class.
+\end{theorem}
+
+The selected-output theorem extends to spanning-tree and rooted-forest partition functions and their local marginals by the same identities as \cite{treewidth}; spanning-tree edge inclusion on a tree remains the constant-one exception. The proofs below distinguish the full-output and selected-output tasks. No lower bound for a single specified inverse entry follows from these vector theorems.
+
+\section{Accepted inputs and computational preliminaries}\label{sec:input}
+\paragraph{Input R (rectangular multiplication).}
+For nonnegative dimension exponents $(a,b,c)$ with decreasing rearrangement $x\ge y\ge z$, the catalogued exact division-free exponent over every field is
+\begin{equation}\label{eq:omega}
+ \Omega(a,b,c)=x+y+\frac{\pos{(x+y)z-xy}^2}{4xyz}.
+\end{equation}
+The correction is zero when $z=0$. This is the statement of the formalization scope for family 107 \cite{web107}, also recorded with family 379. The local package \cite{sumformula} gives the equivalent asymptotic-rank form (its Input R and Proposition A.1): for the matrix multiplication tensor $T_{a,b,c}$ of $(a\times b)(b\times c)$,
+\begin{equation}\label{eq:rank}
+ \log\asrank_F(T_{a,b,c})=\Omega(\log a,\log b,\log c)
+ \qquad(a,b,c\in\mathbb Z_{>0}).
+\end{equation}
+We accept both equivalent forms as instructed. Only the special shape with two equal large dimensions is needed for Theorem~\ref{thm:main}; no exact heterogeneous direct-sum hypothesis is used. The proof of the equivalence for this argument is short: formal circuits on tensor powers give rank decompositions with at most two terms per multiplication after extracting the bilinear part. Conversely, a fixed tensor-power rank decomposition recursively gives division-free circuits for all larger comparable powers by zero padding, with a vanishing loss in the exponent. The definition of the exponent includes arbitrary positive slack. Neither an attained exponent-zero-slack circuit family nor effective dependence of the constants on the slack is assumed.
+
+At $a=c=n,b=k$, equations \eqref{eq:omega}--\eqref{eq:rank} give $\asrank(T_{n,k,n})=H(n,k)$, including $k=1$. The square exponent is $9/4$. For the lower bounds we use the standard inequality $\rank(T)\ge\asrank(T)$, not an unsupported claim of rank additivity. The square selected lower bounds in \cite{treewidth} are accepted as a separate catalogued premise only for the last assertion of Theorem~\ref{thm:selected}.
+
+\begin{lemma}[Dense positive definite inversion]\label{lem:dense}
+If square multiplication of side $h$ has circuits of size $O(h^\gamma)$ with $\gamma>1$, dense positive definite inversion and determinant have regular rational circuits of size $O(h^\gamma)$.
+\end{lemma}
+\begin{proof}
+Split the matrix into two principal halves. Invert the first, compute the Schur complement, invert that complement, and use the block inverse identity. The determinant is the product of the two determinant factors. Every pivot and Schur complement is positive definite. Padding rectangular subproducts to the local square size gives recurrence $T(h)\le 2T(\lceil h/2\rceil)+O(h^\gamma)$, which sums to $O(h^\gamma)$ (or pad to powers of two). This construction also works on principal submatrices of an SPD matrix.
+\end{proof}
+
+\begin{lemma}[Cyclic products at the same cost]\label{lem:cyclic}
+Let $C(N,K)$ be the minimum division-free circuit size for an $N\times K$ by $K\times N$ product over $\R$, $1\le K\le N$. Products in the cyclically permuted shapes, in particular an $N\times N$ by $N\times K$ product, cost $O(C(N,K))$. Smaller sizes in the indicated shapes may be zero padded.
+\end{lemma}
+\begin{proof}
+Use the circuit to compute $\phi(U,V,Z)=\tr(UVZ)$ with $U$ of size $N\times K$, $V$ of size $K\times N$, and $Z$ of size $N\times N$. Forming the scalar after $UV$ costs $O(N^2)$. Each of the $N^2$ product entries is a distinct nonconstant polynomial of degree two and is not an input, so $C(N,K)\ge N^2$ in the total-gate model. Reverse-mode differentiation \cite{baurstrassen} gives every derivative with respect to $V$ in $O(C(N,K))$ operations, and $\partial\phi/\partial V_{aj}=(ZU)_{ja}$. Substitute $V=0$ in the division-free derivative circuit. The other cyclic product follows identically. Reverse differentiation consists of propagating the adjoint of each gate to its at most two predecessors by its local derivative, with constant work per wire.
+\end{proof}
+
+\begin{lemma}[Uniform shape bound]\label{lem:uniform}
+Under Input R, for each $\eps>0$ there is $C_\eps$ independent of $n,k$ such that
+\[
+ C(n,k)\le C_\eps n^\eps H(n,k)\qquad(1\le k\le n).
+\]
+Also, $n k^{5/4}\le H(n,k)$.
+\end{lemma}
+\begin{proof}
+Write $\alpha=\log k/\log n$. Substituting $(1,1,\alpha)$ in \eqref{eq:omega} gives $f(\alpha)$ in \eqref{eq:phase}, and $H(n,k)=n^{f(\alpha)}$. The function is nondecreasing and is $1$-Lipschitz on $[0,1]$: the derivative on $(1/2,1)$ is $1-1/(4\alpha^2)$, and the left branch is constant. Choose a finite grid of mesh at most $\eps/2$ in $[0,1]$ including both endpoints. Round $\alpha$ up to the next grid point $\beta$. Pad the inner dimension to $\lceil n^\beta\rceil$ and use Input R with slack $\eps/2$ at the fixed shape. The finitely many circuit constants have a maximum; the zero endpoint uses outer products directly. This proves the uniform bound, without applying a fixed-shape theorem at a varying parameter without control of its constants. Finally, for $\alpha\le1/2$ the inequality $1+5\alpha/4\le2$ is immediate. For $\alpha\ge1/2$, $f(\alpha)-(1+5\alpha/4)=(1/\alpha-\alpha)/4\ge0$.
+\end{proof}
+
+\section{Full inverse: a separator algorithm with rectangular batching}\label{sec:upper}
+We first prove a structural upper bound valid without the exact numerical exponent. Let $M$ be SPD with fixed support graph of treewidth at most $k$ and put $K=k+1$. For any induced vertex set $U$, there is a separator $S\subseteq U$ of size at most $K$ whose removal leaves components of size at most $|U|/2$. Indeed, restrict a width-$k$ tree decomposition to $U$, assign each vertex to one of its bags, and choose a weighted centroid node of the decomposition tree. A weighted centroid exists by moving towards any component having more than half the mass, until none does. Each connected component of the graph after deletion of the centroid bag lies on a single component of the decomposition tree after deletion of that node: the bags of a vertex are connected, and the ends of every edge share a bag. Its vertex count is therefore at most half. This reasoning also gives weighted separators for arbitrary nonnegative vertex masses.
+
+Recursively remove such a separator from each current set $U$; if $|U|\le K$, take $S=U$ and stop. Treat the remaining connected components individually (empty components are omitted). The recursion has depth $O(1+\log n)$ and disjoint interiors at each level. Every vertex is removed once as part of a separator or leaf. If a separator happens to be empty, the components are still at most half the current size, and no inversion of a nonempty separator is needed at that node.
+
+\begin{lemma}[Local inverse identity]\label{lem:block}
+At a node $U$, order the children first and $S$ last. Write the principal matrix and associated quantities as
+\[
+ M[U,U]=\begin{pmatrix}P&B_0\\ B_0^\top&D\end{pmatrix},\quad
+ P=\bigoplus_i M[U_i,U_i],\quad W=P^{-1}B_0,\quad J=(D-B_0^\top W)^{-1}.
+\]
+Then
+\begin{equation}\label{eq:block}
+ M[U,U]^{-1}=
+ \begin{pmatrix}P^{-1}+WJW^\top&-WJ\\-JW^\top&J\end{pmatrix}.
+\end{equation}
+Every inverse is regular on the SPD domain.
+\end{lemma}
+\begin{proof}
+The zero blocks between children follow from the separator. The Schur complement is positive definite; multiplication of the displayed block matrices verifies the identity. Empty blocks are interpreted by the usual zero-dimensional identities. Notice that this is recursion on \emph{original principal submatrices}, not on Schur complements with accumulated ancestor fill.
+\end{proof}
+
+The important point is that at each depth all the large rectangular products can be batched into a constant number of products with global dimensions $n,n,K$, even when the child counts or shapes are very uneven. Here are explicit packing instructions. At one depth index nodes by $j$, write $r_j=|U_j|-|S_j|$, $s_j=|S_j|$, and let $P_j,B_j,W_j,J_j$ be their local blocks from Lemma~\ref{lem:block}. Set $r_* =\sum_j r_j\le n$, $s_*=\sum_j s_j\le n$; $s_j\le K$. Use disjoint row and column intervals of those lengths. Padding a block of width or height $s_j$ to $K$ means appending zeros; unused entries of packed matrices are zero. Inputs may be reused without copying gates.
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+\item Stack $B_j$ with $K$ columns into an $r_*\times K$ matrix. Multiplication by the $r_*\times r_*$ block diagonal of $P_j^{-1}$ yields all $W_j$ in their row intervals, padded to width $K$.
+\item Put $B_j^\top$ in the corresponding diagonal rectangular blocks of an $s_*\times r_*$ matrix. Multiply by the stacked $W_j$ to obtain $B_j^\top W_j$ in the appropriate rows and first $s_j$ columns. Subtract from $D_j$. Invert the resulting $s_j\times s_j$ SPD blocks to obtain $J_j$.
+\item Stack the $W_j$ vertically (width $K$) and concatenate the $J_j$ horizontally (height $K$). Multiply; keep only the $r_j\times s_j$ blocks pairing equal node labels. They are $E_j=W_jJ_j$. Cross-label blocks are harmless and discarded.
+\item Multiply the vertical stack of padded $E_j$ by the horizontal concatenation of padded $W_j^\top$. The equal-label diagonal blocks are $W_jJ_jW_j^\top$. Add the child inverses and copy signs as in \eqref{eq:block}.
+\end{enumerate}
+The first two products are $n\times n$ by $n\times K$ after padding, covered by Lemma~\ref{lem:cyclic}; the last two are $n\times K$ by $K\times n$. All additions, sign changes and extracted block sums take $O(n^2)$ gates per depth, already bounded by $C(n,K)$. No assumption of additive ordinary tensor rank is involved. The sum of $s_j$ over \emph{all} nodes is at most $n$, because each vertex is removed once. By Lemma~\ref{lem:dense}, the total dense separator inversion cost is $O_\eps(n K^{\sigma-1+\eps})$ if $\sigma$ is an upper exponent for square multiplication. Consequently
+\begin{equation}\label{eq:unconditional-upper}
+ \operatorname{cost}(M^{-1})=O_\eps\!\left((1+\log n)C(n,K)+nK^{\sigma-1+\eps}\right).
+\end{equation}
+This black-box estimate is independent of the numerical formula \eqref{eq:omega}. For a grounded matrix of size $n-1$ one can use $n$ as the padding bound and delete the root from the bags. Initial Laplacian entries cost $O(nk)$, since width-$k$ graphs are $k$-degenerate: a leaf bag either is redundant or contains a vertex absent from its neighbor, whose remaining neighbors lie in that bag, and iterate. This cost is dominated by the bound above.
+
+\paragraph{The unconditional upper equivalence.} Let $\omega$ be the actual square exponent over $\R$, defined independently of Input R. For $k\ge2$, put $m=\lfloor n/k\rfloor$. Restrict the output of $T_{n,k,n}$ to the $m$ diagonal $k\times k$ blocks corresponding to disjoint groups of $k$ outer rows and columns, ignoring leftover rows and columns. Each retained block is a separate square product on independent inputs; cross-block outputs are discarded. Hence this tensor restricts to $m$ copies of $T_{k,k,k}$ in direct sum. The classical asymptotic sum inequality \cite{schoenhage} in the identical-shape case gives
+\[
+ \asrank(T_{n,k,n})\ge m k^\omega.
+\]
+For clarity, the identical-shape equality $\asrank(\bigoplus_{i=1}^m T)=m\asrank(T)$ also follows from Strassen's spectral maximum formula: every spectral point is additive, and the same spectral point maximizes every copy. Together with bilinear extraction from a division-free product circuit (at most two rank-one terms per multiplication), this gives $C(n,k)\ge m k^\omega/2\ge n k^{\omega-1}/4$. At $k=1$, $C(n,1)=n^2$ already dominates $n$. Use \eqref{eq:unconditional-upper} with $\sigma=\omega$, split $K\le2k$ into at most two inner blocks, and absorb the logarithm and the arbitrarily small dense-inversion power loss. The result is the upper direction of Theorem~\ref{thm:equivalence}. This also gives a reduction independent of any conjectured numerical value of $\omega$.
+
+Under Input R, $K\le2k$ and $K\le n$. One can split a product of inner dimension $K$ into two inner blocks of dimension at most $k$, adding the results, so $C(n,K)\le2C(n,k)+O(n^2)$. Apply Lemma~\ref{lem:uniform} and absorb $1+\log n$ in an arbitrarily small positive power loss. With $\sigma=9/4$ the second term of \eqref{eq:unconditional-upper} is dominated by $n^\eps H(n,k)$, after dividing the slack into fixed fractions. We obtain the uniform upper bound of Theorem~\ref{thm:main} for the full shifted and grounded inverse. All-pairs resistance follows from the grounded inverse with $O(n^2)$ additional arithmetic, by $R_{uv}=B^{-1}_{uu}+B^{-1}_{vv}-2B^{-1}_{uv}$ (extend with zero root row and column). Section~\ref{sec:trees} gives the sharper grounded-tree cost.
+
+\section{A positive bipartite construction and the matching lower bound}\label{sec:lower}
+The lower bound generalizes the difference-subspace idea of \cite{treewidth} from square block traces to one rectangular inverse block. The new feature is that a central separator of size $2b$ couples two independently variable $d\times b$ and $b\times d$ panels, allowing $d$ to grow with $n$ independently of $b$.
+
+\begin{lemma}[Mixed coefficient extraction with free linear operations]\label{lem:jet}
+Suppose a rational circuit is regular at a fixed input point. Substitute for each input its fixed constant plus $t$ times a linear form in variables $X$ plus $u$ times a linear form in independent variables $Y$. If the mixed $tu$ coefficients of some outputs give a bilinear map $F(X,Y)$, its tensor rank is at most twice the number of charged nonscalar multiplication/division gates. Arbitrary real linear operations, including output scalings, can be free for this statement.
+\end{lemma}
+\begin{proof}
+Work in the truncated ring $\R[X,Y,t,u]/(t^2,u^2)$. Each gate has coefficients $g_0,g_t,g_u,g_{tu}$; the constant is fixed, the first coefficients are linear forms, and the mixed coefficient is bilinear. At a multiplication of $p,q$, the only new rank-one bilinear terms in the mixed coefficient are $p_tq_u$ and $p_uq_t$. At a division $h=p/q$, regularity means $q_0\ne0$. From $qh=p$,
+\[
+ h_{tu}=q_0^{-1}(p_{tu}-q_{tu}h_0-q_t h_u-q_u h_t).
+\]
+Again at most two new rank-one products enter. If a gate is just a constant scalar multiplication or division, no new rank-one term appears; linear gates also introduce none. Induction expresses every mixed output as a linear combination of at most twice the charged gate count many products of an $X$-linear form and a $Y$-linear form. Collecting their output coefficient vectors yields the tensor decomposition. Input preparation is free for this rank argument because input coefficients may be arbitrary linear forms. Correctness on an open box implies the formal expansion identity: for any fixed $X,Y$, sufficiently small $t,u$ keep the inputs inside that box. No division by a vanishing formal parameter or by an undefined circuit gate is used.
+\end{proof}
+
+\paragraph{The graph.} Take $n\ge16$, $2\le k\le n-1$, and set
+\[
+ b=\min(\lfloor k/2\rfloor,\lfloor n/8\rfloor),\qquad
+ d=\left\lfloor\frac{n-2b-1}{4}\right\rfloor,\qquad
+ h=n-4d-2b\in\{1,2,3,4\}.
+\]
+Use three groups of paired vertices $U_i^\pm$ ($1\le i\le d$), $V_j^\pm$ ($1\le j\le b$), and $W_\ell^\pm$ ($1\le\ell\le d$). Join every vertex in $V$ to every vertex in $U\cup W$. Add $h$ extra vertices, each joined only to both vertices of the first $V$ pair. Designate one extra vertex as the root. The graph is simple, connected, and bipartite. A path decomposition consists of the fixed bag of all $2b$ central vertices plus each outer or extra vertex in turn. Its width is at most $2b\le k$. The number of vertices is exactly $n$. In particular, this construction does not assert hardness for planar or bounded-degree graphs with growing $b$; the central vertices can have large degree.
+
+\begin{figure}[ht]
+ \centering\includegraphics[width=.92\linewidth]{figures/gadget.pdf}
+ \caption{Schematic of the paired-panel graph. Each logical line between panels denotes all four edges between each pair of paired vertices; edges inside pairs are absent. Extra vertices attach symmetrically to the first central pair. The labeled difference spaces carry the rectangular multiplication instance.}\label{fig:gadget}
+\end{figure}
+
+Let $P_U,P_V,P_W$ have columns $(e_{i+}-e_{i-})/\sqrt2$ for the indicated groups, and let $P_0=(P_U\ P_V\ P_W)$. These columns are orthonormal, also after removing the designated root. Use baseline weight one on every edge. In the difference subspace $\operatorname{im}P_0$, the baseline shifted or grounded matrix is diagonal:
+\begin{equation}\label{eq:D}
+ D_0=\operatorname{diag}(D_U,D_V,D_W),\qquad
+ D_U=D_W=\lambda I_d,\qquad D_V=\operatorname{diag}(\nu_1,\dots,\nu_b),
+\end{equation}
+where $\lambda=\zeta+2b\theta$, $\nu_j=\zeta+\theta(4d+h\,\mathbf1_{j=1})$, with $(\zeta,\theta)=(1,\eta)$ for $A$ and $(0,1)$ for $B$. Indeed each paired vertex has equal degree to its partner, and its neighbors receive equal baseline weights from both partners, so the difference vectors are eigenvectors. For the grounded matrix its diagonal still includes edges to the root, as required. The orthogonal complement is invariant by symmetry.
+
+For arbitrary independent $X\in\R^{d\times b}$ and $Y\in\R^{b\times d}$, prescribe the variable weights on the four edges of every pair of logical vertices by
+\begin{align}
+ w(U_i^\sigma,V_j^\tau)&=1+\tfrac12\sigma\tau\,t X_{ij}\nu_j,\label{eq:weights1}\\
+ w(V_j^\sigma,W_\ell^\tau)&=1+\tfrac12\sigma\tau\,u Y_{j\ell},\label{eq:weights2}
+\end{align}
+where $\sigma,\tau\in\{+1,-1\}$. Extra edges remain at one. The factor $\nu_j$ is a known nonzero constant; it cancels a middle diagonal in the inverse calculation. The signed changes sum to zero in every incident row, hence all weighted degrees remain fixed. The perturbed matrix in the difference subspace becomes
+\begin{equation}\label{eq:anti}
+ D_0-\theta(t\mathsf X+u\mathsf Y),\quad
+ \mathsf X=\begin{pmatrix}0&XD_V&0\\D_VX^\top&0&0\\0&0&0\end{pmatrix},\quad
+ \mathsf Y=\begin{pmatrix}0&0&0\\0&0&Y\\0&Y^\top&0\end{pmatrix}.
+\end{equation}
+To verify, the off-diagonal Laplacian changes on a pair of pairs are exactly the negative of the changes in \eqref{eq:weights1}--\eqref{eq:weights2}, which are the entries of the corresponding blocks of $-P_0(t\mathsf X+u\mathsf Y)P_0^\top$. There is no diagonal change and no perturbation on the orthogonal complement. This proves invariance and the identity for every real $t,u$, whether or not weights stay positive.
+
+\begin{lemma}[A rectangular product in one inverse block]\label{lem:transfer}
+For the preceding construction, if $M=A$ or $M=B$,
+\begin{align}
+ [tu]\,(M^{-1})_{U_i^+,W_\ell^+}&=\frac{\theta^2}{2\lambda^2}(XY)_{i\ell},\label{eq:coefficient}\\
+ [tu]\,(M^{-1})_{vv}&=0\quad\text{for every available vertex }v.\label{eq:diagzero}
+\end{align}
+For $M=B$ it follows that $[tu]R_{U_i^+,W_\ell^+}=-(\theta^2/\lambda^2)(XY)_{i\ell}$.
+\end{lemma}
+\begin{proof}
+The inverse on the orthogonal complement is constant in $t,u$. The mixed coefficient on the difference subspace is the sum
+\[
+ \theta^2D_0^{-1}\mathsf X D_0^{-1}\mathsf Y D_0^{-1}
+ +\theta^2D_0^{-1}\mathsf Y D_0^{-1}\mathsf X D_0^{-1}.
+\]
+This follows either by expanding the inverse in the truncated ring or multiplying by \eqref{eq:anti}. Its only nonzero blocks can be $U,W$ and $W,U$. The first is $\theta^2\lambda^{-2}XY$, since the inserted $D_V$ cancels $D_V^{-1}$. Each plus coordinate has difference component $1/\sqrt2$ times the relevant basis vector, yielding \eqref{eq:coefficient}. Because the mixed blocks couple different groups, all ordinary diagonal coefficients vanish, proving \eqref{eq:diagzero}. The resistance identity now gives the last statement.
+\end{proof}
+
+\paragraph{Complexity transfer.} Let $s$ be the charged multiplication/division gate count of any exact circuit producing the full inverse or all-pairs resistance on the weight box. Lemmas~\ref{lem:jet} and \ref{lem:transfer} imply the finite inequality
+\begin{equation}\label{eq:transfer}
+ 2s\ge \rank_\R(T_{d,b,d})\ge\asrank_\R(T_{d,b,d}).
+\end{equation}
+Only the designated $d\times d$ block is needed, and the input/output scaling constants are free in this rank inequality. There is no additive $O(n^2)$ extraction cost that could swallow the lower bound in the quadratic regime. This is stronger than a total-operation lower bound.
+
+\paragraph{Total-gate reduction to rectangular multiplication.} The finite inequality \eqref{eq:transfer} gives $s_{\rm total}\ge d^2/2$ even without Input R: the output flattening rank of $T_{d,b,d}$ is $d^2$, as its output polynomials are linearly independent. A total-size $s_{\rm total}$ circuit can be run in the same four-coefficient truncated ring, representing each coefficient by an ordinary division-free circuit. The constant coefficients and their inverses are allowed real constants. Each gate takes $O(1)$ operations, the preparation of the affine inputs takes $O(db)$ operations, and normalizing the designated output coefficients takes $O(d^2)$. The latter costs are dominated by $s_{\rm total}$, since $b=O(d)$ here. It follows that
+\[
+ C(d,b)\le O(s_{\rm total}).
+\]
+Split an $n\times k$ by $k\times n$ multiplication along all three dimensions into blocks of sizes at most $d,b,d$. The number of blocks in each dimension is bounded by an absolute constant, because $d=\Theta(n)$ and $b=\Theta(k)$. Padding within each block and summing over the finitely many inner blocks costs $O(C(d,b)+n^2)=O(C(d,b))$. Thus $C(n,k)\le O(s_{\rm total})$ and the unconditional lower direction of Theorem~\ref{thm:equivalence} follows for $k\ge2$. For $k=1$, Section~\ref{sec:trees} gives the required total-gate bound directly. Notice the distinction: the unconditional total-gate equivalence uses actual division-free circuit costs, while \eqref{eq:transfer} also gives a lower bound on the more permissive nonlinear gate count.
+
+The dimensions satisfy $d\ge c_0 n$ and $b\ge c_0 k$ for an absolute $c_0>0$, uniformly for the displayed ranges (for example $c_0=1/32$ suffices). To compare ranks without any varying-shape error, choose a fixed integer $q$ with $qd\ge n$, $qb\ge k$. Zero-padding restrictions and tensor products give
+\[
+ \asrank(T_{n,k,n})\le\asrank(T_{qd,qb,qd})
+ \le\asrank(T_{q,q,q})\,\asrank(T_{d,b,d}).
+\]
+The last inequality is submultiplicativity, obtained by tensoring rank decompositions of powers and taking roots. The first is monotonicity under restriction. The factor depending on $q$ is an absolute constant, even by the naive bound $q^3$. Now \eqref{eq:rank} and \eqref{eq:scale} give $s\ge c H(n,k)$, as required. Equation \eqref{eq:transfer} itself is unconditional.
+
+\paragraph{Positive weights and conditioning.} For any fixed $X,Y$ and any open box around one, the substitutions \eqref{eq:weights1}--\eqref{eq:weights2} lie in the box for sufficiently small real $t,u$. All constant coefficients of a regular circuit at the baseline are defined. Throughout $(1-\rho,1+\rho)^E$, the weighted Laplacian has $0\preceq L\preceq 2(n-1)(1+\rho)I$ by the row-sum bound (or the quadratic form). Choosing $\eta=\delta/[4(n-1)]$ for $0<\rho<1$ gives $I\preceq A\preceq(1+\delta)I$. The coefficient in \eqref{eq:coefficient} is still nonzero for this choice, and the rank lower bound is independent of its magnitude. Grounded matrices are SPD by connectedness; no conditioning claim is made for them. This establishes all the $k\ge2$ lower bounds of Theorem~\ref{thm:main}.
+
+\section{The treewidth-one boundary}\label{sec:trees}
+For a connected graph of treewidth at most one, $G$ is a tree: the leaf-bag elimination proves it is 1-degenerate, and a connected 1-degenerate graph cannot contain a cycle. Conversely a tree has a width-one decomposition.
+
+\begin{proposition}[Grounded tree inverse]\label{prop:tree}
+For a tree rooted at $r$, define $s(v)=\sum_{e\in r\rightsquigarrow v}1/w_e$, including $s(r)=0$. Then
+\[
+ (B^{-1})_{uv}=s(\operatorname{lca}(u,v)),\qquad R_{uv}=s(u)+s(v)-2s(\operatorname{lca}(u,v)).
+\]
+\end{proposition}
+\begin{proof}
+For an injection of one unit at $v$ and extraction at the root, conservation forces current one on the unique $v$-to-root path and zero on all other edges. With zero root potential, the potential at $u$ is the sum of the resistances on the shared portions of the two root paths. The grounded Laplacian equation is exactly conservation plus Ohm's law, and its solution is unique by positive definiteness. This proves the inverse formula; the resistance identity proves the second formula.
+\end{proof}
+All $s(v)$ cost $O(n)$ gates by rooting the tree and accumulating sums. The LCA depends only on topology, so the full grounded inverse is available using repeated wires without additional arithmetic. The $n-1$ diagonal prefix sums of a rooted path are distinct rational functions of the independent edge weights, neither constants nor inputs, so at least $n-1$ gates are necessary. All-pairs resistance has $O(n^2)$ upper cost by the displayed formula. On a path, every pair corresponds to a distinct nonempty interval of edges; the corresponding sum of reciprocals is a distinct noninput, nonconstant rational function. Thus $\Omega(n^2)$ total gates are necessary.
+
+For the shifted inverse on a path, examine the rational function near the zero-weight point (not the circuit evaluation there). The inverse $\sum_{j\ge0}(-\eta L(w))^j$ has, for vertices $i<j$, lowest nonzero homogeneous term $\eta^{j-i}\prod_{e\in i\rightsquigarrow j}w_e$. This follows from the unique shortest path: fewer than $j-i$ factors cannot connect the two endpoints, and a walk of exactly that length must use each path edge once, with no diagonal step. These leading monomials distinguish all $\binom n2$ off-diagonal rational functions. Each is nonconstant and bounded on the whole positive orthant since $\|A^{-1}\|_2\le1$, so none is an input weight. Rational identities on a nonempty open box are identities of rational functions, and hence their distinctness applies to the circuit's outputs on that box. At least $\binom n2$ gates are necessary. The upper bound follows from Section~\ref{sec:upper}; even an explicit elementary $O(n^2)$ tree algorithm is possible, but not required. This total-gate lower bound also applies on arbitrarily well-conditioned shifted paths using the preceding choice of $\eta$.
+
+\section{Recycling boundaries removes the treewidth logarithm}\label{sec:recycle}
+The earlier ProveIt treewidth paper \cite{treewidth}, Section 3, keeps all ancestor separators in the boundary. That makes its local block width $O(k(1+\log n))$; its pathwidth proof avoids the logarithm. We instead balance interior mass and boundary mass simultaneously. The proof is independent of Input R except for the substitution of the square exponent.
+
+\begin{lemma}[Two-centroid recursive boundary]\label{lem:recycle}
+Let $U,C$ be disjoint vertex sets, with every original edge from $U$ to its complement ending in $C$, and $|C|\le8K$ where $K=k+1$. If $|U|>K$, there is a set $S\subseteq U\cup C$ of size at most $2K$ and a partition of $(U\cup C)\setminus S$ into at most four unions of connected components $G_i$ of the induced graph after removal of $S$, such that
+\[
+ |U\cap G_i|\le\tfrac34|U|,\qquad |C\cap G_i|\le\tfrac34|C|.
+\]
+For each nonempty $U_i=U\cap G_i$, set $C_i=(C\cap G_i)\cup S$. Then $U_i,C_i$ are disjoint, the boundary property holds for $U_i,C_i$, and $|C_i|\le8K$.
+\end{lemma}
+\begin{proof}
+Restrict a tree decomposition to $U\cup C$. Choose one weighted centroid bag for unit mass on $U$ and zero elsewhere, and another for unit mass on $C$ and zero elsewhere (if $C=\varnothing$ the latter is unnecessary). Take their union $S$. By the weighted separator proof in Section~\ref{sec:upper}, every remaining component contains at most half the original mass of either kind.
+
+For each kind of mass separately, divide the component list into at most two groups, each of total mass at most three quarters of the original mass $m$. If $m=0$ or the total remaining mass is at most $3m/4$, a single group works. Otherwise take components in any order until their total first reaches $m/4$; the last component has mass at most $m/2$, so the first group has mass at most $3m/4$. The remaining group has at most $m-m/4=3m/4$. Refine the two partitions by taking intersections of groups. There are at most four nonempty groups, and they satisfy both inequalities. All are unions of whole connected components.
+
+If $v\in U_i$ and an original neighbor $z$ lies outside $U_i$, the old boundary property puts $z$ in $U\cup C$. If $z\in S$ then $z\in C_i$; otherwise the edge forces $z$ into the same group $G_i$, where being outside $U_i$ means $z\in C$. Thus $z\in C_i$. Finally $|C_i|\le(3/4)|C|+2K\le8K$.
+\end{proof}
+
+Start at $(U,C)=(V,\varnothing)$ and apply Lemma~\ref{lem:recycle} recursively, stopping when $|U|\le K$. At a nonleaf let $D=U\cap S$; then $U$ is the disjoint union of $D$ and the retained child interiors. At a leaf let $D=U$. Every child boundary lies in $D\cup C$. There are no edges between distinct child interiors. A separator may remove no interior vertex, but every retained child still has strictly smaller interior. This avoids a hidden assumption about the separator's location.
+
+\begin{lemma}[Number of blocks]\label{lem:count}
+The recursion has $O(n/K)$ nodes, each with $|D\cup C|\le10K$.
+\end{lemma}
+\begin{proof}
+Every interior larger than $K$ shrinks by a factor at most $3/4$ along a child chain. Charge a nonleaf node of interior size $u$ a total of one, distributing $1/u$ to each of its interior vertices. For a fixed vertex the nonleaf nodes containing it form a single chain; read backwards from the smallest such interior, their sizes grow by at least $4/3$ each step. The total charge is at most $(1/K)\sum_{j\ge0}(3/4)^j=4/K$. Hence there are at most $4n/K$ nonleaves. Each has at most four children, giving at most $16n/K+1$ leaves (the extra one covers a root leaf). Since $K\le n$ in our range this is $O(n/K)$. At a nonleaf $|D|\le2K$, at a leaf $|D|\le K$, and $|C|\le8K$ throughout.
+\end{proof}
+
+\paragraph{Exact Schur recursion.} A node returns the determinant $d_U=\det M[U,U]$ and the additive Schur correction
+\[
+ F_{U,C}=-M[C,U]M[U,U]^{-1}M[U,C]
+\]
+on $C$. In particular, \emph{no original $C\times C$ entries} are returned as part of this correction. This convention prevents duplication when multiple children have overlapping boundaries. At a leaf compute the formula directly. At an internal node, embed each child correction $F_{U_i,C_i}$ on $D\cup C$ by zero extension and sum them to $F$. Form
+\[
+ P=M[D,D]+F[D,D],\quad Q=M[D,C]+F[D,C].
+\]
+Then return
+\begin{equation}\label{eq:recycle}
+ d_U=\det P\prod_i d_{U_i},\qquad F_{U,C}=F[C,C]-Q^\top P^{-1}Q.
+\end{equation}
+When $D$ is empty, the determinant factor is one and the last term is zero. To justify the formula, eliminate the disjoint child interiors in the original block on $U\cup C$; the absence of edges between them makes the corrections additive. The surviving block on $D\cup C$ is the original submatrix plus $F$. Its principal block $P$ is the Schur complement within the SPD principal matrix $M[U,U]$, so it is SPD, even though the returned correction itself need not be SPD. Eliminating $D$ finishes the elimination of $U$. The determinant identity applies to $M[U,U]$ alone; the correction identity is the usual Schur complement associativity, or follows by block elimination. No external original entries are lost or counted twice. At the root $C=\varnothing$ we get the desired determinant.
+
+By Lemmas~\ref{lem:dense} and \ref{lem:count}, each local step costs $O_\eps(K^{\sigma+\eps})$, including at most four padded child corrections, and there are $O(n/K)$ steps. Thus the total is $O_\eps(nK^{\sigma-1+\eps})$. Matrix assembly from the fixed pattern or weighted edges costs $O(nK)$. This proves the determinant assertion of Theorem~\ref{thm:selected}. It also gives a direct structural improvement to the previous treewidth bound irrespective of the exact square exponent.
+
+\paragraph{Selected entries and inverse moments.} Suppose the union of the support graph and a fixed inverse-query graph has width at most $k$. Add an independent symmetric perturbation $u_{ij}(e_ie_j^\top+e_je_i^\top)$ for each queried off-diagonal pair and $u_{ii}e_ie_i^\top$ for diagonals. The same structural determinant circuit is regular in a neighborhood of $u=0$ by SPD openness. Jacobi's formula gives
+\[
+ \left.\partial_{u_{ij}}\det M(u)\right|_{u=0}=\begin{cases}
+ 2\det M\,(M^{-1})_{ij},&i\ne j,\\
+ \det M\,(M^{-1})_{ii},&i=j.
+ \end{cases}
+\]
+Reverse differentiation with division gates costs a constant factor per gate, since the local derivative of $p/q$ is regular where $q\ne0$. Divide by the nonzero factors to obtain the queried entries. There are $O(nK)$ such pairs and inputs, so the overhead remains within the same bound. For a Laplacian edge resistance use the entries for the two endpoints and the edge (or differentiate the edge weight). For fixed $p$, compute $D(z)=\det(M+zI)$ modulo $z^{p+1}$ by running the circuit with truncated series gates. The constant part of every denominator is nonzero, so each operation costs $O_p(1)$ ordinary arithmetic. The identity
+\[
+ D'(z)/D(z)=\tr((M+zI)^{-1})=\sum_{j\ge0}(-z)^j\tr(M^{-(j+1)})
+\]
+extracts $\tr(M^{-p})$. This completes the upper bounds. The previously catalogued lower theorem \cite{treewidth} provides the matching exponent for its stated tasks; no additional lower-bound assumption about arbitrary query patterns is made.
+
+\section{Comparison, consequences, and limits}
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$k=n^\alpha$ & $\alpha$ & Full inverse exponent & Selected exponent\\
+\midrule
+bounded & $0$ & $2$ & $1$\\
+$n^{1/4}$ & $1/4$ & $2$ & $21/16$\\
+$\sqrt n$ & $1/2$ & $2$ & $13/8$\\
+$n^{2/3}$ & $2/3$ & $49/24$ & $11/6$\\
+$n^{3/4}$ & $3/4$ & $25/12$ & $31/16$\\
+linear & $1$ & $9/4$ & $9/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here full inversion means shifted inversion (or grounded with $k\ge2$); selected means the earlier matched determinant/inverse statistics class. The formulas are optimal exponents, not leading constants. The exponent gap between selected and full computation for $\alpha>1/2$ equals $(1/\alpha-\alpha)/4$; for $\alpha\le1/2$ it is $1-5\alpha/4$.
+
+\paragraph{What is new relative to the inspected collection.} The earlier treewidth paper \cite{treewidth} treats selected statistics and determinant, with logarithm-free work only for pathwidth. The earlier low-rank Gaussian paper \cite{lowrank} already states exactly the same numerical curve $f$ for $I+XX^\top$ with a global rank parameter. That formula is \emph{not} claimed new by itself. Our extension proves the law for every graph in the treewidth class, with a matching positive Laplacian construction and an all-pairs resistance transfer. The rank of $A-I=\eta L$ is $n-1$ on every connected hard graph; the low-rank-update assumption does not imply our upper theorem. The planar and subcubic packages \cite{planar,sparse} treat smaller output blocks or local covariance and determinant on different graph families; our lower graphs are generally nonplanar for growing $k$. The dynamic pseudoinverse paper studies update and entry-query costs rather than full dense output. The new two-centroid elimination separately removes the logarithmic loss in the earlier treewidth upper bound. Known elimination algorithms and Schur-complement techniques are classical, and the literature has studied fast elimination for bounded-treewidth matrices, e.g. \cite{furer}. No claim of priority for the constituent techniques is made.
+
+\paragraph{Gaussian and electrical interpretation.} For the zero-mean Gaussian with precision $A$, the covariance matrix is $A^{-1}$. Its complete exact two-point statistics have the square-root treewidth transition even arbitrarily close to the independent Gaussian. Computing only normalization in determinant form, inverse moments or selected local entries retains the smaller $1+5\alpha/4$ exponent. In a conductance network the complete resistance metric has the full-output exponent, including at treewidth one, whereas the grounded covariance on a tree has repeated outputs. Exact and approximate complexity should not be conflated; the condition-number assertion does not imply a lower bound for approximate covariance.
+
+\paragraph{Scope and reproducibility.} These are deductions conditional on the catalogued exponent and, for the selected lower theorem, its accepted predecessor. The graph construction, coefficient extraction, packing, and boundary recycling are elementary unconditional reductions. Theorem~\ref{thm:equivalence} is independent of the numerical premise, using the classical identical-shape asymptotic sum inequality. The finite verification suite checks these identities with exact rational arithmetic and independent dense references; it cannot certify an asymptotic theorem or the external premise. The new proof is not Lean-checked. The nonuniform structural-circuit model is the one used by the predecessor; no bit-complexity or arbitrary branching lower bound is inferred. A targeted source and literature review was performed, not an exhaustive novelty search. See \texttt{SOURCES.md} for blob identifiers, exact scope and overlap, and \texttt{verification/} for the actual test log.
+
+\begin{thebibliography}{10}
+\bibitem{treewidth} ProveIt, \emph{A sharp treewidth law for exact Laplacian computation}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/treewidth_laplacian_research}{Package and manuscript}.
+\bibitem{web107} ProveIt web catalog, OpenAI family 107, \emph{Lean proofs and exact formalization scope}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{catalog statement}; upstream \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean\#L121-L131}{rectangular exponent comparator}, pinned commit 3344da5.
+\bibitem{sumformula} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{Package}, Input R and Proposition A.1.
+\bibitem{lowrank} ProveIt, \emph{Exact arithmetic complexity of low-rank Gaussian normalization}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/proveit_asymptotic_complexity_2026-12-01_2}{Package}.
+\bibitem{planar} ProveIt, \emph{A sharp $9/8$ exponent for planar shifted Laplacians}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/planar_laplacian_complexity_2026-12-02}{Package}.
+\bibitem{sparse} ProveIt, \emph{The exact $9/8$ exponent for sparse Gaussian determinants}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/sparse_gaussian_9_8}{Package}.
+\bibitem{baurstrassen} W. Baur and V. Strassen, The complexity of partial derivatives, \emph{Theoretical Computer Science} 22 (1983), 317--330. \href{https://doi.org/10.1016/0304-3975(83)90110-X}{DOI}.
+\bibitem{schoenhage} A. Sch\"onhage, Partial and total matrix multiplication, \emph{SIAM Journal on Computing} 10 (1981), 434--455. \href{https://doi.org/10.1137/0210032}{DOI}.
+\bibitem{furer} M. F\"urer, C. Hoppen, V. Trevisan, Fast Gaussian Elimination for Low Treewidth Matrices, ESA 2025, LIPIcs 351, 116:1--116:15. \href{https://doi.org/10.4230/LIPIcs.ESA.2025.116}{DOI}.
+\end{thebibliography}
+\end{document}

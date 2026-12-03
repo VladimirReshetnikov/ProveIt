@@ -1,0 +1,347 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,geometry,xcolor,hyperref,enumitem}
+\geometry{margin=1.02in}
+\definecolor{ink}{HTML}{19445C}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\tr}{\operatorname{R}}
+\newcommand{\ar}{\widetilde{\operatorname{R}}}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\ds}{\mathcal D}
+\newcommand{\bs}{\mathcal B}
+\title{\textbf{The Cycle-Rank Law for Batched Path Matrix Statistics}\\[4pt]\large Fractional matroid density, sharp tensor-rank loss, and a planar obstruction}
+\author{Research note for the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A recent ProveIt theorem compares the tensor of a collection of tree-path outer-product sums with the direct sum of matrix multiplications indexed by distinct edge-incidence signatures, within factor three. We extend this comparison to arbitrary graphs and sharpen its underlying rank principle. For any indexed vector configuration, its maximum subset-cardinality/rank ratio is multiplicative under tensor product. This gives an asymptotic-rank comparison with the exact fractional matroid density, rather than its integer ceiling. For simple paths on a graph of cycle rank $g$, we prove the hereditary bound $\min(2^r-1,3r+3g-3)$ at rank $r\ge2$, and hence a universal loss $O(1+g/\log(g+2))$. Under the catalogued rectangular multiplication formula this order is optimal, already on planar subcubic series-parallel graphs with common-terminal paths. The examples exhibit a full power separation between independent-block and actual workload complexity. We also give an exact structural preprocessing and aggregation algorithm for routes encoded by their nonforest edges, extending the instance-sensitive and worst-case arithmetic exponent laws to subpolynomial cycle rank. The combinatorial and tensor upper comparisons are unconditional; numerical exponent statements explicitly identify their imported hypotheses.
+\end{abstract}
+
+\section{Setup and statement of the new results}
+Let $G=(V,E)$ be a finite simple undirected graph with $N=|E|\ge1$. Isolated vertices are immaterial. Write
+\[
+ g(G)=|E|-|V|+c(G)
+\]
+for the dimension of its cycle space, where $c(G)$ is the number of connected components. The workload consists of $q\ge1$ fixed nonempty simple paths $P_1,\dots,P_q$, with repetitions allowed. The graph need not be a tree and paths need not be shortest paths. Their union can be used in place of $G$ in all structural bounds.
+
+Over a field $F$, each edge carries independent variables $x_e\in F^p$, $y_e\in F^d$, where $p,d\ge1$. The requested outputs are
+\begin{equation}\label{eq:path}
+ M_i=\sum_{e\in P_i}x_e y_e^{\mathsf T}\qquad (1\le i\le q).
+\end{equation}
+We also consider the scalar $\Phi=\sum_i\langle W_i,M_i\rangle$ with independent input matrices $W_i\in F^{p\times d}$ and the ordinary coordinate pairing. Let $s(e)\in\{0,1\}^q$ indicate the paths containing $e$. Write $\Sigma$ for the set of distinct nonzero signatures, $m_s$ for their multiplicities, $S=|\Sigma|$, and $r_*=\rk_F(\Sigma)$. Inactive edges may be discarded. The three-tensor $T$ of \eqref{eq:path} (or $\Phi$) is compared to
+\begin{equation}\label{eq:D}
+ D=\bigoplus_{s\in\Sigma}\MM(p,m_s,d),\quad
+ \ds=\ar_F(D),\quad \bs=\sum_{s\in\Sigma}\ar_F(\MM(p,m_s,d)).
+\end{equation}
+Here $\MM(A,B,C)$ is the tensor for multiplying $A\times B$ and $B\times C$ matrices. For a tensor $U$, $\tr_F(U)$ is ordinary tensor rank and $\ar_F(U)=\lim_{k\to\infty}\tr_F(U^{\otimes k})^{1/k}$ is asymptotic rank. Tensor products group corresponding legs. A restriction consists of linear maps on the three legs; both ranks are monotone under restriction.
+
+For any finite nonempty indexed family $\mathcal S$ of nonzero vectors define
+\begin{equation}\label{eq:density}
+ \delta_F(\mathcal S)=\max_{\varnothing\ne A\subseteq\mathcal S}
+       \frac{|A|}{\rk_F(A)}.
+\end{equation}
+Subsets here are subsets of indices; thus parallel elements are permitted. This is the fractional matroid chromatic number. For an empty family no ratio is needed. All claims involving $D,T$ concern nonempty families.
+
+\begin{theorem}[Fractional tensor comparison]\label{th:fractional}
+For any two nonempty vector configurations $\mathcal S,\mathcal U$ over any field,
+\[
+ \delta_F(\mathcal S\otimes\mathcal U)=\delta_F(\mathcal S)\delta_F(\mathcal U),
+\]
+where the product configuration is indexed by pairs. For the path workload, and more generally for arbitrary nonzero mixing vectors $s$ with disjoint input blocks, one has
+\begin{align*}
+ \tr_F(D)/\lceil\delta_F(\Sigma)\rceil&\le\tr_F(T)\le\tr_F(D),\\
+ \ar_F(D)/\delta_F(\Sigma)&\le\ar_F(T)\le\ar_F(D).
+\end{align*}
+These bounds hold unconditionally, also in positive characteristic.
+\end{theorem}
+
+\begin{theorem}[Hereditary cycle-rank bound]\label{th:hered}
+For every nonempty $A\subseteq\Sigma$ with $r=\rk_F(A)$, if $g=g(G)$, then
+\begin{equation}\label{eq:hered}
+ |A|\le\begin{cases}
+ 1,&r=1,\\
+ \min\{2^r-1,\;3r+3g-3\},&r\ge2.
+ \end{cases}
+\end{equation}
+More precisely, the $g$ on the right can be the cycle rank of the union of any $r$ paths whose rows give a basis of the incidence submatrix on $A$. In particular, with $k_g=\max(1,\lfloor\log_2(g+1)\rfloor)$,
+\begin{equation}\label{eq:upper}
+ \delta_F(\Sigma)\le 3+3g/k_g.
+\end{equation}
+If $g=0$ and $r_*\ge2$, the sharper bound $3-3/r_*$ holds. If $r_*=1$ the density is one.
+\end{theorem}
+
+Define the worst-case asymptotic rank loss $\Lambda_F(g)$ as the supremum of $\ar_F(D)/\ar_F(T)$ over all such path workloads on graphs with cycle rank at most $g$, with arbitrary positive integer feature dimensions. Define $\Delta_F(g)$ analogously as the supremum of $\delta_F(\Sigma)$. Both depend on the field, but the bounds below are uniform in it.
+
+\begin{theorem}[Sharp order; planar common-terminal examples]\label{th:sharp}
+For every integer $g\ge1$, put $r_g=1+\lceil\log_2(g+1)\rceil$. There exists a planar, subcubic, two-terminal series-parallel graph with $5g+1$ edges and cycle rank exactly $g$, and $r_g$ simple paths with the same terminals, having $2g+1$ distinct signatures of rank $r_g$ over every field. Consequently
+\begin{equation}\label{eq:delta}
+ \frac{2g+1}{r_g}\le\Delta_F(g)\le 3+3g/k_g
+\end{equation}
+unconditionally. Assuming the rectangular multiplication input R in Section~\ref{sec:input}, this same example with $p=d=(5g+1)^2$ satisfies
+\begin{equation}\label{eq:ratio}
+ \frac{\ar_F(D)}{\ar_F(T)}=\frac{2g+1}{r_g}.
+\end{equation}
+In particular, under R,
+\[
+ \boxed{\Lambda_F(g)=\Theta\left(1+\frac{g}{\log_2(g+2)}\right).}
+\]
+The explicit lower and upper leading constants for large $g$ are $2$ and $3$ when normalized by $g/\log_2 g$; equality of those constants is not asserted.
+\end{theorem}
+
+Theorem~\ref{th:fractional} also has a sharpness interpretation that does not require any topology. Under R, for any fixed mixing configuration $\Sigma$ and multiplicities, allow restriction to any nonempty subfamily of blocks and choose the feature dimensions freely. The maximum asymptotic-rank loss is exactly $\delta_F(\Sigma)$ (Corollary~\ref{cor:exact}). Thus the fractional density is not just a convenient rounding improvement. It is the optimal uniform obstruction parameter in this class of comparisons.
+
+\section{Multiplicativity of fractional matroid density}
+\label{sec:frac}
+We use the classical matroid partition theorem of Edmonds~\cite{edmonds}: an indexed vector configuration partitions into $a$ independent sets if and only if every subset $B$ satisfies $|B|\le a\rk(B)$. Copies of a vector are distinct indexed elements and are parallel in this matroid. Empty independent sets are permitted.
+
+\begin{lemma}[Regular independent covers]\label{lem:cover}
+If $\delta_F(\mathcal S)=a/b$ with positive integers $a,b$, there exist $a$ independent subfamilies of $\mathcal S$ such that every index occurs in exactly $b$ of them.
+\end{lemma}
+\begin{proof}
+Replace every indexed vector by $b$ parallel copies. For a subset $C$ of this enlarged configuration with support $B$ in $\mathcal S$, we have $|C|\le b|B|\le a\rk(B)=a\rk(C)$. Apply Edmonds. A single independent part cannot contain two copies of the same index, so forgetting copy labels yields the required cover.
+\end{proof}
+
+\begin{proof}[Proof of density multiplicativity in Theorem~\ref{th:fractional}]
+Take regular covers with parameters $(a,b)$ for $\mathcal S$ and $(c,d)$ for $\mathcal U$. The tensor products of the independent families give $ac$ independent families in the product configuration, and every pair-index belongs to exactly $bd$ of them. Independence follows, for example, by applying the tensor products of linear dual functionals selecting each vector of the two independent families. For any subset $C$ of pair-indices, each family meets $C$ in at most $\rk(C)$ indices. Counting cover incidences gives
+\[
+ bd\,|C|\le ac\,\rk(C).
+\]
+This proves the upper bound $\delta_F(\mathcal S\otimes\mathcal U)\le ac/(bd)$. Conversely choose maximizing subsets $A\subseteq\mathcal S$, $B\subseteq\mathcal U$. The product subset has $|A||B|$ indices and rank $\rk(A)\rk(B)$, since its span is the tensor product of the two spans. Its density is the product of the maxima. In particular the $k$-fold product density equals $\delta_F(\mathcal S)^k$ exactly.
+\end{proof}
+
+\begin{proof}[Proof of the rank comparisons in Theorem~\ref{th:fractional}]
+Write $B_s=X_sY_s^{\mathsf T}$ for the independent matrix product on the edges of signature $s$, ordered arbitrarily within each block. The output mixing is
+\begin{equation}\label{eq:mix}
+ M_i=\sum_{s\in\Sigma}s_iB_s.
+\end{equation}
+Thus $T$ is a restriction of $D$. If $I$ is an independent subset of the mixing vectors, set the other input blocks to zero and apply a linear left inverse to the output signature map, tensored with the identity on the $pd$ matrix coordinates. This recovers $D_I$, the independent direct sum of the blocks in $I$, as a restriction of $T$. Partitioning $\Sigma$ into $\lceil\delta_F(\Sigma)\rceil$ independent subsets proves the ordinary rank bound by subadditivity of ordinary rank.
+
+For the asymptotic bound, apply the same argument to the $k$th tensor powers. The tensor $D^{\otimes k}$ has disjoint input blocks indexed by tuples $(s_1,\dots,s_k)$, and $T^{\otimes k}$ mixes them by $s_1\otimes\cdots\otimes s_k$ in its output. The matrix-coordinate leg is simply the $k$-fold tensor product of the original matrix-coordinate legs. By the multiplicativity just proved and Edmonds, these tuple-indexed signatures partition into at most $\lceil\delta_F(\Sigma)^k\rceil$ independent families. Therefore
+\[
+ \tr_F(D^{\otimes k})\le\lceil\delta_F(\Sigma)^k\rceil\tr_F(T^{\otimes k}).
+\]
+Taking $k$th roots and limits removes the rounding. No additivity of asymptotic rank on unrelated tensors has been assumed.
+\end{proof}
+
+\section{From trees to graphs with cycles}
+\label{sec:graph}
+\begin{proof}[Proof of Theorem~\ref{th:hered}]
+Treat $A$ as columns of a $q$-row matrix of rank $r$. Choose $r$ basis rows, that is, $r$ of the original query paths. Projection onto these rows is injective on the span of $A$: every other row is a linear combination of the chosen rows on this submatrix. In particular, the projected signatures are distinct nonzero binary columns. This proves the bound $2^r-1$ over any field and the case $r=1$. Assume $r\ge2$ below.
+
+Let $H$ be the union of the selected $r$ paths, with no isolated vertices; write $c=c(H)$ and $g'=g(H)\le g(G)$. Cycle rank is monotone under taking subgraphs, for example by injection of binary cycle spaces. Mark the distinct endpoints of the selected paths; let $b$ be their number. There are $2r$ endpoint occurrences. All leaves of $H$ are marked, since a nonendpoint vertex on a simple path is incident to two path edges. At every unmarked vertex of degree two the two incident edges have identical signatures in the selected rows. Suppress all such vertices, replacing chains by single edges; loops and parallel edges in the reduced multigraph are allowed. Every component has marked endpoints, so there is no unmarked all-degree-two component to discard. Suppression preserves $g'$ and the set of distinct nonzero signatures. Denote by $\ell$ the number of leaves in the reduced graph, and by $u$ the number of unmarked vertices. All $u$ have degree at least three, while marked nonleaves have degree at least two.
+
+The degree identity $\sum_v(\deg v-2)=2g'-2c$ implies $u\le\ell+2g'-2c$. The reduced edge count $m$ satisfies
+\begin{equation}\label{eq:edge}
+ m=b+u+g'-c\le b+\ell+3g'-3c.
+\end{equation}
+Let $t$ count components consisting of a single edge with its two endpoints. Exactly $\ell-t$ distinct edges meet leaves: two leaves can share their incident edge only in such a component. Thus at most $b+3g'-3c+t$ edges meet no leaf. Each leaf-incident edge has signature equal to the set of selected paths ending at that leaf. Across all edges there are at most $r$ singleton signatures. A leaf with a nonsingleton signature consumes at least one extra endpoint occurrence beyond the first, and the total number of extra occurrences at marked vertices is $2r-b$. The number of distinct nonsingleton leaf signatures is therefore at most $2r-b$ (double counting an edge with two leaves only makes this upper bound weaker).
+
+Adding these contributions, the number of distinct nonzero signatures on $H$ is at most
+\[
+ (b+3g'-3c+t)+r+(2r-b)=3r+3g'-3c+t.
+\]
+If $c=1$ and $t=1$, all selected paths traverse the same original chain and have identical rows, contradicting their independence for $r\ge2$. Hence $t=0$ when $c=1$. When $c\ge2$, $t\le c$, so $-3c+t\le-4$. In both cases the result is at most $3r+3g'-3$. Each projected column of $A$ occurs in $H$, which establishes \eqref{eq:hered} with $g'$.
+
+For the density estimate let $k=k_g$. When $g\ge1$ and $1\le r\le k$, monotonicity of $(2^r-1)/r$ gives a density at most $(2^k-1)/k\le g/k$. For $r\ge k$ with $r\ge2$, divide the linear bound in \eqref{eq:hered} by $r$ to get at most $3+3g/k$. The rank-one case has density one. For $g=0$, the sharper bound $3-3/r_*$ follows by monotonicity in $r\ge2$ and by comparing with the rank-one bound. This proves all claims.
+\end{proof}
+
+\paragraph{Why this is more than an edge-count bound.}
+Applying the reduced graph edge count only to the full workload gives at best a statement in $q$, the number of paths. To control the independent-block comparison, one needs a bound for every subset of signatures in its own rank $r$, potentially much smaller than $q$. The row projection and leaf-occurrence correction are what make the estimate hereditary. Optimizing the two bounds gives a logarithmic improvement over the immediate $O(g+1)$ density estimate.
+
+\section{An extremal planar construction}
+\label{sec:diamonds}
+\begin{proof}[Construction and unconditional part of Theorem~\ref{th:sharp}]
+Fix $g\ge1$, and set $r=r_g$. Of the nonempty proper subsets of $[r]=\{1,\dots,r\}$, there are $2^{r-1}-1\ge g$ complementary pairs $\{U,[r]\setminus U\}$. Choose $g$ different pairs. Require the pairs for $U=\{i\}$, $1\le i\le r-1$, to be among them. These pairs are distinct (including the case $r=2$ with only one required pair), and $r-1=\lceil\log_2(g+1)\rceil\le g$, so the choice is possible.
+
+Build a chain of $g$ diamonds: diamond $j$ has distinct entry $a_j$, exit $b_j$, and two length-two internally disjoint branches joining them. Connect $b_j$ to $a_{j+1}$ by a single edge, and add a single edge at either end to new terminals $s_0,t_0$. This is simple, planar, subcubic, and two-terminal series-parallel. It has $4g+2$ vertices and $5g+1$ edges, so its cycle rank is $g$. Route path $i$ from $s_0$ to $t_0$ through the first branch in diamond $j$ if $i\in U_j$, and the other branch otherwise. These are simple paths of length $3g+1$.
+
+Every connector has signature $[r]$; the two branches of diamond $j$ have signatures $U_j$ and $[r]\setminus U_j$, each of multiplicity two. Consequently the full signature has multiplicity $g+1$ and the $2g$ other signatures each have multiplicity two. There are exactly $2g+1$ distinct signatures. The standard vectors $e_1,\ldots,e_{r-1}$ and the all-ones vector occur among them, so they span $F^r$ in every characteristic. The full set of signatures witnesses density at least $(2g+1)/r$. The upper bound is Theorem~\ref{th:hered}.
+\end{proof}
+
+\begin{center}
+\setlength{\unitlength}{0.85mm}
+\begin{picture}(148,43)
+\put(5,20){\circle*{2}}\put(2,14){$s_0$}
+\put(5,20){\line(1,0){10}}
+\multiput(15,20)(40,0){3}{\circle*{1.6}}
+\multiput(45,20)(40,0){3}{\circle*{1.6}}
+\multiput(15,20)(40,0){3}{\line(3,2){15}}
+\multiput(30,30)(40,0){3}{\line(3,-2){15}}
+\multiput(15,20)(40,0){3}{\line(3,-2){15}}
+\multiput(30,10)(40,0){3}{\line(3,2){15}}
+\multiput(30,30)(40,0){3}{\circle*{1.5}}
+\multiput(30,10)(40,0){3}{\circle*{1.5}}
+\multiput(45,20)(40,0){2}{\line(1,0){10}}
+\put(125,20){\line(1,0){10}}\put(135,20){\circle*{2}}\put(133,14){$t_0$}
+\put(25,35){$U_1$}\put(65,35){$U_2$}\put(105,35){$U_3$}
+\put(24,3){$U_1^c$}\put(64,3){$U_2^c$}\put(104,3){$U_3^c$}
+\put(47,23){\scriptsize $[r]$}\put(87,23){\scriptsize $[r]$}
+\end{picture}
+
+\small Figure 1. Three stages of the diamond chain. The labels are sets of path indices, not edge weights. Every connector carries the full signature.
+\end{center}
+
+\section{Accepted rectangular multiplication inputs}\label{sec:input}
+The user's premise is to accept the claimed theorems in the repository. The following input is the rectangular formula recorded in the OpenAI family 379 and 107 scope notes~\cite{openai379,imported}. The exact equivalence between the formal exponent statement and the asymptotic-rank formula is Proposition A.1 of the local asymptotic sum package~\cite{sum}.
+
+\textbf{Input R.} Let $F$ be any field and $A,B,C$ positive integer dimensions. Define $\rho(A,B,C)=\ar_F(\MM(A,B,C))$. Then
+\begin{equation}\label{eq:R}
+ \log\rho(A,B,C)=\Omega(\log A,\log B,\log C),\quad
+ \Omega(x,y,z)=x+y+\frac{((x+y)z-xy)_+^2}{4xyz},
+\end{equation}
+where the arguments are sorted $x\ge y\ge z\ge0$ and the correction is zero if $z=0$. Here $t_+=\max(t,0)$. The logarithm base does not matter if used consistently. In particular,
+\begin{equation}\label{eq:flat}
+ \rho(P,h,P)=P^2\quad\text{if }1\le h\le\sqrt P.
+\end{equation}
+The comparator statement file contains a placeholder; the scope note links a separate proof development. Neither that development nor the claimed numerical value is independently certified here. The sharp example only needs \eqref{eq:flat}, not the entire formula.
+
+\textbf{Input S (used only for the general arithmetic exponent corollaries).} Theorem 1.2 of the local asymptotic sum package~\cite{sum} states, conditionally on R, that
+\begin{equation}\label{eq:S}
+ \ar_F\left(\bigoplus_j\MM(A_j,B_j,C_j)\right)
+ =\max_{a\in K}\sum_j(A_jB_j)^{a_1}(B_jC_j)^{a_2}(C_jA_j)^{a_3},
+\end{equation}
+where $K=\{a\in\R_{\ge0}^3:\sum_i a_i-\eta(a)\le1\}$ and $\eta(a)=(\sum_i1/a_i)^{-1}$, interpreted as zero if any coordinate vanishes. For a single shape, this formula is the support function for $\Omega$; each $a_i+a_j\le1$ because $\eta(a)\le a_k$. Thus $\rho$ is nondecreasing in each dimension and grows by at most the multiplicative change in that dimension. Equal-shaped copies have additive asymptotic rank by \eqref{eq:S}. No general additivity of asymptotic rank is used.
+
+\section{Exactness in the wide-feature regime}
+\label{sec:wide}
+\begin{theorem}[Exact rank in the flat rectangular region]\label{th:wide}
+Consider any nonzero mixing configuration $\Sigma$ and arbitrary multiplicities as in \eqref{eq:mix}, and write $N_+=\sum_s m_s$. If $\rho(p,N_+,d)=pd$ then
+\[
+ \ar_F(T)=r_*pd,\qquad \ar_F(D)=Spd.
+\]
+In particular, under R this holds for $p=d=P\ge N_+^2$.
+\end{theorem}
+\begin{proof}
+The image span of the bilinear map $T$ is precisely $\operatorname{span}(\Sigma)\otimes F^{pd}$. For each signature $s$ and each pair of feature indices, turn on just one edge in that block and set its two vectors equal to the corresponding standard basis vectors. The resulting output is the elementary matrix multiplied by $s$. This proves equality of the span, and hence output flattening rank $r_*pd$. Similarly the output flattening rank of $D$ is $Spd$. Flattening rank is a lower bound on asymptotic rank by multiplicativity under tensor product.
+
+For the upper bound on $T$, choose $r_*$ rows forming a basis of the full mixing matrix. Each basis-row output is the product of a $p\times N_+$ and an $N_+\times d$ matrix, by duplicating input variables as needed and scaling each $X$ column by the row's coefficient. The remaining outputs are fixed linear combinations of the chosen row outputs. Hence $T$ is a restriction of $r_*$ independent copies of $\MM(p,N_+,d)$. For any $h$ independent copies of a tensor $U$, the $k$th power is a direct sum of $h^k$ copies of $U^{\otimes k}$; ordinary rank subadditivity gives asymptotic rank at most $h\ar_F(U)$. Thus $\ar_F(T)\le r_*pd$. Likewise $D$ is a restriction of $S$ copies of $\MM(p,N_+,d)$ by zero padding each block. The upper bound $Spd$ follows. Input R gives the claimed sufficient condition by \eqref{eq:flat}.
+\end{proof}
+
+\begin{corollary}[Exact optimal obstruction under block restrictions]\label{cor:exact}
+Under R, fix any nonzero mixing vectors with any positive block multiplicities. For each nonempty subfamily $A\subseteq\Sigma$, form $T_A,D_A$ by retaining only those blocks, and allow arbitrary feature dimensions. Then
+\[
+ \max_{A,p,d}\frac{\ar_F(D_A)}{\ar_F(T_A)}=\delta_F(\Sigma).
+\]
+\end{corollary}
+\begin{proof}
+Theorem~\ref{th:fractional} bounds every ratio by $\delta_F(A)\le\delta_F(\Sigma)$. Choose a subset attaining the density maximum and use Theorem~\ref{th:wide} with $P\ge N_+^2$. Its rank ratio is exactly $|A|/\rk(A)$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:sharp}]
+The diamond construction has $N_+=5g+1$, $S=2g+1$ and $r_*=r_g$. Substitute into Theorem~\ref{th:wide}, with $P=(5g+1)^2$. This proves \eqref{eq:ratio}. The universal upper bound for $\Lambda_F(g)$ follows from Theorems~\ref{th:fractional} and \ref{th:hered}. Because $r_g$ and $k_g$ are both $\log_2 g+O(1)$ as $g\to\infty$, the stated sharp order and leading-constant bounds follow. At $g=0$ the ratios are bounded above by three and below by one.
+\end{proof}
+
+\begin{corollary}[Exact finite-rank refinement on trees]\label{cor:tree}
+Fix a rank $r\ge2$ for the signature configuration. Among tree workloads of rank $r$, the maximum fractional density is $3-3/r$ over every field. Under R the maximum asymptotic-rank loss is also exactly $3-3/r$. For rank one both maxima are one.
+\end{corollary}
+\begin{proof}
+The upper bounds are Theorems~\ref{th:hered} and \ref{th:fractional}. For the lower bound use the predecessor's caterpillar construction~\cite{tree}: two rooted binary trees on leaves labeled $1,\ldots,r$, whose proper nonsingleton rooted clusters are respectively the prefixes $[j]$ and suffixes $\{j,\ldots,r\}$ of sizes $2,\ldots,r-1$. Join the two roots by an edge and query the paths between equal labels. The distinct signatures are the $r$ singletons, $r-2$ prefixes, $r-2$ suffixes, and the full set; there are $3r-3$ in total, of rank $r$ because the singletons occur. The same construction works for $r=2$ with no proper nonsingleton clusters. Theorem~\ref{th:wide} attains their density ratio by choosing sufficiently wide features. The rank-one case follows directly from the signature bound.
+\end{proof}
+
+\paragraph{A full exponent loss in an algorithmic strategy.}
+With $P=(5g+1)^2$, the independent-block tensor in the example has rank price $(2g+1)P^2=\Theta(g^5)$, whereas the actual workload has asymptotic rank price $r_gP^2=\Theta(g^4\log g)$. In the arithmetic model below, simply evaluating each of the $r_g$ query products separately costs $O_\epsilon(g^{4+\epsilon}\log g)$ for every $\epsilon>0$, by the flat region. The output count itself is $r_gP^2$. Thus the optimal formal arithmetic exponent in $g$ is four rather than five; producing all the independent signature blocks as explicit matrices forces at least exponent five, independently of which multiplication algorithm is used. This is a separation between strategies for a fixed structured workload, not a general lower bound for arbitrary algorithms on all cyclic graphs.
+
+\section{Arithmetic algorithms and exponent consequences}\label{sec:alg}
+We count exact scalar operations, active input reads and explicit output writes; fixed discrete path/topology preprocessing is separate. Arithmetic circuits are formal division-free identities over $F$, with nonuniform constants and circuits allowed. Over $\R$, lower bounds also apply to finite computation trees with comparisons and scalar $C^3$ gates of fixed bounded arity, valid on open domains. Neither bit complexity nor numerical stability is implied. For route preprocessing, paths are given by endpoints and the ordered oriented list of traversed nonforest edges in some fixed spanning forest of $G$. This uniquely determines a path when its prescribed forest segments exist, and simplicity is promised. Reading an explicit edge-by-edge input can instead incur its full length.
+
+Let $J$ denote the total number of traversals of nonforest edges by all query paths. There are $g$ such edges, so $J\le qg$. Let $H=2+N+q+p+d$.
+
+\begin{theorem}[Cycle-parameterized algorithms]\label{th:alg}
+Under R, the workload \eqref{eq:path} and scalar $\Phi$ have arithmetic upper bound
+\begin{equation}\label{eq:upperwork}
+ O_{F,\epsilon}\big(H^\epsilon\bs+(q+J)pd\big)
+\end{equation}
+for any fixed $\epsilon>0$, with $O((N+q+J)\operatorname{polylog} H)$ additional discrete operations on the compressed path representation. For all fields, unconditionally, their formal arithmetic lower bound is
+\begin{equation}\label{eq:lowerwork}
+ \Omega\big(\ds/\delta_F(\Sigma)+qpd\big).
+\end{equation}
+The same lower bound holds over $\R$ on every nonempty open input domain in the bounded-arity smooth model described above (for vector outputs $C^2$ suffices). Under R and S, for every family with $g=H^{o(1)}$, the sharp arithmetic exponent is that of $\bs+qpd$, equivalently $\ds+qpd$, in the sense of arbitrary fixed subpower slack. The upper bound in \eqref{eq:upperwork} need not be optimal for large $g$.
+\end{theorem}
+
+\begin{proof}[Upper bound and discrete preprocessing]
+For each signature compute $B_s$ using a rectangular multiplication circuit. The uniform-in-shape bound $C_{F,\epsilon}H^\epsilon\rho(p,m_s,d)$ follows from R by padding to a fixed rational grid of normalized log dimensions; here uniform refers to the size bound, not an effective construction of upstream rank decompositions. For clarity: round the three coordinates $\log_H A,\log_H B,\log_H C$ upward to a grid of mesh $\tau$. The support function in the local package (Theorem 1.1, an unconditional identity for $\Omega$) is 1-Lipschitz in each coordinate, so the exponent increases by at most $3\tau$. For each of the finitely many grid shapes, choose a fixed integral-dimensional base tensor using powers of two, and a fixed tensor power with rank within a factor $2^{O(\tau)}$ in normalized exponent of its asymptotic rank. Recursive block use of that fixed rank decomposition costs its rank raised to the recursion depth times a logarithmic factor, since its input/output leg dimensions are no larger than its rank. Padding to the next available power increases normalized exponents only by $O(1/\log H)$ with a shape-dependent constant. Choose $\tau$ small relative to $\epsilon$ and absorb the finite constants. This also treats dimensions equal to one. The total block cost is $O_{F,\epsilon}(H^\epsilon\bs)$ and pays for active feature reads by flattening rank.
+
+For each signature choose one representative edge and place $B_s$ there as a matrix label; place zero on all other edges. Every path either contains every edge with a given signature or none, so its label sum equals $M_i$. Root the spanning forest and compute matrix root-prefix sums; use pointers to the parent's value on zero-labeled edges. There are at most $S$ actual matrix additions. Since $Spd\le\bs$ by flattening, this cost is absorbed. The path decomposes into at most one plus its number of nonforest traversals forest segments, separated by those traversals. Each forest segment between $u,v$ has matrix sum $C_u+C_v-2C_z$, with $z$ their lowest common ancestor and $C$ the root-prefix labels. This identity is valid in all characteristics. Add the segment sums and the nonforest labels on the path. There are $O(q+J)$ segment and chord occurrences in total, so aggregation costs $O((q+J)pd)$, also including contraction with $W$ for the scalar.
+
+It remains to compute signatures without building the full $q\times N$ incidence matrix. Place at each original query endpoint one token labeled by the query index. For each nonforest traversal, place a token with that index at both endpoints of the traversed edge. This multiset is exactly the endpoint-token multiset of all forest segments, including zero-length segments, which cancel in parity. A forest edge is on a query precisely when an odd number of its tokens lie in the rooted subtree below that edge: the forest segments for a simple path have disjoint edge sets, and the cut parity for one segment is the usual tree-path rule. Thus forest-edge signatures are subtree parity sets of labels. Nonforest signatures are directly the sets of query indices traversing each chord.
+
+There are $2q+2J$ tokens. Use the predecessor's deterministic canonical persistent binary trie~\cite{tree} to compute subtree parity sets. Specifically, use fixed-depth tries on query labels, interned by pairs of child identifiers and depth in a balanced search dictionary; a toggle changes logarithmically many nodes. Merge child parity sets by reusing the child with largest \emph{total token count} in its subtree, toggling every present label in other children, followed by local tokens. Each present label in a smaller child can be charged to one unmatched token there; any charge doubles the size of the subtree containing that token, and tokens never move downward. Hence there are $O((q+J)\log(q+J+1))$ toggles, plus a linear traversal. Enumeration and interning cost polylogarithmic factors. Maintain the same canonical trie scheme for chord signatures, using the lists of traversals. Equality of trie identifiers is exact by induction, independent of hash collision assumptions. Group edge identifiers and record representatives in a balanced dictionary. Rooted-forest traversal and standard ancestor preprocessing cost $O(N\log H)$ after discarding isolated vertices. Since $J\le qg\le qN$, all the logarithmic costs are polylogarithmic in $H$. This proves the stated bound, with separate costs for reading unused graph data if it is supplied.
+\end{proof}
+
+\begin{proof}[Lower bound]
+A division-free circuit of size $s$ for a bilinear map has tensor rank at most $2s$: keep only bidegrees $(0,0),(1,0),(0,1),(1,1)$ in the two input groups. Each multiplication adds at most two products of an $X$-linear form and a $Y$-linear form to the span of mixed terms. The output mixed terms are linear combinations of those products. For the scalar, reverse differentiation in the $W$ variables computes the vector of all outputs with $O(s)$ gates, plus output bookkeeping. Each of the $qpd$ readout variables affects the polynomial since the corresponding path is nonempty; bounded-arity circuits must access all of them. For vector outputs, explicitly writing $qpd$ coordinates already costs that many operations. Thus the cost is $\Omega(\ar_F(T)+qpd)$ and Theorem~\ref{th:fractional} gives \eqref{eq:lowerwork}.
+
+For real smooth gates, choose an open cell where the execution follows a fixed branch. At each comparison, either some strict-sign open subcell exists or the difference vanishes identically on the current cell; primitive domains are open, so an open subcell can also be retained at each gate. At a point of the final cell, replace each gate by its Taylor jet through degree three in the algebra $\R[t_1,t_2,t_3]/(t_1^2,t_2^2,t_3^2)$. The input jets perturb the $X,Y,W$ groups respectively. Constant-size jet arithmetic per bounded-arity gate extracts the coefficient of $t_1t_2t_3$, exactly the trilinear polynomial by equality on the open cell. This gives an ordinary division-free circuit with constant overhead, after which the preceding reasoning applies. For vector outputs use the analogous two-variable jet through degree two. This argument only needs derivatives at a fixed point and makes no numerical approximation claim.
+\end{proof}
+
+\begin{proof}[Exponent consequence]
+Under R and S, $\ds\le\bs$ by maximizing a sum of prices instead of each price separately. Put the multiplicities into dyadic bins $[2^j,2^{j+1})$, $0\le j\le\lfloor\log_2 N\rfloor$. In a bin with $c_j$ blocks, monotonicity and the 1-Lipschitz property of $\Omega$ give a sum of individual prices at most $2c_j\rho(p,2^j,d)$. Applying the price that maximizes \eqref{eq:S} for $(p,2^j,d)$ to all the blocks in the bin gives $\ds\ge c_j\rho(p,2^j,d)$. Therefore
+\[
+ \ds\le\bs\le2(1+\lfloor\log_2 N\rfloor)\ds.
+\]
+When $g=H^{o(1)}$, Theorem~\ref{th:hered} gives $\delta_F(\Sigma)\le H^{o(1)}$, and $J\le qg= qH^{o(1)}$. Substituting these inequalities into \eqref{eq:upperwork} and \eqref{eq:lowerwork} proves equality of exponents, allowing arbitrary fixed positive slack. In particular a growing, but subpolynomial, number of cycles does not destroy the predecessor's histogram-based instance law.
+\end{proof}
+
+\begin{corollary}[Worst-case phase law with cycles]\label{cor:worst}
+Assume R and S. Fix $N,q,p,d$, a cycle-rank budget $g$, and maximum path length $1\le L\le N$. Set $h=\min\{L,\max(1,\lceil N/q\rceil)\}$. Over graphs with at most $N$ edges and cycle rank at most $g$, the worst-case arithmetic cost of either workload is at least $c q\rho(p,h,d)$ and at most
+\[
+ O_{F,\epsilon}\big((1+g)H^\epsilon q\rho(p,h,d)\big).
+\]
+In particular, for $g=H^{o(1)}$ the exact exponent is the tree case
+\[
+ \beta+\Omega(u,\gamma,v),\qquad\gamma=\min\{\lambda,(\nu-\beta)_+\},
+\]
+when $N,q,L,p,d$ scale as $n^{\nu+o(1)},n^{\beta+o(1)},n^{\lambda+o(1)},n^{u+o(1)},n^{v+o(1)}$, respectively. As usual the displayed expression concerns fixed polynomial scales and positive integer dimensions.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{th:hered} applied to the full family implies $S\le3q+3g$ (including rank one). Also $m_s\le L$ and $\sum_s m_s\le N$. If $h=L$, each block price is at most $\rho(p,h,d)$, giving $\bs\le S\rho(p,h,d)$. Otherwise $h\ge N/q$, and for any $m_s>h$, the price is at most $(m_s/h)\rho(p,h,d)$; for smaller $m_s$ it is at most $\rho(p,h,d)$. This yields $\bs\le(S+N/h)\rho(p,h,d)\le(4q+3g)\rho(p,h,d)$. Apply Theorem~\ref{th:alg}, $J\le qg$, and $pd\le\rho(p,h,d)$.
+
+For the lower bound, if $q\le N$, take $q$ edge-disjoint paths on one line graph, each of length $h'=\min(L,\lfloor N/q\rfloor)$. Then $T=D$ is a direct sum of equal-shaped products, of asymptotic rank $q\rho(p,h',d)$ by S, which is at least $q\rho(p,h,d)/2$ since $h'\ge h/2$ and the price is 1-Lipschitz in logarithmic dimensions. Unused edges can be appended. If $q>N$, then $h=1$, and the output count or readout-variable bound gives $qpd=q\rho(p,1,d)$ on any example of nonempty paths. Both lower examples use cycle rank zero. The exponent substitution follows from homogeneity and continuity of $\Omega$.
+\end{proof}
+
+\section{What changes relative to the predecessor}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.29\linewidth}p{0.28\linewidth}p{0.34\linewidth}@{}}
+\toprule
+Quantity & Tree-path theorem~\cite{tree} & This work\\
+\midrule
+Hereditary signature count & $3r-3$ for $r\ge2$ & $\min(2^r-1,3r+3g-3)$\\
+Asymptotic rank loss & at most $3$ & fractional density; $O(1+g/\log(g+2))$\\
+Worst obstruction & three independent sets can be necessary & $\Theta(g/\log g)$ loss even in planar subcubic graphs (R for actual rank)\\
+Instance exponent law & tree workloads & graphs of subpolynomial cycle rank (R, S)\\
+Wide features & no separate incidence-rank formula & exact $r_*pd$ vs. $Spd$ (R sufficient)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The new claims are the multiplicative density principle, fractional rank comparison, hereditary cycle-rank bound, explicit sharp-order graph witnesses, flat-region obstruction interpretation, and cyclic workload algorithm/corollaries. The predecessor's grouping, prefix aggregation, jet transfer and rectangular padding are reused and explained with the necessary changes. The matroid partition theorem, elementary graph suppression, and flattening rank are classical. We do not claim a new proof of the upstream exponent or an exact leading constant for the cycle law.
+
+\section{Further research questions}
+\begin{enumerate}[leftmargin=*]
+\item Determine the exact asymptotic leading constant for $\Delta_F(g)$ and $\Lambda_F(g)$. The diamond chain gives two and the hereditary estimate gives three in units of $g/\log_2 g$. Are there more efficient path-routing graphs that approach three?
+\item Characterize the loss for consistent systems of unique shortest paths; common-terminal paths in our lower construction are distinct prescribed routes, not unique geodesics. Does a stronger hereditary incidence bound hold in that setting?
+\item Find sharp instance arithmetic exponents for polynomially growing cycle rank, including the cost of the fixed linear mixing itself. The rank comparison is sharp in order as a universal bound, but the block algorithm can be suboptimal by a polynomial factor.
+\item Replace the rectangle input by the weakest known flat-regime hypothesis over each field. The proofs of Theorems~\ref{th:fractional} and \ref{th:hered} do not need any such input, and Theorem~\ref{th:wide} needs only one equality of asymptotic ranks.
+\item Investigate density-type loss for other tensor networks whose output blocks are mixed by fixed linear maps, and for restrictions simultaneously coupling more than one tensor leg.
+\end{enumerate}
+
+\paragraph{Verification and scope.}
+The accompanying standard-library Python verifier checks finite instances of the graph count, basis-row injection, product-density identity, diamond construction, output mixing, forest token parity and aggregate recovery. It uses exact rational/finite-field arithmetic and naive products. These checks are regression tests, not a substitute for the proofs and not a verification or implementation of R or S. This manuscript is not independently peer-reviewed or Lean-formalized. The repository indices and selected packages were inspected through GitHub, including the web catalog; the literature and catalog overlap screen is selective, not a certification of global novelty.
+
+\begin{thebibliography}{9}
+\bibitem{tree} ProveIt theorem collection, \emph{Exact Complexity of Batched Tree-Path Matrix Statistics}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/tree_path_complexity}{Package and source}.
+\bibitem{sum} ProveIt theorem collection, \emph{The Exact Asymptotic Sum Formula for Matrix Multiplication}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{Package}, especially Theorems 1.1, 1.2 and Proposition A.1.
+\bibitem{openai379} OpenAI math repository, family 379, \emph{Euclidean tensor geometry and its applications to complexity and combinatorics}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Catalog scope and theorem links}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean#L121-L131}{pinned rectangular comparator}.
+\bibitem{imported} ProveIt theorem collection, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/IMPORTED_INPUT.md}{Imported Input R}, with scope-note and formalization links.
+\bibitem{edmonds} J. Edmonds, Minimum partition of a matroid into independent subsets, \emph{J. Res. Nat. Bur. Standards B} 69B (1965), 67--72. \href{https://doi.org/10.6028/jres.069b.004}{doi:10.6028/jres.069b.004}.
+\end{thebibliography}
+\end{document}

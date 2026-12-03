@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,hyperref,xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!55!black,citecolor=blue!50!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\MM}{\operatorname{MM}}
+\newcommand{\pos}[1]{[#1]_+}
+\title{\textbf{From low-rank matrix-product verification\\to exact error correction}\\[5pt]\large Online convolution decoding of optimal folded syndromes}
+\author{Research note based on the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The ProveIt catalog gives a deterministic verifier for $AB=C$ when the unknown error $E=AB-C$ has rank at most $r=n^{\rho}$, with conditional arithmetic exponent $2+\rho^2/4$. We strengthen the task from verification to reconstruction of the entire error and hence correction of the proposed product. A classical folded rank-metric syndrome with $2r$ folds determines $E$. We give an explicit decoder using $\softO(n^2+nr^2)$ field operations to recover a rank factorization: the key is to separate the unknown row and column boundaries of rank-reducing pivots from their interior contributions and accumulate the latter by dyadic online convolution. In particular, assuming the catalogued rectangular matrix-multiplication law, the exact correction exponent is at most
+\[
+\min\{9/4,\ \max(2+\rho^2/4,1+2\rho)\}.
+\]
+Thus the verifier's upper exponent is preserved through $\rho=4-2\sqrt3$, and correcting arbitrary dense, adversarial errors is faster than unrestricted square multiplication for every fixed $\rho<5/8$. No randomized choice, genericity condition on the error, or supplied factorization is required. The decoder is independent of the new matrix-multiplication claims; numerical correction exponents are conditional on them. We do not claim a matching lower bound for the promised correction problem or priority over all rank-metric decoding literature.
+\end{abstract}
+
+\section{Source result and precise extension}
+The local package \emph{Deterministic matrix-product verification with low-rank errors} \cite{local} constructs a folded linear syndrome $S_r(E)$ whose vanishing detects every rank-at-most-$r$ nonzero residual. The source also proves an exact complexity law for evaluating that syndrome on arbitrary inputs (not a general lower bound for Boolean decision). We retain its model of arithmetic over $\F=\R$ or $\C$, including exact zero tests and field divisions by nonzero quantities. Complex FFTs are legitimate fixed-constant arithmetic circuits over $\C$ and can be simulated over $\R$ with constant overhead. Input/output accesses and elementary index operations are included. We do not count bits, and the results do not assert numerical stability.
+
+Let $A\in\F^{n\times p}$, $B\in\F^{p\times n}$ and $C\in\F^{n\times n}$. We are given $1\le r\le n$ and promised $\rank(AB-C)\le r$. No support, factorization, error magnitude bound, or additional information is given. Our algorithm returns $AB-C$ and may also return $AB$ by adding $C$. The same machinery gives a rank factorization of the error. The notation $\softO$ suppresses powers of $\log(2n)$; asymptotic exponents refer to fixed power parameters and arbitrary positive exponent slack.
+
+\begin{theorem}[Backend-independent correction]\label{thm:general}
+For $n,p,r$ as above, deterministic exact rank factorization of $AB-C$ is possible with arithmetic cost
+\begin{equation}\label{eq:general}
+\softO(n^2+np+nr^2)+O\left(\left\lceil\frac{n}{r}\right\rceil\MM(r,p,r)\right),
+\end{equation}
+where $\MM(a,b,c)$ is any exact multiplication cost for $(a\times b)(b\times c)$, including input/output. The rank factorization has exactly $\rank(AB-C)$ terms. Recovering the full matrix adds at most $O(\MM(n,r,n)+n^2)$ operations, by zero padding the factorization.
+\end{theorem}
+The theorem is a reduction to ordinary matrix multiplication and uses no conjectural exponent formula. In particular its decoding portion improves the $O(rn^2+r^3n)$ complexity of the classical Forbes--Shpilka low-rank recovery construction \cite{fs} to $\softO(n^2+nr^2)$ for the factor output; the full output also has the stated multiplication term. Both the rank-metric code and the broad diagonal sparse-recovery strategy have precedents in \cite{roth,fs,rothdecode}. The contribution here is the scheduled update bound, together with its application to correction of an implicitly specified matrix product. This comparison is to the stated Forbes--Shpilka bound, not an exhaustive best-known complexity survey.
+
+\paragraph{Conditional input R.} The local source \cite[Section 2, Input R]{local} assumes the following exact rectangular exponent, with related matrix-multiplication and tensor-geometry results catalogued in web families 107 and 379 \cite{web107,web379}. For sorted nonnegative $x\ge y\ge z$, let
+\begin{equation}\label{eq:omega}
+\Omega(x,y,z)=x+y+\frac{\pos{(x+y)z-xy}^2}{4xyz},
+\end{equation}
+where the correction is defined to be zero on coordinate planes. Extend it symmetrically. For every fixed triple, assume division-free exact algorithms with cost $O_\varepsilon(n^{\Omega(x,y,z)+\varepsilon})$ for power-sized matrix products, over the chosen field. We need only the upper-bound part of this input, as explicitly stated in the local paper; we are not deriving the full rectangular formula from the square exponent alone. For the comparison with unrestricted square multiplication, the web catalog's family 379.6 states $\omega_\F=9/4$ \cite{web379square}. All such imported claims are taken as hypotheses, as requested; they have not been independently certified here.
+
+\begin{theorem}[Conditional exponent]\label{thm:exp}
+For $p=\lceil n^\kappa\rceil$, $r=\lceil n^\rho\rceil$, $\kappa\ge0$, $0\le\rho\le1$, under Input R the exponent of the promised exact correction problem is at most
+\begin{equation}\label{eq:exp}
+\min\left\{\Omega(1,\kappa,1),\ \max\{e(\kappa,\rho),1+2\rho\}\right\},
+\quad e(\kappa,\rho)=\max\{2,1-\rho+\Omega(\rho,\kappa,\rho)\}.
+\end{equation}
+The first alternative simply computes $AB$ and subtracts $C$. In the square case this becomes
+\begin{equation}\label{eq:square}
+\boxed{\ c(\rho)\le\min\{9/4,\ \max\{2+\rho^2/4,1+2\rho\}\}.\ }
+\end{equation}
+In particular, the verification upper exponent from \cite{local} is also an upper exponent for full correction whenever $0\le\rho\le 4-2\sqrt3$; the new upper exponent is strictly below $9/4$ for $0\le\rho<5/8$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lccc@{}}\toprule
+$\rho$ & Original verifier upper & Full correction upper & Saving vs. $9/4$\\\midrule
+$0$ & $2$ & $2$ & $1/4$\\
+$1/4$ & $129/64$ & $129/64$ & $15/64$\\
+$1/2$ & $33/16$ & $33/16$ & $3/16$\\
+$4-2\sqrt3$ & $9-4\sqrt3$ & $9-4\sqrt3$ & $4\sqrt3-27/4$\\
+$3/5$ & $209/100$ & $11/5$ & $1/20$\\
+$5/8$ & $537/256$ & $9/4$ & $0$\\
+$1$ & $9/4$ & $9/4$ & $0$\\\bottomrule
+\end{tabular}
+\caption{Conditional arithmetic upper exponents. At $r=\sqrt n$, reconstructing every error entry has the same exponent $2.0625$ as the source verifier. Values are theoretical, not measured running times.}
+\label{tab:values}
+\end{table}
+
+\section{Folded moments and their optimal dimension}
+All indices run from zero. Write $z_j=2^j$ and let
+\[
+ P_E(X,Y)=\sum_{0\le i,j<n}E_{ij}X^iY^j,\qquad
+ s_{d,k}=[X^d]P_E(X,2^kX)=\sum_{i+j=d} E_{ij}z_j^k .
+\]
+We use $q=2r$ folds, $0\le k<q$, and $0\le d\le 2n-2$. The use of twice the detection radius is necessary for uniqueness: if two matrices each have rank at most $r$, their difference has rank at most $2r$.
+
+\begin{lemma}[Optimal linear measurement count over $\C$]\label{lem:dim}
+Set $h=\min(2r,n)$, and let $\ell_d$ be the length of anti-diagonal $d$. It suffices to retain only the moments $k<\min(h,\ell_d)$, in total $h(2n-h)$ complex-linear measurements. No complex-linear map with fewer coordinates is injective on matrices of rank at most $r$.
+\end{lemma}
+\begin{proof}
+If $\ell_d<h$, the retained square Vandermonde system on the $\ell_d$ distinct nodes determines the whole diagonal and hence the remaining moments. If $h=n$, every diagonal is determined. Otherwise, vanishing of the retained moments is equivalent to vanishing of all $h=2r$ folds. For any nonzero matrix $M$ in their kernel, consider the earliest nonzero anti-diagonal. If it has $L$ nonzero entries, their rows in increasing order and columns in decreasing order form a triangular submatrix with nonzero diagonal: entries strictly above the diagonal have smaller total degree and vanish. Thus $\rank M\ge L$. If $L\le h$, the first $L$ moments are an invertible Vandermonde system, impossible. This proves injectivity on rank-$r$ matrices. Summing the diagonal lengths truncated at $h$ gives $h(2n-h)$.
+
+Conversely, every matrix of rank at most $h$ is a difference of two rank-at-most-$r$ matrices, by splitting any rank-one decomposition into two groups. A complex-linear map injective on rank-at-most-$r$ matrices must therefore have kernel meeting the determinantal variety $V_h$ only at zero. This irreducible affine cone has dimension $h(2n-h)$: a rank-$h$ matrix with invertible $h$-square leading block is specified by that block and two off-diagonal rectangles, with the last block forced by the Schur complement; the rank-$h$ locus is dense. Intersecting with fewer homogeneous linear equations leaves a positive-dimensional cone by the affine dimension theorem. This contradicts injectivity. The dimension lower bound is over the complex numbers only.
+\end{proof}
+For the decoder we can use the full $q$ moments for simplicity. Converting the compact syndrome to the full one requires $O(nr^2)$ arithmetic: for a short diagonal solve its Vandermonde system in $O(\ell_d^2)$ and evaluate all $q$ moments in $O(q\ell_d)$. If $q>n$, all diagonals are short and the same estimate holds. This conversion can also be omitted by computing the full list directly. The measurement geometry is classical \cite{roth,fs}; the bound in the next sections concerns computation.
+
+\section{An error-and-erasure primitive}\label{sec:primitive}
+\begin{lemma}[Moment decoding]\label{lem:decode}
+Let $J\subseteq\{0,\dots,n-1\}$, $T\subseteq J$ known, $e=|T|$, and suppose a vector $w$ on $J$ has at most $b$ nonzero entries outside $T$. Its $q$ moments $m_k=\sum_{j\in J}w_j z_j^k$ for $0\le k<q$, with $e+2b\le q$, determine $w$. It can be recovered as a list on $T$ and the nonzero support outside $T$ in $\softO(n+q^2)$ operations over $\R$ or $\C$.
+\end{lemma}
+\begin{proof}
+Form the erasure polynomial $G(Z)=\prod_{j\in T}(Z-z_j)=\sum_{i=0}^e g_iZ^i$ and $m'=q-e$ transformed moments
+\[
+ a_k=\sum_{i=0}^e g_i m_{k+i}=\sum_{j\notin T}w_jG(z_j)z_j^k,
+ \qquad 0\le k<m'.
+\]
+These cost $O(q^2)$. The remaining vector is supported at $s\le b$ nodes with nonzero amplitudes $v_j=w_jG(z_j)$. Let $D(X)=\prod_{v_j\ne0}(1-z_jX)$, and let $N(X)=\sum_{v_j\ne0}v_jD(X)/(1-z_jX)$. Then $\deg D=s$, $\deg N<s$, $D(0)=1$, $\gcd(N,D)=1$ (evaluate at the distinct $1/z_j$), and
+\[
+ D(X)\sum_{k=0}^{m'-1}a_kX^k\equiv N(X)\pmod{X^{m'}}.
+\]
+If the series is zero, the vector is zero by the first $s$ Vandermonde equations. Otherwise $D$ can be found in $O(q^2)$ by Pad\'e reconstruction. For clarity, apply the extended Euclidean algorithm to $X^{m'}$ and the truncated series $A(X)$, tracking the coefficient $T_0(X)$ of $A(X)$. Stop at the first remainder $R_0$ of degree $<\lceil m'/2\rceil$. The preceding remainder has degree at least $\lceil m'/2\rceil$, so the usual Euclidean recurrence gives $\deg T_0\le\lfloor m'/2\rfloor$ (if $A$ already qualifies, $T_0=1$). Since $R_0\equiv T_0 A\pmod{X^{m'}}$, the polynomial $R_0D-T_0N$ is divisible by $X^{m'}$ and has degree $<m'$, using $s\le m'/2$. It is zero. Reduce $R_0/T_0$ by its gcd and normalize the denominator at zero to obtain $D$. All Euclidean steps with schoolbook polynomial arithmetic cost $O((m')^2)$: quotient degrees sum to at most $m'$, the number of steps is at most $m'+1$, and multiplying a tracked degree-$O(m')$ polynomial by a quotient of degree $d$ costs $O(m'(d+1))$. The same complexity holds for the gcd and normalization. The cases $m'=0$ and $s=0$ have no unknown support.
+
+The roots of the reversed polynomial $Z^sD(1/Z)$ among the $z_j$ identify exactly the support outside $T$. Multipoint evaluation by a product tree and remainder tree costs $\softO(n+q)$ using FFT multiplication; hence no arbitrary polynomial root-finding operation is required. Set $K=T\cup\{j\notin T:v_j\ne0\}$. Its size $t$ satisfies $t\le q$. To recover the amplitudes, define $L_j(Z)=\prod_{i\in K\setminus\{j\}}(Z-z_i)/(z_j-z_i)$. Then $w_j=\sum_{k<t}[Z^k]L_j(Z)m_k$. Construct the total product once, divide by each linear factor, and normalize; the total cost is $O(t^2)$. This proves the algorithm and uniqueness. The supplied small-case implementation uses Berlekamp--Massey, the equivalent quadratic recurrence-finding algorithm, in place of Pad\'e reconstruction.
+\end{proof}
+
+\section{Causal elimination: only boundaries remain unknown}\label{sec:elim}
+The decoder receives moments, not matrix entries. We first describe a conceptual elimination on the unknown matrix, then show how to simulate it. Start with $R_0=E$. At a nonzero pivot $(a_t,b_t)$ in the earliest nonzero anti-diagonal of $R_{t-1}$, let
+\[
+ p_t=(R_{t-1})_{a_t b_t},\quad
+ u_t(i)=(R_{t-1})_{i b_t},\quad
+ v_t(j)=(R_{t-1})_{a_t j}/p_t,
+ \quad R_t=R_{t-1}-u_tv_t^T.
+\]
+Hence $u_t(a_t)=p_t$, $v_t(b_t)=1$. The residual has zero row $a_t$ and zero column $b_t$, and $\rank R_t=\rank R_{t-1}-1$, by permuting the pivot to the leading entry and taking its Schur complement. Previously zero pivot rows and columns remain zero. Because the pivot was earliest, $u_t(i)=0$ for $i<a_t$ and $v_t(j)=0$ for $j<b_t$. Write $d_t=a_t+b_t$. The rank-one subtraction changes no entries of total degree below $d_t$ and changes just the pivot entry on degree $d_t$. Thus all nonzero entries on the current earliest diagonal can be chosen as pivots in any fixed order; they have distinct rows and columns.
+
+We process $d=0,1,\dots,2n-2$. Before processing $d$, suppose $k$ pivots have been chosen, all with $d_t<d$. Conceptually $R_k$ vanishes on all earlier diagonals. The inductive information in the actual decoder consists of the pivot positions and values, together with all factor entries
+\begin{equation}\label{eq:known}
+ u_t(i)\quad (i+b_t<d),\qquad v_t(j)\quad(a_t+j<d),\qquad t\le k.
+\end{equation}
+The entries with indices less than the pivot index are known zeros. We use only these and the input moments. At diagonal $d$ form the conceptual interior contribution
+\begin{equation}\label{eq:interior}
+ I_{d,l}=\sum_{t\le k}\ \sum_{\substack{i+j=d\\ i>a_t,\ j>b_t}} u_t(i)v_t(j)z_j^l,\qquad 0\le l<q.
+\end{equation}
+All products here involve known entries: $i+b_t<d$ and $a_t+j<d$. The next section computes their aggregated moments without inspecting all products separately.
+
+\begin{lemma}[Boundary sparsity with erasures]\label{lem:boundary}
+After subtracting $I_{d,l}$ from $s_{d,l}$, the resulting moments are those of a vector on the current anti-diagonal with known erasure set
+\[
+ T_d=\{j: 0\le j,d-j<n,\ d-j\in\{a_1,\dots,a_k\}\text{ or }j\in\{b_1,\dots,b_k\}\}.
+\]
+It has at most $r-k$ nonzero entries outside $T_d$, and $|T_d|\le2k$. On a position in $T_d$, the only possible contribution to the remaining vector is the boundary value of the earliest pivot whose row or column contains that position.
+\end{lemma}
+\begin{proof}
+At $(i,j)$ with $i+j=d$, use $E=\sum_{t\le k}u_tv_t^T+R_k$. A summand is zero if $i<a_t$ or $j<b_t$; it is already subtracted if both inequalities are strict in the other direction. Its only remaining possible terms are on pivot row $a_t$ or column $b_t$. If the position is on a prior pivot row or column, all later factor terms at that position vanish, because these rows and columns were eliminated. Also $R_k$ vanishes at every position of $T_d$. Hence only the first pivot touching the position can contribute an unknown boundary value. Off $T_d$ all factor contributions were subtracted, so the vector equals $R_k$ there. Its nonzero entries on diagonal $d$ form a triangular submatrix as in Lemma~\ref{lem:dim}, since all previous residual diagonals vanish. Their number is at most $\rank R_k=\rank E-k\le r-k$. Each prior pivot row and column intersects the current diagonal in at most one position, giving $|T_d|\le2k$.
+\end{proof}
+
+Because $|T_d|+2(r-k)\le 2r=q$, Lemma~\ref{lem:decode} recovers this vector, say $w$. On the pivot column $(i,b_t)$ with $i=d-b_t>a_t$, if $t$ is the earliest pivot touching it, set $u_t(i)=w_{b_t}$; otherwise $u_t(i)=0$ because an earlier pivot row was eliminated. On the pivot row $(a_t,j)$ with $j=d-a_t>b_t$, set $v_t(j)=w_j/p_t$ if $t$ is earliest, and zero otherwise. Ignore out-of-range indices (equivalently pad by zeros). These assignments recover exactly the previously missing entries of \eqref{eq:known} at degree $d$. Every nonzero $w_j$ off $T_d$ is a nonzero residual entry on diagonal $d$; choose these as new pivots and initialize their pivot factors. Choosing one does not change the other diagonal entries, as observed above. After those subtractions the residual is zero through diagonal $d$. All pivot information therefore agrees with the conceptual elimination, and induction starts with no pivots and no known entries. At the end the residual is identically zero and the returned factors are a decomposition of $E$ with exactly $\rank E$ terms.
+
+This procedure handles zero residuals, rank below the promised bound, coincident pivot degrees, pivot-row/pivot-column intersections, and arbitrary cancellations. There is no assumption that a prescribed minor is invertible. It uses divisions only by verified nonzero pivots and by the nonzero quantities in moment decoding.
+
+\section{Fast online convolution of the interiors}\label{sec:online}
+Naively computing \eqref{eq:interior} for each $d$ would destroy the desired saving. We need an online convolution with both coefficient sequences arriving in increasing degree. The positive offsets in \eqref{eq:interior} give precisely the causality required by the next lemma.
+
+\begin{lemma}[Strictly delayed online convolution]\label{lem:online}
+Suppose $f_s,g_s$ ($1\le s\le N$) are revealed together at step $s$. At the beginning of step $t$, before revealing $f_t,g_t$, one can have the value $c_t=\sum_{i,j\ge1,\ i+j=t} f_i g_j$ available, for every $1\le t\le N$. The total cost is $O(N\log^2(2N))$ over $\R$ or $\C$, using polynomial multiplication in $O(L\log(2L))$ for length-$L$ blocks. Contributions can be added directly to a shared future-output accumulator.
+\end{lemma}
+\begin{proof}
+For each dyadic $L=2^a$, partition the positive integers into the first bucket $[L,2L-1]$ and later length-$L$ blocks $[mL,(m+1)L-1]$ ($m\ge2$). For this $L$, convolve the two sequences restricted to the first bucket with one another; also convolve the first bucket of $f$ with each later block of $g$, and the later block of $f$ with the first bucket of $g$. Each ordered pair of positive indices $(i,j)$ belongs to exactly one such rectangle: choose the unique $L$ with $L\le\min(i,j)<2L$. A rectangle for block $m$ can be processed at the end of step $(m+1)L-1$, when both input blocks are known. Its earliest output degree is $(m+1)L$, strictly later. This also holds for the first-bucket square with $m=1$. Add each polynomial product into the accumulator at the corresponding degree offset. Rectangles not completed by $N$ cannot affect any output through $N$. The total work for a fixed $L$ is $O((N/L)L\log(2L))$; summing over dyadic lengths gives the bound. Truncation of the accumulator to degree $N$ is harmless. The same schedule works when a stream is born at a later global time and its local time starts at one.
+\end{proof}
+
+For pivot $t$ at degree $d_t$, create for each moment index $l<q$ two streams with local time $s\ge1$:
+\[
+ f_s=u_t(a_t+s),\qquad g_s=v_t(b_t+s)z_{b_t+s}^{l}.
+\]
+An out-of-range entry is zero, so no node outside the original index range is needed. Both streams' coefficients at offset $s$ are revealed at degree $d=d_t+s$ by the preceding section. Their strictly delayed convolution at index $d-d_t$ is exactly the pivot's contribution to $I_{d,l}$. By Lemma~\ref{lem:online}, before every decoding step the aggregate of all contributions of existing pivots has already been added to the appropriate moment accumulator. No circular dependence occurs: at degree $d$ the input coefficients revealed at that same degree could contribute only at degree at least $d+1$. The initial pivot entries at offset zero are deliberately excluded from the convolution and are precisely the boundary terms handled as erasures.
+
+There are at most $r$ pivot streams, each with $q=2r$ moment indices and horizon at most $2n-2$. Thus the entire accumulation costs $\softO(nr^2)$. Precompute $z_j^l$ for the $nq$ pairs in $O(nq)$ operations. Setting up erasure lists, finding earliest owners using arrays indexed by row and column, updating boundary values, and appending pivots cost $O(n^2+nr)$ in total; padding and zero tests have the same bound. Moment decoding costs $\softO(n+q^2)$ per diagonal by Lemma~\ref{lem:decode}. We have proved the central decoder statement:
+\begin{theorem}[Faster folded rank-metric decoding]\label{thm:decoder}
+Given the first $2r$ folded polynomials of an arbitrary rank-at-most-$r$ matrix over $\R$ or $\C$, a deterministic decoder returns a minimal rank-one decomposition in $\softO(n^2+nr^2)$ arithmetic operations. The same holds for the compact optimal-dimensional syndrome of Lemma~\ref{lem:dim}. A dense error matrix is obtained with additional cost $O(\MM(n,r,n))$.
+\end{theorem}
+For example, at $r=\sqrt n$ the factor decoder takes $n^{2+o(1)}$ operations rather than the $n^{5/2}$ upper bound of the older generic recovery estimate. The method also applies directly to rank-metric syndromes of explicitly given received words, not only to matrix products. No approximate recovery, randomized pivot choice, or root oracle is invoked.
+
+\section{Obtaining the moments without forming the error}\label{sec:band}
+We recall the source's banded-product technique \cite{local} and apply it with twice as many folds. Set $M=2n-1$, $L=M+q-1$, $x_i=2^i$ for $0\le i<L$, and $V_{ij}=x_i^j$ for $0\le j<n$. Compute $U=VA$, $W=BV^T$ and $Z=VCV^T$ by structured multipoint polynomial evaluations of rows and columns, not dense matrix products. The cost is $\softO(np+n^2)$, since $L=O(n)$. For each $0\le i<M$, $0\le l<q$,
+\[
+ (UW-Z)_{i,i+l}=P_E(x_i,2^l x_i).
+\]
+The relevant entries of $UW$ form an upper band of width $q$. Partition indices into blocks of length $q$ (padding the last one). Any required output lies in a diagonal or immediately superdiagonal block, so $O(n/q+1)$ products of shape $(q\times p)(p\times q)$ suffice. Since $q=2r$, each such product splits into four products of shape $(r\times p)(p\times r)$ at constant-factor cost. Subtract the matching entries of $Z$. For each $l$, interpolate a polynomial of degree $\le 2n-2$ from its $M$ distinct evaluations, in $\softO(n)$ operations via fast interpolation. This supplies all $s_{d,l}$ in cost
+\[
+ \softO(n^2+np+nr)+O(\lceil n/r\rceil\MM(r,p,r)).
+\]
+The decoder in Theorem~\ref{thm:decoder} completes the proof of Theorem~\ref{thm:general}. The operations for $V$ and interpolation require only nonzero fixed denominators. Fast multipoint evaluation uses a balanced product tree of monic linear factors and fast remainders; fast interpolation uses the derivative of the root polynomial and the reverse product tree. All are exact over the given fields.
+
+\section{Exponent calculation and boundaries}\label{sec:exp}
+Assume Input R. The banded products have exponent $1-\rho+\Omega(\rho,\kappa,\rho)$, which also dominates $1+\kappa$ by the flattening-size term of \eqref{eq:omega}. The factor decoder has exponent $\max(2,1+2\rho)$. The dense error output uses $\Omega(1,\rho,1)$, which is no larger than $\max(2,1+2\rho)$. Indeed, for $0\le\rho\le1/2$ it is $2$, and for $1/2\le\rho\le1$ it is
+\[
+ 2+\frac{(2\rho-1)^2}{4\rho}=1+\rho+\frac1{4\rho}\le1+2\rho.
+\]
+This proves \eqref{eq:exp} after also considering direct multiplication. For reference, algebraic simplification of \eqref{eq:omega} gives
+\[
+ e(\kappa,\rho)=\begin{cases}
+ 2,&\kappa=0\text{ or }\rho\ge2\kappa,\\
+ \max\{2,1+\kappa+\rho^2/(4\kappa)\},&\kappa>0,\ \rho<2\kappa.
+ \end{cases}
+\]
+The first branch uses $\rho\le1$. These expressions include $\rho=0$ by continuity or by direct dot products. For $\kappa=1$ we have $e(1,\rho)=2+\rho^2/4$, giving \eqref{eq:square}. Solve $1+2\rho\le2+\rho^2/4$ on $[0,1]$ to get $\rho\le4-2\sqrt3$. Both terms of the maximum are strictly below $9/4$ precisely when $\rho<5/8$. At $\rho=1$, direct multiplication costs $n^{9/4+\varepsilon}$ and the promise is vacuous. No lower bound for correction at intermediate ranks is claimed. In particular, the lower bound for computing the unrestricted polynomial syndrome in \cite{local} does not automatically apply on the rank-constrained correction domain. The displayed exponents are upper bounds, not an exact phase diagram for all possible correction algorithms.
+
+\paragraph{Quadratic region for rectangular correction.} For $\rho\le1/2$, the second term of \eqref{eq:exp} equals the verifier exponent $e(\kappa,\rho)$; whenever $e=2$ the correction upper exponent is quadratic. For example, for $\kappa\le1/2$ and $\rho\le1/2$, correction is quadratic (direct multiplication is also quadratic in this range). If $1/2<\kappa<1$, then $\rho\le\min(1/2,2\sqrt{\kappa(1-\kappa)})$ suffices. These are sufficient regions, not necessary ones.
+
+\section{Reproducibility, limitations, and further questions}
+The accompanying \texttt{check.py} implements the complete factor decoder and causal dyadic schedule over the prime field of order $10^9+7$, where all required powers of $2$ are distinct at the tested sizes. It uses elementary polynomial multiplication and node evaluation, not a fast backend; the asymptotic proof uses FFT and product-tree algorithms over the reals or complexes instead. The checker independently constructs the moments from a known test matrix and passes only the moments and dimensions to the decoder. It checks the dense reconstructed matrix and the number of pivots against independent Gaussian elimination. It includes exhaustive binary factor pairs for $(n,r)=(3,1),(2,2)$, randomized signed sparse factor pairs of varying actual rank, and same-degree pivot examples. The recorded run in \texttt{check-results.json} covers 851 cases, including rank zero. The checker is not a formal proof, does not benchmark the fast matrix multiplication assumed by Input R, and is not a Lean certification.
+
+The source package is identified by its exact Git blob hash, and the web catalog is identified by paths and source snapshot. We inspected the top-level theorem index and the web catalog's computer-science entries, including the local verifier and matrix-multiplication sources. We did not independently verify every package in the collection or settle literature priority. All asymptotic costs are arithmetic and can involve very large intermediate field values; the algorithm is not asserted to be practical or stable in finite precision.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Can the $nr^2$ stream accumulation be batched across pivots and moments with rectangular products, extending the correction range to every fixed $\rho<1$? The pivot birth times and online dependencies must be respected.
+\item Can the known erasure structure permit a faster decoder that returns only factors in $\softO(nr)$ time, avoiding the full-node scan at each diagonal?
+\item Can one derive a lower bound for correction on the determinantal promise variety, rather than for syndrome computation on unconstrained inputs? Such a bound would need to use the actual promise.
+\item What are the best finite-field, bit-complexity, and numerical-stability versions? The current geometric nodes and exact zero tests make this a separate question.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{local} ProveIt research package, \emph{Deterministic matrix-product verification with low-rank errors}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/rank_error_verification/paper.tex}{Source paper}, blob \texttt{49837da050354c1092b36f65581847bc89f25d3e}. In particular Sections 1--4, Input R and the banded-product construction.
+\bibitem{web107} ProveIt web catalog, OpenAI family 107, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent}{Matrix multiplication with exponent at most 9/4}. Source snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{web379} ProveIt web catalog, OpenAI family 379, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{Euclidean tensor geometry and its applications to complexity and combinatorics}, same source snapshot.
+\bibitem{web379square} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 Nov. 2026; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{catalog entry 379.6}, theorem \texttt{thm:square}.
+\bibitem{fs} M. A. Forbes and A. Shpilka, \emph{On Identity Testing of Tensors, Low-Rank Recovery and Compressed Sensing}, STOC 2012, \href{https://www.cs.tau.ac.il/~shpilka/publications/ForbesShpilka11.pdf}{author preprint}, especially abstract and Section 6.
+\bibitem{roth} R. M. Roth, \emph{Maximum-rank array codes and their application to crisscross error correction}, IEEE Trans. Inform. Theory 37 (1991), 328--336.
+\bibitem{rothdecode} R. M. Roth, \emph{On Decoding Rank-Metric Codes over Large Fields}, \href{https://ronny.cswp.cs.technion.ac.il/wp-content/uploads/sites/54/2017/11/infmrd.pdf}{author manuscript}.
+\end{thebibliography}
+\end{document}

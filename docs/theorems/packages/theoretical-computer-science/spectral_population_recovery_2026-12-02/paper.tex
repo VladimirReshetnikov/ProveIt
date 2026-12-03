@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.03in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\U}{\mathsf U}
+\newcommand{\M}{\mathcal M}
+\newcommand{\D}{\mathcal D}
+\title{The spectral-trace law for noisy population recovery\\[4pt]\large Closing an exponential minimax gap for product binary experiments}
+\author{Research extension of the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A recent ProveIt paper derives a parity-testing law and minimax bounds for estimating a distribution on $k$ binary seed choices from independent noisy groups. For a seed discrimination $J\in(0,1]$, its learning bounds have exponential bases $J^{-1}$ and $1+2J^{-1}$. We replace this interval by the exact base $1+J^{-1}$ for symmetric channels at accuracies $0<\eps\le 1/(100\sqrt k)$, with at most a $\sqrt k$ factor between the bounds. We obtain a heterogeneous version governed by the inverse spectral trace $\prod_i(1+J_i^{-1})-1$, accurate within a factor $O(k)$, and prove the same law near the uniform population for arbitrary asymmetric channels. Our lower bound is a Gaussian packing in a weighted Walsh eigenspace; the upper bound exploits an exact conditional second-moment identity. At fixed small accuracy a separate Boolean packing yields the improved lower base $\max\{J^{-1},4/(1+J)\}$, with a coordinatewise heterogeneous extension. We give deletion-channel examples, a hard-seed symmetrization using the catalogued trace lower bound (OpenAI 122.3), and a sharp strong-noise regime. All product-channel results are unconditional. Only the existence of quantitatively hard growing deletion seeds uses the imported theorem.
+\end{abstract}
+
+\section{Problem and principal theorems}
+\paragraph{Experiment.} Fix $k\ge1$. An unknown law $\pi$ on $\{0,1\}^k$ generates an independent latent vector $X$ for each observation (one individual). Conditional on $X=x$, the observed coordinates $Y_i$ are independent with probability mass function $P_{i,x_i}$ on a known finite alphabet $\mathcal Y_i$. All channel laws are known. The alphabet may encode a whole group of $b$ traces of a seed word; alphabets, group sizes and channels may depend on $k$. No efficiency restriction is imposed on the learner. Write $R_\pi$ for the output law of one individual and $\U$ for the uniform latent law. For each coordinate let
+\begin{equation}\label{eq:def}
+ M_i=\frac{P_{i,0}+P_{i,1}}2,\quad h_i=\frac{P_{i,0}-P_{i,1}}{P_{i,0}+P_{i,1}},\quad
+ J_i=\E_{M_i}h_i^2,\quad T_i=\E_{M_i}h_i^3.
+\end{equation}
+Set $h_i=0$ off the support of $M_i$. We assume $J_i>0$; if $J_i=0$, coordinate $i$ is unidentifiable even with unlimited observations. Always $J_i\le1$, $|T_i|\le J_i$, and $\E_{M_i}h_i=0$. A sufficient condition for $T_i=0$ is that swapping the two seed laws can be achieved by an output permutation. Only the moment condition, not this stronger symmetry, is needed.
+
+Let $m(\mathcal C,\eps)$ be the minimum fixed number of independent individuals needed to estimate every $\pi\in\mathcal C$ within total variation $\eps$ with probability at least $2/3$. The estimate is any probability distribution; it need not belong to $\mathcal C$. We use the classes
+\[
+ \mathcal P=\mathcal P(\{0,1\}^k),\qquad
+ \mathcal P_0=\{\pi:\tfrac12\le 2^k\pi(x)\le\tfrac32\ \text{for all }x\}.
+\]
+Define the inverse spectral trace, excluding the constant direction, by
+\begin{equation}\label{eq:trace}
+ \mathcal T=\sum_{\varnothing\ne S\subseteq[k]}w_S
+       =\prod_{i=1}^k(1+J_i^{-1})-1,\qquad w_S=\prod_{i\in S}J_i^{-1}.
+\end{equation}
+
+\begin{theorem}[Heterogeneous spectral-trace law]\label{thm:main}
+There exist absolute constants $c,C>0$ such that for every choice of the channels in \eqref{eq:def}, every $k\ge1$, and every $0<\eps\le(100\sqrt k)^{-1}$,
+\begin{equation}\label{eq:main}
+ \frac{c\mathcal T}{(k+1)\eps^2}\le m(\mathcal P_0,\eps)
+     \le \left\lceil\frac{C\mathcal T}{\eps^2}\right\rceil.
+\end{equation}
+The same lower bound holds for $\mathcal P$. If $T_i=0$ for every $i$, the same upper bound holds for $\mathcal P$ as well. Without any symmetry assumption an upper bound for $\mathcal P$ is
+\begin{equation}\label{eq:asymm}
+ m(\mathcal P,\eps)\le\left\lceil\frac{3}{\eps^2}
+  \left[\prod_i\left(1+\frac{J_i+|T_i|}{J_i^2}\right)-1\right]\right\rceil.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Homogeneous law]\label{thm:hom}
+If $J_i=J$ for all $i$, then the factor $k+1$ in the lower bound of Theorem~\ref{thm:main} can be replaced by $\sqrt k$ (with a new absolute $c$). In particular, if also $T_i=0$ for every $i$, uniformly for $0<\eps\le(100\sqrt k)^{-1}$,
+\begin{equation}\label{eq:log}
+ \log m(\mathcal P,\eps)=k\log(1+J^{-1})+2\log(1/\eps)+O(\log(k+1)).
+\end{equation}
+The same logarithmic formula holds for $\mathcal P_0$ with no condition on $T_i$. The constant in $O(\cdot)$ is independent of $J$, including $J$ varying with $k$.
+\end{theorem}
+
+The hypothesis on accuracy is important. A separate lower bound covers fixed error.
+\begin{theorem}[Fixed-accuracy lower bound]\label{thm:fixed}
+There is an absolute $c'>0$ such that, for all $0<\eps\le1/32$,
+\begin{equation}\label{eq:fixed}
+ m(\mathcal P,\eps)\ge m(\mathcal P_0,\eps)\ge
+ c'\eps^{-2}\prod_{i=1}^k\max\left\{J_i^{-1},\frac4{1+J_i}\right\}.
+\end{equation}
+No symmetry condition is required. Moreover the lower bound survives arbitrary common stochastic postprocessing of the observations.
+\end{theorem}
+
+\paragraph{Comparison with the source.} The learning theorem in the ProveIt deletion-population paper \cite{source} gives, in our homogeneous notation, $(162\eps^2)^{-1}J^{-k}\le m(\mathcal P,\eps)\le\lceil3(1+2/J)^k/\eps^2\rceil$ (for $\eps\le1/4$). The factor between the exponential bases is $J+2$. In the symmetric high-accuracy experiment we replace this by a polynomial gap. At fixed $J$ the new exponent is strictly above the parity-testing lower bound and strictly below the old learning upper bound. The dimension contribution is indispensable: for $J=1$ it reduces to $2^k$, the ordinary full-distribution estimation scale. At fixed accuracy our new lower bound strictly improves the parity exponent whenever $J>1/3$. The results distinguish total-variation learning from the more familiar population-recovery objective of $\ell^\infty$ accuracy \cite{de,polyanskiy}.
+
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$J$ & Old lower & Fixed-error lower & New high-accuracy & Old upper\\
+\midrule
+$1$ & $1$ & $2$ & $2$ & $3$\\
+$3/4$ & $4/3$ & $16/7$ & $7/3$ & $11/3$\\
+$1/2$ & $2$ & $8/3$ & $3$ & $5$\\
+$1/4$ & $4$ & $4$ & $5$ & $9$\\
+$1/10$ & $10$ & $10$ & $11$ & $21$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Table entries are bases raised to the $k$-th power, suppressing absolute constants, polynomial factors and $\eps^{-2}$. The new high-accuracy column applies to symmetric channels globally and to all channels locally. It is not a claimed fixed-accuracy upper and lower match at arbitrary $J$.
+
+\section{Diagonalization and upper bounds}
+For $S\subseteq[k]$, put $\chi_S(x)=(-1)^{\sum_{i\in S}x_i}$ and $h_S(y)=\prod_{i\in S}h_i(y_i)$, using empty products $1$. The $\chi_S$ are an orthonormal basis under $\U$. The $h_S$ are orthogonal under $M=\bigotimes_i M_i=R_\U$, with squared norms
+\[
+ \lambda_S=\E_M h_S^2=\prod_{i\in S}J_i=w_S^{-1},
+\]
+where $w_\varnothing=1$. Indeed independence and zero means imply orthogonality whenever two subsets differ. If $f=2^k\pi-1$ has mean zero under $\U$ and Fourier coefficients $a_S=\E_\U f\chi_S$, expansion of the product-channel likelihood gives
+\begin{equation}\label{eq:forward}
+ \frac{dR_\pi}{dM}=1+\sum_{S\ne\varnothing} a_S h_S,\qquad
+ \chi^2(R_\pi\|M)=\sum_{S\ne\varnothing}a_S^2\lambda_S.
+\end{equation}
+Here $\chi^2(Q\|M)=\E_M[(dQ/dM-1)^2]$. The first identity follows by expanding $\prod_i(1+(-1)^{x_i}h_i)$ and averaging over $x\sim\pi$. Equation \eqref{eq:forward} proves the second and shows that $\sqrt{\lambda_S}$ are exactly the singular values of the forward operator between the uniform-input and uniform-output $L^2$ spaces, on the mean-zero input subspace. Thus $\mathcal T$ is precisely the sum of squared inverse singular values.
+
+\begin{lemma}[Inverse-score moments]\label{lem:moment}
+For every $x\in\{0,1\}^k$ and $S\subseteq[k]$, the statistic $W_S(Y)=w_S h_S(Y)$ satisfies
+\[
+ \E[W_S\mid X=x]=\chi_S(x),\qquad
+ \E[W_S^2\mid X=x]=\prod_{i\in S}\frac{J_i+(-1)^{x_i}T_i}{J_i^2}.
+\]
+In particular if every $T_i=0$, its second moment equals $w_S$ under \emph{every} latent law. Under $\pi\in\mathcal P_0$ it is at most $\tfrac32w_S$ whether or not the channels are symmetric.
+\end{lemma}
+\begin{proof}
+Because $P_{i,x_i}/M_i=1+(-1)^{x_i}h_i$, the first and second conditional moments of $h_i$ are $(-1)^{x_i}J_i$ and $J_i+(-1)^{x_i}T_i$. Conditional independence gives the products. For the last claim use $\pi\le(3/2)\U$ pointwise, hence $R_\pi\le(3/2)M$, and $\E_M W_S^2=w_S$.
+\end{proof}
+
+Given $m$ individuals, estimate the Fourier coefficient $\widehat\pi(S)=\E_\pi\chi_S$ by the empirical average of $W_S$, keeping the constant coefficient exactly one. The inverse Walsh transform gives a signed vector $\widetilde\pi$ of mass one. Parseval and Cauchy--Schwarz yield
+\begin{equation}\label{eq:parseval}
+ \|\widetilde\pi-\pi\|_1^2\le 2^k\|\widetilde\pi-\pi\|_2^2
+   =\sum_{S\ne\varnothing}|\widehat{\widetilde\pi}(S)-\widehat\pi(S)|^2.
+\end{equation}
+Clip negative entries to zero and renormalize to mass one. This changes the total $\ell^1$ error by at most a factor two: clipping cannot increase the error, and the subsequent change equals the clipped vector's excess mass, bounded by its error. Consequently the final TV error is at most $\|\widetilde\pi-\pi\|_1$. The expectation of its squared error is bounded by the sum of second moments divided by $m$. Lemma~\ref{lem:moment}, with Markov's inequality, proves the upper bounds of Theorem~\ref{thm:main} with $C=9/2$ (or $C=3$ in the global symmetric case). The unrestricted bound \eqref{eq:asymm} uses the product of the coordinatewise maxima, which gives exactly the indicated product after summing over all nonempty subsets.
+
+This is also a constructive finite algorithm. If the channel tables and $J_i$ are available as rational numbers, all empirical coefficients and inverse transforms can be computed exactly using rational arithmetic. There are $2^k$ coefficients, so a straightforward implementation uses $O(m k 2^k)$ arithmetic operations. A fast Walsh transform reduces the final inversion to $O(k2^k)$ operations. We make no general bit-time bound for constructing grouped seed-channel tables or computing their discriminations: those may have very large alphabets.
+
+\section{A Gaussian packing lower bound}\label{sec:gauss}
+The crucial improvement is to pack exponentially many hypotheses in a large set of comparable singular directions. Pairwise parity alternatives alone cannot see the number of such directions.
+
+\begin{lemma}[Weighted Fourier packing]\label{lem:packing}
+Let $\mathcal B$ be any nonempty collection of nonempty subsets of $[k]$, $D=|\mathcal B|$, and $a=\min_{S\in\mathcal B}w_S$. There is an absolute $c_1>0$ such that, for $0<\eps\le(100\sqrt k)^{-1}$,
+\begin{equation}\label{eq:pack}
+ m(\mathcal P_0,\eps)\ge c_1 D a\,\eps^{-2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+First suppose $D\ge1024$. For a standard Gaussian vector $g=(g_S)_{S\in\mathcal B}\in\mathbb R^D$, set
+\[
+ f_g(x)=D^{-1/2}\sum_{S\in\mathcal B}g_S\chi_S(x).
+\]
+For each $x$, $f_g(x)$ is standard normal. Orthonormality gives $\E_\U f_g^2=\|g\|_2^2/D$ and $\E_\U f_g=0$. Let $G$ be the event $\max_x |f_g(x)|\le4\sqrt k$ and $\|g\|_2^2\le4D$. The union bound and Markov's inequality give
+\[
+ \Prb(G^c)\le 2^{k+1}e^{-8k}+\tfrac14<\tfrac12.
+\]
+For independent standard $g,g'$, the random variable $F=\E_\U|f_g-f_{g'}|$ has mean $2/\sqrt\pi$. As a function of $(g,g')\in\mathbb R^{2D}$ it is $\sqrt{2/D}$-Lipschitz: bound the change in $L^1(\U)$ by its $L^2(\U)$ norm, use orthonormality, and apply the triangle inequality in $\mathbb R^D$. The standard Gaussian Lipschitz concentration inequality \cite{ledoux} therefore implies
+\[
+ \Prb\{F<1/2\}\le \exp\!\left(-\frac{D(2/\sqrt\pi-1/2)^2}{4}\right)
+ \le e^{-D/16}.
+\]
+Conditioning both independent vectors on $G$ multiplies this upper bound by at most four. Take $L=\lfloor e^{D/128}\rfloor$ independent draws from that conditional law. A union bound gives probability at most $4L^2e^{-D/16}<1$ of any bad pair. Thus there exist $L$ vectors $g_1,\ldots,g_L$ in $G$ with pairwise $\E_\U|f_{g_j}-f_{g_l}|\ge1/2$. In particular $\log L\ge D/256\ge4$.
+
+Define latent laws $\pi_j=2^{-k}(1+\alpha f_{g_j})$, where $\alpha=12\eps$. They have mass one and belong to $\mathcal P_0$, since $\alpha 4\sqrt k\le48/100<1/2$. Their pairwise TV distances are at least $\alpha/4=3\eps$. By \eqref{eq:forward},
+\[
+ \KL(R_{\pi_j}\|M)\le\chi^2(R_{\pi_j}\|M)
+ =\frac{\alpha^2}{D}\sum_{S\in\mathcal B}g_{j,S}^2\lambda_S
+ \le \frac{4\alpha^2}{a}.
+\]
+The first inequality follows from $\log u\le u-1$ and holds also with zero probabilities by continuity. With $m$ independent observations the KL bound multiplies by $m$. Let the hypothesis index be uniform on $[L]$. Its mutual information with the observations is at most the average KL divergence of the $m$-sample laws from $M^{\otimes m}$, since subtracting the KL divergence of their mixture gives the mutual information. Fano's inequality \cite{cover} now yields for every decoder
+\[
+ \Prb\{\text{error}\}\ge1-\frac{4m\alpha^2/a+\log2}{\log L}.
+\]
+For $m\le a\log L/(16\alpha^2)$ the right side exceeds $1/3$. An estimator of TV error at most $\eps$ could decode by choosing the nearest candidate, as pairwise distances exceed $2\eps$. This contradicts its stipulated success. It follows that $m\ge c_1Da/\eps^2$ for an absolute constant.
+
+If $D<1024$, choose any $S\in\mathcal B$ and the two laws $2^{-k}(1\pm3\eps\chi_S)$. They lie in $\mathcal P_0$ and have TV distance $3\eps$. By \eqref{eq:forward} their output densities are $1\pm3\eps h_S$. With squared Hellinger distance in the convention $d(P,Q)=1-\sum\sqrt{PQ}$, their distance equals $\E_M[1-\sqrt{1-9\eps^2 h_S^2}]\le 9\eps^2/a$. Since $\TV(P,Q)\le\sqrt{2d(P,Q)}$ and $d(P^{\otimes m},Q^{\otimes m})\le m d(P,Q)$, any test with both errors at most $1/3$ needs $m\ge a/(162\eps^2)$. The claimed bound follows after reducing $c_1$ by an absolute factor. This also covers $k=1$.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:main}]
+Let $W=\max_{S\ne\varnothing}w_S=w_{[k]}$. Discard all subsets with weight less than $W2^{-k}$. Their total weight is less than $W$, while the remaining subsets have total weight at least $W$. Hence at least $\mathcal T/2$ remains. Partition the remaining weights into the $k$ dyadic intervals $(W2^{-j-1},W2^{-j}]$ for $j=0,\ldots,k-1$, plus the possible endpoint $W2^{-k}$. Some bucket $\mathcal B$ has total weight at least $\mathcal T/[2(k+1)]$. Inside it, the largest weight is at most twice the smallest weight $a$, so $D a\ge\mathcal T/[4(k+1)]$. Apply Lemma~\ref{lem:packing}. Together with Section~2 this proves the theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hom}]
+Apply Lemma~\ref{lem:packing} to all subsets of a single size $d\ge1$. It gives the more explicit lower bound
+\begin{equation}\label{eq:shell}
+ m(\mathcal P_0,\eps)\ge c_1\eps^{-2}\max_{1\le d\le k}\binom{k}{d}J^{-d}.
+\end{equation}
+Put $p_*=1/(1+J)\in[1/2,1)$. Then
+\[
+ \frac{\binom{k}{d}J^{-d}}{(1+J^{-1})^k} = \Prb\{\operatorname{Bin}(k,p_*)=d\}.
+\]
+For $k\ge2$ the variance is at most $k/4$, so Chebyshev gives mass at least $3/4$ in the interval of radius $\sqrt k$ about the mean. After excluding $d=0$ its mass is at least $1/2$ (the excluded probability is at most $2^{-k}$). There are at most $2\sqrt k+1$ integers in the interval. Hence the maximum over $d\ge1$ is at least $1/(6\sqrt k)$, also true for $k=1$ by direct inspection. This proves the improved factor uniformly. Since $(1+J^{-1})^k\ge2$, subtracting the constant eigenvalue in \eqref{eq:trace} changes it by at most a factor two. Taking logarithms proves \eqref{eq:log}.
+\end{proof}
+
+\section{A packing at fixed accuracy}\label{sec:fixed}
+The Gaussian construction enforces nonnegativity by reducing $\eps$ as $k^{-1/2}$. To obtain a bound for fixed small error, we use bounded sign functions instead. It gives a different exponential base rather than the full spectral trace.
+
+\begin{proof}[Proof of Theorem~\ref{thm:fixed}]
+Partition $[k]=R\sqcup C$ with $R\ne\varnothing$. Let $D=2^{|C|}$. For each sign vector $g:\{0,1\}^{C}\to\{-1,1\}$ define
+\[
+ f_g(x)=\chi_R(x)g(x_C),\qquad \pi_g=2^{-k}(1+\alpha f_g),\quad \alpha=12\eps.
+\]
+The mean of $f_g$ is zero because $R$ is nonempty; $|f_g|=1$, so $\pi_g\in\mathcal P_0$. Two such laws have TV distance $\alpha$ times the normalized Hamming distance of their sign vectors. Draw $g$ uniformly from the $2^D$ possible sign vectors. In its Walsh expansion on $C$, each coefficient has expected square $1/D$ by independence of the signs. The Fourier coefficients of $f_g$ are the same ones shifted to subsets $R\cup S$, $S\subseteq C$. Set
+\[
+ B=\prod_{i\in R}J_i\prod_{i\in C}\frac{1+J_i}{2}.
+\]
+Equation \eqref{eq:forward} gives $\E_g\chi^2(R_{\pi_g}\|M)=\alpha^2 B$. Markov's inequality leaves at least half the sign vectors with $\chi^2\le 2\alpha^2 B$.
+
+For $D\ge64$, greedily choose a Hamming packing of distance at least $D/4$ among these good vectors. Each chosen vector removes at most $\sum_{j\le D/4}\binom{D}{j}\le e^{D H(1/4)}$ candidates, where $H(t)=-t\log t-(1-t)\log(1-t)$; this standard bound follows by evaluating the binomial expansion with success probability $1/4$. Thus there are at least $\exp(D[\log2-H(1/4)]-\log2)$ choices, and the logarithm of the packing size is at least $D/16$. Their TV distances are at least $3\eps$. Applying the same Fano argument as in Lemma~\ref{lem:packing}, now with KL bound $2m\alpha^2B$, proves
+\begin{equation}\label{eq:fixedpartition}
+ m(\mathcal P_0,\eps)\ge c_2\eps^{-2}D/B
+   =c_2\eps^{-2}\prod_{i\in R}J_i^{-1}\prod_{i\in C}\frac4{1+J_i}.
+\end{equation}
+For $D<64$, the two parity perturbations on $[k]$ used in the small-$D$ proof of Lemma~\ref{lem:packing} give a lower bound $\eps^{-2}w_{[k]}/162$. Since $4J_i/(1+J_i)\le2$, the product in \eqref{eq:fixedpartition} is at most $D w_{[k]}$. A smaller absolute $c_2$ covers this case.
+
+Optimize \eqref{eq:fixedpartition} by choosing the larger factor independently at each coordinate. If this leaves $R$ empty, move any one coordinate to $R$; the loss is at most a factor two, again by $4J_i/(1+J_i)\le2$. This proves \eqref{eq:fixed}. A learner observing a common randomized postprocessing could be simulated by one observing the full product channel, so all lower bounds survive postprocessing.
+\end{proof}
+
+\begin{corollary}[Strong-noise regime, all small accuracies]\label{cor:strong}
+For $T_i=0$ for all $i$ and $\sum_i J_i\le A$ with $A$ bounded, uniformly for $0<\eps\le1/32$,
+\[
+ m(\mathcal P,\eps)\asymp_A \eps^{-2}\prod_i J_i^{-1}.
+\]
+The same result holds locally on $\mathcal P_0$ without symmetry. Here the implicit constants depend only on $A$.
+\end{corollary}
+\begin{proof}
+The two parity perturbations on $[k]$ give the lower bound as above. The spectral-trace upper bound from Section~2 applies to every $\eps>0$, not only high accuracy, and
+\[
+ \mathcal T\le \prod_i J_i^{-1}\prod_i(1+J_i)\le e^A\prod_i J_i^{-1}.
+\]
+\end{proof}
+
+\section{Applications to deletion traces}\label{sec:del}
+\paragraph{Explicit symmetric channels.} The seed words $01$ and $10$ under deletion probability $q$ are indistinguishable unless the entire two-bit word is retained. The retention probability is $p=1-q$. With $b$ traces of the same seed, the output either identifies the latent choice or gives no information, with reveal probability
+\[
+ J_b=1-(1-p^2)^b.
+\]
+The score $h$ is $0$ on unrevealed outputs and $\pm1$ on revealed outputs; under the equal mixture it is symmetric, and $T=0$. Consequently the sample complexity of learning a law on $k$ seed choices from segmented groups of $b$ traces is, for $\eps\le(100\sqrt{k})^{-1}$, between constant multiples of
+\[
+ \frac{(1+J_b^{-1})^k}{\sqrt{k}\eps^2}
+ \qquad\text{and}\qquad
+ \frac{(1+J_b^{-1})^k}{\eps^2}.
+\]
+For example, $b=1$ and $p=1/\sqrt2$ give $J_b=1/2$ and base $3$ rather than the source interval $[2,5]$. A rational example is $p=1/2$, $b=1$, giving $J_b=1/4$ and base $5$. The new lower bound for either example is valid for ordinary unsegmented traces; the upper bound requires the observed boundaries.
+
+\paragraph{The hard growing seeds.} We use the following imported consequence of the quantitative trace reconstruction result in the web catalog \cite{web122}. For fixed $q\in(0,1)$ and $0<c_0<1/(4\log2)$, for all sufficiently large $L$ there are distinct binary words $u,v$ of length $L$ with
+\begin{equation}\label{eq:hard}
+ d(\D_q(u),\D_q(v))\le \exp[-c_0\log L\log\log L].
+\end{equation}
+Here $d$ denotes the squared Hellinger convention used above. To check this implication, if all pairs of length-$L$ seed laws had squared Hellinger distance at least $d_*$, maximum-likelihood reconstruction on $m$ traces has error at most $2^L e^{-m d_*}$: for each competitor apply Markov's inequality to the square root of the likelihood ratio, then union bound. Thus $d_*\le (L\log2+\log3)/(T_q(L)-1)$, where $T_q(L)$ is the worst-case trace budget for success $2/3$. The catalog states $T_q(L)\ge L^{c\log(q^3\log L)}$ eventually for each $c<1/(4\log2)$. Choose $c>c_0$ to absorb the factor $O(L)$ and the constant $q$ term. This reproduces the hard-pair argument from \cite{source}. We accept the catalogued trace lower bound as a premise, not as an independently certified proof.
+
+The resulting channels need not be symmetric. There are two ways to apply the main theorem. First, for original seed choices and observed boundaries the local result applies without any change to the seeds. Second, symmetry can be enforced at constant length overhead.
+\begin{proposition}[Swapped-pair symmetrization]\label{prop:sym}
+For distinct $u,v$ of length $L$, take seed alternatives $uv$ and $vu$ of length $2L$. Reveal the two $L$-subblock traces of each of the $b$ traces of a superblock, with order preserved. Put $P=\D_q(u)^{\otimes b}$ and $Q=\D_q(v)^{\otimes b}$. The two effective channels are $P\otimes Q$ and $Q\otimes P$. They satisfy $T'=0$ and their discrimination $J'$ obeys
+\begin{equation}\label{eq:sym}
+ 1-(1-d_0)^{2b}\le J'\le 2[1-(1-d_0)^{2b}]\le4bd_0,
+ \qquad d_0=d(\D_q(u),\D_q(v)).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Swapping the two output factors interchanges the laws and sends $h$ to $-h$, while preserving their equal mixture. Thus its third moment vanishes. For arbitrary laws $A,B$, squared Hellinger distance and discrimination satisfy $d(A,B)\le J(A,B)\le2d(A,B)$ by comparing the summands $(\sqrt A-\sqrt B)^2/2$ and $(A-B)^2/[2(A+B)]$. Affinities $1-d$ multiply under products; consequently the two swapped-pair laws have squared distance $1-(1-d_0)^{2b}$. Bernoulli's inequality completes the proof.
+\end{proof}
+
+For $k$ superblocks the input words are the concatenations of $uv$ or $vu$ according to $k$ latent bits, with an optional fixed zero suffix. The representation is injective because $u\ne v$. All results for the symmetric product experiment therefore apply to laws on these words; the lower bounds survive concatenating the resolved traces and discarding boundaries, yielding lower bounds for the ordinary grouped-deletion experiment.
+
+\begin{corollary}[Sharp strong-noise learning for hard symmetric seeds]\label{cor:hard}
+Assume \eqref{eq:hard}. Fix $q\in(0,1)$ and $A>0$. For all sufficiently large $N$, set
+\[
+ L=\left\lceil\exp\left(D\frac{\log N}{\log\log N}\right)\right\rceil,
+ \qquad k=\lfloor N/(2L)\rfloor,
+\]
+where $D$ is any fixed constant with $c_0 D>A+3$. There are two seeds of length $2L$ such that for every $1\le b\le N^A$ and every $0<\eps\le1/32$, the minimax number of segmented groups for learning any distribution on the $2^k$ seed-choice words satisfies
+\[
+ m(\mathcal P,\eps)\asymp \eps^{-2}(J')^{-k}.
+\]
+The lower bound also holds with hidden boundaries. In particular the required number of groups is $\exp(N^{1-o(1)})$ or larger at fixed accuracy.
+\end{corollary}
+\begin{proof}
+Choose $u,v$ from \eqref{eq:hard} and apply Proposition~\ref{prop:sym}. Since $c_0\log L\log\log L=(c_0D+o(1))\log N$, we have $J'\le N^{-2}$ eventually, uniformly over the stated $b$. Thus $kJ'\le1$ and Corollary~\ref{cor:strong} gives the matching-order law. Also $k=N^{1-o(1)}$ and $\log(1/J')\ge2\log N$, proving the claimed lower scale. The upper is in terms of the actual $J'$, not an upper bound on it. This is a sharp law for learning all distributions in the resolved, symmetrized construction, not a matching upper bound for unsegmented data.
+\end{proof}
+
+\paragraph{Large groups.} The separate uniform decoder (web catalog 122.1) \cite{webupper}, if accepted, provides quasipolynomial ordinary trace budgets for reconstructing each length-$N$ individual at fixed rational deletion probability. Repeating it independently logarithmically many times per individual and using a majority reconstruction permits simulation of clean population samples with arbitrarily small total failure probability. For a population of support at most $K$, standard empirical estimation then requires $O((K+1)/\eps^2)$ individuals at constant confidence. This is the complementary regime already discussed in \cite{source}; it is not needed for the spectral-trace law. We do not claim that the segment-resolved transition or the exact base holds in the ordinary model when boundaries are unavailable.
+
+\section{Scope, significance and verification}
+\paragraph{What is strengthened.} The old minimax theorem's uncertainty is exponential in $k$ even for a fixed, explicitly symmetric binary seed law. Our Gaussian packing accounts for both the attenuation and the multiplicity of the Fourier directions. It proves the inverse spectral trace is the right sample scale up to polynomial factors, uniformly over discrimination strengths and, with a factor $k+1$, across heterogeneous channels. The entire lower-bound family lies within a factor $3/2$ of the uniform distribution and has full support. Thus it is not caused by uncertainty in the support, nor merely by the parity test. The fixed-error result uses a different packing and improves the old lower base for the less noisy range $J>1/3$. In the strongly noisy symmetric regime the bounds agree up to absolute factors even at fixed error.
+
+\paragraph{What remains open.} We have not established the exact global base for arbitrary asymmetric channels with nonzero third score moment. We have not established the full spectral-trace lower bound for arbitrary fixed $\eps$ and fixed $J\in(0,1)$. The matching upper bounds are for segmented experiments; concatenation can lose information. The model counts independent individuals, not arithmetic operations or raw traces. The upper algorithm takes the channel parameters as known and is not intended as a fast algorithm for exponentially large alphabets or unknown seeds. The high-accuracy theorem is a candidate research extension rather than a certified literature-priority claim. Prior noisy population-recovery results frequently address coordinatewise rather than total-variation accuracy; those are not directly comparable to our exponential bases.
+
+\paragraph{Verification.} The accompanying \texttt{verify.py} uses exact rational arithmetic for the channel operator, weighted Walsh identities, conditional score moments, finite inverse transform, swapped deletion seeds, dyadic bucket bounds, and fixed-accuracy packing energy identities. It also generates numerical comparisons of the proved bases. It does not certify Gaussian concentration, Fano's inequality, the universal proofs, or the imported trace-reconstruction statements. No formal Lean verification or independent peer review is claimed. The repository was inspected read-only; the provenance file records the source blobs and the targeted external literature screen.
+
+\begin{thebibliography}{9}
+\bibitem{source} ProveIt, \emph{Near-exponential barriers to population recovery from polynomially many traces per individual}, 2 December 2026, especially its Fourier inversion and minimax theorem (Section 7 of the source text, headed ``General population learning''). \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/deletion_population_research/paper.tex}{LaTeX source}; blob \texttt{64e06cd5a47e79c2fdd808720873a9d752826729}.
+\bibitem{web122} OpenAI, \emph{Quantitative lower bounds for trace reconstruction}, 24 September 2026. ProveIt web catalog \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/122-quantitative-trace-reconstruction/122.3-quantitative-lower-bounds-for-trace.md}{family 122.3}, imported quantitative sample lower bound. Catalog pins upstream commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{webupper} OpenAI, \emph{Uniform quasipolynomial-time trace reconstruction}, 5 October 2026. ProveIt web catalog \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/122-quantitative-trace-reconstruction/122.1-uniform-quasipolynomial-time-trace.md}{family 122.1}. Used only for the contextual large-group observation.
+\bibitem{ledoux} M. Ledoux, \emph{The Concentration of Measure Phenomenon}, Mathematical Surveys and Monographs 89, AMS, 2001. Standard Gaussian concentration for Lipschitz functions.
+\bibitem{cover} T. M. Cover and J. A. Thomas, \emph{Elements of Information Theory}, 2nd ed., Wiley, 2006. Fano's inequality and mutual-information identities.
+\bibitem{de} A. De, R. O'Donnell, R. A. Servedio, \emph{Sharp bounds for population recovery}, Theory of Computing 16 (2020), article 6. \href{https://doi.org/10.4086/toc.2020.v016a006}{doi:10.4086/toc.2020.v016a006}.
+\bibitem{polyanskiy} Y. Polyanskiy, A. T. Suresh, Y. Wu, \emph{Sample complexity of population recovery}, COLT 2017, PMLR 65. \href{https://proceedings.mlr.press/v65/polyanskiy17a.html}{Proceedings}.
+\end{thebibliography}
+\end{document}
