@@ -68,7 +68,7 @@ theorem readGaussian_congr {q r : PTm k} (e : Fin k → Nat)
     (h : ([] : List (Fm PTm k)) ⊢[PRAAx] q ≐ r) : readGaussian q e = readGaussian r e :=
   Complex.ext (readRational_congr e (congrFst h)) (readRational_congr e (congrSnd h))
 
-private theorem read_represented_model (q : PTm k) (u : ZT k) (D : PTm k) (e : Fin k → Nat)
+theorem read_represented_model (q : PTm k) (u : ZT k) (D : PTm k) (e : Fin k → Nat)
     (h : naturalTerms.Holds (RationalArithmetic.represents q u D) e)
     (hD : 0 < termValue D e) : readRational q e = readInteger u e / (termValue D e : ℝ) := by
   have hd : 0 < (termValue (denominatorOf q) e : ℝ) := by

@@ -139,7 +139,7 @@ value margin at once. -/
 def comparisonPrecision (q J D k : ℕ) : ℕ :=
   k+3+(Nat.log 2 (4*D+comparisonCost q J D)).succ
 
-private theorem comparison_payment (q J D k : ℕ) (hD : 0 < D) :
+theorem comparison_payment (q J D k : ℕ) (hD : 0 < D) :
     let e := comparisonPrecision q J D k
     (1/2 : ℝ)^e ≤ 1/(4*(D : ℝ)) ∧
     (comparisonCost q J D : ℝ)*(1/2 : ℝ)^e ≤ (1/2 : ℝ)^k := by
