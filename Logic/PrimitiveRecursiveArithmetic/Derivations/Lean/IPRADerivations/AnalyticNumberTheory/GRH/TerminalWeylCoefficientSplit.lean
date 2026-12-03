@@ -95,7 +95,7 @@ def fillingCoordinates (M B b N L : PTm n) : PTm n := rightMap M (inverse B N L)
 
 ipra_subst fillingCoordinates [subst_rightMap,subst_inverse]
 
-private def equalRow (A B L i : PTm n) : Fm PTm n :=
+def equalRow (A B L i : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift L) ⟶
     recode (cell (Syn.shift A) (Syn.shift i) (var 0)) ≐ recode (cell (Syn.shift B) (Syn.shift i) (var 0)))
 
@@ -106,7 +106,7 @@ def coefficientAgreement (A B N L : PTm n) : Fm PTm n :=
 ipra_subst equalRow [Syn.subst_shift,Syn.shift_subst,subst_recode,subst_cell]
 ipra_subst coefficientAgreement [Syn.subst_shift,Syn.shift_subst,subst_equalRow]
 
-private theorem agreement_at (A B N L i j : PTm n) (h : Γ ⊢[PRAAx] coefficientAgreement A B N L)
+theorem agreement_at (A B N L i j : PTm n) (h : Γ ⊢[PRAAx] coefficientAgreement A B N L)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j L) :
     Γ ⊢[PRAAx] recode (cell A i j) ≐ recode (cell B i j) := by
   have hr : Γ ⊢[PRAAx] lt i N ⟶ equalRow A B L i := by
@@ -117,7 +117,7 @@ private theorem agreement_at (A B N L i j : PTm n) (h : Γ ⊢[PRAAx] coefficien
       Syn.inst_zero,Syn.subst_inst_shift] using (Prf.impE hr hi).allE j
   exact .impE hc hj
 
-private theorem dot_agreement (A B U N L i j : PTm n) (h : Γ ⊢[PRAAx] coefficientAgreement A B N L)
+theorem dot_agreement (A B U N L i j : PTm n) (h : Γ ⊢[PRAAx] coefficientAgreement A B N L)
     (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] scalarDot A U L i j ≐ scalarDot B U L i j := by
   unfold scalarDot

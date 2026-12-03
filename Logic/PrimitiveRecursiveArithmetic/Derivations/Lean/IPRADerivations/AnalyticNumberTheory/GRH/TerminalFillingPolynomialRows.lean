@@ -52,7 +52,7 @@ theorem coefficient_outside (C j : PTm n) (h : Γ ⊢[PRAAx] lt (bufferDegree C)
     Γ ⊢[PRAAx] coefficient C j ≐ qzero :=
   select_zero _ _ _ (sg_le h)
 
-private def rowPolynomial (F b d i : PTm n) : PTm n := fillingPolynomial (entry F i) b d
+def rowPolynomial (F b d i : PTm n) : PTm n := fillingPolynomial (entry F i) b d
 
 ipra_subst rowPolynomial [subst_fillingPolynomial,subst_entry]
 
@@ -63,9 +63,13 @@ private def boundBody : PTm 2 :=
 def listHorizon (F b d count : PTm n) : PTm n :=
   ap2 (sumF boundBody) count (pairT F (pairT b d))
 
+ipra_subst listHorizon [subst_ap2,subst_pairT]
+
 /-- Both coefficient tables use the sum of the two presented horizons. -/
 def commonHorizon (F B b d r s : PTm n) : PTm n :=
   listHorizon F b d r + listHorizon B b d s
+
+ipra_subst commonHorizon [PTm.subst_add,subst_listHorizon]
 
 theorem degree_le_list_horizon (F b d count i : PTm n) (hi : Γ ⊢[PRAAx] lt i count) :
     Γ ⊢[PRAAx] le (bufferDegree (rowPolynomial F b d i)) (listHorizon F b d count) := by
@@ -91,6 +95,8 @@ private def tableBody : PTm 3 :=
 /-- A coefficient table in increasing exponent order, with a shared horizon. -/
 def coefficientTable (F b d count H : PTm n) : PTm n :=
   table tableBody count (succ H) (pairT F (pairT b d))
+
+ipra_subst coefficientTable [subst_table,subst_pairT,ConciseIPRA.PTm.subst_succ]
 
 theorem coefficient_table_at (F b d count H i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i count) (hj : Γ ⊢[PRAAx] le j H) :

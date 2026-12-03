@@ -82,7 +82,7 @@ private theorem fold_succ (F b d : PTm n) : Γ ⊢[PRAAx] fillingPolynomial F b 
     ipra_congr (degree (entry (var 0) (var 1)) (var 2) : PTm 3) with [hF,.eqRefl d,hb]
   exact e.eqTrans (product_congr (.eqRefl _) hc (.eqRefl _) hd)
 
-private theorem fold_length (F b d : PTm n) :
+theorem filling_polynomial_length (F b d : PTm n) :
     Γ ⊢[PRAAx] length (fillingPolynomial F b d) ≐ succ (pred (length (fillingPolynomial F b d))) := by
   let C := fillingPolynomial F b d
   refine .orE (zero_or_succ d) ?_ ?_
@@ -124,7 +124,7 @@ private theorem value_step (F b d z : PTm n) (h : Γ ⊢[PRAAx] valueLaw F b d z
   let c := entry F d
   let P := fillingPolynomial F b d
   let Q := coefficients c b
-  have old : Γ ⊢[PRAAx] length P ≐ succ (pred (length P)) := fold_length F b d
+  have old : Γ ⊢[PRAAx] length P ≐ succ (pred (length P)) := filling_polynomial_length F b d
   have next : Γ ⊢[PRAAx] length Q ≐ succ (degree c b) := minor_length _ _ _ _
   have eval : Γ ⊢[PRAAx] evaluate Q z ≐ scalarMinor c b z :=
     minor_specialization _ _ _ _ _ (horizon_covers _ _ _)
