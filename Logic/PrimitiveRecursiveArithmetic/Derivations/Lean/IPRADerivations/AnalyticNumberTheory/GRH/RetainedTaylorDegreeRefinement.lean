@@ -114,7 +114,7 @@ theorem low_part (q b J k l s z : PTm n) (hkl : Γ ⊢[PRAAx] le k l) :
 
 /-- Scaling by the reciprocal of the outer radius puts the original
 rational query in the contractive disk with successive integer radii. -/
-private theorem normalized_query (J z : PTm n)
+theorem normalized_query (J z : PTm n)
     (hz : Γ ⊢[PRAAx] bounded z (innerNumerator J) (num 128)) :
     Γ ⊢[PRAAx] bounded (ratio (outerNumerator J) (num 128) z)
       (innerNumerator J) (outerNumerator J) := by
@@ -128,7 +128,7 @@ private theorem normalized_query (J z : PTm n)
     (GaussianDominantPairAlgebra.radius_bounded V B hB) hz
   exact bounded_radius_mono _ _ _ _ _ hBV hB (le_of_eq_add (d := zero) (by ipra_ring)) mul
 
-private theorem recover_query (J z : PTm n) (hz : Γ ⊢[PRAAx] canonical z) :
+theorem recover_query (J z : PTm n) (hz : Γ ⊢[PRAAx] canonical z) :
     Γ ⊢[PRAAx] qmul (radius (outerNumerator J) (num 128)) (ratio (outerNumerator J) (num 128) z) ≐ z := by
   let B := outerNumerator J
   let V : PTm n := num 128
