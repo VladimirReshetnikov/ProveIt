@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.CharacterPiRadius
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 import IPRADerivations.AnalyticNumberTheory.GRH.CharacterRootObservation
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialProductTail
@@ -203,5 +204,62 @@ theorem phaseInput_at_order (p h : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
     canonical_unique _ _ b h (ofGaussian_canonical _ _ hh) (ofGaussian_canonical _ _ (le_refl one))
       hh (ofGaussian_represents _ _ hh) (represents_congr (.eqRefl _) eq (one_mul h) repr)
   exact qmul_congr e (.eqRefl _)
+
+
+/-- Rescaling the exponent and its positive order by the same positive
+factor gives the identical normalized literal phase. -/
+theorem phaseInput_scale_order (p h r m : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hm : Γ ⊢[PRAAx] le one m) :
+    Γ ⊢[PRAAx] phaseInput p (m*h) (m*r) ≐ phaseInput p h r := by
+  let a := phaseNumerator r
+  let b := phaseNumerator (m*r)
+  have hD := GaussianRationalHorner.positive_product _ _ hm hh
+  have scaled := GaussianRationalHorner.represents_rescale (phaseSlope h r) a h m
+    (ofGaussian_represents _ _ hh)
+  have equal : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.scale m a) b := by
+    apply equal_of_values
+    · simp only [a,b,phaseNumerator,GaussianRootAlgebra.re_scale,eval_re_code,ZT.toZ_ofNat]
+      ipra_simps
+      ring
+    · simp only [a,b,phaseNumerator,GaussianRootAlgebra.im_scale,eval_im_code,ZT.toZ_ofNat]
+      ipra_simps
+      ring
+  have e : Γ ⊢[PRAAx] phaseSlope (m*h) (m*r) ≐ phaseSlope h r :=
+    canonical_unique _ _ b (m*h) (ofGaussian_canonical _ _ hD) (ofGaussian_canonical _ _ hh) hD
+      (ofGaussian_represents _ _ hD) (represents_congr (.eqRefl _) equal (mul_comm h m) scaled)
+  exact qmul_congr e (.eqRefl _)
+
+theorem rootSample_scale_order (p h r m : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hm : Γ ⊢[PRAAx] le one m) :
+    Γ ⊢[PRAAx] rootSample p (m*h) (m*r) ≐ rootSample p h r := by
+  unfold rootSample
+  exact GaussianRationalFiniteSum.sum_index_congr GaussianRationalPolynomialExponential.scalarBody
+    (.eqRefl _) (phaseInput_scale_order p h r m hh hm)
+
+
+/-- A residue in the first half of the cycle has a quarter phase in the
+closed disk of radius 15/16. -/
+theorem quarterPhase_bounded (p h r : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hr : Γ ⊢[PRAAx] le (two*r) h) :
+    Γ ⊢[PRAAx] bounded (phaseInput p (num 4*h) r) (num 15) (num 16) := by
+  let a := phaseNumerator r
+  let E := num 4*h
+  have h4 : Γ ⊢[PRAAx] le one (num 4) := Common.one_le_succ (num 3)
+  have hE := GaussianRationalHorner.positive_product _ _ h4 hh
+  have hn : Γ ⊢[PRAAx] normSq a ≐ (two*r)*(two*r) := by
+    apply deriveNat
+    simp only [a,phaseNumerator,normSq_code,ZT.toZ_ofNat]
+    ipra_simps
+    ring
+  have scaled := mul_le_mul_left (num 4) hr
+  have hSlope : Γ ⊢[PRAAx] bounded (phaseSlope E r) one (num 4) :=
+    GaussianRationalMetric.bounded_of_cleared _ a E one (num 4) hE h4
+      (ofGaussian_represents _ _ hE)
+      (le_congr ((by ipra_ring :
+         Γ ⊢[PRAAx] ((num 4*(two*r))*(num 4*(two*r))) ≐ (num 4*num 4)*((two*r)*(two*r))).eqTrans
+         (congrMul (.eqRefl _) hn.eqSymm)) (by dsimp only [E]; ipra_ring) (le_mul_mono scaled scaled))
+  exact bound_congr (.eqRefl _) (one_mul _) (by ipra_ring)
+    (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ h4 h4 hSlope
+      (CharacterPiRadius.piSample_bounded_tight (p+num 3)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterRootPhaseArithmetic
