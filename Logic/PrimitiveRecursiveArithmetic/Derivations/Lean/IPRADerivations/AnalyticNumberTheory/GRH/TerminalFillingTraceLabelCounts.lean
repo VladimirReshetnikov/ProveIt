@@ -33,7 +33,7 @@ set_option maxHeartbeats 360000
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private def factor (F d k : PTm n) : PTm n := entry F (monus d (succ k))
-private def factorHeight (F d k : PTm n) : PTm n := sndT (factor F d k)
+def factorHeight (F d k : PTm n) : PTm n := sndT (factor F d k)
 
 ipra_subst factor [subst_entry, PTm.subst_monus, ConciseIPRA.PTm.subst_succ]
 ipra_subst factorHeight [subst_sndT, subst_factor]
@@ -235,11 +235,9 @@ private theorem label_weight_sum_zero (g : PTm 2) (F b d e x : PTm n) : Γ ⊢[P
     traceLabelWeightSum g F b d e x zero ≐ zero :=
   sum_zero _ _
 
-private theorem label_weight_sum_succ (g : PTm 2) (F b d e x k : PTm n) : Γ ⊢[PRAAx]
-    traceLabelWeightSum g F b d e x (succ k) ≐ traceLabelWeightSum g F b d e x k +
-      weightedLabels g (factorLabels F b d e k) x (factorHeight F d k) := by
-  refine (sum_succ (weightBody g) k (weightData F b d e x)).eqTrans (congrAdd (.eqRefl _) ?_)
-  simp only [weightBody, weightData, subst_weightedLabels, subst_factorLabels, subst_factorHeight, subst_fstT,
+private theorem weight_body_at (g : PTm 2) (F b d e x k : PTm n) : Γ ⊢[PRAAx]
+    inst2 (weightBody g) k (weightData F b d e x) ≐ weightedLabels g (factorLabels F b d e k) x (factorHeight F d k) := by
+  simp only [weightBody, weightData, inst2, subst_weightedLabels, subst_factorLabels, subst_factorHeight, subst_fstT,
     subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   have tail := snd_pair (Γ := Γ) F (pairT b (pairT d (pairT e x)))
   have rest := tail.sndE
@@ -247,6 +245,25 @@ private theorem label_weight_sum_succ (g : PTm 2) (F b d e x k : PTm n) : Γ ⊢
   ipra_congr (weightedLabels g (factorLabels (var 0) (var 1) (var 2) (var 3) (var 5))
     (var 4) (factorHeight (var 0) (var 2) (var 5)) : PTm 6)
     with [fst_pair _ _, tail.fstE, rest.fstE, last.fstE, last.sndE, .eqRefl k]
+
+private theorem label_weight_sum_succ (g : PTm 2) (F b d e x k : PTm n) : Γ ⊢[PRAAx]
+    traceLabelWeightSum g F b d e x (succ k) ≐ traceLabelWeightSum g F b d e x k +
+      weightedLabels g (factorLabels F b d e k) x (factorHeight F d k) :=
+  (sum_succ (weightBody g) k (weightData F b d e x)).eqTrans
+    (congrAdd (.eqRefl _) (weight_body_at g F b d e x k))
+
+/-- Replace each weighted factor of the actual trace sum by an equal
+term. -/
+theorem trace_label_weight_sum_congr (g f : PTm 2) (F b d e x y k : PTm n)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift k) ⟶
+      weightedLabels g (factorLabels (Syn.shift F) (Syn.shift b) (Syn.shift d) (Syn.shift e) (var 0))
+        (Syn.shift x) (factorHeight (Syn.shift F) (Syn.shift d) (var 0)) ≐ inst2 f (var 0) (Syn.shift y))) :
+    Γ ⊢[PRAAx] traceLabelWeightSum g F b d e x k ≐ ap2 (sumF f) k y := by
+  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift
+  simpa only [Δ, Syn.shift, subst_weightData] using
+    (weight_body_at (Γ := Δ) g (Syn.shift F) (Syn.shift b) (Syn.shift d) (Syn.shift e) (Syn.shift x) (var 0)).eqTrans
+      (.impE h.allOpen.wk Prf.hyp0)
 
 private def traceWeightLaw (g : PTm 2) (F b d e N x k : PTm n) : Fm PTm n :=
   le k d ⟶ weightedCounts g (traceCounts F b d e N k) x N ≐ traceLabelWeightSum g F b d e x k

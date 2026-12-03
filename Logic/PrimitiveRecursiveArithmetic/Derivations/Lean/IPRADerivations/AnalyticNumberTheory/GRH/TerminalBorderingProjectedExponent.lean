@@ -262,4 +262,30 @@ theorem top_of_projected_row_code_eq (p w P : PTm n)
   have strict := projected_row_code_lt p' w' P' j index.wk bit.wk off
   exact .botE _ (lt_irrefl _ Fm.bot (lt_congr eq'.wk.wk.wk (.eqRefl _) strict))
 
+/-- The same projected row code can be summed in reverse column
+order. -/
+theorem projected_row_code_congr_reflected (f : PTm 2) (p w P x : PTm n)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (columnCount (Syn.shift p)) ⟶
+      inst2 f (var 0) (Syn.shift x) ≐ projectedAtom (Syn.shift p) (Syn.shift w) (Syn.shift P)
+        (monus (columnCount (Syn.shift p)) (succ (var 0))))) :
+    Γ ⊢[PRAAx] ap2 (sumF f) (columnCount p) x ≐ projectedRowCode p w P := by
+  refine (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))).eqTrans
+    (sum_reflect projectBody (columnCount p) (projectData p w P)).eqSymm
+  let p' := Syn.shift p
+  let w' := Syn.shift w
+  let P' := Syn.shift P
+  let d := columnCount p'
+  let i : PTm (n+1) := var 0
+  let Δ := lt i d :: Γ.map Fm.shift
+  have hp : Δ ⊢[PRAAx] lt i d := Prf.hyp0
+  have point : Δ ⊢[PRAAx] inst2 f i (Syn.shift x) ≐ projectedAtom p' w' P' (monus d (succ i)) :=
+    .impE h.allOpen.wk hp
+  have reflected : Δ ⊢[PRAAx] inst2 (rflBody projectBody) i (pairT d (projectData p' w' P')) ≐
+      projectedAtom p' w' P' (monus d (succ i)) := by
+    rw [inst2_rflBody]
+    exact (congrInst2 projectBody (congrMonus (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
+      (project_body_at p' w' P' _)
+  simpa only [Δ, p', w', P', d, i, Syn.shift, subst_pairT, subst_projectData, subst_columnCount] using
+    point.eqTrans reflected.eqSymm
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalBorderingProjectedExponent
