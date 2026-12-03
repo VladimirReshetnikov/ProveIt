@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianRadiusExponentialName
 import IPRADerivations.AnalyticNumberTheory.GRH.CharacterPiObservationCoherence
 import IPRADerivations.Analysis.Exponential.Estimates.Lipschitz.GaussianRationalUniformExponentialLipschitz
 import IPRADerivations.AnalyticNumberTheory.GRH.CharacterRootPhaseArithmetic
@@ -170,5 +171,35 @@ theorem rootSample_precision_distance (p q h r t : PTm n)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold productBudget; ipra_ring) (.eqRefl _)
     (distance_triangle_same _ second _ _ _ D hD
       (distance_triangle_same _ first _ _ _ D hD left mid) right)
+
+
+open GaussianRadiusExponentialName (input query sample sample_at query_bound)
+
+/-- A dyadic phase comparison gives an explicit comparison of the
+literal Taylor observation with the actual radius-eight name sample. -/
+theorem rootSample_reference_distance (f : PR 2) (x p h r t A : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hr : Γ ⊢[PRAAx] le r h)
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor t) p)
+    (hf : Γ ⊢[PRAAx] input f (num 8) x)
+    (hd : Γ ⊢[PRAAx] distanceBounded (phaseInput p h r) (query f (num 8) t x) A (pw two t)) :
+    Γ ⊢[PRAAx] distanceBounded (rootSample p h r) (sample f (num 8) t x)
+      (one+pw (num 3) (num 8)*A) (pw two t) := by
+  let K := GaussianRadiusExponentialName.index (num 8) t
+  let z := phaseInput p h r
+  let w := query f (num 8) t x
+  let D := pw two t
+  have hD : Γ ⊢[PRAAx] le one D := power_positive two t (le_succ_self one)
+  have hz := phaseInput_bounded p h r hh hr (CharacterPiRadius.piSample_bounded (p+num 3))
+  have hlit : Γ ⊢[PRAAx] le (cutoff (num 8) t) (succ (num 21+p)) :=
+    le_trans (le_of_eq_add (d := num 400) (by unfold cutoff ExponentialTail.Nt; ipra_ring))
+      (literal_cutoff_budget p t hp)
+  have href : Γ ⊢[PRAAx] le (cutoff (num 8) t) (succ K) :=
+    le_congr (.eqRefl _) (GaussianRationalExponentialTail.last_successor (num 8) (t+num 4)).eqSymm
+      (le_of_eq_add (d := num 4) (by unfold cutoff ExponentialTail.Nt; ipra_ring))
+  have ht := scalar_cutoffs_bound z (num 8) t (num 21+p) K hz hlit href
+  have hs := GaussianRationalUniformExponentialLipschitz.scalar_sum_lipschitz z w (num 8)
+    A D K hD hz (query_bound f (num 8) x t hf) hd
+  exact distance_congr (.eqRefl _) (sample_at f (num 8) t x).eqSymm (.eqRefl _) (.eqRefl _)
+    (distance_triangle_same _ (scalarSum z K) (scalarSum w K) _ _ D hD ht hs)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterRootPhaseCutoffs

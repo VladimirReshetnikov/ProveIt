@@ -124,4 +124,63 @@ theorem phaseInput_rectangular_product (p h r s t : PTm n)
     ipra_congr (scalarSum (var 0) (var 1) : PTm 2) with [phaseInput_add p h r s hh,.eqRefl K]
   exact distance_congr (.eqRefl _) he (.eqRefl _) (.eqRefl _) hProduct
 
+
+/-- The ordinary real coefficient r/h. It uses the same numerator code
+as the cyclic exponential name. -/
+def phaseRatio (h r : PTm n) : PTm n :=
+  ofGaussian (ComplexLogarithmRemainder.scale r ComplexLogarithmRemainder.oneCode) h
+
+theorem phaseRatio_bounded (h r : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hr : Γ ⊢[PRAAx] le r h) :
+    Γ ⊢[PRAAx] bounded (phaseRatio h r) one one := by
+  let a := ComplexLogarithmRemainder.scale r ComplexLogarithmRemainder.oneCode
+  have en : Γ ⊢[PRAAx] normSq a ≐ r*r :=
+    (ComplexLogarithmRemainder.normSq_scale r _).eqTrans
+      ((congrMul (.eqRefl _) ComplexLogarithmRemainder.normSq_one).eqTrans (by ipra_ring))
+  apply GaussianRationalMetric.bounded_of_cleared _ a h one one hh (le_refl one)
+    (ofGaussian_represents _ _ hh)
+  exact le_congr (en.eqSymm.eqTrans (by ipra_ring)) (by ipra_ring) (le_mul_mono hr hr)
+
+private theorem phase_slope_scale (h r : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
+    Γ ⊢[PRAAx] qmul (phaseRatio h r) (phaseSlope h h) ≐ phaseSlope h r := by
+  let a := ComplexLogarithmRemainder.scale r ComplexLogarithmRemainder.oneCode
+  let b := phaseNumerator h
+  let c := phaseNumerator r
+  let E := h*h
+  have hE := GaussianRationalHorner.positive_product _ _ hh hh
+  have left := GaussianRationalHorner.qmul_represents (phaseRatio h r) (phaseSlope h h)
+    a b h h hh hh (ofGaussian_represents _ _ hh) (ofGaussian_represents _ _ hh)
+  have right := GaussianRationalHorner.represents_rescale (phaseSlope h r) c h h
+    (ofGaussian_represents _ _ hh)
+  apply canonical_unique _ _ _ E (GaussianRationalHorner.qmul_canonical _ _)
+    (ofGaussian_canonical _ _ hh) hE (hrv := right)
+  apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := left)
+  apply equal_of_values
+  · dsimp only [a,b,c,phaseNumerator]
+    simp only [GaussianRootAlgebra.re_mul, GaussianRootAlgebra.re_scale, GaussianRootAlgebra.im_scale,
+      GaussianRootAlgebra.re_one, GaussianRootAlgebra.im_one, eval_re_code, eval_im_code, ZT.toZ_ofNat]
+    ipra_simps
+    ring
+  · dsimp only [a,b,c,phaseNumerator]
+    simp only [GaussianRootAlgebra.im_mul, GaussianRootAlgebra.re_scale, GaussianRootAlgebra.im_scale,
+      GaussianRootAlgebra.re_one, GaussianRootAlgebra.im_one, eval_re_code, eval_im_code, ZT.toZ_ofNat]
+    ipra_simps
+    ring
+
+theorem phaseInput_from_full_turn (p h r : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
+    Γ ⊢[PRAAx] qmul (phaseRatio h r) (phaseInput p h h) ≐ phaseInput p h r := by
+  change Γ ⊢[PRAAx] qmul (phaseRatio h r) (qmul (phaseSlope h h) (piSample (p+num 3))) ≐
+    qmul (phaseSlope h r) (piSample (p+num 3))
+  exact (GaussianReciprocalHorner.qmul_associative _ _ _).eqSymm.eqTrans
+    (qmul_congr (phase_slope_scale h r hh) (.eqRefl _))
+
+/-- Passing from a full turn to a residue cannot enlarge the comparison
+error because the coefficient r/h is in the unit interval. -/
+theorem phaseInput_distance_from_full_turn (p h r z A D : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hr : Γ ⊢[PRAAx] le r h) (hD : Γ ⊢[PRAAx] le one D)
+    (hd : Γ ⊢[PRAAx] distanceBounded (phaseInput p h h) z A D) :
+    Γ ⊢[PRAAx] distanceBounded (phaseInput p h r) (qmul (phaseRatio h r) z) A D :=
+  distance_congr (phaseInput_from_full_turn p h r hh) (.eqRefl _) (one_mul A) (.eqRefl _)
+    (GaussianRationalRoundedPower.distance_mul_left_one hD (phaseRatio_bounded h r hh hr) hd)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterRootPhaseArithmetic
