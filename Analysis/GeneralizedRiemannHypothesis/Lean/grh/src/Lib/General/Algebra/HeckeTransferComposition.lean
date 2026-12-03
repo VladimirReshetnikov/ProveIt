@@ -55,13 +55,8 @@ theorem triangularTransferPrefix_map {S : Type*} [Semiring S] (f : R →+* S)
     simp only [triangularTransferPrefix, List.map_ofFn, Function.comp_def, apply_ite,
       map_one, map_zero]
   | succ e ih =>
-    have hGet (i : ℕ) : f ((triangularTransferPrefix stage cutoff e).getD i 0) =
-        (triangularTransferPrefix (fun e i i' ↦ f (stage e i i')) cutoff e).getD i 0 := by
-      rw [← ih]
-      simpa only [map_zero] using
-        (List.getD_map (l := triangularTransferPrefix stage cutoff e)
-          (d := (0 : R)) (n := i) f).symm
-    simp only [triangularTransferPrefix, List.map_ofFn, Function.comp_def,
-      map_sum, map_mul, hGet]
+    simp only [triangularTransferPrefix, List.map_ofFn, Function.comp_def, map_sum, map_mul]
+    rw [← ih]
+    simp only [← map_zero f, List.getD_map]
 
 end New

@@ -35,12 +35,8 @@ theorem IsMarked.heckeTransferInversePrefix_getD_integer_factor (hΛ : D.IsMarke
     simp only [heckeTransferPolynomial, PowerSeries.heckeTransferFactors, map_prod, map_sub,
       map_one, map_mul, Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_C,
       Polynomial.coe_X, χ]
-  have hCoeff (j : ℕ) :
-      PowerSeries.coeff j (PowerSeries.heckeTransferFactors l.q z (D.n e) (D.t + 1) χ) =
-        (hΛ.heckeTransferPolynomial hl ϑ z e).coeff j := by
-    rw [← hFactors, Polynomial.coeff_coe]
   simpa only [heckeTransferInversePrefix, heckeTransferIntegerReciprocalCoefficient,
-    PowerSeries.heckeTransferIntegerReciprocalPrefix_eq, hCoeff] using
+    PowerSeries.heckeTransferIntegerReciprocalPrefix_eq, ← hFactors, Polynomial.coeff_coe] using
     PowerSeries.inverseOnePrefix_heckeTransferFactors_getD l.q z (D.n e) (D.t + 1) χ hi
 
 /-- At a live position of the original triangular table, the character
