@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 392 research packages as delivered,
+- [`packages/`](packages/) holds 393 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -86,12 +86,12 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (2626 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2630 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 2509 results have a proof in their paper.
+- 2513 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
 - 112 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
@@ -100,7 +100,7 @@ them.
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (2064 results). The other 450 results
+statement or names its label (2068 results). The other 450 results
 were checked by reading the paper. That check also recorded whether the proof
 uses one of the package's imported inputs, and it did for 344 of them. A
 note under the result names the input.
@@ -288,7 +288,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 203 packages in 9 subcategories.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 204 packages in 9 subcategories.
 
 #### Tensor rank and tensor conversion
 
@@ -455,13 +455,14 @@ Directory: [`packages/theoretical-computer-science/permanent-hardness-expected-d
 
 #### Exact and approximate counting
 
-Directory: [`packages/theoretical-computer-science/exact-and-approximate-counting/`](packages/theoretical-computer-science/exact-and-approximate-counting/). 34 packages.
+Directory: [`packages/theoretical-computer-science/exact-and-approximate-counting/`](packages/theoretical-computer-science/exact-and-approximate-counting/). 35 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
 | [ProveIt_Asymptotic_Complexity_2026-12-01](RESULTS.md#proveit_asymptotic_complexity_2026-12-01) | All-Length Simple Paths and Exact Sampling in Sparse-Plus-Low-Rank Matrices / Universal Square-Root Complexity of Tensor Transforms — Bounded local dimension, robust lower bounds, and a sharp rank-loss phase transition | 13 |
 | [adaptive_rank_research](RESULTS.md#adaptive_rank_research) | Adaptive Rank-Sensitive Contraction — Growing alphabets, arbitrary precision in polynomial space, and a barrier for eliminated-site marginals | 4 |
 | [anisotropic_theta_complexity](RESULTS.md#anisotropic_theta_complexity) | Exact Contraction Exponents Beyond Constant-Width Theta Networks — A two-hub bottleneck law, greedy scheduling, and a sharp anisotropic transition | 6 |
+| [balanced_hamiltonian_permanents](RESULTS.md#balanced_hamiltonian_permanents) | Optimal Linear-Degree Hamiltonian-to-Permanent Ratios, Sharp Diagonal Scaling, and Two-Sided Ewens Laws for Cross-Ratio-Bounded Matrices | 4 |
 | [block_holant_research](RESULTS.md#block_holant_research) | Exact Counting Below the Exponential Scale — Arbitrary-degree histogram constraints, rank-one interactions, and the largest cyclic block | 8 |
 | [block_local_hamiltonian_2026-12-02](RESULTS.md#block_local_hamiltonian_2026-12-02) | Block-local subexponential Hamiltonian counting — Signed exterior messages for sparse-plus-low-rank matrices | 3 |
 | [bounded_arboricity_complexity](RESULTS.md#bounded_arboricity_complexity) | Subexponential vertex deletion to bounded arboricity — Signed orientation counting, disjoint density reduction, and exact few-cycle pseudoforest counts | 3 |

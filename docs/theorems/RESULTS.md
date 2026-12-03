@@ -19379,6 +19379,88 @@ Package notes: [`README.md`](packages/theoretical-computer-science/exact-and-app
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
+#### balanced_hamiltonian_permanents
+
+**Optimal Linear-Degree Hamiltonian-to-Permanent Ratios, Sharp Diagonal Scaling, and Two-Sided Ewens Laws for Cross-Ratio-Bounded Matrices** — [`balanced_hamiltonian_permanents.tex`](packages/theoretical-computer-science/exact-and-approximate-counting/balanced_hamiltonian_permanents/balanced_hamiltonian_permanents.tex)
+
+**Theorem** (Exact Sharp Ratio for $`[1,s]`$-Bounded Matrices and $`\alpha`$\-Permanents) · `thm:sharp-box`
+
+> Let $`m\ge 2`$, $`a\gt 0`$, and $`s\ge 1`$. For every $`m\times m`$ matrix $`A`$ with all entries in $`[a, sa]`$:
+>
+> **(a)** **Sharp Hamiltonian-cycle ratio.**
+>
+> ```math
+> \frac{\mathop{\mathrm{HC}}_m(A)}{\mathop{\mathrm{per}}(A)} \;\ge\; \frac{1}{m\,E_m(s-1)} \;=\; \frac{1}{m\sum_{c=0}^{m}\frac{(s-1)^c}{c!}} \;\gt \; \frac{e^{-(s-1)}}{m},
+> ```
+>
+> with *exact equality* attained by the identity-boosted matrix $`A_* = a\big((s-1)I_m + J_m\big)`$. In particular, for entries in $`[1/2,1]`$ ($`s=2`$),
+>
+> ```math
+> \frac{\mathop{\mathrm{HC}}_m(A)}{\mathop{\mathrm{per}}(A)} \;\ge\; \frac{1}{m\sum_{c=0}^{m}\frac{1}{c!}} \;\gt \; \frac{1}{e m}.
+> ```
+>
+> **(b)** **Optimal-exponent**$`\alpha`$\-permanent ratio. For every $`0\lt \alpha\le 1`$,
+>
+> ```math
+> \frac{\mathop{\mathrm{per}}_\alpha(A)}{\mathop{\mathrm{per}}(A)} \;\ge\; \frac{\alpha^{\overline{m}}}{m!\,E_m(s-1)} \;\gt \; e^{-(s-1)}\prod_{j=1}^{m}\frac{j-1+\alpha}{j} \;=\; \Omega_{s,\alpha}\!\left(m^{-(1-\alpha)}\right).
+> ```
+
+**Theorem** (Exact Optimal Diagonal Scaling of Cross-Ratio-Bounded Matrices) · `thm:scaling`
+
+> Let $`A\in\mathbb{R}_{\gt 0}^{m\times m}`$ ($`m\ge 2`$) have cross-ratio $`R=R(A)\ge 1`$. Then there exist positive diagonal matrices $`D_1,D_2`$ such that every entry of $`\widetilde{A}=D_1 A D_2`$ satisfies
+>
+> ```math
+> 1 \;\le\; \widetilde{A}_{ij} \;\le\; R^{\,1 - 1/m} \qquad (1\le i,j\le m).
+> ```
+>
+> Moreover, the exponent $`1-1/m`$ is *exact*: for the upper-triangular matrix $`U_{ij} := R`$ if $`i\le j`$ and $`U_{ij} := 1`$ if $`i\gt j`$, we have $`R(U)=R`$ and $`\inf_{D_1,D_2\gt 0} \frac{\max_{i,j}(D_1 U D_2)_{ij}}{\min_{i,j}(D_1 U D_2)_{ij}} = R^{1-1/m}`$.
+
+**Theorem** (Universal $`\Omega_R(1/m)`$ Collapse and Fixed-Degree FPRAS) · `thm:fpras`
+
+> Let $`A\in\mathbb{Q}_{\gt 0}^{m\times m}`$ ($`m\ge 2`$) have cross-ratio $`R=R(A)\ge 1`$.
+>
+> **(a)** **Universal linear-degree bounds.** Writing $`s_m(R) := R^{1-1/m}`$,
+>
+> ```math
+> \frac{\mathop{\mathrm{HC}}_m(A)}{\mathop{\mathrm{per}}(A)} \;\ge\; \frac{1}{m\,E_m(s_m(R)-1)} \;\gt \; \frac{e^{-(R-1)}}{m},
+> ```
+>
+> and for every $`0\lt \alpha\le 1`$,
+>
+> ```math
+> \frac{\mathop{\mathrm{per}}_\alpha(A)}{\mathop{\mathrm{per}}(A)} \;\ge\; \frac{\alpha^{\overline{m}}}{m!\,E_m(s_m(R)-1)} \;\gt \; e^{-(R-1)}\prod_{j=1}^{m}\frac{j-1+\alpha}{j} \;=\; \Omega_{R,\alpha}\!\left(m^{-(1-\alpha)}\right).
+> ```
+>
+> **(b)** **Fixed-degree FPRAS.** For every fixed $`R\ge 1`$ and $`0\lt \alpha\le 1`$, both $`\mathop{\mathrm{HC}}_m(A)`$ and $`\mathop{\mathrm{per}}_\alpha(A)`$ admit fully polynomial randomized approximation schemes whose running time is $`\widetilde{O}\!\big(e^{R-1} m \varepsilon^{-2}\cdot T_{\mathrm{JSV}}(m,\varepsilon,L)\big)`$ for $`\mathop{\mathrm{HC}}_m(A)`$ and $`\widetilde{O}\!\big(e^{R-1} m^{1-\alpha}\varepsilon^{-2}\cdot T_{\mathrm{JSV}}(m,\varepsilon,L)\big)`$ for $`\mathop{\mathrm{per}}_\alpha(A)`$, where $`T_{\mathrm{JSV}}`$ is the time of one JSV permanent sample and $`L`$ is the input bit length. In particular, the polynomial degree in $`m`$ is *independent of*$`R`$.
+
+**Theorem** (Two-Sided Ewens Stochastic Domination and $`\alpha`$\-Permanent Sandwich) · `thm:ewens`
+
+> Let $`A\in\mathbb{R}_{\gt 0}^{m\times m}`$ have cross-ratio $`R=R(A)\ge 1`$, and let $`\sigma\sim\mu_A`$.
+>
+> **(a)** **Stochastic domination.** The cycle count $`c(\sigma)`$ satisfies the exact two-sided stochastic ordering
+>
+> ```math
+> C_{m,1/R} \;\preceq_{\mathrm{st}}\; c(\sigma) \;\preceq_{\mathrm{st}}\; C_{m,R}.
+> ```
+>
+> **(b)** **Two-sided**$`\alpha`$\-permanent envelope. For every $`\alpha\ge 1`$,
+>
+> ```math
+> \prod_{t=1}^{m}\frac{R(t-1)+\alpha}{R(t-1)+1} \;\le\; \frac{\mathop{\mathrm{per}}_\alpha(A)}{\mathop{\mathrm{per}}(A)} \;\le\; \prod_{t=1}^{m}\frac{t-1+\alpha R}{t-1+R},
+> ```
+>
+> and both inequalities reverse for $`0\lt \alpha\le 1`$. In particular, $`\mathop{\mathrm{HC}}_m(A)/\mathop{\mathrm{per}}(A) \le \prod_{j=1}^{m-1}\frac{j}{j+1/R} = O_R(m^{-1/R})`$.
+>
+> **(c)** **Cycle-count concentration.** Writing $`H_m = \sum_{t=1}^m \frac{1}{t}`$, the expectation satisfies $`\frac{1}{R}H_m - \frac{R-1}{R} \le \mathbb{E}[c(\sigma)] \le R H_m`$, and for every $`\delta\gt 0`$,
+>
+> ```math
+> \mathbb{P}\!\big(c(\sigma) \ge (1+\delta)\mu_+\big) \le \exp\!\left(-\frac{\delta^2\mu_+}{2+\delta}\right), \qquad \mathbb{P}\!\big(c(\sigma) \le (1-\delta)\mu_-\big) \le \exp\!\left(-\frac{\delta^2\mu_-}{2}\right),
+> ```
+>
+> where $`\mu_+ := \sum_{t=1}^m \frac{R}{t-1+R}`$ and $`\mu_- := \sum_{t=1}^m \frac{1}{R(t-1)+1}`$.
+
+<sub>Also in `balanced_hamiltonian_permanents.tex`, not listed: 2 lemmas.</sub>
+
 #### block_holant_research
 
 **Exact Counting Below the Exponential Scale — Arbitrary-degree histogram constraints, rank-one interactions, and the largest cyclic block** — [`paper.tex`](packages/theoretical-computer-science/exact-and-approximate-counting/block_holant_research/paper.tex)
