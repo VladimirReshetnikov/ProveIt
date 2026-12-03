@@ -117,6 +117,39 @@ private theorem read_keep (raw q : PTm n) (e : Fin n → ℕ) (hq : 0 < termValu
   rw [← htot]
   exact hb
 
+/-- The retention test used by the actual ordered list. -/
+def retention (q raw : PTm n) : PTm n := inst2 keep raw q
+
+/-- The insertion rank of the raw code in the actual ordered list. -/
+def indexOfRaw (q raw : PTm n) : PTm n := rank keep raw q
+
+/-- A bounded retained raw code is stored at its computed rank. -/
+theorem indexOfRaw_lookup (q raw : PTm n) (hb : Γ ⊢[PRAAx] lt raw (rawBound q (totientT q)))
+    (hk : Γ ⊢[PRAAx] neg (retention q raw ≐ zero)) :
+    Γ ⊢[PRAAx] lt (indexOfRaw q raw) (count q) ⋏ rawAt q (indexOfRaw q raw) ≐ raw :=
+  FilteredEnumerationCode.listed keep (limit q) q raw hb hk
+
+/-- At a positive modulus the retained bit reads back the exact character rule. -/
+theorem read_retention (q raw : PTm n) (e : Fin n → ℕ) (hq : 0 < termValue q e) :
+    termValue (retention q raw) e ≠ 0 ↔
+      Valid (termValue q e) (termValue (totientT q) e)
+        (digits (termValue raw e) (termValue (totientT q) e)) :=
+  read_keep raw q e hq
+
+/-- Checked readback of the actual rank and the stored raw code at that rank. -/
+theorem read_indexOfRaw_lookup (q raw : PTm n) (e : Fin n → ℕ)
+    (hb : termValue raw e < termValue (rawBound q (totientT q)) e)
+    (hk : termValue (retention q raw) e ≠ 0) :
+    termValue (indexOfRaw q raw) e < termValue (count q) e ∧
+      termValue (rawAt q (indexOfRaw q raw)) e = termValue raw e := by
+  let bound := lt raw (rawBound q (totientT q))
+  let kept := neg (retention q raw ≐ zero)
+  have hbound : naturalTerms.Holds bound e := (holds_lt _ _ e).2 hb
+  have hkept : naturalTerms.Holds kept e := hk
+  have H := naturalTerms_sound (indexOfRaw_lookup (Γ := [kept,bound]) q raw Prf.hyp1 Prf.hyp0)
+    e (by simp [hbound,hkept])
+  exact ⟨(holds_lt _ _ e).1 H.1,H.2⟩
+
 /-- Each live index returned by the finite program is a valid character code. -/
 theorem read_rawAt_valid (q i : PTm n) (e : Fin n → ℕ) (hq : 0 < termValue q e)
     (hi : termValue i e < termValue (count q) e) :
