@@ -139,7 +139,7 @@ theorem vertex_in_wide_disk (J S H i j : PTm n)
     ipra_simps
     ring
 
-private theorem ordinate_bound (S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+theorem vertex_ordinate_bound (S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hj : Γ ⊢[PRAAx] le j (two*(S*H))) :
     Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient j (S*H) S) H one := by
   apply bounded_of_cleared _ _ _ _ _ hS (le_refl one) (ComplexPhase.coefficient_represents _ _ _ hS)
@@ -166,7 +166,7 @@ theorem cross_agreement_at_vertex (q ordinal J S H i j : PTm n)
   have hLeft : Γ ⊢[PRAAx] le S (two*i) := by
     ipra_le 2*sl hl + 5*sl (zero_le S)
   have hRaw : Γ ⊢[PRAAx] RawCharacterCauchyName.source q ordinal i S j (S*H) S H :=
-    .andI hq (.andI ho (.andI hS (.andI hLeft (.andI hS (ordinate_bound S H j hS hj)))))
+    .andI hq (.andI ho (.andI hS (.andI hLeft (.andI hS (vertex_ordinate_bound S H j hS hj)))))
   have target := RetainedWideEvaluatorAgreement.cross_agreement q ordinal J i S j (S*H) S H (.andI hRaw hz)
   exact cross_data_congr _ _ _ _ _ _ (congrPairT (.eqRefl _) (congrPairT (.eqRefl _) e)) (.eqRefl _) target
 

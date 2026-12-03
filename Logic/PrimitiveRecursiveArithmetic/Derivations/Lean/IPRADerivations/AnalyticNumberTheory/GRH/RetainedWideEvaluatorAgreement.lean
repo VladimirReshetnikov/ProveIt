@@ -72,7 +72,8 @@ private theorem report_and_integral_radius (J z : PTm n)
     (bounded_radius_mono _ _ _ _ _ h128 h128 (mul_le_mul_right (num 128) hInner) h)
     (bounded_radius_mono _ _ _ _ _ h128 (le_refl one) anchorPrice h)
 
-private def rowInputs (H B M P K b den j A : PTm n) : Fm PTm n :=
+/-- All guards for the uniform original raw row comparison at the anchor radius. -/
+def rowInputs (H B M P K b den j A : PTm n) : Fm PTm n :=
   le H (unit B) ⋏ le one M ⋏ le one b ⋏ le one den ⋏
     le (rawClock (observationClockAtRadius P B A M) b) K ⋏
     le (meshPrecisionAtRadius P B A) j ⋏ le (P+one+num 4*(B*A)) M
@@ -108,7 +109,8 @@ private theorem one_row (H B M P K j J a b tpos tneg den i : PTm n)
       (GaussianRationalFiniteSum.sum_index_congr GaussianRationalPolynomialExponential.scalarBody countEq (.eqRefl _))
   exact distance_congr (.eqRefl _) exactRow (.eqRefl _) (.eqRefl _) near
 
-private theorem rows (H B M P K j J a b tpos tneg den : PTm n)
+/-- Lift the original raw row comparison to every row of the supplied prefix. -/
+theorem weight_rows_at_anchor_radius (H B M P K j J a b tpos tneg den : PTm n)
     (h : Γ ⊢[PRAAx] rowInputs H B M P K b den j (anchor J))
     (hz : Γ ⊢[PRAAx] bounded (centeredQuery J a b tpos tneg den) (anchor J) one) :
     Γ ⊢[PRAAx] weightRows H K P a b tpos tneg den (anchor J) j (pred M)
@@ -172,7 +174,7 @@ theorem same_precision (q ordinal J a b tpos tneg den R s : PTm n)
       (le_trans hphase clocks.taylorStage) hC h.andE₂ hH clocks.taylorCutoff clocks.degreePayment
   exact names_against_common_rows_of_taylor_prefix q ordinal J s k t z K P a b tpos tneg den R (num 15)
     hRaw hTaylor clocks.taylorStage clocks.rawCutoff clocks.start fold clocks.root (le_add_right P C)
-    (le_refl P) (rows H B M P K j J a b tpos tneg den hInputs hRad.andE₂)
+    (le_refl P) (weight_rows_at_anchor_radius H B M P K j J a b tpos tneg den hInputs hRad.andE₂)
 
 /-- The two original retained evaluator names agree in iPRA at all
 precisions for every admissible rational query in the wider clipped disk. -/

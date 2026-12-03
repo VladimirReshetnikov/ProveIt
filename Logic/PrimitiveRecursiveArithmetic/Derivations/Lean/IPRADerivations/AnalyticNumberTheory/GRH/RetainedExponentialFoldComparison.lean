@@ -144,28 +144,32 @@ open RetainedTaylorCommonSampling (rootClock logClock errorCost exponentialData)
 open QuarticTaylorCoefficientProgram (anchor)
 open QuarticTaylorBudgets (coefficientPrecisionFor termCountFor termCountFor_positive)
 
+def comparisonCostWithTail (q R E T : PTm n) : PTm n :=
+  RawCharacterPrunedSampling.comparisonCost q R+pw (num 3) (num 8)*E+(T+errorCost+one)
+
 def comparisonCost (q R E : PTm n) : PTm n :=
-  RawCharacterPrunedSampling.comparisonCost q R+pw (num 3) (num 8)*E+(pw (num 3) (num 8)+errorCost+one)
+  comparisonCostWithTail q R E (pw (num 3) (num 8))
 
 /-- The Taylor-side estimate used in the fold comparison, at the
 original scheduled table and the literal common prefix. -/
-def taylorPrefixDistance (q ordinal J s k H z : PTm n) : Fm PTm n :=
+def taylorPrefixDistance (q ordinal J s k H z : PTm n)
+    (Tcost : PTm n := pw (num 3) (num 8)) : Fm PTm n :=
   let T := entry (block q) ordinal
   let M := termCountFor q J k
   distanceBounded
     (sum (rowSumBody cell) H (pairT M (exponentialData q ordinal J k z)))
     (evaluate (NonprincipalExponentTaylorTable.scheduledTable (sndT T) q (fstT T) J k) z)
-    (pw (num 3) (num 8)+errorCost) (unit s)
+    (Tcost+errorCost) (unit s)
 
 /-- Combine the original raw prefix estimate, common row bounds and
 a Taylor prefix estimate at the same cutoff. -/
-theorem names_against_common_rows_of_taylor_prefix (q ordinal J s k t z K p a b tpos tneg den R E : PTm n)
+theorem names_against_common_rows_with_tail (q ordinal J s k t z K p a b tpos tneg den R E Tcost : PTm n)
     (hRaw : Γ ⊢[PRAAx] RawCharacterCauchyName.source q ordinal a b tpos tneg den R)
     (hTaylor : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J z)
     (hk : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock s) k)
     (hst : Γ ⊢[PRAAx] le s t)
     (hStart : Γ ⊢[PRAAx] le R (RawCharacterPrunedSampling.shortCutoff q t))
-    (hTaylorFold : Γ ⊢[PRAAx] taylorPrefixDistance q ordinal J s k (RawCharacterPrunedSampling.shortCutoff q t) z)
+    (hTaylorFold : Γ ⊢[PRAAx] taylorPrefixDistance q ordinal J s k (RawCharacterPrunedSampling.shortCutoff q t) z Tcost)
     (hRoot : Γ ⊢[PRAAx] le
       (CharacterRootPhaseCutoffs.phasePrecisionFloor
         (RawCharacterPrunedSampling.inputPrecision s (RawCharacterPrunedSampling.shortCutoff q t)))
@@ -178,7 +182,7 @@ theorem names_against_common_rows_of_taylor_prefix (q ordinal J s k t z K p a b 
     Γ ⊢[PRAAx] distanceBounded
       (ap2 RawCharacterGrowingWeightName.nameF s (RawCharacterGrowingWeightName.data q ordinal a b tpos tneg den R))
       (ap2 RetainedTaylorEvaluationName.nameF s (RetainedTaylorEvaluationName.data q ordinal J z))
-      (comparisonCost q R E) (unit s) := by
+      (comparisonCostWithTail q R E Tcost) (unit s) := by
   let H := RawCharacterPrunedSampling.shortCutoff q t
   let P := RawCharacterPrunedSampling.inputPrecision s H
   let M := termCountFor q J k
@@ -212,6 +216,29 @@ theorem names_against_common_rows_of_taylor_prefix (q ordinal J s k t z K p a b 
   exact distance_triangle_same _ _ _ _ _ _ (unit_positive s)
     (distance_triangle_same _ _ _ _ _ _ (unit_positive s) raw fold)
     (distance_triangle_same _ _ _ _ _ _ (unit_positive s) hTaylorFold tail)
+
+theorem names_against_common_rows_of_taylor_prefix (q ordinal J s k t z K p a b tpos tneg den R E : PTm n)
+    (hRaw : Γ ⊢[PRAAx] RawCharacterCauchyName.source q ordinal a b tpos tneg den R)
+    (hTaylor : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J z)
+    (hk : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock s) k)
+    (hst : Γ ⊢[PRAAx] le s t)
+    (hStart : Γ ⊢[PRAAx] le R (RawCharacterPrunedSampling.shortCutoff q t))
+    (hTaylorFold : Γ ⊢[PRAAx] taylorPrefixDistance q ordinal J s k (RawCharacterPrunedSampling.shortCutoff q t) z)
+    (hRoot : Γ ⊢[PRAAx] le
+      (CharacterRootPhaseCutoffs.phasePrecisionFloor
+        (RawCharacterPrunedSampling.inputPrecision s (RawCharacterPrunedSampling.shortCutoff q t)))
+      (rootClock q J k))
+    (hK : Γ ⊢[PRAAx] le (RawCharacterPrunedSampling.inputPrecision s (RawCharacterPrunedSampling.shortCutoff q t)) K)
+    (hp : Γ ⊢[PRAAx] le (RawCharacterPrunedSampling.inputPrecision s (RawCharacterPrunedSampling.shortCutoff q t)) p)
+    (hRows : Γ ⊢[PRAAx] weightRows (RawCharacterPrunedSampling.shortCutoff q t) K p a b tpos tneg den
+      (anchor J) (logClock q J k) (pred (termCountFor q J k)) z E
+      (unit (RawCharacterPrunedSampling.inputPrecision s (RawCharacterPrunedSampling.shortCutoff q t)))) :
+    Γ ⊢[PRAAx] distanceBounded
+      (ap2 RawCharacterGrowingWeightName.nameF s (RawCharacterGrowingWeightName.data q ordinal a b tpos tneg den R))
+      (ap2 RetainedTaylorEvaluationName.nameF s (RetainedTaylorEvaluationName.data q ordinal J z))
+      (comparisonCost q R E) (unit s) :=
+  names_against_common_rows_with_tail q ordinal J s k t z K p a b tpos tneg den R E (pw (num 3) (num 8))
+    hRaw hTaylor hk hst hStart hTaylorFold hRoot hK hp hRows
 
 /-- Combine the two short-prefix comparisons at a common original
 geometric cutoff. Each side retains its original Cauchy program. -/
