@@ -135,6 +135,20 @@ theorem arctanSample_succ (b p : PTm k) :
   (GaussianRationalFiniteSum.sum_succ arctanBody p b).eqTrans
     (GaussianRationalSyntheticDivision.qadd_congr (.eqRefl _) (arctan_body_at p b))
 
+/-- The signed real numerator of the literal Machin summand. -/
+abbrev arctanNumerator (i : PTm k) : PTm k := code (sign i) (ZT.ofNat zero)
+
+theorem arctanNumerator_normSq (i : PTm k) :
+    Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq (arctanNumerator i) ≐ one :=
+  sign_normSq i
+
+/-- Real numerator and positive denominator represented by the actual summand. -/
+theorem arctanTerm_represents (b i : PTm k)
+    (hd : Γ ⊢[PRAAx] le one (succ (two*i)*pw b (succ (two*i)))) :
+    Γ ⊢[PRAAx] GaussianRationalHorner.represents (arctanTerm b i) (arctanNumerator i)
+      (succ (two*i)*pw b (succ (two*i))) :=
+  GaussianRationalHorner.ofGaussian_represents _ _ hd
+
 private theorem read_sign (i : PTm k) (e : Fin k → ℕ) :
     readInteger (sign i) e = (-1 : ℝ)^(termValue i e) := by
   have hOne : termValue (one : PTm k) e = 1 := rfl
