@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,geometry,xcolor,hyperref,fancyhdr}
+\geometry{letterpaper,margin=0.92in}
+\definecolor{navy}{HTML}{17384B}
+\definecolor{teal}{HTML}{006F73}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,pdftitle={Perfect centerless groups with programmable characteristic complexity gaps}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{navy} PERFECT GROUPS AND ARITHMETIC COMPLEXITY}\fancyhead[R]{\small\sffamily Research note}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}\newcommand{\rank}{\operatorname{rank}}\newcommand{\tr}{\operatorname{tr}}\newcommand{\poly}{\operatorname{poly}}\newcommand{\arank}{\widetilde{R}}\newcommand{\OO}{\mathcal O}
+\title{\vspace{-1.0em}\bfseries\color{navy} Perfect centerless groups with programmable characteristic complexity gaps\\[5pt]\large\normalfont Sharp exponents for convolution, powering, and generic inversion}
+\author{Research note based on the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle\thispagestyle{plain}
+\begin{abstract}
+Fix a prime $p\ge7$. For every $0\le\theta\le1$ we construct explicit finite perfect, centerless groups $G_t$ of the same order $N_t=60p^{8t+9}$, with quotient $A_5$ and a class-two normal $p$-subgroup whose derived subgroup has order $p^9$. Assuming the catalogued characteristic-dependent convolution theorem and matrix-multiplication exponent $\omega=9/4$, their exact arithmetic complexity exponent is $1$ in characteristic $p$ and $1+\theta/8$ in \emph{every} other characteristic, including characteristics dividing $60$. The same exponents hold for the multiplication tensor's ordinary and asymptotic rank along the growing family, one cubic convolution coefficient, squaring, every fixed power prime to $p$, and generic rational inversion. More precisely the non-$p$ cost is bounded below by a constant times $N_tp^d$ and above by $N_t^{\epsilon}$ times this scale, where $1\le d\le t$ is an integer parameter and $d/t\to\theta$. The construction couples two copies of the four-dimensional deleted permutation module of $A_5$ through a nine-dimensional space of traceless self-adjoint endomorphisms. A constant-index transfer removes the central and abelianization obstructions without changing the exponent; a mixed-jet argument recovers a direct sum of full matrix products from arbitrary rational inversion circuits. The modular upper bounds are independent of the claimed nonmodular matrix-multiplication result. All imported claims are explicitly identified; priority and formal verification of this extension remain open.
+\end{abstract}
+
+\section{Statement of the result}
+A group is \emph{perfect} if $[G,G]=G$, and \emph{centerless} if $Z(G)=1$. Neither property is compatible with a nontrivial abelian direct factor. In particular a perfect group has no nontrivial one-dimensional representation over any field. The earlier characteristic-convolution result in ProveIt~\cite{cc} gives a continuous exponent gap for class-two $p$-groups, including extraspecial groups. We show the same gap persists when both the center and the abelianization of the \emph{whole group} are trivial, with the added feature that different gaps occur at identical group orders.
+
+For a field $K$ and a finite group $G$ let $A=K[G]$ in the group basis, with $N=|G|$. We use formal, division-free straight-line circuits with binary scalar addition, subtraction and multiplication for $M_G:(a,b)\mapsto ab$, $C_G:(a,b,c)\mapsto[1](abc)$, and $P_{G,k}:a\mapsto a^k$. Here $[1]$ denotes the coefficient of the group identity. The cost of generic inversion $I_G:a\mapsto a^{-1}$ is instead the number of scalar arithmetic gates, including divisions by nonzero rational functions, computing the formal rational map. Inputs are independent indeterminates even over finite fields. Constants in $K$ are allowed. Denote the corresponding minimum sizes by $L_K(\cdot)$. For the multiplication tensor $T_G$, $R_K(T_G)$ is ordinary tensor rank and $\arank_K(T_G)=\lim_{m\to\infty}R_K(T_G^{\otimes m})^{1/m}$. An exponent along a family means the limsup of $\log L/\log N$, or equivalently the infimum of exponents admitting an $O(N^{a+\epsilon})$ bound for every $\epsilon>0$.
+
+\begin{theorem}[Finite-size gap and its continuous spectrum]\label{main}
+For every fixed prime $p\ge7$ and integers $t\ge1$, $1\le d\le t$, there is an explicit group $G_{t,d}=P_{t,d}\rtimes A_5$ such that
+\[
+ |G_{t,d}|=N_t=60p^{8t+9},\quad [G_{t,d},G_{t,d}]=G_{t,d},\quad Z(G_{t,d})=1,
+ \qquad |[P_{t,d},P_{t,d}]|=p^9.
+\]
+The subgroup $P_{t,d}$ is a class-two exponent-$p$ group. For each of the quantities
+\[
+ L_K(M_G),\quad L_K(C_G),\quad R_K(T_G),\quad \arank_K(T_G),\quad
+ L_K(P_{G,k}),\quad L_K(I_G),
+\]
+where $k\ge2$ is fixed and $p\nmid k$, the following estimates hold. Constants may depend on $p,K,k$ but not on $t,d$:
+\begin{align*}
+ \operatorname{char} K=p:&\qquad \Omega(N_t)\ \le\ L\ \le\ O(N_t\poly(t)),\\
+ \operatorname{char} K\ne p:&\qquad \Omega(N_tp^d)\ \le\ L\ \le\ O_\epsilon(N_t^{1+\epsilon}p^d)\qquad (\epsilon>0).
+\end{align*}
+The modular assertions are unconditional given the explicit modular algorithm of \cite{cc}; the nonmodular assertions use the accepted catalog inputs in Section~\ref{inputs}. For generic inversion the lower bound permits divisions and arbitrary field constants. Over $\F_p$ the modular convolution algorithm and an algorithm for inversion on all units have bit complexity $N_t\poly(t)$ on a random-access machine, with the fixed $p$ absorbed in the constant.
+
+Consequently, choosing $d_t=\max(1,\lfloor\theta t\rfloor)$ yields the exponent $1$ in characteristic $p$ and $1+\theta/8$ otherwise, simultaneously for all the displayed quantities. In particular the two extremes $1$ and $9/8$ occur for the same orders $N_t$ and the same quotient $A_5$.
+\end{theorem}
+
+\begin{remark}
+The result concerns families of growing groups, not the exponent of repeated tensor powers of a single fixed group. $\arank_K(T_{G_{t,d}})$ is estimated for each fixed $(t,d)$, then its growth with $t$ is analyzed. We do not claim its exact finite value, uniform nonmodular algorithms attaining the source matrix multiplication exponent, bit-complexity lower bounds, or results for finite simple groups.
+\end{remark}
+
+\section{Imported facts and dependency boundary}\label{inputs}
+The root theorem index, its web index, the Anthropic and OpenAI theoretical-computer-science indices, and the Hexagon complexity catalog were examined using the GitHub connector. The specific dependencies of the proof are the following.
+
+\paragraph{I. Characteristic-dependent convolution.} We use Theorem 1.2 (label \texttt{thm:main}) of the ProveIt package \texttt{characteristic\_convolution}~\cite{cc}, in the following form. For a central extension $1\to Z\cong\F_p^z\to P\to\F_p^v\to1$, let $B_\lambda$ be the alternating form obtained by applying $\lambda\in Z^*$ to the commutator. Put
+\begin{equation}\label{eq:S}
+ S(P)=p^v\sum_{\lambda\in Z^*}p^{\rank(B_\lambda)/8}.
+\end{equation}
+For $\operatorname{char}K\ne p$, both $L_K(M_P)$ and $L_K(C_P)$ are $\Omega(S(P))$ and $O_\epsilon(|P|^\epsilon S(P))$, and $\arank_K(T_P)=S(P)$. In characteristic $p$, with a bilinear section cocycle, the algorithm has size
+\[
+ O_p\bigl(|P|\poly(v+z) M_p(v,(p-1)z)\bigr),
+ \quad M_p(v,D)=\#\{\alpha\in\{0,\ldots,p-1\}^v:|\alpha|\le D\}.
+\]
+Thus fixed $z$ gives $|P|\poly(v)$ operations, uniformly in supplied ordered-lift coordinates. The modular algorithm is proved in that package without invoking the matrix-multiplication exponent. Its nonmodular proof also gives a fast, invertible change to matrix-block coordinates over a splitting extension $E/K$ of degree at most $p(p-1)$, in $O_p(|P|\poly(v+z))$ operations. The blocks for each $\lambda$ are $p^{v-r_\lambda}$ copies of $M_{p^{r_\lambda/2}}(E)$, where $r_\lambda=\rank B_\lambda$. This is the content of the Fourier decomposition and transform argument in the same source (around source lines 224--236).
+
+\paragraph{II. Square matrix multiplication and asymptotic direct sums.} The web catalog's OpenAI family 379.6~\cite{omega} states $\omega_E=9/4$ over every field $E$ in the formal arithmetic model. The package \texttt{asymptotic\_sum\_formula}~\cite{sum} gives
+\begin{equation}\label{eq:direct}
+ \arank_E\left(T_{\prod_{j=1}^b M_{m_j}(E)}\right)=\sum_{j=1}^b m_j^{9/4}.
+\end{equation}
+For these square blocks the lower bound is also the standard asymptotic sum inequality evaluated at the accepted $\omega_E$. Only square, not rectangular, multiplication is used. The equalities are assumed as requested, not independently established in this note. In particular the numerical lower bounds would not follow from a $9/4$ \emph{upper} bound on $\omega$ alone.
+
+\section{The equivariant group construction}
+Let $H=A_5$ act on $\F_p^5$ by even permutations. Set
+\[
+ W=\{(w_1,\ldots,w_5)\in\F_p^5:\textstyle\sum_i w_i=0\},\quad
+ \langle u,v\rangle=\sum_i u_i v_i.
+\]
+Because $p\ge7$, the invariant constant line is a direct complement and the form on the four-dimensional $W$ is nondegenerate. Write $S^*$ for the adjoint of an endomorphism of $W$. The coefficient module is
+\[
+ Z=\{S\in\operatorname{End}(W): S^*=S,\ \tr S=0\},
+ \qquad \dim Z=10-1=9.
+\]
+We regard $Z$ as an additive group, and let $H$ act by conjugation. For $u,v\in W$ put
+\begin{equation}\label{eq:beta}
+ D(u,v)=\frac12(uv^*+vu^*)-\frac{\langle u,v\rangle}{4}I_W\in Z,
+ \qquad v^*(w)=\langle v,w\rangle.
+\end{equation}
+This is $H$-equivariant, symmetric and bilinear.
+
+\begin{lemma}[Module properties]\label{modules}
+The actions satisfy $W^H=Z^H=0$, the action on $W$ is faithful, and $D(W,W)$ spans $Z$. There exists $\lambda\in Z^*$ for which $(u,v)\mapsto\lambda D(u,v)$ is a nondegenerate bilinear form on $W$.
+\end{lemma}
+\begin{proof}
+A fixed vector in the permutation representation is constant; a constant vector in $W$ is zero since $p\nmid5$. An element acting trivially on $W$ acts trivially on the constant line as well, hence on all five coordinate vectors. The permutation action is faithful.
+
+The group $A_5$ acts doubly transitively on the five points: a bijection of ordered pairs extends to a permutation, and its parity can be corrected by swapping two of the remaining three points. Thus an endomorphism of the permutation module commuting with every group element has constant diagonal entries and constant off-diagonal entries. Extend an $H$-equivariant endomorphism of $W$ by zero on the constant line. The preceding observation implies that its restriction to $W$ is scalar. Hence an invariant element of $Z$ is scalar and traceless, so is zero as $p\nmid4$.
+
+The rank-one endomorphisms $uv^*$ span $\operatorname{End}(W)$, by nondegeneracy of the form. Symmetrization $S\mapsto(S+S^*)/2$ projects onto the ten-dimensional self-adjoint subspace, and trace removal $S\mapsto S-(\tr S/4)I_W$ projects that subspace onto $Z$. Their composite sends $uv^*$ to $D(u,v)$, proving the spanning assertion.
+
+Choose an orthogonal basis for $W$ (ordinary diagonalization of a nondegenerate symmetric form in odd characteristic). Let $T$ act diagonally with eigenvalues $1,1,-1,-1$ in this basis. Then $T$ is self-adjoint, invertible and traceless. With $\lambda(S)=\tr(TS)$ one has
+\[
+ \lambda D(u,v)=\tfrac12(\langle v,Tu\rangle+\langle u,Tv\rangle)
+ =\langle Tu,v\rangle,
+\]
+which is nondegenerate.
+\end{proof}
+
+Set $e=2(t-d)$ and take
+\[
+ V=W^d\oplus W^d\oplus W^e,\qquad \dim V=8t.
+\]
+Write a vector of $V$ as $(a,b,c)$ in these three summands. The alternating $H$-equivariant form with values in $Z$ is
+\begin{equation}\label{eq:B}
+ B((a,b,c),(a',b',c'))=\sum_{i=1}^d\left(D(a_i,b'_i)-D(a'_i,b_i)\right).
+\end{equation}
+Define $P$ on $V\times Z$ by
+\begin{equation}\label{eq:law}
+ (v,z)(v',z')=(v+v',z+z'+\tfrac12 B(v,v')).
+\end{equation}
+Bilinearity gives associativity, the identity is $(0,0)$ and the inverse is $(-v,-z)$. The commutator is $(0,B(v,v'))$; the image spans $Z$ by Lemma~\ref{modules} and $d\ge1$. Consequently $[P,P]=\{0\}\times Z$. All elements have order dividing $p$, by alternation. The displayed equivariance makes $H$ act by automorphisms of $P$. Let $G=P\rtimes H$, with multiplication $(x,h)(y,k)=(x\,h(y),hk)$.
+
+\begin{lemma}[Perfectness and trivial center]\label{perfect}
+The group $G$ is perfect and centerless.
+\end{lemma}
+\begin{proof}
+The subgroup $[G,G]$ contains $H$ since $A_5$ is perfect, and contains $[P,P]=Z$. Modulo $Z$, $G$ is $V\rtimes H$, and the commutators with $H$ span $\sum_h(h-1)V$. This sum equals $V$: the average of the $H$-action is zero on $V$ because $V^H=0$ and $p\nmid60$; thus $v=60^{-1}\sum_h(v-hv)$ for every $v$. Therefore $[G,G]$ contains $P$ as well and equals $G$.
+
+If $(x,h)$ is central, conjugation on $P/Z=V$ induces the linear action of $h$, since conjugation by $x\in P$ is trivial modulo $Z$. Faithfulness on $W$ implies $h=1$. Centrality now forces $x=(v,z)\in P$ to be fixed by $H$. Both $V^H$ and $Z^H$ vanish, so $x=1$.
+\end{proof}
+
+\begin{lemma}[Sharp commutator rank]\label{rank}
+For the central extension $Z\to P\to V$ just constructed,
+\[
+ \max_{\lambda\in Z^*}\rank(\lambda B)=8d.
+\]
+\end{lemma}
+\begin{proof}
+The last $W^e$ summand lies in the radical of every $\lambda B$. The first $8d$ dimensions are an orthogonal direct sum, for this alternating form, of $d$ copies of the matrix $\begin{psmallmatrix}0&M_\lambda\\-M_\lambda^{\mathsf T}&0\end{psmallmatrix}$, where $M_\lambda$ represents $(u,v)\mapsto\lambda D(u,v)$. The rank is $2d\rank M_\lambda\le8d$. Lemma~\ref{modules} supplies an invertible $M_\lambda$, attaining equality.
+\end{proof}
+
+\section{Convolution and rank: a constant-index transfer}
+\begin{lemma}[Convolution through a semidirect product]\label{transfer}
+If $G=P\rtimes H$ with $|H|=h$ fixed, then over every field
+\begin{align*}
+ L_K(M_P)&\le L_K(M_G)\le h^2 L_K(M_P)+O(h^2|P|),\\
+ L_K(C_P)&\le L_K(C_G)\le 2L_K(M_G),\\
+ \arank_K(T_P)&\le\arank_K(T_G)\le R_K(T_G)\le 2 L_K(M_G).
+\end{align*}
+The upper bound for $C_G$ uses two full convolutions; linear permutations of coefficients are wiring operations.
+\end{lemma}
+\begin{proof}
+Support the inputs on $P$ and restrict the output to $P$ for the first lower bound. For the scalar lower bound support all three inputs on $P$. Write $a=\sum_{h\in H}a_h h$ and $b=\sum_{k\in H}b_k k$ with $a_h,b_k\in K[P]$. Then
+\begin{equation}\label{eq:coset}
+ (ab)_\ell=\sum_{hk=\ell}a_h\,h(b_k).
+\end{equation}
+The automorphism acts by a permutation in the group basis; there are $h^2$ products and at most $h^2|P|$ additions. Restriction of the bilinear map is restriction of its tensor and persists under every tensor power, giving the third lower bound. The last inequality is the standard bilinear extraction: track degrees $(0,0),(1,0),(0,1),(1,1)$ of each intermediate polynomial. A multiplication gate creates at most two products of an $a$-linear form and a $b$-linear form in the mixed part. Subsequent propagation of mixed parts is linear. This expresses the output as a sum of at most twice the number of gates of rank-one tensors.
+\end{proof}
+
+Apply Input I with $v=8t,z=9$, using $B/2$ as the section cocycle. The source also permits ordered lifts: the basis of $V$ can be lifted as $(v_i,0)$, whose ordered product differs from the present section only by a readily computable central quadratic coordinate. This is a permutation of the $P$-basis. The degree cutoff $9(p-1)$ is constant, so $M_p(8t,9(p-1))=O_p((1+t)^{9(p-1)})$. In characteristic $p$ we obtain the stated modular upper bound. In every other characteristic Lemma~\ref{rank} gives
+\begin{equation}\label{eq:bounds}
+ p^{8t+d}\le S(P)=p^{8t}\sum_{\lambda\in Z^*}p^{\rank(\lambda B)/8}\le p^{8t+9+d}.
+\end{equation}
+As $N_t=60p^{8t+9}$, this is $\Theta_p(N_t p^d)$ uniformly in $t,d$. Input I and Lemma~\ref{transfer} prove the nonmodular assertions for convolution, its cubic scalar, and both ranks. This transfer does \emph{not} require $|H|$ to be invertible in the coefficient field: no Fourier transform on $H$ is used. In characteristics $2,3,5$, the entire group algebra may be nonsemisimple, but the normal $p$-subgroup algebra remains separable.
+
+For the modular rank lower bound, the first flattening of a unital algebra's multiplication tensor is injective (evaluate multiplication by the unit), so its rank is $N_t$. Tensor powers give $\arank\ge N_t$ as well. Lemma~\ref{transfer} then yields the circuit lower bound. The scalar $[1](abc)$ depends on each of the $N_t$ input coordinates of $a$ separately: for coordinate $g$, take $b=g^{-1},c=1$. A binary circuit with one output and $s$ gates depends on at most $s+1$ distinct input variables (count edges of the connected ancestor subgraph). Thus its cost is at least $N_t-1$.
+
+\section{Power maps and inversion}
+\subsection{A common nonmodular matrix-product obstruction}
+By Input I, for the character in Lemma~\ref{rank}, over a splitting extension there is a direct factor of $E[P]$ isomorphic to
+\begin{equation}\label{eq:block}
+ A_*=\prod_{j=1}^{b}M_m(E),\quad b=p^{8t-8d},\quad m=p^{4d}.
+\end{equation}
+This algebra is embedded by taking zero in all other factors. It is a subalgebra, not necessarily a unital subalgebra of $E[G]$. This is sufficient for multiplication and powering. Write $q=\lfloor m/3\rfloor$, so $q\ge m/4$ since $m\ge p^4\ge12$. The direct sum of $b$ independent $q$-by-$q$ products has rank at least its asymptotic rank, which by Input II is
+\begin{equation}\label{eq:obstruction}
+ b q^{9/4}\ge 4^{-9/4}p^{8t-8d}p^{9d}
+ =4^{-9/4}p^{8t+d}=\Omega_p(N_tp^d).
+\end{equation}
+This is a batched lower bound, not just the largest individual matrix block. When $d/t$ is small, counting all these independent products is essential.
+
+\begin{lemma}[Power-map extraction]\label{power}
+For every fixed integer $k\ge2$ and every $K$ of characteristic other than $p$, a division-free circuit for $a\mapsto a^k$ on $K[G]$ has size $\Omega_p(N_tp^d)$, without any restriction on $k$ modulo $\operatorname{char}K$.
+\end{lemma}
+\begin{proof}
+Extend scalars to $E$; the same circuit works. In each of the $b$ matrix blocks in \eqref{eq:block}, restrict the input to the $3q$-by-$3q$ block matrix (zero outside)
+\[
+ U(X,Y)=\begin{pmatrix} I_q&X&0\\0&0&Y\\0&0&0\end{pmatrix}.
+\]
+Its square has $(1,3)$ block $XY$, and its higher powers have the same block: the only length-$k$ directed path from block 1 to block 3 uses $k-2$ loops at 1, then the two off-diagonal steps. Direct multiplication also verifies this assertion for every $k\ge2$. Take zero in all other factors of $E[P]$ and use the inclusion into $E[G]$. The input restriction is affine linear, the output projection is linear, and their composition with powering computes the $b$ independent products. Extracting the mixed part as in Lemma~\ref{transfer} bounds their rank by twice the original circuit size; the affine constants do not affect that argument. Now use \eqref{eq:obstruction}.
+\end{proof}
+
+The power upper bound uses repeated squaring and multiplication, at most $2\lfloor\log_2 k\rfloor+1$ calls. In characteristic $p$, when $p\nmid k$, the derivative of $a^k$ at the unit in direction $h$ is $kh$. Hence the $N_t$ output polynomials are distinct and nonconstant. Each is homogeneous of degree $k\ge2$, so none is a scalar constant or an input coordinate. Each needs an output gate, and distinct polynomials need distinct gates; the lower bound is $N_t$. For $p\mid k$ the upper bound still holds but this modular lower-bound argument is not claimed. This proves the assertions for powers, including squaring since $p\ge7$.
+
+\subsection{Inversion upper bounds}
+\paragraph{Modular.} Let $J$ be the augmentation ideal of $K[P]$ in characteristic $p$. For any finite $p$-group the ideal satisfies $J^{|P|}=0$: induct on the order, using a central element $z$ of order $p$. The quotient group algebra modulo $(z-1)$ is the group algebra of $P/\langle z\rangle$; the image of $J$ is its augmentation ideal. By induction $J^{|P|/p}\subseteq(z-1)K[P]$, and $(z-1)^p=0$ by centrality and characteristic $p$. The trivial-group case is immediate. The ideal $I=\bigoplus_{h\in H}Jh$ of $K[G]$ is two-sided because $H$ preserves augmentation. Equation~\eqref{eq:coset} gives $I^{|P|}=0$ and $K[G]/I\cong K[H]$.
+
+For an input $a$, its image $\bar a$ in $K[H]$ is obtained in $O(N_t)$ additions. Inversion and unit testing in this fixed 60-dimensional algebra are constant-size linear algebra over $K$ (for an arbitrary unit use pivoting). If $\bar a$ is a unit, lift its inverse to $b\in K[H]\subseteq K[G]$. Then $ab=1-u$ with $u\in I$. Let $2^j\ge |P|$. The product identity
+\[
+ (1-u)^{-1}=\prod_{i=0}^{j-1}(1+u^{2^i})
+\]
+follows by telescoping and $u^{2^j}=0$. It uses $O(\log |P|)$ convolutions, after which $b(1-u)^{-1}$ is a right inverse of $a$, hence a two-sided inverse in this finite-dimensional algebra. Conversely a unit has unit image. This algorithm handles all units, and the same formulas give a generic rational circuit (no pivot branching is needed at a generic input). With fixed $p$, uniform indexing of group elements costs $\poly(t)$ bits per operation and field operations in $\F_p$ have constant size.
+
+\paragraph{Nonmodular.} Use $K[G]$ as a free right $K[P]$-module with basis the 60 elements of $H$. Left multiplication by $a$ is represented by a matrix $L_a\in M_{60}(K[P])$. Its $(h,k)$ entry is $h^{-1}(a_{hk^{-1}})$ if $a=\sum_{g\in H}a_g g$, since $a_g gk=gk\,(gk)^{-1}(a_g)$. The group-basis coefficients of these entries are just permutations of inputs. At $a=1$, this matrix is the identity. Apply the source's fast block transform of $K[P]$ to every entry over $E$, a constant-degree extension. For each $\lambda$ this gives $p^{8t-r_\lambda}$ matrices of size $60p^{r_\lambda/2}$ over $E$, where $r_\lambda=\rank(\lambda B)$.
+
+A generic $s$-by-$s$ matrix can be inverted in $O_{E,\epsilon}(s^{9/4+\epsilon})$ operations by the usual recursive Schur-complement formula and Input II. Explicitly, for block matrix $\begin{psmallmatrix}A&B\\C&D\end{psmallmatrix}$ invert $A$ and $D-CA^{-1}B$, then assemble the four blocks using a constant number of products. The recurrence after padding with identity blocks is $T(s)\le2T(s/2)+O(s^{9/4+\epsilon})$. All denominators in this procedure on the transformed $L_a$ are nonzero rational functions: at $a=1$ every matrix and every recursive pivot block is identity. Invert the block transforms and read the identity column of $L_{a^{-1}}=L_a^{-1}$ to recover $a^{-1}$. The cost is
+\[
+ O_{p,K,\epsilon}\left(N_t\poly(t)+\sum_{\lambda}p^{8t-r_\lambda}
+ (60p^{r_\lambda/2})^{9/4+\epsilon}\right)
+ = O_{p,K,\epsilon}(N_t^\epsilon S(P)).
+\]
+For the equality of scales, decrease the internal exponent tolerance if necessary and absorb polynomial factors. Simulate the extension arithmetic using a fixed basis containing $1$: addition and multiplication cost constant many $K$-operations; inversion is inversion of a constant-size multiplication matrix, with nonzero determinant over $K(\mathbf a)$. The result lies in $K(\mathbf a)$, so take its coefficient at $1$. This proves the required generic rational upper bound over the original field, even if its characteristic divides 60.
+
+\subsection{An inversion lower bound allowing divisions}
+\begin{lemma}[Mixed-jet extraction]\label{jet}
+Let a rational circuit of size $s$ over a field compute a vector rational function. Suppose the input is $a_0+tX+uY$, where the entries of $X,Y$ are linear in two disjoint blocks of indeterminates and every gate is defined at the constant point $a_0$. The coefficient of $tu$ in the output, computed in the ring with $t^2=u^2=0$, is a bilinear map of rank at most $3s$. Linear pre- and post-maps in the two input blocks and in the output preserve this bound.
+\end{lemma}
+\begin{proof}
+At a gate write $f=f_{00}+tf_{10}+uf_{01}+tuf_{11}$. The $10$ and $01$ parts are linear in the respective input blocks. Addition and subtraction propagate mixed parts linearly. At a multiplication gate,
+\[
+ (fg)_{11}=f_{00}g_{11}+f_{11}g_{00}+f_{10}g_{01}+f_{01}g_{10}.
+\]
+Thus at most two new products of independent linear forms are introduced. For reciprocation, when $g_{00}\ne0$,
+\[
+ (g^{-1})_{11}=-g_{11}/g_{00}^2+2g_{10}g_{01}/g_{00}^3.
+\]
+A division is reciprocation followed by multiplication, introducing at most three such products, including in characteristic two (where the coefficient 2 vanishes). All mixed output terms are linear combinations of the newly introduced products. This is a bilinear rank decomposition of size at most $3s$.
+\end{proof}
+
+\begin{lemma}[Inversion is hard in every non-$p$ characteristic]\label{inverse}
+Any rational circuit computing $a^{-1}$ on $K[G]$ in characteristic different from $p$ has size $\Omega_p(N_tp^d)$.
+\end{lemma}
+\begin{proof}
+Extend to the algebraic closure $E$ of $K$. This allows the split blocks \eqref{eq:block} and ensures that a nonempty Zariski open subset has an $E$-point. Choose a constant $a_0\in E[G]^\times$ at which every intermediate division of the circuit is defined. Such a point exists: invertibility and all nonzero rational denominators give finitely many nonzero polynomial avoidance conditions in the independent coordinates, over the infinite field $E$.
+
+Introduce independent perturbations $x,y\in E[G]$ using the input $a=a_0(1+tx+uy)$. In the truncated ring $t^2=u^2=0$,
+\[
+ a^{-1}=(1-tx-uy+tu(xy+yx))a_0^{-1}.
+\]
+Hence taking the mixed coefficient and multiplying on the right by $a_0$ gives $xy+yx$. These input and output transformations are linear in the respective variables; they need not be fast for a rank lower bound. Restrict $x,y$ to the split factor \eqref{eq:block} inside $E[P]$. In each matrix block set $x$ to have only a $(1,2)$ block $X$, and $y$ only a $(2,3)$ block $Y$, with block side $q$; all other coordinates are zero. Then $yx=0$ and the $(1,3)$ block of $xy+yx$ is $XY$. This restriction works in every characteristic, avoiding any division by 2. Lemma~\ref{jet} gives rank at most $3s$ for the $b$ independent products. Equation~\eqref{eq:obstruction}, applied over $E$, gives the result.
+\end{proof}
+
+The modular inversion lower bound is elementary: the derivative of the inverse map at the unit is $h\mapsto-h$, of rank $N_t$. In characteristic $p\ge7$ its rows are distinct and neither zero nor any coordinate row of the identity map. Therefore the $N_t$ inverse coordinates are distinct rational functions, none equal to an input variable or constant. At least $N_t$ gates are required. This argument uses the derivative of the rational function itself, which is regular at the unit, not a claim that an arbitrary implementing circuit is defined there. Together with the upper bounds, Lemmas~\ref{power} and \ref{inverse} finish Theorem~\ref{main}.
+
+\section{Interpretation, limits and reproducibility}
+Since $\log_p N_t=8t+9+\log_p60$, the bounds in Theorem~\ref{main} give
+\[
+ \lim_{t\to\infty}\frac{\log L}{\log N_t}=
+ \begin{cases}1,&\operatorname{char}K=p,\\1+\theta/8,&\operatorname{char}K\ne p,\end{cases}
+\]
+whenever $d_t/t\to\theta$. For example the choices $d_t=1,\max(1,\lfloor t/2\rfloor),t$ give the following limits.
+\begin{center}
+\begin{tabular}{lccc}\toprule
+ & $d_t=1$ & $d_t\sim t/2$ & $d_t=t$\\\midrule
+Characteristic $p$ & $1$ & $1$ & $1$\\
+Other characteristics & $1$ & $17/16$ & $9/8$\\\bottomrule
+\end{tabular}
+\end{center}
+The family has fixed order at each $t$, fixed quotient and fixed derived subgroup size of the normal $p$-group. Changing $d$ changes the proportion of the deleted permutation modules coupled by the alternating commutator. This hidden proportion, not the center of the entire group or the size of its abelianization, determines the excess exponent. In particular, a restriction to perfect centerless groups does not eliminate the sharp characteristic gap of the class-two theory. The inversion proof provides a second transfer, from a bilinear rank obstruction to a univariate-in-the-algebra rational map, including characteristics in which ordinary polarization by division by 2 would fail.
+
+\paragraph{Novelty audit.} The direct-sum rank law, semisimple Fourier decomposition and modular convolution algorithm are imported, and are not claimed as new. The inspected predecessor \cite{cc} already proves characteristic gaps of arbitrary size in $[0,1/8]$ for two-step groups, and gives modular inversion. Our extension is the explicit equivariant perfect-centerless realization at identical orders, transfer across all other characteristics (even ones dividing the fixed quotient), and the matching power and rational inversion bounds in that setting. A targeted review of the catalog titles and selected group-algebra packages, and a literature search on group-algebra bilinear complexity, did not locate this combination. Pospelov~\cite{pospelov} gives classical group-algebra rank bounds and the connection to $\omega$; the present numerical exponent uses the stipulated recent equality. This is not an exhaustive priority search. In particular no claim of peer-reviewed novelty, Lean formalization, or a resolution of an independently identified major open conjecture is made.
+
+\paragraph{Computational checks.} The accompanying \texttt{verify.py} performs finite-field row reduction to verify the dimensions and fixed-space conditions for sample primes, the surjectivity of the traceless symmetrization, the full-rank scalar character, and the commutator-rank formula for small parameters. It also checks group associativity, inverses, equivariance and the commutator identity on random sample coordinates, and the block-power and mixed-jet algebraic identities. These are checks of the new constructions, not timings or a verification of the catalog inputs or the asymptotic proof. The groups are represented by compact coordinates; their enormous Cayley tables are not constructed.
+
+\begin{thebibliography}{9}
+\bibitem{cc} ProveIt, \emph{A characteristic-dependent complexity law for nonabelian convolution}, package \texttt{characteristic\_convolution}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/characteristic_convolution/paper.tex}{Source}. Blob \texttt{2c3ab16838a45c4ef7cf4243dc645dab1c739fe9}.
+\bibitem{omega} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, family 379.6. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalog statement}; upstream snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{sum} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, package \texttt{asymptotic\_sum\_formula}, Theorem 5.2 and Corollary 5.3, as referenced by \cite{cc}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{Package}.
+\bibitem{pospelov} A. Pospelov, \emph{Bounds for Bilinear Complexity of Noncommutative Group Algebras}, ECCC TR10-049 (2010), \href{https://eccc.weizmann.ac.il/report/2010/049/}{record}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,266 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1.03in]{geometry}
+\usepackage{xcolor,hyperref}
+\definecolor{navy}{RGB}{22,53,76}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Exact hardness and high-order rare-event algorithms for stochastic matching}}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{12pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{assumption}[theorem]{Catalog input}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Perm}{\operatorname{Perm}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\degm}{\operatorname{deg}}
+\newcommand{\D}{\mathcal D}
+\title{\textbf{Exact hardness and high-order rare-event algorithms for stochastic matching}\\[4pt]\large A complexity separation from the ProveIt theorem collection}
+\author{AI-assisted research note}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a complete bipartite graph with $n$ vertices per side, in which edges survive independently with arbitrary probabilities $p_{ij}$. Let $D_n=\E[n-\nu(G)]$, where $\nu(G)$ is maximum matching cardinality. Assuming the catalogued Anthropic permanent lower bounds AF-V01/02, exact evaluation of $D_n$ requires $\exp(\Omega((\log n)^{4/3}))$ gates, even on an arbitrarily small nonempty open box of probabilities, for exact bounded-arity smooth circuits and division-free Laurent-series border circuits. The same hardness holds for every lower-deficiency tail $\Prb(n-\nu\ge d)$, $1\le d\le n/2$. We prove an unconditional deterministic approximation hierarchy: on $2/3\le p_{ij}\le3/4$, order $k$ costs $n^{O(k^2)}$ arithmetic operations and gives relative error $\exp(-\Omega(kn))$ for the deficiency and all tails with $d\le\lfloor(k+1)/2\rfloor$, whenever $k=o(n/\log n)$ and $k\ge1$. In particular, relative error $\exp(-\Omega(n^{3/2}/\log n))$ is obtained in $2^{O(n/\log n)}$ time. The approximants have degree at most $kn$ in edge-failure probabilities and agree with the exact Taylor expansion through degree $(k+1)n-O(k^2)-1$. We prove an explicit family witnessing the near-sharp order of this agreement. All approximation and transfer arguments are independent of the assumed circuit lower bounds; ordinary exact rational evaluation is also \#P-hard by classical permanent hardness.
+\end{abstract}
+
+\section{Introduction and results}
+A maximum matching in a fully specified graph is polynomial-time computable. The expectation of that optimum under independent failures is a different object. Unlike a product-weight distribution on permutations, the random graph here may contain zero, one or many perfect matchings; each realization contributes its maximum cardinality only once. We study the rare deficit rather than the nearly constant expected optimum.
+
+Let $L,R$ be disjoint sets of size $n$, $E=L\times R$, and write $q_e=1-p_e$. For a deterministic graph $G=(L,R,S)$ with $S\subseteq E$, put $\delta(G)=n-\nu(G)$. For any function $h:\{0,\ldots,n\}\to\mathbb R$ with $h(0)=0$, define the polynomial
+\begin{equation}\label{eq:bern}
+ F_h(q)=\sum_{S\subseteq E}h(\delta(L,R,S))\prod_{e\in E\setminus S}q_e\prod_{e\in S}(1-q_e).
+\end{equation}
+In particular, $D_n=F_{h_\mathrm{def}}$ with $h_\mathrm{def}(t)=t$, and $T_{n,d}=F_{h_d}$ with $h_d(t)=\one_{t\ge d}$. Every $F_h$ is multiaffine and has total degree at most $n^2$. We use the same notation for its value as a function of $p=1-q$ when the argument is explicitly a survival matrix.
+
+The exact lower bounds in Section~\ref{sec:hard} are conditional on one accepted result from the web catalog. The algorithms, structural Taylor theorem, sharpness example, and classical \#P transfer are proved here without that premise. In Table~\ref{tab:trade}, the relative errors are with respect to $D_n$, \emph{not} to $n-D_n$.
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Order $k$ & Arithmetic time & Relative error for $D_n$\\
+\midrule
+$1$ & $O(n^2)$ & $e^{-\Omega(n)}$\\
+$\lceil\log n\rceil$ & $n^{O(\log^2 n)}$ & $e^{-\Omega(n\log n)}$\\
+$\lfloor\sqrt n/\log n\rfloor$ & $2^{O(n/\log n)}$ & $e^{-\Omega(n^{3/2}/\log n)}$\\
+$\lfloor n/(\log n)^2\rfloor$ & $2^{O(n^2/(\log n)^3)}$ & $e^{-\Omega(n^2/(\log n)^2)}$\\
+\bottomrule
+\end{tabular}
+\caption{Unconditional approximation hierarchy on $q_e\in[1/4,1/3]$. For rational inputs, multiply the arithmetic bound by a polynomial in total input bit length. Logarithms in asymptotic estimates may use any fixed base.}
+\label{tab:trade}
+\end{table}
+
+\section{Exact computation: a permanent transfer}\label{sec:hard}
+\begin{assumption}[AF-V01 and AF-V02, Anthropic web catalog]\label{ass:per}
+There is an absolute $c>0$ such that for every sufficiently large $m$, every arithmetic circuit over $\mathbb R$ computing $\Perm_m$ has more than $m^{c(\log_2m)^{1/3}}$ gates. The same holds for a circuit over $\mathbb R((\epsilon))$ whose polynomial output has coefficients in $\mathbb R[[\epsilon]]$ and constant term in $\epsilon$ equal to $\Perm_m$. Constants, variables, binary additions and multiplications are counted. Subtraction is equivalent to a constant-factor overhead. The catalog states the more general result over every field of characteristic different from two. We use only characteristic zero. See \cite{AF,AFstat,AFlean}.
+\end{assumption}
+We call the latter model \emph{ordinary Laurent-series border size}. It concerns exact coefficientwise limits, not uniform numerical errors at a specified finite precision. We assume the catalog input as requested, not as a result of a fresh independent verification.
+
+\begin{lemma}[Lowest-degree perfect-matching probability]\label{lem:lowest}
+Let $R_m(P)$ be the probability of a perfect matching for an $m$ by $m$ survival matrix $P$. As a formal polynomial in $t$ and the entries of $X$,
+\begin{equation}\label{eq:permcoeff}
+ [t^m]R_m(tX)=\Perm_m(X),\qquad \degm_t R_m(tX)\le m^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand the expectation as in \eqref{eq:bern}, with survival probabilities $tX_e$ and with the indicator of a perfect matching. Every contributing graph has at least $m$ edges, so its weight is divisible by $t^m$. A contributing graph with exactly $m$ edges is itself a perfect matching. Its coefficient of $t^m$ is the product of its $m$ variables. Summing over these graphs gives the permanent. The degree bound is the number of edges.
+\end{proof}
+
+\begin{lemma}[One universal row extracts perfect-matching failure]\label{lem:row}
+For an $m$ by $m$ survival matrix $P$, define two $(m+1)$ by $(m+1)$ matrices $A(P)$ and $B(P)$. Both have $P$ in the upper left block and a zero final column. The last row of $A$ is zero; the last row of $B$ is one in the first $m$ positions and zero at the end. Then
+\begin{equation}\label{eq:row}
+  R_m(P)=1-D_{m+1}(A(P))+D_{m+1}(B(P)),
+\end{equation}
+where the arguments on the right are survival probabilities.
+\end{lemma}
+\begin{proof}
+Couple the original random graph across the two extensions. In $A$ the maximum matching has the original size $\nu$. In $B$, if $\nu<m$, take an unmatched original right vertex and match it to the new left vertex. The size grows by exactly one; if $\nu=m$, it cannot grow because there are only $m$ nonisolated right vertices. Thus $\delta(A)-\delta(B)=\one_{\nu<m}$. Take expectations. This proves the polynomial identity since it holds throughout a real probability box.
+\end{proof}
+
+\begin{theorem}[Exact and border hardness]\label{thm:hard}
+Under Assumption~\ref{ass:per}, the ordinary border size and exact division-free arithmetic size of $D_n$ are at least
+\[ \exp\bigl(\Omega((\log n)^{4/3})\bigr). \]
+The same bound holds uniformly for $T_{n,d}$ and $\Prb(\delta=d)$ whenever $1\le d\le\lfloor n/2\rfloor$ (and for $\Prb(\delta=0)$). Exact arithmetic computation of any of these polynomials on \emph{any} nonempty open set of real survival matrices has the same lower bound.
+\end{theorem}
+\begin{proof}
+For $D_n$, set $m=n-1$. Lemmas~\ref{lem:lowest} and \ref{lem:row} express $\Perm_m$ as a fixed linear combination of $2(m^2+1)$ specialized copies of $D_n$, plus a possible constant. Indeed take $m^2+1$ distinct real rational values of $t$ and use ordinary univariate Lagrange interpolation to extract the coefficient $[t^m]$. Each copy uses substitutions of variables by $tX_{ij}$ or constants $0,1$ (in failure coordinates these are $1-tX_{ij}$ or constants). Size is $O(m^2(s+m^2+1))$ if the input circuit has size $s$. Constants in interpolation are allowed circuit constants. For a border circuit perform exactly the same polynomial substitutions and linear combination over the Laurent-series field. Both operations preserve coefficient regularity and commute with extraction of the constant coefficient of $\epsilon$. Thus the same overhead holds for border size. Comparing with Assumption~\ref{ass:per} and absorbing polynomial factors proves the claim.
+
+For $T_{n,d}$, put $m=n-d+1$ and adjoin $d-1$ isolated vertices to each side of the original $m$ by $m$ graph. Its deficiency is $d-1+\delta_m$. Consequently $T_{n,d}$ on this specialization is $1-R_m$. For the point probability $\Prb(\delta=d)$, instead put $m=n-d$ and add $d$ isolated vertices to each side; the specialization is $R_m$. The case $d=0$ needs no padding. In the indicated range $m\ge n/2$, so all overheads and lower bounds are uniform. Finally, a polynomial output agreeing with a polynomial target on a nonempty open subset agrees identically. This permits the boundary substitutions even if the stated exact-computation promise excludes them.
+\end{proof}
+
+\begin{theorem}[Arbitrary bounded-arity smooth exact circuits]\label{thm:smooth}
+Fix an arity bound $r$. Suppose a real straight-line circuit is exact for one of the targets of Theorem~\ref{thm:hard} on a nonempty open set. Its scalar gates have arity at most $r$ and are $C^{n^2}$ on neighborhoods of the intermediate tuples realized at some point of this set. Arbitrary real constants and arbitrary such gate functions are allowed. Under Assumption~\ref{ass:per}, its size is $\exp(\Omega((\log n)^{4/3}))$. The constant in the exponent can be chosen independent of each fixed $r$ for sufficiently large $n$ (threshold may depend on $r$).
+\end{theorem}
+\begin{proof}
+Let $b$ be the indicated point and $d_0=n^2$. Feed the formal affine line $b+z(X-b)$ to the circuit. At $z=0$ every gate receives a fixed real tuple. For each gate compute the truncated Taylor series through degree $d_0$ in $z$, with polynomial coefficients in $X$. For a gate $g$ with input series $u_i(z)=a_i+v_i(z)$, $v_i(0)=0$, use
+\[ g(a+v)\equiv\sum_{|\alpha|\le d_0}\frac{\partial^\alpha g(a)}{\alpha!}v^\alpha\pmod{z^{d_0+1}}. \]
+Here the congruence denotes the finite Taylor jet, not analyticity of $g$. The multivariate Taylor formula with remainder $o(\|v\|^{d_0})$ justifies the composition coefficientwise for each fixed real $X$ as $z\to0$. Derivative values are fixed real constants. There are $O_r((d_0+1)^r)$ multi-indices. Truncated multiplication by convolution, precomputed powers of each $v_i$, and addition give at most $O_r((d_0+1)^{r+4})$ binary arithmetic gates per original gate. The input overhead is polynomial. On sufficiently small $z$ for each fixed $X$, the exact target equals the circuit value. The target is a polynomial of degree at most $d_0$, so the output jet is exactly its affine-line polynomial. Summing the computed coefficients (putting $z=1$ in this polynomial) produces the original target formally on all $X$. Apply Theorem~\ref{thm:hard}; the overhead is polynomial for fixed $r$. This includes ordinary rational gates on a nonsingular correctness patch, and bounded-arity analytic primitives such as exponentials or logarithms wherever smooth. It does not cover arbitrary discontinuous oracle gates or unrestricted arity.
+\end{proof}
+
+\section{The small-witness expansion}\label{sec:expand}
+We now give unconditional results. The crucial idea is to compress the random graph to low-degree vertices and their complete neighbor lists, then apply a finite M\"obius expansion to eliminate the need to know which other vertices have low degree.
+
+For a graph $G$, let $N_G(W)$ be the union of the neighbors of vertices in a set $W$ all lying on one side. Hall's deficiency formula is
+\begin{equation}\label{eq:hall}
+ \delta(G)=\max_{W\subseteq L} (|W|-|N_G(W)|)=\max_{W\subseteq R}(|W|-|N_G(W)|).
+\end{equation}
+For completeness, any matching misses at least $|W|-|N_G(W)|$ vertices in that side. Conversely, if the maximum on the left is $d$, adding $d$ new universal right vertices makes Hall's condition hold, so a matching saturating the left exists in the augmented graph. Deleting the new vertices loses at most $d$ edges. The right version follows by symmetry.
+
+Fix an integer $k\ge1$ with $2k+1\le n$. Denote by $B_k(G)$ the set of all vertices on both sides of degree at most $k-1$. For a subset $U$ of vertices, define the \emph{local deficiency}
+\begin{equation}\label{eq:local}
+ f_G(U)=\max\left\{\max_{W\subseteq U\cap L}(|W|-|N_G(W)|),\ \max_{W\subseteq U\cap R}(|W|-|N_G(W)|)\right\}.
+\end{equation}
+Both inner maxima include the empty set. Only the neighbor lists of the vertices in $U$ are needed, and $0\le f_G(U)\le \min(|U|,\delta(G))$.
+
+Let $\mathcal L_k$ be the event that there is an empty edge rectangle $S\times T$ (no surviving edge between $S\subseteq L$ and $T\subseteq R$) with $|S|,|T|\ge k+1$ and $|S|+|T|=n+1$. Let $\mathcal M_k$ be the event $|B_k(G)|\ge k+1$.
+\begin{lemma}[Capture of deficiency by low-degree vertices]\label{lem:capture}
+Outside $\mathcal L_k$ one has $f_G(B_k(G))=\delta(G)$.
+\end{lemma}
+\begin{proof}
+The conclusion is immediate if $\delta=0$. Otherwise take a maximizing Hall witness $S\subseteq L$ and put $T=R\setminus N_G(S)$. The rectangle is empty, and $|S|+|T|=n+\delta$. If both sizes are at least $k+1$, then (since $n+1\ge 2(k+1)$) we can shrink the sets to sizes still at least $k+1$ with sum $n+1$. This is $\mathcal L_k$. Otherwise, say $|S|\le k$. Every vertex of $S$ has degree at most $n-|T|=|S|-\delta\le k-1$, hence lies in $B_k$. Its witness gives local deficiency $\delta$. If instead $|T|\le k$, all its neighbors belong to $L\setminus S$, and $|T|-|N_G(T)|\ge |T|-(n-|S|)=\delta$. Again $T\subseteq B_k$. The reverse bound is \eqref{eq:hall}.
+\end{proof}
+\begin{lemma}[Local M\"obius truncation]\label{lem:mobius}
+For $h$ as in \eqref{eq:bern}, define
+\begin{equation}\label{eq:mob}
+ g_{G,h}(U)=\sum_{V\subseteq U}(-1)^{|U|-|V|}h(f_G(V)),\qquad
+ Z_{k,h}(G)=\sum_{\substack{U\subseteq B_k(G)\\|U|\le k}}g_{G,h}(U).
+\end{equation}
+Then $Z_{k,h}(G)=h(\delta(G))$ outside $\mathcal L_k\cup\mathcal M_k$. If $|h|\le H$ on $\{0,\ldots,n\}$, then pointwise
+\begin{equation}\label{eq:pointbound}
+ |h(\delta)-Z_{k,h}|\le H\left(2\one_{\mathcal L_k}+[1+(k+1)(4n)^k]\one_{\mathcal M_k}\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Finite subset inversion gives $\sum_{U\subseteq B}g_{G,h}(U)=h(f_G(B))$ for every $B$: expand and sum the signs over supersets of each $V$. On $\mathcal M_k^c$, the truncation is the full sum over $B_k$. On $\mathcal L_k^c$, Lemma~\ref{lem:capture} gives $f_G(B_k)=\delta$. In general $|h(f_G(B_k))-h(\delta)|\le 2H\one_{\mathcal L_k}$. Also $|g(U)|\le 2^{|U|}H$, so $|Z_{k,h}|\le H\sum_{j=0}^k\binom{2n}{j}2^j\le H(k+1)(4n)^k$. This proves \eqref{eq:pointbound}.
+\end{proof}
+Define the approximant polynomial by
+\begin{equation}\label{eq:Ak}
+ A_{k,h}(q)=\E_q[Z_{k,h}(G)]=\sum_{\substack{U\subseteq L\cup R\\|U|\le k}}\E_q\left[\one_{U\subseteq B_k(G)}g_{G,h}(U)\right].
+\end{equation}
+Although the original expectation involves $2^{n^2}$ graphs, each summand now depends only on the edges incident to $U$ and on the event that all their neighbor lists have length at most $k-1$.
+
+\begin{theorem}[Constructive expansion and algorithm]\label{thm:algo}
+The polynomial $A_{k,h}$ can be evaluated in $n^{O(k^2)}$ arithmetic operations, and has degree at most $kn$ in the failure variables. For rational inputs and rational $h$-values, the bit time is $n^{O(k^2)}\poly(\ell)$ where $\ell$ is the total bit length of the explicit input and the $h$-table. The same operation bound constructs a division-free arithmetic circuit for the approximant with the $h$-values as constants. One may obtain every tail approximant simultaneously at an additional polynomial factor.
+\end{theorem}
+\begin{proof}
+Enumerate the at most $\sum_{j=0}^k\binom{2n}{j}$ choices of $U$. For each, choose for every vertex in $U$ a list of at most $k-1$ distinct neighbors on the opposite side. There are at most $\sum_{i=0}^{k-1}\binom ni\le n^k$ choices per vertex. If both endpoints of an edge lie in $U$, discard any pattern that disagrees on that edge. All edges incident to $U$ now have specified survival statuses; edges outside this incidence set are unrestricted. By independence the pattern's probability is the product of $q_e$ over its absent edges and $1-q_e$ over its present edges, each included once. For the consistent pattern evaluate \eqref{eq:local} by enumerating subsets of $U$ and then \eqref{eq:mob} by subset sums. Even a naive nested enumeration uses $O(4^k\poly(n))$ operations. Multiply by the pattern probability and add. The number of patterns over all $U$ is at most $(k+1)(2n)^k n^{k^2}$. The incidence set has size at most $kn$, proving the degree bound and division-free construction.
+
+For the bit model, write $q_e=a_e/b_e$ with $0\le a_e\le b_e$ integers, $b_e>0$, and let $Q=\prod_e b_e$. Every pattern probability has denominator dividing $Q$; it can be converted to an integer numerator over $Q$ by multiplying denominators of unrestricted edges as needed. Similarly a common denominator for the $h$-table has bit length at most the sum of the input bit lengths. The integer coefficients from the subset inversion have magnitude bounded by $2^k$ times the largest scaled $h$-value. Summing at most $n^{O(k^2)}$ terms increases numerator bit length by only $O(k^2\log n)$, polynomial in the explicit input size. All integer operations therefore take polynomial bit time per counted arithmetic operation. For tails, keep the $n$-dimensional vector of indicators in the same construction.
+\end{proof}
+
+\section{Uniform accuracy and exact Taylor gaps}\label{sec:accuracy}
+Write $b=\max_e q_e<1$ and define
+\begin{align}
+ C_k&=\max\left\{k(k+1),\ (k+1)(k-1)+\left\lfloor\frac{(k+1)^2}{4}\right\rfloor\right\},\\
+ m_{n,k}&=(k+1)n-C_k,\label{eq:m}\\
+ W_{n,k}&=8n^{2k+1}+\bigl[1+(k+1)(4n)^k\bigr](2n)^{k+1}n^{k(k+1)}.\label{eq:W}
+\end{align}
+Note $C_k=O(k^2)$ and $\log W_{n,k}=O(k^2\log n)$, with absolute constants for $k\ge1$.
+
+\begin{lemma}[Probability of a large empty rectangle]\label{lem:large}
+Suppose $n^2b^{(n-2k-1)/2}\le 1/2$. Then
+\[ \Prb(\mathcal L_k)\le4n^{2k+1}b^{(k+1)(n-k)}. \]
+Every realization in $\mathcal L_k$ has at least $(k+1)(n-k)$ failed edges, whether or not the probability condition holds.
+\end{lemma}
+\begin{proof}
+Union-bound over the possible sizes $s$ and $n+1-s$, with $k+1\le s\le n-k$, and over their vertex sets. The contribution is at most $\binom ns\binom n{s-1}b^{s(n+1-s)}$. By symmetry in $s,n+1-s$, twice the sum up to $\lfloor(n+1)/2\rfloor$ suffices. Set $s=k+1+j$ on that half. Then
+\[ s(n+1-s)-(k+1)(n-k)=j(n-k-s)\ge j(n-2k-1)/2. \]
+Using $\binom ns\binom n{s-1}\le n^{2s-1}$ gives a geometric series with ratio at most $1/2$, hence the stated bound. The minimum rectangle area is attained at an endpoint of the size interval, giving the deterministic failure-count bound.
+\end{proof}
+
+\begin{lemma}[Probability of many low-degree vertices]\label{lem:many}
+For all $b\in(0,1)$,
+\[ \Prb(\mathcal M_k)\le (2n)^{k+1}n^{k(k+1)}b^{(k+1)n-(k+1)(k-1)-\lfloor(k+1)^2/4\rfloor}. \]
+Every realization in $\mathcal M_k$ has at least the number of failed edges in the displayed exponent.
+\end{lemma}
+\begin{proof}
+Choose $k+1$ vertices, of which $u$ lie on the left and $v=k+1-u$ on the right. Their incident edge set has size $(k+1)n-uv\ge (k+1)n-\lfloor(k+1)^2/4\rfloor$. If all have degree at most $k-1$, the sum of their degrees is at most $(k+1)(k-1)$; thus at most that many distinct incident edges survive. This proves the failure count. Enumerate their neighbor-list patterns as in Theorem~\ref{thm:algo}; there are at most $n^{k(k+1)}$ patterns for each chosen set. Each consistent pattern has probability at most $b$ to the displayed failure-count power since the surviving factors are at most one. Union-bound over the at most $(2n)^{k+1}$ vertex sets.
+\end{proof}
+
+\begin{theorem}[Error certificate and Taylor gap]\label{thm:err}
+Let $h(0)=0$ and $|h|\le H$. If the hypothesis of Lemma~\ref{lem:large} holds, then for all $q_e\in[0,b]$,
+\begin{equation}\label{eq:err}
+ |F_h(q)-A_{k,h}(q)|\le H W_{n,k} b^{m_{n,k}}.
+\end{equation}
+Regardless of the probability condition, all coefficients of $F_h-A_{k,h}$ of total degree strictly less than $m_{n,k}$ vanish. If $kn<m_{n,k}$, then $A_{k,h}$ is precisely the degree-$kn$ Taylor truncation of $F_h$ at $q=0$ and there are no homogeneous components of $F_h$ of degrees $kn+1,\ldots,m_{n,k}-1$.
+\end{theorem}
+\begin{proof}
+Take expectations in \eqref{eq:pointbound}. Lemmas~\ref{lem:large} and \ref{lem:many}, along with the definitions \eqref{eq:m}--\eqref{eq:W}, give \eqref{eq:err}. For the algebraic assertion, expand $F_h-A_{k,h}$ as the Bernoulli sum \eqref{eq:bern} with the coefficient $h(\delta(G))-Z_{k,h}(G)$ in place of $h(\delta(G))$. By Lemma~\ref{lem:mobius} this coefficient can be nonzero only on $\mathcal L_k\cup\mathcal M_k$. The deterministic portions of the preceding lemmas guarantee at least $m_{n,k}$ failed edges. The corresponding summand has a factor of $q_e$ for every failed edge, so its monomials have degree at least $m_{n,k}$. Summation preserves vanishing. Combine with the degree bound of Theorem~\ref{thm:algo} for the final claim.
+\end{proof}
+\begin{remark}
+For $k=o(\sqrt n)$ the gap condition holds eventually since $m_{n,k}-kn=n-O(k^2)>0$. In particular it holds at $k=\lfloor\sqrt n/\log n\rfloor$. This is a compact arithmetic representation of the low-degree part, not an algorithm for explicitly listing all monomials.
+\end{remark}
+
+\begin{proposition}[Near-sharp order of agreement]\label{prop:sharp}
+Let $h(0)=0$ and $h(1)\ne0$. If $2k+1\le n$, there is a specialization of failure probabilities for which
+\begin{equation}\label{eq:sharp}
+ A_{k,h}=0,\qquad F_h=h(1)\prod_{e\in S\times T}q_e,\quad |S|=k+1,\ |T|=n-k.
+\end{equation}
+In particular the degree of the first nonzero homogeneous component of the error lies between $m_{n,k}$ and $(k+1)(n-k)$. For fixed $k$ (or $k=o(n)$) this gives its leading order $(k+1)n-O(k^2)$.
+\end{proposition}
+\begin{proof}
+Set $q_e=0$ outside the specified rectangle $S\times T$ and leave the probabilities inside free. Even if all rectangle edges fail, each vertex of $S$ has the $k$ neighbors in $R\setminus T$, each vertex of $T$ has the $n-k-1\ge k$ neighbors in $L\setminus S$, and other vertices have degree $n$. Therefore $B_k$ is empty for every realization and the approximant vanishes. If the rectangle is entirely absent, $S$ has only $k$ neighbors, so there is no perfect matching. Matching $k$ of $S$ to $R\setminus T$ and $L\setminus S$ to distinct vertices of $T$ shows $\delta=1$. If any rectangle edge survives, match it first, use the remaining $k$ vertices of $S$ against $R\setminus T$, and use the remaining $n-k-1$ vertices of $T$ against $L\setminus S$. This is a perfect matching. Thus $h(\delta)$ equals $h(1)$ times the all-fail indicator. The probability product proves \eqref{eq:sharp}. Setting some variables to zero cannot produce a lower-degree monomial that was absent before specialization.
+\end{proof}
+
+\section{Relative precision for exponentially rare defects}
+\begin{theorem}[Relative-error hierarchy]\label{thm:relative}
+Suppose $0<a\le q_e\le b<1$, with fixed constants $a,b$. In the range of Theorem~\ref{thm:err},
+\begin{align}
+ \frac{|D_n-A_{k,h_\mathrm{def}}|}{D_n}&\le W_{n,k}b^{m_{n,k}}a^{-n},\label{eq:relD}\\
+ \frac{|T_{n,d}-A_{k,h_d}|}{T_{n,d}}&\le W_{n,k}b^{m_{n,k}}a^{-dn}\quad (1\le d\le n).\label{eq:relt}
+\end{align}
+In particular, for $a=1/4,b=1/3$ and any integer sequence $1\le k=o(n/\log n)$, both ratios are at most $\exp(-c_0 kn)$ for some absolute $c_0>0$ eventually, simultaneously for $d\le\lfloor(k+1)/2\rfloor$. This is deterministic time $n^{O(k^2)}\poly(\ell)$ in the rational bit model.
+\end{theorem}
+\begin{proof}
+Since $\delta(G)$ is at least the number of isolated left vertices, $D_n\ge\sum_{i\in L}\prod_{j\in R}q_{ij}\ge n a^n$. Also, any fixed $d$ left vertices are all isolated with probability at least $a^{dn}$, which implies $T_{n,d}\ge a^{dn}$. Apply Theorem~\ref{thm:err} with $H=n$ for $D_n$ and $H=1$ for each tail. The geometric-ratio hypothesis holds eventually in this range of $k$ since $b<1$ is fixed and $n-2k-1=\Theta(n)$. For the specified $a,b$, the log of the right-hand side of \eqref{eq:relt} is at most
+\[ -(k+1)n\log 3+dn\log4+O(k^2\log n) \le -(k+1)n\log(3/2)+O(k^2\log n). \]
+Since $k^2\log n=o(kn)$, this proves the assertion. The deficiency bound is the same calculation with $d=1$. The computational time follows from Theorem~\ref{thm:algo}.
+\end{proof}
+\begin{corollary}[First order, a quadratic-time formula]\label{cor:first}
+The order-one approximation to the expected deficiency is
+\[ A_{1,h_\mathrm{def}}(q)=S(q):=\sum_i\prod_jq_{ij}+\sum_j\prod_iq_{ij}. \]
+If $b^2<a$ are fixed as above, then $|D_n-S|/D_n=O(n^3(b^2/a)^n)$, with constant depending on $b$. On $q_e\in[2^{-n-1},2^{-n}]$ the same formula gives relative error $\exp(-\Omega(n^2))$.
+\end{corollary}
+\begin{proof}
+For a single vertex the local deficiency is one exactly when isolated; hence \eqref{eq:Ak} reduces to $S$. Let $I_L,I_R$ count isolated vertices on the two sides. Then $\delta\ge\max(I_L,I_R)$, so $S-D_n\le\E[\min(I_L,I_R)]\le\E[I_LI_R]\le n^2b^{2n-1}$. The last bound uses the $2n-1$ distinct edges incident to one left and one right vertex. Outside $\mathcal L_1$, Lemma~\ref{lem:capture} gives $\delta\le I_L+I_R$; in general $\delta\le n$. Hence $D_n-S\le n\Prb(\mathcal L_1)\le4n^4b^{2n-2}$. Divide by $D_n\ge n a^n$. The resulting upper bound $(nb^{-1}+4n^3b^{-2})(b^2/a)^n$ yields both statements, including $a=2^{-n-1},b=2^{-n}$ (the geometric-ratio condition holds for large $n$). Computing the $2n$ row and column products costs $O(n^2)$ arithmetic operations.
+\end{proof}
+The formula for $S$ is a union-bound-scale isolated-vertex approximation, not itself the main novelty. The higher-order local M\"obius expansion systematically resolves overlaps and nontrivial Hall defects without expanding the full graph. In the fixed box $q\in[1/4,1/3]$, Corollary~\ref{cor:first} also gives $D_n=\Theta(S)$ uniformly for large $n$, so $D_n\le O(n3^{-n})$. Thus the relative-error guarantees refer to a genuinely rare quantity. The error bound for arbitrary $h$ additionally allows absolute approximation of all point probabilities (including $\delta=0$ by complement). Relative guarantees for very large $d$ require separately checking \eqref{eq:relt}; none are asserted outside the stated range.
+
+\section{Exact rational evaluation: classical counting hardness}\label{sec:bit}
+The following unconditional fact is complementary to the conditional circuit lower bound, not a consequence of it.
+\begin{theorem}[Counting completeness on the dense probability box]\label{thm:bit}
+For rational survival inputs with $2/3<p_e<3/4$, exact $D_n$ evaluation is \#P-hard under deterministic polynomial-time Turing reductions. With $Q=\prod_e b_e$, where $p_e=a_e/b_e$ as supplied, the integer function $QD_n$ is in \#P, and hence is \#P-complete under those reductions (on the promise box). The same assertions hold for the failure tail $T_{n,1}$. Hardness holds even for rational inputs of $O(\log n)$ bits per entry.
+\end{theorem}
+\begin{proof}
+By Valiant's theorem \cite{Valiant}, counting the permanent of an $m$ by $m$ zero-one matrix $X$ is \#P-hard. Lemmas~\ref{lem:lowest}--\ref{lem:row} reduce it to polynomially many exact deficiency evaluations at matrices with entries in $[0,1]$: take $t_j=j/m^2$, $0\le j\le m^2$, interpolate $R_m(t_jX)$ to extract $[t^m]$. To query only the promised box, let $Y$ be any target survival matrix of order $N=m+1$ with entries in $[0,1]$ and take $C$ with every entry $17/24$. The line $Y(s)=C+s(Y-C)$ has all entries strictly between $2/3$ and $3/4$ for $0\le s\le 1/100$. Evaluate the polynomial $D_N(Y(s))$ at $N^2+1$ distinct rational $s_i=(i+1)/(100(N^2+1))$ for $0\le i\le N^2$. Its degree is at most $N^2$; interpolate at $s=1$ to obtain $D_N(Y)$. All rational entries have $O(\log m)$ bits. The interpolation denominators and numerators have polynomial bit length: products of at most polynomially many rational differences of polynomial-bit entries, and exact probability sums with common denominator dividing the product of all entry denominators. The reduction uses $O(m^4)$ queries and polynomial overhead. For $T_{N,1}$ use $R_N=1-T_{N,1}$ and the same interpolation without the padding lemma.
+
+For membership, nondeterministically choose for each edge an integer $r_e$ with $0\le r_e<b_e$ by choosing exactly $\lceil\log_2 b_e\rceil$ bits and rejecting invalid values; declare it present iff $r_e<a_e$. Each outcome graph is generated with exactly the weight equal to its probability times $Q$. Compute $\nu(G)$ deterministically in polynomial time by augmenting paths. Guess an integer $t$ in $\{0,\ldots,N-1\}$ using a fixed binary length, rejecting invalid choices and accepting iff $t<\delta(G)$. This gives exactly $QD_N$ accepting paths. For the tail, accept iff $\delta\ge1$, without the extra guess. Exact rational values and the integer functions are interconvertible with polynomial bit overhead. This proves the claim.
+\end{proof}
+\begin{remark}
+The same reduction can be localized to shrinking rational open boxes, provided their centers and positive widths have polynomial bit encodings: scale the line parameter by a sufficiently small rational number. In particular the high-reliability interval in Corollary~\ref{cor:first} still has exact rational hardness (with $O(n)$ bits per entry). These are hardness reductions, not proofs that \#P is different from FP.
+\end{remark}
+
+\section{Relationship to the catalog and limitations}
+The source theorem is the web catalog's AF-V01/02, with the exact circuit model given in the A4 README. The package collection already has results on weighted permutation marginals, near-identity permanents, node reliability, and border hardness; see \cite{Catalog,Local,Near,Reliab,Robust}. Those use related polynomial extraction ideas. Here the random object is an independent-edge graph and the scalar observable is an optimum, not the number of perfect matchings or a probability in a distribution over permutations. The proposed contribution is the combination of the universal-row transfer, the low-degree witness expansion, an explicit high-order relative-error hierarchy, and the Taylor gap and near-sharp obstruction. Hall-witness arguments and isolated-vertex approximations are classical in random graph theory; our higher-order expansion handles arbitrary heterogeneous probabilities and the deficiency itself, with a finite computable error certificate. The stochastic-matching literature also studies expected maximum cardinality as a benchmark for probing and commitment algorithms. That is a different task from evaluating the exact expectation as a polynomial.
+
+A targeted inspection of the catalog indices and related packages, together with literature searches for matching reliability, expected matching size, and dense random bipartite Hall obstructions, found no identical higher-order expansion and precision theorem. This is not an exhaustive priority search. In particular, no claim of a resolution of a named open problem, an unconditional unrestricted circuit lower bound, or a general lower bound on approximation at fixed error is made. The finite regression tests in the companion code are checks of identities and examples, not proofs of the asymptotic estimates, an implementation of an imported theorem, or a Lean formalization. A natural next step is to investigate whether the $k^2$ enumeration exponent can be reduced by summing neighborhood overlaps with a compressed generating function; no such improvement is asserted here.
+
+\begin{thebibliography}{9}\small
+\bibitem{AF} Anthropic, \emph{VP $\ne$ VNP over every field}, repository \texttt{anthropics/formal-math}, commit \texttt{487d55985d80f85f6b749248c513ec43eae38336}; \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Statement.lean}{Statement.lean}, \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Solution.lean}{Solution.lean}.
+\bibitem{AFstat} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds}{A4 arithmetic circuit lower bounds}, statements AF-V01 and AF-V02, retrieved December 2, 2026.
+\bibitem{AFlean} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/lean.md}{A4 Lean scope and declaration index}.
+\bibitem{Valiant} L. G. Valiant, The complexity of computing the permanent, \emph{Theoretical Computer Science} 8 (1979), 189--201. \href{https://doi.org/10.1016/0304-3975(79)90044-6}{doi:10.1016/0304-3975(79)90044-6}.
+\bibitem{Catalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{theorem catalog and web subtree}, December 2, 2026 retrieval.
+\bibitem{Local} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/local_inference_hardness_2026-11-30}{Exact local inference near the uniform assignment model}, November 30, 2026.
+\bibitem{Near} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/near_identity_permanent}{Permanent Hardness Arbitrarily Close to the Identity}, December 1, 2026.
+\bibitem{Reliab} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/reliability_research}{Arithmetic hardness of highly reliable cubic networks}, December 1, 2026.
+\bibitem{Robust} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/robust_border_complexity}{Finite-precision arithmetic hardness on small rational test sets}, December 2, 2026.
+\end{thebibliography}
+\end{document}

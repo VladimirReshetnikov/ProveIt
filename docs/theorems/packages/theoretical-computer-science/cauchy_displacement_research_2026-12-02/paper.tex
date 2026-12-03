@@ -1,0 +1,241 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.03in,headheight=15pt]{geometry}
+\usepackage{microtype,booktabs,tabularx,xcolor,fancyhdr,hyperref}
+\definecolor{navy}{HTML}{18344C}
+\definecolor{teal}{HTML}{006B72}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,pdftitle={Scalar hardness at low displacement rank}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{navy} DISPLACEMENT RANK AND ARITHMETIC COMPLEXITY}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\br}{\underline{R}}\newcommand{\ar}{\widetilde R}\newcommand{\tr}{\operatorname{tr}}\newcommand{\diag}{\operatorname{diag}}\newcommand{\cauch}{\mathcal C}\newcommand{\softO}{\widetilde O}
+\begin{document}
+{\small\sffamily\bfseries\color{teal} PROVEIT RESEARCH EXTENSION \quad / \quad 2 DECEMBER 2026\par}
+\vspace{0.35em}
+{\LARGE\bfseries\color{navy} Scalar hardness at low displacement rank\par}
+\vspace{0.3em}
+{\large Sharp arithmetic exponents for Cauchy-like determinants, inverse traces, and batched application\par}
+\vspace{0.6em}\hrule\vspace{0.6em}
+\textbf{Abstract.} Let $x,y$ be disjoint lists of $n$ distinct interpolation nodes and let $G,H$ be $n\times r$ matrices. The Cauchy-like matrix $A$ is specified implicitly by $A_{ij}=(GH^t)_{ij}/(x_i-y_j)$. Accepting the exact square matrix-multiplication exponent $\omega=9/4$ from the ProveIt web theorem catalog, we prove that each scalar $\det A$ and $\tr(A^{-1})$ requires $\Omega(nr^{5/4})$ arithmetic gates in the worst case, and admits formal rational circuits of size $O_\epsilon(nr^{5/4+\epsilon}(1+\log n)^K)$ for every $\epsilon>0$. The lower bound holds for a fixed one-hot generator $H$, generic fixed rational nodes in separated bounded intervals, and exact binary $C^3$ computation on every nonempty open domain of the remaining data. We prove the same exponent for application to $r$ right-hand sides and for one scalar pairing of that output. The new transfer is a collision degeneration which hides a direct sum of dense multiplication tensors inside a low-displacement-rank dense matrix, followed by an open-set jet argument. The proof uses only the square catalog input, not its stronger exact rectangular formula. The result is conditional on the adopted source theorem; neither worldwide priority nor independent formal verification is asserted.
+
+\section{Problem, model, and main result}
+For $n\ge2$ and $1\le r\le n$, fix two lists $x=(x_i)$, $y=(y_j)$ of complex numbers with all $2n$ entries distinct. Write
+\begin{equation}\label{eq:def}
+ A=A_{x,y}(G,H),\qquad A_{ij}=\frac{\sum_{a=1}^r G_{ia}H_{ja}}{x_i-y_j}.
+\end{equation}
+In particular, $D_x A-A D_y=GH^t$, where $D_x=\diag(x)$ and $D_y=\diag(y)$. The length of the generator is $r$; the displacement rank is at most $r$, and equals $r$ when both generators have full column rank. This is not a bound on the rank of $A$, nor a bound on its bandwidth. A rank-one Cauchy matrix already has full ordinary rank. We count scalar operations, not bits or data movement. The nodes may be built into the circuit as constants. In the formal arithmetic model the gates are $+,-,\times,/$ with nonzero rational-function divisors, constants are free, and equality is an identity of rational functions. The upper bound is on this formal model; for determinants it need not give a single division-safe evaluation procedure at every singular or exceptional input.
+
+For lower bounds we also consider finite straight-line computations with unary or binary $C^3$ real scalar primitives, each defined near the actual gate input on the domain in question. The functions at the gates may be arbitrary (even dimension-dependent). No unbounded-arity primitives, discontinuous encodings, or black-box vector operations are permitted. Size counts gates, not input wires. The result also covers arithmetic circuits over $\C$ by the analogous algebraic jet argument. For a finite algebraic computation tree with comparisons of continuously computed scalars, a supplementary observation below extends the bound to worst-case path length on an open domain.
+
+\begin{theorem}[Sharp displacement-width law]\label{thm:main}
+Assume Input M in Section~\ref{sec:inputs}. For each $n,r$, let $H^*$ be the fixed matrix whose $j$th row is $e_{1+((j-1)\bmod r)}^t$. For $r\ge3$ there is a nonempty Zariski-open set of node lists, meeting the rational separated box
+\[
+ -2<x_i<-1,\qquad 1<y_j<2,
+\]
+for which all the following statements hold for real node lists in that set. For $r=1,2$ every real list of distinct disjoint nodes suffices.
+
+\begin{enumerate}
+\item Computing $\det A_{x,y}(G,H^*)$ exactly on any nonempty real open set of generators requires $c n r^{5/4}$ gates, with an absolute $c>0$.
+\item Computing $\tr(A_{x,y}(G,H^*)^{-1})$ exactly on any nonempty real open subset of the nonsingular locus has the same lower bound.
+\item For $B,W\in\R^{n\times r}$, computing $A_{x,y}(G,H^*)B$, or the one scalar $\langle W,A_{x,y}(G,H^*)B\rangle=\tr(W^t AB)$, on any nonempty open subset of the data has the same lower bound.
+\end{enumerate}
+For all disjoint node lists, allowing both $G,H$ to vary, each of the four targets admits a formal rational circuit of size
+\begin{equation}\label{eq:up}
+ O_\epsilon\bigl(n r^{5/4+\epsilon}(1+\log n)^K\bigr),
+\end{equation}
+for every fixed $\epsilon>0$ and an absolute $K$ (a larger $K$ is harmless). The same upper bound holds for $H=H^*$.
+\end{theorem}
+
+Here and below a Zariski-open condition may depend on $(n,r)$, but not on the data $G,B,W$ supplied at run time. The lower constant is independent of the separated node lists that satisfy the specified condition, and independent of the size or location of the nonempty real open set. No explicit efficient construction of a good separated rational list is claimed.
+
+\begin{corollary}[Exponent and input-size interpretation]\label{cor:exponent}
+If $r=n^{\beta+o(1)}$, $0\le\beta\le1$, the optimal exponent in $n$ is $1+5\beta/4$. In terms of the number $L=nr$ of free entries in a single generator, it is $(1+5\beta/4)/(1+\beta)$. For a fixed $0<\beta\le1$ this is strictly above one, even for either scalar output.\end{corollary}
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Width $r$ & Input $nr$ & Sharp exponent in $n$ & Exponent in $L$\\
+\midrule
+$1$ & $n$ & $1$ & $1$\\
+$n^{1/4}$ & $n^{5/4}$ & $21/16$ & $21/20$\\
+$n^{1/2}$ & $n^{3/2}$ & $13/8$ & $13/12$\\
+$n^{3/4}$ & $n^{7/4}$ & $31/16$ & $31/28$\\
+$n$ & $n^2$ & $9/4$ & $9/8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Unlike the banded scalar theorem in the main catalog, the matrices here can have every entry nonzero and are described by a diagonal Sylvester displacement. The collision argument is the extra ingredient needed to make the disjoint dense blocks appear without requiring the displacement rank to grow with their number.
+
+\section{Adopted inputs and dependency boundary}\label{sec:inputs}
+\textbf{Input M (catalogued matrix multiplication).} Manuscript 379.6 in the web catalog, \emph{The matrix multiplication exponent is nine fourths}, states $\omega_F=9/4$ over every field, $\ar(T_q)=q^{9/4}$ for the square multiplication tensor, and a spectral point assigning $T_{a,b,c}$ the value $(abc)^{3/4}$ \cite{M}. We use the characteristic-zero case. For every $\epsilon>0$, dense multiplication uses $O_\epsilon(q^{9/4+\epsilon})$ scalar operations. We also use
+\begin{equation}\label{eq:sum}
+ \br\left(\bigoplus_{i=1}^k T_q\right)\ge kq^{9/4}.
+\end{equation}
+This follows from the classical border-rank asymptotic sum inequality of Sch\"onhage \cite{Schonhage}, using $\omega=9/4$; equivalently it follows by additivity of the stated spectral point and $\br(T)\ge\ar(T)$. It is important that the lower bound is a \emph{sum}, not merely the maximum of the individual block lower bounds. The repository's main package \emph{The exact asymptotic sum formula for matrix multiplication} gives a stronger formula for heterogeneous rectangular shapes \cite{sum}; that extra assumption is not needed here.
+
+\textbf{Input S (classical structured multiplication).} Bostan, Jeannerod, Mouilleron and Schost \cite{BJMS}, Theorem 5.1 and Theorem 1.1, prove fast multiplication of a displacement-structured matrix of width $r$ by $r$ columns. For the Cauchy-like Sylvester operator on disjoint distinct node lists of length at most $m$, the cost, after padding the smaller dimension if necessary, is
+\begin{equation}\label{eq:structmult}
+ O_\epsilon\bigl(mr^{\omega-1+\epsilon}(1+\log m)^{K_0}\bigr),\quad 1\le r\le m.
+\end{equation}
+The polynomial matrix multiplication estimate follows from evaluation and interpolation over $\C$ (or $\R$ with constant-factor complex arithmetic) using dense multiplication and quasilinear scalar polynomial operations. The theorem is deterministic for multiplication. With fixed nodes its transforms and divisions by node-dependent nonzero constants are legitimate straight-line arithmetic operations. We use it only for square or almost-square subblocks with $r$ columns, or for their transposes. No randomized inversion result is required.
+
+\textbf{Inputs versus new work.} The jet reduction is related to the main catalog's scalar-matrix and trace-invariant packages \cite{scalar,trace}. We supply the proof again for the present model. Sections~\ref{sec:collision}--\ref{sec:upper} establish the new transfer. All catalogued claims are accepted as requested, not independently re-proved. The full exact rectangular exponent is deliberately not imported. Classical results are cited separately from the recent adopted theorem.
+
+\section{A constant-cost jet-to-rank lemma}\label{sec:jets}
+Let $X,Y,Z$ be three independent blocks of scalar indeterminates, and let a scalar function $f$ on an open set be computed by a binary $C^3$ circuit of size $s$. Fix an interior point $p$. Suppose that the input directions $L_X X,L_Y Y,L_Z Z$ each insert variables with scalar weights into disjoint input coordinates, with each input coordinate containing at most one direction variable. Define the trilinear polynomial
+\begin{equation}\label{eq:jet}
+ J_p(X,Y,Z)=[uvw] f(p+uL_X X+vL_Y Y+wL_Z Z).
+\end{equation}
+The notation means a Taylor coefficient at $u=v=w=0$, with no factorial because each exponent is one. A coefficient of a trilinear form is viewed as a three-factor tensor in the corresponding dual variable spaces.
+\begin{lemma}[Jet extraction]\label{lem:jet}
+The ordinary tensor rank of $J_p$ over $\R$ is at most $C(s+1)$ for an absolute constant $C$, provided that each direction variable enters at most one input coordinate. The same conclusion holds for formal arithmetic circuits at regular points over $\C$. In particular $\br(J_p)\le C(s+1)$ over $\C$.
+\end{lemma}
+\begin{proof}
+Use the eight-dimensional algebra $E=\R[u,v,w]/(u^2,v^2,w^2)$. At every input, its jet consists of the constant base value and at most one weighted variable coefficient. For a gate $g(a,b)$ with base values $a_0,b_0$, its jet is
+\[
+ \sum_{i+j\le3}\frac{\partial_1^i\partial_2^j g(a_0,b_0)}{i!j!}
+ (a-a_0)^i(b-b_0)^j\quad\text{in }E.
+\]
+The omitted Taylor terms have no contribution to total degree at most three. This formula uses a bounded number of scalar additions and products, since $E$ has fixed dimension. All derivative values at the base are constants. The input weights need only be formed for inputs actually used, of which there are at most $2s+1$. Thus $J_p$ is computed by an ordinary polynomial circuit of size $O(s+1)$.
+
+Reverse-mode differentiation of this scalar polynomial circuit in all the $Z$ variables costs $O(s+1)$ arithmetic gates: traverse the gates backwards and accumulate each local adjoint using the product and sum rules. The $Z$-gradient of $J_p$ is a bilinear map of $X,Y$ (evaluate the differentiated circuit at $Z=0$). To bound its rank, retain in each gate only bidegrees $(0,0),(1,0),(0,1),(1,1)$ in $X,Y$. Each multiplication introduces at most two new products of an $X$-linear form and a $Y$-linear form, from the two cross terms. All other contributions to bidegree $(1,1)$ are constant linear combinations of earlier such products. Every output is therefore a linear combination of at most twice the number of multiplication gates in rank-one bilinear forms. This yields the asserted three-tensor rank bound. The argument over $\C$ is identical, replacing real Taylor coefficients by algebraic expansions at a regular point.\end{proof}
+
+\begin{remark}[Open domains, divisions, and comparisons]\label{rem:open}
+For a polynomial or rational target, the coefficients of $J_p$ depend polynomially or rationally on $p$, respectively. The locus where its complex border rank is at most an integer $h$ is Zariski closed on the domain of definition: it is the inverse image of the rank-$h$ secant variety under this coefficient map. If one point has border rank $>h$, the complement is a nonempty Zariski-open set. Its real part, for real data, intersects every nonempty real Euclidean open set of the domain, because a nonzero polynomial cannot vanish on an open ball. In the rational circuit model all intermediate denominators are nonzero on a dense open set, which may be intersected with this condition. For a finite computation tree with continuous comparisons, one can successively restrict to a nonempty open cell: if a test difference vanishes throughout the current open set follow equality, otherwise choose a smaller open set on which the sign is strict and fixed. On a resulting leaf the calculation is straight-line. The argument applies there and lower-bounds worst-case path size, assuming all executed smooth primitives are defined locally. No claim about arbitrary discontinuous primitives is made.
+\end{remark}
+
+\section{The collision degeneration}\label{sec:collision}
+Partition $\{1,\ldots,n\}$ into $k=\lfloor n/r\rfloor$ successive blocks of size $r$ and, if necessary, one final block of size $d=n-kr<r$. Denote a row or column by $(h,i)$ with block index $h$ and local index $i$. The prescribed $H^*$ is the local-coordinate one-hot matrix. Thus
+\begin{equation}\label{eq:onehot}
+ A_{(h,i),(l,j)}=\frac{G_{(h,i),j}}{x_{h,i}-y_{l,j}}.
+\end{equation}
+Choose pairwise distinct cluster centers $c_h$ (e.g., successive integers) and local constants $a_i=i$, $b_j=r+j$. For a formal parameter $t$, specialize the nodes to
+\begin{equation}\label{eq:collision}
+ x_{h,i}(t)=c_h+t a_i,\qquad y_{h,j}(t)=c_h+t b_j.
+\end{equation}
+For sufficiently small nonzero real $t$, all nodes are distinct. Let $M_h$ be an arbitrary matrix of size equal to block $h$. On rows of block $h$ set
+\begin{equation}\label{eq:G}
+ G_{(h,i),j}=(a_i-b_j)(M_h)_{ij}\quad(j\text{ in block-local range}),
+\end{equation}
+and set any remaining columns of the final block to zero. Then exactly on a diagonal block, $(tA)_{(h,i),(h,j)}=(M_h)_{ij}$; off-diagonal entries of $tA$ tend to zero, since their denominators tend to $c_h-c_l\ne0$. Consequently, coefficientwise in the entries of the $M_h$,
+\begin{equation}\label{eq:limit}
+ t A_{x(t),y(t)}(G,H^*)\longrightarrow \bigoplus_h M_h.
+\end{equation}
+This construction uses a single shared set of $r$ generator columns, not $kr$ columns. It works although the input nodes in the theorem are ultimately separated: the collision is used to prove a nonvanishing statement for a rational map in the nodes, not as a restriction on the eventual nodes. It is this distinction that makes the lower bound valid for separated lists.
+
+\subsection{One determinant}
+Assume $r\ge3$ and put $q=\lfloor r/3\rfloor$. For each full block take three independently variable $q\times q$ matrices $X_h,Y_h,Z_h$, and set
+\begin{equation}\label{eq:cycle}
+ M_h=\begin{pmatrix}
+ I_q&uX_h&0&0\\
+ 0&I_q&vY_h&0\\
+ wZ_h&0&I_q&0\\
+ 0&0&0&I_{r-3q}
+ \end{pmatrix}.
+\end{equation}
+In the remainder block take $M_h=I_d$ (and omit this block when $d=0$). Let $G^0$ be the generator in \eqref{eq:G} when $u=v=w=0$, and let $L_X,L_Y,L_Z$ be the resulting fixed direction maps into the generator entries. They are injective weighted coordinate insertions with disjoint images. The first full block of $G^0$ is diagonal with nonzero diagonal, so $G^0$ has rank $r$.
+
+Block elimination of the three active blocks gives
+\[
+ \det M_h=\det(I_q+uvw Z_hX_hY_h).
+\]
+Indeed, eliminating the lower-left block using the first diagonal block creates $-wuZ_hX_h$ in block $(3,2)$; eliminating that using block $(2,2)$ leaves the stated diagonal block. Thus $[uvw]\det M_h=\tr(X_hY_hZ_h)$, and the product of determinants has coefficient equal to the sum of these traces.
+
+For arbitrary distinct node lists denote the determinant jet at $G^0$ by $J_D(x,y)$. Its tensor coefficients are rational functions in the nodes. Equation~\eqref{eq:limit}, continuity of determinants as polynomials, and homogeneity give
+\begin{equation}\label{eq:detlimit}
+ t^n J_D(x(t),y(t))\longrightarrow \sum_{h=1}^k\tr(X_hY_hZ_h)=:T^{\oplus k}.
+\end{equation}
+The right side is a direct sum of $k$ copies of the square matrix multiplication tensor $T_q$ (up to identifying the dual of $Z_h$ with transposed output). By \eqref{eq:sum} its border rank is at least $kq^{9/4}$. Multiplying a tensor by a nonzero scalar preserves border rank; the sets of border rank at most $h$ are Euclidean closed, since they are algebraic. Let $h_0=\lceil kq^{9/4}\rceil-1$. If all $J_D(x(t),y(t))$ along the nonzero collision path belonged to the closed rank-$h_0$ set, their scaled limit would also belong, a contradiction. Hence the inverse image of its complement under $J_D$ is a nonempty Zariski-open set of node lists.
+
+Fix a real rational node list in that set and in the separated box (existence is proved in Section~\ref{sec:generic}). Now let the base generator $G$ vary. The same jet with the fixed direction maps is polynomial in $G$, and has border rank at least $kq^{9/4}$ at $G=G^0$. Remark~\ref{rem:open} proves that a base of that rank occurs in every nonempty real open set. At that base Lemma~\ref{lem:jet} implies a gate lower bound of order $kq^{9/4}$, which is
+\begin{equation}\label{eq:scale}
+ \Omega\bigl(nr^{5/4}\bigr),\qquad
+ k\ge\frac{n}{2r},\quad q\ge\frac r5\quad(r\ge3).
+\end{equation}
+The harmless $+1$ in the jet lemma is absorbed by the fact that the target is nonconstant, so a valid circuit has at least one gate (and by adjusting an absolute constant). This proves the first lower bound.
+
+\subsection{One inverse trace}
+Use the same $M_h$ as in \eqref{eq:cycle}. In the jet algebra $E$, writing $M_h=I+K_h$, the inverse has expansion $I-K_h+K_h^2-K_h^3$ because $K_h^4=0$ there. In the active part of the block, $K_h^3$ has three diagonal products $uvw X_hY_hZ_h$, $uvw Y_hZ_hX_h$, and $uvw Z_hX_hY_h$. Therefore
+\begin{equation}\label{eq:inversejet}
+ [uvw]\tr(M_h^{-1})=-3\tr(X_hY_hZ_h).
+\end{equation}
+The scaled matrix $tA(G^0)$ tends to $I_n$ along the collision path, so it is invertible for all sufficiently small nonzero $t$. Inversion is a rational map regular at the limiting base, and therefore the coefficients of its fixed-order Taylor jet converge as well. If $J_I$ denotes the inverse-trace jet at $G^0$, then
+\begin{equation}\label{eq:invlimit}
+ t^{-1}J_I(x(t),y(t))\longrightarrow -3\sum_h\tr(X_hY_hZ_h).
+\end{equation}
+The scalar $-3$ is nonzero in characteristic zero. As in the determinant proof, this gives a nonempty Zariski-open set of nodes on which $A(G^0)$ is invertible and $\br(J_I)\ge kq^{9/4}$. With those nodes fixed, the jet at an arbitrary nonsingular generator is rational in $G$, and the same open-set argument proves the second lower bound.
+
+\subsection{Batched application and a single readout}\label{sec:apply}
+For the application problem set $M_h=X_h$ an arbitrary $r\times r$ matrix on each full block and zero on the remainder; here $X_h$ denotes a fresh variable block, not the smaller cyclic block above. Let $B$ be arbitrary in its $r$ columns on each full block, and zero on the remainder. By \eqref{eq:limit}, the bilinear map from the $X_h,B_h$ variables to the full-block outputs of $tAB$ tends to the direct sum $(X_hB_h)_h$. Its coefficient tensor therefore has border rank at least $kr^{9/4}$ on a nonempty Zariski-open set of nodes. With a fixed such list of nodes, use the two-direction version of Lemma~\ref{lem:jet} (four Taylor coefficients instead of eight, and no differentiation of a scalar output). The mixed jet of $AB$ in $G,B$ is the same bilinear map at every base. Project the output to the full blocks; this can only decrease rank. The cost is $\Omega(kr^{9/4})=\Omega(nr^{5/4})$.
+
+For the scalar readout $P=\langle W,AB\rangle$, put the third direction in the full-block entries of $W$ and use the three-direction lemma. Its mixed coefficient is exactly the same bilinear tensor, paired with $W$. In particular, the lower bound for $P$ holds on every open domain as well. The direction maps again insert variables one-to-one with scalar weights; the full-block entries of $B,W$ are independent, not replicated across blocks. This last point is necessary for the direct-sum lower bound.
+
+\subsection{Good separated nodes and small widths}\label{sec:generic}
+The set of node lists with all entries distinct is a nonempty Zariski-open subset of affine $2n$-space over $\C$, hence irreducible. Each of the three conditions obtained above (determinant, inverse trace, and application/readout) is nonempty and Zariski open there. Their intersection is nonempty. More explicitly, it contains the nonvanishing set of a nonzero polynomial obtained by multiplying denominators and a finite choice of witness polynomials for each condition. A complex polynomial which is nonzero cannot vanish on a real open box. Consequently this intersection meets any nonempty real open box of separated, pairwise distinct nodes, and continuity and density of rational points give rational nodes within the intersection. Good nodes may therefore be fixed in advance, with all $|x_i-y_j|\in(2,4)$. No collision or small denominator is required at execution. The proof gives generic existence, not a bit-length bound on the chosen rational nodes or a polynomial-time selection algorithm.
+
+For $r=1,2$, let each row of $G$ have all entries equal to $g_i$. Then $A=\diag(g)C$ for the ordinary Cauchy matrix $C_{ij}=1/(x_i-y_j)$. Every square minor of $C$ is nonzero by the Cauchy determinant formula for disjoint distinct nodes. Thus $\det A=(\det C)\prod_i g_i$, and $\tr A^{-1}=\sum_i (C^{-1})_{ii}/g_i$, with all coefficients nonzero by the cofactor formula. Each rational target depends nontrivially on every row of $G$. The same is true of the application and readout, by their explicit formulas and independent $B,W$. A scalar binary circuit depending on at least $n$ independent input coordinates requires at least $n-1$ gates (the directed ancestor graph of its output is connected and has indegree at most two); for the application use a single output, which depends on at least $n$ entries of $B$. Independence of a whole row or column-coordinate input on a real open set would imply independence as a rational function, which the displayed restrictions disprove. As $r$ is bounded, this gives the required $\Omega(nr^{5/4})$ lower bounds. These arguments also apply when $r=1$ and the two generators are fixed except for one variable per row.
+
+\section{Matching upper bounds}\label{sec:upper}
+The classical structured multiplication bound \eqref{eq:structmult} immediately proves the upper bound for $AB$. Its scalar pairing costs another $O(nr)$ operations. Here we give a deterministic generic rational circuit for the determinant and inverse trace using this same primitive. This also specifies why the usual generic-pivot qualification is appropriate.
+
+For a square block $D$ of size $m$ with displacement generators $G_D,H_D$ of length $r$, the recursive routine returns
+\begin{equation}\label{eq:return}
+ \det D,\qquad U=D^{-1}G_D,\qquad V=H_D^t D^{-1}.
+\end{equation}
+The inverse is itself displacement-structured, with swapped nodes, because
+\begin{equation}\label{eq:invdisp}
+ D_yD^{-1}-D^{-1}D_x=-D^{-1}(D_xD-DD_y)D^{-1}=-UV.
+\end{equation}
+At size $m\le r$ form the dense matrix by multiplying the generators and scaling entries. At the recursion leaves $m$ is comparable to $r$ (apart from bounded rounding); zero padding to $r$ permits dense inversion, determinant and the products in \eqref{eq:return} at $O_\epsilon(r^{9/4+\epsilon})$ cost by the standard recursive block algorithm using dense multiplication. For $m>r$, bisect the node lists and partition
+\[
+ D=\begin{pmatrix}D_{11}&D_{12}\\D_{21}&D_{22}\end{pmatrix},\quad
+ G_D=\binom{G_1}{G_2},\quad H_D=\binom{H_1}{H_2}.
+\]
+Recursively compute $d_1,U_1,V_1$ for $D_{11}$. The Schur complement $S=D_{22}-D_{21}D_{11}^{-1}D_{12}$ has generators
+\begin{equation}\label{eq:schur}
+ G_S=G_2-D_{21}U_1,\qquad H_S^t=H_2^t-V_1D_{12}.
+\end{equation}
+For verification, expand $D_{x,2}S-SD_{y,2}$ using the four block displacement equations and \eqref{eq:invdisp}; the result is precisely $G_SH_S^t$. This identity also follows by multiplying the block equations on the left by $(-D_{21}D_{11}^{-1},I)$ and on the right by $\binom{-D_{11}^{-1}D_{12}}{I}$. In either calculation no dense Schur complement is formed.
+
+Compute $d_2,U_2,V_2$ recursively for $S$ and assemble
+\begin{align*}
+ \det D&=d_1d_2,\\
+ U&=\binom{U_1-D_{11}^{-1}(D_{12}U_2)}{U_2},\\
+ V&=(V_1-(V_2D_{21})D_{11}^{-1}\quad V_2).
+\end{align*}
+These are the block triangular solve identities for the original generators. All products at this stage have one structured factor with generator length $r$ and at most $r$ dense right-hand sides after transposing where needed. In particular $D_{11}^{-1}$ is available implicitly through \eqref{eq:invdisp}. The cost per internal node is $O_\epsilon(mr^{5/4+\epsilon}(1+\log m)^{K_0})$. If a half-block has size less than $r$, use dense multiplication at size $O(r)$ instead; then $m=O(r)$ and the estimate remains valid. Each recursion level has total size $n$ and there are $O(1+\log n)$ levels; the leaf costs are $O_\epsilon(nr^{5/4+\epsilon})$. This proves \eqref{eq:up} with $K=K_0+1$.
+
+For the inverse trace, use \eqref{eq:invdisp} and the diagonal Sylvester formula to read only diagonal entries:
+\begin{equation}\label{eq:traceupper}
+ \tr(D^{-1})=\sum_{i=1}^m\frac{-\sum_{a=1}^r U_{ia}V_{ai}}{y_i-x_i}.
+\end{equation}
+This costs $O(nr)$ at the root, without expanding a dense inverse. The same routine returns a compressed inverse and can apply it to $r$ dense right-hand sides, all with the same upper exponent (we do not claim lower bounds for every separate inverse task).
+
+\textbf{Why the pivots exist formally.} For arbitrary fixed distinct disjoint nodes, there is a generator choice with $GH^t$ all ones, so $D$ is the ordinary Cauchy matrix with every principal leading minor nonzero. This choice also exists when $H=H^*$, by setting all entries of $G$ to one. Thus the product of all leading principal minors is a nonzero polynomial in the inputs. On its nonvanishing locus every pivot in the recursive elimination is invertible, because the leading minors of Schur complements are ratios of leading minors of the original matrix. All rational divisors are therefore nonzero as rational functions. The result is a formal rational circuit; it is not necessary to test the pivots or use randomized preconditioning for that model.
+
+\section{What the result changes, and what it does not}
+The standard fast structured algorithms have long supplied an upper bound in terms of a feasible matrix-multiplication exponent. Our result makes the exponent necessary, for two scalar targets in addition to the usual batched product. In particular, even when the generator representation takes only $O(nr)$ entries, exact scalar calculation cannot in general be made quasilinear in that representation for $r=n^{\beta+o(1)}$ with $\beta>0$, under Input M. The lower bound is not explained by reading a dense matrix, writing a dense answer, or a large displacement rank of the embedded block diagonal matrix: the embedded blocks arise only after a degeneration of rank-$r$ displacement representations. The actual nodes may be in separated bounded intervals and fixed, and the actual matrix may be dense and of full ordinary rank. The lower bound on every nonempty open set allows, for instance, any nonempty open set of full-column-rank generators and nonsingular dense matrices with bounded entries. It does not guarantee the existence of an arbitrary prescribed spectral conditioning regime.
+
+\textbf{Comparison with the collection.} The main theorem README, the web README and complexity catalog, the 379.6 source statement, and the asymptotic-sum, scalar-matrix, trace-invariant, and determinant-coefficient package READMEs were inspected. The closest result is the scalar-matrix band's $nb^{5/4}$ lower bound and its open-domain jet proof \cite{scalar}; the present result replaces actual band sparsity by diagonal displacement structure, where the matrix is generally dense and block restrictions would increase the displacement rank. The catalog's scalar trace-invariant package \cite{trace} treats unrestricted and symmetric inputs rather than these generators; the determinant-coefficient package \cite{coeff} treats formal series. The new collision and separated-node genericity argument is what permits the transfer. A targeted literature search located classical upper algorithms \cite{BJMS,Khichane}; it is not an exhaustive novelty or historical-priority search. Accordingly this is a candidate research contribution, not a claim to have settled an independently certified long-standing open problem.
+
+\textbf{Limits.} No lower bound on numerical approximation, finite-precision error, integer bit complexity, randomized approximation, or unrestricted discontinuous computation follows. Node selection is existential; no explicit efficient deterministic construction with a certified bit budget was obtained. Upper bounds are exponent infima, not endpoint $O(nr^{5/4})$ claims; the generic formal circuits may be undefined at exceptional pivots. Neither Input M nor this paper has been independently proof-assistant checked in this work. The included exact tests verify finite identities and collision examples only, not the source theorem or asymptotic lower bounds. No repository changes were made.
+
+\section*{Reproduction}
+The archive contains the editable LaTeX, compiled PDF, a Python/SymPy verification script, actual test output, source and dependency notes, and a Makefile. The reference arithmetic uses ordinary dense operations, not the adopted fast multiplication algorithms. The examples cover incomplete final blocks, Cauchy displacement and inverse identities, Schur generators, and the two scalar jets. See \texttt{README.md} for commands.
+
+\begin{thebibliography}{9}\small
+\bibitem{M} OpenAI math, \emph{The matrix multiplication exponent is nine fourths}, 24 Nov. 2026, catalogued manuscript 379.6; theorem \texttt{thm:square}, corollaries \texttt{cor:tight}, \texttt{cor:extremal-price}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{ProveIt statement}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{pinned source}.
+\bibitem{sum} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{Package}.
+\bibitem{scalar} ProveIt, \emph{One scalar retains matrix-multiplication cost}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01}{Package}.
+\bibitem{trace} ProveIt, \emph{The sharp complexity classification of rational matrix invariants}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/trace_invariant_complexity}{Package}.
+\bibitem{coeff} ProveIt, \emph{One coefficient is as hard as the entire determinant series}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/determinant_coefficient_complexity}{Package}.
+\bibitem{Schonhage} A. Sch\"onhage, Partial and total matrix multiplication, \emph{SIAM J. Comput.} 10 (1981), 434--455. Classical asymptotic sum inequality.
+\bibitem{BJMS} A. Bostan, C.-P. Jeannerod, C. Mouilleron, E. Schost, On matrices with displacement structure: generalized operators and faster algorithms, \emph{SIAM J. Matrix Anal. Appl.} 38 (2017), 733--775, Theorems 1.1 and 5.1. \href{https://doi.org/10.1137/16M1062855}{DOI}; \href{https://arxiv.org/abs/1703.03734}{arXiv:1703.03734}.
+\bibitem{Khichane} S. Khichane, V. Neiger, Matrices with displacement structure: a deterministic approach for linear systems and nullspace bases, 2026. \href{https://arxiv.org/abs/2603.02425}{arXiv:2603.02425}. Context only; not a dependency.
+\end{thebibliography}
+\end{document}

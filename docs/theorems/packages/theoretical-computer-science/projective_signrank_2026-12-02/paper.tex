@@ -1,0 +1,288 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{microtype,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Projective incidence and sign-rank}\rhead{\small Research note}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}\newcommand{\R}{\mathbb R}\newcommand{\sr}{\operatorname{sr}}\newcommand{\sgn}{\operatorname{sgn}}\newcommand{\PG}{\operatorname{PG}}\newcommand{\AG}{\operatorname{AG}}\newcommand{\one}{\mathbf 1}\newcommand{\op}{\operatorname{op}}
+\title{\textbf{The sharp sign-rank exponent of finite projective incidence}\\[4pt]\large Higher-rank block localization and a weighted sharpness law}
+\author{Research derivation for the ProveIt theorem collection}
+\date{December 2, 2026}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+ {\LARGE\bfseries The sharp sign-rank exponent of finite projective incidence\par}
+ \vspace{0.5em}
+ {\large Higher-rank block localization and a weighted sharpness law\par}
+ \vspace{0.7em}
+ Research derivation for the ProveIt theorem collection\\[0.25em]
+ December 2, 2026
+\end{center}
+\begin{abstract}
+The point--hyperplane sign matrix of $\PG(d,q)$ has a known lower bound of order $q^{(d-1)/2}$ on its real sign-rank, whereas a classical upper bound is of order $q^{d-1}$. We prove an upper bound of order $q^{(d-1)/2}$, with absolute constants, for every prime $q$ and all $d\ge1$, and for every prime power $q$ whenever $d$ is odd. In particular, the projective plane over a prime field, with $N=q^2+q+1$ points, has sign-rank $\Theta(N^{1/4})$. This closes the exponent gap on those families. The proof extends the Gaussian localization construction for rank-one blocks in Amano's December 2026 paper, catalogued in ProveIt, to arbitrary block sign-ranks. We prove that the resulting bound $r(m+n-1)$ is best possible for an $m$-by-$n$ grid of blocks of sign-rank at most $r$, and give an exact weighted formula when the block budgets are $\min(a_i,b_j)$. Additional consequences include the same sharp exponent for affine incidence, a classification for nonconstant predicates of a finite-field inner product, and an improved upper bound for even-dimensional projective spaces over fields of fixed characteristic and growing extension degree. The new arguments are given in full; no new formal verification or priority certification is asserted.
+\end{abstract}
+
+\section{Main results and context}
+For a matrix $S\in\{-1,1\}^{X\times Y}$, its \emph{sign-rank} $\sr(S)$ is the minimum rank of a real matrix $M$ satisfying $S_{xy}M_{xy}>0$ everywhere. Equivalently it is the least dimension of real vectors $u_x,v_y$ with $\sgn\langle u_x,v_y\rangle=S_{xy}$. Selecting or repeating rows and columns cannot increase sign-rank. The private-coin, unbounded-error communication complexity of the corresponding two-party predicate is $\log_2\sr(S)+O(1)$ \cite{paturi}. This statement imposes no fixed lower bound on the advantage over a fair guess and charges communication, not local computation.
+
+Write $P(q,k)=(q^k-1)/(q-1)$ for the number of one-dimensional subspaces of $\F_q^k$ ($P(q,0)=0$). Let $S_{d,q}$ have rows the projective points of $\PG(d,q)$ and columns its hyperplanes, with positive sign exactly at incidence. Its order is $N=P(q,d+1)$. The affine analogue $T_{d,q}$ has rows the points and columns the affine hyperplanes of $\AG(d,q)$, with the same sign convention.
+
+\begin{theorem}[Sharp incidence exponent]\label{thm:main}
+For every prime power $q$ and $d\ge1$,
+\begin{equation}\label{eq:lower}
+ \sr(S_{d,q})\ge \frac{P(q,d)}{q^{(d-1)/2}}\ge q^{(d-1)/2},
+ \qquad \sr(T_{d,q})\ge q^{(d-1)/2}.
+\end{equation}
+The following matching upper bounds hold:
+\begin{enumerate}[label=(\roman*)]
+\item If $d=2k-1$ is odd, $\sr(T_{d,q})\le\sr(S_{d,q})\le 3(2P(q,k)+1)\le12q^{k-1}$ for every prime power $q$.
+\item If $d=2k$ is even and $q=p$ is prime, put $L=\lceil\sqrt p\rceil$, $B=\lceil p/L\rceil$. Then
+\[
+ \sr(T_{d,p})\le\sr(S_{d,p})\le15\bigl(2(P(p,k)+1)B-1\bigr)
+ \le120p^{k-1/2}.
+\]
+\end{enumerate}
+The constants do not depend on $d$ or $q$. In these cases $\sr(S_{d,q})$ and $\sr(T_{d,q})$ are $\Theta(q^{(d-1)/2})$.
+\end{theorem}
+For fixed $d$, $N=\Theta(q^d)$, so the projective conclusion is $\Theta(N^{1/2-1/(2d)})$. For $d=2$ and prime $p$, it gives $\Theta(\sqrt p)=\Theta(N^{1/4})$. In particular, for these finite planes, any realization by real point vectors and oriented homogeneous hyperplanes needs dimension of order $\sqrt p$, and this dimension suffices. The exponent is not a consequence of VC dimension alone.
+
+\paragraph{What is imported, and what is new.}
+The ProveIt local theorem index and public catalog were inspected through GitHub \cite{repo,webcat}. Entry C07 of its Hexagon complexity catalog \cite{hexcat} records Amano's rank-one block theorem \cite{amano}: a sign matrix divided into $m\times n$ blocks of ordinary rank one has sign-rank at most $m+n-1$, and this bound is sharp. We extend the localization and dimension-removal arguments to higher block sign-rank and heterogeneous budgets in Section~\ref{sec:glue}. Sections~\ref{sec:incidence}--\ref{sec:ext} then construct and analyze the new incidence embeddings. The older lower bound for projective incidence is due to the spectral method of Forster and collaborators; Alon, Moran and Yehudayoff give precisely the projective lower bound in \eqref{eq:lower} and an upper bound $2P(q,d)+1$ \cite[Theorem 5]{amy}. Their 2014 preprint explicitly notes the gap for projective planes. A November 2026 preprint of Zhang still gives the range $\max\{5,\lceil(q+1)/\sqrt q\rceil\}\le\sr(S_{2,q})\le2q+3$ for $q\ge4$ \cite[Section 13.6]{zhang}. Our result gives a matching order for the prime-order subfamily, not for all finite planes or all extension fields. The source comparison is targeted, not an exhaustive proof of priority.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Family & Lower bound (classical) & Upper bound here \\
+\midrule
+$\PG(2,p)$, $p$ prime & $\Omega(p^{1/2})$ & $O(p^{1/2})$ \\
+$\PG(2k-1,q)$, any $q$ & $\Omega(q^{k-1})$ & $O(q^{k-1})$ \\
+$\PG(2k,p)$, $p$ prime & $\Omega(p^{k-1/2})$ & $O(p^{k-1/2})$ \\
+$\PG(2k,p^e)$, $e\ge2$ & $\Omega(q^{k-1/2})$ & $O(\min\{q^k,e p^3q^{k-1/8}\})$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The last line is a partial improvement for fixed $p$ as $e\to\infty$, proved in Theorem~\ref{thm:extension}. In particular, it is not a matching bound for all prime powers.
+
+\section{Higher-rank block localization}\label{sec:glue}
+Let $X=X_1\sqcup\cdots\sqcup X_m$ and $Y=Y_1\sqcup\cdots\sqcup Y_n$ be partitions into nonempty groups. Suppose the block $S|_{X_i\times Y_j}$ has sign-rank at most $r_{ij}\ge1$. All matrices and index sets in this paper are finite.
+\begin{theorem}[Weighted localization]\label{thm:glue}
+Choose arbitrary distinct integer labels $a_1,\ldots,a_m$ and, independently, distinct integer labels $b_1,\ldots,b_n$. Let
+\[
+ D_s=\max\{r_{ij}:a_i+b_j=s\},\quad s\in A+B,
+ \qquad A=\{a_i\},\quad B=\{b_j\}.
+\]
+Then $\displaystyle \sr(S)\le \sum_{s\in A+B}D_s$. In particular, if all $r_{ij}\le r$, then
+\begin{equation}\label{eq:uniform}
+ \sr(S)\le r(m+n-1).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Fix a local sign realization $u_{ij}(x),v_{ij}(y)\in\R^{r_{ij}}$ for every block. Define
+\[
+ \mu=\min_{i,j,x\in X_i,y\in Y_j}|\langle u_{ij}(x),v_{ij}(y)\rangle|>0.
+\]
+Pad each vector with zeros to the dimension of the summand in which it is used. Let $C$ be a common finite upper bound on the absolute values of all inner products of padded local row and column vectors that occur in the same summand, including those from different blocks. Choose $0<\rho<1$ such that $2C\rho^2/(1-\rho^2)<\mu$.
+
+Use the direct sum $\bigoplus_{s\in A+B}\R^{D_s}$. For a row $x\in X_i$ set its $s$-component to $\rho^{(s-2a_i)^2}u_{ij'}(x)$ if $s-a_i=b_{j'}$ for some $j'$, and to zero otherwise. For a column $y\in Y_j$ set its $s$-component to $\rho^{(s-2b_j)^2}v_{i'j}(y)$ if $s-b_j=a_{i'}$, and zero otherwise. Distinct labels make these assignments unambiguous. Every vector fits the designated summand by definition of $D_s$.
+
+For $x\in X_i,y\in Y_j$, the summand $s=a_i+b_j$ contains precisely the desired local inner product. The identity
+\[
+ (s-2a_i)^2+(s-2b_j)^2=2(a_i-b_j)^2+2(s-a_i-b_j)^2
+\]
+allows division of the full inner product by the positive scalar $\rho^{2(a_i-b_j)^2}$. The result is the desired local inner product plus an error of magnitude at most
+\[
+ C\sum_{\delta\in\mathbb Z\setminus\{0\}}\rho^{2\delta^2}
+ \le \frac{2C\rho^2}{1-\rho^2}<\mu.
+\]
+Thus its sign is correct. The dimension is the claimed sum. Taking labels $0,\ldots,m-1$ and $0,\ldots,n-1$ gives \eqref{eq:uniform}.
+\end{proof}
+This is a higher-dimensional version of the localization in \cite{amano}. It handles blocks having low \emph{sign-rank}, not necessarily low ordinary rank; the local magnitudes need not agree between different blocks.
+
+\begin{remark}[Exact coordinates and cost]\label{rem:bits}
+Every finite strict real sign realization can be approximated by rational factors without changing signs, and then scaled to integer factors. If all local factors are already integral with entries of absolute value at most $H\ge1$, then $\mu\ge1$ and $C\le r_{\max}H^2$. Set $\rho=1/M$ with an integer $M$ satisfying $M^2>1+2r_{\max}H^2$. With consecutive labels, all exponents in the construction are at most $4(m+n)^2$. Clearing denominators by the common factor $M^{4(m+n)^2}$ yields integer factors of bit length $O((m+n)^2\log(r_{\max}H+2))$ per coordinate. Thus the realization is explicit in rational or integer arithmetic. The theorem is about dimension and does not imply a constant normalized margin or a fast local protocol.
+\end{remark}
+
+\subsection{Sharpness: a universal block family}
+We now show that \eqref{eq:uniform} is optimal, even when all local blocks are required to have sign-rank exactly $r$.
+\begin{lemma}[Two-sided shattering gadget]\label{lem:gadget}
+For every integer $r\ge1$ there is a finite sign matrix $K_r$ of sign-rank $r$, with $r$ designated row labels and $r$ designated column labels, such that every sign pattern on the designated rows occurs as a column, and every sign pattern on the designated columns occurs as a row.
+\end{lemma}
+\begin{proof}
+Use row vectors consisting of the standard basis $e_1,\ldots,e_r$ and all $\sigma\in\{-1,1\}^r$. Use column vectors consisting of $e_h+\delta w$ and $\tau+\delta w$ for $\tau\in\{-1,1\}^r$, where $w=(1,2,\ldots,2^{r-1})$ and $\delta=2^{-r-1}$. The basis rows and perturbed basis columns are designated. No inner product is zero: basis-row evaluations are nonzero directly; for a sign row $\sigma$, the perturbation $\delta\langle\sigma,w\rangle$ is nonzero and has absolute value less than $1/2$. (The largest power of two exceeds the sum of all smaller ones.) Its unperturbed inner product is an integer. On the designated rows the perturbed sign columns give precisely $\tau$; on the designated columns the sign rows give precisely $\sigma$. Define $K_r$ by these signs. Its sign-rank is at most $r$ by construction and at least $r$ because shattering $r$ fixed vectors implies their linear independence in every realization: a nonzero linear relation would have strictly positive evaluation on a vector with matching signs of its nonzero coefficients.
+\end{proof}
+For a positive integer matrix $R=(r_{ij})$, define a finite sign matrix $W_R$. A row in group $i$ chooses independently a row label $x_j$ of $K_{r_{ij}}$ for each $j$. A column in group $j$ chooses independently a column label $y_i$ of $K_{r_{ij}}$ for each $i$. Set
+\begin{equation}\label{eq:univ}
+ W_R((i,(x_j)_j),(j,(y_i)_i))=K_{r_{ij}}(x_j,y_i).
+\end{equation}
+Its $(i,j)$ block is a repeated copy of $K_{r_{ij}}$, so the local sign-rank is exactly $r_{ij}$.
+\begin{lemma}[Dimension removal]\label{lem:remove}
+If $m>1$ and $i_0$ is a row group, let $R'$ be obtained by deleting that row of budgets. Then
+\[
+ \sr(W_R)\ge \min_j r_{i_0j}+\sr(W_{R'}).
+\]
+The analogous statement for column-group deletion holds. If $m=1$, $\sr(W_R)=\sum_j r_{1j}$; if $n=1$, $\sr(W_R)=\sum_i r_{i1}$.
+\end{lemma}
+\begin{proof}
+Write $h=\min_j r_{i_0j}$ and consider any realization in $\R^D$. In group $i_0$ select $h$ rows whose $j$-th labels are, respectively, the first $h$ designated rows of $K_{r_{i_0j}}$ in every block. Denote their vectors by $z_1,\ldots,z_h$. For any fixed column group $j$ and any fixed choices of column labels outside the deleted row group, varying the deleted label realizes all $2^h$ sign patterns on these selected rows. This also proves independence of the $z_\ell$ by the shattering argument in Lemma~\ref{lem:gadget}.
+
+Fix a column label in $W_{R'}$. Take one of its extensions in $W_R$ for every pattern on the selected rows. The images of the resulting column vectors under $v\mapsto(\langle z_\ell,v\rangle)_{\ell=1}^h$ meet all open orthants of $\R^h$. Their convex hull contains zero: otherwise strict separation of zero from this finite convex hull would contradict the existence of a vector with signs opposite to those of the nonzero coordinates of the separating normal. A convex combination of the column vectors therefore lies in the orthogonal complement $E=\operatorname{span}(z_1,\ldots,z_h)^\perp$. All extensions have identical, strict prescribed signs on every undeleted row, so their convex combination retains those signs. Perform this choice separately for each remaining column label. Project every undeleted row vector orthogonally to $E$; its inner products with the new columns are unchanged. This realizes $W_{R'}$ in dimension $D-h$, proving the claim. Transposition proves the column statement, using the other shattering property.
+
+If $m=1$, select $r_{1j}$ columns in group $j$ corresponding to its designated columns. The independent choices in the single row group realize every sign pattern on their union, so these $\sum_j r_{1j}$ columns are independent in any realization. Theorem~\ref{thm:glue} supplies the matching upper bound. The one-column case is symmetric.
+\end{proof}
+
+\begin{theorem}[Exact nested-budget law]\label{thm:nested}
+Fix positive integers $a_i$ ($1\le i\le m$), $b_j$ ($1\le j\le n$), and let $r_{ij}=\min(a_i,b_j)$. Put $m_t=\#\{i:a_i\ge t\}$, $n_t=\#\{j:b_j\ge t\}$, and $h=\min(\max_i a_i,\max_j b_j)$. Over all finite sign matrices with such block sign-rank budgets, the maximum global sign-rank equals
+\begin{equation}\label{eq:nested}
+ \sum_{t=1}^{h}(m_t+n_t-1)
+ =\sum_i\min(a_i,\max_j b_j)+\sum_j\min(b_j,\max_i a_i)-h.
+\end{equation}
+In particular the maximum for uniform budget $r$ is exactly $r(m+n-1)$.
+\end{theorem}
+\begin{proof}
+For the upper bound sort both lists nondecreasingly and use consecutive integer labels in Theorem~\ref{thm:glue}. At each level $1\le t\le h$, the cells with budget at least $t$ form the product of two terminal intervals of lengths $m_t,n_t$. Their sums of labels occupy exactly $m_t+n_t-1$ distinct integers. Summing over levels counts $\sum_s D_s$ and gives the upper bound.
+
+For the lower bound use $W_R$ from \eqref{eq:univ}. Induct on $m+n$, with the one-group cases of Lemma~\ref{lem:remove} providing the base. If $m,n>1$, choose a smallest number among all the current $a_i,b_j$. If it is $a_i$, then $r_{ij}=a_i$ for every $j$. Deleting that row decreases the first sum in \eqref{eq:nested} by exactly $a_i$: at all levels $t\le a_i$, every row and column is present and one row disappears; at higher levels nothing changes. The upper level $h$ does not change (even in case of ties, another row remains). Apply Lemma~\ref{lem:remove} and induction. If the smallest number is $b_j$, use the symmetric column argument. This establishes the lower bound. The alternative expression is obtained by summing the level counts.
+\end{proof}
+For a general budget array, the localization formula and dimension-removal recurrence supply computable upper and lower bounds, respectively. We do not claim equality in general.
+
+\section{Projective and affine incidence}\label{sec:incidence}
+We use the standard generalized spectral inequality for sign-rank \cite{forster,forsteretal,amy}: if a real $M$ has no zero entries and $S=\sgn M$ is an $a$-by-$b$ sign matrix, then
+\begin{equation}\label{eq:forster}
+ \sr(S)\ge \frac{\sqrt{ab}\min_{x,y}|M_{xy}|}{\|M\|_{\op}}.
+\end{equation}
+Here the norm is the largest singular value. It is important to apply this to a \emph{centered, sign-equivalent} matrix rather than the raw $\pm1$ incidence matrix, whose constant part can dominate the norm.
+
+\subsection{Matching lower bounds}
+Let $A$ be the $0/1$ projective incidence matrix, $N=P(q,d+1)$, $K=P(q,d)$, and $\lambda=P(q,d-1)$. A point lies in $K$ hyperplanes, as does the number of points on a hyperplane. Two distinct points lie in $\lambda$ common hyperplanes: their representing vectors span a two-dimensional subspace, so annihilating linear forms form a vector space of dimension $d-1$. Consequently
+\[
+ AA^{\mathsf T}=(K-\lambda)I+\lambda J,\qquad K-\lambda=q^{d-1}.
+\]
+Both row and column sums of $A$ are $K$. Set $M=(N/K)A-J$. Since $N=qK+1$, $M$ has sign matrix $S_{d,q}$ and minimum absolute entry one. Its constant singular direction vanishes and every other singular value is $(N/K)q^{(d-1)/2}$. Equation \eqref{eq:forster} gives $\sr(S_{d,q})\ge K/q^{(d-1)/2}$, proving \eqref{eq:lower} for projective incidence. This reproduces the classical lower bound of \cite{amy}.
+
+For affine incidence, there are $a=q^d$ points and $b=qP(q,d)$ hyperplanes. A point is on $K$ hyperplanes, a hyperplane contains $q^{d-1}$ points, and a pair of distinct points belongs to $\lambda$ hyperplanes (the normals must annihilate their nonzero difference). Thus the affine $0/1$ matrix $A'$ has $A'(A')^{\mathsf T}=(K-\lambda)I+\lambda J$. The matrix $M'=qA'-J$ has zero row and column sums and minimum absolute entry one. On the orthogonal complement of the constant vector in $\R^a$, $M'(M')^{\mathsf T}$ acts by $q^{d+1}I$, and it vanishes on the constant vector. The inequality \eqref{eq:forster} yields
+\[
+ \sr(T_{d,q})\ge\frac{\sqrt{q^d\,qP(q,d)}}{q^{(d+1)/2}}=\sqrt{P(q,d)}\ge q^{(d-1)/2}.
+\]
+Finally, $T_{d,q}$ is a submatrix of $S_{d,q}$ by embedding affine space in the standard projective chart and taking projective closures of affine hyperplanes. All projective upper bounds below therefore also hold for affine incidence.
+
+\subsection{The two even-sized halves: all finite fields}\label{sec:odd}
+Suppose $d=2k-1$. Represent a point by a nonzero vector $(a,b)\in\F_q^k\times\F_q^k$ and a hyperplane by a nonzero normal $(u,v)$ up to scalar multiplication. Incidence means $a\cdot u+b\cdot v=0$. For points choose the representative with the first nonzero coordinate of $a$ equal to one if $a\ne0$; if $a=0$, normalize any first nonzero coordinate of $b$. For hyperplanes normalize the first nonzero coordinate of $v$ if $v\ne0$ and otherwise one of $u$. Partition the rows by the exact normalized value of $a$, and columns by the exact normalized value of $v$. Each side has at most $G=P(q,k)+1$ groups (the extra group accounts for the zero half).
+
+In a fixed block, $a$ and $v$ are constant. Let $s=b\cdot v$ depend on the row and $t=-a\cdot u$ depend on the column. Incidence is exactly $s=t$. Fix an injective numbering $\iota:\F_q\to\{0,\ldots,q-1\}$. The matrix of values
+\begin{equation}\label{eq:equality}
+ 1-2(\iota(s)-\iota(t))^2
+\end{equation}
+is positive precisely when $s=t$, and is a sum of three separable terms (collect powers of $\iota(s)$). Thus its rank is at most three. By Theorem~\ref{thm:glue}, $\sr(S_{d,q})\le3(2G-1)$. As $P(q,1)+1=2$ and $P(q,k+1)+1\le q(P(q,k)+1)$ for $q\ge2$, we have $G\le2q^{k-1}$, as required. This proves part (i) of Theorem~\ref{thm:main}.
+
+\subsection{The middle coordinate: prime fields}\label{sec:prime}
+Suppose $d=2k$ and $q=p$ is prime. Use representatives $(a,\xi,b)$ and $(u,\eta,v)$ with the outer blocks in $\F_p^k$ and middle scalars in $\F_p$. Normalize by $a$ on the row side and by $v$ on the column side whenever nonzero; use a first nonzero coordinate among the remaining coordinates otherwise. Again at most $G=P(p,k)+1$ normalized values of $a$ and of $v$ occur.
+
+Identify field scalars with residues $0,\ldots,p-1$. Split that interval into $B=\lceil p/L\rceil$ consecutive intervals of length at most $L=\lceil\sqrt p\rceil$. The row group is the normalized $a$ together with the interval containing $\xi$; the column group is the normalized $v$ together with the interval containing $\eta$. There are at most $GB$ groups on each side. Empty groups can be discarded.
+
+Fix a block. Write $\xi=\xi_0+\alpha$ and $\eta=\eta_0+\beta$ using the interval starts. Then $0\le\alpha,\beta<L$ and $0\le\alpha\beta\le(L-1)^2<p$. The incidence equation in $\F_p$ is
+\[
+ a\cdot u+b\cdot v+(\xi_0+\alpha)(\eta_0+\beta)=0.
+\]
+The row and column can separately compute the following least nonnegative residues (the fixed block labels are known in a block factorization):
+\begin{align*}
+ s&=[b\cdot v+\eta_0\alpha+\xi_0\eta_0]_p,\\
+ t&=[-a\cdot u-\xi_0\beta]_p.
+\end{align*}
+Incidence holds iff the ordinary integer $D=s-t+\alpha\beta$ is divisible by $p$. Crucially, $-p<D<2p$, so this is equivalent to $D=0$ or $D=p$. Hence the following integral matrix is a strict sign realization of this block:
+\begin{equation}\label{eq:primewitness}
+ W=1-2\bigl(D(D-p)\bigr)^2,\qquad D=s-t+\alpha\beta.
+\end{equation}
+At incidence it equals one, and otherwise the nonzero integer $D(D-p)$ has absolute value at least one, so $W\le-1$.
+
+Since \eqref{eq:primewitness} is a polynomial of total degree at most four in the three quantities $s,-t,\alpha\beta$, it can be collected into terms of the form $s^i\alpha^j$ times a column-dependent coefficient, with $i+j\le4$. There are $\binom{6}{2}=15$ such row monomials; therefore every block has sign-rank at most 15. This also proves the assertion for a block containing a zero outer half or an incomplete last interval: the residue and range arguments did not exclude either case.
+
+By Theorem~\ref{thm:glue} the whole matrix has sign-rank at most $15(2GB-1)$. Since $G\le2p^{k-1}$ and $B\le\sqrt p+1\le2\sqrt p$, it is at most $120p^{k-1/2}$. This proves part (ii), and completes the proof of Theorem~\ref{thm:main}.
+
+\paragraph{Why a prime field matters.} The middle-coordinate trick uses ordinary integer multiplication of representatives, followed by reduction modulo $p$. It is not valid to replace $p$ by an arbitrary prime power: $\F_{p^e}$ is not the residue ring $\mathbb Z/p^e\mathbb Z$. Section~\ref{sec:ext} gives a separate, partial construction for extension fields.
+
+\subsection{Communication and explicit representations}
+\begin{corollary}\label{cor:communication}
+In the parameter regimes of Theorem~\ref{thm:main}, private-coin unbounded-error communication for deciding point--hyperplane incidence in projective or affine space is
+\[
+ \frac{d-1}{2}\log_2 q+O(1),
+\]
+with an absolute additive constant. For projective planes over prime fields this is $\tfrac12\log_2 p+O(1)=\tfrac14\log_2 N+O(1)$.
+\end{corollary}
+\begin{proof}
+Apply the Paturi--Simon sign-rank characterization \cite{paturi} to the two-sided bounds. The affine matrix may be rectangular; the characterization still applies. For $d=2$, $N=p^2+p+1$.
+\end{proof}
+The equality witness \eqref{eq:equality} and quartic witness \eqref{eq:primewitness} have explicit integral factors bounded by a fixed polynomial in the field size (in the quartic case collect row monomials and expand the column coefficients by the multinomial theorem). Remark~\ref{rem:bits} supplies an integer representation in the dimensions proved above. With $G_*$ groups on each side and $r\le15$ channels, each integer coordinate has $O(G_*^2\log(q+2))$ bits, a conservative bound. In particular, $G_*=O(q^{(d-1)/2})$ in the sharp cases. The statement concerns sign-rank and communication, not rank with bounded condition number, bounded margin, or a claimed sublinear-time arithmetic algorithm for constructing all coordinates.
+
+\section{Extension fields in even projective dimension}\label{sec:ext}
+The exact exponent for even $d$ and general $q=p^e$ is not obtained here. There is nevertheless a uniform improvement over a full field-sized middle-coordinate partition in a growing-extension regime.
+\begin{theorem}[A partial extension-field improvement]\label{thm:extension}
+Let $d=2k$, $k\ge1$, $q=p^e$ with $p$ prime and $e\ge2$. Put $h=\lfloor e/2\rfloor$ and define subsets of $\{0,\ldots,h-1\}$ by
+\[
+ A=\{i:i\equiv0\pmod2\},\quad B=\{j:j\equiv0,1\pmod4\},\quad c=\lceil h/4\rceil.
+\]
+Writing $G=P(q,k)+1$, we have
+\begin{equation}\label{eq:ext}
+ \sr(S_{2k,q})\le (1+e p^{c+1})\bigl(G(p^{e-|A|}+p^{e-|B|})-1\bigr).
+\end{equation}
+Together with the simpler split bound $O(q^k)$, this gives $\sr(S_{2k,q})=O(\min\{q^k,e p^3q^{k-1/8}\})$. The same upper bound holds for affine incidence.
+\end{theorem}
+\begin{proof}
+Use a power basis $1,\theta,\ldots,\theta^{e-1}$ of $\F_q$ over $\F_p$ (for example, from any monic irreducible polynomial of degree $e$). Let $U$ and $V$ be the $\F_p$-subspaces supported on $A$ and $B$ in that basis. Normalize the outer halves as in Section~\ref{sec:prime}. Group the middle coordinate $\xi$ by its coset of $U$, and $\eta$ by its coset of $V$. Fix one representative for each coset. Within a block write $\xi=\xi_0+\alpha$, $\eta=\eta_0+\beta$ with $\alpha\in U,\beta\in V$. Define $s=b\cdot v+\eta_0\alpha+\xi_0\eta_0$, $t=-a\cdot u-\xi_0\beta$ in the field. Then incidence is equivalent to $s-t+\alpha\beta=0$.
+
+The product of the residual polynomials has degree at most $2h-2<e$, so no reduction by the irreducible polynomial is required. Its $\ell$-th coefficient is $\sum_{i+j=\ell,\ i\in A,j\in B}\alpha_i\beta_j$. For each $\ell$, there are at most $c$ summands: $i$ is even, hence the parity of $j=\ell-i$ is fixed, and the condition $j\in B$ selects exactly one of the two possible residue classes of that parity modulo four. Thus the admissible $i$ belong to a single residue class modulo four in an interval of length $h$.
+
+Let $E_\ell$ be the $0/1$ matrix indicating that coefficient $\ell$ of $s-t+\alpha\beta$ is nonzero in $\F_p$. For this test the row contributes only $s_\ell$ and at most $c$ values of $\alpha_i$. Hence the matrix $E_\ell$ has at most $p^{c+1}$ distinct rows and ordinary real rank at most $p^{c+1}$. The matrix $1-2\sum_{\ell=0}^{e-1} E_\ell$ (where 1 means the all-ones matrix) is a sign realization of the block and has rank at most $1+ep^{c+1}$. There are at most $G p^{e-|A|}$ and $G p^{e-|B|}$ row and column groups, respectively. Theorem~\ref{thm:glue} gives \eqref{eq:ext}.
+
+We have $|A|,|B|\ge e/4-1$, $c\le e/8+1$, and $G\le2q^{k-1}$. Substitution gives the stated $O(ep^3q^{k-1/8})$ estimate with an absolute constant. Alternatively, split all $2k+1$ coordinates into halves of sizes $k$ and $k+1$, normalize and group them as in Section~\ref{sec:odd}, and use the rank-three equality block. This yields $3(P(q,k)+P(q,k+1)+1)=O(q^k)$, proving the minimum bound. Affine incidence is a submatrix.
+\end{proof}
+For fixed characteristic $p$ and fixed $k$, the new bound is $q^{k-1/8+o(1)}$ as $e\to\infty$. For example, for $\PG(2,2^e)$ this gives $q^{7/8+o(1)}$ rather than $O(q)$, but a gap from the lower bound $\Omega(q^{1/2})$ remains. No claim of optimality is made in this regime.
+
+\section{All nonconstant inner-product predicates over a fixed field}\label{sec:predicate}
+The same gluing principle yields a different sharp asymptotic family, without the projective invariance restriction. Fix a finite field $\F_q$ and any nonconstant $g:\F_q\to\{-1,1\}$. Let $S_g^{(r)}(x,y)=g(x\cdot y)$ for $x,y\in\F_q^r$. Put $t=\#g^{-1}(1)$ and let $L_g$ be the sign matrix $L_g(s,u)=g(s+u)$, $s,u\in\F_q$.
+\begin{theorem}[Finite-field predicate classification]\label{thm:predicate}
+For $r\ge1$ and $0<t<q$,
+\[
+ \frac{\min(t,q-t)}{\sqrt{(q-1)t(q-t)}}\,q^{r/2}
+ \le\sr(S_g^{(r)})
+ \le\sr(L_g)\bigl(q^{\lfloor r/2\rfloor}+q^{\lceil r/2\rceil}-1\bigr).
+\]
+Consequently, for fixed $q$ every nonconstant predicate has sign-rank $\Theta_q(q^{r/2})$, uniformly in $g$, and private-coin unbounded-error communication $(r/2)\log_2 q+O_q(1)$. A constant predicate has sign-rank one. The same conclusion holds with $r$ the rank of an arbitrary bilinear form over $\F_q$.
+\end{theorem}
+\begin{proof}
+Split $r$ coordinates into $\lfloor r/2\rfloor$ and $\lceil r/2\rceil$; group the rows by their first half and the columns by their second half. In each block the dot product is a sum of a row-only scalar and a column-only scalar. Its sign matrix is obtained from $L_g$ by selecting and repeating rows and columns, so Theorem~\ref{thm:glue} proves the upper bound.
+
+For the lower bound use the real function $w(z)=q-t$ on $g^{-1}(1)$ and $w(z)=-t$ on $g^{-1}(-1)$. It has mean zero on the additive group of $\F_q$. In the Fourier expansion $w(z)=\sum_{\chi\ne1}\widehat w(\chi)\chi(z)$ over additive characters, Parseval gives
+\[
+ \sum_{\chi\ne1}|\widehat w(\chi)|\le\sqrt{(q-1)t(q-t)}.
+\]
+For each nontrivial character $\chi$, the matrix $F_\chi(x,y)=\chi(x\cdot y)$ satisfies $F_\chi F_\chi^*=q^r I$: for distinct rows $x,x'$, the nonzero linear form $(x-x')\cdot y$ is surjective onto the field, and the sum of the nontrivial character is zero. Thus $\|F_\chi\|_{\op}=q^{r/2}$. The sign-equivalent matrix $M(x,y)=w(x\cdot y)$ has minimum magnitude $\min(t,q-t)$ and spectral norm at most $q^{r/2}\sqrt{(q-1)t(q-t)}$. Apply \eqref{eq:forster} to the $q^r$-by-$q^r$ matrix. Since $\sr(L_g)\le q$, the asymptotic assertion follows. An arbitrary bilinear form of rank $r$ can be transformed by invertible row-side and column-side coordinate changes to an $r$-coordinate dot product with extra irrelevant variables. Its sign matrix consists of repetitions of the canonical one.
+\end{proof}
+The $q=2$ nonconstant case recovers the Hadamard exponent already in \cite{amano}; it is not asserted as new. For growing fields, the displayed constants must be retained. For the zero-test predicate, projective normalization in Section~\ref{sec:incidence} is important for obtaining the stronger $q$-uniform result on projective points.
+
+\section{Proof audit, limitations and further directions}
+\begin{itemize}[leftmargin=*]
+\item The principal incidence bound is a two-sided theorem, not a conjecture or numerical extrapolation. The lower bound is classical; the higher-rank gluing, weighted exactness, and modular block constructions are the new derivations. Although motivated by the catalogued result, the gluing proof itself is supplied, so the conclusions need only the classical spectral inequality and communication characterization (for the communication interpretation).
+\item A targeted comparison with the ProveIt index, its public catalog, Amano's paper, Alon--Moran--Yehudayoff and Zhang's recent preprint found the stated older gap. No exhaustive literature search, independent expert review, or priority determination is claimed. The even-dimensional, nonprime-field case is left open at the sharp exponent; arbitrary non-Desarguesian projective planes are outside the construction.
+\item The integer tests in the companion \texttt{verify.py} check local signs, multinomial factors, full gluing on small projective instances, incidence intersection counts, the shattering gadgets, weighted layer identities, and extension-field coefficient support. They do not replace the proofs or give experimental lower bounds on sign-rank. No Lean formalization was performed.
+\item Further questions: determine the exponent for $\PG(2,p^e)$ at fixed characteristic, improve normalized margins at the optimal dimension, and characterize the extremal global sign-rank for arbitrary heterogeneous block budgets. These questions are not needed for the theorems above.
+\end{itemize}
+
+\begin{thebibliography}{99}\small
+\bibitem{repo} ProveIt theorem collection, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{\texttt{docs/theorems}}, inspected December 2, 2026. The local index's fetched blob was \texttt{41cf162efb52bcd1da054634aa3538b260762a34}.
+\bibitem{webcat} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{\texttt{docs/theorems/web}}, public theorem catalog (December 1--2, 2026). README blob \texttt{7c6887e3d6f9ab18c41c51a935a7d66ac425dd01}.
+\bibitem{hexcat} ProveIt, \emph{A Catalog of Important Asymptotic Complexity Results on Hexagon}, entry C07, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/hexagon_complexity_catalog.tex}{LaTeX source}, blob \texttt{ae5b0eff3dfa8c66ec0da52249b22a640444242e}.
+\bibitem{amano} K. Amano, \emph{The sign-rank of Sylvester Hadamard matrices is $\Theta(\sqrt N)$}, December 2, 2026, Theorem 2 and its proof. \url{https://hexagonmath.org/2612.00218v1}.
+\bibitem{amy} N. Alon, S. Moran, A. Yehudayoff, \emph{Sign rank versus VC dimension}, COLT 2016, PMLR 49, 47--80, Theorem 5. \url{https://proceedings.mlr.press/v49/alon16.html}. See also the 2014 preprint \emph{Sign rank, VC dimension and spectral gaps}.
+\bibitem{zhang} G. Zhang, \emph{Sharp Logarithmic-Product Bounds for List Replicability of Sign Matrices}, arXiv:2611.10408v1, 2026, Section 13.6, Theorem 13.9. \url{https://arxiv.org/abs/2611.10408}.
+\bibitem{forster} J. Forster, \emph{A linear lower bound on the unbounded error probabilistic communication complexity}, J. Comput. Syst. Sci. 65(4), 612--625, 2002. \href{https://doi.org/10.1016/S0022-0000(02)00019-3}{DOI}.
+\bibitem{forsteretal} J. Forster, M. Krause, S. V. Lokam, R. Mubarakzjanov, N. Schmitt, H. U. Simon, \emph{Relations between communication complexity, linear arrangements, and computational complexity}, FSTTCS 2001, LNCS 2245, 171--182. Generalized spectral sign-rank bound.
+\bibitem{paturi} R. Paturi and J. Simon, \emph{Probabilistic communication complexity}, J. Comput. Syst. Sci. 33(1), 106--123, 1986.
+\end{thebibliography}
+\end{document}

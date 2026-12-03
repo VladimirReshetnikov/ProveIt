@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\aff}{\operatorname{Aff}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\D}{\mathcal D}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+\title{Near-exponential barriers to population recovery\\from polynomially many traces per individual\\[4pt]\large An exact tensor-product testing law and a grouped-sampling transition}
+\author{Research note derived from the ProveIt theorem catalog}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We investigate the intermediate sampling model between ordinary population recovery through a deletion channel and single-string trace reconstruction: each independent latent word produces a group of $b$ deletion traces. Assuming the quantitative trace-reconstruction lower bound catalogued in ProveIt (OpenAI, family 122.3), we prove that, for every fixed deletion probability $q\in(0,1)$ and fixed $A>0$, there are two disjoint uniform populations of $N$-bit words, specified by just two seed words and a parity condition, which require $\exp(N^{1-o(1)})$ independent individuals to distinguish even with $N^A$ traces per individual and even with the boundaries of all seed blocks revealed. The population size is $K=2^{N^{1-o(1)}}$, and the lower bound is superpolynomial in $K$ as well as in $N$. More generally we obtain a uniform support-sensitive lower bound, including $\exp(\Omega((\log N)^2\log\log N))$ for polynomial-size uniform populations. The central, unconditional amplification law identifies the optimal number of block-resolved groups as $\Theta(J_b^{-k})$, where $J_b$ is a triangular discrimination between two $b$-fold seed-channel laws and $k$ is the number of blocks. For fixed seed laws we give a sharp logarithmic threshold in $b$ with coefficient equal to reciprocal Chernoff information. We also give a general population-learning upper bound in the block-resolved model. The catalogued uniform quasipolynomial trace decoder (family 122.1) implies that the same two populations can be distinguished from one individual given quasipolynomially many ordinary traces, with quasipolynomial bit complexity. The comparison isolates the importance of grouping rather than merely total sample count. All new implications are proved here; the two catalogued premises are accepted as requested, not independently certified.
+\end{abstract}
+\section{Problem and principal result}
+Fix a deletion probability $q\in(0,1)$ and write $p=1-q$. For a word $x\in\{0,1\}^N$, $\D_q(x)$ denotes its complete-trace law: retain each bit independently with probability $p$ and concatenate the retained bits. A \emph{group} consists of $b$ independent traces conditional on one latent word $X$. Each new group draws $X$ independently from the same unknown population law $\pi$. The group distribution is therefore
+\begin{equation}\label{eq:group} G_b(\pi)=\sum_{x\in\{0,1\}^N}\pi(x)\D_q(x)^{\otimes b}.\end{equation}
+The learner knows $N,q,b$; a binary test may also know the two candidate populations in advance. The objective is to identify the population with probability at least $2/3$ under each hypothesis, or more generally to estimate $\pi$ in total variation. We count independent latent draws (groups), not just individual trace words. All lower bounds allow arbitrary computation. All logarithms are natural except when a base is indicated.
+
+\begin{theorem}[Polynomial-group barrier]\label{thm:main}
+Assume the catalogued lower-bound premise (Theorem~\ref{thm:input}). Fix $q\in(0,1)$ and $A>0$. There is a constant $D>0$ such that, for every sufficiently large integer $N$, define
+\[
+ L=\left\lceil\exp\!\left(D\frac{\log N}{\log\log N}\right)\right\rceil,\qquad k=\lfloor N/L\rfloor,\qquad K=2^{k-1}.
+\]
+There exist two distinct binary words $u,v$ of length $L$ and two uniform laws $\pi_+,\pi_-$, each on exactly $K$ distinct $N$-bit strings, with disjoint supports, such that the following hold.
+\begin{enumerate}
+\item For any integer $1\le b\le N^A$, distinguishing $\pi_+$ from $\pi_-$ with worst-case success at least $2/3$ requires at least
+\begin{equation}\label{eq:large} m\ge \frac1{18}N^k=\exp\!\left(\Omega\!\left(\frac{N\log N}{\exp(D\log N/\log\log N)}\right)\right)\end{equation}
+independent groups. In particular the lower bound is $\exp(N^{1-o(1)})$ and $K^{\Omega(\log N)}$. It remains valid if every trace is supplied with its original $L$-block boundaries, or if a learner chooses adaptively when to request traces from previously sampled individuals, subject to at most $b$ per individual and at most $m$ individuals in total.
+\item The supports are described by the two seed words $u,v$, a known zero suffix, and the parity of $k$ binary choices. Their membership predicates are computable in $O(N)$ bit operations given the seeds. The two populations have identical joint distributions on every set of at most $k-1$ block choices. In particular all marginals on fewer than $k$ original bit positions are identical.
+\item Assuming also the catalogued upper-bound premise (Theorem~\ref{thm:decoder}), if $q$ is fixed rational, the same known-hypothesis test succeeds using one individual and
+\begin{equation}\label{eq:quasi} \exp\bigl(O_q((\log N)^3(1+\log\log N)^6)\bigr)\end{equation}
+ordinary traces of that individual, in quasipolynomial bit time.
+\end{enumerate}
+\end{theorem}
+The lower bound is not an output-size effect: the hypotheses are already known, their descriptions have size $O(N)$, and the requested answer is one bit. It is also not a loss due to unknown trace boundaries; the lower bound holds even when those boundaries are observed. Part (3) is a comparison between different access models, not a contradiction to part (1): all its traces come from the \emph{same} individual, with no polynomial cap.
+
+\section{Precise imported premises and catalog audit}
+The repository \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{\texttt{docs/theorems}} was inspected through its README and the extracted theorem index \texttt{RESULTS.md}. Its theoretical-computer-science section lists 143 packages at the inspected snapshot. The separate \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{\texttt{web}} catalog indexes Anthropic, OpenAI, and AxiomMath. We inspected the OpenAI theoretical-computer-science index and the statements of family 122. The extension selected here is in statistical sample complexity rather than another arithmetic-circuit or exact-counting extension. A search of package titles in the main README did not turn up a population-recovery or deletion-trace package; this is not an exhaustive novelty search over all files.
+
+\begin{theorem}[Imported single-word lower bound, OpenAI 122.3]\label{thm:input}
+Let $T_{q,s}(L)$ be the minimum fixed number of ordinary traces sufficient to recover every binary word of length $L$ with success at least $s$, without restricting computation. For every fixed $s>0$ and $0<c<1/(4\log 2)$, along sequences with $L\to\infty$ and $q^3\log L\to\infty$,
+\[
+ T_{q,s}(L)\ge L^{c\log(q^3\log L)}
+\]
+eventually. In particular for every fixed $q$ and every $c<1/(4\log2)$, $T_{q,2/3}(L)\ge\exp((c-o(1))\log L\log\log L)$.
+\end{theorem}
+This is the quantitative lower-bound theorem in the September 24, 2026 manuscript \cite{lower}. We use its worst-case sample statement, not any unverified stronger claim of a quantitative pairwise distance. The passage to a pair of close laws will be proved below by a finite-hypothesis maximum-likelihood argument.
+
+\begin{theorem}[Imported uniform decoder, OpenAI 122.1]\label{thm:decoder}
+For known length $N\ge2$ and known rational $p\in(0,1]$, there is one randomized multitape Turing machine reconstructing every $N$-bit input from at most $\lceil e^{C B(N,p)}\rceil$ independent ordinary traces with success at least $2/3$, for an absolute constant $C$. If $q=1-p>0$, its budget function is
+\[
+ X=1+\frac{\log N}{1+\log(1/q)},\qquad B=p^{-1}(\log N)X^2(1+\log X)^6.
+\]
+For $q=0$, set $X=1$. The running time is polynomial in $N$, the rational encoding length of $p$, and the permitted sample budget, on all well-formed trace streams and random tapes.
+\end{theorem}
+This is the October 5, 2026 manuscript \cite{upper}. In particular its sample bound and bit-time bound are quasipolynomial for fixed rational $p$. Theorems~\ref{thm:input} and \ref{thm:decoder} are assumed as requested; no claim is made here to have rechecked their Lean or analytic proofs. All subsequent arguments are mathematical consequences of the explicit premises or are unconditional.
+
+\section{From reconstruction hardness to a hard pair}
+For probability mass functions $P,Q$ on a finite set put
+\[
+ \aff(P,Q)=\sum_z\sqrt{P(z)Q(z)},\qquad d(P,Q)=1-\aff(P,Q),\qquad \TV(P,Q)=\tfrac12\sum_z|P(z)-Q(z)|.
+\]
+Thus $d$ is squared Hellinger distance in the convention $0\le d\le1$. We use $d\le\TV\le\sqrt{2d}$, which follow from pointwise $(\sqrt{P}-\sqrt{Q})^2\le |P-Q|$ and Cauchy--Schwarz. Affinity multiplies on products, so $d(P^{\otimes b},Q^{\otimes b})=1-(1-d(P,Q))^b\le b d(P,Q)$. Marginalization or a common stochastic map cannot increase $d$ or $\TV$; for affinity, this is Cauchy--Schwarz applied on each fiber.
+
+\begin{lemma}[Hard-pair extraction]\label{lem:pair}
+Let $P_x$ denote any finite-output experiment indexed by the $2^L$ binary words of length $L$. If $T$ samples are necessary for worst-case reconstruction with success $2/3$, and $T>1$, then
+\[
+ \min_{x\ne y}d(P_x,P_y)\le\frac{L\log2+\log3}{T-1}.
+\]
+\end{lemma}
+\begin{proof}
+Let $d_*=\min_{x\ne y}d(P_x,P_y)$. If $d_*=0$ the claim is immediate. Otherwise choose a maximum-likelihood hypothesis from $m$ independent observations. Under $x$, the probability that a particular $y\ne x$ has likelihood at least that of $x$ is at most $\aff(P_x,P_y)^m$, by applying Markov's inequality to the square root of the likelihood ratio (zero-probability outputs under $x$ do not matter). A union bound gives error at most $2^L e^{-md_*}$. Thus $T\le\lceil (L\log2+\log3)/d_*\rceil$. Rearrange using $\lceil a\rceil\le a+1$.
+\end{proof}
+
+\begin{corollary}[Quantitative pair premise]\label{cor:pair}
+Assume Theorem~\ref{thm:input}. For any fixed $q\in(0,1)$ and any fixed $0<c<1/(4\log2)$, for all sufficiently large $L$ there exist distinct $u,v\in\{0,1\}^L$ with
+\begin{equation}\label{eq:pair} d(\D_q(u),\D_q(v))\le\exp(-c\log L\log\log L).\end{equation}
+More explicitly for a varying channel in the regime of the premise, the upper bound is $(L\log2+\log3)/(L^{c_0\log(q^3\log L)}-1)$ for each fixed permitted $c_0$ whenever the denominator is positive and the premise holds.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:pair} with a constant $c_0$ strictly between $c$ and $1/(4\log2)$. For fixed $q$, $\log(q^3\log L)=\log\log L+O_q(1)$. The loss of a factor $O(L)$ is absorbed by $c_0-c$ for large $L$. The second claim uses the lemma directly.
+\end{proof}
+Distinct binary words have distinct deletion laws because their full-length outputs differ and occur with probability $p^L>0$. The pair in Corollary~\ref{cor:pair} can be chosen to minimize $d$, but we require only existence, not efficient construction. For rational $q$, a computable substitute is to minimize the exactly rational triangular discrimination $J_1$ below; it gives $d\le J_1\le2\min d$ and hence the same asymptotic consequence with any slightly smaller $c$. Exhaustive search is not part of the efficient testing claim.
+
+\section{An exact amplification law for two seed channels}
+In this section $P_0,P_1$ are arbitrary distinct probability laws on a finite alphabet $\mathcal Y$. An input $z\in\{0,1\}^k$ specifies $k$ independent channels. One individual first draws $z$ from a population; at each coordinate we observe $b$ conditionally independent samples from $P_{z_i}$. The observations are given coordinatewise, with the individual grouping known. Define
+\[
+ P=P_0^{\otimes b},\quad Q=P_1^{\otimes b},\quad M=(P+Q)/2,\quad h=\frac{P-Q}{P+Q},\quad J_b=\E_M h^2,
+\]
+where $h=0$ on zero-mass points. Then $0<J_b\le1$, and writing $d_0=d(P_0,P_1)$,
+\begin{equation}\label{eq:J} d(P,Q)\le J_b\le2d(P,Q)\le2b d_0.\end{equation}
+Indeed $J_b=\tfrac12\sum (P-Q)^2/(P+Q)$, and the quotient between the summands and the squared-Hellinger summands is $(\sqrt P+\sqrt Q)^2/(P+Q)\in[1,2]$ whenever defined. This quantity is sometimes called half the triangular discrimination; the factor convention is explicit here.
+
+Let $\chi(z)=(-1)^{z_1+\cdots+z_k}$ and $\pi_\pm(z)=2^{-k}(1\pm\chi(z))$. These are the uniform even and odd parity laws, with disjoint support and $2^{k-1}$ atoms each. Let $R_\pm$ be their induced laws of one segmented group. With $Y=(Y_1,\ldots,Y_k)$ and $H(Y)=\prod_i h(Y_i)$ we have the following exact identities.
+\begin{theorem}[Parity testing law]\label{thm:exact}
+For every $b,k\ge1$,
+\begin{align}
+ \frac{dR_\pm}{dM^{\otimes k}}(Y)&=1\pm H(Y),\label{eq:density}\\
+ \TV(R_+,R_-)&=\TV(P,Q)^k,\label{eq:TV}\\
+ d(R_+,R_-)&=\E_{M^{\otimes k}}[1-\sqrt{1-H^2}],\label{eq:hell}\\
+ \tfrac12 J_b^k\ \le\ d(R_+,R_-) &\ \le\ J_b^k.\label{eq:sandwich}
+\end{align}
+Consequently the minimum number $m_{\rm seg}$ of independent segmented groups for worst-case success at least $2/3$ obeys
+\begin{equation}\label{eq:sharp} \frac1{18}J_b^{-k}\le m_{\rm seg}\le\left\lceil 2\log3\,J_b^{-k}\right\rceil.
+\end{equation}
+The lower bound survives every common stochastic postprocessing of the segmented observations, including the deletion-channel concatenation map.
+\end{theorem}
+\begin{proof}
+Since $P/M=1+h$ and $Q/M=1-h$, summing $2^{-k}(1\pm\chi(z))\prod_i(1+(-1)^{z_i}h(Y_i))$ over $z$ gives $1\pm H$ by the orthogonality of the uniform parity characters. Thus $\TV(R_+,R_-)=\E|H|=(\E_M|h|)^k=\TV(P,Q)^k$. Also affinity is $\E\sqrt{(1+H)(1-H)}$, proving \eqref{eq:hell}. For $0\le t\le1$, $t/2\le1-\sqrt{1-t}\le t$, and $\E H^2=J_b^k$. This proves \eqref{eq:sandwich}.
+
+If both errors are at most $1/3$ then the total variation distance between the $m$-group laws is at least $1/3$. Tensorization and the Hellinger--TV inequality bound it by $\sqrt{2mJ_b^k}$. The first inequality in \eqref{eq:sharp} follows. The likelihood-ratio test under either hypothesis has error at most $\aff(R_+,R_-)^m\le e^{-mJ_b^k/2}$, by the same square-root argument as in Lemma~\ref{lem:pair}. This proves the upper bound. Any postprocessed observation is less informative by data processing, or can be simulated from the original observations.
+\end{proof}
+\begin{remark}[No need to compute $J_b$ to implement the test]
+For deletion seed words of the same length $L$, the probability of a trace $w$ is its number of subsequence embeddings times $p^{|w|}q^{L-|w|}$. These factors cancel in the likelihood ratio of the two seeds, including in products of $b$ traces. Embedding counts follow from the ordinary subsequence dynamic program in $O(L^2)$ integer additions of $O(L)$-bit integers. The rational $h(Y_i)$ and hence $H(Y)$ can be evaluated exactly in bit time polynomial in $b,k,L$; the full likelihood-ratio decision on $m$ groups is polynomial in $m,b,k,L$ by multiplying rational factors $1\pm H$ and comparing the products. The sample bound in \eqref{eq:sharp} is an information-theoretic stopping budget; computing $J_b$ itself may be expensive. This does not give a matching upper bound when block boundaries are hidden.
+\end{remark}
+
+\section{Support-sensitive consequences for ordinary deletions}
+For seed words $u,v\in\{0,1\}^L$ and integer $k\le N/L$, define the injective map $z\mapsto w(z)$ by concatenating $u$ or $v$ according to $z_i$ and appending the fixed suffix $0^{N-kL}$. Let $\pi_\pm$ be the pushforward of the parity laws. Each ordinary group can be simulated from the segmented experiment by concatenating the $k$ block traces row by row and appending independently generated suffix traces. The suffix carries no information about $z$. The observation model \eqref{eq:group} is exactly this stochastic postprocessing, since deletions in different blocks and traces are independent conditional on the source word. Thus, if $d_0=d(\D_q(u),\D_q(v))$,
+\begin{equation}\label{eq:unseg} m\ge\frac{1}{18J_b^k}\ge\frac1{18}(2bd_0)^{-k}.\end{equation}
+This bound is useful when $2bd_0<1$; the exact formula in terms of $J_b$ is always valid.
+
+\begin{theorem}[Support-sensitive amplification]\label{thm:support}
+Assume Theorem~\ref{thm:input}, fix $q\in(0,1)$ and $0<c<1/(4\log2)$. For all sufficiently large $L$, every $N\ge L$, every $1\le k\le\lfloor N/L\rfloor$ and every $b\ge1$ there exist two disjoint uniform populations of $K=2^{k-1}$ length-$N$ strings for which
+\begin{equation}\label{eq:support} m\ge\frac1{18}\exp\bigl(k[c\log L\log\log L-\log(2b)]\bigr).\end{equation}
+One seed pair works simultaneously for all $k,N,b$ at this $L$. The same lower bound applies to estimating the population in total variation to accuracy $\eps<1/2$ with probability $2/3$.
+\end{theorem}
+\begin{proof}
+Choose the pair of Corollary~\ref{cor:pair} and use \eqref{eq:unseg}. The supports are disjoint, so $\TV(\pi_+,\pi_-)=1$. If an estimate is within $\eps<1/2$ of the true law, the nearest of the two candidates is uniquely correct by the triangle inequality. Therefore any such estimator would also solve the test.
+\end{proof}
+\begin{corollary}[Polynomial-size uniform populations]\label{cor:poly}
+For any fixed $A,a>0$, fixed $q\in(0,1)$, and every sufficiently large $N$, there are two disjoint uniform populations of $K=2^{\lfloor a\log_2N\rfloor-1}=\Theta(N^a)$ strings for which $b\le N^A$ requires
+\[
+ m\ge\exp\bigl(\Omega_{a,A,q}((\log N)^2\log\log N)\bigr).
+\]
+\end{corollary}
+\begin{proof}
+Take $k=\lfloor a\log_2 N\rfloor$ and $L=\lfloor N/k\rfloor$. Then $\log L=(1-o(1))\log N$ and $\log\log L=(1-o(1))\log\log N$. The $\log(2b)$ loss is $O_A(\log N)$, negligible compared to $c\log L\log\log L$. Apply Theorem~\ref{thm:support}.
+\end{proof}
+\begin{corollary}[Beyond polynomial group sizes]\label{cor:super}
+Fix $0<c<1/(4\log2)$, $0<\alpha<1$ and $0<\beta<c\alpha$. For fixed $q$ and sufficiently large $N$, there are populations of size $2^{\lfloor N/\lfloor N^\alpha\rfloor\rfloor-1}$ each, for which even $b\le\exp(\beta\log N\log\log N)$ entails
+\[
+ m\ge\exp\bigl(\Omega(N^{1-\alpha}\log N\log\log N)\bigr).
+\]
+\end{corollary}
+\begin{proof}
+Use $L=\lfloor N^\alpha\rfloor$, $k=\lfloor N/L\rfloor$. Then $c\log L\log\log L=(c\alpha+o(1))\log N\log\log N$ and the asserted bound follows from \eqref{eq:support}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix a permitted $c$ and choose $D$ so that $cD>A+2$. The prescribed $L=N^{o(1)}$ satisfies
+\[
+ c\log L\log\log L=(cD+o(1))\log N.
+\]
+Consequently $2bd_0\le N^{-1}$ eventually, uniformly over $1\le b\le N^A$. Equation~\eqref{eq:unseg} proves \eqref{eq:large}; $k\ge N/(2L)$ for all large $N$. As $K=2^{k-1}$, the same estimate is $K^{\Omega(\log N)}$. For the adaptive claim, generate a full array of $b$ traces for each of $m$ independent latent words in advance, and reveal any requested prefix of each individual's array. This simulates every adaptive algorithm subject to the caps. The lower bound for the full array therefore applies. It also holds if the learner requests adaptively varying deletion probabilities $q'\ge q$: generate independent $q$-traces in advance and thin each retained bit with retention probability $(1-q')/(1-q)$ on demand. This has exactly the requested deletion law, even conditional on prior revealed observations and the latent word.
+
+Membership is checked by parsing blocks and evaluating parity. Fixing any $j<k$ coordinates of $z$ leaves exactly $2^{k-j-1}$ completions of each parity. This proves the joint-marginal assertion, including for original bit positions touching fewer than $k$ blocks. Finally, for fixed rational $q$, apply Theorem~\ref{thm:decoder} to the $N$-bit word of one individual and check its parity. Correct reconstruction implies correct hypothesis; the stated complexity follows from its budget. No block oracle is used for this last argument.
+\end{proof}
+
+\section{The sharp repeated-view transition for fixed seed laws}
+The exact testing law admits a sharp threshold in $b$ for fixed finite-alphabet seed laws $P_0,P_1$ having nonempty common support. Let
+\[
+ I=\supp(P_0)\cap\supp(P_1),\qquad
+ C=\min_{r\in\mathcal P(I)}\max\{D(r\Vert P_0),D(r\Vert P_1)\},
+\]
+where $D(r\Vert P)=\sum_{z\in I}r(z)\log(r(z)/P(z))$ and $0\log0=0$. This is the finite-alphabet Chernoff information (equivalently, the optimal binary Bayes-error exponent). For distinct $P_0,P_1$ with $I\ne\varnothing$, compactness and nonnegativity of relative entropy show $0<C<\infty$. In particular this applies to any distinct fixed deletion words with $q>0$ because they share the empty trace.
+\begin{lemma}[Overlap exponent]\label{lem:chernoff}
+Write $O_b=\sum_y\min(P_0^{\otimes b}(y),P_1^{\otimes b}(y))$. Then
+\[
+ -\frac1b\log O_b\longrightarrow C,
+ \qquad O_b\le1-J_b\le2O_b.
+\]
+\end{lemma}
+\begin{proof}
+Only tuples in $I^b$ contribute to $O_b$. A tuple of empirical type $r$ has probability under $P_i$ equal to $e^{-b(H(r)+D(r\Vert P_i))}$, where $H(r)=-\sum r\log r$. Its type class has cardinality between $(b+1)^{-|I|}e^{bH(r)}$ and $e^{bH(r)}$ (the standard multinomial type bound, obtainable from factorial estimates). Summing over at most $(b+1)^{|I|}$ types gives an upper bound $(b+1)^{|I|}e^{-bC}$. Approximate a minimizer by types with denominator $b$; continuity on $\mathcal P(I)$ gives a matching lower bound $e^{-b(C+o(1))}$. Also direct algebra yields $1-J_b=\sum_y 2P(y)Q(y)/(P(y)+Q(y))$, with zero summands when both vanish. Each harmonic-mean summand lies between $\min(P,Q)$ and $2\min(P,Q)$.
+\end{proof}
+\begin{theorem}[Threshold at $b=(\log k)/C$]\label{thm:transition}
+Fix distinct finite seed laws with nonempty common support and fixed $0<\eta<1$. In the block-resolved parity experiment, as $k\to\infty$,
+\begin{enumerate}
+\item if $b=\lfloor(1-\eta)\log k/C\rfloor$, then $\log m_{\rm seg}=k^{\eta+o(1)}$;
+\item if $b\ge\lceil(1+\eta)\log k/C\rceil$, one group suffices with error tending to zero under either parity.
+\end{enumerate}
+For growing seed laws, an exact nonasymptotic substitute is \eqref{eq:sharp}, together with
+\begin{equation}\label{eq:aff} (1-d_0)^{2b}\le1-J_b\le(1-d_0)^b.\end{equation}
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:chernoff} gives $1-J_b=e^{-bC+o(b)}$ at fixed seed laws. At the lower specified $b$, $k(1-J_b)=k^{\eta+o(1)}$, and $-\log J_b=(1+o(1))(1-J_b)$. Now apply \eqref{eq:sharp}. At the upper specified $b$, classify each block by its seed likelihood. Under either seed the error is at most $O_b$: indeed the sum of the two conditional errors of the likelihood test is $O_b$ (ties may be assigned arbitrarily). A union bound gives error at most $kO_b=k^{-\eta+o(1)}$ for all $k$ decisions, and hence for parity. Larger $b$ can be handled by discarding extra traces. For \eqref{eq:aff}, the upper bound follows from the harmonic mean being at most the geometric mean. Cauchy--Schwarz gives
+\[
+ \aff(P,Q)^2\le\left(\sum_y\frac{2P(y)Q(y)}{P(y)+Q(y)}\right)
+ \left(\sum_y\frac{P(y)+Q(y)}2\right)=1-J_b.
+\]
+Substitute $\aff(P,Q)=(1-d_0)^b$.
+\end{proof}
+\begin{remark}
+The exact threshold concerns the block-resolved experiment. Its below-threshold lower bound applies to concatenated deletion traces too; its above-threshold upper bound need not. Equation~\eqref{eq:aff} is uniform for growing alphabets or seed lengths and avoids using a nonuniform Chernoff asymptotic in Theorem~\ref{thm:main}. For example if $\lambda=-\log(1-d_0)$, polynomially many groups in $k$ cannot suffice when $2b\lambda\le\log k-\log\log k-\omega(1)$, because $\log m\ge k e^{-2b\lambda}-\log18=\omega(\log k)$. Conversely $b\lambda\ge\log k+t$ permits one segmented group with error at most $e^{-t}$ using blockwise likelihood tests and $O_b\le\aff(P,Q)$.
+\end{remark}
+
+\section{General population learning: a nearly matching law}
+The parity construction also yields a minimax law for arbitrary probability distributions on the same $2^k$ block-choice words, not just two known hypotheses. Let $M_{\rm learn}(k,b,\eps)$ denote the least number of segmented groups sufficient for estimating any law on $\{0,1\}^k$ to $\TV$ error $\eps$ with probability at least $2/3$. The seed laws are known. The upper bound is information-theoretic; the real-valued parameter $J_b$ is treated as known or available exactly.
+\begin{theorem}[Fourier inversion and minimax lower bound]\label{thm:learn}
+For $0<\eps\le1/4$,
+\begin{equation}\label{eq:learn} \frac{1}{162\eps^2}J_b^{-k}\le M_{\rm learn}(k,b,\eps)\le\left\lceil\frac{3(1+2/J_b)^k}{\eps^2}\right\rceil.
+\end{equation}
+In particular $\log M_{\rm learn}=k\log(1/J_b)+2\log(1/\eps)+O(k+1)$, uniformly. When $J_b\to0$ this determines the leading noise-dependent exponent up to the displayed additive error. The lower bound applies to ordinary concatenated deletion traces when the seed laws arise from deletion words.
+\end{theorem}
+\begin{proof}
+For $S\subseteq[k]$, let $\widehat\pi(S)=\E_{z\sim\pi}(-1)^{\sum_{i\in S}z_i}$. Since $\E_M h=0$ and $P/M=1+h$, $Q/M=1-h$, we have $\E_P h=J_b$ and $\E_Q h=-J_b$. Furthermore $P,Q\le2M$ gives $\E_P h^2,\E_Q h^2\le2J_b$. Thus, given one segmented group, the statistic $W_S=\prod_{i\in S}h(Y_i)/J_b^{|S|}$ has expectation $\widehat\pi(S)$ and conditional second moment at most $(2/J_b)^{|S|}$. Here conditional independence refers to conditioning on the full latent $z$. Estimate every Fourier coefficient by the empirical average over $m$ groups. The expected sum of squared coefficient errors is at most $(1+2/J_b)^k/m$.
+
+Invert the Walsh transform to obtain a signed vector $\widetilde\pi$ with sum one. Parseval and Cauchy--Schwarz give
+\[
+ \|\widetilde\pi-\pi\|_1^2\le2^k\|\widetilde\pi-\pi\|_2^2
+ =\sum_S|\widehat{\widetilde\pi}(S)-\widehat\pi(S)|^2.
+\]
+Clip negative entries to zero, and renormalize. The clipped vector has total mass at least one; the renormalization changes its $\ell^1$ norm by exactly its excess mass. Since clipping cannot increase the $\ell^1$ error and the excess mass is bounded by the clipped error, the final vector has $\ell^1$ error at most $2\|\widetilde\pi-\pi\|_1$. Its TV error is therefore at most $\|\widetilde\pi-\pi\|_1$. Markov's inequality gives success at least $2/3$ for the claimed upper bound.
+
+For the lower bound use two laws $\pi_\pm(z)=2^{-k}(1\pm a\chi(z))$ with $a=3\eps\le3/4$. Their TV distance is $a>2\eps$. The same density calculation as \eqref{eq:density} gives $1\pm aH$, so squared Hellinger distance is at most $a^2 J_b^k$. As in Theorem~\ref{thm:exact}, testing requires $m\ge(18a^2 J_b^k)^{-1}$. An estimator of TV error $\eps$ would distinguish the two laws. The logarithmic conclusion uses $(1+2/J_b)^k\le (3/J_b)^k$.
+\end{proof}
+
+\begin{corollary}[Population estimation with large groups, ordinary traces]\label{cor:learnlarge}
+Assume Theorem~\ref{thm:decoder}. Let an arbitrary unknown law on $N$-bit strings have support of size at most a known $K$. For fixed rational $q$, any $0<\eps<1/2$, and $0<\delta<1/2$, there is a uniform algorithm estimating the law in TV to accuracy $\eps$ with probability at least $1-\delta$, using
+\[
+ m=O(K\eps^{-2}\log(1/\delta))
+\]
+independent individuals, each with at most $O(M_N\log(m/\delta))$ ordinary traces, where $M_N$ is the single-word budget of Theorem~\ref{thm:decoder}. Its bit time is polynomial in $N,M_N,m,\log(1/\delta)$ and the encoding length of $q$ and $\eps,\delta$.
+\end{corollary}
+\begin{proof}
+For each individual run the decoder independently $O(\log(m/\delta))$ times on fresh traces of that same word and use the majority output (ties arbitrary); a Chernoff bound and union bound make the probability that any decoded word is wrong at most $\delta/2$. For $m$ genuine iid draws, the expected TV error of their empirical distribution is at most $\frac12\sqrt{K/m}$ by summing standard deviations and Cauchy--Schwarz. The TV error changes by at most $1/m$ if one draw is replaced, so bounded differences gives tail at most $\exp(-2m t^2)$ above its expectation. Taking $m\ge c\eps^{-2}(K+\log(2/\delta))$ for a sufficiently large absolute $c$ actually suffices, which implies the displayed looser bound. Use the empirical distribution of the decoded words. Store at most $m$ distinct words and their integer counts. The runtime follows from the uniform decoder's guarantee and elementary sorting or dictionary operations.
+\end{proof}
+This is a comparison with the lower bound $K^{\Omega(\log N)}$ of Theorem~\ref{thm:main}. With large groups, arbitrary populations have a sample bound nearly linear in support size when counting individuals, whereas polynomially sized groups can require superpolynomially many even for a known binary hypothesis test.
+
+\section{Benchmark, interpretation, and limitations}
+\paragraph{An explicit benchmark.} Take the length-two seeds $u=01$ and $v=10$. Each deletion trace either identifies the seed (when both bits survive, with probability $p^2$) or has the same distribution under the two seeds. Thus $J_b=1-(1-p^2)^b$ and $h$ takes values in $\{-1,0,1\}$. In this case both TV and squared Hellinger distance of the segmented parity groups are exactly $[1-(1-p^2)^b]^k$. The Chernoff coefficient is $C=-\log(1-p^2)$. Theorem~\ref{thm:transition} specializes to a simple erasure threshold. The imported trace lower bound is important because it lets the effective seed discrimination shrink superpolynomially as $L$ grows, pushing the hard regime to polynomially many traces per individual without sacrificing almost-linear block count on a logarithmic scale.
+
+\paragraph{Relation to prior work.} Ban, Chen, Freilich, Servedio and Sinha \cite{ban} initiated deletion-channel population recovery with one trace per latent draw. They prove, among other results, a lower bound $N^{\Omega(K)}$ for support size $K\le N^{1/2-\gamma}$ for fixed $\gamma>0$. Our bound should not be read as an improvement in that entire parameter range: their dependence on $K$ can be substantially stronger. The claims here target a different combination of restrictions: uniform disjoint populations, known parity descriptions, arbitrary repeated views per individual, and a matching test exponent in the block-resolved experiment. Ban et al. also study average-case populations \cite{average}; our construction is adversarial, and no contradiction with average-case efficient learning is implied. Parity amplification and Fourier inversion are standard techniques; the new contribution proposed here is the particular quantitative synthesis with the 2026 trace premises and the resulting grouped-sampling transition. A focused search located the earlier one-view population-recovery results, but we have not established priority against the entire literature on multiview learning or product statistical experiments.
+
+\paragraph{Scope.} Theorem~\ref{thm:main} does not prove a new single-string reconstruction lower bound, a matching upper bound for ordinary unsegmented small groups, a polynomial-time construction of the extremal seed pair, or a new result about arithmetic circuit size. The support size in its near-exponential example is itself large; Corollary~\ref{cor:poly} separately treats polynomial-size populations. The distinction task has only one output bit, so the main lower bound cannot be dismissed as merely printing all support points. The precise phase transition of Theorem~\ref{thm:transition} assumes fixed seed laws. For growing seed laws we use exact finite-sample inequalities, not an extrapolation of that asymptotic result.
+
+\paragraph{Verification.} The accompanying Python program uses exact rational enumeration of complete traces, independent repeated views, parity mixtures and Fourier statistics for small seeds. It checks the density and total-variation identities, both overlap bounds, and the moments used by Fourier inversion. It also computes squared Hellinger distances at high precision to check the displayed inequalities numerically. These tests detect finite-instance implementation errors, but are not a substitute for the proofs and do not independently verify the imported research claims. No Lean formalization is claimed.
+
+\section{Further research questions}
+\begin{enumerate}
+\item Can one obtain an equally sharp upper bound for ordinary, unsegmented groups on the parity family without requiring quasipolynomially many traces of an individual? Is there a binary synchronization construction that preserves the seed hardness under deletion?
+\item Can the $k$-fold cancellation be achieved with a much smaller support at uniform weights, by using order-sensitive cancellation after concatenation rather than coordinatewise moment matching? In the block-resolved product model, parity needs $2^{k-1}$ atoms per side.
+\item Can the lower bound for the Chernoff information of hard growing seeds be sharpened to match their known decoder budget, giving a narrower absolute group-size transition? Can such seeds be found efficiently?
+\item Can coding-theoretic constructions enforce large pairwise Hamming separation within the hard supports while retaining a high-order cancellation law?
+\item What is the minimax tradeoff when a learner is charged by total number of traces, may decide online which individual to revisit, and has no per-individual cap? Our adaptive lower bound applies only with an explicit cap.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Theorem collection and web catalog}, main branch inspected 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Main catalog}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/122-quantitative-trace-reconstruction}{family 122}.
+\bibitem{lower} OpenAI, \emph{Quantitative lower bounds for trace reconstruction}, manuscript dated 24 September 2026. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/quantitative-lower-bounds-for-trace-reconstruction-September-24-2026/build/sections/introduction.tex}{Pinned source, main theorem and TV theorem}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/122-quantitative-trace-reconstruction/122.3-quantitative-lower-bounds-for-trace.md}{catalog statement 122.3}.
+\bibitem{upper} OpenAI, \emph{Uniform quasipolynomial-time trace reconstruction}, manuscript dated 5 October 2026. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Uniform-quasipolynomial-time-trace-reconstruction-October-5-2026/build/manuscript/main.tex}{Pinned source, main theorem}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/122-quantitative-trace-reconstruction/122.1-uniform-quasipolynomial-time-trace.md}{catalog statement 122.1}.
+\bibitem{ban} F. Ban, X. Chen, A. Freilich, R. A. Servedio, S. Sinha, \emph{Beyond trace reconstruction: Population recovery from the deletion channel}, FOCS 2019, pp. 745--768. \href{https://arxiv.org/abs/1904.05532}{arXiv:1904.05532}.
+\bibitem{average} F. Ban, X. Chen, R. A. Servedio, S. Sinha, \emph{Efficient average-case population recovery in the presence of insertions and deletions}, 2019. \href{https://arxiv.org/abs/1907.05964}{arXiv:1907.05964}.
+\end{thebibliography}
+\end{document}

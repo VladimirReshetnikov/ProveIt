@@ -1,0 +1,244 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{Row-coded noncommutative complexity}\rhead{Research note}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\NC}[1]{\mathbb F\langle #1\rangle}
+\newcommand{\BC}{\underline C}
+\newcommand{\Per}{\operatorname{Per}}
+\newcommand{\Det}{\operatorname{Det}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\spanof}{\operatorname{span}}
+\newcommand{\enc}{\mathcal E}
+\newcommand{\dec}{\mathcal D}
+\DeclareMathOperator{\Mat}{Mat}
+\setlength{\emergencystretch}{2em}
+\title{\textbf{Sharp Exponential Complexity Under Rowwise Compression}\\[4pt]\large Circulant matrices, two-letter balanced words, and finite nilpotent tests}
+\author{Research note based on the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the catalogued theorem that the row-ordered noncommutative permanent and determinant require $2^{n+o(n)}$ arithmetic gates, even in border complexity, we prove that every injective rowwise homogeneous code with subexponential ambient word dimension preserves the full exponent. In particular, every generic circulant and every row-permuted alphabet matrix needs $2^{n+o(n)}$ gates, although it has only $n$ generators. Arbitrary invertible rowwise linear mixtures retain the same bound, including positive mixtures arbitrarily close to a common entry. Using a balanced binary code yields explicit two-generator, single-bidegree polynomials of degree $n(\log_2 n+\tfrac12\log_2\log_2 n+O(1))$ with the same sharp complexity, even though their commutative images are zero or a single monomial. A fixed set of zero-one nilpotent matrix tests also realizes the sharp bound in a restricted ring-operation model. The new transfer proof is elementary: a layered matrix substitution decodes each block by a linear left inverse and then commutes with Zariski closure. The imported lower bound is accepted as a premise, not independently certified.
+\end{abstract}
+
+\section{Result and provenance}
+The ProveIt theorem collection contains an extensive index of recent internal and external results \cite{index,webindex}. In its external complexity catalog \cite{catalog}, entry C04 identifies Yilin Liu's preprint \cite{liu}; the version-2 manuscript is dated 26 November 2026. Its Theorem 1.1 is our sole nonstandard complexity premise. The geometric background is also indexed in the OpenAI family 379 of the web collection \cite{family}. We will not require any new property of that geometry.
+
+\paragraph{Model.} Fix any field $\F$. A noncommutative arithmetic circuit is a finite directed acyclic graph with inputs free generators and field scalars, and binary addition, subtraction and ordered multiplication gates. Its cost is the number of arithmetic gates. Intermediate degrees, depth and sharing are unrestricted; there are no divisions. Write $C_\F(f)$ for minimum exact size. If $f$ is homogeneous of degree $d$, let $\BC_\F(f)$ be the least $s$ such that $f$ is in the Zariski closure, over $\overline{\F}$, of the degree-$d$ homogeneous output components of circuits of size at most $s$ over $\overline{\F}$. This is the border convention of \cite{liu}. In particular $\BC_\F(f)\le C_\F(f)$. The degree-$d$ word coefficient space is finite-dimensional, regardless of the degrees of intermediate gates. All logarithms are base two unless indicated otherwise.
+
+Put $[n]=\{1,\ldots,n\}$ and let $x_{ij}$ be independent free generators. Define
+\[
+ P_n^\pm(X)=\sum_{\pi\in S_n}\chi_\pm(\pi)
+ x_{1,\pi(1)}\cdots x_{n,\pi(n)},\qquad
+ \chi_+(\pi)=1,\quad\chi_-(\pi)=\sgn(\pi).
+\]
+The signs are interpreted in the ground field. Thus $P_n^+$ is the row permanent and $P_n^-$ is the Cayley row determinant, not the ordinary commutative determinant.
+
+\paragraph{Imported premise (Liu, Theorem 1.1).} For every $\epsilon>0$ there is $N_\epsilon$ such that, for every field and $n\ge N_\epsilon$,
+\begin{equation}\label{eq:premise}
+ \min\{\BC_\F(P_n^+),\BC_\F(P_n^-)\}\ge 2^{(1-\epsilon)n}.
+\end{equation}
+The exact upper bound is $O(n2^n)$. We use \eqref{eq:premise} as requested; neither the imported geometric proof nor its formalization is checked here. Our transfer inequalities below do not depend on its truth.
+
+\section{An exponent-preserving coding theorem}
+For an alphabet $Z=(z_1,\ldots,z_q)$, write $W_\ell(Z)$ for the $q^\ell$-dimensional space of homogeneous words of length $\ell$ in $\NC{Z}$. Let $H_n(X)$ be any row-multilinear ordered polynomial, i.e.
+\begin{equation}\label{eq:general}
+ H_n(X)=\sum_{j_1,\ldots,j_n\in[n]}h_{j_1,\ldots,j_n}
+ x_{1j_1}\cdots x_{nj_n}.
+\end{equation}
+Choose for each $i$ a linearly independent ordered family $e_{i1},\ldots,e_{in}\in W_\ell(Z)$. The code $\enc$ is the free-algebra homomorphism $x_{ij}\mapsto e_{ij}$. The same alphabet is reused in every row. Put $Q= q^\ell$, and assume $q\ge2$, $\ell\ge1$, $n\ge2$. Necessarily $Q\ge n$.
+
+\begin{theorem}[Rowwise coding equivalence]\label{thm:transfer}
+Let $M=1+n\sum_{h=0}^{\ell-1}q^h$. There is an absolute constant $A$ for which
+\begin{align}
+ C_\F(H_n)&\le A M^3\bigl(C_\F(\enc H_n)+1\bigr)+A n^2Q,\label{eq:lowerexact}\\
+ \BC_\F(H_n)&\le A M^3\bigl(\BC_\F(\enc H_n)+1\bigr)+A n^2Q.\label{eq:lowerborder}
+\end{align}
+In the other direction, for either size measure $S\in\{C_\F,\BC_\F\}$,
+\begin{equation}\label{eq:uppertransfer}
+ S(\enc H_n)\le S(H_n)+A(n^2Q+\ell Q).
+\end{equation}
+In particular, if $Q=2^{o(n)}$, then both size measures preserve any positive exponential rate in $n$ (including liminf and limsup rates), in the sense that the logarithms of $1+S$ differ by $o(n)$.
+\end{theorem}
+
+\begin{proof}
+For each row $i$ choose a linear map $D_i:W_\ell(Z)\to\spanof\{x_{i1},\ldots,x_{in}\}$ satisfying $D_i(e_{ij})=x_{ij}$. Such a left inverse exists by independence; extend the family to a basis and send the extra basis elements to zero. Its values on words are linear forms in the $i$th row variables. These are finite-field linear algebra operations when the field is finite and no assumption on field cardinality is needed.
+
+\paragraph{Layered decoder.} Build a finite directed acyclic graph whose vertices are $(i,u)$ with $1\le i\le n$ and $u$ a word of length $0,\ldots,\ell-1$, together with a terminal vertex $t=(n+1,\emptyset)$. The start vertex is $s=(1,\emptyset)$. At a vertex $(i,u)$ and for a letter $a\in Z$, introduce the transition
+\[
+ (i,u)\xrightarrow{\ a\ ;\ 1\ }(i,ua)\quad (|u|<\ell-1),
+\]
+where the label after the semicolon is its output weight. If $|u|=\ell-1$, use instead
+\[
+ (i,u)\xrightarrow{\ a\ ;\ D_i(ua)\ }(i+1,\emptyset).
+\]
+There are $M$ states, and each edge increases the layer $(i-1)\ell+|u|$ by one. A zero weight can be omitted. For each $a$ let $A_a$ be the $M\times M$ matrix over $\NC{X}$ whose $(v,w)$ entry is the weight of the transition $v\to w$ labelled $a$, or zero. Matrix multiplication here uses ordered products of noncommutative entries, and field constants act as scalar multiples of the identity.
+
+The substitution $z_a\mapsto A_a$ defines an algebra homomorphism $\Phi:\NC{Z}\to\Mat_M(\NC{X})$. Write $\dec(g)=\Phi(g)_{s,t}$. For a word $w$ of length $n\ell$ uniquely written as $w=w_1\cdots w_n$, $|w_i|=\ell$, multiplication along the path gives
+\begin{equation}\label{eq:decode}
+ \dec(w)=D_1(w_1)D_2(w_2)\cdots D_n(w_n).
+\end{equation}
+Every word of another length maps to zero, since all paths from $s$ to $t$ have exactly $n\ell$ edges. Consequently $\dec(g)$ depends only on $g^{(n\ell)}$, the homogeneous component of degree $n\ell$, and is homogeneous of degree $n$ (or zero). Distributing over the codewords in \eqref{eq:general} shows
+\begin{equation}\label{eq:identity}
+ \dec(\enc H_n)=H_n.
+\end{equation}
+The order in \eqref{eq:decode} is essential: the weights cannot be commuted.
+
+\paragraph{Exact costs.} Simulate a circuit for $\enc H_n$ by an array of $M^2$ scalar noncommutative circuit values at each gate. For an input letter insert its $A_a$; for a scalar insert the scalar identity. A sum or difference costs at most $M^2$ gates. A product is computed entrywise with ordinary matrix multiplication, using at most $2M^3$ gates; no commutation of coefficients is used. Reuse the array associated with each original gate at every outgoing edge. Precomputing the final-edge forms costs $O(n^2Q)$ (there are $nQ$ forms of at most $n$ terms). The scalar output is the $(s,t)$ entry. This proves \eqref{eq:lowerexact}. In particular it is a simulation of circuits, not just formulas or branching programs.
+
+\paragraph{Border costs.} Extend scalars to $\overline{\F}$. On the degree-$n\ell$ coefficient space, $\dec$ is a fixed linear map into the degree-$n$ coefficient space, hence Zariski continuous. For every size-$s$ circuit with output $g$ (not necessarily homogeneous), the simulation gives the polynomial $\dec(g)=\dec(g^{(n\ell)})$ exactly, within the same gate budget. Therefore the image of the set of possible degree-$n\ell$ components lies in the set of degree-$n$ components for the inflated budget. For any continuous map $T$, $T(\overline U)\subseteq\overline{T(U)}$; applying this to $\dec$ and using \eqref{eq:identity} yields \eqref{eq:lowerborder}. No bounded-intermediate-degree assumption or choice of a one-parameter degeneration is required.
+
+\paragraph{Forward simulation.} Compute the $Q$ length-$\ell$ words once, using at most $O(\ell Q)$ products, and form all $n^2$ code polynomials at cost $O(n^2Q)$. Substitute these as the inputs of an exact circuit. For border circuits observe that substitution of homogeneous degree-$\ell$ polynomials sends a homogeneous degree-$k$ component to degree $k\ell$, so $\enc(g)^{(n\ell)}=\enc(g^{(n)})$. The forward substitution is linear on the homogeneous coefficient spaces and continuous; the same closure argument proves \eqref{eq:uppertransfer}. Finally $M\le 1+nQ$ for $q\ge2$ and $\ell\le\log Q$. The overheads in the two directions are $2^{o(n)}$ when $Q=2^{o(n)}$, giving the asserted rate equivalence after adding one to the sizes.\end{proof}
+
+\begin{corollary}[Full rate for all injective row codes]\label{cor:sharp}
+Assume \eqref{eq:premise}. For any row code satisfying the hypotheses of Theorem~\ref{thm:transfer} and $q^\ell=2^{o(n)}$, over any field,
+\[
+ C_\F(\enc P_n^\pm)=2^{n+o(n)},\qquad
+ \BC_\F(\enc P_n^\pm)=2^{n+o(n)}.
+\]
+For polynomially bounded $q^\ell$ the transfer loses only a polynomial factor. The lower rate is uniform in the field and in all codes subject to a common subexponential bound on $q^\ell$.
+\end{corollary}
+\begin{proof}
+The lower bound follows from \eqref{eq:lowerborder} and \eqref{eq:premise}; absorb the additive subexponential overhead and divide by the subexponential multiplicative factor. For the upper bound a subset recurrence, given explicitly below, evaluates the generic polynomial in $O(n2^n)$ gates. Apply \eqref{eq:uppertransfer}. The inequality $\BC\le C$ squeezes both sizes to the same leading rate.\end{proof}
+
+\section{Applications to structured matrices}
+\subsection{Every row-permuted alphabet, including circulants}
+Let $Z=(z_0,\ldots,z_{n-1})$ be $n$ free generators. Let each $\sigma_i:[n]\to\{0,\ldots,n-1\}$ be a bijection and set $L_{ij}=z_{\sigma_i(j)}$. The matrix may have arbitrary repetitions between different rows. It need not be a Latin square, although every Latin square is a special case.
+
+\begin{corollary}[Circulant and Latin-square law]\label{cor:circ}
+Assume \eqref{eq:premise}. Every row-permuted alphabet matrix $L$ satisfies
+\[
+ C_\F(P_n^\pm(L))=\BC_\F(P_n^\pm(L))=2^{n+o(n)},
+\]
+where the equalities specify the leading asymptotic rate, not equality of the two finite-$n$ minima. In particular this applies to $L_{ij}=z_{(j-i)\bmod n}$, to the cyclic Hankel choice, and to the multiplication table of any quasigroup.
+\end{corollary}
+\begin{proof}
+Apply Corollary~\ref{cor:sharp} with $q=n$, $\ell=1$. The decoder in this case has only $n+1$ states and particularly simple matrices:
+\[
+ A_a=\sum_{i=1}^n x_{i,\sigma_i^{-1}(a)}E_{i-1,i}.
+\]
+Here $E_{uv}$ is a matrix unit with scalar coefficient one. A length-$n$ word $z_{a_1}\cdots z_{a_n}$ has top-right image $x_{1,\sigma_1^{-1}(a_1)}\cdots x_{n,\sigma_n^{-1}(a_n)}$. The lower transfer costs at most $O(n^3(s+1))$ gates.\end{proof}
+
+\subsection{Arbitrary linear mixtures, even near degeneracy}
+Let $B_i\in\Mat_n(\F)$ be nonsingular for every $i$, and let $L_{ij}=\sum_{a=1}^n (B_i)_{ja}z_a$. Each row is a basis of the same $n$-dimensional free-generator space. Corollary~\ref{cor:sharp} applies without any conditioning assumption on $B_i$.
+
+For a real example, let $\bar z=n^{-1}\sum_a z_a$ and use
+\[
+ L_{ij}=(1-\eta)\bar z+\eta z_{(j-i)\bmod n},\qquad 0<\eta<1,
+\]
+with the generators indexed modulo $n$. The row coefficient matrix is a permutation of $\eta I+(1-\eta)J/n$, whose eigenvalues are $1$ and $\eta$ (multiplicity $n-1$). All coefficients are strictly positive, and they approach a common coefficient vector as $\eta\to0$. Nevertheless the exact and border rates remain $2^{n+o(n)}$ for every sequence $0<\eta_n<1$. At $\eta=0$ the permanent equals $n!\bar z^n$ and the determinant is zero for $n\ge2$. This is an exact-computation statement about each fixed nonsingular code, not a numerical approximation lower bound uniform in the distance to the singular limit.
+
+\section{Two letters and a single bidegree}
+Let $X,Y$ be two free generators. For $n\ge2$, let $\ell$ be the smallest positive even integer for which $\binom{\ell}{\ell/2}\ge n$. Order the binary words of length $\ell$ containing $\ell/2$ copies of each letter lexicographically ($X<Y$), and use the first $n$ as $c_1,\ldots,c_n$. Define the explicit polynomials
+\begin{equation}\label{eq:binary}
+ B_n^\pm(X,Y)=\sum_{\pi\in S_n}\chi_\pm(\pi)
+ c_{\pi(1)}c_{\pi(2)}\cdots c_{\pi(n)}.
+\end{equation}
+These are row polynomials of a matrix in which all rows are identical as lists of noncommutative polynomials. The standard fact that a commutative determinant with equal rows vanishes does not apply to ordered products of noncommuting entries.
+
+\begin{theorem}[Balanced binary permutation words]\label{thm:binary}
+Assume \eqref{eq:premise}. Over every field both $B_n^+$ and $B_n^-$ have exact and border size $2^{n+o(n)}$. Each has exactly $n!$ distinct words with nonzero coefficients, every word has bidegree $(n\ell/2,n\ell/2)$, and the degree $d=n\ell$ satisfies
+\begin{equation}\label{eq:degree}
+ \ell=\log n+\tfrac12\log\log n+O(1).
+\end{equation}
+Equivalently, on this sequence of degrees,
+\[
+ \log C_\F(B_n^\pm),\ \log\BC_\F(B_n^\pm)
+       =(1+o(1))\frac{d}{\log d}.
+\]
+After forcing $X,Y$ to commute, the images are $n!X^{d/2}Y^{d/2}$ and $0$, respectively.
+\end{theorem}
+\begin{proof}
+The $c_j$ are distinct basis words, so the repeated code in each row is injective. Stirling's formula gives constants $a,b>0$ such that
+\[
+ a\frac{2^\ell}{\sqrt\ell}\le \binom{\ell}{\ell/2}\le b\frac{2^\ell}{\sqrt\ell}
+\]
+for even $\ell\ge2$. The lower and upper bounds, together with minimality among even lengths, imply $2^\ell=\Theta(n\sqrt\ell)$ as $n\to\infty$. Taking logarithms first gives $\ell=\Theta(\log n)$ and then \eqref{eq:degree}. Thus $Q=2^\ell=O(n\sqrt{\log n})$. Apply Corollary~\ref{cor:sharp} with $q=2$. Since all codewords have the same length, a concatenation can be split into its unique blocks, which uniquely recover the permutation. No coefficients vanish in any field, even in characteristic two where the signs coincide. The common bidegree follows from balance. In the commutative image all terms are the same monomial and the signed sum is zero, by pairing permutations by a transposition. Finally $\log d=\log n+O(\log\log n)$, which proves the equivalent exponent.\end{proof}
+
+The upper bound is constructive. For any row code set $F_\emptyset=1$, and for each nonempty subset $S\subseteq[n]$ with $k=|S|$ use
+\begin{equation}\label{eq:dp}
+ F_S=\sum_{j\in S}\varepsilon(S,j)F_{S\setminus\{j\}}e_{kj},
+ \qquad \varepsilon(S,j)=\begin{cases}1&\text{permanent},\\
+ (-1)^{|\{a\in S:a>j\}|}&\text{determinant}.
+ \end{cases}
+\end{equation}
+The sign counts new inversions introduced by appending column $j$ at the last position. Induction over $|S|$ gives $F_{[n]}=\enc P_n^\pm$, and $\sum_{S\subseteq[n]}|S|=n2^{n-1}$ counts product terms. For \eqref{eq:binary}, computing the $n$ words costs $O(n\ell)$, so the full upper bound is $O(n2^n+n\ell)$ gates. Lexicographic code generation can be performed by enumerating the $O(n\sqrt{\log n})$ possible words; thus the description of the family is uniform and elementary.
+
+\paragraph{Why two is minimal.} Over one free generator, multiplication is commutative. Every polynomial of degree at most $d$ has a Horner circuit of size $O(d)$ with arbitrary field constants (homogeneous ones are just monomials). Thus at degree polynomial in $n$, one generator cannot give this exponential rate. Two are sufficient. In the class of injective row codes using binary words, the bound $2^\ell\ge n$ is necessary; the balanced code is optimal in length under the additional equal-count requirement because its alphabet has exactly $\binom{\ell}{\ell/2}$ words. These are coding optimality statements, not a universal bound on degrees of all hard binary polynomials.
+
+\section{Hardness on zero-one nilpotent matrix pairs}
+The preceding lower bounds refer to free polynomials, but there is also a finite matrix test interpretation. Fix a degree $d$ and a binary word $w=w_1\cdots w_d$. Define two $(d+1)\times(d+1)$ matrices over $\F$ by
+\[
+ U_w=\sum_{i:w_i=X}E_{i-1,i},\qquad V_w=\sum_{i:w_i=Y}E_{i-1,i}.
+\]
+Both have entries zero or one and are strictly upper triangular. Each has at most one nonzero in each row and column. Their sum is the same nilpotent shift $J=\sum_{i=1}^d E_{i-1,i}$ for every $w$.
+
+\begin{lemma}[Coefficient extraction by a colored path]\label{lem:path}
+For any polynomial $g\in\NC{X,Y}$, regardless of its degree,
+\[
+ (g(U_w,V_w))_{0,d}=[w]g.
+\]
+If $g$ is homogeneous of degree $d$, its entire evaluation is $[w]g\,E_{0,d}$.
+\end{lemma}
+\begin{proof}
+Each letter advances exactly one position along the path. A monomial of length different from $d$ cannot connect position $0$ to $d$. A length-$d$ word connects them with weight one precisely when its letters agree with $w$ at every step. Scalars are diagonal and contribute no path steps. Linearity gives the formula; degree $d$ has only the one possible nonzero matrix entry.\end{proof}
+
+\begin{theorem}[Sharp restricted ring-operation complexity]\label{thm:ring}
+Fix $n$ and the balanced code of Section~4, with $d=n\ell$. Consider division-free straight-line circuits using only addition, subtraction, ordered multiplication in $\Mat_{d+1}(\F)$, and scalar constants $\lambda I$. The two inputs are $U_w,V_w$. The required output, observed at the $(0,d)$ entry only, is $1$ for a concatenation of the $n$ distinct codewords in any order and $0$ otherwise; in the signed case replace $1$ by the permutation sign. A single circuit must work on every length-$d$ word $w$. Assuming \eqref{eq:premise}, the minimum number of ring arithmetic gates is $2^{n+o(n)}$ for either task. The same leading rate holds for the Zariski-border version of the vector of all observed entries, over the algebraic closure.
+\end{theorem}
+\begin{proof}
+Every such circuit is the evaluation of a free polynomial $g$ (replace its matrix inputs by $X,Y$ and scalar identity constants by scalars). By Lemma~\ref{lem:path} correctness on all $2^d$ test pairs forces $g^{(d)}=B_n^\pm$. The size of the circuit is therefore at least $\BC_\F(B_n^\pm)$ by the definition of border size, even if the circuit has higher-degree components. The exact upper bound is obtained by evaluating \eqref{eq:dp} in the matrix ring. For the border version, identify the vector of all $2^d$ top-right entries with the full coefficient vector of $g^{(d)}$; the identification is linear, invertible and valid over $\overline{\F}$. Taking Zariski closure gives exactly the border criterion already used in Theorem~\ref{thm:binary}.\end{proof}
+
+This is a ring-gate lower bound, not a bit complexity bound for reading individual matrix entries. Entry extraction during the computation, noncentral constant matrices, division, branching, and arbitrary Boolean operations are excluded. Indeed a conventional algorithm reading the colored path can check the block-permutation predicate in polynomial time. The restricted lower bound is interesting precisely because all test inputs are sparse, nilpotent, and have a fixed sum; it is not a claim about all possible algorithms for numeric matrix problems.
+
+\section{Scope, checks, and further questions}
+\subsection*{What has been established}
+\begin{center}
+\begin{tabular}{@{}p{0.36\linewidth}p{0.28\linewidth}p{0.23\linewidth}@{}}
+\toprule
+Family & Generator count and degree & Exact / border rate\\\midrule
+Generic row polynomial & $n^2$; $n$ & $2^{n+o(n)}$ (imported)\\
+Circulant, Latin square, row basis & $n$; $n$ & $2^{n+o(n)}$\\
+Balanced permutation words & $2$; $n\ell$ & $2^{n+o(n)}$\\
+Colored nilpotent matrix tests & $2$ matrix inputs; order $n\ell+1$ & $2^{n+o(n)}$ ring gates\\\bottomrule
+\end{tabular}
+\end{center}
+The proof works in all characteristics. It is unaffected by unrestricted intermediate degrees or gate sharing. The transfer theorem is unconditional; only the resulting exponential lower bounds rely on \eqref{eq:premise}. The code and matrix substitution give polynomial overhead in all concrete examples.
+
+\subsection*{Prior work and novelty boundary}
+The noncommutative lower bound itself is Liu's, not new. That manuscript also proves a lower bound for a two-letter repeated-word polynomial (labeled \texttt{cor:word} in the source), so we do not claim the first exponential lower bound for a binary alphabet or the best degree-normalized binary exponent. Matrix substitution with replacement labels is a known general technique; for a recent example see Arvind and Joglekar \cite{arvind}. What is established here is the universal two-way complexity transfer for injective homogeneous row codes (including the border version), the full permanent/determinant exponent for all row-permuted alphabets and invertible row mixtures, and the sharp rate for the specific balanced permutation-word family and its finite nilpotent tests.
+
+The source's noncentral-entry budget result counts matrix positions, not distinct free symbols; here even the circulant has $n^2$ noncentral positions. It does not conflict with that bound. The ProveIt main index and web catalog were inspected, and a targeted literature and repository search did not identify these specific combined statements. That is not an exhaustive novelty certification or a claim to resolve another named open conjecture. In particular we do not infer a commutative circuit lower bound from noncommutative hardness.
+
+\subsection*{Reproducibility}
+The accompanying Python program checks the subset recurrence against explicit permutation expansion, checks the decoder on circulant and binary codes, checks arbitrary linear mixtures over several prime fields, and tests the finite matrix coefficient-extraction identity. It uses exact arithmetic and no external packages. Its checks are finite sanity tests, not an independent proof of the imported asymptotic result or a Lean formalization. See \texttt{README.md} and \texttt{verification.txt}.
+
+\subsection*{Further research questions}
+\begin{enumerate}
+\item Determine the sharp exponent for symmetric circulants, where the offsets $a$ and $-a$ share a generator. The row-code left inverse does not exist, and new lower-bound ideas are needed.
+\item Can a binary permutation encoding of a different global kind preserve the full $2^{n+o(n)}$ rate at degree $O(n)$? Our rowwise coding model requires $\ell\ge\log n$, but this is not a lower bound against global reductions.
+\item Determine the complexity for partially rank-deficient row-code matrices, including a possible dependence on the arrangement of the row kernels, rather than only their dimensions.
+\item Characterize which additional noncentral constants can be admitted in the nilpotent test ring without destroying hardness, and whether restricted division gates admit a related coefficient reconstruction.
+\item Analyze approximation in a normed free algebra, rather than Zariski border complexity of a fixed target. The near-degenerate example highlights why quantitative norm restrictions would be needed.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{index} ProveIt, \emph{Theorems}, main index. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}. Accessed 2 December 2026.
+\bibitem{webindex} ProveIt, \emph{Web theorem catalog}. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}. Accessed 2 December 2026.
+\bibitem{catalog} ProveIt, \emph{A Catalog of Important Asymptotic Complexity Results on Hexagon}, entry C04, 2 December 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/hexagon_complexity_catalog.tex}. Retrieved blob SHA: \texttt{ae5b0eff3dfa8c66ec0da52249b22a640444242e}.
+\bibitem{liu} Yilin Liu, \emph{Sharp exponential circuit lower bounds for the noncommutative permanent and determinant}, version 2, manuscript dated 26 November 2026, Theorem 1.1. \url{https://hexagonmath.org/2611.00994v2}. Accepted as a premise for this note.
+\bibitem{family} ProveIt web catalog, OpenAI family 379, \emph{Euclidean tensor geometry and its applications to complexity and combinatorics}. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}.
+\bibitem{arvind} V. Arvind and P. Joglekar, \emph{Factor Closure in Noncommutative Algebraic Complexity}, November 2026, ECCC TR26-300. \url{https://eccc.weizmann.ac.il/report/2026/300/}. Cited as related use of finite-state matrix substitutions, not as a premise.
+\end{thebibliography}
+\end{document}

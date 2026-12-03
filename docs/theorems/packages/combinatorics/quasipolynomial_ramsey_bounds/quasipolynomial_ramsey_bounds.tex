@@ -1,0 +1,309 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=19mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24, 78, 48}
+\definecolor{accent}{RGB}{140, 56, 28}
+\definecolor{boxbg}{RGB}{239, 247, 242}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Quasipolynomial Van der Waerden Numbers, Tower-Free Brauer and Rado Bounds, and Canonical Ramsey Thresholds},
+  pdfauthor={AI-Assisted Mathematical Research}
+}
+
+\setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} Quasipolynomial Van der Waerden, Tower-Free Brauer/Rado, and Canonical Ramsey Bounds}
+\fancyhead[R]{\small\color{gray} \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\title{\vspace{-12pt}\textbf{\color{primary}Quasipolynomial Van der Waerden Numbers, Tower-Free Brauer and Rado Bounds, and Canonical Ramsey Thresholds}}
+\author{Mathematical Research Paper\\[2pt]\small Ramsey-Theoretic Consequences of Quasipolynomial Szemer\'edi (B08) and Fixed-Base Sunflowers (B07)}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Two landmark combinatorial breakthroughs in the ProveIt catalog are the quasipolynomial Szemer\'edi theorem $r_k(N) \le C_k N \exp(-c_k(\log N)^{\varepsilon_k})$ (Entry~\textbf{B08}) and the fixed-base sunflower theorem $M_r(k) \le B_r^k$ (Entry~\textbf{B07}). We derive five sharp quantitative improvements across classical Ramsey theory:
+\begin{enumerate}
+  \item \textbf{Quasipolynomial van der Waerden numbers and multiplicity:} For every fixed $k \ge 3$ and $r \ge 2$ colors, $W(k; r) \le \exp(O_k((\log r)^{1/\varepsilon_k}))$---slashing Gowers's double-exponential dependence on $r$ down to quasipolynomial---and every $r$-coloring of $\{1,\dots,N\}$ ($N \ge W(k; 16r)$) contains at least $N^2 \allowbreak \exp(-O_k((\log r)^{1/\varepsilon_k}))$ monochromatic $k$-APs.
+  \item \textbf{Tower-free Brauer numbers:} Using a fixed-$k$ density-supersaturation induction with nested starting points (never increasing the progression length $k$), we collapse the classical tower-of-height-$\Omega(r)$ bound for Brauer's theorem (a monochromatic $k$-AP together with its common difference) to constant tower height: $B(k; r) \le \exp\bigl((E_k \log(2r))^{(1/\varepsilon_k)^r}\bigr)$.
+  \item \textbf{Quasipolynomial and tower-free Rado numbers:} Every translation-invariant linear equation $\sum_{i=1}^m c_i x_i = 0$ ($m \ge 3$, $\sum c_i = 0$) has $r$-color Rado number $R(c_1,\dots,c_m; r) \le \exp(O_K((\log r)^{1/\varepsilon_K}))$ ($K = 1 + \max_i |c_i|$), and every partition-regular equation with a zero-sum subset $I$ satisfying $\gcd_{i \in I}(c_i) \mid \sum_{j \notin I} c_j$ satisfies the tower-free bound $R(c_1,\dots,c_m; r) \le B(K; r)$.
+  \item \textbf{Quantitative Canonical Van der Waerden theorem:} For every $k \ge 3$ and $N \ge \exp((\log(2k^3 C_k)/c_k)^{1/\varepsilon_k})$, \emph{every} coloring of $\{1,\dots,N\}$ with arbitrarily many colors contains either a monochromatic $k$-AP or at least $N^2/(8k)$ rainbow $k$-APs.
+  \item \textbf{Exponential multicolor and canonical sunflower Ramsey theorem:} From \textbf{B07}, every $c$-coloring of $> c B_r^k$ $k$-element sets contains a monochromatic $r$-sunflower, and every arbitrary coloring (unbounded colors) of $> B_r^{2k}$ $k$-element sets contains a canonical (monochromatic or rainbow) $r$-sunflower.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Quantitative Ramsey theory asks how large a discrete structure must be so that every finite (or arbitrary) coloring contains a monochromatic (or canonical) copy of a target configuration. For arithmetic progressions, van der Waerden's theorem~\cite{vdW27}, Brauer's theorem~\cite{Bra28}, Rado's theorem~\cite{Rad33}, and the Erd\H{o}s--Graham canonical van der Waerden theorem~\cite{EG80,PR86} form the pillars of arithmetic Ramsey theory; for set systems, the Erd\H{o}s--Rado sunflower theorem~\cite{ER60} plays the analogous foundational role.
+
+Historically, quantitative bounds for these theorems have been enormous: Gowers's landmark bound~\cite{Gow01} on van der Waerden numbers $W(k; r)$ is double-exponential in the number of colors $r$ ($\exp(\exp(r^{c_k}))$ for fixed $k$), Brauer's classical induction iterates $W(\cdot; r)$ with growing progression lengths to produce a tower of height $\Omega(r)$, and the Erd\H{o}s--Rado bound for $r$-sunflowers is factorial ($k!(r-1)^k$).
+
+We take as inputs two flagship combinatorial theorems from the ProveIt catalog~\cite{B07,B08}.
+
+\begin{theorem}[Imported input: Quasipolynomial Szemer\'edi bounds, Entry~\textbf{B08}~\cite{B08}]\label{thm:B08}
+For each fixed integer $k \ge 3$, there exist constants $C_k, c_k > 0$ and $\varepsilon_k \in (0, 1]$ such that the largest $k$-term-arithmetic-progression-free subset of $\{1,\dots,N\}$ satisfies
+\begin{equation}\label{eq:B08}
+  r_k(N) \le C_k N \exp\!\bigl(-c_k(\log N)^{\varepsilon_k}\bigr) \qquad (\forall N \ge 2).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Imported input: Fixed-base sunflower conjecture, Entry~\textbf{B07}~\cite{B07}]\label{thm:B07}
+For each fixed integer $r \ge 3$, there exists a constant $B_r > 0$ such that every $r$-sunflower-free family of distinct sets of size at most $k$ has size at most $B_r^k$.
+\end{theorem}
+
+\takeaway{Main Advance}{Theorem~\ref{thm:B08} reduces $W(k; r)$ and translation-invariant Rado numbers to \emph{quasipolynomial} in $r$; a new fixed-$k$ density-supersaturation induction with nested starting points collapses Brauer's tower of height $\Omega(r)$ to constant tower height; and Theorem~\ref{thm:B07} yields fixed-base exponential thresholds for both multicolor and unbounded-color canonical sunflowers.}
+
+\begin{theorem}[Quasipolynomial van der Waerden numbers and Ramsey multiplicity]\label{thm:vdw}
+Assume Theorem~\ref{thm:B08}. Fix $k \ge 3$ and $r \ge 2$.
+\begin{enumerate}
+  \item[\textup{(i)}] The $r$-color van der Waerden number satisfies
+  \begin{equation}\label{eq:vdw}
+    W(k; r) \le \left\lceil \exp\!\left(\left(\frac{\log(2 C_k r)}{c_k}\right)^{1/\varepsilon_k}\right) \right\rceil = \exp\!\left(O_k\bigl((\log r)^{1/\varepsilon_k}\bigr)\right).
+  \end{equation}
+  \item[\textup{(ii)}] For every $N \ge \max\bigl\{k,\, \exp((\log(16 C_k r)/c_k)^{1/\varepsilon_k})\bigr\}$, every $r$-coloring of $\{1,\dots,N\}$ contains at least
+  \begin{equation}\label{eq:vdw-mult}
+    N^2 \exp\!\left(-O_k\bigl((\log r)^{1/\varepsilon_k}\bigr)\right)
+  \end{equation}
+  distinct nontrivial monochromatic $k$-term arithmetic progressions.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Tower-free Brauer numbers]\label{thm:brauer}
+Assume Theorem~\ref{thm:B08}. For fixed $k \ge 3$ and $r \ge 1$, let $B(k; r)$ denote the smallest integer $N$ such that every $r$-coloring of $\{1,\dots,N\}$ contains a monochromatic Brauer configuration $\{d, a, a+d, \dots, a+(k-1)d\}$ with $d \ge 1$. Then there exists a constant $E_k > 1$ depending only on $k$ such that
+\begin{equation}\label{eq:brauer}
+  B(k; r) \le \exp\!\Bigl(\bigl(E_k \log(2r)\bigr)^{(1/\varepsilon_k)^r}\Bigr) \qquad (\forall r \ge 1),
+\end{equation}
+which is tower-free (triple-exponential in $r$ for any $\varepsilon_k \in (0,1)$, and double-exponential when $\varepsilon_k = 1$).
+\end{theorem}
+
+\begin{theorem}[Quasipolynomial and tower-free multi-color Rado numbers]\label{thm:rado}
+Assume Theorem~\ref{thm:B08}. Let $c_1 x_1 + \dots + c_m x_m = 0$ be a homogeneous linear equation with nonzero integer coefficients $c_1,\dots,c_m \in \Z \setminus \{0\}$ ($m \ge 3$), and let $R(c_1,\dots,c_m; r)$ be the smallest $N$ such that every $r$-coloring of $\{1,\dots,N\}$ contains a monochromatic nontrivial solution (not all $x_i$ equal).
+\begin{enumerate}
+  \item[\textup{(i)}] \textbf{(Translation-invariant case)} If $\sum_{i=1}^m c_i = 0$, set $K = 1 + \max_i |c_i|$. Then
+  \begin{equation}\label{eq:rado-ti}
+    R(c_1,\dots,c_m; r) \le W(K; r) \le \exp\!\left(O_K\bigl((\log r)^{1/\varepsilon_K}\bigr)\right).
+  \end{equation}
+  \item[\textup{(ii)}] \textbf{(General $\gcd$-divisible Rado case)} If there exists a nonempty proper subset $I \subsetneq \{1,\dots,m\}$ with $\sum_{i \in I} c_i = 0$ and $\gcd_{i \in I}(c_i) \mid \sum_{j \notin I} c_j$, then there exists an explicit integer $K = K(c_1,\dots,c_m) \ge 3$ such that
+  \begin{equation}\label{eq:rado-gen}
+    R(c_1,\dots,c_m; r) \le B(K; r) \le \exp\!\Bigl(\bigl(E_K \log(2r)\bigr)^{(1/\varepsilon_K)^r}\Bigr).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Quantitative Canonical Van der Waerden theorem]\label{thm:canon-vdw}
+Assume Theorem~\ref{thm:B08}. Fix $k \ge 3$, and let
+\begin{equation}\label{eq:canon-N}
+  N \ge \max\!\left\{4k,\ \exp\!\left(\left(\frac{\log(2 k^3 C_k)}{c_k}\right)^{1/\varepsilon_k}\right)\right\}.
+\end{equation}
+Then \emph{every} coloring $\chi : \{1,\dots,N\} \to \mathcal{C}$ with an arbitrary (possibly infinite) color set $\mathcal{C}$ contains either a nontrivial monochromatic $k$-term arithmetic progression or at least $\frac{N^2}{8k}$ rainbow $k$-term arithmetic progressions (all $k$ elements having pairwise distinct colors).
+\end{theorem}
+
+\begin{theorem}[Exponential multicolor and canonical sunflower Ramsey theorem]\label{thm:sunflower}
+Assume Theorem~\ref{thm:B07}. Fix integers $r \ge 3$ and $k \ge 1$.
+\begin{enumerate}
+  \item[\textup{(i)}] \textbf{(Multicolor sunflower Ramsey)} Every $c$-coloring of a family $\mathcal{F}$ of distinct sets of size at most $k$ with $|\mathcal{F}| > c B_r^k$ contains a monochromatic $r$-sunflower.
+  \item[\textup{(ii)}] \textbf{(Canonical sunflower Ramsey, unbounded colors)} Every coloring $\chi : \mathcal{F} \to \mathcal{C}$ (with an arbitrary color set $\mathcal{C}$) of a family $\mathcal{F}$ of distinct sets of size at most $k$ with $|\mathcal{F}| > B_r^{2k}$ contains a canonical $r$-sunflower---either monochromatic or rainbow.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:ramsey} compares classical Ramsey thresholds with the new bounds in Theorems~\ref{thm:vdw}--\ref{thm:sunflower}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of classical Ramsey thresholds and new bounds from Entries~\textbf{B08} and~\textbf{B07}.}\label{tab:ramsey}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Ramsey Number / Theorem} & \textbf{Classical Best Bound} & \textbf{Input} & \textbf{New Quantitative Bound} \\
+\midrule
+Van der Waerden $W(k; r)$ & $\exp(\exp(r^{c_k}))$~\cite{Gow01} & \textbf{B08} & $\exp(O_k((\log r)^{1/\varepsilon_k}))$ (Thm.~\ref{thm:vdw}) \\
+Brauer $B(k; r)$ & Tower of height $\Omega(r)$~\cite{Bra28} & \textbf{B08} & $\exp((E_k \log(2r))^{(1/\varepsilon_k)^r})$ (Thm.~\ref{thm:brauer}) \\
+Rado (translation-inv.) & $\exp(\exp(r^{c_K}))$ & \textbf{B08} & $\exp(O_K((\log r)^{1/\varepsilon_K}))$ (Thm.~\ref{thm:rado}(i)) \\
+Rado ($\gcd$-divisible) & Tower of height $\Omega(r)$ & \textbf{B08} & $\exp((E_K \log(2r))^{(1/\varepsilon_K)^r})$ (Thm.~\ref{thm:rado}(ii)) \\
+Canonical vdW (unbounded) & Tower-type~\cite{PR86} & \textbf{B08} & $\exp(O_k((\log k)^{1/\varepsilon_k}))$ (Thm.~\ref{thm:canon-vdw}) \\
+Canonical $r$-sunflower & $(k!)^2 (r-1)^{2k}$~\cite{ER60} & \textbf{B07} & $B_r^{2k}$ (Thm.~\ref{thm:sunflower}(ii)) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Supersaturation Lemma and Proof of \texorpdfstring{Theorem~\ref{thm:vdw}}{Theorem 1.3}}
+
+We begin with a self-contained cyclic-group Varnavides supersaturation lemma from Theorem~\ref{thm:B08}, which also powers our fixed-$k$ Brauer induction in Section~\ref{sec:brauer}.
+
+\begin{lemma}[Quasipolynomial supersaturation for $k$-APs]\label{lem:supersat}
+Assume Theorem~\ref{thm:B08}. Fix $k \ge 3$, let $N \ge 2$, and let $A \subseteq \{1,\dots,N\}$ have density $\alpha = |A|/N \in (0,1]$. Set
+\[
+  M_k(\alpha) \coloneqq \max\!\left\{k,\ \left\lceil \exp\!\left(\left(\frac{\log(16 C_k / \alpha)}{c_k}\right)^{1/\varepsilon_k}\right) \right\rceil\right\}.
+\]
+Whenever $M_k(\alpha) \le N$, the set $A$ contains at least $\frac{\alpha}{2 M_k(\alpha)^2} N^2$ distinct nontrivial $k$-term arithmetic progressions with positive common difference.
+\end{lemma}
+
+\begin{proof}
+Set $M = M_k(\alpha)$. By~\eqref{eq:B08}, $r_k(M) \le C_k M \exp(-c_k(\log M)^{\varepsilon_k}) \le \frac{\alpha}{16}M < \frac{\alpha}{8}M$. By Bertrand's postulate, pick a prime $P$ with $2N < P < 4N$ and embed $A \subseteq \{1,\dots,N\}$ into $\Z/P\Z$. Every nontrivial $k$-AP $(x_1,\dots,x_k)$ in $A \pmod P$ satisfies $x_j + x_{j+2} \equiv 2x_{j+1} \pmod P$ ($1 \le j \le k-2$); since both sides lie in $[2, 2N]$ and $P > 2N$, equality holds in $\Z$, so $(x_1,\dots,x_k)$ is a genuine $k$-AP in $A \subset \Z$ (reversing if needed to make its difference positive).
+
+Among all $P(P-1)$ progressions $P_{a,d} = \{a, a+d, \dots, a+(M-1)d\} \pmod P$ ($a \in \Z/P\Z$, $d \in (\Z/P\Z)^\times$), each $x \in A$ lies in exactly $M(P-1)$ progressions, so
+\[
+  \sum_{a,d} |A \cap P_{a,d}| = |A| M(P-1) = \frac{\alpha N}{P} M P(P-1) > \frac{\alpha}{4} M P(P-1).
+\]
+If $G$ pairs $(a,d)$ satisfy $|A \cap P_{a,d}| > r_k(M)$, then $\frac{\alpha}{4} M P(P-1) < G M + P(P-1)\frac{\alpha}{8}M$, whence $G > \frac{\alpha}{8} P(P-1)$. Each such good pair contains at least one genuine $k$-AP in $A$, and each genuine $k$-AP $\{y, y+h,\dots,y+(k-1)h\} \subseteq A$ lies in at most $M(M-1) < M^2$ progressions $P_{a,d}$ (choosing the two positions $r_1 \ne r_2 \in \{0,\dots,M-1\}$ of $y$ and $y+h$ uniquely determines $d \equiv h(r_2 - r_1)^{-1} \pmod P$ and $a$). Thus $A$ contains at least $G/M^2 > \frac{\alpha P(P-1)}{8 M^2} > \frac{\alpha}{2 M^2} N^2$ distinct nontrivial $k$-APs.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:vdw}]
+In any $r$-coloring of $\{1,\dots,N\}$, the largest color class $A$ satisfies $|A| \ge N/r$. For~(i), taking $N \ge \exp((\log(2 C_k r)/c_k)^{1/\varepsilon_k})$ ensures $r_k(N) \le C_k N \exp(-c_k(\log N)^{\varepsilon_k}) \le \frac{N}{2r} < |A|$, forcing a monochromatic $k$-AP in $A$. For~(ii), applying Lemma~\ref{lem:supersat} to $A$ with $\alpha \ge 1/r$ directly yields~\eqref{eq:vdw-mult}.
+\end{proof}
+
+\section{Fixed-$k$ Nested Induction for Brauer's Theorem and Rado Numbers}\label{sec:brauer}
+
+\begin{proof}[Proof of Theorem~\ref{thm:brauer}]
+Suppose for contradiction that $\{1,\dots,N\}$ admits an $r$-coloring $C_1 \cup \dots \cup C_r = \{1,\dots,N\}$ containing no monochromatic Brauer configuration $\{d, a, a+d, \dots, a+(k-1)d\}$ with $d \ge 1$.
+
+Define a decreasing density sequence $\alpha_0, \alpha_1, \dots, \alpha_r$ recursively by $\alpha_0 = 1$ and, for $1 \le m \le r$,
+\begin{equation}\label{eq:alpha-rec}
+  \beta_m \coloneqq \frac{\alpha_{m-1}}{r - m + 1} \ge \frac{\alpha_{m-1}}{r}, \qquad \alpha_m \coloneqq \frac{\beta_m}{2 M_k(\beta_m)^2},
+\end{equation}
+where $M_k(\cdot)$ is the function from Lemma~\ref{lem:supersat}. Assume $N \ge \max\{M_k(\beta_r),\, \lceil 1/\alpha_r \rceil\}$.
+
+We prove by induction on $m \in \{0, 1, \dots, r\}$ that there exist distinct colors (reindexed as $C_1, \dots, C_m$), starting points $a_1,\dots,a_m \in \{1,\dots,N\}$, and a subset $D_m \subseteq \{1,\dots,N\}$ of size $|D_m| \ge \alpha_m N$ such that
+\begin{equation}\label{eq:ind-hyp}
+  \forall s \in \{1,\dots,m\},\ \forall d \in D_m,\ \forall i \in \{0,1,\dots,k-1\}: \quad \Bigl(\sum_{t=s}^m a_t\Bigr) + i d \in C_s.
+\end{equation}
+The base case $m = 0$ holds trivially with $D_0 = \{1,\dots,N\}$ and $\alpha_0 = 1$.
+
+For the inductive step from $m - 1$ to $m$ ($1 \le m \le r$), first observe that $D_{m-1}$ is disjoint from $C_1 \cup \dots \cup C_{m-1}$: if some $d \in D_{m-1}$ belonged to $C_s$ ($1 \le s \le m-1$), then~\eqref{eq:ind-hyp} at $m-1$ would give a monochromatic Brauer configuration $\{d, a, a+d,\dots,a+(k-1)d\} \subseteq C_s$ with $a = \sum_{t=s}^{m-1} a_t$, a contradiction. Hence $D_{m-1} \subseteq C_m \cup \dots \cup C_r$. By the pigeonhole principle, after reindexing the remaining $r - m + 1$ colors, the set $A_m \coloneqq D_{m-1} \cap C_m$ has density
+\[
+  \frac{|A_m|}{N} \ge \frac{|D_{m-1}|}{(r - m + 1)N} \ge \frac{\alpha_{m-1}}{r - m + 1} = \beta_m.
+\]
+Since $N \ge M_k(\beta_r) \ge M_k(\beta_m)$, Lemma~\ref{lem:supersat} guarantees that $A_m$ contains at least $\frac{\beta_m}{2 M_k(\beta_m)^2} N^2 = \alpha_m N^2$ distinct nontrivial $k$-APs with positive common difference. Averaging over their starting points in $\{1,\dots,N\}$ yields $a_m \in A_m$ such that
+\[
+  D_m \coloneqq \bigl\{d \in \{1,\dots,N\} : \{a_m, a_m+d, \dots, a_m+(k-1)d\} \subseteq A_m\bigr\}
+\]
+satisfies $|D_m| \ge \alpha_m N$. We verify~\eqref{eq:ind-hyp} at $m$ for every $d \in D_m$ and $i \in \{0,\dots,k-1\}$:
+\begin{itemize}
+  \item For $s = m$: $a_m + i d \in A_m \subseteq C_m$ directly by definition of $D_m$.
+  \item For $1 \le s \le m-1$: set $d' = a_m + i d$. Since $d' \in A_m \subseteq D_{m-1}$, applying~\eqref{eq:ind-hyp} at $m-1$ with difference $d'$ and index $i' = 1$ (valid since $k \ge 3 > 1$) gives
+  \[
+    \Bigl(\sum_{t=s}^{m-1} a_t\Bigr) + 1\cdot d' = \Bigl(\sum_{t=s}^m a_t\Bigr) + i d \in C_s.
+  \]
+\end{itemize}
+This completes the induction. At $m = r$, the same argument shows $D_r$ is disjoint from $C_1 \cup \dots \cup C_r = \{1,\dots,N\}$, so $D_r = \emptyset$, contradicting $|D_r| \ge \alpha_r N \ge 1$.
+
+To bound the required $N$, set $L_m \coloneqq \log(2r / \alpha_m)$ and $\gamma \coloneqq 1/\varepsilon_k \ge 1$. From~\eqref{eq:alpha-rec} and Lemma~\ref{lem:supersat}, there is a constant $F_k \ge 2$ depending only on $k$ such that $L_0 = \log(2r)$ and $L_m \le F_k L_{m-1}^\gamma$ for all $1 \le m \le r$. By induction on $m$,
+\[
+  L_r \le F_k^{\sum_{j=0}^{r-1} \gamma^j} \bigl(\log(2r)\bigr)^{\gamma^r} \le \bigl(E_k \log(2r)\bigr)^{\gamma^r}
+\]
+for a constant $E_k > 1$ depending only on $k$ (taking $E_k = F_k^{\max(1, 1/(\gamma-1))}$ when $\gamma > 1$, and $L_r \le F_k^r \log(2r)$ when $\gamma = 1$). Since $M_k(\beta_r) \le 1/\alpha_r \le \exp(L_r)$, choosing $N = \lceil \exp((E_k \log(2r))^{\gamma^r}) \rceil$ suffices, proving~\eqref{eq:brauer}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rado}]
+\emph{(i)} Suppose $\sum_{i=1}^m c_i = 0$ with $m \ge 3$ and $c_i \ne 0$. Pick indices $i_0, j_0$ with $c_{i_0} > 0$ and $c_{j_0} < 0$. Set $K = 1 + \max_i |c_i| \ge 2$ (using $K = \max(3, 1 + \max_i |c_i|)$ so $K \ge 3$). Given any monochromatic $K$-term arithmetic progression $\{u, u+d, \dots, u+(K-1)d\}$ ($d \ge 1$), set $x_{i_0} = u + |c_{j_0}| d$, $x_{j_0} = u + c_{i_0} d$, and $x_\ell = u$ for all $\ell \notin \{i_0, j_0\}$. Since $1 \le |c_{j_0}|, c_{i_0} \le K - 1$ and $m \ge 3$, every $x_i$ belongs to the progression, not all $x_i$ are equal, and
+\[
+  \sum_{i=1}^m c_i x_i = u\sum_{i=1}^m c_i + d\bigl(c_{i_0}|c_{j_0}| + c_{j_0} c_{i_0}\bigr) = 0.
+\]
+Hence $R(c_1,\dots,c_m; r) \le W(K; r)$, and Theorem~\ref{thm:vdw}(i) yields~\eqref{eq:rado-ti}.
+
+\emph{(ii)} Let $I \subsetneq \{1,\dots,m\}$ be nonempty with $\sum_{i \in I} c_i = 0$, let $J = \{1,\dots,m\} \setminus I \ne \emptyset$, and set $S_J = \sum_{j \in J} c_j$. (If $S_J = 0$, case~(i) already applies.) Since $g = \gcd_{i \in I}(c_i)$ divides $S_J$, B\'ezout's identity yields integers $(t_i)_{i \in I}$ such that $\sum_{i \in I} c_i t_i = -S_J$. Shifting all $t_i$ by a common integer $T$ leaves $\sum_{i \in I} c_i t_i$ unchanged (since $\sum_{i \in I} c_i = 0$), so we may choose $t_i \in \{0, 1, \dots, K-1\}$ for an explicit $K = K(c_1,\dots,c_m) \ge 3$. Given any monochromatic Brauer configuration $\{d, a, a+d, \dots, a+(K-1)d\}$ ($d \ge 1$), setting $x_i = a + t_i d$ for $i \in I$ and $x_j = d$ for $j \in J$ gives a monochromatic nontrivial solution:
+\[
+  \sum_{i=1}^m c_i x_i = a\sum_{i \in I} c_i + d\Bigl(S_J + \sum_{i \in I} c_i t_i\Bigr) = 0.
+\]
+(If $a = d$ and all $t_i = 0$, we would have $S_J = 0$, excluded above.) Thus $R(c_1,\dots,c_m; r) \le B(K; r)$, and Theorem~\ref{thm:brauer} yields~\eqref{eq:rado-gen}.
+\end{proof}
+
+\section{Canonical Van der Waerden and Sunflower Ramsey Theorems}
+
+\begin{proof}[Proof of Theorem~\ref{thm:canon-vdw}]
+Let $\chi : \{1,\dots,N\} \to \mathcal{C}$ be any coloring, and suppose $\chi$ has no nontrivial monochromatic $k$-term arithmetic progression. Partition $\{1,\dots,N\}$ into its nonempty color classes $C_1, \dots, C_s$. Since each $C_i$ is $k$-AP-free, Theorem~\ref{thm:B08} and~\eqref{eq:canon-N} imply
+\[
+  \max_{1 \le i \le s} |C_i| \le r_k(N) \le C_k N \exp\!\bigl(-c_k(\log N)^{\varepsilon_k}\bigr) \le \frac{N}{2 k^3}.
+\]
+The total number of nontrivial $k$-term arithmetic progressions $\{a, a+d, \dots, a+(k-1)d\} \subseteq \{1,\dots,N\}$ ($d \ge 1$) is
+\[
+  \sum_{d=1}^{\lfloor (N-1)/(k-1) \rfloor} \bigl(N - (k-1)d\bigr) \ge \frac{N^2}{4k} \qquad (\text{for } N \ge 4k).
+\]
+A $k$-AP is \emph{not} rainbow if and only if there exist $0 \le u < v \le k-1$ and a color class $C_i$ such that both $a + ud \in C_i$ and $a + vd \in C_i$. For each fixed pair $(u,v)$ and each ordered pair $x < y$ in $C_i$, the progression parameters $d = (y-x)/(v-u)$ and $a = x - ud$ are uniquely determined. Hence each color class $C_i$ destroys at most $\binom{k}{2}\binom{|C_i|}{2} \le \frac{k^2}{4}|C_i|^2$ progressions. Summing over all color classes and using $\sum_{i=1}^s |C_i| = N$ gives
+\[
+  \#\{\text{non-rainbow } k\text{-APs}\} \le \frac{k^2}{4}\sum_{i=1}^s |C_i|^2 \le \frac{k^2}{4}\Bigl(\max_{1 \le i \le s}|C_i|\Bigr)\sum_{i=1}^s |C_i| \le \frac{k^2}{4}\cdot\frac{N}{2k^3}\cdot N = \frac{N^2}{8k}.
+\]
+Subtracting from the total count $\ge \frac{N^2}{4k}$ leaves at least $\frac{N^2}{8k}$ rainbow $k$-term arithmetic progressions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sunflower}]
+\emph{(i)} In any $c$-coloring of $\mathcal{F}$ with $|\mathcal{F}| > c B_r^k$, the largest color class $\mathcal{F}_0 \subseteq \mathcal{F}$ has size $|\mathcal{F}_0| > B_r^k$ and therefore contains a monochromatic $r$-sunflower by Theorem~\ref{thm:B07}.
+
+\emph{(ii)} Let $\chi : \mathcal{F} \to \mathcal{C}$ be an arbitrary coloring of a family $\mathcal{F}$ of distinct sets of size at most $k$ with $|\mathcal{F}| > B_r^{2k}$, and suppose $\mathcal{F}$ contains no monochromatic $r$-sunflower. Then every nonempty color class $\mathcal{F}_c = \chi^{-1}(c)$ is $r$-sunflower-free, so $|\mathcal{F}_c| \le B_r^k$ by Theorem~\ref{thm:B07}. Let $s$ be the number of nonempty color classes; then $B_r^{2k} < |\mathcal{F}| = \sum_c |\mathcal{F}_c| \le s B_r^k$, whence $s > B_r^k$. Selecting one representative set from each nonempty color class produces a rainbow subfamily $\mathcal{F}' \subseteq \mathcal{F}$ of size $|\mathcal{F}'| = s > B_r^k$. Applying Theorem~\ref{thm:B07} to $\mathcal{F}'$ yields an $r$-sunflower inside $\mathcal{F}'$, which is necessarily rainbow.
+\end{proof}
+
+\begin{remark}[Open problems]
+Two natural quantitative problems remain open: (1) whether the tower-free triple-exponential bound~\eqref{eq:brauer} for Brauer numbers $B(k; r)$ can be further lowered to single-exponential or quasipolynomial in $r$ (for $k=2$, Schur's number already grows at least exponentially as $c^r$); and (2) determining whether the exponent $2k$ in the canonical sunflower bound $B_r^{2k}$ of Theorem~\ref{thm:sunflower}(ii) is tight up to the base $B_r$.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{B07}
+\emph{The fixed-base sunflower conjecture}, ProveIt Theorem Catalog, Entry~\textbf{B07} (OpenAI math / Lean formalization), 2026.
+
+\bibitem{B08}
+\emph{Erd\H{o}s reciprocal-sum conjecture and quasipolynomial Szemer\'edi bounds}, ProveIt Theorem Catalog, Entry~\textbf{B08} (OpenAI math), 2026.
+
+\bibitem{Bra28}
+A.~Brauer, \emph{\"Uber Sequenzen von Potenzresten}, Sitzungsber.\ Preuss.\ Akad.\ Wiss.\ Phys.-Math.\ Kl.\ (1928), 9--16.
+
+\bibitem{EG80}
+P.~Erd\H{o}s and R.~L.~Graham, \emph{Old and New Problems and Results in Combinatorial Number Theory}, Monographies de L'Enseignement Math\'ematique, vol.~28, 1980.
+
+\bibitem{ER60}
+P.~Erd\H{o}s and R.~Rado, \emph{Intersection theorems for systems of sets}, J.~London Math.\ Soc.\ \textbf{35} (1960), 85--90.
+
+\bibitem{Gow01}
+W.~T.~Gowers, \emph{A new proof of Szemer\'edi's theorem}, Geom.\ Funct.\ Anal.\ \textbf{11} (2001), no.~3, 465--588.
+
+\bibitem{PR86}
+H.~J.~Pr\"omel and V.~R\"odl, \emph{An elementary proof of the canonizing version of Gallai--Witt's theorem}, J.~Combin.\ Theory Ser.~A \textbf{42} (1986), no.~1, 144--149.
+
+\bibitem{Rad33}
+R.~Rado, \emph{Studien zur Kombinatorik}, Math.~Z.\ \textbf{36} (1933), no.~1, 424--470.
+
+\bibitem{vdW27}
+B.~L.~van der Waerden, \emph{Beweis einer Baudetschen Vermutung}, Nieuw Arch.\ Wisk.\ \textbf{15} (1927), 212--216.
+\end{thebibliography}
+
+\end{document}
