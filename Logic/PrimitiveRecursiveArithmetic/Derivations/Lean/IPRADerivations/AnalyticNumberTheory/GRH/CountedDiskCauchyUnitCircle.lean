@@ -12,7 +12,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (evaluate subst_evaluate)
+open GaussianRationalHorner (canonical subst_canonical evaluate subst_evaluate)
 open GaussianRationalMetric (bounded qnormSq subst_bounded subst_qnormSq)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalReciprocal (bound_congr bounded_product_one_right)
@@ -30,9 +30,10 @@ open CountedDiskRemainderNormMargin (boundaryRemainderCap normalization remainde
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def unitCircleCap (G M : PTm n) : Fm PTm n :=
-  .all (qnormSq (var 0) ≐ fraction one one ⟶ bounded (evaluate (Syn.shift G) (var 0)) (Syn.shift M) one)
+  .all ((canonical (var 0) ⋏ qnormSq (var 0) ≐ fraction one one) ⟶
+    bounded (evaluate (Syn.shift G) (var 0)) (Syn.shift M) one)
 
-ipra_subst unitCircleCap [Syn.subst_shift,Syn.shift_subst]
+ipra_subst unitCircleCap [subst_canonical,Syn.subst_shift,Syn.shift_subst]
 
 theorem cap_on_circle (G M a T : PTm n) (h : Γ ⊢[PRAAx] unitCircleCap G M) :
     Γ ⊢[PRAAx] circleCap G a T M := by
@@ -48,10 +49,11 @@ theorem cap_on_circle (G M a T : PTm n) (h : Γ ⊢[PRAAx] unitCircleCap G M) :
     simpa only [Δ,C,E,Fm.shift,Syn.shift,subst_unitCircleCap] using h.shift.wk
   have index : Δ ⊢[PRAAx] lt (var 0) (sampleCount A) := by
     simpa only [Δ,A,Syn.shift,subst_sampleCount] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
-  have unit : Δ ⊢[PRAAx] qnormSq z ≐ fraction one one :=
-    (orbit_entry_unit _ _ _ index (GaussianRationalDyadicOrbit.rotation_unit A P)).andE₂
-  have useCap : Δ ⊢[PRAAx] qnormSq z ≐ fraction one one ⟶ bounded (evaluate C z) E one := by
-    simpa only [unitCircleCap,Fm.subst_imp,Fm.subst_eq,subst_bounded,subst_evaluate,subst_qnormSq,subst_fraction,
+  have unit : Δ ⊢[PRAAx] canonical z ⋏ qnormSq z ≐ fraction one one :=
+    orbit_entry_unit _ _ _ index (GaussianRationalDyadicOrbit.rotation_unit A P)
+  have useCap : Δ ⊢[PRAAx] (canonical z ⋏ qnormSq z ≐ fraction one one) ⟶ bounded (evaluate C z) E one := by
+    simpa only [unitCircleCap,Fm.subst_imp,Fm.subst_and,Fm.subst_eq,subst_canonical,subst_bounded,
+      subst_evaluate,subst_qnormSq,subst_fraction,
       Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,PTm.subst_succ,PTm.subst_zero] using h'.allE z
   simpa only [Δ,C,E,z,Z,A,P,Syn.shift,subst_samples] using useCap.impE unit
 

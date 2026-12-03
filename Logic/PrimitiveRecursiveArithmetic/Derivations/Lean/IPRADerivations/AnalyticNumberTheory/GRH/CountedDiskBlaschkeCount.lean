@@ -72,6 +72,38 @@ theorem boundary_lower (R N z : PTm n) (hz : Γ ⊢[PRAAx] canonical z)
   exact lower_congr (.eqRefl _) (.eqRefl _) (pw_base_one N)
     (uniform_product_lower _ _ _ _ (le_refl one) each)
 
+/-- On the chart center the selected Blaschke factors each have norm at
+most one, so the reflected remainder retains the original center lower bound. -/
+theorem remainder_center_lower (R N f g D : PTm n)
+    (hroot : Γ ⊢[PRAAx] rootRadii R N)
+    (he : Γ ⊢[PRAAx] f ≐ qmul g (rootProduct R N qzero))
+    (hf : Γ ⊢[PRAAx] lower f one D) : Γ ⊢[PRAAx] lower g one D := by
+  let r := rootProduct R N qzero
+  let E := GaussianRationalL1.rawDen g
+  let W := qnormSq g
+  have hE : Γ ⊢[PRAAx] le one E := GaussianRationalL1.raw_den_positive g
+  have hD : Γ ⊢[PRAAx] le one (pw (num 15) N) := pw_one_le (Common.one_le_succ (num 14)) N
+  have cap : Γ ⊢[PRAAx] bounded r one one :=
+    GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hD (le_refl one)
+      (le_congr (Common.mul_one_right _).eqSymm (one_mul _).eqSymm
+        (pw_le_pw N (le_succ_self (num 14)))) (center_bound R N hroot)
+  have atOne : Γ ⊢[PRAAx] RationalArgmin.rationalLE (qnormSq r) (fraction one one) :=
+    RationalArgmin.rationalLE_congr (.eqRefl _)
+      (RationalNonnegativePowers.fraction_congr (one_mul one) (one_mul one)) cap
+  have positive : Γ ⊢[PRAAx] GaussianPositiveRealArithmetic.sign W :=
+    GaussianRationalL1.nonnegative_of_representation W _ (E*E)
+      (GaussianRationalHorner.positive_product _ _ hE hE)
+      (GaussianRationalMetric.qnormSq_represents _ _ E hE (GaussianRationalL1.raw_represents g))
+  have hnorm : Γ ⊢[PRAAx] qnormSq f ≐ RationalArithmetic.multiply W (qnormSq r) := by
+    have eq : Γ ⊢[PRAAx] qnormSq f ≐ qnormSq (qmul g r) := by
+      ipra_congr (qnormSq (var 0) : PTm 1) with [he]
+    exact eq.eqTrans (GaussianRationalProductWitness.norm_multiply g r)
+  have leNorm : Γ ⊢[PRAAx] RationalArgmin.rationalLE (qnormSq f) (qnormSq g) :=
+    RationalArgmin.rationalLE_congr hnorm.eqSymm
+      (RationalSumConstants.multiply_one_right W (GaussianRationalMetric.qnormSq_canonical g))
+      (RationalArithmetic.multiply_monotone W _ _ positive atOne)
+  exact RationalArgmin.transitive hf leNorm
+
 /-- A bound on the original value at a normalized circular sample
 is also a bound on the factorized remainder there. -/
 theorem remainder_boundary_bound (R N z f g M : PTm n)
