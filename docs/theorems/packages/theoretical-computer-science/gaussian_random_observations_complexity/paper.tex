@@ -1,0 +1,251 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,pdftitle={Exact Gaussian inference after random observations is superpolynomially hard}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\norm}[1]{\lVert #1\rVert_2}
+\newcommand{\supp}{\operatorname{supp}}
+\title{Exact Gaussian Inference after Random Observations\\[3pt]\large Superpolynomial smooth complexity on bipartite subcubic graphs,\\with deterministic relative approximation}
+\author{Research note derived from the ProveIt theorem catalog}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a centered Gaussian graphical model with unit-diagonal precision matrix $Q$ arbitrarily close to the identity. All coordinates except a designated leaf are independently left unobserved with a fixed probability $p\in(0,1)$; the leaf is always unobserved. We prove, assuming the catalogued quantitative border lower bound for sparse directed Hamiltonian-cycle polynomials, that on suitable fixed bipartite graphs of maximum degree three, exact evaluation of either the expected conditional variance of that leaf or its expected log conditional variance requires $\exp(\Omega((\log D)^2/(\log\log D)^2))$ bounded-arity smooth scalar gates, where $D$ is the dimension. The matrices may have strictly negative off-diagonal entries on the graph and any fixed positive conditioning margin. The reduction works entirely inside the well-conditioned domain: a path Laplacian makes a group survive only when every vertex is retained, and a polynomial-degree common denominator recovers this limiting operation from small-parameter Taylor coefficients. Conversely, enumerating short rooted walks gives deterministic relative approximation schemes for both quantities (and for the variance excess), with arithmetic work $O(D+3^\ell\ell)$, $\ell=O(\log(1/\varepsilon))$ for a fixed conditioning margin. The new transfer is proved below; the imported lower bound is taken as a premise, not independently certified.
+\end{abstract}
+
+\section{Statement and significance}
+Let $H=(V,E)$ be a simple undirected graph, $|V|=D$, with a distinguished vertex $z$. Fix $0<p<1$ and $0<\delta<1$. On the relatively open domain
+\begin{equation}\label{eq:domain}
+\mathcal U_{H,\delta}=\{Q=I-A:\ A=A^\top,\ A_{ii}=0,\ A_{ij}>0\text{ on }E,\ A_{ij}=0\text{ off }E,\ \norm A<\delta\},
+\end{equation}
+$Q$ is a positive definite symmetric M-matrix. In particular its eigenvalues lie in $(1-\delta,1+\delta)$ and its condition number is at most $(1+\delta)/(1-\delta)$. The Gaussian $X\sim N(0,Q^{-1})$ has a graph specified in advance; only the edge weights vary.
+
+Let $S$ contain $z$ and include each other vertex independently with probability $p$. Interpret $S$ as the unobserved coordinates. Completing the square in the Gaussian density shows that the covariance conditional on the observed coordinates is $Q[S,S]^{-1}$; it does not depend on their observed values. Define
+\begin{align}
+ V_H(Q)&=\E_S (Q[S,S]^{-1})_{zz},\\
+ L_H(Q)&=\E_S\log (Q[S,S]^{-1})_{zz}.
+\end{align}
+The expected conditional differential entropy of $X_z$ is $(\log(2\pi e)+L_H(Q))/2$. The quantity $V_H$ is also the expected minimum mean-square prediction error with the random observation pattern revealed. The graph may be given for free, and $p$ is fixed, not an input.
+
+\paragraph{Exact computation model.} A circuit is a finite acyclic network of scalar gates with arbitrary real constants and the edge weights as inputs. Each gate is a fixed function of at most $b$ real arguments, for a fixed $b\ge2$. The function must be $C^J$ on a neighborhood of the argument tuple at every input where the circuit is required to work; its choice may depend on $D$, on the graph, and on the gate, but not on the input. Gate count is the measure. This includes ordinary rational straight-line computation where divisions are defined, and regular uses of smooth nonlinear primitives. No branching, discontinuous encoding, arbitrary-arity oracle, or numerical-precision bound is assumed. It is enough for the circuit to be locally correct and regular on a dense open subset of \eqref{eq:domain}. All constants, including Taylor coefficients of gate functions, are free in the lower-bound argument.
+
+\begin{theorem}[Exact--approximate separation]\label{thm:main}
+Assume Premise~\ref{ass:hc} below. Fix $p,\delta\in(0,1)$ and a fixed gate arity bound $b\ge2$. For every sufficiently large integer $D$ there exists a fixed bipartite simple graph $H_D$ on $D$ vertices of maximum degree three, with a distinguished leaf $z$, such that each of $V_{H_D}$ and $L_{H_D}$ requires
+\[
+ \exp\!\left(\Omega\!\left(\frac{(\log D)^2}{(\log\log D)^2}\right)\right)
+\]
+scalar gates for exact computation on \eqref{eq:domain}, even allowing arbitrary regular $C^{\lceil\sqrt D\rceil}$ gates of arity at most $b$. The same conclusion holds for $V_{H_D}-1$ and for expected conditional differential entropy. In particular this holds when $p=1/2$, with no varying observation probability and with only $O(D)$ variable edge weights.
+
+On every graph of maximum degree three, for $0<\varepsilon<1$, each of $V_H-1$ and $L_H$ has a deterministic relative $\varepsilon$-approximation using
+\begin{equation}\label{eq:approxbound}
+ O\big(D+(\ell+1)3^\ell\big)\quad\text{arithmetic operations},\qquad
+ \ell=\max\left\{2,1+\left\lceil\frac{\log(1/((1-\delta)\varepsilon))}{\log(1/\delta)}\right\rceil\right\}.
+\end{equation}
+Adding one approximates $V_H$ relatively as well. For fixed rational $p,\delta$, rational input and rational error tolerance, this gives deterministic FPTASs in the ordinary bit model. On adjacency-list access, after the graph and weights are available, the arithmetic work for fixed accuracy is independent of $D$.
+\end{theorem}
+
+The distinction from ordinary Gaussian inference is the expectation over the observation mask. For a single fixed mask the conditional variance is an inverse entry and is computable in polynomial arithmetic time. No departure from a Gaussian law, high-dimensional observed output, low-temperature regime, or ill-conditioned input is needed for the new obstruction. The lower bound is for exact regular scalar computation, not a claim about Boolean runtime or practical numerical hardness. The approximation assertion does not use the imported premise.
+
+\section{Imported theorem and dependency boundaries}
+\begin{theorem}[Imported premise]\label{ass:hc}
+There is $c>0$ such that for every sufficiently large $n$ there is a directed graph $G_n$ on $n$ vertices with indegree and outdegree at most three for which the weighted directed Hamiltonian-cycle polynomial $h_n(x)$ has degree-$n$ component border arithmetic size at least
+\begin{equation}\label{eq:source}
+ B_n=\exp\!\left(c\frac{(\log n)^2}{(\log\log n)^2}\right)
+\end{equation}
+over $\R$. Each allowed arc carries its own variable; a directed Hamiltonian cycle is counted once, not once per starting point.
+\end{theorem}
+This is the characteristic-zero specialization of \texttt{thm:main} and \texttt{cor:sparse-support} in the OpenAI manuscript of 24 November 2026, catalogued as ProveIt web entry 379.3 \cite{hc,webcatalog}. The degree-component border model is the Zariski closure of degree-$n$ components of outputs of circuits with binary $+,-,\times$ gates, arbitrary constants, and no degree restriction on other components. Ordinary Euclidean limits of such coefficient vectors over $\R$ also belong to that Zariski closure. The exact superpolynomial version is reported in the catalog's Lean scope, while the stronger quantitative claim used in \eqref{eq:source} is explicitly not fully formalized there. The user-supplied assumption that the reported mathematical results are correct is used here. No need to assume the ETH disproof or any particular value of the matrix multiplication exponent.
+
+The main construction is inspired by both the web Hamiltonian-cycle lower bound and the local-variance and Gaussian-inference research packages in the top-level catalog \cite{catalog,stationary,gauss,sparse}. The following new ingredients are independent of those packages: a fixed-probability random-mask compiler on paths, exact recovery of its large-coupling limit from small-coupling jets, and the relative short-walk approximation for the log variance.
+
+\section{A Hamiltonian-cycle coefficient on a bipartite graph}
+Discard loops from $G_n$ (they cannot occur in an $n$-cycle for $n\ge2$). Let $G$ be an undirected graph obtained from each directed vertex $i$ by replacing it with the path
+\[
+  i_{\rm in}\ --\ i_a\ --\ i_b\ --\ i_{\rm out}.
+\]
+Each internal edge has weight $1$. For a directed arc $i\to j$ put an undirected edge $i_{\rm out}--j_{\rm in}$ of weight $x_{ij}$. The graph $G$ is bipartite, with all in-vertices and $b$-vertices on one side, and all $a$-vertices and out-vertices on the other. Its maximum degree is four. Its order is $N=4n$. Let $r=1_a$ be its root of degree two, and let $A(x)$ be its weighted adjacency matrix.
+
+\begin{lemma}[Rooted walk coefficient]\label{lem:walk}
+For $q\in[0,1]$, let $T$ contain $r$ and retain every other vertex of $G$ independently with probability $q$. Then
+\[
+ g(q,x)=\E_T (A(x)[T,T]^N)_{rr}
+       =\sum_{j=0}^{N-1} q^j W_j(x),\qquad W_{N-1}(x)=2h_n(x).
+\]
+\end{lemma}
+\begin{proof}
+The power counts closed walks $v_0=r,v_1,\ldots,v_N=r$ weighted by the product of edge weights. A walk occurs precisely when all its distinct nonroot vertices are retained. A closed walk of length $N$ meeting all $N$ vertices visits each exactly once among $v_0,\ldots,v_{N-1}$. It is therefore an undirected Hamiltonian cycle with a choice of orientation, rooted at $r$.
+
+The two internal vertices of each four-vertex path have degree two, so any Hamiltonian cycle must traverse each entire path consecutively. Start at $r$ in the orientation that traverses the first path from its in-end to its out-end. Every external edge then enters the next in-end, so all paths are traversed forward. Contracting paths gives exactly a directed Hamiltonian cycle of $G_n$. Conversely each such cycle extends to exactly one undirected cycle, and either of its two orientations gives a rooted closed walk. The internal edges contribute one. This proves the identity with factor two and no factorial multiplier.
+\end{proof}
+
+\section{A fixed-probability mask compiler}\label{sec:compiler}
+Write $M=N-1$ and $K=M+5$. Construct a single graph $\widehat H$ by keeping $r$ as a singleton and replacing each other vertex $v$ of $G$ by a path $v_1,\ldots,v_K$. At most four edges of $G$ are incident at $v$; attach them to fixed ports at $v_1,v_3,v_5$, with capacities two, one, one respectively. A base edge is represented by a single edge connecting the chosen ports (or $r$). Every port has degree at most three, including its path neighbors. All ports have the same parity on the path; choose that parity to match the bipartition of $v$. The whole graph is bipartite and subcubic. Add a new leaf $z$ adjacent only to $r$ to obtain $H$; this raises the degree of $r$ from two to three. Both graph supports are independent of the interpolation parameter below.
+
+For each $k\in\{5,6,\ldots,M+5\}$ keep the first $k$ nodes of each path active and set all subsequent path edges to zero. The tail nodes are isolated (permitted as limits of strictly positive edge weights). Let $\mathcal L_k$ be the direct sum of the usual unweighted path Laplacians on the active groups, with zeros on $r$ and the tails. Define a diagonal matrix $D_{0,k}$ with entries $1/k$ on active groups and $1$ on $r$ and the tails. Let $B(x)$ have only the lifted base edges, with weights from $A(x)$; thus each base edge appears once. For $u\ge0$ and a formal variable $t$ put
+\begin{align}
+ R_k^{\rm raw}(u,t,x)&=D_{0,k}+(u/k)\mathcal L_k-t B(x),\label{eq:raw}\\
+ C_k(u)&=\diag(R_k^{\rm raw}(u,0,x)),\\
+ Q_k(u,t,x)&=C_k(u)^{-1/2} R_k^{\rm raw}(u,t,x) C_k(u)^{-1/2}.\label{eq:normalized}
+\end{align}
+Here $C_k$ does not depend on $t,x$. The root has diagonal $1$ in $C_k$. All matrices in \eqref{eq:normalized} have unit diagonal; for $t\ge0$ and positive $x$ they have nonpositive off-diagonal entries. For each fixed $u>0$, they are positive definite near $t=0$. At $t=0$ the only nonzero off-diagonals have magnitude
+\[
+ \frac{u}{\sqrt{(1+u d_i)(1+u d_j)}}\le u,
+\]
+where $d_i,d_j\le2$ are path degrees. Hence $\norm{Q_k(u,0,x)-I}\le2u$. All $0<u<\delta/4$ give strict conditioning slack for sufficiently small perturbations and sufficiently small $t$ at each fixed $x$. This is crucial: the circuit will never be required to operate at large $u$.
+
+Retain $r$ and independently retain every other node of $\widehat H$ with probability $p$. Write $S$ for this mask. Conditional variance at $r$ is the same for the normalized and raw matrices, because principal restriction commutes with diagonal congruence and $C_{rr}=1$. Define the degree-$N$ Taylor coefficient
+\[
+ f_k(u,x)=[t^N]\,\E_S(Q_k(u,t,x)[S,S]^{-1})_{rr}.
+\]
+In $f_k$, $u$ is a scalar parameter and $x$ is a tuple of arc variables. For fixed $u$ the coefficient is a polynomial of degree at most $N$ in $x$.
+
+\begin{lemma}[All-or-none limit]\label{lem:limit}
+For each $k$ as above,
+\[
+ \lim_{u\to+\infty} f_k(u,x)=g(p^k,x),
+\]
+with convergence coefficientwise in $x$.
+\end{lemma}
+\begin{proof}
+Fix a mask $S$, and set $R_S(u)=(D_{0,k}[S,S]+(u/k)\mathcal L_k[S,S])^{-1}$. Formal inversion near $t=0$ gives the coefficient
+\begin{equation}\label{eq:coef}
+ e_r^\top R_S(u)(B(x)[S,S]R_S(u))^N e_r.
+\end{equation}
+The path Laplacian $L_k$ has kernel spanned by the all-ones vector. A proper nonempty principal submatrix is positive definite: extend any vector on the retained indices by zeros at the deleted indices, and use the Laplacian quadratic form $\sum_{i=1}^{k-1}(a_i-a_{i+1})^2$. Zero energy would force a constant on the full connected path, hence the zero vector. Thus on a group with every active vertex retained, the inverse block $k(I+u L_k)^{-1}$ converges to the all-ones matrix $\mathbf1\mathbf1^\top$; on a proper nonempty group it converges to zero. The singleton $r$ has inverse block one. Tails are isolated and irrelevant in \eqref{eq:coef}.
+
+Let $T$ be the base vertices whose active groups are all retained, together with $r$. On the non-tail coordinates the limiting matrix is $U U^\top$, where $U$ has the group indicator columns of these complete groups and the column $e_r$. Since each lifted edge is unique, $U^\top B[S,S]U=A(x)[T,T]$. Also $U^\top e_r$ is the root coordinate vector of $T$. Substitution into \eqref{eq:coef} gives precisely $(A(x)[T,T]^N)_{rr}$. This identity uses the base diagonal $1/k$; no factor $k$ remains. Each full group survives with probability $p^k$, independently across groups. Averaging the finite collection of masks gives the result. The argument is polynomial in $x$ with finitely many terms at each fixed $D$, so convergence holds coefficientwise.
+\end{proof}
+
+\section{Recovering a large-parameter limit from small parameters}\label{sec:interpolation}
+A reduction that merely evaluated a circuit at large $u$ would be invalid for arbitrary smooth gates restricted to \eqref{eq:domain}. We instead give an exact interpolation with polynomially many points strictly inside the small-coupling range.
+
+Let $T_j$ be the $j$-by-$j$ tridiagonal matrix with diagonal 2 and off-diagonal $-1$; let $U_j$ have diagonal $(1,2,\ldots,2)$ and the same off-diagonal. Both are positive definite. For example their quadratic forms are the path energy with one or two extra endpoint squares (the length-one case is immediate). Set
+\[
+ P_k(u)=\det(I+u L_k)\prod_{j=1}^{k}\det(I+u T_j)\det(I+u U_j).
+\]
+The degree is $d_k=(k-1)+k(k+1)=k^2+2k-1$; all determinants are positive on $u\ge0$. The path principal submatrix splits into interval blocks. An interval either touches neither endpoint, exactly one endpoint (reverse the ordering if needed), or both endpoints (the entire path). Its block is $T_j$, $U_j$, or $L_k$ respectively, with the first two types used only when they arise. Therefore every entry of $P_k(u)R_S(u)$ is a polynomial. Its degree is at most $d_k$: the inverse entries are bounded at $+\infty$ by $k$ in operator norm, so a higher degree is impossible. The root and tail inverse blocks also satisfy this assertion.
+
+\begin{lemma}[Small-coupling interpolation]\label{lem:interp}
+Let $m_k=(N+1)d_k$. The limit in Lemma~\ref{lem:limit} is a real linear combination, with coefficients independent of $x$, of the $m_k+1$ polynomials $f_k(u_i,x)$ at any distinct $u_i\in(0,\delta/4)$.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:coef}, $P_k(u)^{N+1} f_k(u,x)$ is a polynomial in $u$ of degree at most $m_k$ (with polynomial coefficients in $x$). The sum over the masks introduces no new denominator: the same $P_k$ works for all masks. The limit is the degree-$m_k$ coefficient of this polynomial divided by the leading coefficient of $P_k^{N+1}$; the ratio is zero when the numerator has smaller degree. Lagrange interpolation yields explicitly
+\begin{equation}\label{eq:lagrange}
+ g(p^k,x)=\frac{1}{\operatorname{lc}(P_k)^{N+1}}
+ \sum_{i=0}^{m_k}\frac{P_k(u_i)^{N+1} f_k(u_i,x)}{\prod_{j\ne i}(u_i-u_j)}.
+\end{equation}
+All constants are well-defined. Only $O(Nk^2)=O(N^3)$ points are required for this $k$. The formula is an exact algebraic identity, not a numerically stable extrapolation claim.
+\end{proof}
+
+Because $p\in(0,1)$, the $M+1$ numbers $p^5,\ldots,p^{M+5}$ are distinct. The polynomial $g(q,x)$ in Lemma~\ref{lem:walk} has degree at most $M$. Its leading coefficient is consequently
+\begin{equation}\label{eq:vandermonde}
+ 2h_n(x)=\sum_{k=5}^{M+5}\frac{g(p^k,x)}{\prod_{j=5,\ j\ne k}^{M+5}(p^k-p^j)}.
+\end{equation}
+Combining \eqref{eq:lagrange} and \eqref{eq:vandermonde} expresses the hard polynomial as a linear combination of $O(N^4)$ local Taylor coefficients at points arbitrarily close to the identity, on a single fixed graph with $O(N^2)$ vertices and edges. The retention probability on this graph is always $p$.
+
+\section{A leaf suffices: variance and entropy together}
+For the full graph $H$, add leaf $z$ with diagonal one and entry $-y$ to $r$. Use the matrix $\widetilde Q_k(u,t,y,x)$ equal to $Q_k(u,t,x)$ on $\widehat H$ with this extra row and column. Now $z$ is always retained and $r$ is retained independently with probability $p$. If $r$ is absent, the leaf conditional variance is one. If $r$ is retained, the Schur complement gives
+\[
+ (\widetilde Q[S,S]^{-1})_{zz}=\frac{1}{1-y^2 (Q_k[S\setminus\{z\},S\setminus\{z\}]^{-1})_{rr}}.
+\]
+Given retention of $r$, the other nodes still have the independent probability $p$. Both $(1-y^2 a)^{-1}$ and $-\log(1-y^2 a)$ have coefficient $a$ at $y^2$. Hence, as analytic identities near $t=y=0$,
+\begin{equation}\label{eq:leaf}
+ [t^N y^2]V_H(\widetilde Q_k)=[t^N y^2] L_H(\widetilde Q_k)=p f_k(u,x).
+\end{equation}
+This is the only use of the new leaf; the observed target now has degree exactly one and the two exact inference tasks share the same hard Taylor coefficient. At $t=y=0$ all required matrices satisfy the strict spectral bound of \eqref{eq:domain}, although some allowed edge weights are zero. Section~\ref{sec:jets} explains why no circuit evaluation at a zero weight is needed.
+
+\section{From regular scalar gates to division-free jets}\label{sec:jets}
+We record the complexity argument carefully because the input restriction and the meaning of smooth gates matter.
+\begin{lemma}[Local jets with boundary limits]\label{lem:jets}
+Let $F$ be a real-analytic scalar function on an open neighborhood of a constant vector $a$ of allowed edge weights, possibly on the boundary of the circuit's domain. Suppose a size-$s$ circuit of arity at most $b$ computes $F$ and is regular $C^J$ on an open subset accumulating at $a$. For an affine input perturbation $a+t v(x)+y w(x)$, where $v,w$ consist of linear or affine forms in $x$, each coefficient of total $t,y$ degree at most $J$ of $F(a+t v+y w)$ is a coefficientwise limit of division-free arithmetic-circuit polynomials of size
+\[
+ O_b\big((J+1)^{b+5}(s+E_0+1)\big),
+\]
+where $E_0$ bounds the cost of forming the input directions and initializing their jets (and may include the number of inputs). Only coefficients through total degree $J$ are needed.
+\end{lemma}
+\begin{proof}
+First work at a constant center $a'$ in the regular open domain. At each gate propagate the truncated bivariate Taylor series through total degree $J$ in $t,y$. The constant coefficients of all input and gate jets are real scalars independent of $x$. For a gate $\phi$ of arity $a_0\le b$ with input constant tuple $c$, write its jet as
+\[
+ \sum_{|\alpha|\le J}\frac{\partial^\alpha\phi(c)}{\alpha!}
+      \prod_{i=1}^{a_0}(G_i-G_i(0,0))^{\alpha_i}
+ \pmod{(t,y)^{J+1}}.
+\]
+All displayed partial derivatives are free real constants. Taylor's theorem for $C^J$ functions and composition of finite jets justify the formula; for every fixed real $x$ the input remains in the regular domain for sufficiently small $t,y$. The coefficient operations are ordinary $+,-,\times$ on polynomials in $x$. There are $O(J^2)$ coefficients, multiplication by schoolbook truncated convolution costs $O((J+1)^4)$ gates, and the gate Taylor expansion has $O_b((J+1)^b)$ monomials. Precompute the powers of each argument and multiply the appropriate powers for each monomial. The stated conservative bound follows, including input initialization. In particular no actual division or smooth gate is needed in the resulting polynomial circuit. For a rational straight-line circuit, this is equivalently the usual recursive jet rule for reciprocals at nonzero constant terms.
+
+Choose a sequence of regular centers $a'\to a$. Every coefficient polynomial has degree at most $J$ in $x$. The Taylor derivatives of $F$ are continuous at $a$ by the analyticity assumption, so their finite linear combinations in the coefficients of $v,w$ converge coefficientwise. Taking a limit of the size-bounded polynomial circuits proves the claim. This argument does not require any gate itself to extend to the boundary center.
+\end{proof}
+
+In our application both $V_H$ and $L_H$ are real-analytic wherever the unit-diagonal symmetric precision matrix is positive definite: each is a finite sum of inverse entries or logarithms of positive inverse entries. At a small-$u$ center, every allowed zero edge can be perturbed to a small strictly positive weight without losing the spectral slack. The regular circuit domain is dense in \eqref{eq:domain}, so centers can approach every such boundary point. For the perturbation in \eqref{eq:leaf}, the directions are fixed scalar multiples of the variables $x_{ij}$, constants on the internal base edges, and the leaf direction. They can be formed with $E_0=O(D)$ scalar operations. The normalization factors in \eqref{eq:normalized} depend only on the chosen $u,k$ and are allowed constants, not variable square-root calls. Take $J=N+2$.
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:main}]
+Suppose a circuit of size $s$ computes either target on the graph $H$. Apply Lemma~\ref{lem:jets} to \eqref{eq:leaf} at each of the small-$u$ centers used in \eqref{eq:lagrange}. All $O(N^4)$ coefficient polynomials are in the Euclidean coefficient closure of division-free circuits of size $O_b((N+3)^{b+5}(s+D+1))$. Finite sums of limit polynomials may be realized as limits of sums of the respective circuits: use separate copies, choose each approximating sequence simultaneously, and add with the fixed interpolation constants. Equations \eqref{eq:lagrange}--\eqref{eq:vandermonde} and $p\ne0$ yield $h_n$ in the coefficient closure of circuits of size at most
+\begin{equation}\label{eq:cost}
+ C_b (N+3)^{b+9}(s+D+1).
+\end{equation}
+Although the output jets can have degree as large as $J$, projection to degree $n$ is continuous, and the limiting polynomial $h_n$ is homogeneous of degree $n$. Thus the imported degree-component border bound applies directly, giving $B_n\le C_b(N+3)^{b+9}(s+D+1)$.
+
+For a specified sufficiently large $D$, choose $n=\lfloor\sqrt D/8\rfloor$. The graph before padding has $2+M K=2+(4n-1)(4n+4)<64n^2\le D$ vertices for $n\ge1$. Add isolated vertices to make its order exactly $D$; they neither change the target nor the reduction. The graph is fixed for the dimension, including its arc-hardness support from Premise~\ref{ass:hc}; the leaf can always be relabeled as vertex 1. We have $N=4n$, $J=N+2\le\lceil\sqrt D\rceil$ for all sufficiently large $D$, and $D=\Theta(n^2)$. Dividing \eqref{eq:cost} by its polynomial overhead and subtracting $D+1$ preserves an $\exp(\Omega((\log D)^2/(\log\log D)^2))$ lower bound. Adding/subtracting constants and multiplying by a fixed nonzero scalar changes gate count by at most a constant; hence variance excess and conditional entropy inherit the bound. This proves the exact part of the theorem.
+\end{proof}
+
+\paragraph{Quantitative scope.} The exponent uses the manuscript's stronger border theorem. Using only the catalogued exact superpolynomial bound would not by itself justify the boundary-limit step for general smooth gates. A weaker border theorem for sparse Hamiltonian polynomials would give its corresponding lower bound after polynomial overhead. The graph is existential to the extent the sparse source support is existential; no efficient algorithm for finding that hard support is asserted.
+
+\section{Deterministic relative approximation by rooted walks}\label{sec:approx}
+Let $A=I-Q\ge0$ entrywise, $\norm A<\delta$, and $A_S=A[S,S]$. For a rooted closed walk $w=(z=v_0,\ldots,v_j=z)$, let $a(w)$ be its edge-product weight, $r(w)$ its number of distinct nonroot vertices, and $m(w)$ the number of visits to $z$ among $v_0,\ldots,v_{j-1}$. The latter is at least one for $j\ge1$. The expectation of the mask indicator is $p^{r(w)}$.
+
+\begin{lemma}[Two rooted walk expansions]\label{lem:approx}
+Both following series converge absolutely, with nonnegative terms:
+\begin{align}
+ V_H(Q)-1 &=\sum_{j\ge2}\ \sum_{w:\ |w|=j} a(w)p^{r(w)},\label{eq:variancewalk}\\
+ L_H(Q) &=\sum_{j\ge2}\ \sum_{w:\ |w|=j} \frac{a(w)p^{r(w)}}{m(w)}.\label{eq:logwalk}
+\end{align}
+\end{lemma}
+\begin{proof}
+The first follows from the Neumann expansion of the inverse. The $j=1$ term is zero because the diagonal of $A$ is zero. For the second, the cofactor identity and the trace expansion of $\log\det(I-A_S)$ give, for each mask,
+\begin{align*}
+ \log (Q[S,S]^{-1})_{zz}
+ &=\log\det Q[S\setminus\{z\},S\setminus\{z\}]-\log\det Q[S,S]\\
+ &=\sum_{j\ge1}\frac{\tr(A_S^j)-\tr(A_{S\setminus\{z\}}^j)}{j}.
+\end{align*}
+The trace difference sums ordered closed walks that visit $z$. For each such ordered walk mark one of its occurrences of $z$ at times $0,\ldots,j-1$. Rotate to put that occurrence first. Every rooted walk has exactly $j$ preimages counted as (ordered walk, marked time), even for periodic walks: the inverse rotation is determined by the marked time. The weight and visit count $m(w)$ do not change under rotation. Summing each marked pair with factor $1/m(w)$ counts the unmarked trace walk once. Thus division by $j$ gives the rooted sum with factor $1/m(w)$. Taking expectations supplies $p^{r(w)}$. Nonnegativity, spectral convergence, and the finite mask set justify all manipulations.
+\end{proof}
+
+Let $B_2=\E_S(A_S^2)_{zz}=p\sum_{v\sim z} A_{zv}^2$. This is exactly the length-two term in each series (there is one visit to $z$ before the closing step). For every mask and $j\ge2$, the spectral theorem gives
+\[
+ 0\le (A_S^j)_{zz}\le\delta^{j-2}(A_S^2)_{zz}.
+\]
+Indeed $|\lambda^j|\le\delta^{j-2}\lambda^2$ for each eigenvalue; the diagonal entry is nonnegative because $A_S$ is entrywise nonnegative. The log series term is bounded by the variance term because $m(w)\ge1$. Consequently the omitted tail after length $\ell\ge2$ is at most
+\[
+ B_2\frac{\delta^{\ell-1}}{1-\delta}
+\]
+for either series. Each total is at least $B_2$. The truncation is a relative $\varepsilon$ approximation from below for \eqref{eq:approxbound}, including the zero case $B_2=0$ (both totals then vanish). Adding one to the variance excess does not increase relative error for the variance.
+
+At most $3^j$ walks of length $j$ begin at $z$. Enumerate by depth-first search, keeping the weight, current path and visit counters, and evaluate $p^{r(w)}$ from a precomputed power table. Keeping even a simple $O(j)$ per-walk counter implementation gives the stated $O(D+(\ell+1)3^\ell)$ arithmetic bound and polynomial workspace (the current path needs $O(\ell)$ entries besides adjacency lists). For fixed $\delta$, the non-input work is $O((1+\log(1/\varepsilon))(1/\varepsilon)^{\log 3/\log(1/\delta)})$, up to a constant depending on $\delta$. In particular the exponent is below one for $\delta<1/3$. The approximation is local, not a Monte Carlo estimator.
+
+For rational input, take the product $B$ of the positive denominators of all edge weights and of $p$. Each walk product with its mask factor has denominator dividing $B^{2\ell}$ (at most $\ell$ edge factors and $\ell$ factors of $p$). The extra log denominator $m(w)$ divides $\ell!$. Thus all partial sums can be formed with the common denominator $B^{2\ell}\ell!$ of polynomial bit length in input size and $\ell$. Numerator bit lengths are also polynomial, since the number of terms is at most $O(3^\ell)$ and each factor has input-bounded size. For fixed rational $\delta$, choose $\ell$ by integer/rational comparisons of the geometric tail to $\varepsilon$; no exact logarithm oracle is required. This establishes the bit-complexity FPTAS claim and finishes Theorem~\ref{thm:main}.
+
+\section{Consequences, limits, and further questions}
+\paragraph{An accuracy--exactness divide.} Even on a known sparse graph with arbitrary fixed $p$ and a constant margin from singularity, a single expected uncertainty statistic cannot have a polynomial-size regular exact circuit under the accepted lower bound. Yet each can be approximated to any fixed relative error using only a bounded-radius neighborhood, and inverse-polynomial error costs polynomial time. The lower bound also holds for every fixed smaller $\delta>0$; the reduction simply chooses smaller interpolation nodes. Thus the phenomenon is not caused by numerical instability in the admissible inputs. The interpolation constants can be very ill-conditioned, so the proof yields no hardness of moderate-precision approximation.
+
+\paragraph{Verification and novelty.} The repository index, web catalog, relevant Hamiltonian source and several neighboring research-package summaries were inspected. The stationary-variance package concerns Lyapunov equations and a matrix-multiplication exponent, the sparse Gaussian package concerns a deterministic determinant/inverse, and the near-Gaussian package constructs non-Gaussian perturbations. They are related but do not state the fixed-mask random-observation result proved here. The source review and targeted literature search are not an exhaustive priority search. The companion code checks finite instances of the graph gadget, all-or-none inverse limit, denominator interpolation, leaf extraction, and walk approximation. The asymptotic proof is mathematical, not a Lean-verified development, and the tests do not independently certify the imported theorem.
+
+\paragraph{Further research questions.} Can the lower bound be strengthened to an explicit fixed support, or to planar degree-three graphs without substantial loss? Can the $O(N^2)$ mask expansion or the derivative order $O(N)$ be reduced? Is there an efficient deterministic approximation polynomial in $\log(1/\varepsilon)$, rather than $1/\varepsilon$, for these observables under additional graph assumptions? Can one prove a meaningful finite-precision lower bound at a quantitatively specified error scale, or a separation in a bit-model representation of the exact rational output? Can the smooth lower bound be extended to branching or randomized algorithms with a precise local regularity condition? None of these extensions is claimed here.
+
+\begin{thebibliography}{9}
+\bibitem{hc} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, 24 November 2026, Theorem \texttt{thm:main} and Corollary \texttt{cor:sparse-support}. Pinned manuscript source in \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026}{openai/math}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.3-circuit-lower-bounds-for-hamiltonian.md}{ProveIt statement 379.3}.
+\bibitem{webcatalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web theorem catalog}, snapshot dated 1 December 2026; in particular the \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{family 379 formalization scope}.
+\bibitem{catalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{research-package catalog}, index consulted 2 December 2026.
+\bibitem{stationary} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/stationary_variance_complexity_2026-12-02}{One stationary variance is as hard as matrix multiplication}, 2 December 2026.
+\bibitem{gauss} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/gaussian_inference_research}{Exact inference is hard arbitrarily close to a Gaussian}, 1 December 2026.
+\bibitem{sparse} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/sparse_gaussian_9_8}{The exact 9/8 exponent for sparse Gaussian determinants}, 1 December 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,314 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=19mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{22, 54, 92}
+\definecolor{accent}{RGB}{150, 72, 24}
+\definecolor{boxbg}{RGB}{240, 244, 250}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Prime Arithmetic Progressions in Short Intervals, Linnik-Scale Residue Classes, and Sub-Logarithmic Sparse Sequences},
+  pdfauthor={AI-Assisted Mathematical Research}
+}
+
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} Prime Arithmetic Progressions in Short Intervals and Linnik-Scale Residue Classes}
+\fancyhead[R]{\small\color{gray} \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Primes}{\mathcal{P}}
+\newcommand{\Li}{\operatorname{Li}}
+\newcommand{\disc}{\operatorname{disc}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\title{\vspace{-12pt}\textbf{\color{primary}Prime Arithmetic Progressions in Short Intervals, Linnik-Scale Residue Classes, and Sub-Logarithmic Sparse Sequences}}
+\author{Mathematical Research Paper\\[2pt]\small Combining Entries A01 (Riemann/Dirichlet/CM ERH) and B08 (Quasipolynomial Szemer\'edi)}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Two of the most celebrated theorems recorded in the ProveIt catalog are the Riemann, Dirichlet, and totally-real/CM Extended Riemann Hypotheses (Entry~\textbf{A01}) and the quasipolynomial Szemer\'edi bound $r_k(N) \le C_k N \exp(-c_k(\log N)^{\varepsilon_k})$ (Entry~\textbf{B08}). Because $\exp(-c_k(\log N)^{\varepsilon_k})$ decays faster than every power of $(\log N)^{-1}$, combining \textbf{A01} and \textbf{B08} completely bypasses the Green--Tao pseudorandomness transference machinery and resolves several classical questions on arithmetic progressions in the primes and sparse arithmetic sequences:
+\begin{enumerate}
+  \item \textbf{Short-interval prime $k$-APs at the square-root barrier:} For every fixed $k \ge 3$ and sufficiently large $X$, every short interval $(X, X+H]$ with $H \ge C_0 X^{1/2}(\log X)^2$ contains at least $H^2 \exp(-O_k((\log\log X)^{1/\varepsilon_k}))$ distinct $k$-term arithmetic progressions of primes.
+  \item \textbf{Linnik-scale prime $k$-APs in every residue class:} For every fixed $k \ge 3$, every modulus $q \ge 2$, and every $\gcd(a,q)=1$, there exists a $k$-term arithmetic progression of primes $p_1 < \dots < p_k \equiv a \pmod q$ with $p_k \ll_k q^2 (\log q)^4$---matching the GRH Linnik exponent $2$ for a \emph{single} prime.
+  \item \textbf{Completely split prime $k$-APs in totally real and CM fields:} For every Galois totally real or CM number field $K/\Q$ of degree $d$ and discriminant $D_K$, the primes splitting completely in $K$ contain $k$-APs in every short interval $(X, X + C d X^{1/2}\log(|D_K| X^d)]$ and admit an explicit effective bound on their least $k$-AP.
+  \item \textbf{Weighted reciprocal-sum strengthening of Erd\H{o}s's conjecture:} Unconditionally from \textbf{B08} alone, any $A \subseteq \N$ satisfying $\sum_{n \in A} n^{-1}\exp(c(\log n)^\delta) = \infty$ for some $0 < \delta < \varepsilon_k$ and $c > 0$ contains infinitely many $k$-APs. Consequently, every subset of the primes (or of sums of two squares) of \emph{zero relative density} $\ge (\log N)^{-B}$, as well as the $\exp((\log N)^{1-\delta})$-smooth integers in $[1,N]$, contains $k$-term arithmetic progressions.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+The Green--Tao theorem~\cite{GT08} established that the prime numbers $\Primes$ contain arbitrarily long arithmetic progressions, overcoming the logarithmic sparsity $|\Primes \cap [1,N]| \sim N/\log N$ via a deep transference principle and pseudorandom majorants. That machinery, however, does not readily yield prime $k$-APs in \emph{short intervals} $(X, X + H]$ down to the square-root scale $H \approx X^{1/2}$, nor does it yield a Linnik-type upper bound $p_k(q,a) \ll_k q^{2+o(1)}$ for the least $k$-term arithmetic progression of primes in an arbitrary reduced residue class $a \pmod q$, nor does it apply to subsets of the primes of zero relative density (such as $|A \cap [1,N]| \ge N/(\log N)^B$ for $B > 1$).
+
+In the ProveIt catalog, Entries~\textbf{A01} and~\textbf{B08}~\cite{A01,B08} supply two complementary pillars that transform this entire landscape simultaneously.
+
+\begin{theorem}[Imported input: Riemann, Dirichlet, and totally-real/CM ERH, Entry~\textbf{A01}~\cite{A01}]\label{thm:A01}
+For every totally real or CM number field $K$, the pole-removed Dedekind zeta function $(s-1)\zeta_K(s)$ is nonzero in $\Re s > 1/2$. In particular, the Riemann zeta function $\zeta(s)$ and every Dirichlet $L$-function $L(s,\chi)$ are nonzero in $\Re s > 1/2$.
+\end{theorem}
+
+\begin{theorem}[Imported input: Quasipolynomial Szemer\'edi bounds, Entry~\textbf{B08}~\cite{B08}]\label{thm:B08}
+For each fixed integer $k \ge 3$, there exist constants $C_k, c_k > 0$ and $\varepsilon_k \in (0, 1]$ such that the largest $k$-term-arithmetic-progression-free subset of $\{1,2,\dots,N\}$ satisfies
+\begin{equation}\label{eq:B08}
+  r_k(N) \le C_k N \exp\!\bigl(-c_k (\log N)^{\varepsilon_k}\bigr) \qquad (\forall N \ge 2).
+\end{equation}
+\end{theorem}
+
+\takeaway{Core Insight}{Because the density threshold $C_k\exp(-c_k(\log N)^{\varepsilon_k})$ in Theorem~\ref{thm:B08} beats every inverse power $(\log N)^{-B}$, \emph{pure density alone}---without any pseudorandomness or sieve majorants---forces $k$-term arithmetic progressions in every prime distribution controlled by Theorem~\ref{thm:A01}, down to the square-root short-interval barrier and the Linnik exponent $2$.}
+
+We first prove an explicit quasipolynomial Varnavides supersaturation theorem from Theorem~\ref{thm:B08} via a clean cyclic-group embedding $\Z/P\Z$ that avoids boundary truncation artifacts.
+
+\begin{theorem}[Quasipolynomial Varnavides supersaturation]\label{thm:varnavides}
+Assume Theorem~\ref{thm:B08}. Fix $k \ge 3$, let $N \ge 2$, and let $A \subseteq \{1,\dots,N\}$ have density $\alpha = |A|/N \in (0,1]$. Define
+\begin{equation}\label{eq:M-alpha}
+  M_k(\alpha) \coloneqq \max\!\left\{k,\ \left\lceil \exp\!\left(\left(\frac{\log(16 C_k / \alpha)}{c_k}\right)^{1/\varepsilon_k}\right) \right\rceil\right\}.
+\end{equation}
+Whenever $M_k(\alpha) \le N$, the set $A$ contains at least
+\begin{equation}\label{eq:varn-count}
+  \frac{\alpha}{2 M_k(\alpha)^2}\, N^2 = N^2 \exp\!\left(-O_k\bigl((\log(2/\alpha))^{1/\varepsilon_k}\bigr)\right)
+\end{equation}
+distinct nontrivial $k$-term arithmetic progressions.
+\end{theorem}
+
+Combining Theorem~\ref{thm:varnavides} with the classical prime-counting consequences of Theorem~\ref{thm:A01} yields our three main theorems on prime arithmetic progressions.
+
+\begin{theorem}[Short-interval prime $k$-APs at the square-root barrier]\label{thm:short}
+Assume Theorems~\ref{thm:A01} and~\ref{thm:B08}. There exists an absolute constant $C_0 > 0$ such that for every fixed $k \ge 3$ and every sufficiently large $X \ge X_0(k)$, every short interval $(X, X+H]$ with $C_0 X^{1/2}(\log X)^2 \le H \le X$ contains at least
+\begin{equation}\label{eq:short-count}
+  H^2 \exp\!\left(-O_k\bigl((\log\log X)^{1/\varepsilon_k}\bigr)\right)
+\end{equation}
+distinct nontrivial $k$-term arithmetic progressions of prime numbers.
+\end{theorem}
+
+\begin{theorem}[Linnik-scale prime $k$-APs in every reduced residue class]\label{thm:linnik}
+Assume Theorems~\ref{thm:A01} and~\ref{thm:B08}. For every fixed integer $k \ge 3$, there exists a constant $B_k > 0$ such that for every modulus $q \ge 2$ and every integer $a$ with $\gcd(a,q) = 1$, there exists a nontrivial $k$-term arithmetic progression of primes $p_1 < p_2 < \dots < p_k$ with $p_j \equiv a \pmod q$ for all $1 \le j \le k$ and
+\begin{equation}\label{eq:linnik-bound}
+  p_k \le B_k\, q^2 (\log q)^4.
+\end{equation}
+More generally, for every sufficiently large $X \ge X_0(k)$ and every modulus $q \le X^{1/2}/(\log X)^3$, every interval $(X, X+H]$ with $C_1 q X^{1/2}(\log X)^2 \le H \le X$ contains at least $(H/q)^2 \exp(-O_k((\log\log X)^{1/\varepsilon_k}))$ distinct $k$-term arithmetic progressions of primes congruent to $a \pmod q$.
+\end{theorem}
+
+\begin{theorem}[Effective prime $k$-APs splitting completely in totally real and CM fields]\label{thm:chebotarev}
+Assume Theorems~\ref{thm:A01} and~\ref{thm:B08}. Fix $k \ge 3$, and let $K/\Q$ be any Galois totally real or CM number field of degree $d = [K:\Q]$ and discriminant $D_K = \disc(K/\Q)$, with $|D_K| \ge 3$. Let $\Primes_{\mathrm{split}}(K)$ denote the set of rational primes that split completely in $K$. Then:
+\begin{enumerate}
+  \item[\textup{(i)}] There exists an absolute constant $C_2 > 0$ such that for all $X \ge X_1(k, d, |D_K|)$, every interval $(X, X+H]$ with $C_2 d X^{1/2}\log(|D_K| X^d) \le H \le X$ contains at least $H^2 \exp(-O_k((\log(2d\log X))^{1/\varepsilon_k}))$ distinct $k$-term arithmetic progressions in $\Primes_{\mathrm{split}}(K)$.
+  \item[\textup{(ii)}] The least $k$-term arithmetic progression $p_1 < \dots < p_k$ in $\Primes_{\mathrm{split}}(K)$ satisfies
+  \begin{equation}\label{eq:cheb-least}
+    p_k \le \max\!\left\{C_3 d^2 (\log |D_K|)^2 \bigl(\log(2d\log |D_K|)\bigr)^2,\; C_3 d^4 (\log(2d))^4,\; \exp\!\Bigl(A_k (\log(2d))^{1/\varepsilon_k}\Bigr)\right\},
+  \end{equation}
+  where $C_3 > 0$ is absolute and $A_k > 0$ depends only on $k$.
+\end{enumerate}
+\end{theorem}
+
+Finally, unconditionally from Theorem~\ref{thm:B08} alone (without Theorem~\ref{thm:A01}), we prove a strict quantitative strengthening of Erd\H{o}s's reciprocal-sum conjecture and deduce arithmetic progressions in zero-relative-density subsets of primes, sums of two squares, and sub-exponentially sparse smooth numbers.
+
+\begin{theorem}[Weighted reciprocal-sum criterion and sub-logarithmic sparse sequences]\label{thm:weighted}
+Assume Theorem~\ref{thm:B08} and fix $k \ge 3$.
+\begin{enumerate}
+  \item[\textup{(i)}] \textbf{(Weighted reciprocal-sum criterion)} Let $A \subseteq \N$ satisfy
+  \begin{equation}\label{eq:weighted-div}
+    \sum_{n \in A} \frac{\exp\bigl(c(\log n)^\delta\bigr)}{n} = \infty
+  \end{equation}
+  for some constants $c > 0$ and $0 < \delta < \varepsilon_k$ (in particular, whenever $\sum_{n \in A} n^{-1}(\log n)^B = \infty$ for some $B > 0$). Then $A$ contains infinitely many nontrivial $k$-term arithmetic progressions.
+  \item[\textup{(ii)}] \textbf{(Zero-relative-density Green--Tao and norm forms)} For every $B > 0$, every subset $A \subseteq \Primes$ (or $A \subseteq \{a^2+b^2 : a,b \in \Z\}$, or any norm-form image) with $|A \cap [1,N]| \ge N/(\log N)^B$ for infinitely many $N$ contains infinitely many $k$-term arithmetic progressions.
+  \item[\textup{(iii)}] \textbf{(Sub-exponentially sparse smooth numbers)} For every $0 < \delta < \varepsilon_k$, let $S(N, y)$ be the set of $y$-smooth integers in $\{1,\dots,N\}$ (all prime factors $\le y$) with $y = \exp((\log N)^{1-\delta})$. Then for all sufficiently large $N$, $S(N, y)$ contains nontrivial $k$-term arithmetic progressions.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:comparison} summarizes the five results and their exact hypotheses.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of classical arithmetic-progression barriers overcome by Theorems~\ref{thm:varnavides}--\ref{thm:weighted}.}\label{tab:comparison}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Theorem} & \textbf{Arithmetic Setting} & \textbf{Inputs} & \textbf{Quantitative Guarantee} \\
+\midrule
+Thm.~\ref{thm:varnavides} & Arbitrary $A \subseteq [1,N]$, $|A|=\alpha N$ & \textbf{B08} & $\ge \frac{\alpha}{2 M_k(\alpha)^2} N^2$ $k$-APs \\
+Thm.~\ref{thm:short} & Primes in $(X, X+H]$ & \textbf{A01}+\textbf{B08} & $H \ge C_0 X^{1/2}(\log X)^2$, supersaturation \\
+Thm.~\ref{thm:linnik} & Primes $p \equiv a \pmod q$ & \textbf{A01}+\textbf{B08} & Least $k$-AP $\le B_k q^2 (\log q)^4$ \\
+Thm.~\ref{thm:chebotarev} & Completely split primes in $K/\Q$ & \textbf{A01}+\textbf{B08} & Short intervals \& effective $p_k(K)$ \\
+Thm.~\ref{thm:weighted} & Weighted $\sum \frac{e^{c(\log n)^\delta}}{n}=\infty$, smooths & \textbf{B08} & Infinitely many $k$-APs; $\exp((\log N)^{1-\delta})$-smooths \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Quasipolynomial Varnavides Supersaturation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:varnavides}]
+Set $M = M_k(\alpha)$. By~\eqref{eq:B08} and~\eqref{eq:M-alpha}, since $\log M \ge (\log(16 C_k / \alpha)/c_k)^{1/\varepsilon_k}$, we have
+\begin{equation}\label{eq:rk-small}
+  r_k(M) \le C_k M \exp\!\bigl(-c_k(\log M)^{\varepsilon_k}\bigr) \le \frac{\alpha}{16}\, M < \frac{\alpha}{8}\, M.
+\end{equation}
+By Bertrand's postulate, choose a prime $P$ satisfying $2N < P < 4N$, and embed $A \subseteq \{1,\dots,N\}$ into the cyclic group $\Z/P\Z$. Observe that \emph{every} nontrivial $k$-term arithmetic progression $(x_1,\dots,x_k)$ in $A \pmod P$ is a genuine nontrivial $k$-term arithmetic progression in $A \subset \Z$: indeed, for each $1 \le j \le k-2$, $x_j + x_{j+2} \equiv 2 x_{j+1} \pmod P$, and since both sides lie in $[2, 2N]$ while $P > 2N$, we have $x_j + x_{j+2} = 2 x_{j+1}$ in $\Z$. Hence $x_{j+1} - x_j$ is a constant nonzero integer independent of $j$.
+
+Consider the family of all $P(P-1)$ arithmetic progressions of length $M$ in $\Z/P\Z$:
+\[
+  P_{a,d} \coloneqq \{a, a+d, \dots, a+(M-1)d\} \pmod P \qquad \bigl(a \in \Z/P\Z,\ d \in (\Z/P\Z)^\times\bigr).
+\]
+Because $P$ is prime and $M \le N < P$, each $P_{a,d}$ consists of $M$ distinct elements of $\Z/P\Z$, and each element $x \in A$ belongs to exactly $M(P-1)$ progressions $P_{a,d}$ (uniquely fixing $a \equiv x - rd \pmod P$ for each $d \in (\Z/P\Z)^\times$ and $0 \le r \le M-1$). Therefore,
+\[
+  \sum_{a, d} |A \cap P_{a,d}| = |A|\, M(P-1) = \frac{\alpha N}{P}\, M P(P-1) > \frac{\alpha}{4}\, M P(P-1),
+\]
+using $P < 4N$. Let $G$ be the number of pairs $(a,d)$ satisfying $|A \cap P_{a,d}| > r_k(M)$. Every remaining pair contributes at most $r_k(M) < \frac{\alpha}{8}M$ by~\eqref{eq:rk-small}, while every good pair contributes at most $M$, so
+\[
+  \frac{\alpha}{4}\, M P(P-1) < G M + \bigl(P(P-1) - G\bigr)\frac{\alpha}{8} M \le G M + \frac{\alpha}{8} M P(P-1),
+\]
+which yields $G > \frac{\alpha}{8} P(P-1)$.
+
+For each good pair $(a,d)$, the pullback $\{r \in \{0,\dots,M-1\} : a + rd \in A\}$ has size $> r_k(M)$ and therefore contains a nontrivial $k$-term arithmetic progression, whose image under $r \mapsto a+rd \pmod P$ is a genuine nontrivial $k$-AP in $A \subset \Z$. Conversely, any fixed genuine $k$-AP $\{y, y+h, \dots, y+(k-1)h\} \subseteq A$ ($h \ne 0$) can lie inside $P_{a,d}$ only if $y \equiv a + r_1 d$ and $y+h \equiv a + r_2 d \pmod P$ for some distinct $r_1, r_2 \in \{0,\dots,M-1\}$. Since $P$ is prime and $0 < |r_2 - r_1| < M < P$, the pair $(r_1, r_2)$ uniquely determines $d \equiv h(r_2 - r_1)^{-1} \pmod P$ and hence $a \equiv y - r_1 d \pmod P$. Thus each genuine $k$-AP in $A$ is counted by at most $M(M-1) < M^2$ good pairs. Consequently, the number of distinct nontrivial $k$-APs in $A$ is at least
+\[
+  \frac{G}{M^2} > \frac{\alpha P(P-1)}{8 M^2} > \frac{\alpha N^2}{2 M^2},
+\]
+since $P(P-1) > (2N)^2 = 4N^2$ for $P \ge 2N+1$.
+\end{proof}
+
+\section{Prime Progressions Under the Riemann, Dirichlet, and CM Extended Hypotheses}
+
+\begin{proof}[Proof of Theorem~\ref{thm:short}]
+By Theorem~\ref{thm:A01}, $\zeta(s)$ has no zeros in $\Re s > 1/2$. By von Koch's classical theorem~\cite[Chapter~18]{Dav00}, there is an absolute constant $K_0 > 0$ such that $|\pi(t) - \Li(t)| \le K_0 t^{1/2}\log t$ for all $t \ge 2$. Therefore, for $H \le X$ and $X \ge 16$,
+\[
+  \pi(X+H) - \pi(X) \ge \int_X^{X+H} \frac{dt}{\log t} - 2 K_0 (2X)^{1/2}\log(2X) \ge \frac{H}{\log(2X)} - 4 K_0 X^{1/2}\log X.
+\]
+Choosing $C_0 = 16 K_0$, whenever $H \ge C_0 X^{1/2}(\log X)^2$ and $X$ is sufficiently large (so $\log(2X) \le \frac{4}{3}\log X$), we obtain
+\[
+  \pi(X+H) - \pi(X) \ge \frac{3H}{4\log X} - \frac{H}{4\log X} = \frac{H}{2\log X}.
+\]
+Set $N = \lfloor H \rfloor$ and $A = \{p - \lfloor X \rfloor : p \in \Primes \cap (X, X+H]\} \subseteq \{1,\dots,N\}$, which has density $\alpha \ge \frac{1}{2\log X}$. By~\eqref{eq:M-alpha},
+\[
+  M_k(\alpha) \le \exp\!\left(O_k\bigl((\log\log X)^{1/\varepsilon_k}\bigr)\right) = o\bigl(X^{1/2}\bigr) \le N
+\]
+for all $X \ge X_0(k)$. Applying Theorem~\ref{thm:varnavides} to $A$ yields at least $\frac{\alpha}{2 M_k(\alpha)^2} N^2 = \allowbreak H^2 \exp(-O_k((\log\log X)^{1/\varepsilon_k}))$ distinct nontrivial $k$-term arithmetic progressions of primes in $(X, X+H]$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:linnik}]
+By Theorem~\ref{thm:A01}, every Dirichlet $L$-function $L(s,\chi)$ is nonzero in $\Re s > 1/2$. By the classical explicit formula under Dirichlet RH~\cite[Chapter~20]{Dav00}, there is an absolute constant $K_1 > 0$ such that for all $q \ge 2$, $\gcd(a,q) = 1$, and $t \ge 2$,
+\begin{equation}\label{eq:drh-pi}
+  \left|\pi(t; q, a) - \frac{\Li(t)}{\varphi(q)}\right| \le K_1 t^{1/2} \log(qt).
+\end{equation}
+We first prove~\eqref{eq:linnik-bound}. Fix $C_1 = (32 K_1)^2 + 16$ and set $X = C_1 q^2 (\log q)^4$. For all sufficiently large $q \ge q_0(k)$, we have $\log X \le 3\log q$ and $\log(qX) \le 4\log q$. Using $\varphi(q) \le q$ and $\Li(X) \ge X/\log X$,~\eqref{eq:drh-pi} gives
+\[
+  \pi(X; q, a) \ge \frac{X}{q \log X} - K_1 X^{1/2}\log(qX) \ge \frac{C_1}{3} q(\log q)^3 - 4 K_1 \sqrt{C_1}\, q(\log q)^3 \ge \frac{C_1}{6} q(\log q)^3,
+\]
+since $4 K_1 \sqrt{C_1} \le C_1 / 8$. Let $N = \lfloor X/q \rfloor + 1 \le 2 C_1 q (\log q)^4$ and map the primes $p \le X$ with $p \equiv a \pmod q$ into $A_{q,a} \coloneqq \{1 + (p - a_0)/q : p \le X,\ p \equiv a \pmod q\} \subseteq \{1,\dots,N\}$, where $a_0 \in \{1,\dots,q\}$ is the least positive residue of $a \pmod q$. Then
+\[
+  \frac{|A_{q,a}|}{N} \ge \frac{\frac{C_1}{6} q(\log q)^3}{2 C_1 q(\log q)^4} = \frac{1}{12 \log q}.
+\]
+On the other hand, $\log N \ge \log q$, so by Theorem~\ref{thm:B08},
+\[
+  \frac{r_k(N)}{N} \le C_k \exp\!\bigl(-c_k(\log q)^{\varepsilon_k}\bigr) < \frac{1}{12 \log q}
+\]
+for all $q \ge q_0(k)$. Thus $A_{q,a}$ contains a nontrivial $k$-AP, whose image under $m \mapsto a_0 + (m-1)q$ is a $k$-term arithmetic progression of primes congruent to $a \pmod q$ with largest term at most $X = C_1 q^2 (\log q)^4$. For the finitely many moduli $2 \le q < q_0(k)$, the same argument applied at a sufficiently large $X(k,q)$ produces a $k$-AP of primes in every reduced residue class $a \pmod q$; enlarging $B_k$ to cover $2 \le q < q_0(k)$ establishes~\eqref{eq:linnik-bound} for all $q \ge 2$.
+
+For the short-interval refinement, if $q \le X^{1/2}/(\log X)^3$ and $H \ge C_1' q X^{1/2}(\log X)^2$ (with $C_1' = 32 K_1$), then~\eqref{eq:drh-pi} gives
+\[
+  \pi(X+H; q, a) - \pi(X; q, a) \ge \frac{H}{q\log(2X)} - 2K_1 (2X)^{1/2}\log(2qX) \ge \frac{H}{2q\log X}
+\]
+for all sufficiently large $X$. Mapping these primes into $\{1,\dots,\lfloor H/q \rfloor + 1\}$ yields density $\alpha \ge \frac{1}{2\log X}$ on an interval of length $N \asymp H/q \ge X^{1/2}(\log X)^2$, and Theorem~\ref{thm:varnavides} gives at least $(H/q)^2 \allowbreak \exp(-O_k((\log\log X)^{1/\varepsilon_k}))$ distinct $k$-APs.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:chebotarev}]
+Because $K/\Q$ is a Galois totally real or CM number field, Theorem~\ref{thm:A01} guarantees that $(s-1)\zeta_K(s) \ne 0$ for $\Re s > 1/2$. By the effective Chebotarev density theorem under ERH due to Lagarias--Odlyzko~\cite{LO77} (specialized to the trivial conjugacy class $\{1\} \subset \operatorname{Gal}(K/\Q)$, which corresponds to completely split primes), there exists an absolute constant $K_2 > 0$ such that for all $t \ge 2$,
+\begin{equation}\label{eq:cheb-erh}
+  \left|\pi_{\mathrm{split}}(t; K) - \frac{1}{d}\Li(t)\right| \le K_2\, t^{1/2}\log\bigl(|D_K| t^d\bigr).
+\end{equation}
+\emph{(i)} Choosing $C_2 = 16 K_2$, for $H \ge C_2 d X^{1/2}\log(|D_K| X^d)$ and $X$ sufficiently large,~\eqref{eq:cheb-erh} gives
+\[
+  \pi_{\mathrm{split}}(X+H; K) - \pi_{\mathrm{split}}(X; K) \ge \frac{H}{d\log(2X)} - 2K_2(2X)^{1/2}\log\bigl(|D_K|(2X)^d\bigr) \ge \frac{H}{2d\log X}.
+\]
+Applying Theorem~\ref{thm:varnavides} to $(\Primes_{\mathrm{split}}(K) \cap (X, X+H]) - \lfloor X \rfloor$ with density $\alpha = \frac{1}{2d\log X}$ yields~(i).
+
+\emph{(ii)} To guarantee a $k$-AP in $\Primes_{\mathrm{split}}(K) \cap [1, X]$, it suffices that both:
+\begin{enumerate}
+  \item $\frac{X}{d\log X} \ge 2 K_2 X^{1/2}(\log |D_K| + d\log X)$, which holds whenever $X^{1/2} \ge 4 K_2 d\log|D_K|\log X$ and $X^{1/2} \ge 4 K_2 d^2 (\log X)^2$; and
+  \item $\frac{1}{2d\log X} > C_k \exp(-c_k(\log X)^{\varepsilon_k})$, i.e., $c_k(\log X)^{\varepsilon_k} > \log(2 C_k d\log X)$.
+\end{enumerate}
+Condition~1 is satisfied as soon as $X \ge C_3 d^2(\log|D_K|)^2\allowbreak (\log(2d\log|D_K|))^2$ and $X \ge C_3 d^4(\log(2d))^4$ for a sufficiently large absolute constant $C_3$, while Condition~2 is satisfied as soon as $\log X \ge A_k (\log(2d))^{1/\varepsilon_k}$ for a sufficiently large constant $A_k$ depending only on $k$ (since $\varepsilon_k \in (0,1]$). Taking $X$ to be the maximum of these three quantities ensures $\pi_{\mathrm{split}}(X; K) > r_k(X)$, proving~\eqref{eq:cheb-least}.
+\end{proof}
+
+\section{Weighted Reciprocal Sums and Sub-Logarithmic Sparse Sequences}
+
+\begin{proof}[Proof of Theorem~\ref{thm:weighted}]
+\emph{(i)} Suppose for contradiction that $A \subseteq \N$ contains only finitely many nontrivial $k$-term arithmetic progressions. Deleting one element from each such progression removes only finitely many terms from~\eqref{eq:weighted-div} and leaves a $k$-AP-free subset $A' \subseteq \N$ whose weighted sum still diverges. Partition $A'$ into dyadic blocks $A'_j = A' \cap [2^j, 2^{j+1})$ for $j \ge 0$. Since $A'_j$ is a $k$-AP-free subset of a block of length $2^j$, Theorem~\ref{thm:B08} yields $|A'_j| \le r_k(2^j) \le C_k 2^j \exp(-c_k(j\log 2)^{\varepsilon_k})$ for all $j \ge 1$. Therefore,
+\begin{align*}
+  \sum_{n \in A'} \frac{\exp(c(\log n)^\delta)}{n}
+  &\le e^c + \sum_{j=1}^\infty \frac{\exp\bigl(c((j+1)\log 2)^\delta\bigr)}{2^j}\, |A'_j| \\
+  &\le e^c + C_k \sum_{j=1}^\infty \exp\!\Bigl(c((j+1)\log 2)^\delta - c_k (j\log 2)^{\varepsilon_k}\Bigr).
+\end{align*}
+Because $0 < \delta < \varepsilon_k$, the exponent tends to $-\infty$ at rate $-c_k (j\log 2)^{\varepsilon_k}$, so the series converges---contradicting~\eqref{eq:weighted-div}. Hence $A$ contains infinitely many nontrivial $k$-APs.
+
+\emph{(ii)} Suppose $|A \cap [1, N_m]| \ge N_m / (\log N_m)^B$ along an unbounded sequence $N_m \to \infty$. If $A$ contained only finitely many nontrivial $k$-APs, deleting one element from each would leave a $k$-AP-free subset $A' \subseteq A$ with $|A' \cap [1, N_m]| \ge \frac{1}{2} N_m / (\log N_m)^B$ for all sufficiently large $m$. This contradicts $|A' \cap [1, N_m]| \le r_k(N_m) \le C_k N_m \exp(-c_k(\log N_m)^{\varepsilon_k})$, since $(\log N_m)^{-B}$ decays strictly slower than $\exp(-c_k(\log N_m)^{\varepsilon_k})$.
+
+\emph{(iii)} Fix $0 < \delta < \varepsilon_k$ and set $y = \exp((\log N)^{1-\delta})$, so $u \coloneqq \frac{\log N}{\log y} = (\log N)^\delta$. By the classical de~Bruijn--Hildebrand estimate for smooth numbers~\cite{Hil86} (valid uniformly for $\log y \ge (\log\log N)^2$, which holds here since $\log y = (\log N)^{1-\delta}$),
+\[
+  |S(N, y)| = \Psi(N, y) = N \exp\!\Bigl(-(1+o(1))\, u \log u\Bigr) = N \exp\!\Bigl(-(1+o(1))\,\delta (\log N)^\delta \log\log N\Bigr).
+\]
+Because $\delta < \varepsilon_k$, we have $(\log N)^\delta \log\log N = o((\log N)^{\varepsilon_k})$ as $N \to \infty$, whence $|S(N, y)| > C_k N \allowbreak \exp(-c_k(\log N)^{\varepsilon_k}) \ge r_k(N)$ for all sufficiently large $N$. Thus $S(N, y)$ contains a nontrivial $k$-term arithmetic progression.
+\end{proof}
+
+\begin{remark}[Sharpness and open problems]
+Theorem~\ref{thm:linnik} matches the GRH Linnik exponent $2$ for a single prime up to $(\log q)^4$; under the conjectural Behrend-type exponent $\varepsilon_k = 1/2$ in~\eqref{eq:B08}, our short-interval and smooth-number thresholds would extend all the way to $\exp(\sqrt{\log N})$-smooth numbers. Whether $p_k(q,a) \ll_k q^{1+\eta}$ holds under the Elliott--Halberstam conjecture or whether prime $k$-APs persist in still shorter intervals $H = X^{\theta}$ ($\theta < 1/2$) remains open.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{A01}
+\emph{Riemann and Dirichlet hypotheses, and totally-real/CM extended RH}, ProveIt Theorem Catalog, Entry~\textbf{A01} (AxiomMath / \texttt{erh-totally-real}), 2026.
+
+\bibitem{B08}
+\emph{Erd\H{o}s reciprocal-sum conjecture and quasipolynomial Szemer\'edi bounds}, ProveIt Theorem Catalog, Entry~\textbf{B08} (OpenAI math), 2026.
+
+\bibitem{Dav00}
+H.~Davenport, \emph{Multiplicative Number Theory}, 3rd ed., revised by H.~L.~Montgomery, Graduate Texts in Mathematics, vol.~74, Springer, 2000.
+
+\bibitem{GT08}
+B.~Green and T.~Tao, \emph{The primes contain arbitrarily long arithmetic progressions}, Ann.\ of Math.\ (2) \textbf{167} (2008), no.~2, 481--547.
+
+\bibitem{Hil86}
+A.~Hildebrand, \emph{On the number of positive integers $\le x$ and free of prime factors $> y$}, J.~Number Theory \textbf{22} (1986), no.~3, 289--307.
+
+\bibitem{LO77}
+J.~C.~Lagarias and A.~M.~Odlyzko, \emph{Effective versions of the Chebotarev density theorem}, Algebraic Number Fields (Proc.\ Sympos., Univ.\ Durham, 1975), Academic Press, 1977, pp.~409--464.
+\end{thebibliography}
+
+\end{document}
