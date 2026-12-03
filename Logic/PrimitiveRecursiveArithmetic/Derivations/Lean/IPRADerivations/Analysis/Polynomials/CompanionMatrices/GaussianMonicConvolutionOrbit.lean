@@ -39,7 +39,7 @@ private def exponentValue (F m c x j L r k : PTm n) : PTm n :=
 
 ipra_subst exponentValue [subst_orbit,subst_entry,subst_slot,PTm.subst_add]
 
-private def datum (F m c x j L r P Q M : PTm n) : PTm n :=
+def datum (F m c x j L r P Q M : PTm n) : PTm n :=
   pairT (productData F m c x j) (productData L r P Q M)
 
 ipra_subst datum [subst_pairT,subst_productData]
@@ -315,7 +315,7 @@ private def shiftedRowTerm (F m c x j N r P Q M i : PTm n) : PTm n :=
 ipra_subst shiftedRowTerm [GaussianRationalHorner.subst_qmul,subst_entry,subst_cell,subst_weighted,
   subst_slot,PTm.subst_add,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ]
 
-private def shiftedRowBody : PTm 2 :=
+def shiftedRowBody : PTm 2 :=
   shiftedRowTerm (fields (fstT (var 1)) 0) (fields (fstT (var 1)) 1) (fields (fstT (var 1)) 2)
     (fields (fstT (var 1)) 3) (fields (fstT (var 1)) 4)
     (fields (sndT (var 1)) 0) (fields (sndT (var 1)) 1) (fields (sndT (var 1)) 2)
