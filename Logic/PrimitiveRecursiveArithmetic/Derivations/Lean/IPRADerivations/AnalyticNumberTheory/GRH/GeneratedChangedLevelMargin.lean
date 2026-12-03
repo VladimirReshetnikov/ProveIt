@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.GeneratedVertexRatioMargin
+import IPRADerivations.AnalyticNumberTheory.GRH.GaussianChangedLevelError
 import IPRADerivations.AnalyticNumberTheory.GRH.GaussianEulerFactorMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.RightGridVertexMargin
 
@@ -20,7 +21,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (qmul positive_product)
-open GaussianRationalMetric (qnormSq qsub squaredTolerance comparison_of_cleared)
+open GaussianRationalMetric (bounded distanceBounded qnormSq qsub squaredTolerance comparison_of_cleared)
 open GaussianSampleMarginComparison (selectedMargin)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalIntegerNormalization (normalize normalizeF normalize_at normalize_preserves_value)
@@ -90,6 +91,28 @@ theorem divisor_sample_margin (M J k w q J' k' v i j A B P Q E F e : PTm n)
     hV hE hF (rationalLE_congr (reserve M J k w A B P Q) (sample_read M J k w i hi).eqSymm ref)
     error correction
   exact rationalLE_congr (.eqRefl _) (sample_read q J' k' v j hj) lower
+
+/-- Pay the changed-level error between the actual two scheduled slots
+from reference comparisons and a single cleared sampling budget. -/
+theorem divisor_sample_error (M J k w q J' k' v i j A B P Q e r₀ z₀ e₀ I L X Y C R K : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hP : Γ ⊢[PRAAx] le one P) (hK : Γ ⊢[PRAAx] le one K)
+    (inflatedError : Γ ⊢[PRAAx] distanceBounded (entry (values M J k w) i) r₀ I K)
+    (referenceError : Γ ⊢[PRAAx] distanceBounded r₀ (qmul z₀ e₀) L K)
+    (divisorError : Γ ⊢[PRAAx] distanceBounded z₀ (entry (values q J' k' v) j) X K)
+    (correctionError : Γ ⊢[PRAAx] distanceBounded e₀ e Y K)
+    (capCorrection : Γ ⊢[PRAAx] bounded e₀ C one)
+    (capDivisor : Γ ⊢[PRAAx] bounded (entry (values q J' k' v) j) R one)
+    (budget : Γ ⊢[PRAAx] le
+      (marginDenominator M J k w B P * ((I + L + (X * C + R * Y)) * (I + L + (X * C + R * Y))))
+      ((K * K) * marginNumerator M J k w A Q)) :
+    Γ ⊢[PRAAx] rationalLE
+      (qnormSq (qsub (entry (values M J k w) i) (qmul (entry (values q J' k' v) j) e)))
+      (normalize (ZT.ofNat (marginNumerator M J k w A Q)) (marginDenominator M J k w B P)) := by
+  have hV : Γ ⊢[PRAAx] le one (marginDenominator M J k w B P) :=
+    positive_product _ _ (positive_product _ _ hB hB) (pw_one_le hP _)
+  exact GaussianChangedLevelError.squared_error_of_budget _ _ _ _ _ _ hK hV
+    (GaussianChangedLevelError.changed_level_error _ r₀ z₀ e₀ _ e I L X Y C R K hK
+      inflatedError referenceError divisorError correctionError capCorrection capDivisor) budget
 
 /-- A cleared precision budget pays the exact squared threshold of
 the stored divisor sample. -/
