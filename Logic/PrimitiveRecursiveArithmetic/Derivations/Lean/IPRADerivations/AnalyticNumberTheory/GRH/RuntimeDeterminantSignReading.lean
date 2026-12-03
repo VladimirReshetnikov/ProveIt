@@ -173,6 +173,21 @@ private theorem read_sign_point_power (m w : PTm k) (e : Fin k → ℕ) :
       h₁, read_one e]
     norm_num
 
+/-- The same coded parity gives the integral sign before choosing a
+coefficient ring for the determinant. -/
+theorem sign_eq_parity_power (m w : PTm k) (e : Fin k → ℕ)
+    (σ : Equiv.Perm (Fin (termValue m e)))
+    (hd : ∀ i : Fin (termValue m e), termValue (digit m w (num i.val)) e = (σ i).val) :
+    (Equiv.Perm.sign σ : ℤ) = (-1 : ℤ) ^ termValue (parity m w) e := by
+  have h := eval_eq e (half_par (inversions m w))
+  rw [eval_add, eval_mul, eval_two] at h
+  change termValue (inversions m w) e =
+    2 * termValue (half (inversions m w)) e + termValue (parity m w) e at h
+  rw [sign_eq_inversion_power, ← eval_inversions m w e σ hd, h]
+  push_cast
+  rw [pow_add, pow_mul]
+  norm_num
+
 /-- The actual Gaussian sign at a word representing a permutation is
 the complex scalar used by Mathlib's determinant. -/
 theorem read_signPoint_eq_sign (m w : PTm k) (e : Fin k → ℕ) (σ : Equiv.Perm (Fin (termValue m e)))
