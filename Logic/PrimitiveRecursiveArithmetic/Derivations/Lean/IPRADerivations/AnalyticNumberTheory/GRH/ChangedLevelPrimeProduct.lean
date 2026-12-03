@@ -16,6 +16,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelPrimeProduct
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (isP isP_01 prime_of_isP isP_of_prime)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (add_lt_left)
@@ -92,6 +94,51 @@ private theorem chain_at (i q m Z : PTm n) :
   ipra_congr (edgeFactor (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [.eqRefl i,fst_pair q (pairT m Z),(congrFst tail).eqTrans (fst_pair m Z),
       (congrSnd tail).eqTrans (snd_pair m Z)] using [chainBody,data,inst2,subst_edgeFactor]
+
+/-- The exact product on the first (i) edges of the fixed
+quotient chain and the fixed sample table. -/
+def chainPrefix (q m Z i : PTm n) : PTm n := qprod chainBody i (data q m Z)
+
+ipra_subst chainPrefix
+
+theorem chain_prefix_zero (q m Z : PTm n) : Γ ⊢[PRAAx] chainPrefix q m Z zero ≐ qone :=
+  product_zero chainBody (data q m Z)
+
+theorem chain_prefix_succ (q m Z i : PTm n) :
+    Γ ⊢[PRAAx] chainPrefix q m Z (succ i) ≐ qmul (chainPrefix q m Z i) (edgeFactor i q m Z) :=
+  (product_succ chainBody i (data q m Z)).eqTrans (qmul_congr (.eqRefl _) (chain_at i q m Z))
+
+theorem chain_prefix_end (q m Z : PTm n) :
+    Γ ⊢[PRAAx] chainPrefix q m Z m ≐ chainProduct q m Z :=
+  .eqRefl _
+
+theorem edge_factor_repeated (i q m Z : PTm n)
+    (h : Γ ⊢[PRAAx] mask (edge m i) (level q m i) ≐ one) :
+    Γ ⊢[PRAAx] edgeFactor i q m Z ≐ qone := by
+  have ex : Γ ⊢[PRAAx] firstPrimeBit (edge m i) (level q m i) (edge m i) ≐ zero :=
+    mul_eq_zero_of_right ((congrMonus (.eqRefl one) h).eqTrans (monus_self one))
+  exact (congrAp2 powerF ex (.eqRefl (base (edge m i) Z))).eqTrans (power_zero _)
+
+theorem edge_factor_padding (i q m Z : PTm n)
+    (h : Γ ⊢[PRAAx] edge m i ≐ one) :
+    Γ ⊢[PRAAx] edgeFactor i q m Z ≐ qone := by
+  let d := edge m i
+  have off : Γ ⊢[PRAAx] isP d ≐ zero := by
+    refine .orE (isP_01 d) Prf.hyp0 ?_
+    exact lt_irrefl one _ (lt_congr (.eqRefl one) h.wk (prime_of_isP Prf.hyp0).andE₁)
+  have ex : Γ ⊢[PRAAx] firstPrimeBit d (level q m i) d ≐ zero :=
+    mul_eq_zero_of_left (mul_eq_zero_of_left off)
+  exact (congrAp2 powerF ex (.eqRefl (base d Z))).eqTrans (power_zero _)
+
+theorem edge_factor_fresh (i q m Z : PTm n)
+    (hp : Γ ⊢[PRAAx] prime (edge m i))
+    (h : Γ ⊢[PRAAx] mask (edge m i) (level q m i) ≐ zero) :
+    Γ ⊢[PRAAx] edgeFactor i q m Z ≐ qsub qone (entry Z (edge m i)) := by
+  let d := edge m i
+  have ex : Γ ⊢[PRAAx] firstPrimeBit d (level q m i) d ≐ one :=
+    (congrMul (congrMul (isP_of_prime hp) (eqb_of_eq (.eqRefl d)))
+      ((congrMonus (.eqRefl one) h).eqTrans (monus_zero one))).eqTrans (by ipra_ring)
+  exact (congrAp2 powerF ex (.eqRefl (base d Z))).eqTrans (power_one _ (qsub_canonical _ _))
 
 private theorem mask_at (p q m Z : PTm n) :
     Γ ⊢[PRAAx] inst2 maskBody p (data q m Z) ≐ maskFactor p q m Z := by
