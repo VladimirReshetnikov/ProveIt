@@ -89,10 +89,27 @@ ipra_subst normSquare [RationalArithmetic.subst_add,RationalArithmetic.subst_mul
 ipra_subst NonprincipalExponentTaylorTable.scheduledTable [GaussianTaylorRows.subst_table,
   NonprincipalExponentTaylorTable.subst_pack,QuarticTaylorBudgets.subst_termCountFor,
   QuarticTaylorBudgets.subst_coefficientPrecisionFor]
+theorem subst_principalValue {m : ℕ} (σ : Fin n → PTm m) (q J k w : PTm n) :
+    Syn.subst σ (principalValue q J k w) =
+      principalValue (Syn.subst σ q) (Syn.subst σ J) (Syn.subst σ k) (Syn.subst σ w) := by
+  have args : (fun i => Syn.subst σ (![q,J,k] i)) = ![Syn.subst σ q,Syn.subst σ J,Syn.subst σ k] := by
+    funext i
+    fin_cases i <;> rfl
+  simp only [principalValue,GaussianRationalHorner.subst_evaluate,ConciseIPRA.PTm.subst_app,args]
+
+ipra_subst principalSample [subst_normSquare,subst_principalValue]
+ipra_subst sampleData
 ipra_subst nonprincipalValue [GaussianRationalHorner.subst_evaluate,subst_scheduledTable]
 ipra_subst packetValue [subst_nonprincipalValue]
 ipra_subst nonprincipalSample [subst_normSquare,subst_nonprincipalValue]
 ipra_subst packetSample [subst_nonprincipalSample]
+
+ipra_subst nonprincipalValues
+ipra_subst nonprincipalSamples
+ipra_subst values [subst_principalValue,LeanProofs.IPRA.Foundations.SequenceComposition.subst_append,
+  GaussianRationalMonicReduction.subst_singleton]
+ipra_subst samples [LeanProofs.IPRA.Foundations.SequenceComposition.subst_append,
+  GaussianRationalMonicReduction.subst_singleton]
 
 private theorem valueBody_at (q J k w i : PTm n) :
     Γ ⊢[PRAAx] inst2 valueBody i (sampleData q J k w) ≐
