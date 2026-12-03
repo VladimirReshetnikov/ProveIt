@@ -50,10 +50,10 @@ theorem packed_horizon (S : SourceShape) : Γ ⊢[PRAAx] horizon (packedShape S)
 theorem packed_columns (S : SourceShape) : Γ ⊢[PRAAx] columns (packedShape S) ≐ num S.columns :=
   (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
 
-private theorem packed_row_colours (S : SourceShape) : Γ ⊢[PRAAx] rowColours (packedShape S) ≐ S.rowColours :=
+theorem packed_row_colours (S : SourceShape) : Γ ⊢[PRAAx] rowColours (packedShape S) ≐ S.rowColours :=
   (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
 
-private theorem packed_column_colours (S : SourceShape) : Γ ⊢[PRAAx] columnColours (packedShape S) ≐ S.columnColours :=
+theorem packed_column_colours (S : SourceShape) : Γ ⊢[PRAAx] columnColours (packedShape S) ≐ S.columnColours :=
   (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
 
 theorem source_table_size (S : SourceShape) :
