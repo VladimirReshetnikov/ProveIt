@@ -72,7 +72,7 @@ private theorem body_at (f : PTm 5) (p a z H j i : PTm n) :
 private def boundaryBody : PTm 2 :=
   body (boundary (var 0) (succ (succ (var 1))) (var 2) (var 3) (succ (var 4)))
 
-private def slopeBody : PTm 2 :=
+def slopeBody : PTm 2 :=
   body (slope (var 0) (var 1) (var 2) (var 3) (var 4))
 
 private def defectBody : PTm 2 :=
@@ -89,7 +89,7 @@ private theorem boundary_at (p a z H j i : PTm n) :
   rw [← read]
   exact body_at _ p a z H j i
 
-private theorem slope_at (p a z H j i : PTm n) :
+theorem slope_at (p a z H j i : PTm n) :
     Γ ⊢[PRAAx] inst2 slopeBody i (data p a z H j) ≐ slope p a z (H+i) j := by
   have read : Syn.subst ![p,a,z,H+i,j] (slope (var 0) (var 1) (var 2) (var 3) (var 4)) = slope p a z (H+i) j := by
     rw [subst_slope]
