@@ -63,7 +63,8 @@ private theorem half_le_left (L : ℕ) : 1/2 ≤ left L := by
   apply le_add_of_nonneg_right
   positivity
 
-private theorem box_norm {L H : ℕ} {z : ℂ} (h : InBox L H z) : ‖z‖ ≤ (H : ℝ)+4 := by
+/-- The denominator schedule uses this uniform norm bound on the box. -/
+theorem box_norm {L H : ℕ} {z : ℂ} (h : InBox L H z) : ‖z‖ ≤ (H : ℝ)+4 := by
   have hre : 0 ≤ z.re := by linarith [h.1, half_le_left L]
   refine (Complex.norm_le_abs_re_add_abs_im z).trans ?_
   rw [abs_of_nonneg hre]
@@ -73,10 +74,12 @@ private theorem baseScale_pos (m H D : ℕ) (hD : 0 < D) : 0 < baseScale m H D :
   unfold baseScale periodCutoff
   positivity
 
-private theorem scale_pos (m L H D : ℕ) (hL : 0 < L) (hD : 0 < D) : 0 < scale m L H D :=
+/-- A positive offset and margin denominator give a positive grid denominator. -/
+theorem scale_pos (m L H D : ℕ) (hL : 0 < L) (hD : 0 < D) : 0 < scale m L H D :=
   Nat.mul_pos (baseScale_pos m H D hD) (by positivity)
 
-private theorem left_index (m L H D : ℕ) (hL : 0 < L) :
+/-- The original grid starts exactly at the left edge of the box. -/
+theorem left_index (m L H D : ℕ) (hL : 0 < L) :
     (scale m L H D : ℝ)*left L = first m L H D := by
   unfold scale first left
   push_cast

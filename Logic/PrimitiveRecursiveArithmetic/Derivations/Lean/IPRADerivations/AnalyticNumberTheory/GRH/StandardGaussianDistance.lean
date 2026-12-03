@@ -151,4 +151,40 @@ theorem lower_sound {Γ : List (Fm PTm k)} {q A B : PTm k} (e : Fin k → Nat)
   have compare : (a*d)^2 ≤ (‖u‖*b)^2 := by nlinarith only [hsq]
   nlinarith only [compare, hleft, hright]
 
+/-- A norm comparison in the standard model satisfies the original rational guard. -/
+theorem lower_complete (q A B : PTm k) (e : Fin k → Nat)
+    (hB : 0 < termValue B e) (h : (termValue A e : ℝ) / termValue B e ≤ ‖readGaussian q e‖) :
+    naturalTerms.Holds (GaussianRationalLowerBounds.lower q A B) e := by
+  let D := rawDen q
+  let z := rawGaussian q
+  let a : ℝ := termValue A e
+  let b : ℝ := termValue B e
+  let d : ℝ := termValue D e
+  let u := readGaussianInteger z e
+  have dp : 0 < termValue D e := (holds_le one D e).1 (naturalTerms_sound (raw_den_positive (Γ := []) q) e (by simp))
+  have dpos : 0 < d := Nat.cast_pos.mpr dp
+  have bpos : 0 < b := Nat.cast_pos.mpr hB
+  rw [read_represented_div q z D e (raw_represents q) dp, Complex.norm_div, Complex.norm_natCast] at h
+  have cmp : a * d ≤ ‖u‖ * b := (div_le_div_iff₀ bpos dpos).1 h
+  have sq : a^2 * d^2 ≤ b^2 * ‖u‖^2 := by
+    have a0 : 0 ≤ a := Nat.cast_nonneg _
+    have cmpSq := pow_le_pow_left₀ (mul_nonneg a0 dpos.le) cmp 2
+    nlinarith only [cmpSq]
+  rw [Complex.sq_norm, ← read_norm_sq] at sq
+  have eq : naturalTerms.Holds (le (A*A*(D*D)) (B*B*normSq z)) e := by
+    apply (holds_le _ _ e).2
+    simp only [eval_mul]
+    simp only [pow_two, a, b, d] at sq
+    exact_mod_cast sq
+  let Δ := [le (A*A*(D*D)) (B*B*normSq z), le one B]
+  have valid : ∀ φ ∈ Δ, naturalTerms.Holds φ e := by
+    intro φ hφ
+    simp only [Δ, List.mem_cons, List.not_mem_nil, or_false] at hφ
+    rcases hφ with rfl | rfl
+    · exact eq
+    · exact (holds_le one B e).2 hB
+  exact naturalTerms_sound
+    (GaussianRationalLowerBounds.lower_from_representation q z D A B
+      (raw_den_positive q) Prf.hyp1 (raw_represents q) Prf.hyp0) e valid
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardGaussianDistance

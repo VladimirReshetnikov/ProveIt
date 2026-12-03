@@ -77,7 +77,8 @@ private theorem eval_cost (m R : PTm k) (e : Fin k → Nat) :
     termValue (ComplexQuarticDyadicTail.cost m R) e = standardCost (termValue m e) (termValue R e) := by
   simp only [ComplexQuarticDyadicTail.cost, standardCost, eval_add, eval_mul, eval_num, eval_two, eval_qchP]
 
-private theorem eval_errorConstant (m R : PTm k) (e : Fin k → Nat) :
+/-- Read the error constant of the finite stage in the standard model. -/
+theorem eval_errorConstant (m R : PTm k) (e : Fin k → Nat) :
     termValue (ComplexQuarticCauchyName.errorConstant m R) e =
     2*standardCost (termValue m e) (termValue R e)+4*(4*termValue m e+1) := by
   simp only [ComplexQuarticCauchyName.errorConstant, eval_add, eval_mul, eval_two, eval_num, eval_qchP, eval_cost]
@@ -126,6 +127,22 @@ noncomputable def standardSample (s m a b tpos tneg den R : Nat) : ℂ :=
     (ComplexQuarticCauchyName.data (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7)))
     ![s,m,a,b,tpos,tneg,den,R]
 
+/-- Read the literal finite stage before adding the clock reserve. -/
+theorem read_stageValue (t m a b tpos tneg den : PTm k) (e : Fin k → Nat) :
+    let s := termValue t e
+    readGaussian (ComplexQuarticCauchyName.stageValue t m a b tpos tneg den) e =
+      standardPrefix (periodCutoff (4*termValue m e+1) s) (s+s+s) (s+s+s)
+        (termValue m e) (termValue a e) (termValue b e) (termValue tpos e)
+        (termValue tneg e) (termValue den e) := by
+  dsimp only
+  unfold ComplexQuarticCauchyName.stageValue
+  rw [read_finiteValue]
+  simp only [ComplexQuarticCauchyName.precision, eval_mul, eval_num, eval_two, eval_qchP, eval_unit]
+  let s := termValue t e
+  have power : 2^(2*s) = (2^s)^2 := by rw [Nat.mul_comm, pow_mul]
+  have prec : 3*s = s+s+s := by omega
+  rw [power, prec, periodCutoff]
+
 /-- Exact standard readback through the original evaluator at the scheduled cutoff and precisions. -/
 theorem standardSample_eq_dyadicPrefix (s m a b tpos tneg den R : Nat) :
     let t := standardClock s m R
@@ -135,16 +152,10 @@ theorem standardSample_eq_dyadicPrefix (s m a b tpos tneg den R : Nat) :
   let E : Fin 8 → Nat := ![s,m,a,b,tpos,tneg,den,R]
   unfold standardSample
   rw [readGaussian_congr E (ComplexQuarticCauchyName.sample_at _ _ _ _ _ _ _ _)]
-  unfold ComplexQuarticCauchyName.sample ComplexQuarticCauchyName.stageValue
-  rw [read_finiteValue]
-  simp only [ComplexQuarticCauchyName.precision,eval_mul,eval_num,eval_two,eval_qchP,eval_unit,eval_clock,eval_var,
-    E,Matrix.cons_val_zero,Matrix.cons_val_one]
-  let t := standardClock s m R
-  have power : 2^(2*t) = (2^t)^2 := by rw [Nat.mul_comm, pow_mul]
-  have prec : 3*t = t+t+t := by omega
-  change standardPrefix ((4*m+1)*2^(2*t)) (3*t) (3*t) m a b tpos tneg den =
-    standardPrefix (periodCutoff (4*m+1) t) (t+t+t) (t+t+t) m a b tpos tneg den
-  rw [power, prec, periodCutoff]
+  unfold ComplexQuarticCauchyName.sample
+  rw [read_stageValue]
+  simp only [eval_clock,eval_var,E,Matrix.cons_val_zero,Matrix.cons_val_one]
+  rfl
 
 private theorem real_half {m a b tpos tneg den R : Nat} (h : Valid m a b tpos tneg den R) :
     1/2 ≤ realArgument a b := by
