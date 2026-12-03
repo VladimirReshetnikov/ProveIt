@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.RetainedCharacterCycle
 import IPRADerivations.Analysis.Integration.Quadrature.GaussianRationalQuadratureDifference
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.PolynomialFactors.GaussianRationalLinearProduct
 
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalDivisionByNatural
+
 /-!
 # Mean-zero correction of the scheduled character table
 
@@ -21,7 +23,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence s
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open NonprincipalExponentCoefficient (valueTable valueRow valueTable_entry subst_valueTable)
 open RetainedCharacterCycle (cycleSum)
-open ComplexLogarithmRemainder (oneCode scale mul normSq_one)
+open ComplexLogarithmRemainder (oneCode scale mul)
 open GaussianCoefficientNormOrder (qsub_self)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
@@ -119,17 +121,11 @@ theorem corrected_cycle_zero (C q h p : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     ((qsub_congr (.eqRefl _) ((constant_sum m q).eqTrans (mean_times_count C q h p hq))).eqTrans
       (qsub_self (cycleSum C q h p))))
 
-private theorem inverses_bounded (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] bounded (inverseCount q) one q :=
-  bounded_of_same_denominator hq (ofGaussian_represents _ _ hq)
-    (le_congr normSq_one.eqSymm (one_mul one).eqSymm (le_refl one))
-
 theorem cycleMean_bounded (C q h p A D : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hD : Γ ⊢[PRAAx] le one D)
     (hcycle : Γ ⊢[PRAAx] bounded (cycleSum C q h p) A D) :
     Γ ⊢[PRAAx] bounded (cycleMean C q h p) A (q*D) :=
-  bound_congr (.eqRefl _) (one_mul A) (.eqRefl _)
-    (bounded_product _ _ _ _ _ _ hq hD (inverses_bounded q hq) hcycle)
+  GaussianRationalDivisionByNatural.division_bound (cycleSum C q h p) A D q hq hD hcycle
 
 /-- Row correction incurs exactly the cycle tolerance divided by the positive modulus. -/
 theorem correctedRow_distance (C q h p i A D : PTm n)

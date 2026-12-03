@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.NonprincipalOuterExponentialTelescope
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialTermBound
 
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalDivisionByNatural
+
 /-!
 # Applying the outer-radius telescope to the original log clock
 
@@ -16,7 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalOuterMeshExponent
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (oneCode normSq_one)
+open ComplexLogarithmRemainder (oneCode)
 open GaussianPositiveExponentialProduct (positive_coefficient)
 open GaussianPositiveRealArithmetic (positive positive_embed positive_multiply sign)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product qmul)
@@ -114,10 +116,7 @@ theorem radial_weight_bound (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
   have hc : Γ ⊢[PRAAx] bounded (coefficient H j) (W*P) D :=
     (GaussianPositiveAxisBound.bounded_iff_scalar_le _ _ _ (coefficient_canonical H j)
       (positive_coefficient H j hp) hd).iffMpr ho
-  have he : Γ ⊢[PRAAx] bounded (ofGaussian oneCode W) one W :=
-    bounded_of_same_denominator hw (ofGaussian_represents _ _ hw)
-      (le_congr normSq_one.eqSymm (one_mul one).eqSymm (le_refl one))
-  have fine := bounded_product _ _ _ _ _ _ hw hd he hc
+  have fine := GaussianRationalDivisionByNatural.division_bound _ (W*P) D W hw hd hc
   exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _
     (positive_product _ _ hw hd) hd (le_congr (.eqRefl _) (by ipra_ring) (le_refl _)) fine
 

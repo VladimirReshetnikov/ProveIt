@@ -15,15 +15,17 @@ open ComplexLogarithmRemainder (oneCode normSq_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+theorem inverse_bound (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
+    Γ ⊢[PRAAx] bounded (ofGaussian oneCode m) one m :=
+  bounded_of_same_denominator hm (ofGaussian_represents _ _ hm)
+    (le_congr normSq_one.eqSymm (one_mul one).eqSymm (le_refl one))
+
 /-- Multiplying by the literal Gaussian rational `1/m` divides the original norm budget by `m`. -/
 theorem division_bound (q A D m : PTm n) (hm : Γ ⊢[PRAAx] le one m) (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] bounded q A D) :
-    Γ ⊢[PRAAx] bounded (qmul (ofGaussian oneCode m) q) A (m*D) := by
-  have reciprocal : Γ ⊢[PRAAx] bounded (ofGaussian oneCode m) one m :=
-    bounded_of_same_denominator hm (ofGaussian_represents _ _ hm)
-      (le_congr normSq_one.eqSymm (one_mul one).eqSymm (le_refl one))
-  exact bound_congr (.eqRefl _) (one_mul A) (.eqRefl _)
-    (bounded_product _ _ one m A D hm hD reciprocal h)
+    Γ ⊢[PRAAx] bounded (qmul (ofGaussian oneCode m) q) A (m*D) :=
+  bound_congr (.eqRefl _) (one_mul A) (.eqRefl _)
+    (bounded_product _ _ one m A D hm hD (inverse_bound m hm) h)
 
 /-- Dividing a sum by its positive count removes that count from a uniform bound. -/
 theorem average_bound (q A D m : PTm n) (hm : Γ ⊢[PRAAx] le one m) (hD : Γ ⊢[PRAAx] le one D)

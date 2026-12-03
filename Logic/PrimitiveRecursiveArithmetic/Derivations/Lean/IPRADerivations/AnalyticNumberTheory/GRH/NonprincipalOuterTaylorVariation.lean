@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.NonprincipalOuterLogIncrement
 import IPRADerivations.AnalyticNumberTheory.GRH.NonprincipalOuterTaylorWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.NonprincipalPositiveCoefficientIncrement
 
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalDivisionByNatural
+
 /-!
 # Variation of the original Taylor weight at the outer radius
 
@@ -17,7 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalOuterTaylorVariat
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Algebra.PowerDifference (gd gd_le power_diff)
-open ComplexLogarithmRemainder (oneCode normSq_one scale)
+open ComplexLogarithmRemainder (oneCode scale)
 open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_den)
 open GaussianDominantPairAlgebra (radiusNumerator radius_numerator_norm)
 open GaussianFactorBudget (power_positive)
@@ -138,8 +140,7 @@ theorem inverse_anchor_distance (N a : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
 
 private theorem inverse_anchor_bound (N a : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] bounded (inverseAnchor N a) one (pw N (succ a)) :=
-  bounded_of_same_denominator (power_positive _ _ hN) (ofGaussian_represents _ _ (power_positive _ _ hN))
-    (le_congr normSq_one.eqSymm (one_mul one).eqSymm (le_refl one))
+  GaussianRationalDivisionByNatural.inverse_bound _ (power_positive _ _ hN)
 
 /-- Both contributions to the unsigned weight variation retain their
 respective mesh residual factors. -/

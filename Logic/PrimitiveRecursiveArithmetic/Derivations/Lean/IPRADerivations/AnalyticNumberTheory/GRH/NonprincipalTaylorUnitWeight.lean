@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalTaylorUnitWeight
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (code oneCode mul normSq normSq_code normSq_one)
+open ComplexLogarithmRemainder (code oneCode mul normSq normSq_code)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianFactorBudget (power_positive)
 open GaussianPositiveRealArithmetic (positive)
@@ -67,11 +67,6 @@ private theorem positive_coefficient_bound (p j N : PTm k) (hN : Γ ⊢[PRAAx] l
   exact (GaussianPositiveAxisBound.bounded_iff_scalar_le _ _ _ (coefficient_canonical H j)
     (GaussianPositiveExponentialProduct.positive_coefficient H j hp) (le_refl one)).iffMpr h
 
-private theorem reciprocal_bound (d : PTm k) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] bounded (ofGaussian oneCode d) one d :=
-  bounded_of_same_denominator hd (ofGaussian_represents _ _ hd)
-    (le_congr normSq_one.eqSymm (one_mul one).eqSymm (le_refl one))
-
 private theorem split_denominator (d j : PTm k) (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] ofGaussian oneCode (d*fact j) ≐ qmul (ofGaussian oneCode d) (inverseFactorial j) := by
   have hD := positive_product _ _ hd (factorial_positive j)
@@ -115,7 +110,7 @@ theorem weight_bounded_by_power (p a j N : PTm k) (hN : Γ ⊢[PRAAx] le one N) 
   let d := pw N a
   have hd := power_positive N a hN
   have term := bounded_product _ _ _ _ _ _ hd (le_refl one)
-    (reciprocal_bound d hd) (positive_coefficient_bound p j N hN)
+    (GaussianRationalDivisionByNatural.inverse_bound d hd) (positive_coefficient_bound p j N hN)
   have base := bound_congr (.eqRefl _) (one_mul N) (Common.mul_one_right d) term
   have signed := bounded_product_one_right hd base (sign_power_bound j)
   exact bound_congr (weight_exact p a j N hN).eqSymm (Common.mul_one_right N) (.eqRefl _) signed

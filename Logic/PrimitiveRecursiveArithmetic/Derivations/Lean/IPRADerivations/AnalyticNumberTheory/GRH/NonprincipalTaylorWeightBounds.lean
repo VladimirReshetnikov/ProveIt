@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.NonprincipalTaylorCoefficientProgram
 import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicIntervalVariation
 
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalDivisionByNatural
+
 /-!
 # Finite bounds for the actual nonprincipal Taylor weights
 
@@ -21,7 +23,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open ComplexLogarithmRemainder (code oneCode normSq normSq_code normSq_one)
+open ComplexLogarithmRemainder (code oneCode normSq normSq_code)
 open GammaMeshRobinLogBridge (harmonicLog harmonicNumerator)
 open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_den bounded_radius_mono_one)
 open GaussianFactorBudget (power_positive)
@@ -106,8 +108,7 @@ theorem summand_factor (C p q a j n : PTm k) : Γ ⊢[PRAAx]
 theorem reciprocal_bounded_one (D : PTm k) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] bounded (ofGaussian oneCode D) one one :=
   bounded_radius_mono_den (le_refl one) hD
-    (bounded_of_same_denominator hD (ofGaussian_represents _ _ hD)
-      (le_congr normSq_one.eqSymm (one_mul one).eqSymm (le_refl one)))
+    (GaussianRationalDivisionByNatural.inverse_bound D hD)
 
 theorem weight_bounded (p a j n : PTm k) (hn : Γ ⊢[PRAAx] le one n) :
     Γ ⊢[PRAAx] bounded (weight p a j n) (pw n j) one := by

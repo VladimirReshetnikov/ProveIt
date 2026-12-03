@@ -3,6 +3,8 @@ import IPRADerivations.Analysis.Exponential.Polynomials.GaussianRationalPolynomi
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerDifference
 import IPRADerivations.Analysis.Polynomials.Coefficients.NamedCoefficients.GaussianCoefficientNameBounds
 
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalDivisionByNatural
+
 /-!
 # Finite exponential at a radius below one
 
@@ -62,12 +64,8 @@ private theorem cleared_num_succ (A B j : PTm n) : Γ ⊢[PRAAx]
 private theorem term_bound (z A B j : PTm n) (hD : Γ ⊢[PRAAx] le one (A+B))
     (hz : Γ ⊢[PRAAx] bounded z A (A+B)) : Γ ⊢[PRAAx]
     bounded (qmul (inverseFactorial j) (power z j)) (pw A j) (clearedDenominator A B j) := by
-  have hf : Γ ⊢[PRAAx] bounded (inverseFactorial j) one (fact j) :=
-    bounded_of_same_denominator (factorial_positive j) (inverse_factorial_represents j)
-      (le_congr ComplexLogarithmRemainder.normSq_one.eqSymm (one_mul one).eqSymm (le_refl one))
-  have h := bounded_product _ _ _ _ _ _ (factorial_positive j)
-    (power_positive (A+B) j hD) hf (bounded_power z A (A+B) j hD hz)
-  exact bound_congr (.eqRefl _) (one_mul (pw A j)) (.eqRefl _) h
+  exact GaussianRationalDivisionByNatural.division_bound _ (pw A j) (pw (A+B) j) (fact j)
+    (factorial_positive j) (power_positive (A+B) j hD) (bounded_power z A (A+B) j hD hz)
 
 private theorem cleared_step (z A B j : PTm n) (hD : Γ ⊢[PRAAx] le one (A+B))
     (hz : Γ ⊢[PRAAx] bounded z A (A+B)) (ih : Γ ⊢[PRAAx] clearedBound z A B j) :
