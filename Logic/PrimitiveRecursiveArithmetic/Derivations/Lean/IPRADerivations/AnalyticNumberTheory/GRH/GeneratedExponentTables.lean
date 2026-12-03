@@ -15,14 +15,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeneratedExponentTables
 
 open_ipra
 open LeanProofs.IPRA.Foundations
-open LeanProofs.IPRA.Foundations.BoundedSyntax (bit_cases)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (bit_cases bit_subst bounded_reflection formula formula_subst)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length subst_entry subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open DirichletCharacter
 open NonprincipalExponentCoefficient (TableMatches)
 open RawExponentTableProgram (rawTable rawBound totientT read_totientT subst_rawTable subst_rawBound subst_totientT)
-open RawCharacterVerifier (digits validityBit validitySyntax read_validityBit)
+open RawCharacterVerifier (digits validityBit validitySyntax validitySyntax_subst read_validityBit)
 open CharacterExponentValidity (Valid)
 open RawCharacterCoverage (exists_accepted_rawTable matches_iff_digit_value validityBit_iff_exists_matching)
 open StandardArithmetic (eval_inst2 eval_eq_single holds_lt)
@@ -119,6 +119,30 @@ private theorem read_keep (raw q : PTm n) (e : Fin n → ℕ) (hq : 0 < termValu
 
 /-- The retention test used by the actual ordered list. -/
 def retention (q raw : PTm n) : PTm n := inst2 keep raw q
+
+/-- The actual retention test reflects the four arithmetic character rules. -/
+theorem retention_reflects (q raw : PTm n) :
+    Γ ⊢[PRAAx] Fm.iff (neg (retention q raw ≐ zero))
+      (formula (validitySyntax raw q (totientT q))) := by
+  let S := validitySyntax (var 0 : PTm 2) (var 1) (totientT (var 1))
+  let σ : Fin 2 → PTm n := ![raw,q]
+  have he : S.subst σ = validitySyntax raw q (totientT q) := by
+    simp only [S,σ,validitySyntax_subst,subst_totientT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  have hr : Γ ⊢[PRAAx] Fm.iff (retention q raw ≐ one) (formula (validitySyntax raw q (totientT q))) := by
+    have hb := bounded_reflection (Γ := Γ) S σ
+    rw [← formula_subst,he] at hb
+    simpa only [retention,keep,inst2,validityBit,S,σ,bit_subst,Syn.subst_var] using hb
+  have hc : Γ ⊢[PRAAx] (retention q raw ≐ zero) ⋎ (retention q raw ≐ one) := by
+    simpa only [retention,keep,inst2,validityBit,S,σ,bit_subst,Syn.subst_var] using bit_cases (Γ := Γ) S σ
+  refine .iffI (.impI ?_) (.impI (.impI ?_))
+  · refine .orE hc.wk ?_ (.iffMp hr.wk.wk Prf.hyp0)
+    exact .botE _ (.impE Prf.hyp1 Prf.hyp0)
+  · exact BoundedReflection.one_ne_zero _ ((Prf.iffMpr hr.wk.wk Prf.hyp1).eqSymm.eqTrans Prf.hyp0)
+
+/-- Every live source packet satisfies the same literal character tests used by retention. -/
+theorem retained_validity (q i : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q)) :
+    Γ ⊢[PRAAx] formula (validitySyntax (rawAt q i) q (totientT q)) :=
+  .iffMp (retention_reflects q (rawAt q i)) (FilteredEnumerationCode.entry_valid keep (limit q) q i hi)
 
 /-- The insertion rank of the raw code in the actual ordered list. -/
 def indexOfRaw (q raw : PTm n) : PTm n := rank keep raw q

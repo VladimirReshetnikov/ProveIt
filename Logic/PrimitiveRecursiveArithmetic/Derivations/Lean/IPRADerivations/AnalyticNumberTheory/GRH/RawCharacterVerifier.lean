@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.RawExponentTableProgram
 import IPRADerivations.AnalyticNumberTheory.GRH.CharacterExponentValidity
 import IPRADerivations.Foundations.BoundedSyntax
+import IPRADerivations.AnalyticNumberTheory.SievePairSum
 
 /-!
 # Primitive-recursive recognition of nonprincipal exponent vectors
@@ -15,8 +16,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterVerifier
 
 open_ipra
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bounded_reflection)
+open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
+open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open RawExponentTableProgram (rawDigit read_rawDigit)
+open RawExponentTableProgram (rawDigit read_rawDigit subst_rawDigit)
 open CharacterExponentValidity (Valid digitMul)
 open StandardArithmetic (eval_add eval_mul eval_monus eval_zero eval_rem eval_var eval_shift holds_lt)
 open StandardEuclideanReading (eval_eqb eval_gcd)
@@ -30,9 +33,11 @@ def digits (raw h i : ℕ) : ℕ := (raw/(h+1)^i)%(h+1)
 theorem digits_le (raw h i : ℕ) : digits raw h i ≤ h :=
   Nat.le_of_lt_succ (Nat.mod_lt _ (Nat.succ_pos _))
 
-private def nonzeroT (a : PTm n) : PTm n := monus one (eqb a zero)
+/-- The bit that tests whether a digit represents a nonzero character value. -/
+def nonzeroT (a : PTm n) : PTm n := monus one (eqb a zero)
 
-private def digitMulT (h a b : PTm n) : PTm n :=
+/-- Multiply exponent digits, preserving the zero code at a nonunit. -/
+def digitMulT (h a b : PTm n) : PTm n :=
   nonzeroT a*nonzeroT b*(one+rem (monus a one+monus b one) h)
 
 private theorem read_nonzeroT (a : PTm n) (e : Fin n → ℕ) :
@@ -48,19 +53,23 @@ private theorem read_digitMulT (h a b : PTm n) (e : Fin n → ℕ) (hh : 0 < ter
   rw [hOne]
   by_cases ha : termValue a e = 0 <;> by_cases hb : termValue b e = 0 <;> simp [ha,hb]
 
-private def identitySyntax (raw q h : PTm n) : BFm n :=
+/-- The test at the representative of the identity. -/
+def identitySyntax (raw q h : PTm n) : BFm n :=
   .eq (rawDigit raw h (rem one q)) one
 
-private def supportSyntax (raw q h : PTm n) : BFm (n+1) :=
+/-- The unit-support test at the bound residue variable. -/
+def supportSyntax (raw q h : PTm n) : BFm (n+1) :=
   .eq (nonzeroT (rawDigit (Syn.shift raw) (Syn.shift h) (var 0)))
     (eqb (gcd (var 0) (Syn.shift q)) one)
 
-private def productSyntax (raw q h : PTm n) : BFm (n+2) :=
+/-- The multiplication test at the two bound residue variables. -/
+def productSyntax (raw q h : PTm n) : BFm (n+2) :=
   let up := fun t : PTm n => Syn.shift (Syn.shift t)
   let f := rawDigit (up raw) (up h)
   .eq (f (rem (var 1*var 0) (up q))) (digitMulT (up h) (f (var 1)) (f (var 0)))
 
-private def nonprincipalSyntax (raw h : PTm n) : BFm (n+1) :=
+/-- The nonprincipal witness test at the bound residue variable. -/
+def nonprincipalSyntax (raw h : PTm n) : BFm (n+1) :=
   .lt one (rawDigit (Syn.shift raw) (Syn.shift h) (var 0))
 
 /-- The exact integer tests used to decide whether a vector is retained. -/
@@ -69,6 +78,16 @@ def validitySyntax (raw q h : PTm n) : BFm n :=
     (.and (.all q (supportSyntax raw q h))
       (.and (.all q (.all (Syn.shift q) (productSyntax raw q h)))
         (.ex q (nonprincipalSyntax raw h))))
+
+/-- Substitution in the finite character tests commutes with the residue binders. -/
+theorem validitySyntax_subst {m : ℕ} (raw q h : PTm n) (σ : Fin n → PTm m) :
+    (validitySyntax raw q h).subst σ =
+      validitySyntax (Syn.subst σ raw) (Syn.subst σ q) (Syn.subst σ h) := by
+  have h₁ : Syn.up (Syn.up σ) (1 : Fin (n+1+1)) = var 1 := rfl
+  simp only [validitySyntax,identitySyntax,supportSyntax,productSyntax,nonprincipalSyntax,
+    nonzeroT,digitMulT,BFm.subst,BFm.lt,BFm.le,subst_rawDigit,subst_ap2,subst_eqb,
+    subst_gcd',PTm.subst_mul,PTm.subst_add,PTm.subst_monus,ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero,Syn.subst_var,Syn.up_zero,h₁,subst_up_shift']
 
 /-- The bounded primitive-recursive character recognition program. -/
 def validityBit (raw q h : PTm n) : PTm n := bit (validitySyntax raw q h) var

@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelExponentPacket
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.ConstantRadixPacking (packed weighted_digit_body_at packed_lt packed_digit)
+open LeanProofs.IPRA.Foundations.ConstantRadixPacking (packed subst_packed weighted_digit_body_at packed_lt packed_digit)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
 open Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open DirichletCharacter
@@ -76,6 +76,8 @@ private def liftDigitBody : PTm 2 :=
 
 /-- Sum the place values of the target vector in base φ(Q)+1. -/
 def liftRaw (C q Q : PTm n) : PTm n := packed liftDigitBody Q (liftData C q Q) (succ (totientT Q))
+
+ipra_subst liftRaw [subst_packed,liftData]
 
 theorem subst_liftDigit {m : ℕ} (σ : Fin n → PTm m) (C q Q i : PTm n) :
     Syn.subst σ (liftDigit C q Q i) =
