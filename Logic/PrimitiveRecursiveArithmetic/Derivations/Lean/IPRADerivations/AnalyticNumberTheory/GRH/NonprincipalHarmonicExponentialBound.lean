@@ -138,7 +138,8 @@ private theorem finite_prefix_order (Q L j k : PTm n) (hQ : Γ ⊢[PRAAx] le one
     ipra_simpa_inst [subst_telescopeLaw] using Prf.allE k all
   exact law.impE hL
 
-private theorem prefix_at_mesh (N Q : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+/-- The final fixed-factorial prefix is the original scheduled mesh logarithm. -/
+theorem prefix_at_mesh (N Q : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] harmonicPrefix Q (Q*N) (monus (Q*N) Q) ≐
       embed (GammaMeshRobinLogBridge.harmonicLog N Q) := by
   have hQN : Γ ⊢[PRAAx] le Q (Q*N) :=
