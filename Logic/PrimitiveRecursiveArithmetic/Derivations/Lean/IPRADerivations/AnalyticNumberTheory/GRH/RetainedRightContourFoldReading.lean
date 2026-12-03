@@ -26,14 +26,15 @@ open GaussianRationalMetric (qsub)
 open GaussianRationalReciprocal (reciprocal qone)
 open GaussianRationalLowerBounds (lower reciprocal_identity_of_lower)
 open GaussianRationalSumSegments (segment segment_lookup)
-open RetainedRightContourQuadrature (windowNode sampledWindow)
+open RetainedRightContourQuadrature (windowNode sampledWindow ordinate_windowNode)
+open RetainedRightContourKernelReading (read_centered_right_point)
 open RetainedRightContourPoleQuadrature (poleSum)
 open RetainedRightContourContinuousMargin (split_root_clearance split_root_quadrature)
 open RetainedTaylorRightEdgeSplitMargin (buffer)
 open GeneratedExponentTables (block count)
 open NonprincipalExponentTaylorSplit (roots status leading)
-open QuadraticRightBoxGrid (centeredVertex read_centeredVertex)
-open OneSidedPerronInversion (eulerPoint eulerPoint_re eulerPoint_im)
+open QuadraticRightBoxGrid (centeredVertex)
+open OneSidedPerronInversion (eulerPoint)
 open scoped BigOperators Fm Interval
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -115,16 +116,8 @@ private theorem read_centered_right (J S H U : PTm n) (e : Fin n → ℕ) (j : �
     readGaussian (centeredVertex J S H (two*S) (monus (S*H) U+num j)) e =
       eulerPoint (windowNode (termValue S e) (termValue U e) j) -
         (QuarticTaylorApproximation.anchor (termValue J e) : ℂ) := by
-  rw [read_centeredVertex _ _ _ _ _ e hS]
-  congr 1
-  have hS' : (termValue S e : ℝ) ≠ 0 := by positivity
-  apply Complex.ext
-  · simp only [PrincipalRightBoxGrid.vertex,eulerPoint_re,eval_mul,eval_two,Nat.cast_mul,Nat.cast_ofNat]
-    exact mul_div_cancel_right₀ 2 hS'
-  · simp only [PrincipalRightBoxGrid.vertex,eulerPoint_im,row_cursor,windowNode,
-      Nat.cast_add,Nat.cast_sub hU,Nat.cast_mul]
-    field_simp
-    ring
+  rw [read_centered_right_point _ _ _ _ e hS,row_cursor,
+    ordinate_windowNode _ _ _ _ hS hU]
 
 private theorem read_window_query (J S H U : PTm n) (e : Fin n → ℕ) (j : ℕ)
     (hS : 0 < termValue S e) (hU : termValue U e ≤ termValue S e*termValue H e)

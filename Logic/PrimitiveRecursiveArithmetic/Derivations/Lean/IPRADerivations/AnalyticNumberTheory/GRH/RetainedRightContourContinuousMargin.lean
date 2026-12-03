@@ -68,8 +68,9 @@ open StandardGaussian (readGaussian)
 open StandardGaussianFiniteFolds (read_evaluate bufferPolynomial eval_numeral)
 open StandardGaussianDistance (lower_sound)
 open RetainedTaylorRightEdgeSplitMargin (buffer)
-open QuadraticRightBoxGrid (centeredVertex read_centeredVertex)
-open OneSidedPerronInversion (eulerPoint eulerPoint_re eulerPoint_im)
+open QuadraticRightBoxGrid (centeredVertex)
+open RetainedRightContourKernelReading (ordinate read_centered_right_point)
+open OneSidedPerronInversion (eulerPoint)
 open GeneratedExponentTables (block count)
 open NonprincipalExponentTaylorSplit (status)
 
@@ -115,14 +116,7 @@ theorem split_continuous_margin (q ordinal J k H : PTm n) (e : Fin n → ℕ)
   have lower := lower_sound e hval (Common.one_le_succ (Γ := Δ) (num 7)) bound
   have vertex :
       readGaussian (centeredVertex J d H (two*d) r) e = eulerPoint ((j : ℝ)/S-termValue H e)-a := by
-    rw [read_centeredVertex _ _ _ _ _ e dpos]
-    congr 1
-    have hS' : (S : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hS
-    apply Complex.ext
-    · simp only [PrincipalRightBoxGrid.vertex,eulerPoint_re,
-        eval_mul,eval_two,d,eval_numeral,Nat.cast_mul,Nat.cast_ofNat]
-      exact mul_div_cancel_right₀ 2 hS'
-    · simp only [PrincipalRightBoxGrid.vertex,eulerPoint_im,eval_numeral,d,r]
+    simpa only [ordinate,d,r,a,eval_numeral] using read_centered_right_point J d H r e dpos
   change (termValue (one : PTm n) e : ℝ) / termValue (num 8 : PTm n) e ≤ _ at lower
   simpa only [RetainedTaylorRightStripSplitMargin.value,read_evaluate,vertex,eval_numeral,
     show termValue (one : PTm n) e = 1 from rfl,Nat.cast_one,Nat.cast_ofNat,P,f] using lower

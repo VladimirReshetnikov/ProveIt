@@ -18,7 +18,9 @@ open StandardArithmetic (holds_le eval_add eval_mul eval_two eval_pw eval_zero)
 open ComplexPhaseReading (read_qadd read_qmul read_qone)
 open StandardGaussianCoefficientError (read_qsub)
 open ComplexQuarticTableReading (observedPhase exactPhase imaginaryArgument readPhase_terms observedPhase_error)
-open RetainedRightContourRootSum (rightPoint contourStep kernelDenominator kernel rowWeight kernel_denominator_inverse)
+open RetainedRightContourRootSum (rightPoint contourStep kernelDenominator kernel rowWeight
+  physical_query kernel_denominator_inverse)
+open QuadraticRightBoxGrid (centeredVertex)
 open OneSidedPerronInversion (eulerPoint eulerPoint_re)
 open OneSidedHorizontalError (smoothingKernel)
 open GaussianRationalHorner (ofGaussian)
@@ -84,6 +86,20 @@ private theorem read_object_eq {Γ : List (Fm PTm n)} (u v : PTm n) (e : Fin n �
     (valid : ∀ φ ∈ Γ, naturalTerms.Holds φ e)
     (hd : Γ ⊢[PRAAx] u ≐ v) : readGaussian u e = readGaussian v e :=
   read_eq_of_value_eq e (@naturalTerms_sound n Γ (u ≐ v) hd e valid)
+
+/-- Read the original centered query using its checked translation to the
+physical right-side point. -/
+theorem read_centered_right_point (J S H j : PTm n) (e : Fin n → ℕ)
+    (hS : 0 < termValue S e) :
+    readGaussian (centeredVertex J S H (two*S) j) e =
+      eulerPoint (ordinate (termValue S e) (termValue H e) (termValue j e)) -
+        (QuarticTaylorApproximation.anchor (termValue J e) : ℂ) := by
+  have valid : naturalTerms.Holds (le one S) e := (holds_le _ _ e).2 hS
+  have eq := read_eq_of_value_eq e (StandardArithmetic.eval_eq_single e valid
+    (physical_query J S H j Prf.hyp0))
+  rw [read_qadd,read_natural,QuarticTaylorCoefficientReading.eval_anchor,
+    read_right_point _ _ _ _ hS] at eq
+  exact eq_sub_iff_add_eq.2 eq
 
 private theorem read_object_inverse {Γ : List (Fm PTm n)} (a b : PTm n) (e : Fin n → ℕ)
     (valid : ∀ φ ∈ Γ, naturalTerms.Holds φ e)

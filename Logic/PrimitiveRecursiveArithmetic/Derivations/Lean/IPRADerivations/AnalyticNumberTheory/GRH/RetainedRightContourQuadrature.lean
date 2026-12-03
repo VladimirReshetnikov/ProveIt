@@ -75,7 +75,8 @@ noncomputable def sampledWindow (p y h S H U : PTm n) (e : Fin n → ℕ) (g : �
   ∑ i ∈ Finset.range (2*u), readGaussian (rowWeight p y h S H (num (s*termValue H e-u+i))) e *
     g (windowNode s u i)
 
-private theorem ordinate_windowNode (S H U i : ℕ) (hS : 0 < S) (hU : U ≤ S*H) :
+/-- The full mesh ordinate agrees with the window coordinate at its shifted index. -/
+theorem ordinate_windowNode (S H U i : ℕ) (hS : 0 < S) (hU : U ≤ S*H) :
     ordinate S H (S*H-U+i) = windowNode S U i := by
   have s₀ : (S : ℝ) ≠ 0 := by positivity
   rw [ordinate,windowNode,Nat.cast_add,Nat.cast_sub hU,Nat.cast_mul]
