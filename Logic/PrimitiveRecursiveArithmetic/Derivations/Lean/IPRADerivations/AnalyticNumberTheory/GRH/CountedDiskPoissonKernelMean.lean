@@ -107,7 +107,7 @@ def actualBody : PTm 2 :=
   qmul (power (entry (fstT (var 1)) (var 0)) (sndT (sndT (var 1))))
     (embed (kernel (circle (entry (fstT (var 1)) (var 0))) (fstT (sndT (var 1)))))
 
-private theorem actual_at (S v e i : PTm n) : Γ ⊢[PRAAx]
+theorem actual_at (S v e i : PTm n) : Γ ⊢[PRAAx]
     inst2 actualBody i (gridData S v e) ≐
       qmul (power (entry S i) e) (embed (kernel (circle (entry S i)) v)) := by
   simp only [actualBody, gridData, inst2, subst_qmul, subst_power, subst_embed, subst_kernel, subst_circle,
@@ -120,8 +120,13 @@ private theorem actual_at (S v e i : PTm n) : Γ ⊢[PRAAx]
     ipra_congr (embed (kernel (circle (var 0)) (var 1)) : PTm 2) with [sample, tail.fstE]
   exact qmul_congr (congrAp2 powerF tail.sndE sample) k
 
+def momentMean (S v m e : PTm n) : PTm n :=
+  qmul (inversePoint m) (sum actualBody m (gridData S v e))
+
+ipra_subst momentMean [GaussianRationalFiniteSum.subst_sum]
+
 def actualMean (a T v e : PTm n) : PTm n :=
-  qmul (inversePoint (sampleCount a)) (sum actualBody (sampleCount a) (gridData (samples a T) v e))
+  momentMean (samples a T) v (sampleCount a) e
 
 private theorem truncation_error (a T v e k : PTm n) (hv : Γ ⊢[PRAAx] bounded v (num 12) one) :
     Γ ⊢[PRAAx] distanceBounded (finiteMean a T (query v) e (tailOrder k)) (actualMean a T v e) one (unit k) := by
@@ -194,11 +199,25 @@ def meanPrecision (d k : PTm n) : PTm n := succ (k+d)
 def meanDepth (d k : PTm n) : PTm n :=
   binaryLength (succ (d+tailOrder (meanPrecision d k)))
 
-def commonMean (v e d k : PTm n) : PTm n :=
+def meanOrbitPrecision (d k : PTm n) : PTm n :=
   let r := meanPrecision d k
   let M := tailOrder r
-  let a := meanDepth d k
-  actualMean a (precision a (succ M+M) r) v e
+  precision (meanDepth d k) (succ M+M) r
+
+def meanSamples (d k : PTm n) : PTm n :=
+  samples (meanDepth d k) (meanOrbitPrecision d k)
+
+def meanCount (d k : PTm n) : PTm n := sampleCount (meanDepth d k)
+
+ipra_subst tailOrder [CountedDiskPoissonNormalization.order]
+ipra_subst meanPrecision
+ipra_subst meanDepth
+ipra_subst meanOrbitPrecision [CountedDiskPoissonGeometricError.precision]
+ipra_subst meanSamples
+ipra_subst meanCount
+
+def commonMean (v e d k : PTm n) : PTm n :=
+  momentMean (meanSamples d k) v (meanCount d k) e
 
 /-- One computed circle supports all degrees in the declared range. -/
 theorem common_mean_error (v e d k : PTm n) (hv : Γ ⊢[PRAAx] bounded v (num 12) one)
