@@ -114,7 +114,7 @@ theorem vertical_endpoints (f : PR 2) (p J x S U : PTm n) (hS : Γ ⊢[PRAAx] le
   exact (forward_sum _ _ _).eqTrans (qsub_congr
     ((vertical_at f p J x S U (two*U)).eqTrans e) (vertical_at f p J x S U zero))
 
-private theorem corner_cancel (a b c d : PTm n) :
+theorem corner_cancel (a b c d : PTm n) :
     Γ ⊢[PRAAx] signed (qsub b a) (qsub c d) (qsub c b) (qsub d a) ≐ qzero := by
   let x := qsub b a
   let y := qsub c d
