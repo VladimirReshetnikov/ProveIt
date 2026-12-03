@@ -71,7 +71,7 @@ private theorem four_point (z : PTm n) (hz : Γ ⊢[PRAAx] canonical z) :
     apply equal_of_values <;>
       simp only [re_scale,im_scale,re_one,im_one,eval_re_code,eval_im_code,ZT.toZ_ofNat] <;> ipra_simps <;> ring
 
-private theorem four_error (f : PR 2) (x p : PTm n)
+theorem four_error (f : PR 2) (x p : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hc : Γ ⊢[PRAAx] canonical (ap2 f p x)) :
     Γ ⊢[PRAAx] distanceBounded (ap2 (fourNameF f) p (fourData x))
       (qmul (naturalPoint (num 4)) (ap2 f p x)) (num 9) (unit p) := by

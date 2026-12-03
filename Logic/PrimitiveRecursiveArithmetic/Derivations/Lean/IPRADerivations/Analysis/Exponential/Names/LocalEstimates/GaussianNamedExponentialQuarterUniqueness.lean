@@ -1,6 +1,10 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.GaussianRationalFourthRootBranch
 import IPRADerivations.Analysis.Exponential.Names.LocalEstimates.GaussianNamedExponentialLocalUniqueness
-import IPRADerivations.Analysis.Names.Arithmetic.GaussianNamedHalf
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianNamedHalfCore
+import IPRADerivations.Analysis.Names.Rates.Perturbations.GaussianNamedSmallPerturbationTransport
+import IPRADerivations.Analysis.Gamma.EulerProducts.Approximants.GaussianGammaFiniteApproximantName
+import IPRADerivations.Analysis.Gamma.EulerProducts.Exponents.Folded.GaussianGammaFoldedApproximantBalance
+import IPRADerivations.Analysis.Gamma.FunctionalEquations.ReciprocalGamma.GaussianGammaAdjacentCutoff
 import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianRadiusExponentialName
 
 /-!
@@ -39,9 +43,9 @@ open GaussianRationalPolynomialExponential (scalarSum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "E" => GaussianRadiusExponentialName.nameF
-local notation "H" => GaussianNamedHalf.nameF
-local notation "hd" => GaussianNamedHalf.data
-local notation "halfPoint" => GaussianEulerSquareFactorInverse.half
+local notation "H" => GaussianNamedHalfCore.nameF
+local notation "hd" => GaussianNamedHalfCore.data
+local notation "halfPoint" => GaussianNamedHalfCore.half
 
 def lateRadius (f : PR 2) (x C : PTm n) : Fm PTm n := .all
   (le (Syn.shift C) (var 0) ⟶ bounded (ap2 f (var 0) (Syn.shift x)) (num 3) one)
@@ -96,7 +100,7 @@ private theorem late_quarter (f : PR 2) (x C : PTm n) (h : Γ ⊢[PRAAx] lateRad
   let Δ := le (Syn.shift C) (var 0) :: Γ.map Fm.shift
   have h' : Δ ⊢[PRAAx] lateRadius f (Syn.shift x) (Syn.shift C) := by
     simpa only [Fm.shift,Syn.shift,subst_lateRadius,Δ] using h.shift.wk
-  simpa only [lateSmall,Syn.shift,GaussianNamedHalf.subst_data,LeanProofs.IPRA.PTm.subst_num,Δ] using
+  simpa only [lateSmall,Syn.shift,GaussianNamedHalfCore.subst_data,LeanProofs.IPRA.PTm.subst_num,Δ] using
     quarter_at f (Syn.shift x) (Syn.shift C) (var 0) h' Prf.hyp0
 
 private theorem near_one (f : PR 2) (R x C p : PTm n) (hs : Γ ⊢[PRAAx] lateSmall f x C)
@@ -186,11 +190,11 @@ private theorem fourth_reflection (f : PR 2) (R x C anchor : PTm n)
 private theorem double_zero (f : PR 2) (x a : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x)
     (h : Γ ⊢[PRAAx] crossEquivalent (H f) zeroF (hd f x) a) :
     Γ ⊢[PRAAx] crossEquivalent f zeroF x a := by
-  have hh := GaussianNamedHalf.regular f x hf
+  have hh := GaussianNamedHalfCore.regular f x hf
   have hz := zero_fast (Γ := Γ) a
   have d := cross_to_diagonal _ _ _ _ h
   have a := GaussianNameArithmetic.add_equivalent (H f) zeroF (H f) zeroF (hd f x) a (hd f x) a hh hz hh hz d d
-  exact cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ (GaussianNamedHalf.double f x hf))
+  exact cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ (GaussianNamedHalfCore.double f x hf))
     (cross_trans _ _ _ _ _ _ a (GaussianNameRingLaws.add_zero zeroF _ hz))
 
 /-- At any late observation radius three, the original exponential has
@@ -205,16 +209,16 @@ theorem unit_reflection (f : PR 2) (R x C a : PTm n) (hf : Γ ⊢[PRAAx] input f
   let v := hd h u
   let e := exponentialInputData h u
   let c := exponentialInputData q v
-  have hh := GaussianNamedHalf.regular f x hf.andE₁
-  have hq := GaussianNamedHalf.regular h u hh
+  have hh := GaussianNamedHalfCore.regular f x hf.andE₁
+  have hq := GaussianNamedHalfCore.regular h u hh
   have hi := exponential_input h u hh
   have qi := exponential_input q v hq
   have eh := GaussianRadiusExponentialName.name_regular _ _ _ hi
   have eq := GaussianRadiusExponentialName.name_regular _ _ _ qi
   have a₁ := GaussianGammaFoldedApproximantBalance.exponential_product_equivalent q q h
-    _ _ _ v v u qi qi hi (GaussianNamedHalf.double h u hh)
+    _ _ _ v v u qi qi hi (GaussianNamedHalfCore.double h u hh)
   have a₂ := GaussianGammaFoldedApproximantBalance.exponential_product_equivalent h h f
-    _ _ _ u u x hi hi hf (GaussianNamedHalf.double f x hf.andE₁)
+    _ _ _ u u x hi hi hf (GaussianNamedHalfCore.double f x hf.andE₁)
   have sq := multiply_fast (E q) (E q) c c eq eq
   have rep := GaussianGammaAdjacentCutoff.multiply_cross (squareF (E q)) (E h) (squareF (E q)) (E h)
     (squareData (E q) c) e (squareData (E q) c) e sq eh sq eh a₁ a₁
