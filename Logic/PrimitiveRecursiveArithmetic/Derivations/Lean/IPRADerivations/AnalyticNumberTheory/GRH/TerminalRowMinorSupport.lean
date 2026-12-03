@@ -85,7 +85,8 @@ def minorSupportWeightB (w : PTm 2) : PTm 2 :=
   canonicalWeight w (sndT (var 1)) (var 0) *
     minorSupportBit (fstT (var 1)) (rowBase (sndT (var 1))) (rowLength (sndT (var 1))) (var 0)
 
-private theorem support_weight_at (w : PTm 2) (A y j : PTm n) :
+/-- Read the weight actually contributed by a bounded word to the minor support. -/
+theorem support_weight_at (w : PTm 2) (A y j : PTm n) :
     Γ ⊢[PRAAx] inst2 (minorSupportWeightB w) j (pairT A y) ≐
       canonicalWeight w y j * minorSupportBit A (rowBase y) (rowLength y) j := by
   show Γ ⊢[PRAAx] Syn.subst ![j, pairT A y] (minorSupportWeightB w) ≐ _
