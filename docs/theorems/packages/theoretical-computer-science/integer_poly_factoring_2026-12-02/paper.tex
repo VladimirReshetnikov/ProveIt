@@ -1,0 +1,615 @@
+\documentclass[11pt]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{enumitem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\F}{\mathbb F}
+\newcommand{\softO}{\widetilde O}\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\lc}{\operatorname{lc}}\newcommand{\pp}{\operatorname{pp}}
+\newcommand{\bit}{\operatorname{bit}}\newcommand{\MH}{\mathcal M}
+\newcommand{\centered}[1]{\left\langle #1\right\rangle_Q}
+\title{Exact meet-in-the-middle recombination for integer polynomial factorization\\[3pt]\large A degree-sensitive precision bound, a deterministic bucket algorithm, and the limits of optimality}
+\author{Research note for the ProveIt collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study the bit complexity of dense univariate integer polynomial
+factorization. For a primitive squarefree polynomial of degree $n$ and
+coefficient bit length $b$, let a good prime $p$ give $r$ monic irreducible
+local factors, of minimum degree $d$. We prove a lattice-free deterministic
+recombination bound
+\[
+ \softO\!\left((r+1)2^{\lceil r/2\rceil}\frac{n^2}{d}
+                  (b+n+\log p)\right)
+\]
+from the local factorization, including Hensel lifting. A resultant-norm
+argument gives a gap between exact rational factor unions and other local
+subsets; the precision is inversely proportional to $d$. A single
+explicitly chosen shift of a cyclic grid turns valid unions into matching
+half-subset signatures. Even exponentially many matches can be processed
+without enumerating the pairs: the atom partition is recovered from a
+generating set linear in the half-list size over $\F_2$. The catalogued deterministic
+prime-field factorization theorem makes the procedure uniform in binary
+$p$. We also give a deterministic good-prime search bound and identify the
+optimal bit exponent for fixed degree. The unrestricted optimal complexity
+is not determined; the new bound improves exhaustive recombination in
+specified parameter ranges, not all known lattice-based algorithms.
+\end{abstract}
+
+\section{Problem, premises, and conclusions}
+For a nonzero $f=\sum_{j=0}^n a_jx^j\in\Z[x]$, set
+$b=\max(1,\max_j\bit(|a_j|))$, where $\bit(0)=0$ and $\bit(t)=1+\lfloor\log_2t\rfloor$ for $t>0$.
+The input is dense. We seek the signed content $c$ and the distinct
+primitive irreducible polynomials $g_j$ of positive leading coefficient,
+with multiplicities $e_j\ge1$, such that $f=c\prod_jg_j^{e_j}$. This is
+factorization over $\Q$ with integral normalization. Factoring the integer
+$c$ itself is a separate task (Section~\ref{sec:optimal}). The zero
+polynomial has no finite irreducible factorization. All logarithms in
+complexity estimates are base two; $\softO$ hides powers of logarithms of
+$n+b+\log p+2$ but not a factor exponential in $r$. We use sequential
+bit operations on a fixed finite number of tapes; ordinary fast integer
+and polynomial arithmetic is used in soft bounds.
+
+\paragraph{Catalog inputs.}
+We accept the claims in ProveIt as requested, without independent validation
+of their proofs. The directly relevant input is web family 142.1
+\cite{openai142}: a deterministic prime-field factorization algorithm in
+\[
+ \Phi(n,p)=O\big(((n+1)\lceil\log_2p\rceil)^{10^{12}}\big)
+\]
+bit operations (taking the catalogued bit-operation guarantee in the
+chosen bit model; otherwise allow its model-simulation overhead). The main collection's finite-field package \cite{ext}
+and web Hexagon entry C15 \cite{hex} give extension-field consequences;
+only the prime-field case is required here. Web family 109.1 \cite{openai109}
+claims integer multiplication, division, and square root in
+$O(t(\log(t+2))^{1-2^{-182}})$ bit operations. We may use it for the
+arithmetic subroutines, but classical quasilinear multiplication suffices
+for our soft bounds. The main collection's root-extraction package
+\cite{roots} gives sharper bounds for square and cube roots mod $p$; it
+does not address general rational recombination. The Hexagon catalog C16
+addresses prime factorization of integers rather than of nonconstant
+polynomials. We inspected both theorem directory trees (4,338 package-tree
+entries and 1,946 web-tree entries), the main index, the selected primary
+statements and the two complexity catalogs; this was a targeted review,
+not a line-by-line audit of every paper. See \texttt{SOURCES.md} for locators.
+
+\begin{theorem}[Main parameterized bound]\label{thm:main}
+Let $f\in\Z[x]$ be primitive and squarefree, $n\ge1$, with positive
+leading coefficient $\ell$. Let $p$ be a prime with $p\nmid\ell$ and
+$\overline f$ squarefree in $\F_p[x]$, and write
+\[
+ \overline f=\overline\ell\prod_{i=1}^r h_{i,0},\qquad
+ d=\min_i\deg h_{i,0},
+\]
+where the $h_{i,0}$ are distinct monic irreducibles. Given this local
+factorization, all irreducible rational factors of $f$ can be found deterministically
+in time and space respectively
+\begin{align*}
+ T_{\rm rec}&=\softO\!\left((r+1)2^{\lceil r/2\rceil}nL\right),\\
+ S_{\rm rec}&=\softO\!\left(2^{\lceil r/2\rceil}nL\right),\\
+ L&=O\!\left(\frac{n}{d}(b+n+\log p)\right).
+\end{align*}
+No lattice reduction or random hashing is used. Under catalogued family
+142.1 the supplied-factorization requirement can be removed at additive
+cost $\Phi(n,p)$.
+\end{theorem}
+
+The factor $2^{\lceil r/2\rceil}$ is a bound on half-subset enumeration,
+not a lower bound for polynomial factorization. It replaces the usual
+$2^{r-1}$ worst-case trials of the exhaustive Zassenhaus reconstruction
+\cite{flint}. Since the new precision can be larger, comparing exponentials
+alone is insufficient. Section~\ref{sec:optimal} gives the regimes and
+limitations explicitly.
+
+\section{The exact separation theorem}\label{sec:gap}
+Let $Q=p^a$ be a power to be chosen. Hensel lifting gives distinct monic
+polynomials $h_i$ modulo $Q$, lifting $h_{i,0}$ and satisfying
+$f\equiv\ell\prod_i h_i\pmod Q$. They are reductions of unique monic
+$p$-adic factors $H_i\in\Z_p[x]$. Each primitive irreducible factor $g$ of
+$f$ determines a nonempty block $I_g$ of local indices, and these blocks
+partition $[r]$. Indeed Gauss's lemma and $p\nmid\ell$ give local monic
+factorizations of every $g$; squarefreeness and uniqueness of Hensel
+lifting identify them with the indicated subsets. The algorithm does not
+know this partition. Call a subset \emph{valid} when it is a union of
+blocks, including the empty union.
+
+Let $v_i\in(\Z/Q\Z)^n$ be the coefficient vector, in degrees $0,\ldots,n-1$,
+of the polynomial
+\[
+ V_i=\ell h_i'\prod_{j\ne i}h_j\pmod Q.
+\]
+For $S\subseteq[r]$ let $v_S=\sum_{i\in S}v_i$ and let $V_S$ denote the
+integer polynomial obtained by taking centered residues of its coordinates
+in $(-Q/2,Q/2]$. Reduction modulo a given $h_i$ in $(\Z/Q\Z)[x]$ gives
+\begin{equation}\label{eq:local}
+ V_S\equiv\begin{cases}f'&i\in S,\\0&i\notin S\end{cases}\pmod{h_i,Q}.
+\end{equation}
+The residue of $f'$ is a unit in $(\Z/Q\Z)[x]/(h_i)$: it is a unit
+modulo $p$ by squarefreeness, and the kernel of reduction modulo $p$ is
+nilpotent.
+
+\begin{lemma}[Small true logarithmic derivatives]\label{lem:small}
+Put $G=(n+1)2^{n+b}$ and $B=nG$. Every integral divisor $g$ of $f$ has
+$\|g\|_\infty\le G$. If $S$ is valid, then $v_S$ is the reduction of
+an integral polynomial of degree at most $n-1$ whose coefficient absolute
+values are at most $B$.
+\end{lemma}
+\begin{proof}
+For a complex polynomial $u=a\prod_{j=1}^m(x-\alpha_j)$ use its Mahler
+measure
+\[\MH(u)=|a|\prod_{j=1}^m\max(1,|\alpha_j|).\]
+The product formula gives
+$\|u\|_1\le2^m\MH(u)$. Jensen's formula and the arithmetic--geometric
+mean inequality give $\MH(f)\le\|f\|_2\le\sqrt{n+1}2^b$. Measure is
+multiplicative and is at least one on nonzero integer polynomials. Hence
+$\|g\|_1\le2^{\deg g}\MH(f)\le G$ for each integral divisor. If $S$
+corresponds to the product $g$ of its rational factors, $f=gu$ for
+$u\in\Z[x]$. By the product rule, $v_S$ is the reduction of $g'u$. Its
+$1$-norm satisfies
+\[
+ \|g'u\|_1\le n\|g\|_1\|u\|_1\le n2^n\MH(f)\le B.
+\]
+\end{proof}
+
+\begin{lemma}[Degree-sensitive norm divisibility]\label{lem:norm}
+Let $g$ be a primitive irreducible factor of $f$ and $i\in I_g$.
+If an integer polynomial $U$ satisfies $U\equiv0\pmod{h_i,Q}$ then
+$Q^{\deg h_{i,0}}$ divides the integer $\Res(g,U)$.
+\end{lemma}
+\begin{proof}
+In $\Z_p[x]$, $g=\lc(g)\prod_{j\in I_g}H_j$ with $\lc(g)$ a unit.
+By multiplicativity of the resultant the $p$-adic valuation of
+$\Res(g,U)$ is at least that of $\Res(H_i,U)$. For a monic $H_i$ of
+degree $m$, the latter is the determinant of multiplication by $U$ on
+$\Z_p[x]/(H_i)$, a free module of rank $m$. The remainder of $U$ is
+in $Q$ times that module, because $H_i$ reduces to $h_i$ modulo $Q$.
+All entries of its multiplication matrix are divisible by $Q$; its
+determinant is divisible by $Q^m$. If a resultant is zero the divisibility
+also holds. All other resultant factors are $p$-adic integers. This proves
+the claimed integer divisibility.
+\end{proof}
+
+\begin{theorem}[Exact gap]\label{thm:gap}
+Choose a power $W$ of $p$ with $W>2B$, and choose a power $Q$ of $p$ with
+\begin{equation}\label{eq:precision}
+ Q>2W,\qquad Q>2\ell G,\qquad Q^d>R:=\big((n+1)^2GW\big)^n.
+\end{equation}
+Then $W\mid Q$ and for every $S\subseteq[r]$,
+\[
+ S\text{ valid}\quad\Longleftrightarrow\quad
+ \|V_S\|_\infty\le B\quad\Longleftrightarrow\quad
+ \|V_S\|_\infty<W.
+\]
+\end{theorem}
+\begin{proof}
+Validity implies the first bound by Lemma~\ref{lem:small}, because the
+centered lift is unique in $[-B,B]$ when $Q>2B$. Conversely suppose
+$\|V_S\|_\infty<W$ but $S$ is not valid. Then some irreducible $g$ has
+indices $i,j\in I_g$ with $i\notin S$, $j\in S$. By \eqref{eq:local},
+$V_S$ is not zero (its reduction modulo $h_{j,0}$ is nonzero).
+Lemma~\ref{lem:norm} implies $Q^d\mid\Res(g,V_S)$. By the Sylvester
+determinant and Hadamard's inequality,
+\[
+ |\Res(g,V_S)|\le\|g\|_2^{\deg V_S}\|V_S\|_2^{\deg g}
+ \le\big((n+1)^2GW\big)^n=R<Q^d.
+\]
+(The same formula works for a nonzero constant $V_S$.) Thus the resultant
+is zero and irreducibility implies $g\mid V_S$ over $\Q$. As $g$ is
+primitive, Gauss's lemma gives integral divisibility. Therefore $V_S$
+reduces to zero modulo $h_{j,0}$, contradicting \eqref{eq:local}.
+\end{proof}
+
+\paragraph{Precision.} We will take $k=\lfloor r/2\rfloor$ and
+$W$ the least power of $p$ strictly exceeding $n2^k(2B+1)$.
+Then $\log W=O(b+n+\log p)$, since $r\le n$. Taking the least power
+$Q$ satisfying \eqref{eq:precision} gives
+\begin{equation}\label{eq:L}
+ L=\bit(Q)=O\big((n/d)(b+n+\log p)\big).
+\end{equation}
+Indeed $\log R=n\log((n+1)^2GW)$. The strict inequalities can also
+be enforced by choosing exponents via coarse bit-length upper bounds
+and binary powering instead of incrementing exponents one by one. This
+changes the bound by only an absolute constant factor. The factor $1/d$
+in the precision comes from the determinant divisibility in
+Lemma~\ref{lem:norm}, not from a coefficient-height heuristic.
+
+\section{A single deterministic shift and compressed matches}
+Split the local indices into $A=[k]$ and $C=[r]\setminus A$. Construct
+lists of records
+\[
+ \mathcal A=\{(a_I,I): I\subseteq A\},\quad a_I=\sum_{i\in I}v_i,
+ \qquad
+ \mathcal C=\{(c_J,J): J\subseteq C\},\quad c_J=-\sum_{j\in J}v_j,
+\]
+where every coordinate is in $\Z/Q\Z$. Retain records even if their
+vectors coincide. For a residue $z\in\Z/Q\Z$, let $[z]_Q\in[0,Q-1]$
+be its least nonnegative representative. The difference $a_I-c_J$ is
+precisely $v_{I\cup J}$. We must locate all valid unions without comparing
+all pairs.
+
+\begin{lemma}[One shift suffices]\label{lem:shift}
+There is an integer $\delta\in[0,W-1]$ such that, with the coordinatewise
+bucket key
+\[
+ K_\delta(z)=\left(\left\lfloor\frac{[z_t-\delta]_Q}{W}\right\rfloor\right)_{t=0}^{n-1},
+\]
+we have $K_\delta(a_I)=K_\delta(c_J)$ if and only if $I\cup J$ is valid.
+The shift is computable by sorting $O(n2^k)$ intervals on the integer
+circle of circumference $W$.
+\end{lemma}
+\begin{proof}
+For each coordinate of each $a_I$, forbid shifts $\delta$ at circular
+integer distance at most $B$ from that coordinate modulo $W$.
+The forbidden set for one coordinate contains $2B+1$ integer residues,
+and the union over all such coordinates contains at most
+$n2^k(2B+1)<W$ residues. A shift outside the union exists. Split each
+wrapping interval into at most two ordinary intervals, sort the interval
+endpoints and scan their union to find the first uncovered integer.
+No search through $W$ possible shifts is needed.
+
+For a valid pair, the centered difference in every coordinate is in
+$[-B,B]$ by Theorem~\ref{thm:gap}. The chosen shift puts every left
+coordinate more than $B$ away from the boundaries of the cyclic grid
+of width $W$. Moving it by this centered difference cannot leave its
+cell. Here $W\mid Q$ is essential, including for the wrap at zero.
+Thus all keys coincide. Conversely, if the keys coincide, the shifted
+representatives lie in the same half-open cell, so every centered
+difference has absolute value at most $W-1$ (as $Q>2W$). The exact
+gap proves validity. No false matches and no false negatives occur.
+\end{proof}
+
+\begin{lemma}[Compressed recovery of all blocks]\label{lem:compress}
+Suppose the two lists are grouped by their matching keys. At most
+$|\mathcal A|+|\mathcal C|$ binary rows of length $r$ suffice to recover
+the entire rational factor partition, even if there are $2^r$ matching
+pairs.
+\end{lemma}
+\begin{proof}
+Identify a subset with its indicator in $\F_2^r$. Let $E$ be the span of
+the indicators of valid subsets. It is the subspace of vectors constant
+on each true block, because the block indicators are themselves valid
+and every valid subset is a union of blocks. Two indices belong to the
+same block precisely when all vectors of $E$ agree in those two coordinates.
+
+For each common key let $\mathcal I,\mathcal J$ be the corresponding
+nonempty lists of left and right subsets. Every pair is valid by
+Lemma~\ref{lem:shift}. Choose $I_0\in\mathcal I$, $J_0\in\mathcal J$.
+Use the following rows (embedded on the disjoint halves):
+\[
+ \mathbf1_{I_0\cup J_0},\qquad
+ \mathbf1_I+\mathbf1_{I_0}\ (I\ne I_0),\qquad
+ \mathbf1_J+\mathbf1_{J_0}\ (J\ne J_0).
+\]
+They lie in $E$: a difference row is the sum of two valid pairs sharing
+the opposite half. Conversely their span contains every pair indicator,
+by adding at most three of the displayed rows. There are
+$|\mathcal I|+|\mathcal J|-1$ rows, not $|\mathcal I||\mathcal J|$.
+Over all common keys these rows span $E$, and their number is at most
+the sum of the list sizes. Partition the $r$ indices by equality of their
+columns across these rows. Equivalently begin with one block and refine
+by each binary row. This gives exactly the unknown rational blocks.
+\end{proof}
+
+\paragraph{Recovering integer coefficients.}
+For each recovered block $I_g$, calculate the product $\ell\prod_{i\in I_g}h_i$
+modulo $Q$ and take centered coefficients. Since $\ell/\lc(g)$ is a
+positive integer, this vector is the reduction of $(\ell/\lc(g))g$.
+Its coefficients are bounded by $\ell G<Q/2$, so the centered lift is
+exact. Its primitive part is precisely $g$. Theorem~\ref{thm:gap} and
+Lemma~\ref{lem:compress} prove irreducibility and completeness; an exact
+product check can be added, but a product check alone would not prove
+irreducibility.
+
+\section{Bit complexity and uniform construction}\label{sec:complexity}
+We detail the cost of the arithmetic as well as the list operations.
+For polynomials of degree at most $m$ over $\Z/Q\Z$, Kronecker packing
+with $O(L+\log(m+1))$ bits per coefficient gives multiplication in
+$\softO(mL)$; monic division follows from reversal and Newton series
+inversion with the same soft bound. Modular inverse of an integer unit
+uses fast extended gcd. Over $\F_p$, polynomial extended gcd via half-gcd
+costs $\softO(m\log p)$; these are standard fast arithmetic results
+\cite{gg}. The multiplication input \cite{openai109} is compatible with
+these operations; we do not claim that it removes all logarithmic overhead.
+
+\paragraph{Multifactor lifting.}
+Normalize $f$ modulo the final power using $\ell^{-1}$. A balanced binary
+product tree of the local factors has total degree $n$ on every level.
+At each internal node lift a coprime monic pair $G,H$ and a Bezout relation
+$SG+TH=1$ from modulus $q$ to $q^2$. For completeness, work modulo $q^2$,
+put $E=F-GH$, divide $SE=AH+D$ with $\deg D<\deg H$, and set
+\[
+ G_1=G+TE+AG,\qquad H_1=H+D.
+\]
+Since $E$ is zero modulo $q$, the corrections are zero modulo $q$, and
+$H(TE+AG)+GD=(SG+TH)E\equiv E\pmod{q^2}$. Their degree bounds follow
+from monicity and the fact that $\deg E<\deg F$. The Bezout relation is
+updated by the same correction: let $E_1=SG_1+TH_1-1$, divide
+$SE_1=A_1H_1+D_1$, and replace $S$ by $S-D_1$ and $T$ by
+$T-(TE_1+A_1G_1)$. The same identity verifies the new relation modulo
+$q^2$ and the degree bounds. Initial Bezout relations come from polynomial
+extended gcd mod $p$. Doubling precision and recursing down the product
+tree costs $\softO(nL)$, as the degree sums at each tree level are $n$ and
+overshooting the precision by a factor of at most two is harmless.
+Computing $v_i$ via monic division of $f$ by $h_i$ modulo $Q$, followed by
+multiplication by $h_i'$, costs $\softO(rnL)$ in total. One can also use
+complement products. The bound allows all vectors to be materialized.
+
+\paragraph{Half-list generation and sorting.}
+Repeatedly duplicate a list, adding the next vector to the second copy
+and updating its mask. The total geometric sum of list lengths is at most
+a constant times $2^{\lceil r/2\rceil}$. A record costs $O(nL+r)$ bits.
+A sequential tape scan per duplication suffices; copying or rewinding the
+fixed new vector per record is within the same bound. The shift algorithm
+sorts at most $2n2^k$ interval records of $O(L)$ bits. Computing the keys
+costs $\softO(nL)$ per record. Deterministic merge sorting of either list
+(or of the intervals) uses $O(\log(n+1)+r+1)$ sequential merge passes,
+each linear in the stored record volume. Thus total time is
+$\softO((r+1)2^{\lceil r/2\rceil}nL)$, without charging a random-access
+lookup as one bit operation. Merge the sorted lists by key. For each
+common key, store the two representative masks and scan each group,
+generating the rows of Lemma~\ref{lem:compress}. Refinement can sort
+$(\text{old label},\text{bit},\text{index})$ records and then restore index
+order, costing $\softO(r)$ per row. There are at most as many rows as
+records. Products within recovered blocks use a product tree; the sum of
+block degrees is $n$. Centering and computing primitive parts costs
+$\softO(nL)$ with fast integer gcd. If an output product check is desired,
+integer multiplication of polynomials gives the same soft bound since
+$L\ge b+n$ up to constants (or the original height bound can be used).
+
+The lists, intervals, arithmetic arrays, and merge buffers fit in
+$\softO(2^{\lceil r/2\rceil}nL)$ bits. This proves Theorem~\ref{thm:main}.
+The time spent obtaining the local factors is an additional term, and
+cannot be omitted from an end-to-end bound. With \cite{openai142} it is
+$\Phi(n,p)$; for small numerical $p$, classical deterministic Berlekamp
+factorization is an alternative.
+
+\begin{proposition}[Small good prime without trial per large coefficient]\label{prop:prime}
+For primitive squarefree $f$, there is a deterministic algorithm finding
+a good prime $p=O(n(b+\log(n+1)))$ in
+$\softO(n^2(b+\log(n+1)))$ bit operations.
+\end{proposition}
+\begin{proof}
+The nonzero integer $D_0=\ell\Res(f,f')$ is divisible by every bad prime.
+Hadamard's inequality gives $\log_2|D_0|=O(n(b+\log(n+1)))$. Choose a
+known integer upper bound $D$ on this logarithm, e.g.
+$D=(2n+1)(b+2\lceil\log_2(n+1)\rceil+2)$. Sieve primes up to a cutoff
+$X$, doubling it until their product exceeds $2^D$. Chebyshev's lower
+bound $\sum_{p\le X}\log p\gg X$ implies $X=O(D)$ (enlarge the absolute
+constant for small $D$). A fixed-tape sieve may enumerate multiples of
+all integers up to $\sqrt X$, sort them, and scan the complement; this is
+$\softO(X)$ bit operations. Product and remainder trees compute the
+residues of every coefficient at all these primes in
+$\softO((n+1)(X+b))$ time, because the product bit length is $O(X)$ by
+Chebyshev's upper bound. Sorting records by prime produces each reduced
+polynomial. Test leading coefficients and gcd with the derivative in
+$\softO(n\log p)$ per prime, hence $\softO(nX)$ total. At least one good
+prime exists: otherwise the product of the tested primes would divide
+$D_0$ and exceed its absolute value. There is no need to compute $D_0$.
+\end{proof}
+
+\begin{corollary}[End-to-end squarefree bound]\label{cor:uniform}
+Under the catalogue's prime-field theorem, there is a uniform
+deterministic algorithm with running time
+\[
+ \softO\!\left(n^2(b+\log(n+1))+(r+1)2^{\lceil r/2\rceil}
+                   \frac{n^2}{d}(b+n)\right)+\Phi(n,p),
+\]
+where $p=O(n(b+\log(n+1)))$ is the prime chosen in
+Proposition~\ref{prop:prime}, and $r,d$ are its local parameters.
+\end{corollary}
+\begin{proof}
+Combine the proposition with Theorem~\ref{thm:main}, observing that
+$\log p=O(b+n)$. One can choose the faster of catalogue and classical
+finite-field factoring by running the two local algorithms in parallel
+with bounded simulation overhead (or compare proven bounds). The claimed
+bound uses the catalogue algorithm alone.
+\end{proof}
+
+\paragraph{Repeated factors and content.}
+Remove signed content by integer gcd; use the standard squarefree
+factorization in characteristic zero. More explicitly for primitive $f$ with positive leading coefficient, compute primitive $c_0=\gcd(f,f')$ and $w=f/c_0$.
+For $i=1,2,\ldots$, as long as $w\ne1$, compute $y=\gcd(w,c_0)$,
+output $w/y$ with multiplicity $i$ if nonconstant, then set
+$w\gets y$, $c_0\gets c_0/y$. The gcds have positive leading coefficient
+and are primitive; each exact quotient is integral. The invariant on
+multiplicities follows by checking each irreducible exponent separately.
+Every intermediate divisor has height at most $G$, and there are at most
+$n$ iterations. Apply Corollary~\ref{cor:uniform} to each squarefree part,
+with its own $n_i,b_i,p_i,r_i,d_i$; sum those costs. This is an ordinary
+factorization algorithm on all nonzero inputs, not a squarefree-only
+assumption in the final problem. A coarse height-quasilinear preprocessing
+bound $\softO(n^9(b+n))$ suffices, as follows. To compute a polynomial
+gcd of primitive $A,B$, find the least possible degree of a monic $V$ such
+that $AU+BV=0$ with $\deg U\le\deg B$, $\deg V\le\deg A$. The least
+monic $V$ is the monic associate of $A/\gcd(A,B)$; this follows by dividing
+out the gcd and using coprimeness. Test degrees in increasing order by
+linear systems over $\Q$ with $O(n)$ rows and columns. Fraction-free
+elimination uses $O(n^3)$ arithmetic operations on minors of
+$O(n(b+n+\log n))$ bits per elimination. At most $O(n)$ additional determinant
+computations suffice to recover rational coordinates. The same type of solve performs exact
+nonmonic division; integer gcd normalizes primitive parts. Allowing an
+additional $O(n^2)$ scan of the matrix for each arithmetic operation on
+a fixed-tape machine, the cost per solve is at most
+$\softO(n^7(b+n))$. There are $O(n)$ degree tests per gcd and $O(n)$
+preprocessing gcds, giving the stated $\softO(n^9(b+n))$ bound. Constants and zero polynomials are handled directly.
+Much faster standard squarefree preprocessing is available; this coarse
+bound merely makes the height dependence explicit without invoking it.
+
+\section{What is and is not optimal}\label{sec:optimal}
+\paragraph{Lower bound.} The dense input has padded size $\Theta(nb)$
+for $n\ge1$. The canonical output (signed content and factors) determines
+the input. Among monic degree-$n$ polynomials with each lower coefficient
+in $[0,2^b-1]$ there are $2^{nb}$ distinct inputs and outputs; a binary
+output of length less than $nb-O(1)$ cannot represent all of them. Thus
+worst-case bit time is $\Omega(nb)$, regardless of algorithm. Even on
+primitive squarefree inputs the same order holds for $b\ge3$ by choosing
+Eisenstein polynomials at $2$: all nonleading coefficients even and the
+constant $2\bmod4$. The number is $2^{n(b-1)-1}$. The output size is at
+most $O(n(b+n+\log(n+1)))$ bits by Lemma~\ref{lem:small}, since the sum
+of distinct factor degrees is at most $n$ and there are at most $n$
+multiplicities. An input/output bound alone gives no matching upper bound.
+
+\begin{corollary}[Optimal height exponent at fixed degree]\label{cor:fixed}
+For each fixed $n\ge1$ the standard dense integer polynomial factoring
+problem, with content left as an integer, has worst-case bit time
+$\softO(b)$ and lower bound $\Omega(b)$. Equivalently its optimal power
+exponent in $b$ is one. Under the accepted prime-field input the local
+factoring stage costs only $(\log(b+2))^{O(1)}$ for the chosen good prime.
+\end{corollary}
+\begin{proof}
+All degree-dependent constants in the preceding proofs are fixed;
+squarefree preprocessing and reconstruction cost $\softO(b)$.
+The good prime is $O(b)$, so family 142.1 costs a fixed power of $\log b$.
+Even without the catalogue theorem, classical deterministic Berlekamp
+factorization for fixed degree costs $p(\log p)^{O(1)}$, by constructing
+the fixed-degree Berlekamp algebra and splitting with each element of
+$\F_p$; this too is $\softO(b)$. The output lower bound gives the other
+inequality. No claim of optimal logarithmic factors is made.
+\end{proof}
+
+The same explicit end-to-end construction gives time $(nb)^{1+o(1)}$
+when $b\to\infty$ and $n=o(\log b)$: every preprocessing factor
+polynomial in $n$ is $b^{o(1)}$, every $2^{r_i/2}$ is $b^{o(1)}$, and
+the catalogue cost is a fixed power of $n\log b$, also $b^{o(1)}$.
+For $n=O(\log\log b)$ this even gives $\softO(nb)$.
+
+This fixed-degree exponent is already consistent with classical algorithms;
+it is not claimed as the new research contribution. The new contribution
+is the exact bucket matching, block recovery without pair enumeration,
+and precision bound in Theorem~\ref{thm:main}. In particular, if local
+factor degrees are balanced in the sense $d\ge cn/r$ for a fixed $c>0$,
+our reconstruction time is
+\[
+ \softO\left((r+1)^2 2^{\lceil r/2\rceil}n(b+n+\log p)\right).
+\]
+When $b\ge n$, $\log p=O(b)$ and $r=O(\log\log(n+b+2))$, it is
+$\softO(nb)$ \emph{given local factors}. For $r=o(\log(n+b+2))$ it is
+$(nb)^{1+o(1)}$ under the same balance and height conditions. At
+$r=\alpha\log_2 n+O(1)$, $b\ge n$, $\log p=O(b)$ and $d\ge cn/r$, the soft reconstruction
+bound is $\softO(n^{1+\alpha/2}b)$ rather than the
+$\softO(n^{1+\alpha}b)$ scale of exhaustive reconstruction with fast
+arithmetic (reconstruct both complementary primitive candidates at
+Zassenhaus precision and multiply to test validity; the candidate leading
+coefficients before primitive normalization are $\ell$, so their contents
+are prime to $p$). These comparisons are upper-bound comparisons, not lower
+bounds for either algorithm on every input. The supplied local factorization
+and the good-prime search may dominate end-to-end time.
+
+\paragraph{Comparison with lattice factoring.}
+The polynomial-time breakthrough of Lenstra--Lenstra--Lovasz
+\cite{lll} predates the catalog. Van Hoeij--Novocin \cite{vhn},
+Theorem 7 and its fast-arithmetic comparison table, reports a
+$\softO(n^3r^3+n^2r^3 b)$ scale for gradual lattice reconstruction
+including matrix construction, with local factoring and choice of prime
+accounted for separately; their more classical arithmetic bound has
+quadratic dependence on the height in the lifting stage. We use this as a
+published comparison, not as a claim about the currently best bound in
+all models. At large $r$ the polynomial algorithm is preferable. One can
+combine the algorithms, choosing whichever has the smaller proved bound,
+with appropriate simulation overhead, to preserve a polynomial worst-case
+bound. The new exponential algorithm does not establish an improved
+unrestricted polynomial exponent. Likewise, a modulus with small $r$
+is not guaranteed for every irreducible rational polynomial: e.g.
+$x^4-10x^2+1$ is irreducible with Klein-four splitting group, so good primes
+have local factors of degree at most two. Multiquadratic generalizations
+produce $r\ge n/2$ for every good prime. Deterministic factoring over
+$\F_p$ does not change these splitting types.
+
+\paragraph{Literal factorization in $\Z[x]$.}
+If the output must factor content into integer primes as well, write
+$I(b)$ for the worst-case cost of factoring integers of at most $b$ bits
+in the chosen model. The input $Nx$ has degree one and its content is
+$N$, so the literal task is at least as hard as integer factorization.
+Conversely, standard polynomial factoring plus a call to integer
+factorization on the content suffices. For fixed degree this gives a
+$\softO(b)+I(b)$ upper bound and an integer-factorization reduction in
+$O(b)$ input/output overhead. C16 in \cite{hex} gives the accepted
+$2^{O(b/\sqrt{\log b})}$ deterministic integer-factorization upper bound,
+not a matching lower bound. Even under those premises the literal task
+has no established optimal asymptotic order. Sparse or multivariate
+representations, arithmetic-circuit inputs, randomized and quantum models
+are distinct questions outside the present dense classical model.
+
+\paragraph{Unresolved target.}
+For unrestricted dense inputs no proof here closes the gap between
+$\Omega(nb)$ and the known polynomial-time upper bounds. In particular,
+we cannot assert $\softO(nb)$ for all degrees and heights, nor an
+impossibility of such a bound. A new uniform low-cost recombination
+principle or a matching complexity lower bound would be needed. The
+accepted web result addresses a different (finite-field) problem, and the
+accepted multiplication result is an arithmetic primitive, not a solution
+to the global partition problem. We therefore distinguish the optimal
+fixed-degree exponent, the proved parameterized algorithm, and the
+unresolved unrestricted optimum.
+
+\section{Reproducibility and originality scope}
+The accompanying \texttt{verify.py} implements the exact gap and shifted
+bucket reconstruction over integers, with SymPy 1.14.0 providing local
+factorization and Hensel lifting, squarefree preprocessing, and an
+independent exact comparison oracle. The program uses simple polynomial
+arithmetic and in-memory Python sorting/dictionaries rather than the
+asymptotic tape algorithms; it is not a benchmark of the proved complexity
+and does not implement the catalogue's finite-field theorem. It compares
+all half-list pairs on 160 seeded random squarefree polynomials and five named examples, checking both directions of the gap and bucket
+criteria against the rational-factor partition. It checks nonmonic and
+repeated factors, a large prime and large coefficient heights.
+
+A particularly informative stress case is $f=\prod_{i=1}^{20}(x-i)$,
+$p=101$. Here every subset is valid: there are $2^{20}=1,048,576$ matching
+pairs but the algorithm constructs only $2^{10}+2^{10}=2048$ half-records
+and 2047 refinement rows. The following are recorded exact counts, not
+performance extrapolations.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Example & $n$ & $r$ & $d$ & Half-records & Rows\\
+\midrule
+Nonmonic product &4&3&1&6&5\\
+Klein-four irreducible &4&2&2&4&2\\
+$x^{12}-1$ at $p=5$ &12&8&1&32&15\\
+Twenty linear factors &20&20&1&2048&2047\\
+\bottomrule
+\end{tabular}
+\end{center}
+The general meet-in-the-middle idea is classical (Horowitz--Sahni),
+logarithmic derivatives are classical in van Hoeij recombination, and
+recent real-factor recombination via subset sum is described by Iravanian
+\cite{irav}. Our targeted search did not locate the specific exact
+$p$-adic gap plus one-shift vector bucket and compressed atom recovery
+construction given here; we do not certify first publication or optimality.
+The paper is a proved mathematical proposal within the specified model,
+not a Lean-formalized proof or an independently peer-reviewed result.
+
+\begin{thebibliography}{99}\small
+\bibitem{openai142} ProveIt web catalog, OpenAI family 142.1,
+\emph{Deterministic Polynomial Factorization over Prime Fields}, 4 Oct.
+2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/142-deterministic-polynomial-factorization/142.1-deterministic-polynomial-factorization.md}{Catalog statement}.
+\bibitem{openai109} ProveIt web catalog, OpenAI family 109.1,
+\emph{Integer multiplication below $n\log n$}, 23 Sept. 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/109-integer-multiplication-below/109.1-integer-multiplication-below-n-log-n.md}{Catalog statement}.
+\bibitem{ext} ProveIt, \emph{Finite fields in deterministic polynomial time},
+2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/finite_fields_deterministic_2026-12-02/paper.tex}{Source}.
+\bibitem{roots} ProveIt, \emph{Deterministic square roots and cube roots modulo a prime in quasi-quadratic time}, 2 Dec. 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/deterministic_roots_2026-12-02/paper.tex}{Source}.
+\bibitem{hex} ProveIt, \emph{Hexagon complexity catalog}, entries C15--C16, Qiyue Tang (2611.00135v3) and Joseph Shunia (2610.00711v1).
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/hexagon_complexity_catalog.tex}{Source}.
+\bibitem{lll} A. K. Lenstra, H. W. Lenstra Jr., L. Lov\'asz,
+\emph{Factoring polynomials with rational coefficients}, Math. Ann. 261 (1982), 515--534.
+\bibitem{gg} J. von zur Gathen, J. Gerhard, \emph{Modern Computer Algebra},
+3rd ed., Cambridge University Press, 2013 (fast arithmetic, gcds, lifting,
+and integer polynomial factorization).
+\bibitem{vhn} M. van Hoeij, A. Novocin, \emph{Gradual sub-lattice reduction and a new complexity for factoring polynomials}, 2010,
+\href{https://arxiv.org/abs/1002.0739}{arXiv:1002.0739}, Theorem 7 and comparison table.
+\bibitem{flint} FLINT documentation, \emph{Factoring polynomials over the integers},
+\href{https://flintlib.org/doc/algorithms/polynomials/factoring-integers.html}{algorithm and reconstruction discussion}, accessed 2 Dec. 2026.
+\bibitem{irav} S. Iravanian, \emph{Integer Polynomial Factorization by Recombination of Real Factors: Re-evaluating an Old Technique in Modern Era},
+2024, \href{https://arxiv.org/abs/2410.15880}{arXiv:2410.15880}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,295 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{lmodern,microtype,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black,pdftitle={Sharp arithmetic complexity of log-determinant curvature}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\om}{\Omega}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\ee}{\varepsilon}
+\title{Sharp arithmetic complexity of log-determinant curvature\\[4pt]\large Exact Hessians, spectral moments, and matrix-free queries}
+\author{Research note based on the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $M$ be an $n$-by-$n$ positive definite real matrix and let $A_1,\ldots,A_r$ be arbitrary symmetric directions. The Hessian of the log-determinant barrier has entries $H_{ij}=\tr(M^{-1}A_iM^{-1}A_j)$. Assuming the catalogued exact rectangular matrix multiplication exponent, we determine the optimal arithmetic exponents for $H$, its trace, every fixed higher spectral moment $\tr(H^k)$, and the action $Hv$ when $r=\lceil n^\rho\rceil$. The full Hessian has transitions at $\rho=1,4$; higher moments have transitions at $\rho=1,2$. In particular, a single scalar $\tr(H^k)$, for every fixed $k\ge2$, has the same exponent as the entire Hessian for $r\le n^2$. Beyond this scale, dual Gram contraction gives a strictly smaller exponent. The matching lower bounds hold on any nonempty open input set, even for bounded-arity smooth scalar gates of sufficient fixed differentiability. The proof combines local Taylor extraction, a three-block trace encoding, a constant anchor trick, and a gradient reduction for quartic Gram energy. All deductions are conditional on the specified upstream exponent; no approximation or bit-complexity lower bound is asserted.
+\end{abstract}
+
+\section{Main results and scope}
+Write $\Sym_n$ for the real symmetric matrices, with independent upper-triangular coordinates, and $\Sym_n^{++}$ for its positive definite cone. Given $M\in\Sym_n^{++}$, $A=(A_i)_{i=1}^r\in\Sym_n^r$, and (when needed) $v\in\R^r$, define
+\begin{align}
+ H_{ij}(M,A)&=\tr(QA_iQA_j),&Q&=M^{-1},\
+ T(M,A)&=\tr H,& E_k(M,A)&=\tr(H^k)\quad(k\ge2),\\
+ J(M,A,v)&=Hv.
+\end{align}
+Indeed, differentiating $f(x)=-\log\det(M+\sum_i x_i A_i)$ twice at zero gives $H$. The formula requires neither evaluation of $\log$ nor computation of a matrix square root. The matrices $A_i$ are part of the input, not fixed preprocessed data. They need not be linearly independent; for $r>n(n+1)/2$ dependence is unavoidable. The result is for curvature evaluation, not for solving an SDP with redundant constraints.
+
+For a fixed $\rho\ge0$, put $r=\lceil n^\rho\rceil$. Define the exponent of a problem as the infimum of $e$ such that, for every $\ee>0$, there exist circuits of size $O_{\rho,k,\ee}(n^{e+\ee})$ for all $n$. Arithmetic circuits have scalar gates $+,-,\times,/$ with real constants; each gate counts one operation, and division is used only where defined. Outputs, input registers, and wiring are free. The algorithms are nonuniform circuit families (not a claim about bit complexity, memory, or a uniform Turing machine). In the lower bounds we also permit any scalar $C^D$ gates of arity at most a fixed constant $b\ge2$, with unit cost, defined on open sets containing the evaluated gate arguments. For fixed $k$, $D=2k+1$ suffices for all four tasks; $D=3$ suffices for $H,T$, and $D=4$ for $J$. Gate functions and real constants may vary with $n$ and with the gate. No bound on derivative magnitudes is required.
+
+\begin{theorem}[Exact curvature exponents, conditional on Input R]\label{thm:main}
+Put
+\begin{align}
+ a(\rho)&=2+\rho+\frac{1}{4(1+\rho)},\label{eq:a}\\
+ g(\rho)&=\begin{cases}2+\rho+\rho^2/8,&0\le\rho\le4,\\2\rho,&\rho\ge4,\end{cases}\label{eq:g}\\
+ d(\rho)&=\begin{cases}2+\rho+\rho^2/8,&0\le\rho\le2,\\2+\rho+1/\rho,&\rho\ge2.\end{cases}\label{eq:d}
+\end{align}
+The optimal arithmetic exponents are
+\begin{align}
+ e_T(\rho)&=a(\rho),\\
+ e_H(\rho)&=\max(a(\rho),g(\rho))
+ =\begin{cases}
+ 2+\rho+\dfrac1{4(1+\rho)},&0\le\rho\le1,\\
+ 2+\rho+\rho^2/8,&1\le\rho\le4,\\
+ 2\rho,&\rho\ge4,
+ \end{cases}\label{eq:H}\\
+ e_{E_k}(\rho)&=\max(a(\rho),d(\rho))
+ =\begin{cases}
+ 2+\rho+\dfrac1{4(1+\rho)},&0\le\rho\le1,\\
+ 2+\rho+\rho^2/8,&1\le\rho\le2,\\
+ 2+\rho+1/\rho,&\rho\ge2,
+ \end{cases}\qquad(k\ge2\text{ fixed}),\label{eq:E}\\
+ e_J(\rho)&=\max(9/4,2+\rho).\label{eq:J}
+\end{align}
+In each case there is an arithmetic circuit of size $O_{\rho,k,\ee}(n^{e+\ee})$ for every $\ee>0$ on the entire positive definite domain. Every bounded-arity smooth circuit as specified above that computes the same function exactly on \emph{any} nonempty open subset of the relevant input space uses at least $c_{\rho,k,b}n^e$ gates for all sufficiently large $n$. The constant is independent of the subset and of the gate functions.
+\end{theorem}
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$\rho$ & full $H$ & trace $T$ & $E_k$ ($k\ge2$) & action $Hv$\\
+\midrule
+$0$ & $2.25$ & $2.25$ & $2.25$ & $2.25$\\
+$1/2$ & $2.666667$ & $2.666667$ & $2.666667$ & $2.5$\\
+$1$ & $3.125$ & $3.125$ & $3.125$ & $3$\\
+$2$ & $4.5$ & $4.083333$ & $4.5$ & $4$\\
+$3$ & $6.125$ & $5.0625$ & $5.333333$ & $5$\\
+$4$ & $8$ & $6.05$ & $6.25$ & $6$\\
+$6$ & $12$ & $8.035714$ & $8.166667$ & $8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Hessian upper bound by batching and rectangular Gram multiplication is known in interior-point algorithms, notably Jiang--Kathuria--Lee--Padmanabhan--Song \cite{JKLPS}. The new content is not the two-stage upper bound itself, but the matching lower bounds, scalar spectral-moment theorem, and the local smooth-circuit strengthening. For a more recent example of approximate or amortized SDP algorithms, see Song--Zhang \cite{SZ}. Our lower bounds do not preclude approximate, randomized, or preprocessed improvements in those different tasks.
+
+\section{Imported result and arithmetic reductions}
+\paragraph{Input R (accepted as stipulated).} For $x,y,z\ge0$, let $x'\ge y'\ge z'$ be their decreasing rearrangement. In the notation of the ProveIt web catalog, the exponent for multiplying matrices of sizes $\lceil N^x\rceil\times\lceil N^y\rceil$ and $\lceil N^y\rceil\times\lceil N^z\rceil$ is
+\begin{equation}\label{eq:R}
+ \om(x,y,z)=x'+y'+\frac{\pos{(x'+y')z'-x'y'}^2}{4x'y'z'},
+\end{equation}
+where the last term is zero if $z'=0$. The upper bound uses formal division-free arithmetic circuits with arbitrary positive exponent slack. The lower bound concerns the infimum of all admissible exponents for formal arithmetic circuits. In particular, $\om(1,1,1)=9/4$. The exact statement appears as \texttt{rectangular\_exponent} in the OpenAI comparator \cite{OpenAI}; it is indexed in the ProveIt web catalog \cite{Catalog}, and the local asymptotic-sum package records the same formula \cite{Sum}. This paper assumes the statement, rather than purporting to independently establish or certify it. Only the real-field case of Input R is needed. All of the reductions and identities below are independent of its truth.
+
+We will use the consequence that even circuits whose affine linear operations are free must spend $\Omega(N^{\om(x,y,z)})$ nonscalar products on the corresponding bilinear map. Because the imported exponent is an infimum for total arithmetic operations, a proof of this consequence is included.
+
+\begin{lemma}[Pointwise lower bound from the imported exponent]\label{lem:rank}
+Assume Input R. If $A\ge\lceil N^x\rceil$, $B\ge\lceil N^y\rceil$, $C\ge\lceil N^z\rceil$ for $N\ge2$, the real tensor rank $R$ of $A$-by-$B$ times $B$-by-$C$ multiplication satisfies
+\[
+ R\ge N^{\om(x,y,z)}.
+\]
+In particular, for dimensions $\Theta(n^x),\Theta(n^y),\Theta(n^z)$ (positive integer dimensions for zero weights), $R\ge c n^{\om(x,y,z)}$ for a positive constant depending on the weights and dimension constants.
+\end{lemma}
+\begin{proof}
+A real rank-$R$ decomposition of a bilinear map supplies two linear encoding maps, $R$ coordinatewise products, and a linear decoding map. The three leg dimensions $AB,BC,AC$ are each at most $R$: the matrix multiplication tensor has full rank in each single-leg flattening, as is immediate from the distinct matrix units. Tensoring this decomposition $j$ times gives matrix multiplication of sizes $A^j,B^j,C^j$; each of the three linear maps is a Kronecker power of a fixed matrix. Applying each Kronecker power successively one coordinate at a time costs at most $KjR^j$ scalar operations for a fixed $K$ depending on the base maps and dimensions. More explicitly, every intermediate array has at most $R^j$ entries, and applying one fixed factor costs at most a constant number of operations per entry or fiber of that array. Coordinatewise products cost $R^j$.
+
+For an arbitrary integer scale $L\ge2$ choose $j=\lceil\log_N L\rceil$ and zero-pad the desired rounded dimensions, which are at most $A^j,B^j,C^j$. The resulting circuits have cost $O((1+\log L)L^{\log_N R})$ with base-dependent constants. Thus $\log_N R$ is an admissible exponent, and Input R implies $\log_N R\ge\om(x,y,z)$. For constant-factor dimension changes, choose $N=\lfloor cn\rfloor$ with $c>0$ small enough for each positive weight; zero weights require only dimension one. This proves the last claim.
+\end{proof}
+
+\begin{lemma}[Bilinear extraction with free affine operations]\label{lem:bilin}
+If a polynomial circuit with $q$ nonscalar multiplication gates and unrestricted free affine operations computes a bilinear map in independent input groups $X,Y$, its tensor rank is at most $2q$.
+\end{lemma}
+\begin{proof}
+At every gate retain the homogeneous components of bidegrees $(0,0),(1,0),(0,1),(1,1)$, discarding all higher degrees in either group. At a product gate the $(1,1)$ component is a linear combination of earlier $(1,1)$ components plus at most two new products of a linear form in $X$ with a linear form in $Y$. The constant components are real constants and the $(1,0),(0,1)$ components are linear forms. Inductively every bilinear output belongs to the span of at most $2q$ such rank-one products. The linear decoding of these products is a tensor-rank decomposition. No bound on the number or fan-in of the free affine maps is needed.
+\end{proof}
+
+\begin{lemma}[Local jet simulation]\label{lem:jet}
+Suppose a size-$s$ circuit of scalar gates of arity at most $b$ and class $C^D$ computes a given function on an open neighborhood of a point $p$. Substitute inputs of the form
+\[
+ p_\ell+\sum_{j=1}^h t_j L_{\ell j}(X),
+\]
+where the $L_{\ell j}$ are affine forms in a new set of variables $X$ and $h,D,b$ are fixed. The Taylor coefficients through total degree $D$ in the $t_j$ can be computed by a polynomial circuit using $O_{D,h,b}(s)$ nonscalar multiplications and free affine operations, with real constants. The same conclusion holds for selecting any subset of the output coefficients, taking fixed linear combinations of them, or making additional affine substitutions into the resulting polynomial circuit.
+\end{lemma}
+\begin{proof}
+Use the truncated polynomial algebra in $h$ indeterminates modulo terms of total degree greater than $D$. Its dimension $\binom{D+h}{h}$ is fixed. For each gate, expand its function at the actual tuple of constant values at $p$, through degree $D$. All partial derivatives at this tuple are real constants; they need not be effectively computable. Evaluate the Taylor polynomial in the input increments in the truncated algebra. This costs a bounded number of nonscalar scalar products because the arity and truncation order are fixed. Taylor's theorem and the chain rule ensure that the coefficients are exactly those of the composed function. For each fixed real assignment to $X$, the input path lies in the original open neighborhood for sufficiently small $t$, so its Taylor identity is valid; the resulting coefficient expressions are polynomials in $X$. Affine maps and coefficient readout are free in this auxiliary model. Summing over gates proves the lemma.
+\end{proof}
+
+\begin{lemma}[Reverse mode in the free-affine model]\label{lem:AD}
+If a polynomial scalar $f(X)$ is computed with $q$ nonscalar multiplication gates and free affine maps, all its first partial derivatives can be computed with at most $3q$ nonscalar multiplications in the same model.
+\end{lemma}
+\begin{proof}
+Retain forward values and propagate adjoints in reverse topological order, initializing the output adjoint to one. An affine gate contributes only constant-coefficient affine combinations to predecessor adjoints. A multiplication $uv$ with adjoint $a$ contributes $av$ and $au$ to its two inputs, at most two nonscalar multiplications. Summation of adjoints is free. This is the usual reverse differentiation argument (cf. Baur--Strassen \cite{BS}), with the count explicitly adapted to free affine maps. It also works when the initial input or final output is an affine map with arbitrarily many coefficients.
+\end{proof}
+
+\section{Upper bounds}
+Denote $Q=M^{-1}$. Recursive block inversion via positive definite Schur complements computes $Q$ in $O_\ee(n^{9/4+\ee})$ arithmetic operations, using square multiplication from Input R. To see the recurrence, split a positive definite matrix into two blocks, invert the first diagonal block and its Schur complement recursively, and use a bounded number of products of matrices of dimension at most the larger block size to construct the inverse. All Schur complements are positive definite, so the divisions in the recursion are defined. Padding with a block identity makes power-of-two recursion possible; the two recursive calls and $O(n^{9/4+\ee})$ combine to the same order.
+
+Horizontally concatenate $A_1,\ldots,A_r$, and multiply by $Q$ on the left. This produces all $B_i=QA_i$ by one $n$-by-$n$ times $n$-by-$nr$ product. Input R gives exponent $\om(1,1,1+\rho)=a(\rho)$, which also dominates inversion and the cost of $O(rn^2)$ entrywise arithmetic. Set $V=[\operatorname{vec}B_1,\ldots,\operatorname{vec}B_r]\in\R^{n^2\times r}$, and let $P$ be the permutation that transposes a vectorized matrix. Thus
+\begin{equation}\label{eq:gram}
+ H=V^T P V,\qquad T=\sum_i\tr(B_i^2).
+\end{equation}
+No square root or spectral decomposition is used. For $T$, sum the $rn^2$ paired entries, giving exponent $a(\rho)$. For $H$, one additional multiplication has exponent $\om(\rho,2,\rho)=g(\rho)$. The exponent dominates the output and associated arithmetic. Padding dimensions by constant factors has no effect on these bounds.
+
+For $E_k$, if $r\le n^2$ compute $H$ and then $\tr(H^k)$ with a bounded number (depending on $k$) of square products of size $r$. This adds exponent at most $\om(\rho,\rho,\rho)\le \om(\rho,2,\rho)$; the inequality follows either by padding or by monotonicity of the imported exponent. If $r\ge n^2$, use instead
+\begin{equation}\label{eq:dual}
+ \tr(H^k)=\tr\big((VV^T P)^k\big),
+\end{equation}
+which follows by cyclic rearrangement of the rectangular factors in the trace (or directly by expanding indices). One product to form $VV^T$ has exponent $\om(2,\rho,2)$, which dominates the bounded number of $n^2$-by-$n^2$ products used to evaluate the power. This gives $\max(a,d)$.
+
+For $J$, form $B=\sum_j v_jA_j$, compute $QBQ$ by two square products, then output all $\tr(A_i QBQ)$. The entrywise steps cost $O(rn^2)$ and the square products and inversion cost $O_\ee(n^{9/4+\ee})$. This proves the upper bound in \eqref{eq:J}. All four algorithms work at singular $H$ as well: they never invert $H$.
+
+\section{Lower bound I: the inverse action is present in one trace}
+A key issue is that lower bounds obtained at a specially chosen matrix such as $M=I$ would not alone establish local hardness on every open set; a general rational circuit could also have intermediate poles at such a specialization. The next normalization uses the local jet instead and bypasses both difficulties.
+
+Fix any point $(M_0,A^0)$ in the open domain where the circuit is correct. Take a real invertible constant $S$ with $M_0=SS^T$. For new symmetric variables $D,B_i$, make the affine-in-parameters substitution
+\begin{equation}\label{eq:sub}
+ M(t)=S(I+tD)S^T,\qquad A_i(u)=A_i^0+u S B_i S^T.
+\end{equation}
+At $t=u=0$ this is the chosen point. For every fixed $D,B_i$ and sufficiently small parameters the substitution stays in the domain. Put $C_i=S^{-1}A_i^0 S^{-T}$ and $R_t=(I+tD)^{-1}$. By cyclic invariance of trace,
+\[
+ H_{ij}(M(t),A(u))=\tr\big(R_t(C_i+uB_i)R_t(C_j+uB_j)\big).
+\]
+Consequently the top $u$-coefficient of $H$ and $T$ has degree two and is exactly the corresponding quantity at $(I+tD,B)$, independent of $C_i$. The same holds for $E_k$ with top degree $2k$:
+\begin{align}
+ [u^2]H(M(t),A(u))&=H(I+tD,B),\\
+ [u^2]T(M(t),A(u))&=T(I+tD,B),\\
+ [u^{2k}]E_k(M(t),A(u))&=E_k(I+tD,B).\label{eq:top}
+\end{align}
+These are identities of analytic functions near $t=0$; we use only $t^0$ and $t^1$. By Lemma~\ref{lem:jet}, the relevant coefficients have polynomial circuits with $O(s)$ nonscalar multiplications from a size-$s$ exact smooth circuit. The constant matrices $S,C_i$ are used only in free affine transformations for the lower bound; there is no claim they can be found at small algorithmic cost.
+
+Since $R_t=I-tD+O(t^2)$, direct expansion gives
+\begin{equation}\label{eq:tracejet}
+ [t]T(I+tD,B)=-2\sum_i\tr(DB_i^2).
+\end{equation}
+Choose three disjoint blocks of size $m=\lfloor n/6\rfloor$ (unused dimensions are zero), and take arbitrary independent real $m$-by-$m$ matrices $X,Y_i,Z_i$. In the three-block subspace let
+\begin{equation}\label{eq:blocks}
+ D=\begin{pmatrix}0&X&0\\X^T&0&0\\0&0&0\end{pmatrix},\qquad
+ B_i=\begin{pmatrix}0&0&Z_i\\0&0&Y_i\\Z_i^T&Y_i^T&0\end{pmatrix}.
+\end{equation}
+Then $\tr(DB_i^2)=2\tr(XY_iZ_i^T)$, with the two contributions from the $(1,2)$ and $(2,1)$ blocks. Thus \eqref{eq:tracejet} yields the polynomial
+\begin{equation}\label{eq:cubic}
+ -4\sum_{i=1}^r \tr(XY_iZ_i^T).
+\end{equation}
+Its partial derivatives with respect to the entries of $Z_i$ are the entries of $-4XY_i$. By Lemmas~\ref{lem:AD} and \ref{lem:bilin}, a size-$s$ circuit for $T$ gives a rank-$O(s)$ bilinear algorithm for $X[Y_1\ \cdots\ Y_r]$. All steps after the jet are polynomial operations with free affine changes; after differentiation the outputs are bilinear in the two independent groups $X$ and $(Y_i)$. Lemma~\ref{lem:rank} bounds their rank below by $c n^{\om(1,1,1+\rho)}$. This proves
+\begin{equation}\label{eq:tracebound}
+ s_T\ge c n^{a(\rho)}.
+\end{equation}
+It also proves the same lower bound for $H$, since summing its diagonal coefficients is a free affine operation. The argument works for $r=1$, including arbitrarily small open neighborhoods of an identity slack and strictly positive definite directions. It never requires the original circuit to evaluate at the special block matrices themselves.
+
+\section{Lower bound II: the Gram obstruction for full Hessians}
+At $t=0$ in \eqref{eq:top}, $H(I,B)_{ij}=\tr(B_iB_j)$. Let $d_s=n(n+1)/2$. The symmetric matrix space has an orthonormal basis for $\langle B,C\rangle=\tr(BC)$, consisting of $E_{aa}$ and $(E_{ab}+E_{ba})/\sqrt2$ for $a<b$. The map from its coordinates to the entries of $B_i$ is linear. Thus the $u^2$ jet gives all entries of $W^TW$, where $W\in\R^{d_s\times r}$ is an arbitrary independent-variable matrix, with $O(s_H)$ nonscalar multiplications.
+
+For $r\ge2$, split the first $2h$ columns into two sets of size $h=\lfloor r/2\rfloor$, and choose those columns to be $U^T$ and $V$, where $U\in\R^{h\times d_s}$ and $V\in\R^{d_s\times h}$ are arbitrary; remaining columns are zero. The off-diagonal Gram block is precisely $UV$. Lemmas~\ref{lem:rank} and \ref{lem:bilin} give
+\[
+ s_H\ge c n^{\om(\rho,2,\rho)}.
+\]
+For $\rho=0$ the trace bound already dominates this claimed exponent, so the split is not needed. This completes the lower bound $\max(a,g)$ on the full Hessian. Symmetry does not halve an exponent, since the off-diagonal block of the symmetric output carries independent arbitrary matrix products.
+
+\section{Lower bound III: higher spectral moments are hard}
+We prove two distinct obstructions for each fixed $k\ge2$: a Gram lower bound at every batch size, and the inverse-action lower bound when $\rho\le1$. The latter restriction suffices, because the Gram exponent dominates after the first transition.
+
+\subsection{A scalar quartic Gram energy recovers a matrix product}
+\begin{lemma}[Quartic Gram anchor]\label{lem:quartic}
+Let $L\ge S\ge4$, and let $F(W)=\tr((W^TW)^2)$ on $L$-by-$S$ real matrices. A polynomial circuit for $F$ using $q$ nonscalar multiplications and free affine operations supplies a bilinear algorithm of tensor rank $O(q)$ for multiplying an $h$-by-$\ell$ matrix by an $\ell$-by-$h$ matrix, where $h=\lfloor S/4\rfloor$, $\ell=\lfloor L/2\rfloor$. The same assertion holds after transposing the input.
+\end{lemma}
+\begin{proof}
+The matrix of partial derivatives satisfies $\nabla_W F=4WW^TW$, as follows by differentiating the trace of $W^TW W^TW$ and using cyclic invariance. First differentiate the general polynomial circuit using Lemma~\ref{lem:AD}, \emph{before} specializing $W$. Use two sets of columns $U,V$, each of size $h$, and two sets of rows $R,I$, of sizes $h,\ell$. They fit because $2h\le S$ and $h+\ell\le L$. Set
+\[
+ W_{R,U}=I_h,\qquad W_{R,V}=0,\qquad W_{I,U}=X^T,\qquad W_{I,V}=Y,
+\]
+where $X\in\R^{h\times\ell}$ and $Y\in\R^{\ell\times h}$ are independent, and all remaining entries are zero. The $(U,V)$ block of $W^TW$ is $XY$. As the $R$ rows of $W$ have only the identity block, $(WW^TW)_{R,V}=XY$. Reading these derivative entries and dividing by four gives the desired product. The order of differentiation and specialization is essential: if the zero block were imposed before differentiation, its adjoint would be lost. Bilinear extraction proves the rank claim. Transposing preserves the energy, since $\tr((W^TW)^2)=\tr((WW^T)^2)$.
+\end{proof}
+
+\subsection{Recovering quartic energy from any higher moment}
+Let $s$ be the size of a circuit for $E_k$. The $t^0u^{2k}$ jet of \eqref{eq:top} and symmetric orthonormal coordinates give a polynomial circuit for $\tr((W^TW)^k)$ for arbitrary $W\in\R^{d_s\times r}$ with $O_k(s)$ nonscalar products. Transpose if necessary to obtain an $L$-by-$S$ matrix, where $L=\max(d_s,r)$ and $S=\min(d_s,r)$. For fixed $\rho>0$ both grow; $\rho=0$ will follow from the inverse-action obstruction.
+
+Let $L'=\lfloor L/2\rfloor$, $S'=\lfloor S/2\rfloor$. For arbitrary $V\in\R^{L'\times S'}$, embed it into the first $L'$ rows and $S'$ columns of $W$. In another $S'$ rows put $\lambda I_{S'}$ in the same columns; all other entries are zero. The dimensions fit since $L'+S'\le L$. Hence
+\begin{equation}\label{eq:shift}
+ \tr((W^TW)^k)=\tr((V^TV+\lambda^2 I_{S'})^k).
+\end{equation}
+As a polynomial of degree at most $k$ in $z=\lambda^2$, its coefficient of $z^{k-2}$ is $\binom{k}{2}\tr((V^TV)^2)$. Evaluate \eqref{eq:shift} at $\lambda=0,1,\ldots,k$; these give $k+1$ distinct real $z$ values. Fixed Lagrange interpolation extracts the coefficient by a linear combination. Thus there is a polynomial circuit for quartic Gram energy of a constant-factor reduced rectangle with $O_k(s)$ nonscalar multiplications. Lemma~\ref{lem:quartic} and Lemma~\ref{lem:rank} give
+\begin{equation}\label{eq:momentgram}
+ s\ge c_{\rho,k,b} n^{\om(\min(2,\rho),\max(2,\rho),\min(2,\rho))}=c_{\rho,k,b}n^{d(\rho)}.
+\end{equation}
+The use of a constant number of polynomial evaluations occurs only after jet extraction, so no original smooth gate needs to be evaluated outside its domain.
+
+\subsection{Recovering the inverse-action obstruction from one moment}
+Assume $0\le\rho\le1$. The active three blocks in \eqref{eq:blocks} occupy at most $n/2$ dimensions. On the remaining block of dimension $n-3m$, there exist $r$ orthonormal symmetric matrices $C_1',\ldots,C_r'$ for all sufficiently large $n$, since its symmetric dimension is $\Theta(n^2)$ while $r\le n+1$. Extend them by zero to the active blocks. The $B_i$ from \eqref{eq:blocks} are supported entirely on the active part, and $D$ vanishes on the anchor part. Therefore, for $\lambda\in\R$,
+\begin{equation}\label{eq:anchor}
+ H(I+tD,(B_i+\lambda C_i')_i)=H(I+tD,B)+\lambda^2 I_r.
+\end{equation}
+The cross terms in the trace are zero because of disjoint support, while the anchor inner products are $\delta_{ij}$. Using the extracted coefficient $[t u^{2k}]$ from \eqref{eq:top} and substituting $B_i+\lambda C_i'$ gives $[t]\tr((H(I+tD,B)+\lambda^2 I_r)^k)$. The coefficient of $z^{k-1}$ in this expression, with $z=\lambda^2$, is $k[t]T(I+tD,B)$. Again a fixed interpolation at $\lambda=0,1,\ldots,k$ extracts it. This has cost $O_k(s)$ nonscalar products, and recovers the cubic \eqref{eq:cubic}. The same reverse differentiation and rank argument yields $s\ge c n^{a(\rho)}$ for $0\le\rho\le1$. Together with \eqref{eq:momentgram} and the comparison in Section~\ref{sec:phase}, this proves the lower bound for $E_k$ in all regimes, including $r=1$.
+
+\section{Lower bound IV: matrix-free Hessian action}
+A size-$s$ circuit for $J$ computes $J_1$ on some open neighborhood of a point $(M_0,A^0,v^0)$. In addition to \eqref{eq:sub}, take $v=v^0+w e_1$, with $e_1$ the first coordinate vector. Then $[w]J_1=H_{11}$, and $[tu^2w]J_1$ equals $[t]T(I+tD,B_1)$ for just one variable direction. Set the other $B_i$ to zero. A total-degree-four jet followed by the three-block reduction shows $s\ge c n^{9/4}$. This is valid at every base $v^0$, not only at $v=e_1$.
+
+There is a separate input-size obstruction $s\ge c rn^2$ in the actual bounded-arity gate model (not the free-affine auxiliary model). Each independent coordinate of every $A_i$ is essential to the vector output as an analytic function: for example, at $M=I$, $v=e_i$, and $A_i$ a nonzero scalar times the symmetric basis vector for that coordinate, the $i$th output is the squared norm of $A_i$ and has nonzero derivative in that coordinate. Thus the derivative is a nonzero rational function, and cannot vanish on a nonempty open set. If a coordinate is not used in any path to an output, the entire output is independent of it, a contradiction. No output is directly an input or constant on an open set, because the rational expression is of degree two in $A$ and degree one in $v$ and depends nontrivially on them. Every essential input therefore has an edge to a gate, and a size-$s$ circuit of arity at most $b$ has at most $bs$ input edges in total. There are $r n(n+1)/2$ independent direction coordinates. This yields $s\ge r n(n+1)/(2b)$. The two lower bounds match \eqref{eq:J}.
+
+\section{Closed forms and consequences}\label{sec:phase}
+For completeness, evaluate Input R at each shape. In $\om(1,1,1+\rho)$, the sorted triple is $(1+\rho,1,1)$ and the numerator before squaring is one. This gives \eqref{eq:a}. For $0<\rho\le2$, the sorted triple for $\om(\rho,2,\rho)$ is $(2,\rho,\rho)$ and the correction is $\rho^2/8$. For $2\le\rho$, the triple is $(\rho,\rho,2)$ and the correction is $\pos{4-\rho}^2/8$, which gives $2+\rho+\rho^2/8$ up to four and $2\rho$ thereafter. The value at zero follows from the coordinate-plane convention. For $\rho\ge2$, $\om(2,\rho,2)$ uses $(\rho,2,2)$ and the correction is $1/\rho$. These establish \eqref{eq:g}--\eqref{eq:d}.
+
+For $0\le\rho\le2$, the sign of $g-a=d-a$ is the sign of
+\[
+ \rho^2(1+\rho)-2=(\rho-1)(\rho^2+2\rho+2).
+\]
+For $2\le\rho\le4$, $g-a>0$ by the same factorization. For $\rho\ge4$, $2\rho-a=\rho-2-1/(4(1+\rho))>0$. For $\rho\ge2$, $d-a=1/\rho-1/(4(1+\rho))>0$. Hence the maxima simplify exactly as stated. This completes the proof of Theorem~\ref{thm:main}.
+
+\begin{corollary}[A scalar is as hard as the full Hessian]\label{cor:scalar}
+For every fixed $k\ge2$ and $0\le\rho\le2$, the scalar $E_k$ and the entire $r$-by-$r$ Hessian have the same optimal exponent. For $\rho>2$, the difference between the two exponents is
+\[
+ e_H-e_{E_k}=\begin{cases}\rho^2/8-1/\rho,&2<\rho\le4,\\
+ \rho-2-1/\rho,&\rho\ge4,
+ \end{cases}
+\]
+which is strictly positive. A fixed higher spectral moment does not need to materialize an overcomplete Hessian.
+\end{corollary}
+
+\begin{corollary}[Matrix-free separation]
+For every fixed $\rho>0$, the Hessian action exponent is strictly smaller than the trace exponent, the higher-moment exponent, and the full Hessian exponent. Indeed $a(\rho)>2+\rho$ for finite $\rho$, and $a(\rho)>9/4$ for $\rho>0$. For $r=n$, the exponents are $3$ for one action and $25/8$ for all the other tasks; at $r=n^2$, they are respectively $4$, $49/12$ for the trace, and $9/2$ for the full Hessian and higher moments.
+\end{corollary}
+
+\begin{corollary}[Hardness arbitrarily near well-conditioned data]
+Fix any $\delta>0$. All lower bounds remain valid when the inputs are restricted by $\|M-I\|_{\mathrm{op}}<\delta$ with $M\succ0$, and every $A_i$ is restricted to any prescribed nonempty open ball in $\Sym_n$ (including balls of positive definite matrices). For $r\le d_s$, they also remain valid on the nonempty open subset with linearly independent directions, or with $H$ in any prescribed nonempty open feasible conditioning range. For $J$ one can likewise restrict $v$ to any nonempty open ball. The constants in the bounds are independent of the radii, even if they vary with $n$.
+\end{corollary}
+\begin{proof}
+All proofs were at an arbitrary interior point, with perturbations used only infinitesimally. The finite jet degree and multiplication counts do not depend on the size of the neighborhood. For $r\le d_s$, linearly independent directions form a nonempty open set, and $H$ is positive definite there; any additional nonempty open conditioning restriction is covered by the same argument. Strict positivity of the directions or of the slack introduces no equality constraint that could invalidate the local perturbation.
+\end{proof}
+
+\begin{remark}[Variable slack versus fixed identity]
+The inverse-action exponent concerns variation of $M$. At the exactly fixed $M=I$ the trace costs $\Theta(rn^2)$, since it is a sum of squares of independent symmetric entries; the Gram obstruction for $H$ and the quartic anchor obstruction for $E_k$ still apply. Their upper exponents there are $g$ and $d$, respectively, by the ordinary Gram and dual Gram algorithms (at $r=1$, both exponents are two by input dependence). Thus the first transition is not just a consequence of evaluating a Gram matrix; it detects the additional cost of varying the barrier metric. This also illustrates why a local open-set result is distinct from a lower bound for one fixed slack.
+\end{remark}
+
+\section{Significance, limitations, and further questions}
+\paragraph{Interpretation.} The result isolates an exact algebraic obstruction to replacing Hessian construction by scalar curvature diagnostics: higher spectral moments can retain all of the matrix-multiplication complexity for batches up to the dimension of the underlying symmetric feature space. The trace alone already retains the inverse-action cost of a highly rectangular product, regardless of the batch size. In contrast, a single matrix-free action combines directions first, and its optimal exponent is input-linear once $r\ge n^{1/4}$. These distinctions apply to exact evaluation of the dense log-det metric, including instances with slack arbitrarily close to the identity. They do not prove a lower bound for an entire optimization algorithm, which may not compute any of these functions exactly.
+
+\paragraph{Relation to previous work.} The ProveIt catalog already includes exact matrix multiplication, scalar matrix statistics, attention losses, and matrix power/Gram-related reductions. Its local \emph{One scalar retains matrix-multiplication cost} package \cite{Scalar} and \emph{Exact asymptotic sum formula} \cite{Sum} are especially close in method. The upper Hessian batching is classical \cite{JKLPS}; the reverse differentiation and bilinearization techniques are also classical. In particular, the scalar-statistics package already establishes the sharp complexity of the quartic Gram energy of a rectangular factor on every open ball. Our Lemma~\ref{lem:quartic} supplies a short alternative gradient-and-anchor proof of that known catalogued obstruction, not a claim of priority for the quartic Gram exponent. The distinctive deductions here are the variable-slack trace-jet embedding with independent direction blocks, the anchor interpolation for all fixed spectral moments, the competing inverse-action/Gram phase laws, and matching local smooth lower bounds for the four variable-slack tasks. The targeted source and literature comparison is not an exhaustive priority search, and the paper makes no claim of established worldwide novelty or of an independently certified breakthrough in matrix multiplication itself.
+
+\paragraph{Limitations.} Input R is assumed correct exactly as requested. The manuscript is a human-readable proof of its consequences; it has not been formally checked in Lean or independently peer-reviewed. The smooth-circuit bound is for fixed bounded arity and sufficient finite differentiability. It does not apply without further work to arbitrary branching, discontinuous operations, approximation (even very high precision), variable-arity unit-cost gates, streaming or amortized queries, preprocessed fixed directions, or bit-cost models. No uniform dependence on $k$ is asserted when $k$ grows with $n$. The verification code checks finite identities, jet signs, interpolation, and shape formulas; it does not test Input R or benchmark its fast algorithms.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Determine sharp exponents for the action $HW$ on $n^\sigma$ query vectors, including whether a rectangular Gram obstruction appears already for intermediate batch sizes.
+\item Determine which fixed analytic spectral functions $\tr f(H)$ admit the same lower bound as the higher moments, by replacing polynomial interpolation with finite jets in a scalar anchor. The cases $f(x)=\log(1+x)$ and $f(x)=(1+x)^{-1}$ are natural; a matching exact arithmetic upper bound need not be possible for transcendental $f$.
+\item Extend the local obstruction to fixed finite-precision models, with explicit bounds on derivative conditioning. The present proof permits arbitrary real constants and does not quantify numerical robustness.
+\item Study reusable preprocessing of the directions, and distinguish single-query lower bounds from amortized costs when the slack moves on a low-rank path. This is the most direct connection to fast interior-point algorithms.
+\item Determine sharp laws for rank-restricted directions and sparse slack matrices. The ambient symmetric feature dimension need not reflect the intrinsic input dimension in such regimes.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{OpenAI} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026, and comparator statement \texttt{rectangular\_exponent}, pinned commit \texttt{3344da59991e} (full SHA in the links). \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{Exact comparator statement}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{manuscript directory}. Accepted input only.
+\bibitem{Catalog} ProveIt, \emph{Theorems} and \emph{Web theorem catalog}, 1--2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Main catalog}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{family 379 formalization index}.
+\bibitem{Sum} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{Package}. Records Input R and its equivalent rectangular formulas.
+\bibitem{Scalar} ProveIt, \emph{One scalar retains matrix-multiplication cost}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01}{Package}. Related catalog entry.
+\bibitem{JKLPS} H. Jiang, T. Kathuria, Y. T. Lee, S. Padmanabhan, Z. Song, \emph{A Faster Interior Point Method for Semidefinite Programming}, FOCS 2020. \href{https://arxiv.org/abs/2009.10217}{arXiv:2009.10217}. The rectangular Hessian batching is part of the algorithmic approach.
+\bibitem{SZ} Z. Song, R. Zhang, \emph{A Matrix Lee-Sidford Barrier and Faster Semidefinite Programming}, 23 November 2026. \href{https://arxiv.org/abs/2611.30757}{arXiv:2611.30757}. Context for approximate optimization.
+\bibitem{BS} W. Baur, V. Strassen, \emph{The complexity of partial derivatives}, Theoretical Computer Science 22 (1983), 317--330. Reverse-mode differentiation principle.
+\end{thebibliography}
+\end{document}

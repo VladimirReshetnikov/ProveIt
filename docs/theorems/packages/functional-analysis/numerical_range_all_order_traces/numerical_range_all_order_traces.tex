@@ -1,0 +1,418 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24, 62, 112}
+\definecolor{accent}{RGB}{148, 42, 42}
+\definecolor{boxbg}{RGB}{240, 244, 250}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={All-Order Numerical-Range Trace Measures, Global Carleman-Fredholm Determinants, and Sharp Nonnormal Constants},
+  pdfauthor={AI-Assisted Mathematical Research}
+}
+
+\setlength{\parskip}{5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} All-Order Numerical-Range Trace Measures and Sharp Constants}
+\fancyhead[R]{\small\color{gray} \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\Hilb}{\mathcal{H}}
+\newcommand{\Kilb}{\mathcal{K}}
+\newcommand{\Sch}{\mathcal{S}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cb}{\mathrm{cb}}
+\newcommand{\Cconst}{\mathsf{C}}
+\newcommand{\Ccb}{\mathsf{C}_{\mathrm{cb}}}
+\newcommand{\Rem}{\mathcal{R}}
+\newcommand{\Chain}{\mathcal{M}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\title{\vspace{-12pt}\textbf{\color{primary}All-Order Numerical-Range Trace Measures, Global Carleman--Fredholm Determinants, and Sharp Nonnormal Constants}}
+\author{Mathematical Research Note\\[2pt]\small Building on \texttt{numerical\_range\_trace\_measures\_2026-12-01}}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Recent work on Hilbert--Schmidt perturbations of bounded nonnormal operators established boundary trace measures on $\partial K$ ($K = \overline{\conv}(W(A) \cup W(A+E))$) and finite-dimensional global relative determinant bounds exclusively at \emph{even} orders $k \ge 2$, together with the second-order sharp constant interval $1/\sqrt{2} \le c_{2,\mathrm{best}} \le 1$. We close the odd-order gap and sharpen the quantitative theory in four directions:
+\begin{enumerate}
+  \item Using Crouzeix--Palencia complete spectral-set bounds and Paulsen's similarity theorem to lift cyclic resolvent chains to normal boundary dilations, we prove all-order mixed trace derivative bounds and boundary trace measures $\mu_k$ supported on $\partial K$ for \emph{every} integer $k \ge 2$ (both odd and even) on arbitrary complex Hilbert spaces, with $\|\mu_k\|_{\TV} \le \frac{\Ccb^k}{k!}\|E\|_{\HS}^k$ unconditionally ($\Ccb \le 1+\sqrt{2}$).
+  \item We extend the global regularized determinant bound to \emph{all} integers $k \ge 2$ (and $k=1$ for trace-class perturbations) and to \emph{infinite-dimensional} Carleman--Fredholm determinants $\Delta_k(w) = \det_k(I - E(wI-A)^{-1})$ on $\C \setminus K$, with no smallness condition on $\|E(wI-A)^{-1}\|$, and derive exact consecutive-order coupling identities between $\mu_k$ and $\mu_{k+1}$.
+  \item For trace-class perturbations $E \in \Sch_1(\Hilb)$, we recover a \emph{single} order-independent constant $\Cconst$ at every odd order $k \ge 1$ via $\|\mu_k\|_{\TV} \le \frac{\Cconst}{k!}\|E\|_{\HS}^{k-1}\|E\|_1$, and prove a sharp Schatten-class threshold obstruction showing that $p \le k$ is necessary (and $k=2$ is minimal for $\Sch_2$).
+  \item We strictly break the $1/\sqrt{2}$ lower bound on the second-order sharp constant $c_{2,\mathrm{best}}$ via an explicit $2\times 2$ nilpotent perturbation and degree-one M\"obius map, proving $c_{2,\mathrm{best}} \ge \frac{40133}{56320} \approx 0.7125888$ (and $\ge 0.71259556$ at the optimal M\"obius parameter), and establish the exact nonnormal third-order lower bound $c_{3,\mathrm{best}} \ge \frac{\sqrt{6}}{12} \approx 0.204124 > \frac{1}{6}$.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $\Hilb$ be a nonzero complex Hilbert space, let $\B(\Hilb)$ be the algebra of bounded linear operators on $\Hilb$, and let $\Sch_p(\Hilb)$ ($1 \le p < \infty$) denote the Schatten--von Neumann $p$-class equipped with $\|X\|_p = (\Tr|X|^p)^{1/p}$, writing $\|X\|_{\HS} = \|X\|_2$ and $\|X\| = \|X\|_\infty$. For $A \in \B(\Hilb)$, its numerical range is $W(A) = \{\langle Ax, x\rangle : x \in \Hilb,\ \|x\| = 1\}$, whose closure $\overline{W(A)}$ is compact and convex by the Toeplitz--Hausdorff theorem.
+
+For $A, E \in \B(\Hilb)$, set $B = A + E$ and $K = \overline{\conv}(W(A) \cup W(B))$. If $f$ is holomorphic on an open neighborhood of $K$, the $k$-th Taylor remainder of the Riesz--Dunford functional calculus is
+\begin{equation}\label{eq:remainder}
+  \Rem_k(f; A, E) \coloneqq f(A+E) - f(A) - \sum_{j=1}^{k-1} \frac{1}{j!} D^j f(A)[E,\dots,E],
+\end{equation}
+where $D^j f(A)[E_1,\dots,E_j]$ is the $j$-th Fr\'echet derivative of $X \mapsto f(X)$ at $A$.
+
+In the recent manuscript \texttt{numerical\_range\_trace\_measures\_2026-12-01}~\cite{NRTM26}, it was shown that if $\Cconst$ denotes the universal Crouzeix spectral-set constant ($\Cconst \le 1+\sqrt{2}$ unconditionally by Crouzeix--Palencia~\cite{CP17}, and $\Cconst = 2$ under Crouzeix's conjecture~\cite{Cro07}), then:
+\begin{itemize}
+  \item $\|D^k f(A)[E_1,\dots,E_k]\|_{p_k} \le \Cconst \max_{W(A)}|f^{(k)}| \prod_{j=1}^k \|E_j\|_{\HS}$ for all $k \ge 1$, where $p_k = 2$ for odd $k$ and $p_k = \infty$ for even $k$;
+  \item for every \emph{even} integer $k \ge 2$ and $E \in \Sch_2(\Hilb)$, $\Rem_k(f; A, E)$ is trace class and admits a complex Borel measure $\mu_k$ supported on $\partial K$ with $\|\mu_k\|_{\TV} \le \frac{\Cconst}{k!}\|E\|_{\HS}^k$ and $\Tr \Rem_k(f; A, E) = \int_{\partial K} f^{(k)}(z)\,d\mu_k(z)$;
+  \item for finite matrices $A, B \in M_n(\C)$ and \emph{even} $k \ge 2$, the regularized relative determinant $\Delta_k(w) = \det(I - E(wI-A)^{-1})\exp\bigl(\sum_{j=1}^{k-1} \frac{1}{j}\Tr((E(wI-A)^{-1})^j)\bigr)$ has a holomorphic logarithm $L_k$ on $\C \setminus K$ satisfying $|L_k(w)| \le \frac{\Cconst}{k}(\|E\|_{\HS}/\dist(w,K))^k$;
+  \item for $k = 2$, the best constant $c_{2,\mathrm{best}}$ in $|\Tr \Rem_2(f; A, E)| \le c_2 \|E\|_{\HS}^2 \max_K |f''|$ satisfies $1/\sqrt{2} \le c_{2,\mathrm{best}} \le 1$ (under $\Cconst = 2$).
+\end{itemize}
+
+The restriction to \emph{even} orders $k \ge 2$ in~\cite{NRTM26} stems from a structural parity barrier: pairing $k$ Hilbert--Schmidt directions into two Hilbert-space vectors of equal length requires $k$ to be even, leaving all odd orders $k \ge 3$ untouched. Moreover, the global determinant bound was restricted to finite dimensions, and the lower bound $c_{2,\mathrm{best}} \ge 1/\sqrt{2}$ left open whether $1/\sqrt{2}$ could be sharp.
+
+\takeaway{Core Contribution}{We bypass the even-order parity barrier via Paulsen similarity and normal boundary dilations, establishing boundary trace measures and infinite-dimensional global Carleman--Fredholm determinant bounds at \emph{every} order $k \ge 2$ (odd and even), a single-constant $\Sch_1$ formula at all odd $k \ge 1$, and explicit nonnormal witnesses that strictly break $1/\sqrt{2}$ at $k=2$ and $1/6$ at $k=3$.}
+
+Let $\Ccb$ denote the universal \emph{complete} spectral-set constant of the numerical range, i.e., the smallest constant such that $\|F(A)\| \le \Ccb \sup_{z \in W(A)} \|F(z)\|$ for every $A \in \B(\Hilb)$ and every matrix-valued rational function $F \in M_m(A(\overline{W(A)}))$. By Crouzeix--Palencia~\cite{CP17} (see also~\cite{RS18,CGL18}), $\Ccb \le 1+\sqrt{2}$ holds unconditionally.
+
+\begin{theorem}[All-order cyclic and mixed trace derivatives]\label{thm:cyclic}
+Let $k \ge 2$ be any integer (odd or even), let $A_1,\dots,A_k \in \B(\Hilb)$ satisfy $\bigcup_{j=1}^k W(A_j) \subseteq K$ for a compact convex set $K \subset \C$, let $E_1,\dots,E_k \in \Sch_2(\Hilb)$, and let $f$ be holomorphic on an open neighborhood of $K$. Let $\Gamma$ be a positively oriented rectifiable contour surrounding $K$ inside the domain of holomorphy of $f$, and write $R_X(z) = (zI - X)^{-1}$. Then the cyclic chain operator
+\begin{equation}\label{eq:cyclic-chain}
+  \Chain_k^{\mathrm{cyc}}(f; A_1,\dots,A_k)[E_1,\dots,E_k] \coloneqq \frac{1}{2\pi i} \oint_\Gamma f(z) R_{A_1}(z) E_1 R_{A_2}(z) \cdots E_k R_{A_1}(z)\,dz
+\end{equation}
+belongs to $\Sch_1(\Hilb)$ and satisfies
+\begin{equation}\label{eq:cyclic-bound}
+  \bigl|\Tr \Chain_k^{\mathrm{cyc}}(f; A_1,\dots,A_k)[E_1,\dots,E_k]\bigr| \le \frac{\Ccb^k}{k!} \max_{z \in K} |f^{(k)}(z)| \prod_{j=1}^k \|E_j\|_{\HS}.
+\end{equation}
+In particular, for any single operator $A \in \B(\Hilb)$ and every $k \ge 2$,
+\begin{equation}\label{eq:mixed-dk}
+  \bigl|\Tr\bigl(D^k f(A)[E_1,\dots,E_k]\bigr)\bigr| \le \Ccb^k \max_{z \in \overline{W(A)}} |f^{(k)}(z)| \prod_{j=1}^k \|E_j\|_{\HS}.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[All-order boundary trace measures]\label{thm:all-order-measure}
+Let $A \in \B(\Hilb)$, $E \in \Sch_2(\Hilb)$, $B = A+E$, and $K = \overline{\conv}(W(A) \cup W(B))$. For \emph{every} integer $k \ge 2$ (both odd and even), there exists a finite complex Borel measure $\mu_k$ depending only on $(A,E,k)$ such that
+\begin{equation}\label{eq:measure-rep}
+  \supp \mu_k \subseteq \partial K, \qquad \|\mu_k\|_{\TV} \le \frac{\Cconst_k}{k!}\|E\|_{\HS}^k, \qquad \Tr \Rem_k(f; A, E) = \int_{\partial K} f^{(k)}(z)\,d\mu_k(z)
+\end{equation}
+for every $f$ holomorphic on an open neighborhood of $K$, with total mass $\mu_k(\partial K) = \frac{1}{k!}\Tr(E^k)$. Here $\Cconst_k = \Cconst$ for even $k \ge 2$ (by~\cite{NRTM26}) and $\Cconst_k = \Ccb^k$ for odd $k \ge 3$ (unconditionally $\Ccb \le 1+\sqrt{2}$).
+\end{theorem}
+
+\begin{theorem}[Infinite-dimensional global Carleman--Fredholm determinants]\label{thm:det}
+Under the hypotheses of Theorem~\ref{thm:all-order-measure}, let $T(w) = E(wI-A)^{-1} \in \Sch_2(\Hilb)$ for $w \notin K$, and let $\Delta_k(w) = \det_k(I - T(w))$ be the $k$-th regularized Carleman--Fredholm determinant ($k \ge 2$, odd or even; or $k=1$ with $\det_1 = \det$ when $E \in \Sch_1(\Hilb)$). Then $\Delta_k$ is holomorphic and zero-free on $\C \setminus K$, and its unique holomorphic logarithm $L_k$ on $\C \setminus K$ vanishing at $\infty$ satisfies
+\begin{equation}\label{eq:det-bound}
+  L_k(w) = -(k-1)!\int_{\partial K} \frac{d\mu_k(z)}{(w-z)^k}, \qquad |L_k(w)| \le \frac{\Cconst_k}{k}\left(\frac{\|E\|_{\HS}}{\dist(w,K)}\right)^k \quad (w \notin K),
+\end{equation}
+with no smallness restriction $\|T(w)\| < 1$ (and for $k=1$, $|L_1(w)| \le \Cconst \|E\|_1 / \dist(w,K)$). Moreover, for every $k \ge 2$ and $w \notin K$,
+\begin{equation}\label{eq:coupling}
+  L_{k+1}(w) - L_k(w) = \frac{\Tr(T(w)^k)}{k} = (k-1)!\int_{\partial K}\frac{d\mu_k(z)}{(w-z)^k} - k!\int_{\partial K}\frac{d\mu_{k+1}(z)}{(w-z)^{k+1}}.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Single-constant odd-order $\Sch_1$ formula and Schatten threshold]\label{thm:schatten}
+\begin{enumerate}
+  \item[\textup{(i)}] If $E \in \Sch_1(\Hilb)$ and $k \ge 1$ is odd, then Theorem~\ref{thm:all-order-measure} holds with the single-constant total-variation bound
+  \begin{equation}\label{eq:s1-bound}
+    \|\mu_k\|_{\TV} \le \frac{\Cconst}{k!}\|E\|_{\HS}^{k-1}\|E\|_1 \le \frac{\Cconst}{k!}\|E\|_1^k.
+  \end{equation}
+  \item[\textup{(ii)}] Conversely, for every $k \ge 1$ and every $p > k$, no finite constant $C$ satisfies $|\Tr \Rem_k(f;A,E)| \le C\|E\|_p^k \max_K |f^{(k)}|$ uniformly over finite matrices. In particular, $k=2$ is the sharp minimal order for Hilbert--Schmidt boundary trace measures.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Breaking the $1/\sqrt{2}$ barrier at $k=2$ and nonnormal lower bound at $k=3$]\label{thm:constants}
+Let $c_{k,\mathrm{best}}$ denote the optimal constant in $|\Tr \Rem_k(f;A,E)| \le c_k \|E\|_{\HS}^k \max_K |f^{(k)}|$ over all finite complex matrices $A, E$ and all $f$ holomorphic near $K$.
+\begin{enumerate}
+  \item[\textup{(i)}] At $k=2$, using $A = \bigl(\begin{smallmatrix} 0 & 2 \\ 0 & 0 \end{smallmatrix}\bigr)$ and degree-one M\"obius maps $f_p''(z) = \frac{z-p}{1-pz}$ ($p \in (-1,1)$),
+  \begin{equation}\label{eq:k2-lower}
+    c_{2,\mathrm{best}} \ge \max_{p \in (-1,1)} \rho\bigl(M(p)\bigr) > \frac{40133}{56320} \approx 0.71258878 > \frac{1}{\sqrt{2}} \approx 0.70710678,
+  \end{equation}
+  where $M(p)$ is the explicit $3\times 3$ symmetric matrix in~\eqref{eq:Mp-matrix}. Under $\Cconst = 2$, the proved interval tightens from $[1/\sqrt{2}, 1]$ to $[0.71259556, 1]$.
+  \item[\textup{(ii)}] At $k=3$, while normal operators satisfy $c_{3,\mathrm{normal}} = \frac{1}{6}$, the same nilpotent $A = \bigl(\begin{smallmatrix} 0 & 2 \\ 0 & 0 \end{smallmatrix}\bigr)$ with $E = \frac{1}{2\sqrt{6}}\bigl(\begin{smallmatrix} \sqrt{7} & 1 \\ 3 & \sqrt{7} \end{smallmatrix}\bigr)$ and $f(z) = z^4/24$ yields
+  \begin{equation}\label{eq:k3-lower}
+    c_{3,\mathrm{best}} \ge \frac{\sqrt{6}}{12} = \frac{1}{2\sqrt{6}} \approx 0.20412415 > \frac{1}{6}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes the complete all-order landscape established by combining~\cite{NRTM26} with Theorems~\ref{thm:cyclic}--\ref{thm:constants}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of numerical-range boundary trace measures and sharp constants across orders $k \ge 1$.}\label{tab:summary}
+\small
+\begin{tabularx}{\linewidth}{@{}cllXX@{}}
+\toprule
+\textbf{Order $k$} & \textbf{Perturbation} & \textbf{TV Bound $\|\mu_k\|_{\TV}$} & \textbf{Lower Bound on $c_{k,\mathrm{best}}$} & \textbf{Status / Source} \\
+\midrule
+$k = 1$ & $E \in \Sch_1$ & $\Cconst \|E\|_1$ & $1$ (normal) & Theorem~\ref{thm:schatten}(i); fails for $\Sch_2$ \\
+$k = 2$ & $E \in \Sch_2$ & $\frac{\Cconst}{2}\|E\|_{\HS}^2$ & $\frac{40133}{56320} \approx 0.71259$ ($> 1/\sqrt{2}$) & Upper~\cite{NRTM26}; Lower Thm.~\ref{thm:constants}(i) \\
+$k = 3$ & $E \in \Sch_2$ & $\frac{\Ccb^3}{6}\|E\|_{\HS}^3$ & $\frac{\sqrt{6}}{12} \approx 0.20412$ ($> 1/6$) & Theorems~\ref{thm:all-order-measure} \&~\ref{thm:constants}(ii) \\
+Even $k \ge 4$ & $E \in \Sch_2$ & $\frac{\Cconst}{k!}\|E\|_{\HS}^k$ & $\frac{1}{k!}$ (normal) & Even-order measure~\cite{NRTM26}; $\Delta_k$ Thm.~\ref{thm:det} \\
+Odd $k \ge 5$ & $E \in \Sch_2$ & $\frac{\Ccb^k}{k!}\|E\|_{\HS}^k$ & $\frac{1}{k!}$ (normal) & Theorems~\ref{thm:all-order-measure} \&~\ref{thm:det} \\
+Odd $k \ge 3$ & $E \in \Sch_1$ & $\frac{\Cconst}{k!}\|E\|_{\HS}^{k-1}\|E\|_1$ & $\frac{1}{k!}$ (normal) & Single-constant bound, Thm.~\ref{thm:schatten}(i) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Normal Boundary Dilations and Proof of \texorpdfstring{Theorem~\ref{thm:cyclic}}{Theorem 1.1}}
+
+Our key mechanism for eliminating the even-order parity restriction is to pass from nonnormal operators with numerical range in $K$ to normal operators with spectrum on $\partial K$ via Paulsen's similarity theorem, and then bound the resulting cyclic spectral-block trace by a Frobenius--Schur inequality that is completely insensitive to the parity of $k$.
+
+\begin{lemma}[Normal boundary dilation]\label{lem:paulsen}
+Let $K \subset \C$ be a compact convex set and let $A \in \B(\Hilb)$ satisfy $W(A) \subseteq K$. Then there exist a Hilbert space $\Kilb \supseteq \Hilb$, a normal operator $N \in \B(\Kilb)$ with $\sigma(N) \subseteq \partial K$, and an invertible operator $S \in \B(\Hilb)$ with $\|S\|\|S^{-1}\| \le \Ccb$ such that
+\begin{equation}\label{eq:dilation}
+  f(A) = S^{-1} P_\Hilb f(N) \iota_\Hilb S
+\end{equation}
+for every $f$ in the uniform algebra $A(K)$ of functions continuous on $K$ and holomorphic on its interior, where $\iota_\Hilb : \Hilb \hookrightarrow \Kilb$ is the isometric inclusion and $P_\Hilb = \iota_\Hilb^* : \Kilb \to \Hilb$ is the orthogonal projection. In particular, $R_A(z) = S^{-1} P_\Hilb R_N(z) \iota_\Hilb S$ for every $z \notin K$.
+\end{lemma}
+
+\begin{proof}
+Because $K$ is compact and convex and $W(A) \subseteq K$, the Crouzeix--Palencia theorem~\cite{CP17} (in its matrix-valued form, noting that $W(A \otimes I_m) = W(A) \subseteq K$ for all $m \ge 1$) implies that the unital homomorphism $\Phi_A : A(K) \to \B(\Hilb)$, $\Phi_A(f) = f(A)$, is completely bounded with $\|\Phi_A\|_{\cb} \le \Ccb \le 1+\sqrt{2}$. Viewing $A(K)$ as a unital subalgebra of $C(\partial K)$ via the maximum modulus principle, Paulsen's similarity theorem~\cite[Theorem~9.1]{Pau02} yields an invertible $S \in \B(\Hilb)$ with $\|S\|\|S^{-1}\| \le \|\Phi_A\|_{\cb} \le \Ccb$ such that $f \mapsto S\Phi_A(f)S^{-1}$ is completely contractive on $A(K)$. By Arveson's extension theorem and Stinespring's dilation theorem~\cite[Corollaries~7.6 and~7.7]{Pau02}, this completely contractive homomorphism dilates to a unital $*$-representation $\pi : C(\partial K) \to \B(\Kilb)$ on a Hilbert space $\Kilb \supseteq \Hilb$. Setting $N = \pi(z)$ gives a normal operator with $\sigma(N) \subseteq \partial K$ satisfying $\pi(f) = f(N)$ and~\eqref{eq:dilation}. For $z \notin K$, applying~\eqref{eq:dilation} to $\zeta \mapsto (z-\zeta)^{-1} \in A(K)$ yields $R_A(z) = S^{-1}P_\Hilb R_N(z)\iota_\Hilb S$.
+\end{proof}
+
+\begin{lemma}[Cyclic Frobenius--Schur inequality]\label{lem:frob-schur}
+Let $k \ge 2$ and let $C_1,\dots,C_k \in M_M(\R_{\ge 0})$ be $M \times M$ entrywise nonnegative matrices. Then
+\begin{equation}\label{eq:frob-schur}
+  \Tr(C_1 C_2 \cdots C_k) \le \prod_{j=1}^k \|C_j\|_F,
+\end{equation}
+where $\|C\|_F = (\sum_{a,b} |C_{ab}|^2)^{1/2}$ is the Frobenius (Hilbert--Schmidt) norm.
+\end{lemma}
+
+\begin{proof}
+By Cauchy--Schwarz for the Hilbert--Schmidt inner product and submultiplicativity of the Frobenius norm ($\|XY\|_F \le \|X\|_\infty \|Y\|_F \le \|X\|_F \|Y\|_F$),
+\[
+  \Tr(C_1 C_2 \cdots C_k) = \langle C_2 \cdots C_k, C_1^T \rangle_F \le \|C_1^T\|_F \|C_2 \cdots C_k\|_F \le \|C_1\|_F \prod_{j=2}^k \|C_j\|_F. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cyclic}]
+Since $k \ge 2$ and $E_1,\dots,E_k \in \Sch_2(\Hilb)$, for every $z \in \Gamma$ the operator product $R_{A_1}(z) E_1 R_{A_2}(z) \allowbreak \cdots E_k R_{A_1}(z)$ contains at least two Hilbert--Schmidt factors and is therefore trace class, with
+\[
+  \|R_{A_1}(z) E_1 \cdots E_k R_{A_1}(z)\|_1 \le \|R_{A_1}(z)\|^2 \Bigl(\prod_{j=2}^k \|R_{A_j}(z)\|\Bigr) \prod_{j=1}^k \|E_j\|_{\HS},
+\]
+which is uniformly bounded and norm-continuous in $\Sch_1(\Hilb)$ along $\Gamma$. Hence the Bochner integral~\eqref{eq:cyclic-chain} converges in $\Sch_1(\Hilb)$, and the trace may be passed inside the integral.
+
+For each $j \in \{1,\dots,k\}$, apply Lemma~\ref{lem:paulsen} to $A_j$ on $K$ to obtain $(\Kilb_j, N_j, S_j)$ with $\sigma(N_j) \subseteq \partial K$, $\|S_j\|\|S_j^{-1}\| \le \Ccb$, and $R_{A_j}(z) = S_j^{-1} P_j R_{N_j}(z) \iota_j S_j$ (writing $P_j = P_{\Hilb,j}$, $\iota_j = \iota_{\Hilb,j}$). Set $S_{k+1} = S_1$, $P_{k+1} = P_1$, $\Kilb_{k+1} = \Kilb_1$, and define
+\[
+  \widehat{E}_j \coloneqq \iota_j S_j E_j S_{j+1}^{-1} P_{j+1} \in \Sch_2(\Kilb_{j+1}, \Kilb_j) \qquad (1 \le j \le k).
+\]
+Substituting the dilations into the integrand of~\eqref{eq:cyclic-chain} and applying cyclicity of the trace (moving $S_1$ from the right to cancel $S_1^{-1}$ on the left, and moving $\iota_1 P_1$ around to merge $R_{N_1}(z)$ on the right with $R_{N_1}(z)$ on the left) gives
+\begin{equation}\label{eq:normal-trace}
+  \Tr_\Hilb(\Chain_k^{\mathrm{cyc}}) = \Tr_{\Kilb_1}\!\left(\frac{1}{2\pi i}\oint_\Gamma f(z)\, R_{N_1}(z)^2 \widehat{E}_1 R_{N_2}(z) \widehat{E}_2 \cdots R_{N_k}(z) \widehat{E}_k\,dz\right).
+\end{equation}
+Notice that
+\begin{equation}\label{eq:hatE-prod}
+  \prod_{j=1}^k \|\widehat{E}_j\|_{\HS} \le \prod_{j=1}^k \bigl(\|S_j\| \|S_{j+1}^{-1}\| \|E_j\|_{\HS}\bigr) = \Bigl(\prod_{j=1}^k \|S_j\| \|S_j^{-1}\|\Bigr) \prod_{j=1}^k \|E_j\|_{\HS} \le \Ccb^k \prod_{j=1}^k \|E_j\|_{\HS}.
+\end{equation}
+
+To evaluate~\eqref{eq:normal-trace}, let $\delta > 0$ be arbitrary and partition the compact set $\partial K$ into finitely many disjoint nonempty Borel sets $B_1,\dots,B_M$ of diameter less than $\delta$, choosing one point $\lambda_a \in B_a$ for each $a \in \{1,\dots,M\}$. Let $Q_a^{(j)} = \mathbf{1}_{B_a}(N_j)$ be the spectral projection of $N_j$ for $B_a$, and define the simple normal operators $N_j^{(\delta)} = \sum_{a=1}^M \lambda_a Q_a^{(j)}$. Then $\|N_j^{(\delta)} - N_j\| \le \delta$, so as $\delta \downarrow 0$ we have $R_{N_j^{(\delta)}}(z) \to R_{N_j}(z)$ uniformly for $z \in \Gamma$ in operator norm. Since $k \ge 2$ and $\widehat{E}_j \in \Sch_2$, the integrand of~\eqref{eq:normal-trace} with $N_j$ replaced by $N_j^{(\delta)}$ converges uniformly on $\Gamma$ in $\Sch_1(\Kilb_1)$ to the original integrand.
+
+For fixed $\delta > 0$, expanding each resolvent $R_{N_j^{(\delta)}}(z) = \sum_{a=1}^M (z-\lambda_a)^{-1} Q_a^{(j)}$ and integrating term by term gives
+\[
+  I_\delta \coloneqq \sum_{a_1,\dots,a_k = 1}^M \left(\frac{1}{2\pi i}\oint_\Gamma \frac{f(z)\,dz}{(z-\lambda_{a_1})^2 \prod_{j=2}^k (z-\lambda_{a_j})}\right) \Tr_{\Kilb_1}\bigl(Q_{a_1}^{(1)} \widehat{E}_1 Q_{a_2}^{(2)} \widehat{E}_2 \cdots Q_{a_k}^{(k)} \widehat{E}_k Q_{a_1}^{(1)}\bigr).
+\]
+The contour integral equals the $k$-th divided difference $f^{[k]}(\lambda_{a_1}, \lambda_{a_1}, \lambda_{a_2}, \dots, \lambda_{a_k})$. By the Genocchi--Hermite integral formula on the standard $k$-simplex $\Delta_k = \{t \in \R_{\ge 0}^{k+1} : \sum_{r=0}^k t_r = 1\}$ of volume $1/k!$,
+\[
+  f^{[k]}(\lambda_{a_1}, \lambda_{a_1}, \lambda_{a_2}, \dots, \lambda_{a_k}) = \int_{\Delta_k} f^{(k)}\!\Bigl((t_0+t_1)\lambda_{a_1} + \sum_{j=2}^k t_j \lambda_{a_j}\Bigr)\,dt_1\cdots dt_k.
+\]
+Since $K$ is convex and every $\lambda_{a_j} \in \partial K \subseteq K$, the argument of $f^{(k)}$ lies in $K$, whence
+\[
+  \bigl|f^{[k]}(\lambda_{a_1}, \lambda_{a_1}, \lambda_{a_2}, \dots, \lambda_{a_k})\bigr| \le \frac{1}{k!} \max_{z \in K} |f^{(k)}(z)|.
+\]
+Next, define the $M \times M$ nonnegative matrices $(C_j)_{ab} \coloneqq \|Q_a^{(j)} \widehat{E}_j Q_b^{(j+1)}\|_{\HS}$ (with $Q_b^{(k+1)} = Q_b^{(1)}$). Because $\{Q_a^{(j)}\}_{a=1}^M$ is a resolution of the identity on $\Kilb_j$, we have $\|C_j\|_F^2 = \sum_{a,b} \|Q_a^{(j)} \widehat{E}_j Q_b^{(j+1)}\|_{\HS}^2 = \|\widehat{E}_j\|_{\HS}^2$. Moreover, since $k \ge 2$, the submultiplicativity of the Hilbert--Schmidt norm and Cauchy--Schwarz yield
+\[
+  \bigl|\Tr_{\Kilb_1}\bigl((Q_{a_1}^{(1)} \widehat{E}_1 Q_{a_2}^{(2)}) \cdots (Q_{a_k}^{(k)} \widehat{E}_k Q_{a_1}^{(1)})\bigr)\bigr| \le \prod_{j=1}^k \|Q_{a_j}^{(j)} \widehat{E}_j Q_{a_{j+1}}^{(j+1)}\|_{\HS} = \prod_{j=1}^k (C_j)_{a_j a_{j+1}}.
+\]
+Summing over all $(a_1,\dots,a_k) \in \{1,\dots,M\}^k$ and applying Lemma~\ref{lem:frob-schur} and~\eqref{eq:hatE-prod} gives
+\[
+  |I_\delta| \le \frac{1}{k!}\max_{z \in K}|f^{(k)}(z)| \, \Tr(C_1 C_2 \cdots C_k) \le \frac{1}{k!}\max_{z \in K}|f^{(k)}(z)| \prod_{j=1}^k \|\widehat{E}_j\|_{\HS} \le \frac{\Ccb^k}{k!}\max_{z \in K}|f^{(k)}(z)| \prod_{j=1}^k \|E_j\|_{\HS}.
+\]
+Letting $\delta \downarrow 0$ establishes~\eqref{eq:cyclic-bound}. Finally, for a single operator $A \in \B(\Hilb)$, we have $D^k f(A)[E_1,\dots,E_k] = \sum_{\pi \in S_k} \Chain_k^{\mathrm{cyc}}(f; A,\dots,A)[E_{\pi(1)},\dots,E_{\pi(k)}]$; summing~\eqref{eq:cyclic-bound} over all $k!$ permutations $\pi \in S_k$ gives~\eqref{eq:mixed-dk}.
+\end{proof}
+
+\section{All-Order Trace Measures and Global Carleman--Fredholm Determinants}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all-order-measure}]
+For even $k \ge 2$, the statement with $\Cconst_k = \Cconst$ is proved in~\cite{NRTM26}; we prove the result for all integers $k \ge 2$ (and in particular every odd $k \ge 3$) with $\Cconst_k = \Ccb^k$.
+
+Let $f$ be holomorphic on an open neighborhood $U$ of $K = \overline{\conv}(W(A) \cup W(B))$. Iterating the second resolvent identity $R_B(z) - R_A(z) = R_B(z) E R_A(z)$ $k$ times yields
+\begin{equation}\label{eq:rem-resolvent}
+  \Rem_k(f; A, E) = \frac{1}{2\pi i}\oint_\Gamma f(z)\, R_B(z) \bigl(E R_A(z)\bigr)^k\,dz,
+\end{equation}
+where $\Gamma \subset U \setminus K$ surrounds $K$. Because $k \ge 2$ and $E \in \Sch_2(\Hilb)$, the integrand is norm-continuous in $\Sch_1(\Hilb)$ along $\Gamma$, so $\Rem_k(f; A, E) \in \Sch_1(\Hilb)$ and the map $E' \mapsto \Rem_k(f; A, E')$ is continuous from $\{E' \in \Sch_2(\Hilb) : \sigma(A+E') \subset \operatorname{int}(\Gamma)\}$ into $\Sch_1(\Hilb)$.
+
+Choose $\varepsilon > 0$ small enough that $K_\varepsilon \coloneqq K + \varepsilon\overline{\D} \subset U$, and let $(E_m)_{m \ge 1}$ be a sequence of finite-rank operators with $\|E_m - E\|_{\HS} \to 0$. For all sufficiently large $m$, $\|E_m - E\| \le \varepsilon$, so $W(A + tE_m) \subseteq K_\varepsilon$ for all $t \in [0, 1]$. Since $E_m$ has finite rank, the scalar function $\phi_m(t) \coloneqq \Tr(f(A + tE_m) - f(A))$ is $C^\infty$ on $[0, 1]$ with $\phi_m^{(j)}(t) = \Tr(D^j f(A+tE_m)[E_m,\dots,E_m])$. By Taylor's theorem with integral remainder and Theorem~\ref{thm:cyclic} applied to $A + tE_m$ on $K_\varepsilon$,
+\[
+  \bigl|\Tr \Rem_k(f; A, E_m)\bigr| = \left|\int_0^1 \frac{(1-t)^{k-1}}{(k-1)!}\Tr\bigl(D^k f(A+tE_m)[E_m,\dots,E_m]\bigr)\,dt\right| \le \frac{\Ccb^k}{k!}\|E_m\|_{\HS}^k \max_{z \in K_\varepsilon}|f^{(k)}(z)|.
+\]
+Letting $m \to \infty$ (using $\Sch_1$-continuity of~\eqref{eq:rem-resolvent}) and then letting $\varepsilon \downarrow 0$ yields
+\begin{equation}\label{eq:rem-bound}
+  \bigl|\Tr \Rem_k(f; A, E)\bigr| \le \frac{\Ccb^k}{k!}\|E\|_{\HS}^k \max_{z \in K}|f^{(k)}(z)|.
+\end{equation}
+
+Because $K$ is compact and convex, every function $g$ holomorphic on an open neighborhood $V \supseteq K$ admits a $k$-th antiderivative $f$ on a convex neighborhood $V_0 \subseteq V$ of $K$, unique up to polynomials of degree at most $k-1$. Since $\Rem_k(P; A, E) = 0$ for every polynomial $P$ of degree $\le k-1$, the linear functional $\Lambda_k(g) \coloneqq \Tr \Rem_k(f; A, E)$ is well-defined on the space $\mathcal{O}(K)$ of germs holomorphic near $K$, and by~\eqref{eq:rem-bound} and the maximum modulus principle satisfies $|\Lambda_k(g)| \le \frac{\Cconst_k}{k!}\|E\|_{\HS}^k \max_{\partial K} |g|$. Extending $\Lambda_k$ by Hahn--Banach to $C(\partial K)$ without increasing its norm and applying the Riesz--Markov--Kakutani representation theorem produces a complex Borel measure $\mu_k$ supported on $\partial K$ with $\|\mu_k\|_{\TV} \le \frac{\Cconst_k}{k!}\|E\|_{\HS}^k$ satisfying~\eqref{eq:measure-rep}. Finally, testing $f(z) = z^k / k!$ (so $f^{(k)} \equiv 1$ and $\Rem_k(f; A, E) = E^k/k!$) gives $\mu_k(\partial K) = \frac{1}{k!}\Tr(E^k)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:det}]
+For $w \notin K$, we have $w \notin \overline{W(A)} \cup \overline{W(B)}$, so both $wI - A$ and $wI - B$ are invertible in $\B(\Hilb)$. Hence $I - T(w) = (wI - B)(wI - A)^{-1}$ is invertible with $T(w) \in \Sch_2(\Hilb)$ (and $T(w) \in \Sch_1(\Hilb)$ when $E \in \Sch_1(\Hilb)$). By the standard theory of regularized Carleman--Fredholm determinants~\cite[Theorem~9.2]{Sim05}, $\Delta_k(w) = \det_k(I - T(w))$ is holomorphic and zero-free on the connected open set $\C \setminus K$, with $\lim_{|w|\to\infty}\Delta_k(w) = 1$.
+
+For any $w \notin K$, since $K$ is compact and convex, there exists a holomorphic branch $f_w(z) = \log(w - z)$ on a simply connected open neighborhood of $K$, satisfying $f_w^{(k)}(z) = -(k-1)! (w-z)^{-k}$. Define on $\C \setminus K$ the holomorphic function
+\[
+  L_k(w) \coloneqq -(k-1)! \int_{\partial K} \frac{d\mu_k(z)}{(w-z)^k}.
+\]
+Clearly $\lim_{|w|\to\infty} L_k(w) = 0$. We verify that $\exp(L_k(w)) = \Delta_k(w)$ for $|w| > \|A\| + \|E\|$. Let $E_m \to E$ in $\Sch_2(\Hilb)$ (or in $\Sch_1(\Hilb)$ if $k=1$) with each $E_m$ finite-rank. For $|w| > \|A\| + \|E_m\|$, setting $T_m(w) = E_m(wI-A)^{-1}$, we have $\|T_m(w)\| < 1$, and the scalar function $\psi_m(t) = \log\det(I - t T_m(w))$ ($t \in [0,1]$) satisfies $\psi_m'(t) = -\Tr(E_m (wI - A - tE_m)^{-1}) = \Tr(f_w'(A+tE_m) E_m) = \frac{d}{dt}\Tr(f_w(A+tE_m) - f_w(A))$. Integrating from $0$ to $1$ and subtracting the first $k-1$ Taylor terms in $t$ yields
+\[
+  \log \det_k(I - T_m(w)) = -\sum_{j=k}^\infty \frac{\Tr(T_m(w)^j)}{j} = \Tr \Rem_k(f_w; A, E_m).
+\]
+Passing to the limit $m \to \infty$ (using continuity of $\det_k(I - \cdot)$ on $\Sch_2$ for $k \ge 2$ and on $\Sch_1$ for $k=1$, together with $\Sch_1$-continuity of $\Rem_k(f_w; A, \cdot)$) gives $\log \det_k(I - T(w)) = \Tr \Rem_k(f_w; A, E) = L_k(w)$ for all $|w| > \|A\| + \|E\|$. Thus $\exp(L_k(w)) = \Delta_k(w)$ on $\{|w| > \|A\| + \|E\|\}$, and hence on all of $\C \setminus K$ by the identity theorem. The bound in~\eqref{eq:det-bound} follows immediately from $|w-z| \ge \dist(w,K)$ for $z \in \partial K$ and $\|\mu_k\|_{\TV} \le \frac{\Cconst_k}{k!}\|E\|_{\HS}^k$ (or $\Cconst \|E\|_1$ for $k=1$). Finally,~\eqref{eq:coupling} follows directly from the definition $\det_{k+1}(I - T(w)) = \det_k(I - T(w))\exp(\Tr(T(w)^k)/k)$ and uniqueness of the logarithm vanishing at $\infty$.
+\end{proof}
+
+\section{Single-Constant \texorpdfstring{$\Sch_1$}{S1} Bounds and Schatten Thresholds}
+
+\begin{proof}[Proof of Theorem~\ref{thm:schatten}]
+\emph{(i)} Let $E \in \Sch_1(\Hilb)$ and let $k \ge 1$ be odd. For $f$ holomorphic on an open neighborhood $U$ of $K$, $\phi(t) = \Tr(f(A+tE) - f(A))$ is $C^\infty$ on $[0,1]$ because $R_{A+tE}(z) E R_A(z) \in \Sch_1(\Hilb)$ is holomorphic in $t$ in trace norm. Its first derivative is $\phi'(t) = \Tr(f'(A+tE)E)$.
+
+When $k = 1$, Crouzeix's inequality gives $|\phi'(t)| \le \|f'(A+tE)\|\|E\|_1 \le \Cconst \max_K |f'| \|E\|_1$, so integrating over $t \in [0,1]$ yields $|\Tr(f(A+E) - f(A))| \le \Cconst \|E\|_1 \max_K |f'|$.
+
+When $k \ge 3$ is odd, differentiating $\phi'(t) = \Tr(f'(A+tE)E)$ a further $k-1$ times gives
+\[
+  \phi^{(k)}(t) = \Tr\bigl(D^{k-1}(f')(A+tE)[E,\dots,E] \cdot E\bigr).
+\]
+Because $k - 1 \ge 2$ is \emph{even}, the operator-norm derivative bound of~\cite[Theorem~1.1]{NRTM26} applied to $g = f'$ at $A + tE$ (whose numerical range lies in $K$) gives
+\[
+  \bigl\|D^{k-1}(f')(A+tE)[E,\dots,E]\bigr\| \le \Cconst \max_{z \in K} |f^{(k)}(z)| \, \|E\|_{\HS}^{k-1}.
+\]
+Pairing with $\|E\|_1$ yields $|\phi^{(k)}(t)| \le \Cconst \max_K |f^{(k)}| \|E\|_{\HS}^{k-1}\|E\|_1$. Inserting this into the Taylor integral remainder $\Tr \Rem_k(f; A, E) = \int_0^1 \frac{(1-t)^{k-1}}{(k-1)!}\phi^{(k)}(t)\,dt$ gives
+\[
+  |\Tr \Rem_k(f; A, E)| \le \frac{\Cconst}{k!}\|E\|_{\HS}^{k-1}\|E\|_1 \max_{z \in K} |f^{(k)}(z)|,
+\]
+and Hahn--Banach plus Riesz--Markov--Kakutani produces $\mu_k$ on $\partial K$ satisfying~\eqref{eq:s1-bound} (noting $\|E\|_{\HS} \le \|E\|_1$).
+
+\emph{(ii)} Fix $k \ge 1$ and $p > k$. For each $n \ge 1$, take $A = 0 \in M_n(\C)$, $E = n^{-1/p} I_n$ (so $\|E\|_p = 1$ and $K = [0, n^{-1/p}]$), and $f(z) = z^k / k!$ (so $f^{(k)} \equiv 1$). Then
+\[
+  \Tr \Rem_k(f; 0, E) = \frac{1}{k!}\Tr(E^k) = \frac{1}{k!} n^{1 - k/p} \longrightarrow \infty \qquad (n \to \infty).
+\]
+At $k = 1$ and $p = 2$, this gives $\Tr \Rem_1 = \sqrt{n} \to \infty$, showing $k=2$ is the sharp minimal order for $\Sch_2$.
+\end{proof}
+
+\section{Breaking the \texorpdfstring{$1/\sqrt{2}$}{1/sqrt(2)} Barrier and Sharp Nonnormal Constants}
+
+To prove Theorem~\ref{thm:constants}, observe that for any $A, E \in M_n(\C)$ and $f$ holomorphic near $W(A)$, scaling $E \mapsto tE$ and letting $t \downarrow 0$ sends $K_t = \conv(W(A) \cup W(A+tE)) \to W(A)$ in Hausdorff distance and $t^{-k}\Rem_k(f; A, tE) \to \frac{1}{k!} D^k f(A)[E,\dots,E]$. Consequently,
+\begin{equation}\label{eq:infinitesimal-lb}
+  c_{k,\mathrm{best}} \ge \frac{\bigl|\frac{1}{k!}\Tr\bigl(D^k f(A)[E,\dots,E]\bigr)\bigr|}{\|E\|_{\HS}^k \max_{W(A)}|f^{(k)}|}.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:constants}]
+Set $A = \bigl(\begin{smallmatrix} 0 & 2 \\ 0 & 0 \end{smallmatrix}\bigr) \in M_2(\C)$. Its numerical range is the closed unit disk $W(A) = \overline{\D}$, and $A^2 = 0$. Write $E = \bigl(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\bigr) \in M_2(\R)$.
+
+\emph{(i) Second-order barrier.} Let $f$ be holomorphic on a neighborhood of $\overline{\D}$ with $f''(z) = \sum_{m=0}^\infty c_m z^m$, so that $f(z) = \sum_{m=0}^\infty \frac{c_m}{(m+1)(m+2)} z^{m+2}$ up to an affine term. Since $A^2 = 0$, every monomial $z^{m+2}$ with $m \ge 3$ has zero coefficient of $t^2$ in $\Tr((A+tE)^{m+2})$. Computing the $t^2$ coefficients for $m = 0, 1, 2$ directly gives
+\begin{align*}
+  \frac{1}{2}\Tr\bigl(D^2 f(A)[E,E]\bigr)
+  &= \frac{c_0}{2}\Tr(E^2) + \frac{c_1}{2}\Tr(AE^2) + \frac{c_2}{6}\Tr(AEAE) \\
+  &= c_0\Bigl(\frac{a^2+d^2}{2} + bc\Bigr) + c_1 c(a+d) + \frac{2}{3}c_2 c^2.
+\end{align*}
+Restrict to $d = a$ and set $u = \sqrt{2}\,a$, so $\|E\|_{\HS}^2 = u^2 + b^2 + c^2$. For any $p \in (-1,1)$, consider the degree-one M\"obius transformation
+\[
+  f_p''(z) = \frac{z - p}{1 - pz} = -p + (1-p^2)z + p(1-p^2)z^2 + O(z^3),
+\]
+which is holomorphic on $\{|z| < 1/|p|\} \supset \overline{\D}$ and maps $\overline{\D}$ onto $\overline{\D}$, so $\max_{\overline{\D}} |f_p''| = 1$. Substituting $c_0 = -p$, $c_1 = 1-p^2$, $c_2 = p(1-p^2)$ yields the quadratic form
+\[
+  \frac{1}{2}\Tr\bigl(D^2 f_p(A)[E,E]\bigr) = (u, b, c)\, M(p)\, (u, b, c)^T,
+\]
+where
+\begin{equation}\label{eq:Mp-matrix}
+  M(p) = \begin{pmatrix}
+    -\frac{p}{2} & 0 & \frac{1-p^2}{\sqrt{2}} \\[4pt]
+    0 & 0 & -\frac{p}{2} \\[4pt]
+    \frac{1-p^2}{\sqrt{2}} & -\frac{p}{2} & \frac{2}{3}p(1-p^2)
+  \end{pmatrix}.
+\end{equation}
+Hence $c_{2,\mathrm{best}} \ge \max_{p \in (-1,1)} \rho(M(p))$ by~\eqref{eq:infinitesimal-lb}. To verify strictly and purely algebraically that this exceeds $1/\sqrt{2}$, choose the explicit rational witness $p = -\frac{1}{8}$ and $(a, b, c, d) = (7, 1, -11, 7)$, for which $\|E\|_{\HS}^2 = 2\cdot 7^2 + 1^2 + (-11)^2 = 220$, $c_0 = \frac{1}{8}$, $c_1 = \frac{63}{64}$, and $c_2 = -\frac{63}{512}$. Direct arithmetic gives
+\[
+  \frac{1}{2}\Tr\bigl(D^2 f_{-1/8}(A)[E,E]\bigr) = \frac{1}{8}(49 - 11) + \frac{63}{64}(-154) - \frac{63}{512}\cdot\frac{242}{3} = -\frac{40133}{256},
+\]
+and therefore
+\[
+  c_{2,\mathrm{best}} \ge \frac{40133}{256 \cdot 220} = \frac{40133}{56320} \approx 0.7125887784.
+\]
+Squaring confirms the exact strict inequality
+\[
+  \left(\frac{40133}{56320}\right)^2 - \frac{1}{2} = \frac{1610657689 - 1585971200}{3171942400} = \frac{24686489}{3171942400} > 0,
+\]
+proving $c_{2,\mathrm{best}} > 1/\sqrt{2}$. Optimizing $\rho(M(p))$ over $p \in (-1,1)$ yields $\rho(M(p_*)) \approx 0.7125955641$ at $p_* \approx -0.1268048$.
+
+\emph{(ii) Third-order nonnormal lower bound.} For $f(z) = z^4 / 24$ we have $f'''(z) = z$, so $\max_{\overline{\D}}|f'''| = 1$. Using $A^2 = 0$, the coefficient of $t^3$ in $\frac{1}{24}\Tr((A+tE)^4)$ is
+\[
+  \frac{1}{3!}\Tr\bigl(D^3 f(A)[E,E,E]\bigr) = \frac{1}{6}\Tr(AE^3) = \frac{1}{3} c(a^2 + ad + bc + d^2).
+\]
+Choosing $E = \frac{1}{2\sqrt{6}}\bigl(\begin{smallmatrix} \sqrt{7} & 1 \\ 3 & \sqrt{7} \end{smallmatrix}\bigr)$ gives $\|E\|_{\HS}^2 = \frac{7+1+9+7}{24} = 1$ and
+\[
+  \frac{1}{3!}\Tr\bigl(D^3 f(A)[E,E,E]\bigr) = \frac{1}{3}\cdot\frac{3}{2\sqrt{6}}\cdot\frac{7 + 7 + 3 + 7}{24} = \frac{1}{2\sqrt{6}} = \frac{\sqrt{6}}{12} \approx 0.20412415.
+\]
+By~\eqref{eq:infinitesimal-lb}, $c_{3,\mathrm{best}} \ge \frac{\sqrt{6}}{12} > \frac{1}{6}$. (By contrast, for any normal $A$, the spectral theorem and Lemma~\ref{lem:frob-schur} give $|\Tr \Rem_3(f;A,E)| \le \frac{1}{6}\|E\|_{\HS}^3\max_K |f'''|$, attained at $A=0$, $E=I_1$, $f(z)=z^3/6$.)
+\end{proof}
+
+\begin{remark}[Open problems]
+Two sharp quantitative questions remain open: (1) whether the factor $\Ccb^k$ in Theorem~\ref{thm:all-order-measure} for odd $k \ge 3$ and $E \in \Sch_2(\Hilb)$ can be reduced to an order-independent constant (such as $\Cconst$ or $\Cconst^2$); and (2) determining the exact value of $c_{2,\mathrm{best}}$ within $[0.71259556, 1]$ (in particular, whether $c_{2,\mathrm{best}} < 1$ strictly).
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{NRTM26}
+\emph{Hilbert--Schmidt perturbation bounds and numerical-range trace measures — One constant at every order, and even-order trace formulas for arbitrary bounded nonnormal operators}, package \texttt{numerical\_range\_trace\_measures\_2026-12-01}, 2026.
+
+\bibitem{Cro07}
+M.~Crouzeix, \emph{Numerical range and functional calculus in Hilbert space}, J.~Funct.\ Anal.\ \textbf{244} (2007), no.~2, 668--690.
+
+\bibitem{CP17}
+M.~Crouzeix and C.~Palencia, \emph{The numerical range is a $(1+\sqrt{2})$-spectral set}, SIAM J.~Matrix Anal.\ Appl.\ \textbf{38} (2017), no.~2, 649--655.
+
+\bibitem{CGL18}
+T.~Caldwell, A.~Greenbaum, and K.~Li, \emph{Some extensions of the Crouzeix--Palencia result}, SIAM J.~Matrix Anal.\ Appl.\ \textbf{39} (2018), no.~2, 769--780.
+
+\bibitem{Pau02}
+V.~Paulsen, \emph{Completely Bounded Maps and Operator Algebras}, Cambridge Studies in Advanced Mathematics, vol.~78, Cambridge University Press, 2002.
+
+\bibitem{RS18}
+T.~Ransford and F.~L.~Schwenninger, \emph{Remarks on the Crouzeix--Palencia proof that the numerical range is a $(1+\sqrt{2})$-spectral set}, SIAM J.~Matrix Anal.\ Appl.\ \textbf{39} (2018), no.~1, 342--345.
+
+\bibitem{Sim05}
+B.~Simon, \emph{Trace Ideals and Their Applications}, 2nd ed., Mathematical Surveys and Monographs, vol.~120, American Mathematical Society, 2005.
+\end{thebibliography}
+
+\end{document}

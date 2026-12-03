@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{xcolor,hyperref,fancyhdr}
+\definecolor{ink}{HTML}{18384C}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={One determinant coefficient retains two complexity scales}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\textsc{Exact arithmetic complexity}}\fancyhead[R]{\small\textsc{2 December 2026}}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\tr}{\operatorname{tr}}\newcommand{\rank}{\operatorname{R}}\newcommand{\arank}{\widetilde{\operatorname{R}}}\newcommand{\MM}{\mathsf{MM}}\newcommand{\D}{\mathcal D}\newcommand{\eps}{\varepsilon}\newcommand{\coef}[1]{[t^{#1}]}
+\title{\vspace{-1.1cm}\textbf{One determinant coefficient retains\\two complexity scales}\\[6pt]\large Sharp arithmetic bounds for well-conditioned polynomial matrices and heterogeneous batches}
+\author{Research note derived from the ProveIt theorem collection}\date{2 December 2026}
+\begin{document}\maketitle\thispagestyle{plain}
+\begin{abstract}
+Assuming the catalogued square matrix multiplication exponent $9/4$, Fourier logarithmic exponent $1/2$, and rectangular asymptotic sum formula, we prove a joint two-scale law for computing only one coefficient of a determinant. For independent symmetric matrix polynomials of sizes $n_1,\ldots,n_J\ge3$, all with constant coefficient the identity and uniformly close to identity on $[-1,1]$, even the single scalar $[t^d]\prod_j\det M_j(t)$ costs at least $\Omega(d\sum_j n_j^{9/4}+d\sqrt{\log d}\sum_j n_j^2)$ division-free arithmetic gates. For every $\eps>0$ a matching exponent upper bound is $O_\eps(d\sum_j n_j^{9/4+\eps}+d(1+\log d)^{1/2+\eps}\sum_j n_j^2)$. In particular when $n=(\log d)^{\beta+o(1)}$, there is a sharp transition at $\beta=2$. The proof combines a symmetric three-block determinant encoding, reverse differentiation, a direct-sum rank bound, and a chirp reduction to independent Fourier transforms. An additional rectangular result gives exact exponents for scalar coefficient contractions, and an exact asymptotic rank formula for their cyclic counterparts. The inputs are treated as hypotheses, not independently established facts.
+\end{abstract}
+
+\section{Statement and model}
+All circuits are finite, nonuniform, division-free straight-line programs with binary $+,-,\times$ gates and arbitrary real constants, unless stated otherwise. Inputs and output wires are free; multiplying by a scalar counts as a gate. Cost means number of gates, not bit operations, depth, memory, or numerical stability. Complex gates can be implemented by a constant number of real gates on pairs of real coordinates; real polynomial circuits can be complexified without changing size. Throughout, $d\ge3$, all matrix sizes are integers, and logarithms in bounds can be taken to base two. Constants in the lower bounds below are independent of sizes, precision and batch count.
+
+\begin{definition}[Promised determinant coefficient]
+For a list $\mathbf n=(n_1,\dots,n_J)$, $J\ge1$, $n_j\ge3$, let
+\[
+ M_j(t)=I_{n_j}+\sum_{q=1}^{d}X_{j,q}t^q,\qquad X_{j,q}=X_{j,q}^{\mathsf T}\in\R^{n_j\times n_j}.
+\]
+The independent input variables are the upper-triangular coefficients of the $X_{j,q}$. For fixed $0<\eta<1$, impose the promise
+\begin{equation}\label{eq:promise}
+ \sup_{-1\le t\le1}\|M_j(t)-I_{n_j}\|_2<\eta\quad(1\le j\le J).
+\end{equation}
+Let $S_\eta(\mathbf n,d)$ be the minimum circuit size for the single real output
+\begin{equation}\label{eq:target}
+ \D_{\mathbf n,d}=\coef{d}\det\operatorname{diag}(M_1(t),\dots,M_J(t))
+ =\coef{d}\prod_{j=1}^J\det M_j(t).
+\end{equation}
+The block structure is part of the problem specification; off-block zero entries are not input variables.
+\end{definition}
+The promise implies eigenvalues in $(1-\eta,1+\eta)$, hence condition number less than $(1+\eta)/(1-\eta)$ at every real $t\in[-1,1]$. It contains a nonempty open neighborhood of the all-zero coefficient tuple. Consequently any division-free circuit correct on the promise computes the formal polynomial (\ref{eq:target}) everywhere: the difference vanishes on a real open set. This observation is essential; no numerical conditioning conclusion is being inferred from a formal circuit lower bound.
+
+\begin{theorem}[Joint, batch-robust complexity law]\label{thm:main}
+Assume Catalog Inputs A and B below. For every $0<\eta<1$,
+\begin{align}
+ S_\eta(\mathbf n,d)&\ge c d\left(\sum_j n_j^{9/4}+\sqrt{\log d}\sum_j n_j^2\right),\label{eq:lower}\\
+ S_\eta(\mathbf n,d)&\le C_\eps d\left(\sum_j n_j^{9/4+\eps}+(1+\log d)^{1/2+\eps}\sum_j n_j^2\right)\label{eq:upper}
+\end{align}
+for an absolute $c>0$ and each $\eps>0$ with a constant $C_\eps$ independent of $\eta,J,\mathbf n,d$. Even circuits that mix every block in arbitrary ways satisfy (\ref{eq:lower}).
+\end{theorem}
+
+\section{Imported results and relation to earlier work}
+The following are the precise assumptions used; the user requested that the catalogued results be accepted as correct. We do not verify their original proofs here.
+
+\paragraph{Input A (square exponent).} The OpenAI 379.6 result~\cite{OAmm} in \texttt{docs/theorems/web/openai/} states $\omega=9/4$ over every field. We use the complex case: for each $\eps>0$ there are circuits for square matrix multiplication of size $O_\eps(n^{9/4+\eps})$, and the exponent is not smaller. By the classical asymptotic sum inequality of Sch\"onhage~\cite{Sch}, this gives
+\begin{equation}\label{eq:asi}
+ \rank\left(\bigoplus_i\MM_{r_i,r_i,r_i}\right)\ge\sum_i r_i^{9/4}.
+\end{equation}
+This inequality is also the square case of Input C. Here $\rank$ denotes ordinary tensor rank; the bound applies even to border rank. For all $r_i=1$ the statement is immediate from flattening rank.
+
+\paragraph{Input B (Fourier exponent).} OpenAI 379.4 in the web catalog~\cite{OAfft}, Theorem \texttt{thm:main}, asserts that for $h$ independent length-$N\ge2$ complex DFTs (or inverse DFTs), the minimum binary linear circuit size with unrestricted complex constants is at least $c_0 hN\sqrt{\log N}$ and at most $C_\eps hN(1+\log N)^{1/2+\eps}$. The constants are uniform even if $h$ grows with $N$. Its formal polynomial convolution corollary has the same logarithmic exponent. We use the linear theorem in both directions and never require an upper bound at $\eps=0$.
+
+\paragraph{Input C (rectangular rank).} The main catalog package \texttt{asymptotic\_sum\_formula}~\cite{sum}, Theorems \texttt{thm:A}, \texttt{thm:C}, states that for all positive integer triples $(a_i,b_i,c_i)$,
+\begin{equation}\label{eq:curved}
+ \arank\left(\bigoplus_i\MM_{a_i,b_i,c_i}\right)
+ =\max_{u\in\mathcal A}\sum_i(a_ib_i)^{u_1}(b_ic_i)^{u_2}(c_ia_i)^{u_3},
+\end{equation}
+where $\mathcal A=\{u\ge0:\sum u_i-(\sum 1/u_i)^{-1}\le1\}$ with reciprocal term zero on the boundary. The rectangular exponent for real nonnegative $x,y,z$, rearranged as $x\ge y\ge z$, is
+\begin{equation}\label{eq:omega}
+ \Omega(x,y,z)=x+y+\frac{((x+y)z-xy)_+^2}{4xyz},
+\end{equation}
+with the last term zero when $z=0$. It is the support function of $\mathcal A$ on $(x+y,y+z,z+x)$ and is symmetric. We use this package for the rectangular extension in Section~\ref{sec:rect}. For Theorem~\ref{thm:main}, only the two web inputs and the classical square sum inequality are needed.
+
+\paragraph{Prior art and novelty boundary.} Giorgi, Jeannerod and Villard~\cite{GJV} already established a straight-line reduction from polynomial matrix multiplication to a single coefficient of a polynomial determinant, and nearly optimal polynomial-matrix algorithms up to logarithmic factors. Baur--Strassen~\cite{BS} gave the general differentiation method. Thus neither the broad equivalence nor reverse differentiation is claimed as new. The contribution here is the simultaneous explicit matrix and Fourier scales, their matching exponent upper and lower bounds uniformly in the number and sizes of blocks, the symmetry and fixed spectral-condition promise, and the single-scalar heterogeneous batch result. The rectangular and cyclic statements make explicit further implications of the curved-simplex theorem. We screened the main and web indexes and selected relevant packages; an exhaustive priority search or independent peer review has not been performed.
+
+\section{Reduction: a symmetric determinant hides a batch of products}
+\begin{lemma}[Three-block coefficient gadget]\label{lem:gadget}
+Set $m_j=\lfloor n_j/3\rfloor$. For every $d\ge3$ there are $L=\Theta(d)$ (absolute constants), $k\ge2L-2$, and a substitution of coefficients in (\ref{eq:target}) by variables, zeros and ones, such that reverse differentiation of the resulting scalar at $C_j=0$ produces all coefficients of each independent product $A_j(t)B_j(t)$. Here $A_j,B_j$ are arbitrary $m_j$-square polynomial matrices of degree $<L$; $C_j$ has degree at most $k$. The cost of the resulting product circuit is at most a constant times the scalar circuit size, with no factor depending on $J,m_j,d$.
+\end{lemma}
+\begin{proof}
+For $d\ge24$ choose $s=\lfloor d/4\rfloor+1$, $k=d-3s$ and $L=\lfloor k/2\rfloor+1$. Then $3s\le d<4s$, $k\ge d/4-3\ge d/8$, and $L\ge d/16$. In block $j$, substitute
+\begin{equation}\label{eq:gadget}
+ M_j=\operatorname{diag}\left(
+ I_{3m_j}+t^s H_j(t), I_{n_j-3m_j}\right),\qquad
+ H_j=\begin{pmatrix}0&A_j&C_j^{\mathsf T}\\ A_j^{\mathsf T}&0&B_j\\ C_j&B_j^{\mathsf T}&0\end{pmatrix}.
+\end{equation}
+All degrees are at most $d$; coefficients are duplicated by wiring, not by extra arithmetic. The expansion of a determinant in an auxiliary scalar $z$ is
+\[
+ \det(I+zH)=1+z\tr H+\tfrac{z^2}{2}((\tr H)^2-\tr H^2)
+ +\tfrac{z^3}{6}((\tr H)^3-3\tr H\tr H^2+2\tr H^3)+O(z^4).
+\]
+Here $\tr H=0$, $\tr H^2=2\tr(AA^{\mathsf T}+BB^{\mathsf T}+C^{\mathsf T}C)$ and $\tr H^3=6\tr(ABC)$. Thus
+\begin{equation}\label{eq:expansion}
+ \det M_j=1-t^{2s}\tr(AA^{\mathsf T}+BB^{\mathsf T}+C^{\mathsf T}C)+2t^{3s}\tr(ABC)+O(t^{4s}).
+\end{equation}
+Products of nonconstant terms from different blocks have valuation at least $4s>d$. The scalar (\ref{eq:target}) after substitution is therefore a sum of terms independent of $C_j$, terms quadratic in $C_j$, and
+\[
+ 2\sum_{j=1}^J\coef{k}\tr(A_jB_jC_j).
+\]
+Write $C_j(t)=\sum_{q=0}^k C_{j,q}t^q$. At $C_j=0$ the partial derivative with respect to $(C_{j,q})_{uv}$ is $2\coef{k-q}(A_jB_j)_{vu}$. Every product coefficient occurs, since $2L-2\le k$. The factor two can be removed by one scalar multiplication per nonzero output, or absorbed in the adjoints. No cancellations between batches occur.
+
+For $3\le d<24$ take $L=1$, $k=0$, put $tA,tB,t^{d-2}C$ in the corresponding off-diagonal block positions of (\ref{eq:gadget}), and transpose symmetrically. At $C=0$, the derivative of the determinant in a direction $\Delta C$ is
+\[
+ \det M_j(t)|_{C=0}\,\tr(M_j(t)|_{C=0}^{-1}\Delta M_j(t)).
+\]
+The $(1,3)$ inverse block starts at $t^2 AB$ by the formal geometric series, its transpose is the $(3,1)$ block, and the determinant at $C=0$ has constant term $1$. Hence the derivative of the $d$-th coefficient is precisely $2\tr(AB\Delta C)$; the same remains true in the product of determinants since all other factors have constant term one. This establishes the result in the finite small-$d$ range, with $L\ge d/23$.
+
+Reverse-mode differentiation (the Baur--Strassen construction) computes all derivatives of a scalar division-free circuit in $O(S)$ gates: traverse each gate backwards, propagating its adjoint to its at most two parents, multiplying by a sibling at multiplication gates and adding accumulated contributions. Only variables that occur in the circuit need adjoints. Each desired nonzero derivative must occur and can be rescaled with $O(S)$ total cost. Specializing $C=0$ afterwards is free. This argument is formal, justified for the promised input by the open-set observation.\end{proof}
+
+\section{Two simultaneous lower bounds}
+\subsection{The matrix scale}
+Apply Lemma~\ref{lem:gadget} to a size-$S$ scalar circuit. Over $\C$, the resulting circuit computes a bilinear map on the coefficient arrays of $A$ and $B$. A division-free circuit of size $s'$ for a bilinear map has tensor rank at most $2s'$: propagate bidegrees $(0,0),(1,0),(0,1),(1,1)$; at each multiplication the only new bilinear simple products are the two cross terms of the linear parts, and the remaining bilinear parts are constant-linear combinations of previous ones. Thus all outputs are linear combinations of at most $2s'$ such products.
+
+Now substitute the inverse length-$L$ DFT of $L$ independent complex matrices into the coefficients of each operand, then evaluate each full polynomial product at the same $L$ roots. On the tensor level these linear maps cost nothing: they exhibit the direct sum of $L$ copies of $\MM_{m_j,m_j,m_j}$ for each $j$ as a restriction. The rank bound (\ref{eq:asi}) therefore yields
+\begin{equation}\label{eq:matlb}
+ O(S)\ge L\sum_j m_j^{9/4}=\Omega\left(d\sum_j n_j^{9/4}\right).
+\end{equation}
+Here $m_j\ge n_j/5$ for every $n_j\ge3$. This argument does not invoke an unjustified direct-sum theorem for circuit sizes: the sum inequality is applied only to tensor rank after bilinearization.
+
+\subsection{The Fourier scale}
+For $L\ge3$, put $N=\lfloor(L+1)/2\rfloor\ge2$. Let $\zeta$ be a primitive complex $2N$-th root and define a fixed polynomial $b(t)$ of degree at most $2N-2<L$ by
+\[
+ b_{N-1+r}=\zeta^{-r^2},\qquad -(N-1)\le r\le N-1.
+\]
+For each of the $h=\sum_j m_j^2$ independent length-$N$ inputs $x$, write $a(t)=\sum_{v=0}^{N-1}\zeta^{v^2}x_vt^v$. The chirp identity gives
+\begin{equation}\label{eq:chirp}
+ \zeta^{u^2}\coef{N-1+u}a(t)b(t)=\sum_{v=0}^{N-1}\zeta^{2uv}x_v\qquad(0\le u<N).
+\end{equation}
+In the product circuit, specialize each $B_j=bI_{m_j}$ and choose the entries of $A_j$ to be the independent chirp-coded signals. All $h$ Fourier transforms occur among the rescaled outputs. Taking the constant and linear parts at every gate linearizes this circuit with only constant-factor overhead: at multiplication the linear part is $a_0b_1+b_0a_1$. The prescribed input/output scalings can be absorbed into weighted linear gates (or, equivalently, paid for in $O(hN)$ gates, negligible for growing $N$). Input B now implies
+\begin{equation}\label{eq:fourierlb}
+ S=\Omega(hN\sqrt{\log N})=\Omega\left(d\sqrt{\log d}\sum_j n_j^2\right)
+\end{equation}
+for sufficiently large $d$; the bounded remaining range follows from (\ref{eq:matlb}), by decreasing the absolute constant. The use of complex constants is legitimate even for a real circuit because it computes a polynomial identity and can be complexified. No hypothesis about Fourier transforms with a shared input kernel is needed: the actual transformed signals are independent.
+
+Taking the maximum of (\ref{eq:matlb}) and (\ref{eq:fourierlb}) is within a factor two of their sum. This proves (\ref{eq:lower}).
+
+\section{Upper bound: exact power-series computation}
+\begin{lemma}[Polynomial matrix multiplication]\label{lem:mult}
+For two $n$-square complex polynomial matrices of length $r$, full or truncated multiplication takes at most
+\begin{equation}\label{eq:mult}
+ T_\eps(n,r)=O_\eps\bigl(r n^{9/4+\eps}+n^2 r(1+\log r)^{1/2+\eps}\bigr)
+\end{equation}
+division-free gates. The same holds over the reals with a constant-factor overhead.
+\end{lemma}
+\begin{proof}
+Pad to length $2r$ and evaluate at $2r$ distinct roots of unity. Input B bounds the evaluation and interpolation of the $O(n^2)$ entries by the second term. At each root use Input A for a square matrix product; $2r$ such products give the first term. Truncation is free. Represent complex numbers by real pairs when the data are real, hardwiring real and imaginary parts of the constants.\end{proof}
+
+For a single block $M=I+O(t)$, compute $G=M^{-1}\bmod t^{d+1}$ via Newton doubling. Starting with $G=I\bmod t$, update
+\[
+ G_{2r}=G_r(2I-MG_r)\bmod t^{2r}.
+\]
+Indeed $I-MG_{2r}=(I-MG_r)^2\bmod t^{2r}$, even over the noncommutative matrix ring. Each step uses two products from Lemma~\ref{lem:mult}; the geometric sum of $r$ and of $r(1+\log r)^{1/2+\eps}$ is of the same order as their values at $d+1$. Additions and truncations do not change this bound. Compute $h=\int_0^t\tr(GM')\,dt\bmod t^{d+1}$, one more polynomial matrix product plus $O(n^2d)$ coefficient operations. Jacobi's identity gives $h=\log\det M$ as a formal series in characteristic zero, since $\det M(0)=1$.
+
+Compute $g=\exp h\bmod t^{d+1}$ by scalar Newton doubling. If $g_r\equiv\exp h\bmod t^r$ with constant term one, set
+\[
+ g_{2r}=g_r(1+h-\log g_r)\bmod t^{2r}.
+\]
+Since $h-\log g_r=O(t^r)$, the omitted exponential terms have valuation at least $2r$. Logarithms are computed by scalar reciprocal, differentiation, multiplication and integration. Scalar reciprocals use the same doubling method, and Lemma~\ref{lem:mult} with $n=1$ supplies scalar multiplication. For each precision $r$, recomputing the scalar reciprocal from scratch costs $O_\eps(r(1+\log r)^{1/2+\eps})$ by geometric summation; summing the outer levels gives the same order at precision $d+1$. All integrations divide only by fixed positive integers, so the operations are scalar multiplications by preassigned real constants, not division gates. This proves the cost bound for the complete determinant series, not only for one coefficient.
+
+Multiply the $J$ scalar determinant series successively, truncating after $t^d$. Each multiplication costs $O_\eps(d(1+\log d)^{1/2+\eps})$; there are $J-1$. This is absorbed in the sum in (\ref{eq:upper}). Finally select coefficient $d$. We have proved Theorem~\ref{thm:main}.
+
+\section{The sharp logarithmic phase transition}
+For equal block sizes $n_j=n\ge3$ and arbitrary $J\ge1$, Theorem~\ref{thm:main} says that
+\[
+ \frac{S_\eta((n,\dots,n),d)}{Jd}
+ \quad\text{has scales}\quad n^{9/4}\quad\text{and}\quad n^2\sqrt{\log d}.
+\]
+The first dominates when $n^{1/4}$ exceeds $\sqrt{\log d}$, and vice versa. The arbitrary-$\eps$ upper bound becomes particularly informative when $n=(\log d)^{\beta+o(1)}$ as $d\to\infty$ for fixed $\beta\ge0$ (always $n\ge3$). Define the two-variable logarithmic exponent by normalizing by $Jd$. For any fixed $\eps>0$, (\ref{eq:upper}) bounds its limsup by $\max((9/4+\eps)\beta,2\beta+1/2+\eps)$; (\ref{eq:lower}) bounds its liminf below by $\max(9\beta/4,2\beta+1/2)$. Sending $\eps\downarrow0$ proves
+\begin{equation}\label{eq:phase}
+ S_\eta((n,\ldots,n),d)=Jd(\log d)^{\gamma(\beta)+o(1)},\qquad
+ \gamma(\beta)=\begin{cases}2\beta+1/2,&0\le\beta\le2,\\9\beta/4,&\beta\ge2.\end{cases}
+\end{equation}
+The $o(1)$ is independent of $J$ because the bounds are uniform. Equivalently, the crossover occurs at $n\asymp(\log d)^2$ at the level of leading powers; this does not identify an exact constant or a critical-window correction.
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}\toprule
+ $\beta$ & Fourier exponent & matrix exponent & dominant scale\\\midrule
+ 0 & 0.5 & 0 & Fourier\\
+ 1 & 2.5 & 2.25 & Fourier\\
+ 2 & 4.5 & 4.5 & tie\\
+ 3 & 6.5 & 6.75 & matrix\\
+ 4 & 8.5 & 9 & matrix\\\bottomrule
+\end{tabular}
+\end{center}
+For $n=d^{\lambda+o(1)}$, fixed $\lambda>0$, the power exponent after division by $J$ is $1+9\lambda/4$, since the Fourier term has exponent $1+2\lambda$. When $n$ is fixed, the logarithmic exponent is exactly $1/2$. For general heterogeneous lists, (\ref{eq:lower}) and (\ref{eq:upper}) control the two sums rather than the total dimension alone. In particular, one cannot replace the input dimension by the full block-diagonal dimension and apply the dense bound: the zero pattern matters.
+
+\section{Rectangular extension and an exact cyclic rank law}\label{sec:rect}
+This section directly uses Input C from the main ProveIt packages. Let $A_j,B_j,C_j$ now be rectangular of sizes $a_j\times b_j,b_j\times c_j,c_j\times a_j$. Let $A_j,B_j$ have length $L$ and $C_j$ length $2L-1$. Consider
+\begin{equation}\label{eq:trace}
+ P_L=\coef{2L-2}\sum_j\tr(A_jB_jC_j),\qquad
+ H(\mathbf a,\mathbf b,\mathbf c)=\max_{u\in\mathcal A}\sum_j(a_jb_j)^{u_1}(b_jc_j)^{u_2}(c_ja_j)^{u_3}.
+\end{equation}
+\begin{theorem}[Anisotropic scalar lower bound]\label{thm:rect}
+The division-free circuit cost of $P_L$ is $\Omega(LH(\mathbf a,\mathbf b,\mathbf c))$, uniformly in all dimensions and $L\ge1$. For fixed $x,y,z,\delta\ge0$ with dimensions $(\lceil N^x\rceil,\lceil N^y\rceil,\lceil N^z\rceil)$, $L=\lceil N^\delta\rceil$, and $J$ copies of this shape, the cost is
+\[
+ JN^{\delta+\Omega(x,y,z)+o(1)}
+\]
+as $N\to\infty$, provided at least one of $x,y,z,\delta$ is positive. Here the $o(1)$ is uniform in $J$. If all four are zero, the cost is $\Theta(J)$.
+\end{theorem}
+\begin{proof}
+Reverse differentiation of $P_L$ with respect to $C_j$ recovers all coefficients of $A_jB_j$. Bilinearization and evaluation at the $L$ roots give rank at least the asymptotic rank of the direct sum of $L$ copies of each rectangular matrix multiplication tensor. Input C evaluates that rank as $LH$. This proves the finite-size bound.
+
+For equal shapes, Input C and the support function in (\ref{eq:omega}) give $H=J N^{\Omega(x,y,z)+o(1)}$, with rounding errors bounded in the log scale uniformly in $J$. For the upper bound evaluate the three operands at $O(L)$ roots with sufficient padding to prevent aliasing (the total degree is at most $4L-4$). At each root use a rectangular multiplication algorithm of exponent $\Omega(x,y,z)+\eps$ followed by a trace pairing of cost $O(a_jc_j)$; then recover the desired coefficient by a linear combination. The cost of all transforms is $O_\eps(JL(ab+bc+ca)(1+\log L)^{1/2+\eps})$. Since $\Omega(x,y,z)$ is at least the sum of the largest two exponents, these transforms cost at most $JN^{\delta+\Omega+o(1)}$. The statement at $\eps=0$ is only an exponent statement, obtained by taking the infimum over positive $\eps$. The fully constant case follows from the rank bound and direct computation.\end{proof}
+
+For the cyclic version take all three lengths $L$ and define
+\[
+ Q_L=[t^0]\left(\sum_j\tr(A_jB_jC_j)\bmod(t^L-1)\right).
+\]
+As a trilinear tensor (the three groups consist of all $A$, all $B$, all $C$), it has an even stronger exact invariant.
+\begin{corollary}[Cyclic tensor rank at exponential scale]\label{cor:cyclic}
+Over $\C$, $\arank(Q_L)=L H(\mathbf a,\mathbf b,\mathbf c)$ for every finite list of positive dimensions and $L\ge1$.
+\end{corollary}
+\begin{proof}
+The discrete Fourier transform is an invertible linear change in each group of inputs. In the evaluation basis,
+\[
+ Q_L=\frac1L\sum_{r=0}^{L-1}\sum_j\tr(A_j(\xi^r)B_j(\xi^r)C_j(\xi^r)),
+\]
+where $\xi$ is a primitive $L$-th root. Absorb the common nonzero scalar in one group. The tensor is isomorphic to the direct sum of $L$ copies of each $\MM_{a_j,b_j,c_j}$; apply (\ref{eq:curved}).\end{proof}
+Note the distinction between this invariant and gate count. The diagonalization is free for rank, but the Fourier transform costs gates. For example take $a=b=c=1$ and one block. Corollary~\ref{cor:cyclic} gives asymptotic rank exactly $L$. Yet the circuit complexity of $Q_L$ is $L(\log L)^{1/2+o(1)}$: differentiation in $C$ returns cyclic convolution. For the lower bound fix $B$ to a chirp supported on $2N-1\le L$ consecutive coefficients, restrict $A$ to $N$ coefficients with $N=\lfloor(L+1)/2\rfloor$, and select coefficients $N-1$ through $2N-2$. Any wraparound from degree at least $L$ has index at most $3N-3-L<N-1$, so these outputs equal the ordinary convolution values in (\ref{eq:chirp}). Input B gives the lower bound; the DFT implementation gives the upper. Thus the logarithmic overhead is genuinely absent from the asymptotic rank measure, but present in actual arithmetic circuits. This is another way to see why both scales of Theorem~\ref{thm:main} are necessary.
+
+\section{Scope, checks, and open questions}
+The companion script checks the symmetric coefficient gadget (including small $d$, multiple blocks and derivative direction), the chirp identity, and the formal Newton/Jacobi algorithm using exact modular arithmetic. These tests validate algebraic identities at sample instances only. They are not evidence for the imported complexity theorems, a proof of asymptotic bounds, or an implementation of the catalogued fast Fourier/matrix algorithms. The proof above is the mathematical deliverable; no Lean formalization is claimed.
+
+The main theorem is restricted to $n_j,d\ge3$: for $n=1$ the determinant coefficient is just an input, and for $n=2$ a single coefficient is a sum of scalar dot products with linear arithmetic cost in $d$. For $d=1,2$ the cubic encoding also fails and the asserted matrix exponent need not hold. The arithmetic model and the real open-set promise are critical; no lower bound for approximate evaluation, floating point, Boolean or bit complexity, or branching algorithms is claimed. The precise $\eps=0$ upper bounds, finite-precision analogues, and logarithmic-scale anisotropic laws when the three rectangular dimensions are very different are not settled here. The full novelty claim is limited to the specific refinements proved above; they are not a claim of resolving an externally recognized open problem independently of the catalog hypotheses.
+
+\begin{thebibliography}{9}\small
+\bibitem{OAmm} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 Nov. 2026, ProveIt web statement 379.6, blob \texttt{03bd503e376165221cec01f6d41f6672a0232268}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalog statement}.
+\bibitem{OAfft} OpenAI, \emph{The logarithmic exponent of finite Fourier transforms}, 24 Nov. 2026, ProveIt web statement 379.4, blob \texttt{fc13d1e4f44df4700e55339fa6f79122024ff9f9}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.4-the-logarithmic-exponent-of-finite.md}{Catalog statement}.
+\bibitem{sum} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 Dec. 2026, blob \texttt{7fab5eef0c437e5b5d4e0fdb051f63b4f440f40c}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Source}.
+\bibitem{GJV} P. Giorgi, C.-P. Jeannerod and G. Villard, On the complexity of polynomial matrix computations, ISSAC 2003, pp. 135--142. \href{https://doi.org/10.1145/860854.860889}{doi:10.1145/860854.860889}.
+\bibitem{BS} W. Baur and V. Strassen, The complexity of partial derivatives, \emph{Theor. Comput. Sci.} 22 (1983), 317--330. \href{https://doi.org/10.1016/0304-3975(83)90110-X}{doi:10.1016/0304-3975(83)90110-X}.
+\bibitem{Sch} A. Sch\"onhage, Partial and total matrix multiplication, \emph{SIAM J. Comput.} 10 (1981), 434--455.
+\bibitem{Vill} G. Villard, On computing the determinant over a ring, 5 Nov. 2026. \href{https://arxiv.org/abs/2611.07786}{arXiv:2611.07786}. A related division-free ring determinant result; not needed in the present proof.
+\end{thebibliography}
+\end{document}

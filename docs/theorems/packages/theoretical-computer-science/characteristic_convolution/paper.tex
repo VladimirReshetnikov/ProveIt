@@ -1,0 +1,380 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.93in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,enumitem,xcolor,fancyhdr,hyperref}
+\definecolor{navy}{HTML}{17324D}
+\definecolor{teal}{HTML}{006F73}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,pdftitle={A characteristic-dependent complexity law for nonabelian convolution},pdfauthor={Research note},pdfsubject={Exact arithmetic complexity of modular and nonmodular group algebras}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{navy} CHARACTERISTIC-DEPENDENT CONVOLUTION}
+\fancyhead[R]{\small\sffamily\color{navy} RESEARCH NOTE}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathcal R}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\aug}{\operatorname{aug}}
+\newcommand{\pt}{\mathsf{P}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\PC}{\textsc{ProveIt}}
+\title{\vspace{-1.2em}\bfseries\color{navy} A characteristic-dependent complexity law\\[-1pt] for nonabelian convolution\\[6pt]\large\normalfont Modular near-linearity, exact spectral exponents, and a polynomial-center separation}
+\author{Research note derived from the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+Fix a prime $p$. Let $G$ have a central elementary abelian subgroup $Z$ of order $p^k$ and elementary abelian quotient of order $p^d$, with ordered-lift coordinates supplied. We prove an unconditional, uniform algorithm for convolution in characteristic $p$ taking
+\[
+ O_p\bigl(N\,\poly(d+k)\,M_p(d,(p-1)^2 k)\bigr),\qquad N=p^{d+k},
+\]
+where $M_p(d,D)$ counts $d$-variable reduced monomials of total degree at most $D$. The cutoff improves to $(p-1)k$ for bilinear section cocycles, and the variable count can decrease to the number of active first-operand coordinates. In particular the modular exponent is one whenever $k=o(d)$; for fixed $k$ the overhead is polylogarithmic. The algorithm expands the central cocycle in nilpotent variables and reduces the result to a controlled number of commutative truncated-polynomial products. In every characteristic different from $p$, the catalogued square matrix-multiplication exponent $9/4$ and asymptotic sum law give a matching exponent determined by
+\[
+ S(G)=p^d\sum_{\lambda\in Z^*}p^{\rk(B_\lambda)/8},
+\]
+where $B_\lambda$ is the alternating commutator form. The full convolution, its asymptotic tensor rank, and a single cubic coefficient obey the resulting sharp power law. Extraspecial groups attain the maximal gap $1$ versus $9/8$; every intermediate gap is realized. Even with a center of order $N^{1/65}$ we exhibit a family with modular exponent at most $1+7/65$ and nonmodular exponent exactly $1+8/65$. Modular inversion has the same near-linear upper bound up to logarithmic factors. The nonmodular exponent statements are deductions from the accepted source claims, not independent proofs of those claims.
+\end{abstract}
+
+\section{Main theorem and scope}
+
+The semisimple Fourier transform converts convolution into matrix multiplication. In modular characteristic that transform does not exist: all the central $p$-th roots of unity collapse to $1$. This is usually a complication. Here it is the source of an algorithmic advantage: the collapsed central characters leave nilpotent variables, and the noncommutative cocycle becomes a polynomial of bounded degree.
+
+\paragraph{Model.} Fix a prime $p$ and a coefficient field $K$. A circuit is a formal, division-free scalar arithmetic circuit over $K$ with binary addition, subtraction and multiplication and arbitrary field constants. Size counts all gates, including linear transformations. We ask for the polynomial map, not just its values as a function on a finite field. For the modular algorithm we also give a uniform scalar-operation construction from a compact group presentation. Inversion uses division and is explicitly separated. For a sequence of groups with $N\to\infty$, the complexity exponent is the infimum of $a$ such that, for each $\epsilon>0$, size is $O_\epsilon(N^{a+\epsilon})$ along the sequence. Equivalently it is the limsup of logarithmic size ratios. Constants can depend on $p,K$ and on $\epsilon$, not on the group in the family. Nonmodular upper bounds use nonuniform matrix-multiplication circuits; no claim of uniform construction of these source circuits is needed. All group elements are given in a fixed coordinate order, not by an $N^2$-entry multiplication table.
+
+\begin{definition}[Central presentation]
+A group in this note fits into
+\[
+ 1\longrightarrow Z\cong\F_p^k\longrightarrow G
+ \longrightarrow V\cong\F_p^d\longrightarrow1,
+ \qquad Z\subseteq Z(G).
+\]
+The ordered lifts of the standard basis of $V$ and the basis of $Z$ are part of the presentation. Set
+\[
+ M_p(h,D)=\#\{\alpha\in\{0,\ldots,p-1\}^h:\ |\alpha|\le D\}.
+\]
+For $\lambda\in Z^*=\operatorname{Hom}(Z,\F_p)$, let $B_\lambda(u,v)=\lambda([s(u),s(v)])$, with $[x,y]=xyx^{-1}y^{-1}$ and $s$ any section. Write $2r_\lambda=\rk_{\F_p}B_\lambda$ and
+\begin{equation}\label{eq:S}
+ S(G)=p^d\sum_{\lambda\in Z^*} p^{r_\lambda/4}.
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Characteristic complexity separation]\label{thm:main}
+Let $G$ have the above presentation and $N=|G|=p^{d+k}$. Let $C_K(G)$ be the minimum formal circuit size for full group convolution. Let $T_K(G)$ be the corresponding size for the single scalar $[1](abc)$, where $a,b,c\in K[G]$ and $[1]$ selects the identity coefficient.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item If $\operatorname{char}K=p$, then, unconditionally,
+\begin{equation}\label{eq:modbound}
+ C_K(G),T_K(G)=O_p\bigl(N (1+d+k)^c M_p(d,(p-1)^2 k)\bigr)
+\end{equation}
+for an absolute constant $c$ (e.g., a generous bound $c=8$ suffices for the elementary implementation below). If the cocycle is bilinear, replace $(p-1)^2k$ by $(p-1)k$. More generally, if the cocycle at a fixed second argument is a supplied sparse polynomial of degree at most $\delta$ in only $h$ first-argument coordinates, the monomial factor is $M_p(h,\delta(p-1)k)$, with polynomial overhead in the presentation, when each polynomial has polynomially many monomials. The modular algorithms are uniform and use constants in $\F_p$.
+\item If $\operatorname{char}K\ne p$, accepting the inputs in Section~\ref{sec:inputs}, then for every $\epsilon>0$,
+\begin{equation}\label{eq:nonmodbound}
+ \Omega(S(G))\ \le\ C_K(G),T_K(G)\ \le\ O_{p,K,\epsilon}(N^\epsilon S(G)).
+\end{equation}
+Moreover $\arank_K(K[G])=S(G)$, where the rank is that of the multiplication tensor.
+\item If $k=o(d)$, the modular exponent is exactly one. The nonmodular exponent is
+\begin{equation}\label{eq:contlaw}
+ 1+\limsup_{N\to\infty}\frac{\max_\lambda r_\lambda}{4(d+k)}
+ =1+\frac18\limsup_{d\to\infty}\frac{\max_\lambda\rk B_\lambda}{d}.
+\end{equation}
+In particular every value in $[1,9/8]$ occurs, paired with modular exponent one. The maximum possible nonmodular exponent in this class (even without $k=o(d)$) is $9/8$.
+\end{enumerate}
+\end{theorem}
+
+Here and below the general sparse-polynomial variant assumes that the coefficients for each second argument can be generated in polynomial time in $d+k$ (or are fixed circuit constants for a nonuniform bound). The basic ordered-lift presentation always meets that condition. The exponent-one assertion includes actual uniform $N^{1+o(1)}$ time over the fixed finite field $\F_p$, on a random-access machine with bit overhead at most polylogarithmic, since indexing takes $O(\log N)$ bits. For arbitrary fields it is a field-operation statement.
+
+\section{Accepted catalog inputs}\label{sec:inputs}
+
+The requested root index and its \texttt{web} directory were both retrieved through GitHub; selected relevant statements and packages were read in detail. The snapshot examined is commit \texttt{e3d5504268d8f568f91f89127bf188c1b7583a61}; individual blob hashes are recorded in the accompanying manifest. The index reports 307 research packages and 2,175 theorem, proposition and corollary statements. The web index covers three vendor collections and two Hexagon surveys. Only the following two mathematical inputs are assumed in the conditional conclusions.
+
+\begin{enumerate}[label=\textbf{I\arabic*.},leftmargin=3em]
+\item \textbf{Square matrix multiplication.} For every field $E$, the square formal matrix-multiplication exponent is $\omega_E=9/4$. Thus for every $\eta>0$ there are circuits of size $O_{E,\eta}(m^{9/4+\eta})$ for multiplication of two $m$-by-$m$ matrices. Source: the web catalog's OpenAI family 379.6, \emph{The matrix multiplication exponent is nine fourths}~\cite{openai}. Only the square exponent, not the stronger rectangular theorem, is needed here.
+\item \textbf{Asymptotic sum formula for split semisimple algebras.} For a finite product $A=\prod_i M_{m_i}(E)$, its multiplication tensor has $\arank_E(A)=\sum_i m_i^{9/4}$. The catalog states the same formula for a separable algebra using its blocks over the algebraic closure. Source: \texttt{asymptotic\_sum\_formula}, Theorem 5.2 and Corollary 5.3~\cite{sumformula}. In fact the needed lower bound is the classical asymptotic sum inequality with the accepted value of $\omega$; the upper bound also follows from asymptotic-rank subadditivity on these square blocks.
+\end{enumerate}
+
+The conditional proof does not assume that a nonsemisimple algebra has rank given by its simple quotient. That would omit the radical and would not justify the modular result. The modular algorithm below, including all its uniformity assertions and the entropy estimate, is independent of I1--I2. In particular the separation can equivalently be stated with the symbol $\omega_K$ in place of $9/4$ on the nonmodular side, using the standard asymptotic sum law. The numerical gap in this paper uses the stipulated value.
+
+\section{An elementary coordinate description}
+
+Write $x_1,\ldots,x_d$ for the ordered lifts and $z_1,\ldots,z_k$ for the basis of $Z$. For $u\in\F_p^d,w\in\F_p^k$ write the corresponding element as
+\[
+ (u,w)=s(u)z^w=x_1^{\widetilde u_1}\cdots x_d^{\widetilde u_d}z_1^{\widetilde w_1}\cdots z_k^{\widetilde w_k},
+\]
+where a tilde denotes the representative in $\{0,\ldots,p-1\}$. These are unique coordinates. Put $c_{ij}\in\F_p^k$ for the central commutator determined by $x_i x_j=x_jx_i z^{c_{ij}}$ for $i>j$, and $t_i\in\F_p^k$ for $x_i^p=z^{t_i}$. The arrays $c_{ij},t_i$ are the compact input. Collection of ordered lifts gives
+\begin{align}
+ (u,w)(v,w')&=(u+v,w+w'+b(u,v)),\\
+ b(u,v)&=\sum_{i>j}u_i v_j c_{ij}
+      +\sum_i\mathbf1_{\{\widetilde u_i+\widetilde v_i\ge p\}}t_i .\label{eq:cocycle}
+\end{align}
+All additions in the coordinates are modulo $p$. The first sum records the number of swaps; the second records the single carry in each power of a lift. Both terms are normalized additive $2$-cocycles. The carry identity follows by counting total carries in the addition of three representatives in either parenthesization, so the formula also defines a group from arbitrary such arrays. In particular it is valid even when some lifts have order $p^2$.
+
+For each fixed $v$, the carry is a univariate function on $\F_p$, hence a polynomial of degree at most $p-1$. Explicitly, its polynomial is
+\[
+ \sum_{a=p-\widetilde v_i}^{p-1}\bigl(1-(U_i-a)^{p-1}\bigr).
+\]
+For $v_i=0$ the sum is empty. Each component of $b(U,v)$ is therefore a sum of a constant and at most $O_p(d)$ univariate monomials of degree at most $p-1$. For $p=2$ the carry is $u_i v_i$, and for arbitrary $p$ the carry terms vanish if $t_i=0$ for every $i$. In those cases $b$ is bilinear. Since the carry is symmetric,
+\[
+ [s(u),s(v)]=z^{b(u,v)-b(v,u)}.
+\]
+This proves that $B_\lambda$ is an alternating bilinear form, independent of the section, of even rank (also for $p=2$). Computing it from the presentation takes polynomial work in $d+k$ per $\lambda$.
+
+\section{A characteristic-\texorpdfstring{$p$}{p} convolution primitive}
+
+We give an explicit proof of a near-linear operation count for the commutative truncated polynomial rings needed in the reduction. It is a multi-index version of ranked subset convolution, which has classical antecedents~\cite{bhkk}.
+
+\begin{lemma}[Truncated multiplication]\label{lem:truncated}
+Fix $p$ and let $K$ have characteristic $p$. For any $m\ge0$, the product of two elements of
+\[
+ K[X_1,\ldots,X_m]/(X_1^p,\ldots,X_m^p)
+\]
+in their $p^m$-entry monomial coordinates takes $O_p(p^m(1+m)^2)$ scalar operations. The algorithm uses only prime-field constants and works over a commutative $K$-algebra as coefficient ring as well, with operations counted there.
+\end{lemma}
+\begin{proof}
+For a multi-index $a$ in $\{0,\ldots,p-1\}^m$, put $a!=\prod_i a_i!$, $|a|=\sum_i a_i$, and $\binom{a}{b}=\prod_i\binom{a_i}{b_i}$. Every $a!$ is invertible in $K$. Let $f_b,g_b$ be the coefficient arrays. Form, at every $a$, the short polynomials
+\[
+ F_a(t)=\sum_{b\le a}\binom{a}{b}b! f_b t^{|b|},\qquad
+ G_a(t)=\sum_{b\le a}\binom{a}{b}b! g_b t^{|b|}.
+\]
+Compute these by applying the tensor product of $m$ one-coordinate binomial transforms to coefficientwise ranked arrays. Next compute $H_a=F_aG_a$ modulo $t^{(p-1)m+1}$ and apply the inverse binomial transform,
+\[
+ J_a(t)=\sum_{c\le a}(-1)^{|a-c|}\binom{a}{c}H_c(t).
+\]
+To see the identity, regard $a$ as a set of labeled items of $m$ types, with $a_i$ items of type $i$. The summands of $H_c$ choose two subsets of such a set of type sizes $c$, weighted by the factorial-scaled coefficients. Inclusion--exclusion over the omitted items leaves only pairs whose union is the whole set of type sizes $a$. Extracting degree $|a|$ forces the pair to be disjoint. Its type counts $b,b'$ satisfy $b+b'=a$, and there are $\binom{a}{b}$ choices. Therefore
+\[
+ [t^{|a|}]J_a(t)=\sum_{b+b'=a}\binom{a}{b}b!b'!f_b g_{b'}
+ =a!\sum_{b+b'=a}f_b g_{b'}.
+\]
+Division by the constant $a!$ is multiplication by its inverse. This proves the formula, including in finite characteristic. There are $p^m$ short polynomials of degree $O_p(m)$; naive multiplication and the $m$ tensor-product transform stages cost $O_p(p^m(1+m)^2)$ operations in total. The case $m=0$ is ordinary scalar multiplication.
+\end{proof}
+
+\begin{corollary}[Abelian modular convolution]\label{cor:abelian}
+Convolution on $\F_p^m$ in characteristic $p$ costs $O_p(p^m(1+m)^2)$ operations in group coordinates. The same applies to a product with already converted nilpotent coordinates in any chosen subset of the variables.
+\end{corollary}
+\begin{proof}
+In $K[C_p]$, with generator $z$, set $X=z-1$. Then $X^p=z^p-1=0$ and $z^j=(1+X)^j$. The change from group to monomial basis is the invertible triangular binomial transform (inverse given by $(z-1)^j$), costing $O_p(p^m(1+m))$ by tensor-product application. Use Lemma~\ref{lem:truncated}, then invert the required basis changes.
+\end{proof}
+
+\section{Nilpotent expansion of the cocycle}\label{sec:modular}
+
+Assume $\operatorname{char}K=p$, and set $T_j=z_j-1$. The central group algebra is
+\[
+ R=K[Z]\cong K[T_1,\ldots,T_k]/(T_1^p,\ldots,T_k^p).
+\]
+Write the input elements in the group algebra as $a=\sum_u s(u)F_u(T)$ and $b=\sum_v s(v)G_v(T)$. This conversion costs $O_p(N(1+k))$. The coefficient of $s(w)$ in their product is
+\begin{equation}\label{eq:twisted}
+ H_w(T)=\sum_{u+v=w}F_u(T)G_v(T)\prod_{j=1}^k(1+T_j)^{\widetilde b_j(u,v)}.
+\end{equation}
+The exponent on each factor is the representative of an element of $\F_p$. For any $r\in\{0,\ldots,p-1\}$, the polynomial $\binom{X}{r}=X(X-1)\cdots(X-r+1)/r!$ has the desired values on $\F_p$. Hence, working in the quotient by $U_i^p-U_i$, for each fixed $v$,
+\begin{align}
+ C_v(U,T)&=\prod_{j=1}^k\left(\sum_{r=0}^{p-1}\binom{b_j(U,v)}r T_j^r\right)\nonumber\\
+ &=\sum_{\substack{\alpha\in\{0,\ldots,p-1\}^d\\ |\alpha|\le (p-1)^2 k}} U^\alpha C_\alpha(v;T).\label{eq:expansion}
+\end{align}
+Indeed before reduction the total degree in $U$ is at most $(p-1)^2k$ by (\ref{eq:cocycle}); the reduction $U_i^p\mapsto U_i$ cannot increase degree. If $b$ is bilinear the degree is at most $(p-1)k$. If only $h$ variables occur and their polynomial degree is at most $\delta$, the analogous cutoff is $\delta(p-1)k$ in $h$ variables. No inverse of $p$ has been used.
+
+For each occurring monomial put
+\[
+ A_\alpha(u;T)=u^\alpha F_u(T),\qquad
+ D_\alpha(v;T)=C_\alpha(v;T)G_v(T).
+\]
+Then (\ref{eq:twisted}) becomes the following exact separation identity:
+\begin{equation}\label{eq:mainid}
+ \boxed{\displaystyle H=\sum_{\alpha} A_\alpha*_{V}D_\alpha,}
+\end{equation}
+where $*_{V}$ is now ordinary abelian convolution with coefficients in $R$. This is the key reduction: noncommutativity is paid for by the number of reduced monomials of a low-degree polynomial, not by a sum of irreducible matrix-block costs.
+
+\begin{lemma}[Uniform construction and cost]\label{lem:cost}
+For the ordered-lift presentation, all coefficient tables in (\ref{eq:expansion}) can be generated in $O_p(N\,M_p(d,(p-1)^2k)\,\poly(d+k))$ operations over $\F_p$, with polynomial overhead of fixed degree. Once generated, (\ref{eq:mainid}) costs $O_p(N(1+d+k)^2)$ field operations per monomial, up to the cost of computing powers $u^\alpha$, which is polynomial in $d+k$. The same estimates with the reduced monomial count apply in the stated sparse-polynomial variant.
+\end{lemma}
+\begin{proof}
+Here is an explicit construction to avoid hiding a quadratic cost in the number of monomials. Fix $v$. Store coefficients indexed by the reduced $U$-monomials of degree at most $D=(p-1)^2 k$ and the $T$-monomials in the coordinates processed so far. At stage $j$, for each previous $T$-monomial with its polynomial $P(U)$, produce its extensions by $T_j^r$ successively by the recurrence
+\[
+ P_0=P,\qquad P_r=P_{r-1}\,(b_j(U,v)-(r-1))/r \quad (1\le r<p).
+\]
+All multiplications are by a polynomial with $O_p(d)$ monomials. Reduce exponents by $U_i^p=U_i$ as they appear. Intermediate degrees remain within $D$. Every sparse multiplication costs at most $M_p(d,D)\,O_p(d)$ arithmetic operations plus polynomial index overhead (store exponent vectors, or use a trie of bounded-degree reduced monomials). There are at most $p^k$ stored $T$-monomials at a stage, and at most $k$ stages. The cost per $v$ is $O_p(p^k M_p(d,D)\poly(d+k))$; multiplying by $p^d$ gives the claim. For a supplied polynomial with polynomially many monomials replace $O_p(d)$ by its sparsity. In the general variant the polynomial-degree overhead also depends on that fixed polynomial sparsity bound.
+
+For a fixed $\alpha$, form $A_\alpha$ by scaling and form $D_\alpha$ by $p^d$ independent truncated products in $k$ variables, each handled by Lemma~\ref{lem:truncated}. For the convolution over $V$, convert its $d$ group coordinates into the nilpotent basis, leaving the existing $k$ central variables untouched. The product is then exactly truncated multiplication in $d+k$ variables, followed by the inverse conversion on the $d$ coordinates, as in Corollary~\ref{cor:abelian}. The total is $O_p(N(1+d+k)^2)$ apart from polynomial overhead for indexing, constants and monomial weights. Add the resulting arrays and invert the initial central basis transform. The construction of all monomials by recursion on coordinates, the sparse polynomial multiplications, and the transforms take at most a fixed polynomial overhead in $1+d+k$; for the ordered-lift input the exponent $8$ is more than sufficient, even if each index update uses a full exponent-vector scan. All constants used in the computations are in the prime field. No generic interpolation requiring a large coefficient field is used.
+\end{proof}
+
+This proves Theorem~\ref{thm:main}(a) for full convolution. The upper bound for the cubic scalar follows by an additional $O(N)$ pairing with the third input: $[1](abc)=\sum_{g\in G}(ab)_g c_{g^{-1}}$. The group inverse permutation can be computed from the presentation in $N\poly(d+k)$ time or hardwired into the circuit.
+
+\section{The exact nonmodular exponent}\label{sec:nonmodular}
+
+We prove the block decomposition and the cost of the coordinate transformations. Merely citing abstract semisimplicity would not suffice for a total gate upper bound, since an arbitrary basis change could have quadratic cost in $N$.
+
+\begin{lemma}[Fast block coordinates]\label{lem:block}
+Let $\operatorname{char}K\ne p$. Over a finite extension $E/K$ of degree at most $p(p-1)$,
+\begin{equation}\label{eq:decomp}
+ E[G]\cong\prod_{\lambda\in Z^*}\prod_{\nu=1}^{p^{d-2r_\lambda}}M_{p^{r_\lambda}}(E).
+\end{equation}
+The isomorphism and inverse can be computed in $O_p(N\poly(d+k))$ operations over $E$ using the supplied group coordinates.
+\end{lemma}
+\begin{proof}
+Adjoin a primitive $p^2$-th root of unity $\xi$ and set $\zeta=\xi^p$. The extension degree is bounded by the degree of the cyclotomic polynomial $\Phi_{p^2}$, since the characteristic is not $p$. First apply a length-$p$ tensor-product Fourier transform in the $k$ central coordinates, for each $u\in V$. The central character $\lambda$ produces a $p^d$-dimensional twisted group algebra with basis $e_u$ and multiplication
+\[
+ e_u e_v=\zeta^{\lambda(b(u,v))}e_{u+v}.
+\]
+Choose a symplectic basis $a_1,b_1,\ldots,a_r,b_r$ for $B_\lambda$ together with radical basis $h_1,\ldots,h_{d-2r}$, where $r=r_\lambda$. This exists for every alternating form, including characteristic two, by the usual pairing-and-orthogonalization induction. In the twisted group algebra the corresponding generators have $p$-th powers in $\langle\zeta\rangle$. Rescale each by a power of $\xi$ so that its $p$-th power is $1$. In the new generators all commutators are trivial except the symplectic pairs, where the relation is $AB=\zeta BA$. Ordered monomials in these generators form a basis: each is a nonzero scalar times one old $e_u$, and the new quotient coordinates are a linear basis.
+
+Represent each pair by the shift and phase matrices on the standard basis $(v_t)_{t\in\F_p}$,
+\[
+ Pv_t=v_{t+1},\qquad Qv_t=\zeta^{-t}v_t.
+\]
+They obey $PQ=\zeta QP$ and have order $p$. The $p^2$ matrices $P^aQ^b$ are a basis of $M_p(E)$: for each fixed $a$, the entries on the corresponding shifted diagonal are the length-$p$ Fourier transform of the $b$-coefficients. Tensoring this argument over $r$ pairs gives $M_{p^r}(E)$, and ordinary Fourier on the commuting radical generators gives $p^{d-2r}$ independent copies. This proves (\ref{eq:decomp}), including its dimension $\sum_\lambda p^{d-2r}p^{2r}=p^{d+k}$.
+
+For the complexity, the initial central transform costs $O_p(kN)$. For each $\lambda$, Gaussian elimination on the alternating form takes $\poly(d+k)$ operations in $\F_p$. The ordered-monomial coordinate conversion is a permutation and a rescaling of $p^d$ entries; its phases can be computed by the group presentation in $\poly(d+k)$ work per entry. The radical Fourier transform costs $O_p((d-2r)p^d)$. Finally, for each radical character and each shift vector $a\in\F_p^r$, compute a tensor-product length-$p$ transform of the phase vector $b\in\F_p^r$. The matrix entry at row $t+a$, column $t$ is $\sum_b f_{a,b}\zeta^{-b\cdot t}$. These transforms take $O_p(r p^d)$ operations per $\lambda$. Inversion uses the reverse operations; the length-$p$ Fourier inverse is available since $p$ is invertible in $E$. Summing over $p^k$ characters proves the claimed bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(b)]
+Apply I2 to the blocks of Lemma~\ref{lem:block} (or to their algebraic-closure extension as in the catalogued theorem). The asymptotic rank is
+\[
+ \sum_{\lambda}p^{d-2r_\lambda}(p^{r_\lambda})^{9/4}
+ =p^d\sum_\lambda p^{r_\lambda/4}=S(G).
+\]
+The source separable-algebra statement gives this equality over $K$ even if $K$ is not splitting. For the lower bound it would suffice to extend scalars to $E$, since a circuit over $K$ remains valid over $E$.
+
+To translate rank to total circuit size, retain at each gate the four bihomogeneous components of degrees $(0,0),(1,0),(0,1),(1,1)$ in the two input arrays. A multiplication creates at most two new products of one linear form in the first input and one in the second; all other contributions to bidegree $(1,1)$ are linear combinations of previously formed products. By induction, a size-$L$ division-free circuit for the bilinear map has tensor rank at most $2L$. Ordinary rank is at least asymptotic rank, proving $C_K(G)\ge S(G)/2$.
+
+For the upper bound use the fast block coordinates and I1 with slack $\eta>0$, multiply all the blocks, and invert the transform. The cost of block multiplication is at most
+\[
+ O_{E,\eta}\!\left(\sum_\lambda p^{d-2r_\lambda}p^{(9/4+\eta)r_\lambda}\right)
+ \le O_{E,\eta}(N^\eta S(G)).
+\]
+Since $S(G)\ge N$, all transform and presentation costs are absorbed by arbitrary fixed positive exponent slack. Over $K$, simulate each operation in the fixed finite extension $E$ by its coordinate operations over $K$, with bounded overhead depending only on $p$ and the chosen extension. This proves the upper bound for every fixed coefficient field of characteristic different from $p$.
+
+For the scalar $[1](abc)$, full convolution followed by pairing gives the upper bound. Conversely, its formal partial derivatives with respect to the coordinates of $c$ are precisely $(ab)_{g^{-1}}$. Reverse differentiation of a division-free scalar arithmetic circuit has size $O(L+N)$: traverse the gates backwards, distributing each adjoint through an addition and applying the product rule through a multiplication. This is valid in every characteristic (see also the classical differentiation theorem~\cite{bs}). The scalar depends on every coordinate of each input, since the coefficient of $a_g b_1 c_{g^{-1}}$ is one, and likewise for the other inputs. A binary-gate scalar circuit depending on $N$ distinct input variables has at least $N-1$ gates, by counting edges of its connected ancestor DAG. Thus $L+N=O(L)$ for $N\ge2$, and $T_K(G)=\Omega(C_K(G))=\Omega(S(G))$. The $N=1$ case is constant. This establishes the full claim.
+\end{proof}
+
+\section{Sharp exponents and examples}\label{sec:examples}
+
+\subsection{The entropy bound and small-center law}
+
+For $D\ge0$ and $0<t\le1$, a generating-function estimate gives
+\begin{equation}\label{eq:entropy}
+ M_p(h,D)\le t^{-D}(1+t+\cdots+t^{p-1})^h.
+\end{equation}
+Also $M_p(h,D)\le\binom{h+D}{D}$ by counting unrestricted nonnegative monomials of degree at most $D$. If $D=o(h)$, then $\log M_p(h,D)=o(h)$: for $D\ge1$, use $\binom{h+D}{D}\le (e(h+D)/D)^D$ and $x\log(1/x)\to0$. The case $D=0$ has $M=1$. With $h=d$, fixed $p$, and $k=o(d)$, the right side of (\ref{eq:modbound}) is $N^{1+o(1)}$. For a fixed $k$ it is $N\polylog N$. The rank flattening of multiplication in any unital $N$-dimensional algebra has rank $N$, since $x\mapsto (y\mapsto xy)$ is injective by evaluation at the identity. Therefore $C_K(G)\ge N/2$ in every characteristic, and the scalar lower bound follows either by differentiation or variable dependence. The modular exponent is exactly one; the modular asymptotic tensor rank also lies between $N$ and $N^{1+o(1)}$ along such families, without claiming exact rank $N$ for each individual group.
+
+On the nonmodular side, (\ref{eq:S}) implies
+\[
+ p^{d+r_{\max}/4}\le S(G)\le p^{d+k+r_{\max}/4},\qquad
+ r_{\max}=\max_\lambda r_\lambda\le d/2.
+\]
+Consequently if $k=o(d)$,
+\[
+ \log_N S(G)=1+\frac{r_{\max}}{4(d+k)}+o(1),
+\]
+and (\ref{eq:nonmodbound}) proves (\ref{eq:contlaw}). In general $S(G)\le N p^{d/8}\le N^{9/8}$. This finishes the exponent calculation in Theorem~\ref{thm:main}(c), except for the explicit examples below.
+
+\subsection{Extraspecial groups and the full interval of gaps}
+
+Let $H_{p,r}$ be the group on $(x,y,z)\in\F_p^r\times\F_p^r\times\F_p$ with multiplication
+\begin{equation}\label{eq:heis}
+ (x,y,z)(x',y',z')=(x+x',y+y',z+z'+y\cdot x').
+\end{equation}
+For $r\ge1$ it is extraspecial: its center and commutator subgroup both equal the $z$ coordinate, and the quotient is elementary abelian. (For $p=2$ the group has exponent four; nothing in the proof excludes this.) The commutator form for nonzero $\lambda$ is a nondegenerate alternating form on $2r$ variables. Thus
+\begin{equation}\label{eq:heiss}
+ N=p^{2r+1},\qquad S(H_{p,r})=p^{2r}\bigl(1+(p-1)p^{r/4}\bigr).
+\end{equation}
+By Theorem~\ref{thm:main} the modular exponent is $1$ with a polylogarithmic overhead; the nonmodular exponent is $9/8$ for the same family of multiplication tables. This is also true for the single cubic observable.
+
+For any $\theta\in[0,1]$, take integers $r_d=\lfloor\theta d/2\rfloor$ and the group $H_{p,r_d}\times C_p^{d-2r_d}$, interpreting $H_{p,0}=C_p$. Use the same central subgroup of dimension one, with the extra factors in the quotient. The largest commutator rank is $2r_d$, hence the nonmodular exponent is $1+\theta/8$ and the modular exponent is one. This proves the sharp continuum assertion. It is a statement about formal arithmetic circuits for the same indexed group basis; it does not assert a matching lower bound in a bit model or for arbitrary finite-field value-oracle algorithms.
+
+\subsection{A polynomially growing center}
+
+The small-center hypothesis is not necessary for a strict separation. In the next example the center is a fixed positive power of the full input length.
+
+\begin{theorem}[Separation with a large center]\label{thm:large}
+For $s\ge1$, let $L=\F_{2^s}$ and $G_s=L^{32}\times L^{32}\times L$, with (\ref{eq:heis}) interpreted over $L$. Then $N=2^{65s}$ and $|Z|=N^{1/65}$. For the full convolution and the scalar $[1](abc)$, the characteristic-two exponent is at most
+\[
+ 1+\frac{32H_2(1/32)}{65}<1+\frac{7}{65},
+\]
+where $H_2(x)=-x\log_2x-(1-x)\log_2(1-x)$. Under I1--I2 the exponent in every fixed field of characteristic other than two is exactly $1+8/65$. In particular the arithmetic-exponent gap is greater than $1/65$.
+\end{theorem}
+\begin{proof}
+As a vector space over $\F_2$ the quotient has dimension $64s$ and the center has dimension $s$. Every nonzero linear functional $\lambda:L\to\F_2$ yields a nondegenerate commutator form: if $(x,y)\ne0$, the value $y\cdot x'-y'\cdot x$ ranges over all of $L$ as $(x',y')$ varies, so at least one choice has nonzero $\lambda$-value. It follows that $r_\lambda=32s$ for all $\lambda\ne0$ and $r_0=0$. Hence
+\[
+ S(G_s)=2^{64s}\left(1+(2^s-1)2^{8s}\right)=\Theta(2^{73s}).
+\]
+The nonmodular claim follows from (\ref{eq:nonmodbound}).
+
+For the modular bound, the bilinear cocycle $y\cdot x'$ depends on only the $32s$ binary coordinates of $y$ in the first argument. Its component polynomials are linear in those coordinates for fixed second argument and the coefficients are computed from the field multiplication table in polynomial time in $s$ (a basis and structure constants of $L$ suffice). Thus the monomial count is $M_2(32s,s)=\sum_{j\le s}\binom{32s}{j}$. The estimate (\ref{eq:entropy}) with $t=1/31$ gives $M_2(32s,s)\le 2^{32s H_2(1/32)}$. Finally
+\[
+ 32H_2(1/32)=5+31\log_2(32/31)<5+\log_2 e<7,
+\]
+using $\log(1+1/31)<1/31$ and $e<4$. Divide the logarithm of the cost by $65s$ and absorb polynomial factors into the exponent slack. The modular and nonmodular intervals are disjoint as asserted. No equality is claimed for the modular exponent of this polynomial-center family.
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Family & Characteristic $p$ & Characteristic $\ne p$ (I1--I2)\\
+\midrule
+Abelian groups in the class & $1$ & $1$\\
+$H_{p,r}$, $r\to\infty$ & $1$ & $9/8$\\
+$H_{p,\lfloor\theta d/2\rfloor}\times C_p^{d-2\lfloor\theta d/2\rfloor}$ & $1$ & $1+\theta/8$\\
+$H_{2^s,32}$ of Theorem~\ref{thm:large} & $\le 1+32H_2(1/32)/65$ & $1+8/65$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Modular inversion and other consequences}
+
+\begin{corollary}[Inversion on the unit group]\label{cor:inverse}
+In characteristic $p$, inversion of $a\in K[G]$ on the domain $\aug(a)\ne0$, where $\aug(a)=\sum_g a_g$, has the modular convolution upper bound of Theorem~\ref{thm:main}(a) times $O_p(1+\log(d+k+1))$, plus $O(N)$ work and one field inversion. The unit test is the single augmentation test. In particular, inversion is uniform near-linear for $k=o(d)$ and has polylogarithmic overhead for fixed $k$.
+\end{corollary}
+\begin{proof}
+Let $I=\ker\aug$ and let $J$ be the ideal generated by the central elements $T_j=z_j-1$. Then $J^{(p-1)k+1}=0$ by total degree, and $K[G]/J\cong K[V]$. Its augmentation ideal is nilpotent of degree at most $(p-1)d+1$ by the commutative truncated-polynomial presentation. Hence
+\[
+ I^{((p-1)d+1)((p-1)k+1)}=0.
+\]
+For $\aug(a)\ne0$, let $u=1-a/\aug(a)\in I$ and write $D=((p-1)d+1)((p-1)k+1)$. A geometric series gives the inverse. More efficiently choose $2^t\ge D$ and compute
+\[
+ a^{-1}=\aug(a)^{-1}\prod_{j=0}^{t-1}(1+u^{2^j}).
+\]
+The identity holds because the product equals $\sum_{i=0}^{2^t-1}u^i$ even in a noncommutative algebra (only powers of the same element occur); $u^{2^t}=0$. Repeated squaring and multiplication need $O(1+\log D)$ convolutions. If $\aug(a)=0$, the algebra homomorphism $\aug$ rules out invertibility. This proves both the test and the cost.
+\end{proof}
+
+The multiplication algorithm also evaluates arbitrary fixed-length word products, and powers by the usual binary powering with only the corresponding number of calls. It does not assert a lower bound for a single coefficient of an inverse or for unrestricted rational circuits; those are separate questions. The inversion corollary uses an exact field inverse, not numerical approximation. If $K=\F_p$ and $p$ is fixed, this operation is a constant-size lookup or polynomial.
+
+\section{Related work, novelty boundary, and proof audit}
+
+The nonmodular part rests on a familiar idea: finite-group Fourier analysis converts convolution into products of matrices. Classical work on Fourier inversion and group convolution~\cite{rockmore} gives operation-count formulas involving character degrees and transform costs. The catalog already contains \texttt{asymptotic\_sum\_formula}, whose semisimple law is our input, and \texttt{nonabelian\_convolution\_complexity}, which gives entropy laws for direct powers of split semisimple algebras. The \texttt{hidden\_complexity\_2026-12-02} package gives a related twisted-XOR complexity transition; \texttt{asymptotic\_complexity\_barriers\_2026-12-02} uses nonmodular two-step groups to encode hard weight enumerators. The \texttt{subset\_transform\_complexity\_2026-12-01} package treats ranked subset transforms, and the broader catalog includes a characteristic dichotomy for an infinite simple group, concerning direct finiteness rather than convolution cost. These ingredients and conclusions are not claimed as new here.
+
+The proposed contribution is the modular low-degree separation formula (\ref{eq:mainid}), its explicit uniform coefficient ledger and monomial-count bound (including carries), and the synthesis with the nonmodular law into a sharp characteristic-exponent interval and a separation with polynomially growing center. Targeted web searches for modular group-algebra convolution algorithms, tensor rank of modular group algebras, and extraspecial-group multiplication found work on modular algebra structure and classical nonmodular transforms, but did not establish prior publication of this precise combination. This is a limited novelty screen, not certification of worldwide priority. The phrase ``sharp'' applies to the small-center exponent law and the nonmodular exponent, not to the entire modular upper bound when $k$ is a positive fraction of $d$.
+
+\paragraph{Verification.} The accompanying standard-library Python program implements the ranked binomial transforms, the nilpotent cocycle expansion, the exact modular algorithm, and independent direct group convolution. It also constructs every nonmodular block over small splitting finite fields by explicit symplectic lifts, checks the linear isomorphism by exact row reduction, verifies block multiplication, and checks the geometric-series inverse on units. The recorded run passes 30 truncated-product cases, 20 group cases over $p=2,3,5$ (including abelian groups, extraspecial groups, zero-sized quotient or center, and nontrivial lift powers), and 20 inverses. These are finite identity checks, not measurements of the asymptotic exponent or a formalization of the proof. The nonmodular reference uses ordinary dense matrix multiplication, not a purported implementation of I1.
+
+\paragraph{Scope and limitations.} The main lower bounds are formal algebraic-circuit bounds in the stated scalar model. They do not automatically hold for Boolean circuits computing a function over a fixed finite field, or for arbitrary bit algorithms, numerical approximation, bounded precision, or unit-cost matrix oracles. The group presentation and coordinate order are supplied; converting a black-box or arbitrary permutation group to that presentation is not covered. We accept the recent source claims as requested, without rebuilding their proofs, and have not formalized the new argument in Lean. The direct upper bound in characteristic $p$ is independent of the recent inputs. No repository modification was made.
+
+\section{Further research questions}
+
+\begin{enumerate}[leftmargin=2em]
+\item Can the monomial bound be sharpened to a function of a cocycle's alternating-form rank distribution, or replaced by a polynomial in $d+k$ for more general modular two-step groups? Theorem~\ref{thm:large} deliberately leaves its modular exponent open.
+\item Determine the exact modular asymptotic rank of the multiplication tensor of one fixed nonabelian group of order $p^3$. The limit along growing groups in this note does not answer the tensor-power question for any one fixed group.
+\item Does the method extend to a central subgroup of exponent $p^a$, or to a bounded central series with successive nilpotent-degree cutoffs, without accumulating an exponential dependence on its length?
+\item Can modular scalar coefficients of inverse, resolvent, or matrix-valued convolution be classified in the same way? For nonmodular inverse lower bounds, a formal rational model and denominator regularity would have to be specified.
+\item Find the best logarithmic exponent in the fixed-center case. The ranked transform used here is elementary; the catalogued sub-$N\log N$ transform machinery might improve the overhead, with care about characteristic $p$ and nonuniform versus uniform models.
+\end{enumerate}
+
+\begin{thebibliography}{9}\small
+\bibitem{openai} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026. ProveIt web catalog, family 379.6. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e3d5504268d8f568f91f89127bf188c1b7583a61/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Pinned catalog statement}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{upstream manuscript directory}.
+\bibitem{sumformula} ProveIt research package, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 December 2026, Theorem 5.2 and Corollary 5.3. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e3d5504268d8f568f91f89127bf188c1b7583a61/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Pinned LaTeX source}.
+\bibitem{catalog} Vladimir Reshetnikov, ProveIt theorem collection, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/e3d5504268d8f568f91f89127bf188c1b7583a61/docs/theorems}{root catalog} and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/e3d5504268d8f568f91f89127bf188c1b7583a61/docs/theorems/web}{web catalog}. The source manifest lists additional screened package links and the Hexagon complexity catalog.
+\bibitem{bhkk} A. Bj\"orklund, T. Husfeldt, P. Kaski and M. Koivisto, \emph{Fourier meets M\"obius: fast subset convolution}, STOC 2007, pp.~67--74. \href{https://doi.org/10.1145/1250790.1250801}{doi:10.1145/1250790.1250801}. The multi-index primitive is proved here rather than assumed.
+\bibitem{rockmore} D. N. Rockmore, \emph{Efficient computation of Fourier inversion for finite groups}, Journal of the ACM 41 (1994), pp.~31--53. \href{https://math.utoledo.edu/~dgajews/p31-rockmore.pdf}{Author-copy link}.
+\bibitem{bs} W. Baur and V. Strassen, \emph{The complexity of partial derivatives}, Theoretical Computer Science 22 (1983), pp.~317--330. The required reverse-differentiation construction is included in the proof.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,263 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,geometry,xcolor,hyperref}
+\geometry{left=1in,right=1in,top=.85in,bottom=.9in}
+\definecolor{navy}{HTML}{18354A}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Sharp complexity of acyclic path algebras}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\rank}{\operatorname{R}}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\size}{\operatorname{size}}
+\newcommand{\Om}{\omega_{\F}}
+\newcommand{\D}{\mathsf D}
+\newcommand{\Hh}{\mathsf H}
+\title{\bfseries Sharp complexity of acyclic path algebras\\[3pt]\large A longest-path law, two-sided heavy chains, and optimal inversion}
+\author{Research derivation from the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $Q$ be any finite acyclic quiver, allowing parallel arrows, and attach a positive integer $d_v$ to each vertex. Assign a $d_u\times d_v$ matrix to every directed path $u\leadsto v$, including trivial paths, with multiplication by path concatenation. Write $D$ for the total number of scalar coordinates and $H$ for the maximum sum of vertex dimensions along a path. We prove that multiplication costs
+$O_\epsilon(DH^{\omega_{\F}-2+\epsilon}(1+\log D)(1+\log H))$ arithmetic operations over a fixed field $\F$, where $\omega_{\F}$ is its square matrix multiplication exponent. This is worst-case optimal up to subpolynomial factors: for every feasible $D,H$ there are even scalar-valued disjoint chains with lower bound $\Omega(DH^{\omega_{\F}-2})$. The proof decomposes an arbitrary quiver into doubly heavy chains, partitions the ordered split triples into rectangles, and charges all matrix input and output coordinates to actual paths. The same exponent governs inversion on an identity-regular rational domain, and on unitriangular inputs for $H\ge3$. Accepting the catalogued exact exponent $\omega_{\F}=9/4$, the sharp law is $DH^{1/4}$ up to subpolynomial factors, ranging from linear to $D^{9/8}$. The upper bound and structural reductions do not require that numerical premise.\end{abstract}
+
+\section{Statement and model}
+\label{sec:model}
+A quiver is a directed multigraph. Throughout, it is finite, nonempty, and acyclic. Distinct parallel arrows define distinct paths. Let $\mathcal P$ denote its set of directed paths, with an empty path $e_v$ at every vertex $v$. Fix positive integer weights $d_v$. Define the matrix-valued path algebra
+\[
+\A(Q,d)=\bigoplus_{p\in\mathcal P}\F^{d_{s(p)}\times d_{t(p)}}.
+\]
+For two elements $a,b$, their product is specified, coordinate by coordinate, by
+\begin{equation}\label{eq:product}
+ (ab)_p=\sum_{p=uv}a_u b_v .
+\end{equation}
+The sum is over all cuts at vertices of the path, including its two ends (one cut for an empty path). The matrix dimensions agree at the cut. Associativity follows by expanding either bracketing as a sum over two ordered cuts of $p$, and the unit has identity matrix on each empty path and zero elsewhere. In particular $d_v=1$ is the ordinary path algebra. The weighted case is the natural block version; it is not the incidence algebra of the reachability poset, because distinct paths are retained, not identified.
+
+Define
+\begin{equation}\label{eq:params}
+ D=\sum_{p\in\mathcal P}d_{s(p)}d_{t(p)},\qquad
+ H=\max_{p=(v_0\to\cdots\to v_l)}\sum_{j=0}^l d_{v_j}.
+\end{equation}
+Every subpath of a longest weighted path is a distinct basis-path label, because vertices of a directed path in an acyclic quiver cannot repeat. Thus
+\begin{equation}\label{eq:feasible}
+ D\ge \sum_{i\le j}d_{v_i}d_{v_j}
+ =\frac{H^2+\sum_i d_{v_i}^2}{2}\ge\frac{H(H+1)}2.
+\end{equation}
+These parameters measure scalar coefficient count, not binary encoding length. The topology and coefficient indexing are fixed or supplied before the field inputs. Our model is formal division-free straight-line arithmetic, with additions, subtractions, and multiplications over a fixed field $\F$, including constants. Identities must hold as polynomials, not merely as functions on the points of a finite field. Inversion permits divisions, on a domain where the circuit is defined. We do not charge the length of a redundant representation of each path as a list of arrows.
+
+Let $\Om$ be the ordinary square matrix multiplication exponent in this model. Classically $2\le\Om\le3$. The following is stated first with the actual exponent, so that its logical dependence on the catalogue is transparent.
+\begin{theorem}[Worst-case longest-path law]\label{thm:main}
+For every $\epsilon>0$, multiplication in $\A(Q,d)$ has a circuit of size
+\begin{equation}\label{eq:upper}
+ O_{\F,\epsilon}\!\left(DH^{\Om-2+\epsilon}(1+\log D)(1+\log H)\right).
+\end{equation}
+For every pair of positive integers $D,H$ satisfying $D\ge H(H+1)/2$, some scalar-valued acyclic quiver of dimension exactly $D$ and weighted path length exactly $H$ has multiplication size at least
+\begin{equation}\label{eq:lower}
+ c_{\F} D H^{\Om-2}.
+\end{equation}
+Both bounds allow unrestricted mixing of path coordinates by the circuit. The upper is per-instance; the lower is worst-case over quivers, not a lower bound for every quiver with those parameters.
+\end{theorem}
+
+\begin{corollary}[Catalogue specialization]\label{cor:sharp}
+Accept the exact square matrix multiplication statement $\Om=9/4$ from OpenAI family 107, as requested. For $H=\Theta(D^\alpha)$, $0\le\alpha\le1/2$, along feasible parameter sequences, the optimal worst-case exponent in $D$ is $1+\alpha/4$. The exponent is at most $9/8$ for every acyclic quiver. In particular bounded or subpolynomial weighted path length has exponent one, even in the presence of arbitrarily many branches and parallel arrows.
+\end{corollary}
+For instance a chain of $h$ scalar vertices has $h(h+1)/2$ coordinates, and its complexity exponent is $9/8$ in that dimension. A quiver with bounded longest path but enormous branching may have very many more paths than vertices, yet its multiplication is input-linear up to subpolynomial factors. Disjoint chains show that the depth term cannot be removed in general. Table~\ref{tab:examples} records the resulting phase curve.
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Weighted span $H$ & Worst-case exponent in $D$ & Catalogue rate\\
+\midrule
+$D^{o(1)}$ & $1$ & $D^{1+o(1)}$\\
+$\Theta(D^{1/8})$ & $33/32$ & $D^{33/32+o(1)}$\\
+$\Theta(D^{1/4})$ & $17/16$ & $D^{17/16+o(1)}$\\
+$\Theta(D^{3/8})$ & $35/32$ & $D^{35/32+o(1)}$\\
+$\Theta(D^{1/2})$ (feasible constants) & $9/8$ & $D^{9/8+o(1)}$\\
+\bottomrule
+\end{tabular}
+\caption{Worst-case exponents conditional on $\Om=9/4$. The $o(1)$ notation is exponent notation: for every fixed positive slack an upper bound holds, with constants depending on the slack and field.}\label{tab:examples}
+\end{table}
+
+\section{The structural decomposition}
+\label{sec:heavy}
+For a vertex $v$, define weighted numbers of incoming and outgoing paths,
+\[
+ P(v)=\sum_{p:t(p)=v}d_{s(p)},\qquad
+ S(v)=\sum_{p:s(p)=v}d_{t(p)}.
+\]
+They satisfy the recurrences
+\begin{equation}\label{eq:recur}
+ P(v)=d_v+\sum_{e:u\to v}P(u),\qquad
+ S(u)=d_u+\sum_{e:u\to v}S(v).
+\end{equation}
+Both counts lie in $[1,D]$: indeed $D=\sum_v d_vP(v)=\sum_v d_vS(v)$. For any arrow $u\to v$, $P(v)>P(u)$ and $S(u)>S(v)$.
+
+\begin{definition}
+An arrow $u\to v$ is \emph{doubly heavy} if
+\begin{equation}\label{eq:heavy}
+ 2P(u)>P(v)\quad\text{and}\quad 2S(v)>S(u).
+\end{equation}
+An arrow not doubly heavy is called light in this note. A heavy chain is a maximal directed path formed entirely of doubly heavy arrows, including a singleton vertex if necessary.
+\end{definition}
+\begin{lemma}[Two-sided logarithmic boundary]\label{lem:heavy}
+The heavy chains partition the vertices, and every directed path is a concatenation of at most $1+2\lfloor\log_2 D\rfloor$ maximal heavy runs separated by light arrows. A run of length zero at a vertex is allowed.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:recur}, at most one incoming arrow at $v$ has $P(u)>P(v)/2$, and at most one outgoing arrow at $u$ has $S(v)>S(u)/2$, counting parallel arrows separately. Hence the doubly heavy subgraph has indegree and outdegree at most one, and acyclicity makes its components directed chains. For each light arrow at least one of the inequalities $P(v)\ge2P(u)$, $S(u)\ge2S(v)$ holds. Along any path the first count is increasing, the second decreasing, and each stays between 1 and $D$. Each type of factor-two event occurs at most $\lfloor\log_2 D\rfloor$ times. Removing all light arrows splits the path into its runs, proving the claim.
+\end{proof}
+Write $H_*$ for the maximum sum of weights on a heavy chain. Certainly $H_*\le H$; Lemma~\ref{lem:heavy} also gives $H\le(1+2\lfloor\log_2 D\rfloor)H_*$. The actual algorithm may use $H_*$ in place of $H$ throughout its upper bound.
+
+Fix one chain $C=(v_0\to\cdots\to v_{m-1})$, writing $C[i,j]$ for its subpath from $v_i$ to $v_j$ ($i\le j$). Define entry and exit path sets
+\[
+ E_i=\{a:t(a)=v_i,\ a=e_{v_i}\text{ or its last arrow is light}\},
+\]
+\[
+ F_k=\{b:s(b)=v_k,\ b=e_{v_k}\text{ or its first arrow is light}\}.
+\]
+For every path $p$ ending at a vertex $v_j$ of this chain there is exactly one representation $p=aC[i,j]$ with $a\in E_i$: take its maximal trailing heavy run. Dually, for every path starting at $v_j$ there is a unique representation $p=C[j,k]b$ with $b\in F_k$. These statements hold even when a path left a chain earlier and later re-entered by light arrows. We only use maximal consecutive heavy runs, not all visits to a chain.
+
+If $a\in E_i,b\in F_k,i\le k$, the path $p=aC[i,k]b$ has a specified maximal heavy run. Conversely every maximal heavy run of $p$ determines such a pair uniquely. Concatenation of these pieces is always a valid path; in a DAG it cannot repeat a vertex. In particular the total number of such pairs, counted with the coordinate weight $d_{s(a)}d_{t(b)}$ and across all chains, is at most
+\begin{equation}\label{eq:pairledger}
+ D(1+2\lfloor\log_2 D\rfloor).
+\end{equation}
+For the product, cuts falling in this run contribute exactly
+\begin{equation}\label{eq:run}
+ \sum_{j=i}^k a^{\rm in}_{aC[i,j]} b^{\rm in}_{C[j,k]b},
+\end{equation}
+where superscript ``in'' distinguishes the two input elements from the labels $a,b$. Every cut belongs to exactly one run of $p$ (runs partition its vertex positions). Thus adding \eqref{eq:run} over the runs yields \eqref{eq:product}. A naive summation over $j$ can cost a factor $H$; the next section replaces that factor by $H^{\Om-2+\epsilon}$.
+
+\section{Rectangularizing every ordered split}\label{sec:rect}
+For a chain of $m$ vertices, construct a balanced binary tree on its ordered index interval $[0,m-1]$, splitting a non-singleton interval into its left and right halves. For each internal node add the rectangle $L\times R$, where $L,R$ are its two child intervals. For each leaf add $\{i\}\times\{i\}$. Let $\mathcal R$ be this family of rectangles. It partitions all pairs $(i,j)$ with $i\le j$: for unequal indices use the unique lowest common ancestor of their leaves, and for equality use the leaf. With $\ell_m=1+\lceil\log_2 m\rceil$, any fixed index belongs to at most $\ell_m$ first intervals, and at most $\ell_m$ second intervals, since these rectangles arise on a root-to-leaf path.
+
+For every ordered pair of rectangles $(I,J_1),(J_2,K)\in\mathcal R$ with $J=J_1\cap J_2\ne\varnothing$, make a block $(I,J,K)$. The blocks partition all ordered triples $i\le j\le k$; the two rectangles containing $(i,j)$ and $(j,k)$ are uniquely determined. Distinct rectangle pairs are counted separately even if interval data coincide. The useful fact is that for each fixed $i,k$ the number of these blocks containing them is at most $2\ell_m-1$. Indeed the second intervals of rectangles whose first interval contains $i$ partition $[i,m-1]$ into disjoint consecutive intervals. Likewise the first intervals of rectangles whose second interval contains $k$ partition $[0,k]$. Restrict both interval partitions to $[i,k]$. The common refinement of partitions with at most $\ell_m$ pieces each has at most $2\ell_m-1$ nonempty pieces (count cut boundaries). Exactly these pieces correspond to the nonempty intersections defining blocks.
+
+\begin{lemma}[Matrix block identity]\label{lem:block}
+For a block $(I,J,K)$ form a rectangular matrix $X$ with rows $(a,\alpha)$ for $a\in E_i,i\in I,\alpha\in[d_{s(a)}]$ and columns $(j,\gamma)$ for $j\in J,\gamma\in[d_{v_j}]$. Form $Y$ with these columns as its rows and with columns $(b,\beta)$ for $b\in F_k,k\in K,\beta\in[d_{t(b)}]$. Set
+\[
+ X_{(a,\alpha),(j,\gamma)}=(a^{\rm in}_{aC[i,j]})_{\alpha\gamma},\quad
+ Y_{(j,\gamma),(b,\beta)}=(b^{\rm in}_{C[j,k]b})_{\gamma\beta}.
+\]
+Then accumulating $(XY)_{(a,\alpha),(b,\beta)}$ into coordinate $(p,\alpha,\beta)$, $p=aC[i,k]b$, and doing this for every block and chain, computes the full algebra product.
+\end{lemma}
+\begin{proof}
+All three interval indices satisfy $i\le j\le k$, so all named paths exist. Matrix multiplication sums over precisely the indicated cuts and internal matrix indices. The block partition of ordered triples and the unique assignment of each cut to a maximal run show that each summand of \eqref{eq:product} occurs exactly once, without signs, cancellations, or multiplicities.
+\end{proof}
+
+\begin{lemma}[Global coordinate ledger]\label{lem:ledger}
+Let $(r_b,t_b,c_b)$ be the row, inner, and column dimensions of all matrix blocks. With $\ell=1+\lceil\log_2 H_*\rceil$ and $g=1+2\lfloor\log_2 D\rfloor$, one has
+\begin{align}
+ \sum_b r_bt_b&\le D\ell,&
+ \sum_b t_bc_b&\le D\ell,\label{eq:inledger}\\
+ \sum_b r_bc_b&\le Dg(2\ell-1),&
+ t_b&\le H_* .\label{eq:outledger}
+\end{align}
+\end{lemma}
+\begin{proof}
+An $X$ coordinate is identified by its underlying input path and its two scalar matrix indices; before block replication it has a unique trailing heavy-run representation, including the chain. For a fixed entry $(a,\alpha)$ at $i$ and inner index $(j,\gamma)$ the rectangle containing $(i,j)$ is unique. The other rectangle has first interval containing $j$, so there are at most $\ell$ choices. This gives the first inequality. The second is dual, using the leading heavy run of an input path. For output coordinates, each underlying path has at most $g$ heavy runs, and for a specified run and fixed $i,k$ the common-refinement argument gives at most $2\ell-1$ blocks. Counting the $d_{s(p)}d_{t(p)}$ scalar coordinates gives the third inequality. Finally the inner dimension is the sum of weights over an interval of a heavy chain. No term proportional to the square of the total number of prefixes or suffixes is paid for invalid pairs: the order rectangles contain only legal triples.
+\end{proof}
+
+\section{Arithmetic upper bound and a finer profile}
+\begin{lemma}[Elementary rectangular blocking]\label{lem:blocking}
+For positive integers $r,t,c$, put $q=\min(r,t,c)$ and $M=rt+tc+rc$. For any $\epsilon>0$ a product of an $r\times t$ and a $t\times c$ matrix costs $O_{\F,\epsilon}(Mq^{\Om-2+\epsilon})$ operations.
+\end{lemma}
+\begin{proof}
+Partition each index range into blocks of length at most $q$, padding to $q$. There are at most $8rtc/q^3$ triples of blocks, each requiring a square product of size $q$, costing $O(q^{\Om+\epsilon})$. Accumulating their outputs costs $O(rtc/q)$, which is no larger in order since $\Om\ge2$. As $rtc/q$ is the product of the two largest dimensions, it is at most $M$. The case $q=1$ is the ordinary scalar loop. Constants are uniform in all three dimensions.
+\end{proof}
+
+Apply Lemma~\ref{lem:blocking} to the matrices of Lemma~\ref{lem:block} with $q\le H_*$. The total arithmetic cost is bounded by
+\[
+ O_{\F,\epsilon}\!\left(D[2\ell+g(2\ell-1)]H_*^{\Om-2+\epsilon}\right).
+\]
+Accumulation into path outputs costs at most the output ledger. All matrix entries are copies of input coordinates; the wiring is fixed by the quiver. This proves the upper bound of Theorem~\ref{thm:main}. It is stronger than the crude cut enumeration bound $O(DH)$ when the span grows and $\Om<3$.
+
+One can retain the exact list of rectangular products instead of using their worst-case square bound. For $M_b=r_bt_b+t_bc_b+r_bc_b$ and $q_b=\min(r_b,t_b,c_b)$, the more refined unconditional upper bound is
+\begin{equation}\label{eq:local}
+ O_{\F,\epsilon}\left(\sum_b M_b q_b^{\Om-2+\epsilon}\right).
+\end{equation}
+Under the stronger rectangular-exponent claim in family 107 one may replace the square-blocking cost on each block by the corresponding rectangular cost. In exponent notation for fixed shape rates $x\ge y\ge z\ge0$, the catalogue gives
+\[
+ \Omega(x,y,z)=x+y+\frac{[\max(0,(x+y)z-xy)]^2}{4xyz},
+\]
+with the boundary value $x+y$ for $z=0$. In particular the excess over the largest input/output exponent is at most $z/4$: when the numerator is positive, $(x+y)z-xy=yz-x(y-z)\le yz$, hence the excess is at most $yz/(4x)\le z/4$. We do not need to assume uniform rectangular algorithms for changing shape rates in the main bound; the square blocking proof already supplies uniform constants. The list \eqref{eq:local} is an explicit computable instance-specific cost certificate, not a matching lower bound for each quiver.
+
+\section{Matching lower bounds}\label{sec:lower}
+We use the standard bilinearization observation and the asymptotic sum inequality. For completeness, if a division-free circuit of size $s$ computes a bilinear map $B(x,y)$, retain its four components of bidegrees $(0,0),(1,0),(0,1),(1,1)$ in the quotient by terms having degree above one in either variable group. At each multiplication gate, the new bilinear component is a linear combination of earlier bilinear components and at most two products of linear forms, one from each input group. All output bilinear components lie in the span of these products. Thus the ordinary bilinear tensor rank is at most $2s$. This argument uses formal polynomials and holds in every characteristic.
+
+Let $T_n=\MM_n$ denote the tensor of $n\times n$ matrix multiplication. Classical asymptotic rank and exponent theory gives $\arank(T_n)=n^{\Om}$; the direct-sum bound is
+\begin{equation}\label{eq:tau}
+ \rank\!\left(\bigoplus_j T_{n_j}\right)\ge \sum_j n_j^{\Om}.
+\end{equation}
+This is Sch\"onhage's asymptotic sum inequality for square products; see \cite{schonhage,wz}. It also follows from the more general exact asymptotic sum formula in the ProveIt package \cite{sum} under its accepted rectangular premise. To see the spectral route, take a Strassen spectral point achieving $\arank(T_2)=2^{\Om}$. Tensor powers, padding restrictions between $T_{n^k}$ and the adjacent powers-of-two sizes, and multiplicativity imply that this point evaluates $T_n$ to $n^{\Om}$ for every $n$. Additivity evaluates the direct sum to the right-hand side of \eqref{eq:tau}, and ordinary rank dominates every spectral point. In particular a circuit that mixes unrelated components cannot evade the lower bound.
+
+\begin{proposition}[Chain restriction]\label{prop:chains}
+If disjoint directed chains in a quiver have total vertex weights $h_1,\ldots,h_r$, the multiplication tensor restricts to $\bigoplus_{j:h_j\ge3} T_{\lfloor h_j/3\rfloor}$. Consequently every multiplication circuit has size
+\begin{equation}\label{eq:perlower}
+ \Omega\left(D+\sum_{j=1}^r h_j^{\Om}\right).
+\end{equation}
+Here the constant is absolute for $2\le\Om\le3$.
+\end{proposition}
+\begin{proof}
+On each chain keep only the path coordinates of its actual arrows and their concatenations. The resulting subalgebra is the block upper triangular algebra with diagonal sizes $d_v$, because there is precisely one kept path for each pair of chain vertices in increasing order. Coordinates belonging to other paths are zero. Disjoint chains give a direct product of these subalgebras. Order the $h_j$ individual coordinate indices consecutively by vertices. Choose three consecutive disjoint intervals of $n_j=\lfloor h_j/3\rfloor$ indices. Put arbitrary $n_j\times n_j$ variables in the first-to-second block of the first input and the second-to-third block of the second input. Every such entry belongs to the block upper triangular algebra, even if an interval boundary splits a vertex block. Projection of the product onto the first-to-third block is arbitrary matrix multiplication. This is a coordinate restriction, valid over every field.
+
+For $h_j\ge3$, $n_j\ge h_j/5$, and \eqref{eq:tau} plus bilinearization yields $s\ge(1/2)\sum n_j^{\Om}$. Independently, the multiplication tensor has an injective flattening in each input leg, since multiplication by the unit is identity. Its rank is at least $D$. Terms with $h_j=1,2$ sum to at most $4D$, using disjointness and $\Om\le3$. Combining the two lower bounds (maximum at least half the sum) proves \eqref{eq:perlower}.
+\end{proof}
+This applies, in particular, to the heavy chains of Section~\ref{sec:heavy}. It does not assert that the upper profile is exact per graph.
+
+To obtain the sharp worst-case statement, take $r=\lfloor D/B\rfloor$ disjoint scalar chains of $H$ vertices, with $B=H(H+1)/2$. Add $D-rB$ isolated scalar vertices. The dimension is precisely $D$, and the maximum span is precisely $H$. Since $D/B\ge1$, $r\ge D/(2B)\ge D/(2H^2)$. If $H\ge3$, Proposition~\ref{prop:chains} gives a size lower bound at least $(r/2)(H/5)^{\Om}=\Omega(DH^{\Om-2})$. If $H\le2$ the flattening bound alone suffices. This proves Theorem~\ref{thm:main} and Corollary~\ref{cor:sharp}.
+
+\section{Inversion and a single scalar output}\label{sec:inverse}
+The positive-length paths span a nilpotent two-sided ideal $J$ of $\A$. If $L$ is the largest number of arrows in a path, then $J^{L+1}=0$; also $L+1\le H$. An element $a$ is invertible exactly when every empty-path coefficient is invertible: necessity follows by mapping to the diagonal quotient $\prod_v M_{d_v}(\F)$, and sufficiency follows by the geometric series below.
+
+\begin{theorem}[Inversion]\label{thm:inverse}
+On unitriangular inputs (all empty-path blocks identity), inversion has division-free size
+\[
+ O_{\F,\epsilon}\big(DH^{\Om-2+\epsilon}(1+\log D)(1+\log H)^2\big).
+\]
+The same bound holds for full rational inversion on a domain containing the identity, with all needed diagonal-block pivots nonzero. For scalar weights this domain is the entire unit set. For $H\ge3$ the worst-case lower bound $\Omega(DH^{\Om-2})$ holds even on unitriangular inputs, against division-free circuits or rational circuits regular at identity. For full inversion the worst-case lower bound also holds for $H=1,2$.
+\end{theorem}
+\begin{proof}
+Write $a=d+r$, where $d$ is the diagonal part and $r\in J$. Put $x=-d^{-1}r$. Then $a=d(1-x)$ and
+\[
+ a^{-1}=\left(\sum_{j=0}^{L}x^j\right)d^{-1}.
+\]
+For $q=\lceil\log_2(L+1)\rceil$, the polynomial identity $\prod_{i=0}^{q-1}(1+x^{2^i})=\sum_{j=0}^{2^q-1}x^j$ holds in any unital algebra for this single element. Nilpotence truncates the sum. Repeated squaring and multiplying the factors cost $O(1+\log H)$ calls to the multiplication circuit. Diagonal inverses can be computed by recursive block Schur complements on the regular domain of nonzero leading pivots, which contains identity. The recurrence for inversion of a power-of-two size $d$ matrix is $T(d)\le2T(d/2)+O(d^{\Om+\epsilon})$, giving $O(d^{\Om+\epsilon})$ operations; pad a general size with identities. Their total cost is $O(DH^{\Om-2+\epsilon})$ since $\sum_v d_v^2\le D$, $d_v\le H$. Left and right diagonal multiplication may use the general product bound. If $d=1$ at every vertex, only division by nonzero diagonal scalars is required, and the unitriangular case needs no division.
+
+For the lower bound take the scalar disjoint chains constructed in Section~\ref{sec:lower}. In each chain choose the three intervals used there. Let $X$ have only first-to-second entries, and $Y$ only second-to-third entries, supported across these chains. Then $X^2=Y^2=YX=0$, and $(X+Y)^3=0$. Consequently
+\[
+ (1-X-Y)^{-1}=1+X+Y+XY.
+\]
+The first-to-third outputs are the independent square matrix products. If the inversion circuit contains divisions, assume it is regular at identity, meaning each divisor evaluates to a nonzero scalar there. Substitute $1-tX-uY$ and evaluate it in the coefficient algebra $\F[t,u]/(t^2,u^2)$. Each gate can be simulated on four coefficients with constant overhead; every divisor has a nonzero constant scalar $c$ and inverse $c^{-1}-c^{-2}z+c^{-3}z^2$ for its nilpotent part $z$ (since $z^3=0$). Only division by fixed nonzero constants remains. Extracting the $tu$ coefficients yields a formal division-free bilinear product circuit, so \eqref{eq:tau} applies. For $H=1,2$, the construction with $H$-chains has $\Omega(D)$ scalar diagonal coordinates. Each distinct diagonal reciprocal is a rational function that is neither an input nor a constant; hence each requires a distinct output gate. This supplies the full-inversion bound for these spans. There is deliberately no $\Omega(D)$ claim for unitriangular inversion at $H=1,2$: it may be constant or merely a sign change.
+\end{proof}
+
+\begin{corollary}[One scalar retains the full exponent]\label{cor:scalar}
+Define $f(a,b,z)=\sum_{p,\alpha,\beta}z_{p,\alpha\beta}(ab)_{p,\alpha\beta}$ for a third independent coefficient vector. The optimal worst-case division-free arithmetic exponent for this scalar is the same as for multiplication in Theorem~\ref{thm:main}. It remains so if all first derivatives or a Hessian-vector product are also requested.
+\end{corollary}
+\begin{proof}
+An upper bound computes the product then takes one dot product, costing $O(D)$ extra operations. Formal reverse-mode differentiation of a scalar straight-line circuit (Baur--Strassen \cite{baur}) computes the entire gradient in $O(s+D)$ operations, or in $O(s)$ counted gates with unused input derivatives set to zero. Here $\partial f/\partial z$ is exactly the multiplication map. For a direct lower bound avoiding the $O(D)$ term, retain trilinear components of a scalar circuit and differentiate with respect to the third group by reverse-mode; the adjoint accumulation uses a constant number of arithmetic gates per original gate, with input adjoints returned as wires (zero for unused inputs). Hence the multiplication lower transfers. Alternatively $f$ depends on all $3D$ coordinates, and bounded-fanin circuits producing one scalar require $\Omega(D)$ gates, absorbing any additive $D$. Applying forward-mode directional differentiation to the gradient circuit computes a Hessian-vector product with a constant-factor operation overhead plus $O(D)$, over every field using formal derivatives. This does not depend on evaluating a real derivative or dividing by factorials.
+\end{proof}
+
+\section{Construction, scope, and reproducibility}
+\paragraph{Topology compilation.} The arithmetic proof does not count the potentially redundant explicit path strings. It admits a compact indexing: enumerate paths by appending arrows to already enumerated paths, keeping a prefix pointer, length, first and last arrows, and endpoints. Each nonempty path is generated once from its prefix. The total number of enumerated paths is at most $D$. A dictionary on (prefix identifier, appended arrow) lets one compute suffix pointers in increasing length order by removing the first arrow from the prefix and appending the final arrow. For length one use the trivial path at the target. The trailing-run entry is inherited from the prefix when the final arrow is heavy and is the path itself otherwise; the leading-run exit has a dual recursion using suffix pointers. The lookup tables $(a,j)\mapsto aC[i,j]$ and $(j,b)\mapsto C[j,k]b$ have one entry per path, and the run-output dictionary $(a,b)\mapsto aC[i,k]b$ has at most $Dg$ entries. To generate it without scanning every arrow of every path, walk backwards from the full path's trailing run to the prefix immediately before its last light arrow; binary-lifting suffix pointers recover the suffix at each run endpoint in $O(1+\log H)$ jumps. Each path takes $O(g)$ runs. Balanced trees provide deterministic polylogarithmic dictionary overhead. Thus compact topology and coordinate wiring can be compiled with $D\,\mathrm{polylog}(D+2)$ word overhead on indices of $O(\log D)$ bits. This does not assert a bit bound for arbitrary field elements.
+
+The dyadic rectangles number $2m-1$ per chain. Their relevant pairs can be generated without enumerating all pairs: for each $j$, list the at most $\ell$ rectangles containing it in their second interval and the at most $\ell$ containing it in their first interval; insert the corresponding pairs in a dictionary and deduplicate. The work is at most $\sum_C m\ell^2$ dictionary insertions, and there are no more than $D$ vertices. Each retained matrix slot is then filled using the above path-coordinate dictionaries. Arithmetic upper bounds assume a square multiplication backend for the chosen exponent slack. A fixed sufficiently large square bilinear algorithm can be recursively tensor-powered to obtain a uniform arithmetic construction with slack; no efficient search for such a backend is claimed.
+
+\paragraph{Source dependence.} The root catalogue and its \texttt{web} subdirectory were inspected at ProveIt commit \texttt{e3d5504268d8f568f91f89127bf188c1b7583a61}. The main source is the exact square exponent in web family 107 \cite{mm}. The direct-sum formula in the internal package \cite{sum} gives the matching lower for independent square products; in fact the classical sum inequality suffices. The web Hexagon complexity catalogue and the adjacent internal incidence algebra and square-zero radical papers were also examined. The former internal paper concerns reachability-poset incidence algebras, which identify different paths, and the latter concerns split square-zero radicals. Here distinct paths remain independent and nilpotency index may grow without bound. Neither neighboring result is the claimed longest-weighted-path law. The new ingredient is the doubly heavy run decomposition and global coordinate ledger, not a new proof of matrix multiplication lower bounds.
+
+\paragraph{Limitations.} The numerical exponent is conditional on the stipulated upstream claim; we have not independently certified it. The general theorem in terms of $\Om$ relies only on classical matrix multiplication exponent theory. The proof concerns all paths of a finite acyclic quiver, not arbitrary truncated cyclic quivers, arbitrary quotients identifying paths, or arbitrary finite-dimensional algebras. The sharp result is a worst-case arithmetic exponent, not a per-instance classification, bit-complexity lower bound, bounded-coefficient bound, or floating-point stability statement. Rational inversion lower bounds require circuit regularity at identity; upper bounds for weighted diagonal blocks are on the indicated regular domain. No proof-assistant formalization or peer review is claimed. Targeted repository and external literature screening did not establish worldwide priority.
+
+\paragraph{Verification.} The accompanying standard-library Python program implements the decomposition with exact integer and finite-field arithmetic, compares every output with direct cut enumeration, checks split coverage and coordinate ledgers, tests inversion identities, and checks the independent-square-product embeddings. It uses ordinary matrix multiplication on finite blocks, not the imported asymptotic algorithm. The recorded tests corroborate identities and indexing only; the asymptotic argument is the proof above. See \texttt{README.md}, \texttt{SOURCES.md}, and \texttt{verification/report.json} for the build, exact provenance, and executed test counts.
+
+\begin{thebibliography}{9}
+\bibitem{mm} OpenAI math, family 107, exact square, dual, and rectangular exponent statements, catalogued in ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e3d5504268d8f568f91f89127bf188c1b7583a61/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{pinned catalogue entry}; source \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{Lean declarations}. Accepted premise, not rebuilt here.
+\bibitem{sum} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 December 2026, Theorem 1.2, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/e3d5504268d8f568f91f89127bf188c1b7583a61/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{pinned research package}.
+\bibitem{schonhage} A. Sch\"onhage, Partial and total matrix multiplication, \emph{SIAM J. Comput.} 10 (1981), 434--455.
+\bibitem{wz} A. Wigderson and J. Zuiddam, Asymptotic spectra: Theory, applications, and extensions, \emph{Bull. Amer. Math. Soc.} 63 (2026), 199--331, \href{https://doi.org/10.1090/bull/1880}{doi:10.1090/bull/1880}.
+\bibitem{baur} W. Baur and V. Strassen, The complexity of partial derivatives, \emph{Theor. Comput. Sci.} 22 (1983), 317--330.
+\end{thebibliography}
+\end{document}

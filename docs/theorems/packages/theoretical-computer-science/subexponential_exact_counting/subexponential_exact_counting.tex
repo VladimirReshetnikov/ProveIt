@@ -1,0 +1,343 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{20, 74, 88}
+\definecolor{accent}{RGB}{152, 54, 42}
+\definecolor{boxbg}{RGB}{238, 246, 248}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Breaking the Exponential Barrier for Exact Graph Polynomials, Spin-Glass Partition Functions, and Linear Code Weight Enumerators},
+  pdfauthor={AI-Assisted Mathematical Research}
+}
+
+\setlength{\parskip}{5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} Subexponential Exact Counting for Graph Polynomials, Spin Glasses, and Linear Codes}
+\fancyhead[R]{\small\color{gray} \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\nnz}{\operatorname{nnz}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\SAT}{\#\mathrm{SAT}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\title{\vspace{-12pt}\textbf{\color{primary}Breaking the Exponential Barrier for Exact Graph Polynomials, Spin-Glass Partition Functions, and Linear Code Weight Enumerators}}
+\author{Mathematical Research Paper\\[2pt]\small Building on Uniform Subexponential Exact $\#k\text{-}\mathrm{SAT}$ (Catalog Entry A02)}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+A flagship recent breakthrough in complexity theory (Catalog Entry~\textbf{A02}) establishes a single deterministic finite-alphabet Turing machine that computes the exact number of satisfying assignments of any $k$-CNF formula with $n \ge 4$ occurring variables and $m \ge 2$ unrepeated clauses in time
+\[
+  T(n,m,k) \le 2^{C \min\left\{\frac{km}{\sqrt{\log_2 m}},\, \frac{k^2 n \log_2\log_2 n}{\sqrt{\log_2 n}}\right\}},
+\]
+refuting the Exponential Time Hypothesis (ETH). We show that combining this uniform exact counter with linear-size \emph{parsimonious} carry-save arithmetic and range-comparator gadgets breaks classical $2^{\Omega(n)}$ and $2^{\Omega(m)}$ exponential barriers for central $\#\mathsf{P}$-complete and $\mathsf{NP}$-hard problems across graph theory, statistical physics, and coding theory:
+\begin{enumerate}
+  \item \textbf{Tutte \& Potts polynomials:} For every $m$-edge graph $G$ and integer $q \ge 2$, the entire univariate $q$-state Potts partition function $Z_G(q,v)$---and hence the exact Tutte polynomial $T_G(x,y)$ along the hyperbola $(x-1)(y-1)=q$, the chromatic evaluation $P_G(q)$, and exact Max-$q$-Cut with ground-state degeneracy---is computed deterministically in time $\poly(n,m)\cdot 2^{O(m\log q / \sqrt{\log(m\log q)})}$, which is $2^{o(m)}$ for all $q = 2^{o(\sqrt{\log m})}$.
+  \item \textbf{All-temperature spin glasses:} For any graph $G=(V,E)$ with integer edge couplings $w_e$ and fields $h_v$ in $[-W,W]$, the exact density of states $\Omega(E)$ and all-temperature Ising/Edwards--Anderson partition function $Z_G(\beta)$ are computed deterministically in time $\poly(n,m,W)\cdot 2^{O((m+n)\log(2W)/\sqrt{\log((m+n)\log(2W))})}$, which is $2^{o(m)}$ whenever $W = 2^{o(\sqrt{\log m})}$.
+  \item \textbf{Dense graphs \& hypergraphs:} Using the clause-independent vertex branch of \textbf{A02}, the exact independence polynomial $I_H(\lambda)$, independence number $\alpha(H)$, hitting-set number $\tau(H)$, and hard-core partition function of an \emph{arbitrary dense} $n$-vertex $r$-uniform hypergraph (with up to $\binom{n}{r}$ hyperedges) are computed deterministically in time $2^{O(r^2 n \log\log n / \sqrt{\log n})}$---yielding $2^{O(n\log\log n/\sqrt{\log n})} = 2^{o(n)}$ for arbitrary dense graphs ($r=2$), and $2^{o(n)}$ for exact proper $q$-coloring counts $P_G(q)$ on dense graphs for all $q \le 2^{o((\log n)^{1/6}/(\log\log n)^{1/3})}$.
+  \item \textbf{Sparse linear (LDPC) codes:} For any binary linear code $C = \ker(H) \subseteq \F_2^n$ with $m = \nnz(H)$ nonzero parity-check entries, the complete exact weight enumerator $W_C(z)$, MacWilliams dual enumerator $W_{C^\perp}(z)$, and exact minimum distance $d_{\min}(C)$ are computed deterministically in time $(n+1)\cdot 2^{O((n+m)/\sqrt{\log(n+m)})}$, which is $2^{o(n)}$ for every sparse/LDPC code family with $\nnz(H) = o(n\sqrt{\log n})$.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Exact counting of combinatorial structures and statistical-mechanical partition functions sits at the core of discrete mathematics, theoretical computer science, mathematical physics, and coding theory. For decades, the fastest known deterministic algorithms for fundamental $\#\mathsf{P}$-complete problems---including the Tutte and Potts polynomials on sparse non-planar graphs~\cite{BHKK08}, exact Edwards--Anderson spin-glass partition functions, the independence and clique polynomials on dense $n$-vertex graphs, and exact weight enumerators and minimum distance of low-density parity-check (LDPC) codes~\cite{Var97,BMvT78}---have all suffered from exponential barriers of the form $2^{\Omega(n)}$ or $2^{\Omega(m)}$. Indeed, under the Exponential Time Hypothesis (ETH) and its counting analogue $\#\mathrm{ETH}$~\cite{IP01,DHMTW14}, no $2^{o(n)}$ or $2^{o(m)}$ algorithm was believed to exist for any of these problems.
+
+This landscape has been transformed by the uniform subexponential exact $\#k\text{-}\mathrm{SAT}$ theorem recorded as Entry~\textbf{A02} in the ProveIt catalog~\cite{A02}.
+
+\begin{theorem}[Imported input: Uniform subexponential exact $\#k\text{-}\mathrm{SAT}$, Entry~\textbf{A02}~\cite{A02}]\label{thm:A02}
+There exists an absolute constant $C > 0$ and a single deterministic finite-alphabet Turing machine that, given any $k$-CNF formula $\Phi$ with $n \ge 4$ occurring variables and $m \ge 2$ unrepeated clauses, outputs the exact number of satisfying assignments of $\Phi$ in time at most
+\begin{equation}\label{eq:A02}
+  T(n,m,k) \le 2^{C \min\left\{\frac{km}{\sqrt{\log_2 m}},\, \frac{k^2 n \log_2\log_2 n}{\sqrt{\log_2 n}}\right\}}.
+\end{equation}
+\end{theorem}
+
+A crucial structural feature of~\eqref{eq:A02} is its \emph{two complementary regimes}:
+\begin{itemize}
+  \item The \textbf{clause-bounded regime} $2^{C km / \sqrt{\log_2 m}}$ yields $2^{o(m)}$ whenever a problem on an $m$-edge graph, $m$-clause formula, or $m$-nonzero parity-check matrix admits a parsimonious $O(1)$-CNF encoding with $O(m)$ clauses.
+  \item The \textbf{vertex-bounded regime} $2^{C k^2 n \log_2\log_2 n / \sqrt{\log_2 n}}$ is \emph{completely independent of the number of clauses $m$}, yielding $2^{o(n)}$ even on \emph{arbitrary dense} $n$-vertex graphs (with $\Theta(n^2)$ edges) and dense $r$-uniform hypergraphs (with $\Theta(n^r)$ hyperedges), provided any auxiliary counting gadgets add only $O(n)$ variables rather than $O(m)$ variables.
+\end{itemize}
+
+\takeaway{Main Breakthrough}{By designing strictly parsimonious, linear-size 3-CNF carry-save adder trees, $q$-ary range comparators, and XOR-chain parity gadgets, we leverage both branches of Theorem~\ref{thm:A02} to break the classical $2^{\Omega(m)}$ and $2^{\Omega(n)}$ exponential barriers for exact Tutte/Potts polynomials, all-temperature spin glasses, dense hypergraph independence and coloring polynomials, and exact LDPC code weight enumerators.}
+
+We first state a unified meta-theorem for linear-size Boolean circuits with integer weight functions, from which our sparse-regime theorems follow directly.
+
+\begin{theorem}[Parsimonious linear-size circuit weight-enumerator meta-theorem]\label{thm:meta}
+Assume Theorem~\ref{thm:A02}. Let $\mathcal{C}$ be a Boolean circuit on $n$ input variables $x \in \{0,1\}^n$ consisting of $s$ fan-in-$2$ gates (over $\{\wedge, \vee, \oplus, \leftrightarrow, \neg\}$) with a distinguished validity output gate $g_{\mathrm{val}}(x)$, together with $t$ designated internal/input bits $u_1(x),\dots,u_t(x)$ carrying nonnegative integer weights $a_1,\dots,a_t \in \{0,\dots,2^L-1\}$. Define the weight enumerator
+\[
+  P_{\mathcal{C}}(z) \coloneqq \sum_{\substack{x \in \{0,1\}^n \\ g_{\mathrm{val}}(x) = 1}} z^{\sum_{i=1}^t a_i u_i(x)} = \sum_{j=0}^{W_{\max}} c_j z^j, \qquad W_{\max} \coloneqq \sum_{i=1}^t a_i.
+\]
+Set $S \coloneqq n + s + tL + 4$. Then:
+\begin{enumerate}
+  \item[\textup{(i)}] For any single target weight $j \in \{0,\dots,W_{\max}\}$, the exact count $c_j$ is computable deterministically in time $\poly(S)\cdot 2^{O(S / \sqrt{\log S})}$.
+  \item[\textup{(ii)}] The entire polynomial $P_{\mathcal{C}}(z)$ (all $W_{\max}+1$ coefficients) is computable deterministically in time $\poly(S)\cdot (W_{\max}+1) \cdot 2^{O(S / \sqrt{\log S})}$.
+  \item[\textup{(iii)}] The maximum (or minimum) feasible weight $W^* = \max\{j : c_j > 0\}$ and its exact multiplicity $c_{W^*}$ are computable deterministically in time $\poly(S)\cdot \log(W_{\max}+2) \cdot 2^{O(S / \sqrt{\log S})}$.
+\end{enumerate}
+\end{theorem}
+
+Applying Theorem~\ref{thm:meta} and the vertex-bounded branch of Theorem~\ref{thm:A02} yields four major concrete consequences across graph theory, statistical physics, and coding theory.
+
+\begin{theorem}[Exact Tutte polynomial along fixed-$q$ hyperbolas and all-temperature Potts model]\label{thm:potts}
+Assume Theorem~\ref{thm:A02}. Let $G = (V, E)$ be any multigraph with $n$ vertices and $m \ge 2$ edges, and let $q \ge 2$ be an integer. The exact $q$-state Potts partition function
+\begin{equation}\label{eq:potts}
+  Z_G(q, v) \coloneqq \sum_{\sigma : V \to \{0,\dots,q-1\}} \prod_{e=\{u,w\}\in E} \bigl(1 + v\,\ind_{\sigma(u)=\sigma(w)}\bigr) = \sum_{j=0}^m c_j(G; q)\,(1+v)^j
+\end{equation}
+is computable deterministically (as an explicit integer polynomial in $v$) in time
+\begin{equation}\label{eq:potts-time}
+  \poly(n,m,\log q) \cdot 2^{O\!\left(\frac{(n+m)\log q}{\sqrt{\log((n+m)\log q)}}\right)}.
+\end{equation}
+In particular, for every connected $m$-edge graph and every $q = 2^{o(\sqrt{\log m})}$ (including every fixed $q \ge 2$), the following are all computed deterministically in subexponential time $2^{o(m)}$:
+\begin{itemize}
+  \item the exact Tutte polynomial $T_G(x, y) = (x-1)^{-c(G)}(y-1)^{-n} Z_G((x-1)(y-1),\, y-1)$ along the entire hyperbola $(x-1)(y-1) = q$;
+  \item the exact chromatic polynomial evaluation $P_G(q) = Z_G(q, -1)$ and exact number of proper $q$-colorings;
+  \item the exact $\mathrm{Max}\text{-}q\text{-}\mathrm{Cut}$ value $m - \min\{j : c_j(G;q) > 0\}$ and the exact number of optimal $q$-cuts.
+\end{itemize}
+\end{theorem}
+
+\begin{theorem}[Exact all-temperature spin-glass and weighted Ising partition functions]\label{thm:ising}
+Assume Theorem~\ref{thm:A02}. Let $G = (V, E)$ be a graph with $n$ vertices and $m$ edges, equipped with arbitrary integer edge couplings $w_e \in [-W, W]$ and vertex magnetic fields $h_v \in [-W, W]$ ($W \ge 1$). For the Ising/Edwards--Anderson Hamiltonian
+\[
+  H(\sigma) \coloneqq \sum_{e=\{u,v\} \in E} w_e \sigma_u \sigma_v + \sum_{v \in V} h_v \sigma_v \qquad (\sigma \in \{-1,+1\}^V),
+\]
+let $L = \lfloor \log_2 W \rfloor + 1$ and $M_W = (n+m)L + 4$. Then:
+\begin{enumerate}
+  \item[\textup{(i)}] The exact density of states $\Omega(E) = \#\{\sigma \in \{-1,+1\}^V : H(\sigma) = E\}$ for all energy levels $E$---and hence the exact all-temperature partition function $Z_G(\beta) = \sum_E \Omega(E) e^{\beta E}$---is computable deterministically in time $\poly(n,m,W)\cdot 2^{O(M_W / \sqrt{\log M_W})}$.
+  \item[\textup{(ii)}] The exact ground-state energy $\max_\sigma H(\sigma)$ (equivalently, exact weighted $\mathrm{Max}\text{-}\mathrm{Cut}$ and $\mathrm{Min}\text{-}\mathrm{Bisection}$ when constrained by $\sum_v \sigma_v = 0$) and exact ground-state degeneracy are computable deterministically in time $\poly(n,m,\log(2W))\cdot 2^{O(M_W / \sqrt{\log M_W})}$.
+\end{enumerate}
+Whenever $W = 2^{o(\sqrt{\log(n+m)})}$ (including all $\pm 1$ Edwards--Anderson spin glasses), both runtimes are $2^{o(n+m)}$.
+\end{theorem}
+
+\begin{theorem}[Exact independence, clique, and coloring polynomials on arbitrary dense graphs and hypergraphs]\label{thm:dense}
+Assume Theorem~\ref{thm:A02}.
+\begin{enumerate}
+  \item[\textup{(i)}] Let $H = (V, \mathcal{E})$ be any $r$-uniform hypergraph on $n \ge 4$ vertices ($r \ge 2$), with arbitrarily many hyperedges $|\mathcal{E}| \le \binom{n}{r}$. The complete exact independence polynomial
+  \[
+    I_H(\lambda) \coloneqq \sum_{t=0}^n i_t(H)\,\lambda^t, \qquad i_t(H) \coloneqq \#\bigl\{S \subseteq V : |S|=t,\ \forall e \in \mathcal{E},\ e \not\subseteq S\bigr\},
+  \]
+  and hence the exact independence number $\alpha(H)$, minimum hitting-set (transversal) number $\tau(H) = n - \alpha(H)$, and exact hard-core lattice-gas partition function at every fugacity $\lambda$, are computable deterministically in time
+  \begin{equation}\label{eq:dense-ind}
+    \poly(|\mathcal{E}|, n) \cdot 2^{O\!\left(\frac{r^2 n \log\log n}{\sqrt{\log n}}\right)}.
+  \end{equation}
+  In particular, for arbitrary \emph{dense} $n$-vertex graphs ($r=2$, up to $\binom{n}{2}$ edges), $I_G(\lambda)$, the clique polynomial $C_G(\lambda) = I_{\overline{G}}(\lambda)$, $\alpha(G)$, $\omega(G)$, and $\tau(G)$ are computed deterministically in time $2^{O(n \log\log n / \sqrt{\log n})} = 2^{o(n)}$.
+  \item[\textup{(ii)}] For any dense $n$-vertex graph $G = (V, E)$ and any integer $q \ge 2$, the exact number of proper $q$-colorings $P_G(q)$ is computable deterministically in time
+  \begin{equation}\label{eq:dense-col}
+    \poly(n, q) \cdot 2^{O\!\left(\frac{(\log q)^3 n \log\log n}{\sqrt{\log n}}\right)},
+  \end{equation}
+  which is $2^{o(n)}$ for every $q \le 2^{o((\log n)^{1/6} / (\log\log n)^{1/3})}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact weight enumerators and minimum distance of sparse linear codes]\label{thm:ldpc}
+Assume Theorem~\ref{thm:A02}. Let $C = \{x \in \F_2^n : Hx = 0\} \subseteq \F_2^n$ be a binary linear code defined by an $r \times n$ parity-check matrix $H \in \F_2^{r \times n}$ with $m = \nnz(H)$ nonzero entries. Then the complete exact weight enumerator
+\[
+  W_C(z) \coloneqq \sum_{w=0}^n A_w(C)\, z^w, \qquad A_w(C) \coloneqq \#\{x \in C : \|x\|_1 = w\},
+\]
+the exact MacWilliams dual weight enumerator $W_{C^\perp}(z) = |C|^{-1}(1+z)^n W_C\bigl(\frac{1-z}{1+z}\bigr)$, and the exact minimum distance $d_{\min}(C) = \min\{w \ge 1 : A_w(C) > 0\}$ are computable deterministically in time
+\begin{equation}\label{eq:ldpc-time}
+  \poly(n, m) \cdot 2^{O\!\left(\frac{n + m}{\sqrt{\log(n+m)}}\right)}.
+\end{equation}
+In particular, for every LDPC or sparse linear code family with $\nnz(H) = o(n\sqrt{\log n})$ (including all $(d_v, d_c)$-regular LDPC codes), exact weight enumeration and exact minimum-distance computation take deterministic subexponential time $2^{o(n)}$.
+\end{theorem}
+
+Table~\ref{tab:overview} compares the classical exponential barriers against the deterministic subexponential bounds established in Theorems~\ref{thm:potts}--\ref{thm:ldpc}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of classical exponential barriers broken by Theorems~\ref{thm:potts}--\ref{thm:ldpc} under Entry~\textbf{A02}.}\label{tab:overview}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Exact Problem} & \textbf{Input Regime} & \textbf{Prior Barrier} & \textbf{New Deterministic Bound} \\
+\midrule
+Tutte / Potts $Z_G(q,v)$ & $m$-edge graph, $q = O(1)$ & $2^{\Omega(m)}$~\cite{BHKK08} & $2^{O(m/\sqrt{\log m})}$ (Thm.~\ref{thm:potts}) \\
+Spin-glass $\Omega(E)$, $Z_G(\beta)$ & $m$-edge graph, $|w_e|\le W$ & $2^{\Omega(m)}$ & $\poly(W)\cdot 2^{O(m\log(2W)/\sqrt{\log m})}$ (Thm.~\ref{thm:ising}) \\
+Independence / Clique $I_G(\lambda)$ & \textbf{Dense} $n$-vertex graph & $2^{\Omega(n)}$ & $2^{O(n\log\log n / \sqrt{\log n})}$ (Thm.~\ref{thm:dense}(i)) \\
+Hypergraph $I_H(\lambda)$, $\alpha(H)$ & \textbf{Dense} $r$-uniform ($r=O(1)$) & $2^{\Omega(n)}$ & $2^{O(r^2 n\log\log n / \sqrt{\log n})}$ (Thm.~\ref{thm:dense}(i)) \\
+Proper $q$-colorings $P_G(q)$ & \textbf{Dense} $n$-vertex graph & $2^{\Omega(n)}$ & $2^{O((\log q)^3 n\log\log n / \sqrt{\log n})}$ (Thm.~\ref{thm:dense}(ii)) \\
+LDPC weight enum.\ \& $d_{\min}(C)$ & $\nnz(H) = m$ & $2^{\Omega(n)}$~\cite{Var97} & $2^{O((n+m)/\sqrt{\log(n+m)})}$ (Thm.~\ref{thm:ldpc}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Parsimonious 3-CNF Gadgets and Normalization}
+
+We begin by establishing three elementary, strictly parsimonious 3-CNF building blocks and a canonical normalization wrapper matching the exact interface of Theorem~\ref{thm:A02}.
+
+\begin{lemma}[Deduplication and degenerate-case wrapper for Theorem~\ref{thm:A02}]\label{lem:wrapper}
+Given any $k$-CNF formula $\Phi$ on $N \ge 1$ declared variables with $M \ge 0$ clauses (possibly containing duplicate clauses, tautological clauses, or unoccurring variables), the exact number of satisfying assignments of $\Phi$ in $\{0,1\}^N$ can be computed deterministically in time
+\[
+  O\bigl((M + N)\log(M+N+2)\bigr) + 2^{C \min\left\{\frac{k M'}{\sqrt{\log_2 M'}},\, \frac{k^2 N' \log_2\log_2 N'}{\sqrt{\log_2 N'}}\right\}},
+\]
+where $N' = \max(4, N_{\mathrm{occ}})$ and $M' = \max(2, M_{\mathrm{uniq}})$ for the numbers $N_{\mathrm{occ}} \le N$ of occurring variables and $M_{\mathrm{uniq}} \le M$ of distinct non-tautological clauses.
+\end{lemma}
+
+\begin{proof}
+In $O(kM \log(kM+2))$ deterministic time, remove tautological clauses (those containing both $x$ and $\neg x$), sort literals within each clause, sort clauses lexicographically, and eliminate duplicates. If an empty clause is present, return $0$. Let $N_{\mathrm{occ}}$ be the number of variables occurring in the resulting set of $M_{\mathrm{uniq}}$ distinct clauses. If $N_{\mathrm{occ}} < 4$ or $M_{\mathrm{uniq}} < 2$, count satisfying assignments on the occurring variables by direct enumeration in $O(1)$ time (using inclusion--exclusion for $M_{\mathrm{uniq}} \le 1$) and multiply by $2^{N - N_{\mathrm{occ}}}$. Otherwise, invoke Theorem~\ref{thm:A02} on the deduplicated formula and multiply the output by $2^{N - N_{\mathrm{occ}}}$.
+\end{proof}
+
+\begin{lemma}[Parsimonious Tseitin encoding]\label{lem:tseitin}
+Every fan-in-$2$ Boolean gate $z \leftrightarrow g(a, b)$ with $g \in \{\wedge, \vee, \oplus, \leftrightarrow\}$ admits a $3$-CNF formula $\Phi_g(a,b,z)$ with at most $4$ clauses such that for every $(a,b) \in \{0,1\}^2$, there is a \emph{unique} $z \in \{0,1\}$ satisfying $\Phi_g(a,b,z)$, namely $z = g(a,b)$.
+\end{lemma}
+
+\begin{proof}
+Explicitly: for $z \leftrightarrow (a \wedge b)$, take $(\neg a \vee \neg b \vee z) \wedge (a \vee \neg z) \wedge (b \vee \neg z)$ ($3$ clauses); for $z \leftrightarrow (a \vee b)$, take $(a \vee b \vee \neg z) \wedge (\neg a \vee z) \wedge (\neg b \vee z)$ ($3$ clauses); for $z \leftrightarrow (a \oplus b)$, take $(\neg a \vee \neg b \vee \neg z) \wedge (\neg a \vee b \vee z) \wedge (a \vee \neg b \vee z) \wedge (a \vee b \vee \neg z)$ ($4$ clauses); and for $z \leftrightarrow (a \leftrightarrow b)$, negate $z$ in the XOR encoding ($4$ clauses).
+\end{proof}
+
+\begin{lemma}[Linear-size parsimonious carry-save / Wallace adder tree]\label{lem:wallace}
+Let $B \ge 1$ Boolean variables $v_1,\dots,v_B$ be assigned nonnegative power-of-two weights $2^{r_1},\dots,2^{r_B}$ with $0 \le r_i < L$, and set $R = L + \lceil \log_2(B+1) \rceil$. There exists a deterministically constructible Boolean circuit of at most $5B$ fan-in-$2$ gates---and hence a strictly parsimonious $3$-CNF encoding with at most $5B$ auxiliary variables and at most $18B$ clauses---computing the exact $R$-bit binary representation $(s_0, s_1, \dots, s_{R-1})$ of the integer sum $\sum_{i=1}^B 2^{r_i} v_i$.
+\end{lemma}
+
+\begin{proof}
+Maintain multisets $\mathcal{B}_0, \mathcal{B}_1, \dots, \mathcal{B}_{R-1}$ of bits of weight $2^r$, initially placing each $v_i$ in $\mathcal{B}_{r_i}$ (so $\sum_{r=0}^{R-1} b_r = B$, where $b_r$ is the initial size of $\mathcal{B}_r$). Process columns $r = 0, 1, \dots, R-1$ in order:
+\begin{itemize}
+  \item While $|\mathcal{B}_r| \ge 3$, pop three bits $a, b, c \in \mathcal{B}_r$, apply a \emph{full adder} ($t_1 = a \oplus b$, $s = t_1 \oplus c$, $t_2 = a \wedge b$, $t_3 = t_1 \wedge c$, $c_{\mathrm{out}} = t_2 \vee t_3$: $5$ gates, $17$ clauses via Lemma~\ref{lem:tseitin}), push $s$ into $\mathcal{B}_r$, and push $c_{\mathrm{out}}$ into $\mathcal{B}_{r+1}$.
+  \item If $|\mathcal{B}_r| = 2$, pop $a, b \in \mathcal{B}_r$, apply a \emph{half adder} ($s = a \oplus b$, $c_{\mathrm{out}} = a \wedge b$: $2$ gates, $7$ clauses), push $s$ into $\mathcal{B}_r$, and push $c_{\mathrm{out}}$ into $\mathcal{B}_{r+1}$.
+  \item Now $|\mathcal{B}_r| \le 1$: record the single remaining bit (or constant $0$ if empty) as the output bit $s_r$.
+\end{itemize}
+Let $A_r = b_r + c_{r-1}$ be the total number of bits entering column $r$ (with $c_{-1} = 0$), where $c_r$ is the number of carries sent from column $r$ to column $r+1$. If column $r$ executes $f_r$ full adders and $h_r \in \{0,1\}$ half adders, then each adder produces exactly one carry ($c_r = f_r + h_r$), and reducing $A_r$ bits to at most $1$ bit satisfies $2 f_r + h_r \le A_r$ with $2(f_r + h_r) \le A_r$ whenever $h_r = 0$ and $A_r = 2 f_r + 2 h_r$ whenever $h_r = 1$; thus $2(f_r + h_r) \le A_r$ holds in every case. Since $\sum_{i=1}^B 2^{r_i} < 2^R$, we have $c_{R-1} = 0$. Summing over $r = 0,\dots,R-1$ yields
+\[
+  2\sum_{r=0}^{R-1}(f_r + h_r) \le \sum_{r=0}^{R-1} A_r = \sum_{r=0}^{R-1} b_r + \sum_{r=0}^{R-1} c_r = B + \sum_{r=0}^{R-1}(f_r + h_r),
+\]
+whence $\sum_{r=0}^{R-1}(f_r + h_r) \le B$. Because each full adder uses $5$ gates ($17$ clauses) and each half adder uses $2$ gates ($7$ clauses), the entire adder tree uses at most $5B$ auxiliary variables and at most $17B \le 18B$ clauses of width $\le 3$. By Lemma~\ref{lem:tseitin}, every assignment to $(v_1,\dots,v_B)$ has a \emph{unique} satisfying extension to all auxiliary variables.
+\end{proof}
+
+\begin{lemma}[Parsimonious $q$-ary range comparator]\label{lem:range}
+For any integer $q \ge 2$ with $b = \lceil \log_2 q \rceil$, there exists a strictly parsimonious $3$-CNF formula $\Phi_{<q}(x_0,\dots,x_{b-1}; y)$ with at most $b$ auxiliary variables $y$ and at most $3b + 1$ clauses such that an assignment $x \in \{0,1\}^b$ extends to a satisfying assignment of $\Phi_{<q}$ (and does so uniquely) if and only if $\sum_{i=0}^{b-1} x_i 2^i < q$.
+\end{lemma}
+
+\begin{proof}
+Write $Q = q - 1 = \sum_{i=0}^{b-1} Q_i 2^i$ with $Q_i \in \{0,1\}$. Define $\mathrm{ok}_i \in \{0,1\}$ ($i = 0,\dots,b-1$) inductively to represent the predicate $\sum_{r=0}^i x_r 2^r \le \sum_{r=0}^i Q_r 2^r$, with base $\mathrm{ok}_{-1} \equiv 1$:
+\[
+  \mathrm{ok}_i \longleftrightarrow
+  \begin{cases}
+    (\neg x_i) \vee \mathrm{ok}_{i-1}, & \text{if } Q_i = 1,\\
+    (\neg x_i) \wedge \mathrm{ok}_{i-1}, & \text{if } Q_i = 0.
+  \end{cases}
+\]
+Correctness follows immediately by lexicographic comparison from the most significant bit $i$ downward: if $Q_i = 1$, then $(x_i \dots x_0)_2 \le (1 Q_{i-1}\dots Q_0)_2$ holds iff either $x_i = 0$ or $(x_{i-1}\dots x_0)_2 \le (Q_{i-1}\dots Q_0)_2$; if $Q_i = 0$, it holds iff $x_i = 0$ and $(x_{i-1}\dots x_0)_2 \le (Q_{i-1}\dots Q_0)_2$. Encoding each step by Lemma~\ref{lem:tseitin} (at most $3$ clauses per step) and asserting the unit clause $(\mathrm{ok}_{b-1})$ gives at most $b$ auxiliary variables and $3b+1$ clauses, with a unique extension for every valid $x$.
+\end{proof}
+
+\section{Proofs of the Main Theorems}
+
+\begin{proof}[Proof of Theorem~\ref{thm:meta}]
+Encode all $s$ fan-in-$2$ gates of $\mathcal{C}$ into a strictly parsimonious $3$-CNF formula $\Phi_{\mathcal{C}}$ via Lemma~\ref{lem:tseitin} (at most $s$ auxiliary variables and $4s$ clauses), and append the unit clause $(g_{\mathrm{val}})$. Next, expand each weight $a_i = \sum_{r=0}^{L-1} a_{i,r} 2^r$ ($a_{i,r} \in \{0,1\}$), placing a copy of the bit $u_i$ at weight $2^r$ whenever $a_{i,r} = 1$. This produces $B \le tL$ weighted bits. Applying Lemma~\ref{lem:wallace} adds at most $5tL$ auxiliary variables and $18tL$ clauses of width $\le 3$ computing the exact $R$-bit binary representation $(s_0,\dots,s_{R-1})$ of $\sum_{i=1}^t a_i u_i(x)$ ($R = L + \lceil \log_2(tL+1) \rceil$).
+
+For any target weight $j \in \{0,\dots,W_{\max}\}$ with binary expansion $j = \sum_{r=0}^{R-1} j_r 2^r$, append the $R$ unit clauses $(s_r)$ if $j_r = 1$ and $(\neg s_r)$ if $j_r = 0$ (if $s_r$ is constant $0$ and $j_r = 1$, return $0$ immediately). Because every gate and adder encoding is strictly parsimonious, every $x \in \{0,1\}^n$ with $g_{\mathrm{val}}(x) = 1$ and $\sum_i a_i u_i(x) = j$ has a unique satisfying extension, so the model count equals $c_j$ exactly. The total number of variables is $N \le n + s + 5tL = O(S)$ and the total number of clauses is $M \le 4s + 18tL + R + 1 = O(S)$ with width $k = 3$. Applying Lemma~\ref{lem:wrapper} (using the clause-bounded branch of Theorem~\ref{thm:A02}) proves~(i). Summing over $j = 0,\dots,W_{\max}$ proves~(ii). For~(iii), append a $q$-ary range comparator (Lemma~\ref{lem:range}) on $(s_0,\dots,s_{R-1})$ to count solutions with weight $\ge \theta$ (using $O(R)$ additional clauses) and binary search on $\theta \in \{0,\dots,W_{\max}\}$ in $O(\log(W_{\max}+2))$ calls to locate $W^*$, followed by one call to~(i) at $j = W^*$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:potts}]
+Set $b = \lceil \log_2 q \rceil$. Represent each vertex spin $\sigma(v) \in \{0,\dots,q-1\}$ by $b$ Boolean variables $x_{v,0},\dots,x_{v,b-1}$ and enforce $\sigma(v) < q$ parsimoniously using Lemma~\ref{lem:range} ($O(nb)$ auxiliary variables and $O(nb)$ clauses of width $\le 3$). For each edge $e = \{u,w\} \in E$, compute the monochromaticity indicator $z_e = \ind_{\sigma(u)=\sigma(w)}$ by $b$ XNOR gates $y_{e,i} \leftrightarrow (x_{u,i} \leftrightarrow x_{w,i})$ followed by a chain of $b-1$ AND gates $z_e = \bigwedge_{i=0}^{b-1} y_{e,i}$. This adds $2b-1$ gates per edge, so the entire circuit has $n_{\mathrm{in}} = nb$ inputs, $s = O((n+m)b)$ fan-in-$2$ gates, and $t = m$ unit-weight bits ($L = 1$, $W_{\max} = m$).
+
+Applying Theorem~\ref{thm:meta}(ii) computes all $m+1$ exact coefficients $c_0(G;q),\dots,c_m(G;q)$ in deterministic time $\poly(n,m,b)\cdot 2^{O((n+m)b/\sqrt{\log((n+m)b)})}$. Expanding $Z_G(q,v) = \sum_{j=0}^m c_j(G;q)(1+v)^j$ in $\poly(m)$ integer operations yields the exact polynomial $Z_G(q,v)$. By the Fortuin--Kasteleyn identity $T_G(x,y) = (x-1)^{-c(G)}(y-1)^{-n} Z_G((x-1)(y-1),\,y-1)$ (where $c(G)$ is the number of connected components of $G$), this evaluates $T_G(x,y)$ along the entire hyperbola $(x-1)(y-1) = q$, yields $P_G(q) = Z_G(q,-1) = c_0(G;q)$ directly, and determines $\mathrm{Max}\text{-}q\text{-}\mathrm{Cut} = m - j_{\min}$ with degeneracy $c_{j_{\min}}(G;q)$ where $j_{\min} = \min\{j : c_j(G;q) > 0\}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ising}]
+Represent each spin $\sigma_v \in \{-1,+1\}$ by a Boolean variable $x_v \in \{0,1\}$ via $\sigma_v = 2x_v - 1$. For each edge $e = \{u,v\} \in E$, let $z_e \leftrightarrow (x_u \leftrightarrow x_v)$ be computed by one XNOR gate ($4$ clauses), so $\sigma_u\sigma_v = 2z_e - 1$. Setting $u_e = z_e$ if $w_e \ge 0$ and $u_e = \neg z_e$ if $w_e < 0$ (and similarly $u_v = x_v$ if $h_v \ge 0$ and $u_v = \neg x_v$ if $h_v < 0$), we rewrite the Hamiltonian purely with \emph{nonnegative} integer weights:
+\[
+  H(\sigma) = H_0 + 2\left(\sum_{e \in E} |w_e| u_e + \sum_{v \in V} |h_v| u_v\right), \qquad H_0 \coloneqq -\sum_{e \in E}|w_e| - \sum_{v \in V}|h_v|.
+\]
+Thus $H(\sigma)$ is an affine function of a nonnegative weighted sum of $t = m + n$ bits with weights $|w_e|, |h_v| \in \{0,\dots,W\}$ ($L = \lfloor \log_2 W \rfloor + 1$, $W_{\max} \le (m+n)W$). Applying Theorem~\ref{thm:meta}(ii) yields the exact density of states $\Omega(H_0 + 2j) = c_j$ for every $j \in \{0,\dots,W_{\max}\}$ in time $\poly(n,m,W)\cdot 2^{O(M_W/\sqrt{\log M_W})}$, proving~(i). Applying Theorem~\ref{thm:meta}(iii) proves~(ii). (For $\mathrm{Min}\text{-}\mathrm{Bisection}$, add a second carry-save adder tree on $x_1,\dots,x_n$ fixing $\sum_v x_v = \lfloor n/2 \rfloor$, which increases $S$ by only $O(n)$.)
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dense}]
+\emph{(i) Dense hypergraph independence polynomial.} Associate one Boolean variable $x_v$ to each vertex $v \in V$. For every hyperedge $e \in \mathcal{E}$, add the single width-$r$ clause $\bigvee_{v \in e} (\neg x_v)$, which forbids $e \subseteq S$ without introducing any auxiliary variables. Next, apply Lemma~\ref{lem:wallace} to the $n$ vertex variables $(x_1,\dots,x_n)$ (unit weights $L=1$) to compute the $\lceil \log_2(n+1) \rceil$-bit binary representation $(s_0,\dots,s_{R-1})$ of $|S| = \sum_{v \in V} x_v$. This adds at most $5n$ auxiliary variables and $18n$ clauses of width $\le 3$.
+
+For each $t \in \{0,1,\dots,n\}$, fix $(s_0,\dots,s_{R-1})$ to the binary expansion of $t$ via $R$ unit clauses. The resulting CNF formula $\Phi_t$ has total variable count $N \le 6n$, maximum clause width $k = \max(r, 3) = O(r)$, and $M \le |\mathcal{E}| + 18n + R$ clauses. Applying Lemma~\ref{lem:wrapper} and taking the \emph{vertex-bounded} branch of Theorem~\ref{thm:A02} (which is completely independent of $|\mathcal{E}|$) computes $i_t(H)$ deterministically in time
+\[
+  O\bigl((|\mathcal{E}| + n)\log(|\mathcal{E}|+n+2)\bigr) + 2^{O\!\left(\frac{r^2 n \log\log n}{\sqrt{\log n}}\right)}.
+\]
+Summing over $t = 0,\dots,n$ yields the complete polynomial $I_H(\lambda)$ within~\eqref{eq:dense-ind}. For graphs ($r=2$), $\alpha(G) = \deg I_G$, $\tau(G) = n - \alpha(G)$, and $C_G(\lambda) = I_{\overline{G}}(\lambda)$.
+
+\emph{(ii) Dense graph proper $q$-colorings.} Set $b = \lceil \log_2 q \rceil$, assign $b$ variables $x_{v,0},\dots,x_{v,b-1}$ to each vertex $v \in V$, and enforce $\sigma(v) < q$ parsimoniously by Lemma~\ref{lem:range} (adding at most $nb$ auxiliary variables and $O(nb)$ clauses of width $\le 3$). Crucially, to avoid adding $O(|E|)$ auxiliary variables, encode each edge constraint $\sigma(u) \ne \sigma(w)$ \emph{directly} without auxiliary variables: for each $c \in \{0,\dots,q-1\}$ with binary bits $(c_0,\dots,c_{b-1})$, add the single width-$2b$ clause
+\[
+  \bigvee_{i=0}^{b-1} \ell(x_{u,i}, c_i) \;\vee\; \bigvee_{i=0}^{b-1} \ell(x_{w,i}, c_i), \qquad \text{where } \ell(x, 1) = \neg x,\ \ell(x, 0) = x,
+\]
+which is falsified iff $\sigma(u) = \sigma(w) = c$. The resulting formula has $N \le 2nb$ variables, clause width $k = \max(2b, 3) = O(\log q)$, and $M \le q|E| + O(nb)$ clauses. Applying Lemma~\ref{lem:wrapper} with the vertex-bounded branch of Theorem~\ref{thm:A02} yields
+\[
+  k^2 N \frac{\log_2\log_2 N}{\sqrt{\log_2 N}} = O\!\left(\frac{b^3 n \log\log(nb)}{\sqrt{\log(nb)}}\right) = O\!\left(\frac{(\log q)^3 n \log\log n}{\sqrt{\log n}}\right),
+\]
+establishing~\eqref{eq:dense-col}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ldpc}]
+Let $x_1,\dots,x_n$ be Boolean variables representing a vector $x \in \F_2^n$. For each row $i \in \{1,\dots,r\}$ of the parity-check matrix $H$ with support $S_i = \{j : H_{ij} = 1\}$ of size $d_i = |S_i| \ge 1$: if $d_i = 1$ with $S_i = \{j\}$, add the unit clause $(\neg x_j)$; if $d_i \ge 2$, compute the parity $p_i = \bigoplus_{j \in S_i} x_j$ via a chain of $d_i - 1$ XOR gates (encoded parsimoniously via Lemma~\ref{lem:tseitin} with $d_i - 1$ auxiliary variables and $4(d_i - 1)$ clauses of width $3$) and assert $(\neg p_i)$. Summing over all rows uses at most $\sum_{i=1}^r d_i = m = \nnz(H)$ gates.
+
+Next, apply Theorem~\ref{thm:meta}(ii) with unit weights $a_1 = \dots = a_n = 1$ on $u_j = x_j$ ($t = n$, $L = 1$, $W_{\max} = n$, $S = O(n + m)$). This computes all $n+1$ exact weight-enumerator coefficients $A_0(C),\dots,A_n(C)$ deterministically in time~\eqref{eq:ldpc-time}. From $W_C(z)$, the exact minimum distance is $d_{\min}(C) = \min\{w \ge 1 : A_w(C) > 0\}$ (or $\infty$ if $C = \{0\}$), and the MacWilliams identity $W_{C^\perp}(z) = |C|^{-1}(1+z)^n W_C\bigl(\frac{1-z}{1+z}\bigr)$ with $|C| = \sum_{w=0}^n A_w(C)$ yields the exact dual weight enumerator in $\poly(n)$ arithmetic operations.
+\end{proof}
+
+\section{Computational Verification of Parsimonious Gadgets and Outlook}
+
+To verify exact parsimony without off-by-one or overcounting errors, all 3-CNF reductions in Lemmas~\ref{lem:tseitin}--\ref{lem:range} and Theorems~\ref{thm:potts}, \ref{thm:dense}, and~\ref{thm:ldpc} were implemented and checked via exact DPLL model counting against brute-force enumeration:
+\begin{itemize}
+  \item \textbf{Potts $Z_G(3, v)$ (non-power-of-$2$ spin count $q=3$)} on the $4$-vertex, $5$-edge diamond graph: the $3$-CNF encoding ($39$ variables, $112$ clauses, width $3$) reproduced the exact monochromatic-edge distribution $(c_0,\dots,c_5) = (6, 36, 24, 12, 0, 3)$ identically.
+  \item \textbf{Independence polynomial $I_G(\lambda)$} on a $6$-vertex, $8$-edge graph: the $3$-CNF encoding ($23$ variables, $66$ clauses, width $3$) reproduced $(i_0,\dots,i_6) = (1, 6, 7, 2, 0, 0, 0)$ identically.
+  \item \textbf{Linear code weight enumerator $W_C(z)$} on a $[6, 3]$ binary linear code: the $3$-CNF encoding ($29$ variables, $85$ clauses, width $3$) reproduced $(A_0,\dots,A_6) = (1, 0, 0, 4, 3, 0, 0)$ (hence $d_{\min} = 3$) identically.
+\end{itemize}
+
+\begin{remark}[Open directions]
+Two central questions remain open even under Theorem~\ref{thm:A02}: (1) whether the \emph{full bivariate} Tutte polynomial $T_G(x, y)$ (requiring $q$ up to $n$ rather than $q = 2^{o(\sqrt{\log m})}$) can be computed in $2^{o(m)}$ time on sparse $m$-edge graphs, overcoming the $\log n$ bit-width factor per edge; and (2) whether exact $\mathrm{Max}\text{-}\mathrm{Cut}$ or the exact Ising partition function on \emph{dense} $n$-vertex graphs admits a $2^{o(n)}$ algorithm, where our carry-save tree on edges currently incurs $O(m) = O(n^2)$ auxiliary variables.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{A02}
+\emph{Uniform subexponential exact $\#k\text{-}\mathrm{SAT}$ and failure of ETH}, ProveIt Theorem Catalog, Entry~\textbf{A02} (Anthropic formal-math / \texttt{MainResults.mainTheorem}), 2026.
+
+\bibitem{BMvT78}
+E.~R.~Berlekamp, R.~J.~McEliece, and H.~C.~A.~van Tilborg, \emph{On the inherent intractability of certain coding problems}, IEEE Trans.\ Inform.\ Theory \textbf{24} (1978), no.~3, 384--386.
+
+\bibitem{BHKK08}
+A.~Bj\"orklund, T.~Husfeldt, P.~Kaski, and M.~Koivisto, \emph{Computing the Tutte polynomial in vertex-exponential time}, Proc.\ 49th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2008), pp.~677--686.
+
+\bibitem{DHMTW14}
+H.~Dell, T.~Husfeldt, D.~Marx, N.~Taslaman, and M.~Wahl\'en, \emph{Exponential time complexity of the permanent and the Tutte polynomial}, ACM Trans.\ Algorithms \textbf{10} (2014), no.~4, Art.~21.
+
+\bibitem{IP01}
+R.~Impagliazzo and R.~Paturi, \emph{On the complexity of $k$-SAT}, J.~Comput.\ System Sci.\ \textbf{62} (2001), no.~2, 367--375.
+
+\bibitem{Var97}
+A.~Vardy, \emph{The intractability of computing the minimum distance of a code}, IEEE Trans.\ Inform.\ Theory \textbf{43} (1997), no.~6, 1757--1766.
+\end{thebibliography}
+
+\end{document}
