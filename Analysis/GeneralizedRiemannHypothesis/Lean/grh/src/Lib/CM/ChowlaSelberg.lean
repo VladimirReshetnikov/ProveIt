@@ -689,15 +689,17 @@ lemma CMLattice.prod_area_mul_norm_disc_galConjugate (σ : Gal(ℂ/QuadField d))
         simp [classNumber]
     _ = ((A * ‖σ u‖ ^ 2) ^ classNumber (QuadField d)) ^ 6 := by ring
 
-/-- The formula of Chowla and Selberg, with a unit: for a CM lattice `C` for `K = ℚ(√-d)` there is
-a number `u`, a unit at every `p`-adic place `ιₚ : ℂ → ℂ_p`, such that for the automorphisms `σ` of
-`ℂ` over `K` the lattices `σ(u) Λ^σ`, `Λ^σ` the lattice of `C.galConjugate σ`, all have the area
-`π exp (γ - Re L'/L(1, χ_K)) 2π / √d`, where the exponent is `chowlaSelbergConst d`. -/
-lemma CMLattice.chowla_selberg (C : CMLattice d) :
-    ∃ u : ℂ,
-      -- `u` has norm one at every `p`-adic place
+/-- The Chowla–Selberg formula with its comparison lattices,
+fractional ideals, and the explicit positive power of its unit. -/
+lemma CMLattice.chowla_selberg_with_witness (C : CMLattice d) :
+    ∃ (𝔠 : ClassGroup (𝓞 (QuadField d)) →
+        (FractionalIdeal (nonZeroDivisors (𝓞 (QuadField d))) (QuadField d))ˣ)
+      (D : ClassGroup (𝓞 (QuadField d)) → CMLattice d)
+      (μ : ClassGroup (𝓞 (QuadField d)) → ℂˣ) (u : ℂ),
+      (∀ c, ClassGroup.mk (QuadField d) (𝔠 c) = c) ∧ (∏ c, 𝔠 c) = 1 ∧
+      (∀ c, (D c).latticeModule = scaledIdeal d (μ c, 𝔠 c) * C.latticeModule) ∧
+      u ^ (12 * classNumber (QuadField d)) = (∏ c, (μ c : ℂ) ^ 12 * ((D c).a₁ ^ 4 - 64)) ∧
       (∀ (p : ℕ) [Fact p.Prime] [PadicPlace p], ‖ιₚ u‖ = 1) ∧
-      -- the area of every conjugate lattice
       ∀ σ : Gal(ℂ/QuadField d),
         (C.galConjugate σ).area * ‖σ u‖ ^ 2 = π * rexp (chowlaSelbergConst d) * (2 * π / √d) := by
   -- Take ideals `𝔠 𝒞`, one in each class, with product `(1)`, CM lattices `D 𝒞 = μ 𝒞 • 𝔠 𝒞 • Λ`,
@@ -708,7 +710,7 @@ lemma CMLattice.chowla_selberg (C : CMLattice d) :
   choose D μ hD using fun 𝒞 ↦ C.exists_latticeModule_eq_scaledIdeal_mul (𝔠 𝒞)
   have h_pos : 0 < 12 * classNumber (QuadField d) := by simp [classNumber_pos]
   obtain ⟨u, hu⟩ := exists_pow_nat_eq (∏ 𝒞, μ 𝒞 ^ 12 * ((D 𝒞).a₁ ^ 4 - 64) : ℂ) h_pos
-  refine ⟨u, fun p _ _ ↦ ?_, fun σ ↦ ?_⟩
+  refine ⟨𝔠, D, μ, u, h_class, h_prod, hD, hu, fun p _ _ ↦ ?_, fun σ ↦ ?_⟩
   · -- `∏ μ 𝒞` is a unit, and so are the discriminants (`norm_disc_eq_one`)
     rw [← pow_left_inj₀ (norm_nonneg _) zero_le_one h_pos.ne', ← norm_pow, ← map_pow, hu]
     simp [prod_mul_distrib, prod_pow, map_ofNat, norm_disc_eq_one,
@@ -753,5 +755,19 @@ lemma CMLattice.chowla_selberg (C : CMLattice d) :
     simpa [h_pos.ne', prod_eq_zero_iff, ← disc_eq, ↓weierstrass_disc_ne_zero] using hu.symm
   rw [← Real.exp_log hB_pos, h_log]
   simp [field, Real.exp_add, two_mul, Real.exp_log, hd_pos, pi_pos, one_add_one_eq_two]
+
+/-- The formula of Chowla and Selberg, with a unit: for a CM lattice `C` for `K = ℚ(√-d)` there is
+a number `u`, a unit at every `p`-adic place `ιₚ : ℂ → ℂ_p`, such that for the automorphisms `σ` of
+`ℂ` over `K` the lattices `σ(u) Λ^σ`, `Λ^σ` the lattice of `C.galConjugate σ`, all have the area
+`π exp (γ - Re L'/L(1, χ_K)) 2π / √d`, where the exponent is `chowlaSelbergConst d`. -/
+lemma CMLattice.chowla_selberg (C : CMLattice d) :
+    ∃ u : ℂ,
+      -- `u` has norm one at every `p`-adic place
+      (∀ (p : ℕ) [Fact p.Prime] [PadicPlace p], ‖ιₚ u‖ = 1) ∧
+      -- the area of every conjugate lattice
+      ∀ σ : Gal(ℂ/QuadField d),
+        (C.galConjugate σ).area * ‖σ u‖ ^ 2 = π * rexp (chowlaSelbergConst d) * (2 * π / √d) := by
+  obtain ⟨_, _, _, u, _, _, _, _, hLocal, hArea⟩ := C.chowla_selberg_with_witness
+  exact ⟨u, hLocal, hArea⟩
 
 end New

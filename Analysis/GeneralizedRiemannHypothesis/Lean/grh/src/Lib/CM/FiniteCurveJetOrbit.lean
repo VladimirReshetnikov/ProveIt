@@ -216,6 +216,57 @@ theorem exists_curveJetCoefficientField :
     exact ⟨mem _ (fun σ => (fixed σ).1), mem _ (fun σ => (fixed σ).2.1),
       mem _ (fun σ => (fixed σ).2.2)⟩
 
+/-- A homothety between two lattices with the same normalized curve
+parameter has twelfth power one, by discriminant scaling. -/
+private theorem twelfth_of_same_parameter {C D : CMLattice d} (a : ℂˣ)
+    (hL : D.latticeModule = QuadField.scaledIdeal d (a, 1) * C.latticeModule)
+    (ha : D.a₁ = C.a₁) : (a : ℂ) ^ 12 = 1 := by
+  obtain ⟨⟨v, I⟩, hv⟩ := C.exists_latticeModule_eq_scaledIdeal
+  have hd : D.latticeModule = QuadField.scaledIdeal d (a * v, I) := by
+    rw [hL, hv, ← map_mul, Prod.mk_mul_mk, one_mul]
+  have h (z : ℂ) : (a : ℂ) * z ∈ D.lattice ↔ z ∈ C.lattice := by
+    change (a : ℂ) * z ∈ D.latticeModule ↔ z ∈ C.latticeModule
+    rw [hd, hv, QuadField.mem_scaledIdeal, QuadField.mem_scaledIdeal]
+    simp [Units.val_mul, mul_assoc, mul_right_inj' a.ne_zero]
+  let Δ : ℂ := C.g₂ ^ 3 - 27 * C.g₃ ^ 2
+  have hDisc : Δ ≠ 0 := weierstrass_disc_ne_zero C.periodPair
+  have hScale : D.g₂ ^ 3 - 27 * D.g₃ ^ 2 = Δ / (a : ℂ) ^ 12 := by
+    rw [g₂_eq_of_mul_mem_iff a.ne_zero h, g₃_eq_of_homothety a.ne_zero h]
+    dsimp [Δ]
+    field_simp [a.ne_zero]
+  rw [D.disc_eq, ha, ← C.disc_eq] at hScale
+  exact mul_left_cancel₀ hDisc (((eq_div_iff (pow_ne_zero _ a.ne_zero)).1 hScale).trans (mul_one _).symm)
+
+/-- For the fixed ideal in the Chowla–Selberg construction, the twelfth
+power of its comparison scale is determined by the two normalized
+curve parameters and the class of the conjugated base lattice. -/
+theorem map_scaledIdeal_twelfth_eq {C D : CMLattice d}
+    {I : (FractionalIdeal (𝓞 (QuadField d))⁰ (QuadField d))ˣ} (μ : ℂˣ)
+    (hL : D.latticeModule = QuadField.scaledIdeal d (μ, I) * C.latticeModule)
+    (σ τ : Gal(ℂ/QuadField d)) {k : ClassGroup (𝓞 (QuadField d))}
+    (hσ : (C.galConjugate σ).IsInClass k) (hτ : (C.galConjugate τ).IsInClass k)
+    (hC : σ C.a₁ = τ C.a₁) (hD : σ D.a₁ = τ D.a₁) :
+    σ ((μ : ℂ) ^ 12) = τ ((μ : ℂ) ^ 12) := by
+  obtain ⟨v, hv⟩ := hτ.exists_eq_scaledIdeal_mul (𝔟 := 1) (by simpa using hσ)
+  have hv12 := twelfth_of_same_parameter v hv (by simpa only [galConjugate_a₁] using hC)
+  let a := μ.map σ * v / μ.map τ
+  have hPair : (μ.map σ, I) * (v, 1) = (a, 1) * (μ.map τ, I) := by
+    apply Prod.ext
+    · change μ.map σ * v = a * μ.map τ
+      simp [a]
+    · simp
+  have ha : (D.galConjugate σ).latticeModule =
+      QuadField.scaledIdeal d (a, 1) * (D.galConjugate τ).latticeModule := by
+    rw [latticeModule_galConjugate_eq_mul σ hL, latticeModule_galConjugate_eq_mul τ hL, hv,
+      ← mul_assoc, ← mul_assoc, ← map_mul, ← map_mul, hPair]
+  have ha12 := twelfth_of_same_parameter a ha (by simpa only [galConjugate_a₁] using hD)
+  simp only [a, Units.val_div_eq_div_val, Units.val_mul, Units.coe_map] at ha12
+  change ((σ (μ : ℂ) * (v : ℂ)) / τ (μ : ℂ)) ^ 12 = 1 at ha12
+  rw [div_pow, mul_pow, hv12, mul_one] at ha12
+  rw [map_pow, map_pow]
+  exact (div_eq_one_iff_eq (pow_ne_zero _ ((map_ne_zero τ).2 μ.ne_zero))).mp ha12
+
+
 end New.CMLattice
 
 end
