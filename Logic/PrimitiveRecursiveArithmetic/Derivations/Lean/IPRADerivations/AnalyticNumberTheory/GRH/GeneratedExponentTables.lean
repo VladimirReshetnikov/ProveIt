@@ -125,7 +125,8 @@ theorem read_rawAt_valid (q i : PTm n) (e : Fin n → ℕ) (hq : 0 < termValue q
     FilteredEnumerationCode.entry_valid keep (limit q) q i Prf.hyp0
   exact (read_keep _ _ e hq).1 (naturalTerms_sound pr e (by simpa using hhi))
 
-private theorem read_index_congr (q i i' : PTm n) (e : Fin n → ℕ)
+/-- Read an indexed raw code using any term representing the same index. -/
+theorem read_index_congr (q i i' : PTm n) (e : Fin n → ℕ)
     (h : termValue i e = termValue i' e) : termValue (rawAt q i) e = termValue (rawAt q i') e :=
   eval_eq_single (A := i ≐ i') e h (entry_congr (.eqRefl _) Prf.hyp0)
 
@@ -178,7 +179,8 @@ theorem read_block_length (U q : PTm n) (e : Fin n → ℕ)
     termValue (length (entry (tables U) q)) e = termValue (count q) e :=
   eval_eq_single e ((holds_lt q (succ U) e).2 hq) (tables_block_length U q Prf.hyp0)
 
-private theorem matches_congr (C C' h h' q : PTm n) (e : Fin n → ℕ)
+/-- Changing an exponent code and order to equal natural values preserves its interpretation. -/
+theorem matches_congr (C C' h h' q : PTm n) (e : Fin n → ℕ)
     (χ : DirichletCharacter ℂ (termValue q e)) (hC : termValue C e = termValue C' e)
     (hh : termValue h e = termValue h' e) (hm : TableMatches C' q h' e χ) :
     TableMatches C q h e χ := by

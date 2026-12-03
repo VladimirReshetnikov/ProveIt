@@ -37,7 +37,8 @@ open PrincipalApproximantBounds (derivativeCap)
 
 variable {k : ℕ}
 
-private theorem gridAt_values (C q h J L H D : PTm k) (e : Fin k → ℕ)
+/-- Reading the mesh as a family of inequalities depends only on the natural input values. -/
+theorem gridAt_values (C q h J L H D : PTm k) (e : Fin k → ℕ)
     (hq : 0 < termValue q e) (hL : 0 < termValue L e) (hD : 0 < termValue D e) :
     let S := denominator (termValue q e) (termValue L e) (termValue H e) (termValue D e)
     GridCertified C q h J L H D e ↔

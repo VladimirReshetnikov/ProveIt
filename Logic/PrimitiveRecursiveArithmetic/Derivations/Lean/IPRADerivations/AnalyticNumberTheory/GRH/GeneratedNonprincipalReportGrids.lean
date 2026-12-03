@@ -29,7 +29,10 @@ open StandardArithmetic (eval_add eval_mul eval_two eval_succ eval_shift)
 open StandardGaussianFiniteFolds (eval_numeral)
 open NonprincipalReportGridAcceptance (nonprincipalAt read_nonprincipalAt familyBitUpTo familySyntaxUpTo
   family_verify_upTo read_familyBitUpTo packetAt packetSyntax holds_packetSyntax)
-open GeneratedExponentTables (tables subst_tables produced_packet_matches)
+open GeneratedExponentTables (tables subst_tables produced_packet_matches read_block_length
+  rawAt subst_rawAt read_index_congr count read_packet_fields matches_congr exists_retained_matching)
+open RawExponentTableProgram (rawTable totientT read_totientT)
+open RawCharacterCoverage (matches_iff_digit_value)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -131,5 +134,79 @@ theorem generated_accepts_of_wider_zero_free (m U N : PTm n) (e : Fin n → ℕ)
     exact h₁ z (by simpa only [hqT,hn'] using hz)
   · intro z hz
     exact h₂ z (by simpa only [hqT,hn',hn''] using hz)
+
+/-- Acceptance supplies a matching packet with both cutoff checks for
+every actual nonprincipal character of a scanned divisor. -/
+theorem exists_matching_accepted_packet (m U N : PTm n) (e : Fin n → ℕ)
+    (hm : 0 < termValue m e) (ha : termValue (generatedBitUpTo m U N) e = 1)
+    {q : ℕ} [NeZero q] (hq : q ∈ (termValue m e).divisors) (hqU : q ≤ termValue U e)
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) :
+    ∃ i : ℕ,
+      let up := fun t : PTm n => Syn.shift (Syn.shift t)
+      let v := Fin.cases i (Fin.cases q e)
+      let qT : PTm (n+2) := var 1
+      let p := packetAt (up (tables U)) qT (var 0)
+      let C := sndT p
+      let h := fstT p
+      let χT := cast (congrArg (DirichletCharacter ℂ) (show q = termValue qT v from rfl)) χ
+      TableMatches C qT h v χT ∧
+        0 < termValue h v ∧
+        termValue (nonprincipalAt C qT h (up N) (up N)) v = 1 ∧
+        termValue (nonprincipalAt C qT h (up N) (two*up N)) v = 1 := by
+  let v₁ : Fin (n+1) → ℕ := Fin.cases q e
+  let q₁ : PTm (n+1) := var 0
+  letI : NeZero (termValue q₁ v₁) := ⟨(NeZero.ne q)⟩
+  obtain ⟨i,hi,hmatch⟩ := exists_retained_matching q₁ v₁ χ hχ
+  let up := fun t : PTm n => Syn.shift (Syn.shift t)
+  let v : Fin (n+2) → ℕ := Fin.cases i v₁
+  let qT : PTm (n+2) := var 1
+  let iT : PTm (n+2) := var 0
+  let p := packetAt (up (tables U)) qT iT
+  let C := sndT p
+  let h := fstT p
+  letI : NeZero (termValue qT v) := ⟨(NeZero.ne q)⟩
+  have hqT : termValue qT v = q := rfl
+  have hiT : termValue iT v = i := rfl
+  have hU₁ : termValue q₁ v₁ < termValue (succ (Syn.shift U)) v₁ := by
+    rw [eval_succ,show termValue (Syn.shift U) v₁ = termValue U e from eval_shift _ _ _]
+    exact Nat.lt_succ_of_le hqU
+  have hU₂ : termValue qT v < termValue (succ (up U)) v := by
+    rw [eval_succ,show termValue (up U) v = termValue U e by simp only [up,v,v₁,eval_shift]]
+    exact Nat.lt_succ_of_le hqU
+  have hi₁ : i < termValue (length (entry (Syn.shift (tables U)) (var 0))) v₁ := by
+    have hsh : Syn.shift (tables U) = tables (Syn.shift U) := by simp only [Syn.shift,subst_tables]
+    rw [hsh,read_block_length _ q₁ v₁ hU₁]
+    exact hi
+  have hi₂ : termValue iT v < termValue (count qT) v := by
+    rw [← read_block_length (up U) qT v hU₂,hiT,← twice_shifted_tables U,← shifted_block_length (tables U)]
+    simpa only [v,eval_shift] using hi₁
+  have hp : p = entry (entry (tables (up U)) qT) iT := by
+    unfold p packetAt up
+    rw [twice_shifted_tables]
+  have hfields := read_packet_fields (up U) qT iT v hU₂ hi₂
+  have hfields₀ : termValue h v = termValue (totientT qT) v ∧
+      termValue C v = termValue (rawTable (rawAt qT iT) qT (totientT qT)) v := by
+    simpa only [h,C,hp] using hfields
+  have hRaw : termValue (rawAt qT iT) v = termValue (rawAt q₁ (num i)) v₁ := by
+    let w : PTm (n+1) := num i
+    have hs : Syn.shift (rawAt q₁ w) = rawAt qT (Syn.shift w) := by
+      simp only [Syn.shift,subst_rawAt,q₁,qT,Syn.subst_var,Fin.succ_zero_eq_one]
+    have hEq : termValue iT v = termValue (Syn.shift w) v := by
+      rw [hiT,show termValue (Syn.shift w) v = termValue w v₁ from eval_shift _ _ _]
+      exact (eval_numeral i v₁).symm
+    exact (read_index_congr qT iT (Syn.shift w) v hEq).trans
+      (by rw [← hs]; exact eval_shift _ _ _)
+  have hOrder : termValue (totientT qT) v = termValue (totientT q₁) v₁ := by
+    rw [read_totientT qT v (NeZero.pos _),read_totientT q₁ v₁ (NeZero.pos _)]
+    rfl
+  have hmatch₂ : TableMatches (rawTable (rawAt qT iT) qT (totientT qT)) qT (totientT qT) v χ := by
+    apply (matches_iff_digit_value _ _ _ _ _).2
+    intro a ha
+    rw [hRaw,hOrder]
+    exact (matches_iff_digit_value _ _ _ _ _).1 hmatch a ha
+  have hC := matches_congr C _ h _ qT v χ hfields₀.2 hfields₀.1 hmatch₂
+  have hread := (read_familyBitUpTo (tables U) m U N e hm).1 ha q hq hqU i hi₁
+  have hchecks := (holds_packetSyntax (up (tables U)) qT iT (up N) v).1 hread
+  exact ⟨i,hC,hchecks⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeneratedNonprincipalReportGrids

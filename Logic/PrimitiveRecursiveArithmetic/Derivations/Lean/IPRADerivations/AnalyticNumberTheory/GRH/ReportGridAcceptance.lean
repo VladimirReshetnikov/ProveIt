@@ -76,16 +76,29 @@ private def principalFamilyBody (N : PTm n) : BFm (n+1) :=
   let y := Syn.shift N
   .and (.eq (principalAt q y y) one) (.eq (principalAt q y (two*y)) one)
 
-/-- Scan the report's two cutoffs for every positive divisor of the modulus. -/
-def principalFamilySyntax (m N : PTm n) : BFm n := divisorFamilySyntax m (principalFamilyBody N)
+/-- Scan both principal report cutoffs for each positive divisor up to U. -/
+def principalFamilySyntaxUpTo (m U N : PTm n) : BFm n :=
+  divisorFamilySyntaxUpTo m U (principalFamilyBody N)
 
-/-- The executable verifier for the whole principal report family. -/
-def principalFamilyBit (m N : PTm n) : PTm n := bit (principalFamilySyntax m N) var
+/-- Scan both principal report cutoffs for every positive divisor. -/
+def principalFamilySyntax (m N : PTm n) : BFm n := principalFamilySyntaxUpTo m m N
 
-/-- Acceptance is equivalent in iPRA to the complete family of checks. -/
+/-- Executable verifier for the principal report family up to U. -/
+def principalFamilyBitUpTo (m U N : PTm n) : PTm n := bit (principalFamilySyntaxUpTo m U N) var
+
+/-- Executable verifier for the full principal report family. -/
+def principalFamilyBit (m N : PTm n) : PTm n := principalFamilyBitUpTo m m N
+
+/-- Acceptance is equivalent in iPRA to the bounded principal-family specification. -/
+theorem principalFamily_verify_upTo (m U N : PTm n) :
+    Γ ⊢[PRAAx] Fm.iff (principalFamilyBitUpTo m U N ≐ one) (formula (principalFamilySyntaxUpTo m U N)) := by
+  simpa only [principalFamilyBitUpTo,Fm.subst_id] using
+    bounded_reflection (Γ := Γ) (principalFamilySyntaxUpTo m U N) var
+
+/-- Acceptance is equivalent in iPRA to the full principal-family specification. -/
 theorem principalFamily_verify (m N : PTm n) :
-    Γ ⊢[PRAAx] Fm.iff (principalFamilyBit m N ≐ one) (formula (principalFamilySyntax m N)) := by
-  simpa only [principalFamilyBit,Fm.subst_id] using bounded_reflection (Γ := Γ) (principalFamilySyntax m N) var
+    Γ ⊢[PRAAx] Fm.iff (principalFamilyBit m N ≐ one) (formula (principalFamilySyntax m N)) :=
+  principalFamily_verify_upTo m m N
 
 theorem holds_divisorFamily_formula_upTo (m U : PTm n) (B : BFm (n+1)) (e : Fin n → ℕ) :
     naturalTerms.Holds (formula (divisorFamilySyntaxUpTo m U B)) e ↔
@@ -126,20 +139,20 @@ private theorem holds_principalFamilyBody (N : PTm n) (v : Fin (n+1) → ℕ) :
   exact (holds_pair (principalAt (var 0) (Syn.shift N) (Syn.shift N))
     (principalAt (var 0) (Syn.shift N) (two*Syn.shift N)) one v).trans (by rw [hu])
 
-private theorem holds_family_bit (m N : PTm n) (e : Fin n → ℕ) :
-    termValue (principalFamilyBit m N) e = 1 ↔
-      naturalTerms.Holds (formula (principalFamilySyntax m N)) e := by
-  have h := naturalTerms_sound (principalFamily_verify (Γ := []) m N) e (by simp)
+private theorem holds_family_bit_upTo (m U N : PTm n) (e : Fin n → ℕ) :
+    termValue (principalFamilyBitUpTo m U N) e = 1 ↔
+      naturalTerms.Holds (formula (principalFamilySyntaxUpTo m U N)) e := by
+  have h := naturalTerms_sound (principalFamily_verify_upTo (Γ := []) m U N) e (by simp)
   exact ⟨h.1,h.2⟩
 
 /-- Standard-model correctness of the executable family, at every valuation. -/
-theorem read_principalFamilyBit (m N : PTm n) (e : Fin n → ℕ) (hm : 0 < termValue m e) :
-    termValue (principalFamilyBit m N) e = 1 ↔
-      ∀ q ∈ (termValue m e).divisors, ∀ y, y = termValue N e ∨ y = 2*termValue N e →
+theorem read_principalFamilyBitUpTo (m U N : PTm n) (e : Fin n → ℕ) (hm : 0 < termValue m e) :
+    termValue (principalFamilyBitUpTo m U N) e = 1 ↔
+      ∀ q ∈ (termValue m e).divisors, q ≤ termValue U e → ∀ y, y = termValue N e ∨ y = 2*termValue N e →
         let J := reportJ q y
         let L := reportL (termValue N e)
         PrincipalRightRationalGrid.GridCertified q J L (J+8) (resolution q L (J+8)) := by
-  have hspec := holds_divisorFamily_formula m (principalFamilyBody N) e
+  have hspec := holds_divisorFamily_formula_upTo m U (principalFamilyBody N) e
   have hread (q : ℕ) (hq : 0 < q) (cutoff : PTm (n+1)) :
       termValue (principalAt (var 0) (Syn.shift N) cutoff) (Fin.cases q e) = 1 ↔
         let J := reportJ q (termValue cutoff (Fin.cases q e))
@@ -150,12 +163,12 @@ theorem read_principalFamilyBit (m N : PTm n) (e : Fin n → ℕ) (hm : 0 < term
     have hq' : 0 < termValue (var 0 : PTm (n+1)) v := by rw [hv]; exact hq
     simpa only [hv,v,eval_shift] using read_principalAt (var 0) (Syn.shift N) cutoff v hq'
   constructor
-  · intro h q hq y hy
+  · intro h q hq hqU y hy
     have hq₀ := Nat.pos_of_mem_divisors hq
     have hdiv := Nat.dvd_of_mem_divisors hq
-    have hf := (holds_family_bit m N e).1 h
+    have hf := (holds_family_bit_upTo m U N e).1 h
     have hb : naturalTerms.Holds (formula (principalFamilyBody N)) (Fin.cases q e) :=
-      hspec.1 hf q hq₀ (Nat.le_of_dvd hm hdiv) hdiv
+      hspec.1 hf q hq₀ hqU hdiv
     rw [holds_principalFamilyBody] at hb
     have a := hb.1
     have b := hb.2
@@ -163,14 +176,27 @@ theorem read_principalFamilyBit (m N : PTm n) (e : Fin n → ℕ) (hm : 0 < term
     · simpa only [eval_shift] using (hread q hq₀ (Syn.shift N)).1 a
     · simpa only [eval_mul,eval_two,eval_shift] using (hread q hq₀ (two*Syn.shift N)).1 b
   · intro h
-    apply (holds_family_bit m N e).2
+    apply (holds_family_bit_upTo m U N e).2
     apply hspec.2
-    intro q hq _ hdiv
+    intro q hq hqU hdiv
     apply (holds_principalFamilyBody N (Fin.cases q e)).2
     have hmemb : q ∈ (termValue m e).divisors := Nat.mem_divisors.2 ⟨hdiv,hm.ne'⟩
     refine ⟨(hread q hq (Syn.shift N)).2 ?_,(hread q hq (two*Syn.shift N)).2 ?_⟩
-    · simpa only [eval_shift] using h q hmemb (termValue N e) (Or.inl rfl)
-    · simpa only [eval_mul,eval_two,eval_shift] using h q hmemb (2*termValue N e) (Or.inr rfl)
+    · simpa only [eval_shift] using h q hmemb hqU (termValue N e) (Or.inl rfl)
+    · simpa only [eval_mul,eval_two,eval_shift] using h q hmemb hqU (2*termValue N e) (Or.inr rfl)
+
+/-- Standard-model correctness of the executable full principal family. -/
+theorem read_principalFamilyBit (m N : PTm n) (e : Fin n → ℕ) (hm : 0 < termValue m e) :
+    termValue (principalFamilyBit m N) e = 1 ↔
+      ∀ q ∈ (termValue m e).divisors, ∀ y, y = termValue N e ∨ y = 2*termValue N e →
+        let J := reportJ q y
+        let L := reportL (termValue N e)
+        PrincipalRightRationalGrid.GridCertified q J L (J+8) (resolution q L (J+8)) := by
+  refine (read_principalFamilyBitUpTo m m N e hm).trans ⟨?_,?_⟩
+  · intro h q hq
+    exact h q hq (Nat.le_of_dvd hm (Nat.dvd_of_mem_divisors hq))
+  · intro h q hq _
+    exact h q hq
 
 /-- Wider-box zero exclusion for the chosen inputs suffices for acceptance
 of the literal bounded principal family at the sharper resolution. -/
