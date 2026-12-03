@@ -1,0 +1,258 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{19384D}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={The exact maximum of independent two-phase Euclidean Ramsey samples}]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Independent-phase Euclidean Ramsey samples}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}\newcommand{\C}{\mathbb C}
+\newcommand{\Ocal}{\mathcal O}\newcommand{\Lcal}{\mathcal L}\newcommand{\Vcal}{\mathcal V}\newcommand{\m}{\mathfrak m}
+\DeclareMathOperator{\Rea}{Re}\DeclareMathOperator{\Ima}{Im}
+\setlength{\emergencystretch}{2em}
+\title{\color{ink}\bfseries The exact maximum of independent two-phase Euclidean Ramsey samples\\[4pt]\large Confluent interpolation, a nineteenth-point decision criterion, and improved higher-dimensional bounds}
+\author{AI-assisted research note for ProveIt}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the tensor-field classification of Euclidean Ramsey configurations in OpenAI Math family 172, we resolve a question in ProveIt's independent-rotation manuscript. For two algebraically independent unit phases and positive algebraic radii in $\R^4$, the largest cardinality of a Ramsey sample of the integer orbit is exactly $19$, rather than $19$ or $20$ as previously known. Every $20$-point sample is non-Ramsey, without restrictions on the integer indices. At $19$ points we give a necessary and sufficient test using two exact rational-function interpolation identities; in particular every centrally symmetric index sample of that size is non-Ramsey. The proof uses coalescence of two formal phase variables, not a specialization of the actual Euclidean configuration. For $k\ge3$ independent phases and $Q=2k^2+2k+1$, we prove that all samples of size at least $Q+\max(2k+2,9)$ are non-Ramsey; every centrally symmetric sample of size $Q+2k+2$ is non-Ramsey. The new upper bounds improve the earlier $Q+4k$ threshold. Written proofs and exact rational and modular checks are supplied; the new arguments are not machine-formalized.
+\end{abstract}
+
+\section{The problem and results}
+A finite nonempty $A\subset\R^d$ is Euclidean Ramsey if for every finite number of colors, some $\R^D$ has the property that each coloring contains a monochromatic congruent copy of $A$. No rescaling or measurability is allowed. The property is hereditary for nonempty subsets and invariant under congruence.
+
+Fix $k\ge2$, positive real algebraic $r_1,\ldots,r_k$ and algebraically independent complex unit numbers $z_1,\ldots,z_k$. For an integer $n$ set
+\[
+ p_n=(r_1\Rea z_1^n,r_1\Ima z_1^n,\ldots,r_k\Rea z_k^n,r_k\Ima z_k^n),\qquad
+ A_S=\{p_n:n\in S\}.
+\]
+Here $S$ is a nonempty finite subset of $\Z$. The points are distinct, since $z_1$ is not a root of unity. They have common norm $R=(\sum r_i^2)^{1/2}$. Define $g_k$ as the largest size for which all samples are Ramsey, and $b_k$ as the largest size of a Ramsey sample (for the given phases and radii). Let $Q=2k^2+2k+1$.
+
+\begin{theorem}[Exact two-phase maximum]\label{thm:two}
+Under the above hypotheses, $g_2=18$ and $b_2=19$. In particular every sample of at least $20$ points is non-Ramsey. Every $19$-element centrally symmetric integer set $S$ gives a non-Ramsey sample, which is inclusion-minimal among non-Ramsey samples. A sample obtained by deleting any interior index from $\{0,1,\ldots,19\}$ is Ramsey.
+\end{theorem}
+The lower guarantee and the interior-deletion examples are already proved in \cite{independent}; the universal $20$-point obstruction and the central-symmetry extension are new relative to that note. We give a new, exact decision criterion at the boundary $|S|=19$ in Theorem~\ref{thm:decision}. In particular, it is no longer necessary to inspect higher-order lifts for this orbit at that cardinality.
+
+\begin{theorem}[Higher-dimensional improvement]\label{thm:general}
+For $k\ge3$, every sample with
+\[
+ |S|\ge Q+\max(2k+2,9)
+\]
+is non-Ramsey. Every centrally symmetric sample of size $Q+2k+2$ is non-Ramsey. Hence
+\[
+ Q+5\le g_k\le Q+2k+1,\qquad
+ g_k\le b_k\le Q+\max(2k+2,9)-1.
+\]
+In particular $b_k\le 2k^2+4k+2$ for $k\ge4$.
+\end{theorem}
+The previous upper bound was $b_k\le Q+4k-1$. The first few values are as follows; the lower guarantees are from \cite{independent} (and recalled below).
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Phases $k$ & Ambient dimension & Guaranteed $g_k\ge$ & Previous $b_k\le$ & New $b_k\le$\\
+\midrule
+2&4&18&20&19 (exact)\\
+3&6&30&36&33\\
+4&8&46&56&50\\
+5&10&66&80&72\\
+10&20&226&260&242\\
+\bottomrule
+\end{tabular}
+\end{center}
+We do not determine $g_k,b_k$ exactly for $k\ge3$, or characterize the failing $19$-index samples by a purely combinatorial description. The criterion below is an exact algebraic algorithm instead.
+
+\section{The tensor criterion and the second-order reduction}
+The only nonclassical external theorem required is the following classification \cite{classification}, recorded in ProveIt's web catalog \cite{web}. The existing independent-phase paper \cite{independent} establishes the local reduction used here; we review the needed proof to make the new interpolation argument verifiable.
+
+\begin{theorem}[Imported classification]\label{thm:input}
+For a finite configuration $u_i$ affinely spanning $\R^d$, let $F$ be its coordinate field over $\Q$, $B=F\otimes_\Q F$, and $\mu:B\to F$ be multiplication. Write $v_i=(1,u_i)^T$ and use superscripts $L,R$ for the two embeddings into $B$. The configuration is Ramsey if and only if some matrix $P\in M_{d+1}(B)$ obeys
+\[
+ (v_i^L)^TPv_i^R=0\quad\text{for all }i,\qquad
+ \mu(P_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+\]
+There is no normalization of the constant row and column.
+\end{theorem}
+We accept this theorem as requested. The remainder is ordinary algebra and interpolation.
+
+\begin{lemma}[Generalized Hermite rank]\label{lem:hermite}
+A nonzero element of the real span of $m$ distinct Laurent monomials $t^n$ has at most $m-1$ positive zeros, counting multiplicity. Thus any $m$ initial Hermite conditions at distinct positive nodes are independent; any smaller number has full row rank.
+\end{lemma}
+\begin{proof}
+Put $t=e^s$ and divide the resulting exponential sum by one of its terms' exponentials. Differentiate and apply induction and Rolle's theorem with multiplicities. This bounds the number of zeros by the number of nonzero terms minus one. A square homogeneous Hermite system with $m$ conditions has zero kernel. To handle fewer conditions, extend to $m$ by adding distinct positive nodes or higher derivatives at existing nodes.
+\end{proof}
+
+We can rotate the orbit by translating $S$, and divide all resulting indices by their positive gcd $g$ while replacing each phase by $z_i^g$. Independence is preserved under powers. Assume henceforth $0\in S$ and $\gcd(S)=1$ (negative indices are allowed). For $m_S=|S|\ge2k+1$, the affine coordinate columns are independent: after an invertible complex change of coordinates they are $(z^{an})_{n\in S}$ for $a\in D$, where
+\[
+ D=\{0,\pm e_1,\ldots,\pm e_k\}\subset\Z^k.
+\]
+Specializing independent indeterminates to distinct primes gives $2k+1$ distinct positive nodes, and Lemma~\ref{lem:hermite} proves the required nonzero minor. Algebraic independence transfers it to the phases. The coordinate field, after adjoining $i=\sqrt{-1}$, is $K(z_1,\ldots,z_k)$ with $K=\Q(r_1,\ldots,r_k,i)$: the index $0$ recovers the radii and the gcd condition recovers the phases by B\'ezout. The converse inclusion follows from $\overline z_j=z_j^{-1}$.
+
+Write $x_j=z_j^L$ and $y_j=z_j^R$ as formal variables, $L=K(x_1,\ldots,x_k)$, $y_j=x_j(1+h_j)$, and
+\[
+ \Ocal=L[h_1,\ldots,h_k]_{(h_1,\ldots,h_k)},\qquad \m=(h_1,\ldots,h_k)\Ocal.
+\]
+The tensor existence test is equivalent to the same equations over this local ring, with multiplication replaced by residue at $h=0$. Here are details of descent. For $E=\Q(r_1,\ldots,r_k)$, passing from $F\otimes_\Q F$ to $F\otimes_E F$ preserves existence: the converse uses the idempotent of $E\otimes_\Q E$ supported on the multiplication factor. If $f(T)=(T-\alpha)g(T)$ is the minimal polynomial of a primitive element factored over $E$, this idempotent is $g(T)/g(\alpha)$, has multiplication value one, and kills the differences $c^L-c^R$ for $c\in E$. Multiplying a representative by it lifts relative solutions. Adjoining $i$ and descending by averaging complex conjugates preserves the real linear equations. The relative complex tensor ring is the localization of $K[x,y]$ at the nonzero polynomials in each variable block separately. It embeds into $\Ocal$. Conversely, clear the denominators of a local solution by a common polynomial $b(x,y)$ with $b(x,x)\ne0$; divide the polynomial matrix so obtained by $b(x,x)$ in the left factor. Homogeneous equations and the required residue are preserved, producing a tensor solution.
+
+In the monomial coordinates the evaluation columns are
+\[
+ c_{ab}(h)=\left((x^{a+b})^n\prod_j(1+h_j)^{b_j n}\right)_{n\in S},\qquad a,b\in D.
+\]
+The change from real coordinates is a constant invertible matrix $C$ over $K$, block diagonal in the constant/spatial split. The sphere matrix $\operatorname{diag}(-R^2,I_{2k})$ becomes $W^*=C^T\operatorname{diag}(-R^2,I)C$. Its only nonzero entries are $W^*_{00}=-R^2$ and $W^*_{e_j,-e_j}=W^*_{-e_j,e_j}=r_j^2/2$. Thus its residual is in $\m^2\Ocal^S$ and has quadratic part
+\begin{equation}\label{eq:residual}
+ G_2=\frac12(n^2)_{n\in S}\sum_j r_j^2h_j^2.
+\end{equation}
+For $q\in D+D$ put $\lambda_q=x^q$, $U_q=(\lambda_q^n)_n$, $T_q=(n\lambda_q^n)_n$. There are $Q$ nodes. In each group $a+b=q$ select one representative column. All such columns have residue $U_q$; their differences have first-order parts $T_q\langle d,h\rangle$, where the possible $d$ span
+\[
+ E_0=L^k,\quad E_{\pm e_i}=Le_i,\quad E_{\pm2e_i}=0,\quad
+ E_{\sigma e_i+\tau e_j}=L(\sigma e_i-\tau e_j)\ (i<j;\ \sigma,\tau=\pm1).
+\]
+Let $\Vcal_S$ be the span in $L^S\otimes L[h]_2$ of $U_q$ times arbitrary homogeneous quadratics and $T_q\langle d,h\rangle$ times arbitrary linear forms, for $d\in E_q$.
+
+\begin{lemma}[Dual lift/obstruction]\label{lem:dual}
+Let $\Lcal_S=\operatorname{span}_L\{t^n:n\in S\}$. Consider symmetric $k\times k$ matrices $F(t)$ with entries in $\Lcal_S$ and conditions
+\begin{equation}\label{eq:dual}
+ F(\lambda_q)=0,\qquad F'(\lambda_q)d=0\quad(d\in E_q).
+\end{equation}
+If the only such matrix is zero, the sample is Ramsey. If $|S|\ge Q+2k$ and some such matrix satisfies
+\begin{equation}\label{eq:obstruct}
+ \sum_{i=1}^k r_i^2 F_{ii}''(1)\ne0,
+\end{equation}
+then the sample is non-Ramsey.
+\end{lemma}
+\begin{proof}
+The conditions in \eqref{eq:dual} describe the annihilator of $\Vcal_S$: pair the coefficient of $t^n$ in $F_{ij}$ with the coordinate $n$ and monomial $h_i h_j$ ($i\le j$). Off-diagonal entries are repeated in the symmetric matrix, with no factor of two in this convention. Pairing with the two types of generators gives the two equations, and pairing with \eqref{eq:residual} gives half of \eqref{eq:obstruct}, because $F'(1)=0$.
+
+For sufficiency, in $\m^2\Ocal^S$ take the submodule generated by $\m^2$ times the representatives and $\m$ times their within-group differences. Its image modulo $\m^3$ is $\Vcal_S$. If the annihilator is zero, the submodule is all of $\m^2\Ocal^S$ by Nakayama's lemma. Thus the full residual (not just its quadratic part) can be canceled by an $\m$-linear combination of evaluation columns. The resulting matrix has residue $W^*$, so Theorem~\ref{thm:input} and the descent give Ramsey-ness.
+
+For necessity, write the first Taylor components of a hypothetical solution as $W_0,W_1,W_2$. The prescribed spatial block and the full affine span force $W_0=W^*+A$ where $A$ is skew supported only in the constant row and column: the affine function obtained from the sum of those row and column coefficients and the constant term must vanish on the whole configuration. At first order we obtain
+\[
+ \sum_q U_q\sum_{a+b=q}(W_1)_{ab}+
+ \sum_{b\in D\setminus\{0\}}T_b A_{0b}\langle b,h\rangle=0.
+\]
+The $Q+2k$ columns appearing here are independent by generalized Hermite interpolation (specialize the $x_i$ to distinct primes). Comparing linear coefficients gives $A=0$ and vanishing group sums for $W_1$. The second-order equation then requires $G_2\in\Vcal_S$: subtract the representative's linear part in each group when using $W_1$, and use the $U_q$ for $W_2$. Pairing with any annihilator gives zero, contradicting \eqref{eq:obstruct}.
+\end{proof}
+
+For reference the lower bound $g_k\ge Q+5$ follows at once. If $|S|\le Q+5$, every off-diagonal $F_{ij}$ has $Q$ value zeros and derivative zeros at $1,x_i^{\pm1},x_j^{\pm1}$, so is zero by Lemma~\ref{lem:hermite}. The diagonal $F_{ii}$ then has derivative zeros at $1,x_i^{\pm1}$ and the four cross nodes with any $j\ne i$. Thus it too is zero. For samples smaller than $2k+1$, extend and use heredity. This is the earlier proof from \cite{independent}.
+
+\section{A quotient interpolation space}\label{sec:quot}
+For all subsequent arguments set
+\begin{equation}\label{eq:B}
+ B_x(t)=(t-1)\prod_{q\in D+D}(t-\lambda_q),\qquad
+ V_x=\{H:F=B_xH\in\Lcal_S\}.
+\end{equation}
+Here $H$ is a Laurent polynomial, and membership in $V_x$ includes exact divisibility, not a formal truncation. The roots of $B_x$ consist of all $Q$ distinct nodes, with an extra multiplicity at $1$. Over $L$, the dimension of $V_x$ is $|S|-Q-1$ when $|S|\ge Q+1$. At distinct positive specializations of the nodes this follows from Lemma~\ref{lem:hermite}; the same rank argument applies over $L$. Any $v=\dim V_x$ distinct positive evaluation nodes, or initial Hermite conditions of total $v$, give an invertible interpolation matrix on $V_x$: otherwise $B_xH$ would have at least $Q+1+v=|S|$ positive zeros. The argument also works when the interpolation nodes coincide with roots of $B_x$, since multiplicities add. At generic symbolic monomial nodes (and extra fixed positive rational nodes if needed), the same independence holds by a positive specialization with distinct nodes.
+
+Write $F_{ij}=B_x H_{ij}$. Conditions \eqref{eq:dual} then reduce exactly to
+\begin{align}
+ H_{ii}(x_i^{\pm1})&=0,\notag\\
+ H_{ij}(x_i^{\pm1})=H_{ij}(x_j^{\pm1})&=0\quad(i\ne j),\notag\\
+ H_{ii}(x_i^\sigma x_j^\tau)=H_{jj}(x_i^\sigma x_j^\tau)
+ &=\sigma\tau H_{ij}(x_i^\sigma x_j^\tau)\quad(i<j).
+ \label{eq:Hconditions}
+\end{align}
+Indeed all values and the extra derivative at one are already built into $B_x$; at any other node its derivative is nonzero. The obstruction is now
+\begin{equation}\label{eq:weight}
+ B_x''(1)\sum_i r_i^2 H_{ii}(1)\ne0.
+\end{equation}
+The factor $B_x''(1)$ is nonzero over $L$. This formulation separates the scalar interpolation from the symmetric-matrix constraints.
+
+\section{Two phases: the coalescence argument}
+Take $k=2$, $Q=13$ and write $x=x_1,y=x_2$. The two positive-sign cross nodes are $xy,(xy)^{-1}$, and the two negative-sign cross nodes are $x/y,y/x$. Use the curve of specializations
+\begin{equation}\label{eq:path}
+ x=2+\epsilon,\qquad y=2,\qquad \epsilon>0\text{ sufficiently small}.
+\end{equation}
+All thirteen nodes are distinct for sufficiently small nonzero $\epsilon$ (their exponents are a fixed finite set and no distinct monomials are identically equal on this curve). At $\epsilon=0$ some nodes merge: the resulting $B_0$ still has degree $14$, with its positive root multiset counted with multiplicities. This is a device to certify nonzero rational functions in $L$, not a substitution into the geometrical theorem. The positive real specializations need not be unit complex numbers.
+
+\begin{lemma}[Confluent quotient interpolation]\label{lem:confluent}
+Along \eqref{eq:path}, the spaces $V_x$ have bases with continuous coefficients, including at $\epsilon=0$. Interpolation systems on $V_x$ with $v=|S|-14$ conditions extend continuously and uniquely to $0$ whenever the limiting nodes with their derivative multiplicities are positive and form an initial Hermite system of total $v$, and the right-hand sides in the confluent equations converge.
+\end{lemma}
+\begin{proof}
+Multiply all Laurent polynomials $B_xH$ by a common power $t^N$ so that the fixed span consists of polynomials; its dimension is unchanged. Dividing by the monic polynomial $B_x$ gives a remainder matrix with coefficients polynomial in those of $B_x$. At $\epsilon=0$ its rank is $14$ by the generalized Hermite lemma, because divisibility by $B_0$ imposes exactly the $14$ initial root conditions, counted with multiplicity. Fix a nonzero $14$-column minor at zero. Solve for those $14$ coefficients in terms of the other $v$ coefficients to obtain a basis continuous at zero; monic polynomial division and multiplication by $t^{-N}$ give the corresponding continuous quotient basis. A pair of distinct evaluation conditions with nodes coalescing to $u>0$ can be replaced by the evaluation at one and the divided difference between them. In the continuous basis this tends to the evaluation and derivative at $u$. At the limit the full interpolation matrix is invertible by the positive-root count of Section~\ref{sec:quot}, now with the multiplicities of $B_0$. The inverse and the interpolated coefficients therefore converge. Only double coalescences are needed below.
+\end{proof}
+
+\begin{theorem}[No twenty-point sample]\label{thm:20}
+Every $20$-element $S\subset\Z$ gives a non-Ramsey $A_S$.
+\end{theorem}
+\begin{proof}
+Here $\dim V_x=6$. Define $H_{12}=H_{21}\in V_x$ uniquely by the six equations
+\[
+ H_{12}(x)=H_{12}(x^{-1})=H_{12}(y)=H_{12}(y^{-1})=0,
+ \quad H_{12}(1)=1,\quad H_{12}(3)=0.
+\]
+They are independent by the quotient interpolation result. Define each $H_{ii}\in V_x$ uniquely by six more conditions: zero at $x_i,x_i^{-1}$, values $H_{12}$ at the two positive-sign cross nodes, and values $-H_{12}$ at the two negative-sign cross nodes. This yields a symmetric solution of all equations \eqref{eq:Hconditions}.
+
+It remains to prove that its obstruction is nonzero; the dimension count alone does not prove that. Along \eqref{eq:path}, the four zero constraints for $H_{12}$ merge in pairs to value/derivative zero at $2$ and $1/2$. Its other two constraints are the prescribed values at $1$ and $3$. This is a six-condition initial Hermite system, so Lemma~\ref{lem:confluent} gives continuous convergence of $H_{12}$ with limiting value one at $1$. For each diagonal $H_{ii}$, the zero nodes tend to $2,1/2$, the positive cross nodes to $4,1/4$, and the two negative cross nodes to $1$. The right-hand sides on the latter pair are $-H_{12}$ at both nodes. Their divided difference tends to $-H_{12,0}'(1)$, and their value tends to $-1$. The limiting six conditions are again initial Hermite conditions at positive nodes. Therefore
+\[
+ \lim_{\epsilon\downarrow0}H_{11}(1)=\lim_{\epsilon\downarrow0}H_{22}(1)=-1.
+\]
+Since both squared radii are strictly positive,
+\[
+ \lim_{\epsilon\downarrow0}\big(r_1^2H_{11}(1)+r_2^2H_{22}(1)\big)
+ =-(r_1^2+r_2^2)\ne0.
+\]
+All interpolation coefficients were obtained by solving systems over $L$. If this weighted evaluation were zero in $L$, it would vanish at every point of the curve where its defining systems are invertible, which contradicts the limit. The factor $B_x''(1)$ is nonzero in $L$, even though it may vanish at the collision itself. We have \eqref{eq:obstruct}. The size condition of Lemma~\ref{lem:dual} holds ($20\ge17$), proving the theorem. Larger samples are non-Ramsey by heredity.
+\end{proof}
+
+\section{An exact nineteenth-point test and symmetry}
+\begin{theorem}[Decision at the boundary]\label{thm:decision}
+Let $|S|=19$ and normalize the indices as above. Set $x=x_1,y=x_2$, $V_x$ as in \eqref{eq:B}, so $\dim V_x=5$. Perform the following operations over $\Q(x,y)$:
+\begin{enumerate}
+\item Find the unique $H\in V_x$ that vanishes at $x,x^{-1},y,y^{-1}$ and satisfies $H(1)=1$.
+\item For $i=1,2$, find the unique $D_i\in V_x$ that vanishes at $x_i^{\pm1}$, has values $-H$ at $x/y,y/x$, and has value $H$ at $xy$.
+\item Test the two rational-function identities $D_i((xy)^{-1})=H((xy)^{-1})$.
+\end{enumerate}
+The sample is non-Ramsey if and only if both identities hold. Otherwise it is Ramsey. The decision does not depend on the positive algebraic radii. The dual space in Lemma~\ref{lem:dual} has dimension one in the non-Ramsey case, and zero in the Ramsey case.
+\end{theorem}
+\begin{proof}
+The interpolation problems have five distinct conditions and hence unique solutions. The coefficients and nodes are rational functions over $\Q$, so there is no need to compute the actual phase or radius values. If a nonzero solution of \eqref{eq:Hconditions} exists, its off-diagonal entry is nonzero: otherwise both diagonal entries vanish at their two axis and four cross nodes and must be zero. The off-diagonal has the four prescribed zeros and cannot also vanish at one, by five-point interpolation. Thus normalize it to have value one at $1$, making it $H$. Each diagonal is then forced to be $D_i$ and the only remaining conditions are the two tests. This proves the dual dimension assertion and, if at least one identity fails, the lift half of Lemma~\ref{lem:dual} proves Ramsey-ness.
+
+If both identities hold, use the same coalescence curve as above. The limiting conditions for $H$ are double zeros at $2,1/2$ and value one at $1$. For $D_i$, the two axis zeros tend to $2,1/2$, the positive-sign cross node to $4$, and the two negative-sign nodes to $1$ with prescribed values $-H$ at both. Lemma~\ref{lem:confluent} applies to the five conditions and gives $D_i(1)\to-1$. Hence the obstruction is nonzero for every pair of positive radii, as in the twenty-point theorem. This proves the other direction. The argument shows why merely counting dual dimensions would not have been sufficient.
+\end{proof}
+
+\begin{corollary}[All symmetric nineteen-index samples fail]\label{cor:sym}
+If $|S|=19$ and $S$ is centrally symmetric, then $A_S$ is non-Ramsey. Every proper nonempty subsample is Ramsey.
+\end{corollary}
+\begin{proof}
+The center is an integer and belongs to $S$ because its cardinality is odd. Rotate to center zero, then divide by the gcd. The Laurent monomial span has a reciprocal-even part of dimension ten: it is spanned by $1$ and $t^n+t^{-n}$ for the nine positive indices. The node set is reciprocal, $B_x$ is monic of degree $14$ and reciprocal, and $\widetilde B_x=t^{-7}B_x$ is reciprocal-even. Use $\widetilde B_x$ in place of $B_x$ (their difference is a Laurent monomial unit). The resulting reciprocal-even quotient space has dimension three: the six reciprocal node pairs and $1$ impose seven value conditions on the even span, with a double zero at $1$ automatic. To see the rank, any three further distinct positive reciprocal-orbit evaluations, including $1$ if desired, force zero by the positive-root bound: their zeros contribute at least six further multiplicities beyond the $14$ of $B_x$, exceeding $18$. Thus dimension is at least three by the seven constraints and at most three by the three evaluations.
+
+Choose a reciprocal-even off-diagonal quotient with zeros at $x,y$ and value one at $1$. Interpolate each reciprocal-even diagonal quotient with its axis zero at $x_i$, and prescribed cross values $+H$ at $xy$ and $-H$ at $x/y$. These three evaluations are independent by the same root count. Reciprocity supplies all the inverse-node conditions. Multiplying the quotients by $\widetilde B_x$ yields a nonzero dual matrix, so Theorem~\ref{thm:decision} gives non-Ramsey-ness. The lower guarantee of $18$ yields minimality.
+\end{proof}
+
+To finish Theorem~\ref{thm:two}, the interior-deletion examples are available in \cite{independent}; alternatively the accompanying exact modular rank calculation certifies all eighteen examples directly from Lemma~\ref{lem:dual}. In the ordering specified in the code, substituting $(x,y)=(2,3)$ and reducing mod $1000003$ gives rank $57$ of the $59$ by $57$ dual system (including one duplicate derivative row) for each example. A nonzero square minor modulo this prime implies a nonzero rational-function minor in characteristic zero. This is a finite positive certificate, not evidence for the universal obstruction. The existence of a Ramsey sample of size $19$ and the universal negative result prove $b_2=19$. The symmetric negative examples and the $18$ guarantee give $g_2=18$.
+
+\section{More than two independent phases}
+We prove Theorem~\ref{thm:general}. Let $m_S\ge Q+\max(2k+2,9)$. The quotient space $V_x$ has dimension at least $\max(2k+1,8)$. Choose a common diagonal quotient $H\in V_x$ with
+\[
+ H(1)=1,\qquad H(x_i^{\pm1})=0\quad(1\le i\le k).
+\]
+These $2k+1$ conditions are independent. When the dimension is larger we may prescribe additional values at other distinct positive nodes, or just solve the full row rank system. For each pair $i<j$ independently, choose $H_{ij}\in V_x$ with four axis zeros at $x_i^{\pm1},x_j^{\pm1}$ and the four values
+\[
+ H_{ij}(x_i^\sigma x_j^\tau)=\sigma\tau H(x_i^\sigma x_j^\tau).
+\]
+The eight distinct evaluation conditions are independent. Set $H_{ii}=H$ for every $i$ and $H_{ji}=H_{ij}$. Equation \eqref{eq:Hconditions} holds and the weighted sum in \eqref{eq:weight} is $\sum_i r_i^2>0$. Apply Lemma~\ref{lem:dual}; the size hypothesis there holds. This proves the universal upper bound.
+
+For the centrally symmetric statement take $m_S=Q+2k+2$ (odd). Translate to center zero and normalize gcd. The reciprocal-even part of $\Lcal_S$ has dimension $(m_S+1)/2$. The centered divisor $\widetilde B_x=t^{-(Q+1)/2} B_x$ is reciprocal-even. Its root constraints impose $(Q+1)/2$ independent conditions on this part: one for each reciprocal pair and one at $1$, where a double zero follows from symmetry. To verify independence and the residual dimension, count positive roots as in Corollary~\ref{cor:sym}; any $k+1$ further distinct reciprocal-orbit evaluation zeros add at least $2k+2$ multiplicities, making $Q+1+2k+2>m_S-1$. Thus the even quotient space has dimension $k+1$. Choose a common diagonal quotient with $H(1)=1$ and zero at each of the $k$ axis orbits. For each $i<j$, impose the two axis orbit zeros and the two cross orbit values $+H$ at $x_ix_j$ and $-H$ at $x_i/x_j$. These four conditions are independent, since $k+1\ge4$. The inverse-node conditions are automatic. This gives $\sum_i r_i^2 H(1)>0$; multiplication by $\widetilde B_x$ instead of $B_x$ does not change the nonvanishing second derivative at $1$. Again the size hypothesis of Lemma~\ref{lem:dual} holds. The asserted inequalities follow from heredity, the symmetric examples and the earlier lower guarantee. This completes the proof.
+
+\section{Significance, limitations, and further questions}
+The source manuscript \cite{independent} explicitly leaves the exact two-phase maximum $b_2$ open. The coalescence proof closes that problem and is stronger than producing one particular twenty-point counterexample: it excludes arbitrary sparse and irregular integer sampling patterns. It also rules out any exceptional choice of positive algebraic weights. The symmetry corollary exhibits a broad family of inclusion-minimal obstructions rather than only arithmetic progressions. At size $19$ the second-order lift/obstruction test is complete for this orbit, although it need not be complete for other parameterized configurations. The higher-dimensional result improves the previously known upper bound by $2k-2$ for $k\ge4$ (and by three for $k=3$).
+
+A useful next question is whether the nineteenth-point identities characterize central symmetry of $S$. If so, the boundary would have an elementary combinatorial classification; we do not assert it. Further questions include the exact values of $g_k,b_k$ for $k\ge3$, extension to algebraically dependent phases and nonalgebraic radii, effective bounds on the coloring obstruction, and Lean formalization of the confluent interpolation and local-lifting proofs. All bounds here concern fixed-scale congruent copies in arbitrarily high dimension, not embeddings in a fixed dimension or explicit finite colorings.
+
+The new results are conditional on the accepted family-172 theorem; they are proved as mathematical implications, not as a new independent verification of that classification. A targeted search and inspection of the ProveIt combinatorics index and the family-172 web catalog located the related results cited here but did not establish global novelty or publication priority. In particular the lower guarantees and interior-deletion results are not claimed as new. We did not audit all 375 web families or all theorem packages in full. No repository files were changed.
+
+\paragraph{Verification.} The Python companion constructs the dual system using the node and direction tables, checks all eighteen finite positive examples by modular elimination, checks example centrally symmetric sets, and solves actual rational interpolation systems at three values of $\epsilon$ for several twenty-point index sets. It verifies the cross equations and, at the smallest tested $\epsilon$, the exact negative signs of both diagonal quotient values. These computations complement the general root-count and continuity arguments, but are not a formal proof or an exhaustive test over infinite families.
+
+\begin{thebibliography}{9}
+\bibitem{classification} OpenAI. \emph{A classification of finite Euclidean Ramsey configurations}. September 23, 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned manuscript source}, classification theorem. \href{https://github.com/openai/math/blob/main/lean/docs/172.md}{Lean scope documentation}.
+\bibitem{web} ProveIt. \emph{Web theorem catalog, OpenAI family 172}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean/172.1-a-classification-of-finite-euclidean.md}{Catalog statement}; source blob \texttt{29433da7d0712d0b2778f70900a8f2b2a465bef7}.
+\bibitem{independent} ProveIt. \emph{Independent rotations and a sharp sampling-dependent Euclidean Ramsey threshold}. December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/independent_rotation_ramsey_2026-12-02/paper.tex}{Manuscript}; source blob \texttt{42564787147c63f68091e751b1979acd94c40b69}. In particular the main two-phase result, general bounds, local lifting and dual lemmas, and the stated $b_2$ question.
+\bibitem{frequency} ProveIt. \emph{Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_frequency_threshold}{Package}. Single-phase setting; the source independent-rotation note describes the distinction.
+\end{thebibliography}
+\end{document}

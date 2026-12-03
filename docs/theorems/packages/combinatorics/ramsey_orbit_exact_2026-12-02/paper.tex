@@ -1,0 +1,314 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.02in]{geometry}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Symmetry and the exact two-phase Ramsey threshold}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}\newcommand{\C}{\mathbb C}
+\newcommand{\OO}{\mathcal O}\newcommand{\mm}{\mathfrak m}\newcommand{\Span}{\operatorname{span}}\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\res}{\operatorname{res}}\newcommand{\Rea}{\operatorname{Re}}\newcommand{\Ima}{\operatorname{Im}}
+\DeclareMathOperator{\Mat}{Mat}
+\setlength{\emergencystretch}{2em}
+\title{Symmetry is the only obstruction at the critical size\\[4pt]\large An exact Euclidean Ramsey classification for two independent rotations}
+\author{AI-assisted research note for ProveIt}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the tensor-field classification of finite Euclidean Ramsey configurations (OpenAI Math family 172). Consider the orbit in $\R^4$ with coordinates $(a\Rea z^n,a\Ima z^n,b\Rea w^n,b\Ima w^n)$, where $z,w$ are algebraically independent unit complex numbers and $a,b$ are positive real algebraic weights. We prove that every sample of at most 18 distinct indices is Ramsey, every sample of at least 20 indices is non-Ramsey, and a sample of exactly 19 indices is Ramsey if and only if its indices are not centrally symmetric. This settles the open maximum-cardinality question in the preceding ProveIt independent-rotation paper and classifies the entire critical layer. In particular, inclusion-minimal non-Ramsey sets of both 19 and 20 points occur on the same orbit. The new mechanism is a degeneration of exponential interpolation to polynomial interpolation, followed by an odd-coefficient obstruction in a constant-coefficient differential equation. Nine explicit finite-field certificates suffice for all possible nonsymmetric 19-index sets. The proof is conditional only on the imported tensor classification and uses exact arithmetic, not numerical approximations to the phases.
+\end{abstract}
+
+\section{Results and relation to previous work}
+A nonempty finite set $X\subset\R^d$ is \emph{Euclidean Ramsey} if for every integer $r\ge2$ some $D$ has the property that every map $\R^D\to\{1,\dots,r\}$ is constant on a congruent copy of $X$. Congruence preserves distances, without scaling; no measurability is assumed. The property is hereditary for nonempty subsets. Throughout, algebraic independence of complex numbers is over $\Q$.
+
+Fix algebraically independent $z,w\in\C$ with $|z|=|w|=1$, and positive real algebraic $a,b$. Set
+\[
+ p_n=(a\Rea z^n,a\Ima z^n,b\Rea w^n,b\Ima w^n),\quad
+ A_S=\{p_n:n\in S\},\qquad \varnothing\ne S\subset\Z\text{ finite}.
+\]
+The orbit is injective, since $z$ is not a root of unity. All points lie on a sphere of radius $(a^2+b^2)^{1/2}$. Say that $S$ is centrally symmetric if $S=c-S$ for some $c\in\Z$.
+
+\begin{theorem}[Complete two-phase classification]\label{thm:main}
+Under the tensor classification in \cite{classification}, the following equivalence holds:
+\[
+ A_S\text{ is Ramsey}\quad\Longleftrightarrow\quad
+ \begin{cases}
+ |S|\le18,\quad\text{or}\\
+ |S|=19\ \text{and }S\text{ is not centrally symmetric}.
+ \end{cases}
+\]
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}\toprule
+Sample size & Prior result \cite{rotations} & This work\\\midrule
+$1$--$18$ & all Ramsey & all Ramsey\\
+$19$ & both types; special samples known & exactly the nonsymmetric samples\\
+$20$ & unresolved & none Ramsey\\
+$\ge21$ & none Ramsey & none Ramsey\\\bottomrule
+\end{tabular}
+\end{center}
+The earlier independent-rotation paper \cite{rotations} determines the greatest size for which \emph{every} sample is Ramsey, namely 18. It proves that consecutive 19-index samples fail, and that deleting any interior index from 20 consecutive indices gives a Ramsey 19-index sample. It leaves open the greatest size of \emph{some} Ramsey sample ($19$ or $20$), and the classification of other 19-index samples. Theorem~\ref{thm:main} resolves both questions. It is a theorem about all finite subsets of one orbit, not a claim about all spherical sets in dimension four or about classical graph Ramsey numbers.
+
+\begin{corollary}[Exact minimal obstructions]\label{cor:min}
+A nonempty finite sample is inclusion-minimal non-Ramsey precisely when either
+\begin{enumerate}
+\item its index set has size 19 and is centrally symmetric, or
+\item its index set has size 20 and none of its 19-subsets is centrally symmetric.
+\end{enumerate}
+Both types exist. In particular the least integer $h$ such that a finite sample is Ramsey whenever all its nonempty subsets of size at most $h$ are Ramsey is $h=20$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:main} and heredity. Take $S=\{-9,\dots,9\}$ for the first type. For the second take $S=\{2^j:0\le j<20\}$. Distinct powers of two cannot form a three-term arithmetic progression: if $2^i+2^k=2^{j+1}$ with $i<j<k$, comparison of 2-adic valuations gives $i=j+1$, a contradiction. Any centrally symmetric set of odd cardinality greater than one contains a nonconstant three-term progression (its center and a reflected pair). Thus all 19-subsets in the second example are nonsymmetric. The claimed least $h$ follows.
+\end{proof}
+
+\begin{corollary}[A concrete orbit with exact dichotomy]
+The conclusion holds on the unit sphere for $a=b=1/\sqrt2$, $z=e^{i}$ and $w=e^{i\sqrt2}$. On this very same orbit both types of minimal obstruction occur.
+\end{corollary}
+\begin{proof}
+The Lindemann--Weierstrass theorem implies independence of $z,w$: a nonzero polynomial relation would be a nontrivial algebraic linear relation among exponentials of distinct algebraic numbers $i(j+k\sqrt2)$. Apply the theorem and Corollary~\ref{cor:min}.
+\end{proof}
+
+\section{Tensor criterion and second-order duality}\label{sec:dual}
+We give the reduction in detail for reproducibility. It follows the local-ring approach of \cite{rotations}, specialized to two phases. The genuinely new work is Sections~\ref{sec:coalescence}--\ref{sec:asym}.
+
+\begin{theorem}[Imported classification, \cite{classification}]\label{thm:input}
+Let $X=\{x_i\}\subset\R^d$ affinely span $\R^d$, $d\ge1$, $v_i=(1,x_i)^T$, $F=\Q((x_i)_j:i,j)$, $B=F\otimes_\Q F$ and $\mu:B\to F$ be multiplication. Then $X$ is Ramsey if and only if there exists $P\in\Mat_{d+1}(B)$ with
+\[
+ (v_i\otimes1)^TP(1\otimes v_i)=0\quad\text{for all }i,
+ \qquad \mu(P_{jk})=\delta_{jk}\quad(1\le j,k\le d).
+\]
+No conditions on the multiplied constant row and column are imposed separately.
+\end{theorem}
+We take this imported statement as correct under the research task's premise. Its catalog entry identifies the corresponding Lean theorem; we do not replay or audit the original proof.
+
+\paragraph{Hermite interpolation.} A nonzero sum of $m$ distinct real exponentials $e^{n_j u}$ has at most $m-1$ real zeros counted with multiplicity. Divide by the first exponential, differentiate, and induct using Rolle's theorem on a finite interval containing all zeros in question. Under $t=e^u$, the same bound holds for sums of $m$ integer Laurent monomials $t^{n_j}$ at positive nodes. Consequently value and consecutive derivative conditions at distinct positive nodes have rank $\min(m,h)$ for $h$ conditions: in the square case the zero bound proves invertibility, and in rectangular cases use subsets of monomials or initial derivative conditions. We use this observation also over a rational-function field, by specializing two variables to positive distinct primes, e.g. 2 and 3. Distinct Laurent monomials in these variables specialize to distinct positive numbers by unique factorization.
+
+\paragraph{Field and local ring.} For $|S|\ge5$, the points affinely span $\R^4$: after an invertible change of coordinates, the affine coordinate functions are $1,z^n,z^{-n},w^n,w^{-n}$, whose five-column matrix has rank five by the preceding specialization and algebraic independence. Shifting all indices is a rotation in each plane. Dividing translated indices by their positive gcd replaces $z,w$ by equal positive powers, preserving independence. Both operations preserve central symmetry and cardinality. Thus we can assume $0\in S$, $\gcd S=1$. The coordinate field $F$ contains $a,b$ from $p_0$ and satisfies
+\[
+ F(i)=K(z,w),\qquad E=\Q(a,b),\quad K=E(i).
+\]
+Indeed, complex coordinates divided by the weights give all $z^n,w^n$ for $n\in S$; B\'ezout recovers $z,w$. Conversely the coordinates are Laurent expressions. Independence over $K$ follows from independence over $\Q$ and algebraicity of $K$.
+
+We may test the tensor equations over $F(i)\otimes_K F(i)$. To justify this, passage from $F\otimes_\Q F$ to $F\otimes_E F$ is the quotient map. Conversely the finite separable extension $E/\Q$ has a diagonal idempotent $e\in E\otimes_\Q E$, with $\mu(e)=1$ and $e(c\otimes1-1\otimes c)=0$ for all $c\in E$. For a primitive element $\alpha$ with minimal polynomial $(T-\alpha)g(T)$ over $E$, this is $g(T)/g(\alpha)$ in $E[T]/((T-\alpha)g(T))$. Multiplying by $e$ defines a section $F\otimes_E F\to F\otimes_\Q F$ preserving the multiplication residue and homogeneous equations. Finally $F(i)\otimes_K F(i)\cong (F\otimes_E F)\otimes_E K$; averaging with complex conjugation descends a solution because the evaluation vectors and spatial target are real. This proves equivalence in both directions.
+
+Write $x=(x_1,x_2)=(z^L,w^L)$ and $y=(y_1,y_2)=(z^R,w^R)$ for the two independent tensor variables. With $L=K(x_1,x_2)$ and $y_j=x_j(1+h_j)$, put
+\[
+ \OO=L[h_1,h_2]_{(h_1,h_2)},\qquad \mm=(h_1,h_2)\OO.
+\]
+The relative tensor ring embeds in $\OO$, since its denominators are products of nonzero separate polynomials in $x$ or $y$, with nonzero diagonal values. Multiplication becomes reduction modulo $\mm$. Conversely, a solution of the homogeneous equations in $\OO$ with the required residue can be lifted back: write its entries as rational functions of $x,y$, clear them by a common polynomial $d(x,y)$ with $d(x,x)\ne0$, then divide by $d(x,x)$ in the left factor. This preserves both the homogeneous equations and residue. Consequently existence can be tested in $\OO$; Taylor coefficients can be taken in $L[[h_1,h_2]]$.
+
+\paragraph{Columns and residual.} Put $D=\{0,\pm e_1,\pm e_2\}\subset\Z^2$ and $Q_0=D+D$, of size 13. In this section $e_j$ is a standard basis vector. For $\alpha,\gamma\in D$, the evaluation columns (after the constant invertible affine-coordinate change) are
+\[
+ c_{\alpha\gamma}(h)=\left(x^{(\alpha+\gamma)n}\prod_{j=1}^2(1+h_j)^{\gamma_j n}\right)_{n\in S}.
+\]
+Here $x^q=x_1^{q_1}x_2^{q_2}$. The sphere matrix in the original coordinates is $\operatorname{diag}(-a^2-b^2,I_4)$. In the Laurent basis its residue target $W^*$ has entries $W^*_{00}=-a^2-b^2$, $W^*_{e_1,-e_1}=W^*_{-e_1,e_1}=a^2/2$ and the analogous $b^2/2$ pair; other entries are zero. Its evaluation residual $G=\sum W^*_{\alpha\gamma}c_{\alpha\gamma}$ satisfies
+\begin{equation}\label{eq:residual}
+ G\equiv \tfrac12 (n^2)_{n\in S}(a^2h_1^2+b^2h_2^2)\pmod{\mm^3\OO^S}.
+\end{equation}
+This follows by expanding $(1+h)^n+(1+h)^{-n}-2=n^2h^2+O(h^3)$, valid for negative $n$ as well.
+
+For $q\in Q_0$ write $\lambda_q=x^q$, $U_q=(\lambda_q^n)_n$ and $T_q=(n\lambda_q^n)_n$. Columns grouped by $\alpha+\gamma=q$ have residue $U_q$; their differences have first-order terms $T_q\langle\gamma-\gamma',h\rangle$. The direction spans $E_q$ are
+\begin{equation}\label{eq:dirs}
+\begin{array}{c|c}
+ q&E_q\\\hline
+ 0&L^2\\
+ \pm e_j&Le_j\\
+ \pm2e_j&0\\
+ \sigma e_1+\tau e_2,\ \sigma,\tau=\pm1&L(\sigma e_1-\tau e_2).
+\end{array}
+\end{equation}
+This is obtained directly from the ordered pairs with a fixed sum. Let $H_2=L[h_1,h_2]_2$ be the space of homogeneous quadratic forms. The attainable second-order correction space in $L^S\otimes H_2$ is the span $\mathcal V$ of
+\begin{equation}\label{eq:span}
+ U_q f(h)\ (f\in H_2),\qquad T_q\langle d,h\rangle\ell(h)\ (d\in E_q,\ \ell\in L[h]_1).
+\end{equation}
+
+Let $\mathcal P_S=\Span_L\{t^n:n\in S\}$. Introduce the dual space $\mathcal D_S$ of symmetric $2\times2$ matrices $F(t)$ with entries in $\mathcal P_S$ such that
+\begin{equation}\label{eq:dual}
+ F(\lambda_q)=0,\qquad F'(\lambda_q)d=0\ (d\in E_q),\qquad q\in Q_0.
+\end{equation}
+We use $F(t)$ for a polynomial matrix, distinct from the coordinate field above. All derivatives are entrywise. The annihilator of \eqref{eq:span} is exactly $\mathcal D_S$: identify the coefficient of $t^n$ in $F_{ij}$ with the functional on the vector at index $n$ times $h_i h_j$, with the off-diagonal coefficient used once, not twice. Pairing with the first family gives values and with the second gives $\lambda_qF'(\lambda_q)d$. The pairings with the residual \eqref{eq:residual} are
+\begin{equation}\label{eq:pair}
+ \tfrac12(a^2 F_{11}''(1)+b^2 F_{22}''(1)),
+\end{equation}
+since $F(1)=F'(1)=0$ and $\sum n^2[t^n]F_{jj}=F_{jj}''(1)+F_{jj}'(1)$.
+
+\begin{lemma}[Sufficiency and necessity]\label{lem:criterion}
+For $|S|\ge5$, if $\mathcal D_S=0$ then $A_S$ is Ramsey. For $|S|\ge17$, if some $F\in\mathcal D_S$ has nonzero pairing \eqref{eq:pair}, then $A_S$ is non-Ramsey.
+\end{lemma}
+\begin{proof}
+For sufficiency choose a representative column for each sum group. Form the submodule $J'$ of $\mm^2\OO^S$ generated by $\mm^2$ times the representatives and $\mm$ times differences of columns from the same group. Its image modulo $\mm^3\OO^S$ is \eqref{eq:span}. When $\mathcal D_S=0$ this image is the entire quotient. By Nakayama's lemma applied to $\mm^2\OO^S/J'$, we have $J'=\mm^2\OO^S$. Therefore $-G$ is a linear combination of original columns with coefficients in $\mm$. Add these coefficients to $W^*$ to get an exact solution with the required residue, and use Theorem~\ref{thm:input}.
+
+For necessity let a local solution have homogeneous terms $W_0,W_1,W_2$ in degrees 0, 1, 2. Its spatial block at degree zero is fixed in the original basis; its evaluation at $h=0$ implies that its difference from the sphere matrix has zero constant entry and skew constant row/column, by affine spanning. Thus $W_0=W^*+A$ with $A$ skew and supported in the constant row/column (the basis change preserves this). Its degree-one equation is
+\[
+ \sum_q U_q\sum_{\alpha+\gamma=q}(W_1)_{\alpha\gamma}
+ +\sum_{\gamma\in D\setminus\{0\}} T_\gamma A_{0\gamma}\langle\gamma,h\rangle=0.
+\]
+The 13 columns $U_q$ and four columns $T_\gamma$ are independent by Hermite interpolation, as $|S|\ge17$. Hence $A=0$ and each group sum of $W_1$ vanishes. In degree two the $W_2$ contribution is in the first family of \eqref{eq:span}; the $W_1$ contribution is in the second (subtract a representative column using the zero group sum). The only remaining contribution is \eqref{eq:residual}. It must therefore pair to zero against $\mathcal D_S$, contrary to the hypothesis.
+\end{proof}
+
+For $5\le |S|\le18$, $F_{12}$ in \eqref{eq:dual} has 13 value conditions and derivative conditions at $1,x_1^{\pm1},x_2^{\pm1}$, hence 18 Hermite conditions and is zero. Then each diagonal entry has 13 value conditions, and seven derivative conditions at 1, its own two axial nodes, and four cross nodes. It too is zero. Lemma~\ref{lem:criterion} proves Ramsey-ness. Smaller samples extend to size five and are Ramsey by heredity. This recovers the positive bound in \cite{rotations}.
+
+\section{Coalescing all nodes}\label{sec:coalescence}
+The central new step is to study \eqref{eq:dual} by the specialization
+\begin{equation}\label{eq:degenerate}
+ x_1=e^{2\epsilon},\qquad x_2=e^{3\epsilon},\qquad t=e^{\epsilon u},
+\end{equation}
+where $\epsilon\ne0$ is real and small. These are \emph{test values for symbolic matrices}, not the actual phases. The thirteen nodes $\lambda_q$ become $e^{\epsilon v}$ for the integers $-6\le v\le6$: the axial nodes correspond to $\pm2,\pm3$, doubled axial to $\pm4,\pm6$, and cross nodes to $\pm5,\pm1$. There are no coincidences for $\epsilon\ne0$.
+
+Let $m=|S|$ and $\bar n=m^{-1}\sum_{n\in S}n$. On substituting \eqref{eq:degenerate} and multiplying every entry by $e^{-\epsilon\bar n u}$, the matrix entries become elements of
+\[
+ \mathcal E_\epsilon=\Span_\C\{e^{\epsilon(n-\bar n)u}:n\in S\}.
+\]
+The factor does not affect homogeneous value and derivative conditions, because the derivative of the factor is multiplied by an already zero value. The new, fixed constraints are
+\begin{equation}\label{eq:fixed}
+ \begin{gathered}
+ f(v)=0\quad(v=-6,\ldots,6),\qquad f'(0)=0,\\
+ f'(\pm2)e_1=0,\quad f'(\pm3)e_2=0,\\
+ f'(\pm5)(e_1-e_2)=0,\qquad f'(\pm1)(e_1+e_2)=0.
+ \end{gathered}
+\end{equation}
+There are 58 scalar constraints on three independent entries. For the pairing, if $f=e^{-\epsilon\bar n u}F(e^{\epsilon u})$, then $f''(0)=\epsilon^2 F''(1)$ by the zero value and derivative at the origin. This is entrywise, so the nonvanishing of the pairing is preserved.
+
+\begin{lemma}[Analytic realization at $\epsilon=0$]\label{lem:analytic}
+Write
+\[
+ \prod_{n\in S}(T-(n-\bar n))=T^m+c_1T^{m-1}+\cdots+c_m,
+ \qquad c_1=0.
+\]
+The space $\mathcal E_\epsilon$ is, for $\epsilon\ne0$, the solution space of
+\begin{equation}\label{eq:ode}
+ D_u^m f+\sum_{j=1}^m c_j\epsilon^jD_u^{m-j}f=0.
+\end{equation}
+It has a basis analytic in $(\epsilon,u)$ near $\epsilon=0$ (and for all real $u$), whose values at $\epsilon=0$ are $1,u,\ldots,u^{m-1}$. Consequently the constraint matrix of \eqref{eq:fixed}, in this basis for each entry, is analytic through $\epsilon=0$.
+\end{lemma}
+\begin{proof}
+The roots of the characteristic polynomial in \eqref{eq:ode} are the distinct $\epsilon(n-\bar n)$ when $\epsilon\ne0$. Use the solutions of the first-order companion system with initial derivatives $f^{(k)}(0)=\delta_{k\ell}\ell!$ for $0\le k,\ell<m$. They are given by the matrix exponential of $u$ times the companion matrix, whose coefficients are polynomials in $\epsilon$. This is analytic in both variables and at $\epsilon=0$ solves $D_u^m f=0$ with the stated initial data. At every $\epsilon$ the initial-value map is invertible. Evaluating at the finitely many nodes and taking derivatives preserves analyticity.
+\end{proof}
+
+At the limit $\epsilon=0$, the problem is a polynomial matrix interpolation problem of degree at most $m-1$. Define
+\begin{align*}
+ B(u)&=u^2\prod_{v=1}^{6}(u^2-v^2),\\
+ M(X)&=\begin{pmatrix}
+ (X^2+19X-92)/3 &(X-4)(X-9)\\
+ (X-4)(X-9)&(3X^2-18X-81)/4
+ \end{pmatrix},\\
+ H(u)&=B(u)M(u^2).
+\end{align*}
+The matrix $H$ is even and of degree 18, with leading coefficient 1 in the off-diagonal entry. It satisfies \eqref{eq:fixed}: $B$ ensures all value conditions and the zero derivative at 0. At other nodes $B'$ is nonzero. The off-diagonal polynomial vanishes at $X=4,9$; at $X=4$ the first diagonal is zero and at $X=9$ the second is zero. At $X=25$ the three entries are all 336; at $X=1$ the off-diagonal is 24 and both diagonals are $-24$. These are exactly the remaining vector constraints. Moreover,
+\begin{equation}\label{eq:Hsecond}
+ B(u)=518400u^2+O(u^4),\qquad
+ H''_{11}(0)=-31795200,\quad H''_{22}(0)=-20995200.
+\end{equation}
+Both diagonal values are strictly negative.
+
+\begin{lemma}[Limit kernels]\label{lem:limit}
+For polynomial matrices of entry degree at most 18 the kernel of \eqref{eq:fixed} is $\C H$. For entry degree at most 19 the kernel is $\Span_\C\{H,uH\}$.
+\end{lemma}
+\begin{proof}
+The value and zero-derivative conditions force divisibility entrywise by $B$ of degree 14. Write $f=BN$, with $\deg N\le4$ or $\le5$. The off-diagonal of $N$ is divisible by $(u^2-4)(u^2-9)$ due to the axial derivative conditions. It is thus a constant or a linear multiple of the off-diagonal of $M(u^2)$, respectively. Subtract the corresponding multiple of $H$; the remaining matrix is diagonal. Its first diagonal after division by $B$ vanishes at $\pm2,\pm5,\pm1$, and its second at $\pm3,\pm5,\pm1$. Both have degree at most five and six distinct zeros, so both vanish. The displayed generators satisfy the constraints because multiplying a zero-value matrix by $u$ preserves the derivative conditions. They are independent.
+\end{proof}
+
+\section{The upper bound and symmetric critical samples}\label{sec:negative}
+\begin{lemma}[No sample of size 20 is Ramsey]\label{lem:20}
+If $|S|=20$, there is a dual matrix with nonzero pairing \eqref{eq:pair}.
+\end{lemma}
+\begin{proof}
+At $\epsilon=0$ the constraint matrix on the 60-dimensional space of Lemma~\ref{lem:analytic} has rank 58 by Lemma~\ref{lem:limit}. The augmented matrix with the extra functional $a^2f''_{11}(0)+b^2f''_{22}(0)$ has rank 59: it is nonzero on $H$ by \eqref{eq:Hsecond}. Both ranks are at least these values for all sufficiently small nonzero real $\epsilon$, by continuity of appropriate nonzero minors. The constraint matrix has exactly 58 rows. At nonzero $\epsilon$ the column change from exponentials to the analytic basis is invertible, and the change of constraints under \eqref{eq:degenerate} is invertible by row scaling and addition (using the zero-value rows). Hence the original symbolic constraint matrix \eqref{eq:dual}, with the extra pairing row, has rank at least 59 over $L$: a minor is nonzero after a specialization, so is not identically zero. Its constraint rows alone have rank at most 58. Thus the pairing does not annihilate the kernel over $L$, proving the lemma. No inequality at a numerical approximation to $z,w$ is used.
+\end{proof}
+Lemmas~\ref{lem:criterion} and \ref{lem:20} prove non-Ramsey-ness for size 20 and hence all larger samples by heredity.
+
+\begin{lemma}[Symmetric critical samples are non-Ramsey]\label{lem:symmetric}
+If $|S|=19$ and $S=c-S$, then there is a dual matrix with nonzero pairing \eqref{eq:pair}.
+\end{lemma}
+\begin{proof}
+The center $c/2=\bar n$ is an integer and belongs to $S$, since reflection on an odd finite set has a fixed point. After multiplying each entry of $F(t)$ by $t^{-\bar n}$, restrict to Laurent polynomials invariant under $t\mapsto1/t$. There are ten free coefficients per entry (one constant and nine inverse pairs), hence 30 variables. The multiplication preserves all zero-value and directional derivative conditions, and the pairing at $t=1$. For invariant polynomials, the derivative at $1$ vanishes; values at inverse nodes agree and derivatives at inverse nodes are scalar multiples of each other. Thus \eqref{eq:dual} reduces to 21 scalar value conditions at the seven representatives and eight scalar directional constraints at the four nontrivial axial/cross representatives. This is at most 29 independent conditions. Over $L$ it follows that the full 57-column constraint matrix has rank at most 56.
+
+In the analytic basis of Lemma~\ref{lem:analytic}, at $\epsilon=0$ the full constraint matrix has rank 56 and the augmented matrix has rank 57 by Lemma~\ref{lem:limit} and \eqref{eq:Hsecond}. Therefore for small nonzero $\epsilon$ the augmented rank is 57. Transforming back and using the nonzero-minor argument of Lemma~\ref{lem:20}, the symbolic augmented matrix has rank 57 over $L$. The pairing is consequently nonzero on the symbolic kernel. Apply Lemma~\ref{lem:criterion}.
+\end{proof}
+
+\section{Asymmetry at size 19 forces Ramsey-ness}\label{sec:asym}
+It remains to prove that the dual space vanishes for every nonsymmetric 19-index set. This is stronger than merely showing that the pairing vanishes. The proof uses the first odd coefficient of the characteristic polynomial of the centered indices.
+
+\begin{lemma}[A finite odd-jet obstruction]\label{lem:finite}
+Let $I^j$ denote $j$-fold integration from zero, entrywise, so that $I^ju^d=d!u^{d+j}/(d+j)!$. For each odd $j\in\{3,5,\ldots,19\}$ there exists no odd symmetric polynomial matrix $R(u)$ of degree at most 17 such that $I^j H+R$ satisfies \eqref{eq:fixed}.
+\end{lemma}
+\begin{proof}
+Here is a finite arithmetic certificate, including all data needed to check it. For an odd matrix with entries in order $(11,12,22)$ let $C$ be the following 29-row map:
+\begin{enumerate}
+\item the three values at each of $1,2,3,4,5,6$, in that order;
+\item the three derivatives at zero;
+\item the two coordinates of $f'(v)d$ for $(v,d)=(2,e_1),(3,e_2),(5,e_1-e_2),(1,e_1+e_2)$ in that order.
+\end{enumerate}
+These are equivalent to \eqref{eq:fixed} for odd polynomials, by parity. Let $A$ be the $29\times27$ integer matrix of $C$ on the monomials $u,u^3,\ldots,u^{17}$ in each of the three entries (first all nine for entry 11, then 12, then 22; off-diagonal repeated symmetrically). The following row vector, in the given row order, is taken modulo 101:
+\[
+\begin{split}
+ \ell=(&74,11,0,10,21,0,86,100,0,35,36,0,46,97,0,66,23,0,\\
+ &19,91,0,42,15,94,0,20,0,13,0).
+\end{split}
+\]
+Direct modular arithmetic gives $\ell A=0$. Using zero-based row numbers in the order
+\[
+\begin{split}
+ (&0,3,6,9,12,15,18,21,25,1,10,4,13,16,19,7,22,23,2,14,20,\\
+ &5,11,17,24,8,26),
+\end{split}
+\]
+the $27\times27$ minor of $A$ has determinant $29\pmod{101}$. Finally the following values follow from the explicit formula for $H$:
+\begin{center}
+\begin{tabular}{@{}rrrrrrrrrr@{}}\toprule
+$j$&3&5&7&9&11&13&15&17&19\\\midrule
+$\ell C(I^j H)\bmod101$&73&22&16&99&79&47&33&55&11\\\bottomrule
+\end{tabular}
+\end{center}
+All denominators here divide products of 3, 4 and factorials of integers at most $18+19=37$, so reduction modulo 101 is valid. The included \texttt{verify.py} checks these identities with elementary polynomial arithmetic and modular Gaussian elimination, using only the Python standard library. Equivalently each column can be generated by evaluating $u^d$ and $du^{d-1}$ in the row definition, and each last-column entry by using $d!/(d+j)!$ on each monomial of $H$.
+
+The minor is important: it proves $\rank_{\mathbb F_{101}} A=27$. Since the nonzero pairing with $\ell$ implies each extra column is outside that modular column span, the augmented matrix has rank 28 modulo 101. A nonzero modular minor of a matrix of 101-integral rationals is also nonzero over $\Q$, hence over $\C$. Therefore $C(I^j H)$ is not in the complex column span of $A$ either. This argument avoids the invalid inference from a modular inconsistency alone when a rational solution might have denominators divisible by 101. The asserted $R$ would contradict the augmented rank.
+\end{proof}
+
+\begin{lemma}[Nonsymmetric critical samples have zero dual space]\label{lem:asymmetric}
+If $|S|=19$ and $S$ is not centrally symmetric, then $\mathcal D_S=0$.
+\end{lemma}
+\begin{proof}
+With the centered characteristic polynomial of Lemma~\ref{lem:analytic}, some odd coefficient $c_j$ is nonzero. Indeed if all odd coefficients were zero, the degree-19 polynomial would be odd and its root multiset would be invariant under negation; this would say $S=2\bar n-S$, and $2\bar n$ would be an integer (it is the sum of any reflected pair). Since $c_1=0$, let $j\in\{3,5,\ldots,19\}$ be the smallest odd index with $c_j\ne0$.
+
+Suppose for contradiction that the symbolic constraint matrix has nonzero kernel. It then has rank at most 56 over $L$, and every $57$-column minor vanishes identically as a Laurent rational function. Under \eqref{eq:degenerate} the constraint entries themselves are Laurent polynomials in $x_1,x_2$ (times integer coefficients), so they can all be evaluated and rank is at most 56 for every nonzero $\epsilon$. Passing to the analytic basis leaves the rank unchanged. At $\epsilon=0$ the kernel is precisely $\C H$, by Lemma~\ref{lem:limit}, so the rank is 56 there. Select 56 independent constraint rows at zero and append the normalization $f_{12}^{(18)}(0)/18!=1$. The normalization evaluates to 1 on $H$, so the resulting square 57-by-57 matrix is invertible at zero and remains invertible near zero. Solving the inhomogeneous system gives a matrix-valued function $f(u,\epsilon)$ analytic in $\epsilon,u$, with $f(u,0)=H(u)$. For sufficiently small nonzero $\epsilon$ the full rank is exactly 56; the selected homogeneous constraints therefore imply all the others. By analyticity the full constraints hold for the Taylor coefficients at zero as well. Each entry satisfies \eqref{eq:ode} with $m=19$.
+
+Write $f(u,\epsilon)=\sum_{r\ge0}f_r(u)\epsilon^r$; the coefficients are analytic in $u$ and the constraints \eqref{eq:fixed} hold for each. Comparison of coefficients gives
+\begin{equation}\label{eq:rec}
+ D_u^{19}f_r=-\sum_{i=1}^{\min(r,19)}c_i D_u^{19-i} f_{r-i}.
+\end{equation}
+For every odd $r<j$ we claim $f_r=0$. By induction the right side of \eqref{eq:rec} is zero: odd $i\le r$ have $c_i=0$, even $i$ refer to lower odd $r-i$. Thus $f_r$ has degree at most 18 and satisfies all fixed constraints. It is a scalar multiple of $H$. The normalization is constant in $\epsilon$, so the normalized 18th off-diagonal coefficient of $f_r$ is zero and the scalar must be zero.
+
+At order $j$ the only surviving term on the right side of \eqref{eq:rec} is $-c_j D_u^{19-j}H$. Hence
+\[
+ f_j=-c_j I^j H+P,\qquad P\text{ a symmetric polynomial matrix of degree at most }18.
+\]
+This follows by differentiating $I^jH$ 19 times and using that the kernel of $D_u^{19}$ on analytic functions is the polynomials of degree at most 18. Since $H$ is even and $j$ is odd, $I^jH$ is odd. The fixed constraints are invariant under reflection $u\mapsto-u$ (the derivative changes sign at the reflected point but the directions are the same up to scalar). Thus the odd part of $f_j$ also satisfies them. It equals $-c_j I^j H+P_{\rm odd}$, with $\deg P_{\rm odd}\le17$. Dividing by $-c_j\ne0$ contradicts Lemma~\ref{lem:finite}.
+
+The symbolic kernel must therefore be zero. This conclusion is over $L$, not just along the particular testing curve; the contradiction started from symbolic rank deficiency. This proves the lemma.
+\end{proof}
+
+Combining Lemmas~\ref{lem:criterion}, \ref{lem:20}, \ref{lem:symmetric}, and \ref{lem:asymmetric} with the size-18 interpolation bound proves Theorem~\ref{thm:main} in every case.
+
+\section{Why the proof is uniform, and limitations}
+The reduction detects all index sets, including sparse, widely separated or negative indices. Centering the exponents removes the first odd coefficient. For 19 distinct centered exponents, the first nonzero odd coefficient must occur among the nine orders $3,5,\ldots,19$ unless the set is symmetric. The degeneration to an ODE separates these finitely many possibilities independently of how large the indices are. The finite certificate tests each possibility exactly; no enumeration of candidate index sets and no heuristic generic-rank argument is used. At size 20 the augmented limiting rank prevents an exceptional sample; at size 19 symmetry forces a rank defect, while asymmetry destroys it. At sizes below 19 surjectivity is guaranteed by elementary Hermite interpolation.
+
+The imported classification is the only nonclassical research premise. The remainder uses standard algebra, elementary ODEs, Nakayama's lemma, exact finite arithmetic and, only for the explicit example, Lindemann--Weierstrass. The new argument does not require any conclusion about the classification of all spherical sets, nor does it assume that a second-order vanishing test is sufficient when the correction space is not surjective. The positivity direction uses full surjectivity; the negativity direction exhibits a nonzero second-order pairing.
+
+The GitHub review was targeted: both the root and web catalog indexes were inspected, along with the web OpenAI index, the family 172 statement and Lean coverage, the independent-rotation paper, and several nearby Ramsey packages (including metric universality, mixed multicolour Ramsey, arithmetic Ramsey and Ramsey multiplicity). A targeted public web search for two-frequency and symmetry-based Ramsey thresholds did not locate this classification. In particular \cite{rotations} explicitly left the size-20 issue and other 19-index samples open. This is evidence for novelty relative to the inspected catalog, not a guarantee of publication priority. No proof-assistant verification of the new argument, independent peer review, explicit finite coloring in the negative cases, or bound on the required Euclidean dimension in positive cases is claimed. The weights are assumed algebraic and positive; the theorem does not assert independence of the answer from arbitrary transcendental weights correlated with the phases. No repository files were modified.
+
+\begin{thebibliography}{9}
+\bibitem{classification} OpenAI, \emph{A classification of finite Euclidean Ramsey configurations}, 23 September 2026, family 172. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned source}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean/172.1-a-classification-of-finite-euclidean.md}{Catalog statement}; blob \texttt{29433da7d0712d0b2778f70900a8f2b2a465bef7}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md}{Lean scope}.
+\bibitem{rotations} ProveIt, \emph{Independent rotations and a sharp sampling-dependent Euclidean Ramsey threshold}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/independent_rotation_ramsey_2026-12-02/paper.tex}{Paper source}; blob \texttt{42564787147c63f68091e751b1979acd94c40b69}.
+\bibitem{frequency} ProveIt, \emph{Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves}, 30 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_frequency_threshold}{Research package}.
+\bibitem{catalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem catalog} and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web theorem catalog}, accessed 2 December 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,606 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{17324A}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={An ordered-container transfer for multicolor Ramsey numbers}]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Ordered-container transfer for Ramsey numbers}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\PG}{\operatorname{PG}}
+\newcommand{\ind}{\alpha}
+\setlength{\emergencystretch}{2em}
+\title{\color{ink}\bfseries An ordered-container transfer for\protect\\ multicolor off-diagonal Ramsey numbers}
+\author{Research note for the ProveIt project}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For fixed $s_0\ge5$, $s_1,\ldots,s_m\ge4$ and $h\ge0$, put
+$B=\sum_{i=1}^m(s_i-2)$ and $A=s_0-2+B+h$. Assuming the relevant
+flag-compression and triangle-transfer results catalogued in ProveIt,
+we prove, for every fixed $\varepsilon>0$,
+\[
+ R(s_0,s_1,\ldots,s_m,\underbrace{3,\ldots,3}_{h},t)
+ \gg \frac{t^{A+1}}{(\log t)^{A+B+\varepsilon}}.
+\]
+The known upper bound has logarithmic exponent $A$. The new ingredient
+is an ordered-container transfer: an independent tuple in a new
+projective-flag layer admits a short exceptional history, which determines a
+small allowed label domain at \emph{each ambient position}. Uniformly over
+all histories, the old iid layer has small independence number on the
+positions passing these domain tests. The method amplifies the sharp
+logarithmic bound for one forbidden clique into a mixed multicolor bound
+with several larger cliques, and composes with the existing triangle
+transfer. In particular it yields $R(6,6,t)\gg_\varepsilon
+ t^9/(\log t)^{12+\varepsilon}$. All new transfer arguments are proved
+below; the input results and the limits of the novelty claim are explicit.
+\end{abstract}
+
+\section{Main result and its context}
+For fixed integers $r_1,\ldots,r_k\ge2$, write $R(r_1,\ldots,r_k,t)$ for
+the least order of a complete graph such that every coloring with $k+1$
+colors has a clique of order $r_i$ in color $i$ for some $i\le k$, or
+a clique of order $t$ in the last color. All logarithms are natural.
+Constants in asymptotic bounds may depend on the fixed clique sizes and
+fixed accuracy parameters. Our convention is $f\gg g$ if $f\ge c g$
+for some constant $c>0$ and all sufficiently large arguments.
+
+\begin{theorem}[Mixed large-clique logarithmic improvement]\label{thm:main}
+Let $s_0\ge5$, $m,h\ge0$, and $s_i\ge4$ for $1\le i\le m$ be fixed.
+Define $B=\sum_{i=1}^m(s_i-2)$ and $A=s_0-2+B+h$. For every
+$\varepsilon>0$, under the input results in Section~\ref{sec:inputs},
+there exist $c,C>0$ and $t_0$ such that for every integer $t\ge t_0$,
+\[
+ c\frac{t^{A+1}}{(\log t)^{A+B+\varepsilon}}
+ \le R(s_0,s_1,\ldots,s_m,\underbrace{3,\ldots,3}_{h},t)
+ \le C\frac{t^{A+1}}{(\log t)^A}.
+\]
+In particular the polynomial exponent is $A+1$, and the limsup of
+\[
+ \frac{(A+1)\log t-\log R(s_0,\ldots,s_m,3,\ldots,3,t)}{\log\log t}
+\]
+is at most $A+B$, while the liminf is at least $A$.
+\end{theorem}
+The distinguished clique $s_0$ can be chosen to be the largest fixed
+clique size. The upper estimate is the general bound of He and Wigderson
+\cite{HW}, not a new result. The lower estimate interpolates between the
+sharp one-large-clique result and the general $2A$ logarithmic exponent
+that follows from the uncompressed flag count (see Section~\ref{sec:baseline}).
+The triangle colors incur no extra logarithmic loss. When $m=0$ and
+$s_0\ge6$, the lower result is already in ProveIt \cite{mixed}; the new
+regime is $m\ge1$, including several large clique colors.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Fixed clique sizes & $A+1$ & $A$ & $A+B$ & $2A$\\
+\midrule
+$5,4$ & 6 & 5 & 7 & 10\\
+$5,5$ & 7 & 6 & 9 & 12\\
+$6,6$ & 9 & 8 & 12 & 16\\
+$6,6,3$ & 10 & 9 & 13 & 18\\
+$10,10$ & 17 & 16 & 24 & 32\\
+$10,6,4,3,3$ & 17 & 16 & 22 & 32\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last three columns give logarithmic exponents for the upper bound,
+new lower bound (with arbitrarily small positive slack), and direct
+flag-overlay benchmark, respectively. They are not claims about the
+best published bounds for each tuple. For example, the new result for
+$R(6,6,t)$ saves four powers of the logarithm over the direct benchmark.
+
+\paragraph{Idea.} A plain overlay of independent finite-geometric layers
+multiplies independent-tuple probabilities. The crude flag count has a
+cost $O(q\log^2 q)$ in the logarithm, too large to preserve the sharp
+logarithmic exponent at $t\asymp q(\log q)^{1+\eta}$. The previous
+ProveIt paper \cite{mixed} treats triangle colors using a special family
+of capturing domains. Our alternative for larger cliques exploits the
+entire \emph{ordered history} of the flag marking scan. A domain need
+not capture a fixed positive fraction of the tuple by itself: the
+position-dependent domain schedule captures every nonexceptional slot.
+This is sufficient for a union bound against an exponential tail of the
+old layer. Only the new layer is forced to use $q\asymp t/(\log t)^2$;
+the sharp seed keeps its larger prime parameter.
+
+\section{Precise inputs}\label{sec:inputs}
+We use the requested convention that the claims in the source catalog are
+correct. This is an implication from the following specified inputs,
+not a new verification of their proofs. The original repository source
+files, pinned paths, and blob hashes are listed in \texttt{SOURCES.md}.
+
+\paragraph{Input I: sharp flag seed.} In dimension $d\ge4$, fix
+$0<\eta<1/10$ and write $\sigma=\log q$ for primes $q\to\infty$. Set
+\[
+ N_0=\lfloor q^d\sigma\rfloor,\qquad
+ a_0=\lfloor q\sigma^{1+\eta}\rfloor.
+\]
+The ordered flag model described in Section~\ref{sec:flags} on $N_0$ iid
+uniform flags has no $K_{d+1}$ deterministically. Its independence
+number is less than $a_0$ with probability $1-o(1)$. For $d\ge5$ the
+high-probability assertion is Lemma \texttt{lem:flag-whp} in
+ProveIt \cite{mixed}, derived from family 170.2 \cite{flagbig}.
+For $d=4$ the corresponding strengthening follows from the bounded
+stream-density compression argument of family 170.1 \cite{flagfive},
+as explained next. The high-probability assertion, rather than only
+existence of a single good graph, matters for the transfer.
+
+\begin{lemma}[High-probability five-clique seed]\label{lem:five}
+Under the compression results of \cite{flagfive}, Input I holds for $d=4$.
+\end{lemma}
+\begin{proof}
+Suppose a sequence of primes has probability at least $\rho>0$ of
+containing a consistent subsequence of length $a_0$. Intersect this event
+with the simultaneous rectangle-occupancy event of \cite[Lemma
+\texttt{lem:rectangles}]{flagfive}, whose probability tends to one. The
+intersection has probability at least $\rho/2$ eventually. Condition on
+it and select a consistent tuple deterministically. The stream law now
+has density at most $2/\rho$ relative to the original iid law. This is
+exactly the type of bounded density permitted in the source's
+\texttt{lem:stream-entropy} and \texttt{prop:compression-stage}; neither
+requires the density bound to be $2$ specifically.
+
+The proof of \texttt{thm:stream} in \texttt{compression-tree.tex} starts
+with empty context, $\Delta=3\sigma+O(1)$ and
+$D=O(\sigma^{1-\eta+\beta})$, where $\beta=\eta/10^7$. Its one-stage
+bounds, with fixed stage constants, give either an immediate entropy
+contradiction or a retained tuple of deterministic length $\Theta(a_0)$
+under a constant-probability extraction, with
+\[
+ D_{\rm new}\le\sigma^{2\beta}+D\sigma^{-\eta/4}.
+\]
+The occupancy property persists pointwise and every such extraction
+multiplies the density bound by only a fixed constant. Because the
+iteration uses a bounded number of stages depending on $\eta$, the
+initial density $2/\rho$ is admissible throughout, with constants that
+can also depend on $\rho$. The source's final marking estimate gives
+$H(F)\le4\sigma\ell+O(a_0)$ for the retained length $\ell=\Theta(a_0)$,
+whereas its selected-stream entropy lower bound gives
+$H(F)\ge4\sigma\ell+\eta\ell\log\sigma-O(a_0)$. Contradiction as $q$ grows.
+This is the same finite iteration as in the original source; the only
+change is the initial conditioning event and its constant density bound.
+\end{proof}
+
+\paragraph{Input II: triangle transfer.} We use the theorem labeled
+\texttt{thm:transfer} in \cite{mixed}, which is itself conditional on
+specified results from Andrades--Campos--Morris and family 170.2. For
+clarity, the exact abstract input we need is the following. Suppose a
+uniform finite independent-label model (definition below) on $N$ positions
+with threshold $a\to\infty$ satisfies, for some fixed $u>1$,
+\begin{equation}\label{eq:invariant}
+ N=a^{u+o(1)},\qquad \PP(\ind(G[N])<a)=1-o(1),
+\end{equation}
+and, for every fixed $D>1$, the probability that a fixed $L=\lceil Da\rceil$
+positions are independent is at most $L^{-(u-1-o(1))L}$.
+Then a triangle-free layer can be added with independent uniform labels,
+obtaining the same properties with $u+1$ and thresholds
+$b=\lceil C_0a\rceil$, $N'\asymp N a/\log a$ for fixed $C_0>1$.
+(The source sets $N'=\lfloor N/(40p)\rfloor$ with $p=C_1\log b/b$.)
+We use this input only for $h>0$, after all large-clique transfers have
+been made. In particular it does not presuppose the new theorem.
+
+\paragraph{Input III: standard concentration and upper bound.}
+Talagrand's convex-distance inequality \cite{tal} and the multicolor
+upper bound \cite{HW} are classical/external inputs. We prove explicitly
+the exact corollary of concentration that we use. Bertrand's postulate
+is used only to choose primes in constant-ratio intervals.
+
+\section{Ordered flag marking and position-dependent containers}\label{sec:flags}
+Let $d\ge2$ be fixed and $q$ prime. We use the same rule as
+\cite{bradac,flagbig,flagfive,mixed}. Let $Q_j=1+q+\cdots+q^j$ and
+let $\mathcal X$ be the set of pairs $(a,b)$ of projective points in
+$\PG(d,q)$ and its dual with $a\perp b$, so $|\mathcal X|=M=Q_d Q_{d-1}$.
+A sequence of $n$ flags defines a graph on ordered positions $[n]$:
+for $i<j$ put an edge if and only if
+\begin{equation}\label{eq:rule}
+ a_i\perp b_j\quad\hbox{and}\quad a_j\not\perp b_i.
+\end{equation}
+A tuple is \emph{consistent} when its positions are independent, i.e. for
+all $i<j$, $a_i\perp b_j$ implies $a_j\perp b_i$. Equal flags at
+multiple positions are allowed. In a clique, each $b_j$ annihilates
+$a_1,\ldots,a_j$ and, when there is a next position, does not annihilate
+$a_{j+1}$. Hence the first endpoints are linearly independent, by induction;
+the last dual point annihilates them all, so there are at most $d$ of them.
+This proves deterministic $K_{d+1}$-freeness.
+
+The marking rule below is a version of the scan in \cite{mixed},
+\texttt{lem:flag-count}. The new use is to encode a schedule on the
+ambient index set, not merely count flags in a prescribed tuple.
+
+\begin{lemma}[Incidence estimates]\label{lem:incidence}
+For any sets $U,V$ in the two point systems and $p_0=Q_{d-1}/Q_d$,
+\begin{align*}
+ \sum_a(\deg_V(a)-p_0|V|)^2&\le q^{d-1}|V|,\\
+ |e(U,V)-p_0|U||V||&\le q^{(d-1)/2}\sqrt{|U||V|}.
+\end{align*}
+\end{lemma}
+\begin{proof}
+The incidence matrix $J$ satisfies
+$J J^{\mathsf T}=q^{d-1}I+Q_{d-2}\mathbf1\mathbf1^{\mathsf T}$, since
+one point is incident with $Q_{d-1}$ dual points and two distinct
+points with $Q_{d-2}$. Both row and column sums are $Q_{d-1}$.
+The nonconstant singular value is $q^{(d-1)/2}$. Subtract the constant
+component of $1_V$ for the variance bound, and apply Cauchy--Schwarz
+against $1_U$ for the mixing bound.
+\end{proof}
+
+\begin{lemma}[Marking scan]\label{lem:scan}
+There exists a constant $K_d>0$ such that the following deterministic
+scan of any consistent tuple has at most $H_d(q)=O_d(q\log q)$ exceptional
+(expensive) flags. Its state changes only at exceptional flags, and for
+every state $z$ there is a deterministic set $D(z)\subseteq\mathcal X$
+of size at most $K_dq^d$ that contains every nonexceptional flag
+encountered at that state. One may use $K_d=70(d+1)$ and
+\[
+ H_d(q)=(d+1)\left(1+\left\lceil16(d+1)q\log Q_d\right\rceil\right).
+\]
+\end{lemma}
+\begin{proof}
+For every dual point $y$ maintain a vector subspace $V(y)$ of the dual
+space, initially zero. For a candidate flag $(a,b)$, set $r=\dim V(b)$
+and $Z_j=\{y:\dim V(y)=j\}$. Along a consistent tuple, $a\perp V(b)$:
+$V(b)$ is spanned by the earlier exceptional $b'$ with $a'\perp b$,
+and consistency forces $a\perp b'$. Thus $r\le d$. Choose the smallest
+$j\le r$ maximizing $|Z_j|$; this is nonempty since $b\in Z_r$.
+Call a compatible candidate popular if at least $|Z_j|/(16q)$ points
+$y\in Z_j$ have $b\subseteq V(y)$. If not popular, call it poor if
+$\deg_{Z_j}(a)\le|Z_j|/(8q)$. The popular and poor candidates constitute
+the cheap domain $D(z)$. A compatible candidate that is neither is
+exceptional. At such a flag update $V(y)$ to $V(y)+b$ for all $y$ with
+$a\perp y$. This update depends only on the old state and that flag.
+For an arbitrary state, incompatible candidates are simply excluded
+from the cheap domain, including any with $r=d+1$.
+
+For each possible rank $r$, $j$ is fixed by the state. For $j=0$ there
+are no popular flags. For $j\ge1$, counting memberships in all the
+$V(y)$ with $y\in Z_j$ bounds the number of popular second endpoints by
+$32q^j$. Each admits at most $Q_{d-r}\le2q^{d-r}$ first partners
+annihilating $V(b)$, even before imposing $a\perp b$. Thus at most
+$64q^d$ popular flags have this rank. For poor candidates, the incidence
+mean is $p_0|Z_j|$, where $3/(4q)\le p_0<1/q$ for $q\ge2,d\ge2$.
+The variance inequality gives at most $4q^{d+1}/|Z_j|$ possible first
+endpoints. The second endpoints lie in $Z_r$, of size at most $|Z_j|$.
+The mixing estimate gives at most $4q^d+2q^d=6q^d$ incident pairs of
+these endpoints. Summing over the $d+1$ possible ranks yields $K_dq^d$.
+
+At an exceptional step more than $|Z_j|/(8q)$ rank-$j$ points are
+incident with $a$, and fewer than $|Z_j|/(16q)$ already contain $b$.
+Consequently at least $|Z_j|/(16q)$ of them increase rank. The cumulative
+count $S_j=\sum_{i\le j}|Z_i|$ is nonincreasing and is at most
+$(d+1)|Z_j|$ at this step. It drops by at least the fraction
+$1/(16(d+1)q)$. Starting from at most $Q_d$, a positive integer count
+can undergo at most $1+\lceil16(d+1)q\log Q_d\rceil$ such drops before
+zero. Charge each expensive step to its chosen $j$; summing proves the
+stated bound. No assumption on the ambient order or tuple length is used.
+\end{proof}
+
+\begin{corollary}[Crude tuple count]\label{cor:tuple}
+For every $L\ge1$, the probability that $L$ iid uniform flags are
+consistent satisfies
+\[
+ \PP(I_L)\le\exp\big(-(d-1)L\log q+O_d(L+q\log^2q)\big).
+\]
+\end{corollary}
+\begin{proof}
+Encode a binary mask of exceptional slots, their actual flags, then
+all remaining flags, each from the cheap domain determined by the state.
+There are at most $2^L M^{H_d(q)}(K_dq^d)^L$ encodings (an overcount).
+Divide by $M^L$ and use $\log M=(2d-1)\log q+O_d(1)$.
+\end{proof}
+
+\begin{lemma}[Ambient history containers]\label{lem:history}
+For any ambient order $[n]$ there is a deterministic family of schedules
+$\mathcal H$ of domains $D_{H,i}\subseteq\mathcal X$ for $i\in[n]$ with
+\[
+ |\mathcal H|\le(H_d(q)+1)(1+nM)^{H_d(q)},\qquad
+ \frac{|D_{H,i}|}{M}\le K_dq^{-(d-1)}.
+\]
+For every flag stream $X$ and every independent set $S$ in its ordered
+flag graph, some schedule $H$ satisfies
+\begin{equation}\label{eq:capture}
+ |S\cap J_H(X)|\ge |S|-H_d(q),\qquad
+ J_H(X)=\{i:X_i\in D_{H,i}\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Enumerate every list of at most $H_d(q)$ distinct increasing ambient
+indices and an arbitrary flag value at each. These are candidate
+exceptional histories, possibly fictitious. For each history, start
+with zero subspaces and run the update rule at its listed indices
+using its listed flag values. At every other ambient position, define
+$D_{H,i}$ to be the cheap domain of the state just before that position.
+At listed positions use the empty domain. This defines a schedule
+without reference to the actual stream. The update rule is defined for
+all flag values, and the domain bound of Lemma~\ref{lem:scan} holds for
+arbitrary states. Since $M\ge q^{2d-1}$, the mass bound follows. The
+number of histories is at most $\sum_{j=0}^{H_d(q)}\binom nj M^j$,
+with $\binom nj=0$ for $j>n$, bounded by the expression in the lemma.
+
+For a given independent set $S$, scan only its inherited ordered flags
+and choose the history of the actual exceptional indices and their
+values. At each remaining position of $S$ the prescribed state is
+identical to the scan state by induction: cheap steps do not update
+it, and the ambient positions outside $S$ have no listed update.
+Every cheap flag of $S$ therefore belongs to its prescribed domain.
+This proves \eqref{eq:capture}. The actual history can depend on the
+entire stream; the family of all histories is deterministic.
+\end{proof}
+
+\section{The new transfer theorem}\label{sec:transfer}
+\begin{definition}
+An ordered independent-label model consists of a finite alphabet with
+a probability distribution and a deterministic rule that decides
+adjacency from the labels of two positions in their increasing order.
+All position labels are iid. A union of independent layers is again
+such a model, with product labels; restriction to any fixed subset
+with inherited order has the original law on that many positions.
+\end{definition}
+\begin{lemma}[Certificate concentration]\label{lem:concentration}
+If such a model on $N$ positions satisfies $\PP(\ind\le a)\ge1/2$,
+then for an integer $b>a$,
+\[
+ \PP(\ind\ge b)\le2\exp(-(b-a)^2/(4b)).
+\]
+\end{lemma}
+\begin{proof}
+For an input $x$ with a $b$-element independent set $S$, changing the
+labels to any input $y$ in $E=\{\ind\le a\}$ requires changing at least
+$b-a$ labels of $S$, since unchanged positions of $S$ remain independent.
+Assign weight $b^{-1/2}$ to each position of $S$ and zero elsewhere;
+the weights have Euclidean norm one. This witnesses Talagrand convex
+distance at least $(b-a)/\sqrt b$ from $x$ to $E$. Apply the standard
+product-space inequality $\PP(E)\PP(d_T(X,E)\ge v)\le e^{-v^2/4}$.
+Order-dependent edges cause no difficulty because unchanged labels at
+unchanged positions preserve their relative order.
+\end{proof}
+
+\begin{theorem}[Ordered-container large-clique transfer]\label{thm:transfer}
+Suppose a uniform finite independent-label model $G$ on $N$ positions
+with integer $a\to\infty$ satisfies \eqref{eq:invariant} for some fixed
+$u>1$ and, for each fixed $D>1$, has independent-tuple probability at
+length $L=\lceil Da\rceil$ at most $L^{-(u-1-o(1))L}$.
+Fix $d\ge2$. For a sufficiently large constant $T=T(d,u)$, choose any
+prime $q\asymp a/(T(\log a)^2)$ with $q\le a/(T(\log a)^2)$ (for
+example one in the interval from a third of this upper bound to the
+upper bound). Put
+\[
+ N'=\left\lfloor\frac{Nq^{d-1}}{4K_d}\right\rfloor,\qquad b=3a.
+\]
+Adjoin the independent uniform ordered flag layer in $\PG(d,q)$ to
+obtain $G'$. Then its new layer is $K_{d+1}$-free, and
+\begin{align*}
+ N'&=b^{u+d-1+o(1)},&\PP(\ind(G'[N'])<b)&=1-o(1).
+\end{align*}
+For every fixed $D>1$, the independent-tuple probability in $G'$ at
+$L=\lceil Db\rceil$ is at most $L^{-(u+d-2-o(1))L}$. In particular
+the invariant needed for subsequent flag or triangle transfers persists.
+\end{theorem}
+\begin{proof}
+Use the deterministic family of histories of Lemma~\ref{lem:history}
+with $n=N'$. Write $H_*=H_d(q)$. Because $N=a^{u+o(1)}$,
+$M=q^{2d-1+o(1)}$ and $q\le a$, there is a fixed $C_{d,u}$ such that,
+for large $a$,
+\begin{align*}
+ \log|\mathcal H|&\le\log(H_*+1)+H_*\log(1+N'M)\\
+ &\le C_{d,u} q(\log a)^2\le C_{d,u}a/T.
+\end{align*}
+The constant is independent of $T$ (for fixed $T$ the asymptotic
+threshold may depend on it). Choose $T$ so this is at most $a/32$.
+Also $H_*=O_d(q\log q)=O_d(a/\log a)=o(a)$.
+
+Let $X$ denote the new flag stream. For a fixed history $H$, $J_H(X)$
+is a set of positions defined by independent tests, not identically
+distributed in general. Its size has mean at most
+$N'K_dq^{-(d-1)}\le N/4$. The factorial-moment bound for independent
+Bernoulli indicators gives
+\[
+ \PP(|J_H(X)|>N)\le (e/4)^N.
+\]
+Indeed the probability of at least $N$ successes is at most the sum
+of products of the success probabilities over $N$-subsets, at most
+$(\sum p_i)^N/N!$. A union bound over all histories gives probability
+at most $e^{a/32}(e/4)^N=o(1)$ of any oversized domain schedule, since
+$N/a\to\infty$.
+
+Condition on the entire new flag stream. All old labels remain iid
+on any particular $J_H(X)$, including the case when the history is a
+fictitious one. On the event all such sets have size at most $N$, the
+induced old graph on each has an independence number stochastically
+at most that on $N$ iid labels: extend its inherited ordered sequence
+by independent labels to length $N$. By \eqref{eq:invariant} the latter
+has probability at least $1/2$ of independence number at most $a$,
+for large $a$. Applying Lemma~\ref{lem:concentration} with threshold
+$2a$ and a conditional union bound yields
+\[
+ \PP\big(\exists H:\ind(G[J_H(X)])\ge2a\mid X\big)
+ \le 2|\mathcal H|e^{-a/8}\le2e^{-3a/32}.
+\]
+If $|J_H|<2a$, the individual event is impossible; thus the inequality
+also covers all small schedules. Together, with probability $1-o(1)$,
+all these induced old graphs have independence number less than $2a$.
+
+Now suppose the union has an independent set $S$ of size $b=3a$.
+It is consistent in the flag layer. Its own exceptional history is one
+of the schedules just controlled, and \eqref{eq:capture} implies
+$|S\cap J_H(X)|\ge3a-H_*>2a$ for sufficiently large $a$. This set is
+independent in the old layer, a contradiction. Hence $\ind(G')<b$
+with high probability. The formula for $N'$ and $q\asymp a/\log^2 a$
+gives the claimed exponent of $b$.
+
+Finally take $L=\lceil Db\rceil=\lceil3Da\rceil$ for fixed $D>1$.
+The old-layer bound applies with constant $3D$. Corollary~\ref{cor:tuple}
+gives for the new layer
+\[
+ \log\PP(I_L)\le -(d-1)L\log q+O_d(L+q\log^2q)
+              =-(d-1-o(1))L\log L,
+\]
+because $q\log^2q=O(a)$, $L=\Theta(a)$ and $\log q\sim\log L$.
+The old and new independence events are independent on a fixed set
+of positions, so their probabilities multiply. This gives the
+asserted $L^{-(u+d-2-o(1))L}$ and uniform product labels. The new
+layer always excludes $K_{d+1}$ by the earlier linear-algebra argument.
+\end{proof}
+
+\paragraph{Why fixed-domain capture is not required.} The schedule may
+use an entirely different cheap set at each exceptional transition.
+Bounding the number of distinct states alone would not suffice, because
+one independent tuple may distribute its mass across many states.
+Here the union of the positionwise tests has small expected occupancy
+as a subset of ambient positions even if its union in label space is
+large. Counting all schedules before sampling the flags is essential:
+a binomial tail for a schedule selected from the actual labels would
+otherwise be invalid. The transfer uses only this deterministic-family
+property, not any independence between a selected history and the flags.
+
+\section{Iteration and quantitative comparison}\label{sec:baseline}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose $d_0=s_0-1$ and $0<\eta<\min(1/10,\varepsilon/d_0)$.
+Begin with Input I at prime parameter $q_0$, with threshold $a_0$ and
+order $N_0$. Corollary~\ref{cor:tuple} at length $L=\lceil Da_0\rceil$
+for fixed $D>1$ gives
+\[
+ \log\PP(I_L)\le -(d_0-1)L\log q_0+O(L+q_0\log^2q_0)
+                =-(d_0-1-o(1))L\log L.
+\]
+The error is $o(L\log L)$ because $a_0\asymp q_0(\log q_0)^{1+\eta}$.
+The starting invariant thus has $u=d_0$, and
+\[
+ N_0\asymp \frac{a_0^{d_0}}{(\log a_0)^{d_0-1+d_0\eta}}.
+\]
+For $i=1,\ldots,m$, apply Theorem~\ref{thm:transfer} with $d=s_i-1$.
+At each application the threshold is multiplied by $3$, and the order
+is multiplied, up to positive constants, by
+$a_0^{s_i-2}/(\log a_0)^{2(s_i-2)}$. Since the number of applications
+is fixed, all thresholds are comparable to $a_0$. The exponent $u$
+increases by $s_i-2$ and the invariant remains true. We get an iid
+union of $m+1$ flag layers with order
+\[
+ N_m\asymp \frac{a_0^{d_0+B}}{(\log a_0)^{d_0-1+d_0\eta+2B}}.
+\]
+For each of the $h$ triangle colors apply Input II. This multiplies the
+order by a quantity comparable to $a_0/\log a_0$, and the threshold
+by a fixed factor (with ceilings). The final order $N_*$ and threshold
+$a_*$ therefore satisfy
+\[
+ a_*\asymp a_0,\qquad
+ N_*\asymp\frac{a_*^{A+1}}{(\log a_*)^{A+B+d_0\eta}}.
+\]
+With high probability the union has no independent set of size $a_*$,
+and every layer is free of its forbidden clique. Color each pair by
+the first layer in which it is an edge, using the last color if no
+layer contains it. Each layer color is a subgraph of its own forbidden-
+clique-free graph. A clique in the last color is independent in the
+union. Hence $R(s_0,\ldots,s_m,3,\ldots,3,a_*)>N_*$.
+
+To cover all large integer $t$ (rather than a prime-indexed subsequence),
+let $C_*>1$ be a fixed upper bound for $a_*/a_0$ for large $q_0$.
+By Bertrand's postulate choose a prime $q_0$ between $x/3$ and $x$,
+where $x=t/(2C_*(\log t)^{1+\eta})$. Then $a_*\le t$ for large $t$
+and $a_*\asymp t$. The intermediate primes are chosen separately by
+Bertrand as in the transfer theorem. Monotonicity in the last parameter,
+the expression for $N_*$, and $d_0\eta<\varepsilon$ imply the lower
+bound for all sufficiently large $t$ with a positive fixed constant.
+The He--Wigderson upper bound \cite{HW} yields the other inequality.
+Taking logarithms and then letting $\varepsilon\downarrow0$ gives the
+stated limsup and liminf bounds.
+\end{proof}
+
+\begin{proposition}[Direct flag-overlay benchmark]\label{prop:baseline}
+For any fixed $k\ge1$ and $r_1,\ldots,r_k\ge3$, put
+$S=\sum_{i=1}^k(r_i-2)$. The crude flag count alone gives
+\[
+ R(r_1,\ldots,r_k,t)\gg \frac{t^{S+1}}{(\log t)^{2S}}.
+\]
+\end{proposition}
+\begin{proof}
+Take independent flag layers in dimensions $r_i-1$ with a common prime
+$q\asymp t/(\log t)^2$. For $L=t$, Corollary~\ref{cor:tuple} implies the
+probability a fixed $t$-set survives all layers is at most
+$q^{-St}\exp(Ct)$ for some constant $C$ (since $q\log^2q=O(t)$).
+On $n=\lfloor c t q^S\rfloor$ positions, the expected number of
+surviving independent sets is at most
+$\binom nt q^{-St}e^{Ct}\le(c e^{C+1})^t<1$ if $c$ is small enough.
+Color by the first layer as above. The result follows from Bertrand's
+postulate. This is the ordered flag version of the standard random
+homomorphism/overlay method, not a claim of priority for this bound.
+\end{proof}
+In the regime of Theorem~\ref{thm:main} this benchmark has $S=A$.
+The saving in the logarithmic exponent is
+$2A-(A+B)=s_0-2+h$ (up to the arbitrarily small fixed slack).
+Choosing the largest $s_0$ maximizes the guarantee. The target
+logarithmic exponent $A$ remains beyond the present method if $B>0$.
+
+\section{Scope, audit, and further directions}
+The proof uses two catalog strands: the sharp flag seed in
+family 170 under the web catalog, and the
+mixed triangle-color transfer in the local package
+\texttt{mixed\_ramsey\_research}. The local package explicitly leaves
+open the construction of a transfer for larger-clique layers.
+The marking scan itself is imported as an idea (and proved here);
+its new interpretation as a deterministic family of ambient domain
+schedules and its composition with a high-probability seed are the
+proposed new contributions. Neither the seed's own logarithmic bound,
+the triangle transfer, nor the upper bound is claimed as new.
+
+A targeted literature check considered Brada\v{c}'s 2026 off-diagonal
+paper \cite{bradac}, the He--Wigderson conditional bound \cite{HW},
+family 170 and the catalog's local mixed paper. We did not find the
+particular ordered-schedule transfer or its improved logarithmic
+exponent in those sources. This is not an exhaustive priority search;
+no claim of peer review, Lean verification, or definitive historical
+novelty is made. The source catalog itself describes the local packages
+as research awaiting checking or formalization. Under the user's
+assumption we treat their identified inputs as true.
+
+The difference between $q\asymp a/(\log a)^2$ in a new layer and
+$q_0\asymp a_0/(\log a_0)^{1+\eta}$ in the seed is genuine. At the larger
+scale, the crude schedule count has logarithm of order
+$a(\log a)^{1-\eta}$, which is too large for the $\exp(-c a)$ tail
+used here. Simply invoking single-layer entropy compression on the
+larger ambient stream is also invalid: its rectangle occupancy bound
+was proved for a much smaller stream. Closing the gap would require,
+for example, a compressed schedule family with $\log|\mathcal H|=O(a)$
+at the larger prime scale, or a fundamentally stronger probability
+bound on the relevant adaptive restrictions. We do not assume either.
+
+The accompanying \texttt{verify.py} checks incidence, scan, schedule
+capture, deterministic clique exclusion on small cases, and the exponent
+arithmetic. Finite tests do not certify the asymptotic proof or the
+imported compression results. No repository writes were made.
+
+\begin{thebibliography}{9}
+\bibitem{flagfive} OpenAI Math, \emph{The sharp logarithmic exponent of
+$r(5,t)$}, September 24, 2026. Family 170.1, pinned source in
+\texttt{SOURCES.md}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/170-sharp-logarithmic-exponents-for-off/170.1-the-sharp-logarithmic-exponent-of-r-5-t.md}{Catalog entry}.
+\bibitem{flagbig} OpenAI Math, \emph{Sharp logarithmic exponents for fixed
+ off-diagonal Ramsey numbers}, September 24, 2026. Family 170.2.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/170-sharp-logarithmic-exponents-for-off/170.2-sharp-logarithmic-exponents-for-fixed.md}{Catalog entry}.
+\bibitem{mixed} ProveIt research note, \emph{Sharp logarithmic exponents
+for mixed multicolour Ramsey numbers}, December 2, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/mixed_ramsey_research/paper.tex}{Source}; see
+\texttt{lem:flag-whp}, \texttt{lem:flag-count}, \texttt{thm:transfer}.
+\bibitem{bradac} D. Brada\v{c}, \emph{Off-diagonal Ramsey numbers},
+\href{https://arxiv.org/abs/2605.28793v3}{arXiv:2605.28793v3}, June 2026.
+\bibitem{HW} X. He and Y. Wigderson, Multicolor Ramsey numbers via
+pseudorandom graphs, Electron. J. Combin. 27 (2020), P1.32.
+\href{https://doi.org/10.37236/9071}{doi:10.37236/9071}.
+\bibitem{tal} M. Talagrand, Concentration of measure and isoperimetric
+inequalities in product spaces, Publ. Math. IH\'ES 81 (1995), 73--205.
+\bibitem{ACM} B. Andrades, M. Campos and R. Morris, \emph{On the
+multicolour Ramsey numbers $R(3,3,k)$}, 2026,
+\href{https://arxiv.org/abs/2609.28455}{arXiv:2609.28455}. Indirect input
+through \cite{mixed} when $h>0$.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,geometry,xcolor,hyperref}
+\geometry{letterpaper,margin=0.9in}
+\definecolor{navy}{RGB}{21,53,83}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Ramsey graphs with prescribed clique-link budgets}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\inj}{\operatorname{inj}}
+\newcommand{\lk}{\operatorname{lk}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\N}{\mathbb N}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\LL}{\ell}
+\DeclareMathOperator{\polylog}{polylog}
+\title{\textbf{\color{navy}Ramsey graphs with prescribed clique-link budgets}\\[4pt]\large A simultaneous phase diagram and chordal counting rigidity}
+\author{Research note derived from the ProveIt theorem catalog}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the sharp off-diagonal Ramsey estimates in OpenAI family 170 of the ProveIt web catalog. We establish a simultaneous asymptotic law for $K_s$-free graphs with independence number less than $t$, under polynomially growing caps on common neighborhoods of cliques and on total clique counts. For fixed $s\ge5$, the maximum order is, up to a factor $(\log t)^{o(1)}$, the minimum of the ordinary Ramsey scale, every local budget divided by its natural sparse-density power, and every global budget converted into an order bound. The result includes sharp transitions in logarithmic, not just polynomial, exponents. Separately, every graph near the optimal off-diagonal Ramsey scale has the same logarithmic-scale injective counts of every fixed chordal graph with clique number at most $s-1$. The latter is a structural necessity, not an assertion about a special random construction. The main proofs use only the catalog estimates, classical upper Ramsey bounds, Shearer's 1995 independence estimate, and elementary counting and sampling. Historical novelty is provisional; no independent or Lean certification is claimed.
+\end{abstract}
+
+\section{Statements and significance}
+All graphs are finite and simple; all logarithms are natural. Fix $s\ge5$ throughout and let $t$ run through sufficiently large positive integers. Write
+\[
+ L=\log t,\qquad \ell=\log L,\qquad p=L/t,\qquad A_s=t^{s-1}/L^{s-2}.
+\]
+For a clique $Q$ of $G$, let $\lk_G(Q)=\bigcap_{v\in Q}N_G(v)$ be its common neighborhood, with $\lk_G(\varnothing)=V(G)$. For a graph $H$ let $\inj(H,G)$ count injective maps sending edges to edges (nonedges need not be preserved). Write $c_k(G)=\inj(K_k,G)$ for the number of ordered $k$-cliques, and set $c_0(G)=1$. Let $\R_s(t;D,T)$ be the maximum order of a graph satisfying
+\begin{align*}
+ &K_s\not\subseteq G,\quad \alpha(G)<t,\\
+ &|\lk_G(Q)|\le D_j\quad\text{for every $j$-clique $Q$, }j\in J\subseteq[1,s-2],\\
+ &c_k(G)\le T_k\quad\text{for }k\in I\subseteq[2,s-1].
+\end{align*}
+Here integer intervals are understood, the index sets are fixed, and missing caps impose no condition. We count ordered cliques for convenience; unordered caps differ by fixed factors $k!$.
+
+\begin{theorem}[Simultaneous local and global phase diagram]\label{thm:main}
+Fix $\delta>0$ and $B>0$. Suppose each local budget is an integer satisfying $t^\delta\le D_j\le t^B$, and each global budget is positive and satisfies
+\[
+ X_k:=\bigl(T_k p^{-\binom{k}{2}}\bigr)^{1/k}\ge t^{k-1+\delta}.
+\]
+Let
+\begin{equation}\label{eq:scale}
+ M=\min\left\{A_s,\ \min_{j\in J}D_jp^{-j},\ \min_{k\in I}X_k\right\}.
+\end{equation}
+Empty minima are omitted. Define the exact Ramsey deficit
+\[
+ \rho_s(t)=\max\left\{1,\frac{A_s}{r(s,t)-1}\right\}.
+\]
+There are positive constants $a,C$, depending at most on $s,\delta,B$, such that uniformly over all admissible budgets and sufficiently large $t$,
+\begin{equation}\label{eq:quant}
+ \frac{a M}{\rho_s(t)}\le \R_s(t;D,T)\le C M\ell^{s-2}.
+\end{equation}
+In particular, assuming the catalogued family 170,
+\begin{equation}\label{eq:asym}
+ \boxed{\R_s(t;D,T)=M(\log t)^{o(1)}.}
+\end{equation}
+The $o(1)$ is uniform in the budgets for fixed $s,\delta,B$.
+\end{theorem}
+
+Thus local and global constraints can be imposed simultaneously, at any scales in the specified range, without a further logarithmic-exponent loss beyond the most restrictive individual constraint. If desired, take all $T_k$ absent. In that case $\R_s+1$ is an ordinary two-color Ramsey number with a finite family of red forbidden graphs (depending on $t$): red $K_s$ and red books $K_j\vee\overline{K}_{D_j+1}$, or a blue $K_t$. A book is a non-induced subgraph here: its leaves may have additional edges in the host. This is not the usual book-versus-book Ramsey number.
+
+\begin{corollary}[Explicit exponents]\label{cor:exponents}
+If $D_j=t^{b_j}L^{d_j+o(1)}$ and $T_k=t^{u_k}L^{v_k+o(1)}$ satisfy the hypotheses, form the following pairs of exponents:
+\[
+ (s-1,-(s-2)),\quad (b_j+j,d_j-j),\quad
+ \left(\frac{u_k+\binom{k}{2}}{k},\frac{v_k-\binom{k}{2}}{k}\right).
+\]
+Let $(a,b)$ be their lexicographic minimum. Then $\R_s=t^a L^{b+o(1)}$.
+\end{corollary}
+\begin{proof}
+Substitute the budgets in \eqref{eq:scale}; a fixed nonzero difference in powers of $t$ dominates every fixed power of $L$. Among equal polynomial exponents the smallest logarithmic exponent dominates. Apply \eqref{eq:asym}.
+\end{proof}
+
+\begin{corollary}[Degree-constrained Ramsey and edge budget]
+For $t^\delta\le D\le t^B$, the largest $K_s$-free graph with $\alpha<t$ and maximum degree at most $D$ has order
+\[
+ \min\{t^{s-1}/L^{s-2},\ Dt/L\}\,L^{o(1)}.
+\]
+If instead the only extra cap is $e(G)\le E$ with $(2E/p)^{1/2}\ge t^{1+\delta}$, the largest order is
+\[
+ \min\{t^{s-1}/L^{s-2},\ (2Et/L)^{1/2}\}\,L^{o(1)}.
+\]
+\end{corollary}
+\begin{proof} Use respectively $J=\{1\}$ or $I=\{2\}$ and $T_2=2E$ (round down if needed).\end{proof}
+
+Our second result concerns all near-extremizers of the unrestricted problem, not just the lower-bound graphs constructed in the catalog. A graph is chordal if it has no induced cycle of length at least four. This includes forests, cliques, and graphs built by successively adjoining vertices whose earlier neighbors form a clique.
+
+\begin{theorem}[Chordal counting rigidity]\label{thm:chordal}
+Let $G_t$ be any sequence of $K_s$-free graphs with $\alpha(G_t)<t$ and order $n=n(t)=A_s L^{o(1)}$. For every fixed chordal graph $H$ with $\omega(H)\le s-1$, writing $h=|V(H)|$ and $e=|E(H)|$, we have
+\begin{equation}\label{eq:chordal}
+ \boxed{\inj(H,G_t)=n^h p^e L^{o(1)}
+ =t^{(s-1)h-e}L^{e-(s-2)h+o(1)}.}
+\end{equation}
+The same conclusion, with $n$ replaced by $|U_t|$, holds inside every induced set $U_t\subseteq V(G_t)$ of size $|U_t|=A_s L^{o(1)}$. No assumption of quasirandomness, regularity, or a particular flag construction is needed. The catalog implies existence of such sequences; the rigidity implication itself uses only the classical upper bounds and Shearer's estimate.
+\end{theorem}
+
+For example every near-extremal $K_s$-free Ramsey graph has exactly the following logarithmic-scale number of unordered maximum-size cliques:
+\[
+ \#K_{s-1}=\frac1{(s-1)!}\,t^{s(s-1)/2} L^{-(s-1)(s-2)/2+o(1)}.
+\]
+All fixed trees $H$ have $e=h-1$, and all fixed $(s-2)$-trees (start with $K_{s-1}$ and attach each new vertex to an existing $(s-2)$-clique) have $e=(s-2)h-\binom{s-1}{2}$. Thus the logarithmic exponent for the latter is $-\binom{s-1}{2}$, independent of the number of vertices. This describes not merely how many edges or triangles must occur but every fixed chordal pattern of compatible clique number. It does not assert constant-factor asymptotics or counts for nonchordal graphs.
+
+\section{Imported facts and elementary tools}
+We distinguish the assumed new results from classical inputs. The key assumption is exactly the printed main estimates from OpenAI family 170, as indexed in the \texttt{web/openai/combinatorics} directory of ProveIt~\cite{catalog,ramsey5,ramseys}:
+\begin{equation}\label{eq:input}
+ \text{for fixed }s\ge5,\qquad r(s,t)=A_s L^{o(1)}.
+\end{equation}
+Here $r(s,t)$ is the least integer forcing a $K_s$ or an independent $t$-set. The two papers give, for each fixed $\eps>0$, a lower bound $A_s L^{-\eps}$ for all sufficiently large $t$, and an upper bound $C_s A_s$. Consequently $\rho_s=L^{o(1)}$. Subtracting one from $r(s,t)$ does not change the logarithmic exponent. We assume the catalog results as requested; we do not reprove their entropy/finite-geometry lower bounds or claim Lean verification of them.
+
+The upper Ramsey bound of Ajtai--Koml\'os--Szemer\'edi~\cite{aks}, valid for every fixed integer $a\ge3$, and $r(2,t)=t$, give a constant $C_0=C_0(s)\ge1$ such that
+\begin{equation}\label{eq:upperlink}
+ |\lk_G(Q)|\le C_0 A_s p^j\quad (0\le j\le s-2)
+\end{equation}
+for every clique $Q$ of order $j$ in any graph with $K_s\not\subseteq G$ and $\alpha(G)<t$. Indeed, the graph induced on the link is $K_{s-j}$-free and has independence number less than $t$, so its order is at most $r(s-j,t)-1$. For $j=s-2$ use $r(2,t)=t$; for the empty clique use $r(s,t)$. The powers agree since $A_s p^j=t^{s-j-1}/L^{s-j-2}$. It follows by successive extensions that
+\begin{equation}\label{eq:cliqueupper}
+ c_k(G)\le C_0^k A_s^k p^{\binom{k}{2}}\qquad(1\le k\le s-1).
+\end{equation}
+These inequalities need no lower bound from family 170.
+
+\begin{lemma}[Polynomial degree inversion]\label{lem:degree}
+For any fixed $0<a<b$ there is a constant $C_1=C_1(s,a,b)$ such that, for all sufficiently large $t$, if a $K_s$-free graph $F$ has $\alpha(F)<t$ and maximum degree at most $D\in[t^a,t^b]$, then
+\[
+ |V(F)|\le C_1 Dp^{-1}\ell.
+\]
+\end{lemma}
+\begin{proof}
+Shearer's 1995 bound~\cite[Corollary 1]{shearer} states that for large maximum degree bound $D$, $\alpha(F)\ge c_s |V(F)|\log D/(D\log\log D)$. This is the bounded-maximum-degree version, not a regularity hypothesis. Equivalently one may use his average-degree Corollary 2, monotonicity of $\log x/(x\log\log x)$ for large $x$, and the elementary greedy bound for bounded average degree. In the indicated range $\log D\ge aL$ and $\log\log D\le\ell+\log b$; the latter is at most a fixed multiple of $\ell$. Rearrange using $\alpha(F)<t$. The empty graph causes no exception.
+\end{proof}
+
+\begin{lemma}[Counting cliques from polynomially large order]\label{lem:countlower}
+Fix $k\in[2,s-1]$ and $\delta>0$. There is $c>0$ depending on $s,k,\delta$ such that if $G$ is $K_s$-free with $\alpha(G)<t$ and $m=|V(G)|\ge t^{k-1+\delta}$, then
+\[
+ c_k(G)\ge c m^k(p/\ell)^{\binom{k}{2}}.
+\]
+\end{lemma}
+\begin{proof}
+Set $\gamma=a_0 p/\ell$ for a small constant $a_0>0$ to be chosen. In any induced subgraph $F$ of size $w\ge t^{1+\delta/2}$, at least half its vertices have degree in $F$ at least $\gamma w$. Otherwise the set of low-degree vertices, with size greater than $w/2$, induces a graph of maximum degree at most $\gamma w$. By \eqref{eq:upperlink}, $w\le C_0 A_s$; hence $\gamma w$ lies in $[t^{\delta/3},t^s]$ for large $t$. Applying Lemma~\ref{lem:degree} to the low-degree set gives size at most $C_1\gamma w p^{-1}\ell=C_1 a_0 w$, a contradiction when $C_1a_0<1/2$. Here $C_1$ is fixed before choosing $a_0$, since the indicated polynomial bounds eventually hold for any fixed positive $a_0$.
+
+Build an ordered clique one vertex at a time. At a prefix of length $i\le k-2$, restrict to its common neighborhood of size at least $m\gamma^i$. This is at least $t^{1+\delta/2}$ for large $t$, because $m\ge t^{k-1+\delta}$ and $i\le k-2$. Choose a high-degree next vertex (at least $m\gamma^i/2$ choices); its new link has size at least $m\gamma^{i+1}$. At the final step there are at least $m\gamma^{k-1}$ choices, with no high-degree requirement. Already used vertices are absent from every link. Multiplying the branching bounds gives $2^{-(k-1)}m^k\gamma^{\binom{k}{2}}$, as required.
+\end{proof}
+
+\section{Proof of the simultaneous phase diagram}
+\subsection{Upper bound}
+The empty-clique link estimate gives $|V(G)|\le C_0 A_s$. For a fixed active local cap $D_j$, suppose every $j$-clique has link size at most $D_j$. For each $(j-1)$-clique $Q$, the induced graph on its link has maximum degree at most $D_j$, because the neighbors of any $v$ in that link are exactly $\lk_G(Q\cup\{v\})$. Lemma~\ref{lem:degree} therefore bounds every $(j-1)$-link by $C_1 D_jp^{-1}\ell$. Iterate backwards from $j$ to zero. All intermediate degree bounds are at least $t^{\delta}$ and at most $t^{B+s}$ for sufficiently large $t$, with a fixed constant in each step (choose the lemma uniformly for exponents $\min(\delta/2,1/2)$ and $B+s+1$). Therefore
+\begin{equation}\label{eq:localupper}
+ |V(G)|\le (C_1 p^{-1}\ell)^j D_j.
+\end{equation}
+If a $k$-clique cap $T_k$ is active and $m>X_k$, the hypothesis on $X_k$ permits Lemma~\ref{lem:countlower}, giving
+\[
+ T_k\ge c_k(G)\ge c m^k(p/\ell)^{\binom{k}{2}},
+ \qquad m\le c^{-1/k}X_k\ell^{(k-1)/2}.
+\]
+When $m\le X_k$ the same upper bound holds after increasing the constant. Since $j\le s-2$ and $(k-1)/2\le(s-2)/2$, taking the minimum proves the upper side of \eqref{eq:quant}. Constants and thresholds are uniform since the index sets range over subsets of a fixed finite set.
+
+\subsection{Lower bound: one sampling step enforces every cap}
+Choose any extremal witness $G_0$ on $n_0=r(s,t)-1$ vertices, with $K_s\not\subseteq G_0$ and $\alpha(G_0)<t$. In particular $n_0\ge A_s/\rho_s$. Form a random induced subgraph $G_0[W]$ by retaining each vertex independently with probability
+\[
+ q=\eta M/A_s,
+\]
+where $\eta\in(0,1)$ is a sufficiently small constant depending only on $s$ and $C_0$. We prove positive probability that all constraints hold and $|W|\ge qn_0/2$. The two forbidden structures $K_s$ and an independent $t$-set are automatically absent in every induced sample.
+
+\paragraph{Local budgets.} Fix any $j$-clique $Q$ of $G_0$ (whether or not retained). The variable $Y_Q=|W\cap\lk_{G_0}(Q)|$ is binomial of mean at most
+\[
+ q C_0 A_s p^j=\eta C_0 M p^j\le\eta C_0 D_j\le D_j/4.
+\]
+For any binomial $Y$ of mean $\mu\le D/4$ with $D$ a positive integer, a union bound over $D$-element subsets of trials gives $\Pr(Y\ge D)\le(e\mu/D)^D\le(e/4)^D$ (if fewer than $D$ trials the probability is zero). A union bound over all cliques of all active sizes uses at most $s(C_0 A_s)^{s-2}$ events for large $t$. Since $D_j\ge t^\delta$, the probability of any violation is $o(1)$, uniformly. For retained $Q$, its link in the sample is exactly $W\cap\lk_{G_0}(Q)$.
+
+\paragraph{Global budgets.} By linearity of expectation and \eqref{eq:cliqueupper},
+\begin{align*}
+ \mathbb E[c_k(G_0[W])]&=q^k c_k(G_0)\\
+ &\le(\eta C_0)^k M^k p^{\binom{k}{2}}\le(\eta C_0)^k T_k.
+\end{align*}
+Choose $\eta C_0\le 1/(8s)$; Markov's inequality and a union bound give probability of any global-budget violation at most $1/8$ (indeed much less). No independence between these events is needed.
+
+\paragraph{Order.} By \eqref{eq:input}, $\rho_s=L^{o(1)}$. Each term in the minimum $M$ is polynomially large: $A_s=t^{s-1}/L^{s-2}$, each local term is at least $t^{j+\delta}/L^j$, and each global term is at least $t^{k-1+\delta}$. Thus $qn_0\ge\eta M/\rho_s\to\infty$ uniformly. The binomial variance of $|W|$ is at most its mean, so Chebyshev's inequality bounds the probability that $|W|< qn_0/2$ by $4/(qn_0)=o(1)$. The sum of all failure probabilities is less than one for large $t$. Therefore a sample exists with all constraints and order at least $\eta M/(2\rho_s)$. This proves \eqref{eq:quant} and Theorem~\ref{thm:main}. The proof does not assume that a random Ramsey witness is typical, or that the catalog's random construction succeeds with any specified probability: \emph{every} extremal witness is a valid starting graph.
+
+\section{Structural rigidity of all near-optimal witnesses}
+In this section let $G=G_t$ satisfy the hypotheses of Theorem~\ref{thm:chordal}; write $n=A_s L^{o(1)}$. From \eqref{eq:upperlink}, uniformly for all $j$-cliques with $0\le j\le s-2$,
+\begin{equation}\label{eq:normalized}
+ |\lk_G(Q)|\le n p^j L^{o(1)}.
+\end{equation}
+For $j=0$ this is exact. In particular $c_j(G)\le n^j p^{\binom{j}{2}}L^{o(1)}$ for all $0\le j\le s-1$. The notation $L^{o(1)}$ in an upper bound means that for every fixed positive $\eps$ the multiplier is at most $L^{\eps}$ eventually; constants are harmless. Different occurrences may denote different factors.
+
+\begin{lemma}[Few low-link cliques]\label{lem:bad}
+Fix $\eps>0$ and $1\le j\le s-2$. Let $B_j$ be the set of ordered $j$-cliques $Q$ in $G$ with $|\lk_G(Q)|<n p^j L^{-\eps}$. Then
+\[
+ |B_j|\le n^j p^{\binom{j}{2}} L^{-\eps+o(1)}.
+\]
+\end{lemma}
+\begin{proof}
+Fix an ordered $(j-1)$-clique $Q'$ and let $F$ be the graph induced by all $v\in\lk_G(Q')$ such that $(Q',v)$ belongs to $B_j$. Each such $v$ has degree in $F$ at most its degree in the full link of $Q'$, which is $|\lk_G(Q'\cup\{v\})|<D:=n p^j L^{-\eps}$. Since $j\le s-2$, $D=t^{s-j-1}L^{-(s-j-2)-\eps+o(1)}$ lies in $[t^{1/2},t^s]$ for sufficiently large $t$. Lemma~\ref{lem:degree} implies $|V(F)|\le C Dp^{-1}\ell$. Sum over the at most $n^{j-1}p^{\binom{j-1}{2}}L^{o(1)}$ ordered prefixes, using $c_0=1$ for $j=1$. Absorb $\ell=L^{o(1)}$ and note $\binom{j-1}{2}+j-1=\binom j2$.
+\end{proof}
+
+In fact Lemma~\ref{lem:countlower} applies at $m=n$ for $k\le s-1$, giving $c_k(G)=n^k p^{\binom k2}L^{o(1)}$. Thus the proportion of ordered $j$-cliques with unusually small link as above is at most $L^{-\eps+o(1)}$. For vertices this says almost all degrees have the expected logarithmic scale. For $j=s-2$ it says almost every such clique lies in $tL^{o(1)}$ maximal cliques, with the exact upper bound $t-1$ for its link.
+
+\begin{lemma}[Clique-rooted chordal ordering]\label{lem:chordal}
+If $H$ is chordal and $Q$ is any specified clique (possibly empty), then its vertices admit an order starting with the vertices of $Q$ in any prescribed order, in which the earlier neighbors of each vertex form a clique.
+\end{lemma}
+\begin{proof}
+We give the elementary elimination proof. A vertex is simplicial if its neighbors form a clique. Every noncomplete chordal graph has two nonadjacent simplicial vertices. Induct on its order: choose nonadjacent vertices $a,b$ and an inclusion-minimal vertex separator $S$ between them (possibly empty). Let $C_a,C_b$ be the components containing $a,b$ after deleting $S$. Every member of $S$ has a neighbor in both components by minimality. If two members $x,y$ of $S$ are nonadjacent, take a shortest $x$--$y$ path with internal vertices in each of $C_a,C_b$. Each path is induced, there are no edges between the two components, and $xy$ is absent. Their union is an induced cycle of length at least four, a contradiction. Hence $S$ is a clique. Each induced graph on $S\cup C_a$ and $S\cup C_b$ is smaller and chordal. If complete, any vertex of the component is simplicial. Otherwise induction supplies two nonadjacent simplicial vertices, at least one outside the clique $S$. Such a vertex has no additional neighbors in the original graph, so it remains simplicial there. The two chosen vertices from different components are nonadjacent. The complete case is immediate; this proves the induction.
+
+Repeatedly remove a simplicial vertex outside $Q$ until only $Q$ remains; one exists by the proved property, or by completeness, and induced subgraphs remain chordal. Reverse the deletion order after listing $Q$ in its prescribed order. Earlier neighbors of every subsequently added vertex were its neighbors at deletion, hence form a clique.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:chordal}]
+For the upper bound, order the vertices of $H$ by Lemma~\ref{lem:chordal} with empty root. Let $j_i$ count the earlier neighbors of vertex $i$ in this order. Their images form a clique in every partial embedding; $0\le j_i\le s-2$ and $\sum_i j_i=e$. By \eqref{eq:normalized} there are at most $n p^{j_i}L^{o(1)}$ choices at step $i$ (ignoring already used vertices for an upper bound). Multiplication proves the upper estimate in \eqref{eq:chordal}.
+
+For the lower bound, induct on $h$. The empty graph has one embedding. Choose a simplicial vertex $v$ of a nonempty $H$; let $H'=H-v$, and let $Q=N_H(v)$ be its clique of size $j\le s-2$. If $j=0$, every embedding of $H'$ extends in $n-h+1$ ways, proving the claim by induction. For $j\ge1$ fix arbitrary $\eps>0$. Call an embedding of $H'$ bad if its ordered image of $Q$ belongs to $B_j$ in Lemma~\ref{lem:bad}. Root an ordering of $H'$ at $Q$ using Lemma~\ref{lem:chordal}. Once the image of $Q$ is fixed, use the same upper bound on the remaining steps to bound completions by
+\[
+ n^{h-1-j}p^{e(H')-\binom j2}L^{o(1)}.
+\]
+Multiplying this by the bound on $|B_j|$ gives at most
+\[
+ n^{h-1}p^{e(H')}L^{-\eps+o(1)}
+\]
+bad embeddings. By induction, the total number of embeddings of $H'$ is $n^{h-1}p^{e(H')}L^{o(1)}$ in the two-sided sense. Hence the bad fraction tends to zero for this fixed $\eps$. Each good embedding has at least $n p^j L^{-\eps}-(h-1)$ available images for $v$. Because $n p^j L^{-\eps}\ge t^{1/2}$ eventually, the subtraction is at most half the first term. We obtain
+\[
+ \inj(H,G)\ge n^h p^{e(H')+j} L^{-\eps+o(1)}.
+\]
+Since $e=e(H')+j$ and $\eps$ is arbitrary, the lower exponent loss is $o(1)$. This completes the induction. For an induced subset of the stated size, the identical argument applies: it inherits both forbidden-structure hypotheses and the required order condition.
+\end{proof}
+
+\section{Examples, comparison, and limits}
+\subsection{A genuinely simultaneous transition}
+For $s=6$, suppose $D_1=\lfloor t^3/L^2\rfloor$, $D_2=\lfloor t^2/L\rfloor$, $D_3=t$, and $D_4=\lfloor t^{1/2}\rfloor$. The following competing scales follow directly from Theorem~\ref{thm:main}. Rounding has no effect on the displayed exponents.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Constraint & Candidate order & Powers of $(t,L)$\\
+\midrule
+$K_6$ and independent $t$-set & $t^5/L^4$ & $(5,-4)$\\
+Vertex degree & $t^4/L^3$ & $(4,-3)$\\
+Edge common neighborhood & $t^4/L^3$ & $(4,-3)$\\
+Triangle common neighborhood & $t^4/L^3$ & $(4,-3)$\\
+$4$-clique common neighborhood & $t^{9/2}/L^4$ & $(9/2,-4)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first three link caps tie at the asymptotic scale. With all of them imposed, the maximum order is $t^4/L^{3+o(1)}$. Adding an ordered triangle budget $T_3=\lfloor t^9/L^9\rfloor$ produces $X_3=t^4/L^4(1+o(1))$, changing the answer to $t^4/L^{4+o(1)}$. Thus a global constraint can distinguish two regimes with identical polynomial exponent. In this example the hypotheses hold, e.g. with $\delta=1/4$ and $B=4$.
+
+\subsection{What is actually gained from the catalog?}
+The \texttt{docs/theorems/README.md} index lists a substantial Euclidean Ramsey program, mixed-color clique Ramsey results, sparse canonical Ramsey theory, and Ramsey multiplicity notes. We also inspected \texttt{docs/theorems/web/README.md}, the web OpenAI combinatorics category, both statements in family 170, and the mixed-Ramsey and triforce package summaries. The closest existing local mixed-Ramsey note varies the number of triangle colors; its theorem does not state arbitrary simultaneous common-neighborhood or total-clique budgets. The triforce and multiplicity notes concern different density parameters. The classical book-Ramsey literature, for example~\cite{books}, studies different forbidden pairs and regimes. No matching statement was identified in these targeted searches. This is not an exhaustive literature or repository audit.
+
+The lower side of \eqref{eq:quant} quantifies exactly the dependence on $r(s,t)$ through $\rho_s$. Replacing the catalog lower bound by an older estimate with an extra fixed logarithmic loss propagates that loss directly into the construction. The catalog is what permits a full logarithmic-exponent phase law rather than just a polynomial-exponent law. The rigidity statement is a necessary structural consequence of classical estimates whenever near-optimal graphs exist; family 170 supplies existence for $s\ge5$. Neither result reuses the catalog's proof of the Ramsey bound, and no additional post-2026 conjecture is assumed.
+
+There is a stronger recent logarithmic independence theorem reported in an external OpenAI manuscript (Erd\H{o}s problem 802); it is not needed here. If one uses the stronger estimate $\alpha(F)\ge c_s |F|\log D/D$ in the degree inversion lemma, every $\ell$ loss in the proof disappears: \eqref{eq:quant} improves to $a M/\rho_s\le\R_s\le C M$. We state this only as an immediate optional implication, not as an independently established catalog premise. The main theorem already determines the exact logarithmic exponent with the older Shearer theorem.
+
+\subsection{Limits and further research questions}
+\begin{itemize}
+\item \textbf{Constant factors.} The unknown deficit $\rho_s=L^{o(1)}$ prevents a $\Theta(M)$ conclusion in full generality. Determine whether particular capped regimes eliminate the dependence on the ordinary Ramsey deficit by constructions tuned directly to the cap.
+\item \textbf{Small local budgets.} When $D_j$ is polylogarithmic or constant, the uniform polynomial-degree inversion and union bound no longer give this statement. The case of zero links includes the classical smaller-clique Ramsey problem. Seek a phase diagram spanning constant through polynomially growing books.
+\item \textbf{Global budgets below the margin.} The requirement $X_k\ge t^{k-1+\delta}$ ensures every intermediate link used for clique counting has polynomial size above $t$. The low-clique-count transition near the $K_k$-free scale requires a different argument.
+\item \textbf{Nonchordal tests.} Common-neighborhood estimates for adjacent tuples suffice for chordal graphs. Nonclique tuple links are not controlled by the same argument. Does an appropriate weaker logarithmic counting law hold for induced cycles or $K_{2,2}$? Construct or rule out counterexamples.
+\item \textbf{Formalization.} The sampling, chordal elimination, and extension-counting lemmas are finite combinatorics suitable for Lean. The external Ramsey and Shearer asymptotics would need accurately stated imports; no new formal proof is supplied.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Theorem catalog}, including web snapshot 1 December 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}. See also the source manifest distributed with this note.
+\bibitem{ramsey5} OpenAI, \emph{The sharp logarithmic exponent of $r(5,t)$}, September 2026, main theorem, catalog family 170.1. \url{https://aixiv.online/problems/off-diagonal-ramsey-numbers}. Pinned manuscript link in \texttt{SOURCES.md}.
+\bibitem{ramseys} OpenAI, \emph{Sharp logarithmic exponents for fixed off-diagonal Ramsey numbers}, September 2026, introductory main theorem, catalog family 170.2. Pinned manuscript link in \texttt{SOURCES.md}.
+\bibitem{aks} M. Ajtai, J. Koml\'os and E. Szemer\'edi, A note on Ramsey numbers, \emph{J. Combin. Theory Ser. A} 29 (1980), 354--360.
+\bibitem{shearer} J. B. Shearer, On the independence number of sparse graphs, \emph{Random Structures Algorithms} 7 (1995), 269--271, Corollaries 1--2. \url{https://www.cs.toronto.edu/~molloy/2427-25/readings/Shearer1.pdf}.
+\bibitem{books} D. Conlon, J. Fox and Y. Wigderson, Off-diagonal book Ramsey numbers, \emph{Combinatorics, Probability and Computing} (2023). \url{https://doi.org/10.1017/S0963548322000360}.
+\end{thebibliography}
+\end{document}

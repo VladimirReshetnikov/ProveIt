@@ -1,0 +1,374 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,enumitem,array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{inputA}{Input A}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+
+\title{Class numbers of imaginary quadratic fields\\ from one Dirichlet $L$-function:\\[3pt]
+\large the Shanks--Lenstra $d^{1/5}$ method without the extra Riemann hypotheses}
+\author{Research note prepared for the ProveIt collection}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Shanks's baby-step giant-step method, in Lenstra's analysis, computes the
+class number $h(-d)$ of an imaginary quadratic field in time
+$d^{1/5+o(1)}$ under Riemann hypotheses. They enter twice. The first use is
+for the Euler product of $L(1,\chi_{-d})$, which locates $h$ in an interval
+of length $d^{2/5+o(1)}$. The second is for a bound on the number of forms
+whose orders must be computed before the subgroup they generate determines
+$h$: Lenstra takes it from a Chebotarev-type theorem under extra
+hypotheses, and later accounts use a generating set of prime ideals of norm
+$O(\log^2d)$, which needs Hecke $L$-functions of the field. We show that
+the second use is unnecessary for the exponent. With Lenstra's stopping
+rule and prime forms taken in increasing order, a counting argument with
+reduced forms shows that the rule fires after $d^{o(1)}$ prime forms, given
+only that about half of the small primes split. The result is a
+deterministic algorithm for $h(-d)$ running in time $d^{1/5+o(1)}$ under
+the Riemann hypothesis for the single Dirichlet $L$-function
+$L(s,\chi_{-d})$. Among algorithms whose analysis uses only Dirichlet
+$L$-functions, the previous bound we are aware of is $d^{1/4+o(1)}$. With
+the Riemann hypothesis for Dirichlet $L$-functions taken as given, as in
+the ProveIt directory \texttt{Analysis/GeneralizedRiemannHypothesis}, the
+hypothesis is met; that directory does not provide the hypothesis for
+Hecke $L$-functions.
+\end{abstract}
+
+\section{Introduction and result}
+
+Let $-d<-4$ be a fundamental discriminant, $\chi=\chi_{-d}$ the Kronecker
+symbol, $\Cl$ the class group of $\mathbb Q(\sqrt{-d})$, realised as
+classes of binary quadratic forms $(a,b,c)$ with $b^2-4ac=-d$, and $h=\abs{\Cl}$.
+By Dirichlet's formula $h=\frac{\sqrt d}{\pi}L(1,\chi)$.
+
+\paragraph{Known bounds.}
+Shanks's method runs in time $O(d^{1/4+\varepsilon})$, or
+$O(d^{1/5+\varepsilon})$ under a generalization of the Riemann hypothesis;
+this is how the literature states it, for instance~\cite{BV}.
+Lenstra's analysis~\cite[Sections 6 and~7]{Lenstra} has two parts. He
+approximates $L(1,\chi)$ by a truncated Euler product, assuming the Riemann
+hypothesis for the zeta function of the field, that is, for $\zeta$ and
+$L(s,\chi)$. He then computes orders of forms $F,G,\dots$ and stops when a
+subgroup $S$ is found such that only one multiple of $\abs S$ is close
+enough to the estimate to be $h$. This stopping rule is used below
+unchanged, and it is his. To bound the number of forms he assumes, in his
+words, ``some extra Riemann hypotheses'' and cites the bound of Lagarias,
+Montgomery and Odlyzko~\cite{LMO} for the least prime ideal in the
+Chebotarev density theorem; without them the text gives correctness and no bound on the number
+of forms. Later presentations take a generating set from the theorem
+that, under the hypothesis for the Hecke $L$-functions of the field, prime
+ideals of norm $O(\log^2d)$ generate $\Cl$. We read Lenstra's sections
+through an automated transcription of a scan in which the exponents are
+illegible, so this description should be checked against the original.
+Booker~\cite{Booker} gives an algorithm that is unconditionally correct and
+runs in $O(d^{1/4+\varepsilon})$ steps under GRH, using character sums to
+estimate $L(1,\chi)$. For the class group relations factoring method,
+Lenstra and Pomerance removed the hypothesis altogether~\cite{LP}, by
+arguments in which counting also replaces generation; we saw only the
+introduction of that paper and do not know how close its counting is to
+Lemma~\ref{lem:count}.
+
+\paragraph{Result.}
+For $P\ge2$ put
+\[
+ \tilde h(P)=\frac{\sqrt d}{\pi}\prod_{q\le P}\Bigl(1-\frac{\chi(q)}q\Bigr)^{-1},
+\]
+the product over primes.
+
+\begin{inputA}[Euler product under the hypothesis for $L(s,\chi_{-d})$]
+There is an absolute constant $C_A$ such that, if all zeros of
+$L(s,\chi_{-d})$ in the critical strip have real part $\tfrac12$, then for
+all $P\ge2$
+\[
+ \bigl\lvert\log h-\log\tilde h(P)\bigr\rvert\ \le\ \varepsilon(P,d):=
+ C_A\,\frac{\log^2(dP)}{\sqrt P\,\log P}.
+\]
+\end{inputA}
+
+This is classical: under the hypothesis
+$\sum_{q\le x}\chi(q)\log q=O(\sqrt x\log^2(dx))$, and partial summation
+bounds the tail of $\sum_q\chi(q)/q$; the prime powers contribute
+$O(1/P)$. Explicit versions are due to Bach~\cite{Bach95}. We did not
+consult that paper and do not quote a value of $C_A$.
+
+\begin{theorem}\label{thm:main}
+Assume Input~A with a known constant $C_A$. There is a deterministic
+algorithm that computes $h(-d)$ for every fundamental discriminant $-d<-4$
+such that $L(s,\chi_{-d})$ satisfies the Riemann hypothesis, in
+$d^{1/5+o(1)}$ bit operations. It uses no hypothesis on any other
+$L$-function.
+\end{theorem}
+
+\begin{corollary}
+With the Riemann hypothesis for Dirichlet $L$-functions as a given
+\textup{(}\texttt{src:thm:dgrh} of~\cite{Article}\textup{)}, class numbers
+of imaginary quadratic fields are computable deterministically in time
+$d^{1/5+o(1)}$.
+\end{corollary}
+
+\paragraph{What is and is not claimed.}
+The exponent $\tfrac15$ is Shanks's and the stopping rule is Lenstra's.
+The contribution is Lemma~\ref{lem:count} and its use: the number of forms
+is $d^{o(1)}$ under the hypothesis for $L(s,\chi_{-d})$ alone, so the extra
+hypotheses, and with them Hecke $L$-functions, leave the proof of the
+exponent. The price is $d^{o(1)}$ forms instead of $(\log d)^{O(1)}$. Unlike
+Booker's algorithm, the output is correct only if the bound of Input~A
+holds for the discriminant at hand; in particular a rigorous instance needs
+a proved value of $C_A$. The statement is asymptotic in a strong sense:
+for $P=d^{1/5}$ the factor $\log^2(dP)/(\sqrt P\log P)$ is $16.6$ at
+$d=10^{10}$, $3.3$ at $d=10^{20}$ and falls below $\tfrac12$ only near
+$d=10^{30}$, so with the proved form of the bound the interval $\cI$ is
+longer than $h$ at every size we can run. The implementation in
+\texttt{code/} therefore takes the bound as a parameter, and the
+experiments of Section~\ref{sec:checks} use the bound $4/\sqrt P$, which is
+empirical, not proved.
+
+\section{Three lemmas}
+
+A form $(a,b,c)$ is reduced if $\abs b\le a\le c$, with $b\ge0$ when
+$\abs b=a$ or $a=c$. Every class contains exactly one reduced form.
+
+\begin{lemma}[Many classes from few primes]\label{lem:count}
+Let $S$ be a set of primes $q$ with $\chi(q)=1$, and for each $q\in S$ let
+$f_q$ be a form $(q,b_q,c_q)$. Let $k\ge1$ and suppose every product of $k$
+distinct elements of $S$ is less than $\sqrt d/2$. Then the classes of the
+products $f_{q_1}\cdots f_{q_k}$ over the $k$-element subsets of $S$ are
+pairwise distinct. In particular the subgroup generated by the classes of
+the $f_q$ has order at least $\binom{\abs S}k$.
+\end{lemma}
+
+\begin{proof}
+For distinct primes the composition of $f_{q_1},\dots,f_{q_k}$ is a form
+$(a,b,c)$ with $a=q_1\cdots q_k$, since the first coefficients are pairwise
+coprime. Normalise $\abs b\le a$. Then $c=(b^2+d)/(4a)\ge d/(4a)>\sqrt
+d/2>a$, so the form is reduced. Different subsets give different first
+coefficients, hence different reduced forms, hence different classes.
+\end{proof}
+
+\begin{lemma}[Split primes]\label{lem:split}
+Assume the Riemann hypothesis for $L(s,\chi_{-d})$. For every fixed
+$\delta>0$ and all sufficiently large $d$, at least
+$d^\delta/(3\delta\log d)$ primes $q\le d^\delta$ have $\chi(q)=1$.
+\end{lemma}
+
+\begin{proof}
+Write $\theta(Y)=\sum_{q\le Y}\log q$. Since $\tfrac12(1+\chi(q))$ is $1$,
+$0$ or $\tfrac12$ according as $\chi(q)$ is $1$, $-1$ or $0$,
+\begin{align*}
+ \sum_{\substack{q\le Y\\ \chi(q)=1}}\log q
+ &=\frac12\Bigl(\theta(Y)+\sum_{q\le Y}\chi(q)\log q-\sum_{\substack{q\mid d\\ q\le Y}}\log q\Bigr)\\
+ &\ge\tfrac12Y(1-o(1))-O\bigl(\sqrt Y\log^2(dY)\bigr)-\tfrac12\log d,
+\end{align*}
+by the prime number theorem and the hypothesis. For $Y=d^\delta$ this
+exceeds $Y/3$ when $d$ is large, and each term is at most
+$\log Y=\delta\log d$.
+\end{proof}
+
+\begin{lemma}[Box search]\label{lem:box}
+Let $g_1,\dots,g_r$ be elements of a finite abelian group, $R_1,\dots,R_r$
+positive integers and $y$ a group element. With
+$O\bigl(\sqrt{R_1\cdots R_r}+r\log\max R_i\bigr)$ group operations one can find
+integers $x_i\ge0$ with $\prod g_i^{x_i}=y$, or establish that there is no
+solution with $0\le x_i<R_i$ for all $i$.
+\end{lemma}
+
+\begin{proof}
+Let $S=\lceil\sqrt{R_1\cdots R_r}\,\rceil$ and choose $j$ with
+$\pi_j:=\prod_{i<j}R_i\le S<\pi_jR_j$, or $j=r$. Put
+$a=\min\{R_j,\lceil S/\pi_j\rceil\}$. Store the products with $0\le
+x_i<R_i$ for $i<j$, $0\le x_j<a$ and $x_i=0$ for $i>j$; there are at most
+$2S$. For the vectors with $x_i=0$ for $i<j$, $x_j$ a multiple of $a$ below
+$R_j+a$ and $0\le x_i<R_i$ for $i>j$, of which there are at most $2S$, look
+up $y$ divided by the product. Every vector of the box is a sum of one of
+each kind. The stored elements are kept as reduced forms in a sorted
+table, so the method uses memory for $O(\sqrt{R_1\cdots R_r})$ group
+elements.
+\end{proof}
+
+\section{The algorithm and the proof}\label{sec:alg}
+
+\paragraph{Algorithm.}
+Put $P=\lceil d^{1/5}\rceil$, $\varepsilon=\varepsilon(P,d)$, and
+$\cI=[\tilde h(P)e^{-\varepsilon},\tilde h(P)e^{\varepsilon}]\cap\Z$, of
+length $w$. Maintain forms $g_1,\dots,g_r$ and integers $n_1,\dots,n_r\ge2$
+such that $n_i$ is the least positive exponent with
+$g_i^{n_i}\in\langle g_1,\dots,g_{i-1}\rangle$. Then
+$H=\langle g_1,\dots,g_r\rangle$ has order $\prod n_i$, and each element is
+$\prod g_i^{x_i}$ for a unique vector with $0\le x_i<n_i$. Initially
+$r=0$.
+
+For the primes $q=2,3,5,\dots$ with $\chi(q)\ne-1$, in increasing order, let
+$f$ be a form with first coefficient $q$ and do the following.
+\begin{enumerate}[label=(\arabic*),itemsep=2pt,topsep=3pt]
+\item Let $M$ be the set of integers $m$ with $m\abs H\in\cI$. Find $m_0\ge1$
+ with $f^{m_0}\in H$ by a box search over $m\in M$ and the box of $H$
+ (Lemma~\ref{lem:box} with the elements $f,g_1^{-1},\dots,g_r^{-1}$).
+\item Factor $m_0$. For each prime $\ell\mid m_0$, with multiplicity,
+ replace $m_0$ by $m_0/\ell$ as long as $f^{m_0/\ell}\in H$, tested by a
+ box search in $H$. The result $e$ is the least positive exponent with
+ $f^e\in H$.
+\item If $e>1$, append $g_{r+1}=f$, $n_{r+1}=e$.
+\item If $\abs H>w$, output the unique multiple of $\abs H$ in $\cI$ and
+ stop. (This is the stopping rule of~\cite{Lenstra}.)
+\end{enumerate}
+If $q$ exceeds $\sqrt{d/3}$, output $\abs H$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\emph{Correctness.} By Input~A, $h\in\cI$. Since $\abs H$ divides $h$, the
+integer $h/\abs H$ lies in $M$, and $f^{h/\abs H}\in H$ because the
+quotient $\Cl/H$ has order $h/\abs H$. So step~(1) finds some $m_0$. The
+exponents $m$ with $f^m\in H$ are the multiples of the relative order $e$,
+so step~(2) returns $e$, and step~(3) keeps the invariant. When
+$\abs H>w$, the interval contains exactly one multiple of $\abs H$, and
+it is $h$. If the loop passes $\sqrt{d/3}$, then $H$ contains the classes
+of all prime forms with $q\le\sqrt{d/3}$; every reduced form has
+$a\le\sqrt{d/3}$ and its class is a product of such classes, so $H=\Cl$.
+
+\emph{Cost of one prime.} While the loop runs, $\abs H\le w$. In step~(1)
+the box has $\abs M\cdot\abs H\le w+\abs H\le2w$ points, so the search costs
+$O(\sqrt w+\log d)$ compositions. In step~(2), $m_0\le d$ has $O(\log d)$
+prime factors, each test costs $O(\sqrt w)$, and $m_0$ is factored in time
+$d^{1/6+o(1)}$ by Lehman's method~\cite{Lehman}, since
+$m_0\le2\tilde h(P)=d^{1/2+o(1)}$. A composition costs $(\log
+d)^{O(1)}$ bit operations. By Input~A and $L(1,\chi)=O(\log d)$,
+\[
+ w\le2\varepsilon e^{\varepsilon}\tilde h(P)+1=O\bigl(d^{-1/10}\log d\cdot\sqrt d\log d\bigr)=d^{2/5+o(1)} .
+\]
+So one prime costs $d^{1/5+o(1)}$, in time and in memory. Computing
+$\tilde h(P)$ to relative precision $d^{-1}$ costs $d^{1/5+o(1)}$; the
+rounding error is absorbed by enlarging $\cI$ by one integer at each end.
+A form $f$ is found by a square root of $-d$ modulo $q$ in time
+$q^{O(1)}$.
+
+\emph{Number of primes.} Fix $\delta\in(0,\tfrac1{20})$, let $Y=d^\delta$
+and $k=\lfloor(\tfrac12-\delta)/\delta\rfloor$, and let $S$ be the set of
+primes $q\le Y$ with $\chi(q)=1$. Then $Y^k\le d^{1/2-\delta}<\sqrt d/2$
+for large $d$, and by Lemmas~\ref{lem:count} and~\ref{lem:split} the
+subgroup generated by the prime forms with $q\le Y$ has order at least
+\[
+ \binom{\abs S}k\ \ge\ \Bigl(\frac{\abs S}k\Bigr)^{k}\ \ge\
+ \frac{d^{\delta k}}{(3k\delta\log d)^{k}}\ \ge\ \frac{d^{1/2-2\delta}}{(2\log d)^{1/\delta}},
+\]
+which exceeds $w=d^{2/5+o(1)}$ for large $d$. Hence the algorithm stops
+before $q$ exceeds $d^\delta$, after at most $d^\delta$ primes. The total
+is $d^{1/5+\delta+o(1)}$ for every such $\delta$, that is,
+$d^{1/5+o(1)}$.
+\end{proof}
+
+\begin{remark}
+The algorithm has no parameter $\delta$; it appears only in the analysis.
+Lemma~\ref{lem:split} is used only for the running time. If Input~A fails
+for some $d$, the algorithm either reports an inconsistency in step~(1) or
+returns a wrong multiple; it cannot detect the second case.
+\end{remark}
+
+\begin{remark}
+The same argument shows, under the hypothesis for $L(s,\chi_{-d})$ alone
+and for fixed $\delta\in(0,\tfrac14)$, that the prime forms of norm at most
+$d^{\delta}$ generate a subgroup of $\Cl$ of index at most
+$(\log d)^{O(1/\delta)}d^{2\delta}$. Whether they generate $\Cl$ is the
+statement that needs more than one $L$-function.
+\end{remark}
+
+\section{Checks}\label{sec:checks}
+
+\texttt{code/classnum.py} implements the algorithm with Python integers and
+floating-point evaluation of $\tilde h$; \texttt{code/verify.py} runs the
+checks, and its output is \texttt{code/verification\_output.txt}.
+\begin{enumerate}[itemsep=2pt,topsep=3pt]
+\item Form arithmetic: known class numbers by counting reduced forms, group
+ axioms on samples, and the factoring routine against trial division.
+\item All $12{,}158$ fundamental discriminants with $7\le d<40000$: the
+ output equals the number of reduced forms. The largest value of
+ $\sqrt P\,\abs{\log(h/\tilde h(P))}$ is $1.74$, against the $4$ assumed.
+\item Random discriminants against the count of reduced forms: $60$ in
+ $[10^5,10^6)$, $30$ in $[10^6,10^7)$ and $12$ in $[10^7,10^8)$, all in
+ agreement; the largest values of $\sqrt P\,\abs{\log(h/\tilde h(P))}$ are
+ $1.28$, $0.73$ and $1.06$.
+\item Eight discriminants from $10^{10}$ to $1.5\cdot10^{18}$, where no
+ independent value is available: $f^h$ is the identity for the first $40$
+ prime forms, and the output is the same with the bound $6/\sqrt P$ and
+ with $P$ tripled. The rule stopped after one or two prime forms in every
+ case; for instance $d=1466268223019432923$ gives $h=231214887$ from the
+ single prime form with $q=7$, with $w=28025490$. Here
+ $\sqrt P\,\abs{\log(h/\tilde h(P))}\le0.50$.
+\item Lemma~\ref{lem:count} on examples: triples of split primes give
+ distinct reduced forms with first coefficient $q_1q_2q_3$.
+\item Number of compositions, averaged over four discriminants of each size:
+ \begin{center}\small
+ \begin{tabular}{@{}lrrrrrrr@{}}
+ \toprule
+ $d\approx$ & $10^{10}$ & $10^{12}$ & $10^{14}$ & $10^{16}$ & $10^{18}$ & $10^{20}$ & $10^{22}$\\
+ \midrule
+ compositions & 2660 & 1711 & 3692 & 6398 & 9664 & 26874 & 105845\\
+ divided by $d^{1/5}$ & 26.6 & 6.8 & 5.9 & 4.0 & 2.4 & 2.7 & 4.2\\
+ divided by $d^{1/4}$ & 8.41 & 1.71 & 1.17 & 0.64 & 0.31 & 0.27 & 0.33\\
+ \bottomrule
+ \end{tabular}
+ \end{center}
+ At $10^{10}$ the interval is nearly as long as $h$ and the rule gains
+ little. The last two rows are ratios to the functions $d^{1/5}$ and
+ $d^{1/4}$, not to another implementation; with four samples per size they
+ show the order of magnitude and no more.
+\end{enumerate}
+The checks validate the implementation and the stopping rule on the tested
+range, with the empirical bound $4/\sqrt P$. They do not validate Input~A
+and say nothing about the proved form of the bound, which is not small at
+these sizes. The proof was written and checked by one author, without
+independent review.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{Article} \emph{Beyond the Riemann hypothesis for Dirichlet
+$L$-functions: consequences, transfers and limits}, ProveIt repository,
+directory \texttt{Analysis/\allowbreak GeneralizedRiemannHypothesis},
+commit \texttt{7dbfc69858fa}, 2~December 2026.
+
+\bibitem{Bach95} E. Bach, \emph{Improved approximations for Euler
+products}, Number Theory (Halifax, 1994), CMS Conf.\ Proc.\ 15, Amer.\
+Math.\ Soc., 1995, 13--28. Not consulted; cited from memory.
+
+\bibitem{BV} A preprint on the running time of the Hafner--McCurley class
+group algorithm, \texttt{par.nsf.gov/servlets/purl/10324557}. Only an
+excerpt of its introduction was seen; the authors are not recorded here.
+
+\bibitem{Booker} A. R. Booker, \emph{Quadratic class numbers and character
+sums}, Math.\ Comp.\ 75 (2006), 1481--1492. Abstract only.
+
+\bibitem{Lehman} R. S. Lehman, \emph{Factoring large integers}, Math.\
+Comp.\ 28 (1974), 637--646. Cited from memory.
+
+\bibitem{Lenstra} H. W. Lenstra, Jr., \emph{On the calculation of
+regulators and class numbers of quadratic fields}, Journ\'ees
+Arithm\'etiques 1980, London Math.\ Soc.\ Lecture Note Ser.\ 56, 1982,
+123--150. Sections 6 and~7 were read through an automated transcription of
+the scan at \texttt{scholarlypublications.universiteitleiden.nl}; formulas
+and exponents were illegible.
+
+\bibitem{LMO} J. C. Lagarias, H. L. Montgomery and A. M. Odlyzko, \emph{A
+bound for the least prime ideal in the Chebotarev density theorem},
+Invent.\ Math.\ 54 (1979), 271--296. Cited through~\cite{Lenstra}; not
+consulted.
+
+\bibitem{LP} H. W. Lenstra, Jr.\ and C. Pomerance, \emph{A rigorous time
+bound for factoring integers}, J. Amer.\ Math.\ Soc.\ 5 (1992), 483--516.
+Introduction only.
+\end{thebibliography}
+\end{document}

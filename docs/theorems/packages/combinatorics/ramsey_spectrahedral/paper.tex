@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{173D59}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Spectrahedral universality in Euclidean Ramsey theory}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\A}{\mathbb R_{\mathrm{alg}}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ri}{\operatorname{relint}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\vecop}{\operatorname{vec}}
+\setlength{\emergencystretch}{2em}
+\title{\color{ink}\bfseries Spectrahedral universality in Euclidean Ramsey theory\\[4pt]\large Encoding arbitrary semidefinite constraints by finite spherical configurations}
+\author{Research note}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the tensor-field classification of finite Euclidean Ramsey configurations (OpenAI Math, family 172), we prove that every nonzero pointed spectrahedral cone given by real algebraic data is linearly isomorphic to the closure of the positive-definite Ramsey metric cone of a finite spherical configuration. Its relative interior corresponds exactly to the Ramsey metrics. The earlier ProveIt universality theorem covers rational polyhedral cones; our result includes arbitrary algebraic spectrahedral cones, even without a strictly feasible original pencil. The main construction uses orthonormal $n$-frames in $\R^{3n}$, a single transcendental parameter, and a finite averaging device that turns the prescribed matrix constraints into differences of mixed Gram matrices. For any strictly feasible algebraic linear section $S\subseteq\Sym_n(\R)$, the construction has ambient dimension $3n^2$, ordinary spherical metrics $H\otimes I_{3n}$ for all $H\succ0$, and Ramsey metrics precisely those with $H\in S$. We give a polynomial point bound, explicit generation procedure, a compact spectrahedron section theorem, a rational-function variant, and a nonpolyhedral example. The new implications have written proofs and finite exact checks, not an independent formal verification or certified publication priority.
+\end{abstract}
+
+\section{Main results}
+A finite set $X\subset\R^d$ is \emph{Euclidean Ramsey} if for every integer $r\ge2$ there is $D$ such that every $r$-coloring of $\R^D$ contains a monochromatic congruent copy of $X$, at its original scale. No regularity of the coloring is required. For a full-affine-span finite set $X$ define
+\[
+ \mathcal R(X)=\{M\in\Sym_d(\R): M\succ0,\ LX\text{ is Ramsey for }L^TL=M\}.
+\]
+The choice of invertible $L$ is immaterial by orthogonal invariance. Define $\mathcal C(X)$ in the same way using cosphericity instead of the Ramsey property. A spectrahedral cone is a set $\{x\in\R^k: \sum_j x_j L_j\succeq0\}$ with symmetric matrices $L_j$; algebraic data means that their entries are real algebraic numbers. Pointed means that the intersection with its negative is $\{0\}$. All closures below are ordinary Euclidean closures of sets of symmetric matrices.
+
+\begin{theorem}[Matrix-valued realization]\label{thm:main}
+Let $A_1,\ldots,A_q\in\Sym_n(\A)$, where $n\ge1$, $q\ge0$, and let
+\[
+ S=\{H\in\Sym_n(\R):\tr(A_iH)=0\ (1\le i\le q)\}.
+\]
+For any real transcendental $t$, there is an explicitly specified full-affine-span finite set $X\subset\R^{d}$, with $m=3n$ and $d=mn=3n^2$, on the sphere of radius $\sqrt n$ centered at zero, such that
+\begin{align*}
+ \mathcal C(X)&=\{H\otimes I_m:H\succ0\},\\
+ \mathcal R(X)&=\{H\otimes I_m:H\in S,\ H\succ0\}.
+\end{align*}
+The coordinates of $X$ belong to $K(t)$ for a finite real number field $K$ determined by the algebraic data. One can take
+\begin{equation}\label{eq:bound}
+ |X|\le 1+d+\binom{d+1}{2}-\binom{n+1}{2}
+ +(q+1)m\,2^{\lceil\log_2(m+1)\rceil}.
+\end{equation}
+If $S$ meets the positive-definite cone, the closure of $\mathcal R(X)$ equals $\{H\otimes I_m:H\in S,\ H\succeq0\}$.
+\end{theorem}
+The construction works even when $S$ does not meet the positive-definite cone; then the Ramsey metric set is empty, and the displayed closure claim is not made. The size bound is $O(n^4+qn^2)$, independent of the algebraic degrees or heights, though no polynomial bit complexity for symbolic number-field arithmetic is asserted.
+
+\begin{theorem}[Spectrahedral universality]\label{thm:univ}
+Every nonzero pointed spectrahedral cone $C$ given by real algebraic data is linearly isomorphic, in its linear span, to $\overline{\mathcal R(X)}$ for a full-affine-span finite spherical configuration $X$. The isomorphism takes $\ri C$ exactly to $\mathcal R(X)$. The configuration can be chosen to be Ramsey in its original metric, with coordinates of transcendence degree at most one over $\Q$.
+\end{theorem}
+The previous catalog note \cite{poly} proves rational polyhedral universality and identifies Ramsey metrics as a linear section of the positive-definite cone. It explicitly leaves general spectrahedral realization unclaimed. Our theorem gives that converse for algebraic spectrahedral cones. Its new feature is an arbitrary symmetric $n\times n$ variable rather than a list of scalar weights. In particular the closure need not be polyhedral and can encode curved faces and constraints on off-diagonal entries.
+
+\section{The imported classification and its field invariance}
+Our only nonclassical Ramsey input is the printed theorem in \cite{class}, reproduced in the web catalog \cite{web172}. For $X=\{x_i\}$ with full affine span, let $F=\Q(x_{i,a}:i,a)$, let $p_i=(1,x_i)^T$, and let $B_F=F\otimes_\Q F$. Multiplication is $\mu_F(a\otimes b)=ab$.
+\begin{theorem}[Imported tensor criterion]\label{thm:import}
+$X$ is Ramsey if and only if there exists $P\in\operatorname{Mat}_{d+1}(B_F)$ such that
+\[
+ (p_i\otimes1)^TP(1\otimes p_i)=0\quad\text{for every }i,
+ \qquad \mu_F(P_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+\]
+There is no prescribed target on the affine row and column.
+\end{theorem}
+We assume the criterion correct, as requested. Its Lean scope is described in \cite{lean}; no fresh build is claimed. We will use it in two ways: to constrain the ordinary quadratic form obtained at the diagonal, and to test a stronger mixed Gram matrix identity away from the diagonal.
+
+\begin{lemma}[Enlarging fields and changing metrics]\label{lem:field}
+For any real field $E\supset F$ and any symmetric real positive-definite $M$, provided $E$ also contains the entries of $M$ and of some $L$ with $L^TL=M$, the following are equivalent:
+\begin{enumerate}
+ \item $LX$ is Ramsey;
+ \item there is a matrix $P$ over $B_E=E\otimes_\Q E$ satisfying the evaluation equations of Theorem~\ref{thm:import} for $X$ and $\mu_E(P_{\rm spatial})=M$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For an arbitrary configuration with coordinate field $F'$, write $K_{F'}$ for the kernel of its evaluation map on matrices over $B_{F'}$. The $B_{F'}$-module $B_E$ is free: if $(e_j)$ is an $F'$-basis of $E$, then $(e_j\otimes e_l)_{j,l}$ is a basis. Thus flatness gives $K_E=B_E\otimes_{B_{F'}}K_{F'}$. Applying multiplication to the spatial blocks shows that the image of $K_E$ is the $E$-linear span of the image over $F'$. Indeed each element of the extended kernel is a finite sum of old kernel vectors multiplied by coefficients in $B_E$; conversely coefficients $a\in E$ can be lifted as $a\otimes1$. A vector with entries in $F'$ lies in the extended image if and only if it lies in the old image, by extending a basis of the old image to a basis of the ambient matrix space. In particular the identity target descends.
+
+Take $F'$ to be the coordinate field of $LX$ (contained in $E$). With $U=1\oplus L$, the transformation $P=(U\otimes1)^TP'(1\otimes U)$ bijects the kernels for $LX$ and $X$ over $B_E$. Its multiplied spatial block is $L^T\mu(P'_{\rm spatial})L$, which is $M$ exactly when $\mu(P'_{\rm spatial})=I_d$. Apply the preceding descent and Theorem~\ref{thm:import}.
+\end{proof}
+This is the same field-extension mechanism as in the catalog's metric-cone structure theorem \cite{poly}. We need a further reduction to handle arbitrary real algebraic coefficients in the construction.
+
+\begin{lemma}[Algebraic diagonal component]\label{lem:relative}
+Suppose $K/\Q$ is a finite real algebraic extension and $E\supset K$ is any real field. A tensor certificate with a specified multiplied spatial block exists over $E\otimes_\Q E$ if and only if one exists over $E\otimes_K E$, with the same evaluation equations interpreted in that relative tensor ring.
+\end{lemma}
+\begin{proof}
+By the primitive element theorem and separability, $K=\Q(\theta)$ and $K\otimes_\Q K\simeq K[X]/(f(X))$, where $f$ is the minimal polynomial of $\theta$. Factor $f=(X-\theta)g$ with $g(\theta)\ne0$. The Chinese remainder theorem gives an idempotent $e$ selecting the first factor $K$. Multiplication maps $e$ to $1$. On the $e$-component the two copies of every $a\in K$ agree, since both act by $a$ on that factor. Extending to $E\otimes_\Q E$ identifies its $e$-component with $E\otimes_K E$: explicitly the projection onto the relative tensor product has inverse $u\otimes_K v\mapsto e(u\otimes_\Q v)$. This inverse is well defined by the balancing relation and maps the relative unit to $e$. The evaluation equations are linear homogeneous in the entries of $P$, so projecting a solution works in one direction and lifting it to the $e$-component (zero on the complement) works in the other. Multiplication agrees on this component and kills the complement, so the target is unchanged.
+\end{proof}
+
+\section{A finite quadratic rigidity test for frames}
+Write $\mathcal V_{m,n}=\{Y\in\R^{m\times n}:Y^TY=I_n\}$ for the orthonormal $n$-frames in $\R^m$. Identify $\vecop(Y)\in\R^{mn}$ by stacking its columns $y_a$. The quadratic forms we want to retain have spatial matrices $H\otimes I_m$, with $H\in\Sym_n(\R)$; they take the constant value $\tr H$ on the frame space.
+
+\begin{lemma}[Finite anchor frames]\label{lem:anchors}
+If $m\ge n+1$, there is a finite set $\mathcal F\subset\mathcal V_{m,n}\cap\Q^{m\times n}$ of at most
+\[
+ r=1+d+\binom{d+1}{2}-\binom{n+1}{2},\quad d=mn,
+\]
+frames with the following property. Every real affine quadratic equation vanishing on $\vecop(\mathcal F)$ has the form
+\[
+ \vecop(Y)^T(H\otimes I_m)\vecop(Y)-\tr H=0
+\]
+for a unique $H\in\Sym_n(\R)$. The set affinely spans $\R^d$.
+\end{lemma}
+\begin{proof}
+Write an affine quadratic polynomial as
+\[
+ Q(Y)=c+\sum_a\ell_a^Ty_a+\sum_a y_a^TM_{aa}y_a+2\sum_{a<b}y_a^TM_{ab}y_b,
+\]
+where each diagonal block is symmetric. We construct a finite candidate list and then retain a row basis. All unspecified columns of frames below are filled with distinct unused coordinate vectors, in any fixed order.
+
+\emph{Linear terms.} For each $(a,i)$ choose a coordinate frame with $y_a=e_i$. Include the frame, its global negative, the frame with only column $a$ negated, and that frame's global negative. Subtracting the equations at opposite frames eliminates the quadratic and constant terms. Comparing the two resulting linear equations gives $(\ell_a)_i=0$. This holds for all $(a,i)$.
+
+\emph{Off-diagonal blocks.} For each $a<b$ and ordered pair $i\ne j$ choose a frame with $y_a=e_i$, $y_b=e_j$. Include the four independent sign choices on these two columns. The signed average, weighted by the product of the two signs, isolates $2e_i^TM_{ab}e_j$. Hence all off-diagonal entries of $M_{ab}$ vanish. Repeat with the orthonormal pair
+\[
+ y_a=(3e_i+4e_j)/5,\qquad y_b=(-4e_i+3e_j)/5\quad(i<j).
+\]
+The signed average is proportional to $(M_{ab})_{jj}-(M_{ab})_{ii}$ with nonzero coefficient, so $M_{ab}$ is scalar.
+
+\emph{Diagonal blocks.} For each $a$ and $i<j$, keep the other $n-1$ columns fixed at coordinate vectors outside $\{i,j\}$, possible because $m\ge n+1$. Compare the frames with $y_a=e_i,e_j,(3e_i+4e_j)/5$. The already scalar off-diagonal blocks contribute zero by orthogonality, and the linear terms vanish. Comparing the first two equations gives equal diagonal entries of $M_{aa}$; comparing the first and third then forces the $(i,j)$ entry to be zero. Thus $M_{aa}$ is scalar. Finally any frame equation gives $c=-\tr H$ for the matrix $H$ of these scalars.
+
+Conversely all the indicated equations vanish on every orthonormal frame. The vector space of affine quadratics has dimension $1+d+\binom{d+1}{2}$ and its common kernel on the finite candidate list has dimension $\binom{n+1}{2}$. Its rational evaluation matrix therefore has rank $r$. Select any $r$ linearly independent rows, corresponding to frames $\mathcal F$. Their kernel is unchanged. A nonzero affine linear equation is not among the displayed quadratics, proving full affine span.
+\end{proof}
+The candidate list has $O(n^2m^2+nm^2)$ entries and uses only rational coefficients $0,\pm1,\pm3/5,\pm4/5$. Each frame extends to a rational orthogonal matrix, since it consists of coordinate vectors and at most one rotated coordinate pair (complete the rotated pair if necessary). This also follows more generally by successive rational Householder reflections. Thus the anchor list and row selection are constructive.
+
+\section{The one-parameter frame construction}
+\subsection{Mixed Gram matrices}
+Choose rational $\delta>0$ sufficiently small that all matrices
+\[
+ B_0=\tfrac12 I_n,\qquad B_i=\tfrac12 I_n+\delta A_i\quad(1\le i\le q)
+\]
+satisfy $0\prec B_i\prec I_n$. For example take $\delta=1/(4b)$ for an integer $b\ge1$ bounding all maximum absolute row sums of the $A_i$. The spectral norm of a real symmetric matrix is bounded by its maximum absolute row sum. Choose real algebraic $n\times n$ matrices $C_i,D_i$ such that
+\[
+ C_i^TC_i=I_n-B_i,\qquad D_i^TD_i=B_i.
+\]
+Cholesky factorization gives such matrices: each positive pivot admits a real algebraic positive square root. Take $C_0=D_0=I_n/\sqrt2$. Let $K$ be a finite real number field containing these entries and the entries of every $A_i$. Fix a real $t$ transcendental over $\Q$ (hence over $K$). Define
+\begin{align*}
+ c(t)&=\frac{1-t^2}{1+t^2},&s(t)&=\frac{2t}{1+t^2},\\
+ Y_i(t)&=\begin{pmatrix}C_i\\ c(t)D_i\\ s(t)D_i\end{pmatrix}\in\mathcal V_{3n,n}.
+\end{align*}
+The ordinary Gram is $I_n$, because $c^2+s^2=1$. More importantly, in $K(T,U)$, with independent variables $T,U$,
+\begin{equation}\label{eq:gram}
+ Y_i(T)^TY_i(U)=I_n+\Delta(T,U)B_i,\quad
+ \Delta(T,U)=-\frac{2(T-U)^2}{(1+T^2)(1+U^2)}.
+\end{equation}
+This follows by direct multiplication and the identity $c(T)c(U)+s(T)s(U)=1+\Delta(T,U)$. The same identity holds in the relative tensor ring $K(t)\otimes_K K(t)$, identified with the localization of $K[T,U]$ at nonzero polynomials in $T$ alone or $U$ alone. In this domain $\Delta\ne0$. Its diagonal specialization is zero, so cancellation must occur \emph{before} applying multiplication.
+
+\subsection{Moving anchor frames}
+Let $E_*=\begin{pmatrix}I_n&0&0\end{pmatrix}^T$ denote the standard $m\times n$ frame ($m=3n$). Choose a constant $K$-orthogonal matrix $R_0$ with $R_0 E_*=Y_0(0)$, for example
+\[
+ R_0=\begin{pmatrix}aI_n&-aI_n&0\\aI_n&aI_n&0\\0&0&I_n\end{pmatrix},\qquad a=1/\sqrt2.
+\]
+For each anchor $F\in\mathcal F$ in Lemma~\ref{lem:anchors}, choose a rational orthogonal $U_F$ with $U_F E_*=F$ and set $g_F=U_F R_0^T$. Retain $\vecop(g_F Y_0(t))$ in $X$. At $t=0$ these are the anchor frames $F$. At every real $t$ they are frames, so all $\binom{n+1}{2}$ quadratic identities with $H\otimes I_m$ still hold. A rank-$r$ minor of the affine quadratic evaluation matrix at $t=0$ is nonzero; the corresponding minor as a function of $t$ is a rational function over $K$, nonzero at any transcendental $t$. Thus the kernel has exactly the same dimension and is exactly the indicated space of frame identities. In particular the retained moving anchors affinely span $\R^d$ and their ordinary spherical metric space is $\{H\otimes I_m:H\succ0\}$. The rank argument does not claim this at all algebraic $t$.
+
+\subsection{A small averaging family}
+Let $h=\lceil\log_2(m+1)\rceil$ and choose distinct nonzero labels $u_1,\ldots,u_m\in\mathbb F_2^h$. For $v\in\mathbb F_2^h$ let $D_v=\operatorname{diag}((-1)^{v\cdot u_j})_{j=1}^m$; let $S_m$ be the cyclic permutation of the $m$ rows. Use the indexed family
+\[
+ \mathcal G=\{D_v S_m^j: v\in\mathbb F_2^h,\ 0\le j<m\}.
+\]
+It has $m2^h$ members with repetitions counted, if any. For every seed $i=0,\ldots,q$ retain all $\vecop(gY_i(t))$ for $g\in\mathcal G$. Together with the moving anchors these are the definition of $X$; duplicates have no effect on any evaluation equation.
+\begin{lemma}[Averaging identity]\label{lem:average}
+Over every commutative ring containing $\Q$, the averages over $\mathcal G$ satisfy
+\[
+ \mathbb E_g g=0,\qquad \mathbb E_g g^T Zg=\frac{\tr Z}{m}I_m\quad(Z\in\operatorname{Mat}_m).
+\]
+\end{lemma}
+\begin{proof}
+Every sign has mean zero, and the product of distinct signs has mean zero because the labels are nonzero and distinct. Averaging $D_v ZD_v$ therefore deletes the off-diagonal entries. The cyclic shifts distribute the surviving diagonal entries uniformly. The first assertion follows from the mean-zero signs for every fixed shift.
+\end{proof}
+This is a finite first- and second-moment identity, not a claim about Haar measure or about a group structure on $\mathcal G$.
+
+\section{Proof of the realization theorem}
+Every point of $X$ is a frame, so its squared Euclidean norm is $n$. The moving anchors guarantee full affine span. An invertible $L$ makes $LX$ cospherical if and only if $x^TL^TLx+\ell^Tx+c=0$ on $X$ for some $\ell,c$: one direction follows from expanding a sphere equation, and in the other one completes the square in the positive-definite quadratic form. The radius is positive because the set spans and has more than one point. By the anchor property the spatial block of this equation must be $H\otimes I_m$, and every such positive-definite block indeed works because all points are frames. This proves the assertion about $\mathcal C(X)$.
+
+\paragraph{Necessity for Ramsey metrics.}
+Assume $M\in\mathcal R(X)$. Applying the tensor multiplication to a certificate from Lemma~\ref{lem:field} gives an ordinary sphere equation with spatial block $M$. Hence $M=H\otimes I_m$ for $H\succ0$. Work in $B=\R\otimes_K\R$ by Lemma~\ref{lem:relative}, writing $T=t\otimes1$ and $U=1\otimes t$. The two copies of every algebraic coefficient in $K$ agree. All the rational orthogonal matrices $g$ have identical copies as well.
+
+Let $P_{ab}$ ($1\le a,b\le n$) denote the $m\times m$ spatial blocks of a certificate, with affine constant entry $p_{00}$; no symmetry of these tensor blocks is assumed. Put $b_{ab}=\tr(P_{ab})/m$, so $\mu(b_{ab})=H_{ab}$. Average the certificate equations over each retained orbit $\mathcal G Y_i(t)$. Lemma~\ref{lem:average} kills the affine-linear terms and replaces each spatial block by $b_{ab}I_m$. Thus, for every $i$,
+\begin{equation}\label{eq:averaged}
+ p_{00}+\sum_{a,b=1}^n b_{ab}(I_n+\Delta B_i)_{ab}=0.
+\end{equation}
+Subtract the $i=0$ equation to obtain $\delta\Delta\sum_{a,b} b_{ab}(A_i)_{ab}=0$.
+
+Here $\Delta$ is a non-zero-divisor even in $B$. Indeed $\R$ is a free vector space over $K(t)$, and the tensor products of basis elements in the two copies give a free module basis of $B$ over $K(t)\otimes_K K(t)$. Multiplication by a nonzero element of that domain is injective on a free module. We can cancel $\delta\Delta$ and then apply $\mu$, yielding $\sum_{a,b}H_{ab}(A_i)_{ab}=\tr(A_i H)=0$ by symmetry. Consequently $H\in S$.
+
+\paragraph{Sufficiency for Ramsey metrics.}
+Conversely take $H\in S$, $H\succ0$, with no restriction on the real entries of $H$. In $B=\R\otimes_K\R$ define
+\[
+ b_{ab}=H_{ab}\otimes1,\quad P_{ab}=b_{ab}I_m,\quad
+ p_{00}=-\sum_{a,b} b_{ab}(I_n+\Delta B_0)_{ab},
+\]
+and set the affine-spatial row and column to zero. Since all $(A_i)_{ab}$ belong to $K$, the equalities $\tr(A_i H)=0$ imply $\sum_{a,b} b_{ab}(A_i)_{ab}=0$ as exact tensor equalities, not just after multiplication. Hence \eqref{eq:averaged} holds for all $i$. For any retained point from a seed, its row transformation $g$ is a constant orthogonal matrix over $K$, so in the relative ring its mixed Gram remains $Y_i(T)^TY_i(U)$; this applies to the $g_F$ of the moving anchors as well as to $\mathcal G$. The displayed matrix therefore satisfies every individual evaluation equation. Its multiplied spatial block is $H\otimes I_m$. Lemma~\ref{lem:relative} lifts this certificate to $\R\otimes_\Q\R$, and Lemma~\ref{lem:field} proves that the metric is Ramsey. This completes both implications.
+
+The count \eqref{eq:bound} is the anchor bound plus $q+1$ averaging lists. If $H_*>0$ belongs to $S$, each $H\succeq0$ in $S$ is the limit of $H+\epsilon H_*\succ0$ in $S$. Conversely limits of such matrices are positive semidefinite and satisfy the equations by closedness. This establishes the claimed closure under the strict-feasibility hypothesis and concludes the proof of Theorem~\ref{thm:main}. \hfill$\square$
+
+\section{Universality without a strict-feasibility hypothesis}
+We now prove Theorem~\ref{thm:univ}. Write $L(x)=\sum_{j=1}^k x_j L_j$ for the given algebraic homogeneous pencil and $C=\{x:L(x)\succeq0\}$. Because $C$ is pointed, $L$ is injective: every vector in its kernel lies in both $C$ and $-C$. Since $C$ is nonzero, the maximum rank $n$ of $L(x)$ on $C$ is positive. There exists $x_0\in C\cap\A^k$ attaining this rank. Indeed the existence of a positive semidefinite matrix of rank at least $n$ is a finite first-order assertion over the real algebraic numbers (principal minors for positive semidefiniteness and a nonzero minor for rank). The real algebraic numbers form a real closed field and are an elementary subfield of $\R$ by quantifier elimination for real closed fields. The assertion therefore has an algebraic witness. The rank cannot exceed $n$.
+
+Set $U=\ker L(x_0)$. For positive semidefinite matrices $P,Q$, $\ker(P+Q)=\ker P\cap\ker Q$: the quadratic value vanishes exactly when both nonnegative quadratic values vanish. Since $L(x_0)+L(x)$ has rank at most $n$ for every $x\in C$, it follows that $U\subseteq\ker L(x)$ for all $x\in C$. Put
+\[
+ W=\{x\in\R^k: L(x)u=0\ \text{for all }u\in U\}.
+\]
+This is an algebraically defined linear subspace containing $C$; $U$ has an algebraic basis by Gaussian elimination. Choose an algebraic orthonormal basis of $U^\perp$ by Gram--Schmidt and let $V$ be the matrix of its $n$ columns. For $x\in W$ the matrix $L(x)$ vanishes on $U$ and is supported on $U^\perp$. Thus
+\[
+ H(x)=V^TL(x)V,\qquad C=\{x\in W:H(x)\succeq0\}.
+\]
+At $x_0$, $H(x_0)\succ0$. A neighborhood of $x_0$ relative to $W$ lies in $C$, so $W=\spn C$. The map $H:W\to\Sym_n(\R)$ is injective since $L(x)=VH(x)V^T$ on $W$ and $L$ is injective. Its image $S$ is a linear subspace defined over $\A$, with $H(x_0)\succ0$. Choose an algebraic basis of its orthogonal complement under the trace pairing to obtain equations $\tr(A_i H)=0$.
+
+Apply Theorem~\ref{thm:main} to $S$. The map $x\mapsto H(x)\otimes I_{3n}$ is a linear isomorphism from $W$ to the span of the closed Ramsey metric cone; the latter spans the full image of $S$ since a positive-definite point permits small perturbations in every direction of $S$. Under this map $C$ corresponds to the closed Ramsey metric cone. Also $\ri C$ consists exactly of the points $x$ with $H(x)\succ0$. One implication is openness. For the other, if $H(x)$ is singular then a nonzero kernel vector $v$ gives $v^T(H(x)-\epsilon H(x_0))v<0$ for any $\epsilon>0$, ruling out relative interior. This proves the relative-interior assertion.
+
+Finally, let $L_*$ be an invertible algebraic matrix with $L_*^TL_*=H(x_0)\otimes I_m$ (e.g., Cholesky). The transformed configuration $X'=L_*X$ is Ramsey in its original Euclidean metric and is spherical. Its coordinates still belong to a finite algebraic extension of $\Q(t)$. Its metric cone is congruent to the old one by $M'\mapsto L_*^T M'L_*$, an invertible linear change preserving positivity and closure. This completes the proof. \hfill$\square$
+
+\section{Consequences and examples}
+\begin{corollary}[Compact spectrahedron sections]\label{cor:spectrahedron}
+Every nonempty bounded spectrahedron
+\[
+ P=\{x\in\R^k: A_0+\textstyle\sum_j x_j A_j\succeq0\}
+\]
+with real algebraic coefficients is affinely isomorphic to an affine hyperplane section of a closed Ramsey metric cone. The relative interior of $P$ corresponds precisely to the positive-definite Ramsey metrics in that section.
+\end{corollary}
+\begin{proof}
+Homogenize to the cone $C=\{(x,z):z\ge0,\ zA_0+\sum_j x_j A_j\succeq0\}$, represented by a block diagonal pencil including the scalar $z$. If $(x,0)\in C$ with $x\ne0$, every $y\in P$ yields $y+\lambda x\in P$ for all $\lambda\ge0$, contradicting boundedness. Thus all nonzero points of $C$ have $z>0$; the cone is nonzero and pointed, and $C\cap\{z=1\}=P\times\{1\}$. Apply Theorem~\ref{thm:univ} and transport the affine hyperplane. The map $(y,z)\mapsto(zy,z)$ is a homeomorphism between $P\times(0,\infty)$ and the nonzero cone, also between the corresponding relative ambient spaces with $z>0$. Thus relative interiors correspond as claimed.
+\end{proof}
+
+\paragraph{A genuinely curved example.}
+For $n=3$ take $A_1=\operatorname{diag}(1,-1,0)$ and $A_2=\operatorname{diag}(0,1,-1)$. Then $S$ consists of all symmetric matrices with equal diagonal entries. The original configuration ($d=27$) is Ramsey since $I_3\in S$. All $H\succ0$ give spherical metrics, but only those with equal diagonal give Ramsey metrics. Its closed Ramsey cone has the normalized section
+\[
+ H=\begin{pmatrix}1&x&y\\x&1&z\\y&z&1\end{pmatrix}\succeq0.
+\]
+Equivalently $|x|,|y|,|z|\le1$ and $1+2xyz-x^2-y^2-z^2\ge0$, by the principal-minor characterization. This is the three-variable correlation elliptope, not a polytope: in the plane $z=0$ its section is the unit disk $x^2+y^2\le1$. In particular the closed cone is nonpolyhedral, and the admissible metrics cannot be described by finitely many homogeneous scalar linear inequalities alone. A spherical non-Ramsey perturbation is $H=\operatorname{diag}(1+\epsilon,1,1)$ for every $\epsilon>0$. This example differs from a simplex, whose full positive-definite metric space is Ramsey; here the Ramsey space is a proper matrix slice of the ordinary spherical space.
+
+\paragraph{Encoding size.} For this elliptope example $m=9$, $d=27$, $q=2$, the bound gives $400+3\cdot9\cdot16=832$ points. The arbitrary coefficient constraints may also be redundant: the algorithm can remove them by linear algebra but the theorem does not require independence. In general $q$ can be chosen at most $\binom{n+1}{2}$, so a universal realization uses $O(n^4)$ points. The dimension depends on the rank after facial reduction, not on the size of a possibly singular original pencil.
+
+\begin{corollary}[Rational coordinate functions]\label{cor:rational}
+If the matrices $A_i$ in Theorem~\ref{thm:main} have rational entries, its conclusion can also be realized with coordinates in $\Q(t)$, at the expense of replacing $m=3n$ by $m=12n$ and $d=mn$ in the point bound and in the tensor-product metrics.
+\end{corollary}
+\begin{proof}
+Every rational positive-definite matrix $B$ has a factor $D\in\Q^{4n\times n}$ with $D^TD=B$. Indeed rational symmetric elimination gives $B=L^T\operatorname{diag}(b_1,\ldots,b_n)L$ with $L$ rational and each $b_j$ positive rational. Write $b_j=a_j/c_j$ with positive integers $a_j,c_j$. By Lagrange's four-square theorem, $a_jc_j=\sum_{k=1}^4 v_{jk}^2$ for integers $v_{jk}$; hence $b_j=\sum_k(v_{jk}/c_j)^2$. A block-supported rectangular factor for the diagonal matrix, followed by $L$, gives $D$. Apply this also to $I_n-B_i$ to obtain $C_i$. Stacking three $4n\times n$ blocks now gives frames in $m=12n$ rows, with the same Gram identity \eqref{eq:gram}. Any rational orthonormal frame extends to a rational orthogonal matrix: successively use the reflection $I-2ww^T/(w^Tw)$ with $w$ the difference of two unit vectors, omitting it if the vectors coincide, and continue in the remaining orthogonal coordinate complement. Thus $R_0$ can be chosen rational for the new $Y_0(0)$, as can every $U_F$. The anchor and averaging arguments use only $m\ge n+1$ and the mixed Gram identity. They apply verbatim, with $K=\Q$ and the indicated dimensions. \end{proof}
+This rational-function version applies directly to strictly feasible rational sections. For an originally non-strict rational pencil, the facial reduction in Section~6 may require algebraic coefficients, so we do not claim a rational-function realization of every such pencil by this argument.
+
+\paragraph{Semidefinite feasibility as a geometric existence question.}
+For a system $\tr(A_iH)=0$, the associated spherical $X$ admits some positive-definite affine deformation which is Ramsey if and only if the homogeneous system has a positive-definite solution. This is a precise equivalence of existence problems. We make no complexity-hardness claim, and in particular no claim about deciding real SDP feasibility in a specified bit model.
+
+\section{Reproduction, scope and research directions}
+The accompanying \texttt{verify.py} checks exact finite versions of the anchor rank for $n=1,2,3$, the signed averaging identities, and the mixed Gram identity with diagonal and nondiagonal algebraic matrices. Modular ranks certify nonvanishing of selected rational minors (the upper ranks follow from the exhibited quadratic identities). The written proof, not the tests, establishes the all-dimensional results. The script also prints the point bound for the elliptope. No new Lean proof is supplied.
+
+The closest catalog precursor is \cite{poly}, which encodes homogeneous linear systems of positive scalar weights via independent two-dimensional orbit blocks. Our construction replaces those scalar weights by a full matrix of weights on a multiplicity space, controls ordinary quadratic restrictions by finite frame anchors, and uses an algebraic diagonal tensor component to allow facial reduction. This is an extension of the source result rather than a restatement. We consulted the local theorem index and its web index, selected Euclidean Ramsey entries and the direct precursor. A targeted external search found related classification and circle/spherical results, but did not establish publication priority. The result is a candidate substantial research contribution, not a claim of an independently certified breakthrough.
+
+\paragraph{Further research questions.}
+Can arbitrary real (not necessarily algebraic) spectrahedral cones be realized? The present proof uses algebraicity to identify the two copies of every matrix coefficient in a direct tensor component. With transcendental coefficients this step does not follow. Can the ambient dimension $3n^2$ or the $O(n^4)$ point bound be reduced substantially, perhaps to $O(n)$ dimensions for structured pencils? Can the rational-function variant in Corollary~\ref{cor:rational} achieve the same ambient dimension as the algebraic construction, and can it handle facial reduction without algebraic coefficients? Can one classify which singular boundary metrics themselves give lower-dimensional Ramsey projections? The closure theorem does not imply such a property. Finally, can the finite anchor, relative tensor component and frame identities be formalized in Lean on top of family 172?
+
+\begin{thebibliography}{9}
+\bibitem{class} OpenAI, \emph{A classification of finite Euclidean Ramsey configurations}, September 23, 2026, Theorem 1.1. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned manuscript directory}.
+\bibitem{web172} ProveIt theorem catalog, \emph{172.1 --- A classification of finite Euclidean Ramsey configurations}, statement file (blob \texttt{29433da7d0712d0b2778f70900a8f2b2a465bef7}). \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean/172.1-a-classification-of-finite-euclidean.md}{Catalog entry}.
+\bibitem{poly} ProveIt research packages, \emph{Universality of Euclidean Ramsey metric cones}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_metric_universality}{Package}, Theorems 1.1--1.3 and Section 3.
+\bibitem{lean} OpenAI, \emph{Classification of finite Euclidean Ramsey configurations: Lean scope}, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md}{pinned scope note}.
+\bibitem{catalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem catalog} and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}, inspected December 2, 2026.
+\bibitem{rcf} A. Tarski, \emph{A Decision Method for Elementary Algebra and Geometry}, 2nd ed., University of California Press, 1951. Used only for the real-closed-field algebraic witness in facial reduction.
+\end{thebibliography}
+\end{document}

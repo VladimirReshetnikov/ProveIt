@@ -1,0 +1,333 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{17354B}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={Sharp Ramsey thresholds for independent rotations by confluence}]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Sharp Ramsey thresholds for independent rotations}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}\newcommand{\C}{\mathbb C}
+\newcommand{\OO}{\mathcal O}\newcommand{\mm}{\mathfrak m}\newcommand{\tr}{\operatorname{tr}}\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Span}{\operatorname{span}}\newcommand{\Sym}{\operatorname{Sym}}
+\setlength{\emergencystretch}{2em}
+\title{\color{ink}\bfseries Sharp Ramsey thresholds for independent rotations\\[3pt]\large A confluence method and exact polynomial rank certificates}
+\author{AI-assisted research note for ProveIt}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the tensor-field classification of Euclidean Ramsey configurations (OpenAI Math family 172), we determine the maximum size of a Ramsey sample on the independent two-phase rotation orbit in $\R^4$: it is $19$, not $20$. For three independent phases in $\R^6$, every sample of at most $34$ points is Ramsey, every $35$-term arithmetic-progression sample is non-Ramsey, every interior deletion from a $36$-term progression is Ramsey, and no sample of $36$ or more points is Ramsey. For $2\le k\le11$ independent phases, the exact largest cardinality guaranteed to be Ramsey is $2k^2+6k-2$; the largest possible Ramsey cardinality is either this number or one greater. In every dimension $2k$ with $k\ge11$, every sample of at most $2k^2+2k+42$ points is Ramsey. The new proof replaces the variable exponents of an arbitrary sample by a confluent polynomial space, and reduces the universal cardinality problem to finite polynomial-matrix interpolation. Exact modular determinants establish the rank statements used in the specified finite range. No independence of the new proof from the classification, Lean verification, or priority beyond the targeted literature check is claimed.
+\end{abstract}
+
+\section{Statement and motivation}
+A finite nonempty Euclidean set is \emph{Ramsey} if for each number of colors $r\ge2$ some dimension $D$ has the property that every $r$-coloring of $\R^D$ contains a monochromatic congruent copy of the set. No scaling and no measurability assumption are permitted.
+
+Fix $k\ge2$, positive real algebraic weights $w_1,\ldots,w_k$, and unit complex numbers $z_1,\ldots,z_k$ algebraically independent over $\Q$. Define
+\begin{equation}\label{eq:orbit}
+ p_n=(w_1\Re z_1^n,w_1\Im z_1^n,\ldots,w_k\Re z_k^n,w_k\Im z_k^n),\qquad n\in\Z.
+\end{equation}
+Write $A_S=\{p_n:n\in S\}$ for a nonempty finite set $S\subset\Z$, and put
+\begin{equation}\label{eq:Q}
+ D=\{0,\pm e_1,\ldots,\pm e_k\}\subset\Z^k,\qquad
+ Q=|D+D|=2k^2+2k+1.
+\end{equation}
+Here $e_i$ denotes a standard coordinate vector, and the integer $Q$ should not be confused with the field $\Q$. The points are distinct and lie on a sphere of radius $R=(\sum w_i^2)^{1/2}$. Let $g_k$ be the largest integer $m$ for which every $m$-point sample is Ramsey, and $b_k$ the largest cardinality of any Ramsey sample. The statements are for every fixed choice of phases and weights as above.
+
+\begin{theorem}[Sharp thresholds and universal bounds]\label{thm:main}
+Assume the tensor-field classification in \cite{classification}. For every $2\le k\le11$:
+\begin{enumerate}
+\item Every sample of at most $Q+4k-3$ points is Ramsey.
+\item Every arithmetic progression of $Q+4k-2$ indices gives an inclusion-minimal non-Ramsey configuration.
+\item Every sample of at least $Q+4k-1$ points is non-Ramsey.
+\end{enumerate}
+Thus $g_k=2k^2+6k-2$ and $g_k\le b_k\le g_k+1$. For $k=2,3$ one has $b_k=g_k+1$. In fact, deleting any one interior index from an arithmetic progression of $g_k+2$ indices gives a Ramsey sample for $k=2,3$. For all $k\ge11$, every sample of at most $Q+41=2k^2+2k+42$ points is Ramsey.
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{rrrr@{\qquad}l}
+\toprule
+$k$ & ambient dimension & $Q$ & $g_k$ & $b_k$\\
+\midrule
+2&4&13&18&19\\
+3&6&25&34&35\\
+4&8&41&54&54 or 55\\
+5&10&61&78&78 or 79\\
+6&12&85&106&106 or 107\\
+7&14&113&138&138 or 139\\
+8&16&145&174&174 or 175\\
+9&18&181&214&214 or 215\\
+10&20&221&258&258 or 259\\
+11&22&265&306&306 or 307\\
+\bottomrule
+\end{tabular}
+\end{center}
+The previous independent-rotation note \cite{rotation} proved $Q+5\le g_k\le b_k\le Q+4k-1$, with $g_2=18$ and $19\le b_2\le20$. Theorem~\ref{thm:main} resolves its explicit two-phase maximum question, determines both thresholds for three phases, and improves the guaranteed threshold by up to $36$ points in the certified range. It also gives a uniform improvement for unbounded $k$. Our proof of the bounds for $k\le11$ is computer-assisted in the precise sense that specified integer or finite-field determinants must be nonzero; the implication from those determinants to statements about \emph{all} integer samples and all independent phases is mathematical. The finite range is not a bound on sample indices or on the number of colors.
+
+\section{Tensor and jet criteria used in the proof}\label{sec:jet}
+\subsection{The imported classification and local formulation}
+For a full-affine-span set $\{u_1,\ldots,u_m\}\subset\R^d$, let $F=\Q((u_i)_j:i,j)$, $B=F\otimes_\Q F$ and let $\mu:B\to F$ multiply tensor factors. Write $v_i=(1,u_i)^T$ and use superscripts $L,R$ for the left and right embeddings. The classification theorem in \cite{classification} states that the set is Ramsey precisely when there is a matrix $P\in M_{d+1}(B)$ such that
+\begin{equation}\label{eq:classification}
+ (v_i^L)^TPv_i^R=0\quad(1\le i\le m),\qquad
+ \mu(P_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+\end{equation}
+There is no prescribed multiplication value for the constant row or column. We take this theorem as an input, exactly as stated in the web catalog. The following local and jet reductions are those of \cite{rotation}; we give their arguments for completeness and to specify all hypotheses of the new confluence step.
+
+A shift of all indices is an orthogonal rotation, and division of the shifted indices by their positive gcd replaces each $z_i$ by a common integer power. Algebraic independence is preserved by such powers (including negative powers), since the corresponding substitution in Laurent polynomials is injective. For $m\ge2$ we may consequently assume $0\in S$ and $\gcd S=1$. Put $E=\Q(w_1,\ldots,w_k)$ and $K=E(i)$, a number field. Then $E\subset F$ by $p_0$, and
+\begin{equation}\label{eq:field} F(i)=K(z_1,\ldots,z_k).\end{equation}
+Indeed the complex coordinates supply all $z_j^n$, $n\in S$, and B\'ezout recovers $z_j$; the converse follows from $\overline z_j=z_j^{-1}$. The phases are algebraically independent over $K$ as $K/\Q$ is algebraic.
+
+In \eqref{eq:classification} we can use the relative complex tensor product $F(i)\otimes_K F(i)$. For the descent, the natural map to $F\otimes_E F$ preserves multiplication. A primitive element $\theta$ of the separable extension $E/\Q$ has minimal polynomial $(T-\theta)g(T)$ over $E$, with $g(\theta)\ne0$. In $E\otimes_\Q E$ the idempotent $e=g(T)/g(\theta)$ satisfies $\mu(e)=1$ and $e(c^L-c^R)=0$ for $c\in E$. Multiplying lifts by $e$ defines a multiplicative map $F\otimes_E F\to F\otimes_\Q F$ preserving multiplication residues. The relative complex tensor is the scalar extension of the real relative tensor to $K$; averaging a solution with its conjugate in the real-coordinate basis descends it. (The case $E=\Q$ uses $e=1$.) Thus both directions hold.
+
+Let $x_j=z_j^L$, $y_j=z_j^R$, $L=K(x_1,\ldots,x_k)$, and use local variables $y_j=x_j(1+h_j)$. Set
+\[ \OO=L[h_1,\ldots,h_k]_{(h_1,\ldots,h_k)},\qquad \mm=(h_1,\ldots,h_k)\OO. \]
+Multiplication becomes residue at $h=0$. The relative tensor ring embeds into $\OO$ by \eqref{eq:field}. Conversely, a local solution can be multiplied by a common polynomial denominator $b(x,y)$ nonzero at $y=x$ and divided by $b(x,x)$ in the left factor. This puts it in the relative tensor ring with unchanged residues and preserves the homogeneous equations. Hence the local problem is equivalent to the tensor problem.
+
+Write $V_n(x)=(x^{an})_{a\in D}$ with $x^a=\prod_j x_j^{a_j}$. There is an invertible constant matrix $C\in M_{2k+1}(K)$ with $v_n=C V_n(x)$, obtained by expressing real and imaginary parts in $z_j^n,z_j^{-n}$. It is block diagonal between the constant and spatial coordinates. In the variable $W=C^TPC$ the evaluation columns are
+\begin{equation}\label{eq:cols}
+ c_{ab}(h)=\bigl(x^{(a+b)n}(1+h)^{bn}\bigr)_{n\in S}\in\OO^S,\qquad a,b\in D.
+\end{equation}
+Here $(1+h)^{bn}=\prod_j(1+h_j)^{b_j n}$. The natural sphere target $W^*=C^T\operatorname{diag}(-R^2,I_{2k})C$ has entries $W^*_{00}=-R^2$, $W^*_{e_j,-e_j}=W^*_{-e_j,e_j}=w_j^2/2$, and all others zero. Its residual $G=\sum W^*_{ab}c_{ab}$ has second-order term
+\begin{equation}\label{eq:residual}
+ G\equiv \tfrac12(n^2)_{n\in S}\sum_j w_j^2h_j^2\pmod{\mm^3\OO^S}.
+\end{equation}
+This follows by expanding $(1+h_j)^n+(1+h_j)^{-n}-2=n^2h_j^2+O(h_j^3)$.
+
+\subsection{The dual test}
+For $q\in D+D$ let $\lambda_q=x^q$, $U_q=(\lambda_q^n)_n$, and $T_q=(n\lambda_q^n)_n$. All $\lambda_q$ are distinct. Columns in the same group $a+b=q$ have common residue $U_q$ and first-order differences $T_q\langle b-b',h\rangle$. Their direction spans $E_q$ are as follows (the vector spaces are over $L$):
+\begin{equation}\label{eq:directions}
+\begin{array}{c|c}
+q&E_q\\ \hline
+0&L^k\\
+\pm e_i&Le_i\\
+\pm2e_i&0\\
+\sigma e_i+\tau e_j,\ i<j,\ \sigma,\tau\in\{\pm1\}&L(\sigma e_i-\tau e_j).
+\end{array}
+\end{equation}
+The table follows by listing decompositions as a sum of two elements of $D$. It also gives \eqref{eq:Q}. Put $H_j=L[h_1,\ldots,h_k]_j$ for homogeneous forms of degree $j$. The second-order correction space $\mathcal V\subset L^S\otimes H_2$ is generated by $U_q f$ and $T_q\langle d,h\rangle \ell$ with $f\in H_2$, $d\in E_q$, and $\ell\in H_1$.
+
+A functional on this space's ambient vector space is represented by a symmetric matrix $F(t)$ whose entries belong to $\mathcal L_S=\Span_L\{t^n:n\in S\}$: the coefficient of $t^n$ in $F_{ij}$ is the value on the coordinate vector at $n$ times $h_i h_j$. Off-diagonal entries are repeated, not divided by two. The functional annihilates $\mathcal V$ exactly when
+\begin{equation}\label{eq:dual}
+ F(\lambda_q)=0,\qquad F'(\lambda_q)d=0\quad(q\in D+D,\ d\in E_q).
+\end{equation}
+Its value on \eqref{eq:residual} is
+\begin{equation}\label{eq:trace}
+ \tfrac12\sum_j w_j^2 F_{jj}''(1),
+\end{equation}
+since $F'(1)=0$. We refer to \eqref{eq:dual} as the dual system.
+
+\begin{lemma}[Jet tests, from \cite{rotation}]\label{lem:jet}
+If $|S|\ge2k+1$ and the dual system has only the zero solution, then $A_S$ is Ramsey. If $|S|\ge Q+2k$ and the dual system has a solution with \eqref{eq:trace} nonzero, then $A_S$ is non-Ramsey.
+\end{lemma}
+\begin{proof}
+First, generalized Hermite interpolation holds for any $m$ distinct integer powers $t^n$: evaluation at positive nodes with initial segments of derivatives and at most $m$ total conditions has full row rank. To see this in the square case, substitute $t=e^s$. A nonzero combination of $m$ exponentials of distinct real exponents has at most $m-1$ real zeros with multiplicities, by dividing by one exponential, differentiating and using Rolle induction. The rectangular statements follow by choosing an appropriate square subset. Applying this at $x_j$ distinct positive primes makes the nodes $x^q$ positive and distinct. The resulting rank therefore holds over $L$ by nonvanishing of a rational minor. This argument also shows the full affine span in \eqref{eq:orbit} when $m\ge2k+1$, by the $2k+1$ columns with exponents $a\in D$.
+
+For sufficiency, let $I$ be the module generated by \eqref{eq:cols} in $\OO^S$. Generate a submodule $J'\subset\mm^2\OO^S$ by $\mm^2$ times one representative from each group, and $\mm$ times the differences of columns within each group. Its image modulo $\mm^3$ is precisely $\mathcal V$. If the dual is zero, $\mathcal V=L^S\otimes H_2$; Nakayama's lemma gives $J'=\mm^2\OO^S$. Since $J'\subset\mm I$ and $G\in\mm^2\OO^S$, the coefficients of $W^*$ can be corrected by elements of $\mm$ to make the evaluations exactly zero. This is a genuine local lift, not a mere second-order solution. Use \eqref{eq:classification} and descent.
+
+For necessity, suppose a local solution $W$ exists. Its degree-zero part has the form $W^*+A$ with $A$ skew and supported in the constant row and column: the spatial block is prescribed, and the remaining affine linear residual vanishes by full affine span. At degree one the equation is
+\[\sum_q U_q\sum_{a+b=q}(W_1)_{ab}+\sum_{b\ne0} T_b A_{0b}\langle b,h\rangle=0.\]
+The $Q+2k$ columns $U_q$ and $T_b$ for $b\in D\setminus\{0\}$ are independent by the Hermite argument. Thus $A=0$ and all group sums of the linear part $W_1$ are zero. At degree two, the terms from $W_2$ and $W_1$ belong to $\mathcal V$, so \eqref{eq:residual} must belong to $\mathcal V$. Any dual solution with \eqref{eq:trace} nonzero contradicts this.\end{proof}
+
+The old note provides this second-order test, but its proof of the bounds did not analyze arbitrary large samples by confluence. That is the new ingredient below.
+
+\section{Confluence: all samples from one polynomial space}\label{sec:confluence}
+Fix a vector $a=(a_1,\ldots,a_k)$ of positive real numbers such that the $Q$ numbers $s_q=q\cdot a$ are distinct. Set $x_j=e^{\varepsilon a_j}$ temporarily, with real $\varepsilon\ne0$; these are symbolic specializations, not the phases of \eqref{eq:orbit}. Then $\lambda_q=e^{\varepsilon s_q}$, and $t=e^{\varepsilon s}$ changes a matrix $F(t)$ in the dual test into a matrix with entries in $\Span\{e^{\varepsilon ns}:n\in S\}$. The derivative conditions in \eqref{eq:dual} transform to ordinary derivatives at $s_q$, because the factor $\varepsilon e^{\varepsilon s_q}$ is nonzero. In the presence of the derivative condition at $s=0$, the weighted second derivative in \eqref{eq:trace} transforms by multiplication by $\varepsilon^2$.
+
+\begin{lemma}[Confluent basis]\label{lem:confluence}
+For any $m$ distinct integer exponents, the spaces $\Span\{e^{\varepsilon ns}:n\in S\}$ admit bases $f_j(s,\varepsilon)$, $0\le j<m$, for $\varepsilon\ne0$, with limits $s^j$ as $\varepsilon\to0$, including derivatives of every fixed finite order at every fixed finite set of real nodes.
+\end{lemma}
+\begin{proof}
+The matrix $(n^\ell/\ell!)_{0\le\ell<m,n\in S}$ is invertible by the Vandermonde formula. Take constants $c_{jn}$ satisfying $\sum_n c_{jn} n^\ell/\ell!=\delta_{j\ell}$ and define
+\[f_j(s,\varepsilon)=\varepsilon^{-j}\sum_n c_{jn}e^{\varepsilon ns}.\]
+Taylor expansion gives $s^j+O(\varepsilon^{m-j})$ on bounded $s$-intervals, including any fixed derivative order, using the absolutely convergent exponential series. The change of basis is invertible for $\varepsilon\ne0$ because its two factors are an inverse Vandermonde matrix and an invertible diagonal matrix.\end{proof}
+
+The limiting dual system is the following, on symmetric matrices $H(s)$ of degree at most $m-1$:
+\begin{equation}\label{eq:adddual}
+ H(s_q)=0,\qquad H'(s_q)d=0\quad(d\in E_q),
+ \qquad \mathcal T(H)=\sum_i w_i^2 H_{ii}''(0).
+\end{equation}
+In this notation $\mathcal T$ is a functional, not a constraint. Use the directions \eqref{eq:directions} over $\R$. In any of the dual systems, the value conditions give $Q$ scalar rows per symmetric entry, and $q=0$ adds one derivative row per entry. Every nonzero node with a one-dimensional direction adds $k$ rows; the total number of these rows is $2k^3$ (there are $2k+4\binom{k}{2}=2k^2$ such nodes). In a matrix representation use only one row per unordered pair at $q=0$.
+
+\begin{lemma}[Transfer of ranks]\label{lem:transfer}
+For fixed $k,m$ the following hold.
+\begin{enumerate}
+\item If for some $a$ the homogeneous limiting system \eqref{eq:adddual} has zero kernel, then for \emph{every} sample of $m$ distinct integer exponents the dual system \eqref{eq:dual} over $L$ has zero kernel.
+\item If for some $a$ the rows of the limiting system are independent and adding $\mathcal T$ raises rank by one, then for \emph{every} such sample the symbolic dual has a solution on which \eqref{eq:trace} is nonzero.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:confluence} the matrices of the exponential system, in its confluent basis, tend entrywise to the polynomial system, also after appending the second derivative functional. Nonzero minors remain nonzero for sufficiently small nonzero real $\varepsilon$. In case (1) this gives full column rank. In case (2) the original matrix has full row rank (the number of rows is fixed), and the augmented matrix has full row rank plus one. Reversing the change of basis and derivative scaling gives these ranks for the system specialized at $x_j=e^{\varepsilon a_j}$. In the original monomial basis its entries are Laurent polynomials in $x$ over $K$ (and the target has coefficients in $K$). A minor nonzero at a specialization cannot vanish identically over $L=K(x)$. Full column rank or full row rank, respectively, is maximal; appending the functional in case (2) proves it is not in the row span. Elementary linear algebra then gives a kernel vector on which it is nonzero. Algebraic independence of the actual phases ensures these symbolic rank statements apply for those phases. The choice of small $\varepsilon$ can depend on $S$; no uniform analytic estimate is required for this algebraic conclusion.\end{proof}
+
+\section{The reduced polynomial interpolation problem}\label{sec:interp}
+The value and zero-node derivative conditions in \eqref{eq:adddual} are equivalent to factoring
+\begin{equation}\label{eq:factor}
+ H(s)=B_a(s)M(s),\qquad B_a(s)=s\prod_{q\in D+D}(s-s_q).
+\end{equation}
+The polynomial $B_a$ is even, monic, has degree $Q+1$, and has a double zero at zero and simple zeros elsewhere. In particular $B_a''(0)\ne0$. At other nodes the derivative condition becomes $M(s_q)d=0$. Opposite nodes have identical direction spans, so splitting $M$ into its even and odd parts gives independent systems. Write
+\[M(s)=N(s^2)+s\widetilde N(s^2),\]
+where both are symmetric polynomial matrices. Set $A_i=a_i^2$ and $D_{ij}^{\pm}=(a_i\pm a_j)^2$. For either matrix $N(X)$ the reduced system is
+\begin{equation}\label{eq:reduced}
+ N(A_i)e_i=0,\qquad N(D_{ij}^{\sigma})(e_i-\sigma e_j)=0\quad(i<j,\ \sigma=\pm1).
+\end{equation}
+There are $k^3$ scalar rows. All the nodes appearing here are distinct because the additive nodes $s_q$ are distinct up to the specified opposite pairs. The weighted second derivative only sees the even part: $\mathcal T(H)=B_a''(0)\sum_i w_i^2 N_{ii}(0)$.
+
+For degree at most $d$, off-diagonal entries of a solution necessarily have the form
+\begin{equation}\label{eq:offdiag}
+ N_{ij}(X)=(X-A_i)(X-A_j)P_{ij}(X),\quad P_{ij}=P_{ji},\quad\deg P_{ij}\le d-2.
+\end{equation}
+The rows of \eqref{eq:reduced} indexed by a third vertex $\ell\notin\{i,j\}$ are
+\begin{equation}\label{eq:third}
+ (D-A_\ell)(D-A_i)P_{\ell i}(D)
+ -\sigma(D-A_\ell)(D-A_j)P_{\ell j}(D)=0,
+ \qquad D=D_{ij}^{\sigma}.
+\end{equation}
+There are $2(k-2)\binom{k}{2}$ such equations. The diagonal entries $N_{ii}$ must have values
+\begin{equation}\label{eq:diag}
+ N_{ii}(A_i)=0,\qquad N_{ii}(D_{ij}^{\sigma})=\sigma N_{ij}(D_{ij}^{\sigma})\quad(j\ne i),
+\end{equation}
+where $D_{ij}^{\sigma}=D_{ji}^{\sigma}$ by the squares. These are $2k-1$ distinct nodes for each $i$.
+
+Define $M_k(a)$ as the square coefficient matrix of \eqref{eq:third} on the coefficients of $P_{ij}$ of degree at most $2k-5$. Its size is
+\[ n_k=2(k-2)\binom{k}{2}=k(k-1)(k-2).\]
+For $k=2$ the matrix is empty, with determinant $1$, and a negative degree bound means the zero polynomial. Define $M_k^+(a)$ using degree at most $2k-4$ instead, so it has one additional coefficient per pair. For that larger degree, form a linear functional $T_k$ on the coefficients of the $P_{ij}$ by using the unique diagonal interpolation \eqref{eq:diag} with degree at most $2k-2$, and taking $\tr N(0)$. Explicitly, for the set
+\[\mathcal D_i=\{A_i\}\cup\{D_{ij}^{\sigma}:j\ne i,\ \sigma=\pm1\},\qquad
+ L_i(D)=\prod_{v\in\mathcal D_i\setminus\{D\}}\frac{-v}{D-v},\]
+one has
+\begin{equation}\label{eq:traceformula}
+ T_k(P)=\sum_{i<j}\sum_{\sigma=\pm1}\sigma\bigl(L_i(D_{ij}^{\sigma})+L_j(D_{ij}^{\sigma})\bigr)
+ (D_{ij}^{\sigma}-A_i)(D_{ij}^{\sigma}-A_j)P_{ij}(D_{ij}^{\sigma}).
+\end{equation}
+This is simply the Lagrange formula at zero, summed over all diagonals. All operations are rational when $a$ is rational.
+
+\begin{lemma}[Polynomial rank criterion]\label{lem:polyrank}
+Suppose $a$ has distinct additive nodes and $\det M_k(a)\ne0$.
+\begin{enumerate}
+\item The reduced system \eqref{eq:reduced} on symmetric matrices of degree at most $2k-3$ has zero kernel.
+\item On degree at most $2k-2$ it has full row rank $k^3$ and kernel dimension $\binom{k}{2}$.
+\item If the row $T_k$ is not in the row span of $M_k^+(a)$, the reduced kernel in (2) contains a matrix with nonzero trace at zero. For any fixed positive weights, some permutation of $a$ gives a kernel matrix with $\sum_i w_i^2N_{ii}(0)\ne0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+At the smaller degree, \eqref{eq:offdiag}--\eqref{eq:third} and invertibility force all off-diagonal entries to vanish. Each diagonal then has $2k-1$ roots by \eqref{eq:diag}, more than its degree, so it vanishes. For the larger degree, the additional column in each pair is free after solving the square system with the lower coefficients: $M_k^+$ has rank $n_k$. Each choice in its kernel determines the diagonal entries uniquely by interpolation at the $2k-1$ nodes. Conversely the resulting matrix satisfies every row of \eqref{eq:reduced}. Its kernel dimension is $\binom{k}{2}$; subtracting from $\binom{k+1}{2}(2k-1)$ gives rank $k^3$, the row count. The trace formula proves (3) by linear duality. For positive weights, permuting the $a_i$ and the matrix coordinates permutes the diagonal vector. Summing the weighted value over all $k!$ permutations gives $(k-1)!(\sum_i w_i^2)\tr N(0)\ne0$, so at least one permutation works.\end{proof}
+
+\section{Exact finite certificates}\label{sec:cert}
+We establish the following arithmetic facts using only integer and modular arithmetic. The verification program is included in the package; its output is recorded in \texttt{verification.txt}. In this section we use zero-based indices in the program, and $1$-based indices in the mathematics.
+
+\begin{proposition}[Certified ranks]\label{prop:cert}
+For every integer $2\le k\le11$, take $a_i=10^{i-1}$. The additive nodes are distinct, $\det M_k(a)\ne0$, and $T_k$ is not in the row span of $M_k^+(a)$.
+\end{proposition}
+\begin{proof}
+Use the prime $p=1000000007$. The program checks primality by trial division and distinctness of the $Q$ nodes modulo $p$, which also ensures that all denominators in \eqref{eq:traceformula} are nonzero modulo $p$. Order pairs $(i,j)$ lexicographically; order equations by $(i,j)$, third index $\ell$ increasingly, and sign $+1$ before $-1$. Within each column block order the coefficients by increasing degree. Let $\Delta_k$ be the determinant of $M_k$; let $\Gamma_k$ be the determinant obtained from $M_k^+$ by retaining all columns of degree at most $2k-5$, then appending the column of degree $2k-4$ for the first pair, and appending the row $T_k$ at the bottom. This is an $(n_k+1)$-square minor of the augmented matrix. Computations modulo $p$ give:
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$k$&$n_k$&$\Delta_k\bmod p$&$\Gamma_k\bmod p$\\
+\midrule
+2&0&1&850048491\\
+3&6&962694205&874947393\\
+4&24&593769731&856456126\\
+5&60&655850050&345221012\\
+6&120&254100445&696429310\\
+7&210&33757843&537534480\\
+8&336&44028416&448764934\\
+9&504&386350929&344060423\\
+10&720&950003054&529215671\\
+11&990&914827858&962636705\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each determinant is computed by pivoting Gaussian elimination, multiplying pivots and row-swap signs. Nonzero reduction of a rational number with denominators prime to $p$ certifies nonzero over $\Q$. The displayed minors establish both rank assertions. This is a finite exact proof certificate: no numerical tolerances or random choices enter.\end{proof}
+
+\paragraph{A small transparent example.} The two-phase case needs no modular computation for these two ranks. Take $a=(1,4)$, whose nodes $0,\pm1,\pm2,\pm3,\pm4,\pm5,\pm8$ are distinct. At larger degree $d=2$, use
+\[N(X)=\begin{pmatrix}(X-1)(X+47)/8&(X-1)(X-16)\\(X-1)(X-16)&2(X-16)(X-13)\end{pmatrix}.\]
+At $X=1,16$ the relevant column is zero, at $25$ the columns agree, and at $9$ the columns are negatives, so \eqref{eq:reduced} holds. Its trace at zero is $-47/8+416=3281/8\ne0$. At the smaller degree $d=1$ the off-diagonal entries vanish by their two roots and the diagonal entries vanish by their three roots. This gives a purely analytic proof of the new four-dimensional upper bound after the transfer argument below.
+
+\section{Derivation of the sharp cardinality results}\label{sec:proof}
+\subsection{Uniform positive threshold}
+Take $m=Q+4k-3$ with $2\le k\le11$. In \eqref{eq:factor} the matrix $M$ has degree at most $m-1-(Q+1)=4k-5$. Its even and odd parts therefore have polynomial degrees at most $2k-3$ in $s^2$. By Proposition~\ref{prop:cert} and Lemma~\ref{lem:polyrank}(1), both vanish. Lemma~\ref{lem:transfer}(1) gives zero dual kernel for every $m$-index sample; Lemma~\ref{lem:jet} gives Ramsey-ness. The cardinality bound exceeds $2k+1$. Smaller samples are covered by enlarging to $m$ distinct indices and using heredity of the Ramsey property. This proves the first part of Theorem~\ref{thm:main}.
+
+\subsection{Universal negative threshold}
+Now let $m=Q+4k-1$. The degree of $M$ in \eqref{eq:factor} is at most $4k-3$, so both reduced parts have degree at most $2k-2$. By Lemma~\ref{lem:polyrank}(2), each has full row rank $k^3$. The value and zero-node derivative constraints themselves have full rank $\binom{k+1}{2}(Q+1)$ by ordinary Hermite interpolation; their kernel is exactly \eqref{eq:factor}. On that kernel the remaining rows at opposite nodes are equivalent, by multiplying by nonzero scalars and taking sums and differences, to two copies of the reduced system. Hence all the rows in \eqref{eq:adddual} are independent. By Proposition~\ref{prop:cert} and Lemma~\ref{lem:polyrank}(3) we can permute $a$ so that an even solution has nonzero weighted trace at zero. Because $B_a''(0)\ne0$, appending $\mathcal T$ increases the limiting rank by one. Lemma~\ref{lem:transfer}(2) now applies for every $S$ of this size. Since $m\ge Q+2k$, the negative jet test yields non-Ramsey-ness. Every larger sample contains one of size $m$; by heredity it too is non-Ramsey. In particular, for $k=2$ this rules out \emph{every} 20-point sample, which was not established by the old note.
+
+\subsection{Consecutive samples at the first failure}
+For $m=Q+4k-2$, consider first the consecutive sample $S=\{0,1,\ldots,m-1\}$. We cannot use the rank-transfer lemma for arbitrary $S$ at this cardinality because one parity in the limit has smaller degree. Instead we construct a dual solution in a reciprocal polynomial subspace for the consecutive sample. Let
+\[B_x(t)=(t-1)\prod_{q\in D+D}(t-\lambda_q),\quad d=2k-2,\quad X=t+t^{-1}-2.\]
+Seek a dual solution of the form
+\begin{equation}\label{eq:reciprocal}
+ F(t)=B_x(t)t^dN(t+t^{-1}-2)
+\end{equation}
+with $N$ symmetric of degree at most $d$. Its entries are polynomials of degree at most $Q+1+2d=Q+4k-3=m-1$, so it belongs to $\mathcal L_S$. At $t=1$ there is a double root. At all other nodes, the derivative constraints reduce to
+\begin{equation}\label{eq:multnodes}
+ N(x_i+x_i^{-1}-2)e_i=0,\quad
+ N(x_ix_j^{\sigma}+(x_ix_j^{\sigma})^{-1}-2)(e_i-\sigma e_j)=0.
+\end{equation}
+Opposite nodes give the same equations by reciprocity; the nodes with no directions impose nothing further. The pairing is $\tfrac12 B_x''(1)\sum_i w_i^2N_{ii}(0)$, with $B_x''(1)\ne0$ in $L$.
+
+Specialize $x_i=e^{\varepsilon a_i}$ and scale the polynomial variable by $\varepsilon^{-2}$; the nodes in \eqref{eq:multnodes}, divided by $\varepsilon^2$, tend to $A_i$ and $D_{ij}^{\sigma}$. Use the permutation of $a$ giving nonzero weighted trace from Lemma~\ref{lem:polyrank}(3). At the limit the system on degree $d$ has full row rank $k^3$, and appending weighted trace increases it by one. Both properties persist at small nonzero $\varepsilon$. Changing back to $X$ is an invertible basis transformation and preserves evaluation at zero. Thus the two maximal row ranks hold at a specialization of the Laurent-polynomial matrix \eqref{eq:multnodes}; they hold over $L$ as well. This proves the existence of a symbolic $N$ with nonzero weighted trace. Equation~\eqref{eq:reciprocal} supplies the required dual obstruction. The negative jet test applies, since $m\ge Q+2k$.
+
+An arithmetic progression of $m$ indices is reduced to this case by a common rotation and replacing each phase by a nonzero integer power, which preserves independence. All proper nonempty subsets are Ramsey by the uniform positive theorem. This proves inclusion-minimality and the exact formula for $g_k$.
+
+\subsection{The arbitrary-dimensional improvement}
+The positive argument only requires invertibility at polynomial degree $2k-3$. More generally, let $2\le\ell\le k$ and assume the certificate $\det M_\ell(a)\ne0$ at one tuple. Choose positive $a_1,\ldots,a_k$ such that all $s_q$ are distinct and every $\ell$-subset of coordinates has nonzero determinant $M_\ell$. Such a tuple exists: each determinant is a nonzero polynomial in its selected coordinates, and the finite product of these polynomials and the node-difference polynomials is nonzero. It cannot vanish throughout the open positive orthant. For any $k$-by-$k$ reduced solution of degree at most $2\ell-3$, restrict to an $\ell$-by-$\ell$ principal submatrix. All the corresponding rows of \eqref{eq:reduced} hold in it, so by Lemma~\ref{lem:polyrank}(1) that submatrix vanishes. Every entry lies in such a submatrix, so the whole matrix vanishes. Applying the confluence positive proof at $m=Q+4\ell-3$ gives the uniform guarantee for all $k\ge\ell$. With $\ell=11$ this proves the stated all-dimensional bound.
+
+\section{Exact maximum in dimensions four and six}\label{sec:deletion}
+The previous note already provides Ramsey 19-point samples for $k=2$. We give a simultaneous exact modular check of the positive examples for $k=2,3$, including the new 35-point samples. This is separate from the certificates in Section~\ref{sec:cert}; it uses the original exponential dual, not its additive limit.
+
+\begin{proposition}[Interior deletions]\label{prop:deletion}
+Let $k\in\{2,3\}$ and $g=Q+4k-3$. For $1\le j\le g$, the sample
+\[ S_j=\{0,1,\ldots,g+1\}\setminus\{j\} \]
+is Ramsey.
+\end{proposition}
+\begin{proof}
+There are $g+1$ indices in $S_j$, all nonnegative, containing $0$ with gcd one. We test the dual equations at $x=(2,3)$ for $k=2$ and $x=(2,3,5)$ for $k=3$ over $\mathbb F_p$ with the same prime $p$ as before. Each $\lambda_q=\prod_i x_i^{q_i}$ exists modulo $p$ and the $Q$ nodes are distinct. Write a scalar entry as $\sum_{n\in S_j}v_n t^n$. Its value constraints are the rows $(\lambda_q^n)_{n\in S_j}$ for all $q$, and its derivative constraint at $1$ is the row $(n)_{n\in S_j}$. Row reduction produces rank $Q+1$ and a kernel basis of dimension $g-Q=4k-3$. Use this basis for every symmetric entry of the matrix. At a nonzero node, the remaining logarithmic derivative of a basis vector $v$ is $\sum_n n v_n\lambda_q^n$, which differs from the ordinary derivative by the nonzero factor $\lambda_q$. For each direction $d$ in \eqref{eq:directions} and each coordinate row $i$, impose $\sum_j d_j F'_{ij}(\lambda_q)=0$ in these reduced coordinates.
+
+There are $2k^3$ rows and $\binom{k+1}{2}(4k-3)$ columns. The exact modular elimination in the verifier gives
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$k$&deleted indices&rows&columns&rank for every deletion\\
+\midrule
+2&1--18&16&15&15\\
+3&1--34&54&54&54\\
+\bottomrule
+\end{tabular}
+\end{center}
+Full column rank in this reduced system means that the original dual system has zero kernel modulo $p$. Therefore the original matrix has a nonzero maximal column minor over $\Q$ at this specialization (negative powers have denominators prime to $p$). The same minor is a nonzero Laurent polynomial over $K$, giving zero dual kernel over $L$. The positive jet test proves the claim. These finite computations are reproducible by the elementary matrices defined in this proof and do not assume a generic rank inferred from a floating-point test.\end{proof}
+
+For $k=2,3$, Proposition~\ref{prop:deletion} gives $b_k\ge g_k+1$, and the universal negative result gives the opposite inequality. Shift and step changes preserve independence and congruence as before. Deleting an endpoint instead gives a consecutive block of length $g_k+1$, which is non-Ramsey. All assertions of Theorem~\ref{thm:main} have now been proved.
+
+\section{Geometric consequences and remaining questions}
+\begin{corollary}[Explicit orbits]
+Let $z_j=\exp(i2^{(j-1)/k})$ and $w_j=1/\sqrt{k}$. On this explicit orbit on the unit sphere of $\R^{2k}$ the conclusions of Theorem~\ref{thm:main} hold.
+\end{corollary}
+\begin{proof}
+The real algebraic numbers $1,2^{1/k},\ldots,2^{(k-1)/k}$ are linearly independent over $\Q$ by Eisenstein's criterion for $X^k-2$. A nonzero polynomial relation among their complex exponentials would be a nontrivial algebraic linear relation among exponentials of distinct algebraic arguments, contrary to the Lindemann--Weierstrass theorem. Thus the phases are algebraically independent; the weights are positive algebraic.\end{proof}
+
+\begin{corollary}[Local and fixed-radius versions]
+For $2\le k\le11$ every relatively open nonempty patch of the product torus of \eqref{eq:orbit} contains an inclusion-minimal non-Ramsey sample of $g_k+1$ points. For $k=2,3$ it also contains a Ramsey sample of the same size. Moreover, assuming the radius theorem cataloged in \cite{radius}, all the thresholds and positive/negative sample assertions of Theorem~\ref{thm:main} hold for the corresponding Ramsey problem on sufficiently high-dimensional spheres of any prescribed radius $R'>R$.
+\end{corollary}
+\begin{proof}
+Independence implies $z^u\ne1$ for every nonzero $u\in\Z^k$. Geometric-series averages of nonconstant characters tend to zero, so the orbit is dense (by approximation with trigonometric polynomials). Choose a starting orbit point in the patch, then a nonzero step whose phases are sufficiently close to the identity that the first $g_k+2$ points of the progression stay in the patch. The two sample types follow from the theorem. For the radius statement, each sample is on a sphere of radius $R$, hence has circumradius at most $R$. The imported strict-radius theorem gives the positive assertions for $R'>R$. A non-Ramsey configuration has a fixed finite number of colors allowing avoidance in every ambient Euclidean dimension; restricting the avoiding colorings to spheres proves the negative assertions there. No claim at radius exactly $R$ is made.\end{proof}
+
+\paragraph{What is new and what remains open.} The confluence lemma transfers maximal polynomial ranks to \emph{every} integer sampling pattern, not just arithmetic progressions or generic choices of sample indices. The first-failure obstruction is proved using a reciprocal subspace, where the row-rank argument cannot be invalidated by parity breaking in nonconsecutive samples. The polynomial criterion is dimension-uniform; the exact determinant tests in Proposition~\ref{prop:cert} are established only for $2\le k\le11$. The formula $g_k=2k^2+6k-2$ for all $k$ is a natural conjecture, not a consequence of these finite tests. The maximum $b_k$ for $4\le k\le11$ remains one of two consecutive integers. The general larger-sample upper bound of \cite{rotation} remains in force beyond the certified range. The classification of all samples of size $g_k+1$, explicit avoiding colorings, and quantitative ambient-dimension bounds remain open here.
+
+\paragraph{Source and verification scope.} Both the root theorem index and \texttt{web} index were inspected through GitHub. The exact family 172 statement, the independent-rotation paper, related frequency, multiparameter and jet papers, the web OpenAI index and the Hexagon radius entry were consulted; the review was targeted, not an exhaustive reading of the thousands of entries. A targeted web search for independent-rotation and torus-orbit thresholds found the classification and related Euclidean Ramsey literature but no independent report of these particular thresholds. This is provisional novelty, not a priority or peer-review claim. The mathematical proof assumes \cite{classification}, and the fixed-radius corollary additionally assumes \cite{radius}; the earlier jet reduction is restated with its proof. The finite ranks are proved by exact arithmetic and their implication for arbitrary samples is explained in Sections~\ref{sec:confluence}--\ref{sec:proof}. No Lean kernel verification or independent rebuild of the imported theorem is claimed. No repository files were changed.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\bibitem{classification} OpenAI, \emph{A classification of finite Euclidean Ramsey configurations}, 23 September 2026, family 172. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned source}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean/172.1-a-classification-of-finite-euclidean.md}{catalog statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md}{Lean scope}.
+\bibitem{rotation} ProveIt, \emph{Independent rotations and a sharp sampling-dependent Euclidean Ramsey threshold}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/independent_rotation_ramsey_2026-12-02/paper.tex}{LaTeX source}, blob \texttt{42564787147c63f68091e751b1969acd94c40b69}.
+\bibitem{frequency} ProveIt, \emph{Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves}, 30 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_frequency_threshold}{Research package}.
+\bibitem{multiparameter} ProveIt, \emph{The multiparameter Euclidean Ramsey phase diagram}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/multiparameter_euclidean_ramsey}{Research package}.
+\bibitem{jets} ProveIt, \emph{The Higher-Order Obstruction Hierarchy for Euclidean Ramsey Sets}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_jet_hierarchy}{Research package}.
+\bibitem{radius} D. P\'alv\"olgyi, \emph{Transitive sets and Graham's radius conjecture}, 23 November 2026, \href{https://hexagonmath.org/2611.00890v1}{Hexagon 2611.00890v1}. Cataloged as S10 in \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/hexagon_catalog.tex}{the ProveIt Hexagon catalog}. The result is used under the task's assumption, not independently verified here.
+\end{thebibliography}
+\endgroup
+\end{document}
