@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 265 research packages as delivered,
+- [`packages/`](packages/) holds 270 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -69,23 +69,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (1955 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (1986 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 1869 results have a proof in their paper.
+- 1898 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 81 are imported inputs: published or upstream results that a package
+- 83 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1521 results). The other 353 results
+statement or names its label (1543 results). The other 360 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 276 of them. A
+uses one of the package's imported inputs, and it did for 278 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -225,7 +225,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 127 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 128 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -314,6 +314,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [proveit_three_player_games_and_gaussian_moments_2026-12-01](RESULTS.md#proveit_three_player_games_and_gaussian_moments_2026-12-01) | Gaussian moments with hard normalization — An explicit hierarchy of nearly Gaussian analytic densities, exact moment matching, and a sharp curvature obstruction / The three-player threshold for rational symmetric equilibrium — Cubic arithmetic gates in anonymous common-payoff games | 9 |
 | [quadratic_sparsification_research](RESULTS.md#quadratic_sparsification_research) | Deterministic subexponential approximation and certified energy histograms for dense quadratic Boolean systems | 7 |
 | [quantile_product_research](RESULTS.md#quantile_product_research) | A Truly Subcubic Index for Exact Weighted Quantiles of Pairwise Matrix Sums | 5 |
+| [quantitative_fourier_degree_research](RESULTS.md#quantitative_fourier_degree_research) | Quantitative Violations of the Square-Root Fourier Degree Bound — Fixed-batch amplification and a two-parameter dimension–degree law | 5 |
 | [quantum_energy_density_2026-12-01](RESULTS.md#quantum_energy_density_2026-12-01) | Subexponential approximation of quantum energy density from exact counting — Arbitrary bounded-degree interactions, vanishing density error, and explicit positive tensor states | 4 |
 | [quota_factor_research](RESULTS.md#quota_factor_research) | Approximate Counting of Optimal Quota-Constrained Graph Factors — A multiplicity-normalized matching reduction and a two-partition hardness boundary | 5 |
 | [random_access_space_2026-12-02](RESULTS.md#random_access_space_2026-12-02) | Random-access time in two-thirds-power space — A paging theorem for weighted-path evaluation, a dimension-free bound for multidimensional machines, and $`n^{3/2}`$ time lower bounds for linear space | 11 |
@@ -359,16 +360,17 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 
 ### Dynamical systems and ergodic theory
 
-Directory: [`packages/dynamical-systems-and-ergodic-theory/`](packages/dynamical-systems-and-ergodic-theory/). 2 packages.
+Directory: [`packages/dynamical-systems-and-ergodic-theory/`](packages/dynamical-systems-and-ergodic-theory/). 3 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
+| [octic_billiard_research_2026-12-02](RESULTS.md#octic_billiard_research_2026-12-02) | The rational four-bounce problem for nearly spherical algebraic billiards — A sharp period spectrum and an everywhere local arithmetic obstruction | 5 |
 | [quadratic_dynamics_research](RESULTS.md#quadratic_dynamics_research) | Diophantine universality in reversible quadratic dynamics — One-translation families, smooth fixed schemes, and symplectic undecidability | 8 |
 | [symplectic_periodic_points_research](RESULTS.md#symplectic_periodic_points_research) | The quadratic threshold for rational periodic points — Undecidability in reversible symplectic dynamics with a spherical nonwandering set | 10 |
 
 ### Combinatorics
 
-Directory: [`packages/combinatorics/`](packages/combinatorics/). 11 packages.
+Directory: [`packages/combinatorics/`](packages/combinatorics/). 13 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -380,6 +382,8 @@ Directory: [`packages/combinatorics/`](packages/combinatorics/). 11 packages.
 | [ramsey-circle](RESULTS.md#ramsey-circle) | Quadratic images and sharp thresholds for Ramsey sets on a circle | 10 |
 | [ramsey-multiplicity](RESULTS.md#ramsey-multiplicity) | Ramsey multiplicity from the Sidorenko exponent | 6 |
 | [ramsey_frequency_threshold](RESULTS.md#ramsey_frequency_threshold) | Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves | 6 |
+| [ramsey_helly_research](RESULTS.md#ramsey_helly_research) | The sharp Helly number of Euclidean Ramsey configurations — A generic one-parameter threshold, dense extremal sets, and an effective finite-jet test | 7 |
+| [ramsey_jet_hierarchy](RESULTS.md#ramsey_jet_hierarchy) | The Higher-Order Obstruction Hierarchy for Euclidean Ramsey Sets — Sharp moment laws and effective recognition on rational curves | 5 |
 | [ramsey_recognition_research](RESULTS.md#ramsey_recognition_research) | The exact information complexity of Euclidean Ramsey recognition — A second-jump threshold, local Borel completeness, and the six-dimensional locus of Ramsey circle configurations | 7 |
 | [sharp_common_core_research_2026-11-28](RESULTS.md#sharp_common_core_research_2026-11-28) | Sharp common-core stability — Optimal repair of near-extremal subspace arrangements | 5 |
 | [sparse_szemeredi_research](RESULTS.md#sparse_szemeredi_research) | Quantitative Sparse Szemerédi Theorems — A two-scale transfer, supersaturation, and weighted random Erdős recurrence | 7 |
@@ -399,7 +403,7 @@ Directory: [`packages/algebra/`](packages/algebra/). 6 packages.
 
 ### Probability and statistical mechanics
 
-Directory: [`packages/probability-and-statistical-mechanics/`](packages/probability-and-statistical-mechanics/). 14 packages.
+Directory: [`packages/probability-and-statistical-mechanics/`](packages/probability-and-statistical-mechanics/). 15 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -408,6 +412,7 @@ Directory: [`packages/probability-and-statistical-mechanics/`](packages/probabil
 | [critical_stick_intersections](RESULTS.md#critical_stick_intersections) | Critical intersections of random stick sums — A complete boundary theorem, common divisor exponents, and rare macroscopic coincidences in random permutations | 13 |
 | [crossfield_consequences_2026-12-01](RESULTS.md#crossfield_consequences_2026-12-01) | Six cross-field consequences of the ProveIt theorem catalog — Ground states, planar boundaries, hyperbolic volumes, Tate classes, bosonic capacities and free group factors | 14 |
 | [four_state_critical_scaling_2026-11-30](RESULTS.md#four_state_critical_scaling_2026-11-30) | Finite-size Gaussian laws and sharp repetition costs for four-state tree broadcasting | 4 |
+| [gaussian_parity_research_2026-12-02](RESULTS.md#gaussian_parity_research_2026-12-02) | Gaussian parity correlations: sharp rigidity and hidden permanent complexity — Exact extremizers, quantitative stability, and hardness at near-independence | 9 |
 | [hidden_common_noise_research](RESULTS.md#hidden_common_noise_research) | Sharp One-Bit Information Bounds for Hidden Common Noise — Convex entropy radii, equality cases, and fractional resampling | 7 |
 | [integer_gaussian_recovery_2026-12-01](RESULTS.md#integer_gaussian_recovery_2026-12-01) | Optimal Sample Complexity for Integer Gaussian Source Recovery — A sharp stability radius, a complete minimax rate, and efficient recovery with a known causal order | 11 |
 | [ising_locality_and_smooth_volume_2026-11-30](RESULTS.md#ising_locality_and_smooth_volume_2026-11-30) | An inverse-radius obstruction to local sampling at the tree Ising reconstruction threshold / Exact Volume Complexity Arbitrarily Close to a Euclidean Ball — A direct permanent encoding in analytic strictly convex bodies | 7 |
