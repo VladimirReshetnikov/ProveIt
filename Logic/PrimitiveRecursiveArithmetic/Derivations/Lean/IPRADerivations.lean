@@ -714,6 +714,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.TwistCertifiedLower
 import IPRADerivations.AnalyticNumberTheory.GRH.GaussianEval
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.GRH.QuarticTaylorRightContour
 import IPRADerivations.AnalyticNumberTheory.GRH.OneSidedHorizontalMean
 import IPRADerivations.AnalyticNumberTheory.GRH.OneSidedHorizontalMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.OneSidedHorizontalContour
