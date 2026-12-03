@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimePowerCutoffTable
 
 open_ipra
-open LeanProofs.IPRA.Signum (sg)
+open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open LeanProofs.IPRA.PTm (pred)
 open LeanProofs.IPRA.Foundations
 open BoundedSyntax (BFm formula bit bit_subst bit_cases bounded_reflection)
@@ -240,6 +240,55 @@ theorem comparator_block_cell (m y p j : PTm n) (hj : Γ ⊢[PRAAx] lt j (succ y
   exact (inst2_offB_pair comparatorScanBody j (p*succ y) (pairT y (pairT y m))).eqTrans
     ((FilteredProduct.masked_factor_at keepBody factorBody a y (pairT y m)).eqTrans
       (congrAdd (congrMul (.eqRefl s) ((factor_body_at a y m).eqTrans fac)) (.eqRefl _)))
+
+
+/-- The factor at exponent `j` in the block for base `p`. -/
+abbrev comparatorCell (m y p j : PTm n) : PTm n :=
+  inst2 (offB comparatorScanBody) j (pairT (p*succ y) (pairT y (pairT y m)))
+
+private theorem encoded_keep_iff (y p j : PTm n) (hj : Γ ⊢[PRAAx] lt j (succ y)) :
+    Γ ⊢[PRAAx] Fm.iff (inst2 keepBody (p*succ y+j) y ≐ one)
+      (le one (ap1 primeCode p) ⋏ (le one j ⋏ le (pw p j) y)) := by
+  have hy : Γ ⊢[PRAAx] succ y ≐ succ (pred (succ y)) := congrSucc (pred_succ y).eqSymm
+  have hp : Γ ⊢[PRAAx] baseAt y (p*succ y+j) ≐ p := FiniteSetExponential.pair_fst hy hj
+  have hk : Γ ⊢[PRAAx] exponentAt y (p*succ y+j) ≐ j := FiniteSetExponential.pair_snd hy hj
+  have ha : Γ ⊢[PRAAx] powerAt y (p*succ y+j) ≐ pw p j := congrAp2 powF hk hp
+  have hprime := congrAp1 primeCode hp
+  have read := keep_iff (Γ := Γ) y (p*succ y+j)
+  refine .iffI (.impI ?_) (.impI ?_)
+  · have h := read.wk.iffMp Prf.hyp0
+    exact .andI (le_congr (.eqRefl _) hprime.wk h.andE₁)
+      (.andI (le_congr (.eqRefl _) hk.wk h.andE₂.andE₁) (le_congr ha.wk (.eqRefl _) h.andE₂.andE₂))
+  · exact read.wk.iffMpr (.andI (le_congr (.eqRefl _) hprime.wk.eqSymm Prf.hyp0.andE₁)
+      (.andI (le_congr (.eqRefl _) hk.wk.eqSymm Prf.hyp0.andE₂.andE₁)
+        (le_congr ha.wk.eqSymm (.eqRefl _) Prf.hyp0.andE₂.andE₂)))
+
+/-- The original comparator cell either contributes its checked gcd
+factor or is masked to one by the original prime-power test. -/
+theorem comparator_cell_cases (m y p j : PTm n) (hj : Γ ⊢[PRAAx] lt j (succ y)) :
+    let valid := le one (ap1 primeCode p) ⋏ (le one j ⋏ le (pw p j) y)
+    Γ ⊢[PRAAx] (valid ⋏ (comparatorCell m y p j ≐ gcdFactor p (pw p j) m)) ⋎
+      (neg valid ⋏ (comparatorCell m y p j ≐ one)) := by
+  let a := p*succ y+j
+  let valid := le one (ap1 primeCode p) ⋏ (le one j ⋏ le (pw p j) y)
+  have cases : Γ ⊢[PRAAx] (inst2 keepBody a y ≐ zero) ⋎ (inst2 keepBody a y ≐ one) := by
+    rw [keep_at]
+    exact BoundedSyntax.bit_cases cutoffSyntax ![a,y]
+  have read := comparator_block_cell m y p j hj
+  have select := encoded_keep_iff y p j hj
+  refine .orE cases ?_ ?_
+  · have reject : (inst2 keepBody a y ≐ zero) :: Γ ⊢[PRAAx] neg valid :=
+      .impI (BoundedReflection.one_ne_zero Fm.bot ((select.wk.wk.iffMpr Prf.hyp0).eqSymm.eqTrans Prf.hyp1))
+    have z := (Common.congrSg (Prf.hyp0 (Γ := Γ) (φ := inst2 keepBody a y ≐ zero))).eqTrans sg_zero
+    have e := (congrAdd (congrMul z (.eqRefl (gcdFactor p (pw p j) m)))
+      (congrMonus (.eqRefl one) z)).eqTrans
+        ((congrAdd (zero_mul _) (monus_zero _)).eqTrans (zero_add _))
+    exact .orI₂ (.andI reject (read.wk.eqTrans e))
+  · have s := (Common.congrSg (Prf.hyp0 (Γ := Γ) (φ := inst2 keepBody a y ≐ one))).eqTrans (sg_succ zero)
+    have e := (congrAdd (congrMul s (.eqRefl (gcdFactor p (pw p j) m)))
+      (congrMonus (.eqRefl one) s)).eqTrans
+        ((congrAdd (one_mul _) (monus_self _)).eqTrans (add_zero _))
+    exact .orI₁ (.andI (select.wk.iffMp Prf.hyp0) (read.wk.eqTrans e))
 
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimePowerCutoffTable
