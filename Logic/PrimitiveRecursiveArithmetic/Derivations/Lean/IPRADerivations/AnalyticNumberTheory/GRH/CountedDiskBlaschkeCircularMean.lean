@@ -32,7 +32,7 @@ def evaluationBody : PTm 2 := evaluate (fstT (var 1)) (entry (sndT (var 1)) (var
 def circularMean (C S m : PTm n) :=
   qmul (ofGaussian oneCode m) (sum evaluationBody m (pairT C S))
 
-private theorem evaluation_at (C S i : PTm n) :
+theorem evaluation_at (C S i : PTm n) :
     Γ ⊢[PRAAx] inst2 evaluationBody i (pairT C S) ≐ evaluate C (entry S i) := by
   simp only [evaluationBody, inst2, subst_evaluate, subst_entry, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
