@@ -81,11 +81,11 @@ def traceAddressSum (F b d e k : PTm n) : PTm n := ap2 (sumF addressBody) k (tra
 
 ipra_subst traceAddressSum [subst_ap2, subst_traceData]
 
-private theorem trace_address_sum_zero (F b d e : PTm n) : Γ ⊢[PRAAx]
+theorem trace_address_sum_zero (F b d e : PTm n) : Γ ⊢[PRAAx]
     traceAddressSum F b d e zero ≐ zero :=
   sum_zero _ _
 
-private theorem trace_address_sum_succ (F b d e k : PTm n) : Γ ⊢[PRAAx]
+theorem trace_address_sum_succ (F b d e k : PTm n) : Γ ⊢[PRAAx]
     traceAddressSum F b d e (succ k) ≐ traceAddressSum F b d e k + traceAddress F b d e k := by
   refine (sum_succ addressBody k (traceData F b d e)).eqTrans (congrAdd (.eqRefl _) ?_)
   simp only [addressBody, traceData, subst_traceAddress, subst_fstT, subst_sndT, Syn.subst_var,

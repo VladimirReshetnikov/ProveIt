@@ -318,4 +318,132 @@ theorem label_count_at_column (S b q N a c : PTm n)
       exact (eqb_of_ne none).eqTrans ((congrMul (eqb_of_ne Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
   simpa only [Δ, S', a', c', j, Syn.shift, subst_eqb, subst_entry] using actual
 
+private def mergeCountsBody : PTm 2 := entry (fstT (var 1)) (var 0) + entry (sndT (var 1)) (var 0)
+
+/-- Add the two label multiplicities at every position of the common
+label range. -/
+def mergeCounts (A B N : PTm n) : PTm n := sequence mergeCountsBody N (pairT A B)
+
+ipra_subst mergeCounts [subst_sequence, subst_pairT]
+
+theorem merged_counts_at (A B N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] entry (mergeCounts A B N) i ≐ entry A i + entry B i := by
+  refine (sequence_decode mergeCountsBody hi).eqTrans ?_
+  simp only [mergeCountsBody, inst2, subst_entry, subst_fstT, subst_sndT, PTm.subst_add, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact congrAdd (entry_congr (fst_pair A B) (.eqRefl i)) (entry_congr (snd_pair A B) (.eqRefl i))
+
+private def leftParams (f : PTm 2) : PTm 2 := inst2 f (var 0) (fstT (var 1))
+private def rightParams (f : PTm 2) : PTm 2 := inst2 f (var 0) (sndT (var 1))
+
+private theorem left_params_at (f : PTm 2) (A B i : PTm n) :
+    Γ ⊢[PRAAx] inst2 (leftParams f) i (pairT A B) ≐ inst2 f i A := by
+  have bind : inst2 (leftParams f) i (pairT A B) = inst2 f i (fstT (pairT A B)) := by
+    simp only [leftParams, inst2, Syn.subst_subst]
+    congr 1
+    funext j
+    fin_cases j <;> simp
+  rw [bind]
+  exact congrInst2 f (.eqRefl i) (fst_pair A B)
+
+private theorem right_params_at (f : PTm 2) (A B i : PTm n) :
+    Γ ⊢[PRAAx] inst2 (rightParams f) i (pairT A B) ≐ inst2 f i B := by
+  have bind : inst2 (rightParams f) i (pairT A B) = inst2 f i (sndT (pairT A B)) := by
+    simp only [rightParams, inst2, Syn.subst_subst]
+    congr 1
+    funext j
+    fin_cases j <;> simp
+  rw [bind]
+  exact congrInst2 f (.eqRefl i) (snd_pair A B)
+
+private theorem sum_pair_params (f : PTm 2) (A B N : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (addBody (leftParams f) (rightParams f))) N (pairT A B) ≐
+      ap2 (sumF f) N A + ap2 (sumF f) N B := by
+  refine (sum_add _ _ _ _).eqTrans (congrAdd ?_ ?_)
+  · refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    simpa only [Syn.shift, subst_pairT] using left_params_at f (Syn.shift A) (Syn.shift B) (var 0)
+  · refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    simpa only [Syn.shift, subst_pairT] using right_params_at f (Syn.shift A) (Syn.shift B) (var 0)
+
+/-- The combined label multiplicities have total degree the sum of
+the original total degrees. -/
+theorem merge_counts_total_degree (A B N : PTm n) : Γ ⊢[PRAAx]
+    totalDegree (mergeCounts A B N) N ≐ totalDegree A N + totalDegree B N := by
+  refine (sum_congr_bounded degreeBody _ _ _ _ (.allI (.impI ?_))).eqTrans
+    (sum_pair_params degreeBody A B N)
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let N' := Syn.shift N
+  let i : PTm (n+1) := var 0
+  let Δ := lt i N' :: Γ.map Fm.shift
+  have left := left_params_at (Γ := Δ) degreeBody A' B' i
+  have right := right_params_at (Γ := Δ) degreeBody A' B' i
+  rw [degree_body_at] at left right
+  simpa only [Δ, A', B', N', i, Syn.shift, subst_pairT, subst_mergeCounts, inst2_addBody, degree_body_at] using
+    (merged_counts_at (Γ := Δ) A' B' N' i Prf.hyp0).eqTrans (congrAdd left.eqSymm right.eqSymm)
+
+/-- The combined multiplicities encode the sum of the two numerical
+Kronecker exponents. -/
+theorem merge_counts_exponent (A B b N : PTm n) : Γ ⊢[PRAAx]
+    substitutedExponent (mergeCounts A B N) b N ≐ substitutedExponent A b N + substitutedExponent B b N := by
+  refine (sum_congr_bounded exponentBody _ _ _ _ (.allI (.impI ?_))).eqTrans
+    (sum_pair_params exponentBody (pairT b A) (pairT b B) N)
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let b' := Syn.shift b
+  let N' := Syn.shift N
+  let i : PTm (n+1) := var 0
+  let Δ := lt i N' :: Γ.map Fm.shift
+  have atMerge := exponent_body_at (Γ := Δ) (mergeCounts A' B' N') b' i
+  have atA := (left_params_at (Γ := Δ) exponentBody (pairT b' A') (pairT b' B') i).eqTrans
+    (exponent_body_at A' b' i)
+  have atB := (right_params_at (Γ := Δ) exponentBody (pairT b' A') (pairT b' B') i).eqTrans
+    (exponent_body_at B' b' i)
+  have distrib : Δ ⊢[PRAAx] (entry A' i + entry B' i) * pw b' i ≐ entry A' i * pw b' i + entry B' i * pw b' i := by
+    ipra_ring
+  simpa only [Δ, A', B', b', N', i, Syn.shift, subst_pairT, subst_mergeCounts, inst2_addBody] using
+    atMerge.eqTrans ((congrMul (merged_counts_at A' B' N' i Prf.hyp0) (.eqRefl _)).eqTrans
+      (distrib.eqTrans (congrAdd atA.eqSymm atB.eqSymm)))
+
+/-- Adding two degrees cannot carry between label digits when the
+combined multiplicities are below the radix. -/
+theorem digit_of_exponent_sum (A B T N i : PTm n)
+    (h : Γ ⊢[PRAAx] le (totalDegree A N + totalDegree B N) T) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx]
+      dg (succ T) i (substitutedExponent A (succ T) N + substitutedExponent B (succ T) N) ≐
+        dg (succ T) i (substitutedExponent A (succ T) N) + dg (succ T) i (substitutedExponent B (succ T) N) := by
+  have ha := le_trans (le_add_right (totalDegree A N) (totalDegree B N)) h
+  have hb := le_trans (le_congr (.eqRefl _) (add_comm _ _) (le_add_right (totalDegree B N) (totalDegree A N))) h
+  have merged := le_congr (merge_counts_total_degree A B N).eqSymm (.eqRefl _) h
+  have index := merge_counts_exponent (Γ := Γ) A B (succ T) N
+  have packed := congrAp2 remF (congrAp2 quoF index.eqSymm (.eqRefl (pw (succ T) i))) (.eqRefl (succ T))
+  exact packed.eqTrans ((substituted_exponent_digit _ T N i merged hi).eqTrans
+    ((merged_counts_at A B N i hi).eqTrans
+      (congrAdd (substituted_exponent_digit A T N i ha hi).eqSymm
+        (substituted_exponent_digit B T N i hb hi).eqSymm)))
+
+/-- The length-bounded multiplicity vector with all digits zero. -/
+def zeroCounts (N : PTm n) : PTm n := sequence (zero : PTm 2) N zero
+
+ipra_subst zeroCounts [subst_sequence, ConciseIPRA.PTm.subst_zero]
+
+private theorem zero_counts_at (N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] entry (zeroCounts N) i ≐ zero := by
+  simpa only [zeroCounts, inst2, ConciseIPRA.PTm.subst_zero] using
+    sequence_decode (zero : PTm 2) (x := zero) hi
+
+theorem zero_counts_total_degree (N : PTm n) : Γ ⊢[PRAAx] totalDegree (zeroCounts N) N ≐ zero := by
+  refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
+  simpa only [Syn.shift, subst_zeroCounts, degree_body_at] using zero_counts_at (Syn.shift N) (var 0) Prf.hyp0
+
+theorem zero_counts_exponent (b N : PTm n) : Γ ⊢[PRAAx] substitutedExponent (zeroCounts N) b N ≐ zero := by
+  refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  let A := zeroCounts (Syn.shift N)
+  let i : PTm (n+1) := var 0
+  have atZero := exponent_body_at (Γ := Δ) A (Syn.shift b) i
+  have hz := zero_counts_at (Γ := Δ) (Syn.shift N) i Prf.hyp0
+  simpa only [Δ, A, i, Syn.shift, subst_zeroCounts, subst_pairT] using
+    atZero.eqTrans ((congrMul hz (.eqRefl _)).eqTrans (zero_mul _))
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker
