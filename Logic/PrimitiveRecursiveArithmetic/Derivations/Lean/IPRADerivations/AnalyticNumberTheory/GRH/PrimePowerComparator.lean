@@ -30,7 +30,7 @@ def progressionFactor (p a r : PTm n) : PTm n := pw p (eqb (rem (monus a one) r)
 
 def divisorWeight (m r : PTm n) : PTm n := eqb (rem m r) zero * phi r
 
-@[simp] private theorem subst_gcdFactor {k : ℕ} (σ : Fin n → PTm k) (p a m : PTm n) :
+@[simp] theorem subst_gcdFactor {k : ℕ} (σ : Fin n → PTm k) (p a m : PTm n) :
     Syn.subst σ (gcdFactor p a m) = gcdFactor (Syn.subst σ p) (Syn.subst σ a) (Syn.subst σ m) := by
   simp only [gcdFactor, pw, subst_ap2, gcd, subst_ex2,
     LeanProofs.IPRA.PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
@@ -65,7 +65,8 @@ private theorem cell_base_power (i r R m : PTm n) :
   exact (cell_at i r R m).eqTrans
     ((pw_pow p t (w * phi r)).eqTrans (congrAp2 powF h (.eqRefl _)))
 
-private def gcdRow : PTm 2 :=
+/-- Read the gcd factor from one row of the compiled table. -/
+def gcdRow : PTm 2 :=
   let a := entry (fstT (var 1)) (var 0)
   gcdFactor (fstT a) (sndT a) (sndT (var 1))
 
@@ -76,7 +77,7 @@ def comparatorProduct (R m N : PTm n) : PTm n := ap2 (prodF gcdRow) N (pairT R m
 def divisorProducts (R m N : PTm n) : PTm n :=
   ap2 (prodF (colProdB matrixBody)) (succ m) (pairT N (pairT R m))
 
-private theorem gcd_row_at (i R m : PTm n) :
+theorem gcd_row_at (i R m : PTm n) :
     Γ ⊢[PRAAx] inst2 gcdRow i (pairT R m) ≐ gcdFactor (fstT (entry R i)) (sndT (entry R i)) m := by
   simp only [inst2, gcdRow, subst_gcdFactor, subst_fstT, subst_sndT, subst_entry,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]

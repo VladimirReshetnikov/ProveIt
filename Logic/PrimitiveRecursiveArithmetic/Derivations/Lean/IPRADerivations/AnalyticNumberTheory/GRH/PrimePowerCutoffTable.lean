@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.PrimePowerComparator
 import IPRADerivations.AnalyticNumberTheory.GRH.PrimeTest
-import IPRADerivations.Foundations.FilteredEnumerationCode
+import IPRADerivations.Foundations.FilteredProduct
 import IPRADerivations.Foundations.BoundedSyntax
 
 /-!
@@ -21,7 +21,9 @@ open BoundedSyntax (BFm formula bit bit_subst bit_cases bounded_reflection)
 open MasterCertificate (entry sequence sequence_decode sequence_length)
 open SequenceComposition (length)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage (primeCode)
-open PrimePowerComparator (comparatorProduct progressionProducts comparator_product_eq_progression_products)
+open PrimePowerComparator (comparatorProduct progressionProducts comparator_product_eq_progression_products
+  gcdFactor subst_gcdFactor gcdRow gcd_row_at)
+open FilteredProduct (selectedProduct selectedBody selected_body_at maskedProduct selected_product_eq_masked)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -128,5 +130,75 @@ theorem compiled_cutoff_divisor_product (m y : PTm n) (hm : Γ ⊢[PRAAx] le one
     Γ ⊢[PRAAx] comparatorProduct (cutoffTable y) m (retainedCount y) ≐
       progressionProducts (cutoffTable y) m (retainedCount y) :=
   comparator_product_eq_progression_products _ _ _ hm
+
+private def factorBody : PTm 2 :=
+  gcdFactor (baseAt (fstT (var 1)) (var 0)) (powerAt (fstT (var 1)) (var 0)) (sndT (var 1))
+
+private theorem factor_body_at (i y m : PTm n) :
+    Γ ⊢[PRAAx] inst2 factorBody i (pairT y m) ≐ gcdFactor (baseAt y i) (powerAt y i) m := by
+  simp only [factorBody, inst2, subst_gcdFactor, subst_baseAt, subst_powerAt, subst_fstT,
+    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  ipra_congr (gcdFactor (baseAt (var 0) (var 1)) (powerAt (var 0) (var 1)) (var 2) : PTm 3)
+    with [fst_pair y m, .eqRefl i, snd_pair y m]
+
+ipra_subst scanBound
+ipra_subst retainedCount [subst_scanBound, FilteredEnumerationCode.subst_count]
+ipra_subst retainedIndices [subst_scanBound, FilteredEnumerationCode.subst_list]
+ipra_subst cutoffTable [MasterCertificate.subst_sequence, subst_pairT, subst_retainedCount, subst_retainedIndices]
+
+private theorem shift_scan (y : PTm n) : Syn.shift (scanBound y) = scanBound (Syn.shift y) :=
+  subst_scanBound _ _
+
+private theorem shift_retainedCount (y : PTm n) :
+    Syn.shift (retainedCount y) = retainedCount (Syn.shift y) :=
+  subst_retainedCount _ _
+
+private theorem shift_cutoffTable (y : PTm n) :
+    Syn.shift (cutoffTable y) = cutoffTable (Syn.shift y) :=
+  subst_cutoffTable _ _
+
+/-- Scan every radix address and multiply insertions accepted by the original filter. -/
+def scannedComparator (m y : PTm n) : PTm n :=
+  maskedProduct keepBody factorBody (scanBound y) y (pairT y m)
+
+/-- The actual stored-table comparator agrees inside iPRA with the direct
+product over its bounded radix scan. -/
+theorem cutoff_comparator_eq_scanned (m y : PTm n) :
+    Γ ⊢[PRAAx] comparatorProduct (cutoffTable y) m (retainedCount y) ≐ scannedComparator m y := by
+  have selected : Γ ⊢[PRAAx] comparatorProduct (cutoffTable y) m (retainedCount y) ≐
+      selectedProduct keepBody factorBody (scanBound y) y (pairT y m) := by
+    apply prod_congr_bounded
+    simp only [shift_retainedCount, shift_pairT, shift_cutoffTable, shift_scan]
+    refine .allI (.impI ?_)
+    let Y := Syn.shift y
+    let M := Syn.shift m
+    let j : PTm (n+1) := var 0
+    let Δ := lt j (retainedCount Y) :: Γ.map Fm.shift
+    let i := entry (retainedIndices Y) j
+    let s := FilteredEnumeration.sel keepBody j (scanBound Y) Y
+    have hr : Δ ⊢[PRAAx] lt j (retainedCount Y) := Prf.hyp0
+    have index : Δ ⊢[PRAAx] i ≐ s := FilteredEnumerationCode.list_lookup keepBody (scanBound Y) Y j hr
+    have readRow := cutoff_table_row Y j hr
+    have fields := congrInst2 (gcdFactor (fstT (var 0)) (sndT (var 0)) (var 1)) readRow (.eqRefl M)
+    have reduce : Δ ⊢[PRAAx] gcdFactor (fstT (row Y i)) (sndT (row Y i)) M ≐
+        gcdFactor (baseAt Y s) (powerAt Y s) M := by
+      dsimp only [row]
+      ipra_congr (gcdFactor (var 0) (var 1) (var 2) : PTm 3) with [
+        (fst_pair (baseAt Y i) (powerAt Y i)).eqTrans
+          (show Δ ⊢[PRAAx] baseAt Y i ≐ baseAt Y s from by
+            ipra_congr (baseAt (var 0) (var 1) : PTm 2) with [.eqRefl Y, index]),
+        (snd_pair (baseAt Y i) (powerAt Y i)).eqTrans
+          (show Δ ⊢[PRAAx] powerAt Y i ≐ powerAt Y s from by
+            ipra_congr (powerAt (var 0) (var 1) : PTm 2) with [.eqRefl Y, index]),
+        .eqRefl M]
+    refine (gcd_row_at j (cutoffTable Y) M).eqTrans ?_
+    have move : Δ ⊢[PRAAx] gcdFactor (fstT (entry (cutoffTable Y) j)) (sndT (entry (cutoffTable Y) j)) M ≐
+        gcdFactor (fstT (row Y i)) (sndT (row Y i)) M := by
+      simpa only [inst2, subst_gcdFactor, subst_fstT, subst_sndT, Syn.subst_var,
+        Matrix.cons_val_zero, Matrix.cons_val_one] using fields
+    exact move.eqTrans (reduce.eqTrans (((selected_body_at keepBody factorBody j (scanBound Y) Y (pairT Y M)).eqTrans
+      (factor_body_at s Y M)).eqSymm))
+  exact selected.eqTrans (selected_product_eq_masked keepBody factorBody (scanBound y) y (pairT y m))
+
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimePowerCutoffTable
