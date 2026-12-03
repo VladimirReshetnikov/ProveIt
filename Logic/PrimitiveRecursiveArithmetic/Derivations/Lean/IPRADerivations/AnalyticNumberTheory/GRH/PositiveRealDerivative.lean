@@ -131,6 +131,43 @@ private theorem harnack_unit (f : ℂ → ℂ) (hf : DifferentiableOn ℂ f (bal
   rw [hg,dist_zero_right,dist_zero_right,div_self one_ne_zero,one_mul] at hb
   exact cayley_magnitude ha (hp w hw) (norm_nonneg _) (mem_ball_zero_iff.1 hw) hb
 
+/-- Harnack's disk bound for the nonnegative real part of a holomorphic function. -/
+theorem re_le_harnack (f : ℂ → ℂ) {R : ℝ} (hR : 0 < R)
+    (hf : DifferentiableOn ℂ f (ball 0 R)) (hp : ∀ z ∈ ball (0 : ℂ) R, 0 ≤ (f z).re)
+    {z : ℂ} (hz : z ∈ ball 0 R) :
+    (f z).re ≤ (R+‖z‖)/(R-‖z‖)*(f 0).re := by
+  let K := (R+‖z‖)/(R-‖z‖)
+  have hzn := mem_ball_zero_iff.1 hz
+  have hgap : 0 < R-‖z‖ := sub_pos.mpr hzn
+  have hK : 0 < K := div_pos (add_pos_of_pos_of_nonneg hR (norm_nonneg _)) hgap
+  let w := z/(R : ℂ)
+  have hRn : (R : ℂ) ≠ 0 := by exact_mod_cast hR.ne'
+  have hn : ‖w‖ = ‖z‖/R := by simp [w,Complex.norm_real,abs_of_pos hR]
+  have hw : w ∈ ball (0 : ℂ) 1 := mem_ball_zero_iff.2 (by rw [hn]; exact (div_lt_one hR).2 hzn)
+  have hmap : MapsTo (fun v : ℂ => (R : ℂ)*v) (ball 0 1) (ball 0 R) := by
+    intro v hv
+    apply mem_ball_zero_iff.2
+    rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR]
+    simpa using mul_lt_mul_of_pos_left (mem_ball_zero_iff.1 hv) hR
+  apply le_of_forall_pos_le_add
+  intro ε hε
+  let t := ε/K
+  have ht : 0 < t := div_pos hε hK
+  let g := fun v : ℂ => f ((R : ℂ)*v)+(t : ℂ)
+  have hd : DifferentiableOn ℂ g (ball 0 1) := (hf.comp (by fun_prop) hmap).add_const _
+  have hg (v : ℂ) (hv : v ∈ ball (0 : ℂ) 1) : 0 < (g v).re := by
+    simp only [g,Complex.add_re,Complex.ofReal_re]
+    exact add_pos_of_nonneg_of_pos (hp _ (hmap hv)) ht
+  have h := harnack_unit g hd hg hw
+  have hRw : (R : ℂ)*w = z := by dsimp [w]; field_simp
+  have hratio : (1+‖w‖)/(1-‖w‖) = K := by
+    rw [hn]
+    dsimp [K]
+    field_simp
+  simp only [g,Complex.add_re,Complex.ofReal_re,hRw,mul_zero,hratio] at h
+  rw [mul_add,show K*t = ε by dsimp [t]; field_simp] at h
+  exact (le_add_of_nonneg_right ht.le).trans h
+
 private theorem point_derivative_unit (f : ℂ → ℂ) (hf : DifferentiableOn ℂ f (ball 0 1))
     (hp : ∀ z ∈ ball (0 : ℂ) 1, 0 < (f z).re) {w : ℂ} (hw : w ∈ ball 0 1) :
     ‖deriv f w‖ ≤ 2*(f w).re/(1-‖w‖^2) := by
