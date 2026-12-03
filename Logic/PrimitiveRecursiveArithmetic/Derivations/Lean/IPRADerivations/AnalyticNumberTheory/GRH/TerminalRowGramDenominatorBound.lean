@@ -235,6 +235,25 @@ theorem support_fraction_le_weighted_gram (w : PTm 2) (A b N x D : PTm n)
       (congrFst (weighted_gram_cauchy_binet w A b N x hb)).eqSymm)
     (RationalFiniteSum.sum_monotone _ _ _ _ _ compare)
 
+/-- Any natural lower bound on the factorial-scaled support transfers to the
+actual weighted Gram determinant with the same factorial and raw denominator cost. -/
+theorem factorial_fraction_le_weighted_gram (w : PTm 2) (A b N x D p : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (hD : Γ ⊢[PRAAx] le one D)
+    (hBound : Γ ⊢[PRAAx] minorDenominatorBound A b N D)
+    (hMass : Γ ⊢[PRAAx] le p (factorial N * supportMass w A b N x)) :
+    Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat p) (factorial N * (D*D)))
+      (fstT (scalarDet (weightedGram w A b N x) N)) := by
+  let E := D*D
+  let m := supportMass w A b N x
+  have hE := positive_product D D hD hD
+  have hf : Γ ⊢[PRAAx] le one (factorial N) := Order.zero_lt_of_eq_succ (Primes.fact_pos N)
+  refine RationalArgmin.transitive (?_ : Γ ⊢[PRAAx] rationalLE
+    (fraction p (factorial N * E)) (fraction m E))
+    (support_fraction_le_weighted_gram w A b N x D hb hD hBound)
+  exact fraction_le_of_cleared p (factorial N * E) (fraction m E) m E
+    (positive_product _ _ hf hE) hE (normalize_preserves_value _ _ hE)
+    (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left E hMass))
+
 /-- The product of the actual codimension cuts gives a real Gram determinant
 lower bound after charging the factorial and squared denominator costs. -/
 theorem omega_product_fraction_le_weighted_gram (w : PTm 2) (A b N x D : PTm n)
@@ -242,19 +261,8 @@ theorem omega_product_fraction_le_weighted_gram (w : PTm 2) (A b N x D : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hBound : Γ ⊢[PRAAx] minorDenominatorBound A b N D) :
     Γ ⊢[PRAAx] rationalLE
       (normalize (ZT.ofNat (supportProduct w A b N x)) (factorial N * (D*D)))
-      (fstT (scalarDet (weightedGram w A b N (validityData A b N x)) N)) := by
-  let E := D*D
-  let X := validityData A b N x
-  let m := supportMass w A b N X
-  let p := supportProduct w A b N x
-  have hE := positive_product D D hD hD
-  have hf : Γ ⊢[PRAAx] le one (factorial N) := Order.zero_lt_of_eq_succ (Primes.fact_pos N)
-  have h : Γ ⊢[PRAAx] le p (factorial N*m) := omega_product_le_terminal_support w A b N x hA hb
-  refine RationalArgmin.transitive (?_ : Γ ⊢[PRAAx] rationalLE
-    (fraction p (factorial N * E)) (fraction m E))
-    (support_fraction_le_weighted_gram w A b N X D hb hD hBound)
-  exact fraction_le_of_cleared p (factorial N * E) (fraction m E) m E
-    (positive_product _ _ hf hE) hE (normalize_preserves_value _ _ hE)
-    (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left E h))
+      (fstT (scalarDet (weightedGram w A b N (validityData A b N x)) N)) :=
+  factorial_fraction_le_weighted_gram w A b N (validityData A b N x) D _ hb hD hBound
+    (omega_product_le_terminal_support w A b N x hA hb)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramDenominatorBound
