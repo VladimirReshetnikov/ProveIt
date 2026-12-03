@@ -84,16 +84,17 @@ theorem remainder_boundary_bound (R N z f g M : PTm n)
     (cancel_bounded_product _ _ M one one hg (le_refl one) (le_refl one)
       (boundary_lower R N z hz hs hroot) (bound_congr he (.eqRefl _) (.eqRefl _) hb))
 
-private theorem lower_upper_compare (x A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
-    (hlo : Γ ⊢[PRAAx] lower x one two) (hhi : Γ ⊢[PRAAx] bounded x A B) :
-    Γ ⊢[PRAAx] le B (two*A) := by
+private theorem lower_upper_compare (x A B K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (hK : Γ ⊢[PRAAx] le one K)
+    (hlo : Γ ⊢[PRAAx] lower x one K) (hhi : Γ ⊢[PRAAx] bounded x A B) :
+    Γ ⊢[PRAAx] le B (K*A) := by
   have clear := comparison_to_cleared _ _ _ _ _ _
-    (squared_tolerance_represents one two Common.one_le_two) (squared_tolerance_represents A B hB)
+    (squared_tolerance_represents one K hK) (squared_tolerance_represents A B hB)
     (RationalArgmin.transitive hlo hhi)
-  have sq : Γ ⊢[PRAAx] le (B*B) ((two*A)*(two*A)) :=
+  have sq : Γ ⊢[PRAAx] le (B*B) ((K*A)*(K*A)) :=
     le_congr (by ipra_ring) (by ipra_ring) clear
   exact AnalyticNumberTheory.PowerCleared.pw_le_cancel (k := one)
-    (le_congr (Common.pw_two B).eqSymm (Common.pw_two (two*A)).eqSymm sq)
+    (le_congr (Common.pw_two B).eqSymm (Common.pw_two (K*A)).eqSymm sq)
 
 /-- The center values of the exact factorization imply the original
 Jensen budget with the report's constant eleven. -/
@@ -109,8 +110,29 @@ theorem count_of_center (R N f g M β : PTm n)
   have cap : Γ ⊢[PRAAx] bounded f (M*A) B :=
     bound_congr he.eqSymm (.eqRefl _) (.eqRefl _)
       (bounded_product_one_left hb hg (center_bound R N hroot))
-  have center := lower_upper_compare f (M*A) B hb hf cap
+  have center := lower_upper_compare f (M*A) B two hb Common.one_le_two hf cap
   exact CountedDiskRootCountArithmetic.count_of_cleared_center N β
     (le_trans (le_congr (.eqRefl _) (by ipra_ring) center) (mul_le_mul_right A hM))
+
+/-- The original count also follows from a one-sixteenth center
+margin, using the reserve in the eleven-root arithmetic. -/
+theorem count_of_center_with_reserve (R N f g M β : PTm n)
+    (hroot : Γ ⊢[PRAAx] rootRadii R N)
+    (he : Γ ⊢[PRAAx] f ≐ qmul g (rootProduct R N qzero))
+    (hf : Γ ⊢[PRAAx] lower f one (num 16)) (hg : Γ ⊢[PRAAx] bounded g M one)
+    (hM : Γ ⊢[PRAAx] le (two*M) (pw two β)) (hβ : Γ ⊢[PRAAx] le (num 36) β) :
+    Γ ⊢[PRAAx] le N (num 11*β) := by
+  let B := pw (num 15) N
+  let A := pw (num 14) N
+  have hb : Γ ⊢[PRAAx] le one B := pw_one_le (Common.one_le_succ (num 14)) N
+  have cap : Γ ⊢[PRAAx] bounded f (M*A) B :=
+    bound_congr he.eqSymm (.eqRefl _) (.eqRefl _)
+      (bounded_product_one_left hb hg (center_bound R N hroot))
+  have center := lower_upper_compare f (M*A) B (num 16) hb (Common.one_le_succ (num 15)) hf cap
+  have reserve : Γ ⊢[PRAAx] le (num 16*(M*A)) (num 8*(pw two β*A)) :=
+    le_congr (by ipra_ring) (.eqRefl _)
+      (mul_le_mul_left (num 8) (mul_le_mul_right A hM))
+  exact CountedDiskRootCountArithmetic.count_of_cleared_center_with_reserve N β hβ
+    (le_trans center reserve)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskBlaschkeCount
