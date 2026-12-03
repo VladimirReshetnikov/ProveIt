@@ -124,4 +124,21 @@ theorem root_contribution_split (R V W M i c : PTm n) :
     simpa only [s,j,Δ,X,Syn.shift,subst_pairT,subst_foldData,subst_splitData,GaussianRationalFiniteSum.inst2_addBody] using eq
   exact split.eqTrans ((GaussianRationalFiniteSum.sum_add _ _ _ _).eqTrans (qadd_congr (constant_sum R V W M i c) (.eqRefl _)))
 
+/-- The same root column with a constant weight on every actual query. -/
+def weightedPoleBody : PTm 2 := multiplyBody poleBody
+
+def weightedPoleData (R V i c : PTm n) : PTm n := pairT c (poleData R V i)
+
+ipra_subst weightedPoleData
+
+theorem weighted_pole_at (R V i c j : PTm n) :
+    Γ ⊢[PRAAx] inst2 weightedPoleBody j (weightedPoleData R V i c) ≐
+      qmul c (reciprocal (qsub (entry V j) (entry R i))) :=
+  (multiply_body_at poleBody c j (poleData R V i)).eqTrans
+    (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _) (pole_at R V i j))
+
+theorem weighted_pole_sum (R V M i c : PTm n) :
+    Γ ⊢[PRAAx] sum weightedPoleBody M (weightedPoleData R V i c) ≐ qmul c (poleSum R V M i) :=
+  sum_multiply poleBody c M (poleData R V i)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedContourPoleDecomposition
