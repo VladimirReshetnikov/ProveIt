@@ -6,6 +6,7 @@ import IPRADerivations.AnalyticNumberTheory.RSA
 
 import IPRADerivations.AnalyticNumberTheory.GRH.PrincipalTaylorCommonPoleTable
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedLocalTermCountBound
+import IPRADerivations.AnalyticNumberTheory.GRH.RetainedTaylorDegreeRefinement
 
 /-!
 # Exact common sampling schedule at a rational point near the report center
@@ -299,11 +300,8 @@ private theorem numerical_row_guards (q J s R L B P : PTm n)
     (hB : Γ ⊢[PRAAx] le B (num 16385*scale q J s R))
     (hP : Γ ⊢[PRAAx] le P (num 16386*scale q J s R)) :
     let k := degreeStage q J s R
-    Γ ⊢[PRAAx] le (meshPrecisionAtRadius P B L) (coefficientPrecisionFor q J k) ⋏
-      le (succ (P+one+num 4*(B*L))) (termCountFor q J k) := by
+    Γ ⊢[PRAAx] le (meshPrecisionAtRadius P B L) k ⋏ le (succ (P+one+num 4*(B*L))) k := by
   let u := scale q J s R
-  let k := degreeStage q J s R
-  let S := coefficientPrecisionFor q J k
   have lo := scale_lower (Γ := Γ) q J s R
   have big := cubic_stage_large u lo.andE₁
   have hu1 : Γ ⊢[PRAAx] le one u :=
@@ -342,9 +340,7 @@ private theorem numerical_row_guards (q J s R L B P : PTm n)
     ipra_le sl prec + sl m + 2*sl rad + sl Lcube + 3*sl oneCube + 234861563*sl (zero_le (cube u))
   have fact : Γ ⊢[PRAAx] le (succ (P+one+num 4*(B*L))) (num 268435456*cube u) := by
     ipra_le sl prec + 2*sl oneCube + 4*sl rad + 201306108*sl (zero_le (cube u))
-  have kS : Γ ⊢[PRAAx] le k S := le_trans (le_succ_self _) (le_add_right _ _)
-  have kM := stage_le_termCount (Γ := Γ) q J k
-  exact .andI (le_trans mesh (le_trans big kS)) (le_trans fact (le_trans big kM))
+  exact .andI (le_trans mesh big) (le_trans fact big)
 
 private theorem wide_row_guards_of_caps (q J s R L B P : PTm n)
     (hL : Γ ⊢[PRAAx] le L (anchor J))
@@ -354,8 +350,10 @@ private theorem wide_row_guards_of_caps (q J s R L B P : PTm n)
     Γ ⊢[PRAAx] le (meshPrecisionAtRadius P B L) (logClock q J k) ⋏
       le (P+one+num 4*(B*L)) (termCountFor q J k) := by
   have numeric := numerical_row_guards q J s R L B P hL hB hP
-  exact .andI (le_trans numeric.andE₁ (le_add_right _ _))
-    (le_trans (le_succ_self _) numeric.andE₂)
+  let k := degreeStage q J s R
+  have kS : Γ ⊢[PRAAx] le k (coefficientPrecisionFor q J k) := le_trans (le_succ_self k) (le_add_right _ _)
+  exact .andI (le_trans numeric.andE₁ (le_trans kS (le_add_right _ _)))
+    (le_trans (le_succ_self _) (le_trans numeric.andE₂ (stage_le_termCount q J k)))
 
 /-- On the shorter cutoff the smaller clock bounds imply the same row
 guards on every bounded integral disk. -/
@@ -474,11 +472,11 @@ theorem outer_mean_guards (q J s R : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   RetainedOuterWindowRootBudget.root_and_mean_guards q J (degreeStage q J s R) _ _ hq
     (le_trans (by unfold suffixPrecision; ipra_le 224*sl (zero_le (scale q J s R))) (stage_large q J s R)) hCut
 
-/-- The same larger geometric prefix fits the principal cutoff, even
-though the principal schedule omits the modulus factor. It also
-leaves room for both adjacent Taylor degrees at the principal clock. -/
-theorem principal_outer_guards (q J s R : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    let k := degreeStage q J s R
+/-- The outer geometric cutoff and both adjacent Taylor degrees fit
+any original report stage within the corresponding dyadic interval. -/
+theorem principal_outer_window (q J s R k : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hlo : Γ ⊢[PRAAx] le (degreeStage q J s R) k)
+    (hhi : Γ ⊢[PRAAx] le k (unit (succ (scale q J s R)))) :
     let H := shortCutoff q (outerShell q J s R)
     let B := outerRadius q J s R
     let P := outerPrecision q J s R
@@ -491,7 +489,6 @@ theorem principal_outer_guards (q J s R : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
       le (unit (num 257*r)) H ⋏
       le (termCountFor q J k*unit s) (unit r) := by
   let u := scale q J s R
-  let k := degreeStage q J s R
   let H := shortCutoff q (outerShell q J s R)
   let B := outerRadius q J s R
   let P := outerPrecision q J s R
@@ -520,7 +517,7 @@ theorem principal_outer_guards (q J s R : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     le_trans hSq (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (u*u) hu))
   have hk : Γ ⊢[PRAAx] le (num 16385*u) k :=
     le_trans (mul_le_mul_left (num 16385) hCube)
-      (le_trans (by ipra_le 268419071*sl (zero_le (cube u))) (cubic_stage_large u lo.andE₁))
+      (le_trans (by ipra_le 268419071*sl (zero_le (cube u))) (le_trans (cubic_stage_large u lo.andE₁) hlo))
   have hS : Γ ⊢[PRAAx] le k (succ S) :=
     le_trans (le_succ_self _) (le_trans (le_add_right _ _) (le_succ_self _))
   have cut : Γ ⊢[PRAAx] le H (PrincipalTaylorCoefficientProgram.cutoff J S) :=
@@ -528,15 +525,43 @@ theorem principal_outer_guards (q J s R : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
       (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (succ S))
         (le_trans (le_succ_self one) (le_add_left two A)))))
   have guard := numerical_row_guards q J s R A B P (le_refl A) hb hp
-  have stage : Γ ⊢[PRAAx] le S (PrincipalTaylorCommonPoleTable.commonClock q J k) :=
-    le_trans (le_add_right _ _) (le_add_right _ _)
+  have stage : Γ ⊢[PRAAx] le k (PrincipalTaylorCommonPoleTable.commonClock q J k) :=
+    le_trans (le_succ_self k) (le_trans (le_add_right _ _) (le_trans (le_add_right _ _) (le_add_right _ _)))
   have degree : Γ ⊢[PRAAx] le f (pred M) :=
     (succ_monus_succ f (pred M)).eqSymm.eqTrans
-      (le_congr (.eqRefl _) (Common.pos_of_one_le (QuarticTaylorBudgets.termCountFor_positive q J k)) guard.andE₂)
+      (le_congr (.eqRefl _) (Common.pos_of_one_le (QuarticTaylorBudgets.termCountFor_positive q J k))
+        (le_trans guard.andE₂ (le_trans hlo (stage_le_termCount q J k))))
   have rawLower : Γ ⊢[PRAAx] le (unit (two*outerShell q J s R)) H :=
     le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ hq)
   have late : Γ ⊢[PRAAx] le (unit (num 257*r)) H :=
     le_trans (unit_mono (by dsimp only [r,suffixPrecision,outerShell]; ipra_le 8160*sl (zero_le u))) rawLower
-  exact .andI cut (.andI (le_trans guard.andE₁ stage) (.andI degree (.andI late outer.suffixPayment)))
+  have step := le_succ_self (Γ := Γ) u
+  have count := le_trans (RetainedTaylorDegreeRefinement.term_count_mono q J k (unit (succ u)) hhi)
+    (RetainedLocalTermCountBound.term_count_upper q J (succ u)
+      (le_trans lo.andE₁ step) (le_trans lo.andE₂.andE₁ step) (le_trans lo.andE₂.andE₂.andE₁ step))
+  have payExponent : Γ ⊢[PRAAx] le (num 21*succ u+s) r := by
+    change Γ ⊢[PRAAx] le (num 21*succ u+s) (num 32*u)
+    have hs : Γ ⊢[PRAAx] le s u := lo.andE₂.andE₂.andE₂.andE₁
+    have hu21 : Γ ⊢[PRAAx] le (num 21) u :=
+      le_trans (le_of_eq_add (d := num 1003) (by ipra_ring)) lo.andE₁
+    ipra_le sl hs + sl hu21 + 9*sl (zero_le u)
+  have pay := le_trans (product_budget count (le_refl (unit s))) (unit_mono payExponent)
+  exact .andI cut (.andI (le_trans guard.andE₁ (le_trans hlo stage)) (.andI degree (.andI late pay)))
+
+/-- The original outer schedule is the first stage in its dyadic window. -/
+theorem principal_outer_guards (q J s R : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    let k := degreeStage q J s R
+    let H := shortCutoff q (outerShell q J s R)
+    let B := outerRadius q J s R
+    let P := outerPrecision q J s R
+    let S := coefficientPrecisionFor q J k
+    let r := suffixPrecision q J s R
+    Γ ⊢[PRAAx]
+    le H (PrincipalTaylorCoefficientProgram.cutoff J S) ⋏
+      le (meshPrecisionAtRadius P B (anchor J)) (PrincipalTaylorCommonPoleTable.commonClock q J k) ⋏
+      le (P+one+num 4*(B*anchor J)) (pred (termCountFor q J k)) ⋏
+      le (unit (num 257*r)) H ⋏
+      le (termCountFor q J k*unit s) (unit r) :=
+  principal_outer_window q J s R (degreeStage q J s R) hq (le_refl _) (unit_mono (le_succ_self _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLocalComparisonSchedule

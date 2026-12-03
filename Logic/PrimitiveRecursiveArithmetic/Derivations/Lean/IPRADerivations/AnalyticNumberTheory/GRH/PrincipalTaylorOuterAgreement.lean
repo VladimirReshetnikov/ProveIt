@@ -18,12 +18,12 @@ open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder
   (distance_congr distance_radius_mono distance_radius_mono_den distance_triangle_same distance_symmetric)
-open PrincipalTaylorOuterRows (rawSamplingClock row_pair)
+open PrincipalTaylorOuterRows (rawClockAtStage rawSamplingClock rows_at_stage)
 open PrincipalTaylorCommonCutoff (cutoffCost table_cutoff_distance report_integral_radius)
 open PrincipalTaylorCommonClock (retimingCost)
 open PrincipalTaylorCommonPoleTable (table commonClock scheduled_retimed_error)
 open PrincipalTaylorSharedObservation (rawCorrected rowCost raw_against_shared_table)
-open RetainedLocalComparisonSchedule (degreeStage outerShell outerPrecision suffixPrecision principal_outer_guards scale scale_lower outer_bounds)
+open RetainedLocalComparisonSchedule (degreeStage outerShell outerPrecision suffixPrecision principal_outer_window scale scale_lower outer_bounds)
 open RetainedLocalEvaluatorAgreement (centeredQuery)
 open RetainedTaylorDegreeBudget (innerNumerator)
 open RawCharacterPrunedSampling (shortCutoff inputPrecision)
@@ -38,23 +38,23 @@ def prefixCost (A : PTm n) : PTm n := (monus A one+A+one)*num 15
 
 def comparisonCost (q A : PTm n) : PTm n := prefixCost A+(cutoffCost q A+(retimingCost A+one))
 
-/-- At the computed later original report stage, both the raw-prefix
-comparison and the scheduled Taylor retiming are certified in iPRA. -/
-theorem against_later_original (q J s R a b tpos tneg den : PTm n)
+/-- Compare the common geometric prefix with the literal report
+value at any stage in the dyadic window. -/
+theorem against_stage (q J s R k a b tpos tneg den : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (hden : Γ ⊢[PRAAx] le one den)
-    (hz : Γ ⊢[PRAAx] bounded (centeredQuery J a b tpos tneg den) (innerNumerator J) (num 128)) :
+    (hz : Γ ⊢[PRAAx] bounded (centeredQuery J a b tpos tneg den) (innerNumerator J) (num 128))
+    (hlo : Γ ⊢[PRAAx] le (degreeStage q J s R) k)
+    (hhi : Γ ⊢[PRAAx] le k (unit (succ (scale q J s R)))) :
     let A := anchor J
-    let k := degreeStage q J s R
     let H := shortCutoff q (outerShell q J s R)
-    let K := rawSamplingClock q J s R b
+    let K := rawClockAtStage q J s R k b
     let P := outerPrecision q J s R
     let z := centeredQuery J a b tpos tneg den
     Γ ⊢[PRAAx] distanceBounded (rawCorrected H q K P a b tpos tneg den A z)
       (principalValue q J k z) (comparisonCost q A) (unit s) := by
   let A := anchor J
-  let k := degreeStage q J s R
   let H := shortCutoff q (outerShell q J s R)
-  let K := rawSamplingClock q J s R b
+  let K := rawClockAtStage q J s R k b
   let P := outerPrecision q J s R
   let r := suffixPrecision q J s R
   let z := centeredQuery J a b tpos tneg den
@@ -68,7 +68,7 @@ theorem against_later_original (q J s R a b tpos tneg den : PTm n)
   have lo := scale_lower (Γ := Γ) q J s R
   have hM := RetainedLocalTermCountBound.term_count_upper q J u lo.andE₁ lo.andE₂.andE₁ lo.andE₂.andE₂.andE₁
   have outer := outer_bounds q J s R hq hM
-  have principal := principal_outer_guards q J s R hq
+  have principal := principal_outer_window q J s R k hq hlo hhi
   have hU := unit_positive (Γ := Γ) s
   have hzA := report_integral_radius J z hz
   have hc : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z := GaussianRationalMetric.qsub_canonical _ _
@@ -76,7 +76,7 @@ theorem against_later_original (q J s R a b tpos tneg den : PTm n)
   have hd : Γ ⊢[PRAAx] le one d :=
     le_trans (le_trans (le_add_left one P) (le_add_right (P+one) _)) principal.andE₂.andE₂.andE₁
   have d_as : Γ ⊢[PRAAx] M ≐ succ d := Common.pos_of_one_le (termCountFor_positive q J k)
-  have rows := row_pair q J s R a b tpos tneg den hq hb hden hzA
+  have rows := rows_at_stage q J s R k a b tpos tneg den hq hb hden hzA hlo hhi
   have raw := raw_against_shared_table H q K P a b tpos tneg den A j d z A (num 15) (unit P)
     (Common.pos_of_one_le hq) hH hd (unit_positive P) hzA rows.andE₁ rows.andE₂
   have binary : Γ ⊢[PRAAx] le (H*U) (unit P) :=
@@ -93,10 +93,26 @@ theorem against_later_original (q J s R a b tpos tneg den : PTm n)
       with [.eqRefl _,length.eqSymm,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _]
   have second := distance_symmetric _ _ _ _ hU (distance_congr eval_eq (.eqRefl _) (.eqRefl _) (.eqRefl _) shorten)
   have next : Γ ⊢[PRAAx] le s (succ k) :=
-    le_trans (le_add_right s (num 543)) (le_trans outer.taylorStage (le_succ_self k))
+    le_trans (le_add_right s (num 543)) (le_trans outer.taylorStage (le_trans hlo (le_succ_self k)))
   have third := distance_radius_mono_den hU (GaussianExponentialReference.unit_monotone next)
     (scheduled_retimed_error q J k z hq (GaussianCoefficientNameBounds.bounded_radius_mono_one (le_succ_self A) hzA))
   exact distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (distance_triangle_same _ _ _ _ _ _ hU first (distance_triangle_same _ _ _ _ _ _ hU second third))
+
+/-- At the computed later original report stage, both the raw-prefix
+comparison and the scheduled Taylor retiming are certified in iPRA. -/
+theorem against_later_original (q J s R a b tpos tneg den : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (hden : Γ ⊢[PRAAx] le one den)
+    (hz : Γ ⊢[PRAAx] bounded (centeredQuery J a b tpos tneg den) (innerNumerator J) (num 128)) :
+    let A := anchor J
+    let k := degreeStage q J s R
+    let H := shortCutoff q (outerShell q J s R)
+    let K := rawSamplingClock q J s R b
+    let P := outerPrecision q J s R
+    let z := centeredQuery J a b tpos tneg den
+    Γ ⊢[PRAAx] distanceBounded (rawCorrected H q K P a b tpos tneg den A z)
+      (principalValue q J k z) (comparisonCost q A) (unit s) :=
+  against_stage q J s R (degreeStage q J s R) a b tpos tneg den hq hb hden hz
+    (le_refl _) (GaussianExponentialReference.unit_monotone (le_succ_self _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorOuterAgreement

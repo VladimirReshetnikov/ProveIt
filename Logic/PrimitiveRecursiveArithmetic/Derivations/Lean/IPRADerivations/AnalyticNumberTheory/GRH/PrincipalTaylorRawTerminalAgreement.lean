@@ -23,7 +23,7 @@ open PrincipalMeanFreePrefix (regularizingFactor)
 open PrincipalRawTerminalCutoff (stepsTo terminalClock final_band terminal_at_later)
 open PrincipalTaylorCommonCutoff (report_integral_radius)
 open PrincipalTaylorOuterAgreement (comparisonCost)
-open PrincipalTaylorOuterRows (rawSamplingClock)
+open PrincipalTaylorOuterRows (rawClockAtStage)
 open PrincipalTaylorSharedObservation (rawCorrected rowCost)
 open QuarticTaylorBudgets (anchor_positive)
 open QuarticTaylorCoefficientProgram (anchor)
@@ -49,8 +49,10 @@ def phaseClock (N q J s R B a b tpos tneg den : PTm n) : PTm n :=
   maximum (outerPrecision q J s R)
     (terminalClock N q t (stepsTo N q (num 32) t) a b tpos tneg den B (num 32))
 
-def weightClock (q J s R p b : PTm n) : PTm n :=
-  maximum (rawSamplingClock q J s R b) (rawClock p b)
+def weightClockAtStage (q J s R k p b : PTm n) : PTm n :=
+  maximum (rawClockAtStage q J s R k b) (rawClock p b)
+
+def weightClock (q J s R p b : PTm n) : PTm n := weightClockAtStage q J s R (degreeStage q J s R) p b
 
 private def tailCost (q R C B : PTm n) : PTm n :=
   num 3*PrincipalRegularizedCofinalTail.cost q R C B (num 32)+PrincipalRawResidualBand.cost q C B
@@ -95,22 +97,23 @@ private theorem phase_before_weight (p B A M b : PTm n) (hb : Γ ⊢[PRAAx] le o
 /-- The larger cutoff may end anywhere inside the period. Arbitrary
 later phase and weight clocks still compare with the same literal
 principal value returned at the computed Taylor stage. -/
-theorem against_later_original (N q J s R₀ B a b tpos tneg den K p : PTm n)
+theorem against_stage (N q J s R R₀ B k a b tpos tneg den K p : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (hden : Γ ⊢[PRAAx] le one den)
     (hab : Γ ⊢[PRAAx] le b (num 32*a))
     (hphase : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R₀ one)
     (hcoordinate : Γ ⊢[PRAAx] bounded (coordinate a b tpos tneg den) B one)
     (hz : Γ ⊢[PRAAx] bounded (centeredQuery J a b tpos tneg den) (innerNumerator J) (num 128))
-    (hN : Γ ⊢[PRAAx] le (outerCutoff q J s (R₀+num 10*B)) N)
-    (hp : Γ ⊢[PRAAx] le (phaseClock N q J s (R₀+num 10*B) B a b tpos tneg den) p)
-    (hK : Γ ⊢[PRAAx] le (weightClock q J s (R₀+num 10*B) p b) K) :
-    let R := R₀+num 10*B
+    (hlo : Γ ⊢[PRAAx] le (degreeStage q J s R) k)
+    (hhi : Γ ⊢[PRAAx] le k (unit (succ (scale q J s R))))
+    (hR : Γ ⊢[PRAAx] le R₀ R) (hB : Γ ⊢[PRAAx] le (num 10*B) R)
+    (hN : Γ ⊢[PRAAx] le (outerCutoff q J s R) N)
+    (hp : Γ ⊢[PRAAx] le (phaseClock N q J s R B a b tpos tneg den) p)
+    (hK : Γ ⊢[PRAAx] le (weightClockAtStage q J s R k p b) K) :
     let A := anchor J
     let C := monus A one+A
     let z := centeredQuery J a b tpos tneg den
     Γ ⊢[PRAAx] distanceBounded (rawCorrected N q K p a b tpos tneg den A z)
-      (principalValue q J (degreeStage q J s R) z) (cost q R C B A) (unit s) := by
-  let R := R₀+num 10*B
+      (principalValue q J k z) (cost q R₀ C B A) (unit s) := by
   let A := anchor J
   let W := monus A one
   let C := W+A
@@ -118,7 +121,7 @@ theorem against_later_original (N q J s R₀ B a b tpos tneg den K p : PTm n)
   let t := startingScale q J s R
   let H := outerCutoff q J s R
   let P := outerPrecision q J s R
-  let K₀ := rawSamplingClock q J s R b
+  let K₀ := rawClockAtStage q J s R k b
   let steps := stepsTo N q (num 32) t
   let L := terminalClock N q t steps a b tpos tneg den B (num 32)
   let U := unit s
@@ -136,9 +139,9 @@ theorem against_later_original (N q J s R₀ B a b tpos tneg den K p : PTm n)
   have hcut : Γ ⊢[PRAAx] PrincipalRegularizedCofinalTail.cutoff q (num 32) t ≐ H := starting_cutoff q J s R
   have start := le_congr (.eqRefl R) hcut.eqSymm outer.start
   have halt := final_band N q (num 32) t hq (le_of_eq_add (d := num 31) (by ipra_ring)) (le_congr hcut.eqSymm (.eqRefl N) hN)
-  have raw := terminal_at_later N q t steps K p a b tpos tneg den R (num 32) A z C B
-    hq hb hab hden (bounded_radius_mono_one (le_add_right _ _) hphase) start
-    (le_trans (le_add_left _ _) start) hC hcoordinate hA (.eqRefl _) halt.andE₁ halt.andE₂
+  have raw := terminal_at_later N q t steps K p a b tpos tneg den R₀ (num 32) A z C B
+    hq hb hab hden hphase (le_trans hR start)
+    (le_trans hB start) hC hcoordinate hA (.eqRefl _) halt.andE₁ halt.andE₂
     (le_trans (maximum_right P L) hp) (le_trans (maximum_right K₀ (rawClock p b)) hK)
   have atH : Γ ⊢[PRAAx] rawCorrected (PrincipalRegularizedCofinalTail.cutoff q (num 32) t)
       q K p a b tpos tneg den A z ≐ rawCorrected H q K p a b tpos tneg den A z := by
@@ -146,7 +149,7 @@ theorem against_later_original (N q J s R₀ B a b tpos tneg den K p : PTm n)
       (var 8) (var 9) (var 10) : PTm 11) with [hcut, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _,
         .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _]
   have first := distance_radius_mono _ _ _ _ _ _ (unit_positive (t+steps)) hU
-    (terminal_payment q R C B t steps s hs) (distance_congr (.eqRefl _) atH (.eqRefl _) (.eqRefl _) raw)
+    (terminal_payment q R₀ C B t steps s hs) (distance_congr (.eqRefl _) atH (.eqRefl _) (.eqRefl _) raw)
   have hH : Γ ⊢[PRAAx] le one H := Common.one_le_mul _ _ hq (unit_positive _)
   have hk₀ : Γ ⊢[PRAAx] le P K₀ := phase_before_weight P _ _ _ b hb
   have retime := PrincipalRawPrefixRetiming.corrected_later H q K₀ K P p a b tpos tneg den A z A
@@ -157,7 +160,28 @@ theorem against_later_original (N q J s R₀ B a b tpos tneg den K p : PTm n)
   have pay : Γ ⊢[PRAAx] le (rowCost H A A (num 4)*U) (clockCost A*unit P) :=
     le_congr (by unfold rowCost clockCost; ipra_ring) (.eqRefl _) (mul_le_mul_left (clockCost A) binary)
   have second := distance_radius_mono _ _ _ _ _ _ (unit_positive P) hU pay retime
-  have third := PrincipalTaylorOuterAgreement.against_later_original q J s R a b tpos tneg den hq hb hden hz
+  have third := PrincipalTaylorOuterAgreement.against_stage q J s R k a b tpos tneg den hq hb hden hz hlo hhi
   exact distance_triangle_same _ _ _ _ _ _ hU first (distance_triangle_same _ _ _ _ _ _ hU second third)
+
+/-- Specialization to the originally chosen outer Taylor stage. -/
+theorem against_later_original (N q J s R₀ B a b tpos tneg den K p : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (hden : Γ ⊢[PRAAx] le one den)
+    (hab : Γ ⊢[PRAAx] le b (num 32*a))
+    (hphase : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R₀ one)
+    (hcoordinate : Γ ⊢[PRAAx] bounded (coordinate a b tpos tneg den) B one)
+    (hz : Γ ⊢[PRAAx] bounded (centeredQuery J a b tpos tneg den) (innerNumerator J) (num 128))
+    (hN : Γ ⊢[PRAAx] le (outerCutoff q J s (R₀+num 10*B)) N)
+    (hp : Γ ⊢[PRAAx] le (phaseClock N q J s (R₀+num 10*B) B a b tpos tneg den) p)
+    (hK : Γ ⊢[PRAAx] le (weightClock q J s (R₀+num 10*B) p b) K) :
+    let R := R₀+num 10*B
+    let A := anchor J
+    let C := monus A one+A
+    let z := centeredQuery J a b tpos tneg den
+    Γ ⊢[PRAAx] distanceBounded (rawCorrected N q K p a b tpos tneg den A z)
+      (principalValue q J (degreeStage q J s R) z) (cost q R C B A) (unit s) := by
+  let R := R₀+num 10*B
+  exact against_stage N q J s R R B (degreeStage q J s R) a b tpos tneg den K p hq hb hden hab
+    (bounded_radius_mono_one (le_add_right R₀ _) hphase) hcoordinate hz (le_refl _)
+    (unit_monotone (le_succ_self _)) (le_refl _) (le_add_left _ R₀) hN hp hK
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorRawTerminalAgreement
