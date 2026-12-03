@@ -20,6 +20,7 @@ open StandardArithmetic (eval_add eval_mul eval_monus eval_succ eval_zero eval_t
 open StandardGaussianFiniteFolds (eval_numeral)
 open QuarticTaylorCoefficientProgram (anchor)
 open QuarticTaylorCoefficientReading (eval_anchor)
+open QuarticCharacterReading (eval_qchP)
 open scoped Fm
 
 variable {n : ℕ}
@@ -28,21 +29,27 @@ variable {n : ℕ}
 def strictBinaryLength (x : PTm n) : PTm n :=
   binaryLength (two+monus x (succ zero))
 
-/-- The number of terms retained by the finite Cauchy approximation. -/
-def termCount (m J k : PTm n) : PTm n :=
+/-- The report degree with the modulus supplied directly. -/
+def termCountFor (q J k : PTm n) : PTm n :=
   let a := anchor J
-  let M := pw two (num 11)*succ (qchP m)*pw (succ a) two
+  let M := pw two (num 11)*succ q*pw (succ a) two
   let ν := pw two (num 7)*a
   ν*(k+strictBinaryLength (two*M*ν))
 
-/-- The common coefficient precision in the computed shifted polynomial. -/
-def coefficientPrecision (m J k : PTm n) : PTm n :=
-  let N := termCount m J k
+/-- A common coefficient precision for the same explicit modulus. -/
+def coefficientPrecisionFor (q J k : PTm n) : PTm n :=
+  let N := termCountFor q J k
   succ k+strictBinaryLength (succ N*pw (succ (anchor J)) N)
 
+def termCount (m J k : PTm n) : PTm n := termCountFor (qchP m) J k
+
+def coefficientPrecision (m J k : PTm n) : PTm n := coefficientPrecisionFor (qchP m) J k
+
 ipra_subst strictBinaryLength [GaussianRootSchedule.subst_binaryLength]
-ipra_subst termCount [LeanProofs.IPRA.PTm.subst_num,qchP,QuarticTaylorCoefficientProgram.subst_anchor]
-ipra_subst coefficientPrecision [QuarticTaylorCoefficientProgram.subst_anchor]
+ipra_subst termCountFor [LeanProofs.IPRA.PTm.subst_num,QuarticTaylorCoefficientProgram.subst_anchor]
+ipra_subst coefficientPrecisionFor [QuarticTaylorCoefficientProgram.subst_anchor]
+ipra_subst termCount [qchP]
+ipra_subst coefficientPrecision [qchP]
 
 section ObjectPositivity
 
@@ -68,12 +75,15 @@ theorem anchor_positive (J : PTm n) : Γ ⊢[PRAAx] le one (anchor J) := by
     (GaussianFactorBudget.power_positive (J+num 12) two hbase)
 
 /-- The scheduled Taylor table always has at least one retained term. -/
-theorem termCount_positive (m J k : PTm n) : Γ ⊢[PRAAx] le one (termCount m J k) := by
-  unfold termCount
+theorem termCountFor_positive (q J k : PTm n) : Γ ⊢[PRAAx] le one (termCountFor q J k) := by
+  unfold termCountFor
   exact Common.one_le_mul _ _
     (Common.one_le_mul _ _
       (GaussianFactorBudget.power_positive two (num 7) Common.one_le_two) (anchor_positive J))
     (le_trans (strictBinaryLength_positive _) (le_add_left _ k))
+
+theorem termCount_positive (m J k : PTm n) : Γ ⊢[PRAAx] le one (termCount m J k) :=
+  termCountFor_positive (qchP m) J k
 
 end ObjectPositivity
 
@@ -122,22 +132,31 @@ theorem read_strictBinaryLength (x : PTm n) (e : Fin n → ℕ) :
     · exact (Nat.clog_le_iff_le_pow htwo).2 (Nat.lt_pow_succ_log_self htwo a)
     · exact (Nat.log_lt_iff_lt_pow htwo ha).2 (Nat.le_pow_clog htwo (a+1))
 
-/-- The degree is read using the original report's anchor, magnitude and block length. -/
+/-- The compiled term count reads at the same report height and modulus. -/
+theorem read_termCountFor (q J k : PTm n) (e : Fin n → ℕ) :
+    termValue (termCountFor q J k) e =
+      QuarticTaylorApproximation.terms (termValue q e) (termValue J e) (termValue k e) := by
+  unfold termCountFor QuarticTaylorApproximation.terms QuarticTaylorApproximation.magnitude
+    CauchyDegreeBudget.terms
+  simp only [eval_add,eval_mul,eval_succ,eval_zero,eval_pw,eval_numeral,eval_anchor,read_strictBinaryLength]
+  norm_num
+
+theorem read_coefficientPrecisionFor (q J k : PTm n) (e : Fin n → ℕ) :
+    termValue (coefficientPrecisionFor q J k) e =
+      QuarticTaylorComputedApproximation.coefficientPrecision
+        (termValue q e) (termValue J e) (termValue k e) := by
+  unfold coefficientPrecisionFor QuarticTaylorComputedApproximation.coefficientPrecision
+  simp only [eval_succ,eval_pw,eval_mul,eval_add,eval_anchor,read_termCountFor,read_strictBinaryLength]
+
 theorem read_termCount (m J k : PTm n) (e : Fin n → ℕ) :
     termValue (termCount m J k) e =
       QuarticTaylorApproximation.terms (4*termValue m e+1) (termValue J e) (termValue k e) := by
-  unfold termCount QuarticTaylorApproximation.terms QuarticTaylorApproximation.magnitude
-    CauchyDegreeBudget.terms
-  simp only [eval_add,eval_mul,eval_succ,eval_zero,eval_pw,eval_numeral,eval_anchor,read_strictBinaryLength]
-  have hq : 2*(2*termValue m e) = 4*termValue m e := by omega
-  simp only [Nat.zero_add, Nat.reduceAdd, Nat.reducePow, hq]
+  rw [termCount,read_termCountFor,eval_qchP]
 
-/-- The common object precision reads as the checked precision for the finite polynomial. -/
 theorem read_coefficientPrecision (m J k : PTm n) (e : Fin n → ℕ) :
     termValue (coefficientPrecision m J k) e =
       QuarticTaylorComputedApproximation.coefficientPrecision
         (4*termValue m e+1) (termValue J e) (termValue k e) := by
-  unfold coefficientPrecision QuarticTaylorComputedApproximation.coefficientPrecision
-  simp only [eval_succ,eval_pw,eval_mul,eval_add,eval_anchor,read_termCount,read_strictBinaryLength]
+  rw [coefficientPrecision,read_coefficientPrecisionFor,eval_qchP]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorBudgets

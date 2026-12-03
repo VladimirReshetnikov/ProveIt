@@ -111,7 +111,7 @@ def twoQuery (J : PTm n) : PTm n :=
   ofGaussian (ComplexLogarithmRemainder.code
     (⟨two,QuarticTaylorCoefficientProgram.anchor J⟩ : ZT n) (ZT.ofNat zero)) one
 
-private theorem read_twoQuery (J : PTm n) (e : Fin n → ℕ) :
+theorem read_twoQuery (J : PTm n) (e : Fin n → ℕ) :
     readGaussian (twoQuery J) e = 2-(QuarticTaylorApproximation.anchor (termValue J e) : ℂ) := by
   rw [twoQuery,read_ofGaussian _ _ _ e (le_refl one),readInteger_nat,eval_zero]
   have h : termValue (one : PTm n) e = 1 := rfl
