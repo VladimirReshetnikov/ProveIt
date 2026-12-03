@@ -39,6 +39,46 @@ def firstT (q L H D : PTm n) : PTm n := mesh q H D*(num 8*L+one)
 
 def samplingPrecisionT (D : PTm n) : PTm n := two+strictBinaryLength D
 
+ipra_subst denominatorT [mesh,PTm.subst_num,pw,subst_ap2,two,one,
+  ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
+ipra_subst firstT [mesh,PTm.subst_num,pw,subst_ap2,two,one,
+  ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
+
+variable {Γ : List (Fm PTm n)}
+
+/-- The literal mesh denominator grows by exactly the level multiplier. -/
+theorem denominator_scale (q L H D m : PTm n) :
+    Γ ⊢[PRAAx] denominatorT (q*m) L H D ≐ denominatorT q L H D*m := by
+  unfold denominatorT mesh
+  ipra_ring
+
+/-- The first active column grows by exactly the same multiplier. -/
+theorem first_scale (q L H D m : PTm n) :
+    Γ ⊢[PRAAx] firstT (q*m) L H D ≐ firstT q L H D*m := by
+  unfold firstT mesh
+  ipra_ring
+
+theorem denominator_positive (q L H D : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hL : Γ ⊢[PRAAx] le one L) (hD : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] le one (denominatorT q L H D) := by
+  have hH : Γ ⊢[PRAAx] le one (H+num 14) :=
+    le_trans (Common.one_le_succ (num 13)) (le_add_left (num 14) H)
+  unfold denominatorT mesh
+  exact Common.one_le_mul _ _
+    (Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_succ (num 7)) hD)
+      (Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_succ (num 262143)) hq)
+        (pw_one_le hH two)))
+    (Common.one_le_mul _ _ (Common.one_le_succ (num 15)) hL)
+
+/-- Every active column lies in the left guard of the retained comparison. -/
+theorem denominator_le_of_active (q L H D i : PTm n)
+    (hi : Γ ⊢[PRAAx] le (firstT q L H D) i) : Γ ⊢[PRAAx] le (denominatorT q L H D) (two*i) := by
+  have lower : Γ ⊢[PRAAx] le (denominatorT q L H D) (two*firstT q L H D) := by
+    apply le_of_eq_add (d := two*mesh q H D)
+    unfold denominatorT firstT
+    ipra_ring
+  exact le_trans lower (mul_le_mul_left two hi)
+
 private theorem read_mesh (q H D : PTm n) (e : Fin n → ℕ) :
     termValue (mesh q H D) e = meshBase (termValue q e) (termValue H e) (termValue D e) := by
   unfold mesh meshBase derivativeCap
