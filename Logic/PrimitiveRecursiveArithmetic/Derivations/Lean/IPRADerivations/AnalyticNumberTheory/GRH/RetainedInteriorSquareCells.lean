@@ -88,7 +88,7 @@ theorem query_offset (J S L U r K i j : PTm n)
   exact canonical_unique _ _ C d (qsub_canonical _ _) (ofGaussian_canonical _ _ hd) hd
     (represents_congr (.eqRefl _) eq (.eqRefl _) orig) (ofGaussian_represents C d hd)
 
-private theorem offset_norm (K i j : PTm n) :
+theorem offset_norm (K i j : PTm n) :
     Γ ⊢[PRAAx] normSq (offsetCode K i j) ≐ ad i K*ad i K+ad j K*ad j K := by
   have x := sq_nat (Γ := Γ) (⟨i,K⟩ : ZT n)
   have y := sq_nat (Γ := Γ) (⟨j,K⟩ : ZT n)
@@ -97,7 +97,7 @@ private theorem offset_norm (K i j : PTm n) :
   rw [offsetCode,normSq_code,x,y]
   ipra_simps
 
-private theorem end_span (K i : PTm n) (hi : Γ ⊢[PRAAx] (i ≐ zero) ⋎ (i ≐ two*K)) :
+theorem end_span (K i : PTm n) (hi : Γ ⊢[PRAAx] (i ≐ zero) ⋎ (i ≐ two*K)) :
     Γ ⊢[PRAAx] ad i K ≐ K := by
   have e : Γ ⊢[PRAAx] ad (two*K) K ≐ K := by
     have a : Γ ⊢[PRAAx] ad (two*K) K ≐ ad (K*two) (K*one) := by
