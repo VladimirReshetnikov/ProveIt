@@ -73,7 +73,7 @@ private theorem translate_tail_sum (N : ℕ) :
 
 /-- On the exact center line, the first coefficient dominates the
 complete remaining Dirichlet series by at least one quarter. -/
-theorem norm_at_two {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) {z : ℂ} (hz : z.re = 2) :
+theorem norm_at_two_character {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {z : ℂ} (hz : z.re = 2) :
     1/4 ≤ ‖χ.LFunction z‖ := by
   let T := LSeries.term (χ ·) z
   have ht1 : T 1 = 1 := by simp [T]
@@ -101,15 +101,27 @@ theorem norm_at_two {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : 
       _ ≤ 3/4 := by
         rw [translate_tail_sum]
         linarith [show 0 ≤ 1/((N : ℝ)+2) by positivity]
-  have ht := OrderedDirichletSeries.tendsto_LFunction (χ : ZMod q → ℂ) 1
-    (χ.sum_eq_zero_of_ne_one hχ) (fun a => χ.norm_le_one a)
-    (show 0 < z.re by rw [hz]; norm_num)
+  have hz' : 1 < z.re := by rw [hz]; norm_num
+  have ht0 := (χ.LSeriesSummable_of_one_lt_re hz').hasSum.tendsto_sum_nat
+  have ht : Tendsto (fun N : ℕ => ∑ i ∈ Finset.range N, T (i+1)) atTop (nhds (χ.LFunction z)) := by
+    rw [χ.LFunction_eq_LSeries hz', LSeries]
+    convert ht0.comp (tendsto_add_atTop_nat 1) using 1
+    funext N
+    change _ = ∑ i ∈ Finset.range (N+1), T i
+    rw [Finset.sum_range_succ']
+    change _ = (∑ i ∈ Finset.range N, T (i+1))+T 0
+    simp [T]
   have hl := ((ht.comp (tendsto_add_atTop_nat 2)).sub_const 1).norm
   have hdist : ‖χ.LFunction z-1‖ ≤ 3/4 :=
     le_of_tendsto hl (Eventually.of_forall htail)
   have h := norm_sub_norm_le (1 : ℂ) (χ.LFunction z)
   rw [norm_one,norm_sub_rev] at h
   linarith
+
+/-- Compatibility with the nonprincipal disk receiver. -/
+theorem norm_at_two {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (_hχ : χ ≠ 1) {z : ℂ} (hz : z.re = 2) : 1/4 ≤ ‖χ.LFunction z‖ :=
+  norm_at_two_character χ hz
 
 /-- The two original disk inputs follow from the nonprincipal Dirichlet function
 and the value error of the presented approximant. -/
