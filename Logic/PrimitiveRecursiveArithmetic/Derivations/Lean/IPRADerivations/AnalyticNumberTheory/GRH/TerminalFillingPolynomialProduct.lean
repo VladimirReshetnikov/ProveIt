@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalDegreeConvolution
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingPolynomialMinor
 
 /-!
@@ -17,12 +18,14 @@ open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone subst_qone qone_canonical qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalPolynomialProduct
   (product subst_product product_evaluation product_length)
+open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeConvolution product_coefficient_at_degree)
+open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside exponent_outside)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (product_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteProduct (qprod subst_qprod product_zero product_succ)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet subst_scalarDet)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode_eq)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 open TerminalFillingPolynomialMinor
   (polynomialMinor subst_polynomialMinor horizon subst_horizon minor_length horizon_covers
     scalarTable subst_scalarTable minor_specialization)
@@ -97,6 +100,29 @@ where
       (h : Γ ⊢[PRAAx] length P ≐ succ N) :
       Γ ⊢[PRAAx] length P ≐ succ (pred (length P)) :=
     h.eqTrans (congrSucc ((congrPred h).eqTrans (pred_succ _))).eqSymm
+
+/-- The horizon of the actual coefficient buffer of the first (d)
+columns. -/
+def fillingHorizon (F b d : PTm n) : PTm n := pred (length (fillingPolynomial F b d))
+
+ipra_subst fillingHorizon [PTm.subst_pred, subst_length, subst_fillingPolynomial]
+
+/-- The horizon grows by the horizon of the next selected minor. -/
+theorem filling_horizon_succ (F b d : PTm n) :
+    Γ ⊢[PRAAx] fillingHorizon F b (succ d) ≐ fillingHorizon F b d + degree (entry F d) b :=
+  (congrPred ((congrFst (fold_succ F b d)).eqTrans (product_length _ _ _ _))).eqTrans (pred_succ _)
+
+/-- The actual filling fold reads the next coefficient as an
+all-degree convolution with the next original filling minor. -/
+theorem filling_coefficient_succ (F b d e : PTm n)
+    (he : Γ ⊢[PRAAx] le e (fillingHorizon F b (succ d))) :
+    Γ ⊢[PRAAx] exponentCoefficient (fillingPolynomial F b (succ d)) (fillingHorizon F b (succ d)) e ≐
+      degreeConvolution (fillingPolynomial F b d) (coefficients (entry F d) b)
+        (fillingHorizon F b d) (degree (entry F d) b) e := by
+  have horizonStep := filling_horizon_succ (Γ := Γ) F b d
+  exact (exponent_inside _ _ _ he).eqTrans
+    ((entry_congr (fold_succ F b d) (congrMonus horizonStep (.eqRefl _))).eqTrans
+      (product_coefficient_at_degree _ _ _ _ _ (le_congr (.eqRefl _) horizonStep he)))
 
 def scalarBody : PTm 2 :=
   scalarMinor (entry (fstT (var 1)) (var 0)) (fstT (sndT (var 1))) (sndT (sndT (var 1)))
