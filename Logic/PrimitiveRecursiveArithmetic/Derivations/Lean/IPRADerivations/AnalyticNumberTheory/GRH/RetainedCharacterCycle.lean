@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevelExponentPacketValidity
 import IPRADerivations.AnalyticNumberTheory.SieveWeightFacts
 import IPRADerivations.AnalyticNumberTheory.GRH.UnitResiduePermutation
+import IPRADerivations.AnalyticNumberTheory.GRH.CharacterCycleCancellation
 
 /-!
 # Exact residue translations of the scheduled character observations
@@ -29,12 +30,24 @@ open ChangedLevelExponentPacketValidity (source_support_at source_product_at sou
   digitMul_units digitMul_zero_right)
 open NonprincipalExponentCoefficient (valueRow valueTable valueTable_entry subst_valueRow subst_valueTable)
 open NonprincipalTaylorCoefficientProgram (valuePrecision subst_valuePrecision)
-open GaussianRationalFiniteSum (sum sum_index_congr)
+open GaussianRationalFiniteSum (sum sum_index_congr multiplyBody multiply_body_at)
 open GaussianRationalPermutationSum (mappedBody inst2_mappedBody)
 open UnitResiduePermutation (mulBody mul_body_at sum_permutation)
 open StandardGaussianFiniteFolds (naturalPoint)
-open CharacterRootObservation (rootSample)
-open GaussianRationalHorner (qmul)
+open NonprincipalExponentCoefficient (subst_naturalPoint)
+open CharacterRootObservation (rootSample subst_rootSample rootSample_canonical)
+open GaussianRationalHorner (qmul qzero)
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
+open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianReciprocalHorner (qmul_one_right)
+open GaussianRationalReciprocal (qone bound_congr)
+open GaussianRationalPowerDifference (distance_refl_zero)
+open GaussianRationalLowerBounds (lower)
+open GaussianRationalMetric (bounded qsub distanceBounded subst_distanceBounded)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
+open GaussianRationalRiemannRefinement (termsDistance)
+open CharacterCycleCancellation (cancellation_of_rotation)
+open ChangedLevelExponentPacketBounds (sourceDigit_lt)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -304,5 +317,192 @@ theorem scheduled_rotated_cycle (q a J s j : PTm n)
     Γ ⊢[PRAAx] rotatedCycle (sndT T) q (fstT T) p (unitIndex q a) ≐ cycleSum (sndT T) q (fstT T) p := by
   have hu := unitIndex_spec q a ha
   exact packet_rotated_cycle q a (valuePrecision q J s j) (unitIndex q a) hq ha hu.andE₁ hu.andE₂.andE₂
+
+/-- The exponent selected by the exact nonprincipal witness. -/
+def selectedExponent (q a : PTm n) : PTm n :=
+  monus (entry (sndT (entry (block q) a)) (unitIndex q a)) one
+
+/-- The exact sampler at the retained nonprincipal exponent. -/
+def selectedRoot (q a p : PTm n) : PTm n :=
+  rootSample p (fstT (entry (block q) a)) (selectedExponent q a)
+
+ipra_subst selectedExponent [subst_block,subst_entry,subst_unitIndex]
+ipra_subst selectedRoot [subst_selectedExponent,subst_block,subst_entry,subst_rootSample]
+
+private theorem packet_exponent_lt (q a r : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
+    (ha : Γ ⊢[PRAAx] lt a (count q)) (hr : Γ ⊢[PRAAx] lt r q) :
+    let T := entry (block q) a
+    Γ ⊢[PRAAx] lt (monus (entry (sndT T) r) one) (fstT T) := by
+  let T := entry (block q) a
+  let h := totientT q
+  have hh : Γ ⊢[PRAAx] h ≐ succ (pred h) := Order.phi_pos hq
+  have he : Γ ⊢[PRAAx] fstT T ≐ h :=
+    (congrFst (GeneratedExponentTables.block_entry q a ha)).eqTrans (fst_pair _ _)
+  have hr' := Order.le_of_lt_succ (sourceDigit_lt q a r ha hr)
+  have hb := Order.monus_le_of_le_add
+    (le_congr (.eqRefl _) ((hh.eqTrans (succ_eq_add_one _)).eqTrans (add_comm _ _)) hr')
+  exact lt_congr (.eqRefl _) (hh.eqSymm.eqTrans he.eqSymm) (Order.lt_succ_of_le hb)
+
+/-- The selected exponent is strictly between zero and the actual order stored in the packet. -/
+theorem selectedExponent_range (q a : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
+    (ha : Γ ⊢[PRAAx] lt a (count q)) :
+    Γ ⊢[PRAAx] lt zero (selectedExponent q a) ⋏
+      lt (selectedExponent q a) (fstT (entry (block q) a)) := by
+  have hu := unitIndex_spec q a ha
+  have he := sourceDigit_read q a (unitIndex q a) ha hu.andE₁
+  exact .andI (Common.one_le_monus_of_lt _ _ (lt_congr (.eqRefl one) he.eqSymm hu.andE₂.andE₁))
+    (packet_exponent_lt q a (unitIndex q a) hq ha hu.andE₁)
+
+private theorem naturalPoint_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] naturalPoint a ≐ naturalPoint b := by
+  ipra_congr (naturalPoint (var 0) : PTm 1) with [h]
+
+private theorem rootSample_congr (p h : PTm n) {a b : PTm n} (hEq : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] rootSample p h a ≐ rootSample p h b := by
+  ipra_congr (rootSample (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl p,.eqRefl h,hEq]
+
+private theorem observation_positive (h p d : PTm n) (hd : Γ ⊢[PRAAx] nonzeroT d ≐ one) :
+    Γ ⊢[PRAAx] observationOfDigit h p d ≐ rootSample p h (monus d one) := by
+  let r := rootSample p h (monus d one)
+  exact (qmul_congr (naturalPoint_congr hd) (.eqRefl r)).eqTrans
+    ((qmul_commutative qone r).eqTrans (qmul_one_right r (rootSample_canonical _ _ _)))
+
+private theorem observation_zero (h p d : PTm n) (hd : Γ ⊢[PRAAx] nonzeroT d ≐ zero) :
+    Γ ⊢[PRAAx] observationOfDigit h p d ≐ qzero :=
+  (qmul_congr (naturalPoint_congr hd) (.eqRefl _)).eqTrans (qmul_zero_left _)
+
+private theorem bit_of_succ {a d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ a) :
+    Γ ⊢[PRAAx] nonzeroT d ≐ one := by
+  have hb : Γ ⊢[PRAAx] neg (d ≐ zero) := .impI (succ_ne_zero' _ (hd.wk.eqSymm.eqTrans Prf.hyp0))
+  exact Common.eqb_compl_one_of_ne hb
+
+/-- The actual scheduled observation at the selected unit is the literal finite root sample. -/
+theorem selectedRoot_entry (q a p : PTm n) (ha : Γ ⊢[PRAAx] lt a (count q)) :
+    Γ ⊢[PRAAx] entry (valueTable (sndT (entry (block q) a)) q (fstT (entry (block q) a)) p)
+      (unitIndex q a) ≐ selectedRoot q a p := by
+  have hu := unitIndex_spec q a ha
+  have hs := (packet_support q a _ ha hu.andE₁).eqTrans (eqb_of_eq hu.andE₂.andE₂)
+  exact (valueTable_entry _ _ _ _ _ hu.andE₁).eqTrans (observation_positive _ _ _ hs)
+
+/-- The pointwise product error required of the literal finite root sampler.
+It concerns the fixed selected exponent and every live second exponent. -/
+def rootProductBound (p h e A D : PTm n) : Fm PTm n := .all
+  (lt (var 0) (Syn.shift h) ⟶
+    distanceBounded
+      (qmul (rootSample (Syn.shift p) (Syn.shift h) (Syn.shift e)) (rootSample (Syn.shift p) (Syn.shift h) (var 0)))
+      (rootSample (Syn.shift p) (Syn.shift h) (rem (Syn.shift e+var 0) (Syn.shift h)))
+      (Syn.shift A) (Syn.shift D))
+
+ipra_subst rootProductBound [Syn.subst_shift,Syn.shift_subst,subst_rootSample,subst_distanceBounded]
+
+private theorem rootProductBound_at (p h e A D r : PTm n)
+    (E : Γ ⊢[PRAAx] rootProductBound p h e A D) (hr : Γ ⊢[PRAAx] lt r h) :
+    Γ ⊢[PRAAx] distanceBounded (qmul (rootSample p h e) (rootSample p h r))
+      (rootSample p h (rem (e+r) h)) A D := by
+  have h := E.allE r
+  simp only [Fm.subst_imp,subst_lt,subst_distanceBounded,GaussianRationalHorner.subst_qmul,
+    subst_rootSample,subst_ap2,PTm.subst_add,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at h
+  exact .impE h hr
+
+private theorem packet_row_product_error (q a p r A D : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] lt a (count q))
+    (hr : Γ ⊢[PRAAx] lt r q) (hD : Γ ⊢[PRAAx] le one D)
+    (err : Γ ⊢[PRAAx] rootProductBound p (fstT (entry (block q) a)) (selectedExponent q a) A D) :
+    let T := entry (block q) a
+    Γ ⊢[PRAAx] distanceBounded (qmul (selectedRoot q a p) (valueRow (sndT T) (fstT T) p r))
+      (rotatedRow (sndT T) (fstT T) p (unitIndex q a) r) A D := by
+  let T := entry (block q) a
+  let h := fstT T
+  let C := sndT T
+  let u := unitIndex q a
+  let R := selectedRoot q a p
+  let d := entry C r
+  let t := entry C (rem (u*r) q)
+  let v := rem (selectedExponent q a+monus d one) h
+  have hu := unitIndex_spec q a ha
+  have hrot := packet_row_rotation q a p u r hq ha hu.andE₁ hr
+  have hs := packet_support q a r ha hr
+  refine .orE (eq_or_ne (gcd r q) one) ?_ ?_
+  · have he : (gcd r q ≐ one) :: Γ ⊢[PRAAx] t ≐ succ v :=
+      packet_digit_product_units q a u r hq.wk ha.wk hu.andE₁.wk hr.wk hu.andE₂.andE₂.wk Prf.hyp0
+    have hRight : _ ⊢[PRAAx] rotatedRow C h p u r ≐ rootSample p h v :=
+      hrot.wk.eqSymm.eqTrans ((observation_positive h p t (bit_of_succ he)).eqTrans
+        (rootSample_congr p h ((congrMonus he (.eqRefl one)).eqTrans
+          ((succ_monus_succ v zero).eqTrans (monus_zero _)))))
+    have hLeft : (gcd r q ≐ one) :: Γ ⊢[PRAAx] qmul R (valueRow C h p r) ≐
+        qmul R (rootSample p h (monus d one)) :=
+      qmul_congr (.eqRefl _) (observation_positive h p d (hs.wk.eqTrans (eqb_of_eq Prf.hyp0)))
+    have hErr := rootProductBound_at (Γ := (gcd r q ≐ one) :: Γ) p h (selectedExponent q a) A D (monus d one) err.wk
+      (packet_exponent_lt q a r hq.wk ha.wk hr.wk)
+    exact distance_congr hLeft.eqSymm hRight.eqSymm (.eqRefl _) (.eqRefl _) hErr
+  · have he : neg (gcd r q ≐ one) :: Γ ⊢[PRAAx] t ≐ zero :=
+      packet_digit_product_nonunit q a u r hq.wk ha.wk hu.andE₁.wk hr.wk Prf.hyp0
+    have hRight : neg (gcd r q ≐ one) :: Γ ⊢[PRAAx] rotatedRow C h p u r ≐ qzero :=
+      hrot.wk.eqSymm.eqTrans (observation_zero h p t ((congrMonus (.eqRefl _) (eqb_of_eq he)).eqTrans (monus_self _)))
+    have hLeft : neg (gcd r q ≐ one) :: Γ ⊢[PRAAx] qmul R (valueRow C h p r) ≐ qzero :=
+      (qmul_congr (.eqRefl _) (observation_zero h p d (hs.wk.eqTrans (eqb_of_ne Prf.hyp0)))).eqTrans
+        (qmul_zero_right R)
+    exact distance_congr hLeft.eqSymm hRight.eqSymm (.eqRefl _) (.eqRefl _)
+      (distance_radius_mono_same hD.wk (zero_le A) (distance_refl_zero qzero D hD.wk))
+
+/-- The actual period has the expected cancellation bound in iPRA once
+the literal sampler supplies multiplication accuracy and nontriviality. -/
+theorem packetCycle_bound (q a p A D B : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] lt a (count q))
+    (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B)
+    (apart : Γ ⊢[PRAAx] lower (qsub (selectedRoot q a p) qone) one B)
+    (err : Γ ⊢[PRAAx] rootProductBound p (fstT (entry (block q) a)) (selectedExponent q a) A D) :
+    let T := entry (block q) a
+    Γ ⊢[PRAAx] bounded (cycleSum (sndT T) q (fstT T) p) (q*A*B) D := by
+  let T := entry (block q) a
+  let C := sndT T
+  let h := fstT T
+  let u := unitIndex q a
+  let R := selectedRoot q a p
+  let x := cycleData C q h p u
+  have hu := unitIndex_spec q a ha
+  have hsum := cycleBody_sum (Γ := Γ) C q h p u
+  have hrotate := (packet_rotated_cycle q a p u hq ha hu.andE₁ hu.andE₂.andE₂).eqTrans hsum.eqSymm
+  refine bound_congr hsum (.eqRefl _) (.eqRefl _)
+    (cancellation_of_rotation cycleBody rotatedBody q x x R A D B hD hB hrotate apart ?_)
+  refine .allI (.impI ?_)
+  let L := lt (var 0) (Syn.shift q)
+  let q' := Syn.shift q
+  let a' := Syn.shift a
+  let p' := Syn.shift p
+  let u' := unitIndex q' a'
+  let T' := entry (block q') a'
+  let C' := sndT T'
+  let h' := fstT T'
+  let R' := selectedRoot q' a' p'
+  let x' := cycleData C' q' h' p' u'
+  have hx : Syn.shift x = x' := by
+    simp only [x,C,h,T,q',a',p',u',T',C',h',x',u,Syn.shift,subst_cycleData,subst_entry,subst_block,
+      subst_fstT,subst_sndT,subst_unitIndex]
+  have hR : Syn.shift R = R' := by simp only [R,R',q',a',p',Syn.shift,subst_selectedRoot]
+  rw [shift_pairT,hx,hR]
+  have hq' := (Common.pos_shift hq).wk (ψ := L)
+  have ha' : L :: Γ.map Fm.shift ⊢[PRAAx] lt a' (count q') := by
+    simpa only [q',a',Syn.shift,subst_count] using (Order.shift_lt ha).wk (ψ := L)
+  have hD' : L :: Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift D) := (Order.shift_one_le hD).wk
+  have hr : L :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) q' := Prf.hyp0
+  have he : L :: Γ.map Fm.shift ⊢[PRAAx] rootProductBound p' h' (selectedExponent q' a') (Syn.shift A) (Syn.shift D) := by
+    simpa only [Fm.shift,Syn.shift,subst_rootProductBound,subst_fstT,subst_entry,subst_block,
+      subst_selectedExponent,p',h',T',q',a'] using err.shift.wk
+  have hp := packet_row_product_error q' a' p' (var 0) (Syn.shift A) (Syn.shift D) hq' ha' hr hD' he
+  have hleft := (multiply_body_at (Γ := L :: Γ.map Fm.shift) cycleBody R' (var 0) x').eqTrans
+    (qmul_congr (.eqRefl _) (cycleBody_at C' q' h' p' u' (var 0)))
+  exact distance_congr hleft.eqSymm (rotatedBody_at C' q' h' p' u' (var 0)).eqSymm (.eqRefl _) (.eqRefl _) hp
+
+/-- The cycle cancellation error is available at the actual scheduled Taylor value precision. -/
+theorem scheduledCycle_bound (q a J s j A D B : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] lt a (count q))
+    (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B)
+    (apart : Γ ⊢[PRAAx] lower (qsub (selectedRoot q a (valuePrecision q J s j)) qone) one B)
+    (err : Γ ⊢[PRAAx] rootProductBound (valuePrecision q J s j) (fstT (entry (block q) a))
+      (selectedExponent q a) A D) :
+    let T := entry (block q) a
+    Γ ⊢[PRAAx] bounded (cycleSum (sndT T) q (fstT T) (valuePrecision q J s j)) (q*A*B) D :=
+  packetCycle_bound q a (valuePrecision q J s j) A D B hq ha hD hB apart err
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterCycle
