@@ -22,14 +22,16 @@ open GaussianRadiusExponentialName (input query sample)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem lower_after_reference_error (z w A D B : PTm n)
+/-- Half of a lower margin against a fixed point survives a sufficiently
+small error in the sampled value. -/
+theorem lower_after_reference_error (z w c A D B : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B)
-    (m : Γ ⊢[PRAAx] lower (qsub w qone) one B)
+    (m : Γ ⊢[PRAAx] lower (qsub w c) one B)
     (e : Γ ⊢[PRAAx] distanceBounded z w A D)
     (budget : Γ ⊢[PRAAx] le ((two*B)*A) D) :
-    Γ ⊢[PRAAx] lower (qsub z qone) one (two*B) := by
-  let X := qsub z qone
-  let Y := qsub w qone
+    Γ ⊢[PRAAx] lower (qsub z c) one (two*B) := by
+  let X := qsub z c
+  let Y := qsub w c
   let H := two*B
   let V := H*H
   have hH : Γ ⊢[PRAAx] le one H := positive_product _ _ (le_succ_self one) hB
@@ -39,7 +41,7 @@ private theorem lower_after_reference_error (z w A D B : PTm n)
       (distance_radius_mono z w A D one H hD hH
         (le_congr (mul_comm H A) (one_mul D).eqSymm budget) e)
   have changePoint : Γ ⊢[PRAAx] distanceBounded Y X one H :=
-    bound_congr (GaussianNameArithmetic.sum_difference_cancel_right w z (qnegative qone)).eqSymm
+    bound_congr (GaussianNameArithmetic.sum_difference_cancel_right w z (qnegative c)).eqSymm
       (.eqRefl _) (.eqRefl _) scaled
   have threshold : Γ ⊢[PRAAx] RationalArgmin.rationalLE
       (normalize (ZT.ofNat (two*two*(one*one))) V) (squaredTolerance one B) :=
@@ -62,7 +64,7 @@ theorem rootSample_apartness_of_named_reference (f : PR 2) (x p h r t A B : PTm 
     (margin : Γ ⊢[PRAAx] lower (qsub (sample f (num 8) t x) qone) one B)
     (budget : Γ ⊢[PRAAx] le ((two*B)*(one+pw (num 3) (num 8)*A)) (pw two t)) :
     Γ ⊢[PRAAx] lower (qsub (rootSample p h r) qone) one (two*B) :=
-  lower_after_reference_error _ _ _ _ _ (GaussianCoefficientNameBounds.unit_positive t) hB
+  lower_after_reference_error _ _ qone _ _ _ (GaussianCoefficientNameBounds.unit_positive t) hB
     margin (rootSample_reference_distance f x p h r t A hh hr hp hf hd) budget
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterRootReferenceSeparation
