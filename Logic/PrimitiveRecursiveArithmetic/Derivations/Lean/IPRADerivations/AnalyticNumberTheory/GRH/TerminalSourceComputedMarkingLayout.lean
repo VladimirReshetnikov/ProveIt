@@ -1,13 +1,13 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalSourceDiagramComputedBasis
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalSourceDiagramPairedRows
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalSourceFamilyRowsOrdered
 
 /-!
 # The actual computed marking supplies the profile heights and distinct rows
 
 Read the heights of the certified profile used by the computed table.
 For the fixed marking ordinals, reflect distinctness of the actual
-selectors, using the checked Lean independence of the computed
-source family. Only the shared-row membership data remains in the
+selectors, using the strict order of the compiled source rows. Only the shared-row membership data remains in the
 structural layout certificate.
 -/
 
@@ -22,12 +22,13 @@ open LeanProofs.IPRA.Foundations.NumeralPrimes (num_lt)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (distinct)
 open TerminalSourceDiagram (PrefixDiagram Assignment sourceDiagramCode coded_height_at)
 open TerminalSourceDiagramLayout (CodeColumns sourceColumn)
-open TerminalSourceDiagramProducts (prefixMinorProduct prefixFillingEquiv prefixFillingEquiv_apply)
+open TerminalSourceDiagramProducts (prefixFillingEquiv prefixFillingEquiv_apply)
 open TerminalSourceDiagramBasis (codedPrefixFamily)
-open TerminalSourceDiagramComputedRows (CertifiedProfile)
-open TerminalSourceDiagramComputedBasis (computedCodes computedPrefixBasis computedPrefixMarking computed_prefix_basis
+open TerminalSourceDiagramComputedRows (CertifiedProfile read_decoded_computed_row)
+open TerminalSourceDiagramComputedBasis (computedCodes computedIndices computedPrefixBasis computedPrefixMarking
   computed_prefix_marking_valid computed_prefix_marking_fibre_at)
-open TerminalRecursiveSourceFamily (sourceProfile heightAtCode)
+open TerminalRecursiveSourceFamily (sourceProfile heightAtCode rowAt)
+open TerminalSourceFamilyRowsOrdered (compiled_family_rows_ordered)
 open TerminalSourceFamilyShapeReading (packedShape packedHeight table_source_profile)
 open TerminalSourceFamilyTable (profile)
 open TerminalBorderingColumns (columnCount heightAt input_column_count input_height_at shorterHeight removed)
@@ -44,7 +45,7 @@ open StandardGaussianFiniteFolds (eval_numeral)
 open StandardBoundedNumerals (prove_bounded_at_numerals)
 open TerminalMarkedRankNumerals (prove_eq_at_numerals)
 
-open scoped Fm BigOperators
+open scoped Fm
 
 set_option autoImplicit false
 set_option maxHeartbeats 300000
@@ -108,27 +109,26 @@ theorem computed_marking_rows_valid (B : CertifiedProfile A) :
     simpa only [S, formula_markedRowsValid] using computed_prefix_marking_valid B
   simpa only [S, empty_subst, Fm.subst_id, formula_markedRowsValid] using prove_bounded_at_numerals S Assignment h
 
-/-- Duplicate rows would make the selected factor determinant, and
-therefore the whole indexed source product, zero. -/
+/-- Row injectivity of the marked source columns follows directly
+from the order of the compiled words. -/
 theorem computed_prefix_column_injective (B : CertifiedProfile A) (i : Fin (computedCodes B).card)
     (j : Fin m) : Function.Injective (computedPrefixBasis B i j) := by
-  classical
+  let j' := j.cast B.columns_eq.symm
+  let v := computedIndices B i
+  have heights : heightAtCode B.heights j'.val = A.heights j :=
+    B.height_eq j'
+  let slot (a : Fin (A.heights j)) := a.cast heights.symm
+  have read (a : Fin (A.heights j)) :
+      rowAt (num v.val) j'.val (slot a).val = (A.enumeration (computedPrefixBasis B i j a).val).val :=
+    read_decoded_computed_row B v j' (slot a)
+  have ordered := compiled_family_rows_ordered B.shape n B.heights v.val B.valid v.property j'
   intro a b same
-  by_contra different
-  let M : Matrix (Fin (A.heights j)) (Fin (A.heights j)) (MvPolynomial (Row × ℕ) ℤ) :=
-    Matrix.of fun r c => MvPolynomial.X ((computedPrefixBasis B i j r).val, c.val)
-  have sameRow : M a = M b := by
-    funext c
-    exact congrArg (fun v : {a // colour a = colourAt j} => MvPolynomial.X (R := ℤ) (v.val, c.val)) same
-  have factorZero := Matrix.det_zero_of_row_eq different sameRow
-  have productZero : prefixMinorProduct ℤ A (computedPrefixBasis B i) = 0 := by
-    unfold prefixMinorProduct
-    exact Finset.prod_eq_zero (Finset.mem_univ j) factorZero
-  exact LinearIndependent.ne_zero i ((computed_prefix_basis B).1 ℤ) productZero
+  have sameRow := congrArg (fun u : {a // colour a = colourAt j} => (A.enumeration u.val).val) same
+  have sameSlot := ordered.injective ((read a).trans (sameRow.trans (read b).symm))
+  exact Fin.ext (congrArg (fun a : Fin (heightAtCode B.heights j'.val) => a.val) sameSlot)
 
 /-- The local fibres of the actual numerical marking have distinct
-selectors. This fixed-numeral certificate uses the checked Lean
-independence of the computed source products. -/
+selectors, by bounded reflection of the original global row order. -/
 theorem computed_marking_selectors_distinct (B : CertifiedProfile A) (i : Fin (computedCodes B).card)
     (j : Fin m) : ([] : List (Fm PTm 0)) ⊢[PRAAx]
       distinct (entry (entry (computedPrefixMarking B) (num i.val)) (num j.val))
