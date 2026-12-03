@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalNonzeroSummand
 import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalLowCoefficientConvolution
 
 /-!
@@ -12,13 +13,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open GaussianRationalHorner (qzero qmul subst_qzero subst_qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
 open GaussianRationalLinearProduct (padded_inside padded_outside)
 open GaussianRationalPolynomialProduct (product product_lookup contribution contribution_inside contribution_outside)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient subst_exponentCoefficient
   exponent_inside exponent_outside sourceBody reverseBody data reflected_at reflected_sum
   getP getQ getN getM getE get_p get_q get_n get_m get_e)
 open GaussianRationalFiniteSum (sum)
+open GaussianRationalNonzeroSummand (firstNonzero subst_firstNonzero first_nonzero_of_sum)
 open GaussianRationalPermutationSum (mappedBody)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -150,5 +152,57 @@ split sum for the whole degree horizon. -/
 theorem product_exponent_at_degree (P Q N M e : PTm n) (he : Γ ⊢[PRAAx] le e (N+M)) :
     Γ ⊢[PRAAx] exponentCoefficient (product P Q N M) (N+M) e ≐ degreeConvolution P Q N M e :=
   (exponent_inside _ _ _ he).eqTrans (product_coefficient_at_degree P Q N M e he)
+
+/-- The index computed by looking for a nonzero summand of the actual
+Cauchy sum. For a nonzero coefficient this is a valid degree split. -/
+def degreeSplit (P Q N M e : PTm n) : PTm n :=
+  firstNonzero degreeBody (succ N) (data P Q N M e)
+
+ipra_subst degreeSplit [subst_firstNonzero,
+  GaussianRationalLowCoefficientConvolution.subst_data, ConciseIPRA.PTm.subst_succ]
+
+/-- A split is within both factor horizons and both corresponding
+coefficients are nonzero. -/
+def splitSupported (P Q N M e i : PTm n) : Fm PTm n :=
+  le i N ⋏ (le i e ⋏ (le (monus e i) M ⋏
+    (neg (exponentCoefficient P N i ≐ qzero) ⋏ neg (exponentCoefficient Q M (monus e i) ≐ qzero))))
+
+ipra_subst splitSupported [subst_le, subst_neg, subst_exponentCoefficient, PTm.subst_monus, subst_qzero]
+
+/-- Any nonzero Cauchy sum supplies a supported split, by a bounded
+search over the exact summands in the convolution. -/
+theorem degree_split_supported (P Q N M e : PTm n) (h : Γ ⊢[PRAAx] neg (degreeConvolution P Q N M e ≐ qzero)) :
+    Γ ⊢[PRAAx] splitSupported P Q N M e (degreeSplit P Q N M e) := by
+  let i := degreeSplit P Q N M e
+  let j := monus e i
+  have found := first_nonzero_of_sum degreeBody (succ N) (data P Q N M e) h
+  have within := Order.le_of_lt_succ found.andE₁
+  have live : Γ ⊢[PRAAx] neg (degreeTerm P Q N M e i ≐ qzero) := by
+    refine .impI (.impE found.andE₂.wk ?_)
+    exact ((degree_body_at P Q N M e i).wk).eqTrans Prf.hyp0
+  have bound : Γ ⊢[PRAAx] le i e :=
+    .orE (lt_or_le e i) (.botE _ (.impE live.wk (term_after P Q N M e i Prf.hyp0))) Prf.hyp0
+  have factor : Γ ⊢[PRAAx] degreeTerm P Q N M e i ≐
+      qmul (exponentCoefficient P N i) (exponentCoefficient Q M j) :=
+    (term_inside P Q N M e i bound).eqTrans
+      (qmul_congr (exponent_inside P N i within).eqSymm (.eqRefl _))
+  have rightBound : Γ ⊢[PRAAx] le j M := by
+    refine .orE (lt_or_le M j) ?_ Prf.hyp0
+    exact .botE _ (.impE live.wk (factor.wk.eqTrans
+      ((qmul_congr (.eqRefl _) (exponent_outside Q M j Prf.hyp0)).eqTrans (qmul_zero_right _))))
+  have leftLive : Γ ⊢[PRAAx] neg (exponentCoefficient P N i ≐ qzero) := by
+    refine .impI (.impE live.wk (factor.wk.eqTrans ?_))
+    exact (qmul_congr Prf.hyp0 (.eqRefl _)).eqTrans (qmul_zero_left _)
+  have rightLive : Γ ⊢[PRAAx] neg (exponentCoefficient Q M j ≐ qzero) := by
+    refine .impI (.impE live.wk (factor.wk.eqTrans ?_))
+    exact (qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _)
+  exact .andI within (.andI bound (.andI rightBound (.andI leftLive rightLive)))
+
+/-- A nonzero product coefficient has a supported degree split in the
+two actual factor buffers. -/
+theorem product_degree_support (P Q N M e : PTm n) (he : Γ ⊢[PRAAx] le e (N+M))
+    (h : Γ ⊢[PRAAx] neg (exponentCoefficient (product P Q N M) (N+M) e ≐ qzero)) :
+    Γ ⊢[PRAAx] splitSupported P Q N M e (degreeSplit P Q N M e) :=
+  degree_split_supported _ _ _ _ _ (.impI (.impE h.wk ((product_exponent_at_degree _ _ _ _ _ he).wk.eqTrans Prf.hyp0)))
 
 end LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution

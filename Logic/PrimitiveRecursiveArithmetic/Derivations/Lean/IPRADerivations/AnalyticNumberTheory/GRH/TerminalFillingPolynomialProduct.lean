@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingMinorSupport
 import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalDegreeConvolution
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingPolynomialMinor
 
@@ -12,13 +13,13 @@ then specialize the product at the common Kronecker substitution.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingPolynomialProduct
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (evaluate subst_evaluate)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (evaluate subst_evaluate qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction
   (singleton subst_singleton singleton_length singleton_evaluation evaluate_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone subst_qone qone_canonical qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalPolynomialProduct
   (product subst_product product_evaluation product_length)
-open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeConvolution product_coefficient_at_degree)
+open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeConvolution product_coefficient_at_degree degreeSplit subst_degreeSplit splitSupported degree_split_supported)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside exponent_outside)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (product_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteProduct (qprod subst_qprod product_zero product_succ)
@@ -26,9 +27,12 @@ open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet subst_scalarD
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode_eq)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count)
+open TerminalFillingMinorSupport (coefficientWord subst_coefficientWord minor_coefficient_word_support)
 open TerminalFillingPolynomialMinor
   (polynomialMinor subst_polynomialMinor horizon subst_horizon minor_length horizon_covers
-    scalarTable subst_scalarTable minor_specialization)
+    scalarTable subst_scalarTable minor_specialization termAddress)
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
@@ -123,6 +127,63 @@ theorem filling_coefficient_succ (F b d e : PTm n)
   exact (exponent_inside _ _ _ he).eqTrans
     ((entry_congr (fold_succ F b d) (congrMonus horizonStep (.eqRefl _))).eqTrans
       (product_coefficient_at_degree _ _ _ _ _ (le_congr (.eqRefl _) horizonStep he)))
+
+/-- Read a supported degree split from a nonzero coefficient of the
+actual filling fold. The right factor is the next selected minor. -/
+theorem filling_coefficient_support (F b d e : PTm n)
+    (he : Γ ⊢[PRAAx] le e (fillingHorizon F b (succ d)))
+    (h : Γ ⊢[PRAAx] neg (exponentCoefficient (fillingPolynomial F b (succ d))
+      (fillingHorizon F b (succ d)) e ≐ qzero)) :
+    let P := fillingPolynomial F b d
+    let Q := coefficients (entry F d) b
+    let N := fillingHorizon F b d
+    let M := degree (entry F d) b
+    Γ ⊢[PRAAx] splitSupported P Q N M e (degreeSplit P Q N M e) :=
+  degree_split_supported _ _ _ _ _
+    (.impI (.impE h.wk ((filling_coefficient_succ F b d e he).wk.eqTrans Prf.hyp0)))
+
+/-- The degree of the prefix selected by the bounded convolution
+search in the next fold step. -/
+def prefixDegree (F b d e : PTm n) : PTm n :=
+  degreeSplit (fillingPolynomial F b d) (coefficients (entry F d) b)
+    (fillingHorizon F b d) (degree (entry F d) b) e
+
+ipra_subst prefixDegree [subst_degreeSplit, subst_fillingPolynomial, subst_fillingHorizon,
+  subst_coefficients, subst_degree, subst_entry]
+
+/-- The retained word selected from the final factor by the two
+bounded support searches. -/
+def lastWord (F b d e : PTm n) : PTm n :=
+  coefficientWord (fstT (entry F d)) b (sndT (entry F d)) (monus e (prefixDegree F b d e))
+
+ipra_subst lastWord [subst_coefficientWord, subst_fstT, subst_sndT, subst_entry, subst_prefixDegree,
+  PTm.subst_monus]
+
+/-- Decompose a supported degree into a supported prefix degree and
+the address of an actual retained word of the added minor. -/
+theorem filling_support_step (F b d e : PTm n)
+    (h : Γ ⊢[PRAAx] neg (exponentCoefficient (fillingPolynomial F b (succ d))
+      (fillingHorizon F b (succ d)) e ≐ qzero)) :
+    let c := entry F d
+    let i := prefixDegree F b d e
+    let t := lastWord F b d e
+    Γ ⊢[PRAAx] neg (exponentCoefficient (fillingPolynomial F b d) (fillingHorizon F b d) i ≐ qzero) ⋏
+      (lt t (count (sndT c)) ⋏ (i + termAddress (fstT c) b (sndT c) (wordCode (sndT c) t) (sndT c) ≐ e)) := by
+  intro c i t
+  let N := fillingHorizon F b (succ d)
+  have he : Γ ⊢[PRAAx] le e N :=
+    .orE (lt_or_le N e) (.botE _ (.impE h.wk (exponent_outside _ _ _ Prf.hyp0))) Prf.hyp0
+  have split := filling_coefficient_support F b d e he h
+  have hall := split.andE₂
+  have hj := hall.andE₂.andE₁
+  have leftLive := hall.andE₂.andE₂.andE₁
+  have rightLive := hall.andE₂.andE₂.andE₂
+  have inner := exponent_inside (coefficients c b) (degree c b) (monus e i) hj
+  have raw : Γ ⊢[PRAAx] neg (entry (coefficients c b) (monus (degree c b) (monus e i)) ≐ qzero) :=
+    .impI (.impE rightLive.wk (inner.wk.eqTrans Prf.hyp0))
+  have support := minor_coefficient_word_support (fstT c) b (sndT c) (monus e i) hj raw
+  exact .andI leftLive (.andI support.andE₁
+    ((congrAdd (.eqRefl i) support.andE₂).eqTrans (eq_add_of_le hall.andE₁).eqSymm))
 
 def scalarBody : PTm 2 :=
   scalarMinor (entry (fstT (var 1)) (var 0)) (fstT (sndT (var 1))) (sndT (sndT (var 1)))
