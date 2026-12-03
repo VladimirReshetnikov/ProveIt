@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 333 research packages as delivered,
+- [`packages/`](packages/) holds 341 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -69,23 +69,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (2311 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2348 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 2202 results have a proof in their paper.
+- 2236 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 104 are imported inputs: published or upstream results that a package
+- 107 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1806 results). The other 401 results
+statement or names its label (1836 results). The other 405 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 313 of them. A
+uses one of the package's imported inputs, and it did for 315 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -119,7 +119,7 @@ authoritative rendering.
 
 ### Number theory
 
-Directory: [`packages/number-theory/`](packages/number-theory/). 78 packages.
+Directory: [`packages/number-theory/`](packages/number-theory/). 79 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -127,6 +127,7 @@ Directory: [`packages/number-theory/`](packages/number-theory/). 78 packages.
 | [algebraic_spheres_degree12](RESULTS.md#algebraic_spheres_degree12) | Undecidability of the Hasse principle on smooth algebraic spheres of degree twelve | 5 |
 | [arithmetic_equivalence](RESULTS.md#arithmetic_equivalence) | Arithmetic equivalence from small primes — A Galois-closure-free effective second-moment theorem | 5 |
 | [artin-real-cm](RESULTS.md#artin-real-cm) | The Riemann hypothesis for Artin $`L`$-functions cut out by totally real and CM fields | 12 |
+| [class_group_certificates_2026-12-02](RESULTS.md#class_group_certificates_2026-12-02) | Class groups of imaginary quadratic fields without a generating set, II: — genus theory in the injectivity test, certificates, and discrete logarithms | 4 |
 | [class_group_structure_2026-12-02](RESULTS.md#class_group_structure_2026-12-02) | The class group of an imaginary quadratic field without a generating set in the proof of correctness | 3 |
 | [class_numbers_2026-12-02](RESULTS.md#class_numbers_2026-12-02) | Class numbers of imaginary quadratic fields from one Dirichlet $`L`$\-function: — the Shanks–Lenstra $`d^{1/5}`$ method without the extra Riemann hypotheses | 2 |
 | [common_discriminant_research](RESULTS.md#common_discriminant_research) | Common fundamental discriminants from three independent elliptic points and nonabelian unramified towers | 4 |
@@ -235,7 +236,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 152 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 158 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -254,6 +255,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [barrier_curvature_research](RESULTS.md#barrier_curvature_research) | Sharp arithmetic complexity of log-determinant curvature — Exact Hessians, spectral moments, and matrix-free queries | 4 |
 | [binary_kernel_complexity](RESULTS.md#binary_kernel_complexity) | The Logarithmic Exponent of Binary Tensor-Product Transforms — Characteristic-two degenerations, robust direct sums, and Boolean-lattice convolutions | 5 |
 | [block_holant_research](RESULTS.md#block_holant_research) | Exact Counting Below the Exponential Scale — Arbitrary-degree histogram constraints, rank-one interactions, and the largest cyclic block | 8 |
+| [boolean_incidence_improvement](RESULTS.md#boolean_incidence_improvement) | Incidence-algebra multiplication below $`3.5^n`$ — Adaptive endpoint partitions of Boolean-lattice tensor powers | 4 |
 | [bounded_arboricity_complexity](RESULTS.md#bounded_arboricity_complexity) | Subexponential vertex deletion to bounded arboricity — Signed orientation counting, disjoint density reduction, and exact few-cycle pseudoforest counts | 3 |
 | [cauchy_displacement_research_2026-12-02](RESULTS.md#cauchy_displacement_research_2026-12-02) | Scalar hardness at low displacement rank | 2 |
 | [characteristic_convolution](RESULTS.md#characteristic_convolution) | A characteristic-dependent complexity law for nonabelian convolution — Modular near-linearity, exact spectral exponents, and a polynomial-center separation | 4 |
@@ -293,6 +295,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [four_cycle_research](RESULTS.md#four_cycle_research) | Sparse Four-Cycle Counting and All-Edge Sensitivity — A deterministic exponent of $`(13-\sqrt{19})/6`$ | 3 |
 | [gaussian_convolution_latency](RESULTS.md#gaussian_convolution_latency) | The latency exponent of exact convolution — A fixed Gaussian kernel, causal inversion, and arbitrary batching | 3 |
 | [gaussian_inference_research](RESULTS.md#gaussian_inference_research) | Exact Inference Is Hard Arbitrarily Close to a Gaussian — A permanent encoding with bounded analytic features and invisible lower moments | 4 |
+| [gaussian_orthant_complexity](RESULTS.md#gaussian_orthant_complexity) | One Gaussian Orthant Retains Permanent Complexity — Common-factor separation, near-orthogonal solid angles, and a one-query bit-hardness theorem | 4 |
 | [gaussian_random_observations_complexity](RESULTS.md#gaussian_random_observations_complexity) | Exact Gaussian Inference after Random Observations — Superpolynomial smooth complexity on bipartite subcubic graphs, with deterministic relative approximation | 2 |
 | [geometric_sdp_lower_bounds](RESULTS.md#geometric_sdp_lower_bounds) | Exponential SDP lower bounds for matching on a line and a one-unit transition for Euclidean TSP | 5 |
 | [gorenstein_tensor_complexity_2026-12-02](RESULTS.md#gorenstein_tensor_complexity_2026-12-02) | Universal asymptotic tensor complexity in short local Gorenstein algebras | 11 |
@@ -321,6 +324,8 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [optimal_matrix_powering](RESULTS.md#optimal_matrix_powering) | The optimal joint arithmetic exponent for raising a square matrix to an integer power | 6 |
 | [ordered_matrix_testing](RESULTS.md#ordered_matrix_testing) | Exponential Adaptivity Gaps in Ordered Matrix Property Testing — From rare forbidden copies to arbitrary nonadaptive queries | 6 |
 | [path_algebra_complexity_2026-12-02](RESULTS.md#path_algebra_complexity_2026-12-02) | Sharp complexity of acyclic path algebras — A longest-path law, two-sided heavy chains, and optimal inversion | 5 |
+| [path_algebra_instance_law](RESULTS.md#path_algebra_instance_law) | Instance-optimal exponents for acyclic path algebras — A reversible rectangular compiler and a sharp branching transition | 4 |
+| [path_algebra_instance_law_2](RESULTS.md#path_algebra_instance_law_2) | Instance-optimal multiplication in acyclic path algebras — Independent rectangular products from a monotone logarithmic potential | 3 |
 | [pauli_observable_complexity](RESULTS.md#pauli_observable_complexity) | The Exact Cost of Pauli Observables — A symplectic classification, a sharp $`9/8`$ law, and typical hardness for dense amplitude data | 7 |
 | [perfect_centerless_complexity_2026-12-02](RESULTS.md#perfect_centerless_complexity_2026-12-02) | Perfect centerless groups with programmable characteristic complexity gaps — Sharp exponents for convolution, powering, and generic inversion | 1 |
 | [persistent_triangle_research](RESULTS.md#persistent_triangle_research) | The static complexity of fully persistent sparse products — Cross-version dot products, dynamic triangle traces, and an exponent of $`18/13`$ | 7 |
@@ -337,6 +342,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [proveit_complexity_2026-12-02](RESULTS.md#proveit_complexity_2026-12-02) | Exact quadratic regularization paths with strongly polynomial delay / One return probability retains matrix-multiplication cost — A sharp $`9/8`$ exponent for almost uniform reversible walks with the first two return probabilities fixed | 6 |
 | [proveit_complexity_dec02](RESULTS.md#proveit_complexity_dec02) | Exact Exponents for Block Tensor Networks — and an improved deterministic fine-grained algorithmic bound | 10 |
 | [proveit_complexity_results_2026-12-02](RESULTS.md#proveit_complexity_results_2026-12-02) | Multiplication and inversion beyond the semisimple quotient — A sharp $`49/45`$ law for square-zero radicals, complete complexity profiles, and optimal one-dimensional batching / Degree-constrained spanning forests below the exponential scale — A joint rank and feedback-edge algorithm for dense weighted graphs | 14 |
+| [proveit_graph_tensor_rank_hardness](RESULTS.md#proveit_graph_tensor_rank_hardness) | Hardness of approximating an asymptotic tensor rank exponent — Quantitative triangle rigidity and a binary, bounded-degree reduction | 6 |
 | [proveit_three_player_games_and_gaussian_moments_2026-12-01](RESULTS.md#proveit_three_player_games_and_gaussian_moments_2026-12-01) | Gaussian moments with hard normalization — An explicit hierarchy of nearly Gaussian analytic densities, exact moment matching, and a sharp curvature obstruction / The three-player threshold for rational symmetric equilibrium — Cubic arithmetic gates in anonymous common-payoff games | 9 |
 | [quadratic_sparsification_research](RESULTS.md#quadratic_sparsification_research) | Deterministic subexponential approximation and certified energy histograms for dense quadratic Boolean systems | 7 |
 | [quantile_product_research](RESULTS.md#quantile_product_research) | A Truly Subcubic Index for Exact Weighted Quantiles of Pairwise Matrix Sums | 5 |
@@ -369,6 +375,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [spin_hierarchy_research_2026-12-02](RESULTS.md#spin_hierarchy_research_2026-12-02) | One weakly interacting spin model realizes the entire strict Valiant hierarchy — A width-preserving compiler, positive-field lower bounds, and deterministic approximation | 6 |
 | [stationary_variance_complexity_2026-12-02](RESULTS.md#stationary_variance_complexity_2026-12-02) | One Stationary Variance Is as Hard as Matrix Multiplication — Rank-one forcing, a fixed observed coordinate, and exact complexity arbitrarily close to a scalar matrix | 2 |
 | [stochastic_matching_research](RESULTS.md#stochastic_matching_research) | Exact hardness and high-order rare-event algorithms for stochastic matching — A complexity separation from the ProveIt theorem collection | 8 |
+| [stochastic_matching_research_2](RESULTS.md#stochastic_matching_research_2) | Stochastic Matching on Almost-Acyclic Graphs: Exact Complexity versus Local Approximation | 4 |
 | [subcubic_tensor_complexity_2026-12-02](RESULTS.md#subcubic_tensor_complexity_2026-12-02) | A forbidden-minor boundary for exact tensor contraction — Complete low-exponent classification and positive-domain smooth lower bounds | 5 |
 | [subexponential_exact_counting](RESULTS.md#subexponential_exact_counting) | Breaking the Exponential Barrier for Exact Graph Polynomials, Spin-Glass Partition Functions, and Linear Code Weight Enumerators | 6 |
 | [submodular_flow_research](RESULTS.md#submodular_flow_research) | Approximate counting and sampling of optimal integral submodular flows — Binary capacities, convex costs, and a two-constraint hardness boundary | 6 |
@@ -404,7 +411,7 @@ Directory: [`packages/dynamical-systems-and-ergodic-theory/`](packages/dynamical
 
 ### Combinatorics
 
-Directory: [`packages/combinatorics/`](packages/combinatorics/). 39 packages.
+Directory: [`packages/combinatorics/`](packages/combinatorics/). 40 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -418,6 +425,7 @@ Directory: [`packages/combinatorics/`](packages/combinatorics/). 39 packages.
 | [elliptic_ramsey_and_related_results](RESULTS.md#elliptic_ramsey_and_related_results) | Elliptic Ramsey configurations, Fourier extrema, and structured permanents / A fixed rank-one perturbation of symmetric circulants encodes the permanent / Elliptic curves inside the moduli of Euclidean Ramsey sets / Small primes with prescribed character values and Hamming errors | 13 |
 | [endpoint_ramsey_threshold](RESULTS.md#endpoint_ramsey_threshold) | A sharp threshold for endpoint arithmetic Ramsey obstructions — Clique witnesses, geometric collision bounds, and adaptive quantifier separation | 4 |
 | [equitable_spectral_design](RESULTS.md#equitable_spectral_design) | Equitable spectral designs at every large scale — Sharp binary circulants with prescribed nullspaces, and globally optimal designs from disconnected blocks | 9 |
+| [euclidean_fractal_ramsey](RESULTS.md#euclidean_fractal_ramsey) | Euclidean and Fractal Ramsey Theory from the All-Dimensional Falconer Theorem: Countable Colorings, Canonical Distance Progressions, and Projections | 8 |
 | [flag_ramsey_transfer](RESULTS.md#flag_ramsey_transfer) | An ordered-container transfer for multicolor off-diagonal Ramsey numbers | 4 |
 | [fractal_euclidean_ramsey](RESULTS.md#fractal_euclidean_ramsey) | Fractal Euclidean Ramsey Theory and Distance-Set Partition Regularity | 4 |
 | [independent_phase_ramsey_exact_threshold](RESULTS.md#independent_phase_ramsey_exact_threshold) | The exact maximum of independent two-phase Euclidean Ramsey samples — Confluent interpolation, a nineteenth-point decision criterion, and improved higher-dimensional bounds | 6 |

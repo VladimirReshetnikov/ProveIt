@@ -342,6 +342,44 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 2 examples, 3 lemmas, 5 remarks.</sub>
 
+### class_group_certificates_2026-12-02
+
+**Class groups of imaginary quadratic fields without a generating set, II: — genus theory in the injectivity test, certificates, and discrete logarithms** — [`paper.tex`](packages/number-theory/class_group_certificates_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/class_group_certificates_2026-12-02/README.md).
+
+**Theorem** (Structure) · `thm:struct`
+
+> Theorems 1.1 and 1.2 of \[Group\] hold with $`\rho`$ replaced by $`\rho_{\mathrm{odd}}`$. In particular, assuming Input A with a known constant, there is a probabilistic algorithm for the invariants and generators of $`\mathrm{Cl}`$ whose output is correct whenever the bound of Input A holds for $`d`$, and whose expected running time under the Riemann hypothesis for $`L(s,\chi_{-d})`$ is $`\bigl(\max\lbrace L^{\sqrt2},Y_*^4\rbrace +\rho_{\mathrm{odd}}(\mathrm{Cl})\bigr)L^{o(1)}`$.
+
+**Theorem** (Certificates) · `thm:cert`
+
+> Assume Input A with a known constant. A *certificate* for $`d`$ consists of the prime factorisation of $`d`$, integers $`1\lt n_1\mid\dots\mid n_r`$ with the prime factorisation of $`N=\prod n_i`$, and reduced forms $`g_1,\dots,g_r`$ of discriminant $`-d`$. There is a deterministic verifier with the following properties.
+>
+> **(a)** Soundness: if the bound of Input A holds for $`d`$ and the verifier accepts, then $`\mathrm{Cl}=\prod\langle g_i\rangle`$, $`g_i`$ has order $`n_i`$, and $`h=N`$.
+>
+> **(b)** Completeness: if the bound of Input A holds for $`d`$, every certificate with $`\mathrm{Cl}=\prod\langle g_i\rangle`$ and $`g_i`$ of order $`n_i`$ is accepted.
+>
+> **(c)** The verifier uses $`(1+\rho_{\mathrm{odd}}(\mathrm{Cl}))(\log d)^{O(1)}`$ bit operations on such certificates, and evaluates $`\tilde h(P)`$ only for one $`P=O(\log^4d)`$.
+
+**Theorem** (Relations among given classes) · `thm:rel`
+
+> There is a probabilistic algorithm that, given $`d`$ and forms $`u_1,\dots,u_m`$ of discriminant $`-d`$, $`m\le\log d`$, outputs a basis in Hermite normal form of the lattice $`\lbrace x\in\mathbb Z^m:\prod[u_j]^{x_j}=1\rbrace`$.
+>
+> **(a)** Every output is correct. No hypothesis is used.
+>
+> **(b)** If $`L(s,\chi_{-d})`$ satisfies the Riemann hypothesis, the expected number of bit operations is $`\bigl(L^{\sqrt2}+\rho_{\mathrm{odd}}(\mathrm{Cl})\bigr)L^{o(1)}`$.
+>
+> For $`m=1`$ the output is the order of the class of $`u_1`$. For $`m=2`$ it decides whether $`[u_1]`$ is a power of $`[u_2]`$ and gives the exponent.
+
+**Corollary**
+
+> With the Riemann hypothesis for Dirichlet $`L`$\-functions as a given (`src:thm:dgrh` of \[Article\]), the hypotheses of Theorems \[thm:struct\]–\[thm:rel\] on $`L(s,\chi_{-d})`$ are met for every $`d`$.
+
+*Proof uses an imported input. No separate proof; Dirichlet GRH (taken as given from the GRH article) includes the hypothesis on L(s, chi\_{-d}) used in the proofs of the structure and certificate theorems, which also need Input A with an unquoted constant.*
+
+<sub>Also in `paper.tex`, not listed: 1 input a, 2 lemmas, 2 remarks.</sub>
+
 ### class_group_structure_2026-12-02
 
 **The class group of an imaginary quadratic field without a generating set in the proof of correctness** — [`paper.tex`](packages/number-theory/class_group_structure_2026-12-02/paper.tex)
@@ -10475,6 +10513,54 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas.</sub>
 
+### boolean_incidence_improvement
+
+**Incidence-algebra multiplication below $`3.5^n`$ — Adaptive endpoint partitions of Boolean-lattice tensor powers** — [`paper.tex`](packages/theoretical-computer-science/boolean_incidence_improvement/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/boolean_incidence_improvement/README.md).
+
+**Theorem** (Improved Boolean-lattice multiplication) · `thm:main`
+
+> Assume the catalogued simultaneous spectral-price bound (Input R below). For every field $`F`$,
+>
+> ```math
+> 3\le \widetilde{\mathop{\mathrm{R}}}_F(M_1)\lt \frac{17491}{5000}=3.4982.
+> ```
+>
+> For every fixed $`F`$ there is an exact division-free arithmetic algorithm computing \[eq:product\] on $`B_n`$ with $`O_F(3.4982^n)`$ additions, subtractions, and multiplications. In terms of the number $`N=3^n`$ of coefficients in one input, this is $`O_F(N^{1.139846})`$.
+
+**Theorem** (Threshold compiler) · `thm:compiler`
+
+> For every $`k,h,l`$ as above and every spectral point with prices $`(p,q,r)`$ satisfying Input R,
+>
+> ```math
+> \begin{aligned}
+> \phi(M_1)^k &\le E_{k,h,l}(p,q,r),\\
+>  E_{k,h,l}(p,q,r)
+>  &=\sum_{d=0}^k b_{k,h,l}(d)2^{rd}
+>  +\!\sum_{\substack{0\le j\le k\\ f_h(j)f_l(k-j)\gt 0}}
+>  \binom kj f_h(j)^p f_l(k-j)^q.
+> \end{aligned}
+> ```
+>
+> In particular, for every finite nonempty set $`\mathcal H`$ of threshold blocks,
+>
+> ```math
+> \widetilde{\mathop{\mathrm{R}}}_F(M_1)\le
+>  \sup_{(a,b,c)\in\mathcal A}\min\left\lbrace 2^p+2^q,\ 2+2^r,\
+>  \min_{(k,h,l)\in\mathcal H} E_{k,h,l}(p,q,r)^{1/k}\right\rbrace ,
+> ```
+>
+> where $`\mathcal A`$ is the region \[eq:arms\].
+
+**Corollary** (Integer entries) · `cor:bits`
+
+> Over $`\mathbb Q`$, if the integer entries of the inputs have at most $`B`$ bits, the product can be computed in $`O(\mathop{\mathrm{poly}}(B+n)L^n)`$ bit operations.
+
+**Corollary** (Inversion and powers)
+
+> Invertible elements of $`I_F(B_n)`$ can be inverted in $`O_F(L^n)`$ field operations (allowing divisions). A nonnegative integral power $`f^m`$ can be computed in $`O_F(L^n(1+\log(m+1)))`$ field operations.
+
 ### bounded_arboricity_complexity
 
 **Subexponential vertex deletion to bounded arboricity — Signed orientation counting, disjoint density reduction, and exact few-cycle pseudoforest counts** — [`paper.tex`](packages/theoretical-computer-science/bounded_arboricity_complexity/paper.tex)
@@ -13210,6 +13296,63 @@ Package notes: [`README.md`](packages/theoretical-computer-science/gaussian_infe
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas, 1 remark.</sub>
 
+### gaussian_orthant_complexity
+
+**One Gaussian Orthant Retains Permanent Complexity — Common-factor separation, near-orthogonal solid angles, and a one-query bit-hardness theorem** — [`paper.tex`](packages/theoretical-computer-science/gaussian_orthant_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/gaussian_orthant_complexity/README.md).
+
+**Theorem** (One centered orthant) · `thm:centered`
+
+> Assume \[eq:af\]. For every sequence $`0\lt \delta_d\lt 1/2`$ (with no lower bound on its rate of decay) and every fixed arity $`r`$, any scalar circuit which computes $`p_d`$ on $`\mathcal U_d(\delta_d)`$ and is $`C^n`$\-regular at the equicorrelation matrices in that set has size
+>
+> ```math
+> d^{\Omega((\log d)^{1/3})}\qquad (d=2n\longrightarrow\infty).
+> ```
+>
+> It suffices to assume regularity at at most $`d(d-1)/2`$ equicorrelation matrices chosen independently of the circuit. In fact it suffices to agree to order $`n`$ along the one-sided cross-block perturbations of these bases, as specified in Theorem \[thm:jet\] below. The same result holds when the input is the cross block and a shared scalar, with the within-block correlations determined by that scalar. In odd dimensions the same lower bound holds with regularity order $`\lfloor d/2\rfloor`$.
+
+**Theorem** (One-call bit complexity, independent of AF-V05) · `thm:bit`
+
+> Given a $`0`$–$`1`$ matrix $`A`$ of order $`n`$, one can construct in deterministic polynomial bit time a rational positive definite correlation matrix $`C=I+tD(M)`$ of order $`2n`$ and an integer threshold $`a=10n^2`$ with these properties:
+>
+> **•** Within-block off-diagonal entries are zero; every cross-block entry is strictly positive and their ratio is at most $`1+2^{-n^2}`$. The norm $`\lVert C-I\rVert_\mathrm{op}`$ is at most $`2^{-\Omega(n^5)}`$.
+>
+> **•** From any rational number within $`2^{-P}`$ of $`\mathbb P_{X\sim N(0,C)}\lbrace X_i\le a\text{ for all }i\rbrace`$, with $`P=4000n^6`$, the binary permanent $`\mathop{\mathrm{per}}(A)`$ can be recovered in polynomial bit time (it suffices that the oracle returns a dyadic approximation of $`O(P)`$ bits).
+>
+> Thus polynomial-bit evaluation of one common-threshold Gaussian orthant is $`\#\mathsf P`$\-hard under deterministic one-query function reductions, already under the stated correlation promises. The nonzero common threshold is essential to this particular bit reduction; it can instead be encoded as a common mean $`-a`$ and threshold zero.
+
+**Corollary** (Solid angle and approximation) · `cor:cone`
+
+> Under \[eq:af\], the same centered lower bound holds for the normalized solid angle of a full-dimensional simplicial cone, specified by its unit inward normals (or by its generating rays), arbitrarily close to the positive orthant. For the Gaussian promise one nevertheless has
+>
+> ```math
+> 2^{-d}\left(\frac{1-\delta}{1+\delta}\right)^{d/2}
+>  \le p_d(C)\le
+>  2^{-d}\left(\frac{1+\delta}{1-\delta}\right)^{d/2}.
+> ```
+>
+> For instance $`\delta_d=d^{-2}`$ makes the constant answer $`2^{-d}`$ a deterministic $`1+O(1/d)`$ multiplicative approximation. The exact lower bound continues to hold even on this promise.
+
+**Theorem** (A polynomial-size permanent filter) · `thm:jet`
+
+> Fix $`d=2n`$ and any interval $`I\subset(0,\infty)`$. With the constants in Lemma \[lem:sample\], for every real $`A`$,
+>
+> ```math
+> \boxed{\displaystyle \mathop{\mathrm{per}}(A)=\sum_{\ell=1}^L w_\ell\,[t^n]p_d(C_{\lambda_\ell,t}(A)).}
+> ```
+>
+> This is a polynomial identity in $`A`$. Suppose a circuit output $`G(C)`$ is $`C^n`$\-regular at each $`C_{\lambda_\ell,0}`$ and, for every $`A`$ in some nonempty open subset of $`\mathbb R^{n\times n}`$,
+>
+> ```math
+> G(C_{\lambda_\ell,t}(A))-p_d(C_{\lambda_\ell,t}(A))=o(t^n)
+>  \quad(t\downarrow0),\qquad 1\le\ell\le L.
+> ```
+>
+> Then the same filter applied to $`G`$ computes $`\mathop{\mathrm{per}}(A)`$ as a polynomial, without any uniform remainder assumption.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 5 lemmas.</sub>
+
 ### gaussian_random_observations_complexity
 
 **Exact Gaussian Inference after Random Observations — Superpolynomial smooth complexity on bipartite subcubic graphs, with deterministic relative approximation** — [`paper.tex`](packages/theoretical-computer-science/gaussian_random_observations_complexity/paper.tex)
@@ -15361,6 +15504,109 @@ Package notes: [`README.md`](packages/theoretical-computer-science/path_algebra_
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas.</sub>
 
+### path_algebra_instance_law
+
+**Instance-optimal exponents for acyclic path algebras — A reversible rectangular compiler and a sharp branching transition** — [`paper.tex`](packages/theoretical-computer-science/path_algebra_instance_law/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/path_algebra_instance_law/README.md).
+
+**Theorem** (Unconditional reversal) · `thm:rank`
+
+> Over every field, $`T_Q`$ is a linear restriction of $`U_Q`$, and $`U_Q`$ is a linear restriction of a direct sum of at most $`K_0=O(L_H^2L_D)`$ copies of $`T_Q`$. In particular, for $`R_*=\mathop{\mathrm{R}}_F`$ or $`\widetilde{\mathop{\mathrm{R}}}_F`$,
+>
+> ```math
+> R_*(T_Q)\le R_*(U_Q)\le K_0 R_*(T_Q).
+> ```
+>
+> The constants in $`K_0`$ are absolute. The second restriction exists over the original field, including $`\mathbb F_2`$.
+
+**Theorem** (Instance-optimal arithmetic exponent) · `thm:main`
+
+> Assume \[eq:R\]–\[eq:S\] and the exact formal rectangular exponent stated in \[web\]. For every fixed field $`F`$ and every $`\varepsilon\gt 0`$, uniformly in the weighted quiver,
+>
+> ```math
+> \begin{aligned}
+> \frac{\mathcal S}{2K_0}&\le C_F(Q,d)\le O_{F,\varepsilon}(D^\varepsilon\mathcal S),\\
+>  \frac{\mathcal P}{16K_0L_D^3}&\le C_F(Q,d)\le O_{F,\varepsilon}(D^\varepsilon\mathcal P).
+> \end{aligned}
+> ```
+>
+> Moreover $`D\le\mathcal S\le\mathcal P\le8 L_D^3\mathcal S`$. The same exponent holds for the scalar test $`\sum_p\langle z_p,(xy)_p\rangle`$ with an independent coefficient matrix $`z_p`$ (entrywise pairing). Thus on every sequence with $`D\to\infty`$, the optimal exponent, in the sense of bounds with arbitrary fixed positive slack, equals the exponent of either explicit profile.
+
+**Theorem** (No path enumeration) · `thm:compact`
+
+> Given the explicit acyclic multigraph with positive vertex weights in binary, one can compute an integer $`E`$ in deterministic polynomial bit time in the graph and weight encoding length such that
+>
+> ```math
+> E\le\mathcal P(Q,d)\le16E.
+> ```
+>
+> The conclusion about $`\mathcal P`$ is conditional on the accepted formula \[eq:R\]. The integer computation itself uses only graph traversal and rational and integer arithmetic. In particular the instance exponent from Theorem \[thm:main\] is determined up to subpolynomial factors by a certificate obtainable without enumerating the $`D`$ scalar coordinates.
+
+**Theorem** (Hourglass quivers) · `thm:hourglass`
+
+> Take a directed chain of $`h\ge2`$ vertices, attach $`r`$ distinct sources by arrows into its first vertex, and $`c`$ distinct sinks by arrows out of its last vertex. All weights are one. For $`r,c\ge h`$, under the accepted rectangular exponent, its multiplication cost satisfies
+>
+> ```math
+> \tfrac12\rho(r,h,c)\le C_F\le O_{F,\varepsilon}(D^\varepsilon\rho(r,h,c)),
+>  \quad D=rc+h(r+c)+\tfrac12h(h+1)+r+c,\quad H=h+2.
+> ```
+>
+> In particular for $`r=c=\left\lceil h^a\right\rceil`$, fixed $`a\ge1`$, the exact arithmetic exponent in $`D`$ is
+>
+> ```math
+> \boxed{\quad 1+\frac{(2-a)_+^2}{8a}.\quad}
+> ```
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
+
+### path_algebra_instance_law_2
+
+**Instance-optimal multiplication in acyclic path algebras — Independent rectangular products from a monotone logarithmic potential** — [`paper.tex`](packages/theoretical-computer-science/path_algebra_instance_law_2/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/path_algebra_instance_law_2/README.md).
+
+**Theorem** (Instance-optimal path multiplication) · `thm:main`
+
+> For every fixed field and every $`\varepsilon\gt 0`$, there are constants $`c\gt 0`$ and $`C_{\mathbb F,\varepsilon}\gt 0`$ independent of the quiver and weights such that
+>
+> ```math
+> \frac{c\Phi}{L^6}\le \frac{\widetilde{\mathop{\mathrm{R}}}(T_\mathcal A)}{2}\le \mathsf C(\mathcal A)
+>  \le C_{\mathbb F,\varepsilon}D^\varepsilon\Phi.
+> ```
+>
+> In particular $`\mathsf C(\mathcal A)=D^{o(1)}\widetilde{\mathop{\mathrm{R}}}(T_\mathcal A)`$ in the exponent sense: for every positive slack the ratio is bounded by a constant times $`D^\varepsilon`$. The same upper and lower orders hold for computing the single scalar $`\sum_{p,\alpha,\beta}z_{p,\alpha,\beta}(ab)_{p,\alpha,\beta}`$ with independent readout variables $`z`$.
+
+**Theorem** (Grouped spectral certificate) · `thm:spectral`
+
+> There is a combinatorially explicit splitting and coloring of $`\mathcal B`$ into at most $`K=(2L-1)(L+1)^2`$ colors such that, writing $`T_g`$ for the direct sum of the split rectangular products in color $`g`$ and $`\Psi=\sum_g\widetilde{\mathop{\mathrm{R}}}(T_g)`$, one has unconditionally
+>
+> ```math
+> \max_g\widetilde{\mathop{\mathrm{R}}}(T_g)\le\widetilde{\mathop{\mathrm{R}}}(T_\mathcal A)\le\Psi\le K\widetilde{\mathop{\mathrm{R}}}(T_\mathcal A).
+> ```
+>
+> Under \[eq:sum\], $`\Psi`$ is given by a sum of explicit three-variable maximizations, and
+>
+> ```math
+> \Phi\le4(L+1)^2\Psi\le4(L+1)^2K\widetilde{\mathop{\mathrm{R}}}(T_\mathcal A).
+> ```
+>
+> Thus the lower bound in \[eq:main\] improves to $`\Omega(\Phi/L^5)`$. Both $`\Phi`$ (under \[eq:rho\]) and $`\Psi`$ (under \[eq:sum\]) determine the exact exponent for each growing family of quivers. No enumeration of individual paths is required to construct their shape lists from the weighted quiver.
+
+*Proof uses an imported input. The sandwich for Psi is proved unconditionally in the rank section; the improved bound Phi at most 4(L+1)^2 Psi uses the catalogued exact asymptotic sum formula, as the statement says.*
+
+**Proposition** (Exact bottleneck law) · `prop:broom`
+
+> For $`M,N\ge h`$, multiplication in $`\mathcal A(B(M,h,N))`$ has complexity between $`\rho(M,h,N)/2`$ and $`O_{\mathbb F,\varepsilon}(D^\varepsilon\rho(M,h,N))`$ for every $`\varepsilon\gt 0`$, without any numerical exponent premise. If $`M=N=\lceil h^\beta\rceil`$ for fixed $`\beta\ge1`$ and $`h\to\infty`$, the catalogued exponent gives
+>
+> ```math
+> \mathsf C(\mathcal A)=D^{\,1+(2-\beta)_+^2/(8\beta)+o(1)}.
+> ```
+>
+> Here $`(u)_+=\max(u,0)`$.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 3 lemmas.</sub>
+
 ### pauli_observable_complexity
 
 **The Exact Cost of Pauli Observables — A symplectic classification, a sharp $`9/8`$ law, and typical hardness for dense amplitude data** — [`paper.tex`](packages/theoretical-computer-science/pauli_observable_complexity/paper.tex)
@@ -17198,6 +17444,69 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/proveit_comp
 > If all forest weights are nonnegative and $`Z\gt 0`$, the exact marginal probabilities are $`Z_{ij}/Z`$. Individual root and degree marginals are also available by polynomially many local table restrictions.
 
 <sub>Also in `forests/forest_degree_profiles.tex`, not listed: 1 accepted input, 8 lemmas, 2 remarks.</sub>
+
+### proveit_graph_tensor_rank_hardness
+
+**Hardness of approximating an asymptotic tensor rank exponent — Quantitative triangle rigidity and a binary, bounded-degree reduction** — [`paper.tex`](packages/theoretical-computer-science/proveit_graph_tensor_rank_hardness/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/proveit_graph_tensor_rank_hardness/README.md).
+
+**Theorem** (Rank versus coloring deficit) · `thm:main`
+
+> Under the algebraic inputs in Section \[sec:inputs\], for every field $`\mathbb F`$ and every finite simple graph $`G`$ with $`m\gt 0`$ edges, its triangle expansion $`H`$ satisfies
+>
+> ```math
+> \frac{m-C}{1600}\le \frac94m-\Gamma_{\mathbb F}(H)\le\frac34(m-C).
+> ```
+>
+> In addition, $`\mathop{\mathrm{MaxCut}}(H)=2m`$ and $`\Gamma_{\mathbb F}(H)\ge2m`$. Consequently
+>
+> ```math
+> \Gamma_{\mathbb F}(H)=\tfrac94m\quad\Longleftrightarrow\quad G\text{ is three-colorable}.
+> ```
+>
+> The constants and reductions are independent of $`\mathbb F`$.
+
+**Theorem** (Gap hardness with known maximum cut) · `thm:hard`
+
+> Under the same inputs, for any fixed field $`\mathbb F`$, the following promise problem is NP-hard: given $`H=\mathcal E(G)`$ and its designated triangle partition of size $`m`$, distinguish
+>
+> ```math
+> \Gamma_{\mathbb F}(H)=\tfrac94m\qquad\text{from}\qquad
+>  \Gamma_{\mathbb F}(H)\le\left(\tfrac94-\frac1{192000}\right)m.
+> ```
+>
+> Thus no polynomial-time algorithm can approximate $`\Gamma_{\mathbb F}(H)/m`$ with absolute error at most $`1/500000`$ unless $`\mathsf P=\mathsf{NP}`$. In particular, a PTAS for the exponent is impossible unless $`\mathsf P=\mathsf{NP}`$. On these instances $`\mathop{\mathrm{MaxCut}}(H)=2m`$, regardless of the answer.
+
+**Theorem** (Bounded local dimension) · `thm:degree`
+
+> The analogous promise problem is NP-hard for $`\Delta(H)\le34`$ with the soundness gap $`m/25760000`$ in place of $`m/192000`$. All edge dimensions are two and local dimensions are at most $`2^{34}`$. In particular there is no polynomial-time approximation of $`\Gamma_{\mathbb F}(H)/m`$ with absolute error at most $`1/60000000`$, unless $`\mathsf P=\mathsf{NP}`$.
+
+**Theorem** (A single coloring captures all good triangles) · `thm:round`
+
+> Let $`\mathcal T`$ be a finite collection of triangles with nonnegative weights $`\mu_T`$, and write $`M=\sum_T\mu_T`$ and $`P=\sum_T\mu_TY_T`$. Then there exists a coloring of all vertices by three colors whose total weight of non-rainbow triangles is at most $`(9M/4-P)/\varepsilon_0`$. More strongly, one coloring makes every good triangle rainbow.
+
+**Corollary** (Triangle systems) · `cor:general`
+
+> For any graph whose edge weights are the sum of nonnegative integer weights of designated triangles (parallel binary bonds are combined), let $`M`$ be the sum of triangle weights, and let $`R`$ be the maximum weight of rainbow triangles over three-colorings. Then
+>
+> ```math
+> \varepsilon_0(M-R)\le\tfrac94 M-\Gamma_{\mathbb F}\le\tfrac94(M-R).
+> ```
+>
+> In particular $`\Gamma_{\mathbb F}=9M/4`$ exactly when all positive-weight designated triangles can simultaneously be rainbow. The same statement extends to nonnegative real logarithmic bond weights by rational scaling and continuity.
+
+**Corollary** (Hardness of a local geometric relaxation) · `cor:relax`
+
+> For the triangle expansion, replace the spectral maximization by the following explicit optimization. Maximize $`\sum_{e\in E(H)}d_e`$ over symmetric tables $`0\le d_{ij}\le1`$, $`d_{ii}=0`$, satisfying all triangle inequalities and all Ptolemy inequalities, and, for each designated triangle $`A`$ and vertex $`x`$, the two linear tests
+>
+> ```math
+> 4Y_A\le9,\qquad 4\left(Y_A+\frac1{20}\sum_{a\in A}d(x,a)\right)\le(3+1/20)^2.
+> ```
+>
+> Write the optimum as $`B(H)`$. Then $`\Gamma_{\mathbb F}(H)\le B(H)`$ and the two inequalities \[eq:main\] hold also with $`B(H)`$ in place of $`\Gamma_{\mathbb F}(H)`$. Consequently the gap-hardness theorem also holds for $`B(H)`$. This relaxation has only $`O(|V(H)|^4)`$ polynomial inequalities of degree at most two, with rational coefficients.
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas, 1 remark.</sub>
 
 ### proveit_three_player_games_and_gaussian_moments_2026-12-01
 
@@ -19439,6 +19748,52 @@ Package notes: [`README.md`](packages/theoretical-computer-science/stochastic_ma
 > For rational survival inputs with $`2/3\lt p_e\lt 3/4`$, exact $`D_n`$ evaluation is #P-hard under deterministic polynomial-time Turing reductions. With $`Q=\prod_e b_e`$, where $`p_e=a_e/b_e`$ as supplied, the integer function $`QD_n`$ is in #P, and hence is #P-complete under those reductions (on the promise box). The same assertions hold for the failure tail $`T_{n,1}`$. Hardness holds even for rational inputs of $`O(\log n)`$ bits per entry.
 
 <sub>Also in `paper.tex`, not listed: 1 catalog input, 6 lemmas, 2 remarks.</sub>
+
+### stochastic_matching_research_2
+
+**Stochastic Matching on Almost-Acyclic Graphs: Exact Complexity versus Local Approximation** — [`paper.tex`](packages/theoretical-computer-science/stochastic_matching_research_2/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/stochastic_matching_research_2/README.md).
+
+**Theorem** (Main separation) · `thm:main`
+
+> Fix $`0\lt a\lt b\lt 1`$ and $`0\lt \alpha\lt 1`$. Under input A there is an explicit infinite family of fixed simple bipartite graphs $`H_n`$ with $`N_n`$ vertices, maximum degree three, a distinguished pendant edge $`e_*`$, no isolated vertices and girth $`\Omega(N_n^\alpha)`$, such that:
+>
+> **1\.** On *any* nonempty open subbox of $`(a,b)^{E(H_n)}`$, the exact smooth complexity (fixed fan-in) of either $`F_{H_n}`$ or $`D_{H_n,e_*}`$ is at least
+>
+> ```math
+> \exp\bigl(\Omega((\log N_n)^{4/3})\bigr).
+> ```
+>
+> The marginal may omit its irrelevant input $`p_{e_*}`$.
+>
+> **2\.** For rational input probabilities in $`[a,b]`$, there is a deterministic algorithm computing $`\widehat F`$ with $`(1-\varepsilon)F\le\widehat F\le F`$ in $`N_n(1/\varepsilon)^{O_{a,b}(1)}`$ arithmetic operations for $`0\lt \varepsilon\lt 1`$, and polynomial bit complexity. In particular it is linear in $`N_n`$ in the arithmetic model at fixed accuracy.
+>
+> **3\.** With adjacency-list access and local access to probabilities, there is a deterministic algorithm returning $`\widehat D`$ with $`D-\varepsilon\le\widehat D\le D`$ using $`(1/\varepsilon)^{O_b(1)}`$ local operations and queries, independent of $`N_n`$.
+>
+> **4\.** Exact rational evaluation of either scalar, restricted to the family and to probabilities in any fixed rational closed interval of positive width contained in $`(0,1)`$, is #P-hard under polynomial-time Turing reductions. This part does not depend on input A.
+>
+> There is also a family with girth $`N_n^{1-o(1)}`$, with the same approximation guarantees and exact smooth lower bound $`\exp(\Omega((\log N_n)^{8/7}))`$. The polynomial-time Turing-hardness claim is only made for the polynomial-size families.
+
+**Theorem** (Component truncation) · `thm:trunc`
+
+> In the setting of Lemma \[lem:tail\] with $`H`$ having no isolated vertices and $`p_e\in[a,b]`$, the sum of the expected matching contributions of components of size at most $`K=6Lj`$ is a polynomial $`F_{\le K}`$ of degree at most $`3K`$, with
+>
+> ```math
+> 0\le F_H-F_{\le K}\le N2^{-j},\qquad F_H\ge aN/10.
+> ```
+>
+> It can be evaluated exactly using $`N\exp(O(K))`$ arithmetic operations, with constants independent of the long path lengths.
+
+**Theorem** (Local pendant marginal) · `thm:local`
+
+> In the same subdivided graph, let $`e_*=zv`$ with $`z`$ a leaf. There is an additive one-sided approximation to $`D_{H,e_*}`$ with error at most $`2\cdot2^{-j}`$ using $`\exp(O(Lj))`$ local queries and arithmetic operations independent of $`N`$.
+
+**Corollary** (Degree two versus degree three) · `cor:threshold`
+
+> For every graph of maximum degree at most two, $`F_H`$ and every single-edge probability derivative admit division-free circuits of size $`O(N^2)`$, for all input probabilities. Under A, degree three is the smallest constant maximum degree at which the fixed-host exact smooth-circuit complexity can be superpolynomial. This remains true even in the high-girth families of Theorem \[thm:main\].
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 5 lemmas.</sub>
 
 ### subcubic_tensor_complexity_2026-12-02
 
@@ -22619,6 +22974,80 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 1 lemma, 1 remark.</sub>
+
+### euclidean_fractal_ramsey
+
+**Euclidean and Fractal Ramsey Theory from the All-Dimensional Falconer Theorem: Countable Colorings, Canonical Distance Progressions, and Projections** — [`euclidean_fractal_ramsey.tex`](packages/combinatorics/euclidean_fractal_ramsey/euclidean_fractal_ramsey.tex)
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported input: Falconer distance conjecture in every dimension, Entry B11 \[B11\]) `thm:B11`; Theorem (Imported input: Four-dimensional Kakeya dimension, Entry B12 \[B12\]) `thm:B12`; Theorem (Imported input: Quasipolynomial Szemerédi bounds, Entry B08 \[B08\]) `thm:B08`.
+
+**Theorem** (Countable-color fractal distance Ramsey theorem and 4D Kakeya corollary) · `thm:fractal-ramsey`
+
+> Assume Theorem \[thm:B11\]. Let $`d \ge 2`$ and let $`E \subset \mathbb{R}^d`$ be any Borel (or analytic) set with $`\dim_{\mathrm{H}} E \gt d/2`$. For every countable partition $`E = \bigcup_{n=1}^\infty E_n`$ into Borel sets, there exists an index $`m \ge 1`$ such that:
+>
+> **(i)** $`\mathcal{L}^1(\Delta(E_m)) \gt 0`$;
+>
+> **(ii)** there exists $`\delta \gt 0`$ such that $`(-\delta, \delta) \subseteq \Delta(E_m) - \Delta(E_m)`$ and $`(1-\delta, 1+\delta) \subseteq \Delta^+(E_m) / \Delta^+(E_m)`$;
+>
+> **(iii)** for every $`k \ge 3`$, $`\Delta^+(E_m)`$ contains nontrivial $`k`$\-term arithmetic progressions $`\lbrace t, t+h, \dots, t+(k-1)h\rbrace`$ and nontrivial $`k`$\-term geometric progressions $`\lbrace t, \lambda t, \dots, \lambda^{k-1} t\rbrace`$ ($`h \gt 0`$, $`\lambda \gt 1`$).
+>
+> Moreover, assuming Theorem \[thm:B12\], conclusions (i)–(iii) hold for every countable Borel coloring of any compact Kakeya set $`K \subset \mathbb{R}^4`$ (including those with $`\mathcal{L}^4(K) = 0`$).
+
+**Theorem** (Projected-distance Ramsey theorem at threshold $`\dim_{\mathrm{H}} E \gt k/2`$) · `thm:proj-ramsey`
+
+> Assume Theorem \[thm:B11\]. Let $`2 \le k \le d`$ be integers, let $`E \subset \mathbb{R}^d`$ be any Borel set with $`\dim_{\mathrm{H}} E \gt k/2`$, and let $`E = \bigcup_{n=1}^\infty E_n`$ be any countable Borel coloring of $`E`$. Then there exists an index $`m \ge 1`$ such that for $`\gamma_{d,k}`$\-almost every $`k`$\-dimensional linear subspace $`V \in G(d, k)`$ (with respect to the unique rotation-invariant probability measure $`\gamma_{d,k}`$ on the Grassmannian $`G(d, k)`$), the orthogonal projection $`\pi_V(E_m)`$ satisfies $`\mathcal{L}^1(\Delta(\pi_V(E_m))) \gt 0`$, and hence obeys conclusions (i)–(iii) of Theorem \[thm:fractal-ramsey\]. In particular, $`\dim_{\mathrm{H}} E \gt 1`$ suffices in every ambient dimension $`d \ge 2`$ for almost every $`2`$\-plane projection.
+
+**Theorem** (Joint vertex-and-distance Ramsey theorem for non-measurable colorings) · `thm:joint-ramsey`
+
+> Assume Theorems \[thm:B11\] and \[thm:B08\]. Let $`d \ge 2`$, let $`E \subset \mathbb{R}^d`$ be any Borel set with $`\dim_{\mathrm{H}} E \gt d/2`$, let $`E = \bigcup_{n=1}^\infty E_n`$ be any countable Borel vertex-coloring, and let $`\chi : (0,\infty) \to \lbrace 1,\dots,r\rbrace`$ be any *arbitrary (possibly non-measurable)* $`r`$\-coloring of the positive reals. Then there exists a vertex color $`m \ge 1`$ such that:
+>
+> **(i)** For every $`k \ge 3`$, there exists a distance color $`c \in \lbrace 1,\dots,r\rbrace`$ such that $`\Delta^+(E_m) \cap \chi^{-1}(c)`$ contains a nontrivial $`k`$\-term arithmetic progression and (for some $`c' \in \lbrace 1,\dots,r\rbrace`$) a nontrivial $`k`$\-term geometric progression.
+>
+> **(ii)** For every translation-invariant homogeneous linear equation $`\sum_{i=1}^s a_i t_i = 0`$ ($`s \ge 3`$, $`a_i \in \mathbb{Z} \setminus \lbrace 0\rbrace`$, $`\sum a_i = 0`$), there exists a distance color $`c \in \lbrace 1,\dots,r\rbrace`$ such that $`\Delta^+(E_m) \cap \chi^{-1}(c)`$ contains a nontrivial solution (not all $`t_i`$ equal).
+>
+> Moreover, the arithmetic progression in (i) is found inside a finite progression of length $`N = \exp(O_k((\log r)^{1/\varepsilon_k}))`$ contained entirely in $`\Delta^+(E_m)`$.
+
+**Theorem** (Canonical unbounded-color distance Ramsey theorem for fractals) · `thm:canon-fractal`
+
+> Assume Theorems \[thm:B11\] and \[thm:B08\]. Let $`d \ge 2`$, let $`E \subset \mathbb{R}^d`$ be a Borel set with $`\dim_{\mathrm{H}} E \gt d/2`$, let $`E = \bigcup_{n=1}^\infty E_n`$ be any countable Borel vertex-coloring, and let $`\chi : (0,\infty) \to \mathcal{C}`$ be any *arbitrary (possibly non-measurable)* coloring with an arbitrary (possibly infinite) color set $`\mathcal{C}`$. Then there exists a vertex color $`m \ge 1`$ such that for every $`k \ge 3`$, $`\Delta^+(E_m)`$ contains:
+>
+> **(i)** a canonical $`k`$\-term arithmetic progression (either monochromatic or rainbow under $`\chi`$); and
+>
+> **(ii)** a canonical $`k`$\-term geometric progression (either monochromatic or rainbow under $`\chi`$).
+
+**Theorem** (Multi-fractal simultaneous differences/ratios and threshold sharpness) · `thm:multi-fractal`
+
+> Assume Theorem \[thm:B11\].
+>
+> **(i)** Let $`E^{(1)},\dots,E^{(s)} \subset \mathbb{R}^d`$ ($`d \ge 2`$) be finitely many Borel sets with $`\dim_{\mathrm{H}} E^{(j)} \gt d/2`$ for all $`j = 1,\dots,s`$, and let $`E^{(j)} = \bigcup_{n=1}^\infty E^{(j)}_n`$ be a countable Borel coloring of each $`E^{(j)}`$. Then there exist indices $`m_1,\dots,m_s \ge 1`$ and $`\delta \gt 0`$ such that
+>
+> ```math
+> (-\delta, \delta) \subseteq \bigcap_{j=1}^s \bigl(\Delta(E^{(j)}_{m_j}) - \Delta(E^{(j)}_{m_j})\bigr), \qquad (1-\delta, 1+\delta) \subseteq \bigcap_{j=1}^s \bigl(\Delta^+(E^{(j)}_{m_j}) / \Delta^+(E^{(j)}_{m_j})\bigr).
+> ```
+>
+> **(ii)** The dimension threshold $`d/2`$ in Theorems \[thm:fractal-ramsey\], \[thm:joint-ramsey\], \[thm:canon-fractal\], and \[thm:multi-fractal\]\(i) cannot be replaced by any $`s \lt d/2`$ in any dimension $`d \ge 2`$.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported input: Falconer distance conjecture in every dimension, Entry B11 \[B11\]) · `thm:B11`
+
+> For every integer $`d \ge 2`$ and every compact set $`E \subset \mathbb{R}^d`$ with $`\dim_{\mathrm{H}} E \gt d/2`$, the distance set $`\Delta(E)`$ has positive one-dimensional Lebesgue measure: $`\mathcal{L}^1(\Delta(E)) \gt 0`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Imported input: Four-dimensional Kakeya dimension, Entry B12 \[B12\]) · `thm:B12`
+
+> Every subset $`K \subset \mathbb{R}^4`$ containing a unit line segment in every direction has Hausdorff dimension $`\dim_{\mathrm{H}} K = 4`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Imported input: Quasipolynomial Szemerédi bounds, Entry B08 \[B08\]) · `thm:B08`
+
+> For each fixed integer $`k \ge 3`$, there exist constants $`C_k, c_k \gt 0`$ and $`\varepsilon_k \in (0, 1]`$ such that $`r_k(N) \le C_k N \exp(-c_k(\log N)^{\varepsilon_k})`$ for all $`N \ge 2`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `euclidean_fractal_ramsey.tex`, not listed: 1 lemma, 1 remark.</sub>
 
 ### flag_ramsey_transfer
 
