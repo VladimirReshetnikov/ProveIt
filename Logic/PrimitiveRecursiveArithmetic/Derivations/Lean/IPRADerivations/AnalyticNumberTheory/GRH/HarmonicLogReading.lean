@@ -94,6 +94,49 @@ theorem read_logSample (p N : PTm k) (e : Fin k → Nat) (hN : 0 < termValue N e
       Complex.ofReal ((harmonic (Q * termValue N e) : ℝ) - (harmonic Q : ℝ)) := by
   rw [ComplexPhase.logSample, read_embed, read_harmonicLog _ _ e hN, eval_mesh]
 
+/-- A finite harmonic difference underestimates the logarithm by at most one mesh unit. -/
+theorem harmonic_gap_log_bounds (N Q : Nat) (hN : 0 < N) (hQ : 0 < Q) :
+    let gap := (harmonic (Q * N) : ℝ) - harmonic Q
+    0 ≤ gap ∧ gap ≤ Real.log N ∧ Real.log N - gap ≤ 1/(Q : ℝ) := by
+  have hQN : 0 < Q*N := Nat.mul_pos hQ hN
+  have hle : Q ≤ Q*N := by simpa using Nat.mul_le_mul_left Q (Nat.succ_le_of_lt hN)
+  have hq : (0 : ℝ) < Q := by exact_mod_cast hQ
+  have hn : (0 : ℝ) < N := by exact_mod_cast hN
+  have hqn : (0 : ℝ) < ↑(Q*N) := by exact_mod_cast hQN
+  have hlog : Real.log (↑(Q*N) : ℝ) = Real.log Q + Real.log N := by
+    rw [Nat.cast_mul, Real.log_mul hq.ne' hn.ne']
+  have hupper := Real.strictAnti_eulerMascheroniSeq'.antitone hle
+  simp only [Real.eulerMascheroniSeq', hQ.ne', hQN.ne', if_false, hlog] at hupper
+  have hlower := Real.strictMono_eulerMascheroniSeq.monotone hle
+  simp only [Real.eulerMascheroniSeq] at hlower
+  have hplus := Real.log_le_log hqn (show (↑(Q*N) : ℝ) ≤ ↑(Q*N)+1 by linarith)
+  rw [hlog] at hplus
+  have hstep : Real.log ((Q : ℝ)+1) - Real.log Q ≤ 1/(Q : ℝ) := by
+    rw [← Real.log_div (by positivity) hq.ne']
+    refine (Real.log_le_sub_one_of_pos (by positivity)).trans_eq ?_
+    field_simp
+    ring
+  refine ⟨?_, by linarith only [hupper], by linarith only [hlower,hplus,hstep]⟩
+  rw [sub_nonneg]
+  exact_mod_cast (Finset.sum_le_sum_of_subset_of_nonneg
+    (Finset.range_mono hle) (fun i _ _ => by positivity) :
+    harmonic Q ≤ harmonic (Q*N))
+
+/-- Quantitative bounds for the original compiled logarithm sampler. -/
+theorem read_logSample_bounds (p N : PTm k) (e : Fin k → Nat) (hN : 0 < termValue N e) :
+    let z := readGaussian (ComplexPhase.logSample p N) e
+    0 ≤ z.re ∧ z.re ≤ Real.log (termValue N e) ∧
+      ‖z - (Real.log (termValue N e) : ℂ)‖ ≤ 1/(4 * (2 : ℝ)^(termValue p e)) := by
+  let Q : Nat := 4 * 2^(termValue p e)
+  have hQ : 0 < Q := by unfold Q; positivity
+  have h := harmonic_gap_log_bounds (termValue N e) Q hN hQ
+  rw [read_logSample p N e hN]
+  simp only [Complex.ofReal_re]
+  refine ⟨h.1,h.2.1,?_⟩
+  rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonpos (sub_nonpos.mpr h.2.1), neg_sub]
+  simpa [Q] using h.2.2
+
 /-- The mesh difference `H_(NQ) - H_Q` converges to the natural logarithm of `N`. -/
 theorem tendsto_harmonic_gap_log (N : Nat) (hN : 0 < N) :
     Tendsto (fun Q : Nat => (harmonic (Q * N) : ℝ) - harmonic Q) atTop (nhds (Real.log N)) := by
