@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedExponentialFoldComparison
+import IPRADerivations.AnalyticNumberTheory.GRH.RawCharacterCommonTaylorRow
 import IPRADerivations.AnalyticNumberTheory.GRH.RawCharacterTaylorMeshRetiming
 import IPRADerivations.AnalyticNumberTheory.RSA
 
@@ -146,6 +147,15 @@ structure Bounds (Γ : List (Fm PTm n)) (q J s R : PTm n) : Prop where
   factorial : Γ ⊢[PRAAx] le (precision q J s R+one+num 4*radius q J s R)
     (termCountFor q J (degreeStage q J s R))
 
+private theorem stage_le_termCount (q J k : PTm n) : Γ ⊢[PRAAx] le k (termCountFor q J k) := by
+  let a := anchor J
+  let ν := unit (num 7)*a
+  let x := strictBinaryLength (two*(unit (num 11)*succ q*pw (succ a) two)*ν)
+  have νpos : Γ ⊢[PRAAx] le one ν :=
+    Common.one_le_mul _ _ (unit_positive (num 7)) (QuarticTaylorBudgets.anchor_positive J)
+  exact le_trans (le_add_right k x) (le_congr (one_mul _) (.eqRefl _)
+    (mul_le_mul_right (k+x) νpos))
+
 theorem bounds (q J s R : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hM : Γ ⊢[PRAAx] le (termCountFor q J (degreeStage q J s R)) (unit (num 21*scale q J s R))) :
     Bounds Γ q J s R := by
@@ -168,14 +178,7 @@ theorem bounds (q J s R : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     le_trans (le_of_eq_add (d := num 481) (by ipra_ring)) lo.andE₁
   have large : Γ ⊢[PRAAx] le (num 256*u) k := stage_large q J s R
   have kS : Γ ⊢[PRAAx] le k S := le_trans (le_succ_self _) (le_add_right _ _)
-  have kM : Γ ⊢[PRAAx] le k M := by
-    let a := anchor J
-    let ν := unit (num 7)*a
-    let x := strictBinaryLength (two*(unit (num 11)*succ q*pw (succ a) two)*ν)
-    have νpos : Γ ⊢[PRAAx] le one ν :=
-      Common.one_le_mul _ _ (unit_positive (num 7)) (QuarticTaylorBudgets.anchor_positive J)
-    exact le_trans (le_add_right k x) (le_congr (one_mul _) (.eqRefl _)
-      (mul_le_mul_right (k+x) νpos))
+  have kM := stage_le_termCount (Γ := Γ) q J k
   have huH : Γ ⊢[PRAAx] le (unit (two*t)) H :=
     le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*t)) hq)
   have hu : Γ ⊢[PRAAx] le u (two*t) := by dsimp only [t,shell]; ipra_le 31*sl (zero_le u)
@@ -216,5 +219,131 @@ theorem bounds (q J s R : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     exact le_trans (le_trans h large) kM
   have ht : Γ ⊢[PRAAx] le s t := le_trans hs (by dsimp only [t,shell]; ipra_le 15*sl (zero_le u))
   exact ⟨ht,start,hcut,pay,taylorClock,root,mesh,factorial⟩
+
+open RawCharacterCommonTaylorRow (meshPrecisionAtRadius)
+
+private def cube (x : PTm n) : PTm n := x*x*x
+ipra_subst cube
+
+private def cubicStage (v : PTm n) : Fm PTm n :=
+  le (num 262144*cube (num 1024+v)) (unit (num 1024+v))
+
+ipra_subst cubicStage
+
+private theorem cubicStage_zero : Γ ⊢[PRAAx] cubicStage (zero : PTm n) := by
+  have two10 : Γ ⊢[PRAAx] unit (num 10) ≐ (num 1024 : PTm n) := pw_numeral 2 10
+  have two18 : Γ ⊢[PRAAx] unit (num 18) ≐ (num 262144 : PTm n) := pw_numeral 2 18
+  let x : PTm n := num 10
+  let y : PTm n := num 18
+  have p28 := (pw_add (Γ := Γ) two y x).eqSymm
+  have p38 := (pw_add (Γ := Γ) two (y+x) x).eqSymm
+  have p48 := (pw_add (Γ := Γ) two (y+x+x) x).eqSymm
+  have powers := (congrMul ((congrMul p28 (.eqRefl (unit x))).eqTrans p38) (.eqRefl (unit x))).eqTrans p48
+  have e : Γ ⊢[PRAAx] num 262144*cube (num 1024+zero) ≐ unit (num 48) := by
+    have lhs : Γ ⊢[PRAAx] num 262144*cube (num 1024+zero) ≐
+        ((unit y*unit x)*unit x)*unit x := by
+      unfold cube
+      have pre := (add_zero (num 1024)).eqTrans two10.eqSymm
+      exact (congrMul two18.eqSymm (congrMul (congrMul pre pre) pre)).eqTrans (by ipra_ring)
+    exact lhs.eqTrans (powers.eqTrans (congrAp2 powF (by dsimp only [x,y]; ipra_ring) (.eqRefl two)))
+  exact le_congr e.eqSymm (.eqRefl _) (unit_mono
+    (le_of_eq_add (d := num 976) (by ipra_ring)))
+
+private theorem cubicStage_succ (v : PTm n) (h : Γ ⊢[PRAAx] cubicStage v) :
+    Γ ⊢[PRAAx] cubicStage (succ v) := by
+  let x := num 1024+v
+  have h7 : Γ ⊢[PRAAx] le (num 7) x :=
+    le_trans (le_of_eq_add (d := num 1017) (by ipra_ring)) (le_add_right _ _)
+  have hx : Γ ⊢[PRAAx] le one x :=
+    le_trans (le_of_eq_add (d := num 6) (by ipra_ring)) h7
+  have hxsq : Γ ⊢[PRAAx] le x (x*x) :=
+    le_congr (one_mul x) (.eqRefl _) (mul_le_mul_right x hx)
+  have h1sq := le_trans hx hxsq
+  have e : Γ ⊢[PRAAx] num 1024+succ v ≐ succ x := by dsimp only [x]; ipra_ring
+  have upper : Γ ⊢[PRAAx] le (cube (succ x)) (cube x+num 7*(x*x)) := by
+    unfold cube
+    ipra_le 3*sl hxsq + sl h1sq
+  have hCube : Γ ⊢[PRAAx] le (num 7*(x*x)) (cube x) :=
+    le_congr (.eqRefl _) (by unfold cube; ipra_ring) (mul_le_mul_right (x*x) h7)
+  have hPoly : Γ ⊢[PRAAx] le (cube (succ x)) (two*cube x) :=
+    le_trans upper (by unfold cube at *; ipra_le sl hCube)
+  have payment := mul_le_mul_left (num 262144) hPoly
+  have base : Γ ⊢[PRAAx] le (num 262144*cube x) (unit x) := h
+  have double : Γ ⊢[PRAAx] le ((num 262144*cube x)*two) (unit (succ x)) :=
+    le_congr (.eqRefl _) (pw_succ two x).eqSymm (mul_le_mul_right two base)
+  have out : Γ ⊢[PRAAx] le (num 262144*cube (succ x)) (unit (succ x)) :=
+    le_trans payment (le_congr (by ipra_ring) (.eqRefl _) double)
+  have left := congrMul (.eqRefl (num 262144)) (congrMul (congrMul e e) e)
+  have right := congrAp2 powF e (.eqRefl two)
+  exact le_congr left.eqSymm right.eqSymm out
+
+private theorem cubic_stage_large (u : PTm n) (h1024 : Γ ⊢[PRAAx] le (num 1024) u) :
+    Γ ⊢[PRAAx] le (num 262144*cube u) (unit u) := by
+  have all : Γ ⊢[PRAAx] .all (cubicStage (var 0)) := by
+    ipra_qfind [subst_cubicStage]
+    · exact cubicStage_zero
+    · exact cubicStage_succ _ Prf.hyp0
+  let v := monus u (num 1024)
+  have bound : Γ ⊢[PRAAx] cubicStage v := by
+    simpa only [subst_cubicStage,Syn.subst_var,Syn.inst_zero] using all.allE v
+  have e : Γ ⊢[PRAAx] u ≐ num 1024+v := eq_add_of_le h1024
+  exact le_congr (congrMul (.eqRefl _) (congrMul (congrMul e e) e)).eqSymm
+    (congrAp2 powF e (.eqRefl two)).eqSymm bound
+
+/-- The same original stage pays the two row guards on any disk whose
+integral radius is at most the full report anchor. -/
+theorem wide_row_guards (q J s R L : PTm n) (hL : Γ ⊢[PRAAx] le L (anchor J)) :
+    let B := radius q J s R
+    let P := precision q J s R
+    let k := degreeStage q J s R
+    Γ ⊢[PRAAx] le (meshPrecisionAtRadius P B L) (logClock q J k) ⋏
+      le (P+one+num 4*(B*L)) (termCountFor q J k) := by
+  let u := scale q J s R
+  let k := degreeStage q J s R
+  let S := coefficientPrecisionFor q J k
+  let P := precision q J s R
+  let B := radius q J s R
+  have lo := scale_lower (Γ := Γ) q J s R
+  have big := cubic_stage_large u lo.andE₁
+  have hu1 : Γ ⊢[PRAAx] le one u :=
+    le_trans (le_of_eq_add (d := num 1023) (by ipra_ring)) lo.andE₁
+  have uSq : Γ ⊢[PRAAx] le u (u*u) :=
+    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right u hu1)
+  have sqCube : Γ ⊢[PRAAx] le (u*u) (cube u) :=
+    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (u*u) hu1)
+  have uCube := le_trans uSq sqCube
+  have oneCube := le_trans hu1 uCube
+  have hA : Γ ⊢[PRAAx] le (anchor J) (num 1024*(u*u)) := by
+    unfold anchor
+    have ub := lo.andE₂.andE₂.andE₁
+    have ee : Γ ⊢[PRAAx] pw (J+num 12) two ≐ (J+num 12)*(J+num 12) :=
+      (pw_succ (J+num 12) one).eqTrans (congrMul (Common.pw_one _) (.eqRefl _))
+    exact le_congr (congrMul (pw_numeral 2 10) ee).eqSymm (.eqRefl _)
+      (mul_le_mul_left (num 1024) (le_mul_mono ub ub))
+  have Lsq := le_trans hL hA
+  have Lcube := le_trans Lsq (mul_le_mul_left (num 1024) sqCube)
+  have rad : Γ ⊢[PRAAx] le (B*L) (num 33792*cube u) :=
+    le_congr (.eqRefl _) (by unfold cube; ipra_ring) (le_mul_mono (radius_upper q J s R) Lsq)
+  have prec : Γ ⊢[PRAAx] le P (num 34*cube u) :=
+    le_trans (precision_upper q J s R) (mul_le_mul_left (num 34) uCube)
+  have three : Γ ⊢[PRAAx] le (num 3) (unit two) :=
+    le_congr (.eqRefl _) (pw_numeral 2 2).eqSymm (le_succ_self (num 3))
+  have hPow : Γ ⊢[PRAAx] le (pw (num 3) (B*L)) (unit (two*(B*L))) :=
+    le_congr (.eqRefl _) (LeanProofs.IPRA.AnalyticNumberTheory.RSA.pw_mul two two _)
+      (pw_le_pw _ three)
+  have twoCap : Γ ⊢[PRAAx] le two (unit one) :=
+    le_congr (.eqRefl _) (Common.pw_one two).eqSymm (le_refl two)
+  have l2 : Γ ⊢[PRAAx] le (L*two) (unit (L+one)) :=
+    product_budget (le_trans (le_succ_self L) (RationalClosure.succ_le_two_pow L)) twoCap
+  have m := length_budget (pw (num 3) (B*L)*(L*two)) (two*(B*L)+(L+one)) (product_budget hPow l2)
+  have mesh : Γ ⊢[PRAAx] le (meshPrecisionAtRadius P B L) (num 262144*cube u) := by
+    change Γ ⊢[PRAAx] le (P+(binaryLength (pw (num 3) (B*L)*(L*two))+two)) (num 262144*cube u)
+    ipra_le sl prec + sl m + 2*sl rad + sl Lcube + 3*sl oneCube + 193499*sl (zero_le (cube u))
+  have fact : Γ ⊢[PRAAx] le (P+one+num 4*(B*L)) (num 262144*cube u) := by
+    ipra_le sl prec + sl oneCube + 4*sl rad + 126941*sl (zero_le (cube u))
+  have kS : Γ ⊢[PRAAx] le k S := le_trans (le_succ_self _) (le_add_right _ _)
+  have kM := stage_le_termCount (Γ := Γ) q J k
+  exact .andI (le_trans mesh (le_trans big (le_trans kS (le_add_right S _))))
+    (le_trans fact (le_trans big kM))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLocalComparisonSchedule
