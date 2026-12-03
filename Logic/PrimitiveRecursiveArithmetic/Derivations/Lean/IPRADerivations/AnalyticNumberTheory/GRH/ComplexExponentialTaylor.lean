@@ -88,4 +88,62 @@ theorem norm_taylor_phase_error_le (p : ℕ) {x y : ℝ} (hx : |x| ≤ 8) :
   exact (norm_sub_le_norm_sub_add_norm_sub _ (Complex.exp ((x : ℂ)*Complex.I)) _).trans
     (add_le_add ht (norm_exp_imaginary_sub_le x y))
 
+
+private theorem pow_le_shifted_factorial (a k : ℕ) : a^k ≤ (a+k).factorial := by
+  induction k with
+  | zero =>
+    simp only [pow_zero, add_zero]
+    have hp := Nat.factorial_pos a
+    omega
+  | succ k ih =>
+    rw [pow_succ', show a+(k+1) = (a+k)+1 by omega, Nat.factorial_succ]
+    exact Nat.mul_le_mul (by omega) ih
+
+private theorem cutoff_factorial_budget (B p : ℕ) :
+    (B : ℝ)^(2*B+2*B^2+p+4)*2^(p+4) ≤ ((2*B+2*B^2+p+4).factorial : ℝ) := by
+  let j := 2*B^2+p+4
+  let N := 2*B+2*B^2+p+4
+  have hN : 2*B+j = N := by dsimp [j,N]; omega
+  have htail : B^N*2^j ≤ B^(2*B)*N.factorial := by
+    rw [← hN, pow_add, mul_assoc, ← mul_pow, mul_comm B 2]
+    exact Nat.mul_le_mul_left _ (pow_le_shifted_factorial (2*B) j)
+  have hcap : B^(2*B) ≤ 2^(2*B^2) := calc
+    _ ≤ (2^B)^(2*B) := Nat.pow_le_pow_left (Nat.le_of_lt (Nat.lt_two_pow_self)) _
+    _ = _ := by rw [← pow_mul]; congr 1; ring
+  have htailR : (B : ℝ)^N*2^j ≤ (B : ℝ)^(2*B)*(N.factorial : ℝ) := by exact_mod_cast htail
+  have hcapR : (B : ℝ)^(2*B) ≤ 2^(2*B^2) := by exact_mod_cast hcap
+  change (B : ℝ)^N*2^(p+4) ≤ (N.factorial : ℝ)
+  apply le_of_mul_le_mul_right _ (by positivity : 0 < (2 : ℝ)^(2*B^2))
+  calc
+    _ = (B : ℝ)^N*2^j := by
+      rw [mul_assoc, ← pow_add, show p+4+2*B^2 = j by dsimp [j]; omega]
+    _ ≤ (B : ℝ)^(2*B)*(N.factorial : ℝ) := htailR
+    _ ≤ 2^(2*B^2)*(N.factorial : ℝ) := mul_le_mul_of_nonneg_right hcapR (by positivity)
+    _ = _ := mul_comm _ _
+
+/-- The cutoff in the Gaussian rational exponential evaluator gives three
+additional error bits for any natural upper bound on the argument norm. -/
+theorem norm_exp_sub_taylor_cutoff_le (B p : ℕ) {z : ℂ} (hz : ‖z‖ ≤ B) :
+    ‖Complex.exp z-∑ i ∈ Finset.range (2*B+2*B^2+p+4), z^i/(i.factorial : ℂ)‖ ≤
+      (1/2 : ℝ)^(p+3) := by
+  let N := 2*B+2*B^2+p+4
+  have hgeo : ‖z‖/N.succ ≤ 1/2 := by
+    apply (div_le_iff₀ (by positivity)).2
+    dsimp [N]
+    push_cast
+    nlinarith only [hz, sq_nonneg (B : ℝ), Nat.cast_nonneg (α := ℝ) p]
+  have hratio : (B : ℝ)^N/(N.factorial : ℝ) ≤ (1 : ℝ)/2^(p+4) :=
+    (div_le_div_iff₀ (by positivity) (by positivity)).2
+      (by simpa only [one_mul] using cutoff_factorial_budget B p)
+  refine (Complex.exp_bound' hgeo).trans ?_
+  calc
+    _ ≤ (B : ℝ)^N/(N.factorial : ℝ)*2 :=
+      mul_le_mul_of_nonneg_right
+        (div_le_div_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) hz _) (by positivity))
+        (by norm_num)
+    _ ≤ ((1 : ℝ)/2^(p+4))*2 := mul_le_mul_of_nonneg_right hratio (by norm_num)
+    _ = _ := by
+      rw [div_pow, one_pow, show p+4 = p+3+1 by omega, pow_succ]
+      field_simp
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexExponentialTaylor

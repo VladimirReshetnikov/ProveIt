@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HarmonicLogReading
+import IPRADerivations.AnalyticNumberTheory.GRH.ComplexExponentialTaylor
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Normed.Group.FunctionSeries
@@ -217,6 +218,22 @@ theorem read_scalarSum (q j : PTm k) (e : Fin k → Nat) :
   simp only [inst2, GaussianRationalPolynomialExponential.subst_scalarSum, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_one] at h
   rw [h, read_scalarSum_body, readGaussian_term q e]
+
+/-- The literal Gaussian rational exponential cutoff reaches its specified
+precision at every valuation where the argument norm is bounded by `B`. -/
+theorem read_scalar_cutoff_error (z B p : PTm k) (e : Fin k → Nat)
+    (hz : ‖readGaussian z e‖ ≤ termValue B e) :
+    ‖Complex.exp (readGaussian z e) -
+      readGaussian (scalarSum z (GaussianRationalExponentialTail.lastIndex B p)) e‖ ≤
+        (1/2 : ℝ)^(termValue p e+3) := by
+  rw [read_scalarSum, ← eval_succ,
+    StandardArithmetic.eval_eq e (GaussianRationalExponentialTail.last_successor B p)]
+  have hcut : termValue (GaussianRationalExponentialTail.cutoff B p) e =
+      2*termValue B e+2*(termValue B e)^2+termValue p e+4 := by
+    simp only [GaussianRationalExponentialTail.cutoff, ExponentialTail.Nt, eval_add, eval_mul, eval_succ]
+    ring
+  rw [hcut]
+  exact ComplexExponentialTaylor.norm_exp_sub_taylor_cutoff_le _ _ hz
 
 /-- Moving Taylor cutoffs converge to the exponential of the limiting argument. -/
 theorem tendsto_moving_taylor_exp {x : Nat → ℂ} {z : ℂ} {K : Nat → Nat}
