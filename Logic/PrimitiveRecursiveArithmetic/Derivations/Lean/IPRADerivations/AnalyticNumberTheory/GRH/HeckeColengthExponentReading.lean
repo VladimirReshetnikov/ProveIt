@@ -33,7 +33,8 @@ variable {k : ℕ}
 abbrev HomogeneousExponents (N K n : ℕ) :=
   {a : Fin N → Fin K → ℕ // ∀ s, ∑ b, a s b = n}
 
-private theorem word_eq_of_digits {q N a b : ℕ} (hq : 0 < q) (ha : a < q^N) (hb : b < q^N)
+/-- A bounded radix word is determined by all its live digits. -/
+theorem word_eq_of_digits {q N a b : ℕ} (hq : 0 < q) (ha : a < q^N) (hb : b < q^N)
     (h : ∀ i : Fin N, (a / q^i.val) % q = (b / q^i.val) % q) : a = b := by
   induction N generalizing a b with
   | zero => simp only [pow_zero] at ha hb; omega
