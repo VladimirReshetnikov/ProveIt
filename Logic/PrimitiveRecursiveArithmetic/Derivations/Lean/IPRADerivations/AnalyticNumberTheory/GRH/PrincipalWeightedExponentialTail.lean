@@ -151,7 +151,7 @@ theorem contracted_tail (u x V R D L S : PTm n)
     (fraction_represents N F hD) (RationalValueBounds.upper_of_order _ _ zero one order)
   exact bound_congr (.eqRefl _) (by dsimp only [N,F]; ipra_ring) (Common.mul_one_right F) larger
 
-private theorem minus_one_code :
+theorem minus_one_code :
     Γ ⊢[PRAAx] (minusOne : PTm n) ≐ GaussianRationalHorner.ofGaussian
       (ComplexLogarithmRemainder.code ⟨zero,one⟩ (ZT.ofNat zero)) one := by
   let a : PTm n := ComplexLogarithmRemainder.code ⟨zero,one⟩ (ZT.ofNat zero)

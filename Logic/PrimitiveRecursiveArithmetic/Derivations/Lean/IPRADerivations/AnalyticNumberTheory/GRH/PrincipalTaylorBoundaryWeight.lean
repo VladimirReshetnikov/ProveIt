@@ -25,7 +25,7 @@ local notation "𝔞" t:max => Groth.ι (LeanProofs.IPRA.Q.mk Γ t)
 
 def bareBoundary (A N : PTm n) : PTm n := radiusPoint N (pw N A)
 
-private theorem anchor_boundary (N i : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+theorem anchor_boundary (N i : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] bareBoundary (succ (succ i)) N ≐ radiusPoint one (pw N (succ i)) :=
   (radius_congr (one_mul N).eqSymm (pw_succ N (succ i))).eqTrans
     (radius_rescale one (pw N (succ i)) N (pw_one_le hN _) hN)
