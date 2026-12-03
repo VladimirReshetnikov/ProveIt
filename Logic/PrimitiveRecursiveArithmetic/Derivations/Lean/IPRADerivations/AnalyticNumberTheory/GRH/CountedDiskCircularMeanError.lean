@@ -32,7 +32,8 @@ open ComplexLogarithmRemainder (oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem zeroth_sum (S m : PTm n) : Γ ⊢[PRAAx] momentSum S m zero ≐ naturalPoint m := by
+/-- Every circle observation contributes one to the zeroth moment. -/
+theorem zeroth_sum (S m : PTm n) : Γ ⊢[PRAAx] momentSum S m zero ≐ naturalPoint m := by
   have read : Γ ⊢[PRAAx] momentSum S m zero ≐ sum constantBody m qone := by
     refine GaussianRationalFiniteSum.sum_congr_bounded momentBody constantBody m (pairT S zero) qone ?_
     refine .allI (.impI ?_)
