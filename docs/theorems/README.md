@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 320 research packages as delivered,
+- [`packages/`](packages/) holds 324 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -69,23 +69,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (2239 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2263 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 2137 results have a proof in their paper.
+- 2158 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 97 are imported inputs: published or upstream results that a package
+- 100 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1748 results). The other 394 results
+statement or names its label (1768 results). The other 395 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 307 of them. A
+uses one of the package's imported inputs, and it did for 308 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -119,7 +119,7 @@ authoritative rendering.
 
 ### Number theory
 
-Directory: [`packages/number-theory/`](packages/number-theory/). 75 packages.
+Directory: [`packages/number-theory/`](packages/number-theory/). 77 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -163,6 +163,7 @@ Directory: [`packages/number-theory/`](packages/number-theory/). 75 packages.
 | [prime_polynomial_cubes](RESULTS.md#prime_polynomial_cubes) | Growing-dimensional polynomial Hilbert cubes of completely split primes in short intervals — A power-saving recurrence transfer from pairs to proper cubes | 5 |
 | [prime_power_cutoffs](RESULTS.md#prime_power_cutoffs) | A prime plus a multiple of a prime $`k`$\-th power: the fifth-power census and the growth of the largest exception | 6 |
 | [prime_progressions_research](RESULTS.md#prime_progressions_research) | Prime progressions whose common difference generates every residue group — Uniform multiplicative orders for growing families of rational numbers | 5 |
+| [prime_progressions_short_intervals](RESULTS.md#prime_progressions_short_intervals) | Prime Arithmetic Progressions in Short Intervals, Linnik-Scale Residue Classes, and Sub-Logarithmic Sparse Sequences | 7 |
 | [prime_splitting_gumbel_research](RESULTS.md#prime_splitting_gumbel_research) | A Gumbel law for collecting all simultaneous prime-splitting patterns — An explicit squarefree-discriminant family of totally real quartic fields | 3 |
 | [prime_splitting_transition](RESULTS.md#prime_splitting_transition) | A Gaussian–Gumbel phase transition in repeated prime-splitting patterns — A two-scale extremal law for totally real quartic fields | 5 |
 | [proveit_extensions_2026-12-01](RESULTS.md#proveit_extensions_2026-12-01) | Three extensions of the ProveIt theorem collection — Critical collision laws, elliptic rank fluctuations, and trace formulas without a parity restriction / The critical collision law for random arithmetic measures — Brownian maxima, a full critical window, and an essential singularity of density energy / Removing the parity restriction in numerical-range trace formulas — A single boundary representation gives an order-independent constant / Elliptic rank fluctuations with two limiting laws and one moment sequence — A universal Markov law along random multiquadratic subfield flags | 23 |
@@ -185,6 +186,7 @@ Directory: [`packages/number-theory/`](packages/number-theory/). 75 packages.
 | [simultaneous_primitive_rotations](RESULTS.md#simultaneous_primitive_rotations) | Simultaneous primitive roots on compact rational tori — Exact densities from the extended Riemann hypothesis for totally real and CM fields | 3 |
 | [simultaneous_rank_universality_2026-12-02](RESULTS.md#simultaneous_rank_universality_2026-12-02) | Simultaneous rank universality in multiquadratic fields — A shared cubic obstruction, independent-set lattices, and arithmetic complexity | 7 |
 | [smooth_diophantine_undecidability](RESULTS.md#smooth_diophantine_undecidability) | Undecidability with finite integral loci on smooth rational schemes — Universal arithmetic behind everywhere soluble local projections | 4 |
+| [smooth_forms_class_numbers_2026-12-02](RESULTS.md#smooth_forms_class_numbers_2026-12-02) | Class numbers of imaginary quadratic fields in time $`L(d)^{\sqrt2+o(1)}`$ from one Dirichlet $`L`$\-function: — counting smooth reduced forms | 4 |
 | [smooth_integral_undecidability](RESULTS.md#smooth_integral_undecidability) | Undecidable finite integral-point sets on smooth rational quintic hypersurfaces | 4 |
 | [smooth_quartic_universality](RESULTS.md#smooth_quartic_universality) | Computational universality in locally soluble, smooth geometrically rational quartics — Single-fold witnesses, finite integral fibers, and noncomputable counting | 6 |
 | [sparse_rational_points](RESULTS.md#sparse_rational_points) | Parsimonious smoothification of rational Diophantine problems — Undecidability for sparse quadratic complete intersections with surjective local projections | 4 |
@@ -232,7 +234,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 143 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 145 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -288,7 +290,9 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [four_cycle_research](RESULTS.md#four_cycle_research) | Sparse Four-Cycle Counting and All-Edge Sensitivity — A deterministic exponent of $`(13-\sqrt{19})/6`$ | 3 |
 | [gaussian_convolution_latency](RESULTS.md#gaussian_convolution_latency) | The latency exponent of exact convolution — A fixed Gaussian kernel, causal inversion, and arbitrary batching | 3 |
 | [gaussian_inference_research](RESULTS.md#gaussian_inference_research) | Exact Inference Is Hard Arbitrarily Close to a Gaussian — A permanent encoding with bounded analytic features and invisible lower moments | 4 |
+| [gaussian_random_observations_complexity](RESULTS.md#gaussian_random_observations_complexity) | Exact Gaussian Inference after Random Observations — Superpolynomial smooth complexity on bipartite subcubic graphs, with deterministic relative approximation | 2 |
 | [geometric_sdp_lower_bounds](RESULTS.md#geometric_sdp_lower_bounds) | Exponential SDP lower bounds for matching on a line and a one-unit transition for Euclidean TSP | 5 |
+| [gorenstein_tensor_complexity_2026-12-02](RESULTS.md#gorenstein_tensor_complexity_2026-12-02) | Universal asymptotic tensor complexity in short local Gorenstein algebras | 11 |
 | [gram_and_transport_research_2026-11-30](RESULTS.md#gram_and_transport_research_2026-11-30) | Recovering every integral Gram realization — Quantum algorithms at small determinant and codimension / Sharp truncation growth for simultaneous Euclidean couplings | 8 |
 | [grid_spin_complexity](RESULTS.md#grid_spin_complexity) | Exact inference on an arbitrarily weakly interacting square lattice A fixed-coupling binary-spin projection, a single-site lower bound, and an exact–approximate complexity separation | 8 |
 | [hamiltonian_feedback_rank_2026-12-01](RESULTS.md#hamiltonian_feedback_rank_2026-12-01) | Exact Hamiltonian-cycle sums with a low-rank part and few feedback edges — A uniform subexponential bound in the cycle structure of a sparse correction | 7 |

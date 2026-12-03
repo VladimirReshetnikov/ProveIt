@@ -2898,6 +2898,98 @@ Package notes: [`README.md`](packages/number-theory/prime_progressions_research/
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas, 3 remarks.</sub>
 
+### prime_progressions_short_intervals
+
+**Prime Arithmetic Progressions in Short Intervals, Linnik-Scale Residue Classes, and Sub-Logarithmic Sparse Sequences** — [`prime_progressions_short_intervals.tex`](packages/number-theory/prime_progressions_short_intervals/prime_progressions_short_intervals.tex)
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported input: Riemann, Dirichlet, and totally-real/CM ERH, Entry A01 \[A01\]) `thm:A01`; Theorem (Imported input: Quasipolynomial Szemerédi bounds, Entry B08 \[B08\]) `thm:B08`.
+
+**Theorem** (Quasipolynomial Varnavides supersaturation) · `thm:varnavides`
+
+> Assume Theorem \[thm:B08\]. Fix $`k \ge 3`$, let $`N \ge 2`$, and let $`A \subseteq \lbrace 1,\dots,N\rbrace`$ have density $`\alpha = |A|/N \in (0,1]`$. Define
+>
+> ```math
+> M_k(\alpha) \mathrel{:=} \max\!\left\lbrace k,\ \left\lceil \exp\!\left(\left(\frac{\log(16 C_k / \alpha)}{c_k}\right)^{1/\varepsilon_k}\right) \right\rceil\right\rbrace .
+> ```
+>
+> Whenever $`M_k(\alpha) \le N`$, the set $`A`$ contains at least
+>
+> ```math
+> \frac{\alpha}{2 M_k(\alpha)^2}\, N^2 = N^2 \exp\!\left(-O_k\bigl((\log(2/\alpha))^{1/\varepsilon_k}\bigr)\right)
+> ```
+>
+> distinct nontrivial $`k`$\-term arithmetic progressions.
+
+**Theorem** (Short-interval prime $`k`$\-APs at the square-root barrier) · `thm:short`
+
+> Assume Theorems \[thm:A01\] and \[thm:B08\]. There exists an absolute constant $`C_0 \gt 0`$ such that for every fixed $`k \ge 3`$ and every sufficiently large $`X \ge X_0(k)`$, every short interval $`(X, X+H]`$ with $`C_0 X^{1/2}(\log X)^2 \le H \le X`$ contains at least
+>
+> ```math
+> H^2 \exp\!\left(-O_k\bigl((\log\log X)^{1/\varepsilon_k}\bigr)\right)
+> ```
+>
+> distinct nontrivial $`k`$\-term arithmetic progressions of prime numbers.
+
+**Theorem** (Linnik-scale prime $`k`$\-APs in every reduced residue class) · `thm:linnik`
+
+> Assume Theorems \[thm:A01\] and \[thm:B08\]. For every fixed integer $`k \ge 3`$, there exists a constant $`B_k \gt 0`$ such that for every modulus $`q \ge 2`$ and every integer $`a`$ with $`\gcd(a,q) = 1`$, there exists a nontrivial $`k`$\-term arithmetic progression of primes $`p_1 \lt p_2 \lt \dots \lt p_k`$ with $`p_j \equiv a \pmod q`$ for all $`1 \le j \le k`$ and
+>
+> ```math
+> p_k \le B_k\, q^2 (\log q)^4.
+> ```
+>
+> More generally, for every sufficiently large $`X \ge X_0(k)`$ and every modulus $`q \le X^{1/2}/(\log X)^3`$, every interval $`(X, X+H]`$ with $`C_1 q X^{1/2}(\log X)^2 \le H \le X`$ contains at least $`(H/q)^2 \exp(-O_k((\log\log X)^{1/\varepsilon_k}))`$ distinct $`k`$\-term arithmetic progressions of primes congruent to $`a \pmod q`$.
+
+**Theorem** (Effective prime $`k`$\-APs splitting completely in totally real and CM fields) · `thm:chebotarev`
+
+> Assume Theorems \[thm:A01\] and \[thm:B08\]. Fix $`k \ge 3`$, and let $`K/\mathbb{Q}`$ be any Galois totally real or CM number field of degree $`d = [K:\mathbb{Q}]`$ and discriminant $`D_K = \mathop{\mathrm{disc}}(K/\mathbb{Q})`$, with $`|D_K| \ge 3`$. Let $`\mathcal{P}_{\mathrm{split}}(K)`$ denote the set of rational primes that split completely in $`K`$. Then:
+>
+> **(i)** There exists an absolute constant $`C_2 \gt 0`$ such that for all $`X \ge X_1(k, d, |D_K|)`$, every interval $`(X, X+H]`$ with $`C_2 d X^{1/2}\log(|D_K| X^d) \le H \le X`$ contains at least $`H^2 \exp(-O_k((\log(2d\log X))^{1/\varepsilon_k}))`$ distinct $`k`$\-term arithmetic progressions in $`\mathcal{P}_{\mathrm{split}}(K)`$.
+>
+> **(ii)** The least $`k`$\-term arithmetic progression $`p_1 \lt \dots \lt p_k`$ in $`\mathcal{P}_{\mathrm{split}}(K)`$ satisfies
+>
+> ```math
+> p_k \le \max\!\left\lbrace C_3 d^2 (\log |D_K|)^2 \bigl(\log(2d\log |D_K|)\bigr)^2,\; C_3 d^4 (\log(2d))^4,\; \exp\!\Bigl(A_k (\log(2d))^{1/\varepsilon_k}\Bigr)\right\rbrace ,
+> ```
+>
+> where $`C_3 \gt 0`$ is absolute and $`A_k \gt 0`$ depends only on $`k`$.
+
+**Theorem** (Weighted reciprocal-sum criterion and sub-logarithmic sparse sequences) · `thm:weighted`
+
+> Assume Theorem \[thm:B08\] and fix $`k \ge 3`$.
+>
+> **(i)** **(Weighted reciprocal-sum criterion)** Let $`A \subseteq \mathbb{N}`$ satisfy
+>
+> ```math
+> \sum_{n \in A} \frac{\exp\bigl(c(\log n)^\delta\bigr)}{n} = \infty
+> ```
+>
+> for some constants $`c \gt 0`$ and $`0 \lt \delta \lt \varepsilon_k`$ (in particular, whenever $`\sum_{n \in A} n^{-1}(\log n)^B = \infty`$ for some $`B \gt 0`$). Then $`A`$ contains infinitely many nontrivial $`k`$\-term arithmetic progressions.
+>
+> **(ii)** **(Zero-relative-density Green–Tao and norm forms)** For every $`B \gt 0`$, every subset $`A \subseteq \mathcal{P}`$ (or $`A \subseteq \lbrace a^2+b^2 : a,b \in \mathbb{Z}\rbrace`$, or any norm-form image) with $`|A \cap [1,N]| \ge N/(\log N)^B`$ for infinitely many $`N`$ contains infinitely many $`k`$\-term arithmetic progressions.
+>
+> **(iii)** **(Sub-exponentially sparse smooth numbers)** For every $`0 \lt \delta \lt \varepsilon_k`$, let $`S(N, y)`$ be the set of $`y`$\-smooth integers in $`\lbrace 1,\dots,N\rbrace`$ (all prime factors $`\le y`$) with $`y = \exp((\log N)^{1-\delta})`$. Then for all sufficiently large $`N`$, $`S(N, y)`$ contains nontrivial $`k`$\-term arithmetic progressions.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported input: Riemann, Dirichlet, and totally-real/CM ERH, Entry A01 \[A01\]) · `thm:A01`
+
+> For every totally real or CM number field $`K`$, the pole-removed Dedekind zeta function $`(s-1)\zeta_K(s)`$ is nonzero in $`\Re s \gt 1/2`$. In particular, the Riemann zeta function $`\zeta(s)`$ and every Dirichlet $`L`$\-function $`L(s,\chi)`$ are nonzero in $`\Re s \gt 1/2`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Imported input: Quasipolynomial Szemerédi bounds, Entry B08 \[B08\]) · `thm:B08`
+
+> For each fixed integer $`k \ge 3`$, there exist constants $`C_k, c_k \gt 0`$ and $`\varepsilon_k \in (0, 1]`$ such that the largest $`k`$\-term-arithmetic-progression-free subset of $`\lbrace 1,2,\dots,N\rbrace`$ satisfies
+>
+> ```math
+> r_k(N) \le C_k N \exp\!\bigl(-c_k (\log N)^{\varepsilon_k}\bigr) \qquad (\forall N \ge 2).
+> ```
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `prime_progressions_short_intervals.tex`, not listed: 1 remark.</sub>
+
 ### prime_splitting_gumbel_research
 
 **A Gumbel law for collecting all simultaneous prime-splitting patterns — An explicit squarefree-discriminant family of totally real quartic fields** — [`prime_splitting.tex`](packages/number-theory/prime_splitting_gumbel_research/prime_splitting.tex)
@@ -5845,6 +5937,48 @@ Package notes: [`README.md`](packages/number-theory/smooth_diophantine_undecidab
 > In fact $`V_f`$ has an adelic point, and its projection on adelic points surjects onto $`\mathbb A^n(\mathbb A_\mathbb Q)`$. Assuming (I2), rational-point existence remains undecidable for the promised class of these smooth affine varieties. The dimension $`n+1`$ here is allowed to vary; for a given $`n`$ all examples share the indicated birational type.
 
 <sub>Also in `paper.tex`, not listed: 3 lemmas, 1 remark.</sub>
+
+### smooth_forms_class_numbers_2026-12-02
+
+**Class numbers of imaginary quadratic fields in time $`L(d)^{\sqrt2+o(1)}`$ from one Dirichlet $`L`$\-function: — counting smooth reduced forms** — [`paper.tex`](packages/number-theory/smooth_forms_class_numbers_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/smooth_forms_class_numbers_2026-12-02/README.md).
+
+**Theorem** · `thm:main`
+
+> Assume Input A with a known constant $`C_A`$. There is a probabilistic algorithm with the following properties, for every fundamental discriminant $`-d\lt -4`$.
+>
+> **(a)** If the bound of Input A holds for $`d`$, every output is $`h(-d)`$.
+>
+> **(b)** If $`L(s,\chi_{-d})`$ satisfies the Riemann hypothesis, the algorithm stops after an expected number of $`L(d)^{\sqrt2+o(1)}`$ bit operations.
+>
+> No hypothesis on any other $`L`$\-function is used.
+
+**Corollary**
+
+> With the Riemann hypothesis for Dirichlet $`L`$\-functions as a given (`src:thm:dgrh` of \[Article\]), class numbers of imaginary quadratic fields are computable in expected time $`\exp\bigl((\sqrt2+o(1))\sqrt{\log d\log\log d}\bigr)`$.
+
+*Proof uses an imported input. No separate proof; immediate from the main theorem (proved in its own proof section), which needs Input A (Euler product bound with a known but unquoted constant) and the Riemann hypothesis for L(s, chi\_{-d}).*
+
+**Proposition** (Many smooth reduced forms) · `prop:count`
+
+> Assume the Riemann hypothesis for $`L(s,\chi_{-d})`$. Fix $`c\gt 0`$ and $`\eta\in(0,\tfrac12]`$, let $`Y=\lceil L(d)^c\rceil`$ and let $`\mathcal P`$ be the set of primes $`q\le Y`$ with $`\chi(q)=1`$. For large $`d`$ and every $`x`$ with $`d^{1/4}\le x\le X`$, writing $`u=\log x/\log Y`$,
+>
+> ```math
+> N(\mathcal P,x)\ \ge\ x\,\exp\bigl(-(1+3\eta)\,u\log u\bigr),
+> ```
+>
+> and the same bound holds for the part of the sum over $`a`$ with at most $`2u+\log\log d`$ prime factors.
+
+**Corollary** · `cor:lb`
+
+> Under the hypotheses of Proposition \[prop:count\], with $`G=1`$ and $`Y=\lceil L(d)^c\rceil`$, for every fixed $`\eta\gt 0`$ and large $`d`$
+>
+> ```math
+> \lvert H\rvert\ \ge\ \mathrm{LB}\ \ge\ \sqrt d\;L(d)^{-(1+4\eta)/(4c)} .
+> ```
+
+<sub>Also in `paper.tex`, not listed: 1 input a, 4 lemmas, 2 remarks.</sub>
 
 ### smooth_integral_undecidability
 
@@ -12849,6 +12983,49 @@ Package notes: [`README.md`](packages/theoretical-computer-science/gaussian_infe
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas, 1 remark.</sub>
 
+### gaussian_random_observations_complexity
+
+**Exact Gaussian Inference after Random Observations — Superpolynomial smooth complexity on bipartite subcubic graphs, with deterministic relative approximation** — [`paper.tex`](packages/theoretical-computer-science/gaussian_random_observations_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/gaussian_random_observations_complexity/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported premise) `ass:hc`.
+
+**Theorem** (Exact–approximate separation) · `thm:main`
+
+> Assume Premise \[ass:hc\] below. Fix $`p,\delta\in(0,1)`$ and a fixed gate arity bound $`b\ge2`$. For every sufficiently large integer $`D`$ there exists a fixed bipartite simple graph $`H_D`$ on $`D`$ vertices of maximum degree three, with a distinguished leaf $`z`$, such that each of $`V_{H_D}`$ and $`L_{H_D}`$ requires
+>
+> ```math
+> \exp\!\left(\Omega\!\left(\frac{(\log D)^2}{(\log\log D)^2}\right)\right)
+> ```
+>
+> scalar gates for exact computation on \[eq:domain\], even allowing arbitrary regular $`C^{\lceil\sqrt D\rceil}`$ gates of arity at most $`b`$. The same conclusion holds for $`V_{H_D}-1`$ and for expected conditional differential entropy. In particular this holds when $`p=1/2`$, with no varying observation probability and with only $`O(D)`$ variable edge weights.
+>
+> On every graph of maximum degree three, for $`0\lt \varepsilon\lt 1`$, each of $`V_H-1`$ and $`L_H`$ has a deterministic relative $`\varepsilon`$\-approximation using
+>
+> ```math
+> O\big(D+(\ell+1)3^\ell\big)\quad\text{arithmetic operations},\qquad
+>  \ell=\max\left\lbrace 2,1+\left\lceil\frac{\log(1/((1-\delta)\varepsilon))}{\log(1/\delta)}\right\rceil\right\rbrace .
+> ```
+>
+> Adding one approximates $`V_H`$ relatively as well. For fixed rational $`p,\delta`$, rational input and rational error tolerance, this gives deterministic FPTASs in the ordinary bit model. On adjacency-list access, after the graph and weights are available, the arithmetic work for fixed accuracy is independent of $`D`$.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported premise) · `ass:hc`
+
+> There is $`c\gt 0`$ such that for every sufficiently large $`n`$ there is a directed graph $`G_n`$ on $`n`$ vertices with indegree and outdegree at most three for which the weighted directed Hamiltonian-cycle polynomial $`h_n(x)`$ has degree-$`n`$ component border arithmetic size at least
+>
+> ```math
+> B_n=\exp\!\left(c\frac{(\log n)^2}{(\log\log n)^2}\right)
+> ```
+>
+> over $`\mathbb R`$. Each allowed arc carries its own variable; a directed Hamiltonian cycle is counted once, not once per starting point.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
+
 ### geometric_sdp_lower_bounds
 
 **Exponential SDP lower bounds for matching on a line and a one-unit transition for Euclidean TSP** — [`paper.tex`](packages/theoretical-computer-science/geometric_sdp_lower_bounds/paper.tex)
@@ -12898,6 +13075,117 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 2 lemmas, 2 remarks.</sub>
+
+### gorenstein_tensor_complexity_2026-12-02
+
+**Universal asymptotic tensor complexity in short local Gorenstein algebras** — [`paper.tex`](packages/theoretical-computer-science/gorenstein_tensor_complexity_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/gorenstein_tensor_complexity_2026-12-02/README.md).
+
+**Theorem** (Universal exponent and sharp threshold) · `thm:main`
+
+> For every field $`\mathbb F`$,
+>
+> ```math
+> \boxed{\displaystyle\lim_{D\to\infty}\frac{\log M_{\mathbb F}(D)}{\log D}=\alpha_{\mathbb F}.}
+> ```
+>
+> The same limit holds if one permits every algebra in $`\mathcal G_{\mathbb F}`$, or, in characteristic two, restricts to algebras in $`\mathcal G_{\mathbb F}`$ with $`r^2=0`$ for all $`r\in\mathfrak m`$. An explicit zero–one sequence attains the limit. For split commutative local Gorenstein algebras with $`\mathfrak m^3=0`$, the worst exponent (with the same dimension-cap convention) is exactly $`1`$.
+
+**Theorem** (Structural universality) · `thm:construction`
+
+> The algebra $`A(T)`$ is commutative, associative, standard graded, local and Gorenstein. Its maximal ideal and powers are
+>
+> ```math
+> \mathfrak m=W\oplus W^*\oplus\mathbb F s,\qquad
+>  \mathfrak m^2=W^*\oplus\mathbb F s,\qquad \mathfrak m^3=\mathbb F s,\qquad \mathfrak m^4=0.
+> ```
+>
+> The coefficient functional $`\tau(a,w,\phi,b)=b`$ gives a perfect multiplication pairing, independent of $`T`$:
+>
+> ```math
+> \tau(xx')=ab'+a'b+\phi(w')+\phi'(w).
+> ```
+>
+> If $`T`$ is zero–one, the structure constants in the displayed basis are zero–one over every field. In characteristic two every $`r\in\mathfrak m`$ satisfies $`r^2=0`$.
+
+**Theorem** (Quantitative reduction) · `thm:rank`
+
+> For either $`r=\mathop{\mathrm{R}}`$ or $`r=\widetilde{\mathop{\mathrm{R}}}`$, the construction satisfies
+>
+> ```math
+> \boxed{\max\lbrace 12n+2,r(T)\rbrace \ \le\ r(\mu_{A(T)})\ \le\ 6r(T)+54n+3.}
+> ```
+
+**Corollary** (Fixed-base rank exponent) · `cor:power`
+
+> For $`r=\mathop{\mathrm{R}}`$ and for $`r=\widetilde{\mathop{\mathrm{R}}}`$ separately,
+>
+> ```math
+> \lim_{k\to\infty}\frac{\log r(\mu_{A_k})}{\log D_k}
+>  =\log_n\lambda.
+> ```
+
+**Theorem** (One explicit binary sequence) · `thm:explicit`
+
+> Set $`k=d^5`$, $`N_d=N_{d,d^5}`$, and $`U_d=B_{d,d^5}^{\rm univ}`$. Then the algebra sequence $`A(U_d)`$ has zero–one structure constants, dimension $`D_d=12N_d+2`$, and
+>
+> ```math
+> \lim_{d\to\infty}\log_{D_d}\widetilde{\mathop{\mathrm{R}}}(\mu_{A(U_d)})=\alpha_{\mathbb F}
+> ```
+>
+> for every field $`\mathbb F`$, with the *same* sequence of integer structure tables. Individual coefficients are computable in time polynomial in the bit length of their natural tagged indices.
+
+**Proposition** · `prop:short`
+
+> For every $`D`$\-dimensional split commutative local Gorenstein algebra $`A`$ with $`\mathfrak m^3=0`$,
+>
+> ```math
+> D\le\widetilde{\mathop{\mathrm{R}}}(\mu_A)\le\mathop{\mathrm{R}}(\mu_A)\le3D.
+> ```
+>
+> There is a basis in which multiplication takes $`O(D)`$ arithmetic operations. In contrast, the class with $`\mathfrak m^4=0`$ has worst exponent $`\alpha_{\mathbb F}`$.
+
+**Theorem** (Exact circuit exponent) · `thm:circuit`
+
+> For a fixed nonzero base tensor $`T`$ of format $`n^3`$, $`n\ge2`$, and $`A_k=A(T^{\boxtimes k})`$ of dimension $`D_k=12n^k+2`$,
+>
+> ```math
+> \mathop{\mathrm{C}}(\mu_{A_k})=D_k^{\gamma+o(1)},\qquad
+>  \gamma=\max\lbrace 1,\log_n\widetilde{\mathop{\mathrm{R}}}(T)\rbrace .
+> ```
+>
+> This holds over every field, with arbitrary fixed field constants. If $`T`$ is binary then every $`A_k`$ has zero–one structure constants.
+
+**Corollary** (Near-universal ordinary exponents) · `cor:ordinary`
+
+> For every field and every $`\epsilon\gt 0`$ there is a fixed binary base tensor and a growing family of binary algebras $`A_k`$ as above with ordinary circuit exponent $`\gamma`$ in $`[\alpha_{\mathbb F}-\epsilon,\alpha_{\mathbb F}]`$. In particular there are such families requiring at least $`D_k^{2/\sqrt3-\epsilon}`$ operations for sufficiently large $`k`$ under Input U (after choosing a smaller internal error).
+
+**Theorem** (Scalar equivalence) · `thm:scalar`
+
+> For every algebra of Section \[sec:construction\],
+>
+> ```math
+> \mathop{\mathrm{C}}(P_A)=\Theta(\mathop{\mathrm{C}}(\mu_A)),
+> ```
+>
+> with absolute constants. In particular the scalar has exponent \[eq:circuit\] on fixed-base families.
+
+**Theorem** (Inversion) · `thm:inverse`
+
+> If $`\mathop{\mathrm{char}}\mathbb F\ne2`$, $`\mathop{\mathrm{C}}(I_{A_k})=D_k^{\gamma+o(1)}`$ on the fixed-base families of Theorem \[thm:circuit\]. In characteristic two $`I_A(r)=1+r`$ for every algebra of Section \[sec:construction\]; on the full unit set, inversion costs $`O(D)`$ field operations and one reciprocal of the scalar part.
+
+**Theorem** (Complete unary indistinguishability in characteristic two) · `thm:unary`
+
+> Suppose $`\mathop{\mathrm{char}}\mathbb F=2`$. Under the coordinate identification, $`A(T)`$ and $`A_{\rm easy}(n)`$ have the same vector-space operations, identity, radical flag, Hilbert function, unit set, socle, and multiplication pairing $`\tau(xx')`$. Every one-element polynomial or rational functional-calculus map is identical on their common domain. Specifically, for $`x=a+r`$, $`r\in\mathfrak m`$,
+>
+> ```math
+> f(x)=f(a)1+f'(a)r
+> ```
+>
+> for every polynomial $`f`$ and every rational function $`f=p/q`$ with $`q(a)\ne0`$. If coefficients are inputs, the cost is $`O(D_n+\deg p+\deg q)`$ allowing a scalar reciprocal for rational evaluation. Their left multiplication operators also have identical characteristic polynomial $`(t-a)^{D_n}`$, determinant $`a^{D_n}`$, and trace $`D_na`$. Nevertheless their ordinary multiplication and scalar-triple exponents can differ by arbitrarily nearly $`\alpha_{\mathbb F}-1`$, and their asymptotic multiplication ranks have the analogous separation. Under Input U this gap is at least $`2/\sqrt3-1-\epsilon`$ for every prescribed $`\epsilon\gt 0`$ along fixed-base families.
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas, 2 remarks.</sub>
 
 ### gram_and_transport_research_2026-11-30
 
