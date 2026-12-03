@@ -67,7 +67,7 @@ private theorem block_half (p v : PTm n) (hv : Γ ⊢[PRAAx] le (succ p) v) :
     (AnalyticNumberTheory.PhiLower.le_mul_mono (pw_bernoulli_half p)
       (pw_le_pw r (le_succ_self p)))
 
-private theorem block_power (p v t : PTm n) (hv : Γ ⊢[PRAAx] le (succ p) v) :
+theorem block_power (p v t : PTm n) (hv : Γ ⊢[PRAAx] le (succ p) v) :
     Γ ⊢[PRAAx] le (pw two t*pw p (v*t)) (pw (succ p) (v*t)) :=
   le_congr ((pw_mul_bases two (pw p v) t).eqTrans (congrMul (.eqRefl _) (pw_pow p v t)))
     (pw_pow (succ p) v t) (pw_le_pw t (block_half p v hv))

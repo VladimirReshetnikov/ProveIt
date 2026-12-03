@@ -145,26 +145,36 @@ theorem separation_budget (L : PTm n) (hL : Γ ⊢[PRAAx] le one L) :
   exact (lt_or_le D (num 64*L)).orE
     (le_lt_absurd _ scale.wk (Order.mul_lt_mul_left Common.one_le_two Prf.hyp0)) Prf.hyp0
 
-/-- The chart scales the prescribed normalized disk into physical
-distance at most half of the original left-edge offset. -/
-theorem nearby_in_report_coordinates (L c z w : PTm n) (hL : Γ ⊢[PRAAx] le one L)
+/-- The chart scales the prescribed normalized disk to a strict
+fraction of half of the original left-edge offset. -/
+theorem nearby_in_report_coordinates_sharp (L c z w : PTm n) (hL : Γ ⊢[PRAAx] le one L)
     (h : Γ ⊢[PRAAx] distanceBounded z w one (unit (separationPrecision L))) :
-    Γ ⊢[PRAAx] distanceBounded (chartPoint c z) (chartPoint c w) one (num 32*L) := by
+    Γ ⊢[PRAAx] distanceBounded (chartPoint c z) (chartPoint c w) (num 15) (num 512*L) := by
   let B := unit (separationPrecision L)
   let D := num 8*B
   have h8 := Common.one_le_succ (Γ := Γ) (num 7)
   have hB := unit_positive (Γ := Γ) (separationPrecision L)
   have hD : Γ ⊢[PRAAx] le one D := Common.one_le_mul _ _ h8 hB
-  have h32 := Common.one_le_succ (Γ := Γ) (num 31)
-  have hd := Common.one_le_mul _ _ h32 hL
+  have h512 := Common.one_le_succ (Γ := Γ) (num 511)
+  have hd := Common.one_le_mul _ _ h512 hL
   have scale := distance_mul_left h8 hB (radius_bounded (num 15) (num 8) h8) h
   have value : Γ ⊢[PRAAx] distanceBounded (chartPoint c z) (chartPoint c w) (num 15) D :=
     distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
       (sum_distance c c _ _ zero _ D hD (distance_refl_zero c D hD) scale)
-  have pay : Γ ⊢[PRAAx] le (num 15*(num 32*L)) (one*D) := by
+  have pay : Γ ⊢[PRAAx] le (num 15*(num 512*L)) (num 15*D) := by
     dsimp only [D]
-    ipra_le 8*sl (separation_budget L hL)+32*sl (zero_le L)
+    ipra_le 120*sl (separation_budget L hL)
   exact distance_radius_mono _ _ _ _ _ _ hD hd pay value
+
+theorem nearby_in_report_coordinates (L c z w : PTm n) (hL : Γ ⊢[PRAAx] le one L)
+    (h : Γ ⊢[PRAAx] distanceBounded z w one (unit (separationPrecision L))) :
+    Γ ⊢[PRAAx] distanceBounded (chartPoint c z) (chartPoint c w) one (num 32*L) := by
+  have h512 := Common.one_le_succ (Γ := Γ) (num 511)
+  have h32 := Common.one_le_succ (Γ := Γ) (num 31)
+  refine distance_radius_mono _ _ _ _ _ _
+    (Common.one_le_mul _ _ h512 hL) (Common.one_le_mul _ _ h32 hL) ?_
+    (nearby_in_report_coordinates_sharp L c z w hL h)
+  ipra_le 32*sl (zero_le L)
 
 /-- All of the rational points involved in the separation test are
 inside the original chart disk, and their physical distance from

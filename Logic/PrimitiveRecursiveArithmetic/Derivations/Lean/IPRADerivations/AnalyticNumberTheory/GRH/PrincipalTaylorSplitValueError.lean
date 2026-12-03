@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.RetainedTaylorDegreeBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.GaussianTaylorSplitValueError
 import IPRADerivations.AnalyticNumberTheory.GRH.PrincipalTaylorSplit
 import IPRADerivations.AnalyticNumberTheory.GRH.PrincipalTaylorCoefficientCutoff
@@ -18,7 +19,7 @@ open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
 open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianPositiveRealArithmetic (numerator natural_representation)
-open GaussianRationalDistanceOrder (distance_radius_mono norm_from_distance_same)
+open GaussianRationalDistanceOrder (distance_radius_mono distance_congr norm_from_distance_same)
 open GaussianRationalHorner (evaluate qmul_canonical positive_product)
 open GaussianRationalL1 (qL1)
 open GaussianRationalMetric (bounded distanceBounded)
@@ -109,10 +110,13 @@ private theorem leading_bound (q J k : PTm n)
     (coefficient_bound q J (coefficientPrecisionFor q J k) (monus N (succ i)))
   exact GaussianRationalL1Algebra.qL1_of_bounded _ _ _ (le_refl one) h
 
-theorem split_budget (q J k : PTm n) (hs : Γ ⊢[PRAAx] status q J k ≐ one) :
+theorem split_budget_at (q J k r p : PTm n)
+    (hs : Γ ⊢[PRAAx] status q J k ≐ one) (hr : Γ ⊢[PRAAx] le one r)
+    (hgain : let N := termCountFor q J (succ k)
+      Γ ⊢[PRAAx] le (unit p*pw r N) (pw (succ (anchor J)) N)) :
     let S := source q J (succ k)
     let B := horizon q J (succ k)
-    Γ ⊢[PRAAx] le (errorNumerator S B (succ (anchor J))*unit (succ k))
+    Γ ⊢[PRAAx] le (errorNumerator S B r*unit (succ k+p))
       (one*errorDenominator S B (splitStage q J k)) := by
   let S := source q J (succ k)
   let B := horizon q J (succ k)
@@ -132,12 +136,12 @@ theorem split_budget (q J k : PTm n) (hs : Γ ⊢[PRAAx] status q J k ≐ one) :
     (fraction_represents A one (le_refl one)) hlead
   have hC : Γ ⊢[PRAAx] le (numerator c) (A*denominatorOf c) :=
     le_congr (one_mul _) (.eqRefl _) hL
-  have hR : Γ ⊢[PRAAx] le one R := Common.one_le_succ _
   have hD : Γ ⊢[PRAAx] le (succ d) N :=
     le_congr (.eqRefl _) (Common.pos_of_one_le (termCountFor_positive q J (succ k))).eqSymm
       (Common.succ_le_succ (GaussianRationalPolynomialDegree.degree_le S B))
-  have base : Γ ⊢[PRAAx] le (pw R (succ d)*numerator c) (G*denominatorOf c) := by
-    have x := le_mul_mono (pw_le_pw_exp hR hD) hC
+  have base : Γ ⊢[PRAAx] le ((unit p*pw r (succ d))*numerator c) (G*denominatorOf c) := by
+    have pR := le_trans (mul_le_mul_left (unit p) (pw_le_pw_exp hr hD)) hgain
+    have x := le_mul_mono pR hC
     have cap : Γ ⊢[PRAAx] le (A*pw R N) G :=
       mul_le_mul_right _ (mul_le_mul_left two (le_succ_self (magnitude q J)))
     exact le_trans (le_congr (.eqRefl _) (by ipra_ring) x) (mul_le_mul_right _ cap)
@@ -152,7 +156,23 @@ theorem split_budget (q J k : PTm n) (hs : Γ ⊢[PRAAx] status q J k ≐ one) :
     ipra_ring
   have eq : Γ ⊢[PRAAx] (unit u*denominatorOf c)*unit (succ k) ≐ one*errorDenominator S B t :=
     reorder.eqTrans (congrMul (.eqRefl _) (congrMul (.eqRefl _) (pw_add two (succ k) u).eqSymm))
-  exact le_congr (.eqRefl _) eq hmul
+  have changeRadius : Γ ⊢[PRAAx] ((unit p*pw r (succ d))*numerator c)*unit (succ k) ≐
+      errorNumerator S B r*unit (succ k+p) := by
+    refine (show Γ ⊢[PRAAx] _ ≐ (pw r (succ d)*numerator c)*(unit (succ k)*unit p) from by ipra_ring).eqTrans ?_
+    exact congrMul (.eqRefl _) (pw_add two (succ k) p).eqSymm
+  exact le_congr changeRadius eq hmul
+
+theorem split_budget (q J k : PTm n) (hs : Γ ⊢[PRAAx] status q J k ≐ one) :
+    let S := source q J (succ k)
+    let B := horizon q J (succ k)
+    Γ ⊢[PRAAx] le (errorNumerator S B (succ (anchor J))*unit (succ k))
+      (one*errorDenominator S B (splitStage q J k)) := by
+  let N := termCountFor q J (succ k)
+  let r := succ (anchor J)
+  have gain : Γ ⊢[PRAAx] le (unit zero*pw r N) (pw r N) :=
+    le_congr ((congrMul (pw_zero two) (.eqRefl _)).eqTrans (one_mul _)).eqSymm (.eqRefl _) (le_refl _)
+  exact le_congr (congrMul (.eqRefl _) (congrAp2 powF (add_zero _) (.eqRefl _))) (.eqRefl _)
+    (split_budget_at q J k r zero hs (Common.one_le_succ _) gain)
 
 /-- A successful original principal split compares to its own literal
 source at the accuracy paid by its existing stage. -/
@@ -171,5 +191,39 @@ theorem scheduled_error (q J k z : PTm n) (hs : Γ ⊢[PRAAx] status q J k ≐ o
   exact distance_radius_mono _ _ _ _ _ _ (error_denominator_positive S B t) (unit_positive (succ k))
     (split_budget q J k hs)
     (buffer_error S B t z _ (source_length q J (succ k)) htag (Common.one_le_succ _) hz)
+
+/-- The original term count buys a second copy of the split
+precision at the actual counted chart, whose norm is at most the anchor. -/
+theorem scheduled_inner_error (q J k z : PTm n) (hs : Γ ⊢[PRAAx] status q J k ≐ one)
+    (hz : Γ ⊢[PRAAx] bounded z (anchor J) one) :
+    let S := source q J (succ k)
+    let B := horizon q J (succ k)
+    Γ ⊢[PRAAx] distanceBounded (evaluate S z)
+      (evaluate (GaussianTaylorSplitCore.returnedPolynomial S B (splitStage q J k)) z)
+      one (unit (two*succ k)) := by
+  let A := anchor J
+  let V := RetainedTaylorDegreeBudget.blockSize J
+  let M := magnitude q J
+  let K := succ k
+  let T := K+strictBinaryLength (two*M*V)
+  let S := source q J K
+  let B := horizon q J K
+  let t := splitStage q J k
+  have hA := anchor_positive (Γ := Γ) J
+  have hV : Γ ⊢[PRAAx] le (succ A) V := by
+    unfold V RetainedTaylorDegreeBudget.blockSize
+    refine le_congr (.eqRefl _) (congrMul (pw_numeral 2 7) (.eqRefl _)).eqSymm ?_
+    ipra_le sl hA+126*sl (zero_le A)
+  have raw := RetainedTaylorDegreeBudget.block_power A V T hV
+  have small := GaussianExponentialReference.unit_monotone (Γ := Γ) (le_add_right K (strictBinaryLength (two*M*V)))
+  have gain : Γ ⊢[PRAAx] le (unit K*pw A (termCountFor q J K)) (pw (succ A) (termCountFor q J K)) :=
+    le_trans (mul_le_mul_right (pw A (V*T)) small) raw
+  have hs' : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status S B ≐ one :=
+    (GaussianTaylorSplitCore.returned_status S B t).eqSymm.eqTrans hs
+  have scale := split_budget_at q J k A K hs hA gain
+  have dist := distance_radius_mono _ _ _ _ _ _ (error_denominator_positive S B t)
+    (unit_positive (K+K)) scale (buffer_error S B t z A (source_length q J K) hs' hA hz)
+  exact distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] K+K ≐ two*K) (.eqRefl _)) dist
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorSplitValueError
