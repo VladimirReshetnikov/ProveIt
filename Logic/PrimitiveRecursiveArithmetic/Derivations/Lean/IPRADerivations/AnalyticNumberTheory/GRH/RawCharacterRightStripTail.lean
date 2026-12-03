@@ -34,7 +34,7 @@ theorem square_weight (K a b N : PTm n)
   have bs := Common.pos_of_one_le hb
   exact PowerCleared.pw_le_cancel (le_congr (congrAp2 powF bs (.eqRefl _)) (congrAp2 powF bs (.eqRefl _)) test)
 
-private theorem phase_bound (p N tpos tneg den : PTm n)
+theorem phase_bound (p N tpos tneg den : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le one den) (hp : Γ ⊢[PRAAx] le (num 7) p) :
     Γ ⊢[PRAAx] bounded (ComplexPhase.sample p N tpos tneg den) (num 65) (num 64) := by
   have hu : Γ ⊢[PRAAx] le (num 128) (unit p) :=
