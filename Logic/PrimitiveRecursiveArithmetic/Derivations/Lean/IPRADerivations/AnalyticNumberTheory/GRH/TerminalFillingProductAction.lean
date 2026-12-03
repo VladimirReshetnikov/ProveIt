@@ -735,6 +735,49 @@ theorem evaluated_labels_identity_expansion_closed : ([] : List (Fm PTm 0)) ⊢[
         identityActionSum (evaluatedLabelColumns (var 0) (var 1) (var 2) (var 3)) (var 2)) :=
   closeUniv 4 (.impI (evaluated_labels_identity_expansion _ _ _ _ Prf.hyp0))
 
+/-- The padded filling index uses only the original dimensions and heights. -/
+def sameColumnShape (F G d : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift d) ⟶
+    (dimension (entry (Syn.shift F) (var 0)) ≐ dimension (entry (Syn.shift G) (var 0))) ⋏
+    (height (entry (Syn.shift F) (var 0)) ≐ height (entry (Syn.shift G) (var 0))))
+
+ipra_subst sameColumnShape [Syn.subst_shift,Syn.shift_subst,subst_dimension,subst_height,subst_entry]
+
+theorem filling_radix_of_shape (F G d : PTm n) (h : Γ ⊢[PRAAx] sameColumnShape F G d) :
+    Γ ⊢[PRAAx] fillingRadix F d ≐ fillingRadix G d := by
+  refine congrSucc (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
+  let F' := Syn.shift F
+  let G' := Syn.shift G
+  let d' := Syn.shift d
+  let i : PTm (n+1) := var 0
+  let Δ := lt i d' :: Γ.map Fm.shift
+  have hs : Δ ⊢[PRAAx] (dimension (entry F' i) ≐ dimension (entry G' i)) ⋏
+      (height (entry F' i) ≐ height (entry G' i)) := .impE h.allOpen.wk Prf.hyp0
+  have eq : Δ ⊢[PRAAx] columnHorizon (entry F' i) ≐ columnHorizon (entry G' i) := by
+    unfold columnHorizon
+    exact Combinatorics.BinomialTheorem.congrPw hs.andE₁ hs.andE₂
+  simpa only [Δ,F',G',d',i,horizonBody,inst2,subst_columnHorizon,subst_entry,Syn.subst_var,
+    Matrix.cons_val_zero,Matrix.cons_val_one] using eq
+
+/-- The generated identity action uses the same padded index at every specialization. -/
+theorem evaluated_labels_radix (F b d z : PTm n) :
+    Γ ⊢[PRAAx] fillingRadix (evaluatedLabelColumns F b d z) d ≐ fillingRadix F d := by
+  refine filling_radix_of_shape _ _ _ (.allI (.impI ?_))
+  let F' := Syn.shift F
+  let b' := Syn.shift b
+  let d' := Syn.shift d
+  let z' := Syn.shift z
+  let i : PTm (n+1) := var 0
+  let Δ := lt i d' :: Γ.map Fm.shift
+  have e := evaluated_shape_at (Γ := Δ) F' b' d' z' i Prf.hyp0
+  simpa only [Δ,F',b',d',z',i,Syn.shift,subst_evaluatedLabelColumns,dimension,height,
+    subst_fstT,subst_sndT,subst_entry] using e.fstE.andI e.sndE
+
+theorem evaluated_labels_radix_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
+    (fillingRadix (evaluatedLabelColumns (var 0) (var 1) (var 2) (var 3)) (var 2) ≐
+      fillingRadix (var 0) (var 2)) :=
+  closeUniv 4 (evaluated_labels_radix _ _ _ _)
+
 end IdentityAction
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingProductAction
