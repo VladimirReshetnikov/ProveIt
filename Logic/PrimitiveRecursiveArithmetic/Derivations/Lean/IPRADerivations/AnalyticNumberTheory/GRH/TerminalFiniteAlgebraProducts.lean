@@ -29,6 +29,8 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 private def productData (T D U x : PTm k) : PTm k := pairT (pairT T D) (pairT U x)
 
+ipra_subst productData [subst_pairT]
+
 private def baseBody : PTm 1 := fstT (sndT (var 0))
 
 private def stepBody (t : PTm 2) : PTm 3 :=
@@ -41,6 +43,8 @@ private def productF (t : PTm 2) : PR 2 := rec2 baseBody (stepBody t)
 code for one, and each intermediate vector uses the same multiplication table. -/
 def basisProductFold (t : PTm 2) (T D U N x : PTm k) : PTm k :=
   ap2 (productF t) N (productData T D U x)
+
+ipra_subst basisProductFold [subst_ap2, subst_productData]
 
 theorem basis_product_fold_zero (t : PTm 2) (T D U x : PTm k) :
     Γ ⊢[PRAAx] basisProductFold t T D U zero x ≐ U := by
@@ -63,7 +67,7 @@ theorem basis_product_fold_succ (t : PTm 2) (T D U N x : PTm k) :
     with [(congrFst td).eqTrans (fst_pair T D), (congrSnd td).eqTrans (snd_pair T D),
       .eqRefl _, .eqRefl N, (congrSnd ux).eqTrans (snd_pair U x)]
 
-private theorem read_basis_vector_of_value_eq {K : Type*} [CommRing K] (φ : ℂ →+* K)
+theorem read_basis_vector_of_value_eq {K : Type*} [CommRing K] (φ : ℂ →+* K)
     {A B : PTm k} (D : PTm k) (e : Fin k → ℕ) (basis : Fin (termValue D e) → K)
     (h : termValue A e = termValue B e) :
     readBasisVector φ A D e basis = readBasisVector φ B D e basis := by
