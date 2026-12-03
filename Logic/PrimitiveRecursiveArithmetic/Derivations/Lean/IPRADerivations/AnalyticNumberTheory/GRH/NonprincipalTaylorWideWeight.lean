@@ -21,7 +21,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_represents radius_bounded radius_multiply radius_congr)
 open GaussianRationalHorner (qmul canonical canonical_unique ofGaussian_canonical positive_product)
-open GaussianRationalMetric (bounded)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle power_product)
 open GaussianRationalReciprocal (power powerF bounded_power bound_congr bounded_product_one_left)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -119,5 +119,26 @@ theorem scaled_weight_inverse_square (p a j N z : PTm n) (hN : Γ ⊢[PRAAx] le 
     (hc : Γ ⊢[PRAAx] canonical z) (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128)) :
     Γ ⊢[PRAAx] bounded (scaledWeight p (succ a+two) j N z) one (N*N) :=
   bound_congr (.eqRefl _) (.eqRefl _) (Common.pw_two N) (scaled_weight_decay p a two j N z hN hc hz)
+
+/-- Restrict a scaled coefficient comparison to any canonical query
+inside the same radial disk. -/
+theorem contract_scaled_distance (a j z x y R D : PTm n)
+    (hc : Γ ⊢[PRAAx] canonical z) (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128))
+    (hD : Γ ⊢[PRAAx] le one D)
+    (h : Γ ⊢[PRAAx] distanceBounded (qmul (power (outerScale a) j) x)
+      (qmul (power (outerScale a) j) y) R D) :
+    Γ ⊢[PRAAx] distanceBounded (qmul (power z j) x) (qmul (power z j) y) R D := by
+  let u := GaussianRationalTravelScaling.ratio (radiusNumerator a) (num 128) z
+  let v := power u j
+  let w := power (outerScale a) j
+  have scale := rescale_point a z hc hz
+  have unit : Γ ⊢[PRAAx] bounded v one one :=
+    bound_congr (.eqRefl _) (pw_base_one j) (pw_base_one j) (bounded_power _ _ _ _ (le_refl one) scale.andE₂)
+  have powerEq : Γ ⊢[PRAAx] power z j ≐ qmul v w :=
+    (congrAp2 powerF (.eqRefl j) scale.andE₁.eqSymm).eqTrans (power_product u (outerScale a) j)
+  have read (t : PTm n) : Γ ⊢[PRAAx] qmul v (qmul w t) ≐ qmul (power z j) t :=
+    (qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr powerEq.eqSymm (.eqRefl _))
+  exact GaussianRationalDistanceOrder.distance_congr (read x) (read y) (.eqRefl _) (.eqRefl _)
+    (GaussianRationalRoundedPower.multiply_distance_bound _ _ _ _ _ hD unit h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalTaylorWideWeight
