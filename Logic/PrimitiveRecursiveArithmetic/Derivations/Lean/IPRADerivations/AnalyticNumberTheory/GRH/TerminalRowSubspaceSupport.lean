@@ -81,7 +81,7 @@ private theorem prefix_dot_eq (B : PTm n) {T U V N i j : PTm n}
       ((qmul_congr (.eqRefl _) same).eqTrans (scalar_body_at (Syn.shift B) (Syn.shift U)
         (Syn.shift i) (Syn.shift j) (var 0)).eqSymm)
 
-private theorem generated_sequence_eq (f g : PTm 2) (N x y : PTm n)
+theorem generated_sequence_eq (f g : PTm 2) (N x y : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       entry (Syn.shift (sequence f N x)) (var 0) ≐ entry (Syn.shift (sequence g N y)) (var 0))) :
     Γ ⊢[PRAAx] sequence f N x ≐ sequence g N y := by
