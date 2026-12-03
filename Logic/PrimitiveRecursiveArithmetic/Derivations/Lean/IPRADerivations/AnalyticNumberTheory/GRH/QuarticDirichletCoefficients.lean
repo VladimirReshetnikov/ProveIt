@@ -84,12 +84,11 @@ private theorem anchor_ge_two (J : ℕ) : 2 ≤ anchor J := by
   have h : 1 ≤ (J+12)^2 := one_le_pow₀ (by omega : 1 ≤ J+12)
   omega
 
-private theorem norm_prefix_error_on_sphere (m J N : ℕ) (hm : Nat.Prime (4*m+1))
-    (hN : 0 < N) (hperiod : 4*m+1 ∣ N) {z : ℂ} (hz : z ∈ sphere (anchor J : ℂ) 1) :
-    ‖(character m hm).LFunction z - finitePrefix ((character m hm) ·) N z‖ ≤
-      (4*m+1 : ℕ)*((anchor J : ℝ)+1)/(N : ℝ) := by
-  letI : NeZero (4*m+1) := ⟨hm.ne_zero⟩
-  let χ := character m hm
+private theorem norm_prefix_error_on_sphere {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (J N : ℕ)
+    (hN : 0 < N) (hperiod : q ∣ N) {z : ℂ} (hz : z ∈ sphere (anchor J : ℂ) 1) :
+    ‖χ.LFunction z - finitePrefix (χ ·) N z‖ ≤
+      (q : ℕ)*((anchor J : ℝ)+1)/(N : ℝ) := by
   have hnorm : ‖z-(anchor J : ℂ)‖ = 1 := by simpa [mem_sphere_iff_norm] using hz
   have hreal : 1 ≤ z.re := by
     have h := Complex.abs_re_le_norm (z-(anchor J : ℂ))
@@ -101,23 +100,24 @@ private theorem norm_prefix_error_on_sphere (m J N : ℕ) (hm : Nat.Prime (4*m+1
       ‖z‖ ≤ ‖z-(anchor J : ℂ)‖ + ‖(anchor J : ℂ)‖ := norm_le_norm_sub_add _ _
       _ = _ := by rw [hnorm, Complex.norm_natCast, _root_.add_comm]
   have h := OrderedDirichletSeries.norm_LFunction_sub_prefix_le_of_dvd
-    (χ : ZMod (4*m+1) → ℂ) 1
-    (χ.sum_eq_zero_of_ne_one (character_ne_principal m hm)) (fun a => χ.norm_le_one a)
+    (χ : ZMod q → ℂ) 1
+    (χ.sum_eq_zero_of_ne_one hχ) (fun a => χ.norm_le_one a)
     (by norm_num : (0 : ℝ) < 1) hreal hmag hN hperiod
-  simpa [finitePrefix,DirichletCharacter.LFunction,χ,Real.rpow_neg (Nat.cast_nonneg N),div_eq_mul_inv] using h
+  simpa [finitePrefix,DirichletCharacter.LFunction,Real.rpow_neg (Nat.cast_nonneg N),div_eq_mul_inv] using h
 
 /-- At the original Taylor anchor and outer radius, all coefficient orders
 admit the same explicit error from one positive whole-period prefix. -/
-theorem coefficient_error (m J N j : ℕ) (hm : Nat.Prime (4*m+1))
-    (hN : 0 < N) (hperiod : 4*m+1 ∣ N) :
-    ‖coefficient (character m hm).LFunction (anchor J : ℂ) (outerRadius J) j -
-      prefixCoefficient ((character m hm) ·) (anchor J) N j‖ ≤
-        (4*m+1 : ℕ)*((anchor J : ℝ)+1)/(N : ℝ) := by
-  let f := (character m hm).LFunction
-  let g := finitePrefix ((character m hm) ·) N
+theorem nonprincipal_coefficient_error {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (J N j : ℕ)
+    (hN : 0 < N) (hperiod : q ∣ N) :
+    ‖coefficient χ.LFunction (anchor J : ℂ) (outerRadius J) j -
+      prefixCoefficient (χ ·) (anchor J) N j‖ ≤
+        (q : ℕ)*((anchor J : ℝ)+1)/(N : ℝ) := by
+  let f := χ.LFunction
+  let g := finitePrefix (χ ·) N
   let a := (anchor J : ℂ)
   have hf : Differentiable ℂ f :=
-    DirichletCharacter.differentiable_LFunction (character_ne_principal m hm)
+    DirichletCharacter.differentiable_LFunction hχ
   have hg : ContDiff ℂ ⊤ g := prefix_contDiff _ _
   have hR : 0 < outerRadius J := by
     unfold outerRadius
@@ -126,10 +126,10 @@ theorem coefficient_error (m J N j : ℕ) (hm : Nat.Prime (4*m+1))
   have hdiff : DiffContOnCl ℂ (fun z => f z-g z) (ball a 1) :=
     (hf.sub (hg.differentiable (by simp))).diffContOnCl
   have htail := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le j zero_lt_one hdiff
-    (fun z hz => norm_prefix_error_on_sphere m J N hm hN hperiod hz)
+    (fun z hz => norm_prefix_error_on_sphere χ hχ J N hN hperiod hz)
   rw [iteratedDeriv_fun_sub hf.contDiff.contDiffAt (hg.of_le le_top).contDiffAt,one_pow,div_one] at htail
   rw [coefficient_eq_iteratedDeriv_div hf _ hR,
-    ← prefix_iteratedDeriv_div ((character m hm) ·) (anchor J) N j, ← sub_div, norm_div]
+    ← prefix_iteratedDeriv_div (χ ·) (anchor J) N j, ← sub_div, norm_div]
   rw [show ‖(j.factorial : ℂ)‖ = (j.factorial : ℝ) by simp]
   exact (div_le_iff₀ (by positivity)).2 (htail.trans_eq (_root_.mul_comm _ _))
 
@@ -137,15 +137,34 @@ theorem coefficient_error (m J N j : ℕ) (hm : Nat.Prime (4*m+1))
 def prefixCutoff (q J b : ℕ) : ℕ := q*((anchor J+1)*2^b)
 
 /-- The requested dyadic accuracy is obtained at a single explicit cutoff. -/
+theorem nonprincipal_coefficient_error_dyadic {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (J b j : ℕ) :
+    ‖coefficient χ.LFunction (anchor J : ℂ) (outerRadius J) j -
+      prefixCoefficient (χ ·) (anchor J) (prefixCutoff q J b) j‖ ≤
+        1/(2 : ℝ)^b := by
+  have hq : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)
+  have hpos : 0 < prefixCutoff q J b := by unfold prefixCutoff; positivity
+  have hperiod : q ∣ prefixCutoff q J b := dvd_mul_right _ _
+  refine (nonprincipal_coefficient_error χ hχ J _ j hpos hperiod).trans_eq ?_
+  unfold prefixCutoff
+  push_cast
+  field_simp
+
+/-- The quartic entry point for the uniform analytic coefficient tail. -/
+theorem coefficient_error (m J N j : ℕ) (hm : Nat.Prime (4*m+1))
+    (hN : 0 < N) (hperiod : 4*m+1 ∣ N) :
+    ‖coefficient (character m hm).LFunction (anchor J : ℂ) (outerRadius J) j -
+      prefixCoefficient ((character m hm) ·) (anchor J) N j‖ ≤
+        (4*m+1 : ℕ)*((anchor J : ℝ)+1)/(N : ℝ) := by
+  letI : NeZero (4*m+1) := ⟨hm.ne_zero⟩
+  exact nonprincipal_coefficient_error (character m hm) (character_ne_principal m hm) J N j hN hperiod
+
+/-- The quartic entry point with its explicit whole-period cutoff. -/
 theorem coefficient_error_dyadic (m J b j : ℕ) (hm : Nat.Prime (4*m+1)) :
     ‖coefficient (character m hm).LFunction (anchor J : ℂ) (outerRadius J) j -
       prefixCoefficient ((character m hm) ·) (anchor J) (prefixCutoff (4*m+1) J b) j‖ ≤
         1/(2 : ℝ)^b := by
-  have hpos : 0 < prefixCutoff (4*m+1) J b := by unfold prefixCutoff; positivity
-  have hperiod : 4*m+1 ∣ prefixCutoff (4*m+1) J b := dvd_mul_right _ _
-  refine (coefficient_error m J _ j hm hpos hperiod).trans_eq ?_
-  unfold prefixCutoff
-  push_cast
-  field_simp
+  letI : NeZero (4*m+1) := ⟨hm.ne_zero⟩
+  exact nonprincipal_coefficient_error_dyadic (character m hm) (character_ne_principal m hm) J b j
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticDirichletCoefficients

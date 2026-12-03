@@ -54,14 +54,15 @@ private theorem norm_log_power_error (p n N j : ℕ) (hn : 0 < n) (hnN : n ≤ N
     (fun _ _ => habs)
   simpa only [Finset.prod_const, Finset.card_range] using hprod
 
-/-- The exact summation cost for the computed, rounded logarithms. -/
-theorem finite_head_error (N p m J j : ℕ) (hm : Nat.Prime (4*m+1)) :
-    ‖standardCoefficient N p m J j-prefixCoefficient ((character m hm) ·) (anchor J) N j‖ ≤
+/-- The finite logarithm substitution cost depends only on the unit bound
+for the chosen character values. -/
+theorem finite_head_error_of_norm_le_one (f : ℕ → ℂ) (hf : ∀ i, ‖f i‖ ≤ 1) (N p a j : ℕ) :
+    ‖(∑ i ∈ Finset.range N,
+      (f (i+1)/(((i+1 : ℕ) : ℂ)^a*(j.factorial : ℂ)))*
+        (-(logObservation p (i+1) : ℂ))^j) - prefixCoefficient f a N j‖ ≤
       (N : ℝ)*(j : ℝ)*(N : ℝ)^j/(4*(2 : ℝ)^p) := by
-  rw [standardCoefficient_eq _ _ _ _ _ hm]
-  let f := character m hm
-  let A (i : ℕ) := f (i+1 : ℕ)/(((i+1 : ℕ) : ℂ)^(anchor J)*(j.factorial : ℂ))
-  have hsum : prefixCoefficient (f ·) (anchor J) N j =
+  let A (i : ℕ) := f (i+1 : ℕ)/(((i+1 : ℕ) : ℂ)^(a)*(j.factorial : ℂ))
+  have hsum : prefixCoefficient f (a) N j =
       ∑ i ∈ Finset.range N, A i*(-(Real.log (i+1 : ℕ) : ℂ))^j := by
     unfold prefixCoefficient
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -69,7 +70,7 @@ theorem finite_head_error (N p m J j : ℕ) (hm : Nat.Prime (4*m+1)) :
     rw [← div_div,div_mul_eq_mul_div,div_mul_eq_mul_div]
     ring
   change ‖(∑ i ∈ Finset.range N, A i*(-(logObservation p (i+1) : ℂ))^j)-
-    prefixCoefficient (f ·) (anchor J) N j‖ ≤ _
+    prefixCoefficient f (a) N j‖ ≤ _
   rw [hsum,← Finset.sum_sub_distrib]
   refine (norm_sum_le _ _).trans ?_
   calc
@@ -81,12 +82,20 @@ theorem finite_head_error (N p m J j : ℕ) (hm : Nat.Prime (4*m+1)) :
         rw [norm_div,norm_mul,norm_pow,Complex.norm_natCast,Complex.norm_natCast]
         have h₁ : (1 : ℝ) ≤ ((i+1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos i
         have h₂ : (1 : ℝ) ≤ (j.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos j
-        have hden : (1 : ℝ) ≤ ((i+1 : ℕ) : ℝ)^anchor J*(j.factorial : ℝ) :=
+        have hden : (1 : ℝ) ≤ ((i+1 : ℕ) : ℝ)^a*(j.factorial : ℝ) :=
           one_le_mul_of_one_le_of_one_le (one_le_pow₀ h₁) h₂
-        exact (div_le_one (zero_lt_one.trans_le hden)).2 ((f.norm_le_one _).trans hden)
+        exact (div_le_one (zero_lt_one.trans_le hden)).2 ((hf _).trans hden)
       refine (mul_le_of_le_one_left (norm_nonneg _) hfactor).trans ?_
       exact norm_log_power_error p (i+1) N j (Nat.succ_pos i) (Finset.mem_range.1 hi)
     _ = _ := by simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul]; ring
+
+/-- The exact summation cost for the computed, rounded logarithms. -/
+theorem finite_head_error (N p m J j : ℕ) (hm : Nat.Prime (4*m+1)) :
+    ‖standardCoefficient N p m J j-prefixCoefficient ((character m hm) ·) (anchor J) N j‖ ≤
+      (N : ℝ)*(j : ℝ)*(N : ℝ)^j/(4*(2 : ℝ)^p) := by
+  rw [standardCoefficient_eq _ _ _ _ _ hm]
+  exact finite_head_error_of_norm_le_one ((character m hm) ·) (fun i => (character m hm).norm_le_one i)
+    N p (anchor J) j
 
 /-- Read the primitive-recursive evaluator whose precision and cutoff are
 computed from the requested dyadic accuracy. -/
