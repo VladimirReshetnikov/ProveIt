@@ -38,7 +38,8 @@ theorem split_logDeriv {ι : Type*} (s : Finset ι) (α : ι → ℂ) (leading z
   intro i _
   simp [logDeriv_apply,one_div]
 
-private noncomputable def reflected (c : ℂ) (R : ℝ) (a z : ℂ) : ℂ :=
+/-- A selected affine factor with the same norm as the original factor on the circle. -/
+noncomputable def reflected (c : ℂ) (R : ℝ) (a z : ℂ) : ℂ :=
   ((R : ℂ)^2 - conj (a-c)*(z-c))/(R : ℂ)
 
 private theorem reflected_boundary (c a z : ℂ) {R : ℝ} (hR : 0 < R)
@@ -58,6 +59,53 @@ private theorem reflected_center (c a : ℂ) {R : ℝ} (hR : 0 < R) :
   have hr : (R : ℂ) ≠ 0 := by exact_mod_cast hR.ne'
   simp [reflected,pow_two,hr,Complex.norm_real,abs_of_pos hR]
 
+/-- Replace the selected factors by their reflected affine polynomials. -/
+noncomputable def reflectedProduct {ι : Type*} [DecidableEq ι] (s picked : Finset ι)
+    (α : ι → ℂ) (leading c : ℂ) (R : ℝ) (z : ℂ) : ℂ :=
+  leading * (∏ i ∈ s \ picked, (z-α i)) * ∏ i ∈ picked, reflected c R (α i) z
+
+theorem reflected_norm {ι : Type*} [DecidableEq ι] (s picked : Finset ι) (α : ι → ℂ)
+    (leading c : ℂ) (R : ℝ) (z : ℂ) :
+    ‖reflectedProduct s picked α leading c R z‖ =
+      ‖leading‖ * (∏ i ∈ s \ picked, ‖z-α i‖) * ∏ i ∈ picked, ‖reflected c R (α i) z‖ := by
+  simp only [reflectedProduct,norm_mul,Complex.norm_prod]
+
+private theorem split_norm_partition {ι : Type*} [DecidableEq ι] (s picked : Finset ι)
+    (α : ι → ℂ) (leading z : ℂ) (hsubset : picked ⊆ s) :
+    ‖(splitPolynomial s α leading).eval z‖ =
+      ‖leading‖ * (∏ i ∈ s \ picked, ‖z-α i‖) * ∏ i ∈ picked, ‖z-α i‖ := by
+  rw [eval_splitPolynomial,norm_mul,Complex.norm_prod,← Finset.prod_sdiff hsubset,mul_assoc]
+
+/-- The reflected polynomial has the original maximum bound on the closed disk. -/
+theorem reflected_bound {ι : Type*} [DecidableEq ι] (s picked : Finset ι) (α : ι → ℂ)
+    (leading c : ℂ) {R M : ℝ} (hR : 0 < R) (hsubset : picked ⊆ s)
+    (hbound : ∀ z ∈ sphere c R, ‖(splitPolynomial s α leading).eval z‖ ≤ M)
+    {z : ℂ} (hz : z ∈ closedBall c R) :
+    ‖reflectedProduct s picked α leading c R z‖ ≤ M := by
+  let Q := reflectedProduct s picked α leading c R
+  have hQ (z : ℂ) (hz : z ∈ sphere c R) : ‖Q z‖ ≤ M := by
+    simpa only [Q,reflected_norm,reflected_boundary c _ z hR hz,split_norm_partition s picked α leading z hsubset]
+      using hbound z hz
+  have hdiff : Differentiable ℂ Q := by
+    have hi (i : ι) : Differentiable ℂ (fun z => reflected c R (α i) z) := by
+      unfold reflected
+      fun_prop
+    have ho : Differentiable ℂ (fun z : ℂ => leading * ∏ i ∈ s \ picked, (z-α i)) := by
+      fun_prop
+    exact ho.mul (.fun_finsetProd fun i _ => hi i)
+  refine Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball hdiff.diffContOnCl
+    (fun z hz => hQ z (frontier_ball_subset_sphere hz)) ?_
+  rwa [closure_ball c hR.ne']
+
+theorem reflected_center_ge {ι : Type*} [DecidableEq ι] (s picked : Finset ι) (α : ι → ℂ)
+    (leading c : ℂ) {R : ℝ} (hR : 0 < R) (hsubset : picked ⊆ s)
+    (hinside : ∀ i ∈ picked, ‖c-α i‖ ≤ R) :
+    ‖(splitPolynomial s α leading).eval c‖ ≤ ‖reflectedProduct s picked α leading c R c‖ := by
+  rw [split_norm_partition s picked α leading c hsubset,reflected_norm]
+  simp only [reflected_center c _ hR]
+  apply mul_le_mul_of_nonneg_left (Finset.prod_le_prod (fun _ _ => norm_nonneg _) hinside)
+  positivity
+
 /-- Translate the upper and lower bounds for the actual split polynomial to
 a root count for any sublist of the indicated radius. -/
 theorem root_count_bound {ι : Type*} (s picked : Finset ι) (α : ι → ℂ) (leading c : ℂ)
@@ -67,26 +115,15 @@ theorem root_count_bound {ι : Type*} (s picked : Finset ι) (α : ι → ℂ) (
     (hcenter : L₀ ≤ ‖(splitPolynomial s α leading).eval c‖) :
     (picked.card : ℝ)*(1-r/R) ≤ Real.log (M/L₀) := by
   classical
-  let Q := fun z : ℂ =>
-    leading * (∏ i ∈ s \ picked, (z - α i)) * ∏ i ∈ picked, reflected c R (α i) z
+  let Q := reflectedProduct s picked α leading c R
   have hnorm (z : ℂ) : ‖Q z‖ =
-      ‖leading‖ * (∏ i ∈ s \ picked, ‖z - α i‖) * ∏ i ∈ picked, ‖reflected c R (α i) z‖ := by
-    simp only [Q,norm_mul,Complex.norm_prod]
+      ‖leading‖ * (∏ i ∈ s \ picked, ‖z - α i‖) * ∏ i ∈ picked, ‖reflected c R (α i) z‖ :=
+    reflected_norm s picked α leading c R z
   have hp (z : ℂ) : ‖(splitPolynomial s α leading).eval z‖ =
-      ‖leading‖ * (∏ i ∈ s \ picked, ‖z - α i‖) * ∏ i ∈ picked, ‖z - α i‖ := by
-    rw [eval_splitPolynomial,norm_mul,Complex.norm_prod,← Finset.prod_sdiff hsubset,mul_assoc]
-  have hQbound (z : ℂ) (hz : z ∈ sphere c R) : ‖Q z‖ ≤ M := by
-    simpa only [hnorm,reflected_boundary c _ z hR hz,hp] using hbound z hz
-  have hdiff : Differentiable ℂ Q := by
-    have hi (i : ι) : Differentiable ℂ (fun z => reflected c R (α i) z) := by
-      unfold reflected
-      fun_prop
-    have ho : Differentiable ℂ (fun z : ℂ => leading * ∏ i ∈ s \ picked, (z-α i)) := by
-      fun_prop
-    exact ho.mul (.fun_finsetProd fun i _ => hi i)
-  have hQc : ‖Q c‖ ≤ M := by
-    refine Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball hdiff.diffContOnCl
-      (fun z hz => hQbound z (frontier_ball_subset_sphere hz)) (subset_closure (mem_ball_self hR))
+      ‖leading‖ * (∏ i ∈ s \ picked, ‖z - α i‖) * ∏ i ∈ picked, ‖z - α i‖ :=
+    split_norm_partition s picked α leading z hsubset
+  have hQc : ‖Q c‖ ≤ M :=
+    reflected_bound s picked α leading c hR hsubset hbound (mem_closedBall_self hR.le)
   let v := ‖leading‖ * ∏ i ∈ s \ picked, ‖c - α i‖
   have hv : 0 ≤ v := by positivity
   have hM : 0 < M := by
