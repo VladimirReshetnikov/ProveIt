@@ -39,11 +39,12 @@ open ChangedLevelPrimeMask (mask firstPrimeBit introductions introductions_succ 
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def data (q m Z : PTm n) := pairT q (pairT m Z)
+/-- The source modulus, quotient, and shared sample table for the edge fold. -/
+def chainData (q m Z : PTm n) : PTm n := pairT q (pairT m Z)
 
 private def base (p Z : PTm n) : PTm n := qsub qone (entry Z p)
 
-ipra_subst data
+ipra_subst chainData
 ipra_subst base [subst_qsub,subst_entry]
 
 private def cell : PTm 3 :=
@@ -56,10 +57,11 @@ when that prime first enters the chain. -/
 def edgeFactor (i q m Z : PTm n) : PTm n :=
   power (base (edge m i) Z) (firstPrimeBit (edge m i) (level q m i) (edge m i))
 
-private def chainBody : PTm 2 :=
+/-- The factor at an edge, using the same packed data as the full fold. -/
+def chainBody : PTm 2 :=
   edgeFactor (var 0) (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1)))
 
-def chainProduct (q m Z : PTm n) : PTm n := qprod chainBody m (data q m Z)
+def chainProduct (q m Z : PTm n) : PTm n := qprod chainBody m (chainData q m Z)
 
 private def maskFactor (p q m Z : PTm n) : PTm n :=
   power (base p Z) (monus (mask p (q*m)) (mask p q))
@@ -69,7 +71,7 @@ private def maskBody : PTm 2 :=
 
 /-- Product on precisely the prime slots newly selected by the
 original correction mask. -/
-def maskProduct (q m Z : PTm n) : PTm n := qprod maskBody (succ (q*m)) (data q m Z)
+def maskProduct (q m Z : PTm n) : PTm n := qprod maskBody (succ (q*m)) (chainData q m Z)
 
 ipra_subst edgeFactor
 ipra_subst chainProduct
@@ -77,7 +79,7 @@ ipra_subst maskFactor
 ipra_subst maskProduct
 
 private theorem cell_at (i p q m Z : PTm n) :
-    Γ ⊢[PRAAx] inst3 cell i p (data q m Z) ≐
+    Γ ⊢[PRAAx] inst3 cell i p (chainData q m Z) ≐
       power (base p Z) (firstPrimeBit p (level q m i) (edge m i)) := by
   have tail := snd_pair (Γ := Γ) q (pairT m Z)
   have eq := fst_pair (Γ := Γ) q (pairT m Z)
@@ -86,27 +88,27 @@ private theorem cell_at (i p q m Z : PTm n) :
   ipra_congr (power (base (var 1) (var 4))
     (firstPrimeBit (var 1) (level (var 2) (var 3) (var 0)) (edge (var 3) (var 0))) : PTm 5)
     with [.eqRefl i,.eqRefl p,eq,em,ez] using
-      [cell,data,inst3,subst_power,subst_base,subst_firstPrimeBit,subst_level,subst_edge]
+      [cell,chainData,inst3,subst_power,subst_base,subst_firstPrimeBit,subst_level,subst_edge]
 
-private theorem chain_at (i q m Z : PTm n) :
-    Γ ⊢[PRAAx] inst2 chainBody i (data q m Z) ≐ edgeFactor i q m Z := by
+theorem chain_at (i q m Z : PTm n) :
+    Γ ⊢[PRAAx] inst2 chainBody i (chainData q m Z) ≐ edgeFactor i q m Z := by
   have tail := snd_pair (Γ := Γ) q (pairT m Z)
   ipra_congr (edgeFactor (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [.eqRefl i,fst_pair q (pairT m Z),(congrFst tail).eqTrans (fst_pair m Z),
-      (congrSnd tail).eqTrans (snd_pair m Z)] using [chainBody,data,inst2,subst_edgeFactor]
+      (congrSnd tail).eqTrans (snd_pair m Z)] using [chainBody,chainData,inst2,subst_edgeFactor]
 
 /-- The exact product on the first (i) edges of the fixed
 quotient chain and the fixed sample table. -/
-def chainPrefix (q m Z i : PTm n) : PTm n := qprod chainBody i (data q m Z)
+def chainPrefix (q m Z i : PTm n) : PTm n := qprod chainBody i (chainData q m Z)
 
 ipra_subst chainPrefix
 
 theorem chain_prefix_zero (q m Z : PTm n) : Γ ⊢[PRAAx] chainPrefix q m Z zero ≐ qone :=
-  product_zero chainBody (data q m Z)
+  product_zero chainBody (chainData q m Z)
 
 theorem chain_prefix_succ (q m Z i : PTm n) :
     Γ ⊢[PRAAx] chainPrefix q m Z (succ i) ≐ qmul (chainPrefix q m Z i) (edgeFactor i q m Z) :=
-  (product_succ chainBody i (data q m Z)).eqTrans (qmul_congr (.eqRefl _) (chain_at i q m Z))
+  (product_succ chainBody i (chainData q m Z)).eqTrans (qmul_congr (.eqRefl _) (chain_at i q m Z))
 
 theorem chain_prefix_end (q m Z : PTm n) :
     Γ ⊢[PRAAx] chainPrefix q m Z m ≐ chainProduct q m Z :=
@@ -141,21 +143,21 @@ theorem edge_factor_fresh (i q m Z : PTm n)
   exact (congrAp2 powerF ex (.eqRefl (base d Z))).eqTrans (power_one _ (qsub_canonical _ _))
 
 private theorem mask_at (p q m Z : PTm n) :
-    Γ ⊢[PRAAx] inst2 maskBody p (data q m Z) ≐ maskFactor p q m Z := by
+    Γ ⊢[PRAAx] inst2 maskBody p (chainData q m Z) ≐ maskFactor p q m Z := by
   have tail := snd_pair (Γ := Γ) q (pairT m Z)
   ipra_congr (maskFactor (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [.eqRefl p,fst_pair q (pairT m Z),(congrFst tail).eqTrans (fst_pair m Z),
-      (congrSnd tail).eqTrans (snd_pair m Z)] using [maskBody,data,inst2,subst_maskFactor]
+      (congrSnd tail).eqTrans (snd_pair m Z)] using [maskBody,chainData,inst2,subst_maskFactor]
 
 private theorem at_other_slot (i p q m Z : PTm n) (hne : Γ ⊢[PRAAx] neg (p ≐ edge m i)) :
-    Γ ⊢[PRAAx] inst3 cell i p (data q m Z) ≐ qone := by
+    Γ ⊢[PRAAx] inst3 cell i p (chainData q m Z) ≐ qone := by
   have ex : Γ ⊢[PRAAx] firstPrimeBit p (level q m i) (edge m i) ≐ zero :=
     mul_eq_zero_of_left (mul_eq_zero_of_right (eqb_of_ne hne))
   exact (cell_at i p q m Z).eqTrans
     ((congrAp2 powerF ex (.eqRefl _)).eqTrans (power_zero _))
 
 private theorem row_prefix_one (i q m Z : PTm n) :
-    Γ ⊢[PRAAx] row cell i (edge m i) (data q m Z) ≐ qone := by
+    Γ ⊢[PRAAx] row cell i (edge m i) (chainData q m Z) ≐ qone := by
   apply product_one_of_terms
   refine .allI (.impI ?_)
   let sh (v : PTm n) := Syn.shift v
@@ -165,12 +167,12 @@ private theorem row_prefix_one (i q m Z : PTm n) :
   have h : Δ ⊢[PRAAx] lt p d := Prf.hyp0
   have ne : Δ ⊢[PRAAx] neg (p ≐ d) :=
     .impI (lt_irrefl d _ (lt_congr Prf.hyp0 (.eqRefl d) h.wk))
-  have read := (row_at (Γ := Δ) cell (sh i) p (data (sh q) (sh m) (sh Z))).eqTrans
+  have read := (row_at (Γ := Δ) cell (sh i) p (chainData (sh q) (sh m) (sh Z))).eqTrans
     (at_other_slot (sh i) p (sh q) (sh m) (sh Z) ne)
-  simpa only [oneTerms,Δ,p,d,sh,Syn.shift,subst_edge,subst_data,subst_pairT] using read
+  simpa only [oneTerms,Δ,p,d,sh,Syn.shift,subst_edge,subst_chainData,subst_pairT] using read
 
 private theorem row_suffix_one (i q m Z N : PTm n) :
-    Γ ⊢[PRAAx] qprod (offB (rowBody cell)) N (pairT (succ (edge m i)) (pairT i (data q m Z))) ≐ qone := by
+    Γ ⊢[PRAAx] qprod (offB (rowBody cell)) N (pairT (succ (edge m i)) (pairT i (chainData q m Z))) ≐ qone := by
   apply product_one_of_terms
   refine .allI (.impI ?_)
   let sh (v : PTm n) := Syn.shift v
@@ -181,20 +183,20 @@ private theorem row_suffix_one (i q m Z N : PTm n) :
   have gt : Δ ⊢[PRAAx] lt d p := le_trans (le_refl (succ d)) (le_add_right (succ d) j)
   have ne : Δ ⊢[PRAAx] neg (p ≐ d) :=
     .impI (lt_irrefl d _ (lt_congr (.eqRefl d) Prf.hyp0 gt.wk))
-  let x := data (sh q) (sh m) (sh Z)
+  let x := chainData (sh q) (sh m) (sh Z)
   have read := (offset_at (Γ := Δ) (rowBody cell) (succ d) j (pairT (sh i) x)).eqTrans
     ((row_at cell (sh i) p x).eqTrans (at_other_slot (sh i) p (sh q) (sh m) (sh Z) ne))
-  simpa only [oneTerms,Δ,j,d,p,sh,x,Syn.shift,subst_edge,subst_data,subst_pairT,ConciseIPRA.PTm.subst_succ] using read
+  simpa only [oneTerms,Δ,j,d,p,sh,x,Syn.shift,subst_edge,subst_chainData,subst_pairT,ConciseIPRA.PTm.subst_succ] using read
 
 private theorem edge_row (i q m Z : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hm : Γ ⊢[PRAAx] le one m) :
-    Γ ⊢[PRAAx] row cell i (succ (q*m)) (data q m Z) ≐ edgeFactor i q m Z := by
+    Γ ⊢[PRAAx] row cell i (succ (q*m)) (chainData q m Z) ≐ edgeFactor i q m Z := by
   let d := edge m i
-  let x := pairT i (data q m Z)
+  let x := pairT i (chainData q m Z)
   let N := succ (q*m)
   let M := monus N (succ d)
   have e : Γ ⊢[PRAAx] N ≐ succ d+M := eq_add_of_le (Order.succ_le_succ (edge_le_target q m i hq hm))
   have localEq := (cell_at (Γ := Γ) i d q m Z)
-  have left : Γ ⊢[PRAAx] row cell i (succ d) (data q m Z) ≐ edgeFactor i q m Z :=
+  have left : Γ ⊢[PRAAx] row cell i (succ d) (chainData q m Z) ≐ edgeFactor i q m Z :=
     (row_succ cell i d _).eqTrans ((qmul_congr (row_prefix_one i q m Z) localEq).eqTrans
       ((qmul_commutative _ _).eqTrans (qmul_one_right _ (power_canonical _ _))))
   exact (product_index_congr (rowBody cell) e (.eqRefl x)).eqTrans
@@ -202,7 +204,7 @@ private theorem edge_row (i q m Z : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hm : �
       ((qmul_congr left (row_suffix_one i q m Z M)).eqTrans (qmul_one_right _ (power_canonical _ _))))
 
 private def columnLaw (p q m Z i : PTm n) : Fm PTm n :=
-  row (swap cell) p i (data q m Z) ≐ power (base p Z) (introductions p q m i)
+  row (swap cell) p i (chainData q m Z) ≐ power (base p Z) (introductions p q m i)
 
 ipra_subst columnLaw [GaussianRationalRectangularProduct.subst_row,subst_power]
 
@@ -224,17 +226,17 @@ private theorem column_power (p q m Z i : PTm n) : Γ ⊢[PRAAx] columnLaw p q m
     have prev : Δ ⊢[PRAAx] columnLaw (sh p) (sh q) (sh m) (sh Z) j := Prf.hyp1
     have next := (congrAp2 powerF (introductions_succ (Γ := Δ) (sh p) (sh q) (sh m) j) (.eqRefl v)).eqTrans
       (power_add v (introductions (sh p) (sh q) (sh m) j) ex)
-    have atj : Δ ⊢[PRAAx] inst3 (swap cell) (sh p) j (data (sh q) (sh m) (sh Z)) ≐ power v ex := by
+    have atj : Δ ⊢[PRAAx] inst3 (swap cell) (sh p) j (chainData (sh q) (sh m) (sh Z)) ≐ power v ex := by
       simpa only [swap_at] using cell_at (Γ := Δ) j (sh p) (sh q) (sh m) (sh Z)
     have e : Δ ⊢[PRAAx] columnLaw (sh p) (sh q) (sh m) (sh Z) (succ j) :=
-      (row_succ (swap cell) (sh p) j (data (sh q) (sh m) (sh Z))).eqTrans
+      (row_succ (swap cell) (sh p) j (chainData (sh q) (sh m) (sh Z))).eqTrans
         ((qmul_congr prev atj).eqTrans next.eqSymm)
     simpa only [P,Δ,sh,j,subst_columnLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using e
 
 theorem chain_product_reindex (q m Z : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] chainProduct q m Z ≐ maskProduct q m Z := by
   let N := succ (q*m)
-  let x := data q m Z
+  let x := chainData q m Z
   have along : Γ ⊢[PRAAx] chainProduct q m Z ≐ rectangle cell m N x := by
     apply product_congr_bounded
     refine .allI (.impI ?_)
@@ -242,11 +244,11 @@ theorem chain_product_reindex (q m Z : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hm 
     let j : PTm (n+1) := var 0
     let Δ := lt j (sh m) :: Γ.map Fm.shift
     let N' := succ (sh q*sh m)
-    let x' := data (sh q) (sh m) (sh Z)
+    let x' := chainData (sh q) (sh m) (sh Z)
     have e := (chain_at (Γ := Δ) j (sh q) (sh m) (sh Z)).eqTrans
       ((edge_row j (sh q) (sh m) (sh Z) (Order.shift_one_le hq).wk (Order.shift_one_le hm).wk).eqSymm.eqTrans
         (rectangle_at cell j N' x').eqSymm)
-    simpa only [Δ,sh,j,N,N',x,x',Syn.shift,subst_data,subst_pairT,PTm.subst_mul,
+    simpa only [Δ,sh,j,N,N',x,x',Syn.shift,subst_chainData,subst_pairT,PTm.subst_mul,
       ConciseIPRA.PTm.subst_succ] using e
   have across : Γ ⊢[PRAAx] rectangle (swap cell) N m x ≐ maskProduct q m Z := by
     apply product_congr_bounded
@@ -254,12 +256,12 @@ theorem chain_product_reindex (q m Z : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hm 
     let sh (v : PTm n) := Syn.shift v
     let p : PTm (n+1) := var 0
     let Δ := lt p (sh N) :: Γ.map Fm.shift
-    let x' := data (sh q) (sh m) (sh Z)
+    let x' := chainData (sh q) (sh m) (sh Z)
     have e := (rectangle_at (Γ := Δ) (swap cell) p (sh m) x').eqTrans
       ((column_power p (sh q) (sh m) (sh Z) (sh m)).eqTrans
         ((congrAp2 powerF (introduction_count p (sh q) (sh m) (Order.shift_one_le hm).wk) (.eqRefl _)).eqTrans
           (mask_at p (sh q) (sh m) (sh Z)).eqSymm))
-    simpa only [Δ,sh,p,N,x,x',Syn.shift,subst_data,subst_pairT] using e
+    simpa only [Δ,sh,p,N,x,x',Syn.shift,subst_chainData,subst_pairT] using e
   exact along.eqTrans ((transpose cell m N x).eqTrans across)
 
 private theorem mask_factor_eq_correction (p q m Z : PTm n)
@@ -308,6 +310,6 @@ theorem chain_product_eq_correction (q m Z : PTm n) (hq : Γ ⊢[PRAAx] le one q
   have e := (mask_at p (sh q) (sh m) (sh Z)).eqTrans
     ((mask_factor_eq_correction p (sh q) (sh m) (sh Z) h).eqTrans
       (factor_at (sh q*sh m) (sh Z) p).eqSymm)
-  simpa only [Δ,sh,p,data,Syn.shift,subst_pairT,PTm.subst_mul] using e
+  simpa only [Δ,sh,p,chainData,Syn.shift,subst_pairT,PTm.subst_mul] using e
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelPrimeProduct
