@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.ProgressionEndpoint
+import IPRADerivations.AnalyticNumberTheory.GRH.LiteralRatioAlgebra
 import IPRADerivations.AnalyticNumberTheory.GRH.PrimePowerComparator
 import IPRADerivations.AnalyticNumberTheory.GRH.StandardGaussianFiniteFolds
 import IPRADerivations.AnalyticNumberTheory.Riemann.ArithmeticReading
@@ -136,19 +136,10 @@ theorem literal_product_sandwich (m y : PTm k) (e : Fin k → ℕ)
       exact (holds_le _ _ e).2 (by simpa only [eval_two] using hy)
   have hm' : Γ ⊢[PRAAx] le one m := Prf.hyp0
   have hy' : Γ ⊢[PRAAx] le two y := Prf.hyp1
-  have split : termValue (literalProduct m y) e =
-      primeLayer (termValue m e) (termValue y e) * termValue (higherLayers m y) e := by
-    have h : termValue (literalProduct m y) e = termValue (firstLayer' m y * higherLayers m y) e :=
-      naturalTerms_sound (prime_product_split m y hm' hy') e ctx
-    simpa only [eval_mul,eval_first_layer] using h
-  have pos := (holds_le _ _ e).1 (naturalTerms_sound (higher_layers_pos (Γ := Γ) m y) e ctx)
-  have high := higher_layers_le m y hm' hy'
-  have cap := le_trans high (nested_pw_le_dyadic (le_trans le_one_two hy') m (succ (isqrt y)))
-  have h := (holds_le _ _ e).1 (naturalTerms_sound cap e ctx)
-  simp only [eval_pw,eval_numeral,eval_mul,eval_succ,eval_blog,eval_isqrt] at h
-  simp only [eval_succ,eval_zero] at pos
-  dsimp only
-  rw [split]
-  exact ⟨Nat.le_mul_of_pos_right _ (by omega), Nat.mul_le_mul_left _ h⟩
+  have pair := naturalTerms_sound (LiteralRatioAlgebra.packet_product_envelope m y hm' hy') e ctx
+  have low := (holds_le _ _ e).1 pair.1
+  have high := (holds_le _ _ e).1 pair.2
+  exact ⟨by simpa only [literalProduct,eval_first_layer] using low,
+    by simpa only [literalProduct,eval_first_layer,eval_pw,eval_zero,eval_mul,eval_succ,eval_blog,eval_isqrt] using high⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.LiteralPrimeProductReading
