@@ -83,15 +83,18 @@ private theorem strict_length_success (x : PTm n) :
   le_trans (le_trans (Common.le_add_monus x one) (add_le_add_right _ Common.one_le_two))
     (binary_length_correct _).andE₁
 
-private theorem term_le_precision (q J k : PTm n) :
-    Γ ⊢[PRAAx] le (termCountFor q J k) (coefficientPrecisionFor q J k) := by
+/-- The literal coefficient precision leaves the whole observation
+stage available after paying the number of live Taylor degrees. -/
+theorem term_add_stage_le_precision (q J k : PTm n) :
+    Γ ⊢[PRAAx] le (termCountFor q J k+k) (coefficientPrecisionFor q J k) := by
   let N := termCountFor q J k
   let X := succ N*pw (succ (anchor J)) N
   have ha : Γ ⊢[PRAAx] le two (succ (anchor J)) := Order.succ_le_succ (anchor_positive J)
   have hX : Γ ⊢[PRAAx] le (pw two N) X := le_trans (pw_le_pw N ha)
     (le_congr (one_mul _ ) (.eqRefl _) (mul_le_mul_right _ (Common.one_le_succ N)))
-  exact le_trans (exponent_cancel (le_trans hX (strict_length_success X)))
-    (le_add_left (strictBinaryLength X) (succ k))
+  have h := exponent_cancel (le_trans hX (strict_length_success X))
+  change Γ ⊢[PRAAx] le (N+k) (succ k+strictBinaryLength X)
+  ipra_le sl h + sl (le_succ_self k)
 
 private theorem totient_le (q : PTm n) : Γ ⊢[PRAAx] le (totientT q) q := by
   change Γ ⊢[PRAAx] le (LeanProofs.IPRA.AnalyticNumberTheory.Totient.phi q) q
@@ -192,10 +195,9 @@ private theorem modulus_le_term_budget (q J : PTm n) : Γ ⊢[PRAAx] le q (termB
   exact le_congr (by ipra_ring) (.eqRefl _)
     (le_mul_mono (le_mul_mono Common.one_le_two hm) h₃)
 
-/-- A single literal report coefficient precision pays the initial
-retained-cycle precision for every report degree. -/
-theorem cycle_floor_le_coefficient_precision (q J k : PTm n) :
-    Γ ⊢[PRAAx] le (phasePrecisionFloor (cyclePrecision q zero)) (coefficientPrecisionFor q J k) := by
+/-- The fixed cycle overhead fits in the literal count of Taylor terms. -/
+theorem cycle_floor_le_term_count (q J k : PTm n) :
+    Γ ⊢[PRAAx] le (phasePrecisionFloor (cyclePrecision q zero)) (termCountFor q J k) := by
   let X := termBudget q J
   let b := strictBinaryLength X
   let h := totientT q
@@ -222,7 +224,14 @@ theorem cycle_floor_le_coefficient_precision (q J k : PTm n) :
     exact le_trans (le_trans h₁ (radix_le_anchor J))
       (le_congr (one_mul _) (.eqRefl _)
         (mul_le_mul_right (anchor J) (power_positive two _ Common.one_le_two)))
-  exact le_trans clock (le_trans (le_mul_mono block (le_add_left b k)) (term_le_precision q J k))
+  exact le_trans clock (le_mul_mono block (le_add_left b k))
+
+/-- A single literal report coefficient precision pays the initial
+retained-cycle precision for every report degree. -/
+theorem cycle_floor_le_coefficient_precision (q J k : PTm n) :
+    Γ ⊢[PRAAx] le (phasePrecisionFloor (cyclePrecision q zero)) (coefficientPrecisionFor q J k) :=
+  le_trans (cycle_floor_le_term_count q J k)
+    (le_trans (le_add_right _ k) (term_add_stage_le_precision q J k))
 
 /-- The precision from two report stages also pays the same cycle clock. -/
 theorem cycle_floor_le_common_precision (q J k l : PTm n) :
