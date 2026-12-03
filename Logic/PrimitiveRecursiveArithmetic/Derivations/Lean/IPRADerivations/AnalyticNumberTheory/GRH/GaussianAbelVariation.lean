@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ComplexQuarticShellTail
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianPositiveRadiusFiniteSum
 
 /-!
 # Finite Gaussian summation by parts with explicit error
@@ -100,5 +101,53 @@ theorem zero_boundary_bound (c g v : PTm 2) (N x y R E C D : PTm n)
       (R*monus (inst2 v zero y) (inst2 v N y)+N*(R*C)) (E*D) :=
   bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (zero_boundary_scaled_bound c g v N x y R E one C D hE hD hzero hPrefix hDrops)
+
+open GaussianPositiveRadiusFiniteSum
+  (boundBy rowBounds subst_boundBy subst_rowBounds row_at from_embedded_representation multiply_bound)
+open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum_multiply)
+open GaussianRationalHorner (qmul)
+open RationalCubeMidpoint (fraction fraction_represents subst_fraction)
+open RationalGaussianEmbedding (embed subst_embed)
+
+/-- Summation by parts with positive rational radii on individual rows.
+The finite sum of those radii pays the variation on the whole interval. -/
+theorem zero_boundary_positive_bound (c g d : PTm 2) (N x y R E : PTm n)
+    (hE : Γ ⊢[PRAAx] le one E)
+    (hzero : Γ ⊢[PRAAx] sum c N x ≐ qzero)
+    (hPrefix : Γ ⊢[PRAAx] prefixRadius c N x R E)
+    (hDrops : Γ ⊢[PRAAx] rowBounds (weightDifference g) d N x y) :
+    Γ ⊢[PRAAx] boundBy (sum (productBody c g) N x) (qmul (embed (fraction R E)) (sum d N y)) := by
+  let r := embed (fraction R E)
+  have rows : Γ ⊢[PRAAx] rowBounds (dropBody c g) (multiplyBody d) N x (pairT r y) := by
+    refine .allI (.impI ?_)
+    let Δ := Γ.map Fm.shift
+    let sh (z : PTm n) := Syn.shift z
+    let i : PTm (n+1) := var 0
+    let Δi := lt i (sh N) :: Δ
+    have hs : Δ ⊢[PRAAx] prefixRadius c (sh N) (sh x) (sh R) (sh E) := by
+      simpa only [Δ,sh,Fm.shift,subst_prefixRadius,Syn.shift] using hPrefix.shift
+    have hw : Δ ⊢[PRAAx] rowBounds (weightDifference g) d (sh N) (sh x) (sh y) := by
+      simpa only [Δ,sh,Fm.shift,subst_rowBounds,Syn.shift] using hDrops.shift
+    have hi : Δi ⊢[PRAAx] lt i (sh N) := Prf.hyp0
+    have den : Δi ⊢[PRAAx] le one (sh E) := (Order.shift_one_le hE).wk
+    have hc := prefix_at c _ _ _ _ i hs.wk hi
+    have hg := row_at (weightDifference g) d _ _ _ i hw.wk hi
+    have radius : sh r = embed (fraction (sh R) (sh E)) := by
+      simp only [sh,r,Syn.shift,subst_embed,subst_fraction]
+    have pc : Δi ⊢[PRAAx] boundBy (sum c (succ i) (sh x)) (sh r) := by
+      rw [radius]
+      exact from_embedded_representation _ _ _ _ den (fraction_represents _ _ den) hc
+    have hb : Δi ⊢[PRAAx] boundBy (inst2 (dropBody c g) i (sh x))
+        (qmul (sh r) (inst2 d i (sh y))) := by
+      rw [drop_at, ← weight_at g]
+      exact multiply_bound _ _ _ _ pc hg
+    have out := GaussianPositiveRadiusFiniteSum.bound_congr (.eqRefl _)
+      (multiply_body_at d (sh r) i (sh y)).eqSymm hb
+    simpa only [Δi,Δ,sh,i,Syn.shift,subst_pairT] using out
+  have hb := GaussianPositiveRadiusFiniteSum.sum_bound _ _ _ _ _ rows
+  have he := (finite_abel_eq c g x N).eqTrans
+    ((qadd_congr ((qmul_congr hzero (.eqRefl _)).eqTrans (qmul_zero_left _)) (.eqRefl _)).eqTrans
+      (qzero_add _ (sum_canonical _ _ _)))
+  exact GaussianPositiveRadiusFiniteSum.bound_congr he.eqSymm (sum_multiply d r N y) hb
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianAbelVariation
