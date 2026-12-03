@@ -207,6 +207,8 @@ ipra_subst listLcmDen [Lc, subst_ap2, subst_length]
 /-- The least common multiple of the scalar denominators in the actual table. -/
 def tableLcmDen (A : PTm n) : PTm n := listLcmDen (flatten A)
 
+ipra_subst tableLcmDen [subst_listLcmDen, flatten, flatMap, subst_fold, subst_length, PTm.subst_zero]
+
 theorem table_lcm_den_positive (A : PTm n) : Γ ⊢[PRAAx] le one (tableLcmDen A) :=
   Common.one_le_of_pos (Lc_pos pointDenPred _ _)
 
