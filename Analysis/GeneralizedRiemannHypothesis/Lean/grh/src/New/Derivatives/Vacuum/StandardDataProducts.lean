@@ -241,18 +241,24 @@ section VacuumExpansion
 variable {P : Parameters} {s : ℕ} {n : Type} {p : ℕ} [Fact p.Prime] [Fintype n] [DecidableEq n]
   {ε : n → ℤˣ}
 
-/-- A vector of `𝒮 V` is evaluated as its theta function, here at `finVec (x i)`. If
-`∑ c i * V.vacElem (finVec (x i)) = M ≠ 0`, then `intVacuum V` is the sum of the `(M⁻¹ * intVacuum V
-(finVec (x i))) • c i • V.vacElem`. -/
+/-- A scalar multiple of the vacuum is recovered from its values
+in the chosen Fourier inversion. -/
+lemma smulVacuum_eq_sum_smul_vacElem {V : Space (E P s) n ε} {Y : Type} [Fintype Y]
+    {c : Y → ℂ} {x : Y → n → 𝔸f (P.E s)} {M : ℂ} (a : ℂ) (hM : M ≠ 0)
+    (h_sum : ∑ i : Y, c i * V.vacElem (finVec (x i)) = M) :
+    a • V.vacElem = ∑ i : Y, (M⁻¹ * (a • V.vacElem) (finVec (x i))) • c i • V.vacElem := by
+  have h_term (i : Y) : (M⁻¹ * (a • V.vacElem) (finVec (x i))) • c i • V.vacElem =
+      (M⁻¹ * (c i * V.vacElem (finVec (x i)))) • (a • V.vacElem) := by
+    simp only [Space.smul_apply]
+    module
+  simp only [h_term, ← Finset.sum_smul, ← Finset.mul_sum, h_sum, inv_mul_cancel₀ hM, one_smul]
+
+/-- Apply the Fourier inversion identity to the integral vacuum. -/
 lemma intVacuum_eq_sum_smul_vacElem {V : Space (E P s) n ε} {Y : Type} [Fintype Y]
     {c : Y → ℂ} {x : Y → n → 𝔸f (P.E s)} {M : ℂ} (hM : M ≠ 0)
     (h_sum : ∑ i : Y, c i * V.vacElem (finVec (x i)) = M) :
-    intVacuum V = ∑ i : Y, (M⁻¹ * intVacuum V (finVec (x i))) • c i • V.vacElem := by
-  have h_term (i : Y) : (M⁻¹ * intVacuum V (finVec (x i))) • c i • V.vacElem =
-      (M⁻¹ * (c i * V.vacElem (finVec (x i)))) • intVacuum V := by
-    simp only [intVacuum, Space.smul_apply]
-    module
-  simp only [h_term, ← Finset.sum_smul, ← Finset.mul_sum, h_sum, inv_mul_cancel₀ hM, one_smul]
+    intVacuum V = ∑ i : Y, (M⁻¹ * intVacuum V (finVec (x i))) • c i • V.vacElem :=
+  smulVacuum_eq_sum_smul_vacElem (P.vacuumScale s ^ Fintype.card n) hM h_sum
 
 variable {V : Space (E P s) n ε} [V.IsStd] [PadicPlace p]
 
@@ -302,48 +308,76 @@ structure IsVacuumExpansion (b : ℕ) {I : Type} [Fintype I] (w : I → P.E s) (
         P.cmCurve.θ)).subst (linearSeries (c • dagger (resolutionVectors w b i)))
 
 open scoped Pointwise in
-/-- Let `V` be a standard space, `b` a number prime to `p`, and `F` a vector of its Weil model on
-which the theta functional `V.θ` takes the value `1`. Suppose that `entireTheta F`, the theta
-function of `F` in Fock's coordinates divided by the Gaussian, is entire and fixed by the signed
-translations by the lattice `b 𝔞₀ⁿ`. Then `intVacuum V` is `∑ a j • V.ϱ (finVec (y j)) F`, with
-coefficients `a j` in `embValRing` (integral under `ιₚ`) and points `y j` with `b y j` in the
-standard lattice `Ô E ^ n`. -/
+/-- Retain the actual finite sample list of Fourier inversion for a normalized
+theta test vector. All samples and output translations are cleared by
+the same integer as the relevant period lattice. -/
+lemma exists_vacuumInversionSamples {b : ℕ} (hb : p.Coprime b) {F : 𝒮 V}
+    (hF_value : V.θ F = 1)
+    (hF_theta : IsThetaFunction ((b : P.E s) • idealLattice (P.E s) n) (entireTheta F)) :
+    let M : ℂ := (b * b : ℕ) ^ Fintype.card (InfinitePlace (P.E s) × n)
+    ∃ (Y J : Type) (_ : Fintype Y) (_ : Fintype J)
+      (u : Y → n → 𝔸f (P.E s)) (y : Y × J → n → 𝔸f (P.E s)) (phase : Y × J → embValRing),
+      (∀ i, b • u i ∈ stdLattice (P.E s) n) ∧
+      (∀ j, b • y j ∈ stdLattice (P.E s) n) ∧
+      (∃ i, V.vacElem (finVec (u i)) ≠ 0) ∧ ∀ a : ℂ,
+        a • V.vacElem =
+          ∑ j : Y × J, (M⁻¹ * (a • V.vacElem) (finVec (u j.1))) •
+            phase j • V.ϱ (finVec (y j)) F := by
+  have hbb_ne : b * b ≠ 0 := mul_self_ne_zero.2 (ne_zero_of_prime_coprime hb)
+  obtain ⟨Y, J, _, _, pt, period, coeff, hpt, hperiod, -, h_average, h_inversion⟩ :=
+    V.exists_fourier_coefficients (δ := (b : P.E s)) (by simp) hbb_ne (by simp)
+      (by rwa [star_natCast])
+  let M : ℂ := (b * b : ℕ) ^ Fintype.card (InfinitePlace (P.E s) × n)
+  let u (i : Y) : n → 𝔸f (P.E s) := finiteImage (pt i)
+  let y (j : Y × J) : n → 𝔸f (P.E s) := finiteImage (period j.2 - pt j.1)
+  have hM : M ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 hbb_ne)
+  have h_values : ∑ i : Y, coeff i * V.vacElem (finVec (u i)) = M := by
+    simpa only [u, M, map_sum, map_smul, theta_rho, hF_value, smul_eq_mul, mul_one]
+      using congrArg V.θ h_inversion
+  have hNonzero : ∃ i : Y, V.vacElem (finVec (u i)) ≠ 0 := by
+    by_contra! h
+    apply hM
+    simpa [h] using h_values.symm
+  choose phase hphase using fun j : Y × J ↦
+    exists_finHeisenbergOp_rho_eq_smul (finiteImage (period j.2)) (finiteImage (-pt j.1)) F
+  refine ⟨Y, J, inferInstance, inferInstance, u, y, phase, fun i ↦ ?_, fun j ↦ ?_,
+    hNonzero, fun a ↦ ?_⟩
+  · dsimp only [u]
+    rw [← map_nsmul, ← mem_idealLattice, ← Nat.cast_smul_eq_nsmul (P.E s) b (pt i)]
+    exact hpt i
+  · dsimp only [y]
+    rw [← map_nsmul, ← mem_idealLattice, smul_sub, ← Nat.cast_smul_eq_nsmul (P.E s) b (pt j.1)]
+    exact sub_mem (nsmul_mem (hperiod j.2) b) (hpt j.1)
+  · have hA : a • V.vacElem = ∑ i : Y, (M⁻¹ * (a • V.vacElem) (finVec (u i))) •
+        ∑ j : J, V.finHeisenbergOp (finiteImage (period j))
+          (V.ϱ (finVec (finiteImage (-pt i))) F) := by
+      conv_lhs => rw [smulVacuum_eq_sum_smul_vacElem a hM h_values]
+      exact Finset.sum_congr rfl fun i _ ↦ congrArg
+        ((M⁻¹ * (a • V.vacElem) (finVec (u i))) • ·) (h_average i)
+    conv_lhs => rw [hA]
+    simp only [Fintype.sum_prod_type, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [hphase (i, j)]
+    simp only [M, y, sub_eq_add_neg, map_add]
+
+open scoped Pointwise in
+/-- The integral vacuum has an integral expansion, obtained by applying
+the retained sample formula to its original scaling. -/
 lemma exists_intVacuum_eq_sum_of_isThetaFunction {b : ℕ} (hb : p.Coprime b) {F : 𝒮 V}
     (hF_value : V.θ F = 1)
     (hF_theta : IsThetaFunction ((b : P.E s) • idealLattice (P.E s) n) (entireTheta F)) :
     ∃ (J : Type) (_ : Fintype J) (y : J → n → 𝔸f (P.E s)) (a : J → embValRing),
       (∀ j : J, b • y j ∈ stdLattice (P.E s) n) ∧
       intVacuum V = ∑ j : J, a j • V.ϱ (finVec (y j)) F := by
-  have hbb_ne : b * b ≠ 0 := mul_self_ne_zero.2 (ne_zero_of_prime_coprime hb)
-  -- Fourier inversion gives points `pt i` in `b⁻¹ 𝔞₀ⁿ`, periods `period j` and coefficients
-  -- `coeff i`: each `coeff i • vacuum` is the sum over the periods of translates of `F` by `-pt i`,
-  -- and `∑ coeff i • (translate of the vacuum by pt i)` is `M • F`, with `M` a power of `b * b`.
-  obtain ⟨Y, Γ, _, _, pt, period, coeff, hpt, hperiod, -, h_average, h_inversion⟩ :=
-    V.exists_fourier_coefficients (δ := (b : P.E s)) (by simp) hbb_ne (by simp)
-      (by rwa [star_natCast])
-  set M : ℂ := (b * b : ℕ) ^ card (InfinitePlace (P.E s) × n) with hM
-  -- Apply the theta functional `V.θ` to `h_inversion`, then insert `h_average` in the vacuum.
-  have h_values : ∑ i : Y, coeff i * V.vacElem (finVec (finiteImage (pt i))) = M := by
-    simpa only [map_sum, map_smul, theta_rho, hF_value, smul_eq_mul, mul_one]
-      using congrArg V.θ h_inversion
-  -- The values of the integral vacuum are integral and `M` is a power of `b`, prime to `p`.
-  have h_coeff (i : Y) : ‖ιₚ (M⁻¹ * intVacuum V (finVec (finiteImage (pt i))))‖ ≤ 1 := by
-    simpa [hM, hb.norm_natCast_eq_one] using norm_intVacuum_le_one
-  let a (i : Y) : embValRing := ⟨M⁻¹ * intVacuum V (finVec (finiteImage (pt i))), h_coeff i⟩
-  have h_vacuum : intVacuum V = ∑ i : Y, a i •
-      ∑ j : Γ, V.finHeisenbergOp (finiteImage (period j))
-        (V.ϱ (finVec (finiteImage (-pt i))) F) := by
-    rw [intVacuum_eq_sum_smul_vacElem (pow_ne_zero _ (Nat.cast_ne_zero.2 hbb_ne)) h_values]
-    exact Finset.sum_congr rfl fun i _ ↦ congrArg (a i • ·) (h_average i)
-  -- Each term of the inner sum is an integral multiple `r x` of a translate of `F`.
-  choose r hr using fun x : Y × Γ ↦
-    exists_finHeisenbergOp_rho_eq_smul (finiteImage (period x.2)) (finiteImage (-pt x.1)) F
-  refine ⟨Y × Γ, inferInstance, fun x ↦ finiteImage (period x.2 - pt x.1), fun x ↦ a x.1 * r x,
-    fun x ↦ ?_, ?_⟩
-  · rw [← map_nsmul, ← mem_idealLattice, smul_sub, ← Nat.cast_smul_eq_nsmul (P.E s) b (pt x.1)]
-    exact sub_mem (nsmul_mem (hperiod x.2) b) (hpt x.1)
-  · simp only [h_vacuum, Fintype.sum_prod_type, Finset.smul_sum, mul_smul, sub_eq_add_neg, map_add]
-    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by rw [hr (i, j)]
+  let M : ℂ := (b * b : ℕ) ^ Fintype.card (InfinitePlace (P.E s) × n)
+  obtain ⟨Y, J, _, _, u, y, phase, _, hy, _, hVac⟩ :=
+    exists_vacuumInversionSamples (V := V) hb hF_value hF_theta
+  have h_coeff (i : Y) : ‖ιₚ (M⁻¹ * intVacuum V (finVec (u i)))‖ ≤ 1 := by
+    simpa [M, hb.norm_natCast_eq_one] using norm_intVacuum_le_one
+  let a (j : Y × J) : embValRing := ⟨M⁻¹ * intVacuum V (finVec (u j.1)), h_coeff j.1⟩ * phase j
+  refine ⟨Y × J, inferInstance, y, a, hy, ?_⟩
+  simp only [a, mul_smul]
+  exact hVac (P.vacuumScale s ^ Fintype.card n)
 
 end VacuumExpansion
 
