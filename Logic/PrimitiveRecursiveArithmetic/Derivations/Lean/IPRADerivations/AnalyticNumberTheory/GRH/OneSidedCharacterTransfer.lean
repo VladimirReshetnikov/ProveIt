@@ -33,12 +33,12 @@ theorem mem_primePowerIndices {y : ℕ} {pk : ℕ × ℕ} :
   simp only [primePowerIndices, Finset.mem_filter, Finset.product_eq_sprod, Finset.mem_product, Finset.mem_range, Nat.lt_succ_iff]
   tauto
 
-/-- Reindex the source prime-power product without duplicating any factors. -/
-theorem comparator_eq_primePowerProduct (m y : ℕ) :
-    comparator m y = ∏ pk ∈ primePowerIndices y, pk.1 ^ m.gcd (pk.1 ^ pk.2-1) := by
+/-- Reindex a product of prime-power weights by the prime and positive exponent. -/
+@[to_additive sum_primePowers /-- Reindex a sum of prime-power weights by the prime and positive exponent. -/]
+theorem prod_primePowers {M : Type*} [CommMonoid M] (y : ℕ) (w : ℕ → ℕ → M) :
+    (∏ pk ∈ primePowerIndices y, w pk.1 (pk.1 ^ pk.2)) =
+      ∏ a ∈ (Finset.range (y+1)).filter IsPrimePow, w a.minFac a := by
   classical
-  unfold comparator
-  symm
   refine Finset.prod_bij (fun pk _ => pk.1 ^ pk.2) ?_ ?_ ?_ ?_
   · intro pk hp
     obtain ⟨_,_,prime,hk,hy⟩ := mem_primePowerIndices.mp hp
@@ -60,6 +60,11 @@ theorem comparator_eq_primePowerProduct (m y : ℕ) :
     obtain ⟨_,_,prime,hk,_⟩ := mem_primePowerIndices.mp hp
     rw [prime.pow_minFac hk.ne']
 
+/-- Reindex the source prime-power product without duplicating any factors. -/
+theorem comparator_eq_primePowerProduct (m y : ℕ) :
+    comparator m y = ∏ pk ∈ primePowerIndices y, pk.1 ^ m.gcd (pk.1 ^ pk.2-1) :=
+  (prod_primePowers y fun p a => p ^ m.gcd (a-1)).symm
+
 /-- The von Mangoldt step at an integral cutoff. -/
 noncomputable def primePowerSum {q : ℕ} (χ : DirichletCharacter ℂ q) (y : ℕ) : ℂ :=
   ∑ a ∈ Finset.range (y+1), χ (a : ZMod q) * (vonMangoldt a : ℂ)
@@ -69,7 +74,8 @@ theorem primePowerSum_eq_step {q : ℕ} (χ : DirichletCharacter ℂ q) (y Y : �
     primePowerSum χ y = OneSidedPrimeAverage.finitePrimePowerStep χ Y (y : ℝ) :=
   (OneSidedUnsmoothing.finitePrimePowerStep_cutoff χ hy).symm
 
-private theorem cast_eq_one_iff_dvd (a q : ℕ) (ha : 1 ≤ a) :
+/-- A positive integer is one in the residue ring exactly when its predecessor is divisible. -/
+theorem cast_eq_one_iff_dvd (a q : ℕ) (ha : 1 ≤ a) :
     (a : ZMod q) = 1 ↔ q ∣ a-1 := by
   rw [← Nat.cast_one, ZMod.natCast_eq_natCast_iff]
   exact ⟨fun h => (Nat.modEq_iff_dvd' ha).1 h.symm, fun h => ((Nat.modEq_iff_dvd' ha).2 h).symm⟩
@@ -135,6 +141,25 @@ def HasCharacterBounds (m n : ℕ) (C L : ℝ) : Prop :=
   ∀ q ∈ m.divisors, ∀ χ : DirichletCharacter ℂ q, ∀ y : ℕ, y = n ∨ y = 2*n →
     ‖primePowerSum χ y - principalCoefficient χ * (y : ℂ)‖ ≤ C * Real.sqrt y * L^2
 
+/-- The principal terms cancel in the signed difference for an individual character. -/
+theorem character_difference_le {q : ℕ} (χ : DirichletCharacter ℂ q) (n : ℕ) (C L : ℝ)
+    (h₁ : ‖primePowerSum χ n - principalCoefficient χ * (n : ℂ)‖ ≤ C * Real.sqrt n * L^2)
+    (h₂ : ‖primePowerSum χ (2*n) - principalCoefficient χ * ((2*n : ℕ) : ℂ)‖ ≤
+      C * Real.sqrt (2*n : ℕ) * L^2) :
+    ‖primePowerSum χ (2*n) - 2*primePowerSum χ n‖ ≤ C*(2+Real.sqrt 2)*Real.sqrt n*L^2 := by
+  have eq : primePowerSum χ (2*n) - 2*primePowerSum χ n =
+      (primePowerSum χ (2*n) - principalCoefficient χ * ((2*n : ℕ) : ℂ)) -
+          2*(primePowerSum χ n - principalCoefficient χ * (n : ℂ)) := by
+    push_cast
+    ring
+  rw [eq]
+  refine (norm_sub_le _ _).trans ?_
+  rw [norm_mul, Complex.norm_ofNat]
+  have hsqrt : Real.sqrt ((2*n : ℕ) : ℝ) = Real.sqrt 2 * Real.sqrt n := by
+    simp only [Nat.cast_mul, Nat.cast_ofNat, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+  rw [hsqrt] at h₂
+  nlinarith only [h₁,h₂]
+
 /-- The linear principal terms cancel before taking the absolute value.
 The remaining fixed sum has exactly m character terms. -/
 theorem log_comparator_difference_le (m n : ℕ) (C L : ℝ) (hm : 0 < m)
@@ -144,22 +169,8 @@ theorem log_comparator_difference_le (m n : ℕ) (C L : ℝ) (hm : 0 < m)
   classical
   let r : ℝ := C*(2+Real.sqrt 2)*Real.sqrt n*L^2
   have point (q : ℕ) (hq : q ∈ m.divisors) (χ : DirichletCharacter ℂ q) :
-      ‖primePowerSum χ (2*n) - 2*primePowerSum χ n‖ ≤ r := by
-    have eq : primePowerSum χ (2*n) - 2*primePowerSum χ n =
-        (primePowerSum χ (2*n) - principalCoefficient χ * ((2*n : ℕ) : ℂ)) -
-            2*(primePowerSum χ n - principalCoefficient χ * (n : ℂ)) := by
-      push_cast
-      ring
-    have h₂ := h q hq χ (2*n) (Or.inr rfl)
-    have h₁ := h q hq χ n (Or.inl rfl)
-    rw [eq]
-    refine (norm_sub_le _ _).trans ?_
-    rw [norm_mul, Complex.norm_ofNat]
-    have hsqrt : Real.sqrt ((2*n : ℕ) : ℝ) = Real.sqrt 2 * Real.sqrt n := by
-      simp only [Nat.cast_mul, Nat.cast_ofNat, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-    rw [hsqrt] at h₂
-    dsimp only [r]
-    nlinarith only [h₁,h₂]
+      ‖primePowerSum χ (2*n) - 2*primePowerSum χ n‖ ≤ r :=
+    character_difference_le χ n C L (h q hq χ n (Or.inl rfl)) (h q hq χ (2*n) (Or.inr rfl))
   have expand : ((Real.log (comparator m (2*n) : ℝ) - 2*Real.log (comparator m n : ℝ) : ℝ) : ℂ) =
       ∑ q ∈ m.divisors, ∑ χ : DirichletCharacter ℂ q, (primePowerSum χ (2*n) - 2*primePowerSum χ n) := by
     simp only [Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_ofNat]
