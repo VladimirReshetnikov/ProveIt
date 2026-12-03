@@ -101,7 +101,8 @@ theorem marking_degree_read (F d : PTm k) (e : Fin k → ℕ) :
       Matrix.cons_val_zero,Matrix.cons_val_one]
   rw [← eq, eval_inst2, eval_numeral]
 
-private theorem first_projection_le (x : PTm k) : Γ ⊢[PRAAx] le (fstT x) x :=
+/-- The first component of a pair code is at most the code. -/
+theorem first_projection_le (x : PTm k) : Γ ⊢[PRAAx] le (fstT x) x :=
   Common.monus_le_self _ _
 
 private theorem self_le_square (x : PTm k) : Γ ⊢[PRAAx] le x (x*x) := by
@@ -111,7 +112,8 @@ private theorem self_le_square (x : PTm k) : Γ ⊢[PRAAx] le x (x*x) := by
       le_congr (.eqRefl _) Prf.hyp0.eqSymm (Order.succ_le_succ (zero_le (pred x)))
     exact le_congr (Common.mul_one_right x) (.eqRefl _) (mul_le_mul_left x ge)
 
-private theorem second_projection_le (x : PTm k) : Γ ⊢[PRAAx] le (sndT x) x :=
+/-- The second component of a pair code is at most the code. -/
+theorem second_projection_le (x : PTm k) : Γ ⊢[PRAAx] le (sndT x) x :=
   le_trans (Common.monus_le_self _ _) (le_trans (self_le_square _) (isqrt_le x))
 
 private theorem drop_le_code (i x : PTm k) : Γ ⊢[PRAAx] le (drop i x) x := by
@@ -125,7 +127,8 @@ private theorem drop_le_code (i x : PTm k) : Γ ⊢[PRAAx] le (drop i x) x := by
     refine .impI (le_congr (drop_succ _ _).eqSymm (.eqRefl _) ?_)
     exact le_trans (second_projection_le _) Prf.hyp1
 
-private theorem entry_le_code (A i : PTm k) : Γ ⊢[PRAAx] le (entry A i) A :=
+/-- A numerical sequence entry is at most the sequence code. -/
+theorem entry_le_code (A i : PTm k) : Γ ⊢[PRAAx] le (entry A i) A :=
   le_trans (first_projection_le _) (le_trans (drop_le_code _ _) (second_projection_le A))
 
 /-- A bound on all variable labels decoded from the original diagram code. -/

@@ -72,6 +72,60 @@ def diagramMarkingsIndependent (D P d count : PTm k) (e : Fin k → ℕ) : Prop 
     markingOver R (entry (diagramPolynomials D P d count) (num i.val)) d e
       (diagram_labels_in D P d count e i))
 
+/-- Read the integer inverse and forward expansion on the exact coefficient-table codes. -/
+theorem read_integral_witness_matrices (F B b d r s H : PTm k) (e : Fin k → ℕ) {L : ℕ}
+    (labelsF : ∀ i : Fin (termValue r e), fillingLabelsIn (entry F (num i.val)) d e L)
+    (labelsB : ∀ i : Fin (termValue s e), fillingLabelsIn (entry B (num i.val)) d e L)
+    (U : Matrix (Fin (termValue H e + 1)) (Fin (termValue s e)) ℤ)
+    (Z : Matrix (Fin (termValue r e)) (Fin (termValue s e)) ℤ)
+    (inverse : coefficientIntegers B b d s H e labelsB * U = 1)
+    (expansion : Z * coefficientIntegers B b d s H e labelsB = coefficientIntegers F b d r H e labelsF) :
+    let M := coefficientTable F b d r H
+    let W := coefficientTable B b d s H
+    let width := finCongr (eval_succ H e)
+    (∀ i j : Fin (termValue s e),
+      ∑ x : Fin (termValue (succ H) e),
+        readGaussian (cell W (num i.val) (num x.val)) e * (U (width x) j : ℂ) =
+        if i = j then 1 else 0) ∧
+    (∀ (i : Fin (termValue r e)) (j : Fin (termValue (succ H) e)),
+      ∑ x : Fin (termValue s e),
+        (Z i x : ℂ) * readGaussian (cell W (num x.val) (num j.val)) e =
+        readGaussian (cell M (num i.val) (num j.val)) e) := by
+  classical
+  let width := finCongr (eval_succ H e)
+  let M := coefficientTable F b d r H
+  let W := coefficientTable B b d s H
+  let CI := coefficientIntegers F b d r H e labelsF
+  let CB := coefficientIntegers B b d s H e labelsB
+  change CB * U = 1 at inverse
+  change Z * CB = CI at expansion
+  have readW (i : Fin (termValue s e)) (j : Fin (termValue (succ H) e)) :
+      readGaussian (cell W (num i.val) (num j.val)) e = (CB i (width j) : ℂ) :=
+    read_coefficient_integer B b d s H e labelsB i (width j)
+  have readM (i : Fin (termValue r e)) (j : Fin (termValue (succ H) e)) :
+      readGaussian (cell M (num i.val) (num j.val)) e = (CI i (width j) : ℂ) :=
+    read_coefficient_integer F b d r H e labelsF i (width j)
+  constructor
+  · intro i j
+    change ∑ x, readGaussian (cell W (num i.val) (num x.val)) e * (U (width x) j : ℂ) =
+      if i = j then 1 else 0
+    simp only [readW]
+    have h := congrArg (fun A : Matrix (Fin (termValue s e)) (Fin (termValue s e)) ℤ =>
+      (A i j : ℂ)) inverse
+    calc
+      _ = ∑ x : Fin (termValue H e + 1), (CB i x : ℂ) * (U x j : ℂ) :=
+        width.sum_comp (fun x => (CB i x : ℂ) * (U x j : ℂ))
+      _ = _ := by
+        simpa only [Matrix.mul_apply, Matrix.one_apply, Int.cast_sum, Int.cast_mul, Int.cast_ite,
+          Int.cast_zero, Int.cast_one] using h
+  · intro i j
+    change ∑ x, (Z i x : ℂ) * readGaussian (cell W (num x.val) (num j.val)) e =
+      readGaussian (cell M (num i.val) (num j.val)) e
+    simp only [readW, readM]
+    have h := congrArg (fun A : Matrix (Fin (termValue r e)) (Fin (termValue H e + 1)) ℤ =>
+      (A i (width j) : ℂ)) expansion
+    simpa only [Matrix.mul_apply, Int.cast_sum, Int.cast_mul] using h
+
 /-- At a fixed valuation, the source independence and span give both of the exact
 equations for the two finite signed witnesses to the diagram certificate. -/
 theorem diagram_integral_witness_equations (D P d count : PTm k) (e : Fin k → ℕ)
@@ -91,48 +145,16 @@ theorem diagram_integral_witness_equations (D P d count : PTm k) (e : Fin k → 
       (∀ i (j : Fin (termValue (succ H) e)),
         ∑ x, (Z i x : ℂ) * readGaussian (cell W (num x.val) (num j.val)) e =
           readGaussian (cell M (num i.val) (num j.val)) e) := by
-  classical
-  dsimp only
   let F := increasingPolynomials D d
   let B := diagramPolynomials D P d count
   let r := retainedFillingCount D d
   let b := diagramRadix D d
   let H := commonHorizon F B b d r count
-  let width := finCongr (eval_succ H e)
-  let M := coefficientTable F b d r H
-  let W := coefficientTable B b d count H
-  let CI := coefficientIntegers F b d r H e (increasing_labels_in D d e)
-  let CB := coefficientIntegers B b d count H e (diagram_labels_in D P d count e)
   obtain ⟨U, inverse⟩ := diagram_integer_right_inverse D P d count e independent
   obtain ⟨Z, expansion⟩ := integer_expansion F B b d r count H e
     (increasing_labels_in D d e) (diagram_labels_in D P d count e) span
-  change CB * U = 1 at inverse
-  change Z * CB = CI at expansion
-  have readW (i : Fin (termValue count e)) (j : Fin (termValue (succ H) e)) :
-      readGaussian (cell W (num i.val) (num j.val)) e = (CB i (width j) : ℂ) :=
-    read_coefficient_integer B b d count H e (diagram_labels_in D P d count e) i (width j)
-  have readM (i : Fin (termValue r e)) (j : Fin (termValue (succ H) e)) :
-      readGaussian (cell M (num i.val) (num j.val)) e = (CI i (width j) : ℂ) :=
-    read_coefficient_integer F b d r H e (increasing_labels_in D d e) i (width j)
-  refine ⟨fun x j => U (width x) j, Z, ?_, ?_⟩
-  · intro i j
-    change ∑ x, readGaussian (cell W (num i.val) (num x.val)) e * (U (width x) j : ℂ) =
-      if i = j then 1 else 0
-    simp only [readW]
-    have h := congrArg (fun A : Matrix (Fin (termValue count e)) (Fin (termValue count e)) ℤ =>
-      (A i j : ℂ)) inverse
-    calc
-      _ = ∑ x : Fin (termValue H e + 1), (CB i x : ℂ) * (U x j : ℂ) :=
-        width.sum_comp (fun x => (CB i x : ℂ) * (U x j : ℂ))
-      _ = _ := by
-        simpa only [Matrix.mul_apply, Matrix.one_apply, Int.cast_sum, Int.cast_mul, Int.cast_ite,
-          Int.cast_zero, Int.cast_one] using h
-  · intro i j
-    change ∑ x, (Z i x : ℂ) * readGaussian (cell W (num x.val) (num j.val)) e =
-      readGaussian (cell M (num i.val) (num j.val)) e
-    simp only [readW, readM]
-    have h := congrArg (fun A : Matrix (Fin (termValue r e)) (Fin (termValue H e + 1)) ℤ =>
-      (A i (width j) : ℂ)) expansion
-    simpa only [Matrix.mul_apply, Int.cast_sum, Int.cast_mul] using h
+  refine ⟨fun x j => U (finCongr (eval_succ H e) x) j, Z, ?_⟩
+  exact read_integral_witness_matrices F B b d r count H e
+    (increasing_labels_in D d e) (diagram_labels_in D P d count e) U Z inverse expansion
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingForwardExpansion
