@@ -127,6 +127,21 @@ theorem padic_monic_raw_word_read {F : ℤ_[p][X]} {m : ℕ}
     (PadicInt.toZModPow h (r.basis.repr (a i) l)).val from
     packed_word_digit h (fun j t ↦ PadicInt.toZModPow h (r.basis.repr (a j) t)) i l, ZMod.natCast_zmod_val]
 
+/-- Read one row in the same power basis used by the packed source
+word, with the basis index varying fastest. -/
+def readPadicMonicWordRow (L : IntermediateField ℚ_[p] (PadicAlgCl p)) {F : ℤ_[p][X]}
+    (r : IsAdjoinRootMonic (integralClosure ℤ_[p] L) F) (h W offset : ℕ) : PadicResidueQuotient L h :=
+  ∑ j : Fin F.natDegree, padicResidueQuotientScalar L h
+    ((((W / (p^h)^(j.val+offset)) % p^h) : ℕ) : ZMod (p^h)) *
+    Ideal.Quotient.mk (padicResidueIdeal L h) r.root ^ j.val
+
+theorem read_padic_monic_raw_word_row (L : IntermediateField ℚ_[p] (PadicAlgCl p))
+    {F : ℤ_[p][X]} {m : ℕ} (r : IsAdjoinRootMonic (integralClosure ℤ_[p] L) F) (h : ℕ)
+    (a : Fin m → integralClosure ℤ_[p] L) (i : Fin m) :
+    readPadicMonicWordRow L r h (padicMonicRawWord L r h a) (F.natDegree*i.val) =
+      Ideal.Quotient.mk (padicResidueIdeal L h) (a i) :=
+  (padic_monic_raw_word_read L r h a i).symm
+
 end New
 
 end
