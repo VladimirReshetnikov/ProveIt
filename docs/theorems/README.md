@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 315 research packages as delivered,
+- [`packages/`](packages/) holds 320 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -69,23 +69,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (2211 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2239 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 2111 results have a proof in their paper.
+- 2137 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 95 are imported inputs: published or upstream results that a package
+- 97 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1725 results). The other 391 results
+statement or names its label (1748 results). The other 394 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 304 of them. A
+uses one of the package's imported inputs, and it did for 307 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -119,7 +119,7 @@ authoritative rendering.
 
 ### Number theory
 
-Directory: [`packages/number-theory/`](packages/number-theory/). 74 packages.
+Directory: [`packages/number-theory/`](packages/number-theory/). 75 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -190,6 +190,7 @@ Directory: [`packages/number-theory/`](packages/number-theory/). 74 packages.
 | [sparse_rational_points](RESULTS.md#sparse_rational_points) | Parsimonious smoothification of rational Diophantine problems — Undecidability for sparse quadratic complete intersections with surjective local projections | 4 |
 | [split_prime_cubes](RESULTS.md#split_prime_cubes) | Prime-polynomial Hilbert cubes of completely split primes at quadratic logarithmic discriminant height | 5 |
 | [stark-cm-class-numbers](RESULTS.md#stark-cm-class-numbers) | Stark's class number conjecture for CM fields from a zero-free half-plane, with explicit bounds | 11 |
+| [subexp_class_numbers_2026-12-02](RESULTS.md#subexp_class_numbers_2026-12-02) | Class numbers of imaginary quadratic fields in subexponential time from one Dirichlet $`L`$\-function: — the relation method without a generating set | 2 |
 | [three_distinct_squares_package](RESULTS.md#three_distinct_squares_package) | Sums of three distinct squares: Shallit's conjecture under the generalized Riemann hypothesis | 4 |
 | [three_squares_package](RESULTS.md#three_squares_package) | Sums of three positive squares under the Riemann hypothesis for imaginary quadratic fields | 3 |
 | [totally_real_cubic_splitting](RESULTS.md#totally_real_cubic_splitting) | Undecidable Totally Real Cubic Splitting — Smooth sparse quadratic complete intersections with everywhere integral local splitting | 4 |
@@ -219,10 +220,11 @@ Directory: [`packages/real-and-complex-analysis/`](packages/real-and-complex-ana
 
 ### Convex and metric geometry
 
-Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-geometry/). 4 packages.
+Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-geometry/). 5 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
+| [mahler_entropy_duality](RESULTS.md#mahler_entropy_duality) | Sharp Functional Mahler Inequalities, Log-Concave Entropy–Covariance Duality, Lattice Transference, and Tube-Domain Bergman Kernels | 7 |
 | [near_ball_sdp](RESULTS.md#near_ball_sdp) | Smooth Near-Euclidean Bodies with Robust Exponential Semidefinite Complexity — Algebraic smoothing, sharp lift exponents, and efficient randomized membership | 2 |
 | [nearly_euclidean_hyperbolicity](RESULTS.md#nearly_euclidean_hyperbolicity) | Nearly Euclidean hyperbolicity cones without semidefinite lifts — A fixed-degree, centrally symmetric, uniformly convex strengthening of the claimed counterexample to the Projected Lax Conjecture | 7 |
 | [proveit_flat_square_and_companion_theorems](RESULTS.md#proveit_flat_square_and_companion_theorems) | Convex geometry / A flat square that escapes every Hilbert–Schmidt ellipsoid / One list of rational squares with every infinite compact zero-dimensional accumulation space | 11 |
@@ -230,7 +232,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 140 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 143 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -267,6 +269,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [dense_cnf_gate_complexity](RESULTS.md#dense_cnf_gate_complexity) | Dense-CNF gates do not evade superlinear circuit lower bounds — A signed compilation and an adaptive width–gate tradeoff | 7 |
 | [dense_counting_interactive_proofs_2026-12-02](RESULTS.md#dense_counting_interactive_proofs_2026-12-02) | Subexponential honest provers for dense model counting — Residual-scope compression, small-prime sum-check, and signed gate compilation | 6 |
 | [dense_mixed_circuit_research](RESULTS.md#dense_mixed_circuit_research) | Exact counting and superlinear lower bounds for dense mixed-basis Boolean circuits | 7 |
+| [determinant_coefficient_complexity](RESULTS.md#determinant_coefficient_complexity) | One coefficient is as hard as the entire determinant series — A sharp arithmetic complexity law, a quadratic–cubic transition, and rectangular extensions | 6 |
 | [determinant_complexity_2026-12-02](RESULTS.md#determinant_complexity_2026-12-02) | One determinant coefficient retains two complexity scales — Sharp arithmetic bounds for well-conditioned polynomial matrices and heterogeneous batches | 3 |
 | [determinant_partition_research](RESULTS.md#determinant_partition_research) | Exact common bases below the exponential scale — A signed tensor compiler for determinant partition functions, regular-matroid intersections, and simultaneous graph forests | 9 |
 | [deterministic_global_rigidity](RESULTS.md#deterministic_global_rigidity) | Deterministic recognition of generic global rigidity — in time $`\exp\exp(O(\sqrt{\log n}\,\log\log n))=2^{n^{o(1)}}`$ | 6 |
@@ -339,6 +342,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [rectangular_mm_speedups](RESULTS.md#rectangular_mm_speedups) | Exact Closed-Form Asymptotic Speed-Ups for Graph and Matrix Algorithms via Rectangular Matrix Multiplication | 6 |
 | [regular_graph_sdp_threshold](RESULTS.md#regular_graph_sdp_threshold) | A Sharp Semidefinite Complexity Threshold for Regular-Graph Polytopes — Robust cut-parity relaxations, matching faces, and efficient exact sampling | 5 |
 | [reliability_research](RESULTS.md#reliability_research) | Arithmetic Hardness of Highly Reliable Cubic Networks — Characteristic-free border lower bounds, logarithmic girth, and an exact-counting separation | 3 |
+| [remote_logdet_research](RESULTS.md#remote_logdet_research) | One Remote Coefficient Retains the Full Matrix Complexity — A sharp two-parameter law for formal log-determinants | 6 |
 | [robust_border_complexity](RESULTS.md#robust_border_complexity) | Finite-precision arithmetic hardness on small rational test sets — A linear sampling law from border-circuit lower bounds | 3 |
 | [scalar_matrix_complexity_2026-12-01](RESULTS.md#scalar_matrix_complexity_2026-12-01) | One scalar retains matrix-multiplication cost — Sharp exact complexity of banded and rectangular Gram statistics arbitrarily close to the identity | 9 |
 | [sharp_matrix_powering_laws](RESULTS.md#sharp_matrix_powering_laws) | Sharp Rank–Exponent Tradeoffs for Matrix Powering — Dense and canonical factored outputs, even for positive-definite matrices | 2 |
@@ -367,6 +371,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [three_player_equilibrium](RESULTS.md#three_player_equilibrium) | The Three-Player Threshold for Rational Symmetric Nash Equilibria — Undecidability in anonymous common-payoff games, with a known real equilibrium | 6 |
 | [three_player_team_games](RESULTS.md#three_player_team_games) | The Three-Player Threshold for Rational Symmetric Nash Equilibria — Cubic team-game universality with rational interiority and nearly uniform real equilibria | 7 |
 | [trace_invariant_complexity](RESULTS.md#trace_invariant_complexity) | The Sharp Complexity Classification of Rational Matrix Invariants — Rational trace algebras, mixed jets, and well-conditioned correlation matrices | 4 |
+| [tree_path_complexity](RESULTS.md#tree_path_complexity) | Exact Complexity of Batched Tree-Path Matrix Statistics — A sharp incidence-matroid bound, an instance-sensitive tensor law, and one-scalar hardness | 7 |
 | [tree_tensor_activation](RESULTS.md#tree_tensor_activation) | Exact tensor extraction on trees | 9 |
 | [treewidth_laplacian_research](RESULTS.md#treewidth_laplacian_research) | A sharp treewidth law for exact Laplacian computation — Partition functions, inverse moments and marginal probabilities | 4 |
 | [universal_tensor_sources](RESULTS.md#universal_tensor_sources) | Universal under Every Coarse View — Quantitative obstructions to tensor conversion, an exact spectral optimum, and the size of universal matching libraries | 9 |

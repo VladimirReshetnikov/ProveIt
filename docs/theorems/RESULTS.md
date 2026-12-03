@@ -6183,6 +6183,30 @@ Package notes: [`README.md`](packages/number-theory/stark-cm-class-numbers/READM
 
 <sub>Also in `main.tex`, not listed: 2 definitions, 4 lemmas, 2 remarks.</sub>
 
+### subexp_class_numbers_2026-12-02
+
+**Class numbers of imaginary quadratic fields in subexponential time from one Dirichlet $`L`$\-function: — the relation method without a generating set** — [`paper.tex`](packages/number-theory/subexp_class_numbers_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/subexp_class_numbers_2026-12-02/README.md).
+
+**Theorem** · `thm:main`
+
+> Assume Input A with a known constant $`C_A`$. There is a probabilistic algorithm with the following properties, for every fundamental discriminant $`-d\lt -4`$.
+>
+> **(a)** If the bound of Input A holds for $`d`$, every output is $`h(-d)`$.
+>
+> **(b)** If $`L(s,\chi_{-d})`$ satisfies the Riemann hypothesis, the algorithm stops after an expected number of $`L(d)^{2+o(1)}`$ bit operations.
+>
+> No hypothesis on any other $`L`$\-function is used.
+
+**Corollary**
+
+> With the Riemann hypothesis for Dirichlet $`L`$\-functions as a given (`src:thm:dgrh` of \[Article\]), class numbers of imaginary quadratic fields are computable in expected time $`\exp\bigl((2+o(1))\sqrt{\log d\log\log d}\bigr)`$.
+
+*Proof uses an imported input. No separate proof; immediate from both parts of the main theorem, whose proofs need Input A (Euler product bound with a known but unquoted constant) and the Riemann hypothesis for L(s, chi\_{-d}).*
+
+<sub>Also in `paper.tex`, not listed: 1 input a, 7 lemmas, 2 remarks.</sub>
+
 ### three_distinct_squares_package
 
 **Sums of three distinct squares: Shallit's conjecture under the generalized Riemann hypothesis** — [`three_distinct_squares_grh.tex`](packages/number-theory/three_distinct_squares_package/three_distinct_squares_grh.tex)
@@ -7374,6 +7398,128 @@ Stated in the paper but not proved there:
 <sub>Also in `projection_spectrum.tex`, not listed: 2 lemmas, 2 remarks.</sub>
 
 ## Convex and metric geometry
+
+### mahler_entropy_duality
+
+**Sharp Functional Mahler Inequalities, Log-Concave Entropy–Covariance Duality, Lattice Transference, and Tube-Domain Bergman Kernels** — [`mahler_entropy_duality.tex`](packages/convex-and-metric-geometry/mahler_entropy_duality/mahler_entropy_duality.tex)
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported input: Both Mahler conjectures, Entry B09 \[B09\]) `thm:B09`; Theorem (Imported input: Sharp slicing and log-concave entropy minimum, Entry B10 \[B10\]) `thm:B10`.
+
+**Theorem** (All-dimensional functional Mahler inequalities) · `thm:func-mahler`
+
+> Assume Theorem \[thm:B09\]. Let $`\varphi : \mathbb{R}^n \to (-\infty,\infty]`$ be a convex function with $`0 \lt Z_\varphi \lt \infty`$.
+>
+> **(i)** **(Even case)** If $`\varphi(-x) = \varphi(x)`$ for all $`x \in \mathbb{R}^n`$, then
+>
+> ```math
+> \left(\int_{\mathbb{R}^n} e^{-\varphi(x)}\,dx\right)\left(\int_{\mathbb{R}^n} e^{-\varphi^*(y)}\,dy\right) \ge 4^n,
+> ```
+>
+> which is sharp and attained by $`\varphi(x) = \|x\|_1`$ and $`\varphi(x) = \|x\|_\infty`$.
+>
+> **(ii)** **(General case)** Without any symmetry assumption,
+>
+> ```math
+> \inf_{z \in \mathbb{R}^n} \left(\int_{\mathbb{R}^n} e^{-\varphi(x)}\,dx\right)\left(\int_{\mathbb{R}^n} e^{-(\varphi(\cdot+z))^*(y)}\,dy\right) \ge e^n,
+> ```
+>
+> which is asymptotically sharp in every dimension $`n \ge 1`$.
+
+**Theorem** (Legendre-dual entropy–covariance uncertainty and dual covariance sandwich) · `thm:dual-unc`
+
+> Assume Theorems \[thm:B09\] and \[thm:B10\].
+>
+> **(i)** Let $`\varphi : \mathbb{R}^n \to (-\infty,\infty]`$ be an even convex function with $`0 \lt Z_\varphi, Z_{\varphi^*} \lt \infty`$, and let $`X \sim Z_\varphi^{-1} e^{-\varphi}`$ and $`Y \sim Z_{\varphi^*}^{-1} e^{-\varphi^*}`$ be the primal and Legendre-dual log-concave random vectors. Then
+>
+> ```math
+> h(X) + h(Y) \ge n\log 4, \qquad \bigl(\det\mathop{\mathrm{Cov}}(X)\,\det\mathop{\mathrm{Cov}}(Y)\bigr)^{1/n} \ge \frac{4}{\pi^2 e^2}.
+> ```
+>
+> Moreover, if $`\varphi(x) = \|x\|_K^p / p`$ for any $`1 \lt p \lt \infty`$ and any origin-symmetric convex body $`K \subset \mathbb{R}^n`$, then the stronger sharp inequality holds:
+>
+> ```math
+> h(X) + h(Y) \ge n(1 + \log 4), \qquad \bigl(\det\mathop{\mathrm{Cov}}(X)\,\det\mathop{\mathrm{Cov}}(Y)\bigr)^{1/n} \ge \frac{4}{\pi^2},
+> ```
+>
+> where $`h(X)+h(Y) \to n(1+\log 4)`$ as $`p \downarrow 1`$ or $`p \to \infty`$ for any Hanner norm $`\|\cdot\|_K`$.
+>
+> **(ii)** For every origin-symmetric convex body $`K \subset \mathbb{R}^n`$,
+>
+> ```math
+> \left(\frac{4^n}{n!}\right)^2 L_{B_2^n}^{4n} \le \det\mathop{\mathrm{Cov}}(K)\,\det\mathop{\mathrm{Cov}}(K^\circ) \le \omega_n^4 L_{\Delta_n}^{4n},
+> ```
+>
+> where $`\omega_n = |B_2^n|`$ and $`L_{B_2^n} = \omega_n^{-1/n}(n+2)^{-1/2}`$. In particular, as $`n \to \infty`$,
+>
+> ```math
+> \frac{4}{\pi^2 n^2}\bigl(1 + o(1)\bigr) \le \bigl(\det\mathop{\mathrm{Cov}}(K)\,\det\mathop{\mathrm{Cov}}(K^\circ)\bigr)^{1/n} \le \frac{4\pi^2}{n^2}\bigl(1 + o(1)\bigr).
+> ```
+
+**Theorem** (Sharp log-concave isotropic constant $`L_f \le 1`$ and KL-to-Gaussian ceiling) · `thm:isotropic`
+
+> Assume Theorem \[thm:B10\]. Let $`f`$ be any full-dimensional log-concave probability density on $`\mathbb{R}^m`$, and let $`g_f`$ be the Gaussian density with the same mean and covariance as $`f`$. Then:
+>
+> **(i)** The Kullback–Leibler divergence to the Gaussian companion satisfies
+>
+> ```math
+> 0 \le D_{\mathrm{KL}}(f \| g_f) \le \frac{m}{2}\log\!\left(\frac{2\pi}{e}\right),
+> ```
+>
+> with equality on the left iff $`f`$ is Gaussian and equality on the right iff $`f`$ is an invertible affine image of $`\mathrm{Exp}(1)^{\otimes m}`$.
+>
+> **(ii)** The density maximum and covariance determinant satisfy the exact sandwich
+>
+> ```math
+> \frac{1}{(2\pi e)^{m/2}} \le \|f\|_\infty \sqrt{\det\mathop{\mathrm{Cov}}(f)} \le 1,
+> ```
+>
+> i.e., $`L_f \le 1`$ in every dimension $`m \ge 1`$, with equality $`\|f\|_\infty\sqrt{\det\mathop{\mathrm{Cov}}(f)} = 1`$ *if and only if* $`f`$ is an invertible affine image of $`\mathrm{Exp}(1)^{\otimes m}`$.
+
+**Theorem** (Sharp geometry-of-numbers dual successive-minima transference) · `thm:lattice`
+
+> Assume Theorem \[thm:B09\]. Let $`K \subset \mathbb{R}^n`$ be an origin-symmetric convex body, let $`\Lambda \subset \mathbb{R}^n`$ be any full-rank lattice with dual lattice $`\Lambda^* = \lbrace y \in \mathbb{R}^n : \langle x, y \rangle \in \mathbb{Z}\ \forall x \in \Lambda\rbrace`$, and let $`\lambda_1(K,\Lambda) \le \dots \le \lambda_n(K,\Lambda)`$ be Minkowski's successive minima. Then
+>
+> ```math
+> \prod_{i=1}^n \lambda_i(K, \Lambda)\,\lambda_i(K^\circ, \Lambda^*) \le n!, \qquad \lambda_1(K, \Lambda)\,\lambda_1(K^\circ, \Lambda^*) \le (n!)^{1/n} \lt  \frac{n}{e}\bigl(1 + o(1)\bigr),
+> ```
+>
+> with strict inequality in both bounds whenever $`K`$ is not an invertible linear image of a Hanner polytope.
+
+**Theorem** (Sharp Bergman-kernel lower bound on convex tube domains) · `thm:bergman`
+
+> Assume Theorem \[thm:B09\]. For every origin-symmetric convex body $`K \subset \mathbb{R}^n`$, let $`T_K = \mathbb{R}^n + iK \subset \mathbb{C}^n`$ be its tube domain and $`B_{T_K}(z, w)`$ its Bergman kernel. Then
+>
+> ```math
+> |K|^2 \, B_{T_K}(0, 0) \ge \frac{2\beta(n)}{\pi^n}, \qquad \beta(n) \mathrel{:=} \sum_{m=0}^\infty \frac{(-1)^m}{(2m+1)^n},
+> ```
+>
+> where $`\beta(n)`$ is the Dirichlet beta function ($`\beta(1) = \pi/4`$, $`\beta(2) = G \approx 0.91597`$, $`\beta(n) \to 1`$).
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported input: Both Mahler conjectures, Entry B09 \[B09\]) · `thm:B09`
+
+> **(i)** Every origin-symmetric convex body $`K \subset \mathbb{R}^n`$ satisfies $`|K|\,|K^\circ| \ge 4^n / n!`$, with equality if and only if $`K`$ is an invertible linear image of a Hanner polytope.
+>
+> **(ii)** Every convex body $`K \subset \mathbb{R}^n`$ satisfies $`\inf_{z \in \mathop{\mathrm{int}} K} |K|\,|(K-z)^\circ| \ge (n+1)^{n+1}/(n!)^2`$, with equality if and only if $`K`$ is a simplex.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Imported input: Sharp slicing and log-concave entropy minimum, Entry B10 \[B10\]) · `thm:B10`
+
+> **(i)** Every full-dimensional log-concave probability density $`f`$ on $`\mathbb{R}^m`$ satisfies
+>
+> ```math
+> h(f) \ge m + \frac{1}{2}\log\det\mathop{\mathrm{Cov}}(f),
+> ```
+>
+> with equality if and only if $`f`$ is an invertible affine image of $`\mathrm{Exp}(1)^{\otimes m}`$.
+>
+> **(ii)** Every convex body $`K \subset \mathbb{R}^n`$ satisfies $`L_K \le L_{\Delta_n} = \frac{(n!)^{1/n}}{(n+1)^{(n+1)/(2n)}\sqrt{n+2}}`$, with equality if and only if $`K`$ is a simplex.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `mahler_entropy_duality.tex`, not listed: 1 lemma, 1 remark.</sub>
 
 ### near_ball_sdp
 
@@ -11513,6 +11659,54 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `main.tex`, not listed: 1 definition, 3 lemmas.</sub>
+
+### determinant_coefficient_complexity
+
+**One coefficient is as hard as the entire determinant series — A sharp arithmetic complexity law, a quadratic–cubic transition, and rectangular extensions** — [`paper.tex`](packages/theoretical-computer-science/determinant_coefficient_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/determinant_coefficient_complexity/README.md).
+
+**Theorem** (The single-coefficient law) · `thm:main`
+
+> Assume Input R in Section \[sec:inputs\]. For every field $`\mathbb F`$, $`n\ge3`$ and $`d\ge3`$,
+>
+> ```math
+> c\,d n^{9/4}\ \le\ L_{\mathbb F}(n,d)\ \le\ C_{\mathbb F,\epsilon} n^{9/4+\epsilon}d^{1+\epsilon}\qquad(\epsilon\gt 0),
+> ```
+>
+> with an absolute constant $`c\gt 0`$. The upper bound also computes all coefficients through order $`d`$ in one circuit. For $`n\ge2`$, $`L_{\mathbb F}(n,1)=n-1`$ and $`L_{\mathbb F}(n,2)=\Theta(n^2)`$ uniformly in the field. Thus at $`d=\max(3,\lceil n^\delta\rceil)`$ with $`\delta\ge0`$, the joint exponent is exactly $`9/4+\delta`$.
+
+**Theorem** (Anisotropic law) · `thm:rect`
+
+> Assume Input R. For fixed positive $`a,b,c`$ and $`\delta\ge0`$, set $`p=\lceil N^a\rceil,q=\lceil N^b\rceil,r=\lceil N^c\rceil`$ and $`d=\max(3,\lceil N^\delta\rceil)`$. The minimum circuit size for $`F_{p,q,r,d}`$ is
+>
+> ```math
+> N^{\delta+\Omega(a,b,c)+o(1)}.
+> ```
+>
+> The same exponent suffices for the whole series modulo $`t^{d+1}`$. A finite-size lower bound for every $`p,q,r\ge2`$, $`d\ge3`$, is
+>
+> ```math
+> L(F_{p,q,r,d})\ge\frac{\lfloor(d-1)/2\rfloor}{6}\exp\bigl(\Omega(\log p,\log q,\log r)\bigr).
+> ```
+
+**Corollary** (One scalar versus the entire output)
+
+> For $`d\asymp n^\delta`$, $`\delta\ge0`$, $`d\ge3`$, the full truncated determinant and its $`d`$th coefficient both have exponent $`9/4+\delta`$ in $`n`$. In terms of the dense input length $`B=n^2d`$ (field elements), both have exponent $`1+1/(4(2+\delta))`$ in $`B`$.
+
+**Corollary** (Hardness despite a flat determinant prefix) · `cor:flat`
+
+> Fix $`0\le\rho\lt 1`$. For generic directed three-block inputs restricted by explicit zero patterns, one may force $`\det H(t)\equiv1\pmod{t^{\lfloor\rho d\rfloor+1}}`$ and retain the same lower-bound exponent for $`[t^d]\det H(t)`$ as in Theorems \[thm:main\] and \[thm:rect\]. More precisely, for $`0\le k\lt d`$, the restricted lower bound is $`\Omega((d-k)\widetilde{\mathrm R}(\langle p,q,r\rangle))`$ with an absolute implied constant (square $`p=1`$ allowed).
+
+**Corollary** (Symmetric matrices and positivity) · `cor:sym`
+
+> Over fields of characteristic different from 2, the lower and upper bounds of Theorem \[thm:main\] for $`n,d\ge3`$ also hold for generic symmetric coefficient matrices. Over $`\mathbb R`$ the lower bound holds for correctness on any nonempty open set of such coefficient arrays, for example a box ensuring $`M(t)`$ is positive definite and arbitrarily close to $`I`$ for $`|t|\le1`$.
+
+**Corollary** (Other scalar local invariants)
+
+> The order-$`d`$ coefficient of $`1/\det M(t)`$ has the same exponent as Theorem \[thm:main\] for $`d\ge3`$ over every field. In characteristic zero the same holds for $`[t^d]\log\det M(t)`$.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
 ### determinant_complexity_2026-12-02
 
@@ -17364,6 +17558,76 @@ Package notes: [`README.md`](packages/theoretical-computer-science/reliability_r
 
 <sub>Also in `paper.tex`, not listed: 7 lemmas, 1 remark.</sub>
 
+### remote_logdet_research
+
+**One Remote Coefficient Retains the Full Matrix Complexity — A sharp two-parameter law for formal log-determinants** — [`paper.tex`](packages/theoretical-computer-science/remote_logdet_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/remote_logdet_research/README.md).
+
+**Theorem** (Joint complexity law) · `thm:main`
+
+> For $`n\ge3`$, $`d\ge1`$, $`K\ge3`$, the worst-case exact arithmetic cost of \[eq:target\], in either matrix model, satisfies
+>
+> ```math
+> \begin{aligned}
+> \mathsf C(n,d,K)&\ge c\left(hn^{9/4}+nh\log(1+K/h)\right),\\
+>  \mathsf C(n,d,K)&\le C_\epsilon\left(hn^{9/4+\epsilon}+nh\log(1+K/h)\right)
+>                  \log^{C_\epsilon}(2+nh)
+> \end{aligned}
+> ```
+>
+> for absolute $`c\gt 0`$ and every fixed $`\epsilon\gt 0`$. The lower bound remains true if the input domain is restricted to any open neighborhood of the zero coefficient tuple, with $`c`$ independent of that neighborhood. For $`K=1`$ the optimal cost is $`\Theta(n)`$; for $`K=2`$ it is $`\Theta(n^2)`$, including when $`d=1`$.
+
+*Proof uses an imported input. Lower bounds from the matrix-multiplication-term and remote-index sections, upper bound from Labahn-Neiger-Zhou plus Bostan-Mori extraction, K=1,2 by direct expansion; the 9/4 exponent rests on imported OpenAI family 379.6.*
+
+**Corollary** (Exact polynomial-scale exponent) · `cor:exponent`
+
+> Let $`N\to\infty`$, with $`n=N^{a+o(1)}\ge3`$, $`h=N^{b+o(1)}\ge1`$, and $`\log(1+K/h)=N^{c+o(1)}`$, for fixed $`a,b,c\ge0`$ and $`K\ge3`$. Then the optimal arithmetic cost is
+>
+> ```math
+> N^{\max\lbrace \frac94 a+b,\ a+b+c\rbrace +o(1)}.
+> ```
+>
+> Here the exponent statement means matching lower and upper exponents (for every fixed slack in the upper exponent); a diagonal choice of the nonuniform program families yields the displayed $`o(1)`$ form. If $`h=d`$ and $`n=N`$, the crossover occurs at $`\log(1+K/d)=N^{5/4+o(1)}`$. For $`K`$ polynomially bounded in $`n+d`$, the logarithmic term does not alter the leading polynomial-scale exponent.
+
+*Proof uses an imported input. No separate proof; taking exponents in the main theorem's matching bounds gives max(9a/4+b, a+b+c), and the crossover c=5/4 at a=1 checks; inherits family 379.6.*
+
+**Theorem** (Generic degree of the coefficient gradient) · `thm:fiber`
+
+> For integers $`d\ge1`$ and $`K\gt d`$, let
+>
+> ```math
+> L_{d,K}(c)=[t^K]\log(1+c_1t+\cdots+c_dt^d),\qquad G_{d,K}=\nabla_c L_{d,K}.
+> ```
+>
+> The map $`G_{d,K}:\mathbb C^d\to\mathbb C^d`$ is finite and its generic fiber consists of exactly $`\binom{K-1}{d}`$ distinct points.
+
+**Corollary** (Scalar and diagonal lower bound) · `cor:diag`
+
+> For $`K\gt d`$, any real arithmetic computation tree for $`F_{n,d,K}`$, even on a neighborhood of zero symmetric coefficients, has cost at least
+>
+> ```math
+> \Omega\!\left(n\log\binom{K-1}{d}\right).
+> ```
+>
+> For the scalar problem $`L_{d,K}`$ itself this is a lower bound of $`\Omega(\log\binom{K-1}{d})`$.
+
+**Corollary** (Uniformly positive, nearly identity matrix polynomials)
+
+> For any fixed or dimension-dependent $`\eta\gt 0`$, the lower bounds for symmetric inputs hold under the promise
+>
+> ```math
+> \sum_{j=1}^d\|A_j\|_2\lt \min(1,\eta).
+> ```
+>
+> In particular $`P(t)`$ is positive definite for every real $`t\in[-1,1]`$ and is uniformly within operator norm $`\eta`$ of the identity there.
+
+**Corollary** (A sharp scalar remote-coefficient bound)
+
+> For $`d\ge1`$, $`K\ge1`$, $`h=\min(d,K)`$, the exact scalar arithmetic cost of $`[t^K]\log(1+\sum_{j=1}^d c_jt^j)`$ is bounded below by $`\Omega(h\log(1+K/h))`$ for $`K\ge2`$, and above by $`\widetilde O(h\log(1+K/h))`$ (polylogarithms in $`2+h`$ only). The $`K=1`$ case is a direct input copy.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
 ### robust_border_complexity
 
 **Finite-precision arithmetic hardness on small rational test sets — A linear sampling law from border-circuit lower bounds** — [`paper.tex`](packages/theoretical-computer-science/robust_border_complexity/paper.tex)
@@ -19740,6 +20004,95 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
+
+### tree_path_complexity
+
+**Exact Complexity of Batched Tree-Path Matrix Statistics — A sharp incidence-matroid bound, an instance-sensitive tensor law, and one-scalar hardness** — [`paper.tex`](packages/theoretical-computer-science/tree_path_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/tree_path_complexity/README.md).
+
+**Theorem** (Finite tensor equivalence) · `th:finite`
+
+> Over every field,
+>
+> ```math
+> \frac{1}{3}\mathop{\mathrm{R}}_F(D)\le \mathop{\mathrm{R}}_F(T)\le\mathop{\mathrm{R}}_F(D),\qquad
+>  \frac{1}{3}\widetilde{\mathop{\mathrm{R}}}_F(D)\le\widetilde{\mathop{\mathrm{R}}}_F(T)\le\widetilde{\mathop{\mathrm{R}}}_F(D).
+> ```
+>
+> If the tree is a path graph, $`3`$ may be replaced by $`2`$. More precisely, $`D`$ is a restriction of three independent copies of $`T`$, and $`T`$ is a restriction of $`D`$. The factor three in the independent-signature partition underlying this assertion cannot be reduced to two for general trees.
+
+**Theorem** (Instance-optimal exponent) · `th:instance`
+
+> Assume Inputs R and S below. Put $`H=2+N+q+p+d`$. For every fixed $`\epsilon\gt 0`$, the workload \[eq:workload\] and the scalar \[eq:scalar\] both have formal arithmetic upper bound
+>
+> ```math
+> O_{F,\epsilon}\big(H^\epsilon(\mathcal D+qpd)\big).
+> ```
+>
+> Their cost is $`\Omega(\mathcal D+qpd)`$ in the formal division-free model, including explicit output writes for the vector version. Over $`\mathbb R`$ this lower bound also holds on every nonempty open data domain in the bounded-arity smooth model, with constant depending only on the arity. Equivalently, the sharp exponent is that of $`\mathcal B+qpd`$, since
+>
+> ```math
+> \mathcal D\le\mathcal B\le2(1+\lfloor\log_2 N\rfloor)\mathcal D.
+> ```
+>
+> The upper bound uses only $`O((N+q)\mathop{\mathrm{polylog}}H)`$ additional discrete operations for structural preprocessing.
+
+**Theorem** (Worst-case phase law) · `th:worst`
+
+> For $`1\le L\le N`$, constrain all query lengths to at most $`L`$ and set
+>
+> ```math
+> h=\min\lbrace L,\max(1,\lceil N/q\rceil)\rbrace ,\qquad
+>  \rho(p,h,d)=\widetilde{\mathop{\mathrm{R}}}_F(\mathsf{MM}(p,h,d)).
+> ```
+>
+> Under Inputs R and S, the worst-case arithmetic cost of either version is between $`c q\rho(p,h,d)`$ and $`C_\epsilon H^\epsilon q\rho(p,h,d)`$. The lower bound is already attained to this accuracy on a path graph and, over the reals, survives arbitrary open data restrictions in the smooth model. If $`N=n^{\nu+o(1)},\ q=n^{\beta+o(1)},\ L=n^{\lambda+o(1)},\ p=n^{u+o(1)},\ d=n^{v+o(1)}`$, then the optimal exponent in $`n`$ is
+>
+> ```math
+> \boxed{\beta+\Omega(u,\gamma,v),\quad \gamma=\min\lbrace \lambda,(\nu-\beta)_+\rbrace .}
+> ```
+>
+> The parameters are nonnegative, with $`\lambda\le\nu`$; the exponent is interpreted by continuity at zero. For equal features $`u=v=\alpha\gt 0`$, the law becomes
+>
+> ```math
+> \begin{cases}
+>  \beta+2\alpha,&0\le\gamma\le\alpha/2,\\[2pt]
+>  \beta+\alpha+\gamma+\alpha^2/(4\gamma),&\gamma\gt \alpha/2.
+>  \end{cases}
+> ```
+
+**Corollary** (Three independent families) · `cor:partition`
+
+> $`\Sigma`$ partitions into at most three linearly independent sets (at most two on a path graph).
+
+**Proposition** (Sharpness of the structural constant) · `prop:sharp`
+
+> For every $`r\ge3`$ there exist $`r`$ query paths on a tree with $`3r-3`$ distinct nonzero signatures, spanning rank $`r`$ over every field. For $`r\ge4`$ at least three independent sets are needed. On an interval, $`r\ge2`$ overlapping queries can yield $`2r-1`$ distinct nonzero signatures of rank $`r`$, so one independent set need not suffice.
+
+**Proposition** (Explicit workload price) · `prop:price`
+
+> Under Inputs R and S,
+>
+> ```math
+> \mathcal D=\max_{a\in K}(pd)^{a_3}p^{a_1}d^{a_2}
+>  \sum_{s\in\Sigma}m_s^{a_1+a_2}.
+> ```
+>
+> In particular the tensor cost depends, up to factor three in asymptotic rank, only on the multiplicity histogram of the nonzero signatures, not on their detailed incidence pattern. The inequalities \[eq:compare\] hold.
+
+**Corollary** (Centered and normalized cross-covariances) · `cor:center`
+
+> Over $`\mathbb R`$, suppose $`N\ge2`$ and $`2\le L\le N`$. Replace each $`M_i`$ by the centered statistic
+>
+> ```math
+> C_i=M_i-|P_i|^{-1}\left(\sum_{e\in P_i}x_e\right)
+>                          \left(\sum_{e\in P_i}y_e\right)^{\mathsf T}.
+> ```
+>
+> The same worst-case exponent \[eq:phase\] holds for the explicit $`C_i`$ and for the single scalar $`\sum_i\langle W_i,C_i\rangle`$, also after dividing $`C_i`$ by $`|P_i|`$ or by $`|P_i|-1`$ when paths have length at least two. The lower bound holds on every nonempty open data domain for fixed hard workloads. The sharp worst case for symmetric covariance of $`2p`$ features (with arbitrary independent scalar readout entries) likewise has the equal-feature exponent.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
 ### tree_tensor_activation
 
