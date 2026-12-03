@@ -135,7 +135,7 @@ def scalarTable (E b m z : PTm n) : PTm n :=
 
 ipra_subst scalarTable [subst_table,subst_pairT]
 
-private theorem scalar_at (E b m z r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) :
+theorem scalar_at (E b m z r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (scalarTable E b m z) r j ≐ power z (exponentAt E b r j) := by
   refine (table_lookup scalarBody m m (pairT E (pairT b z)) r j hr hj).eqTrans ?_
   simp only [scalarBody,subst_power,subst_exponentAt,subst_fstT,subst_sndT,Syn.subst_var,

@@ -42,12 +42,27 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private def identityMinorBody : PTm 3 :=
   delta (entry (fstT (var 2)) (var 0)) (entry (sndT (var 2)) (var 1))
 
+/-- The submatrix of the identity selected by the two ordered row lists. -/
+def identityMinorTable (P Q h : PTm n) : PTm n :=
+  table identityMinorBody h h (pairT P Q)
+
+ipra_subst identityMinorTable [subst_table,subst_pairT]
+
+theorem identity_minor_lookup (P Q h i j : PTm n) (hi : Γ ⊢[PRAAx] lt i h)
+    (hj : Γ ⊢[PRAAx] lt j h) :
+    Γ ⊢[PRAAx] cell (identityMinorTable P Q h) i j ≐ delta (entry P i) (entry Q j) := by
+  refine (table_lookup identityMinorBody h h (pairT P Q) i j hi hj).eqTrans ?_
+  simp only [identityMinorBody,subst_delta,subst_entry,subst_fstT,subst_sndT,Syn.subst_var,
+    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
+  ipra_congr (delta (entry (var 0) (var 1)) (entry (var 2) (var 3)) : PTm 4)
+    with [fst_pair P Q,.eqRefl i,snd_pair P Q,.eqRefl j]
+
 /-- The actual identity minor selected by the two ordered row lists.
 A column in a chosen marking may use an arbitrary row order. -/
 def identityMinor (P Q h : PTm n) : PTm n :=
-  scalarDet (table identityMinorBody h h (pairT P Q)) h
+  scalarDet (identityMinorTable P Q h) h
 
-ipra_subst identityMinor [subst_scalarDet,subst_table,subst_pairT]
+ipra_subst identityMinor [subst_scalarDet,subst_identityMinorTable]
 
 private def columnBody : PTm 2 :=
   identityMinor

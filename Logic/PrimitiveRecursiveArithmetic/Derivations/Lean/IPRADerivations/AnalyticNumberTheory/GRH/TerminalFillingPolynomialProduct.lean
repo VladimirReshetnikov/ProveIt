@@ -98,7 +98,7 @@ where
       Γ ⊢[PRAAx] length P ≐ succ (pred (length P)) :=
     h.eqTrans (congrSucc ((congrPred h).eqTrans (pred_succ _))).eqSymm
 
-private def scalarBody : PTm 2 :=
+def scalarBody : PTm 2 :=
   scalarMinor (entry (fstT (var 1)) (var 0)) (fstT (sndT (var 1))) (sndT (sndT (var 1)))
 
 /-- Multiply the actual specialized minors over the same list of columns. -/
@@ -113,6 +113,12 @@ private theorem scalar_body_at (F b d z : PTm n) :
   have h := snd_pair (Γ := Γ) F (pairT b z)
   ipra_congr (scalarMinor (entry (var 0) (var 1)) (var 2) (var 3) : PTm 4)
     with [fst_pair F (pairT b z),.eqRefl d,h.fstE,h.sndE]
+
+/-- The factor in the literal filling-value fold is the selected scalar determinant. -/
+theorem scalar_column_at (F b d z : PTm n) :
+    Γ ⊢[PRAAx] inst2 scalarBody d (pairT F (pairT b z)) ≐
+      scalarDet (scalarTable (fstT (entry F d)) b (sndT (entry F d)) z) (sndT (entry F d)) :=
+  scalar_body_at F b d z
 
 private def valueLaw (F b d z : PTm n) : Fm PTm n :=
   evaluate (fillingPolynomial F b d) z ≐ fillingValue F b d z

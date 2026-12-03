@@ -1,3 +1,5 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingSelectedSpecialization
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingPolynomialProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingMinorAction
 
 /-!
@@ -293,25 +295,32 @@ private theorem factors_of_word (F d m u : PTm n) (h : Γ ⊢[PRAAx] fillingVali
     ((term_split F' (Syn.shift d) (var 0) a valid Prf.hyp0).eqTrans (qmul_congr l.eqSymm r.eqSymm))
   simpa only [Δ, F', m', u', L, R, data, Syn.shift, subst_choiceData, multiply_body_at] using e
 
-def actionSummand : PTm 2 :=
-  qmul (choiceProduct leftFillingTerm (fstT (var 1)) (fstT (sndT (var 1))) (var 0) (sndT (sndT (var 1))))
-    (choiceProduct rightFillingTerm (fstT (var 1)) (fstT (sndT (var 1))) (var 0) (sndT (sndT (var 1))))
+private def pairedActionSummand (left right : PTm 3) : PTm 2 :=
+  qmul (choiceProduct left (fstT (var 1)) (fstT (sndT (var 1))) (var 0) (sndT (sndT (var 1))))
+    (choiceProduct right (fstT (var 1)) (fstT (sndT (var 1))) (var 0) (sndT (sndT (var 1))))
+
+def actionSummand : PTm 2 := pairedActionSummand leftFillingTerm rightFillingTerm
 
 /-- For each intermediate word, multiply the two original filling-action products. -/
 def summedFillingAction (F d : PTm n) : PTm n :=
   gsum actionSummand (pw (fillingRadix F d) d) (tupleData (fillingRadix F d) d F)
 
-theorem separated_read (F d m u : PTm n) :
-    Γ ⊢[PRAAx] inst2 actionSummand u (tupleData m d F) ≐
-      qmul (choiceProduct leftFillingTerm m d u F) (choiceProduct rightFillingTerm m d u F) := by
-  change Γ ⊢[PRAAx] Syn.subst ![u, tupleData m d F] actionSummand ≐ _
-  simp only [actionSummand, subst_choiceProduct, LeanProofs.IPRA.Analysis.GaussianRationalHorner.subst_qmul,
+private theorem paired_read (left right : PTm 3) (F d m u : PTm n) :
+    Γ ⊢[PRAAx] inst2 (pairedActionSummand left right) u (tupleData m d F) ≐
+      qmul (choiceProduct left m d u F) (choiceProduct right m d u F) := by
+  change Γ ⊢[PRAAx] Syn.subst ![u, tupleData m d F] (pairedActionSummand left right) ≐ _
+  simp only [pairedActionSummand, subst_choiceProduct, LeanProofs.IPRA.Analysis.GaussianRationalHorner.subst_qmul,
     subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact qmul_congr
     (LeanProofs.IPRA.Analysis.GaussianRationalTupleExpansion.choice_product_congr _ (fst_pair _ _)
       (snd_pair _ _).fstE (.eqRefl _) (snd_pair _ _).sndE)
     (LeanProofs.IPRA.Analysis.GaussianRationalTupleExpansion.choice_product_congr _ (fst_pair _ _)
       (snd_pair _ _).fstE (.eqRefl _) (snd_pair _ _).sndE)
+
+theorem separated_read (F d m u : PTm n) :
+    Γ ⊢[PRAAx] inst2 actionSummand u (tupleData m d F) ≐
+      qmul (choiceProduct leftFillingTerm m d u F) (choiceProduct rightFillingTerm m d u F) :=
+  paired_read leftFillingTerm rightFillingTerm F d m u
 
 /-- Finite tensor action multiplicativity, over the literal products and summand codes. -/
 theorem filling_action_mul (F d : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d) :
@@ -331,5 +340,401 @@ theorem filling_action_mul (F d : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d) :
 theorem filling_action_mul_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (fillingValid (var 0) (var 1) ⟶ fillingProduct (var 0) (var 1) ≐ summedFillingAction (var 0) (var 1)) :=
   closeUniv 2 (.impI (filling_action_mul _ _ Prf.hyp0))
+
+section IdentityAction
+
+open LeanProofs.IPRA.Analysis.GaussianScalarIdentityDeterminant (identityTable subst_identityTable)
+open TerminalFillingIdentityMinor (selected_identity_minor selected_identity_product)
+open TerminalWeylCoefficientSplit (identityMinor subst_identityMinor)
+
+/-- The left matrix in every original column record is the literal identity. -/
+def identityActions (F d : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift d) ⟶
+    scalarFields (fstT (entry (Syn.shift F) (var 0))) 0 ≐ identityTable (dimension (entry (Syn.shift F) (var 0))))
+
+ipra_subst identityActions [subst_scalarFields,subst_fstT,subst_entry,subst_identityTable,subst_dimension,
+  Syn.subst_shift,Syn.shift_subst]
+
+private theorem identity_action_at (F d i : PTm n)
+    (h : Γ ⊢[PRAAx] identityActions F d) (hi : Γ ⊢[PRAAx] lt i d) :
+    Γ ⊢[PRAAx] scalarFields (fstT (entry F i)) 0 ≐ identityTable (dimension (entry F i)) := by
+  have gate : Γ ⊢[PRAAx] lt i d ⟶ scalarFields (fstT (entry F i)) 0 ≐ identityTable (dimension (entry F i)) := by
+    simpa only [identityActions,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_scalarFields,subst_fstT,subst_entry,
+      subst_identityTable,subst_dimension,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE i
+  exact .impE gate hi
+
+private def unactedMinor (c : PTm n) : PTm n :=
+  scalarDet (minorTable (scalarFields (fstT c) 1) (scalarFields (fstT c) 2)
+    (scalarFields (fstT c) 3) (dimension c) (height c)) (height c)
+
+ipra_subst unactedMinor [subst_scalarDet,subst_minorTable,subst_scalarFields,subst_fstT,subst_dimension,subst_height]
+
+private def unactedBody : PTm 2 := unactedMinor (entry (var 1) (var 0))
+
+/-- The product of the selected minors of the original right matrices. -/
+def originalFillingValue (F d : PTm n) : PTm n := qprod unactedBody d F
+
+ipra_subst originalFillingValue [subst_qprod]
+
+private theorem original_minor_at (F d i : PTm n) (ha : Γ ⊢[PRAAx] identityActions F d)
+    (hv : Γ ⊢[PRAAx] fillingValid F d) (hi : Γ ⊢[PRAAx] lt i d) :
+    Γ ⊢[PRAAx] inst2 productMinorBody i F ≐ inst2 unactedBody i F := by
+  let c := entry F i
+  have h : Γ ⊢[PRAAx] scalarFields (fstT c) 0 ≐ identityTable (dimension c) := identity_action_at F d i ha hi
+  have gate := valid_at F d i hv hi
+  have hm : Γ ⊢[PRAAx] columnProductMinor c ≐
+      scalarDet (minorTable (rightMap (identityTable (dimension c)) (scalarFields (fstT c) 1)
+        (dimension c) (dimension c) (dimension c))
+        (scalarFields (fstT c) 2) (scalarFields (fstT c) 3) (dimension c) (height c)) (height c) := by
+    unfold columnProductMinor
+    ipra_congr (scalarDet (minorTable (rightMap (var 0) (var 1) (var 4) (var 4) (var 4))
+      (var 2) (var 3) (var 4) (var 5)) (var 5) : PTm 6)
+      with [h,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _]
+  simp only [productMinorBody,unactedBody,inst2,subst_columnProductMinor,subst_unactedMinor,subst_entry,
+    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  unfold unactedMinor
+  exact hm.eqTrans (selected_identity_product _ _ _ _ _ gate.andE₁ gate.andE₂)
+
+/-- The literal all-column identity action preserves the original filling value. -/
+theorem identity_action_value (F d : PTm n) (ha : Γ ⊢[PRAAx] identityActions F d)
+    (hv : Γ ⊢[PRAAx] fillingValid F d) :
+    Γ ⊢[PRAAx] fillingProduct F d ≐ originalFillingValue F d := by
+  refine product_congr_bounded productMinorBody unactedBody d F F (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
+  have hs : Δ ⊢[PRAAx] identityActions (Syn.shift F) (Syn.shift d) := by
+    simpa only [Δ,Fm.shift,Syn.shift,subst_identityActions] using ha.shift.wk
+  have ht : Δ ⊢[PRAAx] fillingValid (Syn.shift F) (Syn.shift d) := by
+    simpa only [Δ,Fm.shift,Syn.shift,subst_fillingValid] using hv.shift.wk
+  exact original_minor_at (Syn.shift F) (Syn.shift d) (var 0) hs ht Prf.hyp0
+
+/-- The left factor in a padded word uses the original products of identity minors. -/
+def identityFactor (c u : PTm n) : PTm n :=
+  select (retained c u) qzero
+    (identityMinor (scalarFields (fstT c) 2) (digitRows (dimension c) (height c) u) (height c))
+
+ipra_subst identityFactor [subst_select,subst_retained,subst_qzero,subst_identityMinor,subst_scalarFields,
+  subst_fstT,subst_digitRows,subst_dimension,subst_height]
+
+def identityFillingTerm : PTm 3 := identityFactor (entry (var 2) (var 0)) (var 1)
+
+private theorem digit_selection (b h u : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] selectionIn (digitRows b h u) h b := by
+  unfold selectionIn
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift h) :: Γ.map Fm.shift
+  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift h) := Prf.hyp0
+  have read := TerminalRowMultiplicity.digit_rows_at (Γ := Δ) (Syn.shift b) (Syn.shift u) hi
+  have bound := Foundations.FiniteSetExponential.dg_lt (Γ := Δ)
+    (Common.pos_of_one_le (Order.shift_one_le hb)).wk (var 0) (Syn.shift u)
+  simpa only [Δ,Syn.shift,subst_digitRows] using lt_congr read.eqSymm (.eqRefl _) bound
+
+private theorem identity_factor_at (F d i u : PTm n) (ha : Γ ⊢[PRAAx] identityActions F d)
+    (hv : Γ ⊢[PRAAx] fillingValid F d) (hi : Γ ⊢[PRAAx] lt i d) :
+    Γ ⊢[PRAAx] inst3 leftFillingTerm i u F ≐ inst3 identityFillingTerm i u F := by
+  rw [left_at]
+  have body : inst3 identityFillingTerm i u F = identityFactor (entry F i) u := by
+    simp only [identityFillingTerm,inst3,subst_identityFactor,subst_entry,Syn.subst_var,Matrix.cons_val_zero,
+      Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
+  rw [body]
+  let c := entry F i
+  have h := identity_action_at F d i ha hi
+  have valid := valid_at F d i hv hi
+  refine .orE (zero_or_succ (height c)) ?_ ?_
+  · have dimGate : (height c ≐ zero) :: Γ ⊢[PRAAx] selectionIn
+        (digitRows (dimension c) (height c) u) (height c) (dimension c) := by
+      unfold selectionIn
+      refine .allI (.impI ?_)
+      have h0 := (Prf.hyp0 : (height c ≐ zero) :: Γ ⊢[PRAAx] height c ≐ zero)
+      let Δ := lt (var 0) (Syn.shift (height c)) :: ((height c ≐ zero) :: Γ).map Fm.shift
+      have eq : Δ ⊢[PRAAx] Syn.shift (height c) ≐ zero := by
+        simpa only [Δ,Fm.shift,Fm.subst_eq,Syn.shift,ConciseIPRA.PTm.subst_zero] using h0.shift.wk
+      exact lt_zero_absurd _ (lt_congr (.eqRefl _) eq Prf.hyp0)
+    exact identity_factor_finish c u h.wk valid.andE₁.wk dimGate
+  · let Δ := (height c ≐ succ (pred (height c))) :: Γ
+    have hzero : Δ ⊢[PRAAx] lt zero (height c) := lt_congr (.eqRefl _) Prf.hyp0.eqSymm (zero_lt_succ _)
+    have pos := TerminalFillingMinorAction.selection_in_at valid.andE₁.wk hzero
+    have hb : Δ ⊢[PRAAx] le one (dimension c) := lt_of_le_of_lt (zero_le _) pos
+    exact identity_factor_finish c u h.wk valid.andE₁.wk (digit_selection _ _ _ hb)
+where
+  identity_factor_finish {n : ℕ} {Γ : List (Fm PTm n)} (c u : PTm n)
+      (h : Γ ⊢[PRAAx] scalarFields (fstT c) 0 ≐ identityTable (dimension c))
+      (hp : Γ ⊢[PRAAx] selectionIn (scalarFields (fstT c) 2) (height c) (dimension c))
+      (hq : Γ ⊢[PRAAx] selectionIn (digitRows (dimension c) (height c) u) (height c) (dimension c)) :
+      Γ ⊢[PRAAx] leftFactor c u ≐ identityFactor c u := by
+    have e : Γ ⊢[PRAAx]
+        scalarDet (minorTable (scalarFields (fstT c) 0) (scalarFields (fstT c) 2)
+          (digitRows (dimension c) (height c) u) (dimension c) (height c)) (height c) ≐
+        scalarDet (minorTable (identityTable (dimension c)) (scalarFields (fstT c) 2)
+          (digitRows (dimension c) (height c) u) (dimension c) (height c)) (height c) := by
+      ipra_congr (scalarDet (minorTable (var 0) (var 1) (var 2) (var 3) (var 4)) (var 4) : PTm 5)
+        with [h,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _]
+    unfold leftFactor identityFactor
+    ipra_congr (select (var 0) (var 1) (var 2) : PTm 3)
+      with [.eqRefl _, .eqRefl _, e.eqTrans (selected_identity_minor _ _ _ _ hp hq)]
+
+/-- Each original left filling factor is the padded product of the selected identity minors. -/
+theorem identity_choice_product (F d u : PTm n) (ha : Γ ⊢[PRAAx] identityActions F d)
+    (hv : Γ ⊢[PRAAx] fillingValid F d) :
+    Γ ⊢[PRAAx] choiceProduct leftFillingTerm (fillingRadix F d) d u F ≐
+      choiceProduct identityFillingTerm (fillingRadix F d) d u F := by
+  let m := fillingRadix F d
+  let D := choiceData m u F
+  refine product_congr_bounded (choiceBody leftFillingTerm) (choiceBody identityFillingTerm) d D D
+    (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
+  let F' := Syn.shift F
+  let d' := Syn.shift d
+  let m' := fillingRadix F' d'
+  let u' := Syn.shift u
+  let j := Foundations.RuntimePermutationWords.digit m' u' (var 0)
+  have hs : Δ ⊢[PRAAx] identityActions F' d' := by
+    simpa only [Δ,F',d',Fm.shift,Syn.shift,subst_identityActions] using ha.shift.wk
+  have ht : Δ ⊢[PRAAx] fillingValid F' d' := by
+    simpa only [Δ,F',d',Fm.shift,Syn.shift,subst_fillingValid] using hv.shift.wk
+  have e := (choice_body_at (Γ := Δ) leftFillingTerm m' u' F' (var 0)).eqTrans
+    ((identity_factor_at F' d' (var 0) j hs ht Prf.hyp0).eqTrans
+      (choice_body_at identityFillingTerm m' u' F' (var 0)).eqSymm)
+  simpa only [Δ,F',d',m',u',D,m,Syn.shift,subst_choiceData,subst_fillingRadix] using e
+
+theorem identity_action_value_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
+    (identityActions (var 0) (var 1) ⟶ fillingValid (var 0) (var 1) ⟶
+      fillingProduct (var 0) (var 1) ≐ originalFillingValue (var 0) (var 1)) :=
+  closeUniv 2 (.impI (.impI (identity_action_value _ _ Prf.hyp1 Prf.hyp0)))
+
+open TerminalFillingSelectedSpecialization (selectLabels subst_selectLabels selected_specialization)
+open TerminalFillingPolynomialMinor (scalarTable subst_scalarTable)
+open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalar_fields_at)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence sequence_decode)
+
+/-- Store the full matrix of original variable labels and two selections. -/
+def labelColumn (E P Q b h : PTm n) : PTm n := columnData E zero P Q b h
+
+private def selectedLabelColumn (c : PTm n) : PTm n :=
+  TerminalFillingPolynomialProduct.column
+    (selectLabels (scalarFields (fstT c) 0) (scalarFields (fstT c) 2) (scalarFields (fstT c) 3) (height c))
+    (height c)
+
+ipra_subst selectedLabelColumn [TerminalFillingPolynomialProduct.subst_column,subst_selectLabels,
+  subst_scalarFields,subst_fstT,subst_height]
+
+private def selectedLabelBody : PTm 2 := selectedLabelColumn (entry (var 1) (var 0))
+
+/-- The original filling program's inputs, computed from the same column labels. -/
+def selectedLabelColumns (F d : PTm n) : PTm n := sequence selectedLabelBody d F
+
+ipra_subst selectedLabelColumns [subst_sequence]
+
+private theorem selected_label_column_at (F d i : PTm n) (hi : Γ ⊢[PRAAx] lt i d) :
+    Γ ⊢[PRAAx] entry (selectedLabelColumns F d) i ≐ selectedLabelColumn (entry F i) := by
+  simpa only [selectedLabelColumns,selectedLabelBody,inst2,subst_selectedLabelColumn,subst_entry,
+    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using sequence_decode selectedLabelBody hi (x := F)
+
+private def evaluatedLabelColumn (c b z : PTm n) : PTm n :=
+  columnData (identityTable (dimension c)) (scalarTable (scalarFields (fstT c) 0) b (dimension c) z)
+    (scalarFields (fstT c) 2) (scalarFields (fstT c) 3) (dimension c) (height c)
+
+ipra_subst evaluatedLabelColumn [subst_columnData,subst_identityTable,subst_scalarTable,
+  subst_scalarFields,subst_fstT,subst_dimension,subst_height]
+
+private def evaluatedLabelBody : PTm 2 :=
+  evaluatedLabelColumn (entry (fstT (var 1)) (var 0)) (fstT (sndT (var 1))) (sndT (sndT (var 1)))
+
+/-- The numerical identity action, compiled from a shared set of full variable labels. -/
+def evaluatedLabelColumns (F b d z : PTm n) : PTm n :=
+  sequence evaluatedLabelBody d (pairT F (pairT b z))
+
+ipra_subst evaluatedLabelColumns [subst_sequence,subst_pairT]
+
+private theorem evaluated_label_column_at (F b d z i : PTm n) (hi : Γ ⊢[PRAAx] lt i d) :
+    Γ ⊢[PRAAx] entry (evaluatedLabelColumns F b d z) i ≐ evaluatedLabelColumn (entry F i) b z := by
+  refine (sequence_decode evaluatedLabelBody hi (x := pairT F (pairT b z))).eqTrans ?_
+  simp only [evaluatedLabelBody,inst2,subst_evaluatedLabelColumn,subst_entry,subst_fstT,subst_sndT,
+    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  have tail := snd_pair (Γ := Γ) F (pairT b z)
+  ipra_congr (evaluatedLabelColumn (entry (var 0) (var 1)) (var 2) (var 3) : PTm 4)
+    with [fst_pair F (pairT b z),.eqRefl i,tail.fstE,tail.sndE]
+
+private theorem evaluated_field_at (F b d z i : PTm n) (k : Fin 4) (hi : Γ ⊢[PRAAx] lt i d) :
+    Γ ⊢[PRAAx] scalarFields (fstT (entry (evaluatedLabelColumns F b d z) i)) k ≐
+      ![identityTable (dimension (entry F i)), scalarTable (scalarFields (fstT (entry F i)) 0) b
+        (dimension (entry F i)) z, scalarFields (fstT (entry F i)) 2, scalarFields (fstT (entry F i)) 3] k := by
+  let c := entry F i
+  let A := identityTable (dimension c)
+  let B := scalarTable (scalarFields (fstT c) 0) b (dimension c) z
+  let P := scalarFields (fstT c) 2
+  let Q := scalarFields (fstT c) 3
+  have e := (congrFst (evaluated_label_column_at F b d z i hi)).eqTrans
+    (fst_pair (scalarData A B P Q) (pairT (dimension c) (height c)))
+  have q : Γ ⊢[PRAAx] scalarFields (fstT (entry (evaluatedLabelColumns F b d z) i)) k ≐ scalarFields (scalarData A B P Q) k := by
+    ipra_congr (scalarFields (var 0) k : PTm 1) with [e]
+  exact q.eqTrans (scalar_fields_at A B P Q k)
+
+private theorem evaluated_shape_at (F b d z i : PTm n) (hi : Γ ⊢[PRAAx] lt i d) :
+    Γ ⊢[PRAAx] sndT (entry (evaluatedLabelColumns F b d z) i) ≐ pairT (dimension (entry F i)) (height (entry F i)) := by
+  let c := entry F i
+  exact (congrSnd (evaluated_label_column_at F b d z i hi)).eqTrans
+    (snd_pair (scalarData (identityTable (dimension c)) (scalarTable (scalarFields (fstT c) 0) b (dimension c) z)
+      (scalarFields (fstT c) 2) (scalarFields (fstT c) 3)) (pairT (dimension c) (height c)))
+
+/-- The computed grid action uses the original identity matrix in every column. -/
+theorem evaluated_labels_identity (F b d z : PTm n) :
+    Γ ⊢[PRAAx] identityActions (evaluatedLabelColumns F b d z) d := by
+  unfold identityActions
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
+  let F' := Syn.shift F
+  let b' := Syn.shift b
+  let d' := Syn.shift d
+  let z' := Syn.shift z
+  let i : PTm (n+1) := var 0
+  have e := evaluated_field_at (Γ := Δ) F' b' d' z' i 0 Prf.hyp0
+  have dt : Δ ⊢[PRAAx] dimension (entry (evaluatedLabelColumns F' b' d' z') i) ≐ dimension (entry F' i) :=
+    (evaluated_shape_at (Γ := Δ) F' b' d' z' i Prf.hyp0).fstE
+  have eq : Δ ⊢[PRAAx] identityTable (dimension (entry (evaluatedLabelColumns F' b' d' z') i)) ≐
+      identityTable (dimension (entry F' i)) := by
+    ipra_congr (identityTable (var 0) : PTm 1) with [dt]
+  simpa only [Δ,F',b',d',z',i,Syn.shift,subst_evaluatedLabelColumns] using e.eqTrans eq.eqSymm
+
+private theorem selection_transport {P P' h h' b b' : PTm n}
+    (p : Γ ⊢[PRAAx] P ≐ P') (a : Γ ⊢[PRAAx] h ≐ h') (bnd : Γ ⊢[PRAAx] b ≐ b')
+    (hP : Γ ⊢[PRAAx] selectionIn P' h' b') : Γ ⊢[PRAAx] selectionIn P h b := by
+  let φ : Fm PTm 3 := selectionIn (var 0) (var 1) (var 2)
+  have agree : ∀ i : Fin 3, Γ ⊢[PRAAx] (![P',h',b'] : Fin 3 → PTm n) i ≐ (![P,h,b] : Fin 3 → PTm n) i := by
+    intro i
+    fin_cases i
+    · exact p.eqSymm
+    · exact a.eqSymm
+    · exact bnd.eqSymm
+  have good : Γ ⊢[PRAAx] φ.subst ![P',h',b'] := by
+    simpa only [φ,subst_selectionIn,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
+      Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using hP
+  have e := Prf.eqSubst φ ![P',h',b'] ![P,h,b] agree good
+  simpa only [φ,subst_selectionIn,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
+    Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using e
+
+/-- Compiling the scalar labels preserves all original index-range conditions. -/
+theorem evaluated_labels_valid (F b d z : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d) :
+    Γ ⊢[PRAAx] fillingValid (evaluatedLabelColumns F b d z) d := by
+  unfold fillingValid
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
+  let F' := Syn.shift F
+  let b' := Syn.shift b
+  let d' := Syn.shift d
+  let z' := Syn.shift z
+  let i : PTm (n+1) := var 0
+  have hs : Δ ⊢[PRAAx] fillingValid F' d' := by
+    simpa only [Δ,F',d',Fm.shift,Syn.shift,subst_fillingValid] using h.shift.wk
+  have good := valid_at F' d' i hs Prf.hyp0
+  have e := evaluated_shape_at (Γ := Δ) F' b' d' z' i Prf.hyp0
+  have left := selection_transport (evaluated_field_at F' b' d' z' i 2 Prf.hyp0) e.sndE e.fstE good.andE₁
+  have right := selection_transport (evaluated_field_at F' b' d' z' i 3 Prf.hyp0) e.sndE e.fstE good.andE₂
+  have v : Δ ⊢[PRAAx] columnValid (entry (evaluatedLabelColumns F' b' d' z') i) := .andI left right
+  simpa only [Δ,F',b',d',z',i,Syn.shift,subst_evaluatedLabelColumns] using v
+
+private theorem column_product_read (A B P Q b h : PTm n) :
+    Γ ⊢[PRAAx] columnProductMinor (columnData A B P Q b h) ≐
+      scalarDet (minorTable (rightMap A B b b b) P Q b h) h := by
+  have e := fst_pair (Γ := Γ) (scalarData A B P Q) (pairT b h)
+  have d := snd_pair (Γ := Γ) (scalarData A B P Q) (pairT b h)
+  have f (i : Fin 4) := by
+    have fix : Γ ⊢[PRAAx] scalarFields (fstT (columnData A B P Q b h)) i ≐ scalarFields (scalarData A B P Q) i := by
+      unfold columnData
+      ipra_congr (scalarFields (var 0) i : PTm 1) with [e]
+    exact fix.eqTrans (scalar_fields_at A B P Q i)
+  unfold columnProductMinor dimension height columnData
+  unfold columnData at f
+  ipra_congr (scalarDet (minorTable (rightMap (var 0) (var 1) (var 4) (var 4) (var 4))
+    (var 2) (var 3) (var 4) (var 5)) (var 5) : PTm 6)
+    with [f 0,f 1,f 2,f 3,d.fstE,d.sndE]
+
+private theorem identity_column_specialization (F b d z i : PTm n) (hv : Γ ⊢[PRAAx] fillingValid F d)
+    (hi : Γ ⊢[PRAAx] lt i d) :
+    Γ ⊢[PRAAx] inst2 productMinorBody i (evaluatedLabelColumns F b d z) ≐
+      inst2 TerminalFillingPolynomialProduct.scalarBody i (pairT (selectedLabelColumns F d) (pairT b z)) := by
+  let c := entry F i
+  let E := scalarFields (fstT c) 0
+  let P := scalarFields (fstT c) 2
+  let Q := scalarFields (fstT c) 3
+  let N := dimension c
+  let h := height c
+  let B := scalarTable E b N z
+  let E' := selectLabels E P Q h
+  have rc := evaluated_label_column_at F b d z i hi
+  have sc := selected_label_column_at F d i hi
+  have range := valid_at F d i hv hi
+  have left : Γ ⊢[PRAAx] inst2 productMinorBody i (evaluatedLabelColumns F b d z) ≐
+      scalarDet (minorTable (rightMap (identityTable N) B N N N) P Q N h) h := by
+    have step : Γ ⊢[PRAAx] columnProductMinor (entry (evaluatedLabelColumns F b d z) i) ≐
+        columnProductMinor (evaluatedLabelColumn c b z) := by
+      ipra_congr (columnProductMinor (var 0) : PTm 1) with [rc]
+    simpa only [productMinorBody,inst2,subst_columnProductMinor,subst_entry,Syn.subst_var,
+      Matrix.cons_val_zero,Matrix.cons_val_one] using step.eqTrans (column_product_read (identityTable N) B P Q N h)
+  have t := TerminalFillingPolynomialProduct.scalar_column_at (Γ := Γ) (selectedLabelColumns F d) b i z
+  have k : Γ ⊢[PRAAx] scalarDet (scalarTable (fstT (entry (selectedLabelColumns F d) i)) b
+        (sndT (entry (selectedLabelColumns F d) i)) z) (sndT (entry (selectedLabelColumns F d) i)) ≐
+      scalarDet (scalarTable E' b h z) h := by
+    have a := (congrFst sc).eqTrans (fst_pair E' h)
+    have c := (congrSnd sc).eqTrans (snd_pair E' h)
+    ipra_congr (scalarDet (scalarTable (var 0) (var 1) (var 2) (var 3)) (var 2) : PTm 4)
+      with [a,.eqRefl b,c,.eqRefl z]
+  exact left.eqTrans ((selected_identity_product B P Q N h range.andE₁ range.andE₂).eqTrans
+    ((selected_specialization E P Q b N h z range.andE₁ range.andE₂).eqTrans (t.eqTrans k).eqSymm))
+
+/-- Compiling full labels gives the exact scalar product used by the filling grid. -/
+theorem evaluated_labels_value (F b d z : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d) :
+    Γ ⊢[PRAAx] fillingProduct (evaluatedLabelColumns F b d z) d ≐
+      TerminalFillingPolynomialProduct.fillingValue (selectedLabelColumns F d) b d z := by
+  refine product_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
+  have hs : Δ ⊢[PRAAx] fillingValid (Syn.shift F) (Syn.shift d) := by
+    simpa only [Δ,Fm.shift,Syn.shift,subst_fillingValid] using h.shift.wk
+  simpa only [Δ,Syn.shift,subst_evaluatedLabelColumns,subst_selectedLabelColumns,subst_pairT] using
+    identity_column_specialization (Syn.shift F) (Syn.shift b) (Syn.shift d) (Syn.shift z) (var 0) hs Prf.hyp0
+
+theorem evaluated_labels_value_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
+    (fillingValid (var 0) (var 2) ⟶
+      fillingProduct (evaluatedLabelColumns (var 0) (var 1) (var 2) (var 3)) (var 2) ≐
+        TerminalFillingPolynomialProduct.fillingValue (selectedLabelColumns (var 0) (var 2))
+          (var 1) (var 2) (var 3)) :=
+  closeUniv 4 (.impI (evaluated_labels_value _ _ _ _ Prf.hyp0))
+
+/-- The scalar Cauchy–Binet expansion with literal identity minors as its left factors. -/
+def identityActionSum (F d : PTm n) : PTm n :=
+  gsum (pairedActionSummand identityFillingTerm rightFillingTerm)
+    (pw (fillingRadix F d) d) (tupleData (fillingRadix F d) d F)
+
+/-- The computed specialization is its reverse expansion over the padded increasing words. -/
+theorem evaluated_labels_identity_expansion (F b d z : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d) :
+    Γ ⊢[PRAAx] TerminalFillingPolynomialProduct.fillingValue (selectedLabelColumns F d) b d z ≐
+      identityActionSum (evaluatedLabelColumns F b d z) d := by
+  let A := evaluatedLabelColumns F b d z
+  have valid := evaluated_labels_valid F b d z h
+  have id := evaluated_labels_identity (Γ := Γ) F b d z
+  refine (evaluated_labels_value F b d z h).eqSymm.eqTrans ((filling_action_mul A d valid).eqTrans ?_)
+  unfold summedFillingAction identityActionSum
+  refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  let A' := Syn.shift A
+  let d' := Syn.shift d
+  let m' := fillingRadix A' d'
+  let u : PTm (n+1) := var 0
+  let Δ := lt u (Syn.shift (pw (fillingRadix A d) d)) :: Γ.map Fm.shift
+  have ha : Δ ⊢[PRAAx] identityActions A' d' := by
+    simpa only [Δ,A',d',Fm.shift,Syn.shift,subst_identityActions] using id.shift.wk
+  have hv : Δ ⊢[PRAAx] fillingValid A' d' := by
+    simpa only [Δ,A',d',Fm.shift,Syn.shift,subst_fillingValid] using valid.shift.wk
+  have left := separated_read (Γ := Δ) A' d' m' u
+  have right := paired_read (Γ := Δ) identityFillingTerm rightFillingTerm A' d' m' u
+  simpa only [Δ,A',d',m',u,Syn.shift,subst_tupleData,subst_fillingRadix,pw,subst_ap2] using
+    left.eqTrans ((qmul_congr (identity_choice_product A' d' u ha hv) (.eqRefl _)).eqTrans right.eqSymm)
+
+theorem evaluated_labels_identity_expansion_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
+    (fillingValid (var 0) (var 2) ⟶
+      TerminalFillingPolynomialProduct.fillingValue (selectedLabelColumns (var 0) (var 2))
+        (var 1) (var 2) (var 3) ≐
+        identityActionSum (evaluatedLabelColumns (var 0) (var 1) (var 2) (var 3)) (var 2)) :=
+  closeUniv 4 (.impI (evaluated_labels_identity_expansion _ _ _ _ Prf.hyp0))
+
+end IdentityAction
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingProductAction
