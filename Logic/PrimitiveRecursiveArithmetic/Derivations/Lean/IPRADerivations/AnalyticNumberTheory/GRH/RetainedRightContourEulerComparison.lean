@@ -46,7 +46,8 @@ private theorem translated_split_polynomial (R a b : PTm n) (e : Fin n → ℕ) 
   refine Finset.prod_congr rfl fun i hi => ?_
   rw [read_translated_entry R a i e (Finset.mem_range.1 hi)]
 
-private theorem reportPolynomial_translated (C q o J k : PTm n) (e : Fin n → ℕ) :
+/-- Interpret the translated report polynomial using its centered root occurrences. -/
+theorem reportPolynomial_translated (C q o J k : PTm n) (e : Fin n → ℕ) :
     let R := roots C q o J k
     let a := QuarticTaylorApproximation.anchor (termValue J e)
     reportPolynomial C q o J k e =
