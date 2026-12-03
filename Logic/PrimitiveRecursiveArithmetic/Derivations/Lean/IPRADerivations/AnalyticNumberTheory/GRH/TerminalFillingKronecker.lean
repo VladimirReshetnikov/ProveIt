@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 
-open LeanProofs.IPRA.Probability.Lotus (vB rB gσ inst2_rB inst2_gσ lotus_bounded)
+open LeanProofs.IPRA.Probability.Lotus (vB rB gσ inst2_rB inst2_gσ inst2_vB lotus_bounded)
 open LeanProofs.IPRA.Probability.Expectation (inst2_mul')
 open scoped Fm
 
@@ -253,5 +253,69 @@ theorem label_power_sum_congr (f : PTm 2) (x S b q : PTm n)
     rw [inst2_gσ]
     refine (power_weight_at _ _ _).eqTrans (congrPw (.eqRefl _) (choice_body_at _ _ _))
   simpa only [Δ, Syn.shift, subst_pairT] using hf.eqTrans term.eqSymm
+
+private theorem count_term_at (S b a j : PTm n) :
+    Γ ⊢[PRAAx] inst2 (vB unitBody choiceBody) j (pairT a (pairT S b)) ≐ eqb (entry S j) a := by
+  rw [inst2_vB, unit_body_at]
+  refine (one_mul _).eqTrans (Common.congrEqb ?_ (fst_pair _ _))
+  exact (congrInst2 choiceBody (.eqRefl _) (snd_pair _ _)).eqTrans (choice_body_at S b j)
+
+/-- When a label can occur at only one specified position, its
+multiplicity is the indicator read there. -/
+theorem label_count_single_candidate (S b q N a c v : PTm n)
+    (ha : Γ ⊢[PRAAx] lt a N) (hc : Γ ⊢[PRAAx] lt c q)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift q) ⟶
+      eqb (entry (Syn.shift S) (var 0)) (Syn.shift a) ≐ eqb (Syn.shift c) (var 0) * Syn.shift v)) :
+    Γ ⊢[PRAAx] entry (labelCounts S b q N) a ≐ v := by
+  refine (label_count_at S b q N a ha).eqTrans ?_
+  have pick := sum_delta (var 1 : PTm 2) (x := v) hc
+  have value : inst2 (var 1 : PTm 2) c v = v := by simp [inst2]
+  rw [value] at pick
+  refine (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))).eqTrans pick
+  let S' := Syn.shift S
+  let b' := Syn.shift b
+  let a' := Syn.shift a
+  let c' := Syn.shift c
+  let v' := Syn.shift v
+  let j : PTm (n+1) := var 0
+  let Δ := lt j (Syn.shift q) :: Γ.map Fm.shift
+  have left := count_term_at (Γ := Δ) S' b' a' j
+  have point : Δ ⊢[PRAAx] eqb (entry S' j) a' ≐ eqb c' j * v' :=
+    .impE h.allOpen.wk Prf.hyp0
+  have right : Δ ⊢[PRAAx] inst2 (dB (var 1 : PTm 2)) j (pairT c' v') ≐ eqb c' j * v' := by
+    rw [inst2_dB]
+    simp only [inst2, Syn.subst_var, Matrix.cons_val_one]
+    exact congrMul (Common.congrEqb (fst_pair c' v') (.eqRefl _)) (snd_pair c' v')
+  simpa only [Δ, S', b', a', c', v', j, Syn.shift, subst_pairT] using
+    left.eqTrans (point.eqTrans right.eqSymm)
+
+/-- When a label's second coordinate gives its column, its digit is
+the match at that one column. -/
+theorem label_count_at_column (S b q N a c : PTm n)
+    (ha : Γ ⊢[PRAAx] lt a N) (hc : Γ ⊢[PRAAx] lt c q)
+    (target : Γ ⊢[PRAAx] sndT a ≐ c)
+    (layout : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift q) ⟶
+      sndT (entry (Syn.shift S) (var 0)) ≐ var 0)) :
+    Γ ⊢[PRAAx] entry (labelCounts S b q N) a ≐ eqb (entry S c) a := by
+  refine label_count_single_candidate S b q N a c _ ha hc (.allI (.impI ?_))
+  let S' := Syn.shift S
+  let a' := Syn.shift a
+  let c' := Syn.shift c
+  let j : PTm (n+1) := var 0
+  let Δ := lt j (Syn.shift q) :: Γ.map Fm.shift
+  have read : Δ ⊢[PRAAx] sndT (entry S' j) ≐ j :=
+    .impE layout.allOpen.wk Prf.hyp0
+  have readTarget : Δ ⊢[PRAAx] sndT a' ≐ c' := by
+    simpa only [Δ, a', c', Fm.shift, Syn.shift, Fm.subst_eq, subst_sndT] using target.shift.wk
+  have actual : Δ ⊢[PRAAx] eqb (entry S' j) a' ≐ eqb c' j * eqb (entry S' c') a' := by
+    refine .orE (eq_or_ne c' j) ?_ ?_
+    · have replace : (c' ≐ j) :: Δ ⊢[PRAAx] eqb (entry S' j) a' ≐ eqb (entry S' c') a' :=
+        Common.congrEqb (entry_congr (.eqRefl S') Prf.hyp0.eqSymm) (.eqRefl a')
+      exact replace.eqTrans ((one_mul _).eqSymm.eqTrans (congrMul (eqb_of_eq Prf.hyp0) (.eqRefl _)).eqSymm)
+    · have none : neg (c' ≐ j) :: Δ ⊢[PRAAx] neg (entry S' j ≐ a') := by
+        refine .impI (.impE Prf.hyp1 ?_)
+        exact readTarget.wk.wk.eqSymm.eqTrans ((congrSnd Prf.hyp0).eqSymm.eqTrans read.wk.wk)
+      exact (eqb_of_ne none).eqTrans ((congrMul (eqb_of_ne Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
+  simpa only [Δ, S', a', c', j, Syn.shift, subst_eqb, subst_entry] using actual
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker
