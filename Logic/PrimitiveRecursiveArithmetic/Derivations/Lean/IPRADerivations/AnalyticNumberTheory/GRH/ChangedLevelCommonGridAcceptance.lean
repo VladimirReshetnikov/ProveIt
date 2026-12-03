@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevelCommonResolution
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevelInflatedGridMargin
+import IPRADerivations.AnalyticNumberTheory.GRH.NonprincipalReportGridAcceptance
 
 /-! # The literal retained grid at a single resolution for all divisors -/
 
@@ -13,10 +14,13 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open ChangedLevelCommonResolution (resolution)
 open ChangedLevelInflatedGridMargin (gridInput input_at_divisor_vertex)
-open ChangedLevelStoredMargin (strip productInputAt)
+open ChangedLevelStoredMargin (strip)
 open GeneratedExponentTables (count block)
 open GeneratedVertexNormSamples (samples vertexSamples)
 open PrincipalRightGridFormula (denominatorT firstT samplingPrecisionT)
+open OneSidedReportScaleTerms (reportJT reportLT)
+open CountedGridResolutionTerm (resolutionT)
+open NonprincipalReportGridAcceptance (nonprincipalAt)
 open QuadraticRightBoxGrid (centeredVertex)
 open RightGridVertexMargin (activeVertexContext liftGrid)
 open RationalArgmin (rationalLE)
@@ -34,8 +38,10 @@ ipra_subst resolution [
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem packet_accepts_at_resolution (q Q r J K L H D A B P C : PTm n)
-    (res : D = resolution Q K B P)
+/-- Transfer the inflated margin to the original nonprincipal bit at any
+shared resolution above the common floor. -/
+theorem packet_accepts_at_resolution (q Q r J K L H D A B P C : PTm n)
+    (hpay : Γ ⊢[PRAAx] le (resolution Q K B P) D)
     (hq : Γ ⊢[PRAAx] le one q) (hQ : Γ ⊢[PRAAx] le one Q) (hd : Γ ⊢[PRAAx] dvd q Q)
     (hr : Γ ⊢[PRAAx] lt r (count q)) (hJK : Γ ⊢[PRAAx] le J K)
     (hL : Γ ⊢[PRAAx] le one L) (hJ : Γ ⊢[PRAAx] le H (J+num 8))
@@ -45,9 +51,9 @@ private theorem packet_accepts_at_resolution (q Q r J K L H D A B P C : PTm n)
     Γ ⊢[PRAAx] RightGridAcceptance.nonprincipalBit (sndT row) q (fstT row) J L H D ≐ one := by
   let Δ := activeVertexContext q L H D Γ
   let S := denominatorT (liftGrid q) (liftGrid L) (liftGrid H) (liftGrid D)
-  have hlift : liftGrid D = resolution (liftGrid Q) (liftGrid K) (liftGrid B) (liftGrid P) := by
-    rw [res]
-    simp only [liftGrid, Syn.shift, subst_resolution]
+  have hp' : Δ ⊢[PRAAx] le (resolution (liftGrid Q) (liftGrid K) (liftGrid B) (liftGrid P)) (liftGrid D) := by
+    simpa only [liftGrid, Syn.shift, subst_resolution]
+      using (Order.shift_le (Order.shift_le hpay)).wk.wk.wk
   have hsLift : liftGrid (denominatorT q L H D) = S := by
     simp only [S, liftGrid, Syn.shift, PrincipalRightGridFormula.subst_denominatorT]
   have hq' : Δ ⊢[PRAAx] le one (liftGrid q) := (Order.shift_one_le (Order.shift_one_le hq)).wk.wk.wk
@@ -64,9 +70,7 @@ private theorem packet_accepts_at_resolution (q Q r J K L H D A B P C : PTm n)
   have hK' : Δ ⊢[PRAAx] le (liftGrid H) (liftGrid K+num 8) := by
     simpa only [liftGrid, Syn.shift, PTm.subst_add, PTm.subst_num]
       using (Order.shift_le (Order.shift_le hK)).wk.wk.wk
-  have hD' : Δ ⊢[PRAAx] le one (liftGrid D) := by
-    rw [hlift]
-    exact ChangedLevelCommonResolution.resolution_positive _ _ _ _
+  have hD' := le_trans (ChangedLevelCommonResolution.resolution_positive _ _ _ _) hp'
   have hS : Δ ⊢[PRAAx] le one S := PrincipalRightGridFormula.denominator_positive _ _ _ _ hq' hL' hD'
   have firstLift : liftGrid (firstT q L H D) = firstT (liftGrid q) (liftGrid L) (liftGrid H) (liftGrid D) := by
     simp only [liftGrid, Syn.shift, PrincipalRightGridFormula.subst_firstT]
@@ -98,21 +102,15 @@ private theorem packet_accepts_at_resolution (q Q r J K L H D A B P C : PTm n)
   have hprod := input_at_divisor_vertex (liftGrid q) (liftGrid Q) (liftGrid K) (liftGrid L) (liftGrid H)
     (liftGrid D) (liftGrid A) (liftGrid B) (liftGrid P) (liftGrid C) (var 1) (var 0)
     hg' hq' hQ' hd' hS hleft hright htop
-  let prodAt (d : PTm (n+2)) : Fm PTm (n+2) :=
-    productInputAt (liftGrid Q) (liftGrid K) (samplingPrecisionT d)
-      (centeredVertex (liftGrid K) S (liftGrid H) (var 1) (var 0))
-      (liftGrid A) (liftGrid B) (liftGrid P) (liftGrid C)
-  have prod : Δ ⊢[PRAAx] prodAt (resolution (liftGrid Q) (liftGrid K) (liftGrid B) (liftGrid P)) :=
-    congrArg prodAt hlift ▸ hprod
-  have threshold := ChangedLevelCommonResolution.stored_threshold (liftGrid q) (liftGrid Q)
+  have threshold := ChangedLevelCommonResolution.stored_threshold_at (liftGrid q) (liftGrid Q)
     (liftGrid r) (liftGrid J) (liftGrid K) S (liftGrid H) (var 1) (var 0) (liftGrid A) (liftGrid B)
-    (liftGrid P) (liftGrid C) hq' hQ' hd' hr' hJK' hs prod
-  let thresholdAt (s d : PTm (n+2)) : Fm PTm (n+2) :=
-    rationalLE (normalize (ZT.ofNat one) (d*d))
-      (entry (samples (liftGrid q) (liftGrid J) (samplingPrecisionT d)
+    (liftGrid P) (liftGrid C) (liftGrid D) hq' hQ' hd' hr' hJK' hs hp' hprod
+  let thresholdAt (s : PTm (n+2)) : Fm PTm (n+2) :=
+    rationalLE (normalize (ZT.ofNat one) (liftGrid D*liftGrid D))
+      (entry (samples (liftGrid q) (liftGrid J) (samplingPrecisionT (liftGrid D))
          (centeredVertex (liftGrid J) s (liftGrid H) (var 1) (var 0))) (succ (liftGrid r)))
-  have actual : Δ ⊢[PRAAx] thresholdAt (liftGrid (denominatorT q L H D)) (liftGrid D) :=
-    congrArg₂ thresholdAt hsLift.symm hlift.symm ▸ threshold
+  have actual : Δ ⊢[PRAAx] thresholdAt (liftGrid (denominatorT q L H D)) :=
+    congrArg thresholdAt hsLift.symm ▸ threshold
   exact GeneratedChangedLevelMargin.packet_accepts_of_stored_threshold q J L H D r hr actual
 
 /-- A supplied margin for the actual inflated grid implies the original
@@ -127,8 +125,22 @@ theorem packet_accepts (q Q r J K L H A B P C : PTm n)
     let D := resolution Q K B P
     let row := entry (block q) r
     Γ ⊢[PRAAx] RightGridAcceptance.nonprincipalBit (sndT row) q (fstT row) J L H D ≐ one :=
-  packet_accepts_at_resolution q Q r J K L H (resolution Q K B P) A B P C rfl
+  packet_accepts_at_resolution q Q r J K L H (resolution Q K B P) A B P C (le_refl _)
     hq hQ hd hr hJK hL hJ hK hg
+
+/-- Apply the same transfer to the exact counted-resolution checker at
+one report cutoff, with the requisite budget at that resolution. -/
+theorem counted_packet_accepts (q Q r K N y A B P C : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hQ : Γ ⊢[PRAAx] le one Q) (hd : Γ ⊢[PRAAx] dvd q Q)
+    (hr : Γ ⊢[PRAAx] lt r (count q)) (hJK : Γ ⊢[PRAAx] le (reportJT q y) K)
+    (hpay : Γ ⊢[PRAAx] le (resolution Q K B P) (resolutionT q (reportLT N) (reportJT q y+num 8)))
+    (hg : Γ ⊢[PRAAx] gridInput Q K (reportLT N) (reportJT q y+num 8)
+      (resolutionT q (reportLT N) (reportJT q y+num 8)) A B P C) :
+    let row := entry (block q) r
+    Γ ⊢[PRAAx] nonprincipalAt (sndT row) q (fstT row) N y ≐ one :=
+  packet_accepts_at_resolution q Q r (reportJT q y) K (reportLT N) (reportJT q y+num 8)
+    (resolutionT q (reportLT N) (reportJT q y+num 8)) A B P C hpay hq hQ hd hr hJK
+    (QuarticTaylorBudgets.strictBinaryLength_positive _) (le_refl _) (add_le_add_right _ hJK) hg
 
 /-- The conditional scan theorem is closed in the object theory. -/
 theorem packet_accepts_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 11

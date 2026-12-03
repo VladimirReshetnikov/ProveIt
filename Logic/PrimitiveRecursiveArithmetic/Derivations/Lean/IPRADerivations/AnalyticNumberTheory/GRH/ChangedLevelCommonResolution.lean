@@ -102,19 +102,23 @@ theorem stage_paid (q Q J K B P : PTm n)
   exact le_trans (add_le_add_right (num 543) hp)
     (ChangedLevelUniformStoredMargin.stage_paid Q Q K B P)
 
-/-- At the same resolution, the actual squared norm sample of any
-live divisor row clears the report threshold wherever the inflated
-evaluation has the stated product margin. -/
-theorem stored_threshold (q Q ordinal J K S H i j A B P T : PTm n)
+private theorem sampling_precision_le {D E : PTm n} (h : Γ ⊢[PRAAx] le D E) :
+    Γ ⊢[PRAAx] le (samplingPrecisionT D) (samplingPrecisionT E) := by
+  have cut : Γ ⊢[PRAAx] le (monus D one) (monus E one) :=
+    Order.monus_le_of_le_add (le_trans h (Common.le_add_monus E one))
+  exact add_le_add_left two (binary_length_le (add_le_add_left two cut))
+
+/-- Any shared resolution above the computed floor pays both sampling
+stages and the actual squared threshold. -/
+theorem stored_threshold_at (q Q ordinal J K S H i j A B P T D : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hQ : Γ ⊢[PRAAx] le one Q) (hd : Γ ⊢[PRAAx] dvd q Q)
     (ho : Γ ⊢[PRAAx] lt ordinal (count q)) (hJK : Γ ⊢[PRAAx] le J K)
     (hs : Γ ⊢[PRAAx] strip J K S H i j)
-    (hprod : Γ ⊢[PRAAx] productInputAt Q K (samplingPrecisionT (resolution Q K B P))
+    (hD : Γ ⊢[PRAAx] le (resolution Q K B P) D)
+    (hprod : Γ ⊢[PRAAx] productInputAt Q K (samplingPrecisionT D)
       (centeredVertex K S H i j) A B P T) :
-    let D := resolution Q K B P
     Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat one) (D*D))
       (entry (samples q J (samplingPrecisionT D) (centeredVertex J S H i j)) (succ ordinal)) := by
-  let D := resolution Q K B P
   let k := samplingPrecisionT D
   let U := numerator Q A T
   let V := denominator Q B P*(Q*Q)
@@ -127,14 +131,27 @@ theorem stored_threshold (q Q ordinal J K S H i j A B P T : PTm n)
   have hV : Γ ⊢[PRAAx] le one V := positive_product _ _
     (positive_product _ _ (positive_product _ _ hB hB) (pw_one_le hP _))
     (positive_product _ _ hQ hQ)
-  have hVD : Γ ⊢[PRAAx] le V D := le_add_left V _
-  have hD : Γ ⊢[PRAAx] le one D := le_trans hV hVD
+  have hVD : Γ ⊢[PRAAx] le V D := le_trans (le_add_left V _) hD
+  have hpos : Γ ⊢[PRAAx] le one D := le_trans hV hVD
   have pay : Γ ⊢[PRAAx] le V ((D*D)*U) := le_trans hVD
-    (le_congr (by ipra_ring) (.eqRefl _) (le_mul_mono (mul_le_mul_left D hD) hU))
-  have paid := stage_paid q Q J K B P hq hQ hd hJK
+    (le_congr (by ipra_ring) (.eqRefl _) (le_mul_mono (mul_le_mul_left D hpos) hU))
+  have paid := le_trans (stage_paid q Q J K B P hq hQ hd hJK) (sampling_precision_le hD)
   have margin := ChangedLevelUniformStoredMargin.stored_margin q Q ordinal J K k k S H i j A B P T
     hq hQ hd ho hs paid paid hprod
-  exact threshold_of_margin _ U V D hV hD margin pay
+  exact threshold_of_margin _ U V D hV hpos margin pay
+
+/-- The actual stored divisor row clears the threshold at the common resolution. -/
+theorem stored_threshold (q Q ordinal J K S H i j A B P T : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hQ : Γ ⊢[PRAAx] le one Q) (hd : Γ ⊢[PRAAx] dvd q Q)
+    (ho : Γ ⊢[PRAAx] lt ordinal (count q)) (hJK : Γ ⊢[PRAAx] le J K)
+    (hs : Γ ⊢[PRAAx] strip J K S H i j)
+    (hprod : Γ ⊢[PRAAx] productInputAt Q K (samplingPrecisionT (resolution Q K B P))
+      (centeredVertex K S H i j) A B P T) :
+    let D := resolution Q K B P
+    Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat one) (D*D))
+      (entry (samples q J (samplingPrecisionT D) (centeredVertex J S H i j)) (succ ordinal)) :=
+  stored_threshold_at q Q ordinal J K S H i j A B P T (resolution Q K B P)
+    hq hQ hd ho hJK hs (le_refl _) hprod
 
 theorem stored_threshold_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 13
     (let q := var 0
