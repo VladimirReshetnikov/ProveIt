@@ -1,0 +1,453 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\definecolor{primary}{RGB}{27,73,101}
+\definecolor{accent}{RGB}{192,57,43}
+\definecolor{muted}{RGB}{90,105,115}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Optimal Linear-Degree Hamiltonian-to-Permanent Ratios, Sharp Diagonal Scaling, and Two-Sided Ewens Laws for Cross-Ratio-Bounded Matrices},
+  pdfauthor={Research Manuscript}
+}
+
+\setlength{\parskip}{5.5pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}\textsc{Optimal Hamiltonian-to-Permanent Ratios for Balanced Matrices}}
+\fancyhead[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\Bern}{\operatorname{Bern}}
+\newcommand{\Ewens}{\operatorname{Ewens}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{primary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.45em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\title{\vspace{-12pt}\textbf{\color{primary}\LARGE Optimal Linear-Degree Hamiltonian-to-Permanent Ratios, Sharp Diagonal Scaling, and Two-Sided Ewens Laws for Cross-Ratio-Bounded Matrices}}
+\author{Research Manuscript}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent
+For a positive $m\times m$ matrix $A$ with cross-ratio $R = \max_{i,k,j,\ell} \frac{A_{ij}A_{k\ell}}{A_{i\ell}A_{kj}}$, recent work in the ProveIt archive (family \textbf{B11}) proved via a cycle-exposure argument that the directed Hamiltonian-cycle sum $\HC_m(A)$ and the permanent $\per(A)$ satisfy $\HC_m(A)/\per(A) \ge \prod_{j=1}^{m-1} \frac{j}{j+R} = \Omega_R(m^{-R})$ (and $\ge 24/[m(m+1)(m+2)(m+3)]=\Theta(m^{-4})$ for entries in $[1/2,1]$), yielding an FPRAS for $\HC_m(A)$ and $\per_\alpha(A)$ whose polynomial degree in $m$ grows linearly with $R$.
+
+In this paper we prove that the true dependence on $m$ is \emph{universally linear}---completely independent of $R$---and establish four sharp, unconditional theorems:
+\begin{enumerate}
+  \item \textbf{Exact sharp ratio for $[1,s]$-bounded matrices (Theorem~\ref{thm:sharp-box}):} Via a multilinear matching expansion of $A = J_m + B$ ($0\le B_{ij}\le s-1$) and a canonical cycle-deletion map governed by Vandermonde's identity, every $m\times m$ matrix with entries in $[a,sa]$ ($a>0$, $s\ge 1$) satisfies
+  \[
+  \frac{\HC_m(A)}{\per(A)} \;\ge\; \frac{1}{m\sum_{c=0}^{m}\frac{(s-1)^c}{c!}} \;>\; \frac{e^{-(s-1)}}{m},
+  \]
+  with \emph{exact equality} attained at the identity-boosted matrix $A_*=(s-1)I_m+J_m$. For entries in $[1/2,1]$ ($s=2$), this improves B11's $\Theta(m^{-4})$ bound by a factor of $\Theta(m^3)$ to the exact sharp bound $> (em)^{-1}$. The same seven-line proof yields $\per_\alpha(A)/\per(A) \ge \frac{\alpha^{\overline{m}}}{m!\sum_{c=0}^m (s-1)^c/c!} = \Omega_{s,\alpha}(m^{-(1-\alpha)})$ for all $0<\alpha\le 1$, collapsing the exponent from $R(1-\alpha)$ to the optimal $1-\alpha$.
+  \item \textbf{Exact optimal diagonal-scaling theorem (Theorem~\ref{thm:scaling}):} Using a bipartite negative-cycle potential and exact quadrilateral decomposition of $2L$-cycles, every positive $m\times m$ matrix $A$ with cross-ratio $R$ is diagonally equivalent to a matrix $\widetilde{A}=D_1 A D_2$ with all entries in $[1,\, R^{1-1/m}]$, and the exponent $1-1/m$ is exact (attained by the upper-triangular $\{1,R\}$-matrix).
+  \item \textbf{Universal $\Omega_R(1/m)$ collapse and fixed-degree FPRAS (Theorem~\ref{thm:fpras}):} Combining Theorems~\ref{thm:sharp-box} and~\ref{thm:scaling} gives $\HC_m(A)/\per(A) > e^{-(R^{1-1/m}-1)}/m = \Omega_R(m^{-1})$ for \emph{every} positive matrix with cross-ratio $R$. Coupled with the Jerrum--Sinclair--Vigoda permanent sampler, this yields a \emph{fixed-degree} polynomial-time FPRAS for $\HC_m(A)$ and $\per_\alpha(A)$ ($0<\alpha\le 1$) whose polynomial degree in $m$ is completely independent of $R$.
+  \item \textbf{Two-sided Ewens stochastic domination (Theorem~\ref{thm:ewens}):} Reversing the cycle-exposure swap proves that the cycle count $c(\sigma)$ of a permanent-weighted random permutation $\sigma\sim\mu_A$ is stochastically sandwiched between $\Ewens(1/R)$ and $\Ewens(R)$, yielding exact two-sided $\alpha$-permanent envelopes for all $\alpha>0$, Chernoff concentration in $[R^{-1}H_m, R H_m]$, and a matching upper bound $\HC_m(A)/\per(A) \le \prod_{j=1}^{m-1} \frac{j}{j+1/R}$.
+\end{enumerate}
+All results are completely unconditional and independently verified by exact computation and global L-BFGS-B optimization.
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Approximating the permanent $\per(A)=\sum_{\sigma\in S_m}\prod_{i=1}^m A_{i,\sigma(i)}$ of a nonnegative matrix is a cornerstone of theoretical computer science, resolved in full generality by the Jerrum--Sinclair--Vigoda (JSV) fully polynomial randomized approximation scheme (FPRAS)~\cite{JSV2004}. By contrast, the directed Hamiltonian-cycle sum
+\[
+\HC_m(A) := \sum_{\substack{\sigma\in S_m \\ c(\sigma)=1}} \prod_{i=1}^{m} A_{i,\sigma(i)}
+\]
+(where $c(\sigma)$ denotes the number of disjoint cycles of $\sigma$) is $\mathrm{NP}$-hard even to decide for $\{0,1\}$-matrices, and remains hard to approximate on general sparse nonnegative inputs. More generally, the $\alpha$-permanent
+\[
+\per_\alpha(A) := \sum_{\sigma\in S_m} \alpha^{c(\sigma)}\prod_{i=1}^{m} A_{i,\sigma(i)} \qquad (\alpha > 0)
+\]
+interpolates continuously between $\HC_m(A) = \lim_{\alpha\to 0^+}\alpha^{-1}\per_\alpha(A)$, the permanent $\per_1(A)=\per(A)$, and bosonic/Gaussian cumulant generating functions for $\alpha>0$~\cite{VereJones1988}.
+
+In the recently cataloged ProveIt research archive~\cite{ProveIt2026}, family \textbf{B11} (\emph{Polynomial approximation of balanced weighted Hamiltonian sums}) identified a clean scale-invariant condition making both $\HC_m(A)$ and $\per_\alpha(A)$ efficiently approximable: the \emph{cross-ratio} (exponentiated Hilbert projective diameter)
+\begin{equation}
+\label{eq:cross-ratio}
+R(A) := \max_{1\le i,k,j,\ell\le m} \frac{A_{ij}A_{k\ell}}{A_{i\ell}A_{kj}} \;\ge\; 1.
+\end{equation}
+Notice that $R(A)$ is invariant under arbitrary positive row and column rescalings $A\mapsto D_1 A D_2$, as is every ratio $\HC_m(A)/\per(A)$ and $\per_\alpha(A)/\per(A)$. Using a sequential cycle-exposure comparison, ProveIt B11 proved that
+\begin{equation}
+\label{eq:b11-bound}
+\frac{\HC_m(A)}{\per(A)} \;\ge\; \prod_{j=1}^{m-1}\frac{j}{j+R} \;=\; \Omega_R\!\left(m^{-R}\right),
+\end{equation}
+which for entries in $[1/2,1]$ ($R\le 4$) specializes to $\HC_m(A)/\per(A) \ge 24/[m(m+1)(m+2)(m+3)] = \Theta(m^{-4})$. While~\eqref{eq:b11-bound} yields an FPRAS for every fixed $R$, its rejection-sampling complexity grows as $\Theta(m^R \varepsilon^{-2})$---a polynomial whose degree in $m$ diverges linearly with $R$.
+
+This raises a fundamental structural and algorithmic question: \emph{Is the exponent $m^{-R}$ in~\eqref{eq:b11-bound} genuine, or does the cross-ratio bound $R(A)\le R$ force a much stronger universal lower bound on $\HC_m(A)/\per(A)$?}
+
+We resolve this question completely. The exponent $R$ in $m^{-R}$ is an artifact of bounding every cycle-exposure step by the worst-case cross-ratio simultaneously. In reality, the true dependence on $m$ is \emph{always} $1/m$, with exact sharpness achieved by the identity-boosted matrix $(s-1)I_m+J_m$.
+
+\subsection*{Main Theorems}
+
+Write $\alpha^{\overline{n}} := \alpha(\alpha+1)\cdots(\alpha+n-1)$ for the rising factorial ($n\ge 1$), and $E_m(x) := \sum_{c=0}^{m} \frac{x^c}{c!}$ for the $m$-th partial sum of $e^x$.
+
+\begin{theorem}[Exact Sharp Ratio for {$[1,s]$}-Bounded Matrices and $\alpha$-Permanents]
+\label{thm:sharp-box}
+Let $m\ge 2$, $a>0$, and $s\ge 1$. For every $m\times m$ matrix $A$ with all entries in $[a, sa]$:
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{Sharp Hamiltonian-cycle ratio.}
+  \begin{equation}
+  \label{eq:sharp-hc}
+  \frac{\HC_m(A)}{\per(A)} \;\ge\; \frac{1}{m\,E_m(s-1)} \;=\; \frac{1}{m\sum_{c=0}^{m}\frac{(s-1)^c}{c!}} \;>\; \frac{e^{-(s-1)}}{m},
+  \end{equation}
+  with \emph{exact equality} attained by the identity-boosted matrix $A_* = a\big((s-1)I_m + J_m\big)$. In particular, for entries in $[1/2,1]$ ($s=2$),
+  \[
+  \frac{\HC_m(A)}{\per(A)} \;\ge\; \frac{1}{m\sum_{c=0}^{m}\frac{1}{c!}} \;>\; \frac{1}{e m}.
+  \]
+  \item[\textup{(b)}] \textbf{Optimal-exponent $\alpha$-permanent ratio.} For every $0<\alpha\le 1$,
+  \begin{equation}
+  \label{eq:sharp-alpha}
+  \frac{\per_\alpha(A)}{\per(A)} \;\ge\; \frac{\alpha^{\overline{m}}}{m!\,E_m(s-1)} \;>\; e^{-(s-1)}\prod_{j=1}^{m}\frac{j-1+\alpha}{j} \;=\; \Omega_{s,\alpha}\!\left(m^{-(1-\alpha)}\right).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+To transfer Theorem~\ref{thm:sharp-box} from entrywise-bounded matrices to arbitrary positive matrices with cross-ratio $R(A)\le R$, we determine the \emph{exact} minimum entrywise dynamic range achievable by positive diagonal scaling.
+
+\begin{theorem}[Exact Optimal Diagonal Scaling of Cross-Ratio-Bounded Matrices]
+\label{thm:scaling}
+Let $A\in\R_{>0}^{m\times m}$ ($m\ge 2$) have cross-ratio $R=R(A)\ge 1$. Then there exist positive diagonal matrices $D_1,D_2$ such that every entry of $\widetilde{A}=D_1 A D_2$ satisfies
+\begin{equation}
+\label{eq:opt-scaling}
+1 \;\le\; \widetilde{A}_{ij} \;\le\; R^{\,1 - 1/m} \qquad (1\le i,j\le m).
+\end{equation}
+Moreover, the exponent $1-1/m$ is \emph{exact}: for the upper-triangular matrix $U_{ij} := R$ if $i\le j$ and $U_{ij} := 1$ if $i>j$, we have $R(U)=R$ and $\inf_{D_1,D_2>0} \frac{\max_{i,j}(D_1 U D_2)_{ij}}{\min_{i,j}(D_1 U D_2)_{ij}} = R^{1-1/m}$.
+\end{theorem}
+
+Combining Theorems~\ref{thm:sharp-box} and~\ref{thm:scaling} collapses the $m$-exponent of ProveIt B11 from $R$ to $1$ and yields a fixed-degree FPRAS.
+
+\begin{theorem}[Universal $\Omega_R(1/m)$ Collapse and Fixed-Degree FPRAS]
+\label{thm:fpras}
+Let $A\in\Q_{>0}^{m\times m}$ ($m\ge 2$) have cross-ratio $R=R(A)\ge 1$.
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{Universal linear-degree bounds.} Writing $s_m(R) := R^{1-1/m}$,
+  \[
+  \frac{\HC_m(A)}{\per(A)} \;\ge\; \frac{1}{m\,E_m(s_m(R)-1)} \;>\; \frac{e^{-(R-1)}}{m},
+  \]
+  and for every $0<\alpha\le 1$,
+  \[
+  \frac{\per_\alpha(A)}{\per(A)} \;\ge\; \frac{\alpha^{\overline{m}}}{m!\,E_m(s_m(R)-1)} \;>\; e^{-(R-1)}\prod_{j=1}^{m}\frac{j-1+\alpha}{j} \;=\; \Omega_{R,\alpha}\!\left(m^{-(1-\alpha)}\right).
+  \]
+  \item[\textup{(b)}] \textbf{Fixed-degree FPRAS.} For every fixed $R\ge 1$ and $0<\alpha\le 1$, both $\HC_m(A)$ and $\per_\alpha(A)$ admit fully polynomial randomized approximation schemes whose running time is $\widetilde{O}\!\big(e^{R-1} m \varepsilon^{-2}\cdot T_{\mathrm{JSV}}(m,\varepsilon,L)\big)$ for $\HC_m(A)$ and $\widetilde{O}\!\big(e^{R-1} m^{1-\alpha}\varepsilon^{-2}\cdot T_{\mathrm{JSV}}(m,\varepsilon,L)\big)$ for $\per_\alpha(A)$, where $T_{\mathrm{JSV}}$ is the time of one JSV permanent sample and $L$ is the input bit length. In particular, the polynomial degree in $m$ is \emph{independent of $R$}.
+\end{enumerate}
+\end{theorem}
+
+Finally, we complete the probabilistic picture of the permanent-weighted random permutation $\sigma\sim\mu_A$ ($\Prob_{\mu_A}(\sigma) := \per(A)^{-1}\prod_{i=1}^m A_{i,\sigma(i)}$) by proving two-sided stochastic domination by Ewens distributions~\cite{ArratiaBarbourTavare2003}. Recall that under the $\Ewens(\theta)$ distribution on $S_m$, the cycle count $C_{m,\theta}$ has the exact law $\sum_{t=1}^m \Bern\!\big(\frac{\theta}{t-1+\theta}\big)$ of independent Bernoulli variables.
+
+\begin{theorem}[Two-Sided Ewens Stochastic Domination and $\alpha$-Permanent Sandwich]
+\label{thm:ewens}
+Let $A\in\R_{>0}^{m\times m}$ have cross-ratio $R=R(A)\ge 1$, and let $\sigma\sim\mu_A$.
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{Stochastic domination.} The cycle count $c(\sigma)$ satisfies the exact two-sided stochastic ordering
+  \begin{equation}
+  \label{eq:ewens-dom}
+  C_{m,1/R} \;\preceq_{\mathrm{st}}\; c(\sigma) \;\preceq_{\mathrm{st}}\; C_{m,R}.
+  \end{equation}
+  \item[\textup{(b)}] \textbf{Two-sided $\alpha$-permanent envelope.} For every $\alpha\ge 1$,
+  \[
+  \prod_{t=1}^{m}\frac{R(t-1)+\alpha}{R(t-1)+1} \;\le\; \frac{\per_\alpha(A)}{\per(A)} \;\le\; \prod_{t=1}^{m}\frac{t-1+\alpha R}{t-1+R},
+  \]
+  and both inequalities reverse for $0<\alpha\le 1$. In particular, $\HC_m(A)/\per(A) \le \prod_{j=1}^{m-1}\frac{j}{j+1/R} = O_R(m^{-1/R})$.
+  \item[\textup{(c)}] \textbf{Cycle-count concentration.} Writing $H_m = \sum_{t=1}^m \frac{1}{t}$, the expectation satisfies $\frac{1}{R}H_m - \frac{R-1}{R} \le \E[c(\sigma)] \le R H_m$, and for every $\delta>0$,
+  \[
+  \Prob\!\big(c(\sigma) \ge (1+\delta)\mu_+\big) \le \exp\!\left(-\frac{\delta^2\mu_+}{2+\delta}\right), \qquad \Prob\!\big(c(\sigma) \le (1-\delta)\mu_-\big) \le \exp\!\left(-\frac{\delta^2\mu_-}{2}\right),
+  \]
+  where $\mu_+ := \sum_{t=1}^m \frac{R}{t-1+R}$ and $\mu_- := \sum_{t=1}^m \frac{1}{R(t-1)+1}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison between ProveIt B11~\cite{ProveIt2026} and the sharp unconditional bounds established in this paper.}
+\label{tab:comparison}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+\textbf{Quantity / Regime} & \textbf{ProveIt B11~\cite{ProveIt2026}} & \textbf{This Paper (Unconditional)} \\
+\midrule
+$\HC_m(A)/\per(A)$, $A_{ij}\in[1/2,1]$ & $\ge \frac{24}{m(m+1)(m+2)(m+3)} = \Theta(m^{-4})$ & $\ge \frac{1}{m\sum_{c=0}^m 1/c!} > \frac{1}{em}$ \textbf{(exact equality at $I_m+J_m$)} \\
+$\HC_m(A)/\per(A)$, $A_{ij}\in[1,s]$ & $\ge \Omega_s(m^{-s^2})$ & $\ge \frac{1}{m E_m(s-1)} > \frac{e^{-(s-1)}}{m}$ \textbf{(exact equality)} \\
+$\HC_m(A)/\per(A)$, cross-ratio $R$ & $\ge \prod_{j=1}^{m-1}\frac{j}{j+R} = \Omega_R(m^{-R})$ & $\ge \frac{1}{m E_m(R^{1-1/m}-1)} > \frac{e^{-(R-1)}}{m} = \Omega_R(m^{-1})$ \\
+$\per_\alpha(A)/\per(A)$, $0<\alpha\le 1$ & $\ge \Omega_{R,\alpha}(m^{-R(1-\alpha)})$ & $\ge \frac{\alpha^{\overline{m}}}{m! E_m(R^{1-1/m}-1)} = \Omega_{R,\alpha}(m^{-(1-\alpha)})$ \\
+FPRAS sample complexity & $O(m^R \varepsilon^{-2})$ (degree grows with $R$) & $O(e^{R-1} m \varepsilon^{-2})$ (fixed degree in $m$) \\
+Cycle-count law & Lower tail only (via exposure) & Exact two-sided $\Ewens(1/R)\preceq_{\mathrm{st}} c(\sigma)\preceq_{\mathrm{st}}\Ewens(R)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Proof of Theorem~\ref{thm:sharp-box}: Cycle-Deletion Matching Expansion}
+\label{sec:sharp-box}
+
+By homogeneity of $\HC_m(A)/\per(A)$ and $\per_\alpha(A)/\per(A)$, we may rescale $A$ by $a^{-1}$ and assume without loss of generality that $A_{ij}\in[1,s]$ for all $1\le i,j\le m$. Write
+\[
+A = J_m + B, \qquad \text{where } 0 \le B_{ij} := A_{ij} - 1 \le s - 1 \quad (1\le i,j\le m).
+\]
+A \emph{partial matching} of size $k$ ($0\le k\le m$) is a set $M = \{(i_1,j_1),\dots,(i_k,j_k)\}\subseteq [m]\times[m]$ with $i_1,\dots,i_k$ pairwise distinct and $j_1,\dots,j_k$ pairwise distinct. Define its weight $w_B(M) := \prod_{(i,j)\in M} B_{ij} \ge 0$ (with $w_B(\emptyset)=1$). Viewed as a directed graph on vertex set $[m]$, every partial matching $M$ has maximum in-degree at most $1$ and maximum out-degree at most $1$; hence $M$ decomposes uniquely into vertex-disjoint directed cycles (including $1$-cycles $(i,i)$), vertex-disjoint nontrivial directed paths (each of length at least $1$), and isolated vertices. We call $M$ \emph{acyclic} if it contains no directed cycles.
+
+\begin{lemma}[Multilinear Matching Expansions]
+\label{lem:matching-exp}
+For every $B\in\R_{\ge 0}^{m\times m}$ and every $\alpha > 0$:
+\begin{align}
+\per(J_m+B) &= \sum_{k=0}^{m} (m-k)! \sum_{|M|=k} w_B(M), \label{eq:exp-per}\\
+\per_\alpha(J_m+B) &\ge \sum_{\ell=0}^{m-1} \alpha^{\overline{m-\ell}} \sum_{\substack{|\widetilde{M}|=\ell \\ \widetilde{M}\text{ acyclic}}} w_B(\widetilde{M}), \label{eq:exp-alpha}\\
+\HC_m(J_m+B) &\ge \sum_{\ell=0}^{m-1} (m-\ell-1)! \sum_{\substack{|\widetilde{M}|=\ell \\ \widetilde{M}\text{ acyclic}}} w_B(\widetilde{M}). \label{eq:exp-hc}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Expanding $\prod_{i=1}^m (1 + B_{i,\sigma(i)}) = \sum_{M\subseteq \sigma} w_B(M)$ (identifying a permutation $\sigma\in S_m$ with its edge set $\{(i,\sigma(i)):1\le i\le m\}$) and interchanging the order of summation gives
+\[
+\per_\alpha(J_m+B) = \sum_{k=0}^{m}\sum_{|M|=k} w_B(M)\sum_{\sigma\supseteq M} \alpha^{c(\sigma)}.
+\]
+At $\alpha=1$, the number of permutations $\sigma\in S_m$ containing a $k$-matching $M$ is $(m-k)!$, proving~\eqref{eq:exp-per}.
+
+For general $\alpha>0$, dropping all cyclic partial matchings (which have nonnegative contributions $w_B(M)\sum_{\sigma\supseteq M}\alpha^{c(\sigma)}\ge 0$) leaves only acyclic matchings $\widetilde{M}$ of size $\ell\le m-1$ (note that an acyclic matching on $m$ vertices has at most $m-1$ edges). Given an acyclic $\ell$-matching $\widetilde{M}$ consisting of $p$ nontrivial directed paths and $u$ isolated vertices, we have $p+u = m-\ell$. Contracting each directed path of $\widetilde{M}$ to a single super-vertex yields a bijection between permutations $\sigma\in S_m$ containing $\widetilde{M}$ and permutations $\pi\in S_{m-\ell}$ of the $m-\ell$ super-vertices; crucially, contracting edges along directed paths preserves the number of cycles identically: $c(\sigma)=c(\pi)$. Therefore,
+\[
+\sum_{\sigma\supseteq \widetilde{M}} \alpha^{c(\sigma)} = \sum_{\pi\in S_{m-\ell}} \alpha^{c(\pi)} = \alpha^{\overline{m-\ell}},
+\]
+where the last equality is the classical generating identity for unsigned Stirling numbers of the first kind. This proves~\eqref{eq:exp-alpha}. Dividing~\eqref{eq:exp-alpha} by $\alpha$ and letting $\alpha\to 0^+$ (using $\lim_{\alpha\to 0^+}\alpha^{-1}\per_\alpha = \HC_m$ and $\lim_{\alpha\to 0^+}\alpha^{-1}\alpha^{\overline{m-\ell}} = (m-\ell-1)!$) gives~\eqref{eq:exp-hc}.
+\end{proof}
+
+\begin{lemma}[Canonical Cycle-Deletion Inequality]
+\label{lem:cycle-del}
+For every $B\in[0,s-1]^{m\times m}$,
+\begin{equation}
+\label{eq:cycle-del}
+\per(J_m+B) \;\le\; \sum_{\ell=0}^{m-1} (m-\ell)!\,E_{m-\ell}(s-1) \sum_{\substack{|\widetilde{M}|=\ell \\ \widetilde{M}\text{ acyclic}}} w_B(\widetilde{M}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Define a canonical map $\Psi$ from the set of all partial matchings $M$ on $[m]$ to the set of acyclic partial matchings as follows: for each directed cycle $C$ of $M$, delete the unique edge of $C$ leaving the smallest-labeled vertex of $C$. Let $\widetilde{M} := \Psi(M)$. Since every cycle of $M$ is broken (each $1$-cycle becomes an isolated vertex and each cycle of length $r\ge 2$ becomes a nontrivial directed path of length $r-1$), $\widetilde{M}$ is always acyclic, so $|\widetilde{M}|=\ell\le m-1$. Moreover, if $M$ has $c\ge 0$ cycles, then $|M|=\ell+c$ and $w_B(M) \le (s-1)^c\,w_B(\widetilde{M})$ because each of the $c$ deleted edges has weight $B_{ij}\le s-1$.
+
+Now fix an acyclic $\ell$-matching $\widetilde{M}$ with $p$ nontrivial directed paths and $u$ isolated vertices, so $p+u = m-\ell$. How many partial matchings $M$ with $c$ cycles satisfy $\Psi(M)=\widetilde{M}$? Any such $M$ is uniquely determined by choosing:
+\begin{itemize}
+  \item $c_1$ of the $u$ isolated vertices of $\widetilde{M}$ to turn into $1$-cycles $(v,v)$; and
+  \item $c_2 = c - c_1$ of the $p$ nontrivial directed paths of $\widetilde{M}$ to close into cycles (each directed path $x_1\to\cdots\to x_r$ has a \emph{unique} closing edge $(x_r,x_1)$).
+\end{itemize}
+(Not every such choice necessarily satisfies $\Psi(M)=\widetilde{M}$ if $x_r$ is not the minimum vertex of the path, which only reduces the preimage size.) By Vandermonde's identity, the number of matchings $M$ of size $\ell+c$ with $\Psi(M)=\widetilde{M}$ is therefore at most
+\[
+\sum_{c_1+c_2=c}\binom{u}{c_1}\binom{p}{c_2} = \binom{u+p}{c} = \binom{m-\ell}{c}.
+\]
+Grouping the expansion~\eqref{eq:exp-per} by fibers of $\Psi$ yields
+\begin{align*}
+\per(J_m+B) &= \sum_{\ell=0}^{m-1} \sum_{\substack{|\widetilde{M}|=\ell \\ \widetilde{M}\text{ acyclic}}} \sum_{M\in\Psi^{-1}(\widetilde{M})} (m-|M|)!\,w_B(M) \\
+&\le \sum_{\ell=0}^{m-1} \sum_{\substack{|\widetilde{M}|=\ell \\ \widetilde{M}\text{ acyclic}}} \sum_{c=0}^{m-\ell} \binom{m-\ell}{c} (m-\ell-c)!\,(s-1)^c\,w_B(\widetilde{M}) \\
+&= \sum_{\ell=0}^{m-1} (m-\ell)!\,\left(\sum_{c=0}^{m-\ell}\frac{(s-1)^c}{c!}\right) \sum_{\substack{|\widetilde{M}|=\ell \\ \widetilde{M}\text{ acyclic}}} w_B(\widetilde{M}),
+\end{align*}
+since $\binom{m-\ell}{c}(m-\ell-c)! = (m-\ell)!/c!$. This is~\eqref{eq:cycle-del}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp-box}]
+For every $0\le\ell\le m-1$, we have $E_{m-\ell}(s-1)\le E_m(s-1)$.
+
+\textbf{Part (a).} Since $(m-\ell)! = (m-\ell)(m-\ell-1)! \le m\,(m-\ell-1)!$, Lemma~\ref{lem:cycle-del} and~\eqref{eq:exp-hc} immediately give
+\[
+\per(J_m+B) \le m\,E_m(s-1)\sum_{\ell=0}^{m-1}(m-\ell-1)!\sum_{\substack{|\widetilde{M}|=\ell \\ \widetilde{M}\text{ acyclic}}} w_B(\widetilde{M}) \le m\,E_m(s-1)\,\HC_m(J_m+B).
+\]
+Since $E_m(s-1) < e^{s-1}$ for $s>1$ (and $E_m(0)=1=e^0$ at $s=1$, where $\HC_m(J_m)/\per(J_m)=1/m$), this proves~\eqref{eq:sharp-hc} (with strict inequality for all $s>1$). For $A_* = (s-1)I_m + J_m$ ($B=(s-1)I_m$), we have $\HC_m(A_*) = (m-1)!$ (no Hamiltonian cycle uses a diagonal entry), while every $k$-matching with nonzero weight is a set of $k$ diagonal entries, giving $\per(A_*) = \sum_{k=0}^m \binom{m}{k}(m-k)!(s-1)^k = m!\,E_m(s-1)$. Thus $\HC_m(A_*)/\per(A_*) = \frac{1}{m E_m(s-1)}$, establishing exact sharpness.
+
+\textbf{Part (b).} Fix $0<\alpha\le 1$. For every $n=m-\ell\in\{1,\dots,m\}$, each factor $\frac{j}{j-1+\alpha}$ is at least $1$, so
+\[
+\frac{(m-\ell)!}{\alpha^{\overline{m-\ell}}} = \prod_{j=1}^{m-\ell}\frac{j}{j-1+\alpha} \;\le\; \prod_{j=1}^{m}\frac{j}{j-1+\alpha} = \frac{m!}{\alpha^{\overline{m}}}.
+\]
+Substituting $(m-\ell)! \le \frac{m!}{\alpha^{\overline{m}}}\,\alpha^{\overline{m-\ell}}$ and $E_{m-\ell}(s-1)\le E_m(s-1)$ into Lemma~\ref{lem:cycle-del} and applying~\eqref{eq:exp-alpha} yields
+\[
+\per(J_m+B) \le \frac{m!}{\alpha^{\overline{m}}}\,E_m(s-1)\,\per_\alpha(J_m+B).
+\]
+By Stirling's approximation for the Gamma function, $\frac{\alpha^{\overline{m}}}{m!} = \frac{\Gamma(m+\alpha)}{\Gamma(\alpha)\Gamma(m+1)} \sim \frac{m^{-(1-\alpha)}}{\Gamma(\alpha)}$, proving~\eqref{eq:sharp-alpha}.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{fig_hc_ratio_comparison.pdf}
+\caption{Log-scale comparison of the exact sharp bound of Theorem~\ref{thm:sharp-box}(a) against ProveIt B11~\eqref{eq:b11-bound} for entrywise-bounded matrices in $[1/2,1]$ ($s=2$, $R=4$) and $[1/3,1]$ ($s=3$, $R=9$) over $4\le m\le 50$.}
+\label{fig:hc-comparison}
+\end{figure}
+
+\section{Proof of Theorem~\ref{thm:scaling}: Exact Optimal Diagonal Scaling}
+\label{sec:scaling}
+
+We prove Theorem~\ref{thm:scaling} by translating diagonal scaling in log-coordinates into a bipartite difference-constraint potential problem and decomposing arbitrary simple $2L$-cycles into $L-1$ cross-ratio quadrilaterals.
+
+\begin{proof}[Proof of Theorem~\ref{thm:scaling}]
+Set $X_{ij} := \log A_{ij}$ and $\Delta := \log R \ge 0$. By~\eqref{eq:cross-ratio}, for all $i,k,j,\ell\in[m]$,
+\begin{equation}
+\label{eq:log-cr}
+X_{ij} + X_{k\ell} - X_{i\ell} - X_{kj} \;\le\; \Delta.
+\end{equation}
+We seek $u,v\in\R^m$ such that $0 \le X_{ij} - u_i - v_j \le \Delta'$ for all $i,j\in[m]$, where $\Delta' := \left(1-\frac{1}{m}\right)\Delta$. Writing $w_j := -v_j$, this is equivalent to the system of difference inequalities
+\[
+u_i - w_j \le X_{ij}, \qquad w_j - u_i \le \Delta' - X_{ij} \qquad (1\le i,j\le m).
+\]
+Consider the weighted directed complete bipartite graph $G=(U\sqcup W, E)$ with $U=\{r_1,\dots,r_m\}$, $W=\{c_1,\dots,c_m\}$, directed edges $c_j\to r_i$ of weight $X_{ij}$, and directed edges $r_i\to c_j$ of weight $\Delta' - X_{ij}$. By the standard shortest-path potential theorem (Bellman--Ford / Farkas's lemma), potentials $(u,w)$ satisfying all difference constraints exist if and only if $G$ contains no directed cycle of strictly negative total weight.
+
+Let $C$ be any simple directed cycle in $G$. Since $G$ is bipartite and simple, $C$ has length $2L$ with $1\le L\le m$, alternating between distinct rows $i_1,\dots,i_L\in[m]$ and distinct columns $j_1,\dots,j_L\in[m]$:
+\[
+r_{i_1} \to c_{j_1} \to r_{i_2} \to c_{j_2} \to \cdots \to r_{i_L} \to c_{j_L} \to r_{i_1}.
+\]
+With indices taken modulo $L$, the total weight of $C$ is
+\begin{equation}
+\label{eq:cycle-weight}
+W(C) = \sum_{t=1}^{L}\big(\Delta' - X_{i_t,j_t}\big) + \sum_{t=1}^{L} X_{i_{t+1},j_t} = L\Delta' - \sum_{t=1}^{L}\big(X_{i_t,j_t} - X_{i_{t+1},j_t}\big).
+\end{equation}
+If $L=1$, then $X_{i_1,j_1}-X_{i_1,j_1}=0$, so $W(C)=\Delta'\ge 0$. For $2\le L\le m$, we decompose the alternating sum into $L-1$ cross-ratio quadrilaterals anchored at row $i_1$:
+\begin{align*}
+\sum_{t=2}^{L}\big(X_{i_t,j_t} + X_{i_1,j_{t-1}} - X_{i_t,j_{t-1}} - X_{i_1,j_t}\big)
+&= \sum_{t=2}^{L}(X_{i_t,j_t} - X_{i_t,j_{t-1}}) + \sum_{t=2}^{L}(X_{i_1,j_{t-1}} - X_{i_1,j_t}) \\
+&= \sum_{t=2}^{L} X_{i_t,j_t} - \sum_{t=2}^{L} X_{i_t,j_{t-1}} + X_{i_1,j_1} - X_{i_1,j_L} \\
+&= \sum_{t=1}^{L} X_{i_t,j_t} - \sum_{t=1}^{L} X_{i_{t+1},j_t}.
+\end{align*}
+By~\eqref{eq:log-cr}, each of the $L-1$ summands on the left-hand side is at most $\Delta$, whence $\sum_{t=1}^{L}(X_{i_t,j_t}-X_{i_{t+1},j_t})\le (L-1)\Delta$. Substituting into~\eqref{eq:cycle-weight} and using $L\le m$ gives
+\[
+W(C) \;\ge\; L\left(1-\frac{1}{m}\right)\Delta - (L-1)\Delta \;=\; \left(1 - \frac{L}{m}\right)\Delta \;\ge\; 0.
+\]
+Hence $G$ has no negative cycle, so valid potentials $(u,v)$ exist. Setting $(D_1)_{ii} = e^{-u_i}$ and $(D_2)_{jj} = e^{-v_j}$ yields $\widetilde{A}_{ij} = e^{X_{ij}-u_i-v_j}\in[1, e^{\Delta'}] = [1, R^{1-1/m}]$.
+
+\textbf{Exact sharpness.} Let $U_{ij} = R$ if $i\le j$ and $U_{ij}=1$ if $i>j$, so $X_{ij}=\Delta\,\mathbf{1}_{i\le j}$. For any $i,k,j,\ell$, if $X_{ij}+X_{k\ell}=2\Delta$ then $i\le j$ and $k\le\ell$; since $\min(i,k)\le\max(j,\ell)$ fails only impossible ways---specifically either $i\le\ell$ or $k\le j$ (as $i>\ell$ and $k>j$ would imply $i>\ell\ge k>j\ge i$, a contradiction)---at least one of $X_{i\ell},X_{kj}$ equals $\Delta$. Thus $X_{ij}+X_{k\ell}-X_{i\ell}-X_{kj}\le \Delta$, with equality at $(i,j,k,\ell)=(1,1,2,2)$, so $R(U)=R$.
+
+Conversely, for any $u,v\in\R^m$ with $Y_{ij}:=X_{ij}-u_i-v_j\in[\mu,M]$, summing $Y_{t,t}-Y_{t+1,t}\le M-\mu$ over $t=1,\dots,m$ (indices modulo $m$) cancels $u$ and $v$ identically:
+\[
+m(M-\mu) \;\ge\; \sum_{t=1}^{m}\big(X_{t,t}-X_{t+1,t}\big) = m\Delta - \big((m-1)\cdot 0 + \Delta\big) = (m-1)\Delta,
+\]
+so $M-\mu \ge (1-1/m)\Delta$, proving $\max_{i,j}\widetilde{U}_{ij}/\min_{i,j}\widetilde{U}_{ij} \ge R^{1-1/m}$. (Explicitly, $u_i = -\frac{i}{m}\Delta$ and $v_j=\frac{j}{m}\Delta$ achieve $Y_{ij}\in[\frac{1}{m}\Delta,\Delta]$.)
+\end{proof}
+
+\takeaway{Scale-Invariant Structural Insight}{The optimal dynamic-range scaling $R^{1-1/m}$ is computable in $O(m^3)$ time by Bellman--Ford on the $2m$-vertex bipartite graph $G$, though the FPRAS in Theorem~\ref{thm:fpras} does not even need to compute $D_1,D_2$ because both the JSV sampler and the target ratios are scaling-invariant.}
+
+\section{Proof of Theorem~\ref{thm:fpras}: Fixed-Degree Polynomial-Time FPRAS}
+\label{sec:fpras}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fpras}]
+\textbf{Part (a).} By Theorem~\ref{thm:scaling}, there exist positive diagonal matrices $D_1,D_2$ such that $\widetilde{A}=D_1 A D_2$ has all entries in $[1, s_m(R)]$, where $s_m(R)=R^{1-1/m}$. Since $\HC_m(\widetilde{A})/\per(\widetilde{A}) = \HC_m(A)/\per(A)$ and $\per_\alpha(\widetilde{A})/\per(\widetilde{A}) = \per_\alpha(A)/\per(A)$, applying Theorem~\ref{thm:sharp-box} to $\widetilde{A}$ and noting $s_m(R)-1 < R-1$ immediately gives both bounds.
+
+\textbf{Part (b).} Given $A\in\Q_{>0}^{m\times m}$ and accuracy $\varepsilon\in(0,1/2)$, the JSV algorithm~\cite{JSV2004} computes a $(1\pm \varepsilon/3)$-relative approximation $\widehat{P}$ to $\per(A)$ in time $\mathrm{poly}(m,\varepsilon^{-1},L)$ and generates independent random permutations $\sigma_1,\dots,\sigma_N\in S_m$ from a distribution $\widehat{\mu}_A$ within total variation distance $\delta_{\mathrm{TV}} \le \frac{\varepsilon p_*}{6}$ of $\mu_A$ in time $T_{\mathrm{JSV}}(m,\varepsilon,L) = \mathrm{poly}(m,\varepsilon^{-1},L)$ per sample, where $p_* := \frac{e^{-(R-1)}}{m}$ (for $\HC_m$) or $p_* := e^{-(R-1)}\prod_{j=1}^m\frac{j-1+\alpha}{j} = \Omega_{R,\alpha}(m^{-(1-\alpha)})$ (for $\per_\alpha$, $0<\alpha\le 1$).
+
+Let $Y_t := \mathbf{1}_{c(\sigma_t)=1}\in[0,1]$ (for $\HC_m$) or $Y_t := \alpha^{c(\sigma_t)}\in[0,1]$ (for $\per_\alpha$, $0<\alpha\le 1$), and set $\widehat{\rho} := \frac{1}{N}\sum_{t=1}^N Y_t$. Under $\mu_A$, the true mean $\rho := \E_{\mu_A}[Y_t]$ satisfies $\rho \ge p_*$ by Part~(a), and since $Y_t\in[0,1]$, $|\E_{\widehat{\mu}_A}[Y_t]-\rho|\le \delta_{\mathrm{TV}}\le \frac{\varepsilon}{6}\rho$. By the multiplicative Chernoff bound, choosing $N = \lceil 36\,\varepsilon^{-2} p_*^{-1} \ln(4/\eta)\rceil = O(e^{R-1} m \varepsilon^{-2}\log(1/\eta))$ (for $\HC_m$) or $O(e^{R-1} m^{1-\alpha}\varepsilon^{-2}\log(1/\eta))$ (for $\per_\alpha$) guarantees $|\widehat{\rho}-\rho|\le \frac{\varepsilon}{3}\rho$ with probability at least $1-\eta/2$. Outputting $\widehat{P}\cdot\widehat{\rho}$ yields a $(1\pm\varepsilon)$-relative approximation with probability at least $1-\eta$, with a polynomial degree in $m$ completely independent of $R$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:ewens}: Two-Sided Ewens Stochastic Domination}
+\label{sec:ewens}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ewens}]
+\textbf{Part (a).} Expose the cycles of $\sigma\sim\mu_A$ sequentially in canonical order as follows. Maintain the set $U\subseteq[m]$ of vertices whose images have not yet been exposed (initially $U=[m]$). Whenever a cycle is not currently open, start a new cycle at $v_{\mathrm{start}} := \min U$ and set $v_{\mathrm{cur}} := v_{\mathrm{start}}$. At each step, let $t := |U|\in\{m,m-1,\dots,1\}$ be the number of remaining unexposed vertices, and expose $\sigma(v_{\mathrm{cur}})$:
+\begin{itemize}
+  \item Either $\sigma(v_{\mathrm{cur}}) = v_{\mathrm{start}}$ (the current cycle closes; set $I_t := 1$), or
+  \item $\sigma(v_{\mathrm{cur}}) = u$ for one of the $t-1$ vertices $u\in U\setminus\{v_{\mathrm{cur}}\}$ (the cycle continues; set $I_t := 0$, update $v_{\mathrm{cur}}\leftarrow u$).
+\end{itemize}
+Remove $v_{\mathrm{cur}}$ from $U$ and repeat until $U=\emptyset$. Clearly $c(\sigma) = \sum_{t=1}^m I_t$, and at $t=1$ we deterministically have $I_1 = 1$.
+
+Fix any history $\mathcal{H}$ of previously exposed edges up to the moment when $|U|=t\ge 2$ with current vertex $v=v_{\mathrm{cur}}$ and cycle start $s_0=v_{\mathrm{start}}$. Let $\Omega_{\mathrm{close}}(\mathcal{H})$ be the set of permutations $\sigma$ consistent with $\mathcal{H}$ that satisfy $\sigma(v)=s_0$, and for each $u\in U\setminus\{v\}$ let $\Omega_u(\mathcal{H})$ be those consistent with $\mathcal{H}$ that satisfy $\sigma(v)=u$. For each fixed $u\in U\setminus\{v\}$, define the bijection $\Phi_u : \Omega_{\mathrm{close}}(\mathcal{H}) \to \Omega_u(\mathcal{H})$ by swapping the images of $v$ and $w:=\sigma^{-1}(u)$:
+\[
+\Phi_u(\sigma)(v) := u, \qquad \Phi_u(\sigma)(w) := s_0, \qquad \Phi_u(\sigma)(x) := \sigma(x) \quad (x\notin\{v,w\}).
+\]
+(Note that $w\in U\setminus\{v\}$ because $u$ has no preimage among the already-exposed vertices, so $\Phi_u(\sigma)$ agrees with $\mathcal{H}$ and is inverted by swapping the images of $v$ and $\sigma'^{-1}(s_0)$.) For every $\sigma\in\Omega_{\mathrm{close}}(\mathcal{H})$, the weight ratio is a single cross-ratio:
+\[
+\frac{1}{R} \;\le\; \frac{w_A(\sigma)}{w_A(\Phi_u(\sigma))} \;=\; \frac{A_{v,s_0} A_{w,u}}{A_{v,u} A_{w,s_0}} \;\le\; R.
+\]
+Summing over all $\sigma\in\Omega_{\mathrm{close}}(\mathcal{H})$ and all $t-1$ choices of $u\in U\setminus\{v\}$ yields
+\[
+\frac{t-1}{R}\, \Prob(I_t=1\mid\mathcal{H}) \;\le\; \Prob(I_t=0\mid\mathcal{H}) \;\le\; (t-1)R\,\Prob(I_t=1\mid\mathcal{H}).
+\]
+Since $\Prob(I_t=0\mid\mathcal{H}) = 1 - \Prob(I_t=1\mid\mathcal{H})$, rearranging gives for every $t\in\{1,\dots,m\}$ and every history $\mathcal{H}$:
+\begin{equation}
+\label{eq:two-sided-exp}
+q_t^- := \frac{1/R}{t-1+1/R} \;\le\; \Prob(I_t=1\mid\mathcal{H}) \;\le\; \frac{R}{t-1+R} =: q_t^+.
+\end{equation}
+By standard monotone coupling with independent uniform variables $U_t\sim\mathrm{Unif}[0,1]$ (setting $I_t^- := \mathbf{1}_{U_t\le q_t^-}$, $I_t := \mathbf{1}_{U_t\le \Prob(I_t=1\mid\mathcal{H})}$, and $I_t^+ := \mathbf{1}_{U_t\le q_t^+}$), we have $I_t^-\le I_t\le I_t^+$ almost surely for all $t$, whence $C_{m,1/R} = \sum_{t=1}^m I_t^- \le c(\sigma) \le \sum_{t=1}^m I_t^+ = C_{m,R}$ almost surely. This proves~\eqref{eq:ewens-dom}.
+
+\textbf{Part (b).} For $\alpha\ge 1$, the map $x\mapsto\alpha^x$ is nondecreasing, so~\eqref{eq:ewens-dom} gives $\E[\alpha^{C_{m,1/R}}]\le \E[\alpha^{c(\sigma)}] = \per_\alpha(A)/\per(A)\le \E[\alpha^{C_{m,R}}]$. Computing the generating function of independent Bernoullis yields $\E[\alpha^{C_{m,\theta}}] = \prod_{t=1}^m \big(1 - q_t(\theta) + \alpha q_t(\theta)\big) = \prod_{t=1}^m \frac{t-1+\alpha\theta}{t-1+\theta}$. For $0<\alpha\le 1$, $x\mapsto\alpha^x$ is nonincreasing and the inequalities reverse. Dividing by $\alpha$ and letting $\alpha\to 0^+$ in the upper bound gives $\HC_m(A)/\per(A)\le \prod_{t=2}^m \frac{t-1}{t-1+1/R} = \prod_{j=1}^{m-1}\frac{j}{j+1/R}$.
+
+\textbf{Part (c).} From~\eqref{eq:ewens-dom}, $\mu_- = \E[C_{m,1/R}] \le \E[c(\sigma)] \le \E[C_{m,R}] = \mu_+$. Since $\frac{R}{t-1+R}\le \frac{R}{t}$ for $t\ge 1$, $\mu_+\le R H_m$; and since $\frac{1}{R(t-1)+1}\ge \frac{1}{Rt}$ for $t\ge 2$ (and equals $1$ at $t=1$), $\mu_- \ge 1 + \frac{1}{R}(H_m-1) \ge \frac{1}{R}H_m$. Finally, since $C_{m,R}$ and $C_{m,1/R}$ are sums of independent Bernoulli random variables,~\eqref{eq:ewens-dom} transfers the standard multiplicative Chernoff bounds directly to $c(\sigma)$.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{fig_alpha_permanent_curve.pdf}
+\caption{Normalized $\alpha$-permanent $\per_\alpha(A)/\per(A)$ at $m=6$, $R=4$ across $\alpha\in(0,2]$: exact curves for $A_*=I_6+J_6$ and the upper-triangular $\{1,4\}$-matrix, together with the cycle-deletion lower bound of Theorem~\ref{thm:sharp-box}(b) ($0<\alpha\le 1$) and the two-sided $\Ewens(1/4)$--$\Ewens(4)$ envelope of Theorem~\ref{thm:ewens}(b).}
+\label{fig:alpha-curve}
+\end{figure}
+
+\section{Computational Verification and Open Directions}
+\label{sec:verification}
+
+We independently verified every theorem in this paper by exact dynamic-programming and permutation computations:
+\begin{itemize}
+  \item \textbf{Global optimality of $A_*=(s-1)I_m+J_m$ (Theorem~\ref{thm:sharp-box}):} Using exact Held--Karp and permanent forward--backward dynamic programming to compute $\nabla_{\log A}\log(\HC_m(A)/\per(A))$, multi-start L-BFGS-B optimization over $A\in[1,s]^{m\times m}$ for $m\in\{4,5,6,7\}$ at $s=2$ and $m=5$ at $s\in\{3,5,10\}$ converged in every instance to $A_*=(s-1)I_m+J_m$ (up to permutation equivalence) with ratio $1.000000$ relative to $\frac{1}{m E_m(s-1)}$.
+  \item \textbf{Optimal diagonal scaling (Theorem~\ref{thm:scaling}):} Exact linear-programming checks of $\min_{u,v}(\max Y-\min Y)/\log R$ over random and structured matrices for $3\le m\le 6$ confirmed the universal ceiling $1-1/m$ and exact attainment at the upper-triangular matrix $U$.
+  \item \textbf{$\alpha$-permanents and Ewens envelope (Theorems~\ref{thm:sharp-box}(b) and~\ref{thm:ewens}):} Exact permutation enumeration for $m\in\{4,5,6\}$, $s\in\{2,4\}$, $R\in\{2,4\}$, and $\alpha\in\{0.1,0.25,0.5,0.8,2,3\}$ verified both~\eqref{eq:sharp-alpha} and the two-sided Ewens sandwich across all tested random and structured matrices.
+\end{itemize}
+
+\paragraph{Open directions.} While Theorem~\ref{thm:fpras} achieves the optimal exponent $m^{-1}$ for every fixed cross-ratio $R$, its constant $e^{-(R-1)}$ can be improved to $e^{-(\sqrt{R}-1)}$ on every $[1,\sqrt{R}]$-bounded matrix (such as $A_*=(\sqrt{R}-1)I_m+J_m$, which has $R(A_*)=R$). Whether $\HC_m(A)/\per(A) \ge e^{-(\sqrt{R}-1)}/m$ holds for \emph{all} positive matrices with cross-ratio $R$ (including asymmetric ones like the upper-triangular matrix $U$, where $m\HC_m(U)/\per(U)\to \frac{\ln R}{R-1} > e^{-(\sqrt{R}-1)}$ for large $R$) remains an intriguing sharp-constant problem. It would also be valuable to extend the cycle-deletion expansion to undirected Hamiltonian cycles and $2$-factors in symmetric balanced matrices.
+
+\begin{thebibliography}{9}
+
+\bibitem{ProveIt2026}
+V.~Reshetnikov (ed.),
+\emph{Most consequential results in the ProveIt research packages: A guide to 55 selected result families} (second edition, snapshot \texttt{b7c18b99}),
+December~3, 2026. Specifically family \textbf{B11} (\texttt{mathematical\_research\_notes/sources/gaussian/stationary-cumulants.tex}).
+
+\bibitem{JSV2004}
+M.~Jerrum, A.~Sinclair, and E.~Vigoda,
+A polynomial-time approximation algorithm for the permanent of a matrix with nonnegative entries,
+\emph{J.\ ACM} \textbf{51} (2004), no.~4, 671--697.
+
+\bibitem{VereJones1988}
+D.~Vere-Jones,
+A generalization of permanents and determinants,
+\emph{Linear Algebra Appl.} \textbf{111} (1988), 119--124.
+
+\bibitem{ArratiaBarbourTavare2003}
+R.~Arratia, A.~D. Barbour, and S.~Tavar\'e,
+\emph{Logarithmic Combinatorial Structures: A Probabilistic Approach},
+EMS Monographs in Mathematics, European Mathematical Society, Z\"urich, 2003.
+
+\bibitem{Sinkhorn1964}
+R.~Sinkhorn,
+A relationship between arbitrary positive matrices and doubly stochastic matrices,
+\emph{Ann.\ Math.\ Statist.} \textbf{35} (1964), 876--879.
+
+\end{thebibliography}
+
+\end{document}

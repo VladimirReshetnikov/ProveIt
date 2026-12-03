@@ -1,0 +1,391 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref,fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,pdftitle={BranchMode: Real-Time Fully Persistent Exact Range Mode}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\scshape BranchMode}\rhead{\small\scshape Research article}\cfoot{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Otil}{\widetilde O}
+\newcommand{\api}[1]{\textsf{#1}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\freq}{\operatorname{freq}}
+\newcommand{\tauopt}{\tau_*}
+\title{\textbf{BranchMode: Real-Time Fully Persistent\\Exact Range Mode}\\[5pt]\large Truncated occurrence windows, min-plus exclusion, and replay-safe rebuilding}
+\author{AI-assisted research note for ProveIt and Durable7}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We design a deterministic fully persistent data structure for a fixed-length array under online point assignments. From any retained version one may create a child or query an exact mode (a maximizing color and its multiplicity) of any contiguous range. Assuming the full rectangular matrix multiplication upper bound recorded in the ProveIt theorem collection, the worst-case time for both operations is $O_\varepsilon(n^{\tauopt+\varepsilon})$ for every fixed $\varepsilon>0$, where
+\[
+\tauopt=\frac{62-\sqrt{977}}{47}=0.654106399655839\ldots.
+\]
+The initialization time and total retained space after $m$ updates are respectively $O_\varepsilon(n^{1+\tauopt/2+\varepsilon})$ and $O_\varepsilon(n^{1+\tauopt/2+\varepsilon}+m n^{\tauopt+\varepsilon})$. This exponent is strictly below the published $0.655994$ worst-case time of Sandlund--Xu for ephemeral dynamic range mode, on the common point-assignment interface. Our construction adapts their structured min-plus exclusion oracle, but maintains all truncated occurrence windows with no light/heavy transition rebuild, uses one global prefix-product oracle at each checkpoint, and imports the real-time midpoint scheduler from the ProveIt BranchInverse design. It handles adversarial forks without replaying or charging the same checkpoint work twice. With only the catalogued square exponent $9/4$, the weaker bound $61/93=0.655913978\ldots$ follows; a simple unconditional version achieves $\Otil(n^{2/3})$. The fast oracle is a theoretical dependency; accompanying executable code checks the new reduction and scheduling invariants using an explicit substitute oracle. No claim of an unconditional new matrix multiplication algorithm or a practical runtime improvement is made.
+\end{abstract}
+
+\section{Introduction}
+Dynamic range mode is among the classical range statistics that do not admit a constant-size associative summary. Counts of the winning colors of two disjoint intervals are not sufficient to recover the mode of their union. El-Zein, He, Munro and Sandlund~\cite{elzein} obtained deterministic $O(n^{2/3})$ time with linear space. Sandlund and Xu~\cite{sx} broke the two-thirds time barrier by using a static, structured min-plus index that returns a witness after excluding a small set of indices. Their deterministic bound is $\Otil(n^{0.655994})$ per insertion, deletion or query, with $\Otil(n^{1.327997})$ space. Their matrix-product parameters depended on the rectangular exponent bounds available in 2020.
+
+The ProveIt theorem collection~\cite{catalog,webcat} records substantially stronger asserted matrix multiplication bounds. In particular, the local paper \emph{Exact Closed-Form Exponents for Matrix Algorithms}~\cite{rect} gives a full rectangular law, and the OpenAI manuscript catalogued as entry 379.6~\cite{nine} states the square exponent $9/4$. We use the upper bounds as premises, in accordance with the research task. The full rectangular formula is attributed to the local paper, rather than inferred from the square exponent or from the text of entry 379.6.
+
+Our question is not merely how to reoptimize an ephemeral algorithm. Can the improved exponent survive unrestricted branching in a persistent collection? Ordinary periodic rebuilding does not justify a worst-case bound when many updates replay the same old version. Durable7~\cite{durable,delta,catalogd7} makes this issue concrete: its immutable vectors, checkpoint-relative indexes and shared ancestry arenas motivate a mode index whose public version handles remain valid indefinitely. ProveIt's BranchInverse and landmark Gram designs~\cite{branchinverse,landmark} already supply the key midpoint-marking idea. We use that machinery, rather than claiming it as a new general persistence theorem.
+
+\begin{definition}[Interface and model]\label{def:model}
+The root version is an array $x^0\in\mathcal C^n$, $n\ge2$, where a color is a comparable word-sized identifier. Versions form an append-only rooted tree. The operations are
+\begin{align*}
+\api{Set}(v,p,c)&:\ \text{create a new child }w\text{ with }x^w_p=c,\\
+\api{Get}(v,p)&:\ \text{return }x^v_p,\\
+\api{Count}(v,c,l,r)&:\ \text{return }\freq_v(c;[l,r)),\\
+\api{Mode}(v,l,r)&:\ \text{return }(c,\freq_v(c;[l,r)))
+   \text{ maximizing the count}.
+\end{align*}
+Here $0\le p<n$ and $0\le l<r\le n$. A no-op assignment still creates a child. Ties may be resolved arbitrarily; the returned count must be exact. All operations are online and may depend on earlier answers. No deletion of version handles, branch merge, concurrent execution or positional insertion/deletion is required.
+
+We use a deterministic RAM with words sufficient for identifiers, counts and addresses (e.g. $\Theta(\log(n+M))$ bits for a horizon of $M$ updates). Word comparisons and indexed access cost one. The algebraic kernel uses polynomially bounded integer inputs or their exact encodings; its bit overhead is addressed in Section~\ref{sec:oracle}. All bounds hold for each fixed $\varepsilon>0$; constants may depend on $\varepsilon$. We use $\Otil$ to suppress polylogarithmic factors. Nothing depends polynomially on the depth of the version tree.
+\end{definition}
+
+\begin{theorem}[BranchMode, conditional main result]\label{thm:main}
+Under the full rectangular upper bound in Theorem~\ref{thm:rect}, there is a deterministic structure for Definition~\ref{def:model} such that for every $\varepsilon>0$:
+\begin{align*}
+\api{Set},\api{Mode}&:\quad O_\varepsilon(n^{\tauopt+\varepsilon})\quad\text{worst-case time},\\
+\api{Get},\api{Count}&:\quad O(\log n)\quad\text{worst-case time},\\
+\text{initialization}&:\quad O_\varepsilon(n^{1+\tauopt/2+\varepsilon}),\\
+\text{space after $m$ updates}&:\quad O_\varepsilon(n^{1+\tauopt/2+\varepsilon}+m n^{\tauopt+\varepsilon}).
+\end{align*}
+All retained version records, in-flight checkpoint jobs, and query scratch space are included. Retaining a handle costs $O(1)$. A specialization with a simpler imported square bound and an unconditional baseline are given in Section~\ref{sec:exponents}.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\caption{Exponent comparison. All times are worst case; $\varepsilon$ slack and logarithmic factors are suppressed. $m$ counts retained updates.}
+\begin{tabularx}{\linewidth}{@{}XccX@{}}
+\toprule
+Structure & Update & Query & Space (words)\\
+\midrule
+El-Zein et al. (2018), ephemeral & $0.666667$ & $0.666667$ & $O(n)$\\
+Sandlund--Xu (2020), ephemeral & $0.655994$ & $0.655994$ & $\Otil(n^{1.327997})$\\
+Truncated windows + heavy scan, persistent & $0.666667$ & $0.666667$ & $\Otil(n^{4/3}+mn^{2/3})$\\
+BranchMode, square-only premise & $0.655914$ & $0.655914$ & $n^{1+61/186+o(1)}+mn^{61/93+o(1)}$\\
+\textbf{BranchMode, full premise} & $\mathbf{0.654106}$ & $\mathbf{0.654106}$ & $n^{1+\tauopt/2+o(1)}+mn^{\tauopt+o(1)}$\\
+\bottomrule
+\end{tabularx}
+\label{tab:compare}
+\end{table}
+In the last two rows the displayed decimal exponents are rounded, and the notation $o(1)$ is shorthand for arbitrarily small fixed positive slack in the exponent. The ephemeral results allow insertions/deletions; we compare only their point-assignment restriction, implemented by two such operations. The 2018 linear-space solution is not dominated in space. A generic fully persistent RAM simulation could also lift an ephemeral algorithm with polylogarithmic overhead under a suitable word-address model; the specialized design here gives an explicit version-space guarantee and clear checkpoint semantics. We make no exhaustive priority or optimality claim.
+
+\section{Persistent truncated occurrence windows}\label{sec:windows}
+The first component handles all ranges whose maximum frequency is small. It remains valid even when the global frequency of a color repeatedly crosses the heavy threshold. This avoids constructing or deleting a quadratic collection of records solely because the classification changed.
+
+Fix a positive integer $F\le n$. For each color $c$ and version $v$, maintain its ordered occurrence set $P_v(c)=\{i:x^v_i=c\}$. Represent the array by a persistent segment tree and the color dictionary by a persistent balanced search tree, each value pointing to a persistent order-statistic set on positions. Path copying~\cite{dsst} gives $O(\log n)$ reads and changes (including color insertion/removal) and $O(\log n)$ new nodes per changed tree. Each occurrence set has rank and select, so
+\[
+\freq_v(c;[l,r))=\operatorname{rank}_{P_v(c)}(r)-\operatorname{rank}_{P_v(c)}(l),
+\]
+where rank counts positions strictly below its argument. The total number of occurrences is always $n$.
+
+For each $k\in[1,F]$, maintain a persistent range-minimum tree $T_k(v)$ indexed by starts $p\in[0,n)$. Its leaf is
+\[
+ e_{v,k}(p)=\begin{cases}
+  \text{position of the $k$th occurrence of $x^v_p$ at or after $p$},&\text{if it exists},\\
+  +\infty,&\text{otherwise}.
+ \end{cases}
+\]
+Internal nodes store the minimum and a minimizing start, with a deterministic tie rule. One leaf for each start suffices; no color key is needed. All finite endpoints satisfy $p\le e_{v,k}(p)$. Store the $F$ tree roots in each version, using either an $O(F)$ copy of pointers or a path-copied root vector.
+
+\begin{lemma}[Clipped mode]\label{lem:clipped}
+From the trees $T_k(v)$ one can return a witness $c$ and the clipped maximum $\min(F,M)$, where $M=\max_d\freq_v(d;[l,r))$, in $O(\log(F+1)\log n)$ worst-case time. If the returned number is less than $F$, the witness is an exact mode; if it equals $F$, its actual frequency is at least $F$.
+\end{lemma}
+\begin{proof}
+A color occurs at least $k$ times inside $[l,r)$ if and only if one of its $k$-consecutive occurrence windows starts at a position $p\ge l$ and ends before $r$. Hence
+\[
+\max_c\freq_v(c;[l,r))\ge k\quad\Longleftrightarrow\quad
+\min_{p\ge l}e_{v,k}(p)<r.
+\]
+A suffix minimum query costs $O(\log n)$ and returns a witnessing start. The predicate is monotone in $k$, and true for $k=1$ on a nonempty range. Binary search for the last true $k\le F$ and read the color at its witnessing start. The conclusions follow. We may obtain its exact count with one occurrence-set rank difference.
+\end{proof}
+
+\begin{lemma}[Window surgery]\label{lem:surgery}
+A point assignment changes the truncated trees using $\Otil(F^2)$ worst-case time and newly allocated words. Initialization costs $\Otil(nF)$ time and space, independent of the color distribution.
+\end{lemma}
+\begin{proof}
+First remove position $p$ from the old color's occurrence sequence; then insert it into the new color's sequence. For a single such operation and a fixed $k$, only the position itself and at most the $k-1$ closest previous occurrences can have a changed $k$th endpoint. All earlier starts have their entire first $k$ occurrences before $p$, and later starts do not see $p$. This argument also covers the creation or loss of a finite endpoint at the end of a sequence.
+
+For an explicit update algorithm, collect the last $F-1$ predecessors and first $F$ strict successors of $p$ using rank and select, with $p$ in the old or new list as appropriate. For each of these predecessor starts and for $p$, compute its $k$th endpoint in the old and new local lists for every $1\le k\le F$, interpreting an absent endpoint as $+\infty$. The local lists contain every relevant endpoint because each start precedes or equals $p$ and $k\le F$. For a nonexistent start at $p$, use $+\infty$ for every $k$. Apply the differing leaf writes to $T_k$, first for the removal, then for the insertion. The sets of predecessor starts for the two colors are disjoint, and the writes at $p$ occur in the correct order. Each write path copies $O(\log n)$ nodes; there are at most $2\sum_{k=1}^F k=O(F^2)$ writes. The $O(F\log n)$ neighbor reads and $O(F)$ root pointer copy are dominated. For a no-op, reuse all roots.
+
+At initialization, collect the sorted occurrence lists by a scan and dictionary operations. For each list and each $k$, compute all finite endpoints by offsets, and initialize missing leaves to $+\infty$. This needs $O(nF)$ leaf values and at most $O(nF\log n)$ work even using point insertion, or $O(nF)$ work for the minimum trees by bottom-up construction. Every version root points to immutable nodes, so the same update cost holds on a fork from any old version.
+\end{proof}
+
+Unlike a structure that maintains only light colors' occurrence windows, ours clips the window length, not the global multiplicity. The space bound $nF$ is immediate even if one color occupies the entire array. The clipped-query proof does not use the heavy oracle or any algebraic assumption. In particular, \api{Count} and \api{Get} remain available in logarithmic time even while an expensive checkpoint is pending.
+
+\section{The frozen heavy-color exclusion index}\label{sec:oracle}
+
+We recall precisely the static theorem needed. Write $\omega(s)$ for the exponent of a product with dimensions $d\times d^s$ by $d^s\times d$, and $s\ge1$. It is symmetric under permutation of the three dimension exponents. Only its upper bound is used.
+
+\begin{theorem}[Imported rectangular upper bound]\label{thm:rect}
+The local ProveIt result~\cite{rect} states that for $x\ge y\ge z>0$ the rectangular exponent is
+\[
+ x+y+\frac{\max(0,(x+y)z-xy)^2}{4xyz}.
+\]
+Consequently, for every $s\ge1$, $\omega(s)\le 1+s+1/(4s)$. Entry 379.6 of the web catalog~\cite{nine} separately gives $\omega(1)\le9/4$.
+\end{theorem}
+Substitute $(x,y,z)=(s,1,1)$ to obtain the first bound. The statement is an assumed upstream input, not a new theorem proved in this paper.
+
+\begin{theorem}[Structured min-plus exclusion; Sandlund--Xu {\cite[Lemma~4.8, full version]{sx}}]\label{thm:sx}
+Let $A$ be an integer $d\times d^s$ matrix and $B$ an integer $d^s\times d$ matrix, $s\ge1$. Suppose each row of $B$ is nonincreasing and
+\[
+0\le\sum_k (B_{k,j}-B_{k,j+1})\le d^s\quad\text{for every adjacent column pair}.
+\]
+For $L=\Omega(d^{\omega(s)-2})$, there is a static data structure returning an attaining index of $\min_{k\notin S}(A_{ik}+B_{kj})$ for $|S|<L$ in $\Otil(L)$ worst-case time, with preprocessing
+\[
+ \Otil\left(d^{8/5+s+\omega(s)/5}L^{-1/5}\right).
+\]
+As usual a fixed positive exponent slack may be included when a matrix multiplication exponent is an infimum. The theorem is deterministic, including the derandomized preprocessing used in its proof. We can upper-bound its workspace and retained storage by the preprocessing time, sufficient for our space theorem.
+\end{theorem}
+
+We use the theorem from the published range-mode work, not a claim that general min-plus multiplication has the same exponent as ordinary multiplication. To clarify the machine model, its bounded-weight subroutine uses exact integer matrix products after encoding weight counts as digits in a sufficiently large base. A product of integers of bit length $b_0$ costs $\Otil(b_0)$ bit operations. The catalogued arithmetic exponent over $\mathbb Q$ is sufficient to realize the required integer products at bit cost with an arbitrarily small exponent slack: for a fixed rational shape approximation and fixed slack, choose a fixed-size rational bilinear kernel with rank within the exponent bound. Recursive tensor powers use a fixed number of linear forms at each level. Clearing the fixed coefficient denominators, all intermediate integer lengths are $O(b_0+\log d)$ (linear combinations have a fixed growth factor per level, and at the leaves there is one bilinear multiplication). Multiplication and exact rescaling therefore give bit cost $\Otil(d^{\omega(s)+\eta}(b_0+\log d))$ for every fixed $\eta>0$. One may round the shape upward by padding and continuity of the displayed upper bound. In the Sandlund--Xu proof, the encoding length is $\Otil(W)$ for weight span $W$; this bit cost is precisely the weight factor in their bounded-weight subroutine. Thus no assumption of unit-cost unbounded integers or a uniform family of field algorithms at growing characteristics is needed. As in the source, counts, indices and exclusion membership use ordinary word-sized operations; integer bit cost bounds the corresponding RAM work from above. The result can also be used as a black-box static-oracle hypothesis if this arithmetic implementation is not desired.
+
+\subsection{A single prefix product}
+Fix an integer block size $b$. Let $0=p_0<p_1<\cdots<p_{d-1}=n$ be consecutive block boundaries with gaps at most $b$, so $d=1+\lceil n/b\rceil$. At a frozen version $a$, let $\mathcal H_a$ consist of the colors with total multiplicity greater than $F$. There are at most $\lfloor n/(F+1)\rfloor$ such colors. Choose a padded inner dimension $H$ at least their number plus one, $d$, and $b$. Let $c_1,\ldots,c_H$ be the real heavy colors followed by dummy zero columns/rows. Define $f_k(j)$ to be the number of occurrences of $c_k$ in $[0,p_j)$ in version $a$ (zero for a dummy), and put
+\[
+ A_{i,k}=f_k(i),\qquad B_{k,j}=-f_k(j).
+\]
+The rows of $B$ are nonincreasing; the drop in the sum of a column is the number of heavy-colored positions in one block, at most $b\le H$. Thus Theorem~\ref{thm:sx} applies with $H\le d^s$ after padding to a suitable power. For $i\le j$,
+\[
+ A_{i,k}+B_{k,j}=-\freq_a(c_k;[p_i,p_j)).
+\]
+It follows that a minimum excluding $S$ returns a heavy color of maximum interior frequency outside $S$. A zero answer can be treated as no useful candidate; at least one dummy is present, so an empty remaining real set is harmless. Maintain a static dictionary mapping real colors to their index $k$ and the reverse mapping. Building prefix matrices takes $\Otil(n+dH)$ time by scanning the array and writing prefix counts. This global construction avoids a separate oracle for each interval decomposition node; fixed positions make it possible.
+
+\begin{definition}[Checkpoint cost]\label{def:P}
+For parameters $F,b,h$ let $d=1+\lceil n/b\rceil$, $H=\max\{\lfloor n/(F+1)\rfloor+1,b,d\}$, and $L=8h+1$. Assume $d^s=\Theta(H)$ after harmless constant padding, $s\ge1$ fixed, and $L=\Omega(d^{\bar\omega(s)-2})$, where $\bar\omega$ is an available exponent upper bound. With slack, the time and memory bound for constructing the entire frozen index is
+\begin{equation}\label{eq:costP}
+ P=\Otil\left(n+dH+d^{8/5+s+\bar\omega(s)/5+\eta} L^{-1/5}\right)
+ \qquad(\eta>0).
+\end{equation}
+We use a fixed explicit upper-bound expression for $P$ (including constants) as a job budget; the query cost is $\Otil(L)$. If $L$ is larger than $H$, a direct scan of the heavy colors is an alternative satisfying the same query allowance. In the optimized regime below $H$ grows polynomially faster than $L$.
+\end{definition}
+
+\section{Real-time checkpoint scheduling}\label{sec:sched}
+An ordinary rebuild-every-$h$-edits rule only works on a single timeline. A fork from a vertex $h-1$ edits after a checkpoint could force a fresh expensive build on each new child. Instead, use the following generic midpoint scheduler from BranchInverse~\cite{branchinverse}; the earlier landmark Gram design~\cite{landmark} gives the disjoint charging argument. We reproduce the proof for the current setting, including pending jobs and arbitrary historical handles.
+
+The root is initially marked and ready. Each version has an append-only parent pointer, immutable roots, and mutable auxiliary mark metadata (absent, pending, or ready). A mark is an index cache annotation, not a semantic change to a version. Each new mark is a resumable job for the immutable array at that version. A job needs at most $P$ elementary operations, split into $h$ quanta of at most $\lceil P/h\rceil$ operations each; it becomes ready no later than its $h$th quantum. All input materialization and initialization of buffers are part of the job, not its creation cost. With a standard RAM one can suspend a program at instruction boundaries and reserve uninitialized address ranges without eagerly writing them; the actual writes are charged to the work budget.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(360,86)
+\put(22,44){\color{MidnightBlue}\circle*{8}}\put(22,57){\makebox(0,0){$a$ (ready)}}
+\put(27,44){\line(1,0){151}}\put(183,44){\color{ForestGreen}\circle*{9}}\put(183,57){\makebox(0,0){$w$ (new mark)}}
+\put(188,44){\line(1,0){149}}\put(342,44){\circle*{7}}\put(342,57){\makebox(0,0){$v$}}
+\multiput(50,44)(30,0){4}{\circle{4}}\multiput(209,44)(30,0){4}{\circle*{4}}
+\put(82,44){\line(1,-1){24}}\put(106,20){\circle{5}}\put(230,44){\line(1,-1){21}}\put(251,23){\circle{5}}
+\put(102,76){\makebox(0,0){\small $h$ edges}}\put(262,76){\makebox(0,0){\small $h$ edges}}
+\put(183,6){\makebox(0,0){\small Charge only the $h$ vertices strictly below $w$ on the triggering path.}}
+\end{picture}
+\end{center}
+
+\textbf{On inserting a child $v$.} Walk toward the root to the first mark $a$. If pending, advance its job by one quantum and publish it if complete. If $\dist(a,v)=2h$, mark the midpoint $w$ at distance $h$ from $a$, create its job without running it, and stop. Otherwise stop. Every query finds the nearest \emph{ready} mark, ignoring pending marks, and never advances any job.
+
+\begin{lemma}[Replay-safe scheduler]\label{lem:sched}
+At every operation boundary the following properties hold: (i) every vertex has a mark at distance less than $2h$ and a ready mark at distance less than $3h$; (ii) if an insertion reaches distance $2h$, its old nearest mark is ready after the quantum; (iii) after $m$ insertions there are at most $1+\lfloor m/h\rfloor$ marks, including the root. Each insertion uses $O(h)$ pointer work, at most one quantum, and at most one new job.
+\end{lemma}
+\begin{proof}
+Induct on insertions. For a ready deepest mark, maintain distance $<2h$. For a pending deepest mark $w$ with $c<h$ elapsed quanta, maintain distance $\le h+c$, and the existence of a ready ancestor of $w$ exactly $h$ edges above it. A new vertex extends its parent's distance by one. Advancing a pending job increases $c$ by one, so the bound holds until the job completes; if the distance reaches $2h$, the job must have received its last quantum and be ready. With a ready mark and distance $2h$ we create the midpoint. Any previously existing vertex whose deepest mark becomes this midpoint previously had deepest mark $a$, so its distance to the new mark is at most $h-1$. The new vertex has distance exactly $h$. The midpoint's promised ready ancestor is $a$. For all other vertices the inductive bounds remain true. Adding marks or completing a job cannot increase the nearest ready distance, which is at most the pending distance plus $h$, hence $<3h$.
+
+For the count, charge the $h$ nonroot vertices strictly below the new midpoint on its triggering path. If a previously charged vertex lay in the new charge set, the old midpoint would be an ancestor of that vertex and thus of the new leaf. Since it is still marked, it lies at or above $a$ before the new mark is created. Its charge vertices have depth at most $\operatorname{depth}(a)+h$. New charge vertices have greater depth. This contradiction proves pairwise disjointness, so at most $\lfloor m/h\rfloor$ nonroot marks are created. Charges are proof devices, not stored state. All claimed walk and per-update bounds follow from the distance invariants.
+\end{proof}
+
+A pending job can remain incomplete forever on a cold branch; the space bound includes it. A query may use a newly completed checkpoint even when reading a much older handle, but both the checkpoint and the correction path refer to immutable snapshots. Historical arrays and maximum frequencies do not change; the particular maximizing witness may change among tied colors. The sequential model permits temporary exclusion-oracle changes that are restored before the next operation; only a published index is queried, and no build is resumed concurrently with that query.
+
+\section{Putting the index together}\label{sec:combine}
+The complete representation at version $v$ consists of its immutable array, color dictionary, $F$ occurrence-window roots, a parent pointer, and the edit record $(p,c_{\rm old},c_{\rm new})$. In addition, the shared arena stores the monotone checkpoint annotations and their static heavy-color indexes. No version stores a pointer to a particular nearest mark, because retroactive promotions could invalidate that cache. The bounded upward walks find marks on demand.
+
+\begin{theorem}[Generic BranchMode compiler]\label{thm:generic}
+For $F,b,h\ge1$, suppose a frozen heavy-color exclusion index with preprocessing/workspace $P\ge n$ answers an interior mode excluding at most $6h$ colors in $\Otil(h)$ time. Then Definition~\ref{def:model} admits the bounds
+\begin{align*}
+\api{Set} &:\quad \Otil(F^2+h+P/h),\\
+\api{Mode} &:\quad \Otil(h+b),\\
+\api{Get},\api{Count} &:\quad O(\log n),\\
+\text{initialization} &:\quad \Otil(nF+P),\\
+\text{retained space after $m$ updates} &:\quad
+\Otil\left(nF+mF^2+(1+\lfloor m/h\rfloor)P+m\right).
+\end{align*}
+Update and query times are worst case. The bound remains valid for arbitrary adaptive queries and version forks.
+\end{theorem}
+\begin{proof}
+An update reads the old color, changes the persistent array and occurrence sets, performs Lemma~\ref{lem:surgery}, creates a new version and runs Lemma~\ref{lem:sched}. All writes to old public data are forbidden; only the cache annotations and jobs are mutable. The sum of these costs gives the claimed update time. The space count consists of the root windows and arrays, the path-copied update nodes and root pointers, the version records, and at most $1+\lfloor m/h\rfloor$ ready or pending jobs each using $O(P)$ space. Scratch for the current operation is dominated by this bound. It remains to prove the query algorithm.
+
+Given $(v,l,r)$, find the closest ready mark $a$ and collect all old and new colors named by edits on the path $(a,v]$. Call their set $D_v$ (dirty colors). Its size is less than $6h$ by Lemma~\ref{lem:sched}. Use a balanced search tree or sorted list for deduplication and for mapping these colors to the checkpoint's heavy indices. Any color outside $D_v$ has exactly the same occurrence positions in $x^a$ and $x^v$, since no edit on the path names it. This implication is true even if dirty colors have canceled edits; over-inclusion in $D_v$ is safe.
+
+Choose the maximal union $J=[p_i,p_j)$ of whole fixed blocks inside $I=[l,r)$. If none exists, scan $I$, whose length is at most $2b$, and return its mode by counting candidates. Otherwise the two fringes $I\setminus J$ contain fewer than $2b$ positions. Form a candidate set consisting of:
+\begin{enumerate}
+\item the witness returned by the clipped-mode query (Lemma~\ref{lem:clipped});
+\item every dirty color in $D_v$;
+\item every color at a fringe position in the current version;
+\item the frozen heavy-mode witness on $J$ after excluding $D_v\cap\mathcal H_a$ (if its count is positive).
+\end{enumerate}
+Evaluate the exact frequency of each candidate on the full interval $I$ in version $v$ using its occurrence-set ranks. Return a maximizing candidate with its count. A clipped-mode witness always exists for a nonempty interval.
+
+For correctness let $c^*$ be a true mode with multiplicity $f^*$. If $f^*\le F$, the clipped query returns a color attaining at least $f^*$, so the result is exact. If $c^*\in D_v$ or occurs on a fringe, it is explicitly considered. In the remaining case $f^*>F$, $c^*$ is unchanged and all its occurrences in $I$ lie in $J$. Its total multiplicity at the checkpoint is greater than $F$, so it is a real heavy index not excluded. The frozen witness $d$ has at least $f^*$ occurrences on $J$ in version $a$. It too is not dirty, and consequently has at least $f^*$ occurrences on $I$ in version $v$. No candidate can exceed the true maximum. This proves exactness in every case, without assuming a unique mode.
+
+The bounded path, boundary scans, one static exclusion query, clipped query and at most $O(h+b)$ exact count evaluations cost $\Otil(h+b)$. The arguments use only state available when the operation is invoked, and therefore also hold under adaptive branching. \end{proof}
+
+\subsection{Operational pseudocode}
+\begin{verbatim}
+set(v, p, c):
+    old = get(v, p)
+    w = child(v, edit=(p, old, c))
+    w.roots = persistent_window_surgery_and_assignment(v, p, c)
+    a, path = nearest_mark(w)
+    if a.pending: advance(a, one_quantum)
+    if len(path) == 2*h:
+        assert a.ready
+        pmark = ancestor(w, h)
+        start_pending_job(pmark, immutable_roots(pmark))
+    return w
+
+mode(v, l, r):
+    a, path = nearest_ready_mark(v)
+    dirty = set_of_old_and_new_colors(path)
+    J, fringes = whole_blocks_and_remainder(l, r)
+    C = dirty union {clipped_witness(v, l, r)}
+    C = C union colors_at(v, fringes)
+    if J is nonempty:
+        d = a.frozen_heavy_mode(J, exclude=dirty)
+        if d is useful: C.add(d)
+    return maximizing_actual_count(v, C, l, r)
+\end{verbatim}
+The pseudocode uses the convention that if $J$ is empty then all positions of the query are fringe. The initial mark is built synchronously; only later marks are resumable. In the proof the color set and fringe list may be combined without storing duplicates, but duplication would not affect correctness or asymptotic cost.
+
+\section{Closed-form exponent and alternative premises}\label{sec:exponents}
+We now instantiate the generic compiler. Let $0<t<2/3$ and choose
+\[
+ F=\lceil n^{t/2}\rceil,\qquad b=h=\lceil n^t\rceil,
+ \qquad r=1-t,\qquad a=1-t/2.
+\]
+Here $r$ is an outer-dimension exponent, not an interval endpoint, and $a$ is an inner-dimension exponent, not a checkpoint handle. Then $d=\Theta(n^r)$, $H=\Theta(n^a)$, $a>t$ and $a>r$, and $s=a/r>1$. We pad to a suitable fixed rectangular aspect ratio with arbitrarily small slack. The conditions $H\ge b,d$ and $L\le H$ asymptotically hold. The window cost $F^2$, residual-path cost $h$, and fringe cost $b$ all have exponent $t$.
+
+The full rectangular upper law gives $\bar\omega(s)=1+s+1/(4s)$. The dominant candidate exponent for the static oracle's preprocessing is
+\begin{align}
+ p(t)&=r\left(\frac85+s+\frac{1+s+1/(4s)}5\right)-\frac t5\notag\\
+     &=\frac95r+\frac65a+\frac{r^2}{20a}-\frac t5\notag\\
+     &=3-\frac{13}5t+\frac{(1-t)^2}{20(1-t/2)}.\label{eq:pt}
+\end{align}
+The $n+dH$ construction term has exponent at most $\max(1,2-3t/2)$, strictly below $2t$ near the solution. A checkpoint is paid over $h$ quanta; balance $p(t)-t=t$. Equivalently
+\[
+ 3-\frac{23}5t+\frac{(1-t)^2}{20(1-t/2)}=0,
+ \qquad 47t^2-124t+61=0.
+\]
+The admissible root is
+\[
+ t=\tauopt=\frac{62-\sqrt{977}}{47}=0.654106399655839\ldots.
+\]
+The other root exceeds $1$. At this value the other numerical conditions are verified in Table~\ref{tab:parameters}.
+
+\begin{table}[ht]
+\centering\small
+\caption{The full-law parameter point. Values rounded for display.}
+\label{tab:parameters}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Parameter & Expression & Value\\
+\midrule
+Update/query exponent & $t$ & 0.654106400\\
+Window-length exponent & $t/2$ & 0.327053200\\
+Heavy-color bound exponent & $a=1-t/2$ & 0.672946800\\
+Boundary-count exponent & $r=1-t$ & 0.345893600\\
+Rectangular aspect ratio & $s=a/r$ & 1.945531226\\
+Rectangular exponent & $1+s+1/(4s)$ & 3.074030834\\
+Minimum exclusion-size exponent & $r(\bar\omega(s)-2)$ & 0.371500392\\
+Checkpoint construction exponent & $p(t)=2t$ & 1.308212799\\
+Initial window-space exponent & $1+t/2$ & 1.327053200\\
+\bottomrule
+\end{tabular}
+\end{table}
+Since $t>r(\bar\omega(s)-2)$ with strict slack, Theorem~\ref{thm:sx}'s lower bound on $L$ is satisfied even after sufficiently small shape and exponent slack. Its required row-sum bound was proved in Section~\ref{sec:oracle}. We have $P=O_\varepsilon(n^{2t+\varepsilon})$, and $P/h=O_\varepsilon(n^{t+\varepsilon})$. Further, $1+t/2>2t$ because $t<2/3$. Substitution in Theorem~\ref{thm:generic} proves Theorem~\ref{thm:main}. One may choose rational approximations to the displayed parameter exponents, with sufficiently small slack, so integer parameter sizes are computable by integer arithmetic. The slack in intermediate kernels may be chosen smaller than any prescribed final $\varepsilon$.
+
+\begin{proposition}[Optimization within the displayed bound family]\label{prop:opt}
+For the generic compiler and the upper-bound expression~\eqref{eq:costP} using the full rectangular law, the balanced choice above minimizes the common time exponent in the polynomial parameter regime with $s\ge1$.
+\end{proposition}
+\begin{proof}
+Suppose a target exponent $T<2/3$ is sought with $F=n^{f+o(1)}$, $b=n^{v+o(1)}$ and $h=n^{u+o(1)}$. The displayed bound requires $2f\le T$, $u\le T$, $v\le T$. Write $r'=1-v$ and let $a'\ge\max(1-f,r',v)$ be the padded heavy exponent. The static oracle term per quantum has exponent
+\[
+ \frac95r'+\frac65a'+\frac{(r')^2}{20a'}-\frac65u.
+\]
+It increases in $r'$ and $a'$ throughout $0<r'\le a'$: the two partial derivatives are $9/5+r'/(10a')>0$ and $6/5-(r')^2/(20(a')^2)>0$. It decreases in $u$. Since $r'\ge1-T$ and $a'\ge1-T/2$, the smallest possible expression is obtained at $r'=1-T$, $a'=1-T/2$, $u=T$. These obey the padding inequalities. Hence achieving $T$ via the bound requires $p(T)-T\le T$. The function $p(T)-2T$ is strictly decreasing on $(0,2/3)$, since the last term in~\eqref{eq:pt} is decreasing there; its unique zero is $\tauopt$. At $T=\tauopt$ the remaining hypotheses and construction terms hold. This optimizes the stated sufficient bound, not a lower bound on actual algorithms.
+\end{proof}
+
+\begin{corollary}[Only the square exponent]\label{cor:weak}
+Assume only the web-catalogue upper bound $\omega(1)\le9/4$. BranchMode has the same bounds as Theorem~\ref{thm:main}, with $t=61/93=0.655913978494624\ldots$ in place of $\tauopt$.
+\end{corollary}
+\begin{proof}
+For $s\ge1$, partition the inner dimension into $O(d^{s-1})$ blocks of width at most $d$. Multiply each square-padded block and add the outputs, giving $\bar\omega(s)\le s-1+9/4=s+5/4$. For the same $F,b,h$ as above, the exponent of $P/h$ becomes
+\[
+ \frac{37}{20}(1-t)+\frac65(1-t/2)-\frac65t
+ =\frac{61}{20}-\frac{73}{20}t.
+\]
+Equating this to $t$ gives $t=61/93$. We have $t<2/3$, $s>1$, and $r(\bar\omega(s)-2)=a-3r/4<t$. The $n+dH$ term is smaller than $n^{2t}$ and the same space calculation applies. This uses the square upper bound directly, not the stronger local full law.
+\end{proof}
+
+\begin{corollary}[Unconditional simpler structure]\label{cor:baseline}
+The truncated occurrence-window construction alone, together with a persistent dictionary of current globally heavy colors, gives deterministic fully persistent range mode in $\Otil(n^{2/3})$ worst-case time per assignment and query, using $\Otil(n^{4/3}+mn^{2/3})$ space and $\Otil(n^{4/3})$ initialization.
+\end{corollary}
+\begin{proof}
+Take $F=\lceil n^{1/3}\rceil$. Maintain a separate persistent ordered set of colors whose current total multiplicity is greater than $F$; only the two edited colors can change membership on an update. A query compares the clipped witness's actual count to the exact counts of every globally heavy color. If the true range maximum exceeds $F$, its color is heavy globally, so this is correct. The cost of enumerating heavy colors and checking their counts is $\Otil(n/F)$, and updates cost $\Otil(F^2)$. Initialization and space follow from Lemma~\ref{lem:surgery}. This baseline does not require the expensive checkpoint oracle. A second unconditional instantiation of the compiler builds a sorted list of all heavy candidates for each boundary pair in $\Otil(d^2 H+n)$ time and space; exclusion queries scan at most $|S|+1$ distinct candidates. With $F=n^{1/3}$, $b=h=n^{2/3}$, the same balanced exponent follows (use the actual heavy count rather than dummy padding for this explicit oracle).
+\end{proof}
+
+\section{Scope, comparison, and implementation}
+\paragraph{What is improved.} The published Sandlund--Xu per-operation time has exponent $0.655994$. Under the stronger imported law the new bound saves $0.655994-\tauopt=0.00188760034\ldots$ in the exponent, i.e. an asymptotic factor $n^{0.00188760034\ldots-\varepsilon}$ for sufficiently small $\varepsilon$ when compared with that reported upper bound. The gap is modest, but polynomial, and is obtained with fully persistent branching and no amortized update cost. Compared with the unconditional persistent heavy-scan baseline, the saving is $2/3-\tauopt=0.0125602670\ldots$. Both the initial and the incremental retained-space exponents also decrease relative to that baseline. These are comparisons of upper bounds, not lower bounds on competing structures. Reinstantiating the original ephemeral Sandlund--Xu parameter calculation with the same stronger matrix exponent also yields the new balanced numerical exponent. The new contribution is the explicit fully persistent, fixed-position data structure and proof of its guarantees, not the exclusion oracle, the scheduler in isolation, or the arithmetic input.
+
+\paragraph{Why the source choice matters.} We inspected the top-level theorem inventory and its CS subsection, the \texttt{web} vendor and complexity catalogs (including the OpenAI 379 series), the exact rectangular-exponent package, the separate existing designs, and Durable7's documentation. Among the many algebraic and complexity results in these sources, the relevant inputs here are ordinary rectangular matrix multiplication and the replay-safe checkpoint rule; other thin-product, SAT, rank, or tensor-conversion results are not needed. The local full law is stronger than the square statement displayed in the web inventory, so Corollary~\ref{cor:weak} gives an independent route from the directly catalogued square result. This paper is a conditional mathematical design assuming those results, not a verification of their upstream proofs.
+
+\paragraph{Durable7 integration.} An arena API could expose \api{BranchModeArena<Color>} and immutable \api{RangeModeVersion<Color>} handles with the four operations in Definition~\ref{def:model}. A fixed-length persistent vector and ordered occurrence-set/map backend suffice; a separate internal scheduler owns append-only metadata. Color comparison must be deterministic, and ties may be unspecified or governed by a documented deterministic rule. The prototype uses the smallest color among its examined maximizing candidates, not a promise of the globally smallest possible mode. A production API requiring the globally smallest maximizing color would need to specify the tie policy of the static oracle and strengthen the clipped query accordingly. As in Durable7's complexity-parity reports, old-version replay and branching must appear in counting probes, not merely single-timeline benchmarks. This is a proposed new collection, not a modification to any of the nine ports. It does not claim authenticated proofs, thread safety, failure-atomic memory exhaustion, reclamation, or support for merging versions.
+
+\paragraph{Restrictions and open directions.} Fixed-length point assignment is essential to our global prefix grid and to the fixed-index occurrence windows. Insert/delete by rank on a changing sequence is not part of the theorem. One might use persistent order maintenance and flexible blocks to extend the interface, but their cost and the oracle's monotone column condition would have to be reestablished. The matrix exponent saving is conditional and small; the linear-space ephemeral 2018 structure may be preferable in practice. A sharper static exclusion oracle or a faster exact truncated-window update primitive would reduce the exponents. No matching cell-probe lower bound for BranchMode is established.
+
+\section{Reproducible verification}
+The accompanying \texttt{branchmode.py} implements persistent array, color occurrence and minimum-window trees by path copying. Its color dictionary is a fixed-bit integer trie in the prototype (the paper uses a balanced map for arbitrary comparable word-sized colors). It implements the midpoint scheduler, dirty-color exclusion, and full-interval exact candidate verification. The frozen index is deliberately an explicit sorted-list substitute: its build is resumable via Python generator steps, and its query skips at most $|S|$ excluded colors before returning a witness. Python heap and dictionary operations are not exact RAM-instruction counts. The code therefore validates semantics and scheduling, not the imported fast algebraic kernel or the claimed numerical time exponent.
+
+\begin{table}[ht]
+\centering\small
+\caption{Actual checks recorded in \texttt{verification.json}. Every mode query is compared with a brute-force independent frequency counter; the clipped witness is checked as well.}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Test & Updates & Queries & New marks & Completed & Pending\\
+\midrule
+All binary roots of length 5, 3 thresholds & 1,440 & 23,040 & -- & -- & --\\
+$n=29,F=3,b=7,h=5$ & 400 & 6,420 & 39 & 37 & 2\\
+$n=17,F=1,b=4,h=1$ & 260 & 2,616 & 160 & 144 & 16\\
+$n=24,F=6,b=8,h=8$ & 360 & 4,680 & 24 & 21 & 3\\
+$n=11,F=11,b=3,h=3$ & 180 & 1,332 & 31 & 31 & 0\\
+$n=35,F=4,b=9,h=13$ & 420 & 8,820 & 15 & 14 & 1\\
+\midrule
+Total & 3,060 & 46,908 & 269 & 247 & 22\\
+\bottomrule
+\end{tabular}
+\end{table}
+The suite includes all binary arrays of length five, all single substitutions to a three-color alphabet, and every nonempty interval on those versions, for three clipping thresholds. The five seeded stress runs mix chains, random forks, repeated replay of an earlier vertex, and no-op updates, with queries on the child, parent, and randomly retained versions. The scheduler checks nearest-mark/ready distances, uniqueness of the charged vertices, per-job quantum limits and promotion counts. It checks all intervals of a sample of old versions at the end of each run. All assertions passed. The tests are finite checks, not a substitute for the preceding proofs. Run \texttt{python verify.py} to reproduce them; the script also independently evaluates the exponent balance and feasibility inequalities.
+
+\section*{Conclusion}
+BranchMode separates a genuinely persistent local statistic from a frozen nonlocal optimization oracle. Truncated occurrence windows answer small-frequency queries without tracking a dynamic light/heavy partition. The min-plus exclusion index handles unchanged heavy colors; the dirty path and fringes supply all remaining candidates. Midpoint checkpoint scheduling permits worst-case rebuilding on a version tree, while charging each new checkpoint to distinct inserted vertices. Under the requested catalog assumptions this yields a closed-form improvement in the fixed-position dynamic range-mode exponent. The same interface has a simpler unconditional two-thirds bound, which supplies an explicit fallback and a useful implementation baseline.
+
+\begin{thebibliography}{99}\small
+\bibitem{sx} B. Sandlund and Y. Xu, \emph{Faster Dynamic Range Mode}, ICALP 2020, LIPIcs 168, 94:1--94:14. \href{https://doi.org/10.4230/LIPIcs.ICALP.2020.94}{DOI}; \href{https://arxiv.org/abs/2004.08777}{full version, arXiv:2004.08777} (in particular Lemma 4.8 and the range-mode proof).
+\bibitem{elzein} H. El-Zein, M. He, J. I. Munro and B. Sandlund, \emph{Improved Time and Space Bounds for Dynamic Range Mode}, ESA 2018, LIPIcs 112, 25:1--25:14. \href{https://doi.org/10.4230/LIPIcs.ESA.2018.25}{DOI}.
+\bibitem{dsst} J. R. Driscoll, N. Sarnak, D. D. Sleator and R. E. Tarjan, \emph{Making Data Structures Persistent}, J. Comput. Syst. Sci. 38(1), 86--124 (1989).
+\bibitem{catalog} ProveIt, \emph{Theorems}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{research-package inventory}, accessed 3 December 2026.
+\bibitem{webcat} ProveIt, \emph{Web theorem catalog}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{vendor inventory and complexity catalogs}, accessed 3 December 2026.
+\bibitem{nine} OpenAI math, \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{ProveIt web entry 379.6}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{upstream source snapshot}. Assumed square upper bound.
+\bibitem{rect} ProveIt, \emph{Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $\omega=9/4$}, 3 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents/exact_rectangular_matrix_exponents.tex}{LaTeX source}, Theorem 1.1 and Proposition 1.2. Assumed full rectangular upper bound.
+\bibitem{branchinverse} ProveIt, \emph{BranchInverse: Real-Time Fully Persistent Matrix Inversion and Determinants}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/BranchInverse_research/paper.tex}{LaTeX source}, Section 2. Midpoint scheduler.
+\bibitem{landmark} ProveIt, \emph{A fully persistent landmark Gram index}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/landmark_gram_index/paper.tex}{LaTeX source}, Section 3. Retroactive marking and disjoint charges.
+\bibitem{durable} Durable7, \emph{Persistent data structures and authenticated collections}. \href{https://github.com/VladimirReshetnikov/Durable7}{repository and README}, accessed 3 December 2026.
+\bibitem{catalogd7} Durable7, \emph{Data-structure catalog}. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/data-structure-catalog.md}{reference documentation}.
+\bibitem{delta} Durable7, \emph{Persistent run-delta vector}. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/proposals/persistent-run-delta-vector-2026-07-29.md}{design proposal}. Related fixed-length checkpoint semantics.
+\end{thebibliography}
+\end{document}

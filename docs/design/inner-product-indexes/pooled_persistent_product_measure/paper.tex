@@ -1,0 +1,330 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.93in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\scshape Research manuscript}\rhead{\small Pooled product-measure index}\cfoot{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}\newcommand{\Z}{\mathbb Z}
+\newcommand{\PPMI}{\textup{\textsc{PPMI}}}\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\Mass}{\operatorname{Mass}}
+\newcommand{\Pref}{\operatorname{Prefix}}
+\newcommand{\Sel}{\operatorname{Select}}
+\title{\textbf{A pooled persistent product-measure index}\\[5pt]\large Cross-version weighted rank, selection, and aligned intersection in sublinear time}
+\author{Research manuscript for ProveIt and Durable7}
+\date{3 December 2026}
+\hypersetup{pdftitle={A pooled persistent product-measure index},pdfsubject={Fully persistent cross-version weighted selection},pdfkeywords={persistence, rank select, set intersection, thin matrix product, weighted selection}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A persistent vector can rank a measure attached to one snapshot, but its ordinary subtree annotations do not describe the coordinatewise product of two independently chosen snapshots. We construct an online fully persistent index for this cross-version product measure. It supports exact interval masses, weighted selection, successor, and support reporting, including comparisons of different aligned dyadic blocks in two versions. The main idea is to pool \emph{all} coordinate blocks at a fixed depth into a single scalar persistent inner-product arena: each global point assignment adds exactly one local version at each depth, and relative-coordinate zero padding preserves the desired products. Assuming the catalogued deterministic thin-product theorem AF-F14, for dimension $D$ and capacity $N$ with $1+\lfloor(N-1)/\lceil D^{0.437}\rceil\rfloor\ge D^{18}$, our structure uses $O(N^2D^{-0.937}\log D)$ retained words, supports $O(ND^{-0.437}\log D)$ globally amortized assignments, and answers rank and weighted selection in $O(D^{0.437}\log D)$ worst-case time. The total mass takes $O(D^{0.437})$ time. For support size $k$, reporting takes $O(\min\{D,(k+1)D^{0.437}\log D\})$ time. In binary mode all sixteen Boolean combinations admit the same rank/select bounds. This lifts the scalar landmark Gram index to an ordered measure with only logarithmic overhead, and yields a polynomial improvement over explicit raw-residual landmark-pair tables at a matched space budget. A generic compiler, proofs, and an executable reference implementation with a substitute oracle are provided. The result is conditional on the imported theorem; unrestricted priority and optimality are not claimed.
+\end{abstract}
+
+\section{The operation that a persistent vector is missing}
+A persistent collection preserves its old states when edited \cite{dsst}. Consider two retained vectors
+\[
+ x=(0,3,2,0,7,1,0,4),\qquad y=(8,0,5,0,2,1,9,0).
+\]
+Their coordinatewise product has masses $(0,0,10,0,14,1,0,0)$. Its total mass is $25$, the mass of $[0,4)$ is $10$, and its eleventh unit of mass occurs at position $4$ (zero-based). None of these answers requires creating a new persistent vector. When weights are bits, the product is membership in the intersection of the two snapshots. Weighted selection becomes selection of the $r$th common element in coordinate order.
+
+The difficulty is that the two handles are supplied at query time and need not be related by ancestry. Even a measured persistent tree that stores the sum of each subtree does not store the product sum of that subtree with every other version. Durable7's contextual rank sequence \cite{context} lifts a measure over a finite-state context, and its run-delta vector \cite{rundelta} indexes differences relative to a retained checkpoint. Neither operation is this arbitrary two-handle, ordered product measure. The recent ProveIt design \emph{Landmark Gram index} (LGI) \cite{lgi} provides a scalar inner product between historical handles, but does not navigate the distribution of that product across coordinates.
+
+We construct such a navigation layer. A naive solution using a separate fixed-horizon LGI for every dyadic block would pay for up to $2D-1$ large arenas. Our construction instead uses one arena per \emph{level}, with exactly one new local version per global update. Moreover, different blocks at the same level may be compared: local coordinates are relative to each block, not absolute. A prefix or selection query requires only one root-to-leaf traversal of two overlay trees.
+
+\subsection*{Main theorem at a glance}
+The numerical exponents below use AF-F14, the online-entry theorem of Alman and Vassilevska Williams catalogued by Anthropic \cite{avw,af}. They are stated in the word-RAM model, not inferred from a field-operation exponent. All claims about the imported theorem are assumed for this manuscript, as requested.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Operation or resource & Bound & Guarantee\\
+\midrule
+Initialize all-zero vector & $O(D\log D)$ & worst case\\
+Retain or fork handle & $O(1)$ & worst case\\
+Point assignment & $O(ND^{-0.437}\log D)$ & global amortized\\
+Point read & $O(\log D)$ & worst case\\
+Total product mass & $O(D^{0.437})$ & worst case\\
+Prefix, interval mass, weighted select & $O(D^{0.437}\log D)$ & worst case\\
+Successor; interval-restricted select & $O(D^{0.437}\log D)$ & worst case\\
+Report $k$ nonzero coordinates & $O(\min\{D,(k+1)D^{0.437}\log D\})$ & worst case\\
+Retained and peak workspace & $O(N^2D^{-0.937}\log D)$ & all versions\\
+Complete bulk build & $O(N^2D^{-0.937}\log D)$ & worst case\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Here $N$ is an advance capacity including the zero version, not the current number of live handles. The admissible regime is very thin: for example $N=\lceil D^{19}\rceil$ works for large $D$. A single assignment can be expensive because it can trigger a static rebuild; the update bound is emphatically not a worst-case per-operation bound. This is a high-redundancy, query-accelerating index, not a replacement for a general-purpose compact vector.
+
+\section{Model and interface}
+\label{sec:model}
+Fix a power of two $D\ge2$, a capacity $N\ge2$, and a constant $C\ge0$. The initial vector is zero in $\N^D$; every assigned value is an integer in $[0,N^C]$. A version tree grows online. The operation $\code{Set}(v,i,a)$ assigns coordinate $i\in[0,D)$ in a new child of any existing version $v$. It returns a fresh handle even for a no-op, which simplifies capacity accounting. Old handles always denote the same vector. One may elide no-op assignments in a library adapter without increasing the bounds. General initial vectors can be constructed with at most $D$ assignments, charged to capacity and time, or by the bulk-build operation. An arbitrary dimension can be padded to the next power of two, with queries restricted to the unpadded domain.
+
+We use a sequential deterministic word RAM with $\Theta(\log(N+D))$-bit words. Integers of size $(N+D)^{O(1)}$ occupy a constant number of words and support constant-time addition, subtraction, multiplication, comparison, and indexing. We assume standard random-access allocation; doubling arrays have constant amortized append and worst-case indexed read. Values, products, sums, and temporary signed residuals in our reduction have polynomial magnitude. No randomized hashing or approximation is used in the main result. The optional exact sampler uses unbiased random bits. The mathematical interface does not promise concurrency, reclamation of old versions, confluent merges, or transactional failure recovery.
+
+For two versions $u,v$, define
+\[
+ w_{u,v}(i)=x_u(i)x_v(i),\qquad \Mass_{u,v}([a,b))=\sum_{a\le i<b}w_{u,v}(i).
+\]
+$\Pref(u,v,t)$ is the mass of $[0,t)$ for $0\le t\le D$. Given a one-based integer rank $1\le r\le\Pref(u,v,D)$, $\Sel(u,v,r)$ returns the unique coordinate $i$ with
+\begin{equation}\label{eq:select}
+ \Pref(u,v,i)<r\le \Pref(u,v,i+1).
+\end{equation}
+Zero masses are never selected. Ranks outside this interval are rejected. The successor operation returns the least $i\ge t$ with positive mass, or an empty result; report returns all positive-mass coordinates in increasing order. For interval-restricted selection on $[a,b)$, first check $r\le\Mass([a,b))$ and select global rank $\Pref(u,v,a)+r$.
+
+\paragraph{Aligned blocks.} A dyadic block of width $b=2^j$ is an interval $[p,p+b)$ with $p$ a multiple of $b$ and $p+b\le D$. In addition to whole-vector queries, our API accepts blocks $I=[p,p+b)$ and $J=[q,q+b)$, possibly distinct, and defines the local measure
+\begin{equation}\label{eq:align}
+ w_{u,I;v,J}(i)=x_u(p+i)x_v(q+i),\qquad 0\le i<b.
+\end{equation}
+Rank, selection, and support queries return relative coordinates. We do not assert the same bound for arbitrary unaligned shifts. Relative coordinates are essential to this extension.
+
+\section{The scalar primitive and its online compiler}
+\label{sec:scalar}
+We state the exact imported result and then recall, with proof, the scalar persistence compiler used by LGI. This separates the new level-pooling theorem from the prior scalar mechanism. No result about the optimality of matrix multiplication is needed.
+
+\begin{definition}[Reusable static Gram oracle]\label{def:oracle}
+For at most $L$ integer vectors in dimension $D$, an oracle builds an index in $O(P(L,D))$ time and words, returning any inner product in $O(q(D))$ worst-case word operations. The row list may be padded to $L$ with zero rows. Assume $LD\le P(L,D)\le L^2$, $q(D)\ge1$, and that the admissible integer magnitudes are sufficient for our instance. An oracle state can be reused for adaptive entry queries. If its implementation writes to that state on a query, it may log and undo writes within the query's operation budget; the read-only form is a convenient interface.
+\end{definition}
+
+\begin{theorem}[Imported input, AF-F14, Corollary 26]\label{thm:af}
+For integer matrices $X\in\Z^{L\times D}$ and $Y\in\Z^{D\times L}$ with entries of magnitude $L^{O(1)}$ and $L\ge D^{18}$, there is a deterministic word-RAM static index with preprocessing time and space $O(L^2/D^{0.063})$ and worst-case individual entry query time $O(D^{0.437})$ for $XY$.
+\end{theorem}
+Apply this with the dense row matrix $X$ of landmark vectors and $Y=X^\top$. The two decimals are exact constants. The statement is taken from the repository's \texttt{web/anthropic} fine-grained-algorithms catalog \cite{af}, and agrees with the advertised single-entry data-structure theorem in the original work \cite{avw}. This manuscript neither re-proves AF-F14 nor implements its optimized kernel.
+
+\begin{lemma}[Scalar persistent compiler, after LGI]\label{lem:scalar}
+Let $1\le h\le D$, $L=1+\lfloor(N-1)/h\rfloor$, and let Definition~\ref{def:oracle} hold. A scalar arena starting at one zero vector supports a branching assignment and inner product between arbitrary retained local handles. For every prefix of $m\le N-1$ local assignments, its update work after $O(D)$ initialization is
+\begin{equation}\label{eq:scalar-work}
+ O\left(m(h+\log D)+\frac{m}{h}\big[D+L(h+q+1)\big]\right).
+\end{equation}
+Queries take $O(h+q)$ worst-case time, norm queries $O(1)$, and coordinate queries $O(\log D)$. Retained and peak space are
+\begin{equation}\label{eq:scalar-space}
+ O(D+N\log D+LD+P).
+\end{equation}
+A complete parent-before-child history may be bulk-loaded in $O(D+N(h+\log D)+LD+P)$ time, with subsequent online edits permitted under the global accounting.
+\end{lemma}
+\begin{proof}
+The following is the landmark, residual, and bridge construction of \cite{lgi}; we include the reasoning needed here.
+
+\emph{Retroactive landmarks.} Retain a path-copied vector root, a parent pointer, the point increment $(i,\delta)$, and the squared norm per local version. Start by marking the root. On insertion, walk from the new child to the first marked ancestor. If the distance is $2h$, mark the midpoint $p$, exactly $h$ edges below the old mark. Otherwise do nothing. Every old and new vertex is now within fewer than $2h$ edges of a marked ancestor. Promotions are bounded on every prefix, including arbitrarily repeated forks: charge a promotion to the last $h$ vertices strictly below $p$ on the triggering path. If a vertex $z$ were charged twice, the earlier mark $p$ would be an ancestor of the second triggering leaf. Its closest old mark $a'$ would lie at or below $p$; the new midpoint would have depth at least $\operatorname{depth}(p)+h$. The second charge set is strictly deeper than this midpoint, whereas the first charge set has depth at most $\operatorname{depth}(p)+h$. Contradiction. Thus there are at most $\lfloor m/h\rfloor$ non-root promotions.
+
+\emph{Scalar query.} A marked vector $z_a$ is stored densely. For a general handle $v$, write $x_v=z_a+r_v$, where $a$ is its closest mark and $r_v$ is represented as the sum of fewer than $2h$ point increments. Given the stored scalar $\ip{z_a}{z_b}$ for two marks, compute
+\[
+ \ip{x_u}{x_v}=\ip{z_a}{z_b}+\ip{z_a}{r_v}+\ip{r_u}{z_b}+\ip{r_u}{r_v}.
+\]
+Accumulate the increments of $r_v$ in a reusable $D$-word scratch array while computing the second term; loop through $r_u$ to compute the last two terms; reset only the touched cells. Repeated indices and cancellations cause no difficulty. The non-oracle time is $O(h)$. Norms are maintained by replacing $y^2$ with $a^2$ at assignment, so a norm is available in constant time.
+
+\emph{Bridge and freeze.} Give marks consecutive ordinals. Store a sealed prefix in a static oracle padded to capacity $L$, and for every pending mark store its explicit row of pair values against all earlier marks and itself. A pair with two sealed ordinals uses the oracle; otherwise use the row of the later ordinal. When midpoint $p$ is promoted from old mark $a$, its dense vector costs $O(D)$ to copy and modify, and its new row follows from
+\[
+ \ip{z_p}{z_j}=\ip{z_a}{z_j}+\sum_{e:a\rightsquigarrow p}\delta_e z_j[i_e].
+\]
+The path has $h$ increments; each row entry costs $O(h+q)$, and the diagonal is the stored squared norm. A promotion costs $O(D+L(h+q))$. After $K=\lceil P/L\rceil$ promotions since the previous freeze, rebuild the sealed oracle on all current marks (including pending ones), and discard old bridge rows. Initially there is only the zero root's pending row and no frozen oracle. Since $K\ge1$, the pending region uses $O(L(K+1))=O(P)$ words, and a rebuild costs $O(P)$. Across $a$ promotions, at most $a/K$ such rebuilds occur, with total work at most $O(aL)$. At a rebuild old and new oracles and working space together remain $O(P)$.
+
+Combining these facts with path copying and the disjoint charge bound gives \eqref{eq:scalar-work} and \eqref{eq:scalar-space}. Changes to marks and frozen oracle metadata do not alter the mathematical vector associated with any handle. For bulk loading, run the same mark rule and dense-row construction, omit all intermediate bridge rows, and build a single static oracle after the history has been ingested. The complete history's work is bounded by the expression in the lemma; the final state has all marks sealed. Future online updates resume the same invariant. Their accounting is global (an isolated interval of updates need not contain its own charge credits).
+\end{proof}
+
+For explicit pair tables instead of a compressed oracle, choose $P=L^2$, $q=1$ and never freeze before the capacity is exhausted (there are at most $L-1$ non-root promotions). The same lemma applies, and the upper bounds for the resulting unconditional comparator require no new matrix-multiplication theorem.
+
+\section{The new construction: pooling by coordinate level}
+\label{sec:pool}
+Let $s=\log_2D$ and let $\mathcal B_\ell$ denote the $2^\ell$ dyadic blocks of length $d_\ell=D/2^\ell$ at depth $\ell=0,\ldots,s$. For every level allocate \emph{one} scalar arena $\mathcal A_\ell$ from Lemma~\ref{lem:scalar}, always with dimension $D$ (not $d_\ell$), spacing $h$, and capacity $N$. A local vector for block $I=[a,a+d_\ell)$ in global version $v$ is
+\begin{equation}\label{eq:embed}
+ z(v,I)=\big(x_v(a),\ldots,x_v(a+d_\ell-1),0,\ldots,0\big)\in\N^D.
+\end{equation}
+All the initial local vectors are zero, so all blocks at a level can use the same initial handle. This is a valid identification of state, not of coordinate positions. No per-block copy of a large index is allocated. We maintain a persistent binary overlay tree for each global handle. An overlay node corresponds to a dyadic block $I$ and contains a local handle $\lambda_v(I)$ into the arena at that depth. Leaves also retain their actual coordinate value. The tree shares unaffected subtrees across versions.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small, x=0.91cm,y=0.83cm, >=Latex,
+ n/.style={draw=black!55,rounded corners=2pt,minimum width=1.1cm,minimum height=.55cm,fill=black!3},
+ hit/.style={n,draw=MidnightBlue,very thick,fill=MidnightBlue!10},
+ pool/.style={draw=ForestGreen!75!black,rounded corners,fill=ForestGreen!6,minimum width=3.45cm,minimum height=.67cm,align=center}]
+ \node[hit] (r) at (3,3) {$[0,8)$};
+ \node[n] (a) at (1,2) {$[0,4)$}; \node[hit] (b) at (5,2) {$[4,8)$};
+ \node[n] (c) at (0,1) {$[0,2)$}; \node[n] (d) at (2,1) {$[2,4)$};
+ \node[hit] (e) at (4,1) {$[4,6)$}; \node[n] (f) at (6,1) {$[6,8)$};
+ \node[n,minimum width=.7cm] (g) at (3.5,0) {$4$}; \node[hit,minimum width=.7cm] (h) at (4.5,0) {$5$};
+ \draw (r)--(a) (a)--(c) (a)--(d) (b)--(f) (e)--(g);
+ \draw[MidnightBlue,very thick] (r)--(b)--(e)--(h);
+ \node[pool] (p0) at (10,3) {arena $\mathcal A_0$\quad $i'=5$};
+ \node[pool] (p1) at (10,2) {arena $\mathcal A_1$\quad $i'=1$};
+ \node[pool] (p2) at (10,1) {arena $\mathcal A_2$\quad $i'=1$};
+ \node[pool] (p3) at (10,0) {arena $\mathcal A_3$\quad $i'=0$};
+ \draw[->,MidnightBlue,thick] (r.east) -- (p0.west);
+ \draw[->,MidnightBlue,thick] (b.east) -- (p1.west);
+ \draw[->,MidnightBlue,thick] (e.east) to[out=15,in=180] (p2.west);
+ \draw[->,MidnightBlue,thick] (h.east) -- (p3.west);
+ \node[anchor=west,font=\footnotesize,text=black!70] at (0,-.9) {One copied overlay path; one local assignment in each arena.};
+\end{tikzpicture}
+\caption{For $D=8$, assigning position $5$ copies the highlighted overlay path. At each depth, the update creates one local child at the coordinate relative to its block. All other blocks at that depth share the same arena and retain their old local handles. Only two representative leaves are drawn.}
+\label{fig:pool}
+\end{figure}
+
+\paragraph{Update.} On $\code{Set}(v,i,a)$, copy the overlay path from the root to position $i$. For each ancestor block $I=[b,b+d_\ell)$, replace its local handle by the result of
+\[
+ \mathcal A_\ell.\code{Set}\big(\lambda_v(I),i-b,a\big).
+\]
+A fresh global root identifies the new version. All blocks disjoint from position $i$ retain their old overlay objects. There are exactly $s+1$ local assignments, one at each level, not one for every block or one for every historical vector. Every local handle belongs to a single arena, and its parent is an already extant handle in that arena. Several blocks may share a root handle; this induces ordinary branching, which the scalar compiler explicitly permits.
+
+\begin{lemma}[Pooled invariant]\label{lem:pool}
+For every retained global version $v$ and every dyadic block $I\in\mathcal B_\ell$, the local vector denoted by $\lambda_v(I)$ in $\mathcal A_\ell$ is exactly $z(v,I)$ in \eqref{eq:embed}. For any pair $I,J\in\mathcal B_\ell$ and any versions $u,v$,
+\begin{equation}\label{eq:node-mass}
+ \mathcal A_\ell.\code{Inner}(\lambda_u(I),\lambda_v(J))
+ =\sum_{i=0}^{d_\ell-1}x_u(\min I+i)x_v(\min J+i).
+\end{equation}
+After $m$ global assignments every arena has exactly $m+1$ local versions.
+\end{lemma}
+\begin{proof}
+The zero root satisfies the invariant. A block outside the update position changes neither its vector nor handle. Inside a block the update changes precisely coordinate $i-\min I$ of the embedded vector; it never changes a padded coordinate. The local parent is the handle from the chosen historical global version, not the most recently inserted local handle. Induction over global assignments proves the invariant for every branch. Taking the scalar product of two padded vectors in the same arena proves \eqref{eq:node-mass}. The version count follows from exactly one assignment per level, including no-ops.
+\end{proof}
+
+The dimension padding might appear wasteful, but it is beneficial in this regime: it makes the compression factor $D^{0.063}$ uniform across all levels. More importantly, although the number of block locations grows exponentially with depth, the number of actual edits represented in a given arena is $m$, independent of depth. Pooling does not require that block locations have independent version trees; the scalar arena already accepts the induced arbitrary branching tree. Cross-block inner products, which are meaningful under relative alignment, need no additional index.
+
+\section{Navigation in two historical trees}
+\label{sec:query}
+Let $\mu(A,B)$ denote the right-hand side of \eqref{eq:node-mass} when overlay nodes $A$ and $B$ lie at the same level in the chosen global versions. Its evaluation calls one scalar arena. In particular $\mu(A,B)=\mu(A_L,B_L)+\mu(A_R,B_R)$ at non-leaves. The actual nonnegative product distribution is never materialized. A block pair is found by two ordinary tree descents, costing $O(s)$; global-root queries need no such positioning.
+
+\paragraph{Prefix mass.} For a relative prefix length $t$, return zero if $t=0$; return $\mu(A,B)$ if $t=b$. Otherwise, for $b>1$, let $b'=b/2$. If $t\le b'$, recurse into the two left children. If $t>b'$, add $\mu(A_L,B_L)$ and recurse into the two right children with $t-b'$. At most one full-block scalar query is made per level, with a single downward path. Interval mass is the difference of two prefix masses. This identity is valid even for signed data, although this paper's interface requires nonnegative values for navigation.
+
+\paragraph{Weighted select.} First compute the total to validate the rank. At each internal node compute $M_L=\mu(A_L,B_L)$. If $r\le M_L$, descend left; otherwise subtract $M_L$ from $r$, add $b'$ to the coordinate offset, and descend right. The invariant is that $r$ is an admissible rank in the current block, with the offset accounting for all previously skipped coordinates. When a leaf is reached its coordinate satisfies \eqref{eq:select}. Zero-mass subtrees are automatically bypassed. The successor at $t$ is select at rank $\Pref(t)+1$ unless the total equals $\Pref(t)$.
+
+\paragraph{Output-sensitive support enumeration.} Perform left-to-right depth-first traversal of the two trees. Prune a node pair exactly when its mass is zero. With $k$ positive coordinates, at most $k$ nodes at each depth have positive mass; every non-root queried node is a child of one of those. Thus at most $1+2k\log_2 b$ scalar calls are needed. To avoid an unnecessary $h+q$ factor on dense outputs, let $T=h+q$ and stop the indexed traversal after $\lceil b/T\rceil$ calls. If it is not done, discard the partial result and enumerate the two subtrees leafwise in $O(b)$ time, testing the product directly. If $b<T$, use the leafwise scan immediately. The cost is
+\begin{equation}\label{eq:report}
+ O\big(\log D+\min\{b,(k+1)T(1+\log b)\}\big)
+\end{equation}
+for arbitrary aligned block pairs, with no initial locating term for whole vectors. To justify the minimum: if no fallback occurs, the visited-node bound and the budget both apply. If fallback occurs for $b\ge T$, reaching the budget certifies that $b=O((k+1)T(1+\log b))$ and work already spent is $O(b)$. If $b<T$ the scan is bounded by both expressions. The list is output in sorted relative-coordinate order. This is a buffered reporting operation, not a claim about first-output streaming latency.
+
+\begin{theorem}[Generic level-pooling theorem]\label{thm:generic}
+Under Definition~\ref{def:oracle}, with the parameters of Lemma~\ref{lem:scalar}, \PPMI{} is fully persistent, sequential, and online. Put $g=1+\log_2D$. Its resource bounds are
+\begin{align*}
+ I&=O(gD),\\
+ U(m)&=O\left(gm(h+\log D)+\frac{gm}{h}[D+L(h+q+1)]\right),\\
+ S&=O\left(g(D+N\log D+LD+P)\right),\\
+ Q_{\rm total}&=O(h+q),\\
+ Q_{\rm rank,select,next}&=O(g(h+q)),\\
+ B_{\rm bulk}&=O\left(g(D+N(h+\log D)+LD+P)\right).
+\end{align*}
+Here $I$ is initialization, $U(m)$ is total update work on every prefix of $m$ global edits after initialization, $S$ is peak retained space, and $B_{\rm bulk}$ is complete bulk-load time. Whole-vector reporting has bound \eqref{eq:report} with $b=D$ and no locating term. Point access is $O(\log D)$. Aligned-block rank and selection require at most $O(\log D+(h+q)(1+\log b))$ time.
+\end{theorem}
+\begin{proof}
+Initialize $g$ zero-root arenas and one overlay tree (or share identical zero subtrees). This costs $O(gD)$. Lemma~\ref{lem:pool} establishes exactly $m$ assignments per arena, so sum \eqref{eq:scalar-work} over the $g$ arenas. The $O(gm)$ extra overlay node copies and local-handle writes are dominated by this bound. The same argument sums \eqref{eq:scalar-space}; the overlay roots and all copied paths use $O(D+gm)$ additional words. Arenas are processed sequentially, so even if multiple freeze events are triggered by a global update, peak workspace is covered by the sum of their space bounds. The update publishes the global root only when all local updates finish. Every old handle remains valid because both the scalar version states and the overlay objects are immutable in meaning. The query algorithms above are correct by Lemma~\ref{lem:pool} and additivity, and charge a single scalar lookup at each visited node. Point access descends to an overlay leaf. For bulk loading, emit local parent-before-child assignments while copying overlay paths, maintain marks and dense rows but omit intermediate bridge construction in every arena, and seal each once at the end. The local bulk theorem applies with $m\le N-1$ in every arena. No interleaved query is allowed during the atomic bulk build. All indices then resume the ordinary online invariant.
+\end{proof}
+
+\section{Concrete exponents and asymptotic separations}
+\label{sec:exponents}
+\begin{theorem}[Concrete deterministic index]\label{thm:main}
+Assume Theorem~\ref{thm:af}. Take $h=\lceil D^{0.437}\rceil$, $L=1+\lfloor(N-1)/h\rfloor$, and suppose $L\ge D^{18}$. The bounds in the table in Section 1 hold, including the stated worst-case support-reporting bound and prefix-amortized update guarantee.
+\end{theorem}
+\begin{proof}
+Use $q=O(D^{0.437})=O(h)$ and $P=O(L^2/D^{0.063})$. An integer capacity satisfying the hypotheses has $N=\Theta(hL)$ and $N\le DL$. Thus $N^{O(1)}=L^{O(1)}$, so the word-RAM premise covers the coordinate entries in every arena, including the padded ones. The oracle space expression dominates $LD$, $N\log D$, $D$, and $Nh$ since $L\ge D^{18}$. It has scale
+\[
+ P=O\left(\frac{N^2}{D^{2\cdot0.437+0.063}}\right)=O(N^2/D^{0.937}).
+\]
+In \eqref{eq:scalar-work}, division by $h$ makes the term $L(h+q+1)/h$ of order $L$; the remaining $h+\log D+D/h$ are also $O(L)$ in the admissible regime. Consequently $U(m)=O(gmL)$. All other bounds follow from Theorem~\ref{thm:generic}. The residual sums, intermediate products, norms, and mass accumulators are polynomially bounded in $N+D$; for example a mass is at most $DN^{2C}$. All arithmetic costs refer to word operations, not arbitrary-precision unit cost.
+\end{proof}
+
+\paragraph{What is improved?} There are several reasonable baselines. A path-copied vector can scan two unrelated snapshots in $O(D)$ time using $O(D+N\log D)$ words and $O(\log D)$ update time. Packed bitsets can scan in $O(D/w+1)$ word operations for word size $w$, with ordinary bit tricks. The new index improves the exponent of rank, select and sparse-output reporting versus these scan methods, but uses far more space and higher update time. For the bitset comparison take a polynomial horizon, e.g. $N=\lceil D^{19}\rceil$, so $w=\Theta(\log D)$; the improvement is polynomial even after all logarithms. If $\log N$ is comparable to $D$, bit packing can erase this particular advantage. Classical dynamic set-intersection structures, such as \cite{kpp}, have different space and update targets and usually do not retain arbitrary branching histories. We do not claim that \PPMI{} dominates those structures in their own model.
+
+The more informative comparison is to an explicit scalar-pair index lifted through exactly the same overlay, with raw residual path scanning and no compression. Give that baseline spacing $r$ and permit any marking strategy. It stores every pair of designated landmark vectors as a separate word-valued cell. A general scalar query scans the residual edits from the designated ancestors to the two requested handles, as in Lemma~\ref{lem:scalar}. We grant arbitrary fast algorithms for constructing the table; only its explicit size and the raw residual scan rule are restricted.
+
+\begin{proposition}[Restricted table barrier]\label{prop:barrier}
+For a chain of $N$ versions, if every handle has a designated marked ancestor at distance at most $t$, then an explicit pair table has $\Omega(N^2/(t+1)^2)$ cells and takes at least that much time to initialize. This applies at the root level alone in any level-pooled explicit scheme using raw residual scans.
+\end{proposition}
+\begin{proof}
+A marked vertex covers at most $t+1$ consecutive chain vertices starting with itself. At least $\lceil N/(t+1)\rceil$ marks are needed. One cell per unordered pair (or ordered pair) therefore requires the square of this count up to constants. Each explicit cell must be written at least once. The whole-vector total operation is a scalar inner product, so the root level is present even if all other levels are implemented differently. The conclusion concerns this explicit representation, not arbitrary data structures or algorithms for querying it.
+\end{proof}
+
+\begin{corollary}[Strict polynomial savings]\label{cor:savings}
+In the growing-$D$ regime of Theorem~\ref{thm:main}:
+\begin{enumerate}
+\item At the common upper budget $O(N^2D^{-0.937}\log D)$ words, a raw-residual explicit-pair table must allow scan length $\Omega(D^{0.4685}/\sqrt{\log D})$. The new index has \emph{all} its scalar navigation queries bounded by $O(D^{0.437}\log D)$. The separation is at least a factor $\Omega(D^{0.0315}/(\log D)^{3/2})$ in this restricted comparison class.
+\item For a raw-residual query budget $O(D^{0.437}\log D)$, explicit root-table space and build time are at least $\Omega(N^2D^{-0.874}/\log^2D)$. The new index builds every level in $O(N^2D^{-0.937}\log D)$ time and words. The improvement factor is $\Omega(D^{0.063}/\log^3 D)$.
+\item At spacing $h=\lceil D^{0.437}\rceil$, the full explicit pooled construction has $O(N^2D^{-0.874}\log D)$ space and the same query and amortized-update upper bounds. The compressed construction saves a factor $D^{0.063}$ at the same spacing. For bulk construction, the unconditional lower bound from the root table is already enough to separate it from the new index up to logarithms.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+For (1), Proposition~\ref{prop:barrier} gives $(t+1)^2=\Omega(D^{0.937}/\log D)$ at the specified space. Raw residual schemes must pay for scanning those edges when the designated path is that long. Divide by the new query bound. For (2), substitute $t=O(D^{0.437}\log D)$ into the proposition and divide by the compressed space or build bound. For the space and update comparison in (3), use $P=L^2,q=1$ in the scalar lemma and Theorem~\ref{thm:generic}. An explicit pooled table at a larger spacing $\lceil D^{0.4685}\rceil$ achieves the matched-space budget of (1), at an amortized-update upper bound $O(ND^{-0.4685}\log D)$ (indeed faster than ours). This last observation makes clear that (1) is a separation under a common \emph{upper} update budget, not a domination at identical minimal update cost. No optimal table-filling method is needed for the lower comparisons.
+\end{proof}
+
+The incremental explicit bridge procedure need not be output-linear in its bulk-build time. Our build-time comparison uses only the explicit-cell lower bound, not an asserted output-linear Gram-table construction.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xlll@{}}
+\toprule
+Index & Rank/select & Amortized edit & Retained words\\
+\midrule
+Path-copy scan & $O(D)$ & $O(\log D)$ & $O(D+N\log D)$\\
+Explicit pooled marks, $h=D^{.437}$ & $O(D^{.437}\log D)$ & $O(ND^{-.437}\log D)$ & $O(N^2D^{-.874}\log D)$\\
+Explicit pooled marks, $h=D^{.4685}$ & $O(D^{.4685}\log D)$ & $O(ND^{-.4685}\log D)$ & $O(N^2D^{-.937}\log D)$\\
+\textbf{Compressed pooled index} & $O(D^{.437}\log D)$ & $O(ND^{-.437}\log D)$ & $O(N^2D^{-.937}\log D)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The explicit rows use the same coordinate pooling but the uncompressed prior scalar mechanism. The table does not compare to a claimed state-of-the-art arbitrary data structure; it exhibits precisely the tradeoff on which the new static compression acts. The new contribution over the prior scalar LGI is ordered navigation, cross-block alignment, and the absence of a multiplicative number-of-blocks penalty. The power saving relative to explicit pairs inherits AF-F14 and LGI's scalar reduction.
+
+\section{Further operations and parameter choices}
+\label{sec:extensions}
+\begin{corollary}[Every Boolean combination]\label{cor:boolean}
+In binary mode, for any truth table $f:\{0,1\}^2\to\{0,1\}$ supplied at query time, \PPMI{} supports rank, select, next, and reporting on the coordinates where $f(x_u(i),x_v(i))=1$, with the same asymptotic bounds. This also holds for two aligned blocks.
+\end{corollary}
+\begin{proof}
+At a pair of blocks of width $b$, query $c_{11}=\mu(A,B)$ and read the squared norms $a$ and $c$ of the two local vectors. For bits, these are their numbers of ones. Then the four contingency counts are
+\[
+ c_{10}=a-c_{11},\qquad c_{01}=c-c_{11},\qquad c_{00}=b-a-c+c_{11},\qquad c_{11}.
+\]
+All are nonnegative, and the desired block mass is $\sum_{i,j\in\{0,1\}}f(i,j)c_{ij}$. Use actual block width $b$, not padded dimension $D$, in $c_{00}$. This is a nonnegative additive measure, so the same navigation proof applies. At leafwise fallback, evaluate the truth table directly. The calculation adds constant work per scalar query. In particular the index supports intersection, union, either directional difference, symmetric difference and complement of union, without building a set for the result.
+\end{proof}
+
+\begin{corollary}[Exact overlap sampling]\label{cor:sample}
+Given two versions (or equal-width aligned blocks) with total product mass $M>0$, one can sample a coordinate with probability $w(i)/M$ in $O(D^{0.437}\log D+\log(N+D))$ expected word operations under the concrete assumptions. For binary intersection this is exactly uniform on common elements.
+\end{corollary}
+\begin{proof}
+Draw a uniform integer from $1,\ldots,M$ using rejection from $\lceil\log_2M\rceil$ unbiased bits (take rank 1 directly if $M=1$). Acceptance probability is greater than $1/2$ unless it is exactly 1. Select that rank. Equation~\eqref{eq:select} assigns exactly $w(i)$ ranks to $i$. Charge random bits and selection time. No distribution over versions or over data is assumed.
+\end{proof}
+
+The same additive navigation also supports a query-time nonnegative mixture of $t$ product measures of pairs of selected versions, with a factor $O(t)$ in the node query time; the global overlay can be traversed simultaneously along those $2t$ handles. Assume polynomially bounded mixture coefficients and $t$ so that words remain of the stated size. This is not a trilinear product oracle: arbitrary products of three dynamic snapshots require another primitive.
+
+\begin{corollary}[Generalized exponent transfer]\label{cor:general}
+Suppose a static oracle has $P=O(L^2/D^\gamma)$ and $q=O(D^\beta)$ for fixed $0<\beta<1$, $\gamma>0$. Take $h=\lceil D^\beta\rceil$. Require admissibility, $L=\Omega(h+D/h+\log D)$, and that $P$ dominates the additive terms of the scalar bulk bound in Lemma~\ref{lem:scalar}. Then up to logarithmic factors the pooled index has navigation time $D^\beta$, amortized update time $N/D^\beta$, space and bulk-build time $N^2/D^{2\beta+\gamma}$. In particular
+\[
+ S Q^2=O(N^2D^{-\gamma}(\log D)^3).
+\]
+The explicit-table barrier at the root has no such polynomial compression factor.
+\end{corollary}
+\begin{proof}
+Substitute in Theorem~\ref{thm:generic}, assuming the admissible range also ensures $L=\Omega(D^\beta+D/h+\log D)$ and $N=\Theta(hL)$. These conditions hold in the thin regime; alternatively retain the full generic formula when they fail. Multiplying the space and squared navigation bounds gives the displayed expression. For AF-F12's general tradeoff, which includes logarithmic overheads, take $h$ proportional to its query bound and carry the logarithms through; equivalently weaken the exponents by arbitrarily small fixed amounts when admissibility permits. We do not infer a uniform bound for a query exponent tending to zero with $D$.
+\end{proof}
+
+\section{Implementation, provenance, and scope}
+The companion \code{reference.py} implements the scalar midpoint, bridge, freeze and scratch-correction algorithms as well as the new level-pooling overlay, exact aligned rank/select, all Boolean truth tables, support enumeration with a scan cutoff, and bulk loading. The frozen backend is a deliberately simple explicit triangular Gram table. It is a correctness substitute for the assumed AF-F14 oracle; its preprocessing time and space do not attain the theorem's compressed bounds. Python's integers and dictionaries likewise are not a faithful benchmarking platform for the word-RAM exponents.
+
+The deterministic verification script checks every ordered pair of subsets of a four-element universe for each Boolean truth table, tests branching weighted and binary histories at dimensions 8, 16 and 32, repeatedly forks old nodes, exercises no-op assignments, compares aligned blocks at different offsets, verifies exact rank rejection and support, tests frozen rebuilds at every level via concentrated updates, and checks the bulk-build/online-append path. It reports 106,611 counted semantic assertions plus scalar coverage, mark count, dense-row, bridge and scratch invariants. These are executable regression checks, not a formal machine-checked proof or an empirical test of AF-F14. The accompanying README describes reproduction and the prototype's limitations.
+
+\paragraph{Source selection.} We inspected the ProveIt theorem catalog's main README and results inventory, the web-catalog README and the Anthropic fine-grained statements, the OpenAI theoretical-CS index and family 379, the Hexagon complexity catalog's source headings, the data-structure catalog, the LGI manuscript, the quantile-product manuscript, and the local persistent sparse-product package. The latter concerns offline persistent sparse products \cite{persistent}; the existing weighted-quantile index \cite{quantile} ranks by numerical sums $A_{ik}+B_{kj}$ for static matrix pairs, not by ordered coordinates of a mutable two-version product. BranchInverse, BranchWood, the dynamic pseudoinverse, hot-endpoint snapshots, weighted orthogonal quantiles and PSCI are listed in the inspected design index \cite{design}; we do not claim to have audited all their proofs. We also reviewed Durable7's README and contextual rank and run-delta design proposals. The new result explicitly builds on LGI, not on the rectangular exponent. The web catalog's reported results are treated as assumptions as stipulated; this is not a claim that the entire catalog has been independently validated.
+
+\paragraph{Limitations and research questions.} The horizon and redundancy are enormous, and the theorem is asymptotic. The update bound is amortized over \emph{all} insertions into a shared arena; forks do not each receive a separate amortization budget. A worst-case update can cost $O(g(D+L(h+q)+P+h+\log D))$, when promotions and freezes occur. Deamortizing a freeze across arbitrary branching schedules requires additional proof. The overlay could be integrated behind a Durable7 fixed-shape handle type; the mutable auxiliary arenas need ownership and synchronization policies for concurrent readers. No nine-language production implementation is claimed. An unknown horizon, garbage collection, arbitrary unaligned block shifts, and reducing the logarithmic overhead or the high redundancy are open engineering or theoretical extensions. A lower bound for unrestricted persistent rank/select at matched redundancy, or an exhaustive priority survey, is not established here.
+
+\paragraph{Conclusion.} A version-pair measure can be navigated without materializing either the measure itself or separate high-capacity indexes at every coordinate block. The pooling invariant is the central step: align local coordinates, and charge each global edit exactly once per level. With the scalar thin-product compression, this transfers a sublinear scalar oracle to exact ordered queries and support recovery, while preserving its polynomial exponents up to logarithms.
+
+\begin{thebibliography}{99}\small
+\bibitem{avw} J. Alman and V. Vassilevska Williams. \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}. 2026. \href{https://arxiv.org/abs/2610.06783}{arXiv:2610.06783}, Corollary 26.
+\bibitem{af} ProveIt web catalog. \emph{A2. Thin matrix products, 3SUM, APSP, and related algorithms: statements}, AF-F03, AF-F12, AF-F14. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Catalogued statements}. Blob \texttt{d7324932a038d53bf3eb03702dede6b15c693127}.
+\bibitem{lgi} ProveIt design. \emph{A fully persistent landmark Gram index}. 3 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/landmark_gram_index/paper.tex}{LaTeX manuscript}, blob \texttt{9b5d428bfd190f57b73e472debf70fa686d8235c}.
+\bibitem{design} ProveIt. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}{Data structure designs}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorems}, and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web theorem catalog}. Inspected 3 December 2026.
+\bibitem{persistent} ProveIt research package. \emph{The static complexity of fully persistent sparse products}. 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research}{Package and proof}.
+\bibitem{quantile} ProveIt design. \emph{A truly subcubic index for exact weighted quantiles of pairwise matrix sums}. 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/quantile_product_research/quantile_product.tex}{Manuscript}.
+\bibitem{dsst} J. R. Driscoll, N. Sarnak, D. D. Sleator, and R. E. Tarjan. Making data structures persistent. \emph{J. Comput. Syst. Sci.} 38(1):86--124, 1989. \href{https://doi.org/10.1016/0022-0000(89)90034-2}{doi:10.1016/0022-0000(89)90034-2}.
+\bibitem{kpp} T. Kopelowitz, S. Pettie, and E. Porat. Dynamic Set Intersection. \emph{WADS}, 2015. \href{https://web.eecs.umich.edu/~pettie/papers/DynamicSetIntersection.pdf}{Author-hosted manuscript}.
+\bibitem{context} Durable7. \emph{Contextual Rank Sequence: Persistent Rank/Select Over Finite Left Context}. 25 July 2026. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/proposals/contextual-rank-sequence-2026-07-25.md}{Design proposal}.
+\bibitem{rundelta} Durable7. \emph{Persistent Run-Delta Vector: Branchable Checkpoints With Run-Sensitive Change Discovery}. 29 July 2026. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/proposals/persistent-run-delta-vector-2026-07-29.md}{Design proposal}.
+\end{thebibliography}
+\end{document}

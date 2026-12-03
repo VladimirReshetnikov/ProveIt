@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype,xcolor,geometry,hyperref,fancyhdr}
+\geometry{margin=1in}
+\definecolor{ink}{HTML}{18354A}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,pdftitle={ForkConvolve: Fully persistent noncommutative convolution indexes}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small ForkConvolve}\rhead{\small Research manuscript}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}\newcommand{\C}{\mathbb C}\newcommand{\E}{\mathsf E}\newcommand{\Q}{\mathsf Q}\newcommand{\Upd}{\mathsf U}\newcommand{\cost}{\mathcal T}
+\title{\textbf{ForkConvolve}\\\Large Fully persistent noncommutative convolution indexes\\ with sublinear cross-version queries}
+\author{Research manuscript --- AI-assisted design}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We present a persistent data structure for exact convolution coefficients on a finite group. A version is an arbitrary group-algebra element obtained from any earlier version by a single-coordinate addition. Given any two historical versions, even from incomparable branches, and any group element, the index returns the corresponding coefficient of their ordered product. If full static convolution costs $T(N)\ge N$ operations on a group of order $N$, then after at most $U$ updates a parameter $1\le b\le N$ yields worst-case query time $O(b)$, globally amortized update time $O(\log(U+2)+T(N)/b+UT(N)/b^2)$, and retained space $O(U+N(1+U/b)^2+T(N))$. For a related API with two operands in the same version, the quadratic landmark-pair cost disappears: updates cost $O(\log(U+2)+T(N)/b)$ amortized; an incremental scheduler also gives $O(b+T(N)/b+\log(U+2))$ worst-case updates with larger space. All compilers are deterministic and accept adaptive branching. Applying the catalogued $\omega=9/4$ theorem to extraspecial $2$-groups gives cross-version update and query exponents $17/24$ at $U=N$, and same-version exponent $9/16$, with arbitrary positive slack. In characteristic two the corresponding upper exponents are $2/3$ and $1/2$ up to polylogarithms. The catalogued Fourier theorem also gives a logarithmic improvement over classical FFT rebuilding. We separate these conditional improvements from universal optimality claims and supply an exact executable reference with exhaustive small branching tests.
+\end{abstract}
+\section{Problem and main results}
+Convolution is normally presented as a batch operation. In a versioned system, an application may instead request one coefficient of the convolution of two historical objects: for example, the weight of a specified composite group action, or the correlation at an arbitrary shift between two revisions. Rebuilding the full convolution at every edit is expensive, whereas retaining only the edited vectors makes a query a dense scan. ForkConvolve retains sparse edit histories and selected materialized products; its cache is shared by all branches. Unlike a fixed inner-product index, the output coordinate is not known at preprocessing time.
+
+Let $G$ be a finite group of order $N$, with identifiers $0,\ldots,N-1$, and $K$ a field. For $a,c\in K^G$ define
+\begin{equation}\label{eq:conv}
+(a*c)(h)=\sum_{x\in G}a(x)c(x^{-1}h).
+\end{equation}
+The order matters: we do not assume commutativity. The model charges each field operation and scalar access, and each word operation on identifiers, pointers and depths. Group multiplication and inversion must be available in $O(1)$ word operations; otherwise multiply the sparse-query cost by the relevant overhead. Field elements occupy one arithmetic cell. This is not a bit-complexity or floating-point stability assertion. A word has enough bits to address the stated memory. Assume a deterministic full-convolution routine with $T=T(N)\ge N$ time and at most $T$ scratch and instruction cells. For nonuniform circuit upper bounds the fixed circuit description is supplied once for each $N$ and counted in the space and initialization; executing a circuit in topological order requires $O(T)$ indexed operations. All results allow exact arithmetic and arbitrary adaptive online inputs. No probabilistic hashing is required.
+
+The \emph{cross-version API} has one initial vector $a_0$ and operations
+\begin{itemize}
+\item $\mathrm{add}(v,x,\delta)$: return a new version $w$ with $a_w=a_v+\delta e_x$, preserving $v$ and all other handles.
+\item $\mathrm{coefficient}(v,w,h)$: return $(a_v*a_w)(h)$, for any ordered pair of versions and any $h\in G$.
+\end{itemize}
+The \emph{paired API} stores two vectors $(a_v,c_v)$ at a version, edits one operand at a time, and returns $(a_v*c_v)(h)$. Neither API creates a merged version; a two-version query is read-only, not confluent persistence. Handles are constant-size arena indices; retaining one costs $O(1)$. The arena retains all $U$ edits. Point reads and assignments are discussed in Section~\ref{sec:point}.
+
+\begin{theorem}[General cross-version compiler]\label{thm:cross}
+For fixed $1\le b\le N$, initialization costs $O(T)$; after $u\le U$ additions, space is
+\[
+ O\bigl(u+N(1+u/b)^2+T\bigr).
+\]
+Every coefficient query costs $O(b)$ worst-case. The total cost of the first $u$ additions is
+\[
+ O\bigl(u\log(u+2)+T(u/b+(u/b)^2)\bigr),
+\]
+not counting initialization or queries. Thus, for a horizon $U$, the globally amortized update bound is $O(\log(U+2)+T/b+UT/b^2)$. No advance knowledge of $U$ is necessary for the parameterized bound.
+\end{theorem}
+\begin{theorem}[Paired compiler and real-time option]\label{thm:pair}
+The paired API has the same initialization and worst-case query bounds, amortized update time $O(\log(U+2)+T/b)$, and space $O(U+N(1+U/b)+T)$. Alternatively, a deterministic real-time variant gives worst-case update time $O(b+T/b+\log(U+2))$ and worst-case query time $O(b)$, with space $O(T+U(1+T/b))$. The real-time guarantee assumes a resumable implementation of the full-convolution routine, e.g., a supplied fixed arithmetic circuit.
+\end{theorem}
+\begin{center}
+\begin{tabular}{@{}lccc@{}}\toprule
+API & Update & Coefficient query & Space after $U$ edits \\\midrule
+Cross-version & $\log(U+2)+T/b+UT/b^2$ & $b$ & $U+N(1+U/b)^2+T$\\
+Paired & $\log(U+2)+T/b$ & $b$ & $U+N(1+U/b)+T$\\
+Paired real-time & $\log(U+2)+b+T/b$ & $b$ & $T+U(1+T/b)$\\\bottomrule
+\end{tabular}
+\end{center}
+\noindent All entries are upper bounds in big-$O$ notation; only the last row has worst-case updates. The first two space bounds include a reusable work area. All the query bounds are worst-case.
+
+\section{Sparse corrections at arbitrary shifts}
+Write $e_x$ for the group basis vector at $x$. The key algebra is stronger than a sparse-dot-product correction: it is uniform in the requested shift. If $a=A+d$, $c=C+f$ with sparse additive logs $d=\sum_i \alpha_i e_{x_i}$ and $f=\sum_j\beta_j e_{y_j}$, then
+\begin{align}
+(a*c)(h)={}&(A*C)(h)+\sum_j A(hy_j^{-1})\beta_j\notag\\
+ &+\sum_i\alpha_i\bigl(C(x_i^{-1}h)+f(x_i^{-1}h)\bigr).\label{eq:correction}
+\end{align}
+Here the logs need not be canonical or have distinct indices. The identity follows by bilinearity from $A*f+d*C+d*f$. In particular, the two inverse expressions $hy_j^{-1}$ and $x_i^{-1}h$ cannot be interchanged in a nonabelian group.
+
+\begin{lemma}[Linear residual work]\label{lem:residual}
+Given random access to $A,C,A*C$ and two logs of combined length $k$, Equation~\eqref{eq:correction} can be evaluated deterministically in $O(k+1)$ time using $O(N)$ reusable scratch and $O(k)$ touched-index storage.
+\end{lemma}
+\begin{proof}
+Allocate a zeroed scratch array $s\in K^G$ and a Boolean touched array once. Accumulate the second log into $s$, adding the first sum on the right of Equation~\eqref{eq:correction} as the log is read. Use a list to record each distinct touched location, including locations whose accumulated value later becomes zero. Now stream the first log and evaluate the second sum using random access to $C$ and $s$. Reset the touched locations and Boolean flags before returning. Every log record and touched location costs constant time. The Boolean flags avoid ambiguity after cancellation. No operation initializes an entire scratch array per query. Queries are sequential (a concurrent implementation needs private scratch or synchronization).
+\end{proof}
+The lemma also works when the two logs are independent branches of the same version history, and when the two handles coincide. No materialization of the full current vectors is required. Additions can be processed in reverse ancestry order because the edits are additive, even though the convolution itself is noncommutative.
+
+\section{Branch-safe checkpoint selection}
+A version tree has one root and one directed parent edge per edit. Each edge stores the coordinate and scalar increment (and operand selector in the paired API). A \emph{mark} is a version with a dense materialized vector or vector pair. Marks only accumulate. The root is marked at initialization. We maintain the invariant that every version has a marked ancestor at distance strictly less than $2b$.
+
+When a version $v$ is inserted, let $a$ be its nearest marked ancestor, including itself if marked. If $\operatorname{dist}(a,v)<2b$, do nothing. Otherwise the distance is exactly $2b$, because the parent satisfied the invariant and the new version adds one edge. Let $p$ be the unique ancestor of $v$ at distance $b$ from $a$ and $b$ from $v$. Materialize $p$ by copying the snapshot of $a$ and replaying the $b$ intervening deltas. Build all required product cache entries before publishing the mark at $p$. Old versions cannot get farther from a mark; the new leaf has distance $b$ from $p$.
+
+\begin{lemma}[Disjoint witness paths]\label{lem:charge}
+For each nonroot mark $p$ created at a triggering version $v$, reserve the $b$ edges on the path $p\leadsto v$. All such witness paths are edge-disjoint. Thus at most $\lfloor u/b\rfloor$ nonroot marks are created in $u$ updates, for every prefix of every branching history.
+\end{lemma}
+\begin{proof}
+Consider two witness paths with a shared edge, an earlier mark $p$ and a later mark $q$. Their roots are comparable. They cannot be equal since a mark is never created twice. If $p$ is a proper ancestor of $q$, sharing an edge implies $\operatorname{dist}(p,q)<b$. The later triggering version is then at distance $\operatorname{dist}(p,q)+b<2b$ from the already marked $p$, contradicting the trigger. If $q$ is a proper ancestor of $p$, sharing an edge puts the earlier mark $p$ on the later witness path, at distance at most $b$ from the later triggering leaf. Again no trigger is possible. Incomparable roots have disjoint descendant subtrees. Each witness consists of $b$ distinct version edges, so the cardinality bound follows.
+\end{proof}
+This rule is important: marking every $b$-th depth, or resetting at the triggering leaf, does not imply an adequate charging bound under branching. For example, a single path of length $b-1$ can have arbitrarily many children at depth $b$. Midpoint marking and the disjointness proof are shared ideas with the existing BranchWood and Landmark Gram designs \cite{branchwood,lgi}; the new use is to index ordered products with arbitrary output coordinates.
+
+\subsection{Nearest marked ancestor in logarithmic time}
+An update must not spend $O(b)$ walking a path merely to decide whether a rebuild is needed: that would hide the improvement at fixed query time. Maintain a mutable Euler token sequence of the version tree: each vertex has a stable entry and exit token. On insertion of a last child, insert its two adjacent tokens immediately before the parent's exit. Assign weight $+1$ to a marked entry and $-1$ to a marked exit; all other weights are zero. At the prefix ending with the entry of $v$, a right-to-left scan of these weights encounters its nearest marked ancestor at the first time the running sum reaches $+1$. Indeed, completed marked subtrees contribute matching exit/entry pairs, whose reversed scan never has positive partial sum; open marked intervals are exactly the marked ancestors of $v$, including $v$ itself if marked. The innermost such interval is first unmatched.
+
+Store the sequence in a deterministic implicit AVL tree with parent pointers, subtree sizes, subtree sum $s$, and maximum suffix sum $M$ (including the empty suffix). For concatenation, summaries obey
+\[
+ (s_1,M_1)\odot(s_2,M_2)=(s_1+s_2,\max\{M_2,s_2+M_1\}).
+\]
+A prefix decomposes into $O(\log(u+2))$ complete subtrees and singleton tokens. Traverse these pieces right to left. With running sum $r$, skip a piece iff $r+M<1$, adding its total sum; otherwise descend into that piece right first to find the first crossing. Rank computation using stable parent pointers, prefix decomposition, and one descent all take $O(\log(u+2))$. Inserting two tokens and changing both mark weights also take logarithmic time; rotations maintain the displayed constant-size summary. The root is always marked, so a crossing exists. Space is $O(u+1)$. This auxiliary tree is mutable metadata, not a persistent representation of user data. Its changes cannot affect the logical contents of a historical version.
+
+For an update, compute the distance by subtracting stored depths. Walk the parent path only when a rebuild occurs; that $O(b)$ cost is absorbed by $T\ge N\ge b$. For a coefficient query one may simply walk parents until the first mark, taking $O(b)$ and collecting the residual log in the same traversal. The executable reference uses the AVL lookup even in queries, so its query bound is $O(b+\log(u+2))$; switching to direct parent walks gives the stated theoretical bound. In the balanced polynomial regimes the difference is immaterial.
+
+\section{Ordered landmark-pair cache}
+For the cross-version API, every mark $p$ stores a dense vector $A_p$ and for every ordered pair of marks $(p,q)$, including $(p,p)$, a dense table of $A_p*A_q$. A newly marked version requires two products against each earlier mark and one self-product; no product is recomputed when a later mark appears. Both orientations must be stored, unless the group is abelian. The cache lookup can be implemented in worst-case constant time without hash tables or resizing a large dense outer matrix: assign consecutive landmark IDs. At ID $k$ allocate one array of length $k+1$ for each orientation; for IDs $i,j$, access the newer mark's corresponding row or column at index $\min(i,j)$. For every pair store a length-$N$ product array. Mark records are referenced directly by the version nodes; vector and product accesses are constant-time.
+
+\begin{proof}[Proof of Theorem~\ref{thm:cross}]
+The mark invariant and materialization rule ensure that all dense snapshots equal their logical versions. Every new product is computed from the immutable snapshots before the mark is visible. Thus for any query choose nearest marks $p,q$, look up their cached product, and use Lemma~\ref{lem:residual} on the two paths of length less than $2b$. This gives the stated query bound. Initially there is one product. With $k$ nonroot marks, the number of new products is exactly $(k+1)^2-1=2k+k^2$ (ordered pairs). Mark construction, copying and replay cost $O(N+b)$ per mark, and each product costs $O(T)$. The $O(u\log(u+2))$ update metadata term includes insertion and marking. Substitute $k\le u/b$ from Lemma~\ref{lem:charge}; the claimed total time follows. Dense snapshots, product arrays and row/column pointers occupy $O(N(k+1)^2)$ cells. Version edges, AVL metadata, and scratch cost $O(u+T)$ cells; the static work area can be reused because rebuilding is sequential. No charge is placed on queries and the bound holds for every prefix, regardless of how branches are selected.
+\end{proof}
+
+\section{The paired API and a real-time scheduler}
+The paired API caches just $A_p,C_p,A_p*C_p$ at each mark. The same selection rule and Lemma~\ref{lem:residual} apply: separate the residual path by operand selector. Mark creation costs $O(T)$, so Lemma~\ref{lem:charge} immediately proves the amortized part of Theorem~\ref{thm:pair}.
+
+\subsection{Shared progressive jobs}
+A naive amortized midpoint scheme can stall for an entire convolution at one insertion. To avoid this in the paired API, treat each potential mark as a shared resumable job. A job for $p$ has an anchor $a$ exactly $b$ edges above it. Its input is the already active snapshot of $a$ and the fixed path from $a$ to $p$. Its work is to copy the two vectors, replay the $b$ deltas, compute the product, and publish the mark. There is a deterministic upper bound $L=O(T)$ on this work. Use a work quantum of $\lceil L/b\rceil$ steps. Each job has a private resumable state; its inputs and path are immutable. The preparation of the job is also stepped, including copying, zeroing and output allocation. The per-update rule is as follows.
+
+\begin{enumerate}
+\item Insert the new version $v$ and find its nearest \emph{active} mark $a$. Let $d$ be the distance.
+\item If $d<b$, do no rebuild work. If $d\ge b$, find $p$ at distance $b$ below $a$ on the path to $v$. Create the job if absent, and advance its state by one quantum (or until completion). The same job is used by every update that selects this $p$.
+\item When the job finishes, atomically publish $p$ and its three arrays, and update the Euler tokens. The current leaf and every historical version remain logically unchanged.
+\end{enumerate}
+A partially executed job never provides answers. The anchor of a job for a particular $p$ is unique: it is the ancestor exactly $b$ edges above $p$. If closer marks make a job obsolete, it can simply be left in memory, with no further work unless it is selected. This deliberately avoids complex reclamation and is charged in the conservative space bound.
+
+\begin{lemma}[Deadline under arbitrary forks]\label{lem:deadline}
+After each completed update every version is strictly less than $2b$ edges from an active mark. At activation of a nonroot mark $a$, all versions for which it becomes the nearest active ancestor are at distance at most $b$ from $a$.
+\end{lemma}
+\begin{proof}
+Induct on insertions. At most the newly inserted leaf can violate the invariant; before job work it is at distance at most $2b$ from its nearest active mark. Whenever a mark $p$ is published, the anchor $a$ was the nearest active ancestor on the selecting leaf's path and is exactly $b$ above $p$. For every descendant whose nearest mark changes to $p$, the previous nearest mark was $a$: no active mark lies between $a$ and $p$, and none lies below $p$ on that descendant's path. By the induction hypothesis (and the one extra edge for the current leaf), its distance from $a$ is at most $2b$, hence its new distance from $p$ is at most $b$. This proves the activation assertion.
+
+Now suppose the current leaf $v$ has distance exactly $2b$ before work, with nearest mark $a$, and let $p$ be the midpoint. Every vertex strictly below $p$ on $p\leadsto v$ was inserted after $a$ became active. Otherwise, at activation of $a$ it would have had distance more than $b$ from $a$ and no intervening active mark (marks never disappear), contradicting the activation assertion. For the root, this is immediate. At each insertion of one of those $b$ vertices, its nearest active mark was $a$: an intervening mark, if present then, would still be present now. It therefore selected exactly the same midpoint $p$ and contributed a quantum. By the end of the current insertion, $b$ quanta suffice to finish its job, unless it finished earlier, in which case $a$ could not be nearest. The new active mark makes the distance $b$. All old distances can only decrease. The induction closes.
+\end{proof}
+
+\begin{proof}[Real-time part of Theorem~\ref{thm:pair}]
+One update performs the Euler operations, at most $2b$ parent steps to select its job, and one quantum, so the time bound holds in the worst case. Lemma~\ref{lem:deadline} makes query residuals bounded. One job is created at most per update and needs only constant-size initial metadata, pointers and cursors; its allocated work cells grow only as it executes steps. A fixed circuit can be represented once, with per-job scratch allocated on first use. In an indexed abstract RAM this can be done with a reserved uninitialized address interval per job, charging only cells written and allocating blocks on demand. Equivalently, use a fixed fanout sparse address table with an additional logarithmic overhead if the machine charges address translation; the theorem uses direct random access to allocated cells. All scalars and instructions initialized during a quantum are charged to that quantum. Cumulative initialized space is at most $O(T+U(1+T/b))$, including completed jobs and obsolete jobs. No amortized copying or per-job bulk zeroing occurs at publication. The space bound is for initialized/occupied cells, not the numerical address span. The real-time theorem does not claim the smaller amortized space bound or real-time cross-version updates: a cross-version job must also account for landmarks that become active while it is running.
+\end{proof}
+
+\section{Concrete instantiations and asymptotic comparisons}\label{sec:inst}
+We use the accepted source results only for static backends. The compiler proofs require no new theorem from the source collection.
+
+\subsection{Abelian groups: a logarithmic improvement}
+For $G=\mathbb Z/N\mathbb Z$ over $\C$, the Fourier transform diagonalizes convolution. The classical FFT gives $T_0=O(N\log N)$ for power-of-two $N$. OpenAI family 379.4, Theorem \texttt{thm:main}, gives forward and inverse transforms of size $O_\eta(N(1+\log N)^{1/2+\eta})$ for every $\eta>0$, under the stated splitting-field hypotheses \cite{fourier}. Thus $T_1$ has the same upper bound, counting the pointwise product as well. For general finite abelian groups the imported bound applies if the field contains the required roots and $N$ is invertible. Put $\ell=1+\log N$. In the paired API balance $T/b$ and $b$ by taking $b\asymp\sqrt T$ (using the available upper bound as $T$). For $U=N^{O(1)}$ the real-time update and query bounds improve from $O(N^{1/2}\ell^{1/2})$ with classical FFT to $O_\eta(N^{1/2}\ell^{1/4+\eta})$ after renaming slack. For $U=\Theta(N)$, the balanced cross-version choice is $b\asymp(UT)^{1/3}$, yielding $O(N^{2/3}\ell^{1/3})$ versus $O_\eta(N^{2/3}\ell^{1/6+\eta})$. These are improvements in the stated compiler bounds, not lower bounds on all FFT-based or competing dynamic structures.
+
+\subsection{Extraspecial groups: a polynomial improvement}
+Fix $m\ge1$, let $d=2^m$, and define $G_m$ by triples $(x,y,z)$ with $x,y\in\F_2^m$, $z\in\F_2$ and multiplication
+\[
+ (x,y,z)(x',y',z')=(x+x',y+y',z+z'+y\cdot x').
+\]
+Associativity follows by bilinearity of the cocycle. The inverse is $(x,y,z+y\cdot x)$. The order is $N=2d^2$. Packed binary identifiers and a parity table of size $d$ give $O(1)$ group operations on a word RAM. The center and commutator subgroup both have order two; the commutator pairing is nondegenerate on the quotient, so these are extraspecial $2$-groups.
+
+Over $\C$ (or a fixed odd-characteristic field) there is a direct elementary transform that avoids any assumption about general nonabelian FFTs. For $f:G_m\to K$, let
+\[
+ u_f(x,y)=f(x,y,0)+f(x,y,1),\qquad v_f(x,y)=f(x,y,0)-f(x,y,1).
+\]
+The first channel is convolution on the abelian quotient. For the second, define the $d\times d$ signed permutation matrix $W(x,y)e_t=(-1)^{y\cdot t}e_{t+x}$. It satisfies
+\[
+ W(x,y)W(x',y')=(-1)^{y\cdot x'}W(x+x',y+y').
+\]
+Thus $M_f=\sum_{x,y}v_f(x,y)W(x,y)$ satisfies $M_{f*g}=M_fM_g$. Its entries are
+\[M_f[t+x,t]=\sum_y v_f(x,y)(-1)^{y\cdot t}.\] Walsh transforms along each fixed $x$ compute the map and its inverse in $O(N\log N)$ field operations; inversion divides by $d$. The quotient channel uses forward and inverse Walsh transforms and a pointwise multiplication, and the final reconstruction divides the sum and difference by two. These divisions are defined for odd characteristic. The transform therefore gives
+\begin{equation}\label{eq:backend}
+ T(N)=O_\varepsilon(N\log N+N^{\omega/2+\varepsilon}).
+\end{equation}
+The catalogued square exponent in family 379.6 is $\omega=9/4$ over every field \cite{mm}; only its upper bound is needed. The source's formal-circuit upper bound is realized by fixed-size bilinear recursion; as with the Fourier case, one may use a supplied circuit or a fixed algorithm in the arithmetic model. Equation~\eqref{eq:backend} becomes $O_\varepsilon(N^{9/8+\varepsilon})$. The previously published 2025 bound $\omega<2.371339$ \cite{alman} gives a historical backend exponent $1.1856695$. For clarity this is a named historical comparison, not a claim about the best bound immediately before family 379.6.
+
+In characteristic two, the transform using $\pm1$ is invalid. The ProveIt package \emph{characteristic\_convolution} proves an $O_p(N\,\mathrm{poly}(d_0+k_0)M_p(d_0,(p-1)k_0))$ upper bound for central elementary abelian extensions with a bilinear cocycle, where $d_0,k_0$ are the quotient and center ranks and $M_p$ counts reduced monomials of bounded total degree \cite{charconv}. Here $p=2$, $d_0=2m$, $k_0=1$, so $M_2(2m,1)=1+2m$. Hence $T(N)=N\,\mathrm{polylog}(N)$. The following specialized construction also proves an explicit $O(N(1+\log N)^3)$ upper bound independently of that package.
+
+\begin{lemma}[Explicit modular backend]\label{lem:modular}
+Over a field of characteristic two, full convolution on $G_m$ costs $O(N(1+\log N)^3)$ operations, using $O(N(1+\log N))$ temporary cells.
+\end{lemma}
+\begin{proof}
+Write $Z$ for the central involution and $\epsilon=1+Z$, so $\epsilon^2=0$. With $U_{x,y}$ the basis element at $(x,y,0)$, every element has the form $\sum_{x,y}(F(x,y)+\epsilon H(x,y))U_{x,y}$ where $F=f(\cdot,0)+f(\cdot,1)$ and $H=f(\cdot,1)$. Write the second input as $(G,J)$ in these coordinates. Multiplication of basis elements introduces the scalar $1+\epsilon(y\cdot x')$. Let $\star$ denote ordinary XOR convolution on $2m$ bits. The output in the new coordinates is
+\begin{align*}
+ P&=F\star G,\\
+ Q&=F\star J+H\star G+\sum_{i=1}^m(y_i F)\star(x_i G).
+\end{align*}
+The original two central layers are $P+Q,Q$. Each XOR convolution in characteristic two can be evaluated in $O(k^2 2^k)$ operations and $O(k2^k)$ temporary cells for $k=2m$: in the group algebra of $\F_2^k$, replace each generator $g_i$ by $1+t_i$, with $t_i^2=0$. Both directions of this basis change are superset zeta transforms (the matrix is its own inverse in characteristic two). Multiplication in the new basis is disjoint subset convolution. For each rank $r$, form the subset zeta transforms $A_r(S)=\sum_{L\subseteq S, |L|=r}a(L)$, and $B_r$ likewise. For each $r$, take the pointwise sum $\sum_{j=0}^r A_j B_{r-j}$ and apply subset M\"obius inversion. At $|S|=r$ the result sums exactly pairs of subsets with union $S$ and total size $r$, hence disjoint pairs. The transforms, pointwise rank products and inversion use $O(k^2 2^k)$ operations in total. There are $m+3$ XOR convolutions in the displayed formula, and their workspaces can be reused. The claimed bounds follow from $N=2^{2m+1}$.
+\end{proof}
+The independent modular backend is included in the executable artifacts. It confirms the near-linear static exponent without any assumption about the catalogued matrix multiplication or Fourier claims. In particular, the characteristic-two data-structure upper bounds are unconditional in the stated field-arithmetic model.
+
+\subsection{Balances, space, and matched-query comparisons}
+For $T=N^{\tau+o(1)}$, $U=N^{\gamma+o(1)}$ and polynomial horizons, the cross-version compiler has upper balanced exponent
+\[
+ \beta=\max\{\tau/2,(\gamma+\tau)/3\},\qquad b=\lceil N^{\beta}\rceil,
+\]
+provided $\beta<1$; rounding and fixed positive slack can be absorbed. Indeed $\tau-\beta\le\beta$ and $\gamma+\tau-2\beta\le\beta$. The paired balance is $\tau/2$ and has no horizon dependence except the logarithmic metadata. For $\gamma=1$ the cross-version term dominates for our two group backends. With $U=N$ the following table gives exponents, not practical runtimes.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}\toprule
+Static backend & $T$ exponent & Paired balance & Cross balance \\\midrule
+Historical 2025 MM bound & $1.1856695$ & $0.59283475$ & $0.7285565$\\
+Accepted $\omega=9/4$, odd characteristic & $9/8$ & $9/16$ & $17/24$\\
+Central-extension algorithm, char. 2 & $1$ & $1/2$ & $2/3$\\\bottomrule
+\end{tabular}
+\end{center}
+\noindent Arbitrary positive slack applies to MM exponents, and polylogarithmic factors apply to the last row. The paired amortized space at the odd-characteristic balance and $U=N$ is $O_\varepsilon(N^{23/16+\varepsilon})$; the real-time space bound is $O_\varepsilon(N^{25/16+\varepsilon})$. Cross-version space is $O_\varepsilon(N^{19/12+\varepsilon})$. In characteristic two the analogous exponents are $3/2$, $3/2$, and $5/3$ up to polylogarithms. These are upper bounds, not a proved dynamic separation between characteristics. In particular, a lower bound for a static multiplication circuit does not directly lower-bound adaptive online queries with preprocessing.
+
+There is also a strict improvement \emph{at fixed query time and space budget}, not merely an improvement after rebalancing. Take $U=N$ and $b=\lceil N^{3/4}\rceil$ for cross-version queries in odd characteristic. Both backends have query time $O(N^{3/4})$ and total space $O(N^{3/2})$ (with sufficiently small fixed slack). The historical backend gives an amortized update upper bound $O_\varepsilon(N^{0.6856695+\varepsilon})$, while the accepted backend gives $O_\varepsilon(N^{5/8+\varepsilon})$, a saving of $N^{0.0606695}$ in these upper-bound scales. Similarly, $b=\lceil N^{3/5}\rceil$ for the paired API gives historical amortized update exponent $0.5856695$ versus $21/40=0.525$, at the same query exponent $0.6$ and space exponent $1.4$. These comparisons use the faster nearest-mark lookup: scanning the entire residual on every additive update would erase the displayed saving. They are comparisons with explicit reference constructions using older backends, not a lower bound proving those exponents unavoidable.
+
+\section{Interface, validation, and prior-art boundary}\label{sec:point}
+A point read can scan the residual path and add the marked value, costing $O(b)$. To implement assignment rather than addition, obtain the old value and add its difference from the requested value. This gives an extra $O(b)$ cost per assignment; the balanced bounds still hold. If an application needs the fixed-query-time update tradeoff for assignments, store a persistent binary coordinate tree for each version (two roots for the paired API). Path-copying supports reads and additions in $O(\log(N+1))$ and adds $O(U\log(N+1)+N)$ retained cells. Then assignments incur only logarithmic extra update cost. This optional coordinate-tree layer is standard, not implemented in the reference.
+
+The reference implements a cyclic group and $G_m$, field arithmetic modulo a supplied prime, the deterministic Euler AVL index, disjoint midpoint marking, both ordered product cache orientations, and both paired schedulers. The persistent reference uses a deliberately slow schoolbook convolution routine rather than the imported fast routines. A separate static-backend module implements the odd-characteristic Walsh/block factorization with schoolbook matrix multiplication, and the explicit characteristic-two algorithm in Lemma~\ref{lem:modular}. All 72 independently tested static products agree with direct convolution. The real-time prototype yields after elementary copy, initialization, replay and multiply-add steps; Python list allocation and dictionary access are not strict worst-case RAM implementations, so its counted quanta are functional tests, not wall-clock evidence of worst-case timing. The theorem describes the direct-indexed implementations. The prototype's dictionary-based mark and product tables can be replaced by the indexed arrays described above. The exact tests compare queries against the definition, independently verify the nearest-mark invariant on every retained version, and check the AVL summaries. The suite enumerates all $6!=720$ recursive six-update parent sequences at each of three thresholds (2,160 histories), and includes chains, stars, random branching and repeated forks, over both characteristic two and odd characteristic. The delivered run records 144,000 cross-version and 115,200 paired coefficient checks, 668,520 nearest-mark checks, and 18,000 progressive-quantum checks. Finite tests do not prove the asymptotic theorems; those are established above.
+
+\paragraph{Relationship to the repository.} The theorem index and the web catalog were screened through the GitHub connector, including OpenAI families 379.4 and 379.6 and the Anthropic thin-product results. The design directory contains BranchInverse, BranchWood, dynamic pseudoinverses, hot-endpoint snapshots, the Landmark Gram Index, two quantile indexes and PSCI. BranchWood and LGI already use branch-safe landmarks; LGI indexes one inner product per version pair, under a very different dimension/horizon tradeoff and a thin-product oracle. ForkConvolve instead indexes \emph{all} coefficients of an ordered group-algebra product, exploiting a fast static convolution, with a shift-uniform residual evaluation and a progressive paired scheduler. The generic idea of checkpointing is not claimed new. Durable7's catalog \cite{durable} includes ropes, persistent maps and vectors, checkpoint-differential collections, contextual sequences and other structures; this work is a mathematical design, not an integrated Durable7 port. Full persistence itself is classical \cite{driscoll}.
+
+\paragraph{What the comparison establishes.} A persistent vector with path copying supports fast point updates but an explicit convolution-coefficient scan reads $N$ terms, even if the vectors have no sparse support. A dense fully materialized pair cache has $O(1)$ coefficient access but can require $O(UT)$ work on a new version. ForkConvolve gives a new intermediate tradeoff for arbitrary cross-branch, arbitrary-shift access. The FFT and MM substitutions improve precise upper-bound comparisons against classical static backends in that tradeoff. No exhaustive literature search or independent certification of global priority is claimed. The present work does not improve the $O(n)$ dense dynamic four-cycle counter of Assadi and Shah \cite{cycles}; that alternative was screened and discarded. The odd-characteristic and improved Fourier bounds are conditional on the source claims as stipulated; the characteristic-two backend and the compiler, charging and deadline proofs are independent of them.
+
+\section{Further research questions}
+\begin{enumerate}
+\item Can cross-version cache rows be prepared in the background with worst-case updates while preserving the $O(b)$ query bound, despite landmarks becoming active during a job? A publication barrier must not make unrelated branches wait or cause unbounded residuals.
+\item Can Fourier-coordinate batching across many existing marks improve $UT/b^2$ for nonabelian groups? Any such theorem must count inverse transforms and explicit product outputs, not just matrix multiplications.
+\item Can a subquadratic landmark-pair representation replace the dense $N(1+U/b)^2$ cache, for example by combining the thin-product theorem AF-F14 with a decomposition of the requested shift? The dimension and magnitude restrictions must be respected.
+\item Develop lower bounds for this online cross-version API in the arithmetic or cell-probe model. A static group-algebra lower bound alone is not sufficient. Can the cost of unfinished jobs be reduced to the amortized storage scale under adversarial forks?
+\item Integrate the data structure into a Durable7 arena with immutable handles, point-assignment trees, concurrency semantics and measured crossover tests. A real implementation needs reproducible static kernels and a precise field/overflow policy.
+\end{enumerate}
+
+\begin{thebibliography}{10}\small
+\bibitem{mm} OpenAI math, \emph{The matrix multiplication exponent is nine fourths}, 24 Nov. 2026, family 379.6, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{catalogue statement}; upstream commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{fourier} OpenAI math, \emph{The logarithmic exponent of finite Fourier transforms}, 24 Nov. 2026, family 379.4, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.4-the-logarithmic-exponent-of-finite.md}{catalogue statement}, same upstream commit.
+\bibitem{charconv} ProveIt, \emph{A characteristic-dependent complexity law for nonabelian convolution}, 2 Dec. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/multiplication-in-algebras-and-convolution/characteristic_convolution}{research package}.
+\bibitem{branchwood} ProveIt, \emph{BranchWood: a two-scale fully persistent matrix inverse index}, 3 Dec. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/branchwood_persistent_matrix_inverse}{research package}.
+\bibitem{lgi} ProveIt, \emph{Fully persistent Landmark Gram Index}, 3 Dec. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/landmark_gram_index}{research package}.
+\bibitem{alman} J. Alman, R. Duan, V. Vassilevska Williams, Y. Xu, Z. Xu, R. Zhou, \emph{More Asymmetry Yields Faster Matrix Multiplication}, SODA 2025, pp. 2005--2039. \href{https://doi.org/10.1137/1.9781611978322.63}{DOI}; \href{https://arxiv.org/abs/2404.16349}{arXiv:2404.16349}.
+\bibitem{driscoll} J. R. Driscoll, N. Sarnak, D. D. Sleator, R. E. Tarjan, \emph{Making Data Structures Persistent}, JCSS 38(1), 86--124, 1989. \href{https://doi.org/10.1016/0022-0000(89)90034-2}{DOI}.
+\bibitem{cycles} S. Assadi, V. Shah, \emph{An Improved Fully Dynamic Algorithm for Counting 4-Cycles in General Graphs Using Fast Matrix Multiplication}, PODS 2025, Appendix A. \href{https://arxiv.org/abs/2504.10748}{arXiv:2504.10748}.
+\bibitem{durable} Durable7, \href{https://github.com/VladimirReshetnikov/Durable7}{repository and field guide}, accessed 3 Dec. 2026.
+\end{thebibliography}
+\end{document}

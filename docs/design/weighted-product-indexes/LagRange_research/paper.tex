@@ -1,0 +1,416 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,array,xcolor,enumitem}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,pdftitle={LagRange: Dynamic Indexes for Pairwise Lag Distributions}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\Lag}{\textnormal{\textsc{LagRange}}}
+\newcommand{\Count}{\operatorname{Count}}
+\newcommand{\CDF}{\operatorname{CDF}}
+\newcommand{\sel}{\operatorname{Select}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\set}[1]{\{#1\}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\setlist{nosep,leftmargin=*}
+\title{\textbf{LagRange: Dynamic Indexes for Pairwise Lag Distributions}\\[3pt]\large Compressed cross-correlations, exact weighted selection,\\ and output-sensitive gapped set intersection}
+\author{Research note prepared with AI assistance}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We introduce \Lag, a deterministic online data structure for a family of $N$ mutable nonnegative integer vectors on a short ordered universe of size $D$. A query asks for the distribution of differences $b-a$ between weighted coordinates of any two vectors. We maintain exact gap-interval counts, lag order statistics, and a sparse lag histogram. Assuming the catalogued Alman--Vassilevska Williams thin-product entry oracle (AF-F14), for $N\ge D^{18}$ the main index has $O(N^2D^{0.937})$ preprocessing and space, $\softO(ND^{0.563})$ amortized point assignments, and $O(D^{0.437})$ worst-case interval-count queries. We develop a second, source-coordinate-masked variant: for a block parameter $B$, preprocessing and space are $O(N^2D^2/B^{1.063})$ and updates are $\softO(ND^2/(Bh))$ with residual budget $h$. At $B=\lceil D^{0.97}\rceil$, a suitable $h$ gives $\softO(ND^{0.06})$ amortized assignments and $\softO(D^{0.97})$ worst-case lexicographic pair selection; reporting $k$ distinct admissible coordinate pairs takes $\softO(\min\{D,(k+1)D^{0.97}\}+k)$. This variant still uses less space than an explicit, unmasked all-pairs lag table. Both versions extend to interval aggregation over the labels. The reductions use exact integer convolution, oriented bridge rows, sparse residual corrections, and a stopped binary interval tree. We prove the bounds, compare them with literal-table and published general gapped-intersection bounds, and supply executable differential tests. The imported oracle is assumed correct, not independently certified; worldwide priority is not asserted.
+\end{abstract}
+
+\section{Introduction and results}
+Many indexing tasks ask not merely whether two sets intersect, but how their positions are separated. Given two event streams, for example, one may ask for the number of event pairs separated by 5 to 20 time units, the median signed lag, or the first admissible pair in coordinate order. Different streams can change between queries. We study the regime in which the number of streams is very large relative to the number of distinct time positions.
+
+Ordinary intersection is the zero-lag special case. Gapped set intersection, which permits an interval of lags, is an established static problem \cite{bille}. Dynamic intersection has also received substantial attention \cite{kopelowitz}. The weighted distribution problem is stronger than existence: it counts all ordered coordinate pairs with multiplicity and supports exact order statistics. It also distinguishes pairs from their lag values. A histogram can be sparse even when a large number of pairs contribute to a single lag.
+
+The motivating theorem is AF-F14 in the ProveIt web catalog \cite{catalog,af}, the claimed deterministic thin-matrix product entry index. Its unusual feature is a simultaneous power saving below a quadratic table in the number of rows and below a linear scan in the inner dimension. A direct application to one matrix product does not provide an online, dynamic lag-distribution index. Here the lag thresholds define a whole family of thin products. The important extra observation is that a point change in a weighted coordinate affects a lag cumulative count by a prefix sum in the other vector. Consequently, a short list of signed point changes is inexpensive to evaluate even when the underlying lag histogram is dense. The second observation is that all lag counts for one pair can be reconstructed together by one exact polynomial multiplication. These two facts let us make the static oracle dynamic without rebuilding it after every point change.
+
+\subsection{The interface}
+Let $x_i\in\N^D$, $i\in[ N ]$, with coordinate positions $0,\ldots,D-1$. Throughout, $N$ is the number of labels, not the total number of set elements. Define, for a source-coordinate interval $I\subseteq[0,D)$ and integer $t$,
+\begin{equation}\label{eq:cdf}
+ C_I(x,y;t)=\sum_{a\in I}\sum_{b=0}^{D-1}x[a]y[b]\one_{b-a\le t}.
+\end{equation}
+The full cumulative distribution $C(x,y;t)$ uses $I=[0,D)$. Let
+\begin{equation}\label{eq:interval}
+ H_I(x,y;L,R)=C_I(x,y;R)-C_I(x,y;L-1)
+\end{equation}
+for $L\le R$, and let it be zero for $L>R$. Negative lags are allowed. An ordered pair $(a,b)$ has weight $x[a]y[b]$. Self-queries $i=j$ are allowed and have ordered Cartesian-product semantics, including diagonal pairs. There is no sampling or approximation.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Operation & Meaning\\\midrule
+$\mathsf{Assign}(i,a,v)$ & Change the weight at coordinate $a$ of label $i$ to $v\ge0$.\\
+$\mathsf{Count}(i,j,L,R)$ & Total weight of pairs of lag in $[L,R]$.\\
+$\mathsf{LagSelect}(i,j,k)$ & $k$th lag in the full weighted multiset, in increasing lag order.\\
+$\mathsf{LagReport}(i,j,L,R)$ & Enumerate nonzero lag buckets and their exact weights.\\
+$\mathsf{PairSelect}(i,j,L,R,k)$ & $k$th admissible pair in lexicographic $(a,b)$ order, repeated by weight.\\
+$\mathsf{PairReport}(i,j,L,R)$ & Report each distinct admissible pair of positive weight once, with its weight.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Ranks are 1-based. Invalid ranks are rejected, including every rank in an empty distribution. The last two operations require the masked variant; the unmasked variant can implement them by scanning all $D$ source positions. A singleton lag query with binary vectors counts a shifted set intersection. On these vectors, $\mathsf{PairReport}$ is exactly gapped set-intersection reporting.
+
+\subsection{Model and imported assumption}
+We use a word RAM with $\Theta(\log(2N))$-bit words, with a sufficiently large fixed constant in the word size. We assume $N\ge D^{18}$, $D\ge1$, and that every coordinate value, initially and after every update, is at most $N^c$ for a fixed $c$. We allow an arbitrarily long operation sequence, subject to that bound. All masses, aggregate coordinates, signed differences, prefix sums and addresses in our structure are polynomially bounded in $N$, and hence take a constant number of such words. Query interval endpoints may be clamped to the domain of possible lags. We count preprocessing time and peak working space, and exclude streamed output from the space bound. The notation $\softO$ suppresses polylogarithms in $2N$ and $2D$. Constants may depend on $c$. All operations are sequential, and queries and assignments may be adaptively chosen.
+
+\begin{definition}[Input AF]\label{def:af}
+For positive integers $n,d$ satisfying $n\ge d^{18}$, let $A\in\Z^{n\times d}$ and $B\in\Z^{d\times n}$ have entries of magnitude $n^{O(1)}$. Assume a deterministic word-RAM index with preprocessing time and space
+\[
+ O(n^2/d^\alpha),\qquad \alpha=63/1000,
+\]
+that returns any entry of $AB$ in $O(d^\eta)$ worst-case time, where $\eta=437/1000$.
+\end{definition}
+This is the statement of AF-F14 (Corollary 26) in the inspected web catalog \cite{af}. We use the stated online entry-query theorem, not merely an offline sparse-output bound, and assume it is correct as stipulated. We do not require the catalogued exact rectangular matrix-multiplication exponent. The non-oracle arithmetic uses the classical exact near-linear integer multiplier \cite{hvdh}; the stronger catalogued integer multiplication claim 379.5 \cite{intmul} also suffices but is not necessary.
+
+\subsection{Main bounds}
+Let $h$ be a residual budget with $1\le h\le D$, and let $B$ be a block size with $1\le B\le D$. Split the source coordinates into a balanced binary interval tree, stopping at intervals of size at most $B$. When $B=D$ the tree has only its root. For convenience write
+\begin{equation}\label{eq:bounds}
+ P_B=\frac{N^2D^2}{B^{1+\alpha}},\qquad
+ R_B=\frac{ND^2}{B},\qquad Q_h=D^\eta+h\log(2D).
+\end{equation}
+
+\begin{theorem}[Masked lag-index theorem]\label{thm:main}
+Under Input AF, there is a deterministic dynamic \Lag\ index with preprocessing time and peak space $O(P_B)$, amortized assignment time $\softO(R_B/h)$, and worst-case count time $O(Q_h)$. More precisely, a count for a stored source interval $I$ of width $d_I$ takes $O(d_I^\eta+h\log(2D))$ time. Additional operations have the following worst-case bounds:
+\begin{align*}
+\mathsf{LagSelect}:&\quad O(Q_h\log(2D)),\\
+\mathsf{LagReport}:&\quad O((r+1)Q_h\log(2D)),\\
+\mathsf{PairSelect}:&\quad O(Q_h\log(2D)+B\log(2D)+\log^2(2D)),\\
+\mathsf{PairReport}:&\quad \softO\left((Q_h+B)\min\{\lceil D/B\rceil,k+1\}+k\right),
+\end{align*}
+where $r$ is the number of reported nonzero lags and $k$ the number of distinct reported pairs. The amortization holds for every finite prefix after preprocessing. It does not require a distribution of updates or a bound on their total number.
+\end{theorem}
+
+\begin{corollary}[Fast count and lag quantiles]\label{cor:count}
+With $B=D$ and $h=\max(1,\lfloor D^\eta/\log(2D)\rfloor)$, preprocessing and space are $O(N^2 D^{0.937})$, amortized updates are $\softO(ND^{0.563})$, and counts take $O(D^{0.437})$ worst-case time. Lag selection costs $O(D^{0.437}\log(2D))$.
+\end{corollary}
+
+\begin{corollary}[Fast pair selection and reporting]\label{cor:pair}
+For any fixed $\beta\in(1/(1+\alpha),1)$, choose $B=\lceil D^\beta\rceil$ and $h=\max(1,\lfloor B/\log(2D)\rfloor)$, clipping $B$ to $D$. Then
+\begin{align*}
+P,S &= O\left(N^2D^{2-(1+\alpha)\beta}\right),\\
+U &= \softO\left(ND^{2-2\beta}\right),\\
+T_{\mathrm{count}}&=O(D^\beta),\qquad T_{\mathrm{pair\ select}}=\softO(D^\beta),\\
+T_{\mathrm{pair\ report}}&=\softO\left(\min\{D,(k+1)D^\beta\}+k\right).
+\end{align*}
+At $\beta=0.97$, the space/preprocessing exponent in $D$ is $0.96889$, the update exponent is $0.06$, and the sparse-output query exponent is $0.97$.
+\end{corollary}
+The choice $\beta>1/(1+\alpha)\simeq0.94073$ is significant: we can store compressed cumulative counts for an entire hierarchy of source masks in less space than a literal all-pairs table of the unmasked lag distribution. The result is an asymmetric trade-off, not a claim of universally optimal bounds. A different balance gives faster scalar queries at the cost of more update work.
+
+\section{Static cumulative products and the mask tree}\label{sec:static}
+For a nonnegative vector $y$, define its exclusive prefix sum
+\[
+ p_y(u)=\sum_{0\le b<\min(D,\max(0,u))} y[b]
+\quad (u\in\Z).
+\]
+All such values can be read in constant time from a prefix array with clamping. Rewriting \eqref{eq:cdf} yields the central identity
+\begin{equation}\label{eq:prefix}
+ C_I(x,y;t)=\sum_{a\in I} x[a]p_y(a+t+1).
+\end{equation}
+For fixed $I=[\ell,r)$ and $t\in\{1-D,\ldots,D-1\}$, form the rectangular pair
+\begin{align*}
+ A^{I,t}_{i,s}&=x_i[\ell+s], & 0\le s<d_I,\\
+ B^{I,t}_{s,j}&=p_{x_j}(\ell+s+t+1),& d_I=r-\ell.
+\end{align*}
+The first matrix does not depend on $t$, but it is safe to charge its construction to every oracle. Equation \eqref{eq:prefix} gives
+\begin{equation}\label{eq:product}
+ (A^{I,t}B^{I,t})_{ij}=C_I(x_i,x_j;t).
+\end{equation}
+The shifted-prefix entries are at most $DN^c$, hence polynomially bounded. Also $N\ge D^{18}\ge d_I^{18}$, so every product is a legal Input AF instance. For $t<1-D$, the answer is zero. For $t\ge D-1$, it is the product of the source-interval mass and the target mass, computable directly. It is harmless to keep the terminal threshold in the oracle family.
+
+\begin{lemma}[Static mask family]\label{lem:static}
+For a frozen family of $N$ vectors, all source-mask cumulative queries in the stopped tree can be indexed in $O(P_B)$ time and space. One such query takes $O(d_I^\eta)$ time.
+\end{lemma}
+\begin{proof}
+Build the tree by bisecting any interval of length greater than $B$ into nearly equal positive halves. Each leaf has width at most $B$ and at least $B/2$ (up to harmless integer rounding); the root-only case is included. The leaf intervals partition $[0,D)$, so the tree has $O(D/B)$ leaves and nodes. Every node has width $\Omega(B)$, and consequently
+\[
+ \sum_{I\ \mathrm{node}} d_I^{-\alpha}=O(D/B^{1+\alpha}).
+\]
+For every node and each of $2D-1$ lag thresholds, use Input AF on \eqref{eq:product}. The total construction cost and total size are
+\[
+ O\!\left(DN^2\sum_I d_I^{-\alpha}\right)=O(P_B).
+\]
+Prefix arrays and explicit input matrices for an invocation are built in $O(ND)$ initially and $O(Nd_I)$ per invocation. All these extra costs sum to $O(ND^2\log(2D))$, since intervals at one depth are disjoint. This is absorbed in $P_B$: indeed $P_B\ge N^2D^{1-\alpha}$ and $N\ge D^{18}$. We can build the oracles one at a time, keeping completed structures; the same bound covers peak space. A query is a single entry lookup of the relevant oracle, or a direct endpoint computation. For the singleton-dimension or constant-size cases the same estimate holds by constant-time arithmetic.
+\end{proof}
+
+\paragraph{Why not materialize every value?} The number of scalar slots in the literal mask-pair-threshold table is $\Theta(N^2D^2/B)$. The thin-product oracle saves a factor $B^\alpha$ while retaining sublinear-in-width entry queries. In particular, this reduction is not a claim that the full explicit product, with $N^2$ entries, can be written in subquadratic time. The product is implicit.
+
+\section{Making all lag queries dynamic}\label{sec:dynamic}
+The frozen oracle is insufficient for point assignments. Recomputing its entire family after each short global batch would make updates extremely expensive. We describe a row-local buffering method with a second, global freezing threshold. It handles both the symmetric root-only index and the asymmetric mask family.
+
+\subsection{Current rows and signed residuals}
+For each label $i$, store a mutable current array $x_i$ and its Fenwick tree of prefix masses. Store also a base row $z_i$, its dense prefix array $p_{z_i}$, and a chronological list $E_i$ of signed coordinate increments $(a,\delta)$ since the last rebase of that row. Thus
+\begin{equation}\label{eq:residual}
+ x_i=z_i+e_i,\qquad e_i=\sum_{(a,\delta)\in E_i}\delta\,\mathbf e_a,
+ \qquad |E_i|<h
+\end{equation}
+at the end of each operation. Here $\mathbf e_a$ is a coordinate unit vector. Repeated positions, cancellations, and arbitrary nonnegative assignments are allowed. A nontrivial assignment updates the array and the Fenwick tree and appends the signed difference. On the $h$th appended difference to a label, rebase that label: set $z_i=x_i$, refresh its prefix array, and clear $E_i$. Zero-difference assignments can return immediately.
+
+Crucially, if we know $C_I(z_i,z_j;t)$, there is no need to evaluate a dense difference vector or a double sum over the residuals.
+\begin{lemma}[Residual correction]\label{lem:residual}
+With the representation \eqref{eq:residual}, the current cumulative value is
+\begin{align}
+ C_I(x_i,x_j;t)={}&C_I(z_i,z_j;t)\notag\\
+ &+\sum_{(b,\delta)\in E_j}\delta\left[p_{z_i}(r)-p_{z_i}(\max(\ell,\min(r,b-t)))\right]\notag\\
+ &+\sum_{(a,\delta)\in E_i}\one_{a\in I}\,\delta\,p_{x_j}(a+t+1),\label{eq:correction}
+\end{align}
+where $I=[\ell,r)$. Excluding the base query, the cost is $O(h\log(2D))$ worst case.
+\end{lemma}
+\begin{proof}
+The bilinear form $C_I$ is well-defined for signed vectors as an integer sum, even though the semantic inputs are nonnegative. By \eqref{eq:residual},
+\[
+ C_I(x_i,x_j;t)=C_I(z_i,z_j;t)+C_I(z_i,e_j;t)+C_I(e_i,x_j;t).
+\]
+For a target residual at $b$, the inequality $b-a\le t$ is equivalent to $a\ge b-t$. Intersecting this suffix with $I$ gives the prefix difference in \eqref{eq:correction}. For a source residual at $a$, the target positions are exactly those contributing to $p_{x_j}(a+t+1)$. The last sum uses the \emph{current} target, not the base target, and therefore already includes the mixed residual term $C_I(e_i,e_j;t)$ exactly once. The argument also holds when $i=j$; there is no independence assumption on the two logs. Base prefix values take constant time, current prefix values take $O(\log(2D))$ via a Fenwick tree, and each residual list has fewer than $h$ entries.
+\end{proof}
+The use of the current target is what keeps the correction linear, rather than quadratic, in the residual budget. For an interval of lags, subtract two cumulative values. All additions in \eqref{eq:correction} remain exact with signed intermediate quantities of polynomial magnitude: at most $2h$ terms of polynomial magnitude are used, and $h\le D\le N$.
+
+\subsection{Oriented bridge rows}\label{sec:bridges}
+The base rows themselves change at rebases, whereas the static oracle family contains a previously frozen copy. Let $f_i$ denote the base row of label $i$ at the last freeze. A stamp $s_i$ is initially zero and is set to the ordinal of the most recent rebase in the current epoch. The epoch counter increases on rebases only, not on ordinary assignments. A positive stamp means that $z_i$ may differ from $f_i$. Stamps are unique among distinct labels with positive stamp.
+
+At a rebase of label $i$, after changing its base row, build a bridge for \emph{both} orientations of every pair involving $i$, for every source mask $I$ and all lag thresholds:
+\begin{align*}
+ \mathcal O_i[I,j,t]&= C_I(z_i,z_j;t),\\
+ \mathcal I_i[I,j,t]&= C_I(z_j,z_i;t).
+\end{align*}
+These values use the base rows as they stand \emph{at this rebase}. Replace any earlier bridge of label $i$. Bridges of the other labels are not modified. We will query only the most recent endpoint's bridge, so those older bridges can be stale without corrupting answers. For a frozen pair, neither endpoint has rebased and the old oracle family is correct. For a pair with some positive stamp, compare $s_i,s_j$ and select the bridge of the more recently rebased endpoint. Use its outgoing orientation when that endpoint is the source and its incoming orientation otherwise. The self-pair uses the outgoing orientation. All bridges are accessed by ordinary array indices; the latest stamp and bridge pointer are available in constant time.
+
+\begin{lemma}[Latest-endpoint invariant]\label{lem:bridge}
+At any time between completed operations, the rule just given returns $C_I(z_i,z_j;t)$ for every stored mask and lag threshold. This includes arbitrarily interleaved and repeated rebases of the same label.
+\end{lemma}
+\begin{proof}
+If both stamps are zero, both base rows still equal the frozen rows. Otherwise suppose $s_i\ge s_j$ and $s_i>0$. The outgoing bridge of $i$ was constructed at its last rebase. Since that rebase neither $i$ nor $j$ has changed base rows: another change of $i$ would have replaced the bridge, and a later change of $j$ would give $s_j>s_i$. Consequently the outgoing entry uses precisely the two current base rows. If $s_j>s_i$ the incoming entry of $j$ is valid by the same argument. When $i=j$, the bridge stores the correct self-product. No claim is made about an unselected, older bridge.
+\end{proof}
+
+For the root-only variant, the incoming orientation can instead be computed from
+\[
+ C(x,y;t)=\|x\|_1\|y\|_1-C(y,x;-t-1),
+\]
+because interchanging source and target negates an integer lag. The masks break this symmetry: interchanging the endpoints moves the source restriction to the target. Thus both orientations must be stored or computed by an equivalent device. The full masked construction above uses both.
+
+\subsection{Rebuilding an entire bridge by convolution}
+\begin{lemma}[Exact all-lag computation]\label{lem:conv}
+Given nonnegative polynomially bounded vectors $x,y$ and a mask $I$, all the values $C_I(x,y;t)$ for $1-D\le t\le D-1$ can be computed in $\softO(D)$ word time using $\softO(D)$ temporary space, deterministically.
+\end{lemma}
+\begin{proof}
+Form the polynomials
+\[
+ X(Z)=\sum_{a\in I}x[a]Z^{D-1-a},\qquad
+ Y(Z)=\sum_{b=0}^{D-1}y[b]Z^b.
+\]
+The coefficient of $Z^{D-1+t}$ in $XY$ is the weight of pairs of exact lag $t$. Prefix summation of the $2D-1$ coefficients produces the cumulative table. All coefficients are nonnegative and at most $D\max_a x[a]\max_b y[b]$. Choose a power of two $M$ strictly larger than that bound. Since $M$ has $O(\log(2N))$ bits, we can pack the polynomial coefficients as base-$M$ digits of nonnegative integers, multiply the integers, and unpack the resulting digits; there are no interdigit carries in the product. Zero vectors can be handled separately. The packed inputs have $O(D\log(2N))$ bits. Harvey and van der Hoeven's deterministic multitape multiplier \cite{hvdh} takes near-linear bit time, and a word RAM can simulate each tape step in constant time with addresses of $O(\log(2N))$ bits. Packing and unpacking can be performed by a linear scan of the bits, not by repeated arbitrary-precision shifts. Including the prefix pass gives $\softO(D)$ time and space. The catalogued 379.5 algorithm gives another near-linear multiplier; no unproven numerical FFT precision assertion is necessary.
+\end{proof}
+Since the tree has $O(D/B)$ masks, a complete two-orientation bridge at one rebase takes $\softO(ND^2/B)=\softO(R_B)$ time. It contains $O(R_B)$ words: this is the literal output size of the bridge, not of all pair tables. Refreshing the rebased row costs $O(D)$ time and is absorbed. Old bridges can be freed after their replacement. A query does not initiate a rebase or invoke convolution.
+
+\subsection{Freezing and resource accounting}\label{sec:cost}
+Set the number of rebases allowed in an epoch to
+\begin{equation}\label{eq:K}
+ K=\left\lceil N/B^\alpha\right\rceil.
+\end{equation}
+When $K$ rebases have occurred, freeze: construct a fresh static mask family from the current \emph{base} rows $z_i$, replace the previous frozen family, release every bridge, set all stamps to zero, and reset the epoch counter. Do not rebase other rows or clear their residual lists. The current arrays and Fenwick trees are unchanged. The row-local residual invariant survives the freeze. Because the new frozen oracle now contains all bases, the latest-endpoint invariant survives as well.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}lX@{}}
+\toprule
+Event & State transition and cost\\\midrule
+Assignment & Update one current coordinate and Fenwick tree; append signed difference. $O(\log(2D))$ time.\\
+Row rebase & At $h$ accumulated nonzero changes, replace one base, rebuild its oriented bridges, advance its stamp. $\softO(R_B)$ time.\\
+Global freeze & At $K$ rebases, rebuild the static oracle family from bases, clear bridges and stamps, retain residuals. $O(P_B)$ time, including release.\\
+Query & Look up frozen pair or latest bridge; correct with two residual lists. No changes to logical state or rebuilds.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{lemma}[Cost and amortization]\label{lem:cost}
+Preprocessing and peak space are $O(P_B)$. On any prefix of $T$ point assignments after initialization the total update time is
+\[
+ O(T\log(2D))+\softO\!\left(\frac{T R_B}{h}\right)
+       +O\!\left(\frac{T P_B}{hK}\right).
+\]
+A mask query takes $O(d_I^\eta+h\log(2D))$ worst-case time.
+\end{lemma}
+\begin{proof}
+Preprocessing builds the initial arrays, Fenwick trees, prefixes, empty logs, and frozen oracles. Lemma \ref{lem:static} bounds the dominant work by $O(P_B)$; the ordinary arrays take $O(ND)$ space and can be built in $O(ND\log(2D))$ time, which is absorbed. Logs take $O(Nh)\le O(ND)$ words. There are at most $K$ dirty labels at any instant, regardless of how many times one particular dirty label rebases. Their bridges occupy $O(KR_B)=O(P_B)$ words, because $K=O(N/B^\alpha)$ and $R_B=ND^2/B$. During a bridge build, one extra row and its convolution scratch space fit this budget. In a freeze, old and new oracle families and all bridges can coexist for a constant-factor peak. Releasing a bridge family and clearing the stamp array costs at most $O(P_B)$, even if each word is explicitly visited. The stamps and epoch counter require only $O(\log(2N))$ bits even for arbitrarily long operation sequences.
+
+Each rebase is charged to $h$ nonzero assignments to its own label since its previous rebase. Those charges are disjoint: clearing a log removes all its charged assignments, and a freeze does not clear any remaining logs. Thus at most $\lfloor T/h\rfloor$ rebases occur. A freeze consumes $K$ rebases, so at most $\lfloor T/(hK)\rfloor$ freezes occur. Each of the three contributions gives the stated expression. Since $P_B/K=O(R_B)$ by \eqref{eq:K}, division by $T$ proves the amortized bound $\softO(R_B/h)$, valid even for a short prefix. An individual update may be expensive; this proof is not a worst-case deamortization.
+
+For an interior lag threshold the base query takes $O(d_I^\eta)$ if frozen and constant time if a bridge is used. For thresholds outside the lag domain the base and current totals are directly available from prefix structures. Apply Lemma \ref{lem:residual} and subtract two cumulative counts to finish. This query bound is independent of prior updates, their distribution, and the number of epoch resets.
+\end{proof}
+
+\section{Exact selection and reporting}\label{sec:selection}
+We complete the proof of Theorem \ref{thm:main}. For the full root mask, the cumulative function is integer-valued and nondecreasing because the semantic coordinate weights are nonnegative. Its total mass is $\|x_i\|_1\|x_j\|_1$. The $k$th lag is the smallest threshold $t$ for which $C(x_i,x_j;t)\ge k$. Binary search on $[1-D,D-1]$ takes $O(\log(2D))$ cumulative queries, after verifying the rank. For $\mathsf{LagReport}$ on a clipped lag interval, compute its mass; if zero return. Bisect a nonzero interval until it is a singleton. At each split one child count suffices because the other is the difference from its parent's count. Nonzero leaves are exactly the requested lag buckets. At each depth there are at most $r$ nonempty nodes, so $O((r+1)\log(2D))$ queries suffice. This also gives sorted lag output.
+
+\subsection{Selecting actual coordinate pairs}
+An order statistic of lags does not identify a pair. We can now use the mask tree to perform a different order statistic. For a fixed query interval $[L,R]$, the weighted pairs whose source coordinate is in a node $I$ have total weight $H_I(x_i,x_j;L,R)$. The children partition $I$, so their masses sum to the parent mass, even for $i=j$. The lexicographic order places every pair from the left child before every pair from the right child.
+
+Start with a valid rank $k$ in the root mass. At an internal node query the left child's mass. Descend left if the rank fits; otherwise subtract this mass and descend right. Once in a leaf interval of length at most $B$, scan source coordinates in increasing order. For each coordinate $a$, let
+\[
+ l_a=\max(0,a+L),\qquad r_a=\min(D-1,a+R).
+\]
+If $l_a>r_a$ or $x_i[a]=0$, skip it. Otherwise the block of pairs beginning with $a$ has mass
+\begin{equation}\label{eq:blockmass}
+ m_a=x_i[a]\big(p_{x_j}(r_a+1)-p_{x_j}(l_a)\big).
+\end{equation}
+Subtract $m_a$ until reaching the coordinate containing the remaining rank $k_a$. The desired target coordinate $b$ is the smallest position in $[l_a,r_a]$ with
+\[
+ p_{x_j}(b+1)\ \ge\ p_{x_j}(l_a)+\left\lceil k_a/x_i[a]\right\rceil .
+\]
+A Fenwick prefix search finds it in $O(\log^2(2D))$ time by binary search, or $O(\log(2D))$ by the usual binary-lifting implementation. The ceiling division is valid because each target unit of weight is repeated $x_i[a]$ times. For a word RAM without division, exact binary search for the quotient contributes only polylogarithmic factors to the soft bounds. In a standard word RAM with division, the displayed worst-case bound follows directly (binary search for a quotient here also fits $O(\log N)$, which need not be $O(\log D)$). Alternatively one can avoid division altogether: in the target-coordinate binary search compare $x_i[a](p_{x_j}(b+1)-p_{x_j}(l_a))$ directly with $k_a$. This gives the stated $D$-dependent bound without division.
+
+The number of internal nodes along the selected path is $O(\log(2D))$. The final scan uses at most $B$ evaluations of \eqref{eq:blockmass}, each taking $O(\log(2D))$. The total is $O(Q_h\log(2D)+B\log(2D)+\log^2(2D))$. This procedure does not materialize an intersection list, even when the rank is near the end of a very large weighted multiset.
+
+\subsection{Reporting actual pairs}
+Compute the root mass, then recursively visit only nonempty source subtrees using child masses. At a nonempty leaf scan its $B$ or fewer source coordinates. For a positive source weight, report all positive target coordinates in $[l_a,r_a]$. The Fenwick tree permits skipping zeros by seeking the next strictly larger cumulative prefix, using a rank query followed by a prefix search. Advancing by the entire target-coordinate weight rather than by one enumerates each distinct coordinate once. Emit $(a,b,x_i[a]x_j[b])$ in lexicographic order, with no duplicate between masks. The total mass of all reported triples equals the original query answer.
+
+Let $s$ be the number of visited nonempty leaves and $k$ the number of emitted pairs. Each nonempty leaf contains at least one emitted pair because weights are nonnegative integers. Hence $s\le\min(k,O(D/B))$. The number of visited internal nodes, including empty children tested, is bounded both by $O(D/B)$ and by $O((s+1)\log(2D))$. Thus the total is
+\[
+ O\!\left(Q_h\min\{D/B,(s+1)\log(2D)\}+sB\log(2D)+k\log^2(2D)\right),
+\]
+with constants and $\lceil D/B\rceil$ absorbing the root-only and empty cases. Suppressing logarithms proves the reporting bound in Theorem \ref{thm:main}. This argument is valid for every adaptive query; no expected-time hashing or randomized output enumeration is used. If individual copies of a weighted pair are wanted, output them by repetition and add their output cost. The reference implementation returns a list rather than streaming, so its storage includes the output list.
+
+\begin{proof}[Proof of Theorem \ref{thm:main} and Corollaries \ref{cor:count}--\ref{cor:pair}]
+Lemmas \ref{lem:static}--\ref{lem:cost} prove the space, preprocessing, update, and count claims; the preceding constructions prove the remaining query bounds. For Corollary \ref{cor:count}, $P_D=N^2D^{1-\alpha}$ and $R_D=ND$, while $h\log(2D)=O(D^\eta)$ and $1/h=O(\log(2D)/D^\eta)$ up to the constant-size cases. For Corollary \ref{cor:pair}, $B=\Theta(D^\beta)$ and $\beta>1/(1+\alpha)>\eta$. Thus $Q_h=O(B)$ and $1/h=O(\log(2D)/B)$; substituting gives the displayed exponents. Finally $(1+0.063)\,0.97=1.03111$, so $2-(1+0.063)\,0.97=0.96889$ and $2-2\cdot0.97=0.06$. The strict inequality $2-(1+\alpha)\beta<1$ is exactly the condition on $\beta$.
+\end{proof}
+
+\section{Range aggregation over labels}\label{sec:groups}
+There is a useful extension in which the labels themselves are ordered. Think of the data as a mutable weighted $n\times D$ grid: each cell gives an event count for one label and time coordinate. Two queries may specify entire intervals of labels rather than single labels. For intervals $A,J\subseteq[1,n]$ define their aggregate vectors
+\[
+ X_A[a]=\sum_{i\in A}x_i[a],\qquad X_J[b]=\sum_{j\in J}x_j[b].
+\]
+A query returns $C_I(X_A,X_J;t)$, a gap count, or an order statistic. In other words it constrains the source label, target label, and lag simultaneously. The product distributes over all ordered pairs of labels, including overlapping intervals. When the weights are multiplicities of individual events this is a count of ordered event pairs with multiplicity, including same-event pairs if admitted by the query.
+
+\begin{theorem}[Dynamic interval-of-labels compiler]\label{thm:range}
+Assume $n\ge D^{18}$. Replace $N$ by $n$ in $P_B,R_B,Q_h$ in \eqref{eq:bounds}. There is a deterministic dynamic grid index with $O(P_B)$ preprocessing and peak space, $\softO(R_B/h)$ amortized cell assignments, and $O(Q_h\log^2(2n))$ worst-case counts for two arbitrary label intervals. The lag-selection, histogram, pair-selection, and pair-reporting bounds of Theorem \ref{thm:main} hold up to an additional $O(\log^2(2n))$ factor for query time, where pair selection/reporting in this extension refers to aggregate \emph{time coordinates} rather than distinct label-event identifiers.
+\end{theorem}
+\begin{proof}
+Pad the label axis by zero rows to the next power of two and form its ordinary binary interval tree. Each node stores the aggregate row of its leaf labels. There are $N'=O(n)$ nodes (and $N'\ge n$), with polynomially bounded coordinates. Build a single \Lag\ instance over these $N'$ rows. They can be constructed bottom-up in $O(nD)$ time. The condition $N'\ge D^{18}$ holds. A cell assignment changes one coordinate in each of the $O(\log(2n))$ aggregate rows on the leaf-to-root path, by the signed difference at the leaf. All resulting rows remain nonnegative. These row assignments are carried out before the external operation completes. Lemma \ref{lem:cost} bounds the total over all of them, including any rebases and freezes triggered in the middle of one external operation. This proves the stated amortized time, since the logarithmic factor is suppressed by $\softO$.
+
+Each label interval is the disjoint union of $O(\log(2n))$ canonical nodes. By bilinearity, every source-mask cumulative query between two aggregates is the sum of $O(\log^2(2n))$ queries between node vectors. A current coordinate or prefix sum of an aggregate is the sum of $O(\log(2n))$ coordinate or Fenwick values, respectively. The proofs of Section \ref{sec:selection} therefore apply unchanged, replacing each mass query and each prefix evaluation by the corresponding aggregate evaluation. The factor in the theorem absorbs the extra work. No extra table for arbitrary label intervals is built.
+\end{proof}
+
+The grid query can, for example, count all weighted pairs of events in two categories of labels whose time difference belongs to a prescribed window, or obtain a quantile of their lag distribution. If one wishes to exclude a pair in which the two occurrences are the very same event, subtract the mass of the overlap in labels at lag zero (with the appropriate source-time restriction if requested). This correction is elementary but is not implemented as an additional public operation. No exclusion of all equal-coordinate pairs is implicit in the theorem.
+
+\paragraph{Static improvement.} Without updates, label intervals can instead be represented by dense prefix vectors $Y_u=\sum_{i\le u}x_i$ for $u=0,\ldots,n$. A range query becomes four cumulative-product lookups with signs $+,-,-,+$. This yields the same asymptotic preprocessing and space but $O(D^\eta)$ worst-case root count time without the $\log^2 n$ factor. The signed arithmetic is only an inclusion--exclusion computation; the final cumulative distribution is again nonnegative and monotone, so binary search remains valid. The dynamic method deliberately avoids updating all these prefix vectors after a leaf change.
+
+\section{Comparison and parameter choices}\label{sec:compare}
+The improvements are in a specific many-labels/short-universe regime. We compare upper bounds for the same operations, and separate the literal representation comparison from the literature comparison.
+
+\subsection{Direct table and scanning baselines}
+A scan of two dense arrays can compute an arbitrary gap count in $O(D)$ time: build or scan a prefix sum of the target and use \eqref{eq:prefix}, or use a monotone sliding window. It uses $O(ND)$ space and supports array assignments in constant time. For pair reporting, scanning the source positions and enumerating targets by prefix search gives $\softO(D+k)$ time. For unweighted sets represented by packed bit vectors, standard word-level techniques can shave logarithmic factors for special intersection queries. They do not change the $D$ exponent of these scanning bounds when $D=N^\tau$ for fixed $\tau>0$.
+
+Alternatively, explicitly store the cumulative counts for every pair of rows and every lag threshold. The table uses $\Theta(N^2D)$ words; deterministic initialization is $\softO(N^2D)$ by Lemma \ref{lem:conv}. An eager point assignment can recompute all affected rows and columns in $\softO(ND)$ time with constant-time count queries. For a literal array of entries, some assignments really change $\Omega(ND)$ slots: take all other rows positive at every coordinate, and increase a source weight at an endpoint. This is a representation observation, not a dynamic cell-probe lower bound. Buffering the explicit table by base rows and correcting residuals reduces amortized updates to $\softO(ND/h)$ while queries take $O(h\log(2D))$, but does not remove the $\Theta(N^2D)$ space cost.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}Xccc@{}}
+\toprule
+Root-mask count index & Space & Assignment & Count\\\midrule
+Direct scan & $O(ND)$ & $O(1)$ & $O(D)$\\
+Eager literal table & $\Theta(N^2D)$ & $\softO(ND)$ & $O(1)$\\
+Buffered literal table & $\Theta(N^2D)$ & $\softO(ND^{0.563})$ & $O(D^{0.437})$\\
+\Lag\ (Cor. \ref{cor:count}) & $O(N^2D^{0.937})$ & $\softO(ND^{0.563})$ & $O(D^{0.437})$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+In the last two lines choose the same residual budget as Corollary \ref{cor:count}. The power saving in space and preprocessing is $D^{0.063}$ at the same displayed update and count budgets. A naive dynamic use of AF-F14 could keep only the frozen oracle and rebuild after every $h$ \emph{global} changes, giving amortized rebuild work $O(P_D/h)$; our $\softO(R_D/h)$ bound replaces $P_D$ by the smaller per-row cost. The bridge threshold is essential for keeping peak space within the compressed budget.
+
+For the masked variant, explicitly materializing every source-mask cumulative table has $\Theta(N^2D^2/B)$ slots. Use the same row-local residuals and update all affected table rows/columns on rebase. Its rebase work is $\softO(R_B)$ and the same pair-selection and reporting algorithms have no worse asymptotic query bounds for $h=\Theta(B/\log(2D))$ and $B\ge D^\eta$. Compared with these literal tables, the compressed index saves a factor $B^{0.063}$ in space and preprocessing. At $\beta=0.97$ it saves $D^{0.06111}$ against the literal masked table and $D^{0.03111}$ even against a literal unmasked table. It also supports the actual-pair operations with sublinear time for bounded output. Against a scan, it spends more memory and update work in exchange for lower latency on small-output queries. No claim of a Pareto improvement over every possible data structure is implied.
+
+\subsection{Comparison to a published gapped-intersection bound}
+The closest identified general static problem is Gapped Set Intersection with Reporting in Bille, G\o rtz, Lewenstein, Pissis, Rotenberg and Steiner \cite[Theorem 6]{bille}. For total set incidence $M$, their theorem gives $\softO(M^{2-\delta/3})$ space and $\softO(M^\delta(k+1))$ query time for $0\le\delta\le1$. Theorem 5 gives the corresponding existence bound. These results handle an arbitrary integer universe rather than our very short dense universe, and are not dynamic count or weighted-selection claims. We compare the reported upper bounds only on their common, binary-vector special case.
+
+Fix $D=\Theta(N^\tau)$ with a constant $0<\tau\le1/18$ and consider dense-incidence inputs $M=\Theta(ND)$. For a fixed $\beta$ in Corollary \ref{cor:pair}, choose $\delta=\beta\tau/(1+\tau)$ in the published bound. Then $M^\delta=\Theta(D^\beta)$, so the displayed small-output reporting budget matches ours up to polylogarithms. Their general space guarantee specializes to
+\[
+ \softO(M^{2-\delta/3})=\softO(N^2D^{2-\beta/3}),
+\]
+whereas ours is $O(N^2D^{2-(1+\alpha)\beta})$. The ratio of these expressions is $D^{\beta(1+\alpha-1/3)}$ up to logarithms. For $\beta=0.97$ that exponent is approximately $0.70778$. In addition to the dynamic updates and counting capabilities, our reporting bound is capped by a scan plus output, up to logarithms. This comparison is to the specialization of a published general-universe upper bound, not to a lower bound for its implementation on the restricted instances. Direct lopsided-universe methods are better baselines than this general upper bound in some parameter ranges; the explicit-table comparisons above therefore remain important. We do not claim an improvement for unrestricted gapped set intersection or general gapped string indexing. In the dense-incidence regime the large parameter $N$ is essential to invoking AF.
+
+Kopelowitz, Pettie and Porat \cite{kopelowitz} give dynamic set-intersection algorithms with very small update costs and word-packing speedups for reporting ordinary intersections. Our operations permit an arbitrary lag interval, exact weighted count, and rank selection. We do not claim to beat their update cost or a best-known dynamic intersection bound. We also do not claim to solve the general 3SUM indexing problem with improved exponents: a general reduction need not preserve $D\le N^{1/18}$.
+
+\subsection{General thin-product tradeoff}
+The same construction is not tied to the two numerical constants. Suppose a deterministic entry oracle on inner width $d$ has $\softO(N^2/d^\gamma)$ preprocessing and space and $\softO(d^q)$ query cost, with fixed $0<\gamma\le1$, $0<q<1$, and applies to all relevant widths $d\le D$. The proof replaces $\alpha,\eta$ by $\gamma,q$, using $K=\lceil N/B^\gamma\rceil$ and suppressing the oracle's polylogarithms. For $d=1$ direct multiplication suffices. If the dimension restriction guarantees $ND^2\log(2D)$ is absorbed by the new preprocessing budget, we obtain
+\begin{equation}\label{eq:general}
+ P,S=\softO(N^2D^2/B^{1+\gamma}),\quad U=\softO(ND^2/(Bh)),\quad Q=\softO(D^q+h).
+\end{equation}
+The catalogued AF-F12 statement permits every fixed $q>0$ and some $\gamma>0$ when $D\le N^\varepsilon$ for fixed $\varepsilon<\log 4/(5\log 10)$; one may decrease $\gamma$ to at most 1. This dimension condition is more than sufficient to absorb input construction. For the root-only index, choosing $h$ near $D^q$ gives $\softO(ND^{1-q})$ assignments and $\softO(D^q)$ count queries with $\softO(N^2D^{1-\gamma})$ space. For actual-pair queries one chooses $\beta>\max(q,1/(1+\gamma))$. This yields a polynomial saving relative to a dense table for every such fixed oracle tradeoff, without asserting a particular value of $\gamma$ for unspecified $q$.
+
+\section{Relationship to the ProveIt and Durable7 designs}\label{sec:related}
+The repository was inspected using its theorem and design indexes, the web theorem catalog including the Anthropic fine-grained statements, the OpenAI 379 family, and selected neighboring papers. The closest design techniques are acknowledged explicitly.
+
+\begin{itemize}
+\item \emph{Hot-endpoint compressed snapshots} \cite{hot} maintains entries of $A\operatorname{diag}(w)B$ and uses static compressed snapshots with dynamic corrections. We inherit that broad idea. Our problem is a different query family: every pair of independent positions contributes, with an ordered lag restriction; a single point assignment changes all shifted-prefix products. The convolution bridge builds every lag simultaneously, while the oriented source masks support selection and reporting of actual pairs. Treating every shifted-prefix matrix independently would not expose these shared residual and bridge costs.
+\item \emph{Landmark Gram index} \cite{landmark} maintains cross-version inner products of persistent vectors and uses retroactive marks in a version tree. Our index is ephemeral over a fixed family of labels and uses neither its landmark charging nor a version-tree interpretation. Its bilinear correction is related but here the prefix/suffix form \eqref{eq:correction} accounts for the full lag kernel and source masks.
+\item The \emph{weighted quantile product} and \emph{weighted range quantile} papers \cite{quantile,rangequantile} consider weighted candidates sharing an intermediate index and two-edge path statistics. Our distribution consists of the Cartesian product of two independent coordinate sets, with $D^2$ possible ordered pairs and at most $2D-1$ possible lags. Our update and reporting operations and stopped source-coordinate tree differ from those static products.
+\item Durable7 \cite{durable} contains persistent sequences, measured trees, rank/select structures and checkpoint-differential collections. The rank/select and compact-delta philosophy is relevant. However, \Lag\ uses mutable global epochs and releases old bridges; a retained old version is not part of the API. It should not be advertised as a Durable7 fully persistent collection. Path-copying the current rows alone would not make the global oracle and bridge memory bounds persistently valid.
+\end{itemize}
+The source review is a targeted novelty screen, not an exhaustive search of all theorems, code, or recent literature. The matrix-product-based results and related repository designs are taken as correct under the task premise; the masked lag compiler and bounds proved here are the contribution of this note. We do not rely on the correctness of all neighboring design proofs to derive our own reduction.
+
+\section{Executable validation and audit}\label{sec:tests}
+The accompanying Python code implements the algorithms of Sections \ref{sec:dynamic} and \ref{sec:selection} with exact integer arithmetic, two interchangeable frozen reference backends, the masked bridge variant, and the aggregate-label count/lag-query compiler. The frozen backends are an immutable direct scan and an explicit table; neither is a compressed implementation of Input AF. They are substitutes used to validate the surrounding reduction. The code also uses Python integers to perform carry-free polynomial packing, not an optimized implementation of the tape multiplier. The tests are functional checks, not evidence about the exponent or running-time constants.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Recorded test category & Checks or check groups\\\midrule
+Exhaustive packed CDFs (small ternary vectors) & 7,380\\
+Large-integer packed CDFs & 100\\
+Unmasked cumulative counts & 224,000\\
+Unmasked interval and histogram checks & 96,000\\
+Unmasked lag selection and invalid ranks & 47,530\\
+Aggregated-label cumulative counts & 10,920\\
+Aggregated-label intervals, histograms and selection & 2,718\\
+Masked base/current counts & 30,600\\
+Masked pair reports & 2,400\\
+Masked valid and invalid pair ranks & 10,935\\
+Full invariant audit groups (both suites) & 700\\\midrule
+Total recorded check groups & 433,283\\\bottomrule
+\end{tabular}
+\end{center}
+The first suite uses seed 20261203; the second uses seed 34914. A check group can contain multiple internal assertions. Random traces include concentrated updates to the same label and coordinate, diffuse updates, repeated rebases before a freeze, self-queries, zero weights, invalid ranks, empty label intervals, overlapping label intervals, and non-power-of-two coordinate domains. The oracle lookup is checked against independent direct enumeration of ordered pairs. The first suite recorded 5,013 rebases and 2,405 freezes across its runs; the masked suite recorded 946 rebases and 629 freezes. These counts exercise the critical latest-endpoint invariant. The aggregate-label implementation tests counts, lag selection and lag reporting; its further pair operations are supplied as a proved compiler, not as separately tested code.
+
+\paragraph{Proof boundary.} The mathematical construction and its accounting are human-readable proofs; they have not been formalized in Lean or reviewed independently. Conditional on Input AF they give a deterministic theoretical algorithm. With an explicit frozen backend, the same correctness identities are unconditional but the compressed preprocessing and space guarantees do not hold. The high $N/D$ ratio, unknown constants and very large preprocessing budget limit immediate practical deployment. No timing benchmark is provided, and an implementation of the imported oracle is outside this package.
+
+\section{Further research questions}
+\begin{enumerate}
+\item Can one compress the whole family of shifted-prefix products jointly, rather than invoking AF separately at $2D-1$ thresholds? A saving on the factor $D$ in $P_B$ would substantially improve the space regime.
+\item Can one build the oriented bridges for all source masks using a shared convolution schedule, reducing $R_B$ without increasing query time? The current bridge representation explicitly writes its mask/lag slots and thus requires that many writes.
+\item Can a real-time rebuild schedule deamortize the per-row rebases and global freezes while preserving the worst-case query bounds and $O(P_B)$ peak space? Arbitrary concentrated updates and simultaneous dirty-row changes make this a separate problem.
+\item Is there a fully persistent analogue with branching retained versions and a global, shareable lag index? The landmark technique from \cite{landmark} is a plausible starting point, but its Gram bridge and the storage of lag histograms across branches need a new accounting argument.
+\item Can the source mask be extended to arbitrary orthogonal restrictions on both source and target coordinates without a multiplicative mask-family blowup? One can obtain simple blocked variants, but the appropriate compressed tradeoff is open.
+\item Is there a matching lower bound for this lopsided weighted query family, under explicit word-size and preprocessing assumptions? The literal-table observation is not such a lower bound.
+\end{enumerate}
+
+\section*{Conclusion}
+\Lag\ extends a static thin-product entry oracle into a dynamic index for exact distributions of differences between mutable weighted sets. The key reduction uses clipped prefix sums for local signed residuals, convolution for whole lag bridges, and latest-endpoint stamps for a short dirty frontier. Adding a stopped source mask tree upgrades the primitive from lag counts to actual weighted pair selection and output-sensitive reporting. The resulting polynomial space saving is retained even for the masked variant at appropriate parameters, and the bounds extend to arbitrary intervals of labels. This is a candidate research contribution within a clearly restricted regime, not a claim of universal optimality or a production persistent collection.
+
+\begin{thebibliography}{99}
+\bibitem{catalog} Vladimir Reshetnikov, \emph{ProveIt theorem catalog and web catalog}, repository indexes, inspected December 3, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{af} J. Alman and V. Vassilevska Williams, \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}, arXiv:2610.06783v1 (2026), Corollary 26 and Theorem 24, as catalogued in ProveIt, web/anthropic/fine-grained-algorithms, AF-F14 and AF-F12. \url{https://arxiv.org/abs/2610.06783v1}. Exact catalog file and blob SHA in \texttt{SOURCES.md}.
+\bibitem{hvdh} D. Harvey and J. van der Hoeven, Integer multiplication in time $O(n\log n)$, \emph{Annals of Mathematics} 193(2), 563--617 (2021). \url{https://doi.org/10.4007/annals.2021.193.2.4}.
+\bibitem{intmul} OpenAI, \emph{The logarithmic exponent of integer multiplication on tapes}, November 24, 2026, ProveIt web catalog family 379.5. Optional alternative integer multiplier. See \texttt{SOURCES.md} for the inspected file.
+\bibitem{bille} P. Bille, I. L. G\o rtz, M. Lewenstein, S. P. Pissis, E. Rotenberg and T. A. Steiner, Gapped String Indexing in Subquadratic Space and Sublinear Query Time, \emph{STACS 2024}, LIPIcs 289, 16:1--16:21 (2024). \url{https://doi.org/10.4230/LIPIcs.STACS.2024.16}.
+\bibitem{kopelowitz} T. Kopelowitz, S. Pettie and E. Porat, Dynamic Set Intersection, \emph{Algorithms and Data Structures (WADS 2015)}, LNCS 9214, 470--481 (2015). \url{https://web.eecs.umich.edu/~pettie/papers/DynamicSetIntersection.pdf}.
+\bibitem{hot} ProveIt, \emph{Hot-endpoint compressed snapshots}, design report, December 3, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/hot_endpoint_compressed_snapshots_2026-12-03}.
+\bibitem{landmark} ProveIt, \emph{Fully persistent Landmark Gram Index}, design report, December 3, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/landmark_gram_index}.
+\bibitem{quantile} ProveIt, \emph{A truly subcubic index for exact weighted quantiles of pairwise matrix sums}, December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/quantile_product_research}.
+\bibitem{rangequantile} ProveIt, \emph{Exact all-pairs orthogonal path queries and bottleneck quantiles}, December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/weighted_range_quantile_research}.
+\bibitem{durable} Vladimir Reshetnikov, \emph{Durable7: Persistent data structures and authenticated collections}, repository README, inspected December 3, 2026. \url{https://github.com/VladimirReshetnikov/Durable7}.
+\end{thebibliography}
+\end{document}

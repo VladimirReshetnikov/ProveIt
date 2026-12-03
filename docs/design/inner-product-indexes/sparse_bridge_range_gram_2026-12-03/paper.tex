@@ -1,0 +1,369 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.92in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Sparse-Bridge Range Gram Indexes},pdfauthor={AI-assisted research note for ProveIt and Durable7},pdfsubject={Fully persistent historical range queries},pdfkeywords={persistence, Gram matrix, range query, mismatch selection}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Data structure research}\rhead{\small Sparse-Bridge Range Gram}\cfoot{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\OO}{\widetilde O}
+\newcommand{\SBRG}{\textsc{SBRG}}
+\newcommand{\op}[1]{\mathsf{#1}}
+\newcommand{\ip}[3]{\langle #1,#2\rangle_{#3}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\title{\textbf{Sparse-Bridge Range Gram Indexes}\\[4pt]\large Exact historical range distances and mismatch selection under full persistence}
+\author{AI-assisted research note for ProveIt and Durable7}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We introduce a fully persistent data structure for exact range-restricted inner products and squared Euclidean distances between two arbitrary historical versions of a fixed-length integer vector, and selection by cumulative squared-distance mass. On bit vectors these operations give historical Hamming rank, interval distance, and the position of the $k$th disagreement. The index combines retroactive landmark marking, a multiscale hierarchy of static thin-product oracles, and \emph{sparse bridges}: a pending landmark-pair product is represented by a sealed anchor pair and a path-copied tree of coordinate corrections, regardless of the number of pending ancestors. A block-aggregated bridge variant removes the logarithmic update overhead at the square-root operating point. Assuming the catalogued Alman--Vassilevska Williams entry-query theorem AF-F14, for dimension $D$ and a capacity of $N$ versions satisfying $L=1+\lfloor(N-1)/h\rfloor\ge D^{18}$ with $h=\Theta(\sqrt D)$, the structure has $O(\sqrt D)$ worst-case range and selection queries, $O(N/\sqrt D)$ globally amortized point assignments, and $O(N^2/D^{0.5315})$ retained words. At equal query time, an explicit multiscale landmark table requires $\Theta(N^2/D^{0.5})$ words in its worst-case history. At the new space budget the optimized explicit-table architecture gives query exponent $0.5105$, versus $0.5$ here. We prove a general static-to-persistent transfer theorem and give an exact reference implementation of the dynamic layer. The numerical savings use the imported static oracle; no unrestricted optimality or priority claim is made.
+\end{abstract}
+
+\section{Problem, contribution, and context}
+An immutable sequence library can rapidly retrieve an element of any version, but a comparison of two independently edited historical versions may still require traversing the entire sequence. For example, for two snapshots of a large binary feature vector, a user may want to count their differences in a specified coordinate window, or locate the hundredth difference. A full-vector inner product does not answer those questions: an arbitrary coordinate permutation preserves it while changing every prefix count. We study a fixed coordinate system and point assignments, not string insertions, deletions, or arbitrary shifts of the coordinate axis.
+
+The existing ProveIt landmark Gram index (LGI) \cite{lgi} compiles the static thin-product oracle into an online fully persistent index for whole-vector inner products. It uses midpoint landmark promotions and a frozen prefix of landmarks with a materialized scalar bridge table. The present work retains the landmark scheduler but changes the object represented by a bridge: it is a persistent \emph{function on coordinate intervals}, anchored to one sealed pair, with only sparse coordinate changes. We also replace the single frozen Gram oracle by a hierarchy indexed by dyadic coordinate intervals. The combination supports range and order-statistic queries without a factor equal to the number of bottom blocks or the number of pending landmarks.
+
+\begin{definition}[API and computational model]\label{def:model}
+An arena is initialized with $x^0\in\Z^D$ and a capacity $N\ge2$ (including the root). Every root coordinate and every assigned value has magnitude at most $N^C$, for a fixed constant $C$. The arena supports:
+\begin{align*}
+\op{Set}(v,i,a)&:\ \text{new child of version $v$ with coordinate $i$ assigned $a$},\\
+\op{Get}(v,i)&:\ x^v_i,\\
+\op{Inner}(u,v,l,r)&:\ \sum_{l\le i<r}x^u_i x^v_i,\\
+\op{Dist2}(u,v,l,r)&:\ \sum_{l\le i<r}(x^u_i-x^v_i)^2,\\
+\op{Select}(u,v,l,r,k)&:\ \min\Big\{j\in[l,r):\sum_{i=l}^{j}(x^u_i-x^v_i)^2\ge k\Big\}.
+\end{align*}
+The last operation takes a positive integral rank $k$ of polynomial magnitude and returns an absent sentinel when the total mass is less than $k$. Coordinates are zero-based and $0\le l\le r\le D$. No-op assignments still create distinct versions; all handles remain valid and may be used to fork. In a bit-vector arena, $\op{Dist2}$ is Hamming distance and $\op{Select}$ is ordinary mismatch selection. On general integer vectors $\op{Select}$ selects by squared-difference mass, not by the number of unequal positions.
+
+We use a deterministic word RAM with $O(\log(N+D))$-bit words, with a sufficiently large constant multiplier, and constant-time arithmetic on a constant number of such words. All operations are online and sequential; queries may depend on prior answers. The structure is fully persistent in the semantic sense; the private index directory can be rebuilt. There are no handle deletions, merges, or concurrency guarantees. We take $D\ge2$ to be a power of two, padding a non-power-of-two input with permanently zero coordinates if needed; the dimension promise is applied after padding.
+\end{definition}
+
+\begin{theorem}[Square-root range index]\label{thm:main}
+Assume AF-F14 \cite{av,catalog}. Put
+\[
+ h=b=2^{\lfloor (\log_2 D)/2\rfloor},\qquad L=1+\lfloor (N-1)/h\rfloor,
+ \qquad L\ge D^{18}.
+\]
+There is a deterministic \SBRG{} arena satisfying Definition~\ref{def:model}, with initialization $O(D)$, worst-case $O(\log D)$ coordinate access, worst-case $O(\sqrt D)$ time for each of $\op{Inner},\op{Dist2},\op{Select}$, and retained space
+\begin{equation}\label{eq:main-space}
+ O\left(\frac{N^2}{D^{0.5315}}\right)\quad\text{words}.
+\end{equation}
+For every prefix of $m$ assignments the total assignment time, excluding initialization and queries, is $O(mN/\sqrt D)$. This is a global amortized guarantee over the version tree; a single promotion or freeze can be expensive. The space bound includes temporary rebuild space.
+\end{theorem}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xlll@{}}
+\toprule
+Fully persistent index & Range query & Set (amort.) & Space (words)\\
+\midrule
+Path-copied vector, dense scan & $O(D)$ & $O(\log D)$ & $O(D+N\log D)$\\
+Explicit range landmark table & $O(\sqrt D)$ & $O(N/\sqrt D)$ & $\Theta(N^2/D^{0.5})^{*}$\\
+Unfrozen sparse pair trees & $O(\sqrt D)$ & $\OO(N/\sqrt D)$ & $\OO(N^2/D^{0.5})$\\
+\textbf{Sparse-Bridge Range Gram} & $O(\sqrt D)$ & $O(N/\sqrt D)$ & $O(N^2/D^{0.5315})$\\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright\footnotesize
+$^{*}$Worst-case table size with $h=b=\Theta(\sqrt D)$, excluding lower-order vector storage. The other two landmark rows use the same parameters; the middle rows are explicit comparison architectures, not claimed to be the best possible prior algorithms for this problem. Details and the equal-space comparison appear in Section~\ref{sec:compare}.
+\end{center}
+
+\section{Imported theorem and generic bound}
+\begin{theorem}[Imported thin-product oracle, AF-F14]\label{thm:af}
+For $s\ge d^{18}$, integer matrices of shapes $s\times d$ and $d\times s$, with polynomially bounded entries, admit deterministic preprocessing and retained space $O(s^2/d^{0.063})$ and exact adaptive entry queries in $O(d^{0.437})$ word operations.
+\end{theorem}
+This is Corollary 26 of Alman and Vassilevska Williams \cite{av}, as recorded under AF-F14 in the ProveIt \texttt{web} subtree \cite{catalog}. We take the catalogued statement as correct, rather than attempt to re-prove its arithmetic kernel. Its word-RAM specification matters: an arithmetic exponent over an arbitrary field alone would not justify these integer word bounds. The catalog links the declarations \texttt{wordRam\_corollary\_26} and \texttt{wordRam\_corollary\_26\_wanted} in the upstream Lean source \cite{lean}. No claim of a new Lean verification is made.
+
+For clarity, the transfer theorem below isolates the static-oracle contract. We use a bounded range of constants $0<\gamma<1$, $0<q<1$, with preprocessing and space $O(s^2/d^\gamma)$ and query time $O(d^q)$ for every dyadic $d\in[b,D]$ at $s=L$. The constants may be taken rational (or weakened to fixed rational bounds); the concrete values in AF-F14 are rational. The contract holds for fewer than $L$ actual landmarks by padding rows and columns with zero vectors. Suppose that $L\ge D^{18}$, which is sufficient for all the elementary size inequalities and the magnitude promises used below; a wider-dimensional oracle can relax this condition if those inequalities remain valid.
+
+\begin{theorem}[Sparse-bridge range compiler]\label{thm:generic}
+Let $1\le h\le D$, let $b\in[1,D]$ be a power of two, and let $L=1+\lfloor(N-1)/h\rfloor\ge D^{18}$. Under the static contract above there is a fully persistent index with
+\begin{align*}
+ P&=\frac{L^2D}{b^{1+\gamma}},\\
+ \text{space}&=O(D+N\log D+LD+P),\\
+ \text{range query}&=O(h+b+D^q+\log D),\\
+ \text{mass selection}&=O(h\log D+b+D^q+\log^2 D),\\
+ \text{amortized assignment}&=O\left(h+\log D+\frac{D}{h}+L\log D\right).
+\end{align*}
+Initialization costs $O(D)$. With block-aggregated bridges as in Theorem~\ref{thm:block}, the amortized assignment bound can instead be $O(h+\log D+D/h+L(1+D/(bh)))$, at the same space and query bounds. If $h=\Theta(D^a)$ for any fixed $a>0$, mass selection also takes $O(h+b+D^q+\log^2 D)$ worst-case time by deterministic radix sorting. All amortized statements refer to prefixes from initialization.
+\end{theorem}
+We prove Theorem~\ref{thm:generic} by separating the version tree, the static range index, the sparse bridge invariant, and the query algorithms. No assumption on the branching pattern is imposed.
+
+\section{The version tree and retroactive landmarks}
+Each version stores a parent pointer, a path-copied binary vector root, and the single edge record $(i,\delta)$, where $\delta$ is the new value minus the old value at its changed coordinate. A root array has $D$ leaves; a read or point assignment takes $O(\log D)$, and each assignment allocates at most $O(\log D)$ new nodes. Roots are shared between snapshots, following ordinary persistence \cite{dsst}. Each version also has an indexed mutable mark indicator (an auxiliary directory, not part of its semantic state). A mark has a consecutive ordinal in promotion order; ordinals need not be ordered by version birth.
+
+We reuse the midpoint rule of LGI \cite{lgi}. Mark the root. For a version $v$ let $a(v)$ be its closest marked ancestor, and let $E(v)$ be the parent-edge list strictly below it. On inserting a child $w$, traverse parents up to its first mark. If the path has length $2h$, promote the vertex $p$ at distance $h$ from the mark, so that $p$ is also $h$ edges above $w$. Otherwise do not promote. Assign each promotion a certificate consisting of the $h$ vertices strictly below $p$ on that path.
+
+\begin{lemma}[Coverage and prefix accounting]\label{lem:marks}
+Every extant vertex satisfies $\abs{E(v)}<2h$. Promotion certificates are disjoint, and after $m$ assignments there have been at most $\lfloor m/h\rfloor$ non-root promotions. Locating the mark and the residual edges takes $O(h)$ time.
+\end{lemma}
+\begin{proof}
+Only the newest vertex could violate coverage; marking its midpoint reduces its distance to $h$. Old distances cannot increase. Suppose an earlier certificate of $p$ and a later certificate of $p'$ contain the same vertex $z$. The earlier mark $p$ is then an ancestor of $z$ and of the later inserted leaf. The closest previously marked ancestor used in the later promotion has depth at least $\operatorname{depth}(p)$. Hence $\operatorname{depth}(p')\ge\operatorname{depth}(p)+h$. But a vertex in the earlier certificate has depth at most $\operatorname{depth}(p)+h$, and membership in the later certificate requires depth strictly greater than $\operatorname{depth}(p')$. Contradiction. The certificates are subsets of the already inserted non-root vertices. Counting their disjoint sizes gives the prefix bound and traversal follows from coverage.
+\end{proof}
+
+\begin{figure}[ht]
+\centering\setlength{\unitlength}{1pt}
+\begin{picture}(370,72)
+\put(20,40){\color{MidnightBlue}\circle*{9}}\put(20,57){\makebox(0,0){\small $a$}}
+\put(25,40){\line(1,0){147}}\put(178,40){\color{ForestGreen}\circle*{11}}\put(178,57){\makebox(0,0){\small $p$}}
+\put(184,40){\line(1,0){146}}\put(336,40){\circle*{7}}\put(336,57){\makebox(0,0){\small $w$}}
+\multiput(48,40)(28,0){4}{\circle{4}}\multiput(204,40)(28,0){4}{\circle*{4}}
+\put(58,13){\makebox(88,0){\small $h$ edits: build $z_p$}}\put(214,13){\makebox(92,0){\small $h$ charged vertices}}
+\end{picture}
+\caption{The promoted mark may be an old vertex. Its certificate is the downward half of the triggering path, not its upward edit path.}
+\end{figure}
+
+For each marked vertex with ordinal $a$ retain its dense vector $z_a$ and prefix squared norm
+\[
+ H_a(t)=\sum_{0\le i<t}z_a[i]^2,\qquad 0\le t\le D.
+\]
+To promote $p$ with nearest old mark $a$, copy the dense vector and apply the $h$ edge increments along $a\to p$. They can be coalesced in $O(h)$ time using a length-$D$ scratch array, a touched-coordinate list, and clearing just touched cells. Denote the net sparse increment by $\Delta_p=z_p-z_a$, with support at most $h$. The dense copy and norm prefix take $O(D)$ time and words. The same scratch method coalesces residuals for arbitrary versions, with fewer than $2h$ edge records. In particular no per-coordinate persistent read is needed in a query's residual loop.
+
+\section{The sealed multiscale Gram oracle}\label{sec:sealed}
+For any two landmark ordinals and interval $I$, define
+\[
+ G_{ab}(I)=\ip{z_a}{z_b}{I}=\sum_{i\in I}z_a[i]z_b[i].
+\]
+At a freeze, all landmarks currently present become sealed, with a common sealed count $s\le L$. Build a separate immutable static oracle for each dyadic interval $J\subseteq[0,D)$ of length $d\ge b$. The two factors are the $s$ landmark vectors restricted to $J$, and their transpose, both padded to outer dimension $L$. A query to this oracle returns $G_{ab}(J)$ for any sealed $a,b$. The padded dimension is a capacity bound, not an assertion that zero rows are real landmarks. At initialization there is only the root, and we use $G_{00}([l,r))=H_0(r)-H_0(l)$ instead of building any large padded oracles.
+
+\begin{lemma}[Hierarchy cost and interval queries]\label{lem:hierarchy}
+Building the hierarchy, including construction of the factor arrays, takes $O(P)$ time and space. Given sealed $a,b$, an arbitrary interval product costs $O(b+D^q)$; for a dyadic interval $J$ of length $d\ge b$, its cost is $O(d^q)$.
+\end{lemma}
+\begin{proof}
+At length $d=2^j b$ there are $D/d$ nodes. The static cost sums to
+\begin{equation}\label{eq:hierarchy}
+ \sum_{j=0}^{\log_2(D/b)}\frac{D}{2^j b}\frac{L^2}{(2^j b)^\gamma}
+ \le\frac{L^2D}{b^{1+\gamma}}\sum_{j\ge0}2^{-j(1+\gamma)}=O(P).
+\end{equation}
+The factor arrays can be assembled one oracle at a time; total input writes are $O(LD(1+\log(D/b)))=O(P)$ since $L\ge D^{18}$ and $\gamma<1$. For a general interval, scan its at most two partial bottom blocks, using the dense vectors, and cover the remaining complete blocks by maximal dyadic nodes. At most two nodes of each size are used. The sum of their query costs is bounded by a geometric series $O(D^q)$, with $q>0$. This proves the first query bound. A full dyadic node has its own direct oracle, proving the second.
+\end{proof}
+
+\begin{figure}[ht]
+\centering\setlength{\unitlength}{1pt}
+\begin{picture}(400,118)
+\put(15,96){\framebox(368,16){\small length $D$: one compressed Gram oracle}}
+\put(15,72){\framebox(184,16){\small $D/2$}}\put(199,72){\framebox(184,16){\small $D/2$}}
+\multiput(15,48)(92,0){4}{\framebox(92,16){\small $D/4$}}
+\multiput(15,24)(46,0){8}{\framebox(46,16){\small $b$}}
+\put(34,10){\color{ForestGreen}\line(1,0){304}}\put(34,5){\color{ForestGreen}\line(0,1){10}}\put(338,5){\color{ForestGreen}\line(0,1){10}}
+\put(186,-1){\makebox(0,0){\small arbitrary range: full nodes plus two boundary fragments}}
+\end{picture}
+\caption{A dyadic oracle family shares the landmark labels, not its coordinate intervals. Here the drawing illustrates a bottom level with eight blocks.}
+\end{figure}
+
+\section{Sparse bridges: the central invariant}\label{sec:bridges}
+An index that freezes after every promotion wastes its static preprocessing. A materialized pending pair table, on the other hand, would need all $D/b$ block sums per pair. Sparse bridges represent all ranges with one small persistent update per changed coordinate.
+
+Maintain a sealed prefix $0,\ldots,s-1$ of landmark ordinals. All other ordinals are pending. For a pair $(a,b)$ with at least one pending endpoint, store a record
+\begin{equation}\label{eq:record}
+ B_{ab}=(c,e,T_{ab}),\qquad c,e<s,
+\end{equation}
+where $T_{ab}$ is the root of a sparse path-copied sum tree over the entire coordinate domain. Its leaf at $i$ represents $z_a[i]z_b[i]-z_c[i]z_e[i]$. In particular, for every interval $I$,
+\begin{equation}\label{eq:bridge}
+ G_{ab}(I)=G_{ce}(I)+\op{RangeSum}(T_{ab},I).
+\end{equation}
+The anchor is a \emph{sealed pair}, never a pointer to another pending pair. For a sealed pair, use the implicit record $(a,b,\varnothing)$, with an all-zero sparse tree. The empty tree is represented by a null pointer. The tree is a balanced fixed-coordinate binary segment tree: point increments path-copy at most $1+\log_2 D$ nodes, nodes store subtree sums, and an arbitrary interval sum takes $O(1+\log D)$ time. Empty subtrees are zero. A point's stored value may be negative.
+
+The records are symmetric: for ordinal $t$ newly promoted, allocate its row of $t+1$ records, indexed by $0,\ldots,t$. Retrieving $(a,b)$ takes constant time by putting the larger ordinal first; if that ordinal is sealed the record is implicit. Rows for pending ordinals alone are stored. The row directory is addressed by ordinal and can grow geometrically; its amortized growth cost is included in row construction.
+
+\begin{lemma}[Sparse bridge extension]\label{lem:extension}
+Let $p$ be a new landmark whose nearest earlier landmark is $a$, with net increment $\Delta_p$ supported on at most $h$ coordinates. Assuming \eqref{eq:bridge} for all prior pairs, all records involving $p$ can be installed in $O(Lh\log D)$ time and new words without any static product queries.
+\end{lemma}
+\begin{proof}
+For any previously marked $j$, take the record $(c,e,T)$ for $(a,j)$, implicit if sealed. Reuse its anchor $(c,e)$ and tree root, and apply point increments
+\begin{equation}\label{eq:extend}
+ T'\gets T+\sum_{i\in\operatorname{supp}\Delta_p}\Delta_p[i]z_j[i] \,\mathbf e_i.
+\end{equation}
+The notation denotes persistent point increments, not dense vector addition. The identity
+\[
+ z_p[i]z_j[i]=z_a[i]z_j[i]+\Delta_p[i]z_j[i]
+\]
+proves the new invariant coordinate by coordinate, for every possible query interval. For the diagonal $(p,p)$ use the old diagonal $(a,a)$ and increments $z_p[i]^2-z_a[i]^2$ instead. Each dense landmark coordinate is available in constant time; each point increment copies $O(\log D)$ nodes. There are at most $L$ pairs in the new row and at most $h$ changed coordinates. The time and allocated-node bound follow. All old records and trees are left intact during the extension.
+\end{proof}
+
+\begin{figure}[ht]
+\centering\setlength{\unitlength}{1pt}
+\begin{picture}(398,90)
+\put(4,58){\framebox(104,23){\small sealed pair $(c,e)$}}
+\put(139,58){\framebox(116,23){\small pending $(a,j)$}}
+\put(285,58){\framebox(109,23){\small new $(p,j)$}}
+\put(139,70){\vector(-1,0){31}}\put(285,70){\vector(-1,0){30}}
+\put(144,31){\framebox(102,18){\small tree $T$}}\put(289,31){\framebox(101,18){\small tree $T'$}}
+\put(197,58){\vector(0,-1){9}}\put(340,58){\vector(0,-1){9}}
+\put(289,40){\vector(-1,0){43}}
+\put(190,10){\makebox(0,0){\small anchor reused; copy only edited tree paths}}
+\end{picture}
+\caption{Construction reuses a pending pair, but the resulting query record points directly to the sealed anchor and its own correction root. No query follows a chain of pair records.}
+\end{figure}
+
+\begin{remark}[Why persistent corrections are essential]
+A list of changes attached to each pair, with a pointer to a previous pair, may contain an arbitrarily long chain even if every version is close to a landmark. Summing through that chain would destroy the worst-case query bound. Copying an entire block table would instead destroy the benefit of sparse edits. The sparse sum tree collapses every pending-pair history into an aggregate with logarithmic interval access. Its root is shared structurally even between different pair records. The static hierarchy compresses only sealed anchors; it never sees incremental changes.
+\end{remark}
+
+\section{Freeze schedule and amortized costs}\label{sec:freeze}
+Write $\lambda=1+\lceil\log_2 D\rceil$ and choose
+\begin{equation}\label{eq:K}
+ K=\min\left\{L,\max\left\{1,\left\lfloor\frac{P}{Lh\lambda}\right\rfloor\right\}\right\}.
+\end{equation}
+Under the dimensional promise $P/(Lh\lambda)=LD/(b^{1+\gamma}h\lambda)\ge 1$ (indeed much larger than one). The formula may use a constant-factor dyadic rounding of $P$: since $b$ is dyadic and $\gamma$ fixed rational, this takes constant-word arithmetic and $O(\log D)$ initialization time. This rounding changes no bound. Start with just the root sealed. Whenever the number of pending landmarks reaches $K$, build a fresh hierarchy for all marked landmarks, replace the old sealed directory, and discard all sparse bridge records and their trees. No retained version handle points into a bridge arena; it stores only its immutable coordinate root, parent and edge record. Marks and dense landmark vectors persist through every rebuild. In a sequential implementation, rebuilding occurs inside the triggering assignment before any further operation.
+
+\begin{lemma}[Peak space and rebuilding cost]\label{lem:freeze}
+Peak bridge space is $O(P)$. In every execution prefix with $A$ non-root promotions, total rebuilding time is $O(A Lh\lambda)$, even if $K=L$ or the last epoch is incomplete.
+\end{lemma}
+\begin{proof}
+Each pending row allocates at most $O(Lh\lambda)$ words by Lemma~\ref{lem:extension}. Within an epoch there are at most $K$ rows (including the triggering row), so total allocated bridge space is $O(K Lh\lambda)=O(P)$. This bounds even nodes that could have been reclaimed earlier. The epoch may be implemented using a private allocation arena, which is wholly discarded at the freeze; reclamation can be charged to its allocated size. Old and new static hierarchies coexist for at most one build, each of size $O(P)$. There is thus no accumulation of old static oracles in historical handles.
+
+If $K=L$, the $L-1$ possible non-root landmarks cannot trigger a freeze. Otherwise $K\ge P/(2Lh\lambda)$ by the floor inequality for arguments at least one. Each complete epoch consumes $K$ new promotions, so the number of freezes is at most $\lfloor A/K\rfloor$. Lemma~\ref{lem:hierarchy} gives total time $O((A/K)P)=O(A Lh\lambda)$. The unfinished epoch pays only for its inserted rows. The root-only initialization avoids any up-front $O(P)$ build.
+\end{proof}
+
+\begin{proof}[Space and assignment bounds of Theorem~\ref{thm:generic}]
+The vector arena and version records occupy $O(D+N\log D)$ words. Dense landmarks and squared norm prefixes cost $O(LD)$ words. The scratch arrays, index directory, frozen hierarchy and bridge arenas are bounded by the sum of these terms and $O(P)$. Lemmas~\ref{lem:marks}, \ref{lem:extension}, and \ref{lem:freeze} give, for $m$ assignments and $A\le m/h$ non-root promotions,
+\begin{equation}\label{eq:cost}
+ O\big(m(h+\log D)+A(D+Lh\lambda)\big).
+\end{equation}
+This proves the stated amortized bound on every prefix, not only in a linear history. No division of a potential across forks is needed. This bound counts directory resizing and rebuilding; neither cost is charged to queries.
+\end{proof}
+
+\section{Block-aggregated bridges: removing the logarithmic overhead}\label{sec:block}
+For queries with a boundary scan budget of $b$ coordinates there is no need to preserve individual coordinate corrections in the pending pair record. This yields a second representation, faster at the square-root operating point. Write $B=D/b$, and let $I_j=[jb,(j+1)b)$ for $0\le j<B$.
+
+\begin{theorem}[Block bridge refinement]\label{thm:block}
+Under the hypotheses of Theorem~\ref{thm:generic}, a block-aggregated variant achieves the same space and query bounds, with total assignment time on every prefix of $m$ assignments bounded by
+\[
+ O\big(m(h+\log D)+A(D+L(h+B))\big),\qquad A\le m/h.
+\]
+In particular the amortized assignment time is $O(h+\log D+D/h+L(1+B/h))$. If $B=O(h)$ this is $O(L)$ in the stated dimensional regime.
+\end{theorem}
+\begin{proof}
+Replace each sparse tree in \eqref{eq:record} by an array of $B+1$ cumulative block corrections. The record stores the same sealed anchor $(c,e)$ and
+\begin{equation}\label{eq:blockcorr}
+ C_{ab}(t)=\sum_{0\le i<tb}\big(z_a[i]z_b[i]-z_c[i]z_e[i]\big),\quad 0\le t\le B.
+\end{equation}
+The implicit record for a sealed pair has the zero correction array. On promotion of $p$ from $a$, take the prior record for $(a,j)$, copy its consecutive prefix differences (the $B$ block sums), add the at most $h$ terms $\Delta_p[i]z_j[i]$ to their respective blocks, and take a new prefix sum. For the diagonal use the square increments of Lemma~\ref{lem:extension}. This is precisely the block-summed version of the coordinate identity \eqref{eq:extend}; hence it proves \eqref{eq:blockcorr} for all new pairs. Each pair costs $O(B+h)$ time and $O(B)$ words, and the new row has at most $L$ pairs. Unlike the first representation, this variant copies a dense \emph{short} array, not a persistent correction tree. Its advantage is that the length is comparable to the residual-update budget at the intended operating point.
+
+For a range $I=[l,r)$, let its maximal union of whole bottom blocks have endpoints $l',r'$ (if none, the interval lies in at most two partial bottom blocks). For the complete blocks, use the sealed oracle on $[l',r')$ and add $C_{ab}(r'/b)-C_{ab}(l'/b)$. For both boundary fragments, scan the \emph{actual} dense landmark vectors $z_a,z_b$, not the anchor vectors. This bypasses the need for fine-coordinate corrections at the boundary. A dyadic interval of length at least $b$ is entirely aligned and needs only one oracle query and a constant-time correction. Thus the range and selection proofs below apply unchanged, with the bridge sum no slower than before.
+
+Choose the epoch threshold
+\[
+ K_{\rm block}=\min\{L,\max\{1,\lfloor P/(LB)\rfloor\}\}.
+\]
+Here $P/(LB)=L/b^\gamma\ge1$ and constant-factor dyadic rounding is again sufficient. A complete epoch stores $O(K_{\rm block}LB)=O(P)$ bridge words. Rebuilds cost at most $O(ALB)$ by exactly the floor and prefix accounting of Lemma~\ref{lem:freeze}; if the threshold equals $L$ no freeze occurs. Dense landmark materialization and all other costs are unchanged, proving the bound. Reclamation and the coexistence of old and new oracles are included. \end{proof}
+
+\begin{remark}[Choose the bridge by cost]
+The sparse-tree representation costs $O(h\log D)$ per pair and works even for very fine bottom blocks, where $B$ may greatly exceed $h$. The block representation costs $O(B+h)$ per pair and achieves the stronger no-logarithm assignment bound when $B\le O(h)$. Both representations have the same compressed sealed hierarchy and the same interface. In particular, a fixed arena can choose the cheaper theoretical upper bound at construction; it need not change its representation within an epoch.
+\end{remark}
+
+\section{Range algebra and selection}\label{sec:queries}
+For versions $u,v$ find their nearest marks $a,b$ and coalesce residuals $r_u,r_v$ from the parent paths, so $x^u=z_a+r_u$ and $x^v=z_b+r_v$. Their support union $F$ has fewer than $4h$ coordinates. Use two length-$D$ zero scratch arrays plus flags and a touched list, initialized once and cleared at the end of each operation. All residuals and their union are obtained in $O(h)$ time. For each $i\in F$, the values $x^u_i,x^v_i$ can be recovered directly from the dense landmarks and the two scratch cells.
+
+\begin{lemma}[Range inner product and distance]\label{lem:range}
+Both range operations in Definition~\ref{def:model} take $O(h+b+D^q+\log D)$ worst-case time.
+\end{lemma}
+\begin{proof}
+For the requested interval $I$ compute the landmark product via \eqref{eq:bridge} for a coordinate-tree bridge, or the aligned-block formula of Theorem~\ref{thm:block} for a block bridge. Both cost $O(b+D^q+\log D)$ by Lemma~\ref{lem:hierarchy}. For the actual inner product add
+\[
+ \sum_{i\in F\cap I}\big[(z_a[i]+r_u[i])(z_b[i]+r_v[i])-z_a[i]z_b[i]\big].
+\]
+For squared distance, the base mass on $I=[l,r)$ is
+\begin{equation}\label{eq:mass}
+ M_{ab}(I)=H_a(r)-H_a(l)+H_b(r)-H_b(l)-2G_{ab}(I).
+\end{equation}
+Add the sparse correction with entries
+\begin{equation}\label{eq:correction}
+ c_i=(z_a[i]+r_u[i]-z_b[i]-r_v[i])^2-(z_a[i]-z_b[i])^2.
+\end{equation}
+Both sums run over at most $4h$ entries and require no persistent coordinate reads. Outside $F$ the correction is identically zero. Scratch clearing takes $O(h)$ time even with repeated edits and cancellations. Thus the operation returns an exact answer with the stated bound.
+\end{proof}
+
+\begin{lemma}[Selection by nonnegative mass]\label{lem:select}
+$\op{Select}$ can be implemented in $O(h\log D+b+D^q+\log^2 D)$ worst-case time. If $h=\Theta(D^a)$ for a fixed $a>0$, the bound improves to $O(h+b+D^q+\log^2 D)$.
+\end{lemma}
+\begin{proof}
+Prepare the residuals and the list $(i,c_i)$ from \eqref{eq:correction} once. Sort it by coordinate and take a prefix sum of its signed masses. Any range correction now costs $O(\log(h+2))$ by two binary searches. A comparison sort costs $O(h\log(h+2))$; alternatively, using radix base a power of two of order $h$ gives $O(1)$ stable counting-sort passes for $h=\Theta(D^a)$, since each index has $\log_2 D$ bits. The radix counters and temporary lists use $O(h)$ words and the work is $O(h)$ in this regime. Signed correction prefixes need not be monotone: only their coordinate indices are searched.
+
+First evaluate actual mass on $[l,r)$ by \eqref{eq:mass} and the corrections. If it is smaller than $k$, return absent. Otherwise replace $k$ by $k$ plus the actual mass on $[0,l)$. Descend the dyadic coordinate tree from the root. At an internal node of length greater than $b$, evaluate the actual mass of the left child using \eqref{eq:mass}, its one direct sealed-anchor oracle, its bridge correction (tree range sum or block-prefix difference), and its residual correction prefix. If the rank is at most that mass descend left; otherwise subtract it and descend right. The actual masses, unlike the individual signed corrections, are nonnegative, so the standard prefix-selection invariant holds. All visited child sizes decrease geometrically. The sealed-oracle costs sum to $O(D^q)$, and the interval-sum and binary-search costs sum to $O(\log^2 D)$. At the chosen bottom block, scan at most $b$ coordinates, reading the true values from dense landmarks and scratch cells, and subtract each nonnegative mass until the rank is exhausted. The initial feasibility check ensures the selected index is in $[l,r)$, including when the padded tail is nonempty. Clearing scratch completes the operation. This gives both bounds.
+\end{proof}
+
+\begin{proof}[Theorems~\ref{thm:generic} and \ref{thm:main}]
+The version and bridge invariants, Lemmas~\ref{lem:range} and \ref{lem:select}, and the resource accounting in Section~\ref{sec:freeze} prove the generic theorem. For AF-F14 substitute $\gamma=0.063$, $q=0.437$, and $h=b=\Theta(D^{1/2})$. Thus $L=\Theta(N/\sqrt D)$ and
+\[
+ P=\Theta\left(\frac{(N/\sqrt D)^2D}{(\sqrt D)^{1.063}}\right)
+   =\Theta\left(\frac{N^2}{D^{0.5315}}\right).
+\]
+The promise on $L$ implies $P$ dominates $D+N\log D+LD$. The range and radix-selection bounds are $O(\sqrt D)$, since $D^{0.437}$ and $\log^2 D$ are $O(\sqrt D)$. Since $B=D/b=\Theta(h)$, use Theorem~\ref{thm:block}; its amortized bound is $O(L)=O(N/\sqrt D)$. All landmark vectors have magnitude $N^C=L^{O(1)}$ since $h\le D\le L^{1/18}$ and $N\le Lh+h$; the AF input bound is therefore met. All computed products, prefix masses, differences and tree sums have magnitude polynomial in $N+D$ (a bridge leaf is a difference of two bounded products). Arithmetic and addressing fit the specified word model. This establishes Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Trade-offs and comparative evidence}\label{sec:compare}
+\subsection{Explicit multiscale table baseline}
+For a matched comparison, retain the same marks, dense vectors, and residual correction routine, but store, for every landmark pair, its full table of bottom-block products and their prefix sums. There are $D/b$ bottom blocks. This is the interval-lifted explicit Gram-table approach: full aligned ranges take constant time, and the at most two partial blocks are scanned. A new pair $(p,j)$ can copy the $D/b$ block sums of $(a,j)$ and adjust the at most $h$ changed coordinates, as in \eqref{eq:extend}; this costs $O(D/b+h)$ per pair. Handle the diagonal analogously. This comparison algorithm is unconditional and does not require fast matrix multiplication. Its bounds (suppressing lower-order storage and initialization) are
+\begin{align*}
+ S_{\rm table}&=\Theta(L^2 D/b)\quad\text{on worst-case histories},\\
+ Q_{\rm table}&=O(h+b+\log^2D),\\
+ U_{\rm table}&=O\left(h+\log D+D/h+L(D/b+h)/h\right).
+\end{align*}
+The table space claim is exact for the specified architecture, not an information-theoretic lower bound on representing the vector family. A linear history with sufficiently many updates gives $\Theta(N/h)$ marks and the stipulated algorithm explicitly stores all pairs. At $h=b=\Theta(\sqrt D)$ the query and amortized assignment bounds simplify to $O(\sqrt D)$ and $O(N/\sqrt D)$, while its table occupies $\Theta(N^2/D^{1/2})$ words. The compressed index saves $D^{0.0315}$ in space, with the same worst-case query and amortized assignment bounds by Theorem~\ref{thm:block}. It is not a strict improvement in every resource.
+
+\begin{proposition}[Equal-space query exponent for the explicit-table method]\label{prop:equal}
+For the explicit-table architecture just described, at the space scale $O(N^2/D^{0.5315})$, the best guaranteed exponent from tuning $h,b$ in its residual-scan and boundary-scan algorithm is $0.5105$. The compressed index achieves exponent $0.5$ at that space scale.
+\end{proposition}
+\begin{proof}
+Write $h=D^{\alpha+o(1)}$ and $b=D^{\beta+o(1)}$. A bound on the explicit worst-case table size requires $2\alpha+\beta\ge 1.5315$. For polynomially growing $h$ (as at the optimum) the scan-based query guarantee, also for selection with radix sorting, has exponent $\max\{\alpha,\beta\}$. If both exponents were less than $1.5315/3=0.5105$, the space inequality would fail. Equality is obtained by taking both exponents equal to $0.5105$ (with dyadic rounding for $b$). At this choice $D/b\le h$, so the table's amortized assignment bound is $O(N/D^{0.5105})$ in the regime under consideration. The compressed index has the smaller query exponent, not the smaller assignment exponent in this retuned comparison. The calculation compares the stipulated architecture and algorithms, not all possible encodings or algorithms.
+\end{proof}
+
+\subsection{Other baseline designs}
+An unfrozen sparse-pair variant of our bridge lemma anchors every pair to $(0,0)$ forever and uses a persistent sum tree for its full-coordinate correction. It eliminates static oracles and supports range queries in $O(h+\log D)$, and selection in $O(h+\log^2D)$ for polynomially growing $h$ with radix sorting. Its space upper bound is $O(D+N\log D+LD+L^2h\log D)$ and the same amortized update bound as the coordinate-tree variant of the compressed index. At the square-root choice this is $\OO(N^2/D^{0.5})$, larger than the compressed space bound. In this explicit uninterned path-copy implementation a worst-case history with positive, changing entries retains $\Omega(L^2 h)$ distinct leaf copies when each promotion changes $h$ distinct coordinates and all old landmark entries are nonzero. Such histories exist: cycle through $h$ distinct coordinates on each length-$h$ linear segment, alternating between two positive values. Each off-diagonal update in \eqref{eq:extend} then changes a distinct leaf within its new pair root. The new leaves remain reachable through the retained pair roots, and are distinct allocations across rows and pairs. We make no corresponding claim for an optimally interned or compressed correction DAG; the upper bound is the fair reference point for that broader comparison.
+
+Applying the static oracle to \emph{all} $N$ fixed historical vectors at every dyadic scale is another natural baseline, related to the static persistent sparse-product package \cite{pst}. It takes $O(N^2D/b^{1+\gamma})$ preprocessing and space, with $O(b+D^q)$ range queries, but does not accommodate unknown future updates. For $b=\Theta(\sqrt D)$, its stated resource bound is larger by a factor $\Theta(D)$ than the landmark hierarchy's. The landmark index also admits a static bulk build: compute the final set of marks by Lemma~\ref{lem:marks}, materialize their dense vectors as they are promoted, and build a single frozen hierarchy after reading the complete topologically ordered history. This takes $O(N(h+\log D)+LD+P)=O(P)$ in the main regime. It is a separate bulk construction bound, not a claim that each promotion costs $O(P/N)$ online.
+
+The standard persistent vector \cite{dsst,durable} has inexpensive point updates and exact range sums of its own entries. To compute arbitrary cross-version distance it may scan $D$ coordinates (two synchronized tree traversals take $O(D)$ total). Equal-subtree pruning may greatly help typical histories, but can still traverse a linear number of nodes on dissimilar versions with interleaved differences. In the bit case, packing words can improve a full scan by a word-size factor; for polynomial $N$ in $D$, this is only logarithmic. Our polynomial query improvement costs large extra space and assignment time. First mismatch or longest common prefix alone can be much easier, for instance using exact canonical subtree identities; we do not claim an improvement for that isolated problem, nor for dynamic string algorithms that support a different set of edits \cite{fest}.
+
+\subsection{A continuum of operating points}
+For $h=b=\Theta(D^t)$, $0.437\le t<1$, the AF-F14 instantiation gives
+\begin{align*}
+ Q&=O(D^t), &U&=\OO(N/D^t), &S&=O\bigl(N^2/D^{3.063t-1}\bigr).
+\end{align*}
+For $t\ge 1/2$, the block refinement removes the logarithmic factor, giving $U=O(N/D^t)$. The large-$L$ promise continues to apply. The corresponding explicit table uses $\Theta(N^2/D^{3t-1})$ in worst-case histories. The frozen compression saves a factor $D^{0.063t}$; it also gives a smaller space exponent than the unfrozen sparse-pair bound when $(2.063)t>1$. For the latter comparison, $t>1/2.063\approx0.48473$ is the crossover. At $t=2/3$, the index has $S=O(N^2/D^{1.042})$, query time $O(D^{2/3})$, and $O(N/D^{2/3})$ amortized assignments. The explicit table at that query exponent uses $\Theta(N^2/D)$ words. These are alternative operating points, not simultaneous guarantees with the square-root setting. If a stronger oracle becomes available, substituting its $q,\gamma$ in Theorem~\ref{thm:generic} directly updates the exponents. The recent announcements of thin-product structures for wider dimensions \cite{wider} motivate this direction, but we do not import unverified parameter values from a seminar abstract.
+
+\section{Implementation and validation}
+The companion \texttt{sbrg.py} implements the actual version tree, retroactive promotion rule, both coordinate-tree and block-prefix bridge extensions, freezing, range formulas and weighted selection. It is a reference model, not a high-performance implementation of Theorem~\ref{thm:main}. Its sealed oracle has two interchangeable exact substitutes: direct scans and explicit dyadic tables. It uses Python dictionaries for scratch bookkeeping and comparison sorting for selection; the theoretical deterministic array and radix implementations are specified in the proofs. The freeze size is a user parameter in the prototype, so repeated freezes can be tested on small histories where the dimensional promise does not hold.
+
+\texttt{test\_sbrg.py} compares with dense independent snapshots on 384 seeded random and adversarial histories (linear, branching, repeated forks and stars), and exhaustively checks every interval, pair, and several ranks of a small binary forked history under both bridge representations. Tests cover signed and binary data, empty ranges, repeated and no-op edits, non-power-of-two lengths, out-of-range selection, and both substitute static oracles. Internal checks verify disjoint promotion certificates, the nearest-mark representation of every retained version, and every coordinate of every landmark-pair bridge. The recorded run reports:
+\begin{center}\small
+\begin{tabular}{lr}
+\toprule
+Range/selection differential cases & 176,694\\
+Promotions in the seeded trials & 2,628\\
+Freezes in the seeded trials & 1,252\\
+Nonzero bridge point increments in the seeded trials & 18,796\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each differential case checks an inner product, a squared distance, a selection query and an absent-rank query. These are correctness checks of the dynamic reduction, not empirical evidence for the AF-F14 exponents. The Python implementation does not establish deterministic word-RAM running times; those are supplied by the analysis and the imported oracle contract. The numeric exponent arithmetic is independently reproducible using \texttt{exponents.py}.
+
+\section{Limitations and integration}
+The architecture is suitable for a separate, fixed-length vector arena in Durable7 rather than a silent change to existing persistent sequences. Durable7 already documents immutable roots, checkpoint-differential vectors, and shared ancestry structures \cite{durable}. The proposed index adds an arena-wide historical comparison operation. Its handles must not retain a pointer to a particular frozen oracle: the version handle retains immutable data while a private index directory routes queries. A concurrent implementation would need immutable published directories, safe reclamation, and per-reader scratchpads; none of those engineering or memory bounds is established here. The size parameter $N$ is fixed in advance. Unbounded growth, version reclamation, confluent persistence and range assignment are not included. For ordinary Hamming distance on unbounded alphabets, squared mass selection is not the same operation. A fixed alphabet admits a one-hot lifting with a constant dimension factor; this needs the matching input dimension promise and an ordering rule for symbol blocks, and is not used in the main result.
+
+The chief restriction is the lopsided dimension regime and the expensive online assignments: this is a deliberate time--space trade-off for a very large retained-history arena with frequent historical pair queries. The design is not a claim to dominate low-space persistent vectors, whole-vector LGI, or the hot-endpoint dynamic weighted thin-product design \cite{hot}. The latter concerns mutable matrix endpoints and shared weights rather than two arbitrary historical snapshots. Compared with LGI, the operation set is stronger and the sparse-bridge invariant is new here, but the full-vector-only bound can be better. To our knowledge the exact combination is not among the designs inventoried in \cite{design}; a broader exhaustive literature or priority audit has not been performed. The proof is conditional only on the stated static-oracle contract, and the resource comparison is to explicitly described same-model architectures. A sharper theoretical index, a lower bound for this operation set, and a production-quality port remain open.
+
+\begin{thebibliography}{99}\small
+\bibitem{av} J. Alman and V. Vassilevska Williams. \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}. arXiv:2610.06783v1, 5 October 2026, Corollary 26. \url{https://arxiv.org/abs/2610.06783v1}.
+\bibitem{catalog} ProveIt. \emph{A2: Thin matrix products, 3SUM, APSP, and related algorithms: statements}, AF-F14, in \texttt{docs/theorems/web/} (Anthropic, theoretical computer science, fine-grained algorithms, \texttt{statements.md}). \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Catalog source}.
+\bibitem{lean} Anthropic formal-math. \emph{Corollary26.lean}, pinned commit \texttt{487d55985d80f85f6b749248c513ec43eae38336}. \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/3sum-apsp/ThreeSumApsp/RunningTimes/Sec4/Corollary26.lean}{Linked Lean source}.
+\bibitem{lgi} ProveIt design collection. \emph{A fully persistent landmark Gram index}, 3 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/landmark_gram_index/paper.tex}{LaTeX source}.
+\bibitem{hot} ProveIt design collection. \emph{Hot-endpoint compressed snapshots for dynamic weighted thin products}, 3 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/hot_endpoint_compressed_snapshots_2026-12-03/paper.tex}{LaTeX source}.
+\bibitem{pst} ProveIt theorem collection. \emph{The static complexity of fully persistent sparse products}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research/paper.tex}{LaTeX source}.
+\bibitem{design} ProveIt. \emph{Data structure designs}, catalog of eight design packages retrieved 3 December 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+\bibitem{dsst} J. R. Driscoll, N. Sarnak, D. D. Sleator and R. E. Tarjan. Making data structures persistent. \emph{Journal of Computer and System Sciences}, 38(1):86--124, 1989. \href{https://doi.org/10.1016/0022-0000(89)90034-2}{doi:10.1016/0022-0000(89)90034-2}.
+\bibitem{durable} Durable7. \emph{Persistent data structures and authenticated collections}. Repository README and proposal directory inventory, accessed 3 December 2026. \url{https://github.com/VladimirReshetnikov/Durable7}.
+\bibitem{fest} Z. Lipt\'ak, F. Masillo and G. Navarro. A textbook solution for dynamic strings. \emph{Theoretical Computer Science}, article 115746, 2026. \href{https://www.sciencedirect.com/science/article/pii/S0304397526000058}{Publisher page}.
+\bibitem{wider} V. Vassilevska Williams. \emph{Subquadratic Time Matrix Multiplication Data Structures Beyond the Dual Exponent, with Applications}. MIT CSAIL seminar, 1 December 2026. \href{https://www.csail.mit.edu/event/subquadratic-time-matrix-multiplication-data-structures-beyond-dual-exponent-applications}{Seminar abstract} (context only).
+\end{thebibliography}
+\end{document}
