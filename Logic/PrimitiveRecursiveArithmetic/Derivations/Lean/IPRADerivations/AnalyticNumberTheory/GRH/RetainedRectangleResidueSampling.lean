@@ -19,7 +19,7 @@ open StandardGaussian (readGaussian readGaussian_represented readInteger readGau
 open StandardGaussianFiniteFolds (read_qzero read_sum read_eq_of_value_eq)
 open RetainedRectangleRootSelection (physicalRoot crossingBit subst_crossingBit crossing_bit_cases
   crossingCount sum_crossed_eq_masked read_crossing_count meshDenominator leftNumerator heightNumerator
-  read_selected_mesh crossing_bit_iff crossingSyntax)
+  read_selected_mesh crossing_bit_iff crossingSyntax crossing_bit_scale)
 open OneSidedRectangleResidues (crossed)
 open OneSidedRectangleIntegral (region)
 open OneSidedHorizontalError (smoothingKernel)
@@ -233,6 +233,30 @@ theorem residue_fold_later (p t y h J S L U R : PTm n)
   simpa only [termsDistance,s,i,Δ,Syn.shift,subst_foldData,subst_precisionNumerator,subst_unit,
     LeanProofs.IPRA.Foundations.SequenceComposition.subst_length] using
     distance_congr (e t).eqSymm (e p).eqSymm (.eqRefl _) (.eqRefl _) d
+
+/-- Refinement preserves the literal residue sum at the same phase
+clock, including repeated occurrences and every rejected root. -/
+theorem residue_fold_scale (p y h J S L U R K : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
+    Γ ⊢[PRAAx] residueFold p y h J (K*S) (K*L) (K*U) R ≐ residueFold p y h J S L U R := by
+  refine GaussianRationalFiniteSum.sum_congr_bounded foldBody foldBody (length R)
+    (foldData p y h J (K*S) (K*L) (K*U) R) (foldData p y h J S L U R) (.allI (.impI ?_))
+  let s (z : PTm n) := Syn.shift z
+  let i : PTm (n+1) := var 0
+  let Δ := lt i (length (s R)) :: Γ.map Fm.shift
+  let z := entry (s R) i
+  have bit := crossing_bit_scale (Γ := Δ) (s J) (s S) (s L) (s U) z (s K) (Order.shift_one_le hK).wk
+  have row : Δ ⊢[PRAAx]
+      residueRow (s p) (s y) (s h) (s J) (s K*s S) (s K*s L) (s K*s U) z ≐
+        residueRow (s p) (s y) (s h) (s J) (s S) (s L) (s U) z := by
+    let v := rootKernel (s p) (s y) (s h) (s J) z
+    have e : Δ ⊢[PRAAx] select (crossingBit (s J) (s K*s S) (s K*s L) (s K*s U) z) qzero v ≐
+        select (crossingBit (s J) (s S) (s L) (s U) z) qzero v := by
+      ipra_congr (select (var 0) (var 1) (var 2) : PTm 3) with [bit,.eqRefl qzero,.eqRefl v]
+    exact e
+  have f := fold_body_at (Γ := Δ) (s p) (s y) (s h) (s J) (s K*s S) (s K*s L) (s K*s U) (s R) i
+  have c := fold_body_at (Γ := Δ) (s p) (s y) (s h) (s J) (s S) (s L) (s U) (s R) i
+  simpa only [s,i,Δ,Syn.shift,PTm.subst_mul,subst_foldData,LeanProofs.IPRA.Foundations.SequenceComposition.subst_length]
+    using f.eqTrans (row.eqTrans c.eqSymm)
 
 private theorem read_mask (b v : PTm n) (e : Fin n → ℕ)
     (hb : termValue b e = 0 ∨ termValue b e = 1) :

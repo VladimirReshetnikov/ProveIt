@@ -76,6 +76,59 @@ theorem crossing_bit_cases (J S L U r : PTm n) :
     Γ ⊢[PRAAx] (crossingBit J S L U r ≐ zero) ⋎ (crossingBit J S L U r ≐ one) :=
   LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases crossingTemplate ![J,S,L,U,r]
 
+private theorem crossing_test_scale (J S L U r K : PTm n)
+    (hK : Γ ⊢[PRAAx] le one K) :
+    Γ ⊢[PRAAx] Fm.iff (formula (crossingSyntax J (K*S) (K*L) (K*U) r))
+      (formula (crossingSyntax J S L U r)) := by
+  let D := rawDen r
+  let w := rawGaussian r
+  let x := (re w).pos+QuarticTaylorCoefficientProgram.anchor J*D
+  let xNeg := (re w).neg
+  let y := (im w).pos
+  let yNeg := (im w).neg
+  have e : Γ ⊢[PRAAx] (K*S)*x ≐ K*(S*x) := mul_assoc _ _ _
+  refine .andI (.impI ?_) (.impI ?_)
+  · have h : formula (crossingSyntax J (K*S) (K*L) (K*U) r) :: Γ ⊢[PRAAx]
+        le ((K*L)*D+(K*S)*xNeg) ((K*S)*x) ⋏ (le x (two*D+xNeg) ⋏
+          (le ((K*S)*yNeg) ((K*U)*D+(K*S)*y) ⋏ le ((K*S)*y) ((K*U)*D+(K*S)*yNeg))) := .hyp0
+    have cancel {u v : PTm n}
+        (p : formula (crossingSyntax J (K*S) (K*L) (K*U) r) :: Γ ⊢[PRAAx] le (K*u) (K*v)) :
+        formula (crossingSyntax J (K*S) (K*L) (K*U) r) :: Γ ⊢[PRAAx] le u v :=
+      mul_le_cancel_at (Common.pos_of_one_le hK.wk) p
+    exact .andI (cancel (le_congr (by ipra_ring) e.wk h.andE₁))
+      (.andI h.andE₂.andE₁ (.andI
+        (cancel (le_congr (by ipra_ring) (by ipra_ring) h.andE₂.andE₂.andE₁))
+        (cancel (le_congr (by ipra_ring) (by ipra_ring) h.andE₂.andE₂.andE₂))))
+  · have h : formula (crossingSyntax J S L U r) :: Γ ⊢[PRAAx]
+        le (L*D+S*xNeg) (S*x) ⋏ (le x (two*D+xNeg) ⋏
+          (le (S*yNeg) (U*D+S*y) ⋏ le (S*y) (U*D+S*yNeg))) := .hyp0
+    exact .andI (le_congr (by ipra_ring) e.eqSymm.wk (mul_le_mul_left K h.andE₁))
+      (.andI h.andE₂.andE₁ (.andI
+        (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left K h.andE₂.andE₂.andE₁))
+        (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left K h.andE₂.andE₂.andE₂))))
+
+/-- A positive common refinement leaves every exact crossing bit
+unchanged, including roots on a tested boundary. -/
+theorem crossing_bit_scale (J S L U r K : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
+    Γ ⊢[PRAAx] crossingBit J (K*S) (K*L) (K*U) r ≐ crossingBit J S L U r := by
+  let b := crossingBit J S L U r
+  let c := crossingBit J (K*S) (K*L) (K*U) r
+  have hb := crossing_bit_iff (Γ := Γ) J S L U r
+  have hc := crossing_bit_iff (Γ := Γ) J (K*S) (K*L) (K*U) r
+  have eq := crossing_test_scale J S L U r K hK
+  refine .orE (crossing_bit_cases J S L U r) ?_ ?_
+  · have miss : (b ≐ zero) :: Γ ⊢[PRAAx] b ≐ zero := .hyp0
+    refine .orE (crossing_bit_cases J (K*S) (K*L) (K*U) r) ?_ ?_
+    · exact (Prf.hyp0 : (c ≐ zero) :: (b ≐ zero) :: Γ ⊢[PRAAx] c ≐ zero).eqTrans miss.wk.eqSymm
+    · have hit : (c ≐ one) :: (b ≐ zero) :: Γ ⊢[PRAAx] c ≐ one := .hyp0
+      have both : (c ≐ one) :: (b ≐ zero) :: Γ ⊢[PRAAx] b ≐ one :=
+        .impE hb.andE₂.wk.wk (.impE eq.andE₁.wk.wk (.impE hc.andE₁.wk.wk hit))
+      exact .botE _ (Foundations.BoundedReflection.one_ne_zero _ (both.eqSymm.eqTrans miss.wk))
+  · have hit : (b ≐ one) :: Γ ⊢[PRAAx] b ≐ one := .hyp0
+    have both : (b ≐ one) :: Γ ⊢[PRAAx] c ≐ one :=
+      .impE hc.andE₂.wk (.impE eq.andE₂.wk (.impE hb.andE₁.wk hit))
+    exact both.eqTrans hit.eqSymm
+
 /-- The physical position of an occurrence returned by the centered split. -/
 noncomputable def physicalRoot (r J : PTm n) (e : Fin n → ℕ) : ℂ :=
   readGaussian r e+(QuarticTaylorApproximation.anchor (termValue J e) : ℂ)
