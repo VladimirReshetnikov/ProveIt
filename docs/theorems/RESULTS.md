@@ -3576,6 +3576,113 @@ Package notes: [`README.md`](packages/number-theory/elliptic-curve-ranks/rank_sp
 
 <sub>Also in `papers/rank_spectra.tex`, not listed: 3 lemmas.</sub>
 
+#### simultaneous_multiquadratic_ranks
+
+**Simultaneous Minimal-Rank Geometry, Sharp $`2`$\-Adic Divisibility, and Quantized Flag Correlations for Elliptic Curves over Real Multiquadratic Fields** — [`simultaneous_multiquadratic_ranks.tex`](packages/number-theory/elliptic-curve-ranks/simultaneous_multiquadratic_ranks/simultaneous_multiquadratic_ranks.tex)
+
+**Theorem** (Pairwise $`D/4`$ Rigidity and Sharp Shared-Cubic $`2`$\-Adic Divisibility) · `thm:divisibility`
+
+> Let $`(q_1,\dots,q_m)`$ satisfy \[eq:shared-cubic\] on $`\mathbb{F}_2^r`$ with $`D=2^r`$.
+>
+> **(a)** **Pairwise**$`D/4`$ gap. Whenever $`\epsilon_i=\epsilon_j`$ (which holds for at least one pair in every family with $`m\ge 3`$, and for a subfamily of size at least $`\lceil m/2\rceil`$), the character-wise rank disagreement $`d_H(q_i,q_j)`$ lies in the exact Dickson quadratic weight spectrum
+>
+> ```math
+> d_H(q_i,q_j)\in \lbrace 0,D\rbrace \cup\left\lbrace \frac{D}{2}\right\rbrace \cup\left\lbrace \frac{D}{2}\pm 2^{r-1-h} : 1\le h\le \lfloor r/2\rfloor\right\rbrace .
+> ```
+>
+> In particular, either $`q_i=q_j`$, or $`q_i=1\oplus q_j`$ (so $`\mathop{\mathrm{rank}} E_i(L)+\mathop{\mathrm{rank}} E_j(L)=[L:\mathbb{Q}]`$ for every subfield $`L\subseteq K`$), or $`D/4\le d_H(q_i,q_j)\le 3D/4`$.
+>
+> **(b)** **Sharp**$`2`$\-adic divisibility. For all $`r,m\ge 1`$, the simultaneous rank-zero character count $`|Z(q_1,\dots,q_m)|`$ satisfies
+>
+> ```math
+> 2^{\max\!\big(0,\;\lceil (r-2m-1)/2\rceil\big)} \;\Big|\; |Z(q_1,\dots,q_m)|,
+> ```
+>
+> and if $`\epsilon_1=\cdots=\epsilon_m=0`$ (or $`\mathop{\mathrm{rank}}(A,B,C)\lt 3`$), then $`2^{\max(0,\lceil(r-2m)/2\rceil)}\mid |Z(q_1,\dots,q_m)|`$.
+>
+> **(c)** **Exact sharpness.** For every $`m\ge 1`$ and every $`r\ge 2m+1`$, there exists an explicit tuple $`(q_1,\dots,q_m)`$ of the form \[eq:shared-cubic\] (hence realized by $`m`$ elliptic curves under Hypothesis \[hyp:A09\](b)) with
+>
+> ```math
+> v_2\!\big(|Z(q_1,\dots,q_m)|\big) = \left\lceil\frac{r-2m-1}{2}\right\rceil.
+> ```
+
+**Theorem** (Tight $`\Theta(r/m)`$ Universal Law for Simultaneous Rank-Zero Subfields) · `thm:subfield`
+
+> For all integers $`r\ge 1`$ and $`m\ge 1`$,
+>
+> ```math
+> \max\!\left(0,\;\left\lfloor\frac{r-m-1}{m+1}\right\rfloor\right) \;\le\; k_{\min}(r,m) \;\le\; \min\!\left(r,\;\left\lfloor\frac{2r}{m+2}\right\rfloor+1\right).
+> ```
+>
+> If the shared cubic vanishes ($`\epsilon_i=0`$ for all $`i`$, or $`ABC\equiv 0`$), the lower bound improves to $`\max(0,\lfloor(r-m)/(m+1)\rfloor)`$. Under Hypothesis \[hyp:A09\], every $`m`$\-tuple of base-rank-zero curves over a degree-$`2^r`$ real multiquadratic field admits a simultaneous rank-zero subfield of degree at least $`2^{\lfloor(r-m-1)/(m+1)\rfloor}`$, and this exponent is tight up to a universal factor of $`2`$.
+
+**Theorem** (Index-$`2`$ Joint-Rank Cardinality and Fixed-$`m`$ Polynomial-Time Exact Census) · `thm:census`
+
+> Let $`(q_1,\dots,q_m)`$ satisfy \[eq:shared-cubic\] on $`\mathbb{F}_2^r`$, with $`m_1:=\#\lbrace i:\epsilon_i=1\rbrace`$ and $`m_0:=m-m_1`$.
+>
+> **(a)** **Dimension-independent index-**$`2`$ bound. Among all $`2^r-1`$ index-$`2`$ subfields $`L\subset K`$ (hyperplanes $`H\subset\mathbb{F}_2^r`$), the number of distinct joint rank vectors $`(\mathop{\mathrm{rank}} E_1(L),\dots,\mathop{\mathrm{rank}} E_m(L))\in\mathbb{Z}^m`$ is at most $`3^{m_0}5^{m_1}`$, independent of $`r`$.
+>
+> **(b)** **Sharpness at**$`m=2`$. For $`r=8`$ and $`m=m_1=2`$, the explicit $`4`$\-term quadratic pair $`Q_1(x)=x_1x_2+x_3x_4+x_5x_6+x_7x_8`$ and $`Q_2(x)=x_1x_6+x_1x_7+x_4x_7+x_6x_8`$ with shared cubic $`x_1x_2x_3`$ attains all $`5^2=25`$ distinct joint index-$`2`$ rank pairs.
+>
+> **(c)** **Fixed-**$`m`$ deterministic exact census. Given the succinct coefficients of $`(Q_1,\dots,Q_m)`$, $`A,B,C`$, and $`(\epsilon_1,\dots,\epsilon_m)`$ and a basis of any linear subspace $`V\subseteq\mathbb{F}_2^r`$ (corresponding to a subfield $`L\subseteq K`$), all $`2^m`$ exact joint character-rank counts
+>
+> ```math
+> N_V(b) := \#\lbrace x\in V : (q_1(x),\dots,q_m(x)) = b\rbrace  \qquad (b\in\mathbb{F}_2^m)
+> ```
+>
+> are computed deterministically in $`O(2^m r^3)`$ arithmetic operations on $`O(r)`$\-bit integers. In particular, the exact joint census runs in deterministic polynomial time for every fixed $`m`$ and up to $`m=O(\log r)`$.
+
+**Theorem** (Exact Flag Cross-Covariance and Quantized Dyadic Diffusion) · `thm:flag`
+
+> Let $`0=V_0\subset V_1\subset\cdots\subset V_r=\mathbb{F}_2^r`$ be a uniformly random complete flag.
+>
+> **(a)** **Exact finite-**$`(r,k,\ell)`$ cross-covariance. For every $`1\le k\le\ell\le r`$ and arbitrary $`q_i,q_j:\mathbb{F}_2^r\to\mathbb{F}_2`$, setting $`p_k=\frac{2^k-1}{2^r-1}`$, $`p_\ell=\frac{2^\ell-1}{2^r-1}`$, and $`p_{k,\ell}=\frac{(2^k-1)(2^\ell-2)}{(2^r-1)(2^r-2)}`$, we have the exact identity
+>
+> ```math
+> \begin{aligned}
+>   \mathbb{E}\big[Z_i(V_k)Z_j(V_\ell)\big] = 2^{-(k+\ell)/2}\Big[ &f_i(0)f_j(0) + p_\ell f_i(0)\big(W_j-f_j(0)\big) + p_k f_j(0)\big(W_i-f_i(0)\big) \\
+>   &+ p_k\big(W_{ij}-f_i(0)f_j(0)\big) \\
+>   &+ p_{k,\ell}\Big(\big(W_i-f_i(0)\big)\big(W_j-f_j(0)\big) - \big(W_{ij}-f_i(0)f_j(0)\big)\Big)\Big].
+>   \end{aligned}
+> ```
+>
+> **(b)** **Quantized dyadic correlation spectrum.** Set $`\rho_{ij}^{(r)} := 2^{-r}W(q_i\oplus q_j)\in[-1,1]`$. Under \[eq:shared-cubic\]:
+>
+> ```math
+> \rho_{ij}^{(r)} \in \begin{cases}
+>   \lbrace 0\rbrace \cup\lbrace \pm 2^{-h} : 0\le h\le \lfloor r/2\rfloor\rbrace , & \text{if } \epsilon_i=\epsilon_j,\\[2pt]
+>   \big\lbrace \sigma_1 2^{-h_1} + \sigma_2 2^{-h_2-2} : \sigma_1,\sigma_2\in\lbrace -1,0,1\rbrace ,\; h_1,h_2\in\mathbb{Z}_{\ge 0}\big\rbrace , & \text{if } \epsilon_i\neq\epsilon_j.
+>   \end{cases}
+> ```
+>
+> **(c)** **Multidimensional flag diffusion matrix.** Suppose $`|W_i|,|W_j|\le C\,2^{r/2}`$ for an absolute constant $`C\gt 0`$ (which holds with $`C=3`$ whenever $`Q_i,Q_j`$ are nondegenerate or of corank $`1`$). For $`s,t\in[0,1]`$, let $`S_i^{(r)}(t):=r^{-1/2}\sum_{k=1}^{\lfloor rt\rfloor} Z_i(V_k)`$. Then uniformly in $`s,t\in[0,1]`$,
+>
+> ```math
+> \mathop{\mathrm{Cov}}\!\big(S_i^{(r)}(s),\, S_j^{(r)}(t)\big) = \big(3+2\sqrt{2}\big)\,\rho_{ij}^{(r)}\,\min(s,t) + O_C\!\left(\frac{1}{r}\right).
+> ```
+>
+> In particular, whenever $`2^{-r}W(q_i\oplus q_j)\to\Sigma_{ij}`$ as $`r\to\infty`$, the cumulative flag process has limiting covariance matrix $`(3+2\sqrt{2})\,\Sigma\,\min(s,t)`$, with asymptotic orthogonality ($`\Sigma_{ij}=0`$) if and only if the symplectic rank of $`Q_i+Q_j`$ diverges.
+
+**Proposition** (Universal Lower Bound via Orthogonal-Complement Induction) · `prop:subfield-lb`
+
+> Let $`q_1,\dots,q_m:\mathbb{F}_2^r\to\mathbb{F}_2`$ satisfy \[eq:shared-cubic\] with $`q_1(0)=\cdots=q_m(0)=0`$. Then there exists a linear subspace $`V\subseteq\mathbb{F}_2^r`$ of dimension
+>
+> ```math
+> k \ge \max\!\left(0,\;\left\lfloor\frac{r-m-1}{m+1}\right\rfloor\right)
+> ```
+>
+> such that $`q_1|_V = \cdots = q_m|_V \equiv 0`$. If $`ABC\equiv 0`$ or $`\epsilon_1=\cdots=\epsilon_m=0`$, the bound improves to $`\max(0,\lfloor(r-m)/(m+1)\rfloor)`$.
+
+**Proposition** (Matching Probabilistic Upper Bound) · `prop:subfield-ub`
+
+> For all integers $`r\ge 1`$ and $`m\ge 1`$, there exists an $`m`$\-tuple of quadratic forms $`(Q_1,\dots,Q_m)`$ on $`\mathbb{F}_2^r`$ with $`Q_i(0)=0`$ admitting no common totally isotropic subspace of dimension $`\min(r,\lfloor 2r/(m+2)\rfloor+1)+1`$. Consequently,
+>
+> ```math
+> k_{\min}(r,m) \le \min\!\left(r,\;\left\lfloor\frac{2r}{m+2}\right\rfloor+1\right).
+> ```
+
+<sub>Also in `simultaneous_multiquadratic_ranks.tex`, not listed: 1 hypothesis, 3 lemmas.</sub>
+
 #### simultaneous_rank_universality_2026-12-02
 
 **Simultaneous rank universality in multiquadratic fields — A shared cubic obstruction, independent-set lattices, and arithmetic complexity** — [`paper.tex`](packages/number-theory/elliptic-curve-ranks/simultaneous_rank_universality_2026-12-02/paper.tex)

@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 391 research packages as delivered,
+- [`packages/`](packages/) holds 392 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -86,12 +86,12 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (2620 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2626 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 2503 results have a proof in their paper.
+- 2509 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
 - 112 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
@@ -100,7 +100,7 @@ them.
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (2058 results). The other 450 results
+statement or names its label (2064 results). The other 450 results
 were checked by reading the paper. That check also recorded whether the proof
 uses one of the package's imported inputs, and it did for 344 of them. A
 note under the result names the input.
@@ -136,7 +136,7 @@ authoritative rendering.
 
 ### Number theory
 
-Directory: [`packages/number-theory/`](packages/number-theory/). 81 packages in 5 subcategories.
+Directory: [`packages/number-theory/`](packages/number-theory/). 82 packages in 5 subcategories.
 
 #### Diophantine undecidability and rational points
 
@@ -193,7 +193,7 @@ Directory: [`packages/number-theory/class-numbers-and-l-functions/`](packages/nu
 
 #### Elliptic-curve ranks
 
-Directory: [`packages/number-theory/elliptic-curve-ranks/`](packages/number-theory/elliptic-curve-ranks/). 11 packages.
+Directory: [`packages/number-theory/elliptic-curve-ranks/`](packages/number-theory/elliptic-curve-ranks/). 12 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -204,6 +204,7 @@ Directory: [`packages/number-theory/elliptic-curve-ranks/`](packages/number-theo
 | [rank_flag_census](RESULTS.md#rank_flag_census) | An exact rank census of multiquadratic fields and their twists — All intermediate degrees, rank-constrained flags, and fixed-parameter counting of marked quadratic restrictions | 2 |
 | [rank_fluctuations_2026-12-01](RESULTS.md#rank_fluctuations_2026-12-01) | Rank fluctuations invisible to every moment — An exact census of ranks over intermediate fields, two different arithmetic limit laws, and rigidity for a fixed curve | 14 |
 | [rank_spectra_and_operator_bounds_2026-12-01](RESULTS.md#rank_spectra_and_operator_bounds_2026-12-01) | A single numerical-range constant for operator divided differences / Exact rank spectra and optimal rank-query reconstruction — Elliptic curves over real multiquadratic fields, decomposable cubic patterns, and all intermediate fields | 14 |
+| [simultaneous_multiquadratic_ranks](RESULTS.md#simultaneous_multiquadratic_ranks) | Simultaneous Minimal-Rank Geometry, Sharp $`2`$\-Adic Divisibility, and Quantized Flag Correlations for Elliptic Curves over Real Multiquadratic Fields | 6 |
 | [simultaneous_rank_universality_2026-12-02](RESULTS.md#simultaneous_rank_universality_2026-12-02) | Simultaneous rank universality in multiquadratic fields — A shared cubic obstruction, independent-set lattices, and arithmetic complexity | 7 |
 | [twist-ranks-and-split-forests](RESULTS.md#twist-ranks-and-split-forests) | The forest below a growing split level — A sharp threshold and a joint size and height law for quadratic preimages at primes / Perfect matchings as densities of Mordell–Weil ranks — An inverse theorem for simultaneous quadratic twists | 9 |
 | [universal_arithmetic_tower](RESULTS.md#universal_arithmetic_tower) | A universal multiquadratic tower with exact rank growth and persistent BSD defects — Simultaneous low-rank character components, effective Northcott bounds, and real/CM subfields | 3 |
