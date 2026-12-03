@@ -30,13 +30,13 @@ these designs.
 
 | Family | Problem | Designs |
 | --- | --- | ---: |
-| [`linear-algebra/`](linear-algebra/) | inverse, determinant, pseudoinverse, rank and resolvent series of a matrix under entry updates, persistently or dynamically | 6 |
+| [`linear-algebra/`](linear-algebra/) | inverse, determinant, pseudoinverse, rank and resolvent series of a matrix under entry updates, persistently or dynamically | 7 |
 | [`inner-product-indexes/`](inner-product-indexes/) | exact inner products, multiway and offset correlations, distances and rank/select between versions of a persistent vector | 7 |
 | [`weighted-product-indexes/`](weighted-product-indexes/) | entries of A·diag(w)·B and pairwise vector statistics under updates | 3 |
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
-| [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 6 |
-| [`persistent-collections/`](persistent-collections/) | persistent sequences, strings and interval sets with richer queries than the classical structures they extend | 3 |
+| [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 7 |
+| [`persistent-collections/`](persistent-collections/) | persistent sequences, strings, interval sets and priority search queues with richer operations than the classical structures they extend | 4 |
 | [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 3 |
 | [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
 | [`string-indexes/`](string-indexes/) | comparisons between substrings or windows of fixed texts | 2 |
@@ -49,7 +49,8 @@ single-entry updates applied to any version. They differ in how they charge
 replay on a branching version tree. SpectralJet applies the same checkpoint
 technique to a matrix over a truncated polynomial ring, whose inverse holds
 the walk series. BranchRank builds a rank index on an inverse backend such as
-BranchWood. The pseudoinverse design is dynamic rather than persistent.
+BranchWood, and RankLens adds cheap comparisons between nearby versions to
+it. The pseudoinverse design is dynamic rather than persistent.
 
 - [`BranchInverse_research/`](linear-algebra/BranchInverse_research/paper.tex):
   **BranchInverse**, a real-time persistent inverse.
@@ -104,6 +105,17 @@ BranchWood. The pseudoinverse design is dynamic rather than persistent.
     constant-time rank queries.
   - Exact rank distance and row/column-space join dimensions between any two
     versions cost O(R^(9/4+ε)).
+- [`ranklens_research/`](linear-algebra/ranklens_research/paper.tex):
+  **RankLens**, sparse sensitivity on top of a BranchRank-style index.
+  - Two randomized nullspace readout panels reduce the rank of a rank-s
+    perturbation to the rank of a 2s×2s matrix, without modifying the index.
+  - The same panels give rank distance and space-join dimensions between
+    nearby versions. They also decide whether a sparse linear functional is
+    forced by a sparse linear system.
+  - Under the rectangular bounds: Õ(R^(1.30992+ε)) worst-case updates, O(1)
+    rank queries, and Õ((s+1)²·R^(1.30992+ε)) for s hypothetical changes or
+    a version pair at edit distance s. This is a power of R below
+    BranchRank's pair routine when s is small.
 
 ## Inner-product indexes
 
@@ -234,9 +246,11 @@ or pairwise statistics between mutable vectors. All three assume AF-F14.
 
 ## Range-query indexes
 
-All six answer aggregate queries between ranges of a fixed-length array
+All seven answer aggregate queries between ranges of a fixed-length array
 under point assignments, on persistent version histories. The two ForkJoin
-documents are different designs with the same name.
+documents are different designs with the same name. BranchOrder and
+BranchOrderJoin solve the same range-order problem with the same full-batch
+exponent, by different rebuilding identities.
 
 - [`ForkJoin_research/`](range-query-indexes/ForkJoin_research/paper.tex):
   **ForkJoin, a fully persistent range-join index**: weighted equality and
@@ -291,11 +305,22 @@ documents are different designs with the same name.
   - O(n^(3/4)) amortized updates and O(n^(3/4)·log n) worst-case queries.
   - Purely combinatorial and unconditional: no fast matrix multiplication
     and no imported theorem.
+- [`branchorder_research_2026-12-03/`](range-query-indexes/branchorder_research_2026-12-03/paper.tex):
+  **BranchOrder**, persistent range-order statistics with atomic bulk
+  patches.
+  - Supports range inversion counts, plus strict dominance and equality sums
+    between two ranges of any versions.
+  - A signed histogram polarization identity rebuilds the block-pair table
+    with two rectangular products. Under OpenAI family 379, a patch of
+    k ≤ n^κ positions (5/8 ≤ κ ≤ 1) costs O(n^(θ(κ)+ε)), which is
+    n^((13−√7)/8) at k = Θ(n).
+  - Õ(√n) queries and point updates, and cross-version dominance in
+    Õ(√n + min(d_I, d_J)) regardless of history depth.
 
 ## Persistent collections
 
 These extend classical persistent structures from the Durable7 suite with
-operations those structures lack. All three are unconditional (they import
+operations those structures lack. All four are unconditional (they import
 no theorem) and include tested reference implementations.
 
 - [`acted_persistent_finger_tree/`](persistent-collections/acted_persistent_finger_tree/paper/apft_paper.tex):
@@ -316,6 +341,15 @@ no theorem) and include tested reference implementations.
   - O(log n) worst-case insertion, deletion, stabbing, windowed Klee
     measure, peak overlap, longest free gap and first-fit slot search.
   - O(1) global aggregates.
+- [`monotone_psq/`](persistent-collections/monotone_psq/paper/monotone_psq_paper.tex):
+  the **Persistent Monotone-Action Priority Search Queue** (MonotonePSQ),
+  which unifies Durable7's keyed priority search queue with its
+  monotone-action heap.
+  - Supports order-preserving, possibly non-invertible priority actions,
+    such as affine clamps.
+  - O(1) worst-case findMin and global transforms, and O(log n) keyed
+    operations, range minimum and key-range transforms.
+  - Batch threshold eviction of r entries costs O(r·log(n/r + 1) + 1).
 
 ## Tree-structured counting
 

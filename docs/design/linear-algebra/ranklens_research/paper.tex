@@ -1,0 +1,332 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.91in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,hyperref}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,pdftitle={RankLens: Sparse sensitivity in fully persistent linear algebra}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\scshape RankLens}\rhead{\small Research manuscript $\cdot$ December 2026}\cfoot{\thepage}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\K}{\mathbb K}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\rowsp}{\operatorname{row}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\T}{\mathsf T}
+\newcommand{\I}{\mathrm I}
+\newcommand{\op}[1]{\textsf{#1}}
+\title{\textcolor{MidnightBlue}{\textbf{RankLens: Sparse sensitivity in\\fully persistent linear algebra}}\\[5pt]\large Rank probes, historical subspace comparisons, and forced linear values without materializing a new version}
+\author{AI-assisted research manuscript for the ProveIt / Durable7 projects}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A persistent matrix rank index answers the rank of each historical version, but a comparison of two versions can still require a fresh matrix factorization. We design RankLens, which augments a persistent nonsingular completion with two independently randomized nullspace readout panels. A rank-$s$ perturbation of a singular matrix is reduced to the rank of a $2s\times2s$ matrix, queried without modifying the index. The same panels yield rank distance and row/column-space join dimensions between nearby historical versions, and decide whether a sparse linear functional is forced by a possibly inconsistent or underdetermined sparse-right-hand-side linear system. A sparse rank-preserving outer projection makes the costs depend on a promised rank cap $R$, rather than ambient matrix dimensions. Assuming the catalogued exact rectangular multiplication upper bounds, updates take worst-case $\softO(R^{1.30992+\eps})$ and historical rank queries take $O(1)$; a query about $s\le R$ hypothetical entry changes or a pair of versions at edit-tree distance $s$ takes $\softO((s+1)^2R^{1.30992+\eps})$, with a static $\softO(R^{9/4+\eps})$ alternative. In particular the nearby-pair bound improves the documented general-purpose pair routine of BranchRank by a power of $R$ when $s$ is small, without increasing the update exponent. A compact backend retains $\softO(R^2+UR^{37/31}+m+n)$ words after $U$ updates, with amortized update exponent $1.31$. The guarantees are simultaneous with high probability over a specified output-adaptive operation horizon. The algebraic and persistence reductions are proved, and a tested prime-field reference implementation accompanies the paper. No claim of unconditional optimality or independent verification of the imported exponent is made.
+\end{abstract}
+
+\section{Introduction and relationship to prior work}
+Linear algebra on branching histories arises in incremental constraint solvers, speculative optimization, numerical experiments, versioned databases, graph algorithms, and revision analysis. Rank alone is often insufficient. For instance, a constraint row may become redundant or independent after a proposed edit; a coordinate can have a uniquely determined value even if the whole system is underdetermined; and two matrices can have equal ranks yet define different row and column spaces. A read-only comparison should not be forced to create a new version or copy a large dense factorization.
+
+The immediate antecedent is \emph{BranchRank}~\cite{branchrank}, present as a ZIP archive in the ProveIt design directory. It provides a rank-cap-sensitive fully persistent rank index, using sparse random projections and nonsingular completions. Its pair mode returns rank distance and row/column-space join dimensions by static rank computation on compressed historical matrices, in $O_\eps(R^{9/4+\eps})$ arithmetic time. BranchWood~\cite{branchwood} and BranchInverse~\cite{branchinverse} provide nonsingular inverse backends; the Durable7 collection library~\cite{durable} motivates their branching semantics. Merely transferring their inverse bounds to singular matrix rank would duplicate BranchRank. The novelty target here is the \emph{read-only sensitivity interface}: we maintain extra dense but fixed-size readout panels in the completion and extract small certificates of rank change and subspace change without reading the entire nullspace or inverse. For nearby pairs this saves a polynomial factor over BranchRank's stated static pair routine.
+
+The broader dynamic rank literature includes deterministic rank maintenance by Frandsen and Frandsen~\cite{ff}, reductions to dynamic inversion by Sankowski~\cite{sankowski}, dynamic inverse algorithms of van den Brand, Nanongkai and Saranurak~\cite{bns}, and the recent rank-sensitive dynamic rank and matching algorithms of van den Brand, Kumar and Zhang~\cite{vkbz}. The last gives $\softO(r^{1.405})$ update time for actual rank $r$, using the rectangular exponent bounds employed in that paper. Our cap-dependent numerical exponent uses a stronger, expressly assumed catalog input. It is not a claim of improvement over every existing dynamic algorithm re-instantiated with the same arithmetic law; actual-rank dependence and fixed-cap dependence are also different. Rank sensitivity via bordered elimination and random rank compression are classical algebraic techniques. We prove a particular combination designed to make those operations economical on arbitrary persistent histories, and compare with the documented routine rather than assert first discovery of all ingredients.
+
+\section{Contract and results}
+Let the ambient matrix be $A\in\F^{m\times n}$, with $m,n\ge1$. A version represents an arbitrary matrix reached from $A_0$ by a history of single-entry increments. Fix $1\le R\le\min(m,n)$, promised to bound the rank of every intended \emph{public} version. There is no promise of invertibility or of bounded nullity. The rank cap is not verified. Let $H\ge1$ bound the total number of public operations (including queries), and let $0<\eta<1$ be an error tolerance. Let $s_0$ denote the number of initial sparse additive records (a dense input may be scanned). All versions are retained; the version tree grows by attaching one leaf to any existing version. A fork aliases an existing handle. No merge or deletion of versions is required.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Operation & Meaning \\\midrule
+$\op{Add}(v,i,j,\delta)$ & Return a new version for $A_v+\delta e_i e_j^\T$. \\
+$\op{Rank}(v),\ \op{Fork}(v)$ & Return the rank, or alias the handle. \\
+$\op{RankAfter}(v,\Delta)$ & Return $\rk(A_v+\Delta)$, where $\Delta$ is a list of $s\le R$ entry increments, without creating a version. \\
+$\op{Pair}(v,w)$ & Return $\big(\rk(A_w-A_v),\rk[A_v\ A_w],\rk\left[\begin{smallmatrix}A_v\\A_w\end{smallmatrix}\right]\big)$. \\
+$\op{Force}(v,b,\ell)$ & For sparse $b\in\F^m$, $\ell\in\F^n$, return \emph{inconsistent} if $A_vx=b$ has no solution; otherwise \emph{ambiguous} if $\ell^\T x$ is not constant over solutions, or \emph{fixed} with that constant. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The pair output gives intersection dimensions by subtracting each join dimension from the sum of the two historical ranks. Let $d(v,w)$ be the number of edit edges on the undirected version-tree path between them; repeated edits to the same coordinate are permitted. For Force, let $b_0$ and $\ell_0$ be the numbers of supplied nonzero coordinates in the two sparse vectors.
+
+\paragraph{Cost model.} Work is measured in exact field arithmetic in an extension $\K\supseteq\F$ and ordinary indexed word operations. We take an explicitly sampleable finite set $\mathcal S\subseteq\K$ of size $q$; the required $q$ is polynomial in the dimensions, horizon, and $1/\eta$ up to logarithms. A fixed finite base field can use a supplied finite extension of degree $O(\log((m+n+H+2)/\eta))$, with polylogarithmic base-field arithmetic overhead. Over an infinite field the scalar model does not bound rational bit lengths or floating-point error. We count $\K$ elements and words, not individual bits. The symbol $\softO$ suppresses powers of logarithms of $m+n+H+s_0+2$ and $1/\eta$, including the costs of sparse sketches and persistent RAM access. The horizon is for sampling, not look-ahead. We assume a sequential manager, hidden internal state and randomness, and public handles assigned in deterministic logical order. A failure flag is permitted. Guarantees are not lock-free concurrency or crash-durability claims.
+
+\begin{theorem}[RankLens]\label{thm:main}
+Assume the formal rectangular multiplication upper law of Input M below and the inverse backends specified in Section~\ref{sec:input}. For each fixed $\eps>0$ the following two profiles exist, with probability at least $1-\eta$ that all intended public operations succeed and all public answers over the horizon are exact, including against an output-adaptive adversary.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xcc@{}}
+\toprule
+ & Real-time & Compact \\
+\midrule
+Initialization & $\softO(m+n+s_0+R^{9/4+\eps})$ & same \\
+Entry update & $\softO(R^{1.30992+\eps})$ worst case & $\softO(R^{1.31+\eps})$ amortized \\
+Rank, fork & $O(1)$ & $O(1)$ \\
+Inverse readout exponent $\theta$ & $1.30992$ & $12991/9920$ \\
+Retained space after $U$ edits & $\softO(m+n+R^{9/4+\eps}+UR^{1.30992+\eps})$ & $\softO(m+n+R^2+UR^{37/31})$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+For either profile, all read-only queries have worst-case bounds
+\begin{align*}
+\op{RankAfter}(v,\Delta)&:\quad\softO\big(\min\{R^{9/4+\eps},(s+1)^2 R^{\theta+\eps}\}\big),\\
+\op{Pair}(v,w)&:\quad\softO\big(\min\{R^{9/4+\eps},(d(v,w)+1)^2 R^{\theta+\eps}\}\big),\\
+\op{Force}(v,b,\ell)&:\quad\softO\big(b_0+\ell_0+(1+b_0)(1+\ell_0)R^{\theta}\big).
+\end{align*}
+RankAfter for the empty list and Pair of a handle with itself take constant time. The Force bound is deliberately loose for empty vectors; the implemented formula uses at most $O((b_0+\ell_0)L+b_0\ell_0 L^2)$ inverse-entry probes, where $L$ is the logarithmic layer count in Section~\ref{sec:sketch}. Queries create no logical versions. Their temporary workspaces may be reused. In the compact profile the small-matrix factorization and query scratch use $\softO(R^2)$ space; in the real-time profile the displayed conservative space bound also covers peak scratch. The stated rank and pair costs do not depend on version-tree height. No one-sided-error claim is made for arbitrary unlucky random choices.
+\end{theorem}
+
+\begin{corollary}[Improvement for local history comparisons]\label{cor:local}
+Let $\beta\ge0$ be fixed, with $\beta<(9/4-1.30992)/2=0.47004$. For $d(v,w)=O(R^\beta)$ the real-time Pair bound is $\softO(R^{1.30992+2\beta+\eps})$. This is a strict power saving over the $O_\eps(R^{9/4+\eps})$ static pair-computation bound documented in BranchRank, for sufficiently small exponent slack, while retaining its update and rank-query exponents. The ambient-map initialization overhead in RankLens is an explicit additional cost, as are constant factors for the enlarged completion.
+\end{corollary}
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Edit distance $d$ & Static pair exponent & RankLens upper exponent (real-time) \\\midrule
+$O(1)$ & 2.25 & 1.30992\\
+$O(R^{1/4})$ & 2.25 & 1.80992\\
+$O(R^{2/5})$ & 2.25 & 2.10992\\
+$O(R^{1/2})$ & 2.25 & 2.25 (fallback)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The numbers exclude polylogarithms and positive exponent slack. The comparison concerns upper bounds of specified algorithms, not an unconditional lower bound on historical pair queries. The full interface remains well-defined even if versions lie on unrelated branches.
+
+\section{Accepted arithmetic and persistence inputs}\label{sec:input}
+\paragraph{Input M (catalogued upper bounds).} For fixed positive rational $x\ge y\ge z$ we adopt the formal division-free rectangular multiplication upper bound
+\begin{equation}\label{eq:rho}
+\omega(x,y,z)\le\rho(x,y,z):=x+y+\frac{\max\{0,(x+y)z-xy\}^2}{4xyz},
+\end{equation}
+with symmetry under argument permutation and arbitrary fixed positive slack. This is the upper-law interpretation used in BranchWood and BranchRank, recorded in ProveIt's OpenAI family 379 Lean catalog~\cite{webrect,upstream}. It implies square exponent $\omega\le9/4$ and balanced half-thin exponent $\omega(1,1/2,1)\le2$. The printed square-exponent manuscript alone would not imply all of \eqref{eq:rho}. We accept the full input as requested; neither the upstream theorem nor its formalization was independently checked. For extensions of a fixed base field, a fixed bilinear kernel over the base field remains valid over the extension, because its polynomial identities persist. This avoids assuming that field-dependent constants are uniform over unrelated finite fields. Standard fast elimination gives rank computation and inverse initialization in $O_\eps(N^{9/4+\eps})$ arithmetic operations~\cite{bunch}. Fixed-size recursive kernels with one recursive product live at a time can use quadratic workspace, as in BranchWood. The space of space-conscious elimination follows by block recursion with quadratic arrays and geometrically decreasing square scratch. Elementary pivoted elimination is sufficient if initialization and fallback exponent are not required.
+
+\paragraph{Input I (inverse backend).} An inverse backend stores a nonsingular $N\times N$ matrix, supports single-entry additions that preserve nonsingularity, and returns arbitrary inverse entries. Denote its update, query, and retained space costs by $T_I(N),Q_I(N),S_I(N,V)$ for $V$ accepted internal edits. The reduction below only invokes this interface. In particular it never requires a backend to maintain an inverse of a singular matrix.
+
+For the real-time profile we use the known worst-case dynamic inverse algorithm of van den Brand, Nanongkai and Saranurak~\cite{bns}, in the parameter form used by BranchRank:
+\begin{align}
+T_I(N)&=O_\eps\big(N^{a+b}+N^{\omega(1,a,b)-a+\eps}+N^{\omega(1,1,b)-b+\eps}\big),\label{eq:bns}\\
+Q_I(N)&=O(N^{a+b}),\qquad 0<a\le b\le1.\notag
+\end{align}
+For $a=50324/100000$, $b=80668/100000$ the three exponent terms, replacing $\omega$ by $\rho$, are exactly
+\[
+\frac{8187}{6250},\quad
+\frac{830880435083034729}{634302567500000000},\quad
+\frac{26417}{20167}.
+\]
+The latter two are less than the first, $1.30992$. The accompanying test script verifies these rational inequalities without floating-point arithmetic.
+
+We make the indexed RAM backend fully persistent by representing its addressed memory as a path-copied binary trie. Each scalar read or write incurs a logarithmic overhead in the maximum polynomial address space (including persistent arena addresses); each write allocates at most one search path. Save the root and bounded control/register state at the end of every update. Start an update from the saved root of its specified parent. Worst-case bounds, unlike ephemeral amortized credits, survive this simulation independently of the branch choice. The fixed-size control state, counters, and allocation high-water marks may be stored in the same address map. Old roots remain valid; a read-only inverse query may discard scratch and any temporary root after the operation. Initialization time is $\softO(N^{9/4+\eps})$ and its conservative retained-space upper bound is the number of cells written times the trie overhead. This is a theoretical implementation, not a claim that the reference code runs the fast arithmetic kernels.
+
+The compact option imports BranchWood~\cite{branchwood}, under the same law: $T_I=O_\eps(N^{1.31+\eps})$ amortized over the entire inserted version tree, $Q_I=O(N^{12991/9920})$ worst case, and $S_I=O(N^2+VN^{37/31})$ including peak scratch. It uses $O_\eps(N^{9/4+\eps})$ initialization with quadratic space. Its disjoint branch charges are essential; we do not simulate an amortized ephemeral structure by path copying and assert the same amortization.
+
+\section{Sparse outer projections}\label{sec:sketch}
+We give a simple independent construction of a sparse sketch rather than require a particular implementation of BranchRank's sketch. It is slightly wasteful in logarithmic factors and in ambient-map storage. Write $k_0=2R+1$, let $L\ge1$ be a layer count chosen later, and let $K=2k_0 L$. Each column of $S\in\K^{K\times m}$ is specified by $L$ independently uniform buckets, one of $2k_0$ possible rows in each layer, and independent coefficients from $\mathcal S$ at those locations. All other entries vanish. Let $T\in\K^{n\times K}$ be the transpose of an independently sampled matrix of the same kind. We store all ambient coordinate maps in $O((m+n)L)$ words. The compressed version is
+\begin{equation}\label{eq:sketch}
+ B_v=SA_vT\in\K^{K\times K}.
+\end{equation}
+The two sketches never change. Each public entry increment makes at most $L^2$ single-entry increments in $B_v$; the intermediate compressed matrices may have ranks above the public cap, and will not be exposed to users.
+
+\begin{lemma}[Sparse subspace embedding]\label{lem:sparse}
+For a fixed $t$-dimensional subspace $W\subseteq\K^m$, $t\le k_0$, the restriction of $S$ to $W$ is injective except with probability at most $t2^{-L}+t/q$. The analogous claim holds for right multiplication by $T$ on a fixed row subspace.
+\end{lemma}
+\begin{proof}
+Represent a basis of $W$ as the columns of an $m\times t$ matrix $C$. Select $t$ independent rows with coordinate indices $J$. For each $j\in J$ and each layer, the probability its chosen bucket collides with another index of $J$ is at most $(t-1)/(2k_0)<1/2$. Layer choices are independent, so the probability that some $j$ has no isolated bucket is at most $t2^{-L}$. If every $j$ has an isolated bucket in some layer, choose one such bucket per index. They are distinct sketch rows. The determinant of the corresponding $t\times t$ submatrix of $SC$ is a polynomial in the sampled coefficients of total degree at most $t$. It is nonzero: assign coefficient one to the chosen locations and zero to all other locations, obtaining the independent rows of $C$, up to permutation. The assignment need not lie in $\mathcal S$; nonzero polynomial identity is enough. Schwartz--Zippel~\cite{schwartz,zippel} bounds the probability of its vanishing on the independent samples by $t/q$. Rank cannot increase under a linear projection. Transposing proves the other assertion.
+\end{proof}
+
+Consequently for any fixed matrix $A$ of rank at most $k_0$, injectivity on its column and row spaces ensures $\rk(SAT)=\rk(A)$. Moreover $\col(AT)=\col(A)$ and $\rowsp(SA)=\rowsp(A)$ under the corresponding rank-preservation events. For a pair of public matrices $A,D$, rank preservation for their own spaces and for the spaces of $A-D$, $[A\ D]$, and $\left[\begin{smallmatrix}A\\D\end{smallmatrix}\right]$ suffices for all pair outputs on their compressed matrices to be correct. For example,
+\[
+\col[AT\ DT]=\col[A\ D],\qquad
+\rk[ SAT\ SDT]=\rk[A\ D]
+\]
+when $T$ preserves each row space and $S$ is injective on the join. All these spaces have dimension at most $2R$. For RankAfter the new matrix has rank at most $R+s\le2R$. The augmented spaces for Force have dimension at most $R+1$.
+
+\section{A fixed-size switchable completion with readouts}\label{sec:gadget}
+Let $B$ be a square $K\times K$ compressed matrix of rank $r$ and deficiency $d=K-r$. Sample independent dense $K\times K$ matrices $U,V,W_o,W_i$, all entries from $\mathcal S$. These are private, fixed for the entire version tree, and independent of $S,T$. Let $E_d$ be the diagonal matrix with first $d$ diagonal entries one and the others zero, and $F_d=\I-E_d$. Define the following $5K\times5K$ matrix, with block order $(x,y,z,h,o)$:
+\begin{equation}\label{eq:gadget}
+M(B,d)=\begin{pmatrix}
+ B&U&0&0&0\\
+ V&0&F_d&-W_i&0\\
+ 0&F_d&E_d&0&0\\
+ 0&0&0&\I&0\\
+ 0&-W_o&0&0&\I
+\end{pmatrix}.
+\end{equation}
+The fourth and fifth blocks are readout ports; they contribute identity diagonal blocks after putting $h$ first and $o$ last. They therefore do not affect nonsingularity. Switching the deficiency by one changes just three scalar entries of $M$ (two entries of $F_d$ and one of $E_d$), even though the regularizers and readout panels are dense. Their costs are paid once at initialization.
+
+\begin{lemma}[Minimal border]\label{lem:border}
+For a fixed $B$ of rank $r$, $M(B,k)$ is singular for all $k<K-r$, regardless of random choices. For $d=K-r$, $M(B,d)$ is nonsingular except with probability at most $2d/q$. These facts are independent of the choices of $W_o,W_i$.
+\end{lemma}
+\begin{proof}
+Eliminate the input/output identity blocks. For inactive indices $j>k$ the $z$ equations fix $y_j$ from their own right-hand sides, and the $y$ equations then fix $z_j$. For active indices $j\le k$, the $z$ equations fix $z_j$ and leave the $k$ bordered coordinates $y_j$. Thus nonsingularity is equivalent to that of
+\begin{equation}\label{eq:border}
+C_k=\begin{pmatrix}B&U_{[:,1:k]}\\V_{[1:k,:]}&0\end{pmatrix}.
+\end{equation}
+If $k<d$, $\ker B\cap\ker V_{[1:k,:]}$ has positive dimension. A nonzero vector in it yields a null vector of $C_k$. At $k=d$, choose row and column bases transforming $B$ to $\mathrm{diag}(\I_r,0_d)$. In those bases choose border columns and rows to be the last $d$ coordinate vectors and covectors. The resulting $C_d$ is invertible. Hence its determinant is a nonzero polynomial in the regularizers of total degree at most $2d$, because at most $d$ entries from each of its off-diagonal rectangular blocks occur in any determinant monomial. Schwartz--Zippel gives the result. The case $d=0$ is deterministic.
+\end{proof}
+
+\begin{lemma}[Readout identities]\label{lem:read}
+Suppose the true minimal completion $C_d$ is nonsingular. Write its inverse as
+\[
+ C_d^{-1}=\begin{pmatrix}G&J\\D&0\end{pmatrix}
+\]
+where $G$ is $K\times K$, $J$ is $K\times d$, and $D$ is $d\times K$. Then $\col J=\ker B$, $\ker D=\col B$, $BG B=B$, and $G$ inverts $B$ between the complements picked by the border. Let $\bar J$ be $J$ padded with $K-d$ zero columns and $\bar D$ be $D$ padded with $K-d$ zero rows. In $M^{-1}$ the blocks $(x,x)$, $(o,x)$, and $(x,h)$ are respectively
+\begin{equation}\label{eq:readouts}
+ G,\qquad W_o\bar D,\qquad \bar J W_i.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $U_d,V_d$ for the active border. Since $B$ has rank $K-d$, invertibility of $C_d$ implies $\col U_d$ is a complement to $\col B$: the top equations must be surjective, and dimensions sum to $K$. Likewise $V_d$ restricts to an isomorphism from $\ker B$ onto $\K^d$. For right-hand side $(0,c)$ of $C_d$, the equation $Bx+U_d y=0$ forces $y=0$, and $x$ is the unique kernel vector with $V_dx=c$. This proves the zero lower-right block and the statement about $J$. For right-hand side $(b,0)$ the decomposition $b=Bx+U_d y$ is unique at the level of $Bx,y$, with $x\in\ker V_d$. The coefficient map $b\mapsto y=D b$ has kernel $\col B$ and $D U_d=\I_d$. On $\col B$, $G$ gives the unique inverse image in $\ker V_d$, and $GU_d=0$. In particular $BGB=B$. Elimination of inactive coordinates sets inactive $y$ to zero when $z$ has zero right-hand side. For $x$-block input $b$, the $o$ solution equals $W_o y=W_o\bar D b$. For $h$-block input $c$, the $y$ equations gain $W_i c$, giving $x=\bar J W_i c$. The $x$-to-$x$ block is $G$, as claimed.
+\end{proof}
+The two readouts summarize the left and right nullspaces without requiring their explicit materialization. The extra dimension is a constant-factor increase, not an extra factor in the exponent.
+
+\section{Safe constant-size transitions}\label{sec:detour}
+When $B$ receives a single-entry addition its rank changes by at most one. Given the current true deficiency $d$, consider $k=d-1,d,d+1$ in increasing order, clipped to $[0,K]$. Candidate $M(B',k)$ differs from $M(B,d)$ in at most four entries. Test nonsingularity without touching the backend. For a list of $c$ differences $\delta_j e_{i_j}e_{j_j}^\T$, put $P=[\delta_j e_{i_j}]$ and $Q=[e_{j_j}]$. The determinant lemma gives
+\begin{equation}\label{eq:detlemma}
+\frac{\det(M+PQ^\T)}{\det M}=\det(\I_c+Q^\T M^{-1}P).
+\end{equation}
+The latter determinant uses $c^2$ inverse reads and $O(c^3)$ arithmetic. Choose the first nonsingular candidate. On the success event of Lemma~\ref{lem:border} for $B'$, it has the true new deficiency, because all smaller candidates are identically singular. An unlucky choice can cause failure or an incorrect deficiency; the global probability proof handles both.
+
+It is not safe to apply the four edits directly, since some prefix may yield a singular matrix. The following small detour is deterministic even with adversarial entry values.
+\begin{lemma}[Interpolation detour]\label{lem:detour}
+Let $M$ and $M+\sum_{j=1}^c D_j$ be nonsingular, with each $D_j$ supported at one scalar entry, and $c$ bounded by a constant. If the field contains more than $2c^2$ elements, a path of at most $2c$ single-entry additions connects the two matrices through nonsingular intermediates. Finding it costs $O_c(1)$ inverse-entry queries and scalar operations at the starting matrix, plus the accepted backend edits.
+\end{lemma}
+\begin{proof}
+For a scalar $t$, first apply $tD_1,\ldots,tD_c$, then $(1-t)D_1,\ldots,(1-t)D_c$. Each of the $c$ first-leg determinants is a polynomial of degree at most $c$ in $t$ and is nonzero at $t=0$; each of the $c$ second-leg determinants is nonzero at $t=1$. The degree bound follows either from multilinearity or \eqref{eq:detlemma} relative to the original $M$. The product is a nonzero polynomial of degree at most $2c^2$. Test $2c^2+1$ distinct field scalars and choose one where all determinants are nonzero. Each test uses the same constant-size inverse submatrix and only constant work. Executing the chosen edits is legal. Zero increments may be omitted. This also handles repeated support locations.
+\end{proof}
+For a single ambient edit repeat this procedure for the at most $L^2$ compressed scalar increments, with the public handle published only at the end. Intermediate roots in the inverse backend are private; they may remain allocated and count toward its space. Independently maintain an immutable compressed matrix $B$ in a path-copied indexed array, for the fallback routine. It costs $O(L^2\log(K+2))$ time and words per ambient edit, after $O(K^2)$ initialization. If a candidate cannot be found, signal failure; no previously published logical handle is corrupted. The root rank is computed by static elimination, the root completion is built and checked, and all subsequent accepted roots are nonsingular.
+
+\section{Sparse sensitivity via the $2s$ reduction}\label{sec:sensitivity}
+The central query is local to a version. Let $B$ have rank $r$, and let $P,Q\in\K^{K\times s}$, with the understanding that $Q^\T$ is the row-factor matrix. In RankAfter each column of $P$ has at most $L$ nonzero coordinates ($\delta_j S e_{i_j}$), and each row of $Q^\T$ has at most $L$ ($e_{j_j}^\T T$). No linear independence among those columns or rows is required. With the minimal border of Lemma~\ref{lem:read}, define
+\[
+ X_0=DP,\qquad Y_0=Q^\T J,\qquad Z=\I_s+Q^\T GP.
+\]
+\begin{lemma}[Rank perturbation identity]\label{lem:identity}
+For every $P,Q$ (without sparsity restrictions),
+\begin{equation}\label{eq:identity}
+\rk(B+PQ^\T)=r-s+\rk\begin{pmatrix}0_{d\times d}&X_0\\-Y_0&Z\end{pmatrix}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take the two equivalent rank computations for the augmented matrix
+\[
+\begin{pmatrix}B&P\\-Q^\T&\I_s\end{pmatrix}.
+\]
+Eliminating its nonsingular $\I_s$ block gives rank $s+\rk(B+PQ^\T)$. For the other elimination use domain decomposition $\K^K=\ker V_d\oplus\ker B$, and range decomposition $\K^K=\col B\oplus\col U_d$. Choose bases so that the restriction of $B$ on the first summand is represented by $\I_r$, the last domain basis is the columns of $J$, and the last range basis is the columns of $U_d$. In these bases the matrix is
+\[
+\begin{pmatrix}\I_r&0&P_1\\0&0&DP\\-Q_1&-Q^\T J&\I_s\end{pmatrix}.
+\]
+Here $Q_1 P_1=Q^\T GP$, since $G$ is exactly the inverse between the first summands and kills the second range summand. Elimination of $\I_r$ gives rank $r+\rk\left(\begin{smallmatrix}0&X_0\\-Y_0&Z\end{smallmatrix}\right)$. Equating the expressions proves the identity. No division by a singular submatrix occurs.
+\end{proof}
+
+The $d$ blocks might be large. Let $W_o^{(s)}$ denote the first $s$ rows of $W_o$ restricted to active columns, and $W_i^{(s)}$ the first $s$ columns of $W_i$ restricted to active rows. Set
+\begin{equation}\label{eq:small}
+ X=W_o^{(s)}X_0,\quad Y=Y_0W_i^{(s)},\quad
+ H_s=\begin{pmatrix}0_{s\times s}&X\\-Y&Z\end{pmatrix}.
+\end{equation}
+These matrices are obtained from the three inverse blocks \eqref{eq:readouts}. We do not form $J$ or $D$ in full.
+
+\begin{lemma}[Two-sided rank compression]\label{lem:compress}
+For fixed $B,P,Q$ and a successful minimal border, $\rk H_s$ equals the rank on the right of \eqref{eq:identity}, except with probability at most $2s/q$ over $W_o,W_i$ (assuming $s\le K$). Conditional on the border, the two random panels are independent.
+\end{lemma}
+\begin{proof}
+If $W_o^{(s)}$ is injective on $\col X_0$ and $Y_0W_i^{(s)}$ has the same column space as $Y_0$, the rank is preserved. First precompose the $d$-dimensional domain block with $W_i^{(s)}$. The image is unchanged because it depends on those domain coordinates only through $Y_0$; arbitrary vectors of $\col Y_0$ are still obtainable. Then postcompose the top range coordinates with $W_o^{(s)}$. This is injective on the image of the whole matrix: any vector there has top component in $\col X_0$ and the bottom component is unchanged. For a fixed subspace of dimension $t\le s$, an $s\times d$ matrix with independent coefficients from $\mathcal S$ fails to be injective with probability at most $t/q$, by the nonzero minor polynomial argument. The same applies by transposition to the row space of $Y_0$. A union bound proves the assertion, including $d=0$.
+\end{proof}
+
+\paragraph{Algorithm and cost.} Given the $s$ edits, form sparse factors and compute the entries of $X,Y,Z$ by summing the corresponding inverse entries: $X$ and $Y$ cost $O(s^2L)$ probes and $Z$ costs $O(s^2L^2)$ probes. Compute the rank of $H_s$ and return $r-s+\rk H_s$. This uses
+\begin{equation}\label{eq:localcost}
+ O\big(s^2L^2(1+Q_I(5K))+s^{9/4+\eps}\big)
+\end{equation}
+work using fast elimination. The small factorization uses quadratic scratch. The bound also holds if a perturbation contains duplicate coordinates or zeros. An alternative algorithm materializes $B+PQ^\T$ in $O(K^2+sL^2)$ time and computes its rank in $O_\eps(K^{9/4+\eps})$. Choose the cheaper bound based on $s,K$ (the polynomial crossover can be fixed at initialization). With $s\le R$, either inverse-entry exponent in Theorem~\ref{thm:main} exceeds $1/4$, so the rank-factorization term in \eqref{eq:localcost} is absorbed up to exponent slack. Combining with outer rank preservation proves the RankAfter bound. The algorithm's memory never changes its historical version. The $s=1$ formula is especially simple: rank is $r-1$ plus the rank of $\left(\begin{smallmatrix}0&x\\-y&z\end{smallmatrix}\right)$, using three scalar readouts for a compressed entry perturbation. An ambient entry requires a constant number of sparse sums, up to logarithmic factors.
+
+\section{Historical subspace comparisons}\label{sec:pair}
+For a base matrix $B$ and $B'=B+PQ^\T$ one has the exact identities
+\begin{align}
+\rk[B\ B']&=r+\rk(DP Q^\T),\label{eq:coljoin}\\
+\rk\begin{pmatrix}B\\B'\end{pmatrix}&=r+\rk(PQ^\T J).\label{eq:rowjoin}
+\end{align}
+Indeed, subtracting the $B$ block from the $B'$ block leaves the join with $PQ^\T$. The quotient by $\col B$ is represented faithfully by $D$ because $\ker D=\col B$. For rows the map $\lambda^\T\mapsto\lambda^\T J$ has kernel $\rowsp B$ because $\col J=\ker B$, and dimensions agree. This proves both identities, with no assumption on the rank of $PQ^\T$.
+
+On the readout success event, $\rk(DP Q^\T)=\rk(XQ^\T)$ because the image of $DP Q^\T$ is contained in $\col DP$. Similarly $\rk(PQ^\T J)=\rk(PY)$, because the map $W_i^{(s)}$ preserves the column space of $Y_0$ and hence of $P Y_0$. These reductions use the same two compressed blocks $X,Y$ as RankAfter, without $Z$. Only at most $sL$ coordinates occur in either factor's support. Compute $XQ^\T$ restricted to its nonzero-support columns and $PY$ restricted to its nonzero-support rows using $O(s^2 L)$ arithmetic, by iterating the $O(sL)$ nonzero factor records. Rank computation by square padding uses $O_\eps((sL)^{9/4+\eps})$ operations. The two small join calculations thus cost $O(s^2L(1+Q_I(5K))+(sL)^{9/4+\eps})$ time. One may instead use the actual ambient support of the difference for rank distance: collect the distinct edited rows and columns, form their at most $s\times s$ submatrix of net increments, and compute its rank. This answer needs no randomness at all once the sparse difference has been collected. Under the outer projection events the joins computed on $B_v,B_w$ equal the requested ambient joins.
+
+\paragraph{Obtaining a nearby difference.} Each public version record stores its parent, depth, and incoming ambient edit (constant many words). Given $v,w$, climb the deeper of the two nodes until depths match, then climb both until the same node is reached. Accumulate negative increments from the path from $v$ to their lowest common ancestor and positive increments from the path from $w$. Their sum is $A_w-A_v$. Because the operation is additive, order is irrelevant. The number of records examined is exactly $d(v,w)$, and all support compression and sorting cost at most $O((d(v,w)+1)\log(d(v,w)+2))$. In particular there is no dependence on common ancestry depth. The climb is stopped when more than $R$ steps would be needed. A large distance triggers static computation of the three ranks from the saved compressed matrices, after materializing each in $\softO(K^2)$ time. Even for a short distance, compare the two cost bounds and choose the static route if cheaper. Stopping after $R$ steps contributes $O(R)$, absorbed by that route. For $v=w$ return $(0,r,r)$ immediately. This proves the asserted minimum bound for Pair, including pairs on incomparable branches. No new version or persistent query cache is required.
+
+\section{Sparse linear-system queries}\label{sec:force}
+Let the compressed right-hand side and row functional be
+\[
+ b'=Sb,\qquad \ell'^\T=\ell^\T T.
+\]
+They have at most $b_0 L$ and $\ell_0 L$ nonzero records before coalescing. On the relevant outer-projection events, $Bx=b'$ is consistent if and only if the ambient system $Az=b$ is consistent. To see this, $AT$ spans $\col A$ and $S$ is injective on $\col[A\ b]$, so $SATx=Sb$ implies $ATx=b$. Conversely a consistent ambient equation can be solved using $z$ in the image of $T$, since $AT$ spans $\col A$.
+
+For a consistent system, the functional $\ell^\T z$ is constant over solutions exactly when $\ell^\T\in\rowsp A$ (the annihilator of $\ker A$). The outer projection $T$ is injective on $\rowsp\left[\begin{smallmatrix}A\\\ell^\T\end{smallmatrix}\right]$, and $\rowsp(SAT)=\rowsp(AT)$, so this holds if and only if $\ell'^\T\in\rowsp B$. In that case the value of the compressed functional at any compressed solution is precisely the ambient invariant value. The map $z=Tx$ from a compressed solution gives an ambient solution as shown above.
+
+\begin{lemma}[Two scalar decisions and one scalar value]\label{lem:force}
+With a correct minimal border, consistency of $Bx=b'$ is equivalent to $Db'=0$. If consistent, constancy of $\ell'^\T x$ is equivalent to $\ell'^\T J=0$. In the constant case the value is $\ell'^\T G b'$. Testing the two conditions by the first row of $W_o\bar D$ and first column of $\bar J W_i$ respectively has error probability at most $2/q$ for a fixed query, conditional on the border and the outer projection. The value computation is exact whenever both conditions are correctly classified.
+\end{lemma}
+\begin{proof}
+The first equivalence is $\ker D=\col B$; the second is $\col J=\ker B$. When consistent, $G b'$ is a solution by the defining properties of $G$. A nonzero vector has a nonzero inner product polynomial with a random independent coefficient vector, vanishing with probability at most $1/q$. A zero vector is always mapped to zero. The two tests need not have independent failure events; a union bound suffices. Finally the value formula uses exact field arithmetic, and is independent of which complementary solution $G$ chooses when the functional is constant.
+\end{proof}
+The first test uses at most $b_0 L$ inverse entries; the second at most $\ell_0 L$, and the fixed-value query at most $b_0\ell_0 L^2$. Empty sparse vectors cause zero sums. Their dictionary coalescing can be done with sorting, within the logarithmic factors. All returned values lie in the embedded base field on the success event, since the ambient consistent system over $\F$ has a solution over $\F$ by elimination. A unique functional value is not a sampled solution and therefore does not leak random complement information. The public API deliberately does not return the full generalized inverse, an arbitrary solution, or nullspace vectors. For sparse $b,\ell$ of constant support this is a subquadratic worst-case scalar query even on singular matrices, with no new persistent edit. This proves the Force bound.
+
+\section{Simultaneous correctness and space}\label{sec:prob}
+Choose a layer count
+\[
+ L=\left\lceil\log_2\frac{128(H+1)k_0}{\eta}\right\rceil,
+ \qquad K=2k_0L,
+\]
+and a sample set $\mathcal S$ with at least
+\begin{equation}\label{eq:q}
+ q\ge \max\left\{33,\left\lceil\frac{128(H+1)(L^2+1)K}{\eta}\right\rceil\right\}
+\end{equation}
+elements. A field of size at least $q$ contains the required 33 distinct detour scalars (for at most four support entries), irrespective of the sampling method. All random matrices are sampled independently as specified. We count a field sample as constant work, or polylogarithmic work in a random-bit model. Larger fields and sample sets only help the error bounds.
+
+For a fixed correct public transcript of length at most $H$, the following union bound suffices.
+\begin{enumerate}
+\item For the outer sketch, impose injection on the column and row spaces of all public matrices and hypothetical matrices, and on the relevant row or column joins and augmented systems. At most $20(H+1)$ fixed subspaces are required: each update contributes the new matrix's two spaces; each Pair uses the two versions' own spaces (already covered), the difference's two spaces, and one column/one row join; each RankAfter needs two new spaces; each Force needs an augmented column space and an augmented row space. Each dimension is at most $k_0$. By Lemma~\ref{lem:sparse} the total failure probability is at most $20(H+1)k_0(2^{-L}+q^{-1})$.
+\item Conditional on $S,T$, all compressed public and intermediate matrices of the intended edit history are fixed. The order of the $L^2$ compressed increments is fixed, not selected using $U,V$. There are at most $1+HL^2$ such matrices. By Lemma~\ref{lem:border}, require that every true minimal completion is nonsingular. This costs failure probability at most $2K(1+HL^2)/q$. Detours are deterministic; their intermediate completions need not have the canonical form \eqref{eq:gadget} and need no probability estimate, because they are explicitly tested to be invertible. The readout matrices do not affect nonsingularity.
+\item Conditional on the outer sketches and regularizers, each intended local rank or pair probe involves two fixed subspaces of dimension at most $s\le R$ in Lemma~\ref{lem:compress}; each Force query uses at most two scalar tests. The total failure probability is at most $2HK/q$. The general static fallback does not use the extra readout randomness.
+\end{enumerate}
+The sum is less than $\eta$ by the chosen constants. Shared randomness does not require independence across versions or queries; only the within-panel sampling and the union bounds are used.
+
+For an output-adaptive adversary, condition on its external random coins. Simulate an ideal interaction with the true mathematical operations and deterministic public handle identifiers; this fixes the intended operation sequence without reference to the hidden sketch coefficients. Apply the preceding bound to this ideal transcript. Until the first error, the real transcript agrees with it, so a first error can only occur at an event counted in the bound. Thus the same failure probability holds against an adversary seeing public outputs. This does not apply to an adversary observing internal random data, readout matrices, raw inverse values, memory addresses, or timing. The horizon counts queries as well as updates; there is no claim that one fixed random choice works for indefinitely many unbounded adversarial queries.
+
+\paragraph{Time and space proof of Theorem~\ref{thm:main}.} Outer maps cost $O((m+n)L)$; accumulating the initial sparse records costs $O(s_0 L^2+K^2)$; rank and completion initialization use $O_\eps(K^{9/4+\eps})$ time. A public update makes $O(L^2)$ constant-size transitions, each with $O(1)$ inverse reads and accepted edits. Thus its time is $O(L^2(T_I(5K)+Q_I(5K)+\log(K+2)))$, with the update part amortized only for the compact profile. Total internal accepted edits after $U$ attempted public updates are $V=O(UL^2)$, including private detour intermediates and failed partial paths. All inverse branches lie in one append-only backend version tree. Store the public compressed matrix roots separately in $O(K^2+UL^2\log(K+2))$ words, plus constant-size parent records and handles. The panels occupy $O(K^2)$ words once, not per version. Backend storage is $S_I(5K,V)$; add $O((m+n)L)$ for the ambient maps. Input records may be streamed into the initial compressed matrix and do not need to be retained; if an application retains them, add $O(s_0)$ external storage. The arithmetic query bounds have already been established in Sections~\ref{sec:sensitivity}--\ref{sec:force}. Substitute $K=\softO(R)$ and the imported backend bounds. This proves all claims. On failure, the backend is never asked to update through a singular intermediate; correctness, not the basic nonsingularity tests, is probabilistic. An implementation may stop the entire session after a failure flag. Numeric outputs on a bad random outcome need not be correct or one-sided.
+
+\section{A query-intensive profile and applications}
+The reduction is not tied to a balanced dynamic inverse. For example the dense-factor option of BranchInverse~\cite{branchinverse} under the half-thin input offers worst-case $O_\eps(N^{3/2+\eps})$ updates and $O(N^{1/2})$ entry queries, with $O(N^2+VN^{3/2})$ storage. Substituting it in RankLens gives a query-intensive profile with $\softO(R^{3/2+\eps})$ updates, $\softO((s+1)^2R^{1/2+\eps})$ sensitivity and local pair queries, and $\softO(m+n+R^2+UR^{3/2})$ storage. The square-rank fallback still costs $\softO(R^{9/4+\eps})$. The crossover is now at $s=R^{7/8}$ up to slack. This is a tradeoff, not a strict update improvement over BranchRank. The improvement is most useful for workloads with many read-only probes per edit.
+
+Three illustrative uses are the following.
+\begin{itemize}
+\item \textbf{Speculative constraints.} In a versioned linear equation system, test whether a few proposed coefficient changes alter its rank before actually publishing a new branch. Force determines whether a coordinate or sparse linear combination is implied by the constraints and sparse right-hand side.
+\item \textbf{Revision analysis.} The row join and intersection dimensions count independent equations common to two nearby matrix revisions; the column analog counts shared image directions. Rank distance reports a structural change measure different from the number of edited entries. A large edit-tree distance may still have a small net difference, but the guaranteed local bound uses the supplied list or the tree path, not an unproved ability to recover a sparse difference between arbitrary distant versions.
+\item \textbf{What-if graph matching size.} In a bipartite graph, assign independent field weights to allowed edges and use the resulting weighted bipartite adjacency matrix. Its generic rank is the maximum matching size, because a matching gives a nonzero minor polynomial (distinct matching permutations have distinct monomials), and a nonzero minor requires a matching. With fixed secret sampled weights and a public matching-size cap, RankAfter can test the matching-size effect of a small hypothetical edge batch without allocating a new graph version. The union bound must additionally cover all queried hypothetical graphs, each determinant witness of degree at most $R+s$, and the original public graph versions. Increase $q$ by a constant factor to absorb $O(HR/q)$ failure. This gives sizes, not matching witnesses, and the perturbations must describe legal insertions/deletions with net weight changes. The graph adapter is an application of the algebra, not a new stand-alone dynamic matching record.
+\end{itemize}
+
+\section{Verification, implementation boundary, and open directions}
+The distribution includes a pure-Python reference for prime fields. It constructs the $5K$ completion with two readout panels, verifies nonsingular candidates using small determinant tests, uses the interpolation detour, and stores immutable dense inverse snapshots updated by Sherman--Morrison. It implements RankAfter, Force, the local pair route and the static pair fallback, with optional sparse outer maps. The included seeded test run checks 399 branching updates, 1149 hypothetical-rank probes, 1149 Force probes, 1524 pair comparisons, 25 full inverse products, and a hand-constructed singular-prefix detour example. The run observes 134 deficiency switches and 34 nontrivial interpolating detours during updates. It checks the three exponent inequalities with exact rational arithmetic. The sparse-projection test uses a small selected collision-free coordinate set; it tests the adapter, not the probabilistic tail estimates. All numerical oracle comparisons use independent ordinary modular elimination. The paper's probability and asymptotic results follow from the proofs, not from these small tests.
+
+The reference intentionally uses a slow dense backend and elementary rank computation; it is not the asymptotically fast implementation or an empirical speed benchmark. The production version would use a persistent inverse backend with the specified bounds, sparse sketches, a path-copied compressed matrix, and a cost-based static fallback for larger sensitivity requests. It would require the relevant multiplication kernels, memory engineering, and additional parity tests before inclusion in Durable7. In particular we do not claim a uniform practical improvement in wall-clock time. No upstream repository was modified.
+
+The main technical open question is whether one can further reduce the $s^2$ number of readout probes, for example by giving the inverse backend an economical block-query interface. Another question is to obtain the same sensitivity bounds for rank-changing histories without a known cap, while maintaining replay-safe scale changes. A deterministic substitute for both independent rank embeddings and minimal random borders would be particularly useful. The present theorem does not settle these questions or establish a general lower bound.
+
+\begin{thebibliography}{99}\small
+\bibitem{branchrank} ProveIt, \emph{BranchRank: Rank-sensitive fully persistent linear algebra}, 3 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/branchrank_research.zip}{Research archive}. The paper and README within the archive were inspected; SHA recorded in source notes.
+\bibitem{branchwood} ProveIt, \emph{BranchWood: A two-scale fully persistent matrix inverse index}, 3 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/matrix-inverses/branchwood_persistent_matrix_inverse/paper.tex}{LaTeX source}.
+\bibitem{branchinverse} ProveIt, \emph{BranchInverse: Real-Time Fully Persistent Matrix Inversion and Determinants}, 3 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/matrix-inverses/BranchInverse_research/paper.tex}{LaTeX source}.
+\bibitem{durable} Durable7, \emph{Persistent data structures and authenticated collections}. \url{https://github.com/VladimirReshetnikov/Durable7}.
+\bibitem{webrect} ProveIt web catalog, OpenAI family 379, \emph{Euclidean tensor geometry and its applications to complexity and combinatorics}, Lean scope. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Catalogued declarations}.
+\bibitem{upstream} OpenAI, \emph{The matrix multiplication exponent is nine fourths} and linked rectangular statement, 24 Nov. 2026. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean#L121-L131}{Rectangular comparator}, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{linked declaration source}.
+\bibitem{ff} G. S. Frandsen and P. F. Frandsen, Dynamic matrix rank, \emph{Theoretical Computer Science} 410 (2009), 4085--4093. \href{https://doi.org/10.1016/j.tcs.2009.06.012}{DOI}.
+\bibitem{sankowski} P. Sankowski, Faster dynamic matchings and vertex connectivity, \emph{SODA}, 2007, 118--126.
+\bibitem{bns} J. van den Brand, D. Nanongkai and T. Saranurak, Dynamic matrix inverse: improved algorithms and matching conditional lower bounds, \emph{FOCS}, 2019, 456--480. \url{https://arxiv.org/abs/1905.05067}.
+\bibitem{vkbz} J. van den Brand, V. Kumar and D. J. Zhang, Dynamic Rank, Basis, and Matching, \emph{ICALP}, 2026, 45:1--45:26. \href{https://doi.org/10.4230/LIPIcs.ICALP.2026.45}{DOI}; \url{https://arxiv.org/abs/2605.09917}.
+\bibitem{bunch} J. R. Bunch and J. E. Hopcroft, Triangular factorization and inversion by fast matrix multiplication, \emph{Mathematics of Computation} 28 (1974), 231--236.
+\bibitem{schwartz} J. T. Schwartz, Fast probabilistic algorithms for verification of polynomial identities, \emph{JACM} 27 (1980), 701--717.
+\bibitem{zippel} R. Zippel, Probabilistic algorithms for sparse polynomials, \emph{EUROSAM}, LNCS 72, 1979, 216--226.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,339 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,microtype,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,pdftitle={BranchOrder: Persistent Range-Order Statistics with Faster Atomic Bulk Patches},pdfauthor={AI-assisted research note for ProveIt}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\OO}{\widetilde O}
+\newcommand{\MM}{\operatorname{MM}}
+\newcommand{\Inv}{\operatorname{Inv}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\title{\textbf{BranchOrder: persistent range-order statistics with faster atomic bulk patches}\\[4pt]\large Signed dominance, inversion counts, and exact cross-version queries}
+\author{AI-assisted research note for ProveIt}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We design a fully persistent index for a fixed-length array of weighted ordered records. It answers exact range inversion counts and two-range strict dominance and equality sums, including comparisons between arbitrary retained versions. Its central operation is an atomic patch of $k$ distinct positions. A signed histogram polarization identity reduces rebuilding the quadratic block-pair table to two rectangular matrix products and $O(ks)$ local work, where $s$ is a value-bucket scale. Assuming the exact rectangular matrix-multiplication exponent catalogued in ProveIt (OpenAI family 379), for $k\le n^\kappa$ and $5/8\le\kappa\le1$ the patch takes $O_\eps(n^{\theta(\kappa)+\eps})$ time, where
+\[
+\theta(\kappa)=\kappa+1-\frac{\kappa+1/2+\sqrt{(\kappa+1/2)^2-1/2}}4.
+\]
+At $k=\Theta(n)$ this is $n^{(13-\sqrt7)/8+o(1)}$ rather than $n^{3/2}$ for sequential square-root-block updates, or $n^{21/16+o(1)}$ for the same batch scheme using square blocking with exponent $9/4$. Queries and point updates cost $\OO(\sqrt n)$; a bulk patch retains only $\OO(n+k)$ new words. Exact canonical subtrees permit a cross-version dominance query in $\OO(\sqrt n+\min(d_I,d_J))$ time, where $d_I,d_J$ are the actual endpoint-version differences on the queried intervals, irrespective of history depth. An optional midpoint-checkpoint variant gives $\OO(n+M)$ retained space after $M$ point updates, $\OO(n^{1/3})$ amortized updates, and $\OO(n^{2/3})$ worst-case queries. We provide complete reductions, exact reference code and differential tests. The numerical fast-product exponents are conditional on the catalogued input; we claim improvements over specified comparison constructions, not an established universal record.
+\end{abstract}
+
+\section{Motivation and scope}
+Versioned collections (see the general persistence framework of Driscoll et al.~\cite{dsst}) are useful for immutable snapshots, branching experiments, undo, audit logs, and concurrent read-only views. Sorted maps and range-sum trees answer unary statistics well; they do not directly answer the binary question ``how many items in this interval exceed items in that interval?'' or the order-sensitive question ``how many inversions remain in this historical interval?'' A patch may change many positions at once, for example after a data cleaning pass or a batch of rank corrections. Applying independent point updates to a block-pair index repeats work on the same matrix of summaries.
+
+This paper presents \emph{BranchOrder}. It is a fixed-length, fully persistent array, not a variable-length sequence, with signed integer weights and strict order on integer keys. Inversions of the unweighted array measure disorder; equality counts measure concentration or the size of an equality join; strict two-range dominance counts measure the pairwise ordering of two subpopulations. With unit weights and no ties, a two-range dominance count is a Mann--Whitney-type comparison. All computations are exact. The data structure may be useful as a specialized index in an immutable collection library such as Durable7~\cite{durable}, not as a replacement for its general-purpose collections.
+
+The novelty sought here is the combination of (i) signed, \emph{output-table} patching using rectangular products, rather than applying each update to each block; (ii) exact difference-sensitive cross-version order queries, not just nearest-version queries; and (iii) an optional space--latency tradeoff for point-update histories. Static block summaries, range trees, exact interning, and midpoint marking have precedents. We make no priority claim for those components individually. In particular, the static range-query framework of Duraj et al.~\cite{dkpw} already uses block-pair tables and fast products for equality, with reductions to inversions; Ben-Eliezer and Even~\cite{be} further study static range pattern counting. Our static initializer is a direct weighted strict-order specialization, not asserted to be new in isolation. Section~\ref{sec:comparison} gives comparisons with explicit algorithms rather than an unsupported state-of-the-art claim.
+
+\section{Contract, computation model and imported input}\label{sec:model}
+Let $n\ge1$ be fixed. A version $v$ represents records $r_i^v=(a_i^v,w_i^v)$, $0\le i<n$, with keys $a_i^v\in[0,U)$, $U\le n^{O(1)}$ (allow a constant universe when $n=1$), and $|w_i^v|\le n^{O(1)}$. Empty ranges are allowed. An interval is half-open, $[l,r)$. Define
+\begin{align*}
+ W_v(I)&=\sum_{i\in I}w_i^v,\\
+ L_v(I,x)&=\sum_{i\in I}w_i^v\ind[a_i^v<x],\quad
+ H_v(I,x)=\sum_{i\in I}w_i^v\ind[a_i^v>x],\\
+ G_{u,v}(I,J)&=\sum_{i\in I,j\in J}w_i^u w_j^v\ind[a_i^u>a_j^v],\\
+ E_{u,v}(I,J)&=\sum_{i\in I,j\in J}w_i^u w_j^v\ind[a_i^u=a_j^v],\\
+ \Inv_v(I)&=\sum_{i<j,\ i,j\in I}w_i^v w_j^v\ind[a_i^v>a_j^v].
+\end{align*}
+The Cartesian-product queries deliberately allow overlapping intervals; a same-position pair contributes to equality, not strict dominance, when the versions coincide. Signed weights need not be positive. Setting every weight to one gives ordinary counts.
+
+The operations are initialization, record lookup, \textsc{Set}$(v,i,r)$, \textsc{Patch}$(v,\{(i,r_i)\})$ with distinct indices, and the queries above. Each successful nontrivial patch creates one logical version; any existing version can be its parent. Old versions remain valid. A no-op may return its input handle. The optional checkpoint mode in Section~\ref{sec:compact} is a separate point-update-only interface. No confluent merge, delete-version operation, authentication, or real-time worst-case bound for checkpoint rebuilding is assumed.
+
+Let $M$ count total nontrivial individual edits, even when several are in one patch, and let $V$ count retained logical versions. The word size is $\Theta(\log(n+M+2))$ with a sufficiently large fixed constant for weights, sums, and addresses. $\OO$ suppresses factors polynomial in $\log(n+M+2)$. Numerical exponents below use a polynomial operation horizon $M\le n^{O(1)}$, or retain these logarithmic factors separately. The notation $n^{e+o(1)}$ for an exponent upper bound is shorthand for $O_\eps(n^{e+\eps})$ for every fixed $\eps>0$, not an assertion about one uniformly optimized algorithm across all slack parameters. The core construction is a word-RAM algorithm; matrix multiplication is initially treated as an abstract exact backend with cost $\MM(a,b,c)$, including reading inputs and writing outputs. Scratch space is bounded by the backend's time plus explicitly stored arrays. Space bounds for versions count retained nodes (including the canonical arena) and not all scratch products ever computed. Sequential point processing can reclaim intermediate tables or count their allocations as an upper bound.
+
+\paragraph{Imported theorem.} The ProveIt web catalog~\cite{catalog,web379} records the square, dual, and rectangular exponent results of OpenAI family 379. In particular, for fixed positive exponents $x\ge y\ge z$, assume exact multiplication over $\mathbb Q$ of matrices of dimensions $n^x,n^y,n^z$ has arithmetic exponent
+\begin{equation}\label{eq:omega}
+ \Omega(x,y,z)=x+y+\frac{[\max\{0,(x+y)z-xy\}]^2}{4xyz},
+\end{equation}
+with the symmetric interpretation of the three dimensions. More precisely, only the upper bound is used: for each fixed triple and $\eps>0$ there is a cost $O_\eps(n^{\Omega+\eps})$ algorithm. The catalog's Lean index cites \texttt{OAI.LinearAlgebra.SpectralBooks.}\allowbreak\texttt{rectangular\_exponent}. The local package on rectangular algorithms~\cite{localrect} supplies the same formula. We take these results as given as requested, without independently certifying their proofs. No lower bound from them is needed. The algebraic identities and backend-parametric data structures below are unconditional.
+
+\begin{lemma}[Exact bounded-integer use of arithmetic upper bounds]\label{lem:word}
+For fixed positive shape exponents and $\eps>0$, the assumed rational arithmetic exponent gives an exact polynomially bounded integer matrix-product backend with word-RAM cost $O_\eps(n^{\Omega+\eps})$ up to polylogarithmic factors. The algorithm may have a very large shape- and slack-dependent constant.
+\end{lemma}
+\begin{proof}
+For clarity, fix a rational shape approximation and a sufficiently large \emph{constant} base instance. From its arithmetic upper bound extract a bilinear decomposition with at most a constant multiple of the circuit size: extract the homogeneous components of degrees $(0,0),(1,0),(0,1),(1,1)$ in the two input groups; each multiplication yields at most two products of linear forms. If the arithmetic formulation allows divisions, first expand around a rational point where denominators are nonzero, using truncated bidegree series; bilinear terms of the shifted output are the desired product. Equivalently one may take a tensor-rank upper bound directly from the exponent statement. The base decomposition has finitely many rational coefficients. Tensor recursion produces the powers of the base shape; at depth $t$ its additions, reads and outputs cost $O(t R^t)$ for constant base dimensions and rank $R$, since $R$ is at least each of the three base pairwise dimension products. Padding and rounding to neighboring powers changes dimension by at most a constant for a fixed rational shape. Choose the base sufficiently large and approximate a real triple from above by rational exponents to absorb the constant extraction factor, rounding and approximation in $\eps$.
+
+Choose one fixed prime $p$ avoiding all base coefficient denominators. All identities remain valid over $\mathbb Z/p^m\mathbb Z$, where $m=O(\log n)$ is large enough that $p^m$ exceeds twice the maximum absolute output of each product. Each coefficient denominator is a unit; coefficient residues can be computed once per size. Intermediate values are reduced modulo $p^m$, so their bit lengths do not grow with the rational circuit. Signed lifting at the end recovers the exact integer outputs. Modular arithmetic has at worst polylogarithmic overhead, absorbed by exponent slack. This is an existence construction with fixed algorithms for each chosen slack, not a claim of a practical explicit fast kernel.
+\end{proof}
+
+\section{Representation and unary range counts}\label{sec:repr}
+Choose block length $b$ and $K=\lceil n/b\rceil$ contiguous position blocks $C_0,\ldots,C_{K-1}$ (the last may be short). For version $v$, maintain two $K\times K$ integer tables:
+\begin{equation}\label{eq:tables}
+ B^v_{pq}=G_{v,v}(C_p,C_q),\qquad
+ T^v_{pq}=\begin{cases}B^v_{pq}&p<q,\\ \Inv_v(C_p)&p=q,\\0&p>q.\end{cases}
+\end{equation}
+The triangular table is not simply the triangular part of $B$: its diagonal is order-sensitive. Keep the pair $(B,T)$ in a persistent two-dimensional sum tree. A binary tree over rows holds at each node an inner column sum tree; a cell addition copies one outer root-to-leaf path and an inner path at each copied node. The structure has $O(K^2)$ nodes when built from dense arrays, supports rectangle sums and cell additions in $O(\log^2(K+1))$ time, and allocates $O(\log^2(K+1))$ nodes per cell change. Build inner trees for individual rows and merge corresponding nodes by addition at each outer parent, costing $O(K)$ per outer node. Dense materialization from the outer leaves also costs $O(K^2)$. Store both components in each scalar-pair aggregate.
+
+Independently, keep a full positional binary tree padded to the next power of two with a special dummy leaf. Each real leaf stores its ordered record; every node stores a persistent sparse binary trie on the key universe (pad it to a power of two), with the sum of weights at every trie node. A range is covered by $O(\log(n+1))$ disjoint positional nodes; a trie prefix sum takes $O(\log(U+1))$. Thus $W,L,H$ cost $\OO(1)$, and lookup $O(\log(n+1))$. Replacing one record removes its old weight and adds the new weight to the trie of each positional ancestor, copying $O(\log(n+1)\log(U+1))$ nodes. Signed cancellation must not remove a nonempty subtree merely because its total is zero; pruning is valid only when all leaf masses are zero. At initialization, merge the tries bottom-up. Each merge costs at most the sum of its input trie sizes, and at each positional level the total trie size is $O(n\log(U+1))$, yielding $\OO(n)$ time and space.
+
+\paragraph{Exact canonicalization.} Intern each positional leaf by its record (dummy distinguished) and each internal positional node by its height and the IDs of its two children. Use a global deterministic balanced search dictionary; key tuples occupy $O(1)$ words. The rank trie is a function of these contents and is not part of the key. If a node already exists, reuse its stored trie; otherwise compute it as above. By induction, equal-length subtrees have equal IDs if and only if their full positional record strings agree. This is exact structural interning, not a fingerprint or a probabilistic hash assumption. The global table can grow with the operation history, but it stores at most $\OO(n+M)$ positional and rank nodes in total, including intermediate roots constructed during patches. Interning costs only additional logarithms. It is sufficient to retain all interned nodes; a reclamation extension is not needed for the stated bounds.
+
+\section{Range and cross-version queries}\label{sec:query}
+For any interval $I$, let $I^\circ$ be the union of all complete blocks contained in $I$, with contiguous block-index range $P_I$, and let $\partial I=I\setminus I^\circ$. If there are no complete blocks, $I^\circ$ is empty. In all cases $|\partial I|<2b$ (or at most $2b$ suffices). The definition includes the possibly short final block when it is fully contained.
+
+\begin{lemma}[Same-version queries]\label{lem:query}
+With representation~\eqref{eq:tables}, any same-version dominance or inversion query takes $\OO(b)$ worst-case time, independent of the history.
+\end{lemma}
+\begin{proof}
+Partition the Cartesian product into complete-block pairs, left-fringe pairs, and remaining right-fringe pairs. Then
+\begin{align}
+ G_{v,v}(I,J)={}&\sum_{p\in P_I,q\in P_J}B^v_{pq}
+ +\sum_{i\in\partial I}w_i^v L_v(J,a_i^v)
+ +\sum_{j\in\partial J}w_j^v H_v(I^\circ,a_j^v).\label{eq:Gquery}
+\end{align}
+The sums are disjoint even for overlapping intervals. For inversion, the $T$-rectangle accounts for all pairs with both endpoints in $I^\circ$. Every other inversion either starts in the fringe or has a fringe right endpoint and a core left endpoint:
+\begin{align}
+ \Inv_v(I)={}&\sum_{p,q\in P_I}T^v_{pq}\notag\\[-2pt]
+ &+\sum_{i\in\partial I}w_i^v\bigl[L_v(I\cap[i+1,n),a_i^v)
+ +H_v(I^\circ\cap[0,i),a_i^v)\bigr].\label{eq:Iquery}
+\end{align}
+Use one rectangle sum and $O(b)$ unary range queries. In both formulas strict comparisons handle ties without subtraction of diagonal self-pairs.
+\end{proof}
+
+\begin{lemma}[Exact restricted differences]\label{lem:diff}
+For versions $u,v$ and interval $I$, enumerate the positions $D_I(u,v)=\{i\in I:r_i^u\ne r_i^v\}$ with both records in $O((1+|D_I|)\log(n+1))$ time. This bound holds regardless of the number of edits between the versions or the shape of the version tree.
+\end{lemma}
+\begin{proof}
+Traverse the two aligned positional roots, skipping disjoint intervals and equal IDs. Output a leaf only when its records differ. A fully contained unequal subtree contains a differing leaf by canonicalization. Charge its visit and any immediately pruned children to a differing descendant; at most $O(\log(n+1))$ ancestors per differing leaf are charged. There are only $O(\log(n+1))$ partially intersecting nodes along interval boundaries. This gives both total cost and $O(\log(n+1))$ stack space for the streaming iterator. Between outputs or exhaustion it traverses only $O(\log(n+1))$ nodes, by the same depth-first pruning argument (there can be no fully contained unequal subtree with no output).
+\end{proof}
+
+\begin{theorem}[Difference-sensitive cross-version dominance]\label{thm:cross}
+Let $d_I=|D_I(u,v)|$ and $d_J=|D_J(u,v)|$. Dominance and equality between arbitrary versions have worst-case query time $\OO(b+\min(d_I,d_J))$. The bound may also be capped by $\OO(1+\min(|I|,|J|))$ using direct scans of the smaller interval. In particular, two far-apart versions that agree on one query interval incur only the same-version cost.
+\end{theorem}
+\begin{proof}
+Two identities follow from linearity in one operand:
+\begin{align}
+ G_{u,v}(I,J)={}&G_{u,u}(I,J)+\sum_{j\in D_J}\left[w_j^v H_u(I,a_j^v)-w_j^u H_u(I,a_j^u)\right],\label{eq:crossright}\\
+ G_{u,v}(I,J)={}&G_{v,v}(I,J)+\sum_{i\in D_I}\left[w_i^u L_v(J,a_i^u)-w_i^v L_v(J,a_i^v)\right].\label{eq:crossleft}
+\end{align}
+Choose the smaller difference set without first enumerating the larger one: alternate advancement of the two iterators in Lemma~\ref{lem:diff} until one exhausts, buffering both partial outputs. At most $O(1+\min(d_I,d_J))$ yields or exhaustion attempts occur per iterator, each costing logarithmic time. Evaluate the corresponding identity with Lemma~\ref{lem:query}. For the direct cap, if $\min(|I|,|J|)\le b$, scan the smaller interval using one unary range count per record. Otherwise the difference algorithm costs $\OO(b+\min(d_I,d_J))=\OO(1+\min(|I|,|J|))$ as well. In compact mode the same argument uses threshold $b+h$. Empty intervals return zero immediately. Finally,
+\[
+ E_{u,v}(I,J)=W_u(I)W_v(J)-G_{u,v}(I,J)-G_{v,u}(J,I).
+\]
+Strict order partitions all ordered pairs, including ties and overlaps. The two calls have the same difference-count bound. The reference implementation realizes both algorithms and this threshold selection.
+\end{proof}
+
+\section{Point edits: an exact persistent baseline}\label{sec:point}
+Suppose position $i\in C_p$ changes from $(a,w)$ in $v$ to $(c,z)$ in $v'$. Let $F$ be the old signed per-block measure on keys, and $F'$ the new one. Change the left operand in $G$ first, then the right operand. For every $q$, add to cell $(p,q)$
+\begin{equation}\label{eq:row}
+ zL_v(C_q,c)-wL_v(C_q,a),
+\end{equation}
+and to cell $(q,p)$ add
+\begin{equation}\label{eq:col}
+ zH_{v'}(C_q,c)-wH_{v'}(C_q,a).
+\end{equation}
+The new rank root is already constructed before the latter is evaluated. Using the old root twice would lose the quadratic self-interaction at $(p,p)$; the two-stage formula avoids this error. On strictly upper-triangular cells apply the same increments to $T$. On the diagonal $(p,p)$ use instead the inversion delta
+\begin{align}\label{eq:diag}
+ \Delta \Inv(C_p)={}&z\bigl[H_v(C_p\cap[0,i),c)+L_v(C_p\cap[i+1,n),c)\bigr]\\
+ &-w\bigl[H_v(C_p\cap[0,i),a)+L_v(C_p\cap[i+1,n),a)\bigr].\nonumber
+\end{align}
+No other intra-block inversion changes. Apply this increment exactly once. Lower triangular $T$ stays zero.
+
+\begin{theorem}[Point-update bound]\label{thm:point}
+Fully persistent point assignments cost $\OO(K)$ worst-case time and new retained words. A $k$-record patch by sequential assignments costs $\OO(kK)$ time and at most that much new space. The point-query balance at $b=\lceil\sqrt n\rceil$ is $\OO(\sqrt n)$.
+\end{theorem}
+\begin{proof}
+Each of the $2K$ increments takes a constant number of unary queries and one persistent two-dimensional cell addition. The positional edit and diagonal correction cost polylogarithmic time. All earlier roots remain valid. More generally, for $P$ point-edited records processed by the sequential method and $Q$ bulk patches among $M$ total edits, total retained storage is $\OO(n+K^2+M+PK+QK^2)$. Sequential composition is valid for distinct indices and exposes only the final version handle. Intermediate canonical nodes are included in the bound.
+\end{proof}
+
+The point bound uses classical methods and is not a claimed improvement over existing ephemeral or persistent block-summary point updates. It is the baseline for the new bulk method.
+
+\section{Value buckets and fast initialization}\label{sec:init}
+Let $s\ge1$ be an integer. Sort the records by key and group equal keys without splitting any group. A group of size $>s$ is placed in its own \emph{giant bucket}. Greedily pack consecutive remaining whole groups until the next group would exceed $s$, then start a new bucket. Weights, possibly negative, do not enter the bucket sizes. All keys of a higher-index bucket exceed all keys of a lower-index bucket. A giant bucket has only one distinct key.
+
+\begin{lemma}[Bucket count and local work]\label{lem:bucket}
+For $N$ records the number of buckets is $D=O(1+N/s)$, including giant buckets. Enumerating all ordered pairs in regular buckets costs $O(Ns)$; there are no strict dominance pairs within giant buckets.
+\end{lemma}
+\begin{proof}
+The number of giant buckets is at most $N/s$. Within each run of consecutive regular buckets, any two consecutive buckets have total mass greater than $s$ by the greedy rule. Pair them disjointly, leaving at most one unpaired bucket per run; the number of runs is at most one plus the number of giant buckets. Thus $D=O(1+N/s)$. If a regular bucket contains $m\le s$ records, it has $m^2\le sm$ ordered pairs. Sum over buckets. The giant case follows from strict inequality of keys.
+\end{proof}
+
+Define a $K\times D$ histogram $F$ by
+\[
+ F_{ph}=\sum_{i\in C_p,\ a_i\in\text{bucket }h} w_i,
+ \qquad P(F)_{qh}=\sum_{g<h}F_{qg}.
+\]
+The contribution of pairs in distinct buckets to $B$ is $F P(F)^\top$. Enumerating regular-bucket pairs supplies the missing within-bucket contribution. The triangular table follows from $B$ and $K$ separate weighted inversion counts; a weighted merge sort computes those diagonals in total $O(n\log(n+1))$ time by maintaining the remaining left weight sum while merging and breaking ties stably. Building the two-dimensional index then costs $O(K^2)$.
+
+\begin{theorem}[Static construction]\label{thm:init}
+For any exact product backend, initialization takes
+\begin{equation}\label{eq:static}
+ \OO\bigl(n+ns+K^2+KD+\MM(K,D,K)\bigr),\qquad D=O(1+n/s),
+\end{equation}
+retaining $\OO(n+K^2)$ words. Scratch space is at most the stated time. The initialization can be done by direct pair enumeration if that is cheaper.
+\end{theorem}
+\begin{proof}
+Sorting, bucketing, constructing the unary range index, and the diagonals take $\OO(n)$. Histogram construction and prefix sums take $O(n+KD)$. The single rectangular product accounts for every cross-bucket pair and regular-bucket enumeration accounts for the remainder by Lemma~\ref{lem:bucket}. The table build and rank root constitute the retained index; histograms and product scratch may be discarded.
+\end{proof}
+
+\section{Atomic bulk patches by polarization}\label{sec:bulk}
+The static method alone could rebuild the entire index from scratch for each large patch. The main gain for medium patches is that the local pair work depends on the \emph{number of changes}, rather than the size of the array. Introduce $F^*$ and $G^*$ as per-block signed measures on \emph{individual keys}, old and new respectively, and $\Delta^*=G^*-F^*$. For a strict order kernel $Q_{xy}=\ind[x>y]$, the full raw-table change is
+\begin{equation}\label{eq:polar}
+ \boxed{G^* Q(G^*)^\top-F^*Q(F^*)^\top
+ =\Delta^* Q(F^*)^\top+G^*Q(\Delta^*)^\top.}
+\end{equation}
+This identity is purely algebraic; $Q$ and the key-level dense matrices are \emph{never materialized}. The signed measure $\Delta^*$ is represented by at most $2k$ individual atoms, namely key $a$ with mass $-w$ and key $c$ with mass $z$ for each changed position. In particular, $k$ counts distinct edited positions even when many keys coincide.
+
+Construct a common bucket partition of the multiset union of old and new records, with $N=2n$. Let $F,G,A$ be the bucket histograms of the old records, new records, and signed delta atoms. Equivalently $A=G-F$. The distinct-bucket part of~\eqref{eq:polar} is
+\begin{equation}\label{eq:crossbucket}
+ A P(F)^\top+G P(A)^\top.
+\end{equation}
+The first term is a change of the left operand against the old right operand; the second term changes the right operand against the already new left operand. Unlike summing point differences computed against the old snapshot, this includes all delta--delta contributions, exactly once. It also works for simultaneous changes within one block.
+
+\begin{lemma}[Sparse local correction]\label{lem:local}
+The within-bucket contribution to~\eqref{eq:polar} can be computed in $O(ks)$ time and $O(n+k+K^2)$ additional words, after bucket lists are built.
+\end{lemma}
+\begin{proof}
+For each signed delta atom $(i,x,d)$, enumerate old records $(j,y,w)$ in its bucket and add $dw\ind[x>y]$ to cell $(\lfloor i/b\rfloor,\lfloor j/b\rfloor)$. Enumerate new records $(j,y,w)$ in the same bucket and add $wd\ind[y>x]$ to cell $(\lfloor j/b\rfloor,\lfloor i/b\rfloor)$. A regular bucket contains at most $s$ old plus new records, so the two enumerations together cost $O(s)$ per atom. A giant bucket has one key and both strict comparisons are false. Negative atoms, duplicates, and zero weights are permitted: we sum signed contributions without deduplicating their masses.
+\end{proof}
+
+\begin{theorem}[Backend-parametric bulk patch]\label{thm:patch}
+An atomic patch of $k\le n$ distinct records of any retained version can be processed deterministically in
+\begin{equation}\label{eq:bulk}
+ \OO\bigl(n+K^2+KD+ks+\MM(K,D,K)\bigr),\quad D=O(1+n/s),
+\end{equation}
+using $\OO(K^2+k)$ newly retained words. It does not invalidate any old version. The smaller of this cost and the sequential bound of Theorem~\ref{thm:point} may be used. All same-version and cross-version query bounds are unchanged.
+\end{theorem}
+\begin{proof}
+Validate and normalize the patch, read the old array from the positional root, and construct the new array and rank root by $k$ path copies. This costs $\OO(n+k)$. Read the old raw table in $O(K^2)$ time. Build the common buckets, histograms and signed delta lists. Compute the two products~\eqref{eq:crossbucket}, add their outputs to the old table, and then use Lemma~\ref{lem:local}. Identity~\eqref{eq:polar} ensures that the result is exactly $B^{v'}$. Recompute the diagonal inversion counts, derive $T^{v'}$, and construct the new paired range-sum tree from scratch. All these steps use at most the stated cost. The new root retains $O(K^2)$ table nodes and $\OO(k)$ canonical/rank nodes; all temporary arrays can be freed. No charge is assigned to other branches, and no version's own update sequence has to be replayed. Query correctness follows from exact representation~\eqref{eq:tables}.
+\end{proof}
+
+\paragraph{Implementation-level algorithm.} The following is pseudocode; \texttt{product} is any exact matrix multiply, with a transpose implicit on the second argument.
+\begin{verbatim}
+PatchBulk(v, edits, s):
+    old <- materialize(v.position_root)
+    new, delta <- apply edits and list signed old/new atoms
+    r <- path-copy unary index for all edits
+    bucket <- partition(old concatenated with new, s)
+    F, G, A <- histograms(old, new, delta, bucket)
+    B <- materialize(v.block_root).raw
+    B <- B + product(A, prefix(F)) + product(G, prefix(A))
+    for each delta atom in a regular bucket:
+        add strict-order products with old records to its row
+        add strict-order products with new records to its column
+    diag <- weighted inversion count of each block of new
+    return immutable Version(r, build_2d(B, triangular(B,diag)))
+\end{verbatim}
+
+\section{Closed-form exponents}\label{sec:exponents}
+Choose $b=\lceil\sqrt n\rceil$ and $K=\lceil n/b\rceil=\Theta(n^{1/2})$. Let $s=\lceil n^{1-\gamma}\rceil$, so $D=O(n^\gamma)$, for $0<\gamma\le1$. With imported input~\eqref{eq:omega}, the product exponent is
+\begin{equation}\label{eq:rect}
+ \Omega(1/2,\gamma,1/2)=
+ \begin{cases}
+ 1,&0<\gamma\le1/4,\\
+ 1/2+\gamma+1/(16\gamma),&1/4\le\gamma\le1.
+ \end{cases}
+\end{equation}
+For $\gamma\le1/2$ this follows by substituting $(1/2,1/2,\gamma)$, for $\gamma\ge1/2$ by substituting $(\gamma,1/2,1/2)$. The product term dominates $K^2$ and $KD$. For the useful patch regime we only need $\gamma\ge1/2$.
+
+\begin{theorem}[Conditional batch exponent]\label{thm:exp}
+Under~\eqref{eq:omega}, for fixed $5/8\le\kappa\le1$, $k\le n^\kappa$, and any $\eps>0$, the bulk patch has worst-case time $O_\eps(n^{\theta(\kappa)+\eps})$ (up to history logarithms), where
+\begin{equation}\label{eq:theta}
+ \gamma_*(\kappa)=\frac{\kappa+1/2+\sqrt{(\kappa+1/2)^2-1/2}}4,
+ \qquad \theta(\kappa)=\kappa+1-\gamma_*(\kappa).
+\end{equation}
+The retained-space cost is $\OO(n+k)$. For $0\le\kappa\le5/8$ use point edits, taking $\OO(k\sqrt n)$. For $k=\Theta(n^\kappa)$ and $\kappa>5/8$, the bulk bound is strictly below the sequential bound's exponent $\kappa+1/2$. The initialization exponent is at most $\theta(1)=(13-\sqrt7)/8\approx1.294281$.
+\end{theorem}
+\begin{proof}
+In~\eqref{eq:bulk} the competing exponents are $\kappa+1-\gamma$ and the right side of~\eqref{eq:rect}; the remaining terms are dominated. On $\gamma\ge1/2$ the latter is strictly increasing while the former decreases. Their unique intersection satisfies
+\[
+ 2\gamma^2-(\kappa+1/2)\gamma+1/16=0.
+\]
+The larger root is~\eqref{eq:theta}; it belongs to $[1/2,(3+\sqrt7)/8]$. At $\kappa=5/8$ it is $1/2$ and thereafter it increases, so the sequential saving is $\gamma_*(\kappa)-1/2>0$. For initialization, replace $ks$ by $ns$ in~\eqref{eq:static} and use $\kappa=1$. The word-RAM interpretation follows from Lemma~\ref{lem:word}; all histogram and delta outputs are bounded by a fixed polynomial in $n$. For an arbitrary smaller actual patch, use the sequential algorithm when cheaper; the claimed power-family bound is an upper bound, not a claim that every patch of size at most $n^\kappa$ takes that long.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrr}\toprule
+$\kappa$ & $\gamma_*(\kappa)$ & sequential & square-blocked & rectangular\\\midrule
+$0.625$ & $0.500000$ & $1.125000$ & $1.125000$ & $1.125000$\\
+$0.750$ & $0.570194$ & $1.250000$ & $1.187500$ & $1.179806$\\
+$0.875$ & $0.638562$ & $1.375000$ & $1.250000$ & $1.236438$\\
+$1.000$ & $0.705719$ & $1.500000$ & $1.312500$ & $1.294281$\\\bottomrule
+\end{tabular}
+\caption{Time exponents for a patch of $\Theta(n^\kappa)$ records. Square-blocked uses the same stipulated $\omega=9/4$, but only square products. The values are theoretical, not measured timings.}\label{tab:exp}
+\end{table}
+
+\begin{corollary}[Improvement over square-blocking]\label{cor:blocked}
+At the same query and point-update exponent $1/2$, using only the assumed square bound $\omega=9/4$ in the bulk method, by splitting the inner dimension into $K$-sized pieces, gives patch exponent $\kappa/2+13/16$ for $5/8\le\kappa\le1$. The full rectangular theorem improves it strictly for $\kappa>5/8$.
+\end{corollary}
+\begin{proof}
+For $D\ge K$, $\lceil D/K\rceil$ square products yield exponent $\gamma+5/8$; balance with $\kappa+1-\gamma$ to get $\gamma=(\kappa+3/8)/2$. It is at least $1/2$ in the stated interval. At $\gamma>1/2$ the rectangular exponent $\gamma+1/2+1/(16\gamma)$ is strictly smaller than $\gamma+5/8$. Increasing $\gamma$ slightly at the square-blocked balance lowers the maximum. At $\kappa=1$ the exponent saving is $21/16-(13-\sqrt7)/8=(2\sqrt7-5)/16\approx0.018219$.
+\end{proof}
+
+\paragraph{Unconditional square-blocking fallback.} The same method also gives a power saving with classical Strassen multiplication, without any catalogued exponent. More generally if a square exponent $2\le\omega_0\le3$ is available, write $c=(\omega_0-1)/2$. For $c\le\kappa\le1$, use $\gamma=(\kappa+1-c)/2\ge1/2$; the patch cost has exponent $(\kappa+1+c)/2$, strictly below $\kappa+1/2$ for $\kappa>c$. With $\omega_0=\log_2 7$, a full patch or initialization costs $O(n^{(3+\log_2 7)/4+o(1)})$, approximately $n^{1.45184}$ rather than $n^{1.5}$. The bound follows by the same block splitting and balancing, with integer arithmetic as in Lemma~\ref{lem:word} (Strassen's coefficients are already integers). Thus the algebraic patch method is meaningful even if one replaces the stipulated fast exponent by a classical algorithm.
+
+\section{An optional compact point-history mode}\label{sec:compact}
+A separate design reduces retained space when point edits are numerous. Use the canonical/rank roots and store, for each point-update version, its parent pointer, depth, and old/new record. Store complete $(B,T)$ indexes only at marked versions (checkpoints). The following online marking lemma is used in the ProveIt BranchWood design~\cite{branchwood}; we reproduce its argument to make the space accounting self-contained. No operation requires advance knowledge of future branches.
+
+\begin{lemma}[Midpoint marks]\label{lem:marks}
+For integer $h\ge1$, mark the root. On each insertion of a child $v$, if its distance from its nearest marked ancestor is $2h$, mark the ancestor $h$ edges above $v$. At every completed insertion, every version has a marked ancestor at distance $<2h$, every mark has depth divisible by $h$ with all preceding multiples on its path marked, and after $M$ insertions there are at most $1+\lfloor M/h\rfloor$ marks.
+\end{lemma}
+\begin{proof}
+Before insertion the parent has distance at most $2h-1$ to a mark. The new distance is thus at most $2h$. A promotion decreases it to $h$ and never increases any old vertex's nearest-mark distance. Consecutive marks are separated by $h$ along a path, establishing the divisibility and preceding-multiple invariant. Charge a promotion to the $h$ vertices strictly below its new mark on the triggering path. Immediately before promotion all those vertices have distance $>h$ to their nearest mark; after it, distance is at most $h$. As distances never increase, those vertices cannot be charged again. This gives the count across the entire branching tree, including repeated forks of near-full epochs.
+\end{proof}
+
+Maintain binary-lifting ancestor pointers on insertions, using $O(\log(M+2))$ space and time per insertion. Given a historical version, its nearest mark must be one of the two ancestors at the largest depth multiple of $h$ not exceeding its depth and the preceding multiple (discard negative depths). Check their mark flags via level-ancestor jumps. This finds the nearest mark in polylogarithmic time without eagerly updating descendants. A newly inserted version can use its parent's nearest mark to decide whether to promote. For a new mark $m$, the previous mark exactly $h$ edges above is already materialized; read its dense table, replay the $h$ edits by~\eqref{eq:row}--\eqref{eq:diag} using the retained rank roots of the actual parent/child versions, and build a fresh immutable table. The cost is $\OO(K^2+hK)$. In particular no uncharged full-length replay from the root occurs. All edits and rank roots are stored independently of checkpoint placement, so queries may use whichever mark currently exists. A checkpoint table, once built, is immutable.
+
+For a query at $v$, evaluate the same-version statistic at the nearest mark and telescope over fewer than $2h$ point changes. For dominance $G_{v,v}(I,J)$ at a single step, use~\eqref{eq:crossright} and~\eqref{eq:crossleft} in their appropriate old/new orientation: change the left record against the old $J$ and then the right record against the new $I$, gated by interval membership. Each step takes a constant number of unary queries. Inversion uses the same prefix/suffix correction as~\eqref{eq:diag} with $C_p$ replaced by $I$, only if the changed position belongs to $I$. Cross-version queries still use Theorem~\ref{thm:cross}, with the same-version base cost replaced by $\OO(b+h)$.
+
+\begin{theorem}[Compact history tradeoff]\label{thm:compact}
+For the point-only interface, after $M$ edits the compact variant retains
+\[
+ \OO\bigl(n+M+K^2+(M/h)K^2\bigr)
+\]
+words, has amortized update cost $\OO(1+K+K^2/h)$, and worst-case same-version query cost $\OO(b+h)$. Cross-version cost is $\OO(b+h+\min(d_I,d_J))$. Choosing $b=h=\lceil n^{2/3}\rceil$ gives $\OO(n+M)$ retained space, $\OO(n^{1/3})$ amortized updates, and $\OO(n^{2/3})$ worst-case queries.
+\end{theorem}
+\begin{proof}
+Rank roots, edit records, and ancestor pointers take $\OO(n+M)$ space. Each mark uses $O(K^2)$ table nodes, and Lemma~\ref{lem:marks} bounds their number. Sum the promotion costs $\OO(K^2+hK)$ over at most $M/h$ nonroot marks, plus $\OO(1)$ per insert. Query bounds follow from the telescope and canonical-difference identities. The chosen parameters make $K=O(n^{1/3})$, $K^2/h=O(1)$, and $K^2=O(n)$, yielding the specialization. A triggering update may incur a complete checkpoint construction, so the update bound is amortized, not worst-case. The proof does not extend the bulk-patch bound to this mode.
+\end{proof}
+
+\section{Comparisons and limitations}\label{sec:comparison}
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Xlll@{}}\toprule
+Construction & Point edit & Same-version query & Bulk $k=\Theta(n)$\\\midrule
+Unary rank index alone & $\OO(1)$ & $\OO(n)$ & $\OO(n)$\\
+Dense block table, sequential updates & $\OO(n^{1/2})$ & $\OO(n^{1/2})$ & $\OO(n^{3/2})$\\
+Square-blocked polarization ($\omega=9/4$) & $\OO(n^{1/2})$ & $\OO(n^{1/2})$ & $n^{21/16+o(1)}$\\
+BranchOrder, rectangular input & $\OO(n^{1/2})$ & $\OO(n^{1/2})$ & $n^{(13-\sqrt7)/8+o(1)}$\\
+Compact mode (point only) & $\OO(n^{1/3})$ amort. & $\OO(n^{2/3})$ & not provided\\\bottomrule
+\end{tabularx}
+\caption{Specified alternative constructions and tradeoffs. The unary-only baseline scans a query interval and issues unary counts; it has better updates but slower worst-case binary queries. Bounds are not lower bounds on the problem.}\label{tab:compare}
+\end{table}
+
+\paragraph{Static literature.} Duraj et al.~\cite{dkpw}, Section 5, derive static online range-query algorithms by decomposing into block cores and fringes, and evaluating block-pair equality via heavy/light keys and fast products. At square-root block length, the square-blocked equal-pair method splits at frequency $n^{1-\gamma}$: light work $n^{2-\gamma}$ and heavy product work $n^{\gamma+(\omega-1)/2}$ for $\gamma\ge1/2$. Balancing gives $1+(\omega-1)/4$, or $21/16$ under $\omega=9/4$. Their inversion reductions have polylogarithmic overhead. The direct weighted order-bucket construction here has the same square-only exponent and the conditional rectangular specialization~\eqref{eq:theta}. The rectangular substitution may already be implicit in known static methods; we do not claim it as an independent literature breakthrough. The distinctive patch argument is the $ks$ rather than $ns$ local term, allowing the new exponent curve for partially changed arrays, together with retained versions and difference-sensitive historical queries. Recent work~\cite{be} considers static permutation-pattern counts and geometric query reductions, rather than the exact persistent patch contract considered here.
+
+\paragraph{Other ProveIt designs.} The design index~\cite{design} includes persistent inner-product, matrix-inverse, polynomial, mode, weighted-product and quantile indexes. We borrow the online midpoint-marking argument from BranchWood and the design principle of immutable roots from Durable7. The web catalog's thin product oracle AF-F14~\cite{aff14} has a different regime ($N\ge D^{18}$) and could accelerate certain very asymmetric fixed-endpoint products, but does not directly fit our balanced-block products; it is not assumed in the analysis. We deliberately use the full rectangular exponent rather than conflate it with the square bound alone.
+
+\paragraph{What improves, and what does not.} The power improvement holds relative to the explicit direct block-update and square-blocked constructions in Table~\ref{tab:compare}. A full replacement could of course use fast static initialization, which has the same exponent as our bulk update at $\kappa=1$; the benefit of polarization is for intermediate $k$. The paper does not prove a matching lower bound, establish that no prior dynamic algorithm attains these exponents, or assert practical speedups from the stipulated fast arithmetic kernels. Canonical interning provides equality of positional strings, not cryptographic authentication. This design uses a fixed polynomially bounded integer key and weight domain, exact arithmetic, a fixed length and append-only history retention. General arbitrary-precision inputs, sequence insertion/deletion, concurrent writes to the global intern table, distributed serialization, and production-quality memory reclamation are beyond scope. A deterministic balanced dictionary is the theoretical choice; the reference Python dictionary uses exact equality but expected-time lookup. The reference implements both the ordinary and the compact mode; it does not implement the postulated fast multiplication backend or automatically tune parameters. The new claims are not Lean-formalized.
+
+\section{Reproducibility and validation}\label{sec:tests}
+The archive contains \texttt{branchorder.py}, implementing exact canonical positional/rank trees, the persistent paired two-dimensional sum tree, weighted range queries, point edits, the static value-bucket algorithm, both terms of the bulk patch, and the compact checkpoint variant. The product backend is classical integer multiplication; replacing it with a backend satisfying~\eqref{eq:omega} is the theoretical acceleration, not something benchmarked by the Python artifact. The code uses arbitrary-precision Python integers to avoid accidental modular overflow. It provides explicit version handles; no mutation of the contents of old version nodes occurs. A fixed test seed allows exact reproduction.
+
+\texttt{test\_branchorder.py} compares outputs with literal quadratic pair enumeration on arrays of different lengths and block/bucket parameters. It generates branching updates from random earlier versions, tests both sequential and bulk patch paths, restores records to test exact canonical equality, checks raw and triangular cells against brute force, and probes historical queries, ties, zero/negative weights, empty and overlapping intervals, final short blocks, and repeated replay from the same parent. The actual transcript in the archive reports 1,900 branching patches, 142,500 query/difference checks, and 4,660 full-table checks, plus 100 repeated forks. A separate \texttt{test\_compact.py} executes 3,200 branching point updates, 128,000 query checks, and 5,868 checkpoint-table checks; it validates the global mark-count bound, nearest-mark distance, and binary-lifting pointers on chain, fork and mixed histories. These tests validate finite instances, not the asymptotic exponent or the imported theorem. \texttt{verify\_exponents.py} independently evaluates the closed-form balance and comparison exponents, and emits a CSV. \texttt{SOURCES.md} records the inspected source paths, upstream pin and proof declaration.
+
+\section{Conclusion}
+A block-pair index need not pay once per changed position for every summary entry. Polarizing the change of a bilinear ordered-pair statistic yields two rectangular products plus a sparse local correction; persistent rank roots and exact canonical differences make the same index usable across a branching history. Under the specified catalogued theorem, the square-root-query design obtains the explicit bulk exponent curve~\eqref{eq:theta}, with a power saving for all fixed patch exponents above $5/8$. The backend-independent identities and the compact checkpoint tradeoff are available without that input. A promising direction is to generalize the polarization method to predicates with low-complexity bucket boundaries, and to seek lower bounds in a model allowing simultaneous patch and cross-version queries.
+
+\begin{thebibliography}{99}\small
+\bibitem{catalog} ProveIt, \emph{Theorem catalog}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{repository directory}, including \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}; inspected December 3, 2026.
+\bibitem{web379} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors} and family 379.6, \emph{The matrix multiplication exponent is nine fourths}, November 24, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{Catalog and Lean index}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean\#L121-L131}{Pinned rectangular exponent comparator}. Imported input, not reverified here.
+\bibitem{localrect} ProveIt, \emph{Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $\omega=9/4$}, December 3, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents}{Source package}.
+\bibitem{aff14} Anthropic, \emph{Fine-grained algorithms}, ProveIt web catalog, AF-F14. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms}{Statements and formalization links}.
+\bibitem{dkpw} L. Duraj, K. Kleiner, A. Polak, V. Vassilevska Williams, Equivalences between triangle and range query problems, SODA 2020, pp. 30--47. \href{https://doi.org/10.1137/1.9781611975994.3}{DOI: 10.1137/1.9781611975994.3}; \href{https://arxiv.org/abs/1908.11819}{arXiv:1908.11819}.
+\bibitem{be} O. Ben-Eliezer and G. Even, \emph{Range Queries for Permutation Pattern Matching: Separations, Equivalences, and Applications}, 2026 preprint, \href{https://arxiv.org/abs/2610.25467}{arXiv:2610.25467}.
+\bibitem{dsst} J. R. Driscoll, N. Sarnak, D. D. Sleator and R. E. Tarjan, Making data structures persistent, J. Comput. Syst. Sci. 38(1), 86--124, 1989. \href{https://doi.org/10.1016/0022-0000(89)90034-2}{DOI}.
+\bibitem{branchwood} ProveIt, \emph{BranchWood}, persistent matrix inverse design, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/matrix-inverses/branchwood_persistent_matrix_inverse/paper.tex}{paper.tex}, midpoint ancestor-marking lemma.
+\bibitem{design} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}{Design catalog}.
+\bibitem{durable} Durable7, \href{https://github.com/VladimirReshetnikov/Durable7}{repository and README}, immutable collection design and cross-language contracts.
+\end{thebibliography}
+\end{document}

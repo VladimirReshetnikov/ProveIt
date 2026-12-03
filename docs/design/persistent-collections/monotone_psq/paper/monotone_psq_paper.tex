@@ -1,0 +1,221 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[letterpaper,margin=22mm]{geometry}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{caption}
+
+% Steel-blue & crimson academic palette
+\definecolor{primary}{RGB}{21,67,96}
+\definecolor{accent}{RGB}{192,57,43}
+\definecolor{softbg}{RGB}{236,243,248}
+\definecolor{codebg}{RGB}{247,249,251}
+\definecolor{muted}{RGB}{88,98,108}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Persistent Monotone-Action Priority Search Queues: Logarithmic Key-Range Priority Transforms and Optimal Batch Threshold Eviction},
+  pdfauthor={Independent Technical Report}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=2em
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{muted}{\textit{Persistent Monotone-Action Priority Search Queues}}}
+\rhead{\small\textcolor{muted}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{primary!8}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\title{\vspace{-12pt}\textbf{\color{primary}Persistent Monotone-Action Priority Search Queues: Logarithmic Key-Range Priority Transforms and Optimal Batch Threshold Eviction}}
+\author{Research Proposal \& Reference Implementation Inspired by Durable7}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Keyed priority queues (priority search queues) are among the most widely used structures in systems engineering, powering OS and cloud task schedulers, TTL caches, limit-order books, rate limiters, and discrete-event simulators. In the nine-language \href{https://github.com/VladimirReshetnikov/Durable7}{Durable7} persistent collections suite, priority workloads are split across two incompatible structures: \texttt{PrioritySearchQueue} (a key-ordered AVL tree with minimum-priority winner caching) supports $O(1)$ \texttt{findMin} and $O(\log n)$ keyed lookup, upsert, delete, and key-range minimum, but requires $\Theta(n)$--$\Theta(n \log n)$ for global or key-range priority updates and $\Theta(r \log n)$ for batch expiration of $r$ entries; meanwhile, \texttt{PersistentMonotoneActionHeap} supports $O(1)$ global monotone priority transforms (aging, clamping, rescaling) on a Brodal--Okasaki heap, but lacks keys, keyed lookup/delete, key-range queries, and key-range transforms.
+
+We introduce the \textbf{Persistent Monotone-Action Priority Search Queue (\texttt{MonotonePSQ})}, a single fully persistent, branching-safe structure that unifies both designs and adds two asymptotically faster batch operations with \emph{zero asymptotic overhead} on ordinary point operations. Parameterized by any monoid $A$ of order-preserving (possibly non-invertible) priority actions $f : P \to P$---including our closed \texttt{AffineClampAction} family $p \mapsto \mathrm{clamp}(\alpha p + \beta, \ell, u)$ ($\alpha \ge 0$)---\texttt{MonotonePSQ} achieves $O(1)$ worst-case \texttt{findMin} and \texttt{transformAll}, $O(\log n)$ worst-case \texttt{lookup}, \texttt{upsert}, \texttt{delete}, \texttt{deleteMin}, zero-allocation \texttt{rangeMin}, and \texttt{transformKeyRange}$(k_1, k_2, a)$, and $O(r \log(n / r + 1) + 1)$ worst-case atomic batch threshold eviction \texttt{extractAtMost}$(p_{\max})$ (reducing mass expiration of $r = \Theta(n)$ items from $\Theta(n \log n)$ to $O(n)$) via pruned join-based AVL tree partitioning. A zero-dependency Python implementation passes 3{,}000 randomized branching-persistence differential tests across 40 live snapshots and demonstrates $619{,}363\times$ speedup on global clamping, $2{,}871\times$ on key-range boosting, and $8.8\times$ on bulk expiration at $n = 32{,}768$ with zero point-upsert overhead.
+\end{abstract}
+
+\section{Introduction and Motivation}
+
+Production schedulers, caches, and trading engines constantly combine \emph{keyed dictionary access} with \emph{priority-ordered dispatch} and \emph{bulk priority management}:
+\begin{itemize}
+  \item \textbf{Multi-Tenant Cloud \& OS Schedulers:} Keys are composite \texttt{(tenant\_id, task\_id)} pairs and priorities are virtual runtimes or deadlines. Operators need $O(1)$ global clock aging, $O(\log n)$ per-tenant priority boosting, throttling, or floor/cap clamping (\texttt{transformKeyRange}), $O(\log n)$ task cancellation/rescheduling, and $O(r \log(n/r + 1))$ atomic batch dispatch of all $r$ runnable/expired tasks (\texttt{extractAtMost(now)}).
+  \item \textbf{Namespaced TTL Caches:} Keys are \texttt{(namespace, cache\_key)} and priorities are expiration timestamps. Invalidating or extending an entire namespace's TTL takes $O(\log n)$ via \texttt{transformKeyRange} (setting priorities to $0$ across $[\texttt{ns\_lo}, \texttt{ns\_hi}]$), followed by $O(r \log(n/r + 1))$ batch eviction.
+  \item \textbf{Financial Limit-Order Books:} Keys are \texttt{(symbol, order\_id)} and priorities are limit prices. Price-collar clamping, tick rebasing, and sweeping all orders crossing a limit price (\texttt{extractRangeAtMost}) execute persistently in $O(\log n)$ to $O(\log n + r \log(n/r + 1))$, enabling $O(1)$ immutable snapshots for risk simulation and rollback.
+\end{itemize}
+
+In \href{https://github.com/VladimirReshetnikov/Durable7}{Durable7}~\cite{durable7,durable7contracts,durable7frontier}, \texttt{PrioritySearchQueue}~\cite{hinze2001} supports keyed operations and \texttt{PersistentMonotoneActionHeap} supports $O(1)$ global monotone priority actions, but no single persistent structure supports keyed access, key-range priority transforms, and optimal batch threshold eviction together.
+
+\begin{table}[!htbp]
+\centering
+\caption{Worst-case asymptotic complexity comparison for $n$ entries ($r$ matched/evicted entries). All operations are fully persistent and branching-safe.}
+\label{tab:comparison}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Operation} & \textbf{MonotonePSQ (Ours)} & \textbf{Durable7 PSQ / Hinze~\cite{hinze2001}} & \textbf{Durable7 PMAH~\cite{durable7frontier}} & \textbf{Persistent SortedMap} \\
+\midrule
+\texttt{findMin}$()$ & $O(1)$ & $O(1)$ & $O(1)$ & $\Theta(n)$ \\
+\texttt{lookup} / \texttt{upsert} / \texttt{delete}$(k)$ & $O(\log n)$ & $O(\log n)$ & Not supported & $O(\log n)$ \\
+\texttt{deleteMin}$()$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $\Theta(n)$ \\
+\texttt{rangeMin}$(k_1, k_2)$ & $O(\log n)$ ($O(1)$ sp.) & $O(\log n)$ & Not supported & $\Theta(r)$ \\
+\texttt{transformAll}$(a)$ (monotone) & \textbf{$O(1)$} & $\Theta(n)$--$\Theta(n \log n)$ & $O(1)$ & $\Theta(n)$ \\
+\texttt{transformKeyRange}$(k_1, k_2, a)$ & \textbf{$O(\log n)$} & $\Theta(r \log n)$ & Not supported & $\Theta(r)$ \\
+\texttt{atMost}$(p_{\max})$ & $O(r \log(n/r + 1) + 1)$ & $O(r \log(n/r + 1) + 1)$ & $O(r \log n)$ & $\Theta(n)$ \\
+\texttt{extractAtMost}$(p_{\max})$ & \textbf{$O(r \log(n/r + 1) + 1)$} & $\Theta(r \log n)$ & $\Theta(r \log n)$ & $\Theta(n)$ \\
+\texttt{extractRangeAtMost}$(k_1, k_2, p_{\max})$ & \textbf{$O(\log n + r \log(n/r + 1))$} & $\Theta(r \log n)$ / $\Theta(n)$ & Not supported & $\Theta(n)$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Design: Monotone Priority Actions and Pruned Join-Based Eviction}
+\label{sec:design}
+
+\begin{definition}[Monotone Priority Action Monoid]
+Let $(P, \le)$ be a totally ordered priority set. A \emph{monotone priority action monoid} $(A, \circ, \mathrm{id}_A)$ acts on $P$ via $(a, p) \mapsto a \cdot p$ such that $\mathrm{id}_A \cdot p = p$, $(a \circ b) \cdot p = a \cdot (b \cdot p)$, and for every $a \in A$:
+\[
+  p_1 \le p_2 \implies a \cdot p_1 \le a \cdot p_2.
+\]
+Crucially, actions need \emph{not} be injective or invertible.
+\end{definition}
+
+A single closed 4-parameter family, \texttt{AffineClampAction}, covers virtually all practical scheduling, caching, and financial transforms: $f_{(\alpha, \beta, \ell, u)}(p) = \mathrm{clamp}(\alpha p + \beta, \ell, u)$ with $\alpha \ge 0$ and $\ell \le u$ (subsuming shift/aging $\alpha = 1$, rescaling, floor, cap, two-sided clamp, and constant reset $\alpha = 0$). Because $\alpha_1 \ge 0$ distributes over $\mathrm{clamp}$, composition is closed in $O(1)$:
+\[
+  (\alpha_1, \beta_1, \ell_1, u_1) \circ (\alpha_2, \beta_2, \ell_2, u_2)
+  = \bigl(\alpha_1 \alpha_2,\; \alpha_1 \beta_2 + \beta_1,\; \mathrm{clamp}(\alpha_1 \ell_2 + \beta_1, \ell_1, u_1),\; \mathrm{clamp}(\alpha_1 u_2 + \beta_1, \ell_1, u_1)\bigr).
+\]
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{fig_mpsq_architecture.pdf}
+\caption{Anatomy of \texttt{MonotonePSQ}. Every path-copied key-ordered AVL node caches its subtree's effective minimum-priority winner $(k_{\min}, p_{\min}, v_{\min})$ and a lazy monotone action tag $t \in A$. Monotonicity ensures $\min f(S) = f(\min S)$ in $O(1)$, while \texttt{extractAtMost}$(p_{\max})$ prunes entire subtrees with $p_{\min} > p_{\max}$ and rejoins surviving subtrees in $O(r \log(n/r + 1) + 1)$ total time.}
+\label{fig:arch}
+\end{figure}
+
+\textbf{Representation and Winner Invariance.} Each persistent AVL node $u$ stores its entry $(k_u, p_u, v_u)$, children $(\mathrm{left}_u, \mathrm{right}_u)$, height $h_u$, size $s_u$, pending action tag $t_u \in A$, and effective subtree winner $(k_{\min, u}, p_{\min, u}, v_{\min, u})$ (where $p_{\min, u}$ already reflects $t_u$). Applying any action $a \in A$ to subtree $u$ takes $O(1)$ worst-case time:
+\[
+  \mathsf{act}(a, u) \coloneqq u\bigl[t \leftarrow a \circ t_u,\; p_{\min} \leftarrow a \cdot p_{\min, u}\bigr].
+\]
+Because $a$ is monotone non-decreasing, $p_{\min, u} \le p_w$ for every descendant $w$ of $u$ implies $a \cdot p_{\min, u} \le a \cdot p_w$, so $(k_{\min, u}, a \cdot p_{\min, u}, v_{\min, u})$ remains an exact minimum-priority winner of the transformed subtree without touching any descendants (even when $a$ collapses ties via clamping or constant reset).
+
+\textbf{Key-Range Priority Transforms and Zero-Allocation Reads.}
+\begin{itemize}
+  \item \texttt{transformKeyRange}$(k_1, k_2, a)$ splits the persistent AVL tree at $k_1$ and $k_2$ into $(L, M, R)$ (including boundary matches $k_1, k_2$ in $M$), applies $\mathsf{act}(a, M)$ in $O(1)$, and rejoins $\mathsf{joinDisjoint}(L, \mathsf{joinDisjoint}(M, R))$ in $O(\log n)$ worst-case time.
+  \item \texttt{lookup}$(k)$, \texttt{rangeMin}$(k_1, k_2)$, and \texttt{atMost}$(p_{\max})$ carry an accumulated tag $\mathrm{acc} \in A$ down the traversal without allocating any tree nodes ($O(1)$ heap space).
+\end{itemize}
+
+\textbf{Pruned Join-Based Batch Threshold Eviction (\texttt{extractAtMost}).} To atomically evict and return all $r$ entries with priority $\le p_{\max}$ in key order:
+\begin{enumerate}
+  \item If $u = \emptyset$ or $p_{\min, u} > p_{\max}$, prune and return $u$ unchanged in $O(1)$.
+  \item Otherwise, push $t_u$ one level down ($O(1)$), recursively compute $L' = \mathsf{extractAtMost}(L, p_{\max})$ and $R' = \mathsf{extractAtMost}(R, p_{\max})$, appending $(k_u, p_u, v_u)$ to the output list if $p_u \le p_{\max}$.
+  \item Return $\mathsf{joinDisjoint}(L', R')$ if $u$ was evicted, or $\mathsf{joinPivot}(L', u, R')$ if $u$ survived.
+\end{enumerate}
+
+\begin{theorem}[Worst-Case Complexity of \texttt{MonotonePSQ}]
+\label{thm:main}
+Assuming $O(1)$ key/priority comparisons and action operations, \texttt{findMin} and \texttt{transformAll} run in $O(1)$ worst-case time; \texttt{lookup}, \texttt{upsert}, \texttt{delete}, \texttt{deleteMin}, \texttt{rangeMin}, \texttt{transformKeyRange}, \texttt{split}, and \texttt{joinDisjoint} run in $O(\log n)$ worst-case time; \texttt{atMost} and \texttt{extractAtMost} run in $O(r \log(n / r + 1) + 1)$ worst-case time; and \texttt{extractRangeAtMost} runs in $O(\log n + r \log(n / r + 1))$ worst-case time.
+\end{theorem}
+\begin{proof}
+The $O(1)$ and $O(\log n)$ bounds follow directly from AVL height $O(\log n)$, winner invariance under monotone actions, and $O(\log n)$ join/split~\cite{blelloch2016}. For \texttt{extractAtMost}$(p_{\max})$ evicting $r \ge 1$ entries, every visited node $u$ satisfies $p_{\min, u} \le p_{\max}$ and therefore lies on a root-to-node path to at least one of the $r$ evicted entries. In a balanced binary tree of size $n$, the union of $r$ root-to-node paths contains at most $O(r \log(n / r + 1))$ nodes. By the join-based AVL rank-telescoping analysis of Blelloch, Ferizovic, and Sun~\cite{blelloch2016}, summing the $O(|h(L') - h(R')| + 1)$ join cost over all visited nodes telescopes to $O(r \log(n / r + 1) + 1)$ total work (and $O(1)$ when $r = 0$). Wrapping \texttt{extractAtMost} between two $O(\log n)$ key splits yields $O(\log n + r \log(n / r + 1))$ for \texttt{extractRangeAtMost}.
+\end{proof}
+
+\section{Empirical Evaluation and Verification}
+\label{sec:eval}
+
+We implemented \texttt{MonotonePSQ} (\texttt{monotone\_psq.py}) in pure Python 3.10+ alongside a standard persistent PSQ baseline (\texttt{mpsq\_baselines.py}). Our differential test suite (\texttt{test\_monotone\_psq.py}) executed 3{,}000 randomized branching operations across 40 simultaneously live snapshots---mixing shifts, affine scales, two-sided clamps, non-invertible constant resets, key-range transforms, point edits, and batch threshold evictions---verified against an exact dictionary oracle with zero discrepancies.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_mpsq_benchmarks.pdf}
+\caption{Empirical scaling benchmarks (Python 3.10, single-threaded) across $n \in \{128, 512, 2048, 8192, 32768\}$. (a)~Global priority clamping stays flat $O(1)$ ($0.92\,\mu\text{s}$, $619{,}363\times$ faster at $n = 32{,}768$). (b)~Per-tenant key-range boosting scales as $O(\log n)$ ($2{,}871\times$ faster). (c)~Batch expiration of $r \approx n/2$ entries scales as $O(n)$ vs. $\Theta(n \log n)$ ($8.83\times$ faster). (d)~Point \texttt{upsert} matches the standard PSQ with zero overhead while zero-allocation \texttt{rangeMin} tracks $O(\log n)$.}
+\label{fig:bench}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Measured mean latency ($\mu$s/op) at $n = 128$ and $n = 32{,}768$ entries.}
+\label{tab:bench}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\textbf{Workload} & \textbf{MonotonePSQ ($128$)} & \textbf{MonotonePSQ ($32\text{k}$)} & \textbf{Std PSQ ($32\text{k}$)} & \textbf{Speedup ($32\text{k}$)} & \textbf{Scaling} \\
+\midrule
+(a) Global clamp \texttt{transformAll} & 0.91 & \textbf{0.92} & 571{,}266.72 & \textbf{619{,}363$\times$} & $O(1)$ vs. $\Theta(n \log n)$ \\
+(b) Key-range boost $[n/4, 3n/4]$ & 42.55 & \textbf{105.90} & 304{,}001.95 & \textbf{2{,}871$\times$} & $O(\log n)$ vs. $\Theta(n \log n)$ \\
+(c) Batch eviction ($r \approx n/2$) & 93.05 & \textbf{30{,}428.48} & 268{,}775.35 & \textbf{8.83$\times$} & $O(n)$ vs. $\Theta(n \log n)$ \\
+(d) Point \texttt{upsert} & 5.68 & \textbf{16.92} & 23.70 & \textbf{1.40$\times$} & Both $O(\log n)$ (zero overhead) \\
+(e) Zero-alloc \texttt{rangeMin} & 4.26 & \textbf{23.52} & --- & --- & $O(\log n)$, $O(1)$ heap space \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\textbf{Zero Overhead on Point Operations.} Unlike more specialized index structures, \texttt{MonotonePSQ} introduces \emph{zero} asymptotic or practical slowdown on ordinary point operations (Table~\ref{tab:bench}(d): $16.92\,\mu\text{s}$ vs. $23.70\,\mu\text{s}$ at $n = 32{,}768$) because an identity tag check adds only one branch per AVL level, while unlocking $8.8\times$--$619{,}000\times$ speedups on bulk aging, per-tenant priority transforms, and batch expiration. It can therefore serve as a drop-in replacement for \texttt{PrioritySearchQueue} in \href{https://github.com/VladimirReshetnikov/Durable7}{Durable7}~\cite{durable7}.
+
+\begin{thebibliography}{9}
+
+\bibitem{durable7}
+V.~Reshetnikov.
+\newblock \emph{Durable7: Persistent collections in 9 languages}.
+\newblock GitHub repository, 2026.
+\newblock \url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{durable7contracts}
+V.~Reshetnikov.
+\newblock \emph{Durable7 Semantic Contracts Reference}.
+\newblock GitHub repository documentation, 2026.
+\newblock \url{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/semantic-contracts.md}.
+
+\bibitem{durable7frontier}
+V.~Reshetnikov.
+\newblock \emph{Durable7 Frontier Structure Catalog}.
+\newblock GitHub repository documentation, 2026.
+\newblock \url{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/frontier-structure-catalog.md}.
+
+\bibitem{hinze2001}
+R.~Hinze.
+\newblock A simple implementation technique for priority search queues.
+\newblock In \emph{Proceedings of the 2001 ACM SIGPLAN Haskell Workshop}, pages 110--121, 2001.
+
+\bibitem{blelloch2016}
+G.~E.~Blelloch, D.~Ferizovic, and Y.~Sun.
+\newblock Just join for parallel ordered sets.
+\newblock In \emph{Proceedings of the 28th ACM Symposium on Parallelism in Algorithms and Architectures (SPAA)}, pages 253--264, 2016.
+
+\end{thebibliography}
+
+\end{document}
