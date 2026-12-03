@@ -50,7 +50,7 @@ private theorem outer_point (a : PTm n) :
     (radius_represents p d hd)
     (RationalGaussianEmbedding.embed_from_representation r _ _ (RationalCubeMidpoint.fraction_represents p d hd))
 
-private theorem rescale_point (a z : PTm n) (hc : Γ ⊢[PRAAx] canonical z)
+theorem rescale_point (a z : PTm n) (hc : Γ ⊢[PRAAx] canonical z)
     (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128)) :
     let u := GaussianRationalTravelScaling.ratio (radiusNumerator a) (num 128) z
     Γ ⊢[PRAAx] (qmul u (outerScale a) ≐ z) ⋏ bounded u one one := by

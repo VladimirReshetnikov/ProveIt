@@ -203,6 +203,13 @@ private theorem scale_representation (q A D a : PTm n) (hD : Γ ⊢[PRAAx] le on
   exact represents_congr (.eqRefl _) (native_product _ _) (.eqRefl _)
     (qmul_represents _ _ _ _ _ _ h8 hD hs h)
 
+/-- Read the actual scaled consecutive-index increment at the same
+denominator used for both scaled logarithms. -/
+theorem scaled_log_jump_representation (N Q a : PTm n) :
+    Γ ⊢[PRAAx] represents (qmul (outerScale a) (increment N Q))
+      (native (ZT.ofNat (commonJump N Q a))) (commonDenominator N Q) :=
+  scale_representation _ _ _ _ (GammaEulerMesh.factorial_positive _) (increment_representation N Q)
+
 /-- Both literal scaled logarithms have nonnegative real numerators at
 the same denominator, with the latter numerator an exact increment. -/
 theorem scaled_log_common_representations (N Q a : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
