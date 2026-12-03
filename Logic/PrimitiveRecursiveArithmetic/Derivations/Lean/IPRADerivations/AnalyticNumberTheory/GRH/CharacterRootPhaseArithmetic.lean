@@ -183,4 +183,25 @@ theorem phaseInput_distance_from_full_turn (p h r z A D : PTm n)
   distance_congr (phaseInput_from_full_turn p h r hh) (.eqRefl _) (one_mul A) (.eqRefl _)
     (GaussianRationalRoundedPower.distance_mul_left_one hD (phaseRatio_bounded h r hh hr) hd)
 
+
+/-- The sampled full turn itself is independent of the positive order. -/
+theorem phaseInput_at_order (p h : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
+    Γ ⊢[PRAAx] phaseInput p h h ≐ phaseInput p one one := by
+  let a := phaseNumerator (one : PTm n)
+  let b := phaseNumerator h
+  have repr := GaussianRationalHorner.represents_rescale (Γ := Γ) (phaseSlope one one) a one h
+    (ofGaussian_represents _ _ (le_refl one))
+  have eq : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.scale h a) b := by
+    apply equal_of_values
+    · simp only [a,b,phaseNumerator,GaussianRootAlgebra.re_scale,eval_re_code,ZT.toZ_ofNat]
+      ipra_simps
+      ring
+    · simp only [a,b,phaseNumerator,GaussianRootAlgebra.im_scale,eval_im_code,ZT.toZ_ofNat]
+      ipra_simps
+      ring
+  have e : Γ ⊢[PRAAx] phaseSlope h h ≐ phaseSlope one one :=
+    canonical_unique _ _ b h (ofGaussian_canonical _ _ hh) (ofGaussian_canonical _ _ (le_refl one))
+      hh (ofGaussian_represents _ _ hh) (represents_congr (.eqRefl _) eq (one_mul h) repr)
+  exact qmul_congr e (.eqRefl _)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterRootPhaseArithmetic
