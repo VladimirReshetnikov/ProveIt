@@ -13,16 +13,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalZetaBoundaryBand
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qadd positive_product)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack subst_pack)
+open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
+open GaussianRationalHorner (qadd qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qone qsub_congr)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRationalParameterTelescope (forward forward_at forward_sum)
 open GaussianUniformFiniteSumBound (summandsBounded uniform_sum_bound)
-open GaussianCoefficientNameBounds (unit subst_unit unit_positive)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open ComplexQuarticVariation (weightedPhase subst_weightedPhase)
-open PrincipalMeanFreePrefix (baseRegularized plainHead regularizingFactor subst_plainHead)
+open PrincipalMeanFreePrefix (baseRegularized regularizingFactor subst_plainHead)
 open PrincipalZetaBoundaryCell (firstOrderRatio adjacent_bound)
 open PrincipalTaylorSharedObservation (rawCorrected)
 open PrincipalMeanFreeShell (regularized_cutoff)
@@ -34,48 +36,46 @@ ipra_subst baseRegularized [GaussianDominantPairAlgebra.subst_radiusPoint]
 ipra_subst firstOrderRatio [GaussianDominantPairAlgebra.subst_radiusPoint]
 
 private def pathData (H K p a b tpos tneg den A z : PTm n) : PTm n :=
-  pairT H (pairT (pairT K p) (pairT (pairT a b) (pairT (pairT tpos tneg) (pairT den (pairT A z)))))
+  pack ![H,K,p,a,b,tpos,tneg,den,A,z]
+
+ipra_subst pathData [subst_pack]
+
+private def pathTerm : PTm 11 :=
+  baseRegularized (var 1+var 0) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7)
+    (var 8) (var 9) (var 10)
 
 private def pathBody : PTm 2 :=
-  let data := sndT (var 1)
-  let extra := sndT (sndT data)
-  baseRegularized (fstT (var 1)+var 0) (fstT (fstT data)) (sndT (fstT data))
-    (fstT (fstT (sndT data))) (sndT (fstT (sndT data)))
-    (fstT (fstT extra)) (sndT (fstT extra)) (fstT (sndT extra))
-    (fstT (sndT (sndT extra))) (sndT (sndT (sndT extra)))
+  Syn.subst (Fin.cases (var 0) (fun j => at1 (projections 10 j) (var 1))) pathTerm
 
 private theorem path_at (H K p a b tpos tneg den A z i : PTm n) :
     Γ ⊢[PRAAx] inst2 pathBody i (pathData H K p a b tpos tneg den A z) ≐
       baseRegularized (H+i) K p a b tpos tneg den A z := by
-  let x := pairT K p
-  let y := pairT a b
-  let u := pairT tpos tneg
-  let v := pairT A z
-  let w := pairT den v
-  let tail := pairT u w
-  let data := pairT x (pairT y tail)
-  have hh : Γ ⊢[PRAAx] fstT (pathData H K p a b tpos tneg den A z) ≐ H := fst_pair H data
-  have hd : Γ ⊢[PRAAx] sndT (pathData H K p a b tpos tneg den A z) ≐ data := snd_pair H data
-  have hx := (congrFst hd).eqTrans (fst_pair x (pairT y tail))
-  have hs := (congrSnd hd).eqTrans (snd_pair x (pairT y tail))
-  have hy := (congrFst hs).eqTrans (fst_pair y tail)
-  have ht := (congrSnd hs).eqTrans (snd_pair y tail)
-  have hu := (congrFst ht).eqTrans (fst_pair u w)
-  have hw := (congrSnd ht).eqTrans (snd_pair u w)
-  have hv := (congrSnd hw).eqTrans (snd_pair den v)
-  simp only [pathBody, inst2, subst_baseRegularized, subst_fstT, subst_sndT, PTm.subst_add,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  let xs : Fin 10 → PTm n := ![H,K,p,a,b,tpos,tneg,den,A,z]
+  have read : Γ ⊢[PRAAx] inst2 pathBody i (pack xs) ≐ Syn.subst (Fin.cases i xs) pathTerm := by
+    rw [pathBody,inst2,Syn.subst_subst]
+    apply Prf.eqCongr
+    intro j
+    cases j using Fin.cases with
+    | zero => simp only [Fin.cases_zero, Syn.subst_var, Matrix.cons_val_zero]; exact .eqRefl _
+    | succ j => simpa only [Fin.cases_succ, at1_subst, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
+        projections_pack (Γ := Γ) xs j
+  have args : Fin.cases i xs = ![i,H,K,p,a,b,tpos,tneg,den,A,z] := by
+    funext j
+    fin_cases j <;> rfl
+  rw [args] at read
+  simp only [pathTerm, subst_baseRegularized, PTm.subst_add, Syn.subst_var] at read
+  exact read
+
+private theorem cutoff_congr (K p a b tpos tneg den A z : PTm n) {M N : PTm n}
+    (h : Γ ⊢[PRAAx] M ≐ N) :
+    Γ ⊢[PRAAx] baseRegularized M K p a b tpos tneg den A z ≐ baseRegularized N K p a b tpos tneg den A z := by
   ipra_congr (baseRegularized (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7)
-    (var 8) (var 9) : PTm 10) with
-    [congrAdd hh (.eqRefl i), (congrFst hx).eqTrans (fst_pair K p),
-      (congrSnd hx).eqTrans (snd_pair K p), (congrFst hy).eqTrans (fst_pair a b),
-      (congrSnd hy).eqTrans (snd_pair a b), (congrFst hu).eqTrans (fst_pair tpos tneg),
-      (congrSnd hu).eqTrans (snd_pair tpos tneg), (congrFst hw).eqTrans (fst_pair den v),
-      (congrFst hv).eqTrans (fst_pair A z), (congrSnd hv).eqTrans (snd_pair A z)]
+    (var 8) (var 9) : PTm 10) with [h, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _,
+      .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _]
 
 def defect (H K p a b tpos tneg den A z E D : PTm n) : Fm PTm n :=
   let W := weightedPhase K p a b tpos tneg den
-  distanceBounded (GaussianRationalHorner.qmul (firstOrderRatio H (qadd (regularizingFactor A z) qone))
+  distanceBounded (qmul (firstOrderRatio H (qadd (regularizingFactor A z) qone))
     (W (succ H))) (W H) E (H*D)
 
 ipra_subst defect [GaussianRationalHorner.subst_qmul, GaussianRationalSyntheticDivision.subst_qone]
@@ -126,21 +126,12 @@ theorem prefix_distance (H V K p a b tpos tneg den A z E D : PTm n)
     have bd := uniform_adjacent _ _ _ _ _ _ _ _ _ _ _ _ hi (Order.shift_one_le hD).wk hh
     have e0 := path_at (Γ := Δ) (s H) (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den) (s A) (s z) i
     have e1 := path_at (Γ := Δ) (s H) (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den) (s A) (s z) (succ i)
-    have e : Δ ⊢[PRAAx] baseRegularized (s H+succ i) (s K) (s p) (s a) (s b) (s tpos) (s tneg)
-        (s den) (s A) (s z) ≐ baseRegularized (succ (s H+i)) (s K) (s p) (s a) (s b) (s tpos) (s tneg)
-        (s den) (s A) (s z) := by
-      ipra_congr (baseRegularized (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7)
-        (var 8) (var 9) : PTm 10) with [add_succ (s H) i, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _,
-          .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _]
-    simpa only [x, s, i, Δ, Syn.shift, pathData, subst_pairT, forward_at] using
+    have e := cutoff_congr (Γ := Δ) (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den) (s A) (s z) (add_succ (s H) i)
+    simpa only [x, s, i, Δ, Syn.shift, subst_pathData, forward_at] using
       bound_congr (qsub_congr (e1.eqTrans e).eqSymm e0.eqSymm) (.eqRefl _) (.eqRefl _) bd
   have e0 := path_at (Γ := Γ) H K p a b tpos tneg den A z zero
   have eV := path_at (Γ := Γ) H K p a b tpos tneg den A z V
-  have e : Γ ⊢[PRAAx] baseRegularized (H+zero) K p a b tpos tneg den A z ≐
-      baseRegularized H K p a b tpos tneg den A z := by
-    ipra_congr (baseRegularized (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7)
-      (var 8) (var 9) : PTm 10) with [add_zero H, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _,
-        .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _]
+  have e := cutoff_congr (Γ := Γ) K p a b tpos tneg den A z (add_zero H)
   exact bound_congr ((forward_sum pathBody V x).eqTrans (qsub_congr eV (e0.eqTrans e)))
     (.eqRefl _) (.eqRefl _) (uniform_sum_bound _ _ _ _ _ hD rows)
 

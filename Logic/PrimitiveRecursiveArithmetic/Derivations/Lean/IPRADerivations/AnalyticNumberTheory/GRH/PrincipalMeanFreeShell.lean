@@ -19,7 +19,7 @@ open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius
 open GaussianRationalFiniteSum (sum sum_canonical)
 open GaussianAbelVariation (weightDifference)
 open ComplexQuarticAbel (productBody phaseBody)
-open ComplexQuarticShellTail (rootData root_at root_at_zero phase_at monotoneDropRows subst_rootData)
+open ComplexQuarticShellTail (rootData root_at root_at_zero next_root_at phase_at monotoneDropRows subst_rootData)
 open ComplexQuarticVariation (weightedPhase subst_weightedPhase weighted_phase_geometric_shell weight_relative_decay)
 open PrincipalMeanFreeTable (centeredTable windowBody windowData window_row weighted_window
   subst_windowData subst_centeredTable)
@@ -116,10 +116,7 @@ private theorem drop_row (q start i K p a b tpos tneg den R d t : PTm n)
   have hN := le_trans (le_succ_self _) first
   have e := root_at (Γ := Γ) start i K a b
   have idx := congrSucc (Γ := Γ) (add_succ start i)
-  have e' : Γ ⊢[PRAAx] inst2 (offB rwG) (succ i) (rootData start K a b) ≐ rootWeight K a b (succ N) := by
-    refine (root_at start (succ i) K a b).eqTrans ?_
-    ipra_congr (rootWeight (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl K,.eqRefl a,.eqRefl b,idx]
+  have e' := next_root_at (Γ := Γ) start i K a b
   refine .andI (le_congr e'.eqSymm e.eqSymm (rw_anti K a b (le_succ_self N)))
     (.andI (le_congr e.eqSymm (root_at_zero start K a b).eqSymm (rw_anti K a b first)) ?_)
   have gap := weighted_phase_geometric_shell K p a b tpos tneg den N R d t
