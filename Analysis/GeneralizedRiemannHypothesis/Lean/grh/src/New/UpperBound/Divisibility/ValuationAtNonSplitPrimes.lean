@@ -1,3 +1,4 @@
+import Lib.General.Algebra.PowerSeriesInversePrefix
 import New.UpperBound.Divisibility.ChainValuation
 import New.UpperBound.Objects.CharactersAtLevel
 
@@ -484,35 +485,80 @@ lemma IsMarked.exists_q_eq_sq (hΛ : D.IsMarked Λ) {l : FinPlace D.E} (hl : l �
   refine ⟨h, ?_, h_order.ge.trans orderOf_le_card_univ⟩
   simp [q_eq_pow_lcm_of_inert (hΛ.natCast_mem_asIdeal hl) hΛ.isExceptional.1, h_order, pow_mul']
 
+/-- The original transfer polynomial at the marked place, with the
+literal unramified character value of the lift. -/
+noncomputable def IsMarked.heckeTransferPolynomial (hΛ : D.IsMarked Λ)
+    {l : FinPlace D.E} (hl : l ∈ Λ) (ϑ : D.TameChar) (z e : ℕ) : embValRing[X] :=
+  let χ : embValRing := ⟨(D.chainChar ϑ (e + 1)).baseChange.atUniformizer l,
+    (hΛ.norm_baseChange_atUniformizer hl ϑ (e + 1)).le⟩
+  ∏ k ∈ range (D.t + 1), (1 - C (l.q ^ k * z ^ D.n e * χ) * .X)
+
+@[simp]
+theorem IsMarked.heckeTransferPolynomial_coeff_zero (hΛ : D.IsMarked Λ)
+    {l : FinPlace D.E} (hl : l ∈ Λ) (ϑ : D.TameChar) (z e : ℕ) :
+    (hΛ.heckeTransferPolynomial hl ϑ z e).coeff 0 = 1 := by
+  simp [heckeTransferPolynomial, coeff_zero_prod]
+
+/-- The reciprocal coefficient list of the source transfer polynomial,
+through the requested cutoff. -/
+noncomputable def IsMarked.heckeTransferInversePrefix (hΛ : D.IsMarked Λ)
+    {l : FinPlace D.E} (hl : l ∈ Λ) (ϑ : D.TameChar) (z e cutoff : ℕ) : List embValRing :=
+  PowerSeries.inverseOnePrefix (hΛ.heckeTransferPolynomial hl ϑ z e).coeff cutoff
+
+@[simp]
+theorem IsMarked.heckeTransferInversePrefix_length (hΛ : D.IsMarked Λ)
+    {l : FinPlace D.E} (hl : l ∈ Λ) (ϑ : D.TameChar) (z e cutoff : ℕ) :
+    (hΛ.heckeTransferInversePrefix hl ϑ z e cutoff).length = cutoff + 1 :=
+  PowerSeries.inverseOnePrefix_length _ _
+
+theorem IsMarked.heckeTransferInversePrefix_getD (hΛ : D.IsMarked Λ)
+    {l : FinPlace D.E} (hl : l ∈ Λ) (ϑ : D.TameChar) (z e : ℕ)
+    {cutoff i : ℕ} (hi : i ≤ cutoff) :
+    (hΛ.heckeTransferInversePrefix hl ϑ z e cutoff).getD i 0 =
+      PowerSeries.coeff i ((hΛ.heckeTransferPolynomial hl ϑ z e : PowerSeries embValRing).invOfUnit 1) := by
+  simpa only [heckeTransferInversePrefix, Polynomial.coeff_coe] using
+    PowerSeries.inverseOnePrefix_getD (hΛ.heckeTransferPolynomial hl ϑ z e : PowerSeries embValRing) hi
+
+/-- A coefficient in the original triangular Hecke transfer,
+read from the finite reciprocal coefficient list. -/
+noncomputable def IsMarked.heckeTransferCoefficient (hΛ : D.IsMarked Λ)
+    {l : FinPlace D.E} (hl : l ∈ Λ) (ϑ : D.TameChar) (z e cutoff i i' : ℕ) : embValRing :=
+  if i ≤ cutoff ∧ i' ≤ i then
+    (-1) ^ i * ((hΛ.heckeTransferInversePrefix hl ϑ z e cutoff).getD (i - i') 0 *
+      ((-1) ^ i' * l.q ^ i'.choose 2))
+  else 0
+
+theorem IsMarked.heckeTransferCoefficient_eq_invOfUnit (hΛ : D.IsMarked Λ)
+    {l : FinPlace D.E} (hl : l ∈ Λ) (ϑ : D.TameChar) (z e : ℕ)
+    {cutoff i : ℕ} (hi : i ≤ cutoff) (i' : ℕ) :
+    hΛ.heckeTransferCoefficient hl ϑ z e cutoff i i' =
+      (-1) ^ i * (PowerSeries.coeff i
+        ((hΛ.heckeTransferPolynomial hl ϑ z e : PowerSeries embValRing).invOfUnit 1 * .X ^ i') * ((-1) ^ i' * l.q ^ i'.choose 2)) := by
+  by_cases h : i' ≤ i
+  · simp only [heckeTransferCoefficient, hi, h, and_self, ite_true, PowerSeries.coeff_mul_X_pow']
+    rw [hΛ.heckeTransferInversePrefix_getD hl ϑ z e ((Nat.sub_le i i').trans hi)]
+  · simp [heckeTransferCoefficient, h, PowerSeries.coeff_mul_X_pow']
+
 -- Keeps definitional checks from unfolding the finite sums.
 seal Finset.univ in
-/-- Let `ϑ` be a twist and `Ψ` a weak chain datum for `ϑ`: the coefficients, on tuples `x = (x_j)`
-of finite adelic matrices, of a jointly invariant sum of the tensors `⊗_j D.translateDatum x j`. Let
-`p` be a prime coprime to the norm of `ϑ.Q`, and let `Λ` be a marked set of primes of `E = D.E`
-above `p`. Let `l ∈ Λ` have norm `q = z ^ 2`. Write `T(U) = ∑ i, (-U) ^ i q ^ (i choose 2) T_i` for
-the Hecke polynomial `heckePolyOp`. Let `Θ` be the theta lift from forms on `X_e` to forms on
-`X_{e+1}` with datum `D.translateDatum x e`, for `x` in the support of `Ψ`. There is a polynomial
-`R`, independent of `x`, with `R(0) = 1` and coefficients `p`-integral (in `embValRing`, the complex
-numbers integral at the `p`-adic place), such that `Θ` takes each form `φ` spherical at `l` to a
-form spherical at `l`, and `T(U) (Θ φ) = R(U) • Θ (T(z ^ (t + 1) U) φ)` for all complex `U`. -/
-lemma IsWeakChainDatum.exists_heckePolyOp_lift (H : IsWeakChainDatum ϑ Ψ)
+/-- The original lift identity with the explicit source transfer polynomial. -/
+lemma IsWeakChainDatum.heckePolyOp_lift_eq_transferPolynomial (H : IsWeakChainDatum ϑ Ψ)
     {p : ℕ} [hp : Fact p.Prime] [PadicPlace p] (hQ : p.Coprime ϑ.normQ)
     {Λ : Finset (FinPlace D.E)} (hΛ : D.IsMarked Λ) {l : FinPlace D.E} (hl : l ∈ Λ)
     (hl_split : star l ≠ l) {z : ℕ} (hq : l.q = z ^ 2) (e : ℕ) :
-    ∃ R : embValRing[X], R.coeff 0 = 1 ∧ ∀ x ∈ Ψ.support,
+    ∀ x ∈ Ψ.support,
       ∀ φ ∈ sphericalAt (algFormRep D.columnCount (D.lastEntry e) (n := D.X e)) l,
         (D.liftKernel ϑ e).lift (D.translateDatum x e) φ ∈
           sphericalAt (algFormRep D.columnCount (D.lastEntry (e + 1))) l ∧
         ∀ U : ℂ, heckePolyOp (algFormRep D.columnCount (D.lastEntry (e + 1))) hl_split U
             ((D.liftKernel ϑ e).lift (D.translateDatum x e) φ) =
-          R.aeval U • (D.liftKernel ϑ e).lift (D.translateDatum x e)
+          (hΛ.heckeTransferPolynomial hl ϑ.toTameChar z e).aeval U • (D.liftKernel ϑ e).lift (D.translateDatum x e)
             (heckePolyOp (algFormRep D.columnCount (D.lastEntry e)) hl_split
               (z ^ (D.t + 1) * U) φ) := by
   have hz : (z : ℂ) ≠ 0 := fun hz ↦ by simpa [hq, Nat.cast_eq_zero.1 hz] using l.one_lt_q
   -- The value of the character of the lift at a uniformizer is integral.
   let χ : embValRing := ⟨_, (hΛ.norm_baseChange_atUniformizer hl ϑ.toTameChar (e + 1)).le⟩
-  refine ⟨∏ k ∈ range (D.t + 1), (1 - C (l.q ^ k * z ^ D.n e * χ) * .X), by simp [coeff_zero_prod],
-    fun x hx φ hφ ↦ ?_⟩
+  intro x hx φ hφ
   have hk : Fintype.card (D.X (e + 1)) = Fintype.card (D.X e) + (D.t + 1) := by
     rw [card_X, card_X, n_succ]
   have h_unram (k : ℕ) :
@@ -543,7 +589,34 @@ lemma IsWeakChainDatum.exists_heckePolyOp_lift (H : IsWeakChainDatum ϑ Ψ)
     simp only [hq, n_succ, Nat.cast_pow]
     field
   rw [h_frob, h_frob, h_scale]
-  simp [qPochhammer, map_prod, mul_assoc]
+  simp [IsMarked.heckeTransferPolynomial, qPochhammer, map_prod, mul_assoc, χ]
+
+-- Keeps definitional checks from unfolding the finite sums.
+seal Finset.univ in
+/-- Let `ϑ` be a twist and `Ψ` a weak chain datum for `ϑ`: the coefficients, on tuples `x = (x_j)`
+of finite adelic matrices, of a jointly invariant sum of the tensors `⊗_j D.translateDatum x j`. Let
+`p` be a prime coprime to the norm of `ϑ.Q`, and let `Λ` be a marked set of primes of `E = D.E`
+above `p`. Let `l ∈ Λ` have norm `q = z ^ 2`. Write `T(U) = ∑ i, (-U) ^ i q ^ (i choose 2) T_i` for
+the Hecke polynomial `heckePolyOp`. Let `Θ` be the theta lift from forms on `X_e` to forms on
+`X_{e+1}` with datum `D.translateDatum x e`, for `x` in the support of `Ψ`. There is a polynomial
+`R`, independent of `x`, with `R(0) = 1` and coefficients `p`-integral (in `embValRing`, the complex
+numbers integral at the `p`-adic place), such that `Θ` takes each form `φ` spherical at `l` to a
+form spherical at `l`, and `T(U) (Θ φ) = R(U) • Θ (T(z ^ (t + 1) U) φ)` for all complex `U`. -/
+lemma IsWeakChainDatum.exists_heckePolyOp_lift (H : IsWeakChainDatum ϑ Ψ)
+    {p : ℕ} [hp : Fact p.Prime] [PadicPlace p] (hQ : p.Coprime ϑ.normQ)
+    {Λ : Finset (FinPlace D.E)} (hΛ : D.IsMarked Λ) {l : FinPlace D.E} (hl : l ∈ Λ)
+    (hl_split : star l ≠ l) {z : ℕ} (hq : l.q = z ^ 2) (e : ℕ) :
+    ∃ R : embValRing[X], R.coeff 0 = 1 ∧ ∀ x ∈ Ψ.support,
+      ∀ φ ∈ sphericalAt (algFormRep D.columnCount (D.lastEntry e) (n := D.X e)) l,
+        (D.liftKernel ϑ e).lift (D.translateDatum x e) φ ∈
+          sphericalAt (algFormRep D.columnCount (D.lastEntry (e + 1))) l ∧
+        ∀ U : ℂ, heckePolyOp (algFormRep D.columnCount (D.lastEntry (e + 1))) hl_split U
+            ((D.liftKernel ϑ e).lift (D.translateDatum x e) φ) =
+          R.aeval U • (D.liftKernel ϑ e).lift (D.translateDatum x e)
+            (heckePolyOp (algFormRep D.columnCount (D.lastEntry e)) hl_split
+              (z ^ (D.t + 1) * U) φ) := by
+  exact ⟨_, hΛ.heckeTransferPolynomial_coeff_zero hl ϑ.toTameChar z e,
+    H.heckePolyOp_lift_eq_transferPolynomial hQ hΛ hl hl_split hq e⟩
 
 /-- The Hecke polynomial at the split place `l` (`l` differs from `star l`), applied at `s * U` to a
 form `φ` on `X_e`, equals `∑ i ≤ D.n e, U ^ i • ((-s) ^ i * l.q ^ (i choose 2)) • T_{l,i} φ`. Here
@@ -555,6 +628,67 @@ lemma heckePolyOp_mul_apply {l : FinPlace D.E} (hl_split : star l ≠ l) (e : �
         heckeSplit (algFormRep D.columnCount (D.lastEntry e)) hl_split i φ := by
   simp only [heckePolyOp, heckePolyEval, card_X, LinearMap.sum_apply, LinearMap.smul_apply,
     smul_smul, ← neg_mul, mul_pow, mul_comm (U ^ _), mul_right_comm]
+
+/-- The original lift equality holds with the finite reciprocal
+coefficients at every degree within the selected cutoff. -/
+lemma IsWeakChainDatum.sum_heckeTransferCoefficient_lift_eq_smul (H : IsWeakChainDatum ϑ Ψ)
+    {p : ℕ} [hp : Fact p.Prime] [PadicPlace p] (hQ : p.Coprime ϑ.normQ)
+    {Λ : Finset (FinPlace D.E)} (hΛ : D.IsMarked Λ) {l : FinPlace D.E} (hl : l ∈ Λ)
+    (hl_split : star l ≠ l) {z : ℕ} (hq : l.q = z ^ 2) (e cutoff : ℕ) :
+    ∀ x ∈ Ψ.support,
+      ∀ φ ∈ sphericalAt (algFormRep D.columnCount (D.lastEntry e) (n := D.X e)) l,
+        (D.liftKernel ϑ e).lift (D.translateDatum x e) φ ∈
+          sphericalAt (algFormRep D.columnCount (D.lastEntry (e + 1))) l ∧
+        ∀ i ≤ D.n e, i ≤ cutoff →
+          ∑ i' ≤ i, (hΛ.heckeTransferCoefficient hl ϑ.toTameChar z e cutoff i i' : ℂ) •
+              heckeSplit (algFormRep D.columnCount (D.lastEntry (e + 1))) hl_split i'
+                ((D.liftKernel ϑ e).lift (D.translateDatum x e) φ) =
+            (z ^ ((D.t + 1) * i) * l.q ^ i.choose 2 : ℂ) •
+              (D.liftKernel ϑ e).lift (D.translateDatum x e)
+                (heckeSplit (algFormRep D.columnCount (D.lastEntry e)) hl_split i φ) := by
+  -- Divide the identity for the Hecke polynomial by `R` in power series and compare the
+  -- coefficients of degree `i`.
+  let R := hΛ.heckeTransferPolynomial hl ϑ.toTameChar z e
+  have hR : R.coeff 0 = 1 := hΛ.heckeTransferPolynomial_coeff_zero hl ϑ.toTameChar z e
+  have h_transfer := H.heckePolyOp_lift_eq_transferPolynomial hQ hΛ hl hl_split hq e
+  -- `b i i'` is the coefficient of degree `i` of `R⁻¹ X ^ i'`. In `c` it is multiplied by the
+  -- factor of `T_{i'}` in the Hecke polynomial and by the sign of that of `T_i` on the other side.
+  let b (i i' : ℕ) : embValRing :=
+    PowerSeries.coeff i ((R : PowerSeries embValRing).invOfUnit 1 * .X ^ i')
+  intro x hx φ hφ
+  obtain ⟨h_sph, h_lift⟩ := h_transfer x hx φ hφ
+  refine ⟨h_sph, fun i hi hCut ↦ ?_⟩
+  let Θ : D.FormX e →ₗ[ℂ] D.FormX (e + 1) := (D.liftKernel ϑ e).lift (D.translateDatum x e)
+  let T (k i : ℕ) : Module.End ℂ (D.FormX k) :=
+    heckeSplit (algFormRep D.columnCount (D.lastEntry k)) hl_split i
+  let s : ℂ := z ^ (D.t + 1)
+  have h_poly (U : ℂ) :
+      ∑ i' ∈ range (D.n (e + 1) + 1),
+          U ^ i' • ((-1) ^ i' * l.q ^ i'.choose 2 : ℂ) • T (e + 1) i' (Θ φ) =
+        R.aeval U • ∑ i' ∈ range (D.n e + 1),
+          U ^ i' • ((-s) ^ i' * l.q ^ i'.choose 2 : ℂ) • Θ (T e i' φ) := by
+    rw [← heckePolyOp_mul_apply hl_split (e + 1) 1 U, one_mul, h_lift U, heckePolyOp_mul_apply]
+    simp only [map_sum, map_smul, Θ, T, s, R]
+  have h_coeff :
+      ∑ i' ∈ range (D.n (e + 1) + 1),
+          (b i i' : ℂ) • ((-1) ^ i' * l.q ^ i'.choose 2 : ℂ) • T (e + 1) i' (Θ φ) =
+        ((-s) ^ i * l.q ^ i.choose 2 : ℂ) • Θ (T e i φ) :=
+    sum_coeff_invOfUnit_smul_eq hR (mem_range_succ_iff.2 hi) h_poly
+  -- Only the `i' ≤ i` contribute to the coefficient of degree `i`.
+  have h_subset : Iic i ⊆ range (D.n (e + 1) + 1) := fun i' hi' ↦
+    mem_range_succ_iff.2 ((mem_Iic.1 hi').trans (hi.trans (D.n_mono e.le_succ)))
+  rw [← sum_subset h_subset fun i' _ hi' ↦ by
+    simp [b, PowerSeries.coeff_mul_X_pow', mem_Iic.not.1 hi']] at h_coeff
+  have hFinite (i' : ℕ) :
+      hΛ.heckeTransferCoefficient hl ϑ.toTameChar z e cutoff i i' =
+        (-1) ^ i * (b i i' * ((-1) ^ i' * l.q ^ i'.choose 2)) :=
+    hΛ.heckeTransferCoefficient_eq_invOfUnit hl ϑ.toTameChar z e hCut i'
+  calc ∑ i' ≤ i, (hΛ.heckeTransferCoefficient hl ϑ.toTameChar z e cutoff i i' : ℂ) •
+          T (e + 1) i' (Θ φ)
+      = ((-1) ^ i : ℂ) • ((-s) ^ i * l.q ^ i.choose 2 : ℂ) • Θ (T e i φ) := by
+        simp [← h_coeff, smul_sum, hFinite, smul_smul]
+    _ = (z ^ ((D.t + 1) * i) * l.q ^ i.choose 2 : ℂ) • Θ (T e i φ) := by
+        rw [smul_smul, ← mul_assoc, ← mul_pow, neg_mul_neg, one_mul, pow_mul]
 
 /-- **One lift.** Let `ϑ` be a twist and `Ψ` a weak chain datum for `ϑ`: the coefficients, on tuples
 `x = (x_j)` of finite adelic matrices, of a jointly invariant sum of the tensors
@@ -585,43 +719,10 @@ lemma IsWeakChainDatum.exists_sum_heckeSplit_lift_eq_smul (H : IsWeakChainDatum 
             (z ^ ((D.t + 1) * i) * l.q ^ i.choose 2 : ℂ) •
               (D.liftKernel ϑ e).lift (D.translateDatum x e)
                 (heckeSplit (algFormRep D.columnCount (D.lastEntry e)) hl_split i φ) := by
-  -- Divide the identity for the Hecke polynomial by `R` in power series and compare the
-  -- coefficients of degree `i`.
-  obtain ⟨R, hR, h_transfer⟩ := H.exists_heckePolyOp_lift hQ hΛ hl hl_split hq e
-  -- `b i i'` is the coefficient of degree `i` of `R⁻¹ X ^ i'`. In `c` it is multiplied by the
-  -- factor of `T_{i'}` in the Hecke polynomial and by the sign of that of `T_i` on the other side.
-  let b (i i' : ℕ) : embValRing :=
-    PowerSeries.coeff i ((R : PowerSeries embValRing).invOfUnit 1 * .X ^ i')
-  let c (i i' : ℕ) : embValRing := (-1) ^ i * (b i i' * ((-1) ^ i' * l.q ^ i'.choose 2))
-  refine ⟨c, fun x hx φ hφ ↦ ?_⟩
-  obtain ⟨h_sph, h_lift⟩ := h_transfer x hx φ hφ
-  refine ⟨h_sph, fun i hi ↦ ?_⟩
-  let Θ : D.FormX e →ₗ[ℂ] D.FormX (e + 1) := (D.liftKernel ϑ e).lift (D.translateDatum x e)
-  let T (k i : ℕ) : Module.End ℂ (D.FormX k) :=
-    heckeSplit (algFormRep D.columnCount (D.lastEntry k)) hl_split i
-  let s : ℂ := z ^ (D.t + 1)
-  have h_poly (U : ℂ) :
-      ∑ i' ∈ range (D.n (e + 1) + 1),
-          U ^ i' • ((-1) ^ i' * l.q ^ i'.choose 2 : ℂ) • T (e + 1) i' (Θ φ) =
-        R.aeval U • ∑ i' ∈ range (D.n e + 1),
-          U ^ i' • ((-s) ^ i' * l.q ^ i'.choose 2 : ℂ) • Θ (T e i' φ) := by
-    rw [← heckePolyOp_mul_apply hl_split (e + 1) 1 U, one_mul, h_lift U, heckePolyOp_mul_apply]
-    simp only [map_sum, map_smul, Θ, T, s]
-  have h_coeff :
-      ∑ i' ∈ range (D.n (e + 1) + 1),
-          (b i i' : ℂ) • ((-1) ^ i' * l.q ^ i'.choose 2 : ℂ) • T (e + 1) i' (Θ φ) =
-        ((-s) ^ i * l.q ^ i.choose 2 : ℂ) • Θ (T e i φ) :=
-    sum_coeff_invOfUnit_smul_eq hR (mem_range_succ_iff.2 hi) h_poly
-  -- Only the `i' ≤ i` contribute to the coefficient of degree `i`.
-  have h_subset : Iic i ⊆ range (D.n (e + 1) + 1) := fun i' hi' ↦
-    mem_range_succ_iff.2 ((mem_Iic.1 hi').trans (hi.trans (D.n_mono e.le_succ)))
-  rw [← sum_subset h_subset fun i' _ hi' ↦ by
-    simp [b, PowerSeries.coeff_mul_X_pow', mem_Iic.not.1 hi']] at h_coeff
-  calc ∑ i' ≤ i, (c i i' : ℂ) • T (e + 1) i' (Θ φ)
-      = ((-1) ^ i : ℂ) • ((-s) ^ i * l.q ^ i.choose 2 : ℂ) • Θ (T e i φ) := by
-        simp [← h_coeff, smul_sum, c, smul_smul]
-    _ = (z ^ ((D.t + 1) * i) * l.q ^ i.choose 2 : ℂ) • Θ (T e i φ) := by
-        rw [smul_smul, ← mul_assoc, ← mul_pow, neg_mul_neg, one_mul, pow_mul]
+  refine ⟨hΛ.heckeTransferCoefficient hl ϑ.toTameChar z e (D.n e), fun x hx φ hφ ↦ ?_⟩
+  obtain ⟨h_sph, h_lift⟩ :=
+    H.sum_heckeTransferCoefficient_lift_eq_smul hQ hΛ hl hl_split hq e (D.n e) x hx φ hφ
+  exact ⟨h_sph, fun i hi ↦ h_lift i hi hi⟩
 
 omit hp in
 /-- Let `p` be a natural number, `f = D.f` the number of infinite places of `D.E`, and `t = D.t`,
@@ -672,7 +773,9 @@ lemma IsWeakChainDatum.exists_sum_heckeSplit_lift_eq_pow_smul (H : IsWeakChainDa
   -- Multiply the identity for one lift by the missing power of `p`.
   obtain ⟨halfDeg, hq, h_le_f⟩ : ∃ halfDeg : ℕ, l.q = (p ^ halfDeg) ^ 2 ∧ 2 * halfDeg ≤ D.f :=
     hΛ.exists_q_eq_sq hl
-  obtain ⟨c, h_transfer⟩ := H.exists_sum_heckeSplit_lift_eq_smul hQ hΛ hl hl_split hq e
+  let c := hΛ.heckeTransferCoefficient hl ϑ.toTameChar (p ^ halfDeg) e (D.ceilLogLifts p)
+  have h_transfer := H.sum_heckeTransferCoefficient_lift_eq_smul hQ hΛ hl hl_split hq e
+    (D.ceilLogLifts p)
   have h_le_t : D.ceilLogLifts p ≤ D.t := D.nat_le_of_hasLogBound
   have h_le_k : D.ceilLogLifts p ≤ D.k := D.nat_le_of_hasLogBound
   have h_dvd (i : ℕ) (hi : i ≤ D.ceilLogLifts p) : ∃ a : ℕ, p ^ (D.f * D.ceilLogLifts p * D.t) =
@@ -685,7 +788,8 @@ lemma IsWeakChainDatum.exists_sum_heckeSplit_lift_eq_pow_smul (H : IsWeakChainDa
   refine ⟨h_sph, fun i hi ↦ ?_⟩
   have h_power : (p : ℂ) ^ (D.f * D.ceilLogLifts p * D.t) =
       a i * ((p ^ halfDeg : ℕ) ^ ((D.t + 1) * i) * l.q ^ i.choose 2) := mod_cast ha i hi
-  rw [h_power, mul_smul, ← h_lift i (hi.trans (h_le_k.trans (D.k_le_n e))), smul_sum]
+  rw [h_power, mul_smul, ← h_lift i (hi.trans (h_le_k.trans (D.k_le_n e))) hi, smul_sum]
+  simp only [c]
   simp [mul_smul]
 
 /-- **Iteration over the lifts.** Let `ϑ` be a twist and `Ψ` a weak chain datum for `ϑ`: the
