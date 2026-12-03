@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{18445A}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Generic Euclidean Ramsey thresholds}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\Sym}{\operatorname{Sym}}\newcommand{\rk}{\operatorname{rank}}\newcommand{\im}{\operatorname{im}}\newcommand{\Span}{\operatorname{span}}\newcommand{\m}{\mathfrak m}
+\title{\color{ink}\bfseries Generic Euclidean Ramsey thresholds in every dimension\\[5pt]\large Rotated simplices, maximal rank, and obstructions of almost full parameter rank}
+\author{Research note --- conditional on the catalogued tensor classification}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the tensor-field classification of finite Euclidean Ramsey sets (OpenAI Math family 172), we extend the generic multiparameter phase diagram in ProveIt to unbounded ambient dimension. Write $D=d(d+3)/2$, $G=d(d+1)/2$, $C_d=\lfloor d/2\rfloor$. For $d\ge4$ and every quadric corank $2\le c\le C_d$, the generic second-order system has maximal rank, and the configuration of $D+c$ points is Ramsey exactly when $c(k+1)\le2G$, where $k$ is the number of algebraically independent chart parameters. This yields the exact threshold $D+\lfloor2G/(k+1)\rfloor$ for $\lfloor2G/C_d\rfloor\le k\le G$, together with the previously known threshold $D$ for $k>G$. The new proof is uniform and does not use finite-rank searches: a family of rotated regular simplices built from disjoint Hamilton cycles realizes arbitrary tangent coefficient maps; incidence dimension estimates give maximal rank; a weighted-energy perturbation separates the target from the image. In addition, near the first failing parameter count, any nonzero second-order dual certificate has joint rank at least $k-2$ for $c=3$ and at least $k-1$ for $c\ge4$. Thus there are generic non-Ramsey sets for which every low-dimensional directional test passes. We prove this for rational-affine stereographic families (also bounded-degree polynomial families), not for arbitrary moduli subvarieties. Priority is provisional; the imported classification is assumed, and no new formal proof is claimed.
+\end{abstract}
+
+\section{Main statements}
+A finite nonempty Euclidean configuration $X$ is \emph{Ramsey} if for each integer $r\ge2$ there is a dimension $N$ such that every $r$-coloring of $\R^N$ contains a monochromatic congruent copy of $X$. The scale is fixed, and the coloring need not be measurable. This property is hereditary.
+
+For $d\ge4$, set
+\begin{equation*}
+ D=\binom{d+2}{2}-1,\qquad G=\binom{d+1}{2},\qquad C_d=\lfloor d/2\rfloor.
+\end{equation*}
+Use the stereographic chart $\sigma:\R^{d-1}\to S^{d-1}$ given by
+\[
+ \sigma(a)=\frac{(2a_1,\ldots,2a_{d-1},\|a\|^2-1)}{1+\|a\|^2}.
+\]
+For rational data $a_i\in\Q^{d-1}$ and $B_i\in\Q^{(d-1)\times k}$, consider
+\begin{equation}\label{eq:family}
+ x_i(t)=\sigma(a_i+B_i t),\qquad 1\le i\le s,
+\end{equation}
+where the $k$ real coordinates of $t$ are algebraically independent over $\Q$. Generic means that the rational coefficient data belong to a nonempty Zariski-open set defined over $\Q$. All conclusions below hold at \emph{every} algebraically independent $t$ for data in that open set.
+
+\begin{theorem}[Corank law through half the dimension]\label{thm:main}
+Let $d\ge4$, $2\le c\le C_d$, $k\ge1$ and $s=D+c$. For generic data in \eqref{eq:family}, the points are distinct, affinely span $\R^d$, and
+\[
+ X(t)\text{ is Ramsey}\quad\Longleftrightarrow\quad c(k+1)\le2G.
+\]
+The same statement holds for generic polynomial charts of any prescribed total degree bound $m\ge1$. More precisely, the second-order map of Section~\ref{sec:local} has rank $\min\{Gk,c\binom{k+1}{2}\}$; on the failing side its augmented rank is $Gk+1$.
+\end{theorem}
+
+\begin{theorem}[Exact threshold in a new unbounded regime]\label{thm:threshold}
+Let $d\ge4$ and $k\ge\lfloor2G/C_d\rfloor$. For every $s\ge1$, generic data in \eqref{eq:family} satisfy, simultaneously for every nonempty subset $I\subseteq\{1,\ldots,s\}$,
+\[
+ \{x_i(t):i\in I\}\text{ is Ramsey}\quad\Longleftrightarrow\quad |I|\le T(d,k),
+\]
+where
+\[
+ T(d,k)=\begin{cases}
+ D+\lfloor2G/(k+1)\rfloor,& k\le G,\\
+ D,&k>G.
+ \end{cases}
+\]
+The high-parameter branch $k>G$ and the corank-one case use the previously established all-dimensional result in \cite{phase}. The new regime has $k\ge 2d+O(1)$ up to $G$; for fixed large $d$ it covers all but $O(d)$ of the $G$ intermediate parameter counts. In particular, for $k\le G$ we also have generic Ramsey-ness at every cardinality at most $D+\min\{C_d,\lfloor2G/(k+1)\rfloor\}$, without a lower restriction on $k$.
+\end{theorem}
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{rrrrrr}\toprule
+$d$&$D$&$G$&first $k$ in new range&$T$ at first $k$&$T$ at $k=G$\\\midrule
+7&35&28&18&37&36\\
+8&44&36&18&47&45\\
+9&54&45&22&57&55\\
+10&65&55&22&69&66\\
+20&230&210&42&239&231\\
+100&5150&5050&202&5199&5151\\\bottomrule
+\end{tabular}
+\caption{Examples beyond the prior finite-dimensional phase diagram. In each row all intermediate $k$ up to $G$ are covered, not just the first one.}\label{tab:examples}
+\end{table}
+
+\begin{theorem}[High-rank dual obstructions]\label{thm:highrank}
+Under the hypotheses of Theorem~\ref{thm:main}, for generic data every nonzero dual solution of the second-order map has joint rank $r$ satisfying
+\begin{equation}\label{eq:rankcondition}
+ G< k-r+\frac{c(r+1)}2.
+\end{equation}
+Here joint rank is the rank of the vertical stack of the $c$ symmetric $k\times k$ matrices representing a dual solution, or equivalently the dimension of the sum of their column spaces. In particular, take $3\le c\le C_d$ and $k=\lfloor2G/c\rfloor$, and write $q=2G-ck\in\{0,\ldots,c-1\}$. These generic configurations are non-Ramsey, and all nonzero dual solutions have
+\begin{equation}\label{eq:rmin}
+ r> k-\frac{c-q}{c-2}.
+\end{equation}
+Thus $r\ge k-2$ for $c=3$, and $r\ge k-1$ for $c\ge4$. Every restriction of the second-order equations to at most $k-3$ directions ($c=3$), or at most $k-2$ directions ($c\ge4$), is surjective onto the corresponding target space. In particular no nonzero rank-one scalar directional obstruction exists at these boundaries.
+\end{theorem}
+The final statement is an assertion about the second-order linear system at the specified configuration, not a claim that its restrictions are copies of the original configuration under a new parameter specialization. It strengthens the phenomenon of non-Ramsey sets without a scalar certificate noted by Strinz \cite{frontier}.
+
+\section{The local tensor criterion and its second-order system}\label{sec:local}
+We import the following criterion from OpenAI family 172 \cite{openai,webcat}. It is stated here to make the dependency explicit. If a finite set of distinct points $x_i\in\R^d$ affinely spans, let $p_i=(1,x_i)^T$, $F=\Q((x_i)_a:i,a)$, $B=F\otimes_\Q F$, and let $\mu:B\to F$ be multiplication. Write $z^L=z\otimes1$ and $z^R=1\otimes z$. Then $X$ is Ramsey if and only if there exists a $(d+1)\times(d+1)$ matrix $P$ over $B$ with
+\begin{equation}\label{eq:tensor}
+ (p_i^L)^TPp_i^R=0\ (1\le i\le s),\qquad \mu(P_{ab})=\delta_{ab}\ (1\le a,b\le d).
+\end{equation}
+There is no prescribed entry of the multiplied constant row or column.
+
+We recall the diagonal-localization and lifting argument of \cite{phase} in order to distinguish an exact certificate from a finite Taylor test. One can work over $(F\otimes F)_{\ker\mu}$ and recover a certificate in $B$ by clearing denominators (including finitely many localization annihilators) and rescaling by the inverse of the nonzero residue. One can also enlarge $F$ to $E=\Q(t_1,\ldots,t_k)$: $E\otimes E$ is free over $F\otimes F$ using bases in both factors, so its diagonal localization is flat over the original diagonal localization. The kernel of the homogeneous evaluation map extends by flatness. Its spatial residue image over $E$ is the $E$-span of the original $F$-linear residue image; membership of the identity block, which is defined over $F$, is unchanged. For algebraically independent parameters the enlarged ring is
+\[
+ R=E[h_1,\ldots,h_k]_{(h_1,\ldots,h_k)},\qquad h_j=t_j^R-t_j^L.
+\]
+Its residue field is $E$ and maximal ideal $\m=(h_1,\ldots,h_k)$. The right-side point is the rational expression $p_i(t+h)$.
+
+Write $J=\operatorname{diag}(-1,I_d)$, choose a rational basis $S_1,\ldots,S_D$ complementary to $J$ in symmetric matrices and choose a basis $K_1,\ldots,K_G$ of skew matrices. The first basis may consist of spatial diagonal matrices and all symmetric off-diagonal pairs. Define $S$ and the skew derivative blocks $K(V)$ by
+\[
+ S_{ia}=p_i^TS_a p_i,\qquad K(V)_{i\beta}=p_i^TK_\beta(0,v_i)^T,
+\]
+where $V=(v_i)\in\mathcal V=\bigoplus_i x_i^\perp$ is tangent data. With $V_j=(\partial_{t_j}x_i)_i$, assume $S$ has rank $D$ and set $W=E^s/\im S$, with quotient $\pi:E^s\to W$. Its dimension is $c=s-D$. Put $A_j=\pi K(V_j)$, a $c\times G$ matrix after choosing a basis of $W$. Let $\mathcal P_2(k)$ be homogeneous degree-two polynomials in $h_1,\ldots,h_k$. The second-order map and target are
+\begin{align}
+ \mathcal L_A:(E^G)^k&\longrightarrow W\otimes\mathcal P_2(k),&
+ (z_1,\ldots,z_k)&\longmapsto\sum_{i,j=1}^k h_i h_j A_i z_j,\label{eq:L}\\
+ b(h)&=\frac12\pi\left(\left\|\sum_j h_j v_{ij}\right\|^2\right)_{i=1}^s.\label{eq:b}
+\end{align}
+
+\begin{lemma}[Exact rank implications, recalled from \cite{phase}]\label{lem:lift}
+For full-affine-span distinct points of \eqref{eq:family}, full row rank of $S$ at $s\le D$ implies Ramsey-ness. At $s>D$ and $\rk S=D$, surjectivity of $\mathcal L_A$ implies Ramsey-ness, and $b\notin\im\mathcal L_A$ implies non-Ramsey-ness.
+\end{lemma}
+\begin{proof}
+Write $M_S(h),M_K(h),M_J(h)$ for the corresponding evaluation blocks, for example $(M_S(h))_{ia}=p_i(t)^TS_a p_i(t+h)$. Then $M_S\equiv S\pmod\m$, $M_K\equiv\sum h_j K(V_j)\pmod{\m^2}$, and
+\[
+ (M_J(h))_i=-\tfrac12\|x_i(t+h)-x_i(t)\|^2\in\m^2,
+\]
+with the stated degree-two leading term. At full row rank, use a unit minor to solve $M_S u=-M_J$ with $u\in\m^2$. Otherwise choose a quotient $\pi(h)$ with kernel $\im M_S(h)$ by a unit $D\times D$ minor. The residue quotient is equivalent to $\pi$. Put $A(h)=\pi(h)M_K(h)$. Its entries are in $\m$, and surjectivity of \eqref{eq:L} says that $A(h)(\m R^G)$ maps onto $\m^2 R^c/\m^3 R^c$. Nakayama's lemma on the finite module $\m^2 R^c/A(h)(\m R^G)$ proves equality. Thus $A(h)v=-\pi(h)M_J$ for some $v\in\m R^G$, and solve for $u\in\m^2 R^D$ using the symmetric unit minor. The exact matrix $J+\sum u_aS_a+\sum v_\beta K_\beta$ has residue $J$ and satisfies the equations. For necessity, average any certificate with its transpose under the exchange of the two tensor factors. Its residue is symmetric, hence is $J$ by the spatial identity condition and affine spanning on the sphere. Normalize the coefficient of $J$ to one by a unit. The first-order equations give $S[u]_1=0$ and thus $u\in\m^2$. Projecting the degree-two equations by $\pi$ yields \eqref{eq:L} with right side $b$. This proves both implications.
+\end{proof}
+
+\section{A tangent interpolation theorem}\label{sec:tangent}
+Our first new ingredient is a realization result for $\pi K(V)$ that does not rely on generic rank guessing. Work initially over $\R$ at a single base configuration. Using rational chart density at the end will produce rational base positions and tangent data.
+\begin{theorem}[Arbitrary quotient tangent matrices]\label{thm:tangent}
+For $d\ge4$ and $1\le c\le C_d$, there are distinct rational sphere points $x_1,\ldots,x_{D+c}$ in the chart, with $\rk S=D$, such that
+\begin{equation}\label{eq:Wmap}
+ \mathcal W:\bigoplus_i x_i^\perp\longrightarrow\operatorname{Mat}_{c\times G}(\R),\qquad V\longmapsto \pi K(V)
+\end{equation}
+is surjective. They may be chosen so that every $D$ rows of $S$ are independent. Consequently each $A_j$ can be prescribed independently and arbitrarily over $\Q$ by choosing rational chart velocities.
+\end{theorem}
+\begin{lemma}[Disjoint spanning cycles with a rigid complement]\label{lem:cycles}
+For $n=d+1$ and $c\le\lfloor d/2\rfloor$, the complete graph on $n$ vertices contains $c-1$ edge-disjoint Hamilton cycles whose unused edges form a connected nonbipartite graph.
+\end{lemma}
+\begin{proof}
+For $n=2m+1$, use the classical Walecki cycles \cite{walecki}, which we describe explicitly. On vertices $\{\infty\}\cup\mathbb Z/(2m)$, cycle $i$ for $0\le i<m$ visits
+\[
+ \infty,\ i,\ i-1,\ i+1,\ i-2,\ i+2,\ \ldots,\ i-(m-1),\ i+(m-1),\ i-m,\ \infty.
+\]
+Finite edges in cycle $i$ are exactly the unordered pairs of distinct residues of sum $2i-1$ or $2i$ modulo $2m$: the first sum has $m$ edges, the second $m-1$. The edges to $\infty$ are also partitioned by the cycles. Thus the cycles partition the complete graph. Select $c-1$ of them and leave at least one odd spanning cycle. For $n=2m+2$, first use these cycles on $2m+1$ vertices. The $m$ antipodal pairs $\{i,i+m\}$, $0\le i<m$, form a matching meeting each cycle once: their sums $2i+m$ determine distinct cycle labels via the two-sum description. Choose $c-1\le m-1$ cycles. Insert the last vertex into their respective matching edges. The resulting Hamilton cycles are disjoint because the insertion endpoints are disjoint. The unused edges contain a reserved odd cycle on the core and at least one edge from the new vertex to the core. They are connected and nonbipartite.
+\end{proof}
+
+\begin{lemma}[Independent rotated simplex quadrics]\label{lem:simplex}
+Let $H=\mathbf1^\perp\subset\R^{d+1}$ and let $X=\{x_i\}_{i=1}^{d+1}$ be the unit regular simplex obtained by normalizing the orthogonal projections of the coordinate vectors onto $H$. For $c\le C_d$, there are rotations $U_1,\ldots,U_{c-1}$ on $H$ such that the $c$ spaces
+\[
+ \mathcal D,\ U_1\mathcal D U_1^T,\ldots,U_{c-1}\mathcal D U_{c-1}^T,\qquad
+ \mathcal D=\Span\{x_i x_i^T-I_H/d:i=1,\ldots,d+1\},
+\]
+are in direct sum, each of dimension $d$.
+\end{lemma}
+\begin{proof}
+Put $n=d+1$, $Q=I-\mathbf1\mathbf1^T/n$. Up to a fixed scalar, $\mathcal D$ consists of the restrictions to $H$ of $Q\operatorname{diag}(a)Q$ with $\sum a_i=0$. The parametrization is injective: if the compressed form is zero, testing $e_i-e_j$ gives $a_i+a_j=0$ for every pair, so $a=0$.
+
+Orient the cycles from Lemma~\ref{lem:cycles}. Let $C_j$ be their skew adjacency matrices (entry $+1$ along each directed edge, $-1$ in reverse). Then $C_j\mathbf1=0$ and $C_j Q=QC_j$. We show that the $c$ spaces $\mathcal D,[C_j,\mathcal D]$ are independent with each commutator injective on $\mathcal D$. A linear relation is equivalent to
+\[
+ Q\left(D_b+\sum_{j=1}^{c-1}[C_j,D_{a_j}]\right)Q=0,
+ \qquad D_a=\operatorname{diag}(a),\quad \sum b_i=\sum (a_j)_i=0.
+\]
+The symmetric matrix in parentheses then equals $\mathbf1 u^T+u\mathbf1^T$ for some $u\in\R^n$ (decompose $\R^n=H\oplus\R\mathbf1$ and inspect its blocks). On unused off-diagonal edges its entries are zero, so $u_i+u_\ell=0$ there. A connected nonbipartite graph forces $u=0$. On edges of cycle $j$ we now have $(C_j)_{i\ell}((a_j)_\ell-(a_j)_i)=0$, hence $a_j$ is constant and therefore zero. The diagonal equations then give $b=0$.
+
+Take $U_j(\epsilon)=(I+\epsilon C_j/2)(I-\epsilon C_j/2)^{-1}$ restricted to $H$. These orthogonal matrices have determinant one near zero and derivative $C_j$ at zero. Replace each basis column $U_j M U_j^T$ by $(U_j M U_j^T-M)/\epsilon$ for $M$ a common basis element of $\mathcal D$; this preserves independence for nonzero $\epsilon$. At zero the limiting columns are $M,[C_j,M]$, which are independent by the preceding argument. Continuity of a nonzero minor proves the desired direct sum for small nonzero $\epsilon$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tangent}]
+The symmetric evaluation row space can be identified with $\R\oplus H\oplus\Sym_0(H)$, by associating a row at $x$ with
+\[
+ (1,x,xx^T-I_H/d).
+\]
+Its dimension is $1+d+G-1=D$. These rows span the entire space when $x$ ranges over the sphere: a linear functional vanishing on them would give a constant plus a linear and a trace-free quadratic form vanishing on the sphere; testing $x,-x$ and eigenvectors of the quadratic form forces all coefficients to be zero.
+
+Use the $c+1$ simplices $X,-X,U_1X,\ldots,U_{c-1}X$. Each has mean row $(1,0,0)$. The zero-sum row combinations from $X$ and $-X$ together span exactly $H\oplus\mathcal D$: the maps from the $d$-dimensional zero-sum coefficient space to the linear part and to $\mathcal D$ are both isomorphisms, and the linear parts have opposite signs. By Lemma~\ref{lem:simplex}, the additional simplices contribute $d$ independent dimensions apiece modulo the preceding rows (their quadratic projections lie in independent spaces). Consequently the core row rank is exactly $1+d(c+1)$, and its number of rows is $(d+1)(c+1)$. The only relations are the $c$ independent differences between the sums of the rows in the non-base simplices and the sum of the rows in $X$. The simplices are mutually disjoint: $X$ and $-X$ are disjoint, and coincidences or antipodal coincidences between different rotated quadratic spaces would put a nonzero $xx^T-I/d$ in their intersection. Since $1+d(c+1)\le D$, add $D-1-d(c+1)$ sphere points with rows extending a basis to rank $D$. This yields $D+c$ distinct points with exactly the same $c$ relations (zero coefficients on the new rows).
+
+Choose as quotient coordinates the $c$ row-sum differences. For any one non-base simplex $Y$, vary only the tangents on $Y$. This affects only its own quotient row in \eqref{eq:Wmap}. Its possible values span the full $G$-dimensional skew dual space: if a skew block
+\[
+ K=\begin{pmatrix}0&a^T\\-a&C\end{pmatrix},\qquad C^T=-C,
+\]
+annihilates all these values, then $a-Cx$ is parallel to $x$ at every $x\in Y$. Taking its dot product with $x$ gives $a-Cx=(a\cdot x)x$. Summing over $Y$, and using $\sum x=0$ and $\sum xx^T=(d+1)I/d$, yields $(d+1)a=(d+1)a/d$, hence $a=0$. Then $Cx=0$ on the spanning simplex, so $C=0$. This proves surjectivity independently for all $c$ quotient rows.
+
+The real witness has full affine span, already on $X$. Choose an orthonormal identification $H\simeq\R^d$ so no point lies at the omitted chart pole. The full rank of $S$ and \eqref{eq:Wmap} are nonvanishing-minor conditions in rational chart coordinates (use chart derivatives as tangent bases and a pivot minor of $S$ to compute $\pi$). Each $D$-row determinant of $S$ is separately a nonzero rational function because the spherical rows span the entire $D$-space. Intersect their nonvanishing conditions with the witnessed nonempty open rank locus. This is possible because the chart coefficient space is irreducible and the defining polynomials are nonzero. Rational points are Zariski dense there, so choose rational chart positions. Then \eqref{eq:Wmap} is a surjective rational linear map, and the rational chart differential identifies rational chart velocities with rational tangent vectors. This proves the theorem.
+\end{proof}
+
+\section{The algebraic maximal-rank theorem}\label{sec:algebra}
+The next ingredient does not use the geometry. Write $A^\ell\in\Q^{G\times k}$, $1\le\ell\le c$, for the coefficients of the $\ell$-th row of $\sum h_j A_j$, transposed so each output of \eqref{eq:L} is $h^T(A^\ell)^TZh$, where $Z$ has columns $z_j$. We work over $\C$ for dimension estimates. Let $\operatorname{sym}(M)=(M+M^T)/2$.
+\begin{theorem}[Generic maximal rank and joint-rank exclusion]\label{thm:generic}
+For positive integers $G,k$ and $c\ge2$, generic $c$ matrices $A^\ell$ yield a map
+\[
+ Z\longmapsto\bigl(\operatorname{sym}((A^\ell)^TZ)\bigr)_{\ell=1}^c
+\]
+from $\C^{G\times k}$ to $(\Sym_k\C)^c$ of maximal rank. Further, for each $1\le r\le k$ with $G\ge k-r+c(r+1)/2$, generically there is no nonzero dual solution $Y=(Y_1,\ldots,Y_c)$ of joint rank $r$.
+\end{theorem}
+\begin{proof}
+The full parameter space has dimension $M=cGk$. First suppose $G\le c(k+1)/2$. For fixed nonzero rank-$r$ $Z$, the linear map $A\mapsto\operatorname{sym}(A^TZ)$ has rank $rk-r(r-1)/2$. Indeed by invertible changes of bases reduce $Z$ to the matrix with $I_r$ in its upper left block and zero elsewhere; the possible symmetric matrices are exactly those whose bottom-right $(k-r)\times(k-r)$ block is zero. Therefore the incidence of such $Z$ in the kernel imposes $c(rk-r(r-1)/2)$ independent linear conditions on the coefficients. Projective rank-$r$ matrices $Z$ have dimension $r(G+k-r)-1$ (factor by a rank-$r$ factorization, or use a pivot block). The incidence dimension is at most
+\[
+ M+r(G+k-r)-1-cr\bigl(k-(r-1)/2\bigr)\le M-1,
+\]
+since $r\le k$, $c\ge2$ and
+\[
+ c\bigl(k-(r-1)/2\bigr)-(G+k-r)\ge c(k+1)/2-G\ge0.
+\]
+There are finitely many possible ranks. Their incidence projections have closures of dimension less than $M$. Hence outside a proper closed set the kernel is zero, giving full column rank.
+
+For the dual use the nondegenerate trace pairing on symmetric matrices. The kernel of the adjoint is exactly the space of symmetric tuples satisfying $\sum_\ell A^\ell Y_\ell=0$. For fixed $Y$ of joint rank $r$, this imposes $Gr$ independent linear equations, because for each of the $G$ rows the block map with vertical stack $(Y_1^T,\ldots,Y_c^T)^T$ has rank $r$. The variety of projective tuples $Y$ of joint rank $r$ has dimension at most
+\[
+ r(k-r)+c\binom{r+1}{2}-1.
+\]
+Indeed choose their common kernel of dimension $k-r$ (Grassmannian dimension $r(k-r)$), then choose $c$ symmetric forms on the quotient, and projectivize. If $G\ge k-r+c(r+1)/2$, the incidence dimension is at most $M-1$. This proves the asserted exclusion. If $G\ge c(k+1)/2$, the inequality holds for every $r\le k$ since $c\ge2$; thus the dual kernel is generically zero, giving full row rank. All rank and incidence conditions are defined over $\Q$; the open conclusions can be obtained over rational real data because those data are Zariski dense. This also covers equality of the two dimensions.
+\end{proof}
+The dimension counts in this theorem are not merely counts of equations in a single instance: the rank strata of a potential nonzero kernel vector or dual vector have been accounted for. This is what permits a uniform maximal-rank conclusion.
+
+\section{Forcing the energy outside the image}\label{sec:energy}
+Surjectivity already gives exact Ramsey certificates by Lemma~\ref{lem:lift}. For the failing regime a separate argument is necessary: generic non-surjectivity of $\mathcal L_A$ alone says nothing about whether its geometric target is in the image.
+\begin{lemma}[A nonzero invisible velocity energy]\label{lem:invisible}
+At the rational positions of Theorem~\ref{thm:tangent}, there is a rational tangent vector $V_*\in\ker\mathcal W$ with $w=\pi(\|v_{*,i}\|^2)_i/2\ne0$ in $W$.
+\end{lemma}
+\begin{proof}
+The row relation space contains a rational vector $\lambda=(\lambda_i)$ with all coordinates nonzero. Indeed, removing any one row leaves rank $D$ since every $D$ rows are independent, so the relation space is not contained in any coordinate hyperplane. The finite union of such hyperplanes cannot cover a rational vector space. On $\mathcal V=\bigoplus_i x_i^\perp$ the weighted form $Q_\lambda(V)=\sum_i\lambda_i\|v_i\|^2$ is nondegenerate. Its dimension is $L=(D+c)(d-1)$. Since $c\le d/2$,
+\[
+ L-2cG=D(d-1)-c(d^2+1)\ge d(d-2)>0.
+\]
+By surjectivity $\dim\ker\mathcal W=L-cG>L/2$. A totally isotropic subspace of a nondegenerate symmetric form has dimension at most $L/2$ (it lies in its own orthogonal complement). Polarization therefore shows $Q_\lambda$ cannot vanish identically on $\ker\mathcal W$. Choose a rational $V_*$ where it does not vanish. The indicated energy has nonzero pairing with $\lambda$ and so is nonzero in the quotient.
+\end{proof}
+\begin{lemma}[A fixed pure-square direction can be avoided]\label{lem:avoid}
+If $c\ge2$ and $G<c(k+1)/2$, for any nonzero rational $w\in W$ there are rational coefficient matrices $A$ with $\mathcal L_A$ injective and $w h_1^2\notin\im\mathcal L_A$.
+\end{lemma}
+\begin{proof}
+Take any rational full-column-rank coefficient matrix from Theorem~\ref{thm:generic}; its image is proper. The vectors $v\ell(h)^2$, with $v\in W$ and $\ell$ a rational linear form, span the codomain by polarization. Some such vector lies outside the image. The invertible rational group $\mathrm{GL}(W)\times\mathrm{GL}_k$ is transitive on nonzero pure tensors of this form and acts equivariantly on the multiplication maps (an invertible change of variables also changes the arbitrary linear coefficient vectors). Transform that outside vector to $wh_1^2$. The transformed matrices still have full column rank, and the specified vector remains outside their image.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix the rational positions of Theorem~\ref{thm:tangent}. Each $A_j$ can be chosen arbitrarily by lifting it to $V_j$. On the passing side $G\ge c(k+1)/2$, choose full-row-rank matrices by Theorem~\ref{thm:generic}. On the failing side take $V_*$ from Lemma~\ref{lem:invisible} and choose injective matrices avoiding $wh_1^2$ by Lemma~\ref{lem:avoid}. Lift the coefficient matrices to rational $V_1,\ldots,V_k$. Replacing $V_1$ by $V_1+uV_*$ leaves all $A_j$ unchanged. In the quotient of the codomain by $\im\mathcal L_A$, the target $b_u$ of \eqref{eq:b} is a polynomial of degree at most two in $u$ whose quadratic coefficient is the nonzero class of $wh_1^2$. It cannot vanish for every rational $u$; choose one where it is nonzero. Thus the augmented matrix has rank $Gk+1$, the maximum possible number of columns. This supplies a rational witness for each side.
+
+To transfer from witnesses to generic families, realize the rational velocities by columns of the chart matrices $B_i$ at $t=0$. The rank of $S$, affine spanning and distinctness, the full rank of $\mathcal L_A$, and on the negative side its augmented full-column rank are nonvanishing rational minors at this specialization. Quotient coordinates are computed using a chosen invertible minor of $S$. Clear denominators to obtain a nonempty Zariski-open subset of coefficient data over $\Q$. At any rational tuple of this open set, the same minors are nonzero rational functions of the parameters (they are nonzero at zero). They cannot vanish or have zero denominator at algebraically independent $t$. Hence the rank implications of Lemma~\ref{lem:lift} apply exactly, not merely at order two. The same witness, taking all higher chart coefficients zero, proves nonemptiness of the corresponding open sets for each polynomial degree bound. No verdict at an algebraic parameter is being inferred from the witness at zero.
+\end{proof}
+
+\section{Thresholds and directional obstructions}
+\begin{proof}[Proof of Theorem~\ref{thm:threshold}]
+For $s=D$, generic symmetric evaluation rank is $D$, giving Ramsey-ness by Lemma~\ref{lem:lift}. The existing corank-one theorem \cite[Theorem 1.2, all-dimensional transition]{phase} gives the verdict at $D+1$ for every $k$. (It also follows on the passing side from Theorem~\ref{thm:tangent} with $c=1$, since the $G$ linear forms can span all $k$ linear forms when $k\le G$.) For $\lfloor2G/C_d\rfloor\le k\le G$, write $c_+=\lfloor2G/(k+1)\rfloor$. Then $1\le c_+\le C_d-1$. The passing case at $D+c_+$ follows from Theorem~\ref{thm:main} or the corank-one result; the failing case at $D+c_++1$ is in its proved corank range. For $k>G$, the existing corank-one obstruction and passing case at $D$ give threshold $D$. The additional lower bound follows by applying the passing cases through corank $C_d$ and heredity.
+
+For a fixed $s\ge T+1$, impose the nonempty open passing and failing conditions for all subsets of size $T$ and $T+1$. Each is a nonempty open condition in its own coefficient variables and remains nonempty in the full coefficient space. Their finite intersection is nonempty by irreducibility. Heredity supplies all other verdicts. If $s=T$ use the passing open set alone; if $s<T$, a nonzero polynomial defining a principal open of passing $T$-tuples has some rational completion of its final $T-s$ blocks leaving a nonzero polynomial in the first $s$ blocks. On its nonvanishing locus heredity applies. This proves the simultaneous subset statement. The argument also works with polynomial charts.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:highrank}]
+The incidence projections of Theorem~\ref{thm:generic} for excluded ranks have proper Zariski-closed closures defined over $\Q$. Their complement is a nonempty open set. Surjectivity of the tangent interpolation map at the rational base positions realizes any rational coefficient tuple in it, so it gives a nonempty Zariski-open condition in the chart coefficient space at $t=0$. The same nonzero polynomial argument as in the proof of Theorem~\ref{thm:main} transfers it to every algebraically independent parameter tuple. Intersect with the rank and augmented-rank open conditions. Every nonzero dual $Y$ must therefore satisfy \eqref{eq:rankcondition}.
+
+For $k=\lfloor2G/c\rfloor$ the strict inequality $c(k+1)>2G$ proves non-Ramsey-ness by Theorem~\ref{thm:main}. Multiplying \eqref{eq:rankcondition} by two and substituting $2G=ck+q$ gives $(c-2)(k-r)<c-q$, exactly \eqref{eq:rmin}. If $c=3$, $c-q\le3$, so $k-r<3$; if $c\ge4$, $(c-q)/(c-2)\le2$, so $k-r<2$. These bounds are valid over the algebraic closure as well as over the real coefficient field.
+
+A restriction to a direction subspace of dimension $m$ can be written $h=H_0 y$ for a $k\times m$ matrix $H_0$ of rank $m$. The restricted coefficient matrices are $A^\ell H_0$. Any nonzero dual tuple $Y'_\ell$ in the restricted system lifts to $Y_\ell=H_0Y'_\ell H_0^T$ in the full dual kernel, since
+\[
+ \sum_\ell A^\ell Y_\ell=\left(\sum_\ell A^\ell H_0Y'_\ell\right)H_0^T=0.
+\]
+The lift is nonzero by full column rank of $H_0$ and has joint rank at most $m$. Excluding all ranks up to $m$ proves that every such restricted map is surjective, in particular its restricted energy target is solvable. A scalar directional certificate is a special case $Y_\ell=\lambda_\ell hh^T$ with $h\ne0$ and $\lambda\ne0$. Such a tuple has joint rank one. At the stated boundaries $k-2>1$ (indeed $d\ge6$ and $c\le d/2$), so no scalar certificate exists, despite the full target lying outside the image. This is about the algebraic scalar obstruction, not a statement about every possible coloring proof.
+\end{proof}
+
+\begin{corollary}[Minimally non-Ramsey sets requiring many directions]
+Let $d\ge6$, $3\le c\le C_d$, and $k=\lfloor2G/c\rfloor$. Generic $D+c$-point configurations are inclusion-minimal non-Ramsey sets, and all their nonzero second-order dual certificates obey \eqref{eq:rmin}.
+\end{corollary}
+\begin{proof}
+Since $k+1>2G/c$ but $k+1\le 2G/c+1\le 2G/(c-1)$ (the latter follows from $c(c-1)\le2G$), the corank $c-1$ is on the passing side. Impose its generic passing conditions on every $(D+c-1)$-subset as in the threshold proof. The failing full configuration and high-rank condition persist on the intersection. Heredity proves minimality.
+\end{proof}
+As a concrete example beyond the existing finite-dimensional theorem, $d=7$, $c=3$, $k=18$, $D=35$, $G=28$, $q=2$. Generic 38-point configurations are minimally non-Ramsey; every nonzero dual certificate has full joint rank 18 by \eqref{eq:rmin}. Every restriction of the second-order equations to a proper subspace of the 18 parameter directions is surjective. Here the domain has dimension 504, the codomain 513, and the dual kernel dimension is nine. This example shows why no finite list of single-direction tests can establish the full generic corank law.
+
+\section{Verification, scope, and open questions}
+\paragraph{What is new relative to the source corpus.} The top-level catalog \cite{catalog} lists the existing multiparameter phase diagram \cite{phase}, with exact generic verdicts through $d=6$ and the all-dimensional $c=1$ result. Its remaining question asks for uniform rank witnesses beyond $d=6$. Theorem~\ref{thm:tangent} supplies arbitrary quotient tangent matrices for $c\le\lfloor d/2\rfloor$, Theorem~\ref{thm:generic} handles both ordinary and dual ranks, and Lemmas~\ref{lem:invisible}--\ref{lem:avoid} supply the missing augmented-rank argument. Together they prove the stated unbounded range and the high-rank obstruction result. We also inspected the \texttt{web} catalog and its family 172 statement, the Helly, uniform jet-bound, metric-cone, independent-rotation, and jet-hierarchy packages. The related frontier F1 of Strinz \cite{frontier} uses M\"obius-reduced transcendence degree; our result is for generic rational families with the specified number of input parameters, and is not a proof for all possible exceptional moduli families. F3 concerns absence of scalar certificates; our joint-rank bounds establish a stronger restricted linear-algebra statement for an infinite range.
+
+\paragraph{Checks.} The included \texttt{verify.py} performs exact modular arithmetic at the prime $1000003$: it checks the disjoint-cycle constructions and commutator ranks in dimensions 4--24, and checks full and augmented ranks of actual rational chart witnesses at $(d,k)=(7,18),(8,18),(9,22)$ on both sides of the threshold. All checks pass, with recorded results and integer input arrays in the archive. A nonzero modular minor is a nonzero rational minor, as the tested denominators are units modulo the prime. The uniform proof, however, is independent of these computations. This is a written mathematical deduction from the assumed tensor criterion and the identified corank-one result, not a Lean-checked proof or a claim of external acceptance. No repository files have been changed. Historical priority is provisional, not established by a complete literature search.
+
+\paragraph{Further research questions.} (1) Can the tangent interpolation theorem be extended to $c>\lfloor d/2\rfloor$? Its dimension requirement $cG\le(D+c)(d-1)$ is necessary, but it may not suffice. The simplex construction consumes $d$ independent quadratic dimensions per relation, so a different geometry would be needed. (2) For the remaining small-$k$, large-corank range, can the structured maps have maximal rank without arbitrary coefficient realization? Such a proof would complete the rational-family phase diagram in all dimensions. (3) At the first failing $k$, determine the exact minimum joint rank of a dual obstruction with nonzero energy pairing, rather than the lower bound above. (4) Give quantitative coloring bounds or formalize the argument over the tensor-field criterion; this paper does not produce explicit coloring functions or a bound on their number of colors.
+
+\begin{thebibliography}{9}\small\raggedright\setlength{\itemsep}{4pt}
+\bibitem{openai} OpenAI, \emph{A classification of finite Euclidean Ramsey configurations}, family 172, September 23, 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned manuscript sources}.
+\bibitem{webcat} ProveIt, \emph{Web theorem catalog}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean}{family 172 statement and scope}.
+\bibitem{phase} ProveIt, \emph{The multiparameter Euclidean Ramsey phase diagram: Generic thresholds in dimensions two through six, and the sharp corank-one transition in every dimension}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/multiparameter_euclidean_ramsey}{Package}; inspected \texttt{paper.tex} blob \texttt{5a024b05547f9f6329f52e362ac72021db01b967}.
+\bibitem{catalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem catalog}, and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web subdirectory}, inspected December 2, 2026.
+\bibitem{frontier} W. Strinz, \emph{Spherical Ramsey sets: the open frontier}, F1 and F3. \href{https://github.com/wstrinz/spherical-ramsey/blob/main/FRONTIER.md}{Frontier page}; \href{https://doi.org/10.5281/zenodo.23407788}{Zenodo release}.
+\bibitem{walecki} Classical Walecki Hamilton decomposition (1892). See D. K\"uhn and D. Osthus, \emph{Hamilton cycles in graphs and hypergraphs: an extremal perspective}, Theorem 3.6, \href{https://web.mat.bham.ac.uk/D.Kuehn/icmsurvey6short.pdf}{survey}. We give an explicit cycle construction, including the matching insertion, in Lemma~\ref{lem:cycles}.
+\end{thebibliography}
+\end{document}

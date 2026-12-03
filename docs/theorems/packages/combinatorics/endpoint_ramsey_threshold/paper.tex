@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{173B50}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\usepackage{enumitem}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Arithmetic Ramsey obstructions}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}\newcommand{\Prob}{\mathbb P}\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}\newcommand{\F}{\mathbb F}
+\newcommand{\AP}{\operatorname{AP}}\newcommand{\rank}{\operatorname{rank}}
+\title{\color{ink}\bfseries A sharp threshold for endpoint arithmetic Ramsey obstructions\\[3pt]\large Clique witnesses, geometric collision bounds, and adaptive quantifier separation}
+\author{Research note for the ProveIt project}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fix $k,s\ge3$ and join two elements of a set of integers whenever they are the endpoints of a $k$-term progression contained in the set. For the random subset $R=[N]_p$ we determine the threshold scale at which this endpoint graph can be made $K_s$-free by deleting $o(|R|)$ vertices. The scale is $N^{-2/(2+s(k-2))}$. Below it almost all vertices can be retained; above it no positive relative density can be retained with a $K_s$-free endpoint graph. Using the quasipolynomial Szemer\'edi bound in OpenAI Math family 159, the upper statement holds down to stretched-logarithmically vanishing relative densities. Two geometric facts control the proof: a collision-sensitive lower bound via triangulations of projected simplex vertices, and an upper bound on the number of subdivided simplex-edge points of any given linear rank. The result strengthens the existing ProveIt fixed-versus-adaptive arithmetic Ramsey separation for every $s\ge4$; by allowing $s$ to depend on the fixed sparsity exponent, it yields a separation at every polynomial density above the usual sparse Szemer\'edi scale. This is a sharp threshold for the endpoint rule, not for unrestricted adaptive blocking graphs. The main statements are proved below; the quantitative rates are conditional on the specified catalog input. Priority is not certified.
+\end{abstract}
+
+\section{Statements and relationship to the catalog}
+For a finite $A\subset\Z$, let $G_k(A)$ be its endpoint graph: distinct $u,v\in A$ are adjacent exactly when all $k$ equally spaced points between them are integers in $A$. Thus every nonconstant $k$-AP in $A$ contains a $G_k(A)$-edge, so no such AP is independent. The graph is adaptive because its edges depend on the entire set $A$. For $N\ge1$ let $R=[N]_p$, independently retaining vertices with probability $p$. Define
+\[
+ D=1+\frac{(k-2)s}{2},\qquad q_N=N^{-1/D},\qquad
+ L=p/q_N,\qquad W=pN,
+\]
+\[
+ M_{k,s}(R)=\max\{|A|: A\subseteq R,\ K_s\not\subseteq G_k(A)\}.
+\]
+All constants may depend on $k,s$; all asymptotics have $k,s$ fixed. Throughout, $k,s\ge3$, and a progression has positive difference. Define
+\[
+ m=s+(k-2)\binom{s}{2}=1+(s-1)D.
+\]
+A clique is witnessed by the union of its $\binom{s}{2}$ progressions, with possible overlaps; $m$ is the generic number of distinct points.
+
+\begin{theorem}[Sharp endpoint threshold]\label{thm:main}
+\begin{enumerate}[label=(\roman*)]
+\item If $p=o(q_N)$ and $W\to\infty$, then $M_{k,s}(R)/|R|\to1$ in probability. More precisely, for some $C=C(k,s)$, if $Np^D\le1$, then for each $\eta>0$,
+\[
+ \Prob\bigl(M_{k,s}(R)<|R|-\eta W\bigr)
+ \le C\eta^{-1}Np^D.
+\]
+\item If $L\to\infty$, then $M_{k,s}(R)/|R|\to0$ in probability. This assertion uses classical Szemer\'edi's theorem and the hypergraph container theorem, but no new catalog estimate.
+\item Assume the printed quasipolynomial Szemer\'edi estimate from family 159 of the web catalog \cite{OAI159}. There are $b,c>0$ and $L_0$ such that for $L\ge L_0$ and $0<p\le1$, with $\delta=\exp[-(\log L)^b]$,
+\[
+ \Prob\bigl(M_{k,s}(R)\ge\delta W\bigr)\le \exp(-c\delta W).
+\]
+A quantitative lower bound for the number of nondegenerate witnesses in every such subset is given in Theorem~\ref{thm:transfer}.
+\end{enumerate}
+\end{theorem}
+The following consequence uses the sparse fixed-graph theorem in the internal ProveIt package \cite{Gap}. It contrasts two orders of quantifiers; it does not assert the unrestricted adaptive threshold.
+\begin{corollary}[Expanded quantifier gap]\label{cor:gap}
+Suppose $p=N^{-\theta}$, with
+\[
+ \frac{2}{2+s(k-2)}<\theta<\frac1{k-1}.
+\]
+For each fixed $0<\rho<1$,
+\begin{align*}
+ \sup_{G:K_s\not\subseteq G}\Prob\bigl(\exists A\subseteq R:\ &|A|\ge\rho|R|,\\[-3pt]
+ &A\text{ has no independent }k\text{-AP in }G\bigr)&\longrightarrow0,\\
+ \Prob\bigl(\exists G:K_s\not\subseteq G,\ \exists A\subseteq R:\ &|A|\ge\rho|R|,\\[-3pt]
+ &A\text{ has no independent }k\text{-AP in }G\bigr)&\longrightarrow1.
+\end{align*}
+Here graphs are on $[N]$. In the second line one can take $|A|=(1-o(1))|R|$. For every fixed $0<\theta<1/(k-1)$ there exists a fixed integer $s\ge3$ for which both limits hold. The new interval strictly improves the triangle-free obstruction exponent $2/(3k-4)$ from \cite{Gap} when $s\ge4$ (for the enlarged forbidden-clique class).
+\end{corollary}
+
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+$k$ & $s=3$ & $s=4$ & $s=5$ & $s=6$ & fixed-graph scale exponent\\
+\midrule
+3 & $2/5$ & $1/3$ & $2/7$ & $1/4$ & $1/2$\\
+4 & $1/4$ & $1/5$ & $1/6$ & $1/7$ & $1/3$\\
+5 & $2/11$ & $1/7$ & $2/17$ & $1/10$ & $1/4$\\
+6 & $1/7$ & $1/9$ & $1/11$ & $1/13$ & $1/5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table lists $1/D$; the separation interval lies strictly between the relevant entry and the last column. For example, on a sample with $p=N^{-0.3}$ and $k=3$, no fixed $K_5$-free graph can block all progressions in a subset of positive relative density, whereas an adaptive $K_5$-free endpoint graph can block all of them after deleting a vanishing fraction. This does not give a triangle-free construction at this density.
+
+\paragraph{Catalog inputs.} We inspected the main directory index, internal arithmetic Ramsey and sparse canonical notes, and the web index, including families 159, 170, 171, 172 and 189. The precise external estimate used in the quantitative proof is family 159's printed statement: for each fixed $k\ge3$ there are $C_k,c_k,\epsilon_k>0$ such that
+\begin{equation}\label{eq:sz}
+ r_k(n)\le C_kn\exp[-c_k(\log n)^{\epsilon_k}],\qquad n\ge2.
+\end{equation}
+Here $r_k(n)$ denotes the maximum cardinality of a $k$-AP-free subset of $[n]$. The catalog explicitly says that the selected Lean result is the reciprocal-sum consequence, not \eqref{eq:sz}. We accept the printed theorem as requested, not as an independently machine-checked proof. For the fixed-model side we use \cite{Gap}, Theorem 1.2 (fixed-colouring sparse supersaturation, label \texttt{thm:sparse}), with one nonblue colour forbidding $K_s$. Its fixed-positive-density variant only uses classical Szemer\'edi; its vanishing-density and infinite weighted forms use \eqref{eq:sz}. We give new proofs of both endpoint threshold directions.
+
+\section{Geometry of collisions: the sparse direction}
+Write $e_i$ for the coordinate vectors of $\Q^s$, and introduce the coefficient configuration
+\begin{equation}\label{eq:forms}
+ \mathcal F=\{e_i:1\le i\le s\}\cup
+ \left\{\frac{(k-1-j)e_i+je_h}{k-1}:i<h,\ 1\le j\le k-2\right\}.
+\end{equation}
+It has $m$ distinct elements, all in the affine hyperplane $\sum_i z_i=1$. For a tuple $x=(x_1,\ldots,x_s)$ of distinct integers, its witness set is $\mathcal F(x)=\{f\cdot x:f\in\mathcal F\}$; it is allowed only if all witnesses are integers in $[N]$. For $x_1<\cdots<x_s$ this is exactly the set whose inclusion in $R$ makes the tuple a clique in $G_k(R)$. The difficulty is that collisions reduce the number of required retained points.
+
+\begin{lemma}[Subdivision bound]\label{lem:triang}
+Let $P$ consist of $s$ distinct points spanning an affine space of dimension $d\ge1$. The set consisting of $P$ and all $k-2$ equally spaced interior points on every segment between two points of $P$ has cardinality at least
+\[
+ s+(k-2)\left(ds-\binom{d+1}{2}\right).
+\]
+\end{lemma}
+\begin{proof}
+Triangulate the convex hull using all $s$ points as vertices. For completeness, identify the affine space with $\R^d$, lift each point $v$ to $(v,\|v\|^2)$ and perturb the heights slightly and generically. The tangent plane at each original lifted point strictly separates it from all other lifted points; for small enough perturbations each remains exposed from below. Generic heights ensure each lower facet is a simplex (a lower facet is the graph of an affine function, and no affinely spanning set of $d+2$ lifted points lies on one). Projecting the lower facets gives the desired triangulation. If $s=d+1$, take the single simplex instead.
+
+The adjacency graph of the $d$-simplices across $(d-1)$-faces is connected: a generic path of line segments inside the convex hull joins interior points and avoids the faces of codimension at least two. Traverse a spanning tree of this graph, beginning with one simplex. It provides $\binom{d+1}{2}$ edges initially. Each vertex first appearing later is in a simplex sharing a facet with one already visited, hence provides at least $d$ distinct new edges to previously visited vertices. This proves the triangulation has at least $\binom{d+1}{2}+d(s-d-1)=ds-\binom{d+1}{2}$ edges. Their relative interiors are disjoint and contain no vertex. Each supplies $k-2$ distinct subdivision points. This proves the bound, including the case $d=1$.
+\end{proof}
+
+\begin{lemma}[Rank stratification of witnesses]\label{lem:collision}
+Partition $\mathcal F$ by equal values $f\cdot x$ at a tuple $x$ of $s$ distinct core integers. Let $V\subseteq\R^s$ be the linear subspace cut out by all equalities within the blocks, and set $r=\dim V$, $d=r-1$. Then $1\le d\le s-1$; for each such partition there are at most $N^{d+1}$ possible core tuples in $[N]^s$, and the number $w$ of its blocks obeys
+\begin{equation}\label{eq:w}
+ w\ge s+(k-2)\left(ds-\binom{d+1}{2}\right)\ge 1+dD.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The all-ones vector belongs to $V$, as does $x$, which is not constant. Restrict the coordinate functionals to $V$: these give $s$ points $u_i=e_i|_V$ in $V^*$. They are distinct since $x\in V$ has distinct entries. They lie in the hyperplane of functionals with value one on the all-ones vector. As the coordinate functionals span $V^*$, the affine dimension of the $u_i$ is $r-1$. For any pair $f,g\in\mathcal F$, equality of their restrictions to $V$ is equivalent to being in the same collision block: one implication is by definition of $V$, and the other follows by evaluation at the realizing tuple $x$. The restricted configuration consists of all $u_i$ and the specified subdivision points, so Lemma~\ref{lem:triang} applies. Subtracting $1+dD$ from its lower bound gives $(s-d-1)(1+(k-2)d/2)\ge0$. Finally, some $r$ coordinates of $V$ give an injective linear projection (choose independent coordinate functionals); there are at most $N^r$ choices for their integer values.\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(i)]
+Let $X$ be the number of $K_s$ in $G_k(R)$. Only finitely many partitions of $\mathcal F$ exist, bounded by a constant depending on $k,s$. For each partition with parameters $d,w$, a tuple with integral witnesses lies in the event with probability $p^w$. Nonintegral witnesses cannot occur. By Lemma~\ref{lem:collision},
+\begin{equation}\label{eq:expect}
+ \E X\le C\sum_{d=1}^{s-1}N^{d+1}p^{1+dD}
+       = CW\sum_{d=1}^{s-1}(Np^D)^d.
+\end{equation}
+Delete one core vertex from every clique of $G_k(R)$, taking the union of the deletions, of size at most $X$. For the remainder $A$, $G_k(A)$ is a subgraph of $G_k(R)[A]$; thus it is $K_s$-free. Every $k$-AP in $A$ still has its endpoint edge in $G_k(A)$. Markov's inequality proves the displayed probability bound for $Np^D\le1$, after changing $C$. If $p=o(q_N)$, the expected deletion count is $o(W)$, and $|R|/W\to1$ in probability by the binomial variance estimate. This proves (i). No density theorem was used.
+\end{proof}
+
+\section{Rank balance of the simplex witness system}
+The reverse threshold needs a different inequality, an upper rather than a lower bound on the number of forms in a subspace. It cannot be inferred merely from the generic witness count $m$.
+\begin{lemma}[Rank bound]\label{lem:rank}
+For a nonempty subset $J\subseteq\mathcal F$ with linear rank $r$ over $\Q$,
+\[
+ |J|\le F(r):=r+(k-2)\binom r2.
+\]
+Consequently, for $|J|\ge2$,
+\begin{equation}\label{eq:balance}
+ \frac{|J|-1}{\rank(J)-1}\le D,
+\end{equation}
+with equality only for $J=\mathcal F$.
+\end{lemma}
+\begin{proof}
+Form a graph on the active coordinate indices (those in some support of $J$), joining $i,h$ when a point of $J$ has support $\{i,h\}$. Single-coordinate points are also recorded. Ranks add over connected components, because supports in different components are disjoint. Consider one connected component on $v$ indices and let $r_0$ be the rank of its points. An isolated index supports a coordinate vector and has $v=r_0=1$. Otherwise the columns corresponding to a spanning tree are independent: remove a leaf and use its unique incident tree column in any linear dependence, then induct. Hence $v-1\le r_0\le v$.
+
+If $r_0=v$, at most $v$ singleton points and $k-2$ points per pair are present; the number is at most $F(r_0)$. If $r_0=v-1$, the orthogonal complement in $\Q^v$ has dimension one. A nonzero vector $z$ in it has no zero coordinate, since an equation with positive coefficients on adjacent indices propagates zeros through the connected graph. Thus no singleton point occurs. Along each graph edge the coordinates of $z$ have opposite signs, and their ratio fixes at most one of the $k-2$ possible subdivision points. The graph is bipartite by sign, hence has at most $\lfloor v^2/4\rfloor$ edges. This is at most $r_0(r_0+1)/2\le F(r_0)$ for $r_0=v-1\ge1$ (since $k-2\ge1$). Sum over components and use $\sum_iF(r_i)\le F(\sum_i r_i)$.
+
+Two distinct elements of $\mathcal F$ cannot be scalar multiples because each has coordinate sum one; thus $r\ge2$ if $|J|\ge2$. Now $(F(r)-1)/(r-1)=1+(k-2)r/2\le D$, with strict inequality if $r<s$. If $r=s$, equality requires $|J|=m$, hence $J=\mathcal F$.
+\end{proof}
+
+For $N$ large, let $H_N$ be the simple $m$-uniform hypergraph on $[N]$ with edge set all witness sets $\mathcal F(x)$ of $m$ distinct integer points, where $x\in[N]^s$; these are the \emph{nondegenerate witnesses}. Each edge in $A$ certifies a $K_s$ in $G_k(A)$, though not every clique need be nondegenerate. For $2\le j\le m$, fixing $j$ vertices of a potential edge leaves finitely many assignments to the coefficient forms. An assignment of rank $r$ leaves at most $N^{s-r}$ core tuples (fix free coordinates); by \eqref{eq:balance}, $r-1\ge(j-1)/D$. Hence
+\begin{equation}\label{eq:codegrees}
+ \Delta_j(H_N)\le C N^{s-1}q_N^{j-1}\quad(2\le j\le m),\qquad
+ e(H_N)\le N^s.
+\end{equation}
+This is the usual rank-density balance needed in sparse linear-system results, here verified directly for this family. Strict balance is not needed for the container argument, but identifies the full system as the unique maximizing subset of forms.
+
+\section{Dense supersaturation from the web catalog}
+We prove the quantitative dense statement instead of assuming that a one-dimensional progression bound directly counts nondegenerate witnesses.
+\begin{lemma}[One-dimensional counting]\label{lem:varn}
+Assume \eqref{eq:sz}. For some $B\ge1$ depending on $k$, if $0<a\le1$, $\log M\ge B(\log(4/a))^B$ and $S\subseteq[M]$, $|S|\ge aM$, then $S$ contains at least $M^2\exp[-B(\log(4/a))^B]$ distinct $k$-APs (after enlarging $B$). Without \eqref{eq:sz}, for every fixed $a>0$ the same conclusion holds with a positive constant depending on $a,k$ for sufficiently large $M$.
+\end{lemma}
+\begin{proof}
+Choose $n_0\le M$ so that $r_k(n_0)/n_0\le a/8$; under \eqref{eq:sz} take $\log n_0\le C(\log(4/a))^C$. Choose a prime $P$ between $2M$ and $4M$ by Bertrand's postulate. A random affine injection $j\mapsto u+vj$ of $[n_0]$ into $\F_P$ ($v\ne0$) has expected preimage density of $S$ at least $a/4$, so at least an $a/8$ fraction of the maps have preimage density strictly above $a/8$. Each such preimage contains a $k$-AP. Its image lies in $S$ and is a modular progression, whose consecutive signed integer differences in $[-M+1,M-1]$ must agree since $P>2M$. Reverse the image if needed. A given unordered AP in $S$ is realized by at most $2n_0^2$ maps: choose the preimage AP and its orientation; these determine $u,v$. Thus the count is at least $(a/8)P(P-1)/(2n_0^2)$, giving the claim with enlarged constants. Classical Szemer\'edi supplies a fixed $n_0$ for fixed $a$.
+\end{proof}
+
+\begin{lemma}[Boxes of progressions]\label{lem:grid}
+For fixed $h\ge1$, if $B_0\subseteq[M]^h$ has density $a>0$, then it contains a Cartesian product of $h$ nonconstant $k$-APs whenever $M$ is large enough in terms of $a,k,h$. Under \eqref{eq:sz} the sufficient bound can be written $\log M\ge C(\log(4/a))^C$ for some $C=C(k,h)\ge1$.
+\end{lemma}
+\begin{proof}
+Induct on $h$. The case $h=1$ is Lemma~\ref{lem:varn}. At least an $a/2$ fraction of fibers in the first coordinate have density at least $a/2$. Each has at least $M^2\lambda(a/2)$ progressions, with $\lambda(a/2)=\exp[-B(\log(8/a))^B]$ under \eqref{eq:sz}, or a positive constant otherwise. There are at most $M^2$ possible progressions. Averaging gives one progression $Q$ such that $B'=\{y\in[M]^{h-1}:Q\times\{y\}\subseteq B_0\}$ has density at least $(a/2)\lambda(a/2)$. Apply induction to $B'$. For fixed $h$, the successive logarithmic inverse densities are bounded by fixed powers of $\log(4/a)$, so all required size bounds have the asserted form.
+\end{proof}
+
+\begin{lemma}[Nondegenerate witness supersaturation]\label{lem:dense}
+Assume \eqref{eq:sz}. There is $B=B(k,s)\ge1$ such that for $0<a\le1$ and $\log N\ge B(\log(4/a))^B$, every $A\subseteq[N]$ of size at least $aN$ satisfies
+\begin{equation}\label{eq:dense}
+ e(H_N[A])\ge N^s\exp[-B(\log(4/a))^B].
+\end{equation}
+Without \eqref{eq:sz}, each fixed $a>0$ admits a positive constant in place of the exponential for all sufficiently large $N$.
+\end{lemma}
+\begin{proof}
+Put $h=s-1$ and choose a prime $2(k-1)N<P<4(k-1)N$ (endpoints can be relaxed without affecting the argument). Choose $M$ large enough for Lemma~\ref{lem:grid} at density $a/(8(k-1))$, with $\log M\le C(\log(4/a))^C$ under the assumed estimate. Enlarge the bound on $N$ so that $M<P$ and $M^{2h}/P\le a/(16(k-1))$. Choose independently uniform $u,v_1,\ldots,v_h\in\F_P$ and consider
+\[
+ \phi(z)=u+\sum_{i=1}^h v_i z_i,\qquad z\in[M]^h.
+\]
+The expected density of $\phi^{-1}(A)$ is $|A|/P\ge a/(4(k-1))$, so at least an $a/(8(k-1))$ fraction of maps have preimage density at least $a/(8(k-1))$. The probability that $\phi$ fails to be injective on the grid is at most $M^{2h}/(2P)$, by a union bound over pairs with nonzero difference vector. A fraction at least $a/(16(k-1))$ therefore are injective and have dense preimage.
+
+Choose a product of $k$-APs in such a preimage. If its starting corner is $z_0$ and the coordinate steps are $d_i>0$, take cores $z_0,z_0+(k-1)d_i e_i$ for $1\le i\le h$ (here the $e_i$ are in $\Z^h$). All $m$ simplex-edge points are distinct grid points inside the product. Their images are distinct points of $A$. Each subdivision identity is valid modulo $P$ and lifts to the ordinary integers, since the absolute difference of the two sides of $(k-1)y=(k-1-j)x_i+jx_l$ is less than $(k-1)N<P$. Thus they form an edge of $H_N[A]$.
+
+A fixed box and fixed ordered core images determine the $s$ coefficients of $\phi$ uniquely modulo $P$, because the step $(k-1)d_i$ is nonzero modulo $P$ (indeed $0<(k-1)d_i<M$). There are at most $M^{2h}$ boxes and at most $m^s$ possible ordered core images within a given witness edge. Assign one box to each successful map; each edge then accounts for at most $M^{2h}m^s$ maps. Consequently
+\[
+ e(H_N[A])\ge\frac{aP^s}{16(k-1)M^{2h}m^s}.
+\]
+The bounds on $M$ and $N$ give \eqref{eq:dense} after increasing $B$. For fixed $a$, the classical argument has constant $M$, giving the qualitative statement.\end{proof}
+
+\section{Sparse transfer and the matching threshold}
+We state the precise container input used. For an $m$-uniform hypergraph $H$ with average degree $\bar d$, the Saxton--Thomason co-degree function is bounded above by $C_m\sum_{j=2}^m\Delta_j(H)/(\bar d\tau^{j-1})$. Corollary 3.6 of \cite{ST} gives the following: if $0<\tau,\varepsilon<1/2$ and this co-degree function is at most $\varepsilon/(12m!)$, every independent set $I$ has a container $C(T_1,\ldots,T_z)\supseteq I$ satisfying $e(H[C])\le\varepsilon e(H)$, where $T_i\subseteq I$, $|T_i|\le C_m\tau N$, and $z\le C_m\log(1/\varepsilon)$. The same conclusion holds for sets $I$ with $e(H[I])\le24\varepsilon m!m\tau^m e(H)$. These fingerprint bounds are important: merely bounding the number of containers by $\exp(O(\tau N\log(1/\tau)))$ would lose the full scale $L\to\infty$. We use the sparse-set extension of the published corollary for the optional supersaturation conclusion.
+
+\begin{theorem}[Quantitative transfer]\label{thm:transfer}
+Assume \eqref{eq:sz}. There exist $b,c,B_1>0$ and $L_0$ depending on $k,s$ such that, for $L=p/q_N\ge L_0$, put
+\[
+ \delta=e^{-(\log L)^b},\qquad
+ \varepsilon_L=e^{-B_1(\log(16/\delta))^{B_1}}.
+\]
+Then with probability at least $1-e^{-c\delta W}$ every $A\subseteq R$ with $|A|\ge\delta W$ contains more than
+\begin{equation}\label{eq:supersparse}
+ c\varepsilon_L L^{-m/2}p^mN^s
+\end{equation}
+nondegenerate witnesses. In particular $G_k(A)$ contains $K_s$. Here $\varepsilon_L=L^{-o(1)}$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:dense} at $a=1$, $e(H_N)\ge c_0N^s$ for some $c_0>0$ and sufficiently large $N$. Choose $B_1$ large enough that at density $a=\delta/4$, the size condition $\log N\ge B_1(\log(16/\delta))^{B_1}$ suffices for \eqref{eq:dense}, and that $\varepsilon_L N^s$ is strictly less than its lower bound. Choose $0<b<1/(2B_1)$. Since $L\le N^{1/D}$ and $\log(16/\delta)=\log8+(\log L)^b$, the size condition holds for all sufficiently large $L$; $\varepsilon_L=L^{-o(1)}$ as claimed.
+
+Set $\tau=q_N\sqrt L=p/\sqrt L$. By \eqref{eq:codegrees}, $\bar d(H_N)\ge mc_0N^{s-1}$ and the co-degree function is $O(L^{-1/2})=o(\varepsilon_L)$. For large $L$ we may apply the stated container theorem at $\varepsilon=\varepsilon_L$. Every resulting container has fewer than $\delta N/4$ vertices by \eqref{eq:dense} and $e(H_N)\le N^s$. The union $T$ of its fingerprints has size at most $K=C_m^2\tau N\log(1/\varepsilon_L)$, rounded up if needed. We may round $K$ upward to an integer and pad the tuple with empty sets to a fixed length $z=\lceil C_m\log(1/\varepsilon_L)\rceil$. In particular
+\[
+ K/W=O\bigl(L^{-1/2}(1+\log(1/\varepsilon_L))\bigr)=L^{-1/2+o(1)}.
+\]
+For large $L$, $K\le\delta W/2$. If $A\subseteq R$ with $|A|\ge\delta W$ has one of these fingerprint tuples, then $T\subseteq R$ and $|(C\setminus T)\cap R|\ge\delta W/2$. For a fixed tuple these two events are independent; the second count has mean at most $\delta W/4$. A binomial Chernoff bound gives probability at most $p^{|T|}\exp(-c_1\delta W)$ for their intersection.
+
+Summing this bound over fingerprint tuples costs, apart from the exponential tail, at most
+\[
+ \sum_{j\le K}\binom Nj(2^z p)^j
+ \le (K+1)\exp\left[K\log\left(\frac{eW}{K}\right)+Kz\log2\right].
+\]
+Indeed choose the union and then the nonempty membership mask of each vertex. Use $\binom Nj\le(eN/j)^j$, and $j\log(eW/j)$ increasing up to $W$. The logarithm of the right hand side is $o(\delta W)$: $K/W=L^{-1/2+o(1)}$, $\log(W/K)=O(\log L)$ (with the chosen bound on $K$), $z=O(1+\log(1/\varepsilon_L))$, and $\log(K+1)\le O(\log N)=o(\delta W)$ because $W\ge N^{1-1/D}$ and $\delta=N^{-o(1)}$. Thus the probability of any such $A$ is at most $\exp(-c_2\delta W)$.
+
+Finally $\tau^m=L^{-m/2}p^m$, and the sparse-set clause of the container theorem covers every $A$ with $e(H_N[A])\le24\varepsilon_L m!m\tau^m e(H_N)$, in particular those with at most $c\varepsilon_L L^{-m/2}p^mN^s$ edges for a small fixed $c$. Reduce $c$ to cover the probability bound as well. An independent set of $H_N$ is covered by the same argument.\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(ii)--(iii)]
+For (iii), an endpoint-$K_s$-free set has no nondegenerate witness, so apply Theorem~\ref{thm:transfer}. For (ii), fix $\delta\in(0,1)$. The fixed-density form of Lemma~\ref{lem:dense} gives a constant $\varepsilon>0$ small enough that all containers have size below $\delta N/4$. Use the same $\tau=q_N\sqrt L$, with co-degree function $O(L^{-1/2})=o(\varepsilon)$. The fingerprint counting proof is unchanged, with constant $z$, $K/W=O(L^{-1/2})$, and $\delta$ fixed. Hence with probability tending to one no independent set in $H_N[R]$ has size at least $\delta W$. Since $W\to\infty$, $|R|/W\to1$ in probability; applying this for arbitrarily small fixed $\delta$ proves (ii).
+\end{proof}
+
+\section{Ramsey separation and infinite recurrence}
+\begin{proof}[Proof of Corollary~\ref{cor:gap}]
+The fixed-model theorem of \cite{Gap}, with one nonblue colour and forbidden $K_s$, applies since $pN^{1/(k-1)}\to\infty$. Its qualitative fixed-density form is uniform in every deterministic graph, including one varying with $N$; together with concentration of $|R|$ this gives the first limit. For the second, $p/q_N\to0$ and $W\to\infty$; take the $A$ of Theorem~\ref{thm:main}(i), and extend its endpoint graph to $[N]$ by isolated vertices. Every progression in $A$ is blocked. The interval is nonempty because $s>2$. For any $\theta>0$ one can choose a fixed $s> (2/\theta-2)/(k-2)$, proving the last assertion.
+\end{proof}
+
+We also extend the weighted infinite recurrence separation of \cite{Gap} to this entire region. Let $N_j=4^{j-1}$, $I_j=[4N_j,5N_j-1]\cap\Z$, $U=\bigcup_{j\ge1}I_j$, and retain vertices of $I_j$ independently with $p_j=N_j^{-\theta}$. Write $R$ for the resulting random set and define
+\[
+ \mathcal M(A)=\sum_{j\ge1}\sum_{n\in A\cap I_j}\frac{1}{p_j n}.
+\]
+\begin{corollary}[Infinite weighted separation]\label{cor:inf}
+Assume \eqref{eq:sz} and the exponent inequalities of Corollary~\ref{cor:gap}. For each fixed $K_s$-free graph $G$ on $U$, almost surely every $A\subseteq R$ with $\mathcal M(A)=\infty$ has infinitely many independent $k$-APs in $G$. In contrast, almost surely there is $A\subseteq R$ of infinite mass whose endpoint graph on $A$ is $K_s$-free and blocks all its $k$-APs. The negative direction is unconditional.
+\end{corollary}
+\begin{proof}
+The fixed-colouring sparse theorem of \cite{Gap} yields relative density cutoffs
+\[\exp[-c(\log(p_jN_j^{1/(k-1)}))^\gamma]\]
+for some $c,\gamma>0$ and summable failure probabilities. The cutoffs are $\exp[-\Omega(j^\gamma)]$ and thus summable. Translate each block to $[N_j]$. Borel--Cantelli gives a single probability-one event, for the fixed graph, on which the conclusion of that theorem holds simultaneously for all subsets of every sufficiently late block. If $A$ has finitely many independent APs, its cardinality in every sufficiently late block is below its cutoff times $p_jN_j$, so its mass there is at most one quarter of the cutoff. The total mass is finite. This is a pathwise statement for every subset, without intersecting uncountably many events.
+
+For the adaptive direction, $N_jp_j^D=N_j^{1-\theta D}$ is summable. By Theorem~\ref{thm:main}(i), Markov and Borel--Cantelli, almost surely at most $p_jN_j/4$ deletions suffice in all sufficiently late blocks. Binomial concentration also gives at least $3p_jN_j/4$ retained vertices eventually (the means grow geometrically). Keep a $K_s$-free endpoint subset $A_j$ of size at least $p_jN_j/2$ in these blocks, ignoring the finitely many other blocks. Its mass in each such block is at least $1/10$.
+
+No $k$-AP in $U$ crosses blocks: if $x<y<z$ is a crossing three-term progression and $z$ is in a later block than $y$, then $z>2y$; if $y,z$ belong to one block $I_j$ and $x$ is earlier, then $y-x> N_j>z-y$. Any crossing longer AP has a crossing consecutive triple. Thus the endpoint graph of $A=\bigcup_j A_j$ is a disjoint union of the block endpoint graphs. It is $K_s$-free, blocks all APs in $A$, and $\mathcal M(A)=\infty$.
+\end{proof}
+
+\section{Scope and proof audit}
+The sharpness result concerns the explicitly defined endpoint graph. It does not imply that an arbitrary adaptive $K_s$-free blocking graph must contain an independent AP above $q_N$; it could block each AP with a different pair. For $s=3$ the lower exponent agrees with the first-pair obstruction in \cite{Gap}; the matching upper endpoint threshold is new to this derivation, and for $s\ge4$ the adaptive obstruction itself improves. The behavior at $p\asymp q_N$ is not determined. The qualitative threshold statements use classical Szemer\'edi and containers; the stretched-logarithmic rates use the assumed web result, and the quantifier comparison imports the indicated internal theorem. This note does not independently certify either catalog proof.
+
+The geometric collision estimate and strict rank balance are the new ingredients; classical container theory already provides qualitative sparse transfer for suitable balanced linear systems. A limited literature search for endpoint graphs, random Rado thresholds and independent APs located the classical qualitative problem \cite{GLPR} and standard sparse linear-system work but did not establish priority for the exact endpoint threshold or its quantitative and adaptive consequences. No assertion of a resolution of a named major open conjecture is made. The included Python program checks exact ranks, finite collision patterns, and the deletion construction on small sets. It is a consistency check, not a proof assistant verification. All asymptotic arguments are given above.
+
+\begin{thebibliography}{9}
+\bibitem{OAI159} OpenAI, \emph{Quasipolynomial Bounds for Arithmetic Progressions}, September 23, 2026, family 159, theorem \texttt{ap:main}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/159-erdoss-reciprocal-sum-conjecture/159.1-quasipolynomial-bounds-for-arithmetic.md}{ProveIt web statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026/build/sections/00-introduction.tex}{pinned original introduction}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/159-erdoss-reciprocal-sum-conjecture/lean.md}{Lean scope}.
+\bibitem{Gap} ProveIt research package, \emph{A polynomial separation between fixed and adaptive arithmetic Ramsey problems}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/ramsey_quantifier_gap/paper.tex}{Source}; labels \texttt{thm:sparse}, \texttt{thm:adaptive}, \texttt{thm:infinite}, and qualitative fixed-density version.
+\bibitem{ST} D. Saxton and A. Thomason, \emph{Hypergraph containers}, Invent. Math. \textbf{201} (2015), 925--992, Corollary 3.6. \href{https://arxiv.org/abs/1204.6595}{arXiv:1204.6595}.
+\bibitem{GLPR} D. S. Gunderson, I. Leader, H. J. Pr\"omel and V. R\"odl, \emph{Independent arithmetic progressions in clique-free graphs on the natural numbers}, \href{https://www.cs.umd.edu/~gasarch/TOPICS/vdw/ArithSeqInGraphs.pdf}{Paper}.
+\end{thebibliography}
+\end{document}

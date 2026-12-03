@@ -1,0 +1,435 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,enumitem,array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\M}{\mathsf M}
+\newcommand{\leg}[2]{\Bigl(\frac{#1}{#2}\Bigr)}
+\newcommand{\cub}[2]{\Bigl(\frac{#1}{#2}\Bigr)_{\!3}}
+\newcommand{\N}{\mathrm N}
+
+\title{Deterministic square roots and cube roots modulo a prime\\
+in quasi-quadratic time}
+\author{Research note prepared for the ProveIt collection}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $p$ be a prime of $n$ bits. Square roots and cube roots modulo $p$ can
+be computed in $n^{2+o(1)}$ bit operations by randomized algorithms; the
+randomness is used only to find a quadratic or cubic non-residue. Under the
+Riemann hypothesis for Dirichlet $L$-functions a non-residue below
+$2(\log p)^2$ exists, and the textbook deterministic procedure tests the
+candidates one at a time. That costs $n^{3+o(1)}$ bit operations for square
+roots and $n^{4+o(1)}$ for cube roots. We show how to test all candidates
+at once, with no arithmetic modulo $p$: one remainder tree gives $p$ modulo
+every small prime, and quadratic reciprocity, respectively cubic
+reciprocity in $\Z[\omega]$, turns the question around. With a
+divide-and-conquer discrete logarithm in the Sylow subgroup this gives
+deterministic algorithms for square roots and cube roots modulo $p$ that
+are always correct and run in $O(n^2\log^2n)$ bit operations whenever the
+least non-residue is $O(n^2)$. Taking the Riemann hypothesis for Dirichlet
+$L$-functions as given, as in the ProveIt directory
+\texttt{Analysis/GeneralizedRiemannHypothesis}, the bound holds for every
+prime. The proved deterministic complexity drops by a factor $n^{1-o(1)}$
+for square roots and $n^{2-o(1)}$ for cube roots, to within a factor
+$O(\log n)$ of one modular exponentiation.
+\end{abstract}
+
+\section{Introduction and results}
+
+\paragraph{The problem.}
+Given a prime $p$ and $a\in\F_p$, find $r$ with $r^2=a$, or with $r^3=a$,
+or report that there is none. The algorithms of Tonelli and Shanks and of
+Adleman, Manders and Miller~\cite{AMM} do this with $O(\log p)$
+multiplications modulo $p$ once a non-residue is known, apart from a
+discrete logarithm in the Sylow subgroup. A random element is a non-residue
+with probability $\tfrac12$ or $\tfrac23$, so randomized algorithms run in
+quasi-quadratic time. No deterministic polynomial-time method to find a
+non-residue is known unconditionally. Under the extended Riemann hypothesis
+Ankeny's theorem, in Bach's explicit form~\cite{Bach}, puts a prime outside
+any proper subgroup of $(\Z/p\Z)^*$ below $2(\log p)^2$, and searching up
+to this bound is deterministic.
+
+\paragraph{What the search costs.}
+Write $n$ for the bit length of $p$ and $\M(n)=O(n\log n)$ for the cost of
+multiplying $n$-bit integers~\cite{HvdH}. For square roots, each candidate
+$a$ is tested by a Legendre symbol. Dumas, Pernet and
+Sedoglavic~\cite[Section~3]{DPS} record the resulting cost: under the
+hypothesis, $O(\log^2p)$ Legendre symbols may be needed, they dominate the
+square root itself, and the total is $\widetilde O(\log^3p)$. For cube
+roots a candidate is tested by the exponentiation $a^{(p-1)/3}$, which is
+$\widetilde O(\log^2p)$ each and $\widetilde O(\log^4p)$ in total; a cubic
+residue symbol algorithm per candidate would give $\widetilde O(\log^3p)$.
+A second source of superquadratic cost is the Tonelli--Shanks loop, which
+uses $\Theta(e^2)$ multiplications when $2^e$ divides $p-1$; this is
+removed by a faster discrete logarithm, as in
+Sutherland~\cite{Sutherland}.
+
+\paragraph{Results.}
+For a prime $p$ let $n_2(p)$ be the least prime that is not a square modulo
+$p$, and for $p\equiv1\pmod3$ let $n_3(p)$ be the least prime that is not a
+cube modulo $p$. Let $2^{e_2}$ and $3^{e_3}$ be the exact powers dividing
+$p-1$. Bit operations are counted on a multitape Turing machine.
+
+\begin{theorem}[Square roots]\label{thm:sqrt}
+There is a deterministic algorithm that, given an odd prime $p$ of $n$ bits
+and $a\in\F_p$, returns $r$ with $r^2=a$ or reports correctly that $a$ is
+not a square. Its output is correct for every prime $p$, without any
+hypothesis. It uses
+\[
+ O\bigl(\M(n)\,(n+e_2\log e_2)\bigr)\;+\;O\bigl(\M(\Lambda)\log\Lambda+\M(n)\log\Lambda\bigr),
+ \qquad\Lambda=n_2(p),
+\]
+bit operations, and the second term is absent when $p\equiv3\pmod4$.
+\end{theorem}
+
+\begin{theorem}[Cube roots]\label{thm:cbrt}
+There is a deterministic algorithm that, given a prime $p$ of $n$ bits and
+$c\in\F_p$, returns $r$ with $r^3=c$ or reports correctly that $c$ is not a
+cube. Its output is correct for every prime $p$, without any hypothesis.
+For $p\equiv1\pmod3$ it uses
+\[
+ O\bigl(\M(n)\,(n+e_2\log e_2+e_3\log e_3)\bigr)\;+\;
+ O\bigl(\M(\Lambda)\log\Lambda+\M(n)\log\Lambda\bigr),
+ \qquad\Lambda=\max\{n_2(p),n_3(p)\},
+\]
+bit operations, and for $p\not\equiv1\pmod3$ it uses $O(\M(n)\,n)$.
+\end{theorem}
+
+\begin{corollary}\label{cor:grh}
+Assume the Riemann hypothesis for Dirichlet $L$-functions
+\textup{(}the input theorem \texttt{src:thm:dgrh} of~\cite{Article}\textup{)}.
+Then both algorithms run in
+\[
+ O(n^2\log^2n)=O\bigl((\log p)^2(\log\log p)^2\bigr)
+\]
+bit operations for every prime $p$.
+\end{corollary}
+
+\begin{proof}
+Under the hypothesis $n_2(p)<(\log p)^2$ for $p\ge5$
+\cite[Theorem \texttt{dir:thm:published}(a)]{Article}, and
+$n_3(p)<2(\log p)^2$ by Bach's theorem~\cite{Bach} applied to the subgroup
+of cubes. So $\Lambda=O(n^2)$ and $\M(\Lambda)\log\Lambda=O(n^2\log^2n)$.
+Also $e_2,e_3\le n$, so the first term is $O(\M(n)\,n\log n)$.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & one candidate at a time & this note\\
+\midrule
+square roots & $n^{3+o(1)}$ \cite{DPS} & $O(n^2\log^2n)$\\
+cube roots & $n^{4+o(1)}$ by exponentiation, $n^{3+o(1)}$ by symbols & $O(n^2\log^2n)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent All entries are deterministic worst-case bounds under the same
+hypothesis. A modular exponentiation costs $\Theta(\M(n)\,n)=\Theta(n^2\log
+n)$, so the new bounds are within a factor $O(\log n)$ of it.
+
+\paragraph{Scope and honesty about the gain.}
+The hypothesis enters only through the bound on the least non-residue; the
+algorithms never rely on it for correctness. The improvement is in the
+\emph{proved} worst case. For a typical prime the least non-residue is tiny
+and the search is cheap either way. No prime with $n_2(p)$ much larger than
+$\log p\log\log p$ is known, so for square roots the worst case of the
+textbook search cannot be exhibited. For cube roots it partly can:
+Section~\ref{sec:checks} constructs primes of $n$ bits for which the
+textbook search needs an exponentiation for every prime up to about
+$n/2.7$, and the measured multiplication counts differ accordingly. We did a brief literature search and found no
+statement of these bounds, but the ingredients are standard and we cannot
+exclude that the square-root case is folklore.
+
+\section{Tools}\label{sec:tools}
+
+\begin{lemma}[Remainder tree]\label{lem:tree}
+Let $x$ be an integer of $N$ bits and $m_1,\dots,m_k\ge2$ integers of total
+bit length $S$. All residues $x\bmod m_i$ can be computed in
+$O(\M(N)+\M(S)\log k)$ bit operations.
+\end{lemma}
+
+\begin{proof}
+Build the binary tree of products of the $m_i$; a level has total bit
+length $O(S)$, so each level costs $O(\M(S))$. Reduce $x$ modulo the root
+in $O(\M(N)+\M(S))$ and push remainders down the tree, again $O(\M(S))$ per
+level. See~\cite{Bernstein}.
+\end{proof}
+
+By the prime number theorem the primes up to $B$ have total bit length
+$O(B)$ and can be listed in $O(B\log B)$ bit operations.
+
+\begin{lemma}[Discrete logarithm in a cyclic $\ell$-group]\label{lem:dlog}
+Let $\ell\in\{2,3\}$, let $g\in\F_p^*$ have order $\ell^e$ and let
+$h\in\langle g\rangle$. The exponent $k\in[0,\ell^e)$ with $g^k=h$ can be
+computed with $O(e\log e)$ multiplications modulo $p$ and one inversion.
+\end{lemma}
+
+\begin{proof}
+Precompute $G_i=g^{-\ell^i}$ for $0\le i<e$ with $O(e)$ multiplications.
+Let $D(h,m)$ return the logarithm of $h$ to the base $g^{\ell^{e-m}}$, for
+$h$ in the subgroup of order $\ell^m$. For $m=1$ compare $h$ with the
+$\ell$ powers of the base. For $m\ge2$ write $m=m_1+m_2$ with
+$m_1=\lfloor m/2\rfloor$ and $k=k_0+\ell^{m_1}k_1$. Then
+$h^{\ell^{m_2}}$ has logarithm $k_0$ to the base $g^{\ell^{e-m_1}}$, so
+$k_0=D(h^{\ell^{m_2}},m_1)$, and $h\cdot g^{-\ell^{e-m}k_0}$ lies in the
+subgroup of order $\ell^{m_2}$ with logarithm $k_1$. The power
+$h^{\ell^{m_2}}$ costs $O(m_2)$ multiplications and
+$g^{-\ell^{e-m}k_0}=\prod_iG_{e-m+i}^{d_i}$, with $d_i$ the base-$\ell$
+digits of $k_0$, costs $O(m_1)$. The recurrence
+$T(m)\le T(m_1)+T(m_2)+O(m)$ gives $T(e)=O(e\log e)$.
+\end{proof}
+
+Sutherland~\cite{Sutherland} obtains $O(e\log e/\log\log e)$; the simpler
+bound suffices here.
+
+\paragraph{Reciprocity.}
+For distinct odd primes $a,p$,
+$\leg ap=\leg pa(-1)^{\frac{a-1}2\frac{p-1}2}$, and
+$\leg2p=1$ exactly when $p\equiv\pm1\pmod8$.
+
+Let $\omega=e^{2\pi i/3}$. An element $x+y\omega\in\Z[\omega]$ has norm
+$x^2-xy+y^2$ and is \emph{primary} if $x\equiv2$ and $y\equiv0\pmod3$. For
+a prime $\pi$ of $\Z[\omega]$ with $\N\pi\ne3$ and $\alpha$ prime to
+$\pi$, the cubic residue character $\cub\alpha\pi$ is the cube root of
+unity congruent to $\alpha^{(\N\pi-1)/3}$ modulo $\pi$. If $\pi_1,\pi_2$
+are primary primes with different norms, neither of norm $3$, then
+$\cub{\pi_1}{\pi_2}=\cub{\pi_2}{\pi_1}$
+\cite[Chapter~9, Theorem~1]{IR}. A rational prime $a\equiv2\pmod3$ is a
+primary prime of $\Z[\omega]$ of norm $a^2$. A rational prime
+$a\equiv1\pmod3$ is $\lambda\bar\lambda$ with $\lambda$ primary, and then
+$\bar\lambda$ is primary.
+
+\section{Square roots}\label{sec:sqrt}
+
+\paragraph{Finding the least non-residue.}
+Let $p$ be an odd prime. For $B=32,64,128,\dots$:
+list the primes $a\le B$, $a\ne p$; compute $p\bmod a$ for all odd $a$ by
+Lemma~\ref{lem:tree}; compute $\leg pa$ from $p\bmod a$ by Euler's
+criterion modulo $a$; obtain $\leg ap$ by reciprocity, and $\leg2p$ from
+$p\bmod8$. Stop at the first $B$ for which some $\leg ap=-1$ and return the
+least such $a$.
+
+The search stops with $B<2\max\{n_2(p),32\}$ and returns $n_2(p)$. For one
+value of $B$ the cost is $O(\M(n)+\M(B)\log B)$ for the tree and
+$O(B\log^2B)$ for the symbols, which are computed with numbers of
+$O(\log B)$ bits. Summing over the $O(\log\Lambda)$ values of $B$ gives
+$O(\M(\Lambda)\log\Lambda+\M(n)\log\Lambda)$. No multiplication modulo $p$
+is performed.
+
+\paragraph{The root.}
+If $p\equiv3\pmod4$, return $r=a^{(p+1)/4}$ if $r^2=a$, and otherwise
+report a non-residue. Otherwise write $p-1=2^ed$ with $d$ odd, let
+$z=n_2(p)$ and $g=z^d$. Since $z^{(p-1)/2}=-1$, the element $g$ has order
+exactly $2^e$ and generates the Sylow $2$-subgroup. Compute
+$t=a^{(d-1)/2}$, $r_0=ta=a^{(d+1)/2}$ and $b=r_0t=a^d$. Then $b$ lies in
+the Sylow $2$-subgroup; let $k$ be its logarithm to the base $g$
+(Lemma~\ref{lem:dlog}). If $k$ is odd, $a$ is not a square, since squares
+have $b\in\langle g^2\rangle$. If $k$ is even, return $r=r_0g^{-k/2}$:
+indeed $r^2=a^{d+1}g^{-k}=a\cdot b\cdot b^{-1}=a$.
+
+The exponentiations cost $O(n)$ multiplications and the logarithm
+$O(e\log e)$. This proves Theorem~\ref{thm:sqrt}.
+
+\section{Cube roots}\label{sec:cbrt}
+
+If $p=3$ return $c$. If $p\equiv2\pmod3$, cubing is a bijection and
+$r=c^{(2p-1)/3}$ satisfies $r^3=c^{2p-1}=c$. Let $p\equiv1\pmod3$.
+
+\paragraph{Step 1: a primary prime above $p$.}
+Since $p\equiv1\pmod3$, $-3$ is a square modulo $p$. Compute $s$ with
+$s^2=-3$ by Theorem~\ref{thm:sqrt} and put $w=(s-1)/2\bmod p$, a root of
+$w^2+w+1$. The lattice $\{(x,y):x+yw\equiv0\pmod p\}$ has basis $(p,0)$,
+$(-w,1)$ and index $p$ in $\Z^2$. It is the set of coordinates of a prime
+ideal of norm $p$ in the principal ideal domain $\Z[\omega]$. Its shortest
+nonzero vector for the form $x^2-xy+y^2$ therefore has norm exactly $p$,
+and Gauss reduction finds it in $O(n)$ steps, $O(n^2)$ bit operations.
+Exactly one of its six unit multiples is primary. Call it
+$\pi=x+y\omega$.
+
+\paragraph{Step 2: cubic residuosity of all small primes.}
+A rational integer $a$ prime to $p$ is a cube modulo $p$ if and only if
+$\cub a\pi=1$, because $\Z[\omega]/\pi\cong\F_p$. Let $a\ne3,p$ be a
+prime.
+
+If $a\equiv2\pmod3$, reciprocity gives
+$\cub a\pi=\cub\pi a$, and $\cub\pi a=1$ if and only if
+$(x+y\omega)^{(a^2-1)/3}=1$ in $\F_a[\omega]/(\omega^2+\omega+1)$.
+
+If $a\equiv1\pmod3$, let $a=\lambda\bar\lambda$ with $\lambda$ primary and
+let $w_a$ be the root of $w^2+w+1$ modulo $a$ with $\omega\equiv
+w_a\pmod\lambda$; then $\omega\equiv w_a^2\pmod{\bar\lambda}$. By
+multiplicativity and reciprocity,
+\[
+ \cub a\pi=\cub\lambda\pi\cub{\bar\lambda}\pi=\cub\pi\lambda\cub\pi{\bar\lambda}
+ =\omega^{i+j},
+\]
+where $(x+yw_a)^{(a-1)/3}\equiv w_a^{\,i}$ and
+$(x+yw_a^2)^{(a-1)/3}\equiv(w_a^2)^{j}\pmod a$. So $a$ is a cube modulo $p$
+if and only if $i+j\equiv0\pmod3$. The condition is symmetric in the two
+roots, so either root may be called $w_a$.
+
+Both tests use only $x\bmod a$ and $y\bmod a$. For $B=32,64,\dots$ compute
+these residues for all primes $a\le B$ by two remainder trees, and the
+roots $w_a$ for all $a\equiv1\pmod3$ as follows: enumerate the pairs
+$u>v\ge1$ with $u^2-uv+v^2\le B$; when the value is a prime $a$, then
+$w_a=-uv^{-1}\bmod a$. There are $O(B)$ pairs, and every prime
+$a\equiv1\pmod3$ occurs, because each element of $\Z[\omega]$ that is not
+associate to a rational integer has an associate $u+v\omega$ with
+$u>v>0$. Stop at the first $B$ that yields a non-cube. The
+prime $3$ is tested once, by computing $3^{(p-1)/3}$. The search returns
+$z=n_3(p)$ at a cost of $O(\M(\Lambda)\log\Lambda+\M(n)\log\Lambda)$ bit
+operations plus one exponentiation.
+
+\paragraph{Step 3: the root.}
+Write $p-1=3^ed$ with $3\nmid d$ and let $g=z^d$. Since
+$z^{(p-1)/3}\ne1$, $g$ has order exactly $3^e$. Let $u$ be the inverse of
+$3$ modulo $d$ and $3u=1+dt$. Compute $b=c^d$ and its logarithm $k$ to the
+base $g$ (Lemma~\ref{lem:dlog}). If $3\nmid k$, then $c$ is not a cube,
+since cubes have $b\in\langle g^3\rangle$. Otherwise return
+$r=c^{u}g^{-kt/3}$: indeed $r^3=c^{1+dt}g^{-kt}=c\,b^{t}b^{-t}=c$.
+
+Step~1 costs one square root, Step~2 the search, Step~3
+$O(n+e_3\log e_3)$ multiplications. This proves Theorem~\ref{thm:cbrt}.
+
+\section{Remarks}
+
+\begin{remark}[By-products]
+Step~1 computes $p=x^2-xy+y^2$ deterministically. In the same way a square
+root of $-1$ and Gauss reduction for $x^2+y^2$ give the representation of a
+prime $p\equiv1\pmod4$ as a sum of two squares, in the time of
+Theorem~\ref{thm:sqrt}. The generator $g$ of the Sylow $2$-subgroup gives a
+primitive $2^k$-th root of unity modulo $p$ for every $2^k$ dividing $p-1$.
+\end{remark}
+
+\begin{remark}[Other prime exponents]
+For $\ell$-th roots with a prime $\ell\ge5$ the same plan needs a prime of
+$\Z[\zeta_\ell]$ above $p$ and Eisenstein reciprocity. Finding that prime
+amounts to finding a primitive $\ell$-th root of unity modulo $p$, which is
+what an $\ell$-th non-residue provides. For $\ell=3$ the circle is broken
+by a square root. We do not treat $\ell\ge5$.
+\end{remark}
+
+\begin{remark}[Primality testing is not helped]
+Miller's test under the same hypothesis also searches the bases up to
+$2\log^2n$, but each base needs its own exponentiation modulo $n$, and no
+reciprocity law replaces it for composite $n$. Its cost stays at
+$n^{4+o(1)}$.
+\end{remark}
+
+\begin{remark}[Typical primes]
+The cost of the search is governed by the actual least non-residue. If
+$n_2(p)$ and $n_3(p)$ are $O(n)$, the search costs $O(\M(n)\log n)$, and
+the whole algorithm is dominated by a bounded number of exponentiations.
+\end{remark}
+
+\section{Checks}\label{sec:checks}
+
+The directory \texttt{code} contains \texttt{roots.py}, an implementation
+of both algorithms with a counter of multiplications modulo $p$, and
+\texttt{verify.py}; the output of the full run is
+\texttt{verification\_output.txt}. Python integers replace the Turing
+machine, so the checks concern correctness and multiplication counts, not
+bit complexity.
+\begin{enumerate}[itemsep=2pt,topsep=3pt]
+\item Legendre symbols from the remainder tree and reciprocity agree with
+ Euler's criterion for all primes $a\le2000$ and 64 primes $p$ of 12 to
+ 1024 bits.
+\item Square roots: correct on all inputs for 39 primes, among them primes
+ $k2^e+1$ with $e$ up to $1000$; every reported non-residue is one.
+\item The Eisenstein factor is primary of norm $p$, and the batch cubic
+ test agrees with $a^{(p-1)/3}$ for all primes $a\le1500$, $a\ne3$, and 42
+ primes $p$ of 10 to 512 bits. This is the check of the reciprocity
+ computation of Section~\ref{sec:cbrt}, Step~2.
+\item Cube roots: correct on all inputs for 41 primes, among them primes
+ $k3^e+1$ with $e$ up to $600$.
+\item The discrete logarithm uses at most $1.1\,e\log_2e$ multiplications
+ for $\ell=2$ and $2.2\,e\log_2e$ for $\ell=3$, for $e$ up to $4096$ and
+ $2000$.
+\item Constructed primes. For $p=\N(\pi)$ with
+ $\pi=-1+9Q(u+v\omega)$, $Q$ the product of the primes up to $q$ other than
+ $3$, every prime up to $q$ is a cube modulo $p$. Table~\ref{tab:adv}
+ compares the multiplications modulo $p$ of the textbook search alone with
+ those of the complete cube root by the new algorithm. For square roots and
+ $p=1+8mQ'$, $Q'$ the product of the odd primes up to $400$ ($542$ bits,
+ $n_2(p)=433$), a search by Euler's criterion would use $66\,948$
+ multiplications and a search by symbols $84$ symbol computations; the new
+ search uses no multiplication modulo $p$ and the whole square root
+ $1\,596$.
+\item For random primes $p\equiv1\pmod{12}$ of 64 to 4096 bits the number
+ of multiplications per bit stays bounded: $3.0$ for square roots and
+ between $6.0$ and $9.2$ for cube roots.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$q$ & bits of $p$ & $n_3(p)$ & textbook search & whole new algorithm & ratio\\
+\midrule
+30 & 73 & 37 & 1\,236 & 535 & 2.3\\
+60 & 147 & 61 & 3\,780 & 1\,268 & 3.0\\
+120 & 316 & 127 & 14\,601 & 2\,828 & 5.2\\
+240 & 646 & 241 & 51\,198 & 4\,818 & 10.6\\
+\bottomrule
+\end{tabular}
+\caption{Multiplications modulo $p$ for cube roots on constructed primes.
+The textbook column counts only the search for a non-residue by
+exponentiation.}
+\label{tab:adv}
+\end{table}
+
+The proofs were written and checked by one author; there was no independent
+review. The statements quoted from \cite{Bach}, \cite{IR} and \cite{DPS}
+were not re-derived, and the references \cite{AMM}, \cite{Bernstein},
+\cite{HvdH} and \cite{IR} are cited from memory. The reciprocity
+computation of Section~\ref{sec:cbrt} is covered by Check~3.
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{AMM} L. Adleman, K. Manders and G. Miller, \emph{On taking roots
+in finite fields}, Proc.\ 18th IEEE FOCS (1977), 175--178.
+
+\bibitem{Article} \emph{Beyond the Riemann hypothesis for Dirichlet
+$L$-functions: consequences, transfers and limits}, ProveIt repository,
+directory \texttt{Analysis/\allowbreak GeneralizedRiemannHypothesis},
+commit \texttt{7dbfc69858fa}, 2~December 2026.
+
+\bibitem{Bach} E. Bach, \emph{Explicit bounds for primality testing and
+related problems}, Math.\ Comp.\ 55 (1990), 355--380.
+
+\bibitem{Bernstein} D. J. Bernstein, \emph{Fast multiplication and its
+applications}, in Algorithmic Number Theory, MSRI Publ.\ 44, Cambridge
+Univ.\ Press, 2008, 325--384.
+
+\bibitem{DPS} J.-G. Dumas, C. Pernet and A. Sedoglavic, \emph{On fast
+multiplication of a matrix by its transpose}, arXiv:2001.04109.
+
+\bibitem{HvdH} D. Harvey and J. van der Hoeven, \emph{Integer
+multiplication in time $O(n\log n)$}, Ann.\ of Math.\ 193 (2021),
+563--617.
+
+\bibitem{IR} K. Ireland and M. Rosen, \emph{A Classical Introduction to
+Modern Number Theory}, 2nd ed., Springer, 1990.
+
+\bibitem{Sutherland} A. V. Sutherland, \emph{Structure computation and
+discrete logarithms in finite abelian $p$-groups}, Math.\ Comp.\ 80
+(2011), 477--500.
+\end{thebibliography}
+\end{document}

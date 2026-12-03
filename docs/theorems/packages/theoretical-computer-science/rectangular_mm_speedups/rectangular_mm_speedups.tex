@@ -1,0 +1,313 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{82, 36, 98}
+\definecolor{shade}{RGB}{244, 240, 248}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Exact Closed-Form Asymptotic Speed-Ups for Graph and Matrix Algorithms via Rectangular Matrix Multiplication},
+  pdfauthor={Research Note}
+}
+
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\parindent}{15pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Closed-Form Complexity Speed-Ups}}
+\fancyhead[R]{\small\textsc{Consequences of ProveIt Catalog Input A04}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Catalog Input}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Otilde}{\widetilde{O}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{shade}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\title{\vspace{-1.2em}\textbf{\color{primary}Exact Closed-Form Asymptotic Speed-Ups for Graph and Matrix Algorithms via Rectangular Matrix Multiplication}}
+\author{Derived from the ProveIt Theorem Catalog (\texttt{A04})}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We derive exact closed-form asymptotic running-time exponents---and strict polynomial speed-ups over the best previously known algorithms---for six foundational graph and matrix problems, conditional on the exact square and rectangular matrix multiplication exponent theorem recorded as entry \texttt{A04} in the ProveIt theorem catalog (snapshot \texttt{6e4c1b0a}, 1 December 2026): $\omega(F) = 9/4$, dual exponent $\alpha(F) = 1/2$, and $\omega(x, y, z) = x + y + \max\{0, (x+y)z - xy\}^2 / (4xyz)$ for $x \ge y \ge z > 0$ over every field $F$. After establishing a finite-field bit-complexity transfer lemma showing that the algebraic exponent translates directly to word-RAM and bit complexity for polynomially bounded integer inputs, we prove:
+(1) directed all-pairs shortest paths (APSP) with integer edge weights in $\{-M, \dots, M\}$, $M = n^t$ ($0 \le t < 3/4$), runs in $O\bigl(n^{2 + \frac{t + \sqrt{t^2 + 1}}{2} + \varepsilon}\bigr)$ time, yielding $O(n^{2.5 + \varepsilon})$ for unweighted directed APSP (improving on $O(n^{2.5286})$) and extending the truly subcubic weight threshold from $n^{0.6284}$ to $n^{3/4 - \varepsilon}$;
+(2) the real dominance product of two $n \times n$ matrices runs in $O\bigl(n^{\frac{13 - \sqrt{7}}{4} + \varepsilon}\bigr) \approx O(n^{2.58856 + \varepsilon})$ time (improving on $O(n^{2.6598})$);
+(3) maximum-witness Boolean matrix multiplication and all-pairs lowest common ancestors (AP-LCA) in DAGs run in $O(n^{2.5 + \varepsilon})$ time (improving on $O(n^{2.5286})$);
+(4) sparse $n \times n$ matrix multiplication with $m = n^\gamma$ nonzeros achieves optimal $O(n^{2 + \varepsilon})$ time up to $m = n^{5/4}$ (improving on $n^{1.1607}$) and an exact piecewise exponent $\frac{6\gamma + 1 - \sqrt{4\gamma^2 - 4\gamma - 1}}{4}$ on $\gamma \in [5/4, 13/8]$;
+(5) sparse triangle detection/counting in $m$-edge graphs runs in $O(m^{18/13 + \varepsilon}) \approx O(m^{1.38462 + \varepsilon})$ time (improving on $O(m^{1.4069})$); and
+(6) $k$-clique detection runs in exact closed-form exponents for every $k \ge 3$, including $O(n^{25/8 + \varepsilon}) = O(n^{3.125 + \varepsilon})$ for $4$-clique (improving on $O(n^{3.257})$) and $O(n^{4 + \varepsilon})$ for $5$-clique (improving on $O(n^{4.085})$ and matching the $n^4$ subproblem size).
+\end{abstract}
+
+\section{Introduction}
+
+Rectangular matrix multiplication is the central engine behind fine-grained polynomial speed-ups in graph algorithms, computational geometry, and combinatorial optimization. For $x, y, z > 0$, let $\omega(x, y, z)$ denote the infimum of all real numbers $\tau$ such that an $\lceil n^x \rceil \times \lceil n^y \rceil$ matrix and an $\lceil n^y \rceil \times \lceil n^z \rceil$ matrix over a field $F$ can be multiplied using $O(n^\tau)$ arithmetic operations. Until recently, only numerical upper bounds on $\omega = \omega(1, 1, 1)$ and $\omega(x, y, z)$ were known---most notably $\omega < 2.371552$ and dual exponent $\alpha > 0.321334$ due to Williams, Xu, Xu, and Zhou~\cite{WXXZ2024}---leaving optimal trade-off parameters for downstream algorithms accessible only via numerical optimization.
+
+Catalog entry \texttt{A04} of the ProveIt theorem catalog~\cite{ProveIt2026} records an exact closed-form determination of $\omega(F)$ and $\omega(x, y, z)$ over every field $F$. In this paper, we exploit the exact algebraic structure of \texttt{A04} to solve the resulting trade-off equations analytically, obtaining clean closed-form asymptotic complexity exponents and strict speed-ups for six flagship algorithmic problems.
+
+\takeaway{Conditional Status and Model Scope}{All speed-ups in this paper are proved unconditionally \emph{as algorithmic reductions} from Catalog Input~\ref{hyp:A04}. Because \texttt{A04} states an asymptotic infimum for division-free arithmetic circuits over \emph{every} field $F$, every runtime carries the standard $+\varepsilon$ in the exponent (for arbitrary $\varepsilon > 0$) and transfers rigorously to word-RAM and bit complexity via Proposition~\ref{prop:bit-transfer}.}
+
+\section{Catalog Input and Bit-Complexity Transfer}
+
+\begin{hypothesis}[\texttt{A04}: Exact Square and Rectangular Matrix Multiplication Exponents]\label{hyp:A04}
+For every field $F$, the square matrix multiplication exponent is $\omega(F) = 9/4$ and the dual exponent is $\alpha(F) = \sup\{z > 0 : \omega(1, 1, z) = 2\} = 1/2$. For positive real weights ordered $x \ge y \ge z > 0$, the rectangular exponent in division-free arithmetic programs over $F$ is
+\begin{equation}\label{eq:A04}
+  \omega(x, y, z) = x + y + \frac{\max\{0,\, (x + y)z - xy\}^2}{4xyz}.
+\end{equation}
+Moreover, $\omega(x, y, z)$ is symmetric in all permutations of $(x, y, z)$.
+\end{hypothesis}
+
+We record two immediate specializations of~\eqref{eq:A04} that drive our graph algorithms:
+\begin{align}
+  \omega(1, 1, z) &= \begin{cases}
+    2 & \text{if } 0 < z \le \tfrac{1}{2}, \\[3pt]
+    1 + z + \dfrac{1}{4z} & \text{if } \tfrac{1}{2} \le z \le 1,
+  \end{cases} \label{eq:rect-thin} \\[6pt]
+  \omega(1, 1+g, 1) = \omega(1+g, 1, 1) &= 2 + g + \frac{1}{4(1 + g)} \qquad \text{for all } g \ge 0. \label{eq:rect-wide}
+\end{align}
+Indeed, for $x = y = 1 \ge z \ge 1/2$, $(x+y)z - xy = 2z - 1 \ge 0$, so $2 + \frac{(2z-1)^2}{4z} = 1 + z + \frac{1}{4z}$; for $x = 1 + g \ge y = z = 1$, $(x+y)z - xy = (2+g) - (1+g) = 1 > 0$, giving~\eqref{eq:rect-wide}.
+
+\begin{proposition}[Finite-Field Bit-Complexity Transfer]\label{prop:bit-transfer}
+Assume Catalog Input~\ref{hyp:A04}. Fix $x, y, z > 0$, $c \ge 1$, and $\varepsilon > 0$. Then multiplying an $\lceil n^x \rceil \times \lceil n^y \rceil$ integer matrix and an $\lceil n^y \rceil \times \lceil n^z \rceil$ integer matrix with entries in $[-n^c, n^c]$ can be performed deterministically in $O\bigl(n^{\omega(x, y, z) + \varepsilon}\bigr)$ bit operations (and word-RAM time).
+\end{proposition}
+
+\begin{proof}
+Every output entry of the product has magnitude at most $\lceil n^y \rceil \cdot n^{2c} \le 2 n^{y + 2c}$. Fix a prime $p$ with $4 n^{y + 2c} < p \le 8 n^{y + 2c}$ (which exists by Bertrand's postulate and has bit length $O(\log n)$; finding $p$ via deterministic AKS primality testing or even trial-and-error over $O(\log n)$ candidates takes $O(\mathrm{polylog}(n))$ time, or one may work over $\F_{2^r}$ with $r = \lceil \log_2(4 n^{y+2c}) \rceil$ directly). By Catalog Input~\ref{hyp:A04} applied to $F = \F_p$, there exists a division-free arithmetic program computing the product over $\F_p$ using $O(n^{\omega(x, y, z) + \varepsilon/2})$ additions, subtractions, and multiplications in $\F_p$. Since each $\F_p$-operation takes $O(\mathrm{polylog}(n)) = O(n^{\varepsilon/2})$ bit operations, the total bit complexity is $O(n^{\omega(x, y, z) + \varepsilon})$, and lifting residues from $(-p/2, p/2)$ recovers the exact integer product.
+\end{proof}
+
+\section{Weighted and Unweighted Directed APSP}
+
+We analyze Zwick's bridging-set algorithm~\cite{Zwick2002} for directed all-pairs shortest paths with integer edge weights in $\{-M, \dots, M\}$ ($M = n^t$, $0 \le t < 3/4$), assuming no negative-weight cycles.
+
+\begin{lemma}[Bounded-Entry Rectangular $(\min, +)$-Product]\label{lem:minplus-rect}
+Assume Catalog Input~\ref{hyp:A04}. Fix $z \in (0, 1]$ and $\varepsilon > 0$. Given an $n \times \lceil n^z \rceil$ matrix $A$ and an $\lceil n^z \rceil \times n$ matrix $B$ with entries in $\{-L, \dots, L\} \cup \{+\infty\}$ ($L = n^{O(1)}$), their $(\min, +)$-product $(A \star B)[i, j] = \min_k (A[i, k] + B[k, j])$ can be computed in $O\bigl(L \cdot n^{\omega(1, 1, z) + \varepsilon}\bigr)$ time.
+\end{lemma}
+
+\begin{proof}
+Encode $A$ and $B$ as polynomial matrices $\widetilde{A}(X), \widetilde{B}(X)$ by setting $\widetilde{A}[i, k] = X^{A[i, k] + L}$ when $A[i, k] < +\infty$ (and $0$ otherwise), and similarly for $\widetilde{B}[k, j]$. Every entry of $\widetilde{C}(X) = \widetilde{A}(X) \widetilde{B}(X)$ has degree at most $4L$ and nonnegative integer coefficients bounded by $\lceil n^z \rceil$, and $(A \star B)[i, j] = d_{\min}(i, j) - 2L$ where $d_{\min}(i, j)$ is the least exponent with nonzero coefficient in $\widetilde{C}[i, j]$ (or $+\infty$ if $\widetilde{C}[i, j] \equiv 0$). Choose a prime $p > \max(\lceil n^z \rceil, 4L + 1)$ of bit length $O(\log n)$ with $p \equiv 1 \pmod{2^r}$ where $2^r > 4L$ (or evaluate at $4L + 1$ distinct points in $\F_p$). Evaluating $\widetilde{A}, \widetilde{B}$ at $4L + 1$ points, performing $4L + 1$ rectangular matrix multiplications over $\F_p$ via Proposition~\ref{prop:bit-transfer}, and interpolating each of the $n^2$ entries takes $O\bigl(L \cdot n^{\omega(1, 1, z) + \varepsilon} + n^2 L \log^2 L\bigr) = O\bigl(L \cdot n^{\omega(1, 1, z) + \varepsilon}\bigr)$ time.
+\end{proof}
+
+\begin{theorem}[Exact Closed-Form Exponent for Directed APSP]\label{thm:apsp}
+Assume Catalog Input~\ref{hyp:A04}. For any fixed $t \in [0, 3/4)$ and $\varepsilon > 0$, all-pairs shortest paths in a directed $n$-vertex graph with integer edge weights in $\{-M, \dots, M\}$, where $M = \lceil n^t \rceil$ and there are no negative-weight cycles, can be computed (with high probability, or deterministically via greedy hitting sets) in time
+\begin{equation}\label{eq:apsp-exp}
+  O\!\left(n^{2 + \frac{t + \sqrt{t^2 + 1}}{2} + \varepsilon}\right).
+\end{equation}
+In particular, unweighted directed APSP ($t = 0$) runs in $O(n^{2.5 + \varepsilon})$ time, and directed APSP remains truly subcubic for all $M \le n^{3/4 - \delta}$ ($\delta > 0$).
+\end{theorem}
+
+\begin{proof}
+Following Zwick~\cite{Zwick2002}, maintain a distance matrix $D$ initialized to the edge-weight matrix (with $0$ on the diagonal and $+\infty$ on non-edges). Proceed in $R = \lceil \log_{3/2} n \rceil$ phases; in phase $i$, set $\ell_i = \lceil (3/2)^i \rceil = n^{\theta_i}$ ($\theta_i \in [0, 1]$). Sample a bridging set $B_i \subseteq V$ of size $s_i = \min\bigl(n, \lceil 12 (n / \ell_i) \log n \rceil\bigr)$ uniformly at random. With probability at least $1 - n^{-2}$, every shortest path with hop-length in $[\ell_i, \frac{3}{2}\ell_i]$ contains a vertex of $B_i$ among its middle $\ell_i / 2$ vertices, so updating
+\[
+  D \leftarrow \min\!\bigl(D,\; D[\cdot, B_i] \star D[B_i, \cdot]\bigr)
+\]
+(where entries of $D$ exceeding $\frac{3}{2} M \ell_i$ in magnitude are masked to $+\infty$ before the algebraic product) correctly computes all shortest-path distances of hop-length at most $(3/2)^i$ by induction on $i$.
+
+Set the crossover parameter
+\[
+  u^*(t) = \frac{t + \sqrt{t^2 + 1}}{2} \in \left[\frac{1}{2}, 1\right), \qquad \theta^*(t) = 1 - u^*(t) \in \left(0, \frac{1}{2}\right].
+\]
+In phase $i$ (with $\ell_i = n^{\theta_i}$ and $|B_i| = \Otilde(n^{1 - \theta_i})$):
+\begin{itemize}
+  \item \emph{Short-path phases ($\theta_i \le \theta^*(t)$):} Since $z_i = 1 - \theta_i \ge 1 - \theta^*(t) = u^*(t) \ge 1/2$, equation~\eqref{eq:rect-thin} gives $\omega(1, 1, 1 - \theta_i) = 2 - \theta_i + \frac{1}{4(1 - \theta_i)}$. Using Lemma~\ref{lem:minplus-rect} with entry bound $L_i = \frac{3}{2} M \ell_i = O(n^{t + \theta_i})$, phase $i$ runs in time
+  \[
+    O\!\left(n^{t + \theta_i + \omega(1, 1, 1 - \theta_i) + \varepsilon/2}\right)
+    = O\!\left(n^{2 + t + \frac{1}{4(1 - \theta_i)} + \varepsilon/2}\right).
+  \]
+  Because $2 + t + \frac{1}{4(1 - \theta)}$ is increasing in $\theta \in [0, \theta^*(t)]$, its maximum on $[0, \theta^*(t)]$ is attained at $\theta = \theta^*(t)$, where $1 - \theta^*(t) = u^*(t)$ satisfies $4 u^*(t)^2 - 4 t u^*(t) - 1 = 0$, i.e., $t + \frac{1}{4 u^*(t)} = u^*(t)$. Thus the exponent is at most $2 + u^*(t) + \varepsilon/2$.
+  \item \emph{Long-path phases ($\theta_i > \theta^*(t)$):} Compute $D[\cdot, B_i] \star D[B_i, \cdot]$ naively in $O(n^2 |B_i|) = \Otilde(n^{3 - \theta_i})$ time. Since $\theta_i > \theta^*(t)$, the exponent is strictly less than $3 - \theta^*(t) = 2 + u^*(t)$.
+\end{itemize}
+Summing over $O(\log n)$ phases yields total time $O(n^{2 + u^*(t) + \varepsilon})$, establishing~\eqref{eq:apsp-exp}. At $t = 0$, $u^*(0) = 1/2$ gives $O(n^{2.5 + \varepsilon})$; as $t \uparrow 3/4$, $u^*(t) \uparrow \frac{3/4 + 5/4}{2} = 1$, proving subcubic complexity for all $t < 3/4$.
+\end{proof}
+
+\section{Dominance Product, Maximum Witness BMM, and AP-LCA}
+
+We next derive exact closed-form exponents for three closely related matrix and DAG problems.
+
+\begin{theorem}[Exact Closed-Form Exponent for Real Dominance Product]\label{thm:dominance}
+Assume Catalog Input~\ref{hyp:A04}. Given two $n \times n$ real matrices $A, B \in \R^{n \times n}$, their dominance product $D[i, j] = \bigl|\{k \in [n] : A[i, k] \le B[k, j]\}\bigr|$ can be computed deterministically in time
+\begin{equation}\label{eq:dominance-exp}
+  O\!\left(n^{\frac{13 - \sqrt{7}}{4} + \varepsilon}\right) \approx O\!\left(n^{2.588562 + \varepsilon}\right)
+\end{equation}
+for every $\varepsilon > 0$.
+\end{theorem}
+
+\begin{proof}
+Fix a bucketing parameter $g \in (0, 1)$ and set $s = \lceil n^g \rceil$. For each $k \in [n]$, sort the $2n$ values $\{A[i, k] : i \in [n]\} \cup \{B[k, j] : j \in [n]\}$ (breaking ties by placing $A$-entries before $B$-entries) and partition the sorted list into $s$ consecutive buckets $L_{k, 1}, \dots, L_{k, s}$ of size at most $\lceil 2n / s \rceil = O(n^{1-g})$. Let $b_A(i, k)$ and $b_B(k, j)$ denote the bucket indices of $A[i, k]$ and $B[k, j]$, respectively. Then $A[i, k] \le B[k, j]$ holds if and only if either $b_A(i, k) < b_B(k, j)$ or both lie in the same bucket with $A[i, k] \le B[k, j]$.
+
+\begin{enumerate}
+  \item \emph{Cross-bucket pairs:} Form an $n \times (ns)$ binary matrix $\widetilde{A}$ with $\widetilde{A}[i, (k, r)] = 1$ iff $b_A(i, k) = r$, and an $(ns) \times n$ binary matrix $\widetilde{B}$ with $\widetilde{B}[(k, r), j] = 1$ iff $b_B(k, j) > r$. Then $(\widetilde{A}\widetilde{B})[i, j]$ equals the exact number of $k \in [n]$ with $b_A(i, k) < b_B(k, j)$. Since $ns = \Theta(n^{1+g})$, Proposition~\ref{prop:bit-transfer} and~\eqref{eq:rect-wide} compute $\widetilde{A}\widetilde{B}$ in time
+  \[
+    O\!\left(n^{\omega(1, 1+g, 1) + \varepsilon}\right) = O\!\left(n^{2 + g + \frac{1}{4(1+g)} + \varepsilon}\right).
+  \]
+  \item \emph{Intra-bucket pairs:} For each $k \in [n]$ and each bucket $r \in [s]$, iterate over all pairs $(i, j)$ with $A[i, k], B[k, j] \in L_{k, r}$ and increment $D[i, j]$ whenever $A[i, k] \le B[k, j]$. Since each bucket has $O(n^{1-g})$ entries, the total scan time is $O(n \cdot s \cdot (n^{1-g})^2) = O(n^{3 - g})$.
+\end{enumerate}
+
+Balancing $2 + g + \frac{1}{4(1+g)} = 3 - g$ yields $8g^2 + 4g - 3 = 0$, whose unique positive root is $g^* = \frac{\sqrt{7} - 1}{4} \approx 0.411438$. Substituting $g = g^*$ gives total time $O(n^{3 - g^* + \varepsilon}) = O\bigl(n^{\frac{13 - \sqrt{7}}{4} + \varepsilon}\bigr)$.
+\end{proof}
+
+\begin{theorem}[Maximum-Witness BMM and All-Pairs LCA in DAGs]\label{thm:max-witness}
+Assume Catalog Input~\ref{hyp:A04}. For every $\varepsilon > 0$:
+\begin{enumerate}
+  \item[(a)] Given two $n \times n$ Boolean matrices $A, B \in \{0, 1\}^{n \times n}$, computing for every $(i, j) \in [n]^2$ the maximum witness $W[i, j] = \max(\{k \in [n] : A[i, k] = B[k, j] = 1\} \cup \{0\})$ runs deterministically in $O(n^{2.5 + \varepsilon})$ time.
+  \item[(b)] Given an $n$-vertex directed acyclic graph (DAG) $G = (V, E)$, computing a lowest common ancestor (LCA) for every pair of vertices $(u, v) \in V^2$ runs deterministically in $O(n^{2.5 + \varepsilon})$ time.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), partition $[n]$ into $s = \lceil n^{1/2} \rceil$ contiguous blocks $I_1, \dots, I_s$, each of size at most $\lceil n^{1/2} \rceil$. For each $r = 1, \dots, s$, compute the Boolean product $P^{(r)} = A[\cdot, I_r] \star B[I_r, \cdot]$ via integer multiplication of an $n \times |I_r|$ and an $|I_r| \times n$ binary matrix. Since $|I_r| \le \lceil n^{1/2} \rceil$ and $\omega(1, 1, 1/2) = 2$ by~\eqref{eq:rect-thin}, each product takes $O(n^{2 + \varepsilon})$ time by Proposition~\ref{prop:bit-transfer}, so all $s = \lceil n^{1/2} \rceil$ products take $O(n^{2.5 + \varepsilon})$ time in total. Then, for each $(i, j) \in [n]^2$, find the largest index $r^* \in [s]$ with $P^{(r^*)}[i, j] = 1$ in $O(s) = O(n^{1/2})$ time, and scan $k \in I_{r^*}$ in $O(n^{1/2})$ time to find the maximum witness. The total post-processing time is $O(n^2 \cdot n^{1/2}) = O(n^{2.5})$.
+
+For~(b), as shown by Czumaj, Kowaluk, and Lingas~\cite{CKL2007}, sort $V$ topologically as $v_1, \dots, v_n$, compute the transitive-closure reachability matrix $R \in \{0, 1\}^{n \times n}$ (where $R[i, j] = 1$ iff $v_i$ reaches $v_j$) in $O(n^{\omega + \varepsilon}) = O(n^{2.25 + \varepsilon})$ time, and observe that for any $(u, v) \in V^2$, the common ancestor of $u$ and $v$ with largest topological index is necessarily a lowest common ancestor. Setting $A = R^T$ and $B = R$, this is precisely the maximum witness of $A \star B$, computed in $O(n^{2.5 + \varepsilon})$ time by part~(a).
+\end{proof}
+
+\section{Sparse Matrix Multiplication, Sparse Triangles, and $k$-Clique}
+
+\begin{theorem}[Exact Piecewise Exponent for Sparse Matrix Multiplication]\label{thm:sparse-mm}
+Assume Catalog Input~\ref{hyp:A04}. Let $A, B$ be $n \times n$ integer matrices with entries in $[-n^c, n^c]$ and at most $m = n^\gamma$ nonzero entries ($\gamma \in [1, 2]$). For every $\varepsilon > 0$, $AB$ can be computed deterministically in $O(n^{\rho(\gamma) + \varepsilon})$ time, where
+\begin{equation}\label{eq:sparse-mm-exp}
+  \rho(\gamma) = \begin{cases}
+    2 & \text{if } 1 \le \gamma \le \tfrac{5}{4}, \\[4pt]
+    \dfrac{6\gamma + 1 - \sqrt{4\gamma^2 - 4\gamma - 1}}{4} & \text{if } \tfrac{5}{4} \le \gamma \le \tfrac{13}{8}, \\[8pt]
+    \dfrac{9}{4} & \text{if } \tfrac{13}{8} \le \gamma \le 2.
+  \end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $\gamma \ge 13/8$, dense multiplication via Proposition~\ref{prop:bit-transfer} takes $O(n^{9/4 + \varepsilon})$ time. For $\gamma \in [1, 13/8)$, fix $\beta \in [1/2, 1]$ and order the indices $k \in [n]$ in nonincreasing order of $a_k + b_k$, where $a_k$ is the number of nonzeros in column $k$ of $A$ and $b_k$ is the number of nonzeros in row $k$ of $B$. Let $H$ be the set of the first $h = \lceil n^\beta \rceil$ indices and $L = [n] \setminus H$ the remaining indices. Then $AB = A[\cdot, H] B[H, \cdot] + A[\cdot, L] B[L, \cdot]$:
+\begin{itemize}
+  \item \emph{Heavy indices $H$:} Multiplying $n \times h$ by $h \times n$ via Proposition~\ref{prop:bit-transfer} takes $O(n^{\omega(1, 1, \beta) + \varepsilon})$ time.
+  \item \emph{Light indices $L$:} Since $\sum_{k=1}^n (a_k + b_k) \le 2m$, every $k \in L$ satisfies $a_k + b_k \le 2m / h$. Hence
+  \[
+    \sum_{k \in L} a_k b_k \le \frac{2m}{h} \sum_{k \in L} a_k \le \frac{2m^2}{h} = O\!\left(n^{2\gamma - \beta}\right),
+  \]
+  so computing $A[\cdot, L] B[L, \cdot]$ naively by outer products takes $O(n^{2\gamma - \beta})$ time.
+\end{itemize}
+If $1 \le \gamma \le 5/4$, taking $\beta = 1/2$ gives $\omega(1, 1, 1/2) = 2$ and $2\gamma - 1/2 \le 2$, yielding optimal $O(n^{2 + \varepsilon})$ time. If $\gamma \in (5/4, 13/8]$, equating $\omega(1, 1, \beta) = 1 + \beta + \frac{1}{4\beta}$ (from~\eqref{eq:rect-thin}) with $2\gamma - \beta$ gives $8\beta^2 - 4(2\gamma - 1)\beta + 1 = 0$. Since $h(\beta) = 2\beta + \frac{1}{4\beta}$ is strictly increasing on $[1/2, 1]$ with $h(1/2) = 3/2$ and $h(1) = 9/4$, there is a unique root $\beta^* \in (1/2, 1]$:
+\[
+  \beta^* = \frac{(2\gamma - 1) + \sqrt{(2\gamma - 1)^2 - 2}}{4}.
+\]
+Substituting $\beta = \beta^*$ into $2\gamma - \beta^*$ yields $\frac{6\gamma + 1 - \sqrt{4\gamma^2 - 4\gamma - 1}}{4}$, completing~\eqref{eq:sparse-mm-exp}.
+\end{proof}
+
+\begin{theorem}[Sparse Triangle Detection and Exact $k$-Clique Exponents]\label{thm:triangles-cliques}
+Assume Catalog Input~\ref{hyp:A04}. For every $\varepsilon > 0$:
+\begin{enumerate}
+  \item[(a)] \emph{(Sparse triangle detection/counting)} Detecting and counting triangles in an $m$-edge undirected graph runs deterministically in $O(m^{18/13 + \varepsilon}) \approx O(m^{1.38462 + \varepsilon})$ time.
+  \item[(b)] \emph{(Exact $k$-clique detection/counting)} For every fixed integer $k = 3q + r$ ($q \ge 1$, $r \in \{0, 1, 2\}$), detecting and counting $k$-cliques in an $n$-vertex graph runs deterministically in $O(n^{\kappa(k) + \varepsilon})$ time, where
+  \begin{equation}\label{eq:k-clique-exp}
+    \kappa(3q) = \frac{9}{4} q, \qquad
+    \kappa(3q + 1) = \frac{(3q + 2)^2}{4(q + 1)}, \qquad
+    \kappa(3q + 2) = 2q + 2 + \frac{(q - 1)^2}{4q}.
+  \end{equation}
+  In particular, $4$-clique runs in $O(n^{25/8 + \varepsilon}) = O(n^{3.125 + \varepsilon})$ time and $5$-clique runs in $O(n^{4 + \varepsilon})$ time.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), following Alon, Yuster, and Zwick~\cite{AYZ1997}, partition vertices into low-degree ($\deg(v) < \Delta$) and high-degree ($\deg(v) \ge \Delta$) sets, where $\Delta = m^{5/13}$. Triangles containing at least one low-degree vertex are enumerated in $O(m \Delta) = O(m^{18/13})$ time by checking, for each edge incident to a low-degree vertex $u$, all neighbors of $u$. The number of high-degree vertices is $h \le 2m / \Delta = O(m^{8/13})$, so counting triangles among high-degree vertices by cubing their $h \times h$ adjacency matrix takes $O(h^{9/4 + \varepsilon}) = O(m^{(8/13)(9/4) + \varepsilon}) = O(m^{18/13 + \varepsilon})$ time via Proposition~\ref{prop:bit-transfer}.
+
+For~(b), apply the Ne\v{s}et\v{r}il--Poljak reduction~\cite{NesetrilPoljak1985}: write $k = x + y + z$ with $x = q + \mathbf{1}_{r \ge 1}$, $y = q + \mathbf{1}_{r = 2}$, $z = q$ (so $x \ge y \ge z \ge 1$). Form the tripartite auxiliary graph whose parts are the sets of $x$-cliques, $y$-cliques, and $z$-cliques of $G$ (of sizes at most $n^x, n^y, n^z$), with an edge between two cliques iff their union is a clique in $G$. Counting triangles in this tripartite graph reduces to multiplying an $n^x \times n^y$ binary matrix by an $n^y \times n^z$ binary matrix, which takes $O(n^{\omega(x, y, z) + \varepsilon})$ time by Proposition~\ref{prop:bit-transfer}. Evaluating~\eqref{eq:A04} directly gives:
+\begin{itemize}
+  \item $r = 0$ ($x = y = z = q$): $\omega(q, q, q) = q \cdot \omega(1, 1, 1) = \frac{9}{4} q$.
+  \item $r = 1$ ($x = q+1, y = z = q$): $(x+y)z - xy = (2q+1)q - (q+1)q = q^2 > 0$, so
+  \[
+    \omega(q+1, q, q) = 2q + 1 + \frac{q^4}{4(q+1)q^2} = 2q + 1 + \frac{q^2}{4(q+1)} = \frac{(3q + 2)^2}{4(q + 1)}.
+  \]
+  \item $r = 2$ ($x = y = q+1, z = q$): $(x+y)z - xy = 2(q+1)q - (q+1)^2 = (q+1)(q-1) \ge 0$, so
+  \[
+    \omega(q+1, q+1, q) = 2q + 2 + \frac{(q+1)^2(q-1)^2}{4(q+1)^2 q} = 2q + 2 + \frac{(q - 1)^2}{4q}.
+  \]
+\end{itemize}
+Setting $q = 1$ gives $\kappa(4) = 25/8 = 3.125$ and $\kappa(5) = 4$.
+\end{proof}
+
+\section{Summary of Asymptotic Speed-Ups}
+
+Table~\ref{tab:speedups} compares our exact closed-form exponents under Catalog Input~\ref{hyp:A04} against the best previously known exponents derived from Williams--Xu--Xu--Zhou~\cite{WXXZ2024} ($\omega < 2.371552$, $\alpha > 0.321334$).
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of best prior asymptotic exponents (using~\cite{WXXZ2024}) with the exact closed-form exponents proved in this paper from ProveIt catalog input \texttt{A04}.}\label{tab:speedups}
+\vspace{4pt}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.14\linewidth}@{}}
+\toprule
+\textbf{Problem} & \textbf{Best Prior Bound} & \textbf{New Exact Exponent (This Paper)} & \textbf{Reference} \\
+\midrule
+Unweighted directed APSP & $O(n^{2.5286})$ & $O(n^{5/2 + \varepsilon}) = O(n^{2.5 + \varepsilon})$ & Thm.~\ref{thm:apsp} \\
+Weighted directed APSP ($M = n^t$) & Subcubic for $t < 0.6284$ & $O(n^{2 + \frac{t + \sqrt{t^2+1}}{2} + \varepsilon})$; subcubic for $t < 3/4$ & Thm.~\ref{thm:apsp} \\
+Real dominance product & $O(n^{2.6598})$ & $O(n^{\frac{13-\sqrt{7}}{4} + \varepsilon}) \approx O(n^{2.58856 + \varepsilon})$ & Thm.~\ref{thm:dominance} \\
+Max-witness BMM \& AP-LCA & $O(n^{2.5286})$ & $O(n^{5/2 + \varepsilon}) = O(n^{2.5 + \varepsilon})$ & Thm.~\ref{thm:max-witness} \\
+Sparse MM optimal-$O(n^{2+\varepsilon})$ regime & $m \le n^{1.1607}$ & $m \le n^{5/4} = n^{1.25}$ (piecewise exact on $[5/4, 13/8]$) & Thm.~\ref{thm:sparse-mm} \\
+Sparse triangle detection ($m$ edges) & $O(m^{1.4069})$ & $O(m^{18/13 + \varepsilon}) \approx O(m^{1.38462 + \varepsilon})$ & Thm.~\ref{thm:triangles-cliques}(a) \\
+$4$-clique detection & $O(n^{3.257})$ & $O(n^{25/8 + \varepsilon}) = O(n^{3.125 + \varepsilon})$ & Thm.~\ref{thm:triangles-cliques}(b) \\
+$5$-clique detection & $O(n^{4.085})$ & $O(n^{4 + \varepsilon})$ (matches $n^4$ subproblem size) & Thm.~\ref{thm:triangles-cliques}(b) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{AYZ1997}
+N.~Alon, R.~Yuster, and U.~Zwick, \emph{Finding and counting given length cycles}, Algorithmica \textbf{17} (1997), 209--223.
+
+\bibitem{CKL2007}
+A.~Czumaj, M.~Kowaluk, and A.~Lingas, \emph{Faster algorithms for finding lowest common ancestors in directed acyclic graphs}, Theor. Comput. Sci. \textbf{380} (2007), 37--46.
+
+\bibitem{Matousek1991}
+J.~Matou\v{s}ek, \emph{Computing dominances in $E^n$}, Inform. Process. Lett. \textbf{38} (1991), 277--278.
+
+\bibitem{NesetrilPoljak1985}
+J.~Ne\v{s}et\v{r}il and S.~Poljak, \emph{On the complexity of the subgraph problem}, Comment. Math. Univ. Carolin. \textbf{26} (1985), 415--419.
+
+\bibitem{ProveIt2026}
+V.~Reshetnikov (ed.), \emph{Most Consequential Results in the ProveIt Theorem Catalog: A Guide to 60 Selected Result Groups}, snapshot \texttt{6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523}, 1 December 2026 (entry \texttt{A04}).
+
+\bibitem{WXXZ2024}
+V.~Vassilevska Williams, Y.~Xu, Z.~Xu, and R.~Zhou, \emph{New bounds for matrix multiplication: from alpha to omega}, Proc. 35th ACM--SIAM SODA (2024), 3792--3835.
+
+\bibitem{YusterZwick2005}
+R.~Yuster and U.~Zwick, \emph{Fast sparse matrix multiplication}, ACM Trans. Algorithms \textbf{1} (2005), 2--13.
+
+\bibitem{Zwick2002}
+U.~Zwick, \emph{All pairs shortest paths using bridging sets and rectangular matrix multiplication}, J. ACM \textbf{49} (2002), 289--317.
+
+\end{thebibliography}
+
+\end{document}

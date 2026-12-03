@@ -1,0 +1,227 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,needspace}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathcal F}
+\newcommand{\C}{\mathcal C}
+\newcommand{\W}{\mathcal W}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\LL}{\mathcal L}
+\DeclareMathOperator{\lcm}{lcm}
+\title{The exact canonical equal-GCD Ramsey exponent\\\large Color markers, simultaneous colorings, and a mixed sunflower capacity}
+\author{AI-assisted research note}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The ProveIt paper on sparse canonical Ramsey theory explicitly asks for the limiting exponent of the largest set of integers admitting a coloring with no monochromatic or rainbow equal-GCD $r$-tuple. Its bounds leave a factor of two. We resolve this question: assuming the fixed-base sunflower theorem of OpenAI family 379.7, the exact exponent is $\log b_r$, the ordinary sunflower growth constant. The proof inserts one private-to-the-color marker into each set, and combines the resulting sunflower bound with a smooth/rough prime-power decomposition. The same answer holds simultaneously for $o(\log N/\log\log N)$ arbitrary colorings. When the number of colorings is comparable to that scale, we prove an exact variational exponent in terms of a mixed set-word sunflower capacity. For colorings using fewer than $r$ colors each, that exponent has the explicit additive form $\log b_r+\tau\log q$. Analogues hold over every fixed finite field. The new reductions are elementary; the finite-base conclusion uses the specified upstream theorem as an accepted premise, not as an independently checked proof.
+\end{abstract}
+
+\section{Problem, results and provenance}
+Fix an integer $r\ge3$. All logarithms are natural unless otherwise indicated. An $r$-sunflower is a collection of $r$ distinct sets with identical pairwise intersections. An equal-GCD $r$-tuple consists of distinct positive integers $a_1,\ldots,a_r$ such that $\gcd(a_i,a_j)$ is independent of $i<j$. A tuple of colors is \emph{canonical} if it is constant or injective (monochromatic or rainbow).
+
+Let $M_r(k)$ be the largest size of a sunflower-free family of distinct $k$-element sets, on an unrestricted ground set, and $M_r(0)=1$. Let $f_r(N)$ be the ordinary equal-GCD-free extremal function. For $m\ge0$, define $C_r(N,m)$ to be the largest size of a set $A\subseteq[N]$ for which there exist $m$ maps $\chi_j:A\to\N$ such that no equal-GCD $r$-tuple is canonical for \emph{every} $j$. The palettes are unrestricted, and different coordinates may independently be monochromatic or rainbow. Thus $C_r(N,0)=f_r(N)$, and $C_r(N,1)=f_r^{\mathrm{can}}(N)$ in \cite{canonical}.
+
+\paragraph{Accepted input.} The exponential sunflower theorem \cite{openai} (catalog family 379.7) asserts $M_r(k)\le B_r^k$, for a finite constant $B_r$ depending only on $r$. In fact it asserts the same bound for families of sets of size at most $k$, with $\log_2 B_r=O(H^4L^{5/2})$, $H=\log_2(2r)$ and $L=\log_2(2H)$. We use only finiteness of the exponential base; none of the tensor-geometric machinery of the upstream proof is needed below. We accept the input as instructed. The ordinary equal-GCD asymptotic, already derived in \cite{gcd}, is also reproved here in the course of the argument. No other recent claimed result is required.
+
+\Needspace{9\baselineskip}
+\begin{theorem}[Exact canonical exponent]\label{thm:main}
+Define $b_r=\sup_{k\ge1}M_r(k)^{1/k}$. Write $\LL(N)=\log N/\log\log N$. Under the accepted input, $r-1\le b_r<\infty$. For every sequence of nonnegative integers $m=m(N)=o(\LL(N))$,
+\begin{equation}\label{eq:main}
+\lim_{N\to\infty}\frac{\log C_r(N,m(N))}{\LL(N)}=\log b_r.
+\end{equation}
+In particular $\log f_r^{\mathrm{can}}(N)=(\log b_r+o(1))\LL(N)$, and for every fixed $\eps>0$, all sufficiently large $N$ and all subsets $A\subseteq[N]$ of size at least $\exp((\log b_r+\eps)\LL(N))$, every coloring of $A$ contains a monochromatic or rainbow equal-GCD $r$-tuple.
+\end{theorem}
+
+The canonical equal-GCD threshold theorem in \cite{canonical} proved only that the lower and upper limits for $m=1$ lie between $\log b_r$ and $2\log b_r$. Its final section, open problem 1, asks whether the limit exists and which constant occurs. Theorem~\ref{thm:main} answers exactly that question, and replaces its canonical sunflower proposition's squared-base upper bound by a one-marker upper bound. The classical uncolored Erd\H{o}s problem is Problem 535 \cite{erdos}; this note does not claim that the uncolored result is new.
+
+\section{The marker reduction}
+\begin{lemma}[Padding and products]\label{lem:pad}
+The maximum size for rank at most $k$ is $M_r(k)$. Moreover
+\[ M_r(k+\ell)\ge M_r(k)M_r(\ell),\qquad
+\lim_{k\to\infty}M_r(k)^{1/k}=b_r.\]
+Consequently $M_r(k)\le b_r^k$. The bound $b_r\ge r-1$ holds unconditionally.
+\end{lemma}
+\begin{proof}
+Pad each set to size $k$ with elements private to that set. Distinct padded sets have the same pairwise intersections as before, and are still distinct. For the product, use disjoint ground sets and take all unions of one member of each uniform family. In any sunflower of product members, projection onto either ground set has all pairwise intersections equal. If two projected sets coincide, then that common intersection has the full uniform cardinality, so all projected sets coincide. Otherwise all are distinct and would form a forbidden sunflower. Thus both projections must be constant, contradicting distinctness of the product members. This proves supermultiplicativity. Fekete's lemma gives the limit, with the convention that it may be infinite without the input. Finally all transversals of $k$ disjoint blocks of size $r-1$ form a sunflower-free family of size $(r-1)^k$: in any projected block, $r$ choices cannot be distinct and must all agree.
+\end{proof}
+
+\begin{lemma}[One marker per coloring]\label{lem:marker}
+Let $S_1,\ldots,S_r$ be sets in a ground set $U$ (not necessarily distinct), and let $w_i=(w_{i1},\ldots,w_{im})$ be words with arbitrary alphabets. In a disjoint enlarged universe set
+\[ T_i=S_i\sqcup\{(1,w_{i1}),\ldots,(m,w_{im})\}.\]
+Then all pairwise intersections of the $T_i$ are equal if and only if all pairwise intersections of the $S_i$ are equal and every column $(w_{1j},\ldots,w_{rj})$ is canonical. Also the map $(S,w)\mapsto T$ is injective.
+\end{lemma}
+\begin{proof}
+Restrict each intersection to $U$ or to one of the disjoint marker blocks. In the $j$th marker block the intersection of two singleton markers is that singleton if the two symbols agree, and empty otherwise. If the pairwise marker intersections are all equal, they are either all empty (all symbols distinct) or all the same singleton (all symbols equal). Conversely either pattern gives equal intersections. The disjoint tags recover the original set and each symbol.
+\end{proof}
+
+\begin{corollary}[Finite canonical sunflower bound]\label{cor:set}
+Every family of more than $M_r(k+m)$ distinct sets of size at most $k$, equipped with any $m$ colorings, contains an $r$-sunflower canonical for all of them. In particular a single coloring needs at most $M_r(k+1)$, not $M_r(k)^2$, as its obstruction bound.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:marker} with the vector of colors of each set. The enlarged sets are distinct, of rank at most $k+m$, so Lemma~\ref{lem:pad} applies.
+\end{proof}
+The marker bound is unconditional. Under the input it is at most $B_r^{k+m}$, and more sharply $b_r^{k+m}$. For $k=1,m=1$ the exact extremal size is $(r-1)^2$: all distinct sets of size at most one have empty pairwise intersections, so each color may occur at most $r-1$ times and there may be at most $r-1$ colors. The bound is attained by distinct singleton sets in $r-1$ equal color classes. This also shows why one should not assert the finite inequality $C_r(N,1)\le f_r(N)$ merely from the equality of their asymptotic exponents.
+
+\section{Arithmetic transfer and the exact constant}
+For a positive integer $n$, let $v_p(n)$ be its $p$-adic valuation, $\Omega(n)=\sum_pv_p(n)$, and let
+\[ E(n)=\{(p,h):p\text{ prime},\ 1\le h\le v_p(n)\}.\]
+This map is injective, $|E(n)|=\Omega(n)$, and $E(\gcd(a,b))=E(a)\cap E(b)$. The last identity is the elementary minimum rule for valuations. Using prime-power tokens, rather than just prime divisors, is essential when integers are not squarefree. This is the encoding used in \cite{gcd} and the discussion of \cite{erdos}.
+
+\begin{theorem}[Finite arithmetic bound]\label{thm:finite}
+For every integer $N\ge2$, every $2\le y\le N$ and every $m\ge0$,
+\begin{equation}\label{eq:finite}
+ C_r(N,m)\le
+ (1+\lfloor\log_2 N\rfloor)^{\pi(y)}
+ M_r\!\left(\left\lfloor\frac{\log N}{\log y}\right\rfloor+m\right).
+\end{equation}
+For integers of bounded $\Omega$ instead of bounded magnitude, the upper bound is just $M_r(k+m)$ if $\Omega(n)\le k$.
+\end{theorem}
+\begin{proof}
+Write each $a\le N$ uniquely as $a=su$, with all prime factors of $s$ at most $y$, and all prime factors of $u$ greater than $y$. There are at most $(1+\lfloor\log_2 N\rfloor)^{\pi(y)}$ possible valuation vectors for $s$. In each fixed-$s$ fiber, $u$ is distinct for distinct $a$, $\Omega(u)\le\lfloor\log N/\log y\rfloor$, and $\gcd(su,sv)=s\gcd(u,v)$. Therefore any sunflower of the encoded rough parts that is canonical in all colorings gives a forbidden equal-GCD tuple in that fiber. Corollary~\ref{cor:set} bounds its cardinality; sum over fibers. For bounded $\Omega$, apply the corollary directly to $E(a)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write $X=\log N$, $\lambda=\log X$ and $\LL=X/\lambda$. For large $N$ choose $y=X/\lambda^3$. Then $2\le y\le N$, and
+\begin{align*}
+ \pi(y)\log(1+\lfloor\log_2 N\rfloor)&\le 2\lambda y=2X/\lambda^2=o(\LL),\\
+ k:=\left\lfloor\frac{X}{\log y}\right\rfloor&\le \frac{X}{\lambda-3\log\lambda}
+ =\LL\left(1+O\left(\frac{\log\lambda}{\lambda}\right)\right).
+\end{align*}
+Here the first inequality only uses $\pi(y)\le y$ and holds for sufficiently large $N$. By \eqref{eq:finite} and Lemma~\ref{lem:pad}, for every $m\ge0$,
+\begin{equation}\label{eq:explicit}
+ \log C_r(N,m)\le (k+m)\log b_r+2\LL/\lambda.
+\end{equation}
+In particular this gives a $\limsup$ of at most $\log b_r$ whenever $m=o(\LL)$.
+
+For the lower bound, choose a fixed $k_0\ge1$ and a $k_0$-uniform extremal family $\F_0$ of size $M_r(k_0)$ on a finite ground set of $v$ elements. For $t$ disjoint copies, its product has rank $tk_0$ and size $M_r(k_0)^t$, and is sunflower-free by Lemma~\ref{lem:pad}. Encode its ground set by the first $tv$ primes, and each member by the product of its primes. All resulting integers are distinct, squarefree and equal-GCD-free, and bounded by $p_{tv}^{tk_0}$. By the prime number theorem $p_j\sim j\log j$. For fixed $0<\eps<1$ and $t=\lfloor(1-\eps)\LL/k_0\rfloor$,
+\[ tk_0\log p_{tv}=(1-\eps+o(1))X<X.\]
+Thus $C_r(N,m)\ge f_r(N)\ge M_r(k_0)^t$ for all $m$; the first inequality follows even by using constant colors on the equal-GCD-free set. Divide by $\LL$, let $N\to\infty$, then $\eps\downarrow0$, and take the supremum over $k_0$. This yields $\liminf\ge\log b_r$. Together with the upper bound it proves the theorem and the sparse threshold assertion.
+\end{proof}
+
+For the uncolored and one-coloring cases the conclusion is equivalently
+\[ \log C_r(N,1)=\log f_r(N)+o(\LL(N)),\qquad
+ C_r(N,1)=f_r(N)^{1+o(1)}.\]
+These statements concern the logarithmic scale, not an asymptotic ratio of the cardinalities. The proof also gives the equivalence between finiteness of $b_r$ and existence of an exponential-in-$\LL$ upper bound for $C_r(N,1)$, without assuming the imported theorem: if $b_r=\infty$, the lower construction gives a divergent normalized logarithm.
+
+\section{A complete scale law for simultaneous colorings}
+The preceding theorem handles a sublinear number of colorings. For a linear number we give an exact capacity formula. This is not a numerical evaluation of the new capacity at positive slopes.
+
+\begin{definition}[Mixed capacity]\label{def:H}
+Let $H_r(k,m)$ be the maximum size of a family of distinct pairs $(S,w)$, where $|S|=k$ and $w$ has $m$ coordinates from arbitrary finite alphabets, with no $r$ distinct pairs for which all set intersections agree and all word columns are canonical. Sets or words separately may repeat. For $\tau\ge0$ define
+\begin{equation}\label{eq:capacity}
+ h_r(\tau)=\sup_{k\ge1,\ 0\le m\le\tau k}\frac{\log H_r(k,m)}{k},
+\end{equation}
+where $k,m$ are integers. Finiteness of $H_r$ follows from the marker reduction (or the classical sunflower lemma alone), hence these integer maxima are attained.
+\end{definition}
+
+\begin{lemma}[Capacity calculus]\label{lem:cap}
+For $k,m\ge0$,
+\begin{align}
+ M_r(k)(r-1)^m&\le H_r(k,m)\le M_r(k+m),\label{eq:Hbounds}\\
+ H_r(k+\ell,m+n)&\ge H_r(k,m)H_r(\ell,n).\label{eq:Hprod}
+\end{align}
+The function is nondecreasing in each index. Under the accepted input, $h_r(0)=\log b_r$ and
+\begin{equation}\label{eq:hbounds}
+ \log b_r+\tau\log(r-1)\le h_r(\tau)\le(1+\tau)\log b_r.
+\end{equation}
+For every sequence $k\to\infty$ with $m/k\to\tau\ge0$,
+\begin{equation}\label{eq:direction}
+ \frac{\log H_r(k,m)}{k}\longrightarrow h_r(\tau).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The upper bound in \eqref{eq:Hbounds} follows by Lemma~\ref{lem:marker}. For the lower bound, take an extremal uniform family and all words in $[r-1]^m$. In any purported forbidden tuple every word column must be constant (there are fewer than $r$ symbols); distinct pairs therefore have distinct set components, which would be a sunflower. This proves the lower bound, including $k=0$ or $m=0$.
+
+To prove \eqref{eq:Hprod}, use disjoint ground sets and concatenate words. In a forbidden tuple of product members, projection to either factor retains the intersection and canonical properties. If two projected pairs coincide, uniformity implies all projected sets coincide; the repeated symbols in every projected column imply every column is constant. Thus every projected pair coincides. Otherwise the projected pairs are distinct and forbidden in that factor. Both projections must therefore be constant, contradicting distinct product pairs. Padding the sets by common fresh elements, or the words by constant columns, proves monotonicity. A rank-at-most-$k$ version has the same maximum: pad each original set component to size $k$ with fresh elements private to the pair, preserving intersections and injectivity. (For a repeated set of size $k$ the distinct words already distinguish the pairs.)
+
+The upper bound in \eqref{eq:hbounds} follows immediately from \eqref{eq:Hbounds}. For the lower bound take $m=\lfloor\tau k\rfloor$ and let $k\to\infty$; use Lemma~\ref{lem:pad}. The case $\tau=0$ of \eqref{eq:direction} follows from these same finite inequalities. If $\tau>0$, the supremum in \eqref{eq:capacity} is unchanged by requiring $m/k<\tau$: a template on the boundary can be repeated $t$ times by \eqref{eq:Hprod} and its rank increased by one, losing an arbitrarily small factor in its rate. Fix any template $(k_0,m_0)$ of strict slope below $\tau$. For $k$ large, $t=\lfloor k/k_0\rfloor$ copies fit within both $k$ and $m$, giving $\liminf\log H_r(k,m)/k\ge\log H_r(k_0,m_0)/k_0$. Take the supremum. For the upper bound pad $k$ to $k'=\max(k,\lceil m/\tau\rceil)$. Then $m/k'\le\tau$, $k'/k\to1$, and $\log H_r(k,m)\le k' h_r(\tau)$. This completes the proof.
+\end{proof}
+
+\begin{theorem}[Exact critical-scale transfer]\label{thm:capacity}
+Assume the fixed-base sunflower input. Whenever $m=m(N)$ and $m/\LL(N)\to\tau\in[0,\infty)$,
+\begin{equation}\label{eq:critical}
+ \boxed{\displaystyle \lim_{N\to\infty}\frac{\log C_r(N,m)}{\LL(N)}=h_r(\tau).}
+\end{equation}
+\end{theorem}
+\begin{proof}
+For the upper bound perform the smooth/rough decomposition in Theorem~\ref{thm:finite}. In each fiber the pairs consisting of the rough prime-power set and the word of colors are distinct, and form an admissible mixed family of rank at most $k$. Thus replace $M_r(k+m)$ in \eqref{eq:finite} by $H_r(k,m)$. With the same choice of $y$, the logarithm of the fiber-count factor is $o(\LL)$, $k/\LL\to1$ and $m/k\to\tau$. Lemma~\ref{lem:cap} gives $\limsup\le h_r(\tau)$.
+
+For $\tau=0$ the lower bound is already in Theorem~\ref{thm:main}. For $\tau>0$ take a finite mixed template of size $D=H_r(k_0,m_0)$ on a ground set of $v$ elements, with $m_0/k_0<\tau$. Take $t=\lfloor(1-\eps)\LL/k_0\rfloor$ disjoint products. There are $D^t$ distinct pairs, rank $tk_0$, word length $tm_0\le m$ eventually. Assign distinct base primes to the $tv$ set elements, and also assign one different private prime $q_P$ to each pair $P=(S,w)$ in the product, all chosen outside the base primes. Define
+\[ a_P=q_P\prod_{u\in S}p_u.\]
+The private prime makes the integers distinct even when set components repeat. For different pairs $P,P'$, $\gcd(a_P,a_{P'})=\prod_{u\in S\cap S'}p_u$, since neither private prime occurs in the other integer. The colors are precisely the word symbols (padded by constants to $m$ coordinates). Consequently any forbidden arithmetic tuple would give a forbidden mixed tuple.
+
+Take the primes from the first $tv+D^t$ primes. The base contribution to $\log a_P$ is at most $tk_0\log p_{tv}=(1-\eps+o(1))X$; the private prime contributes at most $\log p_{tv+D^t}=O(t+\log(t+2))=o(X)$ by the prime number theorem. Therefore every $a_P\le N$ eventually, and $C_r(N,m)\ge D^t$. Divide the logarithm by $\LL$ and let $\eps\downarrow0$. The supremum over strict-slope templates is $h_r(\tau)$ by the proof of Lemma~\ref{lem:cap}. This gives the lower bound.
+\end{proof}
+\begin{remark}
+The use of one private prime per \emph{pair}, rather than one prime for each symbol in every column, is important: the private-prime cost is $O(t)$, not $O(t^2)$. It changes no pairwise gcd, so it does not interfere with the color restrictions. If $G_r(k,m)$ denotes the extremal arithmetic function with $\Omega(a)\le k$ and no size bound, the same construction, with arbitrary primes, proves
+\[ H_r(k-1,m)\le G_r(k,m)\le H_r(k,m)\quad(k\ge1).\]
+The upper bound is direct encoding. Thus the critical scale law is a precise transfer of the optimal finite mixed templates, not just a pair of nonmatching bounds.
+\end{remark}
+
+\section{An explicit exponent for small palettes}
+For $1\le q<r$, write $C_{r,q}(N,m)$ for the preceding arithmetic problem with each coloring restricted to at most $q$ colors. This includes simultaneous binary colorings for every $r\ge3$. No $r$-tuple can be rainbow in any such coloring. The joint color vector has at most $q^m$ possible values, and a canonical tuple is precisely a tuple lying in a single joint color class.
+
+\begin{theorem}[Exact small-palette asymptotics]\label{thm:small}
+Assume the accepted input, fix $1\le q<r$, and let $m=m(N)=o(\log N)$. Then
+\begin{equation}\label{eq:small}
+ \log C_{r,q}(N,m)=m\log q+(\log b_r+o(1))\LL(N).
+\end{equation}
+In particular for $m/\LL(N)\to\tau<\infty$, the exact normalized exponent is $\log b_r+\tau\log q$.
+\end{theorem}
+\begin{proof}
+Each joint color class is equal-GCD-free, so $C_{r,q}(N,m)\le q^m f_r(N)$. Theorem~\ref{thm:main} gives the upper bound in \eqref{eq:small} after subtracting $m\log q$.
+
+Use the fixed uniform template from the proof of Theorem~\ref{thm:main}, with $t=\lfloor(1-\eps)\LL/k_0\rfloor$. Its arithmetic family $A_0$ uses the first $tv$ primes and lies below $N^{1-\eps+o(1)}$. Choose $q^m$ different primes beyond the base primes and label them by the possible words in $[q]^m$. For every such word $w$ and every $a\in A_0$ include the integer $q_w a$, with word of colors $w$. The prime factorization recovers $(w,a)$. The maximum added prime has logarithm $O(\log(t+2)+m)=o(\log N)$, again by the prime number theorem. Thus all these integers are at most $N$ eventually. A canonical equal-GCD tuple would have identical words; dividing out their common prime would give an equal-GCD tuple in $A_0$, impossible. Therefore $C_{r,q}(N,m)\ge q^m M_r(k_0)^t$. Subtract $m\log q$, divide by $\LL$, and optimize $k_0,\eps$ as in Theorem~\ref{thm:main}.
+\end{proof}
+
+For a fixed $\tau$ this proves the lower bound in \eqref{eq:hbounds} directly on integers when $q=r-1$. It also gives an explicit sharp critical-scale result in contrast to the unrestricted capacity, whose numerical value at positive slope is not determined here.
+
+\section{Polynomial analogue}
+Fix a prime power $Q$. Let $C_{r,Q}^{\mathrm{poly}}(n,m)$ be defined as $C_r(N,m)$, but for distinct monic polynomials over $\mathbb F_Q$ of degree at most $n$, with monic gcd in place of positive gcd. Put $\LL_Q(n)=n\log Q/\log n$.
+\begin{theorem}[Finite-field critical scale]\label{thm:poly}
+Under the accepted input, if $m/\LL_Q(n)\to\tau\in[0,\infty)$, then
+\[ \lim_{n\to\infty}\frac{\log C_{r,Q}^{\mathrm{poly}}(n,m)}{\LL_Q(n)}=h_r(\tau).\]
+In particular for any $m=o(\LL_Q(n))$ the exact exponent is $\log b_r$. For palettes of size at most a fixed $q<r$ and $m=o(n)$ the sharper additive formula \eqref{eq:small} holds with $\LL_Q(n)$ in place of $\LL(N)$.
+\end{theorem}
+\begin{proof}
+Unique factorization and the minimum rule for irreducible valuations supply precisely the same intersection encoding as for integers. Split into smooth and rough factors using irreducible degree cutoff $d=\lfloor(\log n-3\log\log n)/\log Q\rfloor$. The number of irreducibles of degree at most $d$ is at most $\sum_{i=1}^dQ^i=O_Q(Q^d)$. Each valuation is at most $n$, so the logarithm of the number of smooth factors is $O_Q(Q^d\log(n+1))=o(\LL_Q(n))$. The rough rank is at most $\lfloor n/(d+1)\rfloor=(1+o(1))\LL_Q(n)$. Apply Lemma~\ref{lem:cap} fiberwise exactly as in the upper proof of Theorem~\ref{thm:capacity}.
+
+For the lower bound we use the standard count $I_Q(e)=e^{-1}\sum_{a\mid e}\mu(a)Q^{e/a}\sim Q^e/e$ of monic irreducibles of degree $e$. Consequently the first $J$ distinct monic irreducibles ordered by nondecreasing degree have maximum degree $(1+o(1))\log J/\log Q$ as $J\to\infty$; this follows by comparing $I_Q(e)$ with $J$ for $e=\lceil(1+\delta)\log_Q J\rceil$, and summing all monic polynomials of degrees up to $\lfloor(1-\delta)\log_Q J\rfloor$ for the converse. In the fixed-template product construction take $t=\lfloor(1-\eps)\LL_Q(n)/k_0\rfloor$, assign the first $tv$ irreducibles to set elements and fresh distinct private irreducibles to the $D^t$ pairs. The base degree is at most $tk_0(1+o(1))\log(tv)/\log Q=(1-\eps+o(1))n$; the private degree is $O_Q(t+\log(t+2))=o(n)$. Pairwise gcd and words are preserved, so optimize templates as before. The $\tau=0$ case uses ordinary templates and arbitrary constant colorings. For the small-palette refinement use the joint color class upper bound and $q^m$ fresh irreducibles labeling words in the proof of Theorem~\ref{thm:small}; the added maximum degree $O_Q(m+\log(t+2))=o(n)$. All logarithmic calculations and limiting optimizations are unchanged.
+\end{proof}
+
+\section{Significance, limitations and further questions}
+\begin{center}
+\begin{tabular}{@{}p{.35\linewidth}p{.26\linewidth}p{.30\linewidth}@{}}
+\toprule
+Problem & Previous catalog result & This note\\
+\midrule
+One coloring of sets of rank $k$ & $B_r^{2k}$ & $M_r(k+1)\le b_r^{k+1}$\\
+Canonical equal-GCD exponent & $[\log b_r,2\log b_r]$ & $\log b_r$ (exact)\\
+Growing number $m=o(\LL)$ of arbitrary colorings & not stated there & $\log b_r$ (exact)\\
+$m\sim\tau\LL$ arbitrary colorings & not stated there & $h_r(\tau)$ (capacity identity)\\
+$m=o(\log N)$, palettes $q<r$ & not stated there & additive law \eqref{eq:small}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The key new step is the conversion of a canonical color requirement into an ordinary meet equality using one tag. It avoids the loss of applying a sunflower bound once within a color class and once to representatives of color classes. The arithmetic transfer then keeps this gain without requiring any control on the size of the palettes. No proof of the upstream sunflower result or numerical value for $b_r$ is asserted. The result is new relative to the explicit open question and bounds in the inspected ProveIt source; a limited literature search did not establish worldwide priority. The construction is mathematical, not a machine-checked formal proof. The accompanying Python checks verify finite instances of the central identities and the product/private-prime construction; they cannot certify limiting arguments.
+
+\paragraph{Further research questions.} (1) Determine $h_r(\tau)$ for positive $\tau$: does the upper slope $\log b_r$ or the lower slope $\log(r-1)$ ever give equality? (2) Quantify the subleading difference between the canonical and ordinary arithmetic extremal functions; the leading exponent does not determine the ratio. (3) Find sharp finite rank thresholds for single colorings beyond rank one, or for several colorings with prescribed palette sizes. (4) Formalize the marker lemma and the mixed product in Lean, then connect them to a verified prime-power encoding and the upstream sunflower theorem. (5) Obtain analogous sharp exponents for other meet-semilattices with a sufficiently economical embedding of uniform set families.
+
+\begin{thebibliography}{9}
+\bibitem{canonical} ProveIt, \emph{Sparse Canonical Ramsey Theory from Quasipolynomial Szemer\'edi and Fixed-Base Sunflower Bounds}. Section 6, Proposition \texttt{prop:canonical-sunflower}, Theorem \texttt{thm:canonical-gcd}, and final open problem 1. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/sparse_canonical_ramsey/sparse_canonical_ramsey.tex}{Repository source}. Blob SHA \texttt{8faa5c398a2a0b7ace8ce06250f70c7274af1841}, inspected 2 Dec. 2026.
+\bibitem{gcd} ProveIt, \emph{Erd\H{o}s's equal-gcd problem and the sunflower base}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/ai_theorem_consequences_2026-12-01/equal_gcd/paper.tex}{Repository source}. Blob SHA \texttt{2d5f5612b8cc92c2679347cdaf19cf576e8866e1}.
+\bibitem{openai} OpenAI, \emph{An exponential bound for sunflowers}, 24 Nov. 2026, Theorem 1.1. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.7-an-exponential-bound-for-sunflowers.md}{ProveIt web catalog entry 379.7}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-exponential-bound-for-sunflowers-November-24-2026/build/intro.tex#L16-L26}{pinned upstream source statement}. Accepted input; not independently audited.
+\bibitem{erdos} T. F. Bloom, \emph{Erd\H{o}s Problem \#535}, \url{https://www.erdosproblems.com/535}, accessed 2 Dec. 2026; classical equal-GCD problem and historical discussion. See also the linked discussion thread for the prime-power encoding and the earlier bounds.
+\bibitem{er} P. Erd\H{o}s and R. Rado, Intersection theorems for systems of sets, \emph{J. London Math. Soc.} 35 (1960), 85--90.
+\bibitem{rao} A. Rao, The story of sunflowers, \emph{J. London Math. Soc.} (2026), \href{https://doi.org/10.1112/jlms.70380}{doi:10.1112/jlms.70380}.
+\end{thebibliography}
+\end{document}

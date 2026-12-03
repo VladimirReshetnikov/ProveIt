@@ -1,0 +1,271 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{20, 74, 114}
+\definecolor{shade}{RGB}{238, 244, 250}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Improved Asymptotic Complexity for High-Dimensional Convex Hull Algorithms},
+  pdfauthor={Research Note}
+}
+
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\parindent}{15pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{High-Dimensional Convex Hull Speed-Ups}}
+\fancyhead[R]{\small\textsc{Consequences of ProveIt Catalog Inputs A05 and A04}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Catalog Input}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ext}{\operatorname{ext}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\interior}{\operatorname{int}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{shade}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\title{\vspace{-1.2em}\textbf{\color{primary}Improved Asymptotic Complexity for High-Dimensional Convex Hull Algorithms}}
+\author{Derived from the ProveIt Theorem Catalog (\texttt{A05}, \texttt{A04})}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish asymptotic complexity improvements for computing the convex hull $\conv(P)$ of $n$ points $P \subset \R^d$ in higher and variable dimensions $d$, conditional on two entries in the ProveIt theorem catalog (snapshot \texttt{6e4c1b0a}, 1 December 2026): strongly polynomial real linear programming (\texttt{A05}) and exact rectangular matrix multiplication exponents (\texttt{A04}, with $\omega = 9/4$ and $\alpha = 1/2$). While $2$- and $3$-dimensional convex hulls already match the $\Omega(n \log h)$ algebraic decision tree lower bound via Chan's algorithm, classical real-RAM algorithms in variable dimension $d$---including the Gift Wrapping algorithm highlighted in Wolfram MathWorld's \emph{Convex Hull} survey---incur either exponential-in-$d$ complexity ($O(n^{\lfloor d/2 \rfloor + 1})$ worst case, or $O(2^{O(d)} n h)$ via fixed-dimensional LP) or $O(n f d^2)$ per $f$-facet hull. We prove three main results:
+(1) \emph{Strongly Polynomial Output-Sensitive Extreme-Point Enumeration}: the $h = |\ext(P)|$ vertices of $\conv(P)$ can be computed deterministically on the exact real RAM in strongly polynomial time $O(n \cdot T_{\mathrm{LP}}(h, d+1) + n h d) = \mathrm{poly}(n, h, d)$, achieving an exponential-in-$d$ speed-up over all prior real-RAM algorithms and removing all bit-length dependence from weakly polynomial LP methods;
+(2) \emph{Strongly Polynomial Convex-Hull Membership and Carath\'eodory Representation}: testing $q \in \conv(P)$ and outputting either a separating hyperplane or an explicit convex combination of at most $d + 1$ points of $P$ runs in strongly polynomial time $T_{\mathrm{LP}}(n, d+1) + O(n d^3)$; and
+(3) \emph{Batched Rectangular-MM Gift Wrapping}: combining extreme-point filtering (\texttt{A05}), an exact $O(d^2)$ Sherman--Morrison facet-basis update, and batched BFS-frontier rectangular matrix multiplication (\texttt{A04}), we enumerate all $f$ facets of a simplicial $d$-polytope ($d = h^\delta$, $\delta \in (0, 1]$) in time $O\bigl(n \cdot T_{\mathrm{LP}}(h, d+1) + n h d + (\frac{f d}{h} + D_{\mathrm{BFS}}) h^{\omega(1,1,\delta)+\varepsilon}\bigr)$, reducing the amortized per-ridge cost from $O(n d)$ to $O(h^{1+\varepsilon})$ for all $d \le h^{1/2}$ (completely eliminating the factor of $d$) and to $O(h^{\delta + \frac{1}{4\delta} + \varepsilon})$ for $\delta \in (1/2, 1]$.
+\end{abstract}
+
+\section{Introduction and Scope}
+
+Given a finite set $P = \{p_1, \dots, p_n\} \subset \R^d$, the \emph{convex hull} $\conv(P)$ is the smallest convex set containing $P$, equivalently the set of all convex combinations $\sum_{i=1}^n \lambda_i p_i$ with $\lambda_i \ge 0$ and $\sum_{i=1}^n \lambda_i = 1$. As summarized in Wolfram MathWorld's \emph{Convex Hull} reference~\cite{MathWorldConvexHull}, the algorithmic landscape separates sharply by dimension:
+\begin{itemize}
+  \item \emph{Dimensions $d = 2$ and $d = 3$:} Specialized algorithms (Graham scan, Preparata--Hong) achieve $O(n \log n)$ worst-case time, and Chan's output-sensitive algorithm~\cite{Chan1996a} achieves $O(n \log h)$ time, where $h = |\ext(P)|$ is the number of hull vertices. By Yao's algebraic decision tree lower bound~\cite{Yao1981} (and Kirkpatrick--Seidel~\cite{KirkpatrickSeidel1986}), $\Omega(n \log h)$ is optimal in $d = 2, 3$.
+  \item \emph{Higher and variable dimensions $d \ge 4$:} The Gift Wrapping algorithm (Chand--Kapur~\cite{ChandKapur1970}, cited in~\cite{MathWorldConvexHull}) constructs the $f$-facet hull of a general-position point set in $O(n f d^2)$ time ($O(n^{\lfloor d/2 \rfloor + 1})$ worst case by McMullen's upper bound theorem). Chazelle's deterministic algorithm~\cite{Chazelle1993} achieves worst-case optimal $O(n^{\lfloor d/2 \rfloor})$ time for fixed $d \ge 4$, and Chan~\cite{Chan1996b} achieves output-sensitive $O(n \log f + (n f)^{1 - 1/(\lfloor d/2 \rfloor + 1)} \log^{O(1)} n)$ time for fixed $d \ge 4$. However, every classical real-RAM algorithm for extreme-point or facet enumeration has complexity exponential in $d$ ($2^{\Omega(d)}$ or $n^{\lfloor d/2 \rfloor}$), while interior-point or ellipsoid LP methods are only \emph{weakly} polynomial, depending on the bit-length $L$ of rational coordinates.
+\end{itemize}
+
+In this paper, we use two entries from the ProveIt theorem catalog~\cite{ProveIt2026}---\texttt{A05} (strongly polynomial real linear programming) and \texttt{A04} (exact rectangular matrix multiplication exponents)---to obtain strict asymptotic speed-ups for convex hull computation in higher and variable dimensions $d$.
+
+\takeaway{Conditional Status and Dimension Scope}{All complexity bounds in this paper are proved unconditionally \emph{as algorithmic reductions} from Catalog Inputs~\ref{hyp:A05} and~\ref{hyp:A04}. Because $\Omega(n \log h)$ is a matching lower bound in $d = 2, 3$ in the algebraic decision tree model, our speed-ups apply to higher and variable dimensions ($d \ge 4$, and especially growing $d$).}
+
+\section{Catalog Inputs}
+
+\begin{hypothesis}[\texttt{A05}: Strongly Polynomial Real Linear Programming]\label{hyp:A05}
+There exists a fixed deterministic algorithm that solves any real linear program with $v$ variables and $m$ constraints in at most $T_{\mathrm{LP}}(v, m) = \mathrm{poly}(v, m)$ exact scalar arithmetic and control operations (independent of the bit-lengths of the real coefficients), returning a primal--dual optimal solution, an improving ray, or a Farkas infeasibility certificate. For rational inputs, all intermediate bit-lengths remain polynomial in the total input bit-length.
+\end{hypothesis}
+
+\begin{hypothesis}[\texttt{A04}: Exact Rectangular Matrix Multiplication Exponents]\label{hyp:A04}
+For every field $F$ (in particular $F = \R$), the square exponent is $\omega(F) = 9/4$, the dual exponent is $\alpha(F) = 1/2$, and for $x \ge y \ge z > 0$, multiplying an $\lceil n^x \rceil \times \lceil n^y \rceil$ matrix by an $\lceil n^y \rceil \times \lceil n^z \rceil$ matrix in division-free arithmetic programs takes $O(n^{\omega(x, y, z) + \varepsilon})$ operations for every $\varepsilon > 0$, where
+\begin{equation}\label{eq:A04}
+  \omega(x, y, z) = x + y + \frac{\max\{0,\, (x + y)z - xy\}^2}{4xyz}.
+\end{equation}
+In particular, for $\delta \in (0, 1]$,
+\begin{equation}\label{eq:rect-thin}
+  \omega(1, 1, \delta) = \begin{cases}
+    2 & \text{if } 0 < \delta \le \tfrac{1}{2}, \\[3pt]
+    1 + \delta + \dfrac{1}{4\delta} & \text{if } \tfrac{1}{2} \le \delta \le 1.
+  \end{cases}
+\end{equation}
+\end{hypothesis}
+
+\section{Strongly Polynomial Extreme Points and Carath\'eodory Membership}
+
+Let $P = \{p_1, \dots, p_n\} \subset \R^d$ be an arbitrary finite point set (no general-position assumption is required in this section), and let $\ext(P) \subseteq P$ denote the set of $h = |\ext(P)|$ extreme points (vertices) of $\conv(P)$.
+
+\begin{theorem}[Strongly Polynomial Output-Sensitive Extreme-Point Enumeration]\label{thm:extreme-points}
+Assume Catalog Input~\ref{hyp:A05}. Given $P = \{p_1, \dots, p_n\} \subset \R^d$ in arbitrary variable dimension $d$, the set of $h = |\ext(P)|$ convex hull vertices $\ext(P)$ can be computed deterministically on the exact real RAM in strongly polynomial time
+\begin{equation}\label{eq:ext-time}
+  O\!\bigl(n \cdot T_{\mathrm{LP}}(h, d + 1) + n h d\bigr) = \mathrm{poly}(n, h, d).
+\end{equation}
+For rational inputs, all intermediate bit-lengths remain polynomial in the input bit-length.
+\end{theorem}
+
+\begin{proof}
+We combine Clarkson's output-sensitive extreme-point framework~\cite{Clarkson1994} with Catalog Input~\ref{hyp:A05}. Maintain the set $H \subseteq \ext(P)$ of discovered extreme points and a set $U \subseteq P \setminus H$ of remaining candidate points. Initialize $H = \{p^*\}$ by selecting the lexicographically largest point $p^* \in P$ (which is necessarily an extreme point of $\conv(P)$) in $O(n d)$ time, and set $U = P \setminus \{p^*\}$.
+
+While $U$ is nonempty, pick an arbitrary $q \in U$ and solve the linear feasibility program in $|H|$ nonnegative variables $\lambda = (\lambda_x)_{x \in H}$ with $d + 1$ equality constraints:
+\begin{equation}\label{eq:conv-lp}
+  \sum_{x \in H} \lambda_x x = q, \qquad \sum_{x \in H} \lambda_x = 1, \qquad \lambda_x \ge 0 \;\; (\forall x \in H).
+\end{equation}
+By Catalog Input~\ref{hyp:A05}, solving~\eqref{eq:conv-lp} takes at most $T_{\mathrm{LP}}(|H|, d+1) \le T_{\mathrm{LP}}(h, d+1)$ arithmetic operations. There are two outcomes:
+\begin{enumerate}
+  \item \emph{Feasible:} Then $q \in \conv(H) \subseteq \conv(P \setminus \{q\})$, so $q$ is not an extreme point of $\conv(P)$. Remove $q$ from $U$ permanently.
+  \item \emph{Infeasible:} Catalog Input~\ref{hyp:A05} returns a Farkas certificate $(c, \beta) \in \R^d \times \R$ satisfying $c^T x \le \beta$ for all $x \in H$ and $c^T q > \beta$. Scan all remaining points $x \in U \cup H$ in $O(n d)$ time to find a maximizer $p_{\mathrm{new}} \in \arg\max_{x \in P} c^T x$, breaking ties by choosing the lexicographically largest maximizer. Because $c^T p_{\mathrm{new}} \ge c^T q > \beta \ge \max_{x \in H} c^T x$, we have $p_{\mathrm{new}} \notin H$. Moreover, since $p_{\mathrm{new}}$ maximizes the linear functional $c^T x$ over $P$ and is lexicographically maximal on the exposed face $P \cap \{x : c^T x = c^T p_{\mathrm{new}}\}$, $p_{\mathrm{new}}$ is guaranteed to be an extreme point of $\conv(P)$. Add $p_{\mathrm{new}}$ to $H$ and remove $p_{\mathrm{new}}$ from $U$ (leaving $q$ in $U$ if $q \ne p_{\mathrm{new}}$).
+\end{enumerate}
+
+Since each point of $P \setminus \ext(P)$ is discarded at most once (Outcome~1, at most $n - h$ times) and each extreme point is added to $H$ at most once (Outcome~2, exactly $h - 1$ times after initialization), the loop executes at most $n - 1$ iterations. Each iteration runs one LP of size at most $(h, d+1)$, and Outcome~2 performs an $O(n d)$ scan at most $h$ times. Thus the total number of exact real operations is $O(n \cdot T_{\mathrm{LP}}(h, d+1) + n h d)$. When $U = \emptyset$, every discarded point lies in $\conv(H)$ and every point in $H$ lies in $\ext(P)$, so $H = \ext(P)$.
+\end{proof}
+
+\begin{theorem}[Strongly Polynomial Membership, Separation, and Carath\'eodory Representation]\label{thm:caratheodory}
+Assume Catalog Input~\ref{hyp:A05}. Given $P = \{p_1, \dots, p_n\} \subset \R^d$ and a query point $q \in \R^d$, one can deterministically decide whether $q \in \conv(P)$ in strongly polynomial time $T_{\mathrm{LP}}(n, d+1) + O(n d^3)$, outputting either:
+\begin{enumerate}
+  \item[(a)] an explicit separating hyperplane $c \in \R^d$ with $c^T q > \max_{p \in P} c^T p$ if $q \notin \conv(P)$, or
+  \item[(b)] an explicit Carath\'eodory representation $q = \sum_{j \in S} \lambda_j p_j$ with $|S| \le d + 1$, $\lambda_j > 0$, and $\sum_{j \in S} \lambda_j = 1$ if $q \in \conv(P)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Solve the feasibility LP~\eqref{eq:conv-lp} with $H$ replaced by $P$ in $T_{\mathrm{LP}}(n, d+1)$ operations. If infeasible, the Farkas certificate gives~(a) directly. If feasible with solution $\lambda \ge 0$, let $S = \supp(\lambda) = \{j \in [n] : \lambda_j > 0\}$. While $|S| > d + 1$, pick any subset $S_0 \subseteq S$ of size $d + 2$. The $d + 2$ vectors $\{(p_j, 1) : j \in S_0\} \subset \R^{d+1}$ are linearly dependent, so Gaussian elimination in $O(d^3)$ operations finds a nonzero $v \in \R^{S_0}$ with $\sum_{j \in S_0} v_j p_j = 0$ and $\sum_{j \in S_0} v_j = 0$. Flipping the sign of $v$ if necessary so that $\max_{j \in S_0} v_j > 0$, set $\theta = \min\{\lambda_j / v_j : j \in S_0,\, v_j > 0\} > 0$ and update $\lambda_j \leftarrow \lambda_j - \theta v_j$ for $j \in S_0$. This preserves $\lambda \ge 0$, $\sum \lambda_j p_j = q$, and $\sum \lambda_j = 1$, while strictly reducing $|S|$ by at least $1$. After at most $n - d - 1$ pivots (total time $O(n d^3)$), $|S| \le d + 1$, yielding~(b).
+\end{proof}
+
+\section{Batched Rectangular-MM Gift Wrapping in High Dimension}
+
+We now accelerate the full $f$-facet convex hull construction (the Gift Wrapping algorithm highlighted in~\cite{MathWorldConvexHull}) for a full-dimensional simplicial point set $P \subset \R^d$ (i.e., $P$ is in general position, so every facet of $\conv(P)$ is a $(d-1)$-simplex with $d$ vertices and $d$ ridges).
+
+First, run Theorem~\ref{thm:extreme-points} to extract the $h$ extreme points $V = \ext(P) = \{v_1, \dots, v_h\} \subset \R^d$. Find $d + 1$ affinely independent points in $V$ by incremental Gaussian elimination in $O(h d^2)$ time, and translate $V$ so that their centroid is the origin $0 \in \interior(\conv(V))$.
+
+\begin{lemma}[Inverse-Basis Gift-Wrapping Pivot and $O(d^2)$ Sherman--Morrison Update]\label{lem:sm-pivot}
+Let $0 \in \interior(\conv(V))$ with $V = \{v_1, \dots, v_h\} \subset \R^d$ in general position. Let $F = \{v_{i_1}, \dots, v_{i_d}\}$ be a facet of $\conv(V)$, let $A_F \in \R^{d \times d}$ be the matrix with rows $v_{i_1}^T, \dots, v_{i_d}^T$, and let $M_F = A_F^{-1}$. Then:
+\begin{enumerate}
+  \item[(a)] $A_F$ is invertible, $u_F = M_F \mathbf{1} \in \R^d$ is the unique outward normal satisfying $v^T u_F \le 1$ for all $v \in V$ with equality iff $v \in F$, and the $r$-th column $m_r = M_F e_r$ ($1 \le r \le d$) satisfies $v_{i_s}^T m_r = \delta_{rs}$.
+  \item[(b)] Across the ridge $R_r = F \setminus \{v_{i_r}\}$, the unique adjacent facet $F' = R_r \cup \{v^*\}$ is determined by the unique vertex $v^* \in V \setminus F$ satisfying $v^{*T} m_r < 0$ that minimizes
+  \begin{equation}\label{eq:pivot-ratio}
+    \lambda(v) = \frac{1 - v^T u_F}{- v^T m_r}.
+  \end{equation}
+  \item[(c)] The inverse basis matrix $M_{F'} = A_{F'}^{-1}$ of the new facet $F'$ (replacing row $r$ of $A_F$ with $(v^*)^T$) is given by the $O(d^2)$-time rank-$1$ update
+  \begin{equation}\label{eq:sm-update}
+    M_{F'} = M_F - \frac{m_r \bigl((v^*)^T M_F - e_r^T\bigr)}{(v^*)^T m_r}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), since $0 \in \interior(\conv(V))$, the affine hyperplane supporting $F$ does not contain $0$, so the rows of $A_F$ are linearly independent and $A_F$ is invertible. By definition $A_F u_F = A_F M_F \mathbf{1} = \mathbf{1}$, so $v_{i_r}^T u_F = 1$ for all $r$; since $0^T u_F = 0 < 1$ and $0 \in \interior(\conv(V))$, all other $v \in V \setminus F$ satisfy $v^T u_F < 1$ by general position. The identity $v_{i_s}^T m_r = (A_F M_F)_{sr} = \delta_{sr}$ is immediate.
+
+For~(b), consider the rotating family of hyperplanes $H(\lambda) = \{x \in \R^d : x^T(u_F - \lambda m_r) = 1\}$ for $\lambda \ge 0$. Every $v_{i_s} \in R_r$ ($s \ne r$) satisfies $v_{i_s}^T(u_F - \lambda m_r) = 1$, while $v_{i_r}^T(u_F - \lambda m_r) = 1 - \lambda < 1$ for all $\lambda > 0$. A vertex $v \in V \setminus F$ (which has $1 - v^T u_F > 0$) lies on $H(\lambda)$ for some $\lambda > 0$ iff $v^T m_r < 0$, at the exact parameter $\lambda(v) = (1 - v^T u_F)/(-v^T m_r) > 0$. By convexity and general position, the minimum positive $\lambda(v)$ is attained at a unique $v^* \in V \setminus F$, for which $H(\lambda(v^*))$ supports the unique adjacent facet $F' = R_r \cup \{v^*\}$.
+
+For~(c), $A_{F'} = A_F + e_r (v^* - v_{i_r})^T$. Since $1 + (v^* - v_{i_r})^T M_F e_r = 1 + (v^*)^T m_r - 1 = (v^*)^T m_r < 0$ is nonzero, the Sherman--Morrison formula gives
+\[
+  M_{F'} = M_F - \frac{(M_F e_r)\bigl((v^* - v_{i_r})^T M_F\bigr)}{1 + (v^* - v_{i_r})^T M_F e_r}
+  = M_F - \frac{m_r \bigl((v^*)^T M_F - e_r^T\bigr)}{(v^*)^T m_r},
+\]
+using $v_{i_r}^T M_F = e_r^T$. Computing $(v^*)^T M_F$ and the outer product takes $O(d^2)$ operations.
+\end{proof}
+
+\begin{theorem}[Batched Rectangular-MM Gift Wrapping]\label{thm:batched-gw}
+Assume Catalog Inputs~\ref{hyp:A05} and~\ref{hyp:A04}. Let $P \subset \R^d$ be a set of $n$ points in general position with $h = |\ext(P)|$ vertices, $f$ facets, and dimension $d = h^\delta$ ($\delta \in (0, 1]$), and let $D_{\mathrm{BFS}}$ denote the BFS diameter of the facet-adjacency graph of $\conv(P)$ from an initial facet. Then for every $\varepsilon > 0$, all $f$ facets of $\conv(P)$ can be enumerated deterministically on the real RAM in time
+\begin{equation}\label{eq:batched-gw}
+  O\!\left(n \cdot T_{\mathrm{LP}}(h, d + 1) + n h d + \left(\frac{f d}{h} + D_{\mathrm{BFS}}\right) h^{\omega(1, 1, \delta) + \varepsilon}\right),
+\end{equation}
+where $\omega(1, 1, \delta) = 2$ for $\delta \in (0, 1/2]$ and $\omega(1, 1, \delta) = 1 + \delta + \frac{1}{4\delta}$ for $\delta \in [1/2, 1]$.
+\end{theorem}
+
+\begin{proof}
+First extract $V = \ext(P)$ in $O(n \cdot T_{\mathrm{LP}}(h, d+1) + n h d)$ time via Theorem~\ref{thm:extreme-points}, translate so $0 \in \interior(\conv(V))$, and find an initial facet $F_0$ by $d$ successive extreme-point scans ($O(h d^2)$ time) together with $M_{F_0} = A_{F_0}^{-1}$ ($O(d^{9/4 + \varepsilon})$ time).
+
+Execute Breadth-First Search (BFS) over the $d$-regular facet-adjacency graph starting from $F_0$, maintaining a hash/trie dictionary of discovered facets and ridges (keyed by sorted $(d-1)$-tuples of vertex indices). At each BFS level $\ell = 0, 1, \dots, D_{\mathrm{BFS}}$, let $q_\ell$ be the number of open (unmatched) ridges on the current frontier. Partition these $q_\ell$ ridges into $\lceil q_\ell / h \rceil$ batches, each of size $b \le h$. For a batch of $b$ open ridges $(F_1, r_1), \dots, (F_b, r_b)$:
+\begin{enumerate}
+  \item Stack the $2b$ vectors $u_{F_1}, \dots, u_{F_b}$ and $m_{F_1, r_1}, \dots, m_{F_b, r_b}$ into a $(2b) \times d$ matrix $N$, and stack the $h$ extreme points into a $d \times h$ matrix $W$.
+  \item Compute $N W$ (all $2 b h$ dot products $v^T u_{F_j}$ and $v^T m_{F_j, r_j}$) using a single rectangular matrix multiplication of dimensions at most $(2h) \times h^\delta$ by $h^\delta \times h$. By Catalog Input~\ref{hyp:A04}, this takes $O(h^{\omega(1, 1, \delta) + \varepsilon})$ operations.
+  \item For each of the $b \le h$ ridges, scan its $h$ ratios $\lambda(v) = (1 - v^T u_{F_j})/(-v^T m_{F_j, r_j})$ (over $v \in V \setminus F_j$ with $v^T m_{F_j, r_j} < 0$) in $O(h)$ time to identify $v^*$ by Lemma~\ref{lem:sm-pivot}(b); total scan time per batch is $O(b h) \le O(h^2)$.
+  \item For each newly discovered facet $F'$, compute $M_{F'}$ in $O(d^2)$ time using~\eqref{eq:sm-update} and enqueue its remaining $d - 1$ unmatched ridges for level $\ell + 1$.
+\end{enumerate}
+
+Since each of the $f$ facets has $d$ ridges, $\sum_{\ell=0}^{D_{\mathrm{BFS}}} q_\ell \le f d$, so the total number of batches across all BFS levels is
+\[
+  \sum_{\ell=0}^{D_{\mathrm{BFS}}} \left\lceil \frac{q_\ell}{h} \right\rceil
+  \le \frac{f d}{h} + D_{\mathrm{BFS}} + 1.
+\]
+Each batch costs $O(h^{\omega(1, 1, \delta) + \varepsilon} + h^2) = O(h^{\omega(1, 1, \delta) + \varepsilon})$, and all $f$ Sherman--Morrison updates cost $O(f d^2)$ in total (dominated by $\frac{f d}{h} \cdot h^2 = f d h \ge f d^2$ since $d \le h$). Summing the preprocessing and BFS costs yields~\eqref{eq:batched-gw}.
+\end{proof}
+
+\begin{corollary}[Per-Ridge Speed-Up over MathWorld's Gift Wrapping]\label{cor:ridge-speedup}
+In the regime $f d \ge h \cdot D_{\mathrm{BFS}}$ (where BFS frontiers amortize over $h$-sized batches), the amortized facet-enumeration cost per ridge drops from $O(n d)$ (standard Gift Wrapping~\cite{MathWorldConvexHull}) and $O(h d)$ (Gift Wrapping on extreme points) to:
+\begin{itemize}
+  \item $O(h^{1 + \varepsilon})$ per ridge for all $d \le h^{1/2}$ (a full factor of $d$ speed-up over $O(h d)$, and $\frac{n}{h} d$ over $O(n d)$);
+  \item $O\bigl(h^{\delta + \frac{1}{4\delta} + \varepsilon}\bigr)$ per ridge for $d = h^\delta$ with $\delta \in [1/2, 1]$ (a polynomial speed-up of $h^{1 - \frac{1}{4\delta}}$ over $O(h^{1 + \delta})$, reaching $h^{3/4}$ at $d = h$).
+\end{itemize}
+\end{corollary}
+
+\section{Summary Comparison}
+
+Table~\ref{tab:ch-comparison} contrasts the classical Convex Hull bounds (including those summarized on Wolfram MathWorld~\cite{MathWorldConvexHull}) with the new asymptotic bounds proved in Theorems~\ref{thm:extreme-points},~\ref{thm:caratheodory}, and~\ref{thm:batched-gw}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of classical convex hull complexity bounds with the new bounds proved in this paper from ProveIt catalog inputs \texttt{A05} and \texttt{A04}.}\label{tab:ch-comparison}
+\vspace{4pt}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.11\linewidth}@{}}
+\toprule
+\textbf{Convex Hull Task} & \textbf{Best Prior Real-RAM Bound} & \textbf{New Bound (This Paper)} & \textbf{Inputs} \\
+\midrule
+Extreme points $\ext(P)$ ($n$ pts, $h$ vertices, variable $d$) & $O(n^{\lfloor d/2 \rfloor})$~\cite{Chazelle1993} or $O(2^{O(d)} n h)$ (exponential in $d$) & $O(n \cdot T_{\mathrm{LP}}(h, d+1) + n h d) = \mathrm{poly}(n, h, d)$ (strongly poly) & \texttt{A05} \\
+Membership \& Carath\'eodory representation (variable $d$) & Weakly poly $\mathrm{poly}(n, d, L)$ or $2^{O(d)} n$ on real RAM & $T_{\mathrm{LP}}(n, d+1) + O(n d^3)$ (strongly poly, exact $\le d+1$ support) & \texttt{A05} \\
+Simplicial $f$-facet hull ($d \le h^{1/2}$, batched frontier) & $O(f n d^2)$ Gift Wrapping~\cite{MathWorldConvexHull} ($O(n d)$ per ridge) & $O(n \cdot T_{\mathrm{LP}}(h, d+1) + n h d + f d h^{1+\varepsilon})$ ($O(h^{1+\varepsilon})$ per ridge) & \texttt{A05}, \texttt{A04} \\
+Simplicial $f$-facet hull ($d = h^\delta$, $\delta \in [\frac{1}{2}, 1]$) & $O(f n d^2)$ Gift Wrapping~\cite{MathWorldConvexHull} ($O(n d)$ per ridge) & $O(n \cdot T_{\mathrm{LP}}(h, d+1) + n h d + f d h^{\delta + \frac{1}{4\delta} + \varepsilon})$ & \texttt{A05}, \texttt{A04} \\
+Dimensions $d = 2, 3$ & $\Theta(n \log h)$~\cite{Chan1996a,Yao1981} (optimal) & $\Theta(n \log h)$ (algebraic decision tree lower bound) & Optimal \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{Chan1996a}
+T.~M. Chan, \emph{Optimal output-sensitive convex hull algorithms in two and three dimensions}, Discrete Comput. Geom. \textbf{16} (1996), 361--368.
+
+\bibitem{Chan1996b}
+T.~M. Chan, \emph{Output-sensitive results on convex hulls, extreme points, and related problems}, Discrete Comput. Geom. \textbf{16} (1996), 369--387.
+
+\bibitem{ChandKapur1970}
+D.~R. Chand and S.~S. Kapur, \emph{An algorithm for convex polytopes}, J. ACM \textbf{17} (1970), 78--86.
+
+\bibitem{Chazelle1993}
+B.~Chazelle, \emph{An optimal convex hull algorithm in any fixed dimension}, Discrete Comput. Geom. \textbf{10} (1993), 377--409.
+
+\bibitem{Clarkson1994}
+K.~L. Clarkson, \emph{More output-sensitive geometric algorithms}, Proc. 35th IEEE FOCS (1994), 695--702.
+
+\bibitem{KirkpatrickSeidel1986}
+D.~G. Kirkpatrick and R.~Seidel, \emph{The ultimate planar convex hull algorithm?}, SIAM J. Comput. \textbf{15} (1986), 287--299.
+
+\bibitem{ProveIt2026}
+V.~Reshetnikov (ed.), \emph{Most Consequential Results in the ProveIt Theorem Catalog: A Guide to 60 Selected Result Groups}, snapshot \texttt{6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523}, 1 December 2026 (entries \texttt{A04}, \texttt{A05}).
+
+\bibitem{MathWorldConvexHull}
+E.~W. Weisstein, \emph{Convex Hull}, Wolfram MathWorld, \url{https://mathworld.wolfram.com/ConvexHull.html}.
+
+\bibitem{Yao1981}
+A.~C.-C. Yao, \emph{A lower bound to finding convex hulls}, J. ACM \textbf{28} (1981), 780--787.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{183C54}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily Adaptive arithmetic Ramsey theory}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}\newcommand{\E}{\mathbb E}\newcommand{\PP}{\mathbb P}\newcommand{\F}{\mathcal F}\newcommand{\C}{\mathcal C}\newcommand{\ap}{\operatorname{AP}}\newcommand{\spanq}{\operatorname{span}_{\Q}}
+\setlength{\emergencystretch}{2em}
+\title{\color{ink}\bfseries A larger adaptive obstruction window\ for sparse arithmetic Ramsey theory\\[4pt]\large Flexible blocking pairs, closed triangle-witness components, and an improved polynomial exponent}
+\author{AI-assisted research note}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For fixed $k\ge3$, let $R=[N]_p$ be a Bernoulli random subset of the integers. We prove that, if $pN\to\infty$ and $p\le N^{-1/(2k-3)}(\log N)^{-4k-8}$, then with high probability a triangle-free graph chosen after observing $R$ hits every $k$-term arithmetic progression in a subset of size $(1-o(1))|R|$. This improves the earlier ProveIt obstruction at $p=o(N^{-2/(3k-4)})$. Combining this unconditional construction with the existing fixed-graph sparse theorem, under the quasipolynomial Szemer\'edi estimate in OpenAI Math family 159, yields a wider polynomial quantifier separation, $1/(2k-3)<\theta<1/(k-1)$ for $p=N^{-\theta}$, and an almost-sure weighted recurrence separation. The proof peels progression variables with a safe blocking pair, then solves small residual components by bipartition. Large closed components must have a dimension deficit: the last independently introduced triangle has two affine lines of witnesses, and a core is impossible with fewer than $k-2$ surplus vertices. Exact rational enumeration handles the exceptional four-term geometry. We do not establish the matching adaptive upper threshold or claim independently certified priority.
+\end{abstract}
+
+\section{Results and relation to the catalog}
+Write $[N]=\{1,\ldots,N\}$ and let $[N]_p$ denote independent retention with probability $p$. A $k$-AP is a set $\{a,a+d,\ldots,a+(k-1)d\}$ with $d>0$. A graph \emph{hits} an AP if some pair of its vertices is an edge. Thus a graph hitting every AP on $A$ has no independent $k$-AP there. Graphs are simple and undirected; no edges are required outside $A$.
+
+\begin{theorem}[Adaptive triangle-free obstruction]\label{thm:main}
+Fix $k\ge3$, put $t=2k-3$ and $K=4k+8$. Suppose $pN\to\infty$ and, for sufficiently large $N$,
+\[
+ p\le N^{-1/t}(\log N)^{-K}.
+\]
+With probability $1-o(1)$ there exist $A\subseteq R=[N]_p$ and a triangle-free graph $G$ on $[N]$ such that $|A|=(1-o(1))|R|$ and every $k$-AP in $A$ contains an edge of $G$. In fact there is a deterministic deletion-and-selection algorithm, polynomial in $N$ for fixed $k$, whose expected deletion count is at most
+\[
+ O_k\bigl(pN(\log N)^{-4k-8}\bigr).
+\]
+\end{theorem}
+
+The earlier \emph{A polynomial separation between fixed and adaptive arithmetic Ramsey problems} \cite{gap}, in the requested ProveIt collection, uses the first pair of every sampled progression and deletes a vertex of each triangle. It works for $p=o(N^{-2/(3k-4)})$. Its explicitly stated second research question is whether flexible blocking pairs improve the adaptive obstruction. Theorem~\ref{thm:main} answers that question positively; the improvement in the polynomial exponent is
+\[
+ \frac{2}{3k-4}-\frac{1}{2k-3}=\frac{k-2}{(3k-4)(2k-3)}>0.
+\]
+For $k=3$, for example, the obstruction now works at $p=N^{-0.35}$, a polynomially denser sample than the previous construction handles. The logarithmic factor in our boundary estimate is not optimized.
+
+\begin{theorem}[Extended quantifier separation]\label{thm:separation}
+Assume the quantitative Szemer\'edi estimate in OpenAI Math family 159 \cite{159} and the fixed-colouring sparse supersaturation theorem of \cite{gap}. Fix $k\ge3$, $s\ge3$ and $0<\epsilon<1$. If $p=N^{-\theta}$ with
+\[
+ \boxed{\frac{1}{2k-3}<\theta<\frac{1}{k-1}},
+\]
+then, as $N\to\infty$,
+\begin{align*}
+ \sup_{G\ K_s\text{-free}}\PP\big(&\exists A\subseteq R:\ |A|\ge\epsilon|R|,\\[-3pt]
+ &A\text{ has no independent }k\text{-AP in }G\big)\longrightarrow0,\\
+ \PP\big(&\exists G\ K_3\text{-free},\ \exists A\subseteq R:\ |A|\ge\epsilon|R|,\\[-3pt]
+ &A\text{ has no independent }k\text{-AP in }G\big)\longrightarrow1.
+\end{align*}
+The assertions also hold for $p=N^{-1/(2k-3)}(\log N)^{-K}$. The first limit holds for any deterministic sequence of graphs fixed before sampling; the second permits a graph depending on $R$. The positive assertion can use any fixed forbidden-clique palette as in \cite{gap}.
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{crrr}
+\toprule
+$k$ & Former lower endpoint & New lower endpoint & Upper endpoint\\
+\midrule
+3 & $2/5$ & $1/3$ & $1/2$\\
+4 & $1/4$ & $1/5$ & $1/3$\\
+5 & $2/11$ & $1/7$ & $1/4$\\
+6 & $1/7$ & $1/9$ & $1/5$\\
+10 & $1/13$ & $1/17$ & $1/9$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{A deterministic selection principle}\label{sec:peel}
+The following argument applies to any finite family of distinct $k$-subsets, not just APs. We choose one pair from each member, intending their union to be the edge set of a triangle-free graph.
+
+\begin{definition}[Witness and safe pair]
+For a current family $\F$, a pair $\{x,y\}\subset A\in\F$ is \emph{dangerous} if there are a third vertex $z\notin\{x,y\}$ and distinct $B,C\in\F\setminus\{A\}$ with $\{x,z\}\subset B$ and $\{y,z\}\subset C$. We call $(A,B,C;x,y,z)$ a triangle witness. A pair that is not dangerous is safe. A nonempty family with no safe pair in any member is called a core.
+\end{definition}
+
+Construct the \emph{constraint hypergraph}: its vertices are the members of $\F$, and its hyperedges are the triples of distinct members admitting a triangle witness in some order. A component means a connected component in the usual incidence sense (equivalently, of the graph joining two members in a common hyperedge).
+
+\begin{lemma}[Peeling and small components]\label{lem:peel}
+Repeatedly choose a safe pair in a member of $\F$, record it, and remove that member. If this stops at a nonempty core, every component of the residual constraint hypergraph is itself a core. If each such component has union of size at most $2k-2$, there is a triangle-free selection of one pair per original member.
+\end{lemma}
+\begin{proof}
+Any triangle among the selected edges can be assigned three distinct members, one responsible for each of its three different edges, since each member chooses only one pair. If any of these members was peeled, take the earliest peeled among them. The two others were still present at its peeling, contradicting safety of its recorded pair.
+
+If all three members are residual, they form a hyperedge and hence are in the same component. Each component inherits all the witnesses of its members: each witnessing triple lies in that component. It is therefore a core if the residual family is a core. For a component whose union has at most $2k-2$ vertices, partition the union into two parts of size at most $k-1$ each. Every member crosses this partition, so choose a crossing pair in each. The union of pairs selected in this component is bipartite and has no triangle. This rules out the remaining case. Partitions for different components need not agree on shared underlying integer vertices; the argument uses the constraint hypergraph on members, not disjointness of their underlying supports.
+\end{proof}
+
+\section{Exploration and formal dimension}\label{sec:explore}
+We will count small witnesses of large residual components. The algebraic dimension is essential, since vertex coincidences can make a naive count incorrect.
+
+Let $H$ be a component of a core of APs. Start with a member $A_0$ and the $k$ vertices of $A_0$. At each step, if the current vertex set $V$ does not contain the whole support of $H$, let $\F_V$ be the members of $H$ contained in $V$. This is a nonempty proper subset of the members of $H$. By connectivity a witness triple has one member $A$ in $\F_V$ and at least one member outside. Let its three edges be $xy$ in $A$, $xz$ in $B$, and $yz$ in $C$. Add all vertices of $B,C$ to $V$. At least one new vertex is added. The number added is at most $t=2k-3$: apart from $x,y$, the witnesses use at most the common point $z$ and $2(k-2)$ other vertices. Fix a cutoff $M>2k-2$. Stop upon reaching $|V|\ge M$ (an \emph{open} exploration), or upon covering the component (a \emph{closed} exploration). The final size $v$ is at most $M+t-1$, and at most $v-k$ steps were used.
+
+\subsection{Linear templates}
+Represent the initial vertices as the linear forms $a+id$ for $0\le i<k$ in two variables. Every step selects known distinct labels $x,y$, a third vertex $z$, and the positions of $x,z$ in the witness progression $B$ and of $y,z$ in $C$. Introduce a parameter for $z$ even if it is identified with a previous vertex. The vertices of $B$ have forms
+\[
+ x+\frac{j-i}{h-i}(z-x),\qquad 0\le j<k,
+\]
+where $x$ is at position $i$ and $z$ at position $h\ne i$; likewise for $C$. Record all identifications of coincident vertex values, imposing the resulting linear equations. Distinct labels are assigned distinct integer values in any realization.
+
+There is one additional recording step, important for the dimension argument. For a closed exploration, impose all equations $u+w=2v'$ corresponding to actual three-term progressions among its final labels (including those contained in the core members). It is enough to record an independent basis of these equations modulo the preceding equations. At most $v$ are required, since all variables are determined by the $v$ vertex values. The actual realization still satisfies all these equations. In particular every member of the closed component is now a formal $k$-AP. We may use the same additional recording for open explorations, whether or not it is needed.
+
+Let $S$ be the rational solution space to all recorded homogeneous linear equations, and regard each vertex label as a linear functional in $S^*$. We discard templates admitting no actual realization with distinct vertices and positive initial step. The $v$ formal vertex points are distinct: any equality of functionals would hold at the realization. The coordinate functionals $a,d$ are independent on $S$: the all-equal translation solution has $a=1,d=0$, whereas an actual realization has $d>0$. The $v$ vertex functionals span $S^*$, since all parameters are $a,d$ and introduced apex values. Thus if $D=\dim S$, the number of possible integer realizations in $[N]$ is at most $N^D$: specify the values of any basis of $D$ vertex labels, which determines all other values. This is an upper bound; distinctness, integrality of other labels, and orientation can only reduce the count.
+
+\begin{lemma}[Three-for-one generalization]\label{lem:rank}
+Write $D=2+r$, so $r$ counts independent apex parameters beyond $a,d$. For every recorded template,
+\[
+ v\ge k+tr,\qquad t=2k-3.
+\]
+\end{lemma}
+\begin{proof}
+Process the introduced apex functionals $z$ in exploration order, retaining one precisely when it is independent modulo the span of $a,d$ and earlier retained apices. All earlier vertex forms belong to that span. There are $r$ retained apices. At a retained step, each new witness vertex except $x,y$ has nonzero $z$ coefficient; it cannot equal an earlier vertex. Inside each witness progression the $k$ forms are distinct. If a form $(1-c)x+cz$ equals $(1-c')y+c'z$, independence of $z$ gives $c=c'$, and distinctness of $x,y$ gives $c=1$. Thus the only common new vertex of the two progressions is $z$. Each retained step introduces exactly $2k-3$ distinct new labels. Counting the initial $k$ labels proves the bound. All independence is measured on the final solution space, so late equations are fully accounted for.
+\end{proof}
+
+\section{Closed components have surplus vertices}\label{sec:surplus}
+The next lemma is the key improvement over a first-pair union bound.
+
+\begin{lemma}[Closed-component surplus]\label{lem:surplus}
+For a closed exploration of a core component with support size $v>2k-2$, in the final template one has
+\[
+ v\ge 1+t(r+1)=2k-2+tr.
+\]
+Equivalently, the surplus $e=v-k-tr$ is at least $k-2$.
+\end{lemma}
+\begin{proof}
+If $r=0$, this follows from $v>2k-2$. Assume $r\ge1$ and suppose for contradiction that $e\le k-3$. Let $z$ be the last retained independent apex. Let $W$ be the span of $a,d$ and all earlier retained apices. This is a codimension-one linear subspace of $S^*$, and the endpoints $x,y$ of that step lie in $W$. The witness progressions $B,C$ lie respectively on the affine lines $L_x=\operatorname{aff}(x,z)$ and $L_y=\operatorname{aff}(y,z)$, which meet only at $z$ and meet $W$ only at $x$ and $y$. In particular, $x,y,z$ are affinely independent. The final set consists of the initial and earlier retained-step vertices in $W$, the $t$ new vertices of $B,C$ outside $W$, and at most $e$ surplus vertices. Some surplus vertices may themselves lie in $W$ or on these two lines. This description follows directly from the proof of Lemma~\ref{lem:rank}.
+
+Every AP of the component is a formal AP by the final recording step, so its points lie on an affine line and have equal consecutive spacings in a parametrization of that line. Consider any such AP on a line $L$ different from $L_x,L_y$, containing at least one vertex outside $W$ on $L_x$ or $L_y$. The line $L$ is not contained in $W$; it meets each of $W,L_x,L_y$ in at most one point. Consequently this AP can use at most three vertices in the union of those three sets. All other vertices must be surplus vertices outside that union.
+
+For $k\ge5$, if $e\le k-4$, no such AP exists. If $e=k-3$ and one exists, it uses all $e$ surplus vertices outside the three sets. Since $e\ge2$, these distinct vertices determine its line uniquely. Thus there is at most one crossing line of this kind; no surplus vertex is on $L_x$ or $L_y$. Each of these two lines then contains exactly its original $k$ witness vertices, so the only AP on it is $B$ or $C$, respectively. The crossing line meets $L_x$ at most once. Choose a point of $B$ outside $W$ not on the crossing line (there are $k-1\ge4$ points outside $W$). It belongs to no other AP in the component.
+
+We next treat the two exceptional lengths. If $k=3$, then $e=0$. Normalize the coefficient of $z$ to be $1$, and that of any point of $W$ to be $0$. The two remaining outside points on the witness lines, other than $z$, have coefficients in $\{-1,1/2,2\}$. A crossing 3-AP must have one point in $W$ and those two outside points, distinct from $z$. Their coefficient ratio must lie in $\{-1,1/2,2\}$; no ratio of two members of that set lies in the set. Thus there is no crossing AP. For $k=4$, $e\le1$. If $e=0$ there is no crossing AP. If $e=1$ and a crossing AP exists, the extra point is outside the three sets, and the crossing AP uses one point in each of $W,L_x,L_y$ and that extra point. It cannot contain $z$, since that would use up both line intersections at once. Lemma~\ref{lem:four} below shows there is at most one crossing line. The two original lines have no extra vertices. As in the $k\ge5$ case, some point of $B$ outside $W$ is on no crossing line and belongs only to $B$.
+
+It remains to treat the case, in any length, where there is no crossing AP. At least one of $L_x,L_y$ contains at most $\lfloor e/2\rfloor$ surplus vertices, since their only intersection is the already counted $z$. Choose this line, say $L_x$. The total number of its vertices is at most $k+\lfloor(k-3)/2\rfloor$. Two distinct $k$-APs on a real affine line having different positive steps share at most $\lceil k/2\rceil$ points: consecutive common points are separated by at least twice the smaller step. Their union would have size at least $2k-\lceil k/2\rceil$, which exceeds our bound. Therefore all component APs on $L_x$ have the same step in any fixed affine parametrization. Of these APs, the minimum point is unique to the AP starting there, and the maximum is unique to the AP ending there. At least one of the two extreme points is outside $W$, since $L_x\cap W=\{x\}$. No AP on a different line contains that extreme point, by absence of crossing APs. In all cases we have found a vertex belonging to just one member of the component.
+
+If a vertex $u$ belongs only to a member $P$, any pair $uv$ in $P$ is safe: a triangle witness for it would require a different member containing $u$. This contradicts that the component is a core and completes the proof.
+\end{proof}
+
+\begin{lemma}[The exceptional four-term geometry]\label{lem:four}
+Suppose two distinct affine lines carry 4-APs through distinct points $x,y$ of a subspace $W$ and a common point $z\notin W$. Given one extra point $E$ outside $W$ and both lines, at most one line different from the two original lines can support a 4-AP using $E$, a point of $W$, and one point of each original 4-AP outside $W$.
+\end{lemma}
+\begin{proof}
+Any candidate line contains a point from each original line, so lies in the affine plane through $x,y,z$. If $E$ is outside that plane there are no candidates. Otherwise put $x=(0,0)$, $y=(1,0)$, $z=(0,1)$, so $W$ meets the plane in the horizontal axis. A candidate cannot contain $z$, because then it cannot contain distinct points from both original lines. The six normalized 4-AP coefficient sets on each line are, in order,
+\[
+\begin{array}{lll}
+ S_1=(0,1,2,3),&S_2=(-1,0,1,2),&S_3=(-2,-1,0,1),\\
+ S_4=(0,1/2,1,3/2),&S_5=(-1/2,0,1/2,1),&S_6=(0,1/3,2/3,1).
+\end{array}
+\]
+Indeed, choose positions $i,i+h$ for $0,1$ in increasing coefficient order, where $1\le h\le3$, $0\le i\le3-h$. The set is $\{(j-i)/h:0\le j\le3\}$.
+
+Here is a finite rational calculation, with its complete reproduction rule. For each ordered pair $S_A,S_B$ and each $b\in S_A\setminus\{0,1\}$, $c\in S_B\setminus\{0,1\}$, take $u=(0,b)$ and $v'=(1-c,c)$. If $b=c$, their line misses the horizontal axis. Otherwise enumerate ordered distinct positions $i,j\in\{0,1,2,3\}$ for $u,v'$ and form
+\[
+ q_l=u+\frac{l-i}{j-i}(v'-u)\quad(0\le l\le3).
+\]
+Retain the tuple if exactly one point has second coordinate zero. The remaining position $h$ other than $i,j$ and the horizontal-axis position gives the only candidate $E=q_h$. Discard it if on the horizontal axis or on either original line, i.e. if its coordinates $(\xi,\eta)$ satisfy $\eta=0$, $\xi=0$, or $\xi+\eta=1$. For each retained $E$, record the pair $(b,c)$ (not the orientation). The following table gives the numbers of distinct retained $E$ for each ordered pair. In every cell the maximum number of distinct pairs $(b,c)$ for one retained $E$ is at most one. Empty cells have maximum zero.
+\begin{center}
+\begin{tabular}{c|rrrrrr}
+ & $S_1$&$S_2$&$S_3$&$S_4$&$S_5$&$S_6$\\\hline
+$S_1$&2&2&3&2&0&1\\
+$S_2$&2&2&5&1&3&1\\
+$S_3$&3&5&4&1&3&0\\
+$S_4$&2&1&1&2&3&1\\
+$S_5$&0&3&3&3&4&1\\
+$S_6$&1&1&0&1&1&4
+\end{tabular}
+\end{center}
+All entries and the uniqueness check are obtained by the displayed formula with at most $4\cdot12=48$ position tests per cell; the accompanying \texttt{verify.py} executes these tests using reduced rational numbers. Distinct crossing lines through $E$ would give distinct pairs $(b,c)$, so the computation proves the lemma. This finite enumeration is the only computer-assisted sublemma of the asymptotic obstruction proof; the explicit loops also specify a direct hand check.
+\end{proof}
+
+\section{Counting the explorations}\label{sec:prob}
+We bound the number of templates by a function of the number of distinct labels, not by the ambient interval size. For fixed $k$, there is a constant $C_k$ such that at most
+\begin{equation}\label{eq:count}
+ (C_k v^{2k+2})^v
+\end{equation}
+templates with $v$ labels arise from the exploration procedure including the final equations. Here labels are numbered in order of appearance; their actual integer values are not part of the template.
+
+Indeed, for each step choose an ordered pair $x,y$ from at most $v$ current labels, the two positions for each of the witness progressions (at most $k^4$ choices), and the identifications of the $t=2k-3$ potential new vertex values (including $z$) with earlier labels or new ones. This costs at most $C_k v^{2+t}=C_k v^{2k-1}$ choices per step. There are at most $v-k$ steps. The additional basis of at most $v$ equations costs at most $\sum_{j=0}^v(v^3)^j$ choices since each equation is specified by three labels. Multiplying these bounds, and absorbing the choices of lengths and absolute constant factors into $C_k^v$, proves \eqref{eq:count}. Each recorded template determines $S$ and hence $D=2+r$ by rational linear algebra. The bound does not depend on the order of the actual integer values or on how the core was found. It deliberately overcounts unrealizable templates.
+
+Define two classes of bad templates:
+\begin{itemize}
+ \item open: $M\le v\le M+t-1$, with $v\ge k+tr$;
+ \item closed: $2k-2<v<M$, with $v\ge 1+t(r+1)$.
+\end{itemize}
+We need not test the core property in enumerating templates; include all templates having the indicated rank and size inequalities. The actual explorations satisfy them by Lemmas~\ref{lem:rank} and \ref{lem:surplus}. The condition of being closed or open is just a label used for the count. For every realization with distinct labels in $[N]$, its $v$ vertices belong to $R$ with probability $p^v$.
+
+Let $Z(R)$ denote the sum of $v$ over all occurrences of these templates in $R$, counting repeats if necessary. Then
+\[
+ \frac{\E Z(R)}{pN}\le
+ \sum_{\text{bad templates}} v N^{r+1}p^{v-1}.
+\]
+Put $L=N^{-1/t}/p$, so $L\ge(\log N)^K$. For closed templates $r+1-(v-1)/t\le0$; for open templates it is at most
+\[
+ 1-\frac{k-1}{t}=\frac{k-2}{2k-3}<\frac12.
+\]
+Choose
+\[
+ M=\left\lceil\frac{\log N}{\log\log N}\right\rceil,
+ \qquad B=2k+4,\qquad K=2B.
+\]
+For sufficiently large $N$ we have $M>2k-2$ and $v\le M+t-1\le2\log N$. By \eqref{eq:count}, the factor $v$ times the number of templates of any size $v$ is bounded by $(\log N)^{Bv}$, after increasing the starting value of $N$ depending on $k$. Thus
+\begin{align*}
+ \frac{\E Z(R)}{pN}
+ &\le \sum_{v=2k-1}^{M-1}(\log N)^{Bv-K(v-1)}\\
+ &\quad +N^{1/2}\sum_{v=M}^{M+t-1}(\log N)^{Bv-K(v-1)}\\
+ &\le O_k\big((\log N)^{-B(2k-3)}\big)
+    +N^{1/2-B+o(1)}\\
+ &=O_k\big((\log N)^{-2B}\big).
+\end{align*}
+The last bound uses $k\ge3$ and $B\ge10$. This is a count over finitely many combinatorial descriptions with exact linear rank; it is not a probabilistic assumption of independence between witnesses.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Delete from $R$ every vertex of every bad-template occurrence. At most $Z(R)$ vertices are deleted. On the remaining set $A$, peel the family of all $k$-APs as in Lemma~\ref{lem:peel}. If a residual component has support greater than $2k-2$, explore it with cutoff $M$. Its final template is bad, open or closed. But its vertices lie in $A$ and hence in $R$, contradicting the deletion of every bad-template occurrence. Thus all residual components are small and Lemma~\ref{lem:peel} constructs a triangle-free graph hitting every AP in $A$. Extend it by isolated vertices outside $A$.
+
+For an efficient deterministic implementation it is unnecessary to enumerate bad templates. Given the current set, run the peel; if a large residual component is found, explore it to obtain an actual bad occurrence, delete its vertices, and restart from the AP family on the smaller set. If no large component remains, select pairs as in Lemma~\ref{lem:peel}. Each deletion removes at least one vertex and each occurrence used was already in the original $R$. No occurrence can be used twice, since all of its vertices were removed. Therefore the total deletion count is bounded by $Z(R)$ also for this algorithm. For fixed $k$ all operations can be done in time polynomial in $N$: enumerate APs by their initial point and step; enumerate triples of APs and all triples of potential edge endpoints (at most $k^6$ per triple of APs); test safety and connectivity by direct scans. There are at most $N$ restarts and $O(N^2)$ peeling steps per restart. No efficiency claim beyond polynomial time is needed.
+
+By the preceding expectation bound and Markov's inequality, with probability $1-O_k((\log N)^{-B})$ the deletion count is at most $(\log N)^{-B}pN$. Also $|R|/(pN)\to1$ in probability, since $pN\to\infty$ (the variance is at most $pN$). The claimed size and graph properties follow. The expectation bound is exactly the one in the statement since $2B=4k+8$.
+\end{proof}
+
+\section{Consequences using the web catalog}\label{sec:transfer}
+The imported theorem in OpenAI family 159, in the requested \texttt{web} directory, states for each fixed $k\ge3$ that there exist $C_k,c_k,\varepsilon_k>0$ such that
+\begin{equation}\label{eq:szem}
+ r_k(N)\le C_kN\exp[-c_k(\log N)^{\varepsilon_k}]
+\end{equation}
+for $N\ge2$, where $r_k(N)$ is the largest $k$-AP-free subset of $[N]$. We assume this result as requested; no independent Lean check of it is claimed. The existing ProveIt sparse Szemer\'edi paper \cite{sparse} uses a weighted fingerprint argument, and the quantifier-gap paper \cite{gap} applies it to independent APs of fixed clique-free graphs. We use the following precise consequence of the latter paper (its fixed-colouring sparse supersaturation theorem). For fixed $k,s$, writing $Q=pN^{1/(k-1)}$ and $W_0=pN$, there exist $a,c>0$ and $b=\beta^{s-1}$ with $0<\beta\le1/2$ such that for sufficiently large $Q$, for any deterministic $K_s$-free graph on $[N]$, the probability that there is a subset of $R$ of size at least
+\[
+ \delta(Q)W_0,\qquad \delta(Q)=\exp[-a(\log Q)^b],
+\]
+with no independent $k$-AP is at most $\exp[-c\delta(Q)W_0]$. Constants and the bound are uniform in the deterministic graph. The original stronger statement gives supersaturation and applies to arbitrary fixed finite forbidden-clique palettes. These are imported statements, not conclusions of the new peeling argument.
+
+\begin{proof}[Proof of Theorem~\ref{thm:separation}]
+For $p=N^{-\theta}$ in the asserted interval, $Q$ grows polynomially and $W_0$ grows polynomially. The imported exponent satisfies $0<b<1$. Hence $\delta(Q)=o(1)$ and $\delta(Q)W_0\to\infty$. The quoted fixed-graph theorem and concentration of $|R|$ prove the first limit, uniformly in $G$. In this range $p\le N^{-1/t}(\log N)^{-K}$ eventually, so Theorem~\ref{thm:main} proves the second limit. At the stated logarithmically smaller boundary scale, $Q$ and $W_0$ still grow polynomially up to logarithmic factors. The same reasoning applies. The fixed-palette version uses the imported palette theorem and a single nonblue triangle-free colour for the adaptive side, provided that the palette includes a colour forbidding a clique of size at least three.
+\end{proof}
+
+\begin{corollary}[Extended almost-sure weighted recurrence separation]\label{cor:weighted}
+Fix $k\ge3$, $s\ge3$, $N_j=4^{j-1}$, $I_j=[4N_j,5N_j-1]\cap\mathbb N$, and $U=\bigcup_{j\ge1}I_j$. Retain each $n\in I_j$ independently with probability $p_j=N_j^{-\theta}$, where $1/(2k-3)<\theta<1/(k-1)$. Let $R$ be the union of the samples and define
+\[
+ \mathcal M(A)=\sum_{j\ge1}\sum_{n\in A\cap I_j}\frac1{p_jn}.
+\]
+Assuming \eqref{eq:szem} and the fixed-colouring theorem of \cite{gap}, for every fixed $K_s$-free graph on $U$, almost surely all subsets $A\subset R$ of divergent mass contain infinitely many independent $k$-APs. But almost surely there exists an adaptively chosen triangle-free graph on $U$ and a subset $A\subset R$ of divergent mass containing no independent $k$-AP at all. The latter assertion is unconditional. Both assertions extend to $p_j=N_j^{-1/t}(\log N_j)^{-K}$ for all sufficiently large $j$ (arbitrary probabilities for finitely many initial blocks).
+\end{corollary}
+\begin{proof}
+Use the separated-block construction of \cite{gap}. Every 3-AP in $U$ lies in a single block: if its third point is in a later block than its middle point, it exceeds twice the middle point; if the middle and third points lie in one block and the first is earlier, the first gap exceeds the second. Every crossing longer AP contains a crossing consecutive triple.
+
+For the fixed graph, translate each block to $[N_j]$ and apply the quoted sparse theorem. The quantities $Q_j=p_jN_j^{1/(k-1)}$ and $W_j=p_jN_j$ grow geometrically up to logarithmic factors. Thus $\sum_j\delta(Q_j)<\infty$ and $\sum_j\exp[-c\delta(Q_j)W_j]<\infty$. By Borel--Cantelli, on a single event of probability one every sufficiently late block has the asserted property simultaneously for all of its subsets. If $A\subset R$ has only finitely many independent $k$-APs, then eventually $|A\cap I_j|<\delta(Q_j)W_j$, and its mass in the block is at most $\delta(Q_j)/4$. This gives finite total mass.
+
+For the adaptive direction, the expectation bound of Theorem~\ref{thm:main} and Markov imply that the probability of deleting more than $W_j/4$ vertices is $O_k((\log N_j)^{-K})$, which is summable. The probability that the original sample has fewer than $3W_j/4$ vertices is $O(W_j^{-1})$ by Chebyshev, also summable. Almost surely, in every sufficiently late block there is a surviving subset of at least $W_j/2$ vertices and a triangle-free graph hitting its APs. Take the union of these subsets and the disjoint union of their graphs (omit failed or initial blocks). Each successful block contributes at least $1/10$ to mass, and there are no crossing APs. The resulting graph and subset have the claimed properties.
+\end{proof}
+
+\section{Proof audit, significance, and limitations}
+The new result is the adaptive obstruction and its quantitative probability bound. It does not require the claimed AI theorem in family 159. The family-159 input is used, via the existing ProveIt fixed-graph theorem, to obtain the quantitative positive side and the weighted separation. For the prior qualitative fixed-density comparison the earlier package also explains how classical Szemer\'edi can be used; our stated implications conservatively import its full quantitative theorem. No premise from the Euclidean Ramsey or off-diagonal Ramsey papers is used.
+
+Four issues that matter in checking the proof are (i) triangles must use three \emph{distinct} progression variables; (ii) the small-core cutoff is on support size, not number of APs, and components may overlap in underlying vertices; (iii) all arithmetic identities in a closed support must be valid formally, which is why the final basis of three-point equations is recorded; (iv) the dimension count uses independence in the \emph{final} solution space, not before later equalities. The small components are solved without assuming their peelability. The extra point in the four-term case is handled by the exact finite enumeration in Lemma~\ref{lem:four}. These points are necessary to avoid plausible but incorrect one-step arguments.
+
+The result improves a specific explicit frontier (question 2 in the final research section of \cite{gap}). It does not show that the new scale is sharp. There remains a density range between our adaptive obstruction and the as-yet-undetermined transition for all adaptive triangle-free graphs. Removing the logarithmic loss, extending to $K_s$-free adaptive graphs by higher-order witness geometry, and proving a converse threshold are natural next problems. The literature search found the classical independent-arithmetic-progression results \cite{glpr,cfs} and related sparse Ramsey work; it did not establish publication priority or rule out every recent preprint. No new Lean proof or independent peer review is claimed. Both main and web theorem directories were inspected using the GitHub connector; the exact source links and retrieved file hashes are in \texttt{SOURCES.md}. The repository was not modified.
+
+The companion \texttt{verify.py} uses only the Python standard library. It enumerates the $k=3,4$ exceptional cases exactly and tests the peeling implication on all subsets of $[10]$ for $k=3,4,5$. Those small tests are sanity checks, not empirical evidence for the asymptotic limit. A short Makefile rebuilds the PDF and reruns the checks.
+
+\begin{thebibliography}{9}\small
+\bibitem{159} OpenAI Math, \emph{Quasipolynomial Bounds for Arithmetic Progressions}, result family 159, September 2026. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026/build/sections/00-introduction.tex#L13-L25}{Original statement}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/combinatorics/159-erdoss-reciprocal-sum-conjecture}{ProveIt web catalog}.
+\bibitem{gap} ProveIt, \emph{A polynomial separation between fixed and adaptive arithmetic Ramsey problems: Independent progressions in clique-free graphs on sparse random sets}, December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/ramsey_quantifier_gap/paper.tex}{LaTeX source}, especially Theorems \texttt{thm:sparse}, \texttt{thm:adaptive}, \texttt{thm:infinite} and final research question 2.
+\bibitem{sparse} ProveIt, \emph{Quantitative Sparse Szemer\'edi Theorems: A two-scale transfer, supersaturation, and weighted random Erd\H{o}s recurrence}, December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/sparse_szemeredi_research/main.tex}{LaTeX source}.
+\bibitem{glpr} D. S. Gunderson, I. Leader, H. J. Pr\"omel, V. R\"odl, \emph{Independent arithmetic progressions in clique-free graphs on the natural numbers}. \href{https://www.cs.umd.edu/~gasarch/TOPICS/vdw/ArithSeqInGraphs.pdf}{Paper}.
+\bibitem{cfs} D. Conlon, J. Fox, B. Sudakov, \emph{Independent arithmetic progressions}, \href{https://arxiv.org/abs/1901.05084}{arXiv:1901.05084}.
+\end{thebibliography}
+\end{document}

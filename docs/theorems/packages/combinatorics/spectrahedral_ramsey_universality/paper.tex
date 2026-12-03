@@ -1,0 +1,304 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.02in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{173D55}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={Spectrahedral universality in Euclidean Ramsey theory},pdfauthor={AI-assisted research note}]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily Spectrahedral universality in Euclidean Ramsey theory}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\A}{\mathbb R_{\mathrm{alg}}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ri}{\operatorname{relint}}
+\newcommand{\spanr}{\operatorname{span}_{\mathbb R}}
+\setlength{\emergencystretch}{2em}
+\title{\color{ink}\bfseries Spectrahedral universality in\\Euclidean Ramsey theory\\[4pt]\large Rational unit-sphere realizations, strict feasibility, and arbitrary semidefinite cones}
+\author{AI-assisted research note for ProveIt}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A recent ProveIt manuscript realizes every nonzero pointed rational polyhedral cone as the closure of the positive-definite metrics making a finite configuration Euclidean Ramsey, and asks whether the same is true for rational spectrahedral cones. Assuming the reported tensor-field classification of Euclidean Ramsey sets (OpenAI Math family 172), we answer this question affirmatively, even for cones without a strictly feasible presentation. For a strictly feasible rational linear section of the $k\times k$ positive-semidefinite cone, we give a configuration of at most $64k^4$ rational points on the unit sphere in dimension $4k^2$. Its complete space of spherical quadratic forms is linearly isomorphic to the specified matrix subspace, via a repeated-block embedding and rational congruence. In particular, the closed cone of its Ramsey metrics is isomorphic to the given spectrahedral cone, with relative interior corresponding exactly to positive-definite metrics. The realization of spherical quadratic forms is unconditional; only its Ramsey interpretation uses the assumed theorem. Facial reduction over the real algebraic numbers gives the general result, and homogenization realizes every nonempty compact rational spectrahedron as a normalized section. The proof is constructive and uses only elementary frame identities, rational four-square factorizations, and the stated classification.
+\end{abstract}
+
+\section{Problem and main results}
+A finite nonempty set $X\subset\R^D$ is \emph{Euclidean Ramsey} if for every integer $c\ge2$ there exists $n$ such that every $c$-coloring of $\R^n$ contains a monochromatic congruent copy of $X$. All colorings are arbitrary functions, and congruence preserves distances at their original scale. We take $X$ to affinely span $\R^D$, with $D\ge1$. A real symmetric matrix $N\succ0$ defines a metric on $X$ by squared distances $(x-y)^TN(x-y)$. Let
+\[
+ \mathcal R(X)=\{N\in\Sym_D(\R):N\succ0,\ N^{1/2}X\text{ is Euclidean Ramsey}\}.
+\]
+The square root can be replaced by any invertible factor $T$ with $T^TT=N$, since the resulting configurations are congruent. We write $\mathcal S(X)$ for the positive-definite metrics making $X$ cospherical after this change of metric. For a centrally symmetric set ($X=-X$), define the real linear subspace
+\[
+ \mathcal L(X)=\{N\in\Sym_D(\R):x^TNx\text{ is constant for }x\in X\}.
+\]
+For such full-span sets, $\mathcal S(X)=\mathcal L(X)\cap\{N\succ0\}$: the center of a sphere containing a centrally symmetric full-span configuration must be the origin. Indeed, subtracting the equal squared distances from $x$ and $-x$ to the putative center $b$ gives $x^Tb=0$ for all $x$, hence $b=0$.
+
+A spectrahedral cone is a set $C=\{u\in\R^n:A(u)\succeq0\}$, where $A$ is a linear map to real symmetric matrices. We call it rational (respectively algebraic) if the coefficient matrices have rational (respectively real algebraic) entries. A cone is pointed if $C\cap(-C)=\{0\}$. Linear isomorphisms of cones below mean linear isomorphisms of their real linear spans, not just affine or nonlinear bijections.
+
+The ProveIt manuscript \cite{previous} proves polyhedral universality and explicitly leaves spectrahedral universality as an open direction. Its binary-row construction produces diagonal block-scalar matrices and is suited to nonnegative orthants, but does not allow arbitrary noncommuting positive-semidefinite blocks. We instead encode linear equations on an unrestricted symmetric matrix.
+
+\begin{theorem}[Rational unit-sphere realization]\label{thm:strict}
+Let $V\subset\Sym_k(\R)$ be a rational linear subspace with $V\cap\{M\succ0\}\ne\varnothing$. Put $B=4k$, $D=kB=4k^2$, and $h=\operatorname{codim}V$. There exists a finite centrally symmetric set $X\subset\Q^D\cap S^{D-1}(1)$ affinely spanning $\R^D$, and a rational linear injection $\Phi:\Sym_k(\R)\to\Sym_D(\R)$, such that
+\begin{align}
+ \mathcal L(X)&=\Phi(V),\label{eq:lin}\\
+ \Phi(M)\succ0&\iff M\succ0,\qquad
+ \Phi(M)\succeq0\iff M\succeq0.\label{eq:pd}
+\end{align}
+The number of points is at most
+\begin{equation}\label{eq:count}
+ 8\binom B2 k^2+4(B-1)\binom{k+1}{2}+2h\le64k^4.
+\end{equation}
+Consequently, assuming family 172,
+\begin{equation}\label{eq:cone}
+ \mathcal R(X)=\Phi(V\cap\{M\succ0\}),\qquad
+ \overline{\mathcal R(X)}=\Phi(V\cap\{M\succeq0\}).
+\end{equation}
+In particular $X$ itself is Ramsey in its original Euclidean metric.
+\end{theorem}
+The same theorem holds with $\Q$ replaced by the field $\A$ of real algebraic numbers. The geometry in \eqref{eq:lin}--\eqref{eq:pd} and the point bound are unconditional. The rational assertion includes the normalization to the ordinary unit sphere, not merely the rationality of a configuration before changing its metric.
+
+\begin{theorem}[Spectrahedral universality]\label{thm:general}
+Every nonzero pointed rational or algebraic spectrahedral cone is linearly isomorphic to $\overline{\mathcal R(X)}$ for a finite centrally symmetric full-span Ramsey set $X$ with real algebraic coordinates on its ordinary unit sphere, assuming family 172. The isomorphism is defined over $\A$ and carries $\ri C$ onto $\mathcal R(X)$. If the presenting pencil has size $k$ and maximum feasible rank $r$, the configuration can be taken in dimension $4r^2\le4k^2$ with at most $64r^4$ points. For a rational strictly feasible presentation, all coordinates and the isomorphism can be taken rational.
+\end{theorem}
+Here a strictly feasible presentation means that some input gives a positive-definite matrix. We do not assume strict feasibility in Theorem~\ref{thm:general}. The exclusions of the zero cone and cones with lines are natural: a nonempty positive-definite metric cone in positive dimension has a nonzero pointed closure contained in the positive-semidefinite cone.
+
+\begin{corollary}[Spectrahedra as normalized sections]\label{cor:compact}
+Assuming family 172, every nonempty compact rational or algebraic spectrahedron is affinely isomorphic to a section of a closed Ramsey metric cone by a linear functional equal to one, with the relative interior corresponding to the positive-definite metrics in that section.
+\end{corollary}
+
+\section{Why algebraic configurations suffice for Ramsey theory}
+We use precisely the following reported result from the web catalog, with its correctness assumed as requested. No verification of the source proof is attempted here.
+\begin{theorem}[Imported tensor criterion, \cite{classification}]\label{thm:input}
+Let $Y=\{y_1,\ldots,y_s\}\subset\R^D$ affinely span $\R^D$, $s\ge2$, and set $p_i=(1,y_i)^T$, $F=\Q(y_{ij})$, $B_F=F\otimes_\Q F$, with multiplication $\mu_F:B_F\to F$. Then $Y$ is Euclidean Ramsey if and only if a matrix $P\in\Mat_{D+1}(B_F)$ satisfies
+\begin{equation}\label{eq:tensor}
+ (p_i^L)^T Pp_i^R=0\quad(1\le i\le s),\qquad
+ \mu_F(P_{ab})=\delta_{ab}\quad(1\le a,b\le D),
+\end{equation}
+where $z^L=z\otimes1$ and $z^R=1\otimes z$. The constant row and column have no residue prescription.
+\end{theorem}
+The multiplication map applied to \eqref{eq:tensor} produces an ordinary sphere equation. For the converse in our application, the original point coordinates are algebraic but the metric can be an arbitrary real matrix. The transformed points may therefore be transcendental. The following descent argument avoids an incorrect restriction to algebraic metrics.
+
+\begin{lemma}[Extension and descent]\label{lem:descent}
+Let $F\subset E$ be any field extension of characteristic zero, and let a full-span configuration have coordinates in $F$. Solvability of the tensor equations with a prescribed spatial residue in $\Mat_D(F)$ is unchanged if one uses $B_E=E\otimes_\Q E$ instead of $B_F$.
+\end{lemma}
+\begin{proof}
+A basis of $E$ over $F$ in each tensor factor shows that $B_E$ is a free $B_F$-module. Thus the kernel $K$ of the homogeneous evaluation map over $B_F$ extends to the kernel $B_E\otimes_{B_F}K$ over $B_E$. The spatial residues $W=\{\mu_F(P_{\mathrm{sp}}):P\in K\}$ form an $F$-linear subspace of $\Mat_D(F)$, because left scalars act as scalars after multiplication. Every extended kernel vector is a finite sum of scalar multiples of original vectors; taking residues shows that its spatial residue belongs to $\operatorname{span}_E W$. Conversely every such linear combination is obtained by using left scalar tensors. A prescribed $F$-vector lying in $\operatorname{span}_E W$ lies in $W$, by extending an $F$-basis of $W$ to one of the ambient matrix space. This proves the claim.
+\end{proof}
+
+\begin{lemma}[All metrics on algebraic points]\label{lem:algebraic}
+Assuming Theorem~\ref{thm:input}, if $X$ has real algebraic coordinates and full affine span, then $\mathcal R(X)=\mathcal S(X)$, for arbitrary real positive-definite metrics, not only algebraic metrics.
+\end{lemma}
+\begin{proof}
+The necessary direction follows from the sphere equation obtained by applying $\mu$ to \eqref{eq:tensor}. For sufficiency, let $F=\Q(x_{ij})$ be the number field generated by the coordinates. Its multiplication component in $B_F$ has an idempotent $e$ satisfying
+\[
+ \mu_F(e)=1,\qquad e(z^L-z^R)=0\quad(z\in F).
+\]
+To see this, express $F=\Q(\theta)$, with separable minimal polynomial $g$. Then $B_F\cong F[T]/(g(T))$ and the relatively prime factors $T-\theta$ and $g(T)/(T-\theta)$ give the idempotent of the diagonal factor by the Chinese remainder theorem. On that factor the two copies of $F$ coincide.
+
+Suppose $N=T^TT\succ0$ makes $TX$ spherical. There are $u\in\R^D,c\in\R$ such that $x_i^TNx_i+u^Tx_i+c=0$. Take a real field $E$ containing $F$ and all entries of $T,u,c,N$. Regard $e$ in $B_E$. With the entries of the following ordinary symmetric matrix embedded in the left factor, define
+\[
+ P=e\begin{pmatrix}c^L&(u^L)^T/2\\u^L/2&N^L\end{pmatrix}.
+\]
+The balancing identity gives $(p_i^L)^TPp_i^R=0$ for $p_i=(1,x_i)^T$, and $\mu_E(P_{\mathrm{sp}})=N$. If $U=\diag(1,T)$, the matrix
+\[
+ P'=(U^L)^{-T}P(U^R)^{-1}
+\]
+satisfies the homogeneous equations for the transformed coordinates $Up_i$, and its multiplied spatial block is $T^{-T}NT^{-1}=I_D$. Apply Lemma~\ref{lem:descent} to the actual coordinate field of $TX$ inside $E$ and then the imported theorem. This yields the required Ramsey property.
+\end{proof}
+
+In particular for a centrally symmetric algebraic full-span $X$,
+\begin{equation}\label{eq:algebraic}
+ \mathcal R(X)=\mathcal S(X)=\mathcal L(X)\cap\{N\succ0\}.
+\end{equation}
+For rational $X$, the argument is especially transparent: the original evaluation equations are ordinary linear equations with rational coefficients, and the idempotent is simply $1$. The substantive work is now to realize the desired linear space by a finite set of points.
+
+\section{The repeated-block frame construction}
+Let $K$ be either $\Q$ or $\A$. A $K$-defined subspace $V\subset\Sym_k(\R)$ can be written
+\begin{equation}\label{eq:constraints}
+ V=\{M\in\Sym_k(\R):\tr(A_lM)=0,\quad l=1,\ldots,h\}
+\end{equation}
+with symmetric $A_l\in\Sym_k(K)$, chosen linearly independent if $h=\operatorname{codim}V$. Use the same $B=4k$ and $D=kB$ as in the main theorem. A \emph{frame} here is just an ordered list of $B$ vectors $f=(v_1,\ldots,v_B)$ in $K^k$, including possible zeros. Its Gram sum is $G(f)=\sum_jv_jv_j^T$. Concatenate it to a point $x(f)=(v_1,\ldots,v_B)\in K^D$. For the repeated-block map
+\[
+ J(M)=\diag(\underbrace{M,\ldots,M}_{B}),
+ \qquad x(f)^TJ(M)x(f)=\tr(MG(f)).
+\]
+We will construct a centrally symmetric set $X_0$ whose complete linear space of constant quadratic values is $J(V)$. This statement will not assume strict feasibility and is valid even if $V\cap\{M\succ0\}$ is empty.
+
+\subsection{Stage I: force every off-diagonal block to vanish}
+Write a symmetric candidate $N\in\Sym_D(\R)$ in $k\times k$ blocks $N_{jl}$. Let $e_1,\ldots,e_k$ be the standard basis of $K^k$. The standard frame multiset contains two copies of each $e_i$ and $B-2k$ zero vectors. Its Gram sum is $2I_k$.
+
+For each $1\le j<l\le B$ and each $a,b\in\{1,\ldots,k\}$, choose a permutation of this multiset with $e_a$ at slot $j$ and $e_b$ at slot $l$. Even for $a=b$, two copies are available. Include the four points with independent signs $\epsilon,\delta\in\{1,-1\}$ in these two slots, holding every other slot fixed, and include their negatives. This uses at most $8\binom B2k^2$ points. Every one has Gram sum $2I_k$.
+
+Suppose $x^TNx$ takes one common value on the retained points. For the four sign variants, denote that value by $q(\epsilon,\delta)$. Then
+\[
+ 0=\sum_{\epsilon,\delta=\pm1}\epsilon\delta q(\epsilon,\delta)
+  =8 e_a^TN_{jl}e_b.
+\]
+All terms not containing both signs cancel; the two transposed cross terms combine because $N$ is symmetric. Hence every off-diagonal block vanishes. This works for all real symmetric $N$, without a positive-definiteness assumption.
+
+These points already have full affine span. For any slot $j$ and any $e_a$, choose another slot (possible since $B\ge4$) and a stage-I frame placing $e_a$ at $j$. The difference of two variants changing only that sign is the vector supported at $j$ with value $2e_a$. Such differences span $\R^D$. Central symmetry also ensures that $0$ belongs to the affine hull.
+
+\subsection{Stage II: identify all diagonal blocks}
+It remains to force $N_{jj}=N_{11}$ for every $j>1$. The rank-one matrices $vv^T$ for
+\[
+ \mathcal V=\{e_i:1\le i\le k\}\cup
+ \{e_a+e_b:1\le a<b\le k\}
+\]
+span $\Sym_k(K)$: the first set gives each diagonal and subtracting the two diagonal terms from $(e_a+e_b)(e_a+e_b)^T$ gives the off-diagonal symmetric basis element.
+
+For every $v\in\mathcal V$ there is a multiset of $B$ frame vectors containing $v$ and $0$, with Gram sum $2I_k$. For $v=e_i$ use the standard frame. For $v=e_a+e_b$ replace the two copies of $e_a$ and the two copies of $e_b$ by $e_a+e_b$ and $e_a-e_b$, padding with two additional zeros. This preserves the Gram sum because
+\[
+ (e_a+e_b)(e_a+e_b)^T+(e_a-e_b)(e_a-e_b)^T
+ =2e_ae_a^T+2e_be_b^T.
+\]
+For each $j>1$ and $v\in\mathcal V$, arrange this frame with $0$ at slot $1$ and $v$ at slot $j$. Include the point and the point swapping these two slots; include both negatives. There are at most $4(B-1)\binom{k+1}{2}$ points. Since the off-diagonal blocks already vanish, equality of their values gives
+\[
+ v^T(N_{jj}-N_{11})v=0\qquad(v\in\mathcal V).
+\]
+The spanning property implies $N_{jj}=N_{11}$. Thus any candidate satisfying both stages is $J(M)$ for an arbitrary real symmetric $M$. Conversely every $J(M)$ has constant value $2\tr M$ on every retained point so far. There are no hidden restrictions on $M$.
+
+\subsection{Stage III: impose the prescribed linear equations}
+For a symmetric $A\in\Sym_k(K)$ let
+\[
+ \varepsilon_A=\frac1{1+\sum_{i,j}|A_{ij}|}>0,
+ \qquad H_A=2I_k+\varepsilon_A A.
+\]
+Then $H_A\succ0$ because $\|A\|_{\mathrm{op}}\le\sum_{i,j}|A_{ij}|$, so the norm of $\varepsilon_A A$ is less than one. (For $A=0$ this also holds.)
+\begin{lemma}[Rational Gram frames]\label{lem:gram}
+Every positive-definite $H\in\Sym_k(\Q)$ is a sum of at most $4k$ outer products of rational vectors. For $H\in\Sym_k(\A)$ at most $k$ real algebraic vectors suffice.
+\end{lemma}
+\begin{proof}
+Gaussian elimination without pivoting on a positive-definite matrix gives $H=LDL^T$ with $L$ unit lower triangular and $D=\diag(d_1,\ldots,d_k)$ positive diagonal, over the given field. For $d=a/b>0$ rational with positive integers $a,b$, Lagrange's four-square theorem expresses $ab=\sum_{i=1}^4 n_i^2$, so $d=\sum_i(n_i/b)^2$. Multiplying the $j$th column of $L$ by these at most four rational scalars yields the required rank-one terms. In the algebraic case use $\sqrt{d_j}$, which is real algebraic.
+\end{proof}
+
+Choose a frame for each $H_{A_l}$ by Lemma~\ref{lem:gram}, padding zeros to $B$ slots. Add its concatenated point and its negative. Its value under $J(M)$ is $2\tr M+\varepsilon_{A_l}\tr(A_lM)$. Therefore equality with the previous stages is equivalent to the $l$th constraint of \eqref{eq:constraints}. Conversely every $M\in V$ has the same value on all stages. We have proved the following exact identity.
+\begin{proposition}[Unnormalized compiler]\label{prop:compiler}
+For any $K$-defined subspace $V$ as above there exists a centrally symmetric full-span $X_0\subset K^{4k^2}$ with
+\[
+ \mathcal L(X_0)=J(V),\qquad
+ x^TJ(M)x=2\tr M\quad(x\in X_0,\ M\in V).
+\]
+Its size satisfies \eqref{eq:count}, and the construction does not require a positive-definite point of $V$.
+\end{proposition}
+\begin{proof}
+The three stages establish both inclusions and the constant value formula. No frame has all zero entries, since its Gram sum is positive definite; thus taking negatives gives a centrally symmetric set. Duplicate points can be discarded without affecting any equation. Full affine span follows from stage I. Summing the three bounds proves the first inequality in \eqref{eq:count}. Since $h\le k(k+1)/2$ and $B=4k$, the sum is at most $64k^4-8k^3+7k^2-k\le64k^4$ for $k\ge1$.
+\end{proof}
+
+\section{Rational normalization without dimension blowup}
+For a strictly feasible $V$, choose $M_0\in V\cap\Sym_k(K)$ positive definite. Such a choice exists because $V$ has a basis over $K$ and positive definiteness is open in the real vector space $V$; the coefficient field is dense in $\R$. Scale it by $1/(2\tr M_0)$, so that $2\tr M_0=1$. Then every $x\in X_0$ satisfies $x^TJ(M_0)x=1$. An arbitrary real square-root factor would put the points on the unit sphere but would not preserve rational coordinates. The fourfold repetition already built into $B$ solves this problem.
+
+\begin{lemma}[Fourfold rational normalization]\label{lem:normalize}
+For every positive-definite rational symmetric $M_0$ and every positive integer $B$ divisible by four, there exists an invertible rational matrix $T$ with
+\[
+ T^TT=\diag(\underbrace{M_0,\ldots,M_0}_{B}).
+\]
+\end{lemma}
+\begin{proof}
+Write $M_0=U^TDU$ by rational positive-definite elimination, with $D$ positive diagonal and $U$ invertible rational. Apply $U$ in each block, then group each set of four copies of a particular coordinate of $D$. For a diagonal entry $d>0$, express $d=a^2+b^2+c^2+e^2$ with $a,b,c,e\in\Q$ as in Lemma~\ref{lem:gram}. The matrix
+\[
+ Q_d=\begin{pmatrix}
+ a&-b&-c&-e\\ b&a&-e&c\\ c&e&a&-b\\ e&-c&b&a
+ \end{pmatrix}
+\quad\text{satisfies}\quad Q_d^TQ_d=dI_4
+\]
+by direct multiplication (the quaternion four-square identity). It is invertible. Apply this matrix to each group of four corresponding coordinates, and undo the grouping permutation if desired. The resulting rational linear map $T$ has exactly the required Gram matrix. For $K=\A$, ordinary algebraic Cholesky factorization already suffices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strict}]
+Take $X=TX_0$ with $T$ from Lemma~\ref{lem:normalize}, or an algebraic factor in the algebraic case. Since $T$ is invertible, the set remains centrally symmetric and full-span, and by the normalization it lies on the unit sphere. Define
+\[
+ \Phi(M)=T^{-T}J(M)T^{-1}.
+\]
+This is a linear injection defined over $K$. Congruence preserves positive definiteness and semidefiniteness, and repeated diagonal blocks have the stated positivity properties if and only if $M$ does. The constant-quadratic-value equations for $X$ pull back under $T$ to exactly those for $X_0$; Proposition~\ref{prop:compiler} gives \eqref{eq:lin}. Since $\Phi(M_0)=I_D$, the ordinary Euclidean metric is one of the positive-definite metrics. Lemma~\ref{lem:algebraic} proves the first assertion of \eqref{eq:cone}, including that $X$ is Ramsey. Every $M\in V$ with $M\succeq0$ is a limit of $M+\eta M_0\succ0$ in $V$ as $\eta\downarrow0$. Conversely limits of the positive-definite matrices in this finite-dimensional linear subspace are positive semidefinite and remain in the subspace. This proves the closure identity, using that $\Phi$ is a linear isomorphism onto its image. The point bound is unchanged by normalization.
+\end{proof}
+
+\paragraph{Relative interior.} If a linear subspace $V$ contains a positive-definite matrix $M_0$, then the span of $V\cap\{M\succeq0\}$ is $V$, because any $H\in V$ is a difference of positive-definite matrices after adding a sufficiently large multiple of $M_0$. Its relative interior is exactly the positive-definite part. The latter is relatively open; if $M$ is singular positive semidefinite and $v\ne0$ is in its kernel, the supporting functional $H\mapsto v^THv$ is zero at $M$ and strictly positive at $M_0$, so $M$ cannot be in the relative interior. This establishes the interior claim for the strict case.
+
+\section{Removing strict feasibility}
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+Write $C=\{u:A(u)\succeq0\}$ with an algebraic coefficient pencil of size $k$. Pointedness implies that the linear map $A$ is injective: a nonzero vector in its kernel gives both signs in $C$. Thus $A$ identifies $C$ with $V\cap\{H\succeq0\}$ for the algebraic subspace $V=A(\R^n)$. Since $C\ne\{0\}$, its maximum feasible rank $r$ is positive.
+
+There exists $H_0\in V\cap\Sym_k(\A)$ with $H_0\succeq0$ and $\operatorname{rank}H_0=r$. Indeed, the existence of such a matrix is a first-order existential sentence over the real algebraic numbers: membership in $V$ is given by linear equations, semidefiniteness by nonnegative principal minors, and rank by vanishing and nonvanishing minors. It is true over $\R$, so it is true over its real closed subfield $\A$ by real closed field quantifier elimination (Tarski). No rational feasible point is assumed here.
+
+For every $H\in V$ with $H\succeq0$, one has $\ker H_0\subseteq\ker H$. Indeed $H_0+H$ is feasible, and positivity gives $\ker(H_0+H)=\ker H_0\cap\ker H$. Maximality of $r$ implies equality of this intersection with $\ker H_0$. Let $Q\in\A^{k\times r}$ have orthonormal columns spanning the image of $H_0$. Such a basis is obtained from algebraic columns of $H_0$ by Gram--Schmidt over $\A$. Every feasible $H$ is of the form $QZQ^T$, with $Z=Q^THQ\succeq0$. Define
+\[
+ V'=\{Z\in\Sym_r(\R):QZQ^T\in V\}.
+\]
+This subspace is algebraic and $Z_0=Q^TH_0Q\succ0$ belongs to it. The two displayed maps identify the original feasible cone with $V'\cap\{Z\succeq0\}$, and hence also identify their spans. Theorem~\ref{thm:strict} over $\A$ realizes this strictly feasible cone with dimension $4r^2$ and the asserted point bound. The relative-interior statement follows by the preceding paragraph and invariance under linear isomorphisms. If the original rational pencil is strictly feasible, apply the strict rational theorem directly with $V=A(\R^n)$. All maps in that case are rational on the relevant spans.
+\end{proof}
+This argument is essential for rational spectrahedral cones whose feasible span is not rational or whose presenting matrices never have full rank. It makes no assertion that a rational unit-sphere realization is available for every singular rational presentation. The general algebraic assertion is enough to answer the universality question as posed.
+
+\begin{proof}[Proof of Corollary~\ref{cor:compact}]
+For a nonempty compact spectrahedron $S=\{x:A_0+A(x)\succeq0\}$ with rational or algebraic coefficients, homogenize:
+\[
+ C=\{(t,x):t\ge0,\ tA_0+A(x)\succeq0\}.
+\]
+This is a spectrahedral cone by placing $t$ in an extra $1\times1$ diagonal block. If $(0,x)$ belongs to it with $x\ne0$, any $x_0\in S$ satisfies $x_0+\lambda x\in S$ for all $\lambda\ge0$, contradicting boundedness. Thus every nonzero point of $C$ has $t>0$, making $C$ nonzero and pointed, with its section $t=1$ equal to $\{1\}\times S$. Theorem~\ref{thm:general} identifies the cone with a closed Ramsey metric cone. Transfer the linear functional $t$ on its span by that isomorphism; the section at one is the required affine realization. Since $C$ is the cone over $\{1\}\times S$ with positive scalars away from zero, $\ri C\cap\{t=1\}=\{1\}\times\ri S$ (equivalently use the homeomorphism $(t,x)\mapsto(t,x/t)$ for $t>0$ in the relative span). Apply the interior statement.
+\end{proof}
+
+\section{Nonpolyhedral example, verification, and implications}
+Take $k=3$ and the rational four-dimensional subspace of equal-diagonal matrices
+\[
+ M=\begin{pmatrix}z&a&b\\a&z&c\\b&c&z\end{pmatrix}.
+\]
+The cone $M\succeq0$ contains $I_3$ and is not polyhedral: its affine section $z=1,c=0$ is the unit disk $a^2+b^2\le1$, by the Schur complement or a direct eigenvalue calculation. Its section $z=1$ is the usual $3\times3$ elliptope (correlation spectrahedron), with a curved cubic determinant boundary. Our construction realizes the entire cone in dimension $36$, and the supplied deterministic compiler produces $4{,}098$ distinct rational points after deduplication, on the ordinary unit sphere when normalized. The two equations are $M_{11}=M_{22}$ and $M_{11}=M_{33}$. The normalization uses $M_0=I_3/6$. The image of the disk section is a disk section of the closed Ramsey metric cone, with its interior corresponding to positive-definite metrics. This goes beyond the previous realization of nonnegative-coordinate linear equations: the cone retains genuine coupled positive-semidefinite inequalities.
+
+\paragraph{Reproducible finite checks.} The accompanying standard-library Python program \texttt{realize.py} takes a rational list of constraints \eqref{eq:constraints}, constructs the three stages, and optionally accepts a rational positive-definite matrix in $V$ for exact unit-sphere normalization. It verifies the Gram factorizations and the normalization identity with exact fractions. The four-square search is finite but is not asserted to be polynomial in input bit length; the size bound concerns the number of points and their ambient dimension. The program does not solve SDP feasibility; a strictly feasible metric is supplied for the normalization. The archive includes the exact normalized elliptope instance.
+
+The program \texttt{verify.py} verifies the four-square routine on integers $0$ through $500$, a non-diagonal rational LDL/Gram identity, and the following exact constant-quadratic-value ranks. The column count is $D(D+1)/2$, and the equations are $x^TNx-x_0^TNx_0=0$, taking one representative of each antipodal pair. Rational nullspace vectors of the prescribed input constraints are lifted and checked against every point equation over $\Q$. Modular elimination at the prime $65521$ proves the matching rank lower bound; denominators are inverted only when nonzero in that prime field. The independent exact rational kernel witnesses give the opposite bound, so these are certificates of the displayed rational ranks, not numerical rank estimates. Modular span tests also certify full affine span for the centrally symmetric sets.
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Example & $k$ & $D$ & $|X_0|$ & rank & $\dim\mathcal L$\\
+\midrule
+Ray &1&4&24&9/10&1\\
+Full $\mathrm{PSD}_2$ &2&16&742&133/136&3\\
+Equal diagonal $\mathrm{PSD}_2$ &2&16&744&134/136&2\\
+One-dimensional diagonal slice &2&16&746&135/136&1\\
+Elliptope cone &3&36&4,098&662/666&4\\
+Non-diagonal rational section &3&36&4,098&662/666&4\\
+\bottomrule
+\end{tabular}
+\end{center}
+An additional test uses a non-diagonal rational positive-definite $M_0$ to normalize all $742$ points of the full $\mathrm{PSD}_2$ instance; it checks the exact Gram identity, invertibility via positivity, distinctness, and unit norm. The elliptope output is independently produced by the compiler using the same exact normalization. These tests do not replace the proofs of the general theorems.
+
+\paragraph{Unconditional geometric interpretation.} Proposition~\ref{prop:compiler} and Lemma~\ref{lem:normalize} prove, without any Ramsey theorem, that every strictly feasible rational semidefinite linear section is rationally isomorphic to the cone of positive-definite centered ellipsoid forms passing through a finite rational unit-sphere configuration, with common radius allowed to vary. Equivalently one can normalize the common value to one to obtain a family of centered ellipsoids through those points. The imported classification makes this same family an exact family of Euclidean Ramsey metrics. This identifies ordinary ellipsoid incidence as a universal encoding of spectrahedral cones.
+
+\paragraph{Limits and boundary metrics.} The closure in \eqref{eq:cone} is a statement about the topology of positive-definite metrics. It does not automatically assert that a singular boundary matrix produces a Ramsey configuration after projecting to a lower-dimensional space. For algebraic semidefinite boundary matrices this latter assertion does follow: the image has algebraic coordinates and is spherical, and after passing to its affine span over an algebraic orthonormal basis one may use Lemma~\ref{lem:algebraic} with the identity metric (a singleton is trivial). For arbitrary real singular metrics no such claim is made, since the invertibility in Lemma~\ref{lem:algebraic} is essential. The result is not a quantitative bound on the number of colors or on the dimension required in the Ramsey definition.
+
+\section{Provenance and further research}
+Both requested directories were inspected through GitHub, including the web catalog's OpenAI combinatorics index and the family-172 statement, and a selection of local Ramsey packages. The essential imported nonclassical result is family 172; the previous metric-cone paper is used to identify the open problem and for comparison, not as an unproved step of the new construction. The new ingredients are the repeated full-matrix blocks, the pairwise signed-frame cancellation, the linear swap identities, and the positive-definite Gram-sum encoding, followed by rational normalization and facial reduction. The source paper's polyhedral result does not give this converse for nonpolyhedral cones. The exact algebraic-coordinate Ramsey reduction is a direct application of the tensor criterion, with field-extension descent made explicit.
+
+A targeted external literature search for spectrahedral universality and Euclidean Ramsey metric cones and a GitHub code search identified the stated open question and the related classification; they did not locate this realization. This is limited evidence for novelty, not a guarantee of historical priority. No new Lean formalization, independent specialist review, or verification of the assumed family-172 theorem is claimed. The repository was read only. A broader search in the geometry of ellipsoid fitting and realization theory may uncover related independent constructions; this would affect the novelty assessment, not the proof itself.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+ \item Can every strictly feasible rational size-$k$ pencil be realized with ambient dimension $O(k)$ or even $k+O(1)$? The present $4k^2$ bound comes from the frame repetition, not a lower bound.
+ \item Can the number of points be made asymptotically optimal for a specified matrix dimension, using sparse sign designs or an exact basis of the stage-I equations? For a full-span centrally symmetric set with $D(D+1)/2$ symmetric unknowns and target dimension $v$, at least $2(D(D+1)/2-v+1)$ points are necessary, since antipodal pairs give the same quadratic equation and one common value is free.
+ \item Does a rational unit-sphere realization exist for every pointed rational spectrahedral cone, even in the absence of a strictly feasible rational presentation? The facial reduction here can require algebraic coefficients. What is the exact obstruction to a rational realization?
+ \item Do arbitrary real spectrahedral cones (with transcendental coefficients) admit a corresponding Euclidean Ramsey realization? The algebraic field argument used here does not directly extend to arbitrary transcendental coordinate relations.
+ \item Can the frame compiler be combined with the earlier transcendental metric-cone construction to prescribe the ordinary spherical metric cone and a proper spectrahedral Ramsey subcone independently?
+ \item Can the construction be formalized in Lean, and can the rational factorization and normalization be implemented with provable polynomial bit complexity given a rational strictly feasible witness?
+\end{enumerate}
+
+\begin{thebibliography}{9}\small
+\bibitem{classification} OpenAI Math, \emph{A classification of finite Euclidean Ramsey configurations}, September 23, 2026, family 172, Theorem 1.1. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned original manuscript}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/51f62c28de89d0c66ca3d59d53c1ce0dda7d5082/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean}{catalog statement}. Assumed as requested.
+\bibitem{previous} ProveIt, \emph{Universality of Euclidean Ramsey metric cones: Linear sections, polyhedral realization, and spherical affine rigidity}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/51f62c28de89d0c66ca3d59d53c1ce0dda7d5082/docs/theorems/packages/combinatorics/ramsey_metric_universality}{Research package}. See the first question under Open directions; source blob \texttt{b9bcf7ac09a6b2f5e8a8faf6f582d64041c666e2}.
+\bibitem{catalog} ProveIt, \emph{Theorems}, accessed December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Research directory}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{Web catalog}.
+\bibitem{four} J.-L. Lagrange, D\'emonstration d'un th\'eor\`eme d'arithm\'etique, 1770. Classical four-square theorem: every nonnegative integer is the sum of four integer squares.
+\bibitem{tarski} A. Tarski, \emph{A Decision Method for Elementary Algebra and Geometry}, 2nd ed., University of California Press, 1951. Quantifier elimination for real closed fields.
+\end{thebibliography}
+\end{document}

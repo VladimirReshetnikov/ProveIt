@@ -1,0 +1,37 @@
+Check 1: batch Legendre symbols against Euler's criterion
+   19392 symbols agree
+Check 2: square roots
+   780 inputs, 404 non-residues reported, all consistent
+Check 3: Eisenstein factor and batch cubic residuosity
+   9990 residuosity decisions agree
+Check 4: cube roots
+   820 inputs, 478 non-cubes reported, all consistent
+Check 5: discrete logarithm in the Sylow subgroup, multiplications / (e log2 e)
+   ell=2, e=   64:      406 multiplications, ratio 1.06
+   ell=2, e=  256:     1923 multiplications, ratio 0.94
+   ell=2, e= 1024:     9174 multiplications, ratio 0.90
+   ell=2, e= 4096:    43116 multiplications, ratio 0.88
+   ell=3, e=   40:      466 multiplications, ratio 2.19
+   ell=3, e=  160:     2280 multiplications, ratio 1.95
+   ell=3, e=  640:    11192 multiplications, ratio 1.88
+   ell=3, e= 2000:    38618 multiplications, ratio 1.76
+Check 6: primes for which all small primes are residues
+   quadratic: p = 1 + 8*m*(product of odd primes <= q)
+   q=  50: p has   66 bits, least non-residue   67; textbook search     2071 mults (or 19 symbols by gcd); batch search 0 mults; whole square root    234 mults
+   q= 100: p has  126 bits, least non-residue  103; textbook search     5076 mults (or 27 symbols by gcd); batch search 0 mults; whole square root    378 mults
+   q= 200: p has  279 bits, least non-residue  227; textbook search    20825 mults (or 49 symbols by gcd); batch search 0 mults; whole square root    856 mults
+   q= 400: p has  542 bits, least non-residue  433; textbook search    66948 mults (or 84 symbols by gcd); batch search 0 mults; whole square root   1596 mults
+   cubic: p = N(pi), pi = -1 + 9*(product of primes <= q, except 3)*(u + v*omega)
+   q=  30: p has   73 bits, least cubic non-residue   37; textbook search     1236 mults; whole cube root with batch search    535 mults; ratio 2.3
+   q=  60: p has  147 bits, least cubic non-residue   61; textbook search     3780 mults; whole cube root with batch search   1268 mults; ratio 3.0
+   q= 120: p has  316 bits, least cubic non-residue  127; textbook search    14601 mults; whole cube root with batch search   2828 mults; ratio 5.2
+   q= 240: p has  646 bits, least cubic non-residue  241; textbook search    51198 mults; whole cube root with batch search   4818 mults; ratio 10.6
+Check 7: multiplications modulo p per bit (random primes; average over inputs)
+      64 bits: square root 3.03 mults/bit, cube root 6.05 mults/bit
+     256 bits: square root 3.03 mults/bit, cube root 9.12 mults/bit
+    1024 bits: square root 3.03 mults/bit, cube root 7.56 mults/bit
+    2048 bits: square root 3.01 mults/bit, cube root 7.52 mults/bit
+    4096 bits: square root 3.01 mults/bit, cube root 6.03 mults/bit
+
+elapsed 174.7s;  failures: 0
+exit=0

@@ -1,0 +1,324 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathcal F}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\can}{\mathrm{can}}
+\DeclareMathOperator{\supp}{supp}
+\title[Sharp canonical equal-GCD thresholds]{Sharp canonical equal-GCD Ramsey thresholds and the many-coloring transition}
+\author{Research note for ProveIt}
+\date{2 December 2026}
+\begin{document}
+\begin{abstract}
+Let $f_r^{\can}(N)$ be the largest size of a subset of $[N]$ admitting a coloring with no monochromatic or rainbow $r$-tuple having constant pairwise gcd. A recent ProveIt paper places its normalized logarithmic growth between $\log b_r$ and $2\log b_r$, where $b_r$ is the optimal sunflower base. We prove equality with $\log b_r$, with a finite-rank improvement from $B_r^{2k}$ to $B_r^{k+1}$ in the canonical sunflower theorem. The result is robust to $o(\log N/\log\log N)$ simultaneous unrestricted colorings. We introduce a two-parameter decorated sunflower capacity, prove an exact directional transfer to arithmetic, and identify the transition for $t$ simultaneous colorings of order $\log N$: the exponent is $\min(1,\tau\log c_r)$ for $t/\log N\to\tau>0$, where $c_r$ is the sunflower-free word capacity. At a strict excess over the critical scale, even the full interval admits an avoiding system of colorings. We also prove the off-diagonal analogue and a supersaturation bound. The exponential sunflower theorem from OpenAI family 379.7 is the only new external hypothesis required for finite capacities; the reductions and asymptotic transfers are proved here. No independent verification of the imported theorem or claim of external priority is made.
+\end{abstract}
+\maketitle
+
+\section{Problem and results}
+Fix $r\ge3$. An $r$-sunflower consists of $r$ distinct sets whose pairwise intersections coincide. Write $M_r(k)$ for the maximum size of a sunflower-free family of distinct $k$-element sets, with no restriction on the finite ground set, and set $M_r(0)=1$. Let
+\[
+ b_r=\sup_{k\ge1}M_r(k)^{1/k},\qquad L_N=\frac{\log N}{\log\log N}\quad(N>e).
+\]
+All logs in this note are natural. We use one imported hypothesis:
+
+\medskip
+\noindent\textbf{Input S (OpenAI family 379.7, catalog B07).} For fixed $r\ge3$, there exists a finite $B_r$ such that every $r$-sunflower-free family of sets of size at most $k$ has size at most $B_r^k$ for $k\ge1$ \cite{sunflower}. In particular $b_r<\infty$.
+\medskip
+
+This note is a logical implication from Input S, accepted as requested. The ordinary equal-gcd identity in \cite{gcd} is rederived as a special case, rather than used as an additional black box. The explicit constant in Input S is unnecessary.
+
+For $A\subseteq[N]$ and $t\ge0$, allow any maps $\chi_j:A\to\N$ for $1\le j\le t$, with no palette restriction. A subset $Q$ of $r$ distinct members of $A$ is \emph{good} if all pairwise gcds coincide, and for each $j$ separately its colors are all the same or all distinct. These choices need not agree between colorings. Define $F_r(N,t)$ as the maximum cardinality of an $A$ for which some system of $t$ colorings has no good $r$-subset. With $t=0$ this is the ordinary extremal function $f_r(N)$; with $t=1$ it is $f_r^{\can}(N)$ in \cite{canonical}. The latter paper's Theorem \texttt{thm:canonical-gcd} gives
+\[
+ \log b_r\le\liminf\frac{\log F_r(N,1)}{L_N}
+ \le\limsup\frac{\log F_r(N,1)}{L_N}\le2\log b_r.
+\]
+The new result closes precisely this gap.
+
+\begin{theorem}[Exact canonical exponent]\label{thm:main}
+Assume Input S. For every integer sequence $t_N\ge0$ with $t_N=o(L_N)$,
+\[
+ \boxed{\displaystyle\lim_{N\to\infty}\frac{\log F_r(N,t_N)}{L_N}=\log b_r.}
+\]
+In particular the limit for a single coloring equals the uncolored limit, not merely an upper bound with twice its exponent.
+\end{theorem}
+
+\begin{theorem}[Off-diagonal exponent]\label{thm:off}
+Let $a,b\ge3$, $s=\max(a,b)$, and let $G_{a,b}(N)$ be the largest size of a subset of $[N]$ admitting a coloring containing neither a monochromatic $a$-element gcd-sunflower nor a rainbow $b$-element gcd-sunflower. Under Input S for $s$,
+\[
+ \lim_{N\to\infty}\frac{\log G_{a,b}(N)}{L_N}=\log b_s.
+\]
+\end{theorem}
+
+\begin{theorem}[Large numbers of colorings]\label{thm:large-intro}
+There exists a finite $c_r\in[r-1,b_r]$ (defined in Section~\ref{sec:capacity}) with the following properties under Input S:
+\begin{enumerate}
+\item If $L_N=o(t_N)$ and $t_N=o(\log N)$, then $\log F_r(N,t_N)/t_N\to\log c_r$.
+\item If $t_N/\log N\to\tau\in(0,\infty)$, then
+\[
+ \frac{\log F_r(N,t_N)}{\log N}\longrightarrow\min(1,\tau\log c_r).
+\]
+\item If $\liminf t_N/\log N>1/\log c_r$, then $F_r(N,t_N)=N$ for all sufficiently large $N$. If $\limsup t_N/\log N<1/\log c_r$, then $F_r(N,t_N)=o(N)$.
+\end{enumerate}
+\end{theorem}
+The exact limiting rate when $t_N/L_N\to\lambda\in[0,\infty)$ is supplied by Theorem~\ref{thm:direction}, in terms of a mixed set/word capacity. This capacity is defined independently of integer arithmetic. Neither $b_r$ nor $c_r$ is claimed to have a known numerical value. The threshold at exactly $t_N\sim(\log N)/\log c_r$ is specified only at logarithmic scale.
+
+\section{Color tags and prime-power layers}\label{sec:tag}
+\begin{lemma}[One tag per coloring]\label{lem:tag}
+Let $A_1,\ldots,A_r$ be sets, not necessarily distinct, in a common universe $U$, and let $w_i=(w_{i1},\ldots,w_{it})$ be words. Use new elements $(j,x)$ in mutually disjoint coordinate-tag universes, also disjoint from $U$. Set
+\[
+ T_i=A_i\sqcup\{(j,w_{ij}):1\le j\le t\}.
+\]
+Then the pairwise intersections of the $T_i$ are all equal if and only if the pairwise intersections of the $A_i$ are all equal, and in each column $j$ the $r$ entries are all equal or pairwise distinct. If the decorated objects $(A_i,w_i)$ are distinct, so are the $T_i$.
+\end{lemma}
+\begin{proof}
+The intersection of $T_i,T_l$ restricted to $U$ is $A_i\cap A_l$. Restricted to the $j$th tag universe, it is a singleton if $w_{ij}=w_{lj}$, and empty otherwise. If all pair intersections agree in that universe, either every pair agrees (the same singleton) or no pair agrees (empty). Conversely either of these patterns gives constant pair intersections. Taking disjoint unions proves the assertion. The set and each word coordinate can be recovered from the tag set, proving injectivity.
+\end{proof}
+
+We recall two elementary facts about $M_r$. Padding each distinct set in a family of rank at most $k$ to cardinality $k$ using private new elements preserves pairwise intersections and distinctness. Thus $M_r(k)$ is also the maximum for rank at most $k$. The product of two uniform sunflower-free families on disjoint ground sets is sunflower-free: if $r$ distinct unions form a sunflower, then each block has constant pairwise intersections. Within a uniform block, a repeated set forces every set in that block to coincide (intersection size equals the block size), while all distinct would constitute a forbidden sunflower. Hence all blocks coincide, a contradiction. Consequently $M_r(k+l)\ge M_r(k)M_r(l)$, and Fekete's lemma gives
+\begin{equation}\label{eq:b}
+ M_r(k)\le b_r^k,\qquad \lim_{k\to\infty}\frac{\log M_r(k)}{k}=\log b_r.
+\end{equation}
+The block construction with $r-1$ possible elements per block gives $b_r\ge r-1$. The finite maxima exist (even without Input S) by the classical sunflower bound and padding. For $k=0$ all relevant statements hold by convention.
+
+\begin{corollary}[Finite canonical sunflower bound]\label{cor:finite}
+A family of distinct sets of size at most $k$, carrying $t$ arbitrary colorings, has a sunflower canonical in all $t$ colorings if its size is greater than $M_r(k+t)$. In particular $B_r^{k+t}$ is a sufficient threshold under Input S for $k+t\ge1$. With one coloring this improves the bound $B_r^{2k}$ of \cite[Proposition \texttt{prop:canonical-sunflower}]{canonical} to $B_r^{k+1}$ (strict exponent improvement for $k>1$).
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:tag} to the augmented sets, of size at most $k+t$, and use padding.
+\end{proof}
+
+For an integer $n\ge1$, write $v_p(n)$ for its prime valuation and define
+\[
+ S(n)=\{(p,h):p\text{ prime},\ 1\le h\le v_p(n)\}.
+\]
+This injective encoding satisfies $|S(n)|=\Omega(n)$ and
+\begin{equation}\label{eq:gcd}
+ S(n)\cap S(m)=S(\gcd(n,m)).
+\end{equation}
+The identity follows coordinatewise from $v_p(\gcd(n,m))=\min(v_p(n),v_p(m))$. This is the prime-power layer construction used in \cite{gcd}. Equations \eqref{eq:gcd} and Lemma~\ref{lem:tag} turn good tuples into ordinary sunflowers. In particular the finite bound applies to integers with at most $k$ prime factors counted with multiplicity, even with no upper bound on the integers.
+
+\section{Mixed capacity and its existence}\label{sec:capacity}
+We now distinguish between physical set elements and abstract color labels. This matters when $t$ is comparable to $L_N$ or larger.
+
+\begin{definition}
+For nonnegative integers $k,t$, let $H_r(k,t)$ be the largest number of distinct decorated objects $(S,w)$, with $|S|\le k$ and $w$ a word of length $t$ over arbitrary coordinate alphabets, for which no $r$ of the augmented sets from Lemma~\ref{lem:tag} form a sunflower. Repeated physical sets $S$ are allowed if the decorated objects differ. The physical ground set and alphabets are finite but unrestricted. Let $W_r(t)=H_r(0,t)$.
+\end{definition}
+A word family counted by $W_r(t)$ is precisely one with no $r$ distinct words that are, in every coordinate, either unanimous or pairwise distinct. This is the transversal version of the sunflower problem. By the tag lemma,
+\begin{equation}\label{eq:Hbound}
+ H_r(k,t)\le M_r(k+t),\quad H_r(k,0)=M_r(k),\quad H_r(0,t)=W_r(t).
+\end{equation}
+The maxima exist by the finite integer upper bounds. All sets can be made physically $k$-uniform by padding each decorated object with private physical elements; these do not change intersections between distinct objects, even when physical sets originally repeated. Product on disjoint grounds and concatenation of words then use the uniform product argument of Section~\ref{sec:tag}. Hence
+\begin{equation}\label{eq:super}
+ H_r(k+k',t+t')\ge H_r(k,t)H_r(k',t').
+\end{equation}
+$H_r$ is nondecreasing separately in $k,t$, using a constant added column for the latter. Define
+\[
+ c_r=\sup_{t\ge1}W_r(t)^{1/t}=\lim_{t\to\infty}W_r(t)^{1/t}.
+\]
+The equality follows from \eqref{eq:super} and Fekete's lemma. The words over an alphabet of size $r-1$ give $(r-1)^t$ avoiding words, and \eqref{eq:Hbound} gives $W_r(t)\le b_r^t$. Therefore
+\begin{equation}\label{eq:c}
+ r-1\le c_r\le b_r,\qquad W_r(t)\le c_r^t.
+\end{equation}
+
+\begin{lemma}[Conversion to words]\label{lem:bucket}
+For every $k,t\ge0$,
+\[
+ H_r(k,t)\le e^k W_r(k+t)\le e^k c_r^{k+t}.
+\]
+In particular $c_r\le b_r\le e c_r$.
+\end{lemma}
+\begin{proof}
+For $k=0$ the claim is an equality before the last inequality. Otherwise take a maximum family and pad to physical size $k$. Randomly and independently assign each physical ground element to one of $k$ labeled buckets, uniformly. A given physical set has one element in each bucket with probability $k!/k^k$. By expectation there is a partition retaining at least $H_r(k,t)k!/k^k$ objects with this property. Encode a retained object as a word of length $k+t$, listing one physical element per bucket followed by the $t$ tags. Distinct objects give distinct words. A coordinatewise canonical tuple of distinct words would yield an augmented sunflower, since the buckets and tag universes are disjoint. Thus the retained family has size at most $W_r(k+t)$. Finally $k^k/k!\le e^k$, by the integral lower bound on $\log(k!)$. Set $t=0$, take $k$th roots and pass to the limit to obtain the comparison of bases.
+\end{proof}
+
+For $\lambda\ge0$ define the directional capacity
+\begin{equation}\label{eq:h}
+ h_r(\lambda)=\sup_{k\ge1,\ t\ge0,\ t/k\le\lambda}\frac{\log H_r(k,t)}{k}.
+\end{equation}
+The supremum is finite under Input S, by \eqref{eq:Hbound} and \eqref{eq:b}. This is a real function, not a claim that the supremum can be computed effectively.
+
+\begin{proposition}[Directional limit]\label{prop:dir}
+For every $\lambda\in[0,\infty)$ and every sequence of integer pairs $(K,T)$ with $K\to\infty$ and $T/K\to\lambda$,
+\[
+ \frac{\log H_r(K,T)}{K}\longrightarrow h_r(\lambda).
+\]
+The function $h_r$ is nondecreasing, continuous, and concave on $[0,\infty)$, with $h_r(0)=\log b_r$ and
+\begin{equation}\label{eq:h-bounds}
+ \log b_r+\lambda\log c_r\le h_r(\lambda)\le
+ \min\{(1+\lambda)\log b_r,\ 1+(1+\lambda)\log c_r\}.
+\end{equation}
+In particular $h_r(\lambda)/\lambda\to\log c_r$ as $\lambda\to\infty$.
+\end{proposition}
+\begin{proof}
+Monotonicity is immediate. For $0<\lambda_1<\lambda_2$ take any block $(k,t)$ with $t/k\le\lambda_2$. Repeat it $m$ times using \eqref{eq:super}, and increase the physical budget to $k_m=\max(mk,\lceil mt/\lambda_1\rceil)$. The resulting block is admissible in \eqref{eq:h} for $\lambda_1$, and $k_m/m\to\max(k,t/\lambda_1)\le k\lambda_2/\lambda_1$. Thus
+\[
+ h_r(\lambda_1)\ge (\lambda_1/\lambda_2)h_r(\lambda_2).
+\]
+Together with monotonicity this proves continuity on $(0,\infty)$. At zero, $h_r(0)=\log b_r$ and the upper bound $(1+\lambda)\log b_r$ from \eqref{eq:Hbound} proves right continuity.
+
+The definition gives the directional upper limit, using continuity. When $\lambda>0$ fix a block $(k,t)$ with $t/k<\lambda$. For large $K$, $m=\lfloor K/k\rfloor$ copies fit both budgets, since $mt\le T$. Hence $\log H_r(K,T)/K\ge (m/K)\log H_r(k,t)$. Taking the supremum over strict ratios gives $h_r(\lambda)$ by left continuity. At $\lambda=0$ use $H_r(K,T)\ge M_r(K)$ and \eqref{eq:b}. This proves the limit.
+
+For concavity fix $0<\theta<1$ and split $K$ into $K_1=\lfloor\theta K\rfloor$, $K_2=K-K_1$, and take $T_i=\lfloor\lambda_i K_i\rfloor$. The product inequality and the directional limit applied to the two factors and their sum give the concavity inequality. The lower bound in \eqref{eq:h-bounds} follows by taking $H_r(K,T)\ge M_r(K)W_r(T)$ and using the limits (if $\lambda=0$, use $W_r(0)=1$). The two upper bounds follow from \eqref{eq:Hbound} and Lemma~\ref{lem:bucket}. Divide by $\lambda$ to obtain the final limit.
+\end{proof}
+
+\section{Exact arithmetic transfer}\label{sec:arithmetic}
+We need both an upper bound and an essentially lossless arithmetic realization.
+
+\begin{lemma}[Smooth/rough upper bound]\label{lem:upper}
+For every $N\ge2$, $2\le y\le N$ and $t\ge0$, put
+\[
+ D(N,y)=(1+\lfloor\log_2 N\rfloor)^{\pi(y)},\quad
+ K(N,y)=\lfloor\log N/\log y\rfloor.
+\]
+Then
+\begin{equation}\label{eq:finite}
+ F_r(N,t)\le\min\{N,D(N,y)H_r(K(N,y),t)\}.
+\end{equation}
+In particular for $y=\log N/(\log\log N)^3$ and sufficiently large $N$,
+\begin{equation}\label{eq:asymp-ky}
+ K(N,y)=(1+o(1))L_N,\qquad \log D(N,y)=o(L_N).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Split $n=dm$ with $d$ containing exactly the prime powers supported on primes $\le y$. There are at most $D(N,y)$ possible $d$, since each exponent is at most $\lfloor\log_2 N\rfloor$. In a fixed fiber $d$, the map $n\mapsto m$ is injective, $\Omega(m)\le K(N,y)$, and $\gcd(dm,dm')=d\gcd(m,m')$. Thus good tuples in the fiber are exactly augmented sunflowers of rough prime-power layers and color tags. Every avoiding fiber has at most $H_r(K,t)$ objects by definition. Summing over fibers and using the trivial bound $N$ gives \eqref{eq:finite}. For the displayed choice of $y$, use $\pi(y)\le y$ and $\log y=\log\log N-3\log\log\log N$. In particular $\log D=O(\log N/(\log\log N)^2)=o(L_N)$.
+\end{proof}
+
+\begin{lemma}[Block realization with private primes]\label{lem:realize}
+Fix integers $k\ge1,t\ge0$ and a decorated avoiding family of size $J=H_r(k,t)$, physically padded to size $k$, using $g$ physical elements. For every $m\ge1$ there is a squarefree integer family of size $J^m$, with $mt$ colorings, admitting no good $r$-subset. Every member has at most $mk+1$ prime factors and is bounded by
+\begin{equation}\label{eq:primecost}
+ p_{mg}^{mk}\,p_{mg+J^m},
+\end{equation}
+where $p_j$ is the $j$th prime.
+\end{lemma}
+\begin{proof}
+Use $m$ disjoint copies of the family, product on physical sets and concatenation on words. By \eqref{eq:super} its $J^m$ objects are avoiding, with physical sets of size $mk$ in a ground set of size $mg$. Identify the physical elements with the first $mg$ primes. For each decorated object $X=(S_X,w_X)$ choose its own prime $q_X$ among the next $J^m$ primes, and set
+\[
+ n_X=q_X\prod_{p\in S_X}p.
+\]
+These integers are distinct, even for equal physical sets. For distinct $X,Y$, private primes do not occur in the gcd, so $\gcd(n_X,n_Y)=\prod_{p\in S_X\cap S_Y}p$. Color $n_X$ by the entries of $w_X$. Any good tuple would contradict avoidance in the product family by Lemma~\ref{lem:tag}. The asserted bound follows immediately.
+\end{proof}
+
+The private primes are needed because repeated physical sets are allowed in the definition of $H_r$. There are exponentially many such primes, but their logarithmic contribution to the size of an integer is only $O(m)$ for a fixed block. This cost is negligible relative to the physical cost $mk\log m$.
+
+\begin{theorem}[Exact mixed-capacity transfer]\label{thm:direction}
+Assume Input S. If $t_N/L_N\to\lambda\in[0,\infty)$ then
+\begin{equation}\label{eq:transfer}
+ \boxed{\displaystyle\lim_{N\to\infty}\frac{\log F_r(N,t_N)}{L_N}=h_r(\lambda).}
+\end{equation}
+The same limit holds if the integers are required to be squarefree.
+\end{theorem}
+\begin{proof}
+The upper bound follows from \eqref{eq:finite}, \eqref{eq:asymp-ky} and Proposition~\ref{prop:dir}, since $K/L_N\to1$ and $t_N/K\to\lambda$. It also bounds the squarefree restricted maximum.
+
+For the lower bound when $\lambda>0$, choose any fixed $(k,t)$ with $k\ge1$ and $t/k<\lambda$. When $\lambda=0$ choose $t=0$, $k\ge1$. Fix $0<\delta<1$ and set $m=\lfloor(1-\delta)L_N/k\rfloor$. For all sufficiently large $N$, $mt\le t_N$; append constant colorings to reach $t_N$. By the standard prime bound $p_j=O(j\log(2j))$ (or the prime number theorem), and with fixed block parameters $k,t,J,g$,
+\begin{align*}
+ \log p_{mg}^{mk} &\le mk(\log m+O(\log\log m+1))\\
+  &\le (1-\delta+o(1))\log N,\\
+ \log p_{mg+J^m}&=O(m+\log(2m))=o(\log N).
+\end{align*}
+Here $m\asymp L_N$ and $\log L_N\sim\log\log N$; the constants may depend on the fixed block. Thus \eqref{eq:primecost} is at most $N$ for large $N$. Lemma~\ref{lem:realize} yields
+\[
+ \liminf_{N\to\infty}\frac{\log F_r(N,t_N)}{L_N}\ge (1-\delta)\frac{\log H_r(k,t)}{k},
+\]
+already with squarefree integers. Send $\delta\downarrow0$. For positive $\lambda$ the supremum over strict block ratios equals $h_r(\lambda)$ by the continuity proved in Proposition~\ref{prop:dir}; for zero the supremum is $\log b_r$. This matches the upper bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use Theorem~\ref{thm:direction} with $\lambda=0$. In particular $f_r(N)=F_r(N,0)$ satisfies the exact uncolored exponent from \cite{gcd}; this also follows directly by the usual block prime realization without private primes. No hypothesis beyond Input S and classical elementary or standard prime estimates has been added.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:off}]
+Put $s=\max(a,b)$. A canonical $s$-element gcd-sunflower in any coloring contains a monochromatic $a$-subset if monochromatic, or a rainbow $b$-subset if rainbow. Thus $G_{a,b}(N)\le F_s(N,1)$. For the reverse asymptotic bound take a largest $s$-gcd-sunflower-free family. If $s=a$, color it constantly, so a rainbow $b$-subset is impossible and a monochromatic $a$-sunflower is absent. If $s=b$, color it injectively. Hence $f_s(N)\le G_{a,b}(N)$. Both endpoints have leading exponent $\log b_s$ by Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Transition at the logarithmic scale}
+The mixed capacity describes the entire scale $t\asymp L_N$. When $t\gg L_N$, the word capacity alone controls the leading behavior. The following finite estimates explain why.
+
+\begin{theorem}[Uniform sandwich]\label{thm:sandwich}
+For $N\ge2$, $t\ge0$, and any $y$ as in Lemma~\ref{lem:upper}, under Input S,
+\begin{equation}\label{eq:sandwich}
+ \min\{N,W_r(t)\}\le F_r(N,t)\le
+ \min\{N,D(N,y)e^{K(N,y)}c_r^{K(N,y)+t}\}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Choose any $\min(N,W_r(t))$ integers and assign distinct words from a maximum word family, using their coordinates as colorings. No $r$ distinct words are canonical in every coordinate, regardless of their gcds. The upper bound is Lemma~\ref{lem:upper} followed by Lemma~\ref{lem:bucket}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:large-intro}]
+Take $y$ as in \eqref{eq:asymp-ky}. Equation \eqref{eq:sandwich} becomes, for a constant depending only on $r$,
+\[
+ \min\{\log N,\log W_r(t)\}\le\log F_r(N,t)
+ \le\min\{\log N,t\log c_r+O_r(L_N)\}.
+\]
+Since $\log W_r(t)=t(\log c_r+o(1))$ as $t\to\infty$, division by $t_N$ in regime (1) or by $\log N$ in regime (2) proves the respective limits. For the strict upper side of the critical scale in (3), $t_N\to\infty$ and $\log W_r(t_N)>\log N$ for all sufficiently large $N$, so the lower bound is $N$. For the strict lower side, choose $\eta>0$ with $t_N\log c_r\le(1-\eta)\log N$ eventually. As $L_N=o(\log N)$, the upper bound yields $F_r(N,t_N)\le N^{1-\eta/2}$ for sufficiently large $N$. The last argument does not require $t_N\to\infty$.
+\end{proof}
+
+\begin{remark}[What the capacity formulas do and do not say]
+Theorem~\ref{thm:direction} identifies an arithmetic extremal rate with an intrinsic mixed sunflower capacity. The bounds \eqref{eq:h-bounds} give explicit control even without a closed formula for $h_r(\lambda)$ when $\lambda>0$. If $b_r=c_r$, they force $h_r(\lambda)=(1+\lambda)\log b_r$; equality of the two bases is not asserted. The strict threshold on the logarithmic scale does not determine whether $F_r(N,t_N)=N$ in the critical window. The number of colorings is distinct from the number of colors available within any one coloring, which is unrestricted throughout.
+\end{remark}
+
+\section{Supersaturation and finite consequences}
+\begin{corollary}[Many canonical gcd-sunflowers]\label{cor:sup}
+Fix a set $A\subseteq[N]$ of size $m$ carrying $t$ colorings. Write $h=F_r(N,t)$ and let $E$ be the number of unordered good $r$-subsets. If $m\ge2h$, then
+\[
+ E\ge\frac{m^r}{2^r h^{r-1}}.
+\]
+In particular if $t=o(L_N)$, for every fixed $\epsilon>0$ and all sufficiently large $N$, every $m\ge\exp((\log b_r+\epsilon)L_N)$ satisfies
+\[
+ E\ge 2^{-r}m^r\exp(-(r-1)(\log b_r+\epsilon/2)L_N).
+\]
+\end{corollary}
+\begin{proof}
+The good $r$-sets form an $r$-uniform hypergraph with independence number at most $h$, by definition. Independently sample each vertex with probability $q=2h/m\le1$. Deleting at most one vertex per sampled edge leaves an independent set, so pointwise the sampled vertex count minus sampled edge count is at most $h$. Expectations give $qm-q^r E\le h$, hence the first bound. Theorem~\ref{thm:main} gives $h\le\exp((\log b_r+\epsilon/2)L_N)$ eventually; the assumed lower bound on $m$ then ensures $m\ge2h$ and yields the second formula.
+\end{proof}
+
+One also obtains the completely explicit finite estimate (for every permissible $y$)
+\[
+ F_r(N,t)\le D(N,y)M_r(K(N,y)+t)\le D(N,y)b_r^{K(N,y)+t}.
+\]
+This does not require a numerical estimate of the word capacity and gives the basic one-tag proof of the leading exponent without the directional theory. A finite improvement is substantial even for a single coloring: the rank penalty is additive, not multiplicative.
+
+\section{Computational checks and provenance}
+The accompanying standard-library Python script checks the gcd-layer/tag identities for $r=3,4,5$ on thousands of finite tuples, verifies the private-prime realization on objects with repeated physical sets, and exactly enumerates the small extremal values for $r=3$ and $t=0,1,2$. Colors are enumerated as set partitions, so no restriction to a fixed alphabet is made. For two colorings it checks whether their sets of noncanonical triples cover all gcd-sunflower triples.
+\begin{center}
+\begin{tabular}{r r r r}
+\toprule
+$N$ & $F_3(N,0)$ & $F_3(N,1)$ & $F_3(N,2)$\\
+\midrule
+1 &1&1&1\\
+2 &2&2&2\\
+3 &2&3&3\\
+4 &3&4&4\\
+5 &3&5&5\\
+6 &3&6&6\\
+7 &3&6&7\\
+8 &4&7&8\\
+9 &5&8&9\\
+\bottomrule
+\end{tabular}
+\end{center}
+These checks illustrate the distinction between exact finite extremal numbers and equality of their leading exponents. They are regression tests, not a proof of asymptotics or a Lean formalization.
+
+The research catalog and its web index were read through GitHub. In particular, we inspected \cite{canonical}, \cite{gcd}, and the full statement of the imported theorem in \cite{sunflower}. Those three files were checked at ProveIt commit \texttt{3af0b576f4d838641be80a09f365a4b76f50120c}. Other Ramsey entries examined included the mixed multicolor logarithmic-exponent results, sparse Szemer\'edi transfer, and Ramsey quantifier gap; they are not dependencies. The canonical paper's explicit factor-two gap is the baseline for the improvement. A limited external search found the classical uncolored equal-gcd problem and its known connection with sunflower bounds \cite{erdos,bloom}; it is not a comprehensive priority review. The core color-tag observation is elementary and may be independently known; the contribution claimed here is the proved sharpening of the particular catalog theorem and the capacity transfer and many-coloring consequences. No resolution of a separate named open conjecture is asserted beyond the stated implications. Input S has not been independently rebuilt or checked; the current proof is mathematical, not machine-formalized.
+
+\begin{thebibliography}{9}
+\bibitem{canonical} ProveIt research package, \emph{Sparse Canonical Ramsey Theory from Quasipolynomial Szemer\'edi and Fixed-Base Sunflower Bounds}, 2 December 2026, Proposition \texttt{prop:canonical-sunflower} and Theorem \texttt{thm:canonical-gcd}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/3af0b576f4d838641be80a09f365a4b76f50120c/docs/theorems/packages/combinatorics/sparse_canonical_ramsey/sparse_canonical_ramsey.tex}{Pinned source}.
+\bibitem{gcd} ProveIt research package, \emph{Erd\H{o}s's equal-gcd problem and the sunflower base}, 1 December 2026, Theorem \texttt{thm:main}, Lemma \texttt{lem:encode}, Theorem \texttt{thm:allN}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/3af0b576f4d838641be80a09f365a4b76f50120c/docs/theorems/packages/theoretical-computer-science/ai_theorem_consequences_2026-12-01/equal_gcd/paper.tex}{Pinned source}.
+\bibitem{sunflower} OpenAI, \emph{An exponential bound for sunflowers}, 24 November 2026, family 379.7, main theorem. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/3af0b576f4d838641be80a09f365a4b76f50120c/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.7-an-exponential-bound-for-sunflowers.md}{Pinned web catalog statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-exponential-bound-for-sunflowers-November-24-2026/build/intro.tex#L16-L26}{upstream statement}.
+\bibitem{erdos} P. Erd\H{o}s, On a problem in elementary number theory and a combinatorial problem, \emph{Math. Comp.} \textbf{18} (1964), 644--646.
+\bibitem{bloom} T. F. Bloom, \emph{Erd\H{o}s Problem 535}, \url{https://www.erdosproblems.com/535}. Historical problem statement; not an assertion about the current status of the imported proof.
+\bibitem{ER} P. Erd\H{o}s and R. Rado, Intersection theorems for systems of sets, \emph{J. London Math. Soc.} \textbf{35} (1960), 85--90.
+\end{thebibliography}
+\end{document}

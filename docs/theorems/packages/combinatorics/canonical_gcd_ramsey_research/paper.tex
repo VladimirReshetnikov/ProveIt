@@ -1,0 +1,372 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\definecolor{navy}{RGB}{24,56,84}
+\hypersetup{pdfauthor={Research note},colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Sharp canonical equal-GCD Ramsey thresholds and a two-parameter sunflower capacity}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathcal F}
+\newcommand{\U}{\mathcal U}
+\newcommand{\e}{\mathrm e}
+\newcommand{\K}{\mathcal K}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\title{\textbf{Sharp canonical equal-GCD Ramsey thresholds\\ and a two-parameter sunflower capacity}}
+\author{Research note based on the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the fixed-base sunflower theorem recorded in OpenAI family 379.7, we resolve the exact canonical equal-GCD constant problem posed in ProveIt's \emph{Sparse Canonical Ramsey Theory}. The canonical and uncolored extremal functions have identical leading logarithmic growth, with constant $\log b_r$, where $b_r$ is the ordinary sunflower growth base. In fact, this remains true for $d=o(\log N/\log\log N)$ simultaneous arbitrary colorings. At the critical scale $d\sim\alpha\log N/\log\log N$ we obtain an exact variational formula in terms of a mixed sunflower capacity, prove concavity and explicit bounds for its rate, and transfer extremal examples to squarefree integers. Above the critical scale we determine the leading logarithmic growth via the partite sunflower base $w_r$. In particular, the minimum number of arbitrary colorings that can avoid a common canonical equal-GCD tuple on the whole interval $[N]$ is asymptotic to $\log N/\log w_r$. The proof joins the prime-power layer encoding with a color-marker construction and a product/embedding argument. No claim of a numerical evaluation of either sunflower base is made.
+\end{abstract}
+
+\section{Problem and results}
+All logarithms are natural. Fix $r\ge3$. An $r$-sunflower is a collection of $r$ distinct sets whose pairwise intersections are identical. A tuple of $r$ values is \emph{canonical} if it is constant or its values are pairwise distinct. For integers $N\ge1$ and $d\ge0$, let $F_r(N,d)$ be the maximum size of $A\subseteq[N]$ for which there are $d$ maps $\chi_j:A\to\N$ such that no $r$ distinct $a_i\in A$ satisfy both
+\begin{equation}\label{eq:good}
+\gcd(a_i,a_{i'})=g\quad(i<i')\qquad\text{and}\qquad
+(\chi_j(a_i))_{i=1}^r\ \text{is canonical for every }1\le j\le d.
+\end{equation}
+Here $g$ is allowed to depend on the tuple. Different coordinates may be constant or injective independently. When $d=0$ the second condition is vacuous; when $d=1$ it is the monochromatic-or-rainbow property. There is no bound on the palettes. Since the domain is finite, using arbitrary color sets instead of $\N$ makes no difference.
+
+Write $M_r(k)$ for the maximum size of a family of distinct sets of size at most $k$ with no $r$-sunflower. Write $W_r(d)$ for the maximum size of a family of distinct words of length $d$ (arbitrary finite alphabets, possibly different in each position) with no $r$ distinct words that are canonical in every coordinate. The name $W_r$ here denotes a word extremal function, \emph{not} a van der Waerden number. Define
+\[
+ b_r=\lim_{k\to\infty}M_r(k)^{1/k},\quad
+ w_r=\lim_{d\to\infty}W_r(d)^{1/d},\quad
+ K(N)=\frac{\log N}{\log\log N}\quad(N>\e).
+\]
+The existence and finiteness of the limits are established below under the following imported input.
+
+\medskip\noindent\textbf{Imported theorem (fixed-base sunflower bound).}
+For each $r\ge3$ there is a finite $B_r>1$ such that $M_r(k)\le B_r^k$ for every positive integer $k$. This is the result labeled B07 in ProveIt, sourced to OpenAI's preprint \emph{An exponential bound for sunflowers} \cite{openai,webcat,highlights}. The version for sets of size exactly $k$ implies the version used here by padding with private elements. We take the imported theorem as true, as stipulated. No other recent unverified result is needed.
+
+The earlier ProveIt paper \cite[Theorem~\texttt{thm:canonical-gcd}, and Section 7]{sparse} proves, in the notation above,
+\[
+ \log b_r\le\liminf_{N\to\infty}\frac{\log F_r(N,1)}{K(N)}
+ \le\limsup_{N\to\infty}\frac{\log F_r(N,1)}{K(N)}\le2\log b_r.
+\]
+It explicitly asks whether the limit exists and what its value is. The underlying uncolored limit is catalog input C09 \cite{highlights}. We recover that limit as the $d=0$ case of a more general theorem, rather than assuming C09.
+
+\begin{theorem}[Canonical equal-GCD constant]\label{thm:main}
+If $d=d(N)$ is any nonnegative integer-valued function satisfying $d=o(K(N))$, then
+\begin{equation}\label{eq:main}
+ \log F_r(N,d)=(\log b_r+o(1))K(N).
+\end{equation}
+The lower bound is achievable with squarefree integers. In particular, the exact canonical constant in \cite{sparse} is $\log b_r$.
+\end{theorem}
+
+The next result explains what occurs when the number of colorings is no longer negligible. Its rate function is defined by an independent finite combinatorial extremal problem.
+
+\begin{definition}[Mixed sunflower extremum]\label{def:mixed}
+Let $H_r(k,d)$ be the maximum number of distinct pairs $(S,u)$ in a finite family, with $|S|\le k$ and $u$ a word of length $d$, such that no $r$ distinct pairs simultaneously have identical pairwise set intersections and canonical values in every word coordinate. Repeated $S$ are allowed, as are repeated words, but repeated pairs are not. Set
+\begin{equation}\label{eq:h}
+ h_r(\alpha)=\sup_{k\ge1}\frac{1}{k}\log H_r(k,\floor{\alpha k}),\qquad \alpha\ge0.
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Critical-scale rate law]\label{thm:critical}
+If $d(N)/K(N)\to\alpha\in[0,\infty)$, then
+\begin{equation}\label{eq:critical}
+ \lim_{N\to\infty}\frac{\log F_r(N,d(N))}{K(N)}=h_r(\alpha).
+\end{equation}
+The function $h_r$ is finite, nondecreasing, continuous and concave. Moreover,
+\begin{align}\label{eq:bounds}
+ \log b_r+\alpha\log w_r
+ &\le h_r(\alpha)\\[-2pt]
+ &\le\min\{(1+\alpha)\log b_r,\ 1+(1+\alpha)\log w_r\},\notag\\
+ h_r(0)&=\log b_r.\notag
+\end{align}
+The rate in \eqref{eq:critical} is unchanged if $A$ is restricted to squarefree integers.
+\end{theorem}
+
+\begin{theorem}[Supercritical colorings and saturation]\label{thm:large}
+For every sequence with $d(N)/K(N)\to\infty$,
+\begin{equation}\label{eq:large}
+ \log F_r(N,d(N))=(1+o(1))\min\{\log N,\ d(N)\log w_r\}.
+\end{equation}
+If $D_r(N)$ is the smallest $d$ with $F_r(N,d)=N$, then
+\begin{equation}\label{eq:saturation}
+ D_r(N)\sim\frac{\log N}{\log w_r}.
+\end{equation}
+In particular, for any fixed $\eta>0$, $d\ge(1+\eta)\log N/\log w_r$ suffices to avoid all common canonical tuples on $[N]$ for large $N$, whereas $d\le(1-\eta)\log N/\log w_r$ cannot suffice.
+\end{theorem}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Coloring regime & Leading logarithm of the largest avoiding subset of $[N]$\\
+\midrule
+$d=o(K(N))$ & $K(N)\log b_r$\\
+$d\sim\alpha K(N)$, $0<\alpha<\infty$ & $K(N)h_r(\alpha)$\\
+$K(N)\ll d\ll\log N$ & $d\log w_r$\\
+$d\sim c\log N$, $c>0$ & $\min\{1,c\log w_r\}\log N$\\
+$d\gg\log N$ & $\log N$ (indeed $F_r=N$ eventually)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The asymptotics in the table are statements about logarithms, not relative estimates for cardinalities. In particular, at the boundary $d\sim\log N/\log w_r$ the logarithmic law alone does not force $F_r=N$.
+
+\section{Color markers and mixed sunflower capacities}
+\begin{lemma}[Color-marker equivalence]\label{lem:marker}
+For a pair $(S,u)$, form its augmented set
+\begin{equation}\label{eq:marker}
+ T(S,u)=S\ \dot\cup\ \{(j,u_j):1\le j\le d\},
+\end{equation}
+using disjoint namespaces for the original ground set and all marker coordinates. For $r$ distinct pairs, their augmented sets form a sunflower if and only if their set components have identical pairwise intersections and each word coordinate is canonical.
+\end{lemma}
+\begin{proof}
+The augmentation is injective. Intersecting $T(S,u)$ and $T(S',u')$ gives $S\cap S'$ on the original ground set, and in the $j$th marker namespace either the singleton $\{(j,u_j)\}$ if $u_j=u'_j$, or the empty set otherwise. All pairwise intersections in that namespace are equal precisely when the $r$ values are all equal (one common marker) or all distinct (no marker). The namespaces are disjoint, so these conditions and the condition on the set components are independent and jointly equivalent to equality of the full intersections.
+\end{proof}
+
+In particular, $H_r(k,d)\le M_r(k+d)$, so all the maxima in our definitions are finite under the imported theorem. They are achieved by finite families: the possible cardinalities are positive integers bounded by a finite constant. We use $H_r(0,0)=M_r(0)=W_r(0)=1$. The identity $H_r(k,0)=M_r(k)$ and the identity $H_r(0,d)=W_r(d)$ follow directly from the definitions.
+
+\begin{corollary}[One extra element per coloring]\label{cor:sets}
+If a family of distinct sets of size at most $k$ has more than $M_r(k+d)$ members, then for every collection of $d$ arbitrary colorings it contains an $r$-sunflower canonical in all colorings. For one coloring the sufficient integer threshold is $\floor{B_r^{k+1}}+1$, instead of $\floor{B_r^{2k}}+1$ in the earlier argument.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:marker} with $u_j=\chi_j(S)$. All augmented sets have size at most $k+d$ and are distinct. By the definition of $M_r(k+d)$ some $r$ form a sunflower. For the stated numerical bound it suffices that the family size be strictly greater than $B_r^{k+1}$.
+\end{proof}
+
+\begin{lemma}[Products]\label{lem:product}
+For all nonnegative integers $k,k',d,d'$,
+\[
+ H_r(k+k',d+d')\ge H_r(k,d)H_r(k',d').
+\]
+Also $H_r$ is nondecreasing in each argument. In particular $M_r$ and $W_r$ are supermultiplicative.
+\end{lemma}
+\begin{proof}
+In any family of pairs, enlarge each set component to size exactly $k$ by elements private to that particular pair. This changes none of the pairwise intersections between distinct pairs. Thus it preserves avoidance and gives augmented sets of common size $k+d$. Do this in each extremal family, relabel all namespaces to be disjoint, and take the union product of the augmented families. Its markers are exactly those of the concatenated word of length $d+d'$.
+
+If $r$ distinct product members formed a sunflower, the projected $r$ members in each factor would have equal pairwise intersections (even if some projections coincide). If two projected sets coincide, their intersection is the entire set, which must be contained in every projection. Equal cardinalities force every projection to be identical. If no two coincide, the projections themselves form a forbidden sunflower in that factor. Consequently the only possibility in both factors is that all projections are identical, contrary to distinctness of the product members. This proves the product inequality. Monotonicity in $k$ is immediate, and in $d$ follows by appending constant coordinates.
+\end{proof}
+
+By Fekete's superadditive lemma applied to the logarithms, $b_r=\sup_{k\ge1}M_r(k)^{1/k}$ and $w_r=\sup_{d\ge1}W_r(d)^{1/d}$ exist. A family of all words on an alphabet of $r-1$ symbols avoids a canonical tuple, because a canonical coordinate in such a tuple must be constant. Thus
+\begin{equation}\label{eq:bw}
+ r-1\le w_r\le b_r\le B_r<\infty.
+\end{equation}
+In particular, all denominators involving $\log w_r$ are positive.
+
+\begin{lemma}[Partite comparison]\label{lem:partite}
+For $k\ge1$ and $d\ge0$,
+\begin{equation}\label{eq:partite}
+ M_r(k)W_r(d)\le H_r(k,d)\le
+ \min\left\{M_r(k+d),\ \frac{k^k}{k!}W_r(k+d)\right\}.
+\end{equation}
+For $k=0$ the identity $H_r(0,d)=W_r(d)$ replaces the second bound.
+\end{lemma}
+\begin{proof}
+The lower bound is Lemma~\ref{lem:product} with one pure set and one pure word factor, and the first upper bound is the marker lemma. For the other upper bound, first pad each set component of an extremal family to size $k$ using private atoms as above. Randomly assign each atom of the finite set ground universe independently and uniformly to one of $k$ bins. For any particular pair, the probability that its $k$ set atoms lie in distinct bins is $k!/k^k$. Hence some assignment retains at least $H_r(k,d)k!/k^k$ pairs with a transversal set component. Encode the atom in each bin as one word coordinate, followed by the $d$ marker coordinates. The resulting distinct words have length $k+d$ and no canonical $r$-tuple: such a tuple would give a sunflower in the corresponding augmented sets. Their number is at most $W_r(k+d)$. Rearrangement proves the claim.
+\end{proof}
+
+As a check on the finite extremum, $H_r(1,d)=W_r(d+1)$: pad to singleton set components and read their atoms as the extra coordinate, or reverse the construction. The simple estimate $k!\ge(k/\e)^k$ (for example, from $\sum_{i=1}^k\log i\ge\int_1^k\log x\,dx$) gives $k^k/k!\le\e^k$. In particular, the ordinary and partite bases obey $w_r\le b_r\le \e w_r$.
+
+\begin{proposition}[Regularity and limiting rate]\label{prop:rate}
+For fixed $\alpha\ge0$,
+\[
+ \lim_{k\to\infty}\frac{\log H_r(k,\floor{\alpha k})}{k}=h_r(\alpha).
+\]
+The bounds and regularity in Theorem~\ref{thm:critical} hold. More generally, if $k_n\to\infty$ and $d_n/k_n\to\alpha\ge0$, then $k_n^{-1}\log H_r(k_n,d_n)\to h_r(\alpha)$.
+\end{proposition}
+\begin{proof}
+By monotonicity and Lemma~\ref{lem:product}, the sequence $\log H_r(k,\floor{\alpha k})$ is superadditive: $\floor{\alpha(k+k')}\ge\floor{\alpha k}+\floor{\alpha k'}$. Fekete's lemma gives the asserted limit, equal to the supremum in \eqref{eq:h}. Taking limits in \eqref{eq:partite}, using $k^k/k!\le\e^k$, gives \eqref{eq:bounds}, including $h_r(0)=\log b_r$ and finiteness. Monotonicity is immediate.
+
+For continuity away from zero, if $0<\alpha<\alpha'$, let $k'=\ceil{\alpha' k/\alpha}$. Then $k'\ge k$ and $\floor{\alpha k'}\ge\floor{\alpha'k}$, so
+\[
+ h_r(\alpha)\le h_r(\alpha')\le (\alpha'/\alpha)h_r(\alpha).
+\]
+The inequalities imply continuity on $(0,\infty)$, and \eqref{eq:bounds} implies continuity at zero. For concavity first take a rational weight $\lambda=p/(p+q)$ with positive integers $p,q$. Put $\gamma=\lambda\alpha+(1-\lambda)\beta$. Apply the product inequality with ranks $pt,qt$ and word lengths $\floor{\alpha pt},\floor{\beta qt}$, whose sum is at most $\floor{\gamma(p+q)t}$. Divide logarithms by $(p+q)t$ and let $t\to\infty$ to obtain
+\[
+ h_r(\gamma)\ge\lambda h_r(\alpha)+(1-\lambda)h_r(\beta).
+\]
+Continuity extends this to all real weights, including the trivial endpoints. For the last assertion, for any $\delta>0$ sandwich $H_r(k_n,d_n)$ between the values at $\floor{(\alpha-\delta)k_n}$ (if $\alpha>\delta$, otherwise zero) and $\floor{(\alpha+\delta)k_n}$. For all sufficiently large $n$ this follows from convergence of the ratios (and integer rounding). Apply the fixed-slope limit and continuity, then let $\delta\downarrow0$.
+\end{proof}
+
+\begin{remark}[Interpretation of the rate function]
+The finite-rank optimization in \eqref{eq:h} does not involve integers or a limit in $N$. It is a genuine reduction to a two-parameter combinatorial capacity, not a numerical solution of that capacity. Each finite value $H_r(k,d)$ can be computed by finite enumeration: after bounding the size by a sunflower bound (even the classical factorial bound suffices), only $(k+d)$ times that many distinct symbols are necessary. Thus \eqref{eq:h} supplies finite lower certificates for $h_r(\alpha)$, but no effective convergence rate or algorithm for its exact real value is asserted. If $w_r=b_r$, the two bounds involving $b_r$ coincide and $h_r(\alpha)=(1+\alpha)\log b_r$ for every $\alpha$. Neither equality of the bases nor a strict separation is assumed here.
+\end{remark}
+
+\section{Arithmetic upper bounds}
+The exact constant requires controlling the contribution of small primes at the correct scale. We use the classical prime-power layer encoding, as in the equal-GCD literature \cite{erdos,forum}.
+
+For $N$ sufficiently large put $L=\log N$, $\ell=\log L$, and
+\begin{equation}\label{eq:cutoff}
+ y=L/\ell^3,\quad k_N=\floor{L/\log y},\quad
+ P_N=(1+\floor{L/\log2})^{\floor{y}}.
+\end{equation}
+We only use these definitions once $y>1$; their finitely many excluded cases do not matter. Every $a\le N$ factors uniquely as $a=s(a)t(a)$, where all prime divisors of $s(a)$ are at most $y$ and all those of $t(a)$ exceed $y$. The number of possible $s(a)$ is at most $P_N$: each of at most $\floor y$ primes has exponent between zero and $\floor{L/\log2}$. In particular,
+\begin{equation}\label{eq:scales}
+ \log P_N=O(L/\ell^2)=o(K(N)),\qquad k_N/K(N)\longrightarrow1.
+\end{equation}
+The latter follows from $\log y=\ell-3\log\ell$.
+
+\begin{lemma}[Rough-factor representation]\label{lem:rough}
+For every integer $t$ with all prime divisors greater than $y$, put
+\[
+ S(t)=\{(p,j):p>y\text{ prime},\ 1\le j\le v_p(t)\}.
+\]
+Then $S$ is injective, $S(\gcd(t,t'))=S(t)\cap S(t')$, and for $t\le N$ we have $|S(t)|\le k_N$.
+\end{lemma}
+\begin{proof}
+Unique factorization gives injectivity and the equality follows from $v_p(\gcd(t,t'))=\min(v_p(t),v_p(t'))$. Since $t\ge y^{\sum_p v_p(t)}$ and $t\le N$, the cardinality bound follows. This includes $t=1$, encoded by the empty set.
+\end{proof}
+
+\begin{proposition}[Finite arithmetic upper bounds]\label{prop:upper}
+For every sufficiently large $N$ and every $d\ge0$,
+\begin{equation}\label{eq:upper}
+ F_r(N,d)\le \min\{N,\ P_N H_r(k_N,d)\}.
+\end{equation}
+Consequently, for the same range,
+\begin{align}
+ F_r(N,d)&\le P_N b_r^{k_N+d},\label{eq:bupper}\\
+ F_r(N,d)&\le P_N\e^{k_N}w_r^{k_N+d}.\label{eq:wupper}
+\end{align}
+\end{proposition}
+\begin{proof}
+Take a family $A$ and colorings witnessing avoidance in \eqref{eq:good}. Partition $A$ by $s(a)$, into at most $P_N$ classes. In a fixed class with smooth part $s$, map $a$ to $(S(t(a)),u(a))$ where $u(a)=(\chi_1(a),\ldots,\chi_d(a))$. The pairs are distinct by injectivity of the rough-factor representation and uniqueness of the smooth part. If $r$ pairs had equal set intersections and canonical word coordinates, Lemma~\ref{lem:rough} would imply that the rough-factor pairwise gcds are all equal; multiplying by the common $s$ would give \eqref{eq:good}. Thus the class contains at most $H_r(k_N,d)$ members. Summing proves \eqref{eq:upper}. Lemma~\ref{lem:partite} and the definitions of $b_r,w_r$ give the remaining inequalities.
+\end{proof}
+
+For $d=o(K(N))$ this already gives the upper bound in \eqref{eq:main}, with no need to estimate the number of different color values. For $d/K(N)\to\alpha<\infty$, Proposition~\ref{prop:rate} and \eqref{eq:scales} give the upper bound $h_r(\alpha)$ in \eqref{eq:critical}.
+
+\section{Matching lower bounds by embedding finite gadgets}
+\begin{lemma}[Squarefree realization of mixed families]\label{lem:embed}
+Let $\F$ be an avoiding family of $m$ distinct pairs $(S,u)$ of set rank at most $k$, word length $d$, on a set ground universe of size $v$. Using disjoint primes $p_1,\ldots,p_v,q_1,\ldots,q_m$, the numbers
+\[
+ a_i=q_i\prod_{j\in S_i}p_j\quad(1\le i\le m)
+\]
+are distinct and squarefree and avoid \eqref{eq:good} under the colorings $\chi_j(a_i)=(u_i)_j$. They are all bounded by $(\max_j p_j)^k\max_i q_i$, with the empty product interpreted as $1$.
+\end{lemma}
+\begin{proof}
+The distinct private primes ensure injectivity even if set components repeat. For different $i,i'$ the gcd is exactly the product of $p_j$ over $S_i\cap S_{i'}$, since no private prime occurs in another number. Unique factorization translates equality of pairwise gcds into equality of pairwise intersections. The assertion follows from the avoidance condition for $\F$. All products are squarefree.
+\end{proof}
+
+Private primes are important: without them, a mixed family can contain different pairs with the same set component, so its image might fail to be a set of distinct integers. Their logarithmic cost is negligible in the construction below.
+
+\begin{proof}[Proof of Theorems~\ref{thm:main} and \ref{thm:critical}]
+The upper bounds were proved after Proposition~\ref{prop:upper}. Fix a finite slope $\alpha\ge0$, an integer $k_0\ge1$, and a real $0<\varepsilon<1$. Set $d_0=\floor{\alpha k_0}$ and choose an extremal mixed family of $m_0=H_r(k_0,d_0)$ pairs. Pad its set components to size $k_0$ as in Lemma~\ref{lem:product}; denote the resulting finite set universe size by $v_0$. We may discard unused elements. Now form the $t$-fold disjoint union product of this family, with concatenated words. Lemma~\ref{lem:product} and its proof give $m_0^t$ distinct avoiding pairs, with rank $tk_0$, word length $td_0$, and set universe of size at most $tv_0$.
+
+Take $t=\floor{(1-\varepsilon)K(N)/k_0}$. For all large $N$, $t\ge1$ and $td_0\le d(N)$. Indeed for $\alpha>0$ the latter follows from $td_0\le(1-\varepsilon)\alpha K(N)$ and $d(N)/K(N)\to\alpha$; for $\alpha=0$ it is automatic since $d_0=0$. Extra coloring coordinates may be chosen constant.
+
+Let $p_j$ now denote the $j$th prime. Apply Lemma~\ref{lem:embed} using the first $tv_0$ primes for the set universe and the next $m_0^t$ primes for the private primes. The standard prime bound $p_j=O(j\log(2j))$ (a consequence of the prime number theorem) shows
+\begin{align*}
+ \log p_{tv_0}^{tk_0}&\le tk_0\bigl(\log t+\log\log t+O_{v_0}(1)\bigr)
+       =(1-\varepsilon+o(1))\log N,\\
+ \log p_{tv_0+m_0^t}&=O_{v_0,m_0}(t+\log(2t))=o(\log N).
+\end{align*}
+Here $k_0,v_0,m_0$ and $\varepsilon$ are fixed while $N\to\infty$; in the first line the displayed asymptotic describes the upper estimate. It follows that every constructed integer is at most $N$ for sufficiently large $N$. We have obtained
+\[
+ \liminf_{N\to\infty}\frac{\log F_r(N,d(N))}{K(N)}
+ \ge \frac{1-\varepsilon}{k_0}\log H_r(k_0,\floor{\alpha k_0}).
+\]
+First let $\varepsilon\downarrow0$ for fixed $k_0$, then take the supremum over $k_0$. The result is $h_r(\alpha)$ by definition. Together with the upper bound this proves \eqref{eq:critical}. The construction uses only squarefree integers; hence the same upper and lower asymptotics hold for that restricted problem. Finally $h_r(0)=\log b_r$ proves \eqref{eq:main}, including $d=0$ and $d=1$.
+\end{proof}
+
+\section{The regime of many arbitrary colorings}
+An avoiding family of distinct length-$d$ words can label arbitrary distinct integers: any canonical $r$-tuple of integers would already contradict the word avoidance property. In particular, for every $N,d$,
+\begin{equation}\label{eq:wordlower}
+ F_r(N,d)\ge\min\{N,W_r(d)\}.
+\end{equation}
+The word construction makes no use of gcds, which is the reason the asymptotics eventually change character.
+
+\begin{proof}[Proof of Theorem~\ref{thm:large}]
+If $d/K(N)\to\infty$, we have $d\to\infty$ and $\log W_r(d)=d(\log w_r+o(1))$. Thus \eqref{eq:wordlower} gives the desired lower bound on $\log F_r$. For the upper bound use \eqref{eq:wupper} and $F_r\le N$:
+\[
+ \log F_r(N,d)\le \min\{\log N,\ d\log w_r+O_r(K(N))\}.
+\]
+As $K(N)=o(d)$ and $K(N)=o(\log N)$, these bounds give \eqref{eq:large}, including sequences crossing the saturation scale.
+
+To prove the stronger assertion of exact saturation above the threshold, let $\eta>0$. The limit defining $w_r>1$ ensures $W_r(d)\ge N$ when $d\ge(1+\eta)\log N/\log w_r$, for sufficiently large $N$: choose the error in $\log W_r(d)/d$ smaller than $\eta\log w_r/(1+\eta)$. Then \eqref{eq:wordlower} gives $F_r=N$ exactly. Conversely, if $F_r=N$, \eqref{eq:wupper} implies
+\[
+ d\ge\frac{\log N}{\log w_r}-k_N-\frac{k_N+\log P_N}{\log w_r}
+   =\frac{\log N}{\log w_r}-O_r(K(N)).
+\]
+This proves \eqref{eq:saturation} and the two stated threshold implications. Monotonicity in $d$ and the $(r-1)$-letter word construction show that the minimum $D_r(N)$ is well-defined.
+\end{proof}
+
+\begin{corollary}[Finite comparison to the pure word threshold]\label{cor:word}
+Define $D_r^{\mathrm{word}}(N)=\min\{d:W_r(d)\ge N\}$. For sufficiently large $N$,
+\[
+ D_r^{\mathrm{word}}(N)-k_N-
+ \ceil{\frac{k_N+\log P_N}{\log(r-1)}}
+ \ \le D_r(N)\le D_r^{\mathrm{word}}(N).
+\]
+In particular the effect of the gcd constraint on the minimum coloring budget is at most $O_r(K(N))$ relative to the pure word problem, without requiring a convergence rate for $W_r(d)^{1/d}$.
+\end{corollary}
+\begin{proof}
+The right inequality is \eqref{eq:wordlower}. If $d=D_r(N)$, then \eqref{eq:upper} and \eqref{eq:partite} give $W_r(k_N+d)\ge N/(P_N\e^{k_N})$. Let $e=\ceil{(k_N+\log P_N)/\log(r-1)}$. The product construction implies $W_r(k_N+d+e)\ge W_r(k_N+d)(r-1)^e\ge N$. This proves the other inequality.
+\end{proof}
+
+\begin{remark}[Explicit small word gadget]
+For $r=3$, $W_3(3)\ge9$ follows from the nine words $(x,y,x^2+y^2)$ over $\mathbb F_3$. Three distinct words canonical in each coordinate would sum to zero in every coordinate, hence be the three points of an affine line. If the first two coordinates of its direction are $(a,b)$, equality of the quadratic and linear third-coordinate laws gives $a^2+b^2=0$ in $\mathbb F_3$, forcing $a=b=0$. The first two coordinates would then be equal across the three words, so the words would be equal, a contradiction. Hence $w_3\ge9^{1/3}>2$. In particular $3\ceil{\log N/\log9}$ colorings suffice to avoid common canonical triples on the whole interval, using the direct word product. This example is a standard cap-set-type construction, not a novelty claim.
+\end{remark}
+
+\section{Further consequences}
+\subsection{Canonical sunflower families with distinct set components}
+Let $C_r(k,d)$ be the maximum size of a family of distinct sets of rank at most $k$ admitting $d$ colorings with no commonly canonical $r$-sunflower. Although $H_r$ allows repeated set components, this distinction costs at most one unit of rank.
+\begin{proposition}\label{prop:distinct}
+For $k\ge1$ and $d\ge0$,
+\[
+ \max\{M_r(k),H_r(k-1,d)\}\le C_r(k,d)\le H_r(k,d).
+\]
+Consequently for any $d(k)/k\to\alpha\in[0,\infty)$,
+\[
+ \lim_{k\to\infty}\frac{\log C_r(k,d(k))}{k}=h_r(\alpha).
+\]
+For one coloring the optimal exponential growth base is exactly $b_r$.
+\end{proposition}
+\begin{proof}
+The upper bound is immediate from the definitions. The first lower bound uses an uncolored sunflower-free family with constant colorings. For the other lower bound, take an extremal rank-$(k-1)$ mixed family and append a private element to each set component (one per pair). The new set components are distinct, and all pairwise intersections between different pairs are unchanged. Use word coordinates as colorings. A canonical sunflower would violate avoidance in the mixed family. The limiting identity follows from Proposition~\ref{prop:rate} applied at ranks $k$ and $k-1$, with $d/(k-1)\to\alpha$.
+\end{proof}
+
+\subsection{Supersaturation and disjoint configurations}
+The results are uniform over colorings and over all subsets of an interval. They imply many witnesses above the threshold, not just one.
+\begin{corollary}\label{cor:super}
+Put $F=F_r(N,d)$. For a subset $A\subseteq[N]$ of size $m\ge2F$ equipped with any $d$ colorings, the number $E$ of unordered $r$-element subsets satisfying \eqref{eq:good} is at least
+\[
+ E\ge\frac{m^r}{2^r F^{r-1}}.
+\]
+For every $m>F$, at least $\ceil{(m-F)/r}$ pairwise disjoint such subsets exist.
+\end{corollary}
+\begin{proof}
+Consider the $r$-uniform hypergraph on $A$ consisting of the good tuples. Its independence number is at most $F$ by definition. Independently keep vertices with probability $p=2F/m\le1$. Deleting one vertex for each edge of the resulting induced hypergraph leaves an independent set of size at least its initial number of vertices minus its initial number of edges. Taking expectations gives $F\ge pm-p^rE=2F-p^rE$, and rearranging proves the first claim. For the second claim greedily remove a good $r$-tuple while more than $F$ vertices remain; when the process stops, at least $m-F$ vertices have been removed, in disjoint groups of $r$.
+\end{proof}
+
+For example, for $d=o(K(N))$ and fixed $\delta>0$, every subset of size at least $\exp((\log b_r+\delta)K(N))$ has, for all large $N$, common canonical equal-GCD tuples under every collection of $d$ arbitrary colorings. The supersaturation estimate gives exponentially many tuples on the same scale. Both statements are uniform over the choice of subsets and colorings.
+
+\section{Relation to the literature and further questions}
+The ordinary equal-GCD problem is Erd\H{o}s problem 535 \cite{erdos,forum}; the reduction via prime-power layers and smooth/rough parts is classical in substance. We make no priority claim for those tools or for the uncolored exact limit C09, already in ProveIt. The important new step relative to \cite{sparse} is to absorb arbitrary colorings into a single sunflower problem, and then to recognize and realize a mixed capacity at the scale where the number of colorings grows. This removes the factor of two in the explicitly posed canonical constant question. A targeted search also found work of Sullivan and Winkel \cite{sullivan} on structured sunflowers and canonical Ramsey properties, in a model-theoretic setting; it does not appear to address the finite equal-GCD rate law from its abstract. A complete literature-priority determination has not been performed.
+
+The imported fixed-base result is used only to bound $M_r(k)$ exponentially, making the capacities finite and supplying a well-defined finite logarithmic scale. The remaining arguments above are elementary given that bound and the standard estimate for the $j$th prime. The paper proves the stated implications, not an independent proof of the imported theorem, and is not a Lean verification. The accompanying finite Python tests check the encodings, example families and small extremal instances, not the asymptotic theorem.
+
+Some natural next questions are:
+\begin{enumerate}
+\item Does $w_r=b_r$? The inequalities $w_r\le b_r\le\e w_r$ leave a real gap. An affirmative answer would explicitly determine the entire function $h_r$ as an affine function.
+\item If the two bases differ, can the mixed rate be evaluated, or can one prove strict improvement over $\log b_r+\alpha\log w_r$ for some $\alpha$? Concavity and the partite comparison constrain such an improvement.
+\item Can one replace the $o(K(N))$ error in the subcritical arithmetic theorem by a uniform explicit remainder in terms of finite sunflower extremal functions? This would give effective bounds near the canonical threshold.
+\item At the full-interval threshold, what is the finer difference $D_r^{\mathrm{word}}(N)-D_r(N)$? Corollary~\ref{cor:word} bounds it by $O_r(K(N))$, but does not determine its true order.
+\item What analogues hold for pairwise least common multiples, for simultaneous constraints involving gcd and lcm, or for arbitrary equivalence patterns imposed on the colors rather than the canonical dichotomy?
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{openai} OpenAI, \emph{An exponential bound for sunflowers}, 24 November 2026, Theorem \texttt{thm:main}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-exponential-bound-for-sunflowers-November-24-2026/build/intro.tex}{Pinned source}.
+\bibitem{webcat} ProveIt, web theorem catalog, OpenAI family 379.7, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.7-an-exponential-bound-for-sunflowers.md}{statement and source references}, accessed 2 December 2026; Git blob \texttt{dd3226132a3897117a99959861d0229c2a4f79be}.
+\bibitem{highlights} ProveIt, \emph{Theorem highlights}, results B07 and C09. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/highlights.tex}{Source}, accessed 2 December 2026; Git blob \texttt{df99e0cd7062de5c9cf5b19486d402d9ecc33d3e}.
+\bibitem{sparse} ProveIt, \emph{Sparse Canonical Ramsey Theory from Quasipolynomial Szemer\'edi and Fixed-Base Sunflower Bounds}, 2 December 2026, Sections 6--7. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/sparse_canonical_ramsey/sparse_canonical_ramsey.tex}{Source}, Git blob \texttt{8faa5c398a2a0b7ace8ce06250f70c7274af1841}.
+\bibitem{erdos} P. Erd\H{o}s, \emph{On some problems in elementary number theory}, 1964, pp.~644--646; \href{https://www.erdosproblems.com/535}{Erd\H{o}s Problems 535}.
+\bibitem{forum} Erd\H{o}s Problems, \href{https://www.erdosproblems.com/forum/thread/535}{Problem 535 discussion}, including the April 2026 note on prime-power layers and the smooth/rough decomposition; accessed 2 December 2026.
+\bibitem{sullivan} R. Sullivan and J. Winkel, \emph{Structured sunflowers and canonical Ramsey properties}, \href{https://arxiv.org/abs/2602.04610}{arXiv:2602.04610}, 2026; R. Sullivan, \href{https://hexagonmath.org/2611.00610v1}{A strengthening of some results of that paper}, Hexagon, 19 November 2026. Related terminology; not used as a mathematical input.
+\end{thebibliography}
+\end{document}

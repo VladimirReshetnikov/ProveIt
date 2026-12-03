@@ -1,0 +1,260 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{120, 42, 34}
+\definecolor{shade}{RGB}{250, 242, 240}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Further Exact Matrix-Algorithm Speed-Ups from Rectangular Matrix Multiplication},
+  pdfauthor={Research Note}
+}
+
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\parindent}{15pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Further Matrix-Algorithm Speed-Ups}}
+\fancyhead[R]{\small\textsc{Consequences of ProveIt Catalog Input A04}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Catalog Input}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Otilde}{\widetilde{O}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{shade}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\title{\vspace{-1.2em}\textbf{\color{primary}Further Exact Matrix-Algorithm Speed-Ups from Rectangular Matrix Multiplication}}
+\author{Derived from the ProveIt Theorem Catalog (\texttt{A04})}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish exact closed-form asymptotic speed-ups for five additional core matrix-computation problems, conditional on the exact square and rectangular matrix multiplication exponent theorem recorded as entry \texttt{A04} in the ProveIt theorem catalog (snapshot \texttt{6e4c1b0a}, 1 December 2026): $\omega(F) = 9/4$, dual exponent $\alpha(F) = 1/2$, and $\omega(x, y, z) = x + y + \max\{0, (x+y)z - xy\}^2 / (4xyz)$ for $x \ge y \ge z > 0$ over every field $F$. Specifically, we prove:
+(1) the $(\max, \min)$-matrix product and directed all-pairs bottleneck paths (APBP) run in $O(n^{21/8 + \varepsilon}) = O(n^{2.625 + \varepsilon})$ time (improving on $O(n^{2.6858})$);
+(2) the equality product (and all-pairs Hamming distance) of two $n \times n$ matrices runs in $O\bigl(n^{\frac{13 - \sqrt{7}}{4} + \varepsilon}\bigr) \approx O(n^{2.58856 + \varepsilon})$ time (improving on $O(n^{2.6598})$);
+(3) dynamic matrix inversion (and dynamic determinant/rank and $s$-$t$ reachability) under single-entry updates achieves an exact trade-off curve with balanced update and query time $O\bigl(n^{\frac{1 + \sqrt{3}}{2} + \varepsilon}\bigr) \approx O(n^{1.36603 + \varepsilon})$ (improving on $O(n^{1.407})$), and $O(n^{1.5 + \varepsilon})$ amortized update time for $O(n)$ queries (improving on $O(n^{1.543})$);
+(4) output-sensitive Boolean matrix multiplication with $z = n^\zeta$ ones in the output runs in optimal $O(n^{2 + \varepsilon})$ time up to $z = n^{1/2}$ (improving on $n^{0.3213}$) and in exact closed-form time $O\bigl(n^{\frac{3\zeta + 7 - \sqrt{\zeta^2 + 2\zeta - 1}}{4} + \varepsilon}\bigr)$ for $\zeta \in [1/2, 5/4]$; and
+(5) batch linear system solving $AX = B$ with $k = n^\gamma$ right-hand sides runs in optimal $O(n^{2 + \varepsilon})$ time up to $k = n^{1/2}$, while square $(\min, +)$-product with integer entries in $[-n^t, n^t]$ runs in $O(n^{9/4 + t + \varepsilon})$ time, remaining truly subcubic up to $t < 3/4$.
+\end{abstract}
+
+\section{Catalog Input and Exact Rectangular Specializations}
+
+Throughout this paper, we work unconditionally \emph{as algorithmic reductions} from entry \texttt{A04} of the ProveIt theorem catalog~\cite{ProveIt2026}.
+
+\begin{hypothesis}[\texttt{A04}: Exact Square and Rectangular Matrix Multiplication Exponents]\label{hyp:A04}
+For every field $F$, $\omega(F) = 9/4$ and $\alpha(F) = 1/2$. For positive real weights ordered $x \ge y \ge z > 0$, the rectangular exponent in division-free arithmetic programs over $F$ is
+\begin{equation}\label{eq:A04}
+  \omega(x, y, z) = x + y + \frac{\max\{0,\, (x + y)z - xy\}^2}{4xyz},
+\end{equation}
+and $\omega(x, y, z)$ is symmetric in all permutations of $(x, y, z)$.
+\end{hypothesis}
+
+As in our companion analysis, because~\eqref{eq:A04} holds over every finite field $\F_p$, multiplying $\lceil n^x \rceil \times \lceil n^y \rceil$ and $\lceil n^y \rceil \times \lceil n^z \rceil$ integer matrices with polynomially bounded entries $[-n^c, n^c]$ runs deterministically in $O(n^{\omega(x,y,z)+\varepsilon})$ bit operations and word-RAM time for every $\varepsilon > 0$ (by working modulo a prime $p > 4 n^{y+2c}$). We repeatedly use the two exact specializations:
+\begin{equation}\label{eq:specializations}
+  \omega(1, 1, z) = \begin{cases}
+    2 & (0 < z \le \tfrac{1}{2}), \\
+    1 + z + \frac{1}{4z} & (\tfrac{1}{2} \le z \le 1),
+  \end{cases}
+  \qquad\text{and}\qquad
+  \omega(1, 1+g, 1) = 2 + g + \frac{1}{4(1+g)} \quad (g \ge 0).
+\end{equation}
+
+\section{$(\max, \min)$-Matrix Product and All-Pairs Bottleneck Paths}
+
+Given $A, B \in \R^{n \times n}$, their $(\max, \min)$-product (also called the bottleneck or fuzzy matrix product) is defined by $C[i, j] = \max_{k \in [n]} \min(A[i, k], B[k, j])$. Iterating the $(\max, \min)$-product $\lceil \log_2 n \rceil$ times via repeated squaring solves All-Pairs Bottleneck Paths (APBP) in directed $n$-vertex graphs. Following the bucketing framework of Vassilevska, Williams, and Yuster~\cite{VWY2009} and Duan and Pettie~\cite{DuanPettie2009}, we obtain an exact closed-form speed-up.
+
+\begin{theorem}[Exact $(\max, \min)$-Product and Directed APBP]\label{thm:maxmin}
+Assume Catalog Input~\ref{hyp:A04}. For every $\varepsilon > 0$, the $(\max, \min)$-product of two $n \times n$ real matrices and directed All-Pairs Bottleneck Paths on an $n$-vertex graph can be computed deterministically in time
+\[
+  O\!\left(n^{21/8 + \varepsilon}\right) = O\!\left(n^{2.625 + \varepsilon}\right).
+\]
+\end{theorem}
+
+\begin{proof}
+Since $\max_k \min(A[i, k], B[k, j]) = \max\bigl(C_1[i, j], C_2[i, j]\bigr)$ where $C_1[i, j] = \max\{A[i, k] : A[i, k] \le B[k, j]\}$ and $C_2[i, j] = \max\{B[k, j] : B[k, j] \le A[i, k]\}$, by symmetry (transposing $A$ and $B$) it suffices to compute $C_1$.
+
+Fix $g \in (0, 1)$ and set $s = \lceil n^g \rceil$. Sort all $2n^2$ entries of $A$ and $B$ together in nonincreasing order (placing $B$-entries before $A$-entries on ties, so $A[i, k] \le B[k, j]$ holds whenever $B[k, j]$ precedes $A[i, k]$), and partition the sorted list into $s$ consecutive buckets $M_1, \dots, M_s$, each of size at most $\lceil 2n^{2-g} \rceil$. Write $L_r = M_r \cap A$ and $Q_r = M_r \cap B$. Every valid witness $k$ with $A[i, k] \le B[k, j]$ falls into one of two cases:
+
+\begin{enumerate}
+  \item \emph{Cross-bucket witnesses ($A[i, k] \in L_r$ and $B[k, j] \in Q_{r'}$ with $r' < r$):}
+  For each bucket $r \in [s]$, split every row $i$ of $A$ that contains more than $\lceil n^{1-g} \rceil$ entries in $L_r$ into consecutive value-ordered chunks of size at most $\lceil n^{1-g} \rceil$. Because $|L_r| \le \lceil 2n^{2-g} \rceil$, the total number of row-chunks in bucket $r$ is at most $n + \lceil 2n^{2-g} \rceil / \lceil n^{1-g} \rceil \le 3n$. Form the $(\le 3n) \times n$ binary matrix $\widehat{A}^{(r)}$ (with a $1$ at $(\text{chunk}, k)$ iff $(i, k)$ lies in that chunk) and the $n \times n$ binary matrix $B^{(< r)}$ (with $B^{(< r)}[k, j] = 1$ iff $B[k, j] \in \bigcup_{p < r} Q_p$). Computing $\widehat{P}^{(r)} = \widehat{A}^{(r)} \star B^{(< r)}$ for all $r = 1, \dots, s$ via square integer matrix multiplication takes $O(s \cdot n^{\omega + \varepsilon}) = O(n^{g + \omega + \varepsilon})$ time. For each $(i, j) \in [n]^2$, locate the first bucket $r^*$ and highest-value chunk of row $i$ with $\widehat{P}^{(r^*)}[\text{chunk}, j] = 1$, and scan its at most $\lceil n^{1-g} \rceil$ entries to find the exact maximum $A[i, k]$ with $B^{(< r^*)}[k, j] = 1$. Total scan time is $O(n^2 \cdot n^{1-g}) = O(n^{3-g})$.
+
+  \item \emph{Intra-bucket witnesses ($A[i, k] \in L_r$ and $B[k, j] \in Q_r$ for the same $r$):}
+  Let $a_{r, k}$ be the number of entries of $L_r$ in column $k$ of $A$, and $b_{r, k}$ the number of entries of $Q_r$ in row $k$ of $B$.
+  \begin{itemize}
+    \item \emph{Light pairs} ($a_{r, k} \le n^{1-g}$ or $b_{r, k} \le n^{1-g}$): enumerate all pairs $(i, j)$ directly and update $C_1[i, j]$. Since $\sum_{r, k} a_{r, k} = \sum_{r, k} b_{r, k} = n^2$, the total work is at most $n^{1-g} \sum_{r, k}(a_{r, k} + b_{r, k}) = 2 n^{3-g}$.
+    \item \emph{Heavy pairs} ($a_{r, k} > n^{1-g}$ and $b_{r, k} > n^{1-g}$): for each heavy $(r, k)$, sort the $a_{r, k} + b_{r, k}$ entries of column $k$ of $L_r$ and row $k$ of $Q_r$ in nonincreasing order and partition them into sub-buckets of size at most $\lceil n^{1-g} \rceil$. Across all $(r, k)$, there are at most $2 n^{1+g}$ sub-buckets, so scanning all intra-sub-bucket pairs takes $O(n^{1+g} \cdot (n^{1-g})^2) = O(n^{3-g})$ time. For cross-sub-bucket pairs within a fixed bucket $r$, the number of sub-buckets across all heavy $k$ in bucket $r$ is $c_r \le |M_r| / n^{1-g} + n \le 3n$. Using the same $(\le 3n)$ row-chunks of $L_r$ as rows of a $(\le 3n) \times c_r$ binary matrix $\widetilde{A}^{(r)}$ (marking which sub-bucket $(k, q)$ each entry belongs to) and a $c_r \times n$ binary matrix $\widetilde{B}^{(r)}$ (marking whether $B[k, j]$ lies in a strictly earlier sub-bucket of $(r, k)$), computing $\widehat{H}^{(r)} = \widetilde{A}^{(r)} \star \widetilde{B}^{(r)}$ takes $O(n^{\omega + \varepsilon})$ time per bucket $r$, hence $O(n^{g + \omega + \varepsilon})$ total. Scanning the highest-value winning chunk of row $i$ for each $(i, j)$ takes $O(n^{3-g})$ time.
+  \end{itemize}
+\end{enumerate}
+
+The total runtime is $O(n^{g + \omega + \varepsilon} + n^{3-g})$. Balancing $g + \omega = 3 - g$ gives $g^* = (3 - \omega)/2 = (3 - 9/4)/2 = 3/8$, yielding $O(n^{(3 + \omega)/2 + \varepsilon}) = O(n^{21/8 + \varepsilon})$. Repeating $\lceil \log_2 n \rceil$ times solves directed APBP in the same asymptotic exponent.
+\end{proof}
+
+\section{Equality Product and All-Pairs Hamming Distance}
+
+Given $A, B \in \Sigma^{n \times n}$ over an arbitrary alphabet $\Sigma$, their \emph{equality product} is $E[i, j] = \bigl|\{k \in [n] : A[i, k] = B[k, j]\}\bigr|$. Setting $B = A^T$ yields the \emph{all-pairs Hamming distance} matrix $H[i, j] = n - E[i, j]$ for $n$ strings of length $n$.
+
+\begin{theorem}[Exact Equality Product and All-Pairs Hamming Distance]\label{thm:equality}
+Assume Catalog Input~\ref{hyp:A04}. For every $\varepsilon > 0$, the equality product of two $n \times n$ matrices (and all-pairs Hamming distance for $n$ vectors in $\Sigma^n$) can be computed deterministically in time
+\[
+  O\!\left(n^{\frac{13 - \sqrt{7}}{4} + \varepsilon}\right) \approx O\!\left(n^{2.588562 + \varepsilon}\right).
+\]
+\end{theorem}
+
+\begin{proof}
+Fix a frequency threshold $\Delta = \lceil n^{1 - g} \rceil$ with $g \in (0, 1)$. For each $k \in [n]$ and each symbol $x \in \Sigma$, let $a_{k, x} = |\{i : A[i, k] = x\}|$ and $b_{k, x} = |\{j : B[k, j] = x\}|$. Call $(k, x)$ \emph{heavy} if both $a_{k, x} \ge \Delta$ and $b_{k, x} \ge \Delta$, and \emph{light} otherwise.
+\begin{itemize}
+  \item \emph{Light pairs:} For each light $(k, x)$, increment $E[i, j]$ over all $(i, j)$ with $A[i, k] = B[k, j] = x$. Since $\sum_{k, x} a_{k, x} = \sum_{k, x} b_{k, x} = n^2$, the total work is at most $\Delta \sum_{k, x} (a_{k, x} + b_{k, x}) = O(n^{3 - g})$.
+  \item \emph{Heavy pairs:} For each $k \in [n]$, there are at most $n / \Delta \le n^g$ heavy symbols, so the total number of heavy pairs $(k, x)$ across all $k \in [n]$ is $H \le n^{1+g}$. Form an $n \times H$ binary matrix $\widetilde{A}$ with $\widetilde{A}[i, (k, x)] = 1 \iff A[i, k] = x$ and an $H \times n$ binary matrix $\widetilde{B}$ with $\widetilde{B}[(k, x), j] = 1 \iff B[k, j] = x$. Then $(\widetilde{A}\widetilde{B})[i, j]$ counts all heavy matches for $(i, j)$, and by~\eqref{eq:specializations} it is computed in time $O(n^{\omega(1, 1+g, 1) + \varepsilon}) = O(n^{2 + g + \frac{1}{4(1+g)} + \varepsilon})$.
+\end{itemize}
+Balancing $2 + g + \frac{1}{4(1+g)} = 3 - g$ yields $8g^2 + 4g - 3 = 0$, with unique positive root $g^* = \frac{\sqrt{7} - 1}{4} \approx 0.411438$, giving runtime $O(n^{3 - g^* + \varepsilon}) = O\bigl(n^{\frac{13 - \sqrt{7}}{4} + \varepsilon}\bigr)$.
+\end{proof}
+
+\section{Dynamic Matrix Inverse, Rank, and Reachability}
+
+We next analyze Sankowski's dynamic matrix inverse data structure~\cite{Sankowski2004} under single-entry updates $A[i, j] \leftarrow A[i, j] + \delta$ (assuming $A$ remains nonsingular over a field $F$, e.g., a finite field $\F_p$ for randomized dynamic reachability and rank).
+
+\begin{theorem}[Dynamic Matrix Inverse Trade-Off and Balanced Optimum]\label{thm:dynamic-inv}
+Assume Catalog Input~\ref{hyp:A04}. For any $\beta \in [1/2, 1]$ and $\varepsilon > 0$, an invertible $n \times n$ matrix $A$ over $F$ can be maintained under single-entry updates $A[i, j] \leftarrow A[i, j] + \delta$ and single-entry inverse queries $A^{-1}[i, j]$ with:
+\begin{equation}\label{eq:dyn-tradeoff}
+  \text{amortized update time } O\!\left(n^{\max\left(2\beta,\, 1 + \frac{1}{4\beta}\right) + \varepsilon}\right),
+  \qquad
+  \text{worst-case query time } O\!\left(n^{2\beta}\right).
+\end{equation}
+In particular:
+\begin{enumerate}
+  \item[(a)] At $\beta^* = \frac{1 + \sqrt{3}}{4} \approx 0.683013$, both amortized update time and worst-case query time are $O\bigl(n^{\frac{1 + \sqrt{3}}{2} + \varepsilon}\bigr) \approx O(n^{1.366025 + \varepsilon})$ (and hence dynamic $s$-$t$ reachability in directed graphs achieves the same bound).
+  \item[(b)] At $\beta = 1/2$, worst-case query time is $O(n)$ with amortized update time $O(n^{1.5 + \varepsilon})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Maintain a base matrix $A_0$, its inverse $M_0 = A_0^{-1}$, and a buffer of $t \le s = \lceil n^\beta \rceil$ accumulated single-entry updates $A = A_0 + U V^T$, where each column of $U \in F^{n \times t}$ is a standard basis vector $e_{i_r}$ and each column of $V \in F^{n \times t}$ is $\delta_r e_{j_r}$. By the Sherman--Morrison--Woodbury identity,
+\[
+  A^{-1} = M_0 - M_0 U \bigl(I_t + V^T M_0 U\bigr)^{-1} V^T M_0.
+\]
+Maintain the $t \times t$ matrix $C = (I_t + V^T M_0 U)^{-1}$ explicitly.
+\begin{itemize}
+  \item \emph{Query$(i, j)$:} Since $U, V$ have one nonzero per column, the row vector $e_i^T M_0 U \in F^{1 \times t}$ and column vector $V^T M_0 e_j \in F^{t \times 1}$ are read directly from $M_0$ in $O(t)$ time, and $(e_i^T M_0 U)\, C\, (V^T M_0 e_j)$ is evaluated in $O(t^2) = O(n^{2\beta})$ time.
+  \item \emph{Update$(i, j, \delta)$:} Appending one column to $U$ and $V$ borders $I_t + V^T M_0 U$ by one row and one column (computed in $O(t)$ time from $M_0$). Updating the inverse $C$ of a bordered matrix via Schur complements takes $O(t^2) = O(n^{2\beta})$ operations.
+  \item \emph{Rebuild (every $s = \lceil n^\beta \rceil$ updates):} Recompute $M_0 \leftarrow M_0 - ((M_0 U) C)(V^T M_0)$ and reset $t = 0$. Reading $M_0 U$ ($n \times s$) and $V^T M_0$ ($s \times n$) takes $O(ns)$ time; computing $(M_0 U) C$ ($n \times s$ by $s \times s$) takes $O(n^{\omega(1, \beta, \beta) + \varepsilon}) \le O(n^{\omega(1, 1, \beta) + \varepsilon})$ time; and multiplying by $V^T M_0$ ($n \times s$ by $s \times n$) takes $O(n^{\omega(1, 1, \beta) + \varepsilon})$ time. Amortized over $s = \lceil n^\beta \rceil$ updates, the rebuild cost per update is $O(n^{\omega(1, 1, \beta) - \beta + \varepsilon}) = O(n^{1 + \frac{1}{4\beta} + \varepsilon})$ by~\eqref{eq:specializations}.
+\end{itemize}
+Combining the update and amortized rebuild costs gives~\eqref{eq:dyn-tradeoff}. Setting $2\beta = 1 + \frac{1}{4\beta}$ yields $8\beta^2 - 4\beta - 1 = 0$, whose positive root is $\beta^* = \frac{1 + \sqrt{3}}{4}$, giving $2\beta^* = \frac{1 + \sqrt{3}}{2}$. Setting $\beta = 1/2$ gives $O(n)$ queries and $O(n^{1.5 + \varepsilon})$ amortized updates. For dynamic $s$-$t$ reachability, applying Sankowski's randomized adjoint reduction over a random prime field $\F_p$ ($p = \Theta(n^c)$) gives the identical complexity.
+\end{proof}
+
+\section{Output-Sensitive BMM, Batch Solving, and Bounded-Entry Distance Product}
+
+\begin{theorem}[Output-Sensitive Boolean Matrix Multiplication]\label{thm:output-bmm}
+Assume Catalog Input~\ref{hyp:A04}. Let $A, B \in \{0, 1\}^{n \times n}$ be Boolean matrices whose Boolean product $C = A \star B$ has at most $z = n^\zeta$ ones ($\zeta \in [0, 2]$). For every $\varepsilon > 0$, $C$ can be computed deterministically in $O(n^{\psi(\zeta) + \varepsilon})$ time, where
+\begin{equation}\label{eq:output-bmm}
+  \psi(\zeta) = \begin{cases}
+    2 & \text{if } 0 \le \zeta \le \tfrac{1}{2}, \\[4pt]
+    \dfrac{3\zeta + 7 - \sqrt{\zeta^2 + 2\zeta - 1}}{4} & \text{if } \tfrac{1}{2} \le \zeta \le \tfrac{5}{4}, \\[8pt]
+    \dfrac{9}{4} & \text{if } \tfrac{5}{4} \le \zeta \le 2.
+  \end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $\zeta \ge 5/4$, dense BMM takes $O(n^{9/4 + \varepsilon})$ time. For $\zeta < 5/4$, following Lingas~\cite{Lingas2011}, fix $g \in [1/2, 1]$ and partition the $n$ columns of $B$ into $s = \lceil n^g \rceil$ blocks $J_1, \dots, J_s$ of size at most $\lceil n^{1-g} \rceil$. Form the $n \times s$ Boolean matrix $\widehat{B}$ by taking the bitwise OR of the columns in each block $J_q$, and compute $\widehat{C} = A \star \widehat{B}$ in $O(n^{\omega(1, 1, g) + \varepsilon})$ time. Now $\widehat{C}[i, q] = 1$ iff row $i$ of $C$ contains at least one $1$ in column-block $J_q$, so $\widehat{C}$ has at most $z = n^\zeta$ ones. For each pair $(i, q)$ with $\widehat{C}[i, q] = 1$, compute the entries $C[i, j]$ ($j \in J_q$) directly by multiplying row $i$ of $A$ with $B[\cdot, J_q]$ in $O(n \cdot n^{1-g}) = O(n^{2 - g})$ time, for total resolution time $O(z n^{2-g}) = O(n^{\zeta + 2 - g})$.
+
+When $\zeta \le 1/2$, choosing $g = 1/2$ gives $\omega(1, 1, 1/2) = 2$ and $\zeta + 2 - 1/2 \le 2$, achieving optimal $O(n^{2 + \varepsilon})$ time. When $\zeta \in [1/2, 5/4]$, equating $\omega(1, 1, g) = 1 + g + \frac{1}{4g}$ with $\zeta + 2 - g$ yields $8g^2 - 4(\zeta + 1)g + 1 = 0$, with unique root $g^* = \frac{(\zeta + 1) + \sqrt{(\zeta + 1)^2 - 2}}{4} \in [1/2, 1]$, giving exponent $\zeta + 2 - g^* = \frac{3\zeta + 7 - \sqrt{\zeta^2 + 2\zeta - 1}}{4}$. (If $z$ is unknown in advance, standard doubling over $z = 1, 2, 4, \dots$ preserves the bound up to a logarithmic factor.)
+\end{proof}
+
+\begin{proposition}[Batch Linear System Solving and Bounded-Entry $(\min, +)$-Product]\label{prop:batch-minplus}
+Assume Catalog Input~\ref{hyp:A04}. For every $\varepsilon > 0$:
+\begin{enumerate}
+  \item[(a)] Given a precomputed factorization (or inverse) of an invertible $n \times n$ matrix $A \in F^{n \times n}$ and $k = \lceil n^\gamma \rceil$ right-hand sides $B \in F^{n \times k}$ ($\gamma \in (0, 1]$), solving $AX = B$ runs in optimal $O(n^{2 + \varepsilon})$ time for all $\gamma \le 1/2$, and in $O\bigl(n^{1 + \gamma + \frac{1}{4\gamma} + \varepsilon}\bigr)$ time for $\gamma \in [1/2, 1]$.
+  \item[(b)] Given $n \times n$ integer matrices $A, B$ with entries in $\{-M, \dots, M\} \cup \{+\infty\}$ where $M = \lceil n^t \rceil$, their $(\min, +)$-product runs in $O(n^{9/4 + t + \varepsilon})$ time, remaining truly subcubic for all $t < 3/4$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) follows directly from multiplying $A^{-1}$ ($n \times n$) by $B$ ($n \times n^\gamma$) via~\eqref{eq:specializations}. Part~(b) follows from polynomial encoding ($A[i, k] \mapsto X^{A[i, k] + M}$) and evaluation/interpolation at $4M + 1$ points in $\F_p$ ($p > \max(n, 4M + 1)$), performing $4M + 1$ square matrix multiplications over $\F_p$ in $O(M \cdot n^{\omega + \varepsilon}) = O(n^{9/4 + t + \varepsilon})$ time.
+\end{proof}
+
+\section{Summary of New Matrix Speed-Ups}
+
+Table~\ref{tab:matrix-speedups} summarizes our exact closed-form speed-ups against the best prior bounds using Williams--Xu--Xu--Zhou~\cite{WXXZ2024} ($\omega < 2.371552$, $\alpha > 0.321334$).
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of best prior exponents (using~\cite{WXXZ2024}) with the exact closed-form exponents proved here from ProveIt catalog input \texttt{A04}.}\label{tab:matrix-speedups}
+\vspace{4pt}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.13\linewidth}@{}}
+\toprule
+\textbf{Matrix Problem} & \textbf{Best Prior Bound} & \textbf{New Exact Exponent (This Paper)} & \textbf{Reference} \\
+\midrule
+$(\max, \min)$-product \& directed APBP & $O(n^{2.6858})$ & $O(n^{21/8 + \varepsilon}) = O(n^{2.625 + \varepsilon})$ & Thm.~\ref{thm:maxmin} \\
+Equality product \& all-pairs Hamming & $O(n^{2.6598})$ & $O(n^{\frac{13-\sqrt{7}}{4} + \varepsilon}) \approx O(n^{2.58856 + \varepsilon})$ & Thm.~\ref{thm:equality} \\
+Dynamic matrix inverse (balanced) & $O(n^{1.407})$ & $O(n^{\frac{1+\sqrt{3}}{2} + \varepsilon}) \approx O(n^{1.36603 + \varepsilon})$ & Thm.~\ref{thm:dynamic-inv}(a) \\
+Dynamic matrix inverse ($O(n)$ query) & $O(n^{1.543})$ update & $O(n^{3/2 + \varepsilon}) = O(n^{1.5 + \varepsilon})$ update & Thm.~\ref{thm:dynamic-inv}(b) \\
+Output-sensitive BMM ($O(n^{2+\varepsilon})$ regime) & $z \le n^{0.3213}$ & $z \le n^{1/2}$; exact $\frac{3\zeta+7-\sqrt{\zeta^2+2\zeta-1}}{4}$ on $[\frac{1}{2}, \frac{5}{4}]$ & Thm.~\ref{thm:output-bmm} \\
+Output-sensitive BMM at $z = n$ & $O(n^{2.260})$ & $O(n^{\frac{10-\sqrt{2}}{4} + \varepsilon}) \approx O(n^{2.14645 + \varepsilon})$ & Thm.~\ref{thm:output-bmm} \\
+Batch solving $AX = B$ ($O(n^{2+\varepsilon})$ regime) & $k \le n^{0.3213}$ RHS & $k \le n^{1/2}$ simultaneous RHS & Prop.~\ref{prop:batch-minplus}(a) \\
+Bounded-entry $(\min, +)$-product ($M = n^t$) & Subcubic for $t < 0.6284$ & $O(n^{9/4 + t + \varepsilon})$; subcubic for $t < 3/4$ & Prop.~\ref{prop:batch-minplus}(b) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{DuanPettie2009}
+R.~Duan and S.~Pettie, \emph{Fast algorithms for $(\max, \min)$-matrix multiplication and bottleneck shortest paths}, Proc. 20th ACM--SIAM SODA (2009), 384--391.
+
+\bibitem{Lingas2011}
+A.~Lingas, \emph{Fast output-sensitive matrix multiplication}, Algorithmica \textbf{61} (2011), 36--50.
+
+\bibitem{ProveIt2026}
+V.~Reshetnikov (ed.), \emph{Most Consequential Results in the ProveIt Theorem Catalog: A Guide to 60 Selected Result Groups}, snapshot \texttt{6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523}, 1 December 2026 (entry \texttt{A04}).
+
+\bibitem{Sankowski2004}
+P.~Sankowski, \emph{Dynamic transitive closure via dynamic matrix inverse}, Proc. 45th IEEE FOCS (2004), 509--517.
+
+\bibitem{VWY2009}
+V.~Vassilevska, R.~Williams, and R.~Yuster, \emph{All pairs bottleneck paths and max-min matrix products in truly subcubic time}, Theory Comput. \textbf{5} (2009), 173--189.
+
+\bibitem{WXXZ2024}
+V.~Vassilevska Williams, Y.~Xu, Z.~Xu, and R.~Zhou, \emph{New bounds for matrix multiplication: from alpha to omega}, Proc. 35th ACM--SIAM SODA (2024), 3792--3835.
+
+\end{thebibliography}
+
+\end{document}
