@@ -13,7 +13,8 @@ open OneSidedHorizontalError (smoothingKernel)
 open OneSidedRightEdgeError (kernel_norm_right)
 open scoped Interval BigOperators
 
-private theorem mul_difference (a b c d : ℂ) :
+/-- Bound the change of a complex product using the two factor changes. -/
+theorem mul_difference (a b c d : ℂ) :
     ‖a*b-c*d‖ ≤ ‖a-c‖*‖b‖+‖c‖*‖b-d‖ := by
   rw [show a*b-c*d = (a-c)*b+c*(b-d) by ring,← norm_mul,← norm_mul]
   exact norm_add_le _ _
@@ -23,7 +24,8 @@ private theorem norm_euler_difference (t u : ℝ) : ‖eulerPoint t-eulerPoint u
     apply Complex.ext <;> simp [eulerPoint,Complex.mul_re,Complex.mul_im]
   rw [eq,norm_mul,Complex.norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs]
 
-private theorem inv_difference (a b : ℂ) (η : ℝ) (hη : 0 < η)
+/-- A reciprocal modulus on points separated from zero. -/
+theorem inv_difference (a b : ℂ) (η : ℝ) (hη : 0 < η)
     (ha : η ≤ ‖a‖) (hb : η ≤ ‖b‖) :
     ‖a⁻¹-b⁻¹‖ ≤ ‖a-b‖/η^2 := by
   have ha' := hη.trans_le ha
@@ -34,7 +36,8 @@ private theorem inv_difference (a b : ℂ) (η : ℝ) (hη : 0 < η)
   exact div_le_div_of_nonneg_left (norm_nonneg _) (pow_pos hη _)
     (by rw [pow_two]; exact mul_le_mul ha hb hη.le ha'.le)
 
-private theorem inv_cap (a : ℂ) (η : ℝ) (hη : 0 < η) (ha : η ≤ ‖a‖) :
+/-- The reciprocal magnitude paid by a lower norm bound. -/
+theorem inv_cap (a : ℂ) (η : ℝ) (hη : 0 < η) (ha : η ≤ ‖a‖) :
     ‖a⁻¹‖ ≤ 1/η := by
   rw [norm_inv,inv_eq_one_div]
   exact one_div_le_one_div_of_le hη ha
