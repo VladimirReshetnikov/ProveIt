@@ -7,7 +7,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceFamilyShapeRead
 
 open_ipra exports
 open LeanProofs.ConciseIPRA.PTm (succ)
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open LeanProofs.IPRA.Foundations
 open MasterCertificate (entry entry_congr sequence subst_sequence)
 open SequenceComposition (empty)
@@ -15,12 +15,12 @@ open RuntimePermutationWords (radixBody vectorBody data vector_at places)
 open TerminalBorderingColumns (inputs subst_inputs)
 open TerminalBorderingReading (read_eqb)
 open TerminalSourceHeightWords (heightSpace heightRadix decodedHeights heightWord boundedHeights
-  height_decode_canonical height_word_bound subst_heightSpace subst_decodedHeights)
+  height_decode_canonical height_word_bound bounded_height_at subst_heightSpace subst_decodedHeights)
 open TerminalSourceFamilyTable (shape horizon columns rowColours columnColours tableSize profile
   restoreRows familyAt familyTable)
 open TerminalSourceFamilyStageReading (WordMember)
 open TerminalSourceFamilyTableReading (PackedSourceFamily read_family_table_members member_congr)
-open TerminalRecursiveSourceFamily (SourceShape assignment value heightAtCode sourceProfile restoredRows)
+open TerminalRecursiveSourceFamily (SourceShape assignment value heightAtCode sourceProfile restoredRows HeightWithin)
 open TerminalSignedTableReading (constant_vector_sequence)
 open StandardArithmetic (eval_pw eval_succ eval_sumF eval_inst2 eval_mul holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral)
@@ -124,6 +124,17 @@ theorem packed_height_zero_iff (S : SourceShape) (H : PTm 0) :
       (Nat.ne_of_gt (Nat.pow_pos (Nat.zero_lt_succ _)))
   · intro h j hj
     rw [h ⟨j, Finset.mem_range.mp hj⟩, Nat.zero_mul]
+
+/-- The certified profile reads as a shape within its horizon. -/
+theorem profile_valid_within (S : SourceShape) (H : PTm 0) (h : ProfileValid S H) :
+    HeightWithin S H := by
+  intro j
+  have proof : ([] : List (Fm PTm 0)) ⊢[PRAAx] lt (num j.val) (num S.columns) ⟶
+      lt (entry H (num j.val)) (heightRadix (num S.horizon)) :=
+    .impI (bounded_height_at _ _ _ _ h.1.wk Prf.hyp0)
+  have hb := (holds_lt _ _ assignment).1 (naturalTerms_sound proof assignment (by simp)
+    ((holds_lt _ _ assignment).2 (by simpa only [eval_numeral] using j.isLt)))
+  simpa only [heightAtCode, value, heightRadix, eval_succ, eval_numeral, Nat.lt_succ_iff] using hb
 
 /-- Membership in the packed source recurrence respects the exact
 primitive-recursive address equality. -/

@@ -19,7 +19,8 @@ open TerminalSourceFamilyTableBounds (shortened_profile_bounded child_address_bo
 open TerminalSourceFamilyStageReading (WordMember border_value_congr)
 open TerminalSourceFamilyTableReading (PackedSourceFamily read_family_table_members)
 open TerminalSourceFamilyShapeReading (packedShape packedHeight ProfileValid table_source_profile
-  table_source_rows table_source_empty packed_height_bound packed_height_zero_iff packed_model_address_congr)
+  table_source_rows table_source_empty packed_height_bound packed_height_zero_iff packed_model_address_congr
+  profile_valid_within)
 open TerminalRecursiveSourceFamily (SourceShape assignment value rowAt branchWord sourceProfile
   restoredRows recursiveFamily)
 open TerminalRecursiveSourceProducts (FamilyMember sourceProduct recursive_family_independent
@@ -188,7 +189,7 @@ theorem compiled_family_spans (R : Type) [CommRing R] (S : SourceShape)
     A.space r H ≤ Submodule.span R (Set.range
       fun i : {v // WordMember assignment (familyAt (packedShape S) (num r) (packedHeight S H)) v} =>
         sourceProduct R S H (num i.val)) := by
-  refine (recursive_family_spans R S A r H).trans (Submodule.span_mono ?_)
+  refine (recursive_family_spans R S A r H (profile_valid_within S H h)).trans (Submodule.span_mono ?_)
   rintro _ ⟨i, rfl⟩
   let v := value i.val
   have mem := (compiled_family_is_source S r H v h).2 ⟨i.val, i.property, rfl⟩

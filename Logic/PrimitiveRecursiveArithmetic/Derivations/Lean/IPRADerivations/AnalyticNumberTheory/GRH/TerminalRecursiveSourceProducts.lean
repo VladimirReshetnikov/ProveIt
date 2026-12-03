@@ -21,7 +21,7 @@ open TerminalBorderingLinearStep (independent_of_border_steps span_of_border_ste
 open TerminalRecursiveSourceFamily
   (SourceShape assignment value heightAtCode rowAt sourceProfile Branch branchWord restoredRows
   recursiveFamily emptyFilling SourceFillingValid recursive_family_valid
-  source_column_count source_height shorter_height_code restored_row_at)
+  source_column_count source_height shorter_height_code restored_row_at HeightWithin shorter_heights_within)
 
 open scoped Fm BigOperators
 
@@ -144,7 +144,7 @@ theorem leading_source_border (S : SourceShape) (r : ℕ) (H P : PTm 0)
 abbrev FamilyMember (S : SourceShape) (n : ℕ) (H : PTm 0) :=
   {P : PTm 0 // P ∈ recursiveFamily S n H}
 
-private theorem empty_product (S : SourceShape) (H P : PTm 0)
+theorem empty_product (S : SourceShape) (H P : PTm 0)
     (zero : ∀ j : Fin S.columns, heightAtCode H j.val = 0) :
     sourceProduct R S H P = 1 := by
   unfold sourceProduct
@@ -208,10 +208,10 @@ theorem recursive_family_independent (S : SourceShape) (n : ℕ) (H : PTm 0) :
 /-- The algebraic source facts required for spanning at every row stage. -/
 structure SourceCoefficientReduction (S : SourceShape) where
   space : ℕ → PTm 0 → Submodule R (MvPolynomial (ℕ × ℕ) R)
-  base : ∀ H, space 0 H ≤ Submodule.span R
+  base : ∀ H, HeightWithin S H → space 0 H ≤ Submodule.span R
     (Set.range fun i : FamilyMember S 0 H => sourceProduct R S H i.val)
-  members : ∀ n H P, SourceFillingValid S n H P → sourceProduct R S H P ∈ space n H
-  lower : ∀ r H f, f ∈ space (r + 1) H → f ≠ 0 →
+  members : ∀ n H P, HeightWithin S H → SourceFillingValid S n H P → sourceProduct R S H P ∈ space n H
+  lower : ∀ r H f, HeightWithin S H → f ∈ space (r + 1) H → f ≠ 0 →
     let p := sourceProfile S r H
     ∃ b : Branch p,
       columnOrder.degree (rowExpansion r f) = borderExponent p (branchWord p b) assignment ∧
@@ -221,11 +221,12 @@ structure SourceCoefficientReduction (S : SourceShape) where
 
 /-- The exact recursive output spans when the source supplies its
 base case and highest-coefficient reduction. -/
-theorem recursive_family_spans (S : SourceShape) (A : SourceCoefficientReduction R S) (n : ℕ) (H : PTm 0) :
+theorem recursive_family_spans (S : SourceShape) (A : SourceCoefficientReduction R S) (n : ℕ) (H : PTm 0)
+    (within : HeightWithin S H) :
     A.space n H ≤ Submodule.span R (Set.range fun i : FamilyMember S n H => sourceProduct R S H i.val) := by
   classical
   induction n generalizing H with
-  | zero => exact A.base H
+  | zero => exact A.base H within
   | succ r ih =>
     let p := sourceProfile S r H
     let w (b : Branch p) := branchWord p b
@@ -243,10 +244,10 @@ theorem recursive_family_spans (S : SourceShape) (A : SourceCoefficientReduction
     have reduce (f : MvPolynomial (ℕ × ℕ) R) (hf : f ∈ A.space (r + 1) H) (ne : f ≠ 0) :
         ∃ b : Branch p, columnOrder.degree (rowExpansion r f) = borderExponent p (w b) assignment ∧
           columnOrder.leadingCoeff (rowExpansion r f) ∈ Submodule.span R (Set.range (q b)) := by
-      obtain ⟨b, exponent, child⟩ := A.lower r H f hf ne
+      obtain ⟨b, exponent, child⟩ := A.lower r H f within hf ne
       refine ⟨b, exponent, ?_⟩
       have enlarged := Submodule.map_mono (f := (MvPolynomial.rename (R := R)
-        (skipVariable r)).toLinearMap) (ih (h b)) child
+        (skipVariable r)).toLinearMap) (ih (h b) (shorter_heights_within S r H (w b) within)) child
       rw [Submodule.map_span] at enlarged
       have image_eq :
           (fun z => MvPolynomial.rename (skipVariable r) z) ''
@@ -261,7 +262,7 @@ theorem recursive_family_spans (S : SourceShape) (A : SourceCoefficientReduction
         ((fun z => MvPolynomial.rename (skipVariable r) z) ''
           Set.range (fun i : I b => sourceProduct R S (h b) i.val)) at enlarged
       rwa [image_eq] at enlarged
-    have span := span_of_border_steps lead (fun b i => A.members _ _ _
+    have span := span_of_border_steps lead (fun b i => A.members _ _ _ within
       (recursive_family_valid S (r + 1) H (lift b i) (lifted b i))) reduce
     refine span.trans (Submodule.span_mono ?_)
     rintro _ ⟨i, rfl⟩

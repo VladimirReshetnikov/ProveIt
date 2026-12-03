@@ -140,6 +140,23 @@ theorem removed_at_most_one (p w : PTm 0) (j : ℕ) :
     (naturalTerms_sound (removed_le_one (Γ := []) p w (num j)) assignment (by simp))
   simpa only [one, eval_succ, eval_zero] using hb
 
+/-- The supplied exponent horizon covers every live column height. -/
+def HeightWithin (S : SourceShape) (H : PTm 0) : Prop :=
+  ∀ j : Fin S.columns, heightAtCode H j.val ≤ S.horizon
+
+/-- The source recursion preserves its height horizon. -/
+theorem shorter_heights_within (S : SourceShape) (r : ℕ) (H w : PTm 0) (hi : HeightWithin S H) :
+    HeightWithin S (shorterHeights (sourceProfile S r H) w) := by
+  intro j
+  let p := sourceProfile S r H
+  have bound : j.val < value (columnCount p) := by rw [source_column_count]; exact j.isLt
+  have height := height_decomposition p w j.val
+  rw [source_height] at height
+  have read := shorter_height_code p w bound
+  have horizonBound := hi j
+  change heightAtCode (shorterHeights p w) j.val ≤ S.horizon
+  omega
+
 /-- The row words use only rows of the correct colour below the allowed
 global row count. This condition speaks only about live boxes. -/
 def SourceFillingValid (S : SourceShape) (n : ℕ) (H P : PTm 0) : Prop :=
