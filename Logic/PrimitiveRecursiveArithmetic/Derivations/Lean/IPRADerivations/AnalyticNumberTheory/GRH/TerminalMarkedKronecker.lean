@@ -96,7 +96,7 @@ theorem specialize_monomial {R : Type*} [CommSemiring R] {N : ℕ} (b : ℕ)
   classical
   simp [exponent, Finsupp.single_apply]
 
-private theorem specialize_smul {R : Type*} [CommSemiring R] {N : ℕ} (b : ℕ)
+theorem specialize_smul {R : Type*} [CommSemiring R] {N : ℕ} (b : ℕ)
     (a : R) (P : MvPolynomial (Fin N) R) :
     specialize b (a • P) = a • specialize b P := by
   rw [MvPolynomial.smul_eq_C_mul, map_mul, MvPolynomial.C_apply, specialize_monomial, map_zero,

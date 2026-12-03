@@ -108,23 +108,36 @@ private theorem marked_digits (R : Type) [CommRing R] (F d : PTm k) (e : Fin k �
   exact _root_.lt_of_le_of_lt ((MvPolynomial.le_degreeOf_of_mem_support i hv).trans
     ((MvPolynomial.degreeOf_le_totalDegree _ _).trans degree)) hb
 
+/-- The signed-integer coefficients of the selected minor products up to the given horizon. -/
+noncomputable def coefficientIntegers (B b d s H : PTm k) (e : Fin k → ℕ) {L : ℕ}
+    (labels : ∀ i : Fin (termValue s e), fillingLabelsIn (entry B (num i.val)) d e L) :
+    Matrix (Fin (termValue s e)) (Fin (termValue H e + 1)) ℤ :=
+  fun i j => (specialize (termValue b e) (markingOver ℤ (entry B (num i.val)) d e (labels i))).coeff j.val
+
+theorem read_coefficient_integer (B b d s H : PTm k) (e : Fin k → ℕ) {L : ℕ}
+    (labels : ∀ i : Fin (termValue s e), fillingLabelsIn (entry B (num i.val)) d e L)
+    (i : Fin (termValue s e)) (j : Fin (termValue H e + 1)) :
+    readGaussian (cell (coefficientTable B b d s H) (num i.val) (num j.val)) e =
+      (coefficientIntegers B b d s H e labels i j : ℂ) := by
+  unfold coefficientIntegers
+  rw [cast_specialized_coefficient, markingOver_complex]
+  simpa only [eval_numeral] using
+    read_marked_coefficient B b d s H (num i.val) (num j.val) e (labels i)
+      (by simpa only [eval_numeral] using i.isLt)
+      (by simpa only [eval_numeral] using Nat.le_of_lt_succ j.isLt)
+
 /-- The integral coefficients on the same horizon used by the object rank and coordinate tables. -/
 noncomputable def markedIntegers (F B b d r s : PTm k) (e : Fin k → ℕ) {L : ℕ}
     (labels : ∀ i : Fin (termValue s e), fillingLabelsIn (entry B (num i.val)) d e L) :
     Matrix (Fin (termValue s e)) (Fin (termValue (commonHorizon F B b d r s) e + 1)) ℤ :=
-  fun i j => (specialize (termValue b e) (markingOver ℤ (entry B (num i.val)) d e (labels i))).coeff j.val
+  coefficientIntegers B b d s (commonHorizon F B b d r s) e labels
 
 theorem read_marked_integer (F B b d r s : PTm k) (e : Fin k → ℕ) {L : ℕ}
     (labels : ∀ i : Fin (termValue s e), fillingLabelsIn (entry B (num i.val)) d e L)
     (i : Fin (termValue s e)) (j : Fin (termValue (commonHorizon F B b d r s) e + 1)) :
     readGaussian (cell (coefficientTable B b d s (commonHorizon F B b d r s))
-      (num i.val) (num j.val)) e = (markedIntegers F B b d r s e labels i j : ℂ) := by
-  unfold markedIntegers
-  rw [cast_specialized_coefficient, markingOver_complex]
-  simpa only [eval_numeral] using
-    read_marked_coefficient B b d s (commonHorizon F B b d r s) (num i.val) (num j.val) e (labels i)
-      (by simpa only [eval_numeral] using i.isLt)
-      (by simpa only [eval_numeral] using Nat.le_of_lt_succ j.isLt)
+      (num i.val) (num j.val)) e = (markedIntegers F B b d r s e labels i j : ℂ) :=
+  read_coefficient_integer B b d s (commonHorizon F B b d r s) e labels i j
 
 /-- Independence over all rings yields a signed-integer right inverse of the actual coefficient matrix. -/
 theorem marked_integer_right_inverse (F B b d r s : PTm k) (e : Fin k → ℕ) {L : ℕ}
@@ -162,7 +175,7 @@ theorem marked_integer_right_inverse (F B b d r s : PTm k) (e : Fin k → ℕ) {
   ext j
   by_cases hj : j < termValue H e + 1
   · have entry_zero := congrFun hc ⟨j, hj⟩
-    simpa only [markedIntegers, Q, cast_specialized_coefficient, Finset.sum_apply, Pi.smul_apply,
+    simpa only [markedIntegers, coefficientIntegers, Q, cast_specialized_coefficient, Finset.sum_apply, Pi.smul_apply,
       Polynomial.finsetSum_coeff, Polynomial.coeff_smul, Pi.zero_apply, Polynomial.coeff_zero] using entry_zero
   · have zero (i : Fin (termValue s e)) : (Q R i).coeff j = 0 := by
       change (specialize (termValue b e) (markingOver R (entry B (num i.val)) d e (labels i))).coeff j = 0
