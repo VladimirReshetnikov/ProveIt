@@ -212,7 +212,7 @@ theorem orbit_wrap (F m c x r : PTm n) (hm : Γ ⊢[PRAAx] le one m)
       ((qsub_congr nextZero product).eqTrans
         (GaussianRationalSyntheticDivision.qzero_add _ (GaussianRationalMetric.qnegative_canonical _))))
 
-private theorem basis_slot (m k r : PTm n) (hk : Γ ⊢[PRAAx] lt k m) : Γ ⊢[PRAAx]
+theorem basis_slot (m k r : PTm n) (hk : Γ ⊢[PRAAx] lt k m) : Γ ⊢[PRAAx]
     basis m (slot m k) r ≐ delta r k := by
   have position : Γ ⊢[PRAAx] k+succ (slot m k) ≐ m :=
     (by unfold slot; ipra_ring : Γ ⊢[PRAAx] k+succ (slot m k) ≐ succ k+monus m (succ k)).eqTrans
@@ -244,7 +244,7 @@ ipra_subst lowerTerm
 def lowerBody : PTm 2 :=
   lowerTerm (fields (var 1) 0) (fields (var 1) 1) (fields (var 1) 2) (fields (var 1) 3) (fields (var 1) 4) (var 0)
 
-private theorem lower_body_at (F x m c r k : PTm n) : Γ ⊢[PRAAx]
+theorem lower_body_at (F x m c r k : PTm n) : Γ ⊢[PRAAx]
     inst2 lowerBody k (productData F x m c r) ≐ lowerTerm F x m c r k := by
   simpa [lowerBody,inst2,GaussianRationalFiberVandermonde.subst_fields] using
     (by
