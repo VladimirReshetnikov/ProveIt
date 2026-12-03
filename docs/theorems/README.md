@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 309 research packages as delivered,
+- [`packages/`](packages/) holds 307 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -69,12 +69,12 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (2181 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2175 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 2083 results have a proof in their paper.
+- 2077 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
 - 93 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
@@ -83,9 +83,9 @@ them.
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1705 results). The other 383 results
+statement or names its label (1700 results). The other 382 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 297 of them. A
+uses one of the package's imported inputs, and it did for 296 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -230,7 +230,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 135 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 133 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -258,8 +258,6 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [complexity_transfers_2026-12-02](RESULTS.md#complexity_transfers_2026-12-02) | Permanent Complexity in Local Inverse Assignment Inference — Quantitative lower bounds for regular smooth computation and maximum-entropy evaluation near uniform marginals / Removing the Exponent Loss in Connected-Subset Counting — Linear-size hashing, parity projections, and almost-uniform generation on dense graphs | 11 |
 | [connected_counting_research](RESULTS.md#connected_counting_research) | Subexponential Relative Counting of Connected Vertex Sets — Modular cancellation, multiaffine fingerprints, and sparse hash buckets | 6 |
 | [connectivity_complexity_breakthrough](RESULTS.md#connectivity_complexity_breakthrough) | Counting with Connectivity Gates at the New #SAT Scale — Linear-variable parity projection, relative counting, and exact signed interpolation | 13 |
-| [convex_hull_faster](RESULTS.md#convex_hull_faster) | Faster Convex Hull Algorithms via Optimal-Batch Rectangular Matrix Multiplication and Sub-Logarithmic Integer Arithmetic | 2 |
-| [convex_hull_speedups](RESULTS.md#convex_hull_speedups) | Improved Asymptotic Complexity for High-Dimensional Convex Hull Algorithms | 4 |
 | [cubic_matching_research](RESULTS.md#cubic_matching_research) | Hard perfect matching on logarithmic-girth cubic graphs — Quadratic-size odd-cut-preserving projections, a sharp SDP relaxation threshold, and fast numerical evaluation | 3 |
 | [cubical_tensor_conversion](RESULTS.md#cubical_tensor_conversion) | The square-root law for switched tensor networks — Exact leading conversion rates, entropic corrections, and cubical rigidity over every field | 3 |
 | [cycle_profile_research](RESULTS.md#cycle_profile_research) | Exact cycle profiles of dense matrices with sparse block corrections — Cycle-space inclusion–exclusion, rank-transition completion, and subexponential fugacity evaluation | 7 |
