@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalIntegralCoefficientCertificate
 import IPRADerivations.AnalyticNumberTheory.GRH.StandardGaussianFiniteFolds
+import IPRADerivations.Foundations.NumeralPrimes
 
 /-!
 # Encode finite signed integer witness tables
@@ -17,7 +18,9 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.RationalGaussianEmbedding (embed embed_from_representation embed_congr native)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize normalize_integer normalize_preserves_value)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
-open LeanProofs.IPRA.Foundations.MasterCertificate (drop drop_push drop_zero entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate
+  (drop drop_push drop_zero entry sequence stack stack_zero stack_succ)
+open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le)
 open StandardArithmetic (holds_lt)
 open StandardGaussian (readGaussian readGaussian_congr readGaussian_represented read_code readInteger readInteger_nat)
 open StandardGaussianFiniteFolds (eval_numeral read_eq_of_value_eq)
@@ -71,6 +74,40 @@ def signedPair (z : ℤ) : PTm k := pairT (num z.toNat) (num (-z).toNat)
 /-- Encode a rectangular integer matrix in the exact order read by the certificate. -/
 def signedTable (A : Fin R → Fin N → ℤ) : PTm k :=
   vectorCode fun i => vectorCode fun j => signedPair (A i j)
+
+private theorem stack_le_constant (v : Fin N → PTm k) (x : PTm k)
+    (h : ∀ i, Γ ⊢[PRAAx] le (v i) x) :
+    Γ ⊢[PRAAx] le (vectorStack N v) (stack (var 1) (num N) x) := by
+  induction N with
+  | zero =>
+    exact le_congr (.eqRefl _) (stack_zero (var 1) x).eqSymm (le_refl zero)
+  | succ N ih =>
+    have step : Γ ⊢[PRAAx] stack (var 1) (num (N + 1)) x ≐
+        pairT x (stack (var 1) (num N) x) := by
+      simpa only [num,inst2,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero] using
+        stack_succ (var 1) (num N) x
+    exact le_congr (.eqRefl _) step.eqSymm
+      (pairT_mono (h (Fin.last N)) (ih (fun i => v i.castSucc) (fun i => h i.castSucc)))
+
+private theorem vector_le_constant (v : Fin N → PTm k) (x : PTm k)
+    (h : ∀ i, Γ ⊢[PRAAx] le (v i) x) :
+    Γ ⊢[PRAAx] le (vectorCode v) (sequence (var 1) (num N) x) :=
+  pairT_mono (le_refl _) (stack_le_constant v x h)
+
+/-- An exclusive code bound obtained by replacing both parts of every signed cell by the cap. -/
+def signedTableSearchBound (rows cols cap : PTm k) : PTm k :=
+  succ (sequence (var 1) rows (sequence (var 1) cols (pairT cap cap)))
+
+/-- A bounded integer matrix has a code below this literal primitive-recursive bound. -/
+theorem signed_table_lt_search_bound (A : Fin R → Fin N → ℤ) (M : ℕ)
+    (h : ∀ i j, |A i j| ≤ (M : ℤ)) :
+    Γ ⊢[PRAAx] lt (signedTable A) (signedTableSearchBound (num R) (num N) (num M)) := by
+  apply Order.lt_succ_of_le
+  refine vector_le_constant _ _ (fun i => vector_le_constant _ _ fun j => ?_)
+  obtain ⟨lo, hi⟩ := abs_le.mp (h i j)
+  have pos : (A i j).toNat ≤ M := by omega
+  have neg : (-A i j).toNat ≤ M := by omega
+  exact pairT_mono (num_le pos) (num_le neg)
 
 /-- Lookup of a signed witness cell returns its literal positive and negative parts. -/
 theorem signed_table_cell (A : Fin R → Fin N → ℤ) (i : Fin R) (j : Fin N) :
