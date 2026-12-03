@@ -184,6 +184,23 @@ theorem root_count (S bound t : PTm n) (h : Γ ⊢[PRAAx] status S bound ≐ one
     ((congrFst (GaussianMonicApplications.returned_roots _ _ _ _)).eqTrans
       (GaussianMonicApplications.rootList_length _ _ _ _))
 
+/-- Every root occurrence in a successful returned packet is canonical. -/
+theorem returned_roots_canonical (S bound t : PTm n) (h : Γ ⊢[PRAAx] status S bound ≐ one) :
+    Γ ⊢[PRAAx] GaussianRationalSyntheticDivision.canonicalCoefficients (returnedRoots S bound t) := by
+  let C := monic S bound
+  let N := degree S bound
+  let f := pw two t
+  have eq : Γ ⊢[PRAAx] returnedRoots S bound t ≐ GaussianMonicApplications.rootList C N one f :=
+    (success_roots_code S bound t h).eqTrans (GaussianMonicApplications.returned_roots _ _ _ _)
+  have roots : Γ ⊢[PRAAx]
+      GaussianRationalSyntheticDivision.canonicalCoefficients (GaussianMonicApplications.rootList C N one f) :=
+    GaussianRationalDeflation.roots_canonical GaussianMonicRD.step C N one
+      (GaussianFactorParameters.toleranceDenominator C N f) N
+  let can : Fm PTm 1 := GaussianRationalSyntheticDivision.canonicalCoefficients (var 0)
+  have read := Prf.eqSubst can ![GaussianMonicApplications.rootList C N one f] ![returnedRoots S bound t]
+    (fun i => by fin_cases i; exact eq.eqSymm) (by simpa [can] using roots)
+  simpa [can] using read
+
 theorem root_count_bound (S bound t : PTm n) :
     Γ ⊢[PRAAx] le (length (returnedRoots S bound t)) bound := by
   refine .orE (status_cases S bound) ?_ ?_
