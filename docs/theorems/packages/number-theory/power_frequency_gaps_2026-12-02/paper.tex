@@ -1,0 +1,537 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,enumitem,array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+
+\title{Zero-free intervals for power frequencies\\[4pt]
+\large An upper bound within a few per cent of the lower bound,\\
+for a question of Kozma and Oravecz left open in the ProveIt article on Dirichlet GRH}
+\author{Research note prepared for the ProveIt collection}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a finite set $A$ of positive integers let $M(A)$ be the length of the
+longest interval of $\R/\Z$ on which some nonzero real trigonometric
+polynomial with frequencies in $A$ has no zero. Kozma and Oravecz asked
+about the squares $A=\{N^2,(N+1)^2,\dots,(N+K)^2\}$. The ProveIt article
+\emph{Beyond the Riemann hypothesis for Dirichlet $L$-functions} shows that
+the supremum over $K$ is of exact order $1/N$, with
+$\sqrt3-\tfrac32\le\liminf\le\limsup\le\tfrac{21}{62}$ for $N$ times it, and
+asks for the limit. We prove
+\[
+ \limsup_{N\to\infty}N\sup_KM\bigl(\{N^2,\dots,(N+K)^2\}\bigr)\ \le\
+ \tfrac12\Bigl(1-\tfrac1{\sqrt3}\Bigr)\Bigl(1+\tfrac1{\sqrt3}-\tfrac1{\sqrt5}\Bigr)
+ =0.238826\ldots,
+\]
+which is $2.9\%$ above the lower constant $0.232051\ldots$ and replaces
+$0.338710\ldots$. The window for the limit shrinks from width $0.1067$ to
+$0.0068$. The same construction gives, for $d$-th powers with any $d\ge2$,
+an explicit constant $\kappa_d$ within $4.2\%$ of the article's lower
+constant, where the article's upper constant exceeds the lower one by
+$46\%$ to $85\%$. The proof partitions the integers $n\ge N$ into groups
+whose $d$-th powers are nearly odd multiples of the smallest one, by a
+Hall-type matching, and cancels each group with two nearly equal atoms. The
+result is unconditional. The bound is not sharp, the convergence in the
+construction is very slow, and linear-programming computations for
+$N\le20$ put the true value within $1.0\%$ to $1.4\%$ of the prefix lower
+bound; we record this evidence without claiming more.
+\end{abstract}
+
+\section{Introduction and results}
+
+\paragraph{The problem.}
+For a finite nonempty set $A$ of positive integers, $M(A)$ is the supremum
+of the lengths of intervals of $\R/\Z$ on which some nonzero real
+trigonometric polynomial
+$P(x)=\sum_{a\in A}(c_a\cos2\pi ax+d_a\sin2\pi ax)$ has no zero. A single
+frequency has $M(\{a\})=1/(2a)$. According to~\cite{Article}, Kozma and Oravecz~\cite{KO} determined $M$ for
+arithmetic progressions whose step is less than twice the first term, and
+asked (their Question~2) whether the uniform bound $O(1/N)$ for the squares
+$N^2,\dots,(N+K)^2$ has the right order.
+
+Section~\texttt{zfg} of the ProveIt article~\cite{Article} answers this. For
+$d\ge2$ put
+\[
+ M^{(d)}_{N,H}=M\bigl(\{N^d,(N+1)^d,\dots,(N+H-1)^d\}\bigr),\qquad
+ M^{(d),\infty}_N=\sup_{H\ge1}M^{(d)}_{N,H}.
+\]
+By \cite[Corollary \texttt{zfg:cor:powers}]{Article},
+\begin{equation}\label{eq:known}
+ \ell_d:=\sup_{t>0}\frac{(d+1)t^2}{2\bigl((1+t)^{d+1}-1\bigr)}\ \le\
+ \liminf_{N\to\infty}N^{d-1}M^{(d),\infty}_N\ \le\
+ \limsup_{N\to\infty}N^{d-1}M^{(d),\infty}_N\ \le\ \frac1{2(d-1)} .
+\end{equation}
+For squares $\ell_2=\sqrt3-\tfrac32=0.232051\ldots$, and
+\cite[Theorem \texttt{zfg:thm:longsq}]{Article} improves the upper constant
+$\tfrac12$ to $\tfrac{21}{62}=0.338710\ldots$. The first open question of
+that section's list on squares reads: does $NM^{(2),\infty}_N$ converge,
+and to what?
+
+\paragraph{Results.}
+For $d\ge2$ let
+\begin{equation}\label{eq:kappa}
+ \kappa_d=\frac1{2(d-1)}\Bigl[\bigl(1-3^{-\frac{d-1}d}\bigr)
+ +\bigl(1-3^{-\frac1d}\bigr)\bigl(3^{-\frac{d-1}d}-5^{-\frac{d-1}d}\bigr)\Bigr].
+\end{equation}
+
+\begin{theorem}\label{thm:main}
+For every integer $d\ge2$,
+\[
+ \limsup_{N\to\infty}N^{d-1}M^{(d),\infty}_N\ \le\ \kappa_d .
+\]
+In particular, for squares,
+\[
+ \sqrt3-\tfrac32\ \le\ \liminf_{N\to\infty}NM^{(2),\infty}_N\ \le\
+ \limsup_{N\to\infty}NM^{(2),\infty}_N\ \le\
+ \kappa_2=\tfrac12\Bigl(1-\tfrac1{\sqrt3}\Bigr)\Bigl(1+\tfrac1{\sqrt3}-\tfrac1{\sqrt5}\Bigr)
+ =0.238826\ldots
+\]
+\end{theorem}
+
+The lower bounds are those of \eqref{eq:known} and are quoted, not reproved.
+Table~\ref{tab:const} compares the constants. One has
+$(d-1)\kappa_d\to\tfrac13$ as $d\to\infty$, while
+$d\,\ell_d\to\max_{s>0}s^2/(2(e^s-1))=0.3238\ldots$.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$d$ & lower $\ell_d$ \cite{Article} & new upper $\kappa_d$ & $\kappa_d/\ell_d$ &
+old upper \cite{Article} & old upper$/\ell_d$\\
+\midrule
+2 & 0.232051 & 0.238826 & 1.0292 & 0.338710 & 1.460\\
+3 & 0.134884 & 0.140449 & 1.0413 & 0.250000 & 1.853\\
+4 & 0.095167 & 0.099140 & 1.0418 & 0.166667 & 1.751\\
+5 & 0.073534 & 0.076529 & 1.0407 & 0.125000 & 1.700\\
+6 & 0.059919 & 0.062291 & 1.0396 & 0.100000 & 1.669\\
+8 & 0.043730 & 0.045377 & 1.0377 & 0.071429 & 1.633\\
+\bottomrule
+\end{tabular}
+\caption{Constants for $N^{d-1}M^{(d),\infty}_N$. The old upper constant is
+$\tfrac{21}{62}$ for $d=2$ and $1/(2(d-1))$ otherwise.}
+\label{tab:const}
+\end{table}
+
+The method also gives the profile for bands of length proportional to $N$.
+Let
+\begin{equation}\label{eq:rho}
+ \rho_d(x)=\begin{cases}1,&1\le x<3^{1/d},\\ 1-3^{-1/d},&3^{1/d}\le x<5^{1/d},\\
+ 0,&\text{otherwise,}\end{cases}
+ \qquad
+ U_d(\tau)=\frac12\int_1^{1+\tau}\rho_d(x)\,x^{-d}\,dx .
+\end{equation}
+Thus $U_d(\tau)=\kappa_d$ for $1+\tau\ge5^{1/d}$.
+
+\begin{theorem}\label{thm:band}
+Let $d\ge2$ and $H/N\to\tau\in(0,\infty)$. Then
+$\limsup N^{d-1}M^{(d)}_{N,H}\le U_d(\tau)$.
+\end{theorem}
+
+For squares, $U_2(\tau)=\tau/(2(1+\tau))$ for $1+\tau\le\sqrt3$, which is
+the bound of \cite[Theorem \texttt{zfg:thm:longsq}(i)]{Article}, and
+$U_2(\tau)$ is smaller than that bound for every larger~$\tau$.
+
+\paragraph{What is and is not claimed.}
+Theorems~\ref{thm:main} and~\ref{thm:band} are unconditional. They do not
+use the Riemann hypothesis or any other result of~\cite{Article}; only the
+lower bounds in the comparison are quoted from there. The theorems do not
+determine the limit, nor show that it exists. Section~\ref{sec:remarks}
+explains why $\kappa_d$ is not sharp, how slowly the construction converges,
+and what computations for small $N$ suggest.
+
+\paragraph{Idea.}
+Two atoms of mass $\tfrac12$ at distance $1/(2a)$ cancel the frequency $a$
+and, at no extra cost, all odd multiples $3a,5a,7a,\dots$ The article's
+bound $\tfrac{21}{62}$ groups the squares into triples with ratios near
+$1:3:7$. Here every integer $n\ge N$ is assigned either the role of a
+\emph{leader} or the role of a \emph{follower} of a leader $n_0<n$ with
+$n^d/n_0^d$ close to an odd integer, each odd multiple of a leader being used
+at most once. Leaders cost $1/(2n_0^d)$ and followers are free. In the scale
+$x=n/N$ no follower can exist below $3^{1/d}$, only the multiplier $3$
+reaches $[3^{1/d},5^{1/d})$, and from $5^{1/d}$ on the available multiples
+of the leaders below $5^{1/d}$ suffice for everything
+(Lemma~\ref{lem:cover}). So leaders have density $\rho_d$, and $\kappa_d$ is
+their total cost. The assignment exists by Hall's theorem
+(Lemma~\ref{lem:hall}), and near-odd ratios are handled by a perturbation
+lemma (Lemma~\ref{lem:stable}).
+
+\section{Measures that cancel frequencies}\label{sec:blocks}
+
+A probability measure $\mu$ on $\R$ \emph{annihilates} a real number $a$ if
+$\int e^{2\pi iat}\,d\mu(t)=0$. Its \emph{length} is the length of the
+smallest interval containing its support.
+
+\begin{lemma}\label{lem:dual}
+If a probability measure of length $\ell$ annihilates every element of a
+finite set $A$ of positive integers, then $M(A)\le\ell$. If $\mu_1,\mu_2$
+have lengths $\ell_1,\ell_2$ and annihilate $A_1,A_2$, then
+$\mu_1*\mu_2$ has length $\ell_1+\ell_2$ and annihilates $A_1\cup A_2$.
+\end{lemma}
+
+\begin{proof}
+Let $P$ have frequencies in $A$ and let $\mu$ be supported in $[0,\ell]$.
+For every $x$, $\int P(x+t)\,d\mu(t)=0$, because each of
+$\cos2\pi a(x+t)$ and $\sin2\pi a(x+t)$ is a combination of
+$e^{\pm2\pi iat}$ with coefficients independent of $t$. Hence $P$ is not of
+one strict sign on $[x,x+\ell]$, so it has a zero there. Every interval
+longer than $\ell$ contains such a closed interval. The second statement
+holds because the Fourier transform of a convolution is the product.
+\end{proof}
+
+This is the easy half of the duality
+\cite[Proposition \texttt{zfg:prop:duality}]{Article}. The measure
+$\tfrac12(\delta_{-1/(4a)}+\delta_{1/(4a)})$ has length $1/(2a)$ and
+transform $\cos(\pi\xi/(2a))$, which vanishes at all odd multiples of~$a$.
+
+\begin{lemma}[Stability]\label{lem:stable}
+Let $\eta>0$ and let $H_0\ge1$ be an odd integer. There is $\delta>0$ such
+that for all real numbers $a_h$, $h\in\{1,3,\dots,H_0\}$, with
+$\abs{a_h-h}\le\delta$, some probability measure of length at most
+$\tfrac12+\eta$ annihilates every $a_h$.
+\end{lemma}
+
+\begin{proof}
+This is the argument of
+\cite[Lemma \texttt{zfg:lem:stable137}]{Article} for a general finite set
+of odd integers. Let $k=(H_0+1)/2$,
+$I=[-\tfrac14-\tfrac\eta2,\tfrac14+\tfrac\eta2]$, and for
+$a=(a_h)$ let $\Phi_a:I\to\R^{2k}$ have coordinates $\cos2\pi a_ht$ and
+$\sin2\pi a_ht$. Write $\Phi$ for the case $a_h=h$. A probability measure
+on $I$ annihilates all $a_h$ exactly when it integrates $\Phi_a$ to $0$,
+and such a measure exists if and only if $0\in\operatorname{conv}\Phi_a(I)$.
+
+Let $\nu$ be the convolution of
+$\tfrac12(\delta_{-1/4}+\delta_{1/4})$ with the uniform law on
+$[-\eta/2,\eta/2]$. It lives on $I$, has a positive density on an open
+subinterval, and $\int\Phi\,d\nu=0$. If $0$ were not interior to
+$\operatorname{conv}\Phi(I)$, some $v\ne0$ would satisfy
+$v\cdot\Phi\ge0$ on $I$; then $\int v\cdot\Phi\,d\nu=0$ forces
+$v\cdot\Phi=0$ on an open interval. But $v\cdot\Phi$ is a trigonometric
+polynomial with distinct frequencies, so $v=0$. Hence some ball of radius
+$r>0$ about $0$ lies in $\operatorname{conv}\Phi(I)$, and so for every unit
+vector $v$ there is $t\in I$ with $v\cdot\Phi(t)\le-r$.
+
+Choose $\delta$ with $\sup_I\abs{\Phi_a-\Phi}<r$ whenever
+$\abs{a_h-h}\le\delta$ for all $h$; this is possible because
+$\abs{e^{2\pi ia_ht}-e^{2\pi iht}}\le2\pi\delta\abs t$. If
+$0\notin\operatorname{conv}\Phi_a(I)$, a unit vector $v$ has
+$v\cdot\Phi_a\ge0$ on $I$, hence $v\cdot\Phi>-r$ on $I$, a contradiction.
+\end{proof}
+
+\section{The covering inequality}\label{sec:cover}
+
+Fix $d\ge2$. For $\xi\ge1$ let
+\[
+ C_d(\xi)=\sum_{\substack{h\ge3\\ h\text{ odd}}}\rho_d\bigl(\xi h^{-1/d}\bigr)\,h^{-1/d}.
+\]
+Only the odd $h$ with $\xi^d/5<h\le\xi^d$ contribute. If leaders have
+density $\rho_d$ in the scale $x=n/N$, then $C_d(\xi)$ is the density at
+$\xi$ of the points $n_0h^{1/d}$ with $n_0$ a leader and $h\ge3$ odd.
+
+\begin{lemma}\label{lem:cover}
+For every $d\ge2$ and every $\xi\ge5^{1/d}$, $C_d(\xi)\ge1$.
+\end{lemma}
+
+\begin{proof}
+Put $X=\xi^d\ge5$. An odd $h$ with $X/3<h\le X$ contributes $h^{-1/d}$,
+since then $1\le\xi h^{-1/d}<3^{1/d}$. Note that $h^{-1/d}\ge h^{-1/2}$.
+
+If $5\le X<7$, the multipliers $3$ and $5$ both satisfy $X/3<h\le X$, and
+$C_d(\xi)\ge3^{-1/2}+5^{-1/2}>1.02$. If $7\le X<9$, the multipliers
+$3,5,7$ do. If $9\le X<15$, the multipliers $5,7,9$ do, and
+$5^{-1/2}+7^{-1/2}+9^{-1/2}>1.15$. If $X\ge15$, the interval $(X/3,X]$
+has length $2X/3$ and contains at least $X/3-1$ odd integers, each
+contributing at least $X^{-1/2}$; and $(X/3-1)X^{-1/2}\ge1$ because
+$X-3\sqrt X-3\ge0$ for $\sqrt X\ge(3+\sqrt{21})/2=3.79\ldots$
+\end{proof}
+
+By \eqref{eq:rho} and \eqref{eq:kappa},
+\begin{equation}\label{eq:cost}
+ \frac12\int_1^\infty\rho_d(x)\,x^{-d}\,dx=\kappa_d .
+\end{equation}
+
+\section{The matching lemma}
+
+\begin{lemma}\label{lem:hall}
+Let $\cR$ be a finite set of integers, $\cP$ a finite family of real
+numbers indexed by a set of \emph{slots}, and $w>0$. Suppose that for all
+real $u<v$
+\begin{equation}\label{eq:hall}
+ \#\{n\in\cR:\ u+w<n<v-w\}\ \le\ \#\{\text{slots with position in }(u,v)\}.
+\end{equation}
+Then there is an injective map from $\cR$ to the slots that sends each $n$
+to a slot at distance at most $w$ from $n$.
+\end{lemma}
+
+\begin{proof}
+Join $n$ to a slot when the distance is at most $w$. Enumerate the slots as
+$p_1\le\dots\le p_r$; the neighbours of each $n$ form a set $\Gamma(n)$ of
+consecutive indices. It is nonempty: otherwise let $u$ be the largest
+position below $n-w$ and $v$ the smallest above $n+w$ (or $\mp\infty$
+replaced by numbers far away), and \eqref{eq:hall} fails. By Hall's theorem
+it suffices to show $\abs{\Gamma(S)}\ge\abs S$ for $S\subseteq\cR$. Split
+$\Gamma(S)$ into maximal runs of consecutive indices. Each $\Gamma(n)$,
+$n\in S$, lies in one run. Fix a run $\{i,\dots,j\}$ and put $u=p_{i-1}$,
+$v=p_{j+1}$ (far away if absent). Then $u<p_i$ and $p_j<v$, since a slot at
+the same position as $p_i$ has the same neighbours as $p_i$ and would
+belong to the run. So the slots in $(u,v)$ are exactly those of the run. If
+$\Gamma(n)$ lies in the run, then $n$ is within $w$ of some
+$p_l\in[p_i,p_j]$ and farther than $w$ from $u$ and from $v$; hence
+$u+w<n<v-w$. By \eqref{eq:hall} the number of such $n$ is at most the size
+of the run. Summing over the runs gives Hall's condition.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+Fix $d\ge2$ and write $c_3=3^{1/d}$, $c_5=5^{1/d}$,
+$\rho_1=1-3^{-1/d}$. Fix $\eta\in(0,1)$ and an integer $X\ge3$. Let $H_0$
+be an odd integer with $H_0\ge(X+1)^d$, let $\delta$ be given by
+Lemma~\ref{lem:stable} for $\eta$ and $H_0$, and put
+\[
+ \omega=\min\Bigl\{1,\ \frac{\delta}{d\,(H_0^{1/d}+1)^{d-1}}\Bigr\},\qquad E=3H_0 .
+\]
+All of these are independent of $N$. Let $N$ be large.
+
+\paragraph{Step 1: leaders below $c_5N$.}
+Let $\varphi(n)=\floor{c_3n+\tfrac12}$. Since $c_3>1$, $\varphi$ is
+strictly increasing on the integers and $\abs{\varphi(n)-c_3n}\le\tfrac12$.
+Put $n^*=\varphi(N)$ and $m^*=\ceil{c_5N}$, and
+\[
+ \cL_1=\{N,\dots,n^*-1\},\qquad
+ F_1=\{\varphi(n_0):n_0\ge N\}\cap[n^*,m^*),\qquad
+ \cL_2=\bigl([n^*,m^*)\cap\Z\bigr)\setminus F_1 .
+\]
+If $\varphi(n_0)<m^*$ then $n_0<(5/3)^{1/d}N+2<n^*$ for large $N$, because
+$5/3<3$. So every element of $F_1$ is $\varphi(n_0)$ for a unique
+$n_0\in\cL_1$. The set of \emph{leaders} is $\cL=\cL_1\cup\cL_2$.
+
+For a real interval $J$, counting integers and images of $\varphi$ gives
+\begin{equation}\label{eq:count}
+ \#(\cL\cap J)\ \ge\ \int_J\rho_d(y/N)\,dy-5,\qquad
+ \#(\cL_2\cap[n^*,x])\ \le\ \rho_1(x-n^*)+3\quad(x\ge n^*).
+\end{equation}
+Indeed an interval of length $\lambda$ contains between $\lambda-1$ and
+$\lambda+1$ integers, and between $(\lambda-1)/c_3-1$ and
+$(\lambda+1)/c_3+1$ values of $\varphi$; the endpoints $n^*$ and $m^*$
+differ from $c_3N$ and $c_5N$ by at most $1$.
+
+\paragraph{Step 2: slots.}
+A \emph{slot} is a pair $(n_0,h)$ with $n_0\in\cL$ and $h$ odd,
+$3\le h\le H_0$, other than the pairs $(n_0,3)$ with $\varphi(n_0)<m^*$,
+which are reserved for $F_1$. Its position is $n_0h^{1/d}$. Every slot has
+position at least $m^*-1$: for $h\ge5$ this is clear, and for $h=3$ it
+follows from $\varphi(n_0)\ge m^*$.
+
+\emph{Claim.} For all real $s<t$ with $m^*-1\le s$ and $t\le(X+1)N$, the
+number of slots with position in $(s,t)$ is at least $t-s-E$.
+
+For fixed $h$, the slots $(n_0,h)$ with position in $(s,t)$ correspond to
+the leaders in $J_h=(sh^{-1/d},th^{-1/d})$, except that for $h=3$ at most
+two of these leaders have a reserved slot. By \eqref{eq:count} and the
+substitution $y=xh^{-1/d}$,
+\[
+ \#\{\text{slots in }(s,t)\}\ \ge\
+ \sum_{\substack{3\le h\le H_0\\ h\text{ odd}}}\Bigl(\int_s^t\rho_d\bigl(xh^{-1/d}/N\bigr)h^{-1/d}\,dx-5\Bigr)-2
+ =\int_s^tC_d(x/N)\,dx-\tfrac52(H_0-1)-2 .
+\]
+The sum over $h\le H_0$ equals $C_d(x/N)$ because $x/N\le X+1$ and
+$H_0\ge(X+1)^d$. By Lemma~\ref{lem:cover}, $C_d(x/N)\ge1$ for
+$x\ge c_5N$, and $x<c_5N$ happens on a set of length at most $1$. This
+proves the claim.
+
+\paragraph{Step 3: matching.}
+Let $\cR=[m^*,XN]\cap\Z$ and $w=\omega N$. We verify \eqref{eq:hall}. Let
+$u<v$ and let $q$ be the left side of \eqref{eq:hall}; assume $q\ge1$.
+Then $q-1\le\min(v-w,XN)-\max(u+w,m^*)$. Put $s=\max(u,m^*-1)$ and
+$t=\min(v,XN+w)\le(X+1)N$. Since $\min(v,XN+w)=\min(v-w,XN)+w$ and
+$\max(u,m^*-1)\le\max(u+w,m^*)$, we get $t-s\ge q-1+w$. By the claim the
+number of slots in $(u,v)$ is at least $t-s-E\ge q-1+w-E\ge q$ as soon as
+$\omega N\ge E+1$. Lemma~\ref{lem:hall} gives an injection $\sigma$ from
+$\cR$ to the slots with
+\[
+ \bigl\lvert n-n_0h^{1/d}\bigr\rvert\le\omega N\qquad\text{when }\sigma(n)=(n_0,h).
+\]
+
+\paragraph{Step 4: groups.}
+Every integer in $[N,XN]$ is a leader, or equals $\varphi(n_0)$ for a
+leader $n_0$ (multiplier $3$), or lies in $\cR$ and has $\sigma(n)=(n_0,h)$.
+The \emph{group} of a leader $n_0$ consists of $n_0$ and its followers.
+Distinct followers of $n_0$ have distinct multipliers. For a follower $n$
+with multiplier $h$ we have $\abs{n/n_0-h^{1/d}}\le\omega$ (for $F_1$,
+because $\tfrac12\le\omega N$), and by the mean value theorem
+\[
+ \Bigl\lvert\frac{n^d}{n_0^d}-h\Bigr\rvert\le d\,\omega\,(H_0^{1/d}+1)^{d-1}\le\delta .
+\]
+By Lemma~\ref{lem:stable}, with $a_1=1$, $a_h=n^d/n_0^d$ for the
+multipliers in use and $a_h=h$ for the others, a probability measure of
+length at most $\tfrac12+\eta$ annihilates $1$ and all the ratios
+$n^d/n_0^d$. Its image under $t\mapsto t/n_0^d$ has length at most
+$(\tfrac12+\eta)n_0^{-d}$ and annihilates the $d$-th powers of the whole
+group.
+
+\paragraph{Step 5: cost.}
+Let $H\ge1$. Convolve the measures of the groups with leader at most
+$\min(N+H-1,XN)$, and two-atom measures for the integers $n$ with
+$XN<n\le N+H-1$. By Lemma~\ref{lem:dual},
+\[
+ M^{(d)}_{N,H}\ \le\ \bigl(\tfrac12+\eta\bigr)\sum_{n_0\in\cL}n_0^{-d}
+ +\tfrac12\sum_{n>XN}n^{-d}.
+\]
+The first sum over $\cL_1$ is at most
+$\int_{N-1}^{c_3N}x^{-d}dx$. For $\cL_2$, the second bound of
+\eqref{eq:count} and summation by parts with the decreasing function
+$x^{-d}$ give at most $\rho_1\int_{n^*}^{m^*}x^{-d}dx+3(n^*)^{-d}$.
+Together with \eqref{eq:cost},
+\[
+ N^{d-1}M^{(d),\infty}_N\ \le\ (1+2\eta)\kappa_d+\frac{X^{1-d}}{2(d-1)}+O_{\eta,X}(1/N).
+\]
+Let $N\to\infty$, then $\eta\to0$ and $X\to\infty$. \qed
+
+\begin{proof}[Proof of Theorem~\ref{thm:band}]
+Choose $X\ge\tau+3$. In Step~5 only the groups with leader at most $N+H-1$
+are needed, since a leader is the least element of its group. The same
+estimates give
+$N^{d-1}M^{(d)}_{N,H}\le(1+2\eta)\,\tfrac12\int_1^{1+H/N}\rho_d(x)x^{-d}dx+O(1/N)$.
+\end{proof}
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{remark}[The constant is optimal for this kind of grouping]
+Suppose the integers $n\ge N$ are partitioned into groups in which every
+$n^d$ is within a factor $1\pm o(1)$ of a distinct odd multiple of the
+least one, and each group is charged $1/(2n_0^d)$. Then every
+$n<(c_3-o(1))N$ is a least element, and an integer in
+$[c_3N,c_5N)$ can only use the multiplier $3$ of some
+$n_0<(5/3)^{1/d}N$, which accommodates a proportion $3^{-1/d}$. So the
+charge is at least $(\kappa_d-o(1))N^{1-d}$.
+\end{remark}
+
+\begin{remark}[The constant is not sharp]\label{rem:notsharp}
+Other measures have periodic zero sets. For $a<b\le3a$ the three-point
+measure with masses at $0$ and $\pm1/(a+b)$ used in
+\cite[proof of Theorem \texttt{zfg:thm:shortsq}]{Article} has transform
+$(\cos(2\pi\xi/(a+b))-c)/(1-c)$, $c=\cos(2\pi a/(a+b))$, which vanishes on
+$\{a,b\}+(a+b)\Z$, at length $2/(a+b)$. Allowing leaders to choose among
+such blocks turns the choice of densities into a linear programme. A
+discretised version with two-atom and three-point blocks has value about
+$0.2352$ for squares, against $0.2388$ for two-atom blocks alone
+(Section~\ref{sec:checks}, Check~6). This is numerical evidence, not a
+proof; making it rigorous would need exact feasible densities and the
+analogue of Lemma~\ref{lem:cover}.
+\end{remark}
+
+\begin{remark}[Slow convergence]\label{rem:slow}
+Lemma~\ref{lem:stable} is qualitative, and the excess $\eta$ decays slowly
+with the perturbation. For the pair $(1,3+e)$ the least length exceeds
+$\tfrac12$ by about $0.139,\ 0.077,\ 0.037,\ 0.017$ for
+$e=10^{-1},\dots,10^{-4}$, roughly like $e^{1/3}$, and for
+$(1,3+e,5-e,7+e)$ by $0.184,\ 0.147,\ 0.138,\ 0.128$. Perturbations in the
+direction of a progression with step below $2$ are harmless: for
+$(1,3-e)$ the excess is $e/(8-2e)$, and for $(1,3-e,5-2e,7-3e)$ it is about
+$0.19e$. In the construction above the errors have both signs. Carried out
+for $N=800$, it yields $N$ times the total length equal to $0.295$, although
+$N\sum_{\cL}1/(2n_0^2)=0.2390$ is already close to $\kappa_2$. So
+Theorem~\ref{thm:main} is an asymptotic statement, and the explicit grouping
+is not competitive for accessible $N$.
+\end{remark}
+
+\begin{remark}[Where the truth seems to be]\label{rem:truth}
+For the band $K=3N$ and $N\le20$ we computed upper estimates of
+$M^{(2)}_{N,3N+1}$ by linear programming over symmetric measures on a grid
+(Check~5). The ratio to the prefix lower bound of
+\cite[Theorem \texttt{zfg:thm:squares}]{Article} is $1.0135$ at $N=4$,
+$1.0116$ at $N=10$, $1.0104$ at $N=16$ and $1.0100$ at $N=20$. At $N=20$
+this is $NM\approx0.2404$, while the prefix bound, $0.2380$ there, tends to
+$\ell_2=0.2321$. One run at $N=24$ gave the ratio $1.0012$, out of line
+with this trend; we could not tell whether it is real or a solver artefact
+and leave it out. The optimal measures are therefore much better than
+products of small blocks, and the limit, if it exists, is likely to lie in
+the lowest part of the window $[\ell_2,\kappa_2]$. Whether it equals
+$\ell_2$ is open. Equality in the mean-frequency bound requires a zero set
+symmetric about its mean
+\cite[Theorem \texttt{fil:thm:meanbound}]{Article}. A prefix of at least
+three squares is not symmetric, so $M^{(2)}_{N,H}$ exceeds the prefix bound
+whenever the maximising prefix has at least three terms; this does not
+decide the limit.
+\end{remark}
+
+\begin{remark}[Questions]
+(1) Is $\lim N^{d-1}M^{(d),\infty}_N=\ell_d$? (2) What is the value of the
+linear programme over all finite blocks with periodic zero sets, and is it
+strictly above $\ell_d$? (3) Is there a quantitative
+Lemma~\ref{lem:stable} with $\eta\ll\delta^{c}$ for some $c$ independent of
+the number of frequencies when the perturbations are suitably signed?
+\end{remark}
+
+\section{Checks}\label{sec:checks}
+
+The script \texttt{verify.py} in the directory \texttt{verification} was
+run in full. Its output is the file \texttt{verification\_output.txt}
+there.
+\begin{enumerate}[itemsep=2pt,topsep=3pt]
+\item The constants of Table~\ref{tab:const}; $\kappa_d<1/(2(d-1))$ and
+ $\ell_d<\kappa_d$ for $2\le d\le8$.
+\item Lemma~\ref{lem:cover}: $C_d$ is piecewise constant; its minimum over
+ $5\le\xi^d\le400$ is the first plateau $3^{-1/d}+5^{-1/d}$ for
+ $2\le d\le12$ ($1.0246$ for $d=2$), and the tail inequality is checked
+ separately.
+\item Lemma~\ref{lem:stable} in numbers: the least length for four
+ perturbation patterns and $e$ from $10^{-1}$ to $10^{-4}$
+ (Remark~\ref{rem:slow}). The three-point value $e/(8-2e)$ is reproduced.
+\item The construction for $d=2$, $X=5$ and
+ $N\in\{50,100,200,400,800\}$: the groups partition $[N,5N]$, multipliers
+ within a group are distinct, the largest deviation
+ $\abs{n^2/n_0^2-h}$ decreases like $1/N$, and
+ $N\sum_{\cL}1/(2n_0^2)$ decreases to $0.2390$. The least length of each
+ group is computed by linear programming (Remark~\ref{rem:slow}).
+\item Linear-programming upper estimates of $NM^{(2)}_{N,3N+1}$ for
+ $N\le20$ (Remark~\ref{rem:truth}). At $N=12$ and $N=20$ the values do not
+ change when the solver's tolerance on the moment equations is tightened
+ by factors $10^{3}$ and $10^{5}$.
+\item The discretised linear programme of Remark~\ref{rem:notsharp}.
+\end{enumerate}
+The numerical checks support the lemmas and the densities. They cannot
+confirm the limit in Theorem~\ref{thm:main}, because of
+Remark~\ref{rem:slow}; that rests on the proof. The proof was written and
+checked by one author, without independent review.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{Article} \emph{Beyond the Riemann hypothesis for Dirichlet
+$L$-functions: consequences, transfers and limits}, merged article in the
+ProveIt repository (\texttt{github.com/VladimirReshetnikov/ProveIt}),
+directory \texttt{Analysis/\allowbreak GeneralizedRiemannHypothesis/\allowbreak Article},
+commit \texttt{7dbfc69858fa}, 2~December 2026. Labels are those of the
+source files in \texttt{sections/}.
+
+\bibitem{KO} G. Kozma and F. Oravecz, \emph{On the gaps between zeros of
+trigonometric polynomials}, Real Anal.\ Exchange 28 (2002/03), 447--454.
+Not consulted; cited as in the bibliography of~\cite{Article}.
+\end{thebibliography}
+\end{document}

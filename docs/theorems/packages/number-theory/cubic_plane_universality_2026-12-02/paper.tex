@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{booktabs,array,enumitem,xcolor,xurl}
+\definecolor{navy}{RGB}{25,54,82}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\textsc{Projective geometry and computability}}\rhead{\small Research note}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{topsep=3pt,itemsep=2pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Pp}{\mathbb P}\newcommand{\Aa}{\mathbb A}\newcommand{\Ext}{\operatorname{Ext}}\newcommand{\rank}{\operatorname{rank}}\newcommand{\Spec}{\operatorname{Spec}}\newcommand{\Hten}{\operatorname{H10}}
+\hypersetup{pdftitle={Universal extension schemes of planes on smooth cubics},pdfauthor={Research note for the ProveIt theorem collection},pdfsubject={Arithmetic geometry, Fano incidence schemes and undecidability}}
+\title{\textbf{Universal extension schemes of planes on smooth cubics}\\[5pt]\large A sharp degree-three threshold for rational maximality and local--global undecidability}
+\author{Research note for the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle\thispagestyle{plain}
+\begin{abstract}
+We prove an effective scheme-theoretic universality theorem: every projective scheme over a characteristic-zero field occurs as the scheme of projective $r$-planes containing a marked $(r-1)$-plane on a smooth cubic hypersurface. The cubic can be chosen so that no $(r+1)$-plane contains the marked plane, even over an algebraic closure. The construction uses a quadratic presentation with padded Jacobian rank and a linear family of cubics with fixed restrictions; an incidence dimension argument proves smoothness without changing the extension scheme. Over $\Q$, a fixed degree-six finite \'etale scheme has points over every completion but none over $\Q$. Adjoining it gives a smooth extension scheme whenever the input is smooth, without adding rational extensions. Assuming the catalogued negative solution of rational Hilbert's tenth problem and its Turing-degree statement (OpenAI family 004), it follows that rational maximality of a supplied linear space in a smooth projective cubic is undecidable, even when local nonmaximality holds everywhere and the only possible extension is by one dimension. The extension decision has Turing degree $0'$; there is no computable uniform bound on the height of a smallest rational extension. In contrast, the extension problem on a smooth quadric satisfies the Hasse principle. Thus the degree threshold is exactly three, under the stated arithmetic input. The universality theorem itself is independent of that input.
+\end{abstract}
+
+\section{Main statements and significance}
+A linear subspace of a projective hypersurface can be given by a basis of its underlying vector space. Fix such a subspace $L\simeq\Pp^{r-1}$ in a hypersurface $X\subset\Pp^N$ over a field $k$. Write
+\[
+ \Ext_X(L)=\{M\in\operatorname{Gr}(r+1,N+1): L\subset M\subset X\},
+\]
+where the notation on the right denotes the closed subscheme of the Grassmannian defined by containment and by the vanishing of the cubic (or other defining form) on the universal subspace. An $r$-plane here has vector dimension $r+1$. Planes containing $L$ by one extra dimension form the projective space of lines in the vector quotient by the vector space of $L$; $\Ext_X(L)$ is a closed subscheme of this projective space.
+
+\begin{theorem}[Universality]\label{thm:univ}
+Let $k$ be any field of characteristic zero, and let $Y$ be a projective $k$-scheme of finite type. There exist a smooth geometrically integral cubic hypersurface $X\subset\Pp^N_k$ and a coordinate $(r-1)$-plane $L\subset X$, with $r\ge1$, such that
+\[
+ \Ext_X(L)\simeq_k Y.
+\]
+The construction can require $r$ to exceed any prescribed bound and can arrange that no $(r+1)$-plane in $X_{\bar k}$ contains $L_{\bar k}$. For $k=\Q$, given homogeneous rational equations for $Y$, the construction is total computable and the cubic can be chosen with integral coefficients. The isomorphism is induced by an explicit embedding in the quotient projective space.
+\end{theorem}
+
+\begin{theorem}[Everywhere locally extendible, globally undecidable]\label{thm:arith}
+Assume $\Hten(\Q)$ has Turing degree $0'$ as stated in OpenAI family 004. Then the following promise problem has Turing degree $0'$:
+\begin{quote}
+Input: a smooth projective cubic hypersurface over $\Q$ and a specified rational $(r-1)$-plane $L$. The scheme $\Ext_X(L)$ is smooth over $\Q$; it has a point over $\R$ and every $\Q_p$; and no geometric $(r+1)$-plane contains $L$. Decide whether $L$ is contained in a rational $r$-plane.
+\end{quote}
+The cubics can have integral equations and coordinate marked planes. At every finite prime the local extension can be taken to be a primitive integral linear subspace. On this class rational maximality of $L$ is undecidable, and there is no total computable bound, in terms of input length, on the height of a smallest rational extension in yes-instances. Even deciding the maximum dimension of a rational linear subspace containing $L$ is undecidable, although it is either $r-1$ or $r$.
+\end{theorem}
+
+\begin{theorem}[Sharp degree threshold]\label{thm:threshold}
+For hyperplanes and smooth quadrics over $\Q$, a rational marked plane extends by one dimension over $\Q$ whenever it extends at every completion. The extension decision on these classes is computable without an arithmetic conjecture. Under the input of Theorem~\ref{thm:arith}, degree three is the first hypersurface degree at which the everywhere-locally-extendible promise problem is undecidable.
+\end{theorem}
+
+\paragraph{What is different from the sources.}
+The ProveIt package \emph{Locally ubiquitous lines, globally undecidable lines}~\cite{lines} represents projective rational-point problems by homogeneous quadrics and uses their sum of squares in smooth affine quartic graphs (and octics). The new step here is a single \emph{smooth projective cubic}, not an affine graph or a possibly singular projective closure. Rather than asking for arbitrary lines, we ask whether a supplied plane can be enlarged. We retain the complete extension scheme, not just the existence of its rational points. The underlying cubic already contains the supplied rational plane; the hard problem is incidence, not rational-point existence on the cubic itself. The cubic is Fano, since adjunction gives $-K_X=(N-2)H$ and our ambient dimension is at least three. No claim is made about arbitrary unmarked linear spaces, fixed ambient dimension, or a smooth cubic's own Hasse principle.
+
+The proof uses two catalog inputs: the geometric strategy of \cite{lines}, and the rational undecidability statement \cite{h10}. Poonen's classical effective transfer~\cite{poonen} supplies smooth projective geometrically integral input varieties. Only the computability corollaries depend on the assumed new arithmetic theorem. We give a direct proof of the geometric universality result.
+
+\section{The quadratic interface}\label{sec:quadratic}
+We first construct a scheme presentation that leaves room for smoothing the cubic. The rank condition is a condition on a list of equations, not on a presentation of an abstract tangent space.
+
+\begin{lemma}[Quadrics and no projective lines]\label{lem:quad}
+Every projective $k$-scheme $Y$ admits an explicit closed embedding into a projective space with homogeneous quadratic defining equations $q_1,\ldots,q_{r_0}$, in the sense that the common zero \emph{scheme} is the embedded $Y$. The embedding can be taken to contain no projective line over $\bar k$.
+\end{lemma}
+\begin{proof}
+Start with $Y\subset\Pp^n$ defined by finitely many homogeneous polynomials $f_i$, and choose $d\ge2$ at least their maximum degree. Use the degree-$d$ Veronese embedding with coordinates $z_\alpha$ indexed by nonnegative multi-indices of weight $d$. Its image is cut out by the quadrics
+\[
+ z_\alpha z_\beta-z_\gamma z_\delta\quad
+ (\alpha+\beta=\gamma+\delta).
+\]
+For completeness, these generate the kernel of the monomial map on the homogeneous coordinate ring: monomials with the same image have the same total multi-index, and their rows of weight $d$ can be transformed into each other by two-row exchanges of coordinate units. One can fix the rows in order by exchanging a surplus entry in the current row with a deficit entry from a remaining row, whose existence follows from equality of column sums. Thus their difference belongs to the ideal of the displayed binomials. Grouping any polynomial in the kernel by its image monomials gives the assertion. The resulting graded ring is the $d$th Veronese ring, whose Proj is $\Pp^n$ with the specified embedding.
+
+For each $f_i$ of degree $e_i\le d$, express every product $T^\beta f_i$ with $|\beta|=d-e_i$ as a linear form $\ell_{i,\beta}(z)$. Their restrictions cut out $Y$ scheme-theoretically: on the chart $T_j\ne0$, the product $T_j^{d-e_i}f_i$ divided by $T_j^d$ is $f_i/T_j^{e_i}$. Instead of adding linear equations, add all quadratic equations $z_\alpha\ell_{i,\beta}(z)=0$. On any chart $z_\alpha\ne0$ these generate the same ideal sheaf as the linear equations. This preserves the scheme, including nilpotents; merely squaring each linear equation would not suffice.
+
+No line lies in a Veronese image of degree $d\ge2$. Indeed, a line $\Pp^1$ in the image, composed with the inverse embedding, would give a morphism $g:\Pp^1\to\Pp^n$ satisfying $g^*\mathcal O(d)\cong\mathcal O(1)$. Taking degrees gives $d\deg(g^*\mathcal O(1))=1$, impossible. This works over $\bar k$. All operations on equations are effective over $\Q$.
+\end{proof}
+
+\begin{lemma}[Jacobian padding without changing the scheme]\label{lem:pad}
+Suppose $Z\subset\Pp^{m_0-1}$ is presented by homogeneous quadrics in $z=(z_1,\ldots,z_{m_0})$. There is a presentation of an isomorphic scheme in $\Pp^{m-1}$ by quadrics $q=(q_1,\ldots,q_r)$ in variables $v$ such that at every nonzero geometric common zero $v$,
+\[
+ \rank Dq(v)\ge m_0>\dim Z_{\bar k}.
+\]
+If $Z$ contains no geometric line, the new presentation also contains none.
+\end{lemma}
+\begin{proof}
+Introduce $m_0$ variables $y_1,\ldots,y_{m_0}$, set $v=(z,y)$ and retain the old quadrics, adding
+\[
+ y_i^2,\qquad y_i z_j\quad(1\le i,j\le m_0).
+\]
+Every geometric point has $y=0$, and at least one $z_j\ne0$. On each such chart the equations $y_i z_j=0$ generate the ideal of $y=0$; the charts cover the whole zero scheme. Hence the common zero scheme is precisely the original one embedded linearly with $y=0$. At a nonzero common zero, the $m_0$ rows $D(y_i z_j)$ for any fixed nonzero $z_j$ have independent entries in the $y$ columns. This gives the rank lower bound, and $\dim Z\le m_0-1$. If $Z$ is empty, the rank condition is vacuous. Padding by any number of zero equations can increase $r$ without changing the common zero scheme or the rank condition.
+\end{proof}
+
+\section{A smooth cubic with prescribed extension scheme}\label{sec:cubic}
+The crucial lemma is a smoothing with a frozen linear incidence fiber. All degrees below are homogeneous.
+
+\begin{lemma}[Cubic realization with a rank margin]\label{lem:cubic}
+Let $q_1,\ldots,q_r$ be homogeneous quadrics in $m$ variables $v$, $r,m\ge1$, over a field $k$ of characteristic zero. Set $Z=V(q)\subset\Pp^{m-1}$. Assume that either $Z$ is empty or for every nonzero geometric zero $v$ of the $q_i$,
+\begin{equation}\label{eq:rankmargin}
+ \rank Dq(v)>\dim Z_{\bar k}.
+\end{equation}
+Then there exists a smooth cubic in $\Pp^{2r+m-1}$ of the form
+\begin{equation}\label{eq:cubic}
+ F(s,t,v)=\sum_{i=1}^r t_i s_i^2+\sum_{i=1}^r s_i q_i(v)+G(s,t,v),
+\end{equation}
+where $s,t$ are independent $r$-tuples and $G$ varies over the vector space $\mathcal G$ spanned by degree-three monomials with at least one $t$ factor and at most one $s$ factor. For $L=\{t=v=0\}$, the scheme $\Ext_X(L)$ is exactly $Z$, embedded with $t=0$ in the projective space of directions $[t:v]$. If $k=\Q$ and the $q_i$ are integral, a suitable $G$ with integral coefficients can be computed by a terminating search.
+\end{lemma}
+\begin{proof}
+First verify the incidence scheme, for \emph{every} $G$. The vector subspace of $L$ is the span of the $s$-coordinates; every one-step extension has quotient direction $[a:b]=[t:v]\in\Pp^{r+m-1}$. On the extension plane substitute $t=\lambda a$, $v=\lambda b$ and leave $s$ free. The result is
+\[
+ F(s,\lambda a,\lambda b)=\lambda\sum_i a_i s_i^2
+ +\lambda^2\sum_i s_i q_i(b)+G(s,\lambda a,\lambda b).
+\]
+All terms of $G$ have $\lambda$-degree at least two and contain some $a_i$. The coefficients of $\lambda s_i^2$ are exactly $a_i$. After quotienting the coefficient ideal by all the $a_i$, $G$ vanishes and the remaining nonzero coefficients are the $q_i(b)$ at $\lambda^2s_i$. Therefore the coefficient ideal is \emph{equal} to $(a_1,\ldots,a_r,q_1(b),\ldots,q_r(b))$, not just equal up to radical. This proves the scheme assertion globally on the quotient projective space.
+
+Now work over $\bar k$ and write $A=\dim\mathcal G$, $N=2r+m-1$. We bound the dimension of the incidence of singular points with coefficients $G\in\Aa^A$. There are three strata.
+
+\medskip\noindent\textbf{Stratum 1: $t\ne0$.}
+Choose a chart $t_j=1$. The allowed monomials include $t_j^3$ and $t_j^2 u$ for every coordinate $u$ other than $t_j$. On this chart these are the constant and all affine coordinate functions. Their values and first derivatives span the full first-jet space at every point of the chart: subtracting the value of each affine coordinate gives a basis of the first derivatives. Thus the requirement that $F$ and all its $N$ affine derivatives vanish imposes $N+1$ independent affine-linear constraints on $G$ for a fixed point. The singular incidence over the chart has dimension at most $N+A-(N+1)=A-1$. Finitely many charts cover this stratum.
+
+\medskip\noindent\textbf{Stratum 2: $t=0$, $v\ne0$.}
+Here the derivatives with respect to $s$ are $q_i(v)$, and those with respect to $v$ are the entries of $Dq(v)^\mathsf T s$. Thus every possible singular point must lie over $[v]\in Z$. Fixing a chart $v_j=1$ makes the $s$-coordinates an affine $r$-tuple. For each $[v]\in Z$, the condition $Dq(v)^\mathsf T s=0$ cuts out a linear space of dimension $r-\rank Dq(v)$. Write $d_Z=\dim Z_{\bar k}$, and stratify by matrix rank. By \eqref{eq:rankmargin}, the dimension of this possible singular locus before imposing the $t$-derivatives is at most
+\[
+ d_Z+r-(d_Z+1)=r-1.
+\]
+At every such point, varying the coefficients of the $r$ distinct allowed monomials $t_i v_j^2$ changes the $r$ derivatives $\partial F/\partial t_i$ independently. It does not change the already imposed conditions. Their simultaneous vanishing imposes $r$ independent affine-linear conditions on $G$. The incidence of singular points on this stratum therefore has dimension at most $(r-1)+(A-r)=A-1$. If $Z$ is empty the stratum contributes nothing.
+
+\medskip\noindent\textbf{Stratum 3: $t=v=0$.}
+This is the marked plane. Every monomial of $G$ has at least two factors in $(t,v)$, so its first derivatives vanish here. The $t$-derivatives of $F$ are $s_i^2$. At least one is nonzero at every projective point of $L$, hence no point of this stratum is singular.
+
+\medskip
+The total singular incidence is closed in $\Aa^A\times\Pp^N$ (use $F$ and all homogeneous partials) and has dimension at most $A-1$. Its projection to $\Aa^A$ is closed because the projective factor is proper. Hence a nonempty Zariski-open subset of $\mathcal G$ parametrizes geometrically smooth cubics. The open subset is defined over $k$. Every infinite field is Zariski dense in its affine space: a nonzero polynomial cannot vanish on all $k$-tuples, by induction on the number of variables. Thus a good $k$-point exists. Over $\Q$, even the integer grid is Zariski dense, so a good integral $G$ exists.
+
+For effectivity over $\Q$, enumerate integer coefficient vectors in increasing maximum absolute value, and on each projective coordinate chart test that the ideal generated by the dehomogenized homogeneous partial derivatives (and $F$) contains $1$ in the corresponding rational polynomial ring. A Gr\"obner basis decides this. The Nullstellensatz and faithful extension of the ground field to $\bar\Q$ identify the test with absence of geometric singularities. All charts are finite in number, and a good integer vector exists, so the search terminates. The form $F$ has degree exactly three, as $t_i s_i^2$ cannot be cancelled by allowed terms. This completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:univ}]
+Apply Lemma~\ref{lem:quad} and then Lemma~\ref{lem:pad}, taking as many zero equations as needed to satisfy the desired lower bound on $r$. Apply Lemma~\ref{lem:cubic}. The common zero scheme is $Y$ in its padded Veronese embedding, so the computed cubic has the required extension scheme. Over an algebraic closure, a reducible hypersurface in projective dimension at least two has intersecting components, and at such an intersection the product equation has zero gradient; a repeated component is also singular. Smoothness therefore implies geometric integrality in our ambient dimension. The cubic contains $L$ by inspection of \eqref{eq:cubic}.
+
+If an $(r+1)$-plane $W$ contained $L$ in $X_{\bar k}$, the quotient $W/L$ at the vector-space level would be two-dimensional. Every one-dimensional subspace of this quotient determines an intermediate $r$-plane in $X$. These directions form a projective line in $\Ext_X(L)_{\bar k}$ in the quotient embedding. Lemma~\ref{lem:quad} rules it out, and padding only adds linear zero coordinates. Any larger plane would contain such a $W$. Thus every $r$-plane extending $L$ is already maximal among geometric linear subspaces of $X$. The result is scheme-theoretic even for singular, nonreduced or disconnected $Y$.
+\end{proof}
+
+\section{An exact local--global gadget}\label{sec:gadget}
+The catalogued affine construction uses separate real and $p$-adic directions. A zero-dimensional replacement is enough for the projective construction and does not introduce a positive-dimensional dummy component.
+
+\begin{lemma}[Six geometric points with local points everywhere]\label{lem:gadget}
+The finite \'etale $\Q$-scheme
+\[
+ D=\Spec\Q(\sqrt{13})\;\sqcup\;\Spec\Q(\sqrt{17})
+ \;\sqcup\;\Spec\Q(\sqrt{221})
+\]
+has no rational point but has a point over every completion of $\Q$. It is the reduced degree-six projective zero scheme in $\Pp^1$ of
+\begin{equation}\label{eq:sextic}
+ (u^2-13w^2)(u^2-17w^2)(u^2-221w^2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+All three positive integers are nonsquares in $\Q$ and the six geometric roots are distinct. At $w=0$, the form is $u^6\ne0$ at a projective point, so its zero scheme has the displayed affine description. There are real roots. At $p=2$, $17\equiv1\pmod 8$ is a square in $\Q_2$. At $p=13$, the residue of $17$ is $4$, and at $p=17$, the residue of $13$ is $8^2$; the simple roots lift by Hensel's lemma. For any other odd prime, both $13$ and $17$ are units. If at least one is a square modulo $p$, it is a square in $\Q_p$; if neither is a square, their product $221$ is a square modulo $p$, hence in $\Q_p$. This proves the assertion at every place.
+\end{proof}
+
+Given any projective $Y$, the disjoint union $Y\sqcup D$ is again projective. For an explicit homogeneous presentation, place the two component embeddings in disjoint coordinate projective subspaces and add all cross products of one coordinate from each block, together with the component equations in their own blocks. This gives their disjoint union as schemes, as can be checked on each nonzero coordinate chart. If an input equation has degree zero and is nonzero (an empty component), one can instead omit that component. Thus the construction is effective also for the empty scheme. Smoothness of the disjoint union follows when $Y$ is smooth. There is no geometric irreducibility assertion for the extension scheme.
+
+\begin{corollary}[Exact preservation of rational extensions]\label{cor:exact}
+For every projective $\Q$-scheme $Y$, one can effectively produce a smooth cubic $X$ with a marked plane $L$ such that
+\[
+ \Ext_X(L)\simeq_{\Q}Y\sqcup D,
+ \qquad \Ext_X(L)(\Q)\simeq Y(\Q).
+\]
+There are extensions over every completion of $\Q$, no geometric two-step extension, and, if $Y$ is smooth, the extension scheme is smooth. The map on rational points and its inverse are computable by rational arithmetic in coordinate charts.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:univ} to the disjoint union. Lemma~\ref{lem:gadget} supplies the local points and shows that no new rational point is introduced. The coordinate Veronese map is inverted on a chart with nonzero pure coordinate $z_{de_j}$ by taking the ratios $z_{(d-1)e_j+e_i}/z_{de_j}$; the padding has zero coordinates. Quotient directions identify with extensions via linear algebra. All these operations are effective. For a local direction over $\Q_p$, multiply the vector by a $p$-adic scalar so its coordinates are integral and at least one is a unit. It is then a primitive direct summand of the quotient lattice. Together with the coordinate basis of $L$ this gives a free rank-$(r+1)$ direct summand of the ambient $\Z_p$-lattice. The homogeneous polynomial identity on the plane holds over $\Z_p$ since it holds over $\Q_p$ and its coefficients are integral.
+\end{proof}
+
+\section{Undecidability and the degree threshold}\label{sec:arith}
+\begin{proof}[Proof of Theorem~\ref{thm:arith}]
+By the effective transfer of Poonen~\cite[Theorem 1.1(a) and its proof]{poonen}, a decision oracle for rational points of smooth projective geometrically integral varieties over $\Q$ gives a decision oracle for rational points on arbitrary $\Q$-varieties. In particular, it decides rational zeros of any integral polynomial. This is an oracle (Turing) reduction; no claim about a single many-one output for arbitrary affine inputs is needed. The catalogued result \cite{h10} states that the latter problem has Turing degree $0'$. Now apply Corollary~\ref{cor:exact} to each smooth projective input $Y$ of the Poonen transfer. The resulting cubic and plane satisfy every promise, and a rational extension exists if and only if $Y(\Q)\ne\varnothing$. This proves the $0'$ lower bound on the promised decision problem.
+
+For the upper bound, enumerate nonzero rational quotient directions $[t:v]$, and check by exact polynomial substitution whether the cubic vanishes identically on the corresponding plane. For a noncoordinate given $L$, a rational basis change makes the same procedure applicable. Thus yes-instances are computably enumerable, and the halting oracle decides the problem (indeed, the extension query on arbitrary encoded cubics and planes is semidecidable). The stated degree is in the promise-oracle sense: the lower reduction queries only valid inputs, and the upper oracle works on them. Complementing the answer gives rational maximality, because any larger rational linear space would contain a one-step extension. The impossibility of a two-step extension yields the dimension dichotomy.
+
+In the coordinate presentation, define the height of an extension to be the maximum absolute entry of the primitive integral vector in its quotient direction, normalized by first nonzero entry positive. If a total computable function of input length bounded the smallest such height for every yes-instance in our class, compute the bound and enumerate the finitely many vectors within it, testing the plane identity. If none passes, answer no. This would be a decision algorithm on the promised class, contradicting the lower bound. The same contradiction holds if the bound is a total computable function of the number of variables, coefficient sizes and marked-plane data. No statement about the height of points on $X$ itself is involved.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:threshold}]
+The degree-one case is linear algebra: a plane inside a hyperplane can be extended by one dimension exactly when the ambient hyperplane has room.
+
+For a smooth quadric let $V$ be its ambient vector space with nondegenerate quadratic form $Q$, and let $U\subset V$ be the totally isotropic vector subspace representing $L$. Put $B(x,y)=Q(x+y)-Q(x)-Q(y)$, and let $U^\perp$ be its orthogonal complement. A vector $v$ extends $U$ by one dimension as a totally isotropic subspace if and only if $v\in U^\perp\setminus U$ and $Q(v)=0$. The induced quadratic form on $U^\perp/U$ is well-defined and nondegenerate: the radical of the restricted bilinear form is $(U^\perp)^\perp\cap U^\perp=U$. Thus extension is precisely isotropy of this rational quotient form, where isotropy means existence of a nonzero zero. The Hasse--Minkowski theorem says that this occurs over $\Q$ exactly when it occurs over all completions. Rank zero or one is immediately decidable and cannot have a nonzero isotropic vector in the nondegenerate case. The rational quadratic-form problem is computable, for example by diagonalization and the finite local Hilbert-symbol tests at $2$, the real place and primes dividing the diagonal coefficients' numerators and denominators. Equivalently, on the local-solubility promise the answer is always yes. By Theorem~\ref{thm:arith}, the analogous promised cubic decision is undecidable under the arithmetic input. This proves the sharp degree threshold.
+\end{proof}
+
+\section{Examples, reproducibility and boundaries}
+\paragraph{A small exact cubic.} In $\Pp^3$ with coordinates $[s:t:a:b]$, let
+\[
+ F=ts^2+sab+t(a^2+b^2+t^2),\qquad L=[1:0:0:0].
+\]
+The scheme of lines through $L$ on $V(F)$ is the two reduced points $ab=0$ in $\Pp^1$. This example illustrates Lemma~\ref{lem:cubic} directly, without padding, because the base dimension is zero and its quadratic Jacobian has rank one. Its smoothness is also checked by Gr\"obner bases in all four charts in the accompanying script. Replacing $ab$ by $a^2-2b^2$ gives another smooth example with no rational extension (but not with the everywhere-local promise). The latter promise uses the fixed scheme $D$, not this illustrative surface.
+
+A fully padded example starts with $Y=\Pp^0$. With direction variables $(z,y)$ and quadrics $(y^2,yz)$, use $r=2$ and
+\begin{align*}
+ F={}&t_1s_1^2+t_2s_2^2+s_1y^2+s_2yz\\
+ &+t_1(t_1^2+y^2+z^2)+t_2(t_2^2+y^2+2z^2).
+\end{align*}
+This cubic in $\Pp^5$ has a marked line with exactly one plane extension, and the six projective chart tests certify its geometric smoothness. Here the original zero scheme is indeed the single reduced point $[1:0]$, since on $z\ne0$ the equation $yz=0$ sets $y=0$.
+
+The supplied program implements the cubic formula, rank padding, coefficient-ideal identity and exact projective smoothness tests. It can enumerate suitable coefficients; for the large instances of the universality theorem no efficient runtime is asserted. A second example encodes $D$ via the degree-three Veronese: with coordinates $(w^3,uw^2,u^2w,u^3)$, add the twisted-cubic quadrics and the quadric
+\[
+ z_3^2-251 z_2^2+6851 z_1^2-48841 z_0^2=0.
+\]
+Substitution gives \eqref{eq:sextic} exactly. The source code checks this identity and samples the modular square argument; the proof of Lemma~\ref{lem:gadget} covers all primes, not only those sampled. Neither finite examples nor the script substitute for the incidence proof. The tests do not execute the full arithmetic reduction or exhaust the generic search in large dimensions.
+
+\paragraph{Scope of the advance.} The unconditional result is scheme universality for a marked-plane extension locus of a smooth cubic. This is a different incidence problem from the usual Fano scheme of \emph{all} lines or planes; the latter is not asserted to be arbitrary. The input dimension and $r$ can grow. The arithmetic impossibility is conditional on the supplied family 004 statement, accepted here as requested; the published transfer is classical. No independent check of the 2026 arithmetic proof or Lean formalization is asserted. The geometric argument is a conventional algebraic-geometric proof using the Nullstellensatz, projective properness, dimension of incidence fibers, and Veronese embeddings. A targeted catalog and literature check found the affine precursor and the projective rational-point reduction, but does not establish historical priority for the cubic realization theorem. These results are a research contribution for further review, not a claim to have independently solved Hilbert's tenth problem.
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Theorems}, directory catalog and web catalog, consulted 2 December 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}. Web catalog: \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+\bibitem{lines} ProveIt research note, \emph{Locally ubiquitous lines, globally undecidable lines: Quartic graphs isomorphic to affine space and a rigid octic refinement}, 1 December 2026, especially the homogeneous quadratic encoding and local line certificates. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/number-theory/rational_lines_undecidability/paper.tex}{Catalogued LaTeX source} (Git blob \texttt{c89221cde813b435c47f58f073709d0200ef80db}).
+\bibitem{h10} OpenAI mathematics collection, \emph{Hilbert's tenth problem over the rational numbers}, 6 October 2026 version, family 004.1, main theorem and Corollary \texttt{thm:degree-normal-form}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q/004.1-hilberts-tenth-problem-over.md}{Catalogued statements}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026}{pinned manuscript directory}. The theorem is an assumed input.
+\bibitem{poonen} B. Poonen, Existence of rational points on smooth projective varieties, \emph{J. Eur. Math. Soc.} \textbf{11} (2009), 529--543. \href{https://doi.org/10.4171/JEMS/159}{doi:10.4171/JEMS/159}.
+\bibitem{serre} J.-P. Serre, \emph{A Course in Arithmetic}, Springer, 1973, Chapter IV (quadratic forms over $\Q$).
+\end{thebibliography}
+\end{document}

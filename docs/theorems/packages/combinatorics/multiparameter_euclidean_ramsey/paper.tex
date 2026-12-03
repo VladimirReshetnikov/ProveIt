@@ -1,0 +1,301 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{173B51}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Multiparameter Euclidean Ramsey thresholds}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\F}{\mathbb F}
+\newcommand{\m}{\mathfrak m}\newcommand{\Span}{\operatorname{span}}\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Mat}{\operatorname{Mat}}\newcommand{\Sym}{\operatorname{Sym}}
+\setlength{\emergencystretch}{2em}
+\title{\color{ink}\bfseries The multiparameter Euclidean Ramsey phase diagram\\[4pt]\large Generic thresholds in dimensions two through six,\\ and the sharp corank-one transition in every dimension}
+\author{Research note}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the tensor-field classification of Euclidean Ramsey configurations (OpenAI Math, family 172), we prove an exact generic cardinality threshold for spherical configurations depending rationally on any number of algebraically independent parameters, in ambient dimensions $2\le d\le6$. Put $D=\binom{d+2}{2}-1$ and $G=\binom{d+1}{2}$. For $3\le d\le6$ and $1\le k\le G$ parameters, the maximum generic Ramsey cardinality is $D+\lfloor 2G/(k+1)\rfloor$; for $k>G$ it drops to $D$. On a circle the thresholds are $8,7,6$ for $k=1,2,\ge3$, respectively. The corank-one transition at $k=G+1$ is proved uniformly in every $d\ge3$ by a dimension argument for a nondegenerate weighted tangent-energy form. This also proves the full generic threshold $D$ for $k>G$ in every dimension. The intermediate-dimensional results use 110 exact modular rank certificates, each establishing a nonempty Zariski-open condition rather than an inference from random samples. A local-ring lifting lemma makes the second-order rank test sufficient for exact, not merely infinitesimal, certificates. We also obtain dense countable families exhibiting the exact cardinality law simultaneously for every algebraically independent parameter tuple. The work extends the one-parameter theorem already in ProveIt and establishes part of the multiparameter corank-law prediction in Strinz's frontier F1.
+\end{abstract}
+
+\section{Statements}
+A finite nonempty set is \emph{Euclidean Ramsey} if for every finite number of colors, every coloring of some sufficiently high-dimensional Euclidean space contains a monochromatic congruent copy of the set. The scale is fixed and colorings need not be measurable. Ramsey-ness is hereditary. We use the classification from \cite{openai,webcat} as a premise, as well as the six-point circle consequence of Jones \cite{jones,recognition}. We do not independently reprove either imported result.
+
+For $d\ge2$ use the rational stereographic map
+\begin{equation}\label{eq:chart}
+ \sigma(a)=\frac{(2a_1,\ldots,2a_{d-1},\|a\|^2-1)}{1+\|a\|^2}
+ \quad(a\in\R^{d-1}).
+\end{equation}
+Let $k\ge1$, $s\ge1$, and let $a_i\in\Q^{d-1}$ and $B_i\in\Q^{(d-1)\times k}$. Consider
+\begin{equation}\label{eq:family}
+ x_i(t)=\sigma(a_i+B_it),\qquad t=(t_1,\ldots,t_k)\in\R^k.
+\end{equation}
+In the main theorems, the entries of $t$ are jointly algebraically independent over $\Q$. By \emph{generic} coefficient data we mean all rational data in a specified nonempty Zariski-open subset of the real coefficient space, defined over $\Q$. We will prove that the open set can be chosen uniformly for every such $t$ and every subset of the $s$ labels. In particular this is not a numerical or probability-one statement about independently chosen irrational coordinates.
+
+Set
+\[
+ D=\binom{d+2}{2}-1=\frac{d(d+3)}2,\qquad G=\binom{d+1}{2},\qquad N=D+G+1=(d+1)^2.
+\]
+\begin{theorem}[Exact generic phase diagram]\label{thm:main}
+For each $2\le d\le6$, every $k\ge1$ and $s\ge1$, there is a nonempty Zariski-open subset of coefficient data in \eqref{eq:family} such that, for all rational data in it and every algebraically independent $t$, the points are distinct and
+\[
+ \{x_i(t):i\in I\}\text{ is Ramsey}\quad\Longleftrightarrow\quad 1\le |I|\le T(d,k)
+ \qquad(\varnothing\ne I\subseteq[s]),
+\]
+where
+\begin{equation}\label{eq:threshold}
+ T(d,k)=
+ \begin{cases}
+ 8, &d=2,\ k=1,\\
+ 7, &d=2,\ k=2,\\
+ 6, &d=2,\ k\ge3,\\
+ D+\left\lfloor \dfrac{2G}{k+1}\right\rfloor,&3\le d\le6,\ 1\le k\le G,\\
+ D,&3\le d\le6,\ k\ge G+1.
+ \end{cases}
+\end{equation}
+The same assertion holds for generic rational coefficient data when each affine chart $a_i+B_it$ is replaced by a polynomial chart in $t$ of any prescribed degree bound at least one.
+\end{theorem}
+The case $k=1$ gives $T=(d+1)^2-1$, already proved in the ProveIt Helly paper \cite{helly}. The new content here is the exact many-parameter transition. In particular, generic seven-point circles moving in two independent parameters are Ramsey, but generic eight-point circles are not. Generic seven-point circles moving in three independent parameters are not Ramsey. For $d=3$ the generic threshold drops from $15$ at one parameter to $13,12,11,11,10,9$ as the number of parameters runs from two to seven, and remains at $9$ thereafter.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rrrrrrrrrr}
+\toprule
+$d$ & $D$ & $G$ & $k=1$ & $k=2$ & $k=3$ & $k=4$ & $k=5$ & $k=G$ & $k>G$\\
+\midrule
+2 & 5 & 3 & 8 & 7 & 6 & 6 & 6 & 6 & 6\\
+3 & 9 & 6 & 15 & 13 & 12 & 11 & 11 & 10 & 9\\
+4 & 14 & 10 & 24 & 20 & 19 & 18 & 17 & 15 & 14\\
+5 & 20 & 15 & 35 & 30 & 27 & 26 & 25 & 21 & 20\\
+6 & 27 & 21 & 48 & 41 & 37 & 35 & 34 & 28 & 27\\
+\bottomrule
+\end{tabular}
+\caption{Maximum generic Ramsey cardinality for selected parameter counts. The formula covers all intermediate counts.}\label{tab:threshold}
+\end{table}
+
+\begin{theorem}[All-dimensional corank-one transition]\label{thm:all}
+For every $d\ge3$ and $k\ge1$, generic rational coefficient data of $D+1$ points in \eqref{eq:family} give a Ramsey configuration at every algebraically independent $t$ if and only if $k\le G$. For $k\ge G+1$ the full assertion of Theorem~\ref{thm:main} holds in every $d\ge3$ with threshold $D$. Both conclusions apply also to generic polynomial chart data of any fixed degree bound at least one.
+\end{theorem}
+Thus the intermediate range in higher dimensions is not needed to obtain the high-parameter threshold in any dimension. This theorem is purely theoretical; no finite-field computation is involved. For $d\ge7$ and $2\le k\le G$ we do not claim the full formula in \eqref{eq:threshold}.
+
+\begin{corollary}[Dense uniform minimal obstructions]\label{cor:dense}
+In each of the regimes of Theorem~\ref{thm:main}, or the $k\ge G+1$ regime of Theorem~\ref{thm:all}, there is a single countable sequence of rational affine chart trajectories \eqref{eq:family} for which $X_t=\{x_i(t):i\ge1\}$ is dense in the unit sphere for every real $t$. For every algebraically independent $t$, the trajectories have distinct values and every finite nonempty subset of $X_t$ is Ramsey exactly when its size is at most the corresponding threshold $T$. In particular every nonempty open spherical cap contains minimal non-Ramsey sets of size $T+1$. For every algebraic parameter tuple all its finite subsets are Ramsey.
+\end{corollary}
+
+\section{Local form of the tensor criterion}\label{sec:local}
+We recall the imported theorem. For distinct points $x_i$ affinely spanning $\R^d$, write $p_i=(1,x_i)^T$, $F=\Q((x_i)_j:i,j)$, $B_F=F\otimes_\Q F$ and $\mu_F:B_F\to F$ for multiplication. Put $z^L=z\otimes1$, $z^R=1\otimes z$. The points are Ramsey if and only if some $P\in\Mat_{d+1}(B_F)$ satisfies
+\begin{equation}\label{eq:tensor}
+ (p_i^L)^TPp_i^R=0\quad\text{for every }i,
+ \qquad \mu_F(P_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+\end{equation}
+The constant row and column of $\mu_F(P)$ are not specified. This is the exact scope of OpenAI's family 172, as transcribed in ProveIt's \texttt{web} subdirectory \cite{webcat}.
+
+\begin{lemma}[Localization and field enlargement]\label{lem:local}
+Let $R_F=(B_F)_{\ker\mu_F}$. One may solve \eqref{eq:tensor} over $R_F$, requiring the spatial block of its residue to be the identity. If $F\subset E$ are real fields, the existence of such a solution is unchanged by further computing over $R_E=(E\otimes_\Q E)_{\ker\mu_E}$.
+\end{lemma}
+\begin{proof}
+For localization, clear a common denominator $s$ of a solution in $R_F$. For each of the finitely many resulting homogeneous equations, its left side in $B_F$ is killed by an element outside $\ker\mu_F$. Multiply the matrix by the product $u$ of these elements. Then the equations hold in $B_F$ and the spatial block is multiplied in the residue by the nonzero scalar $\mu_F(us)$. Multiply once more by $(\mu_F(us)^{-1})^L$. The reverse direction is immediate.
+
+For field enlargement the argument from \cite{helly} applies. Choose an $F$-basis of $E$ in each factor: $B_E$ is a free $B_F$-module. Localization makes $R_E$ flat over $R_F$ (every element with nonzero multiplication image in $F$ remains invertible in $R_E$). Consequently the kernel of the homogeneous row matrix over $R_E$ is the extension of its kernel over $R_F$. The possible residues of the selected spatial entries form an $F$-linear subspace $U\subset F^{d^2}$ over $R_F$, and over $R_E$ they are exactly its $E$-linear span. A vector of $F^{d^2}$ lies in that span if and only if it is in $U$, as seen by extending a basis of $U$ to a basis of $F^{d^2}$. Apply this to the vector of identity entries.
+\end{proof}
+This permits working in $E=\Q(t_1,\ldots,t_k)$ even if the actual coordinate field is smaller. As the $t_j$ are algebraically independent, the ring $R_E$ is naturally
+\begin{equation}\label{eq:ring}
+ R=E[h_1,\ldots,h_k]_{(h_1,\ldots,h_k)},\qquad h_j=t_j^R-t_j^L,
+\end{equation}
+where the left copy is the coefficient field $E$. Indeed $E\otimes_\Q E$ is a localization of the polynomial ring on the two variable tuples; at the multiplication diagonal the further localization is precisely \eqref{eq:ring}. Denote the maximal ideal by $\m=(h_1,\ldots,h_k)$ and the residue map by a bar. Then $\m^j/\m^{j+1}$ is the space of homogeneous degree-$j$ polynomials in $h$ over $E$. Our reasoning uses this local ring and its finite quotients, not an assumption that the original tensor ring is a field.
+
+\section{The second-order coefficient map}\label{sec:rank}
+Let $J=\operatorname{diag}(-1,1,\ldots,1)$, so $p_i(t)^TJp_i(t)=0$. Choose the following fixed rational matrix basis: $S_1,\ldots,S_D$ are the spatial diagonal matrices $E_{aa}$ ($1\le a\le d$) and the off-diagonal symmetric matrices $E_{ab}+E_{ba}$ ($0\le a<b\le d$); $K_1,\ldots,K_G$ are the skew matrices $E_{ab}-E_{ba}$ in the same pair order. Together with $J$ they form a basis of all matrices. Here $E_{ab}$ is the elementary matrix with one nonzero entry.
+
+Let $M_S(h),M_K(h),M_J(h)$ be the corresponding evaluation columns, for instance $(M_S)_{i\alpha}=p_i(t)^TS_\alpha p_i(t+h)$. Put $p_i=p_i(t)$, $v_{ij}=\partial_{t_j}x_i(t)$ and $w_{ij}=(0,v_{ij})^T$. Define
+\begin{align}
+ S_{i\alpha}&=p_i^TS_\alpha p_i,\label{eq:S}\\
+ (K_j)_{i\beta}&=p_i^TK_\beta w_{ij},\label{eq:K}\\
+ e_i(h)&=\frac12\left\|\sum_{j=1}^k h_jv_{ij}\right\|^2.\label{eq:energy}
+\end{align}
+The use of $K_j$ for the $s\times G$ derivative matrices is distinguished from the basis matrices $K_\beta$ by the index. The evaluation blocks obey
+\begin{align}
+ M_S(h)&\equiv S\pmod{\m},\\
+ M_K(h)&\equiv \sum_j h_jK_j\pmod{\m^2},\\
+ M_J(h)&\equiv-e(h)\pmod{\m^3},\qquad M_J(h)\in\m^2R^s.
+\end{align}
+The last line follows from the exact sphere identity
+\[
+ p_i(t)^TJp_i(t+h)=x_i(t)\cdot x_i(t+h)-1=-\tfrac12\|x_i(t+h)-x_i(t)\|^2.
+\]
+Here $\|z\|^2$ denotes the bilinear sum of squares, extended to the coefficient ring.
+
+Assume for now $s=D+c$, $c\ge1$, and $S$ has rank $D$. Write $W=E^s/\operatorname{im}S$ and let $\pi:E^s\to W$ be the quotient, choosing any basis of $W$. Put $A_j=\pi K_j$. If $\mathcal P_2$ is the space of degree-two homogeneous polynomials in $k$ indeterminates, define
+\begin{equation}\label{eq:L}
+ \begin{split}
+ \mathcal L:(E^G)^k&\longrightarrow W\otimes_E\mathcal P_2,\\
+ (z_1,\ldots,z_k)&\longmapsto\sum_{i,j}h_ih_j A_i z_j.
+ \end{split}
+\end{equation}
+Its domain dimension is $Gk$ and its codomain dimension is $c\binom{k+1}{2}$. The target is $b(h)=\pi e(h)$. In the monomial order $(i,j)$ with $i\le j$, the block row for $i=j$ is $A_i$ in block column $i$; the block row for $i<j$ is $A_i$ in block column $j$ and $A_j$ in block column $i$. These are the exact matrices computed by the attached verifier.
+
+\begin{theorem}[Exact rank implications]\label{thm:lift}
+Suppose the distinct spherical points affinely span $\R^d$ and the rational data are as above.
+\begin{enumerate}
+\item If $s\le D$ and $S$ has full row rank, the configuration is Ramsey.
+\item If $s>D$, $S$ has full column rank, and $\mathcal L$ is surjective, the configuration is Ramsey.
+\item If $s>D$, $S$ has full column rank, and $b\notin\operatorname{im}\mathcal L$, the configuration is non-Ramsey.
+\end{enumerate}
+No assertion is made in case $\mathcal L$ is not surjective but $b$ is in its image.
+\end{theorem}
+\begin{proof}
+For (1), choose an invertible square row-size minor of $M_S(h)$, which exists over $R$ because its residue determinant is nonzero. Solve $M_S(h)u=-M_J(h)$ with all unused entries zero. The solution has $u\in\m^2R^D$. The matrix $J+\sum u_\alpha S_\alpha$ is an exact certificate over $R$ and has residue $J$.
+
+For (2), a $D\times D$ minor of $M_S(h)$ is a unit. By row elimination choose a surjection $\pi(h):R^s\to R^c$ whose kernel is exactly the image of $M_S(h)$. Its residue is a quotient map equivalent to $\pi$. Write $A(h)=\pi(h)M_K(h)$; it has entries in $\m$. Consider the finite $R$-module $U=\m^2 R^c$. The submodule $L=A(h)(\m R^G)$ lies in $U$. Surjectivity of \eqref{eq:L} says exactly that $L$ maps onto $U/\m U$: all degree-two terms are obtained by multiplying the degree-one skew columns by degree-one coefficients. Hence $U=L+\m U$, and Nakayama's lemma applied to the finite module $U/L$ gives $U=L$. This is the key lifting step; it does not require a completion or division by one of the several parameters.
+
+Now $-\pi(h)M_J(h)\in U$, so choose $v\in\m R^G$ such that $A(h)v=-\pi(h)M_J(h)$. The remaining vector $-M_J(h)-M_K(h)v$ belongs to the image of $M_S(h)$ and to $\m^2R^s$. Solving with the unit minor gives $u\in\m^2R^D$. Thus
+\[
+ P=J+\sum_\alpha u_\alpha S_\alpha+\sum_\beta v_\beta K_\beta
+\]
+annihilates all evaluation rows exactly and has residue $J$. Lemma~\ref{lem:local} and the imported criterion prove the conclusion.
+
+For (3), suppose an exact certificate exists. The factor swap $\tau$ on $E\otimes E$ extends to the diagonal localization. Average $P$ with $\tau(P)^T$; this preserves the homogeneous equations and the prescribed identity spatial block. Its residue is symmetric. The residue equations on the unit sphere, together with affine spanning, force $\bar P=J$: the known spatial block leaves an affine-linear function vanishing at all $x_i$, and so both its constant and linear coefficients vanish. Express the matrix in the chosen basis; the coefficient of $J$ is a unit congruent to one. Divide by this coefficient and write $P$ as in (2), initially with $u,v\in\m$. Reducing the homogeneous equations modulo $\m^2$ gives $S[u]_1=0$, hence $u\in\m^2$ by full column rank. In degree two the equations are
+\[
+ S[u]_2+\left(\sum_i h_iK_i\right)[v]_1=e(h).
+\]
+Projecting modulo $\operatorname{im} S$ gives $\mathcal L(z)=b$, contrary to the hypothesis. This proves necessity of the second-order system and the claimed non-Ramsey conclusion.
+\end{proof}
+\begin{remark}
+The proof makes a distinction between two kinds of rank statement. A full row rank of $\mathcal L$ supplies an exact lift; a full augmented rank exceeding any possible ordinary rank supplies an obstruction. A dimension count alone supplies neither. Compare Strinz's first-order rigidity and dual test \cite{frontier}; the quotient-and-Nakayama formulation above is adapted to proving generic statements with finitely many rank witnesses. It does not contradict the exceptional high-order obstructions in the ProveIt jet-hierarchy package \cite{hierarchy}.
+\end{remark}
+
+\section{Genericity and exact finite certificates}\label{sec:cert}
+\begin{lemma}[Generic rank from one rational specialization]\label{lem:generic}
+Fix $d,k,s$ and suppose a rational coefficient tuple of \eqref{eq:family}, evaluated at $t=0$, has distinct positions spanning $\R^d$, rank $D$ for $S$ if $s>D$, and either:
+\begin{enumerate}
+\item full row rank of $S$ for $s\le D$;
+\item full row rank of $\mathcal L$ for $s>D$; or
+\item rank of the augmented matrix $[\mathcal L\mid b]$ greater than an upper bound for the rank of $\mathcal L$ valid for all data in the rank-$D$ locus.
+\end{enumerate}
+Then the corresponding verdict in Theorem~\ref{thm:lift} holds on a nonempty Zariski-open set of rational coefficient data at every algebraically independent $t$.
+\end{lemma}
+\begin{proof}
+The entries of \eqref{eq:S}--\eqref{eq:energy} at $t=0$ are rational functions of the coefficients, with denominators nonzero on real chart data. Choose a nonzero pivot minor of $S$ and compute the quotient matrix by elimination using that minor. The required ranks and affine spanning are witnessed by nonzero minors, with denominators products of the chart denominators and the chosen pivot minor. After clearing denominators these are nonzero rational polynomials in the coefficients, so their simultaneous nonvanishing defines a nonempty Zariski-open set. At a rational tuple in this open set the same minors, calculated as rational functions of the parameter vector $t$, are nonzero at $0$ and hence are not identically zero. At any algebraically independent $t$, no nonzero rational polynomial numerator or denominator vanishes. Thus all ranks and distinctness persist. Apply Theorem~\ref{thm:lift}.
+\end{proof}
+The base value $t=0$ is not the actual configuration to which a non-Ramsey verdict applies. Its role is solely to certify nonzero rational-function minors. Algebraic configurations on the sphere remain Ramsey.
+
+\subsection{Finite-rank witnesses for the intermediate range}
+Fix $2\le d\le6$ and $1\le k\le G$. Set
+\[
+ c_+=\left\lfloor\frac{2G}{k+1}\right\rfloor,\qquad c_-=c_++1.
+\]
+Then $c_+\binom{k+1}{2}\le Gk<c_-\binom{k+1}{2}$. We exhibit two explicit finite rational coefficient tuples for each $(d,k)$: the positive one has $s=D+c_+$ and $\mathcal L$ of rank $c_+\binom{k+1}{2}$; the negative one has $s=D+c_-$ and $[\mathcal L\mid b]$ of rank $Gk+1$. The ordinary matrix has at most $Gk$ columns, so the latter proves inconsistency. The witnesses are stored in \texttt{certificates.json}, using integer chart coefficients. They are verified by \texttt{verify.py} over the prime field $\F_{1000003}$.
+
+For clarity, the explicit formulas used in this verification are as follows. At base chart coordinate $a$, put $z=1+\sum a_j^2$. For a direction $\beta$ in chart space,
+\begin{equation}\label{eq:derivative}
+ \sigma(a)=\bigl(2a/z,\,1-2/z\bigr),\qquad
+ D\sigma(a)\beta=\left(2\beta/z-4a(a\cdot\beta)/z^2,\,4(a\cdot\beta)/z^2\right).
+\end{equation}
+The code computes these exactly modulo the prime, then constructs $S,K_j,e$. It eliminates the first $D$ columns of the matrix $[S\mid K_1\mid\cdots\mid K_k\mid e]$ by row operations. The bottom $c$ rows of the other blocks are a concrete quotient by $\operatorname{im}S$. It constructs \eqref{eq:L} from those blocks and concatenates the target in matching monomial order. For vertex $i$, the coefficient of $h_j^2$ in \eqref{eq:energy} is $\|v_{ij}\|^2/2$, and that of $h_jh_\ell$ for $j<\ell$ is $v_{ij}\cdot v_{i\ell}$. Every denominator in \eqref{eq:derivative} is checked nonzero modulo the prime. The code also checks distinct base charts and full affine rank.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$d$ & parameter range & positive witnesses & negative witnesses & largest $Gk$\\
+\midrule
+2 & $1\le k\le3$  & 3 & 3 & 9\\
+3 & $1\le k\le6$  & 6 & 6 & 36\\
+4 & $1\le k\le10$ & 10 & 10 & 100\\
+5 & $1\le k\le15$ & 15 & 15 & 225\\
+6 & $1\le k\le21$ & 21 & 21 & 441\\
+\midrule
+& Total & 55 & 55 & \\
+\bottomrule
+\end{tabular}
+\caption{Coverage of the exact witness file. All 110 checks pass.}\label{tab:cert}
+\end{table}
+A nonzero minor over this finite field is a nonzero rational minor of the specialized matrix: reduction is defined on the localized integer ring in which all tested denominators are units. This applies also to quotient elimination, since the pivots chosen modulo the prime correspond to rational pivots nonzero at the same prime. The rank asserted on the positive side is the full row dimension, and the augmented rank on the negative side is the full number of augmented columns. Thus no unproved upper rank estimate is inferred from modular rank. The only needed arithmetic is exact Gaussian elimination. All integers stored in the NumPy arrays are residues modulo $1000003$; a product or subtraction during elimination has magnitude below $1000003^2+1000003$, safely within signed 64-bit arithmetic.
+
+Table~\ref{tab:cert} is a finite collection of witness statements, not a statistical sample in the logical proof. For example, in the $(d,k)=(2,2)$ positive case the reduced matrix is $6\times6$ of rank $6$, and the negative case is $9\times6$ with augmented rank $7$. In the $(3,2)$ positive case it is $12\times12$ of rank $12$, and the negative case is $15\times12$ with augmented rank $13$. Each nonzero minor certifies a generic conclusion for \emph{all} algebraically independent parameters via Lemma~\ref{lem:generic}. The data were found by a seeded search; their verification is deterministic and independent of the search. The file \texttt{verification.txt} records the replay for every case. A user may reproduce it with Python 3 and NumPy by executing \texttt{python verify.py}.
+
+\section{The corank-one transition without computation}\label{sec:corank}
+We prove Theorem~\ref{thm:all}. First recall two elementary spanning facts. The functions $p(x)^TS_\alpha p(x)$ on the sphere are independent: a quadratic form in augmented coordinates vanishing on the sphere is a scalar multiple of $J$. Indeed testing at $\pm e_j$ gives the linear and diagonal conditions, and testing at $(e_i+e_j)/\sqrt2$ gives the off-diagonal conditions. Likewise the functions $(x,v)\mapsto p(x)^TK_\beta(0,v)^T$ for $x\in\mathbb S^{d-1}$, $v\perp x$ are independent. If a skew matrix $K$ has zero such pairing for every $(x,v)$, write it as
+\[
+ K=\begin{pmatrix}0&a^T\\-a&C\end{pmatrix},\qquad C^T=-C.
+\]
+Then $(a-Cx)\cdot v=0$ for every tangent $v$ at $x$. Applying this at both $x$ and $-x$ shows that $a$ is parallel to every $x$ and $Cx$ is parallel to $x$. As $d\ge2$ and $C$ is skew, $a=0$ and $C=0$.
+
+\begin{lemma}[Rational generic positions for corank one]\label{lem:pos}
+For $n=D+1$ there exist distinct rational sphere points in the chart, affinely spanning $\R^d$, such that every $D$ rows of $S$ are independent. For their unique nonzero relation $\lambda\in\Q^n$ up to scalar, $\lambda^TS=0$, all $\lambda_i\ne0$. Moreover the map on the direct sum of tangent spaces
+\begin{equation}\label{eq:W}
+ \begin{split}
+ \mathcal W:\bigoplus_{i=1}^{n}(x_i^\perp\cap\Q^d)&\longrightarrow \Q^G,\\
+ (v_i)_i&\longmapsto\left(\sum_i\lambda_i p_i^TK_\beta(0,v_i)^T\right)_\beta
+ \end{split}
+\end{equation}
+is surjective.
+\end{lemma}
+\begin{proof}
+Independence of the quadratic functions ensures that $D$ position rows can be chosen independent, and hence each $D$-subset determinant of a tuple of $n$ chart positions is a nonzero rational function. Independence of the skew tangent pairings ensures there are at most $G$ tangent data whose covectors span the dual of the skew space. Their base positions can be included in a tuple of $n\ge G$ positions; the unweighted map in \eqref{eq:W} then has rank $G$. This is itself a nonvanishing minor condition in the chart coordinates, using the chart tangent bases $D\sigma(a)e_j$. Repeated base positions in an initial witness are harmless because nonzero minors persist on a nonempty open set, and distinctness is an additional open condition. All these nonzero rational polynomial conditions (and affine spanning) hold simultaneously somewhere, since a product of nonzero polynomials is nonzero. Choose rational chart data there. The relation $\lambda$ has all entries nonzero by deletion-minor independence, and multiplying each tangent component by $\lambda_i$ preserves the rank of the unweighted map. This proves the lemma.
+\end{proof}
+At the positions of Lemma~\ref{lem:pos}, use $\pi=\lambda^T$ as quotient. For each of the $k$ parameter directions we may prescribe an arbitrary rational vector $V_j=(v_{ij})_{i=1}^n$ in the tangent direct sum, because the differential of the rational chart is a rational isomorphism onto the tangent space. Thus we may choose the columns of $B_i$ to realize any such data. With this choice the row $A_j$ of skew coefficients is $\mathcal W(V_j)^T$. In the corank-one case the map $\mathcal L$ simply multiplies the $G$ linear forms
+\begin{equation}\label{eq:forms}
+ \ell_\beta(h)=\sum_{j=1}^k h_j\mathcal W(V_j)_\beta
+\end{equation}
+by arbitrary degree-one forms and adds the products. If $k\le G$, choose the $V_j$ with linearly independent images under $\mathcal W$. Then the $\ell_\beta$ span the entire space of linear forms, so their degree-two products with linear forms span all quadratics. This gives a rational specialization with $\mathcal L$ surjective. Lemma~\ref{lem:generic} proves generic Ramsey-ness.
+
+For the other direction define the weighted energy on the tangent direct sum $\mathcal V$ by
+\[
+ Q_\lambda(V)=\sum_i\lambda_i\|v_i\|^2.
+\]
+This is a nondegenerate quadratic form over $\Q$: each tangent-space Euclidean restriction is nondegenerate and each $\lambda_i$ is nonzero. Its dimension is $L=n(d-1)$. The kernel of $\mathcal W$ has dimension $L-G$. For $d\ge3$ we have
+\[
+ L-2G=\binom{d+2}{2}(d-1)-d(d+1)=\frac{(d+1)(d-2)(d+1)}{2}>0.
+\]
+A totally isotropic subspace of a nondegenerate symmetric bilinear space has dimension at most $L/2$, because it is contained in its own orthogonal complement. If $Q_\lambda$ vanished identically on $\ker\mathcal W$, polarization would make the kernel totally isotropic. But $L-G>L/2$, contradiction. We can therefore choose a rational tangent vector $V_*$ in the kernel with $Q_\lambda(V_*)\ne0$.
+
+Now take $k=G+1$, choose the first $G$ directions so their images under $\mathcal W$ form a basis, and choose the last direction $V_*$ as above. The forms \eqref{eq:forms} span precisely the forms in the first $G$ variables. Their degree-two ideal piece consists of all quadratics except for a missing pure $h_{G+1}^2$ coefficient. On the other hand the target $\pi e(h)$ has coefficient $Q_\lambda(V_*)/2\ne0$ on that monomial. In this witness the augmented rank is the entire codomain dimension $\binom{G+2}{2}$.
+
+For every possible data set at $k=G+1$ on the rank-$D$ locus, the $G$ forms \eqref{eq:forms} span at most $G$ dimensions, so there is at least one common nonzero linear direction. All their quadratic multiples vanish along that direction; the rank is at most $\binom{G+2}{2}-1$. This is the universal upper bound required in Lemma~\ref{lem:generic}, which makes the witnessed obstruction generic. For $k>G+1$, test the equations with $h_{G+2}=\cdots=h_k=0$. A solution of the full system would solve this restricted system. The same nonzero minors in the first $G+1$ directions can be imposed generically, by specializing the other directions to zero at the witness. Thus the obstruction holds for every $k\ge G+1$ generically. The dimension argument deliberately excludes $d=2$, where $L=2G$ and six points on a circle are Ramsey by the imported Jones theorem.
+
+Finally for $s=D$ the independent quadratic functions give generic full row rank, and Theorem~\ref{thm:lift}(1) gives Ramsey-ness. Heredity, the generic negative verdict at $D+1$, and the argument in the next section complete the all-dimensional high-parameter threshold.
+
+\section{Completing the phase diagram and the dense construction}
+\begin{proof}[Proof of Theorems~\ref{thm:main} and \ref{thm:all}]
+For $2\le d\le6$, $k\le G$, Section~\ref{sec:cert} and Lemma~\ref{lem:generic} give generic positive and negative verdicts at $D+c_+$ and $D+c_++1$. For $d=2$, $k\ge3$, the positive side at six points is the Jones theorem \cite{jones}; the negative side at seven points follows from the certificate for $k=3$ by restricting the second-order equations to the first three directions, exactly as in Section~\ref{sec:corank}. For $d\ge3$ and $k>G$, Section~\ref{sec:corank} supplies the two boundary verdicts, in every dimension. These prove the stated formulas at their boundary cardinalities.
+
+For a fixed $s\ge T+1$, impose the corresponding nonempty Zariski-open conditions on every subset of size $T$ and $T+1$, and impose pairwise distinct base positions. There are finitely many nonzero polynomial conditions in disjoint or overlapping coefficient variables; their product is nonzero in the polynomial ring, so the intersection is nonempty. A set of at most $T$ labels extends to a $T$-subset and is Ramsey by heredity, while any larger set contains a non-Ramsey $(T+1)$-subset. When $s=T$ impose only the passing conditions. If $s<T$, a nonempty Zariski-open set of $s$-tuples admitting a rational completion to a passing $T$-tuple is obtained as follows. Choose a nonzero polynomial defining a nonempty principal open subset of the $T$-tuple passing locus and fix the remaining $T-s$ coefficient tuples to rational values for which the polynomial in the first $s$ tuples is not identically zero. Such a choice exists by rational density. Its nonvanishing ensures a passing completion. This also treats configurations which do not affinely span, without incorrectly applying the full-span tensor theorem to them.
+
+For polynomial charts of any fixed degree bound at least one, all rank and position minors at $t=0$ depend only on the constant and linear coefficients. They are nonzero by the affine specialization; the higher coefficients do not affect the first jets. For rational polynomial chart data the nonvanishing rational-function argument in Lemma~\ref{lem:generic} applies verbatim. The field enlargement lemma deals with any change in the field generated by the coordinates. This proves the polynomial claim.
+\end{proof}
+\begin{proof}[Proof of Corollary~\ref{cor:dense}]
+Fix a proved threshold and write $r=T+1$. Choose a nonzero rational polynomial $H$ on $r$ chart coefficient tuples whose nonvanishing guarantees the generic cardinality law for those $r$ labels, including pairwise distinctness. It exists by the theorem; multiply its copies under all permutations of the $r$ inputs so it is symmetric and still nonzero.
+
+Inductively select rational tuples $z_i=(a_i,B_i)$ so that for every subset of at most $r$ already chosen tuples, the polynomial $H$ after substituting those tuples in its first slots is nonzero as a polynomial in the remaining slots. This invariant is initially true. For each old subset of fewer than $r$ tuples, the partially specialized polynomial is nonzero. As a polynomial in the later remaining slots, some coefficient is a nonzero polynomial in the next slot. Requiring this coefficient to remain nonzero when the new tuple is substituted preserves the invariant for the corresponding enlarged subset. There are finitely many old subsets, and the simultaneous condition is nonempty Zariski-open. It intersects every nonempty real open ball of tuple space in rational data.
+
+Enumerate the rational balls of $\R^{d-1}$, repeating every ball infinitely often. At step $i$ choose $a_i$ in its assigned ball and every entry of $B_i$ of absolute value less than $1/i$. These conditions define a nonempty open subset of coefficient space, so they can be combined with the polynomial conditions. For any fixed real $t$ the vectors $B_it$ tend to zero. Hence $a_i+B_it$ is dense in chart space, and its stereographic image is dense in the sphere. At any algebraically independent $t$, every $r$-subset obeys the generic cardinality law, so all trajectories are distinct and every finite subset has the stated verdict by heredity. A dense set of distinct points in a sphere of dimension at least one has infinitely many points in every nonempty open cap; choose $r$ of them. At algebraic parameter tuples all coordinates are algebraic and spherical, hence Ramsey. For the latter standard consequence one may use the number-field diagonal localization $R_F\simeq F$ and the sphere matrix $J$ (or the algebraic-sphere result in \cite{helly,recognition}); in lower affine dimension one adjoins algebraic sphere points to span and uses heredity.
+\end{proof}
+
+\section{Relation to the source corpus and limits}\label{sec:scope}
+The source review included the top-level ProveIt theorem index and its result catalog, the \texttt{web/README.md} vendor index, the OpenAI combinatorics family 172 statement and Lean-scope pages, the sampled trigonometric curve and recognition papers \cite{frequency,recognition}, the indexed anchored-sphere and circle results, the newly appearing Helly paper \cite{helly}, and the indexed jet-hierarchy statements \cite{hierarchy}. The essential imported theorem is the tensor characterization. Jones's six-concyclic theorem is used for the planar saturated case. The earlier Helly theorem proves the $k=1$ threshold, not the general independent-parameter formula. The frequency package is about a special single orbit; the recognition package concerns oracle complexity and moduli dimension; the jet-hierarchy paper constructs special higher-order failures. None gives the multiparameter phase diagram proved here in the inspected versions.
+
+The closest explicit prior question is Strinz's F1 \cite{frontier}, which predicts a generic corank law: at corank $c\ge2$, the second-order test fails beyond $c(k+1)>2G$, and at corank one beyond $k>G$ (there $k$ refers to M\"obius-reduced transcendence degree). His note reports exact checks and first-order rigidity. Our formulation uses the number of independent input parameters in a precisely specified rational coefficient family, not an arbitrary moduli subvariety. In dimensions $2$ through $6$, the rank witnesses prove the predicted cardinality transition for these families; in all dimensions $d\ge3$ the corank-one transition and the saturated high-parameter threshold are proved analytically. This is a rigorous generic-family result, not a proof of the full unrestricted corank-law prediction for every dimension or every special family. In particular, a common conformal motion of all the points can keep configurations Ramsey well beyond a generic threshold.
+
+The remaining intermediate-dimensional question ($d\ge7$, $2\le k\le G$) is whether the same full row and augmented column rank conditions always have rational witnesses at the two predicted boundaries. The dimension count by itself is insufficient; a uniform proof would require an interpolation or generic-rank theorem for \eqref{eq:L}. The exact test also does not decide cases where the second-order target lies in a proper image. The repository's recent higher-order examples explicitly show why a universal second-order claim would be false.
+
+\paragraph{Verification status.} The new mathematical lifting and corank-one proofs are ordinary written proofs. The bounded-dimension genericity proof is computer-assisted by the included explicit finite-field rank data; all 110 checks were replayed. No new Lean formalization is claimed, and the imported classification and Jones theorem were not independently rebuilt. Historical priority is provisional; the source catalog changed during the investigation and was rechecked for relevant entries. No GitHub repository was modified.
+
+\begin{thebibliography}{9}\small\raggedright\setlength{\itemsep}{3pt}
+\bibitem{openai} OpenAI, \emph{A classification of finite Euclidean Ramsey configurations}, family 172, 23 September 2026, Theorem 1.1 and Proposition 7.3. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned manuscript sources}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md}{formalization scope}.
+\bibitem{webcat} ProveIt, \emph{Web theorem catalog}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean}{OpenAI family 172}, statement blob \texttt{29433da7d0712d0b2778f70900a8f2b2a465bef7}, Lean-scope blob \texttt{bb334138fe3874d113756fa3c9286d6ca086e498}. See also \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{top-level theorem catalog}.
+\bibitem{helly} ProveIt, \emph{The sharp Helly number of Euclidean Ramsey configurations}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_helly_research}{Package}, source blob \texttt{5a8f3e70386099f800fe30407e3848db71f88b52}.
+\bibitem{frequency} ProveIt, \emph{Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves}, 30 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_frequency_threshold}{Package}, source blob \texttt{c87fe610155a7cea036d2ae13e215b68ec8c7676}.
+\bibitem{recognition} ProveIt, \emph{The exact information complexity of Euclidean Ramsey recognition}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_recognition_research}{Package}, source blob \texttt{df8bac5f93cf685c2b51038f9d9342d42ef35eac}.
+\bibitem{hierarchy} ProveIt, \emph{The higher-order obstruction hierarchy for Euclidean Ramsey sets}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_jet_hierarchy}{Package}; inspected theorem-index blob \texttt{9915d2a736e36270bca954bebaa4b5a88bdd1bc3}.
+\bibitem{frontier} W. Strinz, \emph{Spherical Ramsey sets: the open frontier}, v1.1.1, F1--F3; \href{https://github.com/wstrinz/spherical-ramsey/blob/main/FRONTIER.md}{frontier page}; \href{https://doi.org/10.5281/zenodo.23407788}{Zenodo release}.
+\bibitem{jones} JD Jones, \emph{Six concyclic points satisfy the Euclidean Ramsey tensor criterion}, 2026. \href{https://github.com/JD-Jones-ASES/six-concyclic-lean}{Repository and exact scope}; spherical $m+4$ consequence, also cited in \cite{recognition}. Its geometric Ramsey consequence uses the sufficiency direction of \cite{openai}.
+\end{thebibliography}
+\end{document}

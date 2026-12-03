@@ -1,0 +1,305 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{graphicx}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ip}[2]{\langle#1,#2\rangle}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\C}{\mathcal C}
+\newcommand{\Smax}{\mathcal S}
+\title{\textbf{An anisotropic Gaussian propeller law}\\[4pt]\large An exact spectral threshold, optimal partitions, and a cubic noise-stability gain}
+\author{Research extension of the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The Gaussian propeller theorem bounds the unweighted sum of squared first moments of a measurable partition. We solve the weighted problem for every positive semidefinite correlation matrix of rank at most two. If its nonzero eigenvalues are $a\ge b\ge0$, the optimum is $a/\pi$ for $b\le 2a/3$, and $9b^2/[4\pi(3b-a)]$ otherwise. We classify all maximizing planar partitions, prove a sharp dimension-free envelope given the trace and largest eigenvalue, and obtain the first two terms of optimal centered Gaussian noise stability for fixed label count. At the critical ratio $b/a=2/3$, finite correlation produces a strictly positive cubic gain over every binary partition; this phenomenon persists a linear distance inside the binary first-order regime. The rank-two results are proved directly; the high-dimensional envelope for large trace uses the catalogued Gaussian propeller theorem. We distinguish the exact statements from the remaining open finite-correlation problem.
+\end{abstract}
+
+\section{Source, setup and main statements}
+The source is ProveIt's theorem catalog, in particular the \texttt{web/openai} family 096, \emph{The Gaussian propeller bound in every dimension} \cite{catalog,propeller}. Its stated result (accepted as requested) is
+\begin{equation}\label{eq:propeller}
+  \sum_i\norm{z_i}^2\le \frac{9}{8\pi},\qquad
+  z_i=\E[X\1_{P_i}(X)],\quad X\sim N(0,I_d),
+\end{equation}
+for any finite measurable partition, with equality attained by three planar sectors of angle $2\pi/3$ extended in orthogonal directions. Empty cells are allowed. The catalog also gives the dual Gaussian maximum inequality. The natural anisotropic version replaces the identity in the quadratic form by a positive semidefinite (PSD) matrix $A$.
+
+For a fixed $k\ge2$, put
+\begin{equation}\label{eq:defC}
+ C_k(A)=\sup_{(P_1,\ldots,P_k)}\sum_{i=1}^k z_i^{\mathsf T}Az_i,
+ \qquad C(A)=\sup_{k\ge2}C_k(A).
+\end{equation}
+The cells have no prescribed Gaussian masses. Write $C_2^{\rm sp}(a,b)$ for the rank-two spectral formula below (the superscript distinguishes spectral rank two from two labels).
+
+\begin{theorem}[Exact anisotropic propeller]\label{thm:main}
+Let $A\succeq0$ have rank at most two and largest eigenvalue $a>0$, and let its second eigenvalue be $b\in[0,a]$, with $b=0$ if necessary. For every $k\ge3$,
+\begin{equation}\label{eq:formula}
+ C_k(A)=C(A)=C_2^{\rm sp}(a,b):=
+ \begin{cases}
+ a/\pi,&0\le b\le 2a/3,\\[2pt]
+ 9b^2/[4\pi(3b-a)],&2a/3<b\le a.
+ \end{cases}
+\end{equation}
+For two labels, $C_2(A)=a/\pi$. In the binary regime, all optimizers are the two halfspaces normal to a top eigenvector, with other cells empty up to null sets. In the strict three-cell regime, all optimizers, up to label permutations and symmetries commuting with $A$, are the three planar sectors with openings
+\begin{equation}\label{eq:angle}
+ 2\theta,\ \pi-\theta,\ \pi-\theta,
+ \qquad \cos\theta=\frac{a}{3b-a}.
+\end{equation}
+The narrow sector is centered along a minor eigenvector. Orthogonal complements are unrestricted in the sense of Cartesian extension. At $a=b$ the plane may be rotated freely. The zero matrix has value zero.
+\end{theorem}
+The gain over two labels in the strict three-cell regime is
+\begin{equation}\label{eq:gain}
+ C_2^{\rm sp}(a,b)-a/\pi=\frac{(3b-2a)^2}{4\pi(3b-a)}.
+\end{equation}
+Thus the first-order transition has a quadratic energy onset and a square-root aperture onset. The small cell has Gaussian mass $\theta/\pi$. As $b/a=2/3+\delta$ with $\delta\downarrow0$, $\theta\sim\sqrt{6\delta}$ and the gain is $9a\delta^2/(4\pi)+O(a\delta^3)$.
+
+\begin{theorem}[Sharp spectral envelope in all dimensions]\label{thm:envelope}
+Let $d\ge2$, $A\succeq0$, $a=\lambda_1>0$, $b=\lambda_2$, $c=\lambda_3$ (zero if $d=2$), and $T=\tr A$. For $k\ge3$,
+\begin{align}
+ C_2^{\rm sp}(a,b)&\le C_k(A)\le C_2^{\rm sp}(a-c,b-c)+\frac{9c}{8\pi},\label{eq:three}\\
+ &\le\frac{a}{\pi}+\frac{b}{8\pi}.\notag
+\end{align}
+Here $C_2^{\rm sp}(0,0)=0$. Over all PSD matrices of dimension $d$ with prescribed largest eigenvalue $a$ and trace $T\in[a,da]$, the exact maximum of $C_k(A)$ is
+\begin{equation}\label{eq:trace}
+ \begin{cases}
+ C_2^{\rm sp}(a,T-a),&a\le T\le 2a,\\
+ 9a/(8\pi),&2a\le T\le da.
+ \end{cases}
+\end{equation}
+In particular \emph{every} such matrix with $T\le 5a/3$ has value $a/\pi$, and every matrix with two equal top eigenvalues $a$ has value $9a/(8\pi)$. The high-dimensional claims use \eqref{eq:propeller} as an imported theorem; the rank-two formula and the $T\le2a$ envelope do not.
+\end{theorem}
+
+\section{Duality and reduction to three scores}
+\begin{lemma}[Gaussian score duality]\label{lem:dual}
+With $Y=A^{1/2}X$,
+\begin{equation}\label{eq:dual}
+ \sqrt{C_k(A)}=\max_{\sum_i\norm{u_i}^2=1}\E\max_{i\in[k]}\ip{u_i}{Y}.
+\end{equation}
+The maximum is attained and every optimal partition assigns almost every point to a winning score. If $C_k(A)>0$, its normalized weighted centroids are $u_i=A^{1/2}z_i/\sqrt{C_k(A)}$. They sum to zero, all nonzero scores are distinct, and the winning label is unique almost everywhere. Every nonempty optimal cell has a nonzero weighted centroid.
+\end{lemma}
+\begin{proof}
+For a fixed partition, Euclidean norm duality identifies the square root of its objective with the maximum of $\sum_i\ip{u_i}{A^{1/2}z_i}$ over the displayed sphere. Maximizing the integrand pointwise over labels gives \eqref{eq:dual}, with a measurable tie convention. The expectation is continuous on a compact sphere, since differences are bounded in absolute value by $\norm Y$ times the maximum score-vector difference. A maximizing score list yields a partition by choosing a winning label. Its objective is at least $C_k(A)$ by Cauchy--Schwarz and therefore equals it. Equality in Cauchy--Schwarz implies the centroid identity for \emph{every} measurable maximizing tie convention. For a partition already maximizing the objective, the same identity and equality in the pointwise maximum give the claimed score rule.
+
+All optimal $u_i$ belong to the range of $A$, by the centroid identity, so distinct vectors induce distinct linear forms on its Gaussian support. If two coincident nonzero scores existed, we could omit one of their labels everywhere without affecting the score maximum. The centroid identity would force that score to be zero, a contradiction. Since $\sum_i u_i=0$ and at least one $u_i\ne0$, the maximum is strictly positive off a Gaussian-null subspace. Zero scores therefore win only on a null set. The remaining ties are finitely many proper hyperplanes and have measure zero. This also proves that optimal cells depend only on the range of $A$.
+\end{proof}
+
+For $k=2$, $z_2=-z_1$. For any unit direction $v$, the maximal $\E[(v\cdot X)\1_P(X)]$ over $P$ is $1/\sqrt{2\pi}$, by taking the positive halfspace. Thus $\norm{z_1}\le1/\sqrt{2\pi}$ and the value is at most $a/\pi$, attained by a top halfspace. Equality forces a top eigenvector and equality in the pointwise positive-part bound. For rank one with arbitrary labels, any optimizer with more than two nonempty cells would have two nonzero scalar weighted centroids of the same sign by Lemma~\ref{lem:dual}. Merging them strictly increases the objective. Thus the binary argument also classifies all rank-one optima.
+
+\begin{lemma}[At most three labels in rank two]\label{lem:three}
+If $A$ has rank two, an optimal partition exists with at most three nonempty cells. In fact every optimal partition has at most three nonempty cells.
+\end{lemma}
+\begin{proof}
+Write $w_i=A^{1/2}z_i$. If two nonzero weighted centroids have positive inner product, merging their cells increases the objective by $2\ip{w_i}{w_j}>0$. Hence all pairwise inner products are nonpositive. Nonzero planar vectors with this property have at most four directions: in cyclic angular order, consecutive gaps are at least $\pi/2$. A maximizer with a minimal number of nonempty cells has strictly negative pairwise inner products, since an orthogonal pair can be merged without changing the value. This gives an optimum with at most three labels.
+
+For the stronger claim suppose four cells are nonempty. Lemma~\ref{lem:dual} excludes any zero weighted centroid. The angular gaps must all be $\pi/2$, and $\sum_iw_i=0$ forces the four weighted centroids to be $u,v,-u,-v$, with $u,v$ nonzero orthogonal. Merge $u,v$ into $u+v$; the objective is unchanged. Both the old and new partitions must follow their respective centroid score rules. The two linear scores $p=\ip uY$, $q=\ip vY$ have a nondegenerate joint Gaussian distribution, since $A$ is positive definite on its range. On the open set $p>0$, $-p<q<-p/2$, the old unique winning score is $p$, so the merged cell must still contain these points. But its new score is $p+q<-q$, so it loses to the $-v$ cell, contradicting the score rule on a set of positive probability. Thus four nonempty cells are impossible.
+\end{proof}
+
+\section{Solving the planar perimeter problem}
+We may take $A=\operatorname{diag}(a,b)$ with $b>0$. By Lemma~\ref{lem:three}, three scores (including possibly a zero score) suffice. For a planar Gaussian $g$ and three planar vectors $v_i$, the expectation of the maximum score is
+\begin{equation}\label{eq:width}
+ \E\max_i\ip{v_i}g=\frac{\norm{v_1-v_2}+\norm{v_2-v_3}+\norm{v_3-v_1}}{2\sqrt{2\pi}}.
+\end{equation}
+Indeed, writing $g=R\xi$ with $\xi$ uniform on the unit circle and $\E R=\sqrt{\pi/2}$, the support function of the triangle has angular integral equal to its perimeter (Cauchy's planar perimeter formula). For completeness, the width in direction $\xi$ is the difference between the maximum and minimum projected vertex coordinates. Along the boundary the sum of absolute projected edge differences is twice this width (the scalar projection increases from its minimum to its maximum on one arc and decreases on the other). Integrating over direction angle in $[0,\pi]$ and using $\int_0^\pi|\cos t|\,dt=2$ gives the perimeter. Integrating the support function over $[0,2\pi]$ is the same as integrating widths over $[0,\pi]$. This proof also works for a degenerate triangle with perimeter twice the segment length.
+
+Write $v_i=A^{1/2}u_i$ in \eqref{eq:dual}. Dualize each edge length against a unit vector $e_i$, indexing cyclically. The two maxima commute (compact domains), and Cauchy--Schwarz maximizes the resulting linear form in the $u_i$. This gives
+\begin{align}
+ 8\pi C(A)&=\max_{e_1,e_2,e_3\in S^1} E_A(e_1,e_2,e_3),\label{eq:energy}\\
+ E_A(e_1,e_2,e_3)&=\sum_{i=1}^3\norm{A^{1/2}(e_i-e_{i-1})}^2
+ =3\sum_i e_i^{\mathsf T}Ae_i-\Big(\sum_i e_i\Big)^{\mathsf T}A\Big(\sum_i e_i\Big).\notag
+\end{align}
+In particular for any maximizing $e_i$, the corresponding score vectors in the Gaussian plane can be taken proportional to $v_i=A(e_i-e_{i-1})$. Conversely any optimal score list has an edge-dual maximizing triple, by equality of both maxima, and its score vectors are of this form with a common positive normalization. Zero edges cause no problem, since any unit dual vector maximizes their zero pairing.
+
+Identify $e_i$ with a complex unit number $\zeta_i$. Put $s=\sum_i\zeta_i$, $r=|s|$, $p=\prod_i\zeta_i$, so $0\le r\le3$ and $|p|=1$. Since $\sum_{i<j}\zeta_i\zeta_j=p\bar s$, we have
+\begin{align}
+ E_A&=\frac{a+b}{2}(9-r^2)+\frac{a-b}{2}\Re\bigl(3\sum_i\zeta_i^2-s^2\bigr)\notag\\
+ &=\frac{a+b}{2}(9-r^2)+(a-b)\Re(s^2-3p\bar s)\notag\\
+ &\le Q_{a,b}(r):=\frac92(a+b)+3(a-b)r+\frac{a-3b}{2}r^2.\label{eq:quad}
+\end{align}
+For $2a/3\le b\le a$, this concave quadratic has its maximum at
+\begin{equation}\label{eq:rstar}
+ r_*=\frac{3(a-b)}{3b-a}\in[0,1],\qquad Q_{a,b}(r_*)=\frac{18b^2}{3b-a}.
+\end{equation}
+The bound is attained by $\zeta_1=-1$, $\zeta_2=c_0+is_0$, $\zeta_3=c_0-is_0$, with $c_0=(1+r_*)/2=a/(3b-a)$ and $s_0=\sqrt{1-c_0^2}$. Indeed $s=r_*$, $p=-1$, and $\Re(s^2-3p\bar s)=r_*^2+3r_*$. When $b<2a/3$, the energy is pointwise nondecreasing in $b$, so its maximum is at most the critical value $8a$, achieved by two equal unit vectors on the major axis and the opposite unit vector. This establishes \eqref{eq:formula}.
+
+\paragraph{Equality and the cells.}
+For $2a/3\le b<a$, $r_*>0$. Equality in \eqref{eq:quad} forces $s^2$ nonnegative real and $p\bar s$ nonpositive real, so $s$ is real and $p=-\operatorname{sign}(s)$. After simultaneous sign change assume $s=r_*$, $p=-1$. The unit roots $\zeta_i$ are the roots of
+\[
+ z^3-r_* z^2-r_*z+1=(z+1)(z^2-(1+r_*)z+1),
+\]
+which is exactly the displayed triple. If $a=b$, equality requires $s=0$ and three unit vectors summing to zero are equilateral; rotations are immaterial. At the critical value $r_*=1$, the roots are $-1,1,1$. Below the critical value, equality in the comparison with $b=2a/3$ forces all minor-axis differences of the $e_i$ to be zero, and the maximizing critical triple is already collinear on the major axis. Thus in the binary regime the score list is, up to order and a scalar, $(e_1,-e_1,0)$, and the zero score wins on a null set only. If there are just two nonempty cells one can append the zero score; because weighted centroids sum to zero it never increases the maximum off a null set. This also explains why the rank-two equality statement covers all $k\ge3$.
+
+For $2a/3<b\le a$, choose the above ordering of the $e_i$. Up to a common positive factor the three winning score vectors are
+\begin{equation}\label{eq:scores}
+ (-a(1+c_0),b s_0),\quad(a(1+c_0),b s_0),\quad(0,-2b s_0).
+\end{equation}
+The last cell consists of points with $-3b s_0 x_2\ge a(1+c_0)|x_1|$. Since $a(1+c_0)=3b c_0$, it is centered at the negative minor axis with half-angle $\theta=\arccos c_0$. The other two cells are its symmetric complements on the two major-axis sides. A simultaneous reflection, rotation in the isotropic case, or permutation of dual edges changes only the allowed symmetries of the partition. This proves the equality classification in Theorem~\ref{thm:main}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.88\linewidth]{phase_diagram.pdf}
+\caption{Exact dimensionless first-order value and third-cell Gaussian mass; the dashed line marks $b/a=2/3$. The value matches the binary optimum up to the threshold.}
+\label{fig:phase}
+\end{figure}
+
+\section{The sharp spectral envelope}
+\begin{proof}[Proof of Theorem~\ref{thm:envelope}]
+The functional $C_k(A)$ is positively homogeneous, monotone in PSD order, and subadditive: it is the supremum of linear forms in $A$ with PSD coefficient matrices $\sum_i z_i z_i^{\mathsf T}$. It is also invariant under orthogonal conjugation. Restricting to the leading two-dimensional subspace gives the lower bound in \eqref{eq:three}. In an eigenbasis, $A\preceq cI+\operatorname{diag}(a-c,b-c,0,\ldots,0)$. Subadditivity, \eqref{eq:propeller}, and the rank-two theorem give the upper bound in \eqref{eq:three}. For the last inequality note that, for $a'\ge b'\ge0$,
+\[
+ C_2^{\rm sp}(a',b')\le (a'-b')/\pi+9b'/(8\pi).
+\]
+This follows by writing the rank-two matrix as $(a'-b')$ times a rank-one projector plus $b'$ times a rank-two projector. Adding the $9c/(8\pi)$ term gives the displayed simplification.
+
+For $T=a+s\le2a$ with $s>0$, the diagonal matrix $A$ is the convex combination, with weights $\lambda_j/s$ for $j\ge2$, of the rank-two matrices $a e_1e_1^{\mathsf T}+s e_je_j^{\mathsf T}$. Hence $C_k(A)\le C_2^{\rm sp}(a,s)$, with equality possible for $A=\operatorname{diag}(a,s,0,\ldots,0)$. If $s=0$ the rank-one case applies directly. For $s\le2a/3$ this upper bound equals the halfspace lower bound for \emph{every} spectrum. For $T\ge2a$, $A\preceq aI$ and \eqref{eq:propeller} give $C_k(A)\le9a/(8\pi)$. At fixed feasible $T$ choose two leading eigenvalues equal to $a$ and distribute the remaining $T-2a$ among $d-2$ eigenvalues in $[0,a]$ (for $d=2$ there is no remainder). A planar classical propeller attains the bound. Whenever the two leading eigenvalues of a given matrix equal $a$, the same partition works. This proves all assertions.
+\end{proof}
+
+\section{Optimal centered noise stability}
+Let $X,Y$ be jointly standard Gaussian in $\R^d$ with cross covariance $tA$, where $A\succeq0$ and $0\le t\le 1/a$. Define centered agreement for a partition $\mathcal P$ by
+\begin{equation}\label{eq:stab}
+ S_{t,A}(\mathcal P)=\sum_i\bigl[\PP(X\in P_i,Y\in P_i)-\PP(X\in P_i)^2\bigr],
+ \quad \Smax_k(t,A)=\sup_{\mathcal P}S_{t,A}(\mathcal P).
+\end{equation}
+The centering is essential: uncentered agreement is trivially one for a single constant label. The following exact first-order law holds without any restriction on dimension or rank.
+\begin{proposition}[Uniform first-order law]\label{prop:first}
+For $k\ge2$, $0\le ta\le1$,
+\begin{equation}\label{eq:uniform}
+ t C_k(A)\le \Smax_k(t,A)\le t C_k(A)+(ta)^2.
+\end{equation}
+The same optimum holds for two distinct labeling rules on the two observations, where the centering is the product of their respective label probabilities. More generally an arbitrary cross-covariance $tB$ between possibly different dimensional standard Gaussians has the same optimum as a PSD diagonal matrix with eigenvalues the singular values of $B$ (padding with zeros). In the rank-two case one can optimize over deterministic planar partitions alone, also for finite $t$.
+\end{proposition}
+\begin{proof}
+Diagonalize $A$. The normalized multivariate probabilists' Hermite polynomials $H_\nu$, $\nu\in\mathbb N^d$, form an orthonormal basis of Gaussian $L^2$. The generating function for Gaussian moments, $\E[e^{u\cdot X-\|u\|^2/2}e^{v\cdot Y-\|v\|^2/2}]=e^{t u^{\mathsf T}Av}$, gives
+\[
+ \E[H_\nu(X)H_\mu(Y)]=\1_{\nu=\mu}\prod_j(t\lambda_j)^{\nu_j}.
+\]
+For $f_i=\1_{P_i}$ write $\widehat f_i(\nu)=\E f_i H_\nu$. Parseval gives
+\begin{equation}\label{eq:hermite}
+ S_{t,A}(\mathcal P)=\sum_i\sum_{|\nu|\ge1}\prod_j(t\lambda_j)^{\nu_j}\widehat f_i(\nu)^2,
+ \qquad \sum_i\sum_{|\nu|\ge1}\widehat f_i(\nu)^2=1-\sum_i\PP(P_i)^2\le1.
+\end{equation}
+Its first-order term is precisely $t\sum_i z_i^{\mathsf T}Az_i$, and every term is nonnegative. The remaining terms are at most $(ta)^2$. Supremizing proves \eqref{eq:uniform}.
+
+Two labeling rules replace squares by products of their respective coefficients; Cauchy--Schwarz in the nonnegative coefficient weights gives an upper bound by the geometric mean of their self-stabilities, each at most the one-rule supremum. The latter is attained as a supremum by using the same rule on both sides. Singular value decomposition rotates each observation separately and pads unused dimensions; directions with zero singular value do not contribute except at degree zero in those coordinates. In particular when the rank is two, condition on the two active coordinates, obtaining a probability vector $q_i(x)=\E[f_i(X)\mid X_{1:2}=x]$. All contributing coefficients equal those of $q_i$. For $u\in[0,1]$ choose label $i$ when $u$ lies between successive cumulative probabilities of $q(x)$. This realizes $q_i$ as the average of indicator functions of deterministic planar partitions. The quadratic functional \eqref{eq:hermite} is convex because its weights are nonnegative, so Jensen's inequality bounds the value by the average of the deterministic values. For rank two the planar supremum is consequently unchanged. The argument also removes extra zero coordinates in the SVD formulation.
+\end{proof}
+
+\section{The exact second-order coefficient in rank two}
+\begin{theorem}[Second-order noise-stability law]\label{thm:second}
+Fix $a>0$, $0\le b\le a$, and $k\ge3$. For a matrix of rank at most two with these eigenvalues,
+\begin{equation}\label{eq:second}
+ \Smax_k(t,A)=t C_2^{\rm sp}(a,b)+t^2 B(a,b)+o(t^2)\qquad(t\downarrow0),
+\end{equation}
+where $B(a,b)=0$ for $b\le 2a/3$ and, for $b>2a/3$, writing $c_0=a/(3b-a)$, $s_0^2=1-c_0^2$,
+\begin{equation}\label{eq:B}
+ B(a,b)=\frac{s_0^2}{4\pi^2}\bigl[3(a^2+b^2)c_0^2+2ab s_0^2\bigr].
+\end{equation}
+In particular $B(a,a)=9a^2/(16\pi^2)$. No claim is made that sectors optimize for each positive $t$.
+\end{theorem}
+\begin{proof}
+We give the compactness step explicitly because a termwise expansion at one trial partition does not by itself justify an expansion of the supremum. The rank reduction in Proposition~\ref{prop:first} allows deterministic planar partitions. Denote the first-order coefficient of a partition by $C(\mathcal P)$ and the second by $B(\mathcal P)$; the sum of terms of degree at least three is at most $(ta)^3$ uniformly. We first show that any sequence $\mathcal P_j$ with $C(\mathcal P_j)\to C_k(A)>0$ admits a subsequence converging in Gaussian measure, label by label, to a first-order optimizer.
+
+Define $u_{j,i}=A^{1/2}z_{j,i}/\sqrt{C(\mathcal P_j)}$ for large $j$. Their concatenated norm is one. Pass to a subsequence converging to $u_i$. The dual objective $F(u)=\E\max_i\ip{u_i}{A^{1/2}X}$ is continuous. By duality,
+\[
+ \sqrt{C(\mathcal P_j)}\le F(u_j)\le\sqrt{C_k(A)},
+\]
+so $u$ maximizes it. Lemma~\ref{lem:dual} shows it has a unique winner almost everywhere. Let $m(X)>0$ be the gap from the winning score to the best other score (for $k\ge2$). If $I_j(X)$ is the label assigned by $\mathcal P_j$, the expected score deficit evaluated using $u_j$ is $F(u_j)-\sqrt{C(\mathcal P_j)}\to0$. Evaluating it instead using $u$ changes its expectation by at most $2\E\norm{A^{1/2}X}\max_i\norm{u_{j,i}-u_i}\to0$. For any $\eta>0$ the probability of a different label than the $u$-winner is at most $\PP(m(X)\le\eta)$ plus the expected deficit divided by $\eta$. First take $j\to\infty$, then $\eta\downarrow0$. Thus the indicators converge in $L^2$, and each fixed Hermite moment, including all degree-two moments, converges. The rank-one case uses exactly the same argument on its active line.
+
+Choose partitions within $t^3$ of the supremum for each $t>0$. The uniform remainder and \eqref{eq:uniform} imply that their first-order values tend to $C_k(A)$. The preceding argument, applied to any sequence $t\downarrow0$, shows their second-order coefficients have limit points only among the values at first-order optimizers. By the equality classification in Theorem~\ref{thm:main}, the coefficient is the same at every such optimizer: label permutations and orthogonal symmetries commuting with $A$ preserve each homogeneous Hermite-weighted norm. Therefore this coefficient is the unique limit. The first-order deficit cannot increase the second-order upper bound. Evaluating at any fixed first-order optimizer gives the matching lower bound. This proves \eqref{eq:second} once the coefficient is computed.
+
+For a binary centered halfspace all degree-two moments vanish, because its indicator minus its mean is odd in the major coordinate. For a planar sector of half-angle $\alpha$ centered at angle $\varphi$, let $M=\E[(XX^{\mathsf T}-I)\1_P(X)]$. Polar integration, $\E R^2=2$, gives
+\begin{equation}\label{eq:sectorM}
+ M=\frac{\sin(2\alpha)}{2\pi}
+ \begin{pmatrix}\cos(2\varphi)&\sin(2\varphi)\\\sin(2\varphi)&-\cos(2\varphi)\end{pmatrix}.
+\end{equation}
+Its contribution to $B(\mathcal P)$ is $a^2M_{11}^2/2+b^2M_{22}^2/2+abM_{12}^2$, from the Hermites $(x_1^2-1)/\sqrt2$, $(x_2^2-1)/\sqrt2$, and $x_1x_2$. For the optimal sectors the pairs $(\alpha,\varphi)$ are $(\theta,-\pi/2)$, $((\pi-\theta)/2,\theta/2)$, $((\pi-\theta)/2,\pi-\theta/2)$. Substituting these into \eqref{eq:sectorM} gives \eqref{eq:B}.
+\end{proof}
+
+\section{Finite correlation destabilizes the critical binary phase}
+We now compare to the best \emph{arbitrary measurable} binary partition, not merely to one trial halfspace. This section uses Borell's Gaussian noise-stability inequality \cite{borell} (classical, independent of the catalog). Let $S_{\rm bin}(t,a)$ denote the binary optimum.
+\begin{lemma}[Exact binary benchmark]\label{lem:binary}
+For every $A\succeq0$ of largest eigenvalue $a$ and $0\le ta<1$,
+\begin{equation}\label{eq:arcsine}
+ S_{\rm bin}(t,a)=\frac{\arcsin(ta)}{\pi}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+By Hermite comparison, the covariance of an indicator under cross-covariance $tA$ is at most its covariance under isotropic cross-covariance $taI$. Borell's inequality bounds the latter at fixed mass by the corresponding halfspace covariance. Write $r=ta$ and parameterize a halfspace mass by $p=\Phi(h)$, where $\Phi,\phi$ are the normal CDF and density. Its covariance is $F_r(h)=\PP(U\le h,V\le h)-\Phi(h)^2$ for a standard pair with correlation $r$. Differentiating the bivariate CDF via its two boundaries gives
+\[
+ F'_r(h)=2\phi(h)\left[\Phi\!\left(h\sqrt{(1-r)/(1+r)}\right)-\Phi(h)\right].
+\]
+For $0<r<1$ this is positive for $h<0$ and negative for $h>0$, so the balanced halfspace is optimal; $r=0$ is immediate. A binary partition has two identical covariance contributions. Representing the correlated pair by two linear forms of an isotropic planar Gaussian shows their signs agree with probability $1-\arccos r/\pi$, so twice the covariance at mass $1/2$ is $\arcsin r/\pi$. A balanced halfspace along a top eigenvector attains it in the anisotropic model as well.
+\end{proof}
+
+\begin{theorem}[Cubic gain and a one-sided displacement]\label{thm:cubic}
+Let $a>0$, $k\ge3$, and let $A_t$ have rank two and eigenvalues $a$ and $b(t)=2a/3-\kappa t$, where $\kappa$ is any fixed real number and $t>0$ tends to zero. Set
+\[
+ K=\frac{13a^2}{6\pi^2},\qquad \kappa_*=\frac{13a^2}{9\pi}.
+\]
+If $\kappa<\kappa_*$, then
+\begin{equation}\label{eq:criticalgain}
+ \liminf_{t\downarrow0}\frac{\Smax_k(t,A_t)-S_{\rm bin}(t,a)}{t^3}
+ \ \ge\ \frac\pi a\left(K-\frac{3\kappa}{2\pi}\right)^2>0.
+\end{equation}
+At exact criticality ($\kappa=0$), the lower bound is $169a^3/(36\pi^3)$. Thus at criticality, and even for $0<\kappa<\kappa_*$ on the binary side of the first-order threshold, no binary partition is globally optimal for all sufficiently small positive $t$.
+\end{theorem}
+\begin{proof}
+Use the family of symmetric three-sector trial partitions $\mathcal P(\theta)$ with angular descriptions from Section~3, but do not insist that $\theta$ optimize the first-order term. At $\theta=0$ the third cell is empty and the other two are balanced halfspaces. Put $c=\cos\theta$, $s^2=1-c^2$, $u=1-c$. Their first-order coefficient is computed from the centroids
+\[
+ \frac1{\sqrt{2\pi}}\left(-\frac{1+c}{2},\frac{s}{2}\right),\quad
+ \frac1{\sqrt{2\pi}}\left(\frac{1+c}{2},\frac{s}{2}\right),\quad
+ \frac1{\sqrt{2\pi}}(0,-s).
+\]
+Thus for arbitrary $b$ the excess over the binary first coefficient is exactly
+\begin{equation}\label{eq:Ctheta}
+ C(\mathcal P(\theta))-a/\pi=\frac{(6b-4a)u-(3b-a)u^2}{4\pi}.
+\end{equation}
+The computation \eqref{eq:sectorM} also applies to every trial angle, so
+\begin{equation}\label{eq:Btheta}
+ B(\mathcal P(\theta))=\frac{1-c^2}{4\pi^2}\bigl[3(a^2+b^2)c^2+2ab(1-c^2)\bigr].
+\end{equation}
+Choose a fixed $\gamma>0$ and set $u=\gamma t$. For small $t$ this defines a sector angle tending to zero. With $b(t)$ as in the statement, \eqref{eq:Ctheta} times $t$ is
+\[
+ t^3\left[-\frac{3\kappa\gamma}{2\pi}-\frac{a\gamma^2}{4\pi}\right]+O(t^4),
+\]
+while \eqref{eq:Btheta} times $t^2$ is $K\gamma t^3+O(t^4)$. The degree-three Hermite coefficient of the trial partition tends to that of the binary partition, since its indicators converge in $L^2$ and $b(t)$ converges; the contribution of their difference is $o(t^3)$. The degree-four-and-higher tails of both partitions are bounded by $(ta)^4$ separately by \eqref{eq:hermite}. It follows that
+\begin{align*}
+ S_{t,A_t}(\mathcal P(\theta))-S_{\rm bin}(t,a)
+ =t^3\left[\left(K-\frac{3\kappa}{2\pi}\right)\gamma-\frac{a\gamma^2}{4\pi}\right]+o(t^3).
+\end{align*}
+For $\kappa<\kappa_*$ the bracket is maximized at the positive $\gamma=(2\pi/a)(K-3\kappa/(2\pi))$, giving the claimed lower bound. The planar trial partition is admissible for any $k\ge3$. Its third cell has mass $\theta/\pi\sim \sqrt{2\gamma t}/\pi$. Lemma~\ref{lem:binary} supplies the comparison to every binary rule. This establishes the strict improvement.
+\end{proof}
+\begin{remark}[What is and is not determined]
+Equation \eqref{eq:criticalgain} is a lower bound, not a matching cubic upper bound. The full finite-$t$ optimal partition is not identified, and $\kappa_*$ is a one-sided sufficient displacement, not a proven exact displacement. A boundary-layer deformation of the sectors could improve the cubic coefficient. The expansion in Theorem~\ref{thm:second} is for a \emph{fixed} spectrum and label count; it is not invoked uniformly in the moving-spectrum proof, which instead uses an explicit trial family and a uniform Hermite tail bound.
+\end{remark}
+
+\section{Further research questions and provenance}
+\begin{enumerate}
+\item Does the exact rank-two spectral law remain the value of $C_k(A)$ when $A$ has higher rank, with only the two largest eigenvalues entering? Theorem~\ref{thm:envelope} supplies both an exact trace region and bounds elsewhere. Proving or disproving this stronger statement requires more than the isotropic theorem.
+\item Determine the sharp coefficient in \eqref{eq:criticalgain}. Is the optimal third cell asymptotically a narrow cone, or does a curved boundary improve the cubic term? Determine the actual finite-correlation binary/three-label transition.
+\item For fixed anisotropy strictly above the first-order threshold, obtain quantitative convergence of optimizing partitions and higher-order expansions, including shape changes. Determine the analogous result for non-Gaussian measures with a comparable score representation.
+\item Investigate whether the anisotropic rank-two score constant yields sharp approximation ratios for restricted-covariance Gaussian rounding and communication problems. A complexity claim would require an additional reduction and is not asserted here.
+\end{enumerate}
+
+\paragraph{Reproducibility and scope.} The GitHub connector was used to inspect the ProveIt catalog root, its \texttt{web} subdirectory, OpenAI's numbered index and family 096 statements, and to check the main package index for overlap. Other candidate topics, including Boolean coin discrimination, were rejected because catalogued reports already cover them. The exact family 096 statement is recorded in \cite{catalog}; the blob SHA read for its statement file was \texttt{b03ae578725216104d13cf51c5d3880616a5be4c}. The main catalog \texttt{RESULTS.md} was searched for propeller/anisotropic Gaussian/centered collision terminology; it contained no matches on the checked revision. This was a targeted, not exhaustive, novelty search; unindexed new archives or other literature may contain related results. The supplied Python file checks algebraic identities symbolically and numerically tests the angle optimization and the trial stability expansion. It is not a formal verification of the proofs. No Lean formalization of the new results is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{catalog} Vladimir Reshetnikov, \emph{ProveIt theorem catalog}, main branch, checked 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Main index}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/convex-and-metric-geometry/096-the-gaussian-propeller-conjecture/096.1-the-gaussian-propeller-bound-in-every.md}{family 096.1 statement}.
+\bibitem{propeller} OpenAI, \emph{The Gaussian propeller bound in every dimension}, 24 September 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Gaussian-Propeller-Bound-in-Every-Dimension-September-24-2026}{Pinned source}; main theorem and Gaussian maxima corollary. The all-dimension bound is the sole new catalog theorem imported here.
+\bibitem{borell} C. Borell, \emph{Geometric bounds on the Ornstein--Uhlenbeck velocity process}, Probability Theory and Related Fields \textbf{70} (1985), 1--13. The fixed-measure Gaussian noise-stability inequality is also reviewed and reproved in E. Mossel and J. Neeman, \emph{Robust optimality of Gaussian noise stability}, J. Eur. Math. Soc. \textbf{17} (2015), 433--482.
+\bibitem{heilman} S. Heilman, \emph{On the Propeller Conjecture}, arXiv:2610.32158, 2026. \href{https://arxiv.org/abs/2610.32158}{Abstract}. The abstract reports isotropic equality classification and a simplified proof. The rank-two equality classification here is proved directly and does not rely on that manuscript.
+\bibitem{khot} S. Khot and A. Naor, \emph{Approximate kernel clustering}, Mathematika \textbf{55} (2009), 129--165. Context for the Gaussian score duality and propeller problem.
+\end{thebibliography}
+\end{document}

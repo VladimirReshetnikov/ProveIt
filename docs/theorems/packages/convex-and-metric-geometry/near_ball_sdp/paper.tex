@@ -1,0 +1,282 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!55!black,citecolor=blue!50!black]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathbb B}
+\newcommand{\E}{\mathcal E}
+\newcommand{\M}{\mathcal M}
+\newcommand{\Ocal}{\mathcal O}
+\newcommand{\psdr}{\operatorname{rank}_{\rm psd}}
+\newcommand{\xc}{\operatorname{xc}_{\rm psd}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\title{\vspace{-1.1em}Smooth Near-Euclidean Bodies with\protect\\ Robust Exponential Semidefinite Complexity\\[5pt]\large Algebraic smoothing, sharp lift exponents, and efficient randomized membership}
+\author{Research note extending the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume two recent results catalogued in ProveIt: exponential positive-semidefinite rank for positively shifted perfect-matching slack matrices (OpenAI family 126), and a fully polynomial randomized approximation scheme for counting perfect matchings in arbitrary simple graphs (family 113). We construct two explicit centrally symmetric real-analytic convex bodies in dimension $D=\binom n2+1$, with everywhere positive principal curvatures and Euclidean radius distortion at most $1+h$, for every prescribed rational-square $0<h\le 1/4$. Any semidefinite lift of any convex body within Hausdorff distance $\Omega(h D^{-3/4})$ of either body requires order $2^{\Omega(\sqrt D)}$. For the first body the exact lift exponent is sharp: a rational strongly convex polynomial of degree $O_h(D^{7/8})$ defines it and a lift of order $2^{O(\sqrt D)}$ exists. The second body has a uniform randomized polynomial-time weak-membership algorithm to any inverse-polynomial accuracy, and its approximate lift exponent is again sharp at the stated tolerance. The new transfers use a spherical-cap realization of shifted matching slacks, an integrated Chebyshev barrier, a univariate moment lift, and binary-weight matching gadgets. The two catalogued inputs are accepted as hypotheses, not independently verified here.
+\end{abstract}
+
+\section{Main results and dependency boundary}
+For even $n\ge4$ let $\E=E(K_n)$, $\M$ be the set of perfect matchings, $\Ocal$ the odd subsets of $[n]$, and $D=|\E|+1$. Write $\delta(U)$ for the cut of $U$, and $\B$ for the closed Euclidean unit ball in the relevant dimension. Hausdorff distance $d_H$ is with respect to the ambient Euclidean norm. A real PSD lift of order $r$ is an affine image of an affine section of the cone of real symmetric $r\times r$ positive-semidefinite matrices. The minimal order is $\xc(Q)$, set to infinity if no such lift exists. Multiple blocks are charged their total order.
+
+\paragraph{Imported input I (shifted matching PSD rank).} For $0<\rho<1$, define
+\[
+ A_n(\rho)_{U,M}=|M\cap\delta(U)|-1+\rho,
+ \qquad (U,M)\in\Ocal\times\M.
+\]
+The catalogued theorem \cite{shifted} asserts that, for a constant $c>0$ and every fixed such $\rho$, $\psdr A_n(\rho)\ge 2^{cn}$ for all sufficiently large even $n$. Here PSD rank means exact trace factorization by PSD matrices of a common order; arbitrary real factors are allowed. We use only $\rho=3/4$. In particular no uniform assertion for varying $\rho$ is needed.
+
+\paragraph{Imported input II (counting).} The catalogued theorem \cite{counting} gives an FPRAS for the number of perfect matchings in an arbitrary simple graph, with relative error $\varepsilon$, failure probability $\zeta$, and worst-case bit time polynomial in the graph encoding length, $1/\varepsilon$ and $\log(1/\zeta)$. It detects zero exactly. This input is used only for the algorithmic claim in Theorem~\ref{thm:analytic}.
+
+\begin{theorem}[Algebraic near-ball hardness]\label{thm:algebraic}
+Let $0<\eta\le1/2$ be rational, $h=\eta^2$, and define
+\begin{equation}\label{eq:parameters}
+ k=\ceil{\sqrt n},\qquad a=\frac{\eta}{2k},\qquad t=\frac{\eta}{2n},\qquad
+ \lambda=at,\qquad \Delta=\frac{\lambda}{64}=\frac{h}{256nk}.
+\end{equation}
+There is an explicit rational even polynomial $F$ in $D$ variables for which $K=\{F\le L\}$, with rational $L$, satisfies:
+\begin{enumerate}[label=(\roman*)]
+\item $\B\subset K\subset (1+h)\B$; its boundary is a connected real-analytic hypersurface with strictly positive principal curvatures. The polynomial has globally positive-definite Hessian.
+\item Its degree is $O\bigl((n+\log(1/\eta))n^{3/4}/\eta\bigr)$, hence $O_h(D^{7/8})$ for fixed $h$.
+\item Assuming input I, every convex set $Q$ with $K\subseteq Q\subseteq(1+\Delta)K$ satisfies $\xc(Q)\ge 2^{cn}-1$. Every compact convex $Q$ with $d_H(Q,K)\le \Delta/2$ satisfies $\xc(Q)\ge 2^{cn}-D-2$.
+\item There is an exact lift of order $O(D+2^n\deg F)$. Consequently, for fixed $h$ the exact lift complexity of $K$, and the minimum lift complexity in its closed Hausdorff $\Delta/2$ neighborhood, both equal $2^{\Theta(n)}=2^{\Theta(\sqrt D)}$ under input I.
+\end{enumerate}
+The lower bounds hold for all sufficiently large even $n$, uniformly in $\eta$; the asymptotic upper exponent is stated for fixed $h$.
+\end{theorem}
+
+\begin{theorem}[Smooth membership versus representation]\label{thm:analytic}
+For the same parameters there is another explicit centrally symmetric convex body $H$ in $\R^D$ defined by a single real-analytic strongly convex inequality. It has $\B\subset H\subset(1+h)\B$ and everywhere positive principal curvatures. Its description is uniform in $n$ and $\eta$.
+\begin{enumerate}[label=(\roman*)]
+\item Under input I, the same two lower bounds as in Theorem~\ref{thm:algebraic}(iii) hold with $H$ in place of $K$.
+\item There is a convex body $Q_0$ with $d_H(Q_0,H)<\Delta/2$ and an exact real PSD lift of order $O(D+n2^n)$. Thus the minimum approximate lift order is $2^{\Theta(n)}$ at that tolerance.
+\item Under input II, given a rational point $x$, rational $0<\tau<1$ and $0<\zeta<1/2$, a uniform randomized algorithm distinguishes $x\in H$ from $\dist(x,H)>\tau$ with probability at least $1-\zeta$; either response is allowed in between. Its worst-case bit time is polynomial in $n,1/\eta,1/\tau,\log(1/\zeta)$ and the binary input length.
+\end{enumerate}
+No exact finite-lift assertion is made for $H$ itself. The algorithmic result is weak membership, not exact membership or strong optimization.
+\end{theorem}
+
+Both results apply arbitrarily close to the Euclidean ball. Since $n\asymp\sqrt D$, $\Delta\asymp hD^{-3/4}$; the lower bound is stretched exponential in ambient dimension, exponential in the matching parameter. They are different from the existing regular-graph polytope threshold \cite{regular}, where the witnesses lie in a polytope and the tolerance is a cut-parity violation. Here the ambient metric tolerance is genuine two-sided Hausdorff distance, and the bodies have no flat boundary patches. They also differ from the near-Euclidean hyperbolicity construction \cite{hyper}, which addresses nonexistence of exact lifts rather than the size of existing lifts and robust approximate lifts. We do not assert $C^2$ closeness to the sphere.
+
+\section{The cap realization and finite slack extraction}
+Write points of $\R^D$ as $(x,z)$ with $x\in\R^\E$, $z\in\R$. Set
+\[
+ \beta=1+h/4,\quad R=1+h/2,\quad b_0=\beta-\lambda/2,
+ \quad b_1=\beta-\lambda/4,
+\]
+\[
+ v_M=(a\mathbf1_M,\beta),\qquad u_U=(-t\mathbf1_{\delta(U)},1),
+ \qquad W=\conv\bigl(\B\cup\{\pm v_M:M\in\M\}\bigr).
+\]
+The cap consists of matching vertices at a common height. The following estimates are the geometric core.
+\begin{lemma}[Cap inequalities]\label{lem:cap}
+For every matching $M$ and odd $U$,
+\[
+ \|v_M\|<R,\quad \|u_U\|<b_0,\quad
+ 0<\langle u_U,v_M\rangle\le b_0,
+ \qquad b_0(1+\Delta)^2<b_1.
+\]
+Consequently $\B\subset W\subset R\B$ and $|\langle u_U,w\rangle|\le b_0$ for all $w\in W$. Also
+\begin{equation}\label{eq:slack}
+ b_1-\langle u_U,v_M\rangle=\lambda A_n(3/4)_{U,M}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Each matching has $n/2$ edges, so
+\[
+ \|v_M\|^2=\beta^2+a^2 n/2
+ \le 1+5h/8+h^2/16<R^2.
+\]
+Each cut has at most $n^2/4$ edges; $\|u_U\|^2\le1+h/16$, hence $\|u_U\|\le1+h/32$. Since $nk\ge8$, $\lambda/2=h/(8nk)\le h/64$, so $b_0\ge1+15h/64>\|u_U\|$. Put $j=|M\cap\delta(U)|$. It is odd and $1\le j\le n/2$, because an odd number of vertices in $U$ cannot be paired entirely within $U$. Thus
+\[
+ \langle u_U,v_M\rangle=\beta-\lambda j
+ \ge1+h/4-h/(8k)>0,\qquad
+ \beta-\lambda j\le\beta-\lambda<b_0.
+\]
+Finally $b_0\le17/16$, $0<\Delta<1$, and $(1+\Delta)^2-1\le3\Delta$. Therefore $b_0(1+\Delta)^2-b_0<4\Delta<16\Delta=b_1-b_0$. All remaining statements follow from convexity, symmetry and the inner-product identity.
+\end{proof}
+
+\begin{lemma}[Finite nonnegative affine slacks]\label{lem:factor}
+Suppose $Q$ has a PSD lift of order $r$. For finitely many $x_j\in Q$ and finitely many affine functions $\ell_i\ge0$ on $Q$, the matrix $(\ell_i(x_j))$ has PSD rank at most $r+1$.
+\end{lemma}
+\begin{proof}
+Write $Q=\pi(\{X\succeq0:\mathcal A(X)=d\})$. Choose a feasible matrix of maximal rank. Every feasible matrix is supported on its range, since otherwise averaging the two increases rank (the kernel of a sum of PSD matrices is the intersection of kernels). Compress to this common support, of order $s\le r$. If $s=0$, $Q$ is a point and scalar factors suffice. Otherwise the compressed constraints have a positive-definite feasible point. Write $\ell_i(\pi(X))=\tr(C_iX)+c_i$. Its finite infimum $\alpha_i\ge0$ on the feasible set has a dual multiplier $y_i$ attaining the optimum by primal Slater feasibility. Thus $G_i=C_i-\mathcal A^*(y_i)\succeq0$ and $\alpha_i=c_i+\langle y_i,d\rangle$. On the feasible set, $\ell_i(\pi(X))=\tr(G_iX)+\alpha_i$. Choosing a preimage $X_j$ of each $x_j$, the PSD factors $\operatorname{diag}(G_i,\alpha_i)$ and $\operatorname{diag}(X_j,1)$ realize the matrix. This is the finite-slack version of the standard lift-factorization principle \cite{gpt}.
+\end{proof}
+
+\begin{lemma}[Hausdorff repair]\label{lem:repair}
+Let $C$ be a convex body containing $\B$. If every convex $Q'$ satisfying $C\subseteq Q'\subseteq(1+\Delta)C$ has lift order at least $B_*$, then every compact convex $Q$ with $d_H(Q,C)\le\Delta/2$ has lift order at least $B_*-D-1$.
+\end{lemma}
+\begin{proof}
+Let $Q'=Q+(\Delta/2)\B$. The definition of Hausdorff distance gives $C\subseteq Q'\subseteq C+\Delta\B\subseteq(1+\Delta)C$. The Euclidean ball has a lift of order $D+1$ using the block $\left(\begin{smallmatrix}1&x^T\\x&I_D\end{smallmatrix}\right)\succeq0$. Minkowski addition of affine images is obtained by a block-diagonal lift, so $\xc(Q')\le\xc(Q)+D+1$ if $Q$ has a finite lift. The result follows.
+\end{proof}
+
+\section{A rational polynomial smoothing of sublinear degree}
+Let $T_m$ denote the Chebyshev polynomial, determined by $T_0=1$, $T_1=y$, $T_{m+1}=2yT_m-T_{m-1}$. Define the even rational polynomial
+\begin{equation}\label{eq:cheb}
+ P_m(y)=2\int_0^y (y-s)T_m(s)^2\,ds.
+\end{equation}
+The integral is just a convenient definition of its rational coefficients. Its second derivative is $2T_m^2$, and its value and derivative vanish at zero. Thus it is even, convex, nonnegative, and nondecreasing on the positive half-line. Its degree is $2m+2$. On $[-1,1]$, $|T_m|\le1$, giving $P_m(y)\le1$ there.
+
+\begin{lemma}[Integrated Chebyshev barrier]\label{lem:cheb}
+Let $L=2^{n-1}+2$ and let $J$ be the least nonnegative integer with $2^J\ge 64L/\Delta^2$. Put $m=J\ceil{1/\sqrt\Delta}$. Then $P_m(1+\Delta)>L$. Moreover
+\[
+ m=O\bigl((n+\log(1/\eta))n^{3/4}/\eta\bigr).
+\]
+\end{lemma}
+\begin{proof}
+For $s\ge1+\Delta/2$, $\operatorname{arcosh}(s)\ge\sqrt{\Delta/2}$: indeed $\cosh x\le1+x^2$ on $[0,1]$ by its power series. The formula $T_m(s)=\cosh(m\operatorname{arcosh}s)$ gives $T_m(s)^2\ge e^{\sqrt2 m\sqrt\Delta}/4$. Restricting the integral in \eqref{eq:cheb} to $s\in[1+\Delta/2,1+3\Delta/4]$ yields
+\[
+ P_m(1+\Delta)\ge\frac{\Delta^2}{32} e^{\sqrt2 m\sqrt\Delta}
+ \ge\frac{\Delta^2}{32}2^J\ge 2L.
+\]
+Here $m\sqrt\Delta\ge J$ and $\sqrt2>\log2$. The degree bound follows from $J=O(n+\log(1/\Delta))$ and $\Delta^{-1/2}=16\sqrt{nk}/\eta$.
+\end{proof}
+
+We now define $F$ on $w\in\R^D$ by
+\begin{equation}\label{eq:F}
+ F(w)=\frac{\|w\|^2}{R^2}+P_m(\|w\|/R)
+       +\sum_{U\in\Ocal}P_m\left(\frac{\langle u_U,w\rangle}{b_0}\right),
+ \qquad K=\{w:F(w)\le L\}.
+\end{equation}
+Because $P_m$ is even, the radial expression is a polynomial in $\|w\|^2$; all coefficients are rational. The radial summand is convex by composition with a norm and a convex nondecreasing function. Each linear-form summand is convex. The quadratic summand ensures $\nabla^2 F\succeq(2/R^2)I_D$. This proves global strong convexity. The polynomial is even and $F(0)=0$.
+
+Each summand is at most one on $W$: use Lemma~\ref{lem:cap}, the radius bound, and $P_m\le1$ on $[-1,1]$. Hence $W\subseteq K$. Conversely all terms are nonnegative and Lemma~\ref{lem:cheb} implies
+\begin{equation}\label{eq:smoothsandwich}
+ K\subseteq (1+\Delta)R\B,
+ \qquad |\langle u_U,w\rangle|\le (1+\Delta)b_0\quad (w\in K).
+\end{equation}
+Since $R\le9/8$ and $R\Delta\le h/2$, the radius is at most $1+h$. The boundary is the level set $F=L>0$. Strong convexity and $\nabla F(0)=0$ imply $\langle\nabla F(w),w\rangle\ge(2/R^2)\|w\|^2$, so the gradient never vanishes on that level. The analytic implicit function theorem applies. Each ray from the origin crosses the boundary exactly once, giving connectedness; the outward second fundamental form on tangent vectors is $\nabla^2 F/\|\nabla F\|$, positive definite. This proves (i)--(ii) of Theorem~\ref{thm:algebraic}.
+
+For any $K\subseteq Q\subseteq(1+\Delta)K$, \eqref{eq:smoothsandwich} and Lemma~\ref{lem:cap} give $b_1-\langle u_U,w\rangle\ge0$ on $Q$. The points $v_M$ belong to $Q$. Their finite slack matrix is exactly \eqref{eq:slack}, not an approximation to it. Multiplication of all entries by the positive scalar $\lambda$ does not change PSD rank. Lemma~\ref{lem:factor} and input I give $\xc(Q)\ge2^{cn}-1$. Lemma~\ref{lem:repair} proves the two-sided Hausdorff version. Notice why the positive shift is essential: smoothing consumes a strictly positive margin, but keeps the final shift below one.
+
+\section{An exact exponential-size lift of the polynomial body}
+The upper bound does not require input I. We give a direct moment construction rather than assuming a general representation theorem for multivariate convex polynomials.
+\begin{lemma}[Univariate convex-polynomial epigraph]\label{lem:moment}
+Let $p$ be a real convex polynomial of degree at most $2d$. For real $y,s$, $s\ge p(y)$ is equivalent to the existence of moments $z_0,\ldots,z_{2d}$ with
+\[
+ z_0=1,\quad z_1=y,\quad (z_{i+j})_{0\le i,j\le d}\succeq0,
+ \qquad s\ge \mathcal L_z(p),
+\]
+where $\mathcal L_z(\sum c_jt^j)=\sum c_jz_j$.
+\end{lemma}
+\begin{proof}
+The forward direction uses $z_j=y^j$. Conversely the tangent residual $p(t)-p(y)-p'(y)(t-y)$ is nonnegative on $\R$. Every univariate nonnegative real polynomial of degree at most $2d$ is a sum of squares of polynomials of degree at most $d$: factor its even-multiplicity real roots and positive quadratic factors over $\R$, and use $(a^2+b^2)(c^2+d^2)=(ac-bd)^2+(ad+bc)^2$. Moment PSD makes $\mathcal L_z$ nonnegative on such squares. Since $\mathcal L_z(t-y)=0$, we get $\mathcal L_z(p)\ge p(y)$, proving the claim. This argument does not assert a representing measure for arbitrary feasible moments.
+\end{proof}
+
+Apply the lemma with $d=m+1$ to each $P_m$ term in \eqref{eq:F}. For the radial term introduce $v\ge\|w\|/R$, enforced by a PSD block of order $D+1$:
+\[
+ \begin{pmatrix}v&w^T/R\\w/R&vI_D\end{pmatrix}\succeq0.
+\]
+For the first term introduce $q\ge\|w\|^2/R^2$, enforced by $\left(\begin{smallmatrix}q&w^T/R\\w/R&I_D\end{smallmatrix}\right)\succeq0$. For each of the $2^{n-1}+1$ moment blocks set $z_1$ equal to $v$ or to $\langle u_U,w\rangle/b_0$, respectively; impose the single affine inequality $q+\sum \mathcal L_z(P_m)\le L$. By the lemma and monotonicity of $P_m$ on $[0,\infty)$, every feasible lift projects to $K$. Conversely point moments with $v=\|w\|/R$ and $q=\|w\|^2/R^2$ work for every $w\in K$. All free entries are recoverable from the PSD blocks (in particular $w,q,v$ and all moments); the final inequality is a nonnegative scalar block. Thus the representation meets the stated affine-image definition without uncharged variables. Its total order is at most
+\[
+ 2(D+1)+(2^{n-1}+1)(m+2)+1.
+\]
+This is $2^{O(n)}$ for fixed $h$, giving Theorem~\ref{thm:algebraic}(iv). The use of Chebyshev rather than a pure power is important for the degree: a straightforward pure power barrier with the same guaranteed margin uses degree $O(n/\Delta)=O_h(n^{5/2})$ instead of $O_h(n^{7/4})$.
+
+\section{An analytic body with efficient weak membership}
+The polar cap body is
+\[
+ P=W^\circ=\{y:\|y\|\le1,\quad |\langle v_M,y\rangle|\le1\ \forall M\}.
+\]
+It contains $R^{-1}\B$ and is contained in $\B$. Let $N=1+2(n-1)!!$, $\gamma=\Delta/4$, and choose the integer $\kappa=\ceil{(n^2+2)/\gamma}$. Define
+\begin{align}\label{eq:G}
+ G(y)&=e^{\kappa(\|y\|^2-1)}+
+ \sum_{M\in\M}\left(e^{\kappa(\langle v_M,y\rangle-1)}
+                       +e^{\kappa(-\langle v_M,y\rangle-1)}\right),\\
+ P'&=\{y:G(y)\le N\},\qquad H=R P'.\notag
+\end{align}
+This formula is finite and uniform, though it contains many terms. The first summand has Hessian at least $2\kappa e^{-\kappa}I_D$ globally; the other Hessians are PSD. Hence $G$ is even, real analytic, and strongly convex. Since $G(0)=Ne^{-\kappa}<N$, the boundary is analytic and positively curved by the same gradient and second-fundamental-form argument as for $F$.
+
+On $P$ every exponential is at most one, so $P\subseteq P'$. Conversely each exponential is at most $N$ on $P'$. Since $\log N\le n^2+2$, every defining linear form of $P$ has absolute value at most $1+\gamma$ there, and $\|y\|^2\le1+\gamma$. Thus
+\begin{equation}\label{eq:polarapprox}
+ P\subseteq P'\subseteq(1+\gamma)P.
+\end{equation}
+Scaling by $R$ gives $\B\subset H\subset R(1+\gamma)\B\subset(1+h)\B$.
+
+\paragraph{Transposed slack certificate.} Lemma~\ref{lem:cap} implies $u_U/b_0\in P$. Therefore $w_U=R u_U/b_0\in H$. If $H\subseteq Q\subseteq(1+\Delta)H$, then $Q/R\subseteq(1+\Delta)(1+\gamma)P$. Since $(1+\Delta)(1+\gamma)\le(1+\Delta)^2<b_1/b_0$, the affine functions $b_1/b_0-\langle v_M,w/R\rangle$ are nonnegative on $Q$. Their evaluation at $w_U$ is
+\[
+ \frac{b_1-\langle v_M,u_U\rangle}{b_0}
+ =\frac{\lambda}{b_0} A_n(3/4)_{U,M}.
+\]
+PSD rank is unchanged by transposition or a positive global scalar. Input I and Lemmas~\ref{lem:factor}--\ref{lem:repair} prove the lower bounds for $H$. This avoids needing any exact polarity theorem for PSD lifts.
+
+\paragraph{Matching upper bound for approximate lifts.} Take $Q_0=RP$. By \eqref{eq:polarapprox}, $Q_0\subseteq H\subseteq(1+\gamma)Q_0$, whence $d_H(Q_0,H)\le\gamma R<\Delta/2$. The constraints defining $P$ can be expressed by two max-weight matching dynamic programs and a ball block. For an even subset $S\subseteq[n]$, set $h_\varnothing=0$ and, for $i=\min S$,
+\[
+ h_S\ge h_{S\setminus\{i,j\}}+\sigma a y_{ij}
+ \quad (j\in S\setminus\{i\}),\qquad \sigma\in\{+1,-1\}.
+\]
+Use separate variables for each sign, and impose $h_{[n]}+\sigma\beta y_z\le1$. By induction any feasible potentials upper bound the corresponding maximum weight on every $S$, and exact dynamic-programming optima attain equality. Thus these constraints are equivalent to the absolute matching inequalities. There are $O(n2^n)$ linear inequalities and variables, and a ball block of size $D+1$. Free scalars can be encoded as differences of two nonnegative scalars, with affine equalities; nonnegative slacks encode the inequalities. This proves Theorem~\ref{thm:analytic}(ii) without any exact matching-polytope representation assumption.
+
+\section{Weighted matching counting and the membership algorithm}
+We prove the only additional reduction required for Theorem~\ref{thm:analytic}(iii). The point is that weights of exponential magnitude must not be implemented by exponentially many parallel edges.
+
+\begin{lemma}[Binary-weight compilation]\label{lem:weights}
+A graph on an even number of vertices with nonnegative integer edge weights $W_e$, encoded in binary, can be converted in polynomial time to a simple unweighted graph with exactly $\sum_M\prod_{e\in M}W_e$ perfect matchings. Its size is $O(n+\sum_e(1+\log(1+W_e)))$ vertices and edges (with zero-weight edges omitted).
+\end{lemma}
+\begin{proof}
+For each positive integer $W$, form a DAG with distinct source $s$ and sink $t$ having precisely $W$ directed $s$--$t$ paths and $O(1+\log W)$ vertices and arcs. Start with one arc representing the leading binary digit $1$. For each remaining digit $b\in\{0,1\}$, append two parallel-in-effect length-two branches from the old sink to a new sink, using distinct intermediate vertices; if $b=1$, add one direct arc from $s$ to the new sink. The path count changes from $C$ to $2C+b$. All arcs are distinct and oriented forward.
+
+For an original edge $uv$, create disjoint vertices $L_i,R_i$ for each DAG vertex, edges $L_iR_i$ for every $i$ and $L_iR_j$ for every arc $i\to j$. Attach $u$ to $R_s$ and $v$ to $L_t$, deleting the original edge. No attachment gives a unique internal matching (a nontrivial permutation cycle would be a directed cycle). Exactly one attachment is impossible by the imbalance between the $L$ and $R$ sides. With both attachments, the internal matching corresponds bijectively to one directed $s$--$t$ path: the off-diagonal edges form that path and any directed cycles, but cycles are impossible; all unused positions use their diagonals. Conversely any such path gives a matching. Each original vertex uses exactly one attachment in a full perfect matching, so the selected gadgets are precisely a perfect matching of the original graph, with multiplicative numbers of internal extensions. The construction is simple and has the stated size.
+\end{proof}
+
+Input II therefore yields an FPRAS for positive rational weighted perfect-matching sums in bit complexity polynomial in the weight encodings and reciprocal relative error: multiply every weight by a common positive denominator, use Lemma~\ref{lem:weights}, then divide the result by that denominator to the $n/2$ power. A common product of the individual denominators has polynomial bit length. Zero weights can simply be removed. This proves the weighted transfer independently of any weighted version of the imported input.
+
+\paragraph{Approximation of the analytic defining function.} For rational $y=(y_E,y_z)$ with $\|y\|\le2$, define
+\[
+ Z_\sigma(y)=\sum_{M\in\M}\prod_{e\in M} e^{\sigma\kappa a y_e},
+ \qquad \sigma=\pm1.
+\]
+Then
+\begin{equation}\label{eq:partition}
+ G(y)= e^{\kappa(\|y\|^2-1)}+
+       e^{\kappa(\beta y_z-1)} Z_+(y)+
+       e^{\kappa(-\beta y_z-1)} Z_-(y).
+\end{equation}
+All terms are positive. The exponents have magnitude $O(\kappa)$, and $\kappa=\operatorname{poly}(n,1/\eta)$. Given relative error $0<\epsilon<1/2$, approximate each activity by a positive rational within relative error $\epsilon/(100n)$; approximate each prefactor to relative error $\epsilon/100$. These rational approximations have polynomial bit length and can be computed in polynomial bit time: reduce the exponent by an integer power of two to absolute value at most one, use the factorially convergent Taylor series with certified remainder, then square repeatedly with sufficient guard bits, retaining the integer binary scale. Alternatively direct Taylor summation for a nonnegative argument of magnitude $O(\kappa)$ and reciprocation for negative arguments gives the same polynomial bound. No subtractive cancellation is necessary in \eqref{eq:partition}.
+
+For each matching, multiplying its $n/2$ perturbed activities changes its weight by a relative factor in $[1-\epsilon/50,1+\epsilon/50]$ (use Bernoulli's inequality and $(1+x)^r\le e^{rx}$). The same holds for their positive sum. Apply the weighted FPRAS with relative error $\epsilon/100$ and failure probability $\zeta/2$ to each sign. Combining the two outputs with the rational prefactors and the radial term in \eqref{eq:partition} gives relative error at most $\epsilon$ with probability at least $1-\zeta$. Every execution has worst-case bit complexity polynomial in $n,1/\eta,1/\epsilon,\log(1/\zeta)$ and the bit length of $y$. This includes the binary-weight gadgets and all scaling arithmetic.
+
+\paragraph{Conversion to a geometric tolerance.} It suffices to test $P'$; for $H$ use $y=x/R$ and tolerance $\tau/R$. Write the tolerance for $P'$ as $s\in(0,1)$. If $\|y\|\ge2$, reject, since $P'\subseteq(1+\gamma)\B$ and $1+\gamma<2$. Otherwise estimate $G(y)$ to relative error $s/32$ and accept precisely if the estimate is at most $N(1+s/8)$. Points of $P'$ are accepted on the success event. If $\dist(y,P')>s$, write $y=r w$ with $r>1$ and $w$ on the radial boundary. Then $s<\|y-w\|=(r-1)\|w\|\le2(r-1)$. Convexity and $G(0)=Ne^{-\kappa}\le N/2$ give
+\[
+ G(y)\ge rG(w)-(r-1)G(0)>N(1+s/4).
+\]
+For $s<1$, $(1-s/32)(1+s/4)>1+s/8$. Thus the estimator rejects on the success event. No guarantee is required within the tolerance band. This proves the weak-membership algorithm, including its precision dependence. In particular for fixed $h$ and tolerance of order $\Delta$ its running time is polynomial in $n$, whereas every lift approximating the entire body at Hausdorff tolerance $\Delta/2$ requires exponential order. The oracle result is not a claim that this body has a small SDP relaxation or a fast exact membership test.
+
+\section{Significance, checks, and further questions}
+The lower bounds survive rounding of the \emph{set} in Hausdorff distance, not entrywise perturbation of a slack matrix. Exact slacks are recovered using a deliberately reserved positive margin and the containment repair. The constructions use only two recent catalog claims, with separate dependency accounting. Neither the shape of the original matching polytope nor an exact polyhedral face survives in the smoothed body. The upper bounds show that the phenomenon is not merely nonrepresentability; the algebraic example has an exact finite lift, and the analytic example has finite lifts at the hardness scale.
+
+The accompanying \texttt{verify.py} checks the rational cap inequalities over a range of sizes and parameters, enumerates small matching/cut instances and their exact shifted slacks, checks the integrated Chebyshev coefficient identities for small degrees, certifies the integer barrier parameters, and counts small binary-weight gadgets exactly. These are supplementary finite checks, not a formal proof or a validation of the two imported theorems. The polynomial description in \eqref{eq:F} is explicit but may contain exponentially many summands; no polynomial-size arithmetic circuit for its full coefficient list is asserted. The analytic body has a succinct parameterized specification; its randomized membership relies on the imported FPRAS, not on evaluating all summands.
+
+\paragraph{Literature and novelty scope.} Standard cone-factorization and approximate-lift theory \cite{gpt,approx} explains the extraction mechanism, and previous work has studied SDP sizes of the Euclidean ball itself \cite{ball}. The ProveIt regular-graph extension \cite{regular} uses the same shifted matching input; our cap embedding, curved algebraic smoothing, two-sided Euclidean tolerance, moment upper bound, and analytic membership/representation separation are the additional claims. A targeted catalog and literature search did not identify this particular quantitative combination. This is a research derivation conditional on the supplied premises, not a certification of priority or a claim to have settled another named open conjecture. The source catalog distinguishes printed and formalized statements; we use the printed theorems and do not claim a Lean proof of the extensions.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[label=\arabic*.]
+\item Can the robust tolerance be improved to order $h/n$ or even to a fixed fraction of $h$, while keeping exponential lift order? The present cap uses the product of cut and matching Euclidean norms.
+\item Can one obtain exponential hardness in the ambient dimension $D$ rather than $\sqrt D$ using a hard slack matrix of smaller ordinary rank?
+\item Can the algebraic degree be reduced to $O(n)$, to a fixed degree, or to a family with polynomial-size arithmetic circuits? Can the curvature itself be uniformly close to that of the sphere?
+\item Can one combine the algebraic exact-lift upper bound and the efficient weak-membership oracle into a single body with all properties? Can the analytic membership oracle be derandomized or made polynomial in $\log(1/\tau)$?
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{shifted} OpenAI, \emph{Exponential PSD rank of positively shifted matching matrices}, 5 October 2026. Source statement \texttt{thm:main}, introduction. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/126-exponential-semidefinite-complexity/126.1-exponential-psd-rank-of-positively.md}{ProveIt catalog 126.1}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Exponential-PSD-rank-of-positively-shifted-matching-matrices-October-5-2026/build/source/sections/introduction.tex}{pinned source}.
+\bibitem{counting} OpenAI, \emph{A Fully Polynomial Randomized Approximation Scheme for Perfect Matchings in General Graphs}, 23 September 2026. Source statement \texttt{thm:main}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/113-approximate-counting-and-entropy/113.1-a-fully-polynomial-randomized.md}{ProveIt catalog 113.1}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-Fully-Polynomial-Randomized-Approximation-Scheme-for-Perfect-Matchings-in-General-Graphs-September-23-2026/build/main.tex}{pinned source}.
+\bibitem{regular} ProveIt, \emph{A Sharp Semidefinite Complexity Threshold for Regular-Graph Polytopes}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/regular_graph_sdp_threshold/paper.tex}{Source}.
+\bibitem{hyper} ProveIt, \emph{Nearly Euclidean hyperbolicity cones without semidefinite lifts}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/RESULTS.md#nearly_euclidean_hyperbolicity}{Catalog entry}.
+\bibitem{gpt} J. Gouveia, P. A. Parrilo and R. R. Thomas, Lifts of convex sets and cone factorizations, \emph{Math. Oper. Res.} 38 (2013), 248--264. \href{https://doi.org/10.1287/moor.1120.0575}{doi:10.1287/moor.1120.0575}.
+\bibitem{approx} J. Gouveia, P. A. Parrilo and R. R. Thomas, Approximate cone factorizations and lifts of polytopes, \href{https://arxiv.org/abs/1308.2162}{arXiv:1308.2162}.
+\bibitem{ball} G. Li and K. Shu, Bounds on the semidefinite programming complexity of the Euclidean ball, \href{https://arxiv.org/abs/2609.21089}{arXiv:2609.21089}, 2026.
+\end{thebibliography}
+\end{document}

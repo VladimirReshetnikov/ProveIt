@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\C}{\mathcal C}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\V}{\mathcal V}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\title{The anisotropic Gaussian propeller\thanks{Research note extending the Gaussian partition problem in ProveIt's theorem catalog. The all-dimensional isotropic bound is imported under the requested hypothesis; the rank-two results are proved directly.}\\[2pt]\large A sharp two--three cell transition, an exact covariance region, and a cubic finite-noise instability}
+\author{AI-assisted mathematical research note}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For Gaussian partitions with unrestricted cell masses, we solve the weighted first-moment maximization problem for every positive semidefinite weight of rank at most two, with any finite number of available labels at least three. If the two eigenvalues are $\lambda\ge\mu\ge0$, the optimum is $\lambda/\pi$ for $\mu/\lambda\le 2/3$, and $9\mu^2/[4\pi(3\mu-\lambda)]$ above that threshold. We classify all optimizers, identify the full feasible region of two-dimensional moment-covariance eigenvalues, and give explicit deterministic realizations of every point. The all-dimensional Gaussian propeller bound (OpenAI family 096) supplies complementary bounds for higher-rank weights and exactness when the top eigenvalue is repeated. For a Gaussian channel of small cross-correlation $tM$, we determine the first two terms of the optimal centered label-agreement probability. At the critical ratio $2/3$, an emerging sector of angular size $\Theta(\sqrt t)$ beats every binary partition by at least $(169\lambda^3/(36\pi^3)+o(1))t^3$. The same construction shows a one-sided linear shift of the finite-noise transition into the subcritical regime. The proof reduces an infinite-dimensional partition optimization to a three-point identity on the complex unit circle.
+\end{abstract}
+
+\section{Problem, inputs, and main conclusions}
+Let $\gamma_d$ be standard Gaussian probability on $\R^d$. For a measurable labelled partition $\A=(A_1,\ldots,A_k)$, allowing empty cells, set
+\[
+ z_i=\int_{A_i}x\dd\gamma_d(x),\qquad
+ S(\A)=\sum_i z_i z_i^{\mathsf T},\qquad
+ F_M(\A)=\tr(MS(\A)).
+\]
+These are \emph{unnormalized} first moments, not conditional means. For $M\succeq0$, define $\C_k(M)=\sup_{\A} F_M(\A)$. There is no balance constraint. We identify partitions modulo Gaussian null sets. The focus is $k\ge3$; the two-label case is also discussed.
+
+The starting point is family 096 of the ProveIt external theorem collection \cite{catalog,webcatalog,propeller}. Its stated theorem is
+\begin{equation}\label{eq:import}
+ \tr S(\A)\le C_*:=\frac9{8\pi},
+\end{equation}
+with equality attainable when $d\ge2$ and $k\ge3$ by three $120^\circ$ sectors times an orthogonal Gaussian factor. We take this statement as correct, as requested. Its Gaussian score reduction and merging argument motivate our weighted problem; we prove the necessary weighted versions below. The only use of \eqref{eq:import} as a black box is in Section~\ref{sec:highrank}. For the comparison with \emph{all} binary noisy rules, we also use classical Borell noise stability \cite{borell}; this dependency is explicit.
+
+\begin{theorem}[Exact anisotropic optimum]\label{thm:main}
+Let $M$ be positive semidefinite on $\R^d$, of rank at most two, with nonzero largest eigenvalue $\lambda>0$ and second eigenvalue $\mu\in[0,\lambda]$ (zero if the rank is one). For any $k\ge3$,
+\begin{equation}\label{eq:formula}
+ \C_k(M)=\Psi(\lambda,\mu):=
+ \begin{cases}
+ \lambda/\pi,&0\le\mu\le 2\lambda/3,\\[3pt]
+ \dfrac{9\mu^2}{4\pi(3\mu-\lambda)},&2\lambda/3<\mu\le\lambda.
+ \end{cases}
+\end{equation}
+If $\mu\le 2\lambda/3$, the optimal partitions, up to null sets and relabelling, consist of the two half-spaces perpendicular to a top eigenvector and empty cells. For $2\lambda/3<\mu<\lambda$, every optimizer has exactly three nonempty cells, depending only on the two weighted coordinates. In coordinates with $M=\diag(\lambda,\mu,0,\ldots)$, one cell is the sector of half-angle $\alpha$ about the positive or negative second axis, where
+\begin{equation}\label{eq:c}
+ c:=\cos\alpha=\frac{\lambda}{3\mu-\lambda};
+\end{equation}
+the remaining two cells are reflections of each other across that axis, split by the opposite ray. At $\mu=\lambda$, the optimizers are the equiangular propellers in the weighted plane, with arbitrary in-plane rotation. For $k=2$ the optimum is $\lambda/\pi$ for every $M\succeq0$.
+\end{theorem}
+
+The gain over the best binary first-moment rule is exactly
+\begin{equation}\label{eq:gain}
+ \Psi(\lambda,\mu)-\frac\lambda\pi
+ =\frac{(3\mu-2\lambda)^2}{4\pi(3\mu-\lambda)}
+ \quad(\mu>2\lambda/3).
+\end{equation}
+In particular the onset is quadratic, although the new sector opens at a square-root rate. This is not the unweighted propeller assertion with a change of variables: the Gaussian remains standard and the centroid norm is changed, equivalently a Gaussian with anisotropic covariance is partitioned using the ordinary centroid norm.
+
+\begin{figure}[ht]
+ \centering\includegraphics[width=.93\textwidth]{phase_diagram.pdf}
+ \caption{The optimal value and the opening of the third cell (normalized to $\lambda=1$). The objective improves quadratically beyond $\mu/\lambda=2/3$. Both axes are dimensionless.}
+ \label{fig:phase}
+\end{figure}
+
+\section{Proof of the weighted propeller theorem}
+\subsection{Coalescing and score partitions}
+\begin{lemma}[Weighted coalescence and linear scores]\label{lem:reduce}
+Let $M\succeq0$ and put $w_i=M^{1/2}z_i$. Merging two cells with $\ip{w_i}{w_j}\ge0$ cannot decrease $F_M$. A partition with $F_M>0$ can also be replaced without loss by a partition into the regions of maximal score $x\mapsto\ip{Mz_i}{x}$ (ties broken measurably). In any maximizer, the original label maximizes its score almost everywhere.
+\end{lemma}
+\begin{proof}
+The merge changes $F_M$ by $2\ip{w_i}{w_j}$. For the score partition let $z'_i$ be its moments and $w'_i=M^{1/2}z'_i$. Pointwise maximality gives
+\[
+ F_M(\A)=\sum_i\ip{w_i}{w_i}
+ \le\sum_i\ip{w_i}{w'_i}
+ \le\sqrt{F_M(\A)F_M(\A')}.
+\]
+Consequently $F_M(\A')\ge F_M(\A)$. At a maximizer both inequalities must be equalities, in particular the nonnegative pointwise score loss has zero integral. This proves the final assertion.
+\end{proof}
+
+If the rank is two, any four nonzero vectors in its range contain a pair with nonnegative inner product: arrange them in angular order and use a consecutive gap at most $\pi/2$. Zero vectors can also be merged without loss. Iterating Lemma~\ref{lem:reduce} reduces an arbitrary partition to at most three cells with no decrease, and then to a score partition on the weighted plane. In rank one, among three real numbers two have nonnegative product, so two cells suffice. The reduction applies in every ambient dimension because the scores depend only on the range of $M$. The rank-one score rule is a half-space; its two centroids are $\pm e_1/\sqrt{2\pi}$, giving $\lambda/\pi$. For the two-label claim in any rank, use Lemma~\ref{lem:reduce} directly with $z_2=-z_1$; the score partition is a half-space whose normal $v$ is a unit vector, and has energy $v^{\mathsf T}Mv/\pi\le\lambda/\pi$.
+
+In rank two, the maximal-score cones of at most three distinct noncollinear scores form consecutive sectors. If the scores are collinear, only the two extreme scores can have regions of positive measure (choose a consistent tie-breaking rule for repeated scores), and we obtain the binary case. Thus it suffices to bound the energy of three consecutive sectors. This reduction does not assume existence of a maximizer.
+
+\subsection{The three-point identity}
+Identify the weighted plane with $\mathbb C$ in an orthonormal eigenbasis. If $b_i$ are the three unit boundary rays in angular order, put $u_i=-\mathrm i b_i$. Polar integration gives, for the sector between $b_i$ and $b_{i+1}$ counterclockwise,
+\begin{equation}\label{eq:centroid}
+ z_i=\frac{u_{i+1}-u_i}{2\sqrt{2\pi}},\qquad i\pmod 3.
+\end{equation}
+Indeed $\E R=\sqrt{\pi/2}$ for the Gaussian radius and $\int e^{\mathrm i\theta}\dd\theta=e^{\mathrm i\theta}/\mathrm i$. Consequently
+\begin{equation}\label{eq:triangle}
+ 8\pi F_M=E:=\sum_{i<j}\bigl[\lambda(\Re(u_i-u_j))^2+\mu(\Im(u_i-u_j))^2\bigr].
+\end{equation}
+It is harmless to allow repeated rays in this expression, covering a limiting empty sector.
+
+\begin{lemma}[Weighted three-point bound]\label{lem:triangle}
+For any $u_1,u_2,u_3\in\mathbb C$ of modulus one, the quantity $E$ in \eqref{eq:triangle} is at most $8\pi\Psi(\lambda,\mu)$.
+\end{lemma}
+\begin{proof}
+Write $s=u_1+u_2+u_3$, $p=u_1u_2u_3$, $r=|s|$. The identities
+\begin{align}
+ T&:=\sum_{i<j}|u_i-u_j|^2=9-r^2,\label{eq:T}\\
+ D&:=\sum_{i<j}(u_i-u_j)^2=2s^2-6p\bar s\label{eq:D}
+\end{align}
+follow by expanding squares and using $u_1u_2+u_1u_3+u_2u_3=p\bar s$. Therefore
+\[
+ E=\frac{\lambda+\mu}{2}(9-r^2)+\frac{\lambda-\mu}{2}\Re D.
+\]
+If $r\ge1$, then $E\le\lambda T\le8\lambda$. If $0\le r\le1$, the bound $|D|\le2r^2+6r$ gives
+\begin{equation}\label{eq:q}
+ E\le q(r):=\frac92(\lambda+\mu)+3(\lambda-\mu)r+\frac{\lambda-3\mu}{2}r^2.
+\end{equation}
+When $\mu\le2\lambda/3$ this polynomial is nondecreasing on $[0,1]$: its derivative is linear with nonnegative endpoint values $3(\lambda-\mu)$ and $4\lambda-6\mu$. Thus $q(r)\le q(1)=8\lambda$. Otherwise the polynomial is concave, with unique maximum at
+\[
+ r_*=\frac{3(\lambda-\mu)}{3\mu-\lambda}\in[0,1),\qquad
+ q(r_*)=\frac{18\mu^2}{3\mu-\lambda}.
+\]
+Combining the two cases proves the bound.
+\end{proof}
+
+For sharpness take $u_1=-1$, $u_2=c+\mathrm i\sqrt{1-c^2}$, $u_3=c-\mathrm i\sqrt{1-c^2}$ with $1/2\le c\le1$. As an unordered set of rays, the corresponding sectors comprise the upper wedge with aperture $2\alpha$ for $\alpha=\arccos c$, and two equal-aperture sectors meeting at the negative second axis. Their three moments, writing $s_0=\sqrt{1-c^2}$, are
+\begin{equation}\label{eq:explicit-z}
+ \frac1{2\sqrt{2\pi}}(1+c,-s_0),\quad
+ \frac1{2\sqrt{2\pi}}(-1-c,-s_0),\quad
+ \frac1{2\sqrt{2\pi}}(0,2s_0).
+\end{equation}
+The energy is
+\begin{equation}\label{eq:sectorenergy}
+ F(c;\lambda,\mu)=\frac{\lambda(1+c)^2+3\mu(1-c^2)}{4\pi}.
+\end{equation}
+For $\mu\le2\lambda/3$ use $c=1$, otherwise use \eqref{eq:c}. This attains the bounds, including the rank-one limit. Subtracting $\lambda/\pi$ proves \eqref{eq:gain}.
+
+\subsection{Equality classification, including arbitrary label counts}\label{sec:equality}
+Let an arbitrary partition attain the rank-two optimum. A cell with zero weighted moment cannot have positive mass: the scores sum to zero, and their maximum is strictly positive outside the common kernel of the nonzero scores, which is Gaussian null. By Lemma~\ref{lem:reduce} every active label must maximize its own score. Also, active weighted moments are distinct and pairwise have nonpositive inner products (otherwise merging strictly improves). There can thus be at most four active cells. If there are four, their weighted moments lie on four rays with consecutive gaps exactly $\pi/2$. Since $\sum_i w_i=0$, they are $w_1,w_2,-w_1,-w_2$ with $w_1\perp w_2$. Merge cells 1 and 2: the objective is unchanged, so the new partition must again maximize its scores. Set $a=\ip{M^{1/2}w_1}{x}$, $b=\ip{M^{1/2}w_2}{x}$. The open wedge $0<-b<a<-2b$ has positive Gaussian measure, since the two linear forms are linearly independent. On it cell 1 wins the old score comparison, but the merged score $a+b$ loses to $-b$. This contradicts maximality. Hence there are at most three active cells. In rank one the same pairwise nonpositive condition directly gives at most two.
+
+For two active cells, equality forces a half-space perpendicular to a top eigenvector; this also follows by maximizing its Rayleigh quotient. For three active cells in rank two their scores are noncollinear and have distinct boundary rays. In the binary regime with $\mu>0$, equality in Lemma~\ref{lem:triangle} would require $r=1$ (strictly increasing $q$ up to the endpoint, except possibly its endpoint derivative). Equality at $r=1$ in the bound $E\le\lambda T$ forces the imaginary parts of all three $u_i$ to coincide, because $\lambda>\mu$. A horizontal line meets the unit circle in at most two points. Thus three distinct rays are impossible. In the strict three-cell regime with $\lambda>\mu$, $r=r_*\in(0,1)$ and equality requires $D=2r^2+6r$ real and positive. The triangle inequality in \eqref{eq:D} forces $s^2$ positive real and $-p\bar s$ positive real. Simultaneously negating the three $u_i$ if necessary gives $s=r$ and $p=-1$. They are the roots of
+\[
+ z^3-rz^2-rz+1=(z+1)(z^2-(r+1)z+1),
+\]
+so they are exactly the ray configuration used in \eqref{eq:explicit-z}, with $c=(r+1)/2$. For $\lambda=\mu$ equality forces $r=0$, which for three unit complex numbers means a rotated equilateral triple. All scores depend only on the weighted coordinates and are distinct except for empty labels, so these are the full equality cases, not just examples of maximizers after merging. This completes Theorem~\ref{thm:main}.
+
+\section{Exact two-dimensional covariance region}
+The preceding proof yields more than a support function: all attainable pairs of eigenvalues can be characterized.
+
+\begin{theorem}[Complete moment-covariance region]\label{thm:region}
+For any $d\ge2$, any fixed two-dimensional subspace $L$, and any $k\ge3$, the eigenvalues $a\ge b\ge0$ of the compression of $S(\A)$ to $L$ range over precisely
+\begin{equation}\label{eq:region}
+ 0\le a\le\frac1\pi,\qquad
+ 0\le b\le\begin{cases}
+ a,&0\le a\le a_*:=\dfrac9{16\pi},\\[2pt]
+ 3\bigl(\sqrt{a/\pi}-a\bigr),&a_*\le a\le1/\pi.
+ \end{cases}
+\end{equation}
+Every point is attained by a deterministic partition with at most three nonempty cells, depending only on $L$. The nontrivial upper boundary is attained by the sectors of Theorem~\ref{thm:main}. In particular the top two eigenvalues of the full $S(\A)$ obey \eqref{eq:region} in any dimension $d\ge2$.
+\end{theorem}
+\begin{proof}
+The $a$ bound is Theorem~\ref{thm:main} with a rank-one weight. For $a\in[a_*,1/\pi]$, let $c=2\sqrt{\pi a}-1\in[1/2,1]$. Formula \eqref{eq:explicit-z} gives the sector covariance eigenvalues
+\[
+ a(c)=\frac{(1+c)^2}{4\pi},\qquad b(c)=\frac{3(1-c^2)}{4\pi},
+\]
+with $a(c)\ge b(c)$. Take a weight in the eigenbasis of the compressed covariance with $\lambda/\mu=3c/(1+c)$ and $\mu>0$. The weighted theorem gives $\lambda a+\mu b\le\lambda a(c)+\mu b(c)$, hence $b\le b(c)=3(\sqrt{a/\pi}-a)$. Below $a_*$, $b\le a$ is tautological.
+
+For attainability start with the frontier point $(a_0,b_0)=(a_*,a_*)$ if $a\le a_*$, or $(a_0,b_0)=(a,b(c))$ otherwise. Both $a\le a_0$ and $b\le b_0$. Choose $v_1,v_2\in[0,1]$ so that $v_1^2a_0=a$, $v_2^2b_0=b$ (use any $v_j$ when the corresponding entry is zero). We show that a planar conical partition can have its first moments multiplied by $\diag(v_1,v_2)$ while remaining a \emph{deterministic} three-cell partition.
+
+Let $D_\epsilon=\diag(\epsilon_1,\epsilon_2)$ for $\epsilon\in\{-1,1\}^2$, and choose probabilities $p_\epsilon$ for independent signs of means $v_1,v_2$. Split the positive radius axis into four successive measurable intervals $I_\epsilon$ of masses $p_\epsilon$ under the probability measure proportional to $r^2e^{-r^2/2}\dd r$. (Zero-length intervals are permitted.) On annulus $r\in I_\epsilon$ give a point the label assigned by the original conical partition to $D_\epsilon x$. In polar coordinates, the centroid integral factors into its angular part and this radial first-moment measure. Therefore its new centroid is exactly $\sum_\epsilon p_\epsilon D_\epsilon z_i=\diag(v_1,v_2)z_i$. The resulting covariance is $\diag(a,b)$ in the original basis. Extend cylindrically along $L^\perp$; all additional centroid coordinates vanish. Choosing $L$ to be spanned by the two top eigenvectors of a full covariance proves the final assertion.
+\end{proof}
+
+\section{Higher-rank weights from the catalogued theorem}\label{sec:highrank}
+The isotropic theorem \eqref{eq:import} is now used in its full-dimensional strength.
+\begin{theorem}[Two-eigenvalue approximation and exact top multiplicity]\label{thm:highrank}
+Let $M\succeq0$ have ordered eigenvalues $\lambda_1\ge\lambda_2\ge\lambda_3\ge\cdots$, padding with zeros. For $k\ge3$ and $\lambda_1>0$,
+\begin{equation}\label{eq:sandwich}
+ \Psi(\lambda_1,\lambda_2)\le\C_k(M)\le
+ \lambda_3 C_*+\Psi(\lambda_1-\lambda_3,\lambda_2-\lambda_3),
+\end{equation}
+where $\Psi(0,0)=0$. In particular if the top eigenvalue has multiplicity at least two, $\C_k(M)=\lambda_1 C_*$, regardless of the rest of the spectrum. For general spectra the explicit rank-two optimizer has additive error at most $\lambda_3 C_*$. These claims use \eqref{eq:import} as an assumed theorem.
+\end{theorem}
+\begin{proof}
+Use the planar partition in the top two eigendirections for the lower bound (a binary partition suffices if $d=1$). With eigenprojections $P_j$ onto chosen unit eigenvectors, $M\preceq\lambda_3 I+(\lambda_1-\lambda_3)P_1+(\lambda_2-\lambda_3)P_2$ in dimension at least two. Since $S\succeq0$, the trace product preserves this ordering, and the two terms are bounded by \eqref{eq:import} and Theorem~\ref{thm:main}. Dimension one is already solved. Top multiplicity gives a propeller in the top plane for the lower bound and $M\preceq\lambda_1 I$ for the upper bound. Finally $\Psi$ is monotone in each nonnegative weight (as a supremum of nonnegative linear objectives), so the difference of the two ends in \eqref{eq:sandwich} is at most $\lambda_3 C_*$.
+\end{proof}
+This improves a bound based solely on the largest eigenvalue when lower eigendirections are sufficiently weak. It does not assert a rank-two optimizer for every full-rank weight.
+
+\section{Gaussian channels and centered agreement}\label{sec:noise}
+Let $X,Y$ be jointly Gaussian standard vectors in $\R^d$ with cross covariance $\E[XY^{\mathsf T}]=tM$, for $0\le t<1/\lambda_1(M)$. Define
+\begin{equation}\label{eq:noise}
+ N_t(\A;M)=\sum_i\left(\Pr[X,Y\in A_i]-\gamma_d(A_i)^2\right),\quad
+ \V_k(t;M)=\sup_\A N_t(\A;M).
+\end{equation}
+Subtracting the independent agreement rate is essential: unrestricted ordinary agreement is trivially maximized by a single cell. Here the objective measures excess agreement attributable to the channel.
+
+In an eigenbasis of $M$, let $H_\beta$ be the product of probabilists' Hermite polynomials normalized to an orthonormal basis of $L^2(\gamma_d)$. The Gaussian conditional expectation operator is diagonal, with eigenvalues $\prod_j(t\lambda_j)^{\beta_j}$. This follows by comparing coefficients in the exponential generating function for Hermites, using the Gaussian conditional law. Parseval therefore gives
+\begin{equation}\label{eq:herm}
+ N_t=\sum_{q\ge1}t^q F_q,\qquad
+ F_q=\sum_i\sum_{|\beta|=q}\lambda^\beta\ip{\one_{A_i}}{H_\beta}^2,
+ \qquad F_1=F_M.
+\end{equation}
+For every integer $m\ge1$, $\sum_{q\ge m}t^qF_q\le(t\lambda_1)^m$, because $\sum_i\|\one_{A_i}\|_2^2=1$. All terms are nonnegative. In particular for arbitrary rank,
+\begin{equation}\label{eq:uniform}
+ t\C_k(M)\le\V_k(t;M)\le t\C_k(M)+(t\lambda_1)^2.
+\end{equation}
+Together with Theorem~\ref{thm:highrank}, this gives the sharp leading high-noise constant whenever the largest eigenvalue is repeated, using the catalogued result.
+
+\subsection{Second-order optimum in rank two}
+For $\lambda>0$ and $0\le\mu\le\lambda$ set $c=1$ in the binary regime and otherwise use \eqref{eq:c}. Define
+\begin{equation}\label{eq:B}
+ B(\lambda,\mu)=\frac{3(\lambda^2+\mu^2)c^2(1-c^2)}{4\pi^2}
+ +\frac{\lambda\mu(1-c^2)^2}{2\pi^2}.
+\end{equation}
+
+\begin{theorem}[Exact second-order high-noise law]\label{thm:second}
+For fixed $k\ge3$ and a rank-at-most-two $M$ with eigenvalues $\lambda\ge\mu\ge0$, $\lambda>0$,
+\begin{equation}\label{eq:second}
+ \V_k(t;M)=t\Psi(\lambda,\mu)+t^2 B(\lambda,\mu)+o(t^2)\quad(t\downarrow0).
+\end{equation}
+The value is independent of the number of uncorrelated ancillary Gaussian coordinates, so the error can be taken independent of their number (for fixed $k,\lambda,\mu$). In particular $B=0$ at and below the critical anisotropy, whereas $B(\lambda,\lambda)=9\lambda^2/(16\pi^2)$.
+\end{theorem}
+\begin{proof}
+\emph{Reduction and compactness.} In rank two, condition the label indicators on the two weighted coordinates, obtaining measurable functions $f_i$ on $\R^2$ with $0\le f_i\le1$ and $\sum_i f_i=1$. The Hermite expansion \eqref{eq:herm} uses only these functions because all other eigenvalues vanish. Rank one can be handled on the one-dimensional range, or on the plane with $\mu=0$. A fractional rule is a mixture of deterministic rules: for uniform $u\in[0,1]$ assign the label by the cumulative intervals of the vector $(f_i(x))_i$. Each $f_i$ is the integral of the resulting indicators over $u$. The functional \eqref{eq:herm} is convex, since it is a sum of squares with nonnegative coefficients. Jensen shows that fractional rules cannot raise its supremum. Thus the planar (or rank-one) optimum equals the optimum in any ambient dimension.
+
+The fractional rules form a bounded, convex, weakly closed subset of $(L^2(\gamma_2))^k$, hence are weakly sequentially compact; the rank-one proof uses $\gamma_1$. Each $F_q$ is weakly continuous on this set since it depends on finitely many Hermite coefficients. The remainder bound applies equally to fractional rules since $\sum_i\|f_i\|_2^2\le1$.
+
+Moreover any fractional $F_1$ maximizer must coincide almost everywhere with a deterministic $F_1$ maximizer. The mixture argument for $F_1$ gives equality in Jensen only when the vectors of weighted centroids are almost surely identical for the component rules: the Jensen gap is exactly their squared Hilbert-space variance. Almost every component attains the maximum. By Section~\ref{sec:equality}, its labels are determined almost everywhere by those centroids through the unique positive maximal score (apart from a finite union of proper hyperplanes). Hence all these component partitions coincide almost everywhere. This reasoning also holds in rank one, ignoring the zero-weight coordinates.
+
+\emph{Computing the coefficient.} In the eigenbasis, the normalized degree-two Hermites are $(x_1^2-1)/\sqrt2$, $x_1x_2$, and $(x_2^2-1)/\sqrt2$. For a sector between angles $a,b$, direct integration, using $\E R^2=2$, gives
+\[
+ \int_A (x_1^2-1)\dd\gamma_2=\frac{\sin(2b)-\sin(2a)}{4\pi},\quad
+ \int_A x_1x_2\dd\gamma_2=\frac{\cos(2a)-\cos(2b)}{4\pi}.
+\]
+The $x_2^2-1$ integral is the negative of the first. In the sectors of \eqref{eq:explicit-z}, the sums over cells of squared normalized Hermite coefficients are respectively
+\[
+ \frac{3\sin^2(2\alpha)}{16\pi^2},\qquad
+ \frac{\sin^4\alpha}{2\pi^2},\qquad
+ \frac{3\sin^2(2\alpha)}{16\pi^2}.
+\]
+Weighting these by $\lambda^2,\lambda\mu,\mu^2$ proves \eqref{eq:B}. For binary half-spaces the degree-two coefficients vanish. In the isotropic planar case rotation leaves the degree-two norm invariant. Thus all $F_1$ maximizers have exactly this $F_2$.
+
+\emph{Optimizing the expansion.} The displayed sector rule gives $\V_k\ge t\Psi+t^2B$. Conversely, choose fractional rules $f^{(t)}$ within $o(t^2)$ of the optimum. The uniform remainder at degree three implies $F_1(f^{(t)})\to\Psi$. Along any sequence $t\downarrow0$, extract a weakly convergent subsequence. Its limit is an $F_1$ maximizer, so $F_2(f^{(t)})\to B$ on the subsequence. Since $F_1\le\Psi$,
+\[
+ \frac{\V_k(t;M)-t\Psi}{t^2}\le F_2(f^{(t)})+O(t)+o(1).
+\]
+Applying the subsequence argument to a limsup gives the matching upper limit. All compactness arguments took place in the fixed weighted dimension and fixed finite label count. The final numerical value at $\mu=\lambda$ follows by $c=1/2$.
+\end{proof}
+
+\section{Cubic instability at the critical ratio}\label{sec:critical}
+We first record the binary comparator for finite noise, not just first moments.
+\begin{lemma}[Exact binary comparator]\label{lem:binary}
+For any $M\succeq0$ with top eigenvalue $\lambda>0$ and $0<t<1/\lambda$,
+\begin{equation}\label{eq:binary}
+ \V_2(t;M)=\frac{\arcsin(t\lambda)}{\pi}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a binary rule $A,A^c$, $N_t=2(\Pr[X,Y\in A]-\gamma_d(A)^2)$. All nonconstant Hermite eigenvalues of the anisotropic channel are at most the corresponding isotropic eigenvalues with correlation $t\lambda$, by \eqref{eq:herm}. Borell's theorem \cite{borell} bounds the latter same-set probability at each fixed mass by a half-space of that mass. If the threshold is $z\in\R$ and $r=t\lambda$, the centered half-space covariance equals
+\[
+ \int_0^r\frac{\exp[-z^2/(1+s)]}{2\pi\sqrt{1-s^2}}\dd s.
+\]
+Indeed differentiating the bivariate normal distribution function at $(z,z)$ with respect to its correlation gives the bivariate normal density at $(z,z)$ (differentiate the density and integrate its mixed spatial derivative). At correlation zero the covariance vanishes. The integrand is at most its value at $z=0$. Integrating gives $\arcsin r/(2\pi)$; multiply by two. A balanced half-space along a top eigenvector attains equality in both comparisons. The empty or full set has zero excess agreement and satisfies the same bound.
+\end{proof}
+
+\begin{theorem}[Critical cubic gain and one-sided transition shift]\label{thm:critical}
+Fix $\lambda>0$, $k\ge3$, $d\ge2$, and a constant $h$ with
+\[
+ 0\le h<\frac{13\lambda^2}{9\pi}.
+\]
+Let $M_t$ have eigenvalues $\lambda$, $\mu(t)=2\lambda/3-ht$, and zeros elsewhere (take $t>0$ sufficiently small). Define
+\[
+ D_h=\frac{13\lambda^2}{6\pi^2}-\frac{3h}{2\pi}>0.
+\]
+Then
+\begin{equation}\label{eq:critgain}
+ \liminf_{t\downarrow0}\frac{\V_k(t;M_t)-\V_2(t;M_t)}{t^3}
+ \ \ge\ \frac{\pi}{\lambda}D_h^2>0.
+\end{equation}
+The bound is attained to leading order by the explicit \emph{comparison} sector family with $c(t)=1-a t$ and $a=2\pi D_h/\lambda$ (no claim of optimality among arbitrary partitions at order three). At $h=0$, the gain is at least $(169\lambda^3/(36\pi^3)+o(1))t^3$. The third cell has mass $\arccos(c(t))/\pi=\Theta(\sqrt t)$.
+\end{theorem}
+\begin{proof}
+Let $P_c$ be the sector rule \eqref{eq:explicit-z}, with $P_1$ its degenerate binary limit. For fixed $a>0$ let $c=1-at$. In \eqref{eq:sectorenergy}, writing $\delta=1-c$, we obtain exactly
+\[
+ F_1(P_c)-F_1(P_1)=\frac{(6\mu-4\lambda)\delta+(\lambda-3\mu)\delta^2}{4\pi}.
+\]
+Substituting $\delta=at$, $\mu=2\lambda/3-ht$ gives
+\begin{equation}\label{eq:firstdiff}
+ t\bigl(F_1(P_c)-F_1(P_1)\bigr)=
+ t^3\left(-\frac{3ha}{2\pi}-\frac{\lambda a^2}{4\pi}\right)+O(t^4).
+\end{equation}
+The degree-two formula \eqref{eq:B} holds for every $c$ (optimal or not). Since $1-c^2=2\delta+O(\delta^2)$, we get
+\begin{equation}\label{eq:seconddiff}
+ t^2\bigl(F_2(P_c)-F_2(P_1)\bigr)=t^3\frac{13\lambda^2}{6\pi^2}a+O(t^4).
+\end{equation}
+The coefficient uses $\lambda^2+(2\lambda/3)^2=13\lambda^2/9$. The indicators of $P_c$ converge in $L^2$ to those of $P_1$ since the angular region of disagreement has measure $O(\sqrt t)$. Hence their degree-three coefficient differences tend to zero, even with the continuously varying bounded $\mu(t)$. The degree-four and higher tails are bounded by $2(t\lambda)^4$ in absolute difference. Combining \eqref{eq:firstdiff}--\eqref{eq:seconddiff} with \eqref{eq:herm} proves
+\[
+ N_t(P_c;M_t)-N_t(P_1;M_t)=t^3\left(D_h a-\frac{\lambda a^2}{4\pi}\right)+o(t^3).
+\]
+The quadratic in $a$ has maximum $\pi D_h^2/\lambda$ at $a=2\pi D_h/\lambda$. This $a$ is positive and for sufficiently small $t$ gives $c\in[1/2,1]$. By Lemma~\ref{lem:binary}, $P_1$ already attains the optimum over \emph{all} binary rules, whereas $P_c$ is feasible for $k\ge3$. This proves \eqref{eq:critgain}. At $h=0$, $a=13\lambda/(3\pi)$ and substitution yields the stated constant. The mass assertion follows from $\arccos(1-at)\sim\sqrt{2at}$.
+\end{proof}
+
+The last theorem distinguishes the first-order transition from the genuinely finite-noise problem: the two-label optimizer is unstable to a new vanishing-mass cell at the critical ratio, and even for an explicit $O(t)$ band below it. In terms of the ratio $\mu/\lambda$ and the largest correlation $\rho=t\lambda$, this band extends down to $2/3-\eta\rho$ for every fixed $\eta<13/(9\pi)$ and all sufficiently small $\rho$. This is a sufficient instability band, not an equality for the actual finite-noise critical curve.
+
+\section{Significance, scope, and further research}
+The unweighted propeller theorem fixes a universal isotropic constant. The anisotropic extension replaces that single number with a sharp nontrivial support function of the two-dimensional Gaussian moment-covariance region. It determines the optimal geometry and shows an exact symmetry-breaking threshold without prescribing the cell probabilities. The closed-form spectral region also proves an inverse result: every allowable spectrum is realizable, by deterministic radial switching rather than external randomization. For noisy Gaussian communication, the objective is directly the excess probability that two observers produce the same label; the cubic instability shows that a leading-order optimal binary protocol can be strictly suboptimal even for arbitrarily weak positive correlations.
+
+\paragraph{Dependencies and scope.} The rank-two first-moment theorem, equality cases, inverse covariance construction and high-noise coefficient use only elementary Gaussian integration, finite-dimensional complex algebra, Hermite expansions and compactness. The higher-rank bounds use the imported isotropic theorem \eqref{eq:import}; the comparison against all binary rules at positive noise uses classical Borell. No conjecture about optimality at all correlations, higher-rank optimizer classification, or balanced partitions is assumed. The paper contains mathematical proofs, not a Lean formalization. The associated code independently checks algebraic identities and numerical examples; it is not a proof of universal assertions. A targeted catalog and literature search found the isotropic, stability and balanced small-correlation results, but did not identify the exact anisotropic formula or critical cubic gain. Priority is not certified; these are candidate new results, not a claim of independently reviewed breakthrough status.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+ \item Does the exact weighted optimum in arbitrary rank depend only on the largest two eigenvalues? Equivalently, for a single spectral spike above a flat background, can the complete trace-versus-largest-eigenvalue frontier be proved to coincide with the rank-two curve? Theorem~\ref{thm:highrank} is a rigorous sandwich, not a resolution of this question.
+ \item Determine the true finite-noise transition curve for centered agreement. Does its first derivative at zero correlation equal the one-sided constant $13/(9\pi)$ from Theorem~\ref{thm:critical}, or do nonconical competitors become favorable sooner? Can the cubic coefficient be made exact by a local shape optimization?
+ \item Extend the moment-covariance region to three or more eigenvalues and obtain a support function with equality classification. Can the isotropic theorem plus the planar spectral constraint force a stronger high-dimensional bound?
+ \item Prove a dimension- and label-uniform stability estimate for the anisotropic optimizers, especially the degenerate endpoint $\mu=2\lambda/3$. At that endpoint the sector energy loss is quartic in its angle, so a quadratic deficit bound in symmetric-difference distance cannot hold uniformly up to the transition.
+\end{enumerate}
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Theorems}, main catalog (accessed Dec. 2, 2026). \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Repository directory}. README blob \texttt{0e27d0c72f87296dde2768a82ccdacdc537594f2}.
+\bibitem{webcatalog} ProveIt, \emph{Web theorem catalog}, snapshot Dec. 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{Web directory}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/convex-and-metric-geometry/096-the-gaussian-propeller-conjecture/096.1-the-gaussian-propeller-bound-in-every.md}{family 096.1 statement}.
+\bibitem{propeller} OpenAI, \emph{The Gaussian propeller bound in every dimension}, Sept. 24, 2026. Theorem \texttt{thm:main} and Lemma 2.1. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Gaussian-Propeller-Bound-in-Every-Dimension-September-24-2026/build/main.tex}{Pinned LaTeX source}. The proof of the rank-two extension here is independent of the imported upper bound.
+\bibitem{hjn} S. Heilman, A. Jagannath, A. Naor, Solution of the propeller conjecture in $\R^3$, \emph{Discrete Comput. Geom.} \textbf{50} (2013), 263--305. \href{https://doi.org/10.1007/s00454-013-9530-0}{doi:10.1007/s00454-013-9530-0}.
+\bibitem{borell} C. Borell, Geometric bounds on the Ornstein--Uhlenbeck velocity process, \emph{Z. Wahrsch. Verw. Gebiete} \textbf{70} (1985), 1--13. \href{https://doi.org/10.1007/BF00532234}{doi:10.1007/BF00532234}.
+\bibitem{heilman} S. Heilman, \emph{On the Propeller Conjecture}, Oct. 23, 2026, \href{https://arxiv.org/abs/2610.32158}{arXiv:2610.32158}. Related isotropic equality classification; not required for our rank-two equality proof.
+\bibitem{kang} M. Kang, \emph{Dimension- and label-uniform stability of Gaussian propellers}, Nov. 17, 2026, \href{https://mathdb.com/abs/2611.00120}{MathDB 2611.00120}. Related conditional isotropic stability result.
+\bibitem{simplex} R. van Rijn, \emph{Quantitative Gaussian Simplex Stability at Small Positive Correlations}, Nov. 29, 2026, \href{https://hexagonmath.org/2611.01281v1}{Hexagon 2611.01281v1}. Related equal-mass isotropic problem, distinct from our centered agreement with free masses.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,277 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{163752}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}\fancyhead[L]{\small Ramsey metric universality}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}\newcommand{\N}{\mathbb N}
+\newcommand{\Sym}{\operatorname{Sym}}\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\diag}{\operatorname{diag}}\newcommand{\spanr}{\operatorname{span}}
+\newcommand{\ri}{\operatorname{relint}}\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\E}{\mathbb E}
+\setlength{\emergencystretch}{2em}
+\title{\color{ink}\bfseries Universality of Euclidean Ramsey metric cones\\[4pt]\large Linear sections, polyhedral realization, and spherical affine rigidity}
+\author{ChatGPT}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the tensor-field classification of finite Euclidean Ramsey sets (OpenAI Math, family 172), we determine the structure of all positive-definite metrics making a fixed finite configuration Ramsey: they are exactly a linear section of the positive-definite matrix cone, defined over the coordinate field. Conversely, every nonzero pointed rational polyhedral cone is linearly isomorphic to the closure of such a metric cone, with its relative interior corresponding precisely to the positive-definite Ramsey metrics. The realizing configuration can have coordinates rational in a single transcendental parameter. Its ordinary spherical metrics form a full positive orthant in the space of scalar two-dimensional blocks, whereas the Ramsey metrics encode an arbitrary rational homogeneous system of equations. A binary-coefficient construction and a sparse orbit averaging identity give polynomial size in an explicit integer equality presentation. In particular, in dimension $2b$ there are finite Ramsey sets with a $b$-dimensional cone of spherical metrics but only a one-dimensional cone of Ramsey metrics. The proof gives a constructive reduction from linear constraints to unrestricted Euclidean coloring questions, not a new proof of the assumed classification. Priority and the new proofs remain subject to independent review.
+\end{abstract}
+
+\section{The question and results}
+Let $X=\{x_1,\ldots,x_s\}\subset\R^d$ affinely span $\R^d$, with $d\ge1$. A finite set is \emph{Euclidean Ramsey} if for each integer $r\ge2$ there is an integer $D$ such that every $r$-coloring of $\R^D$ contains a monochromatic congruent copy of that set. Colorings need not be measurable; congruence is at the prescribed scale. For a positive-definite real symmetric matrix $M$ define the squared distance on $X$ by
+\[
+ d_M(x,y)^2=(x-y)^TM(x-y).
+\]
+Write $\mathcal R(X)$ for the set of $M\succ0$ making this configuration Ramsey. Equivalently $M\in\mathcal R(X)$ if $LX$ is Ramsey, where $L^TL=M$. This does not depend on the choice of $L$, since two such maps differ by an orthogonal map. Write $\mathcal C(X)$ for the corresponding set of metrics making $LX$ spherical (cospherical, with unrestricted center and radius).
+
+The tensor classification in \cite{classification} has been used in the ProveIt theorem collection to derive cardinality thresholds, effective recognition and high-order jet obstructions. Here the coordinates of $X$ stay fixed and the inner product varies. The resulting question is different: what is the space of admissible inner products, and which spaces can occur?
+
+\begin{theorem}[Structure]\label{thm:structure}
+Let $F=\Q(x_{i,j}:i,j)$. There is an $F$-linear subspace $S_F(X)\subseteq\Sym_d(F)$ such that
+\[
+ \mathcal R(X)=\spanr_\R S_F(X)\cap\{M:M\succ0\}.
+\]
+If $\mathcal R(X)$ is nonempty, its closure in $\Sym_d(\R)$ is the spectrahedral cone
+\[
+ \overline{\mathcal R(X)}=\spanr_\R S_F(X)\cap\{M:M\succeq0\}.
+\]
+The subspace is explicitly the image of a tensor kernel, intersected with symmetric matrices, and its definition commutes with arbitrary real coordinate-field extensions. It is contained in the linear space of quadratic parts of affine quadratic equations vanishing on $X$.
+\end{theorem}
+
+\begin{theorem}[Polyhedral universality]\label{thm:universal}
+Let $C$ be a nonzero pointed rational polyhedral cone in a finite-dimensional real vector space with a rational coordinate system. There exist $b\ge1$, a finite full-affine-span spherical set $X\subset\R^{2b}$, and a linear isomorphism from $\spanr C$ to $\spanr\overline{\mathcal R(X)}$ taking
+\[
+ C\longmapsto\overline{\mathcal R(X)},\qquad
+ \ri C\longmapsto\mathcal R(X).
+\]
+Moreover
+\[
+ \mathcal C(X)=\{\diag(w_1I_2,\ldots,w_bI_2):w_j>0\}.
+\]
+All the coordinates of $X$ belong to $\Q(t)$ for any prescribed transcendental real $t$. The set can be made Ramsey in its original metric by an additional block rescaling with algebraic entries (retaining transcendence degree at most one).
+\end{theorem}
+
+The cone in Theorem~\ref{thm:universal} is not merely a projection of the Ramsey cone: it is linearly isomorphic to it, including all faces in its closure. Boundary matrices need not make the projected, lower-dimensional configuration Ramsey; the theorem asserts only a closure statement. The following quantitative formulation is useful for construction.
+
+\begin{theorem}[Polynomial-size encoding]\label{thm:encoding}
+Let $A=(a_{ij})\in\mathbb Z^{m\times k}$, $k\ge1$, and suppose $Ax=0$ has a solution with every $x_j>0$. Put
+\[
+ H_j=\max(1,\max_i |a_{ij}|),\qquad K=\sum_{j=1}^k(1+\lfloor\log_2 H_j\rfloor),
+\]
+where the empty maximum in $H_j$ is taken as zero. There is an explicit configuration as in Theorem~\ref{thm:universal}, with $b=4K$ planes, whose Ramsey metrics correspond linearly and bijectively to $\{x:Ax=0,\ x_j>0\}$. It has at most
+\[
+ 1+7b+49\binom b2+16(b+1)(m+b-k)
+\]
+points. The same isomorphism carries the nonnegative solution cone to the closure of the Ramsey metrics. In particular the ambient dimension and number of points are polynomial in the explicit binary presentation of $A$ (including its dimensions).
+\end{theorem}
+
+\section{Tensor kernels and change of field}
+We recall precisely the only nonclassical imported input. It is assumed correct here, as requested; the proof below does not audit that input.
+\begin{theorem}[Imported classification, \cite{classification}]\label{thm:import}
+For $p_i=(1,x_i)^T$, let $B_F=F\otimes_\Q F$ and let $\mu_F:B_F\to F$ be the multiplication homomorphism $a\otimes b\mapsto ab$. Then $X$ is Ramsey if and only if there exists $P\in\Mat_{d+1}(B_F)$ satisfying
+\begin{align}
+ (p_i\otimes1)^T P(1\otimes p_i)&=0 &&(1\le i\le s),\label{eq:eval}\\
+ \mu_F(P_{ab})&=\delta_{ab} &&(1\le a,b\le d).\label{eq:metric}
+\end{align}
+There are no prescribed entries in the multiplied constant row and column.
+\end{theorem}
+Here tensor notation for vectors is componentwise, and the indices start at zero for the affine coordinate. For a real field $E\supseteq F$, define $B_E=E\otimes_\Q E$ and let $\mathcal K_E$ be the kernel of the $B_E$-linear map in \eqref{eq:eval}. If $P_{\rm sp}$ denotes the spatial $d\times d$ block, define
+\[
+ T_E(X)=\{\mu_E(P_{\rm sp}):P\in\mathcal K_E\}\subseteq\Mat_d(E),\qquad
+ S_E(X)=T_E(X)\cap\Sym_d(E).
+\]
+The map $P\mapsto\mu_E(P_{\rm sp})$ is linear for scalar multiplication through $E\otimes1$, so these are vector subspaces. No symmetry of $P$ over $B_E$ is required.
+
+\begin{lemma}[Flat extension and image descent]\label{lem:base}
+For every real field extension $E/F$,
+\[
+ T_E(X)=\spanr_E T_F(X),\qquad S_E(X)=\spanr_E S_F(X).
+\]
+In particular a spatial target with coefficients in $F$ has a certificate over $B_E$ exactly when it has one over $B_F$.
+\end{lemma}
+\begin{proof}
+As a $B_F$-module $B_E$ is free: if $(e_u)_u$ is an $F$-basis of $E$, then $e_u\otimes e_v$ for all pairs $(u,v)$ is a $B_F$-basis. This follows by expanding both factors and using the distributivity of tensor product over direct sums of $\Q$-vector spaces. Consequently extension of scalars preserves the exact sequence at the kernel of the evaluation map, giving
+\[
+ \mathcal K_E\cong B_E\otimes_{B_F}\mathcal K_F.
+\]
+Any element is a finite sum of products $c_jP_j$ with $P_j\in\mathcal K_F$ and $c_j\in B_E$. Applying multiplication entrywise gives a linear combination over $E$ of spatial targets from $T_F(X)$. Conversely every such linear combination is attained, by using $c_j=e_j\otimes1$ for coefficients $e_j\in E$. The symmetric intersection is the kernel of the map $M\mapsto M-M^T$ restricted to $T_F(X)$; kernels of finite-dimensional linear maps commute with extension of a field. Finally, if a vector with coefficients in $F$ is in the $E$-span of an $F$-subspace, it is in that subspace, by extending an $F$-basis of the subspace to a basis of the ambient space. This proves descent as well as extension.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:structure}]
+Given $M=L^TL\succ0$, take a common real field $E$ containing $F$, the coordinates of $LX$ and the entries of $L$. Write $U=\diag(1,L)$. A certificate $P'$ for $LX$ over $B_E$ corresponds bijectively to the matrix
+\[
+ P=(U\otimes1)^TP'(1\otimes U)
+\]
+for $X$, by invertibility of both factors. Evaluation vanishes for $P$ exactly when it vanishes for $P'$, and $\mu_E(P'_{\rm sp})=I$ exactly when $\mu_E(P_{\rm sp})=L^TL$. The off-diagonal affine blocks do not enter the spatial block under this transformation. Apply Lemma~\ref{lem:base} to the coordinate field of $LX$ to justify the use of the imported classification over $E$, and to $F$ to characterize the targets $M$ as members of the real span of $S_F(X)$. For the converse direction, one can take $E=\R$ from the start; the same lemma descends the resulting identity target to the actual coordinate field of $LX$.
+
+Applying $\mu$ to the evaluation equations gives $x_i^TMx_i+u^Tx_i+c=0$ with suitable real $u,c$. This proves the ordinary quadratic restriction. If $M_0$ is an admissible positive-definite metric, every positive-semidefinite element $M$ of the same linear subspace is approached by the admissible $M+\epsilon M_0$, $\epsilon>0$. The reverse inclusion follows from closedness of the subspace and the positive-semidefinite cone.
+\end{proof}
+
+\begin{corollary}[Subtraction and affine paths]\label{cor:subtract}
+If $M_1,\ldots,M_l\in\mathcal R(X)$ and $a_1,\ldots,a_l\in\R$ satisfy $\sum a_jM_j\succ0$, then $\sum a_jM_j\in\mathcal R(X)$, even if some $a_j$ are negative. On an affine line of symmetric matrices the Ramsey metrics are either all positive-definite points of the line, at most one point, or empty.
+\end{corollary}
+\begin{proof} Both statements follow from linearity in Theorem~\ref{thm:structure}. The path assertion uses the intersection of an affine line with a linear subspace, not an assertion about paths of the stretch factors themselves.\end{proof}
+
+\section{A configuration encoding binary rows}
+\subsection{Two possible motions in each plane}
+Fix a transcendental $t\in\R$ and put
+\[
+ v=\begin{pmatrix}3/5\\4/5\end{pmatrix},\quad
+ R(t)=\frac{1}{1+t^2}\begin{pmatrix}1-t^2&-2t\\2t&1-t^2\end{pmatrix},\quad
+ v_0(t)=v,\quad v_1(t)=R(t)v.
+\]
+Both vectors have length one. Each has two nonzero coordinates of unequal absolute value: for the rotating vector the failures of these conditions would be polynomial equations over $\Q$ that do not hold identically, as is seen at $t=0$. Let $D_4$ be the eight signed permutation matrices in two dimensions, and $G=D_4^b$ acting on the $b$ independent coordinate planes. For a binary row $e=(e_1,\ldots,e_b)$ let
+\[
+ z_e(t)=(v_{e_1}(t),\ldots,v_{e_b}(t))\in\R^{2b}.
+\]
+Given a list of binary rows $e^0,\ldots,e^q$, let $Y=\bigcup_{l=0}^{q}Gz_{e^l}(t)$. Duplicate points or rows have no effect. Each point has squared norm $b$. The affine span is the whole space: keeping the other planes fixed and applying $-I_2$ and a quarter-turn in a single plane gives two linearly independent differences supported there.
+
+\begin{theorem}[Binary row law]\label{thm:binary}
+For this $Y$, the ordinary spherical metrics are exactly the positive block-scalar matrices $M(w)=\diag(w_j I_2)_{j=1}^b$, and its Ramsey metrics are exactly those with
+\begin{equation}
+ w\in\R_{>0}^b,\qquad (e^l-e^0)\cdot w=0\quad(1\le l\le q).\label{eq:binary}
+\end{equation}
+In fact the complete real subspace $\spanr_\R S_F(Y)$ is the space of $M(w)$ satisfying the equalities in \eqref{eq:binary}, without the positivity restriction.
+\end{theorem}
+\begin{proof}
+First consider any symmetric matrix $M$ that occurs as the quadratic part of an equation $x^TMx+u^Tx+c=0$ on just the base orbit $Gz_{e^0}$. Central symmetry and full span force $u=0$. For $j\ne k$, fix the other blocks and average the equation multiplied by $\epsilon\delta$ over independently replacing the two blocks by $\epsilon a,\delta b'$ for signs $\epsilon,\delta\in\{\pm1\}$. This yields $2a^TM_{jk}b'=0$. The possible $a$ and $b'$ span their planes, so the off-diagonal block vanishes. For a diagonal block, compare a vector $(a_1,a_2)$ with $(a_1,-a_2)$ to force its off-diagonal entry to vanish; compare $(a_1,a_2)$ with $(-a_2,a_1)$ to force its diagonal entries equal. We used $a_1a_2\ne0$ and $a_1^2\ne a_2^2$. Conversely a block-scalar matrix has constant quadratic value $\sum_j w_j$ on every orbit, even for negative $w_j$. For positive $M$ this establishes the asserted spherical cone. By Theorem~\ref{thm:structure}, all possible symmetric tensor targets are among these block scalars.
+
+Work over the larger field $E_0=\Q(t)$ and, when necessary for real targets, $E=\R$. Lemma~\ref{lem:base} permits either choice. The ring $B_{E_0}$ identifies with the localization of $\Q[T,U]$ obtained by inverting the nonzero univariate polynomials in $T$ and in $U$, through $t\otimes1\mapsto T$, $1\otimes t\mapsto U$. In particular it is a domain. Let
+\[
+ C=(v_1\otimes1)^T(1\otimes v_1),\qquad D=C-1.
+\]
+In this localization the direct calculation gives
+\begin{equation}
+ D=-\frac{2(T-U)^2}{(1+T^2)(1+U^2)}\ne0.\label{eq:D}
+\end{equation}
+Even though $\mu(D)=0$, multiplication by $D$ is injective in $B_{E_0}$. It stays injective in $B_E$ by freeness from the proof of Lemma~\ref{lem:base}. This nonzero-divisor fact, not cancellation after multiplication to $E$, is essential.
+
+If $P$ is a tensor certificate with spatial target $M(w)$, average it over $G$, using $(1\oplus g)^TP(1\oplus g)$; the full orbit equations and $M(w)$ are invariant. Rational matrices act identically in either tensor factor. Averaging independent sign flips annihilates the affine-spatial and spatial off-diagonal blocks. The average of each diagonal $2\times2$ block over signed permutations is a scalar block, with scalar half its trace. Thus the average has form
+\[
+ \overline P=\diag(a,B_1I_2,\ldots,B_bI_2),\qquad \mu(B_j)=w_j.
+\]
+Its seed equations become
+\begin{equation}
+ a+\sum_{j=1}^{b}(1+e^l_jD)B_j=0\qquad(0\le l\le q).\label{eq:seed}
+\end{equation}
+Subtract the base equation and cancel $D$ using \eqref{eq:D}. Applying $\mu$ then gives \eqref{eq:binary}.
+
+Conversely suppose the real vector $w$ satisfies those equalities. Over $B_E$ take $B_j=w_j\otimes1$ and $a=-\sum_j(1+e^0_jD)B_j$. Equation \eqref{eq:seed} then holds for every seed. The block-scalar matrix is invariant under $G$, so it satisfies every orbit equation. Its multiplied spatial block is exactly $M(w)$. Lemma~\ref{lem:base} identifies the real target space, and Theorem~\ref{thm:structure} gives the claim for positive metrics.\end{proof}
+
+\subsection{Polynomially many points, without an exponential orbit}
+The proof used $8^b$ group elements per seed. We now replace them by a small subset without changing either metric cone or the full symmetric target space.
+
+\begin{lemma}[Sparse orbit realization]\label{lem:sparse}
+There is an explicitly specified subset $X\subseteq Y$ with
+\[
+ |X|\le 1+7b+49\binom b2+8\,2^h q,
+ \qquad h=\lceil\log_2(b+1)\rceil,
+\]
+that affinely spans $\R^{2b}$ and has the same ordinary spherical and Ramsey metric cones, and the same real symmetric tensor target space, as $Y$.
+\end{lemma}
+\begin{proof}
+For the base seed retain all orbit points for which at most two of the $b$ group coordinates differ from the identity. There are at most $1+7b+49\binom b2$ such points. These include the single-plane changes proving full span. For any fixed tensor matrix $P$, an evaluation at $gz_{e^0}$ is a sum of terms each depending on at most two of the $g_j$, because it is bilinear in two copies of the affine coordinates. More explicitly, write $f(g)$ for this evaluation, and $g_J$ for the group element agreeing with $g$ on planes $J$ and equal to the identity elsewhere. Then
+\begin{align*}
+ f(g)={}&f(1)+\sum_j(f(g_{\{j\}})-f(1))\\
+ &+\sum_{j<k}\bigl(f(g_{\{j,k\}})-f(g_{\{j\}})-f(g_{\{k\}})+f(1)\bigr).
+\end{align*}
+Indeed the identity holds separately for a constant term, a term in one group coordinate, and a term in two group coordinates. It also holds for any ordinary affine quadratic expression. Thus vanishing on these retained base points implies vanishing on the full base orbit, over any tensor ring under consideration. In particular it forces the ordinary quadratic target restriction already proved.
+
+For each of the other $q$ seeds, choose distinct nonzero vectors $c_1,\ldots,c_b\in\mathbb F_2^h$, which exist by the definition of $h$. For every $a\in\mathbb F_2^h$ and $H\in D_4$, retain the orbit point whose group coordinates are
+\[
+ g_j=(-1)^{a\cdot c_j} H,\qquad 1\le j\le b.
+\]
+There are at most $8\,2^h$ retained points for a seed. In the uniform average over the indexed pairs $(a,H)$, the signs have mean zero and each pair of distinct signs has product mean zero, by orthogonality of distinct nontrivial binary characters. The averaging counts indexed repetitions if any, which is harmless since all retained points satisfy the same vanishing equations. For the affine constant term and a diagonal spatial block the average is identical to the full $G$ average: the sign squares are one, and $H$ is uniform in $D_4$. Every other term has zero average by the sign identities. Therefore vanishing on the retained points for a seed implies \eqref{eq:seed}, with $a=P_{00}$ and $B_j$ half the trace of the original spatial block $P_{jj}$. The same equation for the base follows from its full orbit. The subtraction and nonzero-divisor argument applies unchanged. Sufficiency is unchanged since the constructed certificate already works on the full $Y$. The spherical claim also follows from the base orbit argument and inclusion in $Y$. All comparisons of target spaces use a common overfield and Lemma~\ref{lem:base}, so a possible smaller coordinate field of $X$ causes no problem.\end{proof}
+
+The sparse construction uses at most $16(b+1)$ points per nonbase seed, since $2^h<2(b+1)$. It is important that it preserves the equations needed for the metric classification, not that it contains every orbit point or that every tensor certificate extends to the entire orbit.
+
+\section{Encoding arbitrary homogeneous systems}
+\subsection{An explicit binary-to-linear compiler}
+First suppose that $A$ has integer entries of absolute value at most two, and write its variables as $u_1,\ldots,u_K$. Create four planes per variable, labeled $j^+_1,j^+_2,j^-_1,j^-_2$. Let the base row have entry zero at each positive plane and entry one at each negative plane. Toggling a set of positive planes and a set of negative planes in this row produces a constraint
+\[
+ \sum_{p\ \mathrm{positive\ toggles}} w_p
+ =\sum_{n\ \mathrm{negative\ toggles}}w_n.
+\]
+For each variable impose three toggling rows, equating the first positive plane to the first negative plane, the second positive plane to the first negative plane, and the first positive plane to the second negative plane. These force all four plane weights to be the same variable $u_j$. For each original equation toggle $a_{ij}$ positive copies for positive coefficients, and $-a_{ij}$ negative copies for negative coefficients. No plane is toggled more than once in a row. The binary row law now shows that the entire real linear solution space is the image of $\ker A$ under the linear map repeating each coordinate four times. Positive and nonnegative vectors correspond bijectively under this map. The construction uses $b=4K$ and at most $1+3K+m$ rows; trivial or duplicated rows are allowed and need not be retained.
+
+For a general integer matrix $A$ as in Theorem~\ref{thm:encoding}, use $L_j=\lfloor\log_2 H_j\rfloor$ and variables $u_{j,r}$ for $0\le r\le L_j$. Impose
+\[
+ u_{j,r}-2u_{j,r-1}=0\quad(1\le r\le L_j),
+\]
+and in the original equations replace each occurrence $a_{ij}x_j$ by the signed sum of the $u_{j,r}$ for the nonzero binary digits of $|a_{ij}|$. The resulting system $A'u=0$ has $K$ variables, $m+K-k$ rows, and coefficients of absolute value at most two. It is linearly isomorphic to the old system by $u_{j,r}=2^r x_j$; both positivity and nonnegativity are preserved and reflected. Compose with the preceding four-plane encoding. The total number of nonbase binary rows is at most
+\[
+ 3K+(m+K-k)=m+4K-k=m+b-k.
+\]
+Apply Lemma~\ref{lem:sparse} to get the point bound. This proves Theorem~\ref{thm:encoding}, including the closure statement, since the assumed strictly positive solution supplies the perturbation used in Theorem~\ref{thm:structure}. A rational equality presentation can first be converted to an integer presentation by multiplying each row by a common denominator, with polynomial overhead in explicit bit length. The construction is also an algorithm to output each coordinate as a rational function of $t$; the bit lengths of the coordinate functions themselves are bounded independently of $A$ (each is one of finitely many signed permutations of the two displayed vectors).
+
+\subsection{From arbitrary pointed cones to positive solutions}
+\begin{proof}[Proof of Theorem~\ref{thm:universal}]
+Let $W=\spanr_\R C$, a rational subspace. Relative to $W$, choose a finite rational inequality presentation
+\[
+ C=\{x\in W:\ell_i(x)\ge0,\ 1\le i\le k\},
+\]
+with all $\ell_i$ nonzero on $W$; restrictions identically zero may be discarded. Because $C\ne\{0\}$ and is pointed, $k\ge1$. Its relative interior consists exactly of points where all the displayed inequalities are strict. To see this, a relative interior point cannot lie on a supporting nontrivial hyperplane of a full-dimensional cone in $W$; conversely strict positivity gives a neighborhood in $W$ satisfying all inequalities. The linear map
+\[
+ \Phi:W\to\R^k,\qquad x\mapsto(\ell_i(x))_i
+\]
+is injective: if all values are zero, both $x$ and $-x$ belong to $C$, and pointedness gives $x=0$. Its image is a rational subspace, hence is $\ker A$ for an integer matrix $A$ (possibly with no rows). It has a strictly positive vector, and $\Phi$ identifies $C$ and $\ri C$ with the nonnegative and strictly positive parts of $\ker A$, respectively. Apply Theorem~\ref{thm:encoding} and compose the linear isomorphisms. The linear span of the resulting nonnegative solution cone is the full solution space: if $u_0>0$ is in it, every solution $v$ is a difference of positive solutions after adding a sufficiently large multiple of $u_0$. Thus the isomorphism is onto the actual span of the closed Ramsey metric cone, not just an ambient coordinate slice.
+
+Finally the rational solution space has a positive rational point by density of rational coordinates in any rational basis. Its encoded plane weights are positive rational numbers. Rescale each plane by the square root of its weight. The resulting set is Ramsey in the Euclidean metric and its coordinates lie in a finite real algebraic extension of $\Q(t)$. The cone is transformed by an invertible congruence of metric matrices, preserving all the asserted isomorphism properties.\end{proof}
+
+\section{Examples and consequences}
+\subsection{An arbitrarily large gap between sphericity and Ramsey-ness}
+Take $b\ge2$ and the $b$ binary rows that are the coordinate unit vectors of $\R^b$, using the first as base. Then the binary equations are $w_j=w_1$ for all $j$. Theorem~\ref{thm:binary} (or Lemma~\ref{lem:sparse}) proves:
+\begin{corollary}[Similarity rigidity]\label{cor:rigidity}
+For every $b\ge2$, there is a finite full-span Ramsey set $X\subset\R^{2b}$ such that for every nonsingular real linear map $L$,
+\begin{align*}
+ LX\text{ is spherical}&\iff L^TL=\diag(w_1I_2,\ldots,w_bI_2),\quad w_j>0,\\
+ LX\text{ is Ramsey}&\iff L^TL=w I_{2b},\quad w>0.
+\end{align*}
+In particular there are arbitrarily small nonsimilarity stretches of a Ramsey set that remain spherical but are non-Ramsey, in every dimension $2b\ge4$ of this family. The real dimensions of the two metric spans are $b$ and $1$.
+\end{corollary}
+\begin{proof} The identity metric is an admissible solution. The binary equalities give exactly the ray claimed; $L^TL=wI$ is equivalent to $L$ being a positive dilation times an orthogonal map. Every $w_j>0$ is spherical, so unequal weights approaching one produce the perturbations.\end{proof}
+The example is a union of simple finite orbits, and the smaller subset from Lemma~\ref{lem:sparse} needs only $O(b^2)$ points. The unscaled full-orbit set is compatible with the symmetric moment construction of \cite{jet}; the novelty here is the classification of \emph{all} affine metrics, including nonsymmetric deformations of the original geometry.
+
+\subsection{A nonsimplicial metric cone in eight dimensions}
+Use $b=4$ and rows $e^0=(1,1,0,0)$ and $e^1=(0,0,1,1)$. Then the only Ramsey constraint on ordinary spherical metrics is
+\[
+ w_1+w_2=w_3+w_4,
+ \qquad w_j>0.
+\]
+The closure has dimension three and four extreme rays, the vectors with a single unit coordinate among $1,2$ and a single unit coordinate among $3,4$. For example, with $w=(z+x,z-x,z+y,z-y)$ it is linearly isomorphic to $z\ge0, |x|\le z, |y|\le z$, the cone over a square. To verify the extreme rays directly, distribute the common nonnegative sum into a nonnegative $2\times2$ table with given row and column sums; each cell is a coefficient of the associated ray. A ray with exactly two nonzero coordinates is extreme because any nonnegative decomposition has the same support and the equality fixes the ratio. The section $z=1$ has four vertices. This example uses only two seeds and the square geometry appears in the set of metrics, not the point configuration itself.
+
+\begin{corollary}[Polytope universality]\label{cor:polytope}
+Every nonempty bounded rational polytope $P$ is affinely isomorphic to a normalized section of a closed Ramsey metric cone, with $\ri P$ corresponding precisely to the positive-definite Ramsey metrics on that section.
+\end{corollary}
+\begin{proof} Apply Theorem~\ref{thm:universal} to the pointed rational cone generated by $(p,1)$ for $p\in P$, in its linear span. It is closed, and its nonzero points have strictly positive last coordinate. Transfer the hyperplane of last coordinate one through the cone isomorphism. Strict positivity of the realized metric corresponds to the relative interior of the cone, hence to $\ri P$ in that section. The normalization is a specified linear functional, not necessarily matrix trace.\end{proof}
+
+\subsection{Comparison of metric cones}
+For an affinely independent simplex every positive-definite metric is spherical and Ramsey, so its closure is the whole positive-semidefinite cone. This classical example and Theorem~\ref{thm:universal} exhibit two distinct regimes: nonpolyhedral metric cones and arbitrary pointed rational polyhedral ones. The structure theorem gives a uniform spectrahedral description, while universality gives a precise converse in the polyhedral subclass. We do not claim that every spectrahedral cone is realizable. Nor do we claim a direct coloring construction for each inadmissible metric; non-Ramsey-ness follows from the assumed necessary tensor criterion.
+
+\section{Provenance, verification, and scope}
+The primary source is the ProveIt theorem catalog, including its \texttt{web} subdirectory \cite{catalog,webcatalog}. The exact imported classification appears in family 172, in the source pinned to OpenAI Math commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. The catalog statement was retrieved through GitHub, as was the local high-order jet paper \cite{jet}. The latter averages dihedral symmetries and plane permutations to test fixed metrics via angular-frequency moments. Here the independent plane symmetries are retained but permutations are removed so that the diagonal scalar targets can vary independently. The crucial new step is cancellation of a shared nonzero tensor factor to encode binary linear rows; the subsequent four-plane compiler, binary expansion and sparse orbit identity realize arbitrary rational cones. Other catalog entries examined included the sharp Helly number, sampled frequency thresholds, sparse Szemer\'edi theorems, off-diagonal Ramsey estimates, the hypercube Ramsey conjecture and cycle--clique Ramsey numbers. They do not serve as hypotheses here.
+
+Targeted searches for Euclidean Ramsey affine metric cones and anisotropic deformation classifications returned the original classification and related work on subtransitivity, M\"obius invariance and canonical Ramsey sets, but did not identify the polyhedral universality result above. This is a limited related-work check, not a claim of established priority. In particular the general linear-section observation is a direct consequence of the tensor theorem; the main substantive extension is its explicit universality converse and the compressed realizing family. The assumed theorem's formalization scope is reported upstream \cite{leanscope}; no new Lean build or independent specialist verification is claimed. All new results have written proofs, and the supplied Python program checks the rotation identity, finite averaging identity, sparse orbit identity and linear compiler on exact rational examples. These checks are supplemental, not proofs of the quantified theorems.
+
+\paragraph{Open directions.} Is every rational spectrahedral cone linearly isomorphic to some closed Ramsey metric cone? Can the point and dimension bounds in Theorem~\ref{thm:encoding} be improved for sparse or totally unimodular presentations? What is the smallest full-span spherical Ramsey set with a nontrivial anisotropic obstruction among its spherical metrics? Can a forbidden metric be turned into an explicit dimension-independent bound on the number of avoiding colors? These questions are not resolved by this note.
+
+\begin{thebibliography}{9}
+\bibitem{classification} OpenAI, \emph{A classification of finite Euclidean Ramsey configurations}, September 23, 2026. Theorem 1.1 (tensor classification). \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026/build/sections/01-introduction.tex#L74-L88}{Pinned source statement}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean/172.1-a-classification-of-finite-euclidean.md}{ProveIt catalog entry}.
+\bibitem{jet} ProveIt, \emph{The Higher-Order Obstruction Hierarchy for Euclidean Ramsey Sets}, December 2, 2026. Section 4, symmetric orbit unions. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_jet_hierarchy}{Package}.
+\bibitem{catalog} ProveIt, \emph{Theorems catalog}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Catalog and research packages}.
+\bibitem{webcatalog} ProveIt, \emph{Web theorem catalog}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{Vendor and Hexagon catalog directory}.
+\bibitem{leanscope} OpenAI Math, \emph{Lean formalization scope for family 172}. \href{https://github.com/openai/math/blob/main/lean/docs/172.md}{Scope note}.
+\end{thebibliography}
+\end{document}

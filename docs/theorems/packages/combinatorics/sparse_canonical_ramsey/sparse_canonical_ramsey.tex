@@ -1,0 +1,504 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{22, 62, 100}
+\definecolor{accent}{RGB}{150, 40, 40}
+\definecolor{shade}{RGB}{240, 244, 248}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Sparse Canonical Ramsey Theory from Quasipolynomial Szemeredi and Fixed-Base Sunflower Bounds},
+  pdfauthor={Research Note}
+}
+
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\parindent}{15pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Sparse Canonical Ramsey Theory}}
+\fancyhead[R]{\small\textsc{Ramsey Consequences of ProveIt Catalog Inputs}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Catalog Input}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Primes}{\mathbb{P}}
+\newcommand{\Li}{\operatorname{Li}}
+\newcommand{\can}{\mathrm{can}}
+\newcommand{\nr}{\mathrm{nr}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{shade}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\title{\vspace{-1.2em}\textbf{\color{primary}Sparse Canonical Ramsey Theory from Quasipolynomial Szemer\'edi and Fixed-Base Sunflower Bounds}}
+\author{Derived from the ProveIt Theorem Catalog (\texttt{A01}, \texttt{B07}, \texttt{B08}, \texttt{C09})}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish a suite of quantitative Ramsey-type theorems conditional on recent AI-assisted results recorded in the ProveIt theorem catalog (snapshot \texttt{6e4c1b0a}, 1 December 2026): the quasipolynomial Szemer\'edi bound (\texttt{B08}), the Riemann Hypothesis over $\Q$ (\texttt{A01}), the fixed-base sunflower theorem (\texttt{B07}), and the equal-gcd extremal growth identity (\texttt{C09}). Our main additive result is a \emph{Quantitative Off-Diagonal Sparse Canonical van der Waerden Theorem}: for fixed $k,\ell \ge 3$, every subset $A \subseteq [N]$ of density $\alpha \ge \exp(-c^* (\log N)^{\varepsilon_k \varepsilon_\ell})$ has the property that every coloring $\chi : A \to \N$ with arbitrarily many colors contains either a monochromatic $k$-term arithmetic progression or $(1 - o(1))$ of its Varnavides-guaranteed $\ell$-term arithmetic progressions as rainbow progressions. As consequences, we prove the \emph{Canonical Erd\H{o}s Reciprocal-Sum Theorem}---every set $A \subseteq \N$ with $\sum_{n \in A} 1/n = \infty$ contains a monochromatic $k$-AP or a rainbow $\ell$-AP under any coloring---and a \emph{Canonical Green--Tao Theorem} on the primes (bypassing the transference principle) as well as on primes in short intervals $[N, N + \lceil\sqrt{N}(\log N)^2\rceil]$ under \texttt{A01}. We also obtain sub-exponential $r$-color van der Waerden bounds $W(k;r), W_{\Primes}(k;r) \le \exp(A_k (\log r)^{1/\varepsilon_k})$ for all $k \ge 3$, breaking the classical doubly-exponential barrier in $r$ for $k \ge 4$. In the multiplicative setting, we prove a single-exponential canonical sunflower threshold $B_r^{2k}$ and establish two-sided asymptotic bounds $\log b_r \le \liminf / \limsup \frac{\log f_r^{\can}(N)\log\log N}{\log N} \le 2\log b_r$ for the canonical equal-gcd Ramsey threshold $f_r^{\can}(N)$ via an antichain product lemma and a disjoint-prime encoding.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+A central theme of Ramsey theory is the tension between \emph{density} results (which force monochromatic structure in any $r$-coloring via the pigeonhole principle) and \emph{canonical} Ramsey results (which allow arbitrarily many colors and force either a monochromatic or a rainbow configuration). For arithmetic progressions, Erd\H{o}s and Graham~\cite{ErdosGraham1980} established the canonical van der Waerden theorem on $\N$: for every $k \ge 3$, every coloring $\chi : \N \to \N$ contains a nonconstant $k$-term arithmetic progression ($k$-AP) that is either monochromatic or rainbow (all $k$ terms receive distinct colors).
+
+While the qualitative Erd\H{o}s reciprocal-sum conjecture ($\sum_{n \in A} 1/n = \infty$ implies $A$ contains arbitrarily long arithmetic progressions) immediately implies the \emph{finite-color} van der Waerden property for every reciprocal-sum divergent set $A$, it does \emph{not} imply the \emph{canonical} van der Waerden property: when infinitely many colors are permitted, every color class may have convergent reciprocal sum while their union diverges. Establishing canonical Ramsey structure in sparse sets---such as sets with divergent reciprocal sum, the primes $\Primes$, or primes in short intervals---requires quantitative density bounds strong enough to beat the loss incurred by Varnavides supersaturation.
+
+In this paper, we show that the quasipolynomial Szemer\'edi bound \texttt{B08} in the ProveIt theorem catalog~\cite{ProveIt2026} supplies precisely the quantitative leverage required to prove canonical Ramsey theorems at dramatically sparse densities, and we develop parallel canonical Ramsey results in extremal set theory and multiplicative number theory from the fixed-base sunflower bound \texttt{B07} and equal-gcd identity \texttt{C09}.
+
+\takeaway{Conditional Status and Proof Scope}{Following the reading convention of~\cite{ProveIt2026}, all results in this paper are proved unconditionally \emph{as logical implications} from the explicitly stated catalog inputs \texttt{A01}, \texttt{B07}, \texttt{B08}, and \texttt{C09}. Every auxiliary lemma and reduction presented here is completely self-contained and elementary.}
+
+\subsection{Summary of Main Theorems}
+
+Throughout, $[N] = \{1, 2, \dots, N\}$, $\log$ denotes the natural logarithm, and a $k$-AP means a \emph{nonconstant} $k$-term arithmetic progression $\{a, a+d, \dots, a+(k-1)d\}$ with $d \ge 1$. For a coloring $\chi : A \to \N$, a $k$-AP $Q \subseteq A$ is \emph{monochromatic} if $|\chi(Q)| = 1$ and \emph{rainbow} if $|\chi(Q)| = k$.
+
+\begin{enumerate}
+  \item \textbf{Off-Diagonal Sparse Canonical van der Waerden (Theorem~\ref{thm:sparse-canonical}).} Assuming \texttt{B08} with exponents $\varepsilon_k, \varepsilon_\ell \in (0, 1/2]$, for every $0 < c^* < c_\ell (c_k / 3)^{\varepsilon_\ell}$ and sufficiently large $N$, every subset $A \subseteq [N]$ of density $\alpha = |A|/N \ge \exp(-c^* (\log N)^{\varepsilon_k \varepsilon_\ell})$ has the property that every coloring $\chi : A \to \N$ contains either a monochromatic $k$-AP or $(1 - o(1))\Lambda_\ell(A)$ rainbow $\ell$-APs, where $\Lambda_\ell(A)$ is the total number of $\ell$-APs in $A$.
+  \item \textbf{Canonical Erd\H{o}s Reciprocal-Sum Theorem (Corollary~\ref{cor:canonical-reciprocal}).} Assuming \texttt{B08}, every set $A \subseteq \N$ with $\sum_{n \in A} 1/n = \infty$ contains either a monochromatic $k$-AP or a rainbow $\ell$-AP under every coloring $\chi : A \to \N$ and for all $k, \ell \ge 3$.
+  \item \textbf{Canonical Green--Tao Theorem and Short Intervals (Theorem~\ref{thm:canonical-primes}).} Assuming \texttt{B08}, every coloring of $\Primes \cap [N]$ ($N \ge N_0'(k,\ell)$) contains a monochromatic $k$-AP or a rainbow $\ell$-AP, proved directly without the Green--Tao transference principle. Assuming \texttt{A01} and \texttt{B08}, the same holds for primes in the short interval $[N, N + \lceil\sqrt{N}(\log N)^2\rceil]$ for all sufficiently large $N$.
+  \item \textbf{Sub-Exponential $r$-Color van der Waerden Bounds (Theorem~\ref{thm:vdw-subexp}).} Assuming \texttt{B08}, for every fixed $k \ge 3$ and all $r \ge 2$, both the classical and prime $r$-color van der Waerden numbers satisfy
+  \[
+    W(k; r) \le \exp\!\bigl(A_k (\log r)^{1/\varepsilon_k}\bigr), \qquad
+    W_{\Primes}(k; r) \le \exp\!\bigl(A'_k (\log r)^{1/\varepsilon_k}\bigr),
+  \]
+  breaking the doubly-exponential-in-$r$ barrier of Gowers~\cite{Gowers2001} and Leng--Sah--Sawhney~\cite{LSS2024} for all $k \ge 4$.
+  \item \textbf{Canonical Sunflower and Equal-GCD Ramsey Thresholds (Proposition~\ref{prop:canonical-sunflower} and Theorem~\ref{thm:canonical-gcd}).} Assuming \texttt{B07}, every coloring of a family $\mathcal{F}$ of sets of size at most $k$ with $|\mathcal{F}| > B_r^{2k}$ contains a monochromatic or rainbow $r$-sunflower. Assuming \texttt{B07} and \texttt{C09}, the maximum size $f_r^{\can}(N)$ of a subset $A \subseteq [N]$ admitting a coloring with neither a monochromatic nor a rainbow equal-gcd $r$-tuple satisfies
+  \[
+    \log b_r \;\le\; \liminf_{N\to\infty} \frac{\log f_r^{\can}(N) \log\log N}{\log N}
+    \;\le\; \limsup_{N\to\infty} \frac{\log f_r^{\can}(N) \log\log N}{\log N}
+    \;\le\; 2 \log b_r.
+  \]
+\end{enumerate}
+
+\section{Catalog Inputs and Preliminaries}
+
+We record the exact hypotheses imported from the ProveIt catalog~\cite{ProveIt2026}.
+
+\begin{hypothesis}[\texttt{B08}: Quasipolynomial Szemer\'edi Bounds]\label{hyp:B08}
+For each fixed integer $k \ge 3$, let $r_k(N)$ denote the maximum cardinality of a subset of $[N]$ containing no nonconstant $k$-AP. There exist constants $C_k, c_k, \varepsilon_k > 0$ depending only on $k$ such that for all integers $N \ge 2$,
+\begin{equation}\label{eq:B08}
+  r_k(N) \le C_k N \exp\!\bigl(-c_k (\log N)^{\varepsilon_k}\bigr).
+\end{equation}
+\end{hypothesis}
+
+\begin{remark}
+By Behrend's construction~\cite{Behrend1946}, $r_k(N) \ge r_3(N) \ge N \exp(-c \sqrt{\log N})$ for an absolute constant $c > 0$ and all $k \ge 3$. Consequently, any valid exponent $\varepsilon_k$ in~\eqref{eq:B08} automatically satisfies $0 < \varepsilon_k \le 1/2$.
+\end{remark}
+
+\begin{hypothesis}[\texttt{A01}: Riemann Hypothesis over $\Q$]\label{hyp:A01}
+The pole-removed Riemann zeta function $(s-1)\zeta(s)$ has no zeros in the half-plane $\Re s > 1/2$.
+\end{hypothesis}
+
+By Schoenfeld's explicit version of von Koch's theorem~\cite{Schoenfeld1976}, Catalog Input~\ref{hyp:A01} implies
+\begin{equation}\label{eq:schoenfeld}
+  \bigl|\pi(x) - \Li(x)\bigr| \le \frac{1}{8\pi} \sqrt{x}\log x \qquad \text{for all } x \ge 2657,
+\end{equation}
+where $\pi(x) = |\Primes \cap [1, x]|$ and $\Li(x) = \int_2^x \frac{dt}{\log t}$.
+
+\begin{hypothesis}[\texttt{B07}: Fixed-Base Sunflower Theorem]\label{hyp:B07}
+For each fixed integer $r \ge 3$, there exists a constant $B_r > 1$ such that every $r$-sunflower-free family $\mathcal{F}$ of distinct sets of size at most $k$ satisfies $|\mathcal{F}| \le B_r^k$, with no restriction on the size of the ground set. Here an \emph{$r$-sunflower} consists of $r$ distinct sets $S_1, \dots, S_r$ whose pairwise intersections $S_i \cap S_j$ ($1 \le i < j \le r$) are all equal to a common core $K$.
+\end{hypothesis}
+
+\begin{hypothesis}[\texttt{C09}: Equal-GCD Growth Constant]\label{hyp:C09}
+Fix $r \ge 3$. Let $f_r(N)$ be the maximum size of a subset of $[N]$ containing no $r$ distinct elements whose pairwise greatest common divisors are all equal, and let $M_r(k)$ be the maximum size of an $r$-sunflower-free family of distinct sets of size at most $k$. Then $b_r = \lim_{k\to\infty} M_r(k)^{1/k}$ exists and satisfies
+\begin{equation}\label{eq:C09}
+  \lim_{N\to\infty} \frac{\log f_r(N) \log\log N}{\log N} = \log b_r.
+\end{equation}
+\end{hypothesis}
+
+Note that combining \texttt{B07} with the standard product construction of $k$ disjoint blocks of size $r-1$ (which yields $(r-1)^k$ sets of size $k$ with no $r$-sunflower) gives $2 \le r - 1 \le b_r \le B_r < \infty$.
+
+\section{Elementary Varnavides Supersaturation}
+
+Our sparse canonical Ramsey proofs rely on a clean, explicit version of Varnavides's averaging argument~\cite{Varnavides1959} that avoids boundary losses by allowing progressions to overhang $[N]$.
+
+\begin{lemma}[Elementary Varnavides Counting Lemma]\label{lem:varnavides}
+Let $\ell \ge 3$ and $N \ge 1$ be integers, and let $A \subseteq [N]$ have density $\alpha = |A|/N > 0$. Suppose $M \ge \ell$ is an integer satisfying
+\begin{equation}\label{eq:varnavides-cond}
+  r_\ell(M) \le \frac{\alpha}{4} M \qquad \text{and} \qquad \alpha N \ge 8M.
+\end{equation}
+Then the number $\Lambda_\ell(A)$ of nonconstant $\ell$-term arithmetic progressions contained in $A$ satisfies
+\begin{equation}\label{eq:varnavides-bound}
+  \Lambda_\ell(A) \ge \frac{\alpha^2 N^2}{16 M^3}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $D = \lfloor \alpha N / (4M) \rfloor$. Since $\alpha N \ge 8M$, we have $D \ge \alpha N / (8M) \ge 1$. For each $d \in [D]$ and each integer $a \in [1 - (M-1)d, N]$, consider the $M$-term progression
+\[
+  P(a, d) = \{a, a+d, \dots, a+(M-1)d\} \subset \Z.
+\]
+For a fixed $d \in [D]$, every element $x \in A \subseteq [N]$ belongs to exactly $M$ progressions $P(a, d)$, namely those with $a = x - jd$ for $j \in \{0, 1, \dots, M-1\}$ (all of which lie in $[1 - (M-1)d, N]$). Hence
+\[
+  \sum_{a = 1 - (M-1)d}^{N} |A \cap P(a, d)| = M |A| = \alpha M N.
+\]
+The total number of integers $a$ in this sum is $N + (M-1)d \le N + MD \le N + \frac{\alpha}{4} N \le \frac{5}{4} N$. Let $\mathcal{G}_d$ be the set of $a \in [1 - (M-1)d, N]$ such that $|A \cap P(a, d)| > r_\ell(M)$. Since $|A \cap P(a, d)| \le M$ for $a \in \mathcal{G}_d$ and $|A \cap P(a, d)| \le r_\ell(M) \le \frac{\alpha}{4} M$ for $a \notin \mathcal{G}_d$, we obtain
+\[
+  \alpha M N \le |\mathcal{G}_d| \cdot M + \frac{5}{4} N \cdot \frac{\alpha}{4} M = |\mathcal{G}_d| \cdot M + \frac{5}{16} \alpha M N.
+\]
+Rearranging and dividing by $M$ yields $|\mathcal{G}_d| \ge \frac{11}{16} \alpha N \ge \frac{\alpha}{2} N$.
+
+For each $d \in [D]$ and each $a \in \mathcal{G}_d$, the affine bijection $a + jd \mapsto j + 1$ maps $A \cap P(a, d)$ to a subset of $[M]$ of size strictly greater than $r_\ell(M)$, which must contain a nonconstant $\ell$-AP. Therefore $A \cap P(a, d)$ contains at least one nonconstant $\ell$-AP $Q \subseteq A$. Summing over all $d \in [D]$ and $a \in \mathcal{G}_d$ gives at least $D \cdot \frac{\alpha}{2} N$ pairs $((a, d), Q)$ with $Q \subseteq A \cap P(a, d)$.
+
+Now fix a nonconstant $\ell$-AP $Q = \{x_0, x_0 + \Delta, \dots, x_0 + (\ell-1)\Delta\} \subseteq A$ with $\Delta \ge 1$. If $Q \subseteq P(a, d)$, then $x_0 = a + id$ and $x_0 + \Delta = a + (i + s)d$ for integers $s \ge 1$ and $i \ge 0$ satisfying $i + (\ell-1)s \le M - 1$. In particular, $s \in \{1, \dots, \lfloor (M-1)/(\ell-1) \rfloor\}$ uniquely determines $d = \Delta / s$, and once $s$ and $d$ are fixed, $i$ takes at most $M - (\ell-1)s$ values and uniquely determines $a = x_0 - id$. Thus each $Q$ is counted in at most
+\[
+  \sum_{s=1}^{\lfloor (M-1)/(\ell-1) \rfloor} \bigl(M - (\ell-1)s\bigr) \le \frac{M^2}{2(\ell-1)} < M^2
+\]
+progressions $P(a, d)$. Dividing the total pair count by $M^2$ gives
+\[
+  \Lambda_\ell(A) \ge \frac{D \cdot \frac{\alpha}{2} N}{M^2} \ge \frac{\frac{\alpha N}{8M} \cdot \frac{\alpha N}{2}}{M^2} = \frac{\alpha^2 N^2}{16 M^3}. \qedhere
+\]
+\end{proof}
+
+\section{Sparse Canonical van der Waerden and the Primes}
+
+We first record the unconditional double-counting bound on non-rainbow progressions in colorings with bounded color classes.
+
+\begin{lemma}[Non-Rainbow Progression Bound]\label{lem:non-rainbow}
+Let $\ell \ge 3$, let $A \subseteq [N]$, and let $\chi : A \to \N$ be any coloring in which every color class has size at most $t$. Then the number $\Lambda_\ell^{\nr}(A, \chi)$ of nonconstant $\ell$-APs in $A$ that are not rainbow satisfies
+\begin{equation}\label{eq:non-rainbow}
+  \Lambda_\ell^{\nr}(A, \chi) \le \frac{\ell(\ell-1)}{4}\, t |A|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+A nonconstant $\ell$-AP $Q = \{a, a+d, \dots, a+(\ell-1)d\} \subseteq A$ ($d \ge 1$) fails to be rainbow if and only if there exist indices $0 \le u < v \le \ell-1$ such that $\chi(a + ud) = \chi(a + vd)$. Fix a pair $(u, v)$ with $0 \le u < v \le \ell-1$. Setting $x = a + ud$ and $y = a + vd$, we have $x < y$ in the same color class $C_i = \chi^{-1}(i)$, and the pair $(x, y)$ uniquely determines $d = (y - x)/(v - u)$ and $a = x - ud$. Thus the map $Q \mapsto \{x, y\}$ is injective into $\bigcup_i \binom{C_i}{2}$. Summing over all $\binom{\ell}{2}$ choices of $(u, v)$ yields
+\[
+  \Lambda_\ell^{\nr}(A, \chi)
+  \le \binom{\ell}{2} \sum_i \binom{|C_i|}{2}
+  \le \frac{\ell(\ell-1)}{2} \sum_i \frac{|C_i|^2}{2}
+  \le \frac{\ell(\ell-1)}{4} \Bigl(\max_i |C_i|\Bigr) \sum_i |C_i|
+  \le \frac{\ell(\ell-1)}{4}\, t |A|. \qedhere
+\]
+\end{proof}
+
+Combining Lemmas~\ref{lem:varnavides} and~\ref{lem:non-rainbow} with Catalog Input~\ref{hyp:B08} yields our main additive canonical Ramsey theorem.
+
+\begin{theorem}[Quantitative Off-Diagonal Sparse Canonical van der Waerden]\label{thm:sparse-canonical}
+Assume Catalog Input~\ref{hyp:B08}, with constants $C_k, c_k, \varepsilon_k$ and $C_\ell, c_\ell, \varepsilon_\ell$ for fixed integers $k, \ell \ge 3$ (where $0 < \varepsilon_k, \varepsilon_\ell \le 1/2$). Let
+\[
+  0 < c^* < c_\ell \left(\frac{c_k}{3}\right)^{\varepsilon_\ell}, \qquad
+  \eta = c_k - 3 \left(\frac{c^*}{c_\ell}\right)^{1/\varepsilon_\ell} > 0.
+\]
+There exists $N_0 = N_0(k, \ell, c^*)$ such that for every $N \ge N_0$ and every subset $A \subseteq [N]$ of density
+\begin{equation}\label{eq:sparse-density}
+  \alpha = \frac{|A|}{N} \ge \exp\!\bigl(-c^* (\log N)^{\varepsilon_k \varepsilon_\ell}\bigr),
+\end{equation}
+every coloring $\chi : A \to \N$ either contains a monochromatic $k$-AP or satisfies
+\begin{equation}\label{eq:rainbow-fraction}
+  \Lambda_\ell^{\mathrm{rb}}(A, \chi) \ge \Bigl(1 - \exp\!\bigl(-\tfrac{\eta}{2} (\log N)^{\varepsilon_k}\bigr)\Bigr) \Lambda_\ell(A) > 0,
+\end{equation}
+where $\Lambda_\ell^{\mathrm{rb}}(A, \chi)$ denotes the number of rainbow $\ell$-APs in $A$.
+\end{theorem}
+
+\begin{proof}
+Suppose $\chi : A \to \N$ contains no monochromatic $k$-AP. Then every color class $C_i \subseteq A \subseteq [N]$ is $k$-AP-free, so by Catalog Input~\ref{hyp:B08},
+\[
+  |C_i| \le r_k(N) \le C_k N \exp\!\bigl(-c_k (\log N)^{\varepsilon_k}\bigr) =: t.
+\]
+By Lemma~\ref{lem:non-rainbow}, the number of non-rainbow $\ell$-APs in $A$ is at most
+\[
+  \Lambda_\ell^{\nr}(A, \chi) \le \frac{\ell(\ell-1)}{4}\, t \alpha N = \frac{\ell(\ell-1)}{4} C_k \alpha N^2 \exp\!\bigl(-c_k (\log N)^{\varepsilon_k}\bigr).
+\]
+To lower-bound $\Lambda_\ell(A)$ via Lemma~\ref{lem:varnavides}, set
+\[
+  M = \left\lceil \exp\!\left(\left(\frac{\log(4 C_\ell / \alpha)}{c_\ell}\right)^{1/\varepsilon_\ell}\right) \right\rceil.
+\]
+Without loss of generality we may assume $4 C_\ell / \alpha \ge e$, so $\log M \ge \bigl(\frac{\log(4 C_\ell / \alpha)}{c_\ell}\bigr)^{1/\varepsilon_\ell}$, which gives
+\[
+  r_\ell(M) \le C_\ell M \exp\!\bigl(-c_\ell (\log M)^{\varepsilon_\ell}\bigr) \le \frac{\alpha}{4} M.
+\]
+From~\eqref{eq:sparse-density}, we have $\log(4 C_\ell / \alpha) \le c^* (\log N)^{\varepsilon_k \varepsilon_\ell} + \log(4 C_\ell)$, and hence
+\[
+  \log M \le \left(\frac{c^*}{c_\ell}\right)^{1/\varepsilon_\ell} (\log N)^{\varepsilon_k} \bigl(1 + o(1)\bigr) \qquad \text{as } N \to \infty.
+\]
+Since $\varepsilon_k \le 1/2$, we have $M = N^{o(1)}$ and $1/\alpha = N^{o(1)}$, so both $M \ge \ell$ and $\alpha N \ge 8M$ hold for all $N$ sufficiently large. Lemma~\ref{lem:varnavides} therefore gives $\Lambda_\ell(A) \ge \frac{\alpha^2 N^2}{16 M^3}$. Comparing $\Lambda_\ell^{\nr}(A, \chi)$ with $\Lambda_\ell(A)$, we obtain
+\begin{align*}
+  \frac{\Lambda_\ell^{\nr}(A, \chi)}{\Lambda_\ell(A)}
+  &\le 4 \ell(\ell-1) C_k \cdot \frac{M^3}{\alpha} \exp\!\bigl(-c_k (\log N)^{\varepsilon_k}\bigr) \\
+  &= \exp\!\left(\log\bigl(4\ell(\ell-1)C_k\bigr) + 3 \log M + \log(1/\alpha) - c_k (\log N)^{\varepsilon_k}\right).
+\end{align*}
+Because $\varepsilon_\ell \le 1/2$, we have $\log(1/\alpha) \le c^* (\log N)^{\varepsilon_k \varepsilon_\ell} = o\bigl((\log N)^{\varepsilon_k}\bigr)$. Thus the exponent above is
+\[
+  -\left(c_k - 3\left(\frac{c^*}{c_\ell}\right)^{1/\varepsilon_\ell} - o(1)\right) (\log N)^{\varepsilon_k}
+  = -\bigl(\eta - o(1)\bigr)(\log N)^{\varepsilon_k}
+  \le -\frac{\eta}{2} (\log N)^{\varepsilon_k}
+\]
+for all $N \ge N_0(k, \ell, c^*)$. Since $\Lambda_\ell^{\mathrm{rb}}(A, \chi) = \Lambda_\ell(A) - \Lambda_\ell^{\nr}(A, \chi)$, this proves~\eqref{eq:rainbow-fraction}.
+\end{proof}
+
+\begin{corollary}[Canonical Erd\H{o}s Reciprocal-Sum Theorem]\label{cor:canonical-reciprocal}
+Assume Catalog Input~\ref{hyp:B08}. Let $A \subseteq \N$ satisfy $\sum_{n \in A} \frac{1}{n} = \infty$. Then for all integers $k, \ell \ge 3$ and every coloring $\chi : A \to \N$, $A$ contains either a monochromatic $k$-AP or a rainbow $\ell$-AP.
+\end{corollary}
+
+\begin{proof}
+Decompose $\N$ into dyadic intervals $I_j = [2^j, 2^{j+1})$ for $j \ge 0$. Since
+\[
+  \infty = \sum_{n \in A} \frac{1}{n} \le \sum_{j=0}^{\infty} \frac{|A \cap I_j|}{2^j},
+\]
+there must exist infinitely many integers $j \ge 1$ such that $|A \cap I_j| \ge 2^j / j^2$ (otherwise the series would converge by comparison with $\sum j^{-2}$). For each such $j$, setting $N = 2^{j+1}$ gives
+\[
+  \frac{|A \cap [N]|}{N} \ge \frac{|A \cap I_j|}{2^{j+1}} \ge \frac{1}{2 j^2} > \frac{1}{2 (\log_2 N)^2}.
+\]
+Fix any $c^*$ as in Theorem~\ref{thm:sparse-canonical}. Because $\frac{1}{2(\log_2 N)^2} \ge \exp(-c^* (\log N)^{\varepsilon_k \varepsilon_\ell})$ for all sufficiently large $N$, choosing $j$ large enough that $N = 2^{j+1} \ge N_0(k, \ell, c^*)$ and applying Theorem~\ref{thm:sparse-canonical} to $A \cap [N]$ yields a monochromatic $k$-AP or a rainbow $\ell$-AP in $A$.
+\end{proof}
+
+\begin{theorem}[Canonical Green--Tao Theorem and Short Intervals under RH]\label{thm:canonical-primes}
+Let $k, \ell \ge 3$ be fixed integers.
+\begin{enumerate}
+  \item[(a)] Assuming Catalog Input~\ref{hyp:B08}, there exists $N_0'(k, \ell)$ such that for all $N \ge N_0'(k, \ell)$, every coloring $\chi : \Primes \cap [N] \to \N$ contains either a monochromatic $k$-AP or a rainbow $\ell$-AP.
+  \item[(b)] Assuming Catalog Inputs~\ref{hyp:A01} and~\ref{hyp:B08}, there exists $N_1(k, \ell)$ such that for all $N \ge N_1(k, \ell)$, setting $H = \lceil \sqrt{N}(\log N)^2 \rceil$, every coloring $\chi : \Primes \cap [N, N+H] \to \N$ contains either a monochromatic $k$-AP or a rainbow $\ell$-AP.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) follows immediately from Theorem~\ref{thm:sparse-canonical} since by Chebyshev's theorem $\pi(N)/N \ge \frac{1}{2\log N} \ge \exp(-c^* (\log N)^{\varepsilon_k \varepsilon_\ell})$ for all sufficiently large $N$.
+
+For part~(b), let $N \ge 10^4$ and $H = \lceil \sqrt{N}(\log N)^2 \rceil$. Since $H \le N$ for $N \ge 10^4$, we have $\log(N+H) \le \log(2N) \le 1.1 \log N$ and $\sqrt{N+H} \le \sqrt{2N}$. Applying Schoenfeld's explicit RH bound~\eqref{eq:schoenfeld} from Catalog Input~\ref{hyp:A01},
+\begin{align*}
+  \pi(N+H) - \pi(N)
+  &\ge \int_N^{N+H} \frac{dt}{\log t} - \frac{1}{8\pi}\Bigl(\sqrt{N+H}\log(N+H) + \sqrt{N}\log N\Bigr) \\
+  &\ge \frac{H}{\log(N+H)} - \frac{1 + 1.1\sqrt{2}}{8\pi} \sqrt{N}\log N \\
+  &\ge \left(\frac{1}{1.1} - \frac{1 + 1.1\sqrt{2}}{8\pi}\right) \sqrt{N}\log N
+  > \frac{1}{2}\sqrt{N}\log N.
+\end{align*}
+Since $\sqrt{N}\log N \ge \frac{H}{2\log N}$ (for $N \ge 10^4$) and $\log H \ge \frac{1}{2}\log N$, the translated set $A = (\Primes \cap (N, N+H]) - N \subseteq [H]$ has density
+\[
+  \frac{|A|}{H} \ge \frac{1}{4 \log N} \ge \frac{1}{8 \log H} \ge \exp\!\bigl(-c^* (\log H)^{\varepsilon_k \varepsilon_\ell}\bigr)
+\]
+for all sufficiently large $N$. Applying Theorem~\ref{thm:sparse-canonical} to $A \subseteq [H]$ and translating back by $+N$ completes the proof.
+\end{proof}
+
+\section{Sub-Exponential $r$-Color and Local-Multiplicity Bounds}
+
+Let $W(k; r)$ denote the classical $r$-color van der Waerden number (the least $N$ such that every $r$-coloring of $[N]$ contains a monochromatic $k$-AP), and let $W_{\Primes}(k; r)$ denote the corresponding threshold for $r$-colorings of $\Primes \cap [N]$. Prior to \texttt{B08}, the best general upper bounds for $k \ge 4$ were doubly exponential in $r$: Gowers~\cite{Gowers2001} gave $W(k; r) \le 2^{2^{r^{2^{2^{k+9}}}}}$ and Leng--Sah--Sawhney~\cite{LSS2024} gave $W(k; r) \le \exp(\exp((\log r)^{O_k(1)}))$, while Kelley--Meka~\cite{KelleyMeka2023} broke this barrier only for $k = 3$.
+
+\begin{theorem}[Sub-Exponential $r$-Color Sparse and Prime van der Waerden Bounds]\label{thm:vdw-subexp}
+Assume Catalog Input~\ref{hyp:B08}. Fix $k \ge 3$.
+\begin{enumerate}
+  \item[(a)] There exist constants $A_k, A'_k > 0$ depending only on $k$ such that for every integer $r \ge 2$,
+  \begin{equation}\label{eq:vdw-subexp}
+    W(k; r) \le \exp\!\bigl(A_k (\log r)^{1/\varepsilon_k}\bigr)
+    \qquad \text{and} \qquad
+    W_{\Primes}(k; r) \le \exp\!\bigl(A'_k (\log r)^{1/\varepsilon_k}\bigr).
+  \end{equation}
+  \item[(b)] More generally, if $A \subseteq [N]$ has density $\alpha > 0$ and $r < \frac{\alpha}{C_k} \exp(c_k (\log N)^{\varepsilon_k})$, then every $r$-coloring of $A$ contains a monochromatic $k$-AP.
+  \item[(c)] Assuming additionally Catalog Input~\ref{hyp:A01}, there exist $c'_k, N_2(k) > 0$ such that for all $N \ge N_2(k)$ and every $r \le \exp(c'_k (\log N)^{\varepsilon_k})$, every $r$-coloring of $\Primes \cap [N, N + \lceil\sqrt{N}(\log N)^2\rceil]$ contains a monochromatic $k$-AP.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(b), by the pigeonhole principle, any $r$-coloring of $A \subseteq [N]$ has a color class of size at least $|A|/r = \alpha N / r$. When $r < \frac{\alpha}{C_k} \exp(c_k (\log N)^{\varepsilon_k})$, this exceeds $C_k N \exp(-c_k (\log N)^{\varepsilon_k}) \ge r_k(N)$, forcing a monochromatic $k$-AP.
+
+For~(a), taking $A = [N]$ ($\alpha = 1$) in~(b), it suffices that $c_k (\log N)^{\varepsilon_k} > \log(C_k r)$, i.e., $N > \exp\bigl((\frac{\log(C_k r)}{c_k})^{1/\varepsilon_k}\bigr)$, which gives the first bound in~\eqref{eq:vdw-subexp}. Taking $A = \Primes \cap [N]$, Chebyshev's bound gives $\alpha \ge \frac{1}{2\log N}$ for $N \ge 10$; choosing $\log N = A'_k (\log r)^{1/\varepsilon_k}$ with $A'_k$ sufficiently large ensures
+\[
+  c_k (\log N)^{\varepsilon_k} - \log\log N > \log(2 C_k r)
+\]
+for all $r \ge 2$, yielding the second bound in~\eqref{eq:vdw-subexp}.
+
+For~(c), as shown in the proof of Theorem~\ref{thm:canonical-primes}(b), Catalog Input~\ref{hyp:A01} implies that $A = (\Primes \cap (N, N+H]) - N \subseteq [H]$ (with $H = \lceil\sqrt{N}(\log N)^2\rceil$) has density $\alpha \ge \frac{1}{8\log H}$ for $N \ge 10^4$. Since $\log H \ge \frac{1}{2}\log N$, applying~(b) to $A \subseteq [H]$ yields a monochromatic $k$-AP whenever $r < \frac{1}{8 C_k \log H} \exp(c_k (\frac{1}{2}\log N)^{\varepsilon_k})$, which holds for $r \le \exp(c'_k (\log N)^{\varepsilon_k})$ with $c'_k = c_k / (2 \cdot 2^{\varepsilon_k})$ and $N \ge N_2(k)$.
+\end{proof}
+
+Our proof of Theorem~\ref{thm:sparse-canonical} also yields an explicit rainbow threshold for $t$-bounded colorings of sparse sets.
+
+\begin{proposition}[$t$-Bounded Rainbow Threshold in Sparse Sets]\label{prop:t-bounded}
+Assume Catalog Input~\ref{hyp:B08}. Fix $\ell \ge 3$ and let $A \subseteq [N]$ have density $\alpha = |A|/N > 0$. Set $M = \lceil \exp\bigl((\frac{\log(4C_\ell/\alpha)}{c_\ell})^{1/\varepsilon_\ell}\bigr) \rceil$, and assume $M \ge \ell$ and $\alpha N \ge 8M$. Then every coloring $\chi : A \to \N$ in which each color appears at most $t$ times contains a rainbow $\ell$-AP whenever
+\[
+  t < \frac{\alpha N}{4 \ell(\ell-1) M^3}.
+\]
+In particular, for $A = \Primes \cap [N]$, every coloring of $\Primes \cap [N]$ with color classes of size at most $N / \exp\bigl(B_\ell (\log\log N)^{1/\varepsilon_\ell}\bigr)$ (for a constant $B_\ell$ depending only on $\ell$) contains a rainbow $\ell$-AP.
+\end{proposition}
+
+\begin{proof}
+By Lemmas~\ref{lem:varnavides} and~\ref{lem:non-rainbow}, $\Lambda_\ell(A) \ge \frac{\alpha^2 N^2}{16 M^3}$ and $\Lambda_\ell^{\nr}(A, \chi) \le \frac{\ell(\ell-1)}{4} t \alpha N$. The hypothesis on $t$ gives $\Lambda_\ell^{\nr}(A, \chi) < \Lambda_\ell(A)$, so at least one $\ell$-AP in $A$ is rainbow. For $A = \Primes \cap [N]$, $\alpha \asymp 1/\log N$ gives $\log M = O_\ell\bigl((\log\log N)^{1/\varepsilon_\ell}\bigr)$, yielding the stated prime bound.
+\end{proof}
+
+\section{Canonical Sunflower and Equal-GCD Ramsey Thresholds}
+
+We now turn to the multiplicative and set-theoretic counterpart of canonical Ramsey theory, driven by Catalog Inputs~\ref{hyp:B07} and~\ref{hyp:C09}.
+
+\begin{proposition}[Single-Exponential Canonical Sunflower Theorem]\label{prop:canonical-sunflower}
+Assume Catalog Input~\ref{hyp:B07} for a fixed integer $r \ge 3$. For every integer $k \ge 1$ and every family $\mathcal{F}$ of distinct sets of size at most $k$ satisfying $|\mathcal{F}| > B_r^{2k}$, every coloring $\chi : \mathcal{F} \to \N$ contains either a monochromatic $r$-sunflower or a rainbow $r$-sunflower.
+\end{proposition}
+
+\begin{proof}
+Suppose $\chi : \mathcal{F} \to \N$ contains no monochromatic $r$-sunflower. By Catalog Input~\ref{hyp:B07}, every color class has size at most $B_r^k$. Selecting one representative set from each nonempty color class produces a rainbow subfamily $\mathcal{F}' \subseteq \mathcal{F}$ of size
+\[
+  |\mathcal{F}'| \ge \frac{|\mathcal{F}|}{B_r^k} > B_r^k.
+\]
+Applying Catalog Input~\ref{hyp:B07} again to $\mathcal{F}'$ yields an $r$-sunflower in $\mathcal{F}'$, which is rainbow by construction.
+\end{proof}
+
+Next, for fixed $r \ge 3$ and $N \ge 1$, define $f_r^{\can}(N)$ to be the maximum cardinality of a subset $A \subseteq [N]$ that admits a coloring $\chi : A \to \N$ containing neither a monochromatic nor a rainbow $r$-tuple of distinct elements whose pairwise greatest common divisors are all equal. To prove a sharp lower bound on $f_r^{\can}(N)$, we first isolate a clean closure property of sunflower-free antichains.
+
+\begin{lemma}[Antichain Product Lemma]\label{lem:antichain-product}
+Let $r \ge 3$, and let $\mathcal{F}, \mathcal{G}$ be $r$-sunflower-free families of subsets of disjoint ground sets $U$ and $V$ ($U \cap V = \emptyset$). If $\mathcal{F}$ is an antichain (no set in $\mathcal{F}$ is a proper subset of another), then the disjoint union product
+\[
+  \mathcal{F} \sqcup \mathcal{G} = \{S \cup T : S \in \mathcal{F},\; T \in \mathcal{G}\}
+\]
+is also $r$-sunflower-free. Moreover, if $\mathcal{F}$ is $k$-uniform and $\mathcal{G}$ is $\ell$-uniform, then $\mathcal{F} \sqcup \mathcal{G}$ is $(k+\ell)$-uniform (hence an antichain) of cardinality $|\mathcal{F}| \cdot |\mathcal{G}|$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $S_1 \cup T_1, \dots, S_r \cup T_r \in \mathcal{F} \sqcup \mathcal{G}$ are $r$ distinct sets forming an $r$-sunflower with core $K$. Since $U \cap V = \emptyset$, intersecting with $U$ and $V$ gives
+\[
+  S_i \cap S_j = K \cap U \qquad \text{and} \qquad T_i \cap T_j = K \cap V \qquad \text{for all } 1 \le i < j \le r.
+\]
+If $S_1, \dots, S_r$ are pairwise distinct, they form an $r$-sunflower in $\mathcal{F}$, contradicting that $\mathcal{F}$ is $r$-sunflower-free. Otherwise, $S_i = S_j$ for some $i \ne j$, so $K \cap U = S_i \cap S_j = S_i$. Then for every $m \in \{1, \dots, r\}$, we have $S_i = K \cap U = S_i \cap S_m \subseteq S_m$. Because $\mathcal{F}$ is an antichain, this forces $S_m = S_i$ for all $m \in \{1, \dots, r\}$. Since the sets $S_m \cup T_m$ are pairwise distinct, $T_1, \dots, T_r$ must be pairwise distinct; together with $T_i \cap T_j = K \cap V$, this gives an $r$-sunflower in $\mathcal{G}$, a contradiction. The uniformity and cardinality assertions are immediate from $U \cap V = \emptyset$.
+\end{proof}
+
+\begin{remark}
+The antichain hypothesis in Lemma~\ref{lem:antichain-product} is essential: for $r = 3$, taking $\mathcal{F} = \{\emptyset, \{1\}\}$ and $\mathcal{G} = \{\emptyset, \{a\}\}$ produces the $3$-sunflower $\{\{a\}, \emptyset, \{1\}\}$ in $\mathcal{F} \sqcup \mathcal{G}$ even though neither $\mathcal{F}$ nor $\mathcal{G}$ contains a $3$-sunflower.
+\end{remark}
+
+\begin{theorem}[Canonical Equal-GCD Ramsey Threshold]\label{thm:canonical-gcd}
+Assume Catalog Inputs~\ref{hyp:B07} and~\ref{hyp:C09} for a fixed integer $r \ge 3$, with sunflower growth constant $b_r = \lim_{k\to\infty} M_r(k)^{1/k} \in [r-1, B_r]$. Then
+\begin{equation}\label{eq:canonical-gcd-bounds}
+  \log b_r \;\le\; \liminf_{N\to\infty} \frac{\log f_r^{\can}(N) \log\log N}{\log N}
+  \;\le\; \limsup_{N\to\infty} \frac{\log f_r^{\can}(N) \log\log N}{\log N}
+  \;\le\; 2 \log b_r.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.} Let $A \subseteq [N]$ admit a coloring $\chi : A \to \N$ with neither a monochromatic nor a rainbow equal-gcd $r$-tuple. Since there is no monochromatic equal-gcd $r$-tuple, each color class has size at most $f_r(N)$. Picking one element from each nonempty color class yields a rainbow subset $R \subseteq A$ of size $|R| \ge |A| / f_r(N)$. Since $R$ contains no rainbow equal-gcd $r$-tuple, we have $|R| \le f_r(N)$, whence $|A| \le f_r(N)^2$. Taking logarithms and applying~\eqref{eq:C09} gives
+\[
+  \limsup_{N\to\infty} \frac{\log f_r^{\can}(N) \log\log N}{\log N}
+  \le 2 \lim_{N\to\infty} \frac{\log f_r(N) \log\log N}{\log N}
+  = 2 \log b_r.
+\]
+
+\emph{Lower bound.} Fix any $\delta \in (0, \frac{b_r - 1}{2})$ (possible since $b_r \ge r - 1 \ge 2$). By definition of $b_r$, for sufficiently large $k_0$ there exists an $r$-sunflower-free family $\mathcal{F}_0$ of distinct sets of size at most $k_0$ with $|\mathcal{F}_0| \ge (b_r - \delta)^{k_0}$. At most one set in $\mathcal{F}_0$ is empty, so by the pigeonhole principle on set sizes $\{1, \dots, k_0\}$, there exists $k_1 \in \{1, \dots, k_0\}$ such that the $k_1$-uniform subfamily $\mathcal{F}_1 = \{S \in \mathcal{F}_0 : |S| = k_1\}$ satisfies
+\[
+  |\mathcal{F}_1| \ge \frac{(b_r - \delta)^{k_0} - 1}{k_0}.
+\]
+Since $b_r - 2\delta > 1$ and $k_1 \le k_0$, choosing $k_0$ sufficiently large ensures $|\mathcal{F}_1| \ge (b_r - 2\delta)^{k_0} \ge (b_r - 2\delta)^{k_1}$. Let $m_1 = \bigl|\bigcup_{S \in \mathcal{F}_1} S\bigr| < \infty$, and identify the ground set of $\mathcal{F}_1$ with $[m_1]$.
+
+For any integer $t \ge 1$, applying Lemma~\ref{lem:antichain-product} inductively yields a $(t k_1)$-uniform $r$-sunflower-free family $\mathcal{F}_1^{\sqcup t}$ on ground set $[t m_1]$ of size $|\mathcal{F}_1|^t \ge (b_r - 2\delta)^{t k_1}$. Let $p_1 < p_2 < \cdots$ be the sequence of primes, and partition them into odd-indexed primes $P_1 = \{p_{2u-1} : u \ge 1\}$ and even-indexed primes $P_2 = \{p_{2u} : u \ge 1\}$. Define two sets of squarefree integers:
+\[
+  A_1 = \left\{\prod_{u \in S} p_{2u-1} : S \in \mathcal{F}_1^{\sqcup t}\right\}, \qquad
+  A_2 = \left\{\prod_{u \in S} p_{2u} : S \in \mathcal{F}_1^{\sqcup t}\right\}.
+\]
+For distinct $S, S' \in \mathcal{F}_1^{\sqcup t}$, $\gcd\bigl(\prod_{u \in S} p_{2u-1}, \prod_{u \in S'} p_{2u-1}\bigr) = \prod_{u \in S \cap S'} p_{2u-1}$, so $r$ elements of $A_1$ have all pairwise gcds equal if and only if their index sets form an $r$-sunflower. Hence both $A_1$ and $A_2$ are equal-gcd-$r$-free, with $|A_1| = |A_2| = |\mathcal{F}_1|^t$, and every element of $A_1 \cup A_2$ is at most $(p_{2 t m_1})^{t k_1}$.
+
+For large $N$, choose $t = t(N)$ to be the largest positive integer satisfying $(p_{2 t m_1})^{t k_1} \le \sqrt{N}$. By the Prime Number Theorem, $p_n \sim n \log n$, so
+\[
+  \log\bigl((p_{2 t m_1})^{t k_1}\bigr) = t k_1 \bigl(\log t + \log\log t + O_{m_1}(1)\bigr),
+\]
+which implies $t k_1 = \frac{(1 - o(1)) \log N}{2 \log\log N}$ as $N \to \infty$.
+
+Now define $A = \{a_1 a_2 : a_1 \in A_1,\; a_2 \in A_2\} \subseteq [N]$, and color $A$ by $\chi(a_1 a_2) = a_1$. Because $P_1 \cap P_2 = \emptyset$, unique prime factorization implies that every $n \in A$ determines $(a_1, a_2) \in A_1 \times A_2$ uniquely, so $|A| = |A_1| \cdot |A_2| = |\mathcal{F}_1|^{2t}$. We verify that $\chi$ has neither a monochromatic nor a rainbow equal-gcd $r$-tuple:
+\begin{itemize}
+  \item \emph{No monochromatic equal-gcd $r$-tuple:} Any $r$ distinct elements of the same color $a_1$ have the form $a_1 b_1, \dots, a_1 b_r$ with distinct $b_1, \dots, b_r \in A_2$. Their pairwise gcds $a_1 \gcd(b_i, b_j)$ cannot all be equal because $A_2$ is equal-gcd-$r$-free.
+  \item \emph{No rainbow equal-gcd $r$-tuple:} Any $r$ elements of pairwise distinct colors have the form $a_1 b_1, \dots, a_r b_r$ with $a_1, \dots, a_r \in A_1$ pairwise distinct and $b_1, \dots, b_r \in A_2$. Since $P_1 \cap P_2 = \emptyset$, $\gcd(a_i b_i, a_j b_j) = \gcd(a_i, a_j)\gcd(b_i, b_j)$ for all $1 \le i < j \le r$, with the two factors supported on disjoint prime sets. Hence all pairwise gcds $\gcd(a_i b_i, a_j b_j)$ being equal would force all $\gcd(a_i, a_j)$ to be equal, contradicting that $A_1$ is equal-gcd-$r$-free.
+\end{itemize}
+Therefore $f_r^{\can}(N) \ge |A| = |\mathcal{F}_1|^{2t} \ge (b_r - 2\delta)^{2 t k_1}$, and consequently
+\[
+  \liminf_{N\to\infty} \frac{\log f_r^{\can}(N) \log\log N}{\log N}
+  \ge \liminf_{N\to\infty} \frac{2 t k_1 \log(b_r - 2\delta) \log\log N}{\log N}
+  = \log(b_r - 2\delta).
+\]
+Letting $\delta \downarrow 0$ establishes the lower bound in~\eqref{eq:canonical-gcd-bounds}.
+\end{proof}
+
+\begin{corollary}[Sparse Canonical Equal-GCD Ramsey Property]\label{cor:sparse-gcd}
+Assume Catalog Inputs~\ref{hyp:B07} and~\ref{hyp:C09}. For every fixed $r \ge 3$ and $\delta > 0$, there exists $N_3(r, \delta)$ such that for all $N \ge N_3(r, \delta)$, every subset $A \subseteq [N]$ of size $|A| \ge N^{(2\log b_r + \delta)/\log\log N}$ has the property that every coloring $\chi : A \to \N$ contains either a monochromatic or a rainbow equal-gcd $r$-tuple.
+\end{corollary}
+
+\section{Comparison with Prior Bounds and Open Problems}
+
+Table~\ref{tab:comparison} summarizes the quantitative advances obtained in Sections~4--6 relative to prior unconditional literature.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of classical unconditional Ramsey bounds with the bounds derived here from ProveIt catalog inputs (\texttt{A01}, \texttt{B07}, \texttt{B08}, \texttt{C09}).}\label{tab:comparison}
+\vspace{4pt}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.10\linewidth}@{}}
+\toprule
+\textbf{Ramsey Problem} & \textbf{Best Prior Unconditional Bound} & \textbf{New Bound (This Paper)} & \textbf{Inputs} \\
+\midrule
+Sparse canonical van der Waerden ($k,\ell \ge 3$) & Density $\alpha \ge (\log\log N)^{-c}$ (from~\cite{LSS2024}) & Density $\alpha \ge \exp(-c^* (\log N)^{\varepsilon_k \varepsilon_\ell})$ & \texttt{B08} \\
+Canonical Erd\H{o}s reciprocal-sum ($\sum 1/n = \infty$) & Open (even qualitative existence of $k$-APs open) & Holds for all $k,\ell \ge 3$ and arbitrary colorings & \texttt{B08} \\
+Canonical Green--Tao on $\Primes \cap [N, N+H]$ & Unknown in short intervals; full $\Primes$ via transference & Direct on $\Primes \cap [N]$ and for $H = \lceil\sqrt{N}(\log N)^2\rceil$ & \texttt{A01}, \texttt{B08} \\
+$r$-color van der Waerden $W(k;r)$, $k \ge 4$ & $\exp(\exp((\log r)^{O_k(1)}))$~\cite{LSS2024} & $\exp(A_k (\log r)^{1/\varepsilon_k})$ (sub-exponential in $r$) & \texttt{B08} \\
+Canonical $r$-sunflower threshold ($k$-sets) & $(O(r \log k))^{2k}$ (Alweiss--Lovett--Wu--Zhang) & $B_r^{2k}$ (single-exponential, fixed base) & \texttt{B07} \\
+Canonical equal-gcd threshold $f_r^{\can}(N)$ & $N^{O_r(\log\log\log N / \log\log N)}$ & $\log b_r \le \frac{\log f_r^{\can}(N)\log\log N}{\log N} \le 2\log b_r$ & \texttt{B07}, \texttt{C09} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We conclude with three natural open problems raised by our results:
+\begin{enumerate}
+  \item \textbf{Exact Canonical Equal-GCD Constant.} Does $\lim_{N\to\infty} \frac{\log f_r^{\can}(N)\log\log N}{\log N}$ exist, and what is its exact value in $[\log b_r, 2\log b_r]$? Determining whether the true constant is $\log b_r$, $2\log b_r$, or strictly intermediate would clarify how much overlap between color and element structure can be exploited in multiplicative Ramsey colorings.
+  \item \textbf{Improved Sparse Canonical Exponent.} Can the product exponent $\varepsilon_k \varepsilon_\ell$ in Theorem~\ref{thm:sparse-canonical} be improved to $\min(\varepsilon_k, \varepsilon_\ell)$ by replacing the elementary Varnavides argument with a direct supersaturation or regularity-free counting argument?
+  \item \textbf{Multidimensional Sparse Canonical Ramsey.} Do quasipolynomial bounds for the multidimensional Szemer\'edi theorem (if established in future work) yield a sparse canonical Gallai--Witt theorem for constellations in $\Z^d$ at density $\exp(-c (\log N)^{\delta})$?
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Behrend1946}
+F.~A. Behrend, \emph{On sets of integers which contain no three terms in arithmetical progression}, Proc. Natl. Acad. Sci. USA \textbf{32} (1946), 331--332.
+
+\bibitem{ErdosGraham1980}
+P.~Erd\H{o}s and R.~L. Graham, \emph{Old and New Problems and Results in Combinatorial Number Theory}, Monographies de L'Enseignement Math\'ematique, vol.~28, Universit\'e de Gen\`eve, 1980.
+
+\bibitem{Gowers2001}
+W.~T. Gowers, \emph{A new proof of Szemer\'edi's theorem}, Geom. Funct. Anal. \textbf{11} (2001), 465--588.
+
+\bibitem{GreenTao2008}
+B.~Green and T.~Tao, \emph{The primes contain arbitrarily long arithmetic progressions}, Ann. of Math. \textbf{167} (2008), 481--547.
+
+\bibitem{KelleyMeka2023}
+Z.~Kelley and R.~Meka, \emph{Strong bounds for 3-progressions}, Proc. 64th IEEE FOCS (2023), 933--973.
+
+\bibitem{LSS2024}
+J.~Leng, A.~Sah, and M.~Sawhney, \emph{Improved bounds for Szemer\'edi's theorem}, arXiv:2402.17995 (2024).
+
+\bibitem{ProveIt2026}
+V.~Reshetnikov (ed.), \emph{Most Consequential Results in the ProveIt Theorem Catalog: A Guide to 60 Selected Result Groups}, snapshot \texttt{6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523}, 1 December 2026 (entries \texttt{A01}, \texttt{B07}, \texttt{B08}, \texttt{C09}).
+
+\bibitem{Schoenfeld1976}
+L.~Schoenfeld, \emph{Sharper bounds for the Chebyshev functions $\theta(x)$ and $\psi(x)$. II}, Math. Comp. \textbf{30} (1976), 337--360.
+
+\bibitem{Varnavides1959}
+P.~Varnavides, \emph{On certain sets of positive density}, J. London Math. Soc. \textbf{34} (1959), 358--360.
+
+\end{thebibliography}
+
+\end{document}

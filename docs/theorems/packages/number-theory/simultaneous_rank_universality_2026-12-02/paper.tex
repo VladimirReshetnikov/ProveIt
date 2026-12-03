@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xcolor,xurl}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\rk}{\operatorname{rank}}
+
+\newcommand{\Sha}{\operatorname{Sha}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\OR}{\operatorname{OR}}
+\newcommand{\gb}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{\!2}}
+\title{Simultaneous rank universality in multiquadratic fields\\[4pt]\large A shared cubic obstruction, independent-set lattices, and arithmetic complexity}
+\author{Research note prepared with AI assistance}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the catalogued analytic Goldfeld and low-Selmer-corank Birch--Swinnerton-Dyer theorems, we classify simultaneous minimal character-rank patterns of arbitrarily many rational elliptic curves over a single totally real multiquadratic field. The quadratic parts of the patterns are completely independent, but their cubic parts must be zero or the same decomposable cubic. Every permitted tuple is realized by a fixed family of pairwise geometrically nonisogenous curves in infinitely many collectively linearly disjoint fields, with full BSD over every intermediate field. As an application, every graph is encoded exactly by the rank-zero intermediate fields of a product of elliptic curves: these fields correspond to binary subspaces whose coordinate support is independent in the graph. The largest such degree is $2^{\alpha(G)}$ and the complete degree census is an invertible triangular transform of the independence polynomial. This gives NP-hard optimization and \#P-complete counting at every fixed positive subfield dimension in the succinct rank-pattern model, despite identical individual rank censuses. We additionally prove an unconditional polynomial-time reduction to simultaneous root-number positivity in explicit arithmetic input: no effective Goldfeld bound or factorization oracle is required. A finite Walsh transform provides a tractable joint census when the number of curves is fixed.
+\end{abstract}
+\noindent\textbf{Status.} New deductive results relative to the stated assumptions; no independent verification of the recent inputs, Lean formalization, or claim of established worldwide priority. The root-number reduction is independent of the new analytic assumptions.
+
+\section{Setting and main theorem}
+Write $V=\F^r$ and let $K=\Q(\sqrt{d_1},\ldots,\sqrt{d_r})$, with independent positive rational squareclasses $d_j$. Write $d_x=\prod_j d_j^{x_j}$ modulo squares, $x\in V$. For each linear subspace $U\le V$, let $F_U=\Q(\sqrt{d_x}:x\in U)$. Kummer theory gives a bijection between subspaces and intermediate fields, preserving inclusion, with $[F_U:\Q]=2^{\dim U}$.
+
+Let $E_1,\ldots,E_m$ be elliptic curves over $\Q$. Say their constituents are \emph{minimal} over $K$ when, for all $i,x$,
+\begin{equation}\label{eq:min}
+ q_i(x):=\rk E_i^{(d_x)}(\Q)=\ord_{s=1}L(E_i^{(d_x)},s)\in\{0,1\}.
+\end{equation}
+The functions $q_i$ are Boolean, using the ring $\F[x_1,\ldots,x_r]/(x_j^2-x_j)$. In an integer sum, use the representatives $0,1$. By rational character decomposition of Mordell--Weil groups and Artin factorization,
+\begin{equation}\label{eq:rank}
+ \rk E_i(F_U)=\ord_{s=1}L(E_i/F_U,s)=\sum_{x\in U}q_i(x).
+\end{equation}
+For the product $X=\prod_i E_i$ these ranks add.
+
+\begin{theorem}[Shared cubic universality]\label{thm:main}
+Assume Inputs G and B below. Given $r,m\ge1$ and Boolean functions $q_1,\ldots,q_m:V\to\F$, the following are equivalent.
+\begin{enumerate}
+\item They are the simultaneous minimal character-rank functions of elliptic curves over one totally real multiquadratic field of degree $2^r$.
+\item There exist three homogeneous linear forms $A,B,C$ on $V$, Boolean quadratics $Q_i$ (degree at most two), and bits $\epsilon_i$ such that
+\begin{equation}\label{eq:class}
+ q_i=Q_i+\epsilon_i ABC\quad(1\le i\le m).
+\end{equation}
+\end{enumerate}
+More strongly, for each fixed $r,m$, base-rank vector $c=(c_i)$ and dyadic-type vector $\epsilon=(\epsilon_i)$, one can fix a tuple of pairwise geometrically nonisogenous rational curves $E_i$ of rank $c_i$. This tuple realizes \emph{every} pattern \eqref{eq:class} with $q_i(0)=c_i$ and those $\epsilon_i$, in infinitely many collectively linearly disjoint totally real fields. Every constituent, every $E_i/F_U$, every inherited quadratic twist over $F_U$, and the product of the $E_i$ over $F_U$ satisfy full BSD.
+\end{theorem}
+
+The obstruction is stronger than the individual classification in \cite{patterns}: two distinct nonzero cubic leading terms cannot occur in the same field, even if each is decomposable. Equivalently, the span of the degree-three parts has dimension at most one, and its nonzero generator, if any, is a decomposable exterior $3$-form (the leading term of $ABC$). For example, $x_1x_2x_3$ and $x_4x_5x_6$ are individually possible for $r\ge6$, but impossible simultaneously. Arbitrary quadratic parts, however, coexist. This contrast is the basis of the complexity application.
+
+\subsection*{Inputs and source scope}
+\begin{description}
+\item[G.] OpenAI family 006.1 \cite{goldfeld}, theorem \texttt{thm:main-density}: for each fixed rational elliptic curve, twists of analytic rank $\ge2$ among signed squarefree parameters $0<|d|\le X$ are $o(X)$. We need neither an effective rate nor a uniform estimate over curves. In particular the same upper bound applies to the positive parameters.
+\item[B.] OpenAI family 002.1 \cite{bsd}, theorem \texttt{thm:main}: full BSD for rational curves whose full $p^\infty$-Selmer corank is zero or one for some prime $p$. By modularity and Gross--Zagier--Kolyvagin, analytic rank zero or one implies algebraic rank equality and finite $\Sha$; the Kummer sequence then identifies Selmer corank with rank. Thus B applies to all minimal constituents. We never assume that low Mordell--Weil rank alone implies low Selmer corank.
+\end{description}
+We also use classical local root-number formulas, quadratic squareclasses, elementary squarefree counting in progressions, and the standard invariance of full BSD under isogeny and compatibility with products and Weil restriction (as in \cite{patterns,tower}). The single-curve local calculation and density induction in \cite{patterns} are the immediate starting point. The joint argument below modifies them by separating private primes and using the same dyadic map for all curves.
+
+\section{The joint obstruction and local gates}
+For an elliptic curve $E/\Q$, let $w(E)$ be its global root number and $w_p(E)$ the local root number. For odd $p$ the local squareclass space $T_p=\Q_p^\times/\Q_p^{\times2}$ has coordinates $(a,b)$ given by valuation parity and unit squareclass. At $2$, use coordinates $(a,b,t)$ with basis $2,-1,5$. For positive squarefree $d$ define the local bit functions by
+\begin{align*}
+ (-1)^{f_{E,p}(z)}&=\left(\frac{-1}{p}\right)^{a(z)}\frac{w_p(E^{(z)})}{w_p(E)}\qquad(p\text{ odd}),\\
+ (-1)^{f_{E,2}(z)}&=(-1)^{b(z)}\frac{w_2(E^{(z)})}{w_2(E)}.
+\end{align*}
+Here the local twist depends only on $z$. At an odd good prime, the bit vanishes: an unramified twist of an unramified two-dimensional representation has root number $+1$, and a ramified quadratic twist has sign $\chi_z(-1)=(-1/p)^{a(z)}$. At the real place the root number is $-1$ for all elliptic curves. The product of the normalizing Legendre factors over the odd prime divisors of $d$ equals $(-1)^{b([d]_2)}$, since the positive odd part of $d$ is congruent to $(-1)^{b}$ modulo $4$. Consequently,
+\begin{equation}\label{eq:local}
+ w(E^{(d)})=w(E)(-1)^{f_{E,2}([d]_2)+\sum_{p\in S_E} f_{E,p}([d]_p)},
+\end{equation}
+where $S_E$ is the set of odd bad primes. This is the normalized formula from \cite{patterns}. It applies also to positive rational squareclasses by taking their positive squarefree representative. Every $f_{E,p}$ vanishes at zero.
+
+\begin{lemma}[Shared dyadic map]\label{lem:necessity}
+For a fixed $K$ and any tuple of rational elliptic curves, the root-number exponent functions have the form \eqref{eq:class}, independently of minimality.
+\end{lemma}
+\begin{proof}
+The map $L_p:V\to T_p$ sending $x$ to $[d_x]_p$ is linear and is the same for every curve. Each $f_{E_i,p}$ at an odd prime is a function of two bits, hence of Boolean degree at most two. Write $L_2=(A,B,C)$ in the fixed coordinates. A function of three bits is quadratic plus a single possible cubic monomial; its coefficient is a bit $\epsilon_i$. Substitution of the linear forms gives \eqref{eq:class} for the root-number exponent. The functional equation identifies this exponent with $q_i$ under \eqref{eq:min}. This proves necessity in Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{lemma}[Programmable gates]\label{lem:gates}
+If $E$ has split multiplicative reduction at an odd $p\equiv1\pmod4$, then $f_{E,p}(a,b)=\OR_2(a,b)=a+b+ab$. At $2$, split multiplicative reduction gives $f_{E,2}=\OR_3(a,b,t)$, while good reduction gives $f_{E,2}=0$.
+\end{lemma}
+\begin{proof}
+The first two assertions are the split multiplicative gates of \cite{patterns}. In brief, the local sign of a split multiplicative curve is $-1$, that of its nontrivial unramified twist is $+1$, and the sign of a ramified twist is $\chi_z(-1)$. At odd $p\equiv1\pmod4$ the last sign is $+1$, while at $2$ it is $(-1)^b$ by the dyadic Hilbert symbol. Normalizing in \eqref{eq:local} therefore gives the indicator of a nonzero class. For good reduction at $2$, the Weil--Deligne representation is unramified with trivial normalized determinant. An unramified quadratic twist has sign $+1$; for a ramified quadratic character the product of its two normalized Gauss sums is $\chi_z(-1)=(-1)^b$. This cancels the normalization, including for the unramified class $5$ where $b=0$. Thus the good dyadic gate is identically zero.
+\end{proof}
+
+\begin{lemma}[Quadratic programming]\label{lem:quad}
+Every Boolean quadratic $h$ on $\F^r$ with $h(0)=0$ is a sum of at most $g=\lfloor r/2\rfloor+1$ gates $\OR_2(U_j,W_j)$, for homogeneous linear forms $U_j,W_j$.
+\end{lemma}
+\begin{proof}
+The polar form $h(x+y)+h(x)+h(y)$ is alternating. Symplectic elimination writes it as the sum of polarizations of at most $\lfloor r/2\rfloor$ products $U_jW_j$. Subtracting those products leaves a linear function. Replacing each product by $\OR_2(U_j,W_j)$ changes only the linear part, which is then corrected by $\OR_2(0,L)=L$. Pad with zero gates if necessary.
+\end{proof}
+
+\section{One universal family of curves}
+\begin{lemma}[Private primes and fixed curves]\label{lem:curves}
+For any $r,m,c,\epsilon$ as in Theorem~\ref{thm:main}, there are pairwise geometrically nonisogenous curves $E_i$ of analytic rank $c_i$, disjoint private sets $P_i$ of $g=\lfloor r/2\rfloor+1$ odd primes congruent to $1\pmod4$, with the following properties: $E_i$ is split multiplicative at $P_i$, good at every $P_j$ for $j\ne i$, and at $2$ is split multiplicative if $\epsilon_i=1$ and good if $\epsilon_i=0$.
+\end{lemma}
+\begin{proof}
+Choose the sets $P_i$ and distinct auxiliary primes $s_i\equiv1\pmod4$ away from them, all at least $5$. Let $P^*=\bigcup_i(P_i\cup\{s_i\})$. For each $i$ use the integral model
+\[
+ D_i:\quad y^2+xy=x^3+B_i,\qquad c_4=1,\quad \Delta=-B_i(1+432B_i).
+\]
+By CRT choose a positive integer $B_i$ divisible by the primes in $P_i\cup\{s_i\}$, odd if $\epsilon_i=0$ and even otherwise, and at every other $p\in P^*$ avoid the two residues $0$ and $-432^{-1}$ (all $p\ge5$). Such choices exist since at most two residues are forbidden. The discriminant is nonzero. At a dividing prime the tangent cone at the node is $y(y+x)$, also at $2$, and the model is minimal because $c_4$ is a unit. Hence reduction is split multiplicative. At the other designated primes it is good; when $B_i$ is odd it is also good at $2$.
+
+Choose a positive squarefree twist $t_i$ of $D_i$ with trivial squareclass at $2$, at all designated primes except $s_i$, and at all other odd bad primes of $D_i$. At $s_i$ prescribe the trivial class if the root number already equals $(-1)^{c_i}$, and otherwise the nontrivial unramified class. Lemma~\ref{lem:gates} and \eqref{eq:local} force the desired sign. Each such set of local prescriptions has positive squarefree density, by Lemma~\ref{lem:density} below. Input G then supplies a twist of analytic rank at most one, necessarily $c_i$. Put $E_i=D_i^{(t_i)}$. All prescribed reduction properties persist. Geometric nonisogeny follows because $j(D_i)$ has negative valuation at a prime of $P_i$ while every $D_j$, $j\ne i$, has integral $j$ there. Potential good reduction, equivalent to integral $j$, is invariant under geometric isogeny (pass to a finite local extension where it is defined). Twisting preserves $j$. None of these choices depends on the desired functions $Q_i,A,B,C$.
+\end{proof}
+
+\begin{lemma}[Positive-density local prescriptions]\label{lem:density}
+Arbitrary local squareclasses at finitely many primes, together with avoidance of any further finite list of primes, provided compatible, are achieved by a positive proportion of positive squarefree integers.
+\end{lemma}
+\begin{proof}
+At an odd prescribed prime choose a residue mod $p^2$ of valuation zero or one with the required unit class. At $2$ use a residue mod $16$ equal to $2^a u$, $a\in\{0,1\}$ and $u$ odd in the required residue class mod $8$. At further forbidden primes take a unit. CRT yields a progression $b\pmod M$ with $p^2\mid M$ but $p^2\nmid b$ for every $p\mid M$ (enlarge $M$ if needed). Expanding $\mu^2(n)=\sum_{k^2\mid n}\mu(k)$ gives the count up to $X$
+\[
+ \frac{X}{M}\prod_{p\nmid M}(1-p^{-2})+O_M(\sqrt X),
+\]
+by summing over $k\le\sqrt X$ coprime to $M$, with one residue mod $Mk^2$ and error $O(1)$ per term. The coefficient is positive.
+\end{proof}
+
+\begin{proof}[Proof of sufficiency in Theorem~\ref{thm:main}]
+Fix the family from Lemma~\ref{lem:curves}. Put $L_2=(A,B,C)$ and for each $i$ form the zero-constant quadratic
+\[
+ h_i=q_i+c_i+\epsilon_i\OR_3(A,B,C).
+\]
+By Lemma~\ref{lem:quad}, choose a list of $g$ binary gates summing to $h_i$. At the primes of $P_i$, prescribe the linear maps $L_p=(U_j,W_j)$ for those gates. At every other odd prime of bad reduction of any of the $E_i$, prescribe $L_p=0$. This is consistent since the private sets are disjoint and every other curve is good there. Denote the finite set of all these primes and $2$ by $T$.
+
+Choose the positive squarefree generators $d_1,\ldots,d_r$ inductively. At stage $j$ prescribe $[d_j]_p=L_p(e_j)$ for every $p\in T$ and exclude all primes outside $T$ occurring in earlier generators, including those of previously constructed fields. Exclude also integers supported entirely on $T$, of which only finitely many are squarefree. By Lemma~\ref{lem:density} a positive-density set remains before excluding the finitely many supported candidates. For each $i$ and each product of the previously chosen generators of the current field, apply G to the fixed twist of $E_i$ by that product. There are only $m2^{j-1}$ fixed curves at this stage. The union of their exceptional sets of positive parameters is $o(X)$, so a new generator exists with every new twist of analytic rank at most one. Earlier twists are unchanged. Each generator has a private prime outside $T$ not occurring in any earlier generator, and later generators avoid it. Thus all generators, across all fields, are collectively independent as squareclasses. Iterating supplies the asserted disjoint fields.
+
+Formula \eqref{eq:local} and the gate prescriptions give root-number exponent $c_i+\epsilon_i\OR_3(A,B,C)+h_i=q_i$. Functional-equation parity, minimal analytic rank and Gross--Zagier--Kolyvagin give \eqref{eq:min}. Input B gives full BSD for each rational constituent. For every $U$ and $a\in V$, the restriction of scalars of $E_i^{(d_a)}/F_U$ is $\Q$-isogenous to $\prod_{x\in U}E_i^{(d_{a+x})}$. The isogeny follows by diagonalizing the multiquadratic character action; dimensions agree, and the isogeny need not be integral on Mordell--Weil lattices. Standard BSD isogeny, product and Weil-restriction identities transfer finiteness of $\Sha$ and the complete formula. This proves the inherited-twist and product claims as well as \eqref{eq:rank}. No density estimate is used for a moving or infinite family of twists.
+\end{proof}
+
+\section{Encoding graphs as rank-zero field lattices}
+For a simple graph $G$ on $[r]=\{1,\ldots,r\}$, let $I_s(G)$ be its number of independent sets of size $s$, $\alpha(G)$ its independence number, and $\mathcal I(G)$ its family of independent sets. For a subspace $U\le V$, define $\supp U=\{j:\exists x\in U,\ x_j=1\}$; this is the union of coordinate supports, not necessarily the support of a single vector of $U$.
+
+\begin{theorem}[Exact graph realization]\label{thm:graph}
+Under G and B, for every $r,m\ge1$ one can fix a product $X=\prod_{i=1}^m E_i$ of pairwise geometrically nonisogenous, rank-zero rational elliptic curves, independent of the graph. Every simple graph $G$ on $r$ vertices with $m$ edges has infinitely many collectively linearly disjoint totally real multiquadratic realizations $K/\Q$ for which
+\begin{equation}\label{eq:poset}
+ \rk X(F_U)=0\quad\Longleftrightarrow\quad\supp U\in\mathcal I(G).
+\end{equation}
+All these fields, including intermediate fields of positive rank, satisfy full BSD for $X$ and its individual factors. The maximal rank-zero intermediate fields are precisely $F_{\F^S}$ for maximal independent sets $S$ of $G$, where $\F^S$ is the coordinate subspace. In particular the maximum rank-zero degree is $2^{\alpha(G)}$.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:main} with all $c_i=\epsilon_i=0$. Label the edges in any order, and set $q_e(x)=x_ax_b$ for $e=\{a,b\}$. The theorem realizes these patterns simultaneously. Equation \eqref{eq:rank} gives
+\[
+ \rk X(F_U)=\sum_{e=\{a,b\}\in E(G)}\sum_{x\in U}x_ax_b.
+\]
+All summands are nonnegative. For an edge, the product vanishes identically on $U$ exactly when at least one of the coordinate functionals $x_a|_U,x_b|_U$ is zero. Indeed, if both are nonzero, they either coincide (and take value $1$ together), or they are independent and their map onto $\F^2$ is surjective. Thus every edge must have an endpoint outside $\supp U$, proving \eqref{eq:poset}. Every permitted $U$ is contained in its coordinate subspace $\F^{\supp U}$, which is also permitted. Maximal permitted subspaces therefore correspond exactly to maximal independent sets, and dimension is at most the maximum size $\alpha(G)$, attained by a coordinate subspace. The edgeless case can alternatively use one curve with the zero pattern.
+\end{proof}
+
+In fact a single edge contributes $0$, $2^{k-1}$, or $2^{k-2}$ to the rank on a $k$-space, according as one coordinate vanishes, the two restrictions are equal and nonzero, or they are independent. The last case requires $k\ge2$. In particular every factor has total rank $2^{r-2}$ over $K$ whenever there is at least one edge.
+
+\begin{theorem}[Degree census and invertibility]\label{thm:census}
+Let $C_k(G)$ count the rank-zero intermediate fields of degree $2^k$ in Theorem~\ref{thm:graph}. For $0\le k\le r$,
+\begin{align}
+ C_k(G)&=\sum_{s=k}^r I_s(G) A_{s,k},\label{eq:census}\\
+ A_{s,k}&=\sum_{j=0}^s(-1)^{s-j}\binom{s}{j}\gb{j}{k}.\label{eq:a}
+\end{align}
+Here $\gb{j}{k}$ is the Gaussian binomial coefficient, zero outside $0\le k\le j$. The transform is triangular with $A_{s,s}=1$ and invertible over $\Z$. In particular $C_1(G)=\sum_s I_s(G)-1$.
+\end{theorem}
+\begin{proof}
+For a fixed independent set $S$ of size $s$, the number of $k$-subspaces with support exactly $S$ is $A_{s,k}$ by inclusion--exclusion on the missing coordinates of $\F^S$. Partition all allowed subspaces by their support. This proves both identities. The only $s$-subspace of $\F^s$ is the full space; no $k$-subspace exists for $s<k$. Thus $I_s=C_s-\sum_{t>s}I_t A_{t,s}$ by descending recursion. For $k=1$, every nonzero binary vector spans one line and has one nonempty support, so $A_{s,1}=1$ for $s\ge1$. For $k=0$, the sole space has empty support and $C_0=1$.
+\end{proof}
+
+\section{Complexity of the joint rank problem}
+\paragraph{Model.} A succinct input consists of $r$ in unary or an explicit variable list and the Boolean quadratic (or shared cubic) coefficients of the $m$ patterns. Every instance of the graph subfamily is arithmetically realizable under G and B. No assertion is made that fields realizing actual ranks can be found with polynomial bit complexity. Section~\ref{sec:explicit} gives a separate polynomial reduction using explicit arithmetic input for root numbers.
+
+\begin{theorem}[Counting and optimization]\label{thm:hard}
+In the succinct graph-pattern model, deciding whether there is a common rank-zero subfield of degree at least $2^k$ is NP-complete. Counting the common rank-zero fields of degree $2^k$ is \#P-complete under polynomial-time Turing reductions for every fixed $k\ge1$, as well as when $k$ is part of the input. At $k=1$ hardness holds under a single-query subtraction/addition reduction, even for bipartite graphs. For each fixed $0<\eta<1$, estimating the maximum rank-zero degree within multiplicative factor $2^{r^{1-\eta}}$ on both sides is NP-hard under polynomial-time reductions.
+\end{theorem}
+\begin{proof}
+The decision assertion follows from Theorem~\ref{thm:graph} and Independent Set. For counting, guess a $k\times r$ matrix in reduced row-echelon form of rank $k$, and accept exactly when its union of nonzero columns is an independent set. There is one such matrix per subspace, so this is a \#P count (fixed-length encoding, no multiple guesses per matrix). At $k=1$, \eqref{eq:census} gives the number of independent sets minus one, and counting independent sets is \#P-complete, even in bipartite graphs, by complementing vertex covers \cite{provan}.
+
+To extend hardness to each fixed $k$, write $G_t=G\sqcup I_t$ for $t$ new isolated vertices. For a $k$-space in $\F^r\oplus\F^t$, let $W$ be its projection on the first summand, $j=\dim W$, and $D$ its intersection with the second summand. Then $\dim D=k-j$, and the space is determined by $W,D$ and a linear map $W\to\F^t/D$. The graph condition is exactly the one on $W$. Hence
+\begin{equation}\label{eq:pad}
+ C_k(G_t)=\sum_{j=0}^k C_j(G)\gb{t}{k-j}2^{j(t-k+j)},
+\end{equation}
+with terms zero if $t<k-j$. In the variable $z=2^t$, this is a degree at most $k$ polynomial in the basis
+\[
+ p_j(z)=\frac{2^{-j(k-j)}z^j\prod_{i=0}^{k-j-1}(z-2^i)}{\prod_{i=0}^{k-j-1}(2^{k-j}-2^i)}.
+\]
+The least nonzero degree of $p_j$ is $j$, so these $k+1$ polynomials are a basis of polynomials of degree at most $k$. Evaluations at $t=0,1,\ldots,k$ uniquely recover all $C_j(G)$ by exact rational interpolation and a triangular solve, in polynomial bit time for fixed $k$. The integer convention in \eqref{eq:pad} agrees with the polynomial at small $t$ because a numerator factor is zero. This is a $k+1$ query reduction from $C_1$; if needed pad the original graph with a known number of isolates to ensure $r\ge k$.
+
+For the degree-approximation claim, replace a graph on $n$ vertices by $t$ disjoint copies, so $r=nt$ and the independence number is $t\alpha(G)$. An estimate within factor $2^{r^{1-\eta}}$ gives an estimate of $\log_2$ of the optimum within $r^{1-\eta}$. Choose polynomially large $t$ with $t>4(nt)^{1-\eta}$, for example any sufficiently large integer power of $n$ with exponent $>(1-\eta)/\eta$. Divide by $t$ and round to recover $\alpha(G)$. For binary rational output the log can be estimated to error at most $1$ using bit lengths, so no high-precision real computation is required. This would solve an NP-complete decision problem. The proof is about approximating degree, not its logarithm by a multiplicative factor.
+\end{proof}
+
+\begin{corollary}[Identical marginals, exponential gap]\label{cor:gap}
+For every $m\ge2$ there are two realizations of the same fixed product of $m$ rank-zero rational elliptic curves over fields of degree $2^{2m}$, having identical per-factor rank histograms at all degrees, identical per-factor complete flag laws, and identical individual and product total ranks over the top field. Yet the largest rank-zero intermediate-field degrees are $2^m$ and $2^{2m-1}$ respectively.
+\end{corollary}
+\begin{proof}
+Compare a matching of $m$ edges on $2m$ vertices with a star of $m$ edges plus $m-1$ isolated vertices. Their independence numbers are $m$ and $2m-1$. Every edge pattern $x_ax_b$ is carried to every other edge pattern by a linear coordinate permutation, so its entire individual rank function on the subspace lattice, including the distribution on uniform flags, has the same isomorphism type. Total rank is $2^{2m-2}$ per factor and $m2^{2m-2}$ for the product in either realization. Theorem~\ref{thm:graph} gives the claimed gap. The equivalences for different factors need not be the same coordinate permutation, which is precisely why joint data matter.
+\end{proof}
+
+\section{An unconditional reduction with explicit arithmetic input}\label{sec:explicit}
+For a rational elliptic curve $E$ and a quadratic subfield $F_{\langle x\rangle}$ with $x\ne0$, Artin factorization gives
+\begin{equation}\label{eq:rootquad}
+ w(E/F_{\langle x\rangle})=w(E)w(E^{(d_x)}).
+\end{equation}
+The following result uses this identity rather than any assumption about ranks.
+
+\begin{theorem}[Explicit root-number hardness]\label{thm:explicit}
+There is an unconditional deterministic polynomial-bit-time map from a finite graph $G$ on $r$ vertices with $m>0$ edges to $m$ integral Weierstrass equations of pairwise geometrically nonisogenous elliptic curves and $r$ positive integer squareclass generators of a totally real degree-$2^r$ multiquadratic field. It satisfies, for every $U\le\F^r$,
+\begin{equation}\label{eq:rootpos}
+ \bigl[w(E_e/F_L)=+1\ \text{for every }e\text{ and every line }L\le U\bigr]
+ \quad\Longleftrightarrow\quad\supp U\in\mathcal I(G).
+\end{equation}
+For fixed $r,m$ the curves themselves can be chosen independent of $G$. Thus the maximum-degree and exact counting hardness reductions of Theorem~\ref{thm:hard} apply to this root-number property on explicit arithmetic inputs, with no Goldfeld, BSD or GRH hypothesis. Only hardness, not membership in NP or \#P on general arithmetic input, is claimed.
+\end{theorem}
+\begin{proof}
+Choose three distinct primes $p\equiv1\pmod4$, $p\ge5$, for each edge slot, with all $3m$ primes distinct. Call their union $P$. For each slot $e$, choose a positive odd $B_e$ by CRT so that $B_e\equiv p\pmod{p^2}$ at its three primes, and $B_e$ avoids $0,-432^{-1}$ modulo every other prime of $P$. Take $E_e:y^2+xy=x^3+B_e$. These curves have good reduction at $2$, split multiplicative reduction at their private primes, and good reduction at all the others. As in Lemma~\ref{lem:curves}, they are geometrically nonisogenous. No adjustment of base signs is needed. The three gates at the private primes of $e=\{a,b\}$ are prescribed to be
+\[
+ \OR_2(x_a,x_b),\quad \OR_2(x_a,0),\quad \OR_2(x_b,0).
+\]
+Their sum is $x_ax_b$.
+
+We construct generators without factoring any discriminant. Let $M$ be the product of $|\Delta(E_e)|$ with all factors belonging to the known primes in $P$ stripped off by repeated division. It is odd and coprime to $P$. Every odd bad prime outside $P$ divides $M$. Choose distinct odd private generator primes $\ell_1,\ldots,\ell_r$ coprime to $M\prod_{p\in P}p$. For each coordinate $j$, impose the following CRT congruences on $d_j$:
+\begin{itemize}
+\item $d_j\equiv1\pmod{8M}$;
+\item at each $p\in P$ whose prescribed gate has coordinate values $(a_j,b_j)$ on $e_j$, choose a unit $u$ with Legendre bit $b_j$ and impose $d_j\equiv p^{a_j}u\pmod{p^2}$;
+\item $d_j\equiv\ell_j\pmod{\ell_j^2}$ and $d_j\equiv1\pmod{\ell_h^2}$ for $h\ne j$.
+\end{itemize}
+The moduli are pairwise coprime. Take the least positive representative. It need not be squarefree, which is harmless: its squareclass has the specified local classes, and the private valuations prove independence without extracting a squarefree part. For $p\mid M$ the congruence forces the trivial local class by Hensel lifting of a square root of $1$. At $2$ the good gate vanishes in any event. Formula \eqref{eq:local} now gives
+\[
+ \frac{w(E_e^{(d_x)})}{w(E_e)}=(-1)^{x_ax_b}.
+\]
+Combining \eqref{eq:rootquad} with the support argument of Theorem~\ref{thm:graph} proves \eqref{eq:rootpos}.
+
+For the bit complexity, the first $3m$ primes $1\pmod4$ lie below a polynomial in $m+1$ by the prime number theorem in the fixed progression mod $4$; trial enumeration and trial division over that range is polynomial. The least positive CRT representatives $B_e$ have bit length $O(m\log(m+2))$. The integer $M$ therefore has polynomial bit length. There are at most $\log_2 M+3m+1$ excluded distinct primes (including $2$). By the prime number theorem, scanning a polynomial range of integers gives $r$ unexcluded primes, testing divisibility by $M$ and the known primes directly. Legendre residues can be found by trial enumeration modulo each polynomially bounded $p$. All CRT moduli and outputs have polynomial bit length, and extended Euclid runs in polynomial bit time. There is no factorization of $M$, no evaluation of a global root number, and no analytic-rank computation in this reduction. The graph ordering affects only the generator prescriptions.
+\end{proof}
+
+\paragraph{Why distinguish the two problems?} The unconditional construction certifies signs over \emph{each quadratic subfield} of $F_U$, not just the sign over $F_U$ itself. The latter can cancel and is a different property. The conditional rank realization additionally forces each rational twist to have actual rank zero or one and base ranks zero, by a nonquantitative density selection. Consequently the arithmetic rank-zero hardness claims remain in the succinct model unless a polynomial-height and polynomial-time simultaneous minimality selection theorem is supplied.
+
+\section{A tractable regime: joint quadratic-subfield statistics}
+\begin{theorem}[Fixed-parameter joint census]\label{thm:fpt}
+For any tuple of the form \eqref{eq:class}, given succinct coefficients and the common forms, the exact joint distribution of the $m$ rank bits on $V$, and hence the joint rank distribution of the $E_i$ over all quadratic subfields, is computable in $2^m\operatorname{poly}(r,m)$ bit operations. For fixed $m$ this is polynomial time. The exponential dependence on the number of curves cannot in general be replaced by a polynomial unless $\mathrm{FP}=\#\mathrm P$, even if only the all-zero count is requested.
+\end{theorem}
+\begin{proof}
+For $u\in\F^m$ compute the signed sum $S(u)=\sum_{x\in V}(-1)^{\sum_i u_iq_i(x)}$. The exponent has the form $Q_u+\epsilon_uABC$ with $Q_u$ quadratic. Partition $V$ into the at most eight fibers of $L=(A,B,C)$. On each nonempty fiber, choose affine coordinates by linear elimination. The cubic is constant there; the remaining exponent is quadratic in the fiber coordinates. A quadratic Gauss sum is evaluated by splitting its alternating polar form into symplectic planes and radical: the plane $xy+ax+by$ has sum $2(-1)^{ab}$; a nonzero linear restriction on the radical gives sum zero and otherwise the radical contributes its size. Include the constant sign. This is polynomial time in $r$ using binary elimination and integers of $O(r)$ bits. The desired counts are obtained by Walsh inversion,
+\[
+ N(b)=2^{-m}\sum_{u\in\F^m}(-1)^{u\cdot b}S(u),\quad b\in\F^m.
+\]
+The fast Walsh transform takes $O(m2^m)$ additions/subtractions on $O(r+m)$-bit integers. Exclude $x=0$ by subtracting one at $b=c$, and translate each surviving bit vector $b$ into the vector of actual quadratic-field ranks $c_i+b_i$ (integer sums). This proves the algorithm. The hardness follows from Theorem~\ref{thm:hard}, since the graph subfamily has $c=0$ and $N(0)-1=C_1(G)$.
+\end{proof}
+
+\section{Comparison, limitations, and verification}
+The source catalog contains a one-curve classification \cite{patterns}, exact single-curve spectra and reconstruction \cite{spectra}, and a polynomial-time single-curve subfield and flag census \cite{census}. It also contains a simultaneous common-twist theorem \cite{common}, whose coprime twist regime gives affine code laws and a permanent encoding in rank densities, and a simultaneous universal tower \cite{tower}. The distinction here is the exact nonlinear joint rank pattern on \emph{all characters of one field}, the shared cubic obstruction, and the lattice of common rank-zero subfields. The explicit root-number reduction is stronger computationally in its own model, while not resolving the nonquantitative minimality selection issue. Related work of Costa and Lozano-Robledo \cite{costa} constructs multiquadratic rank growth under parity hypotheses; it does not provide the joint graph realization in the statement inspected. This is a focused comparison, not an exhaustive literature survey.
+
+The accompanying Python program independently enumerates small binary subspaces, checks the graph-support equivalence and census, checks isolated-vertex interpolation, verifies the Walsh inversion on randomized shared-cubic patterns, and produces a sample of the explicit CRT construction. The tests concern finite algebra and prescribed local squareclasses; they are not verification of analytic inputs, global elliptic-curve ranks, or a substitute for the proofs. No claim is made that a major previously named conjecture beyond the accepted inputs is solved. No changes were made to the GitHub repository.
+
+\begin{thebibliography}{12}
+\bibitem{goldfeld} OpenAI mathematics collection, family 006.1, \emph{Goldfeld's analytic density conjecture and the 2-converse for elliptic curves}, theorem \texttt{thm:main-density}, 7 October 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2d3415404560f46c76445d207f006150044b7051/docs/theorems/web/openai/number-theory/006-goldfelds-conjecture-densities-and-mean/006.1-goldfelds-analytic-density-conjecture.md}{Catalog statement}.
+\bibitem{bsd} OpenAI mathematics collection, family 002.1, \emph{Exact Birch--Swinnerton-Dyer Formula from Low Selmer Corank}, theorem \texttt{thm:main}, 7 October 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2d3415404560f46c76445d207f006150044b7051/docs/theorems/web/openai/number-theory/002-the-full-bsd-formula-from-low-selmer/002.1-exact-birch-swinnerton-dyer-formula.md}{Catalog statement}.
+\bibitem{patterns} ProveIt, \emph{A sharp classification of minimal elliptic-curve rank patterns in real multiquadratic extensions}, 30 November 2026, especially \texttt{thm:main}, \texttt{lem:local}, \texttt{lem:gates}, \texttt{lem:quadratic}, \texttt{lem:ind}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2d3415404560f46c76445d207f006150044b7051/docs/theorems/packages/number-theory/multiquadratic_rank_patterns/rank_patterns.tex}{Source}.
+\bibitem{census} ProveIt, \emph{An exact rank census of multiquadratic fields and their twists}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2d3415404560f46c76445d207f006150044b7051/docs/theorems/packages/number-theory/rank_flag_census/paper.tex}{source}, 1 December 2026.
+\bibitem{spectra} ProveIt, \emph{Exact rank spectra and optimal rank-query reconstruction}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2d3415404560f46c76445d207f006150044b7051/docs/theorems/packages/number-theory/rank_spectra_and_operator_bounds_2026-12-01/papers/rank_spectra.tex}{source}, 1 December 2026.
+\bibitem{common} ProveIt, \emph{Perfect matchings as densities of Mordell--Weil ranks}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2d3415404560f46c76445d207f006150044b7051/docs/theorems/packages/number-theory/twist-ranks-and-split-forests/twist-ranks.tex}{source}, 30 November 2026.
+\bibitem{tower} ProveIt, \emph{A universal multiquadratic tower with exact rank growth and persistent BSD defects}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2d3415404560f46c76445d207f006150044b7051/docs/theorems/packages/number-theory/universal_arithmetic_tower/tower.tex}{source}, 1 December 2026.
+\bibitem{provan} J. S. Provan and M. O. Ball, The complexity of counting cuts and of computing the probability that a graph is connected, \emph{SIAM J. Comput.} 12 (1983), 777--788. \href{https://doi.org/10.1137/0212053}{doi:10.1137/0212053}.
+\bibitem{costa} D. T. Costa and A. Lozano-Robledo, Elliptic curve rank growth in multi-quadratic extensions, \href{https://arxiv.org/abs/2610.31925}{arXiv:2610.31925}, v2, 4 November 2026.
+\end{thebibliography}
+\end{document}

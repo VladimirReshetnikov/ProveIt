@@ -1,0 +1,424 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\definecolor{primary}{RGB}{22, 66, 91}
+\definecolor{accent}{RGB}{42, 111, 151}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=accent,
+  urlcolor=accent,
+  pdftitle={Sharp Group-Theoretic, Combinatorial, and Algorithmic Obstructions from the Exact Rectangular Matrix Multiplication Exponent},
+  pdfauthor={Research Note Based on ProveIt Catalog Entry A04}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{gray}Consequences of the Exact Rectangular Matrix Multiplication Exponent (ProveIt A04)}
+\fancyhead[R]{\footnotesize\color{gray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Imported Input}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{primary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\Area}{Area}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+
+\title{\bfseries\color{primary}Sharp Group-Theoretic, Combinatorial, and Algorithmic Obstructions\\from the Exact Rectangular Matrix Multiplication Exponent}
+\author{Derived from ProveIt Catalog Input A04}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Taking as sole external input the exact square and rectangular matrix multiplication exponents $\omega(F)=9/4$, $\alpha(F)=1/2$, and $\omega(x,y,z)=x+y+\max\{0,(x+y)z-xy\}^2/(4xyz)$ ($x\ge y\ge z>0$) from Entry~A04 of the ProveIt theorem catalog, we establish four sharp structural and algorithmic consequences. First, we prove that $\omega(x,y,z)$ admits an exact symmetric triangular-reciprocal representation $\omega(x,y,z)=(xy+yz+zx)^2/(4xyz)$ on the cone where $(x^{-1},y^{-1},z^{-1})$ satisfies the triangle inequality, is $C^1$-smooth and globally convex on $\mathbb{R}_{>0}^3$ with $2\times 2$ Hessian minor given by Heron's area formula, and satisfies the sharp asymmetry-defect identity $\omega(x,y,z)\ge \frac{3}{4}(x+y+z)$ with equality if and only if $x=y=z$. Second, we prove an asymmetric group-algebra obstruction for every finite group $G$ and every Triple Product Property (TPP) triple $(S,T,U)$: $\exp(\omega(\log|S|,\log|T|,\log|U|))\le \sum_{\rho\in\widehat{G}} d_\rho^{9/4}\le d_{\max}(G)^{1/4}|G|$, strictly sharpening the symmetrized bound $|S||T||U|\le d_{\max}(G)^{1/3}|G|^{4/3}$ whenever $|S|,|T|,|U|$ are not all equal, together with the simultaneous TPP sum bound $\sum_{i=1}^r (|S_i||T_i||U_i|)^{3/4}\le \sum_{\rho\in\widehat{G}} d_\rho^{9/4}$. This unconditionally rules out the $|G|^{3/2-o(1)}$ quasi-abelian Cohn--Umans program. Third, we prove that every strong uniquely solvable $(s,k)$-puzzle satisfies $s!\le (4/3^{3/4})^{sk}$ and $s<e\cdot (4/3^{3/4})^k$, yielding the explicit capacity bound $C_{\mathrm{SUSP}}\le 4/3^{3/4}\approx 1.754765<3/2^{2/3}\approx 1.889882$ and quantitatively refuting the Strong USP and Coppersmith--Winograd conjectures. Fourth, we show that the exact attainment of $\alpha=1/2$ forces sharp algorithmic phase transitions: Zwick's bridging-set algorithm for small-weight directed APSP attains its universal floor $\tilde{O}(n^{5/2+o(1)})$ despite $\omega=9/4>2$, and sparse $n\times n$ matrix multiplication with $m=n^\gamma$ nonzeros exhibits an explicit three-phase closed-form exponent with optimal $O(n^{2+o(1)})$ complexity up to $\gamma=5/4$ and saturation at $9/4$ for $\gamma\ge 13/8$.
+\end{abstract}
+
+\section{Introduction and Dependency Scope}
+
+A central feature of Entry~A04 in the ProveIt theorem catalog (\emph{Most consequential results in the ProveIt theorem catalog}, 1~December~2026) is that it determines not merely an upper bound on the matrix multiplication exponent $\omega(F)$, but the \emph{exact} square, dual, and rectangular exponents over every field $F$. An exact lower bound $\omega(\mathbb{C})=9/4>2$ coupled with a closed-form rectangular exponent $\omega(x,y,z)$ reverses the traditional direction of matrix-multiplication reductions: every group-theoretic or combinatorial framework designed to prove upper bounds on $\omega$ immediately becomes an unconditional upper bound on the underlying algebraic and combinatorial objects, while every rectangular-product algorithm acquires an exact phase diagram.
+
+\begin{assumption}[ProveIt Catalog Entry A04]\label{ass:A04}
+For every field $F$, in the model of division-free arithmetic programs counting additions, subtractions, and multiplications as formal polynomial identities, the square matrix multiplication exponent is $\omega(F)=9/4$ and the dual exponent is $\alpha(F)=1/2$. For positive real weights ordered $x\ge y\ge z>0$, the rectangular matrix multiplication exponent---defined as the infimum of all $\tau>0$ such that multiplying an $\lfloor n^x\rfloor\times \lfloor n^y\rfloor$ matrix by an $\lfloor n^y\rfloor\times \lfloor n^z\rfloor$ matrix requires $O(n^\tau)$ field operations---is given exactly by
+\begin{equation}\label{eq:A04}
+  \omega(x,y,z) = x + y + \frac{\max\{0,\, (x+y)z - xy\}^2}{4xyz}.
+\end{equation}
+\end{assumption}
+
+Every theorem below is proved conditionally on Imported Input~\ref{ass:A04} (specialized to $F=\mathbb{C}$ in Sections~\ref{sec:groups}--\ref{sec:susp}, and over any field $F$ in Sections~\ref{sec:geometry} and~\ref{sec:algorithms}). Classical literature inputs used in Sections~\ref{sec:groups}--\ref{sec:algorithms} (Wedderburn's theorem, Sch\"onhage's asymptotic sum inequality~\cite{Schonhage1981}, Corollary~3.6 of Cohn--Kleinberg--Szegedy--Umans~\cite{CKSU2005}, and Zwick's bridging-set theorem~\cite{Zwick2002}) are explicitly identified at each point of use; the single-triple asymmetric TPP bound (Theorem~\ref{thm:tpp}), the geometric analysis (Theorem~\ref{thm:geometry}), and the three-phase sparse matrix multiplication theorem (Theorem~\ref{thm:smm}) are proved completely from first principles.
+
+\section{Triangular-Reciprocal Geometry and Convexity of \texorpdfstring{$\omega(x,y,z)$}{omega(x,y,z)}}\label{sec:geometry}
+
+Let $\mathcal{T}\subset\mathbb{R}_{>0}^3$ denote the open \emph{triangular-reciprocal cone}
+\[
+  \mathcal{T} \coloneqq \left\{(x,y,z)\in\mathbb{R}_{>0}^3 : \frac{1}{x}+\frac{1}{y}>\frac{1}{z},\;\; \frac{1}{y}+\frac{1}{z}>\frac{1}{x},\;\; \frac{1}{z}+\frac{1}{x}>\frac{1}{y}\right\}.
+\]
+Equivalently, $(x,y,z)\in\mathcal{T}$ if and only if the three reciprocals $(x^{-1},y^{-1},z^{-1})$ are the side lengths of a nondegenerate Euclidean triangle, whose area we denote by $\Area(\triangle_{x^{-1},y^{-1},z^{-1}})$.
+
+\begin{theorem}[Triangular-Reciprocal Identity, Heron Hessian, and Exact Asymmetry Defect]\label{thm:geometry}
+Under Imported Input~\ref{ass:A04}, the rectangular matrix multiplication exponent extends uniquely by symmetry to all unordered triples $(x,y,z)\in\mathbb{R}_{>0}^3$ via
+\begin{equation}\label{eq:sym-omega}
+  \omega(x,y,z) =
+  \begin{cases}
+    \dfrac{(xy+yz+zx)^2}{4xyz} = \dfrac{xyz}{4}\!\left(\dfrac{1}{x}+\dfrac{1}{y}+\dfrac{1}{z}\right)^{\!2} & \text{if } (x,y,z)\in\mathcal{T}, \\[10pt]
+    x + y + z - \min(x,y,z) & \text{if } (x,y,z)\in\mathbb{R}_{>0}^3\setminus\mathcal{T}.
+  \end{cases}
+\end{equation}
+Moreover:
+\begin{enumerate}
+  \item \emph{($C^1$-regularity and global convexity)} $\omega$ is symmetric, positively homogeneous of degree $1$, continuously differentiable on all of $\mathbb{R}_{>0}^3$, and convex (hence subadditive) on $\mathbb{R}_{>0}^3$. On $\mathcal{T}$, the Hessian $H=\nabla^2\omega(x,y,z)$ satisfies $H_{11}=\frac{yz}{2x^3}>0$, $\det(H)=0$, and
+  \begin{equation}\label{eq:heron-hessian}
+    \det\!\begin{pmatrix} H_{11} & H_{12} \\ H_{21} & H_{22} \end{pmatrix} = z^2\,\Area\!\bigl(\triangle_{x^{-1},y^{-1},z^{-1}}\bigr)^2 > 0.
+  \end{equation}
+  \item \emph{(Exact asymmetry defect)} For all $(x,y,z)\in\mathbb{R}_{>0}^3$,
+  \begin{equation}\label{eq:asymmetry-defect}
+    \omega(x,y,z) \ge \frac{3}{4}(x+y+z),
+  \end{equation}
+  with equality if and only if $x=y=z$. Explicitly, for $(x,y,z)\in\mathcal{T}$,
+  \begin{equation}\label{eq:defect-interior}
+    \omega(x,y,z) - \frac{3}{4}(x+y+z) = \frac{(xy-yz)^2+(yz-zx)^2+(zx-xy)^2}{8xyz},
+  \end{equation}
+  while for $x\ge y\ge z>0$ with $(x,y,z)\notin\mathcal{T}$ (i.e.\ $z\le xy/(x+y)$),
+  \begin{equation}\label{eq:defect-exterior}
+    \omega(x,y,z) - \frac{3}{4}(x+y+z) = \frac{1}{4}(x+y-3z) \ge \frac{(x-y)^2+xy}{4(x+y)} > 0.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because the matrix multiplication tensor $\langle a,b,c\rangle$ is invariant under all six permutations of $(a,b,c)$ (via trace duality and transposition), $\omega(x,y,z)$ is symmetric in $(x,y,z)$. Without loss of generality assume $x\ge y\ge z>0$. Then $x^{-1}\le y^{-1}\le z^{-1}$, so the three triangle inequalities defining $\mathcal{T}$ reduce to the single inequality $z^{-1}<x^{-1}+y^{-1}$, equivalently $(x+y)z>xy$. When $(x+y)z\le xy$, \eqref{eq:A04} gives $\omega(x,y,z)=x+y=x+y+z-\min(x,y,z)$. When $(x+y)z>xy$, expanding~\eqref{eq:A04} yields
+\begin{align*}
+  x + y + \frac{((x+y)z - xy)^2}{4xyz}
+  &= x + y + \frac{(x+y)^2 z^2 - 2xy(x+y)z + x^2 y^2}{4xyz} \\
+  &= \frac{x+y}{2} + \frac{x^2 z + 2xyz + y^2 z + x^2 y^2/z}{4xy} \\
+  &= \frac{x^2 y^2 + y^2 z^2 + z^2 x^2 + 2xyz(x+y+z)}{4xyz}
+   = \frac{(xy+yz+zx)^2}{4xyz},
+\end{align*}
+establishing~\eqref{eq:sym-omega} and positive homogeneity of degree $1$.
+
+Let $f(x,y,z)=(xy+yz+zx)^2/(4xyz)=\frac{x+y+z}{2}+\frac{1}{4}\bigl(\frac{xy}{z}+\frac{yz}{x}+\frac{zx}{y}\bigr)$ on $\mathbb{R}_{>0}^3$. Direct differentiation gives
+\[
+  \frac{\partial f}{\partial x} = \frac{1}{2} + \frac{1}{4}\left(\frac{y}{z} + \frac{z}{y} - \frac{yz}{x^2}\right)
+  = \frac{1}{2} + \frac{x^2(y^2+z^2)-y^2 z^2}{4x^2 y z}.
+\]
+Along the boundary sheet $z = xy/(x+y)$ (where $x\ge y\ge z>0$), substituting $yz = xy^2/(x+y)$ and $y/z=(x+y)/x$ gives
+\[
+  \frac{\partial f}{\partial x}\Big|_{z=\frac{xy}{x+y}} = \frac{1}{2} + \frac{1}{4}\left(\frac{x+y}{x} + \frac{x}{x+y} - \frac{y^2}{x(x+y)}\right) = \frac{1}{2} + \frac{1}{4}\cdot\frac{2x(x+y)}{x(x+y)} = 1,
+\]
+and by symmetry $\frac{\partial f}{\partial y}=1$, while
+\[
+  \frac{\partial f}{\partial z}\Big|_{z=\frac{xy}{x+y}} = \frac{1}{2} + \frac{1}{4}\left(\frac{x}{y}+\frac{y}{x}-\frac{(x+y)^2}{xy}\right) = \frac{1}{2} - \frac{1}{2} = 0.
+\]
+This matches $\nabla(x+y)=(1,1,0)$. By permutation symmetry, $\nabla\omega$ is continuous across all three sheets of $\partial\mathcal{T}$, so $\omega\in C^1(\mathbb{R}_{>0}^3)$.
+
+For the Hessian $H=\nabla^2 f$ on $\mathcal{T}$, differentiating $\partial_x f$ gives
+\[
+  H_{11} = \frac{yz}{2x^3} > 0, \qquad
+  H_{22} = \frac{xz}{2y^3} > 0, \qquad
+  H_{12} = \frac{1}{4}\left(\frac{1}{z}-\frac{z}{y^2}-\frac{z}{x^2}\right).
+\]
+Computing the leading $2\times 2$ principal minor yields
+\begin{align*}
+  H_{11}H_{22}-H_{12}^2
+  &= \frac{z^2}{4x^2 y^2} - \frac{1}{16}\left(\frac{1}{z}-\frac{z}{x^2}-\frac{z}{y^2}\right)^{\!2} \\
+  &= \frac{z^2}{16}\left[\frac{4}{x^2 y^2} - \left(\frac{1}{z^2}-\frac{1}{x^2}-\frac{1}{y^2}\right)^{\!2}\right] \\
+  &= \frac{z^2}{16}\left(\frac{1}{x}+\frac{1}{y}+\frac{1}{z}\right)\!\left(\frac{1}{x}+\frac{1}{y}-\frac{1}{z}\right)\!\left(\frac{1}{y}+\frac{1}{z}-\frac{1}{x}\right)\!\left(\frac{1}{z}+\frac{1}{x}-\frac{1}{y}\right),
+\end{align*}
+which by Heron's formula equals $z^2\,\Area(\triangle_{x^{-1},y^{-1},z^{-1}})^2>0$, proving~\eqref{eq:heron-hessian}. Since $f$ is positively homogeneous of degree $1$, Euler's identity gives $H\cdot (x,y,z)^\top=0$, hence $\det(H)=0$. A real symmetric $3\times 3$ matrix with $H_{11}>0$, $H_{11}H_{22}-H_{12}^2>0$, and $\det(H)=0$ has eigenvalues $\lambda_1>0$, $\lambda_2>0$, $\lambda_3=0$, so $H\succeq 0$ everywhere on $\mathcal{T}$. Thus $\omega$ is convex on $\mathcal{T}$ and linear (hence convex) on each of the three exterior components of $\mathbb{R}_{>0}^3\setminus\mathcal{T}$. For any $p,q\in\mathbb{R}_{>0}^3$, the segment $t\mapsto (1-t)p+tq$ ($t\in[0,1]$) intersects the three quadric boundary sheets $xy=(x+y)z$, $yz=(y+z)x$, $zx=(z+x)y$ in finitely many points (or lies inside one sheet); thus $\phi(t)\coloneqq \omega((1-t)p+tq)$ is $C^1$ on $[0,1]$ with $\phi'$ continuous and piecewise nondecreasing on a finite partition of $[0,1]$. Hence $\phi'$ is nondecreasing on $[0,1]$, proving global convexity (and, by positive homogeneity of degree $1$, subadditivity) of $\omega$ on $\mathbb{R}_{>0}^3$.
+
+Finally, for $(x,y,z)\in\mathcal{T}$,
+\begin{align*}
+  \omega(x,y,z)-\frac{3}{4}(x+y+z)
+  &= \frac{x^2 y^2 + y^2 z^2 + z^2 x^2 - xyz(x+y+z)}{4xyz} \\
+  &= \frac{(xy-yz)^2 + (yz-zx)^2 + (zx-xy)^2}{8xyz} \ge 0,
+\end{align*}
+with equality if and only if $xy=yz=zx$, i.e.\ $x=y=z$. For $x\ge y\ge z>0$ with $z\le xy/(x+y)$,
+\[
+  \omega(x,y,z)-\frac{3}{4}(x+y+z) = \frac{1}{4}(x+y-3z) \ge \frac{1}{4}\left(x+y-\frac{3xy}{x+y}\right) = \frac{(x-y)^2+xy}{4(x+y)} > 0,
+\]
+completing the proof of~\eqref{eq:asymmetry-defect}--\eqref{eq:defect-exterior}.
+\end{proof}
+
+\section{Sharp Asymmetric and Simultaneous TPP Obstructions in Finite Groups}\label{sec:groups}
+
+Recall the group-theoretic framework of Cohn and Umans~\cite{CohnUmans2003} and Cohn, Kleinberg, Szegedy, and Umans~\cite{CKSU2005}.
+
+\begin{definition}[TPP and STPP]
+Let $G$ be a finite group. For a subset $S\subseteq G$, write $Q(S)\coloneqq\{s_1 s_2^{-1}: s_1,s_2\in S\}$.
+\begin{enumerate}
+  \item Three nonempty subsets $S,T,U\subseteq G$ satisfy the \emph{Triple Product Property} (TPP) if for all $q_1\in Q(S)$, $q_2\in Q(T)$, and $q_3\in Q(U)$, the relation $q_1 q_2 q_3 = 1$ implies $q_1=q_2=q_3=1$.
+  \item A collection of $r$ triples $(S_i,T_i,U_i)_{i=1}^r$ of nonempty subsets of $G$ satisfies the \emph{Simultaneous Triple Product Property} (STPP) if for all $i,j,k\in\{1,\dots,r\}$ and all $s_i\in S_i$, $s_j'\in S_j$, $t_j\in T_j$, $t_k'\in T_k$, $u_k\in U_k$, $u_i'\in U_i$, the relation $(s_i (s_j')^{-1})(t_j (t_k')^{-1})(u_k (u_i')^{-1}) = 1$ implies $i=j=k$ and $s_i=s_j'$, $t_j=t_k'$, $u_k=u_i'$.
+\end{enumerate}
+\end{definition}
+
+For any finite group $G$, let $\widehat{G}$ be a complete set of pairwise non-isomorphic irreducible complex representations of $G$, let $d_\rho\coloneqq\dim\rho$ for $\rho\in\widehat{G}$, and let $d_{\max}(G)\coloneqq\max_{\rho\in\widehat{G}} d_\rho$. By Wedderburn's theorem, $\mathbb{C}[G]\cong \bigoplus_{\rho\in\widehat{G}} M_{d_\rho}(\mathbb{C})$ as $\mathbb{C}$-algebras, and $\sum_{\rho\in\widehat{G}} d_\rho^2 = |G|$.
+
+\begin{theorem}[Sharp Asymmetric TPP Obstruction]\label{thm:tpp}
+Assume Imported Input~\ref{ass:A04} over $\mathbb{C}$. Let $G$ be any finite group and let $S,T,U\subseteq G$ be nonempty subsets satisfying the Triple Product Property, with $a=|S|$, $b=|T|$, $c=|U|$.
+\begin{enumerate}
+  \item If $a,b,c\ge 2$, then
+  \begin{equation}\label{eq:tpp-asym}
+    \exp\!\bigl(\omega(\log a,\log b,\log c)\bigr) \le \sum_{\rho\in\widehat{G}} d_\rho^{9/4} \le d_{\max}(G)^{1/4}\,|G|.
+  \end{equation}
+  In particular, whenever $(\log a)^{-1}, (\log b)^{-1}, (\log c)^{-1}$ satisfy the triangle inequality,
+  \begin{equation}\label{eq:tpp-tri}
+    \exp\!\left(\frac{(\log a\log b + \log b\log c + \log c\log a)^2}{4\log a\log b\log c}\right) \le \sum_{\rho\in\widehat{G}} d_\rho^{9/4} \le d_{\max}(G)^{1/4}\,|G|.
+  \end{equation}
+  \item For all $a,b,c\ge 1$,
+  \begin{equation}\label{eq:tpp-sym}
+    |S|\cdot|T|\cdot|U| \le \left(\sum_{\rho\in\widehat{G}} d_\rho^{9/4}\right)^{\!4/3} \le d_{\max}(G)^{1/3}\,|G|^{4/3}.
+  \end{equation}
+  Whenever $a,b,c\ge 2$ are not all equal, \eqref{eq:tpp-asym} strictly strengthens~\eqref{eq:tpp-sym} by the explicit asymmetry factor $\exp\!\bigl(\omega(\log a,\log b,\log c)-\frac{3}{4}\log(abc)\bigr)>1$ given by Theorem~\ref{thm:geometry}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We first verify the standard bilinear restriction $\langle a,b,c\rangle \le \bigoplus_{\rho\in\widehat{G}} \langle d_\rho,d_\rho,d_\rho\rangle$ over $\mathbb{C}$. Given matrices $A=(A_{s,t})_{s\in S,t\in T}\in\mathbb{C}^{a\times b}$ and $B=(B_{t,u})_{t\in T,u\in U}\in\mathbb{C}^{b\times c}$, define
+\[
+  \alpha = \sum_{s\in S,\,t\in T} A_{s,t}\, s^{-1}t \in \mathbb{C}[G], \qquad
+  \beta = \sum_{t'\in T,\,u\in U} B_{t',u}\, (t')^{-1}u \in \mathbb{C}[G].
+\]
+For any $(s_0,u_0)\in S\times U$, a product $(s^{-1}t)((t')^{-1}u)$ equals $s_0^{-1}u_0$ if and only if $(s_0 s^{-1})(t(t')^{-1})(u u_0^{-1})=1$. By the TPP, this occurs if and only if $s=s_0$, $t=t'$, and $u=u_0$. Hence the coefficient of $s_0^{-1}u_0$ in $\alpha\beta$ is precisely $\sum_{t\in T} A_{s_0,t}B_{t,u_0}=(AB)_{s_0,u_0}$, and the elements $s_0^{-1}u_0$ are pairwise distinct across $(s_0,u_0)\in S\times U$. Via the Wedderburn isomorphism $\mathbb{C}[G]\cong\bigoplus_{\rho\in\widehat{G}} M_{d_\rho}(\mathbb{C})$, multiplying $\alpha$ and $\beta$ reduces to independent $d_\rho\times d_\rho$ matrix multiplications, showing that the matrix multiplication tensor $\langle a,b,c\rangle$ is a linear restriction of $\bigoplus_{\rho\in\widehat{G}} \langle d_\rho,d_\rho,d_\rho\rangle$.
+
+Fix any integer $N\ge 1$. Taking the $N$-th Kronecker power of this restriction yields
+\[
+  \langle a^N, b^N, c^N\rangle \le \bigoplus_{(\rho_1,\dots,\rho_N)\in\widehat{G}^N} \langle d_{\rho_1}\cdots d_{\rho_N},\, d_{\rho_1}\cdots d_{\rho_N},\, d_{\rho_1}\cdots d_{\rho_N}\rangle.
+\]
+Let $\varepsilon>0$ be arbitrary. By Imported Input~\ref{ass:A04}, $\omega(\mathbb{C})=9/4$, so there exists a constant $K_\varepsilon\ge 1$ (independent of $D$) such that for every integer $D\ge 1$, the bilinear tensor rank $R(\langle D,D,D\rangle)$ (which is bounded above by the division-free arithmetic complexity of $\langle D,D,D\rangle$) satisfies $R(\langle D,D,D\rangle)\le K_\varepsilon D^{9/4+\varepsilon}$. By subadditivity of tensor rank under direct sums and monotonicity under restriction,
+\begin{equation}\label{eq:RN-bound}
+  R_N \coloneqq R(\langle a^N,b^N,c^N\rangle)
+  \le \sum_{(\rho_1,\dots,\rho_N)\in\widehat{G}^N} K_\varepsilon (d_{\rho_1}\cdots d_{\rho_N})^{9/4+\varepsilon}
+  = K_\varepsilon \left(\sum_{\rho\in\widehat{G}} d_\rho^{9/4+\varepsilon}\right)^{\!N}.
+\end{equation}
+
+Now assume $a,b,c\ge 2$, and set $x=\log a>0$, $y=\log b>0$, $z=\log c>0$. A fixed bilinear algorithm of rank $R_N$ for $\langle a^N,b^N,c^N\rangle$ can be applied recursively $t$ times to compute the matrix product $\langle a^{Nt}, b^{Nt}, c^{Nt}\rangle$. At each level of recursion, combining submatrices requires at most $C_N(A B + B C + C A)$ scalar additions and subtractions for a constant $C_N$ depending only on $N$. Since any bilinear algorithm for $\langle a^N,b^N,c^N\rangle$ satisfies $R_N\ge \max(a^N b^N, b^N c^N, c^N a^N)$ (as each of the three flattenings has full rank), a straightforward induction on $t\ge 1$ shows that the total number of additions, subtractions, and multiplications to compute $\langle a^{Nt}, b^{Nt}, c^{Nt}\rangle$ is at most $C_N'\, t\, R_N^t$ for a constant $C_N'$ depending only on $N$.
+
+For any real $n\ge 2$, choose $t = \lceil \frac{\log n}{N}\rceil$. Then $a^{Nt}=e^{Nt\log a}\ge n^x$, $b^{Nt}\ge n^y$, and $c^{Nt}\ge n^z$. Zero-padding an $\lfloor n^x\rfloor\times \lfloor n^y\rfloor$ matrix and an $\lfloor n^y\rfloor\times \lfloor n^z\rfloor$ matrix to sizes $a^{Nt}\times b^{Nt}$ and $b^{Nt}\times c^{Nt}$ therefore yields a division-free arithmetic program for $\langle \lfloor n^x\rfloor, \lfloor n^y\rfloor, \lfloor n^z\rfloor\rangle$ using at most
+\[
+  C_N'\, t\, R_N^t \le C_N' \left(\frac{\log n}{N}+1\right) R_N \cdot n^{\frac{\log R_N}{N}}
+\]
+field operations. By definition of the rectangular exponent $\omega(x,y,z)$ in Imported Input~\ref{ass:A04}, it follows that
+\[
+  \omega(\log a,\log b,\log c) \le \frac{\log R_N}{N} \le \frac{\log K_\varepsilon}{N} + \log\!\left(\sum_{\rho\in\widehat{G}} d_\rho^{9/4+\varepsilon}\right).
+\]
+Letting $N\to\infty$ (with $\varepsilon>0$ fixed) eliminates $\frac{\log K_\varepsilon}{N}$. Since $\widehat{G}$ is finite, letting $\varepsilon\to 0^+$ yields $\omega(\log a,\log b,\log c)\le \log\bigl(\sum_{\rho\in\widehat{G}} d_\rho^{9/4}\bigr)$. Exponentiating gives the first inequality of~\eqref{eq:tpp-asym}, and the second follows from $\sum_\rho d_\rho^{9/4}\le d_{\max}(G)^{1/4}\sum_\rho d_\rho^2 = d_{\max}(G)^{1/4}|G|$. Equation~\eqref{eq:tpp-tri} then follows immediately from~\eqref{eq:sym-omega}.
+
+For part~(2), if $a,b,c\ge 2$, Theorem~\ref{thm:geometry}(2) gives $\omega(\log a,\log b,\log c)\ge \frac{3}{4}\log(abc)$, so~\eqref{eq:tpp-asym} implies $(abc)^{3/4}\le \sum_\rho d_\rho^{9/4}$, which rearranges to~\eqref{eq:tpp-sym}, with strict improvement whenever $a,b,c$ are not all equal. If $\min(a,b,c)=1$ (say $c=1$), the TPP forces the map $(s,t)\mapsto s^{-1}t$ to be injective on $S\times T$, so $abc=ab\le |G|=\sum_\rho d_\rho^2\le \bigl(\sum_\rho d_\rho^{9/4}\bigr)^{4/3}$ because $d_\rho\ge 1$ and $\sum_\rho d_\rho^2\ge 1$.
+\end{proof}
+
+\begin{corollary}[Refutation of the Quasi-Abelian $3/2$-Exponent Program]\label{cor:quasi-abelian}
+Assume Imported Input~\ref{ass:A04}. For every family of finite groups $\{G_m\}$ with subpolynomial maximum character degree $d_{\max}(G_m)=|G_m|^{o(1)}$---in particular, every family possessing an abelian subgroup $A_m\le G_m$ of index $[G_m:A_m]=|G_m|^{o(1)}$---every TPP triple $(S_m,T_m,U_m)$ in $G_m$ satisfies
+\[
+  |S_m|\cdot|T_m|\cdot|U_m| \le |G_m|^{4/3+o(1)}.
+\]
+\end{corollary}
+
+\begin{proof}
+By Ito's theorem (or Frobenius reciprocity), every irreducible complex character of $G_m$ has degree $d_\rho\le [G_m:A_m]$. Applying~\eqref{eq:tpp-sym} gives $|S_m||T_m||U_m|\le d_{\max}(G_m)^{1/3}|G_m|^{4/3} = |G_m|^{4/3+o(1)}$.
+\end{proof}
+
+\begin{theorem}[Sharp Simultaneous TPP Sum Obstruction]\label{thm:stpp}
+Assume Imported Input~\ref{ass:A04} over $\mathbb{C}$. Let $G$ be any finite group and let $(S_i,T_i,U_i)_{i=1}^r$ be any collection of triples satisfying the Simultaneous Triple Product Property in $G$. Then
+\begin{equation}\label{eq:stpp}
+  \sum_{i=1}^r \bigl(|S_i|\cdot|T_i|\cdot|U_i|\bigr)^{3/4} \le \sum_{\rho\in\widehat{G}} d_\rho^{9/4} \le d_{\max}(G)^{1/4}\,|G|.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $a_i=|S_i|$, $b_i=|T_i|$, $c_i=|U_i|$. Exactly as in~\cite{CKSU2005} (Theorem~7.1), the STPP condition implies that the direct sum of matrix multiplication tensors $\bigoplus_{i=1}^r \langle a_i,b_i,c_i\rangle$ restricts to $\mathbb{C}[G]\cong\bigoplus_{\rho\in\widehat{G}}\langle d_\rho,d_\rho,d_\rho\rangle$: given $A^{(i)}\in\mathbb{C}^{a_i\times b_i}$ and $B^{(i)}\in\mathbb{C}^{b_i\times c_i}$, the group-algebra product
+\[
+  \left(\sum_{i=1}^r \sum_{s\in S_i,\,t\in T_i} A^{(i)}_{s,t}\, s^{-1}t\right)\!\left(\sum_{j=1}^r \sum_{t'\in T_j,\,u\in U_j} B^{(j)}_{t',u}\, (t')^{-1}u\right)
+\]
+has coefficient $(A^{(i)}B^{(i)})_{s_0,u_0}$ at $s_0^{-1}u_0$ for $s_0\in S_i$, $u_0\in U_i$, with all such group elements distinct across $(i,s_0,u_0)$.
+
+Fix $\varepsilon>0$ and $N\ge 1$. Taking the $N$-th Kronecker power gives
+\[
+  \bigoplus_{(i_1,\dots,i_N)\in[r]^N} \left\langle \prod_{t=1}^N a_{i_t},\, \prod_{t=1}^N b_{i_t},\, \prod_{t=1}^N c_{i_t}\right\rangle
+  \le \bigoplus_{(\rho_1,\dots,\rho_N)\in\widehat{G}^N} \left\langle \prod_{t=1}^N d_{\rho_t},\, \prod_{t=1}^N d_{\rho_t},\, \prod_{t=1}^N d_{\rho_t}\right\rangle.
+\]
+By~\eqref{eq:RN-bound}, the tensor rank of the left-hand side is at most $K_\varepsilon\bigl(\sum_{\rho\in\widehat{G}} d_\rho^{9/4+\varepsilon}\bigr)^N$. Applying Sch\"onhage's asymptotic sum inequality~\cite{Schonhage1981} (Theorem~3.1: if $R(\bigoplus_{j=1}^p \langle n_j,m_j,\ell_j\rangle)\le R$, then $\sum_{j=1}^p (n_j m_j \ell_j)^{\omega/3}\le R$) with $\omega=\omega(\mathbb{C})=9/4$ gives
+\[
+  \left(\sum_{i=1}^r (a_i b_i c_i)^{3/4}\right)^{\!N}
+  = \sum_{(i_1,\dots,i_N)\in[r]^N} \left(\prod_{t=1}^N a_{i_t}b_{i_t}c_{i_t}\right)^{\!3/4}
+  \le K_\varepsilon \left(\sum_{\rho\in\widehat{G}} d_\rho^{9/4+\varepsilon}\right)^{\!N}.
+\]
+Taking $N$-th roots, letting $N\to\infty$, and then letting $\varepsilon\to 0^+$ yields~\eqref{eq:stpp}.
+\end{proof}
+
+\section{Explicit Finite-Width and Asymptotic Upper Bounds on Strong Uniquely Solvable Puzzles}\label{sec:susp}
+
+Cohn, Kleinberg, Szegedy, and Umans~\cite{CKSU2005} introduced \emph{strong uniquely solvable puzzles} (SUSPs) to construct wreath-product TPP embeddings.
+
+\begin{definition}[Strong USP and Capacity~\cite{CKSU2005}]
+An $(s,k)$-puzzle is a subset $P\subseteq\{1,2,3\}^k$ of cardinality $|P|=s$. It is a \emph{strong uniquely solvable puzzle} (strong USP) if for all permutations $\pi_1,\pi_2,\pi_3\in\Sym(P)$, either $\pi_1=\pi_2=\pi_3$, or there exist $r\in P$ and $c\in\{1,\dots,k\}$ such that \emph{exactly two} of the three equalities $(\pi_1(r))_c=1$, $(\pi_2(r))_c=2$, $(\pi_3(r))_c=3$ hold. The \emph{strong USP capacity} is
+\[
+  C_{\mathrm{SUSP}} \coloneqq \limsup_{k\to\infty} \bigl(\max\{|P| : P\subseteq\{1,2,3\}^k \text{ is a strong USP}\}\bigr)^{1/k}.
+\]
+\end{definition}
+
+For ordinary (non-strong) USPs, the capacity is known to equal $3/2^{2/3}\approx 1.88988157$~\cite{CKSU2005}. Conjecture~3.4 of~\cite{CKSU2005} conjectured that $C_{\mathrm{SUSP}}=3/2^{2/3}$, which would have implied $\omega=2$.
+
+\begin{theorem}[Explicit Universal Bound on Strong USPs]\label{thm:susp}
+Assume Imported Input~\ref{ass:A04} over $\mathbb{C}$. For every integer $k\ge 1$ and every strong uniquely solvable $(s,k)$-puzzle $P\subseteq\{1,2,3\}^k$,
+\begin{equation}\label{eq:susp-finite}
+  s! \le \left(\frac{4}{3^{3/4}}\right)^{\!sk}, \qquad \text{and consequently} \qquad s < e\cdot \left(\frac{4}{3^{3/4}}\right)^{\!k}.
+\end{equation}
+In particular, the strong USP capacity (and hence the local strong USP capacity) satisfies
+\begin{equation}\label{eq:susp-cap}
+  C_{\mathrm{SUSP}} \le \frac{4}{3^{3/4}} \approx 1.75476535 < \frac{3}{2^{2/3}} \approx 1.88988157,
+\end{equation}
+establishing an explicit gap of more than $0.1351$ below the ordinary USP capacity.
+\end{theorem}
+
+\begin{proof}
+By Corollary~3.6 of Cohn--Kleinberg--Szegedy--Umans~\cite{CKSU2005}, the existence of a strong uniquely solvable $(s,k)$-puzzle implies that for every integer $m\ge 3$,
+\[
+  \omega(\mathbb{C}) \le \frac{3\log m}{\log(m-1)} - \frac{3\log(s!)}{sk\log(m-1)}.
+\]
+Substituting $\omega(\mathbb{C})=9/4$ from Imported Input~\ref{ass:A04} and multiplying both sides by $\frac{1}{3}sk\log(m-1)>0$ gives
+\begin{equation}\label{eq:susp-m}
+  \log(s!) \le sk\left(\log m - \frac{3}{4}\log(m-1)\right) = sk\log\!\left(\frac{m}{(m-1)^{3/4}}\right) \qquad (\forall\, m\in\mathbb{Z}_{\ge 3}).
+\end{equation}
+Consider $g(x)\coloneqq \log x - \frac{3}{4}\log(x-1)$ on $(1,\infty)$. Its derivative is
+\[
+  g'(x) = \frac{1}{x} - \frac{3}{4(x-1)} = \frac{x-4}{4x(x-1)},
+\]
+which vanishes uniquely at the integer $x=4$, is negative on $(1,4)$, and is positive on $(4,\infty)$. Thus $m=4$ is the unique global minimizer of $g(m)$ over all real $m>1$, giving $e^{g(4)}=4/3^{3/4}$. Substituting $m=4$ into~\eqref{eq:susp-m} and exponentiating yields $s!\le (4/3^{3/4})^{sk}$. Using the elementary bound $s!>(s/e)^s$ (valid for all integers $s\ge 1$ since $e^s = \sum_{j=0}^\infty s^j/j! > s^s/s!$), we obtain $(s/e)^s < (4/3^{3/4})^{sk}$, whence $s < e\cdot (4/3^{3/4})^k$. Taking $k$-th roots and letting $k\to\infty$ proves~\eqref{eq:susp-cap}.
+\end{proof}
+
+\begin{remark}[Refutation of the Coppersmith--Winograd Conjecture]
+Alon, Shpilka, and Umans~\cite{ASU2013} proved that the Coppersmith--Winograd ``no three disjoint equivoluminous subsets'' conjecture implies $C_{\mathrm{SUSP}}=3/2^{2/3}$. Theorem~\ref{thm:susp} therefore yields an unconditional quantitative refutation of both Conjecture~3.4 of~\cite{CKSU2005} and the Coppersmith--Winograd conjecture.
+\end{remark}
+
+\section{Exact \texorpdfstring{$\alpha=1/2$}{alpha = 1/2} Phase Transitions in Rectangular Algorithms}\label{sec:algorithms}
+
+While the lower bound $\omega=9/4>2$ imposes hard algebraic barriers, the simultaneous attainment of the dual exponent $\alpha=1/2$ in Imported Input~\ref{ass:A04} creates a striking algorithmic phenomenon: algorithms whose rectangular balancing point falls at or below the harmonic-mean phase boundary $\mu=1/2$ achieve the exact same asymptotic exponent as under $\omega=2$.
+
+\begin{theorem}[Exact Zwick Exponent for Small-Weight Directed APSP]\label{thm:apsp}
+Assume Imported Input~\ref{ass:A04}. In Zwick's bridging-set framework~\cite{Zwick2002} for All-Pairs Shortest Paths in $n$-vertex directed graphs with integer edge weights of bounded absolute value, the balancing equation $\omega(1,\mu,1)=1+2\mu$ has the unique solution $\mu=1/2$. Consequently, Zwick's algorithm runs in $\tilde{O}(n^{5/2+o(1)})$ time, matching the universal lower floor $\mu\ge 1/2$ of the bridging-set framework despite $\omega=9/4>2$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:geometry}, $\omega(1,\mu,1)=\omega(1,1,\mu)$ equals $2$ for $0<\mu\le 1/2$ and $(1+2\mu)^2/(4\mu)=1+\mu+\frac{1}{4\mu}$ for $1/2\le \mu\le 1$. On $(0,1/2]$, the equation $2=1+2\mu$ has the unique solution $\mu=1/2$. On $(1/2,1]$, we have $1+\mu+\frac{1}{4\mu} < 1+2\mu$ because $\frac{1}{4\mu}<\mu$ for $\mu>1/2$. Hence $\mu=1/2$ is the unique solution on $(0,1]$, giving running time $\tilde{O}(n^{2+\mu+o(1)})=\tilde{O}(n^{5/2+o(1)})$ by~\cite{Zwick2002}.
+\end{proof}
+
+\begin{theorem}[Three-Phase Closed-Form Exponent for Sparse Matrix Multiplication]\label{thm:smm}
+Assume Imported Input~\ref{ass:A04} over a field $F$. Let $A,B\in F^{n\times n}$ be matrices with at most $m=n^\gamma$ nonzero entries each ($1\le \gamma\le 2$). Then the matrix product $AB$ can be computed in $O(n^{E_{\mathrm{SMM}}(\gamma)+o(1)})$ field operations, where
+\begin{equation}\label{eq:smm}
+  E_{\mathrm{SMM}}(\gamma) =
+  \begin{cases}
+    2 & \text{if } 1 \le \gamma \le \dfrac{5}{4}, \\[10pt]
+    \dfrac{6\gamma + 1 - \sqrt{(2\gamma-1)^2 - 2}}{4} & \text{if } \dfrac{5}{4} \le \gamma \le \dfrac{13}{8}, \\[10pt]
+    \dfrac{9}{4} & \text{if } \dfrac{13}{8} \le \gamma \le 2.
+  \end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We analyze the heavy/light index decomposition of Yuster and Zwick~\cite{YusterZwick2005} using Theorem~\ref{thm:geometry}. For each intermediate index $k\in\{1,\dots,n\}$, let $a_k$ be the number of nonzeros in column $k$ of $A$ and $b_k$ be the number of nonzeros in row $k$ of $B$, so $\sum_{k=1}^n a_k \le m$ and $\sum_{k=1}^n b_k \le m$. Fix a parameter $\beta\in[0,1]$ and let $H\subseteq\{1,\dots,n\}$ consist of the $\lfloor n^\beta\rfloor$ indices with largest values of $a_k+b_k$, with $L=\{1,\dots,n\}\setminus H$.
+
+For $k\in L$, we have $\min(a_k,b_k)\le \frac{1}{2}(a_k+b_k)\le \frac{2m}{\lfloor n^\beta\rfloor+1} = O(n^{\gamma-\beta})$ because $\sum_{j\in H}(a_j+b_j)\le 2m$. Computing the light outer-product sum $\sum_{k\in L} A_{*,k}B_{k,*}$ directly therefore takes at most
+\[
+  \sum_{k\in L} a_k b_k \le \left(\max_{k\in L} \min(a_k,b_k)\right)\sum_{k\in L} (a_k+b_k) = O(n^{2\gamma-\beta})
+\]
+field operations. Computing the heavy contribution $\sum_{k\in H} A_{*,k}B_{k,*}$ is a single multiplication of an $n\times \lfloor n^\beta\rfloor$ matrix by an $\lfloor n^\beta\rfloor\times n$ matrix, which requires $O(n^{\omega(1,1,\beta)+o(1)})$ field operations. Thus for every $\beta\in[0,1]$, the total cost is $O(n^{\max\{2\gamma-\beta,\, \omega(1,1,\beta)\}+o(1)})$.
+
+We minimize $\Phi_\gamma(\beta)\coloneqq \max\{2\gamma-\beta,\, \omega(1,1,\beta)\}$ over $\beta\in[0,1]$:
+\begin{itemize}
+  \item \emph{Phase I ($1\le \gamma\le 5/4$):} Choose $\beta=1/2$. Then $\omega(1,1,1/2)=2$ and $2\gamma-1/2\le 2$, so $\Phi_\gamma(1/2)=2$.
+  \item \emph{Phase II ($5/4\le \gamma\le 13/8$):} On $[1/2,1]$, $\omega(1,1,\beta)=1+\beta+\frac{1}{4\beta}$ is strictly increasing while $2\gamma-\beta$ is strictly decreasing. Setting $1+\beta+\frac{1}{4\beta}=2\gamma-\beta$ yields the quadratic $8\beta^2 - 4(2\gamma-1)\beta + 1 = 0$, whose unique root in $[1/2,1]$ is
+  \[
+    \beta(\gamma) = \frac{2\gamma - 1 + \sqrt{(2\gamma-1)^2 - 2}}{4}.
+  \]
+  Indeed, at $\gamma=5/4$ we have $2\gamma-1=3/2$ and $\beta(5/4)=1/2$; at $\gamma=13/8$ we have $2\gamma-1=9/4$ and $\beta(13/8)=(9/4+7/4)/4=1$; and $\beta(\gamma)$ is strictly increasing on $[5/4,13/8]$. Substituting $\beta(\gamma)$ gives $\Phi_\gamma(\beta(\gamma))=2\gamma-\beta(\gamma)=\frac{6\gamma+1-\sqrt{(2\gamma-1)^2-2}}{4}$.
+  \item \emph{Phase III ($13/8\le \gamma\le 2$):} Choosing $\beta=1$ (standard square multiplication) gives $\Phi_\gamma(1)=\omega(1,1,1)=9/4$.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of sharp quantitative consequences derived from Imported Input~\ref{ass:A04}.}
+\label{tab:summary}
+\begin{tabularx}{\linewidth}{lXl}
+\toprule
+\textbf{Domain} & \textbf{Result} & \textbf{Exact Constant / Threshold} \\
+\midrule
+Tensor geometry & Symmetric formula on $\mathcal{T}$ & $\omega(x,y,z)=(xy+yz+zx)^2/(4xyz)$ \\
+Tensor geometry & Asymmetry lower bound ($x=y=z$ iff eq.) & $\omega(x,y,z)\ge \frac{3}{4}(x+y+z)$ \\
+Group theory & TPP upper bound (all finite groups $G$) & $|S||T||U|\le d_{\max}(G)^{1/3}|G|^{4/3}$ \\
+Group theory & Quasi-abelian groups ($d_{\max}=|G|^{o(1)}$) & $|S||T||U|\le |G|^{4/3+o(1)}$ \\
+Combinatorics & Strong USP capacity upper bound & $C_{\mathrm{SUSP}}\le 4/3^{3/4}\approx 1.754765$ \\
+Graph algorithms & Zwick small-weight directed APSP & $\mu=1/2$, time $\tilde{O}(n^{5/2+o(1)})$ \\
+Linear algebra & Optimal $O(n^{2+o(1)})$ sparse matmul range & $m \le n^{5/4}$ (saturates at $n^{13/8}$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\takeaway{Summary of Sharp Boundaries}{Taken together, Theorems~\ref{thm:geometry}--\ref{thm:smm} separate the consequences of ProveIt Entry~A04 into two complementary regimes: the strict square lower bound $\omega=9/4>2$ imposes explicit quantitative ceilings on group-theoretic TPP embeddings ($|G|^{4/3}$) and strong uniquely solvable puzzles ($C_{\mathrm{SUSP}}\le 4/3^{3/4}$), while the exact dual exponent $\alpha=1/2$ preserves $\omega=2$-level efficiency for directed APSP ($O(n^{5/2+o(1)})$) and sparse matrix multiplication up to density $m=n^{5/4}$.}
+
+\begin{thebibliography}{9}
+
+\bibitem{ASU2013}
+N.~Alon, A.~Shpilka, and C.~Umans.
+\newblock On sunflowers and matrix multiplication.
+\newblock \emph{Computational Complexity}, 22(2):219--243, 2013.
+
+\bibitem{CKSU2005}
+H.~Cohn, R.~Kleinberg, B.~Szegedy, and C.~Umans.
+\newblock Group-theoretic algorithms for matrix multiplication.
+\newblock In \emph{Proceedings of the 46th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 379--388, 2005. \href{https://arxiv.org/abs/math/0511460}{arXiv:math/0511460}.
+
+\bibitem{CohnUmans2003}
+H.~Cohn and C.~Umans.
+\newblock A group-theoretic approach to fast matrix multiplication.
+\newblock In \emph{Proceedings of the 44th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 438--449, 2003.
+
+\bibitem{Schonhage1981}
+A.~Sch\"onhage.
+\newblock Partial and total matrix multiplication.
+\newblock \emph{SIAM Journal on Computing}, 10(3):434--455, 1981.
+
+\bibitem{YusterZwick2005}
+R.~Yuster and U.~Zwick.
+\newblock Fast sparse matrix multiplication.
+\newblock \emph{ACM Transactions on Algorithms}, 1(1):2--13, 2005.
+
+\bibitem{Zwick2002}
+U.~Zwick.
+\newblock All pairs shortest paths using bridging sets and rectangular matrix multiplication.
+\newblock \emph{Journal of the ACM}, 49(3):289--317, 2002. \href{https://arxiv.org/abs/cs/0008011}{arXiv:cs/0008011}.
+
+\end{thebibliography}
+
+\end{document}

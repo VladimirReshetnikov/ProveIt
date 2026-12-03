@@ -1,0 +1,240 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xurl,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathcal E}\newcommand{\Sset}{\mathcal S}
+\DeclareMathOperator{\rank}{rank}\DeclareMathOperator{\Tr}{Tr}\DeclareMathOperator{\Rea}{Re}\DeclareMathOperator{\Ima}{Im}
+\title{The two--three rank barrier in rational correlation matrices\\[3pt]\large Undecidability inside strictly feasible spectrahedra with explicit local certificates}
+\author{Research note prepared for the ProveIt project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the catalogued rational Hilbert-tenth theorem, we prove that the minimum rank of a rational correlation matrix satisfying given homogeneous linear constraints is uncomputable even when it is promised to be either two or three. Every instance contains the identity, has rational positive definite points arbitrarily close to it satisfying all sign inequalities strictly, admits an explicit integral rank-three solution, and has certified rank-two realizations over each of three fixed real quadratic fields. Thus rank two is attained over the reals and over every $p$-adic field (for the algebraic constraints), and arbitrarily accurate rational rank-two approximations always exist. The constraints use a fixed finite coefficient alphabet and bounded support, and their number and the matrix order are linear in an arithmetic-circuit presentation of the input. The proof uses a stereographic bounded-scale encoding and a doubled unit-circle multiplication gadget whose two terms cancel in dimension three. Every rank-two feasible point is extreme even in the full elliptope, and a rational rank-three extreme point of the constrained set is supplied. The transfer is unconditional; only the undecidability conclusion uses the catalogued theorem. An exact compiler and independent witness checker accompany the manuscript.
+\end{abstract}
+
+\section{Statement and scope}
+For $N\ge 3$, the elliptope is the compact convex set
+\[
+\E_N=\{C\in\R^{N\times N}: C=C^T,\ C\succeq0,\ C_{ii}=1\ (1\le i\le N)\}.
+\]
+We consider the intersection $\Sset$ of $\E_N$ with finitely many homogeneous integer linear equations in its off-diagonal entries and inequalities of the form $C_{ij}\ge0$. The rank is the rank of the correlation matrix, not the rank of a larger block-diagonal LMI presentation of the inequalities. For a subfield $F\subseteq\R$, let $r_F(\Sset)$ denote the least rank among matrices in $\Sset\cap F^{N\times N}$. Rank is independent of whether it is computed over $F$ or $\R$ for such matrices.
+
+\medskip
+\noindent\textbf{Arithmetic premise (H).} The rational solvability problem for integer polynomials, with the number of variables part of the input, has Turing degree $0'$. This is the theorem and degree corollary of OpenAI family 004 as recorded in the ProveIt web catalog \cite{H10}. We take it as an assumption in accordance with the research brief, rather than rechecking its arithmetic proof. In particular, we use Turing completeness, not an unproved assertion of many-one completeness for the halting set.
+
+\begin{theorem}[Uniform rank gap]\label{main}
+There is an effective map from any integer polynomial $f$ to an instance $\Sset_f$ as above, with two marked indices $a,b$, such that:
+\begin{enumerate}
+\item Every feasible matrix satisfies $C_{ab}=0$. Every instance contains $I_N$ and an explicitly supplied rank-three matrix with entries in $\{-1,0,1\}$.
+\item There are explicitly supplied Gram factorizations of rank two with coordinates in each of the fields $K_d=\Q(\sqrt d)$, $d=2,17,34$. Each of the two real embeddings of every certificate satisfies all constraints, with the designated sign inequalities strict.
+\item The exact rational rank is
+\[
+\boxed{\quad r_\Q(\Sset_f)=
+\begin{cases}2,&\exists x\in\Q^n\quad f(x)=0,\\
+3,&\text{otherwise.}\end{cases}\quad}
+\]
+\item For every rational $0<\epsilon<1$, a rational feasible positive definite matrix $C_\epsilon$ can be computed with all sign inequalities strict, $\|C_\epsilon-I_N\|_{\max}\le\epsilon$, and $\lambda_{\min}(C_\epsilon)\ge1-\epsilon$.
+\item Each equation uses at most 162 off-diagonal entries with integer coefficients of absolute value at most $32768$. The matrix order and the number of constraints are $O(L)$, where $L$ is the size of a straight-line arithmetic circuit with constants $0,1$ for $f$, including input nodes. The constant in the $O$ bound is absolute.
+\end{enumerate}
+All five conclusions, as statements about the reduction, hold independently of (H). Under (H), determining $r_\Q$ on these promised inputs has Turing degree $0'$, even with the four supplied factorizations.
+\end{theorem}
+
+The important feature is the simultaneous promise. The ordinary convex feasibility problem is trivial, the minimum real rank is known, and every input has a rational solution of rank at most three. It is the exact rational rank-two question that is undecidable. Unlike the previously catalogued rank-three/four gap for faithful orthogonal representations \cite{orth}, this is a rank-two/three result for unit-diagonal positive semidefinite matrices, using general linear equations and coordinate sign inequalities rather than a graph alone. The two models are different; neither theorem is claimed to subsume the other in all respects.
+
+\section{A bounded arithmetic system with local witnesses}\label{arithmetic}
+We first adapt the selector of \cite{orth} and the bounded-scale idea of \cite{octic}. Set
+\[
+ h(s)=(s^2-2)(s^2-17)(s^2-34),\qquad g(x,s)=h(s)f(x).
+\]
+Since $h$ has no rational zero, $g=0$ over $\Q$ is equivalent to $f=0$ over $\Q$ after existentially quantifying $s$. On the other hand $g$ vanishes for $x=0$, $s=\sqrt d$ in each $K_d$.
+
+Choose an arithmetic circuit for $g$ using inputs, constants 0 and 1, addition, subtraction and multiplication. All integer constants can be made from 0 and 1 by binary doubling, addition and subtraction. Denote its output node by $o$, its nodes by $j$, and the value at node $j$ by $b_j$. Introduce bounded scalar variables $\tau,\alpha,w_j$ with the following polynomial equations:
+\begin{align}
+ \tau+\alpha^2&=2,\label{scale}\\
+ w_j&=0 \quad\text{(constant 0)},\nonumber\\
+ w_j&=\tau \quad\text{(constant 1)},\nonumber\\
+ w_j&=w_u\pm w_v\quad\text{(addition or subtraction)},\nonumber\\
+ \tau w_j&=w_uw_v\quad\text{(multiplication)},\label{gates}\\
+ w_o&=0.\nonumber
+\end{align}
+There are no gate equations for input nodes. We require each scalar to lie in $[-4,4]$. The equations have degree at most two and at most three terms. In each equation, the sum of the maximal exponent of each distinct variable is at most four, even for repeated gate operands.
+
+\begin{lemma}[Bounded decoding and lifting]\label{bounded}
+Every rational solution of \eqref{scale}--\eqref{gates} gives a rational zero of $f$. Conversely any rational zero of $f$ gives a solution with all scalar absolute values strictly less than 2. For each $d=2,17,34$, one can compute a solution in $K_d$ with all scalar absolute values strictly less than 2 under both real embeddings.
+\end{lemma}
+\begin{proof}
+If the solution is rational then $\tau\ne0$ by \eqref{scale}, since $\alpha^2=2$ has no rational solution. Dividing every $w_j$ by $\tau$ recovers a circuit evaluation: the multiplication equation becomes $b_j=b_ub_v$. The output is zero, so $g=0$ and hence $f=0$.
+
+For the reverse direction, take a circuit evaluation with $g=0$. Over $\Q$ one can take any rational zero of $f$ and $s=0$. Over $K_d$ take the explicit inputs above. Let $M\ge1$ bound the absolute values of all $b_j$ in all real embeddings of the chosen field. Choose rational $\alpha$ approaching $\sqrt2$ from below until $0<\tau=2-\alpha^2<1/(1+M)$. This is effective; for example, try denominators $2^k$ and numerators $\lfloor\sqrt{2\cdot 2^{2k}}\rfloor$. Put $w_j=\tau b_j$. Then $|\alpha|<2$, $|\tau|<1$, $|w_j|<1$, and every equation follows from the circuit semantics. The same rational scale works for both real embeddings of $K_d$ by the choice of $M$. A bound on $a+b\sqrt d$ is $|a|+d|b|$.
+\end{proof}
+
+The use of a rationally nonzero scale is essential: compactification by naive homogenization can add rational points at infinity. Here the scale can be arbitrarily small in the real topology without ever vanishing over $\Q$. No existential definition of the integers in the rationals is assumed.
+
+\section{Arithmetic on a rank-two elliptope}\label{gadget}
+\subsection{An exact coordinate gauge}
+Fix distinct anchors $a,b$ and impose $C_{ab}=0$. For any matrix of rank two satisfying this condition, the principal block on $a,b$ is $I_2$. Its Schur complement vanishes. Consequently
+\begin{equation}\label{gram}
+ C_{ij}=X_iX_j+Y_iY_j,\qquad X_i=C_{ai},\quad Y_i=C_{bi},
+ \qquad X_i^2+Y_i^2=1.
+\end{equation}
+This holds over any field of characteristic zero for symmetric matrices with unit diagonal and rank two, regardless of positive semidefiniteness. In particular a rational rank-two matrix has rational coordinates in this gauge, not merely coordinates in some algebraic extension. The converse construction by Gram products is positive semidefinite over $\R$.
+
+To represent each bounded scalar $v\in[-4,4]$, introduce a fresh chart index $i$ and impose $C_{ai}\ge0$. In rank two, encode and decode by
+\begin{equation}\label{chart}
+ (X_i,Y_i)=\left(\frac{16-v^2}{16+v^2},\frac{8v}{16+v^2}\right),
+ \qquad v=\frac{4Y_i}{1+X_i}.
+\end{equation}
+These formulas are inverse on the closed right semicircle. The denominator $1+X_i$ is at least one, and $|Y_i|\le1$, so $|v|\le4$. For $|v|<2$, the first coordinate is strictly positive. All formulas preserve rationality and the fields $K_d$.
+
+\subsection{Conjugation, swapping and multiplication}
+Use formal unit complex pairs $z_i=X_i+\mathrm iY_i$ with $X_i^2+Y_i^2=1$. This is merely notation for a pair of field elements with the usual multiplication; it also works in the quadratic algebra $F[\mathrm i]$ when $F$ contains a square root of $-1$. Then $z_i^{-1}=\overline z_i$. A new node $v'$ can be forced to be the conjugate of $v$ by the homogeneous linear equations
+\[
+ C_{av'}=C_{av},\qquad C_{bv'}=-C_{bv}.
+\]
+A swapped copy $w'$ is forced by $C_{aw'}=C_{bv}$ and $C_{bw'}=C_{av}$. These prescriptions apply to fresh indices even if the original operands coincide.
+
+\begin{lemma}[Doubled multiplication gadget]\label{multiply}
+There is a constant-size linear gadget forcing $z_r=z_uz_v$ at rank two. In addition, when every non-anchor original node is assigned either $e_3$ or $-e_3$ in dimension three, the gadget can be extended to a Gram representation satisfying all its equations, with $r=e_3$.
+\end{lemma}
+\begin{proof}
+Create four fresh nodes $v_+,v_-,w_+,w_-$. Both $v_\pm$ are constrained to be conjugates of $v$ in rank two, and both $w_\pm$ are constrained to be swapped copies of $v$. Create another fresh node $r$ and impose
+\begin{align}
+ 2C_{ar}&=C_{u v_+}+C_{u v_-},\
+ 2C_{br}&=C_{u w_+}+C_{u w_-}.\label{average}
+\end{align}
+By \eqref{gram} the first right-hand side is $2(X_uX_v-Y_uY_v)$ and the second is $2(X_uY_v+Y_uX_v)$. Thus the two equations are exactly complex multiplication. Conversely that multiplication and the stipulated copies give unit vectors, since the norm is multiplicative.
+
+For the dimension-three representation take the anchors $e_1,e_2$ and set $v_+,w_+,r=e_3$, $v_-,w_-=-e_3$. Both anchor coordinates of all non-anchor nodes vanish, so the copy equations hold. Each right-hand side of \eqref{average} cancels for either sign of $u$, proving the result. Freshness of the nodes ensures that no term in any equation is a diagonal entry.
+\end{proof}
+
+A constant node $c$ representing $1+0\mathrm i$ in rank two is obtained by multiplying any chart node $z$ by a new conjugate node $\overline z$. This avoids fixing any off-diagonal entry to a nonzero constant. In rank three, $c=e_3$ is permitted. The identity matrix satisfies all the gadget equations because they are homogeneous and off-diagonal.
+
+\section{Compiling the bounded arithmetic system}\label{compiler}
+We describe a generic exact compilation of every equation from Section~\ref{arithmetic}. Use a chart node for each scalar. Let a particular polynomial equation be
+\[
+ P(v)=\sum_{\beta} p_\beta\prod_j v_j^{\beta_j}=0,
+ \qquad m_j=\max_\beta\beta_j,\qquad D=\sum_j m_j\le4.
+\]
+After substituting \eqref{chart} and clearing denominators it is equivalent, at rank two under the chart signs, to
+\begin{equation}\label{clear}
+ \sum_\beta p_\beta4^{|\beta|}
+ \prod_j Y_j^{\beta_j}(1+X_j)^{m_j-\beta_j}=0.
+\end{equation}
+Now use the Laurent identities
+\[
+ 2Y_j=-\mathrm i z_j+\mathrm i z_j^{-1},\qquad
+ 2(1+X_j)=2+z_j+z_j^{-1}.
+\]
+Multiplying \eqref{clear} by $2^D$ produces a Laurent polynomial with Gaussian-integer coefficients. Write it as
+\begin{equation}\label{laurent}
+ \sum_{k}(A_k+\mathrm i B_k)\prod_j z_j^{k_j}=0.
+\end{equation}
+Here $|k_j|\le m_j$, and the expression is real on unit pairs because \eqref{clear} is real. For each monomial use conjugation and the multiplication gadget to construct a node $q_k$ representing its value, or the constant node $c$ for the empty monomial. The final single real equation is
+\begin{equation}\label{lin}
+ \sum_k\bigl(A_k C_{a q_k}-B_k C_{b q_k}\bigr)=0.
+\end{equation}
+At rank two, all the intermediate nodes are forced by their operands, so this is equivalent to the original bounded scalar equation. Conversely, given any bounded scalar solution in an ordered field, all chart nodes and all intermediate nodes are computable using \eqref{chart} and the pair multiplication formulas. They solve the system. At rank three all non-anchor chart and ordinary auxiliary nodes can be $e_3$, using the plus/minus choices of Lemma~\ref{multiply}; in particular \eqref{lin} holds because both anchor coordinates vanish. The chart inequalities hold with equality in this witness.
+
+\paragraph{Size and alphabet.}
+There are at most $\prod_j(2m_j+1)\le3^D\le81$ distinct Laurent monomials, since $2m+1\le3^m$ for nonnegative integers $m$. Thus \eqref{lin} has at most 162 terms. Every source equation has $\sum_\beta|p_\beta|\le4$ and degree at most two. In the Gaussian-integer $\ell^1$ norm $|a+\mathrm ib|_1=|a|+|b|$, each factor $2Y$ has coefficient sum 2, and each factor $2(1+X)$ has coefficient sum 4. Hence the sum of Gaussian coefficient norms in \eqref{laurent} is at most
+\[
+ 4\cdot 4^2\cdot 4^4=16384.
+\]
+This also bounds each aggregated coefficient in \eqref{lin}; we allow the conservative alphabet $[-32768,32768]\cap\Z$. The other equations have at most three terms and coefficients $\pm1,\pm2$. Each monomial uses at most $D\le4$ factors and therefore a constant number of auxiliary nodes and equations. There is one source equation per non-input gate plus the two global equations and one chart node per scalar. The selector has constant circuit size. The output matrix order and constraint count are consequently $O(L)$. This is a count of constraints and vertices, not a claim that every algebraic certificate has bit length linear in a succinct circuit description.
+
+\section{Proof of the main theorem and local consequences}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Construct the system of Sections~\ref{arithmetic}--\ref{compiler}. The principal block $I_2$ forces rank at least two over every field. By Lemma~\ref{bounded} and the rank-two decoding, rational rank two is possible exactly when $f$ has a rational zero. The explicit dimension-three representation of Lemma~\ref{multiply}, with all ordinary nodes $e_3$ and the indicated negative copies, provides an integral matrix of rank three: its Gram factors include $e_1,e_2,e_3$. This proves the claimed gap. All constraints are homogeneous in off-diagonal entries, so $I_N$ is feasible.
+
+The three algebraic rank-two factorizations follow by applying Lemma~\ref{bounded} and the encoding to $x=0,s=\sqrt d$. Both real embeddings give feasible Gram matrices with all chart signs strict. The Gram entries are elements of $K_d$ because the formulas are field operations on the explicitly chosen coordinates. These are finite exact certificates.
+
+Fix one certificate, e.g. over $K_2$, and let $C^{\sigma}$ be its conjugate. The matrix $\overline C=(C+C^{\sigma})/2$ is rational, feasible, and has all sign inequalities strict by convexity. For $0<\epsilon<1$, set
+\[
+ C_\epsilon=(1-\epsilon)I_N+\epsilon\overline C.
+\]
+It satisfies the same equations and strict signs, is positive definite with minimum eigenvalue at least $1-\epsilon$, and has off-diagonal entries of magnitude at most $\epsilon$ because every correlation entry has magnitude at most one. Its diagonal remains one. All computations are exact, including the field trace.
+
+The size claim was proved in Section~\ref{compiler}. Finally, the problem of rational rank-two feasibility is computably enumerable by enumerating rational matrices or rational gauge coordinates and testing all equations, inequalities and the rank condition. A halting oracle decides whether this search succeeds. Conversely our effective reduction gives a single call to the rank-gap decision oracle for each query to rational Hilbert tenth. The Turing-degree assertion follows from (H). The supplied certificates do not obstruct the reduction because their construction is effective. We do not claim many-one completeness for the halting set itself.
+\end{proof}
+
+\begin{corollary}[Every local field passes the algebraic rank test]\label{local}
+The polynomial equalities defining the rank-two correlation problem (unit diagonal, linear equalities, rank two) have a solution over every $\Q_p$, for every input. They also have real positive semidefinite solutions satisfying the signs.
+\end{corollary}
+\begin{proof}
+The polynomial $h$ has a root in each $\Q_p$. For odd primes $p\notin\{17\}$, other than primes dividing 2 or 17, if neither 2 nor 17 is a square modulo $p$ then 34 is; if either is a square then use it. The square root lifts by Hensel's lemma. At $p=17$, $6^2\equiv2\pmod {17}$; at $p=2$, 17 is a square in $\Q_2$ since $17\equiv1\pmod8$. Thus at least one $K_d$ embeds in every $\Q_p$. Transport its supplied Gram factorization. The algebraic rank is two by the anchor block. The sign constraints are only real order constraints, and no $p$-adic order or notion of PSD is asserted. The real statements follow directly from the certificates.
+\end{proof}
+
+\section{Extreme points, effective height, and approximation}
+\begin{theorem}[Extreme-point gap]\label{extreme}
+Every rank-two point of $\Sset_f$ is an extreme point of the full elliptope $\E_N$. The explicitly supplied rational rank-three point is extreme in $\Sset_f$. Thus, under (H), the least rank of a rational extreme point of $\Sset_f$ is undecidable even though an explicit rational extreme point is provided.
+\end{theorem}
+\begin{proof}
+For a Gram matrix $C=VV^T$ with $V$ of full column rank $r$, if $C=(C_1+C_2)/2$ with $C_1,C_2\succeq0$, then $\ker C\subseteq\ker C_i$: for a kernel vector, the two nonnegative quadratic forms must both vanish. Therefore $C_i=VH_iV^T$ for symmetric positive semidefinite $r\times r$ matrices $H_i$. At a rank-two point the anchor diagonals force $(H_i)_{11}=(H_i)_{22}=1$. Some chart vector has both coordinates nonzero. Indeed, otherwise the charts for $\tau,\alpha$ are coordinate axes in the right semicircle, and both decoded scalars belong to $\{0,4,-4\}$. None of the possible values of $\tau+\alpha^2$ is 2, contrary to \eqref{scale}. Unit diagonal on this mixed chart vector forces $(H_i)_{12}=0$. Thus $H_i=I_2$ and $C_1=C_2=C$. This argument uses only the elliptope constraints on $C_1,C_2$; the extremality is in the full elliptope.
+
+For the supplied rank-three Gram witness, its rows are the signed coordinate axes. In a decomposition within $\Sset_f$, the three diagonal entries of $H_i$ are one and the anchor equality forces $(H_i)_{12}=0$. For the constant-node multiplication gadget (which always exists), the right-hand sides of \eqref{average} vanish even with the modified inner product $H_i$: the two corresponding rows are opposite. The output row is $e_3$, so these equations imply $(H_i)_{13}=(H_i)_{23}=0$. Hence $H_i=I_3$. The rank-three witness is extreme in the constrained set, which is all that is needed. The rank gap now applies to the rational extreme-point minimum as well.
+\end{proof}
+
+\begin{corollary}[No computable denominator bound]
+Assume (H). There is no total computable function of the finite input length (including the supplied certificates), or of the input itself, that bounds the minimum denominator height of a rational rank-two feasible matrix whenever one exists. This remains true despite unit diagonal and the integral rank-three witness.
+\end{corollary}
+\begin{proof}
+A bound on the maximum of the reduced denominators of all entries suffices for a finite search because every entry is between $-1$ and $1$. Given any purported bound, enumerate all such rational matrices, checking the constraints and rank exactly. Return rank two if any passes and rank three otherwise. This contradicts Theorem~\ref{main}. The same reasoning applies to numerator-and-denominator height bounds or to the height of the gauge coordinates.
+\end{proof}
+
+\begin{proposition}[Arbitrary precision gives no gap]\label{approx}
+For every instance and every positive rational $\eta$, one can compute a rational rank-two correlation matrix satisfying the anchor equality and every sign inequality strictly, for which the absolute residual of every linear equality is at most $\eta$. No claim is made that this matrix satisfies the equalities exactly.
+\end{proposition}
+\begin{proof}
+Start from a supplied real algebraic rank-two Gram certificate. Rational points of the unit circle are dense by the stereographic formulas; approximate each of its non-anchor unit vectors independently by rational unit vectors, keeping the anchors exact. The chart signs are strict at the starting point, and hence persist for sufficiently accurate approximation. All Gram products and finite linear residuals are continuous. For effectivity, one may enumerate rational circle points for the finitely many non-anchor nodes until the exact rational residual tests and strict sign tests pass. Density and continuity prove termination. The matrix has rank two because of the two anchors. This works even when no exact rational rank-two solution exists.
+\end{proof}
+
+Together these facts distinguish exact rational low rank from real feasibility, approximate feasibility, and ordinary convex optimization. In particular the trace, spectral conditioning of an interior point, and an arbitrarily fine approximation of an optimal real-rank point do not settle rational rank minimization.
+
+\section{Relationship to prior work and limitations}
+Classical universality for tensor rank and minimum-rank matrix completion is established by Shitov \cite{Shitov}; real PSD completion hardness and approximation gaps are also well studied, for example Chawin--Haviv \cite{CH}. Majumdar \cite{Maj} studies affine rank minimization over the reals. These are related but do not by themselves provide the simultaneous promises in Theorem~\ref{main}. The motivating internal work \cite{orth} supplies a faithful orthogonal-rank 3/4 gap with the three quadratic certificates. The octic sphere construction \cite{octic} gives a bounded-witness scale avoiding rational degeneration. This note combines these ideas with a different algebraic model (unit complex pairs in a correlation matrix), an explicit dimension-three cancellation gadget, and a rational interior via trace averaging.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.33\linewidth}p{0.29\linewidth}p{0.30\linewidth}@{}}
+\toprule
+Feature & Prior orthogonality package \cite{orth} & Present reduction\\\midrule
+Objects & Faithful graph representations & Unit-diagonal PSD matrices\\
+Exact rational rank gap & 3 or 4 & 2 or 3\\
+Constraints & Graph incidences and nonincidences & Bounded-support linear equations and signs\\
+Real and local certificates & Three quadratic fields & Three quadratic fields\\
+Ordinary convex feasibility & Not the same model & Identity and strict rational interior\\
+Known rational witness & Four-dimensional coordinates & Integral rank-three Gram matrix\\\bottomrule
+\end{tabular}
+\end{center}
+
+The comparison concerns the stated models, not a universal improvement to graph orthogonal rank. In particular, this is \emph{not} a proof of undecidability for ordinary partial-entry-only correlation completion, or for purely equality-constrained elliptope slices without sign restrictions. The sign constraints are part of the input and close the stereographic chart. The local claim omits them because $\Q_p$ is not ordered. The reduction is not a numerical inapproximability theorem. The exact Turing-degree conclusion is conditional on (H). Our literature search and catalog comparison were limited to relevant entries and abstracts, and cannot certify historical priority. No Lean proof or external peer review has been performed.
+
+\section{Reproduction and exact checks}
+The accompanying \texttt{compiler.py} uses Python's standard library only. It parses integer polynomials, constructs the bounded circuit equations and Laurent coefficients, emits sparse constraints, and computes Gram certificates by exact arithmetic in $\Q(\sqrt d)$. A separate verification routine reads only the emitted constraints and coordinates and checks unit norms, each equality, the signs under both real embeddings, and the anchor witnesses. The two examples are:
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Polynomial & Matrix order & Constraints & Rational minimum rank\\\midrule
+$1$ & 2714 & 5424 & 3 (proof of decoding)\\
+$x^2-9$ & 3290 & 6575 & 2 (supplied rational root)\\\bottomrule
+\end{tabular}
+\end{center}
+The example $f=1$ has no rational root independently of (H); all three local rank-two and the rational rank-three witnesses are nevertheless checked exactly. Its lower bound is mathematical, not inferred from a failed numerical search. The second example additionally includes a checked rational rank-two certificate. The code is illustrative and intentionally not optimized for matrix order. Each constraint is checked without materializing the dense matrix.
+
+\begin{thebibliography}{9}\small
+\bibitem{H10} OpenAI mathematics repository, \emph{Hilbert's tenth problem over the rational numbers}, 6 October 2026, Theorem \texttt{thm:main} and Corollary \texttt{thm:degree-normal-form}. ProveIt web catalog, family 004. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q}. Source pinned by the catalog to commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{orth} ProveIt, \emph{Undecidable Rational Orthogonal Rank with Complete Local Realizability}, 30 November 2026, package \texttt{local\_probabilities\_and\_rational\_rank}, \texttt{orthogonality/rational\_orthogonal\_rank.tex}. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/local_probabilities_and_rational_rank/orthogonality}.
+\bibitem{octic} ProveIt, \emph{Undecidable Hasse principles on nearly round smooth algebraic spheres of degree eight}, package \texttt{octic\_spheres\_research}, Section ``A compact encoding without a rational point at infinity.'' \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/number-theory/octic_spheres_research}.
+\bibitem{Shitov} Y. Shitov, \emph{How hard is the tensor rank?}, arXiv:1611.01559, 2016. \url{https://arxiv.org/abs/1611.01559}.
+\bibitem{CH} D. Chawin and I. Haviv, \emph{New Hardness Results for Low-Rank Matrix Completion}, MFCS 2025. \url{https://doi.org/10.4230/LIPIcs.MFCS.2025.37}.
+\bibitem{Maj} A. Majumdar, \emph{Affine Rank Minimization is ER Complete}, arXiv:2602.14037, 2026. \url{https://arxiv.org/abs/2602.14037}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,294 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24, 78, 66}
+\definecolor{shade}{RGB}{238, 246, 243}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Fractal Euclidean Ramsey Theory and Distance-Set Partition Regularity},
+  pdfauthor={Research Note}
+}
+
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\parindent}{15pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Fractal Euclidean Ramsey Theory}}
+\fancyhead[R]{\small\textsc{Consequences of ProveIt Catalog Inputs}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Catalog Input}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dimH}{\dim_{\mathrm{H}}}
+\newcommand{\Leb}{\mathcal{L}^1}
+\newcommand{\lex}{<_{\mathrm{lex}}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{shade}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\title{\vspace{-1.2em}\textbf{\color{primary}Fractal Euclidean Ramsey Theory and Distance-Set Partition Regularity}}
+\author{Derived from the ProveIt Theorem Catalog (\texttt{B11}, \texttt{B12}, \texttt{B08})}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish a collection of Euclidean Ramsey-type theorems for fractal sets in $\R^d$ ($d \ge 2$) conditional on recent AI-assisted results in the ProveIt theorem catalog (snapshot \texttt{6e4c1b0a}, 1 December 2026): the Falconer distance conjecture in every dimension (\texttt{B11}), the four-dimensional Kakeya dimension theorem (\texttt{B12}), and the quasipolynomial Szemer\'edi bound (\texttt{B08}). First, for every analytic set $E \subset \R^d$ ($d \ge 2$) with Hausdorff dimension $\dimH E > d/2$ and every countable analytic coloring $E = \bigcup_{n=1}^\infty E_n$, we prove that some color class $E_m$ realizes a positive-measure distance set $\Delta(E_m)$ containing Steinhaus difference and ratio intervals, positive-measure families of affine copies $a + t F$ for every finite $F \subset \R$ and every sufficiently small scale $t > 0$, and power-law copies $c \cdot F^\gamma$ for every finite $F \subset (0, \infty)$. Second, we prove a sharp pair-coloring dichotomy: every countable analytic coloring of $E \times E$ produces a color class whose realized pair-distances have positive Lebesgue measure, whereas a Borel $2^{d-1}$-coloring of pairs of $[0, 1]^d$ forces every monochromatic clique to have Hausdorff dimension at most $1$ (showing that clique-based Ramsey statements fail above dimension $1$). Third, combining \texttt{B11} and \texttt{B12}, we show that every analytic Kakeya set $K \subset \R^4$ retains positive monochromatic distance-set measure under every countable analytic coloring even after deleting an arbitrary Borel set of dimension strictly less than $4$. Finally, combining \texttt{B11} with \texttt{B08}, we transfer non-measurable $r$-color and canonical van der Waerden properties directly onto the monochromatic distance set $\Delta(E_m)$ with sub-exponential step bounds.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Classical Euclidean Ramsey theory investigates which geometric configurations must appear monochromatically in every finite coloring of $\R^d$. A complementary question arises in fractal geometry: given a low-dimensional subset $E \subset \R^d$---possibly of zero $d$-dimensional Lebesgue measure---what monochromatic distance configurations are forced in every countable Borel (or analytic) coloring of $E$ or of $E \times E$?
+
+The threshold $\dimH E > d/2$ is the sharp dimensional barrier for Falconer's distance problem: Mattila's and Falconer's examples show that compact sets of dimension $d/2$ need not have positive distance-set measure. Catalog entry \texttt{B11} of the ProveIt theorem catalog~\cite{ProveIt2026} records the resolution of the Falconer distance conjecture in every dimension $d \ge 2$. Here we show how \texttt{B11}, paired with classical descriptive set theory (Davies's compact subset theorem and Lusin's measurability theorem), Lebesgue density arguments, the four-dimensional Kakeya theorem (\texttt{B12}), and quasipolynomial Szemer\'edi bounds (\texttt{B08}), yields a rich family of Euclidean Ramsey theorems for fractal sets.
+
+\takeaway{Conditional Status and Proof Scope}{Following the reading convention of~\cite{ProveIt2026}, all theorems in this paper are proved unconditionally \emph{as logical consequences} of the stated catalog inputs \texttt{B11}, \texttt{B12}, and \texttt{B08}, together with classical results of Davies~\cite{Davies1952}, Lebesgue, and Lusin. All reductions, density lemmas, and sharpness constructions are completely self-contained.}
+
+\subsection{Summary of Main Theorems}
+
+For $E \subset \R^d$, write $\Delta(E) = \{\|x - y\|_2 : x, y \in E\} \subset [0, \infty)$ for its Euclidean distance set, and for $G \subseteq E \times E$, write $\Delta(G) = \{\|x - y\|_2 : (x, y) \in G\}$. Recall that a subset of a Polish space is \emph{analytic} (Suslin) if it is the continuous image of a Borel set; in particular, every Borel set is analytic.
+
+\begin{enumerate}
+  \item \textbf{Monochromatic Distance-Pattern Ramsey Theorem for Fractals (Theorem~\ref{thm:fractal-patterns}).} Assuming \texttt{B11}, for every $d \ge 2$, every analytic set $E \subset \R^d$ with $\dimH E > d/2$, and every countable partition $E = \bigcup_{n=1}^\infty E_n$ into analytic sets, there exists a color class $E_m$ with $\Leb(\Delta(E_m)) > 0$. Consequently, $\Delta(E_m)$ contains Steinhaus difference and ratio intervals, positive-measure sets of shifts $a$ with $a + t F \subseteq \Delta(E_m)$ for every finite $F \subset \R$ and every sufficiently small $t > 0$, and positive-measure sets of scalars $c > 0$ with $c \cdot F^\gamma \subseteq \Delta(E_m)$ for every finite $F \subset (0, \infty)$ and every sufficiently small $\gamma > 0$.
+  \item \textbf{Pair-Coloring Distance Ramsey Dichotomy (Theorem~\ref{thm:pair-dichotomy}).} Assuming \texttt{B11}, for every analytic set $E \subset \R^d$ ($d \ge 2$) with $\dimH E > d/2$ and every countable analytic coloring $E \times E = \bigcup_{n=1}^\infty G_n$, some color class $G_m$ has $\Leb(\Delta(G_m)) > 0$ (and hence enjoys all pattern properties of Theorem~\ref{thm:fractal-patterns}). In sharp contrast, for every $d \ge 2$, there is an explicit Borel $2^{d-1}$-coloring of pairs of $[0, 1]^d$ in which every monochromatic clique $K \subseteq [0, 1]^d$ satisfies $\dimH K \le 1$.
+  \item \textbf{Robust Borel Kakeya Ramsey Theorem in $\R^4$ (Theorem~\ref{thm:kakeya-ramsey}).} Assuming \texttt{B11} and \texttt{B12}, for every analytic Kakeya set $K \subset \R^4$, every Borel set $Z \subset \R^4$ with $\dimH Z < 4$, and every countable analytic coloring $K \setminus Z = \bigcup_{n=1}^\infty K_n$, for every $\varepsilon > 0$ some color class $K_m$ satisfies $\dimH K_m > 4 - \varepsilon$ (and $\dimH K_m = 4$ for finite partitions) with $\Leb(\Delta(K_m)) > 0$, even when no color class contains any line segment.
+  \item \textbf{Non-Measurable $r$-Color and Canonical Distance Ramsey Transfer (Theorem~\ref{thm:nonmeasurable-transfer}).} Assuming \texttt{B11} and \texttt{B08}, inside the monochromatic distance set $\Delta(E_m)$ of Theorem~\ref{thm:fractal-patterns}, every \emph{arbitrary} (not necessarily measurable) $r$-coloring $\psi : \Delta(E_m) \to \{1, \dots, r\}$ contains a monochromatic $k$-term arithmetic progression of distances within a single uniformly spaced progression $a + t[N] \subseteq \Delta(E_m)$ of length $N \le \exp(A_k (\log r)^{1/\varepsilon_k})$, and every arbitrary coloring $\psi : \Delta(E_m) \to \N$ contains either a monochromatic $k$-AP or a rainbow $k$-AP of distances.
+\end{enumerate}
+
+\section{Catalog Inputs and Descriptive Set Theory Preliminaries}
+
+We record the exact hypotheses from the ProveIt catalog~\cite{ProveIt2026}.
+
+\begin{hypothesis}[\texttt{B11}: Falconer Distance Conjecture in Every Dimension]\label{hyp:B11}
+For every integer $d \ge 2$ and every compact set $K \subset \R^d$ with $\dimH K > d/2$, the Euclidean distance set $\Delta(K) = \{\|x - y\|_2 : x, y \in K\}$ has positive one-dimensional Lebesgue measure: $\Leb(\Delta(K)) > 0$.
+\end{hypothesis}
+
+\begin{hypothesis}[\texttt{B12}: Four-Dimensional Kakeya Dimension Theorem]\label{hyp:B12}
+Every subset $K \subset \R^4$ containing a unit line segment in every direction has Hausdorff dimension $\dimH K = 4$, without any measurability assumption on $K$ or on the choice of segments.
+\end{hypothesis}
+
+\begin{hypothesis}[\texttt{B08}: Quasipolynomial Szemer\'edi Bounds]\label{hyp:B08}
+For each fixed integer $k \ge 3$, there exist constants $C_k, c_k, \varepsilon_k > 0$ such that for all integers $N \ge 2$, the largest $k$-term arithmetic-progression-free subset of $[N] = \{1, \dots, N\}$ has size at most $r_k(N) \le C_k N \exp(-c_k (\log N)^{\varepsilon_k})$.
+\end{hypothesis}
+
+We also use two classical facts from geometric measure theory and descriptive set theory (see, e.g., Mattila~\cite{Mattila1995}):
+\begin{itemize}
+  \item \textbf{Davies's Compact Subset Theorem~\cite{Davies1952}:} Every analytic set $A \subset \R^d$ with $\dimH A > s$ contains a compact subset $K \subseteq A$ with $\dimH K > s$.
+  \item \textbf{Lusin's Measurability Theorem:} Every analytic subset of $\R$ is Lebesgue measurable.
+\end{itemize}
+
+\section{Affine, Ratio, and Power-Law Patterns in Positive-Measure Sets}
+
+We first prove a self-contained Lebesgue density lemma establishing universal affine, difference, ratio, and power-law patterns in any positive-measure subset of $(0, \infty)$.
+
+\begin{lemma}[Universal Patterns in Positive-Measure Sets]\label{lem:density-patterns}
+Let $D \subset (0, \infty)$ be a Lebesgue measurable set with $\Leb(D) > 0$. Then:
+\begin{enumerate}
+  \item[(a)] \emph{(Universal affine patterns at all small scales)} For every nonempty finite set $F \subset \R$, there exists $t_0 = t_0(F, D) > 0$ such that for every $t \in (0, t_0)$, the set
+  \[
+    S(D, F, t) = \{a \in \R : a + t F \subseteq D\}
+  \]
+  has strictly positive Lebesgue measure: $\Leb(S(D, F, t)) > 0$.
+  \item[(b)] \emph{(Steinhaus difference and ratio intervals)} There exists $\delta = \delta(D) > 0$ such that $(0, \delta) \subseteq D - D$ and $(1, 1 + \delta) \subseteq D / D$.
+  \item[(c)] \emph{(Universal power-law patterns)} For every nonempty finite set $F \subset (0, \infty)$, there exists $\gamma_0 = \gamma_0(F, D) > 0$ such that for every $\gamma \in (0, \gamma_0)$, the set $\{c > 0 : c \cdot F^\gamma \subseteq D\}$ has strictly positive Lebesgue measure, where $F^\gamma = \{r^\gamma : r \in F\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part~(a).} By Lebesgue's density theorem, since $\Leb(D) > 0$, there exists a density point $x_0 \in D$ (in particular $x_0 > 0$) such that
+\[
+  \lim_{r \to 0^+} \frac{\Leb\bigl(D \cap [x_0 - r, x_0 + r]\bigr)}{2r} = 1.
+\]
+Let $k = |F| \ge 1$ and $M = \max_{f \in F} |f| \ge 0$. Choose $\varepsilon \in (0, x_0)$ small enough that
+\[
+  \Leb\bigl(D \cap [x_0 - \varepsilon, x_0 + \varepsilon]\bigr) > \left(1 - \frac{1}{2k}\right) 2\varepsilon,
+\]
+so that $\Leb([x_0 - \varepsilon, x_0 + \varepsilon] \setminus D) < \varepsilon / k$. Set $t_0 = \frac{\varepsilon}{2M + 1} > 0$ and let $I = [x_0 - \varepsilon/2, x_0 + \varepsilon/2]$ (of length $\varepsilon$). For any $t \in (0, t_0)$ and any $f \in F$, we have $|t f| \le t M < \varepsilon / 2$, whence $I + t f \subseteq [x_0 - \varepsilon, x_0 + \varepsilon]$. By translation invariance of Lebesgue measure,
+\[
+  \Leb\bigl(I \setminus (D - t f)\bigr)
+  = \Leb\bigl((I + t f) \setminus D\bigr)
+  \le \Leb\bigl([x_0 - \varepsilon, x_0 + \varepsilon] \setminus D\bigr)
+  < \frac{\varepsilon}{k}.
+\]
+By finite subadditivity over the $k$ elements $f \in F$,
+\[
+  \Leb\left(I \setminus \bigcap_{f \in F} (D - t f)\right)
+  \le \sum_{f \in F} \Leb\bigl(I \setminus (D - t f)\bigr)
+  < k \cdot \frac{\varepsilon}{k} = \varepsilon = \Leb(I).
+\]
+Consequently, $\Leb\bigl(I \cap \bigcap_{f \in F} (D - t f)\bigr) > 0$. Since $S(D, F, t) = \bigcap_{f \in F} (D - t f)$, this proves~(a).
+
+\emph{Part~(b) and Part~(c).} Applying~(a) to $F = \{0, 1\}$ yields $t_0 > 0$ such that for every $t \in (0, t_0)$ there exists $a \in D$ with $a + t \in D$, so $t = (a + t) - a \in D - D$, giving $(0, t_0) \subseteq D - D$.
+
+Next, since $\log : (0, \infty) \to \R$ is a $C^1$ diffeomorphism with strictly positive derivative $1/x$, the image $\widetilde{D} = \log(D) \subset \R$ is Lebesgue measurable with $\Leb(\widetilde{D}) > 0$. Applying~(a) to $\widetilde{D}$ and $\widetilde{F} = \log(F) \subset \R$ gives $\gamma_0 > 0$ such that for every $\gamma \in (0, \gamma_0)$, the set $U_\gamma = \{u \in \R : u + \gamma \log(F) \subseteq \log(D)\}$ has $\Leb(U_\gamma) > 0$. Because $\exp$ is a $C^1$ diffeomorphism, $\{c > 0 : c \cdot F^\gamma \subseteq D\} = \exp(U_\gamma)$ has strictly positive Lebesgue measure, proving~(c). Finally, applying~(b)'s difference conclusion to $\widetilde{D}$ gives $(0, \eta) \subseteq \log(D) - \log(D)$ for some $\eta > 0$; exponentiating yields $(1, e^\eta) \subseteq D / D$. Setting $\delta = \min(t_0, e^\eta - 1) > 0$ completes~(b).
+\end{proof}
+
+\section{Fractal Vertex-Coloring and Pair-Coloring Ramsey Theorems}
+
+\begin{theorem}[Monochromatic Distance-Pattern Ramsey Theorem for Fractals]\label{thm:fractal-patterns}
+Assume Catalog Input~\ref{hyp:B11}. Let $d \ge 2$, let $E \subset \R^d$ be an analytic set with $\dimH E > d/2$, and let $E = \bigcup_{n=1}^\infty E_n$ be any countable partition of $E$ into analytic sets. Then there exists an index $m \in \N$ such that $\Leb(\Delta(E_m)) > 0$. In particular, the monochromatic distance set $D = \Delta(E_m) \cap (0, \infty)$ satisfies all conclusions~(a)--(c) of Lemma~\ref{lem:density-patterns}.
+\end{theorem}
+
+\begin{proof}
+By countable stability of Hausdorff dimension,
+\[
+  \sup_{n \ge 1} \dimH E_n = \dimH\!\left(\bigcup_{n=1}^\infty E_n\right) = \dimH E > \frac{d}{2}.
+\]
+Hence there exists $m \in \N$ such that $\dimH E_m > d/2$. Since $E_m$ is analytic, Davies's compact subset theorem~\cite{Davies1952} supplies a compact subset $K \subseteq E_m$ with $\dimH K > d/2$. By Catalog Input~\ref{hyp:B11}, $\Leb(\Delta(K)) > 0$. Since $\Delta(K) \subseteq \Delta(E_m)$ and $\Delta(E_m)$ is analytic (as the image of the analytic set $E_m \times E_m$ under the continuous map $(x, y) \mapsto \|x - y\|_2$), Lusin's theorem implies that $\Delta(E_m)$ is Lebesgue measurable with $\Leb(\Delta(E_m)) \ge \Leb(\Delta(K)) > 0$. Removing the single point $0$ preserves Lebesgue measure, so $D = \Delta(E_m) \cap (0, \infty)$ has $\Leb(D) > 0$, and Lemma~\ref{lem:density-patterns} applies.
+\end{proof}
+
+We now establish a sharp dichotomy for \emph{pair colorings} (edge colorings of the complete graph on $E$). While monochromatic cliques of dimension $> 1$ can be completely destroyed by a finite Borel pair coloring, monochromatic pair-distance sets still retain positive Lebesgue measure under arbitrary countable analytic pair colorings.
+
+\begin{theorem}[Pair-Coloring Distance Ramsey Dichotomy]\label{thm:pair-dichotomy}
+Let $d \ge 2$.
+\begin{enumerate}
+  \item[(a)] \emph{(Positive pair-distance Ramsey theorem, assuming Catalog Input~\ref{hyp:B11})} For every analytic set $E \subset \R^d$ with $\dimH E > d/2$ and every countable partition $E \times E = \bigcup_{n=1}^\infty G_n$ into analytic sets, there exists $m \in \N$ such that $\Leb(\Delta(G_m)) > 0$. Consequently, $D = \Delta(G_m) \cap (0, \infty)$ satisfies conclusions~(a)--(c) of Lemma~\ref{lem:density-patterns}.
+  \item[(b)] \emph{(Sharpness: clique-dimension obstruction, unconditional)} There exists a Borel coloring $\chi : \binom{[0, 1]^d}{2} \to \{1, \dots, 2^{d-1}\}$ of all unordered pairs of distinct points in $[0, 1]^d$ such that every monochromatic clique $K \subseteq [0, 1]^d$ satisfies $\dimH K \le 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(a).} By Davies's theorem, $E$ contains a compact subset $K \subseteq E$ with $\dimH K > d/2$, so Catalog Input~\ref{hyp:B11} gives $\Leb(\Delta(E)) \ge \Leb(\Delta(K)) > 0$. Let $\Phi : \R^d \times \R^d \to [0, \infty)$ be the continuous map $\Phi(x, y) = \|x - y\|_2$. Because each $G_n$ is analytic, its continuous image $\Delta(G_n) = \Phi(G_n)$ is analytic, hence Lebesgue measurable by Lusin's theorem. Since $\Delta(E) = \bigcup_{n=1}^\infty \Delta(G_n)$, countable subadditivity yields
+\[
+  \sum_{n=1}^\infty \Leb(\Delta(G_n)) \ge \Leb(\Delta(E)) > 0,
+\]
+so $\Leb(\Delta(G_m)) > 0$ for at least one $m \in \N$. Applying Lemma~\ref{lem:density-patterns} to $\Delta(G_m) \cap (0, \infty)$ completes~(a).
+
+\emph{Part~(b).} Equip $[0, 1]^d$ with the strict lexicographic order $\lex$: $x \lex y$ if at the least index $i \in \{1, \dots, d\}$ where $x_i \ne y_i$ we have $x_i < y_i$. For any unordered pair $\{x, y\} \in \binom{[0, 1]^d}{2}$ ordered so that $x \lex y$, define the sign vector $\sigma(\{x, y\}) = (\sigma_1, \dots, \sigma_d) \in \{+1, -1\}^d$ by
+\[
+  \sigma_j = \begin{cases}
+    +1 & \text{if } x_j \le y_j, \\
+    -1 & \text{if } x_j > y_j,
+  \end{cases}
+  \qquad (1 \le j \le d).
+\]
+Since $x \lex y$ forces $x_1 \le y_1$, we always have $\sigma_1 = +1$, so $\sigma$ takes at most $2^{d-1}$ values, and each color class is defined by finite Boolean combinations of coordinate inequalities, hence is Borel.
+
+Now let $K \subseteq [0, 1]^d$ be any monochromatic clique of color $\sigma = (+1, \sigma_2, \dots, \sigma_d)$, and consider the linear functional $L_\sigma : \R^d \to \R$ given by $L_\sigma(z) = \sum_{j=1}^d \sigma_j z_j$. For any two distinct points $x, y \in K$ with $x \lex y$, we have $\sigma_j (y_j - x_j) = |y_j - x_j|$ for every $j \in \{1, \dots, d\}$, and therefore
+\[
+  \bigl|L_\sigma(y) - L_\sigma(x)\bigr|
+  = \sum_{j=1}^d \sigma_j (y_j - x_j)
+  = \sum_{j=1}^d |y_j - x_j|
+  = \|y - x\|_1
+  \ge \|y - x\|_2.
+\]
+Hence $L_\sigma|_K : K \to L_\sigma(K) \subseteq \R$ is injective and its inverse $(L_\sigma|_K)^{-1} : L_\sigma(K) \to K$ is $1$-Lipschitz. Since Lipschitz maps cannot increase Hausdorff dimension, $\dimH K \le \dimH(L_\sigma(K)) \le \dimH \R = 1$.
+\end{proof}
+
+\section{Robust Borel Kakeya Ramsey Theorem in $\R^4$}
+
+A Kakeya set $K \subset \R^4$ trivially has $[0, 1] \subseteq \Delta(K)$ because it contains a unit line segment. However, if $K$ is partitioned into countably many totally disconnected Borel pieces (for example, by a Borel coloring in which no color class contains any non-degenerate line segment), the elementary segment argument breaks down completely. Combining Catalog Inputs~\ref{hyp:B11} and~\ref{hyp:B12} shows that positive distance-set measure is nevertheless preserved monochromatically, even after deleting an arbitrary lower-dimensional Borel obstacle.
+
+\begin{theorem}[Robust Borel Kakeya Ramsey Theorem in $\R^4$]\label{thm:kakeya-ramsey}
+Assume Catalog Inputs~\ref{hyp:B11} and~\ref{hyp:B12}. Let $K \subset \R^4$ be an analytic Kakeya set (containing a unit segment in every direction), let $Z \subset \R^4$ be any Borel set with $\dimH Z < 4$, and let $K \setminus Z = \bigcup_{n=1}^\infty K_n$ be any countable partition into analytic sets. Then for every $\varepsilon > 0$ there exists $m \in \N$ such that $\dimH K_m > 4 - \varepsilon$ and $\Leb(\Delta(K_m)) > 0$ (and if the partition is finite, there exists $m$ with $\dimH K_m = 4$ and $\Leb(\Delta(K_m)) > 0$). In particular, $\Delta(K_m) \cap (0, \infty)$ satisfies all conclusions~(a)--(c) of Lemma~\ref{lem:density-patterns}.
+\end{theorem}
+
+\begin{proof}
+By Catalog Input~\ref{hyp:B12}, $\dimH K = 4$. Since $K = (K \setminus Z) \cup (K \cap Z)$ and $\dimH(K \cap Z) \le \dimH Z < 4$, finite stability of Hausdorff dimension forces $\dimH(K \setminus Z) = 4$. By countable stability, $\sup_{n \ge 1} \dimH K_n = 4$. Thus, for any $\varepsilon \in (0, 2)$, there exists $m \in \N$ with $\dimH K_m > 4 - \varepsilon > 2$ (and if the partition is finite, the supremum is attained at some $m$ with $\dimH K_m = 4$). Since $K_m$ is analytic, Davies's compact subset theorem~\cite{Davies1952} yields a compact subset $K'_m \subseteq K_m$ with $\dimH K'_m > 2 = 4/2$, and Catalog Input~\ref{hyp:B11} gives $\Leb(\Delta(K_m)) \ge \Leb(\Delta(K'_m)) > 0$. Applying Lemma~\ref{lem:density-patterns} to $\Delta(K_m) \cap (0, \infty)$ completes the proof.
+\end{proof}
+
+\begin{remark}
+In the countable case of Theorem~\ref{thm:kakeya-ramsey}, the supremum $\sup_{n \ge 1} \dimH K_n = 4$ need not be attained (for example, a countable union of sets of dimension $4 - 1/n$), which is why $\dimH K_m > 4 - \varepsilon$ is sharp for countable partitions while exact full dimension $\dimH K_m = 4$ holds for every finite partition.
+\end{remark}
+
+\section{Non-Measurable Ramsey Transfer onto Fractal Distance Sets}
+
+Theorem~\ref{thm:fractal-patterns} requires the coloring of the ambient fractal $E \subset \R^d$ to be analytic (measurable). Remarkably, once a positive-measure monochromatic distance set $D = \Delta(E_m)$ is extracted via \texttt{B11}, Lemma~\ref{lem:density-patterns}(a) embeds arbitrarily long uniformly spaced progressions $a + t[N]$ completely inside $D$. This enables a clean transfer of \emph{arbitrary} (non-measurable) combinatorial Ramsey theorems---including the sub-exponential van der Waerden bounds from \texttt{B08} and the Erd\H{o}s--Graham canonical van der Waerden theorem~\cite{ErdosGraham1980}---directly onto $\Delta(E_m)$.
+
+\begin{theorem}[Non-Measurable $r$-Color and Canonical Transfer on Fractal Distance Sets]\label{thm:nonmeasurable-transfer}
+Assume Catalog Inputs~\ref{hyp:B11} and~\ref{hyp:B08}. Let $d \ge 2$, let $E \subset \R^d$ be an analytic set with $\dimH E > d/2$, and let $E = \bigcup_{n=1}^\infty E_n$ be a countable analytic partition. Then there exists a color class $E_m$ such that, for every fixed integer $k \ge 3$:
+\begin{enumerate}
+  \item[(a)] \emph{(Non-measurable $r$-color van der Waerden with sub-exponential length)} There exists a constant $A_k > 0$ (depending only on $k$) such that for every integer $r \ge 2$, letting $N = \lceil \exp(A_k (\log r)^{1/\varepsilon_k}) \rceil$, there exist $a > 0$ and $t_0 > 0$ such that for every scale $t \in (0, t_0)$, the progression $a + t[N]$ lies in $\Delta(E_m)$ and every \emph{arbitrary} (not necessarily measurable) coloring $\psi : \Delta(E_m) \to \{1, \dots, r\}$ contains a monochromatic $k$-AP of distances inside $a + t[N]$.
+  \item[(b)] \emph{(Non-measurable canonical van der Waerden)} For every \emph{arbitrary} coloring $\psi : \Delta(E_m) \to \N$ with unboundedly many colors, $\Delta(E_m)$ contains either a monochromatic $k$-AP of distances or a rainbow $k$-AP of distances.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:fractal-patterns}, there exists $m \in \N$ such that $D = \Delta(E_m) \cap (0, \infty)$ has $\Leb(D) > 0$.
+
+For~(a), choose $A_k > 0$ large enough that for every $r \ge 2$, $N = \lceil \exp(A_k (\log r)^{1/\varepsilon_k}) \rceil$ satisfies $C_k \exp(-c_k (\log N)^{\varepsilon_k}) < 1/r$ (explicitly, $A_k = \bigl(\frac{\log(2 C_k) + 1}{c_k \log 2}\bigr)^{1/\varepsilon_k}$ suffices). Applying Lemma~\ref{lem:density-patterns}(a) to $D$ and the finite set $F = [N] = \{1, \dots, N\}$ produces $t_0 > 0$ such that for every $t \in (0, t_0)$, there exists $a > 0$ with $a + t[N] \subseteq D \subseteq \Delta(E_m)$. Given any $r$-coloring $\psi : \Delta(E_m) \to \{1, \dots, r\}$, define $\widetilde{\psi} : [N] \to \{1, \dots, r\}$ by $\widetilde{\psi}(j) = \psi(a + tj)$. By the pigeonhole principle, some color class of $\widetilde{\psi}$ has size at least $N / r > C_k N \exp(-c_k (\log N)^{\varepsilon_k}) \ge r_k(N)$, so it contains a nonconstant $k$-AP $\{j_0, j_0 + s, \dots, j_0 + (k-1)s\} \subseteq [N]$. Mapping back via $j \mapsto a + tj$ gives a monochromatic $k$-AP in $a + t[N] \subseteq \Delta(E_m)$.
+
+For~(b), let $N = \mathrm{CW}(k)$ be the canonical van der Waerden number of Erd\H{o}s and Graham~\cite{ErdosGraham1980} (which is finite since $r_k(N) = o(N)$ by~\ref{hyp:B08}: indeed, if a coloring of $[N]$ has no monochromatic $k$-AP, then at most $\frac{k(k-1)}{4} r_k(N) N$ of the $\ge \frac{N^2}{4k}$ progressions in $[N]$ fail to be rainbow). Applying Lemma~\ref{lem:density-patterns}(a) to $D$ and $F = [N]$ yields $a, t > 0$ with $a + t[N] \subseteq \Delta(E_m)$. Restricting $\psi$ to $a + t[N]$ immediately produces either a monochromatic $k$-AP or a rainbow $k$-AP of distances in $\Delta(E_m)$.
+\end{proof}
+
+\section{Summary of Results and Open Problems}
+
+Table~\ref{tab:summary} summarizes the main fractal Euclidean Ramsey results established in this paper alongside the sharpness barrier.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of fractal Euclidean Ramsey theorems derived from ProveIt catalog inputs (\texttt{B11}, \texttt{B12}, \texttt{B08}).}\label{tab:summary}
+\vspace{4pt}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.12\linewidth}@{}}
+\toprule
+\textbf{Setting} & \textbf{Coloring / Hypothesis} & \textbf{Forced Monochromatic / Canonical Structure} & \textbf{Inputs} \\
+\midrule
+Analytic $E \subset \R^d$, $\dimH E > d/2$ & Countable analytic vertex coloring $E = \bigcup E_n$ & $\Leb(\Delta(E_m)) > 0$; Steinhaus difference/ratio intervals; all affine \& power-law finite patterns & \texttt{B11} \\
+Analytic $E \subset \R^d$, $\dimH E > d/2$ & Countable analytic pair coloring $E \times E = \bigcup G_n$ & $\Leb(\Delta(G_m)) > 0$ (all patterns); yet $2^{d-1}$ Borel colors can cap clique $\dimH \le 1$ & \texttt{B11} (sharp) \\
+Analytic Kakeya $K \subset \R^4$ & Delete Borel $Z$ ($\dimH Z < 4$); countable analytic coloring & $\dimH K_m > 4 - \varepsilon$ and $\Leb(\Delta(K_m)) > 0$ even with no line segments & \texttt{B11}, \texttt{B12} \\
+Monochromatic distance set $\Delta(E_m)$ & Arbitrary (non-measurable) $r$-color or $\N$-coloring & Monochromatic $k$-AP in $a + t[N]$, $N \le \exp(A_k (\log r)^{1/\varepsilon_k})$; canonical $k$-AP & \texttt{B11}, \texttt{B08} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We highlight two open problems suggested by this framework:
+\begin{enumerate}
+  \item \textbf{Simplex-Configuration Ramsey in Fractals.} For $d \ge 3$, what is the sharp Hausdorff dimension threshold $s(d, m)$ guaranteeing that every countable analytic coloring of $E \subset \R^d$ ($\dimH E > s(d, m)$) yields a color class whose set of realized congruent $m$-simplices has positive $\binom{m+1}{2}$-dimensional Lebesgue measure?
+  \item \textbf{Canonical Borel Vertex Colorings into Polish Spaces.} If $E \subset \R^d$ ($d \ge 2$) is compact with $\dimH E > d/2$ and $\chi : E \to Y$ is a Borel map into an uncountable Polish space $Y$, must $E$ contain either a monochromatic compact subset $K$ with $\Leb(\Delta(K)) > 0$ or a rainbow compact subset $K'$ (on which $\chi$ is injective) with $\Leb(\Delta(K')) > 0$?
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Davies1952}
+R.~O. Davies, \emph{Subsets of finite measure in analytic sets}, Nederl. Akad. Wetensch. Proc. Ser.~A \textbf{55} / Indag. Math. \textbf{14} (1952), 488--489.
+
+\bibitem{ErdosGraham1980}
+P.~Erd\H{o}s and R.~L. Graham, \emph{Old and New Problems and Results in Combinatorial Number Theory}, Monographies de L'Enseignement Math\'ematique, vol.~28, Universit\'e de Gen\`eve, 1980.
+
+\bibitem{Mattila1995}
+P.~Mattila, \emph{Geometry of Sets and Measures in Euclidean Spaces: Fractals and Rectifiability}, Cambridge Studies in Advanced Mathematics, vol.~44, Cambridge University Press, 1995.
+
+\bibitem{ProveIt2026}
+V.~Reshetnikov (ed.), \emph{Most Consequential Results in the ProveIt Theorem Catalog: A Guide to 60 Selected Result Groups}, snapshot \texttt{6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523}, 1 December 2026 (entries \texttt{B08}, \texttt{B11}, \texttt{B12}).
+
+\bibitem{Steinhaus1920}
+H.~Steinhaus, \emph{Sur les distances des points dans les ensembles de mesure positive}, Fund. Math. \textbf{1} (1920), 93--104.
+
+\end{thebibliography}
+
+\end{document}

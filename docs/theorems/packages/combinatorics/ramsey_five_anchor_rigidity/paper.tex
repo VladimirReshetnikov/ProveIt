@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage[margin=1.03in]{geometry}
+\usepackage{xcolor,hyperref,fancyhdr}
+\definecolor{ink}{RGB}{24,65,83}
+\hypersetup{colorlinks=true,allcolors=ink,pdftitle={Five-anchor rigidity for Euclidean Ramsey sets on a circle}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Five-anchor rigidity}\rhead{\small\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\PP}{\mathbb P}\newcommand{\K}{\mathbb K}\newcommand{\CR}{\operatorname{cr}}\newcommand{\alg}{\overline{\Q}\cap\R}
+\setlength{\emergencystretch}{2em}
+\title{\color{ink}\bfseries Five-anchor rigidity for Euclidean Ramsey sets on a circle\\[4pt]\large An exact two-block classification, sharpness, and anchored minimal obstructions}
+\author{Research note}\date{December 2, 2026}
+\begin{document}\maketitle
+\begin{abstract}
+Assuming OpenAI's tensor characterization of Euclidean Ramsey sets, we prove that a finite circle configuration containing at least five algebraic points is Ramsey exactly when its nonalgebraic points have algebraic internal cross-ratios. Intrinsically, a Ramsey configuration containing five points in a projective image of the real algebraic line is covered by that line and one other such line. Five is sharp: given any four algebraic circle points and any number $m$ of additional points, we construct Ramsey configurations whose only algebraic points are the four prescribed anchors and whose every quartet involving an additional point has transcendental cross-ratio. Their minimum projective-algebraic cover number is $1+\lceil m/3\rceil$. We also show that any five algebraic anchors can be completed to a nine-point inclusion-minimal non-Ramsey set by four affine stereographic trajectories in one transcendental parameter; a particularly simple example has parameters $0,1,2,3,4,5+t,6+t,7+t,8+2t$. The proof factors a bidegree-$(2,2)$ certificate along the diagonal and uses formal derivations, quadratic rational maps, and exact adjugate lifts. No new Lean formalization is claimed; priority is provisional.
+\end{abstract}
+
+\section{Statements}
+A finite nonempty Euclidean set is \emph{Ramsey} if, for every integer $r\ge2$, there exists $D$ such that every map $\R^D\to\{1,\ldots,r\}$ has a monochromatic congruent copy of the set. Colorings are arbitrary and the scale is fixed. The property is hereditary under taking nonempty subsets and invariant under similarities. We work on the unit circle, identified with the real projective line by
+\[
+ c([u:v])=\left(\frac{v^2-u^2}{u^2+v^2},\frac{2uv}{u^2+v^2}\right),\qquad c(x)=c([x:1]).
+\]
+Thus a point is algebraic precisely when its projective parameter belongs to $\PP^1(\alg)$. For an ordered quartet of distinct finite parameters, write
+\[
+ \CR(x_1,x_2,x_3,x_4)=\frac{(x_1-x_3)(x_2-x_4)}{(x_1-x_4)(x_2-x_3)},
+\]
+with the usual projective extension to infinity. Algebraicity is independent of the ordering. Call a set $L=M\PP^1(\alg)$, $M\in\operatorname{PGL}_2(\R)$, an \emph{algebraic projective line} (in this paper, a subset of $\PP^1(\R)$, not an algebraic variety). A finite set is contained in such a line iff all its quartet cross-ratios are algebraic: normalize three distinct elements to $0,1,\infty$; every further normalized coordinate is a cross-ratio up to a fixed rational fractional-linear change. The statement is vacuous for at most three elements, which always fit in such a line.
+
+\begin{theorem}[Five-anchor rigidity]\label{thm:five}
+Let $S\subset\PP^1(\R)$ be finite and contain at least five distinct real algebraic parameters. Put $U=S\setminus\PP^1(\alg)$. Then the following are equivalent:
+\begin{enumerate}
+\item $c(S)$ is Euclidean Ramsey.
+\item Every cross-ratio of four distinct members of $U$ is algebraic.
+\item $U$ is contained in one algebraic projective line.
+\end{enumerate}
+More intrinsically, if $|S\cap L|\ge5$ for an algebraic projective line $L$, then $c(S)$ is Ramsey iff $S\setminus L$ is contained in one algebraic projective line.
+\end{theorem}
+
+\begin{corollary}[Canonical two-block structure]\label{cor:unique}
+If a Ramsey circle set contains five members in an algebraic projective line $L$, it is covered by at most two such lines. If there are at least three points outside $L$, the other line is uniquely determined by any three of them. Distinct algebraic projective lines intersect in at most two points. For recognition with the anchor line given, testing the cross-ratios against one fixed triple of outside points requires only $\max(0,|S\setminus L|-3)$ algebraicity tests.
+\end{corollary}
+
+\begin{theorem}[Four anchors are not enough]\label{thm:four}
+Given any four distinct algebraic circle points, there is a sequence of additional points, depending rationally on a real transcendental parameter $t$ over a number field, such that, for every such $t$:
+\begin{enumerate}
+\item all the additional points are distinct, nonalgebraic, and disjoint from the four anchors;
+\item every finite subset of the combined sequence and anchors is Ramsey;
+\item every quartet containing at least one additional point has transcendental cross-ratio.
+\end{enumerate}
+For the four anchors and any $m\ge0$ additional points the minimum number of algebraic projective lines covering them is $1+\lceil m/3\rceil$.
+\end{theorem}
+
+\begin{theorem}[Anchored minimal nine-point obstructions]\label{thm:nine}
+Any five distinct algebraic circle points can be completed by four moving points to an inclusion-minimal non-Ramsey set of nine points, for every transcendental value of a single real parameter. The four moving parameters may be chosen affine in that parameter, after a rational circle rotation avoiding infinity. In particular, for every transcendental $t\in\R$, the set
+\[
+ S_t=\{0,1,2,3,4,5+t,6+t,7+t,8+2t\}
+\]
+has $c(S_t)$ non-Ramsey, while every proper nonempty subset is Ramsey.
+\end{theorem}
+
+Theorem~\ref{thm:five} gives an exact classification on the entire five-anchor stratum, including highly dependent parameters. Theorem~\ref{thm:four} shows that an anchored two-block theorem with four in place of five fails even by an unbounded cover number. Theorem~\ref{thm:nine} strengthens the existing sharp circle Helly bound by allowing five prescribed stationary algebraic points and only four moving points. In particular, five anchors together with four further points are in general necessary to witness failure within this anchored stratum. These are deductions from the imported classification, not an independent proof of that classification.
+
+\section{The tensor input and change of coordinates}\label{sec:input}
+For distinct finite parameters $x_1,\ldots,x_n$ with $n\ge3$, set $F=\Q(x_1,\ldots,x_n)$, $B_F=F\otimes_{\Q}F$ and $\mu_F(a\otimes b)=ab$. Write $a_L=a\otimes1$, $a_R=1\otimes a$. The circle criterion of ProveIt \cite{circle}, derived there from OpenAI family 172 \cite{openai}, is the following.
+\begin{lemma}[Imported tensor criterion, circle form]\label{lem:criterion}
+The configuration is Ramsey iff there exists $H\in B_F[X,Y]$ of degree at most two in each variable such that
+\[
+ H((x_i)_L,(x_i)_R)=0\quad(1\le i\le n),\qquad \mu_F(H)=(X-Y)^2.
+\]
+Here $\mu_F$ acts on coefficients only. In homogeneous parameters $p=(u,v),q=(u',v')$, the same criterion uses a form of bidegree $(2,2)$ with coefficient specialization $[p,q]^2$, where $[p,q]=uv'-vu'$.
+\end{lemma}
+For completeness, the equivalence between this and the imported matrix statement is as follows. Put $b(X)=(1+X^2,1-X^2,2X)^T$ and $J=\operatorname{diag}(-1,1,1)$. The affine span of three distinct circle points is the plane. The matrix criterion asks for $P$ whose evaluations on the augmented coordinates vanish and whose spatial block specializes to the identity. Averaging $P$ with its transposed tensor-factor swap makes its specialization symmetric. Evaluating on the circle shows that the constant and linear terms must then agree with $J$ by affine spanning. The identity $b(X)^TJb(Y)=-2(X-Y)^2$ and the fact that the three entries of $b$ form a basis of the quadratics yield the criterion. Homogenization gives the projective version, including infinity, since $(u^2+v^2)^{-1}$ is a unit for any nonzero representative in the field. We use this characterization as an assumption as requested.
+
+We record two field operations to avoid making an invalid division in a tensor ring. Both are already used in \cite{circle,anchors}.
+\begin{lemma}[Descent and balancing]\label{lem:field}
+(a) A certificate over $E\otimes_{\Q}E$, where $E/F$ is any extension of real fields, descends to $F\otimes_{\Q}F$ if its evaluated parameters lie in $F$ and its specialization is the required bracket squared.\\
+(b) If $\K\subset E$ is a number field, a certificate over $E\otimes_{\K}E$ lifts to $E\otimes_{\Q}E$.
+\end{lemma}
+\begin{proof}
+For (a), choose an $F$-basis $(e_i)$ of $E$ containing $1$ and an $F$-linear functional $\ell:E\to F$ with $\ell(1)=1$. The tensors $e_i\otimes e_j$ form a basis of $E\otimes_{\Q}E$ as a module over $B_F$. Define a $B_F$-linear map $\rho$ by $\rho(e_i\otimes e_j)=\ell(e_i e_j)\otimes1$. Checking on basis multiples gives $\mu_F\rho=\ell\mu_E$. The evaluations are linear in the coefficients over $B_F$, so applying $\rho$ preserves vanishing and the prescribed specialization. This map need not be multiplicative; linearity is sufficient.
+
+For (b), by the primitive element theorem write $\K=\Q(\theta)$ with minimal polynomial $g$. Over $\K$, $g(Z)=(Z-\theta)g_1(Z)$ with $g_1(\theta)\ne0$. The Chinese remainder theorem gives an idempotent $e\in\K\otimes_{\Q}\K$ which is one on the diagonal factor and zero on the complementary factor. Then $\mu(e)=1$ and $e k_L=e k_R$ for all $k\in\K$. The map $a\otimes_{\K}b\mapsto e(a\otimes_{\Q}b)$ is well-defined, intertwines left/right multiplication, and preserves multiplication images. Apply it to every coefficient. For $\K=\Q$ take $e=1$.
+\end{proof}
+
+\begin{lemma}[Two-block sufficiency and projective invariance]\label{lem:two}
+The union of two finite subsets of algebraic projective lines is Ramsey on the circle. The Ramsey property of circle configurations is invariant under real projectivities of their parameters.
+\end{lemma}
+\begin{proof}
+For sufficiency, let the two lines have projective matrices $M_1,M_2$. Choose a field $E$ containing the entries, all output coordinates, and a number field $\K$ containing homogeneous seed representatives for both finite subsets. In $E\otimes_{\K}E$ put
+\[
+ G_j(p,q)=(\det M_j)_L\,[ (M_j^{-1})_L p,(M_j^{-1})_R q].
+\]
+This has bidegree $(1,1)$ and multiplication image $[p,q]$, because the bracket transforms by the determinant. On every output of $M_j$ applied to an algebraic seed the bracket vanishes: the seed coordinates agree in the balanced tensor product, and any normalization only rescales. Hence $G_1G_2$ is a certificate for the union. Lift and descend via Lemma~\ref{lem:field}. For a singleton or pair, one can extend to three distinct points on one line and use heredity.
+
+For invariance, suppose $H$ certifies $S$. Extend the coefficient field to contain a projective matrix $M$ and the coordinates of $MS$. The form
+\[
+ H'(p,q)=(\det M)_L^2 H((M^{-1})_L p,(M^{-1})_R q)
+\]
+vanishes on all transformed pairs and specializes to $[p,q]^2$. Descend by Lemma~\ref{lem:field}(a). Apply the result with $M^{-1}$ for the converse. This is also a direct circle proof of the known M\"obius invariance \cite{strinz}.
+\end{proof}
+
+\section{Proof of five-anchor rigidity}\label{sec:rigidity}
+We may rotate the circle by a rotation with rational matrix entries so that none of the finitely many points lies at infinity. Such rotations are infinite in number (use rational stereographic parameters for their first columns), and each point excludes at most one rotation. The chart parameters are now finite, with algebraicity preserved. Let $F$ be their finitely generated coordinate field and suppose a certificate $H$ as in Lemma~\ref{lem:criterion} exists.
+
+A $\Q$-derivation $D:F\to F$ is an additive map satisfying $D(ab)=aD(b)+bD(a)$ and vanishing on $\Q$. Every such derivation kills all elements algebraic over $\Q$, by differentiating the minimal polynomial. Conversely, if $z\in F$ is transcendental, extend $\{z\}$ to a transcendence basis of $F/\Q$ and extend differentiation with respect to $z$ uniquely through the finite separable algebraic extension. This gives a derivation not killing $z$. The space of derivations is an $F$-vector space of dimension $\operatorname{trdeg}_{\Q}F$. Given finitely many transcendental elements, there is a derivation killing none of them: their zero sets are proper linear subspaces, and a finite union of proper subspaces cannot cover a vector space over the infinite field $F$.
+
+For each derivation $D$ form the formal Taylor homomorphism
+\[
+ \tau_h:F\longrightarrow F[[h]],\qquad
+ \tau_h(a)=\sum_{j\ge0}\frac{D^j a}{j!}h^j .
+\]
+It is a ring homomorphism by the iterated Leibniz rule; no convergence is required. Map $B_F$ to $F[[h]]$ by $a\otimes b\mapsto a\tau_h(b)$, and call the image of $H$ the polynomial $H_h(X,Y)$. At $h=0$ its coefficients give $(X-Y)^2$. At each algebraic anchor $a$, $\tau_h(a)=a$, so $H_h(a,a)=0$. Since $H_h(X,X)$ has degree at most four and vanishes at five distinct elements of $F$ (their differences are units),
+\[
+ H_h(X,X)=0,\qquad H_h(X,Y)=(X-Y)G_h(X,Y),
+ \quad G_h\bmod h=X-Y.
+\]
+The factorization follows by division by the monic linear factor $X-Y$ in $F[[h]][Y][X]$. The quotient has degree at most one in each variable by additivity of degrees in the integral-domain coefficient ring.
+
+Choose $D$ so that $D(x)\ne0$ for every nonalgebraic parameter $x\in U$. The coefficient of $h$ in $x-\tau_h(x)$ is nonzero. Since $F[[h]]$ is a domain, the evaluated certificate implies
+\[
+ G_h(x,\tau_h(x))=0\qquad(x\in U).
+\]
+Write $G_h=aXY+bX+cY+d$. Its reduction has $a=d=0,b=1,c=-1$. Thus $bc-ad$ is a unit up to sign and the bilinear equation is the graph of an invertible projectivity over $F((h))$:
+\[
+ Y=\frac{-bX-d}{aX+c}.
+\]
+At each $x\in F$ the denominator is a unit in $F[[h]]$ because it reduces to $-1$. This projectivity simultaneously sends every $x\in U$ to $\tau_h(x)$. In particular, for every quartet in $U$ with cross-ratio $z$,
+\[
+ z=\CR(\tau_h(x_1),\ldots,\tau_h(x_4))=\tau_h(z),
+ \qquad D(z)=0.
+\]
+If $z$ were transcendental, choose $D$ avoiding the zero hyperplanes for all the nonalgebraic parameters and for $z$ itself. The same reasoning gives a contradiction. Consequently every such cross-ratio is algebraic. This argument works even when the coordinate field has arbitrary algebraic relations; it never cancels a potentially zero-divisor tensor.
+
+Conversely, if the cross-ratios of $U$ are algebraic, $U$ lies in one algebraic projective line. The anchors lie on the standard algebraic projective line, so Lemma~\ref{lem:two} proves the Ramsey property. The intrinsic version follows by applying the projectivity $M^{-1}$ for $L=M\PP^1(\alg)$ and using invariance. To prove Corollary~\ref{cor:unique}, observe that three shared distinct points determine an algebraic projective line uniquely: a projectivity taking $0,1,\infty$ to those points parametrizes that line, since a projectivity between triples of algebraic points is defined over $\alg$. The recognition assertion follows by the same normalization of a fixed triple. This counts algebraicity tests, not numerical operations or a decision procedure for arbitrary real oracles.
+
+\begin{remark}[Infinitesimal interpretation]
+Expanding $G_h=(X-Y)+hG_1+\cdots$ gives $D(x)=G_1(x,x)$ for $x\in U$. Thus every generic derivation acts on all moving parameters by one quadratic polynomial in the parameter itself, the infinitesimal form of a projectivity. Conversely, if every derivation has this common-quadratic property, every internal cross-ratio is killed by every derivation (see the next lemma), hence algebraic, so the five-anchor classification applies. The full formal-series proof above establishes necessity without a truncation hypothesis.
+\end{remark}
+
+\section{Sharpness at four anchors}\label{sec:sharp}
+We use the following result from ProveIt \cite[Theorem in section ``Quadratic rational images of algebraic points'']{circle}: every real rational map of degree at most two sends a finite set of real algebraic projective parameters to a Ramsey circle configuration. This follows from a resultant certificate; the specialization of the resultant for two identical copies of the degree-$d$ map is a nonzero scalar times $[p,q]^d$, multiplied by $[p,q]^{2-d}$. Algebraic seed coordinates are balanced as in Lemma~\ref{lem:field}. We use the result as an imported input, not as a new discovery.
+
+\begin{lemma}[Cross-ratio velocity test]\label{lem:velocity}
+Suppose four real differentiable functions $x_i(t)$ are pairwise distinct at $t=0$. Write $u_i=x_i(0)$ and $v_i=x_i'(0)$. The derivative at zero of their cross-ratio vanishes iff there is a polynomial $q$ of degree at most two with $q(u_i)=v_i$ for all four $i$.
+\end{lemma}
+\begin{proof}
+A common quadratic velocity $q(X)=A+BX+CX^2$ makes each logarithmic difference derivative $(v_i-v_j)/(u_i-u_j)=B+C(u_i+u_j)$. The four terms in the logarithmic derivative of the cross-ratio cancel. For arbitrary first three velocities, there is a unique quadratic interpolating them. The logarithmic derivative is an affine function of the fourth velocity with coefficient $-1/(u_2-u_4)+1/(u_1-u_4)$, nonzero because $u_1\ne u_2$. Therefore the unique choice making the derivative vanish is the interpolated velocity. Using the logarithmic derivative here means the ratio of the derivative to the nonzero cross-ratio, so negative cross-ratios cause no issue.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:four}]
+First rotate algebraically to avoid infinity, then translate projective parameters by a rational constant so that all four anchors $a_1,\ldots,a_4$ are positive. Algebraic projectivities preserve the distinction between algebraic and transcendental parameters. We may undo these transformations by Lemma~\ref{lem:two}. Let $z_j=\sqrt{a_j}>0$, and let $e_i$ denote the elementary symmetric functions of the four $z_j$. Set
+\[
+ P(z)=\prod_{j=1}^4(z-z_j),\quad D(z)=z^2-e_1z+e_2,\quad B(z)=e_3z-e_4,
+ \qquad f_t(z)=\frac{z^2+t B(z)}{1+t D(z)} .
+\]
+The identity $z^2D(z)-B(z)=P(z)$ gives $f_t(z_j)=a_j$ and
+\[
+ f_0(z)=z^2,\qquad \left.\frac{\partial f_t(z)}{\partial t}\right|_{t=0}=-P(z).
+\]
+All coefficients other than $t$ are in a number field. The map is nonconstant for every transcendental $t$ (the distinct anchor images show this) and has degree at most two after homogenization. It sends algebraic labels to a Ramsey configuration for each finite collection of labels by the imported quadratic image theorem. For every algebraic label $z$ distinct from the roots, $f_t(z)$ is a nonconstant rational function of $t$ since its derivative at zero is nonzero. Its value at a transcendental $t$ is transcendental: a nonconstant rational function over a number field taking an algebraic value would give a nonzero algebraic polynomial equation for $t$. The denominators at any algebraic label are nonzero at transcendental $t$, since they are polynomials with constant term one. Distinct positive labels have different $f_0$ values, so their images at any transcendental $t$ are distinct by the same polynomial argument.
+
+We now select infinitely many positive rational labels by induction, starting with the four positive $z_j$ (which may be algebraic irrational). Given finitely many existing labels, and any triple of them, let $q(X)$ interpolate their velocities $-P(z)$ at the three distinct values $X=z^2$. The polynomial
+\[
+ -P(z)-q(z^2)
+\]
+is nonzero: its $z^3$ coefficient equals $e_1>0$, whereas $q(z^2)$ is even. It has at most four real roots. Choose the next positive rational label outside the finite union of these roots and the previous labels. Lemma~\ref{lem:velocity} gives a nonzero derivative for the cross-ratio of every new quartet. Such a cross-ratio is a nonconstant rational function of $t$ with algebraic coefficients, so is transcendental for every transcendental $t$. Induction proves the claimed property of every quartet containing an additional label. This selection depends only on algebraic data, never on the transcendental value. Undo the initial transformations, preserving cross-ratios and Ramsey-ness.
+
+For the covering assertion, any algebraic projective line that contains an additional point has at most three members of the configuration, since otherwise it would contain a quartet with transcendental cross-ratio. A line containing no additional point can contain at most the four anchors. If no covering line contains four points, at least $\lceil(m+4)/3\rceil\ge1+\lceil m/3\rceil$ lines are needed. If a line contains four, those are the anchors, and at least $\lceil m/3\rceil$ other lines are needed for the moving points. Conversely, use the anchor line and cover the additional points in groups of at most three. This proves the exact minimum.
+\end{proof}
+
+\paragraph{A concrete four-anchor example.} Take $z_j=1,2,3,4$ and
+\[
+ f_t(z)=\frac{z^2+t(50z-24)}{1+t(z^2-10z+35)}.
+\]
+The four stationary parameters are $1,4,9,16$. The exact check in \texttt{verify.py} verifies that labels $z=1,\ldots,16$ have nonzero cross-ratio derivative for all $\binom{16}{4}-1=1819$ quartets other than the four anchors. Thus for every transcendental $t$ this is an explicit 16-point Ramsey configuration whose minimum algebraic-projective cover number is five. The general induction above is independent of this finite check.
+
+\section{Five stationary anchors in a minimal obstruction}\label{sec:nine}
+Rotate as before to make the five prescribed parameters $a_1,\ldots,a_5$ finite and algebraic. Choose four distinct rational $u_1,u_2,u_3,u_4$ different from all the $a_j$, and choose nonzero rational velocities $b_i$, with $b_1=b_2=b_3=1$ and $b_4\ne1$ to be specified. The moving labels are $x_i(t)=u_i+b_i t$. For transcendental $t$ they are pairwise distinct, transcendental, and disjoint from the anchors: all possible equalities or algebraic values would force $t$ algebraic, unless the two affine functions were identical, which their distinct constant terms exclude. The cross-ratio of the four moving points is nonconstant since the first three velocities are one and the fourth is not. By Lemma~\ref{lem:velocity} the unique interpolating quadratic on the first three is the constant one, which fails at the fourth. Therefore their cross-ratio is transcendental at every transcendental $t$. The full nine-point set is non-Ramsey by Theorem~\ref{thm:five}. Deleting any moving point leaves at most three nonalgebraic parameters, hence a Ramsey set by the same theorem.
+
+It remains to handle every deletion of one anchor, a condition not provided just by the five-anchor theorem. Fix four retained anchors, partition them arbitrarily into two pairs $I,J$, and let
+\[
+ Q(X,Y)=\prod_{a\in I}(X-a)\prod_{a\in J}(Y-a),\qquad q(X)=Q(X,X).
+\]
+Take a number field $\K$ containing all five anchors and put $E=\K(t)$. Work over $E\otimes_{\K}E$ with $T=t_L$, $V=t_R$ and $h=V-T$. Seek a certificate of the form
+\begin{equation}\label{eq:ansatz}
+ (X-Y)^2+h(X-Y)\bigl(A+B(X+Y)/2+CXY\bigr)+h^2 D Q(X,Y).
+\end{equation}
+It vanishes at the four anchor pairs, independently of $A,B,C,D$. At moving pair $(X_i,Y_i)=(u_i+b_iT,u_i+b_iV)$ it evaluates to $h^2$ times
+\[
+ b_i^2-b_i\bigl(A+B(X_i+Y_i)/2+CX_iY_i\bigr)+D Q(X_i,Y_i).
+\]
+Let $M(T,V)$ be the $4\times4$ matrix of this system for $(A,B,C,D)$, with row
+\[
+ \bigl(-b_i,\ -b_i(X_i+Y_i)/2,\ -b_i X_iY_i,\ Q(X_i,Y_i)\bigr),
+\]
+and right-hand side $r_i=-b_i^2$. At $T=V=0$, divide row $i$ by $-b_i$. Its first three entries are $(1,u_i,u_i^2)$, and the last entry is $-q(u_i)/b_i$. The determinant is affine in $1/b_4$ after these row divisions, with nonzero coefficient: $q(u_4)\ne0$ and the first three rows have nonzero Vandermonde determinant. Thus at most one nonzero rational $b_4$ is forbidden for this choice of four retained anchors. Across the five possible deletions there are at most five forbidden nonzero rational choices. Choose an integer $b_4\ne0,1$ avoiding them. Then every relevant determinant at $(0,0)$ is nonzero.
+
+For rigor in the tensor ring, let $\Delta=\det M$, $w=\operatorname{adj}(M)r$, and set
+\begin{equation}\label{eq:certificate}
+ H_0=\Delta(X-Y)^2+h(X-Y)(w_1+w_2(X+Y)/2+w_3XY)+h^2w_4Q(X,Y).
+\end{equation}
+The adjugate identity $Mw=\Delta r$ proves exact vanishing on every moving pair, and anchor vanishing is immediate. Multiplication sends $T,V$ to $t$, $h$ to zero, so $\mu(H_0)=\Delta(t,t)(X-Y)^2$. The diagonal polynomial $\Delta(t,t)$ is nonzero at every transcendental $t$ because it has algebraic coefficients and is nonzero at $t=0$. Multiplying $H_0$ by $(\Delta(t,t)^{-1})_L$ gives the desired normalized certificate. This is division only by a unit from the left coefficient field, not by $\Delta(T,V)$ in a tensor product. Lift and descend via Lemma~\ref{lem:field}. The four-anchor eight-point set is therefore Ramsey, for every anchor deletion. Heredity handles all proper subsets. This proves the general assertion of Theorem~\ref{thm:nine}.
+
+For the explicit example choose $a_j=0,1,2,3,4$, $u_i=5,6,7,8$, and $b=(1,1,1,2)$. The diagonal-at-zero determinants are independent of the partition into pairs, since $Q(X,X)=q(X)$. Direct integer evaluation gives:
+\begin{center}
+\begin{tabular}{rrrrrr}\toprule
+Deleted anchor &0&1&2&3&4\\\midrule
+$\Delta(0,0)$&1296&1512&1808&2232&2880\\\bottomrule
+\end{tabular}
+\end{center}
+The supplied script checks these values and the polynomial identities for all five exact certificates. In this example the cross-ratio in the specified moving order is
+\[
+ \CR(5+t,6+t,7+t,8+2t)=\frac{2(t+2)}{t+3},
+\]
+which is manifestly nonconstant, with no pole at transcendental $t$. The example is an inclusion-minimal obstruction, not the minimum possible cardinality of a non-Ramsey circle set (seven-point examples are already known).
+
+\section{Context, limits, and follow-up questions}
+\paragraph{Relation to existing results.} Family 172 supplies the complete tensor criterion. The ProveIt circle paper \cite{circle} proves the quadratic-map construction, non-two-block examples, and results at large transcendence degree. The anchored spherical paper \cite{anchors} establishes universal three-point extension and generic four-point obstruction for quadratically spanning algebraic anchors. It proves a rigidity bound on transcendence degree, rather than the exact cross-ratio characterization for all anchored circle configurations. The Helly note \cite{helly} proves a sharp bound of nine in dimension two, with generic rational-affine stereographic trajectories. The present nine-point construction permits any five prescribed stationary algebraic anchors and proves all five anchor deletions Ramsey by explicit certificates. The elliptic-circle note \cite{elliptic} supplies another family beyond two algebraic projective lines. Strinz's M\"obius invariance and two-group sufficiency are antecedents, not new results of this note. The community bibliography \cite{community} also records a result of Guo characterizing Ramsey concyclic sets of cross-ratio transcendence degree three in terms of two groups. Our classification imposes an anchor hypothesis instead of a maximal transcendence-degree hypothesis; it addresses every possible transcendence degree under that anchor hypothesis, and gives sharp four-anchor examples of transcendence degree one in their coordinate field (up to algebraic extension).
+
+\paragraph{What was and was not verified.} Both ProveIt directories were inspected through their indices and selected theorem sources. The full internal results index was searched for related statements. The theorem family 172 and the quadratic-map theorem were taken as true according to the request; no independent check of their Lean developments was attempted. The algebraic deductions, including the formal-series cancellation, field balancing, and adjugate normalization, are given in full. The computational checks use exact polynomial arithmetic; they supplement, but do not replace, the symbolic proofs. A targeted literature search did not locate the five-anchor necessity theorem, its sharpness with arbitrary prescribed four anchors, or the prescribed-five-anchor minimal-obstruction result. Historical novelty is provisional: the search was not exhaustive, and the rapidly developing literature may contain overlapping results. No claim is made of solving the unrestricted classification in terms of cross-ratios, nor of a new resolution of the general Euclidean Ramsey problem beyond the imported result.
+
+\paragraph{Possible extensions.} The factorization uses that the restriction of a bidegree-$(2,2)$ polynomial to the diagonal has degree four. In higher dimension the corresponding anchor condition forces the symmetric component of a matrix to be a scalar multiple of the Lorentz form. It is natural to ask for an exact analogue of the remaining bilinear rigidity, or a classification of the four-anchor stratum with no further hypotheses. Neither is established here.
+
+\begin{thebibliography}{9}\small
+\bibitem{openai} OpenAI, \emph{A classification of finite Euclidean Ramsey configurations}, September 23, 2026, family 172. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned manuscript source}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean}{ProveIt web catalog}.
+\bibitem{circle} ProveIt, \emph{Quadratic images and sharp thresholds for Ramsey sets on a circle}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey-circle}{Package}. Source blob \texttt{1ac9e03de20464d8417aa6b186065cecd4ce0fd0}.
+\bibitem{anchors} ProveIt, \emph{Three free vertices on algebraic spheres}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/anchored_spherical_ramsey}{Package}. Source blob \texttt{9833622943f9adc301c0640235db6a92f2a36ddf}.
+\bibitem{helly} ProveIt, \emph{The sharp Helly number of Euclidean Ramsey configurations}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_helly_research}{Package}. Source blob \texttt{5a8f3e70386099f800fe30407e3848db71f88b52}.
+\bibitem{elliptic} ProveIt, \emph{Elliptic curves inside the moduli of Euclidean Ramsey sets}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/elliptic_ramsey_and_related_results}{Package}. Source blob \texttt{551d621118625f74c5ca92df81feae0ec6a89d8f}.
+\bibitem{strinz} W. Strinz, \emph{M\"obius invariance of the Ramsey property for finite spherical sets}, October 2026. \href{https://github.com/wstrinz/mobius-ramsey}{Repository}; \href{https://doi.org/10.5281/zenodo.23339523}{archived version}. See also \href{https://aixiv.online/abs/2610.01871}{Algebraic points on a circle plus at most three arbitrary points are Euclidean Ramsey}.
+\bibitem{community} Math community, \emph{A classification of finite Euclidean Ramsey configurations}, \href{https://mathcommunity.github.io/oai-math-revised/papers/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026/}{follow-up bibliography} (including Guo's October 23, 2026 preprint; bibliographic report, not an independent verification).
+\end{thebibliography}
+\end{document}

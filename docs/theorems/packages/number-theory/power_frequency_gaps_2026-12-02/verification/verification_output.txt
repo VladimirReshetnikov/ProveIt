@@ -1,0 +1,46 @@
+Check 1: constants
+   d   lower (article)   kappa_d (new)   ratio    old upper 1/(2(d-1))
+   2   0.232051          0.238826        1.0292   0.500000
+   3   0.134884          0.140449        1.0413   0.250000
+   4   0.095167          0.099140        1.0418   0.166667
+   5   0.073534          0.076529        1.0407   0.125000
+   6   0.059919          0.062291        1.0396   0.100000
+   7   0.050559          0.052509        1.0386   0.083333
+   8   0.043730          0.045377        1.0377   0.071429
+   squares: sqrt(3)-3/2 = 0.232051 <= limit points <= kappa_2 = 0.238826;  previous upper constant 21/62 = 0.338710
+   width of the window: before 0.106659, now 0.006775
+   (d-1)*kappa_d -> 1/3:  d=200 gives 0.332781
+Check 2: covering inequality C_d(xi) >= 1 for xi >= 5^(1/d)
+   d= 2: min over 5 <= xi^d <= 400 is 1.0246 (first plateau 1.0246)
+   d= 3: min over 5 <= xi^d <= 400 is 1.2782 (first plateau 1.2782)
+   d= 4: min over 5 <= xi^d <= 400 is 1.4286 (first plateau 1.4286)
+   d=12: min over 5 <= xi^d <= 400 is 1.7870 (first plateau 1.7870)
+Check 3: stability lemma in numbers: least support length L(e) minus 1/2
+   1, 3-e (three-point rule, exact e/(8-2e)): 0.01282  0.00126  0.00013  0.00001
+   1, 3+e: 0.13880  0.07655  0.03670  0.01715
+   1, 3-e, 5-2e, 7-3e (progression, step < 2): 0.01948  0.00188  0.00019  0.00002
+   1, 3+e, 5-e, 7+e (mixed signs): 0.18382  0.14741  0.13750  0.12771
+   (columns: e = 0.1, 0.01, 0.001, 0.0001)
+Check 4: the construction for actual N (squares); X1 = 5, tail beyond 5N left out
+   N=  50: 47 groups, window w/N=0.0200, max |n^2/n0^2-h|=0.1600, N*sum(1/(2 n0^2))=0.24168, N*(LP total)=0.31292, worst group L=0.7760
+   N= 100: 94 groups, window w/N=0.0090, max |n^2/n0^2-h|=0.0777, N*sum(1/(2 n0^2))=0.24000, N*(LP total)=0.30570, worst group L=0.7802
+   N= 200: 189 groups, window w/N=0.0048, max |n^2/n0^2-h|=0.0412, N*sum(1/(2 n0^2))=0.23965, N*(LP total)=0.29955, worst group L=0.7870
+   N= 400: 378 groups, window w/N=0.0025, max |n^2/n0^2-h|=0.0222, N*sum(1/(2 n0^2))=0.23924, N*(LP total)=0.29968, worst group L=0.7818
+   N= 800: 756 groups, window w/N=0.0013, max |n^2/n0^2-h|=0.0113, N*sum(1/(2 n0^2))=0.23903, N*(LP total)=0.29535, worst group L=0.7696
+   kappa_2 = 0.23883
+Check 5: direct LP estimates of N*M_{N,3N} (upper estimates on a grid)
+   N= 4: prefix bound 0.26568 <= N*M <= 0.26928 (LP), ratio 1.0135   [convolution bound 0.44647]
+   N= 6: prefix bound 0.25316 <= N*M <= 0.25659 (LP), ratio 1.0135   [convolution bound 0.42154]
+   N= 8: prefix bound 0.24762 <= N*M <= 0.25060 (LP), ratio 1.0120   [convolution bound 0.40948]
+   N=10: prefix bound 0.24427 <= N*M <= 0.24712 (LP), ratio 1.0116   [convolution bound 0.40238]
+   N=12: prefix bound 0.24218 <= N*M <= 0.24484 (LP), ratio 1.0110   [convolution bound 0.39770]
+   N=16: prefix bound 0.23956 <= N*M <= 0.24204 (LP), ratio 1.0104   [convolution bound 0.39192]
+   N=20: prefix bound 0.23801 <= N*M <= 0.24039 (LP), ratio 1.0100   [convolution bound 0.38849]
+   N=12: ratio with moment equations scaled by 1, 1e3, 1e5: 1.0110, 1.0110, 1.0110
+   (a run at N=24 with the default tolerance gave an inconsistent value and is left out)
+Check 6: discretised fluid LP with two-atom and three-point blocks (squares)
+   two-atom blocks only: 0.23849 (closed form 0.23883);  with three-point blocks: 0.23517
+   adding progression blocks with 3, 4, 6 terms and step < 2: 0.23512
+
+elapsed 162.0s;  failures: 0
+exit=0
