@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_lt)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (entriesEqual subst_entriesEqual entries_at)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (entriesEqual)
 open StandardArithmetic (holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral)
 open StandardBoundedNumerals (prove_bounded_at_numerals)
@@ -33,13 +33,12 @@ open TerminalSourceComputedMarkingLayout (computedMarkingProfile computed_markin
 open TerminalSourceFamilyShapeReading (packedShape packedHeight packed_height_bound)
 open TerminalSourceFamilyTable (tableSize columns profile familyAt familyTable restoreRows childTable)
 open TerminalSourceFamilyBranchLookup (memberBranch)
-open TerminalSourceFamilyRemovedRow (family_at_succ_removed_row)
-open TerminalBorderingColumns (columnCount heightAt removed shorterHeight shorter_height_balance input_column_count)
+open TerminalSourceFamilyRemovedRow (family_at_succ_removed_row removed_row_of_equal_entries)
+open TerminalBorderingColumns (columnCount heightAt input_column_count)
 open TerminalInterlacingWords (interlacingWords)
 open TerminalRecursiveSourceFamily (value rowAt heightAtCode)
 open TerminalFillingMarkingValidity (holds_bounded_all)
 open TerminalFillingSourceRowProjection (sourceRowLayout)
-open TerminalFillingRowProjection (rowAbsent subst_rowAbsent)
 open TerminalFillingDiagramRows (diagramPolynomials)
 
 open scoped Fm
@@ -47,41 +46,8 @@ open scoped Fm
 set_option autoImplicit false
 set_option maxHeartbeats 350000
 
-variable {n k : ℕ} {Γ : List (Fm PTm k)}
+variable {n : ℕ}
 variable {Row Colour : Type} {m : ℕ} {colour : Row → Colour} {colourAt : Fin m → Colour}
-
-private theorem removed_row_of_equal_entries (R Q p w j u : PTm k)
-    (same : Γ ⊢[PRAAx] entriesEqual R Q (heightAt p j))
-    (raw : Γ ⊢[PRAAx] (((removed p w j ≐ zero) ⟶ rowAbsent Q (heightAt p j) u) ⋏
-      ((removed p w j ≐ one) ⟶ entry Q (shorterHeight p w j) ≐ u))) :
-    Γ ⊢[PRAAx] (((removed p w j ≐ zero) ⟶ rowAbsent R (heightAt p j) u) ⋏
-      ((removed p w j ≐ one) ⟶ entry R (shorterHeight p w j) ≐ u)) := by
-  let H := heightAt p j
-  let K := shorterHeight p w j
-  refine .andI (.impI ?_) (.impI ?_)
-  · have abs : (removed p w j ≐ zero) :: Γ ⊢[PRAAx] rowAbsent Q H u := .impE raw.andE₁.wk Prf.hyp0
-    unfold rowAbsent
-    refine .allI (.impI ?_)
-    let a : PTm (k+1) := var 0
-    let Δ := lt a (Syn.shift H) :: ((removed p w j ≐ zero) :: Γ).map Fm.shift
-    have eqs : Δ ⊢[PRAAx] entriesEqual (Syn.shift R) (Syn.shift Q) (Syn.shift H) := by
-      have shifted : Δ ⊢[PRAAx] (entriesEqual R Q H).shift := same.wk.shift.wk
-      simpa only [Fm.shift, Syn.shift, subst_entriesEqual] using shifted
-    have abs' : Δ ⊢[PRAAx] rowAbsent (Syn.shift Q) (Syn.shift H) (Syn.shift u) := by
-      have shifted : Δ ⊢[PRAAx] (rowAbsent Q H u).shift := abs.shift.wk
-      simpa only [Fm.shift, Syn.shift, subst_rowAbsent] using shifted
-    have gate : Δ ⊢[PRAAx] lt a (Syn.shift H) ⟶ neg (entry (Syn.shift Q) a ≐ Syn.shift u) := by
-      unfold rowAbsent at abs'
-      ipra_simpa_inst [Fm.subst_imp, Fm.subst_eq, subst_neg, subst_lt, subst_entry] using abs'.allE a
-    have absent := Prf.impE gate Prf.hyp0
-    have eq := entries_at (Syn.shift R) (Syn.shift Q) (Syn.shift H) a eqs Prf.hyp0
-    exact .impI (.impE absent.wk (eq.wk.eqSymm.eqTrans Prf.hyp0))
-  · have atLast : (removed p w j ≐ one) :: Γ ⊢[PRAAx] lt K H := by
-      have height : (removed p w j ≐ one) :: Γ ⊢[PRAAx] H ≐ succ K :=
-        (shorter_height_balance p w j).wk.eqSymm.eqTrans ((congrAdd (.eqRefl K) Prf.hyp0).eqTrans
-          ((add_succ K zero).eqTrans (congrSucc (add_zero K))))
-      exact lt_congr (.eqRefl _) height.eqSymm (Order.lt_succ_of_le (le_refl _))
-    exact (entries_at R Q H K same.wk atLast).eqTrans (.impE raw.andE₂.wk Prf.hyp0)
 
 private theorem empty_subst : (fun i => num (Assignment i) : Fin 0 → PTm 0) = var := by
   funext i

@@ -15,11 +15,12 @@ open_ipra exports
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open LeanProofs.IPRA.Foundations.SequenceFlattenInverse (flattenBlock flattenOffset flatten_indices flatten_lookup_inverse)
+open LeanProofs.IPRA.Foundations.SequenceFlattenInverse (flattenBlock flattenOffset subst_flattenBlock subst_flattenOffset
+  flatten_indices flatten_lookup_inverse)
 open TerminalBorderingFillings (borderFilling)
 open TerminalInterlacingWords (interlacingCount interlacingWords)
 open TerminalSourceFamilyStage (borderedBlocks mapBorder map_border_length map_border_at
-  bordered_blocks_length bordered_block_at nextFamily)
+  bordered_blocks_length bordered_block_at nextFamily subst_borderedBlocks)
 open TerminalSourceFamilyTable (tableSize familyAt profile familyTable childAt childTable child_table_at
   restoreRows family_at_succ)
 
@@ -36,6 +37,9 @@ def memberBranch (p X Q t : PTm n) : PTm n :=
 /-- The ordinal of that family's child before bordering. -/
 def memberChild (p X Q t : PTm n) : PTm n :=
   flattenOffset (borderedBlocks p X Q) t
+
+ipra_subst memberBranch [subst_flattenBlock, subst_borderedBlocks]
+ipra_subst memberChild [subst_flattenOffset, subst_borderedBlocks]
 
 theorem next_family_branch_at (p X Q t : PTm n) (ht : Γ ⊢[PRAAx] lt t (length (nextFamily p X Q))) :
     let b := memberBranch p X Q t

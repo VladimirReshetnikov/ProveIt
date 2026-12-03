@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.Foundations.SequenceFlattenInverse
 open_ipra exports
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length flatten flattenedPrefix identityInner
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length flatten flattenedPrefix subst_flattenedPrefix identityInner
   identity_prefix identity_block prefix_zero prefix_succ prefix_mono flatten_length flatten_lookup entry_congr offset_lt)
 open LeanProofs.IPRA (lt_zero_absurd)
 open LeanProofs.IPRA.Search (mu search_found search_minimal)
@@ -37,6 +37,10 @@ def flattenBlock (outer i : PTm n) : PTm n := pred (crossing outer i)
 /-- Entry index within the containing block. -/
 def flattenOffset (outer i : PTm n) : PTm n :=
   monus i (flattenedPrefix outer (flattenBlock outer i))
+
+ipra_subst crossing [subst_ap2, subst_length, subst_pairT, ConciseIPRA.PTm.subst_succ]
+ipra_subst flattenBlock [PTm.subst_pred, subst_crossing]
+ipra_subst flattenOffset [PTm.subst_monus, subst_flattenedPrefix, subst_flattenBlock]
 
 private theorem crossing_body_at (outer i j : PTm n) :
     Γ ⊢[PRAAx] inst2 crossingBody j (pairT outer i) ≐ monus (succ i) (flattenedPrefix outer j) := by

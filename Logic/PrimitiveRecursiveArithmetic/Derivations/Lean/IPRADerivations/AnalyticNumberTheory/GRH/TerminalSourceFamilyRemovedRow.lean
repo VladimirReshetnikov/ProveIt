@@ -14,11 +14,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceFamilyRemovedRo
 open_ipra exports
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (entriesEqual subst_entriesEqual entries_at)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 open TerminalBorderingColumns (columnCount heightAt shorterHeight removed shorter_height_balance subst_heightAt subst_shorterHeight)
 open TerminalBorderingFillings (borderFilling border_filling_last subst_borderFilling)
 open TerminalBorderingRowOrder (border_filling_prefix_below)
-open TerminalFillingRowProjection (rowAbsent)
+open TerminalFillingRowProjection (rowAbsent subst_rowAbsent)
 open TerminalInterlacingWords (interlacingWords)
 open TerminalSourceFamilyTable (tableSize familyAt familyTable childAddress childAt childTable restoreRows columns
   profile restore_rows_at subst_columns)
@@ -33,6 +34,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 320000
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- Transfer the removed-row clauses across exact equality at all live
+positions. The shortened slot is live whenever a row was inserted. -/
+theorem removed_row_of_equal_entries (R Q p w j u : PTm n)
+    (same : Γ ⊢[PRAAx] entriesEqual R Q (heightAt p j))
+    (raw : Γ ⊢[PRAAx] (((removed p w j ≐ zero) ⟶ rowAbsent Q (heightAt p j) u) ⋏
+      ((removed p w j ≐ one) ⟶ entry Q (shorterHeight p w j) ≐ u))) :
+    Γ ⊢[PRAAx] (((removed p w j ≐ zero) ⟶ rowAbsent R (heightAt p j) u) ⋏
+      ((removed p w j ≐ one) ⟶ entry R (shorterHeight p w j) ≐ u)) := by
+  let H := heightAt p j
+  let K := shorterHeight p w j
+  refine .andI (.impI ?_) (.impI ?_)
+  · have abs : (removed p w j ≐ zero) :: Γ ⊢[PRAAx] rowAbsent Q H u := .impE raw.andE₁.wk Prf.hyp0
+    unfold rowAbsent
+    refine .allI (.impI ?_)
+    let a : PTm (n+1) := var 0
+    let Δ := lt a (Syn.shift H) :: ((removed p w j ≐ zero) :: Γ).map Fm.shift
+    have eqs : Δ ⊢[PRAAx] entriesEqual (Syn.shift R) (Syn.shift Q) (Syn.shift H) := by
+      have shifted : Δ ⊢[PRAAx] (entriesEqual R Q H).shift := same.wk.shift.wk
+      simpa only [Fm.shift, Syn.shift, subst_entriesEqual] using shifted
+    have abs' : Δ ⊢[PRAAx] rowAbsent (Syn.shift Q) (Syn.shift H) (Syn.shift u) := by
+      have shifted : Δ ⊢[PRAAx] (rowAbsent Q H u).shift := abs.shift.wk
+      simpa only [Fm.shift, Syn.shift, subst_rowAbsent] using shifted
+    have gate : Δ ⊢[PRAAx] lt a (Syn.shift H) ⟶ neg (entry (Syn.shift Q) a ≐ Syn.shift u) := by
+      unfold rowAbsent at abs'
+      ipra_simpa_inst [Fm.subst_imp, Fm.subst_eq, subst_neg, subst_lt, subst_entry] using abs'.allE a
+    have absent := Prf.impE gate Prf.hyp0
+    have eq := entries_at (Syn.shift R) (Syn.shift Q) (Syn.shift H) a eqs Prf.hyp0
+    exact .impI (.impE absent.wk (eq.wk.eqSymm.eqTrans Prf.hyp0))
+  · have atLast : (removed p w j ≐ one) :: Γ ⊢[PRAAx] lt K H := by
+      have height : (removed p w j ≐ one) :: Γ ⊢[PRAAx] H ≐ succ K :=
+        (shorter_height_balance p w j).wk.eqSymm.eqTrans ((congrAdd (.eqRefl K) Prf.hyp0).eqTrans
+          ((add_succ K zero).eqTrans (congrSucc (add_zero K))))
+      exact lt_congr (.eqRefl _) height.eqSymm (Order.lt_succ_of_le (le_refl _))
+    exact (entries_at R Q H K same.wk atLast).eqTrans (.impE raw.andE₂.wk Prf.hyp0)
 
 /-- The actual branch gives the fixed shared row's membership in every
 column of a live successor-family word, uniformly in the table inputs. -/
