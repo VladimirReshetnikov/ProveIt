@@ -68,7 +68,7 @@ theorem literal_retained_window_dyadic (J L q ordinal u K p a b tpos tneg den R 
     (correction_denominator_positive q u hq) (literal_cycle_correction_bound q ordinal u hq hOrdinal)
     hb hab hd hR hRs ht hL hP
 
-private def tableData (T q K p a b tpos tneg den : PTm n) : PTm n :=
+def tableData (T q K p a b tpos tneg den : PTm n) : PTm n :=
   pairT (pairT q T) (ComplexQuarticEvaluator.data K p zero a b tpos tneg den)
 
 ipra_subst tableData [ComplexQuarticEvaluator.subst_data]
@@ -78,7 +78,7 @@ The source table here is the original literal sampled character table. -/
 def rawFiniteValue (N C q h c K p a b tpos tneg den : PTm n) : PTm n :=
   sum body N (tableData (valueTable C q h c) q K p a b tpos tneg den)
 
-private theorem body_at (T q K p a b tpos tneg den i : PTm n) : Γ ⊢[PRAAx]
+theorem body_at (T q K p a b tpos tneg den i : PTm n) : Γ ⊢[PRAAx]
     inst2 body i (tableData T q K p a b tpos tneg den) ≐
       qmul (entry T (rem (succ i) q)) (weightedPhase K p a b tpos tneg den (succ i)) := by
   let G := ComplexQuarticEvaluator.data K p zero a b tpos tneg den
@@ -99,7 +99,7 @@ private theorem body_at (T q K p a b tpos tneg den i : PTm n) : Γ ⊢[PRAAx]
   simp only [body, productBody, GaussianRationalHorner.subst_qmul]
   exact GaussianRationalSyntheticDivision.qmul_congr hc hg
 
-private theorem weight_bounded_three (K p a b tpos tneg den i : PTm n)
+theorem weight_bounded_three (K p a b tpos tneg den i : PTm n)
     (hd : Γ ⊢[PRAAx] le one den) :
     Γ ⊢[PRAAx] bounded (weightedPhase K p a b tpos tneg den (succ i)) (num 3) one :=
   bounded_radius_mono _ _ _ _ _ (unit_positive K) (le_refl one)
