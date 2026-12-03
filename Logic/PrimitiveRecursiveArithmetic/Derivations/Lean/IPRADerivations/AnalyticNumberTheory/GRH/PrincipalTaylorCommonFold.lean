@@ -54,14 +54,14 @@ private theorem comm_add (x y c : PTm n) :
   (qmul_commutative _ _).eqTrans
     ((qmul_add _ _ _).eqTrans (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
 
-private theorem shift_zero (N p q a z : PTm n) :
+theorem shift_zero (N p q a z : PTm n) :
     Γ ⊢[PRAAx] qmul (qmul (radiusPoint (monus one (eqb zero zero)) one)
       (PrincipalTaylorCoefficientProgram.coefficient N p q a (monus zero one))) (power z zero) ≐ qzero := by
   have h := Common.eqb_compl_zero_of_eq (Γ := Γ) (.eqRefl (zero : PTm n))
   exact (qmul_congr ((qmul_congr (radius_congr h (.eqRefl _)) (.eqRefl _)).eqTrans
     (qmul_zero_left _)) (.eqRefl _)).eqTrans (qmul_zero_left _)
 
-private theorem shift_succ (q N p a z i : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
+theorem shift_succ (q N p a z i : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     Γ ⊢[PRAAx] qmul (qmul (radiusPoint (monus one (eqb (succ i) zero)) one)
       (PrincipalTaylorCoefficientProgram.coefficient N p q a (monus (succ i) one))) (power z (succ i)) ≐
       qmul z (inst2 (columnSumBody cell) i (pairT N (sharedData q p a z))) := by
@@ -96,7 +96,7 @@ private theorem pole_row (q N p a z i : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
       ((qmul_congr (.eqRefl _) (qmul_associative C (reciprocal a N) _).eqSymm).eqTrans
         ((qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr (.eqRefl _) row))))
 
-private theorem table_weighted_row (q N p a d z i : PTm n) (hi : Γ ⊢[PRAAx] le i d) :
+theorem table_weighted_row (q N p a d z i : PTm n) (hi : Γ ⊢[PRAAx] le i d) :
     Γ ⊢[PRAAx] inst2 entryBody i (terms (table q N p a d) d z) ≐
       qmul (commonCoefficient q N p a i) (power z i) := by
   let T := table q N p a d

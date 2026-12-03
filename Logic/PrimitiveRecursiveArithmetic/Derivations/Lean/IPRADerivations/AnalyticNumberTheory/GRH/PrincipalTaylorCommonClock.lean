@@ -37,7 +37,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem unit_sample_bounded (q i : PTm n) : Γ ⊢[PRAAx] bounded (unitSample q i) one one :=
   bounded_radius_mono_one (Common.eqb_le_one _ _) (radius_bounded _ _ (le_refl one))
 
-private theorem unit_rows (q : PTm n) : Γ ⊢[PRAAx] rowRadius rowBody q (unitTable q) one one := by
+theorem unit_rows (q : PTm n) : Γ ⊢[PRAAx] rowRadius rowBody q (unitTable q) one one := by
   refine .allI (.impI ?_)
   let Q := Syn.shift q
   let i : PTm (n+1) := var 0
